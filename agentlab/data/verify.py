@@ -1858,7 +1858,21 @@ _nq10 = len(_re5.findall(r'<div class="qna" data-label=', _pg10)); _nsec10 = len
 _fonts10 = [int(x) for x in _re5.findall(r"(?:x\.font|\.font)\s*=\s*'[^']*?(\d+)px", _pg10)] + [int(x) for x in _re5.findall(r'fitFont\([^)]*?,\s*\d+\s*,\s*(\d+)\s*,', _pg10)]
 _body10 = _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', _pg10, flags=_re5.S); _body10 = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _body10))
 _endda = _re5.findall(r'[^니습]다[.]', _body10)
-_p00 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0400-data-pipeline.html'), encoding='utf-8').read(); _hub = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+# 실험실 등록부 = agentlab/labs.js (차례가 읽는 목록). 예전 허브 본문 대신 '묶음 머리글 + labs/파일' 순서 문자열로 바꿔 같은 검사를 한다.
+def _labs_entries():
+    import re as _rl
+    _t = open(os.path.join(os.path.dirname(_DATA10), 'labs.js'), encoding='utf-8').read()
+    return _rl.findall(r'\{id:"(\d{4})", file:"([^"]+)", title:"[^"]*", stage:"([^"]+)"\}', _t)
+def _labs_hub():
+    _o, _st = [], None
+    for _i, _f, _s in _labs_entries():
+        if _s != _st: _o.append(_s); _st = _s
+        _o.append('labs/' + _f)
+    return '\n'.join(_o)
+def _labs_last():
+    return _labs_entries()[-1][1]
+assert len(_labs_entries()) == 31
+_p00 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0400-data-pipeline.html'), encoding='utf-8').read(); _hub = _labs_hub()
 chk('0410 페이지: 새 용어 6개 · Q&A 4개 · 절 11개 · 캔버스 글자 11px 이상 · 인용 밖 본문에 -다 끝맺음 없음 · 0400 의 위·아래 다음 링크 · 허브 등록',
     _term10 == 6 and _nq10 == 4 and _nsec10 == 11 and min(_fonts10) >= 11 and not _endda and _p00.count('0410-llm-strengths-limits.html') == 2 and 'labs/0410-llm-strengths-limits.html' in _hub,
     f'용어 {_term10} · Q&A {_nq10} · 절 {_nsec10} · 캔버스 글자 최소 {min(_fonts10)}px({len(_fonts10)}곳) · -다 끝맺음 {len(_endda)}건 · 0400 링크 {_p00.count("0410-llm-strengths-limits.html")}곳')
@@ -2067,7 +2081,7 @@ _nq11 = len(_re5.findall(r'<div class="qna" data-label=', _pg11)); _nsec11 = len
 _fonts11 = [int(x) for x in _re5.findall(r"(?:x\.font|\.font)\s*=\s*'[^']*?(\d+)px", _pg11)] + [int(x) for x in _re5.findall(r'fitFont\([^)]*?,\s*\d+\s*,\s*(\d+)\s*,', _pg11)]
 _body11 = _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', _pg11, flags=_re5.S); _body11 = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _body11))
 _endda11 = _re5.findall(r'[^니습]다[.]', _body11)
-_p10 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0410-llm-strengths-limits.html'), encoding='utf-8').read(); _hub11 = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+_p10 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0410-llm-strengths-limits.html'), encoding='utf-8').read(); _hub11 = _labs_hub()
 _js11 = open(_lv11, encoding='utf-8').read()
 chk('0411 페이지: 새 용어 6개 · Q&A 4개 · 절 11개 · 캔버스 글자 11px 이상 · 인용 밖 본문에 -다 끝맺음 없음 · 0410 의 위·아래 다음 링크 · 허브 등록(단계 4 묶음) · 계산 모듈에 난수·시각 함수 없음 · 프롬프트 틀·JSON 스키마 블록이 있고 스키마의 type 목록 = 검사기의 type 네 가지',
     _term11 == 6 and _nq11 == 4 and _nsec11 == 11 and min(_fonts11) >= 11 and not _endda11 and _p10.count('0411-llm-verification-design.html') == 2 and 'labs/0411-llm-verification-design.html' in _hub11 and _hub11.index('0411-llm-verification-design.html') > _hub11.index('단계 4 · 기둥 4')
@@ -2266,7 +2280,7 @@ _nq01 = len(_re5.findall(r'<div class="qna" data-label=', _pg01)); _nsec01 = len
 _fonts01 = [int(x) for x in _re5.findall(r"(?:x\.font|\.font)\s*=\s*'[^']*?(\d+)px", _pg01)] + [int(x) for x in _re5.findall(r'fitFont\([^)]*?,\s*\d+\s*,\s*(\d+)\s*,', _pg01)]
 _body01 = _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', _pg01, flags=_re5.S); _body01 = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _body01))
 _endda01 = _re5.findall(r'[^니습]다[.]', _body01)
-_p11 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0411-llm-verification-design.html'), encoding='utf-8').read(); _hub01 = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+_p11 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0411-llm-verification-design.html'), encoding='utf-8').read(); _hub01 = _labs_hub()
 _js01s = open(_ag01, encoding='utf-8').read()
 chk('0401 페이지: 새 용어 6개 · Q&A 4개 · 절 11개 · 캔버스 글자 11px 이상 · 인용 밖 본문에 -다 끝맺음 없음 · 0411 의 위·아래 다음 링크 · 허브 등록(단계 4 묶음) · 계산 모듈에 난수·시각 함수 없음 · 승인 대기열의 scrap 고정 표시(비활성 체크박스) · 정책 슬라이더 값 기본값 = 모듈 기본 정책 · mfgsim.js 를 부르기만 함',
     _term01 == 6 and _nq01 == 4 and _nsec01 == 11 and min(_fonts01) >= 11 and not _endda01 and _p11.count('0401-agent-prototype.html') == 2 and 'labs/0401-agent-prototype.html' in _hub01
@@ -2522,7 +2536,7 @@ _nq02 = len(_re5.findall(r'<div class="qna" data-label=', _pg02)); _nsec02 = len
 _fonts02 = [int(x) for x in _re5.findall(r"(?:x\.font|\.font)\s*=\s*'[^']*?(\d+)px", _pg02)] + [int(x) for x in _re5.findall(r'fitFont\([^)]*?,\s*\d+\s*,\s*(\d+)\s*,', _pg02)]
 _body02 = _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', _pg02, flags=_re5.S); _body02 = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _body02))
 _endda02 = _re5.findall(r'[^니습]다[.]', _body02)
-_p01 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0401-agent-prototype.html'), encoding='utf-8').read(); _hub02 = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+_p01 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0401-agent-prototype.html'), encoding='utf-8').read(); _hub02 = _labs_hub()
 _slid02 = ['id="sG" min="0" max="5" step="1" value="2"', 'id="sG4" min="0" max="5" step="1" value="2"', 'id="sD" min="1" max="14" step="1" value="14"', 'id="sS" min="1" max="200" step="1" value="200"', 'id="sS4" min="1" max="200" step="1" value="200"', 'id="sBig" min="1" max="50" step="1" value="10"',
            'id="sCm" min="30" max="600" step="30" value="240"', 'id="sCf" min="2" max="60" step="2" value="10"', 'id="sCd" min="0" max="240" step="10" value="60"', 'id="sHm" min="0" max="40" step="1" value="10"', 'id="sHf" min="0" max="5" step="0.5" value="1"']
 _df02 = _R02['defaults']
@@ -2728,7 +2742,7 @@ _nq05 = len(_re5.findall(r'<div class="qna" data-label=', _pg05)); _nsec05 = len
 _fonts05 = [int(x) for x in _re5.findall(r'font\s*=\s*[\'"][^\'"]*?(\d+)px', _pg05)]
 _body05 = _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', _pg05, flags=_re5.S); _body05 = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _body05))
 _endda05 = _re5.findall(r'[^니습]다[.]', _body05)
-_p402 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0402-agent-evaluation.html'), encoding='utf-8').read(); _hub05 = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+_p402 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0402-agent-evaluation.html'), encoding='utf-8').read(); _hub05 = _labs_hub()
 _slid05 = ['id="sThr" min="0" max="10" step="0.5" value="0"', 'id="sN" min="3" max="40" step="1" value="40"', 'id="sRate" min="5" max="60" step="5" value="30"']
 _qna05 = ' '.join(_re5.findall(r'<div class="qna".*?</div>', _pg05, _re5.S))
 chk('0501 페이지: 새 용어 6개 · Q&A 4개(시드 분포 숫자를 넣지 않음) · 절 11개 · 정의식 MathML · 캔버스 글자 11px 이상 · 인용 밖 본문에 -다 끝맺음 없음 · 0402 의 위·아래 다음 링크와 0402 로 가는 위·아래 이전 링크 · 허브 등록(단계 5 묶음 머리글) · 계산 모듈에 난수·시각 함수 없음 · 슬라이더 기본값 = 모듈 기본값(시드 40·개선율 30·기타 문턱 0) · 모든 표시 수치는 span 주입',
@@ -2990,7 +3004,7 @@ _nq06 = len(_re5.findall(r'<div class="qna" data-label=', _pg06)); _nsec06 = len
 _fonts06 = [int(x) for x in _re5.findall(r'font\s*=\s*[\'"][^\'"]*?(\d+)px', _pg06)]
 _body06 = _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', _pg06, flags=_re5.S); _body06 = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _body06))
 _endda06 = _re5.findall(r'[^니습]다[.]', _body06)
-_p501 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0501-loss-pareto.html'), encoding='utf-8').read(); _hub06 = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+_p501 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0501-loss-pareto.html'), encoding='utf-8').read(); _hub06 = _labs_hub()
 _js06 = _re5.search(r'<script>\n\(function\(\)\{(.*?)\n</script>\n<script src="../tutor.js">', _pg06, _re5.S).group(1)
 _dv06 = set(_re5.findall(r'data-v="(\w+)"', _pg06)); _dvdef = set(_re5.findall(r'V\.(\w+)=', _js06))
 _slid06 = ['id="sSeed" min="1" max="200" step="1"', 'id="sHalf" min="15" max="45" step="5" value="45"', 'id="sRate" min="5" max="60" step="5" value="30"']
@@ -3342,7 +3356,7 @@ _nq07 = len(_re5.findall(r'<div class="qna" data-label=', _pg07)); _nsec07 = len
 _fonts07 = [int(x) for x in _re5.findall(r'font\s*=\s*[\'"][^\'"]*?(\d+)px', _pg07)]
 _body07 = _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', _pg07, flags=_re5.S); _body07 = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _body07))
 _endda07 = _re5.findall(r'[^니습]다[.]', _body07)
-_p502 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0502-loss-cascade-spurious.html'), encoding='utf-8').read(); _hub07 = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+_p502 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0502-loss-cascade-spurious.html'), encoding='utf-8').read(); _hub07 = _labs_hub()
 _js07 = _re5.search(r'<script>\n\(function\(\)\{(.*?)\n</script>\n<script src="../tutor.js">', _pg07, _re5.S).group(1)
 _dv07 = set(_re5.findall(r'data-v="(\w+)"', _pg07)); _dvdef = set(_re5.findall(r'V\.(\w+)=', _js07))
 _slid07 = ['id="sH" min="6" max="48" step="6" value="%d"' % _F07['H'], 'id="sSplit" min="30" max="45" step="1" value="%d"' % _F07['SPLIT'], 'id="sDepth" min="1" max="6" step="1" value="%d"' % _F07['DEPTH'],
@@ -3503,7 +3517,7 @@ _nq08 = len(_re5.findall(r'<div class="qna" data-label=', _pg08)); _nsec08 = len
 _fonts08 = [int(x) for x in _re5.findall(r'font\s*=\s*[\'"][^\'"]*?(\d+)px', _pg08)]
 _bt08 = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', _pg08, flags=_re5.S)))
 _endda08 = _re5.findall(r'[^니습]다[.]', _bt08)
-_p503 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0503-loss-forecast.html'), encoding='utf-8').read(); _hub08 = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+_p503 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0503-loss-forecast.html'), encoding='utf-8').read(); _hub08 = _labs_hub()
 _dv08 = set(_re5.findall(r'data-v="(\w+)"', _pg08)); _dvdef = set(_re5.findall(r'V\.(\w+)=', _js_app)); _lv08 = set(_re5.findall(r'data-lv="(\w+)"', _pg08)); _lvdef = set(_re5.findall(r'LV\.(\w+)=', _js_app))
 _jsm08 = open(os.path.join(_DATA10, 'loop06.js'), encoding='utf-8').read()
 _slid08 = ['id="sCost" min="0" max="3000" step="100" value="%d"' % _C08['COST'], 'id="sCost5" min="0" max="3000" step="100" value="%d"' % _C08['COST'], 'id="sDays" min="0" max="3" step="1" value="3"', 'id="sDays4" min="0" max="3" step="1" value="3"', 'id="sDays5" min="0" max="3" step="1" value="3"']
@@ -3795,7 +3809,7 @@ _nq09 = len(_re5.findall(r'<div class="qna" data-label=', _pg09)); _nsec09 = len
 _fonts09 = [int(x) for x in _re5.findall(r'font\s*=\s*[\'"][^\'"]*?(\d+)px', _pg09)]
 _bt09 = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', _pg09, flags=_re5.S)))
 _endda09 = _re5.findall(r'[^니습]다[.]', _bt09)
-_p601 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0601-closed-loop-blueprint.html'), encoding='utf-8').read(); _hub09 = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+_p601 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0601-closed-loop-blueprint.html'), encoding='utf-8').read(); _hub09 = _labs_hub()
 _dv09 = set(_re5.findall(r'data-v="(\w+)"', _pg09)); _dvdef9 = set(_re5.findall(r'V\.(\w+)=', _js_app9))
 _qna09 = ' '.join(_re5.findall(r'<div class="qna".*?</div>', _pg09, _re5.S)); _jsm09 = open(os.path.join(_DATA10, 'calib06.js'), encoding='utf-8').read()
 _slid09 = ['id="sDays1" min="0" max="3" step="1" value="3"', 'id="sPr3" min="0" max="4" step="1" value="3"', 'id="sCost4" min="0" max="3000" step="100" value="%d"' % _K09['COST'], 'id="sQ" min="0" max="7" step="1" value="%d"' % _QS9.index(_qbest), 'id="sR" min="0" max="4" step="1" value="2"']
@@ -4007,7 +4021,7 @@ r3_nq = len(_re5.findall(r'<div class="qna" data-label=', r3_pg)); r3_nsec = len
 r3_fonts = [int(x) for x in _re5.findall(r'font\s*=\s*[\'"][^\'"]*?(\d+)px', r3_pg)]
 r3_bt = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', r3_pg, flags=_re5.S)))
 r3_endda = _re5.findall(r'[^니습]다[.]', r3_bt)
-r3_p602 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0602-twin-calibration.html'), encoding='utf-8').read(); r3_hub = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+r3_p602 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0602-twin-calibration.html'), encoding='utf-8').read(); r3_hub = _labs_hub()
 r3_dv = set(_re5.findall(r'data-v="(\w+)"', r3_pg)); r3_dvdef = set(_re5.findall(r'V\.(\w+)=', r3_app))
 r3_qna = ' '.join(_re5.findall(r'<div class="qna".*?</div>', r3_pg, _re5.S)); r3_mod_js = open(os.path.join(_DATA10, 'r2r06.js'), encoding='utf-8').read()
 r3_slid = [f'id="sLam4" min="0.05" max="1" step="0.05" value="{LAMG}"', f'id="sXi6" min="0.3" max="2.5" step="0.01" value="{R3["xi0"]}"', f'id="sNoise2" min="0" max="3" step="1" value="{K3["NM"].index(1)}"', f'id="sM5" min="0" max="5" step="1" value="{K3["DRIFTS"].index(1)}"']
@@ -4290,7 +4304,7 @@ o4_nq = len(_re5.findall(r'<div class="qna" data-label=', o4_pg)); o4_nsec = len
 o4_fonts = [int(x) for x in _re5.findall(r'font\s*=\s*[\'"][^\'"]*?(\d+)px', o4_pg)]
 o4_bt = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', o4_pg, flags=_re5.S)))
 o4_endda = _re5.findall(r'[^니습]다[.]', o4_bt)
-o4_p603 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0603-run-to-run.html'), encoding='utf-8').read(); o4_hub = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+o4_p603 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0603-run-to-run.html'), encoding='utf-8').read(); o4_hub = _labs_hub()
 o4_dv = set(_re5.findall(r'data-v="(\w+)"', o4_pg)); o4_dvdef = set(_re5.findall(r'V\.(\w+)=', o4_app))
 o4_qna = ' '.join(_re5.findall(r'<div class="qna".*?</div>', o4_pg, _re5.S)); o4_mod_js = open(os.path.join(_DATA10, 'ope06.js'), encoding='utf-8').read()
 o4_slid = [f'id="sE4" min="0" max="6" step="1" value="{K4["SLIDER_EPS"].index(K4["DEF_EPS"])}"', f'id="sN4" min="0" max="3" step="1" value="{K4["N_GRID"].index(K4["DEF_N"])}"', f'id="sT8" min="0" max="100" step="5" value="{K4["ESS_MIN"]}"']
@@ -4625,7 +4639,7 @@ o5_nq = len(_re5.findall(r'<div class="qna" data-label=', o5_pg)); o5_nsec = len
 o5_fonts = [int(x) for x in _re5.findall(r'font\s*=\s*[\'"][^\'"]*?(\d+)px', o5_pg)]
 o5_bt = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', o5_pg, flags=_re5.S)))
 o5_endda = _re5.findall(r'[^니습]다[.]', o5_bt)
-o5_p604 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0604-off-policy-evaluation.html'), encoding='utf-8').read(); o5_hub = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+o5_p604 = open(os.path.join(os.path.dirname(_DATA10), 'labs', '0604-off-policy-evaluation.html'), encoding='utf-8').read(); o5_hub = _labs_hub()
 o5_dv = set(_re5.findall(r'data-v="(\w+)"', o5_pg)); o5_dvdef = set(_re5.findall(r'V\.(\w+)=', o5_app))
 o5_qna = ' '.join(_re5.findall(r'<div class="qna".*?</div>', o5_pg, _re5.S))
 o5_rd = lambda i, a: f'id="{i}" type="range" min="{a[0]}" max="{a[1]}" step="{a[2]}" value="{a[3]}"'
@@ -4895,7 +4909,7 @@ o6_nq = len(_re5.findall(r'<div class="qna" data-label=', o6_pg)); o6_nsec = len
 o6_fonts = [int(x) for x in _re5.findall(r'font\s*=\s*[\'"][^\'"]*?(\d+)px', o6_pg)]
 o6_bt = _html5.unescape(_re5.sub(r'<[^>]+>', ' ', _re5.sub(r'<script.*?</script>|<pre.*?</pre>|<style.*?</style>', '', o6_pg, flags=_re5.S)))
 o6_endda = _re5.findall(r'[^니습]다[.]', o6_bt)
-o6_p605 = open(os.path.join(o6_labdir, '0605-policy-learning-in-twin.html'), encoding='utf-8').read(); o6_hub = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+o6_p605 = open(os.path.join(o6_labdir, '0605-policy-learning-in-twin.html'), encoding='utf-8').read(); o6_hub = _labs_hub()
 o6_dv = set(_re5.findall(r'data-v="(\w+)"', o6_pg)); o6_dvdef = set(_re5.findall(r'V\.(\w+)=', o6_app))
 o6_qna = ' '.join(_re5.findall(r'<div class="qna".*?</div>', o6_pg, _re5.S))
 o6_rd = lambda i, a: f'id="{i}" type="range" min="{a[0]}" max="{a[1]}" step="{a[2]}" value="{a[3]}"'
@@ -4905,7 +4919,7 @@ o6_ids_pg = set(_re5.findall(r'\bid="(\w+)"', o6_pg)); o6_gets = set(_re5.findal
 o6_gen = {'cvC1', 'cvN3a', 'cvN3b'}
 o6_dyn = {'c%d%d' % (i, j) for i in range(6) for j in range(3)} | {'bg%d' % i for i in range(6)} | {'stg%d' % i for i in range(6)}
 o6_sync = {'sE%d' % p + 'o' for p in (1, 2, 3, 4, 5, 6, 11)} | {'sN%d' % p + 'o' for p in (1, 2, 3, 4, 5, 6, 11)} | {'sS%d' % p + 'o' for p in (1, 2, 3, 4, 5, 6, 11)} | {'sB4o', 'sR4o', 'sK4o', 'sJ11o'}
-o6_hub6 = 'labs/0606-offline-rl-frontier.html' in o6_hub and '이 트랙의 마지막 실험실' in o6_hub
+o6_hub6 = 'labs/0606-offline-rl-frontier.html' in o6_hub and _labs_last() == '0606-offline-rl-frontier.html'
 o6_unsure_ref = [m for m in _re5.findall(r'(\d+)절', o6_bt)]
 o6_src = o6_mod + o6_app + o6_tb[:2000]
 chk('0606 페이지: 새 용어 6개 · Q&A 4개(퍼센트 숫자 없음) · 절 15개 · MathML 식 둘(가치 과대평가·벌점 Q̃) · 캔버스 글자 11px 이상 · 인용 밖 본문에 -다 끝맺음 없음 · 0605 쪽 0606 다음 링크(위·아래)와 0606 쪽 0605 이전 링크(위·아래) · 허브 등록(마지막 장 묶음, 트랙의 마지막 실험실 표시) · data-v 키 전부 정의 · 슬라이더 기본값 = 모듈 기본값 · 본문이 가리키는 절 번호가 모두 1~15 · 스크립트가 찾는 요소 id 전부 존재 · 모듈·표·페이지에 Math.random·Date.now 없음 · 마지막 문장에 0101 링크',
@@ -5073,7 +5087,7 @@ s22_nums = [int(x) for x in _re5.findall(r'(\d+)절', s22_body)]
 s22_ids = set(_re5.findall(r'\bid="(\w+)"', s22_pg)); s22_gets = set(_re5.findall(r"\$\('(\w+)'\)", s22_app))
 s22_slid = ['id="sS" min="%s" max="%s" step="%s" value="%s"' % (K22['SMIN'], K22['SMAX'], K22['SST'], K22['SD']), 'id="sT" min="%s" max="%s" step="%s" value="%s"' % (K22['TMIN'], K22['TMAX'], K22['TST'], K22['TD']), 'id="sL" min="0" max="%d" step="1" value="%d"' % (len(K22['LG']) - 1, K22['LG'].index(K22['LD']))]
 s22_p02 = open(os.path.join(s22_labdir, '0202-false-alarm-multiplicity.html'), encoding='utf-8').read(); s22_p03 = open(os.path.join(s22_labdir, '0203-three-hidden-assumptions.html'), encoding='utf-8').read(); s22_p01 = open(os.path.join(s22_labdir, '0201-trace-to-feature.html'), encoding='utf-8').read()
-s22_hub = open(os.path.join(os.path.dirname(_DATA10), 'index.html'), encoding='utf-8').read()
+s22_hub = _labs_hub()
 s22_hub_ok = s22_hub.find('labs/0202-false-alarm') < s22_hub.find('labs/0210-signature-feature-selection.html') < s22_hub.find('labs/0203-three-hidden')
 chk('0210 페이지: 새 용어 5개 · Q&A 5개(퍼센트 숫자 없음) · 절 11개 · MathML 식 넷(반응표 칸·예산 나누기·합이 한도 이하·성과 환산) · 캔버스 글자 11px 이상 · 인용 밖 본문에 -다 끝맺음 없음 · 0202 쪽 0210 다음 링크(위·아래)와 0203 쪽 0210 이전 링크(위·아래), 0210 쪽 0202 이전·0203 다음 링크(위·아래) · 0201·0202 의 0210 참조 문장 · 허브 등록(0202 와 0203 사이) · data-v 키 전부 정의 · 슬라이더 기본값 = 모듈 기본값 · 본문이 가리키는 절 번호가 모두 1~11 · 스크립트가 찾는 요소 id 전부 존재',
     s22_term == 5 and s22_nq == 5 and s22_nsec == 11 and s22_nmath == 4 and s22_fonts and min(s22_fonts) >= 11 and not s22_endda

@@ -96,7 +96,7 @@
       'border-right:1px solid var(--rule);padding:1rem .8rem 2.5rem .6rem;z-index:40;font-size:.8125rem;line-height:1.45}' +
     '.al-nav a{color:var(--ink);text-decoration:none}' +
     '.al-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}' +
-    '.al-nav .al-top{display:block;padding:.3rem .5rem .3rem .75rem;font-weight:700;font-size:.875rem;color:var(--accent);' +
+    '.al-nav .al-top{display:block;margin-top:.9rem;padding:.3rem .5rem .3rem .75rem;font-weight:700;font-size:.875rem;color:var(--ink);' +
       'border-left:3px solid transparent}' +
     '.al-nav .al-top.cur{border-left-color:var(--accent);background:var(--tint)}' +
     '.al-nav .al-top:hover{text-decoration:underline}' +
@@ -116,14 +116,6 @@
     '.al-nav a.al-it.cur .n{color:var(--accent);font-weight:800}' +
     'main.wrap [class^="two"]>*,main.wrap .cols3>*{min-width:0}' +
     'main.wrap pre{max-width:100%;overflow-x:auto}' +
-    '.al-resume{margin:0 0 1rem}' +
-    '.al-resume a{display:inline-block;color:var(--accent-ink);font-weight:700;font-size:1rem;' +
-      'border-bottom:2px solid currentColor;text-decoration:none;padding-bottom:1px}' +
-    '.al-resume a:hover{opacity:.85}' +
-    'a.labitem .al-st{flex:0 0 auto;font-size:.8125rem;font-weight:700;color:var(--soft)}' +
-    'a.labitem.al-done .al-st{color:var(--good)}' +
-    'a.labitem.al-seen .no2{color:var(--accent)}' +
-    'a.labitem.al-seen{border-color:var(--accent2)}' +
     '}';
 
   function el(tag, cls, txt){
@@ -141,23 +133,23 @@
     // 상단 바: 트랙 이름 + 지금 편 (바는 새로 만들지 않고 기존 것을 고쳐 쓴다)
     var cur = null;
     for(var i = 0; i < LABS.length; i++) if(LABS[i].id === curId) cur = LABS[i];
-    if(cur){
+    if(cur || !inLab){
       var home = bar.querySelector('.tb-home'), ttl = bar.querySelector('.tb-title');
       var brand = el('a', 'al-brand', 'Manufacturing Agent Lab'); brand.href = HUB_URL;
       var dt = el('span', 'al-doctitle');
-      dt.appendChild(el('span', 'no', cur.id)); dt.appendChild(document.createTextNode(cur.title));
-      dt.title = cur.id + ' ' + cur.title;
-      if(home) home.classList.add('al-hide');
+      if(cur){ dt.appendChild(el('span', 'no', cur.id)); dt.appendChild(document.createTextNode(cur.title)); dt.title = cur.id + ' ' + cur.title; }
+      else dt.appendChild(document.createTextNode('들어가며'));
+      if(home && cur) home.classList.add('al-hide');
       if(ttl) ttl.classList.add('al-hide');
       bar.insertBefore(dt, bar.firstChild); bar.insertBefore(brand, dt);
     }
 
     // 좌측 차례
     var nav = el('nav', 'al-nav'); nav.setAttribute('aria-label', '실험실 차례');
-    var top = el('a', 'al-top' + (cur ? '' : ' cur'), '트랙 홈'); top.href = HUB_URL;
+    var top = el('a', 'al-top' + (cur ? '' : ' cur'), '들어가며'); top.href = HUB_URL;
     var prog = el('div', 'al-prog'); var ptxt = el('div', ''); var pbar = el('div', 'bar'); var pfill = el('i');
     pbar.appendChild(pfill); prog.appendChild(ptxt); prog.appendChild(pbar);
-    nav.appendChild(top); nav.appendChild(prog);
+    nav.appendChild(prog); nav.appendChild(top);
     var items = {}, lastStage = null;
     for(var j = 0; j < LABS.length; j++){
       var L = LABS[j];
@@ -169,18 +161,6 @@
     }
     document.body.appendChild(nav);
 
-    // 허브 6절 목록의 각 링크에도 읽음 표시
-    var hubItems = {};
-    if(!inLab){
-      var as = document.querySelectorAll('a.labitem');
-      for(var k = 0; k < as.length; k++){
-        var m = (as[k].getAttribute('href') || '').match(/labs\/(\d{4})-/);
-        if(m){ var sp = el('span', 'al-st', ''); var tt = as[k].querySelector('.tt');
-          if(tt && tt.nextSibling) as[k].insertBefore(sp, tt.nextSibling); else as[k].appendChild(sp);
-          hubItems[m[1]] = { a: as[k], sp: sp }; }
-      }
-    }
-
     function refresh(){
       var seen = arr('agentlab_seen'), done = arr('agentlab_done'), nd = 0;
       for(var id in items){
@@ -190,11 +170,6 @@
         a2.className = cls;
         a2.lastChild.textContent = isDone ? '✓' : '';
         a2.title = isDone ? '끝까지 읽음' : (isSeen ? '연 적 있음' : '');
-        var h = hubItems[id];
-        if(h){
-          h.a.className = 'labitem' + (isSeen ? ' al-seen' : '') + (isDone ? ' al-done' : '');
-          h.sp.textContent = isDone ? '✓ 읽음' : (isSeen ? '연 적 있음' : '');
-        }
       }
       ptxt.textContent = LABS.length + '편 중 ' + nd + '편 읽음';
       pfill.style.width = (100 * nd / LABS.length) + '%';
@@ -215,16 +190,14 @@
     refresh();
     window.addEventListener('storage', refresh);
 
-    // 허브 맨 위: 이어서 보기
-    if(!inLab){
+    // 들어가며 끝: 이어서 보기 / 처음부터 (링크 자리 #start 가 있을 때만)
+    var slot = !inLab ? document.getElementById('start') : null;
+    if(slot){
       var last = rd('agentlab_last'), tgt = null;
       for(var q = 0; q < LABS.length; q++) if(LABS[q].id === last) tgt = LABS[q];
-      var anchor = document.querySelector('header.hero .sub') || document.querySelector('h1');
-      if(anchor){
-        var p = el('p', 'al-resume'), ra = el('a', '', tgt ? '이어서 보기: ' + tgt.id + ' ' + tgt.title + ' →' : LABS[0].id + '부터 시작 →');
-        ra.href = 'labs/' + (tgt ? tgt.file : LABS[0].file);
-        p.appendChild(ra); anchor.parentNode.insertBefore(p, anchor.nextSibling);
-      }
+      var ra = el('a', '', tgt ? '이어서 보기: ' + tgt.id + ' ' + tgt.title + ' →' : LABS[0].id + '부터 시작 →');
+      ra.href = 'labs/' + (tgt ? tgt.file : LABS[0].file);
+      slot.appendChild(ra);
     }
 
     // 상단 바 높이만큼 차례를 내리고, 지금 편을 차례 가운데로
