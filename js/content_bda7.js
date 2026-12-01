@@ -81,6 +81,7 @@
   }
 
   function mean(a){ var s=0,i; for(i=0;i<a.length;i++) s+=a[i]; return s/a.length; }
+  function skew(a){ var m=mean(a), s2=0, s3=0, i; for(i=0;i<a.length;i++){ var d=a[i]-m; s2+=d*d; s3+=d*d*d; } s2/=a.length; s3/=a.length; return s3/Math.pow(s2,1.5); }
   function sd(a,ddof){ var m=mean(a), s=0,i; for(i=0;i<a.length;i++) s+=(a[i]-m)*(a[i]-m);
     return Math.sqrt(s/(a.length-(ddof||0))); }
   function perc(sorted,q){ var pos=(sorted.length-1)*q, k=Math.floor(pos), fr=pos-k;
@@ -104,7 +105,8 @@
       var q1=mu+sg*ppfZ(0.25), q3=mu+sg*ppfZ(0.75);
       var visible=simpson(pdf,-6,6,400);
       var smp=[], ssum=0;
-      for(i=0;i<60;i++){ var u=(i+0.5)/60, x=mu+sg*ppfZ(u); smp.push(x); ssum+=x; }
+      var rq=12345;                       // 고정 시드 의사난수(Park–Miller) — 매번 같은 60개
+      for(i=0;i<60;i++){ rq=(rq*48271)%2147483647; var u=rq/2147483647, x=mu+sg*ppfZ(u); smp.push(x); ssum+=x; }
       var smean=ssum/60;
 
       var code=[
@@ -113,7 +115,7 @@
         {t:'X.pdf(1.0)   # 밀도(높이)', hl:'.pdf'},
         {t:'X.cdf(2)-X.cdf(0)  # 확률', hl:'.cdf'},
         {t:'X.ppf(0.25)  # 분위수', hl:'.ppf'},
-        {t:'X.rvs(60)    # 표본 60개', hl:'.rvs'}
+        {t:'X.rvs(60)    # 표본 60개(실행마다 다름)', hl:'.rvs'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.40, code, 'distribution.py', null);
 
@@ -162,7 +164,7 @@
       for(i=0;i<60;i++){ if(smp[i]>-6&&smp[i]<6){
         ctx.beginPath(); ctx.moveTo(PX(smp[i]),268); ctx.lineTo(PX(smp[i]),278); ctx.stroke(); } }
       ctx.fillStyle=BLU; ctx.font='11px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('표본 60개 — 분위수 함수로 역변환해 실제 추출한 위치입니다', px0, 294);
+      ctx.fillText('표본 60개 — 의사난수 u를 ppf(u)로 바꿔 뽑은 위치입니다(고정 시드)', px0, 294);
       // 판독값
       ctx.fillStyle=GRN; ctx.font='600 15px ui-monospace,Menlo,monospace';
       ctx.fillText('P(0 ≤ X ≤ 2) = '+prob.toFixed(4), px0, 320);
@@ -266,43 +268,47 @@
       E.bind('#b73n','input',function(e){ self.s.n=+e.target.value; document.getElementById('b73no').textContent=self.s.n; });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, n=s.n, i, j;
-      // 모집단 240명(키): 분위수 격자 역변환으로 결정적 생성 — 정규 모양의 고정 데이터
+      // 모집단 240가구(월소득, 만원): 지수분포 분위수 격자로 결정적 생성 — 오른쪽으로 치우친 고정 데이터
       var POP=[], NPOP=240;
-      for(i=0;i<NPOP;i++) POP.push(170+8*ppfZ((i+0.5)/NPOP));
-      var pmu=mean(POP), psd=sd(POP,0);
-      // ★표본 60벌: Park–Miller LCG(고정 시드) 복원 추출 → 표본평균 60개 실계산
-      var M=60, means=[], r=48271;
+      for(i=0;i<NPOP;i++) POP.push(-300*Math.log(1-(i+0.5)/NPOP));
+      var pmu=mean(POP), psd=sd(POP,0), pskew=skew(POP);
+      // ★표본 400벌: Park–Miller LCG(n마다 다른 고정 시드) 복원 추출 → 표본평균 400개 실계산
+      var M=400, means=[], r=48271+7919*n;
+      for(j=0;j<5;j++) r=(r*48271)%2147483647;
       for(j=0;j<M;j++){ var sum=0;
         for(i=0;i<n;i++){ r=(r*48271)%2147483647; sum+=POP[r%NPOP]; }
         means.push(sum/n); }
-      var seMeas=sd(means,1), seTh=psd/Math.sqrt(n);
+      var seMeas=sd(means,1), seTh=psd/Math.sqrt(n), mskew=skew(means);
+      var relErr=100/Math.sqrt(2*(M-1));   // 실측 SE 자체가 표본이라 생기는 흔들림(%)
 
       var code=[
+        {t:'rng = np.random.default_rng(0)', dim:true},
+        {t:'pop = np.array(incomes)  # 240가구', dim:true},
         {t:'n = '+n, hl:''+n},
         {t:'ms = [rng.choice(pop, n).mean()', hl:'.mean()'},
-        {t:'      for _ in range(60)]', dim:true},
+        {t:'      for _ in range('+M+')]', dim:true},
         {t:'np.std(ms, ddof=1)   # 실측 SE', hl:'np.std'},
-        {t:'pop.std()/np.sqrt(n) # 이론 SE', hl:'np.sqrt(n)'}
+        {t:'pop.std(ddof=0)/np.sqrt(n) # 이론', hl:'np.sqrt(n)'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.40, code, 'sampling.py', null);
 
       var ry=codeBot+22;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=DIM; ctx.fillText('모집단 240명 · µ='+pmu.toFixed(1)+' · σ='+psd.toFixed(2), W*0.04, ry);
-      ctx.fillStyle=GRN; ctx.fillText('표본평균 60개의 표준편차 = '+seMeas.toFixed(3)+' (실측)', W*0.04, ry+19);
-      ctx.fillStyle=GLD; ctx.fillText('σ/√n = '+psd.toFixed(2)+'/√'+n+' = '+seTh.toFixed(3)+' (이론)', W*0.04, ry+38);
-      ctx.fillStyle=TXT; ctx.fillText('실측/이론 = '+(seMeas/seTh).toFixed(2)+'  (≈1이면 이론이 맞습니다)', W*0.04, ry+57);
+      ctx.fillStyle=DIM; ctx.fillText('모집단 240가구 · µ='+pmu.toFixed(1)+' · σ='+psd.toFixed(1)+' · 왜도 '+pskew.toFixed(2), W*0.04, ry);
+      ctx.fillStyle=GRN; ctx.fillText('표본평균 '+M+'개의 표준편차 = '+seMeas.toFixed(2)+' (실측)', W*0.04, ry+19);
+      ctx.fillStyle=GLD; ctx.fillText('σ/√n = '+psd.toFixed(1)+'/√'+n+' = '+seTh.toFixed(2)+' (이론)', W*0.04, ry+38);
+      ctx.fillStyle=TXT; ctx.fillText('실측/이론 = '+(seMeas/seTh).toFixed(2)+' (±'+relErr.toFixed(0)+'% 안팎이면 일치)', W*0.04, ry+57);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
       ctx.fillText('n을 4배로 키우면 √4=2, 표준오차는 절반이 됩니다', W*0.04, ry+80);
 
       // 우측: 표본평균 60개의 히스토그램(실계산)
-      var px0=W*0.47, px1=W*0.965, lo=164, hi=176, baseY=250;
+      var px0=W*0.47, px1=W*0.965, lo=0, hi=1000, baseY=250;
       function PX(x){ return px0+(x-lo)/(hi-lo)*(px1-px0); }
       ctx.font='11.5px sans-serif'; ctx.textAlign='left';
-      ctx.fillStyle=ROSE; ctx.fillText('표본평균 60개의 분포 (n='+n+'일 때, 실제 추출·계산)', px0, 28);
-      var NB=24, cnt=[], mx=1;
+      ctx.fillStyle=ROSE; ctx.fillText('표본평균 '+M+'개의 분포 (n='+n+'일 때, 실제 추출·계산)', px0, 28);
+      var NB=50, cnt=[], mx=1, outside=0;
       for(i=0;i<NB;i++) cnt.push(0);
-      for(j=0;j<M;j++){ var b=Math.floor((means[j]-lo)/(hi-lo)*NB); if(b>=0&&b<NB){ cnt[b]++; if(cnt[b]>mx) mx=cnt[b]; } }
+      for(j=0;j<M;j++){ var b=Math.floor((means[j]-lo)/(hi-lo)*NB); if(b>=0&&b<NB){ cnt[b]++; if(cnt[b]>mx) mx=cnt[b]; } else outside++; }
       var bw=(px1-px0)/NB;
       for(i=0;i<NB;i++){ if(!cnt[i]) continue;
         var bh=cnt[i]/mx*165;
@@ -319,20 +325,20 @@
       ctx.beginPath(); ctx.moveTo(xa,58); ctx.lineTo(xb,58); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(xa,52); ctx.lineTo(xa,64); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(xb,52); ctx.lineTo(xb,64); ctx.stroke();
-      ctx.fillStyle=GLD; ctx.textAlign='left'; ctx.fillText('±SE(실측) = ±'+seMeas.toFixed(3), Math.min(xb+8,px1-140), 62);
+      ctx.fillStyle=GLD; ctx.textAlign='left'; ctx.fillText('±SE(실측) = ±'+seMeas.toFixed(1), Math.min(xb+8,px1-140), 62);
       // 축·눈금
       ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(px0,baseY); ctx.lineTo(px1,baseY); ctx.stroke();
       ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='center';
-      for(i=lo;i<=hi;i+=2){ ctx.fillText(''+i, PX(i), baseY+16);
+      for(i=lo;i<=hi;i+=200){ ctx.fillText(''+i, PX(i), baseY+16);
         ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(PX(i),baseY); ctx.lineTo(PX(i),baseY+4); ctx.stroke(); }
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('표본 하나하나의 평균은 조금씩 다릅니다 — 그 흩어짐이 표준오차(SE)입니다', px0, baseY+40);
+      ctx.fillText('표본평균의 흩어짐이 표준오차(SE) — n이 클수록 모평균 근처로 모입니다', px0, baseY+36);
       ctx.fillStyle=TXT;
-      ctx.fillText('n을 키우면 산이 좁아집니다: 표본이 클수록 표본평균은 모평균 근처에 몰립니다', px0, baseY+62);
+      ctx.fillText('표본평균의 왜도 '+mskew.toFixed(2)+' (모집단 '+pskew.toFixed(2)+') — 0에 가까울수록 좌우 대칭 종 모양'+(outside?' · 범위 밖 '+outside+'개':''), px0, baseY+58);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 n을 키워 보세요 — 산이 좁아지고 SE가 1/√n로 줄어듭니다', true);
-      E.big('표본이 모집단을 말하다 — 표본추출과 표준오차', '240명 전체(모집단)를 다 잴 수 없어 n명만 뽑는다면, 표본평균은 뽑을 때마다 조금씩 다릅니다. 그 흩어짐의 크기가 표준오차 — 그리고 놀랍게도 정확히 σ/√n을 따르죠. 화면의 실측값은 60벌의 표본을 실제로 뽑아 계산한 것입니다. n을 키우면 산이 좁아지는 것, 이것이 큰수의 법칙이 눈에 보이는 순간입니다.'); }
+      E.big('표본이 모집단을 말하다 — 표본추출과 표준오차', '240가구 전체(모집단)를 다 잴 수 없어 n가구만 뽑는다면, 표본평균은 뽑을 때마다 조금씩 다릅니다. 그 흩어짐의 크기가 표준오차이고 σ/√n을 따릅니다. 화면의 실측값은 n마다 다른 고정 시드로 400벌의 표본을 뽑아 계산한 것입니다. n을 키우면 산이 좁아지고(큰수의 법칙), 치우친 모집단인데도 산이 점점 좌우 대칭 종 모양이 됩니다(중심극한정리).'); }
   },
 
   // ══════════ 4. 범주 대 범주 — 분할표와 카이제곱 독립성 검정 ══════════
@@ -356,18 +362,18 @@
       var code=[
         {t:'tab = pd.crosstab(df.성별, df.운동)', hl:'crosstab'},
         {t:'E = expected_freq(tab) # 기대', hl:'expected_freq'},
-        {t:'((tab-E)**2 / E).sum() # χ²', hl:'(tab-E)**2 / E'},
-        {t:'chi2, p, dof, E = \\', hl:'p'},
-        {t:'    chi2_contingency(tab)', hl:'chi2_contingency'},
+        {t:'x2 = ((tab-E)**2 / E).sum().sum()', hl:'(tab-E)**2 / E'},
+        {t:'p = stats.chi2.sf(x2, df=2)', hl:'chi2.sf'},
+        {t:'# 한 번에: chi2_contingency(tab)', dim:true},
         {t:'p < 0.05  # 독립이 아닌가?', hl:'p < 0.05'}
       ];
-      var act=[0,1,2,5][s.step];
+      var act=[0,1,2,3][s.step];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'chi2_test.py', act);
 
       var caps=['설문 140명을 세어 만든 관측도수 O — 남녀의 운동 습관이 달라 보이나요?',
                 '기대도수 E = 행합×열합÷전체 — 성별과 운동이 "독립이라면" 이랬어야 할 수치입니다',
                 '셀마다 (O−E)²/E — 기대와 어긋난 만큼 χ²가 쌓입니다(붉을수록 큰 기여)',
-                'χ²가 우연으로 나올 확률 p를 계산해 판정합니다'];
+                'p = 자유도 '+df+'인 χ² 분포에서 이 χ²보다 오른쪽 꼬리의 넓이(sf)'];
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
       ctx.fillText(caps[s.step], W*0.04, codeBot+26);
 
@@ -414,7 +420,7 @@
       }
       if(s.step>=3){
         ctx.fillStyle=GLD; ctx.font='600 13px ui-monospace,Menlo,monospace';
-        ctx.fillText('자유도 = (2−1)×(3−1) = '+df+' · p = '+p.toFixed(4)+' (밀도 수치 적분)', gx, fy+24);
+        ctx.fillText('자유도 = (2−1)×(3−1) = '+df+' · p = '+p.toFixed(4)+' (오른쪽 꼬리, 수치 적분)', gx, fy+24);
         var ok=p<0.05;
         ctx.fillStyle='rgba(255,255,255,0.04)'; ctx.strokeStyle=ok?GRN:RED; ctx.lineWidth=1.5;
         roundRect(ctx, gx, fy+38, W*0.46, 30, 8); ctx.fill(); ctx.stroke();
@@ -451,12 +457,17 @@
       var df=nA+nB-2;
       var p=2*tsf(Math.abs(t),df);
       if(p>1) p=1;
+      // 같은 계산을 d=0,0.5,…,12 로 훑어 p<0.05 가 되는 첫 d 를 찾음(실계산)
+      var firstD=null;
+      for(var dd=0; dd<=12; dd+=0.5){ var Bd=[],q; for(q=0;q<12;q++) Bd.push(B0[q]+dd);
+        var sBd=sd(Bd,1), spd=((nA-1)*sA*sA+(nB-1)*sBd*sBd)/(nA+nB-2), td=(mean(Bd)-mA)/Math.sqrt(spd*(1/nA+1/nB));
+        if(2*tsf(Math.abs(td),df)<0.05){ firstD=dd; break; } }
 
       var code=[
         {t:'a = scores[grp=="A"]  # 기존', dim:true},
         {t:'b = scores[grp=="B"] + '+d.toFixed(1), hl:'+ '+d.toFixed(1)},
         {t:'from scipy import stats', dim:true},
-        {t:'t, p = stats.ttest_ind(a, b)', hl:'ttest_ind'},
+        {t:'t, p = stats.ttest_ind(b, a)  # B − A', hl:'ttest_ind'},
         {t:'p < 0.05  # 우연이라 보기 어려운가', hl:'p < 0.05'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'ttest.py', null);
@@ -468,14 +479,16 @@
       ctx.fillStyle=GLD; ctx.fillText('t = '+t.toFixed(3)+' · df = '+df, W*0.04, ry+38);
       ctx.fillStyle=(p<0.05)?GRN:RED; ctx.fillText('p = '+p.toFixed(4)+' (양측, 수치 적분)', W*0.04, ry+57);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-      ctx.fillText('귀무가설 H₀: 두 반의 평균은 같다 (차이는 우연)', W*0.04, ry+80);
+      ctx.fillText('귀무가설 H₀: 두 반의 모평균은 같다 (차이는 우연)', W*0.04, ry+80);
+      ctx.fillText('표준편차 A '+sA.toFixed(2)+' · B '+sB.toFixed(2)+' — 비슷하니 합동분산', W*0.04, ry+98);
+      ctx.fillText(firstD===null?'d≤12 에서는 p<0.05 가 되지 않습니다':'이 자료에서 p<0.05 가 되는 첫 d = '+firstD.toFixed(1), W*0.04, ry+116);
 
       // 우측: 두 집단 점 띠 + 평균 + p값 게이지
       var px0=W*0.47, px1=W*0.965, lo=60, hi=112;
       function PX(x){ return px0+(x-lo)/(hi-lo)*(px1-px0); }
       ctx.font='11.5px sans-serif'; ctx.textAlign='left';
       ctx.fillStyle=BLU; ctx.fillText('● A반(기존)', px0, 26);
-      ctx.fillStyle=ROSE; ctx.fillText('● B반(새 교육, +d)', px0+96, 26);
+      ctx.fillStyle=ROSE; ctx.fillText('● B반(기존 점수 + d)', px0+96, 26);
       // A 띠
       for(i=0;i<12;i++){ ctx.fillStyle='rgba(122,184,255,0.8)'; ctx.beginPath(); ctx.arc(PX(A[i]), 52, 4, 0, 7); ctx.fill(); }
       ctx.strokeStyle=BLU; ctx.lineWidth=2.5;
@@ -525,7 +538,7 @@
       ctx.fillText('주의: p는 "H₀가 참일 때 이런 데이터가 나올 확률"이지, "가설이 참일 확률"이 아닙니다', px0, vy+52);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 차이 d를 벌려 보세요 — t와 p가 실제로 다시 계산됩니다', true);
-      E.big('차이가 진짜인가 — 가설검정의 논리', '새 교육을 받은 B반이 A반보다 점수가 높습니다. 그런데 이 차이, 진짜일까요 우연일까요? 가설검정은 "차이가 없다"는 귀무가설을 일단 참이라 두고, 그때 이런 차이가 나올 확률(p값)을 계산합니다. 슬라이더로 d를 벌리면 t가 커지고 p가 곤두박질치는 것 — 전부 실제 계산입니다. p가 0.05 아래로 내려가는 순간을 찾아보세요.'); }
+      E.big('차이가 진짜인가 — 가설검정의 논리', '새 교육으로 B반 점수가 d점 올랐다고 해 봅니다(d=0이면 B반이 오히려 조금 낮습니다). 그런데 이 차이, 진짜일까요 우연일까요? 가설검정은 "차이가 없다"는 귀무가설을 일단 참이라 두고, 그때 이런 차이가 나올 확률(p값)을 계산합니다. 슬라이더로 d를 벌리면 t가 커지고 p가 곤두박질치는 것 — 전부 실제 계산입니다. p가 0.05 아래로 내려가는 순간을 찾아보세요.'); }
   }
 
   ];

@@ -40,6 +40,11 @@
   var DATA8=[3,1,4,1,5,9,2,6];
   var SCORES=[72,95,61,88,45,79,90,55,83,67];
   var PIPE_RAW=[4,8,null,6,2];
+  // 파이썬 3.11 · NumPy 2.4 · 한 컴퓨터에서 직접 잰 시간(ms, 고정 상수). n = 10^1 … 10^7.
+  // 루프 = total=0; for x in data: total += x*2 / 벡터화 = (data*2).sum()   (data = np.arange(n)). 컴퓨터마다 다르다.
+  var T_LOOP=[0.0009,0.005,0.0459,0.4557,4.4832,43.9067,447.9892];
+  var T_VEC =[0.00073,0.00075,0.00113,0.00455,0.03345,0.34229,4.68433];
+  function fmtMs(ms){ if(ms>=1000) return (ms/1000).toFixed(2)+'초'; if(ms>=10) return ms.toFixed(0)+'ms'; if(ms>=1) return ms.toFixed(1)+'ms'; return (ms*1000).toFixed(ms*1000>=10?0:1)+'μs'; }
 
   var scenes = [
 
@@ -52,8 +57,8 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var n=Math.pow(10,s.k);
       var code=[
-        {t:'data = np.array(...)  # n = '+comma(n)+'개', hl:'np.array'},
-        {t:'', dim:true},
+        {t:'import numpy as np', hl:'numpy'},
+        {t:'data = np.arange('+n+')   # n = '+comma(n)+'개', hl:'np.arange'},
         {t:'# 방법 1 — 파이썬 for 루프', dim:true},
         {t:'total = 0'},
         {t:'for x in data:        # n번 반복', hl:'for'},
@@ -104,10 +109,18 @@
       ctx.fillText('내부 C 루프 '+comma(n)+'회 — 기계어 속도로 한 번에', gx, by+64);
       ctx.fillStyle=TXT; ctx.font='11.5px sans-serif';
       ctx.fillText('파이썬 레벨 반복 차이: '+comma(n)+'배 (n 대 1)', gx, by+82);
+      // 실제로 잰 시간(고정 상수) — 같은 코드를 한 컴퓨터에서 실행한 결과, 컴퓨터마다 다릅니다
+      var tL=T_LOOP[s.k-1], tV=T_VEC[s.k-1], ratio=tL/tV;
+      ctx.fillStyle=GLD; ctx.font='600 12px sans-serif';
+      ctx.fillText('걸린 시간 (한 컴퓨터에서 잰 예, 컴퓨터마다 다름)', gx, by+102);
+      ctx.fillStyle=RED; ctx.font='11.5px ui-monospace,monospace';
+      ctx.fillText('루프 '+fmtMs(tL)+'  ·  벡터화 '+fmtMs(tV), gx, by+120);
+      ctx.fillStyle=(ratio>=2?GRN:DIM); ctx.font='600 12px sans-serif';
+      ctx.fillText(ratio>=2?('→ 벡터화가 약 '+(ratio>=10?Math.round(ratio):ratio.toFixed(1))+'배 빠릅니다'):'→ 이 크기에서는 거의 차이가 없습니다', gx, by+138);
 
       // (3) 왜 빠른가 — 연속 메모리 그림
-      var my=by+96;
-      ctx.fillStyle=GLD; ctx.font='600 12px sans-serif'; ctx.fillText('왜 빠른가 — 메모리가 다릅니다', gx, my);
+      var my=by+156;
+      ctx.fillStyle=GLD; ctx.font='600 12px sans-serif'; ctx.fillText('왜 빠른가 — 둘째 이유: 메모리가 다릅니다', gx, my);
       var offs=[[1,-9],[7,-12],[-2,-8],[5,-6],[8,-11],[3,-13]];   // 고정 오프셋(난수 금지)
       var pc=Math.min(28,(gw-20)/8);
       for(i=0;i<6;i++){ var bx=gx+i*(pc+10);
@@ -129,7 +142,7 @@
       ctx.fillText('ndarray — 값이 한 줄로 붙어 있어 C 루프·CPU 캐시에 최적', gx, my+76);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 n을 키우며 반복 횟수 차이를 보세요', true);
-      E.big('루프를 버리다 — 벡터화', '같은 "전부 2배" 계산도 for 루프는 파이썬이 n번을 직접 돌며 매번 타입을 확인하지만, data * 2는 단 한 번의 호출로 C가 연속 메모리를 기계어 속도로 훑습니다. 알고리즘 트랙에서 배운 복잡도 O(n)은 같아도, 한 걸음의 비용이 수백 배 다르죠 — 데이터 분석 코드의 제1원칙은 "루프 대신 배열 연산"입니다.'); }
+      E.big('루프를 버리다 — 벡터화', '같은 "전부 2배" 계산도 for 루프는 파이썬이 n번을 직접 돌며 매번 타입을 확인하지만, data * 2는 단 한 번의 호출로 C가 연속 메모리를 기계어 속도로 훑습니다. 두 방법 모두 일의 양은 n에 비례하지만 한 걸음의 비용이 크게 다르죠 — 데이터 분석 코드의 제1원칙은 "루프 대신 배열 연산"입니다.'); }
   },
 
   // ══════════ 2. 브로드캐스팅 — 모양이 다른 것끼리 계산 ══════════
@@ -180,7 +193,7 @@
       // 우측: a + b = c 격자
       var gx=W*0.53, gw=W*0.43;
       ctx.fillStyle=MAG; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('두 배열의 모양을 맞춰 보는 실제 판정', gx, H*0.12);
+      ctx.fillText('두 배열의 모양이 맞는지 판정', gx, H*0.12);
       function grid(x,y,vals,cw,ch,col,bg){
         for(var i=0;i<vals.length;i++) for(var j=0;j<vals[0].length;j++){
           ctx.fillStyle=bg; ctx.strokeStyle=col; ctx.lineWidth=1;
@@ -238,6 +251,7 @@
     tap:function(E){ this.s.mode=(this.s.mode+1)%3; E.blip(360+this.s.mode*110,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, t=s.t;
       var code=[
+        {t:'import numpy as np', hl:'numpy'},
         {t:'scores = np.array([72, 95, 61, 88, 45,', hl:'scores'},
         {t:'                   79, 90, 55, 83, 67])'},
         {t:'mask = scores >= '+t, hl:'>= '+t},
@@ -245,7 +259,7 @@
         {t:'np.where(mask, "P","F") # 조건 치환', hl:'np.where'},
         {t:'np.clip(scores, 0, '+t+') # 위를 자름', hl:'np.clip'}
       ];
-      var act=[3,4,5][s.mode];
+      var act=[4,5,6][s.mode];
       codePanel(E, W*0.04, H*0.10, W*0.46, code, 'mask.py', act);
 
       // 실제 계산 (골든룰)
@@ -296,6 +310,8 @@
         ctx.fillText('조건을 만족한 원소는 '+nPass+'개 / 10개, 통과 평균은 '+(nPass?mPass+'점':'없음')+'입니다.', gx, base+42);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
         ctx.fillText('아래 T/F가 마스크 — True 자리만 남습니다.', gx, base+62);
+        ctx.fillStyle=GLD; ctx.font='600 12px ui-monospace,monospace';
+        ctx.fillText('mask.mean() = '+nPass+'/10 = '+(nPass/10).toFixed(2)+'  (True를 1로 센 평균 = 통과 비율)', gx, base+84);
       } else if(s.mode===1){
         ctx.fillText('P는 '+nPass+'개, F는 '+(10-nPass)+'개 — 조건에 따라 값을 골라 새 배열을 만듭니다.', gx, base+42);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
@@ -303,7 +319,8 @@
       } else {
         ctx.fillText('클립 후 최댓값은 '+maxClip+' — 기준을 넘던 값 '+SCORES.filter(function(v){return v>t;}).length+'개가 t로 잘렸습니다.', gx, base+42);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-        ctx.fillText('점선 윤곽이 잘려 나간 부분입니다 — 이상치 완화에 씁니다.', gx, base+62);
+        ctx.fillText('점선 윤곽이 잘려 나간 부분 — 이상치 완화에 씁니다.', gx, base+62);
+        ctx.fillText('여기선 t를 상한으로 재사용했을 뿐, 합격선과는 별개입니다.', gx, base+80);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 마스크 → where → clip · 슬라이더 = 기준 t', true);
@@ -429,13 +446,13 @@
         {t:'c = c.sort_values("v")'}
       ];
       var codeAfter=[
-        {t:'def clean(df):', hl:'def clean'},
+        {t:'def prepare(df):', hl:'def prepare'},
         {t:'    df = df.dropna()'},
         {t:'    v = df["v"] - df["v"].mean()'},
         {t:'    df["v"] = v / df["v"].std()'},
         {t:'    return df.sort_values("v")', hl:'return'},
         {t:'', dim:true},
-        {t:'a, b, c = clean(a), clean(b), clean(c)', hl:'clean'}
+        {t:'a, b, c = prepare(a), prepare(b), prepare(c)', hl:'prepare'}
       ];
       var codeTrap=[
         {t:'def add(x, xs=[]):    # 함정!', hl:'xs=[]'},
@@ -449,9 +466,9 @@
         {t:'    xs.append(x); return xs'}
       ];
       var codeMod=[
-        {t:'# analysis/prep.py — 모듈', dim:true},
-        {t:'from prep import clean, scale', hl:'import'},
-        {t:'', dim:true},
+        {t:'# prepare() 를 prep.py 에서 세 함수로 쪼갠 것:', dim:true},
+        {t:'from prep import clean, scale, summary', hl:'import'},
+        {t:'# clean=결측 제거, scale=표준화, summary=요약', dim:true},
         {t:'result = (df.pipe(clean)', hl:'.pipe'},
         {t:'            .pipe(scale)', hl:'.pipe'},
         {t:'            .pipe(summary))', hl:'.pipe'}
@@ -466,7 +483,7 @@
       if(step===0){
         codePanel(E, W*0.04, H*0.08, W*0.46, codeBefore, 'before.py — 복사·붙여넣기 분석', 6);
         ctx.fillStyle=RED; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('같은 처리 3벌 — 실제 코드 줄 수 '+nBefore+'줄', gx, H*0.14);
+        ctx.fillText('같은 처리 3벌 — 코드 '+nBefore+'줄', gx, H*0.14);
         for(var i=0;i<3;i++){ var y=H*0.18+i*64;
           ctx.fillStyle='rgba(240,136,138,0.10)'; ctx.strokeStyle=RED; ctx.lineWidth=1.2;
           roundRect(ctx,gx,y,gw*0.85,50,9); ctx.fill(); ctx.stroke();
@@ -479,7 +496,7 @@
       } else if(step===1){
         codePanel(E, W*0.04, H*0.10, W*0.46, codeAfter, 'after.py — 함수로 묶기', 0);
         ctx.fillStyle=GRN; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('함수 하나로 — 실제 줄 수 비교', gx, H*0.14);
+        ctx.fillText('함수 하나로 — 줄 수 비교', gx, H*0.14);
         // 줄 수 막대 (실계산)
         var bw2=gw*0.7, by2=H*0.20, u=bw2/Math.max(nBefore,nAfter);
         ctx.fillStyle='rgba(240,136,138,0.30)'; ctx.strokeStyle=RED; ctx.lineWidth=1.2;
@@ -498,7 +515,7 @@
         var shared=[]; shared.push(1); var r1=shared.slice(); shared.push(2); var r2=shared.slice();
         var s1=[],s2=[]; s1.push(1); s2.push(2);   // 정석: 호출마다 새 리스트
         ctx.fillStyle=MAG; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('기본 인자의 함정 — 실제 실행 결과', gx, H*0.14);
+        ctx.fillText('기본 인자의 함정 — 실행 결과', gx, H*0.14);
         ctx.font='13px ui-monospace,monospace';
         ctx.fillStyle=RED;  ctx.fillText('xs=[] 버전:   add(1) → ['+r1.join(', ')+']', gx, H*0.20);
         ctx.fillStyle=RED;  ctx.fillText('              add(2) → ['+r2.join(', ')+']  ?!', gx, H*0.20+24);

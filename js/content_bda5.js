@@ -113,9 +113,9 @@
         ctx.fillText('WHERE 가격 >= '+THR+'  ->  '+(s.step===0?f1.length:f2.length)+'행 (전체 '+ROWS.length+'행 중)', gx, rb+22);
         if(s.step===1){
           ctx.fillStyle=filterSame?GRN:RED; ctx.font='12.5px sans-serif';
-          ctx.fillText('SQL 결과와 대조: 행 수 '+f1.length+' = '+f2.length+' · 셀 '+cellN+'개 중 '+cellEq+'개 일치 '+(filterSame?'✓':'✗'), gx, rb+44);
+          ctx.fillText('두 절차 대조 — 행 수 '+f1.length+' = '+f2.length+' · 셀 '+cellN+'개 중 '+cellEq+'개 일치 '+(filterSame?'✓':'✗'), gx, rb+44);
           ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-          ctx.fillText('문법은 달라도 실행 결과는 같은 표입니다.', gx, rb+64);
+          ctx.fillText('WHERE 줄 훑기와 불리언 마스크는 같은 규칙입니다. (SQL 엔진을 실행한 값은 아님)', gx, rb+64);
         } else {
           ctx.fillStyle=DIM; ctx.font='12px sans-serif';
           ctx.fillText('표를 아는 사람이라면 SQL부터 읽을 수 있습니다 — 그대로 물어보세요.', gx, rb+44);
@@ -128,9 +128,9 @@
         ctx.fillText('검산: '+vf.join(' · '), gx, ab+22);
         if(s.step===3){
           ctx.fillStyle=(maxDiff===0)?GRN:RED; ctx.font='12.5px sans-serif';
-          ctx.fillText('두 방식의 평균값 최대 차이 = '+maxDiff.toFixed(2)+' — 완전히 같은 결과 '+(maxDiff===0?'✓':'✗'), gx, ab+46);
+          ctx.fillText('두 절차의 평균값 최대 차이 = '+maxDiff.toFixed(2)+' — 같은 규칙 '+(maxDiff===0?'✓':'✗'), gx, ab+46);
           ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-          ctx.fillText('결론: 그때그때 편한 방언으로 — 답은 하나입니다.', gx, ab+66);
+          ctx.fillText('GROUP BY와 groupby는 같은 문장의 두 표기입니다. 시험에서는 pandas 쪽을 씁니다.', gx, ab+66);
         } else {
           ctx.fillStyle=DIM; ctx.font='12px sans-serif';
           ctx.fillText('AVG·GROUP BY — 4장의 groupby와 정확히 같은 일을 합니다.', gx, ab+46);
@@ -138,13 +138,13 @@
       }
 
       E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (SQL 필터 → pandas → SQL 집계 → pandas)', true);
-      E.big('표를 SQL처럼 질의하기', '같은 표에 같은 질문을 두 언어로 던져 봅니다. DuckDB는 메모리 위의 DataFrame을 SQL로 바로 질의하고, pandas는 표현식으로 답하죠. 행 수와 평균이 두 경로에서 실제로 계산되어 정확히 일치하는 걸 확인해 보세요 — 도구는 취향, 결과는 하나입니다.'); }
+      E.big('표를 SQL처럼 질의하기', '같은 표에 같은 질문을 두 표기로 적어 봅니다. DuckDB는 메모리 위의 DataFrame을 SQL로 바로 질의하고, pandas는 표현식으로 답하죠. 이 화면이 보여 주는 것은 두 문장의 대응(WHERE = 불리언 마스크, GROUP BY = groupby)이며, 두 절차의 행 수와 평균을 각각 계산해 맞춰 봅니다.'); }
   },
 
   // ══════════ 2. 긴 형식 ↔ 넓은 형식 — melt와 pivot ══════════
   { id:'bda5_02',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(330+this.s.step*100,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(330+this.s.step*80,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i, j;
       // 고정 예제: 학생 3명 × 과목 3열(넓은 형식)
       var NAMES=['민준','서연','지호'], SUBJ=['국어','영어','수학'];
@@ -157,11 +157,12 @@
       // ★실제 groupby: 긴 형식에서 과목별 평균
       var means=[]; for(j=0;j<SUBJ.length;j++){ var sum=0,n=0; for(i=0;i<LONG.length;i++) if(LONG[i][1]===SUBJ[j]){sum+=LONG[i][2];n++;} means.push(sum/n); }
       // ★실제 pivot: 긴 형식 → 넓은 형식 복원 후 원본과 셀 단위 대조
-      var BACK=[], eqN=0, totN=0;
+      // pandas의 pivot은 열을 가나다순으로 세웁니다 → 정렬된 열 순서로 복원한 뒤, 이름·과목 라벨로 원본과 대조
+      var PCOLS=SUBJ.slice().sort(), BACK=[], eqN=0, totN=0;
       for(i=0;i<NAMES.length;i++){ var row=[NAMES[i]];
-        for(j=0;j<SUBJ.length;j++){ var v=null;
-          for(var k=0;k<LONG.length;k++) if(LONG[k][0]===NAMES[i]&&LONG[k][1]===SUBJ[j]) v=LONG[k][2];
-          row.push(v); totN++; if(v===SC[i][j]) eqN++; }
+        for(j=0;j<PCOLS.length;j++){ var v=null;
+          for(var k=0;k<LONG.length;k++) if(LONG[k][0]===NAMES[i]&&LONG[k][1]===PCOLS[j]) v=LONG[k][2];
+          row.push(v); totN++; if(v===SC[i][SUBJ.indexOf(PCOLS[j])]) eqN++; }
         BACK.push(row); }
 
       var code=[
@@ -170,9 +171,11 @@
         {t:'long.groupby("과목")["점수"].mean()', hl:'groupby'},
         {t:'back = long.pivot(index="이름",', hl:'pivot'},
         {t:'    columns="과목", values="점수")'},
-        {t:'(back == wide_vals).all().all()', hl:'=='}
+        {t:'wide2 = wide.set_index("이름")'},
+        {t:'back = back[wide2.columns]', hl:'back[wide2.columns]'},
+        {t:'(back == wide2).all().all()', hl:'=='}
       ];
-      var act=[-1,0,2,3][s.step];
+      var act=[-1,0,2,3,7][s.step];
       var codeBot=codePanel(E, W*0.04, H*0.03, W*0.40, code, 'reshape.py', act);
 
       // 좌측 하단: 넓은 형식 원본 — shape는 배열에서 실측
@@ -226,15 +229,23 @@
         ctx.fillText('과목이 100개여도 groupby 코드는 그대로 — 넓은 표라면 열마다 손대야 하죠.', gx, tb2+22+3*22+14);
       } else {
         ctx.fillStyle=ROSE; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('pivot 결과 — 넓은 형식 복원 (실제 변환)', gx, 28);
-        drawTable(E, gx, 36, null, wideCols, BACK, {cw:70, rh:15});
+        ctx.fillText(s.step===3?'pivot 결과 — 넓은 형식 복원 (실제 변환)':'열 순서를 되돌리고 원본과 대조', gx, 28);
+        var BACK2=BACK.map(function(r){ var o=[r[0]]; for(var q=0;q<SUBJ.length;q++) o.push(r[1+PCOLS.indexOf(SUBJ[q])]); return o; });
+        drawTable(E, gx, 36, null, s.step===3?['이름'].concat(PCOLS):wideCols, s.step===3?BACK:BACK2, {cw:70, rh:15});
+        if(s.step===3){
+          ctx.fillStyle=GLD; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
+          ctx.fillText('열 순서가 '+PCOLS.join('·')+' — 원본('+SUBJ.join('·')+')과 다릅니다', gx, 36+15*4+26);
+          ctx.fillStyle=DIM; ctx.font='12px sans-serif';
+          ctx.fillText('pivot은 열을 가나다순으로 세웁니다. 값은 같아도 열 순서는 따로 챙깁니다.', gx, 36+15*4+46);
+        } else {
         ctx.fillStyle=(eqN===totN)?GRN:RED; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('원본과 대조: 값 '+totN+'개 중 '+eqN+'개 일치 '+(eqN===totN?'✓ (왕복 무손실)':'✗'), gx, 36+15*4+26);
+        ctx.fillText('원본과 대조: 값 '+totN+'개 중 '+eqN+'개 일치 '+(eqN===totN?'✓ (값은 왕복 무손실)':'✗'), gx, 36+15*4+26);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('계산은 긴 형식으로, 보여줄 때만 넓게 — 재구조화의 기본 리듬입니다.', gx, 36+15*4+48);
+        ctx.fillText('back[wide2.columns]로 열 순서를 되돌린 뒤, 이름·과목 라벨로 한 칸씩 비교합니다.', gx, 36+15*4+46);
+        }
       }
 
-      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (넓은 표 → melt → 집계 → pivot 복원)', true);
+      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (넓은 표 → melt → 집계 → pivot → 열 순서·대조)', true);
       E.big('긴 형식 ↔ 넓은 형식 — melt와 pivot', '같은 데이터도 모양이 두 가지입니다. 사람 눈에는 과목이 열로 펼쳐진 넓은 표가 좋고, 계산에는 한 행이 관측 하나인 긴 표가 좋죠. melt로 녹이고 pivot으로 되돌리는 왕복 변환을 실제로 실행해, 행·열 개수와 복원 일치 여부를 전부 계산으로 확인합니다.'); }
   },
 
@@ -336,8 +347,8 @@
 
       var code=[
         {t:'df = pd.read_csv("logs.csv",', hl:'read_csv'},
-        {t:'  dtype={"고객ID": "int32",', hl:'dtype'},
-        {t:'         "지역": "category"})', hl:'category'},
+        {t:'  dtype={"고객ID": "int32", "금액": "float32",', hl:'dtype'},
+        {t:'         "지역": "category", "횟수": "int8"})', hl:'category'},
         {t:'for c in pd.read_csv("logs.csv",', hl:'for c'},
         {t:'         chunksize=500_000):', hl:'chunksize'},
         {t:'    total += c["금액"].sum()', hl:'sum()'}
@@ -358,6 +369,9 @@
       }
       ctx.fillStyle=GLD; ctx.font='600 12px ui-monospace,Menlo,monospace';
       ctx.fillText('행당 '+bpr+'B -> '+opr+'B ('+ratio.toFixed(1)+'배 절약)', fx, fy+16+4*15+8);
+      ctx.fillStyle=DIM; ctx.font='11px sans-serif';
+      ctx.fillText('가정: object 58B = 포인터 8B + 한 글자 문자열 약 50B (글자가 길면 더 큼)', fx, fy+16+4*15+26);
+      ctx.fillText('category 1B = 고유값 126개 이하일 때의 정수 코드 (사전 표는 별도 고정 비용)', fx, fy+16+4*15+40);
 
       // 우측: 메모리 막대(실계산 MB) + 청크 스트립
       var gx=W*0.52, barW=W*0.36;
@@ -423,7 +437,7 @@
       var codeBot=codePanel(E, W*0.04, H*0.03, W*0.40, code, 'measure_test.py', act);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
       var hint=['두 구현 모두 같은 문자열을 만듭니다 — 그런데 속도는?',
-                'timeit처럼 반복 실측 — 여기서는 복사된 글자 수를 직접 셉니다.',
+                '시간은 timeit으로 재고, 여기서는 이론상 복사된 글자 수를 셉니다.',
                 'assert는 공짜 보험 — 빠른 길과 느린 길의 답을 맞춰 봅니다.',
                 '수정한 뒤에는 테스트를 다시 — 회귀를 그 자리에서 잡습니다.'][s.step];
       ctx.fillText(hint, W*0.04, codeBot+26);
@@ -446,23 +460,24 @@
         ctx.fillText('어느 쪽이 몇 배 빠를까요? — 추측하지 말고 잽니다.', gx, 200);
       } else if(s.step===1){
         ctx.fillStyle=ROSE; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('복사된 글자 수 실측 — 단어 '+WORDS.length+'개 × 3글자', gx, 30);
+        ctx.fillText('복사된 글자 수 계산 — 단어 '+WORDS.length+'개 × 3글자', gx, 30);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.fillText('방법 A (+=)', gx, 52);
         var wA=bw*0.78;
         ctx.fillStyle='rgba(240,136,138,0.4)'; ctx.strokeStyle=RED; ctx.lineWidth=1.2;
         ctx.fillRect(gx,58,wA,18); ctx.strokeRect(gx,58,wA,18);
         ctx.fillStyle=RED; ctx.font='600 12.5px ui-monospace,Menlo,monospace';
-        ctx.fillText(fmt(copyA)+'회', gx+wA+8, 72);
+        ctx.fillText(fmt(copyA)+'글자', gx+wA+8, 72);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.fillText('방법 B (join)', gx, 98);
         var wJ=Math.max(3, copyB/copyA*wA);
         ctx.fillStyle='rgba(126,224,176,0.4)'; ctx.strokeStyle=GRN;
         ctx.fillRect(gx,104,wJ,18); ctx.strokeRect(gx,104,wJ,18);
         ctx.fillStyle=GRN; ctx.font='600 12.5px ui-monospace,Menlo,monospace';
-        ctx.fillText(fmt(copyB)+'회', gx+wJ+8, 118);
+        ctx.fillText(fmt(copyB)+'글자', gx+wJ+8, 118);
         ctx.fillStyle=GLD; ctx.font='600 14px ui-monospace,Menlo,monospace';
         ctx.fillText((copyA/copyB).toFixed(1)+'배 차이', gx, 152);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('단어가 n개면 방법 A의 복사량은 n²에 비례해 커집니다 — 실측이 증거입니다.', gx, 174);
+        ctx.fillText('단어가 n개면 방법 A의 복사량은 n²에 비례합니다 (이론상 모델).', gx, 174);
+        ctx.fillText('실제 시간은 인터프리터 최적화로 이보다 격차가 작을 수 있어 timeit으로 잽니다.', gx, 192);
       } else if(s.step===2){
         ctx.strokeStyle=GRN; ctx.lineWidth=1.6; ctx.fillStyle='rgba(126,224,176,0.08)';
         roundRect(ctx,gx,40,bw,66,8); ctx.fill(); ctx.stroke();
@@ -486,7 +501,7 @@
       }
 
       E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (두 구현 → 실측 → 검증 → 회귀 검출)', true);
-      E.big('빠른지 어떻게 아는가 — 측정과 검증', '성능의 첫 계명은 "추측하지 말고 재라"입니다. 같은 문자열을 만드는 두 구현의 복사 횟수를 실제로 세어 50배 차이를 확인하고, assert 한 줄로 두 답이 같은지 검증합니다. 그리고 수정하다 생긴 실수를 그 테스트가 즉시 잡아내는 순간까지 — 빠르고도 옳은 코드의 습관입니다.'); }
+      E.big('빠른지 어떻게 아는가 — 측정과 검증', '성능의 첫 계명은 "추측하지 말고 재라"입니다. 같은 문자열을 만드는 두 구현이 이론상 복사하는 글자 수를 세어 50배 차이를 보고(실제 시간은 timeit으로 따로 재야 합니다), assert 한 줄로 두 답이 같은지 검증합니다. 그리고 수정하다 생긴 실수를 그 테스트가 즉시 잡아내는 순간까지 — 빠르고도 옳은 코드의 습관입니다.'); }
   }
 
   ];

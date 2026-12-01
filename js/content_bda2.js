@@ -35,12 +35,13 @@
   // ══════════ 고정 예제 데이터 (파일 스코프, Math.random/Date.now 금지) ══════════
   var SCORES = [88,92,75,60,99,84,71,95,68,90];                       // 1. ndarray
   var LIST_NONE = [23.5, null, 19.2, 25.1];                            // 2a. 파이썬 리스트 + None
-  var ARR_NAN   = [23.5, NaN, 19.2, NaN, 25.1];                        // 2b. 배열 + np.nan
+  var ARR_NAN   = [23.5, NaN, 19.2, 25.1];                             // 2b. 같은 값, None 자리만 np.nan
   var SERIES_MIX = [23.5, null, 19.2, NaN, 25.1, null, 18.0, 21.4, NaN, 20.0]; // 2c. Series(None+NaN 혼재)
   var GRADES = ['A','B','A','C','B','A','B','C','A','B','C','A','B','A','C','B','A','B','C','A']; // 3. Categorical
   var SCORES2 = [95,82,91,68,79,88,84,71,93,80,65,97,83,90,69,81,94,78,70,89];
   var SIZES = ['M','S','XL','L','M','S'];                              // 3d. 순서형 비교용
   var SIZE_RANK = {S:0,M:1,L:2,XL:3};
+  var DEEP_OBJ=1160, DEEP_CAT=302;   // 파이썬 3.11·pandas 2.2 에서 20칸 예제를 memory_usage(deep=True)로 잰 값(고정 상수)
   var NAMES = ['도현','서연','민준','하은','지호','유진','예준','수아'];    // 4. DataFrame
   var AGES = [17,16,null,18,17,16,18,17];
   var SCORES3 = [88.5,92.0,75.5,null,60.0,84.5,null,90.0];
@@ -121,21 +122,27 @@
         ctx.fillStyle=GRN; ctx.font='600 15px ui-monospace,monospace'; ctx.fillText('arr.sum()='+total+'  arr.mean()='+fmt1(avg), gx, ry2+56);
         ctx.fillStyle=GRN; ctx.font='600 15px ui-monospace,monospace'; ctx.fillText('curved.sum()='+totalC+'  curved.mean()='+fmt1(avgC), gx, ry2+78);
       } else {
-        ctx.fillStyle=ROS; ctx.font='600 14px sans-serif'; ctx.fillText('메모리 구조 비교 (근사 실측)', gx, H*0.14);
-        var PTR=8, INTOBJ=28, HEADER=96;
-        var listBytes=n*(PTR+INTOBJ), arrBytes=HEADER+n*8;
+        ctx.fillStyle=ROS; ctx.font='600 14px sans-serif'; ctx.fillText('메모리 구조 비교 (어림값)', gx, H*0.14);
+        // 파이썬 3.11·64비트 기준 어림값: 리스트 본체 56B, 포인터 8B, 정수 객체 28B / ndarray 본체 112B, int64 8B
+        var LISTHDR=56, PTR=8, INTOBJ=28, ARRHDR=112;
+        var listBytes=LISTHDR+n*(PTR+INTOBJ), arrBytes=ARRHDR+n*8;
         var saved=listBytes-arrBytes, pct=Math.round(saved/listBytes*100);
         var maxB=listBytes, by=H*0.22, bh=34, bw=gw;
-        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('list  (포인터 8B + 정수객체 약28B) × '+n+'칸', gx, by-6);
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('list  (본체 '+LISTHDR+'B + (포인터 '+PTR+'B + 정수객체 '+INTOBJ+'B) × '+n+'칸)', gx, by-6);
         ctx.fillStyle='rgba(255,122,184,0.16)'; ctx.strokeStyle=ROS; ctx.lineWidth=1.4; roundRect(ctx,gx,by,bw*(listBytes/maxB),bh,6); ctx.fill(); ctx.stroke();
         ctx.fillStyle=ROS; ctx.font='600 14px ui-monospace,monospace'; ctx.fillText(listBytes+' bytes', gx+10, by+22);
         var by2=by+62;
-        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('ndarray  (헤더 약96B + int64 8B) × '+n+'칸', gx, by2-6);
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('ndarray  (본체 '+ARRHDR+'B + int64 8B × '+n+'칸)', gx, by2-6);
         ctx.fillStyle='rgba(122,184,255,0.16)'; ctx.strokeStyle=BLU; ctx.lineWidth=1.4; roundRect(ctx,gx,by2,bw*(arrBytes/maxB),bh,6); ctx.fill(); ctx.stroke();
         ctx.fillStyle=BLU; ctx.font='600 14px ui-monospace,monospace'; ctx.fillText(arrBytes+' bytes', gx+10, by2+22);
         ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.fillText('절약 '+saved+' bytes  (약 '+pct+'% ↓)', gx, by2+62);
+        var BIG=1000000, listMB=(LISTHDR+BIG*(PTR+INTOBJ))/1e6, arrMB=(ARRHDR+BIG*8)/1e6;
+        ctx.fillStyle='#e8e0c8'; ctx.font='12.5px sans-serif';
+        ctx.fillText('칸이 100만 개라면 list 약 '+listMB.toFixed(1)+'MB · ndarray 약 '+arrMB.toFixed(1)+'MB', gx, by2+88);
+        ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
+        ctx.fillText('작은 정수는 파이썬이 일부 공유하므로 어림값입니다.', gx, by2+108);
       }
-      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (리스트 구조 → ndarray → 메모리 실측)', true);
+      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (리스트 구조 → ndarray → 메모리 어림값)', true);
       E.big('리스트 vs ndarray — 같은 값, 다른 구조', '파이썬 리스트는 서로 다른 타입도 담을 수 있는 대신, 실제로는 값을 가리키는 화살표(포인터) 목록입니다. 값 자체는 메모리 여기저기 흩어진 별개의 객체죠. NumPy 배열은 같은 타입의 값을 연속된 메모리에 나란히 눕혀, 화살표를 거치지 않고 값 자체를 붙여 저장합니다 — 그래서 더 작고, arr + 5처럼 모든 칸에 한 번에 연산(벡터화)이 가능합니다.'); }
   },
 
@@ -149,16 +156,17 @@
         {t:'sum(temps)   # TypeError!', hl:'TypeError'},
         {t:'', dim:true},
         {t:'import numpy as np', hl:'numpy'},
-        {t:'a = np.array([23.5, np.nan,', hl:'np.nan'},
-        {t:'              19.2, np.nan, 25.1])', dim:true},
-        {t:'a.sum()        # nan (전파)', hl:'nan'},
-        {t:'np.nanmean(a)  # skip nan', hl:'nanmean'},
+        {t:'a = np.array([23.5, np.nan, 19.2, 25.1])', hl:'np.nan'},
+        {t:'a.sum()        # nan (전염)', hl:'nan'},
+        {t:'np.nanmean(a)  # nan을 건너뜀', hl:'nanmean'},
         {t:'', dim:true},
-        {t:'s = pd.Series([...])', hl:'Series'},
-        {t:'s.isna().sum()  # both count', hl:'isna'}
+        {t:'import pandas as pd', hl:'pandas'},
+        {t:'s = pd.Series([23.5, None, 19.2, np.nan, 25.1,', hl:'Series'},
+        {t:'               None, 18.0, 21.4, np.nan, 20.0])', dim:true},
+        {t:'s.isna().sum()  # None·nan 모두 셈', hl:'isna'}
       ];
-      var act=[1,7,10][s.step];
-      var codeBot=codePanel(E, W*0.04, H*0.08, W*0.46, code, 'missing.py', act);
+      var act=[1,5,10][s.step];
+      var codeBot=codePanel(E, W*0.04, H*0.07, W*0.46, code, 'missing.py', act);
       var gx=W*0.53, gw=W*0.43;
       ctx.textAlign='left';
 
@@ -217,21 +225,22 @@
     tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(350+this.s.step*80,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'grades = ["A","B","A","C", ...]', hl:'grades'},
-        {t:'grades.dtype   # object (str×20)', hl:'object'},
-        {t:'', dim:true},
+        {t:'import pandas as pd', hl:'pandas'},
+        {t:'grades = pd.Series(list("ABACBABCABCABACBABCA"))', hl:'grades'},
+        {t:'grades.dtype   # object', hl:'object'},
         {t:'cat = grades.astype("category")', hl:'"category"'},
-        {t:'cat.cat.codes    # 0,1,0,2, ...', hl:'codes'},
-        {t:'cat.cat.categories  # [A, B, C]', hl:'categories'},
-        {t:'', dim:true},
-        {t:'df.groupby(cat)["score"].mean()', hl:'groupby'},
-        {t:'', dim:true},
+        {t:'cat.cat.codes        # 0,1,0,2,...', hl:'codes'},
+        {t:'cat.cat.categories   # [A, B, C]', hl:'categories'},
+        {t:'scores = pd.Series([95,82,91,68,79,88,84,71,93,80,', hl:'scores'},
+        {t:'                    65,97,83,90,69,81,94,78,70,89])', dim:true},
+        {t:'scores.groupby(cat).mean()', hl:'groupby'},
+        {t:'sizes = ["M","S","XL","L","M","S"]', hl:'sizes'},
         {t:'ordered = pd.Categorical(sizes,', hl:'ordered'},
         {t:'  categories=["S","M","L","XL"],', dim:true},
         {t:'  ordered=True)', dim:true}
       ];
-      var act=[1,4,7,9][s.step];
-      var codeBot=codePanel(E, W*0.04, H*0.07, W*0.46, code, 'categorical.py', act);
+      var act=[2,4,8,10][s.step];
+      var codeBot=codePanel(E, W*0.04, H*0.05, W*0.46, code, 'categorical.py', act);
       var gx=W*0.53, gw=W*0.43;
       ctx.textAlign='left';
       var uniq=['A','B','C'];
@@ -250,7 +259,10 @@
         var objBytes = n*PTR + uniq.length*STR;
         ctx.textAlign='left';
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.fillText('포인터 '+n+'개×'+PTR+'B + 문자열객체 '+uniq.length+'개×'+STR+'B', gx, ry+76);
-        ctx.fillStyle=RED; ctx.font='600 15px ui-monospace,monospace'; ctx.fillText('= '+objBytes+' bytes (object)', gx, ry+100);
+        ctx.fillStyle=RED; ctx.font='600 15px ui-monospace,monospace'; ctx.fillText('= '+objBytes+' bytes (object, 어림값)', gx, ry+100);
+        ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
+        ctx.fillText('memory_usage(deep=True)로 재면 '+DEEP_OBJ+'B — 같은 문자열도', gx, ry+124);
+        ctx.fillText('칸마다 따로 세기 때문에 화면보다 크게 나옵니다.', gx, ry+142);
       } else if(s.step===1){
         ctx.fillStyle=ROS; ctx.font='600 14px sans-serif'; ctx.fillText('category dtype — 정수 코드 + 사전', gx, H*0.13);
         var codes=GRADES.map(function(g){ return uniq.indexOf(g); });
@@ -266,8 +278,10 @@
         var saved=objBytes2-catBytes, pct=Math.round(saved/objBytes2*100);
         ctx.textAlign='left';
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.fillText('코드 '+n+'개×1B(int8) + 범주사전 '+uniq.length+'개×'+STR+'B', gx, ry2+76);
-        ctx.fillStyle=GRN; ctx.font='600 15px ui-monospace,monospace'; ctx.fillText('= '+catBytes+' bytes  (절약 '+saved+'B, 약 '+pct+'%↓)', gx, ry2+100);
+        ctx.fillStyle=GRN; ctx.font='600 15px ui-monospace,monospace'; ctx.fillText('= '+catBytes+' bytes  (절약 '+saved+'B, 약 '+pct+'%↓, 어림값)', gx, ry2+100);
         ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.fillText('categories = [A, B, C]  ← 사전은 한 번만 저장', gx, ry2+122);
+        ctx.fillText('deep=True로 재면 '+DEEP_OBJ+'B → '+DEEP_CAT+'B ('+Math.round((DEEP_OBJ-DEEP_CAT)/DEEP_OBJ*100)+'%↓)로 값은 다르지만,', gx, ry2+144);
+        ctx.fillText('category가 몇 배 작다는 결론은 같습니다.', gx, ry2+162);
       } else if(s.step===2){
         ctx.fillStyle=ROS; ctx.font='600 14px sans-serif'; ctx.fillText('groupby — 범주마다 실제로 집계', gx, H*0.13);
         var means={}, cnt={}, tot={};
@@ -309,13 +323,13 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'df = pd.DataFrame({', hl:'DataFrame'},
+        {t:'df = pd.DataFrame({   # 값은 오른쪽 표와 같음', hl:'DataFrame'},
         {t:'  "name": names,  "age": ages,', hl:'name'},
         {t:'  "score": scores, "pass": passed', dim:true},
         {t:'})', dim:true},
         {t:'df["age"]          # Series (1차원)', hl:'Series'},
         {t:'df.index, df.columns', hl:'index'},
-        {t:'col = df.iloc[:, k]', hl:'iloc'},
+        {t:'col = df.iloc[:, k]   # k = 열 번호(0~3)', hl:'iloc'},
         {t:'col.dtype', hl:'dtype'},
         {t:'col.isna().sum()', hl:'isna'},
         {t:'col.describe()', hl:'describe'}
@@ -375,14 +389,19 @@
       ctx.fillStyle=(missCnt>0?RED:GRN); ctx.font='600 12px ui-monospace,monospace'; ctx.fillText('결측 = '+missCnt+' / '+sel.data.length, tx, sy+37);
       if(sel.isNum){
         var nums=present.map(Number);
-        var mn=Math.min.apply(null,nums), mx=Math.max.apply(null,nums), av=mean(nums);
-        ctx.fillStyle=GRN; ctx.font='600 12px ui-monospace,monospace'; ctx.fillText('min='+fmt1(mn)+'  max='+fmt1(mx)+'  mean='+fmt1(av), tx, sy+55);
+        var srt=nums.slice().sort(function(a,b){ return a-b; }), cnt=srt.length, av=mean(nums);
+        function pct(q){ var pos=(cnt-1)*q, lo=Math.floor(pos), hi=Math.ceil(pos); return srt[lo]+(srt[hi]-srt[lo])*(pos-lo); }   // pandas 기본: 선형 보간
+        var sd=0; for(var q=0;q<cnt;q++) sd+=(srt[q]-av)*(srt[q]-av); sd=Math.sqrt(sd/(cnt-1));                                // n-1 로 나눔
+        ctx.fillStyle=GRN; ctx.font='600 12px ui-monospace,monospace';
+        ctx.fillText('count='+cnt+'  mean='+fmt2(av)+'  std='+fmt2(sd), tx, sy+55);
+        ctx.fillText('min='+fmt2(srt[0])+'  25%='+fmt2(pct(0.25))+'  50%='+fmt2(pct(0.5)), tx, sy+73);
+        ctx.fillText('75%='+fmt2(pct(0.75))+'  max='+fmt2(srt[cnt-1]), tx, sy+91);
       } else if(sel.bool){
         var t=present.filter(function(v){return v===true;}).length, f=present.filter(function(v){return v===false;}).length;
-        ctx.fillStyle=GRN; ctx.font='600 12px ui-monospace,monospace'; ctx.fillText('True='+t+'  False='+f, tx, sy+55);
+        ctx.fillStyle=GRN; ctx.font='600 12px ui-monospace,monospace'; ctx.fillText('count='+present.length+'  True='+t+'  False='+f, tx, sy+55);
       } else {
         var uniqCnt=Array.from(new Set(present)).length;
-        ctx.fillStyle=GRN; ctx.font='600 12px ui-monospace,monospace'; ctx.fillText('고유값 '+uniqCnt+'개 (전부 다른 이름)', tx, sy+55);
+        ctx.fillStyle=GRN; ctx.font='600 12px ui-monospace,monospace'; ctx.fillText('count='+present.length+'  unique='+uniqCnt, tx, sy+55);
       }
       E.tapHint(W/2, H*0.95, '슬라이더로 열을 바꿔, dtype·결측·요약통계가 실시간으로', true);
       E.big('Series와 DataFrame — 표의 뼈대', '인덱스가 붙은 값 하나짜리 열이 Series, 그 Series 여러 개가 같은 인덱스로 나란히 붙으면 DataFrame입니다. 행(index)·열(columns)·각 칸의 타입(dtype)이 표의 전부죠. 흥미로운 점 — 정수 열에 결측(NaN)이 하나라도 섞이면 pandas는 그 열 전체를 float64로 승격시킵니다(정수는 NaN을 표현할 수 없어서). 슬라이더로 열을 바꿔가며 그 규칙을 직접 확인해 보세요.'); }
@@ -394,17 +413,18 @@
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(350+this.s.step*90,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'price = ["12.5","7","NA",', hl:'price'},
-        {t:'         "30.2","oops","5.0","19"]', dim:true},
+        {t:'import pandas as pd', hl:'pandas'},
+        {t:'price = pd.Series(["12.5","7","NA",', hl:'price'},
+        {t:'                  "30.2","oops","5.0","19"])', dim:true},
         {t:'', dim:true},
         {t:'price.astype(float)', hl:'astype'},
-        {t:'  # ValueError: "NA" fails', hl:'ValueError'},
+        {t:'  # ValueError: "NA"에서 실패', hl:'ValueError'},
         {t:'', dim:true},
         {t:'pd.to_numeric(price,', hl:'to_numeric'},
         {t:'              errors="coerce")', hl:'"coerce"'},
         {t:'  # 실패한 값만 NaN으로', hl:'NaN'}
       ];
-      var act=[3,6,8][s.step];
+      var act=[4,7,9][s.step];
       var codeBot=codePanel(E, W*0.04, H*0.10, W*0.46, code, 'convert.py', act);
       var gx=W*0.53, gw=W*0.43;
       ctx.textAlign='left';
@@ -440,7 +460,7 @@
         ctx.textAlign='left';
         ctx.fillStyle=GRN; ctx.font='600 14px ui-monospace,monospace'; ctx.fillText('성공 '+validCnt+' / '+PRICE_STR.length+' — 나머지는 NaN으로, 파이프라인은 계속', gx, ry2+72);
       } else {
-        ctx.fillStyle=ROS; ctx.font='600 14px sans-serif'; ctx.fillText('변환 전후 비교 (실측)', gx, H*0.14);
+        ctx.fillStyle=ROS; ctx.font='600 14px sans-serif'; ctx.fillText('변환 전후 비교 (어림값)', gx, H*0.14);
         var n=PRICE_STR.length;
         var lens=PRICE_STR.map(function(s3){ return s3.length; });
         var objBytes=0; for(var k=0;k<n;k++) objBytes += 8 + (49+lens[k]);
@@ -454,7 +474,7 @@
         ctx.fillStyle='rgba(126,224,176,0.16)'; ctx.strokeStyle=GRN; ctx.lineWidth=1.4; roundRect(ctx,gx,by4,bw*(floatBytes/objBytes),32,6); ctx.fill(); ctx.stroke();
         ctx.fillStyle=GRN; ctx.font='600 13px ui-monospace,monospace'; ctx.fillText(floatBytes+' bytes', gx+10, by4+21);
         var accPct = Math.round(validCnt/n*100);
-        ctx.fillStyle=GLD; ctx.font='600 14px ui-monospace,monospace'; ctx.fillText('coerce 정확도: '+validCnt+'/'+n+' = '+accPct+'% 보존, 나머지는 NaN으로 표시', gx, by4+58);
+        ctx.fillStyle=GLD; ctx.font='600 14px ui-monospace,monospace'; ctx.fillText('coerce로 살린 값: '+validCnt+'/'+n+' = '+accPct+'%, 나머지는 NaN', gx, by4+58);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.fillText('astype(float)이었다면 애초에 0% — 예외로 전체가 멈췄을 것입니다.', gx, by4+80);
       }
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (astype 실패 → coerce 안전변환 → 비교)', true);

@@ -70,12 +70,14 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var DAYS=[1,2,3,4,5,6,7,8];
       var SCORE=[62,68,71,75,74,80,83,88];
+      // add_axes 의 네 비율과 figsize·dpi 는 한 곳에서 정하고, 코드 패널·그려진 상자·픽셀 계산이 모두 이 값을 씁니다
+      var AXR=[0.12,0.12,0.80,0.70], FIGW=8, FIGH=5, DPI=100, PXW=FIGW*DPI, PXH=FIGH*DPI;
 
       var code=[
         {t:'import matplotlib.pyplot as plt', dim:true},
-        {t:'fig = plt.figure(figsize=(8,5))', hl:'figure'},
+        {t:'fig = plt.figure(figsize=('+FIGW+','+FIGH+'))', hl:'figure'},
         {t:'ax = fig.add_axes(', hl:'add_axes'},
-        {t:'    [0.12, 0.12, 0.80, 0.70])', hl:'0.12'},
+        {t:'    ['+AXR[0].toFixed(2)+', '+AXR[1].toFixed(2)+', '+AXR[2].toFixed(2)+', '+AXR[3].toFixed(2)+'])', hl:AXR[0].toFixed(2)},
         {t:'ax.plot(days, score, label="점수")', hl:'.plot'},
         {t:'ax.set_xlabel("일차")', hl:'set_xlabel'},
         {t:'ax.set_ylabel("점수")', hl:'set_ylabel'},
@@ -86,7 +88,7 @@
 
       var hint=[
         'Figure — 맷플롯립이 그리는 도화지 전체입니다.',
-        'Axes — 그 도화지 위, 실제 그래프가 그려지는 좌표 영역입니다.',
+        'Axes — 비율 × 도화지 픽셀(800×500)이 곧 위치와 크기입니다.',
         'Axes 안에 데이터가 선으로 그려집니다 — 좌표는 실제 값으로 계산됩니다.',
         '라벨·제목·범례까지 붙어야 그림 한 장이 완성됩니다.'
       ][s.step];
@@ -94,21 +96,22 @@
       ctx.fillText(hint, W*0.03, codeBot+22);
 
       // 우측: Figure/Axes 구조 해부
-      var fx=W*0.52, fy=H*0.08, fw=W*0.45, fh=H*0.80;
+      var fx=W*0.52, fy=H*0.08, fw=W*0.45, fh=Math.min(H*0.80, W*0.45*FIGH/FIGW);
+      fw=fh*FIGW/FIGH;
       ctx.fillStyle='rgba(255,255,255,0.03)'; ctx.strokeStyle=BLU; ctx.lineWidth=1.4;
       roundRect(ctx,fx,fy,fw,fh,8); ctx.fill(); ctx.stroke();
       ctx.fillStyle=BLU; ctx.font='600 11.5px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('Figure (도화지)', fx+6, fy-8);
+      ctx.fillText('Figure (도화지) '+PXW+'×'+PXH+'픽셀', fx+6, fy-8);
 
       if(s.step>=1){
-        var axFx=0.14, axFy=0.16, axFw=0.76, axFh=0.62;
-        var ax=fx+axFx*fw, ay=fy+axFy*fh, aw=axFw*fw, ah=axFh*fh;
+        // matplotlib 은 아래쪽이 원점: 위 여백 = 1 − (bottom + height)
+        var ax=fx+AXR[0]*fw, ay=fy+(1-AXR[1]-AXR[3])*fh, aw=AXR[2]*fw, ah=AXR[3]*fh;
         ctx.fillStyle='rgba(255,178,122,0.07)'; ctx.strokeStyle=GLD; ctx.lineWidth=1.4;
         ctx.fillRect(ax,ay,aw,ah); ctx.strokeRect(ax,ay,aw,ah);
         ctx.fillStyle=GLD; ctx.font='600 11.5px sans-serif'; ctx.textAlign='left';
         ctx.fillText('Axes (그래프 영역)', ax, ay-6);
         ctx.fillStyle=DIM; ctx.font='11px ui-monospace,Menlo,monospace';
-        ctx.fillText('픽셀 ('+Math.round(ax)+','+Math.round(ay)+') '+Math.round(aw)+'×'+Math.round(ah)+' — [0.12,0.12,0.80,0.70]에서 계산', ax, ay+ah+16);
+        ctx.fillText('왼쪽·아래 '+Math.round(AXR[0]*PXW)+'·'+Math.round(AXR[1]*PXH)+'px, 크기 '+Math.round(AXR[2]*PXW)+'×'+Math.round(AXR[3]*PXH)+'px', fx+4, fy+fh+14);
 
         if(s.step>=2){
           var mn=Math.min.apply(null,SCORE), mx=Math.max.apply(null,SCORE);
@@ -145,7 +148,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (Figure → Axes → 그래프 → 라벨·범례)', true);
-      E.big('그림 한 장의 구조 — Figure와 Axes', '맷플롯립 그림은 층이 둘입니다. Figure는 도화지 전체, Axes는 그 위에 실제로 좌표가 그려지는 영역입니다. add_axes의 네 수치는 도화지에 대한 비율(왼쪽,아래,너비,높이)인데, 실제 픽셀 위치는 도화지 크기를 곱해야 나옵니다 — 탭할 때마다 그 계산값이 바뀌는 걸 보세요. 선·라벨·제목·범례는 전부 이 Axes 좌표 위에 얹히는 요소일 뿐입니다.'); }
+      E.big('그림 한 장의 구조 — Figure와 Axes', '맷플롯립 그림은 층이 둘입니다. Figure는 도화지 전체, Axes는 그 위에 실제로 좌표가 그려지는 영역입니다. add_axes의 네 수치는 도화지에 대한 비율(왼쪽,아래,너비,높이)인데, 실제 픽셀 위치는 도화지 크기(figsize 8×5인치 × 기본 100dpi = 800×500픽셀)를 곱해야 나옵니다 — 아래 계산값이 코드의 네 수에서 나온 것입니다. 선·라벨·제목·범례는 전부 이 Axes 좌표 위에 얹히는 요소일 뿐입니다.'); }
   },
 
   // ══════════ 2. 분포를 보는 눈 — 히스토그램과 상자그림 ══════════
@@ -256,20 +259,29 @@
       ctx.fillStyle=GLD; ctx.font='11.5px ui-monospace,Menlo,monospace';
       ctx.fillText('회귀식: 점수 ≈ '+lr.b.toFixed(2)+' × 시간 + '+lr.a.toFixed(1), W*0.03, codeBot+42);
 
+      var sdx=stdev(HOURS), sdy=stdev(SCORE);
+      ctx.fillStyle=DIM; ctx.font='11.5px ui-monospace,Menlo,monospace';
+      ctx.fillText('검산: 기울기 × (x 표준편차 ÷ y 표준편차) = '+(lr.b*sdx/sdy).toFixed(2), W*0.03, codeBot+62);
+      var outN=0; for(i=0;i<SCORE.length;i++) if(SCORE[i]<0||SCORE[i]>100) outN++;
+      ctx.fillStyle=GLD; ctx.font='11.5px sans-serif';
+      if(outN>0) ctx.fillText('※ 점수 '+outN+'개가 0~100을 벗어납니다 — 잡음 효과를 보려는 설명용 값', W*0.03, codeBot+80);
       ctx.fillStyle='#c9b8cf'; ctx.font='11.5px sans-serif';
       var note='상관계수가 높다고 원인은 아닙니다 — 예를 들어 아이스크림 판매량과 익사 사고는 함께 늘지만, 진짜 원인은 무더위 하나입니다.';
-      ctx.fillText(note.length>34?note.slice(0,34):note, W*0.03, codeBot+64);
-      ctx.fillText(note.slice(34), W*0.03, codeBot+80);
+      ctx.fillText(note.length>34?note.slice(0,34):note, W*0.03, codeBot+100);
+      ctx.fillText(note.slice(34), W*0.03, codeBot+116);
 
       // 우측: 산점도(실계산 좌표) + 회귀선
       var px0=W*0.52, py0=H*0.10, pw=W*0.44, ph=H*0.62;
-      var xmn=0, xmx=13, ymn=40, ymx=100;
+      var xmn=0, xmx=13, ymn=Math.floor((Math.min.apply(null,SCORE)-5)/10)*10, ymx=Math.ceil((Math.max.apply(null,SCORE)+5)/10)*10;
       function X(v){ return px0+(v-xmn)/(xmx-xmn)*pw; }
       function Y(v){ return py0+ph-(v-ymn)/(ymx-ymn)*ph; }
       ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(X(xmn),Y(ymn)); ctx.lineTo(X(xmn),Y(ymx)); ctx.moveTo(X(xmn),Y(ymn)); ctx.lineTo(X(xmx),Y(ymn)); ctx.stroke();
       ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='center';
       ctx.fillText('공부 시간', px0+pw/2, py0+ph+18);
+      ctx.textAlign='right'; ctx.font='11px ui-monospace,Menlo,monospace';
+      ctx.fillText(''+ymx, px0-4, Y(ymx)+4); ctx.fillText(''+ymn, px0-4, Y(ymn)+4);
+      ctx.textAlign='center'; ctx.font='11px sans-serif';
       ctx.save(); ctx.translate(px0-24, py0+ph/2); ctx.rotate(-Math.PI/2); ctx.fillText('시험 점수', 0, 0); ctx.restore();
 
       ctx.strokeStyle=GLD; ctx.lineWidth=2;
@@ -303,13 +315,13 @@
       if(s.step>=1){ order=order.slice().sort(function(a,b){return SALES[b]-SALES[a];}); }
 
       var mx=Math.max.apply(null,SALES), mn=Math.min.apply(null,SALES);
-      var baseline = (s.step<3) ? 0 : mn-20;
+      var baseline = (s.step<3) ? 0 : mn-20, TOPF=1.08;
 
       var code=[
         {t:'plt.bar(region, sales)', hl:'.bar'},
         {t:'order = sorted(region, key=..., reverse=True)', hl:'sorted'},
-        {t:'plt.ylim(0, max(sales)*1.1)', hl:'ylim(0'},
-        {t:'plt.ylim('+baseline.toFixed(0)+', max(sales)*1.02)', hl:'ylim('+baseline.toFixed(0)}
+        {t:'plt.ylim(0, max(sales)*'+TOPF+')', hl:'ylim(0'},
+        {t:'plt.ylim('+baseline.toFixed(0)+', max(sales)*'+TOPF+')', hl:'ylim('+baseline.toFixed(0)}
       ];
       var act=[0,1,2,3][s.step];
       var codeBot=codePanel(E, W*0.03, H*0.04, W*0.40, code, 'compare.py', act);
@@ -324,7 +336,7 @@
 
       // 우측: 막대차트(실계산 높이)
       var gx=W*0.48, gy=H*0.10, gw=W*0.48, gh=H*0.56;
-      var top = mx*1.08;
+      var top = mx*TOPF;
       function barH(v){ return (v-baseline)/(top-baseline)*gh; }
       var n=REG.length, bw=Math.min(76,(gw)/n-14);
       ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=1;
@@ -346,15 +358,16 @@
 
       var sy=gy+gh+36;
       if(s.step===3){
+        // 퍼센트 차이 = (최대 − 최소) ÷ 최대 = 최소 막대가 최대 막대보다 짧은 비율
         var realPct=(mx-mn)/mx*100;
-        var dispPct=(mx-mn)/(top-baseline)*100;
+        var dispPct=(1-(mn-baseline)/(mx-baseline))*100;
         ctx.fillStyle=RED; ctx.font='600 12px sans-serif'; ctx.textAlign='left';
         ctx.fillText('실제 격차 = '+realPct.toFixed(1)+'%인데, 화면에서는 '+dispPct.toFixed(1)+'%처럼 보입니다.', gx, sy);
         ctx.fillStyle=DIM; ctx.font='11px sans-serif';
-        ctx.fillText('기준선을 자르면 눈에 보이는 차이가 실제보다 '+(dispPct/realPct).toFixed(1)+'배로 부풀려집니다.', gx, sy+18);
+        ctx.fillText('(격차 = 최소 막대가 최대 막대보다 짧은 비율) 부풀림 '+(dispPct/realPct).toFixed(1)+'배', gx, sy+18);
       } else {
         ctx.fillStyle=GRN; ctx.font='11.5px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('최댓값 '+mx+' · 최솟값 '+mn+' · 실제 격차 '+((mx-mn)/mx*100).toFixed(1)+'%', gx, sy);
+        ctx.fillText('최댓값 '+mx+' · 최솟값 '+mn+' · 격차 '+((mx-mn)/mx*100).toFixed(1)+'% (최소 막대가 최대보다 짧은 비율)', gx, sy);
       }
 
       E.tapHint(W/2, H*0.97, '화면 탭 = 다음 (정렬 전 → 정렬 후 → 0부터 → 축 자르기)', true);
@@ -372,24 +385,27 @@
       var mx=Math.max.apply(null,VALS), maxIdx=VALS.indexOf(mx);
 
       var code = s.good ? [
-        {t:'order = sorted(cats, key=vals, reverse=True)', hl:'sorted'},
-        {t:'plt.barh(order, vals, color=gray)', hl:'.barh'},
-        {t:'plt.bar[best].set_color(accent)', hl:'accent'},
-        {t:'for x, v in zip(vals, order):', dim:true},
-        {t:'    plt.text(v, x, str(v))', hl:'plt.text'}
+        {t:'v, c = zip(*sorted(zip(vals, cats)))', hl:'sorted'},
+        {t:'bars = plt.barh(c, v, color="gray")', hl:'.barh'},
+        {t:'bars[-1].set_color("tab:pink")', hl:'set_color'},
+        {t:'plt.bar_label(bars)', hl:'bar_label'},
+        {t:'# barh는 첫 항목을 맨 아래에 그립니다', dim:true}
       ] : [
-        {t:'plt.bar(cats, vals, color=rainbow)', hl:'rainbow'},
-        {t:'plt.ylim(100, max(vals))', hl:'ylim(100'},
-        {t:'plt.grid(True, step=50)', hl:'grid'},
-        {t:'plt.legend(cats)', hl:'legend'}
+        {t:'colors = list("rgbcm")', dim:true},
+        {t:'bars = plt.bar(cats, vals, color=colors)', hl:'.bar'},
+        {t:'plt.ylim(100, max(vals)*1.05)', hl:'ylim(100'},
+        {t:'plt.yticks(range(100, 451, 50))', dim:true},
+        {t:'plt.grid(axis="y")', hl:'grid'},
+        {t:'plt.legend(bars, cats)', hl:'legend'}
       ];
-      var codeBot=codePanel(E, W*0.03, H*0.04, W*0.40, code, s.good?'good.py':'bad.py', s.good?1:0);
+      var codeBot=codePanel(E, W*0.03, H*0.04, W*0.40, code, s.good?'good.py':'bad.py', s.good?1:1);
 
-      var gridN = Math.ceil((mx-100)/50);
+      var gridVals=[], topB=mx*1.05; for(var gv0=100; gv0<=topB; gv0+=50) gridVals.push(gv0);
+      var gridN = gridVals.length;
       var legendRefs = s.good?0:CATS.length;
       var directLabels = s.good?CATS.length:0;
       ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('격자선 '+(s.good?0:gridN)+'개 · 범례 대조 '+legendRefs+'회 · 직접 라벨 '+directLabels+'개', W*0.03, codeBot+22);
+      ctx.fillText('격자선 '+(s.good?0:gridN)+'개 · 범례 대조 '+legendRefs+'회 · 직접 라벨 '+directLabels+'개 · 축 시작 '+(s.good?0:100), W*0.03, codeBot+22);
       ctx.fillStyle=s.good?GRN:RED; ctx.font='600 11.5px sans-serif';
       ctx.fillText(s.good?'잉크는 줄고, 읽는 시간은 줄었습니다.':'같은 정보인데 읽으려면 격자와 범례를 오가야 합니다.', W*0.03, codeBot+42);
 
@@ -399,7 +415,7 @@
         // 나쁜 그림: 세로 막대, 축 잘림(100부터), 무지개색, 격자선, 범례 별도
         var base=100, top=mx*1.05;
         ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1;
-        for(i=0;i<=gridN;i++){ var gv=base+i*50, gyy=gy+gh-(gv-base)/(top-base)*gh;
+        for(i=0;i<gridVals.length;i++){ var gv=gridVals[i], gyy=gy+gh-(gv-base)/(top-base)*gh;
           ctx.beginPath(); ctx.moveTo(gx,gyy); ctx.lineTo(gx+gw*0.72,gyy); ctx.stroke(); }
         var n=CATS.length, bw=Math.min(46,(gw*0.72)/n-10);
         for(i=0;i<n;i++){

@@ -195,8 +195,12 @@
       ctx.textAlign='left'; ctx.font='12px sans-serif';
       ctx.fillStyle=(P.dtypes[2]==='object')?RED:GRN;
       ctx.fillText('score 열 타입 = '+P.dtypes[2]+' · 결측(NaN) '+nn+'개', gx, vy);
+      var nilRaw=0; for(var q=0;q<RAW.length;q++) if(RAW[q][2]==='NIL') nilRaw++;
+      var nilLeft=nilRaw-(confs[s.step].na.indexOf('NIL')>=0?nilRaw:0);
       ctx.fillStyle=(s.step>=2)?GRN:RED; ctx.font='12px ui-monospace,Menlo,monospace';
       ctx.fillText('id 첫 값 = '+(P.rows[0][0]===null?'NaN':P.rows[0][0])+(s.step>=2?'  (앞자리 0 보존)':'  (0이 사라짐!)'), gx, vy+16);
+      if(nilLeft>0){ ctx.fillStyle=GLD; ctx.font='11.5px sans-serif';
+        ctx.fillText('결측 0개 — 사람 눈엔 NIL이 빈칸이지만 pandas에는 세 글자 문자열일 뿐입니다', gx, vy+31); }
 
       if(s.step===3){
         // 내보내기 비교: 무엇이 보존되는가 (파싱 결과에서 실제 판정)
@@ -214,7 +218,7 @@
         }
       } else {
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText(confs[s.step].cap, gx, vy+30);
+        ctx.fillText(confs[s.step].cap, gx, vy+(nilLeft>0?48:30));
       }
 
       E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (그냥 읽기 → na_values → dtype → 내보내기)', true);
@@ -224,37 +228,40 @@
   // ══════════ 2. 표를 이어 붙이기 — concat ══════════
   { id:'bda4_02',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(330+this.s.step*100,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(330+this.s.step*80,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       // 고정 예제 표
       var A={cols:['이름','국어'], idx:[0,1], rows:[['민준',90],['서연',85]]};
-      var B={cols:['이름','수학'], idx:[0,1], rows:[['지호',78],['하은',92]]};
+      var B={cols:['이름','국어'], idx:[0,1], rows:[['지호',78],['하은',92]]};
+      var D={cols:['이름','수학'], idx:[0,1], rows:[['지호',78],['하은',92]]};
       var C={cols:['수학'],       idx:[1,2], rows:[[77],[93]]};
 
       var code=[
         {t:'pd.concat([A, B])', hl:'concat'},
         {t:'pd.concat([A, B],', hl:'concat'},
         {t:'    ignore_index=True)', hl:'ignore_index'},
+        {t:'pd.concat([A, D], ignore_index=True)', hl:'[A, D]'},
         {t:'pd.concat([A, C], axis=1)', hl:'axis=1'},
         {t:'pd.concat([A, C], axis=1,', hl:'axis=1'},
         {t:'    join="inner")', hl:'join="inner"'}
       ];
-      var act=[0,2,3,5][s.step];
+      var act=[0,2,3,4,6][s.step];
       var codeBot=codePanel(E, W*0.04, H*0.10, W*0.40, code, 'concat.py', act);
 
       // 결과를 실제 concat 연산으로 계산
-      var R, cap, dup=null, right=(s.step>=2)?C:B;
-      if(s.step===0){ R=concatV([A,B],false); cap='열이 다르면 합집합 — 빈 자리는 NaN, 인덱스는 0,1,0,1로 중복!';
+      var R, cap, dup=null, right=(s.step>=3)?C:(s.step===2?D:B);
+      if(s.step===0){ R=concatV([A,B],false); cap='같은 꼴의 표를 쌓으면 NaN 없이 행만 늘어납니다 — 다만 인덱스는 0,1,0,1로 중복!';
         dup=[]; var seen={}; for(var d=0;d<R.idx.length;d++){ if(seen[R.idx[d]]!=null){dup.push(d);dup.push(seen[R.idx[d]]);} seen[R.idx[d]]=d; } }
       else if(s.step===1){ R=concatV([A,B],true); cap='ignore_index=True — 인덱스를 0부터 새로 매겨 중복 해소.'; }
-      else if(s.step===2){ R=concatH(A,C,false); cap='좌우 붙이기는 위치가 아니라 인덱스로 맞춥니다 — 어긋난 인덱스는 NaN.'; }
+      else if(s.step===2){ R=concatV([A,D],true); cap='열 이름이 다르면(국어 대 수학) 별개 열 — 합집합이 되고 빈 자리는 NaN.'; }
+      else if(s.step===3){ R=concatH(A,C,false); cap='좌우 붙이기는 위치가 아니라 인덱스로 맞춥니다 — 어긋난 인덱스는 NaN.'; }
       else { R=concatH(A,C,true); cap='join="inner" — 양쪽에 다 있는 인덱스만 남깁니다.'; }
       var nn=nanCount(R.rows);
 
       // 좌측 하단: 원본 두 표
       var ty=codeBot+34;
       var b1=drawTable(E, W*0.04, ty, 'A ('+A.rows.length+'행)', A.cols, A.rows, {cw:58, idx:A.idx});
-      drawTable(E, W*0.24, ty, (s.step>=2?'C (인덱스 1,2)':'B ('+B.rows.length+'행)'), right.cols, right.rows, {cw:58, idx:right.idx});
+      drawTable(E, W*0.24, ty, (s.step>=3?'C (인덱스 1,2)':(s.step===2?'D (열 이름이 다름)':'B ('+B.rows.length+'행)')), right.cols, right.rows, {cw:58, idx:right.idx});
 
       // 우측: 결과(실계산)
       var gx=W*0.52, gy=H*0.13;
@@ -272,8 +279,8 @@
         ctx.fillText('빨간 인덱스 = 중복 — df.loc[0]이 두 행을 돌려줍니다.', gx, rb+70);
       }
 
-      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (위아래 → ignore_index → 좌우 → inner)', true);
-      E.big('표를 이어 붙이기 — concat', '월별 파일처럼 같은 꼴의 표는 위아래로 쌓고(axis=0), 다른 정보의 표는 좌우로 붙입니다(axis=1). 함정은 두 가지 — 쌓으면 인덱스가 중복되고, 좌우 붙이기는 위치가 아니라 인덱스로 정렬한다는 것. 결과의 shape과 NaN 개수를 실제로 세어 확인해 보세요.'); }
+      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (위아래 → ignore_index → 열 이름 다름 → 좌우 → inner)', true);
+      E.big('표를 이어 붙이기 — concat', '월별 파일처럼 같은 꼴의 표는 위아래로 쌓고(axis=0), 다른 정보의 표는 좌우로 붙입니다(axis=1). 함정은 셋 — 쌓으면 인덱스가 중복되고, 열 이름이 다르면 NaN 칸이 생기고, 좌우 붙이기는 위치가 아니라 인덱스로 정렬한다는 것. 결과의 shape과 NaN 개수를 실제로 세어 확인해 보세요.'); }
   },
 
   // ══════════ 3. 표를 짝지어 합치기 — merge(조인) ══════════
@@ -356,10 +363,10 @@
       var i,j;
 
       var code=[
-        {t:'df.mean()          # 열 방향', hl:'.mean()'},
-        {t:'# = df.apply("mean", axis=0)', dim:true},
+        {t:'df.mean(numeric_only=True)', hl:'.mean('},
+        {t:'# 같은 일: df[과목열].apply("mean", axis=0)', dim:true},
         {t:'', dim:true},
-        {t:'df.mean(axis=1)    # 행 방향', hl:'axis=1'},
+        {t:'df.mean(axis=1, numeric_only=True)', hl:'axis=1'},
         {t:'', dim:true},
         {t:'grade = lambda x: \\', hl:'lambda'},
         {t:'    "A" if x >= 80 else "B"', hl:'if x >= 80'},
@@ -368,8 +375,8 @@
       var act=[0,3,7][s.step];
       var codeBot=codePanel(E, W*0.04, H*0.10, W*0.42, code, 'apply_map.py', act);
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
-      var hint=['축(axis) 0 = 열을 따라 위→아래로 요약합니다.',
-                '축 1 = 행을 따라 왼→오른쪽으로 요약합니다.',
+      var hint=['axis=0 → 위아래(행 축)가 사라져 열마다 값 하나.',
+                'axis=1 → 좌우(열 축)가 사라져 행마다 값 하나.',
                 'map은 표가 아니라 원소 하나하나에 함수를 적용합니다.'][s.step];
       ctx.fillText(hint, W*0.04, codeBot+26);
 
@@ -397,7 +404,7 @@
         }
         ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('mean', gx+8, tb+20);
         ctx.fillStyle=GRN; ctx.font='12.5px sans-serif';
-        ctx.fillText('4개 값이 열마다 1개로 접힙니다 — 결과는 길이 3의 Series.', gx, tb+46);
+        ctx.fillText('4개 값이 열마다 1개로 줄어듭니다 — 결과는 길이 3의 Series.', gx, tb+46);
       } else if(s.step===1){
         // 행 화살표(텍스트 밑줄 위치) + 오른쪽에 평균 열
         for(i=0;i<4;i++){ var ay=gy+14+rh*(i+1)+rh/2+4, ex=gx+cw*4+8;
@@ -433,7 +440,8 @@
 
   // ══════════ 5. 쪼개고 계산하고 합치기 — groupby ══════════
   { id:'bda4_05',
-    enter:function(E){ var self=this; this.s={gk:0};
+    tap:function(E){ this.s.ln=((this.s.ln||0)+1)%3; E.blip(380+this.s.ln*90,0.06); },
+    enter:function(E){ var self=this; this.s={gk:0,ln:0};
       var labels=['"반"','"성별"','["반","성별"]'];
       E.controls('<div class="ctrl"><label>그룹 키</label><input type="range" id="gk" min="0" max="2" step="1" value="0"><output id="gko">"반"</output></div>');
       E.bind('#gk','input',function(e){ self.s.gk=+e.target.value; document.getElementById('gko').textContent=labels[self.s.gk]; E.blip(340+self.s.gk*80,0.06); });
@@ -468,7 +476,7 @@
         {t:'df["그룹평균"] = g["점수"] \\', hl:'그룹평균'},
         {t:'    .transform("mean")', hl:'transform'}
       ];
-      var codeBot=codePanel(E, W*0.04, H*0.02, W*0.40, code, 'groupby.py', 0);
+      var codeBot=codePanel(E, W*0.04, H*0.02, W*0.40, code, 'groupby.py', [0,1,3][s.ln||0]);
 
       // 좌측 하단: 원본 8행 + transform 열(실계산, 길이 유지) — 행 높이를 줄여 캔버스 안에, 패널 테두리와 겹치지 않게 여백 확보
       var rows=[]; for(i=0;i<8;i++) rows.push([STU[i][0],STU[i][1],STU[i][2],tf[i]]);
@@ -494,9 +502,9 @@
         ctx.fillText(agg[i].key+' (n='+agg[i].n+')', x0+bw/2, bb+12);
       }
       ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('agg는 그룹당 1행으로 줄이고, transform은 8행 길이를 지킵니다.', gx, bb+28);
+      ctx.fillText(['groupby — 키로 표를 쪼갭니다. 쪼개기만 해서는 아직 숫자가 없습니다.','agg — 그룹당 1행으로 줄입니다 (위 표 '+agg.length+'행).','transform — 원본 8행 길이를 지키며 자기 그룹 평균을 붙입니다 (왼쪽 그룹평균 열).'][s.ln||0], gx, bb+28);
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 그룹 키를 바꿔 보세요 — 그룹 수·평균이 다시 계산됩니다', true);
+      E.tapHint(W/2, H*0.95, '슬라이더로 그룹 키를 바꾸고, 화면 탭으로 코드 줄(groupby → agg → transform)을 옮겨 보세요', true);
       E.big('쪼개고 계산하고 합치기 — groupby', '"반별 평균은?" 같은 질문의 표준 해법입니다. 키로 표를 쪼개고(split), 그룹마다 계산하고(apply), 다시 합칩니다(combine). 키를 바꾸면 그룹 수와 모든 집계가 그 자리에서 다시 계산되죠. agg는 그룹당 한 행으로 요약하고, transform은 원본 길이를 지켜 "자기 그룹 평균과의 차이" 같은 새 열을 만들 때 씁니다.'); }
   }
 
