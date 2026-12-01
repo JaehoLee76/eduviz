@@ -340,6 +340,100 @@
     '.al-nav a.al-sub.on{color:var(--ink);font-weight:700;border-left-color:var(--accent);background:var(--al-tint)}' +
     '.al-nav a.al-sub.on b{color:var(--accent)}';
 
+  /* ───── 좁은 화면(<1000px) 상단 바: 한 줄 ─────
+     ☰ · 트랙 이름 · AI 질문 · ⋯. 홈·테마·로그인(공용 위젯의 단추를 옮겨 와 그대로 씀)은 ⋯ 메뉴에 둔다.
+     넓은 화면으로 돌아가면 옮긴 단추를 제자리에 되돌린다. */
+  var MB_CSS =
+    '.mb-more,.mb-menu,.al-posl{display:none}' +
+    '.topbar .acct-btn{color:var(--ink);background:var(--card);border:1px solid var(--rule)}' +
+    '.al-tg .lb{margin-left:.3rem}' +
+    '@media(max-width:999px){' +
+    '.topbar.mb{flex-wrap:nowrap;gap:.35rem;padding:.35rem .5rem;min-height:56px}' +
+    '.topbar.mb .al-tg{padding:0;justify-content:center;width:44px;min-width:44px;font-size:1.05rem}' +
+    '.topbar.mb .al-tg .lb{display:none}' +
+    '.topbar.mb .tb-home,.topbar.mb .tb-title,.topbar.mb .tb-pos,.topbar.mb .tb-grow,.topbar.mb .tb-theme,' +
+      '.topbar.mb .fb-top,.topbar.mb #barExtra{display:none}' +
+    '.topbar.mb .al-brand{display:block;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' +
+      'font-size:.95rem;padding:0 .25rem;color:var(--accent);font-weight:800;text-decoration:none}' +
+    '.topbar.mb #eduToolbar{order:50;margin:0;flex:0 0 auto}' +
+    '.topbar.mb .cw-wrap{align-items:center}' +
+    '.topbar.mb .cw-sub,.topbar.mb .cw-key{display:none}' +
+    '.topbar.mb .cw-fab{min-height:44px;padding:0 .8rem;font-size:.85rem}' +
+    '.topbar.mb .mb-more{order:60;display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;' +
+      'min-height:44px;padding:0;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--accent);' +
+      'font:inherit;font-size:1.25rem;font-weight:800;line-height:1;cursor:pointer}' +
+    '.topbar.mb .mb-more[aria-expanded="true"]{background:var(--tint,var(--card));border-color:var(--accent)}' +
+    '.mb-more:focus-visible,.mb-menu a:focus-visible,.mb-menu button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}' +
+    '.mb-menu.open{display:flex}' +
+    '.mb-menu{position:fixed;right:.5rem;top:calc(var(--al-top,56px) + 6px);width:min(300px,calc(100vw - 1rem));' +
+      'max-height:calc(100vh - var(--al-top,56px) - 20px);overflow-y:auto;overscroll-behavior:contain;' +
+      '-webkit-overflow-scrolling:touch;flex-direction:column;gap:.35rem;padding:.45rem;background:var(--card);color:var(--ink);' +
+      'border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:49}' +
+    '.mb-slot:empty{display:none}' +
+    '.mb-menu a.mb-it,.mb-menu .tb-theme,.mb-menu .fb-top,.mb-menu .acct-btn{display:flex;align-items:center;justify-content:flex-start;' +
+      'gap:.5rem;width:100%;min-height:44px;padding:.4rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);' +
+      'color:var(--ink);font:inherit;font-size:.9rem;font-weight:600;text-decoration:none;box-shadow:none;cursor:pointer;' +
+      'white-space:normal;text-align:left}' +
+    '.mb-menu .tb-theme::before{content:"테마";color:var(--soft);font-weight:500;margin-right:.2rem}' +
+    '.al-posl{display:block;margin:0 .5rem .4rem .75rem;color:var(--soft);font-size:.8125rem}' +
+    '}';
+
+  function mobileBar(bar, cfg){
+    var st = document.createElement('style'); st.textContent = MB_CSS; document.head.appendChild(st);
+    bar.classList.add('mb');
+    var mqw = window.matchMedia ? window.matchMedia('(min-width:1000px)') : { matches:true };
+    var more = el('button', 'mb-more', '⋯'); more.type = 'button';
+    more.setAttribute('aria-haspopup', 'true'); more.setAttribute('aria-expanded', 'false');
+    more.setAttribute('aria-controls', 'mbMenu'); more.setAttribute('aria-label', '메뉴 열기'); more.title = '홈 · 테마 · 로그인';
+    bar.appendChild(more);
+    var menu = el('div', 'mb-menu'); menu.id = 'mbMenu'; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', '메뉴');
+    for(var i = 0; i < cfg.links.length; i++){
+      if(!cfg.links[i]) continue;
+      var la = el('a', 'mb-it', cfg.links[i][0]); la.href = cfg.links[i][1]; menu.appendChild(la);
+    }
+    var slots = { fb:el('div', 'mb-slot'), th:el('div', 'mb-slot'), lg:el('div', 'mb-slot') };
+    menu.appendChild(slots.fb); menu.appendChild(slots.th); menu.appendChild(slots.lg);
+    document.body.appendChild(menu);
+    if(cfg.posText && cfg.nav) cfg.nav.insertBefore(el('div', 'al-posl', cfg.posText), cfg.nav.firstChild);
+
+    var moved = [], isOpen = false;
+    var PICK = [['th', '.tb-theme'], ['fb', '.fb-top'], ['lg', '#eduToolbar .acct-btn']];
+    function sync(){
+      if(mqw.matches){                                   // 넓은 화면: 제자리로
+        while(moved.length){ var m = moved.pop(); if(m.ph.parentNode){ m.ph.parentNode.insertBefore(m.e, m.ph); m.ph.parentNode.removeChild(m.ph); } }
+        return;
+      }
+      for(var k = 0; k < PICK.length; k++){
+        var e = bar.querySelector(PICK[k][1]);
+        if(!e) continue;
+        var ph = document.createComment('mb'); e.parentNode.insertBefore(ph, e);
+        moved.push({ e:e, ph:ph }); slots[PICK[k][0]].appendChild(e);
+      }
+    }
+    function openMenu(){
+      if(isOpen || mqw.matches) return;
+      cfg.closeNav(false);
+      isOpen = true; menu.classList.add('open'); more.setAttribute('aria-expanded', 'true');
+    }
+    function closeMenu(toBtn){
+      if(!isOpen) return;
+      isOpen = false; menu.classList.remove('open'); more.setAttribute('aria-expanded', 'false');
+      if(toBtn) more.focus({ preventScroll:true });
+    }
+    more.addEventListener('click', function(){ if(isOpen) closeMenu(true); else openMenu(); });
+    cfg.tg.addEventListener('click', function(){ closeMenu(false); });
+    document.addEventListener('pointerdown', function(e){
+      if(isOpen && !menu.contains(e.target) && !more.contains(e.target)) closeMenu(false);
+    }, true);
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && isOpen){ e.preventDefault(); closeMenu(true); } });
+    // 로그인 단추: 공용 위젯이 제 일(작은 창 띄우기)을 먼저 하고, 그다음 메뉴를 닫는다(창이 메뉴에 가리지 않게)
+    menu.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.acct-btn')) closeMenu(false); });
+    var onChange = function(){ closeMenu(false); sync(); };
+    if(mqw.addEventListener) mqw.addEventListener('change', onChange); else if(mqw.addListener) mqw.addListener(onChange);
+    if(window.MutationObserver) new MutationObserver(function(){ if(!mqw.matches) sync(); }).observe(bar, { childList:true, subtree:true });
+    sync();
+  }
+
   var dtSec = null, dt0 = null, dtBase = '';
   function buildNav(LABS){
     var bar = document.querySelector('.topbar');
@@ -367,7 +461,8 @@
     var nav = el('nav', 'al-nav'); nav.id = 'alNav'; nav.setAttribute('aria-label', 'ADP 차례');
     var ov = el('div', 'al-ov'); ov.setAttribute('aria-hidden', 'true');
     var mq = window.matchMedia ? window.matchMedia('(min-width:1000px)') : { matches:true };
-    var tg = el('button', 'al-tg', '☰ 차례'); tg.type = 'button';
+    var tg = el('button', 'al-tg'); tg.type = 'button';
+    tg.appendChild(el('span', '', '☰')); tg.appendChild(el('span', 'lb', '차례'));
     tg.setAttribute('aria-controls', 'alNav'); tg.title = '차례 열고 닫기';
     bar.insertBefore(tg, bar.firstChild);
     var isOpen = false, lockY = 0;
@@ -513,6 +608,11 @@
     barH();
     if(window.ResizeObserver) new ResizeObserver(barH).observe(bar);
     window.addEventListener('resize', barH);
+    // 좁은 화면: 한 줄 바 + ⋯ 메뉴
+    mobileBar(bar, { tg:tg, nav:nav, closeNav:closeNav, posText:(pos && pos.textContent || '').trim(), links:[
+      isHub ? null : ['트랙 홈', HUB_URL],
+      ['EduViz 홈', IN_LAB ? '../../home.html' : '../home.html']
+    ] });
     var c = nav.querySelector('a.cur.al-it');
     if(c) nav.scrollTop = Math.max(0, c.offsetTop - nav.clientHeight / 2);
   }
