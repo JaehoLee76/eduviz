@@ -186,10 +186,6 @@ main.wrap{padding-top:.4rem}
 try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 </head><body>
 
-<div id="barExtra">
-  <div class="hp"><span class="hp-t">통계 파트</span><span class="hp-n" id="progNum">0 / 12 유형</span></div>
-  <div class="hp-track"><div class="hp-bar" id="progBar" style="width:0%"></div></div>
-</div>
 
 <main class="wrap">
   <div class="tools">
@@ -272,21 +268,21 @@ function drawTree(){
   document.getElementById('tree').innerHTML = ROADMAP.filter(function(p){
     return !FF || p.part === FF;
   }).map(function(p){
-    var doneTypes = p.types.filter(function(t){ return labsOf(p.part,t).some(function(l){ return l.done; }); }).length;
-    return '<div class="part"><div class="part-h"><span class="nm">'+p.part+'</span>'+
-      '<span class="pr">'+doneTypes+' / '+p.types.length+' 유형</span></div>'+
-      p.types.map(function(t){
+    var types = p.types.filter(function(t){ return labsOf(p.part,t).some(function(l){ return l.done; }); });
+    if(!types.length) return '';
+    return '<div class="part"><div class="part-h"><span class="nm">'+p.part+'</span></div>'+
+      types.map(function(t){
         var ls = labsOf(p.part, t), has = ls.some(function(l){ return l.done; });
         var seen = ls.some(function(l){ return S[l.href]; });
         var dot = has ? (seen ? 'dot on' : 'dot half') : 'dot';
         return '<div class="type"><button class="type-h" type="button">'+
           '<span class="'+dot+'"></span><span>'+t+'</span>'+
-          '<span class="cnt">'+(has ? ls.length+'개' : '준비중')+'</span><span class="ar">›</span></button>'+
+          '<span class="ar">›</span></button>'+
           '<div class="type-b">'+ (has ? ls.map(function(l){
             return '<a class="lab-row" href="'+l.href+'"><span class="n">'+l.no+'</span>'+
                    (l.order ? '<span class="ord">'+l.order+'</span>' : '')+
                    '<span>'+l.title+'</span><span class="sub">'+l.sub+'</span></a>';
-          }).join('') : '<p class="soon-row">아직 열리지 않은 유형입니다. 학습 순서가 오면 여기에서 이어집니다.</p>') +
+          }).join('') : '') +
           '</div></div>';
       }).join('') + '</div>';
   }).join('');
@@ -304,7 +300,7 @@ function drawSearch(){
     return '<a class="card" href="'+l.href+'">'+
       '<div class="card-top"><span class="no">'+l.no+'</span>'+
       '<span class="badge">'+l.part+' · '+l.type+'</span>'+
-      '<span class="status done">완료</span></div>'+
+      '</div>'+
       '<p class="card-title">'+l.title+' <span style="color:var(--soft);font-weight:600;font-size:.85em">— '+l.sub+'</span></p>'+
       '<p class="card-desc">'+l.desc+'</p><div class="card-arrow">실험실 열기 →</div></a>';
   }).join('') : '<p class="empty">찾는 실험실이 없습니다. 개념을 찾으신다면 개념 사전을 열어 보세요.</p>';
@@ -317,10 +313,6 @@ function render(){
   document.getElementById('todayBox').style.display = searching ? 'none' : document.getElementById('todayBox').style.display;
   if(searching) drawSearch(); else { drawTree(); drawToday(); }
 
-  var st = ROADMAP.filter(function(p){ return p.part === '통계'; })[0];
-  var doneTypes = st.types.filter(function(t){ return labsOf('통계',t).some(function(l){ return l.done; }); }).length;
-  document.getElementById('progNum').textContent = doneTypes+' / '+st.types.length+' 유형';
-  document.getElementById('progBar').style.width = Math.round(doneTypes/st.types.length*100)+'%';
 }
 render();
 
