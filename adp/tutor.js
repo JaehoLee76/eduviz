@@ -231,6 +231,228 @@
     bot.innerHTML = html;
   }
 
+
+  // ── 1) -6 문서형 틀: 상단 고정 바(트랙·지금 편·지금 절) + 좌측 차례 + 읽음 기록 ──
+  // PC 폭 1000px 이상에서만 보인다. 그보다 좁으면 기존 모양 그대로(차례·제목줄은 숨김).
+  // 바는 새로 만들지 않고 topbar() 가 만든 것을 고쳐 쓴다(바가 두 개 생기지 않게).
+  var IN_LAB = /\/labs\//.test(location.pathname);
+  var CUR_NO = (location.pathname.match(/\/labs\/(\d{4})-/) || [])[1] || '';
+  var IS_TOPICS = /topics\.html$/.test(location.pathname);
+  var HUB_URL = IN_LAB ? '../index.html' : 'index.html';
+  var TOP_URL = IN_LAB ? '../topics.html' : 'topics.html';
+
+  function rd(k){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? null : v; }catch(e){ return null; } }
+  function wr(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function arr(k){ var a = rd(k); return Array.isArray(a) ? a : []; }
+  function addTo(k, id){ var a = arr(k); if(a.indexOf(id) < 0){ a.push(id); wr(k, a); } }
+  function clean(s){ return (s || '').replace(/\s+/g, ' ').trim(); }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
+
+  // 절 머리글(본문 h2). 번호 칸(.no·.step)이 있으면 번호로 따로 둔다. 숨겨진 것은 뺀다.
+  var heads = [];
+  function collectHeads(){
+    var main = document.querySelector('.wrap'); if(!main) return;
+    var hs = main.querySelectorAll('h2'), used = {};
+    for(var i = 0; i < hs.length; i++) if(hs[i].id) used[hs[i].id] = 1;
+    for(var j = 0; j < hs.length; j++){
+      var h = hs[j];
+      if(!h.getClientRects().length) continue;
+      var no = h.querySelector('.no,.step'), nn = no ? clean(no.textContent) : '';
+      var nm = clean(h.textContent);
+      if(nn && nm.indexOf(nn) === 0) nm = clean(nm.slice(nn.length));
+      if(!nm) continue;
+      if(!h.id){ var k = j + 1; while(used['sec-' + k]) k++; h.id = 'sec-' + k; used[h.id] = 1; }
+      heads.push({ el:h, no:nn, name:nm });
+    }
+  }
+  function currentIdx(){
+    var y = window.innerHeight * 0.33, pick = -1;
+    for(var i = 0; i < heads.length; i++){
+      if(heads[i].el.getBoundingClientRect().top <= y) pick = i; else break;
+    }
+    return pick;
+  }
+
+  var FRAME_CSS =
+    '.al-nav,.al-brand,.al-doctitle{display:none}' +
+    '@media(min-width:1000px){' +
+    ':root{--al-w:280px;--al-tint:color-mix(in srgb,var(--accent) 10%,transparent);--al-track:color-mix(in srgb,var(--soft) 28%,transparent)}' +
+    'body{padding-left:calc(var(--al-w) + 1rem)}' +
+    '.topbar.al-nw{flex-wrap:nowrap}' +
+    '.topbar #barExtra{order:9}' +
+    '.topbar .tb-home.al-hide,.topbar .tb-pos.al-hide{display:none}' +
+    '.topbar.al-nw .tb-grow{flex:0 0 0}' +
+    '.al-brand{display:inline-flex;align-items:center;color:var(--accent);font-weight:800;font-size:1rem;' +
+      'text-decoration:none;white-space:nowrap;letter-spacing:-.005em;padding:0 .3rem}' +
+    '.al-brand:hover{text-decoration:underline}' +
+    '.al-doctitle{display:block;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' +
+      'color:var(--ink);font-size:.95rem;font-weight:600;padding-left:.9rem;border-left:1px solid var(--rule)}' +
+    '.al-doctitle .no{color:var(--soft);font-weight:700;margin-right:.5rem;font-variant-numeric:tabular-nums}' +
+    '.al-doctitle .sc{color:var(--soft);font-weight:500}' +
+    '.al-doctitle .sc b{color:var(--accent);font-weight:700;margin-right:.3rem}' +
+    '.al-nav{display:block;position:fixed;left:0;bottom:0;top:var(--al-top,52px);width:var(--al-w);overflow-y:auto;' +
+      'overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--paper);' +
+      'border-right:1px solid var(--rule);padding:1rem .8rem 2.5rem .6rem;z-index:40;font-size:.8125rem;line-height:1.45}' +
+    '.al-nav a{color:var(--ink);text-decoration:none}' +
+    '.al-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}' +
+    '.al-nav .al-top{display:block;margin-top:.6rem;padding:.3rem .5rem .3rem .75rem;font-weight:700;font-size:.875rem;' +
+      'border-left:3px solid transparent}' +
+    '.al-nav .al-top.cur{border-left-color:var(--accent);background:var(--al-tint)}' +
+    '.al-nav .al-top:hover{text-decoration:underline}' +
+    '.al-prog{margin:.15rem .5rem .2rem .75rem;color:var(--soft);font-size:.75rem}' +
+    '.al-prog .bar{height:3px;background:var(--al-track);border-radius:2px;margin-top:.3rem;overflow:hidden}' +
+    '.al-prog .bar i{display:block;height:100%;background:var(--good);width:0}' +
+    '.al-nav .al-sh{margin:1.15rem .5rem .25rem .75rem;font-size:.75rem;font-weight:700;color:var(--soft);line-height:1.35}' +
+    '.al-nav a.al-it{display:flex;align-items:baseline;gap:.5rem;padding:.3rem .5rem .3rem .75rem;border-left:3px solid transparent;' +
+      'border-radius:0 6px 6px 0}' +
+    '.al-nav a.al-it:hover{background:var(--al-tint)}' +
+    '.al-nav a.al-it .n{flex:0 0 2.3rem;color:var(--soft);font-variant-numeric:tabular-nums;font-weight:600}' +
+    '.al-nav a.al-it .t{flex:1 1 auto;min-width:0}' +
+    '.al-nav a.al-it .ck{flex:0 0 .9rem;color:var(--good);font-weight:800;text-align:right}' +
+    '.al-nav a.al-it.seen .t,.al-nav a.al-it.seen .n{color:var(--accent)}' +
+    '.al-nav a.al-it.cur{border-left-color:var(--accent);background:var(--al-tint)}' +
+    '.al-nav a.al-it.cur .t{font-weight:700;color:var(--ink)}' +
+    '.al-nav a.al-it.cur .n{color:var(--accent);font-weight:800}' +
+    '.al-subs{margin:.1rem 0 .35rem 0;padding-left:3.05rem}' +
+    '.al-nav a.al-sub{display:block;padding:.2rem .4rem .2rem .6rem;font-size:.75rem;line-height:1.4;color:var(--soft);' +
+      'border-left:2px solid var(--rule)}' +
+    '.al-nav a.al-sub:hover{color:var(--ink);background:var(--al-tint)}' +
+    '.al-nav a.al-sub b{font-weight:700;margin-right:.3rem;font-variant-numeric:tabular-nums}' +
+    '.al-nav a.al-sub.on{color:var(--ink);font-weight:700;border-left-color:var(--accent);background:var(--al-tint)}' +
+    '.al-nav a.al-sub.on b{color:var(--accent)}' +
+    '.wrap h2[id]{scroll-margin-top:calc(var(--al-top,56px) + 14px)}' +
+    '.wrap pre{max-width:100%;overflow-x:auto}' +
+    '}';
+
+  var dtSec = null, dt0 = null, dtBase = '';
+  function buildNav(LABS){
+    var bar = document.querySelector('.topbar');
+    if(!bar || !LABS || !LABS.length) return;
+    var st = document.createElement('style'); st.textContent = FRAME_CSS; document.head.appendChild(st);
+
+    var cur = null, i;
+    for(i = 0; i < LABS.length; i++) if(LABS[i].no === CUR_NO) cur = LABS[i];
+    var pageName = cur ? cur.title : (IS_TOPICS ? '개념 사전' : '트랙 홈');
+
+    // 상단 바: 트랙 이름 + 지금 편 › 지금 절 (기존 바를 고쳐 쓴다)
+    bar.classList.add('al-nw');
+    if(document.getElementById('barExtra')) bar.classList.remove('al-nw');   // 허브는 진행률 줄이 둘째 줄이라 줄바꿈 유지
+    var home = bar.querySelector('.tb-home'), pos = bar.querySelector('.tb-pos');
+    if(home) home.classList.add('al-hide');
+    if(pos) pos.classList.add('al-hide');
+    var brand = el('a', 'al-brand', 'ADP Master'); brand.href = HUB_URL;
+    var dt = el('span', 'al-doctitle');
+    if(cur) dt.appendChild(el('span', 'no', cur.no));
+    dt.appendChild(document.createTextNode(pageName));
+    dt.title = (cur ? cur.no + ' ' : '') + pageName; dtBase = dt.title;
+    dtSec = el('span', 'sc'); dt.appendChild(dtSec); dt0 = dt;
+    bar.insertBefore(dt, bar.firstChild); bar.insertBefore(brand, dt);
+
+    // 좌측 차례: 진도 → 트랙 홈 → 개념 사전 → 파트별 편 목록
+    var nav = el('nav', 'al-nav'); nav.setAttribute('aria-label', 'ADP 차례');
+    var prog = el('div', 'al-prog'), ptxt = el('div', ''), pbar = el('div', 'bar'), pfill = el('i');
+    pbar.appendChild(pfill); prog.appendChild(ptxt); prog.appendChild(pbar);
+    nav.appendChild(prog);
+    var isHub = !cur && !IS_TOPICS;
+    var top1 = el('a', 'al-top' + (isHub ? ' cur' : ''), '트랙 홈'); top1.href = HUB_URL;
+    var top2 = el('a', 'al-top' + (IS_TOPICS ? ' cur' : ''), '개념 사전'); top2.href = TOP_URL;
+    nav.appendChild(top1); nav.appendChild(top2);
+    var items = {}, lastPart = null;
+    for(var j = 0; j < LABS.length; j++){
+      var L = LABS[j];
+      if(L.part !== lastPart){ nav.appendChild(el('div', 'al-sh', L.part)); lastPart = L.part; }
+      var a = el('a', 'al-it'); a.href = (IN_LAB ? '../' : '') + L.href;
+      a.appendChild(el('span', 'n', L.no)); a.appendChild(el('span', 't', L.title)); a.appendChild(el('span', 'ck', ''));
+      if(L.no === CUR_NO){ a.className += ' cur'; a.setAttribute('aria-current', 'page'); }
+      nav.appendChild(a); items[L.no] = a;
+    }
+    // 지금 페이지 바로 아래에 절 목록을 펼친다
+    var subs = [];
+    if(heads.length){
+      var box = el('div', 'al-subs'), anchor = cur ? items[cur.no] : (IS_TOPICS ? top2 : top1);
+      for(var h = 0; h < heads.length; h++){
+        var sa = el('a', 'al-sub'); sa.href = '#' + heads[h].el.id;
+        if(heads[h].no) sa.appendChild(el('b', '', heads[h].no));
+        sa.appendChild(document.createTextNode(heads[h].name));
+        sa.title = (heads[h].no ? heads[h].no + ' ' : '') + heads[h].name;
+        (function(n, link){
+          link.addEventListener('click', function(ev){
+            ev.preventDefault();
+            heads[n].el.scrollIntoView({ behavior:'smooth', block:'start' });
+            try{ history.replaceState(null, '', '#' + heads[n].el.id); }catch(e){}
+          });
+        })(h, sa);
+        box.appendChild(sa); subs.push(sa);
+      }
+      if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+    document.body.appendChild(nav);
+
+    // 스크롤 따라 현재 절 강조 · 바의 절 이름 · 가려진 차례 항목은 차례만 스크롤
+    var lastIdx = -2, ticking = false;
+    function follow(){
+      ticking = false;
+      var idx = currentIdx();
+      if(idx === lastIdx) return;
+      lastIdx = idx;
+      for(var k = 0; k < subs.length; k++){
+        if(k === idx){ subs[k].classList.add('on'); subs[k].setAttribute('aria-current', 'location'); }
+        else { subs[k].classList.remove('on'); subs[k].removeAttribute('aria-current'); }
+      }
+      dtSec.textContent = '';
+      if(idx >= 0){
+        dtSec.appendChild(document.createTextNode(' › '));
+        if(heads[idx].no) dtSec.appendChild(el('b', '', heads[idx].no));
+        dtSec.appendChild(document.createTextNode(heads[idx].name));
+      }
+      dt0.title = dtBase + (idx >= 0 ? ' › ' + (heads[idx].no ? heads[idx].no + ' ' : '') + heads[idx].name : '');
+      if(idx >= 0 && subs[idx]){
+        var nr = nav.getBoundingClientRect(), ar = subs[idx].getBoundingClientRect();
+        if(ar.top < nr.top + 8 || ar.bottom > nr.bottom - 8)
+          nav.scrollTop += (ar.top - nr.top) - nav.clientHeight / 2;
+      }
+    }
+    window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(follow); } }, { passive:true });
+    window.addEventListener('resize', follow);
+    follow();
+
+    function refresh(){
+      var seen = arr('adp_seen'), done = arr('adp_done'), rec = arr('adp_recent'), nd = 0;
+      var recNo = {};                                   // 기존 최근 본 기록(adp_recent)도 '연 적 있음'으로 친다
+      for(var r = 0; r < rec.length; r++){ var m = rec[r] && rec[r].href && rec[r].href.match(/labs\/(\d{4})-/); if(m) recNo[m[1]] = 1; }
+      for(var id in items){
+        var isDone = done.indexOf(id) >= 0, isSeen = isDone || seen.indexOf(id) >= 0 || !!recNo[id];
+        if(isDone) nd++;
+        var a2 = items[id];
+        a2.className = 'al-it' + (isSeen ? ' seen' : '') + (id === CUR_NO ? ' cur' : '');
+        a2.lastChild.textContent = isDone ? '✓' : '';
+        a2.title = isDone ? '끝까지 읽음' : (isSeen ? '연 적 있음' : '');
+      }
+      ptxt.textContent = LABS.length + '편 중 ' + nd + '편 읽음';
+      pfill.style.width = (100 * nd / LABS.length) + '%';
+    }
+    if(cur){
+      addTo('adp_seen', cur.no);
+      var check = function(){
+        if(window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 200){
+          if(arr('adp_done').indexOf(cur.no) < 0){ addTo('adp_done', cur.no); refresh(); }
+        }
+      };
+      window.addEventListener('scroll', check, { passive:true });
+      setTimeout(check, 600);
+    }
+    refresh();
+    window.addEventListener('storage', refresh);
+
+    // 상단 바 높이만큼 차례를 내리고, 지금 편을 차례 가운데로
+    var barH = function(){ document.documentElement.style.setProperty('--al-top', bar.offsetHeight + 'px'); };
+    barH();
+    if(window.ResizeObserver) new ResizeObserver(barH).observe(bar);
+    window.addEventListener('resize', barH);
+    var c = nav.querySelector('a.cur.al-it');
+    if(c) nav.scrollTop = Math.max(0, c.offsetTop - nav.clientHeight / 2);
+  }
+
   // ── 2) 온라인일 때만 공용 위젯 로드 ──────────────────────────────────
   function load(list, done){
     var i = 0;
@@ -250,7 +472,8 @@
     var up = /\/labs\//.test(location.pathname) ? '../' : './';
     var labs = document.createElement('script');         // 실험실 목록(이동줄 생성용, 허브와 공유)
     labs.src = up + 'labs.js';
-    labs.onload = labs.onerror = chain;
+    labs.onload = labs.onerror = function(){ chain(); try{ collectHeads(); buildNav(window.ADP_LABS);
+      if(location.hash.length > 1){ var tg = document.getElementById(decodeURIComponent(location.hash.slice(1))); if(tg) tg.scrollIntoView(); } }catch(e){} };
     document.head.appendChild(labs);
     var idx = document.createElement('script');          // 설명 주제 목차(버튼 글자·개념 사전용)
     idx.src = up + 'topics/index.js';
