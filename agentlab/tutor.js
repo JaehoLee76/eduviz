@@ -18,26 +18,48 @@
   }
   function clean(s){ return (s || '').replace(/\s+/g, ' ').trim(); }
 
-  // 화면 위쪽 1/3 지점에 걸친 절(section)을 찾는다. 없으면 본문 전체.
-  function currentSection(){
-    var secs = document.querySelectorAll('main section, .wrap section');
-    var y = window.innerHeight * 0.33, pick = null;
-    for(var i = 0; i < secs.length; i++){
-      var r = secs[i].getBoundingClientRect();
-      if(r.top <= y && r.bottom > y){ pick = secs[i]; break; }
-      if(r.top > y && !pick){ pick = secs[i]; break; }
+  /* 절 머리글(본문 h2) 목록. id 가 없으면 sec-1… 을 붙인다(있으면 그대로). */
+  var heads = [];
+  function collectHeads(){
+    var main = document.querySelector('main') || document.querySelector('.wrap');
+    if(!main) return;
+    var hs = main.querySelectorAll('h2'), used = {};
+    for(var i = 0; i < hs.length; i++) if(hs[i].id) used[hs[i].id] = 1;
+    for(var j = 0; j < hs.length; j++){
+      var h = hs[j], no = h.querySelector('.no');
+      if(!h.id){ var k = j + 1; while(used['sec-' + k]) k++; h.id = 'sec-' + k; used[h.id] = 1; }
+      var nm = clean(h.textContent), nn = no ? clean(no.textContent) : '';
+      if(nn && nm.indexOf(nn) === 0) nm = clean(nm.slice(nn.length));
+      heads.push({ el:h, no:nn, name:nm });
+    }
+  }
+  // 화면 위쪽 1/3 지점을 지난 마지막 머리글(없으면 -1)
+  function currentIdx(){
+    var y = window.innerHeight * 0.33, pick = -1;
+    for(var i = 0; i < heads.length; i++){
+      if(heads[i].el.getBoundingClientRect().top <= y) pick = i; else break;
     }
     return pick;
+  }
+  // 그 절의 머리글부터 다음 머리글 직전까지의 글
+  function sectionText(idx){
+    var main = document.querySelector('main') || document.querySelector('.wrap') || document.body;
+    try{
+      var r = document.createRange();
+      if(idx >= 0){ r.setStartBefore(heads[idx].el); } else { r.selectNodeContents(main); r.collapse(true); }
+      if(idx + 1 < heads.length) r.setEndBefore(heads[idx + 1].el);
+      else r.setEndAfter(main.lastChild || main);
+      return clean(r.toString());
+    }catch(e){ return clean(main.innerText || main.textContent); }
   }
   function plant(){
     var h1 = document.querySelector('h1');
     var title = clean(h1 ? h1.textContent : document.title);
-    var sec = currentSection();
-    var head = sec ? sec.querySelector('h2, h3') : null;
+    var idx = currentIdx();
+    var head = idx >= 0 ? heads[idx] : null;
     hidden('sceneTitle').textContent = title;
-    hidden('crumb').textContent = 'Manufacturing Agent Lab · ' + title + (head ? ' · ' + clean(head.textContent) : '');
-    var src = sec || document.querySelector('main') || document.body;
-    hidden('conceptExtra').textContent = clean(src.innerText || src.textContent);
+    hidden('crumb').textContent = 'Manufacturing Agent Lab · ' + title + (head ? ' · ' + (head.no ? head.no + ' ' : '') + head.name : '');
+    hidden('conceptExtra').textContent = heads.length ? sectionText(idx) : clean((document.querySelector('main') || document.body).innerText);
   }
 
   function style(){
@@ -47,7 +69,8 @@
       ':root{--text-1:var(--ink);--text-2:var(--ink);--text-3:var(--soft);--border:var(--rule);' +
       '--panel-bg:var(--card);--accent-light:var(--accent2);--accent-soft:var(--tint)}' +
       '.topbar .acct-btn{background:var(--card);border:1px solid var(--rule)}' +
-      '.topbar .acct-bar,.topbar .cw-wrap{position:static!important;margin:0!important}';
+      '.topbar .acct-bar,.topbar .cw-wrap{position:static!important;margin:0!important}' +
+      'main h2[id],.wrap h2[id]{scroll-margin-top:calc(var(--al-top,56px) + 14px)}';
     document.head.appendChild(s);
   }
 
@@ -114,6 +137,15 @@
     '.al-nav a.al-it.cur{border-left-color:var(--accent);background:var(--tint)}' +
     '.al-nav a.al-it.cur .t{font-weight:700;color:var(--ink)}' +
     '.al-nav a.al-it.cur .n{color:var(--accent);font-weight:800}' +
+    '.al-doctitle .sc{color:var(--soft);font-weight:500}' +
+    '.al-doctitle .sc b{color:var(--accent);font-weight:700;margin-right:.3rem}' +
+    '.al-subs{margin:.1rem 0 .35rem 0;padding-left:3.05rem}' +
+    '.al-nav a.al-sub{display:block;padding:.2rem .4rem .2rem .6rem;font-size:.75rem;line-height:1.4;color:var(--soft);' +
+      'border-left:2px solid var(--rule)}' +
+    '.al-nav a.al-sub:hover{color:var(--ink);background:var(--tint)}' +
+    '.al-nav a.al-sub b{font-weight:700;margin-right:.3rem;font-variant-numeric:tabular-nums}' +
+    '.al-nav a.al-sub.on{color:var(--ink);font-weight:700;border-left-color:var(--accent);background:var(--tint)}' +
+    '.al-nav a.al-sub.on b{color:var(--accent)}' +
     'main.wrap [class^="two"]>*,main.wrap .cols3>*{min-width:0}' +
     'main.wrap pre{max-width:100%;overflow-x:auto}' +
     '}';
@@ -125,6 +157,7 @@
     return e;
   }
 
+  var dtSec = null, dtBase = '';
   function buildNav(LABS){
     var bar = document.querySelector('.topbar');
     if(!bar || !LABS || !LABS.length) return;
@@ -139,6 +172,7 @@
       var dt = el('span', 'al-doctitle');
       if(cur){ dt.appendChild(el('span', 'no', cur.id)); dt.appendChild(document.createTextNode(cur.title)); dt.title = cur.id + ' ' + cur.title; }
       else dt.appendChild(document.createTextNode('들어가며'));
+      dtSec = el('span', 'sc'); dt.appendChild(dtSec); dtBase = dt.title || '';
       if(home && cur) home.classList.add('al-hide');
       if(ttl) ttl.classList.add('al-hide');
       bar.insertBefore(dt, bar.firstChild); bar.insertBefore(brand, dt);
@@ -159,7 +193,58 @@
       if(L.id === curId){ a.className += ' cur'; a.setAttribute('aria-current', 'page'); }
       nav.appendChild(a); items[L.id] = a;
     }
+    // 지금 편(또는 들어가며) 바로 아래에 절 목록을 펼친다
+    var subs = [];
+    if(heads.length){
+      var box = el('div', 'al-subs'), anchor = cur ? items[cur.id] : top;
+      for(var h = 0; h < heads.length; h++){
+        var sa = el('a', 'al-sub'); sa.href = '#' + heads[h].el.id;
+        if(heads[h].no) sa.appendChild(el('b', '', heads[h].no));
+        sa.appendChild(document.createTextNode(heads[h].name));
+        sa.title = (heads[h].no ? heads[h].no + ' ' : '') + heads[h].name;
+        (function(i, link){
+          link.addEventListener('click', function(ev){
+            ev.preventDefault();
+            heads[i].el.scrollIntoView({ behavior:'smooth', block:'start' });
+            try{ history.replaceState(null, '', '#' + heads[i].el.id); }catch(e){}
+          });
+        })(h, sa);
+        box.appendChild(sa); subs.push(sa);
+      }
+      if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
     document.body.appendChild(nav);
+
+    // 스크롤 따라 현재 절 강조 · 상단 바 절 이름 · 차례가 가려지면 차례만 스크롤
+    var lastIdx = -2, ticking = false;
+    function follow(){
+      ticking = false;
+      var idx = currentIdx();
+      if(idx === lastIdx) return;
+      lastIdx = idx;
+      for(var k = 0; k < subs.length; k++){
+        if(k === idx){ subs[k].classList.add('on'); subs[k].setAttribute('aria-current', 'location'); }
+        else { subs[k].classList.remove('on'); subs[k].removeAttribute('aria-current'); }
+      }
+      if(dtSec){
+        dtSec.textContent = '';
+        if(idx >= 0){
+          dtSec.appendChild(document.createTextNode(' › '));
+          if(heads[idx].no) dtSec.appendChild(el('b', '', heads[idx].no));
+          dtSec.appendChild(document.createTextNode(heads[idx].name));
+        }
+        if(dt0) dt0.title = dtBase + (idx >= 0 ? ' › ' + (heads[idx].no ? heads[idx].no + ' ' : '') + heads[idx].name : '');
+      }
+      if(idx >= 0 && subs[idx]){
+        var nr = nav.getBoundingClientRect(), ar = subs[idx].getBoundingClientRect();
+        if(ar.top < nr.top + 8 || ar.bottom > nr.bottom - 8)
+          nav.scrollTop += (ar.top - nr.top) - nav.clientHeight / 2;
+      }
+    }
+    var dt0 = dtSec ? dtSec.parentNode : null;
+    window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(follow); } }, { passive:true });
+    window.addEventListener('resize', follow);
+    follow();
 
     function refresh(){
       var seen = arr('agentlab_seen'), done = arr('agentlab_done'), nd = 0;
@@ -219,6 +304,11 @@
 
   function start(){
     style();
+    collectHeads();
+    if(location.hash.length > 1){
+      var tg = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if(tg) setTimeout(function(){ tg.scrollIntoView(); }, 0);
+    }
     plant();
     frame();
     var tid = 0;
