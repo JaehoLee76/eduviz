@@ -1,11 +1,11 @@
-/* 제11장 공간도형 — 11.1 점·직선·평면 · 11.2 공간벡터 · 11.3 직선·평면·구
+/* 제11장 공간도형 — 11.1 공간좌표 · 11.2 공간벡터 · 11.3 구와 평면
    동작(behavior)만. 텍스트는 content/ch11.json
    ※ 3D는 등각투영(isometric)으로 2D 캔버스에 그림 */
 (function(){
   var COSP=0.866, SINP=0.5, TAU=Math.PI*2;
   function view(E){ return { cx:E.W/2, cy:E.H*0.50, S:Math.min(E.H,E.W)*0.052 }; }
-  // 3D(x: 우앞, y: 좌앞, z: 위) → 화면
-  function p3(v,x,y,z){ return [ v.cx+(x-y)*v.S*COSP, v.cy+(x+y)*v.S*SINP - z*v.S ]; }
+  // 3D(x: 좌앞, y: 우앞, z: 위 — 오른손 좌표계) → 화면
+  function p3(v,x,y,z){ return [ v.cx+(y-x)*v.S*COSP, v.cy+(x+y)*v.S*SINP - z*v.S ]; }
   function line(ctx,a,b,col,w,dash){ ctx.strokeStyle=col; ctx.lineWidth=w||2; if(dash)ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); if(dash)ctx.setLineDash([]); }
   function axes(ctx,v,L){
     var o=p3(v,0,0,0);
@@ -40,6 +40,12 @@
       ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(top[0],top[1],6,0,TAU); ctx.fill();
       ctx.strokeStyle='#ffb27a'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(top[0],top[1],6,0,TAU); ctx.stroke();
       ctx.fillStyle='#f4f3ee'; ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillText('P('+x+', '+y+', '+z+')', top[0]+10, top[1]-6);
+      // 원점에서 P 까지의 거리: 바닥 대각선(피타고라스 한 번) 위에 높이 z 를 얹어 한 번 더
+      var dg=Math.sqrt(x*x+y*y), dist=Math.sqrt(dg*dg+z*z);
+      line(ctx,o,base,'rgba(122,184,255,0.55)',1.5,[2,4]);
+      line(ctx,o,top,'#8fe3b5',2.5);
+      ctx.fillStyle='#8fe3b5'; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('거리 OP: 바닥 대각선 √('+x+'² + '+y+'²) = '+dg.toFixed(2)+', 거기에 높이 '+z+'를 얹어 √('+dg.toFixed(2)+'² + '+z+'²) = '+dist.toFixed(2), 14, 26);
       E.big('P = (3, 2, '+z+')', '공간의 점은 좌표 3개 (x, y, z) — 평면(2개)에 높이가 하나 더'); }
   },
 
@@ -57,30 +63,29 @@
       E.big('v = (3, 2, '+z+'),  |v| = √(9+4+'+(z*z)+') = '+mag.toFixed(2), '공간벡터 — 9장의 모든 것이 z 하나 추가로 그대로! |v|=√(x²+y²+z²)'); }
   },
 
-  // 11.2b 공간벡터 내적
+  // 11.2b 공간벡터 내적 — a=(1,2,2) 고정, b 는 a 와 (2,0,−1) 이 펼치는 평면 안에서 사이각 φ 로 돌림(|b|=√5)
+  // φ=90° 에서 b=(2,0,−1) 이 되어 a·b=0 이 정확히 만들어진다.
   { id:'ch11_03',
-    enter:function(E){ this.s={deg:35}; E.setOn([]);
-      E.controls('<div class="ctrl"><label>b 의 방향 θ</label><input type="range" id="bth" min="0" max="180" step="1" value="35"><output id="btho">35°</output></div>');
+    enter:function(E){ this.s={deg:45}; E.setOn([]);
+      E.controls('<div class="ctrl"><label>a 와 b 의 사이각 φ</label><input type="range" id="bth" min="0" max="180" step="15" value="45"><output id="btho">45°</output></div>');
       var self=this; E.bind('#bth','input',function(e){ self.s.deg=+e.target.value; document.getElementById('btho').textContent=e.target.value+'°'; E.blip(440,0.1); }); },
     draw:function(E){ var ctx=E.ctx, v=view(E); axes(ctx,v,4);
-      // a 고정, b 는 x-z 평면에서 각도 θ로 회전(반지름 3) → b=(3cosθ, 0, 3sinθ)
-      var ax=1, ay=2, az=2;
-      var th=(this.s.deg||0)*Math.PI/180, R=3;
-      var bx=R*Math.cos(th), by=0, bz=R*Math.sin(th);
-      // 내적 실계산
-      var dot = ax*bx + ay*by + az*bz;
+      var ax=1, ay=2, az=2, phi=(this.s.deg||0)*Math.PI/180, k=Math.sqrt(5)/3;
+      var bx=k*Math.cos(phi)*1 + Math.sin(phi)*2, by=k*Math.cos(phi)*2, bz=k*Math.cos(phi)*2 - Math.sin(phi)*1;
+      var dot = ax*bx + ay*by + az*bz; if(Math.abs(dot)<1e-9) dot=0;     // 성분곱의 합 실계산
+      function z0(t){ return Math.abs(t)<1e-9?0:t; }
+      var bxs=z0(bx).toFixed(3), bys=z0(by).toFixed(3), bzs=z0(bz).toFixed(3);
       arrow3(ctx,v,ax,ay,az,'#7ab8ff'); arrow3(ctx,v,bx,by,bz,'#8fe3b5');
       var pa=p3(v,ax,ay,az), pb=p3(v,bx,by,bz);
       ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-      ctx.fillStyle='#7ab8ff'; ctx.fillText('a', pa[0]+8, pa[1]); ctx.fillStyle='#8fe3b5'; ctx.fillText('b', pb[0]+8, pb[1]);
-      // 수직 통과(내적≈0)면 직각 표시 + 강조
-      var perp = Math.abs(dot) < 0.06;
+      ctx.fillStyle='#7ab8ff'; ctx.fillText('a=(1, 2, 2)', pa[0]+8, pa[1]); ctx.fillStyle='#8fe3b5'; ctx.fillText('b', pb[0]+8, pb[1]);
+      var perp = (dot===0);
       if(perp){ ctx.fillStyle='#ffb27a'; ctx.font='700 18px sans-serif'; ctx.textAlign='center';
-        ctx.fillText('⟂ 수직!', v.cx, v.cy - v.S*4.4); }
-      // 성분 표기(소수 1자리, 실계산)
-      var bxs=bx.toFixed(1), bzs=bz.toFixed(1);
-      var expr = 'a·b = 1·'+bxs+' + 2·0 + 2·'+bzs+' = '+dot.toFixed(2);
-      E.big(expr, '내적도 성분 하나 추가 (9장 그대로) · b를 돌려 a·b가 0을 지날 때 두 벡터가 수직'+(perp?' — 지금 수직입니다':'')); }
+        ctx.fillText('⟂ 수직!', v.cx+v.S*2.2, v.cy - v.S*4.4); }
+      ctx.fillStyle='#dfeefb'; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('b = ('+bxs+', '+bys+', '+bzs+'),  |b| = √5 = 2.236,  |a| = 3', 14, 26);
+      var expr = 'a·b = 1·('+bxs+') + 2·('+bys+') + 2·('+bzs+') = '+dot.toFixed(2);
+      E.big(expr, '내적도 성분 하나 추가 (9장 그대로) · b를 돌려 a·b가 0을 지날 때 두 벡터가 수직'+(perp?' — 지금 수직입니다 (b = (2, 0, −1))':'')); }
   },
 
   // ══════════ 11.3 구의 방정식 ══════════
@@ -91,7 +96,7 @@
     draw:function(E){ var ctx=E.ctx, v=view(E), r=this.s.r; axes(ctx,v,4);
       var o=p3(v,0,0,0);
       // 윤곽(구의 정투영 = 원)
-      ctx.strokeStyle='rgba(122,184,255,0.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(o[0],o[1], r*v.S, 0, TAU); ctx.stroke();
+      ctx.strokeStyle='rgba(122,184,255,0.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(o[0],o[1], r*v.S*Math.sqrt(2*COSP*COSP), 0, TAU); ctx.stroke();   // 정투영된 구의 윤곽 반지름 = r·√(투영행렬 행 크기²) = r·S·√1.5
       // 적도(z=0 원) → 타원
       ctx.strokeStyle='rgba(143,227,181,0.7)'; ctx.lineWidth=1.5; ctx.beginPath();
       for(var i=0;i<=60;i++){ var th=TAU*i/60, p=p3(v,r*Math.cos(th),r*Math.sin(th),0); if(i===0)ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]); } ctx.stroke();
@@ -147,6 +152,11 @@
       ctx.beginPath(); ctx.moveTo(ntop[0],ntop[1]); ctx.lineTo(ntop[0]-12*Math.cos(ang-0.4),ntop[1]-12*Math.sin(ang-0.4)); ctx.lineTo(ntop[0]-12*Math.cos(ang+0.4),ntop[1]-12*Math.sin(ang+0.4)); ctx.fill();
       ctx.fillStyle='#ffb27a'; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('법선 n', ntop[0]+8, ntop[1]);
       ctx.fillStyle='#7ab8ff'; ctx.fillText('평면', corners[2][0]-30, corners[2][1]+4);
+      // 평면이 지나는 고정점 P0 와 d = n·P0
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(ctr[0],ctr[1],4,0,TAU); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='600 13px sans-serif'; ctx.textAlign='right'; ctx.fillText('P₀(0, 0, 1.5)', ctr[0]-10, ctr[1]+18);
+      ctx.fillStyle='#dfeefb'; ctx.font='13px sans-serif';
+      ctx.fillText('n = ('+a.toFixed(2)+', '+b.toFixed(2)+', '+c.toFixed(2)+') (길이 1로 맞춘 법선),  d = n·P₀ = '+a.toFixed(2)+'·0 + '+b.toFixed(2)+'·0 + '+c.toFixed(2)+'·1.5 = '+d.toFixed(2), 14, 26);
       var eq = a.toFixed(2)+'x + '+b.toFixed(2)+'y + '+c.toFixed(2)+'z = '+d.toFixed(2);
       E.big(eq, '계수 (a,b,c)='+'('+a.toFixed(2)+', '+b.toFixed(2)+', '+c.toFixed(2)+') 가 곧 법선 n — 법선을 돌리면 평면이 그에 수직으로 기웁니다'); }
   }

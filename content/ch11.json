@@ -1,11 +1,11 @@
 {
   "ch11_01": {
     "ch": "제11장 공간도형",
-    "sec": "11.1 점·직선·평면",
+    "sec": "11.1 공간좌표",
     "title": "공간좌표 — 차원을 하나 더",
-    "narr": "지금까지는 평면 위에서만 점을 다뤘고, 그 위치는 좌표 (x, y) 둘로 정해졌습니다. 이제 평면을 벗어나 <b>공간(3차원)</b>으로 올라갑니다 — 평면에 수직인 <b>높이 축 z</b>를 하나 더 세우면, 점의 위치는 <b>(x, y, z)</b> 세 수로 정해집니다. 우리가 실제로 사는 세상이 바로 이 3차원입니다. 좌표가 하나 늘었을 뿐 거리 공식도 그대로 확장되어, 두 점 사이 거리는 √(Δx²+Δy²+Δz²)가 됩니다. 화면은 입체를 비스듬히 본 등각투영입니다. z를 바꿔 점이 위로 떠오르는 것을 보세요.",
-    "hint": "높이 z를 바꿔보세요",
-    "more": "<b>공간좌표</b>는 서로 수직인 세 축 <b>x, y, z</b>로 점의 위치를 <b>(x, y, z)</b> 세 수로 나타냅니다. 평면(6장)에 \"높이\" 한 축을 더한 것입니다. 두 점 사이 거리도 그대로 확장됩니다: <b>d = √(Δx² + Δy² + Δz²)</b>(6장 거리공식 + z항). 화면은 3차원을 비스듬히 본 <b>등각투영</b>으로 그린 것입니다. 입체를 평면 화면에 그리는 이 투영이 컴퓨터그래픽의 기본입니다.",
+    "narr": "지금까지는 평면 위에서만 점을 다뤘고, 그 위치는 좌표 (x, y) 둘로 정해졌습니다. 이제 평면을 벗어나 <b>공간(3차원)</b>으로 올라갑니다 — 평면에 수직인 <b>높이 축 z</b>를 하나 더 세우면, 점의 위치는 <b>(x, y, z)</b> 세 수로 정해집니다. 우리가 실제로 사는 세상이 바로 이 3차원입니다. 화면은 입체를 비스듬히 본 등각투영으로, x축은 왼쪽 앞, y축은 오른쪽 앞, z축은 위로 뻗습니다(오른손 엄지가 x, 검지가 y, 가운뎃손가락이 z를 가리키는 <b>오른손 좌표계</b>입니다). 점 P 아래로 내린 점선을 따라 x, y, z를 읽을 수 있습니다. 거리도 평면에서 배운 것의 연장입니다. 원점에서 P까지의 거리를 재려면 먼저 바닥의 대각선 √(x²+y²)를 피타고라스로 구하고, 그 대각선 위에 높이 z가 수직으로 서 있으니 피타고라스를 한 번 더 써서 √(x²+y²+z²)가 됩니다. 화면 위 줄이 이 두 번의 계산을 숫자로 보여 줍니다. z를 바꿔 점이 위로 떠오르고 거리가 늘어나는 것을 보세요.",
+    "hint": "높이 z를 바꿔 거리 OP를 보세요",
+    "more": "<b>공간좌표</b>는 서로 수직인 세 축 <b>x, y, z</b>로 점의 위치를 <b>(x, y, z)</b> 세 수로 나타냅니다. 평면(6장)에 \"높이\" 한 축을 더한 것입니다(축 방향은 오른손 좌표계: 엄지 x, 검지 y, 가운뎃손가락 z). 두 점 사이 거리는 바닥 대각선에 피타고라스를 한 번, 높이로 한 번 더 쓰니 <b>d = √(Δx² + Δy² + Δz²)</b>(6장 거리공식 + z항)입니다. 화면은 3차원을 비스듬히 본 <b>등각투영</b>으로 그린 것입니다. 입체를 평면 화면에 그리는 이 투영이 컴퓨터그래픽의 기본입니다.",
     "more_en": "<b>Space coordinates</b> locate a point with three numbers <b>(x, y, z)</b> along three mutually perpendicular axes x, y, z — the plane (Ch.6) plus one \"height\" axis. The distance formula extends directly: <b>d = √(Δx² + Δy² + Δz²)</b> (Ch.6's formula plus a z-term). The screen shows 3D in an <b>isometric projection</b> — drawing solids on a flat screen, the basis of computer graphics.",
     "problem": {
       "q": "원점 O와 점 (2, 3, 6) 사이의 거리는?",
@@ -33,9 +33,9 @@
     "ch": "제11장 공간도형",
     "sec": "11.2 공간벡터",
     "title": "공간에서의 수직 — 내적",
-    "narr": "앞에서 공간벡터의 규칙이 평면과 같다고 했는데, <b>내적도 마찬가지</b>입니다 — 대응하는 성분끼리 곱해 모두 더한 값으로, 공간에서는 aₓbₓ+a_yb_y+a_zb_z 처럼 z 항만 더해집니다. 그리고 평면에서처럼 <b>내적이 0이면 두 벡터는 서로 수직</b>입니다. 3차원은 그림만 봐서는 각도를 가늠하기 어렵지만, 좌표 계산은 차원에 상관없이 정확하므로 수직 여부를 숫자 하나로 판정할 수 있습니다. 이것이 \"기하를 계산으로 바꾸는\" 벡터의 힘입니다. 직접 내적을 계산해 수직인지 확인해 보세요.",
-    "hint": "내적 = 0 이면 공간에서도 수직",
-    "more": "공간벡터의 <b>내적 a·b = aₓbₓ + a_yb_y + a_zb_z = |a||b|cos θ</b> — 평면(9장)에 z항만 더한 것입니다. <b>a·b = 0 ⟺ 수직</b>도 그대로입니다. 3차원은 눈으로 각도를 가늠하기 어렵지만, 좌표 계산은 차원에 상관없이 정확합니다. 이것이 \"기하를 계산으로\" 바꾸는 벡터·좌표의 힘입니다 — 4차원 이상으로도 똑같이 확장돼서, 데이터·기계학습의 고차원 공간을 다루는 언어가 됩니다.",
+    "narr": "앞에서 공간벡터의 규칙이 평면과 같다고 했는데, <b>내적도 마찬가지</b>입니다 — 대응하는 성분끼리 곱해 모두 더한 값으로, 공간에서는 aₓbₓ+a_yb_y+a_zb_z 처럼 z 항만 더해집니다. 그리고 평면에서처럼 <b>내적이 0이면 두 벡터는 서로 수직</b>입니다. 3차원은 그림만 봐서는 각도를 가늠하기 어렵지만, 좌표 계산은 차원에 상관없이 정확하므로 수직 여부를 숫자 하나로 판정할 수 있습니다. 이것이 \"기하를 계산으로 바꾸는\" 벡터의 힘입니다. 화면의 a는 (1, 2, 2)로 고정이고, 슬라이더는 b가 a와 이루는 사이각 φ입니다(b의 길이는 √5). φ를 90°로 맞추면 b가 정확히 (2, 0, −1)이 되어 내적이 0이 되고, 이 두 벡터가 아래 연습문제의 a와 b입니다.",
+    "hint": "사이각 90° 에서 a·b = 0 (공간에서도 수직)",
+    "more": "공간벡터의 <b>내적 a·b = aₓbₓ + a_yb_y + a_zb_z = |a||b|cos θ</b> — 평면(9장)에 z항만 더한 것입니다. <b>a·b = 0 ⟺ 수직</b>도 그대로입니다(화면에서 사이각 90°일 때 b = (2, 0, −1)). 3차원은 눈으로 각도를 가늠하기 어렵지만, 좌표 계산은 차원에 상관없이 정확합니다. 이것이 \"기하를 계산으로\" 바꾸는 벡터·좌표의 힘입니다 — 4차원 이상으로도 똑같이 확장돼서, 데이터·기계학습의 고차원 공간을 다루는 언어가 됩니다.",
     "more_en": "The space dot product <b>a·b = aₓbₓ + a_yb_y + a_zb_z = |a||b|cos θ</b> just adds a z-term to the plane case (Ch.9). The rule <b>a·b = 0 ⟺ perpendicular</b> still holds. In 3D the eye struggles to judge angles, but coordinate computation is exact at any dimension. This is the power of vectors and coordinates — \"geometry as computation\" — and it extends to 4D and beyond, becoming the language of high-dimensional data and machine learning.",
     "problem": {
       "q": "a = (1, 2, 2), b = (2, 0, −1) 은 수직인가?",
@@ -46,9 +46,9 @@
   },
   "ch11_04": {
     "ch": "제11장 공간도형",
-    "sec": "11.3 직선·평면·구의 방정식",
+    "sec": "11.3 구와 평면의 방정식",
     "title": "구의 방정식 — 원의 3차원판",
-    "narr": "<b>6장의 원</b>을 한 차원 올린 것이 <b>구(球)</b>입니다. 원이 \"중심에서 거리가 일정한 평면 위 점들\"이었듯, 구는 \"중심에서 거리가 일정한 <b>공간 속 점들</b>\"입니다. 정의가 거리 공식 그대로이므로 식에도 z 항만 더해져, 중심 (a,b,c)·반지름 r인 구는 <b>(x−a)²+(y−b)²+(z−c)² = r²</b>가 됩니다. 화면에서 구의 윤곽은 원으로, z=0 단면인 적도는 비스듬히 보여 타원으로 그려집니다. 평면으로 자르면 원이 나오는 6장의 성질도 그대로 올라옵니다. 반지름 r을 바꿔 구가 커지고 작아지는 것을 보세요.",
+    "narr": "<b>6장의 원</b>을 한 차원 올린 것이 <b>구(球)</b>입니다. 원이 \"중심에서 거리가 일정한 평면 위 점들\"이었듯, 구는 \"중심에서 거리가 일정한 <b>공간 속 점들</b>\"입니다. 정의가 거리 공식 그대로이므로 식에도 z 항만 더해져, 중심 (a,b,c)·반지름 r인 구는 <b>(x−a)²+(y−b)²+(z−c)² = r²</b>가 됩니다. 화면에서 구의 윤곽은 원으로, z=0 단면인 적도는 비스듬히 보여 타원으로 그려지고, 적도 타원은 윤곽 원의 좌우 끝에 꼭 닿습니다. 윤곽 원이 반지름선(r)보다 크게 보이는 것은 x축이 비스듬히 누워 있어 그 위의 길이가 짧게 그려지기 때문입니다. 평면으로 자르면 원이 나오는 6장의 성질도 그대로 올라옵니다. 반지름 r을 바꿔 구가 커지고 작아지는 것을 보세요.",
     "hint": "반지름 r을 바꿔보세요",
     "more": "<b>구의 방정식</b>: 중심 (a, b, c), 반지름 r인 구는 <b>(x−a)² + (y−b)² + (z−c)² = r²</b> — 6장 원의 방정식에 z항만 더한 것입니다. \"중심에서 거리 r\"이라는 거리 공식의 자취입니다. 화면에서 구의 <b>윤곽은 원</b>(파랑), z=0 단면인 <b>적도는 타원</b>(초록)으로 보입니다. 평면을 자르면 원이 나오고(단면), 직선과는 0·1·2점에서 만납니다(접선·할선) — 6장 원의 성질이 3차원으로 그대로 올라갑니다.",
     "more_en": "The <b>equation of a sphere</b> with center (a, b, c) and radius r is <b>(x−a)² + (y−b)² + (z−c)² = r²</b> — Ch.6's circle equation plus a z-term. It is the locus of points at distance r from the center. On screen the sphere's <b>silhouette is a circle</b> (blue), while the z=0 <b>equator appears as an ellipse</b> (green). Slicing it by a plane gives a circle; a line meets it in 0, 1, or 2 points — the circle facts of Ch.6, lifted into 3D.",
@@ -61,12 +61,12 @@
   },
   "ch11_05": {
     "ch": "제11장 공간도형",
-    "sec": "11.3 직선·평면·구의 방정식",
+    "sec": "11.3 구와 평면의 방정식",
     "title": "평면의 방정식 — 법선이 결정한다",
-    "narr": "공간의 <b>평면</b>은 의외로 화살표 하나, 곧 <b>법선벡터</b>(평면에 수직인 벡터)로 식이 정해집니다. 원리는 앞서 본 내적(11.2)입니다 — 평면 위 임의의 두 점을 잇는 벡터는 법선과 항상 <b>수직</b>이어야 하므로 그 내적이 0이고, 이 조건을 풀면 식 <b>ax + by + cz = d</b>가 나옵니다. 여기서 계수 (a, b, c)가 바로 법선벡터입니다. 그래서 \"점 하나 + 법선 하나\"면 평면이 유일하게 정해지고, 점과 평면 사이 거리나 두 평면이 이루는 각도도 모두 법선의 내적으로 구합니다. 직선은 방향벡터로, 평면은 법선벡터로 — 벡터가 공간 도형의 언어입니다.",
+    "narr": "공간의 <b>평면</b>은 의외로 화살표 하나, 곧 <b>법선벡터</b>(평면에 수직인 벡터)와 평면이 지나는 점 하나로 식이 정해집니다. 원리는 앞서 본 내적(11.2)입니다 — 평면이 지나는 점 P₀(화면에서는 (0, 0, 1.5))와 평면 위 임의의 점 P를 잇는 벡터 P−P₀는 법선 n과 항상 <b>수직</b>이어야 하므로 n·(P−P₀) = 0이고, 이를 n·P = n·P₀로 옮겨 성분으로 쓰면 <b>ax + by + cz = d</b>가 나옵니다. 여기서 계수 (a, b, c)가 바로 법선벡터이고, d = n·P₀는 점 P₀를 대입해 나오는 상수입니다. 그래서 \"점 하나 + 법선 하나\"면 평면이 유일하게 정해집니다. 화면은 법선을 길이 1로 맞춰 두어 계수가 소수로 나오지만, 모든 계수에 같은 수를 곱해도 같은 평면이므로 연습문제의 2x − y + 3z = 5처럼 정수로 적어도 법선 방향은 그대로 (2, −1, 3)입니다. 벡터는 이렇게 공간 도형을 식 한 줄로 바꾸는 언어입니다. 법선을 돌려 평면이 그에 수직으로 기우는 것을 보세요.",
     "hint": "법선벡터가 평면의 방향을 정합니다",
-    "more": "<b>평면의 방정식 ax + by + cz = d</b> 에서 계수 <b>(a, b, c)가 바로 법선벡터 n</b>입니다. 원리: 평면 위 임의의 두 점을 잇는 벡터는 법선과 <b>수직</b>(내적 0)이어야 한다 → 그 조건을 풀면 위 식이 나옵니다. 그래서 \"점 하나 + 법선 하나\"면 평면이 유일하게 정해집니다(9·11장 내적의 직접 응용). 점과 평면 사이 거리, 두 평면이 이루는 각도도 모두 법선의 내적으로 구합니다. 직선은 <b>방향벡터</b>로, 평면은 <b>법선벡터</b>로 — 벡터가 공간 도형의 언어입니다.",
-    "more_en": "In the <b>plane equation ax + by + cz = d</b>, the coefficients <b>(a, b, c) are exactly the normal vector n</b>. Why: any vector between two points on the plane must be <b>perpendicular</b> to the normal (dot product 0); solving that condition yields the equation. So \"one point + one normal\" fixes a plane uniquely (a direct use of the dot product, Ch.9/11). Distance from a point to a plane, and the angle between two planes, also come from normals via the dot product. A line is given by a <b>direction vector</b>, a plane by a <b>normal vector</b> — vectors are the language of solid geometry.",
+    "more": "<b>평면의 방정식 ax + by + cz = d</b> 에서 계수 <b>(a, b, c)가 바로 법선벡터 n</b>이고 <b>d = n·P₀</b>(P₀는 평면이 지나는 점)입니다. 원리: 평면 위 임의의 점 P에 대해 벡터 P−P₀는 법선과 <b>수직</b>(내적 0)이어야 한다 → n·(P−P₀) = 0 → n·P = n·P₀ → 위 식. 그래서 \"점 하나 + 법선 하나\"면 평면이 유일하게 정해집니다(9·11장 내적의 직접 응용). 계수를 모두 같은 수로 곱해도 같은 평면이라, 법선의 길이는 자유롭게 정할 수 있습니다. 평면은 <b>법선벡터</b>로 정해진다는 것이 공간 도형에서 벡터의 쓰임입니다.",
+    "more_en": "In the <b>plane equation ax + by + cz = d</b>, the coefficients <b>(a, b, c) are exactly the normal vector n</b> and <b>d = n·P₀</b> (P₀ a point on the plane). Why: for any point P on the plane the vector P−P₀ must be <b>perpendicular</b> to the normal (dot product 0), so n·(P−P₀) = 0, i.e. n·P = n·P₀, which is the equation. So \"one point + one normal\" fixes a plane uniquely (a direct use of the dot product, Ch.9/11). Scaling all coefficients gives the same plane, so the normal's length is free. A plane is determined by its <b>normal vector</b> — that is how vectors serve solid geometry.",
     "problem": {
       "q": "평면 2x − y + 3z = 5 의 법선벡터는?",
       "solution": "계수가 곧 법선: <b>(2, −1, 3)</b>.",
