@@ -70,5 +70,9 @@ window.ADP_LABS = [
   { no:'0017', href:'labs/0017-bda04-tables-merge-group.html', part:'빅데이터', type:'표 읽고 합치고 묶기', order:'4장',
     title:'점수표에 출석표를 더하면 — 읽기·이어 붙이기·묶기·짝짓기·바꾸기', sub:'빅데이터 분석 4장',
     desc:'3장의 점수표에 출석 파일 두 개를 더해, 약속이 다른 파일 읽기와 저장, 이어 붙이기의 이름표 함정, 묶기(agg·transform)와 줄 수·값 있는 칸 수, 짝 없는 줄을 정하는 merge 네 가지, 값을 바꾸는 map·apply 를 직접 만지며 도시별 보고서까지 만든다.',
+    done:true },
+  { no:'0018', href:'labs/0018-bda05-sql-reshape-scale.html', part:'빅데이터', type:'질의·모양·그룹·규모·검증', order:'5장',
+    title:'같은 보고서를 다른 길로 — 질의·모양·그룹·규모·검증', sub:'빅데이터 분석 5장',
+    desc:'4장의 점수표와 출석표로 SQL(DuckDB)과 pandas 가 빈 칸에서 갈리는 곳, 긴 표와 넓은 표를 오가는 melt·pivot, agg·transform·filter 의 결과 단위, 큰 표를 줄이고 나눠 읽는 법, assert 와 시간 재기로 확인하는 법을 직접 만지며 도시별 보고서를 세 길로 낸다.',
     done:true }
 ];
