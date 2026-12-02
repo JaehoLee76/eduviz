@@ -9,7 +9,7 @@
   // ══════════ 1.1 위치·변위·거리 ══════════
   { id:'phys1_01',
     enter:function(E){ this.s={p:0.5}; E.NL.range(0,10);
-      E.controls('<div class="ctrl"><label>진행</label><input type="range" id="pp" min="0" max="1" step="0.02" value="0.5"><output id="ppo">0.50</output></div>');
+      E.controls('<div class="ctrl"><label>시간의 흐름 (출발→도착)</label><input type="range" id="pp" min="0" max="1" step="0.02" value="0.5"><output id="ppo">0.50</output></div>');
       var self=this; E.bind('#pp','input',function(e){ self.s.p=+e.target.value; document.getElementById('ppo').textContent=(+e.target.value).toFixed(2); E.blip(360+self.s.p*200,0.08); }); E.setOn([]); },
     back:function(E){ if(!E.frozen) E.NL.step(); E.NL.draw({integers:true}); },
     draw:function(E){ var p=this.s.p, ctx=E.ctx, y=E.NL.yy(); var OUT=8, BACK=3;
@@ -41,68 +41,94 @@
 
   // ══════════ 1.2 속도 = x-t 그래프의 기울기 (미분 연결) ══════════
   { id:'phys1_02',
-    enter:function(E){ this.s={t:1.5}; E.Plot.range(0,3.2,0,10).lab('t (초)','x (m)');
-      E.controls('<div class="ctrl"><label>시각 t (초)</label><input type="range" id="tt" min="0.3" max="3" step="0.1" value="1.5"><output id="tto">1.5</output></div>');
-      var self=this; E.bind('#tt','input',function(e){ self.s.t=+e.target.value; document.getElementById('tto').textContent=(+e.target.value).toFixed(1); E.blip(400+self.s.t*80,0.08); }); E.setOn([]); },
-    draw:function(E){ var P=E.Plot, ctx=E.ctx, t=this.s.t; P.axes();
-      function x(tt){ return tt*tt; }          // 위치 x(t)=t²  → 속도 2t
+    enter:function(E){ this.s={t:1.5,dt:1.0}; E.Plot.range(0,4.3,0,19).lab('t (초)','x (m)');
+      E.controls('<div class="ctrl"><label>시각 t (초)</label><input type="range" id="tt" min="0.3" max="3" step="0.1" value="1.5"><output id="tto">1.5</output>'
+        +'<label style="margin-left:14px">두 시각의 간격 Δt (초)</label><input type="range" id="dd" min="0.1" max="1.3" step="0.1" value="1.0"><output id="ddo">1.0</output></div>');
+      var self=this; E.bind('#tt','input',function(e){ self.s.t=+e.target.value; document.getElementById('tto').textContent=(+e.target.value).toFixed(1); E.blip(400+self.s.t*80,0.08); });
+      E.bind('#dd','input',function(e){ self.s.dt=+e.target.value; document.getElementById('ddo').textContent=(+e.target.value).toFixed(1); E.blip(520-self.s.dt*120,0.08); }); E.setOn([]); },
+    draw:function(E){ var P=E.Plot, ctx=E.ctx, t=this.s.t, dt=this.s.dt; P.axes();
+      function x(tt){ return tt*tt; }          // 위치 x(t)=t² (m, 초 단위) — 일정하게 빨라지는 운동의 대표 곡선
       P.curve(x,BLU);
-      var xt=x(t), vinst=2*t, vavg=xt/t;        // 순간속도(접선)·평균속도(원점에서의 할선)
-      // 평균속도 할선(원점→점)
-      ctx.strokeStyle='rgba(143,227,181,0.7)'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(0)); ctx.lineTo(P.X(t),P.Y(xt)); ctx.stroke(); ctx.setLineDash([]);
-      // 순간속도 접선(기울기 2t)
-      var dt=1.0; ctx.strokeStyle=ORA; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(P.X(t-dt),P.Y(xt-vinst*dt)); ctx.lineTo(P.X(t+dt),P.Y(xt+vinst*dt)); ctx.stroke();
-      P.dot(t,xt,GRN);
-      // 접선을 따라다니는 v 계산식(수식 + 실제 대입값 + 결과)
-      var g=P.geom(), ax=P.X(t), ay=P.Y(xt), rightSpace=g.right-ax;
-      var le=rightSpace>210; ctx.textAlign=le?'left':'right'; var ox=le?12:-12;
-      ctx.fillStyle=ORA; ctx.font='600 13px sans-serif';
-      ctx.fillText('v = dx/dt = 2t = 2·'+t.toFixed(1)+' = '+vinst.toFixed(2)+' m/s', ax+ox, ay-24);
-      ctx.fillStyle=GRN; ctx.font='12px sans-serif'; ctx.fillText('x = '+xt.toFixed(2)+' m', ax+ox, ay-8);
-      E.big('순간속도 v = '+vinst.toFixed(2)+' m/s  (= 접선 기울기)', '속도계가 가리키는 \'지금\'의 빠르기 = x-t 그래프의 기울기. 주황 접선이 순간속도(dx/dt=2t), 초록 할선이 평균속도 '+vavg.toFixed(2)+' m/s. 두 점을 한없이 붙이는 이 묘기가 바로 미분!'); }
+      var xa=x(t), xb=x(t+dt), vavg=(xb-xa)/dt;                                   // 평균 속도: 두 점을 잇는 할선의 기울기
+      var h=1e-4, vinst=(x(t+h)-x(t-h))/(2*h);                                    // 순간 속도: 아주 짧은 간격(10⁻⁴ 초)의 평균 = 접선의 기울기
+      // 할선(두 점을 잇는 선, 초록 점선)
+      var ext=0.35; ctx.strokeStyle='rgba(143,227,181,0.85)'; ctx.lineWidth=2; ctx.setLineDash([6,4]); ctx.beginPath();
+      ctx.moveTo(P.X(t-ext),P.Y(xa-vavg*ext)); ctx.lineTo(P.X(t+dt+ext),P.Y(xb+vavg*ext)); ctx.stroke(); ctx.setLineDash([]);
+      // 접선(주황, 기울기 = 순간 속도)
+      var w2=1.0; ctx.strokeStyle=ORA; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(P.X(t-w2),P.Y(xa-vinst*w2)); ctx.lineTo(P.X(t+w2),P.Y(xa+vinst*w2)); ctx.stroke();
+      P.dot(t,xa,GRN);
+      ctx.fillStyle='#10141a'; ctx.strokeStyle=GRN; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(P.X(t+dt),P.Y(xb),6,0,7); ctx.fill(); ctx.stroke();
+      var g=P.geom(), ax=P.X(t), ay=P.Y(xa), rightSpace=g.right-ax;
+      var le=rightSpace>230; ctx.textAlign=le?'left':'right'; var ox=le?12:-12;
+      ctx.fillStyle=GRN; ctx.font='13px sans-serif';
+      ctx.fillText('평균 속도 = Δx/Δt = '+(xb-xa).toFixed(2)+' ÷ '+dt.toFixed(1)+' = '+vavg.toFixed(2)+' m/s', ax+ox, ay-42);
+      ctx.fillStyle=ORA; ctx.font='13px sans-serif'; ctx.fillText('순간 속도 = 접선 기울기 = '+vinst.toFixed(2)+' m/s', ax+ox, ay-24);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('x = t² = '+xa.toFixed(2)+' m  (t = '+t.toFixed(1)+' 초)', ax+ox, ay-8);
+      E.big('평균 속도 '+vavg.toFixed(2)+' → 순간 속도 '+vinst.toFixed(2)+' m/s', ''); }
   },
 
   // ══════════ 1.3 가속도 = v-t 그래프의 기울기 ══════════
   { id:'phys1_03',
-    enter:function(E){ this.s={a:2}; E.Plot.range(0,5,-2,12).lab('t (초)','v (m/s)');
-      E.controls('<div class="ctrl"><label>가속도 a (m/s²)</label><input type="range" id="aa" min="-2" max="4" step="0.5" value="2"><output id="aao">2</output></div>');
-      var self=this; E.bind('#aa','input',function(e){ self.s.a=+e.target.value; document.getElementById('aao').textContent=(+e.target.value); E.blip(360+(self.s.a+2)*60,0.1); }); E.setOn([]); },
-    draw:function(E){ var P=E.Plot, ctx=E.ctx, a=this.s.a, v0=2; P.axes();
+    enter:function(E){ this.s={a:2,dt:2}; E.Plot.range(0,5,-9,22).lab('t (초)','v (m/s)');
+      E.controls('<div class="ctrl"><label>가속도 a (m/s²)</label><input type="range" id="aa" min="-2" max="4" step="0.5" value="2"><output id="aao">2</output>'
+        +'<label style="margin-left:14px">기울기를 재는 간격 Δt (초)</label><input type="range" id="dd" min="1" max="4" step="0.5" value="2"><output id="ddo">2.0</output></div>');
+      var self=this; E.bind('#aa','input',function(e){ self.s.a=+e.target.value; document.getElementById('aao').textContent=(+e.target.value); E.blip(360+(self.s.a+2)*60,0.1); });
+      E.bind('#dd','input',function(e){ self.s.dt=+e.target.value; document.getElementById('ddo').textContent=(+e.target.value).toFixed(1); E.blip(380,0.08); }); E.setOn([]); },
+    draw:function(E){ var P=E.Plot, ctx=E.ctx, a=this.s.a, v0=2, dt=this.s.dt; P.axes();
       function v(t){ return v0+a*t; }
       P.curve(v,BLU);
-      // 기울기 삼각형(가속도)
-      var t1=1, t2=3, vy1=v(t1), vy2=v(t2);
+      // 기울기 삼각형(가속도): t=1 에서 Δt 만큼
+      var t1=1, t2=1+dt, vy1=v(t1), vy2=v(t2);
       ctx.strokeStyle='rgba(255,178,122,0.8)'; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
       ctx.beginPath(); ctx.moveTo(P.X(t1),P.Y(vy1)); ctx.lineTo(P.X(t2),P.Y(vy1)); ctx.lineTo(P.X(t2),P.Y(vy2)); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=ORA; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('Δt='+(t2-t1), (P.X(t1)+P.X(t2))/2, P.Y(vy1)+16);
+      ctx.fillText('Δt='+dt.toFixed(1), (P.X(t1)+P.X(t2))/2, P.Y(vy1)+(vy2>=vy1?16:-8));
       ctx.textAlign='left'; ctx.fillText('Δv='+((vy2-vy1)).toFixed(1), P.X(t2)+6, (P.Y(vy1)+P.Y(vy2))/2);
-      P.dot(0,v0,GRN);
-      E.big('가속도 a = Δv/Δt = '+a.toFixed(1)+' m/s²', '출발할 때 등이 눌리는 그 느낌 = v-t 그래프의 기울기. a>0이면 빨라지고, a<0이면 느려지며, a=0이면 아무 느낌 없는 등속. (v₀='+v0+' m/s)'); }
+      P.dot(0,v0,GRN); ctx.fillStyle=GRN; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('v₀ = '+v0+' m/s', P.X(0)+10, P.Y(v0)-10);
+      // 속도가 0 이 되는 순간(감속하는 경우)
+      var g=P.geom(), note;
+      if(a<0){ var tz=-v0/a; ctx.strokeStyle='rgba(240,136,138,0.7)'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(P.X(tz),P.Y(0)); ctx.lineTo(P.X(tz),P.Y(v(tz))); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle='#f0888a'; ctx.beginPath(); ctx.arc(P.X(tz),P.Y(0),5,0,7); ctx.fill(); ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('v=0 (t='+tz.toFixed(1)+' s)', P.X(tz), P.Y(0)-10);
+        note='속도(+)와 가속도(−)가 반대 방향이라 점점 느려지다가 t = '+tz.toFixed(1)+' 초에 멈추고, 그 뒤로는 속도가 음수 — 거꾸로 움직입니다.'; }
+      else if(a>0) note='속도(+)와 가속도(+)가 같은 방향이라 점점 빨라집니다.';
+      else note='가속도가 0 이라 속도가 변하지 않는 등속입니다.';
+      ctx.fillStyle='#dfeefb'; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText(note, g.left+8, g.top+16);
+      E.big('가속도 a = Δv/Δt = '+(vy2-vy1).toFixed(1)+' ÷ '+dt.toFixed(1)+' = '+((vy2-vy1)/dt).toFixed(1)+' m/s²', ''); }
   },
 
   // ══════════ 1.4 등가속도 운동 — v-t 넓이 = 변위 ══════════
   { id:'phys1_04',
-    enter:function(E){ this.s={t:3}; E.Plot.range(0,6,0,14).lab('t (초)','v (m/s)');
-      E.controls('<div class="ctrl"><label>경과 시간 t (초)</label><input type="range" id="et" min="0" max="6" step="0.2" value="3"><output id="eto">3.0</output></div>');
-      var self=this; E.bind('#et','input',function(e){ self.s.t=+e.target.value; document.getElementById('eto').textContent=(+e.target.value).toFixed(1); E.blip(400+self.s.t*40,0.08); }); E.setOn([]); },
-    draw:function(E){ var P=E.Plot, ctx=E.ctx, t=this.s.t, v0=2, a=2; P.axes();
+    enter:function(E){ this.s={t:3,a:2,n:6}; E.Plot.range(0,6,0,20).lab('t (초)','v (m/s)');
+      E.controls('<div class="ctrl"><label>경과 시간 t (초)</label><input type="range" id="et" min="0.2" max="6" step="0.2" value="3"><output id="eto">3.0</output>'
+        +'<label style="margin-left:14px">가속도 a (m/s²)</label><input type="range" id="ea" min="0" max="3" step="0.5" value="2"><output id="eao">2.0</output>'
+        +'<label style="margin-left:14px">조각 수 n</label><input type="range" id="en" min="1" max="30" step="1" value="6"><output id="eno">6</output></div>');
+      var self=this; E.bind('#et','input',function(e){ self.s.t=+e.target.value; document.getElementById('eto').textContent=(+e.target.value).toFixed(1); E.blip(400+self.s.t*40,0.08); });
+      E.bind('#ea','input',function(e){ self.s.a=+e.target.value; document.getElementById('eao').textContent=(+e.target.value).toFixed(1); E.blip(360,0.08); });
+      E.bind('#en','input',function(e){ self.s.n=+e.target.value; document.getElementById('eno').textContent=e.target.value; E.blip(300+self.s.n*8,0.06); }); E.setOn([]); },
+    draw:function(E){ var P=E.Plot, ctx=E.ctx, t=this.s.t, a=this.s.a, n=this.s.n, v0=2;
+      var ymax=Math.max(8,Math.ceil((v0+a*6)/4)*4+2); P.range(0,6,0,ymax).lab('t (초)','v (m/s)'); P.axes();
       function v(tt){ return v0+a*tt; }
-      // v-t 아래 넓이(0..t) = 변위 — 사다리꼴 채움
-      ctx.fillStyle='rgba(95,214,168,0.25)'; ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(0));
+      // v-t 아래 넓이(0..t) = 변위 — 매끈한 채움
+      ctx.fillStyle='rgba(95,214,168,0.18)'; ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(0));
       for(var k=0;k<=40;k++){ var tk=t*k/40; ctx.lineTo(P.X(tk),P.Y(v(tk))); }
       ctx.lineTo(P.X(t),P.Y(0)); ctx.closePath(); ctx.fill();
+      // n 조각: 각 조각 시작 순간의 속도 × 조각 시간(직사각형)을 전부 더한다
+      var S=0, w=t/n; ctx.strokeStyle='rgba(255,178,122,0.9)'; ctx.fillStyle='rgba(255,178,122,0.22)'; ctx.lineWidth=1.2;
+      for(var i=0;i<n;i++){ var ti=i*w, vi=v(ti); S+=vi*w; ctx.fillRect(P.X(ti),P.Y(vi),P.X(ti+w)-P.X(ti),P.Y(0)-P.Y(vi)); ctx.strokeRect(P.X(ti),P.Y(vi),P.X(ti+w)-P.X(ti),P.Y(0)-P.Y(vi)); }
       P.curve(v,BLU);
-      var disp=v0*t+0.5*a*t*t, vt=v(t);
-      // 넓이 = 변위 검산(사다리꼴)
-      var area=(v0+vt)/2*t;
+      var disp=v0*t+0.5*a*t*t, vt=v(t), area=(v0+vt)/2*t;
       P.dot(t,vt,GRN);
       // 트랙 위 물체(상단)
-      var trkY=E.H*0.16, x0=P.X(0), x1=P.X(6), bx=x0+(x1-x0)*(disp/ (v0*6+0.5*a*36));
+      var trkY=E.H*0.16, x0=P.X(0), x1=P.X(6), bx=x0+(x1-x0)*(disp/(v0*6+0.5*a*36));
       ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,trkY); ctx.lineTo(x1,trkY); ctx.stroke();
       ctx.fillStyle=ORA; ctx.beginPath(); ctx.arc(bx,trkY,7,0,7); ctx.fill();
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('이동한 물체 (변위 '+disp.toFixed(1)+' m)', (x0+x1)/2, trkY-12);
-      E.big('변위 x = v₀t + ½at² = '+disp.toFixed(1)+' m', '시간을 잘게 썰어 \'속도×짧은시간\'을 다 더한 것 = v-t 그래프 아래 넓이(초록) = 변위. 사다리꼴 넓이 '+area.toFixed(1)+' m 와 식이 딱 일치 ✓ (v₀=2, a=2). 이 더하기가 바로 적분!'); }
+      var g=P.geom(); ctx.textAlign='left'; ctx.font='13px sans-serif';
+      ctx.fillStyle=ORA; ctx.fillText('직사각형 '+n+'개의 합 = '+S.toFixed(2)+' m  (조각을 늘리면 아래 값에 가까워집니다)', g.left+8, g.top+16);
+      ctx.fillStyle=GRN; ctx.fillText('사다리꼴 넓이 (v₀+v)/2·t = ('+v0+'+'+vt.toFixed(1)+')/2·'+t.toFixed(1)+' = '+area.toFixed(2)+' m', g.left+8, g.top+34);
+      ctx.fillStyle=BLU; ctx.fillText('식 v₀t + ½at² = '+v0+'·'+t.toFixed(1)+' + ½·'+a.toFixed(1)+'·'+t.toFixed(1)+'² = '+disp.toFixed(2)+' m', g.left+8, g.top+52);
+      ctx.fillStyle=DIM; ctx.fillText('v² = '+(vt*vt).toFixed(2)+',  v₀² + 2ax = '+(v0*v0+2*a*disp).toFixed(2)+'   (v₀ = '+v0+' m/s)', g.left+8, g.top+70);
+      E.big('변위 x = v₀t + ½at² = '+disp.toFixed(1)+' m', ''); }
   },
 
   // ══════════ 1.5 자유낙하 — 질량 무관, g로 떨어진다 ══════════
@@ -110,61 +136,63 @@
     enter:function(E){ this.s={t:0.8}; E.setOn([]);
       E.controls('<div class="ctrl"><label>낙하 시간 t (초)</label><input type="range" id="ft" min="0" max="1.8" step="0.05" value="0.8"><output id="fto">0.80</output></div>');
       var self=this; E.bind('#ft','input',function(e){ self.s.t=+e.target.value; document.getElementById('fto').textContent=(+e.target.value).toFixed(2); E.blip(500-self.s.t*120,0.08); }); },
-    draw:function(E){ var ctx=E.ctx, t=this.s.t, W=E.W, H=E.H, h0=15;   // 15 m 높이
-      var y=h0-0.5*G*t*t, v=G*t; if(y<0){ y=0; }
+    draw:function(E){ var ctx=E.ctx, t=this.s.t, W=E.W, H=E.H, h0=15;   // 15 m 높이, 위쪽이 +
       var topY=H*0.20, botY=H*0.78, scale=(botY-topY)/h0;
-      // 두 공(가벼운 것·무거운 것) 같은 높이 — 질량 무관
-      [[W*0.40,'가벼운 공',GRN],[W*0.60,'무거운 공',ORA]].forEach(function(b){
-        var px=b[0], py=topY+(h0-y)*scale;
-        // 자취
+      // 두 공의 질량이 다르다: 땅이 당기는 힘 F=mg 를 질량 m 으로 나눠 가속도를 구하고 1/600 초씩 쌓는다
+      function fall(m){ var y=h0, v=0, a=0, dt=1/600, n=Math.round(t/dt); for(var i=0;i<n;i++){ a=(m*G)/m; v+=a*dt; y-=v*dt; if(y<=0){ y=0; break; } } return {y:y,v:v,a:a}; }
+      var balls=[{n:'가벼운 공',m:0.2,col:GRN,x:W*0.40,r:8},{n:'무거운 공',m:5,col:ORA,x:W*0.60,r:12}];
+      balls.forEach(function(b){ var f=fall(b.m); b.f=f; var px=b.x, py=topY+(h0-f.y)*scale;
         ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=1; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(px,topY); ctx.lineTo(px,py); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle=b[2]; ctx.beginPath(); ctx.arc(px,py,b===null?8: (b[1]==='무거운 공'?12:8),0,7); ctx.fill();
-        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText(b[1], px, topY-10);
-      });
+        ctx.fillStyle=b.col; ctx.beginPath(); ctx.arc(px,py,b.r,0,7); ctx.fill();
+        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText(b.n+' ('+b.m+' kg)', px, topY-10); });
       // 지면
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(W*0.28,botY); ctx.lineTo(W*0.72,botY); ctx.stroke();
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('지면 (y = 0)', W*0.28, botY+16);
-      // 현재 높이·속력 라벨 (가운데, 두 공 사이)
-      var midPy=topY+(h0-y)*scale;
+      var y=balls[0].f.y, v=balls[0].f.v, midPy=topY+(h0-y)*scale;
       ctx.fillStyle='#dfeefb'; ctx.font='12px sans-serif'; ctx.textAlign='center';
       ctx.fillText('y = '+y.toFixed(1)+' m', W*0.50, midPy-6);
-      ctx.fillStyle=ORA; ctx.fillText('v = gt = '+v.toFixed(1)+' m/s', W*0.50, midPy+14);
-      E.big('높이 y = '+y.toFixed(1)+' m,  속력 v = '+v.toFixed(1)+' m/s', '공기를 빼면 볼링공도 깃털도 똑같이 떨어집니다 — 무게와 상관없이 같은 가속도 g='+G+' m/s². y = h₀ − ½gt², v = gt. 두 공이 늘 나란히!'); }
+      ctx.fillStyle=ORA; ctx.fillText('v = '+v.toFixed(1)+' m/s', W*0.50, midPy+14);
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('공기가 없는 공간 · 위쪽을 + 로 잡습니다 · 가속도 a = F/m = mg/m = '+balls[0].f.a.toFixed(1)+' m/s² (두 공 모두)', W*0.06, H*0.93);
+      E.big('높이 y = '+y.toFixed(1)+' m,  속력 v = '+v.toFixed(1)+' m/s  (두 공 똑같이)', ''); }
   },
 
   // ══════════ 1.6 포물선 운동 — 발사각과 사거리 ══════════
-  { id:'phys1_06',
+  { id:'phys1_06', hudOff:true,
     enter:function(E){ this.s={ang:45}; E.setOn([]);
       E.controls('<div class="ctrl"><label>발사각 θ (도)</label><input type="range" id="ag" min="15" max="75" step="5" value="45"><output id="ago">45</output></div>');
       var self=this; E.bind('#ag','input',function(e){ self.s.ang=+e.target.value; document.getElementById('ago').textContent=(+e.target.value); E.blip(360+self.s.ang*4,0.08); }); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, ang=this.s.ang*Math.PI/180, v0=20;
+      function traj(a){ return function(k){ var T=2*v0*Math.sin(a)/G, tk=k/40*T; return [v0*Math.cos(a)*tk, v0*Math.sin(a)*tk-0.5*G*tk*tk]; }; }
       var R=v0*v0*Math.sin(2*ang)/G, Hmax=v0*v0*Math.sin(ang)*Math.sin(ang)/(2*G), T=2*v0*Math.sin(ang)/G;
       var Rmax=v0*v0/G;   // 45도 최대 사거리
-      var ox=W*0.14, oy=H*0.74, sx=(W*0.72)/Rmax, sy=(H*0.5)/(Rmax/4);
+      var ox=W*0.12, oy=H*0.76, sc=Math.min((W*0.74)/Rmax, (H*0.60)/(v0*v0*Math.sin(75*Math.PI/180)*Math.sin(75*Math.PI/180)/(2*G)));   // 가로·세로 같은 눈금
+      function line(fn,col,wd,dash){ ctx.strokeStyle=col; ctx.lineWidth=wd; ctx.setLineDash(dash||[]); ctx.beginPath(); for(var k=0;k<=40;k++){ var p=fn(k); if(k===0)ctx.moveTo(ox+p[0]*sc,oy-p[1]*sc); else ctx.lineTo(ox+p[0]*sc,oy-p[1]*sc); } ctx.stroke(); ctx.setLineDash([]); }
       // 지면
-      ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(ox-10,oy); ctx.lineTo(ox+Rmax*sx+10,oy); ctx.stroke();
-      // 45도 기준 자취(옅게)
-      ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=1; ctx.beginPath();
-      for(var k=0;k<=40;k++){ var a45=Math.PI/4, tk=k/40*(2*v0*Math.sin(a45)/G), xk=v0*Math.cos(a45)*tk, yk=v0*Math.sin(a45)*tk-0.5*G*tk*tk; if(k===0)ctx.moveTo(ox+xk*sx,oy-yk*sy); else ctx.lineTo(ox+xk*sx,oy-yk*sy); } ctx.stroke();
-      // 현재 각도 자취
-      ctx.strokeStyle=GRN; ctx.lineWidth=2.5; ctx.beginPath();
-      for(var k2=0;k2<=40;k2++){ var tk2=k2/40*T, xk2=v0*Math.cos(ang)*tk2, yk2=v0*Math.sin(ang)*tk2-0.5*G*tk2*tk2; if(k2===0)ctx.moveTo(ox+xk2*sx,oy-yk2*sy); else ctx.lineTo(ox+xk2*sx,oy-yk2*sy); } ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(ox-10,oy); ctx.lineTo(ox+Rmax*sc+10,oy); ctx.stroke();
+      line(traj(Math.PI/4),'rgba(255,255,255,0.14)',1);                 // 45도 기준 자취(옅게)
+      var comp=(90-this.s.ang)*Math.PI/180;
+      if(this.s.ang!==45){ line(traj(comp),'rgba(244,160,192,0.7)',1.5,[5,4]); }   // 짝이 되는 각(90°−θ) — 사거리가 같다
+      line(traj(ang),GRN,2.5);                                          // 현재 각도 자취
       // 발사 벡터
       ctx.strokeStyle=ORA; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+Math.cos(ang)*40,oy-Math.sin(ang)*40); ctx.stroke();
       ctx.fillStyle=ORA; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('v₀ = '+v0+' m/s', ox+Math.cos(ang)*44, oy-Math.sin(ang)*44-2);
       // 최고점 높이 표시
-      var apexX=ox+(R/2)*sx, apexY=oy-Hmax*sy;
+      var apexX=ox+(R/2)*sc, apexY=oy-Hmax*sc;
       ctx.strokeStyle='rgba(122,184,255,0.4)'; ctx.lineWidth=1; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(apexX,oy); ctx.lineTo(apexX,apexY); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=BLU; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('최고 H = '+Hmax.toFixed(1)+' m', apexX+5, apexY+4);
       // 착지점
-      ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(ox+R*sx,oy,6,0,7); ctx.fill();
-      ctx.fillStyle=ORA; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('사거리 R = '+R.toFixed(1)+' m', ox+R*sx, oy+20);
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('지면', ox+10, oy+20);
-      E.big('θ='+this.s.ang+'°  →  사거리 R = '+R.toFixed(1)+' m,  최고 '+Hmax.toFixed(1)+' m', '가로는 등속, 세로는 자유낙하 — 둘은 서로 간섭하지 않습니다. R = v₀²·sin2θ/g, θ=45°에서 가장 멀리('+Rmax.toFixed(1)+' m)! (v₀=20 m/s)'); }
+      ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(ox+R*sc,oy,6,0,7); ctx.fill();
+      ctx.fillStyle=ORA; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('사거리 R = '+R.toFixed(1)+' m', ox+R*sc, oy+20);
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('지면', ox+10, oy+20);
+      var note='공기 저항 없음 · g = '+G+' m/s² · 비행시간 T = '+T.toFixed(2)+' 초 · 쏜 높이와 떨어지는 높이가 같음';
+      ctx.fillStyle=DIM; ctx.fillText(note, W*0.06, H*0.94);
+      if(this.s.ang!==45){ ctx.fillStyle='rgba(244,160,192,0.9)'; ctx.fillText('분홍 점선 = '+(90-this.s.ang)+'° 로 쏠 때 (사거리 '+(v0*v0*Math.sin(2*comp)/G).toFixed(1)+' m)', W*0.06, H*0.94-18); }
+      E.big('θ='+this.s.ang+'°  →  사거리 R = '+R.toFixed(1)+' m,  최고 '+Hmax.toFixed(1)+' m', ''); }
   },
 
   // ─── 심화: 상대속도 (강 건너는 보트) ───
-  { id:'phys1_01_relv', branchOf:'phys1_01', ord:1,
+  { id:'phys1_01_relv', branchOf:'phys1_01', ord:1, hudOff:true,
     enter:function(E){ var self=this; this.s={vb:2,vc:1.2,ang:90,y:0};
       E.controls('<div class="ctrl"><label>배 속도 vb</label><input type="range" id="vb" min="0.5" max="4" step="0.2" value="2"><output id="vbo">2.0</output>'
         +'<label style="margin-left:14px">물살 속도 vc</label><input type="range" id="cc" min="0" max="3" step="0.2" value="1.2"><output id="cco">1.2</output>'
@@ -198,54 +226,65 @@
       // 보트(명확한 배 모양, 뱃머리=heading 방향)
       ctx.save(); ctx.translate(bx,by); ctx.rotate(-th); ctx.fillStyle=ORA; ctx.strokeStyle='#22150c'; ctx.lineWidth=1.4;
       ctx.beginPath(); ctx.moveTo(15,0); ctx.lineTo(-6,-8); ctx.lineTo(-11,0); ctx.lineTo(-6,8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      // 각도 기준: 0° = 물살이 흐르는 쪽(오른쪽), 뱃머리 각도 θ 는 거기서 위쪽으로 잰다
+      ctx.strokeStyle='rgba(255,255,255,0.45)'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+44,by); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle=GRN; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(bx,by,30,-th,0); ctx.stroke();
+      ctx.fillStyle=GRN; ctx.font='12.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('θ', bx+34, by-8);
       // ── 범례(라벨 겹침 방지: 색·이름·값 한 곳에) ──
       var vmag=Math.hypot(vx,vy), lx=rl+12, ly=rtop+14;
-      ctx.fillStyle='rgba(10,12,20,0.7)'; ctx.fillRect(lx-8,ly-4,186,72);
+      ctx.fillStyle='rgba(10,12,20,0.7)'; ctx.fillRect(lx-8,ly-4,214,96);
       ctx.font='12.5px sans-serif'; ctx.textAlign='left';
       function leg(i,col,name,val){ var yy=ly+15+i*21; ctx.strokeStyle=col; ctx.lineWidth=3.5; ctx.beginPath(); ctx.moveTo(lx,yy-4); ctx.lineTo(lx+24,yy-4); ctx.stroke(); ctx.fillStyle=col; ctx.fillText(name+' = '+val, lx+32, yy); }
       leg(0,GRN,'배 속도',vb.toFixed(1)+' m/s'); leg(1,BLU,'물살',s.vc.toFixed(1)+' m/s'); leg(2,ORA,'합속도',vmag.toFixed(1)+' m/s');
-      // 건너기 시간·떠내려간 거리
+      ctx.fillStyle=DIM; ctx.fillText('맞은편 성분 vy = '+vy.toFixed(2)+' m/s', lx+32, ly+15+3*21);
+      // 건너기 시간·떠내려간 거리: 건너는 시간은 합속도가 아니라 맞은편 방향 성분으로 정해진다
       var crossT=vy>0.05?width/vy:Infinity, drift=vy>0.05?vx*crossT:0;
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText(isFinite(crossT)?('건너는 데 '+crossT.toFixed(1)+'초 · 하류로 '+drift.toFixed(1)+' m 떠내려감'):'물살과 평행 — 못 건넘', (rl+rr)/2, rbot+24);
+      ctx.fillText(isFinite(crossT)?('강폭 '+width+' m ÷ 맞은편 성분 '+vy.toFixed(2)+' = '+crossT.toFixed(1)+'초 · 하류로 '+drift.toFixed(1)+' m 떠내려감'):'물살과 평행 — 못 건넘', (rl+rr)/2, rbot+24);
+      var straight=(s.vc<=vb)?Math.acos(-s.vc/vb)*180/Math.PI:null;
+      ctx.fillStyle=GRN; ctx.font='13px sans-serif'; ctx.textAlign='right';
+      ctx.fillText('θ = '+s.ang+'° (0° = 물살 방향, 90° = 맞은편 정면)', rr-6, rtop+16);
+      ctx.fillText(straight==null?'물살이 배보다 세서 곧장 건널 수 없음':'곧장 건너려면 θ = '+straight.toFixed(0)+'°', rr-6, rtop+34);
       E.tapHint(W/2, H*0.93, '뱃머리 각도·물살을 바꿔 보세요', true);
       E.big('배는 어디로 갈까? 합속도 ≈ '+vmag.toFixed(1)+' m/s', ''); }
   },
 
   // ─── 심화: 종단속도 (공기저항, 엔진 적분) ───
   { id:'phys1_05_drag', branchOf:'phys1_05', ord:1,
-    enter:function(E){ var self=this; this.s={c:0.5};
+    enter:function(E){ var self=this; this.s={c:2,t0:0};
       var w=PhysLab.world({g:9.8}); this.s.w=w;
       var b=w.add({x:0,y:14,m:1,r:0.3,color:GRN}); this.s.b=b;
       w.force(PhysLab.F.drag(b,self.s.c)); this.s.hist=[];
-      E.controls('<div class="ctrl"><label>공기저항 계수 c</label><input type="range" id="cc" min="0.2" max="2" step="0.1" value="0.5"><output id="cco">0.5</output></div>');
-      E.bind('#cc','input',function(e){ self.s.c=+e.target.value; w.clearForces(); w.force(PhysLab.F.drag(b,self.s.c)); b.y=14; b.vy=0; self.s.hist=[]; document.getElementById('cco').textContent=(+e.target.value).toFixed(1); E.blip(360,0.07); });
+      E.controls('<div class="ctrl"><label>공기저항 계수 c (N·s/m)</label><input type="range" id="cc" min="1.5" max="4" step="0.5" value="2"><output id="cco">2.0</output></div>');
+      E.bind('#cc','input',function(e){ self.s.c=+e.target.value; w.clearForces(); w.force(PhysLab.F.drag(b,self.s.c)); b.y=14; b.vy=0; w.t=0; self.s.hist=[]; document.getElementById('cco').textContent=(+e.target.value).toFixed(1); E.blip(360,0.07); });
       E.setOn([]); },
-    draw:function(E){ var s=this.s, w=s.w, b=s.b, ctx=E.ctx, W=E.W, H=E.H;
-      w.step(1/60,6); if(b.y<0.3){ b.y=14; b.vy=0; s.hist=[]; }
-      var spd=-b.vy, vt=1*9.8/s.c;   // 종단속도 mg/c
-      s.hist.push(spd); if(s.hist.length>220) s.hist.shift();
+    draw:function(E){ var s=this.s, w=s.w, b=s.b, ctx=E.ctx, W=E.W, H=E.H, NH=420;
+      w.step(1/60,6); if(b.y<0.3){ b.y=14; b.vy=0; w.t=0; s.hist=[]; }
+      var spd=-b.vy, vt=1*9.8/s.c;   // 종단속도 mg/c (질량 1 kg)
+      if(!E.frozen){ s.hist.push(spd); if(s.hist.length>NH) s.hist.shift(); }
       var topY=H*0.16, botY=H*0.80, scale=(botY-topY)/15, cx=W*0.22;
       ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(cx-40,botY); ctx.lineTo(cx+40,botY); ctx.stroke();
       var py=botY-b.y*scale; ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(cx,py,9,0,7); ctx.fill();
       ctx.fillStyle=GRN; ctx.font='13px sans-serif'; ctx.textAlign='right'; ctx.fillText('v = '+spd.toFixed(1)+' m/s', cx-12, py+4);
       // 저항(위)·중력(아래) 화살표 + 이름표
       var fDrag=s.c*spd, fGrav=1*9.8;
-      ctx.strokeStyle=PNK; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(cx,py); ctx.lineTo(cx,py-Math.min(40,fDrag*8)); ctx.stroke();
+      ctx.strokeStyle=PNK; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(cx,py); ctx.lineTo(cx,py-Math.min(40,fDrag*3)); ctx.stroke();
       ctx.fillStyle=PNK; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('저항 cv = '+fDrag.toFixed(1)+' N', cx+10, py-14);
       ctx.strokeStyle=ORA; ctx.beginPath(); ctx.moveTo(cx,py); ctx.lineTo(cx,py+30); ctx.stroke();
       ctx.fillStyle=ORA; ctx.fillText('중력 mg = '+fGrav.toFixed(1)+' N', cx+10, py+22);
       ctx.fillStyle=DIM; ctx.textAlign='center'; ctx.fillText('지면', cx, botY+14);
-      // v-t 그래프 + 종단속도 점근선
-      var gx0=W*0.50, gx1=W*0.93, gy0=H*0.78, gh=H*0.5, vmax=1*9.8/0.2;
+      ctx.textAlign='left'; ctx.fillText('공의 질량 m = 1 kg', cx-40, topY-14);
+      // v-t 그래프 + 종단속도 점근선 (가로 = 떨어뜨린 뒤 흐른 시간 0~'+(NH/60)+'초)
+      var gx0=W*0.50, gx1=W*0.93, gy0=H*0.78, gh=H*0.5, vmax=1*9.8/1;
       ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(gx0,gy0); ctx.lineTo(gx1,gy0); ctx.moveTo(gx0,gy0); ctx.lineTo(gx0,gy0-gh); ctx.stroke();
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('v',gx0+3,gy0-gh+4); ctx.fillText('t',gx1-8,gy0+14);
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('v',gx0+3,gy0-gh+4); ctx.fillText('t (0~'+(NH/60)+'초)',gx1-62,gy0+14);
       ctx.strokeStyle='rgba(255,178,122,0.6)'; ctx.setLineDash([5,4]); var vty=gy0-(vt/vmax)*gh; ctx.beginPath(); ctx.moveTo(gx0,vty); ctx.lineTo(gx1,vty); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=ORA; ctx.fillText('종단속도 '+vt.toFixed(1), gx1-90, vty-4);
       ctx.strokeStyle=BLU; ctx.lineWidth=2; ctx.beginPath();
-      s.hist.forEach(function(vv,i){ var x=gx0+(gx1-gx0)*i/220, y=gy0-(vv/vmax)*gh; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
-      E.tapHint(W/2, H*0.92, '저항을 키우면 종단속도가 낮아집니다', true);
-      E.big('종단속도 v_t = mg/c = '+vt.toFixed(1)+' m/s  (현재 v='+spd.toFixed(1)+')', '구름에서 떨어진 빗방울이 사람을 다치게 하지 않는 이유. 떨어지는 물체엔 속도에 비례해 위로 미는 <b>공기저항(−cv)</b>이 붙습니다. 처음엔 중력이 이겨 가속하지만, 빨라질수록 저항이 세져 어느 순간 <b>중력=저항</b>으로 팽팽해지면 더는 안 빨라집니다 — 그 일정 속도가 <b>종단속도 v_t=mg/c</b>. 저항이 클수록(낙하산) 종단속도가 낮습니다.'); }
+      s.hist.forEach(function(vv,i){ var x=gx0+(gx1-gx0)*i/NH, y=gy0-(vv/vmax)*gh; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
+      ctx.fillStyle=ORA; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('v/v_t = '+(100*spd/vt).toFixed(0)+'%', gx0+4, gy0-gh-8);
+      E.tapHint(W/2, H*0.92, '저항을 키우면 종단속도가 낮아집니다 (바꾸면 처음 높이에서 다시 떨어집니다)', true);
+      E.big('종단속도 v_t = mg/c = '+vt.toFixed(1)+' m/s  (현재 v='+spd.toFixed(1)+')', ''); }
   }
 
   ];

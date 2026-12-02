@@ -17,7 +17,7 @@
         ['뉴턴은 믿었어요.','공간은 멈춰 있는 무대, 시간은 누구에게나 똑같이 흐른다고요.'],
         ['그런데 아인슈타인이 속삭입니다.','시간과 공간은 따로가 아니라고 — 둘은 하나, ‘시공간’이죠.'],
         ['보세요, 질량이 이 시공간을 움푹 휘게 합니다.'],
-        ['그러면 모든 것이 그 휜 길을 따라 빨려듭니다.','바로 그게 중력이고, 가속도예요.'],
+        ['그러면 모든 것이 그 휜 길을 따라 빨려듭니다.','공이 땅으로 점점 빨라지며 떨어지는 것도 같은 이치예요.'],
         ['자, 이 놀라운 세계로 — 함께 들어가 볼까요?']
       ] },
     enter:function(E){ this.s={ f0:E.frame, ended:false }; E.setOn([]); },
@@ -75,55 +75,70 @@
     }
   },
 
-  // ── 환영: 포물선을 그리는 공 (물리는 운동을 예측한다) ──
+  // ── 환영: 포물선을 그리는 공 (물리는 운동을 예측한다) — 발사 속력·각도를 직접 바꿔 보며 착지 지점을 미리 읽는다 ──
   { id:'phys0_01',
-    enter:function(E){ this.s={}; E.setOn([]); },
+    enter:function(E){ var self=this; this.s={v0:14, ang:58}; E.setOn([]);
+      E.controls('<div class="ctrl"><label>발사 속력 (m/s)</label><input type="range" id="pv" min="8" max="20" step="1" value="14"><output id="pvo">14</output>'
+        +'<label style="margin-left:14px">발사 각도 (도)</label><input type="range" id="pa" min="20" max="80" step="2" value="58"><output id="pao">58</output></div>');
+      E.bind('#pv','input',function(e){ self.s.v0=+e.target.value; document.getElementById('pvo').textContent=e.target.value; E.blip(380,0.07); });
+      E.bind('#pa','input',function(e){ self.s.ang=+e.target.value; document.getElementById('pao').textContent=e.target.value; E.blip(420,0.07); }); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, t=(E.frame%180)/180;   // 0..1 주기
-      var g=9.8, v0=14, ang=58*Math.PI/180, T=2*v0*Math.sin(ang)/g;       // 비행시간
-      var tt=t*T, x=v0*Math.cos(ang)*tt, y=v0*Math.sin(ang)*tt-0.5*g*tt*tt;  // 실제 포물선 운동
-      var scale=Math.min(W*0.5/ (v0*v0*Math.sin(2*ang)/g), H*0.32/ (v0*v0*Math.sin(ang)*Math.sin(ang)/(2*g)) );
-      var ox=W*0.24, oy=H*0.66;
+      var g=9.8, v0=this.s.v0, ang=this.s.ang*Math.PI/180, T=2*v0*Math.sin(ang)/g;       // 비행시간
+      var tt=t*T, x=v0*Math.cos(ang)*tt, y=v0*Math.sin(ang)*tt-0.5*g*tt*tt;
+      var R=v0*v0*Math.sin(2*ang)/g, Hmax=v0*v0*Math.sin(ang)*Math.sin(ang)/(2*g);
+      var scale=Math.min(W*0.62/R, H*0.40/Hmax);   // 가로·세로 같은 눈금
+      var ox=W*0.12, oy=H*0.70;
       // 지면
-      ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(ox-20,oy); ctx.lineTo(W*0.82,oy); ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(ox-20,oy); ctx.lineTo(W*0.92,oy); ctx.stroke();
       // 자취(점선)
       ctx.strokeStyle='rgba(95,214,168,0.4)'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]); ctx.beginPath();
       for(var k=0;k<=40;k++){ var tk=k/40*T, xk=v0*Math.cos(ang)*tk, yk=v0*Math.sin(ang)*tk-0.5*g*tk*tk; var px=ox+xk*scale, py=oy-yk*scale; if(k===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
       ctx.stroke(); ctx.setLineDash([]);
+      // 발사 화살표(속력 크기에 비례)와 예상 착지점
+      var al=v0*3.2; ctx.strokeStyle=ORA; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+Math.cos(ang)*al,oy-Math.sin(ang)*al); ctx.stroke();
+      ctx.fillStyle=ORA; ctx.beginPath(); ctx.arc(ox+Math.cos(ang)*al,oy-Math.sin(ang)*al,3.5,0,7); ctx.fill();
+      ctx.strokeStyle=ORA; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(ox+R*scale,oy,8,0,7); ctx.stroke();
       // 공
       var bx=ox+x*scale, by=oy-y*scale;
       ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(bx,by,9,0,7); ctx.fill();
       ctx.fillStyle='rgba(95,214,168,0.25)'; ctx.beginPath(); ctx.arc(bx,by,15,0,7); ctx.fill();
-      // 이름표: 지면 · 예측 자취
+      // 이름표
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('지면', ox-16, oy+16);
-      ctx.fillStyle='rgba(95,214,168,0.7)'; ctx.fillText('식이 그린 자취 y = v₀sinθ·t − ½gt²', ox+10, oy-H*0.30);
-      E.big('물리학 — 자연을 수식으로 예측하다', '돌은 떨어질 자리를 모르지만, 식 하나는 이미 알고 있습니다. 다음 ▸ 로 여정을 시작하세요'); }
+      ctx.fillStyle=ORA; ctx.font='13px sans-serif'; ctx.fillText('발사 속력 '+v0+' m/s · 각도 '+this.s.ang+'°', ox-16, oy+34);
+      ctx.textAlign='center'; ctx.fillStyle=ORA; ctx.fillText('R = '+R.toFixed(1)+' m', ox+R*scale, oy+22);
+      ctx.fillStyle='rgba(95,214,168,0.8)'; ctx.fillText('식이 미리 그린 자취', ox+(R/2)*scale, oy-Hmax*scale-14);
+      E.big('식이 예측한 착지 거리 R = '+R.toFixed(1)+' m', ''); }
   },
 
-  // ── 전체 윤곽: 14장 여정 지도 ──
+  // ── 전체 윤곽: 장 지도 (장 수는 아래 묶음 목록에서 센다) ──
   { id:'phys0_02',
     enter:function(E){ this.s={}; E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, cx=W/2;
       function rr(x,y,w,h,r){ if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}else{ctx.beginPath();ctx.rect(x,y,w,h);} }
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-      ctx.fillStyle='#dfeefb'; ctx.font='600 19px sans-serif'; ctx.fillText('물리의 여정 — 다섯 묶음, 열네 정거장', cx, H*0.12);
-      ctx.fillStyle='#8a8893'; ctx.font='13px sans-serif'; ctx.fillText('역학에서 출발해 파동·열·전자기를 지나 현대 물리까지 — 앞장이 곧 뒷장의 열쇠입니다.', cx, H*0.12+22);
       var groups=[
-        {c:GRN, t:'역학',     items:['운동학','뉴턴 법칙','일·에너지','운동량','회전','중력','진동']},
+        {c:GRN, t:'역학',     items:['운동학','뉴턴 법칙','일·에너지','운동량','회전운동','정적 평형','중력','진동']},
         {c:'#9fd0ff', t:'파동·유체', items:['파동','유체']},
-        {c:ORA, t:'열',       items:['열역학']},
-        {c:PNK, t:'전자기',   items:['전기장','회로','자기·유도']},
-        {c:'#c9b6ff', t:'현대', items:['빛·현대물리']}
+        {c:ORA, t:'열',       items:['온도와 열','기체·열역학']},
+        {c:PNK, t:'전자기',   items:['전기장','가우스 법칙','전위·전기용량','회로','자기','자기장의 원천','전자기 유도','교류 회로','전자기파']},
+        {c:'#7fe0e8', t:'빛',   items:['기하광학','파동광학']},
+        {c:'#c9b6ff', t:'현대', items:['양자물리','원자와 핵','특수상대성','일반상대성·우주론','입자물리','시공간의 기하학']}
       ];
+      var total=0; groups.forEach(function(g){ total+=g.items.length; });
+      ctx.fillStyle='#dfeefb'; ctx.font='600 19px sans-serif'; ctx.fillText('물리의 여정 — '+groups.length+'개 묶음, '+total+'개 장', cx, H*0.12);
+      ctx.fillStyle='#8a8893'; ctx.font='13px sans-serif'; ctx.fillText('왼쪽에서 오른쪽으로, 위에서 아래로 — 이 순서 그대로 한 장씩 배워 갑니다.', cx, H*0.12+22);
       var n=groups.length, x0=W*0.05, colW=W*0.90/n, top=H*0.26;
       var maxI=0; for(var q=0;q<n;q++) maxI=Math.max(maxI,groups[q].items.length);
-      var rowH=Math.min(40,(H*0.56)/Math.max(1,maxI));
+      var rowH=Math.min(40,(H*0.56)/Math.max(1,maxI)), num=0;
       for(var i=0;i<n;i++){ var s=groups[i], cxi=x0+i*colW+colW*0.5;
         ctx.fillStyle=s.c; ctx.font='600 15px sans-serif'; ctx.textAlign='center'; ctx.fillText(s.t, cxi, top);
         if(i<n-1){ var ax=x0+(i+1)*colW-colW*0.03; ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=2;
           ctx.beginPath(); ctx.moveTo(ax-12,top-5); ctx.lineTo(ax-2,top-5); ctx.lineTo(ax-7,top-9); ctx.moveTo(ax-2,top-5); ctx.lineTo(ax-7,top-1); ctx.stroke(); }
-        for(var k=0;k<s.items.length;k++){ var y=top+20+k*rowH, bw=colW*0.86, bx=cxi-bw/2;
+        for(var k=0;k<s.items.length;k++){ var y=top+20+k*rowH, bw=colW*0.90, bx=cxi-bw/2; num++;
           ctx.fillStyle='rgba(255,255,255,0.04)'; ctx.strokeStyle=s.c; ctx.lineWidth=1.5; rr(bx,y,bw,rowH-8,8); ctx.fill(); ctx.stroke();
-          ctx.fillStyle='#dfeefb'; ctx.font='12.5px sans-serif'; ctx.textAlign='center'; ctx.fillText(s.items[k], cxi, y+(rowH-8)/2+4); } }
+          var label=s.items[k], fs=12.5; ctx.font=fs+'px sans-serif';
+          while(fs>11 && ctx.measureText(label).width>bw-8){ fs-=0.5; ctx.font=fs+'px sans-serif'; }
+          ctx.fillStyle='#dfeefb'; ctx.textAlign='center'; ctx.fillText(label, cxi, y+(rowH-8)/2+4); } }
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
       ctx.fillText('1장 운동학부터 시작합니다 — 다음 ▸', cx, H*0.94); }
   }
