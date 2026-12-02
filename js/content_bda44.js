@@ -2,8 +2,9 @@
    커뮤니티 탐지(모듈성)·네트워크 성격(밀도·군집계수·평균경로·좁은세상))
    동작(behavior)만. 텍스트=content/bda44.json. 엔진 js/engine.js 공유. 색: BDA=로즈 마젠타 테마.
    골든룰: 화면의 모든 수(엣지 수·밀도·중심성 네 가지·평균 경로 길이·모듈성·군집계수)는 아래
-   고정 네트워크(노드 13개)로부터 이 파일 로드 시 BFS/Brandes 매개중심성/거듭제곱법 위세중심성/
-   모듈성 공식을 실제로 계산한다(하드코딩 금지). 노드 배치 좌표만 시각화용 고정 레이아웃(수치가
+   고정 네트워크(노드 13개)로부터 BFS/Brandes 매개중심성(networkx 기본값과 같은 정규화)/거듭제곱법 위세중심성/
+   모듈성 공식/노드 이동 탐욕법을 실제로 계산한다(하드코딩 금지). 코드 패널 호출은 networkx 3.6.1 에서
+   같은 그래프로 실행해 화면 값과 일치함을 확인했다(위세 중심성만 기본 max_iter=100 으로는 수렴 실패 → max_iter=1000). 노드 배치 좌표만 시각화용 고정 레이아웃(수치가
    아니라 그림 위치이므로 골든룰 대상 아님). 난수(Math.random) 절대 금지. */
 (function(){
   var ROSE='#ff7ab8', GRN='#7ee0b0', BLU='#7ab8ff', GLD='#ffd27a', DIM='#9b99a3', RED='#f0888a', TXT='#eadfe8', PUR='#c79dff';
@@ -118,12 +119,13 @@
         if(w!==s) C[w]+=delta[w];
       }
     }
-    return C.map(function(x){return x/2;}); // 무방향: 양방향 중복 계산 보정
+    // 무방향: 양방향 중복 계산 보정(÷2) 후, networkx 기본값처럼 가능한 쌍 수 (N−1)(N−2)/2 로 나눠 0~1 로 정규화
+    return C.map(function(x){return x/2/((N44-1)*(N44-2)/2);});
   }
   // ── 위세(고유벡터) 중심성: 거듭제곱법 ──────────────────────────────────────────────
   function eigenCentrality44(){
     var x=new Array(N44).fill(1);
-    for(var it=0; it<300; it++){
+    for(var it=0; it<1000; it++){
       var y=new Array(N44).fill(0);
       for(_i=0;_i<N44;_i++){ ADJ44[_i].forEach(function(j){ y[_i]+=x[j]; }); }
       var norm=Math.sqrt(y.reduce(function(s,v){return s+v*v;},0));
@@ -139,11 +141,27 @@
     var idx=FULLNODES.slice().sort(function(a,b){return vals[b]-vals[a];});
     return idx.slice(0,3);
   }
+  // 동점은 같은 순위 묶음으로 — 공동 1위를 한 사람으로 줄이지 않는다
+  function rankGroups(vals){
+    var idx=FULLNODES.slice().sort(function(a,b){return vals[b]-vals[a];});
+    var groups=[];
+    idx.forEach(function(i){
+      var g=groups[groups.length-1];
+      if(g && Math.abs(vals[i]-g.v)<1e-9) g.idx.push(i);
+      else groups.push({rank:(g?g.rank+g.idx.length:1), v:vals[i], idx:[i]});
+    });
+    return groups;
+  }
+  function nameList(idx,maxN){
+    var nm=idx.slice(0,maxN).map(function(i){return LAB44[i];}).join('·');
+    return idx.length>maxN ? nm+' 외 '+(idx.length-maxN)+'명' : nm;
+  }
+  function rankOf(vals,i){ var r=1; vals.forEach(function(v){ if(v>vals[i]+1e-9) r++; }); return r; }
   var METRICS44=[
     {name:'연결 중심성', key:'deg', vals:DEGC44, fn:'nx.degree_centrality(G)', desc:'이웃이 몇 명인가'},
     {name:'근접 중심성', key:'clo', vals:CLOC44, fn:'nx.closeness_centrality(G)', desc:'모두에게 얼마나 가까운가'},
-    {name:'매개 중심성', key:'bet', vals:BETC44, fn:'nx.betweenness_centrality(G)', desc:'최단경로 위에 얼마나 놓이는가'},
-    {name:'위세 중심성', key:'eig', vals:EIGC44, fn:'nx.eigenvector_centrality(G)', desc:'중요한 이웃을 얼마나 뒀는가'}
+    {name:'매개 중심성', key:'bet', vals:BETC44, fn:'nx.betweenness_centrality(G)', desc:'최단경로 위에 얼마나 놓이는가(0~1)'},
+    {name:'위세 중심성', key:'eig', vals:EIGC44, fn:'nx.eigenvector_centrality(G, max_iter=1000)', desc:'중요한 이웃을 얼마나 뒀는가'}
   ];
 
   // ── 10(한) 제거 후 재계산 ──────────────────────────────────────────────
@@ -152,6 +170,8 @@
   var ADJ_NO10=[]; for(_i=0;_i<N44;_i++) ADJ_NO10.push([]);
   EDGES_NO10.forEach(function(e){ ADJ_NO10[e[0]].push(e[1]); ADJ_NO10[e[1]].push(e[0]); });
   var AVGPATH_NO10=avgPathLen(ADJ_NO10,NODES_NO10).avg;
+  // 같은 12명(한 제외)끼리의 쌍만, 한을 거칠 수 있는 원래 그래프에서 잰 평균 — 인원 집합이 같은 공정한 기준
+  var AVGPATH_BASE12=(function(){ var tot=0,cnt=0; NODES_NO10.forEach(function(s){ var d=bfsDist(s,ADJ44,FULLNODES); NODES_NO10.forEach(function(t){ if(t!==s){ tot+=d[t]; cnt++; } }); }); return tot/cnt; })();
   var PATH_4_5_BEFORE=bfsDist(4,ADJ44,FULLNODES)[5];
   var PATH_4_5_AFTER=bfsDist(4,ADJ_NO10,NODES_NO10)[5];
   function tracePath44(src,tgt,adj,nodes){
@@ -173,11 +193,30 @@
     }
     return Q/twoM;
   }
+  // 노드 이동 탐욕법(루뱅 방법의 1단계): 모두 따로 시작 → 노드를 차례로 이웃 무리로 옮겨 보며 Q 가 오르면 옮김 → 더 안 오를 때까지 반복
+  function greedyMove44(){
+    var comm=FULLNODES.slice(), moved=true, guard=0;
+    while(moved && guard++<50){
+      moved=false;
+      for(var i=0;i<N44;i++){
+        var best=comm[i], bq=modularity44(comm), cand={};
+        ADJ44[i].forEach(function(j){ cand[comm[j]]=true; });
+        Object.keys(cand).map(Number).sort(function(a,b){return a-b;}).forEach(function(k){
+          var old=comm[i]; comm[i]=k; var q=modularity44(comm); comm[i]=old;
+          if(q>bq+1e-12){ bq=q; best=k; }
+        });
+        if(best!==comm[i]){ comm[i]=best; moved=true; }
+      }
+    }
+    var map={}, nx=0;
+    return comm.map(function(c){ if(!(c in map)) map[c]=nx++; return map[c]; });
+  }
   var PART44=[
     {name:'무작위 절반', comm:FULLNODES.map(function(i){return i%2;})},
-    {name:'A+한 / B+신', comm:[0,0,0,0,0,1,1,1,1,1,0,0,1]},
-    {name:'A / B+한+신', comm:[0,0,0,0,0,1,1,1,1,1,1,0,1]},
-    {name:'A / B / 다리셋', comm:[0,0,0,0,0,1,1,1,1,1,2,2,2]}
+    {name:'A+한+오 / B+신', comm:[0,0,0,0,0,1,1,1,1,1,0,0,1]},
+    {name:'A+오 / B+한+신', comm:[0,0,0,0,0,1,1,1,1,1,1,0,1]},
+    {name:'A / B / 한·오·신', comm:[0,0,0,0,0,1,1,1,1,1,2,2,2]},
+    {name:'노드 이동 탐욕법(루뱅 방식)', comm:greedyMove44()}
   ];
   PART44.forEach(function(p){ p.Q=modularity44(p.comm); });
   var BEST_PART44=PART44.reduce(function(best,p){ return p.Q>best.Q?p:best; }, PART44[0]);
@@ -275,8 +314,8 @@
         ctx.fillText('행렬의 1 개수를 절반으로 나누면(무방향은 대칭) 엣지 수 '+M44+'개와 정확히 같습니다', px0, my0+n*cell+22);
       } else {
         ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
-        ctx.fillText('예시: 김·이·박·최 4명의 실제 메시지 왕래 횟수(방향·가중 있음)', px0, pTop+14);
-        var cell2=44, mx2=px0+50, my2=pTop+40, labs4=['김','이','박','최'];
+        ctx.fillText('별도 예시: 가·나·다·라 4명의 메시지 왕래 횟수(방향·가중 있음)', px0, pTop+14);
+        var cell2=44, mx2=px0+50, my2=pTop+40, labs4=['가','나','다','라'];
         for(var a=0;a<4;a++){
           ctx.fillStyle=DIM; ctx.textAlign='center'; ctx.font='11px sans-serif';
           ctx.fillText(labs4[a], mx2+(a+1)*cell2+cell2/2, my2-8);
@@ -294,11 +333,11 @@
         ctx.fillStyle=ROSE; ctx.fillText('방향·가중 그대로: 화살 '+DIR_EDGES+'개, 밀도='+DIR_DENSITY.toFixed(3), px0, ry3);
         ctx.fillStyle=BLU; ctx.fillText('무방향·비가중(왕래 합≥'+UND_THRESH+'만 연결): 엣지 '+UND_EDGES4+'개, 밀도='+UND_DENSITY4.toFixed(3), px0, ry3+20);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('같은 넷 명 사이 관계인데도 어떻게 표현하느냐에 따라 엣지 수·밀도가 달라집니다', px0, ry3+42);
+        ctx.fillText('같은 네 명 사이 관계인데도 표현에 따라 엣지 수·밀도가 달라집니다', px0, ry3+42);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 그림 → 인접행렬 → 방향·가중 비교', true);
-      E.big('점과 선으로 세상을 그리다', '사회 연결망은 <b>노드(사람·조직)</b>와 <b>엣지(관계)</b>로 세상을 단순화합니다. 협업 관계 13명을 그림으로 나타내면 노드 '+N44+'개·엣지 '+M44+'개이고, 같은 정보를 <b>인접행렬</b>(각 칸이 두 노드 사이 연결 여부)로도 똑같이 나타낼 수 있습니다 — 두 표현에서 실제로 센 엣지 수는 항상 같습니다. 관계는 <b>방향</b>이 있을 수도(누가 누구에게 말을 거는가), <b>가중치</b>가 있을 수도(얼마나 자주) 있습니다. 김·이·박·최 네 명의 실제 메시지 왕래 횟수로 보면, 방향·가중을 살렸을 때는 화살 '+DIR_EDGES+'개(밀도 '+DIR_DENSITY.toFixed(3)+')였던 관계가, 방향·가중을 지우고 「왕래가 충분히 많을 때만 연결」로 단순화하면 엣지 '+UND_EDGES4+'개(밀도 '+UND_DENSITY4.toFixed(3)+')로 줄어듭니다 — <b>밀도</b>(전체 가능한 관계 중 실제로 존재하는 비율)는 어떤 표현을 쓰느냐에 따라 실측값이 달라집니다.'); }
+      E.big('점과 선으로 세상을 그리다', '사회 연결망은 <b>노드(사람·조직)</b>와 <b>엣지(관계)</b>로 세상을 단순화합니다. 협업 관계 13명을 그림으로 나타내면 노드 '+N44+'개·엣지 '+M44+'개이고, 같은 정보를 <b>인접행렬</b>(각 칸이 두 노드 사이 연결 여부)로도 똑같이 나타낼 수 있습니다 — 두 표현에서 센 엣지 수는 항상 같습니다. 관계는 <b>방향</b>이 있을 수도(누가 누구에게 말을 거는가), <b>가중치</b>가 있을 수도(얼마나 자주) 있습니다. 협업망과는 별개로, 가·나·다·라 네 명의 메시지 왕래 횟수로 보면 방향·가중을 살렸을 때는 화살 '+DIR_EDGES+'개(밀도 '+DIR_DENSITY.toFixed(3)+')였던 관계가, 방향·가중을 지우고 「왕래가 충분히 많을 때만 연결」로 단순화하면 엣지 '+UND_EDGES4+'개(밀도 '+UND_DENSITY4.toFixed(3)+')로 줄어듭니다 — <b>밀도</b>(전체 가능한 관계 중 실제로 존재하는 비율)는 어떤 표현을 쓰느냐에 따라 실측값이 달라집니다.'); }
   },
 
   // ══════════ 2. 누가 중심인가 — 네 개의 답 ══════════
@@ -311,39 +350,37 @@
         {t:'nx.degree_centrality(G)', hl: s.m===0?'nx.degree_centrality':null},
         {t:'nx.closeness_centrality(G)', hl: s.m===1?'nx.closeness_centrality':null},
         {t:'nx.betweenness_centrality(G)', hl: s.m===2?'nx.betweenness_centrality':null},
-        {t:'nx.eigenvector_centrality(G)', hl: s.m===3?'nx.eigenvector_centrality':null}
+        {t:'nx.eigenvector_centrality(G, max_iter=1000)', hl: s.m===3?'nx.eigenvector_centrality':null}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'four_centralities.py', s.m);
-      var ranks=top3(met.vals);
+      var groups=rankGroups(met.vals), g0=groups[0].idx;
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
       ctx.fillText(met.name+' — '+met.desc, W*0.04, ry);
       ctx.font='12px ui-monospace,Menlo,monospace';
-      ranks.forEach(function(idx,ri){
+      groups.slice(0,3).forEach(function(g,ri){
         ctx.fillStyle= ri===0? GRN : TXT;
-        ctx.fillText((ri+1)+'위 '+LAB44[idx]+'  '+met.vals[idx].toFixed(3), W*0.04, ry+22+ri*20);
+        ctx.fillText(g.rank+'위 '+nameList(g.idx,3)+(g.idx.length>1?' (동점)':'')+'  '+g.v.toFixed(3), W*0.04, ry+22+ri*20);
       });
-      ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      var note = (met.key==='deg') ? '이웃 수가 가장 많은 사람'
-               : (met.key==='clo') ? '모두에게 도달하는 평균 거리가 가장 짧은 사람'
-               : (met.key==='bet') ? '다른 사람들의 최단 경로가 가장 자주 통과하는 사람'
-               : '중요한(중심적인) 이웃을 많이 둔 사람';
-      ctx.fillText(note, W*0.04, ry+22+3*20+18);
-      var allTop1=METRICS44.map(function(m){return top3(m.vals)[0];});
-      var uniq={}; allTop1.forEach(function(t){uniq[t]=true;});
-      ctx.fillStyle= Object.keys(uniq).length>1 ? GLD : DIM;
-      ctx.fillText('네 지표의 1위: '+allTop1.map(function(t){return LAB44[t];}).join(' · ')+(Object.keys(uniq).length>1?' — 서로 다릅니다!':' — 같습니다'), W*0.04, ry+22+3*20+38);
+      var tops=METRICS44.map(function(m){return rankGroups(m.vals)[0].idx;});
+      var cnt=FULLNODES.map(function(i){ return tops.filter(function(t){return t.indexOf(i)>=0;}).length; });
+      var maxCnt=Math.max.apply(null,cnt);
+      var common=FULLNODES.filter(function(i){return cnt[i]===4;});
+      ctx.font='11.5px sans-serif'; ctx.fillStyle= common.length? DIM : GLD;
+      ctx.fillText(common.length? ('네 지표 모두 1위(동점 포함): '+nameList(common,3)) : '네 지표 모두에서 1위인 사람은 없습니다', W*0.04, ry+22+3*20+18);
+      ctx.fillStyle=DIM;
+      ctx.fillText(nameList(FULLNODES.filter(function(i){return cnt[i]===maxCnt;}),3)+' — 가장 많은 '+maxCnt+'개 지표에서 1위(동점 포함)', W*0.04, ry+22+3*20+36);
 
       var px0=W*0.49, px1=W*0.965, pTop=H*0.06, pBot=H*0.90;
       var mn=Math.min.apply(null,met.vals), mx=Math.max.apply(null,met.vals);
       drawNetwork44(ctx, px0, pTop, px1-px0, pBot-pTop, {
-        nodeColor:function(i){ return ranks.indexOf(i)===0?GLD:(ranks.indexOf(i)>=0?GRN:BLU); },
+        nodeColor:function(i){ return g0.indexOf(i)>=0?GLD:BLU; },
         nodeR:function(i){ var t=(met.vals[i]-mn)/(mx-mn+1e-9); return 9+t*10; },
-        highlight:[ranks[0]]
+        highlight:g0
       });
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 연결→근접→매개→위세 중심성 전환', true);
-      E.big('누가 중심인가 — 네 개의 답', '「가장 중심적인 사람이 누구인가」는 질문 자체가 애매합니다 — 무엇을 「중심」이라 부르는지에 따라 답이 달라지기 때문입니다. <b>연결 중심성</b>(이웃 수), <b>근접 중심성</b>(모두에게 가까운 정도), <b>매개 중심성</b>(최단경로 위에 놓이는 정도), <b>위세 중심성</b>(중요한 이웃을 둔 정도, 거듭제곱법으로 실제 계산)을 이 협업망 13명 전원에 대해 실제로 계산해 비교하면, 네 지표의 1위가 '+allTop1.map(function(t){return LAB44[t];}).join('·')+ '로 '+(Object.keys(uniq).length>1?'서로 다릅니다':'우연히 같습니다')+' — <b>지표마다 「중심」의 정의가 다르므로 1등도 다를 수 있다</b>는 것을 실측으로 확인하는 것입니다.'); }
+      E.big('누가 중심인가 — 네 개의 답', '「가장 중심적인 사람이 누구인가」는 무엇을 「중심」이라 부르는지에 따라 답이 달라지는 질문입니다. <b>연결 중심성</b>(이웃 수), <b>근접 중심성</b>(모두에게 가까운 정도), <b>매개 중심성</b>(최단경로 위에 놓이는 정도), <b>위세 중심성</b>(중요한 이웃을 둔 정도, 거듭제곱법)을 13명 전원에 대해 계산하면 1위(동점은 모두 표시)는 '+METRICS44.map(function(m,k){return m.name.replace(' 중심성','')+' '+nameList(tops[k],3);}).join(', ')+'입니다. '+(common.length? '네 지표 모두 1위인 사람은 '+nameList(common,3)+'입니다.' : '네 지표 모두에서 1위인 사람은 없고, 가장 많은 '+maxCnt+'개 지표에서 1위(동점 포함)인 사람은 '+nameList(FULLNODES.filter(function(i){return cnt[i]===maxCnt;}),3)+'입니다.')+' 어디에 서 있느냐에 따라 「중심」이 달라진다는 것이 이 장면의 요점입니다.'); }
   },
 
   // ══════════ 3. 다리 역할의 힘 — 매개 중심성 ══════════
@@ -359,10 +396,11 @@
       var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'bridge_removal.py', s.step===0?0:[1,2]);
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=GLD; ctx.fillText('한(10)의 연결 수 = '+DEG44[10]+' (13명 중 최소권)', W*0.04, ry);
-      ctx.fillStyle=ROSE; ctx.fillText('한(10)의 매개 중심성 = '+BETC44[10].toFixed(3)+' (13명 중 최고 근처)', W*0.04, ry+20);
+      var minDeg3=Math.min.apply(null,DEG44), minNames=nameList(FULLNODES.filter(function(i){return DEG44[i]===minDeg3;}),4);
+      ctx.fillStyle=GLD; ctx.fillText('한(10)의 연결 수 = '+DEG44[10]+' (13명 중 최소 — '+minNames+')', W*0.04, ry);
+      ctx.fillStyle=ROSE; ctx.fillText('한(10)의 매개 중심성 = '+BETC44[10].toFixed(3)+' (13명 중 '+rankOf(BETC44,10)+'위)', W*0.04, ry+20);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('연결은 적어도, A모임↔B모임을 잇는 유일한 지름길에 서 있기 때문입니다', W*0.04, ry+42);
+      ctx.fillText('연결은 적어도 A모임↔B모임을 잇는 가장 짧은 길에 서 있습니다', W*0.04, ry+42);
 
       var ry2=ry+68;
       if(s.step===0){
@@ -370,14 +408,16 @@
         ctx.fillText('정 →(한을 거쳐)→ 강 : 최단 거리 = '+PATH_4_5_BEFORE+'칸', W*0.04, ry2);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('경로: '+PATH_BEFORE.map(function(i){return LAB44[i];}).join(' → '), W*0.04, ry2+20);
-        ctx.fillText('네트워크 전체 평균 최단경로 = '+AVGPATH_FULL.toFixed(3)+'칸', W*0.04, ry2+42);
+        ctx.fillText('13명 전체 평균 최단경로 = '+AVGPATH_FULL.toFixed(3)+'칸', W*0.04, ry2+42);
+        ctx.fillText('한을 뺀 12명끼리만 재면 = '+AVGPATH_BASE12.toFixed(3)+'칸', W*0.04, ry2+60);
       } else {
         ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=RED;
         ctx.fillText('한 제거 후, 정 → 강 : 최단 거리 = '+PATH_4_5_AFTER+'칸 (긴 우회로만 남음)', W*0.04, ry2);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('경로: '+PATH_AFTER.map(function(i){return LAB44[i];}).join(' → '), W*0.04, ry2+20);
-        ctx.fillStyle=(AVGPATH_NO10>AVGPATH_FULL)?RED:GRN;
-        ctx.fillText('전체 평균 최단경로 = '+AVGPATH_NO10.toFixed(3)+'칸 ('+(AVGPATH_NO10>AVGPATH_FULL?'+':'')+(AVGPATH_NO10-AVGPATH_FULL).toFixed(3)+' 증가)', W*0.04, ry2+42);
+        ctx.fillStyle=(AVGPATH_NO10>AVGPATH_BASE12)?RED:GRN;
+        ctx.fillText('12명끼리 평균 최단경로 = '+AVGPATH_BASE12.toFixed(3)+'칸 → '+AVGPATH_NO10.toFixed(3)+'칸', W*0.04, ry2+42);
+        ctx.fillText('('+(AVGPATH_NO10>AVGPATH_BASE12?'+':'')+(AVGPATH_NO10-AVGPATH_BASE12).toFixed(3)+' 증가 · 같은 12명 기준 비교)', W*0.04, ry2+60);
       }
 
       var px0=W*0.49, px1=W*0.965, pTop=H*0.06, pBot=H*0.90;
@@ -398,7 +438,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다리(한) 제거 전후 비교', true);
-      E.big('다리 역할의 힘 — 매개 중심성', '한(10)은 연결 수(연결 중심성)가 13명 중 가장 적은 축(2명)입니다. 그런데도 <b>매개 중심성</b>(최단 경로를 실제로 모두 탐색해 각 노드가 몇 번이나 지나가는지 센 값)은 '+BETC44[10].toFixed(3)+'로 매우 높습니다 — A모임과 B모임을 잇는 <b>유일한 지름길</b>이기 때문입니다. 실제로 정(4)에서 강(5)까지 최단 거리는 한을 거쳐 '+PATH_4_5_BEFORE+'칸이지만, 한을 네트워크에서 <b>제거</b>하면 남은 유일한 우회로(오→신)를 타고 돌아가야 해 '+PATH_4_5_AFTER+'칸으로 늘어납니다. 네트워크 전체의 <b>평균 최단경로</b>도 '+AVGPATH_FULL.toFixed(3)+'칸에서 '+AVGPATH_NO10.toFixed(3)+'칸으로 실제로 늘어납니다 — 연결이 적어도 「다리」 자리에 있는 노드 하나가 전체 네트워크의 효율을 좌우한다는 것이 숫자로 드러납니다.'); }
+      E.big('다리 역할의 힘 — 매개 중심성', '한(10)은 연결 수가 '+DEG44[10]+'명으로 13명 중 가장 적은 축('+minNames+')입니다. 그런데도 <b>매개 중심성</b>(각 쌍의 최단경로가 이 노드를 얼마나 지나가는지, 가능한 쌍 수로 나눠 0~1)은 '+BETC44[10].toFixed(3)+'로 13명 중 '+rankOf(BETC44,10)+'위입니다 — A모임과 B모임을 잇는 <b>가장 짧은 길</b>(정→한→강, '+PATH_4_5_BEFORE+'칸)에 서 있기 때문입니다. 다만 한이 <b>유일한</b> 다리는 아닙니다. 한을 제거하면 정에서 강까지는 오·신을 지나는 긴 우회로로 '+PATH_4_5_AFTER+'칸이 되어 거리가 늘어나지만 연결은 유지됩니다. 한을 뺀 12명끼리 잰 평균 최단경로도 '+AVGPATH_BASE12.toFixed(3)+'칸에서 '+AVGPATH_NO10.toFixed(3)+'칸으로 늘어납니다(13명 전체 평균 '+AVGPATH_FULL.toFixed(3)+'칸과 섞어 빼지 않고, 인원이 같은 12명끼리 비교한 값입니다).'); }
   },
 
   // ══════════ 4. 무리를 찾다 — 커뮤니티 탐지 ══════════
@@ -407,11 +447,13 @@
     tap:function(E){ this.s.p=(this.s.p+1)%PART44.length; E.blip(360+this.s.p*60,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var cur=PART44[s.p];
+      var isAlgo=(cur===PART44[PART44.length-1]);
       var code=[
-        {t:'from networkx.algorithms.community import modularity', hl:'modularity'},
-        {t:'modularity(G, [community0, community1, ...])', hl:'community0'}
+        {t:'import networkx.algorithms.community as nc', hl:'community'},
+        {t:'nc.modularity(G, [community0, community1, ...])', hl:'community0'},
+        {t:'nc.louvain_communities(G, seed=0)', hl:'louvain_communities'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'community_modularity.py', 1);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'community_modularity.py', isAlgo?2:1);
       var ry=codeBot+22;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
       ctx.fillStyle= cur===BEST_PART44 ? GRN : GLD;
@@ -432,7 +474,7 @@
       });
       ctx.font='11px sans-serif'; ctx.textAlign='left'; ctx.fillStyle=DIM;
       PART44.forEach(function(p,pi){ ctx.fillText((pi+1)+'.'+p.name, bx0, by0+bh+18+pi*14); });
-      ctx.fillStyle=GRN; ctx.fillText('★최고: '+BEST_PART44.name+' (Q='+BEST_PART44.Q.toFixed(4)+')', bx0, by0+bh+18+PART44.length*14+4);
+      ctx.fillStyle=GRN; ctx.fillText('★이 다섯 안 중 최고: '+BEST_PART44.name+' (Q='+BEST_PART44.Q.toFixed(4)+')', bx0, by0+bh+18+PART44.length*14+4);
 
       var px0=W*0.49, px1=W*0.965, pTop=H*0.06, pBot=H*0.90;
       var colset=[BLU,GRN,PUR];
@@ -440,8 +482,8 @@
         nodeColor:function(i){ return colset[cur.comm[i]%colset.length]; }
       });
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 분할안 전환, 모듈성이 실제로 다시 계산됩니다', true);
-      E.big('무리를 찾다 — 커뮤니티 탐지', '좋은 커뮤니티 분할은 「그룹 안은 촘촘하고 그룹 사이는 성긴」 구조입니다. 이를 숫자로 재는 것이 <b>모듈성(modularity) Q</b>입니다 — 각 분할안에 대해 「그룹 안의 실제 엣지 수」와 「무작위로 연결했다면 기대되는 엣지 수」의 차이를 실제로 계산해 합산합니다. 네 가지 분할안(무작위 절반·한을 A쪽에 포함·한을 B쪽에 포함·다리를 독립 그룹으로)의 모듈성을 전부 실제로 계산해 비교하면, <b>「'+BEST_PART44.name+'」</b>가 Q='+BEST_PART44.Q.toFixed(4)+'로 가장 높습니다 — 겉보기 후보들 중에서 실제로 가장 「안은 촘촘 밖은 성긴」 분할을 데이터가 스스로 골라낸 것입니다.'); }
+      E.tapHint(W/2, H*0.95, '화면 탭 = 분할안 전환, 모듈성이 다시 계산됩니다', true);
+      E.big('무리를 찾다 — 커뮤니티 탐지', '좋은 커뮤니티 분할은 「그룹 안은 촘촘하고 그룹 사이는 성긴」 구조입니다. 이를 재는 것이 <b>모듈성(modularity) Q</b>입니다 — 「그룹 안에 있는 엣지의 비율」에서 「무작위로 연결했다면 그룹 안에 기대되는 엣지의 비율」을 뺍니다. 다섯 분할안(무작위 절반·한과 오를 A쪽에 둔 안·한과 신을 B쪽에 둔 안·한·오·신을 셋째 그룹으로 뗀 안·노드 이동 탐욕법이 찾은 안) 중 <b>「'+BEST_PART44.name+'」</b>이 Q='+BEST_PART44.Q.toFixed(4)+'로 가장 높습니다. 앞의 네 안은 사람이 정한 후보이고, 마지막 안은 알고리즘이 노드를 하나씩 옮겨 가며 Q 를 올려 찾은 결과입니다. 이 다섯 안이 모든 분할을 뜻하지는 않으므로 「최고」는 이 다섯 안 중의 최고입니다.'); }
   },
 
   // ══════════ 5. 네트워크의 성격 ══════════
@@ -460,12 +502,12 @@
       ctx.fillStyle=GRN; ctx.fillText('평균 군집 계수 = '+CLUST44.toFixed(3)+' (이웃끼리도 서로 아는 정도)', W*0.04, ry+20);
       ctx.fillStyle=BLU; ctx.fillText('평균 최단경로 = '+AVGPATH_FULL.toFixed(3)+'칸 (13명 사이 평균 몇 다리)', W*0.04, ry+40);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('무작위로 같은 밀도로 연결했다면 평균 경로 ≈ ln(N)/ln(평균연결수)', W*0.04, ry+62);
-      ctx.fillText('= '+RAND_PATH44.toFixed(2)+'칸 — 실측과 비슷한 수준의 「좁은 세상」', W*0.04, ry+79);
+      ctx.fillText('같은 밀도의 무작위 그래프: 평균 경로 ≈ ln(N)/ln(평균연결수) = '+RAND_PATH44.toFixed(2)+'칸', W*0.04, ry+62);
+      ctx.fillText('군집 계수 ≈ 밀도 = '+DENSITY44.toFixed(3)+' → 실측 '+CLUST44.toFixed(3)+' ('+(CLUST44/DENSITY44).toFixed(2)+'배)', W*0.04, ry+79);
 
       var bx0=W*0.04, bx1=W*0.44, by0=ry+108, bh=90, bw=(bx1-bx0)/DEGVALS44.length;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
-      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('연결 수 분포(치우침 = 허브 존재의 씨앗)', bx0, by0-8);
+      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('연결 수 분포', bx0, by0-8);
       var maxCnt=Math.max.apply(null,DEGVALS44.map(function(d){return DEGHIST44[d];}));
       DEGVALS44.forEach(function(d,di){
         var xk=bx0+di*bw, hh=(DEGHIST44[d]/maxCnt)*bh;
@@ -475,7 +517,7 @@
         ctx.fillText('연결'+d+'명 ×'+DEGHIST44[d], xk+bw/2, by0+bh+14);
       });
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
-      ctx.fillText('최고 연결수('+Math.max.apply(null,DEGVALS44)+')는 최저('+Math.min.apply(null,DEGVALS44)+')의 '+(Math.max.apply(null,DEGVALS44)/Math.min.apply(null,DEGVALS44)).toFixed(1)+'배 — 13명 규모에서도 이미 균등하지 않습니다', bx0, by0+bh+34);
+      ctx.fillText('최고 연결수('+Math.max.apply(null,DEGVALS44)+')는 최저('+Math.min.apply(null,DEGVALS44)+')의 '+(Math.max.apply(null,DEGVALS44)/Math.min.apply(null,DEGVALS44)).toFixed(1)+'배 — 13명이라 작은 차이일 뿐 허브라 하기는 어렵습니다', bx0, by0+bh+34);
 
       var px0=W*0.49, px1=W*0.965, pTop=H*0.06, pBot=H*0.90;
       var maxDeg=Math.max.apply(null,DEG44), minDeg=Math.min.apply(null,DEG44);
@@ -484,7 +526,7 @@
         nodeR:function(i){ var t=(DEG44[i]-minDeg)/(maxDeg-minDeg+1e-9); return 9+t*9; }
       });
 
-      E.big('네트워크의 성격', '이 협업망의 <b>밀도</b>는 '+DENSITY44.toFixed(3)+'(가능한 관계 중 '+(DENSITY44*100).toFixed(1)+'%만 실제 연결), <b>군집 계수</b>(내 이웃끼리도 서로 아는 정도의 평균)는 '+CLUST44.toFixed(3)+', <b>평균 최단경로</b>는 '+AVGPATH_FULL.toFixed(3)+'칸입니다. 무작위로 같은 밀도의 그래프를 만들었을 때 기대되는 평균 경로(ln N/ln 평균연결수 ≈ '+RAND_PATH44.toFixed(2)+'칸)와 비슷한 수준으로 짧다는 것이 <b>좁은 세상(small world)</b> 현상의 실측 증거입니다. 연결 수 분포를 보면 최고('+Math.max.apply(null,DEG44)+'명)가 최저('+Math.min.apply(null,DEG44)+'명)의 '+(Math.max.apply(null,DEG44)/Math.min.apply(null,DEG44)).toFixed(1)+'배로, 13명 규모의 작은 망에서도 이미 균등하지 않습니다 — 실제 대규모 네트워크(친구관계·웹링크)에서는 이 치우침이 훨씬 극단으로 커져 소수의 <b>허브</b>가 전체 연결의 상당수를 떠받치는 구조가 됩니다.'); }
+      E.big('네트워크의 성격', '이 협업망의 <b>밀도</b>는 '+DENSITY44.toFixed(3)+'(가능한 관계 중 '+(DENSITY44*100).toFixed(1)+'%만 실제 연결), <b>군집 계수</b>(내 이웃끼리도 서로 아는 정도의 평균)는 '+CLUST44.toFixed(3)+', <b>평균 최단경로</b>는 '+AVGPATH_FULL.toFixed(3)+'칸입니다. <b>좁은 세상(small world)</b>은 두 조건을 함께 요구합니다 — 군집 계수는 같은 밀도의 무작위 그래프보다 뚜렷이 높고, 평균 경로는 무작위 그래프만큼 짧아야 합니다. 이 13명 망은 평균 경로가 무작위 기대값 '+RAND_PATH44.toFixed(2)+'칸과 비슷하게 짧지만, 군집 계수는 무작위 기대값(밀도 '+DENSITY44.toFixed(3)+')의 '+(CLUST44/DENSITY44).toFixed(2)+'배뿐이라 좁은 세상이라 단정하기에는 표본이 너무 작습니다. 연결 수는 '+Math.min.apply(null,DEG44)+'~'+Math.max.apply(null,DEG44)+'명으로 흩어져 있지만 이 정도는 무작위 그래프에서도 흔해서 허브의 증거는 아닙니다 — 허브는 친구관계·웹링크 같은 대규모 망에서 소수의 노드가 전체 연결의 상당수를 떠받치는 구조를 말합니다.'); }
   }
 
   ];

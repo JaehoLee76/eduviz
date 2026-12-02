@@ -41,7 +41,7 @@
   // ══════════ 48장 공통 상수: 다섯 과목과 이 트랙에서 이미 다룬 대응 장 ══════════
   var SUBJ=['I 데이터 이해','II 데이터 처리 기술 이해','III 데이터 분석 기획','IV 데이터 분석','V 데이터 시각화'];
   var SUBJ_SHORT=['I','II','III','IV','V'];
-  var SUBJ_CH=['32~33장','34~35장','36~37장','1~31·40~45장','38~39장'];
+  var SUBJ_CH=['32~33·49장','34~35·50장','36~37·51장','1~31·40~45·52·54~55장','38~39·53장']; // 각 과목의 본문 장 + 총정리·보강 장(실기 46~47장은 IV의 실전 연습)
   var W_DEFAULT=[15,15,20,40,10]; // 이 트랙이 가정한 배점(100점=객관식80문항+서술형20점). 문항수는 비공표라 가정값.
 
   function scoreArr(pct,W){ return pct.map(function(v,i){ return W[i]*v/100; }); }
@@ -77,9 +77,9 @@
   // ══════════ 48.4 서술형 채점 기준(고정) — CRISP-DM 6단계 답안 ══════════
   var RUBRIC=[
     {k:'정의', pt:5, txt:'정의: 데이터 마이닝 프로젝트를 표준화한 절차 모델'},
-    {k:'절차·단계', pt:7, txt:'절차: 업무이해→데이터이해→데이터준비→모델링→평가→전개'},
-    {k:'장단점·비교', pt:4, txt:'비교: 폭포수와 달리 평가에서 모델링으로 되돌아가는 반복 가능'},
-    {k:'실제 적용 예', pt:4, txt:'적용예: 이탈예측 모델이 평가 실패 후 f1→f2로 재모델링한 사례'}
+    {k:'절차·단계', pt:7, txt:'절차·단계: 업무이해→데이터이해→데이터준비→모델링→평가→전개'},
+    {k:'장단점·비교', pt:4, txt:'장단점·비교: 폭포수와 달리 평가에서 모델링으로 되돌아가는 반복 가능'},
+    {k:'실제 적용 예', pt:4, txt:'실제 적용 예: 이탈예측 모델이 평가 실패 후 f1→f2로 재모델링한 사례'}
   ];
   var RUBRIC_TOTAL=RUBRIC.reduce(function(s,r){ return s+r.pt; },0); // 20
 
@@ -114,9 +114,8 @@
       var delta=Math.max(0,40-pct[weakIdx]);
       var pctA=pct.slice(); pctA[weakIdx]=Math.min(100,pct[weakIdx]+delta); var totalA=totalOf(pctA,Wt); var passA=pctA.every(function(v){return v>=40;})&&totalA>=70;
       var pctB=pct.slice(); pctB[strongIdx]=Math.min(100,pct[strongIdx]+delta); var totalB=totalOf(pctB,Wt); var passB=pctB.every(function(v){return v>=40;})&&totalB>=70;
-      var du=Math.max(0,70-total,40-pct[weakIdx]);
       var dt=Math.max(0,40-pct[weakIdx], Wt[weakIdx]>0?(70-total)*100/Wt[weakIdx]:0);
-      var effU=du*5, effT=dt;
+      var dtFeasible=(pct[weakIdx]+dt<=100.0001);
 
       var code=[
         'def check(pct, W):',
@@ -143,7 +142,7 @@
       // 우측: 같은 노력(Δ%p) 두 시나리오 비교
       var rx0=W*0.51, rx1=W*0.965, by0=30, barTop=by0+16, bh=76;
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
-      ctx.fillText('같은 노력 Δ='+delta.toFixed(0)+'%p를 어디에 쓸까', rx0, by0-10);
+      ctx.fillText(delta>0 ? ('같은 노력 Δ='+delta.toFixed(0)+'%p(약점을 40%까지)를 어디에 쓸까') : '과락 과목이 없어 약점 보완 비교는 필요하지 않습니다', rx0, by0-10);
       var bars=[
         {name:'약점('+SUBJ_SHORT[weakIdx]+') 40%까지', v:totalA, ok:passA},
         {name:'강한 과목('+SUBJ_SHORT[strongIdx]+') 추가', v:totalB, ok:passB}
@@ -165,13 +164,20 @@
 
       var ry2=barTop+bh+50;
       ctx.font='11.5px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillStyle=GLD;
-      ctx.fillText('모든 과목 고르게 올리면 필요 학습량 '+effU.toFixed(0)+'%p', rx0, ry2);
-      ctx.fillText('약점만 targeted면 '+effT.toFixed(0)+'%p', rx0, ry2+18);
+      ctx.fillText(dt>0 ? ('약점('+SUBJ_SHORT[weakIdx]+')만 올려 합격 조건을 채우려면 +'+dt.toFixed(0)+'%p') : '이미 합격 조건을 만족합니다', rx0, ry2);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText(effT>0 ? ('→ targeted가 '+(effU/effT).toFixed(1)+'배 더 적은 노력으로 같은 결과') : '→ 이미 과락 과목이 없어 균등 상향이 불필요', rx0, ry2+36);
+      ctx.fillText(dt>0 ? (dtFeasible ? '→ 과락 해소가 먼저이고 총점은 그다음입니다' : '→ 약점 한 과목만으로는 100%를 넘어 불가능 — 다른 과목도 올려야 합니다') : '→ 과락 과목도 총점 미달도 없습니다', rx0, ry2+18);
+      ctx.fillText('배점 15·15·20·40·10은 이 연습의 가정입니다(과목별 문항 수 비공표)', W*0.04, H*0.97);
 
-      E.tapHint(W/2, H*0.95, '슬라이더 다섯 개로 과목별 달성률을 조절해 과락·합격이 실제로 갈리는 지점을 찾아보세요', true);
-      E.big('과락의 산술', '지금 슬라이더 값(각 과목 달성률)으로 계산한 총점은 '+total.toFixed(1)+'점입니다. '+(total>=70?'70점을 넘었지만 ':'')+(allPass?'과락 과목이 없어 '+(total>=70?'<b>합격</b>':'총점 미달로 <b>불합격</b>'):'<b>'+SUBJ_SHORT[weakIdx]+'과목이 '+pct[weakIdx]+'%로 40% 미만(과락)이라 총점과 무관하게 <b>불합격</b>')+'입니다. 같은 '+delta.toFixed(0)+'%p의 노력을 어디에 쓰느냐로 비교하면 더 뚜렷합니다 — 약점 과목을 40%까지만 끌어올리면 총점은 '+totalA.toFixed(1)+'점(더 낮음)이지만 '+(passA?'<b>합격</b>':'불합격')+'이고, 이미 점수가 높은 '+SUBJ_SHORT[strongIdx]+'과목을 같은 크기만큼 더 올리면 총점은 '+totalB.toFixed(1)+'점(더 높음)인데도 '+(passB?'합격':'<b>불합격</b>')+'입니다 — 총점을 더 많이 올린 쪽이 오히려 떨어집니다. 이것이 과목별 40% 과락 제도의 핵심입니다: <b>총점은 필요조건일 뿐, 약한 과목의 최소선을 넘는 것이 먼저</b>입니다. 모든 과목을 고르게 올려 합격선을 맞추려면 '+effU.toFixed(0)+'%p만큼의 상승이 필요하지만, 약점 과목 하나만 targeted로 올리면 '+effT.toFixed(0)+'%p로 충분합니다 — 시험 막판일수록 약점 보완이 훨씬 효율적인 이유입니다.'); }
+      E.tapHint(W/2, H*0.95, '슬라이더 다섯 개로 과목별 달성률을 조절해 과락·합격이 갈리는 지점을 찾아보세요', true);
+      var cmpTxt;
+      if(delta<=0){ cmpTxt='지금은 과락 과목이 없어 약점 보완과 강점 보강을 비교할 필요가 없습니다.'; }
+      else {
+        cmpTxt='같은 '+delta.toFixed(0)+'%p의 노력을 어디에 쓰느냐로 비교하면 — 약점 과목('+SUBJ_SHORT[weakIdx]+')을 40%까지 끌어올리면 총점은 '+totalA.toFixed(1)+'점이고 '+(passA?'<b>합격</b>':'불합격')+'이며, 이미 점수가 높은 '+SUBJ_SHORT[strongIdx]+'과목을 같은 크기만큼 더 올리면(100% 상한) 총점은 '+totalB.toFixed(1)+'점이고 '+(passB?'합격':'<b>불합격</b>')+'입니다.'
+          +((totalB>totalA && passA && !passB)?' 총점을 더 많이 올린 쪽이 오히려 불합격입니다 — 이것이 과목별 40% 과락 제도의 핵심입니다: <b>총점은 필요조건일 뿐, 약한 과목의 최소선을 넘는 것이 먼저</b>입니다.':(passA===passB?' 이 설정에서는 두 방법의 합격 여부가 같습니다.':' 이 설정에서는 약점 보완 쪽이 결과가 낫습니다.'))
+          +(dt>0 ? ' 합격 조건을 채우려면 약점 과목만 '+dt.toFixed(0)+'%p'+(dtFeasible?'':'(100%를 넘어 불가능이라 다른 과목도 필요)')+' 올리면 됩니다.' : '');
+      }
+      E.big('과락의 산술', '지금 슬라이더 값(각 과목 달성률)으로 계산한 총점은 '+total.toFixed(1)+'점입니다. '+(total>=70?'70점을 넘었지만 ':'')+(allPass?'과락 과목이 없어 '+(total>=70?'<b>합격</b>':'총점 미달로 <b>불합격</b>'):'<b>'+SUBJ_SHORT[weakIdx]+'과목이 '+pct[weakIdx]+'%로 40% 미만(과락)이라 총점과 무관하게 <b>불합격</b>')+'입니다. '+cmpTxt+' (과목별 배점 15·15·20·40·10은 이 연습의 가정이며, 과목별 문항 수와 서술형 20점이 속하는 과목은 공개되지 않았습니다.)'); }
   },
 
   // ══════════ 2. 과목별 배점과 학습 배분 ══════════
@@ -187,7 +193,7 @@
       var BASE=[30,30,20,15,40]; // 가정한 현재 이해도(%)
       var baseOther=[15,15,20,10], scale=(100-s.ivw)/60;
       var Wt=[baseOther[0]*scale, baseOther[1]*scale, baseOther[2]*scale, s.ivw, baseOther[3]*scale];
-      var value=Wt.map(function(w,i){ return w/H_HRS[i]; });
+      var value=Wt.map(function(w,i){ return w*(100-BASE[i])/100/H_HRS[i]; }); // 시간당 실제 점수 상승 = 배점×(100−현재 이해도)/100 ÷ 필요 시간(코드의 갱신식과 같음)
       var order=[0,1,2,3,4].slice().sort(function(a,b){ return value[b]-value[a]; });
       var pct=BASE.slice(), rem=s.budget, usedH=[0,0,0,0,0];
       order.forEach(function(i){
@@ -200,9 +206,22 @@
       var total=totalOf(pct,Wt);
       var passSubj=pct.map(function(v){ return v>=40; });
       var overallPass = total>=70 && passSubj.every(function(v){return v;});
+      // 과락 해소 먼저: 40% 미만 과목을 40%까지 올리는 시간부터 쓰고(적게 드는 과목 순), 남는 시간은 효율 순으로
+      var pct2=BASE.slice(), rem2=s.budget;
+      [0,1,2,3,4].filter(function(i){ return BASE[i]<40; }).sort(function(a,b){ return (40-BASE[a])/(100-BASE[a])*H_HRS[a]-(40-BASE[b])/(100-BASE[b])*H_HRS[b]; }).forEach(function(i){
+        var need=(40-BASE[i])/(100-BASE[i])*H_HRS[i], use=Math.max(0,Math.min(rem2,need));
+        pct2[i]=BASE[i]+use/H_HRS[i]*(100-BASE[i]); rem2-=use;
+      });
+      order.forEach(function(i){
+        if(rem2<=0) return;
+        var cap=H_HRS[i]*(100-pct2[i])/(100-BASE[i]), use=Math.max(0,Math.min(rem2,cap));
+        pct2[i]+=use/H_HRS[i]*(100-BASE[i]); rem2-=use;
+      });
+      var total2=totalOf(pct2,Wt), pass2=total2>=70 && pct2.every(function(v){return v>=40-1e-9;});
+      var ivRank=order.indexOf(3)+1;
 
       var code=[
-        'value = {s: W[s]/H[s] for s in subjects}  # 시간당 점수 상승',
+        'value = {s: W[s]*(100-pct[s])/100/H[s]}  # 점수/시간',
         'order = sorted(subjects, key=value, reverse=True)',
         'for s in order:',
         '    use = min(remaining, H[s]); remaining -= use',
@@ -223,7 +242,9 @@
       }
       var ry3=ty+5*17+8;
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=overallPass?GRN:RED;
-      ctx.fillText('배분 결과 총점 '+total.toFixed(1)+'점 → '+(overallPass?'합격 판정':'불합격 판정'), W*0.04, ry3);
+      ctx.fillText('효율 순 배분 총점 '+total.toFixed(1)+'점 → '+(overallPass?'합격 판정':'불합격 판정'), W*0.04, ry3);
+      ctx.font='11.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=pass2?GRN:RED;
+      ctx.fillText('과락 해소 먼저 배분 총점 '+total2.toFixed(1)+'점 → '+(pass2?'합격 판정':'불합격 판정'), W*0.04, ry3+18);
 
       // 우측: 과목별 달성률 막대 + 40% 컷라인
       var rx0=W*0.51, rx1=W*0.965, rTop=28, chartTop=rTop+18, rBot=250;
@@ -244,9 +265,11 @@
       ctx.font='11px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='left'; ctx.fillText('40% 과락선', rx0, cutY-6);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
       ctx.fillText('배분 순서(효율 높은 순): '+order.map(function(i){return SUBJ_SHORT[i];}).join('→'), rx0, rTop-10);
+      ctx.fillText('가정: 100%까지 필요한 시간 I '+H_HRS[0]+'h·II '+H_HRS[1]+'h·III '+H_HRS[2]+'h·IV '+H_HRS[3]+'h·V '+H_HRS[4]+'h', rx0, rBot+34);
+      ctx.fillText('현재 이해도 '+BASE.join('·')+'% (이 연습의 가정값)', rx0, rBot+50);
 
-      E.tapHint(W/2, H*0.95, 'IV 배점 가정과 남은 학습 시간을 슬라이더로 바꿔 그리디 배분이 실제로 재계산되는 것을 보세요', true);
-      E.big('과목별 배점과 학습 배분', '다섯 과목을 각각 100%까지 끌어올리는 데 필요한 시간을 가정하고, 배점(가중치)을 그 시간으로 나눈 <b>시간당 점수 상승</b>(효율)이 큰 과목부터 채우는 탐욕적 배분을 실제로 계산합니다. 지금 조건에서 효율 순서는 '+order.map(function(i){return SUBJ_SHORT[i];}).join('→')+'입니다 — 흥미롭게도 배점이 가장 큰 IV(데이터분석)는 범위가 넓어 시간이 많이 들기 때문에 효율이 가장 낮아 맨 뒤로 밀립니다. 남은 학습 시간 '+s.budget+'시간을 이 순서로 다 채우면 '+order.map(function(i){return SUBJ_SHORT[i]+' '+pct[i].toFixed(0)+'%';}).join(', ')+'가 되고 총점 '+total.toFixed(1)+'점으로 '+(overallPass?'<b>합격 조건을 만족</b>':'<b>아직 합격 조건에 못 미칩니다</b>')+'. 슬라이더로 학습 시간을 늘려 가면 배점이 가장 큰 IV가 마지막에 배정되기 때문에, IV가 40%를 넘는 순간이 곧 합격의 병목이라는 것을 직접 확인할 수 있습니다 — <b>배점이 크다고 무조건 먼저 공부하는 것이 최선은 아닙니다.</b>'); }
+      E.tapHint(W/2, H*0.95, 'IV 배점 가정과 남은 학습 시간을 슬라이더로 바꿔 그리디 배분이 다시 계산되는 것을 보세요', true);
+      E.big('과목별 배점과 학습 배분', '다섯 과목을 각각 100%까지 끌어올리는 데 필요한 시간(이 연습이 정한 가정: I '+H_HRS[0]+'h·II '+H_HRS[1]+'h·III '+H_HRS[2]+'h·IV '+H_HRS[3]+'h·V '+H_HRS[4]+'h)을 두고, 현재 이해도에서 100%까지 오르는 점수(배점×남은 비율)를 그 시간으로 나눈 <b>시간당 실제 점수 상승</b>(효율)이 큰 과목부터 채우는 탐욕적 배분을 계산합니다. 지금 조건에서 효율 순서는 '+order.map(function(i){return SUBJ_SHORT[i];}).join('→')+'이고, IV(데이터분석, 배점 '+s.ivw+')는 '+ivRank+'위입니다'+(ivRank===5?' — 배점이 가장 커도 시간이 많이 들어 맨 뒤로 밀립니다':(ivRank===1?' — 배점이 커지면 효율 순위도 올라 맨 앞이 됩니다':''))+'. 남은 학습 시간 '+s.budget+'시간을 이 순서로 채우면 '+order.map(function(i){return SUBJ_SHORT[i]+' '+pct[i].toFixed(0)+'%';}).join(', ')+'가 되고 총점 '+total.toFixed(1)+'점으로 '+(overallPass?'<b>합격 조건을 만족</b>':'<b>아직 합격 조건에 못 미칩니다</b>')+'. 같은 시간에 과락 과목을 먼저 40%까지 올리고 남는 시간을 효율 순으로 쓰면 총점 '+total2.toFixed(1)+'점으로 '+(pass2?'<b>합격 조건을 만족</b>':'합격 조건에 못 미칩니다')+(pass2!==overallPass?' — 두 배분의 합격 여부가 갈립니다.':'.')+' <b>배점이 크다고 무조건 먼저 공부하는 것이 최선은 아니며, 순수 효율 순과 과락 해소 우선은 결과가 다를 수 있습니다.</b>'); }
   },
 
   // ══════════ 3. 객관식을 푸는 순서 ══════════
@@ -271,7 +294,8 @@
       ctx.fillStyle=TXT; ctx.fillText('180분 − 서술형 '+s.reserve+'분 = 객관식 '+objMin+'분 = '+objSec+'초', W*0.51, 32);
       ctx.fillStyle=GLD; ctx.fillText('80문항 평균 문항당 '+avgPerQ.toFixed(1)+'초', W*0.51, 52);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('고정 문항은행 80개 중 실제로 아는 문항 '+N_KNOWN+'개', W*0.51, 72);
+      ctx.fillText('가정한 문항은행 80개 중 아는 문항 '+N_KNOWN+'개', W*0.51, 72);
+      ctx.fillText('훑으며 문항을 고르는 시간은 0으로 둔 이상적 계산입니다', W*0.51, 90);
 
       var ry=codeBot+20;
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
@@ -300,7 +324,7 @@
       ctx.fillStyle='rgba(155,153,163,0.45)'; ctx.fillRect(sx0+150+120+150, ry+62+34+cellH+11, 9,9);
 
       E.tapHint(W/2, H*0.95, '서술형 예약 시간을 슬라이더로 바꿔 시간이 촉박해질수록 순서 전략이 왜 중요해지는지 확인하세요', true);
-      E.big('객관식을 푸는 순서', '180분에서 서술형에 '+s.reserve+'분을 남기면 객관식 80문항에는 '+objMin+'분('+objSec+'초), 문항당 평균 '+avgPerQ.toFixed(1)+'초가 남습니다. 같은 고정 80문항(풀이 시간과 실제로 아는지 여부가 문항마다 정해져 있음, 아는 문항 '+N_KNOWN+'개)을 두 전략으로 실제로 풀어 보면: <b>순서대로 풀기</b>는 앞에서부터 시간을 다 쓰다가 뒤쪽에 있는 쉬운(아는) 문항까지 도달하지 못해 '+rSeq.correct+'문항을 맞히고, <b>확실한 것부터(짧고 아는 문항 우선) 풀기</b>는 맞힐 수 있는 문항을 먼저 확보해 '+rKF.correct+'문항을 맞힙니다. '+(rKF.correct>rSeq.correct?('그 차이는 '+(rKF.correct-rSeq.correct)+'문항 — 시간이 촉박할수록 벌어집니다.'):'지금 설정은 시간이 넉넉해 두 전략의 차이가 없습니다 — 슬라이더로 서술형 예약 시간을 늘려 객관식 시간을 줄여 보세요.')+' 순서 자체가 정답을 아는지와는 무관하지만, <b>시간이 부족해질수록 무엇을 먼저 푸느냐가 실제로 맞힌 개수를 바꿉니다.</b>'); }
+      E.big('객관식을 푸는 순서', '180분에서 서술형에 '+s.reserve+'분을 남기면 객관식 80문항에는 '+objMin+'분('+objSec+'초), 문항당 평균 '+avgPerQ.toFixed(1)+'초가 남습니다. 풀이 시간과 실제로 아는지 여부가 문항마다 정해진 가정의 80문항(아는 문항 '+N_KNOWN+'개)을 두 전략으로 풀어 보면: <b>순서대로 풀기</b>는 '+(rSeq.correct<N_KNOWN?'앞에서부터 시간을 다 쓰다가 뒤쪽의 쉬운(아는) 문항까지 도달하지 못해 '+rSeq.correct+'문항을 맞히고':'시간이 넉넉해 끝까지 도달해 아는 '+rSeq.correct+'문항을 모두 맞히고')+', <b>확실한 것부터(짧고 아는 문항 우선) 풀기</b>는 맞힐 수 있는 문항을 먼저 확보해 '+rKF.correct+'문항을 맞힙니다. '+(rKF.correct>rSeq.correct?('그 차이는 '+(rKF.correct-rSeq.correct)+'문항 — 시간이 촉박할수록 벌어집니다.'):'지금 설정은 시간이 넉넉해 두 전략의 차이가 없습니다 — 슬라이더로 서술형 예약 시간을 늘려 객관식 시간을 줄여 보세요.')+' 다만 「확실한 것부터」는 어느 문항이 아는 문항이고 짧게 풀리는지 미리 안다고 가정한 것이라, 실제로는 문항을 훑는 시간이 더 듭니다. <b>시간이 부족해질수록 무엇을 먼저 푸느냐가 맞힌 개수를 바꿉니다.</b>'); }
   },
 
   // ══════════ 4. 서술형 20점을 잡는 법 ══════════
@@ -313,16 +337,17 @@
       var cumTotal=running;
 
       var code=[
-        'rubric = {"정의":5, "절차":7, "장단점":4, "적용예":4}',
+        'rubric = {"정의":5, "절차·단계":7,',
+        '          "장단점·비교":4, "실제 적용 예":4}',
         'score = 0',
         'for part in written_answer:',
         '    score += rubric[part]   # 항목별 부분점수 누적'
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'essay_score.py', filled>0?3:1);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'essay_score.py  (예시 채점 기준·가정)', filled>0?4:[0,1]);
 
       var ty=codeBot+18;
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
-      ctx.fillText('주제: CRISP-DM 6단계 서술 (총 '+RUBRIC_TOTAL+'점)', W*0.04, ty);
+      ctx.fillText('주제: CRISP-DM 6단계 서술 (총 '+RUBRIC_TOTAL+'점) · 항목 배점은 연습용 가정', W*0.04, ty);
       rows.forEach(function(row,i){
         var y=ty+22+i*24;
         ctx.font='11px sans-serif'; ctx.fillStyle=(row.got>0)?GRN:DIM;
@@ -355,8 +380,8 @@
         ctx.fillText(r.k+' 단독 완벽='+r.pt+'점 (<'+halfAll.toFixed(1)+')', rx0, ty2+i*15);
       });
 
-      E.tapHint(W/2, H*0.95, '화면을 탭해 항목을 하나씩 채워 누적 점수가 실제로 오르는 것을 보세요', true);
-      E.big('서술형 20점을 잡는 법', 'CRISP-DM 6단계를 서술하는 답안을 항목별로 채워 갑니다 — 지금까지 '+filled+'개 항목을 채워 누적 '+cumTotal+'점입니다. 백지(0점)에서 시작해 정의('+RUBRIC[0].pt+'점)·절차('+RUBRIC[1].pt+'점)·장단점('+RUBRIC[2].pt+'점)·적용예('+RUBRIC[3].pt+'점) 순으로 채우면 점수가 실제로 누적됩니다. 그런데 <b>가장 배점이 큰 항목(절차, '+maxSingle+'점) 하나만 완벽하게 써도 '+maxSingle+'점</b>인데, <b>네 항목을 모두 절반씩만 채우면 '+halfAll.toFixed(1)+'점</b>으로 오히려 더 높습니다 — 네 항목 각각의 만점('+RUBRIC.map(function(r){return r.pt;}).join('·')+')이 전부 '+halfAll.toFixed(1)+'점보다 작기 때문에, 어떤 항목을 골라 완벽하게 써도 절반씩 고르게 쓰는 것을 이길 수 없습니다. 서술형은 부분 점수가 있으므로, <b>한 항목을 완벽히 다듬는 데 시간을 다 쓰기보다 모든 항목에 손을 대는 것이 점수 전략상 유리</b>합니다.'); }
+      E.tapHint(W/2, H*0.95, '화면을 탭해 항목을 하나씩 채워 누적 점수가 오르는 것을 보세요', true);
+      E.big('서술형 20점을 잡는 법', 'CRISP-DM 6단계를 서술하는 답안을 항목별로 채워 갑니다. 항목 배점은 공식 채점표가 아니라 이 연습이 세운 예시 기준(가정)입니다 — 지금까지 '+filled+'개 항목을 채워 누적 '+cumTotal+'점입니다. 백지(0점)에서 시작해 정의('+RUBRIC[0].pt+'점)·절차('+RUBRIC[1].pt+'점)·장단점('+RUBRIC[2].pt+'점)·적용예('+RUBRIC[3].pt+'점) 순으로 채우면 점수가 누적됩니다. 그런데 <b>가장 배점이 큰 항목(절차, '+maxSingle+'점) 하나만 완벽하게 써도 '+maxSingle+'점</b>인데, <b>네 항목을 모두 절반씩만 채우면 '+halfAll.toFixed(1)+'점</b>으로 오히려 더 높습니다 — 네 항목 각각의 만점('+RUBRIC.map(function(r){return r.pt;}).join('·')+')이 전부 '+halfAll.toFixed(1)+'점보다 작기 때문에, 어떤 항목을 골라 완벽하게 써도 절반씩 고르게 쓰는 것을 이길 수 없습니다. 서술형은 부분 점수가 있으므로, <b>한 항목을 완벽히 다듬는 데 시간을 다 쓰기보다 모든 항목에 손을 대는 것이 점수 전략상 유리</b>합니다(이 예시 기준에서의 계산입니다).'); }
   },
 
   // ══════════ 5. 다섯 과목 자가진단 ══════════
@@ -425,7 +450,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '아는 항목을 화면에서 직접 탭해 체크하면 과목별 달성률과 합격 여부가 실시간으로 계산됩니다', true);
-      E.big('다섯 과목 자가진단', '다섯 과목의 대표 항목(과목당 4개, 총 20개)을 놓고 아는 것을 직접 체크하면, 체크 비율을 그 과목의 달성률로 보아 48.1과 같은 방식(배점 '+Wt.join('·')+')으로 예상 총점과 과목별 과락 여부를 실시간으로 계산합니다. 지금까지 '+checkedCount+'개를 체크해 예상 총점 '+total.toFixed(1)+'점, '+(overallPass?'합격 조건을 만족합니다':'아직 합격 조건에 못 미칩니다')+'. '+(weak.length>0?('특히 '+weak.map(function(i){return SUBJ_SHORT[i];}).join(', ')+' 과목이 40% 미만이라 과락입니다 — 이 트랙의 '+weak.map(function(i){return SUBJ_CH[i];}).join(' · ')+'을 다시 보는 것이 총점을 올리는 것보다 먼저입니다.'):'과락 과목은 없습니다.')+' 이 20개 항목은 각 과목의 극히 일부만 대표하므로, 실제 준비 상태를 정확히 재는 도구가 아니라 <b>어느 과목이 상대적으로 약한지 방향을 잡는 용도</b>로만 쓰세요.'); }
+      E.big('다섯 과목 자가진단', '다섯 과목의 대표 항목(과목당 4개, 총 20개)을 놓고 아는 것을 직접 체크하면, 체크 비율을 그 과목의 달성률로 보아 48.1과 같은 가정 배점('+Wt.join('·')+')으로 예상 총점과 과목별 과락 여부를 실시간으로 계산합니다. 지금까지 '+checkedCount+'개를 체크해 예상 총점 '+total.toFixed(1)+'점, '+(overallPass?'합격 조건을 만족합니다':'아직 합격 조건에 못 미칩니다')+'. '+(weak.length>0?('특히 '+weak.map(function(i){return SUBJ_SHORT[i];}).join(', ')+' 과목이 40% 미만이라 과락입니다 — 이 트랙의 '+weak.map(function(i){return SUBJ_CH[i];}).join(' · ')+'을 다시 보는 것이 총점을 올리는 것보다 먼저입니다.'):'과락 과목은 없습니다.')+' 이 20개 항목은 각 과목의 극히 일부만 대표하므로, 실제 준비 상태를 정확히 재는 도구가 아니라 <b>어느 과목이 상대적으로 약한지 방향을 잡는 용도</b>로만 쓰세요.'); }
   }
 
   ];

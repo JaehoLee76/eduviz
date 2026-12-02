@@ -2,7 +2,9 @@
    동작(behavior)만. 텍스트=content/bda45.json. 엔진 js/engine.js 공유. 색: BDA=로즈 마젠타 테마.
    골든룰: 상관행렬은 하드코딩하지 않고 잠재요인 2개+잡음으로부터 LCG로 생성한 원자료(70명×6문항)를
    실제 표준화·상관계산해서 만든다. 요인적재량(주축분해)·회전(배리맥스 각도 탐색)·MDS(이중중심화+
-   야코비 고유분해)·정준상관(3×3 역행렬+거듭제곱법)은 모두 실제 계산이다(하드코딩 금지).
+   야코비 고유분해)·정준상관(3×3 역행렬+거듭제곱법)·윌크스 검정은 모두 실제 계산이다(하드코딩 금지).
+   코드 패널의 numpy/scikit-learn 코드는 같은 자료(표준화 70×6, 상관행렬)에서 실행해 화면 값과 일치함을 확인했다
+   (numpy 1.x·scikit-learn 1.8 · 고유벡터 부호는 구현마다 통째로 뒤집혀 나올 수 있음).
    난수(Math.random) 절대 금지 — 전부 고정 시드 LCG. */
 (function(){
   var ROSE='#ff7ab8', GRN='#7ee0b0', BLU='#7ab8ff', GLD='#ffd27a', DIM='#9b99a3', RED='#f0888a', TXT='#eadfe8', PUR='#c79dff';
@@ -72,6 +74,15 @@
     var a=A[0][0],b=A[0][1],c=A[0][2], d=A[1][0],e=A[1][1],f=A[1][2], g=A[2][0],h=A[2][1],ii=A[2][2];
     var det=a*(e*ii-f*h)-b*(d*ii-f*g)+c*(d*h-e*g), inv=1/det;
     return [[(e*ii-f*h)*inv,(c*h-b*ii)*inv,(b*f-c*e)*inv],[(f*g-d*ii)*inv,(a*ii-c*g)*inv,(c*d-a*f)*inv],[(d*h-e*g)*inv,(b*g-a*h)*inv,(a*e-b*d)*inv]];
+  }
+  function det3(A){ return A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1]) - A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0]) + A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0]); }
+  // 카이제곱 분포 상측 확률: 정규화된 불완전 감마함수 Q(a,x) 직접 계산(급수 + 연분수)
+  function lgamma(z){ var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5], x=z, y=z, t=x+5.5; t-=(x+0.5)*Math.log(t); var s=1.000000000190015; for(var j=0;j<6;j++){ y+=1; s+=c[j]/y; } return -t+Math.log(2.5066282746310005*s/x); }
+  function chi2sf(x,df){
+    var a=df/2, z=x/2; if(z<=0) return 1;
+    if(z<a+1){ var ap=a, sum=1/a, del=sum; for(var n=0;n<300;n++){ ap++; del*=z/ap; sum+=del; if(Math.abs(del)<Math.abs(sum)*1e-14) break; } return 1-sum*Math.exp(-z+a*Math.log(z)-lgamma(a)); }
+    var b=z+1-a, c=1e300, d=1/b, h=d; for(var i=1;i<300;i++){ var an=-i*(i-a); b+=2; d=an*d+b; if(Math.abs(d)<1e-300) d=1e-300; c=b+an/c; if(Math.abs(c)<1e-300) c=1e-300; d=1/d; var dl=d*c; h*=dl; if(Math.abs(dl-1)<1e-14) break; }
+    return Math.exp(-z+a*Math.log(z)-lgamma(a))*h;
   }
   function matMul(A,B){ var n=A.length,m=B[0].length,k=B.length,C=[]; for(var i=0;i<n;i++){var row=[];for(var j=0;j<m;j++){var s=0;for(var t=0;t<k;t++)s+=A[i][t]*B[t][j];row.push(s);}C.push(row);} return C; }
   function matT(A){ var n=A.length,m=A[0].length,T=[]; for(var j=0;j<m;j++){var row=[];for(var i=0;i<n;i++)row.push(A[i][j]);T.push(row);} return T; }
@@ -184,6 +195,12 @@
   var CCA_RES=powerIterGeneral(CCA_M,3);
   var CCA_RHO=Math.sqrt(Math.max(0,CCA_RES.lambda));
   var CCA_XW=CCA_RES.vec;
+  // 윌크스 람다 = (1−ρ₁²)(1−ρ₂²)(1−ρ₃²) = det(I−M), 바틀렛 근사: χ² = −(N−1−(p+q+1)/2)·ln(Λ), 자유도 p·q = 9
+  var CCA_WILKS=det3([[1-CCA_M[0][0],-CCA_M[0][1],-CCA_M[0][2]],[-CCA_M[1][0],1-CCA_M[1][1],-CCA_M[1][2]],[-CCA_M[2][0],-CCA_M[2][1],1-CCA_M[2][2]]]);
+  var CCA_CHI2=-(N45-1-(3+3+1)/2)*Math.log(CCA_WILKS);
+  var CCA_P=chi2sf(CCA_CHI2,9);
+  // 정준변수와 각 변수의 상관(구조상관) = (Rxx·w)_j / √(wᵀRxx w)
+  var CCA_STRUCT=(function(){ var w=CCA_XW, Rw=[0,1,2].map(function(i){ return Rxx[i][0]*w[0]+Rxx[i][1]*w[1]+Rxx[i][2]*w[2]; }); var v=w[0]*Rw[0]+w[1]*Rw[1]+w[2]*Rw[2]; return Rw.map(function(x){ return x/Math.sqrt(v); }); })();
   var CCA_AVG_SIMPLE=(function(){ var s=0,c=0; for(var i=0;i<3;i++) for(var j=0;j<3;j++){ s+=Math.abs(Rxy[i][j]); c++; } return s/c; })();
 
   // ── 공용 헬퍼: 가로 막대(적재량·정확도 등) ──────────────────────────────────────────────
@@ -202,35 +219,44 @@
     enter:function(E){ this.s={step:0}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var code=[
-        {t:'from sklearn.decomposition import FactorAnalysis', hl: s.step===0?'FactorAnalysis':null},
-        {t:'fa = FactorAnalysis(n_components=2).fit(X)', hl: s.step===0?'.fit(X)':null},
-        {t:'from sklearn.decomposition import PCA', hl: s.step===1?'PCA':null},
-        {t:'pca = PCA(n_components=2).fit(X)', hl: s.step===1?'.fit(X)':null}
+      var code = s.step===0 ? [
+        'R = np.corrcoef(X, rowvar=False)',
+        'h = np.sort(np.abs(R), axis=0)[-2] ** 2',
+        'for _ in range(10):',
+        '    w, v = np.linalg.eigh(R - np.diag(1 - h))',
+        '    L = (v[:, -2:] * np.sqrt(w[-2:]))[:, ::-1]',
+        '    h = (L ** 2).sum(axis=1)'
+      ] : [
+        'from sklearn.decomposition import PCA',
+        'pca = PCA(n_components=2).fit(X)',
+        'ev = pca.explained_variance_',
+        'L = pca.components_.T * np.sqrt(ev)'
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'factor_vs_pca.py', s.step===0?[0,1]:[2,3]);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'factor_vs_pca.py  (X: 표준화 70×6)', s.step===0?[0,1,2,3,4,5]:[1,2,3]);
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
       ctx.fillText(s.step===0?'요인분석(주축분해, 2요인) 적재량':'PCA(2성분) 적재량 — 비교용', W*0.04, ry);
       var L = s.step===0? FA45.loadings : PCA_LOAD;
       var maxv=1;
-      var by=ry+18, rh=20;
+      var by=ry+18, rh=18;
       VLAB6.forEach(function(lb,vi2){
         ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
-        ctx.fillText(lb, W*0.04, by+vi2*rh+14);
+        ctx.fillText(lb, W*0.04, by+vi2*rh+13);
         hbar(ctx, W*0.04+58, by+vi2*rh, W*0.14, 8, L[vi2][0], maxv, BLU, null);
         hbar(ctx, W*0.04+58, by+vi2*rh+9, W*0.14, 8, L[vi2][1], maxv, GRN, null);
         ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=DIM;
-        ctx.fillText(L[vi2][0].toFixed(2)+' / '+L[vi2][1].toFixed(2), W*0.04+58+W*0.14+6, by+vi2*rh+16);
+        ctx.fillText(L[vi2][0].toFixed(2)+' / '+L[vi2][1].toFixed(2), W*0.04+58+W*0.14+6, by+vi2*rh+14);
       });
-      ctx.font='11px sans-serif'; ctx.fillStyle=BLU; ctx.fillText('■요인1/성분1', W*0.04, by+6*rh+16);
-      ctx.fillStyle=GRN; ctx.fillText('■요인2/성분2', W*0.04+90, by+6*rh+16);
+      ctx.font='11px sans-serif'; ctx.fillStyle=BLU; ctx.fillText('■요인1/성분1', W*0.04, by+6*rh+14);
+      ctx.fillStyle=GRN; ctx.fillText('■요인2/성분2', W*0.04+90, by+6*rh+14);
       ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=DIM;
       if(s.step===0){
         var avgComm=mean(FA45.communality);
-        ctx.fillText('평균 공통성(설명된 공통분산 비율) = '+avgComm.toFixed(3), W*0.04, by+6*rh+38);
+        ctx.fillStyle=GLD; ctx.fillText('평균 공통성 = '+avgComm.toFixed(3), W*0.04, by+6*rh+33);
+        ctx.fillStyle=DIM; ctx.fillText('(변수 분산 1 중 두 요인이 공유하는 부분의 평균)', W*0.04, by+6*rh+48);
       } else {
-        ctx.fillText('2개 성분이 설명하는 전체 분산 비율 = '+(PCA_VAREXPL*100).toFixed(1)+'%', W*0.04, by+6*rh+38);
+        ctx.fillStyle=GLD; ctx.fillText('2성분이 담는 전체 분산 = '+(PCA_VAREXPL*100).toFixed(1)+'%', W*0.04, by+6*rh+33);
+        ctx.fillStyle=DIM; ctx.fillText('(분모 '+PCA_TOTVAR.toFixed(0)+' = 변수 분산의 합, 고유분산까지 포함)', W*0.04, by+6*rh+48);
       }
 
       var px0=W*0.49, px1=W*0.965, pTop=H*0.06, pBot=H*0.90;
@@ -255,7 +281,7 @@
       ctx.fillText('앞 3문항끼리, 뒤 3문항끼리 상관이 높은 두 덩어리가 보입니다', mx0, my0+6*cell+20);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 요인분석 ↔ PCA 적재량 전환', true);
-      E.big('변수 뒤에 숨은 요인', '6개 문항이 사실은 <b>소수의 공통 요인</b>으로 설명된다는 발상이 요인분석입니다. 상관행렬을 실제로 표준화된 원자료('+N45+'명)에서 계산하면 앞 3문항(이해도·흥미·성과체감)끼리, 뒤 3문항(몰입·신뢰·잔류의향)끼리 상관이 뚜렷이 높은 두 덩어리가 보입니다. <b>주축분해</b>(공통성을 반복 갱신하며 축소상관행렬을 고유분해)로 2요인 적재량을 실제로 계산하면, 두 덩어리의 흔적은 남아 있지만 아직 여러 문항이 두 요인에 비스듬히 걸쳐 있어 한눈에 해석하기는 어렵습니다 — 이 애매함을 정리하는 것이 다음 장면의 <b>회전</b>입니다. <b>PCA와의 차이</b>: PCA는 <b>전체 분산</b>(고유값 합=6)을 최대한 압축해 요약하는 것이 목적이고, 요인분석은 변수들이 공유하는 <b>공통분산</b>만 소수 요인으로 <b>설명</b>하는 것이 목적입니다 — 그래서 PCA의 적재량과 요인분석의 적재량은 계산 방식부터 다릅니다.'); }
+      E.big('변수 뒤에 숨은 요인', '6개 문항이 사실은 <b>소수의 공통 요인</b>으로 설명된다는 발상이 요인분석입니다. 상관행렬을 표준화된 원자료('+N45+'명)에서 계산하면 앞 3문항(이해도·흥미·성과체감)끼리, 뒤 3문항(몰입·신뢰·잔류의향)끼리 상관이 뚜렷이 높은 두 덩어리가 보입니다. <b>주축분해</b>(공통성을 반복 갱신하며 축소상관행렬을 고유분해)로 2요인 적재량을 계산하면, 두 덩어리의 흔적은 남아 있지만 아직 여러 문항이 두 요인에 비스듬히 걸쳐 있어 한눈에 해석하기는 어렵습니다 — 이 애매함을 정리하는 것이 다음 장면의 <b>회전</b>입니다. <b>PCA와의 차이</b>: PCA는 <b>전체 분산</b>(고유값 합=6)을 최대한 압축해 요약하는 것이 목적이고, 요인분석은 변수들이 공유하는 <b>공통분산</b>만 소수 요인으로 <b>설명</b>하는 것이 목적입니다 — 그래서 평균 공통성(분모는 공유하는 부분)과 PCA의 분산 비율(분모는 전체 분산)은 분모가 달라 서로 크고 작음을 겨루는 숫자가 아닙니다.'); }
   },
 
   // ══════════ 2. 요인을 해석 가능하게 — 회전 ══════════
@@ -264,15 +290,18 @@
     tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'from scipy.linalg import svd', hl: s.step===0?null:'svd'},
-        {t:'# 배리맥스: 회전각 θ를 탐색해 단순구조를 최대화', dim:true},
-        {t:'L_rot = L @ rotation_matrix(theta)', hl: s.step===1?'rotation_matrix':null}
+        'crit = lambda M: (M**2).var(axis=0).sum()',
+        'rot = lambda a: L @ [[np.cos(a), -np.sin(a)],',
+        '                     [np.sin(a),  np.cos(a)]]',
+        'ang = np.radians(np.arange(0, 90, 0.5))',
+        'best = max(ang, key=lambda a: crit(rot(a)))',
+        'L_rot = rot(best)'
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'varimax_rotate.py', s.step===0?0:2);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'varimax_rotate.py  (L: 회전 전 적재량)', s.step===0?null:[3,4,5]);
       var L = s.step===0? FA45.loadings : FA45_ROT;
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
-      ctx.fillText(s.step===0? '회전 전 적재량' : '회전 후 적재량 (θ='+BEST_THETA.toFixed(1)+'° 실제 탐색)', W*0.04, ry);
+      ctx.fillText(s.step===0? '회전 전 적재량' : '회전 후 적재량 (θ='+BEST_THETA.toFixed(1)+'° 탐색)', W*0.04, ry);
       var by=ry+18, rh=20;
       VLAB6.forEach(function(lb,vi2){
         ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
@@ -319,7 +348,7 @@
       ctx.fillText(s.step===0?'회전 전: 화살표가 두 축 사이에 비스듬히 걸쳐 있습니다':'회전 후: 화살표가 축에 더 가깝게(한 요인에 크게) 정렬됩니다', px0, pBot+22);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 회전 전 ↔ 회전 후(θ='+BEST_THETA.toFixed(1)+'°) 비교', true);
-      E.big('요인을 해석 가능하게 — 회전', '회전 전 적재량은 여러 문항이 두 요인에 <b>비스듬히</b> 걸쳐 있어 해석이 애매합니다. <b>배리맥스 회전</b>은 회전각 θ를 0°~90° 사이에서 실제로 탐색해(단순구조 기준을 최대화하는 각도), 각 문항이 한 요인에만 크게 싣도록 좌표축을 돌립니다 — 이번 데이터에서 실제로 찾은 최적 각도는 θ='+BEST_THETA.toFixed(1)+'°입니다. 회전 후에는 이해도·흥미·성과체감이 한 요인에, 몰입·신뢰·잔류의향이 다른 한 요인에 뚜렷이 갈라져 실립니다(각 문항이 나머지 요인에는 거의 싣지 않습니다). 중요한 점: 회전 전 공통성 합('+COMM_BEFORE.reduce(function(a,b){return a+b;},0).toFixed(3)+')과 회전 후 공통성 합('+COMM_AFTER.reduce(function(a,b){return a+b;},0).toFixed(3)+')이 <b>실제로 거의 같습니다</b> — 회전은 정보를 더하거나 빼지 않고, 같은 정보를 <b>더 해석하기 쉬운 각도</b>로 다시 보여줄 뿐입니다.'); }
+      E.big('요인을 해석 가능하게 — 회전', '회전 전 적재량은 여러 문항이 두 요인에 <b>비스듬히</b> 걸쳐 있어 해석이 애매합니다. <b>배리맥스 회전</b>은 회전각 θ를 0°~90° 사이에서 탐색해(단순구조 기준을 최대화하는 각도), 각 문항이 한 요인에만 크게 싣도록 좌표축을 돌립니다 — 이번 데이터에서 찾은 최적 각도는 θ='+BEST_THETA.toFixed(1)+'°입니다. 회전 후에는 이해도·흥미·성과체감이 한 요인에, 몰입·신뢰·잔류의향이 다른 한 요인에 뚜렷이 갈라져 실립니다(각 문항이 나머지 요인에는 거의 싣지 않습니다). 중요한 점: 회전 전 공통성 합('+COMM_BEFORE.reduce(function(a,b){return a+b;},0).toFixed(3)+')과 회전 후 공통성 합('+COMM_AFTER.reduce(function(a,b){return a+b;},0).toFixed(3)+')이 <b>거의 같습니다</b> — 회전은 정보를 더하거나 빼지 않고, 같은 정보를 <b>더 해석하기 쉬운 각도</b>로 다시 보여줄 뿐입니다.'); }
   },
 
   // ══════════ 3. 거리를 지도로 — 다차원척도법 ══════════
@@ -330,19 +359,22 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'from sklearn.manifold import MDS', hl:'MDS'},
-        {t:"mds = MDS(n_components=k, dissimilarity='precomputed')", hl:'n_components=k'},
-        {t:'coords = mds.fit_transform(D); mds.stress_', hl:'stress_'}
+        'J = np.eye(7) - np.ones((7, 7)) / 7',
+        'B = -0.5 * J @ (D ** 2) @ J',
+        'w, v = np.linalg.eigh(B)',
+        'X2 = (v * np.sqrt(w.clip(0)))[:, ::-1][:, :k]',
+        'Dh = np.linalg.norm(X2[:, None] - X2[None], axis=2)',
+        'stress = np.linalg.norm(D - Dh) / np.linalg.norm(D)'
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'mds_stress.py', 1);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'classical_mds.py  (D: 7×7 거리행렬)', [3,4,5]);
       var cur=MDS_CURVE[s.k-1];
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
       ctx.fillText('k='+s.k+'차원으로 배치', W*0.04, ry);
-      ctx.fillStyle=(cur.stress<0.1)?GRN:(cur.stress<0.25?BLU:RED);
-      ctx.fillText('스트레스 = '+cur.stress.toFixed(4)+' (작을수록 원래 거리 보존 잘 됨)', W*0.04, ry+20);
+      ctx.fillStyle=(cur.stress<0.1)?GRN:(cur.stress<0.2?BLU:RED);
+      ctx.fillText('스트레스 = '+cur.stress.toFixed(4)+' → '+(cur.stress<0.1?'좋음':(cur.stress<0.2?'보통(0.2 경계 근처)':'신뢰하기 어려움')), W*0.04, ry+20);
 
-      var bx0=W*0.04, bx1=W*0.44, by0=ry+46, bh=100, bw=(bx1-bx0)/MDS_KMAX;
+      var bx0=W*0.04, bx1=W*0.44, by0=ry+46, bh=64, bw=(bx1-bx0)/MDS_KMAX;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('차원 수에 따른 스트레스', bx0, by0-8);
       var maxS=Math.max.apply(null,MDS_CURVE.map(function(c){return c.stress;}));
@@ -355,7 +387,8 @@
         ctx.fillText(c.stress.toFixed(3), xk+bw/2, by0+bh-hh-6);
       });
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
-      ctx.fillText('원래 속성 공간은 4차원 — k가 4에 가까워질수록 스트레스가 줄어듭니다', bx0, by0+bh+34);
+      ctx.fillText('원래 속성 공간은 4차원 — k가 4에 가까워질수록 스트레스가 줄어듭니다', bx0, by0+bh+32);
+      ctx.fillText('판정은 크러스칼의 경험칙: 0.1 이하 좋음 · 0.2 이상 신뢰하기 어려움', bx0, by0+bh+48);
 
       var px0=W*0.49, px1=W*0.965, pTop=H*0.10, pBot=H*0.85;
       if(s.k===1){
@@ -385,11 +418,11 @@
           ctx.fillStyle='#241926'; ctx.font='11px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(lb,px,py+0.5);
         });
         ctx.textBaseline='alphabetic';
-        ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='center'; ctx.fillText('2차원 배치(요인1,2 투영, 원두 7종)', (px0+px1)/2, pTop-4);
+        ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='center'; ctx.fillText('2차원 배치(MDS 좌표축 1·2, 원두 7종)', (px0+px1)/2, pTop-4);
       }
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 k를 바꿔 스트레스가 실제로 줄어드는 것을 보세요', true);
-      E.big('거리를 지도로 — 다차원척도법', '원두 7종은 원래 <b>4가지 속성</b>(산미·바디감 등)으로 표현되지만, 대상 간 <b>거리(비유사도)</b>만 안다면 이를 가장 잘 보존하는 저차원 배치를 찾을 수 있습니다. <b>이중중심화</b>한 거리제곱행렬을 실제로 고유분해해 k차원 좌표를 계산하고, 그 좌표에서 다시 잰 거리와 원래 거리의 차이를 <b>스트레스</b>로 실제 계산합니다. k=1(스트레스 '+MDS_CURVE[0].stress.toFixed(3)+')에서 k=2(스트레스 '+MDS_CURVE[1].stress.toFixed(3)+')로 차원을 늘리면 스트레스가 줄어들고, k가 원래 차원(4)에 가까워질수록 점점 0에 가까워집니다 — <b>더 많은 차원을 허용할수록 원래 거리를 더 정확히 보존</b>할 수 있다는 트레이드오프를 슬라이더로 직접 확인하는 것입니다.'); }
+      E.tapHint(W/2, H*0.95, '슬라이더로 k를 바꿔 스트레스가 줄어드는 것을 보세요', true);
+      E.big('거리를 지도로 — 다차원척도법', '원두 7종은 원래 <b>4가지 속성</b>(산미·바디감 등)으로 표현되지만, 대상 간 <b>거리(비유사도)</b>만 안다면 이를 가장 잘 보존하는 저차원 배치를 찾을 수 있습니다. <b>이중중심화</b>한 거리제곱행렬을 고유분해해 k차원 좌표를 계산하고, 그 좌표에서 다시 잰 거리와 원래 거리의 차이를 <b>스트레스</b>로 계산합니다(코드 패널의 numpy 코드와 같은 고전적 방법입니다). k=1(스트레스 '+MDS_CURVE[0].stress.toFixed(3)+')에서 k=2(스트레스 '+MDS_CURVE[1].stress.toFixed(3)+')로 차원을 늘리면 스트레스가 줄어들고, k가 원래 차원(4)에 가까워질수록 점점 0에 가까워집니다 — <b>더 많은 차원을 허용할수록 원래 거리를 더 정확히 보존</b>할 수 있다는 트레이드오프를 슬라이더로 직접 확인하는 것입니다.'); }
   },
 
   // ══════════ 4. 두 변수 묶음의 관계 — 정준상관 ══════════
@@ -397,20 +430,24 @@
     enter:function(E){ this.s={}; E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H;
       var code=[
-        {t:'from sklearn.cross_decomposition import CCA', hl:'CCA'},
-        {t:'cca = CCA(n_components=1).fit(X_set, Y_set)', hl:'.fit(X_set'},
-        {t:'rho = corrcoef(cca.x_scores_.T, cca.y_scores_.T)', hl:'corrcoef'}
+        'from sklearn.cross_decomposition import CCA',
+        'cca = CCA(n_components=1).fit(X_set, Y_set)',
+        'xs, ys = cca.transform(X_set, Y_set)',
+        'rho = np.corrcoef(xs[:, 0], ys[:, 0])[0, 1]',
+        'w = cca.x_weights_[:, 0]'
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'canonical_corr.py', [0,1,2]);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.43, code, 'canonical_corr.py  (X_set·Y_set: 표준화 70×3)', [1,2,3,4]);
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
       ctx.fillText('집단X={이해도,흥미,성과체감}  집단Y={몰입,신뢰,잔류의향}', W*0.04, ry);
       ctx.fillStyle=GRN;
-      ctx.fillText('정준상관계수 ρ₁ = '+CCA_RHO.toFixed(3), W*0.04, ry+22);
+      ctx.fillText('정준상관계수 ρ₁ = '+CCA_RHO.toFixed(3)+'   (개별 |r| 평균 '+CCA_AVG_SIMPLE.toFixed(3)+')', W*0.04, ry+20);
+      ctx.fillStyle=(CCA_P<0.05)?GRN:RED; ctx.font='11px ui-monospace,Menlo,monospace';
+      ctx.fillText('윌크스 Λ = '+CCA_WILKS.toFixed(3)+' · χ²(9) = '+CCA_CHI2.toFixed(2)+' · p = '+CCA_P.toFixed(3), W*0.04, ry+38);
       ctx.fillStyle=DIM;
-      ctx.fillText('참고: 두 집단 사이 개별 상관의 평균 |r| = '+CCA_AVG_SIMPLE.toFixed(3), W*0.04, ry+42);
+      ctx.fillText(CCA_P<0.05?'→ 우연으로 보기 어려운 크기입니다':'→ 70명에서는 우연으로도 나올 수 있는 크기입니다', W*0.04, ry+53);
 
-      var bx0=W*0.04, bx1=W*0.44, by0=ry+64, bh=90, bw=(bx1-bx0)/2*0.5;
+      var bx0=W*0.04, bx1=W*0.44, by0=ry+78, bh=52, bw=(bx1-bx0)/2*0.5;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('정준상관 vs 개별 상관 평균', bx0, by0-6);
       var vals=[{n:'정준상관ρ₁',v:CCA_RHO,c:GRN},{n:'개별 |r| 평균',v:CCA_AVG_SIMPLE,c:DIM}];
@@ -419,13 +456,15 @@
         var xk=bx0+vi2*(bx1-bx0)/2+(bx1-bx0)/2*0.25-bw/2, hh=(vv.v/mx)*(bh-18); // 최댓값 막대 라벨이 위 제목과 안 겹치게 여유
         ctx.fillStyle=vv.c; ctx.fillRect(xk,by0+bh-hh,bw,hh);
         ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='center';
-        ctx.fillText(vv.n, xk+bw/2, by0+bh+14);
+        ctx.fillText(vv.n, xk+bw/2, by0+bh+13);
         ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=vv.c;
-        ctx.fillText(vv.v.toFixed(3), xk+bw/2, by0+bh-hh-6);
+        ctx.fillText(vv.v.toFixed(3), xk+bw/2, by0+bh-hh-5);
       });
       ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=BLU; ctx.textAlign='left';
       var xw=CCA_XW;
-      ctx.fillText('X 결합 가중치: 이해도×'+xw[0].toFixed(2)+' + 흥미×'+xw[1].toFixed(2)+' + 성과체감×'+xw[2].toFixed(2), bx0, by0+bh+40);
+      ctx.fillText('가중치 w: 이해도 '+xw[0].toFixed(2)+' · 흥미 '+xw[1].toFixed(2)+' · 성과체감 '+xw[2].toFixed(2), bx0, by0+bh+32);
+      ctx.fillStyle=DIM;
+      ctx.fillText('정준변수와의 상관: '+CCA_STRUCT.map(function(v){return v.toFixed(2);}).join(' · '), bx0, by0+bh+48);
 
       var px0=W*0.49, px1=W*0.965, pTop=H*0.10, pBot=H*0.82;
       var cx0=px0+30, cy0=pTop+10, cw=(px1-px0)/2-50, ch=pBot-pTop-30;
@@ -451,7 +490,7 @@
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD; ctx.textAlign='center';
       ctx.fillText('ρ₁='+CCA_RHO.toFixed(3), midx, midy-6);
 
-      E.big('두 변수 묶음의 관계 — 정준상관', '집단X(이해도·흥미·성과체감)와 집단Y(몰입·신뢰·잔류의향)처럼 <b>변수 묶음 두 개</b> 사이의 관계를 알고 싶을 때, 개별 변수쌍의 상관을 하나씩 보는 대신 <b>정준상관분석</b>은 각 집단 안에서 변수들을 <b>가장 상관이 높아지도록</b> 선형결합해 비교합니다. 3×3 상관 부분행렬들로 실제 행렬 역산·거듭제곱법을 계산하면 정준상관계수 ρ₁='+CCA_RHO.toFixed(3)+'이 나오는데, 이는 두 집단의 개별 변수쌍 상관의 평균(|r|='+CCA_AVG_SIMPLE.toFixed(3)+')보다 뚜렷이 <b>높습니다</b> — 정준상관은 정의상 「두 집단 사이에서 뽑아낼 수 있는 가장 강한 선형 관계」이므로, 아무 한 쌍의 개별 상관보다 크거나 같을 수밖에 없습니다.'); }
+      E.big('두 변수 묶음의 관계 — 정준상관', '집단X(이해도·흥미·성과체감)와 집단Y(몰입·신뢰·잔류의향)처럼 <b>변수 묶음 두 개</b> 사이의 관계를 알고 싶을 때, 개별 변수쌍의 상관을 하나씩 보는 대신 <b>정준상관분석</b>은 각 집단 안에서 변수들을 <b>가장 상관이 높아지도록</b> 선형결합해 비교합니다. 정준상관계수 ρ₁='+CCA_RHO.toFixed(3)+'은 개별 변수쌍 상관의 평균(|r|='+CCA_AVG_SIMPLE.toFixed(3)+')보다 큽니다 — 그러나 이것은 가장 높아지도록 결합을 고른 결과이므로 정의상 개별 상관보다 크게 나옵니다. 그 크기가 우연을 넘는지는 <b>윌크스 검정</b>으로 따로 확인해야 하며, 이 자료에서는 Λ='+CCA_WILKS.toFixed(3)+', χ²(9)='+CCA_CHI2.toFixed(2)+', p='+CCA_P.toFixed(3)+'입니다. '+(CCA_P<0.05?'p가 0.05보다 작아 우연으로 보기 어렵습니다.':'p가 0.05보다 커서 70명 표본에서는 우연히도 나올 수 있는 크기입니다 — 「뚜렷이 높다」고 말할 수 없습니다.')); }
   },
 
   // ══════════ 5. 언제 무엇을 쓸 것인가 ══════════
@@ -490,7 +529,7 @@
       ctx.textBaseline='alphabetic';
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 질문·기법 순환', true);
-      E.big('언제 무엇을 쓸 것인가', '40장부터 이 장까지 <b>정답 라벨 없이(또는 라벨과 무관하게) 데이터의 구조 자체</b>를 살피는 기법들을 다뤘습니다 — 비슷한 대상을 묶는 <b>군집</b>, 동시에 일어나는 일을 찾는 <b>연관규칙</b>, 시간 흐름을 다루는 <b>시계열</b>, 글에서 패턴을 뽑는 <b>텍스트마이닝</b>, 관계 구조를 보는 <b>연결망분석</b>, 변수 뒤 숨은 구조를 보는 <b>다변량분석</b>(요인분석·MDS·정준상관)입니다. 무엇을 고를지는 <b>데이터의 형태</b>(표·거래·시간축·텍스트·관계·상관행렬)와 <b>질문의 성격</b>에 달려 있습니다. 그리고 이 모든 기법은, 1~31장에서 다룬 <b>예측 모델링</b>(정답 라벨을 실제로 맞히는 것)과 대립하지 않습니다 — 오히려 군집으로 찾은 무리, 요인분석으로 압축한 변수, 연결망에서 잰 중심성은 그 자체로 예측 모델의 <b>새로운 입력 변수</b>가 되어, 두 세계가 서로를 강화합니다.'); }
+      E.big('언제 무엇을 쓸 것인가', '40장부터 이 장까지 다룬 기법은 대부분 <b>정답 라벨 없이 데이터의 구조 자체</b>를 살핍니다 — 비슷한 대상을 묶는 <b>군집</b>(40장), 동시에 일어나는 일을 찾는 <b>연관규칙</b>(41장), 변수 뒤 숨은 구조를 보는 <b>다변량분석</b>(요인분석·MDS·정준상관, 45장)이 그렇습니다. 예외도 있습니다 — <b>시계열</b>(42장)은 과거 값으로 다음 값을 맞히는 예측이고, 텍스트마이닝(43장)의 감성 분석은 긍정·부정 라벨을 쓰며, <b>연결망분석</b>(44장)은 라벨이 아니라 관계 구조를 봅니다. 무엇을 고를지는 <b>데이터의 형태</b>(표·거래·시간축·텍스트·관계·상관행렬)와 <b>질문의 성격</b>에 달려 있습니다. 그리고 이 모든 기법은, 8~31장에서 다룬 <b>예측 모델링</b>(정답 라벨을 실제로 맞히는 것)과 대립하지 않습니다 — 오히려 군집으로 찾은 무리, 요인분석으로 압축한 변수, 연결망에서 잰 중심성은 그 자체로 예측 모델의 <b>새로운 입력 변수</b>가 되어, 두 세계가 서로를 강화합니다.'); }
   }
 
   ];
@@ -501,7 +540,7 @@
     {q:'글(리뷰·문서)에서 의미 있는 패턴을 뽑고 싶다', tech:'텍스트마이닝'},
     {q:'누가 누구와 관계 맺는지 그 구조가 궁금하다', tech:'연결망분석'},
     {q:'여러 변수 뒤에 숨은 공통 요인이 궁금하다', tech:'다변량분석(요인·MDS·정준상관)'},
-    {q:'정답(라벨) 있는 데이터로 미래 값을 맞히고 싶다', tech:'예측모델링(1~31장)'}
+    {q:'정답(라벨) 있는 데이터로 미래 값을 맞히고 싶다', tech:'예측모델링(8~31장)'}
   ];
   if(window.Engine) window.Engine.addScenes(scenes);
 })();

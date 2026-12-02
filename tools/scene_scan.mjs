@@ -115,7 +115,7 @@ for(let i = 0; i < n; i++){
 const sec = ((Date.now() - t0) / 1000).toFixed(1);
 console.log(`${page}  전체 ${n}장면 중 검사 ${scanned}장면${prefixes.length ? ' (접두 ' + prefixes.join(',') + ')' : ''}  ·  ${sec}초`);
 if(loadErrors.length) console.log(`로드 중 오류 ${loadErrors.length}건: ${loadErrors[0]}`);
-if(!scanned) console.log('⚠️  접두에 맞는 장면이 없습니다.');
+if(!scanned){ console.log('❌ 접두에 맞는 장면이 없습니다(장면이 덜 올라왔거나 접두가 틀림) — 통과로 치지 않습니다.'); process.exit(1); }
 if(moved.length) console.log(`↪ 클릭하면 다른 페이지로 가는 장면 ${moved.length}개(돌아와서 계속): ${moved.join(', ')}`);
 if(bad.length || loadErrors.length){
   console.log(`❌ 오류 난 장면 ${bad.length}개`);

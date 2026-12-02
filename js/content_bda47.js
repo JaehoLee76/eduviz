@@ -4,7 +4,10 @@
    변수중요도·확률 등)는 아래 고정 데이터로부터 이 파일 로드 시 실제 계산(하드코딩 금지).
    난수(Math.random) 절대 금지 — 46장과 동일한 고정 시드 LCG로 같은 설비 고장 예측 데이터(40행)를
    재현한다(전역 공유 금지 지침에 따라 이 파일이 자체적으로 다시 생성). 로지스틱 회귀(경사하강)·
-   결정트리(지니 불순도)·교차검증·ROC/AUC는 전부 이 파일 안에서 실제로 계산한다. */
+   결정트리(지니 불순도)·교차검증·ROC/AUC는 전부 이 파일 안에서 실제로 계산한다.
+   코드 패널의 scikit-learn 호출은 같은 자료(표준화·훈련/검증 분할)에서 실행해 화면 값과 거의 일치함을 확인했다
+   (scikit-learn 1.8: LogisticRegression(C=0.625) 검증 확률이 화면과 0.003 이내, DecisionTreeClassifier(max_depth=3,
+   min_samples_leaf=3) 검증 정확도·중요도 일치, cross_val_score(cv=4) 는 폴드 구성이 달라 로지스틱 평균 0.969·표준편차 0.054). */
 (function(){
   var ROSE='#ff7ab8', GRN='#7ee0b0', BLU='#7ab8ff', GLD='#ffd27a', DIM='#9b99a3', RED='#f0888a', TXT='#eadfe8', PUR='#c79dff', ORG='#ffb27a';
 
@@ -82,17 +85,18 @@
     if(col==='VIB') VIB_M47[idx]=null;
     if(col==='PRESS') PRESS_M47[idx]=null;
   });
-  var HOURS_IMP47=HOURS_M47.map(function(v){ return v==null? Math.round(median(HOURS_M47)) : v; });
-  var TEMP_IMP47=TEMP_M47.map(function(v){ return v==null? +median(TEMP_M47).toFixed(1) : v; });
-  var VIB_IMP47=VIB_M47.map(function(v){ return v==null? +median(VIB_M47).toFixed(2) : v; });
-  var PRESS_IMP47=PRESS_M47.map(function(v){ return v==null? +median(PRESS_M47).toFixed(2) : v; });
-
-  // ── 46.5의 층화 분할을 그대로 재현 ──
+  // ── 46.5에서 지정한 검증 8행을 그대로 재현(번호로 지정) — 중앙값·평균·표준편차는 훈련 32행에서만 구한다 ──
   var FAIL_I47=[], NORM_I47=[]; for(_i=0;_i<N47;_i++){ if(FAIL47[_i]===1) FAIL_I47.push(_i); else NORM_I47.push(_i); }
   var STRAT_TESTF47=[7,31];
   var STRAT_TESTN47=[NORM_I47[2],NORM_I47[9],NORM_I47[15],NORM_I47[20],NORM_I47[24],NORM_I47[29]];
   var TEST47=STRAT_TESTF47.concat(STRAT_TESTN47).sort(function(a,b){return a-b;});
   var TRAIN47=[]; for(_i=0;_i<N47;_i++){ if(TEST47.indexOf(_i)<0) TRAIN47.push(_i); }
+
+  function trainOf47(a){ return TRAIN47.map(function(i){ return a[i]; }); }
+  var HOURS_IMP47=HOURS_M47.map(function(v){ return v==null? Math.round(median(trainOf47(HOURS_M47))) : v; });
+  var TEMP_IMP47=TEMP_M47.map(function(v){ return v==null? +median(trainOf47(TEMP_M47)).toFixed(1) : v; });
+  var VIB_IMP47=VIB_M47.map(function(v){ return v==null? +median(trainOf47(VIB_M47)).toFixed(2) : v; });
+  var PRESS_IMP47=PRESS_M47.map(function(v){ return v==null? +median(trainOf47(PRESS_M47)).toFixed(2) : v; });
 
   // ── 표준화(훈련 기준으로 스케일러 학습 — 정보 누출 방지) + 특징행렬 ──
   var FEATS47=[HOURS_IMP47,TEMP_IMP47,VIB_IMP47,PRESS_IMP47,MAINT47];
@@ -149,6 +153,19 @@
       if(it%STEP47===0) snap(it);
     }
     return rows;
+  })();
+  // 기준을 처음 넘는 반복 횟수: 표(20회 간격)가 아니라 1회씩 돌려 찾는다
+  var FIRST_BEAT47=(function(){
+    var d=XTRAIN47[0].length, w=new Array(d).fill(0), b=0;
+    for(var it=1; it<=MAXIT47; it++){
+      var gw=new Array(d).fill(0), gb=0;
+      for(var i=0;i<XTRAIN47.length;i++){ var z=b; for(var j=0;j<d;j++) z+=w[j]*XTRAIN47[i][j]; var err=sigmoid(z)-YTRAIN47[i]; for(j=0;j<d;j++) gw[j]+=err*XTRAIN47[i][j]; gb+=err; }
+      for(j=0;j<d;j++) w[j]-=LR47*(gw[j]/XTRAIN47.length + L2_47*w[j]);
+      b-=LR47*gb/XTRAIN47.length;
+      var pte=predictProb({w:w,b:b}, XTEST47), acc=pte.filter(function(p,i){return (p>=0.5?1:0)===YTEST47[i];}).length/YTEST47.length;
+      if(acc>BASE_ACC47+1e-9) return {it:it, acc:acc};
+    }
+    return null;
   })();
   var FINAL_MODEL47={w:TRACE47[TRACE47.length-1].w, b:TRACE47[TRACE47.length-1].b};
   var FINAL_PROBS_TEST47=predictProb(FINAL_MODEL47, XTEST47);
@@ -214,23 +231,28 @@
   var TREE_CM47=confMat(TREE_PRED_TEST47.map(function(p){return p;}), YTEST47, 0.5);
 
   // ── 4겹 층화 교차검증(훈련셋 내부) ──
+  // scikit-learn StratifiedKFold(n_splits=k)(섞지 않음)와 같은 배정: 클래스는 처음 나온 순서로 부호화, 정렬한 y 의 i::k 번째 개수로 폴드별 클래스 수를 정함
   function stratKFold(idxs,y,k){
-    var pos=idxs.filter(function(i){return y[i]===1;}), neg=idxs.filter(function(i){return y[i]===0;});
-    var folds=[]; for(var f=0;f<k;f++) folds.push([]);
-    pos.forEach(function(i,ii){ folds[ii%k].push(i); });
-    neg.forEach(function(i,ii){ folds[ii%k].push(i); });
+    var codeOf={}, nc=0, enc=idxs.map(function(i){ if(!(y[i] in codeOf)) codeOf[y[i]]=nc++; return codeOf[y[i]]; });
+    var order=enc.slice().sort(function(a,b){return a-b;});
+    var alloc=[]; for(var f=0;f<k;f++){ var row=new Array(nc).fill(0); for(var j=f;j<order.length;j+=k) row[order[j]]++; alloc.push(row); }
+    var folds=[]; for(f=0;f<k;f++) folds.push([]);
+    for(var c=0;c<nc;c++){
+      var seq=[]; for(f=0;f<k;f++) for(var r=0;r<alloc[f][c];r++) seq.push(f);
+      var pos=0; idxs.forEach(function(i,ii){ if(enc[ii]===c){ folds[seq[pos++]].push(i); } });
+    }
     return folds;
   }
   var FOLDS47=stratKFold(IDXTRAIN47, YTRAIN47, 4);
   function meanA(a){ return a.reduce(function(s,v){return s+v;},0)/a.length; }
   function stdA(a){ var m=meanA(a); return Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m);},0)/a.length); }
   function cvScores(buildFn, predictFn){
-    var accs=[];
+    var accs=[]; accs.wrong=[];
     for(var f=0; f<FOLDS47.length; f++){
       var testIdx=FOLDS47[f], trainIdx=[];
       FOLDS47.forEach(function(ff,fi){ if(fi!==f) trainIdx=trainIdx.concat(ff); });
       var model=buildFn(trainIdx), correct=0;
-      testIdx.forEach(function(i){ if(predictFn(model, XTRAIN47[i])===YTRAIN47[i]) correct++; });
+      testIdx.forEach(function(i){ if(predictFn(model, XTRAIN47[i])===YTRAIN47[i]) correct++; else accs.wrong.push(TRAIN47[i]); });
       accs.push(correct/testIdx.length);
     }
     return accs;
@@ -239,6 +261,7 @@
     function(ti){ var Xt=ti.map(function(i){return XTRAIN47[i];}), yt=ti.map(function(i){return YTRAIN47[i];}); return trainLogReg(Xt,yt,LR47,MAXIT47,L2_47); },
     function(m,x){ return predictProb(m,[x])[0]>=0.5?1:0; }
   );
+  var BORDER_P47=FINAL_PROBS_TEST47[TEST47.indexOf(7)]; // 7번 행(경계 고장 사례)의 검증 확률
   var CV_TREE47=cvScores(
     function(ti){ var fi={}; return buildTree(ti,XTRAIN47,YTRAIN47,0,3,3,fi); },
     function(m,x){ return predictTree(m,x); }
@@ -274,12 +297,12 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'baseline = (y_test == 0).mean()', hl:'.mean()'},
-        {t:'model = LogisticRegression()', hl:'LogisticRegression'},
-        {t:'model.fit(X_train, y_train)  # 경사하강 반복', hl:'.fit('},
-        {t:'accuracy_score(y_test, model.predict(X_test))', hl:'accuracy_score'}
+        {t:'baseline = (y_val == 0).mean()', hl:'.mean()'},
+        {t:'model = LogisticRegression(C=0.625)', hl:'C=0.625'},
+        {t:'model.fit(X_tr, y_tr)', hl:'.fit('},
+        {t:'accuracy_score(y_val, model.predict(X_val))', hl:'accuracy_score'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'baseline_vs_logreg.py', s.it===0?0:[1,2,3]);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'baseline_vs_logreg.py  (X: 대치·표준화 끝남)', s.it===0?0:[1,2,3]);
       var row=TRACE47[Math.round(s.it/STEP47)];
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
@@ -289,11 +312,12 @@
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('훈련 손실(log-loss) = '+row.loss.toFixed(3)+'  ·  훈련 정확도 = '+row.trAcc.toFixed(3), W*0.04, ry+44);
       if(row.it===0){ ctx.fillStyle=RED; ctx.fillText('반복 0회(초기 가중치 0)에서는 전부 "고장"으로만 찍어 기준보다도 나쁩니다', W*0.04, ry+64); }
+      else { ctx.fillStyle=DIM; ctx.fillText('C=0.625 는 화면의 L2 규제 0.05 와 같은 강도입니다(1/(0.05×훈련 32행))', W*0.04, ry+64); }
 
       // 우측: 손실 곡선 + 현재 위치
       var rx0=W*0.49, rx1=W*0.965, pTop=30, pBot=170;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(rx0,pBot); ctx.lineTo(rx1,pBot); ctx.moveTo(rx0,pTop); ctx.lineTo(rx0,pBot); ctx.stroke();
-      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('훈련 손실(log-loss) — 반복할수록 실제로 줄어듭니다', rx0, pTop-8);
+      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('훈련 손실(log-loss) — 반복할수록 줄어듭니다', rx0, pTop-8);
       var maxLoss=TRACE47[0].loss*1.05;
       function LX(it){ return rx0+(it/MAXIT47)*(rx1-rx0); }
       function LY(l){ return pBot-(l/maxLoss)*(pBot-pTop); }
@@ -316,8 +340,9 @@
         ctx.fillText(b.lab, xk+30, by0+bh+16);
       });
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 학습 반복 횟수를 늘려 손실·정확도가 실제로 바뀌는 것을 보세요', true);
-      E.big('기준 모델부터 만든다', '먼저 아무것도 배우지 않는 기준선을 잡습니다. 다수 클래스(정상)만 찍는 모델은 검증셋에서 정확도 '+BASE_ACC47.toFixed(3)+'('+Math.round(BASE_ACC47*YTEST47.length)+'/'+YTEST47.length+')을 받습니다 — 불균형 데이터에서는 아무것도 예측하지 않고도 꽤 높은 정확도가 나온다는 뜻입니다. 이제 로지스틱 회귀를 경사하강으로 실제로 학습시켜 봅니다. 반복 0회(가중치가 전부 0)에서는 모든 확률이 정확히 0.5로 시작해 전부 "고장"으로 판정되어 정확도가 기준보다도 낮습니다. 반복을 늘리면 훈련 손실이 '+TRACE47[0].loss.toFixed(3)+'에서 실제로 줄어들고, 검증 정확도는 이 값이 손실이 어느 정도 줄어드는 즉시 '+row.teAcc.toFixed(3)+'까지 올라 기준을 넘어섭니다. <b>정확도만으로는 기준선을 넘었는지도 판단하기 어렵다</b>는 것이 47.2에서 다룰 평가지표 이야기로 이어집니다.'); }
+      E.tapHint(W/2, H*0.95, '슬라이더로 학습 반복 횟수를 늘려 손실·정확도가 바뀌는 것을 보세요', true);
+      var firstBeat=FIRST_BEAT47;
+      E.big('기준 모델부터 만든다', '먼저 아무것도 배우지 않는 기준선을 잡습니다. 다수 클래스(정상)만 찍는 모델은 검증셋에서 정확도 '+BASE_ACC47.toFixed(3)+'('+Math.round(BASE_ACC47*YTEST47.length)+'/'+YTEST47.length+')을 받습니다 — 불균형 데이터에서는 아무것도 예측하지 않고도 꽤 높은 정확도가 나온다는 뜻입니다. 이제 로지스틱 회귀를 경사하강으로 학습시켜 봅니다. 반복 0회(가중치가 전부 0)에서는 모든 확률이 정확히 0.5라 전부 "고장"으로 판정되어 정확도가 기준보다도 낮습니다. 반복을 늘리면 훈련 손실이 '+TRACE47[0].loss.toFixed(3)+'에서 줄어듭니다. 지금 반복 '+row.it+'회의 검증 정확도는 '+row.teAcc.toFixed(3)+'로 기준 '+BASE_ACC47.toFixed(3)+'보다 '+(row.teAcc>BASE_ACC47+1e-9?'높고':(row.teAcc<BASE_ACC47-1e-9?'낮고':'같고'))+(firstBeat? ', 기준을 처음 넘는 것은 반복 '+firstBeat.it+'회('+firstBeat.acc.toFixed(3)+')입니다(슬라이더는 20회 간격이라 첫 칸은 20회).' : '.')+' <b>정확도만으로는 기준선을 넘었는지도 판단하기 어렵다</b>는 것이 47.2에서 다룰 평가지표 이야기로 이어집니다.'); }
   },
 
   // ══════════ 2. 평가 지표 고르기 ══════════
@@ -374,8 +399,8 @@
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
       ctx.fillText('가로=FPR(위양성률) 세로=TPR(재현율) · 점=현재 임계값', rx0, pBot+16);
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 임계값을 바꿔 혼동행렬·정밀도·재현율이 실제로 맞바뀌는 것을 보세요', true);
-      E.big('평가 지표 고르기', '임계값 T='+s.thr.toFixed(2)+'에서 혼동행렬을 실제로 세면 TP '+cm.tp+', FP '+cm.fp+', FN '+cm.fn+', TN '+cm.tn+'이고, 정밀도 '+m.prec.toFixed(3)+'·재현율 '+m.rec.toFixed(3)+'·F1 '+m.f1.toFixed(3)+'입니다. 임계값을 0.5 근처에서 낮추면(0.65 미만) 확률 0.643인 경계 사례까지 "고장"으로 잡아 재현율이 1.000까지 오르고, 반대로 0.65 이상으로 올리면 그 사례를 놓쳐 재현율이 0.500으로 뚝 떨어집니다 — <b>정밀도와 재현율은 임계값에 따라 실제로 맞바뀝니다.</b> ROC 곡선은 모든 임계값에서의 (위양성률, 재현율)을 이어 그린 것으로, 이 모델의 AUC(곡선 아래 넓이, 사다리꼴로 실제 적분)는 '+ROC47.auc.toFixed(3)+'입니다 — 임계값과 무관하게 순위 자체는 완벽하다는 뜻이지만, 그렇다고 <b>어떤 임계값을 골라도 결과가 같다는 뜻은 아닙니다</b>(위에서 본 재현율 급락이 그 증거). 고장을 놓치는 비용이 크다면 재현율을 우선해 임계값을 낮추는 것이 실무적으로 더 안전합니다.'); }
+      E.tapHint(W/2, H*0.95, '슬라이더로 임계값을 바꿔 혼동행렬·정밀도·재현율이 맞바뀌는 것을 보세요', true);
+      E.big('평가 지표 고르기', '임계값 T='+s.thr.toFixed(2)+'에서 혼동행렬을 세면 TP '+cm.tp+', FP '+cm.fp+', FN '+cm.fn+', TN '+cm.tn+'이고, 정밀도 '+m.prec.toFixed(3)+'·재현율 '+m.rec.toFixed(3)+'·F1 '+m.f1.toFixed(3)+'입니다. 임계값 0.5 에서는 확률 '+BORDER_P47.toFixed(3)+'인 경계 사례까지 "고장"으로 잡아 재현율이 1.000이지만, 임계값을 0.65 이상으로 올리면 그 사례를 놓쳐 재현율이 0.500으로 뚝 떨어집니다 — <b>정밀도와 재현율은 임계값에 따라 맞바뀝니다.</b> ROC 곡선은 모든 임계값에서의 (위양성률, 재현율)을 이어 그린 것으로, 이 모델의 AUC(곡선 아래 넓이, 사다리꼴 적분)는 '+ROC47.auc.toFixed(3)+'입니다 — 임계값과 무관하게 순위 자체는 완벽하다는 뜻이지만, 그렇다고 <b>어떤 임계값을 골라도 결과가 같다는 뜻은 아닙니다</b>(위에서 본 재현율 급락이 그 증거). 고장을 놓치는 비용이 크다면 재현율을 우선해 임계값을 낮추는 것이 실무적으로 더 안전합니다.'); }
   },
 
   // ══════════ 3. 모델 두세 개 비교 ══════════
@@ -384,12 +409,13 @@
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code0=[
-        {t:'tree = DecisionTreeClassifier(max_depth=3)', hl:'DecisionTreeClassifier'},
-        {t:'tree.fit(X_train, y_train)', hl:'.fit('},
-        {t:'accuracy_score(y_test, tree.predict(X_test))', hl:'accuracy_score'}
+        {t:'tree = DecisionTreeClassifier(max_depth=3,', hl:'DecisionTreeClassifier'},
+        {t:'                             min_samples_leaf=3)', hl:'min_samples_leaf'},
+        {t:'tree.fit(X_tr, y_tr)', hl:'.fit('},
+        {t:'accuracy_score(y_val, tree.predict(X_val))', hl:'accuracy_score'}
       ];
       var code1=[
-        {t:'cross_val_score(model, X_train, y_train, cv=4)', hl:'cross_val_score'},
+        {t:'scores = cross_val_score(model, X_tr, y_tr, cv=4)', hl:'cross_val_score'},
         {t:'scores.mean(), scores.std()', hl:'.std()'}
       ];
       var code2=[
@@ -397,24 +423,28 @@
         {t:'# 표본이 작을수록 표준편차를 함께 봐야 한다', dim:true}
       ];
       var code=(s.step===0)?code0:(s.step===1?code1:code2);
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, s.step===0?'tree_test.py':(s.step===1?'cv.py':'compare.py'), s.step===2?null:(s.step===0?2:0));
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, s.step===0?'tree_test.py':(s.step===1?'cv.py':'compare.py'), s.step===2?null:(s.step===0?[2,3]:0));
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
       if(s.step===0){
         ctx.fillStyle=GLD; ctx.fillText('검증 정확도: 로지스틱 '+FINAL_PROBS_TEST47.filter(function(p,i){return (p>=0.5?1:0)===YTEST47[i];}).length+'/'+YTEST47.length+' = 1.000', W*0.04, ry);
         ctx.fillStyle=ORG; ctx.fillText('검증 정확도: 결정트리 '+(TREE_CM47.tp+TREE_CM47.tn)+'/'+YTEST47.length+' = '+((TREE_CM47.tp+TREE_CM47.tn)/YTEST47.length).toFixed(3), W*0.04, ry+22);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('트리는 진동 하나만 보고 나눠, 진동이 정상 범위인 고장 사례(idx7)를 놓칩니다', W*0.04, ry+44);
+        ctx.fillText('트리는 진동 하나만 보고 나눠, 진동이 정상 범위인 고장 사례(7번 행)를 놓칩니다', W*0.04, ry+44);
+        ctx.fillText('7번 행은 46.5에서 검증 8행에 일부러 넣은 경계 사례입니다', W*0.04, ry+62);
       } else if(s.step===1){
-        ctx.fillStyle=GLD; ctx.fillText('로지스틱 CV: '+CV_LOG47.map(function(v){return v.toFixed(2);}).join(', '), W*0.04, ry);
+        ctx.fillStyle=GLD; ctx.fillText('로지스틱 CV: '+CV_LOG47.map(function(v){return v.toFixed(3);}).join(', '), W*0.04, ry);
         ctx.fillStyle=GLD; ctx.fillText('  평균 '+meanA(CV_LOG47).toFixed(3)+' · 표준편차 '+stdA(CV_LOG47).toFixed(3), W*0.04, ry+18);
-        ctx.fillStyle=ORG; ctx.fillText('결정트리 CV: '+CV_TREE47.map(function(v){return v.toFixed(2);}).join(', '), W*0.04, ry+40);
+        ctx.fillStyle=ORG; ctx.fillText('결정트리 CV: '+CV_TREE47.map(function(v){return v.toFixed(3);}).join(', '), W*0.04, ry+40);
         ctx.fillStyle=ORG; ctx.fillText('  평균 '+meanA(CV_TREE47).toFixed(3)+' · 표준편차 '+stdA(CV_TREE47).toFixed(3), W*0.04, ry+58);
+        ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+        ctx.fillText('폴드 크기 '+FOLDS47.map(function(f){return f.length;}).join('·')+'행 → 한 건 틀리면 '+(FOLDS47[0].length-1)+'/'+FOLDS47[0].length+'='+((FOLDS47[0].length-1)/FOLDS47[0].length).toFixed(3), W*0.04, ry+78);
+        ctx.fillText(CV_LOG47.wrong.length? ('로지스틱이 틀린 행: '+CV_LOG47.wrong.map(function(i){ return i+'번('+(FAIL47[i]===1?'고장':'정상')+(HOURS_M47[i]==null?', 가동시간 결측→중앙값':'')+')'; }).join(', ')) : '로지스틱이 틀린 행 없음', W*0.04, ry+94);
       } else {
         ctx.fillStyle=TXT; ctx.fillText('검증 1회: 로지스틱 1.000 > 트리 '+((TREE_CM47.tp+TREE_CM47.tn)/YTEST47.length).toFixed(3), W*0.04, ry);
         ctx.fillStyle=TXT; ctx.fillText('CV 4회 평균: 트리 '+meanA(CV_TREE47).toFixed(3)+' ≥ 로지스틱 '+meanA(CV_LOG47).toFixed(3), W*0.04, ry+22);
         ctx.font='11px sans-serif'; ctx.fillStyle=RED;
-        ctx.fillText('순위가 평가 방식에 따라 실제로 뒤집힙니다 — 표본 4~8건짜리 단일 비교는 믿기 어렵습니다', W*0.04, ry+46);
+        ctx.fillText('순위가 평가 방식에 따라 뒤집힙니다 — 표본 8건짜리 단일 비교는 믿기 어렵습니다', W*0.04, ry+46);
       }
 
       var rx0=W*0.49, rx1=W*0.965, rTop=30;
@@ -440,36 +470,36 @@
             var xk=rx0+ai*230+vi*gw, hh=v*bh;
             ctx.fillStyle=ai===0?BLU:ORG; ctx.globalAlpha=0.85; ctx.fillRect(xk,by0+bh-hh,gw-6,hh); ctx.globalAlpha=1;
             ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT; ctx.textAlign='center';
-            ctx.fillText(v.toFixed(2), xk+(gw-6)/2, by0+bh-hh-6);
+            ctx.fillText(v.toFixed(3), xk+(gw-6)/2, by0+bh-hh-6);
           });
           ctx.font='11px sans-serif'; ctx.fillStyle=(ai===0?BLU:ORG); ctx.textAlign='left';
           ctx.fillText(ai===0?'로지스틱':'결정트리', rx0+ai*230, by0+bh+18);
         });
         // 평균±표준편차 오차막대 스타일 텍스트
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
-        ctx.fillText('평균 구간(로지스틱): ['+(meanA(CV_LOG47)-stdA(CV_LOG47)).toFixed(2)+', '+Math.min(1,meanA(CV_LOG47)+stdA(CV_LOG47)).toFixed(2)+']', rx0, by0+bh+38);
-        ctx.fillText('평균 구간(트리): ['+(meanA(CV_TREE47)-stdA(CV_TREE47)).toFixed(2)+', '+Math.min(1,meanA(CV_TREE47)+stdA(CV_TREE47)).toFixed(2)+']', rx0, by0+bh+54);
+        ctx.fillText('로지스틱 평균 ± 표준편차: '+meanA(CV_LOG47).toFixed(2)+' ± '+stdA(CV_LOG47).toFixed(2), rx0, by0+bh+38);
+        ctx.fillText('트리 평균 ± 표준편차: '+meanA(CV_TREE47).toFixed(2)+' ± '+stdA(CV_TREE47).toFixed(2), rx0, by0+bh+54);
       } else {
         ctx.font='12px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
         ctx.fillText('결론', rx0, rTop+4);
         var lines47=[
-          '· 검증셋 1회만 보면 로지스틱이 항상 이긴 것처럼 보임',
+          '· 검증 8행만 보면 로지스틱이 이김(경계 고장 7번 행 때문)',
           '· 교차검증 4회로 보면 트리 평균이 오히려 근소 우위',
-          '· 두 모델의 표준편차 구간이 겹쳐 "유의미한 차이"라',
-          '  단정하기 어려움',
+          '· 폴드는 훈련 자료를 공유하므로 서로 독립이 아니며,',
+          '  표준편차는 신뢰구간이 아니라 점수의 흩어짐입니다',
           '· 표본이 작을 때는 평균과 표준편차를 함께 보고 판단'
         ];
         lines47.forEach(function(t,ti){ ctx.font='11.5px sans-serif'; ctx.fillStyle=(ti===4)?GRN:TXT; ctx.fillText(t, rx0, rTop+30+ti*22); });
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (단일 검증 비교 → 교차검증 → 결론)', true);
-      E.big('모델 두세 개 비교', '같은 층화 분할에서 결정트리와 로지스틱 회귀를 실제로 학습시켜 검증셋(8건)으로 비교하면 로지스틱 1.000, 트리 '+((TREE_CM47.tp+TREE_CM47.tn)/YTEST47.length).toFixed(3)+'로 로지스틱이 이깁니다 — 트리는 진동 하나만으로 나누는 규칙이라 진동이 정상 범위인 고장 사례를 놓칩니다. 그런데 훈련셋 안에서 4겹 교차검증을 실제로 돌리면 로지스틱 평균 '+meanA(CV_LOG47).toFixed(3)+'(표준편차 '+stdA(CV_LOG47).toFixed(3)+') 대 트리 평균 '+meanA(CV_TREE47).toFixed(3)+'(표준편차 '+stdA(CV_TREE47).toFixed(3)+')로 <b>순위가 실제로 뒤집힙니다.</b> 두 모델의 표준편차 구간이 겹치는 것을 보면, 이 정도 표본(폴드당 7~9건)에서의 차이는 어느 한쪽이 확실히 낫다고 단정할 근거가 못 됩니다. ADP 실기에서는 검증셋 정확도 하나만 보고 "이 모델이 더 좋다"고 쓰기보다, 교차검증 평균과 표준편차를 함께 제시하고 표본 크기의 한계를 인정하는 서술이 더 높은 평가를 받습니다.'); }
+      E.big('모델 두세 개 비교', '46.5에서 정한 검증 8행에 결정트리와 로지스틱 회귀를 학습시켜 비교하면 로지스틱 1.000, 트리 '+((TREE_CM47.tp+TREE_CM47.tn)/YTEST47.length).toFixed(3)+'로 로지스틱이 이깁니다 — 트리는 진동 하나만으로 나누는 규칙이라 진동이 정상 범위인 고장 사례(7번 행)를 놓칩니다. 이 7번 행은 46.5에서 검증 8행에 일부러 넣은 경계 사례이므로, 이 차이는 우연이 아니라 그렇게 짜 둔 상황입니다. 훈련 32행 안에서 4겹 교차검증을 돌리면 로지스틱 평균 '+meanA(CV_LOG47).toFixed(3)+'(표준편차 '+stdA(CV_LOG47).toFixed(3)+') 대 트리 평균 '+meanA(CV_TREE47).toFixed(3)+'(표준편차 '+stdA(CV_TREE47).toFixed(3)+')로 <b>순위가 뒤집힙니다.</b> 폴드당 8행뿐이라 한 건이 점수를 크게 바꾸므로, 어느 한쪽이 확실히 낫다고 단정할 근거가 못 됩니다. 시험 답안에서는 검증 정확도 하나만 보고 "이 모델이 더 좋다"고 쓰기보다 교차검증 평균과 표준편차를 함께 제시하고 표본 크기의 한계를 쓰는 편이 안전합니다.'); }
   },
 
   // ══════════ 4. 결과 해석 — 왜 이런 예측인가 ══════════
   { id:'bda47_04',
     enter:function(E){ var self=this; self.s={dz:0};
-      E.controls('<div class="ctrl"><label>idx7 진동을 +σ만큼 올리면?</label><input type="range" id="b4704d" min="0" max="2" step="0.1" value="0"><output id="b4704do">0.0</output></div>');
+      E.controls('<div class="ctrl"><label>7번 행의 진동을 +σ만큼 올리면?</label><input type="range" id="b4704d" min="0" max="2" step="0.1" value="0"><output id="b4704do">0.0</output></div>');
       E.bind('#b4704d','input',function(e){ self.s.dz=+e.target.value; document.getElementById('b4704do').textContent=self.s.dz.toFixed(1); });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
@@ -503,22 +533,22 @@
       function predW(z){ var zz=FINAL_MODEL47.b; for(var j=0;j<z.length;j++) zz+=FINAL_MODEL47.w[j]*z[j]; return sigmoid(zz); }
       var baseP=predW(z7), newP=predW(z7b);
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
-      ctx.fillText('idx7: 진동은 정상 범위인데 실제로는 고장인 사례', rx0, rTop-8);
+      ctx.fillText('7번 행: 진동은 정상 범위인데 실제로는 고장인 사례', rx0, rTop-8);
       var gy=rTop+14, gw2=rx1-rx0, gh=26;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.strokeRect(rx0,gy,gw2,gh);
       ctx.fillStyle=RED; ctx.fillRect(rx0, gy, baseP*gw2, gh);
       ctx.fillStyle=GLD; ctx.globalAlpha=0.6; ctx.fillRect(rx0+baseP*gw2, gy, Math.max(0,(newP-baseP)*gw2), gh); ctx.globalAlpha=1;
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT; ctx.textAlign='left';
       ctx.fillText('기존 예측 확률 = '+baseP.toFixed(3), rx0, gy+gh+18);
-      ctx.fillStyle=GLD; ctx.fillText('진동 +'+s.dz.toFixed(1)+'σ 가정 시 = '+newP.toFixed(3), rx0, gy+gh+38);
+      ctx.fillStyle=GLD; ctx.fillText(s.dz===0 ? '진동을 그대로 두면 = '+newP.toFixed(3) : '진동 +'+s.dz.toFixed(1)+'σ 가정 시 = '+newP.toFixed(3), rx0, gy+gh+38);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('실제 진동값 '+VIB_IMP47[7].toFixed(2)+'mm/s, 정상군 평균 근처지만', rx0, gy+gh+62);
+      ctx.fillText('실제 진동값 '+VIB_IMP47[7].toFixed(2)+'mm/s, 정상군 평균 근처지만 (1σ = 훈련 진동의 표준편차 '+SG47[2].toFixed(2)+')', rx0, gy+gh+62);
       ctx.fillText('가동시간·온도·정비경과일이 이미 높아 회귀는 고장으로 판정했습니다', rx0, gy+gh+78);
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT;
       ctx.fillText('가동시간='+HOURS_IMP47[7]+'h  온도='+TEMP_IMP47[7]+'℃  정비경과='+MAINT47[7]+'일', rx0, gy+gh+100);
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 idx7의 진동값을 실제로 올려 예측 확률 변화를 보세요', true);
-      E.big('결과 해석 — 왜 이런 예측인가', '트리의 변수 중요도(지니 불순도 감소량)는 진동 한 변수에 100% 쏠려 있습니다 — 훈련 데이터를 진동 기준 한 번의 분할로 완벽히 나눌 수 있었기 때문입니다. 반면 로지스틱 회귀의 표준화 계수(입력이 이미 표준화되어 있어 계수 크기를 그대로 비교 가능)는 진동('+(Math.abs(FINAL_MODEL47.w[2])/sumAbsW*100).toFixed(0)+'%)이 가장 크지만 정비경과일·온도·가동시간에도 실제로 나눠져 있습니다. 이 차이가 실제로 드러나는 사례가 idx7입니다 — 진동은 정상 범위(mm/s)인데 가동시간·온도·정비경과일이 모두 높아, 트리(진동만 봄)는 이 사례를 놓치지만 회귀(여러 변수를 종합)는 확률 '+baseP.toFixed(3)+'로 정확히 고장으로 잡아냅니다. 만약 이 사례의 진동까지 +'+s.dz.toFixed(1)+'σ 더 높았다면 예측 확률은 '+newP.toFixed(3)+'까지 실제로 올라갑니다. <b>ADP 실기는 모델의 정확도보다 "왜 이렇게 예측했는가"를 설명하는 데 점수를 줍니다</b> — 변수 하나만 보고 판단하지 않는 이유를 구체적 사례로 보여주는 것이 좋은 답안입니다.'); }
+      E.tapHint(W/2, H*0.95, '슬라이더로 7번 행의 진동값을 올려 예측 확률 변화를 보세요', true);
+      E.big('결과 해석 — 왜 이런 예측인가', '트리의 변수 중요도(지니 불순도 감소량)는 진동 한 변수에 100% 쏠려 있습니다 — 훈련 데이터를 진동 기준 한 번의 분할로 완벽히 나눌 수 있었기 때문입니다. 반면 로지스틱 회귀의 표준화 계수(입력이 이미 표준화되어 있어 계수 크기를 그대로 비교 가능)는 진동('+(Math.abs(FINAL_MODEL47.w[2])/sumAbsW*100).toFixed(0)+'%)이 가장 크지만 정비경과일·온도·가동시간에도 나눠져 있습니다. 이 차이가 드러나는 사례가 7번 행입니다 — 진동은 정상 범위(mm/s)인데 가동시간·온도·정비경과일이 모두 높아, 트리(진동만 봄)는 이 사례를 놓치지만 회귀(여러 변수를 종합)는 확률 '+baseP.toFixed(3)+'로 고장 쪽에 놓습니다. 다만 이 값은 임계값 0.5를 간신히 넘는 경계 사례여서, 47.2에서 보았듯 임계값을 0.65로만 올려도 놓칩니다. '+(s.dz===0 ? '진동을 그대로 두면 확률은 '+newP.toFixed(3)+'입니다(1σ는 훈련 진동의 표준편차 '+SG47[2].toFixed(2)+'mm/s).' : '이 사례의 진동이 +'+s.dz.toFixed(1)+'σ 더 높았다면 확률은 '+baseP.toFixed(3)+'에서 '+newP.toFixed(3)+'로 올라갑니다(1σ는 훈련 진동의 표준편차 '+SG47[2].toFixed(2)+'mm/s).')+' 모델이 "왜 이렇게 예측했는가"를 구체적 사례로 설명하면 좋은 답안이 됩니다 — 변수 하나만 보고 판단하지 않는 이유를 보여 주는 것입니다.'); }
   },
 
   // ══════════ 5. 답안 작성과 시간 관리 ══════════
@@ -541,7 +571,7 @@
       ctx.fillStyle=RED; ctx.fillText('순서대로 씀(문제정의→...→한계) = '+chron.total.toFixed(1)+'점', W*0.04, ry);
       ctx.fillStyle=GRN; ctx.fillText('점수/분 순으로 씀(우선순위) = '+prio.total.toFixed(1)+'점', W*0.04, ry+22);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('총 배점 100점 · 총 필요시간 40분(46.1의 답안작성 예산)', W*0.04, ry+44);
+      ctx.fillText('가정 배점 100점 · 필요시간 40분(46.1 답안작성 구간의 안쪽 배분)', W*0.04, ry+44);
       ctx.fillText('우선순위 = 성능 → 한계 → 모델선택근거 → 문제정의 → 전처리근거 → 데이터요약', W*0.04, ry+64);
 
       var rx0=W*0.49, rx1=W*0.965, rTop=26;
@@ -571,8 +601,8 @@
         ctx.fillText(c.lab, xk+35, by1+bh2+16);
       });
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 남은 시간을 줄여 두 전략의 점수 차이가 실제로 벌어지는 것을 보세요', true);
-      E.big('답안 작성과 시간 관리', '분석 보고의 뼈대는 문제 정의(8점)→데이터 요약(15점)→전처리 근거(20점)→모델 선택 근거(20점)→성능(25점)→한계와 다음 단계(12점)이며 합계 100점, 필요 시간 합계 40분으로 46.1의 답안작성 예산과 같습니다. 항목마다 점수 대비 필요 시간(분당 점수)이 다른데, 성능(분당 3.13점)과 한계(분당 3.0점)는 효율이 높고 데이터 요약(분당 1.88점)은 상대적으로 낮습니다. 이 데이터에서 남은 시간이 '+s.remain+'분일 때, 문서 순서 그대로 위에서부터 쓰면 '+chron.total.toFixed(1)+'점을 건지지만, <b>분당 점수가 높은 항목부터</b> 쓰면 '+prio.total.toFixed(1)+'점을 건집니다. 시간이 40분 다 있으면 순서는 상관없지만, 시간이 부족할수록 이 차이는 실제로 벌어집니다 — 시험 종료가 다가올 때는 아직 안 쓴 항목 중 배점이 크고 짧게 쓸 수 있는 것부터(성능·한계·모델선택근거) 채우고, 길게 써야 하는 데이터 요약은 뒤로 미루는 것이 점수로 증명되는 전략입니다.'); }
+      E.tapHint(W/2, H*0.95, '슬라이더로 남은 시간을 줄여 두 전략의 점수 차이가 벌어지는 것을 보세요', true);
+      E.big('답안 작성과 시간 관리', '분석 보고의 뼈대는 문제 정의(8)→데이터 요약(15)→전처리 근거(20)→모델 선택 근거(20)→성능(25)→한계와 다음 단계(12)입니다. 이 숫자는 공식 채점 기준이 아니라 이 연습이 세운 가정 배점이며, 합계 100은 46.1에서 답안작성에 배정한 40분(전체의 12점 몫) 안에서의 상대 비중입니다. 항목마다 점수 대비 필요 시간(분당 점수)이 다른데, 성능(분당 3.13)과 한계(분당 3.0)는 효율이 높고 데이터 요약(분당 1.88)은 상대적으로 낮습니다. 남은 시간이 '+s.remain+'분일 때, 문서 순서 그대로 위에서부터 쓰면 '+chron.total.toFixed(1)+'점을 건지지만, <b>분당 점수가 높은 항목부터</b> 쓰면 '+prio.total.toFixed(1)+'점을 건집니다. 점수가 시간에 비례한다고 가정한 계산이므로 증명이 아니라 이 모형에서의 결과입니다. 시간이 40분 다 있으면 순서는 상관없지만, 시간이 부족할수록 이 차이는 벌어집니다 — 시험 종료가 다가올 때는 아직 안 쓴 항목 중 짧게 쓸 수 있고 비중이 큰 것(성능·한계·모델선택근거)부터 채우는 편이 유리합니다.'); }
   }
 
   ];

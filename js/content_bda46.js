@@ -94,36 +94,43 @@
     if(col==='PRESS') PRESS_M46[idx]=null;
   });
   var DROP_IDX46=[]; for(_i=0;_i<N46;_i++){ if(HOURS_M46[_i]==null||TEMP_M46[_i]==null||VIB_M46[_i]==null||PRESS_M46[_i]==null) DROP_IDX46.push(_i); }
-  // 중앙값·최빈값 대치(46.3에서 채택)로 만든 완결 데이터 — 46.4·46.5 및 47장이 이어받는 버전
-  var HOURS_MED46=median(HOURS_M46), TEMP_MED46=median(TEMP_M46), VIB_MED46=median(VIB_M46), PRESS_MED46=median(PRESS_M46);
+  // ── 검증 8행을 먼저 떼어 둔다(46.5에서 설명): 값을 채우고 바꾸는 기준(중앙값·평균·표준편차)은 훈련 32행에서만 구한다 ──
+  var FAIL_I46=[], NORM_I46=[]; for(_i=0;_i<N46;_i++){ if(FAIL46[_i]===1) FAIL_I46.push(_i); else NORM_I46.push(_i); }
+  var STRAT_TESTF46=[7,31]; // 경계 고장 2건(7번·31번)을 검증 행에 일부러 포함 — 47장에서 모델 비교가 어려워지는 모습을 보이기 위한 지정
+  var STRAT_TESTN46=[NORM_I46[2],NORM_I46[9],NORM_I46[15],NORM_I46[20],NORM_I46[24],NORM_I46[29]];
+  var STRAT_TEST46=STRAT_TESTF46.concat(STRAT_TESTN46).sort(function(a,b){return a-b;});
+  var STRAT_TRAIN46=[]; for(_i=0;_i<N46;_i++){ if(STRAT_TEST46.indexOf(_i)<0) STRAT_TRAIN46.push(_i); }
+  function trainOf46(a){ return STRAT_TRAIN46.map(function(i){ return a[i]; }); }
+  // 중앙값 대치(46.3에서 채택)로 만든 완결 데이터 — 46.4·46.5 및 47장이 이어받는 버전. 중앙값은 훈련 행의 관측값만으로 구한다
+  var HOURS_MED46=median(trainOf46(HOURS_M46)), TEMP_MED46=median(trainOf46(TEMP_M46)), VIB_MED46=median(trainOf46(VIB_M46)), PRESS_MED46=median(trainOf46(PRESS_M46));
   var HOURS_IMP46=HOURS_M46.map(function(v){ return v==null? Math.round(HOURS_MED46) : v; });
   var TEMP_IMP46=TEMP_M46.map(function(v){ return v==null? +TEMP_MED46.toFixed(1) : v; });
   var VIB_IMP46=VIB_M46.map(function(v){ return v==null? +VIB_MED46.toFixed(2) : v; });
   var PRESS_IMP46=PRESS_M46.map(function(v){ return v==null? +PRESS_MED46.toFixed(2) : v; });
 
   // ── IQR 이상값(진동, 46.3) ──
-  var VIB_IQR46=iqrBounds(VIB_M46);
+  var VIB_IQR46=iqrBounds(trainOf46(VIB_M46)); // 울타리도 훈련 32행의 사분위수로 구한다
   var VIB_OUT46=[]; for(_i=0;_i<N46;_i++){ if(VIB_M46[_i]!=null && (VIB_M46[_i]<VIB_IQR46.lo || VIB_M46[_i]>VIB_IQR46.hi)) VIB_OUT46.push(_i); }
   var VIB_OUT_FAIL46=VIB_OUT46.filter(function(i){ return FAIL46[i]===1; }).length;
   var FAIL_IDX46=FAIL46.map(function(f,i){ return f?i:-1; }).filter(function(i){ return i>=0; }); // 8건
 
   // ── 46.4 변환/인코딩 ──
-  var HOURS_SKEW46=skew(HOURS_IMP46), HOURS_LOGSKEW46=skew(HOURS_IMP46.map(Math.log));
-  var TEMP_MEAN46=mean(TEMP_IMP46), TEMP_STD46=std(TEMP_IMP46);
+  // 왜도는 scipy.stats.skew 기본값(표본 보정 없음), 표준편차는 StandardScaler 와 같이 n 으로 나눈 값. 모두 훈련 32행 기준
+  var HOURS_SKEW46=skew(trainOf46(HOURS_IMP46)), HOURS_LOGSKEW46=skew(trainOf46(HOURS_IMP46).map(Math.log));
+  var TEMP_MEAN46=mean(trainOf46(TEMP_IMP46)), TEMP_STD46=std(trainOf46(TEMP_IMP46));
   var SHIFT_CNT46=[0,0,0]; SHIFTI46.forEach(function(s){ SHIFT_CNT46[s]++; });
 
   // ── 46.5 분할: 층화 vs 무작위(고정) ──
-  var FAIL_I46=[], NORM_I46=[]; for(_i=0;_i<N46;_i++){ if(FAIL46[_i]===1) FAIL_I46.push(_i); else NORM_I46.push(_i); }
-  var STRAT_TESTF46=[7,31]; // IQR상 "이상값"으로 안 잡힌 경계 고장 2건을 검증셋에 포함(현실적 난이도)
-  var STRAT_TESTN46=[NORM_I46[2],NORM_I46[9],NORM_I46[15],NORM_I46[20],NORM_I46[24],NORM_I46[29]];
-  var STRAT_TEST46=STRAT_TESTF46.concat(STRAT_TESTN46).sort(function(a,b){return a-b;});
-  var STRAT_TRAIN46=[]; for(_i=0;_i<N46;_i++){ if(STRAT_TEST46.indexOf(_i)<0) STRAT_TRAIN46.push(_i); }
   function randSplit46(seed){
     var rng=LCG(seed), idx=[]; for(var i=0;i<N46;i++) idx.push(i);
     for(i=N46-1;i>0;i--){ var j=Math.floor(rng()*(i+1)); var t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
     return {test:idx.slice(0,8).sort(function(a,b){return a-b;}), train:idx.slice(8).sort(function(a,b){return a-b;})};
   }
-  var RAND_SPLIT46=randSplit46(222); // 우연히 클래스 비율이 크게 뒤틀리는 무작위 시드(실제로 여러 시드 중 확인)
+  var RAND_SPLIT46=randSplit46(222); // 무작위 분할이 극단으로 뒤틀리는 예(검증 고장 4건)를 보이려고 고른 고정 시드
+  // 검증 8행에 고장이 k건 뽑힐 확률(전체 40행·고장 8건, 초하분포) — 무작위 분할이 얼마나 자주 뒤틀리는지 가늠하는 실계산
+  function comb46(n,k){ var r=1; for(var i=1;i<=k;i++) r=r*(n-k+i)/i; return r; }
+  function hyper46(k){ return comb46(8,k)*comb46(32,8-k)/comb46(40,8); }
+  var P_VAL0_46=hyper46(0), P_VAL4P_46=[4,5,6,7,8].reduce(function(s,k){ return s+hyper46(k); },0);
 
   // ── 시간 배분 모형(46.1) — "이 모형이 정한 가정": 실제 채점 기준이 아니라 이 실습을 위한 가정 배점 ──
   var BUDGET46=[
@@ -163,17 +170,18 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:"base_min={..8구간..}; base_pt={..}", hl:'base_min'},
+        {t:"base_min={..8구간..}; base_pt={..}   # 가정", hl:'base_min'},
         {t:'ratio = min(1, 배정분/base_min[k])', hl:'min(1,'},
         {t:'score = sum(ratio[k]*base_pt[k] for k in base_min)', hl:'sum('}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'time_budget.py', 1);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'time_budget.py', 1);
       var R=achievedScore46(s.m);
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=GLD; ctx.fillText('총 240분 · 100점 — 모델링에 '+s.m+'분 배정', W*0.04, ry);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('모델링을 늘리면 나머지 구간(예비 제외)이 실제로 '+(R.scale*100).toFixed(0)+'%로 줄어듭니다', W*0.04, ry+20);
+      ctx.fillText(s.m>60 ? ('모델링을 늘린 만큼 나머지 구간(예비 제외)은 기준의 '+(R.scale*100).toFixed(0)+'%로 줄어듭니다')
+        : (s.m<60 ? ('나머지 구간은 기준의 '+(R.scale*100).toFixed(0)+'% 시간을 받지만 기준을 넘는 분은 점수가 되지 못합니다') : '기준 배분 그대로입니다'), W*0.04, ry+20);
 
       var by0=ry+44, bh=64;
       var bx0=W*0.04, bx1=W*0.44;
@@ -224,10 +232,12 @@
       ctx.fillStyle=(R.total>=95)?GRN:(R.total>=85?GLD:RED);
       ctx.fillText('획득 가능 점수 ≈ '+R.total.toFixed(1)+'점', rx0, scoreY);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('기준 배분(60분)에서 벗어나면 늘려도·줄여도 총점이 실제로 줄어듭니다', rx0, scoreY+18);
+      ctx.fillText(''+(Math.abs(R.total-BUDGET_TOTAL_PT46)<0.05 ? '기준 배분(60분)과 같은 점수 — ' : '기준 배분(60분) 대비 '+(R.total-BUDGET_TOTAL_PT46).toFixed(1)+'점 — ')+'점수가 시간에 비례한다고 가정한 모형입니다', rx0, scoreY+18);
+      ctx.fillText('실제 시험은 통계 40점 + 머신러닝 60점: 점수 비율대로 시간을 나누면 '+(240*0.4).toFixed(0)+'분 + '+(240*0.6).toFixed(0)+'분', rx0, scoreY+36);
+      ctx.fillText('이 8구간은 두 문제 각각의 안에서 단계별 시간을 나누는 연습용입니다', rx0, scoreY+54);
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 모델링 배정 시간을 바꿔 총점이 실제로 재계산되는 것을 보세요', true);
-      E.big('시간 배분 전략', '240분·100점의 실기시험입니다. 이 콘텐츠가 세운 가정 배점(공식 채점 기준이 아니라 이번 실습을 위한 모형입니다)으로 8개 구간에 기준 시간을 배정하면 탐색 15분·정제 20분·변환 20분·기준모델 15분·본모델링 60분·해석 40분·답안작성 40분·예비 30분, 합쳐서 정확히 240분·100점입니다. 모델링에 '+s.m+'분을 배정하면 예비를 뺀 나머지 구간이 실제로 '+(R.scale*100).toFixed(0)+'%로 줄어들고, 각 구간의 획득 가능 점수도 배정 시간에 비례해 줄어들어 총점은 '+R.total.toFixed(1)+'점이 됩니다 — 기준 배분(60분, 100점)에서 벗어나면 어느 방향이든 총점이 실제로 줄어드는 것을 슬라이더로 확인할 수 있습니다. 그리고 한 구간(모델링, '+perfectOne+'점)을 완벽히 끝내고 나머지를 통째로 포기하면 최대 '+perfectOne+'점이지만, 모든 구간을 고르게 70%만 채워도 '+allSeventy.toFixed(0)+'점입니다 — <b>완벽한 한 문제보다 모든 문제의 70%가 실제로 더 높은 점수</b>를 줍니다. 240분은 한 문제를 완성하기엔 넉넉해도 전 구간을 완성하기엔 빠듯한 시간입니다.'); }
+      E.tapHint(W/2, H*0.95, '슬라이더로 모델링 배정 시간을 바꿔 총점이 다시 계산되는 것을 보세요', true);
+      E.big('시간 배분 전략', '240분·100점의 실기시험입니다. 이 콘텐츠가 세운 가정 배점(공식 채점 기준이 아니라 이번 연습을 위한 모형입니다)으로 8개 구간에 기준 시간을 배정하면 탐색 15분·정제 20분·변환 20분·기준모델 15분·본모델링 60분·해석 40분·답안작성 40분·예비 30분, 합쳐서 정확히 240분·100점입니다. 실제 시험은 통계 분석 40점과 머신러닝 60점 두 부분이므로, 이 8구간은 그 각각의 안에서 단계별 시간을 어떻게 나눌지 연습하는 틀입니다(점수 비율대로 나누면 통계 96분·머신러닝 144분). 이 모형은 점수가 배정 시간에 비례하고 기준을 넘어서는 시간은 점수가 되지 못한다고 가정하므로, 기준 배분이 최대점인 것은 계산의 발견이 아니라 가정의 결과입니다 — 슬라이더로 확인할 것은 방향이 아니라 <b>크기</b>입니다. 모델링에 '+s.m+'분을 배정하면 총점은 '+R.total.toFixed(1)+'점으로 '+(Math.abs(BUDGET_TOTAL_PT46-R.total)<0.05?'기준 배분과 같습니다':'기준보다 '+(BUDGET_TOTAL_PT46-R.total).toFixed(1)+'점 낮아집니다')+'(모델링을 100분으로 늘리거나 30분으로 줄이면 각각 15점 안팎을 잃습니다). 그리고 한 구간(모델링, '+perfectOne+'점)을 완벽히 끝내고 나머지를 통째로 포기하면 최대 '+perfectOne+'점이지만, 모든 구간을 고르게 70%만 채워도 '+allSeventy.toFixed(0)+'점입니다 — <b>완벽한 한 구간보다 모든 구간의 70%가 더 높은 점수</b>를 줍니다.'); }
   },
 
   // ══════════ 2. 첫 10분 데이터 파악 ══════════
@@ -306,7 +316,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (shape → dtypes → 결측 → 클래스 비율)', true);
-      E.big('첫 10분 데이터 파악', '실기시험 시작 후 10분은 코드를 짜기 전에 이 데이터가 무엇인지부터 실제로 확인하는 시간입니다. df.shape는 ('+N46+', 7) — 설비 관측 '+N46+'건에 설명변수 6개와 목표 1개입니다. df.dtypes를 보면 수치형 5개(가동시간·온도·진동·압력·정비경과일)와 범주형 1개(교대조), 그리고 이진 목표(고장여부)로 구성됩니다. df.isna().sum()은 가동시간 2건·온도 1건·진동 1건·압력 1건, 합계 '+MISSING46.length+'건의 결측을 실제로 셉니다. 마지막으로 목표 변수의 비율을 보면 고장이 '+FAIL_IDX46.length+'건('+(FAIL_IDX46.length/N46*100).toFixed(0)+'%)뿐인 <b>불균형 데이터</b>입니다 — 이 사실 하나가 뒤에 나올 평가지표 선택(47.2)과 분할 방법(46.5)을 전부 좌우합니다. 이 네 가지를 확인하는 데 10분이면 충분하고, 이후의 모든 전처리·모델링 판단은 여기서 본 숫자에 근거해야 합니다.'); }
+      E.big('첫 10분 데이터 파악', '실기시험 시작 후 10분은 코드를 짜기 전에 이 데이터가 무엇인지부터 확인하는 시간입니다. df.shape는 ('+N46+', 7) — 설비 관측 '+N46+'건에 설명변수 6개와 목표 1개입니다. df.dtypes를 보면 수치형 5개(가동시간·온도·진동·압력·정비경과일)와 범주형 1개(교대조), 그리고 이진 목표(고장여부)로 구성됩니다. df.isna().sum()은 가동시간 2건·온도 1건·진동 1건·압력 1건, 합계 '+MISSING46.length+'건의 결측을 셉니다. 마지막으로 목표 변수의 비율을 보면 고장이 '+FAIL_IDX46.length+'건('+(FAIL_IDX46.length/N46*100).toFixed(0)+'%)뿐인 <b>불균형 데이터</b>입니다 — 이 사실 하나가 뒤에 나올 평가지표 선택(47.2)과 분할 방법(46.5)을 전부 좌우합니다. 이 네 가지를 확인하는 데 10분이면 충분하고, 이후의 모든 전처리·모델링 판단은 여기서 본 숫자에 근거해야 합니다.'); }
   },
 
   // ══════════ 3. 결측·이상값 처리 판단 ══════════
@@ -315,8 +325,9 @@
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code0=[
-        {t:'df.dropna()             # 행 삭제', hl:'.dropna()'},
-        {t:"df['가동시간'].fillna(df['가동시간'].median())", hl:'.fillna'}
+        {t:'X.dropna()               # 행 삭제', hl:'.dropna()'},
+        {t:"med = X_tr['가동시간'].median()", hl:'X_tr'},
+        {t:"X['가동시간'].fillna(med)  # 훈련 중앙값", hl:'.fillna'}
       ];
       var code1=[
         {t:'q1, q3 = df.진동.quantile([.25,.75])', hl:'.quantile'},
@@ -325,10 +336,10 @@
       ];
       var code2=[
         {t:'# 결측 → 대치, 이상값 → 원인부터 확인', dim:true},
-        {t:'df.fillna(df.median(numeric_only=True))', hl:'.fillna'}
+        {t:'X = X.fillna(X_tr.median(numeric_only=True))', hl:'X_tr'}
       ];
       var code=(s.step===0)?code0:(s.step===1?code1:code2);
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, s.step===0?'missing.py':(s.step===1?'outlier_iqr.py':'decision.py'), s.step===2?1:(s.step===0?1:2));
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, s.step===0?'missing.py':(s.step===1?'outlier_iqr.py':'decision.py'), s.step===2?1:(s.step===0?[1,2]:2));
       var ry=codeBot+18;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
       if(s.step===0){
@@ -337,9 +348,9 @@
         ctx.fillStyle=RED; ctx.fillText('삭제된 '+DROP_IDX46.length+'행 중 고장 사례 '+failInDrop+'건 — 안 그래도 적은 고장 표본이 더 준다', W*0.04, ry+20);
         ctx.fillStyle=GRN; ctx.fillText('대치(중앙값): '+N46+'행 그대로 유지, 정보 손실 없음', W*0.04, ry+42);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('가동시간 결측 대치값(중앙값) = '+Math.round(HOURS_MED46)+'시간', W*0.04, ry+64);
+        ctx.fillText('가동시간 결측 대치값 = 훈련 32행의 중앙값 '+Math.round(HOURS_MED46)+'시간', W*0.04, ry+64);
       } else if(s.step===1){
-        ctx.fillStyle=GLD; ctx.fillText('진동 IQR: Q1='+VIB_IQR46.q1.toFixed(2)+' Q3='+VIB_IQR46.q3.toFixed(2)+' → 상한 '+VIB_IQR46.hi.toFixed(2)+'mm/s', W*0.04, ry);
+        ctx.fillStyle=GLD; ctx.fillText('훈련 진동 IQR: Q1='+VIB_IQR46.q1.toFixed(2)+' Q3='+VIB_IQR46.q3.toFixed(2)+' → 상한 '+VIB_IQR46.hi.toFixed(2)+'mm/s', W*0.04, ry);
         ctx.fillStyle=RED; ctx.fillText('이상값 판정 '+VIB_OUT46.length+'건 — 그중 '+VIB_OUT_FAIL46+'건이 실제 고장 사례입니다', W*0.04, ry+22);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('전체 고장 '+FAIL_IDX46.length+'건 중 '+VIB_OUT_FAIL46+'건('+(VIB_OUT_FAIL46/FAIL_IDX46.length*100).toFixed(0)+'%)이 "이상값"입니다', W*0.04, ry+44);
@@ -349,6 +360,7 @@
         ctx.fillStyle=GRN; ctx.fillText('이상값(진동 급등) → 삭제하지 않고 원인(고장) 신호로 유지', W*0.04, ry+22);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('이상값 제거가 항상 옳지는 않습니다 — 먼저 "왜 극단적인가"를 확인해야 합니다', W*0.04, ry+44);
+        ctx.fillText('(이 연습 자료는 고장일 때 진동이 커지도록 만든 것이라 겹침이 깔끔합니다)', W*0.04, ry+62);
       }
 
       // 우측: 시각화
@@ -396,7 +408,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (결측 대치 vs 삭제 → 이상값 IQR 판정 → 최종 판단)', true);
-      E.big('결측·이상값 처리 판단', '결측을 dropna()로 지우면 '+N46+'행에서 '+DROP_IDX46.length+'행이 사라지고, 그중 1건은 고장 사례입니다 — 가뜩이나 적은 고장 표본을 시험 시작부터 깎아 먹는 선택입니다. 중앙값 대치는 행을 전부 보존합니다(가동시간 결측은 '+Math.round(HOURS_MED46)+'시간으로 채움). 이상값은 사분위범위 1.5배 규칙으로 실제 판정하면 진동 상한 '+VIB_IQR46.hi.toFixed(2)+'mm/s를 넘는 '+VIB_OUT46.length+'건이 잡히는데, <b>이 중 '+VIB_OUT_FAIL46+'건이 진짜 고장 사례</b>입니다(전체 고장 '+FAIL_IDX46.length+'건의 '+(VIB_OUT_FAIL46/FAIL_IDX46.length*100).toFixed(0)+'%). 통계 규칙만 기계적으로 적용해 이상값을 지우면 예측하려는 대상 그 자체를 지우는 셈입니다. <b>이상값 제거는 항상 옳은 선택이 아닙니다</b> — 먼저 그 값이 오류인지, 아니면 바로 우리가 찾으려는 신호인지부터 확인해야 합니다. 이번 데이터는 후자이므로 결측은 대치, 이상값은 유지로 판단합니다.'); }
+      E.big('결측·이상값 처리 판단', '이 장면에서 값을 채우고 울타리를 정하는 기준은 모두 <b>훈련 32행</b>입니다 — 나중 평가에 쓸 검증 8행을 따로 떼어 두고(어느 8행인지는 46.5에서 정합니다) 그 8행의 값이 섞이지 않게 하려는 것입니다. 결측을 dropna()로 지우면 '+N46+'행에서 '+DROP_IDX46.length+'행이 사라지고, 그중 1건은 고장 사례입니다 — 가뜩이나 적은 고장 표본을 시험 시작부터 깎아 먹는 선택입니다. 중앙값 대치는 행을 전부 보존하며, 가동시간 결측은 훈련 32행의 중앙값 '+Math.round(HOURS_MED46)+'시간으로 채웁니다. 이상값은 훈련 32행의 사분위범위 1.5배 규칙으로 판정하면 진동 상한 '+VIB_IQR46.hi.toFixed(2)+'mm/s를 넘는 '+VIB_OUT46.length+'건이 잡히는데, <b>이 중 '+VIB_OUT_FAIL46+'건이 진짜 고장 사례</b>입니다(전체 고장 '+FAIL_IDX46.length+'건의 '+(VIB_OUT_FAIL46/FAIL_IDX46.length*100).toFixed(0)+'%). 통계 규칙만 기계적으로 적용해 이상값을 지우면 예측하려는 대상 그 자체를 지우는 셈입니다. <b>이상값 제거는 항상 옳은 선택이 아닙니다</b> — 먼저 그 값이 오류인지, 아니면 바로 우리가 찾으려는 신호인지부터 확인해야 합니다. 이번 자료는 이상값이 모두 고장과 겹치므로 결측은 대치, 이상값은 유지로 판단합니다. 다만 이 겹침은 연습 자료가 고장일 때 진동이 커지도록 만들어진 데서 나온 것이고, 실제 설비 자료에서는 겹치는지부터 확인해야 합니다.'); }
   },
 
   // ══════════ 4. 변수 변환과 인코딩 ══════════
@@ -409,12 +421,13 @@
         {t:'               drop_first=True)', hl:'drop_first'}
       ];
       var code1=[
-        {t:"df['가동시간_log'] = np.log(df['가동시간'])", hl:'np.log'},
-        {t:'skew(원본), skew(로그)', dim:true}
+        {t:"X['가동시간_log'] = np.log(X['가동시간'])", hl:'np.log'},
+        {t:'skew(원본), skew(로그)  # scipy.stats.skew', dim:true}
       ];
       var code2=[
         {t:'scaler = StandardScaler()', hl:'StandardScaler'},
-        {t:"df['온도_z'] = scaler.fit_transform(df[['온도']])", hl:'fit_transform'}
+        {t:"scaler.fit(X_tr[['온도']])  # 훈련 행으로만", hl:'X_tr'},
+        {t:"X['온도_z'] = scaler.transform(X[['온도']])", hl:'transform'}
       ];
       var code=(s.step===0)?code0:(s.step===1?code1:code2);
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, s.step===0?'encode.py':(s.step===1?'log_transform.py':'standardize.py'), s.step===0?0:1);
@@ -426,11 +439,11 @@
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('범주형 1개 제거, 더미 2개(shift_B, shift_C) 추가 — A가 기준', W*0.04, ry+44);
       } else if(s.step===1){
-        ctx.fillStyle=GLD; ctx.fillText('가동시간 왜도: 원본 '+HOURS_SKEW46.toFixed(3)+' → 로그 '+HOURS_LOGSKEW46.toFixed(3), W*0.04, ry);
+        ctx.fillStyle=GLD; ctx.fillText('가동시간 왜도(훈련 32행): 원본 '+HOURS_SKEW46.toFixed(3)+' → 로그 '+HOURS_LOGSKEW46.toFixed(3), W*0.04, ry);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('0에 가까울수록 좌우 대칭 — 로그 변환으로 오른쪽 꼬리가 줄었습니다', W*0.04, ry+22);
       } else {
-        ctx.fillStyle=GLD; ctx.fillText('온도 평균='+TEMP_MEAN46.toFixed(2)+'  표준편차='+TEMP_STD46.toFixed(2), W*0.04, ry);
+        ctx.fillStyle=GLD; ctx.fillText('훈련 온도 평균='+TEMP_MEAN46.toFixed(2)+'  표준편차='+TEMP_STD46.toFixed(2)+' (n으로 나눔)', W*0.04, ry);
         ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
         for(var qi=0;qi<4;qi++){
           var raw=TEMP_IMP46[qi], z=(raw-TEMP_MEAN46)/TEMP_STD46;
@@ -457,7 +470,7 @@
           arr.forEach(function(v){ var b=Math.min(bins-1,Math.floor((v-mn)/w)); cnt[b]++; });
           return cnt;
         }
-        var hRaw=hist(HOURS_IMP46,7), hLog=hist(HOURS_IMP46.map(Math.log),7);
+        var hRaw=hist(trainOf46(HOURS_IMP46),7), hLog=hist(trainOf46(HOURS_IMP46).map(Math.log),7);
         var maxC=Math.max.apply(null,hRaw.concat(hLog));
         function drawHist(cnt,by0,label,col){
           var bw=(rx1-rx0)/cnt.length*0.8, gap=(rx1-rx0)/cnt.length;
@@ -482,7 +495,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (원-핫 인코딩 → 로그 변환 → 표준화)', true);
-      E.big('변수 변환과 인코딩', '범주형 교대조(A '+SHIFT_CNT46[0]+'건·B '+SHIFT_CNT46[1]+'건·C '+SHIFT_CNT46[2]+'건)를 get_dummies(drop_first=True)로 원-핫 인코딩하면 열이 6개에서 7개로 실제로 늘어납니다(범주형 1개 제거, 더미 2개 추가). 가동시간처럼 오른쪽으로 치우친 변수는 왜도(비대칭 정도)가 원본 '+HOURS_SKEW46.toFixed(3)+'인데, 로그 변환 후 '+HOURS_LOGSKEW46.toFixed(3)+'로 실제로 0에 더 가까워집니다 — 값이 큰 소수의 관측치가 회귀 같은 모델에 과도한 영향을 주는 것을 줄여줍니다. 마지막으로 온도처럼 단위가 있는 변수는 평균 '+TEMP_MEAN46.toFixed(1)+', 표준편차 '+TEMP_STD46.toFixed(1)+'로 표준화(z=(x−평균)/표준편차)하면 단위 없는 척도로 바뀌어, 서로 단위가 다른 변수를 같은 모델에 넣을 때(특히 로지스틱 회귀·거리 기반 모델) 공정하게 비교할 수 있습니다. 세 변환 모두 47장의 모델링에 그대로 쓰입니다.'); }
+      E.big('변수 변환과 인코딩', '범주형 교대조(A '+SHIFT_CNT46[0]+'건·B '+SHIFT_CNT46[1]+'건·C '+SHIFT_CNT46[2]+'건)를 get_dummies(drop_first=True)로 원-핫 인코딩하면 열이 6개에서 7개로 늘어납니다(범주형 1개 제거, 더미 2개 추가). 가동시간처럼 오른쪽으로 치우친 변수는 왜도(비대칭 정도, scipy.stats.skew 기본값)가 원본 '+HOURS_SKEW46.toFixed(3)+'인데, 로그 변환 후 '+HOURS_LOGSKEW46.toFixed(3)+'로 0에 더 가까워집니다 — 값이 큰 소수의 관측치가 회귀 같은 모델에 과도한 영향을 주는 것을 줄여줍니다. 마지막으로 온도처럼 단위가 있는 변수는 훈련 32행의 평균 '+TEMP_MEAN46.toFixed(1)+', 표준편차 '+TEMP_STD46.toFixed(1)+'로 표준화(z=(x−평균)/표준편차)하면 단위 없는 척도로 바뀌어, 서로 단위가 다른 변수를 같은 모델에 넣을 때(특히 로지스틱 회귀·거리 기반 모델) 공정하게 비교할 수 있습니다. 여기서 표준편차는 StandardScaler 와 같이 n 으로 나눈 값이며, pandas 의 .std() 는 n−1 로 나누므로 z 값이 조금 다릅니다. 평균과 표준편차는 훈련 행에서만 구해(fit) 검증 행에도 같은 값으로 적용(transform)합니다 — 47장의 모델링도 이 방식을 그대로 씁니다.'); }
   },
 
   // ══════════ 5. 훈련·검증 분할과 불균형 대응 ══════════
@@ -492,16 +505,14 @@
       E.bind('#b4605m','input',function(e){ self.s.mode=+e.target.value; document.getElementById('b4605mo').textContent=self.s.mode===0?'층화 분할':'무작위 분할'; });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var code0=[
-        {t:'train_test_split(X, y, test_size=0.2,', hl:'train_test_split'},
-        {t:'                 stratify=y, random_state=0)', hl:'stratify=y'}
+      var valI=(s.mode===0)?STRAT_TEST46:RAND_SPLIT46.test;
+      var code=[
+        {t:'val_idx = ['+valI.join(', ')+']', hl:'val_idx'},
+        {t:'X_val, y_val = X.loc[val_idx], y.loc[val_idx]', hl:'.loc'},
+        {t:'X_tr, y_tr = X.drop(val_idx), y.drop(val_idx)', hl:'.drop'},
+        {t:'y_val.sum(), y_tr.sum()   # 검증·훈련의 고장 수', hl:'.sum()'}
       ];
-      var code1=[
-        {t:'train_test_split(X, y, test_size=0.2,', hl:'train_test_split'},
-        {t:'                 random_state=222)  # stratify 없음', hl:'random_state=222'}
-      ];
-      var code=(s.mode===0)?code0:code1;
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, s.mode===0?'split_strat.py':'split_random.py', 1);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, s.mode===0?'split_strat.py':'split_random.py', 3);
       var trainI=(s.mode===0)?STRAT_TRAIN46:RAND_SPLIT46.train;
       var testI=(s.mode===0)?STRAT_TEST46:RAND_SPLIT46.test;
       var trF=trainI.filter(function(i){return FAIL46[i]===1;}).length;
@@ -515,6 +526,9 @@
       ctx.fillStyle=(s.mode===0)?GRN:RED;
       ctx.fillText('훈련 비율 '+(trF/trainI.length*100).toFixed(1)+'% · 검증 비율 '+(teF/testI.length*100).toFixed(1)+'%'
         +(s.mode===0?' — 기준과 비슷':' — 기준과 크게 다름'), W*0.04, ry+44);
+      ctx.fillStyle=DIM;
+      ctx.fillText(s.mode===0 ? '검증 8행 × 20% = 1.6 → 고장 2건(층화 분할이 맞추는 개수)' : ('무작위로 8행을 뽑을 때 고장 0건 '+(P_VAL0_46*100).toFixed(1)+'% · 4건 이상 '+(P_VAL4P_46*100).toFixed(1)+'%'), W*0.04, ry+64);
+      ctx.fillText(s.mode===0 ? '어느 2건이 들어갈지는 시드가 정합니다 — 이 연습은 번호로 지정' : '화면은 그중 극단적인 한 번을 고정해 보인 예입니다', W*0.04, ry+82);
 
       var rx0=W*0.49, rx1=W*0.965, rTop=30, bh=120, bw=90;
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
@@ -533,8 +547,8 @@
         ctx.fillText(b.lab, xk+bw/2, by0+bh+16);
       });
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 층화 ↔ 무작위 분할을 바꿔 고장 비율이 실제로 달라지는 것을 보세요', true);
-      E.big('훈련·검증 분할과 불균형 대응', '전체 데이터의 고장 비율은 '+(trueP*100).toFixed(1)+'%입니다(46.2에서 확인). <b>층화 분할</b>(stratify=y)로 나누면 훈련 '+STRAT_TRAIN46.length+'행(고장 '+STRAT_TRAIN46.filter(function(i){return FAIL46[i]===1;}).length+'건, '+(STRAT_TRAIN46.filter(function(i){return FAIL46[i]===1;}).length/STRAT_TRAIN46.length*100).toFixed(1)+'%)과 검증 '+STRAT_TEST46.length+'행(고장 '+STRAT_TEST46.filter(function(i){return FAIL46[i]===1;}).length+'건, '+(STRAT_TEST46.filter(function(i){return FAIL46[i]===1;}).length/STRAT_TEST46.length*100).toFixed(1)+'%)이 실제로 나오는데, 표본이 작아 정확히 '+(trueP*100).toFixed(0)+'%를 맞추진 못해도 기준과 가깝습니다. 반면 클래스를 고려하지 않은 <b>무작위 분할</b>은 실제로 훈련 고장 비율 '+(RAND_SPLIT46.train.filter(function(i){return FAIL46[i]===1;}).length/RAND_SPLIT46.train.length*100).toFixed(1)+'%, 검증 고장 비율 '+(RAND_SPLIT46.test.filter(function(i){return FAIL46[i]===1;}).length/RAND_SPLIT46.test.length*100).toFixed(1)+'%로 크게 뒤틀릴 수 있습니다 — 검증셋에 고장 사례가 우연히 몰리거나(과도하게 쉬운 평가) 거의 없어져(재현율을 잴 수 없음) 47장에서 볼 성능 지표 자체를 믿을 수 없게 됩니다. <b>불균형 데이터일수록 층화 분할이 필수</b>인 이유입니다. 이렇게 나눈 훈련·검증셋을 47장이 그대로 이어받습니다.'); }
+      E.tapHint(W/2, H*0.95, '슬라이더로 층화 ↔ 무작위 분할을 바꿔 고장 비율이 달라지는 것을 보세요', true);
+      E.big('훈련·검증 분할과 불균형 대응', '전체 데이터의 고장 비율은 '+(trueP*100).toFixed(1)+'%입니다(46.2에서 확인). <b>층화 분할</b>은 훈련·검증의 고장 비율을 전체와 비슷하게 맞추는 분할로, 검증 8행이면 고장이 '+(8*trueP).toFixed(1)+'건이어야 하니 2건으로 맞춥니다. 어느 2건이 들어갈지는 시드가 정하는데, 이 연습은 47장에서 쓸 검증 8행의 번호를 직접 지정했습니다 — 그 결과 훈련 '+STRAT_TRAIN46.length+'행(고장 '+STRAT_TRAIN46.filter(function(i){return FAIL46[i]===1;}).length+'건, '+(STRAT_TRAIN46.filter(function(i){return FAIL46[i]===1;}).length/STRAT_TRAIN46.length*100).toFixed(1)+'%)과 검증 '+STRAT_TEST46.length+'행(고장 '+STRAT_TEST46.filter(function(i){return FAIL46[i]===1;}).length+'건, '+(STRAT_TEST46.filter(function(i){return FAIL46[i]===1;}).length/STRAT_TEST46.length*100).toFixed(1)+'%)이 되어 표본이 작아 정확히 '+(trueP*100).toFixed(0)+'%는 아니어도 기준과 가깝습니다. 반면 클래스를 고려하지 않은 <b>무작위 분할</b>은 훈련 고장 비율 '+(RAND_SPLIT46.train.filter(function(i){return FAIL46[i]===1;}).length/RAND_SPLIT46.train.length*100).toFixed(1)+'%, 검증 고장 비율 '+(RAND_SPLIT46.test.filter(function(i){return FAIL46[i]===1;}).length/RAND_SPLIT46.test.length*100).toFixed(1)+'%로 크게 뒤틀릴 수 있습니다. 검증 8행에 고장이 0건 뽑힐 확률이 '+(P_VAL0_46*100).toFixed(1)+'%, 4건 이상 뽑힐 확률이 '+(P_VAL4P_46*100).toFixed(1)+'%이므로 극단은 흔하지는 않지만, 한 번 뒤틀리면 성능 지표 자체를 믿을 수 없게 됩니다(화면은 그중 한 번을 고정해 보인 것입니다). <b>불균형 데이터일수록 층화 분할이 필수</b>인 이유입니다. 이렇게 나눈 훈련·검증셋을 47장이 그대로 이어받습니다.'); }
   }
 
   ];

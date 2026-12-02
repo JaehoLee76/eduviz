@@ -3,8 +3,8 @@
    동작(behavior)만. 텍스트=content/bda49.json. 엔진 js/engine.js 공유. 색: BDA=로즈 마젠타 테마.
    골든룰: 체계도 장면(49_01~04)은 window.BdaMap으로 분류·명칭·정의를 구조로 보여줄 뿐 계산이 없다
    (js/bda_map.js 참고 — 계산 없는 체계도는 골든룰 위반이 아니다). 49_05는 화면의 모든 수(저장 용량 배수·
-   정보량 단위 전환 연도·혼잡시간대 개수·절약 시간·부서 커버리지 등)를 아래 고정 데이터로부터 이 파일
-   로드 시 실제 계산한다(하드코딩 금지). 가정이 필요한 수치(저장장치 가격 반감 주기, 정보량 증가율,
+   정보량 단위 전환 연도·혼잡시간대 개수·절약 시간·부서 커버리지 등)를 아래 고정 데이터로부터
+   실제 계산한다(하드코딩 금지). 가정이 필요한 수치(저장장치 가격 반감 주기, 정보량 증가율,
    교통·부서 모형의 세부값)는 전부 "이 모형이 정한 가정"으로 화면에 밝힌다. Math.random()/Date.now() 금지. */
 (function(){
   var ROSE='#ff7ab8', GRN='#7ee0b0', BLU='#7ab8ff', GLD='#ffd27a', DIM='#9b99a3', RED='#f0888a', TXT='#eadfe8', PUR='#c79dff', ORG='#ffb27a';
@@ -72,9 +72,9 @@
   // ══════════ 49.2 빅데이터 정의·배경·비유 ══════════
   var COLS49_02 = [
     { t:'누가 정의했나', c:ROSE, items:[
-      {t:'컨설팅 회사의 정의', s:'일반적인 DB 소프트웨어로 다루기 힘든 규모에 초점'},
-      {t:'조사·분석 기관의 정의', s:'대량 데이터에서 저렴하게 가치를 뽑는 차세대 기술·아키텍처에 초점'},
-      {t:'저술가의 정의', s:'작은 데이터로는 못 얻던 통찰을 뽑아 시장·정부·시민의 관계까지 바꾸는 일'}
+      {t:'컨설팅 회사(맥킨지)의 정의', s:'일반적인 DB 소프트웨어로 다루기 힘든 규모에 초점'},
+      {t:'조사·분석 기관(IDC)의 정의', s:'대량 데이터에서 저렴하게 가치를 뽑는 차세대 기술·아키텍처에 초점'},
+      {t:'저술가(마이어쇤베르거·쿠키어)의 정의', s:'작은 데이터로는 못 얻던 통찰을 뽑아 시장·정부·시민의 관계까지 바꾸는 일'}
     ]},
     { t:'왜 지금 나타났나', c:BLU, items:[
       {t:'산업계 — 고객 데이터 축적', s:'기업들이 오래 모아온 데이터가 거대한 가치를 만들 규모에 도달'},
@@ -99,7 +99,7 @@
     { t:'가치를 만드는 다섯 방식', c:ROSE, items:[
       {t:'투명성 제고', s:'숨어 있던 데이터를 관련 부서가 함께 보게 해 연구개발·관리 효율을 높임'},
       {t:'시뮬레이션으로 수요 포착', s:'가상으로 돌려 보고 주요 변수를 미리 찾아 경쟁력을 키움'},
-      {t:'고객 세분화', s:'무리별로 나눠 맞춤 서비스를 제공 — 40장 군집분석이 이 갈래'},
+      {t:'고객 세분화', s:'라벨 없이 무리별로 나눠 맞춤 서비스를 제공 — 40장 군집분석이 이 갈래'},
       {t:'알고리즘 의사결정', s:'사람의 판단을 알고리즘이 보조하거나 대신함'},
       {t:'비즈니스 모델 혁신', s:'제품·서비스 자체를 새로 설계하는 데까지 나아감'}
     ]},
@@ -112,14 +112,14 @@
     ]},
     { t:'기본 테크닉 일곱 가지', c:GLD, items:[
       {t:'연관규칙학습', s:'"이걸 사면 저것도 사는가?" — 41장에서 실제로 계산'},
-      {t:'유형분석', s:'"이 사용자는 어떤 집단에 속하는가?" — 분류 트리(25장)와 같은 갈래'},
+      {t:'유형분석', s:'"이 사용자는 정해 둔 집단 중 어디인가?" — 분류 트리(25장)와 같은 갈래'},
       {t:'유전 알고리즘', s:'"어떤 조합이 최적인가?" — 자연선택 방식으로 점진적으로 진화시켜 찾음(우리 트랙 미수록)'},
-      {t:'기계학습', s:'"다음엔 무엇을 원할까?" — 9~31장 예측 모델링 전체가 이 갈래'},
+      {t:'기계학습', s:'"다음엔 무엇을 원할까?" — 8~31장 예측 모델링 전체가 이 갈래'},
       {t:'회귀분석', s:'"무엇이 무엇에 영향을 주는가?" — 8장에서 실제로 계산'},
       {t:'감정분석', s:'"이 의견은 긍정인가 부정인가?" — 43장 텍스트 마이닝에서 실제로 계산'},
       {t:'소셜네트워크분석', s:'"이 사람은 몇 다리 건너 연결되는가?" — 44장에서 실제로 계산'}
     ]},
-    { t:'프라이버시를 지키는 세 권고', c:PUR, items:[
+    { t:'프라이버시를 지키는 세 권고(미국 FTC)', c:PUR, items:[
       {t:'설계 단계부터 보호', s:'상품을 만들 때부터 프라이버시 보호 방안을 넣음'},
       {t:'선택권 간소화', s:'소비자가 정보 공유 여부를 쉽게 고를 수 있게 함'},
       {t:'투명성 강화', s:'수집된 정보의 내용을 공개하고 접근권을 줌'}
@@ -175,7 +175,7 @@
   // (b) ZB·EB 단위로 본 정보량 증가 추이 — 이 모형의 가정: 전세계 정보량이 해마다 40%씩 증가
   var INFO_START49 = 1;            // 가정: 기준 시점 전세계 디지털 정보량(EB)
   var INFO_GROWTH49 = 1.4;         // 가정: 연간 성장 배수
-  var INFO_YEARS49 = [0,1,2,3,4,5,6,7,8,9,10];
+  var INFO_YEARS49 = []; for(var _y=0;_y<=24;_y++) INFO_YEARS49.push(_y);
   var INFO_EB49 = INFO_YEARS49.map(function(y){ return INFO_START49*Math.pow(INFO_GROWTH49, y); });
   var INFO_ZB_YEAR49 = (function(){ for(var i=0;i<INFO_EB49.length;i++){ if(INFO_EB49[i]>=1000) return INFO_YEARS49[i]; } return -1; })();
 
@@ -185,10 +185,15 @@
   var TRAFFIC_PEAK_H49 = (function(){ var bi=0; for(var i=1;i<24;i++){ if(TRAFFIC49[i]>TRAFFIC49[bi]) bi=i; } return bi; })();
   var GOV_THRESH49 = TRAFFIC_MEAN49*1.3;                                   // 가정: 평균의 1.3배를 넘으면 혼잡 시간대
   var GOV_ALERT_H49 = TRAFFIC49.filter(function(v){ return v>GOV_THRESH49; }).length;
-  var SPEED_PEAK49 = 18, SPEED_OFF49 = 45, TRIP_KM49 = 10;                  // 가정: 혼잡·평시 평균속도(km/h)·기준 이동거리(km)
-  var TIME_SAVED_MIN49 = (TRIP_KM49/SPEED_PEAK49 - TRIP_KM49/SPEED_OFF49)*60; // 개인이 혼잡시간을 피해 아끼는 분
-  var BIZ_TRIPS49 = 500;                                                    // 가정: 이 경로를 매일 오가는 이용자 수
-  var BIZ_SAVED_H49 = TIME_SAVED_MIN49*BIZ_TRIPS49/60;
+  var SPEED_PEAK49 = 18, SPEED_OFF49 = 45, TRIP_KM49 = 10;                  // 가정: 가장 막힐 때·가장 한산할 때의 평균속도(km/h), 기준 이동거리(km)
+  var NAV_SHARE49 = 0.10;                                                   // 가정: 혼잡 시간대 운전자 중 우회 추천을 따르는 비율
+  var TRAFFIC_MIN49 = Math.min.apply(null,TRAFFIC49), TRAFFIC_MAX49 = Math.max.apply(null,TRAFFIC49);
+  function speed49(v){ return SPEED_OFF49-(SPEED_OFF49-SPEED_PEAK49)*(v-TRAFFIC_MIN49)/(TRAFFIC_MAX49-TRAFFIC_MIN49); } // 가정: 통행량에 비례해 속도가 45→18km/h로 선형 감소
+  function tripMin49(v){ return TRIP_KM49/speed49(v)*60; }
+  function gain49(v){ return tripMin49(v)-tripMin49(TRAFFIC_MIN49); }       // 그 시각 대신 가장 한산한 시각에 가면 아끼는 분
+  var TIME_SAVED_MIN49 = gain49(TRAFFIC_MAX49);                              // 개인: 가장 막히는 시각 → 가장 한산한 시각
+  var CONG_TRIPS49 = TRAFFIC49.filter(function(v){ return v>GOV_THRESH49; }).reduce(function(s,v){return s+v;},0);
+  var BIZ_SAVED_H49 = TRAFFIC49.filter(function(v){ return v>GOV_THRESH49; }).reduce(function(s,v){ return s+v*NAV_SHARE49*gain49(v)/60; },0); // 기업: 혼잡 시간대 통행 중 일부가 우회
 
   // (d) 일차적 분석 vs 가치기반 분석 — 6개 부서 모형(고정 가정값)
   var DEPTS49 = ['마케팅','물류','품질관리','고객센터','재무','전략기획'];
@@ -210,8 +215,8 @@
     if(ylab){ ctx.save(); ctx.translate(px0-24,(pTop+pBot)/2); ctx.rotate(-Math.PI/2); ctx.fillText(ylab,0,0); ctx.restore(); }
   }
 
-  var PANEL_TITLE49 = ['moore_storage.py','info_volume.py','traffic_stakeholders.py','primary_vs_value.py'];
-  var PANEL_HEAD49 = ['무어의 법칙과 저장장치 가격', 'ZB·EB로 본 정보량 증가', '기업·정부·개인, 같은 데이터 다른 효과', '일차적 분석 vs 가치기반 분석'];
+  var PANEL_TITLE49 = ['storage_price.py','info_volume.py','traffic_stakeholders.py','primary_vs_value.py'];
+  var PANEL_HEAD49 = ['저장장치 가격은 얼마나 빨리 떨어졌나', 'ZB·EB로 본 정보량 증가', '기업·정부·개인, 같은 데이터 다른 효과', '일차적 분석 vs 가치기반 분석'];
 
   var scenes = [
 
@@ -225,10 +230,11 @@
 
   bdaMapScene('bda49_03', COLS49_03, '빅데이터의 가치, 활용, 지켜야 할 선',
     '33장의 위기 요인 다음, 이번엔 가치를 만드는 방식·실제 활용·기법·보호 권고를 짚습니다',
-    '테크닉 7가지 중 5가지는 우리 트랙 다른 장에서 실제로 돌려 봤습니다'),
+    (function(){ var it=COLS49_03[2].items, cov=it.filter(function(x){ return /\d+(~\d+)?장/.test(x.s); }), miss=it.filter(function(x){ return !/\d+(~\d+)?장/.test(x.s); });
+      return '테크닉 '+it.length+'가지 중 '+cov.length+'가지는 우리 트랙의 다른 장에서 다뤘고, 없는 것은 '+miss.map(function(x){return x.t;}).join('·')+'뿐입니다'; })()),
 
   bdaMapScene('bda49_04', COLS49_04, '데이터에서 통찰로 — 전략과 인문학',
-    '거의 다루지 않았던 3장(전략 인사이트) 전체를 한 화면에 모읍니다',
+    '33장의 데이터 사이언스 다음, 이번엔 전략 인사이트 영역 전체를 한 화면에 모읍니다',
     '데이터가 있어도 통찰로 이어지지 않으면 싸이월드처럼 됩니다'),
 
   { id:'bda49_05',
@@ -247,6 +253,7 @@
         ctx.fillStyle=GLD; ctx.fillText('30년 뒤 같은 예산으로 살 수 있는 용량 = '+MOORE_CAP49[MOORE_CAP49.length-1].toFixed(1)+'배', W*0.04, codeBot+22);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('가정: 기준가 '+MOORE_START49.toLocaleString()+'원/GB, 18개월마다 반값 (모형의 가정값)', W*0.04, codeBot+42);
+        ctx.fillText('30년 뒤 가격 = '+MOORE_PRICE49[MOORE_PRICE49.length-1].toFixed(2)+'원/GB (기준가의 1/'+MOORE_CAP49[MOORE_CAP49.length-1].toFixed(0)+')', W*0.04, codeBot+60);
 
         var px0=W*0.49, px1=W*0.965, pTop=30, pBot=234;
         frame49(ctx,px0,px1,pTop,pBot,'경과 연수','같은 예산의 저장 배수(log)');
@@ -263,7 +270,7 @@
         });
 
         E.tapHint(0,0,'▶ 탭 = 다음 계산(4개 중 1/4)', false);
-        E.big(PANEL_HEAD49[p], '저장 비용은 무어의 법칙과 비슷한(혹은 더 빠른) 속도로 떨어졌습니다. "18개월마다 절반"이라는 이 모형의 가정으로 실제 계산하면, 같은 예산으로 살 수 있는 저장 용량은 5년마다 대략 10배씩 불어나 30년 뒤에는 처음의 '+MOORE_CAP49[MOORE_CAP49.length-1].toFixed(0)+'배에 이릅니다. 저장 비용이 이렇게 무너졌기 때문에 "일단 다 모아 두고 나중에 분석하자"는 빅데이터의 전제 자체가 경제적으로 가능해졌습니다.');
+        E.big(PANEL_HEAD49[p], '저장장치 가격이 "18개월마다 절반"으로 떨어진다는 가정으로 계산하면, 같은 예산으로 살 수 있는 저장 용량은 5년마다 대략 10배씩 불어나 30년 뒤에는 처음의 '+MOORE_CAP49[MOORE_CAP49.length-1].toFixed(0)+'배에 이릅니다(GB당 '+MOORE_START49.toLocaleString()+'원에서 '+MOORE_PRICE49[MOORE_PRICE49.length-1].toFixed(2)+'원으로). 반도체 집적도가 약 2년마다 두 배가 된다는 무어의 법칙과 닮은 기하급수적 흐름이지만, 무어의 법칙은 집적도에 대한 관찰이고 이 화면의 18개월·반값은 저장장치 가격에 두는 가정이어서 서로 다른 것입니다. 저장 비용이 이렇게 무너졌기 때문에 "일단 다 모아 두고 나중에 분석하자"는 빅데이터의 전제 자체가 경제적으로 가능해졌습니다.');
       } else if(p===1){
         var code2=[
           '# 가정: 전세계 디지털 정보량이 해마다 40%씩 증가',
@@ -272,7 +279,8 @@
         ];
         var codeBot2=codePanel(E, W*0.04, 12, W*0.42, code2, PANEL_TITLE49[p], 1);
         ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
-        ctx.fillStyle=GLD; ctx.fillText((INFO_ZB_YEAR49>=0? (INFO_ZB_YEAR49+'년 차에 1ZB(=1000EB)를 처음 넘습니다') : '10년 안에는 1ZB를 넘지 않습니다'), W*0.04, codeBot2+22);
+        ctx.fillStyle=GLD; ctx.fillText((INFO_ZB_YEAR49>=0? (INFO_ZB_YEAR49+'년 차에 1ZB(=1000EB)를 처음 넘습니다') : (INFO_YEARS49[INFO_YEARS49.length-1]+'년 안에는 1ZB를 넘지 않습니다')), W*0.04, codeBot2+22);
+        ctx.font='11px sans-serif'; ctx.fillStyle=BLU; ctx.fillText('10년 차 = '+INFO_EB49[10].toFixed(1)+'EB (기준 시점의 '+INFO_EB49[10].toFixed(0)+'배)', W*0.04, codeBot2+62);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('가정: 기준 시점 '+INFO_START49+'EB, 연 40% 증가 (모형의 가정값 — 실제 공표치 아님)', W*0.04, codeBot2+42);
 
@@ -289,22 +297,28 @@
         INFO_EB49.forEach(function(v,i){ var x=bx2(i),y=by2(v); if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); });
         ctx.stroke();
         INFO_EB49.forEach(function(v,i){ ctx.fillStyle=(INFO_YEARS49[i]===INFO_ZB_YEAR49)?RED:GRN; ctx.beginPath(); ctx.arc(bx2(i),by2(v),(INFO_YEARS49[i]===INFO_ZB_YEAR49)?4.2:2.6,0,7); ctx.fill();
-          if(i%2===0){ ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='center'; ctx.fillText(INFO_YEARS49[i]+'년', bx2(i), pBot+15); }
+          if(i%4===0){ ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='center'; ctx.fillText(INFO_YEARS49[i]+'년', bx2(i), pBot+15); }
         });
 
         E.tapHint(0,0,'▶ 탭 = 다음 계산(4개 중 2/4)', false);
-        E.big(PANEL_HEAD49[p], '연 40% 증가라는 이 모형의 가정으로 실제 계산해 보면, 기준 시점 1EB(엑사바이트)이던 정보량이 '+(INFO_ZB_YEAR49>=0?INFO_ZB_YEAR49:'10')+'년 차에 1000EB, 즉 1ZB(제타바이트)를 넘습니다. 처음엔 EB 단위로도 충분했던 정보량이 10년이 채 지나기 전에 자릿수를 하나 더 올려 ZB 단위로 옮겨가야 할 만큼 가파르게 불어난다는 뜻입니다 — 이것이 "빅"데이터라는 말이 과장이 아닌 이유입니다.');
+        E.big(PANEL_HEAD49[p], '연 40% 증가라는 가정으로 계산해 보면, 기준 시점 1EB(엑사바이트)이던 정보량은 10년 차에 '+INFO_EB49[10].toFixed(1)+'EB(기준의 '+INFO_EB49[10].toFixed(0)+'배)이고 '+(INFO_ZB_YEAR49>=0?INFO_ZB_YEAR49+'년 차':'아직')+'에 1000EB, 즉 1ZB(제타바이트)를 넘습니다. 단위를 EB에서 ZB로 한 단계 올려야 하는 시점은 가정한 증가율에 따라 달라지지만, 같은 비율로 계속 늘어나면 어느 시점에는 반드시 자릿수가 바뀝니다 — 이것이 "빅"데이터라는 말이 과장이 아닌 이유입니다.');
       } else if(p===2){
         var code3=[
-          'v[h] = round(50 + 40*sin((h-8)*pi/12))  # 24시간 통행량',
-          'gov_alert = count(v[h] > mean(v)*1.3)    # 정부: 혼잡 시간대 수',
-          'saved_min = 10/18*60 - 10/45*60          # 개인: 우회로 아낀 분'
+          '# m = v.mean(); speed(v): 통행량 많을수록 45→18km/h',
+          'v[h] = round(50 + 40*sin((h-8)*pi/12))',
+          'gov = [h for h in range(24) if v[h] > 1.3*m]',
+          't = lambda x: 10/speed(x)*60   # 10km 이동, 분',
+          'gain = lambda x: t(x) - t(v.min())',
+          'person = gain(v.max())',
+          'biz = sum(v[h]*0.1*gain(v[h]) for h in gov)/60'
         ];
-        var codeBot3=codePanel(E, W*0.04, 12, W*0.42, code3, PANEL_TITLE49[p], [0,1,2]);
+        var codeBot3=codePanel(E, W*0.04, 12, W*0.44, code3, PANEL_TITLE49[p], [1,2,5,6]);
         ctx.textAlign='left'; ctx.font='11.5px ui-monospace,Menlo,monospace';
-        ctx.fillStyle=GRN; ctx.fillText('기업: 우회 추천으로 하루 총 '+BIZ_SAVED_H49.toFixed(1)+'시간 절약(이용자 '+BIZ_TRIPS49+'명 가정)', W*0.04, codeBot3+20);
+        ctx.fillStyle=GRN; ctx.fillText('기업: 혼잡 시간대 통행 '+CONG_TRIPS49+'대 중 '+Math.round(NAV_SHARE49*100)+'%가 우회 → 하루 '+BIZ_SAVED_H49.toFixed(1)+'시간 절약', W*0.04, codeBot3+20);
         ctx.fillStyle=BLU; ctx.fillText('정부: 평균의 1.3배 넘는 혼잡 시간대 '+GOV_ALERT_H49+'개('+TRAFFIC_PEAK_H49+'시가 최고점)', W*0.04, codeBot3+38);
-        ctx.fillStyle=GLD; ctx.fillText('개인: 혼잡시간을 피하면 10km 이동에 '+TIME_SAVED_MIN49.toFixed(1)+'분 절약', W*0.04, codeBot3+56);
+        ctx.fillStyle=GLD; ctx.fillText('개인: 가장 막히는 시각 대신 가장 한산한 시각에 가면 '+TRIP_KM49+'km에 '+TIME_SAVED_MIN49.toFixed(1)+'분 절약', W*0.04, codeBot3+56);
+        ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+        ctx.fillText('가정: 이동 '+TRIP_KM49+'km · 평균속도 '+SPEED_PEAK49+'~'+SPEED_OFF49+'km/h(통행량이 많을수록 느림) · 우회 이용 '+Math.round(NAV_SHARE49*100)+'%', W*0.04, codeBot3+76);
 
         var px0=W*0.49, px1=W*0.965, pTop=30, pBot=224, bw=(px1-px0)/24;
         frame49(ctx,px0,px1,pTop,pBot,'시각(0~23시)','통행량(대/시)');
@@ -317,7 +331,7 @@
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left'; ctx.fillText('정부 임계선(평균×1.3)', px0+4, thY-5);
 
         E.tapHint(0,0,'▶ 탭 = 다음 계산(4개 중 3/4)', false);
-        E.big(PANEL_HEAD49[p], '같은 교차로의 24시간 통행량 하나로, 세 주체는 서로 다른 숫자를 뽑아냅니다. 기업(내비게이션 서비스)은 혼잡시간 우회를 추천해 이용자 '+BIZ_TRIPS49+'명 기준 하루 '+BIZ_SAVED_H49.toFixed(1)+'시간을 아껴 경쟁력을 높이고(혁신·생산성), 정부는 평균의 1.3배를 넘는 시간대를 실제로 세어 '+GOV_ALERT_H49+'개의 관리 대상 구간을 찾아내며(환경 탐색·상황 분석), 개인은 그 데이터를 보고 혼잡시간을 피해 10km 이동에 '+TIME_SAVED_MIN49.toFixed(1)+'분을 아낍니다. 데이터는 하나지만 그 데이터가 만드는 효과는 보는 주체에 따라 완전히 다른 숫자로 갈립니다.');
+        E.big(PANEL_HEAD49[p], '같은 교차로의 24시간 통행량 하나로, 세 주체는 서로 다른 숫자를 뽑아냅니다. 기업(내비게이션 서비스)은 혼잡 시간대 통행 '+CONG_TRIPS49+'대 중 '+Math.round(NAV_SHARE49*100)+'%에게 우회를 추천해 하루 '+BIZ_SAVED_H49.toFixed(1)+'시간을 아껴 경쟁력을 높이고(혁신·생산성), 정부는 평균의 1.3배를 넘는 시간대를 세어 '+GOV_ALERT_H49+'개의 관리 대상 구간을 찾아내며(환경 탐색·상황 분석), 개인은 통행량이 가장 많은 시각 대신 가장 한산한 시각에 출발해 '+TRIP_KM49+'km 이동에 '+TIME_SAVED_MIN49.toFixed(1)+'분을 아낍니다(통행량에 따라 평균속도가 '+SPEED_PEAK49+'~'+SPEED_OFF49+'km/h로 달라진다는 가정). 데이터는 하나지만 그 데이터가 만드는 효과는 보는 주체에 따라 완전히 다른 숫자로 갈립니다.');
       } else {
         var code4=[
           'primary = impact[물류, 품질관리]      # 부서 2곳',
@@ -348,7 +362,7 @@
         ctx.fillStyle=RED; ctx.fillText('■일차적(해당 부서만)', px0+120, pTop-14);
 
         E.tapHint(0,0,'▶ 탭 = 처음으로(4개 중 4/4)', false);
-        E.big(PANEL_HEAD49[p], '같은 회사 6개 부서를 놓고 두 분석을 실제로 대비합니다. 일차적 분석은 물류·품질관리 두 부서에만 닿지만 그 두 부서 안에서는 평균 '+PRIMARY_AVG49.toFixed(1)+'%라는 큰 개선을 냅니다(전체 대비 부서 비중 '+Math.round(PRIMARY_COVER49*100)+'%). 가치기반 분석은 부서당 평균 개선율('+VALUE_AVG49.toFixed(1)+'%)은 더 작지만 전 부서('+Math.round(VALUE_COVER49*100)+'%)에 걸쳐 있어, 회사 전체로 더한 개선의 합('+VALUE_SUM49+')이 일차적 분석의 합('+PRIMARY_SUM49+')보다 큽니다 — 좁고 깊은 분석과 넓고 얕은(그러나 총합은 더 큰) 분석의 차이입니다.');
+        E.big(PANEL_HEAD49[p], '같은 회사 6개 부서를 놓고 두 분석을 대비합니다. 일차적 분석은 물류·품질관리 두 부서에만 닿지만 그 두 부서 안에서는 평균 '+PRIMARY_AVG49.toFixed(1)+'%라는 큰 개선을 냅니다(전체 대비 부서 비중 '+Math.round(PRIMARY_COVER49*100)+'%). 가치기반 분석은 부서당 평균 개선율('+VALUE_AVG49.toFixed(1)+'%)은 더 작지만 전 부서('+Math.round(VALUE_COVER49*100)+'%)에 걸쳐 있어, 회사 전체로 더한 개선의 합('+VALUE_SUM49+')이 일차적 분석의 합('+PRIMARY_SUM49+')보다 큽니다 — 좁고 깊은 분석과 넓고 얕은(그러나 총합은 더 큰) 분석의 차이입니다.');
       }
     }
   }
