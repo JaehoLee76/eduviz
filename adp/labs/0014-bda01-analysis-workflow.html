@@ -113,6 +113,12 @@ math{font-size:1.25rem;color:var(--ink)}
 .cyc .ar{color:var(--soft)}
 .card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
 @media(max-width:560px){.tools{grid-template-columns:repeat(2,1fr)}}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
 </style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
 try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 </head><body><div class="wrap">
@@ -120,50 +126,74 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 기초 · 분석 환경과 네 걸음</span></nav>
 
 <p class="eyebrow">빅데이터 분석 1장 · 문서형 실험실</p>
-<h1>데이터를 받으면 무엇부터 하나 — 분석의 네 걸음<small>같은 학생 점수표 한 장으로 끝까지 갑니다. 빈 칸을 보고 → 네 걸음에 이름을 붙이고 → 표를 훑고 → 빈 칸을 다루고 → 결과를 다시 똑같이 얻게 하고 → 모르는 함수를 문서로 읽고 → 물음으로 돌아옵니다.</small></h1>
+<h1>데이터를 받으면 무엇부터 하나 — 분석의 네 걸음<small>같은 학생 점수표 한 장으로 끝까지 갑니다. 빈 칸을 보고 → 분석의 네 걸음에 이름을 붙이고 → 표를 훑고 → 빈 칸을 다루고 → 결과를 다시 똑같이 얻게 하고 → 모르는 함수를 문서로 읽고 → 물음으로 돌아옵니다.</small></h1>
 
 <div class="prob">
-  <b>[문제]</b> 학급 학생 <span class="qv-n"></span>명의 점수표 <code>scores.csv</code>(이름·나이·점수·도시)를 받았습니다. 동료에게 이 학급 점수의 <b>평균과 흩어진 정도</b>를 전하려 합니다.
+  <b>[문제]</b> 학년 전체의 점수를 짐작하려고 학생 <span class="qv-n"></span>명을 뽑아, 그 점수표 <code>scores.csv</code>(이름·나이·점수·도시)를 받았습니다. 학년 전체를 <b>모집단 (population)</b>, 그중 뽑은 <span class="qv-n"></span>명을 <b>표본 (sample)</b>이라 부릅니다. 동료에게 이 표본 점수의 <b>평균과 흩어진 정도</b>를 전하려 합니다.
   <ol>
     <li>숫자를 내기 전에 이 파일에서 무엇을 먼저 확인해야 하는지 쓰고, 확인한 결과를 보고하세요.</li>
-    <li>점수의 평균과 표준편차를 소수 둘째 자리까지 보고하세요. 몇 명으로 계산했는지도 함께 쓰세요.</li>
+    <li>점수의 평균과 표준편차(흩어진 정도, §1 에서 풀어 줍니다)를 소수 둘째 자리까지 보고하세요. 몇 명으로 계산했는지도 함께 쓰세요.</li>
     <li>동료가 같은 코드를 돌려도 같은 숫자가 나오게 하려면 무엇을 고정해야 하는지 쓰세요.</li>
   </ol>
-  <p style="font-size:.92rem"><code>csv</code> 는 쉼표로 칸을 나눈 글 파일입니다. 표 한 줄이 학생 한 명입니다. 점수가 적히지 않은 칸이 있을 수 있습니다. 이 편을 읽기 위해 필요한 것은 평균·표준편차(0007)와 파이썬의 변수·리스트·함수를 한 번 써 본 정도입니다.</p>
+  <p style="font-size:.92rem"><code>csv</code> 는 쉼표로 칸을 나눈 글 파일입니다. 표 한 줄이 학생 한 명이고, 점수가 적히지 않은 칸은 쉼표 사이가 비어 있습니다(예: <code class="qv-csvex"></code>). 이 편은 첫 편이라 앞서 배울 것이 없습니다. 평균이 무엇인지(값을 모두 더해 개수로 나눈 것), 파이썬의 변수(값을 담아 두는 이름표)·함수 호출을 한 번 써 본 정도면 됩니다. 표준편차·표본·시드 같은 낱말은 이 편에서 처음 만듭니다.</p>
   <div class="fbrow"><button class="fb" id="togTb" type="button">점수표 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (scores.csv)</button></div>
   <div class="dtab" id="dtabBox" style="display:none"><table id="dataTb"></table></div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 아래의 모든 숫자는 이 표에서 나온 것입니다. 답안은 Python 으로 씁니다.</div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 묶음</b> — 나오는 자리에서 하나씩 설명합니다.
+<div class="terms"><b>직접 돌려 보려면</b>
   <ol>
-    <li>결측값 (missing value, NaN) — §1</li>
-    <li>수집·정제·분석·전달, 라이브러리 (library) — §2</li>
+    <li>위 <b>내려받기</b> 단추로 <code>scores.csv</code> 를 받아, 코드를 돌릴 폴더에 둡니다(코드와 같은 폴더).</li>
+    <li>코드는 두 곳 중 편한 곳에서 돌립니다. 하나는 글 파일 <code>analysis.py</code> 에 붙여 터미널에서 <code>python analysis.py</code> 로 돌리는 방법, 다른 하나는 주피터 노트북(Jupyter Notebook, 칸 단위로 코드를 돌리는 도구)의 칸에 붙여 실행하는 방법입니다.</li>
+    <li>표 도구 <b>pandas</b> 는 처음 한 번 <code>pip install pandas</code> 로 설치합니다(<code>pip</code> 는 파이썬 라이브러리, 곧 남이 만들어 둔 기능 묶음을 설치하는 명령). 가상환경을 쓰는 방법은 §5 에서 다루니, 지금은 바로 설치해도 됩니다. §2 의 그림 코드는 <b>matplotlib</b> 도 필요하며 <code>pip install matplotlib</code> 로 설치합니다. §8 의 답안 코드는 pandas 만 있으면 됩니다.</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 여섯 묶음</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수(<code>dropna</code>·<code>groupby</code> 등)와 기호는 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>모집단 (population)·표본 (sample) — 문제</li>
+    <li>결측값 (missing value, NaN)·표준편차 (standard deviation) — §1</li>
+    <li>수집·정제·분석·전달, 라이브러리 (library), 변수 (variable), 제곱합 (sum of squares), 자유도 (degrees of freedom) — §2</li>
     <li>데이터프레임 (DataFrame), 자료형 (dtype) — §3</li>
     <li>시드 (seed), 재현 가능성 (reproducibility), 가상환경 (virtual environment) — §5</li>
-    <li>시그니처 (signature), 독스트링 (docstring) — §6</li>
+    <li>시그니처 (signature), 독스트링 (docstring), None, f-string — §6</li>
   </ol>
-  <div class="note">미리 알고 있어야 하는 것은 평균·표준편차(0007), 그리고 표준편차를 n−1 로 나누는 까닭의 큰 줄기(0008)입니다.</div>
+  <div class="note">이 장의 범위를 넘는 것은 그 자리에서 어느 장에서 다루는지 가리킵니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 각 절이 분석의 네 걸음(<b>수집·정제·분석·전달</b>, §2 에서 풀어 줍니다) 중 어디에 드는지 표시했습니다. §7 은 네 걸음을 한 바퀴 돌고 다시 질문으로 돌아오는 바깥 고리입니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>걸음 (걸침)</th></tr>
+    <tr><td>§1 막힘</td><td class="l">빈 칸이 있는 표에서 평균을 내도 되는지 묻기</td><td>이름을 붙이기 전의 물음</td></tr>
+    <tr><td>§2 이름</td><td class="l">네 걸음과 맡은 도구, 요약 코드</td><td>수집·정제·분석·전달 전부</td></tr>
+    <tr><td>§3 훑기</td><td class="l">수집으로 읽어 들인 표를 처음 살피기(계산 전)</td><td><b>정제</b> — 첫 일</td></tr>
+    <tr><td>§4 정제</td><td class="l">빈 두 칸을 어떻게 할지 정하기</td><td><b>정제</b> — 본 일</td></tr>
+    <tr><td>§5 재현</td><td class="l">난수와 도구 버전을 고정해 같은 숫자 얻기</td><td><b>분석</b>(시드) · <b>전 걸음</b>(환경·버전 고정)</td></tr>
+    <tr><td>§6 문서</td><td class="l">모르는 함수의 설명 읽기, 예시는 보고할 숫자의 자릿수를 정하는 round</td><td><b>전 걸음</b>(함수 읽기) · 예시 round 는 <b>전달</b></td></tr>
+    <tr><td>§7 착지</td><td class="l">물음으로 돌아와 한 바퀴 돌기</td><td>바깥 고리(순환)</td></tr>
+    <tr><td>§8 답안</td><td class="l">코드와 출력, 요점</td><td>네 걸음 전부</td></tr>
+  </table></div>
 </div>
 
 <div class="solban">여기서부터 위 점수표를 이용한 풀이입니다 (§1→§7 = 답안 흐름)</div>
 
 <h2><span class="step">1</span>막힘 — 파일을 받았습니다, 평균부터 내도 될까요?</h2>
-<p style="font-size:.94rem">가장 먼저 떠오르는 일은 점수 열의 평균을 내는 것입니다. 그런데 표를 펼쳐 보면 점수 칸 <span class="qv-n"></span>개 중 <span class="qv-miss"></span>개(도윤·지우)가 비어 있습니다. 이렇게 값이 적히지 않은 칸을 <b>결측값 (missing value)</b>이라 하고, 파이썬의 표 도구는 이를 <code>NaN</code>(not a number, "숫자가 아님")이라 적습니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 비어 있는 두 학생의 점수가 각각 x점이었다고 가정하고 x 를 움직여 보세요. 1) <span class="qv-n"></span>명 평균이 어디까지 움직이는지 2) 흩어진 정도(표준편차)도 같이 움직이는지 3) x 가 얼마일 때 빈 줄을 뺀 <span class="qv-nc"></span>명의 평균(점선)과 같아지는지 보세요.</div>
+<p style="font-size:.94rem">가장 먼저 떠오르는 일은 점수 열의 평균을 내는 것입니다. 그런데 표를 펼쳐 보면 점수 칸 <span class="qv-n"></span>개 중 <span class="qv-miss"></span>개(도윤·지우)가 비어 있습니다. 이렇게 값이 적히지 않은 칸을 <b>결측값 (missing value)</b>이라 하고, 파이썬의 표 도구는 이를 <code>NaN</code>(not a number, "숫자가 아님")이라 적습니다. 파일 속에서 쉼표 사이가 빈 글자인 칸을 pandas 가 읽어 <code>NaN</code> 으로 바꿔 주는 것입니다. 또 하나, <b>표준편차 (standard deviation)</b>는 점수가 평균에서 얼마나 흩어져 있는지를 하나의 수로 나타낸 것입니다. 클수록 점수가 넓게 퍼져 있습니다(식은 §2 에서 만듭니다).</p>
+<div class="read"><b>무엇을 볼지</b> — 비어 있는 두 학생(도윤·지우)의 점수가 각각 x점이었다고 가정하고 x 를 움직여 보세요. 1) <span class="qv-n"></span>명 평균이 어디까지 움직이는지 2) 흩어진 정도(표준편차)도 같이 움직이는지 3) x 가 얼마일 때 빈 줄을 뺀 <span class="qv-nc"></span>명의 평균(점선)과 같아지는지 보세요.</div>
+<p id="p1sum" style="font-size:.9rem;color:var(--soft)"></p>
 <div class="lab">
   <div class="labtitle">빈 두 칸을 x점으로 가정하고 다시 계산한 모습</div>
   <canvas id="cvStrip1" height="150"></canvas>
   <div class="legend">
     <span><span class="dot" style="background:var(--grand)"></span>점수가 적힌 학생</span>
-    <span><span class="dot ring" style="border-color:var(--warn)"></span>빈 칸을 x점으로 가정한 두 학생</span>
+    <span><span class="dot ring" style="border-color:var(--warn)"></span>빈 칸을 x점으로 가정한 두 학생(같은 점수라 한 점에 겹치므로 위아래로 갈라 그림)</span>
   </div>
   <div class="ctrl"><label for="sX1">빈 칸의 가정 점수 x</label><input id="sX1" type="range" min="0" max="100" step="0.5" value="50"><output id="oX1"></output></div>
   <div class="cmdrow"><button class="fb" type="button" data-x="0">x = 0 점</button><button class="fb" type="button" data-x="mean">x = 적힌 점수의 평균</button><button class="fb" type="button" data-x="100">x = 100 점</button></div>
   <div class="readout" id="ro1"></div>
 </div>
 <p id="p1a" style="font-size:.94rem"></p>
-<p style="font-size:.94rem"><b>막힘.</b> 빈 두 칸이 얼마였는지 모르는 한, 평균은 한 값이 아니라 범위입니다. 그런데 파이썬의 <code>mean()</code> 은 이런 고민 없이 한 값을 돌려줍니다. 빈 칸을 말없이 빼고 <span class="qv-nc"></span>명으로 계산하기 때문입니다. 편하지만 "빼고 계산했다"는 사실은 숫자에 적히지 않습니다. 그래서 숫자를 내기 전에 표가 어떻게 생겼는지, 빈 칸이 어디에 몇 개 있는지를 <b>먼저 읽어야</b> 합니다. 읽기, 다듬기, 계산하기, 전하기를 어떤 순서로 하는지에는 이름이 있습니다. 다음 절에서 붙입니다.</p>
+<p style="font-size:.94rem"><b>막힘.</b> 빈 두 칸이 얼마였는지 모르는 한, 평균은 한 값이 아니라 범위입니다. 그런데 파이썬의 <code>mean()</code> 은 이런 고민 없이 한 값을 돌려줍니다. 빈 칸을 말없이 빼고 <span class="qv-nc"></span>명으로 계산하기 때문입니다. 편하지만 "빼고 계산했다"는 사실은 숫자에 적히지 않습니다. 그래서 숫자를 내기 전에 표가 어떻게 생겼는지, 빈 칸이 어디에 몇 개 있는지를 <b>먼저 읽어야</b> 합니다. 빈 칸을 읽었다고 범위가 한 값으로 줄어드는 것은 아닙니다. 어떤 가정으로 한 값을 골랐는지를 숫자와 함께 적는 것이 이 막힘의 풀이입니다(§4). 읽기, 다듬기, 계산하기, 전하기를 어떤 순서로 하는지에는 이름이 있습니다. 다음 절에서 붙입니다.</p>
 
 <div class="qna" data-label="mean() 은 왜 빈 칸을 말없이 빼나요?" data-q="pandas 의 mean() 은 왜 빈 칸을 말없이 빼나요? 경고라도 해 주면 안 되나요?">
   <p>pandas 는 평균·표준편차 같은 요약 함수에서 빈 칸을 기본으로 건너뜁니다(<code>skipna=True</code>가 기본값). 분석 현장에서는 빈 칸이 흔해서, 빈 칸이 하나만 있어도 결과가 전부 <code>NaN</code> 이 되면 오히려 쓰기 어렵다는 판단입니다.</p>
@@ -171,12 +201,12 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 </div>
 
 <h2><span class="step">2</span>이름 — 분석의 네 걸음과 그 자리의 도구</h2>
-<p style="font-size:.94rem">§1 의 막힘은 "읽고 다듬는 일"을 건너뛰어 생긴 것입니다. 분석은 거의 언제나 같은 네 걸음으로 이어집니다.</p>
+<p style="font-size:.94rem">§1 의 막힘은 "읽고 다듬는 일"을 건너뛰어 생긴 것입니다. 분석은 거의 언제나 같은 네 걸음으로 이어집니다. 수집은 파일을 읽어 들이는 일이고, 훑기(§3)는 들인 표를 처음 살피는 정제의 첫 일입니다. 이 네 걸음이 한 바퀴 안의 작업이고, §7 에서 이 바퀴가 질문으로 다시 이어지는 바깥 고리를 봅니다.</p>
 <div class="terms">
-  <b>수집 (collect)</b> — 자료를 읽어 들입니다. <b>정제 (clean)</b> — 빈 칸·잘못 적힌 값을 다듬습니다. <b>분석 (analyze)</b> — 수를 계산해 패턴을 찾습니다. <b>전달 (communicate)</b> — 결과를 사람이 알아보게 보여 줍니다.<br>
-  이 걸음마다 파이썬에는 맡은 <b>라이브러리 (library)</b>, 곧 남이 만들어 둔 기능 묶음이 있습니다. <b>pandas</b> 는 표를 읽고 다듬고 요약합니다. <b>NumPy</b> 는 숫자 계산의 바닥이어서 pandas 가 그 위에서 계산합니다. <b>scikit-learn</b> 은 패턴을 학습하는 모델을 맡습니다(이 편에서는 쓰지 않습니다). <b>matplotlib</b> 은 그림을 그립니다.
+  <b>수집 (collect)</b> — 자료를 읽어 들입니다. <b>정제 (clean)</b> — 빈 칸·잘못 적힌 값을 다듬습니다. <b>분석 (analyze)</b> — 수를 계산해 패턴을 찾습니다. <b>전달 (communicate)</b> — 결과를 사람에게 내보내는 일 전체입니다. 막대 그림으로 보여 주는 것도, 보고서에 숫자를 몇 자리로 적을지 정하는 것도(§6) 전달에 듭니다.<br>
+  이 걸음마다 파이썬에는 맡은 <b>라이브러리 (library)</b>, 곧 남이 만들어 둔 기능 묶음이 있습니다. <b>pandas</b> 는 표를 읽고 다듬고 요약합니다. <b>NumPy</b> 는 숫자 계산의 바닥이어서 pandas 가 안에서 불러 쓰며 계산합니다(아래 코드에 NumPy 줄이 없는 까닭입니다). <b>scikit-learn</b> 은 패턴을 학습하는 모델을 맡습니다(이 편에서는 쓰지 않습니다). <b>matplotlib</b> 은 그림을 그립니다.
 </div>
-<div class="read"><b>무엇을 볼지</b> — 네 걸음을 차례로 눌러 보세요. 1) 점수 개수가 언제 <span class="qv-n"></span>에서 <span class="qv-nc"></span>로 줄어드는지 2) 평균과 표준편차가 어느 걸음에서 처음 나오는지 3) 그 걸음마다 줄이 켜지는 코드가 무엇인지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 네 걸음을 차례로 눌러 보세요. 1) 점수 개수가 언제 <span class="qv-n"></span>에서 <span class="qv-nc"></span>로 줄어드는지 2) 평균과 표준편차가 어느 걸음에서 처음 나오는지 3) 그 걸음마다 줄이 켜지는 코드가 무엇인지 보세요. 표를 계산 전에 읽는 훑기(§3)는 정제의 첫 일이라 이 요약 코드에서는 생략했습니다.</div>
 <div class="lab">
   <div class="labtitle">같은 점수 열이 네 걸음을 지나는 모습</div>
   <div class="cmdrow" id="stepBtns"></div>
@@ -186,66 +216,86 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <canvas id="cvBar2" height="180" style="display:none"></canvas>
   <div class="readout" id="ro2"></div>
 </div>
-<p style="font-size:.94rem">코드의 <code>df</code> 는 읽어 온 표를 담아 두는 변수 이름입니다(이 그릇의 정식 이름은 §3 에서 붙입니다). 분석 걸음에서 쓴 표준편차는 식으로 쓰면 아래와 같습니다.</p>
+<p style="font-size:.94rem">코드는 줄마다 이렇게 읽습니다. <b>변수 (variable)</b>는 값을 담아 두는 이름표이고, <code>=</code> 는 오른쪽 값을 왼쪽 이름표에 담으라는 뜻입니다.</p>
+<dl class="cr">
+  <dt>import pandas as pd</dt><dd>pandas 라이브러리를 불러와 <code>pd</code> 라는 짧은 이름으로 씁니다. <code>matplotlib.pyplot as plt</code> 도 같습니다.</dd>
+  <dt>df = pd.read_csv("scores.csv")</dt><dd>파일을 읽어 표로 만들고 <code>df</code> 에 담습니다(이 표의 정식 이름은 §3 에서 붙입니다).</dd>
+  <dt>s = df["score"].dropna()</dt><dd><code>df["score"]</code> 는 표에서 score 열 하나를 꺼냅니다. <code>.dropna()</code> 는 빈 칸(NaN)인 칸을 뺍니다(drop NaN). 남은 점수를 <code>s</code> 에 담습니다.</dd>
+  <dt>s.mean(), s.std()</dt><dd>평균과 표준편차(아래 식)를 구합니다.</dd>
+  <dt>plt.bar(range(len(s)), s)</dt><dd><code>len(s)</code> 는 점수의 개수, <code>range(...)</code> 는 0 부터 개수 직전까지의 번호입니다. 번호마다 점수 높이의 막대 하나를 그립니다.</dd>
+</dl>
+<p style="font-size:.94rem">분석 걸음에서 쓴 표준편차는 식으로 쓰면 아래와 같습니다.</p>
 <div class="eq">
   <span class="eqlab">표본표준편차 — pandas 의 <code>std()</code> 가 쓰는 식</span>
   <math display="block"><mi>s</mi><mo>=</mo><msqrt><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt></math>
   <span class="note" id="eqNote"></span>
 </div>
+<p style="font-size:.94rem"><b>식 읽는 법.</b> <b>s</b> 는 표준편차, <b>n</b> 은 점수의 개수입니다. <math><msub><mi>x</mi><mi>i</mi></msub></math> 는 <b>i 번째 점수</b>로, i 는 몇 번째인지 가리키는 번호(1 부터 n 까지)입니다. <math><mover><mi>x</mi><mo>¯</mo></mover></math>("엑스 바")는 점수의 평균입니다. 그러니 <math><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></math> 는 i 번째 점수가 평균에서 벗어난 거리입니다. 이것을 제곱하고, <b>∑</b>(시그마, "오른쪽을 전부 더하라")로 i=1 부터 n 까지 더한 것이 <b>제곱합 (sum of squares)</b> 으로, 이 점수에서는 <b><span class="qv-ss"></span></b> 입니다. 제곱합을 <b>n−1</b> 로 나눈 것의 제곱근이 표준편차입니다.</p>
 
 <div class="qna" data-label="왜 n 이 아니라 n−1 로 나누나요?" data-q="표준편차는 왜 개수 n 이 아니라 n−1 로 나누나요?">
-  <p>점수 <span class="qv-nc"></span>개로 두 식을 모두 계산하면 n−1 로 나눈 값은 <b><span class="qv-sd"></span></b>, n 으로 나눈 값은 <b><span class="qv-sdp"></span></b> 입니다. 어느 쪽이 "표준편차"냐는 질문이 아니라, 우리가 가진 점수가 학급 전체인지 일부 표본인지에 따른 선택입니다. 표본의 평균은 표본 점수들에 가장 가깝게 잡히기 때문에, n 으로 나누면 전체의 흩어짐을 작게 어림하게 됩니다. n−1 은 이를 바로잡은 값이고, pandas 의 <code>std()</code> 는 이쪽을 씁니다(NumPy 의 <code>np.std()</code> 는 기본이 n 이니 주의하세요).</p>
+  <p>점수 <span class="qv-nc"></span>개로 두 식을 모두 계산하면 n−1 로 나눈 값은 <b><span class="qv-sd"></span></b>, n 으로 나눈 값은 <b><span class="qv-sdp"></span></b> 입니다. 어느 쪽이 맞는지는 가진 점수가 <b>학년 전체(모집단)</b>인지 <b>그 일부(표본)</b>인지에 달려 있습니다. 이 점수표는 학년에서 뽑은 표본이므로 n−1 을 씁니다.</p>
+  <p>이유는 이렇습니다. 흩어진 정도는 "평균에서 얼마나 떨어져 있나"로 재는데, 우리는 학년 전체의 평균을 모르니 <b>표본의 평균</b>으로 대신 잽니다. 그런데 표본의 평균은 바로 그 표본의 점수들 한가운데에 놓이므로, 표본 점수와의 거리가 학년 전체의 평균과의 거리보다 늘 짧거나 같습니다. 그래서 n 으로 나누면 학년 전체의 흩어짐을 실제보다 작게 어림하게 되고, n−1 로 나누면 그 손해를 메웁니다. 표본에서 평균을 한 번 만들어 썼으니 "자유롭게 움직일 수 있는 점수"가 하나 줄었다고 말하며, 이 개수를 <b>자유도 (degrees of freedom)</b>라 부릅니다. 예를 들어 평균이 80 이어야 하는 점수 세 개 중 둘을 정하면 셋째는 저절로 정해집니다. 자유도는 3 − 1 = 2 입니다.</p>
+  <p>도구마다 기본이 다릅니다. pandas 의 <code>std()</code> 는 n−1 이고, NumPy 의 <code>np.std()</code> 는 기본이 n 입니다. NumPy 에서 n−1 로 맞추려면 <code>np.std(점수, ddof=1)</code> 처럼 인자 <code>ddof=1</code> 을 붙입니다. 표본으로 전체를 말하는 방법(표준오차)과 t 검정은 7장에서 다룹니다.</p>
 </div>
-<div class="qna" data-topic="degrees-of-freedom"></div>
 
 <h2><span class="step">3</span>훑기 — 다듬으려면 먼저 읽어야 합니다</h2>
-<p style="font-size:.94rem">§2 의 정제를 하려면 빈 칸이 어디에 몇 개인지를 알아야 합니다. 그래서 표를 받으면 계산에 앞서 네 줄을 칩니다. 먼저 이름 둘입니다. <b>데이터프레임 (DataFrame)</b>은 pandas 가 표를 담는 그릇이고, 이 편에서는 변수 이름 <code>df</code> 로 씁니다. <b>자료형 (dtype)</b>은 열에 담긴 값의 종류로, 정수는 <code>int64</code>, 소수는 <code>float64</code>, 글자는 <code>object</code> 입니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 네 줄을 하나씩 눌러 결과를 보세요. 그리고 표의 점수·나이 칸을 눌러 칸을 비워 보세요(다시 누르면 돌아옵니다). 1) 빈 칸 수 줄이 칸을 비우는 대로 따라 움직이는지 2) 행·열 개수(<code>shape</code>)는 그대로인지 3) <code>age</code> 열이 정수만 있는 듯 보이는데 왜 <code>float64</code> 로 읽히는지 보세요.</div>
+<p class="where">네 걸음 중 <b>정제</b>의 첫 일입니다. 수집으로 읽어 들인 표를, 다듬기 전에 읽습니다.</p>
+<p style="font-size:.94rem">§2 의 정제를 하려면 빈 칸이 어디에 몇 개인지를 알아야 합니다. 그래서 표를 받으면 계산에 앞서 네 줄을 칩니다. 먼저 이름 둘입니다. <b>데이터프레임 (DataFrame)</b>은 pandas 가 표를 담는 그릇이고, 이 편에서는 변수 이름 <code>df</code> 로 씁니다. <b>자료형 (dtype)</b>은 열에 담긴 값의 종류로, 정수는 <code>int64</code>, 소수는 <code>float64</code>, 글자는 <code>object</code> 입니다. 네 줄은 각각 <code>shape</code>(행·열 개수), <code>dtypes</code>(열마다 자료형), <code>head(3)</code>(위 세 줄), <code>isna().sum()</code> 입니다. 마지막 줄은 두 동작이 이어진 것입니다. <code>isna()</code> 는 칸마다 "비었는가"를 참·거짓으로 적은 표를 만들고, <code>sum()</code> 은 그 표에서 열마다 참의 개수를 셉니다(참은 1 로 셉니다).</p>
+<div class="read"><b>무엇을 볼지</b> — 네 줄을 하나씩 눌러 결과를 보세요. 그리고 표의 칸을 눌러 칸을 비워 보세요(다시 누르면 돌아옵니다). 1) 빈 칸 수 줄이 칸을 비우는 대로 따라 움직이는지 2) 행·열 개수(<code>shape</code>)는 그대로인지 3) 처음에 <code>age</code> 열은 빈 칸이 없어 <code>int64</code> 입니다. 나이 칸 하나를 비우는 순간 자료형과 칸의 모양이 어떻게 바뀌는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">scores.csv 를 읽은 뒤의 네 줄</div>
   <div class="cmdrow" id="cmdBtns3"></div>
   <div class="tbwrap dt"><table id="tb3" class="gt"></table></div>
-  <div class="note">맨 왼쪽 번호는 0부터 세는 줄 번호입니다. 점수·나이 칸을 누르면 그 칸이 비고, 빈 칸을 누르면 원래대로 돌아옵니다(처음부터 비어 있던 칸은 그대로입니다).</div>
+  <div class="note">맨 왼쪽 번호는 0부터 세는 줄 번호입니다. 나이·점수 칸을 누르면 그 칸이 비고, 빈 칸을 누르면 원래대로 돌아옵니다(처음부터 비어 있던 점수 칸 둘은 그대로입니다).</div>
   <div class="out" id="out3"></div>
   <div class="readout" id="ro3"></div>
 </div>
 <p id="p3a" style="font-size:.94rem"></p>
-<p style="font-size:.94rem">이제 §1 의 막힘이 풀렸습니다. 빈 칸은 <b>점수 열에 <span class="qv-miss"></span>개</b>입니다(도윤·지우). 나이 열에도 하나 있지만 이번 계산에 쓰지 않는 열이니 지금은 둡니다. 남은 물음은 점수의 빈 두 칸을 어떻게 할까입니다.</p>
+<p style="font-size:.94rem">이제 §1 의 막힘이 풀렸습니다. 빈 칸은 <b>점수 열에 <span class="qv-miss"></span>개</b>입니다(도윤·지우). 이름·나이·도시 열에는 없습니다. 남은 물음은 점수의 빈 두 칸을 어떻게 할까입니다.</p>
+<p class="note">한계가 하나 있습니다. <code>isna()</code> 는 파일에서 <code>NaN</code> 으로 읽힌 칸만 찾습니다. 빈 칸이 "-"·"없음" 같은 글자로 적혀 있으면 숫자 열이 <code>object</code> 로 읽히는 것이 단서입니다. 0 이나 999 처럼 숫자로 적힌 빈 칸 표시는 열의 최솟값·최댓값을 살펴 의심해야 합니다.</p>
 
-<div class="qna" data-label="왜 정수 열이 16.0 처럼 소수로 보이나요?" data-q="나이는 정수인데 왜 16.0 처럼 소수점이 붙어 나오나요?">
-  <p>정수형(<code>int64</code>) 열에는 "숫자가 아님"(<code>NaN</code>)을 담을 수 없습니다. <code>NaN</code> 은 소수형(<code>float64</code>)의 특별한 값이기 때문입니다. 그래서 읽는 순간 열에 빈 칸이 하나라도 있으면 pandas 는 그 열 전체를 소수형으로 바꿔 읽고, 16 은 16.0 으로 보입니다. 값이 바뀐 것이 아니라 담는 그릇이 바뀐 것입니다.</p>
+<div class="qna" data-label="왜 정수 열이 78.0 처럼 소수로 보이나요?" data-q="점수는 정수인데 왜 78.0 처럼 소수점이 붙어 나오나요?">
+  <p>정수형(<code>int64</code>) 열에는 "숫자가 아님"(<code>NaN</code>)을 담을 수 없습니다. <code>NaN</code> 은 소수형(<code>float64</code>)의 특별한 값이기 때문입니다. 그래서 읽는 순간 열에 빈 칸이 하나라도 있으면 pandas 는 그 열 전체를 소수형으로 바꿔 읽고, 78 은 78.0 으로 보입니다. 값이 바뀐 것이 아니라 담는 그릇이 바뀐 것입니다. 위 표에서 나이 칸을 비워 보면 같은 일이 일어납니다.</p>
 </div>
 <div class="qna" data-label="왜 head 로 위 몇 줄만 보나요?" data-q="전부 보지 않고 head 로 위 몇 줄만 보는 이유가 무엇인가요?">
   <p>수백만 줄의 표는 화면에 다 띄울 수 없습니다. 위 몇 줄(<code>head</code>)이나 아래 몇 줄(<code>tail</code>)만 봐도 열 이름이 맞는지, 값의 단위가 예상과 같은지, 글자가 깨지지 않았는지를 곧바로 점검할 수 있습니다. 이 점검이 끝난 뒤에 <code>shape</code>·<code>dtypes</code>·<code>isna().sum()</code> 로 전체의 모양을 확인합니다.</p>
 </div>
 
 <h2><span class="step">4</span>정제 — 빈 두 칸을 어떻게 할까</h2>
+<p class="where">네 걸음 중 <b>정제</b>의 본 일입니다. §3 에서 찾은 빈 칸을 다룹니다.</p>
 <p style="font-size:.94rem">§1 에서 x 를 움직일 때 본 것이 바로 이 선택입니다. 빈 칸을 처리하는 흔한 방법 넷을 같은 점수 열에 적용해 봅니다. 앞의 §1 슬라이더에서 x = 0 으로 둔 것은 <b>0으로 채우기</b>이고, x 를 적힌 점수의 평균으로 둔 것은 <b>평균으로 채우기</b>입니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 방법을 하나씩 골라 보세요. 1) 몇 명(n)으로 계산하는지 2) 평균이 어느 방법에서 달라지는지 3) 평균은 같은데 표준편차가 달라지는 방법이 있는지 4) 빈 두 학생이 어느 도시인지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 방법을 하나씩 골라 보세요. 1) 몇 명(n)으로 계산하는지 2) 평균이 어느 방법에서 달라지는지 3) 평균은 같은데 표준편차가 달라지는 방법이 있는지(표의 제곱합과 나누는 수를 함께 보세요) 4) 빈 두 학생이 어느 도시인지 보세요.</div>
 <div class="lab">
   <div class="labtitle">빈 칸 처리 방법에 따른 평균·표준편차</div>
   <div class="cmdrow" id="mBtns4"></div>
   <canvas id="cvStrip4" height="150"></canvas>
   <div class="legend">
     <span><span class="dot" style="background:var(--grand)"></span>점수가 적힌 학생</span>
-    <span><span class="dot ring" style="border-color:var(--warn)"></span>채워 넣은 값</span>
+    <span><span class="dot ring" style="border-color:var(--warn)"></span>채워 넣은 값(도윤·지우, 값이 같으면 위아래로 갈라 그림)</span>
   </div>
   <div class="tbwrap"><table id="tb4"></table></div>
   <div class="readout" id="ro4"></div>
 </div>
 <p id="p4a" style="font-size:.94rem"></p>
-<p style="font-size:.94rem"><b>숨은 가정.</b> 빈 줄을 지우는 것은 "빠진 학생도 남은 학생들과 같은 평균이다"라고 가정하는 것과 평균에서는 똑같습니다(§1 에서 x 를 적힌 점수의 평균으로 둔 선택). 그리고 빠진 이유가 점수와 무관하다고 믿을 때만 안전합니다. 이 표에서는 빈 두 줄이 모두 같은 도시(서울)라서, 지운 뒤의 서울 비중이 <span class="qv-share0"></span>에서 <span class="qv-share1"></span>로 줄었습니다. 서울 학생들의 평균이 전체보다 낮으니, 두 학생이 서울 평균쯤이었다면 <span class="qv-nn"></span>명 평균은 <span class="qv-cm"></span>이 됩니다.</p>
+<p style="font-size:.94rem"><b>숨은 가정.</b> 빈 줄을 지우는 것과 평균으로 채우는 것은 둘 다 "빠진 학생도 남은 학생들과 같은 평균이다"라고 가정하는 셈이라 <b>평균</b>이 같습니다(§1 에서 x 를 적힌 점수의 평균으로 둔 선택). 다만 이 자료의 흩어짐으로는 지우기의 표준편차가 맞습니다. 평균으로 채운 두 값은 실제로 관측한 점수가 아니라, 평균에서 벗어남이 0 인 점수를 만들어 넣은 것이기 때문입니다.</p>
+<p style="font-size:.94rem">그리고 빠진 이유가 점수와 무관하다고 믿을 때만 안전합니다. 이 표에서는 빈 두 줄이 모두 같은 도시(서울)라서, 지운 뒤의 서울 비중이 <span class="qv-share0"></span>에서 <span class="qv-share1"></span>로 줄었습니다. 서울에서 점수가 적힌 학생은 두 명뿐이고 그 평균이 <span class="qv-cmean"></span>점으로 전체보다 낮습니다. 빈 두 학생이 서울 평균쯤이었다면 <span class="qv-nn"></span>명 평균은 <span class="qv-cm"></span>이 됩니다(위 표의 "같은 도시 평균으로 채우기" 행). 두 명으로 낸 평균이라 믿을 만한 값은 아니고, 지운 평균이 높게 나왔을 수 있다는 방향만 알려 줍니다.</p>
 <div class="concl">
-  <p><b>이 파일에서의 결정.</b> 이유를 알 수 없는 빈 칸이 <span class="qv-miss"></span>개(<span class="qv-pct"></span>)뿐이므로 지우고 <b><span class="qv-nc"></span>명으로 계산한다고 적습니다.</b> 채운 값은 모두 추측이어서 보고서의 숫자가 추측에 기대게 되기 때문입니다. 대신 "빈 줄이 서울에 몰려 있다"는 사실을 함께 전합니다.</p>
+  <p><b>이 파일에서의 결정.</b> 빈 칸은 <span class="qv-miss"></span>개(<span class="qv-pct"></span>)이고 지워도 <span class="qv-nc"></span>명이 남습니다. 이유를 알 수 없고, 둘 다 서울이라 점수와 무관하다고 믿을 근거도 없습니다. 채울 값은 모두 추측이어서 보고서의 숫자가 추측에 기대게 되므로, 채우지 않고 지워 <b><span class="qv-nc"></span>명으로 계산한다고 적습니다.</p>
+  <p><span class="qv-m2"></span>은 "빈 두 학생도 남은 학생들과 같은 평균"이라는 가정 아래 고른 한 점입니다. §1 의 범위(<span class="qv-lo"></span>~<span class="qv-hi"></span>) 안에 있다는 것만으로는 옳다는 뜻이 아닙니다. 어떤 가정을 골라도 평균은 그 범위 안이고, 그 안의 어느 점인지가 가정에 달려 있습니다. 그래서 보고에는 개수와 함께 "빈 줄이 서울에 몰려 있다"는 사실을 적어, 읽는 사람이 이 가정을 알게 합니다.</p>
 </div>
 
 <div class="qna" data-label="어떤 방법이 정답인가요? 몇 %까지 지워도 되나요?" data-q="빈 칸 처리에 정답이 있나요? 몇 퍼센트까지 지워도 되나요?">
-  <p>정해진 정답이나 퍼센트 기준은 없습니다. 판단 근거는 세 가지입니다. 1) 빈 칸이 왜 생겼는지(기계 오류인지, 쓰기 싫어서 비운 것인지) 2) 빈 칸이 특정 집단에 몰려 있는지 3) 채우려는 값이 결과에 얼마나 영향을 주는지입니다. 이유를 모르면 지우고 개수를 밝히는 쪽이 가장 덜 위험합니다. 채웠다면 어떤 방법으로 채웠는지를 보고서에 적어야 합니다.</p>
+  <p>정해진 정답이나 퍼센트 기준은 없습니다. 판단 근거는 세 가지입니다. 1) 빈 칸이 왜 생겼는지(기계 오류인지, 쓰기 싫어서 비운 것인지) 2) 빈 칸이 특정 집단에 몰려 있는지 — 몰려 있으면 아무렇게나 빠진 것이 아닐 수 있어, 지우든 채우든 결과가 치우칠 수 있습니다 3) 채우려는 값이 결과에 얼마나 영향을 주는지입니다. 이유를 모르면 지우고 개수와 몰림을 함께 밝히는 쪽이 가장 덜 위험합니다. 채웠다면 어떤 방법으로 채웠는지를 보고서에 적어야 합니다.</p>
+</div>
+<div class="qna" data-label="낮은 점수 학생에게 빈 칸이 몰려 있다면?" data-q="빈 칸이 점수가 낮은 학생에게 몰려 있다면, 지운 평균은 실제보다 높게 나오나요 낮게 나오나요?">
+  <p>높게 나옵니다. 낮은 점수를 가진 학생들이 계산에서 빠졌으니 남은 학생들의 평균은 실제 전체보다 올라갑니다. 반대로 높은 점수 학생이 빠졌다면 낮게 나옵니다. 그래서 빈 칸이 어디에 몰려 있는지를 보고에 같이 적습니다. 이 표에서는 서울 학생들이 전체보다 낮은 편이고 빈 칸이 서울에 몰려 있으니, 지운 평균은 높게 나왔을 가능성이 있습니다.</p>
 </div>
 
 <h2><span class="step">5</span>재현 — 같은 코드인데 숫자가 다르다</h2>
-<p style="font-size:.94rem">§4 에서 정한 <span class="qv-nc"></span>명의 평균은 계산이라 누가 해도 같습니다. 그런데 이 <span class="qv-nc"></span>명 중 5명을 무작위로 뽑아 평균을 내 보는 코드(<code>random.sample</code>)를 동료와 각자 돌렸더니 숫자가 서로 달랐다고 가정해 봅니다. 코드도 자료도 같은데 왜일까요? 무작위로 뽑는 컴퓨터의 계산은 <b>시작값</b>에서 출발해 "무작위처럼 보이는" 수를 차례로 내놓습니다. 이 시작값을 <b>시드 (seed)</b>라 합니다. 시드를 정하지 않으면 컴퓨터가 실행할 때마다 새 시작값을 고르고, 정하면 같은 순서가 매번 나옵니다. 같은 코드·같은 자료를 다른 사람이 다른 날 돌려도 같은 결과가 나오는 성질을 <b>재현 가능성 (reproducibility)</b>이라 합니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 시드를 0 에서 차례로 바꿔 보세요. 1) 뽑힌 5명의 구성과 표본 평균이 시드마다 어떻게 달라지는지 2) 표본 평균이 어디서 어디까지 흔들리는지 3) 그 범위가 전체 평균(점선)을 중심으로 어떻게 놓이는지 보세요. 각 시드의 결과는 파이썬에서 실제로 돌려 얻은 값이고, 같은 시드는 몇 번을 돌려도 같습니다(§8 의 출력에서 한 번 더 확인합니다).</div>
+<p class="where">시드는 네 걸음 중 <b>분석</b>의 일이고, 라이브러리 버전·가상환경 고정은 <b>모든 걸음</b>에 걸칩니다. 같은 숫자를 다른 사람이 다시 낼 수 있게 하는 습관입니다.</p>
+<p style="font-size:.94rem">§4 에서 정한 <span class="qv-nc"></span>명의 평균과 표준편차에는 난수가 없습니다. 자료와 코드가 같으면 누가 돌려도 같은 숫자이니, 문제 3번의 첫 답은 "같은 자료·같은 코드·같은 라이브러리 버전"입니다. 그런데 분석에는 난수가 끼어드는 자리가 따로 있습니다. 자료가 너무 커서 일부만 뽑아 먼저 확인할 때, 훈련용과 시험용으로 나눌 때입니다. 여기서는 <span class="qv-nc"></span>명 중 5명을 무작위로 뽑아 평균을 내 보는 코드(<code>random.sample</code>)로 보겠습니다. 뽑은 5명도 하나의 표본이고, 그 5명의 평균이 <b>표본 평균 (sample mean)</b>입니다.</p>
+<p style="font-size:.94rem">같은 코드를 동료와 각자 돌렸더니 숫자가 서로 달랐다고 해 봅니다. 코드도 자료도 같은데 왜일까요? 무작위로 뽑는 컴퓨터의 계산은 <b>시작값</b>에서 출발해 "무작위처럼 보이는" 수를 차례로 내놓습니다. 이 시작값을 <b>시드 (seed)</b>라 합니다. 시드를 정하지 않으면 컴퓨터가 실행할 때마다 새 시작값을 고르고, 정하면 같은 순서가 매번 나옵니다. 같은 코드·같은 자료를 다른 사람이 다른 날 돌려도 같은 결과가 나오는 성질을 <b>재현 가능성 (reproducibility)</b>이라 합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 시드를 0 에서 차례로 바꿔 보세요. 1) 뽑힌 5명의 구성과 표본 평균이 시드마다 어떻게 달라지는지 2) 표본 평균이 어디서 어디까지 흩어지는지 3) 그 범위가 전체 평균(점선) 둘레에 어떻게 놓이는지 보세요. 같은 시드는 몇 번을 돌려도 같은 5명입니다(§8 의 출력에서 한 번 더 확인합니다).</div>
 <div class="lab">
   <div class="labtitle"><span class="qv-nc"></span>명 중 5명을 <code>random.sample</code> 로 뽑은 표본 평균 — 시드별</div>
   <canvas id="cvSeed5" height="190"></canvas>
@@ -257,33 +307,38 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   </div>
 </div>
 <p id="p5a" style="font-size:.94rem"></p>
-<p style="font-size:.94rem">한편 시드를 정하지 않은 두 번의 실행은 이렇게 달랐습니다. 아래는 시드 없이 두 번 돌려 얻은 결과의 한 예일 뿐이고, 직접 쳐 보면 실행마다 다른 수가 나옵니다.</p>
+<p style="font-size:.94rem">한편 시드를 정하지 않은 두 번의 실행은 이렇게 달랐습니다. 아래는 한 예일 뿐이고, §8 의 코드에서 시드 줄을 지우고 두 번 돌려 보면 실행마다 다른 5명이 나옵니다.</p>
 <div class="readout" id="ro5b"></div>
-<p style="font-size:.94rem">시드는 숫자를 같게 만드는 한쪽 절반입니다. 나머지 절반은 <b>같은 도구를 쓰는 것</b>입니다. 라이브러리 버전이 다르면 같은 코드도 다르게 동작할 수 있습니다. 그래서 프로젝트마다 따로 만든 설치 공간인 <b>가상환경 (virtual environment)</b>을 두고, 쓴 버전을 <code>requirements.txt</code> 에 적어 둡니다. 이 문서의 숫자를 낸 환경은 아래와 같습니다.</p>
-<pre class="codebox" style="white-space:pre">python -m venv .venv                   # 이 프로젝트만의 설치 공간
-source .venv/bin/activate              # 가상환경 켜기
-pip install -r requirements.txt        # 적어 둔 버전 그대로 설치
-pip freeze &gt; requirements.txt          # 지금 쓰는 버전을 목록으로 저장
+<p style="font-size:.94rem">시드는 숫자를 같게 만드는 한쪽 절반입니다. 나머지 절반은 <b>같은 도구를 쓰는 것</b>입니다. 라이브러리 버전이 다르면 같은 코드도 다르게 동작할 수 있습니다. 그래서 프로젝트마다 따로 만든 설치 공간인 <b>가상환경 (virtual environment)</b>을 두고, 쓴 버전을 <code>requirements.txt</code> 에 적어 둡니다. 이 문서의 숫자를 낸 환경으로 두 사람의 순서를 보입니다.</p>
+<p style="font-size:.9rem"><b>만드는 사람</b>(분석을 처음 하는 사람)이 처음 한 번 하는 일입니다.</p>
+<pre class="codebox" style="white-space:pre">python -m venv .venv                   # 1) 이 프로젝트만의 설치 공간 만들기
+source .venv/bin/activate              # 2) 가상환경 켜기 (윈도우: .venv\Scripts\activate)
+pip install pandas                     # 3) 필요한 라이브러리를 이 공간에 설치
+pip freeze &gt; requirements.txt          # 4) 쓴 버전을 목록 파일로 저장</pre>
+<p style="font-size:.9rem"><b>받는 사람</b>(동료)은 그 폴더에서 1)·2) 를 한 뒤 3)·4) 대신 한 줄만 칩니다.</p>
+<pre class="codebox" style="white-space:pre">pip install -r requirements.txt        # 적어 둔 버전 그대로 설치
 
-# requirements.txt (이 문서를 만든 환경)
+# requirements.txt 의 핵심 (이 문서를 만든 환경: 파이썬 3.11.9)
 pandas==2.2.3
-numpy==2.4.4                           # 파이썬 3.11.9</pre>
+numpy==2.4.4                           # pandas 가 안에서 쓰는 NumPy 도 함께 고정</pre>
+<p class="note">실제 <code>pip freeze</code> 결과에는 pandas 가 함께 설치한 보조 패키지도 줄줄이 적힙니다. 위는 그중 핵심 두 줄만 보인 것입니다.</p>
 
 <div class="qna" data-label="시드를 정했는데도 결과가 다르면요?" data-q="시드를 정했는데도 동료와 결과가 다릅니다. 무엇을 의심하나요?">
   <p>의심 순서는 이렇습니다. 1) 라이브러리 버전과 파이썬 버전이 같은지, 2) 시드를 모든 난수 지점에 정했는지입니다. <code>random.seed()</code> 는 파이썬 표준 <code>random</code> 모듈의 난수만, <code>np.random.seed()</code> 는 NumPy 의 난수만 고정하는 별개의 시작값이라, 두 도구를 함께 쓰면 두 줄이 모두 필요합니다. 3) 데이터 분할·모델 초기화 등 라이브러리가 따로 받는 <code>random_state</code> 인자도 같은 값으로 두어야 합니다.</p>
 </div>
 
 <h2><span class="step">6</span>문서 — 보고 직전에 만난 모르는 함수</h2>
-<p style="font-size:.94rem">이제 숫자를 보고서에 적을 차례입니다. 평균 <span class="qv-mean"></span>과 표준편차를 소수 몇 자리까지 쓸까요? 파이썬에는 <code>round()</code> 가 있습니다. 처음 쓰는 함수를 만나면 인자를 무작정 넣어 보기 전에 파이썬에게 물을 수 있습니다. 아래는 파이썬이 <code>help(round)</code> 로 돌려주는 실제 설명입니다.</p>
+<p class="where">모르는 함수의 설명을 읽는 일은 <b>모든 걸음</b>에서 씁니다. 이 절의 예시인 <code>round</code>(숫자를 몇 자리로 적을지 정하기)는 <b>전달</b>의 일입니다.</p>
+<p style="font-size:.94rem">이제 숫자를 보고서에 적을 차례입니다. 평균 <span class="qv-mean"></span>과 표준편차를 소수 몇 자리까지 쓸까요? 문제는 둘째 자리까지 쓰라고 했습니다. 파이썬에는 <code>round()</code> 가 있습니다. 처음 쓰는 함수를 만나면 인자를 무작정 넣어 보기 전에 파이썬에게 물을 수 있습니다. 아래는 파이썬이 <code>help(round)</code> 로 돌려주는 실제 설명입니다.</p>
 <pre class="codebox" style="white-space:pre-wrap">round(number, ndigits=None)
     Round a number to a given precision in decimal digits.
 
     The return value is an integer if ndigits is omitted or None.  Otherwise
     the return value has the same type as the number.  ndigits may be negative.</pre>
 <div class="terms">
-  <b>시그니처 (signature)</b> — 맨 윗줄처럼 함수 이름과 인자의 이름·기본값을 적은 한 줄입니다. <code>ndigits=None</code> 은 "안 적으면 None"이라는 뜻입니다. <b>독스트링 (docstring)</b> — 그 밑의 설명문입니다. 읽는 순서는 1) 시그니처에서 인자 이름과 기본값 2) 설명에서 반환값의 종류 3) 작은 값으로 직접 실행해 확인입니다.
+  <b>시그니처 (signature)</b> — 맨 윗줄처럼 함수 이름과 인자의 이름·기본값을 적은 한 줄입니다. <code>ndigits=None</code> 은 "안 적으면 None"이라는 뜻이고, <b>None</b> 은 파이썬에서 "값이 없음"을 나타내는 값입니다(0 도 빈 글자도 아닌, 정하지 않았다는 표시). <b>독스트링 (docstring)</b> — 그 밑의 설명문입니다. 읽는 순서는 1) 시그니처에서 인자 이름과 기본값 2) 설명에서 반환값의 종류 3) 작은 값으로 직접 실행해 확인 4) 설명에 없는 경계 사례는 파이썬 공식 문서(검색어: python round, docs.python.org)입니다.
 </div>
-<div class="read"><b>무엇을 볼지</b> — 값을 하나 고르고 ndigits 를 움직여 보세요. 1) 양수·0·음수가 각각 어느 자리를 가리키는지 2) ndigits 를 쓰지 않으면 결과 종류(정수·소수)가 바뀌는지 3) 딱 가운데인 값(<span class="qv-mean"></span> 를 0 자리로, 1250 을 −2 자리로)이 어느 쪽으로 가는지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 값을 하나 고르고 ndigits 를 움직여 보세요. 1) 양수·0·음수가 각각 어느 자리를 가리키는지 2) ndigits 를 쓰지 않으면 결과 종류(정수·소수)가 바뀌는지 3) 딱 가운데인 값(<span class="qv-mean"></span> 를 0 자리로, 1250 을 −2 자리로)이 어느 쪽으로 가는지 보세요. 정수 1250·1350 은 점수와 상관없이, ndigits 가 음수일 때(백의 자리로 줄이기) 딱 가운데가 생기는 모습을 보려고 고른 값입니다.</div>
 <div class="lab">
   <div class="labtitle">round(값, ndigits) 의 결과</div>
   <div class="cmdrow" id="vBtns6"></div>
@@ -293,42 +348,59 @@ numpy==2.4.4                           # 파이썬 3.11.9</pre>
   <div class="note" id="dg6"></div>
 </div>
 <p id="p6a" style="font-size:.94rem"></p>
-<p style="font-size:.94rem">설명문에는 "딱 가운데"에 대한 말이 없지만, 파이썬 공식 문서의 <code>round</code> 항목에는 있습니다. 가장 가까운 배수가 둘이면 <b>짝수 쪽</b>을 고릅니다. 학교에서 배운 "5 는 올린다"와 다르므로, 보고 숫자가 한 칸 어긋나 보일 때 이 규칙을 의심하세요. 함수 설명은 이렇게 설명문과 공식 문서를 함께 읽어야 완성됩니다.</p>
+<p style="font-size:.94rem">설명문에는 "딱 가운데"에 대한 말이 없지만, 파이썬 공식 문서의 <code>round</code> 항목에는 있습니다(읽는 순서의 4 번). 가장 가까운 배수가 둘이면 <b>짝수 쪽</b>을 고릅니다. 학교에서 배운 "5 는 올린다"와 다릅니다. 이 점수표의 보고 자리(둘째 자리)에서는 딱 가운데가 생기지 않지만, 평균을 정수로 줄이거나 구간의 경계를 정할 때 만나니 숫자가 한 칸 어긋나 보이면 이 규칙을 의심하세요. 사람 눈에 딱 가운데로 보여도 가운데가 아닐 수 있습니다. 컴퓨터는 소수를 2진수로 저장해서 2.675 는 실제로 2.675 보다 아주 조금 작은 값이고, <code>round(2.675, 2)</code> 는 2.67 이 나옵니다.</p>
 <div class="qna" data-label="실전에서 설명은 어떻게 보나요?" data-q="코드를 짜다가 모르는 함수를 만나면 어떻게 설명을 보나요?">
   <p>주피터 노트북·IDE 에서는 함수 이름 뒤에서 <code>Shift+Tab</code> 을 누르거나 <code>round?</code> 처럼 물음표를 붙이면 같은 설명이 곧바로 열립니다. <code>pd.read_csv</code> 처럼 인자가 수십 개인 함수도 같은 순서로 읽습니다. 처음에는 꼭 필요한 첫 인자와 지금 필요한 옵션 몇 개의 이름만 찾아 쓰면 됩니다.</p>
 </div>
 
 <h2><span class="step">7</span>착지 — 물음으로 돌아와 한 바퀴 돕니다</h2>
-<p style="font-size:.94rem">§1 의 물음은 "평균부터 내도 되나?"였습니다. 답은 <b>아닙니다.</b> 먼저 훑어 빈 칸을 찾고(§3), 어떻게 다룰지 정해 개수와 함께 계산하고(§4), 같은 결과가 다시 나오게 고정한 뒤(§5), 쓰는 함수의 설명을 읽어 보고합니다(§6). 이 흐름이 §2 의 네 걸음을 이 점수표에 적용한 결과입니다.</p>
-<p style="font-size:.94rem">네 걸음은 한 번으로 끝나지 않습니다. 좋은 분석은 걸음 앞에 <b>질문</b>이 서고, 전달한 결과가 다시 새 질문을 낳아 돕니다. 질문 → 데이터 → 가설(데이터를 보고 하는 짐작) → 검증 → 전달 → 새 질문. 각 칸을 눌러 이 점수표에서 그 칸이 한 일을 확인해 보세요.</p>
+<p class="where">네 걸음을 한 바퀴 돌고 나서, 그 바퀴를 바깥에서 보는 절입니다.</p>
+<p style="font-size:.94rem">§1 의 물음은 "평균부터 내도 되나?"였습니다. 답은 <b>아닙니다.</b> 먼저 훑어 빈 칸을 찾고(§3, 정제의 첫 일), 어떻게 다룰지 정해 개수와 함께 계산하고(§4 정제, 계산은 분석), 같은 결과가 다시 나오게 고정한 뒤(§5, 시드는 분석·환경 고정은 모든 걸음), 쓰는 함수의 설명을 읽어 숫자를 적어 보고합니다(§6, 설명 읽기는 모든 걸음·숫자 표기는 전달). 이 흐름이 §2 의 네 걸음을 이 점수표에 적용한 결과입니다.</p>
+<p style="font-size:.94rem">네 걸음은 한 번으로 끝나지 않습니다. 좋은 분석은 걸음 앞에 <b>질문</b>이 서고, 전달한 결과가 다시 새 질문을 낳아 돕니다. 이 바깥 고리가 질문 → 데이터 → 가설 → 검증 → 전달 → 새 질문의 여섯 칸이고, 평균·표준편차를 구하는 핵심 계산은 데이터와 가설 사이의 분석입니다. 여기서 <b>가설 (hypothesis)</b>은 데이터를 보고 하는 짐작이고, 통계로 판정하는 정식 절차(가설검정)는 7장에서 다룹니다. 각 칸을 눌러 이 점수표에서 그 칸이 한 일을 확인해 보세요.</p>
 <div class="lab">
   <div class="labtitle">질문에서 전달까지, 그리고 다시 질문으로</div>
   <div class="cyc" id="cyc7"></div>
   <div class="card2" id="card7"></div>
   <canvas id="cvCity7" height="190" style="display:none"></canvas>
 </div>
+<p style="font-size:.94rem">여섯 칸과 네 걸음은 이렇게 이어집니다. 네 걸음이 <b>한 바퀴 안의 작업</b>이고, 여섯 칸은 그 바퀴를 질문에서 질문으로 잇는 <b>바깥 고리</b>입니다.</p>
+<div class="tbwrap"><table>
+  <tr><th>바깥 고리 (여섯 칸)</th><th>한 바퀴 안의 걸음</th><th>이 점수표에서</th></tr>
+  <tr><td>질문</td><td>걸음의 앞</td><td>평균과 흩어진 정도는? (§1)</td></tr>
+  <tr><td>데이터</td><td>수집 + 정제</td><td>파일을 읽고(§2) 표를 훑어(§3) 빈 칸을 지움(§4)</td></tr>
+  <tr><td>(질문에 답하는 계산)</td><td>분석</td><td>핵심 계산: 평균 <span class="qv-m2"></span>·표준편차 <span class="qv-s2"></span>(§2, §4)</td></tr>
+  <tr><td>가설</td><td>분석 — 데이터를 더 살펴 짐작 세우기</td><td>도시별 평균을 구해 "서울이 낮다"고 짐작</td></tr>
+  <tr><td>검증</td><td>분석 — 가설을 숫자로 따져 보기</td><td>도시마다 학생이 적어 "서울이 낮다"를 지금은 판단할 수 없다는 결과</td></tr>
+  <tr><td>전달</td><td>전달</td><td>평균·표준편차·개수 적기(§6)</td></tr>
+  <tr><td>새 질문</td><td>다음 바퀴의 질문</td><td>서울 점수를 더 모으면?</td></tr>
+</table></div>
 <div class="concl" id="conclAll"></div>
 
 <h2><span class="step">8</span>Python 답안과 요점</h2>
-<p style="font-size:.94rem">위의 점수표를 내려받아 <code>scores.csv</code> 로 두고 실행한 코드와 출력입니다. 이 문서의 값과 같습니다.</p>
+<p style="font-size:.94rem">위의 점수표를 내려받아 <code>scores.csv</code> 로 두고(도입의 "직접 돌려 보려면"), 코드를 같은 폴더의 <code>analysis.py</code> 나 노트북 칸에서 실행한 코드와 출력입니다. 이 문서의 값과 같습니다. 새로 나온 줄은 이렇게 읽습니다.</p>
 <pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>df.groupby("city")["score"].mean()</dt><dd><code>groupby("city")</code> 는 city 가 같은 줄끼리 묶고(group by), 그 묶음마다 score 열의 평균을 구합니다. §7 의 도시별 평균이 이 줄의 결과입니다.</dd>
+  <dt>scores = list(s.astype(int))</dt><dd><code>s</code> 는 빈 칸 때문에 78.0 같은 소수형이므로, <code>astype(int)</code> 로 정수 78 로 바꾸고 <code>list()</code> 로 파이썬 기본 목록으로 만듭니다. <code>random.sample</code> 은 pandas 가 아니라 파이썬 기본 <code>random</code> 모듈의 함수이고 목록을 받기 때문입니다.</dd>
+  <dt>random.seed(42) 줄</dt><dd>지우고 두 번 돌리면 5명이 달라집니다. 두 줄을 그대로 두면 <code>a</code> 와 <code>b</code> 가 같아 <code>True</code> 가 나옵니다.</dd>
+</dl>
 <div class="labtitle">실행 출력</div>
 <pre id="pyOut"></pre>
 <div class="tbwrap"><table>
   <tr><th>걸음</th><th>이 자료에서 한 일</th><th>쓴 코드</th></tr>
   <tr><td><b>수집</b></td><td>점수표를 읽어 들입니다.</td><td><code>pd.read_csv</code></td></tr>
-  <tr><td><b>정제</b></td><td>먼저 네 줄로 훑어 빈 칸을 찾고, 점수가 빈 줄을 지운 뒤 몇 명이 남았는지 적습니다.</td><td><code>shape · dtypes · head · isna().sum() · dropna()</code></td></tr>
-  <tr><td><b>분석</b></td><td>남은 점수의 평균·표준편차(n−1)와 도시별 평균을 구합니다.</td><td><code>mean() · std() · groupby</code></td></tr>
-  <tr><td><b>전달</b></td><td>소수 둘째 자리로 줄여 개수와 함께 씁니다. 난수는 시드를 정해 같은 결과가 나오게 합니다.</td><td><code>round(값, 2) · random.seed</code></td></tr>
+  <tr><td><b>정제</b></td><td>먼저 네 줄로 훑어(첫 일) 빈 칸을 찾고, 점수가 빈 줄을 지운 뒤 몇 명이 남았는지 적습니다(본 일).</td><td><code>shape · dtypes · head · isna().sum() · dropna()</code></td></tr>
+  <tr><td><b>분석</b></td><td>남은 점수의 평균·표준편차(n−1)와 도시별 평균을 구합니다. 난수를 쓰는 계산은 시드를 정해 같은 결과가 나오게 합니다(§5).</td><td><code>mean() · std() · groupby · random.seed</code></td></tr>
+  <tr><td><b>전달</b></td><td>결과를 사람에게 내보냅니다. 제출 답은 소수 둘째 자리로 맞춘 숫자와 개수(§6)이고, 그림은 §2 의 막대 그림입니다.</td><td><code>round(값, 2) · f"{x:.2f}" · plt.bar</code></td></tr>
 </table></div>
 <div class="lesson">
   <b class="h">암기 요점</b>
   <ol style="margin:.4rem 0 0;padding-left:1.2rem">
     <li>숫자를 내기 전에 <code>shape</code>·<code>dtypes</code>·<code>head</code>·<code>isna().sum()</code> 로 표를 먼저 읽습니다.</li>
     <li>빈 칸을 지우는 일도 가정입니다. 몇 명으로 계산했는지(n)를 반드시 같이 적습니다.</li>
-    <li><code>std()</code> 는 n−1 로 나눕니다. 같은 점수에서 n 으로 나눈 값과 다릅니다.</li>
-    <li>난수를 쓰면 시드를 고정하고, 라이브러리 버전은 <code>requirements.txt</code> 에 적습니다.</li>
-    <li><code>round</code> 는 ndigits 를 생략하면 정수를, 쓰면 같은 종류를 돌려주고, 딱 가운데는 짝수 쪽으로 갑니다.</li>
+    <li>표본의 표준편차는 n−1 로 나눕니다. pandas 의 <code>std()</code> 는 n−1, NumPy 의 <code>np.std()</code> 는 기본이 n 이니 <code>ddof=1</code> 로 맞춥니다.</li>
+    <li>평균·표준편차 계산에는 난수가 없으니 자료·코드·버전을 같게 하면 되고, 난수를 쓰는 단계(표본 뽑기·분할)가 있으면 시드를 고정합니다. 버전은 <code>requirements.txt</code> 에 적습니다.</li>
+    <li>제출 답은 <code>f"{x:.2f}"</code> 로 소수 둘째 자리를 고정해 씁니다(평균 <span class="qv-m2"></span>, 표준편차 <span class="qv-s2"></span>). <code>round</code> 는 ndigits 를 생략하면 정수를, 쓰면 같은 종류를 돌려주고, 딱 가운데는 짝수 쪽으로 갑니다.</li>
     <li>분석은 질문에서 시작하고, 전달한 결과가 새 질문을 낳아 돕니다.</li>
   </ol>
 </div>
@@ -336,7 +408,7 @@ numpy==2.4.4                           # 파이썬 3.11.9</pre>
 <div class="ask">
   <b>물으세요 — 근본까지.</b>
   <ul>
-    <li>빈 칸이 점수가 낮은 학생에게 몰려 있다면, 지운 평균은 실제보다 높게 나오나요 낮게 나오나요?</li>
+    <li>빈 칸이 "-" 나 999 로 적혀 있어 <code>isna()</code> 가 하나도 못 찾으면, 어떻게 알아채고 어떻게 고치나요?</li>
     <li>평균으로 빈 칸을 채우면 평균은 같은데 왜 표준편차만 줄어드나요?</li>
     <li>시드를 42 로 두는 것과 다른 수로 두는 것은 결과의 질에 차이가 있나요?</li>
     <li>모르는 함수의 설명문이 영어뿐일 때, 어디까지 읽으면 안전하게 쓸 수 있나요?</li>
@@ -350,8 +422,8 @@ numpy==2.4.4                           # 파이썬 3.11.9</pre>
 </div>
 <script>
 /*ENGINE_START*/
-/* 점수표 10행 고정: [이름, 나이, 점수, 도시] — 빈 칸은 null */
-var RAW=[["민준",16,78,"서울"],["서연",17,85,"부산"],["도윤",16,null,"서울"],["하은",null,92,"대구"],["주원",17,67,"인천"],
+/* 점수표 10행 고정: [이름, 나이, 점수, 도시] — 빈 칸은 null (빈 칸은 점수 열 둘뿐, 나이 열은 빈 칸 없음) */
+var RAW=[["민준",16,78,"서울"],["서연",17,85,"부산"],["도윤",16,null,"서울"],["하은",17,92,"대구"],["주원",17,67,"인천"],
  ["지우",16,null,"서울"],["예린",17,88,"대구"],["현우",16,74,"서울"],["수아",17,95,"인천"],["건우",16,81,"부산"]];
 var COLS=["name","age","score","city"];
 var D=RAW.map(function(r){return {name:r[0],age:r[1],score:r[2],city:r[3]};});
@@ -368,7 +440,7 @@ var CITIES=[];D.forEach(function(r){if(CITIES.indexOf(r.city)<0)CITIES.push(r.ci
 CITIES.sort();
 var CITYM={};CITIES.forEach(function(c){var v=D.filter(function(r){return r.city===c&&r.score!==null;}).map(function(r){return r.score;});CITYM[c]={mean:mean(v),n:v.length,rows:D.filter(function(r){return r.city===c;}).length};});
 /* 빈 칸 처리 방법 넷 */
-function mkMethod(k,lab,code,ghost){var used=CLEAN.concat(ghost);return {k:k,lab:lab,code:code,ghost:ghost,n:used.length,mean:mean(used),sd:sdS(used),sdp:sdP(used)};}
+function mkMethod(k,lab,code,ghost){var used=CLEAN.concat(ghost);return {k:k,lab:lab,code:code,ghost:ghost,n:used.length,mean:mean(used),ss:ss(used),sd:sdS(used),sdp:sdP(used)};}
 var METHODS=[
  mkMethod('drop','지우기','df["score"].dropna()',[]),
  mkMethod('zero','0으로 채우기','df["score"].fillna(0)',MISSROWS.map(function(){return 0;})),
@@ -416,6 +488,8 @@ function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.lengt
 var MC=D.filter(function(r){return r.score===null;})[0].city;
 var SH0=D.filter(function(r){return r.city===MC;}).length/N,SH1=D.filter(function(r){return r.city===MC&&r.score!==null;}).length/NC;
 qv('n',N);qv('nc',NC);qv('miss',MISS);qv('mean',f(M0,1));qv('sd',f(sdS(CLEAN)));qv('sdp',f(sdP(CLEAN)));
+qv('ss',f(ss(CLEAN),1));qv('csvex',RAW[2].map(function(v){return v===null?'':v;}).join(','));
+qv('m2',f(M0));qv('s2',f(sdS(CLEAN)));qv('lo',f(mean(withX(0)),1));qv('hi',f(mean(withX(100)),1));qv('cmean',f(CITYM[MC].mean,1));
 qv('share0',Math.round(SH0*100)+'%');qv('share1',Math.round(SH1*100)+'%');qv('nn',N);qv('cm',f(METHODS[3].mean,1)+'점');qv('pct',Math.round(MISS/N*100)+'%');
 
 /* ── 캔버스 공통 ── */
@@ -432,9 +506,10 @@ function strip(id,o){
   for(var t=0;t<=100;t+=10){ctx.beginPath();ctx.moveTo(X(t),yb);ctx.lineTo(X(t),yb+4);ctx.stroke();ctx.fillText(String(t),X(t),yb+18);}
   function lab(x,y,txt,c){ctx.fillStyle=c;ctx.font='bold 12px sans-serif';ctx.textAlign=x>w*0.62?'right':'left';ctx.fillText(txt,x+(x>w*0.62?-5:5),y);}
   if(o.refV!==undefined){vline(ctx,X(o.refV),yb,18,css('--good'),true);lab(X(o.refV),30,o.refLab,css('--good'));}
-  vline(ctx,X(o.meanV),yb,6,css('--accent'),false);lab(X(o.meanV),14,o.meanLab,css('--accent'));
+  vline(ctx,X(o.meanV),yb,38,css('--accent'),false);lab(X(o.meanV),14,o.meanLab,css('--accent'));
   o.fixed.forEach(function(v){dot(ctx,X(v),yb-20,css('--grand'),false,5);});
-  o.ghost.forEach(function(v,i){dot(ctx,X(v),yb-46-i*0,css('--warn'),true,6);});
+  o.ghost.forEach(function(v,i){var gy=yb-46-i*17;dot(ctx,X(v),gy,css('--warn'),true,6);
+    if(o.gnames){ctx.fillStyle=css('--warn');ctx.font='bold 12px sans-serif';var right=X(v)>w*0.62;ctx.textAlign=right?'right':'left';ctx.fillText(o.gnames[i],X(v)+(right?-10:10),gy+4);}});
 }
 
 /* ── 점수표 ── */
@@ -452,21 +527,22 @@ function downloadCsv(){
 var x1=50;
 function draw1(){
   var all=withX(x1),m=mean(all),sd=sdS(all);
-  strip('cvStrip1',{fixed:CLEAN,ghost:[x1,x1],meanV:m,meanLab:N+'명 평균 '+f(m,1),refV:M0,refLab:'빈 줄을 뺀 '+NC+'명 평균 '+f(M0,1)});
+  strip('cvStrip1',{gnames:MISSROWS.map(function(r){return r.name;}),fixed:CLEAN,ghost:[x1,x1],meanV:m,meanLab:N+'명 평균 '+f(m,1),refV:M0,refLab:'빈 줄을 뺀 '+NC+'명 평균 '+f(M0,1)});
   T('oX1',f(x1,1)+'점');
   H('ro1','빈 두 칸을 <b>'+f(x1,1)+'점</b>으로 가정 → '+N+'명 평균 = ('+f(sum(CLEAN),0)+' + '+MISS+'×'+f(x1,1)+') ÷ '+N+' = <b>'+f(m)+'</b> · 표준편차 <b>'+f(sd)+'</b>'+(Math.abs(m-M0)<0.005?' · <b>지금 평균이 '+NC+'명 평균과 같습니다</b>':' · '+NC+'명 평균과의 차 '+f(m-M0)));
 }
 function text1(){
-  var lo=mean(withX(0)),hi=mean(withX(100)),slo=Infinity,shi=-Infinity,x;
-  for(x=0;x<=100;x+=0.5){var s=sdS(withX(x));slo=Math.min(slo,s);shi=Math.max(shi,s);}
-  T('p1a','읽어 봅니다. 빈 두 칸이 0점에서 100점 사이 어디였든 가능하다면 '+N+'명 평균은 '+f(lo,1)+'에서 '+f(hi,1)+' 사이 어디든 될 수 있고, 표준편차도 '+f(slo)+'에서 '+f(shi)+' 사이를 움직입니다. 점선(빈 줄을 뺀 '+NC+'명 평균 '+f(M0,1)+')과 같아지는 자리는 x 가 그 평균과 같을 때 하나뿐입니다.');
+  var lo=mean(withX(0)),hi=mean(withX(100)),slo=Infinity,shi=-Infinity,xmin=0,x;
+  for(x=0;x<=100;x+=0.5){var s=sdS(withX(x));if(s<slo){slo=s;xmin=x;}shi=Math.max(shi,s);}
+  T('p1sum','식의 '+f(sum(CLEAN),0)+' 은 점수가 적힌 '+NC+'명의 합입니다: '+CLEAN.join(' + ')+' = '+f(sum(CLEAN),0)+'.');
+  T('p1a','읽어 봅니다. 빈 두 칸이 0점에서 100점 사이 어디였든 가능하다면 '+N+'명 평균은 '+f(lo,1)+'에서 '+f(hi,1)+' 사이 어디든 될 수 있고, 표준편차도 '+f(slo)+'에서 '+f(shi)+' 사이를 움직입니다. 점선(빈 줄을 뺀 '+NC+'명 평균 '+f(M0,1)+')과 같아지는 자리는 x 가 그 평균과 같을 때 하나뿐이고, 표준편차가 가장 작은 자리(x = '+f(xmin,1)+')도 바로 그 자리입니다. 그 자리에서는 빈 두 학생이 평균에서 벗어남이 0 이라, 흩어짐을 더 키우지 않기 때문입니다.');
 }
 
 /* ── §2 ── */
 var step2=0;
 var CODE2=['import pandas as pd','import matplotlib.pyplot as plt','df = pd.read_csv("scores.csv")          # 수집','s = df["score"].dropna()                # 정제','print(s.mean(), s.std())                # 분석','plt.bar(range(len(s)), s)               # 전달'];
 var STEPN=['1) 수집','2) 정제','3) 분석','4) 전달'];
-var TOOLS=[['pandas','표를 읽고 다듬고 요약'],['NumPy','숫자 계산의 바닥(pandas 가 그 위에서 계산)'],['scikit-learn','패턴을 학습하는 모델(이 편에서는 안 씀)'],['matplotlib','그림 그리기']];
+var TOOLS=[['pandas','표를 읽고 다듬고 요약'],['NumPy','숫자 계산의 바닥(코드에는 안 보이지만 pandas 가 안에서 불러 씀)'],['scikit-learn','패턴을 학습하는 모델(이 편에서는 안 씀)'],['matplotlib','그림 그리기']];
 var TON=[[0],[0],[0,1],[3]];
 function buildStep2(){
   $('stepBtns').innerHTML=STEPN.map(function(n,i){return '<button class="fb'+(i===step2?' on':'')+'" type="button" data-s="'+i+'">'+n+'</button>';}).join('');
@@ -483,7 +559,7 @@ function buildStep2(){
    '남은 '+NC+'개로 계산합니다. 평균 <b>'+f(m)+'</b> · 표준편차 <b>'+f(sd)+'</b>('+NC+'−1 = '+(NC-1)+' 로 나눈 값).',
    '막대 '+NC+'개와 평균선 '+f(m,1)+'. 숫자만이 아니라 그림으로 보여 주는 걸음입니다.'][step2];
   H('ro2',txt);
-  T('eqNote','점수 '+NC+'개로는 n−1 = '+(NC-1)+' 로 나눠 '+f(sd)+', n = '+NC+' 으로 나누면 '+f(sdP(CLEAN))+' 입니다. 왜 n−1 인지는 아래 질문 창과 0008 에서 다룹니다.');
+  T('eqNote','점수 '+NC+'개로는 n−1 = '+(NC-1)+' 로 나눠 '+f(sd)+', n = '+NC+' 으로 나누면 '+f(sdP(CLEAN))+' 입니다. 왜 n 이 아니라 n−1 인지는 아래 질문 창에서 풀어 줍니다.');
   if(step2===3)draw2();
 }
 function draw2(){
@@ -534,10 +610,10 @@ function draw3(){
   $('out3').innerHTML=o;
   var na1=naCount(1),na2=naCount(2),tot=na1+na2,nm=0;
   H('ro3',cmd3==='shape'?'행 <b>'+N+'</b>개(학생 수) · 열 <b>'+COLS.length+'</b>개(항목 수). 칸을 비워도 이 숫자는 그대로입니다.':
-    cmd3==='dtypes'?'빈 칸이 있는 열(<b>'+COLS.filter(function(c,i){return i===1||i===2;}).filter(function(c,i){return naCount(i+1)>0;}).join('·')+'</b>)은 숫자 열인데도 <b>float64</b> 로 읽혔습니다. 글자가 섞인 열(name·city)은 object 입니다.':
+    cmd3==='dtypes'?(function(){var nm=['age','score'].filter(function(c,i){return naCount(i+1)>0;});return (nm.length?'빈 칸이 있는 숫자 열(<b>'+nm.join('·')+'</b>)은 <b>float64</b> 로 읽혔습니다. ':'빈 칸이 없는 숫자 열은 정수 <b>int64</b> 입니다. ')+'글자 열(name·city)은 object 입니다. 맨 아래 <code>dtype: object</code> 는 열 하나의 자료형이 아니라, 이 결과표(자료형 이름들의 목록) 자체에 붙은 꼬리표입니다.';})():
     cmd3==='head'?'위 3줄(강조)만 먼저 읽습니다. 열 이름·값의 단위·글자가 깨지지 않았는지를 눈으로 확인하는 줄입니다.':
-    '빈 칸 합계 = <b>'+tot+'</b>개 (나이 '+na1+' · 점수 '+na2+'). 표에서 칸을 비워 보면 이 숫자가 따라 움직입니다.');
-  T('p3a','지금 표의 자료형: '+COLS.map(function(c,i){return c+' '+colType(i);}).join(' · ')+'. 숫자 열에 빈 칸이 하나라도 있으면 그 열 전체가 float64 가 되어 16 이 16.0 으로 보입니다.');
+    '빈 칸 합계 = <b>'+tot+'</b>개 (나이 '+na1+' · 점수 '+na2+'). 표에서 칸을 비워 보면 이 숫자가 따라 움직입니다. 맨 아래 <code>dtype: int64</code> 는 이 개수표가 정수라는 꼬리표입니다.');
+  T('p3a','지금 표의 자료형: '+COLS.map(function(c,i){return c+' '+colType(i);}).join(' · ')+'. '+(colType(1)==='int64'?'나이 열은 빈 칸이 없어 int64 입니다. 나이 칸 하나를 비워 보면 그 열 전체가 float64 가 되어 16 이 16.0 으로 보입니다.':'나이 열에 빈 칸이 생겨 그 열 전체가 float64 가 되었고, 16 이 16.0 으로 보입니다. 칸을 다시 채우면(다시 누르면) int64 로 돌아옵니다.'));
 }
 
 /* ── §4 ── */
@@ -545,14 +621,14 @@ var m4=0;
 function draw4(){
   $('mBtns4').innerHTML=METHODS.map(function(m,i){return '<button class="fb'+(i===m4?' on':'')+'" type="button" data-m="'+i+'">'+m.lab+'</button>';}).join('');
   var m=METHODS[m4];
-  strip('cvStrip4',{fixed:CLEAN,ghost:m.ghost,meanV:m.mean,meanLab:m.n+'명 평균 '+f(m.mean,1),refV:M0,refLab:'지우기 '+f(M0,1)});
-  var h='<tr><th>방법</th><th>n</th><th>평균</th><th>표준편차(n−1)</th></tr>';
-  METHODS.forEach(function(x,i){h+='<tr'+(i===m4?' style="font-weight:800;color:var(--accent)"':'')+'><td>'+x.lab+'</td><td>'+x.n+'</td><td>'+f(x.mean)+'</td><td>'+f(x.sd)+'</td></tr>';});
+  strip('cvStrip4',{gnames:MISSROWS.map(function(r){return r.name;}),fixed:CLEAN,ghost:m.ghost,meanV:m.mean,meanLab:m.n+'명 평균 '+f(m.mean,1),refV:M0,refLab:'지우기 '+f(M0,1)});
+  var h='<tr><th>방법</th><th>n</th><th>평균</th><th>제곱합</th><th>나누는 수 n−1</th><th>표준편차</th></tr>';
+  METHODS.forEach(function(x,i){h+='<tr'+(i===m4?' style="font-weight:800;color:var(--accent)"':'')+'><td>'+x.lab+'</td><td>'+x.n+'</td><td>'+f(x.mean)+'</td><td>'+f(x.ss,1)+'</td><td>'+(x.n-1)+'</td><td>'+f(x.sd)+'</td></tr>';});
   $('tb4').innerHTML=h;
   var d0=METHODS[0];
   var tx={drop:'적힌 '+NC+'개만으로 계산합니다. 평균은 §1 에서 x 를 적힌 점수의 평균으로 둔 것과 같습니다.',
    zero:'빈 두 학생을 0점으로 취급합니다. 평균이 <b>'+f(m.mean,1)+'</b>으로 가라앉고 표준편차가 <b>'+f(m.sd)+'</b>로 커집니다. "점수를 모른다"를 "0점을 받았다"로 바꿔 쓴 셈이라, 실제로 일어나지 않은 점수가 숫자를 끌어당깁니다.',
-   mean:'평균은 <b>'+f(m.mean,1)+'</b>로 그대로인데 표준편차는 '+f(d0.sd)+'에서 <b>'+f(m.sd)+'</b>로 줄었습니다. 평균과 같은 값은 평균에서 벗어난 정도가 0 인데 개수만 늘려 나누는 수를 키우기 때문에, 없는 정보를 메워 흩어짐이 실제보다 작아 보입니다.',
+   mean:'평균은 <b>'+f(m.mean,1)+'</b>로 그대로인데 표준편차는 '+f(d0.sd)+'에서 <b>'+f(m.sd)+'</b>로 줄었습니다. 채운 값은 평균에서 벗어남이 0 이라 제곱합은 '+f(m.ss,1)+' 그대로이고, 나누는 수만 '+(d0.n-1)+'에서 '+(m.n-1)+'으로 늘어납니다. 없는 정보를 메워 흩어짐이 실제보다 작아 보입니다.',
    city:'빈 두 학생을 같은 도시('+MC+') 적힌 점수의 평균 <b>'+f(CITYM[MC].mean,1)+'</b>으로 채웠습니다. 평균이 <b>'+f(m.mean,1)+'</b>으로 내려갑니다. 그럴듯하지만 "두 학생이 도시 평균과 같다"는 새 가정을 쓴 것입니다.'}[m.k];
   H('ro4','<code>'+m.code.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code><br>'+tx);
 }
@@ -582,8 +658,9 @@ function draw5(){
 }
 function text5(){
   var ms=SEEDS.map(seedMean),mn=Math.min.apply(null,ms),mx=Math.max.apply(null,ms),eq=ms.filter(function(m){return Math.abs(m-M0)<1e-9;}).length;
-  T('p5a','읽어 봅니다. 시드가 달라지면 같은 '+NC+'명에서 뽑은 5명의 평균이 '+f(mn,1)+'에서 '+f(mx,1)+' 사이를 움직이고, '+NC+'명 평균 '+f(M0,1)+'과 정확히 같은 시드는 '+eq+'개입니다. 그러니 시드를 정하지 않으면 "무작위로 5명을 뽑아 확인했다"는 결과가 사람마다 다르게 나옵니다. 시드를 정해 두면 같은 시드는 언제나 같은 5명을 뽑습니다.');
-  H('ro5b','<b>시드 없이 두 번 실행</b> → 첫 번째 ['+UNSEED[0].join(', ')+'] 평균 '+f(mean(UNSEED[0]),1)+' · 두 번째 ['+UNSEED[1].join(', ')+'] 평균 '+f(mean(UNSEED[1]),1)+' → '+(JSON.stringify(UNSEED[0])===JSON.stringify(UNSEED[1])?'같음':'<b>다름 (재현 안 됨)</b>'));
+  var off=Math.abs(M0*5-Math.round(M0*5))>1e-9;
+  T('p5a','읽어 봅니다. 시드가 달라지면 같은 '+NC+'명에서 뽑은 5명의 표본 평균이 '+f(mn,1)+'에서 '+f(mx,1)+' 사이로 흩어집니다. 그러니 시드를 정하지 않으면 "무작위로 5명을 뽑아 확인했다"는 결과가 사람마다 다르게 나옵니다. 시드를 정해 두면 같은 시드는 언제나 같은 5명을 뽑습니다. 참고로 '+NC+'명 평균 '+f(M0,1)+'과 정확히 같은 표본 평균이 '+eq+'개인 것은 우연이 아닙니다. 점수는 정수라 5명의 합도 정수이고, 평균은 합을 5 로 나눈 값이라 0.2 간격으로만 나옵니다. '+(off?f(M0,1)+' 은 그 사이에 있어 어떤 시드로도 나올 수 없습니다.':f(M0,1)+' 도 그 간격에 놓이는 값이지만 이번 시드들에서는 나오지 않았습니다.'));
+  H('ro5b','<b>시드 없이 두 번 실행(한 예)</b> → 첫 번째 ['+UNSEED[0].join(', ')+'] 평균 '+f(mean(UNSEED[0]),1)+' · 두 번째 ['+UNSEED[1].join(', ')+'] 평균 '+f(mean(UNSEED[1]),1)+' → '+(JSON.stringify(UNSEED[0])===JSON.stringify(UNSEED[1])?'같음':'<b>다름 (재현 안 됨)</b>'));
 }
 
 /* ── §6 ── */
@@ -601,7 +678,7 @@ function draw6(){
 }
 function text6(){
   var m2=pyRound(M0,2,false,false).text,s2=pyRound(sdS(CLEAN),2,false,false).text,m0=pyRound(M0,0,false,false).text,mo=pyRound(M0,0,false,true).text;
-  T('p6a','보고할 두 숫자를 이 함수로 줄이면 평균은 round(평균, 2) = '+m2+', 표준편차는 round(표준편차, 2) = '+s2+' 입니다. round 는 반올림만 할 뿐 끝자리의 0 을 붙이지 않아 82.50 이 아니라 '+m2+' 로 나옵니다. 자리를 맞춰 쓰려면 문자열 서식 f"{x:.2f}" 를 씁니다. 같은 평균을 0 자리로 줄이면 round(평균, 0) = '+m0+' 이고, ndigits 를 생략하면 '+mo+' 입니다.');
+  T('p6a','보고할 두 숫자를 이 함수로 줄이면 평균은 round(평균, 2) = '+m2+', 표준편차는 round(표준편차, 2) = '+s2+' 입니다. round 는 반올림만 할 뿐 끝자리의 0 을 붙이지 않아 '+f(M0)+' 이 아니라 '+m2+' 로 나옵니다. 둘째 자리까지 쓰라는 요구에는 자리를 고정하는 문자열 서식이 맞습니다. 서식은 f"{x:.2f}" 꼴로 씁니다. 따옴표 앞의 f 는 글자 속 중괄호 { } 자리에 값을 넣으라는 표시(f-string)이고, 콜론 뒤의 .2f 는 소수점 아래 2자리 고정입니다. 이 편의 제출 답은 언제나 이 꼴로 쓴 평균 '+f(M0)+', 표준편차 '+f(sdS(CLEAN))+' 입니다. 같은 평균을 0 자리로 줄이면 round(평균, 0) = '+m0+' 이고, ndigits 를 생략하면 '+mo+' 입니다.');
 }
 
 /* ── §7 ── */
@@ -612,11 +689,11 @@ function draw7(){
   var cm=CITIES.map(function(c){return {c:c,m:CITYM[c].mean,n:CITYM[c].n,rows:CITYM[c].rows};}).sort(function(a,b){return a.m-b.m;});
   var lo=cm[0],hi=cm[cm.length-1];
   var tx=[
-   '<b>질문</b> — 이 학급 점수는 평균이 몇 점이고 얼마나 흩어져 있나. §1 에서 던진 물음입니다. 질문이 있어야 어떤 자료가 필요하고 어떤 계산이 타당한지가 좁혀집니다.',
-   '<b>데이터</b> — scores.csv '+N+'행 '+COLS.length+'열을 읽어 점수 빈 칸이 '+MISS+'개임을 확인했고(§3), 쓸 수 있는 점수 '+NC+'개로 정했습니다(§4).',
-   '<b>가설</b> — 데이터를 보다가 짐작합니다: 도시에 따라 점수가 다를 것이다. 도시별 평균은 '+cm.map(function(x){return x.c+' '+f(x.m,1);}).join(' · ')+' 으로, '+lo.c+'과 '+hi.c+' 사이에 '+f(hi.m-lo.m,1)+'점 차가 있습니다.',
-   '<b>검증</b> — 짐작이 맞는지 통계로 확인하는 걸음입니다. 이 표는 도시마다 점수가 적힌 학생이 '+cm.map(function(x){return x.n;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join('·')+'명뿐('+MC+'은 '+CITYM[MC].rows+'명 중 '+CITYM[MC].n+'명)이라, '+f(hi.m-lo.m,1)+'점 차가 우연인지 지금은 판단할 수 없습니다. 검정은 0007(t검정)과 0002(분산분석)에서 다룹니다.',
-   '<b>전달</b> — 평균 <b>'+pyRound(M0,2,false,false).text+'</b>, 표준편차 <b>'+pyRound(sdS(CLEAN),2,false,false).text+'</b>, 점수 <b>'+NC+'명</b> 기준. 점수가 빈 '+MISS+'명(모두 '+MC+')은 계산에서 뺐다고 개수와 가정을 함께 적습니다.',
+   '<b>질문</b> — 이 표본 점수는 평균이 몇 점이고 얼마나 흩어져 있나. §1 에서 던진 물음입니다. 질문이 있어야 어떤 자료가 필요하고 어떤 계산이 타당한지가 좁혀집니다.',
+   '<b>데이터</b> — 수집과 정제를 합친 칸입니다. scores.csv '+N+'행 '+COLS.length+'열을 읽어 점수 빈 칸이 '+MISS+'개임을 확인했고(§3), 쓸 수 있는 점수 '+NC+'개로 정했습니다(§4).',
+   '<b>가설</b> — 분석 걸음의 일입니다. 핵심 계산(평균 '+f(M0)+', 표준편차 '+f(sdS(CLEAN))+')은 질문에 직접 답했고, 데이터를 더 살펴 짐작을 세웁니다: 도시에 따라 점수가 다를 것이다. 도시별 평균은 df.groupby("city")["score"].mean() 으로 구합니다(city 가 같은 줄끼리 묶어 점수 평균). 결과는 '+cm.map(function(x){return x.c+' '+f(x.m,1);}).join(' · ')+' 으로, '+lo.c+'과 '+hi.c+' 사이에 '+f(hi.m-lo.m,1)+'점 차가 있습니다.',
+   '<b>검증</b> — 분석 걸음에서 가설을 숫자로 따져 보는 일입니다. 짐작이 맞는지 통계로 확인합니다. 이 표는 도시마다 점수가 적힌 학생이 '+cm.map(function(x){return x.n;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join('·')+'명뿐('+MC+'은 '+CITYM[MC].rows+'명 중 '+CITYM[MC].n+'명)이라, '+f(hi.m-lo.m,1)+'점 차가 우연인지 지금은 판단할 수 없습니다. 차이가 우연인지 가르는 기준은 표본의 크기와 점수의 흩어짐인데, 이 표는 도시마다 점수가 두세 명 이하라 기준을 세울 수 없습니다. 판정 절차는 7장에서 다룹니다.',
+   '<b>전달</b> — 결과를 사람에게 내보내는 걸음입니다. 평균 <b>'+f(M0)+'</b>, 표준편차 <b>'+f(sdS(CLEAN))+'</b>, 점수 <b>'+NC+'명</b> 기준. 점수가 빈 '+MISS+'명(모두 '+MC+')은 계산에서 뺐다고 개수와 가정을 함께 적습니다.',
    '<b>새 질문</b> — 전달한 결과가 이런 질문을 낳습니다: '+MC+' 학생의 점수를 더 모으면 도시 차이가 남을까? 질문으로 돌아왔으니 한 바퀴가 끝나고 다음 바퀴가 시작됩니다.'][n7];
   H('card7',tx);
   var show=(n7===2||n7===3);
@@ -636,17 +713,17 @@ function drawCity(){
   ctx.fillStyle=css('--warn');ctx.font='bold 12px sans-serif';ctx.textAlign='right';ctx.fillText('전체 '+f(M0,1),x1,Y(M0)-6);
 }
 function fillConcl(){
-  var m2=pyRound(M0,2,false,false).text,s2=pyRound(sdS(CLEAN),2,false,false).text;
+  var m2=f(M0),s2=f(sdS(CLEAN));
   H('conclAll',
-   '<p><b>(1) 먼저 확인할 것.</b> 계산 전에 <code>shape</code>·<code>dtypes</code>·<code>head</code>·<code>isna().sum()</code> 로 표를 읽었습니다. 표는 '+N+'행 '+COLS.length+'열이고, 빈 칸은 점수 열에 '+MISS+'개(모두 '+MC+' 학생), 나이 열에 '+naCountOrig(1)+'개 있습니다. 빈 칸이 있는 숫자 열은 float64 로 읽힙니다.</p>'+
-   '<p><b>(2) 보고.</b> 점수가 빈 '+MISS+'줄은 이유를 알 수 없어 지웠고, 남은 <b>'+NC+'명</b>으로 계산했습니다. 평균 <b>'+m2+'</b>(f"{x:.2f}" 로 자리를 맞추면 '+f(M0)+'), 표준편차 <b>'+f(sdS(CLEAN))+'</b>(n−1 = '+(NC-1)+' 로 나눈 값). 빈 줄이 '+MC+'에 몰려 있어 평균이 높게 나왔을 수 있다는 점을 함께 적습니다.</p>'+
-   '<p><b>(3) 같은 숫자를 다시 얻으려면.</b> 난수를 쓰는 코드는 시드를 고정하고(<code>random.seed</code>), 파이썬·pandas·NumPy 의 버전을 <code>requirements.txt</code> 에 적어 가상환경에서 설치합니다.</p>');
+   '<p><b>(1) 먼저 확인할 것.</b> 계산 전에 <code>shape</code>·<code>dtypes</code>·<code>head</code>·<code>isna().sum()</code> 로 표를 읽었습니다. 표는 '+N+'행 '+COLS.length+'열이고, 빈 칸은 점수 열에 '+MISS+'개(모두 '+MC+' 학생)이며 다른 열에는 없습니다. 빈 칸이 있는 숫자 열은 float64 로 읽힙니다.</p>'+
+   '<p><b>(2) 보고.</b> 점수가 빈 '+MISS+'줄은 이유를 알 수 없어 지웠고, 남은 <b>'+NC+'명</b>으로 계산했습니다. 제출 답은 평균 <b>'+m2+'</b>, 표준편차 <b>'+s2+'</b>(n−1 = '+(NC-1)+' 로 나눈 값)이고, 둘 다 f"{x:.2f}" 로 소수 둘째 자리를 고정해 씁니다. 빈 줄이 '+MC+'에 몰려 있어 평균이 높게 나왔을 수 있다는 점을 함께 적습니다.</p>'+
+   '<p><b>(3) 같은 숫자를 다시 얻으려면.</b> 이 평균·표준편차는 난수가 없으니 같은 자료·같은 코드·같은 라이브러리 버전이면 같습니다. 난수를 쓰는 단계(표본 뽑기·분할)가 있으면 시드를 고정하고(<code>random.seed</code>), 파이썬·pandas·NumPy 의 버전을 <code>requirements.txt</code> 에 적어 가상환경에서 설치합니다.</p>');
 }
 function naCountOrig(c){var k=0;D.forEach(function(r){if(r[COLS[c]]===null)k++;});return k;}
 
 /* ── 실행 ── */
 var PY_CODE="import random\nimport pandas as pd\n\ndf = pd.read_csv(\"scores.csv\")                  # 수집\nprint(df.shape)                                 # 훑기: (행, 열)\nprint(df.dtypes)                                # 훑기: 열마다 자료형\nprint(df.head(3))                               # 훑기: 위 세 줄\nprint(df.isna().sum())                          # 훑기: 열마다 빈 칸 수\n\ns = df[\"score\"].dropna()                        # 정제: 점수가 빈 줄은 뺀다\nprint(len(s), s.mean(), s.std())                # 분석: 개수·평균·표준편차\nprint(df.groupby(\"city\")[\"score\"].mean())       # 분석: 도시별 평균\nprint(round(s.mean(), 2), round(s.std(), 2))    # 전달: 소수 둘째 자리로 반올림\nprint(f\"{s.mean():.2f} {s.std():.2f}\")          # 전달: 끝자리 0 까지 자리 맞춰 쓰기\n\nscores = list(s.astype(int))\nrandom.seed(42)                                 # 재현: 난수의 시작점을 고정\na = random.sample(scores, 5)\nrandom.seed(42)\nb = random.sample(scores, 5)\nprint(a, a == b)                                # 같은 시드 → 같은 5명\n";
-var PY_OUT="(10, 4)\nname      object\nage      float64\nscore    float64\ncity      object\ndtype: object\n  name   age  score city\n0   민준  16.0   78.0   서울\n1   서연  17.0   85.0   부산\n2   도윤  16.0    NaN   서울\nname     0\nage      1\nscore    2\ncity     0\ndtype: int64\n8 82.5 9.396047801374484\ncity\n대구    90.0\n부산    83.0\n서울    76.0\n인천    81.0\nName: score, dtype: float64\n82.5 9.4\n82.50 9.40\n[85, 78, 74, 92, 81] True\n";
+var PY_OUT="(10, 4)\nname      object\nage        int64\nscore    float64\ncity      object\ndtype: object\n  name  age  score city\n0   민준   16   78.0   서울\n1   서연   17   85.0   부산\n2   도윤   16    NaN   서울\nname     0\nage      0\nscore    2\ncity     0\ndtype: int64\n8 82.5 9.396047801374484\ncity\n대구    90.0\n부산    83.0\n서울    76.0\n인천    81.0\nName: score, dtype: float64\n82.5 9.4\n82.50 9.40\n[85, 78, 74, 92, 81] True\n";
 function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();}
 buildDataTable();text1();buildStep2();text4();text5();text6();fillConcl();
 T('pyCode',PY_CODE);T('pyOut',PY_OUT);
