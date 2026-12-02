@@ -1,7 +1,7 @@
 /* ADP Master — 서비스워커
    목적: 홈 화면에 추가한 뒤 오프라인에서도 허브·실험실이 열리게 한다.
    전략: cache-first (설치 시 핵심 파일을 미리 저장, 이후 요청은 캐시 우선·실패 시 네트워크). */
-const CACHE_NAME = 'adp-master-v50';
+const CACHE_NAME = 'adp-master-v51';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -52,7 +52,8 @@ const CORE_ASSETS = [
   './labs/0024-bda11-project.html',
   './labs/0025-bda12-prediction-world.html',
   './labs/0026-bda13-regression-project.html',
-  './labs/0027-bda14-preprocessing.html'
+  './labs/0027-bda14-preprocessing.html',
+  './labs/0028-bda15-overfit-cv.html'
 ];
 
 self.addEventListener('install', function(evt){

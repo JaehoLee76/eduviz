@@ -12,7 +12,7 @@
   },
   "xref": [
    {
-    "href": "adp/labs/0013-overfit-cv-lab.html",
+    "href": "adp/labs/0028-bda15-overfit-cv.html",
     "scene": "doc",
     "label": "문서형으로 읽기",
     "sub": "15장 · 과적합과 교차검증",
@@ -41,14 +41,14 @@
   "title": "튜닝 파라미터 — 격자 지형",
   "narr": "능형회귀(ridge regression)는 오차제곱합에 α×(계수 제곱합)을 더해 최소화하는 회귀이며 α가 규제강도입니다(절편은 벌점에서 뺍니다. 17장에서 자세히 다룹니다). 15.1과 같은 12건에 다항식 차수(1~6)와 α(0~10)를 격자로 조합해 4겹 교차검증(훈련 9건·검증 3건) MSE를 30개 칸 전부 계산하면, 규제가 전혀 없는 고차식(차수6·α=0)은 값이 <b>111.6으로 폭발</b>합니다(칸에는 50 이상을 50+로 표시). 같은 차수라도 α를 0.01로 주면 5.25, 0.1이면 1.72, 1이면 1.28, 10이면 1.24로 내려와 차수1 수준이 됩니다. 가장 낮은 칸은 차수1·α=1(MSE 1.200)이지만 차수1은 α 0~10에서 모두 1.20~1.22로 0.3~1% 안의 차이라 사실상 동률이며, 12건에서는 어느 칸이 최적이라고 말할 수 없습니다. 이 격자가 보여 주는 것은 최적 칸이 아니라 규제가 고차식의 폭발을 막는다는 사실입니다.",
   "more": "<b>규제(regularization)가 하는 일</b>: 능형회귀는 오차를 줄이는 것과 계수를 작게 유지하는 것, 두 목표를 동시에 최적화합니다(α가 계수 크기에 대한 벌점의 세기). α=0이면 순수 최소제곱과 같아 고차식이 마음껏 요동칠 수 있지만, α를 조금만 키워도 계수가 커지는 것을 억눌러 요동이 줄어듭니다 — 이번 격자에서 차수6·α=0이 111.6으로 폭발했다가 α=0.01에서 5.25, α=0.1에서 1.72, α=10에서 1.24로 급락하는 것이 그 증거입니다.\n\n<b>격자가 커지면</b>: 하이퍼파라미터가 2개, 후보가 각 5~6개면 30칸이지만, 파라미터가 3~4개로 늘어나면 경우의 수가 곱으로 불어납니다(차원의 저주). 실무에서는 격자를 상식적으로 좁히거나(coarse-to-fine), 무작위로 후보를 뽑는 RandomizedSearchCV, 또는 베이지안 최적화 같은 더 똑똑한 탐색 전략으로 넘어갑니다.",
-  "more_en": "Real models often need multiple hyperparameters tuned jointly. Gridding polynomial degree (1-6) against ridge regularization strength α (0-10) and computing actual 4-fold CV MSE for all 30 cells shows unregularized high-degree fits exploding (degree 6, α=0 → MSE 99+), while even mild regularization (α=0.1-1) tames them. Here the simplest degree (1) paired with weak regularization (α=0.1) achieves the grid's lowest error (MSE=1.20).",
+  "more_en": "Real models often need multiple hyperparameters tuned jointly. Gridding polynomial degree (1-6) against ridge regularization strength α (0-10) and computing actual 4-fold CV MSE for all 30 cells shows unregularized high-degree fits exploding (degree 6, α=0 → MSE 111.6), while even mild regularization (α=0.1-1) tames them. Here the simplest degree (1) paired with α=1 achieves the grid's lowest error (MSE=1.200), though degree 1 scores 1.20–1.22 at every α, so the cells are effectively tied.",
   "problem": {
    "q": "격자에서 차수6·α=0 칸의 MSE는 111.6으로, 표에서는 50+로 잘려 표시됩니다. 그런데 같은 차수6에 α=10을 주면 MSE가 1.24로 뚝 떨어집니다. 왜 이런 극적인 차이가 날까요?",
    "solution": "α=0은 규제가 전혀 없는 순수 최소제곱이라, 차수6짜리 다항식이 훈련 폴드의 적은 점(9건)에 억지로 맞춰지면서 계수가 극단적으로 커지고 예측이 발산합니다(15.1의 과적합의 극단적 형태입니다). α=10을 주면 계수 크기에 벌점이 걸려 곡선이 매우 완만한 형태로 눌리고, 그 결과 발산 대신 차수1에 가까운 안정된 예측(MSE 1.24)을 냅니다. 즉 규제는 복잡한 모델의 위험한 요동을 억제해 실사용 가능하게 만드는 역할을 합니다."
   },
   "xref": [
    {
-    "href": "adp/labs/0013-overfit-cv-lab.html",
+    "href": "adp/labs/0028-bda15-overfit-cv.html",
     "scene": "doc",
     "label": "문서형으로 읽기",
     "sub": "15장 · 과적합과 교차검증",
@@ -70,7 +70,7 @@
   },
   "xref": [
    {
-    "href": "adp/labs/0013-overfit-cv-lab.html",
+    "href": "adp/labs/0028-bda15-overfit-cv.html",
     "scene": "doc",
     "label": "문서형으로 읽기",
     "sub": "15장 · 과적합과 교차검증",
@@ -92,7 +92,7 @@
   },
   "xref": [
    {
-    "href": "adp/labs/0013-overfit-cv-lab.html",
+    "href": "adp/labs/0028-bda15-overfit-cv.html",
     "scene": "doc",
     "label": "문서형으로 읽기",
     "sub": "15장 · 과적합과 교차검증",
@@ -121,7 +121,7 @@
   },
   "xref": [
    {
-    "href": "adp/labs/0013-overfit-cv-lab.html",
+    "href": "adp/labs/0028-bda15-overfit-cv.html",
     "scene": "doc",
     "label": "문서형으로 읽기",
     "sub": "15장 · 과적합과 교차검증",
