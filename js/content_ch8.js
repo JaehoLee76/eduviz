@@ -29,6 +29,7 @@
       // 반지름
       ctx.strokeStyle='rgba(255,217,189,0.9)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py); ctx.stroke();
       ctx.fillStyle='#ffb27a'; ctx.beginPath(); ctx.arc(px,py,6,0,TAU); ctx.fill();
+      ctx.fillStyle='rgba(255,217,189,0.9)'; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('빗변 = 반지름 = 1', cx-R*1.35, cy-R*1.2);
       ctx.font='600 14px sans-serif'; ctx.textAlign='center';
       ctx.fillStyle='#7ab8ff'; ctx.fillText('cos θ', (cx+px)/2, cy+(py>cy?-10:18));
       ctx.fillStyle='#8fe3b5'; ctx.textAlign='left'; ctx.fillText('sin θ', px+(px<cx?-44:8), (cy+py)/2);
@@ -63,15 +64,16 @@
       ctx.fillStyle='#8fe3b5'; ctx.beginPath(); ctx.arc(wpx,wpy,5,0,TAU); ctx.fill();
       ctx.fillStyle='#ffb27a'; ctx.beginPath(); ctx.arc(px,py,5,0,TAU); ctx.fill();
       ctx.fillStyle=E.COL.txt; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('0', wx0, wmid+18); ctx.fillText('π', wX(Math.PI), wmid+18); ctx.fillText('2π', wx1, wmid+18);
-      ctx.fillStyle='#8fe3b5'; ctx.textAlign='left'; ctx.fillText('y = sin θ', wx1-70, wmid-A-8);
+      ctx.fillText('0°', wx0, wmid+18); ctx.fillText('180° (π)', wX(Math.PI), wmid+18); ctx.fillText('360° (2π)', wx1, wmid+18);
+      ctx.fillStyle='#8fe3b5'; ctx.textAlign='left'; ctx.fillText('y = sin θ (초록)', wx1-110, wmid-A-8);
+      ctx.fillStyle='rgba(122,184,255,0.9)'; ctx.fillText('y = cos θ (파랑)', wx1-110, wmid-A-26);
       E.big('sin '+deg+'° = '+Math.sin(t).toFixed(3), '단위원의 높이(sin)를 펼치면 → 파동! 원운동 = 진동'); }
   },
 
   // 8.3 라디안 — 호의 길이로 각을 잰다
   { id:'ch8_03',
     enter:function(E){ this.s={deg:57.3}; E.setOn([]);
-      E.controls('<div class="ctrl"><label>각 θ (도)</label><input type="range" id="rd" min="0" max="360" step="1" value="57"><output id="rdo">57°</output></div>');
+      E.controls('<div class="ctrl"><label>각 θ (도)</label><input type="range" id="rd" min="0" max="360" step="0.1" value="57.3"><output id="rdo">57.3°</output></div>');
       var self=this; E.bind('#rd','input',function(e){ self.s.deg=+e.target.value; document.getElementById('rdo').textContent=e.target.value+'°'; E.blip(360+self.s.deg,0.06); }); },
     draw:function(E){ var ctx=E.ctx, deg=this.s.deg, t=deg*D2R, cx=E.W/2, cy=E.H*0.46, R=Math.min(E.H*0.26,E.W*0.20);
       axesXY(ctx,cx,cy,R);
@@ -107,13 +109,21 @@
       var lhs=Math.sin(a+b), rhs=Math.sin(a)*Math.cos(b)+Math.cos(a)*Math.sin(b);
       ctx.fillStyle=E.COL.txt; ctx.font='13px sans-serif'; ctx.textAlign='center';
       ctx.fillText('파랑 = α, 주황 = α+β', cx, cy+R*1.35);
+      var wrong=Math.sin(a)+Math.sin(b);
+      // 합성: (cosβ, sinβ) 를 α 만큼 돌린 점 = cosβ·(cosα, sinα) + sinβ·(−sinα, cosα)
+      var rx=Math.cos(a)*Math.cos(b)-Math.sin(a)*Math.sin(b), ry=Math.sin(a)*Math.cos(b)+Math.cos(a)*Math.sin(b);
+      ctx.fillStyle='#cfcdc6'; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('x = cosα cosβ − sinα sinβ = '+rx.toFixed(3)+'  (cos(α+β) = '+Math.cos(a+b).toFixed(3)+')', 20, E.H*0.10);
+      ctx.fillText('y = sinα cosβ + cosα sinβ = '+ry.toFixed(3)+'  (sin(α+β) = '+Math.sin(a+b).toFixed(3)+')', 20, E.H*0.10+20);
+      ctx.textAlign='center';
+      ctx.fillStyle='#f4a0c0'; ctx.fillText('sinα + sinβ = '+wrong.toFixed(3)+'   ≠   sin(α+β) = '+lhs.toFixed(3), cx, cy+R*1.35+22);
       E.big('sin(α+β) = sinα·cosβ + cosα·sinβ', 'sin('+this.s.a+'°+'+this.s.b+'°) = '+lhs.toFixed(3)+' = '+rhs.toFixed(3)+' ✓'); }
   },
 
   // 8.5 사인법칙 — a/sinA = 2R
   { id:'ch8_05',
     enter:function(E){ this.s={va:100}; E.setOn([]);
-      E.controls('<div class="ctrl"><label>꼭짓점 A 위치</label><input type="range" id="va" min="60" max="160" step="2" value="100"><output id="vao">100°</output></div>');
+      E.controls('<div class="ctrl"><label>꼭짓점 A 의 원 위 위치(각도)</label><input type="range" id="va" min="60" max="160" step="2" value="100"><output id="vao">100°</output></div>');
       var self=this; E.bind('#va','input',function(e){ self.s.va=+e.target.value; document.getElementById('vao').textContent=e.target.value+'°'; E.blip(440,0.08); }); },
     draw:function(E){ var ctx=E.ctx, cx=E.W/2, cy=E.H*0.40, R=Math.min(E.H*0.20,E.W*0.16);
       // 외접원
@@ -143,10 +153,13 @@
       ctx.fillText('c', (pts[0][0]+pts[1][0])/2-14, (pts[0][1]+pts[1][1])/2);
       // a/sinA, b/sinB, c/sinC, 2R 실계산 표시(픽셀 단위; 2R = 2*R 픽셀)
       var rA=a/Math.sin(A), rB=b/Math.sin(B), rC=c/Math.sin(C);
+      // 길이는 외접원 반지름 R 을 단위로 잰다(R=1) — 몫은 지름 2R 과 같아야 한다
       ctx.fillStyle='#cfcdc6'; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      var ty=cy+R+34;
-      ctx.fillText('a/sinA = '+rA.toFixed(1)+'   b/sinB = '+rB.toFixed(1)+'   c/sinC = '+rC.toFixed(1), cx, ty);
-      ctx.fillStyle='#ffb27a'; ctx.fillText('= 2R = '+(2*R).toFixed(1)+' (모두 일치 ✓)', cx, ty+22);
+      var ty=cy+R+30, sA=Math.sin(A), sB=Math.sin(B), sC=Math.sin(C);
+      ctx.fillText('a = '+(a/R).toFixed(3)+'R,  sin A = '+sA.toFixed(3)+'   →   a/sin A = '+(rA/R).toFixed(3)+'R', cx, ty);
+      ctx.fillText('b = '+(b/R).toFixed(3)+'R,  sin B = '+sB.toFixed(3)+'   →   b/sin B = '+(rB/R).toFixed(3)+'R', cx, ty+20);
+      ctx.fillText('c = '+(c/R).toFixed(3)+'R,  sin C = '+sC.toFixed(3)+'   →   c/sin C = '+(rC/R).toFixed(3)+'R', cx, ty+40);
+      ctx.fillStyle='#ffb27a'; ctx.fillText('세 값이 모두 외접원의 지름 2R 과 같습니다', cx, ty+62);
       E.big('a/sin A = b/sin B = c/sin C = 2R', '사인법칙 — 변과 마주보는 각의 sin 비율은 외접원 지름 2R로 일정. A를 움직여도 세 비가 모두 같습니다'); }
   }
 
