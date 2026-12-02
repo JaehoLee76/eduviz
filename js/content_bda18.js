@@ -275,7 +275,7 @@
       var acti=(s.step===0)?0:(s.step===1?1:2);
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'residual_check.py', acti);
       var caps=['36건의 관측에 직선 하나를 최소제곱으로 맞춥니다',
-                '그 직선의 잔차(실제-예측)를 점마다 실제로 계산합니다',
+                '그 직선의 잔차(실제-예측)를 점마다 계산합니다',
                 '잔차를 구간별로 나눠 평균 내면 무작위가 아닌 패턴이 보입니다'];
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText(caps[s.step], W*0.04, codeBot+22);
@@ -398,7 +398,7 @@
       var acti=(s.step===0)?null:(s.step===1?[2,3][1]:4);
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'mars_knot.py', acti);
       var caps=['꺾이는 지점(절점) 후보마다 힌지 함수 쌍을 만들어 봅니다',
-                '후보 절점 28곳 전부에서 SSE를 실제로 계산합니다',
+                '후보 절점 28곳 전부에서 SSE를 계산합니다',
                 'SSE가 가장 낮은 절점을 선택하고 구간별 기울기를 구합니다'];
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText(caps[s.step], W*0.04, codeBot+22);
@@ -464,7 +464,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (힌지 함수 → 절점 탐색 → 최적 절점)', true);
-      E.big('다변량 적응 회귀 스플라인(MARS)', '데이터가 스스로 「어디서 꺾이는지」를 알려주게 하는 방법입니다. 절점(knot) 후보 t마다 오른쪽으로만 기울어지는 힌지함수 h₊(x,t)=max(0,x-t)와 왼쪽으로만 기울어지는 h₋(x,t)=max(0,t-x)를 만들어 최소제곱으로 적합하고, SSE를 후보 28곳 전부에서 실제로 계산합니다. t=4부터 31까지 훑으면 SSE는 매끄러운 U자를 그리며 t='+MARS18.best.t+'에서 최솟값('+MARS18.best.sse.toFixed(2)+')을 기록합니다. 이 절점을 기준으로 앞 구간의 기울기는 '+(-MARS18.best.w[2]).toFixed(3)+', 뒤 구간의 기울기는 '+MARS18.best.w[1].toFixed(3)+'로 뚜렷이 갈립니다 — 직선 하나로는 담지 못한 굽은 구조를, 꺾이는 지점을 찾아 근사한 것입니다.'); }
+      E.big('다변량 적응 회귀 스플라인(MARS)', '데이터가 스스로 「어디서 꺾이는지」를 알려주게 하는 방법입니다. 절점(knot) 후보 t마다 오른쪽으로만 기울어지는 힌지함수 h₊(x,t)=max(0,x-t)와 왼쪽으로만 기울어지는 h₋(x,t)=max(0,t-x)를 만들어 최소제곱으로 적합하고, SSE를 후보 28곳 전부에서 계산합니다. t=4부터 31까지 훑으면 SSE는 매끄러운 U자를 그리며 t='+MARS18.best.t+'에서 최솟값('+MARS18.best.sse.toFixed(2)+')을 기록합니다. 이 절점을 기준으로 앞 구간의 기울기는 '+(-MARS18.best.w[2]).toFixed(3)+', 뒤 구간의 기울기는 '+MARS18.best.w[1].toFixed(3)+'로 뚜렷이 갈립니다 — 직선 하나로는 담지 못한 굽은 구조를, 꺾이는 지점을 찾아 근사한 것입니다.'); }
   },
 
   // ══════════ 4. 서포트 벡터 회귀 ══════════

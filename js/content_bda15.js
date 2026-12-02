@@ -219,7 +219,7 @@
       var acti=(s.step===0)?null:(s.step===1?3:4);
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'grid_search.py', acti);
       var caps=['사람이 정해줘야 하는 값 두 가지 — 차수와 규제강도',
-                '격자의 모든 칸에서 점수를 실제로 계산합니다',
+                '격자의 모든 칸에서 점수를 계산합니다',
                 '가장 낮은 오차 칸이 최종 선택됩니다'];
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText(caps[s.step], W*0.04, codeBot+22);
@@ -242,7 +242,7 @@
         ctx.fillText('계수가 커지는 것을 얼마나', bx2+10, by+44);
         ctx.fillText('억누를지(오차제곱합+α×계수제곱합)', bx2+10, by+62);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('두 값을 격자로 조합해 30개 후보를 만들고, 각 칸의 점수를 4겹 교차검증으로 실제 계산합니다', px0, by+bh+30);
+        ctx.fillText('두 값을 격자로 조합해 30개 후보를 만들고, 각 칸의 점수를 4겹 교차검증으로 계산합니다', px0, by+bh+30);
         ctx.fillText('자료는 15.1과 같은 12건(훈련 9건·검증 3건씩 4번)이고, 점수는 검증 MSE의 평균입니다', px0, by+bh+50);
       } else {
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
@@ -426,7 +426,7 @@
       ];
       var acti=(s.step===0)?1:4;
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'one_se_rule.py', acti);
-      var caps=['k별 평균 정확도와 표준오차를 실제로 계산합니다',
+      var caps=['k별 평균 정확도와 표준오차를 계산합니다',
                 '1-표준오차 규칙 — 통계적으로 안 다르면 단순한 쪽을 고릅니다'];
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText(caps[s.step], W*0.04, codeBot+22);

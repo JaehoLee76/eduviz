@@ -294,7 +294,7 @@
         ctx.fillText('폭이 큰 세포는 길이도 거의 항상 큽니다 — 사실상 "하나의 정보"를 두 변수로 중복 기록', px0, sy1+42);
       } else if(s.step===1){
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('공분산행렬 — 실제로 계산한 값', px0, 30);
+        ctx.fillText('공분산행렬', px0, 30);
         var mx=px0+40, my=60, cs=100;
         ctx.font='13px ui-monospace,Menlo,monospace'; ctx.textAlign='center';
         ctx.fillStyle=DIM; ctx.fillText('폭', mx+cs*0.5, my-14); ctx.fillText('길이', mx+cs*1.5, my-14);
@@ -324,7 +324,7 @@
         ctx.fillText('데이터가 가장 많이 흩어진 방향(PC1)이 자동으로 찾아졌습니다', px0, sy1+22);
       } else {
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('설명 분산 비율 — 실제 계산', px0, 32);
+        ctx.fillText('설명 분산 비율', px0, 32);
         var by=54, bh=40, bw=(px1-px0-16);
         var r1=eig.lam1/totalVar, r2=eig.lam2/totalVar;
         ctx.fillStyle=GLD+'55'; ctx.strokeStyle=GLD; ctx.lineWidth=1.2;

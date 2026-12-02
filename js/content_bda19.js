@@ -489,7 +489,7 @@
 
       E.tapHint(W/2, H*0.95, '슬라이더로 나무 개수를 늘려 앙상블 오차가 안정되는 것을 보세요', true);
       var c40=BAG19.curveByB[39], c1=BAG19.curveByB[0], nBetter=BAG19.singleRmses.filter(function(v){ return v<c40.testRMSE; }).length;
-      E.big('배깅과 랜덤 포레스트', '부트스트랩은 훈련 데이터에서 같은 크기로 복원추출한 표본이며, 여기서는 고정 시드 LCG(계산식으로 만든 난수 수열)로 뽑습니다. 표본마다 회귀 나무를 길러 예측을 평균 내는 것이 배깅이고, 분할마다 두 특징 중 하나만 무작위로 쓰게 한 것이 랜덤 포레스트입니다. 나무 40개를 각각 검증 10건에 쓰면 RMSE는 평균 '+BAG19.singleMean.toFixed(2)+'(표준편차 '+BAG19.singleStd.toFixed(2)+')이고, 40개를 평균 낸 배깅은 '+c40.testRMSE.toFixed(2)+', 랜덤 포레스트는 '+c40.rfRMSE.toFixed(2)+'입니다. 나무 간 예측 상관은 배깅 '+BAG19.corrBag.toFixed(2)+', 랜덤 포레스트 '+BAG19.corrRF.toFixed(2)+'입니다. 배깅 40개 평균이 단독 나무 40개 중 '+(40-nBetter)+'개보다 낮습니다(평균 '+BAG19.singleMean.toFixed(2)+'→'+c40.testRMSE.toFixed(2)+'). 다만 가지치기한 나무 하나(검증 '+CCP19.best.testRMSE.toFixed(2)+')와는 차이가 작아 이 자료에서 배깅의 이득은 작습니다. B=1일 때 '+c1.testRMSE.toFixed(2)+'가 B=40보다 낮은 것은 첫 나무가 40개 중 좋은 편인 데다 검증이 10건뿐이어서입니다.'); }
+      E.big('배깅과 랜덤 포레스트', '부트스트랩은 훈련 데이터에서 같은 크기로 복원추출한 표본이며, 여기서는 시작값(시드)을 고정해 뽑습니다. 표본마다 회귀 나무를 길러 예측을 평균 내는 것이 배깅이고, 분할마다 두 특징 중 하나만 무작위로 쓰게 한 것이 랜덤 포레스트입니다. 나무 40개를 각각 검증 10건에 쓰면 RMSE는 평균 '+BAG19.singleMean.toFixed(2)+'(표준편차 '+BAG19.singleStd.toFixed(2)+')이고, 40개를 평균 낸 배깅은 '+c40.testRMSE.toFixed(2)+', 랜덤 포레스트는 '+c40.rfRMSE.toFixed(2)+'입니다. 나무 간 예측 상관은 배깅 '+BAG19.corrBag.toFixed(2)+', 랜덤 포레스트 '+BAG19.corrRF.toFixed(2)+'입니다. 배깅 40개 평균이 단독 나무 40개 중 '+(40-nBetter)+'개보다 낮습니다(평균 '+BAG19.singleMean.toFixed(2)+'→'+c40.testRMSE.toFixed(2)+'). 다만 가지치기한 나무 하나(검증 '+CCP19.best.testRMSE.toFixed(2)+')와는 차이가 작아 이 자료에서 배깅의 이득은 작습니다. B=1일 때 '+c1.testRMSE.toFixed(2)+'가 B=40보다 낮은 것은 첫 나무가 40개 중 좋은 편인 데다 검증이 10건뿐이어서입니다.'); }
   },
 
   // ══════════ 5. 부스팅 — 틀린 곳에 집중하기 ══════════

@@ -399,7 +399,7 @@
       drawScatterFrame25(ctx,px0,px1,pTop,pBot,x1max,x2max);
       drawDots25(ctx,PX,PY);
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 α를 바꿔 잎 개수·정확도가 실제로 재계산되는 것을 보세요', true);
+      E.tapHint(W/2, H*0.95, '슬라이더로 α를 바꿔 잎 개수·정확도가 달라지는 것을 보세요', true);
       var alMaxDrop=0, alFrom=0, alTo=0, alBest=0;
       for(var ai=0; ai<ALPHA_CURVE.length; ai++){ if(ALPHA_CURVE[ai].test>alBest) alBest=ALPHA_CURVE[ai].test; if(ai>0 && ALPHA_CURVE[ai-1].leaves-ALPHA_CURVE[ai].leaves>alMaxDrop){ alMaxDrop=ALPHA_CURVE[ai-1].leaves-ALPHA_CURVE[ai].leaves; alFrom=ai-1; alTo=ai; } }
       E.big('가지치기와 나무의 크기', '가지치기 전 나무는 잎이 '+FULL_LEAVES25+'개까지 자라 훈련 데이터를 거의 암기해(훈련 '+FULL_TRAIN25.toFixed(3)+') 잡음까지 외워버리고, 검증 정확도는 '+FULL_TEST25.toFixed(3)+'입니다. <b>비용복잡도 가지치기(약한고리 가지치기)</b>는 가지마다 「그 가지를 잎 하나로 줄였을 때 늘어나는 불순도(훈련 '+TR25.length+'건에서 지니×표본 비율의 합)」를 「없어지는 잎 수」로 나눈 값을 계산하고, 이 값이 α 이하인 가지부터 순서대로 잘라냅니다. α를 올리면 가장 비효율적인 가지부터 사라지는데, 효과 값이 비슷한 가지들이 한꺼번에 잘려 잎이 α='+ALPHA_CURVE[alFrom].a+'에서 '+ALPHA_CURVE[alFrom].leaves+'개이던 것이 α='+ALPHA_CURVE[alTo].a+'에서 '+ALPHA_CURVE[alTo].leaves+'개로 단번에 줄어듭니다. 잘린 뒤의 작은 나무는 검증 정확도가 최고점('+alBest.toFixed(3)+')에 닿습니다. 다만 검증이 '+TE25.length+'건뿐이라 큰 나무와의 차이는 두세 건이므로, 더 큰 나무가 늘 더 나쁘다는 증거가 아니라 이 자료에서는 작은 나무로도 충분하다는 신호로 읽으세요. α를 계속 올리면 신호가 있는 가지까지 잘려 정확도가 다시 떨어집니다. 이 장에서 α는 가지치기 강도이고, 25.5 부스팅의 학습기 가중치와는 다른 양입니다.'); }

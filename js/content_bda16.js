@@ -142,7 +142,7 @@
 
       E.tapHint(W/2, H*0.95, '슬라이더로 이상치를 키우며 RMSE·MAE가 갈라지는 정도를 비교하세요', true);
       var t0=s.trend[0], t20=s.trend[20];
-      E.big('무엇을 오차라 부를 것인가', '12건의 예측·관측으로 RMSE·MAE·MAPE를 실제로 계산합니다. 이상치가 없을 때는 RMSE '+t0.rmse.toFixed(2)+'·MAE '+t0.mae.toFixed(2)+'로 비슷하지만, 슬라이더로 0번째 예측 한 건만 20만큼 더 어긋나게 하면 RMSE는 '+t20.rmse.toFixed(2)+'(약 '+(t20.rmse/t0.rmse).toFixed(1)+'배), MAE는 '+t20.mae.toFixed(2)+'(약 '+(t20.mae/t0.mae).toFixed(1)+'배)가 됩니다. RMSE는 오차를 제곱해 더하므로 큰 오차 하나에 훨씬 민감합니다. 이상치가 잦은 데이터라면 MAE가, 큰 오차를 특히 경계해야 하는 문제라면 RMSE가 더 적합합니다.'); }
+      E.big('무엇을 오차라 부를 것인가', '12건의 예측·관측으로 RMSE·MAE·MAPE를 계산합니다. 이상치가 없을 때는 RMSE '+t0.rmse.toFixed(2)+'·MAE '+t0.mae.toFixed(2)+'로 비슷하지만, 슬라이더로 0번째 예측 한 건만 20만큼 더 어긋나게 하면 RMSE는 '+t20.rmse.toFixed(2)+'(약 '+(t20.rmse/t0.rmse).toFixed(1)+'배), MAE는 '+t20.mae.toFixed(2)+'(약 '+(t20.mae/t0.mae).toFixed(1)+'배)가 됩니다. RMSE는 오차를 제곱해 더하므로 큰 오차 하나에 훨씬 민감합니다. 이상치가 잦은 데이터라면 MAE가, 큰 오차를 특히 경계해야 하는 문제라면 RMSE가 더 적합합니다.'); }
   },
 
   // ══════════ 2. R²의 진짜 의미와 한계 ══════════

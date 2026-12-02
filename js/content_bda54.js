@@ -421,7 +421,7 @@
       } else if(s.step===1){
         ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('짝지어 t검정을 3번 하면, 정말 차이가 없어도 우연히 유의한 쌍이', W*0.04, ry);
-        ctx.fillText('하나쯤 나올 수 있습니다 — 위 표본으로 실제 계산한 결과:', W*0.04, ry+18);
+        ctx.fillText('하나쯤 나올 수 있습니다 — 위 표본으로 계산한 결과:', W*0.04, ry+18);
         var py=ry+42;
         var rows=[['A-B',DEMO_AB],['B-C',DEMO_BC],['A-C',DEMO_AC]];
         rows.forEach(function(r,ri){
