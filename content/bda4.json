@@ -9,7 +9,17 @@
   "problem": {
    "q": "우편번호 열이 있는 CSV를 그냥 read_csv로 읽었더니 \"06236\"이 6236이 되었습니다. 무엇이 문제이고 어떻게 고칠까요?",
    "solution": "<b>타입 추론이 우편번호를 정수로 판단</b>해 앞자리 0이 사라진 것입니다. 우편번호·사원번호·전화번호처럼 ‘숫자로 생겼지만 계산하지 않는 코드’는 <b>dtype={\"우편번호\": str}</b>로 문자열로 고정해 읽어야 합니다. 이미 읽어버린 뒤에는 0이 복구되지 않으므로(6236이 5자리였는지 알 수 없음) 반드시 읽는 시점에 지정합니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "adp/labs/0017-bda04-tables-merge-group.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "4장 · 점수표에 출석표를 더하면",
+    "icon": "📖",
+    "track": "bda"
+   }
+  ]
  },
  "bda4_02": {
   "ch": "빅데이터 분석 제4장 · 데이터 조작 I",
@@ -23,6 +33,14 @@
    "solution": "axis=1 결합은 <b>보이는 순서(위치)가 아니라 인덱스로 행을 맞추기</b> 때문입니다. 두 표의 행 순서가 같아도 인덱스가 (0,1,2)와 (1,2,3)처럼 어긋나 있으면 합집합 인덱스로 정렬되며 빈자리가 NaN이 됩니다. 위치로 붙이고 싶다면 두 표 모두 reset_index(drop=True)로 인덱스를 0부터 다시 매긴 뒤 결합하세요."
   },
   "xref": [
+   {
+    "href": "adp/labs/0017-bda04-tables-merge-group.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "4장 · 점수표에 출석표를 더하면",
+    "icon": "📖",
+    "track": "bda"
+   },
    {
     "href": "math.html",
     "scene": "ch4_04",
@@ -45,6 +63,14 @@
   },
   "xref": [
    {
+    "href": "adp/labs/0017-bda04-tables-merge-group.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "4장 · 점수표에 출석표를 더하면",
+    "icon": "📖",
+    "track": "bda"
+   },
+   {
     "href": "algo.html",
     "scene": "algo2_05",
     "label": "해시 테이블",
@@ -61,6 +87,14 @@
   "more": "<b>언제 무엇을 쓰나</b>: ① 합·평균·최대 같은 표준 요약은 <b>내장 메서드</b>(df.mean(axis=..) 등) — C 수준에서 돌아 가장 빠릅니다. ② 원소별 치환·매핑은 <b>Series.map(함수 또는 dict)</b>. ③ 여러 열을 조합하는 행 단위 로직 중 벡터화로 못 쓰는 것만 <b>df.apply(f, axis=1)</b> — 이건 사실상 파이썬 for 루프라, 백만 행이면 백만 번 함수를 호출합니다.\n\n<b>흔한 성능 함정</b>: df.apply(lambda r: r[\"a\"]+r[\"b\"], axis=1)는 df[\"a\"]+df[\"b\"]로 쓰면 수십~수백 배 빨라집니다. 조건 분기도 map이나 apply 대신 <b>np.where(조건, 값1, 값2)</b> 같은 벡터화 표현이 우선입니다. apply는 ‘벡터화가 정말 안 될 때의 최후 수단’으로 남겨 두세요 — 이 원칙 하나가 대용량에서 몇 분과 몇 초를 가릅니다.",
   "more_en": "axis is direction: axis=0 folds down each column (per-subject mean), axis=1 folds across each row (per-student mean). map transforms element by element — pass a function or a dict for value substitution. Performance rule: built-in methods (df.mean) run in C; df.apply(f, axis=1) is essentially a Python for loop calling f once per row. Prefer vectorized forms (df[\"a\"]+df[\"b\"], np.where) and keep apply as a last resort when no vectorized equivalent exists.",
   "xref": [
+   {
+    "href": "adp/labs/0017-bda04-tables-merge-group.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "4장 · 점수표에 출석표를 더하면",
+    "icon": "📖",
+    "track": "bda"
+   },
    {
     "href": "python.html",
     "scene": "py3_05",
@@ -82,6 +116,14 @@
    "solution": "<b>transform</b>입니다. agg는 반당 1행으로 <b>줄어들어</b>(길이 2) 원본 8행과 바로 빼기를 할 수 없고, 조인으로 되돌리는 수고가 필요합니다. transform(\"mean\")은 <b>원본과 같은 길이</b>로 각 행에 자기 반 평균을 돌려주므로 df[\"점수\"] - df.groupby(\"반\")[\"점수\"].transform(\"mean\") 한 줄이면 편차 열이 완성됩니다."
   },
   "xref": [
+   {
+    "href": "adp/labs/0017-bda04-tables-merge-group.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "4장 · 점수표에 출석표를 더하면",
+    "icon": "📖",
+    "track": "bda"
+   },
    {
     "href": "algo.html",
     "scene": "algo3_04",

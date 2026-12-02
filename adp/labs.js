@@ -66,5 +66,9 @@ window.ADP_LABS = [
   { no:'0016', href:'labs/0016-bda03-vectorize-views-functions.html', part:'빅데이터', type:'파이썬다운 데이터 프로그래밍', order:'3장',
     title:'점수표를 한 줄로 계산하면 — 속도·모양·조건·원본·재사용', sub:'빅데이터 분석 3장',
     desc:'2장의 점수표로 반복문과 배열 한 줄의 속도 차이, 모양이 다른 배열을 맞대는 브로드캐스팅, 조건을 거는 마스크, 뷰와 복사로 원본이 바뀌는 사고, 함수·모듈·pipe 로 같은 계산을 다시 쓰는 법을 직접 만지며 익힌다.',
+    done:true },
+  { no:'0017', href:'labs/0017-bda04-tables-merge-group.html', part:'빅데이터', type:'표 읽고 합치고 묶기', order:'4장',
+    title:'점수표에 출석표를 더하면 — 읽기·이어 붙이기·묶기·짝짓기·바꾸기', sub:'빅데이터 분석 4장',
+    desc:'3장의 점수표에 출석 파일 두 개를 더해, 약속이 다른 파일 읽기와 저장, 이어 붙이기의 이름표 함정, 묶기(agg·transform)와 줄 수·값 있는 칸 수, 짝 없는 줄을 정하는 merge 네 가지, 값을 바꾸는 map·apply 를 직접 만지며 도시별 보고서까지 만든다.',
     done:true }
 ];

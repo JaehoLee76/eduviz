@@ -62,8 +62,11 @@
     // ── 백지 훈련: 풀이 배너부터 질문 블록 앞까지 가린다 ──
     var veil = document.createElement('div');
     veil.className = 'drill-veil drill-hidden';
-    veil.innerHTML = '<p><b>백지 훈련 중입니다.</b> 문제만 보고 파이썬 코드와 다섯 단계 답안을 ' +
-      '직접 써 보세요 — 가설, 전제 확인, 검정통계량, 판정, 결론 서술.</p>' +
+    // 편에 맞는 안내가 필요하면 .prob 에 data-drill-note="…" 를 준다(없으면 기존 문구 그대로).
+    var note = prob.getAttribute('data-drill-note');
+    var guide = note ? note.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      : '문제만 보고 파이썬 코드와 다섯 단계 답안을 직접 써 보세요 — 가설, 전제 확인, 검정통계량, 판정, 결론 서술.';
+    veil.innerHTML = '<p><b>백지 훈련 중입니다.</b> ' + guide + '</p>' +
       '<button type="button" id="drillShow">다 썼습니다 — 풀이 펼쳐 대조하기</button>';
     solban.parentNode.insertBefore(veil, solban);
 
