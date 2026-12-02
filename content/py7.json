@@ -19,7 +19,7 @@
   "ch": "파이썬 제7장 · AI 라이브러리",
   "sec": "7.3 내적·노름",
   "title": "내적·노름 — np.dot · np.linalg.norm",
-  "narr": "두 벡터가 <b>얼마나 같은 방향인가</b>를 한 숫자로 압축한 것이 <b>내적 a·b</b>입니다(<code>np.dot(a,b)</code>) — 같은 자리끼리 곱해 모두 더하죠. 내적이 <b>양수</b>면 비슷한 방향(예각), <b>0</b>이면 수직(직교), <b>음수</b>면 반대 방향(둔각)입니다. 벡터의 <b>길이</b>는 <b>노름 ‖a‖</b>(<code>np.linalg.norm</code>)로 재는데, 피타고라스 그대로 <b>√(성분 제곱의 합)</b>이죠. 슬라이더로 벡터 a를 돌려 보세요 — 내적과 사잇각이 실시간으로 계산되며, a·b가 0이 되는 ‘직교 순간’도 찾을 수 있습니다.",
+  "narr": "두 벡터가 <b>얼마나 같은 방향인가</b>를 한 숫자로 압축한 것이 <b>내적 a·b</b>입니다(<code>np.dot(a,b)</code>) — 같은 자리끼리 곱해 모두 더하죠. 내적이 <b>양수</b>면 비슷한 방향(예각), <b>0</b>이면 수직(직교), <b>음수</b>면 반대 방향(둔각)입니다. 벡터의 <b>길이</b>는 <b>노름 ‖a‖</b>(<code>np.linalg.norm</code>)로 재는데, 피타고라스 그대로 <b>√(성분 제곱의 합)</b>이죠. 사잇각은 <b>cosθ = a·b /(‖a‖‖b‖)</b> 에서 나오고, 코드로는 <code>np.degrees(np.arccos(cos))</code> 로 구합니다. 슬라이더로 벡터 a를 돌려 보세요 — 내적과 사잇각이 바뀌며, a=(3,−2) 에서 a·b가 0이 되는 ‘직교 순간’을 찾을 수 있습니다. a를 (0,0) 영벡터로 두면 길이가 0 이라 분모가 0 이 되어 <b>사잇각이 정의되지 않으니</b>, 내적이 0 이어도 직교라 부르지 않습니다.",
   "more": "<b>왜 AI의 심장인가</b>: 단어 임베딩의 <b>의미 유사도</b>, 트랜스포머 <b>어텐션의 점수</b>(Q·Kᵀ), 추천 시스템의 ‘비슷한 취향’ — 전부 내적 한 번으로 잽니다. 흔히 길이를 1로 맞춰 정규화한 뒤 내적하면 <b>코사인 유사도</b>(cosθ = a·b /(‖a‖‖b‖))가 되어, 방향만 비교할 수 있죠. 노름에는 L2(유클리드 길이)뿐 아니라 절댓값 합인 L1도 있고, 정규화(regularization)에서 가중치 벌점으로 자주 등장합니다.",
   "more_en": "The dot product np.dot(a,b) compresses 'how aligned' two vectors are into one number: positive = similar direction, zero = orthogonal, negative = opposite. The norm np.linalg.norm(a) is the vector's length, √(sum of squared components). Cosine similarity cosθ = a·b/(‖a‖‖b‖) powers embeddings and attention scores."
  },
@@ -27,16 +27,16 @@
   "ch": "파이썬 제7장 · AI 라이브러리",
   "sec": "7.4 역행렬·연립방정식",
   "title": "역행렬·연립방정식 — inv · solve(Ax=b)",
-  "narr": "여러 미지수의 <b>연립방정식</b>을 행렬 한 줄 <b>Ax = b</b>로 적을 수 있습니다. 숫자 5x=10을 x=10/5로 풀듯, 행렬에서는 <b>역행렬 A⁻¹</b>을 곱해 <b>x = A⁻¹b</b>로 풉니다. 2×2 역행렬은 닫힌식 <b>(1/det)·[[d,−b],[−c,a]]</b>로 바로 계산되죠(det≠0일 때). 화면은 역행렬을 실제로 구해 <b>A @ A⁻¹ = I</b>(단위행렬)임을 검산하고, 다시 탭하면 같은 식을 <b>두 직선의 교점</b>으로 보여 줍니다 — 그 교점이 곧 해입니다.",
-  "more": "<b>det=0이면 풀 수 없다</b>: 행렬식 det(A)가 0이면 역행렬이 없습니다(<b>특이행렬</b>) — 두 직선이 평행해 교점이 없거나 무한히 많은 경우죠. <b>실무 팁</b>: <code>x = A⁻¹b</code>처럼 역행렬을 직접 구하지 말고 <b><code>np.linalg.solve(A,b)</code></b>를 쓰세요 — 더 빠르고 수치적으로 안정적입니다(역행렬 계산은 오차가 누적됨). 선형회귀의 <b>정규방정식</b> w=(XᵀX)⁻¹Xᵀy, 물리 시뮬레이션, 3D 그래픽 변환이 모두 이 ‘Ax=b 풀기’ 한 패턴 위에 섭니다.",
+  "narr": "여러 미지수의 <b>연립방정식</b>을 행렬 한 줄 <b>Ax = b</b>로 적을 수 있습니다. 여기서 <b>x</b>는 미지수 x₁, x₂를 한 줄로 묶은 <b>벡터</b>이고, 화면의 연립방정식은 그 두 미지수 x₁, x₂로 씁니다. 숫자 5x=10을 x=10/5로 풀듯, 행렬에서는 <b>역행렬 A⁻¹</b>을 곱해 <b>x = A⁻¹b</b>로 풉니다. 2×2 역행렬은 닫힌식 <b>(1/det)·[[d,−b],[−c,a]]</b>로 바로 계산되죠(det≠0일 때). 화면은 역행렬을 구해 <b>A @ A⁻¹ = I</b>(단위행렬)임을 검산하고, 다시 탭하면 같은 식을 <b>두 직선의 교점</b>으로 보여 줍니다 — 그 교점이 곧 해입니다.",
+  "more": "<b>det 값의 오차</b>: 컴퓨터는 소수를 근사로 계산해서 np.linalg.det(A)는 5가 아니라 5.000000000000001 처럼 아주 작은 오차가 붙어 나옵니다. det가 0인지 볼 때는 == 0 으로 비교하지 말고 np.isclose(det, 0) 으로 ‘거의 0’인지 보세요.\n\n<b>det=0이면 풀 수 없다</b>: 행렬식 det(A)가 0이면 역행렬이 없습니다(<b>특이행렬</b>) — 두 직선이 평행해 교점이 없거나 무한히 많은 경우죠. <b>실무 팁</b>: <code>x = A⁻¹b</code>처럼 역행렬을 직접 구하지 말고 <b><code>np.linalg.solve(A,b)</code></b>를 쓰세요 — 더 빠르고 수치적으로 안정적입니다(역행렬 계산은 오차가 누적됨). 선형회귀의 <b>정규방정식</b> w=(XᵀX)⁻¹Xᵀy, 물리 시뮬레이션, 3D 그래픽 변환이 모두 이 ‘Ax=b 풀기’ 한 패턴 위에 섭니다.",
   "more_en": "A system of equations Ax = b is solved with the inverse: x = A⁻¹b (when det(A) ≠ 0). The 2×2 inverse is (1/det)·[[d,−b],[−c,a]], and A @ A⁻¹ = I. If det = 0 the matrix is singular and has no inverse. In practice use np.linalg.solve(A,b) rather than computing the inverse — it's faster and more stable. This underlies regression's normal equation w=(XᵀX)⁻¹Xᵀy."
  },
  "py7_05": {
   "ch": "파이썬 제7장 · AI 라이브러리",
   "sec": "7.5 고유값·왜 중요한가",
   "title": "고유값·고유벡터 — np.linalg.eig",
-  "narr": "행렬을 벡터에 곱하면 보통 <b>방향이 틀어집니다</b>. 그런데 어떤 특별한 벡터(<b>고유벡터</b>)는 행렬을 곱해도 <b>방향이 그대로</b>이고, 길이만 <b>λ배</b>로 늘어납니다 — 이것이 <b>A v = λ v</b>이고, λ가 <b>고유값</b>입니다(<code>np.linalg.eig</code>). 이 ‘변하지 않는 축’이 데이터의 <b>본질 방향</b>을 알려 주죠. 화면은 대칭행렬 [[2,1],[1,2]]의 고유값(λ=3, 1)과 고유벡터를 닫힌식으로 구해, 일반 벡터는 방향이 틀어지는데 고유벡터만 그대로 늘어남을 보여 줍니다. 다시 탭하면 이 모든 것이 AI 어디에 쓰이는지 한눈에 정리됩니다.",
-  "more": "<b>고유값 분해가 떠받치는 것들</b>: <b>PCA(주성분 분석)</b>는 공분산행렬의 고유벡터 중 <b>분산이 가장 큰 방향</b>을 골라 차원을 줄이고, 구글의 <b>PageRank</b>는 웹 링크행렬의 <b>으뜸 고유벡터</b>로 페이지를 줄 세웁니다. 추천·압축·진동 해석도 마찬가지죠. <b>큰 그림</b>: 신경망 한 층은 y=W·x+b(<b>행렬곱</b>), 학습은 전치 Wᵀ를 거꾸로 곱하는 <b>역전파</b>, 어텐션은 Q·Kᵀ <b>내적</b> — 즉 <b>딥러닝은 이 장에서 본 곱·전치·내적·분해의 거대한 연쇄</b>일 뿐입니다. 행렬연산을 손에 쥐면 AI의 속살이 보입니다.",
+  "narr": "행렬을 벡터에 곱하면 보통 <b>방향이 틀어집니다</b>. 그런데 어떤 특별한 벡터(<b>고유벡터</b>)는 행렬을 곱해도 <b>방향이 그대로</b>이고, 길이만 <b>λ배</b>로 늘어납니다 — 이것이 <b>A v = λ v</b>이고, λ가 <b>고유값</b>입니다(<code>np.linalg.eig</code>). 이 ‘변하지 않는 축’이 데이터의 <b>본질 방향</b>을 알려 주죠. 대칭행렬 [[2,1],[1,2]]에 eig 를 쓰면 고유값 [3, 1] 과, 고유벡터를 <b>열</b>로 모은 행렬 vecs 가 나옵니다 — 첫째 열이 λ=3 의 고유벡터, 둘째 열이 λ=1 의 고유벡터입니다. 탭하면 일반 벡터는 방향이 틀어지는데 두 고유벡터는 방향이 그대로임을 보고, 마지막으로 이 도구들이 AI 어디에 쓰이는지 정리합니다.",
+  "more": "<b>고유값 분해가 떠받치는 것들</b>: <b>PCA(주성분 분석, principal component analysis)</b>는 자료가 가장 넓게 퍼진 방향(분산이 큰 방향)을 고유벡터로 찾아 차원을 줄이는 기법입니다(인공지능 트랙 5장), 구글의 <b>PageRank</b>는 웹 링크행렬의 <b>으뜸 고유벡터</b>로 페이지를 줄 세웁니다. 추천·압축·진동 해석도 마찬가지죠. <b>큰 그림</b>: 신경망 한 층은 y=W·x+b(<b>행렬곱</b>), 학습은 전치 Wᵀ를 거꾸로 곱해 오차를 되돌려 보내는 <b>역전파</b>(backpropagation, 인공지능 트랙 7장), <b>어텐션</b>(attention, 11장)은 단어끼리 Q·Kᵀ <b>내적</b>으로 관련도를 재는 방식 — 즉 <b>딥러닝은 이 장에서 본 곱·전치·내적·분해의 거대한 연쇄</b>일 뿐입니다. 행렬연산을 손에 쥐면 AI의 속살이 보입니다.",
   "more_en": "An eigenvector v of A keeps its direction under multiplication, only scaling by λ: A v = λ v. These 'invariant axes' reveal a matrix's essential structure. PCA picks the eigenvector of largest variance for dimensionality reduction; PageRank uses the dominant eigenvector to rank web pages. Big picture: a neural layer is y=Wx+b (matmul), training uses Wᵀ (transpose) in backprop, attention is Q·Kᵀ (dot products) — deep learning is just a vast chain of these matrix operations.",
   "problem": {
    "q": "정사각행렬 A의 고유벡터 v가 만족하는 식과, 그 의미는?",

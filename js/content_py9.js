@@ -46,8 +46,12 @@
     if(opt.grid){ ctx.strokeStyle='rgba(255,255,255,0.05)';
       for(var g=1;g<=4;g++){ var gy=oy-pv*g/4; ctx.beginPath(); ctx.moveTo(ox,gy); ctx.lineTo(ox+pw,gy); ctx.stroke();
         var gx=ox+pw*g/4; ctx.beginPath(); ctx.moveTo(gx,oy); ctx.lineTo(gx,oy-pv); ctx.stroke(); } }
-    if(opt.xlabel){ ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText(opt.xlabel, ox+pw/2, oy+22); }
-    if(opt.ylabel){ ctx.save(); ctx.translate(ox-26, oy-pv/2); ctx.rotate(-Math.PI/2); ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText(opt.ylabel, 0, 0); ctx.restore(); }
+    // 눈금 라벨: opt.xt/yt = [[0~1 위치, '라벨'],...]
+    ctx.fillStyle=DIM; ctx.font='11px ui-monospace,Menlo,monospace';
+    if(opt.xt){ ctx.textAlign='center'; for(var xi=0;xi<opt.xt.length;xi++) ctx.fillText(opt.xt[xi][1], ox+pw*opt.xt[xi][0], oy+13); }
+    if(opt.yt){ ctx.textAlign='right'; for(var yi=0;yi<opt.yt.length;yi++) ctx.fillText(opt.yt[yi][1], ox-4, oy-pv*opt.yt[yi][0]+4); }
+    if(opt.xlabel){ ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText(opt.xlabel, ox+pw/2, oy+(opt.xt?28:22)); }
+    if(opt.ylabel){ ctx.save(); ctx.translate(ox-(opt.yt?40:26), oy-pv/2); ctx.rotate(-Math.PI/2); ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText(opt.ylabel, 0, 0); ctx.restore(); }
     if(opt.title){ ctx.fillStyle='#e7ecda'; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(opt.title, ox+pw/2, oy-pv-10); }
   }
 
@@ -67,14 +71,14 @@
         {t:'x = np.linspace(0, 2*np.pi, 100)', hl:'np.linspace'},
         {t:'plt.plot(x, '+s.amp.toFixed(1)+'*np.sin(x), label="sin")', hl:'plt.plot'},
         {t:'plt.plot(x, 0.3*x, "--", label="line")', hl:'plt.plot'},
-        {t:"plt.title('두 곡선'); plt.legend()", hl:'plt.title'},
+        {t:"plt.title('two curves'); plt.legend()", hl:'plt.title'},
         {t:"plt.xlabel('x'); plt.ylabel('y')", hl:'plt.xlabel'},
         {t:'plt.show()', hl:'plt.show'}
       ];
       codePanel(E, W*0.04, H*0.13, W*0.44, code, 'lineplot.py');
 
       var ox=W*0.58, oy=H*0.74, pw=W*0.36, pv=H*0.50, cy=oy-pv*0.5; // y=0 선
-      axes(E, ox, oy, pw, pv, {grid:true, xlabel:'x', ylabel:'y', title:'두 곡선'});
+      axes(E, ox, oy, pw, pv, {grid:true, xlabel:'x', ylabel:'y', title:'two curves'});
       function X(t){ return ox + t/(2*Math.PI)*pw; }   // t: 0..2π
       function Y(y){ return cy - y/2.2*pv*0.5; }        // y: -2.2..2.2 화면 매핑
       // y=0 기준선
@@ -114,20 +118,23 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, N=s.n;
       var code=[
+        {t:'import numpy as np', hl:'numpy'},
         {t:'import matplotlib.pyplot as plt', hl:'matplotlib.pyplot'},
-        {t:'#  키(x) · 몸무게(y) · 그룹(색)', dim:true},
+        {t:'rng = np.random.default_rng(0)', hl:'default_rng'},
+        {t:'N = '+N, hl:'N'},
+        {t:'group = rng.integers(0, 2, N)   # 0/1', hl:'group'},
+        {t:'x = 152 + 14*group + rng.uniform(-6, 6, N)', hl:'x'},
+        {t:'y = 49 + 1.06*(x-152) + rng.uniform(-5, 5, N)', hl:'y'},
         {t:'plt.scatter(x, y, c=group,', hl:'plt.scatter'},
         {t:"            cmap='coolwarm', s=30)", dim:true},
-        {t:"plt.xlabel('키'); plt.ylabel('몸무게')", hl:'plt.xlabel'},
-        {t:'plt.show()', hl:'plt.show'},
-        {t:'', dim:true},
-        {t:'#  점 구름의 모양 = 상관·군집을', dim:true},
-        {t:'#  한눈에 — 표로는 안 보입니다', dim:true}
+        {t:"plt.xlabel('height'); plt.ylabel('weight')", hl:'plt.xlabel'},
+        {t:'plt.show()', hl:'plt.show'}
       ];
-      codePanel(E, W*0.04, H*0.13, W*0.44, code, 'scatter.py');
+      var codeBot=codePanel(E, W*0.04, H*0.11, W*0.46, code, 'scatter.py');
 
       var ox=W*0.58, oy=H*0.78, pw=W*0.36, pv=H*0.56;
-      axes(E, ox, oy, pw, pv, {grid:true, xlabel:'키 (x)', ylabel:'몸무게 (y)', title:'키–몸무게 산점도'});
+      axes(E, ox, oy, pw, pv, {grid:true, xlabel:'height', ylabel:'weight',
+        xt:[[0,'140cm'],[0.5,'160cm'],[1,'180cm']], yt:[[0,'40kg'],[0.5,'65kg'],[1,'90kg']]});   // 화면 좌표 0~1 을 cm·kg 로 읽기 위한 눈금
       function X(x){ return ox + x*pw; } function Y(y){ return oy - y*pv; }
 
       // 결정적 2D 데이터: 두 클래스(작은 그룹/큰 그룹) — 양의 상관 + 그룹별 평균 차이
@@ -156,9 +163,9 @@
       ctx.fillStyle=PNK; ctx.beginPath(); ctx.arc(lx,ly+20,5,0,7); ctx.fill(); ctx.fillStyle='#e7ecda'; ctx.fillText('그룹 B ('+cnt[1]+')', lx+12, ly+24);
 
       ctx.fillStyle=GRN; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('상관계수 r = '+corr.toFixed(3)+'  '+(corr>0.5?'(강한 양의 상관)':(corr>0.2?'(약한 양의 상관)':'(거의 무관)')), W*0.06, H*0.90);
+      ctx.fillText('상관계수 r = '+corr.toFixed(3)+'  '+(corr>0.5?'(강한 양의 상관)':(corr>0.2?'(약한 양의 상관)':'(거의 무관)')), W*0.06, Math.max(H*0.90,codeBot+20));
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-      ctx.fillText('초록 점선 = 최소제곱 추세선. 점 구름이 우상향이면 r>0.', W*0.06, H*0.90+20);
+      ctx.fillText('초록 점선 = 최소제곱 추세선. 점 구름이 우상향이면 r>0.', W*0.06, Math.max(H*0.90,codeBot+20)+20);
 
       E.tapHint(W/2, H*0.96, '슬라이더로 표본 수를 바꿔 보세요 — 점 구름과 상관 r이 함께 바뀝니다', true);
       E.big('산점도 plt.scatter — 관계를 점으로', '두 변수가 어떻게 함께 움직이는지는 표로 노려봐도 안 보이지만, plt.scatter로 점을 흩뿌리면 즉시 드러납니다 — 우상향이면 양의 상관, 색을 그룹으로 칠하면 군집까지 한눈에. “먼저 그려 보라”는 격언이 가장 빛나는 그림이죠.'); }
@@ -172,30 +179,34 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, B=s.bins;
       var code=[
+        {t:'import numpy as np', hl:'numpy'},
         {t:'import matplotlib.pyplot as plt', hl:'matplotlib.pyplot'},
-        {t:'#  data = 키 200명 (대략 정규분포)', dim:true},
+        {t:'rng = np.random.default_rng(0)', hl:'default_rng'},
+        {t:'data = rng.normal(170, 6, 200)', hl:'rng.normal'},
+        {t:'#   키 200명: 평균 170cm, 표준편차 6cm', dim:true},
         {t:'plt.hist(data, bins='+B+',', hl:'plt.hist'},
         {t:"         edgecolor='black')", dim:true},
-        {t:"plt.xlabel('값'); plt.ylabel('빈도')", hl:'plt.xlabel'},
-        {t:'plt.show()', hl:'plt.show'},
-        {t:'', dim:true},
-        {t:'#  각 막대 높이 = 그 구간에', dim:true},
-        {t:'#  들어온 데이터 개수(빈도)', dim:true}
+        {t:"plt.xlabel('height'); plt.ylabel('count')", hl:'plt.xlabel'},
+        {t:'plt.show()', hl:'plt.show'}
       ];
-      codePanel(E, W*0.04, H*0.13, W*0.44, code, 'histogram.py');
+      var codeBot=codePanel(E, W*0.04, H*0.11, W*0.46, code, 'histogram.py');
 
-      // 결정적 데이터 200개(가우스 근사) → [0,1) 범위로 정규화 후 구간별 빈도 실계산
+      // 결정적 데이터 200개(가우스 근사). 화면 좌표 v(0~1 근처) 를 cm 로 읽는 눈금: cm = 170 + (v-0.5)*65 (표준편차 약 6cm)
+      var CM0=170, CMK=65;
+      function cm(v){ return CM0+(v-0.5)*CMK; }
       var M=200, data=[], lo=1e9, hi=-1e9;
       for(var i=0;i<M;i++){ var v=0.5+gauss(i+31)*0.16; data.push(v); if(v<lo)lo=v; if(v>hi)hi=v; }
       var span=(hi-lo)||1, counts=new Array(B).fill(0);
       for(i=0;i<M;i++){ var bi=Math.floor((data[i]-lo)/span*B); if(bi>=B)bi=B-1; if(bi<0)bi=0; counts[bi]++; }
       var maxc=1; for(i=0;i<B;i++) if(counts[i]>maxc)maxc=counts[i];
-      // 실측 통계
+      // 실측 통계 (cm 단위) — 평균·표준편차·왜도(biased: scipy.stats.skew 와 같은 정의)
       var sum=0; for(i=0;i<M;i++) sum+=data[i]; var mean=sum/M;
-      var vsum=0; for(i=0;i<M;i++) vsum+=(data[i]-mean)*(data[i]-mean); var std=Math.sqrt(vsum/M);
+      var m2=0,m3=0; for(i=0;i<M;i++){ var dv=data[i]-mean; m2+=dv*dv; m3+=dv*dv*dv; } m2/=M; m3/=M;
+      var std=Math.sqrt(m2), skew=m3/Math.pow(m2,1.5);
 
-      var ox=W*0.56, oy=H*0.76, pw=W*0.38, pv=H*0.54;
-      axes(E, ox, oy, pw, pv, {xlabel:'값', ylabel:'빈도', title:'분포 (bins='+B+')'});
+      var ox=W*0.57, oy=H*0.76, pw=W*0.37, pv=H*0.54;
+      axes(E, ox, oy, pw, pv, {xlabel:'height', ylabel:'count',
+        xt:[[0,cm(lo).toFixed(0)+'cm'],[0.5,cm((lo+hi)/2).toFixed(0)+'cm'],[1,cm(hi).toFixed(0)+'cm']]});
       var bw=pw/B;
       for(i=0;i<B;i++){ var h=counts[i]/maxc*pv*0.92, bx=ox+i*bw;
         ctx.fillStyle='rgba(255,211,67,0.55)'; ctx.fillRect(bx+1, oy-h, bw-2, h);
@@ -207,34 +218,39 @@
       ctx.strokeStyle=GRN; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(mxpx,oy); ctx.lineTo(mxpx,oy-pv); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=GRN; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.fillText('평균', mxpx, oy-pv-2);
 
+      var ty=Math.max(H*0.90,codeBot+20);
       ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('n=200   평균 '+mean.toFixed(3)+'   표준편차 '+std.toFixed(3), W*0.06, H*0.90);
+      ctx.fillText('n=200   평균 '+cm(mean).toFixed(1)+'cm   표준편차 '+(std*CMK).toFixed(1)+'cm   왜도 '+skew.toFixed(2), W*0.06, ty);
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-      ctx.fillText('막대 높이 = 그 구간에 든 데이터 개수. bins를 바꾸면 같은 데이터도 다르게 보입니다.', W*0.06, H*0.90+20);
+      ctx.fillText('구간 폭 = (최댓값−최솟값)/bins = '+(span*CMK/B).toFixed(1)+'cm. 막대 높이 = 그 구간에 든 개수.', W*0.06, ty+20);
 
       E.tapHint(W/2, H*0.96, '슬라이더로 구간 수를 바꿔 보세요 — 빈도가 매번 다시 계산됩니다', true);
-      E.big('히스토그램 plt.hist — 분포의 모양', '한 변수의 값들이 “어디에 몰려 있나”를 보려면 히스토그램입니다 — 값의 범위를 여러 구간(bin)으로 쪼개고, 각 구간에 들어온 개수를 막대 높이로 세웁니다. 가운데가 봉긋하면 정규분포, 한쪽으로 치우치면 왜도가 있는 것. 화면의 빈도·평균·표준편차는 200개 데이터에서 실제로 센 값입니다. bins 수가 그림의 인상을 좌우하니 몇 개로 바꿔 보세요.'); }
+      E.big('히스토그램 plt.hist — 분포의 모양', '한 변수의 값들이 “어디에 몰려 있나”를 보려면 히스토그램입니다 — 값의 범위를 여러 구간(bin)으로 쪼개고, 각 구간에 들어온 개수를 막대 높이로 세웁니다. 가운데가 봉긋하면 정규분포, 한쪽으로 치우치면 왜도가 있는 것. bins 수가 그림의 인상을 좌우하니 몇 개로 바꿔 보세요.'); }
   },
 
   // ══════════ 4. 서브플롯 plt.subplots — 2×2 격자 동시 ══════════
   { id:'py9_04',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(340+this.s.step*60,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(340+this.s.step*60,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
+      // step 0 = subplots 로 빈 2×2 격자 생성, step 1~4 = 칸을 하나씩 채움
       var code=[
-        {t:'import matplotlib.pyplot as plt', hl:'matplotlib.pyplot'},
-        {t:'fig, ax = plt.subplots(2, 2,', hl:'plt.subplots'},
-        {t:'                  figsize=(8,6))', dim:true},
+        {t:'import numpy as np, matplotlib.pyplot as plt', hl:'matplotlib.pyplot'},
+        {t:'rng = np.random.default_rng(0)', hl:'default_rng'},
+        {t:'x = np.linspace(0, 2*np.pi, 100)', hl:'np.linspace'},
+        {t:'px = rng.random(26)', hl:'px'},
+        {t:'py = 0.2 + 0.6*px + rng.uniform(-.15, .15, 26)', hl:'py'},
+        {t:'data = rng.normal(0.5, 0.18, 120)', hl:'data'},
+        {t:'fig, ax = plt.subplots(2, 2, figsize=(8, 6))', hl:'plt.subplots'},
         {t:'ax[0,0].plot(x, np.sin(x))', hl:'.plot'},
         {t:'ax[0,1].scatter(px, py)', hl:'.scatter'},
         {t:'ax[1,0].hist(data, bins=8)', hl:'.hist'},
-        {t:'ax[1,1].bar(names, vals)', hl:'.bar'},
-        {t:'plt.tight_layout()', hl:'tight_layout'},
-        {t:'plt.show()', hl:'plt.show'}
+        {t:'ax[1,1].bar(list("ABCD"), [.4, .85, .6, .3])', hl:'.bar'},
+        {t:'plt.tight_layout(); plt.show()', hl:'tight_layout'}
       ];
-      // 줄커서: step 0~3 = 각 칸을 그리는 줄(ax[..].plot/scatter/hist/bar = code 인덱스 3~6)
-      var act=3+s.step;
-      codePanel(E, W*0.04, H*0.13, W*0.44, code, 'subplots.py', act);
+      // 줄커서: step 0 = subplots 줄, step 1~4 = ax[..].plot/scatter/hist/bar 줄
+      var act=6+s.step;
+      var codeBot=codePanel(E, W*0.04, H*0.06, W*0.46, code, 'subplots.py', act);
 
       // 2×2 격자 영역
       var gx=W*0.54, gy=H*0.14, gw=W*0.42, gh=H*0.72, pad=14;
@@ -242,11 +258,11 @@
       var titles=['sin 곡선','산점도','히스토그램','막대그래프'];
       for(var q=0;q<4;q++){
         var r=q>>1, c=q&1, x=gx+c*(cellW+pad), y=gy+r*(cellH+pad);
-        var on=(q<=s.step);
+        var on=(q<s.step);
         ctx.globalAlpha=on?1:0.22;
-        ctx.fillStyle='rgba(255,255,255,0.035)'; ctx.strokeStyle=(q===s.step?PYL:'rgba(255,255,255,0.18)'); ctx.lineWidth=(q===s.step?2:1);
+        ctx.fillStyle='rgba(255,255,255,0.035)'; ctx.strokeStyle=(q===s.step-1?PYL:'rgba(255,255,255,0.18)'); ctx.lineWidth=(q===s.step-1?2:1);
         roundRect(ctx,x,y,cellW,cellH,8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle=(q===s.step?PYL:DIM); ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('ax['+r+','+c+'] '+titles[q], x+8, y+15);
+        ctx.fillStyle=(q===s.step-1?PYL:DIM); ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('ax['+r+','+c+'] '+titles[q], x+8, y+15);
         var ix=x+12, iy=y+cellH-12, iw=cellW-24, iv=cellH-32;
         if(!on){ ctx.globalAlpha=1; continue; }
         if(q===0){ // sin
@@ -268,43 +284,47 @@
         ctx.globalAlpha=1;
       }
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('fig, ax = plt.subplots(2,2) → ax[행,열]로 각 칸에 따로 그립니다.', W*0.06, H*0.92);
-      ctx.fillStyle=PYL; ctx.fillText('탭하면 칸이 하나씩 채워집니다 ('+(s.step+1)+'/4) — 여러 관점을 한 화면에.', W*0.06, H*0.92+20);
+      var ty=Math.max(H*0.92,codeBot+22);
+      ctx.fillText('fig, ax = plt.subplots(2,2) → ax[행,열]로 각 칸에 따로 그립니다.', W*0.06, ty);
+      ctx.fillStyle=PYL; ctx.fillText(s.step===0?'먼저 빈 2×2 격자가 만들어집니다. 탭하면 칸이 하나씩 채워집니다.':'채운 칸 '+s.step+'/4 — 여러 관점을 한 화면에.', W*0.06, ty+20);
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = 다음 칸 채우기 (sin → 산점 → 히스토 → 막대)', true);
+      E.tapHint(W/2, H*0.96, '화면 탭 = 다음 (격자 만들기 → sin → 산점 → 히스토 → 막대)', true);
       E.big('서브플롯 plt.subplots — 여러 그림을 한 화면에', '데이터는 한 각도로만 보면 속습니다. plt.subplots(2,2)는 하나의 그림(figure)을 격자로 나눠, 각 칸(ax[행,열])에 서로 다른 그래프를 동시에 그립니다 — 선·산점·히스토·막대를 나란히 두면 같은 데이터의 여러 얼굴이 한눈에 비교되죠. tight_layout()이 칸들이 겹치지 않게 간격을 자동 정리합니다.'); }
   },
 
   // ══════════ 5. 데이터 탐색 흐름 — 시각화로 패턴·이상치 발견 ══════════
   { id:'py9_05',
     enter:function(E){ var self=this; this.s={outlier:1.0};
-      E.controls('<div class="ctrl"><label>이상치 크기 (배수)</label><input type="range" id="ol" min="1" max="6" step="0.5" value="1"><output id="olo">1.0</output></div>');
+      E.controls('<div class="ctrl"><label>이상치 배수 k (정상 값의 몇 배)</label><input type="range" id="ol" min="1" max="6" step="0.5" value="1"><output id="olo">1.0</output></div>');
       E.bind('#ol','input',function(e){ self.s.outlier=+e.target.value; document.getElementById('olo').textContent=(+e.target.value).toFixed(1); E.blip(360,0.05); });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, k=s.outlier;
       var code=[
+        {t:'import numpy as np', hl:'numpy'},
         {t:'import matplotlib.pyplot as plt', hl:'matplotlib.pyplot'},
-        {t:'#  ① 먼저 그려 본다(EDA)', dim:true},
-        {t:'plt.scatter(x, y)', hl:'plt.scatter'},
-        {t:'#  ② 점 구름에서 이상치를 ‘눈으로’', dim:true},
-        {t:'#     발견 — 평균이 끌려간다', dim:true},
+        {t:'rng = np.random.default_rng(0)', hl:'default_rng'},
+        {t:'y = rng.uniform(0.27, 0.43, 22)   # 보통 값 22개', hl:'rng.uniform'},
+        {t:'y = np.append(y, 0.35 * '+k.toFixed(1)+')   # 이상치', hl:'np.append'},
+        {t:'plt.scatter(range(len(y)), y)', hl:'plt.scatter'},
         {t:'mean = y.mean()      # 이상치에 민감', hl:'.mean'},
         {t:'med  = np.median(y)  # 이상치에 둔감', hl:'np.median'},
-        {t:'#  평균 vs 중앙값 차이 = 경고등', dim:true}
+        {t:'# 평균과 중앙값의 차이 = 경고등', dim:true}
       ];
-      codePanel(E, W*0.04, H*0.13, W*0.44, code, 'eda_outlier.py');
+      var codeBot=codePanel(E, W*0.04, H*0.11, W*0.46, code, 'eda_outlier.py');
 
       var ox=W*0.58, oy=H*0.76, pw=W*0.36, pv=H*0.56;
-      axes(E, ox, oy, pw, pv, {grid:true, xlabel:'x', ylabel:'y', title:'탐색: 이상치 찾기'});
-      function X(x){ return ox + x*pw; } function Y(y){ return oy - y*pv; }
-
-      // 정상 점 22개(결정적, 0.4 근처) + 마지막 1개 이상치(슬라이더로 위로 끌어올림)
+      // 정상 점 22개(결정적, 0.35±0.08) + 마지막 1개 이상치 = 0.35×k. y 축은 이상치가 보이도록 자동 조절(matplotlib 의 자동 축 범위와 같은 발상)
       var N=22, ys=[];
-      for(var i=0;i<N;i++){ var x=0.05+i/(N-1)*0.7, y=0.35+(rnd(i*4+7)-0.5)*0.16; y=Math.max(0.05,Math.min(0.6,y)); ys.push(y);
-        ctx.fillStyle=PYB; ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(X(x),Y(y),4.5,0,7); ctx.fill(); ctx.globalAlpha=1; }
+      for(var i=0;i<N;i++){ ys.push(0.35+(rnd(i*4+7)-0.5)*0.16); }
+      var oyp=0.35*k; ys.push(oyp);
+      var ymax=Math.max(0.7, oyp*1.12);
+      axes(E, ox, oy, pw, pv, {grid:true, xlabel:'index', ylabel:'y',
+        yt:[[0,'0'],[0.5,(ymax*0.5).toFixed(2)],[1,ymax.toFixed(2)]]});
+      function X(x){ return ox + x*pw; } function Y(y){ return oy - y/ymax*pv; }
+      for(i=0;i<N;i++){ var x=0.05+i/(N-1)*0.7;
+        ctx.fillStyle=PYB; ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(X(x),Y(ys[i]),4.5,0,7); ctx.fill(); ctx.globalAlpha=1; }
       // 이상치 한 점
-      var oxp=0.86, oyp=Math.min(0.97, 0.40*k);          // k배로 위로
-      ys.push(oyp);
+      var oxp=0.86;
       ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(X(oxp),Y(oyp),7,0,7); ctx.fill();
       ctx.strokeStyle=RED; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(X(oxp),Y(oyp),11,0,7); ctx.stroke();
       if(k>1.2){ ctx.fillStyle=RED; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('이상치!', X(oxp), Y(oyp)-16); }
@@ -312,17 +332,18 @@
       // 평균·중앙값 실측
       var n=ys.length, sum=0; for(i=0;i<n;i++) sum+=ys[i]; var mean=sum/n;
       var srt=ys.slice().sort(function(a,b){return a-b;}); var med=(n%2)?srt[(n-1)/2]:(srt[n/2-1]+srt[n/2])/2;
-      // 평균선(빨강 끌림)·중앙값선(초록 안정)
       ctx.strokeStyle=GLD; ctx.lineWidth=2; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(ox,Y(mean)); ctx.lineTo(ox+pw,Y(mean)); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=GLD; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText('평균 '+mean.toFixed(3), ox+pw-86, Y(mean)-4);
       ctx.strokeStyle=GRN; ctx.lineWidth=2; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(ox,Y(med)); ctx.lineTo(ox+pw,Y(med)); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=GRN; ctx.fillText('중앙값 '+med.toFixed(3), ox+pw-92, Y(med)+14);
 
-      var gap=Math.abs(mean-med);
-      ctx.fillStyle=(gap>0.05?RED:GRN); ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('평균−중앙값 차이 = '+gap.toFixed(3)+'  '+(gap>0.05?'⚠ 이상치가 평균을 끌어당김!':'(분포 대칭 — 안정)'), W*0.06, H*0.90);
+      // 경고 기준: 평균과 중앙값의 차이가 중앙값의 10% 를 넘으면 (이 화면에서 정한 어림 기준)
+      var gap=Math.abs(mean-med), warn=(gap>0.1*med);
+      var ty=Math.max(H*0.90,codeBot+20);
+      ctx.fillStyle=(warn?RED:GRN); ctx.font='600 14px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('평균−중앙값 = '+gap.toFixed(3)+' ('+(gap/med*100).toFixed(0)+'%)  '+(warn?'⚠ 이상치가 평균을 끌어당김!':'(차이 작음 — 안정)'), W*0.06, ty);
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-      ctx.fillText('그래서 분석은 “먼저 그려 본다” — 표의 평균만 봤다면 이 이상치를 놓쳤을 겁니다.', W*0.06, H*0.90+20);
+      ctx.fillText('경고 기준(어림): 차이가 중앙값의 10% 를 넘을 때. 데이터마다 적절한 기준은 다릅니다.', W*0.06, ty+20);
 
       E.tapHint(W/2, H*0.96, '슬라이더로 이상치를 키워 보세요 — 평균은 끌려가고 중앙값은 버팁니다', true);
       E.big('데이터 탐색 — 왜 먼저 그려 보는가', '숫자 요약(평균 하나)만 믿으면 속습니다. 똑같은 평균을 가진 데이터도 그려 보면 전혀 다른 모양일 수 있죠(앤스컴의 4분할이 유명합니다). 그래서 분석가는 모델을 돌리기 전에 plt로 “먼저 그려” 분포·관계·이상치를 눈으로 확인합니다 — 이것이 탐색적 데이터 분석(EDA)입니다. 이상치 하나가 평균을 끌어당기는데도 중앙값은 버티는 걸 보세요. 데이터는 먼저 그려봐야 보입니다.'); }

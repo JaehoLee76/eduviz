@@ -147,19 +147,23 @@
         ctx.fillStyle=GLD; ctx.textAlign='left'; ctx.fillText('A.T   shape=(3, 2)   — 행↔열 뒤집힘', tx, ty-10);
         matrix(ctx, tx, ty, T, {col:GLD, cw:cw, ch:ch, bracket:'rgba(255,210,122,0.5)'});
         // 대각선 화살표로 (0,2)→(2,0) 매핑 한 예 표시
-        ctx.fillStyle=GRN; ctx.font='600 14px sans-serif';
+        ctx.fillStyle=GRN; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
         ctx.fillText('A[0,2]=3  →  A.T[2,0]=3   (i,j) ↦ (j,i)', W*0.06, H*0.90);
       } else {
         // reshape(3,2): 6개를 행우선으로 다시 채움 — 실제 계산
         var flat=[]; for(var r=0;r<2;r++) for(var c=0;c<3;c++) flat.push(A[r][c]); // [1,2,3,4,5,6]
         var Rs=[]; var idx=0; for(r=0;r<3;r++){ Rs.push([]); for(c=0;c<2;c++) Rs[r].push(flat[idx++]); }
-        var rx=W*0.55, ry=ay+2*ch+50;
-        ctx.fillStyle=GRN; ctx.textAlign='left'; ctx.fillText('A.reshape(3, 2)   — 같은 순서, 모양만', rx, ry-10);
+        var rx=W*0.55+118, ry=ay+2*ch+50;
+        // 비교용으로 전치 결과도 옆에 — 같은 6개, 다른 배열 순서
+        var T2=[]; for(var c2=0;c2<3;c2++){ T2.push([]); for(var r2=0;r2<2;r2++) T2[c2].push(A[r2][c2]); }
+        ctx.fillStyle=GLD; ctx.textAlign='left'; ctx.fillText('A.T', W*0.55, ry-10);
+        matrix(ctx, W*0.55, ry, T2, {col:GLD, cw:cw, ch:ch, bracket:'rgba(255,210,122,0.5)'});
+        ctx.fillStyle=GRN; ctx.textAlign='left'; ctx.fillText('A.reshape(3, 2)', rx, ry-10);
         matrix(ctx, rx, ry, Rs, {col:GRN, cw:cw, ch:ch, bracket:'rgba(126,224,176,0.5)'});
-        ctx.fillStyle=DIM; ctx.font='12.5px ui-monospace,Menlo,monospace';
+        ctx.fillStyle=DIM; ctx.font='12.5px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
         ctx.fillText('펼치면 [1,2,3,4,5,6] — 6칸을 (3,2)로 다시 담음', W*0.06, H*0.90);
         ctx.fillStyle=PNK; ctx.font='12.5px sans-serif';
-        ctx.fillText('※ 전치 A.T 와 reshape 는 다릅니다 — 값의 배열 순서가 달라요.', W*0.06, H*0.90+20);
+        ctx.fillText('※ 옆의 A.T 와 비교해 보세요 — 같은 6개인데 칸의 순서가 다릅니다.', W*0.06, H*0.90+20);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (전치 A.T → reshape)', true);
@@ -176,23 +180,23 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var a=[s.ax,s.ay], b=[2,3]; // b 고정
-      // 실측: 내적, 노름, 사잇각
+      // 실측: 내적, 노름, 사잇각 (영벡터면 각도는 정의되지 않음)
       var dot=a[0]*b[0]+a[1]*b[1];
       var na=Math.sqrt(a[0]*a[0]+a[1]*a[1]), nb=Math.sqrt(b[0]*b[0]+b[1]*b[1]);
-      var cosA=(na*nb>1e-9)?dot/(na*nb):0; cosA=Math.max(-1,Math.min(1,cosA));
-      var ang=Math.acos(cosA)*180/Math.PI;
+      var zero=(na<1e-9);
+      var cosA=zero?NaN:dot/(na*nb); if(!zero) cosA=Math.max(-1,Math.min(1,cosA));
+      var ang=zero?NaN:Math.acos(cosA)*180/Math.PI;
 
       var code=[
         {t:'a = np.array(['+a[0]+', '+a[1]+'])', hl:'np.array'},
         {t:'b = np.array([2, 3])', hl:'np.array'},
-        {t:'np.dot(a, b)            # 내적', hl:'np.dot'},
-        {t:'#  = a·b = '+a[0]+'·2 + '+a[1]+'·3 = '+dot, dim:true},
-        {t:'np.linalg.norm(a)       # 길이', hl:'np.linalg.norm'},
-        {t:'#  = √('+a[0]*a[0]+'+'+a[1]*a[1]+') = '+na.toFixed(3), dim:true},
-        {t:'cosθ = a·b /(|a||b|)', hl:'cos'},
-        {t:'#  θ = '+ang.toFixed(1)+'°', dim:true}
+        {t:'dot = np.dot(a, b)       # = '+dot, hl:'np.dot'},
+        {t:'na = np.linalg.norm(a)   # = '+na.toFixed(3), hl:'np.linalg.norm'},
+        {t:'cos = dot / (na * np.linalg.norm(b))', hl:'cos'},
+        {t:'theta = np.degrees(np.arccos(cos))', hl:'np.arccos'},
+        {t:zero?'# na = 0 → cos 는 nan, θ 정의 안 됨':'# θ = '+ang.toFixed(1)+'°', dim:true}
       ];
-      codePanel(E, W*0.04, H*0.14, W*0.46, code, 'dot_norm.py');
+      var codeBot=codePanel(E, W*0.04, H*0.14, W*0.46, code, 'dot_norm.py');
 
       // 우측: 2D 평면에 두 벡터
       var cx=W*0.72, cy=H*0.52, sc=22;
@@ -206,21 +210,30 @@
         ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(hx-10*Math.cos(an-0.4),hy-10*Math.sin(an-0.4)); ctx.lineTo(hx-10*Math.cos(an+0.4),hy-10*Math.sin(an+0.4)); ctx.closePath(); ctx.fillStyle=col; ctx.fill();
         ctx.fillStyle=col; ctx.font='600 13px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(lab, hx+8, hy-4); }
       // 사잇각 호
-      if(na>1e-6 && nb>1e-6){ var a1=Math.atan2(b[1],b[0]), a2=Math.atan2(a[1],a[0]);
+      if(!zero){ var a1=Math.atan2(b[1],b[0]), a2=Math.atan2(a[1],a[0]);
         ctx.strokeStyle='rgba(126,224,176,0.6)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(cx,cy,26, -a1, -a2, a2<a1); ctx.stroke(); }
-      vec(b,PYB,'b=[2,3]'); vec(a,PYL,'a=['+a[0]+','+a[1]+']');
+      vec(b,PYB,'b=[2,3]');
+      if(!zero) vec(a,PYL,'a=['+a[0]+','+a[1]+']');
+      else { ctx.fillStyle=PYL; ctx.beginPath(); ctx.arc(cx,cy,4,0,7); ctx.fill(); ctx.font='600 13px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText('a=[0,0] (점)', cx+8, cy+18); }
 
-      // 수치 패널
-      var px=W*0.05, py=H*0.72;
+      // 수치 패널 — 코드 패널 밑단 기준
+      var px=W*0.05, py=Math.max(H*0.72, codeBot+26);
       ctx.textAlign='left'; ctx.fillStyle=PYL; ctx.font='600 15px sans-serif';
       ctx.fillText('a·b = '+dot+'   (내적: 같은 자리끼리 곱해 더함)', px, py);
       ctx.fillStyle=GRN; ctx.fillText('|a| = '+na.toFixed(3)+'    |b| = '+nb.toFixed(3)+'   (노름=길이)', px, py+26);
-      ctx.fillStyle=(dot>0?GRN:(dot<0?RED:GLD)); ctx.font='600 14px sans-serif';
-      ctx.fillText('사잇각 θ = '+ang.toFixed(1)+'°  '+(dot>0?'(예각 — 같은 방향)':(dot<0?'(둔각 — 반대 방향)':'(직각 — 직교!)')), px, py+52);
-      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-      ctx.fillText('내적이 0이면 두 벡터는 수직(직교) — 닮음·유사도의 척도가 됩니다.', px, py+76);
+      if(zero){
+        ctx.fillStyle=GLD; ctx.font='600 14px sans-serif';
+        ctx.fillText('사잇각 θ — 정의되지 않음 (영벡터는 길이 0, 방향이 없음)', px, py+52);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
+        ctx.fillText('a·b = 0 이지만 ‘직교’라 부르지 않습니다 — 나눌 길이가 0 이기 때문.', px, py+76);
+      } else {
+        ctx.fillStyle=(dot>0?GRN:(dot<0?RED:GLD)); ctx.font='600 14px sans-serif';
+        ctx.fillText('사잇각 θ = '+ang.toFixed(1)+'°  '+(dot>0?'(예각 — 같은 방향)':(dot<0?'(둔각 — 반대 방향)':'(직각 — 직교!)')), px, py+52);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
+        ctx.fillText('길이가 0 이 아닌 두 벡터의 내적이 0이면 수직(직교) — 닮음의 척도.', px, py+76);
+      }
 
-      E.tapHint(W/2, H*0.96, '슬라이더로 a를 돌려 보세요 — 내적·각이 실시간 계산됩니다', true);
+      E.tapHint(W/2, H*0.96, '슬라이더로 a를 돌려 보세요 — a=(3,-2) 에서 직교, (0,0) 에서는 각이 정의되지 않습니다', true);
       E.big('내적·노름 — 닮음과 길이를 재는 자', '내적 a·b는 두 벡터가 ‘얼마나 같은 방향인가’를 한 숫자로 압축합니다 — 양수면 비슷한 방향, 0이면 직교, 음수면 반대. 노름 ‖a‖는 벡터의 길이(피타고라스)죠. 단어 임베딩의 유사도, 어텐션의 점수가 전부 이 내적 한 번 — 의미의 ‘가까움’을 수로 잰 것입니다.'); }
   },
 
@@ -243,14 +256,14 @@
         {t:'A = np.array([[2,1],[1,3]])', hl:'np.array'},
         {t:'b = np.array([5, 10])', hl:'np.array'},
         {t:'', dim:true},
-        {t:'np.linalg.det(A)     # = '+det, hl:'det'},
+        {t:'np.linalg.det(A)     # = 5.000000000000001', hl:'det'},
         {t:'Ainv = np.linalg.inv(A)', hl:'inv'},
         {t:'', dim:true},
         {t:'x = np.linalg.solve(A, b)', hl:'solve'},
-        {t:'#  A x = b 를 직접 풂', dim:true},
-        {t:'#  x = ['+fmt(x0)+', '+fmt(x1)+']', dim:true}
+        {t:'#  A x = b 를 직접 풂 (x 는 벡터)', dim:true},
+        {t:'#  x = [x₁, x₂] = ['+fmt(x0)+', '+fmt(x1)+']', dim:true}
       ];
-      codePanel(E, W*0.04, H*0.13, W*0.46, code, 'inverse_solve.py', s.step===0?4:6);
+      var codeBot=codePanel(E, W*0.04, H*0.13, W*0.46, code, 'inverse_solve.py', s.step===0?4:6);
 
       var cw=44, ch=32;
       if(s.step===0){
@@ -258,13 +271,13 @@
         var ax=W*0.56, ay=H*0.18;
         ctx.fillStyle=PYB; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('A   (det = '+det+')', ax, ay-10);
         matrix(ctx, ax, ay, A, {col:PYB, cw:cw, ch:ch});
-        var ix=ax+2*cw+90, iy=ay;
-        ctx.fillStyle=GLD; ctx.fillText('A⁻¹ = (1/det)·[[d,−b],[−c,a]]', ix, iy-10);
+        var ix=ax+2*cw+50, iy=ay;
+        ctx.fillStyle=GLD; ctx.textAlign='left'; ctx.fillText('A⁻¹ = (1/det)·[[d,−b],[−c,a]]', ix, iy-10);
         matrix(ctx, ix, iy, inv, {col:GLD, cw:cw+8, ch:ch, bracket:'rgba(255,210,122,0.5)'});
         // A @ A⁻¹ = I 검산 (실측)
         var I=[[0,0],[0,0]]; for(var r=0;r<2;r++) for(var c=0;c<2;c++){ var sm=0; for(var k=0;k<2;k++) sm+=A[r][k]*inv[k][c]; I[r][c]=Math.abs(sm)<1e-9?0:sm; }
         var px=W*0.56, py=ay+2*ch+50;
-        ctx.fillStyle=GRN; ctx.fillText('검산  A @ A⁻¹ = I (단위행렬)', px, py-10);
+        ctx.fillStyle=GRN; ctx.textAlign='left'; ctx.fillText('검산  A @ A⁻¹ = I (단위행렬)', px, py-10);
         matrix(ctx, px, py, I, {col:GRN, cw:cw, ch:ch, bracket:'rgba(126,224,176,0.5)'});
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
         ctx.fillText('역행렬 A⁻¹ 은 ‘되돌리는’ 행렬 — 곱하면 단위행렬 I 가 됩니다.', W*0.06, H*0.92);
@@ -272,7 +285,7 @@
       } else {
         // 연립방정식 해 — 두 직선의 교점으로 시각화
         ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('2x + y = 5      x + 3y = 10', W*0.55, H*0.17);
+        ctx.fillText('2x₁ + x₂ = 5      x₁ + 3x₂ = 10', W*0.55, H*0.17);
         // 그래프
         var gx=W*0.70, gy=H*0.50, sc=26;
         function GX(x){ return gx+x*sc; } function GY(y){ return gy-y*sc; }
@@ -288,9 +301,9 @@
         ctx.strokeStyle=GRN; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(GX(x0),GY(x1),10,0,7); ctx.stroke();
         ctx.fillStyle=GRN; ctx.font='600 13px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText('('+fmt(x0)+', '+fmt(x1)+')', GX(x0)+12, GY(x1)-6);
 
-        var px=W*0.05, py=H*0.74;
+        var px=W*0.05, py=Math.max(H*0.74,codeBot+22);
         ctx.fillStyle=GRN; ctx.font='600 16px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('해  x = '+fmt(x0)+',  y = '+fmt(x1)+'   (두 직선의 교점)', px, py);
+        ctx.fillText('해  x₁ = '+fmt(x0)+',  x₂ = '+fmt(x1)+'   (두 직선의 교점)', px, py);
         ctx.fillStyle='#e7ecda'; ctx.font='14px ui-monospace,Menlo,monospace';
         ctx.fillText('검산: 2·'+fmt(x0)+'+'+fmt(x1)+' = '+fmt(c0)+',   '+fmt(x0)+'+3·'+fmt(x1)+' = '+fmt(c1), px, py+26);
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
@@ -304,7 +317,7 @@
   // ══════════ 5. 고유값·고유벡터 — np.linalg.eig (왜 중요한가) ══════════
   { id:'py7_05',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(360+this.s.step*100,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*100,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       // 대칭행렬 A=[[2,1],[1,2]] — 고유값/고유벡터 닫힌식 실계산
       var A=[[2,1],[1,2]];
@@ -312,27 +325,43 @@
       var tr=a+d, det=a*d-b*c;
       var disc=Math.sqrt(tr*tr-4*det);
       var l1=(tr+disc)/2, l2=(tr-disc)/2; // 3, 1
-      // 고유벡터: (A-λI)v=0 → 대칭이라 정규화. λ1=3: v=[1,1]/√2 ; λ2=1: v=[1,-1]/√2
+      // 고유벡터: (A-λI)v=0 → 정규화. 부호는 numpy 가 돌려주는 모양(vecs=[[.71,-.71],[.71,.71]])에 맞춰 vy≥0 로 통일
       function eigvec(lam){ // (a-lam)vx + b vy = 0
         var vx, vy;
         if(Math.abs(b)>1e-9){ vx=b; vy=lam-a; } else { vx=1; vy=0; }
-        var n=Math.sqrt(vx*vx+vy*vy)||1; return [vx/n, vy/n]; }
+        var n=Math.sqrt(vx*vx+vy*vy)||1; vx/=n; vy/=n;
+        if(vy<-1e-9 || (Math.abs(vy)<1e-9 && vx<0)){ vx=-vx; vy=-vy; }
+        return [vx,vy]; }
       var v1=eigvec(l1), v2=eigvec(l2);
+      var vecs=[[v1[0],v2[0]],[v1[1],v2[1]]];   // 고유벡터는 ‘열’로 들어 있음
 
       var code=[
         {t:'A = np.array([[2,1],[1,2]])', hl:'np.array'},
         {t:'vals, vecs = np.linalg.eig(A)', hl:'eig'},
-        {t:'#  고유값  λ = ['+fmt(l1)+', '+fmt(l2)+']', dim:true},
-        {t:'#  A v = λ v', dim:true},
-        {t:'#  (방향 안 바뀌고 λ배만 늘어남)', dim:true},
-        {t:'', dim:true},
-        {t:'# PCA·신경망·구글 PageRank …', dim:true},
-        {t:'# 전부 고유값 분해 위에 섭니다', dim:true}
+        {t:'v1 = vecs[:, 0]   # 첫째 열 ↔ λ='+fmt(l1), hl:'vecs[:, 0]'},
+        {t:'v2 = vecs[:, 1]   # 둘째 열 ↔ λ='+fmt(l2), hl:'vecs[:, 1]'},
+        {t:'A @ v1            # = '+fmt(l1)+' * v1', hl:'A @ v1'},
+        {t:'A @ v2            # = '+fmt(l2)+' * v2', hl:'A @ v2'}
       ];
-      codePanel(E, W*0.04, H*0.14, W*0.46, code, 'eigen.py', 1);
+      var act = s.step===0 ? 1 : (s.step===1 ? 4 : null);
+      var codeBot=codePanel(E, W*0.04, H*0.14, W*0.46, code, 'eigen.py', act);
 
       if(s.step===0){
-        // A v = λ v 시각화: 고유벡터 v1은 A를 곱해도 방향 유지, 길이 λ배
+        // eig 가 돌려주는 것: vals(고유값) 와 vecs(고유벡터를 열로 모은 행렬)
+        var rx=W*0.58, ry=H*0.22, cw=62, ch=32;
+        ctx.fillStyle=PYL; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
+        ctx.fillText('vals (고유값)', rx, ry-10);
+        for(var i=0;i<2;i++) cell(ctx, rx+i*(cw+6), ry, cw, ch, fmt([l1,l2][i]), 'rgba(255,211,67,0.08)', PYL, '#e7ecda', 14);
+        var my=ry+ch+44;
+        ctx.fillStyle=GRN; ctx.fillText('vecs (열 하나가 고유벡터 하나)', rx, my-10);
+        matrix(ctx, rx, my, vecs, {cw:cw, ch:ch, col:GRN});
+        ctx.fillStyle=PYL; ctx.font='600 12px ui-monospace,Menlo,monospace'; ctx.textAlign='center';
+        ctx.fillText('v₁', rx+cw/2, my+2*ch+18); ctx.fillText('v₂', rx+cw+6+cw/2, my+2*ch+18);
+        ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
+        ctx.fillText('열 0 = λ '+fmt(l1)+' 의 고유벡터, 열 1 = λ '+fmt(l2)+' 의 고유벡터.', rx, my+2*ch+42);
+        ctx.fillText('부호가 반대([−.71, −.71])여도 같은 방향(축)입니다.', rx, my+2*ch+62);
+      } else if(s.step===1){
+        // A v = λ v 시각화: 고유벡터는 A를 곱해도 방향 유지, 길이 λ배 (v1, v2 모두)
         var cx=W*0.72, cy=H*0.50, sc=30;
         function X(x){ return cx+x*sc; } function Y(y){ return cy-y*sc; }
         ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1;
@@ -342,51 +371,51 @@
         function arr(v,col,lw){ ctx.strokeStyle=col; ctx.lineWidth=lw||2.4; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(X(v[0]),Y(v[1])); ctx.stroke();
           var an=Math.atan2(-(v[1]),v[0]), hx=X(v[0]), hy=Y(v[1]);
           ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(hx-9*Math.cos(an-0.4),hy-9*Math.sin(an-0.4)); ctx.lineTo(hx-9*Math.cos(an+0.4),hy-9*Math.sin(an+0.4)); ctx.closePath(); ctx.fillStyle=col; ctx.fill(); }
-        // 고유벡터 v1과 A v1 = λ1 v1 (같은 방향)
-        var Av1=[l1*v1[0], l1*v1[1]];
+        var Av1=[l1*v1[0], l1*v1[1]], Av2=[l2*v2[0], l2*v2[1]];
         ctx.setLineDash([4,3]); arr(Av1, GRN, 1.6); ctx.setLineDash([]);
         arr(v1, PYL, 2.6);
+        arr(v2, BLU, 2.6);
         // 비교: 일반 벡터 u와 Au (방향 틀어짐)
         ctx.setLineDash([4,3]); arr(Au, PNK, 1.4); ctx.setLineDash([]);
         arr(u, PYB, 2.2);
         ctx.fillStyle=PYL; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
-        ctx.fillText('v₁(고유)', X(v1[0])+6, Y(v1[1])-6);
+        ctx.fillText('v₁', X(v1[0])-22, Y(v1[1])-6);
         ctx.fillStyle=GRN; ctx.fillText('A·v₁='+fmt(l1)+'v₁', X(Av1[0])+6, Y(Av1[1])+4);
+        ctx.fillStyle=BLU; ctx.textAlign='right'; ctx.fillText('v₂ (A·v₂='+fmt(l2)+'v₂, 길이 그대로)', X(v2[0])-6, Y(v2[1])-6); ctx.textAlign='left';
         ctx.fillStyle=PYB; ctx.fillText('u', X(u[0])+6, Y(u[1])+16);
         ctx.fillStyle=PNK; ctx.fillText('A·u (방향 틀어짐)', X(Au[0])+6, Y(Au[1])-4);
 
-        var px=W*0.05, py=H*0.74;
+        var px=W*0.05, py=Math.max(H*0.74, codeBot+26);
         ctx.fillStyle=PYL; ctx.font='600 15px sans-serif'; ctx.textAlign='left';
         ctx.fillText('λ₁ = '+fmt(l1)+',  v₁ = ['+v1[0].toFixed(2)+', '+v1[1].toFixed(2)+']', px, py);
+        ctx.fillStyle=BLU; ctx.fillText('λ₂ = '+fmt(l2)+',  v₂ = ['+v2[0].toFixed(2)+', '+v2[1].toFixed(2)+']', px, py+22);
         ctx.fillStyle=GRN; ctx.font='600 14px sans-serif';
-        ctx.fillText('A v₁ = λ₁ v₁ — 방향은 그대로, 길이만 '+fmt(l1)+'배', px, py+24);
-        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-        ctx.fillText('고유벡터 = 행렬을 곱해도 ‘방향이 안 변하는 특별한 축’.', px, py+48);
+        ctx.fillText('A v = λ v — 방향은 그대로, 길이만 λ배', px, py+46);
       } else {
-        // 왜 중요한가 — AI 연결 지도
+        // AI 연결 지도 — 용어는 한 줄 설명을 붙이고, 어느 트랙에서 배우는지 안내
         ctx.fillStyle=PYL; ctx.font='600 15px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('왜 AI에서 행렬연산이 전부인가', W*0.54, H*0.18);
+        ctx.fillText('이 장의 도구가 AI 어디에 쓰이나', W*0.54, H*0.18);
         var items=[
-          {t:'신경망 한 층', d:'y = W·x + b  (행렬곱+덧셈)', c:PYB},
-          {t:'학습=역전파', d:'전치 Wᵀ 를 거꾸로 곱함', c:GLD},
-          {t:'어텐션', d:'Q·Kᵀ 내적으로 관련도', c:GRN},
-          {t:'PCA 차원축소', d:'공분산행렬의 고유벡터', c:PNK},
-          {t:'PageRank', d:'링크행렬의 으뜸 고유벡터', c:PYL}
+          {t:'신경망 한 층', d:'y = W·x + b  (행렬곱 + 덧셈)', c:PYB},
+          {t:'전치 Wᵀ', d:'학습 때 오차를 거꾸로 보낼 때 곱함(역전파)', c:GLD},
+          {t:'내적 Q·Kᵀ', d:'단어끼리 관련도를 재는 점수(어텐션)', c:GRN},
+          {t:'고유벡터', d:'자료가 가장 퍼진 방향을 찾음(PCA)', c:PNK},
+          {t:'으뜸 고유벡터', d:'웹 페이지 중요도 순위(PageRank)', c:PYL}
         ];
         var bx=W*0.54, bw=W*0.42, bh=40, gap=12, by=H*0.24;
-        for(var i=0;i<items.length;i++){ var y=by+i*(bh+gap), it=items[i];
+        for(var q=0;q<items.length;q++){ var y=by+q*(bh+gap), it=items[q];
           ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.strokeStyle=it.c; ctx.lineWidth=1.4; roundRect(ctx,bx,y,bw,bh,7); ctx.fill(); ctx.stroke();
           ctx.fillStyle=it.c; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText(it.t, bx+12, y+18);
-          ctx.fillStyle='#cfe6d8'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillText(it.d, bx+12, y+33);
+          ctx.fillStyle='#cfe6d8'; ctx.font='12px sans-serif'; ctx.fillText(it.d, bx+12, y+33);
         }
         ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('딥러닝 = 거대한 행렬곱의 연쇄', W*0.05, H*0.78);
+        ctx.fillText('딥러닝 = 거대한 행렬곱의 연쇄', W*0.05, Math.max(H*0.78, codeBot+30));
         ctx.fillStyle=DIM; ctx.font='13px sans-serif';
-        ctx.fillText('수십억 파라미터의 학습도, 결국 이 장의 곱·전치·내적·분해의 반복입니다.', W*0.05, H*0.78+24);
+        ctx.fillText('역전파·어텐션·PCA 는 인공지능 트랙 5·7·11장에서 배웁니다.', W*0.05, Math.max(H*0.78, codeBot+30)+24);
       }
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = 다음 (A v = λ v 시각화 → AI 연결 지도)', true);
-      E.big('고유값·고유벡터 — 행렬의 ‘속살’', '대부분의 벡터는 행렬을 곱하면 방향이 틀어지지만, 어떤 특별한 벡터(고유벡터)는 방향이 그대로이고 길이만 λ배 늘어납니다 — Av=λv. 이 ‘변하지 않는 축’이 데이터의 본질 방향이죠. PCA는 분산이 가장 큰 고유벡터를 고르고, PageRank는 으뜸 고유벡터로 웹을 줄 세웁니다. 딥러닝은 결국 이런 행렬연산의 거대한 연쇄입니다.'); }
+      E.tapHint(W/2, H*0.96, '화면 탭 = 다음 (eig 결과 → A v = λ v → AI 연결 지도)', true);
+      E.big('고유값·고유벡터 — 행렬의 ‘속살’', '대부분의 벡터는 행렬을 곱하면 방향이 틀어지지만, 어떤 특별한 벡터(고유벡터)는 방향이 그대로이고 길이만 λ배 늘어납니다 — Av=λv. 이 ‘변하지 않는 축’이 데이터의 본질 방향이죠. 딥러닝은 결국 이런 행렬연산의 거대한 연쇄입니다.'); }
   }
 
   ];

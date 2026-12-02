@@ -42,7 +42,7 @@
   }
   // 라벨 달린 DataFrame 표(인덱스 열 포함) 렌더러 → 표 높이 반환
   function dframe(ctx, x, y, cols, rows, opt){
-    opt=opt||{}; var ch=opt.ch||26, idxw=opt.idxw||34, cw=opt.cw, hi=opt.hi, accent=opt.accent||PYL;
+    opt=opt||{}; var ch=opt.ch||26, idxw=opt.idxw||34, cw=opt.cw, hi=opt.hi, accent=opt.accent||PYL, fl=opt.fl||[];
     // 인덱스 헤더(빈칸)
     cell(ctx,x,y,idxw,ch,'', 'rgba(255,255,255,0.02)','rgba(255,255,255,0.10)',DIM,12);
     var cx=x+idxw;
@@ -54,6 +54,7 @@
       for(c=0;c<cols.length;c++){
         var v=rows[r][c];
         var na=(v==null||v==='NaN');
+        if(!na && typeof v==='number'){ if(v%1!==0) v=v.toFixed(2); else if(fl[c]) v=v.toFixed(1); }   // 실수 열은 23.0 처럼, 긴 소수는 둘째 자리까지
         var fill = lit ? (na?'rgba(240,136,138,0.12)':'rgba(255,255,255,0.05)') : 'rgba(255,255,255,0.02)';
         var tc   = na ? RED : (lit?'#efe7cf':DIM);
         cell(ctx,cx,y+ch*(r+1),cw[c],ch, na?'NaN':v, fill,'rgba(255,255,255,0.12)', tc, 12.5);
@@ -68,7 +69,7 @@
   // ══════════ 1. DataFrame · Series — pd.DataFrame(dict) / read_csv ══════════
   { id:'py8_01',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*100,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*80,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       // 결정적 작은 표: 학생 5명 (이름·나이·점수)
       var cols=['name','age','score'];
@@ -76,61 +77,76 @@
 
       var code=[
         {t:'import pandas as pd', hl:'pandas'},
-        {t:'', dim:true},
         {t:'data = {', },
-        {t:"  'name': ['Ann','Bob',...],", hl:"'name'"},
-        {t:"  'age':  [23, 31, 27, ...],", hl:"'age'"},
-        {t:"  'score':[88, 72, 95, ...]}", hl:"'score'"},
+        {t:"  'name': ['Ann','Bob','Cho','Dan','Eli'],", hl:"'name'"},
+        {t:"  'age':  [23, 31, 27, 45, 29],", hl:"'age'"},
+        {t:"  'score':[88, 72, 95, 60, 81]}", hl:"'score'"},
         {t:'df = pd.DataFrame(data)', hl:'DataFrame'},
-        {t:'df.head()      # 앞 5행 보기', hl:'head'}
+        {t:'df.head()        # 앞 5행 보기', hl:'head'},
+        {t:"df['score']      # 한 열 = Series", hl:"['score']"},
+        {t:'df.shape         # (5, 3)', hl:'shape'},
+        {t:'df.describe()    # 통계 요약', hl:'describe'}
       ];
-      codePanel(E, W*0.04, H*0.14, W*0.44, code, 'dataframe_basics.py', s.step===0?7:(s.step===1?5:6));
+      var codeBot=codePanel(E, W*0.04, H*0.12, W*0.44, code, 'dataframe_basics.py', [6,7,8,9][s.step]);
 
       var tx=W*0.53, ty=H*0.18, cw=[64,46,52];
-      ctx.fillStyle=PYL; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('DataFrame = 라벨 달린 2차원 표 (행=샘플, 열=특징)', tx, ty-10);
-      var th = dframe(ctx, tx, ty, cols, rows, {cw:cw});
-
-      var oy=ty+th+30;
-      if(s.step===0){
-        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('각 열(column)이 하나의 Series — 같은 형(dtype)의 1차원 배열입니다.', tx, oy);
-        ctx.fillText('탭하면 한 열을 Series로 꺼내고, 모양(shape)을 봅니다.', tx, oy+20);
-      } else if(s.step===1){
-        // 한 열 = Series 강조
-        ctx.fillStyle=GLD; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText("df['score']  →  Series (이름표 + 값)", tx, oy);
-        var sy=oy+12, scol=rows.map(function(r){return r[2];});
-        cell(ctx,tx,sy,46,24,'idx','rgba(255,255,255,0.02)','rgba(255,255,255,0.10)',DIM,11.5);
-        cell(ctx,tx+46,sy,60,24,'score','rgba(255,211,67,0.16)',PYL,PYL,12.5);
-        for(var i=0;i<scol.length;i++){
-          cell(ctx,tx,sy+24*(i+1),46,24,i,'rgba(255,255,255,0.02)','rgba(255,255,255,0.10)',DIM,11.5);
-          cell(ctx,tx+46,sy+24*(i+1),60,24,scol[i],'rgba(126,224,176,0.10)',GRN,'#efe7cf',12.5);
+      function mean(a){ var t=0; a.forEach(function(v){t+=v;}); return t/a.length; }
+      function mn(a){ return Math.min.apply(null,a); } function mx(a){ return Math.max.apply(null,a); }
+      function sd(a){ var m=mean(a), t=0; a.forEach(function(v){ t+=(v-m)*(v-m); }); return Math.sqrt(t/(a.length-1)); }   // 표본표준편차(n-1), pandas std 와 같은 정의
+      function pct(a,p){ var b=a.slice().sort(function(x,y){return x-y;}), i=p*(b.length-1), lo=Math.floor(i), hi=Math.ceil(i); return b[lo]+(b[hi]-b[lo])*(i-lo); }   // 선형 보간 분위수
+      if(s.step!==3){
+        ctx.fillStyle=PYL; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
+        ctx.fillText('DataFrame = 라벨 달린 2차원 표 (행=샘플, 열=특징)', tx, ty-10);
+        var th = dframe(ctx, tx, ty, cols, rows, {cw:cw});
+        var oy=ty+th+30;
+        if(s.step===0){
+          ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
+          ctx.fillText('df.head() 는 앞 5행을 보여 줍니다.', tx, oy);
+          ctx.fillText('각 열(column)이 하나의 Series — 같은 형(dtype)의 1차원 배열.', tx, oy+20);
+        } else if(s.step===1){
+          // 한 열 = Series 강조
+          ctx.fillStyle=GLD; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
+          ctx.fillText("df['score']  →  오른쪽 Series (이름표 + 값)", tx, oy);
+          var sx=tx+236, sy=ty, scol=rows.map(function(r){return r[2];});   // 표 오른쪽에 Series 를 나란히
+          cell(ctx,sx,sy,46,24,'idx','rgba(255,255,255,0.02)','rgba(255,255,255,0.10)',DIM,11.5);
+          cell(ctx,sx+46,sy,60,24,'score','rgba(255,211,67,0.16)',PYL,PYL,12.5);
+          for(var i=0;i<scol.length;i++){
+            cell(ctx,sx,sy+24*(i+1),46,24,i,'rgba(255,255,255,0.02)','rgba(255,255,255,0.10)',DIM,11.5);
+            cell(ctx,sx+46,sy+24*(i+1),60,24,scol[i],'rgba(126,224,176,0.10)',GRN,'#efe7cf',12.5);
+          }
+          ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('dtype: int64  ·  길이 '+scol.length, sx, sy+24*(scol.length+1)+18);
+        } else {
+          ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.textAlign='left';
+          ctx.fillText('df.shape = ('+rows.length+', '+cols.length+')   ← '+rows.length+'행 '+cols.length+'열', tx, oy+4);
+          ctx.fillStyle=DIM; ctx.font='13px sans-serif';
+          ctx.fillText('shape 는 (행 수, 열 수) 입니다.', tx, oy+28);
         }
-        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('dtype: int64  ·  길이 '+scol.length, tx, sy+24*(scol.length+1)+18);
       } else {
-        // shape / 통계 요약 (실측)
+        // describe(): 숫자 열마다 8가지 요약 — 표에서 계산 (count·mean·std·min·25%·50%·75%·max)
         ctx.fillStyle=GLD; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('df.shape  ·  df.describe()', tx, oy);
+        ctx.fillText('df.describe() — 숫자 열의 요약 8줄', tx, ty-10);
         var ages=rows.map(function(r){return r[1];}), scs=rows.map(function(r){return r[2];});
-        function mean(a){ var t=0; a.forEach(function(v){t+=v;}); return t/a.length; }
-        function mn(a){ return Math.min.apply(null,a); } function mx(a){ return Math.max.apply(null,a); }
-        var ix=tx, iy=oy+14, c0=70,c1=80,c2=80, rh=24;
-        var hd=['', 'age', 'score'];
-        cell(ctx,ix,iy,c0,rh,hd[0],'rgba(255,211,67,0.16)',PYL,PYL,12);
-        cell(ctx,ix+c0,iy,c1,rh,hd[1],'rgba(255,211,67,0.16)',PYL,PYL,12);
-        cell(ctx,ix+c0+c1,iy,c2,rh,hd[2],'rgba(255,211,67,0.16)',PYL,PYL,12);
-        var stat=[ ['mean', mean(ages).toFixed(1), mean(scs).toFixed(1)],
-                   ['min',  mn(ages),               mn(scs)],
-                   ['max',  mx(ages),               mx(scs)] ];
+        var ix=tx, iy=ty, c0=70,c1=80,c2=80, rh=22;
+        function f2(v){ return (v%1===0)?v.toFixed(1):v.toFixed(2); }
+        var stat=[ ['count', ages.length+'.0', scs.length+'.0'],
+                   ['mean',  f2(mean(ages)),   f2(mean(scs))],
+                   ['std',   f2(sd(ages)),     f2(sd(scs))],
+                   ['min',   f2(mn(ages)),     f2(mn(scs))],
+                   ['25%',   f2(pct(ages,0.25)), f2(pct(scs,0.25))],
+                   ['50%',   f2(pct(ages,0.5)),  f2(pct(scs,0.5))],
+                   ['75%',   f2(pct(ages,0.75)), f2(pct(scs,0.75))],
+                   ['max',   f2(mx(ages)),     f2(mx(scs))] ];
+        cell(ctx,ix,iy,c0,rh,'','rgba(255,211,67,0.16)',PYL,PYL,12);
+        cell(ctx,ix+c0,iy,c1,rh,'age','rgba(255,211,67,0.16)',PYL,PYL,12);
+        cell(ctx,ix+c0+c1,iy,c2,rh,'score','rgba(255,211,67,0.16)',PYL,PYL,12);
         for(var k=0;k<stat.length;k++){
           cell(ctx,ix,iy+rh*(k+1),c0,rh,stat[k][0],'rgba(255,255,255,0.03)','rgba(255,255,255,0.10)',DIM,12);
           cell(ctx,ix+c0,iy+rh*(k+1),c1,rh,stat[k][1],'rgba(255,255,255,0.05)','rgba(255,255,255,0.12)','#efe7cf',12.5);
           cell(ctx,ix+c0+c1,iy+rh*(k+1),c2,rh,stat[k][2],'rgba(255,255,255,0.05)','rgba(255,255,255,0.12)','#efe7cf',12.5);
         }
-        ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.fillText('df.shape = (5, 3)   ← 5행 3열', ix, iy+rh*(stat.length+1)+20);
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('name 열은 숫자가 아니라 요약에서 빠집니다.', ix, iy+rh*(stat.length+1)+20);
       }
-      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (표 → Series → shape·통계)', true);
+      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (head → Series → shape → describe)', true);
       E.big('pandas — 표 데이터의 표준', 'pandas의 DataFrame은 엑셀 시트를 파이썬으로 옮긴 것입니다 — 행은 샘플, 열은 특징이고, 각 열은 같은 형의 값을 담은 Series죠. CSV·엑셀·데이터베이스에서 한 줄로 읽어 들여, head()로 앞을 엿보고 describe()로 통계를 즉시 봅니다. AI에 쓰이는 데이터는 거의 다 여기서 출발합니다.'); }
   },
 
@@ -145,6 +161,7 @@
       var th=s.th;
 
       var code=[
+        {t:'# df: 8.1 의 표(name·age·score) 그대로', dim:true},
         {t:'df[\'age\']            # 한 열', hl:"df['age']"},
         {t:'', dim:true},
         {t:'mask = df.age > '+th, hl:'df.age > '+th},
@@ -153,7 +170,7 @@
         {t:'df.loc[0, \'name\']   # 라벨 위치', hl:'.loc'},
         {t:'df.iloc[0, 0]       # 정수 위치', hl:'.iloc'}
       ];
-      codePanel(E, W*0.04, H*0.13, W*0.44, code, 'select_filter.py', 3);
+      codePanel(E, W*0.04, H*0.13, W*0.44, code, 'select_filter.py', 4);
 
       // 불리언 마스크 실측
       var mask=rows.map(function(r){ return r[1]>th; });
@@ -196,30 +213,30 @@
       var rows=[ ['Seoul',30], ['Busan',20], ['Seoul',50], ['Busan',10], ['Seoul',40], ['Busan',24] ];
 
       var code=[
-        {t:"df.groupby('city')", hl:'groupby'},
-        {t:"  .sales.sum()       # 합", hl:'sum'},
-        {t:'', dim:true},
-        {t:"df.groupby('city')", hl:'groupby'},
-        {t:"  .sales.mean()      # 평균", hl:'mean'},
-        {t:'', dim:true},
-        {t:"df.groupby('city')", hl:'groupby'},
-        {t:"  .sales.count()     # 개수", hl:'count'}
+        {t:'import pandas as pd', hl:'pandas'},
+        {t:"df = pd.DataFrame({'city': ['Seoul','Busan']*3,", hl:'DataFrame'},
+        {t:"                   'sales': [30,20,50,10,40,24]})", dim:true},
+        {t:"df.groupby('city').sales.sum()", hl:'sum'},
+        {t:'#   → city 별 합', dim:true},
+        {t:"df.groupby('city').sales.mean()", hl:'mean'},
+        {t:'#   → city 별 평균', dim:true},
+        {t:"df.groupby('city').sales.count()", hl:'count'},
+        {t:'#   → city 별 행 수', dim:true}
       ];
-      codePanel(E, W*0.04, H*0.13, W*0.44, code, 'groupby_agg.py', s.step===0?1:(s.step===1?4:7));
+      codePanel(E, W*0.04, H*0.13, W*0.46, code, 'groupby_agg.py', s.step===0?3:(s.step===1?5:7));
 
       var tx=W*0.54, ty=H*0.15, cw=[72,56];
       ctx.fillStyle=PYL; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
       ctx.fillText('원본 표 — 도시별 매출', tx, ty-10);
-      // groupby 키별 색
-      var keyCol={ Seoul:BLU, Busan:PNK };
-      dframe(ctx, tx, ty, cols, rows, {cw:cw, ch:24, hi:function(r,i){return true;},
-        accent:PYL });
+      dframe(ctx, tx, ty, cols, rows, {cw:cw, ch:24, hi:function(r,i){return true;}, accent:PYL });
 
-      // 실제 집계
+      // 실제 집계 — 결과는 키를 정렬한 Series (Busan 이 먼저)
       var g={}; rows.forEach(function(r){ if(!g[r[0]]) g[r[0]]={sum:0,n:0}; g[r[0]].sum+=r[1]; g[r[0]].n++; });
-      var keys=Object.keys(g);
+      var keys=Object.keys(g).sort();
       var op = s.step===0?'sum':(s.step===1?'mean':'count');
       var label = s.step===0?"sum() — 도시별 합계":(s.step===1?"mean() — 도시별 평균":"count() — 도시별 행 수");
+      var dtype = op==='mean'?'float64':'int64';
+      function val(key){ return op==='sum'?(''+g[key].sum):(op==='mean'?(g[key].sum/g[key].n).toFixed(1):(''+g[key].n)); }
 
       var gx=tx+cw[0]+cw[1]+34+50, gy=ty;
       // 화살표
@@ -229,83 +246,95 @@
       ctx.fillStyle=GLD; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.fillText('groupby', gx-28, gy+40);
 
       ctx.fillStyle=GLD; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText(label, gx, gy-10);
-      var ch=26;
-      cell(ctx,gx,gy,72,ch,'city','rgba(255,211,67,0.16)',PYL,PYL,12.5);
-      cell(ctx,gx+72,gy,64,ch,'sales','rgba(255,211,67,0.16)',PYL,PYL,12.5);
+      // 파이썬이 찍는 Series 모양 그대로: 첫 줄 city(인덱스 이름), 값 줄들, 끝에 Name·dtype
+      var lh=22, bw=W*0.17, pw=Math.max(bw,120);
+      ctx.fillStyle='rgba(255,255,255,0.04)'; ctx.strokeStyle='rgba(255,211,67,0.30)'; ctx.lineWidth=1; roundRect(ctx,gx,gy,pw,lh*(keys.length+3)+12,8); ctx.fill(); ctx.stroke();
+      ctx.font='13px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
+      ctx.fillStyle=PYL; ctx.fillText('city', gx+10, gy+lh);
       for(var k=0;k<keys.length;k++){
-        var key=keys[k], v;
-        if(op==='sum') v=g[key].sum;
-        else if(op==='mean') v=(g[key].sum/g[key].n).toFixed(1);
-        else v=g[key].n;
-        cell(ctx,gx,gy+ch*(k+1),72,ch,key, 'rgba(255,255,255,0.05)', keyCol[key]||BLU, keyCol[key]||BLU, 12.5);
-        cell(ctx,gx+72,gy+ch*(k+1),64,ch,v, 'rgba(126,224,176,0.12)', GRN, GRN, 13);
+        var key=keys[k];
+        ctx.fillStyle='#efe7cf'; ctx.fillText(key, gx+10, gy+lh*(k+2));
+        ctx.fillStyle=GRN; ctx.textAlign='right'; ctx.fillText(val(key), gx+pw-12, gy+lh*(k+2)); ctx.textAlign='left';
       }
+      ctx.fillStyle=DIM; ctx.font='12px ui-monospace,Menlo,monospace';
+      ctx.fillText('Name: sales,', gx+10, gy+lh*(keys.length+2)); ctx.fillText('dtype: '+dtype, gx+10, gy+lh*(keys.length+3)-4);
       // 계산식 노출 (검산)
-      var ey=gy+ch*(keys.length+1)+22;
+      var ey=gy+lh*(keys.length+3)+32;
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
       if(op==='sum'){
-        ctx.fillText('Seoul = 30+50+40 = '+g.Seoul.sum, gx, ey);
-        ctx.fillText('Busan = 20+10+24 = '+g.Busan.sum, gx, ey+18);
+        ctx.fillText('Busan = 20+10+24 = '+g.Busan.sum, gx, ey);
+        ctx.fillText('Seoul = 30+50+40 = '+g.Seoul.sum, gx, ey+18);
       } else if(op==='mean'){
-        ctx.fillText('Seoul = 120/3 = '+(g.Seoul.sum/g.Seoul.n).toFixed(1), gx, ey);
-        ctx.fillText('Busan = 54/3 = '+(g.Busan.sum/g.Busan.n).toFixed(1), gx, ey+18);
+        ctx.fillText('Busan = '+g.Busan.sum+'/'+g.Busan.n+' = '+(g.Busan.sum/g.Busan.n).toFixed(1), gx, ey);
+        ctx.fillText('Seoul = '+g.Seoul.sum+'/'+g.Seoul.n+' = '+(g.Seoul.sum/g.Seoul.n).toFixed(1), gx, ey+18);
       } else {
-        ctx.fillText('Seoul 3행, Busan 3행', gx, ey);
+        ctx.fillText('Busan 3행, Seoul 3행', gx, ey);
       }
+      ctx.fillStyle=DIM; var ny=ey+(op==='count'?18:36); ctx.fillText('키를 정렬하므로', gx, ny); ctx.fillText('Busan 이 먼저 나옵니다.', gx, ny+18);
       E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (sum → mean → count)', true);
-      E.big('groupby — 묶고, 집계하라', '“도시별 평균 매출은?” 같은 질문이 분석의 핵심입니다. groupby는 같은 키(city)를 가진 행을 묶고, 각 묶음에 sum·mean·count 같은 집계를 한 번에 적용합니다 — 이른바 split-apply-combine. 엑셀의 피벗테이블을 코드 한 줄로 끝내는 셈이죠. 화면의 모든 합·평균은 실제로 더해 계산한 값입니다.'); }
+      E.big('groupby — 묶고, 집계하라', '“도시별 평균 매출은?” 같은 질문이 분석의 핵심입니다. groupby는 같은 키(city)를 가진 행을 묶고, 각 묶음에 sum·mean·count 같은 집계를 한 번에 적용합니다 — 이른바 split-apply-combine. 엑셀의 피벗테이블을 코드 한 줄로 끝내는 셈이죠.'); }
   },
 
   // ══════════ 4. 결측치·정제 — isna / fillna / dropna (평균 채움 실계산) ══════════
   { id:'py8_04',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(330+this.s.step*90,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(330+this.s.step*80,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      // 더러운 표: 결측(NaN) 포함. age 일부 누락
+      // 더러운 표: 결측(NaN) 포함. age 일부 누락 (NaN 이 섞인 열은 정수가 아니라 실수 float64 로 찍힘)
       var cols=['name','age','score'];
       var raw=[ ['Ann',23,88], ['Bob',null,72], ['Cho',27,null], ['Dan',45,60], ['Eli',null,81] ];
+      var fl=[false,true,true];
 
       var code=[
-        {t:'df.isna()           # 결측 위치', hl:'isna'},
-        {t:'df.isna().sum()     # 열별 개수', hl:'isna'},
-        {t:'', dim:true},
+        {t:'import pandas as pd', hl:'pandas'},
+        {t:'df = pd.DataFrame({', hl:'DataFrame'},
+        {t:"  'name': ['Ann','Bob','Cho','Dan','Eli'],", dim:true},
+        {t:"  'age': [23, None, 27, 45, None],", dim:true},
+        {t:"  'score': [88, 72, None, 60, 81]})", dim:true},
+        {t:'df.isna().sum()     # 열별 결측 개수', hl:'isna'},
         {t:'m = df.age.mean()   # 평균(결측 제외)', hl:'mean'},
         {t:'df.age.fillna(m)    # 평균으로 채움', hl:'fillna'},
-        {t:'', dim:true},
         {t:'df.dropna()         # 결측 행 제거', hl:'dropna'}
       ];
-      codePanel(E, W*0.04, H*0.13, W*0.44, code, 'clean_missing.py', s.step===0?1:(s.step===1?4:6));
+      codePanel(E, W*0.04, H*0.13, W*0.46, code, 'clean_missing.py', [5,6,7,8][s.step]);
 
       // age 평균(결측 제외) 실측
       var ageVals=raw.filter(function(r){return r[1]!=null;}).map(function(r){return r[1];});
-      var ageMean = ageVals.reduce(function(a,b){return a+b;},0)/ageVals.length; // (23+45)/2 = 34
+      var ageSum=ageVals.reduce(function(a,b){return a+b;},0), ageMean=ageSum/ageVals.length;
       var cw=[64,46,52];
 
       var tx=W*0.54, ty=H*0.16;
       if(s.step===0){
         ctx.fillStyle=PYL; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('원본(더러운 표) — NaN = 빠진 값', tx, ty-10);
-        var h=dframe(ctx, tx, ty, cols, raw, {cw:cw});
+        var h=dframe(ctx, tx, ty, cols, raw, {cw:cw, fl:fl});
         // 열별 결측 개수(실측)
         var miss=[0,0,0]; raw.forEach(function(r){ for(var c=0;c<3;c++) if(r[c]==null) miss[c]++; });
         ctx.fillStyle=RED; ctx.font='600 13px sans-serif'; ctx.fillText('df.isna().sum() →  name:'+miss[0]+'  age:'+miss[1]+'  score:'+miss[2], tx, ty+h+26);
-        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('탭 = 평균으로 채우기(fillna) → 행 제거(dropna)', tx, ty+h+48);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('NaN 이 낀 열은 정수도 23.0 처럼 실수(float64)로 찍힙니다.', tx, ty+h+48);
       } else if(s.step===1){
+        // m = df.age.mean() — 결측을 뺀 값들의 평균
         ctx.fillStyle=PYL; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText("df.age.fillna(mean)  —  빈 age를 평균 "+ageMean.toFixed(0)+"로 채움", tx, ty-10);
-        var filled=raw.map(function(r){ return [r[0], r[1]==null?ageMean:r[1], r[2]==null?'NaN':r[2]]; });
-        var h2=dframe(ctx, tx, ty, cols, filled, {cw:cw, hi:function(r,i){ return true; }});
-        ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.fillText('age 평균 = (23+45)/2 = '+ageMean.toFixed(0)+'  → 빈 칸을 이 값으로', tx, ty+h2+24);
+        ctx.fillText('m = df.age.mean()  —  NaN 을 빼고 평균', tx, ty-10);
+        var h1=dframe(ctx, tx, ty, cols, raw, {cw:cw, fl:fl, hi:function(r,i){ return r[1]!=null; }});
+        ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.fillText('age 값 '+ageVals.join(', ')+'  →  ('+ageVals.join('+')+')/'+ageVals.length+' = '+ageMean.toFixed(2), tx, ty+h1+26);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('NaN 두 칸은 세지 않고, 값 '+ageVals.length+'개로 나눕니다.', tx, ty+h1+48);
+      } else if(s.step===2){
+        ctx.fillStyle=PYL; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
+        ctx.fillText('df.age.fillna(m)  —  빈 age를 평균 '+ageMean.toFixed(2)+'로 채움', tx, ty-10);
+        var filled=raw.map(function(r){ return [r[0], r[1]==null?ageMean:r[1], r[2]]; });
+        var h2=dframe(ctx, tx, ty, cols, filled, {cw:cw, fl:fl, hi:function(r,i){ return true; }});
+        ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.fillText('m = ('+ageVals.join('+')+')/'+ageVals.length+' = '+ageMean.toFixed(2)+'  → Bob·Eli 의 빈 칸', tx, ty+h2+24);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('(score의 NaN은 아직 남아 있음 — 열마다 따로 정제)', tx, ty+h2+44);
       } else {
         ctx.fillStyle=PYL; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('df.dropna()  —  하나라도 NaN인 행 통째로 제거', tx, ty-10);
         var clean=raw.filter(function(r){ return r.every(function(v){return v!=null;}); });
-        var h3=dframe(ctx, tx, ty, cols, clean, {cw:cw, accent:GRN});
+        var h3=dframe(ctx, tx, ty, cols, clean, {cw:cw, fl:fl, accent:GRN});
         ctx.fillStyle=GRN; ctx.font='600 14px sans-serif'; ctx.fillText('5행 → '+clean.length+'행 (깨끗한 표)', tx, ty+h3+26);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('Bob·Cho·Eli는 NaN이 있어 빠지고, Ann·Dan만 남았습니다.', tx, ty+h3+46);
       }
-      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (결측 보기 → fillna → dropna)', true);
+      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (결측 보기 → 평균 m → fillna → dropna)', true);
       E.big('결측치 정제 — 데이터는 늘 더럽다', '현실의 데이터엔 빈칸(NaN)이 가득합니다 — 입력 누락, 센서 고장, 응답 거부. 모델에 넣기 전 반드시 손봐야 하죠. isna()로 어디가 비었는지 찾고, fillna로 평균·중앙값 같은 값으로 메우거나, dropna로 해당 행을 통째로 버립니다. 채워 넣을 평균은 결측을 빼고 계산한 값입니다 — 이 ‘청소’가 분석 시간의 대부분을 차지합니다.'); }
   },
 
@@ -319,16 +348,19 @@
       var data=[ [5, 7, 1], [2, 5, 0], [8, 8, 1], [1, 4, 0], [6, 6, 1] ];
 
       var code=[
+        {t:'import pandas as pd', hl:'pandas'},
+        {t:"df = pd.DataFrame({'hours': [5,2,8,1,6],", hl:'DataFrame'},
+        {t:"                   'sleep': [7,5,8,4,6],", dim:true},
+        {t:"                   'pass':  [1,0,1,0,1]})", dim:true},
         {t:'X = df[[\'hours\',\'sleep\']]   # 특징', hl:'X'},
         {t:'y = df[\'pass\']             # 라벨', hl:'y'},
-        {t:'', dim:true},
         {t:'X = X.values   # → NumPy 배열', hl:'.values'},
         {t:'y = y.values', hl:'.values'},
-        {t:'', dim:true},
-        {t:'from sklearn... import Model', hl:'sklearn'},
+        {t:'from sklearn.tree import DecisionTreeClassifier', hl:'sklearn'},
+        {t:'model = DecisionTreeClassifier()', hl:'DecisionTreeClassifier'},
         {t:'model.fit(X, y)   # 학습!', hl:'.fit'}
       ];
-      codePanel(E, W*0.04, H*0.14, W*0.46, code, 'ml_prep.py', s.step===0?0:7);
+      codePanel(E, W*0.04, H*0.12, W*0.46, code, 'ml_prep.py', s.step===0?4:10);
 
       var tx=W*0.55, ty=H*0.16, ch=26;
       if(s.step===0){
@@ -362,18 +394,18 @@
         ctx.fillText('df.values  →  순수 숫자 격자 (NumPy ndarray)', tx, ty-10);
         // X 행렬 (5x2)
         var cw2=54, x=tx;
-        ctx.fillStyle=GLD; ctx.font='600 12px sans-serif'; ctx.fillText('X  (5×2)', x, ty-26+14);
+        ctx.fillStyle=GLD; ctx.font='600 12px sans-serif'; ctx.fillText('X  (5×2)', x, ty+8);
         for(var r=0;r<data.length;r++) for(var c=0;c<2;c++)
-          cell(ctx,x+c*cw2,ty+r*ch,cw2,ch,data[r][c],'rgba(255,211,67,0.10)',GLD,'#efe7cf',13);
+          cell(ctx,x+c*cw2,ty+16+r*ch,cw2,ch,data[r][c],'rgba(255,211,67,0.10)',GLD,'#efe7cf',13);
         // y 벡터 (5x1)
         var yx=x+2*cw2+24;
-        ctx.fillStyle=PNK; ctx.font='600 12px sans-serif'; ctx.fillText('y  (5,)', yx, ty-26+14);
+        ctx.fillStyle=PNK; ctx.font='600 12px sans-serif'; ctx.fillText('y  (5,)', yx, ty+8);
         for(r=0;r<data.length;r++)
-          cell(ctx,yx,ty+r*ch,46,ch,data[r][2],'rgba(244,160,192,0.12)',PNK,'#efe7cf',13);
+          cell(ctx,yx,ty+16+r*ch,46,ch,data[r][2],'rgba(244,160,192,0.12)',PNK,'#efe7cf',13);
 
         // 다리 화살표 → sklearn
-        var ay=ty+ch*data.length+38;
-        ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.fillText('model.fit(X, y)', tx, ay);
+        var ay=ty+16+ch*data.length+34;
+        ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillText('model.fit(X, y)', tx, ay);
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
         ctx.fillText('pandas로 정제·분리한 표가, 이제 NumPy 배열이 되어', tx, ay+24);
         ctx.fillText('scikit-learn·PyTorch 모델로 곧장 들어갑니다.', tx, ay+42);
