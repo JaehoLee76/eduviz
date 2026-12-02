@@ -11,6 +11,7 @@
     this.ceil  = (opt.ceil!=null? opt.ceil : null);
     this.bounds = opt.bounds||null;          // [xmin,xmax] 벽
     this.rest = (opt.rest!=null? opt.rest : 0.6);   // 반발계수(충돌 후 속도 비율)
+    this.floorFriction = (opt.floorFriction!=null? opt.floorFriction : 0.015); // 바닥 접촉 때 수평속도 감쇠율(기본 1.5%, 0이면 미끄럼 손실 없음)
     this.linDrag = (opt.linDrag!=null? opt.linDrag : 0); // 전역 선형 저항(공기)
     this.t = 0;
   }
@@ -33,7 +34,7 @@
       for(i=0;i<this.bodies.length;i++){ b=this.bodies[i]; if(b.fixed||b.held) continue;
         b.vx += (b.fx/b.m)*h;  b.vy += (b.fy/b.m)*h;          // a=F/m → v
         b.x  += b.vx*h;        b.y  += b.vy*h;                // v → x
-        if(this.floor!=null && b.y-b.r < this.floor){ b.y=this.floor+b.r; if(b.vy<0){ b.vy=-b.vy*this.rest; } b.vx*=(1-0.015); }
+        if(this.floor!=null && b.y-b.r < this.floor){ b.y=this.floor+b.r; if(b.vy<0){ b.vy=-b.vy*this.rest; } b.vx*=(1-this.floorFriction); }
         if(this.ceil!=null  && b.y+b.r > this.ceil ){ b.y=this.ceil -b.r; if(b.vy>0){ b.vy=-b.vy*this.rest; } }
         if(this.bounds){ if(b.x-b.r<this.bounds[0]){ b.x=this.bounds[0]+b.r; b.vx=-b.vx*this.rest; }
                          if(b.x+b.r>this.bounds[1]){ b.x=this.bounds[1]-b.r; b.vx=-b.vx*this.rest; } }

@@ -89,7 +89,7 @@
   // ══════════ 3.3 역학적 에너지 보존 — 떨어지는 공의 PE↔KE (드래그) ══════════
   { id:'phys3_03',
     enter:function(E){ var self=this; this.s={grab:false,E0:null};
-      var w=PhysLab.world({g:9.8, floor:0, rest:1, linDrag:0}); this.s.w=w;   // rest=1 완전탄성(보존), 바닥면 y=0
+      var w=PhysLab.world({g:9.8, floor:0, floorFriction:0, rest:1, linDrag:0}); this.s.w=w;   // rest=1 완전탄성(보존), 바닥면 y=0
       var b=w.add({x:5,y:6,m:1,r:0.35,color:GRN}); this.s.b=b;
       E.setOn([]); },
     down:function(E,cx,cy){ var s=this.s, v=s.view; if(!v)return; var b=s.b, wy=v.wy(cy), wx=v.wx(cx);

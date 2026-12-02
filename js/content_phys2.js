@@ -53,7 +53,7 @@
   // ══════════ 2.2 힘의 놀이터 — 질량이 달라도 같은 g (드래그) ══════════
   { id:'phys2_02',
     enter:function(E){ var self=this; this.s={grab:null,spawn:0};
-      var w=PhysLab.world({g:9.8, rest:0.72, floor:0, bounds:[0,10]}); this.s.w=w;
+      var w=PhysLab.world({g:9.8, rest:0.72, floor:0, floorFriction:0, bounds:[0,10]}); this.s.w=w;
       [[3,6,GRN,0.5],[5,8,ORA,1],[7,6,BLU,3]].forEach(function(p){ w.add({x:p[0],y:p[1],r:0.3+0.15*Math.sqrt(p[3]),m:p[3],color:p[2]}); });
       E.controls('<div class="ctrl"><label>중력 g</label><input type="range" id="gg" min="0" max="20" step="0.5" value="9.8"><output id="ggo">9.8</output>'
         +'<label style="margin-left:14px">반발 e</label><input type="range" id="ee" min="0" max="0.95" step="0.05" value="0.7"><output id="eeo">0.70</output></div>');
