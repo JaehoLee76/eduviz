@@ -1,0 +1,817 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 12장 · 예측 모델링의 세계 (설명과 예측·좋은 모델·복잡도·망치는 것·지도·성공의 정의)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+
+td code,th code{overflow-wrap:anywhere}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#tb7 td:first-child{white-space:nowrap}
+.two>*{min-width:0}
+.fb[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dtab tr.tst td{color:var(--warn);font-weight:700}
+.rep b{color:var(--accent)}
+.mapt td{font-size:.8rem}
+.mapt td.l2{white-space:normal;min-width:11rem}
+.gt td.ok{color:var(--good);font-weight:700}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 고급 파트 · 예측 모델링의 세계</span></nav>
+
+<p class="eyebrow">빅데이터 분석 12장 · 문서형 실험실</p>
+<h1>예측 모델링의 세계 — 무엇을 맞히려 하는가, 무엇이 점수를 거짓으로 만드는가<small>1~11장에서는 도구를 쓰는 법을 익혔고, 12장부터는 그 도구를 왜 그렇게 고르는지를 묻는 고급 파트입니다. 이 편은 아파트 200채의 가격을 맞히는 일 하나를 잡고, 같은 표에서도 설명과 예측은 다른 질문이라는 것, 좋은 모델에는 정확도 말고도 따질 축이 있다는 것, 복잡한 모델이 부르는 두 힘, 예측을 망치는 네 가지, 13~31장의 지도, 성공을 정의하는 법을 직접 만지며 따라갑니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 같은 표의 세 직선(계수·표준오차·t·시험 RMSE), 직선 둘과 kNN 의 시험 RMSE와 연산 횟수, 차수 1~8 다항식의 훈련 RMSE·편향²·분산·새 자료 RMSE, 표본 크기·이상치·무관한 열·누수·분포 이동 실험, 비용에 따라 갈리는 문턱을 쓰는 순서입니다.">
+  <b>[문제]</b> 한 도시에서 거래된 아파트 200채를 기록한 파일 <code>house12.csv</code> 입니다. 200채는 앞으로 거래될 집이 속한 같은 도시에서 뽑은 <b>표본</b>으로 읽습니다. 열은 다섯 개입니다. <code>id</code> 번호, <code>size</code> 평수(평), <code>age</code> 연식(준공 뒤 지난 해), <code>zipc</code> 우편번호 끝자리(0~9), <code>price</code> 가격(억원, 소수 둘째 자리). 맞힐 목표(target)는 <code>price</code> 이고, 쓸 수 있는 열은 <code>size</code>·<code>age</code>·<code>zipc</code> 세 개입니다.<br>
+  <b>이 자료로 무엇을 묻는가</b> — <b>"같은 표로 '왜 비싼가'를 알려는 일과 '다음 집은 얼마인가'를 맞히려는 일은 어떻게 다르고, 맞히는 일의 점수는 언제 거짓이 되며, 어떤 잣대로 '잘했다'고 말해야 하는가."</b> 다섯 가지를 풉니다.
+  <ol>
+    <li>200채에서 시험 조 50채를 떼어 놓고, 훈련 조 150채로 <code>size</code> / <code>size+age</code> / <code>size+age+zipc</code> 세 직선을 맞춰 계수·표준오차·t·훈련 RMSE·시험 RMSE 를 쓰세요.</li>
+    <li>직선 둘과 kNN 회귀(k = 1·3·5·10·15)의 시험 RMSE 를 쓰고, 예측 한 건에 드는 연산 횟수를 직선과 kNN 에서 세어 쓰세요.</li>
+    <li>참 곡선을 아는 가상 자료(sin 3πx 에 잡음 0.35)에 차수 1~8 다항식을 100번 새로 맞춰 훈련 RMSE·편향²·분산·새 자료 RMSE 를 쓰고, 새 자료 오차가 가장 낮은 차수를 쓰세요.</li>
+    <li>예측을 망치는 네 가지를 일으켜 쓰세요 — 훈련 m 채씩 200번 뽑은 기울기의 표준편차, 이상치 한 채가 바꾸는 기울기와 40평 예측, 우편번호를 넣은 쪽이 더 낮은 횟수, 시험 정답이 훈련에 섞인 몫과 분포 이동에서의 RMSE.</li>
+    <li>거래 400건의 위험점수에서 놓침 비용·헛의심 비용에 따라 정확도 최대·F1 최대·비용 최소 문턱이 어떻게 갈리는지 쓰세요.</li>
+  </ol>
+  <details><summary>자료를 만든 규칙 (교재가 가상 자료를 만든 방법 — 현장에서는 알 수 없는 정보입니다)</summary>
+    <p style="font-size:.86rem;margin:.4rem 0">풀이는 이 규칙을 쓰지 않고 표만 보고 갑니다. 규칙은 "가격이 무엇으로 정해지는지"를 미리 아는 비밀이라서, §1 에서 열의 몫을 읽을 때 정답과 맞춰 볼 수 있게 밝혀 둡니다. 막힘을 따라가려면 §4 까지 읽은 뒤에 펼쳐도 됩니다.</p>
+    <ul style="font-size:.86rem;margin:.3rem 0;padding-left:1.2rem">
+      <li>난수 <code>u0</code>~<code>u4</code>: 시드 <code>12 + 17×번호</code> 의 난수 열(11장과 같은 발생기, 처음 10개는 버림). 집 번호 i 마다 각 열의 i번째 수를 씁니다.</li>
+      <li><code>size</code> = <code>floor(18 + 37·u0)</code> (18~54평), <code>age</code> = <code>max(1, floor(26 − 0.4·(size − 18) + 16·(u1 − 0.5) + 0.5))</code> (평수가 클수록 새 집이 많습니다), <code>zipc</code> = <code>floor(10·u3)</code> (<b>가격과 아무 관계 없음</b>).</li>
+      <li><code>price</code> = <code>2.0 + 0.18·size − 0.12·age + 2.0·(size ≥ 42) + 1.2·(u2 + u4 − 1)</code> 을 억원 단위 소수 둘째 자리로 반올림. 마지막 항이 잡음이고, <code>size ≥ 42</code> 는 42평 이상이면 2억이 더해지는 대형 평형 프리미엄입니다. 이 계단은 직선으로는 맞출 수 없는 모양입니다.</li>
+      <li>§3 의 곡선 자료와 §6 의 거래 자료는 그 자리에서 만드는 규칙을 따로 밝힙니다.</li>
+    </ul>
+  </details>
+  <div class="two">
+    <div><div class="rowlab">연습에 쓰는 규칙 — 모두 고정되어 있습니다</div>
+      <p style="font-size:.86rem;margin:.3rem 0"><b>나누기</b>: 시드 7 의 난수 순서에서 앞의 <span class="qv-nte"></span>채를 <b>시험 조</b>, 나머지 <span class="qv-ntr"></span>채를 <b>훈련 조</b>로 둡니다(11장과 같은 방식). §1~§2 의 모델은 훈련 조로만 맞추고, 시험 조는 점수를 재는 데만 씁니다.</p></div>
+    <div><div class="rowlab">점수 표기와 앞 장에서 온 낱말</div>
+      <p style="font-size:.86rem;margin:.3rem 0">RMSE·계수·표준오차는 소수 셋째 자리까지 <code>f"{x:.3f}"</code> 꼴로, t 는 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다. 1~11장에서 정의한 낱말(표본·시드·최소제곱·계수·표준오차·t·다중 회귀·훈련 조·시험 조·누수·과적합·kNN·표준화·혼동행렬·정밀도·재현율·F1·문턱)은 다시 풀지 않습니다.</p></div>
+  </div>
+  <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (house12.csv)</button></div>
+  <div class="dtab" id="dtabBox" style="display:none">
+    <div class="rowlab">house12.csv (<span class="qv-n"></span>줄, 마지막 열은 이 편이 붙인 표시로 파일에는 없습니다)</div>
+    <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>위 <b>내려받기</b> 단추로 <code>house12.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
+    <li>코드는 파일 하나 <code>house12.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python house12.py</code> 를 입력합니다. 다항식을 100번씩 맞추는 부분 때문에 끝나기까지 몇십 초가 걸립니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>라이브러리는 <code>pip install pandas numpy statsmodels scikit-learn</code> 입니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, statsmodels 0.14.6, scikit-learn 1.8.0 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>설명 모델 (explanatory model)·예측 모델 (predictive model)·RMSE — §1</li>
+    <li>일반화 (generalization)·해석 가능성 (interpretability)·연산 횟수 (operation count) — §2</li>
+    <li>복잡도 (complexity)·차수 (degree)·편향 (bias)·분산 (variance)·잡음 (noise) — §3</li>
+    <li>분포 이동 (distribution shift) — §4 (누수·표준오차·이상치·레버리지는 7~9장의 것을 씁니다)</li>
+    <li>비용 (cost)·놓침 비용 (FN cost)·헛의심 비용 (FP cost) — §6</li>
+  </ol>
+  <div class="note">이 장의 범위를 넘는 것은 그 자리에서 어느 장에서 더 깊이 다루는지 가리킵니다. 13장은 한 사례를 처음부터 끝까지 한 바퀴 돌아 보고, 14~31장이 각 걸음을 깊이 팝니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 예측 모델링의 다섯 칸 <b>문제 정의 → 데이터 준비 → 모델 후보 → 튜닝·평가 → 해석·전달</b> 입니다. 11장의 다섯 걸음(문제·손질·비교·탐색·해석)과 이름이 비슷하지만 같지 않습니다. 11장은 한 프로젝트 안의 작업 순서이고, 이 다섯 칸은 14~31장을 어디에 놓을지 정하는 <b>책 전체의 지도</b>입니다(§5). 한 절이 한 칸에 안 담기면 걸침으로 적었습니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 칸</th><th>앞 장에서 온 도구</th></tr>
+    <tr><td>§1 설명 대 예측</td><td class="l">같은 표로 계수의 뜻을 묻는 일과 새 집 가격을 맞히는 일의 잣대가 어떻게 다른지 봄</td><td><b>문제 정의</b></td><td class="l">8장 §4~§6 계수·표준오차·t·다중 회귀, 11장 시험 조</td></tr>
+    <tr><td>§2 좋은 모델의 조건</td><td class="l">정확도·해석 가능성·계산 비용으로 세 후보를 줄 세우고, 한 축에서 1등이 다른 축에서도 1등인지 봄</td><td><b>모델 후보</b> · <b>튜닝·평가</b>에 걸침</td><td class="l">10장 §4 kNN, 9장 §4 표준화</td></tr>
+    <tr><td>§3 복잡도</td><td class="l">모델을 유연하게 할수록 훈련 오차는 줄고 새 자료 오차는 U 자를 그리는 까닭을 편향과 분산으로 가름</td><td><b>튜닝·평가</b> (설정값 고르기)</td><td class="l">10장 §3 나무 깊이와 과적합</td></tr>
+    <tr><td>§4 망치는 것</td><td class="l">작은 표본·이상치·무관한 열·누수와 분포 이동이 점수를 어떻게 거짓으로 만드는지 일으켜 봄</td><td><b>데이터 준비</b> · <b>튜닝·평가</b>에 걸침</td><td class="l">7장 §3 표본의 흔들림, 8장 §7 영향력, 9장 §3·§6 이상치·누수</td></tr>
+    <tr><td>§5 지도</td><td class="l">§1~§4 에서 만난 문제가 13~31장의 어디에서 다뤄지는지 찾음</td><td>다섯 칸 전부</td><td class="l">—</td></tr>
+    <tr><td>§6 성공의 정의</td><td class="l">놓침 비용과 헛의심 비용에 따라 최선의 문턱이 갈리는 것을 봄</td><td><b>문제 정의</b> · <b>튜닝·평가</b>에 걸침</td><td class="l">9장 §7 혼동행렬·F1, 10장 §2 문턱, 11장 §1 F1 못박기</td></tr>
+    <tr><td>§7 답안</td><td class="l">코드와 출력, 요점</td><td>다섯 칸 전부</td><td class="l">—</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§6 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 같은 표인데 "왜 비싼가"와 "다음 집은 얼마인가"는 같은 질문인가</h2>
+<p class="where">뼈대 칸 <b>문제 정의</b> — 무엇을 알려는지가 모델과 점수를 정합니다. 8장 §4~§6 의 계수·표준오차·t 와 다중 회귀를 씁니다.</p>
+<p style="font-size:.94rem">8장에서 직선을 긋고 계수를 읽었습니다. 같은 직선도 서로 다른 두 일에 쓸 수 있습니다. 1) "평수가 한 평 늘면 가격이 얼마나 오르나"처럼 <b>계수의 뜻</b>을 알고 싶을 때, 2) "처음 보는 집의 가격이 얼마인가"처럼 <b>값을 맞히고</b> 싶을 때입니다. 앞의 일을 위한 모델을 <b>설명 모델 (explanatory model)</b>, 뒤의 일을 위한 모델을 <b>예측 모델 (predictive model)</b> 이라 부릅니다. 알고리즘이 다르다는 말이 아닙니다. 같은 직선이라도 설명 모델은 "이 계수를 믿을 수 있나"(표준오차·t)를, 예측 모델은 "떼어 둔 시험 조를 얼마나 맞히나"를 잣대로 삼는다는 말입니다.</p>
+<p style="font-size:.94rem">맞히는 일의 잣대에는 이름이 필요합니다. 집마다 (실제 가격 − 예측 가격) 을 구해 제곱하고, 평균을 낸 뒤 제곱근을 씌운 수가 <b>RMSE (root mean squared error, 평균 제곱 오차의 제곱근)</b> 입니다. 제곱해서 평균 낸 것을 제곱근으로 되돌렸으니 가격과 같은 단위(억원)이고, 작을수록 정확합니다. 큰 빗나감일수록 제곱에서 더 무겁게 셉니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 평수만 넣었을 때와 연식을 함께 넣었을 때 <b>평수 계수</b>가 어떻게 달라지는지 2) 가격과 아무 관계가 없는 우편번호 끝자리를 넣으면 그 계수의 t 와 시험 RMSE 가 어떻게 되는지 3) 훈련 RMSE 와 시험 RMSE 의 차이를 보세요. 아래 그림의 점은 시험 50채이고, 점이 대각선에서 떨어진 거리가 그 집의 빗나감입니다. 모델은 훈련 조 150채로만 맞춘 것입니다.</div>
+<div class="lab">
+  <div class="labtitle">같은 훈련 조에서 쓸 열을 고르며 설명의 잣대(계수·t)와 예측의 잣대(시험 RMSE)를 함께 보기</div>
+  <div class="rowlab">쓸 열 (하나 이상)</div>
+  <div class="cmdrow" id="md1c"></div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <canvas id="cv1"></canvas>
+  <div class="readout" id="ro1a"></div>
+  <div class="readout" id="ro1b"></div>
+</div>
+<div class="concl"><p><b>정해진 것.</b> 같은 표라도 질문이 다르면 보는 숫자가 다릅니다. 설명하려면 계수와 그 t 를, 맞히려면 시험 RMSE 를 봅니다. 평수만 넣은 직선의 평수 t 는 <b><span class="qv-t1"></span></b> 로 아주 크지만 시험 RMSE 는 <b><span class="qv-r1"></span></b>억이고, 연식을 더하면 시험 RMSE 가 <b><span class="qv-r2"></span></b>억으로 내려갑니다. 계수가 믿을 만하다는 것과 새 집을 잘 맞힌다는 것은 다른 이야기입니다. 우편번호 끝자리를 더한 직선의 시험 RMSE 는 <b><span class="qv-r3"></span></b>억으로 나아지지 않고, 그 계수의 t 는 <b><span class="qv-tz"></span></b> 입니다. 다음 걸음은 <b>맞히기만 한다고 해도</b> 시험 RMSE 하나로 모델을 고르면 되는지 묻는 일입니다.</p></div>
+<div class="qna" data-label="t 가 크면 예측도 잘 맞는 것 아닌가요?" data-q="평수의 t 가 40 이 넘으면 이 모델로 집값을 잘 맞힐 수 있는 것 아닌가요?">
+  <p>t 는 "이 계수가 우연히 0 일 가능성이 낮은가"를 잴 뿐이고, 새 집을 얼마나 맞히는지는 재지 않습니다. 평수 하나만으로는 연식·대형 프리미엄 같은 가격의 다른 몫을 못 맞히므로, 계수의 t 가 아무리 커도 시험 RMSE 는 크게 남을 수 있습니다. 표본이 커질수록 작은 효과도 t 가 커지는 것도 같은 이유입니다(7장 §6 의 p 와 효과의 크기).</p>
+</div>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 시험 RMSE 가 가장 낮은 모델이 곧 가장 좋은 모델인가</h2>
+<p class="where">뼈대 칸 <b>모델 후보</b> — 후보를 고르는 잣대 · <b>튜닝·평가</b>에 걸침(시험 RMSE). 10장 §4 의 kNN 을 가격 맞히기에 씁니다.</p>
+<p style="font-size:.94rem">후보 세 개를 같은 시험 50채에서 겨룹니다. A 는 평수 하나로 긋는 직선, B 는 평수와 연식으로 긋는 직선, C 는 <b>kNN 회귀</b>입니다. 10장의 kNN 은 가장 닮은 학생 k 명의 다수결로 합격을 맞혔습니다. 가격은 숫자이므로, 같은 방식으로 <b>가장 닮은 집 k 채의 가격 평균</b>을 예측으로 삼습니다. 닮음은 9장 §4 처럼 평수·연식을 표준화한 거리로 잽니다.</p>
+<p style="font-size:.94rem">시험 RMSE 만으로 줄을 세우면 순위가 하나로 정해집니다. 그러나 모델을 실제로 쓸 때는 정확도 말고도 따질 것이 있습니다. 다섯 축이 흔히 거론되고, 이 편에서는 셋을 숫자로 재 봅니다. 1) <b>정확도</b> — 시험 RMSE(작을수록 정확). 9장의 정확도 accuracy 와는 다른 말입니다. 2) <b>해석 가능성 (interpretability)</b> — 모델이 하는 말을 사람이 말로 옮기려면 몇 개의 수가 필요한가. 직선은 계수 몇 개로 끝나지만, kNN 은 훈련 표 전체가 곧 모델입니다. 3) <b>연산 횟수 (operation count)</b> — 새 집 한 채의 가격을 내놓는 데 드는 곱셈·덧셈·뺄셈의 횟수. 직선은 열마다 곱셈 한 번과 덧셈 한 번이라 열이 p 개면 2p 번이고, kNN 은 훈련 집 n 채마다 열마다 뺄셈 한 번·제곱 한 번, 더하기 p−1 번이라 n(3p−1) 번입니다(이웃을 고르는 일은 세지 않았습니다). 나머지 둘은 <b>일반화 (generalization, 새 자료에서도 점수가 유지되는가)</b> 와 운영 가능성(배포·유지)입니다. 일반화는 §3·§4 에서, 운영은 숫자로 재기 어려워 11장 §5 처럼 보고서에 말로 적습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 세 축의 1등이 같은 모델인지 2) k 를 바꾸면 정확도 순위가 어떻게 흔들리는지(이 조작은 순위가 k 에 얼마나 민감한지 보려는 것이지, 시험 점수를 보고 k 를 고르는 일이 아닙니다 — 그것은 §4 의 누수이고 15장에서 훈련 조 안에서 고르는 법을 다룹니다) 3) 훈련 집이 150채에서 100만 채로 늘 때 두 모델의 연산 횟수가 어떻게 달라지는지 보세요. 마지막 단추는 세 쓰임새 가운데 하나를 우선했을 때 어느 모델이 앞서는지 보여 줍니다.</div>
+<div class="lab">
+  <div class="labtitle">세 후보를 세 축에서 줄 세우기</div>
+  <div class="ctrl"><label for="sK2">kNN 의 이웃 수 k</label><input type="range" id="sK2" min="1" max="15" step="1" value="5"><output id="oK2"></output></div>
+  <div class="ctrl"><label for="sN2">훈련 집 수 n (kNN 의 연산·저장량에 영향)</label><input type="range" id="sN2" min="0" max="4" step="1" value="0"><output id="oN2"></output></div>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+  <div class="note">주황 테두리는 그 열(축)의 1등입니다. 설명에 필요한 수는 모델의 말을 사람이 옮기려면 알아야 하는 수의 개수입니다.</div>
+  <div class="rowlab">우선하는 쓰임새</div>
+  <div class="cmdrow" id="md2p"></div>
+  <div class="readout" id="ro2a"></div>
+  <div class="readout" id="ro2b"></div>
+</div>
+<div class="concl"><p><b>정해진 것.</b> 정확도 1등(<span class="qv-lead"></span>)이 해석 가능성과 연산 횟수에서도 1등이지는 않습니다. 쓰임새가 정한 순서에 따라 같은 표에서 다른 모델을 고르게 됩니다. 이 자료에서 kNN(k=5) 의 시험 RMSE 는 <b><span class="qv-rk"></span></b>억, 연식을 쓰는 직선은 <b><span class="qv-r2b"></span></b>억이고, 그 까닭은 대형 평형 프리미엄(직선이 못 맞히는 계단)을 kNN 이 따라가기 때문입니다. 같은 자료에서 그 2억 계단을 뺀 가격으로 다시 채점하면 직선 <b><span class="qv-ns1"></span></b>억, kNN(5) <b><span class="qv-ns2"></span></b>억으로 순위가 뒤집힙니다. 한 모델이 세 축을 모두 이기면 고민할 일이 없습니다. 고민은 축이 서로 부딪힐 때 생기고, 어느 축이 먼저인지는 자료가 아니라 쓰임새가 정합니다. 그 "먼저"를 어떻게 정의하는가는 §6 에서 만집니다. 다음 걸음은 모델을 유연하게 만들수록 정확해지는지 보는 일입니다.</p></div>
+<div class="qna" data-label="RMSE 가 제일 낮으면 그냥 쓰면 되지 않나요?" data-q="시험 RMSE 가 가장 낮은 모델을 실시간 서비스에 그대로 써도 되나요?">
+  <p>kNN 은 예측 한 건마다 훈련 집 전체와 거리를 다시 잽니다. 훈련 집이 150채일 때는 문제가 안 되어도 수백만 채가 되면 응답이 늦어 서비스에 못 쓸 수 있습니다. 직선은 훈련 집이 아무리 많아도 예측 한 건의 연산이 열 수로만 정해집니다. 정확도가 조금 낮아도 응답 속도가 생명이면 직선을 택하는 것이 합리적입니다. 반대로 하루 한 번 도는 보고서라면 정확도를 먼저 봅니다.</p>
+</div>
+<div class="qna" data-label="scikit-learn 의 KNeighborsRegressor 는 같은 값을 내나요?" data-q="직접 짠 kNN 과 scikit-learn 한 줄은 같은 결과인가요?">
+  <p>거의 같고, 시험 집 몇 채에서 갈립니다. 평수와 연식이 같은 훈련 집이 둘 이상이면 거리가 정확히 같아져서, k 번째 이웃 자리를 누구에게 줄지가 구현마다 다르기 때문입니다. 이 편의 직접 짠 코드는 거리가 같으면 훈련 표에서 번호가 앞선 집을 이웃으로 삼습니다. §7 의 출력에서 두 값과 갈린 시험 집 수를 볼 수 있습니다.</p>
+</div>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 모델을 더 유연하게 만들면 훈련 오차는 계속 줄어드는데, 새 자료에서는 왜 다시 나빠지나</h2>
+<p class="where">뼈대 칸 <b>튜닝·평가</b> — 모델 후보의 설정값(복잡도)을 고르는 일. 10장 §3 에서 나무 깊이를 키울수록 훈련 정확도는 오르고 5겹 정확도는 내려간다고 보았습니다. 그 까닭을 둘로 가릅니다.</p>
+<p style="font-size:.94rem">까닭을 가르려면 <b>참 모습을 알아야</b> 합니다. 집값 자료는 참 규칙을 모르니, 이번에는 참 곡선을 아는 가상 자료를 씁니다. 참 곡선은 <code>f(x) = sin(3πx)</code> (x 는 0~1) 이고, 여기에 잡음 (σ = 0.35) 이 섞여 점 n 개가 나옵니다. 점들에 <b>차수 (degree)</b> d 의 다항식을 맞춥니다. d=1 은 직선, d=2 는 포물선이고, 차수가 클수록 곡선이 더 많이 굽을 수 있습니다. 곡선이 굽을 수 있는 정도를 <b>복잡도 (complexity)</b> 라 하고, 여기서는 차수가 복잡도입니다. 훈련 점을 100번 새로 뽑아 같은 차수로 100번 맞추면 곡선 100개가 나옵니다. 이 곡선 묶음을 보면 새 자료 오차가 세 몫으로 갈립니다.</p>
+<ul style="font-size:.92rem;margin:.4rem 0;padding-left:1.2rem">
+  <li><b>편향 (bias)</b> — 100개 곡선의 <b>평균</b>이 참 곡선에서 벗어난 정도(제곱해 평균). 이 차수의 곡선이 구조상 못 따라가서 생기는 오차입니다.</li>
+  <li><b>분산 (variance)</b> — 같은 차수로 맞춰도 훈련 점이 달라질 때마다 곡선이 흔들리는 정도(곡선들이 평균 곡선 둘레로 흩어진 제곱 평균). 점 몇 개에 곡선이 끌려다니는 오차입니다.</li>
+  <li><b>잡음 (noise)</b> σ² — 새 점이 참 곡선 둘레에서 원래 흩어지는 몫입니다. 어떤 모델도 줄일 수 없습니다.</li>
+</ul>
+<p style="font-size:.94rem">훈련 점과 독립인 새 점에 대한 평균 제곱 오차는 <b>편향² + 분산 + 잡음²</b> 입니다. 아래 표의 "합"이 이 값이고, 제곱근을 씌운 것이 새 자료 RMSE 입니다. 편향·분산이라는 이름과 이 분해는 16장 「분산-편향 트레이드오프」에서 정식으로 다룹니다. 여기서는 두 힘이 실제로 있다는 것을 계산으로 보는 데까지만 갑니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 차수를 1 에서 8 로 올릴 때 훈련 RMSE 와 새 자료 RMSE 가 각각 어떻게 움직이는지 2) 편향²과 분산 가운데 어느 쪽이 차수 낮은 쪽에서, 어느 쪽이 높은 쪽에서 새 자료 오차를 키우는지 3) 훈련 점 수 n 을 20 에서 60 으로 늘리면 새 자료 오차가 가장 낮은 차수가 어떻게 달라지는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">차수와 훈련 점 수를 바꾸며 편향·분산 보기 (참 곡선 sin 3πx, 잡음 σ = 0.35, 훈련 자료 100번)</div>
+  <div class="rowlab">훈련 점 수 n</div>
+  <div class="cmdrow" id="md3n"></div>
+  <div class="ctrl"><label for="sD3">차수 d</label><input type="range" id="sD3" min="1" max="8" step="1" value="3"><output id="oD3"></output></div>
+  <canvas id="cv3a"></canvas>
+  <canvas id="cv3b"></canvas>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="readout" id="ro3a"></div>
+  <div class="tbwrap"><table class="gt" id="tb3n"></table></div>
+</div>
+<div class="concl"><p><b>정해진 것.</b> 차수를 올리면 훈련 RMSE 는 한 번도 올라가지 않는데(<span class="qv-trmono"></span>) 새 자료 RMSE 는 U 자를 그립니다. 낮은 차수에서는 <b>편향²</b>이 크고(굽지 못해 틀림), 높은 차수에서는 <b>분산</b>이 커집니다(점에 끌려다님). 훈련 점이 적을수록 분산이 일찍 커져 U 자의 바닥이 낮은 차수 쪽으로 옵니다. 훈련 RMSE 로 차수를 고르면 늘 가장 복잡한 쪽을 고르게 되는 것은 10장 §3 에서 깊이로 본 바로 그 일입니다. 복잡도 같은 <b>설정값을 훈련 조 안에서 정직하게 고르는 법</b>이 15장 「과적합과 모델 튜닝」, 두 힘을 정식으로 가르는 것이 16장 「회귀 모델 성능 측정」입니다.</p></div>
+<div class="qna" data-label="합이 왜 편향²+분산+잡음²인가요?" data-q="새 자료 오차가 왜 세 몫의 합으로 나뉘나요?">
+  <p>새 점의 정답은 (참 곡선 + 잡음) 이고, 예측은 훈련 점으로 맞춘 곡선입니다. 오차를 (참 곡선 − 평균 곡선) + (평균 곡선 − 이번 곡선) + (잡음) 세 조각으로 나눠 제곱하면, 잡음은 훈련 점과 독립이라 다른 조각과 곱한 항이 평균에서 사라지고, 평균 곡선 둘레의 흔들림은 평균이 0 이라 첫 조각과의 곱이 사라집니다. 남는 것이 세 조각의 제곱 평균, 곧 편향²·분산·잡음²입니다. 이 표의 "합"은 100번의 곡선에서 그 평균을 직접 구한 것입니다.</p>
+</div>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 시험 점수가 좋게 나왔는데 새 자료에서도 그럴까 — 점수를 거짓으로 만드는 네 가지</h2>
+<p class="where">뼈대 칸 <b>데이터 준비</b>(표본·이상치·열 고르기) · <b>튜닝·평가</b>에 걸침(누수·분포 이동). 7장 §3 표본의 흔들림, 8장 §7 영향력, 9장 §3·§6 이상치·누수를 한 자리에서 다시 봅니다. 과적합은 §3 에서 만났습니다.</p>
+<p style="font-size:.94rem">네 가지 모두 같은 결과를 냅니다. <b>손에 쥔 점수가 새 자료의 점수를 대변하지 못한다</b>는 것입니다. 앞의 셋(작은 표본·이상치·무관한 열)은 점수나 계수를 불안하게 흔들고, 마지막(누수·분포 이동)은 점수를 부풀리거나 새 자료와 어긋나게 만듭니다. 하나씩 일으켜 봅니다. 모두 훈련 조 150채와 시험 조 50채를 씁니다(누수·우편번호는 나누기를 여러 번 새로 해서 평균냅니다).</p>
+
+<h3 class="sub">4-1 작은 표본 — 집이 적으면 기울기가 흔들립니다</h3>
+<p style="font-size:.94rem">훈련 조 150채에서 m 채를 무작위로 뽑아 <b>평수만 쓰는 직선의 기울기</b>를 구하는 일을 200번 되풀이합니다. 7장 §3 에서 표본평균이 뽑을 때마다 달랐던 것처럼, 기울기도 뽑을 때마다 다릅니다. 200개 기울기의 표준편차가 "이 기울기를 얼마나 믿을 수 있나"를 말합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) m 을 5 에서 150 까지 움직일 때 막대 그림(200개 기울기의 분포)이 어떻게 좁아지는지 2) 기울기의 평균은 그대로인지 3) m 이 150 일 때 왜 표준편차가 0 인지 보세요(150채는 훈련 조 전체라 매번 같은 집들입니다).</div>
+<div class="lab">
+  <div class="labtitle">훈련 조에서 m 채씩 200번 뽑아 평수 기울기 다시 구하기</div>
+  <div class="ctrl"><label for="sM4">뽑는 집 수 m</label><input type="range" id="sM4" min="5" max="150" step="5" value="10"><output id="oM4"></output></div>
+  <canvas id="cv4a"></canvas>
+  <div class="readout" id="ro4a"></div>
+</div>
+
+<h3 class="sub">4-2 이상치 한 채 — 한 채가 직선을 끕니다</h3>
+<p style="font-size:.94rem">훈련 조의 앞 m 채에 가격이 이상한 집 한 채를 더하고 평수만 쓰는 직선을 다시 긋습니다. 9장 §3 에서 이상한 값을 지울지 눌러 둘지 따졌고, 8장 §7 에서 점 하나가 직선을 끄는 힘(레버리지)을 재었습니다. 여기서는 그 힘이 <b>집이 적을수록 큰지</b>, 그리고 <b>평수 한복판의 집보다 가장자리의 집이 더 세게 끄는지</b>를 만져 봅니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) m 을 20 에서 150 으로 늘리면 같은 한 채가 기울기에 만드는 변화 비율이 어떻게 달라지는지 2) 이상치의 평수를 30 에서 54 나 18 로 옮기면 어떻게 되는지 3) 40평 집의 예측 가격이 얼마나 움직이는지 보세요. 이 모델은 평수만 쓰는 직선입니다.</div>
+<div class="lab">
+  <div class="labtitle">훈련 앞 m 채에 이상한 집 한 채 더하기 (평수·가격을 정해 보세요)</div>
+  <div class="ctrl"><label for="sM4b">훈련 집 수 m</label><input type="range" id="sM4b" min="10" max="150" step="10" value="20"><output id="oM4b"></output></div>
+  <div class="ctrl"><label for="sS4b">이상한 집의 평수</label><input type="range" id="sS4b" min="18" max="54" step="1" value="30"><output id="oS4b"></output></div>
+  <div class="ctrl"><label for="sP4b">이상한 집의 가격 (억원)</label><input type="range" id="sP4b" min="1" max="20" step="1" value="20"><output id="oP4b"></output></div>
+  <canvas id="cv4b"></canvas>
+  <div class="readout" id="ro4b"></div>
+</div>
+
+<h3 class="sub">4-3 무관한 열 — 가격과 상관없는 열도 어느 한 번은 도움이 되는 듯 보입니다</h3>
+<p style="font-size:.94rem">§1 에서 우편번호 끝자리를 넣어도 시험 RMSE 가 나아지지 않았습니다. 그런데 시험 조를 한 번만 갈라서는 우연으로 나아질 수도 있습니다. 같은 일을 나누기를 100번 새로 하며 평균냅니다. 매번 시험 50채를 떼고, 훈련은 남은 집에서 <b>ntr</b> 채를 뽑아 연식 직선(평수+연식)과 거기에 우편번호를 더한 직선을 비교합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 100번의 평균으로는 어느 쪽이 낮은지 2) 100번 중 우편번호를 넣은 쪽이 더 낮았던 횟수 3) 훈련 집 수가 적을 때와 많을 때 평균의 차이가 어떻게 달라지는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">우편번호 끝자리를 넣은 직선과 넣지 않은 직선의 시험 RMSE (나누기 100번)</div>
+  <div class="ctrl"><label for="sN4c">훈련 집 수 ntr</label><input type="range" id="sN4c" min="15" max="150" step="5" value="30"><output id="oN4c"></output></div>
+  <div class="tbwrap"><table class="gt" id="tb4c"></table></div>
+  <div class="readout" id="ro4c"></div>
+</div>
+
+<h3 class="sub">4-4 누수와 분포 이동 — 점수가 부풀거나, 새 자료가 다른 곳에서 옵니다</h3>
+<p style="font-size:.94rem">9장 §6 의 누수는 시험 조의 정보가 손질 통계에 새는 것(순서 누수)이나 정답이 열로 새는 것(목표 누수)이었습니다. 이번에는 더 직접적으로 <b>시험 조의 정답이 훈련 조에 섞이는</b> 경우입니다. 시험 50채 가운데 몇 몫의 정답이 훈련에 들어갔는지 정해 두고, 40번의 나누기에서 두 모델(평수+연식 직선, kNN(5))의 시험 RMSE 평균을 봅니다. 다른 하나는 <b>분포 이동 (distribution shift)</b> 입니다. 새 자료가 훈련 때와 다른 곳에서 오는 일로, 여기서는 q 평 미만의 집으로 배우고 q 평 이상의 집을 맞히게 해서 만듭니다. 훈련에서 본 적 없는 큰 평수가 시험에 나오는 상황입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 누수 몫을 0% 에서 100% 로 올릴 때 두 모델 가운데 어느 쪽 RMSE 가 더 많이 내려가는지(점수가 부풀려지는 쪽) 2) q 를 올려 훈련 범위가 넓어질수록 분포 이동의 RMSE 가 어떻게 되는지, 어느 모델이 더 크게 무너지는지 3) 둘 다 정직한 나누기(누수 0%)의 값과 견주어 보세요.</div>
+<div class="lab">
+  <div class="labtitle">시험 정답이 훈련에 섞인 몫(누수)과 훈련에 없던 큰 평수가 시험에 나오는 일(분포 이동)</div>
+  <div class="ctrl"><label for="sL4d">시험 정답이 훈련에 섞인 몫 (%)</label><input type="range" id="sL4d" min="0" max="100" step="10" value="100"><output id="oL4d"></output></div>
+  <div class="tbwrap"><table class="gt" id="tb4d"></table></div>
+  <div class="readout" id="ro4d"></div>
+  <div class="ctrl"><label for="sQ4d">시험으로 삼을 평수 q (이상)</label><input type="range" id="sQ4d" min="38" max="52" step="2" value="44"><output id="oQ4d"></output></div>
+  <div class="tbwrap"><table class="gt" id="tb4e"></table></div>
+  <div class="readout" id="ro4e"></div>
+</div>
+<div class="concl"><p><b>정해진 것.</b> 네 가지는 모두 "시험 점수 = 새 자료 점수"라는 가정을 깹니다. 집이 적으면 기울기가 흔들리고(표준편차 5채 <span class="qv-sd5"></span> → 80채 <span class="qv-sd80"></span>), 이상한 집 한 채(30평 20억)가 직선을 끌고(훈련 20채에서 기울기 <span class="qv-o20"></span>, 150채에서 <span class="qv-o150"></span>), 무관한 열은 100번 중 <span class="qv-zw"></span>번(훈련 30채)은 도움이 되는 듯 보이며, 누수는 외워 두는 모델(kNN)일수록 더 잘 속이고, 분포 이동은 훈련 범위 밖에서 kNN 을 크게 무너뜨립니다. 처방은 장마다 다릅니다. 집을 늘리거나 설정 점수를 정직하게 재는 일은 15장 「리샘플링」, 열을 걸러 내는 일은 14장과 30장 「특징 선택」(그 안에서 점수가 부풀 수 있는 선택 편향까지), 점수가 한 번의 나누기에 얼마나 좌우되는지는 16장 「성능 수치를 신뢰하는 법」, 오차의 근원 전체는 31장 「세 가지 오차의 근원」이 다룹니다. 이 편에서는 어디가 무너지는지만 직접 보았습니다.</p></div>
+<div class="qna" data-label="이상치는 지우면 되지 않나요?" data-q="이상한 집 한 채가 직선을 끈다면 그 집을 지우면 되지 않나요?">
+  <p>지우기 전에 그 값이 입력 실수인지, 실제로 있는 특이한 집(정말 비싼 펜트하우스)인지부터 가려야 합니다(9장 §3). 실수라면 고치거나 지우고, 실제 사례라면 지우는 순간 그런 집이 다시 나와도 못 맞히는 모델이 됩니다. 지우지 않고 영향을 줄이는 방법(눌러 두기, 이상치에 덜 민감한 모델)도 있고, 어느 쪽이든 판단의 근거를 보고서에 남깁니다.</p>
+</div>
+<div class="qna" data-label="누수가 외우는 모델에서 더 큰 까닭은?" data-q="시험 정답이 훈련에 섞이면 왜 kNN 의 RMSE 만 크게 내려가나요?">
+  <p>kNN 은 훈련 표를 그대로 들고 있다가, 시험 집을 맞힐 때 훈련 집 가운데 가장 닮은 집의 가격을 씁니다. 시험 집 자신이 훈련에 들어 있으면 그 집은 거리가 0 인 이웃으로 가장 가까워서, 예측 평균에 자기 정답이 직접 들어갑니다. 직선은 훈련 집이 늘어도 계수 세 개만 조금 움직일 뿐이라 시험 집 하나를 외울 수 없습니다. 같은 누수라도 모델이 훈련 표를 얼마나 외울 수 있는지에 따라 점수가 부푸는 정도가 다릅니다.</p>
+</div>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 고급 파트가 20장이나 되는데, 지금 읽는 것이 한 바퀴 가운데 어디인지 모릅니다</h2>
+<p class="where">뼈대 칸 <b>다섯 칸 전부</b> — 12~31장을 칸에 놓습니다. §1~§4 와 §6 에서 만난 문제가 어느 장에서 풀리는지 찾아갑니다.</p>
+<p style="font-size:.94rem">예측 모델링은 어떤 문제에서도 다섯 칸 위를 지나갑니다. <b>문제 정의</b>(무엇을 맞히고 무엇으로 채점하나) → <b>데이터 준비</b>(표를 모델이 먹을 수 있게) → <b>모델 후보</b>(어떤 모델들을 세워 보나) → <b>튜닝·평가</b>(설정을 정직하게 고르고 점수를 재나) → <b>해석·전달</b>(무엇이 왜 중요한지 말로 옮기나). 14~31장은 이 다섯 칸에 걸려 있고, 한 장이 두 칸에 걸치는 것은 걸침으로 적었습니다. 11장의 다섯 걸음은 한 프로젝트 안의 작업 순서였고, 이 다섯 칸은 책 전체의 구역이라 이름이 겹쳐도 다른 묶음입니다. 아래 단추는 이 편에서 만난 문제나 실무에서 마주칠 상황입니다. 하나를 누르면 어느 장으로 가야 하는지 표에서 칠해 줍니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 상황 단추를 하나 누르고 표에서 칠해진 장이 어느 칸에 놓이는지 2) 같은 상황이 한 장이 아니라 여러 장으로 이어지는지 3) 이 편에서 그 상황을 어디에서 만났는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">상황에서 장 찾기 — 12~31장 지도 (● 중심, ○ 걸침)</div>
+  <div class="rowlab">상황</div>
+  <div class="cmdrow" id="md5s"></div>
+  <div class="readout" id="ro5a"></div>
+  <div class="tbwrap"><table class="gt mapt" id="tb5"></table></div>
+</div>
+<div class="concl"><p><b>정해진 것.</b> 20개 장은 장 이름을 외울 대상이 아니라 "지금 어느 칸에서 막혔나"를 묻고 찾아가는 길입니다. 모델 후보 칸이 가장 두꺼운 것은 어떤 모델이 이길지가 문제마다 다르기 때문입니다(후보 비교 장이 따로 있는 까닭). 13장은 이 다섯 칸을 한 사례로 한 바퀴 돌아 보는 장입니다.</p></div>
+<div class="qna" data-label="왜 모델 후보 칸이 이렇게 두꺼운가요?" data-q="모델이 많은데 하나만 잘 쓰면 안 되나요?">
+  <p>모든 문제에서 항상 이기는 하나의 모델은 없기 때문입니다. §2 에서 정확도 1등과 계산·해석 1등이 달랐고, §3 에서 최적의 복잡도가 훈련 점 수에 따라 달랐고, §4 에서 훈련 범위 밖에서는 직선과 kNN 의 약점이 달랐습니다. 서로 성질이 다른 후보를 알아 둬야 문제를 만났을 때 맞는 도구를 고를 수 있습니다. 그래서 선형·비선형·트리 계열이 회귀와 분류에서 각각 따로 한 구간씩을 차지합니다.</p>
+</div>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>막힘 — 정확도가 가장 높은 문턱이 가장 좋은 문턱인가 — 틀리는 값이 서로 다르다면</h2>
+<p class="where">뼈대 칸 <b>문제 정의</b> · <b>튜닝·평가</b>에 걸침 — 성공의 잣대를 분석 전에 정합니다. 9장 §7 의 혼동행렬·F1, 10장 §2 의 문턱, 11장 §1 에서 F1 을 미리 못박은 것을 씁니다.</p>
+<p style="font-size:.94rem">11장에서 합격 학생을 가릴 때 정확도 대신 F1 을 잣대로 <b>미리</b> 정했습니다. 잣대는 자료가 아니라 문제가 정합니다. 이번 자료는 카드 거래 400건이고, 거래마다 <b>위험점수</b>(0~1, 클수록 의심스러운 순위 같은 값이고 확률이 아닙니다)와 실제로 사기였는지가 있습니다. 사기는 <span class="qv-nfr"></span>건(<span class="qv-pfr"></span>%) 입니다. 점수가 <b>문턱 t 이상이면 사기로 판정</b>합니다. 판정이 틀리는 길은 둘입니다. 사기를 놓치는 것(FN)과 정상 거래를 헛의심하는 것(FP)이고, 두 실수의 대가가 같다는 보장은 없습니다. 그래서 <b>놓침 비용 (FN cost)</b> 과 <b>헛의심 비용 (FP cost)</b> 을 따로 정하고, 문턱을 정했을 때의 <b>총비용 = FN 건수 × 놓침 비용 + FP 건수 × 헛의심 비용</b> 을 잣대로 삼아 봅니다. 두 비용은 자료에서 나오는 값이 아니라 업무 쪽이 정해 주는 가정이고, 아래 슬라이더의 기본값(10 대 1)은 설명을 위한 가정입니다.</p>
+<p style="font-size:.94rem">여기서 하나를 먼저 짚어 둡니다. 정확도는 틀린 건수(FN + FP)를 세는 것이라 <b>두 비용이 같은 총비용</b>과 같은 말입니다. 그러니 비용이 같으면 두 잣대의 최선은 같은 문턱이고, 비용이 달라지는 순간부터 갈릴 수 있습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 두 비용을 같게 두면(1 대 1) 정확도 최대 문턱과 비용 최소 문턱이 같은지 2) 놓침 비용을 올릴 때 비용 최소 문턱이 어느 쪽으로 가는지, 정확도 최대 문턱은 움직이는지 3) 비용 최소 문턱에서의 정확도가 얼마나 떨어지는지 보세요. 같은 값이 여럿이면 가장 낮은 문턱을 최적으로 둡니다. 문턱 슬라이더는 손으로 시험하는 용이고, 세 최적은 표에 따로 있습니다.</div>
+<div class="lab">
+  <div class="labtitle">같은 위험점수, 비용에 따라 갈리는 최선의 문턱 — 위: 정확도, 아래: 총비용</div>
+  <div class="ctrl"><label for="sT6">문턱 t (점수 ≥ t 이면 사기로 판정)</label><input type="range" id="sT6" min="0" max="1" step="0.005" value="0.5"><output id="oT6"></output></div>
+  <div class="ctrl"><label for="sFN6">놓침 비용 (사기 1건을 놓침)</label><input type="range" id="sFN6" min="1" max="50" step="1" value="10"><output id="oFN6"></output></div>
+  <div class="ctrl"><label for="sFP6">헛의심 비용 (정상 1건을 의심)</label><input type="range" id="sFP6" min="1" max="10" step="1" value="1"><output id="oFP6"></output></div>
+  <canvas id="cv6"></canvas>
+  <div class="two">
+    <div><div class="rowlab">지금 문턱에서의 혼동행렬</div><div class="tbwrap"><table class="gt" id="tb6a"></table></div></div>
+    <div><div class="rowlab">세 잣대의 최선 (문턱을 모두 훑은 값)</div><div class="tbwrap"><table class="gt" id="tb6b"></table></div></div>
+  </div>
+  <div class="readout" id="ro6a"></div>
+</div>
+<div class="concl"><p><b>정해진 것.</b> 모델(위험점수)을 하나도 바꾸지 않았는데 비용에 따라 최선의 문턱이 달라졌습니다. 정확도·F1·비용은 서로 다른 가정 위에 있습니다. 정확도는 두 실수를 같은 무게로, F1 은 사기를 맞히는 쪽(양성)의 정밀도와 재현율을 같은 무게로 세고, 비용은 업무가 준 무게로 센 것입니다. 11장에서 F1 을 미리 못박은 것도 하나의 선택이었고, 그 선택이 무엇을 "최선"이라 부를지를 정했습니다. 점수로 문턱 전체를 한눈에 보는 법(ROC 곡선·리프트)은 22장 「분류 모델 성능 측정」, 드문 사건에서 문턱을 옮기거나 비용을 모델에 알려 주는 일은 27장 「클래스 불균형 처리」, 비용을 최소로 하는 판정 규칙은 28장 「사례 연구: 작업 스케줄링」이 다룹니다.</p>
+  <p><b>처음 물음으로 돌아와.</b> "같은 표로 무엇을 어떻게 맞히고 어떤 잣대로 잘했다고 말하나." §1 에서 질문이 설명인지 예측인지가 잣대를 정했고, §2 에서 정확도 하나로는 모델을 못 고르며, §3·§4 에서 점수가 언제 거짓이 되는지 보았고, §5 에서 그 문제들이 13~31장 어디로 이어지는지 길을 잡았고, §6 에서 "잘했다"의 정의 자체가 비용에 달려 있음을 보았습니다. 이것이 12장의 한 줄입니다 — <b>무엇을 맞히려 하는지와 무엇으로 채점할지를 먼저 정하고, 점수가 새 자료의 점수가 되도록 지키는 것.</b></p></div>
+<div class="qna" data-label="비용 10 대 1 은 어디서 나오나요?" data-q="놓침 비용이 헛의심 비용의 10배라는 숫자는 어떻게 정하나요?">
+  <p>자료에서는 나오지 않습니다. 사기 한 건을 놓쳤을 때의 실제 손실 금액과, 정상 고객에게 확인 전화를 거는 비용을 업무 쪽에서 가늠해 주면 그 비로 정합니다. 정할 수 없으면 10 대 1, 5 대 1, 20 대 1 로 바꿔 가며 결론이 어떻게 달라지는지를 함께 보고합니다. 이 편의 슬라이더가 바로 그 연습입니다.</p>
+</div>
+
+<!-- ═══════════ §7 ═══════════ -->
+<h2><span class="step">7</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>house12.py</code> 를 돌린 코드와 출력입니다. 출력의 숫자는 이 문서와 같은 값입니다. 직선의 계수·표준오차·t 는 statsmodels 로, kNN 의 시험 값 한 줄은 scikit-learn 으로 확인하고, 난수 발생기·나누기·다항식 맞추기·되풀이는 화면과 같은 규칙으로 직접 짰습니다.</p>
+<div class="labtitle">house12.py</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>lcg(count, seed) · make_split(n, seed, n_test)</dt><dd>같은 시드에서 같은 수를 내는 난수 발생기와, 그 순서로 줄 세워 앞의 <code>n_test</code> 채를 시험 조로 떼는 함수입니다. <code>np.argsort(…, kind="stable")</code> 은 값이 같으면 번호 순으로 두라는 뜻입니다.</dd>
+  <dt>pd.read_csv · df[c].to_numpy(float)</dt><dd>파일을 표로 읽고, 열을 소수 배열로 꺼냅니다. 이후 <code>size</code>·<code>age</code>·<code>zipc</code>·<code>price</code> 는 길이 200 배열입니다.</dd>
+  <dt>sm.OLS(y, sm.add_constant(X)).fit()</dt><dd>8장에서 쓴 최소제곱 맞춤입니다. <code>params</code> 계수, <code>bse</code> 표준오차, <code>tvalues</code> t, <code>fittedvalues</code> 훈련 집의 맞춘 값입니다.</dd>
+  <dt>np.linalg.solve(X.T @ X, X.T @ y)</dt><dd>정규방정식 (X'X) b = X'y 를 푸는 한 줄입니다. <code>@</code> 는 행렬 곱, <code>.T</code> 는 행과 열을 바꾼 것입니다. 시험 RMSE 를 되풀이해 셀 때 이 빠른 풀이를 씁니다.</dd>
+  <dt>knn_pred(k, train_idx, test_idx)</dt><dd>평수·연식을 훈련 쪽 평균(<code>mean(0)</code>)과 표준편차(<code>std(0)</code>)로 맞춘 뒤 시험 집마다 거리 제곱을 재고, <code>np.argsort(d, kind="stable")[:k]</code> 로 가장 가까운 k 채를 골라 가격을 평균냅니다. <code>KNeighborsRegressor(n_neighbors=5).fit(a, y).predict(b)</code> 가 같은 일을 하는 한 줄이고, 거리가 같은 이웃을 처리하는 방식이 달라 시험 집 몇 채에서 갈립니다.</dd>
+  <dt>bv(deg, n)</dt><dd>차수 <code>deg</code> 의 다항식을 훈련 n 개로 100번 맞춥니다. <code>np.polyfit(x, y, deg)</code> 가 계수를, <code>np.polyval</code> 이 곡선의 값을 줍니다. 계산이 안정되도록 x 를 −1~1 로 옮겨 맞춥니다(<code>2*x - 1</code>). <code>P.var(0)</code> 은 열(곡선의 같은 자리)마다 100개 값의 분산입니다.</dd>
+  <dt>np.argsort(lcg(…), kind="stable")[:m]</dt><dd>난수 순서로 줄 세워 앞의 m 개를 뽑는 일입니다. 같은 시드면 같은 집들이 뽑힙니다. <code>np.where(size &lt; q)[0]</code> 는 조건을 만족하는 칸의 번호입니다.</dd>
+  <dt>np.floor(1000 * score + 0.5).astype(int)</dt><dd>점수를 0.001 단위 정수로 바꿉니다. 소수끼리 같은지 비교하다 생기는 작은 오차를 피하려는 것이고, 문턱도 0, 5, 10, … 의 정수로 훑습니다.</dd>
+  <dt>at(t_milli, c_fn, c_fp) · best(c_fn, c_fp)</dt><dd><code>at</code> 은 문턱 하나에서 혼동행렬·정확도·F1·총비용을 줍니다. <code>best</code> 는 문턱을 모두 훑어 정확도 최대·F1 최대·비용 최소의 문턱을 줍니다. <code>np.argmax</code>·<code>np.argmin</code> 은 같은 값이 여럿이면 가장 앞(가장 낮은 문턱)을 돌려줍니다.</dd>
+</dl>
+<div class="labtitle">실행 출력</div>
+<pre id="pyOut"></pre>
+<div class="tbwrap"><table>
+  <tr><th>칸</th><th>이 자료에서 한 일</th><th>쓴 코드</th></tr>
+  <tr><td><b>문제 정의</b></td><td id="sm1"></td><td><code>fit_ols · ols_rmse · at · best</code></td></tr>
+  <tr><td><b>데이터 준비</b></td><td id="sm2"></td><td><code>slope_size · outlier_fit · zip_rep</code></td></tr>
+  <tr><td><b>모델 후보</b></td><td id="sm3"></td><td><code>knn_pred · KNeighborsRegressor</code></td></tr>
+  <tr><td><b>튜닝·평가</b></td><td id="sm4"></td><td><code>bv · leak_rep · 분포 이동</code></td></tr>
+  <tr><td><b>해석·전달</b></td><td id="sm5"></td><td><code>params · bse · tvalues</code></td></tr>
+</table></div>
+<div class="lesson">
+  <b class="h">암기 요점</b>
+  <ol style="margin:.4rem 0 0;padding-left:1.2rem">
+    <li><b>먼저 정할 것</b>: 무엇을 맞히나(목표), 설명이 목적인가 예측이 목적인가, 무엇으로 채점하나(잣대와 비용). 설명 모델은 계수·표준오차·t, 예측 모델은 떼어 둔 조의 RMSE 를 봅니다.</li>
+    <li><b>RMSE</b> = √(평균((실제 − 예측)²)). 목표와 같은 단위이고 작을수록 정확합니다. 계수의 t 가 커도 시험 RMSE 가 작다는 보장은 없습니다.</li>
+    <li><b>좋은 모델의 축</b>: 정확도·일반화·해석 가능성·계산 비용·운영 가능성. 한 모델이 모든 축에서 1등이면 고민이 없고, 부딪히면 쓰임새가 순서를 정합니다. 직선의 예측 연산은 2p 로 훈련 집 수와 무관하고, kNN 은 n(3p−1) 로 훈련 집 수에 비례합니다.</li>
+    <li><b>복잡도</b>: 새 자료 오차² = 편향² + 분산 + 잡음². 복잡도를 올리면 훈련 오차는 줄고 편향²은 줄지만 분산은 늘어 새 자료 오차가 U 자를 그립니다. 훈련 점이 많으면 U 자의 바닥이 복잡한 쪽으로 옵니다. 복잡도는 훈련 오차가 아니라 훈련 조 안의 정직한 점수로 고릅니다.</li>
+    <li><b>점수를 거짓으로 만드는 것</b>: 작은 표본(기울기가 흔들림), 이상치(집이 적고 평수 가장자리일수록 직선을 세게 끎), 무관한 열(한 번의 나누기에서는 도움이 되는 듯 보임 — 여러 번 나눈 평균으로 확인), 누수(시험 정답이 훈련에 섞임 — 외우는 모델일수록 크게 부푼다), 분포 이동(훈련 범위 밖에서 kNN 이 크게 무너짐).</li>
+    <li><b>성공의 정의</b>: 총비용 = FN × 놓침 비용 + FP × 헛의심 비용. 두 비용이 같으면 비용 최소 문턱 = 정확도 최대 문턱이고, 놓침 비용이 크면 비용 최소 문턱은 더 낮아집니다(후하게 판정). 비용은 자료가 아니라 업무가 주는 가정이므로 바꿔 가며 결론의 민감도를 보고합니다.</li>
+    <li><b>지도</b>: 문제 정의 → 데이터 준비 → 모델 후보 → 튜닝·평가 → 해석·전달. 14장 전처리, 15장 튜닝·리샘플링, 16·22장 성능 측정, 17~19장 회귀 후보, 23~25장 분류 후보, 20·26장 후보 비교, 27장 불균형, 29~31장 해석, 13·21·28장 사례.</li>
+    <li>제출 답은 RMSE·계수·표준오차를 <code>f"{x:.3f}"</code>, t 를 <code>f"{x:.2f}"</code> 로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>설명이 목적인데 열을 어떻게 골라야 계수의 뜻이 왜곡되지 않나요? 연식을 빼면 평수 계수가 왜 달라졌나요?</li>
+    <li>편향·분산 분해는 모델이 직선일 때와 kNN 일 때 어떻게 달라 보이나요? k 가 작을 때와 클 때는요?</li>
+    <li>누수 몫이 100% 일 때 직선의 RMSE 도 아주 조금 내려갑니다. 직선에서는 왜 그만큼만 내려가나요?</li>
+    <li>훈련 집이 수만 채인 표에서 kNN 을 쓰려면 연산 횟수를 어떻게 줄이나요?</li>
+    <li>놓침 비용이 정확히 얼마인지 알 수 없을 때, 보고서에 무엇을 적어야 하나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0024-bda11-project.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+</nav>
+</div>
+<script>
+/*ENGINE_START*/
+/* ── 12장 계산 엔진(화면 없음): 파이썬 답안과 같은 규칙 ── */
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function mean(a){return sum(a)/a.length;}
+/* 박-밀러 수열: 같은 시드에서 같은 수(0 과 1 사이)를 내는 난수 발생기. 처음 10개는 버립니다 */
+function lcgF(count,seed){var r=seed,o=[],i;for(i=0;i<count+10;i++){r=(r*48271)%2147483647;o.push(r/2147483647);}return o.slice(10);}
+function argsort(a){var idx=a.map(function(v,i){return i;});idx.sort(function(i,j){return a[i]-a[j]||i-j;});return idx;}
+function sortNum(a){return a.slice().sort(function(x,y){return x-y;});}
+function makeSplit(n,seed,nte){var o=argsort(lcgF(n,seed));return {tr:sortNum(o.slice(nte)),te:sortNum(o.slice(0,nte))};}
+function pick(a,idx){return idx.map(function(i){return a[i];});}
+function rmseOf(y,p){var s=0,i;for(i=0;i<y.length;i++){var d=y[i]-p[i];s+=d*d;}return Math.sqrt(s/y.length);}
+/* ── 자료를 만든 규칙: 아파트 200채 ── */
+var N=200;
+var SZ=[],AG=[],ZP=[],PR=[];
+(function(){var u=lcgF(5*N,12),U=[0,1,2,3,4].map(function(k){return u.filter(function(v,j){return j%5===k;});}),i;
+  for(i=0;i<N;i++){var size=Math.floor(18+37*U[0][i]),age=Math.max(1,Math.floor(26-0.4*(size-18)+16*(U[1][i]-0.5)+0.5)),zp=Math.floor(10*U[3][i]),
+    noise=1.2*(U[2][i]+U[4][i]-1),price=Math.floor(100*(2.0+0.18*size-0.12*age+(size>=42?2.0:0.0)+noise)+0.5)/100;
+    SZ.push(size);AG.push(age);ZP.push(zp);PR.push(price);}})();
+var COLS={size:SZ,age:AG,zip:ZP};
+var SPLIT=makeSplit(N,7,50),TR=SPLIT.tr,TE=SPLIT.te;
+function rowsOf(names,idx){return idx.map(function(i){return names.map(function(c){return COLS[c][i];});});}
+/* ── 최소제곱: 정규방정식 (X'X) b = X'y, 표준오차는 (X'X)의 역행렬 대각에서 ── */
+function matInv(A){var n=A.length,M=A.map(function(r,i){var e=[],j;for(j=0;j<n;j++)e.push(i===j?1:0);return r.concat(e);}),i,j,k;
+  for(i=0;i<n;i++){var p=i;for(k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;var t=M[i];M[i]=M[p];M[p]=t;
+    var d=M[i][i];for(j=0;j<2*n;j++)M[i][j]/=d;
+    for(k=0;k<n;k++)if(k!==i){var f=M[k][i];if(f!==0)for(j=0;j<2*n;j++)M[k][j]-=f*M[i][j];}}
+  return M.map(function(r){return r.slice(n);});}
+function olsFit(X,y){var n=y.length,p=X[0].length+1,XtX=[],Xty=[],i,j,k;
+  for(j=0;j<p;j++){XtX.push([]);Xty.push(0);for(k=0;k<p;k++)XtX[j].push(0);}
+  for(i=0;i<n;i++){var u=[1].concat(X[i]);for(j=0;j<p;j++){Xty[j]+=u[j]*y[i];for(k=0;k<p;k++)XtX[j][k]+=u[j]*u[k];}}
+  var inv=matInv(XtX),b=[];for(j=0;j<p;j++){var s=0;for(k=0;k<p;k++)s+=inv[j][k]*Xty[k];b.push(s);}
+  var sse=0;for(i=0;i<n;i++){var u2=[1].concat(X[i]),z=0;for(j=0;j<p;j++)z+=b[j]*u2[j];sse+=(y[i]-z)*(y[i]-z);}
+  var s2=sse/(n-p),se=[],t=[];for(j=0;j<p;j++){se.push(Math.sqrt(s2*inv[j][j]));t.push(b[j]/se[j]);}
+  return {b:b,se:se,t:t,n:n,m:p,sse:sse,trRmse:Math.sqrt(sse/n)};}
+function olsPred(b,X){return X.map(function(r){var z=b[0],j;for(j=0;j<r.length;j++)z+=b[j+1]*r[j];return z;});}
+function olsTestRmse(names,trIdx,teIdx){var f=olsFit(rowsOf(names,trIdx),pick(PR,trIdx));return rmseOf(pick(PR,teIdx),olsPred(f.b,rowsOf(names,teIdx)));}
+/* ── kNN 회귀: 평수·연식을 훈련 쪽 평균·표준편차로 맞추고, 가장 가까운 k 채의 가격 평균. 동거리면 훈련 쪽 번호 앞 ── */
+function knnPredict(trIdx,teIdx,k){var A=rowsOf(['size','age'],trIdx),B=rowsOf(['size','age'],teIdx),y=pick(PR,trIdx),d=2,mu=[],sd=[],c,i,j;
+  for(c=0;c<d;c++){var col=A.map(function(r){return r[c];}),m=mean(col),v=0;for(i=0;i<col.length;i++)v+=(col[i]-m)*(col[i]-m);mu.push(m);sd.push(Math.sqrt(v/col.length));}
+  var a=A.map(function(r){return r.map(function(v,c2){return (v-mu[c2])/sd[c2];});}),out=[];
+  B.forEach(function(q){var qq=q.map(function(v,c2){return (v-mu[c2])/sd[c2];}),ds=a.map(function(r){var s=0;for(var c3=0;c3<d;c3++){var t=r[c3]-qq[c3];s+=t*t;}return s;}),o=argsort(ds),s2=0;
+    for(j=0;j<k;j++)s2+=y[o[j]];out.push(s2/k);});
+  return out;}
+function knnTestRmse(trIdx,teIdx,k){return rmseOf(pick(PR,teIdx),knnPredict(trIdx,teIdx,k));}
+/* 대형 평형 프리미엄(42평 이상 +2억)을 뺀 가격으로 같은 두 모델을 다시 채점 */
+function noStepRmse(){var keep=PR,i;PR=keep.map(function(p,i2){return Math.floor(100*(p-(SZ[i2]>=42?2.0:0.0))+0.5)/100;});
+  var r={lin:olsTestRmse(['size','age'],TR,TE),knn:knnTestRmse(TR,TE,5)};PR=keep;return r;}
+function leverageOf(xs,xo){var n=xs.length+1,all=xs.concat([xo]),m=mean(all),sxx=0,i;for(i=0;i<all.length;i++)sxx+=(all[i]-m)*(all[i]-m);return 1/n+(xo-m)*(xo-m)/sxx;}
+/* ── §3 편향과 분산: 참 함수 sin(3πx), 잡음 0.35, 훈련 자료를 100번 새로 뽑아 차수 d 의 다항식을 맞춤 ── */
+var SIG=0.35,REPS=100,GRID=[],FTRUE=[];(function(){for(var i=0;i<=100;i++){GRID.push(i/100);FTRUE.push(Math.sin(3*Math.PI*i/100));}})();
+function polyFit(t,y,deg){var p=deg+1,XtX=[],Xty=[],i,j,k;for(j=0;j<p;j++){XtX.push([]);Xty.push(0);for(k=0;k<p;k++)XtX[j].push(0);}
+  for(i=0;i<t.length;i++){var pw=[1];for(j=1;j<p;j++)pw.push(pw[j-1]*t[i]);for(j=0;j<p;j++){Xty[j]+=pw[j]*y[i];for(k=0;k<p;k++)XtX[j][k]+=pw[j]*pw[k];}}
+  var inv=matInv(XtX),b=[];for(j=0;j<p;j++){var s=0;for(k=0;k<p;k++)s+=inv[j][k]*Xty[k];b.push(s);}return b;}
+function polyVal(b,t){var z=0,j;for(j=b.length-1;j>=0;j--)z=z*t+b[j];return z;}
+function bvSample(n,r){var u=lcgF(5*n,5000+101*r),x=u.slice(0,n),y=[],i;
+  for(i=0;i<n;i++){var e=SIG*(u[n+i]+u[2*n+i]+u[3*n+i]+u[4*n+i]-2)/Math.sqrt(1/3);y.push(Math.sin(3*Math.PI*x[i])+e);}
+  return {x:x,y:y};}
+function bvRun(deg,n){var preds=[],tm=[],coefs=[],r,i,g;
+  for(r=0;r<REPS;r++){var s=bvSample(n,r),t=s.x.map(function(v){return 2*v-1;}),b=polyFit(t,s.y,deg),m=0;
+    for(i=0;i<n;i++){var e=polyVal(b,t[i])-s.y[i];m+=e*e;}tm.push(m/n);
+    preds.push(GRID.map(function(gx){return polyVal(b,2*gx-1);}));coefs.push(b);}
+  var avg=[],b2=0,v=0;for(g=0;g<GRID.length;g++){var col=preds.map(function(p){return p[g];}),a=mean(col),vv=0;avg.push(a);b2+=(a-FTRUE[g])*(a-FTRUE[g]);
+    for(r=0;r<REPS;r++)vv+=(col[r]-a)*(col[r]-a);v+=vv/REPS;}
+  b2/=GRID.length;v/=GRID.length;
+  return {tr:Math.sqrt(mean(tm)),b2:b2,v:v,te:Math.sqrt(b2+v+SIG*SIG),preds:preds,avg:avg};}
+/* ── §4 예측을 망치는 것 ── */
+function slopeOf(idx){var x=pick(SZ,idx),y=pick(PR,idx),mx=mean(x),my=mean(y),sxy=0,sxx=0,i;for(i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)*(x[i]-mx);}return sxy/sxx;}
+function sdOf(a){var m=mean(a),s=0,i;for(i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/(a.length-1));}
+function slopesOf(m){var out=[],r;for(r=0;r<200;r++){var o=argsort(lcgF(TR.length,3000+r));out.push(slopeOf(o.slice(0,m).map(function(i){return TR[i];})));}return out;}
+function lineFitXY(x,y){var mx=mean(x),my=mean(y),sxy=0,sxx=0,i;for(i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)*(x[i]-mx);}var b=sxy/sxx;return {b:b,a:my-b*mx};}
+function outlierFit(m,sz,pr){var x=pick(SZ,TR).slice(0,m),y=pick(PR,TR).slice(0,m);if(pr!==null){x=x.concat([sz]);y=y.concat([pr]);}var f=lineFitXY(x,y);f.p40=f.a+f.b*40;f.x=x;f.y=y;return f;}
+function zipRep(ntr,r){var o=argsort(lcgF(N,7000+r)),te=o.slice(0,50),tr=o.slice(50,50+ntr);return [olsTestRmse(['size','age'],tr,te),olsTestRmse(['size','age','zip'],tr,te)];}
+function zipRuns(ntr){var rs=[],r,w=0,sa=0,sb=0;for(r=0;r<100;r++){var q=zipRep(ntr,r);sa+=q[0];sb+=q[1];if(q[1]<q[0])w++;}return {a:sa/100,b:sb/100,wins:w};}
+function leakRep(share,r){var o=argsort(lcgF(N,9000+r)),te=o.slice(0,50),tr=o.slice(50),add=te.slice(0,Math.round(share*50)),train=tr.concat(add);
+  return [olsTestRmse(['size','age'],train,te),knnTestRmse(train,te,5)];}
+function leakRuns(share){var a=0,b=0,r;for(r=0;r<40;r++){var q=leakRep(share,r);a+=q[0];b+=q[1];}return {lin:a/40,knn:b/40};}
+function shiftRun(q){var tr=[],te=[],i;for(i=0;i<N;i++){if(SZ[i]<q)tr.push(i);else te.push(i);}return {ntr:tr.length,nte:te.length,lin:olsTestRmse(['size','age'],tr,te),knn:knnTestRmse(tr,te,5)};}
+/* ── §6 성공을 정의하는 법: 거래 400건, 위험점수(천분율 정수)와 사기 여부 ── */
+var NT=400,FR=[],SM=[];(function(){var u=lcgF(3*NT,61),ua=u.filter(function(v,j){return j%3===0;}),ub=u.filter(function(v,j){return j%3===1;}),uc=u.filter(function(v,j){return j%3===2;}),i;
+  for(i=0;i<NT;i++){var fr=ua[i]<0.08?1:0,mid=(ub[i]+uc[i])/2,sc=fr?0.35+0.65*mid:0.8*mid;FR.push(fr);SM.push(Math.floor(1000*sc+0.5));}})();
+function confAt(tm,cfn,cfp){var tp=0,fp=0,fn=0,tn=0,i;for(i=0;i<NT;i++){var fl=SM[i]>=tm;if(fl&&FR[i])tp++;else if(fl)fp++;else if(FR[i])fn++;else tn++;}
+  return {tp:tp,fp:fp,fn:fn,tn:tn,acc:(tp+tn)/NT,f1:tp?2*tp/(2*tp+fp+fn):0,cost:fn*cfn+fp*cfp,prec:(tp+fp)?tp/(tp+fp):0,rec:(tp+fn)?tp/(tp+fn):0};}
+function costCurve(cfn,cfp){var out=[],m;for(m=0;m<=1005;m+=5)out.push(confAt(m,cfn,cfp));return out;}
+function bestOfCurve(cv){var ia=0,ifm=0,ic=0,i;for(i=1;i<cv.length;i++){if(cv[i].acc>cv[ia].acc)ia=i;if(cv[i].f1>cv[ifm].f1)ifm=i;if(cv[i].cost<cv[ic].cost)ic=i;}return {acc:5*ia,f1:5*ifm,cost:5*ic};}
+/*ENGINE_END*/
+
+var PY_CODE="import numpy as np\nimport pandas as pd\nimport statsmodels.api as sm\nfrom sklearn.neighbors import KNeighborsRegressor\n\n# ── 난수와 나누기: 11장과 같은 발생기 ─────────────────────────────\ndef lcg(count, seed):\n    \"\"\"박-밀러 수열: 같은 시드에서 같은 수(0 과 1 사이). 처음 10개는 버린다.\"\"\"\n    r, out = seed, []\n    for _ in range(count + 10):\n        r = (r * 48271) % 2147483647\n        out.append(r / 2147483647)\n    return np.array(out[10:])\n\ndef make_split(n, seed, n_test):\n    \"\"\"시드 난수 순서로 줄 세워 앞의 n_test 개를 시험 조로, 나머지를 훈련 조로 준다.\"\"\"\n    o = np.argsort(lcg(n, seed), kind=\"stable\")      # 값이 같으면 번호 순\n    return np.sort(o[n_test:]), np.sort(o[:n_test])\n\ndf = pd.read_csv(\"house12.csv\")                       # id, size(평), age(년), zipc(우편번호 끝자리), price(억원)\nsize, age, zipc, price = (df[c].to_numpy(float) for c in (\"size\", \"age\", \"zipc\", \"price\"))\nN = len(price)\ntr, te = make_split(N, 7, 50)\nCOLS = {\"평수\": size, \"연식\": age, \"우편번호\": zipc}\n\ndef rmse(y, p):\n    \"\"\"RMSE: 오차를 제곱해 평균 낸 뒤 제곱근. 가격과 같은 단위(억원)이고 작을수록 정확하다.\"\"\"\n    return float(np.sqrt(np.mean((y - p) ** 2)))\n\ndef design(names, idx):\n    return np.column_stack([COLS[c][idx] for c in names])\n\ndef fit_ols(names, idx):\n    \"\"\"statsmodels 로 맞춘다: 계수(params)·표준오차(bse)·t(tvalues)·맞춘 값(fittedvalues).\"\"\"\n    return sm.OLS(price[idx], sm.add_constant(design(names, idx))).fit()\n\ndef ols_rmse(names, train_idx, test_idx):\n    X = np.column_stack([np.ones(len(train_idx)), design(names, train_idx)])\n    b = np.linalg.solve(X.T @ X, X.T @ price[train_idx])          # 정규방정식 (X'X) b = X'y\n    Xt = np.column_stack([np.ones(len(test_idx)), design(names, test_idx)])\n    return rmse(price[test_idx], Xt @ b)\n\ndef knn_pred(k, train_idx, test_idx):\n    \"\"\"평수·연식을 훈련 쪽 평균·표준편차로 맞춘 뒤 가장 가까운 k 채의 가격 평균(거리가 같으면 번호 앞이 이웃).\"\"\"\n    Xa, Xb = design([\"평수\", \"연식\"], train_idx), design([\"평수\", \"연식\"], test_idx)\n    mu, sd = Xa.mean(0), Xa.std(0)\n    a, b = (Xa - mu) / sd, (Xb - mu) / sd\n    out = []\n    for q in b:\n        d = ((a - q) ** 2).sum(1)\n        out.append(price[train_idx][np.argsort(d, kind=\"stable\")[:k]].mean())\n    return np.array(out), a, b\n\ndef knn_rmse(k, train_idx, test_idx):\n    return rmse(price[test_idx], knn_pred(k, train_idx, test_idx)[0])\n\nprint(\"0) 아파트\", N, \"채 훈련\", len(tr), \"시험\", len(te), \"가격 평균\", f\"{price.mean():.2f}\",\n      \"최소·최대\", f\"{price.min():.2f}\", f\"{price.max():.2f}\", \"평수와 연식의 상관\", f\"{np.corrcoef(size, age)[0, 1]:.2f}\")\n\n# ── §1 설명 대 예측: 같은 표, 다른 질문 ───────────────────────────\nfor names in ([\"평수\"], [\"평수\", \"연식\"], [\"평수\", \"연식\", \"우편번호\"]):\n    res = fit_ols(names, tr)\n    print(\"1)\", \"+\".join(names), \"계수\", [f\"{v:.3f}\" for v in res.params], \"표준오차\", [f\"{v:.3f}\" for v in res.bse],\n          \"t\", [f\"{v:.2f}\" for v in res.tvalues], \"훈련 RMSE\", f\"{rmse(price[tr], res.fittedvalues):.3f}\",\n          \"시험 RMSE\", f\"{ols_rmse(names, tr, te):.3f}\")\n\n# ── §2 좋은 모델의 조건: 정확도·해석·계산 ─────────────────────────\nprint(\"2) 시험 RMSE 직선(평수)\", f\"{ols_rmse(['평수'], tr, te):.3f}\", \"직선(평수+연식)\", f\"{ols_rmse(['평수', '연식'], tr, te):.3f}\",\n      \"| kNN\", \", \".join(f\"k={k} {knn_rmse(k, tr, te):.3f}\" for k in (1, 3, 5, 10, 15)))\nmine, a, b = knn_pred(5, tr, te)\nsk = KNeighborsRegressor(n_neighbors=5).fit(a, price[tr]).predict(b)      # 같은 일을 하는 scikit-learn 한 줄\nprint(\"2) scikit-learn kNN(5) 시험 RMSE\", f\"{rmse(price[te], sk):.3f}\", \"| 직접 짠 값과 예측이 다른 시험 집\", int((np.abs(mine - sk) > 1e-9).sum()), \"채\",\n      \"(평수·연식이 같은 훈련 집이 둘 이상이라 거리가 같으면, 누구를 이웃으로 삼을지가 구현마다 다릅니다)\")\nprice_keep = price.copy()\nprice[:] = np.floor(100 * (price_keep - 2.0 * (size >= 42)) + 0.5) / 100     # 대형 평형 프리미엄(계단)을 뺀 가격\nprint(\"2) 계단을 뺀 자료의 시험 RMSE 직선(평수+연식)\", f\"{ols_rmse(['평수', '연식'], tr, te):.3f}\", \"kNN(5)\", f\"{knn_rmse(5, tr, te):.3f}\")\nprice[:] = price_keep\np = 2\nprint(\"2) 예측 1건 연산: 직선\", 2 * p, \"회 | kNN 훈련\", len(tr), \"채\", len(tr) * (3 * p - 1), \"회 | 100만 채\", 1_000_000 * (3 * p - 1), \"회\")\n\n# ── §3 복잡도: 편향과 분산 (참 함수 sin(3πx), 잡음 0.35, 훈련 자료를 100번 새로 뽑음) ──\nSIG, REPS = 0.35, 100\nGRID = np.arange(101) / 100\nFTRUE = np.sin(3 * np.pi * GRID)\n\ndef bv(deg, n):\n    \"\"\"차수 deg 의 다항식을 훈련 n 개로 100번 맞춰 (훈련 RMSE, 편향², 분산, 새 자료 RMSE).\"\"\"\n    preds, trainmse = [], []\n    for r in range(REPS):\n        u = lcg(5 * n, 5000 + 101 * r)\n        x = u[:n]\n        e = SIG * (u[n:2 * n] + u[2 * n:3 * n] + u[3 * n:4 * n] + u[4 * n:5 * n] - 2) / np.sqrt(1 / 3)\n        y = np.sin(3 * np.pi * x) + e\n        c = np.polyfit(2 * x - 1, y, deg)\n        trainmse.append(np.mean((np.polyval(c, 2 * x - 1) - y) ** 2))\n        preds.append(np.polyval(c, 2 * GRID - 1))\n    P = np.array(preds)\n    avg = P.mean(0)                          # 100번 맞춘 곡선의 평균\n    b2 = float(np.mean((avg - FTRUE) ** 2))  # 편향²: 평균 곡선이 참 곡선에서 벗어난 정도\n    v = float(np.mean(P.var(0)))             # 분산: 맞출 때마다 곡선이 흔들리는 정도\n    return np.sqrt(np.mean(trainmse)), b2, v, np.sqrt(b2 + v + SIG ** 2)\n\nfor n in (20, 30, 45, 60):\n    rows = [bv(d, n) for d in range(1, 9)]\n    print(f\"3) 훈련 {n}개 차수 1~8 훈련 RMSE\", [f\"{r[0]:.3f}\" for r in rows])\n    print(f\"3) 훈련 {n}개 차수 1~8 편향²\", [f\"{r[1]:.3f}\" for r in rows], \"분산\", [f\"{r[2]:.3f}\" for r in rows])\n    print(f\"3) 훈련 {n}개 차수 1~8 새 자료 RMSE\", [f\"{r[3]:.3f}\" for r in rows], \"가장 낮은 차수\", 1 + int(np.argmin([r[3] for r in rows])))\n\n# ── §4 예측을 망치는 것 ────────────────────────────────────────────\ndef slope_size(idx):\n    return np.polyfit(size[idx], price[idx], 1)[0]\n\nprint(\"4) 훈련 150채 전체 평수 기울기\", f\"{slope_size(tr):.3f}\")\nfor m in (5, 10, 20, 40, 80, 150):            # 표본 크기: 훈련 조에서 m 채를 200번 뽑아 기울기를 다시 구한다\n    sl = np.array([slope_size(tr[np.argsort(lcg(len(tr), 3000 + r), kind=\"stable\")[:m]]) for r in range(200)])\n    print(f\"4a) 훈련 {m}채씩 200번 기울기 평균 {sl.mean():.3f} 표준편차 {sl.std(ddof=1):.3f} 최소 {sl.min():.3f} 최대 {sl.max():.3f}\")\n\ndef outlier_fit(m, sz, pr):\n    \"\"\"훈련 조의 앞 m 채에 (sz 평, pr 억) 한 채를 더해 평수만으로 직선을 긋는다. pr 이 None 이면 더하지 않는다.\"\"\"\n    x, y = size[tr][:m], price[tr][:m]\n    if pr is not None:\n        x, y = np.append(x, sz), np.append(y, pr)\n    b, a = np.polyfit(x, y, 1)\n    return b, a, a + b * 40                  # 기울기, 절편, 40평 집의 예측 가격\nfor m in (20, 40, 150):\n    b0, a0, p0 = outlier_fit(m, 0, None)\n    out = f\"4b) 훈련 앞 {m}채 이상치 없음 기울기 {b0:.3f} 40평 예측 {p0:.2f}\"\n    for sz, pr in ((30, 20), (54, 4), (18, 12)):\n        b, a, p40 = outlier_fit(m, sz, pr)\n        out += f\" | {sz}평 {pr}억 추가 기울기 {b:.3f} ({(b / b0 - 1) * 100:+.1f}%) 40평 예측 {p40:.2f}\"\n    print(out)\n\ndef zip_rep(ntr, r):\n    \"\"\"무작위로 줄 세운 순서에서 앞 50채를 시험, 그 뒤 ntr 채를 훈련으로 삼아 우편번호 없이·있이 시험 RMSE.\"\"\"\n    o = np.argsort(lcg(N, 7000 + r), kind=\"stable\")\n    t_idx, tr_idx = o[:50], o[50:50 + ntr]\n    return ols_rmse([\"평수\", \"연식\"], tr_idx, t_idx), ols_rmse([\"평수\", \"연식\", \"우편번호\"], tr_idx, t_idx)\nfor ntr in (15, 30, 60, 100, 150):\n    rs = np.array([zip_rep(ntr, r) for r in range(100)])\n    print(f\"4c) 훈련 {ntr}채 100번: 평균 RMSE 우편번호 없음 {rs[:, 0].mean():.3f} 있음 {rs[:, 1].mean():.3f} 우편번호를 넣은 쪽이 더 낮은 횟수 {int((rs[:, 1] < rs[:, 0]).sum())}\")\n\ndef leak_rep(share, r):\n    \"\"\"시험 50채 가운데 앞 share 몫의 정답을 훈련에 섞은 채 (직선, kNN(5)) 시험 RMSE.\"\"\"\n    o = np.argsort(lcg(N, 9000 + r), kind=\"stable\")\n    t_idx, tr_idx = o[:50], o[50:]\n    train = np.concatenate([tr_idx, t_idx[: round(share * 50)]])\n    return ols_rmse([\"평수\", \"연식\"], train, t_idx), knn_rmse(5, train, t_idx)\nfor share in (0, 0.5, 1.0):\n    rs = np.array([leak_rep(share, r) for r in range(40)])\n    print(f\"4d) 시험 정답 {int(share * 100)}% 가 훈련에 섞임 40번 평균 RMSE 직선 {rs[:, 0].mean():.3f} kNN(5) {rs[:, 1].mean():.3f}\")\nfor q in (40, 44, 46, 48, 50):                # 분포 이동: q 평 미만으로 배우고 q 평 이상을 맞힌다\n    tr_idx, t_idx = np.where(size < q)[0], np.where(size >= q)[0]\n    print(f\"4d) 분포 이동: 훈련 {q}평 미만 {len(tr_idx)}채 / 시험 {q}평 이상 {len(t_idx)}채 RMSE 직선 {ols_rmse(['평수', '연식'], tr_idx, t_idx):.3f} kNN(5) {knn_rmse(5, tr_idx, t_idx):.3f}\")\n\n# ── §6 성공을 정의하는 법: 거래 400건, 위험점수와 사기 여부 ────────\nu = lcg(1200, 61)                                          # 한 수열을 세 열로 번갈아 나눠 쓴다\nua, ub, uc = u[0::3], u[1::3], u[2::3]\nfraud = (ua < 0.08).astype(int)                              # 사기면 1\nmid = (ub + uc) / 2\nscore = np.where(fraud == 1, 0.35 + 0.65 * mid, 0.8 * mid)   # 위험점수(클수록 의심, 확률이 아니라 순위처럼 읽는 값)\nsmilli = np.floor(1000 * score + 0.5).astype(int)            # 0.001 단위 정수로 둔다\n\ndef at(t_milli, c_fn, c_fp):\n    \"\"\"점수가 t 이상이면 사기라고 판정했을 때 (TP, FP, FN, TN, 정확도, F1, 비용).\"\"\"\n    flag = smilli >= t_milli\n    tp = int((flag & (fraud == 1)).sum()); fp = int((flag & (fraud == 0)).sum())\n    fn = int((~flag & (fraud == 1)).sum()); tn = int((~flag & (fraud == 0)).sum())\n    f1 = 2 * tp / (2 * tp + fp + fn) if tp else 0.0\n    return tp, fp, fn, tn, (tp + tn) / len(fraud), f1, fn * c_fn + fp * c_fp\n\ndef best(c_fn, c_fp):\n    \"\"\"임계값 0, 5, 10, … 1005(천분율) 가운데 정확도 최대·F1 최대·비용 최소 (동점이면 가장 낮은 임계값).\"\"\"\n    cand = [at(m, c_fn, c_fp) for m in range(0, 1006, 5)]\n    return (5 * int(np.argmax([c[4] for c in cand])), 5 * int(np.argmax([c[5] for c in cand])), 5 * int(np.argmin([c[6] for c in cand])))\nprint(\"6) 거래\", len(fraud), \"건 사기\", int(fraud.sum()), \"건\", f\"({fraud.mean() * 100:.1f}%)\", \"점수 평균 정상\", f\"{score[fraud == 0].mean():.3f}\", \"사기\", f\"{score[fraud == 1].mean():.3f}\")\nfor c_fn, c_fp in ((1, 1), (10, 1), (30, 1), (1, 10)):\n    ta, tf, tc = best(c_fn, c_fp)\n    ra, rf, rc = at(ta, c_fn, c_fp), at(tf, c_fn, c_fp), at(tc, c_fn, c_fp)\n    print(f\"6) 놓침 {c_fn} 헛의심 {c_fp}: 정확도 최대 t={ta / 1000:.3f} (정확도 {ra[4]:.3f} 비용 {ra[6]}) | F1 최대 t={tf / 1000:.3f} (F1 {rf[5]:.3f} 비용 {rf[6]}) | 비용 최소 t={tc / 1000:.3f} (정확도 {rc[4]:.3f} 비용 {rc[6]})\")\n";
+var PY_OUT="0) 아파트 200 채 훈련 150 시험 50 가격 평균 6.95 최소·최대 1.15 13.48 평수와 연식의 상관 -0.63\n1) 평수 계수 ['-3.802', '0.301'] 표준오차 ['0.266', '0.007'] t ['-14.27', '41.57'] 훈련 RMSE 0.897 시험 RMSE 0.965\n1) 평수+연식 계수 ['-0.047', '0.257', '-0.117'] 표준오차 ['0.472', '0.008', '0.013'] t ['-0.10', '33.89', '-8.94'] 훈련 RMSE 0.722 시험 RMSE 0.801\n1) 평수+연식+우편번호 계수 ['-0.067', '0.257', '-0.117', '0.004'] 표준오차 ['0.487', '0.008', '0.013', '0.021'] t ['-0.14', '33.78', '-8.90', '0.17'] 훈련 RMSE 0.722 시험 RMSE 0.800\n2) 시험 RMSE 직선(평수) 0.965 직선(평수+연식) 0.801 | kNN k=1 0.897, k=3 0.659, k=5 0.548, k=10 0.596, k=15 0.631\n2) scikit-learn kNN(5) 시험 RMSE 0.546 | 직접 짠 값과 예측이 다른 시험 집 4 채 (평수·연식이 같은 훈련 집이 둘 이상이라 거리가 같으면, 누구를 이웃으로 삼을지가 구현마다 다릅니다)\n2) 계단을 뺀 자료의 시험 RMSE 직선(평수+연식) 0.424 kNN(5) 0.483\n2) 예측 1건 연산: 직선 4 회 | kNN 훈련 150 채 750 회 | 100만 채 5000000 회\n3) 훈련 20개 차수 1~8 훈련 RMSE ['0.720', '0.572', '0.539', '0.318', '0.302', '0.278', '0.265', '0.256']\n3) 훈련 20개 차수 1~8 편향² ['0.451', '0.307', '0.342', '0.026', '0.069', '0.013', '0.133', '0.133'] 분산 ['0.063', '0.115', '0.357', '0.160', '0.513', '2.682', '19.479', '77.658']\n3) 훈련 20개 차수 1~8 새 자료 RMSE ['0.798', '0.738', '0.906', '0.555', '0.839', '1.678', '4.442', '8.827'] 가장 낮은 차수 4\n3) 훈련 30개 차수 1~8 훈련 RMSE ['0.736', '0.600', '0.579', '0.335', '0.325', '0.303', '0.297', '0.287']\n3) 훈련 30개 차수 1~8 편향² ['0.451', '0.302', '0.312', '0.024', '0.032', '0.002', '0.019', '0.017'] 분산 ['0.038', '0.057', '0.126', '0.049', '0.105', '0.125', '0.443', '1.681']\n3) 훈련 30개 차수 1~8 새 자료 RMSE ['0.782', '0.694', '0.749', '0.442', '0.509', '0.499', '0.764', '1.349'] 가장 낮은 차수 4\n3) 훈련 45개 차수 1~8 훈련 RMSE ['0.753', '0.618', '0.607', '0.355', '0.349', '0.324', '0.319', '0.316']\n3) 훈련 45개 차수 1~8 편향² ['0.451', '0.300', '0.305', '0.022', '0.025', '0.001', '0.002', '0.008'] 분산 ['0.022', '0.033', '0.067', '0.025', '0.047', '0.039', '0.091', '0.344']\n3) 훈련 45개 차수 1~8 새 자료 RMSE ['0.772', '0.676', '0.703', '0.412', '0.441', '0.403', '0.465', '0.689'] 가장 낮은 차수 6\n3) 훈련 60개 차수 1~8 훈련 RMSE ['0.748', '0.618', '0.611', '0.361', '0.356', '0.331', '0.329', '0.325']\n3) 훈련 60개 차수 1~8 편향² ['0.451', '0.299', '0.301', '0.021', '0.022', '0.001', '0.001', '0.001'] 분산 ['0.019', '0.027', '0.043', '0.019', '0.027', '0.021', '0.032', '0.041']\n3) 훈련 60개 차수 1~8 새 자료 RMSE ['0.770', '0.670', '0.683', '0.403', '0.414', '0.380', '0.393', '0.405'] 가장 낮은 차수 6\n4) 훈련 150채 전체 평수 기울기 0.301\n4a) 훈련 5채씩 200번 기울기 평균 0.298 표준편차 0.058 최소 0.083 최대 0.527\n4a) 훈련 10채씩 200번 기울기 평균 0.302 표준편차 0.034 최소 0.108 최대 0.382\n4a) 훈련 20채씩 200번 기울기 평균 0.302 표준편차 0.018 최소 0.229 최대 0.346\n4a) 훈련 40채씩 200번 기울기 평균 0.301 표준편차 0.012 최소 0.262 최대 0.340\n4a) 훈련 80채씩 200번 기울기 평균 0.301 표준편차 0.006 최소 0.285 최대 0.320\n4a) 훈련 150채씩 200번 기울기 평균 0.301 표준편차 0.000 최소 0.301 최대 0.301\n4b) 훈련 앞 20채 이상치 없음 기울기 0.299 40평 예측 7.89 | 30평 20억 추가 기울기 0.267 (-10.8%) 40평 예측 8.45 | 54평 4억 추가 기울기 0.248 (-17.1%) 40평 예측 7.32 | 18평 12억 추가 기울기 0.234 (-21.8%) 40평 예측 8.05\n4b) 훈련 앞 40채 이상치 없음 기울기 0.296 40평 예측 8.06 | 30평 20억 추가 기울기 0.279 (-5.6%) 40평 예측 8.34 | 54평 4억 추가 기울기 0.266 (-10.0%) 40평 예측 7.73 | 18평 12억 추가 기울기 0.260 (-12.0%) 40평 예측 8.13\n4b) 훈련 앞 150채 이상치 없음 기울기 0.301 40평 예측 8.22 | 30평 20억 추가 기울기 0.295 (-1.7%) 40평 예측 8.29 | 54평 4억 추가 기울기 0.291 (-3.2%) 40평 예측 8.12 | 18평 12억 추가 기울기 0.289 (-3.8%) 40평 예측 8.24\n4c) 훈련 15채 100번: 평균 RMSE 우편번호 없음 0.835 있음 0.863 우편번호를 넣은 쪽이 더 낮은 횟수 30\n4c) 훈련 30채 100번: 평균 RMSE 우편번호 없음 0.792 있음 0.804 우편번호를 넣은 쪽이 더 낮은 횟수 30\n4c) 훈련 60채 100번: 평균 RMSE 우편번호 없음 0.771 있음 0.781 우편번호를 넣은 쪽이 더 낮은 횟수 30\n4c) 훈련 100채 100번: 평균 RMSE 우편번호 없음 0.763 있음 0.768 우편번호를 넣은 쪽이 더 낮은 횟수 29\n4c) 훈련 150채 100번: 평균 RMSE 우편번호 없음 0.759 있음 0.763 우편번호를 넣은 쪽이 더 낮은 횟수 25\n4d) 시험 정답 0% 가 훈련에 섞임 40번 평균 RMSE 직선 0.754 kNN(5) 0.641\n4d) 시험 정답 50% 가 훈련에 섞임 40번 평균 RMSE 직선 0.748 kNN(5) 0.577\n4d) 시험 정답 100% 가 훈련에 섞임 40번 평균 RMSE 직선 0.743 kNN(5) 0.507\n4d) 분포 이동: 훈련 40평 미만 123채 / 시험 40평 이상 77채 RMSE 직선 1.767 kNN(5) 3.494\n4d) 분포 이동: 훈련 44평 미만 146채 / 시험 44평 이상 54채 RMSE 직선 1.603 kNN(5) 2.264\n4d) 분포 이동: 훈련 46평 미만 155채 / 시험 46평 이상 45채 RMSE 직선 1.168 kNN(5) 1.199\n4d) 분포 이동: 훈련 48평 미만 169채 / 시험 48평 이상 31채 RMSE 직선 0.766 kNN(5) 0.897\n4d) 분포 이동: 훈련 50평 미만 177채 / 시험 50평 이상 23채 RMSE 직선 0.627 kNN(5) 0.751\n6) 거래 400 건 사기 36 건 (9.0%) 점수 평균 정상 0.408 사기 0.696\n6) 놓침 1 헛의심 1: 정확도 최대 t=0.760 (정확도 0.943 비용 23) | F1 최대 t=0.680 (F1 0.592 비용 29) | 비용 최소 t=0.760 (정확도 0.943 비용 23)\n6) 놓침 10 헛의심 1: 정확도 최대 t=0.760 (정확도 0.943 비용 230) | F1 최대 t=0.680 (F1 0.592 비용 164) | 비용 최소 t=0.530 (정확도 0.780 비용 97)\n6) 놓침 30 헛의심 1: 정확도 최대 t=0.760 (정확도 0.943 비용 690) | F1 최대 t=0.680 (F1 0.592 비용 464) | 비용 최소 t=0.530 (정확도 0.780 비용 117)\n6) 놓침 1 헛의심 10: 정확도 최대 t=0.760 (정확도 0.943 비용 23) | F1 최대 t=0.680 (F1 0.592 비용 155) | 비용 최소 t=0.760 (정확도 0.943 비용 23)";
+
+/* ── 공용 도우미 ── */
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function f(v,d){return pf(v,d===undefined?2:d);}
+function f3(v){return pf(v,3);}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.length;i++)e.item(i).textContent=v;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function tk(v){return String(+v.toFixed(4));}
+function comma(v){return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function sgn(v,d){var a=pf(Math.abs(v),d);return (+a===0?'':(v<0?'−':'+'))+a;}
+function btns(id,list,cur,attr){H(id,list.map(function(m){return '<button class="fb'+(m[0]===cur?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fn(b);});}
+function dl(name,parts,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:type||'text/csv'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function tblH(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){var cc=(typeof c==='object'&&c!==null)?c:{t:c},k=(i===0?['l']:[]).concat(cc.cls?[cc.cls]:[]).join(' ');return '<td'+(k?' class="'+k+'"':'')+'>'+cc.t+'</td>';}).join('')+'</tr>';}).join('');}
+function niceTicks(lo,hi,target){var span=hi-lo,e=Math.pow(10,Math.floor(Math.log(span/target)/Math.LN10)),st=[1,2,2.5,5,10],i,step=e*10;
+  for(i=0;i<st.length;i++){if(span/(st[i]*e)<=target){step=st[i]*e;break;}}
+  var t=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)t.push(Math.round(v/step*1e6)/1e6*step);return t;}
+var MEMO={};function memo(k,fn){if(!(k in MEMO))MEMO[k]=fn();return MEMO[k];}
+
+/* ── 캔버스 바탕 ── */
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),
+  bad:css('--bad'),code:css('--code'),card:css('--card'),gA:css('--gA'),gB:css('--gB'),gC:css('--gC'),gD:css('--gD'),grand:css('--grand')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function ltxt(ctx,s,x,y,col,al,font,bg){ctx.font=font||'12px sans-serif';ctx.textAlign=al||'left';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function rot(ctx,s,x,y,col){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);txt(ctx,s,0,0,col,'center');ctx.restore();}
+function dotAt(ctx,x,y,rad,col,al){ctx.globalAlpha=al===undefined?1:al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.globalAlpha=1;}
+function frame(ctx,c0,r,xr,yr,xt,yt,xl,yl,xlab){
+  var X=function(v){return r.x+(v-xr[0])/(xr[1]-xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;};
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  xt.forEach(function(v){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,xlab?xlab(v):tk(v),X(v),r.y+r.h+17,c0.soft,'center');});
+  yt.forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,tk(v),r.x-7,Y(v)+4,c0.soft,'right');});
+  if(xl)txt(ctx,xl,r.x+r.w/2,r.y+r.h+34,c0.soft,'center');
+  if(yl)rot(ctx,yl,12,r.y+r.h/2,c0.soft);
+  return {X:X,Y:Y};}
+function polyline(ctx,pts,g,col,w,al,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.globalAlpha=al===undefined?1:al;ctx.setLineDash(dash||[]);
+  pts.forEach(function(p,i){var x=g.X(p[0]),y=g.Y(p[1]);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+
+var NAME={size:'평수',age:'연식',zip:'우편번호 끝자리'},UNIT={size:'평',age:'년',zip:''};
+var NM_A=['size'],NM_B=['size','age'],NM_C=['size','age','zip'];
+function fitOf(nm){return memo('fit'+nm.join(),function(){return olsFit(rowsOf(nm,TR),pick(PR,TR));});}
+function teRmse(nm){return memo('te'+nm.join(),function(){return olsTestRmse(nm,TR,TE);});}
+function corrSA(){var m1=mean(SZ),m2=mean(AG),sxy=0,sxx=0,syy=0,i;for(i=0;i<N;i++){sxy+=(SZ[i]-m1)*(AG[i]-m2);sxx+=(SZ[i]-m1)*(SZ[i]-m1);syy+=(AG[i]-m2)*(AG[i]-m2);}return sxy/Math.sqrt(sxx*syy);}
+function knnR(k){return memo('knn'+k,function(){return knnTestRmse(TR,TE,k);});}
+
+/* ═══════════ 표(파일 보기) ═══════════ */
+var IN_TE={};TE.forEach(function(i){IN_TE[i]=1;});
+function buildTables(){
+  H('dataTb','<tr><th>id</th><th>size</th><th>age</th><th>zipc</th><th>price</th><th>조</th></tr>'+PR.map(function(p,i){
+    return '<tr'+(IN_TE[i]?' class="tst"':'')+'><td>'+(i+1)+'</td><td>'+SZ[i]+'</td><td>'+AG[i]+'</td><td>'+ZP[i]+'</td><td>'+p.toFixed(2)+'</td><td>'+(IN_TE[i]?'시험':'훈련')+'</td></tr>';}).join(''));}
+function csvText(){return 'id,size,age,zipc,price\n'+PR.map(function(p,i){return [i+1,SZ[i],AG[i],ZP[i],p.toFixed(2)].join(',');}).join('\n')+'\n';}
+
+/* ═══════════ §1 설명 대 예측 ═══════════ */
+var S1={on:{size:true,age:true,zip:false}};
+function draw1(){
+  var all=['size','age','zip'],nm=all.filter(function(k){return S1.on[k];});
+  if(!nm.length){S1.on.size=true;nm=['size'];}
+  H('md1c',all.map(function(k){return '<button class="fb'+(S1.on[k]?' on':'')+'" type="button" data-c="'+k+'" aria-pressed="'+(S1.on[k]?'true':'false')+'">'+NAME[k]+'</button>';}).join(''));
+  var fit=fitOf(nm),pt=olsPred(fit.b,rowsOf(nm,TE)),yt=pick(PR,TE),rte=teRmse(nm);
+  var rows=[{c:['절편 (상수)',f(fit.b[0],3),f(fit.se[0],3),f(fit.t[0],2)]}];
+  nm.forEach(function(k,j){rows.push({c:[NAME[k]+(UNIT[k]?' ('+UNIT[k]+')':''),f(fit.b[j+1],3),f(fit.se[j+1],3),f(fit.t[j+1],2)],cls:k==='size'?'hi':''});});
+  H('tb1',tblH(['항','계수','표준오차','t'],rows));
+  var h='',j=nm.indexOf('size');
+  if(j>=0){var bs=fit.b[j+1];
+    h+='<b>설명 질문</b> — 평수 계수는 <b>'+f(bs,3)+'</b>(표준오차 '+f(fit.se[j+1],3)+', t = '+f(fit.t[j+1],2)+')입니다. ';
+    if(nm.indexOf('age')>=0)h+='연식을 같은 값으로 붙잡아 둘 때 평수가 한 평 늘면 가격이 '+f(bs,3)+'억 오른다는 뜻입니다. ';
+    else{var r2=fitOf(NM_B).b[1];
+      h+='이 모델에는 연식이 없어서 평수와 함께 움직이는 모든 것의 몫이 평수에 실립니다. 연식까지 넣은 모델의 평수 계수는 '+f(r2,3)+'로 '+(Math.abs(bs-r2)<0.0005?'같습니다':'다릅니다')+'. 평수와 연식은 서로 닮아(상관 '+f(corrSA(),2)+') 연식을 빼면 평수가 연식의 몫까지 대신 맡기 때문입니다(8장 §6 에서 본, 닮은 열끼리 몫을 나누는 일과 같은 뿌리입니다). 계수의 뜻은 어떤 열과 함께 넣었느냐에 달려 있습니다. ';}
+  } else h+='<b>설명 질문</b> — 평수가 빠진 모델이라 "평수가 늘면 가격이 얼마나 오르나"에는 답하지 못합니다. ';
+  var z=nm.indexOf('zip');
+  if(z>=0)h+='우편번호 끝자리의 t 는 '+f(fit.t[z+1],2)+'로 절댓값이 '+(Math.abs(fit.t[z+1])<2?'2 보다 작아 계수가 0 이라는 가정과 구별되지 않습니다(8장 §4 의 기준 어림).':'2 보다 큽니다.');
+  H('ro1a',h);
+  var base=teRmse(NM_A);
+  H('ro1b','<b>예측 질문</b> — 훈련 RMSE <b>'+f3(fit.trRmse)+'</b>억, 시험 RMSE <b>'+f3(rte)+'</b>억입니다. 시험 조 50채의 가격을 대표값으로 약 '+f3(rte)+'억씩 빗나갑니다. '+(nm.join()==='size'?'평수만 쓴 직선이 기준입니다.':'평수만 쓴 직선('+f3(base)+')보다 '+(Math.abs(rte-base)<0.0005?'같습니다.':(rte<base?'낮아졌습니다 ('+sgn(rte-base,3)+').':'높아졌습니다 ('+sgn(rte-base,3)+').')))+' 훈련과 시험의 RMSE 차이는 '+sgn(rte-fit.trRmse,3)+'억입니다.');
+  var s=setup($('cv1'),300);if(!s)return;var ctx=s.x,c0=C();
+  var lo=Math.floor(Math.min.apply(null,yt.concat(pt))-0.5),hi=Math.ceil(Math.max.apply(null,yt.concat(pt))+0.5);
+  var r={x:54,y:14,w:s.w-74,h:300-62},g=frame(ctx,c0,r,[lo,hi],[lo,hi],niceTicks(lo,hi,6),niceTicks(lo,hi,6),'실제 가격 (억원)','예측 가격 (억원)');
+  line(ctx,g.X(lo),g.Y(lo),g.X(hi),g.Y(hi),c0.soft,1.2,[6,4]);
+  ltxt(ctx,'예측 = 실제인 자리',g.X(lo)+8,g.Y(lo)-8,c0.soft,'left','12px sans-serif',c0.card);
+  yt.forEach(function(y,i){var xx=g.X(y),yy=g.Y(pt[i]),dg=g.Y(y);line(ctx,xx,yy,xx,dg,c0.warn,1,[]);});
+  yt.forEach(function(y,i){dotAt(ctx,g.X(y),g.Y(pt[i]),3.6,c0.acc,0.9);});
+  ltxt(ctx,'점에서 대각선까지의 세로 거리 = 그 집의 빗나감',r.x+r.w-6,r.y+14,c0.warn,'right','12px sans-serif',c0.card);}
+
+/* ═══════════ §2 좋은 모델의 조건 ═══════════ */
+var NS2=[150,1500,15000,150000,1500000],S2={k:5,ni:0,pr:null};
+function models2(){var n=NS2[S2.ni],p2=2;return [
+  {id:'A',nm:'A 직선 (평수)',rm:teRmse(NM_A),cnt:2,cntT:'2개 (절편·평수 계수)',ops:2*1},
+  {id:'B',nm:'B 직선 (평수+연식)',rm:teRmse(NM_B),cnt:3,cntT:'3개 (절편·계수 둘)',ops:2*p2},
+  {id:'C',nm:'C kNN (k = '+S2.k+')',rm:knnR(S2.k),cnt:3*n,cntT:comma(3*n)+'개 (훈련 표 전체: 평수·연식·가격 × '+comma(n)+'채)',ops:n*(3*p2-1)}];}
+function lead2(ms,key){var b=ms[0],i;for(i=1;i<ms.length;i++)if(ms[i][key]<b[key])b=ms[i];return b;}
+function draw2(){
+  var ms=models2(),la=lead2(ms,'rm'),li=lead2(ms,'cnt'),lo=lead2(ms,'ops'),n=NS2[S2.ni];
+  T('oK2',String(S2.k));T('oN2',comma(n)+'채');
+  H('tb2',tblH(['후보','시험 RMSE (억)','설명에 필요한 수','예측 1건의 연산 횟수'],ms.map(function(m){
+    return {c:[m.nm,{t:f3(m.rm),cls:m===la?'chg':''},{t:m.cntT,cls:m===li?'chg':''},{t:comma(m.ops)+'회',cls:m===lo?'chg':''}]};})));
+  var all3=(la===li&&li===lo);
+  H('ro2a','정확도(시험 RMSE) 1등은 <b>'+la.nm+'</b>, 해석 가능성(설명에 필요한 수가 가장 적은 쪽) 1등은 <b>'+li.nm+'</b>, 연산 횟수 1등은 <b>'+lo.nm+'</b>입니다. '+(all3?'한 모델이 세 축을 모두 이깁니다.':'한 모델이 세 축을 모두 이기지 못합니다.')+' 훈련 집이 '+comma(n)+'채일 때 kNN 은 예측 한 건에 직선(B)의 '+f(ms[2].ops/ms[1].ops,0)+'배의 연산을 합니다. 표시된 연산 횟수는 식(직선 2p, kNN n(3p−1), 열 수 p)으로 센 것이고 시간을 잰 것이 아닙니다.');
+  var PR2=[['rt','실시간 서비스 (응답이 빨라야)'],['reg','규제 분야 (설명할 수 있어야)'],['rep','하루 한 번 보고서 (정확해야)']];
+  btns('md2p',PR2,S2.pr,'p');
+  if(S2.pr){var ax={rt:['연산 횟수',lo],reg:['설명에 필요한 수',li],rep:['정확도(시험 RMSE)',la]}[S2.pr],ch=ax[1];
+    H('ro2b','<b>'+PR2.filter(function(x){return x[0]===S2.pr;})[0][1]+'</b>에서는 <b>'+ax[0]+'</b>이 먼저입니다. 앞서는 모델은 <b>'+ch.nm+'</b>입니다. 이 선택은 정확도 1등('+la.nm+', '+f3(la.rm)+')과 '+(ch===la?'같습니다.':'다르며 시험 RMSE 를 '+f3(ch.rm-la.rm)+'억 내주는 대신 다른 축을 얻습니다.')+' 같은 표에서도 쓰임새가 바뀌면 고르는 모델이 바뀝니다.');}
+  else H('ro2b','위 세 단추 가운데 하나를 눌러 쓰임새를 정해 보세요.');
+  var k5=knnR(5),rb=teRmse(NM_B),ns=memo('nostep',noStepRmse);
+  qv('lead',la.nm);qv('rk',f3(k5));qv('r2b',f3(rb));qv('ns1',f3(ns.lin));qv('ns2',f3(ns.knn));}
+
+/* ═══════════ §3 복잡도: 편향과 분산 ═══════════ */
+var S3={n:30,d:3},NS3=[20,30,45,60];
+function bv3(d,n){return memo('bv'+d+'_'+n,function(){return bvRun(d,n);});}
+function bestTr(n){var b=1,i;for(i=2;i<=8;i++)if(bv3(i,n).tr<bv3(b,n).tr)b=i;return b;}
+function bestDeg(n){var b=1,i;for(i=2;i<=8;i++)if(bv3(i,n).te<bv3(b,n).te)b=i;return b;}
+function draw3(){
+  var n=S3.n,d=S3.d,cur=bv3(d,n);
+  btns('md3n',NS3.map(function(v){return [v,v+'개'];}),n,'n');T('oD3','d = '+d);
+  var s=setup($('cv3a'),270);
+  if(s){var ctx=s.x,c0=C(),r={x:54,y:14,w:s.w-74,h:270-62},g=frame(ctx,c0,r,[0,1],[-1.8,1.8],[0,0.25,0.5,0.75,1],[-1.5,-1,-0.5,0,0.5,1,1.5],'x','y');
+    ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
+    var m;for(m=0;m<12;m++)polyline(ctx,GRID.map(function(x,i){return [x,cur.preds[m][i]];}),g,c0.acc,1.2,0.28);
+    polyline(ctx,GRID.map(function(x,i){return [x,FTRUE[i]];}),g,c0.ink,2,1,[6,4]);
+    polyline(ctx,GRID.map(function(x,i){return [x,cur.avg[i]];}),g,c0.warn,2.8,1);
+    var smp=bvSample(n,0);smp.x.forEach(function(x,i){dotAt(ctx,g.X(x),g.Y(smp.y[i]),2.6,c0.soft,0.85);});
+    ctx.restore();
+    ltxt(ctx,'점선: 참 곡선',r.x+8,r.y+14,c0.ink,'left','12px sans-serif',c0.card);
+    ltxt(ctx,'옅은 곡선 12개: 맞출 때마다 달라진 곡선',r.x+8,r.y+30,c0.acc,'left','12px sans-serif',c0.card);
+    ltxt(ctx,'굵은 곡선: 100개의 평균 · 점: 훈련 자료 하나',r.x+8,r.y+46,c0.warn,'left','12px sans-serif',c0.card);}
+  var s2=setup($('cv3b'),250);
+  if(s2){var cx=s2.x,cc=C(),rr={x:54,y:14,w:s2.w-74,h:250-62},gg=frame(cx,cc,rr,[1,8],[0,1.2],[1,2,3,4,5,6,7,8],[0,0.2,0.4,0.6,0.8,1,1.2],'차수 d','RMSE');
+    cx.save();cx.beginPath();cx.rect(rr.x,rr.y-4,rr.w,rr.h+4);cx.clip();
+    var dd=[1,2,3,4,5,6,7,8];
+    line(cx,rr.x,gg.Y(SIG),rr.x+rr.w,gg.Y(SIG),cc.soft,1.2,[6,4]);
+    polyline(cx,dd.map(function(k){return [k,bv3(k,n).tr];}),gg,cc.acc,2.4,1);
+    polyline(cx,dd.map(function(k){return [k,bv3(k,n).te];}),gg,cc.warn,2.4,1);
+    dd.forEach(function(k){dotAt(cx,gg.X(k),gg.Y(bv3(k,n).tr),3,cc.acc,1);dotAt(cx,gg.X(k),gg.Y(bv3(k,n).te),3,cc.warn,1);});
+    line(cx,gg.X(d),rr.y,gg.X(d),rr.y+rr.h,cc.ink,1.2,[4,4]);
+    cx.restore();
+    ltxt(cx,'잡음 σ = '+SIG+' (더 낮출 수 없음)',rr.x+rr.w-4,gg.Y(SIG)-6,cc.soft,'right','12px sans-serif',cc.card);
+    ltxt(cx,'훈련 RMSE',rr.x+8,rr.y+16,cc.acc,'left','12px sans-serif',cc.card);
+    ltxt(cx,'새 자료 RMSE (넘치면 위가 잘림)',rr.x+8,rr.y+32,cc.warn,'left','12px sans-serif',cc.card);}
+  H('tb3',tblH(['지금 (n = '+n+', d = '+d+')','훈련 RMSE','편향²','분산','잡음² (σ²)','합 (= 새 자료 오차²)','새 자료 RMSE (√합)'],[{c:['100번의 평균',f3(cur.tr),f3(cur.b2),f3(cur.v),f3(SIG*SIG),f3(cur.b2+cur.v+SIG*SIG),f3(cur.te)]}]));
+  var bd=bestDeg(n);
+  H('ro3a','차수 '+d+'는 편향² '+f3(cur.b2)+'과 분산 '+f3(cur.v)+' 가운데 <b>'+(cur.b2>cur.v?'편향²':'분산')+'</b>이 더 큽니다. n = '+n+'에서 새 자료 RMSE 가 가장 낮은 차수는 <b>'+bd+'</b>('+f3(bv3(bd,n).te)+')이고, 훈련 RMSE 가 가장 낮은 차수는 <b>'+bestTr(n)+'</b>('+f3(bv3(bestTr(n),n).tr)+')입니다. 차수 8 의 새 자료 RMSE 는 '+f3(bv3(8,n).te)+'입니다.');
+  H('tb3n',tblH(['훈련 점 수 n','새 자료 RMSE 가 가장 낮은 차수','그때의 값','차수 8 의 편향²','차수 8 의 분산','차수 8 의 새 자료 RMSE'],NS3.map(function(v){var b=bestDeg(v),e=bv3(8,v);return {cls:v===n?'hi':'',c:[v+'개',String(b),f3(bv3(b,v).te),f3(e.b2),f3(e.v),f3(e.te)]};})));
+  var mono=true;NS3.forEach(function(v){var k;for(k=2;k<=8;k++)if(bv3(k,v).tr>bv3(k-1,v).tr+1e-12)mono=false;});
+  qv('trmono',mono?'n = 20·30·45·60 모두에서 확인했습니다':'n 에 따라 예외가 있습니다');}
+
+/* ═══════════ §4 망치는 것 ═══════════ */
+var S4={m:10,mb:20,sb:30,pb:20,ntr:30,share:100,q:44};
+function slopes4(m){return memo('sl'+m,function(){return slopesOf(m);});}
+function draw4a(){
+  var m=S4.m;T('oM4',m+'채');var sl=slopes4(m),sd=sdOf(sl),mn=Math.min.apply(null,sl),mx=Math.max.apply(null,sl),full=slopeOf(TR);
+  var s=setup($('cv4a'),240);if(s){var ctx=s.x,c0=C(),r={x:54,y:22,w:s.w-74,h:240-70},lo=0.05,hi=0.55,bw=0.01,nb=Math.round((hi-lo)/bw),cnt=[],i;
+    for(i=0;i<nb;i++)cnt.push(0);sl.forEach(function(v){var b=Math.floor((v-lo)/bw+1e-9);if(b<0)b=0;if(b>=nb)b=nb-1;cnt[b]++;});
+    var cmax=Math.max(10,Math.max.apply(null,cnt)),yt=niceTicks(0,cmax,5),ymax=cmax*1.08;
+    var g=frame(ctx,c0,r,[lo,hi],[0,ymax],niceTicks(lo,hi,10),yt,'평수 기울기 (억원 / 평)','횟수 (200번 중)');
+    cnt.forEach(function(c,b){if(!c)return;var x0=g.X(lo+b*bw),x1=g.X(lo+(b+1)*bw);ctx.fillStyle=c0.acc;ctx.globalAlpha=0.78;ctx.fillRect(x0+0.5,g.Y(c),x1-x0-1,g.Y(0)-g.Y(c));ctx.globalAlpha=1;});
+    line(ctx,g.X(full),r.y,g.X(full),r.y+r.h,c0.warn,1.6,[6,4]);
+    ltxt(ctx,'훈련 150채 전체의 기울기 '+f3(full),Math.min(g.X(full)+6,r.x+r.w-4),r.y+12,c0.warn,g.X(full)>r.x+r.w-190?'right':'left','12px sans-serif',c0.card);}
+  H('ro4a','m = '+m+'채씩 뽑은 200개 기울기의 평균은 <b>'+f3(mean(sl))+'</b>(전체 '+f3(full)+'), 표준편차는 <b>'+f3(sd)+'</b>, 가장 작은 값 '+f3(mn)+'~가장 큰 값 '+f3(mx)+'입니다. '+(m===TR.length?'150채는 훈련 조 전체라 매번 같은 직선이 나옵니다.':'m = 5 의 표준편차 '+f3(sdOf(slopes4(5)))+'와 견주면 '+(m===5?'기준입니다.':f(sdOf(slopes4(5))/sd,1)+'배 작습니다. 복원 없이 뽑으므로 m 이 150 에 가까울수록 더 빨리 줄어듭니다.')));
+  qv('sd5',f3(sdOf(slopes4(5))));qv('sd80',f3(sdOf(slopes4(80))));}
+function draw4b(){
+  var m=S4.mb,sz=S4.sb,pr=S4.pb;T('oM4b',m+'채');T('oS4b',sz+'평');T('oP4b',pr+'억');
+  var a=outlierFit(m,0,null),b=outlierFit(m,sz,pr),a150=outlierFit(150,0,null),b150=outlierFit(150,sz,pr),h=leverageOf(a.x,sz),n1=m+1;
+  var s=setup($('cv4b'),280);if(s){var ctx=s.x,c0=C(),r={x:54,y:14,w:s.w-74,h:280-62},g=frame(ctx,c0,r,[15,57],[0,21],niceTicks(15,57,8),[0,5,10,15,20],'평수 (평)','가격 (억원)');
+    a.x.forEach(function(x,i){dotAt(ctx,g.X(x),g.Y(a.y[i]),3.2,c0.soft,0.85);});
+    line(ctx,g.X(15),g.Y(a.a+a.b*15),g.X(57),g.Y(a.a+a.b*57),c0.soft,1.8,[6,4]);
+    line(ctx,g.X(15),g.Y(b.a+b.b*15),g.X(57),g.Y(b.a+b.b*57),c0.warn,2.2,[]);
+    dotAt(ctx,g.X(sz),g.Y(pr),6,c0.bad,1);ctx.strokeStyle=c0.card;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(g.X(sz),g.Y(pr),6,0,7);ctx.stroke();
+    ltxt(ctx,'이상한 집',g.X(sz)+9,g.Y(pr)-8,c0.bad,'left','12px sans-serif',c0.card);
+    ltxt(ctx,'점선: 이상한 집이 없을 때의 직선',r.x+8,r.y+14,c0.soft,'left','12px sans-serif',c0.card);
+    ltxt(ctx,'실선: 이상한 집을 더한 직선',r.x+8,r.y+30,c0.warn,'left','12px sans-serif',c0.card);}
+  var ch=(b.b/a.b-1)*100,ch150=(b150.b/a150.b-1)*100;
+  H('ro4b','기울기 <b>'+f3(a.b)+' → '+f3(b.b)+'</b>('+sgn(ch,1)+'%), 40평 집의 예측 가격 <b>'+f(a.p40,2)+' → '+f(b.p40,2)+'억</b>('+sgn(b.p40-a.p40,2)+'억)입니다. 이 집의 레버리지(8장 §7)는 <b>'+f3(h)+'</b>로 평균 2/'+n1+' = '+f3(2/n1)+'의 '+f(h/(2/n1),1)+'배입니다. 같은 집을 훈련 150채에 더하면 기울기 변화는 '+sgn(ch150,1)+'%입니다. 평수가 한복판에서 멀수록, 집이 적을수록 레버리지가 커서 같은 가격 어긋남도 직선을 더 세게 끕니다.');
+  qv('o20',sgn((outlierFit(20,30,20).b/outlierFit(20,0,null).b-1)*100,1)+'%');qv('o150',sgn((outlierFit(150,30,20).b/outlierFit(150,0,null).b-1)*100,1)+'%');}
+function draw4c(){
+  var n=S4.ntr;T('oN4c',n+'채');var z=memo('zip'+n,function(){return zipRuns(n);});
+  H('tb4c',tblH(['모델','시험 RMSE (100번 평균, 억)'],[{c:['평수+연식 직선',f3(z.a)]},{c:['평수+연식+우편번호 끝자리 직선',f3(z.b)]},{c:['우편번호를 넣은 쪽이 더 낮았던 횟수',z.wins+'번 / 100번']}]));
+  H('ro4c','100번 평균으로는 <b>'+(z.a<z.b?'우편번호를 넣지 않은 쪽':'우편번호를 넣은 쪽')+'</b>이 낮습니다('+f3(z.a)+' 대 '+f3(z.b)+'). 그런데 100번 중 <b>'+z.wins+'번</b>은 우편번호를 넣은 쪽이 낮았습니다. 나누기를 한 번만 했다면 '+z.wins+'% 쯤의 확률로 "우편번호가 도움이 된다"고 믿을 수 있었다는 뜻입니다. 이 열은 가격과 관련이 없는데도 그렇습니다.');
+  qv('zw',String(memo('zip30',function(){return zipRuns(30);}).wins));}
+function draw4d(){
+  var sh=S4.share/100;T('oL4d',S4.share+'%');var l0=memo('lk0',function(){return leakRuns(0);}),l1=memo('lk'+S4.share,function(){return leakRuns(sh);});
+  H('tb4d',tblH(['시험 정답이 훈련에 섞인 몫','평수+연식 직선 RMSE','kNN(5) RMSE'],[{c:['0% (정직한 나누기)',f3(l0.lin),f3(l0.knn)]},{cls:'hi',c:[S4.share+'%',f3(l1.lin),f3(l1.knn)]},{c:['낮아진 비율',f(100*(1-l1.lin/l0.lin),1)+'%',f(100*(1-l1.knn/l0.knn),1)+'%']}]));
+  H('ro4d','시험 정답이 '+S4.share+'% 섞이면 직선은 '+f(100*(1-l1.lin/l0.lin),1)+'%, kNN 은 <b>'+f(100*(1-l1.knn/l0.knn),1)+'%</b> 내려가 더 잘 맞히는 것처럼 보입니다. 새 집에서는 이 정답을 미리 알 수 없는데도 말입니다. 40번의 나누기를 평균한 값입니다.');
+  var q=S4.q;T('oQ4d',q+'평');var sf=memo('sh'+q,function(){return shiftRun(q);}),mxTr=Math.max.apply(null,SZ.filter(function(v){return v<q;}));
+  H('tb4e',tblH(['훈련 → 시험','평수+연식 직선 RMSE','kNN(5) RMSE'],[{c:['훈련 '+q+'평 미만 '+sf.ntr+'채 → 시험 '+q+'평 이상 '+sf.nte+'채',f3(sf.lin),f3(sf.knn)]},{c:['(참고) 정직하게 무작위로 나눈 40번 평균',f3(l0.lin),f3(l0.knn)]}]));
+  H('ro4e','훈련에서 가장 큰 평수는 '+mxTr+'평이고, 시험은 그보다 큰 곳에서 옵니다. 직선은 정직한 값의 '+f(sf.lin/l0.lin,1)+'배, kNN 은 <b>'+f(sf.knn/l0.knn,1)+'배</b>로 나빠집니다. kNN 은 훈련에서 본 이웃의 가격만 평균내므로 훈련 범위 밖의 큰 집을 따라가지 못하고, 직선은 기울기를 연장해 일부 따라갑니다.'+(q<=42?' 이 q 에서는 42평 이상(대형 프리미엄)의 집이 훈련에 하나도 없어 직선도 그 계단을 모릅니다.':''));}
+
+/* ═══════════ §5 지도 ═══════════ */
+var CH5=[
+ [12,'예측 모델링의 세계',[1,0.5,0.5,0.5,0]],[13,'예측 모델링 과정 훑어보기',[1,1,1,1,1]],[14,'데이터 전처리',[0,1,0,0,0]],
+ [15,'과적합과 모델 튜닝',[0,0,0,1,0]],[16,'회귀 모델 성능 측정',[0,0,0,1,0]],[17,'선형 회귀와 규제 모델들',[0,0,1,0,0]],[18,'비선형 회귀 모델',[0,0,1,0,0]],
+ [19,'회귀 트리와 규칙 기반 모델',[0,0,1,0,0]],[20,'회귀 모델 총정리',[0,0,0.5,1,0]],[21,'사례 연구: 콘크리트 압축 강도',[1,1,1,1,1]],
+ [22,'분류 모델 성능 측정',[0,0,0,1,0]],[23,'판별 분석과 선형 분류 모델',[0,0,1,0,0]],[24,'비선형 분류 모델',[0,0,1,0,0]],[25,'분류 트리와 규칙 기반 모델',[0,0,1,0,0]],
+ [26,'분류 모델 종합 비교',[0,0,0.5,1,0]],[27,'클래스 불균형 처리',[0,1,0,0.5,0]],[28,'사례 연구: 작업 스케줄링',[1,1,1,1,1]],
+ [29,'예측 변수 중요도 측정',[0,0,0,0,1]],[30,'특징 선택',[0,0.5,0,0.5,1]],[31,'모델 성능에 영향을 주는 요인',[0,0,0,0.5,1]]];
+var SIT5=[
+ ['a','시험 점수는 좋은데 새 자료에서 무너집니다',[15,16,31],'§3 복잡도, §4 누수·분포 이동'],
+ ['b','열이 많고 닮은 열이 많습니다',[14,17,30],'§1 열을 고를 때 계수가 달라진 일, §4 무관한 열'],
+ ['c','사기·불합격처럼 드문 사건을 맞혀야 합니다',[22,27],'§6 비용과 문턱'],
+ ['d','숫자(가격 같은 것)를 맞혀야 하고 후보가 여럿입니다',[16,17,18,19,20],'§1~§2 가격 맞히기, §3 복잡도'],
+ ['e','범주(합격·불합격 같은 것)를 맞혀야 하고 후보가 여럿입니다',[22,23,24,25,26],'§6 문턱, 10장·11장'],
+ ['f','어느 열이 중요한지 말해야 합니다',[29,30,31],'§1 설명의 잣대(계수·t)'],
+ ['g','틀리는 값이 서로 다릅니다',[22,27,28],'§6 놓침 비용과 헛의심 비용']];
+var S5={s:null};
+function draw5(){
+  btns('md5s',SIT5.map(function(x){return [x[0],x[1]];}),S5.s,'s');
+  var sel=null;SIT5.forEach(function(x){if(x[0]===S5.s)sel=x;});
+  var mk=function(v){return v===1?'●':(v===0.5?'○':'');};
+  H('tb5',tblH(['장','제목','문제 정의','데이터 준비','모델 후보','튜닝·평가','해석·전달'],CH5.map(function(c){
+    var on=sel&&sel[2].indexOf(c[0])>=0;return {cls:on?'hi':'',c:[c[0]+'장',{t:c[1],cls:'l2'}].concat(c[2].map(function(v){return mk(v);}))};})));
+  H('ro5a',sel?'<b>'+esc(sel[1])+'</b> → '+sel[2].map(function(n){return n+'장';}).join('·')+'. 표에서 칠해진 장을 보세요. 이 편에서 만난 곳: '+esc(sel[3])+'.':'위 상황 단추 하나를 눌러 보세요. 12~31장 가운데 어느 장으로 가야 하는지 표에서 칠해집니다.');}
+
+/* ═══════════ §6 성공을 정의하는 법 ═══════════ */
+var S6={t:500,fn:10,fp:1};
+function cur6(){return memo('cc'+S6.fn+'_'+S6.fp,function(){var cv=costCurve(S6.fn,S6.fp);return {cv:cv,best:bestOfCurve(cv)};});}
+function draw6(){
+  var o=cur6(),cv=o.cv,b=o.best,t=S6.t,c=cv[t/5];T('oT6',f(t/1000,3));T('oFN6',String(S6.fn));T('oFP6',String(S6.fp));
+  var s=setup($('cv6'),360);
+  if(s){var ctx=s.x,c0=C(),W=s.w,rt={x:54,y:30,w:W-74,h:110},rb={x:54,y:214,w:W-74,h:100},cmax=Math.max.apply(null,cv.map(function(q){return q.cost;})),yt=niceTicks(0,cmax,4);
+    var g1=frame(ctx,c0,rt,[0,1],[0,1],[],[0,0.25,0.5,0.75,1],'','정확도·F1');
+    var g2=frame(ctx,c0,rb,[0,1],[0,cmax*1.05],[0,0.2,0.4,0.6,0.8,1],yt,'문턱 t','총비용');
+    var pts=function(key){return cv.map(function(q,i){return [i*5/1000,q[key]];});};
+    polyline(ctx,pts('acc'),g1,c0.acc,2.2,1);polyline(ctx,pts('f1'),g1,c0.gD,2.2,1);polyline(ctx,pts('cost'),g2,c0.warn,2.4,1);
+    [[b.acc,c0.acc,g1,'acc'],[b.f1,c0.gD,g1,'f1'],[b.cost,c0.good,g2,'cost']].forEach(function(m){dotAt(ctx,m[2].X(m[0]/1000),m[2].Y(cv[m[0]/5][m[3]]),5,m[1],1);});
+    [rt,rb].forEach(function(r,i){var g=i?g2:g1;line(ctx,g.X(t/1000),r.y,g.X(t/1000),r.y+r.h,c0.ink,1.2,[4,4]);});
+    txt(ctx,'정확도',rt.x,rt.y-10,c0.acc,'left','12px sans-serif');txt(ctx,'F1',rt.x+56,rt.y-10,c0.gD,'left','12px sans-serif');txt(ctx,'점: 각 잣대의 최선 문턱 / 세로 점선: 지금 문턱',rt.x+rt.w,rt.y-10,c0.soft,'right','12px sans-serif');
+    txt(ctx,'총비용 = 놓침 건수 × '+S6.fn+' + 헛의심 건수 × '+S6.fp,rb.x,rb.y-10,c0.warn,'left','12px sans-serif');
+  }
+  H('tb6a',tblH(['실제 \\ 판정','사기로 판정','정상으로 판정'],[{c:['사기',{t:'맞힘(TP) '+c.tp,cls:'ok'},{t:'놓침(FN) '+c.fn,cls:'chg'}]},{c:['정상',{t:'헛의심(FP) '+c.fp,cls:'chg'},{t:'맞힘(TN) '+c.tn}]}]));
+  var A=cv[b.acc/5],F=cv[b.f1/5],K=cv[b.cost/5];
+  H('tb6b',tblH(['잣대','최선 t','정확도','F1','총비용'],[{c:['정확도 최대',f(b.acc/1000,3),f3(A.acc),f3(A.f1),String(A.cost)]},{c:['F1 최대',f(b.f1/1000,3),f3(F.acc),f3(F.f1),String(F.cost)]},{c:['비용 최소',f(b.cost/1000,3),f3(K.acc),f3(K.f1),String(K.cost)]}]));
+  var msg;
+  if(S6.fn===S6.fp)msg='두 비용이 같습니다. 총비용은 틀린 건수에 비용을 곱한 것이라 정확도와 같은 말이고, 두 최선 문턱이 '+(b.acc===b.cost?'<b>같습니다</b>('+f(b.acc/1000,3)+').':'다릅니다.');
+  else msg='비용 최소 문턱 <b>'+f(b.cost/1000,3)+'</b>은 정확도 최대 문턱 <b>'+f(b.acc/1000,3)+'</b>보다 '+(b.cost<b.acc?'낮습니다(더 후하게 사기로 판정). 놓침이 헛의심보다 비싸서 의심을 더 해서라도 놓치지 않는 쪽이 낫기 때문입니다.':(b.cost>b.acc?'높습니다(더 까다롭게 판정). 헛의심이 놓침보다 비싸서 정말 의심스러울 때만 잡는 쪽이 낫기 때문입니다.':'같습니다.'))+' 그 문턱에서 정확도는 '+f3(A.acc)+' → '+f3(K.acc)+'('+sgn(100*(K.acc-A.acc),1)+'%p)이지만 총비용은 '+A.cost+' → '+K.cost+'입니다.';
+  H('ro6a','<b>지금 문턱 '+f(t/1000,3)+'</b>: 정확도 '+f3(c.acc)+', 정밀도 '+f3(c.prec)+', 재현율 '+f3(c.rec)+', F1 '+f3(c.f1)+', 총비용 '+c.cost+'. '+msg);}
+
+/* ═══════════ §7 답안 요약 ═══════════ */
+function fillSum(){
+  var fa=fitOf(NM_A),fb=fitOf(NM_B),fc=fitOf(NM_C),o10=memo('cc10_1',function(){var cv=costCurve(10,1);return {cv:cv,best:bestOfCurve(cv)};}),ba=o10.best,K10=o10.cv[ba.cost/5],A10=o10.cv[ba.acc/5];
+  H('sm1','평수만 t = '+f(fa.t[1],2)+'·시험 RMSE '+f3(teRmse(NM_A))+', 평수+연식 '+f3(teRmse(NM_B))+'. 놓침 10 대 헛의심 1 에서 정확도 최대 문턱 '+f(ba.acc/1000,3)+'(비용 '+A10.cost+'), 비용 최소 문턱 '+f(ba.cost/1000,3)+'(비용 '+K10.cost+').');
+  H('sm2','훈련 5채씩 뽑은 기울기의 표준편차 '+f3(sdOf(slopes4(5)))+' → 80채 '+f3(sdOf(slopes4(80)))+'. 30평 20억 한 채가 20채에서 기울기를 '+$$('o20')+', 150채에서 '+$$('o150')+' 바꿈. 우편번호를 넣은 쪽이 더 낮은 횟수 '+memo('zip30',function(){return zipRuns(30);}).wins+'/100 (훈련 30채).');
+  H('sm3','시험 RMSE 직선 '+f3(teRmse(NM_B))+', kNN(5) '+f3(knnR(5))+'. 예측 1건 연산 직선 4회, kNN 750회(훈련 150채). 계단 항을 뺀 자료에서는 직선 '+f3(memo('nostep',noStepRmse).lin)+', kNN '+f3(memo('nostep',noStepRmse).knn)+'.');
+  H('sm4','n = 30 에서 새 자료 RMSE 가 가장 낮은 차수 '+bestDeg(30)+', n = 60 에서 '+bestDeg(60)+'. 누수 100% 에서 kNN RMSE '+f3(memo('lk0',function(){return leakRuns(0);}).knn)+' → '+f3(memo('lk100',function(){return leakRuns(1);}).knn)+'. 분포 이동(훈련 44평 미만)에서 직선 '+f3(memo('sh44',function(){return shiftRun(44);}).lin)+', kNN '+f3(memo('sh44',function(){return shiftRun(44);}).knn)+'.');
+  H('sm5','평수+연식 직선의 계수 평수 '+f(fb.b[1],3)+'(t '+f(fb.t[1],2)+')·연식 '+f(fb.b[2],3)+'(t '+f(fb.t[2],2)+'), 우편번호를 더하면 그 계수 '+f(fc.b[3],3)+'(t '+f(fc.t[3],2)+')로 0 과 구별되지 않음.');}
+function $$(c){var e=document.querySelector('.qv-'+c);return e?e.textContent:'';}
+
+/* ═══════════ 연결 ═══════════ */
+function fillQv(){
+  qv('nte',String(TE.length));qv('ntr',String(TR.length));qv('n',String(N));
+  qv('t1',f(fitOf(NM_A).t[1],2));qv('r1',f3(teRmse(NM_A)));qv('r2',f3(teRmse(NM_B)));qv('r3',f3(teRmse(NM_C)));qv('tz',f(fitOf(NM_C).t[3],2));
+  var nf=FR.reduce(function(a,b){return a+b;},0);qv('nfr',String(nf));qv('pfr',f(100*nf/NT,1));}
+function drawAll(){draw1();draw2();draw3();draw4a();draw4b();draw4c();draw4d();draw5();draw6();fillQv();fillSum();}
+function bind(){
+  $('dlCsv').addEventListener('click',function(){dl('house12.csv',[csvText()]);});
+  $('togTb').addEventListener('click',function(){var b=$('dtabBox'),o=b.style.display==='none';b.style.display=o?'':'none';$('togTb').textContent=o?'파일 접기':'파일 펼치기';});
+  onBtn('md1c',function(b){var k=b.getAttribute('data-c'),on=0,x;S1.on[k]=!S1.on[k];for(x in S1.on)if(S1.on[x])on++;if(!on)S1.on[k]=true;draw1();});
+  $('sK2').addEventListener('input',function(){S2.k=+this.value;draw2();});
+  $('sN2').addEventListener('input',function(){S2.ni=+this.value;draw2();});
+  onBtn('md2p',function(b){S2.pr=b.getAttribute('data-p');draw2();});
+  onBtn('md3n',function(b){S3.n=+b.getAttribute('data-n');draw3();});
+  $('sD3').addEventListener('input',function(){S3.d=+this.value;draw3();});
+  $('sM4').addEventListener('input',function(){S4.m=+this.value;draw4a();});
+  $('sM4b').addEventListener('input',function(){S4.mb=+this.value;draw4b();});
+  $('sS4b').addEventListener('input',function(){S4.sb=+this.value;draw4b();});
+  $('sP4b').addEventListener('input',function(){S4.pb=+this.value;draw4b();});
+  $('sN4c').addEventListener('input',function(){S4.ntr=+this.value;draw4c();});
+  $('sL4d').addEventListener('input',function(){S4.share=+this.value;draw4d();});
+  $('sQ4d').addEventListener('input',function(){S4.q=+this.value;draw4d();});
+  onBtn('md5s',function(b){S5.s=b.getAttribute('data-s');draw5();});
+  $('sT6').addEventListener('input',function(){S6.t=Math.round(+this.value*200)*5;draw6();});
+  $('sFN6').addEventListener('input',function(){S6.fn=+this.value;draw6();});
+  $('sFP6').addEventListener('input',function(){S6.fp=+this.value;draw6();});}
+$('pyCode').textContent=PY_CODE.replace(/^\n/,'');$('pyOut').textContent=PY_OUT;
+buildTables();bind();drawAll();
+window.addEventListener('resize',function(){draw1();draw3();draw4a();draw4b();draw6();});
+</script>
+<script src="../tutor.js"></script>
+</body></html>
