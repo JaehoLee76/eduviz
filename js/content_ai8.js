@@ -16,8 +16,11 @@
   ];
   // ── ai8_01용 3×3 평균/블러 필터(특징 추출 합성곱 시연) ──
   var BOX3 = [[1,1,1],[1,1,1],[1,1,1]]; // 합=9 → 평균
-  // ── 세로 에지검출(소벨 유사) 필터 ──
-  var EDGEV = [[-1,0,1],[-2,0,2],[-1,0,1]];
+  // ── 세로 에지검출(소벨 유사) 필터: 왼쪽 +, 오른쪽 − → 왼쪽이 밝고 오른쪽이 어두운 경계에서 양수 ──
+  var EDGEV = [[1,0,-1],[2,0,-2],[1,0,-1]];
+  // ── 가로 에지검출 필터: 위쪽 +, 아래쪽 − ──
+  var EDGEH = [[1,2,1],[0,0,0],[-1,-2,-1]];
+  function relu(v){ return v>0?v:0; }
 
   // 한 위치에서의 합성곱(내적) — 실제 계산
   function conv1(img,fil,r,c){ var s=0; for(var i=0;i<3;i++) for(var j=0;j<3;j++) s+=img[r+i][c+j]*fil[i][j]; return s; }
@@ -91,9 +94,9 @@
   { id:'ai8_02',
     enter:function(E){ this.s={}; E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H;
-      var img=IMG6, edge=convMap(img,EDGEV,1);            // 세로 에지맵(실계산, 음수 가능)
-      // 절댓값으로 에지 세기 시각화
-      var amax=0,r,c; for(r=0;r<edge.length;r++) for(c=0;c<edge[0].length;c++){ var a=Math.abs(edge[r][c]); if(a>amax)amax=a; }
+      var img=IMG6, edge=convMap(img,EDGEV,1);            // 세로 에지맵(실계산)
+      // 합성곱 뒤 ReLU: 음수는 0으로
+      var amax=0,r,c; for(r=0;r<edge.length;r++) for(c=0;c<edge[0].length;c++){ edge[r][c]=relu(edge[r][c]); if(edge[r][c]>amax)amax=edge[r][c]; }
 
       var cell=Math.min(W*0.058,H*0.095), iy=H*0.30;
       // 원본
@@ -110,7 +113,7 @@
         ctx.fillText(''+fv, fx+c*fc2+fc2/2, fy+r*fc2+fc2/2); }
       ctx.textBaseline='alphabetic';
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('왼쪽 − , 오른쪽 +', fx+1.5*fc2, fy+3*fc2+20);
+      ctx.fillText('왼쪽 + , 오른쪽 −', fx+1.5*fc2, fy+3*fc2+20);
       ctx.fillText('→ 좌우 밝기차 측정', fx+1.5*fc2, fy+3*fc2+38);
 
       // ⊗ 표시
@@ -118,8 +121,8 @@
 
       // 에지맵(4×4) — |값| 밝게
       var ox=W*0.70, oy=H*0.30, ocell=cell;
-      ctx.fillStyle=GRN; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('에지맵 4×4', ox, oy-12);
-      for(r=0;r<edge.length;r++) for(c=0;c<edge[0].length;c++){ var t=Math.abs(edge[r][c])/(amax||1), g=Math.round(t*255);
+      ctx.fillStyle=GRN; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('에지맵 4×4 (음수는 0)', ox, oy-12);
+      for(r=0;r<edge.length;r++) for(c=0;c<edge[0].length;c++){ var t=edge[r][c]/(amax||1), g=Math.round(t*255);
         ctx.fillStyle='rgb('+g+','+g+','+g+')'; ctx.fillRect(ox+c*ocell,oy+r*ocell,ocell-1,ocell-1);
         ctx.fillStyle=t>0.5?'#111':'#bbb'; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
         ctx.fillText(''+Math.round(edge[r][c]), ox+c*ocell+ocell/2, oy+r*ocell+ocell/2); }
@@ -127,7 +130,7 @@
       ctx.strokeStyle='rgba(126,224,176,0.35)'; ctx.lineWidth=1; ctx.strokeRect(ox-0.5,oy-0.5,edge[0].length*ocell,edge.length*ocell);
 
       ctx.fillStyle='#dfeef0'; ctx.font='14px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('밝기가 급변하는 세로선 자리(가운데)에서 값이 크게 튑니다 = 에지 검출!', W/2, H*0.78);
+      ctx.fillText('경계가 필터 3칸 안에 걸리는 가운데 두 열에서 값이 크게 튑니다 = 에지 검출!', W/2, H*0.78);
 
       E.tapHint(W/2, H*0.90, '같은 필터를 전 위치에 합성곱 → 그 필터가 찾는 특징(여기선 세로 에지)이 드러납니다', false);
       E.big('필터 = 특징 검출기', '필터의 숫자 패턴이 곧 ‘무엇을 찾을지’입니다. 왼쪽 −, 오른쪽 + 인 이 필터는 좌우 밝기차가 큰 곳 — 세로 에지 — 에서 큰 값을 냅니다. 학습이란 이 필터 숫자들을 데이터로부터 알아서 정하는 일이죠. 사람이 정하지 않습니다.'); }
@@ -137,14 +140,14 @@
   { id:'ai8_03',
     enter:function(E){ this.s={}; E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H;
-      // 특징맵 = 에지맵의 |값| (4×4, 정수). 풀링 입력
+      // 특징맵 = 8.2의 에지맵(합성곱 뒤 ReLU 적용, 4×4 정수). 풀링 입력
       var edge=convMap(IMG6,EDGEV,1), fmap=[], r,c;
-      for(r=0;r<edge.length;r++){ fmap.push([]); for(c=0;c<edge[0].length;c++) fmap[r].push(Math.abs(edge[r][c])); }
+      for(r=0;r<edge.length;r++){ fmap.push([]); for(c=0;c<edge[0].length;c++) fmap[r].push(relu(edge[r][c])); }
       var pooled=maxPool(fmap);                            // 2×2 → 2×2 (실측 최댓값)
       var vmax=0; for(r=0;r<fmap.length;r++) for(c=0;c<fmap[0].length;c++) if(fmap[r][c]>vmax)vmax=fmap[r][c];
 
       var cell=Math.min(W*0.066,H*0.11), ix=W*0.10, iy=H*0.30;
-      ctx.fillStyle='#dfeef0'; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('특징맵 4×4', ix, iy-12);
+      ctx.fillStyle='#dfeef0'; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('특징맵 4×4 (8.2의 에지맵)', ix, iy-12);
       drawGrid(ctx,ix,iy,cell,fmap,0,vmax,{nums:true,border:'rgba(61,214,220,0.30)'});
       // 2×2 풀 영역 색칠 테두리 + 각 영역 최댓값 셀 강조
       var cols=[GLD,GRN,BLU,PNK];
@@ -225,20 +228,36 @@
       E.big('특징의 계층 — 단순 → 복잡', '깊이 들어갈수록 필터가 보는 것이 풍부해집니다. 첫 층은 에지·색 같은 작은 조각, 다음 층은 그 조각을 모은 질감·코너, 더 깊은 층은 눈·바퀴 같은 ‘부분’, 마지막엔 얼굴·자동차 같은 ‘물체’. 사람이 단계를 짜 준 게 아니라, 학습이 알아서 이 계층을 만들어 냅니다.'); }
   },
 
-  // ══════════ 5. CNN 전체 흐름 — 입력→Conv→Pool→…→FC→분류 ══════════
+  // ══════════ 5. CNN 전체 흐름 — 입력→Conv→Pool→…→FC→분류 (작은 CNN을 실제로 돌린다) ══════════
   { id:'ai8_05',
-    enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
+    enter:function(E){ var self=this; this.s={step:0,auto:false,kind:0};
+      E.controls('<div class="ctrl"><label>입력 이미지 (0 세로 경계 · 1 가로 경계 · 2 평평)</label><input type="range" id="kd" min="0" max="2" step="1" value="0"><output id="kdo">세로 경계</output></div>');
+      E.bind('#kd','input',function(e){ self.s.kind=+e.target.value; document.getElementById('kdo').textContent=['세로 경계','가로 경계','평평'][self.s.kind]; E.blip(340+self.s.kind*60,0.05); });
+      E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%6; E.blip(340+this.s.step*70,0.06); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
+      // ── 작은 CNN 실제 계산: 이미지 6×6 → Conv(필터 2개)+ReLU → 4×4×2 → Pool → 2×2×2 → 펼침 8개 → FC(3) → 소프트맥스 ──
+      var T6=IMG6[0].map(function(_,c){ return IMG6.map(function(row){ return row[c]; }); });   // 가로 경계형 = 세로 경계형을 전치
+      var FLAT=[]; for(var fr0=0;fr0<6;fr0++){ FLAT.push([5,5,5,5,5,5]); }
+      var img=[IMG6,T6,FLAT][s.kind];
+      function reluMap(m){ return m.map(function(row){ return row.map(relu); }); }
+      var mV=reluMap(convMap(img,EDGEV,1)), mH=reluMap(convMap(img,EDGEH,1));
+      var pV=maxPool(mV), pH=maxPool(mH);
+      var flat=[pV[0][0],pV[0][1],pV[1][0],pV[1][1],pH[0][0],pH[0][1],pH[1][0],pH[1][1]];
+      var sV=pV[0][0]+pV[0][1]+pV[1][0]+pV[1][1], sH=pH[0][0]+pH[0][1]+pH[1][0]+pH[1][1];
+      // FC 층: 예시로 정해 둔 가중치(세로 합 − 가로 합 등)
+      var logits=[ 0.025*(sV-sH), 0.025*(sH-sV), 1.0-0.025*(sV+sH) ];
+      var labels=['세로 경계','가로 경계','평평'];
+      var ex=logits.map(function(z){ return Math.exp(z); }), sm=ex.reduce(function(a,b){ return a+b; },0);
       var stages=[
         {c:CYA, t:'입력', d:'이미지(픽셀 격자)'},
         {c:GLD, t:'Conv', d:'필터 합성곱 → 특징맵'},
         {c:GRN, t:'Pool', d:'다운샘플(절반)'},
         {c:GLD, t:'Conv·Pool 반복', d:'특징이 깊고 추상적으로'},
         {c:BLU, t:'FC(완전연결)', d:'특징을 펼쳐 종합'},
-        {c:PNK, t:'분류', d:'고양이? 개? 확률 출력'}
+        {c:PNK, t:'분류', d:'어느 종류? 확률 출력'}
       ];
-      var n=stages.length, gap=W*0.84/n, x0=W*0.10, cy=H*0.40, bw=gap*0.66, bh=H*0.20;
+      var n=stages.length, gap=W*0.84/n, x0=W*0.10, cy=H*0.34, bw=gap*0.66, bh=H*0.20;
       for(var i=0;i<n;i++){ var st=stages[i], cx=x0+gap*i+gap*0.17, on=(i<=s.step), cur=(i===s.step);
         ctx.globalAlpha=on?1:0.28;
         // 연결 화살표
@@ -247,32 +266,39 @@
         ctx.fillStyle='rgba(255,255,255,0.04)'; ctx.fillRect(cx, cy-bh/2, bw, bh);
         ctx.strokeStyle=st.c; ctx.lineWidth=cur?3:1.6; ctx.strokeRect(cx, cy-bh/2, bw, bh);
         ctx.fillStyle=st.c; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(st.t, cx+bw/2, cy-bh/2-10);
-        ctx.fillStyle='#dfeef0'; ctx.font='13.5px sans-serif';
+        ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif';
         var words=st.d.split(' '); for(var k=0;k<words.length;k++) ctx.fillText(words[k], cx+bw/2, cy-6+k*15);
         ctx.globalAlpha=1; }
 
-      // 분류 결과(마지막 단계 도달 시) — 결정적 점수
-      if(s.step>=5){ var labels=['고양이','개','새'], logits=[2.1,0.4,-0.8], ex=logits.map(function(z){return Math.exp(z);});
-        var sm=ex.reduce(function(a,b){return a+b;},0), py=H*0.62;
-        ctx.fillStyle=PNK; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('소프트맥스 출력(확률):', W*0.34, py-8);
-        for(var j=0;j<3;j++){ var p=ex[j]/sm, bw2=W*0.22*p, yy=py+12+j*26;
-          ctx.fillStyle = j===0?GRN:DIM; ctx.fillRect(W*0.40, yy-11, bw2, 16);
-          ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif'; ctx.textAlign='right'; ctx.fillText(labels[j], W*0.385, yy+1);
-          ctx.fillStyle = j===0?GRN:DIM; ctx.textAlign='left'; ctx.fillText((p*100).toFixed(0)+'%', W*0.40+bw2+8, yy+1); }
-      }
+      // 단계별 실제 값 한 줄
+      var info='';
+      if(s.step===0) info='입력: 6×6 이미지 — '+labels[s.kind]+'형 (슬라이더로 바꿔 보세요)';
+      else if(s.step===1) info='Conv: 세로 필터·가로 필터 2개를 훑어(+ReLU) 4×4 특징맵 2장 — 최댓값 세로 '+Math.max.apply(null,[].concat.apply([],mV))+' · 가로 '+Math.max.apply(null,[].concat.apply([],mH));
+      else if(s.step===2||s.step===3) info='Pool: 2×2 최댓값 → 2×2 특징맵 2장 — 세로 '+JSON.stringify(pV)+' · 가로 '+JSON.stringify(pH);
+      else info='펼친 특징 8개: ['+flat.join(', ')+']  (세로 합 '+sV+', 가로 합 '+sH+')';
+      ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText(info, W*0.10, H*0.58);
+
+      // 분류 결과(마지막 단계 도달 시) — 위 특징으로 실제 계산한 FC 로짓 → 소프트맥스
+      if(s.step>=5){ var py=H*0.68;
+        ctx.fillStyle=PNK; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
+        ctx.fillText('FC → 소프트맥스(확률)', W*0.56, py-8);
+        var bestJ=0; for(var j0=1;j0<3;j0++) if(ex[j0]>ex[bestJ]) bestJ=j0;
+        for(var j=0;j<3;j++){ var p=ex[j]/sm, bw2=W*0.18*p, yy=py+12+j*24;
+          ctx.fillStyle = j===bestJ?GRN:DIM; ctx.fillRect(W*0.66, yy-11, bw2, 16);
+          ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif'; ctx.textAlign='right'; ctx.fillText(labels[j], W*0.655, yy+1);
+          ctx.fillStyle = j===bestJ?GRN:DIM; ctx.textAlign='left'; ctx.fillText((p*100).toFixed(0)+'%', W*0.66+bw2+8, yy+1); } }
 
       // 왜 이미지에 강한가(3대 이유)
-      var rx=W*0.10, ry=H*0.80; ctx.textAlign='left';
+      var rx=W*0.06, ry=H*0.68; ctx.textAlign='left';
       var reasons=[['지역성', '가까운 픽셀끼리 먼저 본다(작은 필터)'],
                    ['파라미터 공유', '같은 필터를 전 위치에 → 적은 가중치'],
                    ['평행이동 불변', '물체가 옮겨가도 같은 특징을 검출']];
       ctx.fillStyle=CYA; ctx.font='600 14px sans-serif'; ctx.fillText('왜 이미지에 강한가:', rx, ry);
       for(var m=0;m<3;m++){ ctx.fillStyle=GLD; ctx.font='600 13px sans-serif'; ctx.fillText('• '+reasons[m][0], rx, ry+22+m*22);
-        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText(reasons[m][1], rx+W*0.13, ry+22+m*22); }
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText(reasons[m][1], rx+W*0.12, ry+22+m*22); }
 
-      E.tapHint(W/2, H*0.94, '화면 탭 = 파이프라인 한 단계씩 (입력 → Conv → Pool → … → 분류)', true);
-      E.big('CNN 전체 흐름 — 픽셀에서 분류까지', '이미지가 들어오면 Conv로 특징을 뽑고 Pool로 압축하기를 반복하며 점점 추상적인 특징을 만들고, 마지막에 완전연결층이 그것을 종합해 ‘고양이일 확률’ 같은 답을 냅니다. CNN이 이미지에 강한 비결은 셋 — 지역성, 파라미터 공유, 평행이동 불변입니다.'); }
+      E.tapHint(W/2, H*0.94, '화면 탭 = 파이프라인 한 단계씩 · 슬라이더로 입력 이미지 바꾸기', true);
+      E.big('CNN 전체 흐름 — 픽셀에서 분류까지', '이미지가 들어오면 Conv로 특징을 뽑고 Pool로 압축하기를 반복하며 점점 추상적인 특징을 만들고, 마지막에 완전연결층이 그것을 종합해 클래스별 확률을 냅니다. CNN이 이미지에 강한 비결은 셋 — 지역성, 파라미터 공유, 평행이동 불변입니다.'); }
   }
 
   ];

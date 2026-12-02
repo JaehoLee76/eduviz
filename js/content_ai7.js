@@ -86,64 +86,83 @@
       E.big('연쇄법칙 — 역전파의 수학적 심장', '합성함수 y = f(g(x))의 기울기는 바깥 도함수와 안쪽 도함수의 곱입니다 — dy/dx = f′(g)·g′(x). 신경망은 함수를 수십 겹 포갠 합성함수일 뿐이라, 이 곱셈 규칙을 거꾸로 따라가면 어느 가중치든 손실에 끼친 영향(기울기)을 정확히 구할 수 있습니다. 그것이 역전파입니다.'); }
   },
 
-  // ══════════ 2. 역전파 — 작은 신경망의 ∂L/∂w 실계산 ══════════
+  // ══════════ 2. 역전파 — 출력에서 입력으로 연쇄법칙을 거꾸로 ══════════
   { id:'ai7_02',
-    enter:function(E){ var self=this; this.s={w1:NET.w1, b1:NET.b1, w2:NET.w2, b2:NET.b2};
+    enter:function(E){ var self=this; this.s={w1:NET.w1, w2:NET.w2};
       E.controls('<div class="ctrl"><label>은닉 가중치 w₁</label><input type="range" id="w1" min="-2" max="2" step="0.05" value="'+NET.w1+'"><output id="w1o">'+NET.w1.toFixed(2)+'</output>'
         +'<label style="margin-left:14px">출력 가중치 w₂</label><input type="range" id="w2" min="-2" max="2" step="0.05" value="'+NET.w2+'"><output id="w2o">'+NET.w2.toFixed(2)+'</output></div>');
       E.bind('#w1','input',function(e){ self.s.w1=+e.target.value; document.getElementById('w1o').textContent=(+e.target.value).toFixed(2); E.blip(360,0.05); });
       E.bind('#w2','input',function(e){ self.s.w2=+e.target.value; document.getElementById('w2o').textContent=(+e.target.value).toFixed(2); E.blip(320,0.05); });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var p={ x:NET.x, y:NET.y, w1:s.w1, b1:s.b1, w2:s.w2, b2:s.b2 };
-      var fw=forward(p);
-      // 각 파라미터 그래디언트 — 수치미분으로 실제 계산
-      var gw1=gradOf(p,'w1'), gb1=gradOf(p,'b1'), gw2=gradOf(p,'w2'), gb2=gradOf(p,'b2');
+      var p={ x:NET.x, y:NET.y, w1:s.w1, b1:NET.b1, w2:s.w2, b2:NET.b2 };
+      var fw=forward(p), lr=0.3;
+      function f3(v){ return v.toFixed(3).replace('-','−'); }
+      function f4(v){ return v.toFixed(4).replace('-','−'); }
+      // ── 역전파: 손실에서 출발해 연쇄법칙을 출력 → 입력 순서로 적용 ──
+      var dY=2*(fw.yh-p.y);              // ∂L/∂ŷ
+      var dH=dY*p.w2;                    // ∂L/∂h  (ŷ = w₂·h + b₂)
+      var dZ=dH*(1-fw.h*fw.h);           // ∂L/∂z₁ (tanh′(z)=1−h²)
+      var bp={ w2:dY*fw.h, b2:dY, w1:dZ*p.x, b1:dZ };
+      // 검산용 수치미분(가중치를 조금씩 흔들어 순전파를 다시 돌린 값)
+      var nm={ w2:gradOf(p,'w2'), b2:gradOf(p,'b2'), w1:gradOf(p,'w1'), b1:gradOf(p,'b1') };
 
-      // ── 신경망 그림: 입력 노드 · 은닉 노드 · 출력 노드 ──
-      var ix=W*0.16, hx=W*0.46, ox2=W*0.76, midY=H*0.34;
+      // ── 신경망 그림 ──
+      var ix=W*0.16, hx=W*0.46, ox2=W*0.76, midY=H*0.19;
       function nd(X,Y,col,lab,val){ ctx.fillStyle='rgba(20,40,46,0.9)'; ctx.strokeStyle=col; ctx.lineWidth=2.4;
         ctx.beginPath(); ctx.arc(X,Y,26,0,7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle=col; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(lab,X,Y-2);
-        ctx.fillStyle='#dfeef0'; ctx.font='12px sans-serif'; ctx.fillText(val,X,Y+14); }
-      // 연결선 + 가중치 라벨
+        ctx.fillStyle=col; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(lab,X,Y-2);
+        ctx.fillStyle='#dfeef0'; ctx.font='12px sans-serif'; ctx.fillText(val,X,Y+13); }
       function edge(X0,Y0,X1,Y1,col,lab){ ctx.strokeStyle=col; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X0+26,Y0); ctx.lineTo(X1-26,Y1); ctx.stroke();
         ctx.fillStyle=col; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText(lab,(X0+X1)/2,(Y0+Y1)/2-8); }
-      edge(ix,midY,hx,midY,GLD,'w₁='+s.w1.toFixed(2));
-      edge(hx,midY,ox2,midY,GRN,'w₂='+s.w2.toFixed(2));
+      edge(ix,midY,hx,midY,GLD,'w₁='+p.w1.toFixed(2));
+      edge(hx,midY,ox2,midY,GRN,'w₂='+p.w2.toFixed(2));
       nd(ix,midY,CYA,'x',p.x.toFixed(2));
-      nd(hx,midY,GLD,'h=tanh',fw.h.toFixed(3));
-      nd(ox2,midY,GRN,'ŷ',fw.yh.toFixed(3));
-      // 목표·손실
-      ctx.fillStyle=PNK; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('목표 y = '+p.y.toFixed(2), ox2, midY+50);
-      ctx.fillStyle=RED; ctx.font='600 16px sans-serif'; ctx.fillText('손실 L = (ŷ−y)² = '+fw.L.toFixed(4), ox2, midY+72);
-
-      // ── 순전파 / 역전파 라벨 ──
+      nd(hx,midY,GLD,'h=tanh',f3(fw.h));
+      nd(ox2,midY,GRN,'ŷ',f3(fw.yh));
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('순전파 →', (ix+ox2)/2, midY-58);
-      ctx.fillStyle='rgba(244,160,192,0.8)'; ctx.fillText('← 역전파 (오차를 거꾸로)', (ix+ox2)/2, H*0.55);
+      ctx.fillText('z₁ = w₁x + b₁ = '+f3(fw.z1)+'   (b₁ = '+p.b1.toFixed(2)+' 고정)', hx, midY+44);
+      ctx.fillText('ŷ = w₂h + b₂   (b₂ = '+p.b2.toFixed(2)+' 고정)', ox2, midY+44);
+      ctx.fillStyle=PNK; ctx.font='13px sans-serif'; ctx.fillText('목표 y = '+p.y.toFixed(2), ox2, midY+62);
+      ctx.fillStyle=RED; ctx.font='600 14px sans-serif'; ctx.fillText('손실 L = (ŷ−y)² = '+f4(fw.L), ox2, midY+82);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('순전파 →', (ix+hx)/2, midY-38);
 
-      // ── 그래디언트 표 (실측 ∂L/∂θ) ──
-      var tx=W*0.10, ty=H*0.62, rows=[
-        ['∂L/∂w₂', gw2, GRN], ['∂L/∂b₂', gb2, GRN],
-        ['∂L/∂w₁', gw1, GLD], ['∂L/∂b₁', gb1, GLD] ];
-      ctx.textAlign='left'; ctx.fillStyle='#dffafa'; ctx.font='600 15px sans-serif';
-      ctx.fillText('각 가중치의 그래디언트 (∂L/∂θ)', tx, ty);
-      var lr=0.3;
-      for(var i=0;i<rows.length;i++){ var R=rows[i], yy=ty+26+i*24;
-        ctx.fillStyle=R[2]; ctx.font='14px sans-serif'; ctx.fillText(R[0], tx, yy);
-        ctx.fillStyle='#dfeef0'; ctx.fillText('= '+R[1].toFixed(4), tx+90, yy);
-        // 막대(크기 시각화)
-        var bx=tx+250, bv=Math.max(-1,Math.min(1,R[1])), bw=Math.abs(bv)*W*0.10;
-        ctx.fillStyle=bv<0?'rgba(122,184,255,0.7)':'rgba(244,160,192,0.7)';
-        ctx.fillRect(bv<0?bx-bw:bx, yy-11, bw, 12);
-        ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.beginPath(); ctx.moveTo(bx,yy-13); ctx.lineTo(bx,yy+2); ctx.stroke();
-        // 갱신 미리보기
-        ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        var key=R[0].replace('∂L/∂',''); ctx.fillText('θ ← θ − η·g = '+( (s[key]!=null?s[key]:NET[key]) - lr*R[1]).toFixed(3), bx+W*0.12, yy); }
+      // ── 거꾸로 흐르는 세 걸음 ──
+      var cy0=H*0.47, ch=H*0.15, bw=W*0.29, gap=W*0.04, bx0=W*0.03;
+      ctx.fillStyle='rgba(244,160,192,0.9)'; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('← 역전파: 손실에서 출발해, 앞 걸음에서 얻은 값을 다음 걸음이 이어받습니다', bx0, cy0-9);
+      var steps=[
+        ['1) ∂L/∂ŷ = 2(ŷ−y)', '= 2×('+f3(fw.yh)+'−'+p.y.toFixed(2)+') = '+f3(dY), PNK],
+        ['2) ∂L/∂h = ∂L/∂ŷ · w₂', '= '+f3(dY)+' × '+p.w2.toFixed(2)+' = '+f3(dH), GRN],
+        ['3) ∂L/∂z₁ = ∂L/∂h · (1−h²)', '= '+f3(dH)+' × (1−'+f3(fw.h*fw.h)+') = '+f3(dZ), GLD] ];
+      for(var i=0;i<3;i++){ var X=bx0+i*(bw+gap), S=steps[i];
+        ctx.fillStyle='rgba(255,255,255,0.04)'; ctx.fillRect(X,cy0,bw,ch);
+        ctx.strokeStyle=S[2]; ctx.lineWidth=1.6; ctx.strokeRect(X,cy0,bw,ch);
+        ctx.fillStyle=S[2]; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText(S[0], X+8, cy0+ch*0.40);
+        ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif'; ctx.fillText(S[1], X+8, cy0+ch*0.78);
+        if(i<2){ ctx.fillStyle=DIM; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText('→', X+bw+gap/2, cy0+ch*0.58); } }
 
-      E.tapHint(W/2, H*0.965, 'w₁·w₂를 움직여 손실과 각 그래디언트가 함께 바뀌는 것을 보세요', true);
-      E.big('역전파 — 오차를 거꾸로 흘려 모든 기울기를 한 번에', '순전파로 예측 ŷ와 손실 L을 구한 뒤, 연쇄법칙을 출력에서 입력 방향으로 거꾸로 적용하면 모든 가중치의 ∂L/∂θ를 한 번의 역방향 통과로 전부 얻습니다. 여기 네 그래디언트는 손실 함수를 각 가중치로 직접 수치미분한 값 — 부호는 ‘이 가중치를 키우면 손실이 늘까 줄까’를 말해 줍니다.'); }
+      // ── 가중치별 기울기: 역전파 값 vs 수치미분 검산 → 한 걸음 갱신 ──
+      var tx=W*0.03, c1=tx+W*0.11, c2=W*0.45, c3=W*0.58, c4=W*0.78, ty=H*0.715;
+      ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='12px sans-serif';
+      ctx.fillText('기울기 = 거꾸로 온 값 × 바로 앞 신호', tx, ty);
+      ctx.fillText('역전파 값', c2, ty); ctx.fillText('수치미분 검산', c3, ty); ctx.fillText('한 걸음 (η = '+lr+')', c4, ty);
+      var rows=[
+        ['w₂','∂L/∂w₂','= ∂L/∂ŷ · h = '+f3(dY)+' × '+f3(fw.h), GRN, p.w2],
+        ['b₂','∂L/∂b₂','= ∂L/∂ŷ = '+f3(dY), GRN, p.b2],
+        ['w₁','∂L/∂w₁','= ∂L/∂z₁ · x = '+f3(dZ)+' × '+p.x.toFixed(2), GLD, p.w1],
+        ['b₁','∂L/∂b₁','= ∂L/∂z₁ = '+f3(dZ), GLD, p.b1] ];
+      var keys=['w2','b2','w1','b1'];
+      for(i=0;i<4;i++){ var R=rows[i], yy=ty+H*0.065*(i+1), k=keys[i];
+        ctx.fillStyle=R[3]; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText(R[1], tx, yy);
+        ctx.fillStyle='#dfeef0'; ctx.fillText(R[2], c1, yy);
+        ctx.fillStyle=CYA; ctx.font='600 13px sans-serif'; ctx.fillText(f4(bp[k]), c2, yy);
+        var ok=Math.abs(bp[k]-nm[k])<1e-4;
+        ctx.fillStyle=ok?GRN:RED; ctx.font='13px sans-serif'; ctx.fillText(f4(nm[k])+(ok?'  일치':'  불일치'), c3, yy);
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText(R[0]+': '+R[4].toFixed(2)+' → '+(R[4]-lr*bp[k]).toFixed(3), c4, yy); }
+
+      E.tapHint(W/2, H*0.965, 'w₁·w₂를 움직여 보세요 — 세 걸음과 네 기울기가 함께 바뀌고, 검산은 늘 일치합니다', true);
+      E.big('역전파 — 오차를 거꾸로 흘려 모든 기울기를 한 번에', '손실에서 시작해 연쇄법칙을 출력에서 입력 쪽으로 한 걸음씩 거꾸로 적용하면 모든 가중치의 ∂L/∂θ가 나옵니다. 앞 걸음의 값을 뒤 걸음이 그대로 이어받아 씁니다.'); }
   },
 
   // ══════════ 3. 경사하강 — 손실곡면 위 공이 굴러 내려감 ══════════
@@ -230,19 +249,26 @@
       // 최종 위치
       var wf=Math.max(X0,Math.min(X1,path[NSTEP]));
       ctx.fillStyle= diverged?RED:(Lend<0.2?GRN:GLD); ctx.beginPath(); ctx.arc(SX(wf),SY(L(path[NSTEP])),8,0,7); ctx.fill();
-      // 최소 표시
-      ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(SX(1.45),oy); ctx.lineTo(SX(1.45),SY(L(1.45))); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('최소', SX(1.45), oy+16);
+      // 최소 표시 — 손실곡선의 실제 바닥을 격자로 찾는다
+      var wmin=X0, lmin=1e9; for(var gx=X0;gx<=X1;gx+=0.001){ var gl=L(gx); if(gl<lmin){ lmin=gl; wmin=gx; } }
+      var curv=(ndf(L,wmin+1e-3)-ndf(L,wmin-1e-3))/2e-3;   // 바닥에서의 곡률 L″
+      var etaCrit=2/curv;                                   // 이 값을 넘으면 한 걸음이 골짜기 폭을 넘어 발산
+      ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(SX(wmin),oy); ctx.lineTo(SX(wmin),SY(lmin)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('바닥 w='+wmin.toFixed(2), SX(wmin), oy+16);
 
-      // ── 진단 ──
+      // ── 진단: 실제로 돈 손실 추이로 판정 ──
+      var gap0=L(w0)-lmin, gapEnd=Lend-lmin, flips=0, reach=-1;
+      for(k=1;k<=NSTEP;k++){ if((path[k]-wmin)*(path[k-1]-wmin)<0) flips++;
+        if(reach<0 && L(path[k])-lmin<0.02*gap0) reach=k; }
       var verdict, vc;
-      if(diverged || Lend>L(w0)){ verdict='η 너무 큼 — 발산(진동)'; vc=RED; }
-      else if(lr<0.07){ verdict='η 너무 작음 — 느린 수렴'; vc=GLD; }
-      else if(Lend<0.18){ verdict='η 적당 — 빠르고 안정'; vc=GRN; }
-      else { verdict='수렴 중 — 조금 느림'; vc=GLD; }
+      if(diverged || Lend>L(w0)){ verdict='η 너무 큼 — 발산'; vc=RED; }
+      else if(flips>=3){ verdict=(gapEnd<0.005*gap0)?'η 큼 — 골짜기를 오가며 진동하다 수렴':'η 큼 — 진동이 줄지 않음(발산 직전)'; vc=GLD; }
+      else if(reach<0 || reach>NSTEP/2){ verdict='η 작음 — '+(reach<0?NSTEP+'스텝에도 바닥 근처에 못 닿음':'바닥 근처까지 '+reach+'스텝이나 걸림'); vc=GLD; }
+      else { verdict='η 적당 — 안정적으로 바닥 도착'; vc=GRN; }
       ctx.fillStyle=vc; ctx.font='600 18px sans-serif'; ctx.textAlign='center'; ctx.fillText(verdict, W/2, H*0.12);
       ctx.fillStyle=DIM; ctx.font='13px sans-serif';
-      ctx.fillText(NSTEP+'스텝 후  손실 L = '+(diverged?'∞ (발산)':Lend.toFixed(4))+'   (시작 '+L(w0).toFixed(3)+')', W/2, H*0.12+24);
+      ctx.fillText(NSTEP+'스텝 후  손실 L = '+(diverged?'∞ (발산)':Lend.toFixed(4))+'   (시작 '+L(w0).toFixed(3)+', 바닥 '+lmin.toFixed(3)+')'+(reach>0?'  ·  바닥 근처까지 '+reach+'스텝':''), W/2, H*0.12+24);
+      ctx.fillText('바닥의 곡률 L″ = '+curv.toFixed(2)+' → η가 2/L″ = '+etaCrit.toFixed(2)+' 를 넘으면 바닥 근처 진동이 줄지 않습니다 (곡선 전체의 발산은 그보다 조금 큰 η부터)', W/2, H*0.12+44);
 
       E.tapHint(W/2, H*0.95, 'η를 키워 보세요 — 어느 순간부터 공이 골짜기를 뛰어넘어 발산합니다', true);
       E.big('학습률 η — 보폭이 너무 크면 골짜기를 뛰어넘는다', '같은 손실곡면, 같은 시작점인데 결과는 η가 가릅니다. η가 작으면 안전하지만 답답할 만큼 느리고, 적당하면 빠르게 골짜기에 안착하며, 너무 크면 한 걸음에 골짜기를 건너뛰어 좌우로 진동하다 발산합니다. 학습률 선택은 모든 학습의 첫 단추 — 자격시험 단골입니다.'); }
@@ -257,7 +283,9 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       // 좁고 긴 골짜기(병)를 흉내내는 손실: 완만한 바닥 + 잔물결 → 모멘텀이 유리
       function L(w){ return 0.18*(w-1.5)*(w-1.5) + 0.10*Math.cos(3.2*w) + 0.30; }
-      var w0=-2.0, lr=0.12, beta=0.85, N=60;
+      var w0=-2.0, lr=0.10, beta=0.8, N=60;
+      // 이 손실곡선의 실제 바닥(잔물결 때문에 1.5가 아니다)
+      var wmin=-2.6, lmin=1e9; for(var gx=-2.6;gx<=5.0;gx+=0.001){ var gl=L(gx); if(gl<lmin){ lmin=gl; wmin=gx; } }
       // 두 경로를 실제로 반복 생성
       var sgd=[w0], mom=[w0], wS=w0, wM=w0, v=0;
       for(var k=0;k<N;k++){ var gS=ndf(L,wS); wS = wS - lr*gS; sgd.push(wS);
@@ -272,7 +300,8 @@
       ctx.strokeStyle='rgba(61,214,220,0.85)'; ctx.lineWidth=2.4; ctx.beginPath();
       for(var x=X0;x<=X1;x+=0.02){ var p=SY(L(x)); if(x===X0)ctx.moveTo(SX(x),p); else ctx.lineTo(SX(x),p); } ctx.stroke();
       // 최소
-      ctx.strokeStyle='rgba(255,255,255,0.13)'; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(SX(1.5),oy); ctx.lineTo(SX(1.5),SY(L(1.5))); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle='rgba(255,255,255,0.13)'; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(SX(wmin),oy); ctx.lineTo(SX(wmin),SY(lmin)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('바닥 w='+wmin.toFixed(2), SX(wmin), oy+16);
       // 두 경로 발자국
       function trail(path,col){ for(var k=0;k<=i;k++){ var a=k/Math.max(1,i); ctx.fillStyle=col.replace('A',(0.15+0.5*a).toFixed(2));
         ctx.beginPath(); ctx.arc(SX(path[k]),SY(L(path[k])),3,0,7); ctx.fill(); } }
@@ -289,11 +318,13 @@
       ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif'; ctx.fillText('스텝 '+i+'  w='+wSn.toFixed(3)+'   손실 L = '+L(wSn).toFixed(4), px+18, py+20);
       ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.fillText('● 모멘텀 :  v ← βv − η∇L,  w ← w + v', px, py+48);
       ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif'; ctx.fillText('스텝 '+i+'  w='+wMn.toFixed(3)+'   손실 L = '+L(wMn).toFixed(4)+'   (관성 β='+beta+')', px+18, py+68);
-      // 누가 더 가까운가
-      var dS=Math.abs(wSn-1.5), dM=Math.abs(wMn-1.5);
-      ctx.fillStyle = dM<dS-0.02?GRN : (dS<dM-0.02?BLU:DIM); ctx.font='600 14px sans-serif';
-      ctx.fillText(dM<dS-0.02?'→ 모멘텀이 최소에 더 가까이 — 관성으로 더 빨리 내려감'
-                 :(dS<dM-0.02?'→ 아직 SGD가 앞섬':'→ 비슷'), px, py+96);
+      // 누가 더 낮은가 — 바닥(lmin)과의 손실 차로 비교
+      var eS=L(wSn)-lmin, eM=L(wMn)-lmin, msg, mc;
+      if(eS<0.01 && eM<0.01){ msg='→ 둘 다 바닥에 도착'; mc=DIM; }
+      else if(eM<eS-0.02){ msg='→ 모멘텀이 앞섬 — 바닥과의 손실 차 '+eM.toFixed(3)+' (SGD '+eS.toFixed(3)+')'; mc=GRN; }
+      else if(eS<eM-0.02){ msg='→ SGD가 앞섬 — 손실 차 '+eS.toFixed(3)+' (모멘텀 '+eM.toFixed(3)+', 바닥을 지나쳤다 돌아오는 중)'; mc=BLU; }
+      else { msg='→ 비슷'; mc=DIM; }
+      ctx.textAlign='left'; ctx.fillStyle=mc; ctx.font='600 14px sans-serif'; ctx.fillText(msg, px, py+96);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 스텝을 늘려 두 공의 속도를 비교해 보세요', true);
       E.big('옵티마이저 — 관성을 더하면 더 빨리 내려간다', '일반 SGD는 매 스텝 현재 기울기만 보고 움직여, 완만하거나 구불구불한 골짜기에서 느립니다. 모멘텀은 지나온 방향의 ‘관성’(속도 v)을 쌓아 같은 방향이면 가속하고 잔물결은 평균내 지워 더 곧고 빠르게 내려갑니다. Adam·RMSProp 같은 현대 옵티마이저는 여기에 보폭 자동조절을 더한 것 — 자격시험 핵심입니다.'); }

@@ -70,11 +70,11 @@
   // ══════════ 2. 활성함수 — sigmoid · tanh · ReLU ══════════
   { id:'ai6_02',
     enter:function(E){ var self=this; this.s={z:0.8};
-      E.controls('<div class="ctrl"><label>입력 z</label><input type="range" id="zz" min="-5" max="5" step="0.1" value="0.8"><output id="zzo">0.8</output></div>');
+      E.controls('<div class="ctrl"><label>입력 z</label><input type="range" id="zz" min="-3" max="3" step="0.1" value="0.8"><output id="zzo">0.8</output></div>');
       E.bind('#zz','input',function(e){ self.s.z=+e.target.value; document.getElementById('zzo').textContent=(+e.target.value).toFixed(1); E.blip(360,0.05); });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, z=s.z;
-      var ox=W*0.12, oy=H*0.62, pw=W*0.50, pv=H*0.40, zmin=-5, zmax=5, ymin=-1.1, ymax=2.2;
+      var ox=W*0.12, oy=H*0.62, pw=W*0.50, pv=H*0.40, zmin=-3, zmax=3, ymin=-1.1, ymax=3.2;
       function SX(zz){ return ox + (zz-zmin)/(zmax-zmin)*pw; }
       function SY(yy){ return oy - (yy-ymin)/(ymax-ymin)*pv; }
       // 축
@@ -103,9 +103,9 @@
       ctx.fillText('ReLU: 음수는 0, 양수는 그대로', px, py0+34+3*30+56);
       // 곡선 라벨
       ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillStyle=GRN; ctx.fillText('sigmoid', SX(2.2), SY(sigmoid(2.2))-6);
-      ctx.fillStyle=BLU; ctx.fillText('tanh', SX(1.2), SY(tanhf(1.2))-18);
-      ctx.fillStyle=GLD; ctx.fillText('ReLU', SX(1.8), SY(relu(1.8))-6);
+      ctx.fillStyle=GRN; ctx.fillText('sigmoid', SX(1.9), SY(sigmoid(1.9))+16);
+      ctx.fillStyle=BLU; ctx.fillText('tanh', SX(1.2), SY(tanhf(1.2))-8);
+      ctx.fillStyle=GLD; ctx.fillText('ReLU', SX(2.1), SY(relu(2.1))-8);
       E.tapHint(W/2, H*0.95, '슬라이더로 z를 바꿔 세 활성값을 비교하세요', true);
       E.big('활성함수 — 비선형이라는 마법', '가중합만 쌓으면 아무리 깊어도 결국 직선 하나 — 층을 쌓는 의미가 없습니다. 그래서 각 뉴런 뒤에 휘어진 활성함수를 끼웁니다. 이 작은 비선형 덕분에 신경망이 곡선·경계를 자유롭게 그릴 수 있게 되죠.'); }
   },
@@ -175,46 +175,55 @@
       var oz=b2; for(j=0;j<3;j++) oz+=W2[j]*h[j]; var out=sigmoid(oz);
       // 좌표
       var ix=W*0.16, hx=W*0.46, ox2=W*0.76;
-      function iy(k,n){ var gap=H*0.16, top=H*0.45-(n-1)*gap/2; return top+k*gap; }
+      function iy(k,n){ var gap=H*0.135, top=H*0.36-(n-1)*gap/2; return top+k*gap; }
       // 연결선
       function edge(x0,y0,x1c,y1c,w){ ctx.strokeStyle=(w>=0?'rgba(126,224,176,':'rgba(240,136,138,')+(0.25+Math.abs(w)*0.45)+')';
-        ctx.lineWidth=0.8+Math.abs(w)*2.2; ctx.beginPath(); ctx.moveTo(x0+24,y0); ctx.lineTo(x1c-24,y1c); ctx.stroke(); }
+        ctx.lineWidth=0.8+Math.abs(w)*2.2; ctx.beginPath(); ctx.moveTo(x0+20,y0); ctx.lineTo(x1c-20,y1c); ctx.stroke(); }
       for(j=0;j<3;j++) for(i=0;i<2;i++) edge(ix, iy(i,2), hx, iy(j,3), W1[j][i]);
       for(j=0;j<3;j++) edge(hx, iy(j,3), ox2, iy(0,1), W2[j]);
       // 노드 렌더(활성값 표시)
-      function node(x,yy,col,val,lab){ ctx.beginPath(); ctx.arc(x,yy,24,0,7);
+      function node(x,yy,col,val,lab){ ctx.beginPath(); ctx.arc(x,yy,20,0,7);
         var a=Math.max(0,Math.min(1,val)); ctx.fillStyle='rgba('+(col===BLU?'122,184,255':col===GLD?'255,210,122':'126,224,176')+','+(0.10+a*0.40)+')'; ctx.fill();
         ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.stroke();
-        ctx.fillStyle='#fff'; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(val.toFixed(2), x, yy+5);
-        if(lab){ ctx.fillStyle=col; ctx.font='13px sans-serif'; ctx.fillText(lab, x, yy-30); } }
+        ctx.fillStyle='#fff'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(val.toFixed(2), x, yy+5);
+        if(lab){ ctx.fillStyle=col; ctx.font='13px sans-serif'; ctx.fillText(lab, x, yy-26); } }
       node(ix, iy(0,2), BLU, x[0], 'x₁'); node(ix, iy(1,2), BLU, x[1], 'x₂');
       for(j=0;j<3;j++) node(hx, iy(j,3), GLD, h[j], 'h'+(j+1));
       node(ox2, iy(0,1), GRN, out, 'ŷ');
       // 층 라벨
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('입력', ix, H*0.16); ctx.fillText('은닉(sigmoid)', hx, H*0.16); ctx.fillText('출력(sigmoid)', ox2, H*0.16);
-      // 계산 패널(실측 — 은닉 1번 뉴런 상세)
-      var px=W*0.10, py=H*0.78;
-      ctx.fillStyle='#dfeef0'; ctx.font='13.5px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('h₁: z = '+b1[0]+' + ('+W1[0][0]+')·'+x[0].toFixed(2)+' + ('+W1[0][1]+')·'+x[1].toFixed(2)+' = '+hz[0].toFixed(3)+'  →  σ(z) = '+h[0].toFixed(3), px, py);
-      ctx.fillText('ŷ: z = '+b2+' + Σ w·h = '+oz.toFixed(3)+'  →  σ(z) = '+out.toFixed(3), px, py+24);
-      ctx.fillStyle=GRN; ctx.font='600 16px sans-serif';
-      ctx.fillText('최종 출력 ŷ = '+out.toFixed(4), px, py+52);
+      ctx.fillText('입력', ix, H*0.07); ctx.fillText('은닉(sigmoid)', hx, H*0.07); ctx.fillText('출력(sigmoid)', ox2, H*0.07);
+      // 가중치·편향 전부 공개 + 계산 패널
+      var px=W*0.06, py=H*0.60, fx=function(v){ return (v<0?'−':'')+Math.abs(v).toFixed(1); };
+      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('가중치(예시로 정해 둔 값): h₁('+fx(W1[0][0])+', '+fx(W1[0][1])+')  h₂('+fx(W1[1][0])+', '+fx(W1[1][1])+')  h₃('+fx(W1[2][0])+', '+fx(W1[2][1])+')   편향 b = ('+fx(b1[0])+', '+fx(b1[1])+', '+fx(b1[2])+')', px, py);
+      ctx.fillText('출력 가중치 ('+fx(W2[0])+', '+fx(W2[1])+', '+fx(W2[2])+')   출력 편향 '+fx(b2), px, py+19);
+      ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif';
+      for(j=0;j<3;j++){ var line='h'+(j+1)+': z = '+fx(b1[j])+' + ('+fx(W1[j][0])+')·'+x[0].toFixed(2)+' + ('+fx(W1[j][1])+')·'+x[1].toFixed(2)+' = '+hz[j].toFixed(3)+'  →  σ(z) = '+h[j].toFixed(3);
+        ctx.fillText(line, px, py+42+j*19); }
+      ctx.fillText('ŷ: z = '+fx(b2)+' + ('+fx(W2[0])+')·'+h[0].toFixed(2)+' + ('+fx(W2[1])+')·'+h[1].toFixed(2)+' + ('+fx(W2[2])+')·'+h[2].toFixed(2)+' = '+oz.toFixed(3)+'  →  σ(z) = '+out.toFixed(3), px, py+42+3*19);
+      ctx.fillStyle=GRN; ctx.font='600 15px sans-serif';
+      ctx.fillText('최종 출력 ŷ = '+out.toFixed(4), px, py+42+4*19+2);
       E.tapHint(W/2, H*0.95, '입력을 바꾸면 신호가 층층이 흘러 출력이 갱신됩니다', true);
       E.big('순전파 — 신호가 앞으로 흐르다', '입력을 넣으면 값이 층을 따라 한 방향으로 흐릅니다. 각 뉴런은 ‘가중합 → 활성함수’ 한 번씩 — 이 작은 동작을 층마다 반복하면 끝에서 답이 나옵니다. 노드 안 숫자는 전부 활성값입니다.'); }
   },
 
   // ══════════ 5. XOR — 단층은 못 가르고, 2층은 가른다 ══════════
   { id:'ai6_05',
-    enter:function(E){ this.s={mode:0}; E.setOn([]); },   // 0=단층(선형), 1=2층
+    enter:function(E){ var self=this; this.s={mode:0, phi:45, b:-0.35};   // 0=단층(직선 하나), 1=2층
+      E.controls('<div class="ctrl"><label>직선 방향 φ (°)</label><input type="range" id="ph" min="0" max="359" step="1" value="45"><output id="pho">45°</output>'
+        +'<label style="margin-left:14px">문턱 b</label><input type="range" id="bb" min="-1.5" max="0.5" step="0.05" value="-0.35"><output id="bbo">-0.35</output></div>');
+      E.bind('#ph','input',function(e){ self.s.phi=+e.target.value; document.getElementById('pho').textContent=e.target.value+'°'; E.blip(340,0.04); });
+      E.bind('#bb','input',function(e){ self.s.b=+e.target.value; document.getElementById('bbo').textContent=(+e.target.value).toFixed(2); E.blip(300,0.04); });
+      E.setOn([]); },
     tap:function(E){ this.s.mode=(this.s.mode+1)%2; E.blip(400+this.s.mode*120,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, two=(s.mode===1);
       var ox=W*0.16, oy=H*0.78, pw=W*0.46, pv=H*0.56;
       function SX(x){ return ox + x*pw; } function SY(y){ return oy - y*pv; }
-      // 결정경계 영역(실제 분류기 출력으로 칠하기)
-      // 단층 퍼셉트론: w·x+b — XOR는 절대 못 가름. 한 직선으로 시도(w1=1,w2=1,b=-0.5 → OR에 가까움).
-      // 2층: XOR = (x1 OR x2) AND NOT(x1 AND x2). sigmoid 뉴런 2개 + 출력.
-      function classifySingle(x1,x2){ return (1*x1 + 1*x2 - 0.5) >= 0 ? 1 : 0; }
+      // 단층 퍼셉트론: 가중치 (cosφ, sinφ), 문턱 b → 직선 하나로 가른다(슬라이더로 돌려 볼 수 있음).
+      // 2층: XOR = (x1 OR x2) AND NOT(x1 AND x2). sigmoid 뉴런 2개 + 출력(가중치는 사람이 정해 넣은 값).
+      var c1=Math.cos(s.phi*Math.PI/180), c2=Math.sin(s.phi*Math.PI/180), bb0=s.b;
+      function classifySingle(x1,x2){ return (c1*x1 + c2*x2 + bb0) >= 0 ? 1 : 0; }
       function classifyTwo(x1,x2){
         var hOR  = sigmoid(20*( x1 + x2 - 0.5));   // OR
         var hAND = sigmoid(20*( x1 + x2 - 1.5));   // AND
@@ -222,7 +231,14 @@
         return y>=0.5?1:0;
       }
       var cls = two?classifyTwo:classifySingle;
-      // 배경 그리드 영역 채우기
+      // 모든 직선(각도 0~359°, 문턱 −1.5~0.5)을 훑어 단층이 맞출 수 있는 최대 개수를 실제로 센다(한 번만)
+      if(s.best==null){ var bestN=0, P=[[0,0],[0,1],[1,0],[1,1]];
+        for(var ga=0; ga<360; ga+=1){ var gc=Math.cos(ga*Math.PI/180), gs=Math.sin(ga*Math.PI/180);
+          for(var gb=-1.5; gb<=0.5001; gb+=0.02){ var okN=0;
+            for(var q=0;q<4;q++){ var pr=(gc*P[q][0]+gs*P[q][1]+gb)>=0?1:0; if(pr===((P[q][0]!==P[q][1])?1:0)) okN++; }
+            if(okN>bestN) bestN=okN; } }
+        s.best=bestN; }
+      // 배경 그리드 영역 채우기(분류기 출력으로 칠함 — 3장의 결정경계와 같은 뜻)
       var step=0.04;
       for(var gx=0; gx<1; gx+=step){ for(var gy=0; gy<1; gy+=step){
         var v=cls(gx+step/2, gy+step/2);
@@ -240,25 +256,31 @@
         ctx.strokeStyle = pred===target?'#fff':RED; ctx.lineWidth = pred===target?1.5:3; ctx.stroke();
         ctx.fillStyle='#0a0f12'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(target, SX(a),SY(b)+5); }
       // 정확도 실측
-      var correct=0; for(k=0;k<4;k++){ var t=(pts[k][0]!==pts[k][1])?1:0; if(cls(pts[k][0],pts[k][1])===t) correct++; }
+      var correct=0; for(k=0;k<4;k++){ var tg=(pts[k][0]!==pts[k][1])?1:0; if(cls(pts[k][0],pts[k][1])===tg) correct++; }
       // 패널
-      var qx=W*0.68, qy=H*0.28;
+      var qx=W*0.68, qy=H*0.22;
       ctx.fillStyle = two?GRN:RED; ctx.font='600 18px sans-serif'; ctx.textAlign='left';
       ctx.fillText(two?'2층 신경망':'단층 퍼셉트론', qx, qy);
       ctx.fillStyle='#dfeef0'; ctx.font='14px sans-serif';
-      ctx.fillText(two?'경계가 휘어 XOR을 가릅니다':'직선 하나로는 XOR 불가', qx, qy+28);
+      ctx.fillText(two?'직선 두 개 사이의 띠가 1 — XOR을 가릅니다':'직선 하나(φ·b로 돌려 보세요)', qx, qy+26);
       ctx.fillStyle = correct===4?GRN:RED; ctx.font='600 16px sans-serif';
-      ctx.fillText('정확히 분류: '+correct+' / 4', qx, qy+58);
+      ctx.fillText('정확히 분류: '+correct+' / 4', qx, qy+54);
+      if(!two){ ctx.fillStyle=GLD; ctx.font='13px sans-serif';
+        ctx.fillText('가능한 모든 직선 중 최대: '+s.best+' / 4', qx, qy+76);
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif';
+        ctx.fillText('이유: (0,0)–(1,1)과 (0,1)–(1,0)을 이은 두', qx, qy+96);
+        ctx.fillText('선분이 한가운데서 교차해 직선이 못 갈라요', qx, qy+112); }
       ctx.fillStyle=DIM; ctx.font='13px sans-serif';
-      ctx.fillText('초록=목표 1 (서로 다름)', qx, qy+90);
-      ctx.fillStyle=PNK; ctx.fillText('분홍=목표 0 (서로 같음)', qx, qy+110);
-      ctx.fillStyle=DIM; ctx.fillText('빨강 테두리 = 잘못 분류한 점', qx, qy+130);
+      ctx.fillText('초록=목표 1 (서로 다름)', qx, qy+(two?84:136));
+      ctx.fillStyle=PNK; ctx.fillText('분홍=목표 0 (서로 같음)', qx, qy+(two?104:154));
+      ctx.fillStyle=DIM; ctx.fillText('빨강 테두리 = 잘못 분류한 점', qx, qy+(two?124:172));
       if(two){ ctx.fillStyle=GLD; ctx.font='12px sans-serif';
-        ctx.fillText('XOR = (OR) AND NOT(AND)', qx, qy+158);
-        ctx.fillText('은닉 뉴런 2개가 OR·AND를 만들고', qx, qy+176);
-        ctx.fillText('출력 뉴런이 둘을 조합합니다', qx, qy+194); }
-      E.tapHint(W/2, H*0.95, '화면 탭 = 단층 ↔ 2층 신경망 전환', true);
-      E.big('XOR 문제 — 깊이가 필요한 이유', '“서로 다르면 1” — 사람에겐 쉬운 이 XOR을 직선 하나로는 절대 가를 수 없습니다(1969년, 단층 퍼셉트론의 한계). 하지만 뉴런을 한 층 더 쌓으면 경계가 휘어 깔끔히 갈립니다. 이 한 칸의 깊이가 신경망 부활의 열쇠였습니다.'); }
+        ctx.fillText('XOR = (OR) AND NOT(AND)', qx, qy+150);
+        ctx.fillText('OR 뉴런: 20(x₁+x₂−0.5)', qx, qy+168);
+        ctx.fillText('AND 뉴런: 20(x₁+x₂−1.5)', qx, qy+186);
+        ctx.fillText('출력: 20(OR−AND−0.5) — 손으로 정한 값', qx, qy+204); }
+      E.tapHint(W/2, H*0.95, '슬라이더로 직선을 돌려 보세요 · 화면 탭 = 단층 ↔ 2층 전환', true);
+      E.big('XOR 문제 — 깊이가 필요한 이유', '“서로 다르면 1” — 사람에겐 쉬운 이 XOR을 직선 하나로는 절대 가를 수 없습니다(1969년, 단층 퍼셉트론의 한계). 하지만 뉴런을 한 층 더 쌓으면 갈립니다. 이 한 칸의 깊이가 신경망 부활의 열쇠였습니다.'); }
   }
 
   ];

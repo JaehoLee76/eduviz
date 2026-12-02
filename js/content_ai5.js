@@ -37,7 +37,7 @@
       a.push([cen[c][0]+noise(c*40+i*1.7)*0.20, cen[c][1]+noise(c*40+i*2.3+7)*0.20]); }
     return a; })();
   // 결정적 초기 중심(데이터 안 점 고정 선택)
-  var KM_INIT=[[0.20,0.55],[0.60,0.40],[0.50,0.62]];
+  var KM_INIT=[[0.20,0.65],[0.25,0.60],[0.55,0.15]];   // 일부러 한쪽에 몰린 시작점 — 수렴까지 여러 번 반복이 필요하다
 
   // ─── 5) PCA용 2D 점 구름(강한 상관 → 뚜렷한 주축) ───
   var PCA=(function(){ var a=[];
@@ -55,10 +55,10 @@
 
   // ══════════ 1. k-NN (지도·게으른 학습): 거리→k최근접→다수결 ══════════
   { id:'ai5_01',
-    enter:function(E){ var self=this; this.s={k:3, qx:0.50, qy:0.50};
+    enter:function(E){ var self=this; this.s={k:3, qx:0.41, qy:0.51};
       E.controls('<div class="ctrl"><label>이웃 수 k</label><input type="range" id="kk" min="1" max="9" step="2" value="3"><output id="kko">3</output>'
-        +'<label style="margin-left:14px">질의점 x</label><input type="range" id="qx" min="5" max="95" step="2" value="50"><output id="qxo">0.50</output>'
-        +'<label style="margin-left:14px">질의점 y</label><input type="range" id="qy" min="5" max="95" step="2" value="50"><output id="qyo">0.50</output></div>');
+        +'<label style="margin-left:14px">질의점 x</label><input type="range" id="qx" min="5" max="95" step="2" value="41"><output id="qxo">0.41</output>'
+        +'<label style="margin-left:14px">질의점 y</label><input type="range" id="qy" min="5" max="95" step="2" value="51"><output id="qyo">0.51</output></div>');
       E.bind('#kk','input',function(e){ self.s.k=+e.target.value; document.getElementById('kko').textContent=e.target.value; E.blip(360,0.05); });
       E.bind('#qx','input',function(e){ self.s.qx=+e.target.value/100; document.getElementById('qxo').textContent=self.s.qx.toFixed(2); E.blip(330,0.04); });
       E.bind('#qy','input',function(e){ self.s.qy=+e.target.value/100; document.getElementById('qyo').textContent=self.s.qy.toFixed(2); E.blip(300,0.04); });
@@ -99,7 +99,7 @@
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('최근접 거리 '+ds[0].d.toFixed(3)+' · k번째 '+rk.toFixed(3), px, py+78);
       ctx.fillStyle=pred?BLU:RED; ctx.font='600 19px sans-serif'; ctx.fillText('→ 예측: 클래스 '+(pred?'B':'A'), px, py+112);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('다수결 ('+Math.max(nA,nB)+' 대 '+Math.min(nA,nB)+')', px, py+134);
-      E.tapHint(W/2, H*0.95, '질의점을 옮기고 k를 바꿔 다수결이 뒤집히는 경계를 찾아보세요', true);
+      E.tapHint(W/2, H*0.95, '처음 위치(두 덩어리 사이)에서 k를 1→9로 바꿔 보세요 — 예측이 뒤집힙니다', true);
       E.big('k-최근접 이웃 (k-NN) — 가까운 이웃에게 묻는다', '학습이랄 게 없습니다. 새 점이 오면 그냥 가장 가까운 k개 이웃을 실제 거리로 찾아 다수결로 라벨을 정합니다. k가 작으면 잡음에 민감하고, 크면 경계가 뭉툭해지죠 — 그 사이를 직접 움직여 보세요.'); }
   },
 
@@ -124,6 +124,16 @@
       var giniL=gini(L0,L1), giniR=gini(R0,R1);
       var giniAfter=(nL/N)*giniL+(nR/N)*giniR;
       var gain=giniP-giniAfter;
+      // 슬라이더 전 구간(0.05~0.95)을 훑어 지니 감소량이 가장 큰 임계값 구간을 찾는다
+      var gMax=-1, tLo=0, tHi=0;
+      for(var tv=5; tv<=95; tv++){ var tt=tv/100, a0=0,a1=0,b0=0,b1=0;
+        for(var q=0;q<N;q++){ var lf=DT[q][0]<tt; if(DT[q][1]===0){ if(lf)a0++; else b0++; } else { if(lf)a1++; else b1++; } }
+        var gg=giniP-((a0+a1)/N*gini(a0,a1)+(b0+b1)/N*gini(b0,b1));
+        if(gg>gMax+1e-9){ gMax=gg; tLo=tt; tHi=tt; } else if(Math.abs(gg-gMax)<=1e-9){ tHi=tt; } }
+      ctx.fillStyle=GLD; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('가장 큰 감소량 '+gMax.toFixed(4)+' — t = '+tLo.toFixed(2)+' ~ '+tHi.toFixed(2)+' 어디에 놓아도 같습니다', ox, H*0.10);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif';
+      ctx.fillText('(그 구간에는 점이 없어 나뉘는 결과가 같기 때문 — 트리는 그 구간의 한가운데인 '+((tLo+tHi)/2).toFixed(3)+'로 정합니다)', ox, H*0.10+20);
       // 1D 점들(라벨 색), y축은 약간 흩뿌려 보기 좋게(결정적)
       for(i=0;i<DT.length;i++){ var px=SX(DT[i][0]), jit=noise(i*5.1)*pv*0.7, py=oy-pv*0.5+jit;
         ctx.fillStyle=DT[i][1]?BLU:RED; ctx.beginPath(); ctx.arc(px,py,5.5,0,7); ctx.fill(); }
@@ -131,7 +141,7 @@
       ctx.strokeStyle=GLD; ctx.lineWidth=2.4; ctx.setLineDash([6,4]);
       ctx.beginPath(); ctx.moveTo(SX(s.thr),oy+8); ctx.lineTo(SX(s.thr),oy-pv-10); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=GLD; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('t='+s.thr.toFixed(2), SX(s.thr), oy-pv-16);
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('x < t', ox+4, oy+26); ctx.textAlign='right'; ctx.fillText('x ≥ t', ox+pw, oy+26);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('x < t', ox+4, oy+20); ctx.textAlign='right'; ctx.fillText('x ≥ t', ox+pw, oy+20);
       // 트리 다이어그램
       var tx=W*0.30, ty=H*0.70, lx=W*0.16, rx=W*0.46, by=H*0.88;
       ctx.strokeStyle=DIM; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(tx,ty+14); ctx.lineTo(lx,by-14); ctx.moveTo(tx,ty+14); ctx.lineTo(rx,by-14); ctx.stroke();
@@ -145,21 +155,21 @@
       node(rx,by,R0,R1,giniR,GRN,'오른쪽('+nR+')');
       // 정보이득 패널
       var px2=W*0.66, py2=H*0.66;
-      ctx.fillStyle='#dfeef0'; ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillText('지니 불순도 · 정보이득', px2, py2);
+      ctx.fillStyle='#dfeef0'; ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillText('지니 불순도 · 감소량', px2, py2);
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('Gini = 1 − Σ pᵢ²  (0=순수)', px2, py2+24);
       ctx.fillStyle=CYA; ctx.fillText('분할 전  G = '+giniP.toFixed(4), px2, py2+50);
       ctx.fillStyle=GRN; ctx.fillText('분할 후  G = '+giniAfter.toFixed(4), px2, py2+72);
       ctx.fillStyle=DIM; ctx.font='13.5px sans-serif'; ctx.fillText('= ('+nL+'/'+N+')·'+giniL.toFixed(3)+' + ('+nR+'/'+N+')·'+giniR.toFixed(3), px2, py2+90);
-      ctx.fillStyle=gain>0.001?GLD:DIM; ctx.font='600 17px sans-serif'; ctx.fillText('정보이득 = '+gain.toFixed(4), px2, py2+122);
-      E.tapHint(W/2, H*0.96, '임계값을 옮겨 정보이득(분할 전−후 불순도)이 최대가 되는 곳을 찾으세요', true);
+      ctx.fillStyle=gain>0.001?GLD:DIM; ctx.font='600 17px sans-serif'; ctx.fillText('감소량(정보이득) = '+gain.toFixed(4), px2, py2+122);
+      E.tapHint(W/2, H*0.96, '임계값을 옮겨 지니 감소량(분할 전−후 불순도)이 최대인 구간을 찾으세요', true);
       E.big('결정트리 — 불순도를 가장 많이 줄이는 질문', '트리는 “x가 t보다 작은가?” 같은 예/아니오 질문으로 데이터를 가릅니다. 좋은 질문이란 양쪽이 한 색으로 깔끔해지는 것 — 지니 불순도를 가장 많이 떨어뜨리는(정보이득 최대) 임계값을 계산해 고릅니다.'); }
   },
 
   // ══════════ 3. SVM — 최대마진 경계, 마진 폭 실측, 서포트벡터 강조 ══════════
   { id:'ai5_03',
-    enter:function(E){ var self=this; this.s={ang:-40, b:0.50};
-      E.controls('<div class="ctrl"><label>경계 기울기 (°)</label><input type="range" id="ag" min="-80" max="-10" step="1" value="-40"><output id="ago">-40°</output>'
-        +'<label style="margin-left:14px">경계 위치 b</label><input type="range" id="bb" min="20" max="80" step="1" value="50"><output id="bbo">0.50</output></div>');
+    enter:function(E){ var self=this; this.s={ang:45, b:0.30};
+      E.controls('<div class="ctrl"><label>경계선 각도 (°, x축 기준)</label><input type="range" id="ag" min="20" max="120" step="1" value="45"><output id="ago">45°</output>'
+        +'<label style="margin-left:14px">경계 위치 b</label><input type="range" id="bb" min="20" max="80" step="1" value="30"><output id="bbo">0.30</output></div>');
       E.bind('#ag','input',function(e){ self.s.ang=+e.target.value; document.getElementById('ago').textContent=e.target.value+'°'; E.blip(350,0.05); });
       E.bind('#bb','input',function(e){ self.s.b=+e.target.value/100; document.getElementById('bbo').textContent=self.s.b.toFixed(2); E.blip(320,0.05); });
       E.setOn([]); },
@@ -168,7 +178,8 @@
       function SX(x){ return ox+x*pw; } function SY(y){ return oy - y*pv; }
       axes(E,ox,oy,pw,pv);
       // 경계직선: 법선 n=(cosθ, sinθ), 직선 n·p = c. 위치 b로 c 결정.
-      var th=s.ang*Math.PI/180, nx=Math.cos(th+Math.PI/2), ny=Math.sin(th+Math.PI/2);
+      // 경계선이 x축과 이루는 각 = s.ang (법선은 그 선에 수직, +1 클래스 쪽을 향함)
+      var th=(s.ang-180)*Math.PI/180, nx=Math.cos(th+Math.PI/2), ny=Math.sin(th+Math.PI/2);
       // 정규화
       var nl=Math.hypot(nx,ny); nx/=nl; ny/=nl;
       var c = nx*s.b + ny*0.5;  // 점 (b,0.5)를 지나도록
@@ -177,11 +188,19 @@
       for(var i=0;i<SVM.length;i++){ var d=nx*SVM[i][0]+ny*SVM[i][1]-c;
         if(SVM[i][2]>0){ if(Math.abs(d)<pos){ pos=Math.abs(d); svPos=i; } }
         else { if(Math.abs(d)<neg){ neg=Math.abs(d); svNeg=i; } } }
-      // 마진 = 양쪽에서 가장 가까운 점까지 거리의 합(경계가 그 사이일 때) — 여기선 min 두개 합
-      var margin = pos+neg;
+      // 마진 폭 = 경계를 가운데 두고 양쪽이 같은 폭으로 벌어진 띠가 가장 가까운 점에 닿을 때의 전체 폭 = 2 × (더 가까운 점까지의 거리)
+      var margin = 2*Math.min(pos,neg);
       // 모든 점이 올바른 쪽인지(분리 성공) 확인: +1은 d>0, -1은 d<0
       var sep=true; for(i=0;i<SVM.length;i++){ var d2=nx*SVM[i][0]+ny*SVM[i][1]-c;
         if(SVM[i][2]>0 && d2<0) sep=false; if(SVM[i][2]<0 && d2>0) sep=false; }
+      // 이 데이터에서 가능한 최대 마진 — 각도·위치를 촘촘히 훑어 실제로 찾는다(한 번만)
+      if(!s.opt){ var oo={m:0,a:0,b:0};
+        for(var ga=20; ga<=120; ga+=0.5){ var gt=(ga-180)*Math.PI/180, gnx=Math.cos(gt+Math.PI/2), gny=Math.sin(gt+Math.PI/2);
+          for(var gb=0.2; gb<=0.8; gb+=0.005){ var gc=gnx*gb+gny*0.5, gp=1e9, gn=1e9, gs=true;
+            for(var q=0;q<SVM.length;q++){ var gd=gnx*SVM[q][0]+gny*SVM[q][1]-gc;
+              if(SVM[q][2]>0){ if(gd<0){gs=false;break;} if(gd<gp)gp=gd; } else { if(gd>0){gs=false;break;} if(-gd<gn)gn=-gd; } }
+            if(gs && 2*Math.min(gp,gn)>oo.m) oo={m:2*Math.min(gp,gn), a:ga, b:gb}; } }
+        s.opt=oo; }
       // 경계선 그리기(직선 n·p=c → 두 끝점)
       function lineAt(){ // 직선상의 두 점: 방향 t=(-ny,nx)
         var px0=s.b, py0=0.5; // 경계 위 한 점
@@ -202,20 +221,21 @@
       // 패널
       var px=W*0.72, py=H*0.26;
       ctx.fillStyle='#dfeef0'; ctx.font='600 16px sans-serif'; ctx.textAlign='left'; ctx.fillText('최대마진 경계', px, py);
-      ctx.fillStyle=sep?GRN:RED; ctx.font='14px sans-serif'; ctx.fillText(sep?'✔ 두 클래스 분리 성공':'✘ 분리 실패(섞임)', px, py+28);
-      ctx.fillStyle=BLU; ctx.font='13px sans-serif'; ctx.fillText('+1 서포트벡터 거리: '+pos.toFixed(3), px, py+54);
-      ctx.fillStyle=RED; ctx.fillText('−1 서포트벡터 거리: '+neg.toFixed(3), px, py+74);
-      ctx.fillStyle=sep?GLD:DIM; ctx.font='600 18px sans-serif'; ctx.fillText('마진 폭 = '+margin.toFixed(3), px, py+106);
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('노란 테두리 = 서포트벡터', px, py+130);
-      ctx.fillText('마진을 최대로 만들수록 좋은 경계', px, py+148);
-      E.tapHint(W/2, H*0.95, '기울기·위치를 조절해 마진 폭을 최대로 — 그게 SVM이 찾는 경계입니다', true);
+      ctx.fillStyle=sep?GRN:RED; ctx.font='14px sans-serif'; ctx.fillText(sep?'✔ 두 클래스 분리 성공':'✘ 분리 실패 — 마진을 말할 수 없음', px, py+28);
+      ctx.fillStyle=BLU; ctx.font='13px sans-serif'; ctx.fillText('+1 쪽 가장 가까운 점까지: '+pos.toFixed(3), px, py+54);
+      ctx.fillStyle=RED; ctx.fillText('−1 쪽 가장 가까운 점까지: '+neg.toFixed(3), px, py+74);
+      ctx.fillStyle=sep?GLD:DIM; ctx.font='600 17px sans-serif'; ctx.fillText(sep?'마진 폭 = 2×'+Math.min(pos,neg).toFixed(3)+' = '+margin.toFixed(3):'마진 폭: 해당 없음', px, py+104);
+      ctx.fillStyle=GRN; ctx.font='13px sans-serif'; ctx.fillText('이 데이터의 최대 마진 = '+s.opt.m.toFixed(3), px, py+128);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('(각도 '+s.opt.a.toFixed(0)+'°, b = '+s.opt.b.toFixed(2)+' 에서 — 두 거리가 같아집니다)', px, py+148);
+      ctx.fillText('노란 테두리 = 서포트벡터', px, py+168);
+      E.tapHint(W/2, H*0.95, '각도·위치를 조절해 마진 폭을 최대로 — 그게 SVM이 찾는 경계입니다', true);
       E.big('SVM — 가장 넓은 길을 내는 경계', '수많은 분리 직선 중 SVM은 두 진영에서 가장 가까운 점(서포트벡터)까지의 거리, 즉 마진이 가장 넓은 하나를 고릅니다. 넓은 안전지대를 둘수록 새 점에 강하죠. 직접 돌려 마진을 넓혀 보세요.'); }
   },
 
   // ══════════ 4. k-means — 반복(할당+중심갱신)을 실제로 수행 ══════════
   { id:'ai5_04',
     enter:function(E){ var self=this; this.s={iter:0, K:3};
-      E.controls('<div class="ctrl"><label>반복 횟수</label><input type="range" id="it" min="0" max="8" step="1" value="0"><output id="ito">0</output>'
+      E.controls('<div class="ctrl"><label>반복 횟수</label><input type="range" id="it" min="0" max="6" step="1" value="0"><output id="ito">0</output>'
         +'<label style="margin-left:14px">군집 수 K</label><input type="range" id="kk" min="2" max="3" step="1" value="3"><output id="kko">3</output></div>');
       E.bind('#it','input',function(e){ self.s.iter=+e.target.value; document.getElementById('ito').textContent=e.target.value; E.blip(340,0.05); });
       E.bind('#kk','input',function(e){ self.s.K=+e.target.value; document.getElementById('kko').textContent=e.target.value; E.blip(360,0.05); });
@@ -228,25 +248,22 @@
       // 결정적 초기 중심 K개
       var cen=[]; for(var c=0;c<s.K;c++) cen.push([KM_INIT[c][0],KM_INIT[c][1]]);
       var assign=new Array(KM.length).fill(0);
-      var inertia=0;
+      var inertia=0, prevInertia=-1;
+      // 현재 중심 기준 할당·관성 계산
+      function assignAll(){ var inr=0; for(var i=0;i<KM.length;i++){ var best2=0, bd2=1e9;
+          for(var c=0;c<s.K;c++){ var ddx=KM[i][0]-cen[c][0], ddy=KM[i][1]-cen[c][1], dd=ddx*ddx+ddy*ddy;
+            if(dd<bd2){ bd2=dd; best2=c; } } assign[i]=best2; inr+=bd2; } return inr; }
       // s.iter번 (할당→중심갱신) 반복 — 매번 실제 계산
       for(var it=0; it<s.iter; it++){
-        // 할당: 각 점을 가장 가까운 중심으로
-        for(var i=0;i<KM.length;i++){ var best=0, bd=1e9;
-          for(c=0;c<s.K;c++){ var dx=KM[i][0]-cen[c][0], dy=KM[i][1]-cen[c][1], d=dx*dx+dy*dy;
-            if(d<bd){ bd=d; best=c; } } assign[i]=best; }
-        // 중심갱신: 각 군집 점들의 평균
+        var inrNow=assignAll(); if(it===s.iter-1) prevInertia=inrNow;
         var sx=new Array(s.K).fill(0), sy=new Array(s.K).fill(0), cnt=new Array(s.K).fill(0);
-        for(i=0;i<KM.length;i++){ var a=assign[i]; sx[a]+=KM[i][0]; sy[a]+=KM[i][1]; cnt[a]++; }
+        for(var i=0;i<KM.length;i++){ var a=assign[i]; sx[a]+=KM[i][0]; sy[a]+=KM[i][1]; cnt[a]++; }
         for(c=0;c<s.K;c++){ if(cnt[c]>0){ cen[c][0]=sx[c]/cnt[c]; cen[c][1]=sy[c]/cnt[c]; } }
       }
-      // 최종 할당(현재 중심 기준)으로 색칠 + 관성(inertia) 실측
-      for(i=0;i<KM.length;i++){ var best2=0, bd2=1e9;
-        for(c=0;c<s.K;c++){ var ddx=KM[i][0]-cen[c][0], ddy=KM[i][1]-cen[c][1], dd=ddx*ddx+ddy*ddy;
-          if(dd<bd2){ bd2=dd; best2=c; } } assign[i]=best2; inertia+=bd2; }
+      inertia=assignAll();
       // 점 그리기(군집 색) + 중심 연결선
-      for(i=0;i<KM.length;i++){ var col=(s.iter>0)?COL[assign[i]]:DIM;
-        if(s.iter>0){ ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=1;
+      for(i=0;i<KM.length;i++){ var col=COL[assign[i]];
+        { ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=1;
           ctx.beginPath(); ctx.moveTo(SX(KM[i][0]),SY(KM[i][1])); ctx.lineTo(SX(cen[assign[i]][0]),SY(cen[assign[i]][1])); ctx.stroke(); }
         ctx.fillStyle=col; ctx.beginPath(); ctx.arc(SX(KM[i][0]),SY(KM[i][1]),5.5,0,7); ctx.fill(); }
       // 중심(별표)
@@ -258,15 +275,15 @@
       // 패널
       var px=W*0.72, py=H*0.26;
       ctx.fillStyle='#dfeef0'; ctx.font='600 16px sans-serif'; ctx.textAlign='left'; ctx.fillText('k-평균 군집 (K='+s.K+')', px, py);
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('반복 '+s.iter+'회 수행', px, py+28);
-      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('① 가장 가까운 중심에 할당', px, py+54);
-      ctx.fillStyle=DIM; ctx.fillText('② 중심 = 군집 점들의 평균', px, py+74);
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText(s.iter===0?'반복 0회 — 처음 중심 기준 할당':'반복 '+s.iter+'회 수행', px, py+28);
+      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('1) 가장 가까운 중심에 할당', px, py+54);
+      ctx.fillStyle=DIM; ctx.fillText('2) 중심 = 군집 점들의 평균', px, py+74);
       var cnt3=new Array(s.K).fill(0); for(i=0;i<KM.length;i++) cnt3[assign[i]]++;
       for(c=0;c<s.K;c++){ ctx.fillStyle=COL[c]; ctx.font='13px sans-serif'; ctx.fillText('군집 '+(c+1)+': '+cnt3[c]+'개', px, py+102+c*20); }
       ctx.fillStyle=CYA; ctx.font='600 16px sans-serif'; ctx.fillText('관성(거리²합) = '+inertia.toFixed(3), px, py+102+s.K*20+14);
-      ctx.fillStyle=DIM; ctx.font='13.5px sans-serif'; ctx.fillText('반복할수록 관성↓ → 수렴', px, py+102+s.K*20+34);
-      E.tapHint(W/2, H*0.95, '반복 횟수를 0→8로 올리며 중심이 데이터 한가운데로 수렴하는 걸 보세요', true);
-      E.big('k-평균 군집 (비지도) — 할당과 갱신의 반복', '라벨이 없습니다. K개 중심을 두고 ①각 점을 가장 가까운 중심에 배정 ②중심을 그 군집의 평균으로 이동 — 이 두 단계를 번갈아 반복하면 중심이 데이터 덩어리 한가운데로 빨려듭니다. 관성(군집 내 거리 제곱합)이 줄어드는 게 수렴의 증거죠.'); }
+      ctx.fillStyle=(s.iter>0&&Math.abs(prevInertia-inertia)<1e-9)?GRN:DIM; ctx.font='13.5px sans-serif'; ctx.fillText((s.iter>0&&Math.abs(prevInertia-inertia)<1e-9)?'직전 반복과 같음 → 수렴':(s.iter>0?'직전보다 '+(prevInertia-inertia).toFixed(3)+' 감소':'반복할수록 관성이 줄어듭니다'), px, py+102+s.K*20+34);
+      E.tapHint(W/2, H*0.95, '반복 횟수를 0→6으로 올리며 중심이 덩어리 한가운데로 옮겨 가는 걸 보세요 (K=2도 해 보세요)', true);
+      E.big('k-평균 군집 (비지도) — 할당과 갱신의 반복', '라벨이 없습니다. K개 중심을 두고 1) 각 점을 가장 가까운 중심에 배정 2) 중심을 그 군집의 평균으로 이동 — 이 두 단계를 번갈아 반복하면 중심이 데이터 덩어리 한가운데로 빨려듭니다. 관성(군집 내 거리 제곱합)이 줄어드는 게 수렴의 증거죠.'); }
   },
 
   // ══════════ 5. PCA — 공분산 고유벡터(주성분) 실계산 + 1축 투영 ══════════
@@ -317,8 +334,8 @@
       var px=W*0.72, py=H*0.26;
       ctx.fillStyle='#dfeef0'; ctx.font='600 16px sans-serif'; ctx.fillText('주성분 분석 (PCA)', px, py);
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('공분산 행렬 Σ:', px, py+26);
-      ctx.fillStyle=BLU; ctx.font='12px monospace'; ctx.fillText('['+a.toFixed(3)+'  '+b.toFixed(3)+']', px, py+46);
-      ctx.fillText('['+b.toFixed(3)+'  '+d.toFixed(3)+']', px, py+62);
+      ctx.fillStyle=BLU; ctx.font='12px monospace'; ctx.fillText('['+a.toFixed(3)+'  '+b.toFixed(3)+'] ← x분산·공분산', px, py+46);
+      ctx.fillText('['+b.toFixed(3)+'  '+d.toFixed(3)+'] ← 공분산·y분산', px, py+62);
       ctx.fillStyle=GLD; ctx.font='13px sans-serif'; ctx.fillText('고유값 λ₁='+l1.toFixed(4), px, py+88);
       ctx.fillStyle=DIM; ctx.fillText('         λ₂='+l2.toFixed(4), px, py+106);
       ctx.fillStyle=GLD; ctx.font='12px sans-serif'; ctx.fillText('PC1 방향 ('+ex.toFixed(2)+', '+ey.toFixed(2)+')', px, py+128);
