@@ -45,14 +45,14 @@
       var n = 7;                    // cin >> n 로 읽었다고 가정한 입력
       var sq = n*n;                 // 프로그램이 출력할 값
       var code=[
-        {t:'#include <iostream>', hl:'<iostream>'},
-        {t:'int main() {', dim:true},
+        {t:'#include <iostream>   // 입출력 도구', hl:'<iostream>'},
+        {t:'int main() {         // 실행 시작', dim:true},
         {t:'    int n;', dim:true},
         {t:'    std::cin >> n;      // 입력 받기', hl:'std::cin'},
         {t:'    std::cout << "n^2 = "', hl:'std::cout'},
         {t:'             << n * n', hl:'n * n'},
         {t:'             << std::endl;', hl:'std::endl'},
-        {t:'    return 0;', dim:true},
+        {t:'    return 0;           // 정상 종료', dim:true},
         {t:'}', dim:true}
       ];
       // 줄커서: 입력 → cout 시작 → 값 삽입 → endl(줄바꿈/flush)
@@ -64,7 +64,7 @@
       ctx.textAlign='left'; ctx.textBaseline='alphabetic';
       // ── ① 키보드 입력 (cin >>) ──
       var y1=H*0.16;
-      ctx.fillStyle=CPD; ctx.font='600 14px sans-serif'; ctx.fillText('① 키보드 입력 (cin >>)', RX, y1);
+      ctx.fillStyle=CPD; ctx.font='600 14px sans-serif'; ctx.fillText('① 키보드 입력 (7 을 쳤다고 가정)', RX, y1);
       var chY=y1+12;
       chip(ctx, RX, chY, 46, 26, GLD, ''+n, 14);
       ctx.strokeStyle='rgba(255,211,122,0.7)'; ctx.lineWidth=1.6;
@@ -103,7 +103,7 @@
 
       // C 대비 각주 — 코드패널 아래 좌측(패널 침범·하단 잘림 방지)
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      var footY=Math.min(H*0.93, Math.max(codeBot+22, conY+66));
+      var footY=Math.min(H*0.93, codeBot+22);
       ctx.fillText('C의  printf("n^2 = %d\\n", n*n);  →  C++은 << 로 이어붙입니다.', W*0.05, footY);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (입력 → 출력 조립 → endl)', true);
@@ -124,7 +124,7 @@
       // 호출 케이스 (인자 타입 목록) — 실제 값과 결과를 계산
       var calls=[
         {txt:'add(3, 4)',        types:['int','int'],       vals:[3,4],      res:7},
-        {txt:'add(2.5, 1.5)',    types:['double','double'], vals:[2.5,1.5],  res:4.0},
+        {txt:'add(2.5, 1.5)',    types:['double','double'], vals:[2.5,1.5],  res:2.5+1.5},
         {txt:'add(1, 2, 3)',     types:['int','int','int'], vals:[1,2,3],    res:6}
       ];
       // 오버로드 선택 규칙: 인자 개수·타입이 정확히 일치하는 시그니처
@@ -133,15 +133,18 @@
       var call=calls[s.step], sel=pick(call.types);
 
       var code=[
-        {t:'int    add(int a, int b)         { return a+b; }', hl:'int'},
-        {t:'double add(double a, double b)   { return a+b; }', hl:'double'},
-        {t:'int    add(int a,int b,int c)    { return a+b+c; }', hl:'int'},
-        {t:'', dim:true},
-        {t:'add(3, 4);        // ?', dim:true},
-        {t:'add(2.5, 1.5);    // ?', dim:true},
-        {t:'add(1, 2, 3);     // ?', dim:true}
+        {t:'#include <iostream>', dim:true},
+        {t:'using namespace std;', dim:true},
+        {t:'int    add(int a, int b)       { return a+b; }', hl:'int'},
+        {t:'double add(double a, double b) { return a+b; }', hl:'double'},
+        {t:'int    add(int a,int b,int c)  { return a+b+c; }', hl:'int'},
+        {t:'int main() {', dim:true},
+        {t:'  cout << add(3, 4) << endl;', hl:'add(3, 4)'},
+        {t:'  cout << add(2.5, 1.5) << endl;', hl:'add(2.5, 1.5)'},
+        {t:'  cout << add(1, 2, 3) << endl;', hl:'add(1, 2, 3)'},
+        {t:'}', dim:true}
       ];
-      var act=[4,5,6][s.step];
+      var act=[6,7,8][s.step];
       var codeBot=codePanel(E, W*0.04, H*0.15, W*0.50, code, 'overload.cpp', act);
 
       // 우측: 호출 → 후보 → 선택된 함수 하이라이트 (x∈[W*0.54,W*0.97], 위에서부터 조밀하게)
@@ -169,11 +172,12 @@
       ctx.textAlign='left'; ctx.fillStyle='#e7ecda'; ctx.font='14px sans-serif';
       ctx.fillText('실행 결과: ', bx, ry);
       ctx.fillStyle=GRN; ctx.font='700 20px ui-monospace,Menlo,monospace';
-      ctx.fillText(call.txt.replace(/\)$/,')') + ' = ' + (Number.isInteger(call.res)? call.res : call.res.toFixed(1)), bx+92, ry);
+      ctx.fillText(call.txt + ' → ' + call.res, bx+92, ry);   // cout 은 4.0 이 아니라 4 로 찍는다(소수부가 0 이면 생략)
+      if(call.types[0]==='double'){ ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('double 값 4.0 도 cout 은 소수부가 0 이면 4 로 찍습니다.', bx, ry+20); }
 
       // 각주 — 코드패널 아래 좌측(패널 침범·하단 잘림 방지)
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      var footY=Math.min(H*0.93, Math.max(codeBot+22, ry+8));
+      var footY=Math.min(H*0.93, Math.max(codeBot+22, ry+34));
       ctx.fillText('이름은 같아도 매개변수(개수·타입)가 다르면 다른 함수 — 컴파일러가 최적 후보를 고릅니다.', W*0.05, footY);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 호출 (int,int → double,double → 3개)', true);
@@ -198,10 +202,11 @@
         {t:'int box(int w, int h = 1, int d = 1) {', hl:'= 1'},
         {t:'    return w * h * d;', hl:'w * h * d'},
         {t:'}', dim:true},
-        {t:'', dim:true},
-        {t:'box(3);        // h,d 생략', dim:true},
-        {t:'box(3, 4);     // d 생략', dim:true},
-        {t:'box(3, 4, 2);  // 모두 지정', dim:true}
+        {t:'int main() {', dim:true},
+        {t:'    box(3);        // h,d 생략', dim:true},
+        {t:'    box(3, 4);     // d 생략', dim:true},
+        {t:'    box(3, 4, 2);  // 모두 지정', dim:true},
+        {t:'}', dim:true}
       ];
       var act=[4,5,6][s.step];
       var codeBot=codePanel(E, W*0.04, H*0.15, W*0.50, code, 'default_args.cpp', act);
@@ -246,76 +251,80 @@
   // ══════════ 4. inline 함수 ══════════
   { id:'cpp1_04',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(340+this.s.step*100,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(340+this.s.step*80,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'#define SQ(x) ((x)*(x))   // 매크로', hl:'#define'},
+        {t:'#define BAD(x) x*x         // 괄호 없는 매크로', hl:'#define'},
+        {t:'#define SQ(x)  ((x)*(x))   // 괄호 있는 매크로', hl:'#define'},
         {t:'inline int sq(int x){ return x*x; }', hl:'inline'},
-        {t:'', dim:true},
-        {t:'int a = sq(4);        // 안전', hl:'sq(4)'},
-        {t:'int b = SQ(2 + 1);    // 매크로 함정', hl:'SQ(2 + 1)'},
-        {t:'int c = SQ(++n);      // 부작용 두 번!', hl:'SQ(++n)'}
+        {t:'int main() {', dim:true},
+        {t:'    int n = 5;', dim:true},
+        {t:'    int a = sq(4);        // 안전', hl:'sq(4)'},
+        {t:'    int b = BAD(2 + 1);   // 매크로 함정', hl:'BAD(2 + 1)'},
+        {t:'    int c = SQ(2 + 1);    // 괄호가 막아 줌', hl:'SQ(2 + 1)'},
+        {t:'    int d = SQ(++n);      // 정의되지 않은 동작', hl:'SQ(++n)'},
+        {t:'}', dim:true}
       ];
-      var act=[3,4,5][s.step];
+      var act=[5,6,7,8][s.step];
       var codeBot=codePanel(E, W*0.04, H*0.16, W*0.50, code, 'inline.cpp', act);
 
       var bx=W*0.58, cy=Math.max(H*0.09,18);
       ctx.textAlign='left';
       if(s.step===0){
         // inline 함수 호출 → 호출부에 코드가 펼쳐짐(인라인화)
+        var a16=4*4;
         ctx.fillStyle=CPD; ctx.font='600 15px sans-serif'; ctx.fillText('inline int sq(int x){ return x*x; }', bx, cy);
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('int a = sq(4);  →  컴파일러가 호출을 본문으로 펼침', bx, cy+26);
-        // 화살표 & 펼쳐진 형태
         chip(ctx, bx, cy+44, 120, 30, CPB, 'sq(4)', 14);
         ctx.strokeStyle='rgba(90,180,232,0.6)'; ctx.lineWidth=1.6;
         ctx.beginPath(); ctx.moveTo(bx+130,cy+59); ctx.lineTo(bx+186,cy+59); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(bx+186,cy+59); ctx.lineTo(bx+178,cy+54); ctx.lineTo(bx+178,cy+64); ctx.closePath(); ctx.fillStyle='rgba(90,180,232,0.6)'; ctx.fill();
         chip(ctx, bx+196, cy+44, 130, 30, GRN, '4 * 4', 15);
         ctx.fillStyle=GRN; ctx.font='700 22px ui-monospace,Menlo,monospace';
-        ctx.fillText('a = 16', bx, cy+120);   // 실계산 4*4
+        ctx.fillText('a = '+a16, bx, cy+120);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
         ctx.fillText('함수 호출 비용 없이 그 자리에 코드가 심어집니다 — 매크로만큼 빠르되', bx, cy+150);
-        ctx.fillText('타입 검사·괄호를 컴파일러가 지켜 줍니다(안전).', bx, cy+170);
+        ctx.fillText('타입 검사를 컴파일러가 해 줍니다(안전).', bx, cy+170);
       } else if(s.step===1){
-        // SQ(2+1) 매크로 함정: 괄호 없으면 2+1*2+1
-        ctx.fillStyle=PNK; ctx.font='600 15px sans-serif'; ctx.fillText('매크로는 "텍스트 그대로" 치환합니다', bx, cy);
-        ctx.fillStyle=DIM; ctx.font='13px ui-monospace,Menlo,monospace';
-        ctx.fillText('#define SQ(x) ((x)*(x))', bx, cy+26);
-        // 이 경우 괄호가 있어 안전 → 하지만 흔한 실수 버전 대비
-        // 여기선 괄호 없는 버전과 대비 (교육적)
-        ctx.fillStyle='#e7ecda'; ctx.font='13px ui-monospace,Menlo,monospace';
-        ctx.fillText('괄호 있는 매크로:  SQ(2+1) → ((2+1)*(2+1)) = ' + ((2+1)*(2+1)), bx, cy+56);
-        ctx.fillStyle=RED;
-        ctx.fillText('괄호 뺀 매크로 #define SQ(x) x*x :', bx, cy+90);
-        ctx.fillText('   SQ(2+1) → 2+1*1+1... 이 아니라 2+1*2+1 = ' + (2+1*2+1), bx, cy+114); // 실계산=5
-        ctx.fillStyle=GRN; ctx.font='13px ui-monospace,Menlo,monospace';
-        ctx.fillText('inline sq(2+1) → 항상 3*3 = ' + ((2+1)*(2+1)), bx, cy+148);  // 9
+        // 매크로는 글자 그대로 바꿔 넣는다 — 괄호 없는 BAD(2+1) 는 2+1*2+1
+        var bad=2+1*2+1;
+        ctx.fillStyle=PNK; ctx.font='600 15px sans-serif'; ctx.fillText('매크로는 “글자 그대로” 바꿔 넣습니다', bx, cy);
+        ctx.fillStyle=RED; ctx.font='13px ui-monospace,Menlo,monospace';
+        ctx.fillText('BAD(2+1) → 2+1*2+1', bx, cy+34);
+        ctx.fillText('곱셈이 먼저라 2 + 2 + 1 = '+bad+'   (기대한 9 가 아님)', bx, cy+58);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('inline 함수는 인자를 먼저 계산한 값(3)을 넘기므로 이런 함정이 없습니다.', bx, cy+178);
+        ctx.fillText('괄호를 빠뜨린 매크로는 이렇게 계산 순서가 어긋납니다.', bx, cy+92);
+      } else if(s.step===2){
+        // 괄호를 다 붙인 SQ 는 순서 문제를 막고, inline 함수는 인자를 먼저 계산한다
+        var good=(2+1)*(2+1);
+        ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.fillText('괄호를 붙이면 순서 문제는 사라집니다', bx, cy);
+        ctx.fillStyle='#e7ecda'; ctx.font='13px ui-monospace,Menlo,monospace';
+        ctx.fillText('SQ(2+1)  → ((2+1)*(2+1)) = '+good, bx, cy+34);
+        ctx.fillStyle=GRN;
+        ctx.fillText('sq(2+1)  → 인자 3 을 먼저 계산 → 3*3 = '+(3*3), bx, cy+60);
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif';
+        ctx.fillText('괄호를 다 붙여야 안전한데, inline 함수는 괄호를 신경 쓸 필요 없이', bx, cy+94);
+        ctx.fillText('인자를 먼저 계산합니다.', bx, cy+112);
       } else {
-        // SQ(++n) 부작용: 매크로는 ++n을 두 번 씀
-        var n0=5;
-        // 매크로 ((++n)*(++n)) : n=5→6→7, 결과 6*7=42, n=7
-        var mMul = 6*7, mN=7;
-        // inline sq(++n): ++n 한 번 → n=6, 6*6=36
-        var iMul = 6*6, iN=6;
-        ctx.fillStyle=RED; ctx.font='600 15px sans-serif'; ctx.fillText('매크로 SQ(++n) — n이 두 번 증가!', bx, cy);
+        // SQ(++n): 한 식에서 n 을 두 번 바꿈 → 정의되지 않은 동작. 반면 inline sq(++n) 은 분명하다.
+        var n0=5, iN=n0+1, iMul=iN*iN;
+        ctx.fillStyle=RED; ctx.font='600 15px sans-serif'; ctx.fillText('매크로 SQ(++n) — n 을 두 번 증가시키는 식', bx, cy);
         ctx.fillStyle=DIM; ctx.font='13px ui-monospace,Menlo,monospace';
         ctx.fillText('n = '+n0+' 에서 시작', bx, cy+26);
-        ctx.fillStyle=PNK; ctx.font='13px ui-monospace,Menlo,monospace';
-        ctx.fillText('SQ(++n) → ((++n)*(++n)) = 6 * 7 = '+mMul+',  n = '+mN, bx, cy+56);
-        ctx.fillStyle=GRN;
-        ctx.fillText('sq(++n)  → ++n 한 번 → sq(6) = 6 * 6 = '+iMul+',  n = '+iN, bx, cy+90);
-        // 비교 막대
-        var byv=cy+120;
-        ctx.fillStyle=PNK; roundRect(ctx,bx,byv,200,30,6); ctx.fill(); ctx.fillStyle='#10131a'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('매크로: '+mMul+' (n='+mN+') 버그', bx+100, byv+20);
-        ctx.fillStyle=GRN; roundRect(ctx,bx,byv+40,200,30,6); ctx.fill(); ctx.fillStyle='#10131a'; ctx.fillText('inline: '+iMul+' (n='+iN+') 정상', bx+100, byv+60);
-        ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('inline은 진짜 함수라 인자를 딱 한 번 계산합니다 — 부작용 안전.', bx, byv+96);
+        ctx.fillStyle=PNK;
+        ctx.fillText('SQ(++n) → ((++n)*(++n))', bx, cy+56);
+        ctx.font='12px sans-serif';
+        ctx.fillText('한 식에서 n 을 두 번 바꾸므로 결과가 정해져 있지 않습니다', bx, cy+78);
+        ctx.fillText('(정의되지 않은 동작). 컴파일러에 따라 42 가 나오기도 하지만', bx, cy+96);
+        ctx.fillText('그 값에 기대면 안 됩니다.', bx, cy+114);
+        ctx.fillStyle=GRN; ctx.font='13px ui-monospace,Menlo,monospace';
+        ctx.fillText('sq(++n)  → ++n 한 번 → sq('+iN+') = '+iN+' * '+iN+' = '+iMul+',  n = '+iN, bx, cy+146);
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif';
+        ctx.fillText('inline 은 진짜 함수라 인자를 딱 한 번 계산합니다 — 결과가 분명합니다.', bx, cy+170);
       }
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (인라인화 → 괄호 함정 → 부작용)', true);
-      E.big('inline 함수 — 매크로의 속도, 함수의 안전', '자주 부르는 짧은 함수는 호출 비용이 아깝습니다. C 시절엔 #define 매크로로 그 자리에 코드를 심어 속도를 얻었지만, 매크로는 "글자 그대로" 치환하는 탓에 SQ(2+1)이 2+1*2+1로 어긋나거나, SQ(++n)에서 n이 두 번 증가하는 함정이 있었죠. inline 함수는 컴파일러에게 "이 호출은 본문으로 펼쳐 넣어 줘"라고 부탁하는 것 — 매크로만큼 빠르되, 진짜 함수라 타입을 검사하고 인자를 딱 한 번만 계산합니다. C++에서 매크로 대신 inline을 쓰는 이유입니다.'); }
+      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (인라인화 → 괄호 함정 → 괄호 해결 → 부작용)', true);
+      E.big('inline 함수 — 매크로의 속도, 함수의 안전', '자주 부르는 짧은 함수는 호출 비용이 아깝습니다. C 시절엔 #define 매크로로 그 자리에 코드를 심어 속도를 얻었지만, 매크로는 글자 그대로 바꿔 넣는 탓에 괄호를 빠뜨리면 계산 순서가 어긋나고, SQ(++n)처럼 같은 인자를 두 번 쓰는 식은 정의되지 않은 동작이 됩니다. inline 함수는 컴파일러에게 이 호출을 본문으로 펼쳐 넣어 달라고 부탁하는 것 — 매크로만큼 빠르되, 진짜 함수라 타입을 검사하고 인자를 딱 한 번만 계산합니다.'); }
   },
 
   // ══════════ 5. namespace ══════════
@@ -336,10 +345,11 @@
         {t:'namespace phys {', hl:'namespace'},
         {t:'    const double pi = 3.14159265;', hl:'pi'},
         {t:'}', dim:true},
-        {t:'', dim:true},
-        {t:'geo::pi;            geo::area(2);', hl:'geo::'},
-        {t:'phys::pi;', hl:'phys::'},
-        {t:'using namespace geo;  area(2);', hl:'using namespace'}
+        {t:'int main() {', dim:true},
+        {t:'    double a = geo::pi, b = geo::area(2);', hl:'geo::'},
+        {t:'    double c = phys::pi;', hl:'phys::'},
+        {t:'    using namespace geo;  double d = area(2);', hl:'using namespace'},
+        {t:'}', dim:true}
       ];
       var act=[8,9,10][s.step];
       var codeBot=codePanel(E, W*0.04, H*0.12, W*0.48, code, 'namespace.cpp', act);
@@ -370,7 +380,7 @@
         ctx.fillStyle=CPB; ctx.fillText('geo::pi  = '+GEO_PI, bx, ry+26);
         ctx.fillStyle=GLD; ctx.fillText('phys::pi = '+PHY_PI, bx, ry+50);
         ctx.fillStyle=PNK; ctx.font='12px sans-serif'; ctx.fillText('같은 이름 pi 지만 값이 다릅니다 — 이름공간이 충돌을 막아 줍니다.', bx, ry+78);
-        ctx.fillStyle=RED; ctx.fillText('그냥 pi 라고만 쓰면? → 모호(ambiguous) 컴파일 오류.', bx, ry+98);
+        ctx.fillStyle=RED; ctx.fillText('그냥 pi 라고만 쓰면? → ‘선언되지 않은 이름’ 컴파일 오류.', bx, ry+98);
       } else {
         ctx.fillStyle=GRN; ctx.fillText('using namespace geo;', bx, ry+26);
         ctx.fillStyle='#e7ecda'; ctx.fillText('이제 area(2) = '+geoArea.toFixed(5)+' — geo:: 생략 가능', bx, ry+50);
