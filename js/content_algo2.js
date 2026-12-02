@@ -14,9 +14,10 @@
       var g=AV.arr(E, this.A, { y:E.H*0.40, idx:true, hl:function(i){ return i===s.i?{fill:'rgba(255,178,122,0.3)',stroke:'#ffb27a',text:'#ffb27a',tag:'arr['+i+']'}:null; } });
       // 메모리 주소 표시
       ctx.fillStyle='#6f6e7a'; ctx.font='13px ui-monospace,monospace'; ctx.textAlign='center';
-      for(var i=0;i<this.A.length;i++){ var b=g.boxes[i]; ctx.fillText('100'+(i*4), b.cx, g.y+g.bw+34); }
+      var BASE=1000, SZ=4;   // 시작 주소와 한 칸 크기(바이트): 주소는 수로 계산
+      for(var i=0;i<this.A.length;i++){ var b=g.boxes[i]; ctx.fillText(''+(BASE+i*SZ), b.cx, g.y+g.bw+34); }
       ctx.fillStyle='#8fe3b5'; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('주소 = 시작(1000) + '+s.i+'×4 = 100'+(s.i*4)+' → 즉시 도착!', E.W/2, E.H*0.62);
+      ctx.fillText('주소 = 시작('+BASE+') + '+s.i+'×'+SZ+' = '+(BASE+s.i*SZ)+' → 즉시 도착!', E.W/2, E.H*0.62);
       E.big('arr['+s.i+'] = '+this.A[s.i]+'  (O(1) 접근)', '배열 — 값들이 메모리에 연속 저장. 주소를 계산해 바로 점프 → 어느 칸이든 똑같이 빠름(O(1))'); }
   },
 
@@ -38,6 +39,8 @@
         if(i<n-1) AV.arrow(ctx, x+bw+4, y+23, x+bw+gap-4, y+23, '#8fe3b5', 2);
         else { ctx.fillStyle='#6f6e7a'; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('null', x+bw+10, y+27); }
       }
+      ctx.fillStyle='#8fe3b5'; ctx.font='13px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('node['+s.cur+']까지 화살표를 '+s.cur+'번 따라왔습니다(찾기 = O(n)). 이 노드 뒤에 새 값을 끼우는 연결 교체는 화살표 2개만 고치면 끝입니다(O(1)).', E.W/2, E.H*0.80);
       E.tapHint(E.W/2, E.H*0.60, '▶ 다음 노드로 (포인터 따라가기)', true);
       E.big(s.cur+1+'번째 노드 도달 ('+(s.cur+1)+'단계)', '연결 리스트 — 노드(값+다음 주소)를 화살표로 연결. i번째 접근은 처음부터 따라가야 함(O(n)). 대신 삽입·삭제는 O(1)'); }
   },
@@ -76,6 +79,7 @@
       ctx.fillText('큐 — 뒤(rear)로 들어와 앞(front)에서 나간다 (FIFO)', E.W/2, E.H*0.16);
       ctx.fillStyle='#8a8893'; ctx.font='13px sans-serif';
       ctx.fillText('칸은 제자리 고정. dequeue = front 칸이 빠지고 front 포인터만 → 전진 (rear는 그대로)', E.W/2, E.H*0.16+22);
+      ctx.fillText('끝 칸에 닿으면 코드는 % 로 앞칸에 이어 쓰고, 화면은 같은 효과를 앞으로 당겨 보여 줍니다.', E.W/2, E.H*0.16+40);
       for(var i=0;i<cap;i++){ var x=x0+i*(bw+gap), active=(i>=s.f&&i<s.r), gone=(i<s.f), isFront=(i===s.f), isRear=(i===s.r-1);
         if(active){ ctx.setLineDash([]); ctx.fillStyle=isFront?'rgba(244,160,192,0.28)':isRear?'rgba(143,227,181,0.24)':'rgba(122,184,255,0.16)'; ctx.strokeStyle=isFront?'#f4a0c0':isRear?'#8fe3b5':'#7ab8ff'; ctx.lineWidth=2; }
         else { ctx.setLineDash([3,3]); ctx.fillStyle='rgba(255,255,255,0.02)'; ctx.strokeStyle='rgba(255,255,255,0.13)'; ctx.lineWidth=1; }
@@ -102,6 +106,7 @@
       if(s.flash>0) s.flash--;
       var cur=this.keyList[s.n-1];                       // 방금 삽입한 키
       var sum=this._hash(cur), idx=sum%M;
+      var pos=1; for(var q=0;q<s.n-1;q++){ if(this._hash(this.keyList[q])%M===idx) pos++; }   // 같은 버킷 안에서 cur 의 순번
       // ── 왼쪽: 해시 계산 과정을 단계로 ──
       var lx=E.W*0.06;
       ctx.textAlign='left'; ctx.textBaseline='alphabetic';
@@ -121,6 +126,8 @@
       ctx.fillText(sum+'  %  '+M+'  =  '+idx, lx, E.H*0.50+30);
       ctx.fillStyle='#8a8893'; ctx.font='12px sans-serif';
       ctx.fillText('→ 버킷 ['+idx+']에 저장', lx, E.H*0.50+54);
+      ctx.fillStyle='#8fe3b5'; ctx.font='12px sans-serif';
+      ctx.fillText('찾을 때도 같은 계산 → 버킷 ['+idx+']의 사슬만 훑어 '+pos+'번째 비교에서 발견', lx, E.H*0.50+78);
       // 화살표
       AV.arrow(ctx, E.W*0.40, E.H*0.45, E.W*0.50, E.H*0.45, '#8fe3b5', 2);
       // ── 오른쪽: 버킷 배열 + 체이닝 ──
@@ -156,11 +163,11 @@
       title:'정수론·수론 — 알고리즘 속 수학',
       sub:'암호·해싱·조합의 토대가 되는 수의 도구들. ↓ 심화학습에서 아래 순서대로.',
       stages:[
-        {c:'#8fe3b5', t:'① 소수',        items:['에라토스테네스 체','선형 체']},
-        {c:'#ffb27a', t:'② GCD·합동',    items:['이진 GCD','확장 유클리드','모듈러 역원','중국인 나머지(CRT)']},
-        {c:'#f4a0c0', t:'③ 곱셈적 함수', items:['오일러 φ','뫼비우스 μ']},
-        {c:'#7ab8ff', t:'④ 판정·인수분해', items:['밀러-라빈','폴라드 로']},
-        {c:'#ffd9bd', t:'⑤ 고급 모듈러', items:['몽고메리 곱','르장드르 기호','토넬리-샹크스','이산 로그','RSA 암호']}
+        {c:'#8fe3b5', t:'1) 소수',        items:['에라토스테네스 체','선형 체']},
+        {c:'#ffb27a', t:'2) GCD·합동',    items:['확장 유클리드','이진 GCD','모듈러 역원','중국인 나머지(CRT)']},
+        {c:'#f4a0c0', t:'3) 곱셈적 함수', items:['오일러 φ','뫼비우스 μ']},
+        {c:'#7ab8ff', t:'4) 판정·인수분해', items:['밀러-라빈','폴라드 로']},
+        {c:'#ffd9bd', t:'5) 고급 모듈러', items:['몽고메리 곱','르장드르 기호','토넬리-샹크스','이산 로그','RSA 암호']}
       ],
       foot:'소수를 거르고 → gcd·합동으로 나눗셈을 곱셈으로 → 곱셈적 함수로 세고 → 소수를 판정·분해해 → RSA 암호로' }); }
   },
@@ -172,11 +179,11 @@
       title:'계산기하 — 점·선·다각형의 알고리즘',
       sub:'좌표 위 도형을 다루는 도구들. ↓ 심화학습에서 아래 순서대로.',
       stages:[
-        {c:'#8fe3b5', t:'① 볼록 껍질',   items:['볼록 껍질','회전 캘리퍼스']},
-        {c:'#ffb27a', t:'② 선분·다각형', items:['선분 교차(CCW)','스위프라인 교차','신발끈·Pick','점-다각형 포함']},
-        {c:'#f4a0c0', t:'③ 점 집합',     items:['가장 가까운 점쌍','최소 외접원','들로네·보로노이']},
-        {c:'#7ab8ff', t:'④ 영역·충돌',   items:['반평면 교차','민코프스키 합','분리축(충돌)','3D 볼록껍질']},
-        {c:'#ffd9bd', t:'⑤ 공간 색인',   items:['k-d 트리','사분 트리']}
+        {c:'#8fe3b5', t:'1) 볼록 껍질',   items:['볼록 껍질','회전 캘리퍼스']},
+        {c:'#ffb27a', t:'2) 선분·다각형', items:['선분 교차(CCW)','스위프라인 교차','신발끈·Pick','점-다각형 포함']},
+        {c:'#f4a0c0', t:'3) 점 집합',     items:['가장 가까운 점쌍','최소 외접원','들로네·보로노이']},
+        {c:'#7ab8ff', t:'4) 영역·충돌',   items:['반평면 교차','민코프스키 합','분리축(충돌)','3D 볼록껍질']},
+        {c:'#ffd9bd', t:'5) 공간 색인',   items:['k-d 트리','사분 트리']}
       ],
       foot:'껍질로 외곽을 잡고 → 선분·다각형의 기본 질의 → 점 집합의 구조 → 볼록 영역·충돌 → 공간을 색인' }); }
   },
@@ -188,13 +195,13 @@
       title:'고급 자료구조 — 구간 질의의 도구',
       sub:'배열 위 구간을 빠르게 묻고 고치는 구조들. ↓ 심화학습에서 아래 순서대로.',
       stages:[
-        {c:'#8fe3b5', t:'① 전처리',   items:['좌표 압축','희소 테이블']},
-        {c:'#ffb27a', t:'② 펜윅(BIT)', items:['펜윅 트리','펜윅 구간 갱신','2D 펜윅']},
-        {c:'#f4a0c0', t:'③ 세그먼트 트리', items:['세그먼트 트리','Lazy 전파','세그 빔즈','2D 세그','머지소트 트리']},
-        {c:'#7ab8ff', t:'④ 영속·웨이블릿', items:['영속 세그','웨이블릿 트리','웨이블릿 행렬']},
-        {c:'#ffd9bd', t:'⑤ 비트',     items:['비트셋 가속','비트 트릭']}
+        {c:'#8fe3b5', t:'1) 비트·전처리',   items:['비트 트릭','좌표 압축','희소 테이블']},
+        {c:'#ffb27a', t:'2) 펜윅(BIT)', items:['펜윅 트리','펜윅 구간 갱신','2D 펜윅']},
+        {c:'#f4a0c0', t:'3) 세그먼트 트리', items:['세그먼트 트리','Lazy 전파','세그 빔즈','2D 세그','머지소트 트리']},
+        {c:'#7ab8ff', t:'4) 영속·웨이블릿', items:['영속 세그','웨이블릿 트리','웨이블릿 행렬']},
+        {c:'#ffd9bd', t:'5) 블록·비트셋', items:['평방 분할',"Mo's 알고리즘","Mo's + 갱신",'비트셋 가속']}
       ],
-      foot:'좌표를 줄이고 → BIT로 누적합 → 세그트리로 구간 질의·갱신 → 영속·웨이블릿으로 확장 → 비트로 가속' }); }
+      foot:'비트·전처리 → BIT → 세그트리 → 영속·웨이블릿 → 블록·비트셋   (4·5·7·8장을 본 뒤 돌아와도 좋습니다)' }); }
   }
 
   ];

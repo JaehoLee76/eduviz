@@ -137,7 +137,7 @@
         if(lo>=hi){ if(lo===hi) settled.push(lo); return; }
         var rel = randSeq[rsi % randSeq.length]; rsi++;
         var r = lo + Math.min(rel, hi-lo);
-        snap([2],'구간 ['+lo+'..'+hi+'] : <b>무작위 피벗</b>으로 인덱스 '+r+' (값 <b>'+a[r]+'</b>)을 골랐습니다.',{lo:lo,hi:hi,piv:r,pivVal:a[r],done:settled.slice(),depth:depth});
+        snap([2],'구간 ['+lo+'..'+hi+'] : <b>무작위 피벗</b>으로 인덱스 '+r+' (값 <b>'+a[r]+'</b>)을 골랐습니다.'+(depth===0&&a[r]===Math.max.apply(null,a.slice(lo,hi+1))?' (시연용으로 미리 정한 선택이라 우연히 최댓값이 뽑혔습니다. 무작위이므로 이렇게 나쁜 선택도 가끔 나오지만, 매번 연속되기는 어려워 평균은 좋습니다.)':''),{lo:lo,hi:hi,piv:r,pivVal:a[r],done:settled.slice(),depth:depth});
         if(r!==hi){ snap([3],'피벗 '+a[r]+'을 구간 <b>끝(인덱스 '+hi+')</b>으로 swap합니다.',{lo:lo,hi:hi,piv:r,pivVal:a[r],swap:[r,hi],done:settled.slice(),depth:depth}); sw(r,hi); }
         var pivot=a[hi];
         snap([4],'피벗 = <b>'+pivot+'</b>. 경계 i='+lo+' 부터 시작. i 왼쪽은 피벗보다 작은 값만 모읍니다.',{lo:lo,hi:hi,piv:hi,pivVal:pivot,i:lo,done:settled.slice(),depth:depth});
@@ -158,7 +158,7 @@
         qs(i+1,hi,depth+1);
       }
       qs(0,n-1,0);
-      snap([1],'<b>정렬 완료!</b> 모든 피벗이 제자리에 — 매번 무작위 피벗이라 어떤 입력도 기대 <b>O(n log n)</b>으로 처리됩니다.',{done:settled.slice(),fin:true});
+      snap([1],'<b>정렬 완료!</b> 모든 피벗이 제자리에 — 매번 무작위 피벗이라 값이 서로 다르다면 입력 배치와 무관하게 기대 <b>O(n log n)</b>으로 처리됩니다(같은 값이 많은 입력은 3-way 분할이 필요합니다).',{done:settled.slice(),fin:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n,a=f.arr;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -678,7 +678,7 @@
       ctx.fillStyle='#f4a0c0'; ctx.font='600 12px sans-serif';
       ctx.fillText('▲ 목표 k='+f.target, kbx, info.y+info.bw+52);
       // 우상단 요약 박스
-      var px=W*0.5, py=H*0.62;
+      var px=W*0.5, py=info.y+info.bw+84;
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='center';
       ctx.fillText(f.K+'번째 작은 값 = 정렬했을 때 인덱스 '+f.target+'의 값', px, py);
       if(f.p>=0){ ctx.fillStyle='#ffb27a'; ctx.font='600 14px monospace';
@@ -866,9 +866,9 @@
       var indeg=[0,0,0,0,0,0];
       for(var e=0;e<EG.length;e++){ adj[EG[e][0]].push(EG[e][1]); indeg[EG[e][1]]++; }
       var st=[], Q=[], order=[];
-      function snap(line,cap,cur,upd){
-        st.push({line:line, cap:cap, eg:EG, indeg:indeg.slice(),
-          queue:Q.slice(), order:order.slice(),
+      function snap(line,cap,cur,upd,ov){ ov=ov||{};
+        st.push({line:line, cap:cap, eg:ov.eg||EG, indeg:(ov.indeg||indeg).slice(),
+          queue:(ov.queue||Q).slice(), order:(ov.order||order).slice(),
           cur:cur==null?-1:cur, upd:upd==null?-1:upd}); }
       // 1) 진입차수 계산
       snap(0,'<b>진입차수 계산</b>: 각 정점으로 들어오는 화살표 수를 셉니다. 0=선수과목 없음.', -1, -1);
@@ -890,7 +890,16 @@
           }
         }
       }
-      snap(2,'<b>완료!</b> 위상 순서: '+order.map(function(x){return NM[x];}).join(' → ')+'. 모든 "A→B면 A 먼저"를 만족. O(V+E).', -1, -1);
+      snap(2,'<b>완료!</b> 위상 순서: '+order.map(function(x){return NM[x];}).join(' → ')+'. 출력이 정점 수와 같은 '+order.length+'개이고 모든 "A→B면 A 먼저"를 만족합니다. O(V+E).', -1, -1);
+      // 사이클이 있으면? — 간선 OS → 알고리즘 을 더해 서로 기다리게 만든 뒤 같은 방법을 돌림
+      var EG2=EG.concat([[4,2]]), adj2=[], indeg2=[0,0,0,0,0,0];
+      for(var a2=0;a2<n;a2++) adj2[a2]=[];
+      EG2.forEach(function(e2){ adj2[e2[0]].push(e2[1]); indeg2[e2[1]]++; });
+      snap(0,'<b>사이클이 있으면?</b> 간선 <b>OS → 자구</b>를 더해 자구 → 알고리즘 → OS → 자구로 서로를 기다리는 고리를 만들고 같은 방법을 돌립니다. 진입차수가 0인 정점은 미적분 하나뿐입니다.', -1, -1, {eg:EG2, indeg:indeg2, queue:[0], order:[]});
+      var Q2=[0], ord2=[];
+      while(Q2.length){ var u2=Q2.shift(); ord2.push(u2);
+        adj2[u2].forEach(function(v2){ if(--indeg2[v2]===0) Q2.push(v2); }); }
+      snap(2,'큐가 비었는데 출력은 <b>'+ord2.length+'개</b>뿐이고 정점은 '+n+'개 — 출력 수 ≠ 정점 수. 남은 '+(n-ord2.length)+'개('+[0,1,2,3,4,5].filter(function(x){return ord2.indexOf(x)<0;}).map(function(x){return NM[x];}).join(', ')+')는 진입차수가 영영 0이 안 되므로 <b>사이클이 있다</b>는 뜻입니다(고리 안의 정점과 그 뒤에 매달린 정점이 함께 남습니다). 코드의 order.size() != V 검사가 바로 이것입니다.', -1, -1, {eg:EG2, indeg:indeg2, queue:[], order:ord2});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['미적분','선대','자구','알고리즘','OS','ML'];
@@ -926,22 +935,22 @@
           ctx.fillText('#'+done[i], p[0]-22, p[1]+22); } }
       // 하단: 큐 + 출력 순서
       ctx.textAlign='left'; ctx.font='600 13px sans-serif';
-      ctx.fillStyle='#7ab8ff'; ctx.fillText('큐(Q):', W*0.10, H*0.86);
+      ctx.fillStyle='#7ab8ff'; ctx.fillText('큐(Q):', W*0.10, H*0.77);
       var qx=W*0.22;
-      if(f.queue.length===0){ ctx.fillStyle='#6f6e7a'; ctx.font='13px sans-serif'; ctx.fillText('(비어 있음)', qx, H*0.86); }
+      if(f.queue.length===0){ ctx.fillStyle='#6f6e7a'; ctx.font='13px sans-serif'; ctx.fillText('(비어 있음)', qx, H*0.77); }
       for(var j=0;j<f.queue.length;j++){ var qn=NM[f.queue[j]];
         ctx.fillStyle='rgba(122,184,255,0.14)'; ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=1.5;
         var qw=Math.max(46,qn.length*13+18);
-        rrect(ctx,qx,H*0.86-15,qw,22,6); ctx.fill(); ctx.stroke();
-        ctx.fillStyle='#dfeefb'; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText(qn, qx+qw/2, H*0.86); ctx.textAlign='left';
+        rrect(ctx,qx,H*0.77-15,qw,22,6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#dfeefb'; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText(qn, qx+qw/2, H*0.77); ctx.textAlign='left';
         qx+=qw+8; }
       ctx.fillStyle='#8fe3b5'; ctx.font='600 13px sans-serif';
-      ctx.fillText('출력 순서:', W*0.10, H*0.94);
+      ctx.fillText('출력 순서:', W*0.10, H*0.86);
       var ostr=f.order.map(function(x){return NM[x];}).join('  →  ');
       ctx.fillStyle='#8fe3b5'; ctx.font='600 14px sans-serif';
-      ctx.fillText(ostr||'(아직 없음)', W*0.24, H*0.94);
+      ctx.fillText(ostr||'(아직 없음)', W*0.24, H*0.86);
       ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('초록 배지 = 진입차수 0(지금 들을 수 있음)  ·  주황 = 처리 중  ·  #n = 출력 순번', W/2, H*0.99); ctx.textAlign='left'; }
+      ctx.fillText('초록 배지 = 진입차수 0(지금 들을 수 있음)  ·  주황 = 처리 중  ·  #n = 출력 순번', W/2, H*0.95); ctx.textAlign='left'; }
   },
 
   // ══════ DFS(algo6_04) ▸ 강연결요소 SCC ══════
@@ -1006,7 +1015,7 @@
           snap(6,'order 역순: '+NM[u]+'는 이미 SCC '+comp[u]+'에 속함 → 건너뜀.',{cur:u,phase:2});
         }
       }
-      snap(7,'<b>완료!</b> SCC '+c+'개: {A,B,C}, {D,E}, {F}. 역그래프+종료역순이라 덩어리들이 섞이지 않습니다. O(V+E).',{phase:2});
+      snap(7,'<b>완료!</b> SCC '+c+'개: {A,B,C}, {D,E}, {F}. 정점 F 는 자기 자신으로 돌아오는 길이 없어도 혼자서 SCC 하나입니다(자기에게 도달 가능하니 정의를 만족). 1차 DFS 에서 가장 늦게 끝난 정점은 늘 "들어오는 간선이 없는 덩어리" 안에 있고, 그 덩어리는 역그래프에서 "나가는 간선이 없는 덩어리"가 되어 DFS 가 밖으로 새지 못합니다. 그 덩어리를 떼어 내면 남은 그래프에서도 같은 일이 반복됩니다. O(V+E).',{phase:2});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var NM=['A','B','C','D','E','F'];
@@ -1084,7 +1093,10 @@
       '    if d[u] + w < d[v]:    // 더 짧아지면',
       '      d[v] = d[u] + w      // 완화(relax)',
       '      changed = true',
-      '  if not changed: break    // 갱신 없으면 종료'
+      '  if not changed: break    // 갱신 없으면 종료',
+      'for each edge (u,v,w):     // 한 번 더 검사 (음수 사이클 탐지)',
+      '  if d[u] + w < d[v]: return NEGATIVE-CYCLE',
+      'return d'
     ],
     build:function(V){
       var NM=['A','B','C','D','E'], INF=1e9, n=5;
@@ -1117,9 +1129,13 @@
           snap(7,'<b>라운드 '+i+'에서 갱신 0건</b> → 거리 안정. 조기 종료(break)!', -1, -1);
           break;
         }
-        snap(2,'라운드 '+i+' 끝 — 갱신이 있었으므로 다음 라운드로. 정보가 한 칸씩 더 멀리 전파됩니다.', -1, -1);
+        snap(7,'라운드 '+i+' 끝 — 갱신이 있었으므로(changed=true) 조기 종료하지 않고 다음 라운드로. 정보가 한 칸씩 더 멀리 전파됩니다.', -1, -1);
       }
-      snap(7,'<b>완료!</b> 최단거리 A=0, B=6, C=4, D=7, <b>E=2</b>. 음수 간선이 있어도 정확! O(VE).', -1, -1);
+      // 한 번 더 검사: V−1 라운드(또는 조기 종료) 뒤에도 줄어드는 간선이 있으면 음수 사이클.
+      var neg=-1; for(var q=0;q<EG.length;q++){ if(d[EG[q][0]]<INF && d[EG[q][0]]+EG[q][2]<d[EG[q][1]]){ neg=q; break; } }
+      snap(8,'거리가 안정됐는지 <b>한 번 더</b> 모든 간선을 검사합니다. 줄어드는 간선이 '+(neg<0?'하나도 없습니다 → <b>음수 사이클 없음</b>(음수 사이클이 있었다면 여기서 걸려 NEGATIVE-CYCLE 로 끝납니다).':'있습니다 → 음수 사이클.'), -1, -1);
+      var fin=[]; for(var z=0;z<n;z++){ fin.push(NM[z]+'='+dv(d[z])); }
+      snap(10,'<b>완료!</b> 최단거리 '+fin.join(', ')+'. 음수 간선이 있어도 정확! O(VE).', -1, -1);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D','E'], INF=1e9;
@@ -1191,7 +1207,7 @@
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D'], n=4, INF=1e9;
-      var P=[[0.18,0.22],[0.78,0.20],[0.80,0.74],[0.20,0.76]];
+      var P=[[0.18,0.22],[0.78,0.20],[0.80,0.74],[0.04,0.88]];   // 두 대각선(A–C, B–D)의 가운데가 겹쳐 가중치 숫자가 포개지지 않게 D 를 바깥으로
       function px(idx){ return [W*0.10+P[idx][0]*W*0.42, H*0.16+P[idx][1]*H*0.56]; }
       // 간선
       for(var e=0;e<f.eg.length;e++){ var u=f.eg[e][0],v=f.eg[e][1],w=f.eg[e][2];
@@ -1267,7 +1283,7 @@
       'total = 0;  cnt = 0',
       'for each (u,v,w) in order:',
       '  if find(u) != find(v):    // 다른 집합 → 사이클 X',
-      '    union(u, v);  total += w   // MST에 채택',
+      '    union(u, v);  total += w;  cnt += 1   // MST에 채택',
       '    if cnt == V-1: break     // 간선 V-1개면 완성',
       '  else: skip                // 같은 집합 → 사이클'
     ],
@@ -1592,21 +1608,24 @@
         snap([5],'<b>union('+a+','+b+')</b>: find('+a+')='+ra+', find('+b+')='+rb+' — 각 집합의 대표를 찾습니다.',{hi:ra,hi2:rb});
         if(ra===rb){ snap([6],'두 대표가 같습니다('+ra+') → <b>이미 같은 집합</b>, 합칠 필요 없음.',{hi:ra}); return; }
         if(rk[ra]<rk[rb]){ var t=ra; ra=rb; rb=t; }
+        var same=(rk[ra]===rk[rb]);
         snap([7,8],'랭크 비교: rank['+ra+']='+rk[ra]+' ≥ rank['+rb+']='+rk[rb+0]+' → 작은 트리('+rb+')를 큰 쪽('+ra+')에 매답니다.',{hi:ra,hi2:rb});
         par[rb]=ra;
-        if(rk[ra]===rk[rb]) rk[ra]++;
-        snap([8,9],'par['+rb+']='+ra+' 연결 완료. 높이가 같았으면 rank['+ra+']를 '+rk[ra]+'로 올립니다.',{hi:ra,hi2:rb,link:[rb,ra]});
+        if(same) rk[ra]++;
+        snap([8,9],'par['+rb+']='+ra+' 연결 완료. '+(same?'두 rank 가 같았으므로 rank['+ra+']를 <b>'+rk[ra]+'</b>로 올립니다.':'rank 가 서로 달랐으므로(큰 쪽이 이미 더 높음) rank['+ra+']는 <b>'+rk[ra]+'</b> 그대로 둡니다.'),{hi:ra,hi2:rb,link:[rb,ra]});
       }
       snap([4],'원소 7개(0~6)가 <b>각자 자기 집합</b>: par[i]=i, rank=0. 아직 아무도 연결 안 됨.',{});
       union(0,1); union(2,3); union(4,5);
       snap([4],'세 쌍을 합쳤습니다: {0,1} {2,3} {4,5}. 각 쌍의 루트 rank는 1로 올랐습니다.',{});
       union(0,2);
       snap([4],'{0,1}과 {2,3}을 합쳐 {0,1,2,3} — 루트 0의 rank가 2가 되었습니다.',{});
+      // 경로 압축 시연: 압축 전(3→2→0)과 후(3→0)를 나란히 보인다
+      var chain=[3]; for(var cx=3; par[cx]!==cx; ){ cx=par[cx]; chain.push(cx); }
+      snap([1,2],'<b>경로 압축</b> 시연 — find(3)을 부르기 전 모습: 3 → '+chain.slice(1).join(' → ')+'. 루트까지 '+(chain.length-1)+'칸 올라가야 합니다.',{hi:3,hi2:chain[chain.length-1],mode:'compress'});
+      var r=find(3);
+      snap([2,3],'find(3)을 실행하자 지나친 노드가 루트 '+r+'에 <b>직접 연결</b>되었습니다(par[3]='+par[3]+'). 다음 find(3)은 한 칸이면 끝납니다.',{hi:3,hi2:r,link:[3,r],mode:'compress'});
       union(1,3);
       union(4,6);
-      // find with path compression demo: find(3) climbs to root, compresses
-      var r=find(3);
-      snap([2],'<b>경로 압축</b> 시연: find(3)이 루트 '+r+'까지 올라가며, 지나친 노드를 루트에 <b>직접 연결</b>해 다음 탐색을 짧게 만듭니다.',{hi:r,mode:'compress'});
       snap([5,6],'마지막: union(1,5) → find(1)='+find(1)+', find(5)='+find(5)+'. 서로 다른 두 큰 집합을 하나로 합칩니다.',{hi:find(1),hi2:find(5)});
       union(1,5);
       snap([4],'<b>완료!</b> 경로 압축 + 랭크 합치기로 한 연산이 거의 상수 O(α(n)). 크루스칼 MST의 사이클 판정 부품입니다.',{});
@@ -1683,23 +1702,23 @@
           i:(o&&o.i!=null)?o.i:-1, j:(o&&o.j!=null)?o.j:-1,
           best:(o&&o.best!=null)?o.best:null, cut:(o&&o.cut!=null)?o.cut:null};
         st.push(f); }
-      snap(0,'길이별 <b>가격표</b> p=[1,5,8,9,10] (길이 1~5). 길이 n=5 막대의 <b>최대 수익</b>을 DP로 구합니다.',{});
+      snap(0,'길이별 <b>가격표</b> p=['+price.slice(1).join(',')+'] (길이 1~'+n+', price[0]은 쓰지 않는 빈 칸). 길이 n='+n+' 막대의 <b>최대 수익</b>을 DP로 구합니다.',{});
       r[0]=0;
       snap(1,'기저: 길이 0 막대의 수익 <b>r[0]=0</b>. 작은 길이부터 r을 채워 올라갑니다.',{});
-      var bestCut=[null,null,null,null,null,null];
+      var bestCut=[null,null,null,null,null,null], tries=0, trySum=[];
       for(var i=1;i<=n;i++){
         var best=-1e9, cut=0;
         snap(3,'길이 <b>i='+i+'</b> 시작. 첫 토막 길이 j를 1..'+i+'로 모두 시도해 최댓값을 찾습니다.',{i:i,best:null});
         for(var j=1;j<=i;j++){
-          var cand=price[j]+r[i-j];
+          var cand=price[j]+r[i-j]; tries++;
           snap([4,5],'j='+j+': price['+j+']+r['+(i-j)+'] = '+price[j]+'+'+r[i-j]+' = <b>'+cand+'</b>'+(cand>best?' (지금까지 최대!)':' ('+cand+' ≤ '+best+', 갱신 없음)'),{i:i,j:j,best:Math.max(best,-1e9===best?cand:best)});
           if(cand>best){ best=cand; cut=j; }
           snap([4,5],'현재 best = <b>'+best+'</b> (첫 토막 길이 '+cut+').',{i:i,j:j,best:best});
         }
-        r[i]=best; bestCut[i]=cut;
+        r[i]=best; bestCut[i]=cut; trySum.push(i);
         snap(6,'<b>r['+i+'] = '+best+'</b> 확정. 길이 '+i+'의 최적은 첫 토막 '+cut+' + 나머지 '+(i-cut)+'.',{i:i,best:best,cut:cut});
       }
-      snap(7,'<b>완료!</b> r[5] = <b>'+r[5]+'</b>. 표 한 칸당 작은 부분 문제를 한 번만 풀어 O(n²)입니다.',{i:-1});
+      snap(7,'<b>완료!</b> r['+n+'] = <b>'+r[n]+'</b>. 채운 칸은 '+n+'개이고, 칸 i마다 j를 1..i 로 훑으니 따져 본 경우는 '+trySum.join('+')+' = <b>'+tries+'</b>번(=n(n+1)/2). 안쪽 루프가 i 까지 도는 이중 루프라서 O(n²)입니다.',{i:-1});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -1813,8 +1832,8 @@
   { id:'algo_br_knap', branchOf:'algo7_05', impl_lang:'C++',
     impl:['#include <iostream>','#include <vector>','#include <algorithm>','using namespace std;','',
       'int main() {',
-      '    int wt[] = {2, 3, 4};      // 물건 무게',
-      '    int val[] = {3, 4, 5};     // 물건 가치',
+      '    int wt[] = {1, 2, 3};      // 물건 무게',
+      '    int val[] = {3, 5, 6};     // 물건 가치',
       '    int n = 3, W = 5;          // 물건 수, 배낭 용량',
       '    // dp[i][w] = 물건 1..i, 용량 w 에서의 최대 가치',
       '    vector<vector<int>> dp(n + 1, vector<int>(W + 1, 0));',
@@ -1825,24 +1844,28 @@
       '                dp[i][w] = max(dp[i][w],',
       '                    val[i-1] + dp[i-1][w - wt[i-1]]);  // 담음',
       '        }',
-      '    cout << "최대 가치 = " << dp[n][W] << "\\n";  // 7',
+      '    cout << "최대 가치 = " << dp[n][W] << "\\n";  // 11 (B+C)',
       '    return 0;',
       '}'],
     code:[
       'KNAPSACK(wt, val, n, W) {          // 0/1 배낭',
       '  dp[0][w] = 0                      // 기저: 물건 0개',
       '  for i = 1..n, w = 0..W:',
-      '    dp[i][w] = dp[i-1][w]           // ① 물건 i 안 담음 (위 칸)',
+      '    dp[i][w] = dp[i-1][w]           // 1) 물건 i 안 담음 (바로 위 칸)',
       '    if (wt[i] <= w)                 // 담을 수 있으면',
       '      dp[i][w] = max(dp[i][w],',
-      '        val[i] + dp[i-1][w-wt[i]])  // ② 담음 (가치 + 대각 왼쪽 위)',
+      '        val[i] + dp[i-1][w-wt[i]])  // 2) 담음 (가치 + 윗줄의 w−무게 칸)',
       '  return dp[n][W]',
       '}'
     ],
-    build:function(V){ var wt=[2,3,4], val=[3,4,5], nm=['A','B','C'], n=3, W=5, dp=[], st=[];
+    build:function(V){ var wt=[1,2,3], val=[3,5,6], nm=['A','B','C'], n=3, W=5, dp=[], st=[];
+      // 가치/무게 비율 순 그리디(비교용): 높은 비율부터 남은 용량에 들어가면 담음
+      var ord=[0,1,2].sort(function(a,b){ return val[b]/wt[b]-val[a]/wt[a]; }), gcap=W, gv=0, gnm=[];
+      ord.forEach(function(k){ if(wt[k]<=gcap){ gcap-=wt[k]; gv+=val[k]; gnm.push(nm[k]); } });
       for(var i=0;i<=n;i++){ dp[i]=[]; for(var w=0;w<=W;w++) dp[i][w]=0; }
       function copy(){ return dp.map(function(r){return r.slice();}); }
       function snap(line,cap,cur,src){ st.push({line:line,cap:cap,wt:wt,val:val,nm:nm,n:n,W:W,dp:copy(),cur:cur||null,src:src||null}); }
+      snap(0,'물건 '+nm.map(function(x,k){ return x+'(무게 '+wt[k]+'·가치 '+val[k]+', 비율 '+(val[k]/wt[k]).toFixed(1)+')'; }).join(', ')+', 배낭 용량 '+W+'. 비율이 높은 것부터 담는 그리디는 '+gnm.join('+')+'를 담아 <b>'+gv+'</b>을 얻고 남은 용량 '+gcap+'에는 나머지가 들어가지 않아 멈춥니다. 표를 채워 진짜 최적과 비교합니다.', null, null);
       snap(1,'기저: 물건이 0개면 어떤 용량이든 가치 = 0 (맨 윗줄 전부 0).', null, null);
       for(i=1;i<=n;i++)for(var w=0;w<=W;w++){
         var skip=dp[i-1][w];
@@ -1851,14 +1874,15 @@
         else { var take=val[i-1]+dp[i-1][w-wt[i-1]];
           dp[i][w]=Math.max(skip,take);
           var pick=(take>skip);
-          snap(6,'물건 '+nm[i-1]+': max( 안 담음 <b>'+skip+'</b>(위), 담음 <b>'+take+'</b> = 가치'+val[i-1]+'+'+dp[i-1][w-wt[i-1]]+'(대각) ) = <b>'+dp[i][w]+'</b>'+(pick?' → 담는 게 이득!':'.'),
+          snap(6,'물건 '+nm[i-1]+': max( 안 담음 <b>'+skip+'</b>(위), 담음 <b>'+take+'</b> = 가치'+val[i-1]+'+'+dp[i-1][w-wt[i-1]]+'(윗줄 w−무게 칸) ) = <b>'+dp[i][w]+'</b>'+(pick?' → 담는 게 이득!':'.'),
             [i,w], pick?[[i-1,w],[i-1,w-wt[i-1]]]:[[i-1,w]]); }
       }
-      snap(7,'<b>최대 가치 = '+dp[n][W]+'</b> (용량 '+W+': A+B = 무게 5, 가치 3+4 = 7 선택). 표 오른쪽 아래 칸이 답.', [n,W], null);
+      var pickN=[], cw=W; for(i=n;i>=1;i--){ if(dp[i][cw]!==dp[i-1][cw]){ pickN.unshift(nm[i-1]); cw-=wt[i-1]; } }
+      snap(7,'<b>최대 가치 = '+dp[n][W]+'</b> (고른 물건 '+pickN.join('+')+'). 표 오른쪽 아래 칸이 답입니다. 비율 그리디는 '+gv+'에서 멈췄으니 '+(dp[n][W]-gv)+'만큼 손해 — 쪼갤 수 없는 물건에서는 DP가 필요합니다.', [n,W], null);
       return st; },
     draw:function(V,f){ var ctx=V.ctx, cell=Math.min(56,V.H*0.115,V.W/(f.W+3)), x0=V.W/2-(f.W+1)*cell/2+cell*0.35, y0=V.H*0.30;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
-      ctx.fillText('0/1 배낭 DP — 행=물건(누적), 열=용량 w. 한 칸씩: max( 위 칸, 가치+대각 )', V.W/2, V.H*0.13);
+      ctx.fillText('0/1 배낭 DP — 행=물건(누적), 열=용량 w. 한 칸씩: max( 위 칸, 가치+윗줄의 w−무게 칸 )', V.W/2, V.H*0.13);
       ctx.font='600 14px sans-serif'; ctx.textBaseline='middle';
       // 열 머리글(용량 w)
       for(var w=0;w<=f.W;w++){ var x=x0+w*cell; ctx.fillStyle='#8fe3b5'; ctx.fillText('w='+w, x+cell/2, y0-cell*0.45); }
@@ -1877,7 +1901,7 @@
         ctx.fillText(f.dp[i][w], x+cell/2, y+cell/2); }
       ctx.textBaseline='alphabetic';
       ctx.fillStyle='#6f6e7a'; ctx.font='12px sans-serif';
-      ctx.fillText('주황=계산 중인 칸 / 초록=참고한 칸(위·대각) / 물건 라벨 = 이름(무게/가치)', V.W/2, y0+(f.n+1)*cell+8); }
+      ctx.fillText('주황=계산 중인 칸 / 초록=참고한 칸(위 칸·윗줄의 w−무게 칸) / 물건 라벨 = 이름(무게/가치)', V.W/2, y0+(f.n+1)*cell+8); }
   },
 
   // ══════ 복잡도 등급표(algo1_05) ▸ 분할상환 분석 ══════
@@ -1913,8 +1937,8 @@
           snap([5],'push('+val+'): 자리가 있습니다 → 그냥 끝에 추가. 비용 = <b>1</b> (O(1)).', {cur:size-1});
         }
       }
-      snap([6],'<b>완료!</b> '+N+'번 push의 총비용 = <b>'+total+'</b>. 복사는 용량 1,2,4… 일 때만 일어나 합이 ≈2n에 묶입니다.', {done:true});
-      snap([6],'분할상환 비용 = 총비용 '+total+' ÷ '+N+'회 ≈ <b>'+(total/N).toFixed(2)+'</b> = <b>O(1)</b>. 가끔의 비싼 복사가 많은 싼 push에 분산됩니다.', {done:true});
+      snap([6],'<b>완료!</b> '+N+'번 push의 총비용 = <b>'+total+'</b>. 복사는 용량 1,2,4… 일 때만 일어나 복사 총량이 2n 미만에 묶이므로, 총비용은 n+2n=3n 이하입니다.', {done:true});
+      snap([6],'분할상환 비용 = 총비용 '+total+' ÷ '+N+'회 ≈ <b>'+(total/N).toFixed(2)+'</b> (상한은 3) = <b>O(1)</b>. 가끔의 비싼 복사가 많은 싼 push에 분산됩니다.', {done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -1954,7 +1978,7 @@
         ctx.fillText('p'+(i+1), bx+bw2/2, by+13);
       }
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-      ctx.fillText('push별 비용 (분홍=복사 스파이크, 초록=O(1))', bx0, by-bmaxH-6);
+      ctx.fillText('push별 비용 (분홍=복사 스파이크, 초록=O(1))', bx0, by-bmaxH-24);
       // running total + amortized
       ctx.textAlign='center';
       ctx.fillStyle='#dfeefb'; ctx.font='600 14px monospace';
@@ -1980,7 +2004,7 @@
       '    if q==m: 발견! q=pi[q-1]'
     ],
     build:function(V){
-      var T='ababcababa', P='ababa', n=T.length, m=P.length, st=[];
+      var T='aabaaabaab', P='aabaab', n=T.length, m=P.length, st=[];
       function snap(line,cap,o){ o=o||{};
         st.push({line:line,cap:cap,T:T,P:P,n:n,m:m,
           pi:(o.pi||[]).slice(), pj:(o.pj==null?-1:o.pj), pk:(o.pk==null?-1:o.pk),
@@ -1989,7 +2013,7 @@
       // ---- 전처리: 실패함수 pi ----
       var pi=[]; for(var z=0;z<m;z++) pi[z]=0;
       var k=0;
-      snap([0,1],'<b>실패함수 π</b> 전처리: 패턴 "'+P+'" 의 각 접두사가 자기 접미사이기도 한 최대 길이. π[0]=0.',{pi:pi,pj:0,pk:0});
+      snap([0,1],'<b>실패함수 π</b> 전처리: 패턴 "'+P+'" 의 각 접두사에서, 접두사 자신은 빼고(진 접두사) 앞부분과 뒷부분이 같은 가장 긴 길이를 π[i]에 기록합니다. π[0]=0.',{pi:pi,pj:0,pk:0});
       for(var i=1;i<m;i++){
         while(k>0 && P[i]!==P[k]){
           snap(3,'i='+i+'("'+P[i]+'"), 후보 k='+k+'("'+P[k]+'") 불일치 → k=π[k-1]='+pi[k-1]+' 로 후퇴.',{pi:pi,pj:i,pk:k,cmp:'no'});
@@ -2005,11 +2029,11 @@
       }
       snap(5,'<b>실패함수 완성:</b> π = ['+pi.join(',')+']. 이제 텍스트를 한 번만 훑어 검색합니다.',{pi:pi,pj:-1,pk:-1});
       // ---- 매칭 ----
-      var q=0;
+      var q=0, jumps=0;
       snap([6,7],'텍스트 "'+T+'" 검색 시작. q=0(패턴에서 맞춘 글자 수). 텍스트 포인터는 <b>절대 뒤로 안 갑니다.</b>',{phase:'match',pi:pi,q:0,ti:0,shift:0});
       for(i=0;i<n;i++){
         while(q>0 && T[i]!==P[q]){
-          var oldq=q; q=pi[q-1];
+          var oldq=q; q=pi[q-1]; jumps++;
           snap(9,'t['+i+']="'+T[i]+'" ≠ p['+oldq+']="'+P[oldq]+'" 불일치 → q=π['+(oldq-1)+']=<b>'+q+'</b> 로 점프(패턴만 밂).',{phase:'match',pi:pi,q:q,ti:i,shift:i-q,cmp:'no'});
         }
         if(T[i]===P[q]){
@@ -2024,7 +2048,7 @@
           q=pi[q-1];
         }
       }
-      snap(11,'<b>완료!</b> 텍스트 각 글자를 한 번씩만 보고 전처리 O(m) → 전체 <b>O(n+m)</b>. 불일치해도 처음부터 안 돌아갑니다.',{phase:'match',pi:pi,q:-1,ti:-1,shift:-1});
+      snap(11,'<b>완료!</b> 텍스트 포인터 i 는 한 번도 뒤로 가지 않고 '+n+'칸을 앞으로만 갔습니다. 같은 글자를 여러 번 비교할 수는 있지만(한 번 후퇴할 때마다 q 가 줄어들고, q 는 앞으로 한 글자씩만 늘어나므로) 전체 비교는 많아야 2n = '+(2*n)+'번 — 이 예에서는 실제로 '+(n+jumps)+'번입니다. 전처리 O(m) 와 합쳐 <b>O(n+m)</b>.',{phase:'match',pi:pi,q:-1,ti:-1,shift:-1});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var T=f.T,P=f.P,n=f.n,m=f.m;
@@ -2138,7 +2162,8 @@
         snap([5,6],'양 끝점 <b>둘 다</b> 커버에 추가: {'+names[u]+', '+names[v]+'}. 이 둘에 닿은 간선 '+rmCount+'개가 모두 덮여 제거됩니다. (현재 |C|='+cover.length+')',
           {cover:cover.slice(),removed:removed.slice(),pick:idx});
       }
-      snap([7],'<b>완료!</b> 커버 C = {'+cover.map(function(c){return names[c];}).join(', ')+'} (크기 '+cover.length+'). 매번 끝점 2개를 넣었고 최적은 최소 그 절반이므로 <b>|C| ≤ 2·OPT</b>가 보장됩니다.',
+      var k=round, opt=99, optSet=[]; for(var mk=0;mk<(1<<6);mk++){ var sz=0,set=[]; for(var b=0;b<6;b++) if(mk>>b&1){ sz++; set.push(b); } if(sz<opt && edges.every(function(e){ return (mk>>e[0]&1)||(mk>>e[1]&1); })){ opt=sz; optSet=set; } }
+      snap([7],'<b>완료!</b> 커버 C = {'+cover.map(function(c){return names[c];}).join(', ')+'} (크기 '+cover.length+'). 고른 간선 '+k+'개는 끝점이 서로 겹치지 않으므로 어떤 덮개든 이 간선마다 정점이 최소 1개 필요해 <b>OPT ≥ '+k+'</b>입니다. 알고리즘은 간선마다 2개를 넣었으니 |C| = 2·'+k+' ≤ <b>2·OPT</b>. 모든 정점 부분집합을 열거해 보니 실제 최적은 '+opt+'개({'+optSet.map(function(c){return names[c];}).join(', ')+'})입니다.',
         {cover:cover.slice(),removed:removed.slice(),pick:null});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -2213,22 +2238,26 @@
       var mForm=['', '(A11+A22)(B11+B22)','(A21+A22)·B11','A11·(B12−B22)','A22·(B21−B11)','(A11+A12)·B22','(A21−A11)(B11+B12)','(A12−A22)(B21+B22)'];
       var mNum =['', '('+a11+'+'+a22+')('+b11+'+'+b22+')','('+a21+'+'+a22+')·'+b11,a11+'·('+b12+'−'+b22+')',a22+'·('+b21+'−'+b11+')','('+a11+'+'+a12+')·'+b22,'('+a21+'−'+a11+')('+b11+'+'+b12+')','('+a12+'−'+a22+')('+b21+'+'+b22+')'];
       var st=[];
+      function t(v){ return v<0?'('+v+')':''+v; }   // 음수는 괄호로 감싸 부호가 겹쳐 보이지 않게
       function snap(line,cap,extra){ var f={line:line,cap:cap,A:A,B:B,M:M,mForm:mForm,mNum:mNum,C:{c11:C11,c12:C12,c21:C21,c22:C22},R:{r11:R11,r12:R12,r21:R21,r22:R22}}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       snap(0,'2×2 행렬 A·B 를 곱합니다. 순진한 분할정복은 블록 곱 <b>8번</b>(T(n)=8T(n/2)+O(n²)=O(n³)).',{shown:0, chl:null});
+      snap(0,'<b>이 7개 조합은 어디서 왔나?</b> 예를 들어 C12 = M3+M5 = A11(B12−B22) + (A11+A12)B22 = A11B12 + A12B22 — 정의 그대로의 C12 이고, 두 곱에 들어 있는 ±A11B22 가 서로 상쇄됩니다. 이렇게 <b>덧셈·뺄셈으로 공유되는 합</b>을 만들어 곱셈을 한 번씩 아끼는 조합을 찾은 것이 스트라센의 발견입니다.',{shown:0, chl:null});
       for(var i=1;i<=7;i++){
         snap(i,'<b>M'+i+'</b> = '+mForm[i]+' = '+mNum[i]+' = <b>'+M[i]+'</b>. 덧셈·뺄셈을 섞어 곱셈은 <b>한 번</b>만.',{shown:i, chl:null});
       }
       snap([1,2,3,4,5,6,7],'<b>곱셈 7번 끝!</b> M1~M7 = ['+M[1]+', '+M[2]+', '+M[3]+', '+M[4]+', '+M[5]+', '+M[6]+', '+M[7]+']. 이제 더하기·빼기로 결과 블록을 조립합니다.',{shown:7, chl:null});
-      snap(8,'<b>C11</b> = M1+M4−M5+M7 = '+M[1]+'+'+M[4]+'−'+M[5]+'+'+M[7]+' = <b>'+C11+'</b>   (정의대로 a11·b11+a12·b21 = '+R11+' ✓)',{shown:7, chl:'c11'});
-      snap(8,'<b>C12</b> = M3+M5 = '+M[3]+'+'+M[5]+' = <b>'+C12+'</b>   (= '+R12+' ✓)',{shown:7, chl:'c12'});
-      snap(9,'<b>C21</b> = M2+M4 = '+M[2]+'+'+M[4]+' = <b>'+C21+'</b>   (= '+R21+' ✓)',{shown:7, chl:'c21'});
-      snap(9,'<b>C22</b> = M1−M2+M3+M6 = '+M[1]+'−'+M[2]+'+'+M[3]+'+'+M[6]+' = <b>'+C22+'</b>   (= '+R22+' ✓)',{shown:7, chl:'c22'});
+      snap(8,'<b>C11</b> = M1+M4−M5+M7 = '+t(M[1])+' + '+t(M[4])+' − '+t(M[5])+' + '+t(M[7])+' = <b>'+C11+'</b>   (정의대로 a11·b11+a12·b21 = '+R11+' ✓)',{shown:7, chl:'c11'});
+      snap(8,'<b>C12</b> = M3+M5 = '+t(M[3])+' + '+t(M[5])+' = <b>'+C12+'</b>   (= '+R12+' ✓)',{shown:7, chl:'c12'});
+      snap(9,'<b>C21</b> = M2+M4 = '+t(M[2])+' + '+t(M[4])+' = <b>'+C21+'</b>   (= '+R21+' ✓)',{shown:7, chl:'c21'});
+      snap(9,'<b>C22</b> = M1−M2+M3+M6 = '+t(M[1])+' − '+t(M[2])+' + '+t(M[3])+' + '+t(M[6])+' = <b>'+C22+'</b>   (= '+R22+' ✓)',{shown:7, chl:'c22'});
+      var rec=[1,2,3].map(function(k){ return (1<<k)+'×'+(1<<k)+' 행렬: 곱셈 '+Math.pow(7,k)+'번(순진한 방법 '+Math.pow(8,k)+'번)'; }).join(' · ');
+      snap([1,8,9],'더 큰 행렬에서는 A11·B11 같은 블록도 다시 2×2 블록으로 쪼개 같은 방법을 씁니다 — 한 층마다 곱셈이 8배 대신 7배가 되어 '+rec+'. 층마다 아끼는 만큼이 쌓입니다.',{shown:7, chl:'all'});
       snap([1,8,9],'<b>완성!</b> 곱셈을 8→7로 줄여 <b>T(n)=7T(n/2)+O(n²)</b> → 마스터정리 → <b>O(n^log₂7)≈O(n^2.81)</b>. n³ 벽을 처음 넘은 결과입니다.',{shown:7, chl:'all'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
       ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
-      ctx.fillText('스트라센: 곱셈 7번으로 2×2 블록 곱 (8→7이 지수 3→2.81)', W/2, H*0.075);
+      ctx.fillText('스트라센: 곱셈 7번으로 2×2 블록 곱 (8→7이 지수 3→2.81)', W/2, H*0.05);
       // 행렬 그리기 헬퍼
       function mat(M2,cx,cy,title,hl){
         var cw=30, ch=30, x0=cx-cw, y0=cy-ch;
@@ -2299,7 +2328,7 @@
       '  (a_even, a_odd) ← 짝수·홀수 차수로 분할',
       '  y_e ← FFT(a_even);  y_o ← FFT(a_odd)',
       '  for k in 0..n/2-1:        // 버터플라이',
-      '    w ← exp(2πi·k/n)        // 단위근',
+      '    w ← exp(+2πi·k/n)       // 단위근 ωᵏ (역변환은 부호 −)',
       '    y[k]      ← y_e[k] + w·y_o[k]',
       '    y[k+n/2]  ← y_e[k] - w·y_o[k]',
       '  return y                  // 점값 표현'
@@ -2319,7 +2348,7 @@
       function csub(p,q){ return {re:p.re-q.re, im:p.im-q.im}; }
       function cmul(p,q){ return {re:p.re*q.re-p.im*q.im, im:p.re*q.im+p.im*q.re}; }
       var Y=[null,null,null,null];
-      snap(0,'다항식 a(x)=1+2x+3x²+4x³ 의 계수 <b>[1,2,3,4]</b> (n=4). FFT는 이를 4개 <b>단위근</b>에서의 점값으로 바꿉니다.',{stage:'start'});
+      snap(0,'다항식 a(x)=1+2x+3x²+4x³ 의 계수 <b>[1,2,3,4]</b> (n=4). FFT는 이를 4개 <b>단위근</b> ω⁰,ω¹,ω²,ω³ (ω=e^(2πi/4)=i)에서의 점값 y[k]=a(ωᵏ) 으로 바꿉니다.',{stage:'start'});
       snap(2,'<b>분할:</b> 짝수 차수 [1,3] 과 홀수 차수 [2,4] 로 나눕니다. (분할정복!)',{stage:'split',ev:ev,od:od});
       snap(3,'두 절반을 <b>재귀</b> FFT. 크기 2는 (x₀+x₁, x₀−x₁): FFT[1,3]=<b>[4,−2]</b>, FFT[2,4]=<b>[6,−2]</b>.',{stage:'recurse',ev:ev,od:od,Ye:Ye,Yo:Yo});
       for(var k=0;k<n/2;k++){
@@ -2328,7 +2357,7 @@
         snap([4,5,6,7],'<b>버터플라이 k='+k+':</b> w='+fmtC(W[k])+', w·y_odd['+k+']='+fmtC(wo)+'. → y['+k+']=y_e+w·y_o=<b>'+fmtC(Y[k])+'</b>, y['+(k+n/2)+']=y_e−w·y_o=<b>'+fmtC(Y[k+n/2])+'</b>.',
           {stage:'bfly',ev:ev,od:od,Ye:Ye,Yo:Yo,W:W,Y:Y.slice(),bk:k});
       }
-      snap(8,'<b>완료!</b> 점값 [10, −2+2i, −2, −2−2i]. 점값에선 곱셈이 점마다 한 번이라 <b>O(n)</b> — 변환 자체는 <b>O(n log n)</b>.',{stage:'done',ev:ev,od:od,Ye:Ye,Yo:Yo,W:W,Y:Y.slice(),bk:-1});
+      snap(8,'<b>완료!</b> 점값 ['+Y.map(fmtC).join(', ')+'] (y[1]=a(i), y[3]=a(−i)). 점값에선 곱셈이 점마다 한 번이라 <b>O(n)</b> — 변환 자체는 <b>O(n log n)</b>.',{stage:'done',ev:ev,od:od,Ye:Ye,Yo:Yo,W:W,Y:Y.slice(),bk:-1});
       function fmtC(c){ var r=Math.round(c.re*100)/100, i=Math.round(c.im*100)/100;
         if(Math.abs(i)<1e-9) return ''+r;
         return r+(i>=0?'+':'−')+Math.abs(i)+'i'; }
@@ -2407,7 +2436,7 @@
     build:function(V){
       var NM=['s','A','B','t'], n=4, S=0, T=3;
       // 방향 간선 (u,v,용량) — 작은 고정 망
-      var EG=[[0,1,3],[0,2,2],[1,2,1],[1,3,2],[2,3,3]];
+      var EG=[[0,1,2],[0,2,2],[1,2,1],[1,3,2],[2,3,2]];
       // 잔여행렬
       var res=[]; for(var i=0;i<n;i++){ res.push([]); for(var j=0;j<n;j++) res[i].push(0); }
       var cap=[]; for(i=0;i<n;i++){ cap.push([]); for(j=0;j<n;j++) cap[i].push(0); }
@@ -2419,11 +2448,12 @@
         var fl=[]; for(var k=0;k<EG.length;k++) fl.push(flowOf(EG[k][0],EG[k][1]));
         st.push({line:line, cap:cap_, eg:EG, capArr:EG.map(function(x){return x[2];}),
           flow:fl, path:path?path.slice():[], bn:bn==null?0:bn, total:flow, src:S, snk:T}); }
-      // BFS 증가경로
+      // 증가경로 찾기: 포드-풀커슨은 길을 아무렇게나 골라도 됩니다. 여기서는 번호가 앞선 이웃부터 깊이 들어가는 DFS 로 찾습니다
+      // (그래서 첫 길이 s→A→B→t 가 되어, 뒤에서 역방향 간선으로 되돌릴 일이 생깁니다).
       function bfs(){
-        var par=[-1,-1,-1,-1], vis=[false,false,false,false], q=[S]; vis[S]=true;
-        while(q.length){ var u=q.shift();
-          for(var v=0;v<n;v++){ if(!vis[v] && res[u][v]>0){ vis[v]=true; par[v]=u; q.push(v); } } }
+        var par=[-1,-1,-1,-1], vis=[false,false,false,false];
+        (function go(u){ vis[u]=true; if(u===T) return;
+          for(var v=0;v<n && !vis[T];v++){ if(!vis[v] && res[u][v]>0){ par[v]=u; go(v); } } })(S);
         if(!vis[T]) return null;
         var p=[], cur=T; while(cur!==-1){ p.unshift(cur); cur=par[cur]; } return p;
       }
@@ -2431,7 +2461,8 @@
       var path, guard=0;
       while((path=bfs())!==null && guard++<10){
         var names=path.map(function(x){return NM[x];}).join('→');
-        snap(1,'<b>증가 경로</b> 발견: '+names+'. 잔여 용량이 남은 길을 BFS로 찾았습니다.', path, 0);
+        var revs=[]; for(var q2=0;q2+1<path.length;q2++){ if(cap[path[q2]][path[q2+1]]===0) revs.push(NM[path[q2]]+'→'+NM[path[q2+1]]); }
+        snap(1,'<b>증가 경로</b> 발견: '+names+'. 잔여 용량이 남은 길을 하나 골랐습니다(어떤 길이든 괜찮습니다).'+(revs.length?' 이 길의 <b>'+revs.join(', ')+'</b> 는 원래 있던 간선이 아니라, 앞서 흘린 흐름을 <b>되돌리는 역방향 간선</b>입니다(분홍).':''), path, 0);
         // 병목 계산
         var bn=1e9; for(var t=0;t+1<path.length;t++){ bn=Math.min(bn,res[path[t]][path[t+1]]); }
         var parts=[]; for(t=0;t+1<path.length;t++){ parts.push(NM[path[t]]+'→'+NM[path[t+1]]+'='+res[path[t]][path[t+1]]); }
@@ -2441,7 +2472,11 @@
         flow+=bn;
         snap(6,'이 경로로 <b>'+bn+'</b> 추가 → 총 유량 flow = <b>'+flow+'</b>.', path, bn);
       }
-      snap(7,'더는 s→t 잔여 경로가 없습니다 → <b>최대 유량 = '+flow+'</b>. 이는 최소 컷 용량과 같습니다(s쪽 병목 {s→A,s→B}=3+2=5 중 도달가능 컷).', [], 0);
+      // 멈춘 뒤 s 에서 잔여 그래프로 닿는 정점들 = s쪽 집합. 그 집합 밖으로 나가는 원래 간선의 용량 합 = 컷 용량.
+      var reach=[false,false,false,false]; (function go(u){ reach[u]=true; for(var v=0;v<n;v++){ if(!reach[v]&&res[u][v]>0) go(v); } })(S);
+      var sIn=[], cutE=[], cutSum=0; for(var z=0;z<n;z++){ if(reach[z]) sIn.push(NM[z]); }
+      for(var ce=0;ce<EG.length;ce++){ if(reach[EG[ce][0]] && !reach[EG[ce][1]]){ cutE.push(NM[EG[ce][0]]+'→'+NM[EG[ce][1]]+'('+EG[ce][2]+')'); cutSum+=EG[ce][2]; } }
+      snap(7,'더는 s→t 잔여 경로가 없습니다 → <b>최대 유량 = '+flow+'</b>. 잔여 그래프로 s 가 닿는 정점은 {'+sIn.join(', ')+'} 뿐이고, 이 집합에서 나머지로 나가는 간선 '+cutE.join(' + ')+' = <b>'+cutSum+'</b> 가 이 네트워크를 가르는 <b>컷</b>(s쪽에서 t쪽으로 가는 간선 용량의 합)입니다. 흐름 '+flow+' 과 컷 용량 '+cutSum+' 이 같으니 이보다 더 흘릴 수 없습니다.', [], 0);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['s','A','B','t'];
@@ -2449,10 +2484,13 @@
       function px(i){ return [W*0.14+P[i][0]*W*0.62, H*0.18+P[i][1]*H*0.52]; }
       // 경로 간선 집합
       function onPath(u,v){ for(var t=0;t+1<f.path.length;t++){ if(f.path[t]===u&&f.path[t+1]===v) return true; } return false; }
+      function onRev(u,v){ return onPath(v,u); }   // 경로가 이 간선을 거꾸로 지남 = 흐름을 되돌림
       for(var k=0;k<f.eg.length;k++){ var u=f.eg[k][0], v=f.eg[k][1], cp=f.capArr[k], fl=f.flow[k];
-        var hit=onPath(u,v), sat=(fl>=cp);
-        var col=hit?'#ffb27a':(sat?'#8fe3b5':'rgba(122,184,255,0.55)'), lw=hit?4:(fl>0?2.6:1.6);
-        gedge(V, px(u), px(v), col, lw, fl+'/'+cp); }
+        var hit=onPath(u,v), rev=onRev(u,v), sat=(fl>=cp);
+        var col=rev?'#f4a0c0':(hit?'#ffb27a':(sat?'#8fe3b5':'rgba(122,184,255,0.55)')), lw=(hit||rev)?4:(fl>0?2.6:1.6);
+        gedge(V, px(u), px(v), col, lw, null);
+        var pa=px(u), pb=px(v), dx=pb[0]-pa[0], dy=pb[1]-pa[1], dl=Math.hypot(dx,dy)||1;   // 흐름/용량 숫자는 선 옆으로 비껴 둡니다
+        ctx.fillStyle=col; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.fillText(fl+'/'+cp, (pa[0]+pb[0])/2 + (dy/dl)*14, (pa[1]+pb[1])/2 - (dx/dl)*14 + 4); }
       for(var i=0;i<P.length;i++){ var p=px(i), isS=(i===f.src), isT=(i===f.snk);
         var onp=f.path.indexOf(i)>=0;
         var fill=onp?'rgba(255,178,122,0.28)':(isS||isT)?'rgba(143,227,181,0.22)':'rgba(122,184,255,0.14)';
@@ -2463,7 +2501,7 @@
       ctx.textAlign='center'; ctx.font='600 16px sans-serif'; ctx.fillStyle='#8fe3b5';
       ctx.fillText('총 유량  flow = '+f.total+(f.bn?'    (이번 병목 +'+f.bn+')':''), W/2, H*0.88);
       ctx.font='12px sans-serif'; ctx.fillStyle='#9b99a3';
-      ctx.fillText('간선 라벨 = 흐름/용량  ·  주황 = 증가 경로  ·  초록 = 포화(가득 참)', W/2, H*0.95); }
+      ctx.fillText('간선 라벨 = 흐름/용량  ·  주황 = 증가 경로  ·  분홍 = 흐름을 되돌리는 역방향  ·  초록 = 포화(가득 참)', W/2, H*0.95); }
   },
 
   // ══════ 해시(algo2_05) ▸ 개방 주소법 ══════
@@ -2584,7 +2622,7 @@
         rr=dec.steps[i].r;
         snap(7,'비트 '+dec.steps[i].bit+' — '+dec.steps[i].note,{phase:'dec',base:c,exp:d,bits:'111',rr:rr,bidx:i});
       }
-      snap(7,'<b>복원! m = '+c+'⁷ mod 33 = '+dec.val+'</b> — 원래 메시지 4와 정확히 일치합니다. (페르마 소정리)',{phase:'dec',base:c,exp:d,bits:'111',rr:dec.val,result:dec.val,done:true});
+      snap(7,'<b>복원! m = '+c+'⁷ mod 33 = '+dec.val+'</b> — 원래 메시지 '+msg+' 와 정확히 일치합니다. 우연이 아닙니다: e·d = '+(e*d)+' = '+((e*d-1)/phi)+'·φ + 1 이므로 m^(e·d) = m·(m^φ)^'+((e*d-1)/phi)+' 이고, m 과 n 이 서로소일 때 m^φ ≡ 1 (mod n) 입니다(오일러 정리 — n 이 소수가 아니므로 페르마 소정리가 아니라 그 일반형입니다). 이 화면은 원리를 보이는 "교과서 RSA"이며, 실제로는 이렇게 작은 메시지·작은 e 를 그대로 쓰지 않고 무작위 패딩(OAEP)을 덧붙입니다.',{phase:'dec',base:c,exp:d,bits:'111',rr:dec.val,result:dec.val,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -2673,7 +2711,7 @@
       '  h[k++] = P[i]                // push',
       'lower = k+1                    // 위 껍질 시작점',
       'for i = n-2 .. 0:             // 위 껍질(되돌아오며)',
-      '  while k>=lower and cross(...) <= 0: k--',
+      '  while k>=lower and cross(h[k-2],h[k-1],P[i]) <= 0: k--',
       '  h[k++] = P[i]                // O(n log n)'
     ],
     build:function(V){
@@ -2687,7 +2725,7 @@
           phase:o.phase||'lower', pop:(o.pop==null?-1:o.pop), cv:(o.cv==null?null:o.cv)}); }
       var h=[];
       snap(0,'점 8개를 <b>x좌표 오름차순</b>(같으면 y)으로 정렬했습니다. 왼쪽부터 훑으며 껍질을 만듭니다.',{hull:[]});
-      snap(1,'껍질 스택 k=0으로 시작. 스택은 <b>볼록성을 어기는 점을 되돌아가 빼내는</b> 도구입니다.',{hull:[]});
+      snap(1,'껍질 스택 k=0으로 시작. 스택은 <b>볼록성을 어기는 점을 되돌아가 빼내는</b> 도구입니다. 판정에는 <b>외적 cross(o,a,b)=(a−o)×(b−o)</b>를 씁니다: o→a 방향에서 b 로 가는 길이 양수면 <b>왼쪽(반시계)</b>으로 꺾고, 0 이면 일직선, 음수면 <b>오른쪽(시계)</b>으로 꺾습니다. 왼쪽으로만 도는 점만 껍질에 남깁니다.',{hull:[]});
       for(var i=0;i<n;i++){
         while(h.length>=2 && cross(P[h[h.length-2]],P[h[h.length-1]],P[i])<=0){
           var cv=cross(P[h[h.length-2]],P[h[h.length-1]],P[i]);
@@ -2706,17 +2744,17 @@
           h.pop();
         }
         h.push(i);
-        snap(9,'점 '+i+'을 위 껍질 스택에 <b>push</b>. 껍질 크기 '+h.length+'.',{hull:h,cur:i,phase:'upper'});
+        snap(9,'점 '+i+'을 위 껍질 스택에 <b>push</b>. 껍질 크기 '+h.length+'.'+(i===0?' 시작점 0 이 맨 끝에 한 번 더 들어와 껍질이 닫혔으니, 중복된 마지막 점을 빼면 꼭짓점 '+(h.length-1)+'개입니다.':''),{hull:h,cur:i,phase:'upper'});
       }
       h.pop();
-      snap(9,'<b>볼록 껍질 완성!</b> 정렬 O(n log n) + 스택 스캔 O(n). 모든 점을 감싸는 최소 볼록 다각형입니다.',{hull:h,phase:'done'});
+      snap(9,'<b>볼록 껍질 완성!</b> 꼭짓점 '+h.length+'개. 정렬 O(n log n) + 스택 스캔 O(n)입니다. 모든 점을 감싸는 최소 볼록 다각형입니다.',{hull:h,phase:'done'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,P=f.pts,n=f.n;
       var x0=W*0.14,x1=W*0.90,y0=H*0.82,y1=H*0.16;
       function X(p){ return x0+(x1-x0)*(p[0]-1)/7; }
       function Y(p){ return y0+(y1-y0)*(p[1]-1)/5; }
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
-      ctx.fillText('그레이엄/Andrew 스캔: 외적 부호로 우회전 점을 스택에서 pop', W/2, H*0.085);
+      ctx.fillText('단조 사슬(Andrew): 외적 부호로 우회전 점을 스택에서 pop', W/2, H*0.085);
       if(f.hull.length>=2){ ctx.strokeStyle=(f.phase==='done')?'#8fe3b5':'#7ab8ff'; ctx.lineWidth=(f.phase==='done')?3:2;
         ctx.beginPath(); ctx.moveTo(X(P[f.hull[0]]),Y(P[f.hull[0]]));
         for(var i=1;i<f.hull.length;i++) ctx.lineTo(X(P[f.hull[i]]),Y(P[f.hull[i]]));
@@ -2884,7 +2922,7 @@
         calls.pop();
         return [g,x,y];
       }
-      snap(0,'<b>확장 유클리드</b>로 3·x + 11·y = gcd(3, 11) 을 풉니다. gcd뿐 아니라 계수 x, y 까지 함께 추적합니다.',{stack:[],a:a0,b:b0,intro:true});
+      snap(0,'<b>확장 유클리드</b>로 3·x + 11·y = gcd(3, 11) 을 풉니다. gcd뿐 아니라 계수 x, y 까지 함께 추적합니다. 이 계수가 곧 역원이 됩니다: gcd 가 1 이고 3·x + 11·y = 1 이면 3·x ≡ 1 (mod 11), 즉 "3 에 x 를 곱하면 11 로 나눈 나머지가 1"입니다(a ≡ b (mod m) 은 a 와 b 를 m 으로 나눈 나머지가 같다는 뜻).',{stack:[],a:a0,b:b0,intro:true});
       var res=ext(a0,b0,0);
       snap(6,'<b>완료!</b> gcd(3, 11) = '+res[0]+', 그리고 3·('+res[1]+') + 11·('+res[2]+') = 1. → 3 의 mod 11 <b>역원 = '+((res[1]%11)+11)%11+'</b> (3·4 = 12 ≡ 1).',{stack:[],a:a0,b:b0,g:res[0],x:res[1],y:res[2],done:true});
       return st; },
@@ -3122,10 +3160,11 @@
           i:(o.i==null?-1:o.i), j:(o.j==null?-1:o.j),
           key:(o.key==null?null:o.key), keyPos:(o.keyPos==null?-1:o.keyPos),
           shift:(o.shift==null?-1:o.shift), mode:o.mode||''}); }
-      snap([0,1],'배열 <b>[5, 2, 4, 1]</b>을 삽입 정렬합니다. 밀어내는 횟수를 세면 곧 <b>전도(inversion) 수</b>가 됩니다.',{});
+      var pairs=[]; for(var pa=0;pa<n;pa++) for(var pb=pa+1;pb<n;pb++) if(A[pa]>A[pb]) pairs.push('('+A[pa]+','+A[pb]+')');
+      snap([0,1],'배열 <b>['+A.join(', ')+']</b>을 삽입 정렬합니다. <b>전도(inversion)</b>란 앞에 있는데 더 큰 값인 쌍입니다 — 이 배열의 전도는 '+pairs.join(' ')+' 로 <b>'+pairs.length+'쌍</b>. 삽입 정렬이 한 칸씩 밀 때마다 전도가 하나씩 해소되므로, 밀어낸 횟수를 세어 이 '+pairs.length+'쌍과 맞는지 확인합니다. 동시에 매 바퀴 끝의 <b>불변식</b>(앞부분이 정렬됨)을 확인합니다.',{});
       for(var i=1;i<n;i++){
         var key=A[i], j=i-1;
-        snap([2,3],'<b>i='+i+'</b>: A[0..'+(i-1)+']은 이미 정렬됨(불변식). 다음 키 <b>key='+key+'</b>를 앞쪽 제자리에 끼웁니다.',{i:i,key:key,keyPos:i,mode:'pick'});
+        snap([2,3],'<b>i='+i+'</b>: A[0..'+(i-1)+']=['+A.slice(0,i).join(', ')+']은 이미 정렬됨(불변식 — '+(i===1?'처음엔 원소 1개라 자명합니다':'앞 바퀴에서 끼워 넣어 정렬해 둔 구간입니다')+'). 다음 키 <b>key='+key+'</b>를 앞쪽 제자리에 끼웁니다.',{i:i,key:key,keyPos:i,mode:'pick'});
         while(j>=0 && A[j]>key){
           snap([4],'A['+j+']='+A[j]+' &gt; key='+key+' → key보다 크므로 <b>한 칸 오른쪽으로 밀기</b>. (A['+j+']가 key 뒤에 와야 함 = 전도 1)',{i:i,j:j,key:key,keyPos:j+1,shift:j,mode:'compare'});
           A[j+1]=A[j]; inv++;
@@ -3133,9 +3172,9 @@
           j--;
         }
         A[j+1]=key;
-        snap([7],'더 이상 큰 값이 없으니 <b>key='+key+'</b>를 A['+(j+1)+']에 끼워 넣습니다. 이제 A[0..'+i+']가 정렬됨.',{i:i,j:j,key:key,keyPos:j+1,mode:'insert'});
+        snap([7],'더 이상 큰 값이 없으니 <b>key='+key+'</b>를 A['+(j+1)+']에 끼워 넣습니다. 이제 A[0..'+i+']=['+A.slice(0,i+1).join(', ')+']가 정렬됨 — 불변식이 유지됩니다(key를 제자리에 넣었으므로).',{i:i,j:j,key:key,keyPos:j+1,mode:'insert'});
       }
-      snap([8],'<b>정렬 완료!</b> 결과 ['+A.join(', ')+']. 총 밀어낸 횟수 = <b>전도 수 '+inv+'</b> — 정렬 안 된 쌍의 개수와 정확히 같습니다.',{inv:inv,mode:'done'});
+      snap([8],'<b>종료</b>: 반복이 끝났을 때 불변식이 A[0..'+(n-1)+'] 전체에 대해 참이므로 배열 전체가 정렬되었습니다. 결과 ['+A.join(', ')+']. 총 밀어낸 횟수 = <b>전도 수 '+inv+'</b> — 정렬 안 된 쌍의 개수와 정확히 같습니다.',{inv:inv,mode:'done'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,A=f.arr,n=f.n;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -3216,7 +3255,10 @@
         consumed=consumed.concat([x,y]);
         snap([5,6,7],lab(x)+' + '+lab(y)+' → 합쳐 부모 <b>'+nodes[z].fr+'</b> 를 만들어 큐에 다시 넣습니다.', m+1, [z], consumed);
       }
-      snap(8,'<b>완료!</b> 루트 100. 빈도 큰 f는 코드 <b>0</b>(짧게), 드문 a·b는 <b>1100·1101</b>(길게) — 평균 부호길이 최소.', 5, [10], consumed);
+      var codes={}; (function walk(i,c){ var n=nodes[i]; if(n.ch){ codes[n.ch]=c; return; } walk(n.l,c+'0'); walk(n.r,c+'1'); })(10,'');
+      var tot=0, sum=0; nodes.forEach(function(n){ if(n.ch){ tot+=n.fr; sum+=n.fr*codes[n.ch].length; } });
+      var avg=sum/tot, fixedBits=Math.ceil(Math.log(6)/Math.LN2);
+      snap(8,'<b>완료!</b> 루트 '+tot+'. 빈도 큰 f는 코드 <b>'+codes.f+'</b>(짧게), 드문 a·b는 <b>'+codes.a+'·'+codes.b+'</b>(길게). 평균 부호 길이 = Σ(빈도×길이) / '+tot+' = '+sum+' / '+tot+' = <b>'+avg.toFixed(2)+'비트</b> — 글자 6종을 같은 길이로 쓰는 고정 길이 '+fixedBits+'비트보다 '+((1-avg/fixedBits)*100).toFixed(1)+'% 짧습니다.', 5, [10], consumed);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,N=f.nodes;
       var x0=W*0.13,x1=W*0.87,y0=H*0.16,lg=Math.min(60,H*0.145);
@@ -3334,7 +3376,8 @@
           snap(8,'<b>m['+i+']['+j+'] = '+m[i][j]+'</b> 확정.',{i:i,j:j});
         }
       }
-      snap(9,'<b>완료!</b> m[1]['+n+'] = <b>'+m[1][n]+'</b> = ((A·B)·C). A(B·C)였다면 75,000 — 같은 결과에 10배 차이! O(n³).',{i:1,j:n});
+      function cat(q){ var r=1; for(var z=1;z<=q;z++) r=r*(q+z)/z; return r/(q+1); }
+      snap(9,'<b>완료!</b> m[1]['+n+'] = <b>'+m[1][n]+'</b> = ((A·B)·C). A(B·C)였다면 75,000 — 같은 결과에 10배 차이! 괄호 치는 방법은 행렬 '+n+'개면 '+cat(n-1)+'가지, 10개면 '+cat(9)+'가지로 급증하니 전부 따지지 않고 표로 풉니다 (O(n³)).',{i:1,j:n});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -3375,6 +3418,7 @@
   // ══════ DFS(algo6_04) ▸ 간선 분류 (concept) ══════
   { id:'algo_br_edgeclass', branchOf:'algo6_04',
     code:[
+      'for u in V: if color[u]==WHITE: dfs(u)   // 모든 정점이 방문될 때까지',
       'dfs(u):',
       '  color[u]=GRAY; tin[u]=++t',
       '  for v in adj[u]:',
@@ -3388,7 +3432,7 @@
       var NM=['A','B','C','D','E'], n=5;
       // 방향 그래프. adj 순서가 DFS 분류 결과를 결정(고정).
       // A->B, A->C(forward로 만들기 위해 나중에), B->D, D->B(back), C->D(cross), A->D(forward)
-      var adj=[[1,3,2],[3],[3],[1],[]];
+      var adj=[[1,3,2],[3],[3],[1],[3]];   // E→D: 두 번째 DFS 출발점에서 나가는 교차 간선
       // 좌표
       var color=[0,0,0,0,0]; // 0 WHITE 1 GRAY 2 BLACK
       var tin=[0,0,0,0,0], tout=[0,0,0,0,0], timer=0;
@@ -3397,38 +3441,44 @@
       function snap(line,cap,extra){ var f={line:line,cap:cap,color:color.slice(),tin:tin.slice(),tout:tout.slice(),edges:edges.map(function(e){return{u:e.u,v:e.v,type:e.type};}),cur:-1,examU:-1,examV:-1}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       function dfs(u){
         color[u]=1; tin[u]=++timer;
-        snap(1,'<b>'+NM[u]+'</b> 진입: 회색(GRAY)으로 칠하고 발견시각 tin='+tin[u]+'.', {cur:u});
+        snap(2,'<b>'+NM[u]+'</b> 진입: 회색(GRAY)으로 칠하고 발견시각 tin='+tin[u]+'.', {cur:u});
         for(var t=0;t<adj[u].length;t++){
           var v=adj[u][t];
           if(color[v]===0){
             edges.push({u:u,v:v,type:'tree'});
-            snap(3,'<b>'+NM[u]+'→'+NM[v]+'</b>: '+NM[v]+'는 WHITE → <b>트리 간선</b>, '+NM[v]+'로 내려갑니다.', {cur:u,examU:u,examV:v});
+            snap(4,'<b>'+NM[u]+'→'+NM[v]+'</b>: '+NM[v]+'는 WHITE → <b>트리 간선</b>, '+NM[v]+'로 내려갑니다.', {cur:u,examU:u,examV:v});
             dfs(v);
-            snap(2,NM[v]+' 탐색 복귀 → '+NM[u]+'의 다음 이웃 검사.', {cur:u});
+            snap(3,NM[v]+' 탐색 복귀 → '+NM[u]+'의 다음 이웃 검사.', {cur:u});
           } else if(color[v]===1){
             edges.push({u:u,v:v,type:'back'});
-            snap(4,'<b>'+NM[u]+'→'+NM[v]+'</b>: '+NM[v]+'는 GRAY(아직 탐색 중인 조상) → <b>후향 간선 = 사이클!</b>', {cur:u,examU:u,examV:v});
+            snap(5,'<b>'+NM[u]+'→'+NM[v]+'</b>: '+NM[v]+'는 GRAY(아직 탐색 중인 조상) → <b>후진 간선 = 사이클!</b>', {cur:u,examU:u,examV:v});
           } else if(tin[u]<tin[v]){
             edges.push({u:u,v:v,type:'forward'});
-            snap(5,'<b>'+NM[u]+'→'+NM[v]+'</b>: '+NM[v]+'는 BLACK이고 tin['+NM[u]+']='+tin[u]+'&lt;tin['+NM[v]+']='+tin[v]+' → <b>전향 간선</b>.', {cur:u,examU:u,examV:v});
+            snap(6,'<b>'+NM[u]+'→'+NM[v]+'</b>: '+NM[v]+'는 BLACK이고 tin['+NM[u]+']='+tin[u]+'&lt;tin['+NM[v]+']='+tin[v]+' → <b>전진 간선</b>.', {cur:u,examU:u,examV:v});
           } else {
             edges.push({u:u,v:v,type:'cross'});
-            snap(6,'<b>'+NM[u]+'→'+NM[v]+'</b>: '+NM[v]+'는 BLACK, tin['+NM[u]+']>tin['+NM[v]+'] → <b>교차 간선</b>.', {cur:u,examU:u,examV:v});
+            snap(7,'<b>'+NM[u]+'→'+NM[v]+'</b>: '+NM[v]+'는 BLACK, tin['+NM[u]+'] &gt; tin['+NM[v]+'] → <b>교차 간선</b>.', {cur:u,examU:u,examV:v});
           }
         }
         color[u]=2; tout[u]=++timer;
-        snap(7,'<b>'+NM[u]+'</b> 종료: 검정(BLACK)으로 칠하고 종료시각 tout='+tout[u]+'.', {cur:u});
+        snap(8,'<b>'+NM[u]+'</b> 종료: 검정(BLACK)으로 칠하고 종료시각 tout='+tout[u]+'.', {cur:u});
       }
-      snap(0,'정점 5개의 방향 그래프를 DFS합니다. A에서 시작, 모든 정점 WHITE.', {});
-      dfs(0);
-      snap(7,'<b>완료!</b> 트리·후향·전향·교차 4종으로 분류. <b>후향 간선(D→B)이 있으므로 사이클 존재</b>. O(V+E).', {});
+      snap(0,'정점 5개의 방향 그래프를 DFS합니다. 모든 정점이 WHITE 이고, 아직 WHITE 인 정점이 있으면 거기서 새로 출발합니다. 먼저 A 에서 시작.', {});
+      for(var s0=0;s0<n;s0++){
+        if(color[s0]===0){
+          if(s0>0) snap(0,'A 에서 닿는 곳은 모두 끝났지만 <b>'+NM[s0]+'</b> 는 아직 WHITE 입니다 → '+NM[s0]+' 를 새 출발점으로 DFS 를 다시 시작합니다.', {});
+          dfs(s0);
+        }
+      }
+      var allBlack=color.every(function(c){return c===2;});
+      snap(8,'<b>완료!</b> '+(allBlack?'모든 정점이 BLACK 이 되었고':'')+' 간선이 트리·후진·전진·교차 4종으로 분류되었습니다. <b>후진 간선(D→B)이 있으므로 사이클이 존재</b>합니다. O(V+E).', {});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D','E'];
       var P=[[0.45,0.10],[0.18,0.45],[0.72,0.45],[0.45,0.78],[0.90,0.80]];
       function px(i){ return [W*0.14+P[i][0]*W*0.60, H*0.16+P[i][1]*H*0.50]; }
       var TC={tree:'#8fe3b5',back:'#f4a0c0',forward:'#ffb27a',cross:'#7ab8ff'};
-      var TL={tree:'트리',back:'후향',forward:'전향',cross:'교차'};
+      var TL={tree:'트리',back:'후진',forward:'전진',cross:'교차'};
       // 분류된 간선
       for(var e=0;e<f.edges.length;e++){ var ed=f.edges[e];
         var hot=(ed.u===f.examU && ed.v===f.examV);
@@ -3453,7 +3503,7 @@
         ctx.fillStyle=TC[ty]; ctx.fillRect(lx,ly-9,12,12);
         ctx.fillStyle='#dfeefb'; ctx.fillText(TL[ty], lx+16, ly+1); lx+=W*0.18; }
       ctx.textAlign='center'; ctx.fillStyle='#f4a0c0'; ctx.font='12px sans-serif';
-      ctx.fillText('회색=탐색 중(GRAY) · 초록=종료(BLACK) · [tin/tout]=발견/종료시각 · 후향 간선 = 사이클', W/2, H*0.97); }
+      ctx.fillText('회색=탐색 중(GRAY) · 초록=종료(BLACK) · [tin/tout]=발견/종료시각 · 후진 간선 = 사이클', W/2, H*0.97); }
   },
 
   // ══════ 다익스트라(algo6_05) ▸ 정확성(그리디 불변식) (concept) ══════
@@ -3598,52 +3648,6 @@
 
   // ══════ 균형(algo5_05) ▸ 레드블랙 회전 (concept) ══════
   { id:'algo_br_rotate', branchOf:'algo5_05', impl_lang:'C++',
-    impl:['#include <iostream>','using namespace std;','',
-      'struct Node { int key; Node *left, *right;',
-      '  Node(int k):key(k),left(0),right(0){} };','',
-      '// 우회전: 왼쪽으로 치우친 y를 균형잡기',
-      '//   (BST 정렬 순서는 그대로, 높이만 줄임)',
-      'Node* rightRotate(Node* y) {',
-      '    Node* x  = y->left;     // x = 위로 올릴 왼쪽 자식',
-      '    Node* T2 = x->right;    // T2 = x의 오른쪽 서브트리(β)',
-      '    x->right = y;           // y를 x의 오른쪽 자식으로 내림',
-      '    y->left  = T2;          // β를 y의 왼쪽에 다시 붙임',
-      '    return x;               // x가 새 부분트리 루트',
-      '}',
-      '',
-      '// 좌회전은 좌우 대칭 (left<->right)',
-      'Node* leftRotate(Node* x) {',
-      '    Node* y  = x->right;',
-      '    Node* T2 = y->left;',
-      '    y->left  = x;',
-      '    x->right = T2;',
-      '    return y;',
-      '}',
-      '',
-      'void inorder(Node* r){',
-      '    if(!r) return;',
-      '    inorder(r->left);',
-      '    std::cout << r->key << " ";',
-      '    inorder(r->right);',
-      '}',
-      '',
-      'int main() {',
-      '    // 왼쪽으로 치우친 트리:    y(20)',
-      '    //                       /     \\\\',
-      '    //                     x(10)   γ(30)',
-      '    //                    /    \\\\',
-      '    //                  α(5)   β(15)',
-      '    Node* y = new Node(20);',
-      '    y->left = new Node(10); y->right = new Node(30);',
-      '    y->left->left  = new Node(5);',
-      '    y->left->right = new Node(15);',
-      '',
-      '    std::cout << "before: "; inorder(y); std::cout << "\\n";',
-      '    Node* root = rightRotate(y);   // x(10)이 새 루트',
-      '    std::cout << "after : "; inorder(root); std::cout << "\\n";',
-      '    // 둘 다  5 10 15 20 30  — 순서 보존!',
-      '    return 0;',
-      '}'],
     code:[
       'Node* rightRotate(Node* y) {',
       '  Node* x  = y->left;     // 올릴 자식',
@@ -3653,73 +3657,75 @@
       '  return x;               // x = 새 루트',
       '}'
     ],
-    // 노드별 목표 좌표(프랙션)를 단계마다 지정 → draw에서 frame 보간으로 부드럽게 이동.
-    // 단계 사이 좌표가 바뀌는 노드가 '회전하며 재배치되는 노드'.
+    // 실제 포인터 모델(T)에 코드와 같은 대입을 수행하고, 매 단계 모양·높이·중위 순서를 그 모델에서 계산한다.
+    // 좌표: 가로 = 중위 순서 칸(회전해도 불변), 세로 = 깊이. draw 가 frame 보간으로 부드럽게 이동.
     build:function(V){ var st=[];
-      // 좌표 프리셋: P_before(치우친 트리), P_after(균형 트리)
-      // 키: y=20, x=10, a(α)=5, b(β)=15, g(γ)=30
-      var Pb={ y:[0.50,0.20], x:[0.34,0.45], g:[0.70,0.45], a:[0.22,0.72], b:[0.46,0.72] };
-      var Pa={ x:[0.42,0.22], a:[0.26,0.48], y:[0.62,0.48], b:[0.50,0.74], g:[0.78,0.74] };
-      // 간선 목록: [부모키,자식키]. hl=강조(재배선)되는 간선 키문자열들.
-      function snap(line,cap,pos,edges,move,hl,note){ st.push({line:line,cap:cap,pos:pos,edges:edges,move:move||[],hl:hl||[],note:note||''}); }
-      var Eb=[['y','x'],['y','g'],['x','a'],['x','b']];
-      snap(0,'왼쪽으로 치우친 트리. 루트 <b>y=20</b>의 왼쪽이 무거워(높이 3) 균형을 잡아야 합니다. 순서는 5&lt;10&lt;15&lt;20&lt;30.',
-        Pb, Eb, [], [], '불균형: 왼쪽 무거움');
-      snap(1,'<b>x = y->left</b> → 위로 올릴 후보는 y의 왼쪽 자식 <b>x=10</b>.',
-        Pb, Eb, ['x'], [['y','x']], '');
-      snap(2,'<b>T2 = x->right</b> → x의 오른쪽 서브트리 <b>β=15</b>를 따로 기억해 둡니다(나중에 옮길 가지).',
-        Pb, Eb, ['x','b'], [['x','b']], '');
-      // x->right=y : y가 x 아래(오른쪽)로 내려옴. a는 x의 왼쪽 그대로, β/γ는 잠시 그대로 두고 표시.
-      var Em1=[['x','a'],['x','y'],['y','g'],['x','b']];
-      snap(3,'<b>x->right = y</b> → x를 위로 올리고 <b>y를 x의 오른쪽 자식으로 내림</b>. x가 새 루트 자리로.',
-        Pa, Em1, ['x','y'], [['x','y']], 'x를 위로 · y를 아래로');
-      // y->left=T2 : β를 y의 왼쪽으로 재배선
-      var Em2=[['x','a'],['x','y'],['y','b'],['y','g']];
-      snap(4,'<b>y->left = T2</b> → 기억해 둔 <b>β=15</b>를 y의 왼쪽 자식으로 다시 붙입니다(β는 10과 20 사이라 자리가 맞음).',
-        Pa, Em2, ['b','y'], [['y','b']], 'β를 y 왼쪽으로');
-      snap(5,'<b>return x</b> → <b>x=10</b>이 새 부분트리 루트. 높이 3→2로 줄고 BST 순서 그대로!',
-        Pa, Em2, ['x'], [], '균형 회복 · 높이 ↓');
-      snap(6,'<b>완료!</b> 중위 순회는 회전 전후 모두 <b>5 10 15 20 30</b> — 순서 보존, 모양만 바뀜. 포인터 몇 개만 = O(1).',
-        Pa, Em2, [], [], '순서 보존 · O(1)');
+      var VAL={ y:40, x:20, a:10, a2:5, b:30, g:50 };
+      var T={ y:{l:'x',r:'g'}, x:{l:'a',r:'b'}, a:{l:'a2',r:null}, a2:{l:null,r:null}, b:{l:null,r:null}, g:{l:null,r:null} };
+      var root='y';
+      function hgt(k){ return k==null?0:1+Math.max(hgt(T[k].l),hgt(T[k].r)); }
+      function inord(k,o){ if(k==null) return o; inord(T[k].l,o); o.push(k); inord(T[k].r,o); return o; }
+      function show(o){ return o.map(function(k){return VAL[k];}).join(' '); }
+      function bfOf(k){ return hgt(T[k].l)-hgt(T[k].r); }
+      var io0=inord(root,[]), h0=hgt(root), bf0=bfOf('y');
+      // 현재 모델에서 좌표·간선 추출. virt = 아직 붙지 않은 노드(T2)를 자리만 잡아 줌.
+      function snapshot(virt){ var order, col={}, dep={}, edges=[], i;
+        // 모델 복사 후 가상 연결(자리 계산용)
+        var save=virt?T[virt.p][virt.side]:null; if(virt) T[virt.p][virt.side]=virt.k;
+        order=inord(root,[]); for(i=0;i<order.length;i++) col[order[i]]=i;
+        (function dp(k,d){ if(k==null) return; dep[k]=d; dp(T[k].l,d+1); dp(T[k].r,d+1); })(root,0);
+        for(var k in T){ if(col[k]==null) continue; ['l','r'].forEach(function(sd){ var c=T[k][sd];
+          if(c!=null && col[c]!=null && !(virt&&virt.p===k&&virt.side===sd)) edges.push([k,c]); }); }
+        if(virt) T[virt.p][virt.side]=save;
+        var n=order.length, pos={};
+        for(var q in col) pos[q]=[0.14+0.72*col[q]/(n-1), 0.17+dep[q]*0.19];
+        return {pos:pos,edges:edges}; }
+      function snap(line,cap,move,hl,note,virt){ var s=snapshot(virt);
+        st.push({line:line,cap:cap,pos:s.pos,edges:s.edges,move:move||[],hl:hl||[],note:note||'',t2:!!virt}); }
+      snap(0,'균형이 깨진 트리입니다. 루트 <b>y='+VAL.y+'</b>의 왼쪽 가지 높이는 '+hgt(T.y.l)+', 오른쪽은 '+hgt(T.y.r)+' → 균형 인수 '+bf0+'(2 이상이면 왼쪽이 너무 무겁다는 뜻). 전체 높이 <b>'+h0+'</b>, 중위 순서 '+show(io0)+'.',
+        [], [], '불균형: 왼쪽 무거움 · 높이 '+h0);
+      var x=T.y.l;
+      snap(1,'<b>x = y->left</b> → 위로 올릴 후보는 y의 왼쪽 자식 <b>x='+VAL[x]+'</b>.', ['x'], [['y','x']], '');
+      var t2=T.x.r;
+      snap(2,'<b>T2 = x->right</b> → x의 오른쪽 서브트리 <b>β(키 '+VAL[t2]+')</b>(x와 y 사이 값)를 따로 기억해 둡니다.', ['x','b'], [['x','b']], '');
+      T.x.r='y'; root=x;   // x->right = y (x 가 새 부분트리 루트 자리로)
+      snap(3,'<b>x->right = y</b> → x가 위로 올라오고 <b>y는 x의 오른쪽 자식</b>이 됩니다. β는 아직 어디에도 붙지 않은 채 T2가 들고 있습니다.', ['x','y'], [['x','y']], 'x를 위로 · y를 아래로', {p:'y',side:'l',k:t2});
+      T.y.l=t2;    // y->left = T2
+      snap(4,'<b>y->left = T2</b> → 기억해 둔 <b>β(키 '+VAL[t2]+')</b>를 y의 왼쪽 자식으로 붙입니다. β는 x('+VAL.x+')와 y('+VAL.y+') 사이 값이라 자리가 맞습니다.', ['b','y'], [['y','b']], 'β를 y 왼쪽으로');
+      var h1=hgt(root), bf1=bfOf('x');
+      snap(5,'<b>return x</b> → <b>x='+VAL.x+'</b>이 새 루트. 높이 <b>'+h0+' → '+h1+'</b>로 줄었고 x의 균형 인수는 '+bf1+'입니다.', ['x'], [], '균형 회복 · 높이 '+h0+' → '+h1);
+      var io1=inord(root,[]);
+      snap(6,'<b>완료!</b> 중위 순서는 회전 전 '+show(io0)+', 회전 후 '+show(io1)+' — '+(show(io0)===show(io1)?'똑같습니다':'다릅니다')+'. 가로 순서는 그대로이고 세로 층만 바뀌었습니다. 바꾼 포인터는 2개뿐이라 O(1)입니다.', [], [], '순서 보존 · O(1)');
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H, r=21;
-      var VAL={ y:20, x:10, a:5, b:15, g:30 };
+      var VAL={ y:40, x:20, a:10, a2:5, b:30, g:50 };
       var LBL={ y:'y', x:'x', a:'α', b:'β', g:'γ' };
-      // 프레임 전환 감지 → 보간 시작점 저장. _rp = 현재 화면상 좌표(프랙션)
-      if(V._rotStep!==f){ V._rotPrev=V._rp; V._rotStep=f; V._rotT0=V.frame; }
-      var tp=f.pos; if(!V._rp){ V._rp={}; for(var k0 in tp) V._rp[k0]=tp[k0].slice(); }
-      // 모든 키가 _rp에 존재하도록(새로 등장하는 노드는 목표에서 시작)
+      // 프레임 전환 감지 → 보간. _rp = 현재 화면상 좌표(프랙션)
+      var tp=f.pos; if(!V._rp){ V._rp={}; }
       for(var k1 in tp){ if(!V._rp[k1]) V._rp[k1]=tp[k1].slice(); }
-      // 이징 보간 (목표로 부드럽게)
       var ease=0.18; for(var k in tp){ var cur=V._rp[k], tg=tp[k];
         cur[0]+=(tg[0]-cur[0])*ease; cur[1]+=(tg[1]-cur[1])*ease; }
       function PX(k){ var c=V._rp[k]; return [c[0]*W, c[1]*H]; }
-      // 헤더
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
-      ctx.fillText('우회전(rightRotate) — 왼쪽으로 치우친 트리의 균형을 O(1)에 회복', W/2, H*0.085);
-      // 간선 그리기 (강조 간선은 #8fe3b5 굵게)
+      ctx.fillText('우회전(rightRotate) — 왼쪽으로 치우친 트리의 높이를 O(1)에 줄이기', W/2, H*0.07);
       function isHL(a,b){ for(var i=0;i<f.hl.length;i++){ var e=f.hl[i]; if((e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a)) return true; } return false; }
       for(var ei=0;ei<f.edges.length;ei++){ var pa=PX(f.edges[ei][0]), cb=PX(f.edges[ei][1]), hl=isHL(f.edges[ei][0],f.edges[ei][1]);
         ctx.strokeStyle=hl?'#8fe3b5':'rgba(255,255,255,0.22)'; ctx.lineWidth=hl?3:2;
         ctx.beginPath(); ctx.moveTo(pa[0],pa[1]); ctx.lineTo(cb[0],cb[1]); ctx.stroke(); }
-      // 노드 그리기. move에 든 키 = #ffb27a 강조
       function moving(k){ return f.move.indexOf(k)>=0; }
-      var order=['g','y','b','a','x'];
-      for(var oi=0;oi<order.length;oi++){ var k2=order[oi]; if(VAL[k2]==null) continue; var p=PX(k2), mv=moving(k2);
+      var order=['g','y','b','a2','a','x'];
+      for(var oi=0;oi<order.length;oi++){ var k2=order[oi]; if(!tp[k2]) continue; var p=PX(k2), mv=moving(k2);
         AV.node(V,p[0],p[1],VAL[k2],{ r:r,
           fill: mv?'rgba(255,178,122,0.28)':'rgba(122,184,255,0.16)',
           stroke: mv?'#ffb27a':'#7ab8ff',
           text: mv?'#fff':'#dfeefb', fs:15,
           tag: LBL[k2] });
-        // β·T2 라벨 보조 표기(기억해 둔 가지 표시)
-        if(k2==='b' && (f.line===2)){ ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('= T2 (기억)', p[0], p[1]+r+16); }
+        if(k2==='b' && (f.line===2||f.line===3)){ ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('= T2 (기억)', p[0], p[1]+r+16); }
       }
-      // 단계 노트 배지
       if(f.note){ ctx.textAlign='center'; ctx.fillStyle=(f.line>=5)?'#8fe3b5':'#ffb27a'; ctx.font='600 13px sans-serif';
-        ctx.fillText('● '+f.note, W/2, H*0.93); }
-      // 순서 보존 띠
-      ctx.fillStyle='#6f6e7a'; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('중위(정렬) 순서  α(5) < x(10) < β(15) < y(20) < γ(30)  — 회전해도 불변', W/2, H*0.985); }
+        ctx.fillText('● '+f.note, W/2, H*0.915); }
+      ctx.fillStyle='#8a8893'; ctx.font='12px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('α = 10 아래 서브트리(5 포함) · β = 30 · γ = 50 · 중위 순서 α < x < β < y < γ', W/2, H*0.975); }
   },
 
   // ══════ BST(algo5_03) ▸ BST 삽입 (코드+스텝) ══════
@@ -3739,9 +3745,10 @@
       function snap(line,cap,cur,extra){ var f={line:line,cap:cap,T:T.slice(),cur:cur,path:path.slice()}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       snap(1,'BST에 <b>5</b> 삽입 — 루트 8부터 내려갈 빈 자리를 찾습니다.',0);
       while(true){ path.push(i);
-        snap(4,'노드 '+T[i]+' 와 5 비교 — '+(z<T[i]?'5 < '+T[i]+' → 왼쪽':'5 > '+T[i]+' → 오른쪽'),i);
+        snap([2,3],'x = 노드 '+T[i]+' (NIL 이 아니라 반복 계속). 내려가기 전에 parent = '+T[i]+' 로 기억해 둡니다.',i);
+        snap(z<T[i]?4:5,'노드 '+T[i]+' 와 '+z+' 비교 — '+(z<T[i]?z+' < '+T[i]+' → 왼쪽':z+' > '+T[i]+' → 오른쪽'),i);
         var nx = z<T[i] ? 2*i+1 : 2*i+2;
-        if(nx>=T.length || T[nx]==null){ while(T.length<=nx) T.push(null); T[nx]=z; snap(7,'빈 자리 발견 → <b>5</b>를 '+T[i]+'의 '+(z<T[i]?'왼쪽':'오른쪽')+' 자식으로 삽입!',nx,{T:T.slice(),ins:nx}); break; }
+        if(nx>=T.length || T[nx]==null){ while(T.length<=nx) T.push(null); T[nx]=z; snap([6,7],'빈 자리(NIL) 발견 → <b>'+z+'</b>를 '+T[i]+'의 '+(z<T[i]?'왼쪽':'오른쪽')+' 자식으로 삽입!',nx,{T:T.slice(),ins:nx}); break; }
         i=nx;
       }
       return st; },
@@ -3752,6 +3759,7 @@
   { id:'algo_br_bstdel', branchOf:'algo5_03',
     code:[
       'erase(t, k):                    // 키 k 삭제',
+      '  if t == null: return null     // 없는 키',
       '  if k < t.key: t.left  = erase(t.left, k)',
       '  elif k > t.key: t.right = erase(t.right, k)',
       '  else:                          // 찾음',
@@ -3759,7 +3767,8 @@
       '    if t.right == null: return t.left',
       '    s = minNode(t.right)         // 두 자식: 후속자',
       '    t.key = s.key                // 값만 복사',
-      '    t.right = erase(t.right, s.key)  // 후속자 제거'
+      '    t.right = erase(t.right, s.key)  // 후속자 제거',
+      '  return t'
     ],
     build:function(V){ var st=[];
       // 고정 BST:        50
@@ -3782,33 +3791,33 @@
           removed:(o.removed==null?null:o.removed),path:(o.path||null),copy:o.copy||false}); }
       snap(0,'<b>BST 삭제</b>. 자식 수에 따라 세 경우로 나눕니다. 먼저 잎(자식 0) → 한 자식 → 두 자식 순으로 시연합니다.',{});
       // === 경우1: 잎 삭제 (20) ===
-      snap([1],'20 삭제: 50 → 30 → 20 탐색. 20은 <b>자식이 없는 잎</b>.',{target:20,path:[50,30,20]});
-      snap([4],'<b>경우 ①</b> 자식 0개 → 그냥 떼어냅니다. 부모(30)의 왼쪽을 null로.',{target:20,removed:20});
+      snap([2],'20 삭제: 50 → 30 → 20 탐색(20이 더 작아 두 번 왼쪽). 20은 <b>자식이 없는 잎</b>.',{target:20,path:[50,30,20]});
+      snap([5],'<b>경우 ①</b> 자식 0개 → t.left 가 null 이라 t.right(=null)를 돌려줍니다. 부모(30)의 왼쪽이 null 이 되어 20이 떨어집니다.',{target:20,removed:20});
       // 실제 삭제
       (function(){ var p=null,x=root; while(x!=null && nodes[x].key!==20){ p=x; x=nodes[x].key>20?nodes[x].l:nodes[x].r; } if(p!=null){ if(nodes[p].l===x)nodes[p].l=null; else nodes[p].r=null; } })();
-      snap([8],'20 제거 완료. 나머지는 BST 순서 그대로.',{});
+      snap([2],'20 제거 완료 — 부모 30이 돌려받은 값을 왼쪽에 연결했습니다. 나머지는 BST 순서 그대로.',{});
       // === 경우2: 한 자식 삭제 (60, 자식 65 하나) ===
-      snap([2],'다음 60 삭제: 50 → 70 → 60 탐색. 60은 <b>오른자식 65 하나</b>만 가집니다.',{target:60,path:[50,70,60]});
-      snap([5],'<b>경우 ②</b> 자식 1개 → 그 자식(65) 서브트리를 60 자리로 끌어올립니다. 70의 왼쪽 = 65.',{target:60,succ:65});
+      snap([3,2],'다음 60 삭제: 50 → 70 → 60 탐색(오른쪽 한 번, 왼쪽 한 번). 60은 <b>오른자식 65 하나</b>만 가집니다.',{target:60,path:[50,70,60]});
+      snap([5],'<b>경우 ②</b> 자식 1개 → 60은 왼쪽 자식이 없으니 t.right(65)를 돌려주고, 65 서브트리가 60 자리로 올라옵니다. 70의 왼쪽 = 65.',{target:60,succ:65});
       (function(){ // 60을 65로 대체
         var p=null,x=root; while(x!=null && nodes[x].key!==60){ p=x; x=nodes[x].key>60?nodes[x].l:nodes[x].r; }
         var child=nodes[x].l!=null?nodes[x].l:nodes[x].r;
         if(p!=null){ if(nodes[p].l===x)nodes[p].l=child; else nodes[p].r=child; } else root=child; })();
-      snap([8],'60 제거, 65가 그 자리로. 65는 50보다 크고 70보다 작아 순서 유지.',{});
+      snap([2],'60 제거, 65가 그 자리로. 65는 50보다 크고 70보다 작아 순서 유지.',{});
       // === 경우3: 두 자식 삭제 (30, 자식 40만 남음 — 20 지웠으니) ===
       // 현재 트리: 50(l=30,r=70), 30(l=null,r=40), 40, 70(l=65,r=80),65,80
       // 30 삭제 시 자식 1개(40)뿐 → 두자식 시연 위해 50을 삭제하자
-      snap([3],'마지막으로 <b>루트 50 삭제</b>: 50은 <b>두 자식</b>(30, 70)을 모두 가집니다 — 가장 까다로운 경우.',{target:50});
+      snap([4],'마지막으로 <b>루트 50 삭제</b>: 50은 <b>두 자식</b>(30, 70)을 모두 가져, t.left·t.right 중 하나가 null 인 쉬운 경우가 아닙니다 — 가장 까다로운 경우.',{target:50});
       // 후속자 = 오른쪽 서브트리 최솟값
       var succKey=(function(){ var x=nodes[root].r; while(nodes[x].l!=null) x=nodes[x].l; return nodes[x].key; })();
-      snap([6],'<b>경우 ③</b> 후속자 = 오른쪽 서브트리(70…)의 <b>최솟값</b>. 70에서 왼쪽으로 계속 → <b>'+succKey+'</b>.',{target:50,succ:succKey,path:[70,succKey]});
-      snap([7],'후속자 값 '+succKey+' 를 삭제 노드 자리(루트)에 <b>복사</b>합니다. (값만 옮김, 모양은 아직)',{target:50,succ:succKey,copy:true});
+      snap([7],'<b>경우 ③</b> 후속자 = 오른쪽 서브트리(70…)의 <b>최솟값</b>. 70에서 왼쪽으로 계속 → <b>'+succKey+'</b>.',{target:50,succ:succKey,path:[70,succKey]});
+      snap([8],'후속자 값 '+succKey+' 를 삭제 노드 자리(루트)에 <b>복사</b>합니다. (값만 옮김, 모양은 아직)',{target:50,succ:succKey,copy:true});
       // 실제: 루트 키를 후속자로, 오른쪽에서 후속자 노드 삭제
       (function(){ nodes[root].key=succKey;
         var p=root,x=nodes[root].r; while(nodes[x].key!==succKey){ p=x; x=nodes[x].l; }
         var child=nodes[x].r; if(nodes[p].l===x)nodes[p].l=child; else nodes[p].r=child; })();
-      snap([8],'후속자 '+succKey+' 는 왼자식이 없으므로(경우 ①/②) 쉽게 제거. 이제 루트가 <b>'+succKey+'</b>.',{succ:succKey,removed:succKey});
-      snap([8],'<b>완료!</b> 후속자로 교체해 "왼쪽<부모<오른쪽" 규칙이 그대로 유지됩니다. 삭제는 O(h).',{});
+      snap([9],'후속자 '+succKey+' 는 왼자식이 없으므로(경우 ①/②) 쉽게 제거. 이제 루트가 <b>'+succKey+'</b>.',{succ:succKey,removed:succKey});
+      snap([10],'<b>완료!</b> 후속자로 교체해 "왼쪽<부모<오른쪽" 규칙이 그대로 유지됩니다. 삭제는 O(h).',{});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,N=f.nodes;
       var x0=W*0.12,x1=W*0.88,y0=H*0.18,lg=Math.min(64,H*0.155);
@@ -3878,13 +3887,15 @@
       function snap(line,cap,a2,extra){ var f={line:line,cap:cap,dp:dp.slice(),a:a2==null?-1:a2,INF:INF}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       snap(1,'dp[0]=0, 나머지 ∞. dp[a] = a원을 만드는 최소 동전 수.',-1);
       for(a=1;a<=amount;a++){
-        for(var ci=0;ci<coins.length;ci++){ var c=coins[ci]; if(c>a) continue;
-          snap(5,'dp['+a+'] : 동전 '+c+' 사용 → dp['+(a-c)+']('+L(dp[a-c])+')+1 vs 현재 '+L(dp[a]),a);
+        for(var ci=0;ci<coins.length;ci++){ var c=coins[ci];
+          if(c>a){ snap(4,'dp['+a+'] : 동전 '+c+' > '+a+'원이라 쓸 수 없음 → 건너뜀.',a); continue; }
+          snap([3,4,5],'dp['+a+'] : 동전 '+c+' 사용 → dp['+(a-c)+']('+L(dp[a-c])+')+1 vs 현재 '+L(dp[a]),a);
           if(dp[a-c]+1<dp[a]) dp[a]=dp[a-c]+1;
         }
         snap(5,'dp['+a+'] = <b>'+L(dp[a])+'</b> 확정.',a);
       }
-      snap(6,'<b>완료!</b> 6원 최소 = <b>'+dp[amount]+'개</b> (3+3). ★그리디(4+1+1=3개)는 틀림 → DP가 정답!',-1,{done:true});
+      var gr=[], rest=amount; coins.slice().sort(function(x,y){return y-x;}).forEach(function(c){ while(rest>=c){ gr.push(c); rest-=c; } });
+      snap(6,'<b>완료!</b> '+amount+'원 최소 = <b>'+dp[amount]+'개</b>. 큰 동전부터 담는 그리디('+gr.join('+')+' = '+gr.length+'개)는 틀리고 DP가 정답입니다.',-1,{done:true});
       return st; },
     draw:function(V,f){ var ctx=V.ctx;
       var labels=f.dp.map(function(x){return x>=f.INF?'∞':x;});
@@ -3922,7 +3933,7 @@
   // ══════ P vs NP(algo8_04) ▸ 환원(reduction) (concept) ══════
   { id:'algo_br_reduction', branchOf:'algo8_04',
     code:[
-      '환원: 3-SAT  ≤ₚ  독립집합',
+      '환원: 3-SAT  ≤_p  독립집합',
       '입력 φ = (x∨y∨¬z) ∧ (¬x∨¬y∨z)',
       'for 각 절: 리터럴 3개를 삼각형으로',
       'for 모순쌍(ℓ, ¬ℓ): 간선으로 연결',
@@ -3954,7 +3965,7 @@
         {triShown:1,conShown:0,indep:[],phase:'tri'});
       snap([2],'절2 (¬x∨¬y∨z): 같은 방식으로 또 하나의 삼각형. 이제 노드 6개·삼각형 2개.',
         {triShown:2,conShown:0,indep:[],phase:'tri'});
-      snap([3],'<b>모순쌍 연결</b>: x↔¬x, y↔¬y, z↔¬z 를 간선으로 잇습니다. 모순되는 두 리터럴은 동시에 참일 수 없으므로 둘 다 독립집합에 못 들어갑니다.',
+      snap([3],'<b>모순쌍 연결</b>: 절1의 x 와 절2의 ¬x, 절1의 y 와 절2의 ¬y, 절1의 ¬z 와 절2의 z (화면의 가로 간선 3개)를 잇습니다. 모순되는 두 리터럴은 동시에 참일 수 없으므로 둘 다 독립집합에 못 들어갑니다.',
         {triShown:2,conShown:3,indep:[],phase:'con'});
       snap([4,5],'k = 절의 개수 = <b>2</b>. 핵심 동치: <b>φ가 충족 가능 ⇔ 크기 2인 독립집합이 존재</b>. 어려움이 그대로 옮겨졌습니다.',
         {triShown:2,conShown:3,indep:[],phase:'claim'});
@@ -3963,7 +3974,7 @@
         {triShown:2,conShown:3,indep:[0],phase:'pick'});
       snap([6,7],'절2의 참 리터럴 <b>z</b>를 넣습니다. x와 z는 모순쌍이 아니라 <b>간선이 없으므로</b> 서로 인접하지 않습니다 — 일관된 배정.',
         {triShown:2,conShown:3,indep:[0,5],phase:'pick'});
-      snap([7],'<b>완성!</b> 독립집합 {x, z} (크기 2). 어떤 두 선택도 인접하지 않습니다(모순 없음). 따라서 φ 충족 ⇔ 독립집합 존재 — <b>독립집합도 NP-하드</b>임이 증명됩니다.',
+      snap([7],'<b>완성!</b> 독립집합 {x, z} (크기 2). 어떤 두 선택도 인접하지 않습니다(모순 없음). 이것은 충족 배정 → 독립집합 방향의 한 예입니다. 반대 방향도 성립합니다: 크기 2 독립집합은 삼각형마다 정확히 하나씩을 담고 모순쌍을 함께 담지 못하므로 그대로 참 배정이 되고, (x)∧(¬x) 처럼 충족 불가능한 식에서는 x 와 ¬x 가 간선으로 이어져 크기 2 독립집합이 존재하지 않습니다. 이 양방향을 모든 φ 에 대해 보이면 <b>독립집합도 NP-하드</b>라는 증명이 됩니다.',
         {triShown:2,conShown:3,indep:[0,5],phase:'done'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -4029,28 +4040,29 @@
       '  return result',
       '}'
     ],
-    build:function(V){ var a0=3,n0=13, a=a0,n=n0,result=1, st=[];
-      function snap(line,cap,extra){ var f={line:line,cap:cap,a:a,n:n,result:result,a0:a0,n0:n0}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap(1,'3^13 계산 시작. result = 1.');
+    build:function(V){ var a0=3,n0=13, a=a0,n=n0,result=1, mults=0, sq=0, rm=0, st=[];
+      function snap(line,cap,extra){ var f={line:line,cap:cap,a:a,n:n,result:result,a0:a0,n0:n0,mults:mults}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      snap(1,'3^13 계산 시작. result = 1. 곱셈을 실제로 센 횟수를 아래에 함께 보여 드립니다.');
       while(n>0){
-        if(n&1){ result*=a; snap(3,'n='+n+' 홀수(비트 1) → result ×= a = '+result); }
+        if(n&1){ result*=a; mults++; rm++; snap(3,'n='+n+' 홀수(비트 1) → result ×= a = '+result+' (곱셈 '+mults+'번째)'); }
         else snap(3,'n='+n+' 짝수(비트 0) → 곱셈 건너뜀.');
-        a*=a; n=n>>1;
-        if(n>0) snap(5,'밑을 제곱(a='+a+'), 지수 절반(n='+n+').');
+        a*=a; mults++; sq++; n=n>>1;
+        snap([4,5],'밑을 제곱해 a='+a+' (곱셈 '+mults+'번째), 지수를 절반으로 n='+n+(n>0?'.':' → 반복 끝.'));
       }
-      snap(7,'<b>완료!</b> 3^13 = <b>'+result+'</b>. 곱셈 ~log₂13 ≈ 4번뿐 = O(log n)!',{done:true});
+      snap(7,'<b>완료!</b> 3^13 = <b>'+result+'</b>. 곱셈은 모두 <b>'+mults+'번</b>(제곱 '+sq+' + 결과 곱 '+rm+')으로, 단순 반복의 '+(n0-1)+'번보다 훨씬 적습니다. 횟수가 지수의 비트 수(4)에 비례하므로 O(log n)!',{done:true});
       return st; },
     draw:function(V,f){ var ctx=V.ctx, cx=V.W/2; ctx.textAlign='center';
       ctx.fillStyle='#ffb27a'; ctx.font='600 26px sans-serif'; ctx.fillText('result = '+f.result, cx, V.H*0.34);
       ctx.fillStyle='#7ab8ff'; ctx.font='600 19px sans-serif'; ctx.fillText('현재 밑 a = '+f.a, cx, V.H*0.46);
       ctx.fillStyle='#8fe3b5'; ctx.fillText('남은 지수 n = '+f.n+'  (이진수 '+f.n.toString(2)+')', cx, V.H*0.56);
-      ctx.fillStyle='#6f6e7a'; ctx.font='13px sans-serif'; ctx.fillText('지수를 이진수로 보고, 비트마다 제곱 + (비트가 1이면) 곱셈', cx, V.H*0.66); }
+      ctx.fillStyle='#6f6e7a'; ctx.font='13px sans-serif'; ctx.fillText('지수를 이진수로 보고, 비트마다 제곱 + (비트가 1이면) 곱셈', cx, V.H*0.66);
+      ctx.fillStyle='#f4a0c0'; ctx.font='600 15px sans-serif'; ctx.fillText('지금까지 곱셈 '+f.mults+'번  (단순 반복이면 '+(f.n0-1)+'번)', cx, V.H*0.76); }
   },
 
   // ══════ 탐색(algo4_01) ▸ 투 포인터 (코드+스텝) ══════
   { id:'algo_br_twoptr', branchOf:'algo4_01',
     code:[
-      'TWO-SUM-SORTED(A, target) {    // A는 정렬됨',
+      'TWO-SUM-SORTED(A, target) {    // A는 정렬됨, 두 수는 서로 다른 칸',
       '  lo = 0;  hi = n-1',
       '  while (lo < hi) {',
       '    s = A[lo] + A[hi]',
@@ -4058,6 +4070,7 @@
       '    else if (s < target) lo++   // 합이 작으면 왼쪽↑',
       '    else hi--                    // 합이 크면 오른쪽↓',
       '  }',
+      '  return NIL                   // 합이 target 인 쌍이 없음',
       '}'
     ],
     build:function(V){ var A=[1,3,4,6,8,11], target=10, lo=0, hi=A.length-1, st=[];
@@ -4066,10 +4079,10 @@
       while(lo<hi){ var s=A[lo]+A[hi];
         snap(3,'A['+lo+']='+A[lo]+' + A['+hi+']='+A[hi]+' = <b>'+s+'</b>');
         if(s===target){ snap(4,'합 '+target+' 일치! 두 수 = '+A[lo]+', '+A[hi],{found:[lo,hi]}); return st; }
-        else if(s<target){ snap(5,s+' < '+target+' → 합을 키우려 lo 오른쪽으로.'); lo++; }
-        else { snap(6,s+' > '+target+' → 합을 줄이려 hi 왼쪽으로.'); hi--; }
+        else if(s<target){ snap(5,s+' < '+target+' → A['+lo+']='+A[lo]+' 은 가장 큰 짝 A['+hi+']='+A[hi]+' 와 더해도 모자라니 어떤 짝으로도 target 미달. 버리고 lo 오른쪽으로.'); lo++; }
+        else { snap(6,s+' > '+target+' → A['+hi+']='+A[hi]+' 은 가장 작은 짝 A['+lo+']='+A[lo]+' 와 더해도 넘치니 어떤 짝으로도 target 초과. 버리고 hi 왼쪽으로.'); hi--; }
       }
-      snap(7,'없음.',{done:true}); return st; },
+      snap(8,'lo 와 hi 가 만나 후보가 바닥났습니다 → NIL(합이 '+target+'인 쌍 없음).',{done:true}); return st; },
     draw:function(V,f){ var ctx=V.ctx;
       var info=AV.arr(V, f.A, { y:V.H*0.4, bw:56, gap:10, idx:true, hl:function(k){
         if(f.found&&(k===f.found[0]||k===f.found[1]))return {fill:'rgba(143,227,181,0.35)',stroke:'#8fe3b5',text:'#8fe3b5',tag:'합 일치!'};
@@ -4423,10 +4436,13 @@
     build:function(V){ var A=[2,1,5,1,3,2], k=3, n=A.length, sum=0, st=[];
       for(var i=0;i<k;i++) sum+=A[i]; var best=sum, bestL=0;
       function snap(line,cap,L,extra){ var f={line:line,cap:cap,A:A,k:k,L:L,sum:sum,best:best}; if(extra)for(var key in extra)f[key]=extra[key]; st.push(f); }
-      snap(2,'처음 '+k+'칸 합 = '+sum+'. 이게 첫 윈도우.',0);
-      for(i=k;i<n;i++){ sum+=A[i]-A[i-k];
+      snap(1,'처음 '+k+'칸의 합을 구합니다: sum = <b>'+sum+'</b>. 이게 첫 윈도우.',0);
+      snap(2,'첫 창의 합을 best 로 둡니다: best = '+best+'.',0);
+      for(i=k;i<n;i++){ snap(3,'i='+i+': A['+i+']='+A[i]+' 이 창에 새로 들어올 차례.', i-k,{sum:sum,best:best});
+        sum+=A[i]-A[i-k];
         snap(4,'창을 한 칸 →: +A['+i+']('+A[i]+') −A['+(i-k)+']('+A[i-k]+') = 합 <b>'+sum+'</b>', i-k+1);
-        if(sum>best){ best=sum; bestL=i-k+1; snap(5,'최대 갱신! best = <b>'+best+'</b>', i-k+1); }
+        if(sum>best){ best=sum; bestL=i-k+1; snap(5,'best = max(best, sum): '+sum+' 이 더 커서 갱신! best = <b>'+best+'</b>', i-k+1); }
+        else snap(5,'best = max(best, sum): '+sum+' 은 best='+best+' 이하라 그대로.', i-k+1);
       }
       snap(6,'<b>완료!</b> 크기 '+k+' 창 최대합 = <b>'+best+'</b>. 매번 재계산 없이 O(n)!',bestL,{done:true});
       return st; },
@@ -4506,7 +4522,7 @@
       'matchR[*] = -1            // 오른쪽 짝 없음',
       'for u in L:               // 왼쪽 정점마다',
       '  used[*] = false',
-      '  tryKuhn(u)              // 증가 경로 시도',
+      '  if tryKuhn(u): cnt += 1  // 증가 경로 1개 = 매칭 +1',
       'tryKuhn(u):',
       '  for v in adj[u]:        // u의 이웃 v',
       '    if used[v]: continue',
@@ -4539,8 +4555,9 @@
           used[v]=true;
           snap([5,7,8],'L'+u+' → R'+v+' 검사. R'+v+'를 used 표시. R'+v+'의 현재 짝은 '+(matchR[v]<0?'<b>없음</b>':'<b>L'+matchR[v]+'</b>')+'.',{u:u,v:v,used:used,mode:'try'});
           if(matchR[v]===-1 || tryKuhn(matchR[v])){
+            var prev=matchR.indexOf(u);
             matchR[v]=u;
-            snap([9,10],'<b>R'+v+' 확보!</b> matchR[R'+v+'] = L'+u+'. 증가 경로 성공 → 매칭 +1.',{u:u,v:v,used:used,mode:'match'});
+            snap([9,10],'<b>R'+v+' 확보!</b> matchR[R'+v+'] = L'+u+'.'+(prev>=0?' L'+u+' 가 원래 짝 R'+prev+' 를 내놓고 R'+v+' 로 옮겨 가는 중이라 잠시 두 곳에 걸려 보입니다 (R'+prev+' 는 곧 이 경로를 부른 정점이 가져갑니다).':' 이 갈래가 성공하면 매칭이 하나 늘어납니다.'),{u:u,v:v,used:used,mode:'match'});
             return true;
           }
         }
@@ -4551,10 +4568,10 @@
         used=[false,false,false];
         snap([1,2,3],'<b>L'+u+'</b> 차례. used 초기화 후 증가 경로 tryKuhn(L'+u+') 시작.',{u:u,used:used,mode:'start'});
         if(tryKuhn(u)){ cnt++;
-          snap(3,'L'+u+' 매칭 성공! 현재 매칭 크기 = <b>'+cnt+'</b>.',{u:u,mode:'ok'});
+          snap(3,'L'+u+' 의 증가 경로 하나가 끝났습니다 → 매칭 크기 +1, 현재 <b>'+cnt+'</b>.',{u:u,mode:'ok'});
         }
       }
-      snap(1,'<b>완료!</b> 더 이상 증가 경로 없음 → 최대 매칭 크기 = <b>'+cnt+'</b> (쾨니그 정리로 보장). O(V·E).',{mode:'done'});
+      snap(1,'<b>완료!</b> 왼쪽 정점을 한 번씩 모두 시도했고 더 이상 증가 경로가 없습니다 → 최대 매칭 크기 = <b>'+cnt+'</b> (베르주 정리: 증가 경로가 없는 매칭은 최대). 한 번 실패한 정점은 닿은 우측 정점이 모두 짝이 있고 이후 증가로 짝 없는 우측 정점이 새로 생기지 않으므로 이후에도 실패합니다. 탐색 안의 used 는 매칭이 바뀌지 않는 동안만 유효하니 정점마다 새로 초기화합니다. O(V·E).',{mode:'done'});
       return st;
     },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -4617,7 +4634,7 @@
       // 실제 AVL: 노드 {key,l,r}. 10,20,30 순 삽입 → RR, 그 뒤 25 → RL 시연.
       var nodes={}, nextId=0, root=null;
       function NewNode(v){ var id=nextId++; nodes[id]={id:id,key:v,l:null,r:null,h:1}; return id; }
-      function H(x){ return x==null?0:nodes[x].h; }
+      function H(x){ return x==null?0:1+Math.max(H(nodes[x].l),H(nodes[x].r)); }
       function upd(x){ nodes[x].h=1+Math.max(H(nodes[x].l),H(nodes[x].r)); }
       function bf(x){ return x==null?0:H(nodes[x].l)-H(nodes[x].r); }
       function rotR(y){ var x=nodes[y].l, t2=nodes[x].r; nodes[x].r=y; nodes[y].l=t2; upd(y); upd(x); return x; }
@@ -4632,38 +4649,36 @@
         return {ncols:n,arr:arr,rootKey:root!=null?nodes[root].key:null}; }
       function snap(line,cap,hl,rot){ var L=layout();
         st.push({line:line,cap:cap,ncols:L.ncols,nodes:L.arr,rootKey:L.rootKey,hl:(hl==null?null:hl),rot:rot||null}); }
-      var ins=[];
+      var path=[], post=null;
+      function sg(n){ return (n>0?'+':'−')+Math.abs(n); }
       function insert(x,v){
         if(x==null){ var id=NewNode(v); return id; }
+        path.push(nodes[x].key);
         if(v<nodes[x].key) nodes[x].l=insert(nodes[x].l,v);
         else               nodes[x].r=insert(nodes[x].r,v);
         upd(x); var b=bf(x);
-        if(b>1 && v<nodes[nodes[x].l].key) return rotR(x);
-        if(b<-1 && v>nodes[nodes[x].r].key) return rotL(x);
-        if(b>1){ nodes[x].l=rotL(nodes[x].l); return rotR(x); }
-        if(b<-1){ nodes[x].r=rotR(nodes[x].r); return rotL(x); }
-        return x;
+        var kind=null;
+        if(b>1) kind = (v<nodes[nodes[x].l].key)?'LL':'LR';
+        else if(b<-1) kind = (v>nodes[nodes[x].r].key)?'RR':'RL';
+        if(!kind) return x;
+        var key=nodes[x].key, ln=nodes[x].l!=null?nodes[nodes[x].l].key:null, rn=nodes[x].r!=null?nodes[nodes[x].r].key:null;
+        // 회전 직전: 새 노드가 매달린 상태 그대로(위반 노드는 분홍)
+        snap(4,v+' 삽입 — 경로 '+path.join(' → ')+' 끝에 매답니다. 올라오며 '+key+' 의 bf 를 계산하니 <b>'+sg(b)+'</b> → |bf| ≥ 2, <b>'+kind+'</b> 위반(분홍).',v,null);
+        var ret, desc, line;
+        if(kind==='LL'){ ret=rotR(x); desc='rotR('+key+')'; line=5; }
+        else if(kind==='RR'){ ret=rotL(x); desc='rotL('+key+')'; line=6; }
+        else if(kind==='LR'){ nodes[x].l=rotL(nodes[x].l); ret=rotR(x); desc='rotL('+ln+') 후 rotR('+key+')'; line=7; }
+        else { nodes[x].r=rotR(nodes[x].r); ret=rotL(x); desc='rotR('+rn+') 후 rotL('+key+')'; line=8; }
+        post={kind:kind,desc:desc,line:line,top:nodes[ret].key};
+        return ret;
       }
-      snap(0,'<b>AVL 트리</b>에 10, 20, 30, 40, 50, 25 를 차례로 삽입합니다. 매번 균형 인수(좌높이−우높이)를 ±1 안으로 유지합니다.',null,null);
-      // 10
-      root=insert(root,10); snap(1,'10 삽입 — 트리가 비어 있어 루트가 됩니다. bf=0.',10,null);
-      // 20
-      root=insert(root,20); snap([3,4],'20 삽입 — 10보다 크니 오른쪽. 루트 10의 bf = 0−1 = <b>−1</b> (아직 균형).',20,null);
-      // 30 → RR@10
-      snap([4],'30 삽입 시도 — 10 → 20 → 오른쪽. 10의 bf가 −2가 되어 오른쪽-오른쪽(RR) 위반이 됩니다.',30,null);
-      root=insert(root,30);
-      snap(6,'<b>RR → rotL(10)</b>: 단일 좌회전. 20이 루트로 올라오고 10·30이 자식이 됩니다. 모든 |bf| ≤ 1 복구!',20,'RR');
-      // 40 → balanced (30 right of 20)
-      root=insert(root,40); snap([4],'40 삽입 — 20 → 30 → 오른쪽. bf 모두 ±1 안, 회전 불필요.',40,null);
-      // 50 → RR@30
-      snap([4],'50 삽입 시도 — 30의 오른쪽-오른쪽으로 30의 bf가 −2 위반.',50,null);
-      root=insert(root,50);
-      snap(6,'<b>RR → rotL(30)</b>: 40이 30·50의 부모로 올라와 균형 회복. 트리 높이가 낮게 유지됩니다.',40,'RR');
-      // 25 → RL@20
-      snap([4],'25 삽입 시도 — 20 → 30 → 왼쪽(안쪽). 20의 bf가 +2가 되는 오른쪽-왼쪽(RL) 위반.',25,null);
-      root=insert(root,25);
-      snap(8,'<b>RL → rotR(30) 후 rotL(20)</b>: 이중 회전으로 25가 20·30 사이에 자리잡고 균형 회복.',25,'RL');
-      snap(9,'<b>완료!</b> 모든 노드 |bf| ≤ 1 로 균형. 높이는 약 1.44·log n 이하 → 탐색·삽입·삭제 모두 O(log n).',null,null);
+      snap(0,'<b>AVL 트리</b>에 10, 20, 30, 40, 50, 25 를 차례로 삽입합니다. 매번 균형 인수 bf(왼쪽 높이 − 오른쪽 높이)를 ±1 안으로 유지합니다.',null,null);
+      [10,20,30,40,50,25].forEach(function(v,idx){ path=[]; post=null; root=insert(root,v);
+        if(post) snap(post.line,'<b>'+post.kind+' → '+post.desc+'</b>: '+(post.kind==='LR'||post.kind==='RL'?'이중 회전으로 ':'단일 회전으로 ')+post.top+' 이(가) 이 부분의 뿌리로 올라와 모든 |bf| ≤ 1 로 복구됩니다.',post.top,post.kind);
+        else if(idx===0) snap(1,'10 삽입 — 트리가 비어 있어 루트가 됩니다. bf=0.',v,null);
+        else snap([2,3,4],v+' 삽입 — 경로 '+path.join(' → ')+' 끝에 매답니다. 올라오며 확인해도 모든 |bf| ≤ 1 이라 회전이 필요 없습니다.',v,null); });
+      var mx=0; for(var q in nodes){ if(nodes[q].col!=null||true){ mx=Math.max(mx,Math.abs(bf(+q))); } }
+      snap(9,'<b>완료!</b> 6개 키를 넣은 뒤에도 모든 |bf| ≤ '+mx+', 높이 '+H(root)+'. AVL 의 높이는 약 1.44·log n 이하 → 탐색·삽입·삭제 모두 O(log n).',null,null);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,N=f.nodes;
       var x0=W*0.14,x1=W*0.86,y0=H*0.20,lg=Math.min(70,H*0.16);
@@ -4709,6 +4724,7 @@
       function r2(v){ return Math.round(v*100)/100; }
       function CC(c){ var r=[]; for(var i=0;i<c.length;i++) r.push(c[i].slice()); return r; }
       function snap(line,cap,lab,c,o){ st.push({line:line,cap:cap,pts:pts,lab:lab?lab.slice():null,cent:CC(c),phase:(o&&o.phase)||'',cur:(o&&o.cur!=null)?o.cur:-1,moved:(o&&o.moved)||null,iter:(o&&o.iter!=null)?o.iter:0}); }
+      function sse(l,c){ var s=0; for(var i=0;i<n;i++) s+=d2(pts[i],c[l[i]]); return s; }
       function d2(p,c){ return (p[0]-c[0])*(p[0]-c[0])+(p[1]-c[1])*(p[1]-c[1]); }
       var lab=null;
       snap([0,1],'12개 점을 <b>k=2</b> 군집으로 묶습니다. 중심 2개를 <b>임의로</b> 잡았습니다(△).',lab,cent,{phase:'init'});
@@ -4718,19 +4734,19 @@
         var nl=[];
         for(var i=0;i<n;i++){ nl[i] = d2(pts[i],cent[0])<=d2(pts[i],cent[1]) ? 0 : 1; }
         lab=nl;
-        snap([3,4],'반복 '+(it+1)+' · <b>배정</b>: 각 점을 더 가까운 중심의 색으로 칠합니다.',lab,cent,{phase:'assign',iter:it+1});
+        snap([3,4],'반복 '+(it+1)+' · <b>배정</b>: 각 점을 더 가까운 중심의 색으로 칠합니다. 군집 내 제곱합(점-중심 거리² 합) = <b>'+r2(sse(lab,cent))+'</b>.',lab,cent,{phase:'assign',iter:it+1});
         // update
         var nc=[];
         for(var c=0;c<k;c++){ var sx=0,sy=0,cnt=0; for(i=0;i<n;i++) if(lab[i]===c){sx+=pts[i][0];sy+=pts[i][1];cnt++;} nc[c]= cnt? [r2(sx/cnt),r2(sy/cnt)] : cent[c].slice(); }
         var movedArr=[[cent[0].slice(),nc[0].slice()],[cent[1].slice(),nc[1].slice()]];
         var same = (cent[0][0]===nc[0][0]&&cent[0][1]===nc[0][1]&&cent[1][0]===nc[1][0]&&cent[1][1]===nc[1][1]);
         if(same){
-          snap([7],'<b>중심이 더 안 움직임 → 수렴!</b> 군집 내 분산이 최소인 안정 상태입니다.',lab,nc,{phase:'done',iter:it+1});
+          snap([7],'<b>중심이 더 안 움직임 → 수렴!</b> 군집 내 제곱합 <b>'+r2(sse(lab,nc))+'</b>에서 멈춘 안정 상태입니다. 이 점 배치는 두 덩어리가 뚜렷해 어느 초기값에서도 같은 답이 나오지만, 일반 데이터에서는 초기 중심에 따라 서로 다른 국소해에서 멈출 수 있습니다.',lab,nc,{phase:'done',iter:it+1});
           break;
         }
-        snap([5,6],'반복 '+(it+1)+' · <b>갱신</b>: 각 색 점들의 <b>평균</b>으로 중심을 옮깁니다(점선 화살표).',lab,cent,{phase:'update',moved:movedArr,iter:it+1});
+        snap([5,6],'반복 '+(it+1)+' · <b>갱신</b>: 각 색 점들의 <b>평균</b>으로 중심을 옮깁니다(점선 화살표). 중심 0: ('+cent[0][0]+', '+cent[0][1]+') → ('+nc[0][0]+', '+nc[0][1]+'), 중심 1: ('+cent[1][0]+', '+cent[1][1]+') → ('+nc[1][0]+', '+nc[1][1]+').',lab,cent,{phase:'update',moved:movedArr,iter:it+1});
         cent=nc;
-        snap([5,6],'중심이 데이터 중앙으로 이동했습니다. 다시 배정 단계로 반복합니다.',lab,cent,{phase:'moved',iter:it+1});
+        snap([5,6],'이동 거리: 중심 0 = '+r2(Math.sqrt(d2(movedArr[0][0],movedArr[0][1])))+', 중심 1 = '+r2(Math.sqrt(d2(movedArr[1][0],movedArr[1][1])))+'. 다시 배정 단계로 반복합니다(군집 내 제곱합 → '+r2(sse(lab,cent))+').',lab,cent,{phase:'moved',iter:it+1});
       }
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -4790,26 +4806,27 @@
       '  x ← x0',
       '  repeat:',
       "    g ← f'(x)              // 기울기(가장 가파른 증가)",
-      '    x ← x − η · g          // 반대 방향으로 한 걸음',
       '    if |g| < ε: break      // 거의 평평하면 종료',
+      '    x ← x − η · g          // 반대 방향으로 한 걸음',
       '  return x                 // 최소점 근처'
     ],
     build:function(V){
       function fx(x){ return (x-3)*(x-3); }
       function gx(x){ return 2*(x-3); }
       var x=-1.5, lr=0.25, st=[], path=[];
-      function r3(v){ return Math.round(v*1000)/1000; }
-      function snap(line,cap,o){ st.push({line:line,cap:cap,x:r3(x),path:path.slice(),g:(o&&o.g!=null)?r3(o.g):null,done:(o&&o.done)||false,iter:(o&&o.iter!=null)?o.iter:-1}); }
+      function r3(v){ return (v<0?-1:1)*Math.round(Math.abs(v)*1000)/1000; }
+      function snap(line,cap,o){ st.push({line:line,cap:cap,x:x,path:path.slice(),g:(o&&o.g!=null)?o.g:null,done:(o&&o.done)||false,iter:(o&&o.iter!=null)?o.iter:-1}); }
       path.push(x);
-      snap([0,1],'볼록함수 <b>f(x)=(x−3)²</b>의 최소점(x=3)을 찾습니다. 시작 x₀ = <b>−1.5</b>, 학습률 η=0.25.',{iter:0});
-      for(var it=0; it<7; it++){
+      snap([0,1],'볼록함수 <b>f(x)=(x−3)²</b>의 최소점(x=3)을 찾습니다. 시작 x₀ = <b>−1.5</b>, 학습률 η=0.25, 멈춤 기준 ε=0.1 (|기울기|가 ε 보다 작으면 멈춥니다).',{iter:0});
+      var EPS=0.1;
+      for(var it=0; it<20; it++){
         var g=gx(x);
         snap([3],'반복 '+(it+1)+': 기울기 g = f\'('+r3(x)+') = 2(x−3) = <b>'+r3(g)+'</b>. (음수=오른쪽이 내리막)',{g:g,iter:it});
-        if(Math.abs(g)<0.1){ snap([5],'|g| = '+r3(Math.abs(g))+' < ε → <b>거의 평평, 종료.</b>',{g:g,done:true,iter:it}); break; }
-        x=x-lr*g; x=Math.round(x*1000)/1000; path.push(x);
-        snap([4],'x ← x − η·g = '+r3(path[path.length-2])+' − 0.25·('+r3(g)+') = <b>'+r3(x)+'</b>. 한 걸음 내려갔습니다.',{g:g,iter:it});
+        if(Math.abs(g)<EPS){ snap([4],'|g| = '+r3(Math.abs(g))+' &lt; ε='+EPS+' → <b>거의 평평, 종료.</b> ('+(it+1)+'번째 기울기 확인에서 멈춤)',{g:g,done:true,iter:it}); break; }
+        x=x-lr*g; path.push(x);
+        snap([5],'|g| = '+r3(Math.abs(g))+' ≥ ε → 계속. x ← x − η·g = '+r3(path[path.length-2])+' − 0.25·('+r3(g)+') = <b>'+r3(x)+'</b>. 한 걸음 내려갔습니다.',{g:g,iter:it});
       }
-      snap([6],'<b>수렴!</b> x ≈ '+r3(x)+' → 최소점 3에 도달. 기울기 반대로 가니 매 걸음 f가 낮아집니다.',{done:true,iter:99});
+      snap([6],'<b>수렴!</b> x ≈ '+r3(x)+' — 최소점 3 에서 '+r3(Math.abs(3-x))+' 떨어진 곳에서 멈췄습니다(ε을 줄이면 더 가까이 갑니다). f(x)='+r3(fx(x))+'. 기울기 반대로 가니 매 걸음 f가 낮아졌습니다.',{done:true,iter:99});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       function fx(x){ return (x-3)*(x-3); }
@@ -4860,13 +4877,13 @@
         ctx.beginPath(); ctx.moveTo(bx+dir*40,by-14); ctx.lineTo(bx+dir*40-dir*8,by-19); ctx.lineTo(bx+dir*40-dir*8,by-9); ctx.closePath();
         ctx.fillStyle='#8fe3b5'; ctx.fill();
         ctx.fillStyle='#f4a0c0'; ctx.font='13px sans-serif'; ctx.textAlign=dir>0?'right':'left';
-        ctx.fillText('기울기 '+f.g, bx-dir*6, by+24);
+        ctx.fillText('기울기 '+(Math.round(f.g*1000)/1000), bx-dir*6, by+40);
       }
       // big current ball
       ctx.fillStyle='#ffb27a'; ctx.beginPath(); ctx.arc(bx,by,8,0,7); ctx.fill();
       ctx.strokeStyle='#fff'; ctx.lineWidth=1.2; ctx.stroke();
       ctx.fillStyle='#dfeefb'; ctx.font='600 12px monospace'; ctx.textAlign='center';
-      ctx.fillText('x='+f.x, bx, by-22);
+      ctx.fillText('x='+(Math.round(f.x*1000)/1000), bx, by-22);
       var badge=f.done?'수렴 완료':'하강 중 (반복 '+(f.iter+1)+')';
       ctx.fillStyle=f.done?'#8fe3b5':'#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign='center';
       ctx.fillText('▶ '+badge, W/2, H*0.95); }
@@ -4901,7 +4918,7 @@
       // 진짜로 트리 구축(각 a[i]를 update) — 화면엔 최종 상태 + 두 데모만
       function build_real(){ for(var i=1;i<=n;i++){ var j=i; while(j<=n){ tree[j]+=a[i]; j+=lowbit(j); } } }
       build_real();
-      snap([0],'펜윅 트리 준비 완료. <b>lowbit(i)=i&(−i)</b> 는 i의 마지막 1비트 값입니다(예: 6=110→2, 7=111→1).',-1,[]);
+      snap([0],'펜윅 트리 준비 완료. <b>lowbit(i)=i&(−i)</b> 는 i의 마지막 1비트 값입니다(예: 6=110→2, 7=111→1). 왜 그렇게 되는지는 첫 장면 \'비트 트릭\'에서 본 2의 보수 성질입니다.',-1,[]);
       // ── UPDATE 데모: a[5] 에 +3 ──
       var upd_i=5, upd_v=3, jp=[];
       snap([1],'<b>갱신 데모:</b> a[5] 에 <b>+'+upd_v+'</b> 를 더합니다. i=5(0b101)에서 위로 점프합니다.',5,[]);
@@ -4911,7 +4928,7 @@
         snap([2,3],'tree['+i+'] += '+upd_v+'  (i='+i+', 0b'+i.toString(2)+'). 이 칸이 a[5]를 구간에 포함합니다.',i,jp);
         var ni=i+lowbit(i);
         if(ni<=n) snap([4],'i += lowbit('+i+')='+lowbit(i)+'  →  i='+ni+' (0b'+ni.toString(2)+'). 부모 칸으로 올라갑니다.',ni,jp);
-        else snap([4],'i += lowbit('+i+')='+lowbit(i)+' → '+ni+' &gt; n='+n+'. 갱신 종료 (O(log n)).',-1,jp);
+        else snap([4],'i += lowbit('+i+')='+lowbit(i)+' → '+ni+' &gt; n='+n+'. 갱신 종료 — 점프할 때마다 lowbit가 적어도 두 배라 최대 log n번(여기서는 '+jp.length+'번)입니다.',-1,jp);
         i=ni;
       }
       a[5]+=upd_v;
@@ -5011,7 +5028,7 @@
       var u0=6, v0=8;
       snap(0,'<b>질의</b>: LCA('+NM[u0]+', '+NM[v0]+')을 찾습니다. 두 노드를 모두 자손으로 갖는 <b>가장 깊은</b> 노드입니다.', u0, v0, {start:[u0,v0]});
       var u=u0, v=v0;
-      if(depth[u]<depth[v]){ var t=u;u=v;v=t; snap(1,'depth['+NM[u0]+']<depth['+NM[v0]+'] 이면 교환. 항상 <b>u가 더 깊도록</b> 맞춥니다.', u, v, {start:[u0,v0]}); }
+      if(depth[u]<depth[v]){ var t=u;u=v;v=t; snap(1,'depth['+NM[u0]+']&lt;depth['+NM[v0]+'] 이면 교환. 항상 <b>u가 더 깊도록</b> 맞춥니다.', u, v, {start:[u0,v0]}); }
       else snap(1,'depth['+NM[u]+']='+depth[u]+' ≥ depth['+NM[v]+']='+depth[v]+'. u가 이미 더(같이) 깊으므로 교환 없음.', u, v, {start:[u0,v0]});
       // 깊이 맞추기
       while(depth[u]>depth[v]){
@@ -5094,15 +5111,17 @@
           arr.push({key:nd.key,c:nd.c,col:nd.col,dep:nd.dep,lkey:nd.l!=null?nodes[nd.l].key:null,rkey:nd.r!=null?nodes[nd.r].key:null}); }
         return {ncols:n,arr:arr}; }
       function kid(key){ for(var k in nodes) if(nodes[k].col!=null && nodes[k].key===key) return +k; return null; }
+      // 검정 높이: 루트에서 nil 까지 검정 노드 수. 경로마다 다르면 -1(규칙 5 위반)
+      function bhOf(x){ if(x==null) return 0; var a=bhOf(nodes[x].l), b=bhOf(nodes[x].r); if(a<0||b<0||a!==b) return -1; return a+(nodes[x].c===B?1:0); }
       function snap(line,cap,o){ o=o||{}; var L=layout();
-        st.push({line:line,cap:cap,ncols:L.ncols,nodes:L.arr,
+        st.push({line:line,cap:cap,ncols:L.ncols,nodes:L.arr,bh:bhOf(root),
           z:(o.z==null?null:o.z),p:(o.p==null?null:o.p),g:(o.g==null?null:o.g),u:(o.u==null?null:o.u),
           badge:o.badge||null}); }
 
       // ===== 경우1: 삼촌 빨강 → 재색칠 =====
       // 조부 10(흑), 부모 5(적), 삼촌 15(적), z=3(적, 새)
       (function build1(){ nodes={}; nextId=0; root=null;
-        var z=N(3,R), s=N(7,B), p=N(5,R,z,s), u=N(15,R), g=N(10,B,p,u); root=g; })();
+        var z=N(3,R), p=N(5,R,z,null), u=N(15,R), g=N(10,B,p,u); root=g; })();
       snap(0,'<b>경우 1 — 삼촌이 빨강.</b> 방금 넣은 z=3(빨강), 부모 5도 빨강 → 위반.',{z:3,p:5,g:10,u:15,badge:'경우 1'});
       snap([2],'삼촌 u = 조부(10)의 반대쪽 자식 = <b>15(빨강)</b>.',{z:3,p:5,g:10,u:15,badge:'경우 1'});
       snap([3,4],'<b>재색칠</b>: 부모 5·삼촌 15 → 검정, 조부 10 → 빨강. 검정 높이 보존하며 위반을 위로 올림.',{z:3,p:5,g:10,u:15,badge:'경우 1'});
@@ -5158,6 +5177,8 @@
           ctx.fillText(role, px, py-22-12); ctx.textBaseline='alphabetic'; } }
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
       if(f.badge){ ctx.fillStyle='#ffb27a'; ctx.font='600 15px sans-serif'; ctx.fillText('▶ '+f.badge, W/2, y0-16); }
+      ctx.fillStyle=f.bh>=0?'#8fe3b5':'#f4a0c0'; ctx.font='13px sans-serif';
+      ctx.fillText(f.bh>=0?'검정 높이 '+f.bh+' — 루트에서 어느 빈자리(nil)까지 가도 검정 노드 수가 같습니다(규칙 5)':'경로마다 검정 노드 수가 다릅니다(규칙 5 위반)', W/2, H*0.875);
       ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
       ctx.fillText('z=새 노드  ·  p=부모  ·  g=조부  ·  u=삼촌  ·  빨강/검정 = 노드 색', W/2, H*0.95); }
   },
@@ -5292,7 +5313,7 @@
         showCrit:o.showCrit||false,phase:o.phase||''}); }
       snap([0],'작업 DAG: 7개 작업(a~g), 화살표=의존(잎 a,b,c,d → e,f → 루트 g). 한 코어 vs 여러 코어를 비교합니다.',{phase:'intro'});
       snap([1],'<b>작업량 T₁ = '+work+'</b>: 한 코어로 전부 처리하면 '+work+'단계가 필요합니다.',{phase:'intro'});
-      snap([2],'<b>깊이(스팬) T∞</b>: 가장 긴 의존 사슬을 따라갑니다. 분홍 경로 c → f → g 가 가장 깁니다.',{showCrit:true,phase:'span'});
+      snap([2],'<b>깊이(스팬) T∞</b>: 가장 긴 의존 사슬을 따라갑니다. 길이 '+span+'인 사슬은 a→e→g, b→e→g, c→f→g, d→f→g 로 네 개이며 모두 같은 길이입니다. 분홍으로 그중 하나(c → f → g)를 보입니다.',{showCrit:true,phase:'span'});
       snap([2],'그 사슬 길이 = <b>'+span+'</b>. 무한 코어를 써도 이 '+span+'단계는 못 줄입니다(T∞ 하한).',{showCrit:true,phase:'span'});
       var doneAcc=[];
       for(var ti=1; ti<=span; ti++){
@@ -5369,7 +5390,7 @@
       'SKI-RENTAL(B):                  // 빌리기 $1/일, 사기 $B',
       '  spent ← 0                     // 누적 비용',
       '  for 매일 (며칠 탈지 모름):',
-      '    if 이미 빌린 비용 = B − 1:   // B−1일 빌렸으면',
+      '    if 지금까지 쓴 비용 = B − 1:  // B−1일 빌렸으면',
       '      사기 ($B 한 번)           // 이제 구매',
       '      break',
       '    else:',
@@ -5377,12 +5398,12 @@
       '  // 최악 경쟁비 = 2  (최적의 2배 이내 보장)'
     ],
     build:function(V){
-      var B=10, days=14;           // 실제로는 14일 탔다고 사후 판명
+      var B=10, days=14;           // 실제로는 14일 탔다고 사후 판명(알고리즘은 모름)
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,B:B,days:days}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       // optimal offline (knows 14 days): buy on day1 → cost B=10
       var opt=B;
-      snap([0,1],'<b>스키 대여 문제</b>: 빌리면 하루 $1, 사면 $'+B+'. 며칠 탈지 <b>모른 채</b> 매일 결정해야 합니다 (B='+B+').',{d:0,alg:0,bought:false});
+      snap([0,1],'<b>스키 대여 문제</b>: 빌리면 하루 $1, 사면 $'+B+'. 며칠 탈지 <b>모른 채</b> 매일 결정해야 합니다 (B='+B+'). 이 장면에서는 나중에 알고 보니 <b>'+days+'일</b>을 탔습니다.',{d:0,alg:0,bought:false});
       var spent=0;
       for(var d=1; d<=days; d++){
         if(spent===B-1){
@@ -5391,11 +5412,15 @@
           break;
         } else {
           spent+=1;
-          snap([7,8],d+'일째: 아직 $'+(spent-1)+' < B−1 → <b>하루 더 빌림($1)</b>. 누적 $'+spent+'.',{d:d,alg:spent,bought:false,opt:opt});
+          snap([6,7],d+'일째: 지금까지 쓴 비용 $'+(spent-1)+' ≠ B−1='+(B-1)+' → <b>하루 더 빌림($1)</b>. 누적 $'+spent+'.',{d:d,alg:spent,bought:false,opt:opt});
         }
       }
       // continue accumulating opt fixed (already B). show final comparison
-      snap(8,'결과: 온라인 $'+spent+' vs 미래를 다 안 <b>최적 오프라인 $'+opt+'</b>. 비 = '+(spent/opt).toFixed(1)+'배. <b>최악에도 2배 이내</b>가 보장됩니다.',{d:days,alg:spent,bought:true,opt:opt,done:true});
+      snap(8,'결과('+days+'일 탔을 때): 온라인 $'+spent+' vs 14일 탈 줄 미리 알았다면 처음부터 사서 든 <b>최적 오프라인 $'+opt+'</b>. 비 = '+(spent/opt).toFixed(1)+'배.',{d:days,alg:spent,bought:true,opt:opt,done:true});
+      // 며칠 타느냐에 따른 비율 — 온라인 비용과 최적 오프라인 비용을 같은 규칙으로 계산
+      function costOn(n){ return n<B?n:(B-1)+B; } function costOff(n){ return Math.min(n,B); }
+      var tries=[1,5,B-1,B,days], worst=0, parts=tries.map(function(n){ var r=costOn(n)/costOff(n); if(r>worst) worst=r; return n+'일 $'+costOn(n)+'/$'+costOff(n)+'='+r.toFixed(1); });
+      snap(8,'며칠 타느냐에 따라 달라집니다 — '+parts.join(' · ')+'. 가장 나쁜 경우는 <b>'+B+'일 이상 타는 경우</b>(구매한 뒤 곧바로 끝나도 이미 $'+(B-1)+'를 빌림에 쓴 뒤)로 '+worst.toFixed(1)+'배, 그래도 <b>2배를 넘지 않습니다</b>.',{d:days,alg:spent,bought:true,opt:opt,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,B=f.B,days=f.days;
       ctx.textBaseline='alphabetic';
@@ -5461,21 +5486,33 @@
     ],
     build:function(V){
       function CP(a){ var r=[]; for(var i=0;i<a.length;i++) r.push(a[i].slice()); return r; }
+      function fm(v){ var r=Math.round(v*1000)/1000; return ''+(r===0?0:r); }   // 표시만 반올림
       var n=3, A=[[4,3,2],[8,9,5],[4,3,8]], st=[];
       var U=CP(A), L=[[1,0,0],[0,1,0],[0,0,1]];
       function snap(line,cap,o){ st.push({line:line,cap:cap,n:n,A:CP(A),L:CP(L),U:CP(U),k:(o&&o.k!=null)?o.k:-1,ti:(o&&o.ti!=null)?o.ti:-1,lcell:(o&&o.lcell)?o.lcell:null,phase:(o&&o.phase)||'fac'}); }
       snap([0,1],'A를 <b>하삼각 L</b>(대각=1)과 <b>상삼각 U</b>의 곱으로 분해합니다. 시작: U=A, L=단위행렬.',{});
       for(var k=0;k<n;k++){
-        snap([2],'피벗 열 '+k+': 대각 U['+k+']['+k+'] = <b>'+U[k][k]+'</b> 아래를 0으로 만듭니다.',{k:k});
+        snap([2],'피벗 열 '+k+': 대각 U['+k+']['+k+'] = <b>'+fm(U[k][k])+'</b> 아래를 0으로 만듭니다.',{k:k});
         for(var i=k+1;i<n;i++){
-          var f=U[i][k]/U[k][k]; f=Math.round(f*1000)/1000;
-          snap([4,5],'배수 f = U['+i+']['+k+'] / U['+k+']['+k+'] = <b>'+f+'</b> → <b>L['+i+']['+k+']</b> 에 기록.',{k:k,ti:i,lcell:[i,k]});
+          var f=U[i][k]/U[k][k];
+          snap([4,5],'배수 f = U['+i+']['+k+'] / U['+k+']['+k+'] = <b>'+fm(f)+'</b> → <b>L['+i+']['+k+']</b> 에 기록.'+(f===0?' (이 자리는 이미 0이라 지울 것이 없고 배수는 0입니다.)':''),{k:k,ti:i,lcell:[i,k]});
           L[i][k]=f;
-          for(var j=k;j<n;j++){ U[i][j]=Math.round((U[i][j]-f*U[k][j])*1000)/1000; if(Math.abs(U[i][j])<1e-9)U[i][j]=0; }
-          snap([6],'U행 '+i+' ← U행 '+i+' − '+f+'·U행 '+k+'. 열 '+k+'이 <b>0</b>. (L은 그 배수를 보관)',{k:k,ti:i,lcell:[i,k]});
+          for(var j=k;j<n;j++){ U[i][j]=U[i][j]-f*U[k][j]; if(Math.abs(U[i][j])<1e-9)U[i][j]=0; }
+          snap([6],'U행 '+i+' ← U행 '+i+' − '+fm(f)+'·U행 '+k+'. 열 '+k+'이 <b>0</b>. (L은 그 배수를 보관)',{k:k,ti:i,lcell:[i,k]});
         }
       }
-      snap([7],'<b>분해 완료: A = L·U.</b> L은 소거 배수, U는 상삼각. 같은 A·여러 b를 O(n²) 대입으로 재사용!',{phase:'done'});
+      // L·U 가 A 와 같은지 직접 곱해 확인
+      var maxErr=0; for(var ii=0;ii<n;ii++)for(var jj=0;jj<n;jj++){ var s0=0; for(var kk=0;kk<n;kk++) s0+=L[ii][kk]*U[kk][jj]; maxErr=Math.max(maxErr,Math.abs(s0-A[ii][jj])); }
+      snap([7],'<b>분해 완료: A = L·U.</b> L은 소거 배수, U는 상삼각. 직접 곱해 보면 L·U 와 A 의 가장 큰 차이는 '+maxErr+' 입니다. 이제 이 분해를 우변 b 가 여럿일 때 재사용합니다.',{phase:'done'});
+      // 우변 b 마다 대입만으로 풀기: Ly=b (전진), Ux=y (후진)
+      var xs=[[1,1,1],[1,2,0]];
+      xs.forEach(function(x0,q){
+        var b=A.map(function(row){ return row.reduce(function(s,v,j){return s+v*x0[j];},0); });
+        var y=[]; for(var i=0;i<n;i++){ var s=b[i]; for(var j=0;j<i;j++) s-=L[i][j]*y[j]; y.push(s/L[i][i]); }
+        snap([7],'<b>우변 b'+(q+1)+' = ('+b.join(', ')+')</b>. <b>Ly=b 전진 대입</b>(위에서 아래로): y = ('+y.map(fm).join(', ')+'). 분해는 다시 하지 않습니다.',{phase:'sub',b:b,y:y,x:null,q:q});
+        var x=[0,0,0]; for(var i=n-1;i>=0;i--){ var s=y[i]; for(var j=i+1;j<n;j++) s-=U[i][j]*x[j]; x[i]=s/U[i][i]; }
+        snap([7],'<b>Ux=y 후진 대입</b>(아래에서 위로): x = ('+x.map(fm).join(', ')+'). A·x 를 다시 곱하면 ('+A.map(function(row){return fm(row.reduce(function(s,v,j){return s+v*x[j];},0));}).join(', ')+') = b'+(q+1)+'. 곱셈·뺄셈 O(n²)번뿐입니다.',{phase:'sub',b:b,y:y,x:x,q:q});
+      });
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -5499,7 +5536,7 @@
           ctx.fill(); ctx.stroke();
           ctx.fillStyle=hl?hl.text:(struct==='zero'?'#5a5a64':struct==='diag'?'#8fe3b5':'#dfeefb');
           ctx.font='600 14px monospace'; ctx.textBaseline='middle';
-          ctx.fillText(struct==='zero'?'0':(''+val), x+cw/2, y+ch/2);
+          ctx.fillText(struct==='zero'?'0':(''+(Math.round(val*1000)/1000||0)), x+cw/2, y+ch/2);
         }
         ctx.textBaseline='alphabetic';
         return {gx:gx,right:gx+totalW};
@@ -5517,6 +5554,15 @@
       // explanation strip
       ctx.fillStyle='#7f8a9b'; ctx.font='12px sans-serif'; ctx.textAlign='center';
       ctx.fillText('L: 대각선 1 + 소거 배수   |   U: 전진 소거로 얻은 상삼각', W/2, H*0.66);
+      if(f.phase==='sub'){
+        function vs(v){ return v?'('+v.map(function(t){return ''+(Math.round(t*1000)/1000||0);}).join(', ')+')':'?'; }
+        ctx.fillStyle='#8fe3b5'; ctx.font='600 14px sans-serif'; ctx.textAlign='center';
+        ctx.fillText('b'+(f.q+1)+' = '+vs(f.b)+'   →  Ly=b  →  y = '+vs(f.y)+'   →  Ux=y  →  x = '+vs(f.x), W/2, H*0.80);
+        ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
+        ctx.fillText('분해(L,U)는 그대로 두고 우변 b 만 바꿔 대입 — 한 번에 O(n²)', W/2, H*0.86);
+        ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.fillText('▶ 대입으로 풀기', W/2, H*0.94);
+        return;
+      }
       // solve reuse note (always visible, brighter when done)
       var doneCol = f.phase==='done'? '#8fe3b5':'#9b99a3';
       ctx.fillStyle=doneCol; ctx.font=(f.phase==='done'?'600 ':'')+'13px sans-serif';
@@ -5607,6 +5653,7 @@
       '    if a[m] < x:  lo = m+1   // m 버림',
       '    else:         hi = m     // m 후보 유지',
       '  return lo               // 첫 >= x 위치',
+      'upper_bound(a, x):        // 처음 a[i] > x: 위와 같은 골격, 비교만 a[m] <= x 로',
       'count(x) = upper_bound(x) - lower_bound(x)'
     ],
     build:function(V){
@@ -5614,7 +5661,7 @@
       function snap(line,cap,lo,hi,m,phase,res){
         st.push({line:line,cap:cap,a:a,x:x,lo:lo,hi:hi,m:(m==null?-1:m),phase:phase,res:(res==null?-1:res)}); }
       snap(0,'정렬 배열 a=[1,3,3,3,5,7]에서 <b>lower_bound(3)</b> = 처음으로 <b>3 이상</b>이 나오는 위치를 찾습니다.',0,n,null,'init',-1);
-      snap(1,'반열린 구간 <b>[lo, hi) = [0, '+n+')</b>로 시작합니다. 정답은 항상 이 구간 안에 있다는 불변식을 지킵니다.',0,n,null,'init',-1);
+      snap(1,'앞 장면의 닫힌 구간 [lo,hi]는 "있나 없나"를 묻는 구간이었습니다. 이번에는 <b>위치</b>를 묻는데, 모든 원소가 x 보다 작으면 답이 끝 칸 다음(n)이라 닫힌 [0,n-1] 에는 답이 들어갈 자리가 없습니다. 그래서 오른쪽 끝을 포함하지 않는 <b>반열린 구간 [lo, hi) = [0, '+n+')</b> 로 쓰고 "답은 항상 이 구간 안(끝 n 포함)에 있다"를 지킵니다.',0,n,null,'init',-1);
       var lo=0,hi=n;
       while(lo<hi){
         var m=lo+((hi-lo)>>1);
@@ -5631,7 +5678,7 @@
       // upper_bound(3) 빠른 계산으로 개수 보이기
       var ulo=0,uhi=n;
       while(ulo<uhi){ var um=ulo+((uhi-ulo)>>1); if(a[um]<=x) ulo=um+1; else uhi=um; }
-      snap(7,'같은 골격으로 <b>upper_bound(3) = '+ulo+'</b> (마지막 3 다음). 3의 개수 = '+ulo+' − '+lo+' = <b>'+(ulo-lo)+'개</b>. 모두 O(log n).',lo,n,null,'count',lo);
+      snap([7,8],'같은 골격에서 비교만 a[m] &lt;= x 로 바꾼 <b>upper_bound(3) = '+ulo+'</b> (마지막 3 다음). 3의 개수 = '+ulo+' − '+lo+' = <b>'+(ulo-lo)+'개</b>. 모두 O(log n).',lo,n,null,'count',lo);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var a=f.a,n=a.length;
@@ -5663,8 +5710,8 @@
         ctx.fillText(lab, px, y0-18-dy);
         ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(px,y0-10-dy); ctx.lineTo(px,y0-2); ctx.stroke(); }
       ctx.textAlign='center';
-      ptr(f.lo,'lo','#8fe3b5',0);
-      ptr(f.hi,'hi','#f4a0c0',0);
+      if(f.lo===f.hi) ptr(f.lo,'lo = hi','#ffd27a',0);
+      else { ptr(f.lo,'lo','#8fe3b5',0); ptr(f.hi,'hi','#f4a0c0',0); }
       if(f.m>=0){ var mx=x0+f.m*cw+cw/2; ctx.fillStyle='#ffb27a'; ctx.font='600 12px sans-serif'; ctx.fillText('m',mx,y0-8); }
       // 결과 라인
       if(f.phase==='done'||f.phase==='count'){
@@ -5679,8 +5726,9 @@
   // ══════ 이분탐색(algo4_02) ▸ 3대 함정 ══════
   { id:'algo_br_bsbug', branchOf:'algo4_02',
     code:[
-      'while lo <= hi:            // [lo,hi] 닫힌 구간',
-      '  mid = lo + (hi-lo)/2     // ✅ 오버플로 회피',
+      'lo = 0;  hi = n-1          // 닫힌 구간 [lo,hi]: 양 끝 칸을 모두 포함',
+      'while lo <= hi:            // 마지막 한 칸까지 검사',
+      '  mid = lo + (hi-lo)/2     // ✅ 오버플로 회피 (소수점 버리는 정수 나눗셈)',
       '  // ❌ mid = (lo+hi)/2  → 합이 한계 넘으면 음수',
       '  if a[mid] == x: return mid',
       '  if a[mid] < x: lo = mid+1   // ✅ mid 제외',
@@ -5690,26 +5738,37 @@
     ],
     build:function(V){
       var a=[2,5,8,12,16,23,38,56], n=a.length, x=23, st=[];
-      function snap(line,cap,lo,hi,m,tag){
-        st.push({line:line,cap:cap,a:a,x:x,lo:lo,hi:hi,m:(m==null?-1:m),tag:tag}); }
-      snap(0,'정렬 배열에서 <b>x=23</b>을 이분 탐색합니다. 닫힌 구간 [lo,hi]=[0,'+(n-1)+'], 종료조건은 <b>lo ≤ hi</b>(마지막 한 칸까지 검사).',0,n-1,null,'init');
-      snap(2,'<b>함정 1 — 오버플로</b>: mid=(lo+hi)/2 는 lo+hi가 자료형 한계를 넘으면 음수로 뒤집힙니다. 그래서 <b>mid = lo+(hi-lo)/2</b>로 씁니다.',0,n-1,null,'pitfall1');
+      function snap(line,cap,lo,hi,m,tag,xx){
+        st.push({line:line,cap:cap,a:a,x:(xx==null?x:xx),lo:lo,hi:hi,m:(m==null?-1:m),tag:tag}); }
+      snap([0,1],'정렬 배열에서 <b>x=23</b>을 이분 탐색합니다. 닫힌 구간 [lo,hi]=[0,'+(n-1)+'] (양 끝 칸을 모두 포함), 종료조건은 <b>lo ≤ hi</b>. 아래 코드의 ❌ 줄이 세 가지 함정이 숨는 자리입니다.',0,n-1,null,'init');
+      // 함정 1: 32비트 정수 오버플로 (실제로 (lo+hi)|0 로 계산)
+      var L1=1500000000, H1=2000000000, wrap=((L1+H1)|0), safe=L1+Math.floor((H1-L1)/2);
+      snap(3,'<b>함정 1 — 오버플로</b>: lo='+L1+', hi='+H1+' 이면 lo+hi='+(L1+H1)+' 가 32비트 정수의 최댓값 2147483647 을 넘어 <b>'+wrap+'</b> 로 뒤집힙니다(mid 도 음수). <b>mid = lo+(hi-lo)/2</b> = '+safe+' 는 안전합니다. (아래 칸은 같은 장면의 배열 예시)',0,n-1,null,'pitfall1');
       var lo=0,hi=n-1,found=-1;
       while(lo<=hi){
         var m=lo+((hi-lo)>>1);
-        snap(1,'mid = '+lo+'+('+hi+'-'+lo+')/2 = <b>'+m+'</b>. a['+m+'] = <b>'+a[m]+'</b> 를 x='+x+' 과 비교합니다.',lo,hi,m,'mid');
-        if(a[m]===x){ snap(3,'a['+m+']='+a[m]+' == '+x+' → <b>발견!</b> 인덱스 '+m+' 반환.',lo,hi,m,'found'); found=m; break; }
+        snap(2,'mid = '+lo+'+('+hi+'-'+lo+')/2 = <b>'+m+'</b>. a['+m+'] = <b>'+a[m]+'</b> 를 x='+x+' 과 비교합니다.',lo,hi,m,'mid');
+        if(a[m]===x){ snap(4,'a['+m+']='+a[m]+' == '+x+' → <b>발견!</b> 인덱스 '+m+' 반환.',lo,hi,m,'found'); found=m; break; }
         if(a[m]<x){
-          snap(4,'a['+m+']='+a[m]+' &lt; '+x+' → 왼쪽 절반은 버립니다. <b>lo = mid+1 = '+(m+1)+'</b> (mid를 반드시 제외 → 구간이 줄어듦).',lo,hi,m,'right');
+          snap(5,'a['+m+']='+a[m]+' &lt; '+x+' → 왼쪽 절반은 버립니다. <b>lo = mid+1 = '+(m+1)+'</b> (mid를 반드시 제외 → 구간이 줄어듦).',lo,hi,m,'right');
           lo=m+1;
         } else {
-          snap(6,'a['+m+']='+a[m]+' &gt; '+x+' → 오른쪽 절반은 버립니다. <b>hi = mid-1 = '+(m-1)+'</b> (mid 제외).',lo,hi,m,'left');
+          snap(7,'a['+m+']='+a[m]+' &gt; '+x+' → 오른쪽 절반은 버립니다. <b>hi = mid-1 = '+(m-1)+'</b> (mid 제외).',lo,hi,m,'left');
           hi=m-1;
         }
       }
-      snap(5,'<b>함정 2 — 무한루프</b>: 갱신을 lo=mid(또는 hi=mid)로 하면 구간이 그대로라 영원히 반복됩니다. <b>반드시 mid±1</b>로 한 칸 줄여야 합니다.',Math.max(0,lo),Math.min(n-1,hi),found,'pitfall2');
-      snap(0,'<b>함정 3 — 종료조건</b>: 닫힌 [lo,hi]에는 <b>lo ≤ hi</b>라야 마지막 한 칸을 검사합니다. lo &lt; hi로 쓰면 그 칸을 놓쳐 답을 못 찾습니다.',Math.max(0,lo),Math.min(n-1,hi),found,'pitfall3');
-      snap(found>=0?3:7,'결과: x=23 을 인덱스 <b>'+found+'</b>에서 찾았습니다. 세 함정(오버플로·갱신·종료조건)을 모두 피한 안전한 이분 탐색입니다.',Math.max(0,lo),Math.min(n-1,hi),found,'done');
+      var fl=Math.max(0,lo), fh=Math.min(n-1,hi);
+      // 함정 2: 잘못된 갱신 lo=mid 를 실제로 돌려 본다 (x=56)
+      var bx=56, blo=0, bhi=n-1, bm=0, bsteps=[];
+      for(var t=0;t<40;t++){ bm=blo+((bhi-blo)>>1); bsteps.push([blo,bhi,bm]); if(a[bm]===bx) break; if(a[bm]<bx) blo=bm; else bhi=bm-1; }
+      var bl=bsteps[bsteps.length-1], bl2=bsteps[bsteps.length-2];
+      var stuck=(bl[0]===bl2[0]&&bl[1]===bl2[1]&&bl[2]===bl2[2]);
+      snap(6,'<b>함정 2 — 무한루프</b>: x='+bx+' 를 찾는데 갱신을 <b>lo = mid</b>(+1 없이)로 쓰면, 어느 순간 lo='+bl[0]+', hi='+bl[1]+', mid='+bl[2]+' (a['+bl[2]+']='+a[bl[2]]+' &lt; '+bx+') 에서 lo 가 mid 와 같은 값으로 남아 <b>다음 반복도 똑같은 값</b>이라 영원히 돕니다'+(stuck?'(같은 상태가 두 번 연달아 나옵니다).':'.')+' 반드시 <b>mid±1</b>로 한 칸 줄입니다.',bl[0],bl[1],bl[2],'pitfall2',bx);
+      // 함정 3: lo<hi 로 쓰면 마지막 한 칸을 놓친다 (x=56, 올바른 갱신)
+      var cx=56, clo=0, chi=n-1, cres=-1;
+      while(clo<chi){ var cm=clo+((chi-clo)>>1); if(a[cm]===cx){ cres=cm; break; } if(a[cm]<cx) clo=cm+1; else chi=cm-1; }
+      snap(1,'<b>함정 3 — 종료조건</b>: 같은 배열에서 x='+cx+'(인덱스 '+(n-1)+')를 <b>while(lo &lt; hi)</b>로 찾으면 lo='+clo+', hi='+chi+' 에서 반복이 끝나 마지막 한 칸 a['+clo+']='+a[clo]+' 를 검사하지 못하고 '+(cres<0?'<b>없다고 잘못 답합니다</b>':'찾습니다')+'. 닫힌 구간에는 <b>lo ≤ hi</b> 입니다.',clo,chi,null,'pitfall3',cx);
+      snap(found>=0?4:8,'결과: x=23 을 인덱스 <b>'+found+'</b>에서 찾았습니다. 세 함정(오버플로·무한루프·종료조건)을 모두 피한 안전한 이분 탐색입니다.',fl,fh,found,'done');
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var a=f.a,n=a.length;
@@ -5735,8 +5794,8 @@
       ctx.textAlign='center';
       function ptr(idx,lab,col){ if(idx<0||idx>=n) return; var px=x0+idx*cw+cw/2;
         ctx.fillStyle=col; ctx.font='600 12px sans-serif'; ctx.fillText(lab, px, y0-12); }
-      ptr(f.lo,'lo','#8fe3b5');
-      ptr(f.hi,'hi','#f4a0c0');
+      if(f.lo===f.hi) ptr(f.lo,'lo = hi','#ffd27a');
+      else { ptr(f.lo,'lo','#8fe3b5'); ptr(f.hi,'hi','#f4a0c0'); }
       if(f.m>=0 && (f.tag==='mid'||f.tag==='right'||f.tag==='left')){ var mx=x0+f.m*cw+cw/2; ctx.fillStyle='#ffb27a'; ctx.font='600 12px sans-serif'; ctx.fillText('mid',mx,y0-28); }
       // 함정 강조 배너
       var ban=null,bc='#f4a0c0';
@@ -5760,7 +5819,8 @@
     ],
     build:function(V){
       var NM=['s','A','B','t'], n=4, S=0, T=3;
-      var EG=[[0,1,3],[0,2,2],[1,3,2],[2,3,3],[1,2,1]];
+      // 이 장면만 용량을 바꾼 변형(s→B=1, A→t=1, B→t=2): 짧은 길을 다 채운 뒤 더 긴 길이 남아 phase 가 두 번 돕니다.
+      var EG=[[0,1,2],[0,2,1],[1,2,1],[1,3,1],[2,3,2]];
       var cap=[]; var res=[];
       for(var i=0;i<n;i++){ cap.push([0,0,0,0]); res.push([0,0,0,0]); }
       for(var e=0;e<EG.length;e++){ cap[EG[e][0]][EG[e][1]]=EG[e][2]; res[EG[e][0]][EG[e][1]]=EG[e][2]; }
@@ -5790,11 +5850,11 @@
         }
         return 0;
       }
-      snap(0,'디닉: 두 단계 반복. 먼저 BFS로 <b>레벨 그래프</b>(s로부터 거리)를 만듭니다. flow=0.', null, 0);
+      snap(0,'디닉: 두 단계 반복. 먼저 BFS로 <b>레벨 그래프</b>(s로부터 거리)를 만듭니다. 이 장면은 phase 가 여러 번 도는 모습을 보이려고 앞 두 장면에서 용량 세 개를 바꾼 변형 네트워크를 씁니다(그래서 최대 유량이 앞 장면의 4 와 다릅니다). flow=0.', null, 0);
       var phase=0, guard=0;
       while(bfsLevel() && guard++<8){
         phase++;
-        snap(0,'<b>phase '+phase+'</b> 레벨 매기기 완료. level: s=0, 다른 정점은 s로부터 최단 거리.', null, 0);
+        snap(0,'<b>phase '+phase+'</b> 레벨 매기기 완료. level: '+NM.map(function(x,i){ return x+'='+(level[i]<0?'∞':level[i]); }).join(', ')+' (t 의 레벨 = 이 phase 에서 쓰는 최단경로 간선 수).', null, 0);
         var pg=0;
         while(true){
           var path=[S], f=dfs(S,1e9,path);
@@ -5817,7 +5877,9 @@
       for(var k=0;k<f.eg.length;k++){ var u=f.eg[k][0], v=f.eg[k][1], cp=f.capArr[k], fl=f.flow[k];
         var hit=onPath(u,v), sat=(fl>=cp);
         var col=hit?'#ffb27a':(sat?'#8fe3b5':'rgba(122,184,255,0.55)'), lw=hit?4:(fl>0?2.6:1.6);
-        gedge(V, px(u), px(v), col, lw, fl+'/'+cp); }
+        gedge(V, px(u), px(v), col, lw, null);
+        var pa=px(u), pb=px(v), dx=pb[0]-pa[0], dy=pb[1]-pa[1], dl=Math.hypot(dx,dy)||1;   // 흐름/용량 숫자는 선 옆으로 비껴 둡니다
+        ctx.fillStyle=col; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.fillText(fl+'/'+cp, (pa[0]+pb[0])/2 + (dy/dl)*14, (pa[1]+pb[1])/2 - (dx/dl)*14 + 4); }
       for(var i=0;i<P.length;i++){ var p=px(i), isS=(i===f.src), isT=(i===f.snk);
         var onp=f.path.indexOf(i)>=0;
         var fill=onp?'rgba(255,178,122,0.28)':(isS||isT)?'rgba(143,227,181,0.22)':'rgba(122,184,255,0.14)';
@@ -5849,8 +5911,8 @@
       // 좌표(격자) — h는 목표 G까지 맨해튼 거리(실제 계산)
       var XY=[[0,2],[2,3],[2,1],[4,2],[4,0],[6,2]];
       function h(i){ return Math.abs(XY[i][0]-XY[GOAL][0])+Math.abs(XY[i][1]-XY[GOAL][1]); }
-      // 무방향 가중 간선 (격자 거리에 맞춤, 허용적)
-      var adj=[ [[1,3],[2,3]], [[0,3],[3,3],[4,4]], [[0,3],[3,2]], [[1,3],[2,2],[5,3]], [[1,4],[5,4]], [[3,3],[4,4]] ];
+      // 무방향 가중 간선 (간선 가중치 ≥ 두 정점의 격자 맨해튼 거리 → h 는 허용적이고 일관적)
+      var adj=[ [[1,3],[2,3]], [[0,3],[3,3],[4,4]], [[0,3],[3,3]], [[1,3],[2,3],[5,3]], [[1,4],[5,4]], [[3,3],[4,4]] ];
       var g=[]; for(var a=0;a<n;a++) g[a]=INF; g[0]=0;
       var inOpen=[]; for(var b=0;b<n;b++) inOpen[b]=false;
       var open=[0]; inOpen[0]=true;
@@ -5893,7 +5955,10 @@
       for(var u=0;u<f.adj.length;u++){ for(var e=0;e<f.adj[u].length;e++){
         var v=f.adj[u][e][0], w=f.adj[u][e][1]; if(v<u) continue;
         var hot=(u===f.u&&v===f.v)||(v===f.u&&u===f.v);
-        uedge(V,px(u),px(v),hot?'#ffb27a':'rgba(122,184,255,0.35)',hot?3:1.6,w); } }
+        var ec=hot?'#ffb27a':'rgba(122,184,255,0.35)';
+        // A–D 와 B–C 는 가운데에서 교차해 가중치 숫자가 겹치므로, A–D 의 숫자는 A 쪽 30% 지점에 둡니다.
+        uedge(V,px(u),px(v),ec,hot?3:1.6,(u===1&&v===4)?null:w);
+        if(u===1&&v===4){ var pa=px(u), pb=px(v); ctx.fillStyle=hot?'#ffb27a':'rgba(122,184,255,0.9)'; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText(w, pa[0]+(pb[0]-pa[0])*0.3, pa[1]+(pb[1]-pa[1])*0.3-4); } } }
       // 정점
       for(var t=0;t<n;t++){ var p=px(t), isU=(t===f.u), isUpd=(t===f.upd), isGoal=(t===f.goal);
         var gv=f.g[t], lab=NM[t];
@@ -6055,7 +6120,7 @@
       // 진짜로 트리 구축(각 a[i]를 update) — 화면엔 최종 상태 + 두 데모만
       function build_real(){ for(var i=1;i<=n;i++){ var j=i; while(j<=n){ tree[j]+=a[i]; j+=lowbit(j); } } }
       build_real();
-      snap([0],'펜윅 트리 준비 완료. <b>lowbit(i)=i&(−i)</b> 는 i의 마지막 1비트 값입니다(예: 6=110→2, 7=111→1).',-1,[]);
+      snap([0],'펜윅 트리 준비 완료. <b>lowbit(i)=i&(−i)</b> 는 i의 마지막 1비트 값입니다(예: 6=110→2, 7=111→1). 왜 그렇게 되는지는 첫 장면 \'비트 트릭\'에서 본 2의 보수 성질입니다.',-1,[]);
       // ── UPDATE 데모: a[5] 에 +3 ──
       var upd_i=5, upd_v=3, jp=[];
       snap([1],'<b>갱신 데모:</b> a[5] 에 <b>+'+upd_v+'</b> 를 더합니다. i=5(0b101)에서 위로 점프합니다.',5,[]);
@@ -6065,7 +6130,7 @@
         snap([2,3],'tree['+i+'] += '+upd_v+'  (i='+i+', 0b'+i.toString(2)+'). 이 칸이 a[5]를 구간에 포함합니다.',i,jp);
         var ni=i+lowbit(i);
         if(ni<=n) snap([4],'i += lowbit('+i+')='+lowbit(i)+'  →  i='+ni+' (0b'+ni.toString(2)+'). 부모 칸으로 올라갑니다.',ni,jp);
-        else snap([4],'i += lowbit('+i+')='+lowbit(i)+' → '+ni+' &gt; n='+n+'. 갱신 종료 (O(log n)).',-1,jp);
+        else snap([4],'i += lowbit('+i+')='+lowbit(i)+' → '+ni+' &gt; n='+n+'. 갱신 종료 — 점프할 때마다 lowbit가 적어도 두 배라 최대 log n번(여기서는 '+jp.length+'번)입니다.',-1,jp);
         i=ni;
       }
       a[5]+=upd_v;
@@ -6282,7 +6347,7 @@
       var u0=6, v0=8;
       snap(0,'<b>질의</b>: LCA('+NM[u0]+', '+NM[v0]+')을 찾습니다. 두 노드를 모두 자손으로 갖는 <b>가장 깊은</b> 노드입니다.', u0, v0, {start:[u0,v0]});
       var u=u0, v=v0;
-      if(depth[u]<depth[v]){ var t=u;u=v;v=t; snap(1,'depth['+NM[u0]+']<depth['+NM[v0]+'] 이면 교환. 항상 <b>u가 더 깊도록</b> 맞춥니다.', u, v, {start:[u0,v0]}); }
+      if(depth[u]<depth[v]){ var t=u;u=v;v=t; snap(1,'depth['+NM[u0]+']&lt;depth['+NM[v0]+'] 이면 교환. 항상 <b>u가 더 깊도록</b> 맞춥니다.', u, v, {start:[u0,v0]}); }
       else snap(1,'depth['+NM[u]+']='+depth[u]+' ≥ depth['+NM[v]+']='+depth[v]+'. u가 이미 더(같이) 깊으므로 교환 없음.', u, v, {start:[u0,v0]});
       // 깊이 맞추기
       while(depth[u]>depth[v]){
@@ -6380,7 +6445,7 @@
         for(t=0;t+1<r.path.length;t++){ var u=r.path[t], v=r.path[t+1]; res[u][v]-=bn; res[v][u]+=bn; }
         snap(4,'경로의 정방향 잔여 '+bn+' 차감, 역간선 잔여 '+bn+' 추가(역간선 비용은 음수).', r.path, bn, r.dt);
         flow+=bn; cost+=bn*r.dt;
-        snap(6,'flow = <b>'+flow+'</b>, cost += '+bn+'×'+r.dt+' → cost = <b>'+cost+'</b>. 단위비용이 단조 증가(볼록)하므로 매 단계 최선이 전체 최소비용.', r.path, bn, r.dt);
+        snap(6,'flow = <b>'+flow+'</b>, cost += '+bn+'×'+r.dt+' → cost = <b>'+cost+'</b>. 가장 싼 길로만 늘렸으니 잔여 그래프에는 아직 비용을 더 줄여 줄 순환(음수 사이클)이 없습니다.', r.path, bn, r.dt);
       }
       snap(7,'더는 증가 경로 없음 → 최대 유량 <b>'+flow+'</b>, 그 중 <b>최소 비용 = '+cost+'</b>. (싼 s→A→t→… 길부터 채웠습니다.)', [], 0, null);
       return st; },
@@ -6416,8 +6481,8 @@
       'for each var x:',
       '  if comp[x] == comp[¬x]:',
       '    return UNSAT            // x와 ¬x 같은 SCC',
-      'for each var x:             // 위상 늦은 쪽=참',
-      '  value[x] = comp[x] > comp[¬x]',
+      'for each var x:             // 위상상 늦은 SCC 쪽을 참으로',
+      '  value[x] = comp[x] < comp[¬x]   // 타잔 번호가 작은 쪽 = 위상 늦은 쪽 = 참',
       'return SAT'
     ],
     build:function(V){
@@ -6427,16 +6492,20 @@
       var LN=['x0','¬x0','x1','¬x1','x2','¬x2'];
       function nd(v,neg){ return 2*v+(neg?1:0); }
       // 절 목록 [v1,neg1,v2,neg2]
-      var clauses=[[0,0,1,0],[0,1,2,0],[1,1,2,1],[0,0,2,1]];
+      // 절 목록 [변수1, 부정?, 변수2, 부정?]. 충족 가능한 예: (¬x2∨x1)(x1∨x0)(¬x0∨x1)(¬x2∨¬x0) — 함의 그래프의 SCC 6개가 간선으로 이어짐
+      var CL1=[[2,1,1,0],[1,0,0,0],[0,1,1,0],[2,1,0,1]];
+      // 충족 불가능한 예: x0,x1 의 네 조합을 모두 금지
+      var CL2=[[0,0,1,0],[0,0,1,1],[0,1,1,0],[0,1,1,1]];
       function clauseStr(c){
         function lit(v,neg){ return (neg?'¬x':'x')+v; }
         return '('+lit(c[0],c[1])+' ∨ '+lit(c[2],c[3])+')'; }
+      function run(clauses,intro){
       var adj=[]; for(var i=0;i<N;i++) adj.push([]);
       var edges=[];  // 표시용 [from,to]
       function snap(line,cap,extra){ var f={line:line,cap:cap,
         edges:edges.slice(), comp:null, hi:null, sat:null};
         if(extra) for(var k in extra) f[k]=extra[k]; st.push(f); }
-      snap(0,'<b>2-SAT</b>: 각 절 (a ∨ b)는 "a가 거짓이면 b가 참" → 함의 <b>¬a→b, ¬b→a</b> 두 개로 바꿉니다.', {});
+      snap(0,intro, {});
       for(var ci=0;ci<clauses.length;ci++){ var c=clauses[ci];
         var a=nd(c[0],c[1]), b=nd(c[2],c[3]);
         adj[a^1].push(b); edges.push([a^1,b]);
@@ -6452,7 +6521,7 @@
           else if(onstk[w]) low[u]=Math.min(low[u],num[w]); }
         if(low[u]===num[u]){ while(true){ var x=stk.pop(); onstk[x]=false; comp[x]=nc; if(x===u) break; } nc++; } }
       for(var i=0;i<N;i++) if(num[i]<0) dfs(i);
-      snap(3,'Tarjan으로 <b>강한 연결 요소(SCC)</b>를 묶습니다 → '+nc+'개의 SCC가 나왔습니다. (같은 색=같은 SCC)', {comp:comp.slice()});
+      snap(3,'Tarjan으로 <b>강한 연결 요소(SCC)</b>를 묶습니다 → '+nc+'개의 SCC가 나왔습니다. (같은 색=같은 SCC)'+(function(){ var used={}; clauses.forEach(function(c){ used[c[0]]=1; used[c[2]]=1; }); var un=[]; for(var uv=0;uv<nv;uv++) if(!used[uv]) un.push('x'+uv); return un.length?(' 절에 쓰이지 않은 '+un.join(', ')+' 는 x 와 ¬x 가 각각 혼자서 SCC 하나씩이라 개수에 포함됩니다.'):''; })(), {comp:comp.slice()});
       var unsat=false, badv=-1;
       for(var v=0;v<nv;v++){
         var same=(comp[2*v]===comp[2*v+1]);
@@ -6461,14 +6530,18 @@
       }
       if(unsat){
         snap(6,'x'+badv+'와 ¬x'+badv+'가 같은 SCC → 서로 강제 모순 → <b>UNSAT</b>(충족 불가).', {comp:comp.slice(), sat:false});
-        return st;
+        return;
       }
       snap(5,'어떤 변수도 x와 ¬x가 같은 SCC에 없습니다 → <b>충족 가능(SAT)</b>!', {comp:comp.slice(), sat:true});
       var val=[];
-      for(var v=0;v<nv;v++){ val[v]=comp[2*v]>comp[2*v+1];
-        snap(8,'배정: x'+v+' = (comp(x'+v+')='+comp[2*v]+' > comp(¬x'+v+')='+comp[2*v+1]+') = <b>'+(val[v]?'참':'거짓')+'</b> (위상 늦은 쪽=참).', {comp:comp.slice(), sat:true, hi:[2*v,2*v+1]});
+      for(var v=0;v<nv;v++){ val[v]=comp[2*v]<comp[2*v+1];
+        snap(8,'배정: x'+v+' = (comp(x'+v+')='+comp[2*v]+' &lt; comp(¬x'+v+')='+comp[2*v+1]+') = <b>'+(val[v]?'참':'거짓')+'</b>. 타잔은 SCC 를 위상 순서의 역순으로 번호 매기므로 번호가 작은 쪽이 위상상 늦고, 그쪽을 참으로 삼습니다.', {comp:comp.slice(), sat:true, hi:[2*v,2*v+1]});
       }
-      snap(9,'<b>완성!</b> 해: x0='+(val[0]?'T':'F')+', x1='+(val[1]?'T':'F')+', x2='+(val[2]?'T':'F')+'. 모든 절을 만족. 전체 O(V+E)!', {comp:comp.slice(), sat:true});
+      var allOk=clauses.every(function(c){ return ((val[c[0]]?1:0)^c[1])||((val[c[2]]?1:0)^c[3]); });
+      snap(9,'<b>완성!</b> 해: x0='+(val[0]?'T':'F')+', x1='+(val[1]?'T':'F')+', x2='+(val[2]?'T':'F')+'. 절을 하나씩 대입해 검사하면 '+(allOk?'모든 절을 만족':'만족하지 않는 절이 있음')+'합니다. 전체 O(V+E)!', {comp:comp.slice(), sat:true});
+      }
+      run(CL1,'<b>2-SAT</b>: 변수 값(참/거짓)을 정해 모든 절이 만족되게 하는 문제입니다. 각 절 (a ∨ b)는 "a가 거짓이면 b가 참" → 함의 <b>¬a→b, ¬b→a</b> 두 개로 바꿉니다. 먼저 충족 가능한 예입니다.');
+      run(CL2,'이번엔 <b>충족 불가능한 예</b>: 절 (x0∨x1) (x0∨¬x1) (¬x0∨x1) (¬x0∨¬x1) — x0, x1 의 네 조합을 모두 막은 식입니다. 같은 방법으로 함의 그래프를 만듭니다.');
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var LN=['x0','¬x0','x1','¬x1','x2','¬x2'], N=6;
@@ -6525,7 +6598,14 @@
       snap(0,'최종 차수 deg = ['+deg.join(', ')+']. 각 정점이 짝수인지 홀수인지가 핵심입니다.', {scan:-1});
       var oddNames=odd.map(function(x){return NM[x];}).join(', ');
       snap(1,'<b>홀수 차수 정점</b>을 모읍니다: {'+oddNames+'} → 모두 '+odd.length+'개.', {odd:odd.slice()});
-      snap(2,'그래프는 연결되어 있습니다(모든 정점이 간선으로 이어짐) → 연결 조건 통과.', {odd:odd.slice()});
+      // 연결성: 간선이 있는 정점들이 간선을 따라 서로 닿는지 BFS 로 확인
+      var adjL=[]; for(var q0=0;q0<n;q0++) adjL.push([]);
+      EG.forEach(function(e){ adjL[e[0]].push(e[1]); adjL[e[1]].push(e[0]); });
+      var withEdge=[]; for(var q1=0;q1<n;q1++) if(deg[q1]>0) withEdge.push(q1);
+      var seenC={}; var qq=[withEdge[0]]; seenC[withEdge[0]]=1;
+      while(qq.length){ var cu=qq.shift(); adjL[cu].forEach(function(cv){ if(!seenC[cv]){ seenC[cv]=1; qq.push(cv); } }); }
+      var reached=Object.keys(seenC).length, connected=(reached===withEdge.length);
+      snap(2,'연결 확인: 간선이 있는 정점 '+withEdge.length+'개 중 '+NM[withEdge[0]]+'에서 간선을 따라 닿는 정점이 '+reached+'개 → '+(connected?'<b>모두 한 덩어리로 이어져 있어</b> 연결 조건을 통과합니다.':'<b>떨어진 덩어리가 있어</b> 연결 조건을 통과하지 못합니다(차수가 맞아도 불가능).'), {odd:odd.slice()});
       if(odd.length===0){
         snap(3,'홀수 정점이 <b>0개</b> → <b>오일러 회로</b> 존재! 아무 데서나 시작해 제자리로 돌아옵니다.', {odd:odd.slice(), verdict:'circuit'});
       } else if(odd.length===2){
@@ -6533,7 +6613,7 @@
       } else {
         snap(5,'홀수 정점이 <b>'+odd.length+'개</b>(>2) → 한붓그리기 <b>불가능</b>.', {odd:odd.slice(), verdict:'none'});
       }
-      snap((odd.length===0)?3:(odd.length===2?4:5),'정리: 연결 + 홀수차수 0개=회로 / 2개=경로 / 그 외=불가능. 여기선 홀수 2개라 <b>'+(NM[odd[0]]||'?')+'에서 '+(NM[odd[1]]||'?')+'까지 오일러 경로</b>.', {odd:odd.slice(), verdict:(odd.length===0?'circuit':odd.length===2?'path':'none')});
+      snap((odd.length===0)?3:(odd.length===2?4:5),'정리: 연결 + 홀수차수 0개=회로 / 2개=경로 / 그 외=불가능. 여기선 홀수 2개라 <b>'+(NM[odd[0]]||'?')+'에서 '+(NM[odd[1]]||'?')+'까지 오일러 경로</b>가 존재합니다. 화면은 존재 조건만 확인하고, 길을 실제로 만드는 방법은 뒤의 Hierholzer 장면에서 봅니다.', {odd:odd.slice(), verdict:(odd.length===0?'circuit':odd.length===2?'path':'none')});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=f.nm;
@@ -6730,7 +6810,13 @@
       '      while f≠root and go[f][ch]=∅: f = fail[f]',
       '      fail[v] = go[f][ch] or root   // 실패 링크',
       '      out[v] += out[fail[v]]        // 출력 합치기',
-      '      Q.push(v)'
+      '      Q.push(v)',
+      'scan(text):                       // 텍스트를 한 번만 훑기',
+      '  cur = root',
+      '  for each ch in text:',
+      '    while cur≠root and go[cur][ch]=∅: cur = fail[cur]  // 불일치 → 실패 링크 점프',
+      '    if go[cur][ch]≠∅: cur = go[cur][ch]',
+      '    report out[cur]               // 여기서 끝나는 패턴들'
     ],
     build:function(V){
       var pats=['he','she','his'];
@@ -6776,13 +6862,19 @@
       var text='ushers';
       var cur=0, log=[];
       for(var ti=0;ti<text.length;ti++){ var tc=text[ti];
-        while(cur!==0 && go[cur][tc]==null){ cur=fail[cur]; }
-        if(go[cur][tc]!=null) cur=go[cur][tc];
+        while(cur!==0 && go[cur][tc]==null){
+          var from=cur; cur=fail[cur];
+          snap(14,'글자 '+ti+'("'+tc+'"): 상태 '+from+' 에서 "'+tc+'" 로 가는 길이 없습니다 → <b>실패 링크</b> fail['+from+']='+cur+' 로 점프(텍스트는 그대로, 상태만 이동).',{phase:'scan',scanCur:cur,scanIdx:ti,text:text,matches:log.slice()});
+        }
+        var moved=false;
+        if(go[cur][tc]!=null){ cur=go[cur][tc]; moved=true; }
         var matched=out[cur].slice();
-        if(matched.length) log=log.concat(matched.map(function(m){return m+'@'+(ti);}));
-        snap(matched.length?3:7,'텍스트 "'+text+'" 글자 '+ti+'("'+tc+'") 처리: 상태 '+cur+(matched.length?(' → 매칭 발견 '+JSON.stringify(matched)):' (계속)')+'. 텍스트는 단 한 번만 훑습니다.',{phase:'scan',scanCur:cur,scanIdx:ti,text:text,matches:log.slice()});
+        if(matched.length) log=log.concat(matched.map(function(m){return m+'@'+ti;}));
+        snap(matched.length?16:15,'텍스트 "'+text+'" 글자 '+ti+'("'+tc+'") 처리: '+(moved?'한 칸 내려가':'갈 곳이 없어 루트에 머물러')+' 상태 '+cur+(matched.length?(' → 여기서 끝나는 패턴 '+JSON.stringify(matched)+' 보고'):' (계속)')+'. 텍스트는 단 한 번만 훑습니다.',{phase:'scan',scanCur:cur,scanIdx:ti,text:text,matches:log.slice()});
       }
-      snap(3,'<b>완료!</b> "ushers"에서 she·he·hers형 매칭을 텍스트 한 번 스캔(O(n+매칭수))으로 모두 찾았습니다. 패턴이 몇 개든 한 번만 봅니다.',{phase:'scan',scanCur:cur,scanIdx:text.length-1,text:text,matches:log.slice()});
+      var foundP=pats.filter(function(pp){ return log.some(function(m){ return m.split('@')[0]===pp; }); });
+      var missP=pats.filter(function(pp){ return foundP.indexOf(pp)<0; });
+      snap(16,'<b>완료!</b> 텍스트 "'+text+'" 를 한 번만 훑어 패턴 <b>'+foundP.join(', ')+'</b> 을(를) 찾았습니다('+log.map(function(x){var p=x.split('@'); return p[0]+' — 텍스트의 '+p[1]+'번 글자에서 끝남';}).join(', ')+'). '+(missP.length?'패턴 '+missP.join(', ')+' 은(는) 텍스트에 나오지 않습니다. ':'')+'패턴이 몇 개든 텍스트는 한 번만 봅니다.',{phase:'scan',scanCur:cur,scanIdx:text.length-1,text:text,matches:log.slice()});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       function px(i){ var p=f.pos[i]; return [W*0.12+p[0]*W*0.76, H*0.16+p[1]*H*0.60]; }
@@ -6827,7 +6919,7 @@
           ctx.fillStyle=hot?'#ffb27a':'#dfeefb'; ctx.font='600 14px monospace'; ctx.fillText(t[j],tx0+j*tw+(tw-3)/2,ty+12); }
         ctx.textBaseline='alphabetic';
         if(f.matches && f.matches.length){ ctx.fillStyle='#8fe3b5'; ctx.font='600 12px sans-serif'; ctx.textAlign='left';
-          ctx.fillText('매칭: '+f.matches.join('  '), W*0.30, ty+44); }
+          ctx.fillText('매칭(패턴@끝 글자 번호): '+f.matches.join('  '), W*0.30, ty+44); }
       }
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
       ctx.fillText('파랑 트라이 간선  ·  분홍 점선 = 실패 링크  ·  초록 = 패턴이 끝나는 노드(out)', W/2, H*0.97); }
@@ -6939,7 +7031,7 @@
       'p[i]=0;  c=0;  r=0',
       'for i=1..n-2:',
       '  if i<r: p[i]=min(r-i, p[2c-i])  // 거울',
-      '  while t[i+p[i]+1]==t[i-p[i]-1]:',
+      '  while 양 끝 안이고 t[i+p[i]+1]==t[i-p[i]-1]:',
       '    p[i]++                  // 중심 확장',
       '  if i+p[i]>r:              // 더 오른쪽?',
       '    c=i; r=i+p[i]           // 중심·경계 갱신'
@@ -7022,7 +7114,7 @@
         ctx.fillText(shown?(''+f.p[i]):'·', zx+(cw-4)/2, py+(cw-4)/2);
       }
       ctx.textAlign='left'; ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
-      ctx.fillText('변환 t (주황 = 중심 c · 보라 = 거울 · 분홍 = 비교)', x0, ty-26);
+      ctx.fillText('변환 t (주황 = 중심 c · 보라 = 거울 · 분홍 = 비교)', x0, ty-46);
       ctx.fillText('회문 반지름 p[i]', x0, py-12);
       ctx.textBaseline='alphabetic'; ctx.textAlign='center'; }
   },
@@ -7040,19 +7132,21 @@
       '  return "합성수"          // a 가 증인'
     ],
     build:function(V){
-      var n=561, a=2;
-      // n-1 = 2^s * d
-      var d=n-1, s=0; while(d%2===0){ d/=2; s++; }
-      function modpow(base,e,mod){ var r=1; base%=mod; while(e>0){ if(e&1) r=(r*base)%mod; base=(base*base)%mod; e>>=1; } return r; }
       var st=[];
+      function modpow(base,e,mod){ var r=1; base%=mod; while(e>0){ if(e&1) r=(r*base)%mod; base=(base*base)%mod; e>>=1; } return r; }
+      // 두 사례: 561(합성수, 증인으로 걸러짐) → 97(소수, 끝까지 통과 = 아마 소수)
+      function runCase(n,a){
+        var d=n-1, s=0; while(d%2===0){ d/=2; s++; }
+        function snap(line,cap,o){ var fr={line:line,cap:cap,n:n,a:a,s:s,d:d};
+          for(var k in o) fr[k]=o[k]; st.push(fr); }
       function snap(line,cap,o){ var fr={line:line,cap:cap,n:n,a:a,s:s,d:d};
         for(var k in o) fr[k]=o[k]; st.push(fr); }
       // 제곱 수열 구성: seq[0]=a^d, 이후 제곱
       var seq=[]; var x=modpow(a,d,n); seq.push(x);
       for(var i=0;i<s-1;i++){ x=(x*x)%n; seq.push(x); }
-      snap([0,1],'<b>밀러-라빈 소수 판정</b>: n=561 (카마이클 수, 페르마 검사는 속음)을 밑 a=2로 검사합니다. n−1 = 560 = 2^'+s+'·'+d+' (d='+d+' 홀수).',
+      snap([0,1],'<b>밀러-라빈 소수 판정</b>: '+(n===561?'n=561 (페르마 검사 a^(n−1)≡1 을 통과해 버리는 합성수 "카마이클 수")':'n='+n+' (소수)')+' 을 밑 a='+a+' 로 검사합니다. n−1 = '+(n-1)+' = 2^'+s+'·'+d+' (d='+d+' 홀수).',
         {seq:seq,shown:-1,verdict:null,hitMinus:false,target:'n−1='+( n-1 )});
-      snap([2],'x ← a^d mod n = 2^'+d+' mod 561 = <b>'+seq[0]+'</b>.',
+      snap([2],'x ← a^d mod n = 2^'+d+' mod '+n+' = <b>'+seq[0]+'</b>.',
         {seq:seq,shown:0,verdict:null,hitMinus:false});
       // 첫 검사
       var pp=(seq[0]===1||seq[0]===n-1);
@@ -7060,13 +7154,13 @@
         snap([3],'x = '+seq[0]+' 가 1 또는 n−1('+(n-1)+') → <b>아마 소수</b>.',
           {seq:seq,shown:0,verdict:'prime',hitMinus:true});
       } else {
-        snap([3],'x = '+seq[0]+' ≠ 1 이고 ≠ n−1('+(n-1)+'). 아직 결론 못 냄 → s−1='+(s-1)+'회 제곱하며 −1(=560)을 찾습니다.',
+        snap([3],'x = '+seq[0]+' ≠ 1 이고 ≠ n−1('+(n-1)+'). 아직 결론 못 냄 → s−1='+(s-1)+'회 제곱하며 −1(='+(n-1)+')을 찾습니다.',
           {seq:seq,shown:0,verdict:null,hitMinus:false});
         var verdict=null, hitAt=-1;
         for(i=1;i<seq.length;i++){
           var isMinus=(seq[i]===n-1);
           if(isMinus){
-            snap([5,6],'제곱 '+i+': x ← x² mod n = <b>'+seq[i]+'</b> = n−1 → <b>아마 소수</b> (멈춤).',
+            snap([5,6],'제곱 '+i+': x ← x² mod n = <b>'+seq[i]+'</b> = n−1 → <b>아마 소수</b> (멈춤). 소수라면 제곱해서 1 이 되기 직전의 수는 반드시 −1 이어야 하는데, 그 −1 을 만났기 때문입니다.',
               {seq:seq,shown:i,verdict:'prime',hitMinus:true});
             verdict='prime'; hitAt=i; break;
           } else {
@@ -7075,10 +7169,14 @@
           }
         }
         if(verdict===null){
-          snap([7],'<b>마지막까지 −1이 한 번도 안 나옴.</b> 그런데 수열이 1로 끝났습니다 — 1의 제곱근은 ±1뿐인데 −1을 안 거쳤으므로 모순. n=561은 <b>확실히 합성수</b>, a=2가 증인입니다. (561 = 3·11·17)',
+          var lastNon=seq[seq.length-2];
+          snap([7],'<b>마지막까지 n−1('+(n-1)+')이 한 번도 안 나왔습니다.</b> 수열이 '+seq[seq.length-1]+' 로 끝나는데, 바로 앞 값 '+lastNon+' 은 제곱하면 1 인데 ±1 이 아닙니다('+lastNon+'² mod '+n+' = '+((lastNon*lastNon)%n)+'). n 이 소수라면 제곱해서 1 이 되는 수는 ±1 뿐이므로 모순입니다. 그래서 n='+n+' 은 <b>확실히 합성수</b>이고 a='+a+' 가 증인입니다.',
             {seq:seq,shown:seq.length-1,verdict:'composite',hitMinus:false});
         }
       }
+      }
+      runCase(561,2);
+      runCase(97,2);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.fillStyle='#cfd8e6'; ctx.font='600 14px sans-serif';
@@ -7232,18 +7330,25 @@
           hit:(o.hit==null?null:o.hit), title:o.title||''}); }
       // case 1: 교차하는 두 선분
       var A=[1,1],B=[7,5],C=[1,5],D=[7,1];
-      snap(0,'<b>외적 부호 ccw(A,B,C)</b>가 세 점의 회전 방향(좌/우/일직선)을 알려 줍니다. 이것만으로 교차를 판정합니다.',{A:A,B:B,C:C,D:D,title:'예제 ①'});
+      snap(0,'<b>외적 부호 ccw(A,B,C)</b>가 세 점의 회전 방향(좌/우/일직선)을 알려 줍니다. 이것만으로 교차를 판정합니다.',{A:A,B:B,C:C,D:D,title:'예제 1)'});
       var s1=ccw(A,B,C), s2=ccw(A,B,D), v1=ccwv(A,B,C), v2=ccwv(A,B,D);
-      snap([1,2],'직선 AB 기준: ccw(A,B,C) = '+v1+' ('+(s1>0?'좌':'우')+'), ccw(A,B,D) = '+v2+' ('+(s2>0?'좌':'우')+'). 부호가 <b>다름</b> → C,D는 AB 양쪽.',{A:A,B:B,C:C,D:D,mark:'AB',d1:s1*s2,title:'예제 ①'});
+      snap([1,2],'직선 AB 기준: 외적 '+v1+' → ccw(A,B,C) = '+s1+' ('+(s1>0?'좌':'우')+'), 외적 '+v2+' → ccw(A,B,D) = '+s2+' ('+(s2>0?'좌':'우')+'). 부호가 <b>다름</b> → C,D는 AB 양쪽.',{A:A,B:B,C:C,D:D,mark:'AB',d1:s1*s2,title:'예제 1)'});
       var s3=ccw(C,D,A), s4=ccw(C,D,B), v3=ccwv(C,D,A), v4=ccwv(C,D,B);
-      snap([5],'직선 CD 기준: ccw(C,D,A) = '+v3+', ccw(C,D,B) = '+v4+'. 부호가 <b>다름</b> → A,B도 CD 양쪽.',{A:A,B:B,C:C,D:D,mark:'CD',d2:s3*s4,title:'예제 ①'});
-      snap(6,'d1 = '+(s1*s2)+' < 0 <b>이고</b> d2 = '+(s3*s4)+' < 0 → 서로를 가로지름 → <b>교차!</b>',{A:A,B:B,C:C,D:D,d1:s1*s2,d2:s3*s4,hit:true,title:'예제 ①'});
+      snap([5],'직선 CD 기준: 외적 '+v3+', '+v4+' → ccw(C,D,A) = '+s3+', ccw(C,D,B) = '+s4+'. 부호가 <b>다름</b> → A,B도 CD 양쪽.',{A:A,B:B,C:C,D:D,mark:'CD',d2:s3*s4,title:'예제 1)'});
+      snap(6,'d1 = '+(s1*s2)+' < 0 <b>이고</b> d2 = '+(s3*s4)+' < 0 → 서로를 가로지름 → <b>교차!</b>',{A:A,B:B,C:C,D:D,d1:s1*s2,d2:s3*s4,hit:true,title:'예제 1)'});
       // case 2: 안 만나는 두 선분
       var A2=[1,1],B2=[3,4],C2=[5,1],D2=[7,4];
-      snap(0,'<b>예제 ②</b>: 나란히 떨어진 두 선분. 같은 판정식을 적용해 봅니다.',{A:A2,B:B2,C:C2,D:D2,title:'예제 ②'});
+      snap(0,'<b>예제 2)</b>: 나란히 떨어진 두 선분. 같은 판정식을 적용해 봅니다.',{A:A2,B:B2,C:C2,D:D2,title:'예제 2)'});
       var t1=ccw(A2,B2,C2), t2=ccw(A2,B2,D2), w1=ccwv(A2,B2,C2), w2=ccwv(A2,B2,D2);
-      snap([4],'ccw(A,B,C) = '+w1+', ccw(A,B,D) = '+w2+'. 부호가 <b>같음</b> → C,D가 AB의 <b>같은 편</b>.',{A:A2,B:B2,C:C2,D:D2,mark:'AB',d1:t1*t2,title:'예제 ②'});
-      snap(7,'d1 = '+(t1*t2)+' ≥ 0 → 한쪽 조건이 깨짐 → <b>교차하지 않음.</b> O(1) 곱·뺄셈 몇 번이면 끝.',{A:A2,B:B2,C:C2,D:D2,d1:t1*t2,hit:false,title:'예제 ②'});
+      snap([4],'외적 '+w1+', '+w2+' → ccw(A,B,C) = '+t1+', ccw(A,B,D) = '+t2+'. 부호가 <b>같음</b> → C,D가 AB의 <b>같은 편</b>.',{A:A2,B:B2,C:C2,D:D2,mark:'AB',d1:t1*t2,title:'예제 2)'});
+      snap(7,'d1 = '+(t1*t2)+' ≥ 0 → 한쪽 조건이 깨짐 → <b>교차하지 않음.</b> O(1) 곱·뺄셈 몇 번이면 끝.',{A:A2,B:B2,C:C2,D:D2,d1:t1*t2,hit:false,title:'예제 2)'});
+      // case 3: 끝점이 닿는 경계 사례(ccw 가 0)
+      var A3=[1,1],B3=[5,3],C3=[5,3],D3=[7,1];
+      snap(0,'<b>예제 3)</b>: B 와 C 가 같은 점에서 닿는 두 선분. 경계 사례입니다.',{A:A3,B:B3,C:C3,D:D3,title:'예제 3)'});
+      var u1=ccw(A3,B3,C3), u2=ccw(A3,B3,D3), x1=ccwv(A3,B3,C3), x2=ccwv(A3,B3,D3);
+      snap([4],'외적 '+x1+', '+x2+' → ccw(A,B,C) = '+u1+', ccw(A,B,D) = '+u2+'. C 가 직선 AB <b>위</b>에 있어 부호가 0 이고, d1 = '+(u1*u2)+' 입니다.',{A:A3,B:B3,C:C3,D:D3,mark:'AB',d1:u1*u2,title:'예제 3)'});
+      var inBox=(C3[0]>=Math.min(A3[0],B3[0])&&C3[0]<=Math.max(A3[0],B3[0])&&C3[1]>=Math.min(A3[1],B3[1])&&C3[1]<=Math.max(A3[1],B3[1]));
+      snap([6,7],'d1 = 0 은 "엄격하게 양쪽"이 아니라서 위 식(d1<0 and d2<0)은 <b>안 만남</b>이라 답합니다. 그래서 0 이 나오면 점 C 가 선분 AB 의 범위('+Math.min(A3[0],B3[0])+'≤x≤'+Math.max(A3[0],B3[0])+', '+Math.min(A3[1],B3[1])+'≤y≤'+Math.max(A3[1],B3[1])+') 안인지 <b>추가로 검사</b>해야 합니다. 여기서는 '+(inBox?'범위 안이므로 <b>끝점에서 닿습니다</b>.':'범위 밖이므로 닿지 않습니다.'),{A:A3,B:B3,C:C3,D:D3,d1:u1*u2,hit:inBox,title:'예제 3)'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var x0=W*0.16,x1=W*0.86,y0=H*0.80,y1=H*0.20;
@@ -7258,8 +7363,9 @@
           ctx.fillStyle='#dfeefb'; ctx.font='600 13px sans-serif'; ctx.textBaseline='bottom';
           ctx.fillText(t[1], px, py-8); ctx.textBaseline='alphabetic'; }); }
       var hlAB=(f.mark==='AB'), hlCD=(f.mark==='CD');
-      seg(f.A,f.B, hlAB?'#ffb27a':'#7ab8ff', 'A','B', hlAB?4:3);
-      seg(f.C,f.D, hlCD?'#ffb27a':'#f4a0c0', 'C','D', hlCD?4:3);
+      var same=(f.B[0]===f.C[0]&&f.B[1]===f.C[1]);
+      seg(f.A,f.B, hlAB?'#ffb27a':'#7ab8ff', 'A',same?'B = C':'B', hlAB?4:3);
+      seg(f.C,f.D, hlCD?'#ffb27a':'#f4a0c0', same?'':'C','D', hlCD?4:3);
       // 교차점 표시
       if(f.hit===true){
         var A=f.A,B=f.B,C=f.C,D=f.D;
@@ -7272,7 +7378,8 @@
       }
       // 판정 패널
       ctx.textAlign='center'; ctx.font='600 14px monospace';
-      var ln=H*0.90;
+      var nl=(f.d1!=null?1:0)+(f.d2!=null?1:0)+(f.hit!=null?1:0);
+      var ln=H-14-20*Math.max(0,nl-1);
       if(f.d1!=null){ ctx.fillStyle=f.d1<0?'#8fe3b5':'#f4a0c0';
         ctx.fillText('d1 (AB가 C,D 가름) = '+f.d1+(f.d1<0?'  < 0 ✓':'  ≥ 0 ✗'), W/2, ln); ln+=20; }
       if(f.d2!=null){ ctx.fillStyle=f.d2<0?'#8fe3b5':'#f4a0c0';
@@ -7371,39 +7478,43 @@
       '  return L[ptr](x)'
     ],
     build:function(V){ var st=[];
-      // 고정 직선 5개 y = m*x + b, 기울기 감소순으로 추가
-      var LINES=[[3,0],[2,1],[1,1],[1,5],[-1,8]];
-      // bad: b1,b2,b3 에서 b2가 쓸모없는가? (b1∩b3 의 x ≤ b1∩b2 의 x)
+      // 판자 DP: dp[i] = min_{j<i} ( dp[j] + h[j+1]·w[i] )  — 후보 j 하나가 직선 y = h[j+1]·x + dp[j] (x = w[i])
+      var H1=[5,3,2,1], W1=[1,2,3,4], NN=4;
+      var dpv=[0]; for(var ii=1;ii<=NN;ii++){ var bst=1e9; for(var jj=0;jj<ii;jj++) bst=Math.min(bst,dpv[jj]+H1[jj]*W1[ii-1]); dpv.push(bst); }
+      var LINES=[]; for(var jl=0;jl<NN;jl++) LINES.push([H1[jl],dpv[jl]]);   // 직선 j: 기울기 h[j+1], 절편 dp[j]
       function xint(a,b){ return (b[1]-a[1])/(a[0]-b[0]); } // a,b 교점 x
       function bad(a,b,c){ return xint(a,c) <= xint(a,b); }
       var hull=[]; // 채택된 직선 스택
-      function snap(line,cap,extra){ var f={line:line,cap:cap,lines:LINES,hull:hull.map(function(i){return i;}),qx:null,best:-1}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      var known=[0];   // 지금까지 확정된 dp 값
+      function snap(line,cap,extra){ var f={line:line,cap:cap,lines:LINES,hull:hull.map(function(i){return i;}),qx:null,best:-1,dpk:known.slice(),H1:H1,W1:W1}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       function nm(i){ var L=LINES[i]; return 'y='+L[0]+'x'+(L[1]>=0?'+':'')+L[1]; }
-      snap(0,'직선 5개를 <b>기울기 감소순</b>으로 추가하며 아래 껍질(하포락선)을 만듭니다.',{intro:LINES.map(function(_,i){return i;})});
-      for(var i=0;i<LINES.length;i++){
-        snap(4,'<b>'+nm(i)+'</b> 추가 시도. 현재 껍질 직선 '+hull.length+'개.',{cand:i});
+      function addL(i){
+        snap(0,'후보 j='+i+' → 직선 <b>'+nm(i)+'</b>(기울기 h['+(i+1)+']='+H1[i]+', 절편 dp['+i+']='+dpv[i]+') 추가 시도. 현재 껍질 직선 '+hull.length+'개.',{cand:i});
         while(hull.length>=2 && bad(LINES[hull[hull.length-2]],LINES[hull[hull.length-1]],LINES[i])){
           var dead=hull[hull.length-1];
-          snap([1,2,3],'<b>'+nm(dead)+'</b> 가 두 이웃 교점 사이에 가려져 쓸모없음 → 스택에서 <b>제거</b>.',{cand:i,dead:dead});
+          snap([1,2,3],'<b>'+nm(dead)+'</b> 가 두 이웃 직선의 교점 사이에 가려져 쓸모없음 → 스택에서 <b>제거</b>.',{cand:i,dead:dead});
           hull.pop();
         }
         hull.push(i);
-        snap(5,'<b>'+nm(i)+'</b> 를 껍질에 추가. 껍질 = ['+hull.map(nm).join(', ')+'].',{cand:i});
+        snap(4,'<b>'+nm(i)+'</b> 를 껍질에 추가. 껍질 = ['+hull.map(nm).join(', ')+'].',{cand:i});
       }
-      snap(5,'<b>하포락선 완성!</b> 살아남은 직선 '+hull.length+'개가 어떤 x에서든 최솟값 후보입니다.',{done:true});
-      // 질의: x가 단조 증가하므로 ptr 한 방향으로
-      var qs=[-2,0,2,4]; var ptr=0;
-      for(var q=0;q<qs.length;q++){ var x=qs[q];
+      snap(0,'<b>문제</b> dp[i] = min over j&lt;i ( dp[j] + h[j+1]·w[i] ), h=['+H1.join(',')+'](내림차순), w=['+W1.join(',')+'](오름차순). 후보 j 하나는 기울기 h[j+1]·절편 dp[j] 인 <b>직선 y = h[j+1]·x + dp[j]</b>이고, dp[i]는 x = w[i] 에서 이 직선들의 <b>최솟값</b>입니다. 직선이 기울기 감소순으로 하나씩 생기니 껍질 스택에 쌓습니다.',{intro:LINES.map(function(_,i){return i;})});
+      var ptr=0;
+      for(var i=1;i<=NN;i++){
+        addL(i-1);
+        var x=W1[i-1];
+        if(ptr>hull.length-1) ptr=hull.length-1;
         while(ptr+1<hull.length && (LINES[hull[ptr+1]][0]*x+LINES[hull[ptr+1]][1]) <= (LINES[hull[ptr]][0]*x+LINES[hull[ptr]][1])) ptr++;
         var val=LINES[hull[ptr]][0]*x+LINES[hull[ptr]][1];
-        snap([6,7,8],'질의 x='+x+': 포인터를 밀어 최소 직선 <b>'+nm(hull[ptr])+'</b> → 최솟값 <b>'+val+'</b>.',{done:true,qx:x,best:hull[ptr],qval:val,ptr:ptr});
+        known.push(val);
+        snap([5,6,7,8],'dp['+i+'] 계산: x=w['+i+']='+x+' 에서 껍질의 최솟값. 포인터를 밀어 최소 직선 <b>'+nm(hull[ptr])+'</b> → <b>dp['+i+'] = '+val+'</b>'+(val===dpv[i]?' (모든 후보를 직접 비교한 값과 같음).':'.'),{qx:x,best:hull[ptr],qval:val,ptr:ptr});
       }
-      snap(8,'<b>완료!</b> x가 단조면 포인터 누적 이동으로 질의 전체 O(n). O(n²) DP를 O(n)으로.',{done:true});
+      snap(8,'<b>완료!</b> dp = ['+known.join(', ')+']. 후보를 전부 비교하면 O(n²)이지만 껍질과 포인터로 O(n) — 껍질에서 밀려난 직선은 어떤 x에서도 최솟값이 될 수 없었습니다.',{done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       // 좌표계: x in [-3,5], y in [-2,12]
       var x0=W*0.12,x1=W*0.92,y0=H*0.12,y1=H*0.80;
-      var XMIN=-3,XMAX=5,YMIN=-2,YMAX=14;
+      var XMIN=0,XMAX=5,YMIN=0,YMAX=27;
       function PX(x){ return x0+(x-XMIN)/(XMAX-XMIN)*(x1-x0); }
       function PY(y){ return y1-(y-YMIN)/(YMAX-YMIN)*(y1-y0); }
       // 축
@@ -7411,7 +7522,9 @@
       ctx.beginPath(); ctx.moveTo(PX(XMIN),PY(0)); ctx.lineTo(PX(XMAX),PY(0)); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(PX(0),PY(YMIN)); ctx.lineTo(PX(0),PY(YMAX)); ctx.stroke();
       ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText('x', PX(XMAX)-8, PY(0)-12); ctx.fillText('y', PX(0)+12, PY(YMAX)+6);
+      ctx.fillText('x = w[i]', PX(XMAX)-26, PY(0)-12); ctx.fillText('y', PX(0)+12, PY(YMAX)+6);
+      ctx.textAlign='left'; ctx.fillStyle='#cfd8e6'; ctx.font='600 12px sans-serif';
+      ctx.fillText('dp[i] = min_j ( dp[j] + h[j+1]·w[i] )   h=['+f.H1.join(',')+']  w=['+f.W1.join(',')+']   dp=['+f.dpk.join(', ')+']', x0, H*0.045); ctx.textAlign='center';
       var inHull={}; for(var h=0;h<f.hull.length;h++) inHull[f.hull[h]]=true;
       // 모든 직선
       for(var i=0;i<f.lines.length;i++){ var L=f.lines[i];
@@ -7424,9 +7537,9 @@
         ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.beginPath();
         ctx.moveTo(PX(XMIN),PY(L[0]*XMIN+L[1])); ctx.lineTo(PX(XMAX),PY(L[0]*XMAX+L[1])); ctx.stroke();
         // 라벨
-        var lx=XMAX-0.3, ly=L[0]*lx+L[1];
+        var lx=XMIN+0.3, ly=L[0]*lx+L[1];
         if(ly>=YMIN&&ly<=YMAX){ ctx.fillStyle=col; ctx.font='600 13px monospace'; ctx.textAlign='left';
-          ctx.fillText('m='+L[0], PX(lx)+4, PY(ly)); }
+          ctx.fillText('m='+L[0], PX(lx)+6, PY(ly)-9); }
       }
       // 질의점
       if(f.qx!=null && f.best>=0){ var L=f.lines[f.best], qy=L[0]*f.qx+L[1];
@@ -7435,7 +7548,7 @@
         ctx.strokeStyle='rgba(255,178,122,0.5)'; ctx.setLineDash([4,4]); ctx.lineWidth=1;
         ctx.beginPath(); ctx.moveTo(PX(f.qx),PY(0)); ctx.lineTo(PX(f.qx),PY(qy)); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
-        ctx.fillText('min='+f.qval, PX(f.qx), PY(qy)-10);
+        ctx.fillText('dp='+f.qval, PX(f.qx), PY(qy)-10);
       }
       // 껍질 스택 칩
       ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font='600 12px sans-serif';
@@ -7538,7 +7651,7 @@
       var scanY=optY+rowH+H*0.06;
       ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('mid의 후보 k:', x0, scanY);
+      ctx.fillText('mid의 후보 k:', x0, scanY-20);
       if(f.scan){ for(var s=0;s<f.scan.length;s++){ var k=f.scan[s], hot=(k===f.hk), bst=(k===f.best);
         var cxk=cellx(k)+cw/2;
         ctx.beginPath(); ctx.arc(cxk,scanY,hot?8:6,0,Math.PI*2);
@@ -7568,7 +7681,7 @@
       // 고정 대칭 거리행렬
       var d=[[0,10,15,20],[10,0,35,25],[15,35,0,30],[20,25,30,0]];
       var FULL=(1<<n)-1;
-      var dp=[]; for(var m=0;m<(1<<n);m++){ dp.push([INF,INF,INF,INF]); }
+      var dp=[], par=[]; for(var m=0;m<(1<<n);m++){ dp.push([INF,INF,INF,INF]); par.push([-1,-1,-1,-1]); }
       dp[1][0]=0;
       var st=[];
       function clone(){ var c=[]; for(var m=0;m<dp.length;m++) c.push(dp[m].slice()); return c; }
@@ -7587,7 +7700,7 @@
             var better=cand<dp[nmask][j];
             snap([4,5],'mask={'+bs(mask)+'} 현재 <b>'+NM[i]+'</b>(비용 '+dp[mask][i]+') → 미방문 <b>'+NM[j]+'</b>: '+dp[mask][i]+'+'+d[i][j]+' = <b>'+cand+'</b>.',{mask:mask,cur:i,nxt:j,cand:cand});
             if(better){
-              dp[nmask][j]=cand;
+              dp[nmask][j]=cand; par[nmask][j]=i;
               snap(6,'dp[{'+bs(nmask)+'}]['+NM[j]+'] 을 <b>'+cand+'</b> 로 갱신합니다(더 짧음).',{mask:nmask,cur:j,nxt:-1,cand:cand});
             }
           }
@@ -7596,8 +7709,10 @@
       // 답: full에서 0으로 복귀
       var ans=INF, best=-1;
       for(var i2=0;i2<n;i2++){ if(dp[FULL][i2]>=INF) continue; var tot=dp[FULL][i2]+d[i2][0]; if(tot<ans){ans=tot;best=i2;} }
-      snap(7,'전부 방문(full) 후 마지막 도시에서 <b>A로 복귀</b>: 최소는 '+NM[best]+'에서 '+dp[FULL][best]+'+'+d[best][0]+' = <b>'+ans+'</b>.',{mask:FULL,cur:best,nxt:0,cand:ans});
-      snap(7,'<b>완료!</b> 최소 순회 비용 = <b>'+ans+'</b>. 상태 2ⁿ·n개, 전이 O(n) → 전체 O(2ⁿ·n²)로 O(n!) 완전탐색을 압도합니다.',{mask:FULL,cur:best,nxt:0,cand:ans,done:1});
+      var ends=[]; for(var e2=1;e2<n;e2++){ if(dp[FULL][e2]<INF) ends.push(NM[e2]+'에서 '+dp[FULL][e2]+'+'+d[e2][0]+' = '+(dp[FULL][e2]+d[e2][0])); }
+      var route=[], cm=FULL, ci=best; while(ci>=0){ route.unshift(NM[ci]); var pi=par[cm][ci]; cm=cm^(1<<ci); ci=pi; } route.push(NM[0]);
+      snap(7,'전부 방문(full) 후 마지막 도시에서 <b>A로 복귀</b>하는 비용: '+ends.join(', ')+'. 최소 <b>'+ans+'</b>(동률이면 처음 찾은 '+NM[best]+' 선택).',{mask:FULL,cur:best,nxt:0,cand:ans});
+      snap(7,'<b>완료!</b> 최소 순회 비용 = <b>'+ans+'</b>. 상태 2ⁿ·n개, 전이 O(n) → 전체 O(2ⁿ·n²)로 O(n!) 완전탐색을 압도합니다. 부모 칸을 거슬러 읽은 순회: '+route.join('→')+'.',{mask:FULL,cur:best,nxt:0,cand:ans,done:1});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n,NM=f.NM,INF=f.INF;
       // 도시 좌표(원형 배치)
@@ -7763,7 +7878,12 @@
       '  head[u] = h;  pos[u] = curPos++',
       '  if heavy[u]: decompose(heavy[u], h)   // 같은 체인',
       '  for v in children(u), v != heavy[u]:',
-      '    decompose(v, v)           // 새 체인'
+      '    decompose(v, v)           // 새 체인',
+      'query(u, v):                 // 경로 u~v 를 구간 몇 개로',
+      '  while head[u] != head[v]:    // 다른 체인이면',
+      '    if depth[head[u]] < depth[head[v]]: swap(u, v)',
+      '    구간 [pos[head[u]], pos[u]] 질의;  u = parent[head[u]]',
+      '  구간 [pos[v], pos[u]] 질의 (같은 체인: 위쪽이 앞)'
     ],
     build:function(V){
       // 고정 루트 트리 (루트 A=0)
@@ -7817,7 +7937,21 @@
         for(var k=0;k<children[u].length;k++){ var v=children[u][k]; if(v!==heavy[u]){ snap(9,'light 자식 '+NM[v]+' → <b>새 체인</b> 시작(머리 '+NM[v]+').', {sz:sz.slice(),heavy:heavy.slice(),allHeavy:true,head:head.slice(),pos:pos.slice(),cur:u,curHead:h,lightTo:v}); decoSteps(v,v); } }
       }
       decoSteps(0,0);
-      snap(6,'<b>완료!</b> 트리가 heavy 사슬 몇 개로 분해됐습니다. 루트→임의 노드 경로의 light 간선은 O(log n)개뿐 → 경로 질의를 세그먼트 트리로 <b>O(log²n)</b>에.', {sz:sz.slice(), heavy:heavy.slice(), allHeavy:true, head:head.slice(), pos:pos.slice(), done:true});
+      snap(6,'<b>분해 완료!</b> 트리가 heavy 사슬 '+head.filter(function(h,i){return h===i;}).length+'개로 나뉘었고, 사슬 안의 정점은 배열에서 연속 칸을 차지합니다. 이제 이 배열 위에서 경로 질의를 해 봅니다.', {sz:sz.slice(), heavy:heavy.slice(), allHeavy:true, head:head.slice(), pos:pos.slice(), done:true});
+      // ===== 경로 질의 시연: I → H =====
+      var depth=[]; for(i=0;i<n;i++){ var dd=0, cc=i; while(par[cc]>=0){ cc=par[cc]; dd++; } depth[i]=dd; }
+      function qsnap(line,cap,u,v,segs){ snap(line,cap,{sz:sz.slice(), heavy:heavy.slice(), allHeavy:true, head:head.slice(), pos:pos.slice(), qu:u, qv:v, qsegs:segs.map(function(s){return s.slice();})}); }
+      var qu=8, qv=7, segs=[];
+      qsnap(10,'<b>경로 질의</b> 시연: '+NM[qu]+' 에서 '+NM[qv]+' 까지 경로의 값(합·최댓값)을 묻습니다. 두 정점이 같은 체인에 놓일 때까지, 한 번에 체인 하나씩 구간으로 처리합니다.', qu, qv, segs);
+      while(head[qu]!==head[qv]){
+        qsnap(11,'head['+NM[qu]+']='+NM[head[qu]]+', head['+NM[qv]+']='+NM[head[qv]]+' → 서로 다른 체인에 있습니다.', qu, qv, segs);
+        if(depth[head[qu]]<depth[head[qv]]){ var tq=qu; qu=qv; qv=tq; qsnap(12,'체인 머리의 깊이: depth['+NM[head[qv]]+']='+depth[head[qv]]+' &lt; depth['+NM[head[qu]]+']='+depth[head[qu]]+' → 머리가 더 깊은 '+NM[qu]+' 쪽부터 올립니다(u·v 교환).', qu, qv, segs); }
+        var seg=[pos[head[qu]], pos[qu]]; segs.push(seg);
+        qsnap(13,'체인 '+NM[head[qu]]+' 구간 ['+seg[0]+','+seg[1]+'] (정점 '+NM[head[qu]]+'~'+NM[qu]+')을 세그먼트 트리로 질의하고, u = parent['+NM[head[qu]]+'] = <b>'+NM[par[head[qu]]]+'</b> 로 올라갑니다.', qu, qv, segs);
+        qu=par[head[qu]];
+      }
+      var lo=Math.min(pos[qu],pos[qv]), hi=Math.max(pos[qu],pos[qv]); segs.push([lo,hi]);
+      qsnap(14,'이제 '+NM[qu]+' 와 '+NM[qv]+' 는 같은 체인('+NM[head[qu]]+')입니다 → 마지막 구간 ['+lo+','+hi+'] 한 번. 경로 전체 = 구간 <b>'+segs.length+'개</b>('+segs.map(function(s){return '['+s[0]+','+s[1]+']';}).join(' + ')+'). 구간 하나가 세그먼트 트리 O(log n)이고 구간 수가 O(log n)개라 <b>O(log²n)</b>입니다.', qu, qv, segs);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,NM=f.NM,n=f.n;
       var P=[[0.45,0.08],[0.28,0.27],[0.66,0.27],[0.16,0.46],[0.40,0.46],[0.66,0.46],[0.16,0.65],[0.66,0.65],[0.16,0.84]];
@@ -7839,8 +7973,11 @@
         var col='#7ab8ff', fill='rgba(122,184,255,0.13)';
         if(f.head && f.head[i]>=0){ col=headColor(f.head[i]); fill='rgba(255,255,255,0.06)'; }
         if(i===f.cur){ ctx.save(); ctx.shadowColor=col; ctx.shadowBlur=14; }
+        if(f.qsegs && f.pos && f.pos[i]>=0){ var hot=false; for(var qj=0;qj<f.qsegs.length;qj++){ if(f.pos[i]>=f.qsegs[qj][0]&&f.pos[i]<=f.qsegs[qj][1]) hot=true; }
+          if(hot){ col='#ffb27a'; fill='rgba(255,178,122,0.26)'; } }
         AV.node(V,p[0],p[1],NM[i],{r:17,fs:13,fill:fill,stroke:col});
         if(i===f.cur) ctx.restore();
+        if(f.qsegs && (i===f.qu||i===f.qv)){ ctx.fillStyle='#ffb27a'; ctx.font='600 12px sans-serif'; ctx.textAlign='right'; ctx.fillText(i===f.qu?'u':'v', p[0]-20, p[1]+4); }
         // sz 라벨
         if(f.sz && f.sz[i]>0){ ctx.fillStyle='#7f7e8a'; ctx.font='12px monospace'; ctx.textAlign='center'; ctx.fillText('sz'+f.sz[i], p[0], p[1]+28); }
         // pos 라벨
@@ -7850,10 +7987,12 @@
       if(f.pos){
         var arr=[]; for(i=0;i<n;i++) if(f.pos[i]>=0) arr.push([f.pos[i],i]);
         arr.sort(function(a,b){return a[0]-b[0];});
+        function inSeg(t){ if(!f.qsegs) return false; for(var qi=0;qi<f.qsegs.length;qi++){ if(t>=f.qsegs[qi][0]&&t<=f.qsegs[qi][1]) return true; } return false; }
         if(arr.length){ var bx=W*0.10, by=H*0.90, cw=Math.min(40,(W*0.80)/n);
           ctx.font='600 12px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
           for(var t=0;t<arr.length;t++){ var node=arr[t][1], cx=bx+t*cw, c=(f.head&&f.head[node]>=0)?headColor(f.head[node]):'#7ab8ff';
-            ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.strokeStyle=c; ctx.lineWidth=1.5;
+            var hotc=inSeg(arr[t][0]);
+            ctx.fillStyle=hotc?'rgba(255,178,122,0.28)':'rgba(255,255,255,0.05)'; ctx.strokeStyle=hotc?'#ffb27a':c; ctx.lineWidth=hotc?2.4:1.5;
             if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(cx,by-12,cw-4,24,5); ctx.fill(); ctx.stroke(); } else { ctx.fillRect(cx,by-12,cw-4,24); ctx.strokeRect(cx,by-12,cw-4,24); }
             ctx.fillStyle=c; ctx.fillText(NM[node], cx+(cw-4)/2, by); }
           ctx.textBaseline='alphabetic'; ctx.textAlign='left'; ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
@@ -7861,7 +8000,7 @@
         }
       }
       ctx.textBaseline='alphabetic'; ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('굵은 색선 = heavy 간선(체인) · 가는 선 = light 간선  (sz=서브트리 크기, p=배열 위치)', W/2, H*0.985); }
+      ctx.fillText(f.qsegs?'주황 = 질의가 지나는 구간(정점·배열 칸)  ·  u,v = 올리는 두 끝':'굵은 색선 = heavy 간선(체인) · 가는 선 = light 간선  (sz=서브트리 크기, p=배열 위치)', W/2, H*0.985); }
   },
 
   // ══════ 정렬(algo3_04) ▸ Mo's 알고리즘(쿼리 정렬) ══════
@@ -7880,7 +8019,7 @@
       var A=[1,2,1,3,2,1,4,2], n=A.length;
       var B=3; // 블록 크기 (~√8≈2.83 → 3)
       // 질의 (l,r) — id 보존
-      var raw=[{l:1,r:4,id:0},{l:5,r:6,id:2},{l:2,r:5,id:3}];
+      var raw=[{l:1,r:4,id:1},{l:5,r:6,id:2},{l:2,r:5,id:3}];   // Q1·Q2·Q3 (들어온 순서)
       // 블록 of l, then r 로 정렬
       var Q=raw.slice().sort(function(a,b){
         var ba=Math.floor(a.l/B), bb=Math.floor(b.l/B);
@@ -7892,19 +8031,23 @@
       function snap(line,cap,qi,mode){
         st.push({line:line,cap:cap,arr:A.slice(),n:n,B:B,Q:Q,
           curL:curL,curR:curR,distinct:distinct,qi:(qi==null?-1:qi),mode:mode||''}); }
-      var ordtxt=Q.map(function(q){ return '['+q.l+','+q.r+']'; }).join(' ');
-      snap([0],'질의들을 <b>(l이 속한 블록 → r)</b> 순으로 정렬했습니다. 블록 크기 B=3. 처리 순서: <b>'+ordtxt+'</b>.',-1,'sort');
+      var ordtxt=Q.map(function(q){ return 'Q'+q.id+'['+q.l+','+q.r+']'; }).join(' → ');
+      var rawtxt=raw.map(function(q){ return 'Q'+q.id+'['+q.l+','+q.r+']'; }).join(' → ');
+      // 포인터 이동 칸 수: 들어온 순서대로 처리할 때 vs 정렬한 순서로 처리할 때 (실제 계산)
+      function movesOf(list){ var cl=0,cr=-1,m=0; list.forEach(function(q){ m+=Math.abs(q.r-cr)+Math.abs(q.l-cl); cr=q.r; cl=q.l; }); return m; }
+      var mvRaw=movesOf(raw), mvSorted=movesOf(Q);
+      snap([0],'질의가 들어온 순서는 <b>'+rawtxt+'</b> 입니다. 이를 <b>(l이 속한 블록 → r)</b> 순으로 정렬합니다(블록 크기 B=3, √8≈2.8). 처리 순서: <b>'+ordtxt+'</b>. 포인터 이동량은 들어온 순서대로면 <b>'+mvRaw+'칸</b>, 정렬하면 <b>'+mvSorted+'칸</b>입니다.',-1,'sort');
       snap([1],'두 포인터 curL=0, curR=−1 (빈 구간), 서로 다른 수 ans=0 으로 시작합니다.',-1,'init');
       for(var k=0;k<Q.length;k++){
         var q=Q[k];
-        snap([2],'<b>질의 '+(k+1)+': [l='+q.l+', r='+q.r+']</b> 처리. 현재 구간 ['+curL+','+curR+']에서 포인터를 이 구간으로 옮깁니다.',k,'query');
+        snap([2],'<b>질의 Q'+q.id+': [l='+q.l+', r='+q.r+']</b> 처리. 현재 구간 ['+curL+','+curR+']에서 포인터를 이 구간으로 옮깁니다.',k,'query');
         while(curR<q.r){ curR++; add(curR); snap([3],'curR 확장 → '+curR+': A['+curR+']='+A[curR]+' <b>추가</b>. 서로 다른 수 = '+distinct+'.',k,'addR'); }
         while(curL>q.l){ curL--; add(curL); snap([4],'curL 확장 → '+curL+': A['+curL+']='+A[curL]+' <b>추가</b>. 서로 다른 수 = '+distinct+'.',k,'addL'); }
         while(curR>q.r){ rem(curR); snap([5],'curR 축소: A['+curR+']='+A[curR]+' <b>제거</b>. 서로 다른 수 = '+distinct+'.',k,'remR'); curR--; }
         while(curL<q.l){ rem(curL); snap([6],'curL 축소: A['+curL+']='+A[curL]+' <b>제거</b>. 서로 다른 수 = '+distinct+'.',k,'remL'); curL++; }
         snap([7],'구간 ['+q.l+','+q.r+'] 완성 → <b>서로 다른 수 = '+distinct+'</b> 를 답으로 기록.',k,'answer');
       }
-      snap([7],'<b>완료!</b> 모든 질의를 두 포인터를 조금씩만 움직여 답했습니다. 총 이동 <b>O((n+q)√n)</b>.',-1,'done');
+      snap([7],'<b>완료!</b> 모든 질의를 두 포인터를 조금씩만 움직여 답했습니다(이번 예는 총 '+mvSorted+'칸). 질의가 많아질수록 정렬하지 않은 순서는 질의마다 포인터가 구간 끝에서 끝으로 오갈 수 있지만, 정렬하면 총 이동이 <b>O((n+q)√n)</b>로 묶입니다.',-1,'done');
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,A=f.arr,n=f.n,B=f.B;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -7937,7 +8080,7 @@
         ctx.fillText(lab, px, y0-22);
         ctx.strokeStyle=col; ctx.lineWidth=2; ctx.beginPath();
         ctx.moveTo(px,y0-18); ctx.lineTo(px,y0-2); ctx.stroke(); }
-      if(f.curR>=f.curL){ ptr(f.curL,'L','#ffb27a'); ptr(f.curR,'R','#7ab8ff'); }
+      if(f.curR>=f.curL){ if(f.curL===f.curR) ptr(f.curL,'L=R','#ffb27a'); else { ptr(f.curL,'L','#ffb27a'); ptr(f.curR,'R','#7ab8ff'); } }
       // distinct count
       ctx.textAlign='center'; ctx.fillStyle=(f.mode==='answer'||f.mode==='done')?'#8fe3b5':'#ffb27a'; ctx.font='600 17px sans-serif';
       ctx.fillText('현재 구간 ['+f.curL+', '+f.curR+'] 의 서로 다른 수 = '+f.distinct, W/2, H*0.56);
@@ -7998,7 +8141,15 @@
         st.push({line:line,cap:cap,ncols:L.ncols,nodes:L.arr,x:(o.x==null?null:o.x),p:(o.p==null?null:o.p),g:(o.g==null?null:o.g),kind:o.kind||null}); }
       var X=10; // splay 대상 키
       var xid=(function(){ for(var k in nodes) if(nodes[k].key===X) return +k; })();
-      snap(0,'<b>스플레이 트리</b>: 한쪽으로 치우친 사슬(80…10). 가장 깊은 <b>10</b>에 접근 후 splay로 루트까지 끌어올립니다. 같은 방향이 연속이라 zig-zig가 반복됩니다.',{x:10});
+      function ht(x){ return x==null?0:1+Math.max(ht(nodes[x].l),ht(nodes[x].r)); }
+      function dsum(x,d){ return x==null?0:d+dsum(nodes[x].l,d+1)+dsum(nodes[x].r,d+1); }
+      var cnt=Object.keys(nodes).length, h0=ht(root), d0=dsum(root,0)/cnt;
+      // 비교용: 같은 사슬에서 10을 단순 회전(한 칸씩)만으로 루트까지 올리면 높이가 어떻게 되는가
+      var svN=JSON.parse(JSON.stringify(nodes)), svR=root;
+      while(nodes[xid].p!=null) rotate(xid);
+      var hSimple=ht(root);
+      nodes=svN; root=svR;
+      snap(0,'<b>스플레이 트리</b>: 한쪽으로 치우친 사슬(80…10), 노드 '+cnt+'개, 높이 <b>'+h0+'</b>, 평균 깊이 '+d0.toFixed(2)+'. 가장 깊은 <b>10</b>에 접근한 뒤 splay로 루트까지 끌어올립니다. 같은 방향이 연속이라 zig-zig가 반복됩니다.',{x:10});
       while(nodes[xid].p!=null){
         var p=nodes[xid].p, g=nodes[p].p;
         if(g==null){
@@ -8018,10 +8169,12 @@
           }
         }
       }
-      snap(6,'<b>완료!</b> 10이 루트로 올라오며 경로의 노드들이 절반 깊이로 평평해졌습니다. 한 번은 비싸도 분할상환 O(log n).',{x:10});
+      var h1=ht(root), d1=dsum(root,0)/cnt;
+      snap(6,'<b>완료!</b> 10이 루트가 되었고 높이는 '+h0+' → <b>'+h1+'</b>, 평균 깊이는 '+d0.toFixed(2)+' → <b>'+d1.toFixed(2)+'</b>로 줄었습니다. 같은 사슬에서 한 칸씩 단순 회전만 하면 높이가 '+hSimple+'로 사슬 그대로인데, zig-zig 가 높이를 실제로 줄였습니다. 이번 접근은 회전을 많이 했지만, 경로가 평평해져 다음 접근이 싸지므로 평균은 O(log n)(분할상환)입니다.',{x:10});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,N=f.nodes;
-      var x0=W*0.14,x1=W*0.86,y0=H*0.18,lg=Math.min(58,H*0.145);
+      var md=0; for(var q0=0;q0<N.length;q0++){ if(N[q0].dep>md) md=N[q0].dep; }
+      var x0=W*0.14,x1=W*0.86,y0=H*0.18,lg=Math.min(58,H*0.145,(H*0.66)/Math.max(1,md));
       function X(c){ return f.ncols<=1? W/2 : x0+(x1-x0)*c/(f.ncols-1); }
       function Y(d){ return y0+d*lg; }
       var pos={}; for(var i=0;i<N.length;i++){ pos[N[i].key]=[X(N[i].col),Y(N[i].dep)]; }
@@ -8050,12 +8203,13 @@
       '  tin[u] = low[u] = ++timer',
       '  for v in adj[u]:',
       '    if v == parent: continue',
-      '    if visited[v]:                 // 후방 간선',
+      '    if visited[v]:                 // 조상으로 가는 후진 간선',
       '      low[u] = min(low[u], tin[v])',
       '    else:',
       '      dfs(v, u)',
       '      low[u] = min(low[u], low[v])',
-      '      if low[v] > tin[u]: bridge(u,v)   // 다리'
+      '      if low[v] > tin[u]: bridge(u,v)   // 다리',
+      '      if low[v] >= tin[u]: u 는 단절점(루트는 자식 2개 이상일 때)'
     ],
     build:function(V){
       var NM=['A','B','C','D','E','F'], n=6;
@@ -8063,29 +8217,35 @@
       // adj 무방향. 다리: C-D, D-E? 설계: A-B,B-C,C-A(사이클) / C-D(다리) / D-E,E-F,F-D(사이클)
       var adj=[[1,2],[0,2],[0,1,3],[2,4,5],[3,5],[3,4]];
       var tin=[0,0,0,0,0,0], low=[0,0,0,0,0,0], vis=[0,0,0,0,0,0];
-      var timer=0, bridges=[];
+      var timer=0, bridges=[], aps={};
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,
         adj:adj,tin:tin.slice(),low:low.slice(),vis:vis.slice(),
-        bridges:bridges.slice(),cur:-1,tree:[]}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap(0,'무방향 그래프입니다. <b>tin</b>(발견시각)·<b>low</b>(역간선으로 닿는 가장 이른 시각)를 DFS로 구합니다.',{});
+        bridges:bridges.slice(),aps:JSON.parse(JSON.stringify(aps)),cur:-1,tree:[]}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      snap(0,'무방향 그래프입니다. <b>tin</b>(발견시각)·<b>low</b>(후진 간선으로 닿는 가장 이른 시각)를 DFS로 구합니다.',{});
       var treeEdges=[];
       function dfs(u,p){
-        vis[u]=1; timer++; tin[u]=low[u]=timer;
+        vis[u]=1; timer++; tin[u]=low[u]=timer; var children=0;
         snap(1,'<b>dfs('+NM[u]+')</b> — tin['+NM[u]+']=low['+NM[u]+']='+timer+' 설정.',{cur:u,tree:treeEdges.slice()});
         for(var i=0;i<adj[u].length;i++){ var v=adj[u][i];
           if(v===p){ continue; }
           if(vis[v]){
             var nl=Math.min(low[u],tin[v]);
-            snap(5,'후방 간선 '+NM[u]+'–'+NM[v]+': low['+NM[u]+'] = min('+low[u]+', tin['+NM[v]+']='+tin[v]+') = <b>'+nl+'</b>.',{cur:u,tree:treeEdges.slice()});
-            low[u]=nl;
+            if(tin[v]<tin[u]){
+              low[u]=nl;
+              snap(5,'후진 간선 '+NM[u]+'–'+NM[v]+' ('+NM[v]+'는 '+NM[u]+'의 조상): low['+NM[u]+'] = min(이전 값, tin['+NM[v]+']='+tin[v]+') = <b>'+nl+'</b>.',{cur:u,tree:treeEdges.slice()});
+            } else {
+              snap(5,'간선 '+NM[u]+'–'+NM[v]+': '+NM[v]+'는 '+NM[u]+'의 후손으로 이미 처리됐고, 이 간선은 후손 쪽에서 방금 후진 간선으로 본 같은 간선입니다 → low 변화 없음.',{cur:u,tree:treeEdges.slice()});
+            }
           } else {
+            children++;
             treeEdges.push([u,v]);
             snap(7,'트리 간선 '+NM[u]+'→'+NM[v]+': 미방문 → <b>dfs('+NM[v]+')</b> 재귀.',{cur:u,tree:treeEdges.slice()});
             dfs(v,u);
-            var nl2=Math.min(low[u],low[v]);
-            snap(8,'복귀: low['+NM[u]+'] = min('+low[u]+', low['+NM[v]+']='+low[v]+') = <b>'+nl2+'</b>.',{cur:u,tree:treeEdges.slice()});
+            var nl2=Math.min(low[u],low[v]), lowBefore=low[u];
             low[u]=nl2;
+            snap(8,'복귀: low['+NM[u]+'] = min('+lowBefore+', low['+NM[v]+']='+low[v]+') = <b>'+nl2+'</b>.',{cur:u,tree:treeEdges.slice()});
+            if(low[v]>=tin[u] && ((p>=0) || children>=2)) aps[u]=true;
             if(low[v]>tin[u]){
               bridges.push([u,v]);
               snap(9,'<b>low['+NM[v]+']='+low[v]+' &gt; tin['+NM[u]+']='+tin[u]+'</b> → '+NM[u]+'–'+NM[v]+'는 <b>다리(bridge)</b>! 끊으면 '+NM[v]+'쪽 분리.',{cur:u,tree:treeEdges.slice()});
@@ -8097,7 +8257,8 @@
       }
       dfs(0,-1);
       var bs=bridges.map(function(e){return NM[e[0]]+'–'+NM[e[1]];}).join(', ');
-      snap(0,'<b>완료!</b> 다리: <b>'+bs+'</b> (각각 끊으면 그래프가 두 조각). 사이클 속 간선은 다리가 아닙니다. O(V+E).',{tree:treeEdges.slice()});
+      var as=Object.keys(aps).map(function(k){return NM[k];}).join(', ');
+      snap(0,'<b>완료!</b> 다리: <b>'+bs+'</b> (각각 끊으면 그래프가 두 조각). 단절점: <b>'+as+'</b> (low[v] ≥ tin[u] 를 만족한 u, 루트는 자식 2개 이상일 때). 사이클 속 간선은 다리가 아닙니다. O(V+E).',{tree:treeEdges.slice()});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var NM=['A','B','C','D','E','F'];
@@ -8145,33 +8306,40 @@
       'return BIPARTITE'
     ],
     build:function(V){
-      var NM=['A','B','C','D','E','F'], n=6;
-      // 무방향 인접: 이분 그래프(짝수 사이클 A-B-D-C-A 등). 같은색 충돌 없음.
-      var adj=[[1,2],[0,3],[0,3,4],[1,2,5],[2,5],[3,4]];
-      var color=[-1,-1,-1,-1,-1,-1];
-      var st=[];
-      function snap(line,cap,extra){ var f={line:line,cap:cap,color:color.slice(),adj:adj,cur:-1,examV:-1,confl:false,q:[]}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      var Q=[0]; color[0]=0;
-      snap(0,'시작 정점 <b>A</b>를 색0(파랑)으로 칠하고 큐에 넣습니다.', {q:Q.slice(),examV:0});
-      var guard=0;
-      while(Q.length && guard++<40){
-        var u=Q.shift();
-        snap(2,'큐에서 <b>'+NM[u]+'</b>(색'+color[u]+')를 꺼내 이웃을 검사합니다.', {q:Q.slice(),cur:u});
-        for(var t=0;t<adj[u].length;t++){
-          var v=adj[u][t];
-          if(color[v]===-1){
-            color[v]=color[u]^1;
-            Q.push(v);
-            snap(5,'이웃 <b>'+NM[v]+'</b>는 미칠. <b>반대 색 '+color[v]+'</b>로 칠하고 큐에 넣습니다.', {q:Q.slice(),cur:u,examV:v});
-          } else if(color[v]===color[u]){
-            snap(8,'이웃 <b>'+NM[v]+'</b>가 나(<b>'+NM[u]+'</b>)와 <b>같은 색</b> → 모순! 이분 불가.', {q:Q.slice(),cur:u,examV:v,confl:true});
-            return st;
-          } else {
-            snap(7,'이웃 <b>'+NM[v]+'</b>는 이미 반대 색('+color[v]+') → 일관, 충돌 없음.', {q:Q.slice(),cur:u,examV:v});
+      var NM=['A','B','C','D','E','F'], n=6, st=[];
+      // 이분 그래프(짝수 사이클뿐) → 같은 알고리즘에 B–C 간선 하나를 더해 삼각형 A-B-C(홀수 사이클)를 만든 그래프.
+      var adjOK=[[1,2],[0,3],[0,3,4],[1,2,5],[2,5],[3,4]];
+      var adjBad=[[1,2],[0,2,3],[0,1,3,4],[1,2,5],[2,5],[3,4]];
+      function run(adj,newEdge,phase){
+        var color=[-1,-1,-1,-1,-1,-1], par=[-1,-1,-1,-1,-1,-1], dep=[0,0,0,0,0,0];
+        function snap(line,cap,extra){ var f={line:line,cap:cap,color:color.slice(),adj:adj,cur:-1,examV:-1,confl:false,q:[],newEdge:newEdge,phase:phase}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+        var Q=[0]; color[0]=0;
+        snap(0,'시작 정점 <b>A</b>를 색0(파랑)으로 칠하고 큐에 넣습니다.', {q:Q.slice(),examV:0});
+        while(Q.length){
+          var u=Q.shift();
+          snap(2,'큐에서 <b>'+NM[u]+'</b>(색'+color[u]+')를 꺼내 이웃을 검사합니다.', {q:Q.slice(),cur:u});
+          for(var t=0;t<adj[u].length;t++){
+            var v=adj[u][t];
+            if(color[v]===-1){
+              color[v]=color[u]^1; par[v]=u; dep[v]=dep[u]+1;
+              Q.push(v);
+              snap(5,'이웃 <b>'+NM[v]+'</b>는 아직 안 칠했습니다. <b>반대 색 '+color[v]+'</b>로 칠하고 큐에 넣습니다.', {q:Q.slice(),cur:u,examV:v});
+            } else if(color[v]===color[u]){
+              // 같은 색 충돌: 두 정점에서 BFS 트리를 거슬러 올라 만나는 곳(LCA)까지가 사이클을 이룹니다.
+              var a=u, c=v, len=1; while(a!==c){ if(dep[a]>=dep[c]){ a=par[a]; len++; } else { c=par[c]; len++; } }
+              snap(8,'이웃 <b>'+NM[v]+'</b>가 나(<b>'+NM[u]+'</b>)와 <b>같은 색</b> → 모순! 같은 색이라는 것은 출발점에서 간선 수의 홀짝이 같다는 뜻이라, 이 간선이 길이 <b>'+len+'</b>의 사이클을 닫습니다. 길이가 홀수인 사이클은 두 색으로 칠할 수 없으니 <b>이분 불가</b>.', {q:Q.slice(),cur:u,examV:v,confl:true});
+              return false;
+            } else {
+              snap(7,'이웃 <b>'+NM[v]+'</b>는 이미 반대 색('+color[v]+') → 일관, 충돌 없음.', {q:Q.slice(),cur:u,examV:v});
+            }
           }
         }
+        var s0=[],s1=[]; for(var k=0;k<n;k++){ (color[k]===0?s0:s1).push(NM[k]); }
+        snap(9,'<b>완료!</b> 모든 정점을 두 색으로 모순 없이 칠했습니다 → <b>이분 그래프</b>. 색0={'+s0.join(',')+'}, 색1={'+s1.join(',')+'}. O(V+E).', {q:[]});
+        return true;
       }
-      snap(9,'<b>완료!</b> 모든 정점을 두 색으로 모순 없이 칠했습니다 → <b>이분 그래프</b>. 색0={A,C,F}, 색1={B,D,E}. O(V+E).', {q:[]});
+      run(adjOK,null,'① 짝수 사이클뿐인 그래프 — 2색 칠하기 성공');
+      run(adjBad,[1,2],'② B–C 간선을 하나 더해 삼각형 A–B–C(홀수 사이클)를 만들면 — 실패');
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D','E','F'];
@@ -8181,8 +8349,10 @@
       // 간선
       for(var i=0;i<f.adj.length;i++){ for(var t=0;t<f.adj[i].length;t++){ var j=f.adj[i][t]; if(j<i) continue;
         var hot=(f.cur>=0 && ((i===f.cur&&j===f.examV)||(j===f.cur&&i===f.examV)));
-        var col=f.confl&&hot?'#f4a0c0':(hot?'#8fe3b5':'rgba(255,255,255,0.18)');
-        uedge(V, px(i), px(j), col, hot?3.5:1.5); } }
+        var isNew=f.newEdge&&((i===f.newEdge[0]&&j===f.newEdge[1])||(i===f.newEdge[1]&&j===f.newEdge[0]));
+        var col=f.confl&&hot?'#f4a0c0':(hot?'#8fe3b5':(isNew?'rgba(244,160,192,0.75)':'rgba(255,255,255,0.18)'));
+        uedge(V, px(i), px(j), col, hot?3.5:(isNew?3:1.5)); } }
+      ctx.textAlign='center'; ctx.fillStyle='#dfeefb'; ctx.font='600 14px sans-serif'; ctx.fillText(f.phase||'', W/2, H*0.075);
       // 정점
       for(var k=0;k<P.length;k++){ var p=px(k), c=f.color[k];
         var stroke=c===0?C0:(c===1?C1:'#9b99a3');
@@ -8203,7 +8373,7 @@
         ctx.fillStyle='#cfe0ff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(lbl,cx+w/2,H*0.875+11);
         ctx.textAlign='left'; ctx.textBaseline='alphabetic'; cx+=w+8; }
       ctx.textAlign='center'; ctx.fillStyle=f.confl?'#f4a0c0':'#9b99a3'; ctx.font='12px sans-serif';
-      ctx.fillText(f.confl?'분홍 = 같은 색끼리 인접(모순) → 이분 불가':'파랑=색0  ·  주황=색1  ·  이웃은 항상 반대 색', W/2, H*0.96); }
+      ctx.fillText(f.confl?'분홍 = 같은 색끼리 인접(모순) → 이분 불가':(f.newEdge?'분홍 연한 선 = 새로 더한 간선 · ':'')+'파랑=색0  ·  주황=색1  ·  이웃은 항상 반대 색', W/2, H*0.96); }
   },
 
   // ══════ 최단경로(algo6_05) ▸ 일반 그래프 최대 매칭(블로섬) ══════
@@ -8220,57 +8390,54 @@
       '  수축했던 blossom을 다시 펼침'
     ],
     build:function(V){
-      var N=7;
-      var NM=['0','1','2','3','4','5','6'];
-      // 좌표: 5-사이클 1-2-3-4-5, 줄기 0-1, 펜던트 6-3
+      var N=6;
+      var NM=['0','1','2','3','4','5'];
+      // 5-사이클 0-1-2-3-4, 자유 정점 5 는 1 에만 연결. 사이클을 한 바퀴 돌아야만 증대 경로가 생기는 예.
       var P=[
-        [0.12,0.50],  // 0 (stem 자유)
-        [0.40,0.50],  // 1
-        [0.55,0.22],  // 2
-        [0.80,0.34],  // 3
-        [0.80,0.70],  // 4
-        [0.55,0.78],  // 5
-        [0.96,0.20]   // 6 (펜던트 자유)
+        [0.40,0.10],  // 0 (루트, 자유)
+        [0.70,0.35],  // 1
+        [0.60,0.82],  // 2
+        [0.20,0.82],  // 3
+        [0.10,0.35],  // 4
+        [0.97,0.12]   // 5 (자유)
       ];
-      var edges=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,1],[3,6]];
+      var edges=[[0,1],[1,2],[2,3],[3,4],[4,0],[1,5]];
       // 매칭 상태 (v->partner). 초기 {(1,2),(3,4)}
       var match={}; match[1]=2; match[2]=1; match[3]=4; match[4]=3;
       var st=[];
-      function mPairs(m){ var s=[]; for(var k in m){ if(+k<m[k]) s.push('('+k+','+m[k]+')'); } return s; }
       function snap(line,cap,o){ o=o||{};
         st.push({line:line,cap:cap,P:P,NM:NM,edges:edges,N:N,
           match:Object.assign({},match),
           label:o.label?Object.assign({},o.label):{},
           tree:o.tree?o.tree.slice():[],
           blossom:o.blossom?o.blossom.slice():null,
+          path:o.path?o.path.map(function(e){return e.slice();}):null,
           curEdge:o.curEdge||null, mode:o.mode||'',
           size:(function(){var c=0;for(var k in match)c++;return c/2;})() }); }
-      snap(0,'<b>일반 그래프</b> 최대 매칭. 5-사이클 1-2-3-4-5에 줄기(0-1)와 펜던트(6-3). 초기 매칭 = {(1,2),(3,4)}, 크기 2. 자유 정점: 0, 5, 6.',{mode:'init'});
-      // BFS 교대트리 from root 5
-      var label={5:'even'}, tree=[5];
-      snap([1,2,3],'미매칭 정점 <b>5</b>에서 교대 트리 시작. 5에 <b>even</b> 라벨.',{label:label,tree:tree,mode:'grow'});
-      // 5-1: 1 matched(2) -> 1 odd, 2 even
+      snap(0,'<b>일반 그래프</b> 최대 매칭. 5-사이클 0-1-2-3-4에 정점 5가 1과만 이어져 있습니다. 초기 매칭 = {(1,2),(3,4)}, 크기 2. 자유 정점(매칭 없는 정점): 0, 5.',{mode:'init'});
+      // BFS 교대트리 from root 0
+      var label={0:'even'}, tree=[0];
+      snap([1,2,3],'미매칭 정점 <b>0</b>에서 교대 트리를 키웁니다. 0에 <b>even</b> 라벨(루트에서 짝수 걸음).',{label:label,tree:tree,mode:'grow'});
+      // 0-1: 1 matched(2) -> 1 odd, 2 even
       label[1]='odd'; label[2]='even'; tree.push(1); tree.push(2);
-      snap([3],'5–1 (비매칭): 1은 <b>odd</b>. 1은 2와 매칭 → 매칭 간선 1–2를 타고 2에 <b>even</b>.',{label:label,tree:tree,curEdge:[5,1],mode:'grow'});
-      // 5-4: 4 matched(3) -> 4 odd, 3 even
+      snap([3],'0–1 (비매칭): 1은 <b>odd</b>. 1은 2와 매칭 → 매칭 간선 1–2를 타고 2에 <b>even</b>.',{label:label,tree:tree,curEdge:[0,1],mode:'grow'});
+      // 0-4: 4 matched(3) -> 4 odd, 3 even
       label[4]='odd'; label[3]='even'; tree.push(4); tree.push(3);
-      snap([3],'5–4 (비매칭): 4는 <b>odd</b>. 4는 3과 매칭 → 3에 <b>even</b>. 이제 even 정점이 여럿.',{label:label,tree:tree,curEdge:[5,4],mode:'grow'});
+      snap([3],'0–4 (비매칭): 4는 <b>odd</b>. 4는 3과 매칭 → 3에 <b>even</b>.',{label:label,tree:tree,curEdge:[0,4],mode:'grow'});
+      snap([2,3],'자유 정점 5는 1과만 이어져 있는데, 1은 이미 <b>odd</b>로 라벨돼 있어 이 라벨대로는 1에서 5로 나아갈 수 없습니다. 증대 경로 0-4-3-2-1-5(사이클을 반대로 한 바퀴)가 실제로 있는데도 놓치는 상황입니다.',{label:label,tree:tree,curEdge:[1,5],mode:'grow'});
       // edge 2-3: even-even -> blossom
       snap([4],'간선 <b>2–3</b> 검사: 2도 even, 3도 even! <b>even–even 간선</b> → 홀수 길이 교대 사이클(블로섬) 발견!',{label:label,tree:tree,curEdge:[2,3],mode:'detect'});
-      var blossom=[5,1,2,3,4];
-      snap([4,5],'블로섬 = 사이클 <b>5-1-2-3-4</b> (정점 5개, 홀수). 같은 정점이 even/odd 양쪽으로 보여 단순 탐색이 꼬입니다.',{label:label,tree:tree,blossom:blossom,mode:'detect'});
+      var blossom=[0,1,2,3,4];
+      snap([4,5],'블로섬 = 사이클 <b>0-1-2-3-4</b> (정점 5개, 홀수). 1·4는 한쪽에서 보면 odd, 다른 쪽으로 돌아 보면 even 입니다 — 한 정점이 두 라벨을 갖는 모순.',{label:label,tree:tree,blossom:blossom,mode:'detect'});
       // contract
-      snap([5],'<b>수축(contract)</b>: 블로섬 전체를 하나의 슈퍼 정점 b로 합칩니다. b의 바깥 이웃 = 0(줄기), 6(펜던트).',{label:label,tree:tree,blossom:blossom,mode:'contract'});
-      // augment in contracted graph: b(=base 5, free) — but 0 free, 6 free.
-      // In contracted graph super vertex b is free (base 5 free), 0 free.
-      // augmenting path: 0 — b — 6  via unmatched edges -> match 0-1(into b) and 6-3(into b)?
-      // Actual augmentation grows matching by 1: pick path 6 - 3(in b) ... base 5 free, augment so size+1.
-      snap([6,7],'수축된 그래프에서 자유 정점 0·6과 슈퍼정점 b 사이에서 <b>증대 경로</b>를 찾습니다.',{label:label,tree:tree,blossom:blossom,mode:'aug'});
-      // perform real augmentation to reach size 3: final {(0,1),(2,3),(4,5)}
-      match={}; match[0]=1;match[1]=0; match[2]=3;match[3]=2; match[4]=5;match[5]=4;
-      snap([8],'<b>펼침(expand)</b>: 블로섬을 다시 열어 사이클 안의 매칭을 재배치. 증대 경로를 뒤집어 매칭 +1.',{blossom:blossom,mode:'expand'});
-      snap([8],'갱신된 매칭 = {(0,1),(2,3),(4,5)}, 크기 <b>3</b>. (정점 6만 미매칭).',{mode:'expand'});
-      snap([1],'더 이상 증대 경로 없음 → <b>최대 매칭 = 3</b>. 블로섬 수축 덕에 일반 그래프도 다항시간 O(V³)에 해결!',{mode:'done'});
+      snap([5],'<b>수축(contract)</b>: 블로섬 전체를 하나의 슈퍼 정점 b로 합칩니다. b는 루트를 품고 있어 even 이고, 바깥 이웃은 5뿐입니다.',{label:label,tree:tree,blossom:blossom,mode:'contract'});
+      snap([6,7],'수축된 그래프에서 b–5 는 even 에서 자유 정점으로 가는 간선이라 <b>증대 경로 b–5</b>가 됩니다. 수축 없이는 못 찾던 경로가 보입니다.',{label:label,tree:tree,blossom:blossom,mode:'aug'});
+      // expand: 경로 0-4-3-2-1-5
+      var pathE=[[0,4],[4,3],[3,2],[2,1],[1,5]];
+      snap([8],'<b>펼침(expand)</b>: 5와 이어진 곳이 1이므로, 루트 0에서 1까지 가는 사이클 위의 길을 고릅니다. 비매칭·매칭이 번갈아 나오는 쪽은 <b>0-4-3-2-1</b> 입니다. 전체 증대 경로: 0–4–3–2–1–5.',{blossom:blossom,path:pathE,mode:'path'});
+      match={}; match[0]=4;match[4]=0; match[3]=2;match[2]=3; match[1]=5;match[5]=1;
+      snap([7],'경로의 매칭/비매칭을 뒤집습니다 → 매칭 = {(0,4),(2,3),(1,5)}, 크기 <b>3</b>. 모든 정점이 짝을 찾았습니다.',{mode:'expand'});
+      snap([1],'더 이상 자유 정점이 없어 증대 경로가 없습니다 → <b>최대 매칭 = 3</b>. 블로섬 수축 덕에 일반 그래프도 다항시간 O(V³)에 해결됩니다.',{mode:'done'});
       return st;
     },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -8279,7 +8446,7 @@
       var bl=f.blossom;
       function inBlossom(i){ return bl && bl.indexOf(i)>=0; }
       // 블로섬 강조 배경 (수축/검출 시)
-      if(bl && (f.mode==='detect'||f.mode==='contract'||f.mode==='aug'||f.mode==='expand')){
+      if(bl && (f.mode==='detect'||f.mode==='contract'||f.mode==='aug'||f.mode==='path')){
         ctx.save(); ctx.beginPath();
         for(var t=0;t<bl.length;t++){ var p=px(bl[t]); if(t===0)ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]); }
         ctx.closePath(); ctx.fillStyle='rgba(201,168,255,0.14)'; ctx.fill();
@@ -8293,6 +8460,7 @@
         var col,lw;
         if(m){ col='#8fe3b5'; lw=4.5; }
         else if(cur){ col=(f.mode==='detect')?'#f4a0c0':'#ffb27a'; lw=3.5; }
+        else if(f.path && f.path.some(function(e){ return (e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a); })){ col='#f4a0c0'; lw=4; }
         else { col='rgba(122,184,255,0.30)'; lw=1.8; }
         uedge(V, px(a), px(b), col, lw);
       }
@@ -8316,7 +8484,7 @@
       ctx.textAlign='center'; ctx.font='600 14px sans-serif'; ctx.fillStyle='#8fe3b5';
       ctx.fillText('매칭 크기 = '+f.size, W/2, H*0.93);
       ctx.font='13px sans-serif'; ctx.fillStyle='#9b99a3';
-      ctx.fillText('초록=매칭  ·  주황=even  ·  파랑=odd  ·  보라 점선=블로섬(홀수 사이클)', W/2, H*0.98);
+      ctx.fillText('초록=매칭  ·  주황=even  ·  파랑=odd  ·  보라 점선=블로섬(홀수 사이클)  ·  분홍=증대 경로', W/2, H*0.98);
     } },
 
   // ══════ DFS(algo6_04) ▸ 위상정렬 응용: DAG 최장경로/일정 ══════
@@ -8350,7 +8518,7 @@
       }
       snap(0,'위상 정렬 완료: <b>'+order.map(function(x){return NM[x];}).join(' → ')+'</b>. 모든 선행이 자기보다 앞에 옵니다.', {order:order.slice()});
       // dp 완화
-      var dp=[0,0,0,0,0,0];
+      var dp=[0,0,0,0,0,0], pred=[-1,-1,-1,-1,-1,-1];
       snap(1,'dp[v]=0으로 초기화. dp[v] = 시작에서 v까지의 <b>최장 거리</b>를 담을 예정.', {order:order.slice(), dp:dp.slice()});
       for(var oi=0;oi<order.length;oi++){
         var uu=order[oi];
@@ -8358,7 +8526,7 @@
         for(var k=0;k<adj[uu].length;k++){
           var vv=adj[uu][k].to, w=adj[uu][k].w, old=dp[vv];
           if(dp[uu]+w>dp[vv]){
-            dp[vv]=dp[uu]+w;
+            dp[vv]=dp[uu]+w; pred[vv]=uu;
             snap(4,'간선 '+NM[uu]+'→'+NM[vv]+'(w='+w+'): dp['+NM[uu]+']+w = '+(dp[uu])+'+'+w+' = <b>'+dp[vv]+'</b> > '+old+' → 완화!', {order:order.slice(), dp:dp.slice(), curU:uu, curV:vv, curEdge:[uu,vv]});
           } else {
             snap(4,'간선 '+NM[uu]+'→'+NM[vv]+'(w='+w+'): '+(dp[uu]+w)+' ≤ dp['+NM[vv]+']='+dp[vv]+' → 갱신 없음.', {order:order.slice(), dp:dp.slice(), curU:uu, curEdge:[uu,vv]});
@@ -8366,7 +8534,11 @@
         }
       }
       var mx=0, mi=0; for(var v3=0;v3<n;v3++) if(dp[v3]>mx){ mx=dp[v3]; mi=v3; }
-      snap(5,'최댓값 = dp['+NM[mi]+'] = <b>'+mx+'</b> → 최장 경로(임계 경로) 길이. 이 경로 위 작업은 하루만 늦어도 전체가 늦어집니다.', {order:order.slice(), dp:dp.slice(), best:mi, ans:mx});
+      snap(5,'최댓값 = dp['+NM[mi]+'] = <b>'+mx+'</b> → 최장 경로(임계 경로) 길이.', {order:order.slice(), dp:dp.slice(), best:mi, ans:mx});
+      // 경로 복원: 완화로 dp 를 갱신할 때마다 기록해 둔 직전 정점 pred 를 끝에서부터 거슬러 올라감
+      var crit=[], cv=mi; while(pred[cv]>=0){ crit.unshift([pred[cv],cv]); cv=pred[cv]; }
+      var critNodes=[cv].concat(crit.map(function(e){return e[1];}));
+      snap(5,'완화할 때마다 적어 둔 직전 정점(pred)을 끝에서부터 거슬러 올라가면 <b>임계 경로 '+critNodes.map(function(x){return NM[x];}).join(' → ')+'</b> 가 복원됩니다. 이 경로 위의 작업이 임계 작업이며 하루만 늦어도 전체 완료 시각 '+mx+'이 늦어집니다. 이 그림은 소요시간을 간선 가중치로 둔 모양입니다(작업을 정점으로 보려면 정점을 "시작→끝" 둘로 쪼개 작업 시간을 둘 사이 간선에 둡니다).', {order:order.slice(), dp:dp.slice(), best:mi, ans:mx, crit:crit});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=f.nm;
@@ -8374,7 +8546,8 @@
       function px(i){ return [W*0.12+P[i][0]*W*0.62, H*0.18+P[i][1]*H*0.52]; }
       for(var k=0;k<f.eg.length;k++){ var e=f.eg[k];
         var cur=(f.curEdge && e[0]===f.curEdge[0] && e[1]===f.curEdge[1]);
-        gedge(V, px(e[0]), px(e[1]), cur?'#ffb27a':'rgba(122,184,255,0.5)', cur?3.5:2, e[2]); }
+        var onCrit=f.crit && f.crit.some(function(c){ return c[0]===e[0]&&c[1]===e[1]; });
+        gedge(V, px(e[0]), px(e[1]), cur?'#ffb27a':(onCrit?'#8fe3b5':'rgba(122,184,255,0.5)'), cur?3.5:(onCrit?4.5:2), e[2]); }
       for(var v=0;v<P.length;v++){ var p=px(v);
         var isU=(v===f.curU), isV=(v===f.curV), isBest=(v===f.best);
         var fill, stroke;
@@ -8387,11 +8560,11 @@
         AV.node(V,p[0],p[1],lab,{r:21,fs:13,fill:fill,stroke:stroke});
         if(isBest||isV) ctx.restore(); }
       ctx.textAlign='center'; ctx.font='600 13px sans-serif'; ctx.fillStyle='#7ab8ff';
-      if(f.order) ctx.fillText('위상 순서: '+f.order.map(function(x){return NM[x];}).join(' → '), W/2, H*0.88);
+      if(f.order) ctx.fillText('위상 순서: '+f.order.map(function(x){return NM[x];}).join(' → '), W/2, H*0.84);
       ctx.font='12px sans-serif'; ctx.fillStyle='#9b99a3';
-      ctx.fillText('노드 숫자 = dp(시작에서 최장거리)  ·  주황 = 완화 중  ·  초록 = 최장경로 끝', W/2, H*0.94);
+      ctx.fillText('노드 숫자 = dp(시작에서 최장거리)  ·  주황 = 완화 중  ·  초록 = 최장경로 끝·임계 경로', W/2, H*0.91);
       if(f.ans!=null){ ctx.font='600 15px sans-serif'; ctx.fillStyle='#8fe3b5';
-        ctx.fillText('임계 경로 길이 = '+f.ans, W/2, H*0.99); }
+        ctx.fillText('임계 경로 길이 = '+f.ans, W/2, H*0.97); }
     },
   },
 
@@ -8433,7 +8606,7 @@
             snap(6,'go[p]["'+c+'"]=q='+qq+', len[p]+1='+(len[p]+1)+' == len[q]='+len[qq]+' → 분할 불필요, link['+cur+'] = <b>'+qq+'</b>.',{added:cur});
           } else {
             var clone=sz++; len[clone]=len[p]+1; link[clone]=link[qq]; next[clone]=Object.assign({},next[qq]); kind[clone]='clone';
-            snap(7,'len[p]+1='+(len[p]+1)+' ≠ len[q]='+len[qq]+' → 상태 <b>분할</b>! q='+qq+'의 복제본 clone='+clone+' 생성(len='+len[clone]+').',{added:clone,clone:clone,q:qq});
+            snap(7,'len[p]+1='+(len[p]+1)+' ≠ len[q]='+len[qq]+' → 상태 <b>분할</b>! q='+qq+'의 복제본 clone='+clone+' 생성(len='+len[clone]+'). clone 은 q 의 나가는 전이 '+(Object.keys(next[qq]).length?Object.keys(next[qq]).map(function(k){return '"'+k+'"→'+next[qq][k];}).join(', '):'(없음)')+' 를 그대로 복사해 가집니다 — q 의 긴 문자열은 q 에 남기고, 길이 '+len[clone]+' 이하 짧은 문자열만 clone 으로 갈라 내기 위해서입니다.',{added:clone,clone:clone,q:qq});
             var p2=p;
             while(p2!==-1 && next[p2][c]===qq){ next[p2][c]=clone; p2=link[p2]; }
             link[qq]=link[cur]=clone;
@@ -8444,7 +8617,7 @@
         snap(10,'글자 "'+c+'" 추가 완료. last = '+cur+'. 현재 상태 '+sz+'개.',{added:cur});
       }
       var distinct=0; for(var v=1;v<sz;v++) distinct+=len[v]-len[link[v]];
-      snap(0,'<b>완성!</b> "abb" SAM = 상태 '+sz+'개(분할로 clone 1개 포함). 시작에서 글자를 따라간 모든 경로 = 부분문자열. 서로 다른 부분문자열 = Σ(len−len[link]) = <b>'+distinct+'개</b>.',{added:-1});
+      snap(0,'<b>완성!</b> "abb" SAM = 상태 '+sz+'개(분할로 만든 clone '+kind.filter(function(k){return k==='clone';}).length+'개 포함). 시작에서 글자를 따라간 모든 경로 = 부분문자열. 서로 다른 부분문자열 = Σ(len−len[link]) = <b>'+distinct+'개</b>.',{added:-1});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       // 상태를 len 순으로 가로 배치
@@ -8493,11 +8666,11 @@
     code:[
       'MULTIPLY(A, B):            // 다항식 곱',
       '  n ← 2의 거듭제곱 ≥ degA+degB+1',
-      '  PA ← FFT(A)              // ① 점값으로 평가',
+      '  PA ← FFT(A)              // 1) 점값으로 평가',
       '  PB ← FFT(B)',
-      '  for k in 0..n-1:         // ② 점별 곱 (O(n))',
+      '  for k in 0..n-1:         // 2) 점별 곱 (O(n))',
       '    PC[k] ← PA[k] · PB[k]',
-      '  C ← inverseFFT(PC)       // ③ 계수로 보간',
+      '  C ← inverseFFT(PC)       // 3) 계수로 보간',
       '  return C                 // 전체 O(n log n)'
     ],
     build:function(V){
@@ -8505,19 +8678,19 @@
       var A=[1,2,0,0], B=[3,4,0,0], n=4, st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,A:A,B:B,n:n}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       function dft(a,inv){ var out=[]; for(var k=0;k<n;k++){ var re=0,im=0;
-        for(var j=0;j<n;j++){ var ang=(inv?2:-2)*Math.PI*k*j/n; re+=a[j]*Math.cos(ang); im+=a[j]*Math.sin(ang); }
+        for(var j=0;j<n;j++){ var ang=(inv?-2:2)*Math.PI*k*j/n, z=(typeof a[j]==='number')?{re:a[j],im:0}:a[j], cs=Math.cos(ang), sn=Math.sin(ang); re+=z.re*cs-z.im*sn; im+=z.re*sn+z.im*cs; }
         out.push({re:inv?re/n:re, im:inv?im/n:im}); } return out; }
       function cmul(p,q){ return {re:p.re*q.re-p.im*q.im, im:p.re*q.im+p.im*q.re}; }
       var PA=dft(A,false), PB=dft(B,false);
       var PC=[]; for(var k=0;k<n;k++) PC.push(cmul(PA[k],PB[k]));
       var C=dft(PC,true);
       snap([0,1],'두 다항식 A=1+2x, B=3+4x 를 곱합니다. 계수로 직접 곱하면 O(n²). 길이를 <b>n=4</b>(2의 거듭제곱)로 패딩.',{stage:'start'});
-      snap([2,3],'<b>① 평가(FFT):</b> A,B를 4개 단위근에서의 <b>점값</b>으로. PA=[3, 1−2i, −1, 1+2i], PB=[7, 3−4i, −1, 3+4i].',{stage:'eval',PA:PA,PB:PB});
+      snap([2,3],'<b>1) 평가(FFT):</b> A,B를 4개 단위근 1, i, −1, −i 에서의 <b>점값</b>으로(FFT 장면과 같은 부호 약속 ω=e^(+2πi/n)). PA=['+PA.map(fmtC).join(', ')+'], PB=['+PB.map(fmtC).join(', ')+'].',{stage:'eval',PA:PA,PB:PB});
       for(var m=0;m<n;m++){
-        snap([4,5],'<b>② 점별 곱 k='+m+':</b> PC['+m+'] = PA['+m+']·PB['+m+'] = <b>'+fmtC(PC[m])+'</b>. (각 점에서 그냥 한 번 곱 — O(n)!)',{stage:'mul',PA:PA,PB:PB,PC:PC.slice(0,m+1),mk:m});
+        snap([4,5],'<b>2) 점별 곱 k='+m+':</b> PC['+m+'] = PA['+m+']·PB['+m+'] = <b>'+fmtC(PC[m])+'</b>. (각 점에서 그냥 한 번 곱 — O(n)!)',{stage:'mul',PA:PA,PB:PB,PC:PC.slice(0,m+1),mk:m});
       }
-      snap(6,'<b>③ 보간(역FFT):</b> 점값 PC를 다시 계수로 되돌립니다. 역변환도 단위근+분할정복으로 O(n log n).',{stage:'interp',PA:PA,PB:PB,PC:PC,C:C});
-      snap(7,'<b>완료!</b> C = [3, 10, 8, 0] → <b>3 + 10x + 8x²</b>. (1+2x)(3+4x)=3+10x+8x² 정답. 전체 <b>O(n log n)</b>.',{stage:'done',PA:PA,PB:PB,PC:PC,C:C});
+      snap(6,'<b>3) 보간(역FFT):</b> 점값 PC를 다시 계수로 되돌립니다. 예를 들어 c0 = (PC[0]+PC[1]+PC[2]+PC[3])/'+n+' = ('+PC.map(function(c){ var s=fmtC(c); return (c.re<0||Math.abs(c.im)>1e-6)?'('+s+')':s; }).join(' + ')+')/'+n+' = <b>'+(Math.round(C[0].re*100)/100)+'</b> (c_k 는 각 점값에 ω^(−jk) 를 곱해 더한 뒤 n 으로 나눔). 역변환도 단위근+분할정복으로 O(n log n).',{stage:'interp',PA:PA,PB:PB,PC:PC,C:C});
+      snap(7,'<b>완료!</b> C = ['+C.map(function(c){return Math.round(c.re*100)/100;}).join(', ')+'] → <b>'+C.map(function(c,i){return Math.round(c.re)+(i?'x'+(i>1?'^'+i:''):'');}).filter(function(s,i){return Math.round(C[i].re)!==0;}).join(' + ')+'</b>. 직접 곱한 (1+2x)(3+4x) 와 같습니다. 전체 <b>O(n log n)</b>.',{stage:'done',PA:PA,PB:PB,PC:PC,C:C});
       function fmtC(c){ var r=Math.round(c.re*100)/100, i=Math.round(c.im*100)/100;
         if(Math.abs(i)<1e-6) return ''+r; return r+(i>=0?'+':'−')+Math.abs(i)+'i'; }
       return st; },
@@ -8542,19 +8715,19 @@
       row('A 계수 (1+2x)', f.A, H*0.18, function(){return {fill:'rgba(143,227,181,0.16)',stroke:'#8fe3b5',text:'#8fe3b5'};});
       row('B 계수 (3+4x)', f.B, H*0.30, function(){return {fill:'rgba(244,160,192,0.16)',stroke:'#f4a0c0',text:'#f4a0c0'};});
       // 점값
-      if(f.PA){ row('① PA = FFT(A)', f.PA, H*0.45, function(i){ var h=(f.stage==='mul'&&i===f.mk); return h?{fill:'rgba(255,178,122,0.28)',stroke:'#ffb27a',text:'#ffb27a'}:{fill:'rgba(143,227,181,0.13)',stroke:'#8fe3b5',text:'#cfe9d6'}; }, fmtC);
-        row('① PB = FFT(B)', f.PB, H*0.57, function(i){ var h=(f.stage==='mul'&&i===f.mk); return h?{fill:'rgba(255,178,122,0.28)',stroke:'#ffb27a',text:'#ffb27a'}:{fill:'rgba(244,160,192,0.13)',stroke:'#f4a0c0',text:'#f3cdda'}; }, fmtC);
+      if(f.PA){ row('1) PA = FFT(A)', f.PA, H*0.45, function(i){ var h=(f.stage==='mul'&&i===f.mk); return h?{fill:'rgba(255,178,122,0.28)',stroke:'#ffb27a',text:'#ffb27a'}:{fill:'rgba(143,227,181,0.13)',stroke:'#8fe3b5',text:'#cfe9d6'}; }, fmtC);
+        row('1) PB = FFT(B)', f.PB, H*0.57, function(i){ var h=(f.stage==='mul'&&i===f.mk); return h?{fill:'rgba(255,178,122,0.28)',stroke:'#ffb27a',text:'#ffb27a'}:{fill:'rgba(244,160,192,0.13)',stroke:'#f4a0c0',text:'#f3cdda'}; }, fmtC);
       }
       // 점별 곱
       if(f.PC){ var pcfull=[]; for(var i=0;i<n;i++) pcfull[i]=(f.PC[i]!=null)?f.PC[i]:null;
-        row('② PC = PA·PB', pcfull, H*0.69, function(i){ if(pcfull[i]==null) return {fill:'rgba(255,255,255,0.03)',stroke:'#2c3543',text:'#5a5a64'};
+        row('2) PC = PA·PB', pcfull, H*0.69, function(i){ if(pcfull[i]==null) return {fill:'rgba(255,255,255,0.03)',stroke:'#2c3543',text:'#5a5a64'};
           var h=(f.stage==='mul'&&i===f.mk); return h?{fill:'rgba(255,178,122,0.28)',stroke:'#ffb27a',text:'#ffb27a'}:{fill:'rgba(122,184,255,0.16)',stroke:'#7ab8ff',text:'#dfeefb'}; }, fmtC);
       }
       // 결과 계수
       if(f.C && (f.stage==='interp'||f.stage==='done')){
-        row('③ C = 역FFT(PC)', f.C, H*0.83, function(){return {fill:'rgba(143,227,181,0.22)',stroke:'#8fe3b5',text:'#8fe3b5'};}, fmtR);
+        row('3) C = 역FFT(PC)', f.C, H*0.83, function(){return {fill:'rgba(143,227,181,0.22)',stroke:'#8fe3b5',text:'#8fe3b5'};}, fmtR);
       }
-      var badge=f.stage==='start'?'준비':f.stage==='eval'?'① 평가':f.stage==='mul'?'② 점별 곱':f.stage==='interp'?'③ 보간':'완료';
+      var badge=f.stage==='start'?'준비':f.stage==='eval'?'1) 평가':f.stage==='mul'?'2) 점별 곱':f.stage==='interp'?'3) 보간':'완료';
       ctx.textAlign='center'; ctx.fillStyle=(f.stage==='done')?'#8fe3b5':'#ffb27a'; ctx.font='600 13px sans-serif';
       ctx.fillText('▶ '+badge, W/2, H*0.965); }
   },
@@ -8564,10 +8737,10 @@
     code:[
       'BSGS(a, b, p):  // a^x ≡ b (mod p)',
       '  m ← ⌈√p⌉',
-      '  // ① Baby step: a^j 표 작성',
+      '  // 1) Baby step: a^j 표 작성',
       '  for j = 0 .. m−1:  tbl[a^j mod p] = j',
       '  f ← a^(−m) mod p',
-      '  // ② Giant step: b·a^(−im) 조회',
+      '  // 2) Giant step: b·a^(−im) 조회',
       '  g ← b',
       '  for i = 0 .. m:',
       '    if g ∈ tbl:  return i·m + tbl[g]',
@@ -8594,7 +8767,7 @@
       // baby step 빌드 (누적 표시)
       cur=1;
       for(j=0;j<m;j++){
-        snap([3],'① Baby step: a^'+j+' = 2^'+j+' mod 13 = <b>'+baby[j].val+'</b> → 표에 (값 '+baby[j].val+' → j='+j+') 저장.',
+        snap([3],'1) Baby step: a^'+j+' = 2^'+j+' mod 13 = <b>'+baby[j].val+'</b> → 표에 (값 '+baby[j].val+' → j='+j+') 저장.',
           {phase:'baby',babyUpto:j,giant:null,gi:-1,hit:-1,jHit:-1,ans:null});
       }
       snap([4],'baby 표 완성 (4칸). 점프 보폭 f = a^(−m) = 2^(−4) mod 13 = <b>'+factor+'</b>. 이제 b에 f를 반복 곱하며 표를 조회합니다.',
@@ -8605,16 +8778,16 @@
         var inT=(tbl[g]!==undefined);
         if(inT){
           ans=i*m+tbl[g];
-          snap([8,9],'② Giant step i='+i+': g = b·a^(−'+i+'m) = <b>'+g+'</b>. 표에 <b>있습니다!</b> j='+tbl[g]+' → x = i·m + j = '+i+'·'+m+' + '+tbl[g]+' = <b>'+ans+'</b>.',
+          snap([8],'2) Giant step i='+i+': g = b·a^(−'+i+'m) = <b>'+g+'</b>. 표에 <b>있습니다!</b> j='+tbl[g]+' → x = i·m + j = '+i+'·'+m+' + '+tbl[g]+' = <b>'+ans+'</b>.',
             {phase:'giant',babyUpto:m-1,giant:g,gi:i,hit:g,jHit:tbl[g],ans:ans});
           break;
         } else {
-          snap([8,10],'② Giant step i='+i+': g = b·a^(−'+i+'m) = <b>'+g+'</b>. 표에 없음 → f='+factor+' 곱해 다음 i로.',
+          snap([8,9],'2) Giant step i='+i+': g = b·a^(−'+i+'m) = <b>'+g+'</b>. 표에 없음 → f='+factor+' 곱해 다음 i로.',
             {phase:'giant',babyUpto:m-1,giant:g,gi:i,hit:-1,jHit:-1,ans:null});
         }
         g=(g*factor)%p;
       }
-      snap([9],'<b>해: x = '+ans+'.</b> 검산: 2^'+ans+' mod 13 = '+modpow(a,ans,p)+' = b. 두 단계 각각 √p번 — meet-in-the-middle으로 O(p)→O(√p).',
+      snap([8],'<b>해: x = '+ans+'.</b> 검산: 2^'+ans+' mod 13 = '+modpow(a,ans,p)+' = b. 두 단계 각각 √p번 — meet-in-the-middle으로 O(p)→O(√p).',
         {phase:'done',babyUpto:m-1,giant:b,gi:ans/m|0,hit:-1,jHit:-1,ans:ans});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -8624,7 +8797,7 @@
       var m=f.m, cw=Math.min(96,(W*0.78)/m), ch=64, gap=10;
       var totW=m*cw+(m-1)*gap, bx0=W/2-totW/2, by0=H*0.24;
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('① Baby step 표  (값 → j):', bx0, by0-12);
+      ctx.fillText('1) Baby step 표  (값 → j):', bx0, by0-12);
       for(var j=0;j<m;j++){
         var bx=bx0+j*(cw+gap);
         var shown=(f.babyUpto!=null && j<=f.babyUpto)||f.phase==='init';
@@ -8651,7 +8824,7 @@
       // giant step 현재 값
       var gy=H*0.62;
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('② Giant step  (b에 a^(−m) 반복 곱):', bx0, gy-12);
+      ctx.fillText('2) Giant step  (b에 a^(−m) 반복 곱):', bx0, gy-12);
       if(f.giant!=null && f.phase!=='init'){
         var hit=(f.hit>=0);
         var gx=W/2;
@@ -8709,10 +8882,10 @@
       // 비교표 μ(1..12) — 실제 계산
       var table=[]; for(var v=1;v<=12;v++) table.push({n:v,mu:mobius(v)});
       snap(0,'<b>뫼비우스 함수 μ(n)</b>: 소인수 구조로 부호를 정합니다. 작은 값들의 μ 를 먼저 봅니다.',{table:table,n:0,cur:0,k:0,sign:null,facts:[],sq:-1});
-      snap(1,'μ(1)=1. <b>제곱인수</b>가 있으면 0 (μ(4)=μ(8)=μ(9)=μ(12)=0). 제곱인수 없이 서로 다른 소수 k개면 (−1)^k.',{table:table,n:0,cur:0,k:0,sign:null,facts:[]});
+      snap(1,'μ(1)=1. <b>제곱인수</b>(어떤 소수의 제곱으로 나누어떨어짐)가 있으면 0 ('+table.filter(function(e){return e.mu===0;}).map(function(e){return 'μ('+e.n+')';}).join('=')+'=0). 제곱인수 없이 서로 다른 소수 k개면 (−1)^k.',{table:table,n:0,cur:0,k:0,sign:null,facts:[]});
       // 메인 예 1: μ(30) = 2·3·5 → -1
       var N0=30, m=N0, k=0, facts=[];
-      snap(0,'예 ① <b>μ('+N0+')</b> 를 계산합니다. '+N0+' 을 소인수로 쪼개며 제곱인수가 있는지 봅니다.',{table:table,n:N0,cur:N0,k:0,sign:null,facts:[]});
+      snap(0,'예 1) <b>μ('+N0+')</b> 를 계산합니다. '+N0+' 을 소인수로 쪼개며 제곱인수가 있는지 봅니다.',{table:table,n:N0,cur:N0,k:0,sign:null,facts:[]});
       for(var p=2;p<=m;p++){
         if(m%p===0){
           if(m%(p*p)===0){
@@ -8724,10 +8897,10 @@
         }
       }
       var mu30=(k%2===0)?1:-1;
-      snap(8,'k = '+k+' (홀수) → μ('+N0+') = <b>'+mu30+'</b>.  '+N0+' = '+facts.join('·')+' (서로 다른 소수 3개, 제곱인수 없음).',{table:table,n:N0,cur:1,k:k,sign:mu30,facts:facts.slice(),sq:-1,done:true});
+      snap(8,'k = '+k+' ('+(k%2?'홀수':'짝수')+') → μ('+N0+') = <b>'+mu30+'</b>.  '+N0+' = '+facts.join('·')+' (서로 다른 소수 3개, 제곱인수 없음).',{table:table,n:N0,cur:1,k:k,sign:mu30,facts:facts.slice(),sq:-1,done:true});
       // 메인 예 2: μ(12) = 0 (제곱인수)
       var N1=12, m1=N1, k1=0, f1=[];
-      snap(0,'예 ② <b>μ('+N1+')</b>. 12 = 2²·3 인데, 2² 단계에서 제곱인수가 잡힙니다.',{table:table,n:N1,cur:N1,k:0,sign:null,facts:[]});
+      snap(0,'예 2) <b>μ('+N1+')</b>. 12 = 2²·3 인데, 2² 단계에서 제곱인수가 잡힙니다.',{table:table,n:N1,cur:N1,k:0,sign:null,facts:[]});
       for(p=2;p<=m1;p++){
         if(m1%p===0){
           if(m1%(p*p)===0){
@@ -8738,6 +8911,13 @@
           snap([4,7],'소인수 '+p+' 발견. k = '+k1+', 남은 = '+m1+'.',{table:table,n:N1,cur:m1,k:k1,sign:null,facts:f1.slice(),sq:-1});
         }
       }
+      // 예 3) 쓰임: 1..N 중 K 와 서로소인 수의 개수 = Σ_{d|K} μ(d)·⌊N/d⌋ (포함·배제), 직접 gcd 로 센 값과 대조
+      var NN=30, KK=6;
+      function g2(a,b){ while(b){ var t=a%b; a=b; b=t; } return a; }
+      var terms=[], tot=0, dd2;
+      for(dd2=1;dd2<=KK;dd2++){ if(KK%dd2===0){ var mm=mobius(dd2); terms.push('μ('+dd2+')·⌊'+NN+'/'+dd2+'⌋ = '+(mm>=0?'+':'−')+Math.abs(mm*Math.floor(NN/dd2))); tot+=mm*Math.floor(NN/dd2); } }
+      var direct=0; for(var q=1;q<=NN;q++){ if(g2(q,KK)===1) direct++; }
+      snap(0,'예 3) <b>쓰임: 포함·배제</b> — 1~'+NN+' 중 '+KK+'과 서로소인 수의 개수를 Σ μ(d)·⌊'+NN+'/d⌋ (d 는 '+KK+'의 약수)로 셉니다. 전체에서 2의 배수와 3의 배수를 빼고 둘 다에 속해 두 번 빠진 6의 배수를 다시 더하는 것이 곧 이 합입니다. '+terms.join(', ')+' → 합 <b>'+tot+'</b>. gcd 로 하나씩 세어도 <b>'+direct+'</b>개로 '+(tot===direct?'일치합니다.':'다릅니다.'),{table:table,n:0,cur:0,k:0,sign:null,facts:[],sq:-1});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -8800,11 +8980,13 @@
     code:[
       'dfs(pos, sum%3, tight):',
       '  if pos == len: return (sum%3 == 0)',
+      '  if !tight and memo[pos][sum%3] 있음: return 그 값   // 메모',
       '  hi = tight ? digit[pos] : 9',
       '  res = 0',
       '  for c = 0 .. hi:',
       '    ntight = tight and (c == hi)',
       '    res += dfs(pos+1, (sum+c)%3, ntight)',
+      '  if !tight: memo[pos][sum%3] = res',
       '  return res'
     ],
     build:function(V){
@@ -8824,26 +9006,27 @@
       function snap(line,cap,extra){ var f={line:line,cap:cap,digit:digit,len:len}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       snap(0,'N=<b>123</b>에서 [0,123] 중 <b>자릿수 합이 3의 배수</b>인 수를 셉니다. 상태 = (자리 pos, 합%3, tight). 가장 높은 자리부터 채웁니다.',{cur:-1});
       // 최상위 자리(pos0): tight면 hi=digit[0]=1
-      snap(2,'<b>pos 0</b>, 합%3=0, tight=예 → 상한 hi = digit[0] = <b>1</b> (이 자리는 0 또는 1만 가능).',{cur:0,rem:0,tight:true,hi:1});
+      snap(3,'<b>pos 0</b>, 합%3=0, tight=예 → 상한 hi = digit[0] = <b>1</b> (이 자리는 0 또는 1만 가능).',{cur:0,rem:0,tight:true,hi:1});
       // c=0 at pos0 -> tight 풀림, 나머지 두 자리 자유(0~9)
       var c0=dfs(1, (0+0)%3, false);
-      snap([4,5,6],'pos 0에 <b>0</b> 선택 → tight 풀림(이미 100보다 작음). 남은 두 자리 자유(00~99) 중 합%3=0 = <b>'+c0+'</b>개.',{cur:0,rem:0,tight:true,hi:1,pick:0,sub:c0,res:c0});
+      snap([5,6,7],'pos 0에 <b>0</b> 선택 → tight 풀림(이미 100보다 작음). 남은 두 자리 자유(00~99) 중 합%3=0 = <b>'+c0+'</b>개 — 아래 호출 dfs(1, 합%3=0, tight=아니오) 전체가 돌려주는 값 하나로, 메모 칸 memo[1][0]에 저장됩니다.',{cur:0,rem:0,tight:true,hi:1,pick:0,sub:c0,res:c0});
       // c=1 at pos0 -> still tight (1==hi), proceed to pos1 tight, rem=1
-      snap([4,5,6],'pos 0에 <b>1</b> 선택(=상한) → 여전히 tight. 합%3=1을 들고 pos 1로 내려갑니다.',{cur:0,rem:0,tight:true,hi:1,pick:1,res:c0});
+      snap([5,6,7],'pos 0에 <b>1</b> 선택(=상한) → 여전히 tight. 합%3=1을 들고 pos 1로 내려갑니다.',{cur:0,rem:0,tight:true,hi:1,pick:1,res:c0});
       // pos1 tight: hi=digit[1]=2, rem currently 1
-      snap(2,'<b>pos 1</b>, 합%3=1, tight=예 → 상한 hi = digit[1] = <b>2</b> (0,1,2 가능).',{cur:1,rem:1,tight:true,hi:2});
+      snap(3,'<b>pos 1</b>, 합%3=1, tight=예 → 상한 hi = digit[1] = <b>2</b> (0,1,2 가능).',{cur:1,rem:1,tight:true,hi:2});
       var sub10=dfs(2,(1+0)%3,false), sub11=dfs(2,(1+1)%3,false);
-      snap([4,5,6],'pos 1에 <b>0</b> → tight 풀림, 마지막 자리(0~9) 중 합%3=0 되는 것 = <b>'+sub10+'</b>개.',{cur:1,rem:1,tight:true,hi:2,pick:0,sub:sub10,res:c0+sub10});
-      snap([4,5,6],'pos 1에 <b>1</b> → tight 풀림, 마지막 자리 중 조건 만족 = <b>'+sub11+'</b>개. 누적 '+(c0+sub10+sub11)+'.',{cur:1,rem:1,tight:true,hi:2,pick:1,sub:sub11,res:c0+sub10+sub11});
+      snap([5,6,7],'pos 1에 <b>0</b> → tight 풀림, 마지막 자리(0~9) 중 합%3=0 되는 것 = <b>'+sub10+'</b>개.',{cur:1,rem:1,tight:true,hi:2,pick:0,sub:sub10,res:c0+sub10});
+      snap([5,6,7],'pos 1에 <b>1</b> → tight 풀림, 마지막 자리 중 조건 만족 = <b>'+sub11+'</b>개. 누적 '+(c0+sub10+sub11)+'.',{cur:1,rem:1,tight:true,hi:2,pick:1,sub:sub11,res:c0+sub10+sub11});
       // c=2 at pos1 (==hi) still tight, rem becomes (1+2)%3=0, go pos2 tight
-      snap([4,5,6],'pos 1에 <b>2</b> 선택(=상한) → 여전히 tight. 합%3=(1+2)%3=0 으로 pos 2(마지막)로.',{cur:1,rem:1,tight:true,hi:2,pick:2,res:c0+sub10+sub11});
+      snap([5,6,7],'pos 1에 <b>2</b> 선택(=상한) → 여전히 tight. 합%3=(1+2)%3=0 으로 pos 2(마지막)로.',{cur:1,rem:1,tight:true,hi:2,pick:2,res:c0+sub10+sub11});
       // pos2 tight: hi=digit[2]=3, rem=0
-      snap(2,'<b>pos 2</b>(마지막), 합%3=0, tight=예 → 상한 hi = digit[2] = <b>3</b>. 끝까지 tight면 곧 N=123 자신.',{cur:2,rem:0,tight:true,hi:3});
+      snap(3,'<b>pos 2</b>(마지막), 합%3=0, tight=예 → 상한 hi = digit[2] = <b>3</b>. 끝까지 tight면 곧 N=123 자신.',{cur:2,rem:0,tight:true,hi:3});
       // count c in 0..3 with (0+c)%3==0 -> c=0,3 => 2개
       var pos2cnt=0; for(var c=0;c<=3;c++){ if((0+c)%3===0) pos2cnt++; }
-      snap([4,5,6,7],'마지막 자리 c∈{0..3} 중 (0+c)%3=0 인 것 = c∈{0,3} → <b>'+pos2cnt+'개</b> (즉 120, 123).',{cur:2,rem:0,tight:true,hi:3,pick:3,sub:pos2cnt,res:c0+sub10+sub11+pos2cnt});
+      snap([5,6,7,8],'마지막 자리 c∈{0..3} 중 (0+c)%3=0 인 것 = c∈{0,3} → <b>'+pos2cnt+'개</b> (즉 120, 123).',{cur:2,rem:0,tight:true,hi:3,pick:3,sub:pos2cnt,res:c0+sub10+sub11+pos2cnt});
       var total=dfs(0,0,true);
-      snap(7,'<b>완료!</b> [0,123]에서 자릿수 합이 3의 배수인 수 = <b>'+total+'</b>개. tight 분기와 메모이제이션으로 상태 O(자릿수×3×2) — N이 아무리 커도 빠릅니다.',{cur:-1,res:total,done:1});
+      function cntUp(Nv){ var dg=String(Nv).split('').map(Number), Ln=dg.length, mm={}; function g(p,r,t){ if(p===Ln) return r===0?1:0; var kk=p+'_'+r; if(!t&&mm[kk]!=null) return mm[kk]; var h=t?dg[p]:9, s2=0; for(var c=0;c<=h;c++) s2+=g(p+1,(r+c)%3,t&&c===h); if(!t) mm[kk]=s2; return s2; } return g(0,0,true); }
+      snap(8,'<b>완료!</b> [0,123]에서 자릿수 합이 3의 배수인 수 = <b>'+total+'</b>개. tight 분기와 메모이제이션으로 상태 O(자릿수×3×2) — N이 아무리 커도 빠릅니다. 구간 [L,R]은 f(R)−f(L−1)로 구합니다: 예를 들어 [100,123]이면 f(123)−f(99) = '+total+'−'+cntUp(99)+' = <b>'+(total-cntUp(99))+'</b>개.',{cur:-1,res:total,done:1});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -9052,22 +9235,24 @@
           cur:cur==null?-1:cur};
         if(extra)for(var k in extra)f[k]=extra[k];
         st.push(f); }
-      snap(0,'트리 <b>최대 독립 집합</b>: 서로 인접하지 않은 정점을 최대한 많이 고릅니다. <b>후위순회</b>(자식 먼저)로 dp를 채웁니다.', -1);
-      for(var i=0;i<order.length;i++){
-        var u=order[i], ks=kids[u];
+      snap(0,'트리 <b>최대 독립 집합</b>: 서로 인접하지 않은 정점을 최대한 많이 고릅니다. <b>후위순회</b>(자식 먼저)로 dp를 채웁니다. 정점마다 두 값 — dp[u][1]=u를 고른 경우의 최대, dp[u][0]=u를 안 고른 경우의 최대.', -1);
+      (function dfs(u){
+        var ks=kids[u];
         snap([1,2], '정점 <b>'+NM[u]+'</b> 진입. 초기값 dp['+NM[u]+'][1]=1(고름), dp['+NM[u]+'][0]=0(안 고름).', u);
         dp1[u]=1; dp0[u]=0;
         for(var j=0;j<ks.length;j++){
           var v=ks[j];
-          snap(5, NM[u]+'의 자식 <b>'+NM[v]+'</b>는 이미 계산됨(dp0='+dp0[v]+', dp1='+dp1[v]+'). '+NM[u]+'를 고르면 '+NM[v]+'는 못 고름 → dp['+NM[u]+'][1] += dp['+NM[v]+'][0]='+dp0[v]+'.', u, {child:v});
+          snap([3,4], NM[u]+'의 자식 <b>'+NM[v]+'</b> 로 내려가 먼저 계산합니다(재귀 호출 — 자식이 끝나야 부모를 채울 수 있습니다).', u, {descend:v});
+          dfs(v);
+          snap(5, NM[v]+' 가 끝나 돌아왔습니다(dp0='+dp0[v]+', dp1='+dp1[v]+'). '+NM[u]+'를 고르면 '+NM[v]+'는 못 고름 → dp['+NM[u]+'][1] += dp['+NM[v]+'][0]='+dp0[v]+'.', u, {child:v});
           dp1[u]+=dp0[v];
           var best=Math.max(dp0[v],dp1[v]);
           snap(6, NM[u]+'를 안 고르면 '+NM[v]+'는 자유 → dp['+NM[u]+'][0] += max('+dp0[v]+','+dp1[v]+')=<b>'+best+'</b>.', u, {child:v});
           dp0[u]+=best;
         }
         done[u]=true;
-        snap([1,6], '정점 <b>'+NM[u]+'</b> 완료: dp['+NM[u]+'][1]=<b>'+dp1[u]+'</b>, dp['+NM[u]+'][0]=<b>'+dp0[u]+'</b>.', u);
-      }
+        snap(ks.length?6:3, '정점 <b>'+NM[u]+'</b> 완료'+(ks.length?'':'(자식이 없어 반복문이 바로 끝남)')+': dp['+NM[u]+'][1]=<b>'+dp1[u]+'</b>, dp['+NM[u]+'][0]=<b>'+dp0[u]+'</b>.', u);
+      })(0);
       var ans=Math.max(dp0[0],dp1[0]);
       snap(7, '<b>완료!</b> 루트 '+NM[0]+'에서 답 = max(dp[A][0]='+dp0[0]+', dp[A][1]='+dp1[0]+') = <b>'+ans+'</b>. 각 정점 1회 처리 → O(V).', 0);
       return st; },
@@ -9091,7 +9276,7 @@
           ctx.fillText('취='+f.dp1[i]+' 비='+f.dp0[i], p[0], p[1]+34); } }
       // dp 표
       ctx.textAlign='center'; ctx.font='600 12px sans-serif';
-      var tx=W*0.12, ty=H*0.90, cw=Math.min(70,(W*0.76)/6);
+      var tx=W*0.12, ty=H*0.80, cw=Math.min(70,(W*0.76)/6);
       for(var j=0;j<6;j++){ var cx=tx+j*cw, cur=(j===f.cur);
         ctx.fillStyle=cur?'#ffb27a':'#9b99a3'; ctx.fillText(NM[j], cx+cw/2, ty);
         ctx.fillStyle=f.done[j]?'#8fe3b5':'#6f6e7a'; ctx.font='13px monospace';
@@ -9345,8 +9530,8 @@
         ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.setLineDash([3,3]);
         ctx.beginPath(); ctx.moveTo(X(m[1]),gy1); ctx.lineTo(X(m[1]),py); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle=col; ctx.beginPath(); ctx.arc(X(m[1]),py,5,0,7); ctx.fill();
-        ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
-        ctx.fillText(m[0]+' f='+(Math.round(fn(m[1])*10)/10), X(m[1]), py-8); });
+        ctx.font='600 12px sans-serif'; ctx.textAlign=(m[0]==='m1')?'right':'left'; ctx.textBaseline='bottom';
+        ctx.fillText(m[0]+' f='+(Math.round(fn(m[1])*10)/10), X(m[1])+((m[0]==='m1')?-7:7), py-8); });
       ctx.textBaseline='alphabetic';
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left';
       ctx.fillText('초록 = 유지한 점 쪽  ·  주황 = 버린 쪽  ·  회색 = 버려진 구간', x0, H*0.95); }
@@ -9512,11 +9697,11 @@
     code:[
       'phi(n):                        // 1..n 중 서로소 개수',
       '  result = n',
-      '  for p = 2 .. sqrt(n):',
+      '  for p = 2; p·p <= n; p++:    // n 이 줄면 상한도 같이 줄어듦',
       '    if n % p == 0:             // p 는 소인수',
       '      while n % p == 0: n /= p  // p 의 중복도 제거',
       '      result -= result / p      // (1 - 1/p) 인수',
-      '  if n > 1:                    // 남은 큰 소인수',
+      '  if n > 1:                    // 남은 n 은 쪼개지지 않는 소수',
       '    result -= result / n',
       '  return result'
     ],
@@ -9543,12 +9728,12 @@
         factors.push({p:n,e:1});
         var before2=result;
         result-=Math.floor(result/n);
-        snap([6,7],'남은 n = <b>'+n+'</b> 는 √'+N0+' 보다 큰 소인수: (1 − 1/'+n+') 적용 → result = '+before2+' − '+Math.floor(before2/n)+' = <b>'+result+'</b>.',{N:N0,nn:n,result:result,factors:factors.slice(),p:n,applied:true});
+        snap([6,7],'p·p > 남은 n 이 되어 반복이 끝났습니다. 남은 n = <b>'+n+'</b> 은 더 쪼개지지 않는 <b>소수</b>이므로 마지막 소인수입니다: (1 − 1/'+n+') 적용 → result = '+before2+' − '+Math.floor(before2/n)+' = <b>'+result+'</b>.',{N:N0,nn:n,result:result,factors:factors.slice(),p:n,applied:true});
       } else {
         snap(6,'남은 n = 1 → 더 곱할 소인수 없음.',{N:N0,nn:n,result:result,factors:factors.slice(),p:-1});
       }
       var fstr=factors.map(function(f){ return f.e>1?(f.p+'^'+f.e):(''+f.p); }).join(' · ');
-      snap(8,'<b>완료!</b> '+N0+' = '+fstr+'.  φ('+N0+') = '+N0+'·(1−1/2)(1−1/3)(1−1/5) = <b>'+result+'</b>. (1..'+N0+' 중 '+N0+'과 서로소인 수가 정확히 '+result+'개) ✓',{N:N0,nn:n,result:result,factors:factors.slice(),p:-1,done:true,fstr:fstr});
+      snap(8,'<b>완료!</b> '+N0+' = '+fstr+'.  φ('+N0+') = '+N0+factors.map(function(q){ return '·(1−1/'+q.p+')'; }).join('')+' = <b>'+result+'</b>. (1..'+N0+' 중 '+N0+'과 서로소인 수가 정확히 '+result+'개) ✓',{N:N0,nn:n,result:result,factors:factors.slice(),p:-1,done:true,fstr:fstr});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -9581,7 +9766,7 @@
         ctx.fillStyle='#8fe3b5'; ctx.font='14px monospace';
         ctx.fillText(f.N+' = '+f.fstr+'   →   φ = '+f.result, W/2, H*0.85);
         ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif';
-        ctx.fillText('= 360·½·⅔·⅘ = 96  (1..360 중 360과 서로소인 수의 개수)', W/2, H*0.90);
+        ctx.fillText('= '+f.N+f.factors.map(function(q){ return '·'+(q.p-1)+'/'+q.p; }).join('')+' = '+f.result+'  (1..'+f.N+' 중 '+f.N+'과 서로소인 수의 개수)', W/2, H*0.90);
       } } },
 
   // ══════ 해시(algo2_05) ▸ 확장 유클리드·모듈러 역원 ══════
@@ -9617,7 +9802,7 @@
         calls.pop();
         return [g,x,y];
       }
-      snap(0,'<b>확장 유클리드</b>로 3·x + 11·y = gcd(3, 11) 을 풉니다. gcd뿐 아니라 계수 x, y 까지 함께 추적합니다.',{stack:[],a:a0,b:b0,intro:true});
+      snap(0,'<b>확장 유클리드</b>로 3·x + 11·y = gcd(3, 11) 을 풉니다. gcd뿐 아니라 계수 x, y 까지 함께 추적합니다. 이 계수가 곧 역원이 됩니다: gcd 가 1 이고 3·x + 11·y = 1 이면 3·x ≡ 1 (mod 11), 즉 "3 에 x 를 곱하면 11 로 나눈 나머지가 1"입니다(a ≡ b (mod m) 은 a 와 b 를 m 으로 나눈 나머지가 같다는 뜻).',{stack:[],a:a0,b:b0,intro:true});
       var res=ext(a0,b0,0);
       snap(6,'<b>완료!</b> gcd(3, 11) = '+res[0]+', 그리고 3·('+res[1]+') + 11·('+res[2]+') = 1. → 3 의 mod 11 <b>역원 = '+((res[1]%11)+11)%11+'</b> (3·4 = 12 ≡ 1).',{stack:[],a:a0,b:b0,g:res[0],x:res[1],y:res[2],done:true});
       return st; },
@@ -9673,33 +9858,34 @@
     ],
     build:function(V){
       function M(a){ var r=[]; for(var i=0;i<a.length;i++) r.push(a[i].slice()); return r; }
+      function fm(v){ var r=Math.round(v*1000)/1000; return ''+(r===0?0:r); }   // 표시만 반올림(내부 계산은 전체 정밀도)
       var A=[[2,1,-1,8],[-3,-1,2,-11],[-2,1,2,-3]], n=3, st=[];
       function snap(line,cap,o){ var f={line:line,cap:cap,mat:M(A),n:n,piv:(o&&o.piv!=null)?o.piv:-1,prow:(o&&o.prow!=null)?o.prow:-1,col:(o&&o.col!=null)?o.col:-1,trow:(o&&o.trow!=null)?o.trow:-1,x:(o&&o.x)?o.x.slice():null,xi:(o&&o.xi!=null)?o.xi:-1,phase:(o&&o.phase)||'fwd'}; st.push(f); }
       snap([0],'연립방정식 <b>Ax=b</b>를 증강 행렬 <b>[A | b]</b>로 적었습니다. 행 연산으로 풉니다.',{});
       for(var col=0; col<n; col++){
         var piv=col;
         for(var i=col+1;i<n;i++){ if(Math.abs(A[i][col])>Math.abs(A[piv][col])) piv=i; }
-        snap([2],'열 '+col+': 아래 행 중 <b>|값|이 가장 큰</b> 행 '+piv+' 을 피벗으로 (부분 피벗팅, 수치 안정).',{col:col,piv:piv});
+        snap([2],'열 '+col+': 피벗으로 고르는 행은 아래 행 중 <b>|값|이 가장 큰</b> <b>행 '+piv+'</b> 입니다(부분 피벗팅 — 작은 수로 나누면 반올림 오차가 커지므로 큰 수를 피벗으로 삼습니다).',{col:col,piv:piv});
         if(piv!==col){ var t=A[piv]; A[piv]=A[col]; A[col]=t;
-          snap([3],'행 '+piv+' ↔ 행 '+col+' <b>교환</b>. 이제 피벗은 대각선 A['+col+']['+col+'] = <b>'+A[col][col]+'</b>.',{col:col,prow:col});
+          snap([3],'행 '+piv+' ↔ 행 '+col+' <b>교환</b>. 이제 피벗은 대각선 A['+col+']['+col+'] = <b>'+fm(A[col][col])+'</b>.',{col:col,prow:col});
         } else {
-          snap([3],'이미 피벗 행이 제일 위 — 교환 불필요. 피벗 A['+col+']['+col+'] = <b>'+A[col][col]+'</b>.',{col:col,prow:col});
+          snap([3],'이미 피벗 행이 제일 위 — 교환 불필요. 피벗 A['+col+']['+col+'] = <b>'+fm(A[col][col])+'</b>.',{col:col,prow:col});
         }
         for(i=col+1;i<n;i++){
           var f=A[i][col]/A[col][col];
-          snap([5,6],'행 '+i+' 소거: 배수 f = A['+i+']['+col+'] / A['+col+']['+col+'] = <b>'+(Math.round(f*1000)/1000)+'</b>.',{col:col,prow:col,trow:i});
-          for(var j=col;j<=n;j++){ A[i][j]-=f*A[col][j]; if(Math.abs(A[i][j])<1e-9) A[i][j]=0; A[i][j]=Math.round(A[i][j]*1000)/1000; }
-          snap([6],'행 '+i+' ← 행 '+i+' − '+(Math.round(f*1000)/1000)+'·행 '+col+'. 열 '+col+'이 <b>0</b>이 되었습니다.',{col:col,prow:col,trow:i});
+          snap([5,6],'행 '+i+' 소거: 배수 f = A['+i+']['+col+'] / A['+col+']['+col+'] = <b>'+fm(f)+'</b>.',{col:col,prow:col,trow:i});
+          for(var j=col;j<=n;j++){ A[i][j]-=f*A[col][j]; if(Math.abs(A[i][j])<1e-9) A[i][j]=0; }
+          snap([6],'행 '+i+' ← 행 '+i+' − ('+fm(f)+')·행 '+col+'. 열 '+col+'이 <b>0</b>이 되었습니다.',{col:col,prow:col,trow:i});
         }
       }
       snap([7],'<b>상삼각 꼴 완성!</b> 대각선 아래가 모두 0. 이제 맨 아래 행부터 거꾸로 풉니다.',{phase:'back'});
       var x=[0,0,0];
       for(i=n-1;i>=0;i--){
         var s=A[i][n]; for(var k=i+1;k<n;k++) s-=A[i][k]*x[k];
-        x[i]=Math.round((s/A[i][i])*1000)/1000;
-        snap([8],'후진 대입 x['+i+'] = ('+A[i][n]+' − …) / '+A[i][i]+' = <b>'+x[i]+'</b>.',{trow:i,x:x,xi:i,phase:'back'});
+        x[i]=s/A[i][i];
+        snap([8],'후진 대입 x['+i+'] = ('+fm(A[i][n])+(i<n-1?' − 이미 구한 항':'')+') / '+fm(A[i][i])+' = <b>'+fm(x[i])+'</b>.',{trow:i,x:x,xi:i,phase:'back'});
       }
-      snap([8],'<b>해: x = ('+x[0]+', '+x[1]+', '+x[2]+').</b> 전진 소거 + 후진 대입 = O(n³).',{x:x,phase:'done'});
+      snap([8],'<b>해: x = ('+fm(x[0])+', '+fm(x[1])+', '+fm(x[2])+').</b> 원래 식에 넣어 보면 2x+y−z = '+fm(2*x[0]+x[1]-x[2])+' (= 8). 전진 소거 + 후진 대입 = O(n³).',{x:x,phase:'done'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H, m=f.mat, n=f.n, cols=n+1;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -9720,7 +9906,7 @@
           if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,cw,ch,7);}else{ctx.beginPath();ctx.rect(x,y,cw,ch);}
           ctx.fill(); ctx.stroke();
           ctx.fillStyle=hl?hl.text:(j===n?'#9b99a3':'#dfeefb'); ctx.font='600 16px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
-          var disp=(val===0?'0':(''+val)); ctx.fillText(disp, x+cw/2, y+ch/2);
+          var rv=Math.round(val*1000)/1000, disp=(rv===0?'0':(''+rv)); ctx.fillText(disp, x+cw/2, y+ch/2);
         }
       }
       ctx.textBaseline='alphabetic';
@@ -9743,7 +9929,7 @@
           if(ctx.roundRect){ctx.beginPath();ctx.roundRect(bx,H*0.86-16,64,30,7);}else{ctx.beginPath();ctx.rect(bx,H*0.86-16,64,30);}
           ctx.fill(); ctx.stroke();
           ctx.fillStyle=solved?'#8fe3b5':'#5a5a64'; ctx.font='600 15px monospace'; ctx.textBaseline='middle';
-          ctx.fillText(solved?(''+f.x[i]):'?', bx+32, H*0.86); ctx.textBaseline='alphabetic';
+          ctx.fillText(solved?(''+(Math.round(f.x[i]*1000)/1000||0)):'?', bx+32, H*0.86); ctx.textBaseline='alphabetic';
           ctx.fillStyle='#7f8a9b'; ctx.font='13px sans-serif'; ctx.fillText(labs[i], bx+32, H*0.86+30);
         }
       }
@@ -9760,7 +9946,7 @@
       '  h[i+1] = (h[i]*B + s[i]) % P',
       '  pw[i+1] = pw[i]*B % P',
       'sub(l,r):                  // [l,r) 해시 O(1)',
-      '  return (h[r] - h[l]*pw[r-l]) % P',
+      '  return ((h[r] - h[l]*pw[r-l]) % P + P) % P   // 음수면 P 를 더해 보정',
       'sub(l1,r1) == sub(l2,r2)  → 두 부분문자열 같음'
     ],
     build:function(V){
@@ -9954,7 +10140,7 @@
         for(var k in o) fr[k]=o[k]; st.push(fr); }
       snap([0,1],'<b>중간에서 만나기</b>: 6개 {3,8,5,6,2,7} 중 합 = 17이 되는 부분집합을 찾습니다. 두 절반 A={3,8,5}, B={6,2,7}로 나눕니다. (2^6 대신 2·2^3)',
         {phase:'split',saShown:false,sbIdx:-1,need:-1,hitIdx:-1,found:null});
-      snap([2,3],'① A={3,8,5}의 모든 부분집합 합을 만들어 <b>정렬</b>: ['+listA.join(', ')+'] (8개).',
+      snap([2,3],'1) A={3,8,5}의 모든 부분집합 합을 만들어 <b>정렬</b>: ['+listA.join(', ')+'] (8개).',
         {phase:'baby',saShown:true,sbIdx:-1,need:-1,hitIdx:-1,found:null});
       // giant: each sB, binary search T-sB in listA
       var found=null;
@@ -9964,11 +10150,11 @@
         var hit=-1; for(var k=0;k<sa.length;k++){ if(sa[k].s===need){ hit=k; break; } }
         if(hit>=0){
           found={ a:sa[hit].pick, b:sb[i].pick, sa:need, sb:sB };
-          snap([4,5,6,7],'② B 부분집합 합 sB = '+sB+' {'+(sb[i].pick.join(',')||'∅')+'} → need = T−sB = 17−'+sB+' = <b>'+need+'</b>. listA에서 이분탐색 → <b>찾음!</b> ['+sa[hit].pick.join(',')+']+['+sb[i].pick.join(',')+'] = 17.',
+          snap([4,5,6,7],'2) B 부분집합 합 sB = '+sB+' {'+(sb[i].pick.join(',')||'∅')+'} → need = T−sB = 17−'+sB+' = <b>'+need+'</b>. listA에서 이분탐색 → <b>찾음!</b> ['+sa[hit].pick.join(',')+']+['+sb[i].pick.join(',')+'] = 17.',
             {phase:'giant',saShown:true,sbIdx:i,need:need,hitIdx:hit,found:found});
           break;
         } else {
-          snap([4,5,6],'② B 부분집합 합 sB = '+sB+' {'+(sb[i].pick.join(',')||'∅')+'} → need = 17−'+sB+' = <b>'+need+'</b>. listA 이분탐색 → 없음, 다음 B 합으로.',
+          snap([4,5,6],'2) B 부분집합 합 sB = '+sB+' {'+(sb[i].pick.join(',')||'∅')+'} → need = 17−'+sB+' = <b>'+need+'</b>. listA 이분탐색 → 없음, 다음 B 합으로.',
             {phase:'giant',saShown:true,sbIdx:i,need:need,hitIdx:-1,found:null});
         }
       }
@@ -9985,7 +10171,7 @@
       var cw=Math.min(64,(W*0.86)/mlen), ch=44, gap=7;
       var totW=mlen*cw+(mlen-1)*gap, x0=W/2-totW/2, y0=H*0.26;
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('① A={3,8,5} 부분집합 합 (정렬, 이분탐색 대상):', x0, y0-12);
+      ctx.fillText('1) A={3,8,5} 부분집합 합 (정렬, 이분탐색 대상):', x0, y0-12);
       ctx.textBaseline='middle';
       for(var i=0;i<mlen;i++){
         var bx=x0+i*(cw+gap);
@@ -10009,7 +10195,7 @@
       var bw=Math.min(64,(W*0.86)/sb.length), bgap=7;
       var btotW=sb.length*bw+(sb.length-1)*bgap, bx0=W/2-btotW/2;
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('② B={6,2,7} 부분집합 합 (각각에 대해 17−sB 조회):', bx0, by0-12);
+      ctx.fillText('2) B={6,2,7} 부분집합 합 (각각에 대해 17−sB 조회):', bx0, by0-12);
       ctx.textBaseline='middle';
       for(i=0;i<sb.length;i++){
         var bbx=bx0+i*(bw+bgap);
@@ -10069,42 +10255,39 @@
         return {ncols:n,arr:arr}; }
       function snap(line,cap,o){ o=o||{}; var L=layout();
         st.push({line:line,cap:cap,ncols:L.ncols,nodes:L.arr,hl:(o.hl==null?null:o.hl),rot:o.rot||null,viol:(o.viol==null?null:o.viol)}); }
-      // 회전 단계를 시각화하기 위한 콜백: 회전 직전/직후 snap
-      var rotLog=[];   // {kind, parentKey, childKey} 기록 (시각화용)
-      function insert(x,v){
-        if(x==null) return NewNode(v);
-        if(v<nodes[x].key){
-          nodes[x].l=insert(nodes[x].l,v);
-          if(nodes[nodes[x].l].pri>nodes[x].pri){ rotLog.push({kind:'rotR',parent:nodes[x].key,child:nodes[nodes[x].l].key}); x=rotR(x); }
-        } else {
-          nodes[x].r=insert(nodes[x].r,v);
-          if(nodes[nodes[x].r].pri>nodes[x].pri){ rotLog.push({kind:'rotL',parent:nodes[x].key,child:nodes[nodes[x].r].key}); x=rotL(x); }
-        }
-        return x;
+      function keyOf(id){ return nodes[id].key; }
+      // 1) BST 규칙대로 잎으로 매단다(회전 없음). 루트부터 새 노드까지의 id 경로를 돌려준다.
+      function leafInsert(v){ var id=NewNode(v); if(root==null){ root=id; return [id]; }
+        var path=[], x=root;
+        while(true){ path.push(x);
+          if(v<nodes[x].key){ if(nodes[x].l==null){ nodes[x].l=id; break; } x=nodes[x].l; }
+          else { if(nodes[x].r==null){ nodes[x].r=id; break; } x=nodes[x].r; } }
+        path.push(id); return path; }
+      // 2) 힙 위반이면 새 노드를 한 칸씩 위로 회전한다. 회전 직전(위반)과 직후를 각각 snap.
+      function insertKey(v,first){
+        var path=leafInsert(v), n=path.length, id=path[n-1];
+        var pathKeys=path.slice(0,n-1).map(keyOf).join(' → ');
+        if(n===1){ snap(1,v+'(pri '+KP[v]+') 삽입 — 첫 노드, 루트.',{hl:v}); return; }
+        var dirLeft=(nodes[path[n-2]].l===id), line=dirLeft?[2,3]:[5,6];
+        var bad=KP[v]>nodes[path[n-2]].pri;
+        snap(line,v+'(pri '+KP[v]+') 삽입 — 경로 '+pathKeys+' 로 내려가 BST 규칙대로 '+keyOf(path[n-2])+' 의 '+(dirLeft?'왼쪽':'오른쪽')+' 잎으로 매답니다. '+
+          (bad?'자식 pri '+KP[v]+' &gt; 부모 pri '+nodes[path[n-2]].pri+' → <b>힙 위반!</b>(분홍)':'자식 pri '+KP[v]+' ≤ 부모 pri '+nodes[path[n-2]].pri+' → 힙 위반 없음, 회전 불필요.'),
+          bad?{hl:v,viol:[v,keyOf(path[n-2])]}:{hl:v});
+        var rots=0;
+        for(var i=n-1;i>=1;i--){ var c=id, p=path[i-1];
+          if(!(nodes[c].pri>nodes[p].pri)) break;
+          var isL=(nodes[p].l===c), kind=isL?'rotR':'rotL';
+          if(isL){ nodes[p].l=nodes[c].r; nodes[c].r=p; } else { nodes[p].r=nodes[c].l; nodes[c].l=p; }
+          if(i-1===0) root=c; else { var g=path[i-2]; if(nodes[g].l===p) nodes[g].l=c; else nodes[g].r=c; }
+          rots++;
+          var more=(i>=2 && nodes[c].pri>nodes[path[i-2]].pri);
+          snap(isL?4:7,'<b>'+kind+'('+keyOf(p)+')</b>: '+v+'(pri '+nodes[c].pri+')이 '+keyOf(p)+'(pri '+nodes[p].pri+') 위로 올라옵니다. '+(more?'아직 위의 '+keyOf(path[i-2])+'(pri '+nodes[path[i-2]].pri+')보다 커서 한 번 더 올려야 합니다.':'이제 부모 pri 가 더 크거나 루트라 힙 순서 복구.'),
+            {hl:v,rot:kind,viol:more?[v,keyOf(path[i-2])]:null}); }
+        if(rots>1) snap(8,v+' 삽입 끝 — 회전 '+rots+'번으로 올라왔습니다.',{hl:v});
       }
-      snap(0,'<b>트립</b> = BST(키) + 최대힙(우선순위). 키 5·3·8·2·4를 우선순위와 함께 삽입합니다. 우선순위는 고정값입니다.',{});
-      // 5
-      rotLog=[]; root=insert(root,5);
-      snap(1,'5(pri 30) 삽입 — 첫 노드, 루트.',{hl:5});
-      // 3
-      rotLog=[]; root=insert(root,3);
-      snap([2,3],'3(pri 60) 삽입 — 5보다 작아 왼쪽. 자식 pri 60 &gt; 부모 30 → 힙 위반!',{hl:3,viol:[3,5]});
-      snap(4,'<b>'+rotLog[0].kind+'</b>: 3을 위로 회전. 이제 3(60)이 루트, 5(30)가 오른자식 — 힙 순서 복구.',{hl:3,rot:rotLog[0].kind});
-      // 8
-      rotLog=[]; root=insert(root,8);
-      snap([5,6],'8(pri 50) 삽입 — 3 → 5 → 오른쪽. 자식 pri 50 &gt; 부모 30(5) → 힙 위반.',{hl:8,viol:[8,5]});
-      snap(7,'<b>'+rotLog[0].kind+'</b>: 8을 5 위로. 3의 오른자식이 8(50), 5(30)는 8의 왼자식. 힙 순서 만족.',{hl:8,rot:rotLog[0].kind});
-      // 2
-      rotLog=[]; root=insert(root,2);
-      snap([2,3],'2(pri 20) 삽입 — 3 왼쪽. pri 20 &lt; 60 이라 힙 위반 없음, 회전 불필요.',{hl:2});
-      // 4 → 여러 회전
-      rotLog=[]; root=insert(root,4);
-      snap([2,3],'4(pri 90) 삽입 — pri 90 은 모든 조상보다 큽니다. '+rotLog.length+'번 회전해 끌어올려야 합니다.',{hl:4,viol:[4,5]});
-      for(var ri=0;ri<rotLog.length;ri++){
-        var rl=rotLog[ri];
-        snap(4,'회전 '+(ri+1)+'/'+rotLog.length+' — <b>'+rl.kind+'</b>: 4(90)가 '+rl.parent+'('+KP[rl.parent]+') 위로 올라갑니다.',{hl:4,rot:rl.kind});
-      }
-      snap(9,'<b>완료!</b> 키는 좌<부<우(BST), 우선순위는 부모≥자식(최대힙)을 동시 만족. 무작위 우선순위면 기대 높이 O(log n).',{});
+      snap(0,'<b>트립</b> = BST(키) + 최대힙(우선순위). 키 5·3·8·2·4를 우선순위와 함께 삽입합니다. 우선순위는 무작위로 뽑은 수를 미리 정해 둔 값입니다(항상 같은 그림이 나오도록).',{});
+      [5,3,8,2,4].forEach(function(v){ insertKey(v); });
+      snap(9,'<b>완료!</b> 키는 왼쪽 &lt; 부모 &lt; 오른쪽(BST), 우선순위는 부모 ≥ 자식(최대힙)을 동시 만족합니다. 무작위 우선순위면 기대 높이 O(log n).',{});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,N=f.nodes;
       var x0=W*0.14,x1=W*0.86,y0=H*0.20,lg=Math.min(66,H*0.16);
@@ -10188,16 +10371,20 @@
       var seenG={};
       for(var ci=0;ci<comp1.length;ci++){ var v=comp1[ci]; if(removed[v]||seenG[v])continue; var pc=compNodes(v); for(var z=0;z<pc.length;z++)seenG[pc[z]]=true; pieces.push(pc); }
       snap(5,'<b>'+NM[fc1.c]+'</b> 제거 후 조각 '+pieces.length+'개로 갈라졌습니다: '+pieces.map(function(p){return '{'+p.map(function(x){return NM[x];}).join(',')+'}';}).join(' '),{centTree:centTree.slice(), pieces:pieces});
-      // 각 조각 재귀 1단계 더
-      for(var pi=0;pi<pieces.length;pi++){ var piece=pieces[pi];
+      function rec(piece,parentC,lvl){
+        if(piece.length===1){ var only=piece[0]; removed[only]=true; centTree.push([only,parentC,lvl]);
+          snap(6,'조각 {'+NM[only]+'} 는 정점이 하나뿐이라 그 자체가 센트로이드입니다. 분해 트리에서 '+NM[parentC]+'의 자식으로 답니다.', {compHi:piece, cent:only, centTree:centTree.slice()}); return; }
         snap(6,'조각 {'+piece.map(function(x){return NM[x];}).join(',')+'} (크기 '+piece.length+')에서 다시 센트로이드를 찾습니다.', {compHi:piece, centTree:centTree.slice()});
         var fc=findCentroid(piece);
         snap(2,'조각의 센트로이드 = <b>'+NM[fc.c]+'</b> (최대조각 '+fc.maxPart[fc.c]+' ≤ '+Math.floor(piece.length/2)+').', {compHi:piece, cent:fc.c, cand:fc.maxPart, centTree:centTree.slice()});
-        removed[fc.c]=true;
-        centTree.push([fc.c, fc1.c, 1]);
-        snap(3,'<b>'+NM[fc.c]+'</b>를 떼고 분해 트리에서 '+NM[fc1.c]+'의 자식으로 답니다.', {centTree:centTree.slice()});
+        removed[fc.c]=true; centTree.push([fc.c, parentC, lvl]);
+        snap(3,'<b>'+NM[fc.c]+'</b>를 떼고 분해 트리에서 '+NM[parentC]+'의 자식으로 답니다.', {centTree:centTree.slice()});
+        var subs=[], seen2={}; piece.forEach(function(v){ if(removed[v]||seen2[v]) return; var pc=compNodes(v); pc.forEach(function(z){ seen2[z]=true; }); subs.push(pc); });
+        subs.forEach(function(pc){ rec(pc, fc.c, lvl+1); });
       }
-      snap(3,'<b>완료!</b> 센트로이드 분해 트리 완성 — 높이 O(log n). 모든 경로는 두 끝점의 "공통 센트로이드"를 지나므로, 경로 질의를 센트로이드별로 모아 O(n log n)에 처리합니다.', {centTree:centTree.slice(), done:true});
+      pieces.forEach(function(p){ rec(p, fc1.c, 1); });
+      var maxLvl=0; centTree.forEach(function(e){ if(e[2]>maxLvl) maxLvl=e[2]; });
+      snap(3,'<b>완료!</b> 정점 '+centTree.length+'개가 모두 센트로이드 분해 트리에 달렸고, 층 수는 '+(maxLvl+1)+'(log₂'+n+' ≈ '+(Math.log(n)/Math.LN2).toFixed(1)+')입니다 — 한 번 떼일 때마다 조각이 절반 이하로 줄어 높이가 O(log n)입니다. 모든 경로는 두 끝점의 "공통 센트로이드"를 지나므로, 경로 질의를 센트로이드별로 모아 O(n log n)에 처리합니다.', {centTree:centTree.slice(), done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,NM=f.NM,n=f.n;
       var P=[[0.50,0.12],[0.28,0.40],[0.50,0.40],[0.74,0.40],[0.14,0.70],[0.40,0.70],[0.74,0.70],[0.04,0.92],[0.40,0.92]];
@@ -10224,8 +10411,8 @@
       if(f.centTree && f.centTree.length){
         var bx=W*0.66, by=H*0.18;
         ctx.fillStyle='#c9a8ff'; ctx.font='600 12px sans-serif'; ctx.textAlign='left'; ctx.fillText('센트로이드 분해 트리', bx, by-12);
-        var lvY=[by+10, by+70, by+130];
-        var lvCount=[0,0,0];
+        var lvY=[by+10, by+64, by+118, by+172];
+        var lvCount=[0,0,0,0];
         // 좌표 부여
         var pos={};
         for(var t=0;t<f.centTree.length;t++){ var node=f.centTree[t][0], lv=f.centTree[t][2];
@@ -10341,44 +10528,47 @@
     code:[
       'timer = 0',
       'dfs(u):',
-      '  tin[u] = timer++        // 진입 시각',
+      '  tin[u] = timer++        // 진입 순서 = 배열 칸 번호',
       '  for child v of u:',
       '    dfs(v)',
-      '  tout[u] = timer++       // 종료 시각',
+      '  tout[u] = timer - 1     // u 서브트리의 마지막 칸',
       '// u의 서브트리 = 구간 [tin[u], tout[u]]'
     ],
     build:function(V){
       var NM=['A','B','C','D','E','F'];
       var par=[-1,0,0,1,1,2];
       var kids=[[1,2],[3,4],[5],[],[],[]];
+      var val=[4,3,5,1,2,6];   // 정점마다 붙어 있는 값
       var tin=[-1,-1,-1,-1,-1,-1], tout=[-1,-1,-1,-1,-1,-1];
       var timer=0, st=[];
-      // 평탄화 타임라인: 각 시각에 (정점, in/out)
-      var tl=[];
+      var tl=[];   // 배열 칸: tl[t] = {v, t, val}  (진입한 순서대로 정점 값을 놓음)
       function snap(line,cap,cur,extra){
-        var f={line:line, cap:cap, NM:NM, par:par,
+        var f={line:line, cap:cap, NM:NM, par:par, val:val,
           tin:tin.slice(), tout:tout.slice(), tl:tl.slice(),
           cur:cur==null?-1:cur};
         if(extra)for(var k in extra)f[k]=extra[k];
         st.push(f); }
-      snap(0,'<b>오일러 투어</b>: 루트에서 DFS를 돌며 진입 시각 tin과 종료 시각 tout을 매겨 트리를 배열로 펼칩니다. timer=0.', -1);
+      snap(0,'<b>오일러 투어</b>: 루트에서 DFS를 돌며 정점에 <b>처음 들어간 순서</b>대로 0,1,2… 칸 번호 tin 을 매겨 트리를 배열로 펼칩니다. 각 정점의 값은 자기 tin 칸에 놓습니다. timer=0.', -1);
       (function dfs(u){
-        tin[u]=timer++; tl.push({v:u,k:'in',t:tin[u]});
-        snap(2,'정점 <b>'+NM[u]+'</b> 진입 → tin['+NM[u]+'] = <b>'+tin[u]+'</b>.', u, {phase:'in'});
+        tin[u]=timer++; tl.push({v:u,t:tin[u],val:val[u]});
+        snap(2,'정점 <b>'+NM[u]+'</b>(값 '+val[u]+') 진입 → tin['+NM[u]+'] = <b>'+tin[u]+'</b>. 배열 '+tin[u]+'번 칸에 값 '+val[u]+' 을 놓습니다.', u, {phase:'in'});
         var ks=kids[u];
         for(var j=0;j<ks.length;j++){
           snap(3,NM[u]+'의 자식 <b>'+NM[ks[j]]+'</b>로 내려갑니다.', u, {phase:'down', child:ks[j]});
           dfs(ks[j]);
         }
-        tout[u]=timer++; tl.push({v:u,k:'out',t:tout[u]});
-        snap(5,'정점 <b>'+NM[u]+'</b> 서브트리 종료 → tout['+NM[u]+'] = <b>'+tout[u]+'</b>. 서브트리 구간 = [<b>'+tin[u]+','+tout[u]+'</b>].', u, {phase:'out'});
+        tout[u]=timer-1;
+        snap(5,'정점 <b>'+NM[u]+'</b>의 서브트리를 모두 돌았습니다 → tout['+NM[u]+'] = timer−1 = <b>'+tout[u]+'</b>. 서브트리 구간 = [<b>'+tin[u]+','+tout[u]+'</b>], 칸 수 '+(tout[u]-tin[u]+1)+'.', u, {phase:'out'});
       })(0);
-      snap(6,'<b>완료!</b> 예: '+NM[1]+'의 서브트리 = 구간 [tin[B]='+tin[1]+', tout[B]='+tout[1]+'] → B·D·E. 서브트리 합/갱신이 <b>구간 질의</b>가 되어 펜윅·세그트리로 O(log n).', 1, {phase:'done'});
+      // 서브트리 합: 구간 합 vs 트리에서 직접 더한 값
+      var b=1, lo=tin[b], hi=tout[b], arr=[]; for(var t=0;t<tl.length;t++) arr[tl[t].t]=tl[t].val;
+      var rs=0, terms=[]; for(t=lo;t<=hi;t++){ rs+=arr[t]; terms.push(arr[t]); }
+      var ds=0, dn=[]; (function sum(u){ ds+=val[u]; dn.push(NM[u]); kids[u].forEach(sum); })(b);
+      snap(6,'<b>완료!</b> 예: '+NM[b]+' 의 서브트리 = 구간 [tin['+NM[b]+']='+lo+', tout['+NM[b]+']='+hi+'], 칸 수 '+(hi-lo+1)+' = 서브트리 크기(정점 '+dn.join('·')+'). 서브트리 합은 그 구간의 합 '+terms.join('+')+' = <b>'+rs+'</b> 이고, 트리에서 직접 더한 값 '+ds+' 와 '+(rs===ds?'같습니다':'다릅니다')+'. 그래서 서브트리 합·갱신이 구간 질의가 되어 펜윅·세그트리로 O(log n).', b, {phase:'done', sumNote:NM[b]+' 서브트리 합 = 구간 ['+lo+','+hi+'] 합 = '+rs});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,NM=f.NM;
       var P=[[0.50,0.10],[0.30,0.42],[0.74,0.42],[0.16,0.74],[0.44,0.74],[0.74,0.74]];
-      function px(i){ return [W*0.10+P[i][0]*W*0.56, H*0.12+P[i][1]*H*0.46]; }
-      // 종료 정점 강조 구간 (현재 cur가 out/done이면 서브트리 구간 표시)
+      function px(i){ return [W*0.10+P[i][0]*W*0.56, H*0.12+P[i][1]*H*0.40]; }
       var hiRoot=(f.phase==='done')?1:f.cur;
       ctx.lineWidth=2;
       for(var i=0;i<f.par.length;i++){ if(f.par[i]<0)continue; var a=px(f.par[i]),b=px(i);
@@ -10390,25 +10580,28 @@
         if(cur){ ctx.save(); ctx.shadowColor='#ffb27a'; ctx.shadowBlur=14; }
         AV.node(V,p[0],p[1],NM[i],{r:20,fs:14,fill:fill,stroke:stroke});
         if(cur) ctx.restore();
-        if(visited){ ctx.fillStyle='#9b99a3'; ctx.font='12px monospace'; ctx.textAlign='center';
-          ctx.fillText('['+f.tin[i]+(closed?','+f.tout[i]:',·')+']', p[0], p[1]+33); } }
-      // 타임라인 배열 (시각 순)
+        ctx.fillStyle='#9b99a3'; ctx.font='12px monospace'; ctx.textAlign='center';
+        ctx.fillText('값 '+f.val[i], p[0]+36, p[1]+4);
+        if(visited){ ctx.fillText('['+f.tin[i]+(closed?','+f.tout[i]:',·')+']', p[0], p[1]+33); } }
+      // 배열 (칸 번호 순서): 정점 이름 + 값
       ctx.textAlign='center';
-      var n=f.tl.length, bw=Math.min(46,(W*0.84)/12), x0=W/2-(12*bw)/2, ty=H*0.78;
+      var n=6, bw=Math.min(64,(W*0.80)/n), x0=W/2-(n*bw)/2, ty=H*0.66;
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('오일러 평탄 배열 (시각 →):', x0, ty-12);
-      for(var t=0;t<f.tl.length;t++){ var e=f.tl[t], x=x0+t*bw;
-        var inHi = hiRoot>=0 && hiRoot<f.tin.length && f.tin[hiRoot]>=0 &&
-                   e.t>=f.tin[hiRoot] && (f.tout[hiRoot]<0? false : e.t<=f.tout[hiRoot]);
+      ctx.fillText('오일러 평탄 배열 (칸 번호 →, 정점의 값):', x0, ty-12);
+      for(var t=0;t<n;t++){ var e=f.tl[t], x=x0+t*bw;
+        var inHi = e && hiRoot>=0 && f.tin[hiRoot]>=0 && f.tout[hiRoot]>=0 && e.t>=f.tin[hiRoot] && e.t<=f.tout[hiRoot];
         ctx.fillStyle=inHi?'rgba(143,227,181,0.22)':'rgba(122,184,255,0.10)';
         ctx.strokeStyle=inHi?'#8fe3b5':'#7ab8ff'; ctx.lineWidth=1.5;
-        if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,ty,bw-4,30,5);ctx.fill();ctx.stroke();}
-        else {ctx.fillRect(x,ty,bw-4,30);ctx.strokeRect(x,ty,bw-4,30);}
-        ctx.fillStyle=e.k==='in'?'#dfeefb':'#f4a0c0'; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText(NM[e.v]+(e.k==='in'?'↓':'↑'), x+(bw-4)/2, ty+15); ctx.textBaseline='alphabetic';
-        ctx.fillStyle='#6f6e7a'; ctx.font='12px monospace'; ctx.fillText(e.t, x+(bw-4)/2, ty+44); }
-      ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('↓=진입(tin)  ·  ↑=종료(tout)  ·  초록 구간 = 한 서브트리 = 연속 배열 구간', W/2, H*0.97); }
+        if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,ty,bw-4,44,5);ctx.fill();ctx.stroke();}
+        else {ctx.fillRect(x,ty,bw-4,44);ctx.strokeRect(x,ty,bw-4,44);}
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        if(e){ ctx.fillStyle='#dfeefb'; ctx.font='600 13px sans-serif'; ctx.fillText(NM[e.v], x+(bw-4)/2, ty+14);
+          ctx.fillStyle=inHi?'#8fe3b5':'#cfe0ff'; ctx.font='600 14px monospace'; ctx.fillText(e.val, x+(bw-4)/2, ty+32); }
+        ctx.textBaseline='alphabetic';
+        ctx.fillStyle='#8a8893'; ctx.font='12px monospace'; ctx.fillText(t, x+(bw-4)/2, ty+60); }
+      if(f.sumNote){ ctx.fillStyle='#8fe3b5'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(f.sumNote, W/2, H*0.915); }
+      ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('초록 구간 = 한 서브트리 = 연속 배열 구간  ·  [tin,tout] 표기', W/2, H*0.975); }
   },
 
   { id:'algo_br_grundy', branchOf:'algo8_03',
@@ -10419,15 +10612,18 @@
       '  for d in {1,2,3} if n-d>=0:',
       '    S.add(grundy(n-d))',
       '  return mex(S)             // S에 없는 최소 음 아닌 정수',
-      '// 게임 합의 grundy = 각 grundy의 XOR (0이면 패배)'
+      '// 게임 합의 grundy = 각 grundy의 XOR (0이면 패배)',
+      'SUM(piles):                 // 같은 빼기 게임 더미 여러 개',
+      '  x = 0;  for p in piles: x ^= grundy(p)',
+      '  return x != 0             // 0 이면 지는 자리, 아니면 이기는 자리'
     ],
     build:function(V){ var st=[], MAXN=8;
       var g=[];                    // g[n]
       function snap(line,cap,o){ o=o||{};
         st.push({line:line,cap:cap,g:g.slice(),N:o.N==null?-1:o.N,
           moves:(o.moves||[]).slice(), mex:o.mex==null?-1:o.mex,
-          phase:o.phase||'g', piles:o.piles||null, xor:o.xor==null?-1:o.xor,
-          xstep:o.xstep==null?-1:o.xstep}); }
+          phase:o.phase||'g', piles:o.piles||null, gs:o.gs||null, xor:o.xor==null?-1:o.xor,
+          xstep:o.xstep==null?-1:o.xstep, note1:o.note1||'', note2:o.note2||''}); }
       snap(0,'<b>빼기 게임</b>: 돌 더미에서 1·2·3개를 가져가고, 못 가져가는(0개) 쪽이 집니다. 각 더미 크기 n의 <b>그런디 수 g(n)</b>을 작은 n부터 구합니다.',{phase:'g'});
       g[0]=0;
       snap(1,'<b>g(0)=0</b>: 더미가 비면 둘 수 없어 그 자리가 곧 <b>패배 상태</b>입니다.',{phase:'g',N:0});
@@ -10441,15 +10637,35 @@
         snap(5,'mex{'+setVals.join(',')+'} = <b>'+mex+'</b> (집합에 없는 최소 정수). 따라서 <b>g('+n+')='+mex+'</b>. '+(mex===0?'g=0 → 이 크기는 <b>패배 상태</b>.':'g≠0 → 승리 상태(g=0으로 가는 수 존재).'),{phase:'g',N:n,moves:moves,mex:mex});
       }
       snap(6,'<b>g 표 완성.</b> 이 빼기 게임은 g(n)=n mod 4 패턴이 보입니다 (4·8…에서 g=0=패배).',{phase:'g'});
-      // Nim sum via XOR
-      var piles=[3,5,6];           // grundy = 크기 자체(Nim)
-      snap(7,'이제 더미 여러 개를 동시에 두는 <b>님(Nim)</b>. 한 더미의 grundy = 그 크기. 게임 합의 grundy = 각 크기의 <b>XOR</b>입니다. 더미 = '+piles.join(', ')+'.',{phase:'nim',piles:piles,xor:0,xstep:-1});
+      // 게임 합: 같은 빼기 게임 더미 3개. g 표(위에서 만든 것)를 읽어 XOR 하고, 전수 탐색으로 확인한다.
+      function gsum(p){ var x=0; for(var q=0;q<p.length;q++) x^=g[p[q]]; return x; }
+      var memo={};
+      function wins(p){                 // 직접 탐색: 이 자리에서 둘 차례가 이기는가 (그런디 수를 쓰지 않음)
+        var key=p.join(','); if(memo[key]!==undefined) return memo[key];
+        var r=false;
+        for(var a=0;a<p.length&&!r;a++) for(var d=1;d<=3&&!r;d++){
+          if(p[a]-d<0) continue;
+          var t=p.slice(); t[a]-=d; if(!wins(t)) r=true; }
+        return memo[key]=r; }
+      // 참고: '원하는 만큼 가져가는' 님 한 더미(크기 a)의 g 를 mex 로 직접 계산
+      var nimG=[0]; for(var na=1;na<=3;na++){ var sset=nimG.slice(0,na), mx=0; while(sset.indexOf(mx)>=0) mx++; nimG[na]=mx; }
+      snap(6,'<b>참고 — 님 더미의 g</b>: 돌을 원하는 만큼 가져가는 님에서 크기 3 인 더미는 0·1·2 개 남는 곳으로 갈 수 있고 그곳들의 g 는 '+nimG[0]+', '+nimG[1]+', '+nimG[2]+' 이므로 mex = <b>'+nimG[3]+'</b>, 곧 g(3) = 크기 그대로입니다. 그래서 님의 답은 더미 크기의 XOR 입니다. 아래에서는 같은 빼기 게임 더미 세 개로 합 게임을 확인합니다.',{phase:'g'});
+      var piles=[3,5,6], gs=piles.map(function(n){return g[n];});
+      var gp1=piles.map(function(n){return 'g('+n+')='+g[n];}).join(', ');
+      snap(7,'이제 <b>게임 합</b>: 같은 빼기 게임 더미 세 개(크기 '+piles.join(', ')+')를 놓고, 한 번에 한 더미에서만 1~3개를 가져갑니다. <b>스프라그-그런디 정리</b>는 "합의 그런디 수 = 각 그런디 수의 XOR" 라고 말합니다. 방금 만든 표에서 읽으면 '+gp1+'.',{phase:'nim',piles:piles,gs:gs,xor:0,xstep:-1});
       var x=0;
       for(var i=0;i<piles.length;i++){
-        x=x^piles[i];
-        snap(7,'XOR 누적: '+piles.slice(0,i+1).join(' ⊕ ')+' = <b>'+x+'</b>.',{phase:'nim',piles:piles,xor:x,xstep:i});
+        var before=x; x=x^gs[i];
+        snap(8,(i===0?'첫 더미의 g 는 <b>'+x+'</b> 으로 시작합니다.':'XOR 누적: '+gs.slice(0,i+1).join(' ⊕ ')+' = <b>'+x+'</b> ('+before+' ⊕ '+gs[i]+').'),{phase:'nim',piles:piles,gs:gs,xor:x,xstep:i});
       }
-      snap(7,(x!==0?'<b>XOR = '+x+' ≠ 0 → 선수(둘 차례) 승리!</b> 어떤 더미를 XOR가 0이 되게 줄이는 수가 존재합니다.':'<b>XOR = 0 → 선수 패배.</b>'),{phase:'nim',piles:piles,xor:x,xstep:piles.length});
+      var moves=0, allWin=0;
+      for(var a=0;a<piles.length;a++) for(var d=1;d<=3;d++){ if(piles[a]-d<0) continue; var t=piles.slice(); t[a]-=d; moves++; if(wins(t)) allWin++; }
+      snap(9,'<b>XOR = '+x+'</b> → '+(x===0?'지는 자리':'이기는 자리')+'라고 예측합니다. 정리를 그냥 믿지 않고 <b>직접 확인</b>합니다: 이 자리에서 둘 수 있는 수는 '+moves+'가지인데, 각각 둔 뒤 상대가 끝까지 최선으로 두면 이기는지 전수 탐색으로 세었더니 <b>'+allWin+'가지 모두 상대가 이깁니다</b>. 지는 자리가 맞습니다.',{phase:'nim',piles:piles,gs:gs,xor:x,xstep:piles.length,note1:'XOR = '+x+' → 지는 자리',note2:'전수 탐색: 가능한 '+moves+'수 중 상대가 이기는 수 '+allWin+'개'});
+      // 이기는 자리: XOR 을 0 으로 만드는 수를 찾는다
+      var p2=[3,5,7], gs2=p2.map(function(n){return g[n];}), x2=gsum(p2), found=[];
+      for(var a2=0;a2<p2.length;a2++) for(var d2=1;d2<=3;d2++){ if(p2[a2]-d2<0) continue;
+        var pp=p2.slice(); pp[a2]-=d2; if(gsum(pp)===0) found.push({a:a2,d:d2,to:p2[a2]-d2,p:pp}); }
+      snap(9,'이기는 자리의 예: 더미 '+p2.join(', ')+' 의 g 는 '+gs2.join(', ')+', XOR = <b>'+x2+' ≠ 0</b>. 모든 수를 해 보고 XOR 이 0 이 되는 수를 찾으면 <b>'+found.length+'가지</b>입니다: '+found.map(function(m){ return '더미 '+p2[m.a]+' 에서 '+m.d+'개 → '+m.to+' (결과 '+m.p.join(', ')+', 전수 탐색으로 '+(wins(m.p)?'이기는':'<b>지는</b>')+' 자리)'; }).join(' / ')+'. 원래 '+p2.join(', ')+' 는 '+(wins(p2)?'<b>이기는</b>':'지는')+' 자리입니다.',{phase:'nim',piles:p2,gs:gs2,xor:x2,xstep:p2.length,note1:'XOR = '+x2+' → 이기는 자리',note2:'XOR 을 0 으로 만드는 수 '+found.length+'가지'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -10505,29 +10721,29 @@
       } else {
         // Nim XOR 화면
         ctx.fillStyle='#cfd8e6'; ctx.font='600 16px sans-serif'; ctx.textBaseline='alphabetic';
-        ctx.fillText('님(Nim): 게임 합의 grundy = 각 더미 크기의 XOR', W/2, H*0.11);
+        ctx.fillText('게임 합: 더미마다 그런디 수 g 를 읽어 XOR', W/2, H*0.11);
         var piles=f.piles, n2=piles.length;
         var colW=W*0.74/n2, x0b=W*0.13;
         for(var p=0;p<n2;p++){
-          var cx=x0b+colW*(p+0.5), sz=piles[p];
+          var cx=x0b+colW*(p+0.5), sz=piles[p], gv=f.gs[p];
           var active=(p<=f.xstep || f.xstep>=n2);
           var col=active?'#7ab8ff':'#56555f';
           // 돌 더미 (세로 쌓기)
-          var stoneR=11, baseY=H*0.62;
+          var stoneR=10, baseY=H*0.50;
           for(var s=0;s<sz;s++){
-            ctx.beginPath(); ctx.arc(cx, baseY-s*(stoneR*2+4), stoneR, 0, 7);
+            ctx.beginPath(); ctx.arc(cx, baseY-s*(stoneR*2+3), stoneR, 0, 7);
             ctx.fillStyle=active?'rgba(122,184,255,0.22)':'rgba(120,120,130,0.08)';
             ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.stroke();
           }
-          ctx.textAlign='center'; ctx.fillStyle=active?'#cfe0ff':'#7f7e8a'; ctx.font='600 14px sans-serif';
-          ctx.fillText('더미 '+(p+1), cx, baseY+30);
-          ctx.fillStyle=active?'#ffb27a':'#56555f'; ctx.font='600 18px monospace';
-          ctx.fillText('= '+sz, cx, baseY+54);
+          ctx.textAlign='center'; ctx.fillStyle=active?'#cfe0ff':'#7f8a9b'; ctx.font='600 13px sans-serif';
+          ctx.fillText('더미 '+(p+1)+' (돌 '+sz+'개)', cx, baseY+30);
+          ctx.fillStyle=active?'#ffb27a':'#56555f'; ctx.font='600 17px monospace';
+          ctx.fillText('g('+sz+') = '+gv, cx, baseY+52);
           // 이진 표현
-          var bin=sz.toString(2);
+          var bin=gv.toString(2);
           while(bin.length<3) bin='0'+bin;
           ctx.fillStyle=active?'#9bbff0':'#56555f'; ctx.font='13px monospace';
-          ctx.fillText(bin+'(2)', cx, baseY+76);
+          ctx.fillText(bin+'(2)', cx, baseY+72);
           if(p<n2-1){ ctx.fillStyle='#9b99a3'; ctx.font='600 22px sans-serif'; ctx.fillText('⊕', x0b+colW*(p+1), baseY-10); }
         }
         // XOR 결과
@@ -10535,12 +10751,14 @@
           var done=(f.xstep>=n2);
           var xbin=f.xor.toString(2); while(xbin.length<3) xbin='0'+xbin;
           ctx.textAlign='center';
-          ctx.fillStyle=done?(f.xor!==0?'#8fe3b5':'#f4a0c0'):'#ffb27a'; ctx.font='600 22px sans-serif';
-          ctx.fillText('XOR = '+f.xor+'  ('+xbin+')₂', W/2, H*0.84);
-          if(done){
-            ctx.font='600 15px sans-serif';
+          ctx.fillStyle=done?(f.xor!==0?'#8fe3b5':'#f4a0c0'):'#ffb27a'; ctx.font='600 20px sans-serif';
+          ctx.fillText('XOR = '+f.xor+'  ('+xbin+')₂', W/2, H*0.80);
+          if(done && f.note1){
+            ctx.font='600 14px sans-serif';
             ctx.fillStyle=f.xor!==0?'#8fe3b5':'#f4a0c0';
-            ctx.fillText(f.xor!==0?'≠ 0 → 둘 차례(선수) 승리':'= 0 → 둘 차례(선수) 패배', W/2, H*0.90);
+            ctx.fillText(f.note1, W/2, H*0.87);
+            ctx.fillStyle='#9bbff0'; ctx.font='13px sans-serif';
+            ctx.fillText(f.note2, W/2, H*0.94);
           }
         }
       } }
@@ -10565,7 +10783,7 @@
       function snap(line,cap,o){ var ff={line:line,cap:cap,n:n}; if(o)for(var k in o)ff[k]=o[k]; st.push(ff); }
       // precompute full mod-p (p=97) sequence from x0=2 for the rho drawing
       var p=97, modseq=[2]; for(var i=0;i<8;i++) modseq.push((modseq[modseq.length-1]*modseq[modseq.length-1]+c)%p);
-      snap(0,'<b>n = 8051</b> 을 인수분해합니다. √n ≈ 90 까지 나눠보는 대신, 폴라드 로는 기대 <b>O(n^¼)</b>.',{x:null,y:null,d:null,trail:[]});
+      snap(0,'<b>n = 8051</b> 을 인수분해합니다. √n ≈ 90 까지 나눠보는 대신, 폴라드 로는 <b>O(n^¼)</b> 걸린다고 기대합니다(엄밀한 증명이 아니라 확률적 추정입니다).',{x:null,y:null,d:null,trail:[]});
       snap(1,'시작: <b>x = y = 2</b>, 상수 c = 1. 의사난수 함수 <b>f(v) = (v² + 1) mod 8051</b>.',{x:2,y:2,d:null,trail:[2]});
       var x=2, y=2, trail=[2], iter=0;
       while(true){
@@ -10578,7 +10796,7 @@
         x=nx; y=ny;
         if(dd>1){
           var other=n/dd;
-          snap(6,'<b>d = '+dd+' > 1 — 약수 발견!</b> mod 8051로는 x='+nx+'≠y='+ny+' 이지만, 그 차 '+Math.abs(nx-ny)+'이 '+dd+'의 배수라 gcd가 '+dd+'를 잡았습니다.',{x:nx,y:ny,d:dd,trail:trail.slice(),iter:iter});
+          snap(6,'<b>d = '+dd+' > 1 — 약수 발견!</b> mod 8051로는 x='+nx+'≠y='+ny+' 이지만, 그 차 '+Math.abs(nx-ny)+'이 '+dd+'의 배수라 gcd가 '+dd+'를 잡았습니다. 약수 '+dd+' 로 나눈 나머지로 보면 '+nx+' mod '+dd+' = '+(nx%dd)+', '+ny+' mod '+dd+' = '+(ny%dd)+' 로 <b>같은 값</b>입니다. 즉 약수로 본 수열은 이미 한 바퀴 돌아 제자리에 왔습니다.',{x:nx,y:ny,d:dd,trail:trail.slice(),iter:iter});
           snap(8,'<b>완료! 8051 = '+dd+' × '+other+'</b>. 수열을 약수 '+dd+'로 보면 √'+dd+'≈10 만에 순환(ρ 모양) — n으로 보는 것보다 훨씬 빨랐습니다.',{x:nx,y:ny,d:dd,trail:trail.slice(),iter:iter,factor:dd,other:other,done:true,modseq:modseq});
           break;
         }
@@ -10700,7 +10918,7 @@
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
       ctx.fillText('뤼카 정리: C('+f.n+','+f.k+') mod '+f.p+' = Π C(ni, ki)', W/2, H*0.085);
       // 자릿수 표 (n행, k행). 최상위 자리를 왼쪽에 배치 → 인덱스 반전.
-      var dg=f.digs, cw=Math.min(72,(W*0.6)/dg), gap=10;
+      var dg=f.digs, cw=Math.min(72,(W*0.6)/dg,H*0.13), gap=10;
       var totW=dg*cw+(dg-1)*gap, x0=W/2-totW/2, ny=H*0.24, ky=ny+cw+gap;
       function colX(disp){ return x0+disp*(cw+gap); }   // disp 0 = 최상위(왼쪽)
       // 라벨
@@ -10729,7 +10947,7 @@
       }
       ctx.textBaseline='alphabetic';
       // 항 곱 영역
-      var ty=H*0.62;
+      var ty=Math.max(H*0.62, ky+cw+50);
       ctx.textAlign='center'; ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
       ctx.fillText('자릿수별 작은 이항계수의 곱', W/2, ty-8);
       var tn=f.terms.length;
@@ -10768,32 +10986,34 @@
     build:function(V){
       // 영역별 개수 (1..100 중 2,3,5 의 배수 예)
       // A=2의배수, B=3의배수, C=5의배수, in 1..30 로 작은 예
-      var Na=15,Nb=10,Nc=6, Nab=5,Nac=3,Nbc=2, Nabc=1; // 30 이하 가정값
+      var N=30;
+      var Na=Math.floor(N/2), Nb=Math.floor(N/3), Nc=Math.floor(N/5);                 // 2·3·5 의 배수
+      var Nab=Math.floor(N/6), Nac=Math.floor(N/10), Nbc=Math.floor(N/15), Nabc=Math.floor(N/30);   // 공배수(= 최소공배수의 배수)
       var st=[]; var s=0;
       function snap(line,cap,terms,total,o){ o=o||{}; st.push({line:line,cap:cap,
         terms:terms.slice(),total:total,active:o.active||null,sign:o.sign||0,done:o.done||false}); }
       var terms=[];
-      snap([0],'1~30 중 <b>2·3·5의 배수</b> 개수를 셉니다. A=2의배수(15), B=3의배수(10), C=5의배수(6).',terms,0);
+      snap([0],'1~30 중 <b>2·3·5의 배수</b> 개수를 셉니다. A=2의배수('+Na+'), B=3의배수('+Nb+'), C=5의배수('+Nc+').',terms,0);
       snap([0],'세 집합은 서로 <b>겹칩니다</b>(예: 6 은 A·B 양쪽, 30 은 셋 모두). 그냥 더하면 겹친 영역이 여러 번 세어집니다.',terms,0);
-      // ① 단일 더하기 (세 항을 하나씩)
+      // 1) 단일 더하기 (세 항을 하나씩)
       s+=Na; terms.push('+|A|');
-      snap([1],'<b>① 단일(+)</b> |A| 더하기: +15. 합 = <b>'+s+'</b>.',terms,s,{active:'single',sign:1});
+      snap([1],'<b>1) 단일(+)</b> |A| 더하기: +'+Na+'. 합 = <b>'+s+'</b>.',terms,s,{active:'single',sign:1});
       s+=Nb; terms.push('+|B|');
-      snap([1],'<b>① 단일(+)</b> |B| 더하기: +10. 합 = <b>'+s+'</b>.',terms,s,{active:'single',sign:1});
+      snap([1],'<b>1) 단일(+)</b> |B| 더하기: +'+Nb+'. 합 = <b>'+s+'</b>.',terms,s,{active:'single',sign:1});
       s+=Nc; terms.push('+|C|');
-      snap([1],'<b>① 단일(+)</b> |C| 더하기: +6. 합 = <b>'+s+'</b>. 겹친 영역이 중복으로 세어졌습니다.',terms,s,{active:'single',sign:1});
-      // ② 둘씩 교집합 빼기
+      snap([1],'<b>1) 단일(+)</b> |C| 더하기: +'+Nc+'. 합 = <b>'+s+'</b>. 겹친 영역이 중복으로 세어졌습니다.',terms,s,{active:'single',sign:1});
+      // 2) 둘씩 교집합 빼기
       s-=Nab; terms.push('−|A∩B|');
-      snap([2],'<b>② 둘씩 교집합(−)</b> −|A∩B| = −5 (6·다 = 6의배수). 합 = <b>'+s+'</b>.',terms,s,{active:'pair',sign:-1});
+      snap([2],'<b>2) 둘씩 교집합(−)</b> −|A∩B| = −'+Nab+' (2와 3 의 공배수 = 6의 배수). 합 = <b>'+s+'</b>.',terms,s,{active:'pair',sign:-1});
       s-=Nac; terms.push('−|A∩C|');
-      snap([2],'<b>② 둘씩 교집합(−)</b> −|A∩C| = −3 (10의배수). 합 = <b>'+s+'</b>.',terms,s,{active:'pair',sign:-1});
+      snap([2],'<b>2) 둘씩 교집합(−)</b> −|A∩C| = −'+Nac+' (10의 배수). 합 = <b>'+s+'</b>.',terms,s,{active:'pair',sign:-1});
       s-=Nbc; terms.push('−|B∩C|');
-      snap([2],'<b>② 둘씩 교집합(−)</b> −|B∩C| = −2 (15의배수). 합 = <b>'+s+'</b>. 두 번 센 부분을 뺐습니다.',terms,s,{active:'pair',sign:-1});
-      // ③ 셋의 교집합 더하기
+      snap([2],'<b>2) 둘씩 교집합(−)</b> −|B∩C| = −'+Nbc+' (15의 배수). 합 = <b>'+s+'</b>. 두 번 센 부분을 뺐습니다.',terms,s,{active:'pair',sign:-1});
+      // 3) 셋의 교집합 더하기
       s+=Nabc; terms.push('+|A∩B∩C|');
-      snap([3],'<b>③ 셋의 교집합(+)</b> +|A∩B∩C| = +1 (30의배수). 너무 많이 빠진 가운데를 보정. 합 = <b>'+s+'</b>.',terms,s,{active:'triple',sign:1});
-      snap([4],'<b>완료!</b> |A∪B∪C| = 31−10+1 = <b>'+s+'</b>. 홀수 교집합 +, 짝수 교집합 − 으로 각 영역이 정확히 한 번 세어집니다.',terms,s,{done:true});
-      snap([4],'<b>여사건 응용</b>: 1~30 중 2·3·5 의 배수가 <b>아닌</b> 수 = 30 − '+s+' = <b>'+(30-s)+'</b>개 (전체 − 합집합).',terms,s,{done:true});
+      snap([3],'<b>3) 셋의 교집합(+)</b> +|A∩B∩C| = +'+Nabc+' (30의 배수). 너무 많이 빠진 가운데를 보정. 합 = <b>'+s+'</b>.',terms,s,{active:'triple',sign:1});
+      snap([4],'<b>완료!</b> |A∪B∪C| = ('+Na+'+'+Nb+'+'+Nc+') − ('+Nab+'+'+Nac+'+'+Nbc+') + '+Nabc+' = <b>'+s+'</b>. 홀수 교집합 +, 짝수 교집합 − 으로 각 영역이 정확히 한 번 세어집니다.',terms,s,{done:true});
+      snap([4],'<b>여사건 응용</b>: 1~30 중 2·3·5 의 배수가 <b>아닌</b> 수 = 30 − '+s+' = <b>'+(N-s)+'</b>개 (전체 − 합집합). 이 수들은 30 과 <b>서로소</b>(공약수가 1 뿐)인 수이므로, 이 개수가 곧 <b>오일러 피 함수 φ(30) = '+(N-s)+'</b> 입니다. 포함배제로 φ(n) 을 구한다는 말이 이것입니다.',terms,s,{done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -10936,7 +11156,7 @@
       '    splay(p)',
       '    p.right = x            // p의 선호자식 = x',
       '    x = p',
-      '  splay(start)             // 루트~x 한 선호경로'
+      '  splay(x0)                // x0 = 처음 받은 x (루트~x0 한 선호경로)'
     ],
     build:function(V){
       var NM=['A','B','C','D','E','F','G'];
@@ -10956,7 +11176,8 @@
           cur:cur==null?-1:cur};
         if(extra)for(var k in extra)f[k]=extra[k];
         st.push(f); }
-      snap(0,'<b>링크컷 트리</b>: 동적 숲을 O(log n)에. 트리를 <b>선호 경로</b>로 쪼개 각 경로를 스플레이 트리 하나로 저장. 지금 선호경로: {A-C-F-G}, {B-D-E}.', -1);
+      function chainsText(){ var out=[]; for(var u=0;u<par.length;u++){ if(par[u]>=0 && pref[par[u]]===u) continue; var c=[NM[u]], w=u; while(pref[w]>=0){ w=pref[w]; c.push(NM[w]); } out.push('{'+c.join('-')+'}'); } return out.join(', '); }
+      snap(0,'<b>링크컷 트리</b>: 동적 숲을 O(log n)에. 트리를 <b>선호 경로</b>로 쪼개 각 경로를 스플레이 트리 하나로 저장. 지금 선호경로: '+chainsText()+'.', -1);
       // access(E=4): E까지 경로 A-B-D-E 를 하나의 선호경로로
       var x=4; // E
       snap(1,'<b>access(E)</b> 시작. 목표: 루트 A에서 E까지의 경로를 하나의 선호경로로 모읍니다.', x, {top:chainOf(x)});
@@ -11050,7 +11271,7 @@
           look:(o.look==null?-1:o.look), found:(o.found==null?-1:o.found),
           target:(o.target==null?null:o.target), path:(o.path?o.path.slice():[]) }); }
       var target=21;
-      snap(0,'<b>스킵 리스트</b>: 정렬 연결 리스트 위에 듬성한 <b>고속 차선</b>을 얹습니다. 각 노드 높이는 삽입 때 동전을 던져 ½씩 올라가 정해집니다(여기선 고정).',{target:target});
+      snap(0,'<b>스킵 리스트</b>: 정렬 연결 리스트 위에 듬성한 <b>고속 차선</b>을 얹습니다. 각 노드 높이는 삽입 때 동전을 던져 ½씩 올라가 정해집니다(여기선 고정). 위 차선일수록 노드가 반씩 듬성해지므로, 무작위를 수없이 반복했을 때의 평균(기대값)이 O(log n)이 됩니다.',{target:target});
       // x = head (가상의 -무한, 인덱스 -1로 표현), lvl=TOP
       var path=[];   // 거쳐간 노드 인덱스
       var xi=-1;     // 현재 노드 (-1 = head)
@@ -11074,7 +11295,7 @@
             break;
           }
         }
-        snap(5,'L'+lvl+'에서 더 못 가니 <b>한 층 내려가</b> L'+(lvl-1)+'(더 촘촘한 차선)에서 다시 전진합니다.',{target:target,lvl:lvl,at:xi,path:path});
+        snap(5,lvl>0?('L'+lvl+'에서 더 못 가니 <b>한 층 내려가</b> L'+(lvl-1)+'(더 촘촘한 차선)에서 다시 전진합니다.'):'L0(가장 촘촘한 차선)에서도 더 못 갑니다 — 더 내려갈 층이 없으니 탐색이 끝납니다.',{target:target,lvl:lvl,at:xi,path:path});
         lvl--;
       }
       // 최종 판정: xi가 가리키는 값 == target?
@@ -11132,36 +11353,40 @@
 
   { id:'algo_br_reservoir', branchOf:'algo4_01',
     code:[
-      '// k=1: 길이 모르는 스트림에서 공정하게 1개',
-      'res = stream[0]            // 처음 원소를 저수지에',
-      'for(i = 1; stream.hasNext(); i++){',
-      '  // i번째를 확률 1/(i+1) 로 받아들임',
-      '  if(coin < 1/(i+1)) res = stream[i]   // 교체',
+      '// k=1: 길이 모르는 스트림에서 공정하게 1개 (원소는 1번째부터 센다)',
+      'res = stream[1]            // 첫 원소를 저수지에',
+      'for(i = 2; stream.hasNext(); i++){',
+      '  coin = random()          // 0 이상 1 미만의 난수 (여기서는 고정 값)',
+      '  if(coin < 1/i) res = stream[i]   // i번째를 확률 1/i 로 교체',
       '}',
-      'return res   // 끝에서 각 원소가 균등 1/n'
+      'return res   // 반복하면 각 원소가 균등 1/n'
     ],
     build:function(V){
       var st=[];
       var data=['A','B','C','D','E','F','G','H'];
-      // 고정 동전 결과(난수 대체): i(1-based 0..7)에서 accept 여부 사전계산
-      // true면 교체. 결정적 예제: index 0 채움 → 2(C),5(F) 에서 교체 → 최종 F
-      var accept=[null,false,true,false,false,true,false,false];
+      // 고정 동전 값(난수 대체). i번째(1부터) 원소는 coin < 1/i 이면 교체.
+      // 결정적 예제: 3번째(C)·6번째(F) 에서 교체 → 최종 F
+      var coins=[null,0.71,0.20,0.55,0.63,0.09,0.52,0.77];
       var res=0, resVal=data[0];
       function snap(line,cap,extra){
         var fr={line:line,cap:cap,data:data,res:res,i:-1,accept:null,prob:''};
         if(extra)for(var k in extra)fr[k]=extra[k]; st.push(fr); }
       snap(1,'스트림 첫 원소 <b>A</b> 를 일단 저수지에 넣습니다. res = A.',{res:0,i:0});
       for(var i=1;i<data.length;i++){
-        var prob='1/'+(i+1);
-        if(accept[i]){
-          snap(4,'원소 <b>'+data[i]+'</b> (i='+i+'): 확률 '+prob+' 동전 → <b>당첨</b>! 저수지 교체.',{res:res,i:i,accept:true,prob:prob});
+        var m=i+1, prob='1/'+m, coin=coins[i], acc=(coin<1/m);
+        if(acc){
+          snap([3,4],'원소 <b>'+data[i]+'</b> ('+m+'번째): coin = '+coin.toFixed(2)+' &lt; '+prob+' (= '+(1/m).toFixed(2)+') → <b>당첨</b>! 저수지 교체.',{res:res,i:i,accept:true,prob:prob,coin:coin});
           res=i;
-          snap(4,'res ← <b>'+data[i]+'</b>. 지금까지 본 '+(i+1)+'개 중 균등하게 뽑힌 하나가 유지됩니다.',{res:res,i:i,accept:true,prob:prob});
+          snap(4,'res ← <b>'+data[i]+'</b>. 지금까지 본 '+m+'개 중 균등하게 뽑힌 하나가 유지됩니다.',{res:res,i:i,accept:true,prob:prob,coin:coin});
         } else {
-          snap(4,'원소 <b>'+data[i]+'</b> (i='+i+'): 확률 '+prob+' 동전 → 탈락. 저수지 그대로 ('+data[res]+').',{res:res,i:i,accept:false,prob:prob});
+          snap([3,4],'원소 <b>'+data[i]+'</b> ('+m+'번째): coin = '+coin.toFixed(2)+' ≥ '+prob+' (= '+(1/m).toFixed(2)+') → 탈락. 저수지 그대로 ('+data[res]+').',{res:res,i:i,accept:false,prob:prob,coin:coin});
         }
       }
-      snap(6,'<b>완료!</b> 최종 표본 = <b>'+data[res]+'</b>. n=8개 각각이 정확히 1/8 확률 — 1-pass, 메모리 1칸으로 균등 추출.',{res:res,i:-1});
+      snap(6,'이번 한 번의 실행에서 뽑힌 표본은 <b>'+data[res]+'</b> 입니다. 같은 일을 수없이 반복하면 어느 원소가 뽑히는지는 매번 달라집니다. 그 확률을 아래에 직접 계산합니다.',{res:res,i:-1});
+      // 반복했을 때의 확률: j번째 원소가 최종 선택될 확률 = (뽑힐 확률 1/j) × (이후 매 단계 교체되지 않을 확률 곱)
+      var probs=[];
+      for(var j=1;j<=data.length;j++){ var p=1/j; for(var q=j+1;q<=data.length;q++) p*=(1-1/q); probs.push(p); }
+      snap(6,'<b>반복했을 때</b> j번째 원소가 최종 표본이 될 확률 = (1/j) × (이후 매 단계 교체되지 않을 확률의 곱). 계산하면 모두 <b>'+probs[0].toFixed(3)+'</b> = 1/'+data.length+' — 8개가 똑같이 공정합니다. 1-pass, 메모리 1칸.',{res:res,i:-1,probs:probs});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,D=f.data;
       // 스트림 박스 가로 배치
@@ -11180,7 +11405,8 @@
         if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,sy,bw,bh,8);ctx.fill();ctx.stroke();}
         else {ctx.fillRect(x,sy,bw,bh);ctx.strokeRect(x,sy,bw,bh);}
         ctx.fillStyle=col; ctx.font='600 18px sans-serif'; ctx.fillText(D[i], x+bw/2, sy+bh*0.5);
-        ctx.fillStyle='#7f7e8a'; ctx.font='13px sans-serif'; ctx.fillText('i='+i, x+bw/2, sy-10);
+        ctx.fillStyle='#7f7e8a'; ctx.font='13px sans-serif'; ctx.fillText((i+1)+'번째', x+bw/2, sy-10);
+        if(f.probs){ ctx.fillStyle='#8fe3b5'; ctx.font='600 13px sans-serif'; ctx.fillText(f.probs[i].toFixed(3), x+bw/2, sy+bh+22); }
       }
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left';
       ctx.fillText('스트림 (한 번 흘러가면 끝):', x0, sy-30);
@@ -11188,7 +11414,7 @@
       if(f.i>=1){
         var cxi=x0+gap*f.i+gap/2;
         ctx.fillStyle=f.accept?'#8fe3b5':'#9b99a3'; ctx.font='600 13px sans-serif'; ctx.textAlign='center';
-        ctx.fillText('동전: 확률 '+f.prob, cxi, sy+bh+24);
+        ctx.fillText('coin '+f.coin.toFixed(2)+' vs '+f.prob, cxi, sy+bh+24);
         ctx.fillText(f.accept?'당첨 → 교체':'탈락 → 유지', cxi, sy+bh+44);
       }
       // 저수지 박스
@@ -11247,7 +11473,7 @@
       // 모듈러 원시근 거듭제곱 고리 (좌)
       var cx=W*0.22, cy=H*0.50, R=Math.min(W*0.15,H*0.29);
       ctx.strokeStyle='rgba(255,255,255,0.13)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
-      ctx.fillStyle='#6f6e7a'; ctx.font='13px sans-serif'; ctx.fillText('ω의 거듭제곱 (mod 17)', cx, cy-R-16);
+      ctx.fillStyle='#6f6e7a'; ctx.font='13px sans-serif'; ctx.fillText('ω의 거듭제곱 (mod 17)', cx, cy-R-34);
       var pw=[1,13,16,4]; // w^0..w^3
       for(var t=0;t<4;t++){ var ang=-t*Math.PI/2+Math.PI/2; var px=cx+R*Math.cos(ang), py=cy-R*Math.sin(ang);
         var hot=(f.stage==='bfly'||f.stage==='done')&&f.bk!=null&&(t===f.bk||t===f.bk+2);
@@ -11288,64 +11514,81 @@
       'for each row: 행 최솟값을 빼기',
       'for each col: 열 최솟값을 빼기',
       'while 0만으로 완전매칭 불가:',
-      '  최소 직선으로 모든 0 덮기 (쾨니그)',
+      '  최소 직선으로 모든 0 덮기 (0들의 최대 매칭 = 최소 직선 수)',
       '  m = 덮이지 않은 칸의 최솟값',
       '  덮이지 않은 칸 -= m,  교차점 += m',
       '0들로 완전매칭 → 최적 배정'
     ],
     build:function(V){
-      var n=3, R=['일꾼A','일꾼B','일꾼C'], C=['일1','일2','일3'];
-      // 비용 행렬 (행+열 축소만으로 0들의 완전매칭이 성립 → 1패스 최적)
-      var C0=[[2,7,6],[8,3,5],[4,9,1]];
+      var n=4, R=['일꾼A','일꾼B','일꾼C','일꾼D'], C=['일1','일2','일3','일4'];
+      // 비용 행렬: 행·열 축소만으로는 0들의 완전매칭이 안 되어 직선 덮기·조정이 두 번 돌아야 끝나는 예(전수 배정 비교로 최솟값 12 확인)
+      var C0=[[2,4,3,7],[8,8,2,9],[7,4,8,5],[1,8,8,7]];
       function clone(M){ return M.map(function(r){return r.slice();}); }
       var M=clone(C0);
       var st=[];
       function snap(line,cap,o){ o=o||{};
         st.push({line:line,cap:cap,n:n,R:R,C:C,M:clone(M),orig:clone(C0),
           hlRow:(o.hlRow==null?-1:o.hlRow), hlCol:(o.hlCol==null?-1:o.hlCol),
-          zeros:o.zeros||false, assign:o.assign?o.assign.slice():null, mode:o.mode||'' }); }
-      snap(0,'<b>헝가리안</b>: 3×3 비용 행렬에서 각 일꾼을 서로 다른 일에 1:1 배정해 <b>총비용 최소</b>로. 모든 배정 n!=6가지지만 O(n³)에 정확히 풉니다.',{mode:'init'});
-      // ① 행 축소
-      for(var i=0;i<n;i++){
-        var mn=Math.min.apply(null,M[i]);
-        snap(1,'행 '+(i+1)+'('+R[i]+')의 최솟값 = <b>'+mn+'</b>. 이 행 전체에서 '+mn+'을 뺍니다(최적 위치 불변).',{hlRow:i,mode:'row'});
-        for(var j=0;j<n;j++) M[i][j]-=mn;
-        snap(1,'행 '+(i+1)+' 축소 완료 → 0이 생김.',{hlRow:i,mode:'row'});
-      }
+          zeros:o.zeros||false, assign:o.assign?o.assign.slice():null, mode:o.mode||'',
+          rowCov:o.rowCov?o.rowCov.slice():null, colCov:o.colCov?o.colCov.slice():null, mval:(o.mval==null?-1:o.mval) }); }
+      snap(0,'<b>헝가리안</b>: 4×4 비용 행렬에서 각 일꾼을 서로 다른 일에 1:1 배정해 <b>총비용 최소</b>로. 모든 배정은 4!=24가지지만 O(n³)에 정확히 풉니다.',{mode:'init'});
+      // ① 행 축소 (전 행 한 번에)
+      var rmins=[]; for(var i=0;i<n;i++) rmins.push(Math.min.apply(null,M[i]));
+      snap(1,'각 행의 최솟값 = <b>'+rmins.join(', ')+'</b>. 한 행 전체에서 같은 값을 빼도 최적 배정 위치는 그대로입니다(그 행에서 정확히 한 칸을 고르므로 모든 배정이 같은 값만큼 줄어듭니다).',{mode:'row'});
+      for(i=0;i<n;i++) for(var j=0;j<n;j++) M[i][j]-=rmins[i];
+      snap(1,'행마다 최솟값을 뺐습니다 → 행마다 0이 하나 이상 생겼습니다.',{mode:'row'});
       // ② 열 축소
-      for(var j=0;j<n;j++){
-        var cmn=1e9; for(i=0;i<n;i++) cmn=Math.min(cmn,M[i][j]);
-        snap(2,'열 '+(j+1)+'('+C[j]+')의 최솟값 = <b>'+cmn+'</b>. 이 열 전체에서 빼서 0을 더 만듭니다.',{hlCol:j,mode:'col'});
-        for(i=0;i<n;i++) M[i][j]-=cmn;
-        snap(2,'열 '+(j+1)+' 축소 완료.',{hlCol:j,mode:'col'});
-      }
-      // ③ 0들로 완전매칭 시도 (이분매칭). 이 예제는 한 번에 성공하도록 설계
-      // 0 위치로 인접리스트
-      function tryMatch(){
-        var matchCol=[]; for(var j=0;j<n;j++) matchCol[j]=-1;
-        var ok=true, rowOf=[];
+      var cmins=[]; for(j=0;j<n;j++){ var cm=1e9; for(i=0;i<n;i++) cm=Math.min(cm,M[i][j]); cmins.push(cm); }
+      snap(2,'각 열의 최솟값 = <b>'+cmins.join(', ')+'</b>. 열에서도 같은 값을 빼 0을 더 만듭니다.',{mode:'col'});
+      for(j=0;j<n;j++) for(i=0;i<n;i++) M[i][j]-=cmins[j];
+      snap(2,'열마다 최솟값을 뺐습니다 → 행·열마다 0이 하나 이상 있습니다.',{mode:'col'});
+      // 0들의 최대 매칭 (쿤), 그리고 쾨니그 정리로 최소 덮개
+      function zeroMatch(){
+        var matchCol=[]; for(var c=0;c<n;c++) matchCol[c]=-1;
         function aug(r,used){ for(var c=0;c<n;c++){ if(M[r][c]===0 && !used[c]){ used[c]=true;
           if(matchCol[c]===-1||aug(matchCol[c],used)){ matchCol[c]=r; return true; } } } return false; }
         var cnt=0;
-        for(var r=0;r<n;r++){ var used=[false,false,false]; if(aug(r,used))cnt++; }
-        if(cnt<n) return null;
-        var assign=[]; for(j=0;j<n;j++) assign[matchCol[j]]=j;
-        return assign;
+        for(var r=0;r<n;r++){ var used=[]; for(var c=0;c<n;c++) used[c]=false; if(aug(r,used)) cnt++; }
+        return {cnt:cnt, matchCol:matchCol};
       }
-      snap(3,'이제 <b>값이 0인 칸들만</b>으로 서로 다른 행·열을 골라 완전 매칭이 가능한지 확인합니다.',{zeros:true,mode:'check'});
-      var assign=tryMatch();
-      if(assign){
-        var total=0; var pairs=[];
-        for(i=0;i<n;i++){ total+=C0[i][assign[i]]; pairs.push(R[i]+'→'+C[assign[i]]+'('+C0[i][assign[i]]+')'); }
-        snap(7,'0들로 <b>완전 매칭 성공</b>! 각 행·열에서 0 하나씩 선택. 직선으로 모든 0을 덮으려면 '+n+'줄 필요 → 최적.',{zeros:true,assign:assign,mode:'matched'});
-        snap(7,'<b>최적 배정</b>: '+pairs.join(', ')+'. 원래 행렬 기준 총비용 = <b>'+total+'</b> (최소). 헝가리안 O(n³).',{assign:assign,mode:'done'});
+      function minCover(mm){
+        // 쾨니그 정리의 구성: 짝 없는 행에서 (0 간선→짝 간선) 번갈아 도달 가능한 곳을 표시 → 덮는 직선 = (표시 안 된 행) ∪ (표시된 열)
+        var matchRow=[]; for(var r=0;r<n;r++) matchRow[r]=-1;
+        for(var c=0;c<n;c++) if(mm.matchCol[c]>=0) matchRow[mm.matchCol[c]]=c;
+        var visR=[],visC=[]; for(r=0;r<n;r++) visR[r]=false; for(c=0;c<n;c++) visC[c]=false;
+        var stack=[]; for(r=0;r<n;r++) if(matchRow[r]<0){ visR[r]=true; stack.push(r); }
+        while(stack.length){ var rr=stack.pop();
+          for(c=0;c<n;c++) if(M[rr][c]===0 && !visC[c]){ visC[c]=true; var r2=mm.matchCol[c]; if(r2>=0 && !visR[r2]){ visR[r2]=true; stack.push(r2); } } }
+        var rc=[],cc=[]; for(r=0;r<n;r++) rc[r]=!visR[r]; for(c=0;c<n;c++) cc[c]=visC[c];
+        return {rowCov:rc,colCov:cc};
       }
+      var iter=0, mm;
+      while(true){
+        mm=zeroMatch();
+        if(mm.cnt===n) break;
+        iter++;
+        snap(3,'<b>'+iter+'번째 확인</b>: 0인 칸들로 서로 다른 행·열을 고르면 최대 <b>'+mm.cnt+'</b>개뿐입니다(4개가 필요). 0만으로는 완전 매칭이 안 됩니다.',{zeros:true,mode:'check'});
+        var cv=minCover(mm);
+        var nl=0; cv.rowCov.forEach(function(x){ if(x) nl++; }); cv.colCov.forEach(function(x){ if(x) nl++; });
+        snap(4,'모든 0을 덮는 최소 직선 = <b>'+nl+'</b>줄 (0들의 최대 매칭 '+mm.cnt+'과 같습니다 — 쾨니그 정리). 직선이 4줄 미만이므로 아직 최적이 아닙니다.',{zeros:true,rowCov:cv.rowCov,colCov:cv.colCov,mode:'cover'});
+        var mv=1e9; for(i=0;i<n;i++) for(j=0;j<n;j++) if(!cv.rowCov[i]&&!cv.colCov[j]) mv=Math.min(mv,M[i][j]);
+        snap(5,'덮이지 않은 칸의 최솟값 <b>m = '+mv+'</b>.',{zeros:true,rowCov:cv.rowCov,colCov:cv.colCov,mode:'cover',mval:mv});
+        for(i=0;i<n;i++) for(j=0;j<n;j++){
+          if(!cv.rowCov[i]&&!cv.colCov[j]) M[i][j]-=mv;
+          else if(cv.rowCov[i]&&cv.colCov[j]) M[i][j]+=mv; }
+        snap(6,'덮이지 않은 칸에서 '+mv+'을 빼고, 직선이 겹치는 칸에는 '+mv+'을 더했습니다 → 새 0이 생겼습니다. 다시 0들로 매칭을 확인합니다.',{zeros:true,mode:'adjust'});
+      }
+      var assign=[]; for(j=0;j<n;j++) assign[mm.matchCol[j]]=j;
+      var total=0, pairs=[];
+      for(i=0;i<n;i++){ total+=C0[i][assign[i]]; pairs.push(R[i]+'→'+C[assign[i]]+'('+C0[i][assign[i]]+')'); }
+      snap(7,'이제 0들로 <b>완전 매칭 성공</b>! 서로 다른 행·열에서 0 하나씩 — 모든 0을 덮으려면 직선이 4줄 필요하다는 뜻이고, 이것이 최적의 신호입니다.',{zeros:true,assign:assign,mode:'matched'});
+      snap(7,'<b>최적 배정</b>: '+pairs.join(', ')+'. 원래 행렬 기준 총비용 = <b>'+total+'</b> (최소). 직선 덮기·조정이 '+iter+'번 돌았습니다. 헝가리안 O(n³).',{assign:assign,mode:'done'});
       return st;
     },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var n=f.n;
-      var cell=Math.min(W*0.16,H*0.16);
-      var gx=W*0.5-(n*cell)/2, gy=H*0.26;
+      var cell=Math.min(W*0.14,H*0.125);
+      var gx=W*0.5-(n*cell)/2, gy=H*0.24;
       ctx.textAlign='center'; ctx.textBaseline='middle';
       // 열 라벨
       ctx.font='600 12px sans-serif';
@@ -11359,8 +11602,10 @@
           var assigned=(f.assign && f.assign[i]===j);
           var isZero=(val===0);
           var hot=(f.hlRow===i||f.hlCol===j);
+          var uncov=(f.rowCov && !f.rowCov[i] && !f.colCov[j]);
           var bg;
           if(assigned) bg='rgba(143,227,181,0.32)';
+          else if(f.mval>=0 && uncov) bg='rgba(244,160,192,0.20)';
           else if(f.zeros && isZero) bg='rgba(255,178,122,0.22)';
           else if(hot) bg='rgba(255,178,122,0.14)';
           else bg='rgba(122,184,255,0.08)';
@@ -11368,34 +11613,37 @@
           ctx.strokeStyle=assigned?'#8fe3b5':(f.zeros&&isZero?'#ffb27a':'rgba(255,255,255,0.12)');
           ctx.lineWidth=assigned?3:1; ctx.strokeRect(x+0.5,y+0.5,cell-4,cell-4);
           ctx.fillStyle=assigned?'#8fe3b5':isZero?'#ffb27a':'#dfeefb'; ctx.font='600 17px sans-serif';
-          ctx.fillText(val, x+(cell-3)/2, y+(cell-3)/2);
+          ctx.fillText(val, x+(cell-3)/2, y+(cell-3)/2-(assigned?5:0));
           // 원래 비용 작게
           if(f.assign && assigned){ ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif';
             ctx.fillText('('+f.orig[i][j]+')', x+(cell-3)/2, y+cell-12); }
         }
       }
+      // 덮는 직선
+      if(f.rowCov){ ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=3;
+        for(i=0;i<n;i++) if(f.rowCov[i]){ var ly=gy+i*cell+(cell-3)/2; ctx.beginPath(); ctx.moveTo(gx-4,ly); ctx.lineTo(gx+n*cell,ly); ctx.stroke(); }
+        for(j=0;j<n;j++) if(f.colCov[j]){ var lx=gx+j*cell+(cell-3)/2; ctx.beginPath(); ctx.moveTo(lx,gy-4); ctx.lineTo(lx,gy+n*cell); ctx.stroke(); } }
       ctx.textBaseline='alphabetic';
       // 패널
       ctx.textAlign='center'; ctx.font='600 13px sans-serif';
       if(f.assign){ var total=0; for(var k=0;k<n;k++) total+=f.orig[k][f.assign[k]];
-        ctx.fillStyle='#8fe3b5'; ctx.fillText('최적 배정 총비용 = '+total, W/2, gy+n*cell+34);
-      }
+        ctx.fillStyle='#8fe3b5'; ctx.fillText('최적 배정 총비용 = '+total, W/2, gy+n*cell+24);
+      } else if(f.mval>=0){ ctx.fillStyle='#f4a0c0'; ctx.fillText('분홍 칸 = 덮이지 않은 칸 → 최솟값 m = '+f.mval, W/2, gy+n*cell+24); }
       ctx.font='13px sans-serif'; ctx.fillStyle='#9b99a3';
-      ctx.fillText('주황=축소 중인 행/열·0 후보  ·  초록=최종 배정 칸(괄호=원래 비용)', W/2, H*0.95);
+      ctx.fillText('주황=0 후보  ·  파랑 선=0을 덮는 직선  ·  초록=최종 배정 칸(괄호=원래 비용)', W/2, H*0.95);
     } },
 
   { id:'algo_br_hopcroft', branchOf:'algo6_01',
     code:[
-      'while bfsLayers():            // ① 최단 증대 경로 층',
-      '  // 미매칭 좌측 → 레벨 부여',
-      '  for u in leftFree:          // ② 동시에 증대',
-      '    if dfsAugment(u):',
-      '      matching++',
+      'while bfsLayers():            // ① 레벨 BFS (자유 좌측 = 레벨 0)',
+      'for u in leftFree:            // ② 레벨이 맞는 길만 DFS',
+      '  if dfsAugment(u): matching++',
       'dfsAugment(u):',
-      '  for v in adj[u] (레벨순):',
-      '    if matchR[v]==-1 or dfsAugment(matchR[v]):',
+      '  for v in adj[u]:',
+      '    w = matchR[v]',
+      '    if w==-1 or (dist[w]==dist[u]+1 and dfsAugment(w)):',
       '      matchR[v]=u; matchL[u]=v; return true',
-      '  return false'
+      '  dist[u]=INF; return false   // 이번 라운드에서 막힌 정점'
     ],
     build:function(V){
       var LN=['L0','L1','L2','L3'], RN=['R0','R1','R2','R3'];
@@ -11403,7 +11651,7 @@
       var adj=[[0,1],[0],[2,1],[3,2]];
       var nL=4, nR=4;
       var matchL=[-1,-1,-1,-1], matchR=[-1,-1,-1,-1];
-      var st=[], cnt=0, round=0;
+      var st=[], cnt=0, round=0, prevLen=0, curLen=0;
       function snap(line,cap,o){ o=o||{};
         st.push({line:line,cap:cap,adj:adj,nL:nL,nR:nR,
           matchL:matchL.slice(),matchR:matchR.slice(),cnt:cnt,round:round,
@@ -11415,10 +11663,10 @@
         distL=[]; for(var i=0;i<nL;i++) distL[i]=INF;
         var q=[];
         for(i=0;i<nL;i++) if(matchL[i]===-1){ distL[i]=0; q.push(i); }
-        var found=false;
+        var found=false; curLen=1e9;
         while(q.length){ var u=q.shift();
           for(var k=0;k<adj[u].length;k++){ var v=adj[u][k], w=matchR[v];
-            if(w===-1){ found=true; }
+            if(w===-1){ found=true; curLen=Math.min(curLen,distL[u]*2+1); }
             else if(distL[w]===INF){ distL[w]=distL[u]+1; q.push(w); }
           }
         }
@@ -11436,23 +11684,24 @@
       while(bfsLayers()){
         round++;
         var freeL=[]; for(var i=0;i<nL;i++) if(matchL[i]===-1) freeL.push(i);
-        snap([0,1],'<b>라운드 '+round+'</b> ① BFS — 미매칭 좌측 {'+freeL.map(function(a){return 'L'+a;}).join(',')+'}에 레벨 0 부여, 교대로 BFS해 레벨을 매깁니다.',{distL:distL,mode:'bfs'});
+        snap(0,'<b>라운드 '+round+'</b> ① BFS — 미매칭 좌측 {'+freeL.map(function(a){return 'L'+a;}).join(',')+'}에 레벨 0 을 주고 "비매칭 간선 → 짝 간선" 을 번갈아 밟으며 레벨을 매깁니다. 최단 증대 경로 길이(간선 수) = <b>'+curLen+'</b>'+(prevLen?' (직전 라운드 '+prevLen+' 보다 엄격히 길어졌습니다)':'')+'.',{distL:distL,mode:'bfs'});
+        prevLen=curLen; var roundAug=0;
         for(i=0;i<nL;i++){
           if(matchL[i]===-1){
-            snap([2,3],'② DFS 증대: 미매칭 L'+i+'에서 레벨이 1씩 증가하는 최단 경로를 따라 증대를 시도합니다.',{distL:distL,u:i,mode:'dfs'});
+            snap([1,3],'② DFS 증대: 미매칭 L'+i+'에서 <b>레벨이 정확히 1씩 커지는 간선만</b>(dist[w]==dist[u]+1) 따라 증대를 시도합니다.',{distL:distL,u:i,mode:'dfs'});
             // 증대 전 경로 추적용 매칭 스냅
             var before=cnt;
-            if(dfs(i)){ cnt++;
+            if(dfs(i)){ cnt++; roundAug++;
               // 증대된 경로(매칭 간선들) 표시
               var pth=[]; var cu=i;
               // 경로 재구성: L i 에서 matchL 따라
-              snap([3,4,5],'<b>증대 성공!</b> L'+i+'을 포함한 최단 증대 경로의 간선을 뒤집어 매칭 +1 → 크기 '+cnt+'.',{distL:distL,u:i,mode:'aug'});
+              snap([2,7],'<b>증대 성공!</b> L'+i+'을 시작점으로 한 길이 '+curLen+' 의 증대 경로 간선을 뒤집어 매칭 +1 → 크기 '+cnt+'.',{distL:distL,u:i,mode:'aug'});
             } else {
-              snap([6,11],'L'+i+'에서는 이번 레벨로 증대 경로 없음 → 실패.',{distL:distL,u:i,mode:'fail'});
+              snap([6,8],'L'+i+' 는 레벨 조건을 만족하는 길이 없어 이번 라운드에서는 막힙니다(이웃의 짝이 이미 다른 경로에 쓰였거나 레벨이 안 맞음). 더 긴 경로는 다음 라운드 BFS 에서 다시 찾습니다.',{distL:distL,u:i,mode:'fail'});
             }
           }
         }
-        snap(0,'라운드 '+round+' 끝. 현재 매칭 크기 = <b>'+cnt+'</b>. 다음 BFS에서 증대 경로가 더 있으면 계속.',{mode:'round'});
+        snap(0,'라운드 '+round+' 끝: 길이 '+curLen+' 인 증대 경로 <b>'+roundAug+'개</b>를 한 라운드에 증대, 현재 매칭 크기 = <b>'+cnt+'</b>. 다음 BFS에서 증대 경로가 더 있으면 계속(남은 경로는 이보다 반드시 더 깁니다).',{mode:'round'});
       }
       snap(0,'<b>완료!</b> BFS가 증대 경로를 못 찾음 → 최대 매칭 = <b>'+cnt+'</b>. 라운드 수 O(√V), 각 O(E) → 전체 O(E√V).',{mode:'done'});
       return st;
@@ -11481,7 +11730,7 @@
         if(active){ ctx.save(); ctx.shadowColor='#ffb27a'; ctx.shadowBlur=14; }
         AV.node(V,p[0],p[1],LN[i],{r:22,fs:13,fill:fill,stroke:stroke});
         if(active) ctx.restore();
-        if(lvl!=null && f.mode==='bfs'){ ctx.fillStyle='#7ab8ff'; ctx.font='600 13px sans-serif'; ctx.textAlign='right';
+        if(lvl!=null && (f.mode==='bfs'||f.mode==='dfs'||f.mode==='aug'||f.mode==='fail')){ ctx.fillStyle='#7ab8ff'; ctx.font='600 13px sans-serif'; ctx.textAlign='right';
           ctx.fillText('lv'+lvl, p[0]-28, p[1]+4); }
       }
       // 우측
@@ -11617,7 +11866,7 @@
       // 곡선 샘플
       var curve=[]; for(var i=0;i<=120;i++){ var x=xmin+(xmax-xmin)*i/120; curve.push({x:x,y:f(x)}); }
       // 고정 의사난수 시퀀스 (재현 가능)
-      var seed=12345; function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
+      var seed=26; function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
       var T0=2.2, Tmin=0.05, alpha=0.82;
       var st=[];
       function snap(line,cap,o){ var fr={line:line,cap:cap,curve:curve,xmin:xmin,xmax:xmax,T0:T0};
@@ -11625,7 +11874,8 @@
       var cur=1.2, best=cur, T=T0;
       snap([0,1],'<b>담금질 기법</b>: 울퉁불퉁한 비용함수 f(x)의 최소를 찾습니다. 시작점 x=1.2, 초기 온도 T=2.2(높음).',
         {cur:cur,best:best,next:null,T:T,accepted:null});
-      var iter=0, maxIter=7;
+      var iter=0, maxIter=9, nAccWorse=0, nRej=0;
+      var gb=curve[0]; curve.forEach(function(p){ if(p.y<gb.y) gb=p; });
       while(T>Tmin && iter<maxIter){
         // 이웃: 현재에서 step 만큼 (고정 시퀀스)
         var step=(rnd()*2-1)*1.6;
@@ -11634,22 +11884,22 @@
         snap([3,4],'iter '+(iter+1)+': 이웃 x='+next.toFixed(2)+' 제안. Δ = f(이웃)−f(현재) = <b>'+dE.toFixed(2)+'</b>.',
           {cur:cur,best:best,next:next,T:T,accepted:null});
         var accept, why;
-        if(dE<0){ accept=true; why='Δ<0 (더 좋음) → <b>항상 수용</b>'; }
+        if(dE<0){ accept=true; why='Δ&lt;0 (더 좋음) → <b>항상 수용</b>'; }
         else {
           var p=Math.exp(-dE/T); var r=rnd();
           accept=(r<p);
-          why='Δ>0 (손해). 확률 exp(−Δ/T)='+p.toFixed(2)+', 난수='+r.toFixed(2)+' → '+(accept?'<b>수용</b>(언덕 넘기)':'<b>거절</b>');
+          var pd=3; while(pd<6&&p.toFixed(pd)===r.toFixed(pd)) pd++;
+          if(accept) nAccWorse++; else nRej++;
+          why='Δ>0 (손해). 수용 확률 exp(−Δ/T)='+p.toFixed(pd)+', 뽑은 난수='+r.toFixed(pd)+' → 난수 '+(accept?'&lt;':'≥')+' 확률이므로 '+(accept?'<b>손해인데도 수용</b>(언덕 넘기)':'<b>거절</b>');
         }
         if(accept) cur=next;
         if(f(cur)<f(best)) best=cur;
-        snap([5,6,7],'T='+T.toFixed(2)+': '+why+'. 현재 x='+cur.toFixed(2)+', 최선 x='+best.toFixed(2)+'.',
-          {cur:cur,best:best,next:next,T:T,accepted:accept});
-        T*=alpha;
-        snap([8],'냉각: T ← T·α = <b>'+T.toFixed(2)+'</b>. 온도가 낮을수록 손해 이동을 덜 받아 욕심내기로 수렴합니다.',
-          {cur:cur,best:best,next:null,T:T,accepted:null});
+        var Told=T; T*=alpha;
+        snap([5,6,7,8],'T='+Told.toFixed(2)+': '+why+'. 현재 x='+cur.toFixed(2)+', 최선 x='+best.toFixed(2)+'. 냉각 T ← T·α = '+T.toFixed(2)+'.',
+          {cur:cur,best:best,next:next,T:Told,accepted:accept});
         iter++;
       }
-      snap([9],'<b>완료!</b> 최선해 x='+best.toFixed(2)+' (f='+f(best).toFixed(2)+'). 높은 T로 지역 골짜기를 탈출하고, 냉각으로 전역 최소 부근에 수렴했습니다.',
+      snap([9],'<b>완료!</b> 손해 이동을 <b>'+nAccWorse+'번 수용</b>하고 '+nRej+'번 거절했습니다. 최선해 x='+best.toFixed(2)+' (f='+f(best).toFixed(2)+'). 곡선 전체의 최솟값은 x≈'+gb.x.toFixed(2)+' (f='+gb.y.toFixed(2)+')로, '+(Math.abs(best-gb.x)<0.4?'전역 최소 부근에 도착했습니다.':'아직 전역 최소에는 못 미쳤습니다.'),
         {cur:best,best:best,next:null,T:T,accepted:null});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -11679,7 +11929,7 @@
         ctx.strokeStyle=(f.accepted===false)?'#f4a0c0':'#ffb27a'; ctx.lineWidth=2;
         ctx.beginPath(); ctx.arc(nx,ny,7,0,7); ctx.fill(); ctx.stroke();
         ctx.fillStyle=(f.accepted===false)?'#f4a0c0':'#ffb27a'; ctx.font='13px sans-serif'; ctx.textAlign='center';
-        ctx.fillText('이웃', nx, ny-12);
+        ctx.fillText('이웃', nx, (Math.abs(nx-X(f.cur))<46)?ny-30:ny-12);
       }
       // best (초록)
       var bx=X(f.best), by=Y(fy(f.best));
@@ -11731,14 +11981,16 @@
       var check=x*y;                    // 7006652
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,x:x,y:y,B:B,a:a,b:b,c:c,d:d,z2:z2,z0:z0,mid:mid,z1:z1,ad:ad,bc:bc,result:result,check:check}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap(0,'<b>'+x+' × '+y+'</b> 를 분할정복으로. 학교식·순진한 4번 곱(ac,ad,bc,bd)은 O(n²) 그대로입니다.',{stage:'intro',muls:0,lit:null});
+      snap(0,'<b>'+x+' × '+y+'</b> 곱셈을 분할정복으로. 학교식·순진한 4번 곱(ac,ad,bc,bd)은 O(n²) 그대로입니다.',{stage:'intro',muls:0,lit:null});
       snap([1,2],'각 수를 절반(B=100)으로 쪼갭니다. x: <b>a='+a+', b='+b+'</b>  /  y: <b>c='+c+', d='+d+'</b>. xy = ac·B² + (ad+bc)·B + bd.',{stage:'split',muls:0,lit:null});
-      snap(3,'<b>곱셈①</b>  z2 = a·c = '+a+'·'+c+' = <b>'+z2+'</b>  (상위 자리).',{stage:'z2',muls:1,lit:'z2'});
-      snap(4,'<b>곱셈②</b>  z0 = b·d = '+b+'·'+d+' = <b>'+z0+'</b>  (하위 자리).',{stage:'z0',muls:2,lit:'z0'});
-      snap(5,'<b>곱셈③</b>  (a+b)(c+d) = '+(a+b)+'·'+(c+d)+' = <b>'+mid+'</b>. 가운데 항을 따로 두 번 곱하지 않습니다.',{stage:'mid',muls:3,lit:'mid'});
+      snap(3,'<b>곱셈 1)</b>  z2 = a·c = '+a+'·'+c+' = <b>'+z2+'</b>  (상위 자리).',{stage:'z2',muls:1,lit:'z2'});
+      snap(4,'<b>곱셈 2)</b>  z0 = b·d = '+b+'·'+d+' = <b>'+z0+'</b>  (하위 자리).',{stage:'z0',muls:2,lit:'z0'});
+      snap(5,'<b>곱셈 3)</b>  (a+b)(c+d) = '+(a+b)+'·'+(c+d)+' = <b>'+mid+'</b>. 가운데 항을 따로 두 번 곱하지 않습니다.',{stage:'mid',muls:3,lit:'mid'});
       snap([5,6],'<b>핵심 트릭</b>: z1 = (a+b)(c+d) − z2 − z0 = '+mid+'−'+z2+'−'+z0+' = <b>'+z1+'</b>.',{stage:'z1',muls:3,lit:'z1'});
       snap(6,'검증: ad+bc = '+a+'·'+d+' + '+b+'·'+c+' = '+ad+'+'+bc+' = <b>'+(ad+bc)+'</b> = z1. 곱 3번만으로 가운데를 얻었습니다!',{stage:'verify',muls:3,lit:'z1'});
       snap(7,'<b>재조립</b>: xy = z2·B² + z1·B + z0 = '+z2+'·10000 + '+z1+'·100 + '+z0+' = <b>'+result+'</b>.',{stage:'combine',muls:3,lit:'all'});
+      function cntK(n){ return n<=1?1:3*cntK(Math.ceil(n/2)); } function cntS(n){ return n<=1?1:4*cntS(Math.ceil(n/2)); }
+      snap([7,8],'더 쪼갤 수 있습니다: z2=a·c, z0=b·d, (a+b)(c+d) 도 두 자리 곱이라 같은 방법으로 쪼개면, 4자리 수 곱은 한 자리 곱 <b>'+cntK(4)+'번</b>(쪼개지 않는 방법은 '+cntS(4)+'번), 8자리는 '+cntK(8)+'번(쪼개지 않는 방법 '+cntS(8)+'번)으로 끝납니다.',{stage:'done',muls:3,lit:'all'});
       snap([7,8],'<b>완료!</b> '+result+' = '+x+'×'+y+' ✓. 곱셈 4→3 → <b>T(n)=3T(n/2)+O(n)</b> → <b>O(n^1.585)</b>. (행렬판이 스트라센)',{stage:'done',muls:3,lit:'all'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -11771,9 +12023,9 @@
       }
       // 세 곱셈 카드
       var cards=[
-        {k:'z2', t:'① z2 = a·c', sub:f.a+'·'+f.c, val:f.z2, done:f.muls>=1, col:'#ffb27a'},
-        {k:'z0', t:'② z0 = b·d', sub:f.b+'·'+f.d, val:f.z0, done:f.muls>=2, col:'#8fe3b5'},
-        {k:'mid',t:'③ (a+b)(c+d)', sub:(f.a+f.b)+'·'+(f.c+f.d), val:f.mid, done:f.muls>=3, col:'#f4a0c0'}
+        {k:'z2', t:'1) z2 = a·c', sub:f.a+'·'+f.c, val:f.z2, done:f.muls>=1, col:'#ffb27a'},
+        {k:'z0', t:'2) z0 = b·d', sub:f.b+'·'+f.d, val:f.z0, done:f.muls>=2, col:'#8fe3b5'},
+        {k:'mid',t:'3) (a+b)(c+d)', sub:(f.a+f.b)+'·'+(f.c+f.d), val:f.mid, done:f.muls>=3, col:'#f4a0c0'}
       ];
       var cy0=H*0.40, cwid=W*0.27, ch=70, gap=W*0.025, totW=3*cwid+2*gap, sx=W/2-totW/2;
       for(var i=0;i<3;i++){ var cd=cards[i], cxx=sx+i*(cwid+gap);
@@ -11811,12 +12063,12 @@
 
   { id:'algo_br_lagrange', branchOf:'algo8_05',
     code:[
-      'LAGRANGE(점들 (xᵢ,yᵢ)):',
+      'LAGRANGE(점들 (x_i,y_i)):',
       '  P(x) ← 0',
       '  for i in 0..n:',
-      '    ℓᵢ(x) ← ∏_{j≠i} (x−xⱼ)/(xᵢ−xⱼ)   // 기저',
-      '    // ℓᵢ(xᵢ)=1, ℓᵢ(xⱼ)=0 (j≠i)',
-      '    P(x) ← P(x) + yᵢ · ℓᵢ(x)          // 가중합',
+      '    ℓ_i(x) ← ∏_{j≠i} (x−x_j)/(x_i−x_j)   // 기저',
+      '    // ℓ_i(x_i)=1, ℓ_i(x_j)=0 (j≠i)',
+      '    P(x) ← P(x) + y_i · ℓ_i(x)          // 가중합',
       '  return P(x)                          // 모든 점 통과'
     ],
     build:function(V){
@@ -11829,32 +12081,49 @@
       function curveUpto(upto){ var pts=[]; for(var k=0;k<=80;k++){ var x=-3.4+(6.8)*k/80; pts.push([x,partial(upto,x)]); } return pts; }
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,px:px,py:py}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap([0,1],'세 점 <b>(−2,3), (0,−1), (3,5)</b>를 모두 지나는 다항식 P(x)를 만듭니다. 기저 ℓᵢ의 <b>가중합</b>으로 구성합니다.',{curve:null,term:-1});
+      snap([0,1],'세 점 <b>(−2,3), (0,−1), (3,5)</b>를 모두 지나는 다항식 P(x)를 만듭니다. 기저 ℓ_i의 <b>가중합</b>으로 구성합니다.',{curve:null,term:-1});
       for(var i=0;i<n;i++){
-        // basis curve scaled (show ℓᵢ shape) and check it's 1 at xi, 0 at others
+        // basis curve scaled (show ℓ_i shape) and check it's 1 at xi, 0 at others
         var bc=[]; for(var k=0;k<=80;k++){ var x=-3.4+6.8*k/80; bc.push([x,basis(i,x)]); }
-        snap([3,4],'기저 <b>ℓ'+i+'(x)</b> = ∏(x−xⱼ)/(x'+i+'−xⱼ) 을 만듭니다 (점선). 자기 점에서 1, 나머지에서 0이 되도록 설계됩니다.',{curve:null,basis:bc,bi:i,term:-1});
+        snap([3,4],'기저 <b>ℓ'+i+'(x)</b> = ∏(x−x_j)/(x'+i+'−x_j) 을 만듭니다 (점선). 자기 점에서 1, 나머지에서 0이 되도록 설계됩니다.',{curve:null,basis:bc,bi:i,term:-1});
         var others=[]; for(var jj=0;jj<n;jj++){ if(jj!==i) others.push('ℓ'+i+'('+px[jj]+')='+basis(i,px[jj]).toFixed(0)); }
-        snap(4,'검증: <b>ℓ'+i+'('+px[i]+')='+basis(i,px[i]).toFixed(0)+'</b> (자기 점=1), '+others.join(', ')+' (나머지=0). 분자에 (xⱼ−xⱼ)=0 인자가 생기기 때문입니다.',{curve:null,basis:bc,bi:i,term:-1});
-        snap(5,'P(x) += y'+i+'·ℓ'+i+'(x) = <b>'+py[i]+'·ℓ'+i+'</b>. 누적 곡선이 점 (x'+i+', y'+i+')에서 정확히 '+py[i]+'를 통과합니다.',{curve:curveUpto(i),term:i});
+        snap(4,'검증: <b>ℓ'+i+'('+px[i]+')='+basis(i,px[i]).toFixed(0)+'</b> (자기 점=1), '+others.join(', ')+' (나머지=0). 분자에 (x_j−x_j)=0 인자가 생기기 때문입니다.',{curve:null,basis:bc,bi:i,term:-1});
+        snap(5,'P(x) += y'+i+'·ℓ'+i+'(x) = <b>'+py[i]+'·ℓ'+i+'</b>. 누적 곡선이 점 (x'+i+', y'+i+')을 지나며 그 높이가 정확히 '+py[i]+' 입니다.',{curve:curveUpto(i),term:i});
       }
-      snap(6,'<b>완료!</b> P(x) = 3·ℓ₀ + (−1)·ℓ₁ + 5·ℓ₂. 각 xₖ에서 yₖ만 살아남아 <b>세 점을 모두 통과</b>하는 유일한 2차 다항식입니다.',{curve:curveUpto(n-1),term:n-1,done:true});
+      // 전개: 기저 다항식을 계수 배열로 곱해 P(x)=c0+c1x+c2x² 를 구함
+      function pmul(A,B){ var r=[]; for(var i=0;i<A.length+B.length-1;i++) r.push(0); A.forEach(function(a,i){ B.forEach(function(b,j){ r[i+j]+=a*b; }); }); return r; }
+      var coef=[0,0,0];
+      for(var ii=0;ii<n;ii++){ var poly=[1], den=1; for(var jj2=0;jj2<n;jj2++){ if(jj2!==ii){ poly=pmul(poly,[-px[jj2],1]); den*=(px[ii]-px[jj2]); } } poly.forEach(function(c,d){ coef[d]+=py[ii]*c/den; }); }
+      function cs(v){ return ''+(Math.round(v*1000)/1000); }
+      var Pstr=cs(coef[2])+'x² '+(coef[1]<0?'− ':'+ ')+cs(Math.abs(coef[1]))+'x '+(coef[0]<0?'− ':'+ ')+cs(Math.abs(coef[0]));
+      var chk=px.map(function(x,i){ var y=coef[0]+coef[1]*x+coef[2]*x*x; return 'P('+x+')='+cs(y); }).join(', ');
+      snap(6,'<b>완료!</b> P(x) = 3·ℓ₀ + (−1)·ℓ₁ + 5·ℓ₂ 를 전개하면 <b>P(x) = '+Pstr+'</b>. 세 점에 대입: '+chk+' — 모두 맞습니다. 세 점을 지나는 유일한 2차 다항식입니다.',{curve:curveUpto(n-1),term:n-1,done:true});
+      // 샤미르 비밀 분산: 다항식의 상수항 = 비밀, 점 3개로 복원 (실제로는 큰 소수 p 의 나머지 위에서 계산)
+      var sc=[7,3,2], sx=[1,2,3], sy=sx.map(function(x){ return sc[0]+sc[1]*x+sc[2]*x*x; });
+      var sview={xmin:-0.6,xmax:4.4,ymin:-4,ymax:40};
+      function spoly(x){ return sc[0]+sc[1]*x+sc[2]*x*x; }
+      var scurve=[]; for(var u=0;u<=80;u++){ var xv=-0.6+5*u/80; scurve.push([xv,spoly(xv)]); }
+      snap(1,'<b>응용: 비밀 나누기.</b> 비밀 7 을 다항식 P(x)=7+3x+2x² 의 상수항에 숨기고, 점 3개를 서로 다른 사람에게 나눠 줍니다: ('+sx[0]+','+sy[0]+'), ('+sx[1]+','+sy[1]+'), ('+sx[2]+','+sy[2]+'). 점 하나나 둘만으로는 2차 다항식이 정해지지 않아 비밀을 알 수 없습니다.',{curve:null,term:-1,shamir:true,sx:sx,sy:sy,view:sview});
+      var wts=sx.map(function(xi,i){ var t=1; sx.forEach(function(xj,j){ if(j!==i) t*=(0-xj)/(xi-xj); }); return t; });
+      var rec=wts.reduce(function(s,w,i){ return s+w*sy[i]; },0);
+      snap([3,5],'세 사람이 모이면 x=0 에서의 라그랑주 기저로 복원합니다: ℓ₀(0)='+wts[0]+', ℓ₁(0)='+wts[1]+', ℓ₂(0)='+wts[2]+'. P(0) = '+sy[0]+'·'+wts[0]+' + '+sy[1]+'·('+wts[1]+') + '+sy[2]+'·'+wts[2]+' = <b>'+rec+'</b> → 비밀 복원. (실제 시스템은 큰 소수 p 의 나머지 위에서 같은 계산을 합니다.)',{curve:scurve,term:2,shamir:true,sx:sx,sy:sy,view:sview,secret:rec,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,PX=f.px,PY=f.py;
       ctx.textBaseline='alphabetic';
       var x0=W*0.13,x1=W*0.92,y0=H*0.14,y1=H*0.84;
-      var xmin=-3.6,xmax=3.6,ymin=-3.5,ymax=6.5;
+      var VW=f.view||{xmin:-3.6,xmax:3.6,ymin:-3.5,ymax:6.5}, xmin=VW.xmin,xmax=VW.xmax,ymin=VW.ymin,ymax=VW.ymax, gstep=f.view?10:1;
+      var PX=f.shamir?f.sx:PX, PY=f.shamir?f.sy:PY;
       function SX(x){ return x0+(x1-x0)*(x-xmin)/(xmax-xmin); }
       function SY(y){ return y1-(y1-y0)*(y-ymin)/(ymax-ymin); }
       // grid + axes
       ctx.strokeStyle='rgba(255,255,255,0.07)'; ctx.lineWidth=1;
-      for(var gx=-3;gx<=3;gx++){ ctx.beginPath(); ctx.moveTo(SX(gx),y0); ctx.lineTo(SX(gx),y1); ctx.stroke(); }
-      for(var gy=-3;gy<=6;gy++){ ctx.beginPath(); ctx.moveTo(x0,SY(gy)); ctx.lineTo(x1,SY(gy)); ctx.stroke(); }
+      for(var gx=Math.ceil(xmin);gx<=xmax;gx++){ ctx.beginPath(); ctx.moveTo(SX(gx),y0); ctx.lineTo(SX(gx),y1); ctx.stroke(); }
+      for(var gy=Math.ceil(ymin/gstep)*gstep;gy<=ymax;gy+=gstep){ ctx.beginPath(); ctx.moveTo(x0,SY(gy)); ctx.lineTo(x1,SY(gy)); ctx.stroke(); }
       ctx.strokeStyle='rgba(255,255,255,0.30)'; ctx.lineWidth=1.5;
       ctx.beginPath(); ctx.moveTo(x0,SY(0)); ctx.lineTo(x1,SY(0)); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(SX(0),y0); ctx.lineTo(SX(0),y1); ctx.stroke();
       ctx.fillStyle='#6f6e7a'; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      for(gx=-3;gx<=3;gx++){ if(gx!==0) ctx.fillText(gx,SX(gx),SY(0)+14); }
+      for(gx=Math.ceil(xmin);gx<=xmax;gx++){ if(gx!==0) ctx.fillText(gx,SX(gx),SY(0)+14); }
       // basis curve (dim orange) if present
       if(f.basis){ ctx.strokeStyle='rgba(244,160,192,0.7)'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath();
         for(var b=0;b<f.basis.length;b++){ var bx=SX(f.basis[b][0]), by=SY(f.basis[b][1]); if(b===0)ctx.moveTo(bx,by); else ctx.lineTo(bx,by); }
@@ -11879,6 +12148,13 @@
       // formula status
       ctx.textAlign='left'; ctx.font='600 13px sans-serif';
       ctx.fillStyle=f.done?'#8fe3b5':'#ffb27a';
+      if(f.shamir){
+        if(f.secret!=null){ ctx.fillStyle='#f4a0c0'; ctx.beginPath(); ctx.arc(SX(0),SY(f.secret),7,0,7); ctx.fill(); ctx.strokeStyle='#dfeefb'; ctx.lineWidth=1.5; ctx.stroke();
+          ctx.fillStyle='#f4a0c0'; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('(0,'+f.secret+') = 비밀', SX(0)+10, SY(f.secret)+16); }
+        ctx.fillStyle=f.done?'#8fe3b5':'#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
+        ctx.fillText(f.secret!=null?'비밀 P(0) = '+f.secret+' (세 점에서 복원)':'나눠 준 점 3개 — 하나만으로는 P(0)을 알 수 없음', x0, y1+24);
+        return;
+      }
       var terms=['3·ℓ₀','−1·ℓ₁','5·ℓ₂'];
       var built=[]; for(i=0;i<=f.term;i++) built.push(terms[i]);
       ctx.fillText('P(x) = '+(built.length?built.join(' + '):'0'), x0, y1+24);
@@ -11961,7 +12237,7 @@
         // nx 점 (x축)
         ctx.fillStyle='#8fe3b5'; ctx.beginPath(); ctx.arc(X(f.nx),Y(0),5,0,7); ctx.fill();
         ctx.fillStyle='#8fe3b5'; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top';
-        ctx.fillText('nx='+(Math.round(f.nx*1000)/1000), X(f.nx), Y(0)+6);
+        ctx.fillText('nx='+(Math.round(f.nx*1000)/1000), X(f.nx), Y(0)+22);
       }
       ctx.textBaseline='alphabetic';
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left';
@@ -11983,29 +12259,33 @@
     ],
     build:function(V){
       function mp(b,e,m){ var r=1; b%=m; while(e>0){ if(e&1)r=r*b%m; b=b*b%m; e=Math.floor(e/2);} return r; }
-      var n=10,p=13, st=[];
+      var st=[];
+      function runCase(n,p){
       function snap(line,cap,vars,hi){
         st.push({line:line,cap:cap,n:n,p:p,vars:vars||{},hi:hi||null}); }
-      snap(0,'<b>x² ≡ 10 (mod 13)</b> 의 모듈러 제곱근을 토넬리-샹크스로 구합니다. 작은 소수 p=13.',{n:10,p:13});
+      snap(0,'<b>x² ≡ '+n+' (mod '+p+')</b> 의 모듈러 제곱근을 토넬리-샹크스로 구합니다. 작은 소수 p='+p+'.'+(p===17?' 이번에는 p−1 = 16 = 2⁴ 라 S 가 커서, 반복이 여러 번 돌며 t 의 차수가 줄어드는 모습을 볼 수 있습니다.':''),{n:n,p:p});
       var eu=mp(n,(p-1)/2,p);
-      snap(1,'<b>오일러 판정</b>: 10^((13−1)/2)=10^6 mod 13 = <b>'+eu+'</b>. 1이므로 10은 <b>이차잉여</b> — 해가 존재합니다.',{eu:eu},['eu']);
+      snap(1,'<b>오일러 판정</b>: '+n+'^(('+p+'−1)/2)='+n+'^'+((p-1)/2)+' mod '+p+' = <b>'+eu+'</b>. 1이므로 '+n+'은 <b>이차잉여</b> — 해가 존재합니다.',{eu:eu},['eu']);
       var Q=p-1,S=0; while(Q%2===0){ Q/=2; S++; }
-      snap(2,'<b>p−1 = 12 = 3·2² </b> 로 분해: Q=<b>'+Q+'</b>(홀수), S=<b>'+S+'</b>.',{eu:eu,Q:Q,S:S},['Q','S']);
+      snap(2,'<b>p−1 = '+(p-1)+' = '+Q+'·2^'+S+'</b> 로 분해: Q=<b>'+Q+'</b>(홀수), S=<b>'+S+'</b>.',{eu:eu,Q:Q,S:S},['Q','S']);
       var z=2; while(mp(z,(p-1)/2,p)!==p-1) z++;
-      snap(3,'<b>이차 비잉여</b> z를 찾습니다: z=2 → 2^6 mod 13 = '+mp(2,6,p)+' = −1 (=12). 즉 z=<b>'+z+'</b> 가 비잉여.',{eu:eu,Q:Q,S:S,z:z},['z']);
+      snap(3,'<b>이차 비잉여</b> z를 찾습니다: z='+z+' → '+z+'^'+((p-1)/2)+' mod '+p+' = '+mp(z,(p-1)/2,p)+' = −1 (='+(p-1)+'). 즉 z=<b>'+z+'</b> 가 비잉여.',{eu:eu,Q:Q,S:S,z:z},['z']);
       var M=S, c=mp(z,Q,p), t=mp(n,Q,p), R=mp(n,(Q+1)/2,p);
-      snap(4,'초기화: M=S=<b>'+M+'</b>, c=z^Q=2³=<b>'+c+'</b>, t=n^Q=10³ mod13=<b>'+t+'</b>, R=n^((Q+1)/2)=10²=<b>'+R+'</b>.',{Q:Q,S:S,z:z,M:M,c:c,t:t,R:R},['M','c','t','R']);
+      snap(4,'초기화: M=S=<b>'+M+'</b>, c=z^Q='+z+'^'+Q+' mod '+p+'=<b>'+c+'</b>, t=n^Q='+n+'^'+Q+' mod '+p+'=<b>'+t+'</b>, R=n^((Q+1)/2)='+n+'^'+((Q+1)/2)+' mod '+p+'=<b>'+R+'</b>. 이때 R² ≡ n·t 가 성립합니다(R²='+(R*R%p)+', n·t='+(n*t%p)+').',{Q:Q,S:S,z:z,M:M,c:c,t:t,R:R},['M','c','t','R']);
       var iter=0;
       while(t!==1){
         iter++;
         var i=0,tt=t; while(tt!==1){ tt=tt*tt%p; i++; }
-        snap([5,6],'반복 '+iter+': t=<b>'+t+'</b>≠1. t^(2^i)이 1이 되는 최소 i를 찾습니다 → i=<b>'+i+'</b> (t²='+(t*t%p)+'=1).',{Q:Q,M:M,c:c,t:t,R:R},['t']);
+        snap([5,6],'반복 '+iter+': t=<b>'+t+'</b>≠1. t^(2^i)이 1이 되는 최소 i를 찾습니다 → i=<b>'+i+'</b> (t^(2^'+i+') mod '+p+' = '+mp(t,1<<i,p)+'). i 가 클수록 t 의 차수가 높고, 한 번 돌 때마다 새 M=i 로 차수가 내려갑니다.',{Q:Q,M:M,c:c,t:t,R:R},['t']);
         var b=mp(c,1<<(M-i-1),p);
-        snap(7,'보정 인자 b = c^(2^(M−i−1)) = '+c+'^(2^'+(M-i-1)+') mod 13 = <b>'+b+'</b>.',{M:M,c:c,t:t,R:R,b:b},['b']);
+        snap(7,'보정 인자 b = c^(2^(M−i−1)) = '+c+'^(2^'+(M-i-1)+') mod '+p+' = <b>'+b+'</b>.',{M:M,c:c,t:t,R:R,b:b},['b']);
         M=i; c=b*b%p; t=t*c%p; R=R*b%p;
         snap(8,'차수 줄이기: M=<b>'+M+'</b>, c=b²=<b>'+c+'</b>, t=t·c=<b>'+t+'</b>, R=R·b=<b>'+R+'</b>.',{M:M,c:c,t:t,R:R,b:b},['M','c','t','R']);
       }
-      snap(9,'<b>완료!</b> t=1 이므로 R=<b>'+R+'</b> 가 해. 검증: '+R+'² = '+(R*R)+' ≡ '+(R*R%p)+' (mod 13) = n. 다른 해는 13−'+R+'='+(p-R)+'.',{M:M,c:c,t:t,R:R},['R']);
+      snap(9,'<b>완료!</b> t=1 이므로 R² ≡ n·t = n 이 되어 R=<b>'+R+'</b> 가 해. 검증: '+R+'² = '+(R*R)+' ≡ '+(R*R%p)+' (mod '+p+') = n. 다른 해는 '+p+'−'+R+'='+(p-R)+'.',{M:M,c:c,t:t,R:R},['R']);
+      }
+      runCase(10,13);
+      runCase(9,17);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 16px sans-serif';
@@ -12031,10 +12311,10 @@
       ctx.textBaseline='alphabetic';
       // residue check strip at bottom: squares mod p
       ctx.textAlign='center'; ctx.fillStyle='#7f8a9b'; ctx.font='12px sans-serif';
-      ctx.fillText('x mod 13 → x² mod 13  (이차잉여 집합)', W/2, H*0.66);
-      var cw=Math.min(40,(W*0.84)/13), sx=W/2-(13*cw)/2, sy=H*0.70;
-      for(var xv=0;xv<13;xv++){
-        var sq=(xv*xv)%13, isRoot=(f.vars.R!==undefined && (xv===f.vars.R||xv===(f.p-f.vars.R)) && f.line===9 && sq===f.n);
+      ctx.fillText('x mod '+f.p+' → x² mod '+f.p+'  (이차잉여 집합)', W/2, H*0.66);
+      var cw=Math.min(40,(W*0.84)/f.p), sx=W/2-(f.p*cw)/2, sy=H*0.70;
+      for(var xv=0;xv<f.p;xv++){
+        var sq=(xv*xv)%f.p, isRoot=(f.vars.R!==undefined && (xv===f.vars.R||xv===(f.p-f.vars.R)) && f.line===9 && sq===f.n);
         var isN=(sq===f.n);
         var cx=sx+xv*cw;
         ctx.fillStyle=isRoot?'rgba(143,227,181,0.30)':isN?'rgba(122,184,255,0.18)':'rgba(122,184,255,0.06)';
@@ -12055,11 +12335,11 @@
   { id:'algo_br_segbeats', branchOf:'algo5_04',
     code:[
       'chmin(node, l, r, ql, qr, X):',
-      '  if no overlap or max[node] <= X: return  // ① 영향 없음',
-      '  if [l,r]⊆[ql,qr] and 2nd[node] < X:        // ② 최댓값만 깎임',
+      '  if no overlap or max[node] <= X: return  // 1) 영향 없음',
+      '  if [l,r]⊆[ql,qr] and 2nd[node] < X:        // 2) 최댓값만 깎임',
       '    apply: sum -= cnt*(max - X); max = X     //    일괄 갱신 후 멈춤',
       '    return',
-      '  push down; recurse both children            // ③ 더 쪼갬',
+      '  push down; recurse both children            // 3) 더 쪼갬',
       '  pull up (max, 2nd, cnt, sum)'
     ],
     build:function(V){
@@ -12091,16 +12371,16 @@
       function S2(node){ return sec[node]<=NEG?'−∞':(''+sec[node]); }
       function chmin(node,l,r,ql,qr,X){
         if(qr<l||r<ql||mx[node]<=X){
-          snap(1,'노드'+node+' [구간 '+l+'..'+r+']: max='+mx[node]+' ≤ '+X+' 이거나 겹침없음 → <b>①영향 없음</b>, 즉시 반환.',{cur:node,caseN:1,X:X,qrange:[ql,qr]});
+          snap(1,'노드'+node+' [구간 '+l+'..'+r+']: max='+mx[node]+' ≤ '+X+' 이거나 겹침없음 → <b>1)영향 없음</b>, 즉시 반환.',{cur:node,caseN:1,X:X,qrange:[ql,qr]});
           return;
         }
         if(ql<=l&&r<=qr&&sec[node]<X){
-          snap([2,3,4],'노드'+node+' [구간 '+l+'..'+r+']: 완전 포함 & <b>2nd('+S2(node)+') &lt; '+X+' &lt; max('+mx[node]+')</b> → <b>②최댓값만 깎임</b>. cnt='+cnt[node]+'개를 일괄 갱신, 멈춤.',{cur:node,caseN:2,X:X,qrange:[ql,qr]});
+          snap([2,3,4],'노드'+node+' [구간 '+l+'..'+r+']: 완전 포함 & <b>2nd('+S2(node)+') &lt; '+X+' &lt; max('+mx[node]+')</b> → <b>2)최댓값만 깎임</b>. cnt='+cnt[node]+'개를 일괄 갱신, 멈춤.',{cur:node,caseN:2,X:X,qrange:[ql,qr]});
           apply(node,X);
           snap(4,'노드'+node+': sum −= '+cnt[node]+'·(이전max − '+X+'), max ← '+X+'. 자식엔 안 내려감(빠른 종료=lazy).',{cur:node,caseN:2,X:X,qrange:[ql,qr],applied:node});
           return;
         }
-        snap([5],'노드'+node+' [구간 '+l+'..'+r+']: 2nd('+S2(node)+') ≥ '+X+' → <b>③더 쪼개야 함</b>, 두 자식으로 재귀.',{cur:node,caseN:3,X:X,qrange:[ql,qr]});
+        snap([5],'노드'+node+' [구간 '+l+'..'+r+']: 2nd('+S2(node)+') ≥ '+X+' → <b>3)더 쪼개야 함</b>, 두 자식으로 재귀.',{cur:node,caseN:3,X:X,qrange:[ql,qr]});
         var m=(l+r)>>1;
         chmin(2*node,l,m,ql,qr,X);
         chmin(2*node+1,m+1,r,ql,qr,X);
@@ -12147,7 +12427,7 @@
       }
       // 케이스 배지
       if(f.caseN){
-        var labs={1:'① 영향 없음 (max ≤ X)',2:'② 최댓값만 깎임 (2nd < X < max) — 일괄·멈춤',3:'③ 더 쪼갬 (2nd ≥ X) — 재귀'};
+        var labs={1:'1) 영향 없음 (max ≤ X)',2:'2) 최댓값만 깎임 (2nd < X < max) — 일괄·멈춤',3:'3) 더 쪼갬 (2nd ≥ X) — 재귀'};
         ctx.textAlign='center'; ctx.fillStyle=caseCol[f.caseN]; ctx.font='600 13px sans-serif';
         ctx.fillText(labs[f.caseN], W/2, H*0.94);
       }
@@ -12247,7 +12527,7 @@
         ctx.fillStyle='#8fe3b5'; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
         ctx.fillText('x='+f.qx+'→'+f.qbest, PX(f.qx), PY(f.qbest)-9); }
       // 세그트리: 노드 1..15, 깊이별 배치
-      var TX0=W*0.66, TX1=W*0.97, TY0=H*0.14, lg=H*0.16;
+      var TX0=W*0.66, TX1=W*0.97, TY0=H*0.21, lg=H*0.15;
       var pos={1:[0.5,0],2:[0.25,1],3:[0.75,1],4:[0.125,2],5:[0.375,2],6:[0.625,2],7:[0.875,2],
                8:[0.0625,3],9:[0.1875,3],10:[0.3125,3],11:[0.4375,3],12:[0.5625,3],13:[0.6875,3],14:[0.8125,3],15:[0.9375,3]};
       var qp={}; if(f.qpath) f.qpath.forEach(function(n){qp[n]=1;});
@@ -12265,7 +12545,7 @@
         ctx.fillStyle=fill; ctx.strokeStyle=col; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(nx(nn),ny(nn),r,0,Math.PI*2); ctx.fill(); ctx.stroke();
         if(cur) ctx.restore();
         ctx.fillStyle=col; ctx.font='600 12px monospace'; ctx.fillText(has?('m'+has[0]):'·', nx(nn),ny(nn)); }
-      ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.fillText('세그트리 (노드=구간 보관 직선)', (TX0+TX1)/2, TY0-2);
+      ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.fillText('세그트리 (노드=구간 보관 직선)', (TX0+TX1)/2, TY0-26);
       ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='center';
       ctx.fillText('파랑=보관 직선  ·  주황=현재 노드/새 직선  ·  분홍=재귀할 절반  ·  초록=질의 경로', W/2, H*0.95); }
   },
@@ -12287,16 +12567,22 @@
       function snap(line,cap,o){ o=o||{}; st.push({line:line,cap:cap,n:n,k:k,
         d:(o.d==null?-1:o.d),cyc:(o.cyc==null?-1:o.cyc),fix:(o.fix==null?-1:o.fix),
         total:total,done:o.done||false,ans:(o.ans==null?-1:o.ans)}); }
-      snap([0,1],'구슬 <b>n=4</b>개 목걸이를 <b>k=2</b>색으로 칠합니다. 회전하면 같은 것을 하나로 셉니다. 회전군 |G|=4.',{});
+      // 모든 색칠(2^4)을 직접 돌려 같은 것끼리 묶어 본 실제 목걸이 수(검산용)
+      var seenC={}, orbits=0, allC=Math.pow(k,n);
+      for(var cm=0; cm<allC; cm++){ var sq=[]; for(var bi=0;bi<n;bi++) sq.push(Math.floor(cm/Math.pow(k,bi))%k);
+        var best=null; for(var rt=0; rt<n; rt++){ var key=sq.slice(rt).concat(sq.slice(0,rt)).join(''); if(best===null||key<best) best=key; }
+        if(!seenC[best]){ seenC[best]=1; orbits++; } }
+      snap([0,1],'구슬 <b>n=4</b>개 목걸이를 <b>k=2</b>색으로 칠합니다. 돌려서 겹치는 색칠은 한 가지로 셉니다(그 한 묶음이 <b>궤도</b>). 돌리는 방법은 0·1·2·3칸으로 <b>|G|=4</b>가지입니다.',{});
+      snap([0,1],'먼저 쉬운 계산: 색칠은 모두 2^4 = '+allC+'가지, 돌리는 방법이 '+n+'가지이니 '+allC+' ÷ '+n+' = '+(allC/n)+' 일까요? 모든 색칠을 직접 돌려 같은 것끼리 묶어 보면 <b>'+orbits+'묶음</b>입니다. 단순 나눗셈이 틀리는 까닭은, 전부 같은 색인 색칠처럼 돌려도 그대로인 것은 돌린 네 가지가 모두 같은 하나라서 "네 개씩 묶인다"는 가정이 깨지기 때문입니다. 그래서 <b>돌리는 방법마다 그대로 남는 색칠 수</b>를 세어 평균을 냅니다.',{});
       for(var d=0; d<n; d++){
         var cyc=gcd(n,d);
-        snap([2,3],'<b>'+d+'칸 회전</b>: 정점을 따라가면 길이 합 4가 '+cyc+'개의 <b>순환마디</b>로 갈라집니다(gcd(4,'+d+')='+cyc+').',{d:d,cyc:cyc});
+        snap([2,3],'<b>'+d+'칸 회전</b>: 구슬을 '+d+'칸씩 옮기면 서로 자리를 바꾸는 구슬들이 <b>'+cyc+'개의 묶음(순환마디)</b>으로 나뉩니다(gcd(4,'+d+')='+cyc+'). 같은 묶음의 구슬은 색이 같아야 돌린 뒤에도 그대로입니다.',{d:d,cyc:cyc});
         var fix=Math.pow(k,cyc);
         total+=fix;
         snap([4,5],'한 마디는 같은 색이어야 고정됨 → Fix = 2^'+cyc+' = <b>'+fix+'</b>. 누적 합 = '+total+'.',{d:d,cyc:cyc,fix:fix});
       }
       var ans=total/n;
-      snap([6],'<b>평균</b> = (Σ Fix)/|G| = '+total+'/4 = <b>'+ans+'</b>. 서로 다른 목걸이는 <b>'+ans+'</b>종류입니다.',{done:true,ans:ans});
+      snap([6],'<b>평균</b> = (Σ Fix)/|G| = '+total+'/4 = <b>'+ans+'</b>. 서로 다른 목걸이는 <b>'+ans+'</b>종류이고, 앞에서 모든 색칠을 직접 묶어 센 '+orbits+'묶음과 '+(ans===orbits?'일치합니다':'다릅니다')+'.',{done:true,ans:ans});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n;
       var cx=W*0.5, cy=H*0.36, R=Math.min(W,H)*0.20;
@@ -12322,9 +12608,9 @@
         ctx.fillStyle=col; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
         ctx.fillText(''+i,px,py); ctx.textBaseline='alphabetic'; }
       ctx.fillStyle='#7f8a9b'; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('같은 색 = 한 순환마디(같은 색이어야 회전에 고정)', cx, cy+R+34);
+      ctx.fillText('같은 색 = 한 순환마디(같은 색이어야 회전에 고정)', cx, cy+R+30);
       // 표: d / cyc / fix
-      var tx=W*0.12, ty=H*0.66, rh=24, cw=[70,120,130];
+      var tx=W*0.12, ty=H*0.69, rh=22, cw=[70,120,130];
       ctx.textAlign='left'; ctx.textBaseline='middle';
       var heads=['회전 d','마디 gcd(4,d)','Fix = 2^마디'];
       ctx.fillStyle='#9b99a3'; ctx.font='600 12px sans-serif';
@@ -12362,7 +12648,7 @@
       '    uncover(되돌리기) — 춤추는 링크'
     ],
     build:function(V){ var st=[];
-      // Knuth 예제: 7열 A..G, 6행. 정답 = 행1,행4,행5 (B,G / A,D / C,E,F)
+      // Knuth 예제: 7열 A..G, 6행. 알고리즘 X 를 실제로 돌려 만든 장면(열 선택: 1이 가장 적은 열, 동률이면 왼쪽)
       var cols=['A','B','C','D','E','F','G'];
       var rows=[
         {name:'R1',set:[2,4,5]},   // C E F
@@ -12380,26 +12666,30 @@
           tryRow:o.tryRow==null?-1:o.tryRow,
           solution:(o.solution||[]).slice(),
           mode:o.mode||'pick', done:o.done||false}); }
-      // 우리는 정답 경로를 직접 연출(교육용): R5(BG) → R4(AD) → R1(CEF)
-      var allC=[0,1,2,3,4,5,6], allR=[0,1,2,3,4,5];
-      snap(0,'<b>정확 덮개</b>: 모든 열(A~G)을 <b>정확히 한 번씩</b> 덮는 행 부분집합을 찾습니다. 1이 든 칸이 그 행이 덮는 열입니다.',{activeCols:allC,activeRows:allR,mode:'start'});
-      // Step1: choose column B (열 1) — among fewest. B appears in R3,R5 (2). pick B
-      snap(2,'남은 열 중 <b>1이 가장 적은 열</b>을 고릅니다 → 열 <b>B</b> (행 R3·R5 두 곳뿐). 분기 수를 줄입니다.',{activeCols:allC,activeRows:allR,chosenCol:1,mode:'pickcol'});
-      // try R5 = {B,G}
-      snap(3,'B를 덮는 행 중 <b>R5 = {B,G}</b> 를 해에 넣어 시도합니다.',{activeCols:allC,activeRows:allR,chosenCol:1,tryRow:4,mode:'tryrow'});
-      // cover B,G and remove rows hitting them: R2(G),R3(B),R6(G)
-      var c1=[0,2,3,4,5], r1=[0,3]; // 남은 열 A C D E F ; 남은 행 R1 R4 (R5 chosen, R2 R3 R6 제거)
-      snap(5,'R5 채택 → 덮은 열 <b>B·G 제거</b>, 그 열을 덮던 다른 행(R2·R3·R6)도 함께 제거합니다. 행렬이 <b>줄어듭니다</b>.',{activeCols:c1,activeRows:r1,chosenCol:-1,solution:[4],mode:'covered'});
-      // Step2: among A C D E F, choose A (in R4 only now)
-      snap(2,'줄어든 행렬에서 다시 <b>가장 제약 많은 열</b> → 열 <b>A</b> (남은 행 중 R4뿐).',{activeCols:c1,activeRows:r1,chosenCol:0,solution:[4],mode:'pickcol'});
-      snap(3,'A를 덮는 <b>R4 = {A,D}</b> 를 해에 추가해 시도합니다.',{activeCols:c1,activeRows:r1,chosenCol:0,tryRow:3,solution:[4],mode:'tryrow'});
-      var c2=[2,4,5], r2=[0]; // 남은 열 C E F ; 남은 행 R1
-      snap(5,'R4 채택 → 열 <b>A·D 제거</b>. 남은 열은 <b>C·E·F</b>, 남은 행은 <b>R1</b>뿐.',{activeCols:c2,activeRows:r2,chosenCol:-1,solution:[4,3],mode:'covered'});
-      // Step3: choose C, row R1 = {C,E,F}
-      snap(2,'남은 열 C 선택 → 덮는 행 <b>R1 = {C,E,F}</b>.',{activeCols:c2,activeRows:r2,chosenCol:2,solution:[4,3],mode:'pickcol'});
-      snap(3,'R1을 해에 추가 → 마지막 열 C·E·F를 모두 덮습니다.',{activeCols:c2,activeRows:r2,chosenCol:2,tryRow:0,solution:[4,3],mode:'tryrow'});
-      snap(1,'<b>남은 열 없음 — 정확 덮개 완성!</b> 해 = {R5, R4, R1} 이 A~G를 빠짐없이 한 번씩 덮습니다.',{activeCols:[],activeRows:[],solution:[4,3,0],mode:'solved',done:true});
-      snap(7,'핵심은 cover/<b>uncover</b>가 이중 연결 리스트 포인터 잇기로 <b>O(1)</b>이라는 점 — 실패 시 즉시 복원해 백트래킹이 초고속이 됩니다.',{activeCols:[],activeRows:[],solution:[4,3,0],mode:'solved',done:true});
+      function nm(r){ return rows[r].name+'={'+rows[r].set.map(function(c){return cols[c];}).join(',')+'}'; }
+      var allC=[0,1,2,3,4,5,6], allR=[0,1,2,3,4,5], found=null;
+      snap(0,'<b>정확 덮개</b>: 모든 열(A~G)을 <b>정확히 한 번씩</b> 덮는 행 부분집합을 찾습니다. 1이 든 칸이 그 행이 덮는 열입니다. 알고리즘 X 를 처음부터 끝까지 실제로 돌립니다.',{activeCols:allC,activeRows:allR,mode:'start'});
+      function search(actC,actR,sol){
+        if(actC.length===0){ found=sol.slice(); snap(1,'<b>남은 열 없음 — 정확 덮개 완성!</b> 해 = {'+sol.map(function(r){return rows[r].name;}).join(', ')+'} 이 A~G를 빠짐없이 한 번씩 덮습니다.',{activeCols:[],activeRows:[],solution:sol,mode:'solved',done:true}); return true; }
+        var cnt=actC.map(function(c){ return actR.filter(function(r){return rows[r].set.indexOf(c)>=0;}).length; });
+        var mn=Math.min.apply(null,cnt), ci=cnt.indexOf(mn), c=actC[ci];
+        var ties=actC.filter(function(cc,i){return cnt[i]===mn;}).map(function(cc){return cols[cc];});
+        var cand=actR.filter(function(r){return rows[r].set.indexOf(c)>=0;});
+        snap(2,'남은 열 중 <b>1이 가장 적은 열</b> → 열 <b>'+cols[c]+'</b> ('+mn+'개'+(cand.length?': '+cand.map(function(r){return rows[r].name;}).join('·'):'')+')'+(ties.length>1?'. 동률 '+ties.join('·')+' 중 맨 왼쪽을 고릅니다.':'.'),{activeCols:actC,activeRows:actR,chosenCol:c,solution:sol,mode:'pickcol'});
+        if(cand.length===0){ snap(2,'열 '+cols[c]+' 를 덮을 행이 하나도 남지 않았습니다 → <b>막다른 길</b>. 한 단계 위로 돌아갑니다.',{activeCols:actC,activeRows:actR,chosenCol:c,solution:sol,mode:'fail'}); return false; }
+        for(var q=0;q<cand.length;q++){ var r=cand[q];
+          snap(3,'열 '+cols[c]+' 를 덮는 행 중 <b>'+nm(r)+'</b> 를 해에 넣어 시도합니다.',{activeCols:actC,activeRows:actR,chosenCol:c,tryRow:r,solution:sol,mode:'tryrow'});
+          var rem=rows[r].set, newC=actC.filter(function(x){return rem.indexOf(x)<0;}), newR=actR.filter(function(x){ return !rows[x].set.some(function(y){return rem.indexOf(y)>=0;}); });
+          sol.push(r);
+          snap(5,rows[r].name+' 채택 → 열 <b>'+rem.map(function(x){return cols[x];}).join('·')+'</b> 를 덮었으니 그 열을 지닌 행들도 함께 제거합니다. 남은 열: '+(newC.length?newC.map(function(x){return cols[x];}).join(' '):'없음')+', 남은 행: '+(newR.length?newR.map(function(x){return rows[x].name;}).join(' '):'없음')+'.',{activeCols:newC,activeRows:newR,solution:sol,mode:'covered'});
+          if(search(newC,newR,sol)) return true;
+          sol.pop();
+          snap(7,'<b>uncover</b>: '+rows[r].name+' 를 해에서 빼고, 제거했던 행·열을 <b>포인터를 되끼워</b> 한 번에 복원합니다.'+(q<cand.length-1?' 이제 열 '+cols[c]+' 의 다음 행을 시도합니다.':' 열 '+cols[c]+' 의 행을 모두 시도했습니다.'),{activeCols:actC,activeRows:actR,chosenCol:c,solution:sol,mode:'uncover'});
+        }
+        return false;
+      }
+      search(allC,allR,[]);
+      snap(7,'이 장면에서 한 번 막다른 길에 들어갔다가 <b>uncover</b>로 되돌아왔습니다. cover/uncover가 이중 연결 리스트 포인터 잇기로 <b>O(1)</b>이라 이 되돌리기가 거의 공짜입니다.',{activeCols:[],activeRows:[],solution:found||[],mode:'solved',done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var cols=f.cols, rows=f.rows, nc=cols.length, nr=rows.length;
@@ -12460,8 +12750,8 @@
       ctx.fillStyle=f.done?'#8fe3b5':'#cfd8e6'; ctx.font='600 14px sans-serif';
       ctx.fillText('현재 해: '+solStr, W/2, sy);
       // 배지
-      var badge=f.mode==='solved'?'정확 덮개 완성':f.mode==='covered'?'cover — 행렬 축소':f.mode==='pickcol'?'최소 1 열 선택':f.mode==='tryrow'?'행 시도':'시작';
-      var bcol=f.mode==='solved'?'#8fe3b5':f.mode==='covered'?'#8fe3b5':'#ffb27a';
+      var badge=f.mode==='solved'?'정확 덮개 완성':f.mode==='covered'?'cover — 행렬 축소':f.mode==='pickcol'?'최소 1 열 선택':f.mode==='tryrow'?'행 시도':f.mode==='fail'?'막다른 길 — 되돌아감':f.mode==='uncover'?'uncover — 복원':'시작';
+      var bcol=f.mode==='solved'?'#8fe3b5':f.mode==='covered'?'#8fe3b5':f.mode==='fail'?'#f4a0c0':'#ffb27a';
       ctx.fillStyle=bcol; ctx.font='600 13px sans-serif';
       ctx.fillText('▶ '+badge, W/2, sy+24);
       ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
@@ -12481,34 +12771,34 @@
       '  return C    // 최단 점화식'
     ],
     build:function(V){ var st=[];
-      function snap(line,cap,extra){ var f={line:line,cap:cap}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      function snap(line,cap,extra){ var f={line:line,cap:cap,Bv:B.slice(),bv:b,mv:m}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       function poly(C){ // C 배열 → s[i]= ... 점화식 문자열 (계수 = -C[1..])
         if(C.length<=1) return '(아직 없음)';
         var t=[]; for(var j=1;j<C.length;j++){ var c=-C[j]; if(c===0) continue; t.push((c===1?'':c+'·')+'aₙ₋'+j); }
         return t.length? 'aₙ = '+t.join(' + ') : '(아직 없음)';
       }
-      var s=[1,1,2,3,5,8,13];
+      var s=[1,2,3,5,8,13,21,34];
       var C=[1], B=[1], L=0, m=1, b=1;
       snap([0,1],'수열 <b>'+s.join(', ')+'</b> 에서 <b>최단 선형 점화식</b>을 자동 복원합니다. 초기: C=[1], L=0(점화식 없음).',{s:s,i:-1,C:C.slice(),L:L,delta:null,rec:poly(C)});
       for(var i=0;i<s.length;i++){
         var delta=s[i];
         for(var j=1;j<=L;j++) delta += C[j]*s[i-j];
-        snap(3,'i='+i+': 현재 점화식으로 a['+i+'] 예측 → 실제 '+s[i]+'와의 <b>불일치 δ = '+delta+'</b>.',{s:s,i:i,C:C.slice(),L:L,delta:delta,rec:poly(C)});
+        snap(3,'i='+i+': 현재 점화식으로 a['+i+']를 예측해 실제 값 '+s[i]+' 과 견주면 <b>불일치 δ = '+delta+'</b> (실제 − 예측).',{s:s,i:i,C:C.slice(),L:L,delta:delta,rec:poly(C)});
         if(delta===0){
           m++;
-          snap(4,'δ = 0 → 현재 점화식이 a['+i+']을 <b>정확히 예측</b>. 그대로 두고 다음 항으로(m='+m+').',{s:s,i:i,C:C.slice(),L:L,delta:0,rec:poly(C),ok:true});
+          snap(4,'δ = 0 → 현재 점화식이 a['+i+']를 <b>정확히 예측</b>. 그대로 두고 다음 항으로(m = '+m+').',{s:s,i:i,C:C.slice(),L:L,delta:0,rec:poly(C),ok:true});
         } else if(2*L<=i){
-          var T=C.slice(), coef=delta/b;
+          var T=C.slice(), coef=delta/b, B0=B.slice(), m0=m;
           while(C.length<B.length+m) C.push(0);
           for(var jj=0;jj<B.length;jj++) C[jj+m]-=coef*B[jj];
           var oldL=L; L=i+1-L; B=T; b=delta; m=1;
-          snap([5,6],'δ≠0 이고 2L≤i → 점화식 <b>길이를 '+oldL+'→'+L+'</b> 로 늘리고 이전 실패정보 B로 보정. '+poly(C)+'.',{s:s,i:i,C:C.slice(),L:L,delta:delta,rec:poly(C),grow:true});
+          snap([5,6],'δ≠0 이고 2L≤i → 점화식 <b>길이를 '+oldL+'→'+L+'</b> 로 늘립니다. C ← C − (δ/b)·x^m·B 에서 δ/b = '+coef+', 이전 B = ['+B0.join(', ')+'], m = '+m0+'. 결과 '+poly(C)+'.',{s:s,i:i,C:C.slice(),L:L,delta:delta,rec:poly(C),grow:true});
         } else {
           var coef2=delta/b;
           while(C.length<B.length+m) C.push(0);
           for(var k=0;k<B.length;k++) C[k+m]-=coef2*B[k];
           m++;
-          snap([7],'δ≠0 이지만 2L>i → 길이 유지, <b>계수만 보정</b>(C −= (δ/b)·xᵐ·B).',{s:s,i:i,C:C.slice(),L:L,delta:delta,rec:poly(C),fix:true});
+          snap([7],'δ≠0 이지만 2L>i → 길이는 그대로 두고 <b>계수만 보정</b>: C ← C − (δ/b)·x^m·B, δ/b = '+coef2+', B = ['+B.join(', ')+'], m = '+(m-1)+'. 결과 '+poly(C)+'.',{s:s,i:i,C:C.slice(),L:L,delta:delta,rec:poly(C),fix:true});
         }
       }
       snap(8,'<b>복원 완료! L='+L+', '+poly(C)+'</b> — 곧 피보나치 점화식입니다. 길이 L이면 2L개 항으로 충분, O(L²).',{s:s,i:s.length-1,C:C.slice(),L:L,delta:null,rec:poly(C),final:true});
@@ -12539,7 +12829,7 @@
       }
       // C polynomial / L
       ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('점화식 길이 L = '+f.L+'      C = ['+f.C.join(', ')+']', W/2, H*0.55);
+      ctx.fillText('길이 L = '+f.L+'   C = ['+f.C.join(', ')+']   B = ['+f.Bv.join(', ')+']   b = '+f.bv+'   m = '+f.mv, W/2, H*0.55);
       // current recurrence box
       ctx.fillStyle=(f.final?'rgba(143,227,181,0.16)':'rgba(122,184,255,0.10)');
       ctx.strokeStyle=(f.final?'#8fe3b5':(f.grow||f.fix)?'#ffb27a':'#7ab8ff'); ctx.lineWidth=2.2;
@@ -12632,7 +12922,7 @@
         vtEdges.push([a2,b2]); stk.pop();
         snap(8,'마무리: 남은 스택을 연결 → 간선 <b>'+NM[a2]+'–'+NM[b2]+'</b>. 스택=['+stk.map(function(x){return NM[x];}).join(',')+'].', {stackHi:stk.slice(), edgeHi:[a2,b2]});
       }
-      snap(8,'<b>완성!</b> 가상 트리 정점 7개·간선 6개 (원본 9정점 대비 압축). A–I 간선처럼 긴 경로가 한 간선으로 축약됨. 구성 O(k log k).', {done:true});
+      snap(8,'<b>완성!</b> 가상 트리 정점 '+vtNodes.length+'개·간선 '+vtEdges.length+'개 (원본 '+NM.length+'정점 대비 압축). 간선 '+vtEdges.map(function(e){return NM[e[0]]+'–'+NM[e[1]];}).join(', ')+' — 원본에서 여러 간선이던 긴 경로가 한 간선으로 축약됩니다. 구성 O(k log k).', {done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,NM=f.NM;
       // 원본 트리 좌표 (왼쪽 절반)
@@ -12670,7 +12960,7 @@
       ctx.fillStyle='#9b99a3'; ctx.font='600 12px sans-serif'; ctx.textAlign='center';
       ctx.fillText('가상 트리 (압축)', W*0.76, H*0.06);
       ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
-      ctx.fillText('초록=키 정점  ·  파랑=추가된 LCA(분기점)  ·  보라 그림자=스택', W/2, H*0.99); }
+      ctx.fillText('초록=키 정점  ·  파랑=추가된 LCA(분기점)  ·  보라 그림자=스택', W/2, H*0.975); }
   },
 
   { id:'algo_br_karger', branchOf:'algo6_05',
@@ -12691,10 +12981,13 @@
       // 두 덩어리 {A,B,C} {D,E,F}, 그 사이 컷 = 2 (C-D, C-F? ) -> 최소컷 2
       var EG=[[0,1],[0,2],[1,2],[3,4],[3,5],[4,5],[2,3],[2,4]];
       // 결정적 재현: 매 단계 뽑을 간선의 "원본 인덱스"를 고정 시드 배열로 미리 지정
-      var pickSeed=[0,3,1,5];  // 각 단계에서 (현재 살아있는 간선 중) 이 인덱스를 뽑음
+      // 두 번 시행합니다. 각 단계에서 (현재 살아있는 간선 중) 이 인덱스를 뽑음. 첫 시행은 최소 컷을 찾고, 둘째는 놓치는 시드입니다(둘 다 실제 수축으로 확인).
+      var SEEDS=[[0,3,1,5],[0,0,1,2]];
       // super[i] = 정점 i가 속한 슈퍼정점 라벨 집합
       var sup=[]; for(var i=0;i<n0;i++) sup.push([i]);
       var rep=[0,1,2,3,4,5];   // 각 원래정점의 현재 슈퍼정점 대표
+      // 진짜 최소 컷: 정점을 둘로 나누는 모든 방법을 직접 세어 봅니다.
+      var trueMin=1e9; for(var mk=1;mk<(1<<(n0-1));mk++){ var cc=0; for(var q=0;q<EG.length;q++){ if(((mk>>EG[q][0])&1)!==((mk>>EG[q][1])&1)) cc++; } if(cc<trueMin) trueMin=cc; }
       function find(x){ return rep[x]; }
       // 현재 살아있는 간선(자기루프 제거 후) 목록 계산
       function liveEdges(){ var L=[]; for(var k=0;k<EG.length;k++){ var a=find(EG[k][0]), b=find(EG[k][1]); if(a!==b) L.push({k:k,a:a,b:b}); } return L; }
@@ -12703,7 +12996,9 @@
       function snap(line,cap,extra){ var f={line:line,cap:cap,
         rep:rep.slice(), pickEdge:-1, contractU:-1, contractV:-1, count:aliveSupers().length, cut:-1};
         if(extra) for(var key in extra) f[key]=extra[key]; st.push(f); }
-      snap(0,'<b>카거</b>: 정점이 2개 남을 때까지 간선을 무작위로 골라 양 끝을 수축합니다. (여기선 재현 위해 고정 시드)', {});
+      for(var run=0;run<SEEDS.length;run++){
+      var pickSeed=SEEDS[run]; rep=[0,1,2,3,4,5];
+      snap(0,run===0?'<b>카거</b>: 정점이 2개 남을 때까지 간선을 무작위로 골라 양 끝을 수축합니다. (여기선 재현 위해 고정 시드) <b>첫 번째 시행</b>입니다.':'<b>두 번째 시행</b>: 간선을 뽑는 순서만 바꿔 처음부터 다시 합니다. 무작위라 시행마다 결과가 달라질 수 있습니다.', {});
       var step=0;
       while(aliveSupers().length>2){
         var L=liveEdges();
@@ -12721,7 +13016,8 @@
       var L=liveEdges(); var cut=L.length;
       var sups=aliveSupers();
       snap(7,'정점이 <b>2개</b> 남았습니다: { '+lab(sups[0])+' } 와 { '+lab(sups[1])+' }.', {cut:cut});
-      snap(7,'두 슈퍼정점 사이 남은 간선 수 = <b>'+cut+'</b> → 이번 시행의 컷 값. (진짜 최소컷=2, 이 시드는 적중!) O(V²·반복).', {cut:cut});
+      snap(7,'두 슈퍼정점 사이 남은 간선 수 = <b>'+cut+'</b> → 이번 시행의 컷 값. 모든 분할을 직접 세어 본 진짜 최소 컷은 <b>'+trueMin+'</b>이므로 이번 시행은 <b>'+(cut===trueMin?'최소 컷을 찾았습니다':'최소 컷을 놓쳤습니다(컷 '+cut+')')+'</b>.'+(run===SEEDS.length-1?' 한 번의 시행에서 특정 최소 컷이 살아남을 확률은 최소 2/(n(n−1)) = 2/'+(n0*(n0-1))+' ≈ '+(2/(n0*(n0-1))).toFixed(2)+' 이므로, 여러 번 반복해 가장 작은 컷을 취합니다.':''), {cut:cut});
+      }
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D','E','F'], n0=6;
@@ -12783,7 +13079,7 @@
       function cp(){ var r=[]; for(var i=0;i<=n;i++) r.push(grid[i].slice()); return r; }
       function snap(line,cap,o){ var f={line:line,cap:cap,n:n,m:m,grid:cp()}; if(o)for(var k in o)f[k]=o[k]; st.push(f); }
       // 고정 점들 (행, 열, 값)
-      var pts=[[2,3,5],[4,5,2],[3,2,4],[5,4,3],[2,5,1]];
+      var pts=[[2,3,5],[4,5,2],[3,2,4],[5,4,3],[2,5,1],[2,2,2]];
       snap(0,'6×6 격자에 점들을 넣고 <b>직사각형 영역 합</b>을 질의합니다. 2D 펜윅은 점갱신·구간합 모두 O(log n·log m).',{});
       for(var p=0;p<pts.length;p++){
         var x=pts[p][0],y=pts[p][1],v=pts[p][2];
@@ -12793,14 +13089,14 @@
         snap([1,2,3],'<b>update('+x+','+y+',+'+v+')</b>: 행 i를 i+=i&−i, 각 행에서 열 j를 j+=j&−j로 이동하며 '+path.length+'개 BIT 노드 갱신.',{pt:[x,y],upath:path});
         update(x,y,v);
       }
-      snap(0,'모든 점 입력 완료. 이제 <b>직사각형 [2..4]×[2..5] 합</b>을 2D 포함배제로 구합니다.',{rect:[2,2,4,5]});
-      var r1=2,c1=2,r2=4,c2=5;
+      var r1=3,c1=3,r2=5,c2=5;
+      snap(10,'모든 점 입력 완료. 이제 <b>직사각형 [행'+r1+'..'+r2+']×[열'+c1+'..'+c2+'] 합</b>을 2D 포함배제로 구합니다.',{rect:[r1,c1,r2,c2]});
       var A=query(r2,c2), B=query(r1-1,c2), C=query(r2,c1-1), D=query(r1-1,c1-1);
-      snap(10,'네 모서리의 원점누적합 S가 필요합니다: S(r2,c2)=S(4,5), S(1,5), S(4,1), S(1,1).',{rect:[r1,c1,r2,c2]});
-      snap(4,'<b>S(4,5) = '+A+'</b> — (1,1)부터 (4,5)까지 큰 직사각형 합.',{rect:[r1,c1,r2,c2],cornerHi:[4,5]});
-      snap(4,'<b>S(1,5) = '+B+'</b> — 위쪽으로 넘치는 부분(행 1)을 뺍니다.',{rect:[r1,c1,r2,c2],cornerHi:[1,5]});
-      snap(4,'<b>S(4,1) = '+C+'</b> — 왼쪽으로 넘치는 부분(열 1)을 뺍니다.',{rect:[r1,c1,r2,c2],cornerHi:[4,1]});
-      snap(4,'<b>S(1,1) = '+D+'</b> — 좌상단 모서리가 두 번 빠졌으니 다시 더해 보정합니다.',{rect:[r1,c1,r2,c2],cornerHi:[1,1]});
+      snap(10,'네 모서리의 원점누적합 S가 필요합니다: S(r2,c2)=S('+r2+','+c2+'), S('+(r1-1)+','+c2+'), S('+r2+','+(c1-1)+'), S('+(r1-1)+','+(c1-1)+').',{rect:[r1,c1,r2,c2]});
+      snap([6,7,8],'<b>S('+r2+','+c2+') = '+A+'</b> — (1,1)부터 ('+r2+','+c2+')까지 큰 직사각형 합.',{rect:[r1,c1,r2,c2],cornerHi:[r2,c2]});
+      snap([6,7,8],'<b>S('+(r1-1)+','+c2+') = '+B+'</b> — 위쪽으로 넘치는 부분(행 1~'+(r1-1)+')을 뺍니다.',{rect:[r1,c1,r2,c2],cornerHi:[r1-1,c2]});
+      snap([6,7,8],'<b>S('+r2+','+(c1-1)+') = '+C+'</b> — 왼쪽으로 넘치는 부분(열 1~'+(c1-1)+')을 뺍니다.',{rect:[r1,c1,r2,c2],cornerHi:[r2,c1-1]});
+      snap([6,7,8],'<b>S('+(r1-1)+','+(c1-1)+') = '+D+'</b> — 좌상단 모서리 칸들은 위쪽 몫과 왼쪽 몫에 모두 들어 있어 두 번 빠졌으므로, 한 번 되돌려 더합니다.',{rect:[r1,c1,r2,c2],cornerHi:[r1-1,c1-1]});
       var ans=A-B-C+D;
       snap(11,'rect = '+A+' − '+B+' − '+C+' + '+D+' = <b>'+ans+'</b>.',{rect:[r1,c1,r2,c2],ans:ans});
       // 검증
@@ -12858,7 +13154,7 @@
     code:[
       'for len = 2 .. n:           // 대각선(구간 길이) 순',
       '  for i with j=i+len:',
-      '    for k = opt[i][j-1] .. opt[i+1][j]:  // 좁은 범위',
+      '    for k = opt[i][j-1] .. opt[i+1][j]:  // 좁은 범위 (단, i<k<j 만)',
       '      v = dp[i][k]+dp[k][j]+C(i,j)',
       '      if v < dp[i][j]:',
       '        dp[i][j]=v; opt[i][j]=k',
@@ -12872,7 +13168,7 @@
       var N=w.length;                  // 노드 경계 0..N, 구간 (i,j]
       var pre=[0]; for(var i=0;i<N;i++) pre.push(pre[i]+w[i]);
       function C(i,j){ return pre[j]-pre[i]; }  // sum w[i..j-1]
-      var dp=[], opt=[];
+      var dp=[], opt=[], totNaive=0, totTried=0;
       for(var a=0;a<=N;a++){ dp[a]=[]; opt[a]=[]; for(var b=0;b<=N;b++){ dp[a][b]=0; opt[a][b]=0; } }
       // 길이1 구간 (i,i+1]: 비용 0, opt=i
       for(var x=0;x<N;x++){ dp[x][x+1]=0; opt[x][x+1]=x; }
@@ -12886,10 +13182,11 @@
       for(var len=2; len<=N; len++){
         snap(0,'<b>대각선 len='+len+'</b>: 길이 '+len+'인 구간들을 채웁니다.',{diag:len});
         for(var i=0; i+len<=N; i++){ var j=i+len;
-          var kl=opt[i][j-1], kr=opt[i+1][j];
+          var rl=opt[i][j-1], rr=opt[i+1][j];
+          var kl=Math.max(rl,i+1), kr=Math.min(rr,j-1);   // k 는 i 와 j 사이(i<k<j)만 쓸 수 있음
           dp[i][j]=Infinity;
-          snap([1,2],'구간 ('+i+','+j+']: k 후보를 <b>opt['+i+']['+(j-1)+']='+kl+' .. opt['+(i+1)+']['+j+']='+kr+'</b> 로 한정.',{ci:i,cj:j,kl:kl,kr:kr,scan:[]});
-          var scan=[];
+          snap([1,2],'구간 ('+i+','+j+']: k 후보를 <b>opt['+i+']['+(j-1)+']='+rl+' .. opt['+(i+1)+']['+j+']='+rr+'</b> 로 한정'+((kl!==rl||kr!==rr)?'(k는 '+i+'보다 크고 '+j+'보다 작아야 하므로 '+kl+'..'+kr+')':'')+'.',{ci:i,cj:j,kl:kl,kr:kr,scan:[]});
+          var scan=[]; totNaive+=(j-i-1); totTried+=(kr-kl+1);
           for(var k=kl; k<=kr; k++){ scan.push(k);
             var v=dp[i][k]+dp[k][j]+C(i,j);
             if(v<dp[i][j]){ dp[i][j]=v; opt[i][j]=k;
@@ -12902,7 +13199,11 @@
         }
       }
       snap(6,'opt가 행·열로 단조: opt[i][j−1] ≤ opt[i][j] ≤ opt[i+1][j]. 그래서 후보 범위가 매우 좁습니다.',{});
-      snap(7,'<b>완료!</b> 최소비용 dp[0]['+N+']=<b>'+dp[0][N]+'</b>. 범위 합이 telescoping → 전체 <b>O(n²)</b> (O(n³)에서).',{fixed:[0,N]});
+      function cmpCount(wb){ var M=wb.length,pr=[0]; for(var q=0;q<M;q++) pr.push(pr[q]+wb[q]); var d=[],o=[],tn=0,tt=0; for(var a=0;a<=M;a++){ d[a]=[];o[a]=[]; for(var b=0;b<=M;b++){ d[a][b]=0; o[a][b]=0; } } for(var x=0;x<M;x++) o[x][x+1]=x;
+        for(var ln=2;ln<=M;ln++) for(var i2=0;i2+ln<=M;i2++){ var j2=i2+ln, lo=Math.max(o[i2][j2-1],i2+1), hi=Math.min(o[i2+1][j2],j2-1); d[i2][j2]=Infinity; tn+=j2-i2-1; for(var k2=lo;k2<=hi;k2++){ tt++; var v=d[i2][k2]+d[k2][j2]+pr[j2]-pr[i2]; if(v<d[i2][j2]){ d[i2][j2]=v; o[i2][j2]=k2; } } }
+        return [tt,tn]; }
+      var big=[]; for(var z=0;z<40;z++) big.push((z*7)%11+1); var cb=cmpCount(big);
+      snap(7,'<b>완료!</b> 최소비용 dp[0]['+N+']=<b>'+dp[0][N]+'</b>. 이 예(n='+N+')에서 따져 본 k 후보는 '+totTried+'번으로 모든 k를 보는 '+totNaive+'번과 같아 차이가 없습니다. 차이는 n이 커질 때 나타납니다: 같은 방식으로 n=40 짜리 예를 풀면 후보가 '+cb[0]+'번 대 '+cb[1]+'번입니다(O(n³)→O(n²)).',{fixed:[0,N]});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var N=f.N, gx0=W*0.16, gy0=H*0.12, cs=Math.min((W*0.68)/(N+1),(H*0.66)/(N+1));
@@ -12991,7 +13292,7 @@
         var r=dp(mid);
         snap([3,4],'λ='+mid+' 로 벌점 DP 실행 → 최적 사용 개수 <b>'+r.used+'</b>개, 벌점포함 비용 '+r.cost+'.',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:mid,used:r.used,cuts:r.cuts});
         if(r.used>=kk){
-          snap(5,'used('+r.used+') ≥ k('+K+') → 구간을 더 쓰고 있음. <b>λ를 올립니다</b> (lo='+mid+').',{a:a,K:K,fcurve:fcurve,lo:mid,hi:hi,lam:mid,used:r.used,cuts:r.cuts});
+          snap(5,(r.used===K?'used('+r.used+') = k('+K+') → 이 λ에서도 벌점포함 '+r.cost+' − '+mid+'·'+K+' = '+(r.cost-mid*K)+' 로 답은 이미 맞게 나옵니다. 그래도 같은 λ에서 여러 개수가 동률일 수 있고 DP는 동률이면 더 적은 개수를 알려 주므로, "개수가 k 이상인 가장 큰 λ"를 끝까지 찾습니다. <b>λ를 올립니다</b> (lo='+mid+').':'used('+r.used+') > k('+K+') → 구간을 너무 많이 씀. <b>λ를 올립니다</b> (lo='+mid+').'),{a:a,K:K,fcurve:fcurve,lo:mid,hi:hi,lam:mid,used:r.used,cuts:r.cuts});
           lo=mid;
         } else {
           snap(6,'used('+r.used+') < k('+K+') → 벌점이 과해 구간을 적게 씀. <b>λ를 내립니다</b> (hi='+(mid-1)+').',{a:a,K:K,fcurve:fcurve,lo:lo,hi:mid-1,lam:mid,used:r.used,cuts:r.cuts});
@@ -13001,6 +13302,8 @@
       var fin=dp(lo);
       snap([3,4],'수렴: <b>λ='+lo+'</b> 에서 used = '+fin.used+' = k. 이 λ에서 정확히 '+K+'개 분할이 최적이 됩니다.',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:lo,used:fin.used,cuts:fin.cuts});
       var ans=fin.cost-lo*K;
+      var nx=dp(lo+1), tieCost=ans+(lo+1)*K;
+      snap([3,4],'확인: λ='+(lo+1)+' 에서는 '+K+'개 분할의 벌점포함 비용이 '+tieCost+', DP가 고른 '+nx.used+'개 분할이 '+nx.cost+' → '+(Math.abs(tieCost-nx.cost)<1e-9?'같습니다(동률). 동률이면 더 적은 개수를 보고하므로 used = '+nx.used+' < k, 그래서 이분 탐색은 λ='+lo+' 에서 멈춥니다.':'다릅니다.'),{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:lo+1,used:nx.used,cuts:nx.cuts});
       snap(7,'<b>벌점 되돌리기:</b> 답 = (벌점포함 비용 '+fin.cost+') − λ·k ('+lo+'·'+K+') = <b>'+ans+'</b>. 곧 정확히 '+K+'개 분할의 진짜 최소비용.',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:lo,used:fin.used,cuts:fin.cuts,ans:ans});
       snap(7,'<b>완료! f('+K+') = '+ans+'</b>. 제약 차원(개수)을 <b>이분 탐색 한 번</b>으로 바꿔, 무제약 DP를 O(log) 번만 풀면 됩니다. 전제: f(k)가 볼록.',{a:a,K:K,fcurve:fcurve,lo:lo,hi:hi,lam:lo,used:fin.used,cuts:fin.cuts,ans:ans,final:true});
       return st; },
@@ -13093,14 +13396,14 @@
       snap(3,'<b>OR (A | B)</b>: 한 자리라도 1이면 1 — 합집합. 역시 워드 단위 한 연산.',{rows:[{lab:'A',bits:bA},{lab:'B',bits:bB},{lab:'A|B',bits:bD,hot:1}],op:'OR'});
       // SHIFT
       var S=(A<<1)&((1<<W)-1), bS=bits(S);
-      snap(4,'<b>SHIFT (A << 1)</b>: 모든 비트를 왼쪽으로 한 칸. 배낭 dp에서 <b>dp |= dp&lt;&lt;w</b> 로 무게 w를 더한 도달합을 한꺼번에 전이합니다.',{rows:[{lab:'A',bits:bA},{lab:'A<<1',bits:bS,hot:1}],op:'SHIFT'});
+      snap(4,'<b>SHIFT (A << 1)</b>: 모든 비트를 왼쪽(번호가 큰 쪽)으로 한 칸. 비트 번호는 오른쪽 끝이 0번이고, s번 비트를 "합 s 가능"으로 읽으면 배낭 dp의 <b>dp |= dp&lt;&lt;w</b> 가 무게 w를 더한 합들을 한꺼번에 s+w 칸으로 옮깁니다.',{rows:[{lab:'A',bits:bA},{lab:'A<<1',bits:bS,hot:1}],op:'SHIFT'});
       // POPCOUNT step-by-step
       var cnt=0;
       for(var i=0;i<W;i++){
         if(bA[i]===1) cnt++;
         snap(5,'<b>POPCOUNT(A)</b>: 왼쪽부터 켜진 비트를 셉니다 — '+(i+1)+'번째 자리까지 1의 개수 = <b>'+cnt+'</b>.',{rows:[{lab:'A',bits:bA}],op:'POPCOUNT',hl:i,count:cnt});
       }
-      snap(5,'A의 켜진 비트 수 = <b>'+pc(A)+'</b>. 점근 차수는 그대로지만 상수가 <b>1/'+W+'</b>로 줄어, O(n²)가 O(n²/'+W+')처럼 수십 배 빨라집니다.',{rows:[{lab:'A',bits:bA}],op:'POPCOUNT',count:pc(A)});
+      snap(5,'A의 켜진 비트 수 = <b>'+pc(A)+'</b>. 한 연산이 한 워드(여기서는 '+W+'칸)를 통째로 처리하므로 점근 차수는 그대로지만 상수가 <b>1/'+W+'</b>로 줄어듭니다. 실제 64비트 워드라면 O(n²)가 O(n²/64)가 되어 실측 수십 배 빨라집니다.',{rows:[{lab:'A',bits:bA}],op:'POPCOUNT',count:pc(A)});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,WB=f.W;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -13276,7 +13579,7 @@
       snap(0,'<b>요약(summary)</b> vEB는 "어느 클러스터가 비어있지 않은가"만 √U='+R+'비트로 기록합니다 — 클러스터 0~3 중 원소 있는 곳: '+summaryBits().map(function(b,c){return b?c:null;}).filter(function(v){return v!=null;}).join(', ')+'.',{});
       // 각 원소의 high/low 분해를 한 번 보여줌
       for(var m=0;m<setArr.length;m++){ var vv=setArr[m];
-        snap(1,'원소 '+vv+' = high '+(vv>>2)+' · low '+(vv&3)+' → 클러스터 '+(vv>>2)+'의 '+(vv&3)+'번 칸에 들어갑니다.',{focusC:vv>>2});
+        snap(1,'SUCC 가 쓸 분해를 먼저 익힙니다: 원소 '+vv+' = high '+(vv>>2)+' · low '+(vv&3)+' → 클러스터 '+(vv>>2)+'의 '+(vv&3)+'번 칸에 들어갑니다.',{focusC:vv>>2});
       }
       // 후속자 질의 1: succ(4) — 같은 클러스터 안에서 해결되는 경우
       var x=4, hi=x>>2, lo=x&3;
@@ -13307,6 +13610,9 @@
       snap(4,'<b>요약</b>에서 '+hi2+' 다음 비빈 클러스터를 찾습니다: 클러스터 <b>'+nc2+'</b>.',{x:x2,hi:hi2,focusC:hi2,sumHi:nc2,stage:'summary'});
       var mn2=clusterVals(nc2)[0]; ans2=nc2*R+mn2;
       snap(5,'그 클러스터의 최솟값 low = '+mn2+' → SUCC('+x2+') = '+nc2+'·'+R+' + '+mn2+' = <b>'+ans2+'</b>. (이번엔 <b>요약 쪽으로</b> 한 번 재귀.)',{x:x2,hi:hi2,focusC:nc2,sumHi:nc2,ans:ans2,stage:'summary'});
+      // 재귀가 몇 번인가: 우주 크기를 √ 로 줄이는 횟수 = 비트 수를 절반씩 줄이는 횟수 = log₂log₂U
+      var chain=[65536], uu=65536; while(uu>2){ uu=Math.sqrt(uu); chain.push(uu); }
+      snap(0,'왜 O(log log U)인가: 한 번 재귀할 때마다 우주 크기가 U→√U 로 줄어듭니다. 예컨대 U=65536 이면 '+chain.join(' → ')+' 로 <b>'+(chain.length-1)+'번</b>(= log₂log₂65536 = '+Math.log2(Math.log2(65536))+') 만에 바닥입니다. 키의 비트 수(log₂U='+Math.log2(65536)+')가 매번 절반이 되기 때문입니다.',{});
       snap(5,'<b>완료!</b> SUCC(4)='+ans+', SUCC(11)='+ans2+'. 한 연산이 "클러스터" 또는 "요약" <b>한 쪽으로만</b> 재귀 → T(U)=T(√U)+O(1) = <b>O(log log U)</b>. 핵심: min/max를 자식과 별도 저장해 재귀를 한 번 끊음.',{ans:ans2,stage:'done'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,U=f.U,R=f.R;
@@ -13402,11 +13708,11 @@
       snap([0,1],'정적 배열 A = [3,1,4,1,5,2,0,6], 값 범위 [0,8). 값 중앙 <b>mid=4</b> 로 0(작은쪽)·1(큰쪽)을 비트로 적습니다.', {showRoot:true, hi:8});
       // 루트 비트 표시
       snap([1],'루트 비트맵: 각 값 &lt;4 면 <b>0</b>, ≥4 면 <b>1</b>. → '+root.bits.join('')+' (0이 '+root.lcount+'개 → 왼쪽).', {showRoot:true});
-      snap([1],'0인 값들 [1,1,2,0] 은 <b>왼쪽 자식</b>(범위 [0,4)), 1인 값들 [4,5,6] 은 <b>오른쪽 자식</b>(범위 [4,8))로 순서 유지하며 내려보냅니다.', {showRoot:true, split:true});
+      snap([1],'0인 값들 ['+root.left.vals.join(',')+'] 은 <b>왼쪽 자식</b>(범위 [0,4)), 1인 값들 ['+root.right.vals.join(',')+'] 은 <b>오른쪽 자식</b>(범위 [4,8))로 원래 순서를 지키며 내려보냅니다.', {showRoot:true, split:true});
       snap([1],'각 자식에서 다시 그 범위의 mid 로 0/1 분할 — 값 범위가 1이 될 때까지 재귀하면 높이 <b>log σ = 3</b> 트리 완성.', {fullTree:true});
       // 질의: 구간 [2,7) 의 3번째 작은 값  (A[2..6] = [4,1,5,2,0] 정렬 [0,1,2,4,5] → 3번째 = 2)
       var ql=2, qr=7, k=3;
-      snap([2],'질의: 구간 <b>[2,7)</b> 의 <b>'+k+'번째</b> 로 작은 값을 찾습니다. (A[2..6] = [4,1,5,2,0])', {fullTree:true, ql:ql,qr:qr,k:k, path:[0]});
+      snap([2],'질의: 구간 <b>[2,7)</b> 의 <b>'+k+'번째</b> 로 작은 값을 찾습니다. (A[2..6] = ['+A.slice(ql,qr).join(',')+'])', {fullTree:true, ql:ql,qr:qr,k:k, path:[0]});
       // descend
       var node=root, l=ql, r=qr, kk=k, path=[0], depth=0;
       while(!node.leaf){
@@ -13605,48 +13911,58 @@
       '  // 잎=전역 끝 공유, 간선=[시작,끝]  → O(n)'
     ],
     build:function(V){
-      var s='abab$', n=s.length, st=[];
-      // 결과 접미사 트리(우코넨이 만드는 것과 동일)를 접미사 직접 삽입으로 정확히 구성
-      var nodes=[{id:0,start:-1,end:-1,children:{},parent:-1,leaf:false,suf:-1}]; // root
-      function newNode(start,end,parent,leaf,suf){ var id=nodes.length; nodes.push({id:id,start:start,end:end,children:{},parent:parent,leaf:!!leaf,suf:(suf==null?-1:suf)}); return id; }
-      function insertSuffix(p){
-        var cur=0, i=p, info={split:false};
-        while(i<n){
-          var c=s[i];
-          if(!(c in nodes[cur].children)){
-            var leaf=newNode(i,n,cur,true,p); nodes[cur].children[c]=leaf; info.leaf=leaf; return info;
+      var s='abab$', n=s.length, st=[], gend=0, INF=1e9;
+      var nodes=[{id:0,start:-1,end:-1,children:{},parent:-1,leaf:false,suf:-1,link:-1}]; // root
+      function newNode(start,end,parent,leaf,suf){ var id=nodes.length; nodes.push({id:id,start:start,end:end,children:{},parent:parent,leaf:!!leaf,suf:(suf==null?-1:suf),link:-1}); return id; }
+      function elen(id){ return (nodes[id].leaf?gend:nodes[id].end)-nodes[id].start; }
+      function snapshotTree(){ return nodes.map(function(nd){ return {id:nd.id,start:nd.start,end:(nd.leaf?gend:nd.end),parent:nd.parent,leaf:nd.leaf,suf:nd.suf,link:nd.link,children:Object.assign({},nd.children)}; }); }
+      var aNode=0, aEdge=0, aLen=0, rem=0;
+      function apTxt(){ return '활성점 = (노드 '+(aNode===0?'루트':aNode)+', 간선 글자 '+(aLen>0?'"'+s[aEdge]+'"':'없음')+', 길이 '+aLen+')'; }
+      function snap(line,cap,o){ var f={line:line,cap:cap,s:s,n:n,tree:snapshotTree(),rem:rem,ap:apTxt()}; if(o)for(var k in o)f[k]=o[k]; st.push(f); }
+      snap([0],'문자열 "abab$"의 접미사 트리를 <b>왼쪽부터 글자 하나씩</b> 붙이며 짓습니다($=고유 끝글자). 모든 접미사가 잎이 될 때까지 <b>활성점</b>(지금 이어 붙일 자리)과 <b>remainder</b>(아직 트리에 정식으로 못 넣은 접미사 수)를 관리합니다.',{phase:'init',ch:''});
+      snap([9],'핵심 장치 1): 간선 라벨을 글자열이 아니라 <b>[시작,끝) 인덱스 쌍</b>으로 저장 → 공간 O(n). 장치 2): 잎의 끝은 전역 끝 하나를 공유해, 글자를 붙이면 모든 잎이 자동으로 한 칸씩 늘어납니다.',{phase:'init',ch:''});
+      var lastNew=-1;
+      for(var i=0;i<n;i++){
+        gend=i+1; rem++; lastNew=-1;
+        snap([1,2],'글자 <b>"'+s[i]+'"</b>(i='+i+') 를 붙입니다: remainder를 늘려 <b>'+rem+'</b>. 전역 끝이 '+gend+' 로 늘어 기존 잎들도 자동으로 한 칸 늘어납니다.',{phase:'descend',ch:s[i],added:i});
+        while(rem>0){
+          if(aLen===0) aEdge=i;
+          var c=s[aEdge];
+          if(!(c in nodes[aNode].children)){
+            var leaf=newNode(i,INF,aNode,true,i-rem+1); nodes[aNode].children[c]=leaf;
+            var capL='활성점에서 글자 "'+s[i]+'" 로 이어지는 간선이 없습니다 → <b>새 잎</b>(접미사 '+(i-rem+1)+') 을 달고 remainder를 줄입니다.';
+            if(lastNew!==-1){ nodes[lastNew].link=aNode; capL+=' 직전에 만든 내부노드의 접미사 링크를 이 노드로 잇습니다.'; lastNew=-1; }
+            rem--;
+            if(aNode===0 && aLen>0){ aLen--; aEdge=i-rem+1; } else if(aNode!==0){ aNode=nodes[aNode].link>=0?nodes[aNode].link:0; }
+            snap([6,7,8],capL,{phase:'extend',ch:s[i],added:i,hot:leaf,hotMid:-1});
+            continue;
           }
-          var ch=nodes[cur].children[c], k=nodes[ch].start, e=nodes[ch].end, j=i;
-          while(k<e && j<n && s[k]===s[j]){ k++; j++; }
-          if(k===e){ cur=ch; i=j; continue; }
-          var mid=newNode(nodes[ch].start,k,cur,false,-1);
-          nodes[cur].children[c]=mid;
-          nodes[ch].start=k; nodes[ch].parent=mid;
-          nodes[mid].children[s[k]]=ch;
-          var leaf2=newNode(j,n,mid,true,p); nodes[mid].children[s[j]]=leaf2;
-          info.split=true; info.mid=mid; info.leaf=leaf2; return info;
+          var nxt=nodes[aNode].children[c], el=elen(nxt);
+          if(aLen>=el){ aEdge+=el; aLen-=el; aNode=nxt; continue; }
+          if(s[nodes[nxt].start+aLen]===s[i]){
+            if(lastNew!==-1 && aNode!==0){ nodes[lastNew].link=aNode; lastNew=-1; }
+            aLen++;
+            snap([4,5],'활성점 다음 글자가 이미 "'+s[i]+'" 입니다 → 새로 만들 것이 없는 <b>규칙 3</b>. 활성점 길이만 '+aLen+' 로 늘리고 이번 글자는 여기서 멈춥니다(남은 접미사 '+rem+'개는 암묵적으로 트리 안에 있음).',{phase:'rule3',ch:s[i],added:i});
+            break;
+          }
+          var sp=newNode(nodes[nxt].start,nodes[nxt].start+aLen,aNode,false); nodes[aNode].children[c]=sp;
+          var leaf2=newNode(i,INF,sp,true,i-rem+1); nodes[sp].children[s[i]]=leaf2;
+          nodes[nxt].start+=aLen; nodes[nxt].parent=sp; nodes[sp].children[s[nodes[nxt].start]]=nxt;
+          var capS='활성점 다음 글자는 "'+s[nodes[nxt].start-0]+'" 인데 붙일 글자는 "'+s[i]+'" 로 다릅니다 → 간선을 <b>분할</b>해 내부노드(번호 '+sp+')를 만들고 새 잎(접미사 '+(i-rem+1)+')을 답니다.';
+          if(lastNew!==-1){ nodes[lastNew].link=sp; capS+=' 앞서 만든 내부노드의 접미사 링크를 이 노드로 잇습니다.'; }
+          lastNew=sp; rem--;
+          if(aNode===0 && aLen>0){ aLen--; aEdge=i-rem+1; } else if(aNode!==0){ aNode=nodes[aNode].link>=0?nodes[aNode].link:0; }
+          snap([6,7,8],capS+' 이어서 접미사 링크/활성점을 한 글자 짧은 접미사 쪽으로 옮깁니다(루트부터 다시 내려가지 않음).',{phase:'extend',ch:s[i],added:i,hot:leaf2,hotMid:sp});
         }
-        return info;
-      }
-      function snapshotTree(){ return nodes.map(function(nd){ return {id:nd.id,start:nd.start,end:nd.end,parent:nd.parent,leaf:nd.leaf,suf:nd.suf,children:Object.assign({},nd.children)}; }); }
-      function snap(line,cap,o){ var f={line:line,cap:cap,s:s,n:n,tree:snapshotTree()}; if(o)for(var k in o)f[k]=o[k]; st.push(f); }
-      snap([0],'문자열 "abab$"의 접미사 트리를 <b>왼쪽부터 글자 하나씩</b> 추가하며 짓습니다($=고유 끝, 모든 접미사를 잎으로).',{phase:'init'});
-      snap([9],'핵심 장치 ①: 간선 라벨을 글자열이 아니라 <b>[시작,끝) 인덱스 쌍</b>으로 저장 → 공간 O(n).',{phase:'init'});
-      for(var p=0;p<n;p++){
-        snap([1,2,3],'접미사 "'+s.slice(p)+'"(시작 '+p+') 차례: remainder를 늘리고 활성점에서 트리를 내려갑니다.',{phase:'descend', added:p});
-        var info=insertSuffix(p);
-        var capt;
-        if(p===0) capt='첫 접미사 "'+s.slice(0)+'" → 루트에서 잎 '+p+'로 간선 <b>['+0+','+n+')</b>. 잎 끝은 <b>전역 끝</b>을 공유(장치 ②: 글자 추가 때 모든 잎 자동 연장).';
-        else if(info.split) capt='기존 경로와 갈라지는 지점에서 <b>간선 분할</b> → 내부노드 '+info.mid+' 생성, 새 잎 '+p+' 부착. 접미사 링크(장치 ③)로 다음 위치 점프(루트 재탐색 X).';
-        else capt='접미사 "'+s.slice(p)+'" → 새 잎 '+p+' 추가.';
-        snap([4,5,6,7,8], capt, {phase:'extend', added:p, hot:(info.leaf!=null?info.leaf:-1), hotMid:(info.mid!=null?info.mid:-1)});
       }
       var leaves=0, inter=0; nodes.forEach(function(nd){ if(nd.id===0)return; if(nd.leaf)leaves++; else inter++; });
-      snap([9],'<b>완료!</b> 잎 '+leaves+'개(=접미사 '+n+'개) + 내부노드 '+inter+'개. 분할상환 단계당 O(1) → 전체 <b>O(n)</b>.',{phase:'done'});
+      snap([9],'<b>완료!</b> 잎 '+leaves+'개(=접미사 '+n+'개) + 내부노드 '+inter+'개. 점선은 접미사 링크입니다. 글자마다 일이 분할상환 O(1) → 전체 <b>O(n)</b>.',{phase:'done',ch:''});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H, s=f.s, T=f.tree;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
       ctx.fillText('우코넨 — "abab$" 접미사 트리 온라인 구축', W/2, H*0.085);
+      if(f.phase!=='init'){ ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.fillText((f.ch?('붙이는 글자 "'+f.ch+'"  ·  '):'')+'remainder = '+f.rem+'  ·  '+f.ap, W/2, H*0.15); }
+      var PXY={};
       var children=function(id){ var arr=[]; var ks=Object.keys(T[id].children).sort(); ks.forEach(function(k){arr.push(T[id].children[k]);}); return arr; };
       var leafX={}, leafCount=0;
       (function countLeaves(id){ var ch=children(id); if(ch.length===0){ leafX[id]=leafCount++; return; } ch.forEach(countLeaves); })(0);
@@ -13671,6 +13987,7 @@
       drawEdges(0,0);
       function drawCircle(id,depth){
         var xy=nodeXY(id,depth), x=xy[0], y=xy[1], ch=children(id), leaf=(ch.length===0);
+        PXY[id]=xy;
         var hot=(id===f.hot||id===f.hotMid);
         var col=hot?'#ffb27a':id===0?'#dfeefb':leaf?'#8fe3b5':'#7ab8ff';
         var fc=hot?'rgba(255,178,122,0.25)':id===0?'rgba(223,238,251,0.2)':leaf?'rgba(143,227,181,0.2)':'rgba(122,184,255,0.18)';
@@ -13681,9 +13998,14 @@
         ch.forEach(function(c){ drawCircle(c,depth+1); });
       }
       drawCircle(0,0);
+      // 접미사 링크(점선): 내부노드 → 한 글자 짧은 접미사의 노드
+      for(var li=1;li<T.length;li++){ var lk=T[li].link; if(lk>=0 && PXY[li] && PXY[lk]){
+        var ax=PXY[li][0], ay=PXY[li][1], bx2=PXY[lk][0], by2=PXY[lk][1], mx2=(ax+bx2)/2-28, my2=(ay+by2)/2;
+        ctx.strokeStyle='#f4a0c0'; ctx.lineWidth=1.8; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(ax,ay); ctx.quadraticCurveTo(mx2,my2,bx2,by2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle='#f4a0c0'; ctx.font='600 11px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('링크', mx2+4, my2); } }
       ctx.textBaseline='alphabetic'; ctx.textAlign='center';
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif';
-      ctx.fillText('잎 숫자 = 접미사 시작위치 · 간선 라벨 = [시작,끝) 인덱스 · 잎=초록 내부=파랑', W/2, H*0.91);
+      ctx.fillText('잎 숫자 = 접미사 시작위치 · 간선 라벨 = [시작,끝) 인덱스 · 잎=초록 내부=파랑 · 점선 = 접미사 링크', W/2, H*0.91);
       var badge=f.phase==='done'?'완료':f.phase==='descend'?'활성점에서 하강':f.phase==='extend'?'잎/분할 확장 (글자 '+(f.added)+')':'초기화';
       ctx.fillStyle=(f.phase==='done')?'#8fe3b5':'#ffb27a'; ctx.font='600 13px sans-serif';
       ctx.fillText('▶ '+badge, W/2, H*0.965); }
@@ -13736,7 +14058,7 @@
           ans:answer.slice(),mode:o.mode||''}); }
       function edgeLbl(ei){ return NM[EG[ei].u]+NM[EG[ei].v]; }
       snap([0,1],'각 간선의 <b>존재 구간</b>을 시간 세그트리에 등록: '+
-        EG.map(function(e){return NM[e.u]+NM[e.v]+'[ '+e.l+'~'+e.r+' ]';}).join(', ')+'. (삭제 대신 구간으로!)',{});
+        EG.map(function(e){return NM[e.u]+NM[e.v]+'['+e.l+','+(e.r+1)+')';}).join(', ')+'. (삭제 대신 구간으로!)',{});
       function dfs(node,tl,tr){
         var s=snapshot();
         var es=segE[node];
@@ -13821,7 +14143,7 @@
       '      low[u]=min(low[u],low[v])',
       '      if low[v] >= disc[u]:       // 단절점',
       '        popComponent(stk, u-v)',
-      '    elif disc[v]<disc[u]:         // 후방 간선',
+      '    elif disc[v]<disc[u]:         // 후진 간선',
       '      stk.push(u-v); low[u]=min(low[u],disc[v])'
     ],
     build:function(V){
@@ -13871,7 +14193,7 @@
           } else if(disc[v]<disc[u]){
             stk.push([u,v]);
             low[u]=Math.min(low[u],disc[v]);
-            snap(8,'후방 간선 '+NM[u]+'–'+NM[v]+': push, low['+NM[u]+'] = min(.., disc['+NM[v]+']='+disc[v]+') = <b>'+low[u]+'</b>.',{cur:u});
+            snap(8,'후진 간선 '+NM[u]+'–'+NM[v]+': push, low['+NM[u]+'] = min(.., disc['+NM[v]+']='+disc[v]+') = <b>'+low[u]+'</b>.',{cur:u});
           }
         }
       }
@@ -13949,11 +14271,11 @@
       function snap(line,cap,o){ var f={line:line,cap:cap,vec:vec,lo:lo,hi:hi,a:a}; if(o)for(var k in o)f[k]=o[k]; st.push(f); }
       snap(0,'배열 a=[5,2,8,3]. 머지소트 트리는 세그트리 각 노드에 <b>그 구간을 정렬한 리스트</b>를 저장합니다.',{});
       snap([1],'잎: 노드4=[5], 노드5=[2], 노드6=[8], 노드7=[3] — 각각 원소 하나짜리 정렬 리스트.',{built:[4,5,6,7]});
-      snap([3,4],'노드2 = merge([5],[2]) = <b>[2,5]</b>, 노드3 = merge([8],[3]) = <b>[3,8]</b> (머지 단계).',{built:[2,3]});
-      snap([3,4],'루트 노드1 = merge([2,5],[3,8]) = <b>[2,3,5,8]</b>. 구축 완료 O(n log n).',{built:[1]});
+      snap([2,3],'노드2 = merge([5],[2]) = <b>[2,5]</b>, 노드3 = merge([8],[3]) = <b>[3,8]</b> (머지 단계).',{built:[2,3]});
+      snap([2,3],'루트 노드1 = merge([2,5],[3,8]) = <b>[2,3,5,8]</b>. 구축 완료 O(n log n).',{built:[1]});
       // 질의: count <= X=4 in range [0,2]  (인덱스 0,1,2 = 값 5,2,8)
       var X=4, ql=0, qr=2;
-      snap(0,'질의: <b>구간 [0,2]에서 '+X+' 이하 원소 개수</b>? (실제 값은 a[0..2]=[5,2,8])',{qrange:[ql,qr],X:X});
+      snap(4,'질의: <b>구간 [0,2]에서 '+X+' 이하 원소 개수</b>? (실제 값은 a[0..2]=[5,2,8])',{qrange:[ql,qr],X:X});
       // 분해 [0,2]: 노드2[0,1] + 노드6[2,2]
       function decompose(node,l,r){
         var out=[];
@@ -13962,18 +14284,18 @@
       }
       // 직접 매핑: [0,2] = node2([0,1]) + node6([2,2])
       var nodes=[2,6];
-      snap([5,6],'구간 [0,2]을 canonical 노드로 분해 → 노드2 [0,1] + 노드6 [2,2]. (O(log n)개)',{qrange:[ql,qr],X:X,qnodes:nodes});
+      snap([5,7],'구간 [0,2]을 canonical 노드로 분해 → 노드2 [0,1] + 노드6 [2,2]. (O(log n)개)',{qrange:[ql,qr],X:X,qnodes:nodes});
       var total=0;
       var c2=ub(vec[2],X);
-      snap(7,'노드2 정렬리스트 [2,5]에서 <b>'+X+' 이하 개수</b>를 이분탐색(upperBound) → <b>'+c2+'</b>개 (값 2).',{qrange:[ql,qr],X:X,qnodes:nodes,active:2,cnt:c2,acc:total});
+      snap(6,'노드2 정렬리스트 [2,5]에서 <b>'+X+' 이하 개수</b>를 이분탐색(upperBound) → <b>'+c2+'</b>개 (값 2).',{qrange:[ql,qr],X:X,qnodes:nodes,active:2,cnt:c2,acc:total});
       total+=c2;
       var c6=ub(vec[6],X);
-      snap(7,'노드6 정렬리스트 [8]에서 '+X+' 이하 개수 → <b>'+c6+'</b>개.',{qrange:[ql,qr],X:X,qnodes:nodes,active:6,cnt:c6,acc:total});
+      snap(6,'노드6 정렬리스트 [8]에서 '+X+' 이하 개수 → <b>'+c6+'</b>개.',{qrange:[ql,qr],X:X,qnodes:nodes,active:6,cnt:c6,acc:total});
       total+=c6;
-      snap(8,'합산: '+c2+' + '+c6+' = <b>'+total+'</b>개.',{qrange:[ql,qr],X:X,qnodes:nodes,acc:total,done:true});
+      snap(7,'합산: '+c2+' + '+c6+' = <b>'+total+'</b>개.',{qrange:[ql,qr],X:X,qnodes:nodes,acc:total,done:true});
       // 검증
       var real=0; for(var i=ql;i<=qr;i++) if(a[i]<=X) real++;
-      snap(8,'<b>검증:</b> a[0..2]=[5,2,8] 중 '+X+' 이하는 {2} → '+real+'개. 트리 결과와 일치!',{qrange:[ql,qr],X:X,acc:real,done:true});
+      snap(7,'<b>검증:</b> a[0..2]=[5,2,8] 중 '+X+' 이하는 {2} → '+real+'개. 트리 결과와 일치!',{qrange:[ql,qr],X:X,acc:real,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.save();
@@ -14033,8 +14355,9 @@
       '// 목표 분수 찾기: 0/1 과 1/0 사이를',
       '// 중간값(mediant)=(a+c)/(b+d) 로 분할',
       'lo = 0/1;  hi = 1/0',
-      'while(mid != target){',
+      'while(true){',
       '  mid = (lo.p+hi.p)/(lo.q+hi.q)   // mediant',
+      '  if(mid == target) break          // 찾음',
       '  if(target < mid) hi = mid       // 왼쪽(L)',
       '  else             lo = mid       // 오른쪽(R)',
       '}'
@@ -14055,25 +14378,29 @@
         it++;
         var mp=lp+hp, mq=lq+hq;       // mediant
         var mval=mp/mq;
-        snap(4,'<b>중간값(mediant)</b> = ('+lp+'+'+hp+')/('+lq+'+'+hq+') = <b>'+mp+'/'+mq+'</b> ≈ '+r3(mval)+'. gcd=1 이라 자동 기약.',{mid:mp+'/'+mq});
+        var det=hp*lq-lp*hq, gg=(function g(a,b){return b?g(b,a%b):a;})(mp,mq);
+        snap(4,'<b>중간값(mediant)</b> = ('+lp+'+'+hp+')/('+lq+'+'+hq+') = <b>'+mp+'/'+mq+'</b> ≈ '+r3(mval)+'. 이웃 '+lp+'/'+lq+', '+hp+'/'+hq+' 은 '+hp+'·'+lq+' − '+lp+'·'+hq+' = '+det+' 이라 gcd('+mp+', '+mq+') = '+gg+' → 자동 기약.',{mid:mp+'/'+mq});
         if(mp===tp && mq===tq){
           path.push({p:mp,q:mq,val:mval,side:depth===0?'root':(tval<mval?'L':'R'),depth:depth});
-          snap(3,'<b>찾았습니다!</b> 중간값 '+mp+'/'+mq+' = 목표 3/5. 루트→여기까지의 L/R 경로가 곧 연분수 전개입니다.',{mid:mp+'/'+mq});
+          snap(5,'<b>찾았습니다!</b> 중간값 '+mp+'/'+mq+' = 목표 3/5. 루트→여기까지의 L/R 경로는 이 수의 연분수 전개와 대응합니다.',{mid:mp+'/'+mq});
           break;
         }
         if(tval<mval){
           path.push({p:mp,q:mq,val:mval,side:depth===0?'root':'cur',depth:depth, go:'L'});
-          snap(5,'3/5 ≈ '+r3(tval)+' &lt; '+r3(mval)+' → 목표는 더 작음. <b>왼쪽(L)</b>: hi ← '+mp+'/'+mq+'.',{mid:mp+'/'+mq});
+          snap(6,'3/5 ≈ '+r3(tval)+' &lt; '+r3(mval)+' → 목표는 더 작음. <b>왼쪽(L)</b>: hi ← '+mp+'/'+mq+'.',{mid:mp+'/'+mq});
           hp=mp; hq=mq;
         } else {
           path.push({p:mp,q:mq,val:mval,side:depth===0?'root':'cur',depth:depth, go:'R'});
-          snap(6,'3/5 ≈ '+r3(tval)+' ≥ '+r3(mval)+' → 목표는 더 큼. <b>오른쪽(R)</b>: lo ← '+mp+'/'+mq+'.',{mid:mp+'/'+mq});
+          snap(7,'3/5 ≈ '+r3(tval)+' ≥ '+r3(mval)+' → 목표는 더 큼. <b>오른쪽(R)</b>: lo ← '+mp+'/'+mq+'.',{mid:mp+'/'+mq});
           lp=mp; lq=mq;
         }
         depth++;
       }
       var pstr=path.map(function(n){ return n.go||'•'; }).filter(function(s){return s!=='•';}).join('');
-      snap(7,'<b>완료!</b> 3/5 까지의 경로 = <b>'+(pstr||'R')+'</b>. 모든 기약분수가 트리에 정확히 한 번 — 분수의 이진 탐색.');
+      // 3/5 의 연분수(유클리드 호제법의 몫)와 L/R 연속 길이를 실제로 계산해 대조
+      var ep=tp, eq=tq, ecf=[]; while(eq){ ecf.push(Math.floor(ep/eq)); var er=ep%eq; ep=eq; eq=er; }
+      var expect=ecf.map(function(a,i){ var len=(i===ecf.length-1)?a-1:a, ch=(i%2===0)?'R':'L', s=''; for(var z=0;z<len;z++) s+=ch; return s; }).join('');
+      snap(8,'<b>완료!</b> 3/5 까지의 경로 = <b>'+pstr+'</b>. 3/5 의 연분수는 앞 장면(연분수)처럼 호제법의 몫으로 <b>['+ecf[0]+'; '+ecf.slice(1).join(', ')+']</b>. 이 항을 R·L 번갈아 그 횟수만큼(마지막 항은 1 줄임) 펼치면 <b>'+expect+'</b> — 경로와 '+(expect===pstr?'같습니다':'다릅니다')+'. 모든 기약분수가 트리에 정확히 한 번 나옵니다.');
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var cx=W*0.5, y0=H*0.16, dy=Math.min(H*0.135,72);
@@ -14088,7 +14415,7 @@
           ctx.fillStyle='#9b99a3'; ctx.font='600 12px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
           ctx.fillText(n_dir(P,i), (prevx+nx)/2 + (n_dir(P,i)==='L'?-10:10), (prevy+ny)/2); }
         var isLast=(i===P.length-1);
-        var found = isLast && f.line===3;
+        var found = isLast && f.line===5;
         var col=found?'#8fe3b5':isLast?'#ffb27a':'#7ab8ff';
         var fc=found?'rgba(143,227,181,0.22)':isLast?'rgba(255,178,122,0.22)':'rgba(122,184,255,0.13)';
         ctx.fillStyle=fc; ctx.strokeStyle=col; ctx.lineWidth=2.2;
@@ -14114,12 +14441,12 @@
       'smawk(rows, cols):',
       '  cols = REDUCE(rows, cols)   // 죽은 열 제거',
       '  if |rows|==1: argmin 직접',
-      '  smawk(oddRows, cols)        // 홀수 행만 재귀',
-      '  // 짝수 행 보간:',
-      '  for even row r:',
-      '    lo = argmin(r-1)          // 위 홀수 행',
-      '    hi = argmin(r+1)          // 아래 홀수 행',
-      '    argmin(r) = min in [lo,hi] // 좁은 구간'
+      '  smawk(홀수 번째 행들, cols)   // 1·3·…번째 행만 재귀',
+      '  // 짝수 번째 행 보간:',
+      '  for 짝수 번째 행 r:',
+      '    lo = argmin(r-1)          // 바로 위 행',
+      '    hi = argmin(r+1)          // 바로 아래 행',
+      '    argmin(r) = min in [lo,hi] // 살아남은 열 안에서'
     ],
     build:function(V){ var st=[];
       // 완전단조 행렬 (행 argmin 단조 증가). 4x5.
@@ -14142,14 +14469,14 @@
       var rowsForReduce=[0,1,2,3];
       snap(1,'<b>REDUCE</b>: 어느 행에서도 최소가 못 되는 "죽은 열"을 스택으로 골라냅니다.',{reduceStack:[]});
       for(var c=0;c<Cn;c++){
-        snap(1,'열 '+c+' 검토. 스택 top과 비교해 진 열을 버립니다.',{reduceStack:stack.slice(),rc:c});
+        snap(1,'열 '+c+' 검토: 스택 맨 위 열과 같은 행에서 값을 견줘, 진 열을 버립니다.',{reduceStack:stack.slice(),rc:c});
         while(stack.length>0){
           var k=stack.length-1; var top=stack[k];
           // 비교 행 = k번째 (스택 크기-1). M[k][top] vs M[k][c]
           if(k<R && Mx[k][top] > Mx[k][c]){
             snap(1,'행 '+k+'에서 열 '+top+'('+Mx[k][top]+') &gt; 열 '+c+'('+Mx[k][c]+') → 열 '+top+'는 죽음, pop.',{reduceStack:stack.slice(),rc:c,dead:top});
             stack.pop();
-          } else break;
+          } else { snap(1,'행 '+k+'에서 열 '+top+'('+Mx[k][top]+') ≤ 열 '+c+'('+Mx[k][c]+') → 열 '+top+'는 아직 살아 있음.',{reduceStack:stack.slice(),rc:c}); break; }
         }
         if(stack.length<R){ stack.push(c); }
         else { snap(1,'스택이 행 수만큼 찼고 마지막 열은 이길 수 없음 → 열 '+c+' 버림.',{reduceStack:stack.slice(),rc:c,dead:c}); }
@@ -14159,7 +14486,7 @@
       // 여기선 단순화: 행 0,2 직접 계산(살아남은 열 안에서)
       var am=[-1,-1,-1,-1];
       var oddRows=[0,2];
-      snap(3,'<b>홀수 행만 재귀</b>: 행 0,2의 최솟값을 살아남은 열에서 구합니다.',{reduceStack:stack.slice(),survive:stack.slice(),oddRows:oddRows});
+      snap(3,'<b>홀수 번째 행만 재귀</b>: 1번째·3번째 행(화면의 행 0, 2)의 최솟값을 살아남은 열에서 구합니다.',{reduceStack:stack.slice(),survive:stack.slice(),oddRows:oddRows});
       oddRows.forEach(function(r){
         var bestC=stack[0], bestV=Mx[r][stack[0]];
         for(var s=1;s<stack.length;s++){ if(Mx[r][stack[s]]<bestV){ bestV=Mx[r][stack[s]]; bestC=stack[s]; } }
@@ -14167,15 +14494,15 @@
         snap(3,'행 '+r+': 최솟값 '+bestV+' (열 '+bestC+'). argmin['+r+']='+bestC+'.',{reduceStack:stack.slice(),survive:stack.slice(),argmin:am.slice(),hr:r});
       });
       // 짝수 행(1,3) 보간: 이웃 홀수 행 argmin 사이만 탐색
-      snap(4,'<b>짝수 행 보간</b>: 행 1,3의 최솟값은 위·아래 홀수 행 argmin 사이에만 있습니다.',{argmin:am.slice()});
+      snap(4,'<b>짝수 번째 행 보간</b>: 2번째·4번째 행(화면의 행 1, 3)의 최솟값은 바로 위·아래 행의 argmin 사이에만 있습니다.',{argmin:am.slice()});
       // 행1: 사이 [am[0], am[2]]
       [[1,0,2],[3,2,3]].forEach(function(t){
         var r=t[0], up=t[1], dn=t[2];
-        var lo=am[up], hi=(am[dn]>=0?am[dn]:Cn-1);
-        if(dn>=R || am[dn]<0) hi=Cn-1;
-        snap([6,7,8],'행 '+r+': 위 argmin='+lo+', 아래 argmin='+(am[dn]>=0?am[dn]:'(끝)')+' → 열 ['+lo+','+hi+'] 만 탐색.',{argmin:am.slice(),hr:r,lo:lo,hi:hi});
+        var lastS=stack[stack.length-1];
+        var lo=am[up], hi=(am[dn]>=0?am[dn]:lastS);
+        snap([6,7,8],'행 '+r+': 바로 위 행 argmin='+lo+', 바로 아래 '+(am[dn]>=0?'행 argmin='+am[dn]:'행이 없어 살아남은 마지막 열 '+lastS)+' → 살아남은 열 중 ['+lo+','+hi+'] 만 탐색.',{argmin:am.slice(),hr:r,lo:lo,hi:hi});
         var bestC=lo, bestV=Mx[r][lo];
-        for(var c2=lo;c2<=hi;c2++){ if(Mx[r][c2]<bestV){ bestV=Mx[r][c2]; bestC=c2; } }
+        for(var c2=lo;c2<=hi;c2++){ if(stack.indexOf(c2)<0) continue; if(Mx[r][c2]<bestV){ bestV=Mx[r][c2]; bestC=c2; } }
         am[r]=bestC;
         snap(8,'행 '+r+': 좁은 구간 최솟값 '+bestV+' (열 '+bestC+'). argmin['+r+']='+bestC+'.',{argmin:am.slice(),hr:r,lo:lo,hi:hi});
       });
@@ -14233,40 +14560,45 @@
 
   { id:'algo_br_dinkelbach', branchOf:'algo8_01',
     code:[
-      'DINKELBACH(items):              // max (Σa)/(Σb)',
+      'DINKELBACH(items, k):           // 정확히 k개를 골라 max (Σa)/(Σb)',
       '  λ ← 0',
       '  repeat:',
-      '    S ← { i : a[i] − λ·b[i] > 0 }   // g(λ) 최대화',
+      '    S ← a[i] − λ·b[i] 가 큰 k개   // g(λ) 최대화 (그리디로 정렬해 고름)',
       '    g ← Σ_{i∈S}(a[i] − λ·b[i])',
-      '    if |g| < ε: break',
-      '    λ ← (Σ_{i∈S} a[i]) / (Σ_{i∈S} b[i])   // 비율로 갱신',
+      '    if g ≈ 0: break               // 더 올릴 비율이 없음',
+      '    λ ← (Σ_{i∈S} a[i]) / (Σ_{i∈S} b[i])   // 지금 고른 집합의 비율로 갱신',
       '  return λ                        // 최적 비율 λ*'
     ],
     build:function(V){
-      var items=[{a:9,b:4},{a:7,b:3},{a:5,b:5},{a:8,b:2},{a:3,b:6}];
+      var items=[{a:6,b:5},{a:5,b:4},{a:7,b:1},{a:3,b:1},{a:2,b:1}], K=2;
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,items:items}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      function solve(lam){ var S=[],ga=0,gb=0,g=0; for(var i=0;i<items.length;i++){ var v=items[i].a-lam*items[i].b; if(v>1e-9){ S.push(i); ga+=items[i].a; gb+=items[i].b; g+=v; } } return {S:S,ga:ga,gb:gb,g:g}; }
-      snap([0,1],'비율 <b>(Σa)/(Σb)</b> 최대화. 분모가 변수라 어려우므로 <b>g(λ)=max Σ(a−λ·b)</b>로 바꿉니다. λ를 0에서 시작합니다.',{lam:0,S:[],g:null,hist:[0]});
+      // 정확히 K개 중 g(λ)=Σ(a−λb) 최대인 집합: a−λb 큰 순으로 K개
+      function solve(lam){ var idx=items.map(function(it,i){return i;}).sort(function(p,q){ return (items[q].a-lam*items[q].b)-(items[p].a-lam*items[p].b)||p-q; });
+        var S=idx.slice(0,K).sort(function(p,q){return p-q;}), ga=0,gb=0,g=0; S.forEach(function(i){ ga+=items[i].a; gb+=items[i].b; g+=items[i].a-lam*items[i].b; }); return {S:S,ga:ga,gb:gb,g:g}; }
+      // 참값: K개 부분집합을 전부 열거해 얻은 최대 비율(반복 결과와 대조)
+      var bestR=0; (function en(s,c,ga,gb){ if(c===K){ if(ga/gb>bestR) bestR=ga/gb; return; } for(var i=s;i<items.length;i++) en(i+1,c+1,ga+items[i].a,gb+items[i].b); })(0,0,0,0);
+      var hiL=Math.ceil(bestR)+1;
+      snap([0,1],'항목 '+items.length+'개 중 <b>정확히 '+K+'개</b>를 골라 비율 <b>(Σa)/(Σb)</b>를 최대로. 분모에도 고른 항목이 들어가 한 항목씩 점수를 매길 수 없습니다. <b>g(λ)=max Σ(a−λ·b)</b>로 바꿔 풉니다. λ=0 에서 시작.',{lam:0,S:[],g:null,hist:[0],hiL:hiL});
       var lam=0, hist=[0], iter=0;
-      while(iter<6){
+      while(iter<8){
         var r=solve(lam);
-        snap(3,'반복 '+(iter+1)+': 각 항목의 <b>a−λ·b</b>가 양수인 것만 고릅니다 (g(λ) 최대화). λ='+lam.toFixed(3)+'.',{lam:lam,S:r.S.slice(),g:null,gline:r.g,hist:hist.slice()});
-        snap(4,'선택집합 합: <b>g(λ)='+r.g.toFixed(2)+'</b>  (Σa='+r.ga+', Σb='+r.gb+'). g가 0보다 크면 비율이 더 커질 수 있다는 신호입니다.',{lam:lam,S:r.S.slice(),g:r.g,gline:r.g,hist:hist.slice(),ga:r.ga,gb:r.gb});
-        if(Math.abs(r.g)<0.02){
-          snap([5,7],'<b>|g(λ)|≈0 → 수렴!</b> 최적 비율 <b>λ* = '+lam.toFixed(3)+'</b>. 분모를 뺄셈으로 바꿔 비율 문제를 풀었습니다.',{lam:lam,S:r.S.slice(),g:r.g,done:true,hist:hist.slice()});
+        snap(3,'반복 '+(iter+1)+': 각 항목의 <b>a−λ·b</b>가 큰 '+K+'개를 고릅니다 (λ='+lam.toFixed(3)+').',{lam:lam,S:r.S.slice(),g:null,gline:r.g,hist:hist.slice(),hiL:hiL});
+        snap(4,'선택집합 합: <b>g(λ)='+r.g.toFixed(2)+'</b>  (Σa='+r.ga+', Σb='+r.gb+', 비율 '+(r.ga/r.gb).toFixed(3)+'). 고른 집합의 비율이 λ='+lam.toFixed(3)+'보다 크면 g>0 입니다.',{lam:lam,S:r.S.slice(),g:r.g,gline:r.g,hist:hist.slice(),ga:r.ga,gb:r.gb,hiL:hiL});
+        if(Math.abs(r.g)<1e-9){
+          snap([5,7],'<b>g(λ)=0 → 수렴!</b> 최적 비율 <b>λ* = '+lam.toFixed(3)+'</b> (모든 '+K+'개 조합을 열거한 최대 비율도 '+bestR.toFixed(3)+'). 분모를 뺄셈으로 바꿔 비율 문제를 풀었습니다.',{lam:lam,S:r.S.slice(),g:r.g,done:true,hist:hist.slice(),hiL:hiL});
           break;
         }
         var nl=r.ga/r.gb;
-        snap(6,'아직 g>0 → 현재 해의 비율로 <b>λ ← '+r.ga+'/'+r.gb+' = '+nl.toFixed(3)+'</b> 갱신. g는 λ에 단조 감소하므로 다음엔 더 작아집니다.',{lam:lam,S:r.S.slice(),g:r.g,newlam:nl,hist:hist.slice(),ga:r.ga,gb:r.gb});
+        snap(6,'g>0 → 고른 집합의 비율로 <b>λ ← '+r.ga+'/'+r.gb+' = '+nl.toFixed(3)+'</b> 갱신. λ가 커졌으니 이제는 b가 작은 항목이 유리해져 선택이 바뀔 수 있습니다.',{lam:lam,S:r.S.slice(),g:r.g,newlam:nl,hist:hist.slice(),ga:r.ga,gb:r.gb,hiL:hiL});
         lam=nl; hist.push(lam); iter++;
       }
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,IT=f.items;
       ctx.textBaseline='alphabetic';
       // 항목 막대: a, b, a-λb
-      var x0=W*0.10, colw=Math.min(78,(W*0.46)/IT.length), y0=H*0.20, bh=Math.min(130,H*0.30);
-      ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('항목별  a−λ·b  (양수=선택)', x0, y0-14);
+      var x0=W*0.10, colw=Math.min(78,(W*0.46)/IT.length), y0=H*0.24, bh=Math.min(130,H*0.26);
+      ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('항목별  a−λ·b  (초록 = 고른 항목)', x0, y0-14);
       var lam=f.lam;
       for(var i=0;i<IT.length;i++){
         var v=IT[i].a-lam*IT[i].b, sel=f.S&&f.S.indexOf(i)>=0;
@@ -14275,20 +14607,20 @@
         var hgt=v*scale, col=sel?'#8fe3b5':(v>0?'#ffb27a':'#9b99a3');
         ctx.fillStyle=sel?'rgba(143,227,181,0.28)':(v>0?'rgba(255,178,122,0.22)':'rgba(155,153,163,0.12)');
         ctx.strokeStyle=col; ctx.lineWidth=2;
-        var top=v>0?base-hgt:base, hh=Math.abs(hgt);
+        var hh=Math.min(Math.abs(hgt), v>0?bh:bh*0.34), top=v>0?base-hh:base;
         ctx.fillRect(cx,top,colw-12,hh); ctx.strokeRect(cx,top,colw-12,hh);
         // zero line
         ctx.strokeStyle='rgba(255,255,255,0.20)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(cx-2,base); ctx.lineTo(cx+colw-8,base); ctx.stroke();
         ctx.fillStyle=col; ctx.font='600 12px sans-serif'; ctx.textAlign='center';
         ctx.fillText(v.toFixed(1), cx+(colw-12)/2, v>0?top-5:base+hh+14);
-        ctx.fillStyle='#7ab8ff'; ctx.font='12px sans-serif'; ctx.fillText('a'+IT[i].a+' b'+IT[i].b, cx+(colw-12)/2, base+bh*0.42);
+        ctx.fillStyle='#7ab8ff'; ctx.font='12px sans-serif'; ctx.fillText('a'+IT[i].a+' b'+IT[i].b, cx+(colw-12)/2, base+bh*0.34+34);
       }
       // λ 수직선 (오른쪽)
-      var nx0=W*0.62, nx1=W*0.92, ny=H*0.30, lo=0, hi=2.6;
+      var nx0=W*0.62, nx1=W*0.92, ny=H*0.30, lo=0, hi=f.hiL||5;
       function NX(l){ return nx0+(nx1-nx0)*(l-lo)/(hi-lo); }
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(nx0,ny); ctx.lineTo(nx1,ny); ctx.stroke();
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('λ 수렴', (nx0+nx1)/2, ny-26);
-      for(var t=0;t<=2.5;t+=0.5){ var tx=NX(t); ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.beginPath(); ctx.moveTo(tx,ny-5); ctx.lineTo(tx,ny+5); ctx.stroke(); ctx.fillStyle='#6f6e7a'; ctx.font='12px sans-serif'; ctx.fillText(t.toFixed(1),tx,ny+18); }
+      for(var t=0;t<=hi;t+=1){ var tx=NX(t); ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.beginPath(); ctx.moveTo(tx,ny-5); ctx.lineTo(tx,ny+5); ctx.stroke(); ctx.fillStyle='#6f6e7a'; ctx.font='12px sans-serif'; ctx.fillText(t.toFixed(1),tx,ny+18); }
       // history dots
       if(f.hist){ for(var h=0;h<f.hist.length;h++){ var hx=NX(f.hist[h]); ctx.fillStyle='rgba(122,184,255,0.5)'; ctx.beginPath(); ctx.arc(hx,ny,4,0,7); ctx.fill(); } }
       // current λ
@@ -14300,10 +14632,10 @@
         ctx.fillStyle='#ffb27a'; ctx.fillText('→ '+f.newlam.toFixed(3), nlx, ny-22); }
       // g(λ) 표시
       if(f.g!=null){ ctx.textAlign='left'; ctx.font='600 14px sans-serif';
-        ctx.fillStyle=Math.abs(f.g)<0.02?'#8fe3b5':'#ffb27a';
+        ctx.fillStyle=Math.abs(f.g)<1e-9?'#8fe3b5':'#ffb27a';
         ctx.fillText('g(λ) = '+f.g.toFixed(2), nx0, ny+H*0.22);
         ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
-        ctx.fillText(Math.abs(f.g)<0.02?'g≈0 → 최적 λ* 도달':'g>0 → 비율 더 키울 여지', nx0, ny+H*0.22+18); }
+        ctx.fillText(Math.abs(f.g)<1e-9?'g=0 → 최적 λ* 도달':'g>0 → 비율 더 키울 여지', nx0, ny+H*0.22+18); }
     }
   },
 
@@ -14338,6 +14670,7 @@
       // union-find (anc = 묶음의 LCA 후보 대표)
       var parU=[]; for(var i=0;i<n;i++) parU[i]=i;
       function find(x){ while(parU[x]!==x){ parU[x]=parU[parU[x]]; x=parU[x]; } return x; }
+      var szU=[]; for(i=0;i<n;i++) szU[i]=1;   // union by size: 작은 묶음을 큰 묶음 아래로
       var anc=[]; for(i=0;i<n;i++) anc[i]=i;
       var visited=[]; for(i=0;i<n;i++) visited[i]=false;
       var st=[];
@@ -14352,8 +14685,10 @@
           snap(3,NM[u]+'의 자식 <b>'+NM[v]+'</b> 서브트리로 재귀합니다.', {cur:u, descend:v});
           dfs(v);
           // unite v into u
-          var ru=find(u), rv=find(v); parU[rv]=ru; anc[find(u)]=u;
-          snap(4,'서브트리 '+NM[v]+' 처리 완료 → <b>'+NM[v]+'를 '+NM[u]+'로 union</b>(접어 올림). anc[대표]='+NM[u]+'.', {cur:u, united:v});
+          var ru=find(u), rv=find(v); if(szU[ru]<szU[rv]){ var tt=ru; ru=rv; rv=tt; }
+          parU[rv]=ru; szU[ru]+=szU[rv];
+          var rep=find(u); anc[rep]=u;
+          snap(4,'서브트리 '+NM[v]+' 처리 완료 → <b>'+NM[v]+'를 '+NM[u]+'로 union</b>(작은 묶음을 큰 묶음 아래로 접어 올림). '+(rep!==u?'묶음의 대표가 '+NM[rep]+' 로 정해져 u='+NM[u]+' 와 다르므로, <b>anc['+NM[rep]+']='+NM[u]+'</b> 로 고쳐 두어야 합니다 — 이 줄(anc[find(u)]=u)이 없으면 find 결과가 '+NM[u]+' 를 가리키지 못합니다.':'대표가 '+NM[rep]+' 그대로이고 anc['+NM[rep]+']='+NM[u]+'.'), {cur:u, united:v});
         }
         visited[u]=true;
         snap(5,'<b>'+NM[u]+' 방문 완료</b>로 표시. 이제 '+NM[u]+'가 얽힌 질의를 검사합니다.', {cur:u, justVisited:u});
@@ -14407,6 +14742,10 @@
         ctx.font=(hot?'700 ':'600 ')+'12px monospace';
         ctx.fillText('('+NM[q[0]]+','+NM[q[1]]+') = '+(resolved?NM[ans]:'?'), qx, qy+16+qi*20);
       }
+      // 묶음 대표와 anc 표 (union 방향이 바뀌어도 anc 가 LCA 후보를 쥐고 있음)
+      var rs=[]; for(i=0;i<n;i++){ if(f.parU[i]===i && f.visited[i]) rs.push(NM[i]+'→'+NM[f.anc[i]]); }
+      ctx.fillStyle='#cfe0ff'; ctx.font='12px monospace'; ctx.textAlign='center';
+      ctx.fillText('묶음 대표→anc[대표] : '+(rs.join('   ')||'(없음)'), W/2, H*0.91);
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='center';
       ctx.fillText('주황 = DFS 현재 · 분홍 = 짝 q · 초록 = 확정 LCA · 초록 굵은선 = union으로 접힌 묶음 · 회색 = 미방문', W/2, H*0.97); }
   },
@@ -14465,7 +14804,7 @@
       // recover
       var real=dd.map(function(x,i){ return x>=INF?INF:(x-h[0]+h[i]); });
       snap(4,'<b>복원</b> d(A,v)=d′−h[A]+h[v]: 실제 최단거리 = ['+real.map(function(x){return x>=INF?'∞':x;}).join(', ')+']. 음수 간선 정확 처리!', {w2:w2arr,src:0,dist:dd.slice()});
-      snap(4,'<b>완료!</b> 정점마다 한 번씩 다익스트라 → 전쌍 최단경로. 전체 O(VE+V²log V), 희소 그래프에서 플로이드-워셜보다 빠름.', {dist:dd.slice(),src:0});
+      snap(4,'<b>완료!</b> 정점마다 한 번씩 다익스트라 → 전쌍 최단경로. 전체 O(VE + V·E log V)(이진 힙 기준, 피보나치 힙 다익스트라를 쓰면 O(VE + V²log V)), 희소 그래프에서 플로이드-워셜보다 빠름.', {dist:dd.slice(),src:0});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D'], INF=1e9;
@@ -14615,11 +14954,13 @@
       '    if basis[b] == 0:',
       '      basis[b] ← x; return // 새 기저 추가',
       '    x ← x XOR basis[b]     // 최상위 비트 소거',
-      '  // x == 0 → 기존 기저로 표현 가능(추가 안 함)'
+      '  // x == 0 → 기존 기저로 표현 가능(추가 안 함)',
+      'MAX_XOR():  r ← 0',
+      '  for b = 상위비트 .. 0:   r ← max(r, r XOR basis[b])   // 큰 쪽을 택함'
     ],
     build:function(V){
       var BITS=4;            // 0..15
-      var nums=[6,11,5,3,9];  // 6=0110, 11=1011, 5=0101, 3=0011, 9=1001
+      var nums=[6,11,5,3,13]; // 6=0110, 11=1011, 5=0101, 3=0011, 13=1101
       var basis=[0,0,0,0];    // basis[b]
       function hi(x){ for(var b=BITS-1;b>=0;b--) if(x>>b&1) return b; return -1; }
       function bin(x){ var s=''; for(var b=BITS-1;b>=0;b--) s+=(x>>b&1); return s; }
@@ -14628,11 +14969,11 @@
         basis:basis.slice(),cur:(o.cur==null?-1:o.cur),orig:(o.orig==null?-1:o.orig),
         bit:(o.bit==null?-1:o.bit),inserted:(o.inserted==null?-1:o.inserted),
         reduced:o.reduced||false,redundant:o.redundant||false,count:o.count||0,done:o.done||false}); }
-      snap([0],'수 [6,11,5,3,9] 를 차례로 <b>XOR 선형 기저</b>에 넣습니다. basis[b]=선두 비트가 b인 기저.',{count:0});
+      snap([0],'수 ['+nums.join(',')+'] 를 차례로 <b>XOR 선형 기저</b>에 넣습니다. basis[b]=선두 비트가 b인 기저.',{count:0});
       var cnt=0;
       for(var t=0;t<nums.length;t++){
         var x=nums[t], orig=nums[t];
-        snap([1],'<b>'+orig+'</b> ('+bin(orig)+') 삽입 시도. 최상위 비트부터 내려갑니다.',{cur:x,orig:orig});
+        snap([1,2],'<b>'+orig+'</b> ('+bin(orig)+') 삽입 시도. 최상위 비트부터 내려가며 꺼진 비트는 건너뜁니다.',{cur:x,orig:orig});
         var inserted=-1, redundant=false;
         for(var b=BITS-1;b>=0;b--){
           if(!(x>>b&1)) continue;
@@ -14643,7 +14984,7 @@
             break;
           } else {
             var before=x; x=x^basis[b];
-            snap([5],'비트 '+b+' 가 켜져 있고 basis['+b+']='+basis[b]+' 존재 → x = '+before+' XOR '+basis[b]+' = <b>'+x+'</b> ('+bin(x)+'). 최상위 비트 소거.',
+            snap([2,5],'비트 '+b+' 가 켜져 있고 basis['+b+']='+basis[b]+' 존재 → x = '+before+' XOR '+basis[b]+' = <b>'+x+'</b> ('+bin(x)+'). 최상위 비트 소거.',
               {cur:x,orig:orig,bit:b,reduced:true,count:cnt});
           }
         }
@@ -14653,7 +14994,23 @@
         }
       }
       var span=Math.pow(2,cnt);
-      snap([0],'<b>완료!</b> 기저 크기 k='+cnt+' → 부분집합 XOR 로 만들 수 있는 값은 정확히 <b>2^'+cnt+' = '+span+'개</b>입니다.',{count:cnt,done:true});
+      // 기저의 모든 부분집합 XOR 로 만들 수 있는 값
+      var vals=[0]; for(var bb=0;bb<BITS;bb++){ if(basis[bb]){ var cur2=vals.slice(); cur2.forEach(function(v){ vals.push(v^basis[bb]); }); } }
+      vals.sort(function(a,b){return a-b;});
+      snap([0],'<b>완료!</b> 기저 크기 k='+cnt+' → 부분집합 XOR 로 만들 수 있는 값은 정확히 <b>2^'+cnt+' = '+span+'개</b>입니다. 4비트로 쓸 수 있는 16가지 중 '+span+'가지만 만들어집니다: '+vals.join(', ')+'.',{count:cnt,done:true,span:vals});
+      // 기저 밖의 값 하나: 소거하면 0 이 안 된다
+      var tv=1, tx=tv; for(var b3=BITS-1;b3>=0;b3--){ if((tx>>b3&1) && basis[b3]) tx^=basis[b3]; }
+      snap([0],'<b>못 만드는 값</b>: 예를 들어 <b>'+tv+'</b>('+bin(tv)+')을 기저로 소거해 보면 남는 값이 '+tx+' 이라 0 이 되지 않습니다. 즉 '+tv+' 은 기저로 표현되지 않으므로 이 다섯 수의 어떤 부분집합 XOR 로도 만들 수 없습니다(2^5 = 32가지 부분집합을 모두 XOR 해 봐도 같습니다: '+(function(){ var set={}; for(var m=0;m<(1<<nums.length);m++){ var xx=0; for(var q=0;q<nums.length;q++) if(m>>q&1) xx^=nums[q]; set[xx]=1; } var okAll=vals.every(function(v){return set[v];})&&Object.keys(set).length===vals.length; return okAll?'일치':'불일치'; })()+').',{count:cnt,done:true,span:vals,msg:tv+' 은 소거 후 '+tx+' 이 남음 → 만들 수 없는 값'});
+      // 최대 XOR 질의: 큰 비트부터 "XOR 하면 커질 때만" 적용
+      var r=0;
+      snap([6,7],'<b>최대 XOR</b> 질의: r=0 에서 시작해 큰 비트의 기저부터 "XOR 해서 r 이 커지면 적용"합니다.',{count:cnt,done:true,span:vals,msg:'r = 0'});
+      for(var b4=BITS-1;b4>=0;b4--){
+        if(!basis[b4]) continue;
+        var cand=r^basis[b4];
+        if(cand>r){ snap(7,'비트 '+b4+': r XOR basis['+b4+'] = '+r+' XOR '+basis[b4]+' = '+cand+' > '+r+' → <b>r = '+cand+'</b>.',{count:cnt,done:true,span:vals,msg:'r = '+cand}); r=cand; }
+        else { snap(7,'비트 '+b4+': r XOR basis['+b4+'] = '+cand+' 은 r='+r+' 보다 작으니 적용하지 않습니다.',{count:cnt,done:true,span:vals,msg:'r = '+r}); }
+      }
+      snap(7,'<b>최대 XOR = '+r+'</b>. 이 값은 만들 수 있는 값 목록의 가장 큰 값('+vals[vals.length-1]+')과 '+(r===vals[vals.length-1]?'같습니다':'다릅니다')+'. 기저가 있으면 "부분집합 중 XOR 이 최대인 것"을 비트 수 B 번만에 답합니다.',{count:cnt,done:true,span:vals,msg:'최대 XOR = '+r});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,BITS=f.BITS;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -14679,7 +15036,7 @@
         ctx.fillText('= '+f.cur, sx+BITS*bw+6, sy+20);
       }
       // 기저 배열 (비트 인덱스별)
-      var ty0=H*0.46, rh=Math.min(44,H*0.10), lx=W*0.18;
+      var ty0=H*0.44, rh=Math.min(36,H*0.07), lx=W*0.18;
       ctx.textAlign='left'; ctx.fillStyle='#9b99a3'; ctx.font='600 13px sans-serif'; ctx.textBaseline='alphabetic';
       ctx.fillText('선형 기저 (비트 자리별)', lx, ty0-12);
       for(b=BITS-1;b>=0;b--){
@@ -14700,12 +15057,16 @@
       }
       // 상태
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+      if(f.span){ ctx.fillStyle='#9bbff0'; ctx.font='13px monospace';
+        ctx.fillText('만들 수 있는 값: '+f.span.join(', '), W/2, H*0.83); }
       if(f.redundant){ ctx.fillStyle='#f4a0c0'; ctx.font='600 14px sans-serif';
-        ctx.fillText('중복 — 기존 기저로 표현 가능 (추가 안 함)', W/2, H*0.90); }
+        ctx.fillText('중복 — 기존 기저로 표현 가능 (추가 안 함)', W/2, H*0.93); }
+      else if(f.msg){ ctx.fillStyle='#ffb27a'; ctx.font='600 15px sans-serif';
+        ctx.fillText(f.msg, W/2, H*0.93); }
       else if(f.done){ ctx.fillStyle='#8fe3b5'; ctx.font='600 16px sans-serif';
-        ctx.fillText('기저 크기 k = '+f.count+'  →  만들 수 있는 값 2^'+f.count+' = '+Math.pow(2,f.count)+'개', W/2, H*0.90); }
+        ctx.fillText('기저 크기 k = '+f.count+'  →  만들 수 있는 값 2^'+f.count+' = '+Math.pow(2,f.count)+'개', W/2, H*0.93); }
       else { ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
-        ctx.fillText('현재 기저 크기 = '+f.count, W/2, H*0.90); }
+        ctx.fillText('현재 기저 크기 = '+f.count, W/2, H*0.93); }
     }
   },
 
@@ -14727,6 +15088,9 @@
       // 여자 선호 (인덱스 = 남자번호, 앞이 더 선호)
       var wpref=[[2,0,1],[0,1,2],[0,1,2]];
       function wrank(w,m){ return wpref[w].indexOf(m); } // 작을수록 선호
+      function mrank(m,w){ return mpref[m].indexOf(w); }
+      var pm=mpref.map(function(a,i){ return 'm'+i+'['+a.map(function(x){return 'w'+x;}).join('>')+']'; }).join('  ');
+      var pw=wpref.map(function(a,i){ return 'w'+i+'['+a.map(function(x){return 'm'+x;}).join('>')+']'; }).join('  ');
       var next=[0,0,0];          // 각 남자가 다음 청혼할 선호 인덱스
       var matchW=[-1,-1,-1];     // 여자 -> 현재 약혼 남자
       var matchM=[-1,-1,-1];     // 남자 -> 약혼 여자
@@ -14734,7 +15098,7 @@
       var st=[];
       function snap(line,cap,extra){
         var f={line:line,cap:cap,matchW:matchW.slice(),matchM:matchM.slice(),
-          propM:-1,propW:-1,result:''};
+          propM:-1,propW:-1,result:'',pm:pm,pw:pw};
         if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       snap(0,'남자 3명이 모두 <b>자유 상태</b>로 시작. 각자 선호 순으로 청혼합니다.', {});
       var guard=0;
@@ -14759,7 +15123,14 @@
           }
         }
       }
-      snap(0,'<b>완료!</b> 자유 남자가 없어 종료 — 안정 매칭 '+M.map(function(mm,ii){return mm+'–'+W[matchM[ii]];}).join(', ')+'. 불안정 쌍 0, O(n²).', {});
+      var pairsTxt=M.map(function(mm,ii){return mm+'–'+W[matchM[ii]];}).join(', ');
+      snap(0,'자유 남자가 없어 청혼이 끝났습니다 — 매칭 '+pairsTxt+'. 이제 정말 안정인지, 짝이 아닌 모든 쌍 (m,w)를 하나씩 검사합니다.', {});
+      var blocking=[];
+      for(var bm=0;bm<3;bm++) for(var bw=0;bw<3;bw++){
+        if(matchM[bm]===bw) continue;
+        if(mrank(bm,bw)<mrank(bm,matchM[bm]) && wrank(bw,bm)<wrank(bw,matchW[bw])) blocking.push(M[bm]+'–'+W[bw]);
+      }
+      snap(0,'검사 규칙: m이 지금 짝보다 w를 더 좋아하고 <b>동시에</b> w도 지금 짝보다 m을 더 좋아하면 둘이 이탈하는 불안정 쌍입니다. 짝이 아닌 6쌍을 모두 확인한 결과 불안정 쌍 = <b>'+blocking.length+'</b>개'+(blocking.length?' ('+blocking.join(', ')+')':'')+' → '+(blocking.length?'불안정':'<b>안정 매칭</b>')+'. 청혼 횟수 총 '+(guard-1)+'회(≤ n² = 9), O(n²).', {});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var M=['m0','m1','m2'], WM=['w0','w1','w2'];
@@ -14789,10 +15160,11 @@
         AV.node(V,q[0],q[1],WM[i],{r:22,fs:14,fill:fill2,stroke:stroke2});
         if(tgt) ctx.restore(); }
       ctx.textAlign='center'; ctx.font='12px sans-serif'; ctx.textBaseline='alphabetic';
-      ctx.fillStyle='#9b99a3';
-      ctx.fillText('주황 점선=청혼  ·  초록 실선=약혼  ·  분홍=거절', W/2, H*0.92);
       ctx.fillStyle='#7ab8ff';
-      ctx.fillText('남자선호 m0[w0>w1>w2] m1[w1>w0>w2] m2[w0>..]  ·  여자선호 w0[m2>m0>m1] w1[m0>m1>m2]', W/2, H*0.965); }
+      ctx.fillText('남자 선호  '+f.pm, W/2, H*0.875);
+      ctx.fillText('여자 선호  '+f.pw, W/2, H*0.925);
+      ctx.fillStyle='#9b99a3';
+      ctx.fillText('주황 점선=청혼  ·  초록 실선=약혼  ·  분홍=거절', W/2, H*0.975); }
   },
 
   { id:'algo_br_boyermoore', branchOf:'algo4_01',
@@ -14808,12 +15180,14 @@
       'return cand               // 과반이면 살아남음'
     ],
     build:function(V){
-      var a=[3,3,4,2,3,3,2,3,3], n=a.length, st=[];
+      var a, n, st=[];
       var cand=null, cnt=0;
       function snap(line,cap,i,act){
         st.push({line:line,cap:cap,a:a,n:n,i:(i==null?-1:i),
           cand:cand,cnt:cnt,act:act||''}); }
-      snap(0,'<b>보이어-무어 다수결</b>: 과반(>n/2) 원소를 후보 하나·카운터 하나로 찾습니다. cand=?, cnt=0.',-1,'init');
+      function run(arr,intro,finMsg){
+        a=arr; n=a.length; cand=null; cnt=0;
+      snap(0,intro,-1,'init');
       for(var i=0;i<n;i++){
         var x=a[i];
         if(cnt===0){
@@ -14827,10 +15201,14 @@
           snap([6,7],'a['+i+']='+x+' ≠ 후보('+cand+') → <b>짝소거</b>(서로 다른 둘 상쇄), cnt 감소하여 '+cnt+'.',i,'dec');
         }
       }
-      snap(8,'끝까지 살아남은 후보 cand=<b>'+cand+'</b>. 짝소거를 다 해도 과반은 양수로 남으므로 다수 원소.',-1,'fin');
-      // 2차 검증 패스
       var c2=0; for(i=0;i<n;i++){ if(a[i]===cand) c2++; }
-      snap(8,'<b>2차 검증:</b> '+cand+' 의 실제 등장 횟수 = '+c2+' > n/2 = '+(n/2)+' → 진짜 과반 확인! <b>O(n) 시간·O(1) 공간</b>.',-1,'verify');
+      snap(8,'끝까지 살아남은 후보 cand=<b>'+cand+'</b>. '+finMsg,-1,(c2*2>n)?'fin':'finbad');
+      // 2차 검증 패스
+      if(c2*2>n) snap(8,'<b>2차 검증:</b> '+cand+' 의 실제 등장 횟수 = '+c2+' &gt; n/2 = '+(n/2)+' → 진짜 과반 확인! <b>O(n) 시간·O(1) 공간</b>.',-1,'verify');
+      else snap(8,'<b>2차 검증:</b> '+cand+' 의 실제 등장 횟수 = '+c2+', n/2 = '+(n/2)+' 이하 → <b>과반이 아닙니다.</b> 후보는 과반이 있을 때만 믿을 수 있어서, 보장이 없으면 이 2차 패스가 꼭 필요합니다.',-1,'vbad');
+      }
+      run([3,3,4,2,3,3,2,3,3],'<b>보이어-무어 다수결</b>: 과반(절반 초과) 원소를 후보 하나·카운터 하나로 찾습니다. cand=?, cnt=0.','짝소거를 다 해도 과반은 양수로 남으므로 이 후보가 다수 원소입니다.');
+      run([1,2,3],'<b>반례</b> — 과반이 없는 [1,2,3] 에서도 후보는 남습니다. 어떻게 되는지 봅니다.','하지만 이 배열에는 과반 원소가 없습니다. 남은 값은 마지막에 짝이 안 맞아 남은 것일 뿐입니다.');
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var a=f.a,n=f.n;
@@ -14862,7 +15240,7 @@
       // 후보 / 카운터 패널
       var py=H*0.62, pw=150;
       // 후보 박스
-      var caCol=(f.act==='verify'||f.act==='fin')?'#8fe3b5':'#ffb27a';
+      var caCol=(f.act==='verify'||f.act==='fin')?'#8fe3b5':(f.act==='vbad'?'#f4a0c0':'#ffb27a');
       ctx.fillStyle='rgba(255,178,122,0.12)'; ctx.strokeStyle=caCol; ctx.lineWidth=2.4;
       var cbx=W/2-pw-20;
       if(ctx.roundRect){ctx.beginPath();ctx.roundRect(cbx,py,pw,64,10);}else{ctx.beginPath();ctx.rect(cbx,py,pw,64);}
@@ -14980,25 +15358,35 @@
       E.forEach(function(e){ A[e[0]][e[1]]=1; A[e[1]][e[0]]=1; });
       var deg=[]; for(i=0;i<n;i++){ var d=0; for(j=0;j<n;j++) d+=A[i][j]; deg[i]=d; }
       var L=[]; for(i=0;i<n;i++){ L.push([]); for(j=0;j<n;j++) L[i][j]=(i===j?deg[i]:0)-A[i][j]; }
-      // 코팩터: 0행0열 삭제 → 3x3
-      var M=[]; for(i=1;i<n;i++){ var row=[]; for(j=1;j<n;j++) row.push(L[i][j]); M.push(row); }
+      // 소행렬: r 번 행·열을 지운 3x3
+      function minorOf(r){ var m=[]; for(var a=0;a<n;a++){ if(a===r) continue; var row=[]; for(var b=0;b<n;b++){ if(b===r) continue; row.push(L[a][b]); } m.push(row); } return m; }
+      var M=minorOf(0), M1=minorOf(1);
       function det3(m){ return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
         - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
         + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]); }
-      var ans=det3(M);
+      var ans=det3(M), ans1=det3(M1);
+      // 직접 세기: 간선 n−1 개를 고르는 모든 방법 중 사이클 없이 모든 정점을 잇는 것 (union-find)
+      var trees=[];
+      (function(){ var m=E.length; for(var skip=0; skip<m; skip++){ var par=[0,1,2,3], ok=true;
+        function fd(x){ while(par[x]!==x) x=par[x]; return x; }
+        for(var q=0;q<m;q++){ if(q===skip) continue; var ra=fd(E[q][0]), rb=fd(E[q][1]); if(ra===rb){ ok=false; break; } par[ra]=rb; }
+        if(ok) trees.push(E.filter(function(_,q){return q!==skip;}).map(function(e){return e[0]+'-'+e[1];}).join(' ')); } })();
       var st=[];
       function snap(line,cap,o){ o=o||{}; st.push({line:line,cap:cap,n:n,pos:pos,E:E,
-        A:A,deg:deg,L:L,M:M,ans:ans,show:o.show||'graph',del:o.del||false,detv:(o.detv==null?-1:o.detv),lrow:(o.lrow==null?-1:o.lrow)}); }
+        A:A,deg:deg,L:L,M:M,M1:M1,ans:ans,show:o.show||'graph',del:o.del||false,detv:(o.detv==null?-1:o.detv),lrow:(o.lrow==null?-1:o.lrow)}); }
       snap([0],'정점 4개 그래프: 삼각형 0-1-2 + 정점 0 에 매달린 가지 0-3. 신장 트리 수를 행렬식으로 구합니다.',{show:'graph'});
       snap([1],'<b>인접행렬 A</b>: 간선이 있으면 1. 차수 D = 각 정점의 이웃 수 = ['+deg.join(',')+'].',{show:'A'});
       for(var rr=0;rr<n;rr++){
         snap([2],'행 '+rr+': L['+rr+']['+rr+'] = 차수 '+deg[rr]+', 이웃은 −1 → ['+L[rr].join(', ')+'] (행 합 0).',{show:'L',lrow:rr});
       }
       snap([2],'<b>라플라시안 L = D − A</b> 완성: 대각엔 차수, 비대각엔 −(간선). 모든 행 합이 0 입니다.',{show:'L'});
-      snap([3],'L 은 고윳값 0 을 가져 det(L)=0 → 정보가 중복. <b>0번 행·0번 열을 삭제</b>(분홍)해 3×3 코팩터 L′ 을 만듭니다.',{show:'L',del:true});
-      snap([4],'코팩터 <b>L′</b> 만 남겼습니다. 이제 이 3×3 의 <b>행렬식</b>을 라플라스 전개로 계산합니다.',{show:'M'});
-      snap([4],'1행 전개: '+M[0][0]+'·(소행렬식) − ('+M[0][1]+')·(…) + '+M[0][2]+'·(…) 를 차례로 더합니다.',{show:'M'});
-      snap([4],'<b>det(L′) = '+ans+'</b> → 이 그래프의 <b>신장 트리는 '+ans+'개</b>입니다(삼각형의 3가지 × 가지 0-3 은 항상 포함).',{show:'M',detv:ans});
+      snap([3],'L 은 모든 행의 합이 0 이라 det(L)=0 입니다(행들이 서로 종속). 그래서 <b>0번 행·0번 열을 지운</b>(분홍) 3×3 <b>소행렬 L′</b> 의 행렬식을 씁니다.',{show:'L',del:true});
+      snap([4],'소행렬 <b>L′</b> 만 남겼습니다. 이제 이 3×3 의 <b>행렬식</b>을 첫 행으로 전개해 계산합니다.',{show:'M'});
+      var c0=M[1][1]*M[2][2]-M[1][2]*M[2][1], c1=M[1][0]*M[2][2]-M[1][2]*M[2][0], c2=M[1][0]*M[2][1]-M[1][1]*M[2][0];
+      snap([4],'첫 행으로 전개: <b>'+M[0][0]+'·('+M[1][1]+'·'+M[2][2]+' − '+M[1][2]+'·'+M[2][1]+')</b> − <b>('+M[0][1]+')·('+M[1][0]+'·'+M[2][2]+' − '+M[1][2]+'·'+M[2][0]+')</b> + <b>'+M[0][2]+'·('+M[1][0]+'·'+M[2][1]+' − '+M[1][1]+'·'+M[2][0]+')</b> = '+M[0][0]+'·'+c0+' − ('+M[0][1]+')·('+c1+') + '+M[0][2]+'·('+c2+') = '+(M[0][0]*c0)+' + ('+(-M[0][1]*c1)+') + '+(M[0][2]*c2)+' = '+ans+'.',{show:'M'});
+      snap([4],'<b>det(L′) = '+ans+'</b> → 신장 트리가 '+ans+'개라고 말합니다. 믿기 전에 직접 세어 봅니다.',{show:'M',detv:ans});
+      snap([4],'<b>직접 세기</b>: 간선 4개 중 3개를 고르면(트리는 간선이 정점 수 − 1 = 3개) 4가지이고, 그중 사이클이 없는 것은 <b>'+trees.length+'가지</b> — '+trees.map(function(t){return '['+t+']';}).join(', ')+'. 행렬식 값 '+ans+'과 같습니다. 삼각형 0-1-2 에서 변 하나를 빼는 3가지에 가지 0-3 이 늘 붙는 셈입니다.',{show:'M',detv:ans});
+      snap([4],'<b>다른 정점을 지워도 같을까?</b> 이번에는 <b>1번 행·1번 열</b>을 지운 소행렬의 행렬식을 구하면 <b>'+ans1+'</b>. 어느 정점을 지워도 값이 같다는 것은 L 의 모든 행·열 합이 0 인 구조에서 나오는 성질이며, 증명은 선형대수 심화입니다(여기서는 계산으로만 확인).',{show:'M1',detv:ans1});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -15020,10 +15408,10 @@
       ctx.fillStyle='#7f8a9b'; ctx.font='13px sans-serif'; ctx.textAlign='center';
       ctx.fillText('차수: '+f.deg.join(' '), (gx0+gx1)/2, gy1+20);
       // 행렬 (오른쪽)
-      var mat = (f.show==='A')?f.A:(f.show==='M')?f.M:f.L;
+      var mat = (f.show==='A')?f.A:(f.show==='M')?f.M:(f.show==='M1')?f.M1:f.L;
       var dim=mat.length;
       var mx0=W*0.52, my0=H*0.24, cs=Math.min(56,(W*0.40)/dim);
-      var lbl=(f.show==='A')?'A (인접)':(f.show==='M')?"L' (코팩터 3×3)":'L = D − A (라플라시안)';
+      var lbl=(f.show==='A')?'A (인접)':(f.show==='M')?"L' (0번 행·열 삭제, 3×3)":(f.show==='M1')?"L' (1번 행·열 삭제, 3×3)":'L = D − A (라플라시안)';
       ctx.fillStyle='#9b99a3'; ctx.font='600 13px sans-serif'; ctx.textAlign='center';
       ctx.fillText(lbl, mx0+dim*cs/2, my0-14);
       for(var i=0;i<dim;i++) for(var j=0;j<dim;j++){
@@ -15041,7 +15429,7 @@
       // det 결과
       if(f.detv>=0){ ctx.textAlign='center'; ctx.fillStyle='#8fe3b5'; ctx.font='600 18px sans-serif';
         ctx.fillText("det(L') = "+f.detv+'  →  신장 트리 '+f.ans+'개', W/2, H*0.90); }
-      else if(f.show==='M'){ ctx.textAlign='center'; ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
+      else if(f.show==='M'||f.show==='M1'){ ctx.textAlign='center'; ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
         ctx.fillText("det(L') 계산 중…", W/2, H*0.90); }
     }
   },
@@ -15059,11 +15447,12 @@
       'reverse(circuit)            // 오일러 회로'
     ],
     build:function(V){
-      var NM=['A','B','C','D'], n=4;
-      // 무방향, 모든 차수 짝수(=2) → 오일러 회로 존재. 사각형 A-B-C-D-A.
-      var EDGES=[[0,1],[1,2],[2,3],[3,0]];
+      var NM=['A','B','C','D','E'], n=5;
+      // 무방향, 모든 차수 짝수 → 오일러 회로 존재. 두 삼각형 A-B-C, C-D-E 가 꼭짓점 C 를 공유(C 의 차수 4).
+      var EDGES=[[0,1],[1,2],[2,0],[2,3],[3,4],[4,2]];
+      var degH=[0,0,0,0,0]; EDGES.forEach(function(e){ degH[e[0]]++; degH[e[1]]++; });
       // 인접 리스트 (무방향): 양방향 등록, 각 무방향간선에 id 부여해 한 번만 쓰게
-      var adj=[[],[],[],[]];
+      var adj=[[],[],[],[],[]];
       for(var i=0;i<EDGES.length;i++){ var a=EDGES[i][0],b=EDGES[i][1]; adj[a].push({to:b,id:i}); adj[b].push({to:a,id:i}); }
       var used={};
       var stack=[0], circuit=[];
@@ -15072,7 +15461,8 @@
       function snap(line,cap,extra){ var f={line:line,cap:cap,nm:NM,edges:EDGES,
         stack:stack.slice(), circuit:circuit.map(function(x){return NM[x];}),
         adj:adjView(), used:Object.keys(used).slice() }; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap(0,'모든 정점 차수가 짝수 → <b>오일러 회로</b>가 존재합니다. 스택에 시작점 <b>A</b>를 넣고 출발.', {});
+      snap(0,'정점 차수는 '+NM.map(function(x,i){return x+'='+degH[i];}).join(', ')+' — 모두 짝수라 <b>오일러 회로</b>가 존재합니다. 두 삼각형이 C 를 공유하는 모양입니다. 스택에 시작점 <b>A</b>를 넣고 출발.', {});
+      var justPopped=false;
       var guard=0;
       while(stack.length>0 && guard++<60){
         var u=stack[stack.length-1];
@@ -15082,10 +15472,13 @@
         for(var j=0;j<adj[u].length;j++){ if(!used[adj[u][j].id]){ pick=j; break; } }
         if(pick>=0){
           var e=adj[u][pick]; used[e.id]=1; stack.push(e.to);
-          snap(5,'안 쓴 간선 <b>'+NM[u]+'–'+NM[e.to]+'</b> 발견 → 간선 제거하고 <b>'+NM[e.to]+'</b>로 이동(스택 push).', {top:u, moveTo:e.to, usedEdge:e.id});
+          snap(5,(justPopped?'막혀서 되돌아온 <b>'+NM[u]+'</b>에는 아직 안 쓴 간선이 남아 있습니다 → 여기서 <b>새 부분 회로</b>를 시작합니다(앞서 기록한 회로 사이에 끼워 넣게 됩니다). ':'')+'안 쓴 간선 <b>'+NM[u]+'–'+NM[e.to]+'</b> 발견 → 간선 제거하고 <b>'+NM[e.to]+'</b>로 이동(스택 push).', {top:u, moveTo:e.to, usedEdge:e.id});
+          justPopped=false;
         } else {
           var popped=stack.pop(); circuit.push(popped);
-          snap(7,'<b>'+NM[u]+'</b>에 남은 간선 없음(막힘) → 스택에서 빼서 회로에 기록. circuit ← '+NM[popped], {top:u, recorded:popped});
+          var leftE=EDGES.length-Object.keys(used).length;
+          snap(7,'<b>'+NM[u]+'</b>에 남은 간선 없음(막힘) → 스택에서 빼서 회로에 기록. circuit ← '+NM[popped]+(leftE>0&&circuit.length===1?'. 첫 닫힌 회로가 끝났지만 안 쓴 간선이 '+leftE+'개 남았으니, 스택에서 되돌아가며 그 간선이 붙은 정점을 찾습니다.':''), {top:u, recorded:popped});
+          justPopped=true;
         }
       }
       circuit.reverse();
@@ -15094,7 +15487,7 @@
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=f.nm;
-      var P=[[0.18,0.45],[0.50,0.12],[0.50,0.78],[0.85,0.45]];
+      var P=[[0.10,0.78],[0.10,0.18],[0.42,0.48],[0.74,0.18],[0.74,0.78]];
       function px(i){ return [W*0.14+P[i][0]*W*0.50, H*0.16+P[i][1]*H*0.52]; }
       // 간선: 사용 여부에 따라 색
       var usedSet={}; for(var u=0;u<f.used.length;u++) usedSet[f.used[u]]=1;
@@ -15175,7 +15568,12 @@
         if(mx<lam){ lam=mx; bestV=v2; }
       }
       snap(6,'각 정점의 max 중 <b>최솟값 λ* = '+lam.toFixed(2)+'</b> (정점 '+NM[bestV]+'에서). 이것이 최소 평균 사이클 값!', {curK:n, vals:vals.slice(), lam:lam, bestV:bestV});
-      snap(6,'정답: 사이클 <b>A→B→C→A</b>(합 1+2+3=6, 간선 3개) 평균 <b>'+(6/3).toFixed(2)+'</b> = λ*. 빼기 임계값과 일치.', {curK:n, vals:vals.slice(), lam:lam, bestV:bestV, ans:true});
+      // 검산: 단순 사이클을 모두 열거해 평균 가중치가 가장 작은 것을 직접 찾습니다.
+      var best={m:INF,p:[],sum:0}; (function(){ function dfs(start,u,path,sum,seen){ for(var e=0;e<EG.length;e++){ if(EG[e][0]!==u) continue; var v=EG[e][1], w=EG[e][2];
+        if(v===start){ var mean=(sum+w)/(path.length); if(mean<best.m-1e-9){ best={m:mean,p:path.slice(),sum:sum+w}; } }
+        else if(v>start && !seen[v]){ seen[v]=true; path.push(v); dfs(start,v,path,sum+w,seen); path.pop(); seen[v]=false; } } }
+        for(var s0=0;s0<n;s0++){ var seen={}; seen[s0]=true; dfs(s0,s0,[s0],0,seen); } })();
+      snap(6,'검산: 사이클을 모두 나열해 보면 평균이 가장 작은 것은 <b>'+best.p.map(function(x){return NM[x];}).join('→')+'→'+NM[best.p[0]]+'</b>(합 '+best.sum+', 간선 '+best.p.length+'개) 평균 <b>'+best.m.toFixed(2)+'</b>. 공식 값 λ*='+lam.toFixed(2)+' 와 같습니다.', {curK:n, vals:vals.slice(), lam:lam, bestV:bestV, ans:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=f.nm, n=f.n, INF=f.INF;
@@ -15261,7 +15659,7 @@
         }
         snap(1,'정점 '+NM[i]+' 처리 완료. (max-flow 호출 '+i+'/'+(n-1)+'회)', {i:i, p:p});
       }
-      snap(8,'<b>완성!</b> n−1=4개 간선의 트리. 두 정점 최소컷 = 트리 경로의 <b>가장 가벼운 간선</b>. 전역 최소컷 = 트리 최소 간선 = <b>5</b>.', {treeReady:true});
+      snap(8,'<b>완성!</b> n−1=4개 간선의 트리. 두 정점 최소컷 = 트리 경로의 <b>가장 가벼운 간선</b>. 전역 최소컷 = 트리 최소 간선 = <b>'+Math.min.apply(null,cutVal.slice(1))+'</b>. (값이 보장되는 트리입니다. 가벼운 간선을 끊어 얻은 분할이 실제 최소컷이 되게 하려면 컷의 i쪽에 p 의 부모가 있을 때 i 와 p 의 자리를 맞바꾸는 단계가 더 필요합니다.)', {treeReady:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var n=5, NM=['0','1','2','3','4'];
@@ -15332,7 +15730,7 @@
         adj:adj,doms:doms.map(function(d){return d.slice();}),
         idom:idom.slice(),cur:-1,cand:-1,banned:-1,treeOn:false};
         if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap(0,'시작점 <b>S</b>에서 v로 가는 <b>모든 경로</b>가 지나는 정점이 v의 지배자입니다. 정점을 하나씩 빼며 검사합니다.',{});
+      snap(0,'시작점 <b>S</b>에서 v로 가는 <b>모든 경로</b>가 지나는 정점이 v의 지배자입니다. 여기서는 가장 단순한 방법 — 정점을 하나씩 빼 보고 S 에서 v 로 갈 수 없게 되는지 — 으로 검사합니다.',{});
       for(var v=0;v<n;v++){ if(v===s) continue;
         snap(1,'정점 <b>'+NM[v]+'</b>의 지배자를 찾습니다.',{cur:v});
         for(var d=0;d<n;d++){ if(d===v||d===s) continue;
@@ -15341,7 +15739,7 @@
             doms[v].push(d);
             snap(4,NM[d]+'를 제거하면 S에서 '+NM[v]+'로 <b>도달 불가</b> → '+NM[d]+'는 '+NM[v]+'의 지배자!',{cur:v,cand:d,banned:d});
           } else {
-            snap(3,NM[d]+'를 제거해도 S→'+NM[v]+' 도달 가능(우회로 있음) → 지배자 아님.',{cur:v,cand:d,banned:d});
+            snap(3,NM[d]+'를 제거해도 S→'+NM[v]+' 도달 가능('+NM[d]+'를 지나지 않는 경로가 있음) → 모든 경로가 지나는 정점이 아니므로 지배자 아님.',{cur:v,cand:d,banned:d});
           }
         }
         // idom = dom 중 v에 가장 가까운 것: dom d' 중 다른 모든 dom에게 지배되는 것
@@ -15467,6 +15865,11 @@
       var allSat=true; for(ai=0;ai<aux.length;ai++){ if(aux[ai][0]===4 && sflow[ai]<aux[ai][2]) allSat=false; }
       if(allSat) snap(8,'<b>모든 S′ 간선이 포화</b> → 강제 하한을 전부 충족 가능 → <b>실현 가능한 흐름 존재!</b> 실제 간선 흐름 = low + (자유분 보조 흐름).', null, {ok:true, flowST:flowST, totPos:totPos});
       else snap(8,'S′ 간선이 포화되지 못함 → 하한을 메울 수 없음 → 실현 불가능.', null, {ok:false, flowST:flowST, totPos:totPos});
+      if(allSat){
+        // 실제 간선 흐름 = low + 자유분에 흐른 양(= 자유 용량 − 남은 잔여). 간선마다 직접 계산합니다.
+        var parts=[]; for(e=0;e<EG.length;e++){ var fr=Math.max(0, freecap[EG[e][0]][EG[e][1]]-R[EG[e][0]][EG[e][1]]); parts.push(NM[EG[e][0]]+'→'+NM[EG[e][1]]+' = '+EG[e][2]+'+'+fr+' = <b>'+(EG[e][2]+fr)+'</b>'); }
+        snap(8,'실제 간선 흐름(하한 + 보조 흐름): '+parts.join(', ')+'. 모든 간선이 자기 하한 이상으로 흐르면서 정점마다 들어온 양과 나간 양이 같습니다.', null, {ok:true, flowST:flowST, totPos:totPos});
+      }
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['s','A','B','t',"S′","T′"];
@@ -15698,6 +16101,7 @@
     code:[
       'update(old, key):           // 새 버전의 한 잎을 갱신',
       '  cur = new Node(*old)      // 현재 노드만 복사',
+      '  if old 가 잎: cur.val = 새 값; return cur   // 잎은 값만 바꿈',
       '  if key < old.val:',
       '    cur.left  = update(old.left, key)   // 한 경로만',
       '    cur.right = old.right    // 옛 서브트리 공유',
@@ -15736,17 +16140,17 @@
           shareEdge:o.shareEdge||null, // [fromCopyId, sharedOldId]
           rootOld:(o.rootOld==null?true:o.rootOld), rootNew:o.rootNew||false}); }
       snap([0],'<b>버전 0</b>: 7개 키를 가진 이진 탐색 트리. 이제 잎 <b>5</b>를 갱신해 옛 버전은 그대로 둔 채 <b>버전 1</b>을 만듭니다.',{shown:0,cur:-1});
-      snap([0],'키 5를 찾아 루트부터 내려갑니다. 5 ≥ 4 → 오른쪽, 5 &lt; 6 → 왼쪽. 이 <b>경로상의 노드만</b> 복사 대상입니다.',{cur:0});
+      snap([3,6],'키 5를 찾아 루트부터 내려갑니다. 5 ≥ 4 → 오른쪽, 5 &lt; 6 → 왼쪽. 이 <b>경로상의 노드만</b> 복사 대상입니다.',{cur:0});
       // copy root (id7)
       snap([1],'경로의 루트 4를 <b>복사</b> → 새 노드(7). 5 ≥ 4 이므로 오른쪽만 새로 만들고, <b>왼쪽 서브트리(2)는 옛 노드를 그대로 공유</b>.',{shown:1,cur:0,shareEdge:[7,1],rootNew:true});
-      snap([4],'새 루트(7)의 왼쪽 = 옛 노드 2 (점선). 변경이 닿지 않은 부분은 복사 없이 <b>공유</b>합니다.',{shown:1,cur:2,shareEdge:[7,1],rootNew:true});
+      snap([8],'새 루트(7)의 왼쪽 = 옛 노드 2 (점선). 변경이 닿지 않은 부분은 복사 없이 <b>공유</b>합니다.',{shown:1,cur:2,shareEdge:[7,1],rootNew:true});
       // copy node6 (id8)
       snap([1],'다음 경로 노드 6을 <b>복사</b> → 새 노드(8). 5 &lt; 6 이므로 왼쪽만 새로, <b>오른쪽 서브트리(7)는 공유</b>.',{shown:2,cur:2,shareEdge:[8,6],rootNew:true});
       snap([5],'새 노드(8)의 오른쪽 = 옛 노드 6(값 7) 공유. 새로 만든 노드는 지금까지 단 2개.',{shown:2,cur:5,shareEdge:[8,6],rootNew:true});
       // copy leaf5 (id9)
-      snap([2,3],'마지막 경로 노드 = 잎 5. <b>복사해 갱신</b> → 새 잎(9). 루트→잎 경로 노드 3개만 새로 만들었습니다.',{shown:3,cur:5,rootNew:true});
-      snap([9],'<b>버전 1 루트 = 노드 7</b>로 저장. 옛 루트 4는 그대로 살아 있어 버전 0이 손상 없이 보존됩니다.',{shown:3,rootNew:true});
-      snap([9],'<b>완료!</b> 7노드 트리에서 갱신 1회에 새 노드 3개(=높이 O(log n))뿐. 옛 버전 질의·롤백·동시성이 안전. 영속 세그먼트 트리의 토대입니다.',{shown:3,rootNew:true});
+      snap([1,2],'마지막 경로 노드 = 잎 5. <b>복사해 갱신</b> → 새 잎(9). 루트→잎 경로 노드 3개만 새로 만들었습니다.',{shown:3,cur:5,rootNew:true});
+      snap([10],'<b>버전 1 루트 = 노드 7</b>로 저장. 옛 루트 4는 그대로 살아 있어 버전 0이 손상 없이 보존됩니다.',{shown:3,rootNew:true});
+      snap([10],'<b>완료!</b> 7노드 트리에서 갱신 1회에 새 노드 3개(=높이 O(log n))뿐. 옛 버전 질의·롤백·동시성이 안전. 영속 세그먼트 트리의 토대입니다.',{shown:3,rootNew:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.fillStyle='#dfeefb'; ctx.font='600 16px sans-serif';
@@ -15793,7 +16197,7 @@
         ctx.fillStyle=isLeaf?'rgba(244,160,192,0.22)':'rgba(143,227,181,0.20)'; ctx.strokeStyle=col2; ctx.lineWidth=2.6;
         ctx.beginPath(); ctx.arc(cx,cy,16,0,7); ctx.fill(); ctx.stroke();
         ctx.fillStyle=col2; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(c3.val,cx,cy);
-        ctx.fillStyle='#9b99a3'; ctx.font='11px monospace'; ctx.fillText("v1", cx, cy-23); }
+        if(c3.id!==7){ ctx.fillStyle='#9b99a3'; ctx.font='11px monospace'; ctx.fillText("v1", cx, cy-23); } }
       ctx.textBaseline='alphabetic';
       // version root labels
       ctx.fillStyle='#7ab8ff'; ctx.font='600 12px sans-serif'; ctx.textAlign='center';
@@ -15831,10 +16235,15 @@
         snap(3,'내부 면 '+(i+1)+' 발견 (삼각형 '+FACES[i].map(function(x){return NM[x];}).join('')+').',{showFaces:i+1});
       }
       snap(3,'바깥의 <b>무한 면</b>도 하나로 셉니다 → 내부 '+FACES.length+' + 바깥 1 = <b>F = '+Fn+'</b>.',{showFaces:FACES.length,showOuter:true});
-      snap(4,'<b>오일러 공식 검산:</b> V − E + F = '+Vn+' − '+En+' + '+Fn+' = <b>'+(Vn-En+Fn)+'</b> = 2 ✓',{showFaces:FACES.length,showOuter:true,euler:true});
-      snap(5,'<b>따름정리 유도:</b> 각 면은 ≥3 간선에 둘러싸이고 각 간선은 정확히 2면에 접함 → <b>3F ≤ 2E</b> (여기 '+(3*Fn)+' ≤ '+(2*En)+' ✓).',{showFaces:FACES.length,showOuter:true,euler:true});
+      var FeulerCalc=En-Vn+2;
+      snap(4,'<b>오일러 공식 검산:</b> 공식으로 면 수를 먼저 계산하면 F = E − V + 2 = '+En+' − '+Vn+' + 2 = <b>'+FeulerCalc+'</b>. 그림에서 직접 센 면은 안쪽 '+FACES.length+' + 바깥 1 = '+Fn+'개로 '+(FeulerCalc===Fn?'<b>일치</b>합니다':'<b>다릅니다</b>')+' → V − E + F = '+Vn+' − '+En+' + '+Fn+' = <b>'+(Vn-En+Fn)+'</b> = 2 ✓',{showFaces:FACES.length,showOuter:true,euler:true});
+      var inc={}; FACES.forEach(function(fc){ for(var q=0;q<fc.length;q++){ var a1=fc[q], b1=fc[(q+1)%fc.length], kk=Math.min(a1,b1)+'-'+Math.max(a1,b1); inc[kk]=(inc[kk]||0)+1; } });
+      var outerLen=0; ED.forEach(function(e){ if(inc[Math.min(e[0],e[1])+'-'+Math.max(e[0],e[1])]===1) outerLen++; });
+      var innerSum=0; FACES.forEach(function(fc){ innerSum+=fc.length; });
+      snap(5,'각 간선은 정확히 2면에 접합니다. 안쪽 면 둘레 합 '+innerSum+' + 바깥 면 둘레 '+outerLen+'(안쪽 면 하나에만 접한 간선) = <b>'+(innerSum+outerLen)+' = 2E</b> ('+(2*En)+').',{showFaces:FACES.length,showOuter:true,euler:true});
+      snap(5,'<b>따름정리 유도:</b> 각 면은 ≥3 간선에 둘러싸이므로 면 둘레 합 ≥ 3F, 위에서 합이 2E 였으니 <b>3F ≤ 2E</b> (여기 '+(3*Fn)+' ≤ '+(2*En)+' ✓).',{showFaces:FACES.length,showOuter:true,euler:true});
       snap(6,'오일러에 대입하면 <b>E ≤ 3V − 6</b> = '+(3*Vn-6)+'. 여기 E='+En+' ≤ '+(3*Vn-6)+' ✓ — 평면 그래프는 간선이 O(V)인 <b>희소</b> 그래프.',{showFaces:FACES.length,showOuter:true,euler:true});
-      snap(6,'<b>요약:</b> 평면 = 희소 + V−E+F=2. K₅·K₃,₃는 이를 어겨 비평면(쿠라토프스키). 평면성 판정은 O(V).',{showFaces:FACES.length,showOuter:true,euler:true});
+      snap(6,'<b>요약:</b> 평면 = 희소 + V−E+F=2. K₅(V=5, E=10)는 E ≤ 3V−6 = '+(3*5-6)+' 을 어겨 비평면입니다. K₃,₃(V=6, E=9)는 이 부등식은 만족하지만 삼각형이 없어 더 강한 E ≤ 2V−4 = '+(2*6-4)+' 를 어깁니다. 평면성 판정은 O(V).',{showFaces:FACES.length,showOuter:true,euler:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D','E'];
@@ -15870,13 +16279,13 @@
 
   { id:'algo_br_segtree2d', branchOf:'algo5_04',
     code:[
-      'query(x1,x2, y1,y2):',
+      'query(x1,x2, y1,y2):               // 2D 합 질의',
       '  res = 0',
-      '  decompose [x1,x2] in outer x-tree:',
-      '    → O(log n) canonical nodes',
-      '  for each x-node covering [x1,x2]:',
-      '    res += ySegQuery(node, y1, y2)   // 내부 y-세그트리',
-      '  return res                          // O(log^2 n)'
+      '  for node in 바깥 x-트리가 [x1,x2]를 덮는 노드들:   // O(log n)개',
+      '    // 각 node 는 자기 행 구간용 y-세그트리 yt[node] 를 듦',
+      '    part = ySegQuery(yt[node], y1, y2)   // O(log m)',
+      '    res += part',
+      '  return res                          // O(log n · log m)'
     ],
     build:function(V){
       // 4x4 격자, 바깥 x(행)-세그트리, 각 x노드 안에 y(열)-세그트리
@@ -16188,45 +16597,49 @@
       '답 = sumW + 매칭비용'
     ],
     build:function(V){
-      var NM=['A','B','C','D'], n=4;
-      // 가중 무방향. 사각형 + 한 대각선. 홀수차수 정점 정확히 2개 만들기.
-      // 간선: A-B(1), B-C(2), C-D(3), D-A(4), A-C(2)
-      // 차수: A=3(B,D,C), B=2, C=3(B,D,A), D=2 → 홀수 = A,C
-      var EG=[[0,1,1],[1,2,2],[2,3,3],[3,0,4],[0,2,2]];
-      var deg=[0,0,0,0], sumW=0;
+      var NM=['A','B','C','D','E','F'], n=6;
+      // 가중 무방향. 6-사이클 + 두 지름 A–D, B–E. 홀수 차수 정점 4개(A,B,D,E) → 짝짓기 방법이 3가지.
+      var EG=[[0,1,2],[1,2,3],[2,3,2],[3,4,3],[4,5,2],[5,0,3],[0,3,4],[1,4,5]];
+      var deg=[0,0,0,0,0,0], sumW=0;
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,nm:NM,eg:EG,deg:deg.slice()}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap(0,'모든 간선을 적어도 한 번씩 지나 출발점으로 돌아오는 <b>최소 비용</b> 순회를 찾습니다.', {});
-      for(var k=0;k<EG.length;k++){ sumW+=EG[k][2]; deg[EG[k][0]]++; deg[EG[k][1]]++;
-        snap(0,'간선 <b>'+NM[EG[k][0]]+'–'+NM[EG[k][1]]+'</b> (w='+EG[k][2]+') 누적. sumW = <b>'+sumW+'</b>, deg=['+deg.join(',')+']', {scan:k, sumW:sumW});
-      }
-      snap(0,'모든 간선 가중치 합 <b>sumW = '+sumW+'</b>. 이상적으로 이만큼만 걸으면 됩니다.', {sumW:sumW});
-      var odd=[];
-      for(var v=0;v<n;v++) if(deg[v]%2===1) odd.push(v);
+      snap(0,'모든 간선을 적어도 한 번씩 지나 출발점으로 돌아오는 <b>최소 비용</b> 순회를 찾습니다. 간선 8개.', {});
+      for(var k=0;k<EG.length;k++){ sumW+=EG[k][2]; deg[EG[k][0]]++; deg[EG[k][1]]++; }
+      snap(0,'모든 간선 가중치 합 <b>sumW = '+sumW+'</b>, 차수 = ['+deg.join(',')+']. 이상적으로 이만큼만 걸으면 됩니다.', {sumW:sumW});
+      var odd=[]; for(var v=0;v<n;v++) if(deg[v]%2===1) odd.push(v);
       var on=odd.map(function(x){return NM[x];}).join(', ');
-      snap(1,'홀수 차수 정점을 모읍니다: <b>{'+on+'}</b>. 이들 때문에 오일러 회로가 바로 안 됩니다.', {sumW:sumW, odd:odd.slice()});
-      // 최단경로 (Floyd-Warshall) 실제 계산
-      var INF=1e9, D=[];
-      for(var i=0;i<n;i++){ D.push([]); for(var j=0;j<n;j++) D[i][j]=(i===j)?0:INF; }
-      for(var k2=0;k2<EG.length;k2++){ var a=EG[k2][0],b=EG[k2][1],w=EG[k2][2]; if(w<D[a][b]){ D[a][b]=w; D[b][a]=w; } }
-      for(var kk=0;kk<n;kk++) for(var ii=0;ii<n;ii++) for(var jj=0;jj<n;jj++) if(D[ii][kk]+D[kk][jj]<D[ii][jj]) D[ii][jj]=D[ii][kk]+D[kk][jj];
-      snap(3,'홀수 정점 사이 <b>최단경로</b>를 계산: d('+NM[odd[0]]+','+NM[odd[1]]+') = <b>'+D[odd[0]][odd[1]]+'</b> (직접 간선 A–C).', {sumW:sumW, odd:odd.slice(), dac:D[odd[0]][odd[1]]});
-      // 홀수 정점이 2개면 매칭은 자명: 그 쌍 1개
-      snap(4,'홀수 정점이 2개뿐 → 매칭은 단 하나: <b>('+NM[odd[0]]+','+NM[odd[1]]+')</b>. 매칭 비용 = 최단경로 '+D[odd[0]][odd[1]]+'.', {sumW:sumW, odd:odd.slice(), match:[odd[0],odd[1]], mcost:D[odd[0]][odd[1]]});
-      snap(5,'그 최단경로(A–C, w='+D[odd[0]][odd[1]]+')의 간선을 <b>복제</b>하면 A·C 차수가 +1 되어 모두 짝수 → 오일러 회로 가능!', {sumW:sumW, odd:odd.slice(), match:[odd[0],odd[1]], mcost:D[odd[0]][odd[1]], dup:true});
-      var ans=sumW+D[odd[0]][odd[1]];
-      snap(6,'<b>답 = sumW + 매칭비용 = '+sumW+' + '+D[odd[0]][odd[1]]+' = '+ans+'</b>. 간선 A–C만 한 번 더 걸으면 최소 비용 순회 완성!', {sumW:sumW, odd:odd.slice(), match:[odd[0],odd[1]], mcost:D[odd[0]][odd[1]], dup:true, ans:ans});
+      snap(1,'홀수 차수 정점을 모읍니다: <b>{'+on+'}</b> ('+odd.length+'개). 차수의 합 = 간선 수의 2배 = '+(2*EG.length)+' 라 홀수 차수 정점은 항상 짝수 개이고, 이들 때문에 오일러 회로가 바로 안 됩니다.', {sumW:sumW, odd:odd.slice()});
+      // 최단경로 (Floyd-Warshall) + 경로 복원
+      var INF=1e9, D=[], NX=[];
+      for(var i=0;i<n;i++){ D.push([]); NX.push([]); for(var j=0;j<n;j++){ D[i][j]=(i===j)?0:INF; NX[i][j]=-1; } }
+      EG.forEach(function(e){ D[e[0]][e[1]]=e[2]; D[e[1]][e[0]]=e[2]; NX[e[0]][e[1]]=e[1]; NX[e[1]][e[0]]=e[0]; });
+      for(var kk=0;kk<n;kk++) for(var ii=0;ii<n;ii++) for(var jj=0;jj<n;jj++) if(D[ii][kk]+D[kk][jj]<D[ii][jj]){ D[ii][jj]=D[ii][kk]+D[kk][jj]; NX[ii][jj]=NX[ii][kk]; }
+      var pairsTxt=[]; for(var a=0;a<odd.length;a++) for(var b=a+1;b<odd.length;b++) pairsTxt.push('d('+NM[odd[a]]+','+NM[odd[b]]+')='+D[odd[a]][odd[b]]);
+      snap(3,'홀수 정점 사이 <b>최단경로</b>(직접 간선보다 돌아가는 길이 짧을 수 있습니다): '+pairsTxt.join(', ')+'.', {sumW:sumW, odd:odd.slice()});
+      // 짝짓기 3가지
+      var o=odd, opts=[[[o[0],o[1]],[o[2],o[3]]],[[o[0],o[2]],[o[1],o[3]]],[[o[0],o[3]],[o[1],o[2]]]];
+      var best=-1, bc=INF;
+      opts.forEach(function(m,mi){ var c=D[m[0][0]][m[0][1]]+D[m[1][0]][m[1][1]]; if(c<bc){ bc=c; best=mi; } });
+      opts.forEach(function(m,mi){ var c=D[m[0][0]][m[0][1]]+D[m[1][0]][m[1][1]];
+        snap(4,'짝짓기 후보 '+(mi+1)+': {'+NM[m[0][0]]+'–'+NM[m[0][1]]+', '+NM[m[1][0]]+'–'+NM[m[1][1]]+'} → 최단경로 거리 합 = '+D[m[0][0]][m[0][1]]+' + '+D[m[1][0]][m[1][1]]+' = <b>'+c+'</b>.', {sumW:sumW, odd:odd.slice(), match:m, mcost:c}); });
+      var bm=opts[best];
+      snap(4,'세 가지 중 <b>최소는 후보 '+(best+1)+' (비용 '+bc+')</b>. 이 짝짓기가 복제할 경로를 정합니다.', {sumW:sumW, odd:odd.slice(), match:bm, mcost:bc});
+      // 복제할 간선 = 매칭 쌍의 최단경로 위 간선
+      var dup=[];
+      bm.forEach(function(pr){ var u=pr[0]; while(u!==pr[1]){ var w=NX[u][pr[1]]; for(var q=0;q<EG.length;q++) if((EG[q][0]===u&&EG[q][1]===w)||(EG[q][0]===w&&EG[q][1]===u)){ dup.push(q); break; } u=w; } });
+      snap(5,'매칭된 쌍의 최단경로 간선을 <b>복제</b>하면 경로 양 끝 정점의 차수만 +1 되어(홀수→짝수) 모두 짝수 → 오일러 회로 가능!', {sumW:sumW, odd:odd.slice(), match:bm, mcost:bc, dup:dup});
+      var ans=sumW+bc;
+      snap(6,'<b>답 = sumW + 매칭비용 = '+sumW+' + '+bc+' = '+ans+'</b>. 복제한 간선만 한 번 더 걸으면 최소 비용 순회 완성!', {sumW:sumW, odd:odd.slice(), match:bm, mcost:bc, dup:dup, ans:ans});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=f.nm;
-      var P=[[0.18,0.18],[0.80,0.18],[0.80,0.74],[0.18,0.74]];
-      function px(i){ return [W*0.16+P[i][0]*W*0.56, H*0.16+P[i][1]*H*0.54]; }
-      var matchSet={}; if(f.match){ matchSet[f.match[0]]=1; matchSet[f.match[1]]=1; }
-      for(var k=0;k<f.eg.length;k++){ var e=f.eg[k], cur=(k===f.scan);
-        // 복제 강조: 매칭 경로의 직접 간선 A-C
-        var isDup = f.dup && f.match && ((e[0]===f.match[0]&&e[1]===f.match[1])||(e[0]===f.match[1]&&e[1]===f.match[0]));
-        var col = cur?'#ffb27a':(isDup?'#f4a0c0':'rgba(122,184,255,0.5)');
-        uedge(V, px(e[0]), px(e[1]), col, cur?4:(isDup?4:2), e[2]); }
+      var P=[[0.12,0.50],[0.30,0.12],[0.70,0.12],[0.88,0.50],[0.52,0.88],[0.26,0.88]];
+      function px(i){ return [W*0.14+P[i][0]*W*0.62, H*0.12+P[i][1]*H*0.60]; }
+      var matchSet={}; if(f.match) f.match.forEach(function(pr){ matchSet[pr[0]]=1; matchSet[pr[1]]=1; });
+      for(var k=0;k<f.eg.length;k++){ var e=f.eg[k];
+        var isDup = f.dup && f.dup.indexOf(k)>=0;
+        var col = isDup?'#f4a0c0':'rgba(122,184,255,0.5)';
+        uedge(V, px(e[0]), px(e[1]), col, isDup?4:2, e[2]); }
       var oddSet={}; if(f.odd) for(var i=0;i<f.odd.length;i++) oddSet[f.odd[i]]=1;
       for(var v=0;v<P.length;v++){ var p=px(v);
         var isOdd=oddSet[v], isM=matchSet[v];
@@ -16240,9 +16653,9 @@
       var line='sumW = '+(f.sumW!=null?f.sumW:'?');
       if(f.mcost!=null) line += '    +    매칭비용 = '+f.mcost;
       if(f.ans!=null) line += '    =    답 '+f.ans;
-      ctx.fillText(line, W/2, H*0.90);
+      ctx.fillText(line, W/2, H*0.92);
       ctx.font='12px sans-serif'; ctx.fillStyle='#9b99a3';
-      ctx.fillText('노드 숫자 = 차수  ·  주황 = 홀수 정점  ·  분홍 = 복제(한 번 더 걷는) 간선', W/2, H*0.96);
+      ctx.fillText('노드 숫자 = 차수  ·  주황 = 홀수 정점  ·  분홍 = 매칭된 정점·복제(한 번 더 걷는) 간선', W/2, H*0.97);
     },
   },
 
@@ -16261,12 +16674,12 @@
       'Cover = (좌측 ∌ Z) ∪ (우측 ∈ Z)'
     ],
     build:function(V){
-      var LN=['L0','L1','L2'], RN=['R0','R1','R2'];
+      var LN=['L0','L1','L2','L3'], RN=['R0','R1','R2'];
       // L0-{R0,R1}, L1-{R0}, L2-{R1,R2}  → 최대매칭 3, 완전매칭
       // 덮개를 흥미롭게: L1-{R0} 만, L0-{R0}, L2-{R2} 로 매칭 2짜리로 바꿔 덮개가 비자명하게
-      // 사용 그래프: L0-{R0}, L1-{R0,R1}, L2-{R1}  → 최대매칭 2
-      var adj=[[0],[0,1],[1]];
-      var nL=3, nR=3;
+      // 사용 그래프: L0-{R0}, L1-{R0,R1}, L2-{R1}, L3-{R2}  → 최대매칭 3 (L2 만 미매칭, 덮개가 좌·우 양쪽에 걸림)
+      var adj=[[0],[0,1],[1],[2]];
+      var nL=4, nR=3;
       // --- 최대 매칭 (Kuhn) ---
       var matchR=[-1,-1,-1], used;
       function tryKuhn(u){ for(var i=0;i<adj[u].length;i++){ var v=adj[u][i];
@@ -16274,7 +16687,7 @@
         if(matchR[v]===-1||tryKuhn(matchR[v])){ matchR[v]=u; return true; } } return false; }
       var cnt=0;
       for(var u=0;u<nL;u++){ used=[false,false,false]; if(tryKuhn(u))cnt++; }
-      var matchL=[-1,-1,-1];
+      var matchL=[-1,-1,-1,-1];
       for(var v=0;v<nR;v++) if(matchR[v]>=0) matchL[matchR[v]]=v;
       var st=[];
       function snap(line,cap,o){ o=o||{};
@@ -16285,7 +16698,8 @@
           cover:o.cover?{L:o.cover.L.slice(),R:o.cover.R.slice()}:null, mode:o.mode||'' }); }
       snap(0,'<b>쾨니그 정리</b>: 이분 그래프에서 최대 매칭 크기 = 최소 정점 덮개 크기. 먼저 최대 매칭 M을 구합니다.',{mode:'match'});
       var mtxt=[]; for(var w=0;w<nR;w++) if(matchR[w]>=0) mtxt.push('L'+matchR[w]+'–R'+w);
-      snap(0,'최대 매칭 M = { <b>'+mtxt.join(', ')+'</b> }, 크기 <b>'+cnt+'</b>. (L1은 R0·R1 중 하나만 가능해 한쪽은 미매칭).',{mode:'match'});
+      var freeL=[]; for(var fl=0;fl<nL;fl++) if(matchL[fl]===-1) freeL.push('L'+fl);
+      snap(0,'최대 매칭 M = { <b>'+mtxt.join(', ')+'</b> }, 크기 <b>'+cnt+'</b>. 미매칭 좌측 정점은 <b>'+freeL.join(', ')+'</b>. (이 매칭이 정말 최대인지는 아래 교대 경로 BFS 끝에서 확인합니다.)',{mode:'match'});
       // --- 교대경로 BFS: 좌측 미매칭에서 ---
       var ZL=[], ZR=[], queue=[];
       for(var x=0;x<nL;x++){ if(matchL[x]===-1){ queue.push(x); ZL.push(x); } }
@@ -16306,19 +16720,21 @@
         }
       }
       snap(4,'BFS 종료. 도달 집합 Z(좌측 {'+ZL.map(function(a){return 'L'+a;}).join(',')+'}, 우측 {'+ZR.map(function(a){return 'R'+a;}).join(',')+'}) 확정.',{ZL:ZL,ZR:ZR,mode:'bfs'});
+      var freeHit=ZR.filter(function(r){ return matchR[r]===-1; });
+      snap(4,'Z 에 들어온 우측 정점 {'+ZR.map(function(a){return 'R'+a;}).join(',')+'} 은 '+(freeHit.length?'미매칭 정점이 있어 증가 경로가 존재합니다':'모두 이미 매칭돼 있습니다')+' → 미매칭 좌측에서 시작하는 증가 경로가 없으므로 M 은 최대입니다(베르주 정리). 이제 덮개 크기 = |M| 이 보장됩니다.',{ZL:ZL,ZR:ZR,mode:'bfs'});
       // --- 덮개 구성: (좌측 ∌ Z) ∪ (우측 ∈ Z) ---
       var coverL=[], coverR=[];
       for(var a=0;a<nL;a++) if(ZL.indexOf(a)<0) coverL.push(a);
       for(var b=0;b<nR;b++) if(ZR.indexOf(b)>=0) coverR.push(b);
       var cover={L:coverL,R:coverR};
-      snap(10,'<b>최소 정점 덮개</b> = (Z에 없는 좌측) ∪ (Z에 있는 우측) = { '+coverL.map(function(a){return 'L'+a;}).concat(coverR.map(function(b){return 'R'+b;})).join(', ')+' }.',{ZL:ZL,ZR:ZR,cover:cover,mode:'cover'});
+      snap(10,'<b>최소 정점 덮개</b> = (Z에 없는 좌측 {'+coverL.map(function(a){return 'L'+a;}).join(',')+'}) ∪ (Z에 있는 우측 {'+coverR.map(function(a){return 'R'+a;}).join(',')+'}) = { '+coverL.map(function(a){return 'L'+a;}).concat(coverR.map(function(b){return 'R'+b;})).join(', ')+' }.',{ZL:ZL,ZR:ZR,cover:cover,mode:'cover'});
       snap(10,'덮개 크기 = <b>'+(coverL.length+coverR.length)+'</b> = 최대 매칭 |M| = '+cnt+' ✓ 모든 간선이 덮개의 한 끝을 가짐. 쾨니그 정리 확인!',{ZL:ZL,ZR:ZR,cover:cover,mode:'cover'});
       return st;
     },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
-      var LN=['L0','L1','L2'], RN=['R0','R1','R2'];
-      function lpx(i){ return [W*0.30, H*0.24+i*H*0.22]; }
-      function rpx(i){ return [W*0.70, H*0.24+i*H*0.22]; }
+      var LN=['L0','L1','L2','L3'], RN=['R0','R1','R2'];
+      function lpx(i){ return [W*0.30, H*0.17+i*H*0.17]; }
+      function rpx(i){ return [W*0.70, H*0.17+(i===2?3:i)*H*0.17]; }
       function isMatch(u,v){ return f.matchR[v]===u; }
       var inCoverL=function(i){ return f.cover && f.cover.L.indexOf(i)>=0; };
       var inCoverR=function(j){ return f.cover && f.cover.R.indexOf(j)>=0; };
@@ -16374,7 +16790,7 @@
         st.push({line:line,cap:cap,pts:P,n:n,
           i:(o.i==null?-1:o.i), s:(o.s==null?0:o.s), term:(o.term==null?null:o.term),
           area:(o.area==null?null:o.area), I:(o.I==null?null:o.I), B:(o.B==null?null:o.B),
-          ori:o.ori||null, done:!!o.done}); }
+          ori:o.ori||null, lat:o.lat||null, done:!!o.done}); }
       function gcd(a,b){ a=Math.abs(a);b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a; }
       var s=0;
       snap(0,'다각형 5각형의 꼭짓점만으로 넓이를 구합니다. 누적합 s = 0에서 시작.',{s:0});
@@ -16391,8 +16807,17 @@
       // Pick 정리: 경계 격자점 B = Σ gcd, 내부 I = A - B/2 + 1
       var B=0;
       for(i=0;i<n;i++){ var j2=(i+1)%n; B+=gcd(P[j2][0]-P[i][0], P[j2][1]-P[i][1]); }
-      var I=area - B/2 + 1;
-      snap(6,'<b>Pick 정리 확인:</b> 경계 격자점 B = Σ gcd(|Δx|,|Δy|) = <b>'+B+'</b>, 내부 격자점 I = A − B/2 + 1 = '+area+' − '+(B/2)+' + 1 = <b>'+I+'</b>. A = I + B/2 − 1 도 '+area+' 로 일치!',{s:s,area:area,ori:ori,I:I,B:B,done:true});
+      // 격자점을 하나씩 검사해 경계/내부를 직접 센다(Pick 정리를 쓰지 않음)
+      function onSeg(a,b,x,y){ var cr=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]); if(cr!==0) return false;
+        return x>=Math.min(a[0],b[0])&&x<=Math.max(a[0],b[0])&&y>=Math.min(a[1],b[1])&&y<=Math.max(a[1],b[1]); }
+      function inPoly(x,y){ var c=false; for(var q=0,r=n-1;q<n;r=q++){ var yi=P[q][1],yj=P[r][1],xi=P[q][0],xj=P[r][0];
+        if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) c=!c; } return c; }
+      var lat=[], Bc=0, Ic=0;
+      for(var gx=0;gx<=6;gx++) for(var gy=0;gy<=6;gy++){
+        var onB=false; for(var q2=0;q2<n;q2++){ if(onSeg(P[q2],P[(q2+1)%n],gx,gy)){ onB=true; break; } }
+        if(onB){ Bc++; lat.push([gx,gy,1]); } else if(inPoly(gx,gy)){ Ic++; lat.push([gx,gy,0]); } }
+      var I=Ic;
+      snap(6,'<b>Pick 정리 확인:</b> 격자점을 하나씩 검사해 직접 세면 경계 B = <b>'+Bc+'</b>(변마다 gcd(|Δx|,|Δy|)를 더한 값 '+B+'과 같음), 내부 I = <b>'+I+'</b>입니다. 이제 Pick 식 I + B/2 − 1 = '+I+' + '+(Bc/2)+' − 1 = <b>'+(I+Bc/2-1)+'</b> 이 신발끈으로 구한 넓이 A = '+area+' 와 '+((I+Bc/2-1)===area?'일치합니다':'다릅니다')+'.',{s:s,area:area,ori:ori,I:I,B:Bc,lat:lat,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,P=f.pts,n=f.n;
       var x0=W*0.16,x1=W*0.66,y0=H*0.82,y1=H*0.20;
@@ -16408,6 +16833,10 @@
       ctx.beginPath(); ctx.moveTo(X(P[0]),Y(P[0])); for(var k=1;k<n;k++) ctx.lineTo(X(P[k]),Y(P[k])); ctx.closePath();
       ctx.fillStyle='rgba(122,184,255,0.12)'; ctx.fill();
       ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=2; ctx.stroke();
+      // 격자점 직접 센 결과: 내부(초록) · 경계(주황 고리)
+      if(f.lat){ for(var li=0;li<f.lat.length;li++){ var lp=f.lat[li];
+        ctx.beginPath(); ctx.arc(X(lp),Y(lp),lp[2]?4:5,0,7);
+        if(lp[2]){ ctx.strokeStyle='#ffb27a'; ctx.lineWidth=2; ctx.stroke(); } else { ctx.fillStyle='#8fe3b5'; ctx.fill(); } } }
       // 현재 변 + 원점 삼각형(외적 항 시각화)
       if(f.i>=0){ var j=(f.i+1)%n, a=P[f.i], b=P[j];
         ctx.beginPath(); ctx.moveTo(X([0,0]),Y([0,0])); ctx.lineTo(X(a),Y(a)); ctx.lineTo(X(b),Y(b)); ctx.closePath();
@@ -16429,14 +16858,16 @@
       if(f.ori){ ctx.fillStyle='#7ab8ff'; ctx.font='600 14px sans-serif'; ctx.fillText('방향: '+f.ori+(f.ori==='CCW'?' (s>0)':' (s<0)'), rx, ry+146); }
       if(f.I!=null){ ctx.fillStyle='#9b99a3'; ctx.font='12px monospace';
         ctx.fillText('Pick: I='+f.I+', B='+f.B, rx, ry+176);
-        ctx.fillText('A = I + B/2 − 1 = '+f.area, rx, ry+196); } }
+        ctx.fillText('A = I + B/2 − 1 = '+f.area, rx, ry+196);
+        ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif';
+        ctx.fillText('초록 점=내부  주황 고리=경계', rx, ry+218); } }
   },
 
   { id:'algo_br_pointinpoly', branchOf:'algo2_03',
     code:[
       'in = false',
       'for i=0, j=n-1;  i<n;  j=i++:        // 각 변 (j→i)',
-      '  if (y[i]>q.y) != (y[j]>q.y)        // q.y를 위아래로 걸침?',
+      '  if (y[i]>q.y) != (y[j]>q.y)        // 위아래로 걸침? (y==q.y 인 끝점은 "위 아님" = 반열린 규칙)',
       '   and q.x < 교차x(변 j→i, q.y):     // 교차점이 q 오른쪽?',
       '    in = !in                          // 광선 한 번 교차 → 토글',
       'return in                             // 홀수=내부 짝수=외부'
@@ -16454,24 +16885,28 @@
         snap(0,'<b>'+label+'</b> 점 q=('+q[0]+','+q[1]+')에서 +x 방향으로 반직선을 쏩니다. in=false, 교차수=0.',{q:q,inn:false,cnt:0});
         for(var i=0,j=n-1; i<n; j=i++){
           var straddle=(P[i][1]>q[1])!==(P[j][1]>q[1]);
+          var onRay=(P[i][1]===q[1]||P[j][1]===q[1]);
+          var rule=onRay?' (한 끝점이 광선 위 y='+q[1]+' 에 있습니다. y==q.y 인 끝점은 "위가 아님"으로 세는 반열린 규칙을 씁니다.)':'';
           if(!straddle){
-            snap(2,'변 '+j+'→'+i+': 두 끝의 y가 q.y='+q[1]+'를 <b>위아래로 걸치지 않음</b> → 교차 불가, 건너뜀.',{q:q,edge:i,inn:inn,cnt:cnt,straddle:false});
+            snap(2,'변 '+j+'→'+i+': 두 끝의 y가 q.y='+q[1]+'를 <b>위아래로 걸치지 않음</b> → 교차 불가, 건너뜀.'+rule,{q:q,edge:i,inn:inn,cnt:cnt,straddle:false});
             continue;
           }
           var ix=(P[j][0]-P[i][0])*(q[1]-P[i][1])/(P[j][1]-P[i][1])+P[i][0];
           ix=Math.round(ix*100)/100;
           if(q[0]<ix){
             inn=!inn; cnt++;
-            snap([3,4],'변 '+j+'→'+i+': y 걸침 ✓, 교차 x = '+ix+' 가 q.x='+q[0]+' <b>오른쪽</b> → 광선 교차! 토글, 교차수='+cnt+'.',{q:q,edge:i,inn:inn,cnt:cnt,straddle:true,ix:ix});
+            snap([3,4],'변 '+j+'→'+i+': y 걸침 ✓, 교차 x = '+ix+' 가 q.x='+q[0]+' <b>오른쪽</b> → 광선 교차! 토글, 교차수='+cnt+'.'+rule,{q:q,edge:i,inn:inn,cnt:cnt,straddle:true,ix:ix});
           } else {
-            snap(3,'변 '+j+'→'+i+': y 걸침 ✓ 이지만 교차 x = '+ix+' 가 q.x='+q[0]+' 왼쪽 → 반직선 안 만남.',{q:q,edge:i,inn:inn,cnt:cnt,straddle:true,ix:ix});
+            snap(3,'변 '+j+'→'+i+': y 걸침 ✓ 이지만 교차 x = '+ix+' 가 q.x='+q[0]+' 왼쪽 → 반직선 안 만남.'+rule,{q:q,edge:i,inn:inn,cnt:cnt,straddle:true,ix:ix});
           }
         }
         var res=inn;
         snap(5,'교차수 = <b>'+cnt+'</b> ('+(cnt%2?'홀수':'짝수')+') → q는 다각형 <b>'+(res?'내부':'외부')+'</b>. (조던 곡선 정리)',{q:q,inn:inn,cnt:cnt,done:true,result:res});
       }
-      run([4,3],'예제 ① 내부 후보');
-      run([9,3],'예제 ② 외부 후보');
+      run([4,3],'예제 1) 내부 후보');
+      run([9,3],'예제 2) 외부 후보 (교차 0회)');
+      run([2,4],'예제 3) 광선이 꼭짓점 (5,4) 를 지나는 경우');
+      run([-1,3],'예제 4) 외부인데 교차가 2회(짝수이지만 0 아님)');
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,P=f.pts,n=f.n;
       var x0=W*0.14,x1=W*0.86,y0=H*0.80,y1=H*0.20;
@@ -16512,24 +16947,23 @@
   { id:'algo_br_sweepline', branchOf:'algo8_03',
     code:[
       'SWEEP(선분들):',
-      '  이벤트 ← 모든 끝점을 x순으로 정렬',
-      '  active ← ∅      // 현재 스위프선과 만나는 선분',
-      '  while 이벤트 남음:',
-      '    e ← 다음 이벤트(왼쪽→오른쪽)',
-      '    if e == 선분 시작:',
-      '      active 에 추가, 위·아래 이웃과 교차 검사',
-      '    else (선분 끝):',
-      '      active 에서 제거, 위·아래 이웃끼리 교차 검사'
+      '  Q ← 모든 끝점을 x순으로 담은 이벤트 큐',
+      '  T ← ∅        // 스위프선과 만나는 선분을 위아래 순서로',
+      '  while Q 가 비어 있지 않음:',
+      '    e ← Q.pop()      // 가장 왼쪽 이벤트',
+      '    if e 가 시작:  T 에 넣고 위·아래 이웃과 검사',
+      '    if e 가 끝:    T 에서 빼고 새 이웃끼리 검사',
+      '    if e 가 교차:  두 선분의 위아래 순서를 맞바꾸고 새 이웃과 검사',
+      '    검사에서 앞쪽(오른쪽) 교차를 찾으면 Q 에 교차 이벤트로 넣음'
     ],
     build:function(V){
-      // segments: {x1,y1,x2,y2}, ensure x1<x2
+      // 선분 4개(x1<x2). 교차 3개(0-1, 1-2, 2-3)를 이벤트 큐로 모두 찾는 Bentley-Ottmann.
       var seg=[
         {x1:0.10,y1:0.30,x2:0.55,y2:0.55,id:0},
         {x1:0.18,y1:0.70,x2:0.62,y2:0.35,id:1},
         {x1:0.40,y1:0.20,x2:0.90,y2:0.62,id:2},
         {x1:0.50,y1:0.78,x2:0.88,y2:0.30,id:3}
       ];
-      // intersection helper
       function inter(a,b){
         var d=(a.x2-a.x1)*(b.y2-b.y1)-(a.y2-a.y1)*(b.x2-b.x1);
         if(Math.abs(d)<1e-9) return null;
@@ -16537,59 +16971,68 @@
         var u=((b.x1-a.x1)*(a.y2-a.y1)-(b.y1-a.y1)*(a.x2-a.x1))/d;
         if(t<0||t>1||u<0||u>1) return null;
         return {x:a.x1+t*(a.x2-a.x1), y:a.y1+t*(a.y2-a.y1)}; }
-      // build events
-      var ev=[];
-      for(var i=0;i<seg.length;i++){
-        ev.push({x:seg[i].x1,type:'start',seg:seg[i].id});
-        ev.push({x:seg[i].x2,type:'end',seg:seg[i].id});
-      }
-      ev.sort(function(a,b){ return a.x-b.x; });
       function yAt(s,x){ var t=(x-s.x1)/(s.x2-s.x1); return s.y1+t*(s.y2-s.y1); }
+      // 이벤트 큐 Q: 끝점 이벤트로 시작, 검사에서 교차 이벤트가 추가됨(x순 유지)
+      var Q=[];
+      for(var i=0;i<seg.length;i++){
+        Q.push({x:seg[i].x1,type:'start',a:seg[i].id});
+        Q.push({x:seg[i].x2,type:'end',a:seg[i].id});
+      }
+      function sortQ(){ Q.sort(function(p,q){ return p.x-q.x; }); }
+      sortQ();
       var st=[];
       function snap(line,cap,o){ o=o||{};
         st.push({line:line,cap:cap,seg:seg,sweepx:(o.sweepx==null?-1:o.sweepx),
           active:(o.active||[]).slice(), cur:(o.cur==null?-1:o.cur),
           found:(o.found||[]).map(function(p){return {x:p.x,y:p.y};}),
+          pending:(o.pending||[]).map(function(p){return {x:p.x,y:p.y};}),
           checking:o.checking||null}); }
-      snap(0,'<b>스위프라인</b>: 세로선을 왼쪽→오른쪽으로 쓸며, 선이 만나는 선분들만 관리해 교차를 찾습니다.',{sweepx:0.05});
-      snap([1,2],'모든 선분 끝점을 <b>x좌표 순 이벤트</b>로 정렬합니다. active 집합은 비어 있습니다.',{sweepx:0.05});
-      var active=[], found=[];
-      for(var k=0;k<ev.length;k++){
-        var e=ev[k];
+      snap(0,'<b>스위프라인</b>: 세로선을 왼쪽→오른쪽으로 쓸며, 선이 지금 만나는 선분들의 <b>위아래 순서</b>를 관리합니다. 두 선분이 교차하려면 직전에 위아래로 <b>이웃</b>해야 하므로, 이웃끼리만 검사하면 됩니다.',{sweepx:0.05});
+      snap([1,2],'끝점 8개를 <b>x좌표 순 이벤트 큐 Q</b>에 담습니다. 위아래 순서 T 는 비어 있습니다. 교차 이벤트는 검사에서 찾는 대로 Q 에 추가합니다.',{sweepx:0.05});
+      var T=[], found=[], pend=[];
+      function pendPts(){ return pend.map(function(p){return {x:p.x,y:p.y};}); }
+      // 이웃 쌍 검사: 현재 x 보다 오른쪽에서 만나면 교차 이벤트를 Q 에 추가. 새로 추가했으면 문장 반환
+      function check(p,q,x){
+        var ip=inter(seg[p],seg[q]); if(!ip||ip.x<=x+1e-9) return '';
+        for(var z=0;z<pend.length;z++){ if(pend[z].a===Math.min(p,q)&&pend[z].b===Math.max(p,q)) return ''; }
+        var ev={x:ip.x,y:ip.y,type:'cross',a:Math.min(p,q),b:Math.max(p,q)};
+        pend.push(ev); Q.push(ev); sortQ();
+        return ' 두 선분은 x='+ip.x.toFixed(2)+' 에서 만나므로 <b>교차 이벤트</b>로 Q 에 추가합니다.'; }
+      var guard=0;
+      while(Q.length&&guard++<40){
+        var e=Q.shift();
         if(e.type==='start'){
-          // neighbors in active sorted by y at this x
-          active.push(e.seg);
-          active.sort(function(a,b){ return yAt(seg[a],e.x)-yAt(seg[b],e.x); });
-          var pos=active.indexOf(e.seg);
-          var checks=[];
-          if(pos>0) checks.push(active[pos-1]);
-          if(pos<active.length-1) checks.push(active[pos+1]);
-          snap([5,6],'x='+e.x.toFixed(2)+': 선분 <b>'+e.seg+'</b> 시작 → active 추가. 위·아래 이웃 '+(checks.length?checks.join(','):'없음')+'과 교차 검사.',
-            {sweepx:e.x,active:active,cur:e.seg,found:found,checking:checks.length?[e.seg].concat(checks):null});
-          for(var c=0;c<checks.length;c++){
-            var ip=inter(seg[e.seg],seg[checks[c]]);
-            if(ip){ var dup=false; for(var z=0;z<found.length;z++){ if(Math.abs(found[z].x-ip.x)<1e-6&&Math.abs(found[z].y-ip.y)<1e-6) dup=true; }
-              if(!dup){ found.push(ip);
-                snap([6],'<b>교차 발견!</b> 선분 '+e.seg+' 과 '+checks[c]+' 이 ('+ip.x.toFixed(2)+', '+ip.y.toFixed(2)+')에서 만납니다.',
-                  {sweepx:e.x,active:active,cur:e.seg,found:found,checking:[e.seg,checks[c]]}); } }
-          }
+          T.push(e.a); T.sort(function(p,q){ return yAt(seg[p],e.x)-yAt(seg[q],e.x); });
+          var pos=T.indexOf(e.a), nb=[];
+          if(pos>0) nb.push(T[pos-1]);
+          if(pos<T.length-1) nb.push(T[pos+1]);
+          var add='';
+          for(var c=0;c<nb.length;c++) add+=check(e.a,nb[c],e.x);
+          snap([4,5,8],'x='+e.x.toFixed(2)+': 선분 <b>s'+e.a+'</b> 시작 → T 에 삽입. '+(nb.length?'위·아래 이웃 '+nb.map(function(n){return 's'+n;}).join(', ')+' 와 검사합니다.':'이웃이 없어 검사할 쌍이 없습니다.')+add,
+            {sweepx:e.x,active:T,cur:e.a,found:found,pending:pendPts(),checking:nb.length?[e.a].concat(nb):null});
+        } else if(e.type==='end'){
+          var p2=T.indexOf(e.a);
+          var up=(p2>0)?T[p2-1]:-1, dn=(p2<T.length-1)?T[p2+1]:-1;
+          T.splice(p2,1);
+          var add2='';
+          if(up>=0&&dn>=0) add2=check(up,dn,e.x);
+          snap([4,6,8],'x='+e.x.toFixed(2)+': 선분 <b>s'+e.a+'</b> 끝 → T 에서 제거.'+((up>=0&&dn>=0)?' 새로 이웃이 된 s'+up+', s'+dn+' 쌍을 검사.'+(add2||' 아직 만나지 않습니다.'):' 새로 이웃이 되는 쌍이 없습니다.'),
+            {sweepx:e.x,active:T,cur:e.a,found:found,pending:pendPts(),checking:(up>=0&&dn>=0)?[up,dn]:null});
         } else {
-          active.sort(function(a,b){ return yAt(seg[a],e.x)-yAt(seg[b],e.x); });
-          var p2=active.indexOf(e.seg);
-          var above=(p2>0)?active[p2-1]:-1, below=(p2<active.length-1)?active[p2+1]:-1;
-          active.splice(p2,1);
-          snap([8],'x='+e.x.toFixed(2)+': 선분 <b>'+e.seg+'</b> 끝 → active 제거. 빈자리의 위·아래 이웃끼리 교차 검사.',
-            {sweepx:e.x,active:active,cur:e.seg,found:found,checking:(above>=0&&below>=0)?[above,below]:null});
-          if(above>=0&&below>=0){
-            var ip2=inter(seg[above],seg[below]);
-            if(ip2 && ip2.x>e.x){ var dup2=false; for(var z2=0;z2<found.length;z2++){ if(Math.abs(found[z2].x-ip2.x)<1e-6) dup2=true; }
-              if(!dup2){ found.push(ip2);
-                snap([8],'<b>교차 발견!</b> 인접해진 '+above+' 과 '+below+' 이 ('+ip2.x.toFixed(2)+', '+ip2.y.toFixed(2)+')에서 만납니다.',
-                  {sweepx:e.x,active:active,cur:e.seg,found:found,checking:[above,below]}); } }
-          }
+          // 교차 이벤트: 교차를 확정하고 두 선분의 순서를 맞바꾼다
+          var ia=T.indexOf(e.a), ib=T.indexOf(e.b);
+          var lo=Math.min(ia,ib), hi=Math.max(ia,ib);
+          var s1=T[lo], s2=T[hi]; T[lo]=s2; T[hi]=s1;
+          found.push({x:e.x,y:e.y});
+          for(var z2=pend.length-1;z2>=0;z2--){ if(pend[z2]===e) pend.splice(z2,1); }
+          var add3='';
+          if(lo>0) add3+=check(T[lo-1],T[lo],e.x);
+          if(hi<T.length-1) add3+=check(T[hi],T[hi+1],e.x);
+          snap([4,7,8],'x='+e.x.toFixed(2)+': <b>교차 확정!</b> s'+e.a+', s'+e.b+' 두 선분이 ('+e.x.toFixed(2)+', '+e.y.toFixed(2)+')에서 만납니다. T 안에서 두 선분의 위아래 순서를 맞바꾸고 새 이웃과 검사.'+(add3||' 새로 찾을 교차는 없습니다.'),
+            {sweepx:e.x,active:T,cur:-1,found:found,pending:pendPts(),checking:[e.a,e.b]});
         }
       }
-      snap(0,'<b>완료!</b> 스위프선이 끝까지 지나며 인접 선분만 비교 — 교차점 <b>'+found.length+'</b>개 검출. 모든 쌍 비교 O(n²) 대신 효율적입니다.',
+      snap(0,'<b>완료!</b> 이벤트 큐가 비었습니다. 이웃끼리만 검사하고도 교차점 <b>'+found.length+'</b>개를 모두 찾았습니다. 모든 쌍을 비교하면 '+(seg.length*(seg.length-1)/2)+'번이지만, 이 알고리즘은 이웃 쌍만 검사하므로 선분이 많고 교차가 적을 때 훨씬 빠릅니다.',
         {sweepx:0.95,active:[],found:found});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,S=f.seg;
@@ -16597,7 +17040,6 @@
       function PY(y){ return H*0.16+y*H*0.66; }
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 14px sans-serif';
       ctx.fillText('스위프라인 — 선분 교차 검출', W/2, H*0.085);
-      // segments
       for(var i=0;i<S.length;i++){
         var s=S[i];
         var isActive=f.active.indexOf(s.id)>=0;
@@ -16609,7 +17051,6 @@
         ctx.fillStyle=col; ctx.font='13px monospace'; ctx.textAlign='left';
         ctx.fillText('s'+s.id, PX(s.x1)-2, PY(s.y1)-6);
       }
-      // sweep line
       if(f.sweepx>=0){
         var sx=PX(f.sweepx);
         ctx.strokeStyle='rgba(122,184,255,0.9)'; ctx.lineWidth=2; ctx.setLineDash([5,4]);
@@ -16617,28 +17058,35 @@
         ctx.fillStyle='#7ab8ff'; ctx.font='13px sans-serif'; ctx.textAlign='center';
         ctx.fillText('스위프선', sx, H*0.125);
       }
-      // intersection points
+      // 예정 교차(속 빈 원) → 확정 교차(꽉 찬 원)
+      for(i=0;i<f.pending.length;i++){
+        var q=f.pending[i];
+        ctx.strokeStyle='#ffb27a'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(PX(q.x),PY(q.y),7,0,7); ctx.stroke();
+      }
       for(i=0;i<f.found.length;i++){
         var p=f.found[i];
         ctx.fillStyle='#8fe3b5'; ctx.beginPath(); ctx.arc(PX(p.x),PY(p.y),6,0,7); ctx.fill();
         ctx.strokeStyle='#fff'; ctx.lineWidth=1; ctx.stroke();
       }
-      // active set label
       ctx.textAlign='left'; ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif';
-      var lbl='active(스위프선과 만나는 선분): '+(f.active.length?f.active.map(function(a){return 's'+a;}).join('  '):'∅');
+      var lbl='T(위→아래 순서): '+(f.active.length?f.active.map(function(a){return 's'+a;}).join(' < '):'∅');
       ctx.fillText(lbl, W*0.08, H*0.93);
       ctx.fillStyle='#8fe3b5'; ctx.font='12px sans-serif';
-      ctx.fillText('초록=active  주황=현재 이벤트  분홍=교차 검사  ● 초록점=교차 발견', W*0.08, H*0.975); }
+      ctx.fillText('초록=T 안  주황=현재 이벤트  분홍=이웃 검사  ○ 예정 교차  ● 확정 교차', W*0.08, H*0.975); }
   },
 
   { id:'algo_br_welzl', branchOf:'algo8_03',
     code:[
-      'MEC(점들):                 // 최소 외접원',
-      '  원 ← 비어 있음',
-      '  for 각 점 p in 점들:',
-      '    if p 가 현재 원 밖에 있으면:',
-      '      // p 는 새 원의 경계 위에 있어야 함',
-      '      원 ← p 를 포함하도록 다시 계산',
+      'MEC(p[0..n-1]):           // 미리 섞어 둔 순서의 점들',
+      '  원 ← 점 p[0] 하나 (반지름 0)',
+      '  for i = 1 .. n-1:',
+      '    if p[i] 가 원 밖:',
+      '      원 ← 점 p[i] 하나       // p[i] 는 새 원의 경계 위',
+      '      for j = 0 .. i-1:',
+      '        if p[j] 가 원 밖:',
+      '          원 ← p[i], p[j] 를 지름의 양 끝으로',
+      '          for k = 0 .. j-1:',
+      '            if p[k] 가 원 밖: 원 ← p[i], p[j], p[k] 의 외접원',
       '  return 원   // 모든 점을 덮는 가장 작은 원'
     ],
     build:function(V){
@@ -16672,35 +17120,44 @@
           if(ok3&&(!best||c3.r<best.r)) best=c3; }
         return best; }
       var st=[];
-      function snap(line,cap,circle,cur,inset){
+      function snap(line,cap,circle,cur,inset,bnd){
         st.push({line:line,cap:cap,pts:pts,
           circle:circle?{cx:circle.cx,cy:circle.cy,r:circle.r}:null,
-          cur:(cur==null?-1:cur), inset:(inset||[]).slice()}); }
-      snap(0,'<b>최소 외접원(MEC)</b>: 주어진 모든 점을 덮는 <b>가장 작은 원</b>을 점진적으로 찾습니다.',null,-1,[]);
-      snap([1],'원을 <b>비워둔 채</b> 시작합니다. 점을 하나씩 넣으며 필요할 때만 원을 키웁니다.',null,-1,[]);
-      var circle=null, inset=[];
-      // seed with first two points
-      inset.push(0); inset.push(1); circle=mecBoundary(inset);
-      snap([2,5],'처음 두 점 0·1 을 지름으로 하는 작은 원으로 <b>씨앗 원</b>을 만듭니다.',circle,1,inset);
-      for(i=2;i<pts.length;i++){
-        if(circle && inCirc(circle,pts[i])){
-          inset.push(i);
-          snap([2,3],'점 '+i+' 은 현재 원 <b>안</b>에 있습니다 → 원을 바꿀 필요 없이 그대로 둡니다.',circle,i,inset);
-        } else {
-          inset.push(i);
-          circle=mecBoundary(inset);
-          snap([3,4,5],'점 '+i+' 이 원 <b>밖</b>! → 0~'+i+' 번째 점을 모두 덮도록 원을 <b>다시 계산</b>합니다. 새 점은 경계 위에 놓입니다.',circle,i,inset);
+          cur:(cur==null?-1:cur), inset:(inset||[]).slice(), bnd:(bnd||[]).slice()}); }
+      function pt1(p){ return {cx:p.x,cy:p.y,r:0}; }
+      function rng(a,b){ return b<a?'앞쪽 점이 없어 바로 확정입니다':(a===b?'점 '+a:'점 '+a+'~'+b); }
+      snap(0,'<b>최소 외접원</b>: 주어진 모든 점을 덮는 <b>가장 작은 원</b>을 찾습니다. 이 원은 많아야 <b>3개의 점</b>(지름의 양 끝 2개, 또는 원 위의 3개)이 정합니다. 점을 하나씩 넣다가 밖에 나온 점은 새 원의 <b>경계 위</b>에 있어야 한다는 사실을 씁니다.',null,-1,[],[]);
+      var circle=pt1(pts[0]), inset=[0];
+      snap([1],'섞어 둔 순서(고정)의 첫 점 0 하나로 시작합니다. 원은 반지름 0 입니다.',circle,0,inset,[]);
+      for(var ii=1;ii<pts.length;ii++){
+        if(inCirc(circle,pts[ii])){
+          inset.push(ii);
+          snap([2,3],'점 '+ii+': 현재 원 <b>안</b>에 있습니다 → 원을 그대로 둡니다.',circle,ii,inset,[]);
+          continue;
+        }
+        // 점 ii 가 밖 → ii 를 경계에 고정하고 앞의 점들로 다시 계산
+        inset=[]; for(var q=0;q<=ii;q++) inset.push(q);
+        circle=pt1(pts[ii]);
+        snap([3,4],'점 '+ii+': 원 <b>밖</b>입니다. 새 원은 이 점을 <b>경계 위</b>에 두어야 하므로, 앞의 '+rng(0,ii-1)+' 를 다시 훑습니다.',circle,ii,inset,[ii]);
+        for(var jj=0;jj<ii;jj++){
+          if(inCirc(circle,pts[jj])) continue;
+          circle=circ2(pts[ii],pts[jj]);
+          snap([5,6,7],'점 '+jj+': 원 밖 → 점 '+ii+'·'+jj+' 을 <b>지름의 양 끝</b>으로 하는 원으로 바꿉니다. '+(jj>0?'그 앞의 '+rng(0,jj-1)+' 가 이 원 안인지 다시 봅니다.':'그 앞에 점이 없어 이 원으로 확정입니다.'),circle,ii,inset,[ii,jj]);
+          for(var kk=0;kk<jj;kk++){
+            if(inCirc(circle,pts[kk])) continue;
+            circle=circ3(pts[ii],pts[jj],pts[kk]);
+            snap([8,9],'점 '+kk+': 이 점도 원 밖 → 세 점 '+ii+'·'+jj+'·'+kk+' 을 지나는 <b>외접원</b>으로 바꿉니다.',circle,ii,inset,[ii,jj,kk]);
+          }
         }
       }
-      snap([3,6],'마지막 점까지 모두 원 안에 들어왔는지 확인합니다 — 밖에 남은 점이 없으면 답이 확정됩니다.',circle,-1,inset);
-      snap(6,'<b>완료!</b> 모든 점을 덮는 최소 외접원 — 반지름 <b>'+circle.r.toFixed(3)+'</b>. 각 점은 한 번만 처리해 평균 <b>O(n)</b>(Welzl).',circle,-1,inset);
+      snap(10,'<b>완료!</b> 모든 점을 덮는 최소 외접원 — 반지름 <b>'+circle.r.toFixed(3)+'</b>. 점을 무작위로 섞어 넣으면 "밖이라 앞을 다시 훑는" 일이 드물어 <b>기대 O(n)</b>입니다(이 예의 고정 순서는 그 설명을 보이기 위한 한 가지 순서입니다).',circle,-1,inset,[]);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,P=f.pts;
       function PX(x){ return W*0.12+x*W*0.72; }
       function PY(y){ return H*0.16+y*H*0.70; }
       var sc=Math.min(W*0.72,H*0.70);
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 14px sans-serif';
-      ctx.fillText('최소 외접원 — 점진적 확장 (Welzl)', W/2, H*0.085);
+      ctx.fillText('최소 외접원 — 경계에 고정하며 확장 (Welzl)', W/2, H*0.085);
       // circle
       if(f.circle){
         var cx=PX(f.circle.cx), cy=PY(f.circle.cy), r=f.circle.r*sc;
@@ -16717,12 +17174,13 @@
         var col=isCur?'#ffb27a':processed?'#8fe3b5':'#5f6b7e';
         ctx.fillStyle=col; ctx.beginPath(); ctx.arc(px,py,isCur?7:5.5,0,7); ctx.fill();
         if(isCur){ ctx.strokeStyle='#ffb27a'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(px,py,11,0,7); ctx.stroke(); }
+        if(f.bnd&&f.bnd.indexOf(i)>=0){ ctx.strokeStyle='#f4a0c0'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(px,py,9,0,7); ctx.stroke(); }
         ctx.fillStyle='#9b99a3'; ctx.font='12px monospace'; ctx.textBaseline='middle';
         ctx.fillText(''+i, px, py-13); ctx.textBaseline='alphabetic';
       }
       ctx.textAlign='left'; ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif';
       if(f.circle) ctx.fillText('현재 반지름 r = '+f.circle.r.toFixed(3), W*0.12, H*0.95);
-      ctx.fillText('주황=처리 중인 점  초록=원에 포함된 점  파랑/초록 원=현재 외접원', W*0.12, H*0.985); }
+      ctx.fillText('주황=지금 넣는 점  분홍 고리=경계에 고정된 점  초록=처리한 점  파랑/초록 원=현재 원', W*0.12, H*0.985); }
   },
 
   { id:'algo_br_wht', branchOf:'algo8_03',
@@ -16754,7 +17212,16 @@
         }
         len<<=1; stageNo++;
       }
-      snap(7,'<b>완료!</b> WHT(a)=[10,−2,−4,0]. 같은 변환을 두 벡터에 한 뒤 <b>점별 곱</b>, 다시 역WHT(÷n)하면 <b>XOR 합성곱</b>이 나옵니다. 전부 ±합 → 정수면 오차 0.',arr,{stage:'done',pair:null,len:0});
+      snap(7,'<b>완료!</b> WHT(a)=['+arr.join(', ')+']. 이제 XOR 합성곱을 만들어 봅니다 — 같은 변환을 두 번째 벡터 b 에도 한 뒤 점별로 곱하고, 다시 변환해 n 으로 나눕니다(n='+n+').',arr,{stage:'done',pair:null,len:0,lab:'WHT(a)'});
+      // XOR 합성곱: c[k] = Σ_{i xor j = k} a[i]·b[j]  — 변환 경로와 직접 계산을 비교
+      function wht(v){ var r=v.slice(); for(var l=1;l<n;l<<=1) for(var i=0;i<n;i+=l<<1) for(var j=i;j<i+l;j++){ var x=r[j], y=r[j+l]; r[j]=x+y; r[j+l]=x-y; } return r; }
+      var A0=a.slice(), B0=[1,0,2,0];
+      var WA=wht(A0), WB=wht(B0), prod=WA.map(function(v,i){return v*WB[i];}), inv=wht(prod).map(function(v){return v/n;});
+      var direct=[0,0,0,0]; for(var p=0;p<n;p++) for(var q=0;q<n;q++) direct[p^q]+=A0[p]*B0[q];
+      snap(7,'두 번째 벡터 b=['+B0.join(', ')+'] 도 같은 변환: WHT(b)=['+WB.join(', ')+'].',WB,{stage:'done',pair:null,len:0,lab:'WHT(b)'});
+      snap(7,'<b>점별 곱</b>: WHT(a)·WHT(b) = ['+prod.join(', ')+']. (곱셈 n 번, 여기선 변환된 세계에서 합성곱이 단순 곱이 됩니다.)',prod,{stage:'done',pair:null,len:0,lab:'점별 곱'});
+      snap(7,'<b>역변환</b>: 같은 버터플라이를 한 번 더 돌리고 n('+n+')으로 나눕니다 → c = ['+inv.join(', ')+'].',inv,{stage:'done',pair:null,len:0,lab:'역변환 결과 c'});
+      snap(8,'정의대로 c[k]=Σ_{i⊕j=k} a[i]·b[j] 를 직접 더하면 ['+direct.join(', ')+'] — 변환 경로의 결과와 '+(direct.join()===inv.join()?'같습니다.':'다릅니다.')+' 변환 비용은 O(n log n) 으로, 직접 합성곱 O(n²) 보다 작습니다.',direct,{stage:'done',pair:null,len:0,lab:'직접 계산 c'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H, arr=f.arr, n=f.n;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -16789,6 +17256,7 @@
       }
       // XOR 합성곱 안내
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='center';
+      if(f.lab){ ctx.fillStyle='#dfeefb'; ctx.font='600 14px sans-serif'; ctx.fillText(f.lab, W/2, H*0.22); ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; }
       ctx.fillText('인덱스를 XOR로 결합:  c[k] = Σ_{ i⊕j=k } a[i]·b[j]', W/2, H*0.80);
       var badge=f.stage==='start'?'준비':f.stage==='stage'?'단계 시작':f.stage==='bfly'?'버터플라이':'완료';
       ctx.fillStyle=(f.stage==='done')?'#8fe3b5':'#ffb27a'; ctx.font='600 13px sans-serif';
@@ -16881,7 +17349,7 @@
       var P0=415, Q0=93;
       var p=P0, q=Q0;
       var cf=[];                 // 연분수 항
-      var hp=[1,0], hq=[0,1];    // 근사분수 점화 초기값 p(-1)=1,p(-2)=0 ; q(-1)=0,q(-2)=1
+      var hp=[0,1], hq=[1,0];    // [앞앞, 앞] 순서: p(-2)=0, p(-1)=1 ; q(-2)=1, q(-1)=0
       var conv=[];               // {p,q}
       function snap(line,cap,extra){
         var fr={line:line,cap:cap,p:p,q:q,cf:cf.slice(),conv:conv.slice(),target:P0/Q0};
@@ -16894,11 +17362,12 @@
         snap(2,'<b>몫 a = '+p+' ÷ '+q+' = '+a+'</b> (나머지 '+r+'). 이 몫이 연분수 항 a'+(cf.length)+'.',{a:a,p:p,q:q});
         cf.push(a);
         // 근사분수 점화
+        var k0=cf.length-1, ppa=hp[1], ppb=hp[0], qqa=hq[1], qqb=hq[0];
         var npi=a*hp[1]+hp[0], nqi=a*hq[1]+hq[0];
         hp=[hp[1],npi]; hq=[hq[1],nqi];
         conv.push({p:npi,q:nqi});
         var cv=npi/nqi;
-        snap(6,'근사분수 p'+(cf.length-1)+'/q'+(cf.length-1)+' = '+a+'·(앞)+(앞앞) = <b>'+npi+'/'+nqi+'</b> ≈ '+ (Math.round(cv*100000)/100000) +'.',{a:a,conv:conv.slice()});
+        snap(6,'근사분수: p'+k0+' = '+a+'·'+ppa+' + '+ppb+' = '+npi+', q'+k0+' = '+a+'·'+qqa+' + '+qqb+' = '+nqi+' → <b>'+npi+'/'+nqi+'</b> ≈ '+ (Math.round(cv*100000)/100000) +'. (맨 처음은 p(-1)=1, p(-2)=0, q(-1)=0, q(-2)=1 에서 출발)',{a:a,conv:conv.slice()});
         p=q; q=r;
         snap(4,'호제법 한 단계: p ← '+p+', q ← '+q+'. q=0 이면 종료.',{p:p,q:q});
       }
@@ -16971,12 +17440,12 @@
       // f(x) = 0.5*x^2 - 2*x + 4 on [0,4]; ∫ = (x^3/6 - x^2 + 4x) | 0..4
       function f(x){ return 0.5*x*x - 2*x + 4; }
       var a=0,b=4,N=4, h=(b-a)/N;
-      var trueI = (Math.pow(4,3)/6 - 4*4 + 4*4) - 0; // = 64/6 - 16 + 16 = 10.6667
+      var trueI = 0.5*Math.pow(4,3)/3 - 16 + 16; // 역도함수 x³/6 − x² + 4x 를 [0,4]에 대입 = 10.6667
       var xs=[],ys=[]; for(var k=0;k<=N;k++){ xs.push(a+k*h); ys.push(f(a+k*h)); }
       var w=[1,4,2,4,1];
       var st=[];
       function snap(line,cap,extra){ var f2={line:line,cap:cap,xs:xs,ys:ys,a:a,b:b,N:N,h:h,trueI:trueI,w:w}; if(extra)for(var kk in extra)f2[kk]=extra[kk]; st.push(f2); }
-      snap([0,1],'∫f(x)dx 를 [0,4]에서 근사. 구간 수 <b>N=4</b>(짝수)로 쪼갭니다.',{sum:null,kdone:-1,parab:0});
+      snap([0,1],'<b>f(x)=0.5x²−2x+4</b> 를 [0,4]에서 적분합니다. 구간 수 <b>N=4</b>(짝수)로 쪼갭니다.',{sum:null,kdone:-1,parab:0});
       snap(1,'간격 <b>h = (b−a)/N = (4−0)/4 = 1</b>. 표본점 x=0,1,2,3,4 — 총 5개를 찍습니다.',{sum:null,kdone:-1,parab:0});
       snap(2,'양 끝 가중치 <b>1</b>: sum = f(0)+f(4) = '+ys[0].toFixed(2)+'+'+ys[4].toFixed(2)+' = '+(ys[0]+ys[4]).toFixed(2)+'.',{sum:ys[0]+ys[4],kdone:0,parab:0,hiEnds:true});
       var sum=ys[0]+ys[4];
@@ -16990,7 +17459,13 @@
       // trapezoid baseline for comparison (same 5 points): h*(y0/2+y1+y2+y3+y4/2)
       var trap=h*(ys[0]/2+ys[1]+ys[2]+ys[3]+ys[4]/2);
       snap(7,'사다리꼴(직선 연결)이면 같은 점으로 '+trap.toFixed(4)+'. 심슨은 <b>포물선</b>(곡률 반영)이라 '+est.toFixed(4)+' — 곡선 아래를 더 잘 채웁니다.',{sum:sum,kdone:N,parab:N/2,est:est,trap:trap});
-      snap(7,'참값 ∫ = <b>'+trueI.toFixed(4)+'</b>. 심슨 오차 '+(Math.abs(est-trueI)).toFixed(4)+' (이 2차함수는 정확!). <b>3차까지 정확</b>, 합성오차 O(h⁴)로 사다리꼴 O(h²)보다 우수합니다.',{sum:sum,kdone:N,parab:N/2,est:est,trap:trap,done:true});
+      snap(7,'참값 ∫ = <b>'+trueI.toFixed(4)+'</b>. 심슨 오차 '+(Math.abs(est-trueI)).toFixed(4)+' — 2차함수는 포물선이 곧 자기 자신이라 <b>정확</b>합니다(3차까지 정확). 오차가 줄어드는 모습은 곡선이 포물선이 아닌 함수로 봐야 합니다.',{sum:sum,kdone:N,parab:N/2,est:est,trap:trap,done:true});
+      // 포물선이 아닌 함수 e^x 를 [0,2] 에서: N=2,4,8 로 오차 비교(사다리꼴 대비)
+      function ex(x){ return Math.exp(x); } var exact=Math.exp(2)-1, rows=[], prevS=null, prevT=null;
+      [2,4,8].forEach(function(M){ var hh=2/M, s1=ex(0)+ex(2), tt=hh*(ex(0)/2+ex(2)/2); for(var q=1;q<M;q++){ s1+=(q%2?4:2)*ex(q*hh); tt+=hh*ex(q*hh); }
+        var simp=hh/3*s1, es=Math.abs(simp-exact), et=Math.abs(tt-exact);
+        rows.push('N='+M+': 심슨 오차 '+es.toExponential(2)+(prevS?' (÷'+(prevS/es).toFixed(1)+')':'')+' · 사다리꼴 오차 '+et.toExponential(2)+(prevT?' (÷'+(prevT/et).toFixed(1)+')':'')); prevS=es; prevT=et; });
+      snap(7,'<b>f(x)=eˣ, [0,2]</b> (참값 e²−1 = '+exact.toFixed(5)+')에서 N 을 두 배로 늘릴 때: '+rows.join(' / ')+'. 심슨은 오차가 약 16배(=2⁴, O(h⁴)), 사다리꼴은 약 4배(=2², O(h²)) 줄어듭니다.',{sum:sum,kdone:N,parab:N/2,est:est,trap:trap,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,XS=f.xs,YS=f.ys;
       ctx.textBaseline='alphabetic';
@@ -17318,7 +17793,7 @@
       ctx.textAlign='left'; ctx.fillStyle='#8fe3b5'; ctx.font='600 14px sans-serif';
       ctx.fillText('distinct = '+f.distinct, W*0.10, H*0.94);
       ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('굵은 간선=heavy  ·  채워진 노드=현재 전역 카운터에 포함  ·  색=정점 색', W/2, H*0.99); }
+      ctx.fillText('굵은 간선=heavy  ·  채워진 노드=현재 전역 카운터에 포함  ·  색=정점 색', W/2, H*0.975); }
   },
 
   { id:'algo_br_xortrie', branchOf:'algo2_05',
@@ -17330,7 +17805,8 @@
       '    want = (x>>b & 1) ^ 1    // x와 반대 비트',
       '    if c.child[want] != NIL: // 반대로 갈 수 있으면',
       '      res |= 1<<b;  c = child[want]  // XOR 자리=1 (탐욕)',
-      '    else: c = child[want^1]  // 없으면 같은 비트로'
+      '    else: c = child[want^1]  // 없으면 같은 비트로',
+      '  return res                // 이 x 와 XOR 이 최대인 값'
     ],
     build:function(V){
       var B=4, st=[];
@@ -17370,7 +17846,7 @@
       // 실제 짝 검증
       var bestPair=-1, bestXor=-1;
       for(var i=0;i<nums.length;i++){ var xr=x^nums[i]; if(xr>bestXor){ bestXor=xr; bestPair=nums[i]; } }
-      snap(7,'<b>완료!</b> 탐욕 결과 res = <b>'+res+'</b>. 실제로 '+x+' ⊕ '+bestPair+' = '+bestXor+' 가 최대 — 일치! 상위 비트의 1이 하위 전부보다 크므로 큰 비트부터 1을 켜는 게 최적, O(B).',{q:x,res:res,best:bestPair,path:path});
+      snap(8,'<b>완료!</b> 탐욕 결과 res = <b>'+res+'</b>. 실제로 '+x+' ⊕ '+bestPair+' = '+bestXor+' 가 최대 — 일치! 상위 비트의 1이 하위 전부보다 크므로 큰 비트부터 1을 켜는 게 최적, O(B).',{q:x,res:res,best:bestPair,path:path});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,B=f.B,N=f.nodes;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -17418,14 +17894,14 @@
 
   { id:'algo_br_brokenprofile', branchOf:'algo7_05',
     code:[
-      'dp{0:1}                       // 빈 윤곽선 1가지',
+      'dp{0:1}                       // 마스크 = C비트(열마다 1비트)',
       'for each cell (i,j) 좌→우·위→아래:',
       '  for (mask, ways) in dp:',
       '    if mask 비트 j 켜짐:       // 위에서 이미 채워짐',
       '      넘어감 (비트 j 끔)',
-      '    else: 빈칸 두 선택지',
-      '      세로 도미노 → 비트 j 켬',
-      '      가로 도미노 → 비트 j+1 켬',
+      '    else: 빈칸 — 놓을 수 있는 것만',
+      '      세로 도미노(마지막 행 아니면) → 비트 j 켬',
+      '      가로 도미노(마지막 열 아니고 비트 j+1 꺼짐) → 비트 j+1 켬',
       '// 답 = dp[0] (윤곽선 깔끔)'
     ],
     build:function(V){
@@ -17451,9 +17927,9 @@
           snap([1],'칸 <b>('+i+','+j+')</b> 처리: 현재 dp의 각 윤곽선 마스크에서 이 칸을 어떻게 덮을지 전이합니다.',{ci:i,cj:j});
           // 전이 설명: 첫 마스크 기준
           var sample=dpArr(dp);
-          if(sample.length){ var sm=sample[0][0]; var sbit=(sm>>j)&1;
+          if(sample.length){ var sm=sample[0][0]; for(var q=0;q<sample.length;q++){ if(!((sample[q][0]>>j)&1)){ sm=sample[q][0]; break; } } var sbit=(sm>>j)&1;
             var msg = sbit ? '윤곽선 {'+bs(sm)+'} 은 비트 '+j+'이 켜짐 → 위 세로도미노가 이미 덮음. <b>넘어감</b>(비트 끔).'
-                           : '빈칸이면 두 선택: <b>세로</b>(아래칸과 짝, 비트 '+j+' 켬) 또는 <b>가로</b>(오른칸과 짝, 비트 '+(j+1)+' 켬).';
+                           : (function(){ var o=[]; o.push(i+1<R?'<b>세로</b>(아래 칸과 짝, 비트 '+j+' 켬)':'세로는 불가(마지막 행이라 아래 칸 없음)'); o.push(j+1>=C?'가로는 불가(마지막 열이라 오른쪽 칸 없음)':(((sm>>(j+1))&1)?'가로는 불가(오른쪽 칸이 이미 덮임)':'<b>가로</b>(오른쪽 칸과 짝, 비트 '+(j+1)+' 켬)')); return '마스크 {'+bs(sm)+'}: 빈칸이라 놓을 수 있는 것만 — '+o.join(', ')+'.'; })();
             snap(sbit?[3,4]:[5,6,7], msg,{ci:i,cj:j});
           }
           dp=ndp;
@@ -17511,12 +17987,12 @@
       E[N]=0;
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,N:N,p:p,E:E.slice()}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      function fmt(x){ return x==null?'?':x.toFixed(2); }
+      function fmt(x){ return x==null?'?':x.toFixed(3); }
       snap(0,'위치 0→5 게임. 매 걸음 <b>+1칸(확률 0.6)</b> 또는 <b>+2칸(0.4)</b>. 도착점 <b>E[5]=0</b>(더 갈 필요 없음).',{cur:N});
       for(var n=N-1;n>=0;n--){
         var ai=Math.min(n+1,N), bi=Math.min(n+2,N);
         snap(1,'<b>n='+n+'</b> 계산 — 이미 구한 앞쪽 값으로 기댓값을 거꾸로 채웁니다.',{cur:n});
-        snap([2,3],'다음 위치: +1 → E['+ai+']='+fmt(E[ai])+' (p=0.6),  +2 → E['+bi+']='+fmt(E[bi])+' (p=0.4).',{cur:n,ai:ai,bi:bi});
+        snap([2,3],'다음 위치: +1 → E['+ai+']='+fmt(E[ai])+' (p=0.6),  +2 → E['+bi+']='+fmt(E[bi])+' (p=0.4).'+(n+2>N?' (n+2='+(n+2)+'는 도착점 '+N+'을 넘으므로 도착한 것으로 칩니다 — E[min(n+2, N)]).':''),{cur:n,ai:ai,bi:bi});
         E[n]=1 + p*E[ai] + (1-p)*E[bi];
         snap(4,'E['+n+'] = 1 + 0.6·'+fmt(E[ai])+' + 0.4·'+fmt(E[bi])+' = <b>'+E[n].toFixed(3)+'</b> 걸음.',{cur:n,ai:ai,bi:bi,just:1});
       }
@@ -17583,7 +18059,7 @@
           it:(o&&o.it!=null)?o.it:-1, bw:(o&&o.bw!=null)?o.bw:-1, bv:(o&&o.bv!=null)?o.bv:-1,
           c:(o&&o.c!=null)?o.c:-1, src:(o&&o.src!=null)?o.src:-1};
         st.push(f); }
-      snap(0,'물건 ①(무게2,가치5,최대3개) ②(무게3,가치8,최대2개). 배낭 용량 <b>W=7</b>. 개수 제한 배낭을 풉니다.',{});
+      snap(0,'물건 1)(무게2,가치5,최대3개) 2)(무게3,가치8,최대2개). 배낭 용량 <b>W=7</b>. 개수 제한 배낭을 풉니다.',{});
       for(var ii=0;ii<items.length;ii++){
         var it=items[ii], cnt=it.cnt;
         snap(1,'물건 '+(ii+1)+': 개수 '+cnt+'개를 <b>이진 분할</b>로 묶어 0/1 배낭 물건으로 바꿉니다.',{it:ii});
@@ -17603,7 +18079,7 @@
           snap(8,'묶음 (무게'+bw+',가치'+bv+') 반영 완료. dp = ['+dp.join(',')+'].',{it:ii,bw:bw,bv:bv});
         }
       }
-      snap(9,'<b>완료!</b> dp[7] = <b>'+dp[W]+'</b> (물건①×2 + 물건②×1 = 무게7, 가치18). 이진 분할로 O(N·W·Σlog k).',{});
+      snap(9,'<b>완료!</b> dp[7] = <b>'+dp[W]+'</b> (물건1)×2 + 물건2)×1 = 무게7, 가치18). 이진 분할로 O(N·W·Σlog k).',{});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,cap=f.W;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -17670,7 +18146,7 @@
     ],
     build:function(V){
       var NM=['s','A','B','t'], n=4, S=0, T=3;
-      var EG=[[0,1,3],[0,2,2],[2,1,2],[1,3,2],[2,3,3]];
+      var EG=[[0,1,2],[0,2,2],[1,2,1],[1,3,2],[2,3,2]];
       var cap=[]; var res=[];
       for(var i=0;i<n;i++){ cap.push([0,0,0,0]); res.push([0,0,0,0]); }
       for(var e=0;e<EG.length;e++){ cap[EG[e][0]][EG[e][1]]=EG[e][2]; res[EG[e][0]][EG[e][1]]=EG[e][2]; }
@@ -17690,7 +18166,7 @@
         var p=[], cur=T; while(cur!==-1){ p.unshift(cur); cur=par[cur]; }
         return {path:p, dist:dist};
       }
-      snap(0,'에드몬즈-카프: 포드-풀커슨에서 증가 경로를 <b>항상 BFS 최단(간선 수 최소)</b>으로 고릅니다. flow=0.', null, 0, null);
+      snap(0,'에드몬즈-카프: 포드-풀커슨에서 증가 경로를 <b>항상 BFS 최단(간선 수 최소)</b>으로 고릅니다. 앞 장면(최대 플로우)과 같은 네트워크이니 같은 최대 유량이 나와야 하고, 길을 어떻게 고르느냐에 따라 증가 횟수가 어떻게 달라지는지 봅니다. flow=0.', null, 0, null);
       var r, round=0, guard=0;
       while((r=bfs())!==null && guard++<10){
         round++;
@@ -17703,7 +18179,7 @@
         flow+=bn;
         snap(5,'flow = <b>'+flow+'</b>. BFS 최단을 쓰므로 각 정점의 잔여 최단거리가 단조 비감소 → 증대 O(VE)회 보장.', r.path, bn, r.dist);
       }
-      snap(6,'BFS가 t에 도달 못함 → 증가 경로 없음. <b>최대 유량 = '+flow+'</b>. BFS 최단 선택 덕분에 <b>O(V·E²)</b>로 종료가 보장됩니다.', [], 0, null);
+      snap(6,'BFS가 t에 도달 못함 → 증가 경로 없음. <b>최대 유량 = '+flow+'</b>(앞 장면과 같은 값). 증가 경로는 '+round+'번만 찾았습니다 — 앞 장면은 번호가 앞선 이웃부터 깊이 들어가는 방식으로 길을 골라 s→A→B→t 를 먼저 흘렸기 때문에 증가 경로가 4번 필요했고 중간에 A→B 흐름을 되돌려야 했습니다. BFS 최단 선택 덕분에 <b>O(V·E²)</b>로 종료가 보장됩니다.', [], 0, null);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['s','A','B','t'];
@@ -17713,7 +18189,9 @@
       for(var k=0;k<f.eg.length;k++){ var u=f.eg[k][0], v=f.eg[k][1], cp=f.capArr[k], fl=f.flow[k];
         var hit=onPath(u,v), sat=(fl>=cp);
         var col=hit?'#ffb27a':(sat?'#8fe3b5':'rgba(122,184,255,0.55)'), lw=hit?4:(fl>0?2.6:1.6);
-        gedge(V, px(u), px(v), col, lw, fl+'/'+cp); }
+        gedge(V, px(u), px(v), col, lw, null);
+        var pa=px(u), pb=px(v), dx=pb[0]-pa[0], dy=pb[1]-pa[1], dl=Math.hypot(dx,dy)||1;   // 흐름/용량 숫자는 선 옆으로 비껴 둡니다
+        ctx.fillStyle=col; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.fillText(fl+'/'+cp, (pa[0]+pb[0])/2 + (dy/dl)*14, (pa[1]+pb[1])/2 - (dx/dl)*14 + 4); }
       for(var i=0;i<P.length;i++){ var p=px(i), isS=(i===f.src), isT=(i===f.snk);
         var onp=f.path.indexOf(i)>=0;
         var fill=onp?'rgba(255,178,122,0.28)':(isS||isT)?'rgba(143,227,181,0.22)':'rgba(122,184,255,0.14)';
@@ -17819,7 +18297,12 @@
       '    return',
       '  push(node)                      // 내려가기 전 전파',
       '  update(left ...); update(right ...)',
-      '  sum[node] = sum[L] + sum[R]'
+      '  sum[node] = sum[L] + sum[R]',
+      'query(node, l, r, ql, qr):',
+      '  if qr<l or r<ql: return 0',
+      '  if ql<=l and r<=qr: return sum[node]',
+      '  push(node)                      // 태그를 자식에게 내린 뒤',
+      '  return query(left ...) + query(right ...)'
     ],
     build:function(V){
       var n=4;                           // 잎 4개로 (트리 7노드) 시각화 간결
@@ -17856,13 +18339,26 @@
       }
       snap(0,'<b>update([0,2], +3)</b> 시작 — 인덱스 0,1,2에 각각 +3.',{qrange:[0,2]});
       upd(1,0,3,0,2,3,0);
-      snap(0,'갱신 완료. lazy 태그가 일부 노드에 <b>미뤄진 채</b> 남아있습니다(자식엔 아직 안 내려감).',{});
-      // 질의로 push-down 시연: query(3,3) → 또는 sum(0,1)
-      snap(0,'이제 다른 질의가 그 lazy 노드 <b>아래로</b> 내려가면 비로소 push가 일어납니다 — 그때 자식 값이 정확해집니다.',{});
-      // 검증: 실제 배열 값
+      snap(0,'갱신 완료. lazy 태그가 일부 노드에 <b>미뤄진 채</b> 남아있습니다 — 노드2 [0..1] 는 합이 +6 으로 바뀌었지만 자식 노드4·5 는 아직 옛 값 '+sum[4]+'·'+sum[5]+' 입니다(자식엔 아직 안 내려감).',{});
+      // 질의로 push-down 시연: query([1,1]) — lazy 를 쥔 노드2 아래로 내려가는 순간 전파가 일어난다
       var real=[arr[0]+3,arr[1]+3,arr[2]+3,arr[3]];
-      var qsum=real[0]+real[1]+real[2];
-      snap(0,'<b>검증:</b> 실제 배열은 ['+real.join(', ')+'], 구간[0,2] 합 = '+qsum+'. 루트 sum['+sum[1]+']도 일치 — 필요할 때만 내려 O(log n).',{verified:real});
+      function qry(node,l,r,ql,qr){
+        if(qr<l||r<ql){ snap(10,'노드'+node+' [구간 '+l+'..'+r+']: 질의 ['+ql+','+qr+']와 겹침 없음 → 0 반환.',{cur:node}); return 0; }
+        if(ql<=l&&r<=qr){ snap(11,'노드'+node+' [구간 '+l+'..'+r+']: 질의에 완전 포함 → sum[node] = <b>'+sum[node]+'</b> 반환.',{cur:node}); return sum[node]; }
+        if(lazy[node]!==0){
+          var tg=lazy[node];
+          snap(12,'노드'+node+': 내려가기 전 <b>push</b> — lazy='+tg+' 를 두 자식에 전파합니다(자식 sum 에 길이×'+tg+' 를 더함).',{cur:node,pushed:node});
+          push(node);
+          snap(12,'push 후: 노드'+(2*node)+' sum='+sum[2*node]+', 노드'+(2*node+1)+' sum='+sum[2*node+1]+' (태그만큼 정확해졌고) 노드'+node+' 의 태그는 비었습니다.',{cur:node,pushed:node});
+        } else {
+          snap(12,'노드'+node+': lazy=0 이라 push 해도 바뀌는 값이 없습니다.',{cur:node});
+        }
+        var m=(l+r)>>1;
+        return qry(2*node,l,m,ql,qr)+qry(2*node+1,m+1,r,ql,qr);
+      }
+      snap(9,'이제 <b>query([1,1])</b> — 인덱스 1 한 칸의 값을 묻습니다. 노드5 의 sum 은 아직 옛 값 '+sum[5]+' 이고, 진짜 값 '+real[1]+' 은 노드2 의 태그 속에 있습니다.',{qrange:[1,1]});
+      var got=qry(1,0,3,1,1);
+      snap(9,'<b>검증:</b> query([1,1]) = <b>'+got+'</b>, 실제 배열은 ['+real.join(', ')+'] 이므로 a[1]='+real[1]+' 과 일치합니다. 태그는 아래로 내려갈 일이 생긴 노드에서만 풀렸습니다 — 필요할 때만 내려 O(log n).',{verified:real,qrange:[1,1]});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.save();
@@ -17925,15 +18421,15 @@
       var pts=[[1,2],[2,1],[2,3],[3,2],[4,4]];
       function less(i,j){ return pts[i][0]<pts[j][0] && pts[i][1]<pts[j][1]; }
       var adj=[]; var relStr=[];
-      for(var i=0;i<n;i++){ adj.push([]); for(var j=0;j<n;j++) if(less(i,j)){ adj[i].push(j); relStr.push(NM[i]+'<'+NM[j]); } }
+      for(var i=0;i<n;i++){ adj.push([]); for(var j=0;j<n;j++) if(less(i,j)){ adj[i].push(j); relStr.push(NM[i]+'&lt;'+NM[j]); } }
       var matchR=new Array(n).fill(-1);   // 우측 j에 매칭된 좌측 u
       var matchL=new Array(n).fill(-1);   // 좌측 u에 매칭된 우측 j
       function snap(line,cap,extra){ var f={line:line,cap:cap,
         matchR:matchR.slice(), matchL:matchL.slice(), curL:-1, tryR:-1, chains:null, mc:-1, done:false};
         if(extra) for(var k in extra) f[k]=extra[k]; st.push(f); }
-      snap(0,'<b>딜워스 정리</b>: 부분순서를 덮는 최소 사슬 수 = 최대 반사슬 크기. 이분 매칭으로 계산합니다.', {});
+      snap(0,'<b>딜워스 정리</b>: 부분순서를 덮는 최소 사슬 수 = 최대 반사슬 크기. 이분 매칭으로 계산합니다. 순서는 점 a(1,2) b(2,1) c(2,3) d(3,2) e(4,4)에서 <b>x좌표도 y좌표도 더 크면 더 크다</b>고 정합니다.', {});
       snap(1,'각 원소 x를 좌측 xₗ·우측 xᵣ로 복제합니다.', {});
-      snap(2,'관계 x<y마다 간선 xₗ–yᵣ: <b>'+relStr.join(', ')+'</b>.', {});
+      snap(2,'관계 x&lt;y마다 간선 xₗ–yᵣ: <b>'+relStr.join(', ')+'</b>. a&lt;e 처럼 건너뛴 쌍도 넣어야 사슬 a→c→e 가 매칭으로 이어집니다.', {});
       var m=0;
       for(var u=0;u<n;u++){
         snap(5,'좌측 <b>'+NM[u]+'ₗ</b>에서 증가 경로(augment) 탐색 시작.', {curL:u});
@@ -18214,11 +18710,11 @@
       var ninv=0; for(var x=0;x<R;x++){ if((n*x)%R===(R-1)){ ninv=x; break; } }
       function snap(line,cap,o){ var f={line:line,cap:cap,n:n,k:k,R:R,a:a,b:b,ninv:ninv}; if(o)for(var kk in o)f[kk]=o[kk]; st.push(f); }
       function redc(T){ var m=(T*ninv)&(R-1); var mn=m*n; var add=T+mn; var t=add>>k; var sub=(t>=n); var fin=sub?t-n:t; return {T:T,m:m,mn:mn,add:add,t:t,sub:sub,fin:fin}; }
-      snap(0,'<b>7·5 mod 17</b> 을 나눗셈(%) 없이 구합니다. R=2⁵=<b>32</b> (n=17 과 서로소).',{stage:'intro'});
+      snap(0,'<b>'+a+'·'+b+' mod '+n+'</b> 을 곱한 뒤 줄이는 단계에서 나눗셈(%) 없이 구합니다. R=2^'+k+'=<b>'+R+'</b> (n='+n+' 과 서로소).',{stage:'intro'});
       snap(0,'아이디어: 모든 수를 <b>몽고메리 표현 x̄ = x·R mod n</b> 으로 다루면, ÷R 이 <b>비트 시프트(>>k)</b> 가 되어 나눗셈이 사라집니다.',{stage:'intro'});
-      snap(1,'사전계산: n′ 은 n·n′ ≡ −1 (mod 32) 인 수. 17·15 = 255 = 8·32 − 1 → n′ = <b>'+ninv+'</b>.',{ninv:ninv,stage:'pre'});
+      snap(1,'사전계산: n′ 은 n·n′ ≡ −1 (mod '+R+') 인 수. '+n+'·'+ninv+' = '+(n*ninv)+' = '+((n*ninv+1)/R)+'·'+R+' − 1 → n′ = <b>'+ninv+'</b>. (한 번만 하는 준비 계산입니다.)',{ninv:ninv,stage:'pre'});
       var aR=(a*R)%n, bR=(b*R)%n;
-      snap(2,'영역 진입: ā = 7·32 mod 17 = <b>'+aR+'</b>,  b̄ = 5·32 mod 17 = <b>'+bR+'</b> (몽고메리 표현).',{aR:aR,bR:bR,stage:'enter'});
+      snap(2,'영역 진입: ā = '+a+'·'+R+' mod '+n+' = <b>'+aR+'</b>,  b̄ = '+b+'·'+R+' mod '+n+' = <b>'+bR+'</b> (몽고메리 표현). 이 변환에는 나머지(%) 계산이 들어가지만, 곱셈을 아무리 많이 이어도 입구와 출구에서 한 번씩만 치르는 비용입니다.',{aR:aR,bR:bR,stage:'enter'});
       var T=aR*bR;
       snap(3,'T = ā · b̄ = '+aR+' · '+bR+' = <b>'+T+'</b>. 이제 REDC 로 T·R⁻¹ mod n 을 시프트만으로 구합니다.',{aR:aR,bR:bR,T:T,r:redc(T),stage:'mul'});
       var r=redc(T);
@@ -18226,7 +18722,7 @@
       snap([5],'2단계: T + m·n = '+T+' + '+r.m+'·17 = '+r.add+', 이는 32의 배수. <b>÷32 (= >>5 시프트!)</b> → t = <b>'+r.t+'</b>.',{aR:aR,bR:bR,T:T,r:r,stage:'redc2'});
       snap([6,7],'3단계: t='+r.t+(r.sub?(' ≥ 17 → 17 빼기 → '):(' < 17 → 그대로 → '))+'<b>'+r.fin+'</b>. = (a·b)·R mod n = a·b 의 <b>몽고메리 표현</b>.',{aR:aR,bR:bR,T:T,r:r,stage:'redc3'});
       var r2=redc(r.fin);
-      snap(8,'영역 복귀: REDC('+r.fin+') → m='+r2.m+', (15+'+r2.mn+')÷32 = <b>'+r2.fin+'</b>. 즉 <b>7·5 mod 17 = '+r2.fin+'</b> (=35−34). 나눗셈 0번, 시프트만 사용!',{aR:aR,bR:bR,T:T,r:r,r2:r2,stage:'done'});
+      snap(8,'영역 복귀: REDC('+r.fin+') → m='+r2.m+', ('+r.fin+'+'+r2.mn+')÷'+R+' = <b>'+r2.fin+'</b>. 즉 <b>'+a+'·'+b+' mod '+n+' = '+r2.fin+'</b> ('+(a*b)+' − '+(Math.floor(a*b/n)*n)+'). 곱셈 한 번 안의 REDC 에는 나눗셈(%)이 없고 시프트만 있습니다. 다만 이 예는 곱이 한 번뿐이라 입구·출구 변환 때문에 일반 % 한 번보다 오히려 비쌉니다. 같은 n 으로 곱을 수없이 이어 갈 때 이득이 납니다.',{aR:aR,bR:bR,T:T,r:r,r2:r2,stage:'done'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 16px sans-serif';
@@ -18287,7 +18783,7 @@
         ctx.fillText(f.a+' · '+f.b+' mod '+f.n+'  =  '+f.r2.fin, W/2, H*0.92);
       } else {
         ctx.textAlign='center'; ctx.fillStyle='#7f8a9b'; ctx.font='12px sans-serif';
-        ctx.fillText('÷R 은 >>k 시프트로 — 모듈러 나눗셈(%)을 한 번도 쓰지 않습니다', W/2, H*0.93);
+        ctx.fillText('÷R 은 >>k 시프트로 — 곱셈 뒤 줄이는 단계(REDC)에는 나눗셈(%)이 없습니다', W/2, H*0.93);
       }
     }
   },
@@ -18383,18 +18879,19 @@
     ],
     build:function(V){
       var NM=['A','B','C','D'], n=4;
-      // 방향간선: A->B, B->C, C->D  (체인) + D->? none. closure: A reaches B,C,D ; B->C,D ; C->D
-      var edges=[[0,1],[1,2],[2,3]];
+      // 방향간선: D->C, C->B, B->A (사슬). 닫으면 D 는 C,B,A 모두, C 는 B,A, B 는 A 에 도달
+      var edges=[[3,2],[2,1],[1,0]];
       var reach=[]; for(var i=0;i<n;i++){ reach[i]=[]; for(var j=0;j<n;j++) reach[i][j]= (i===j)?1:0; }
       for(var e=0;e<edges.length;e++){ reach[edges[e][0]][edges[e][1]]=1; }
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,
         edges:edges,reach:reach.map(function(r){return r.slice();}),
         k:-1,i:-1,j:-1,changed:false}; if(extra)for(var key in extra)f[key]=extra[key]; st.push(f); }
-      snap(0,'초기 reach: 자기 자신(대각선)=1, 직접 간선 A→B,B→C,C→D=1. 나머지는 0(아직 도달 불명).',{});
+      snap(0,'초기 reach: 자기 자신(대각선)=1, 직접 간선 '+edges.map(function(e){return NM[e[0]]+'→'+NM[e[1]];}).join(', ')+' = 1. 나머지는 0(아직 도달 불명).',{});
       for(var k=0;k<n;k++){
         snap(1,'<b>중간 정점 k='+NM[k]+'</b> — "'+NM[k]+'를 경유하면 닿는 곳"을 추가합니다.',{k:k});
         for(var i=0;i<n;i++){
+          if(i===k) continue;   // 자기 자신 행은 변화 없음
           if(reach[i][k]){
             snap(3,'reach['+NM[i]+']['+NM[k]+']=1 (i→k 가능) → '+NM[i]+'에 '+NM[k]+'의 도달처를 합칩니다.',{k:k,i:i});
             for(var j=0;j<n;j++){
@@ -18408,7 +18905,13 @@
           }
         }
       }
-      snap(5,'<b>완료!</b> A는 B,C,D 모두 도달, B→C,D, C→D. 간선(직접연결)을 "여러 단계 도달"로 닫았습니다. O(V³), 비트셋이면 O(V³/64).',{});
+      snap(5,'<b>완료!</b> '+NM.map(function(nm,ii){ var rs=[]; for(var jj2=0;jj2<n;jj2++) if(jj2!==ii&&reach[ii][jj2]) rs.push(NM[jj2]); return nm+'→{'+rs.join(',')+'}'; }).join('  ')+'. 직접 연결된 간선을 "여러 단계 도달"로 닫았습니다. O(V³), 비트셋이면 O(V³/64).',{});
+      // 반례: 경유 정점 k 를 가장 안쪽 루프에 두면 틀리는 것을 같은 그래프로 확인
+      var bad=[]; for(var bi=0;bi<n;bi++){ bad[bi]=[]; for(var bj=0;bj<n;bj++) bad[bi][bj]=(bi===bj)?1:0; }
+      for(var be=0;be<edges.length;be++) bad[edges[be][0]][edges[be][1]]=1;
+      for(var ii=n-1;ii>=0;ii--) for(var jj=0;jj<n;jj++) for(var kk=0;kk<n;kk++) if(bad[ii][kk]&&bad[kk][jj]) bad[ii][jj]=1;
+      var missing=[]; for(var mi=0;mi<n;mi++) for(var mj=0;mj<n;mj++) if(reach[mi][mj] && !bad[mi][mj]) missing.push(NM[mi]+'→'+NM[mj]);
+      snap(1,'<b>경유 정점 k 가 왜 가장 바깥 루프여야 할까?</b> 같은 그래프에서 경유 정점 k 를 가장 안쪽에 두고(행 i 를 D, C, B, A 순으로 하나씩 끝내는 i → j → k 순서) 돌리면 행 D 를 채울 때 reach[D][B] 가 아직 0 이라 D→C→B→A 의 D→A 를 못 찾고, D 행은 다시 안 보므로 <b>'+missing.join(', ')+'</b> 가 빠집니다(아래 행렬). k 가 바깥이면 "k 까지의 경유지로 닿는 곳"이 모든 행에 빠짐없이 반영됩니다.',{reach:bad});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var NM=['A','B','C','D'], n=4;
@@ -18453,84 +18956,82 @@
 
   { id:'algo_br_cdq', branchOf:'algo8_03',
     code:[
-      'CDQ(lo, hi):              // 역순 쌍 세기 예',
+      'CDQ(lo, hi):              // 점들은 첫 차원 a 로 정렬된 상태',
       '  if lo == hi: return',
       '  mid ← (lo+hi)/2',
-      '  CDQ(lo, mid)            // 왼쪽 풀기',
-      '  CDQ(mid+1, hi)          // 오른쪽 풀기',
-      '  // 교차 기여: 왼쪽 i 가 오른쪽 j 에 주는 영향',
-      '  for j in 오른쪽: count += (j 보다 큰 왼쪽 수)'
+      '  CDQ(lo, mid);  CDQ(mid+1, hi)        // 좌·우 먼저',
+      '  // 교차 기여: 왼쪽 점 → 오른쪽 점 (a 는 이미 왼쪽 ≤ 오른쪽)',
+      '  for j in 오른쪽 (b 오름차순):',
+      '    b ≤ b[j] 인 왼쪽 점을 펜윅에 c 위치로 삽입',
+      '    cnt[j] += 펜윅.질의(c[j])           // c ≤ c[j] 인 개수',
+      '  펜윅 비우기'
     ],
     build:function(V){
-      var A=[5,2,6,1], st=[];
-      function snap(line,cap,o){ o=o||{}; st.push({line:line,cap:cap,A:A.slice(),
+      // 3차원 점 (a,b,c): j 가 i 를 "지배"한다 = a_i≤a_j, b_i≤b_j, c_i≤c_j. 각 점이 지배하는 점의 수 cnt[j] 를 센다.
+      var P=[[1,3,2],[2,1,1],[3,2,3],[4,4,4]], n=P.length, K=4, st=[];
+      var cnt=[0,0,0,0], bit=[0,0,0,0,0];       // 펜윅 트리(c=1..4), 1-기반
+      function add(i,v){ for(;i<=K;i+=i&-i) bit[i]+=v; }
+      function qry(i){ var s=0; for(;i>0;i-=i&-i) s+=bit[i]; return s; }
+      function snap(line,cap,o){ o=o||{}; st.push({line:line,cap:cap,P:P,cnt:cnt.slice(),bit:bit.slice(1),
         lo:(o.lo==null?-1:o.lo),hi:(o.hi==null?-1:o.hi),mid:(o.mid==null?-1:o.mid),
-        cross:o.cross||null,count:o.count||0,phase:o.phase||'',depth:o.depth||0}); }
-      var count=0;
-      snap([0],'배열 [5,2,6,1] 에서 <b>역순 쌍</b>(왼쪽이 더 큰 쌍)을 셉니다. 분할정복으로 교차 쌍만 모읍니다.',{lo:0,hi:3});
-      function CDQ(lo,hi,depth){
-        if(lo===hi){ snap([1],'구간 ['+lo+'] 크기 1 → 더 나눌 게 없습니다.',{lo:lo,hi:hi,depth:depth}); return; }
+        cur:(o.cur==null?-1:o.cur),ins:o.ins||[],qc:(o.qc==null?-1:o.qc),phase:o.phase||'',total:cnt.reduce(function(s,v){return s+v;},0)}); }
+      function nm(i){ return 'P'+i+'('+P[i].join(',')+')'; }
+      snap([0],'세 차원 점 4개 P0~P3 (a,b,c). <b>점 j 가 지배하는 점 i</b> = a,b,c 가 모두 j 이하인 점입니다. 점마다 지배하는 점의 수를 세는 문제입니다. 먼저 <b>a 로 정렬</b>해 두었습니다.',{lo:0,hi:3});
+      function CDQ(lo,hi){
+        if(lo===hi){ snap([1],'구간 ['+lo+'] 크기 1 → 더 나눌 게 없습니다.',{lo:lo,hi:hi,phase:'leaf'}); return; }
         var mid=Math.floor((lo+hi)/2);
-        snap([2],'['+lo+'..'+hi+'] 을 mid='+mid+' 에서 <b>둘로 분할</b>합니다.',{lo:lo,hi:hi,mid:mid,depth:depth});
-        CDQ(lo,mid,depth+1);
-        CDQ(mid+1,hi,depth+1);
-        // cross
-        var pairs=[];
-        for(var j=mid+1;j<=hi;j++){
-          for(var i=lo;i<=mid;i++){ if(A[i]>A[j]){ pairs.push([i,j]); count++; } }
-        }
-        snap([5,6],'<b>교차 기여</b>: 왼쪽['+lo+'..'+mid+'] 과 오른쪽['+(mid+1)+'..'+hi+'] 사이 역순 쌍 '+pairs.length+'개 발견. 누적='+count+'.',
-          {lo:lo,hi:hi,mid:mid,cross:pairs,count:count,depth:depth,phase:'cross'});
+        snap([2,3],'['+lo+'..'+hi+'] 을 mid='+mid+' 에서 <b>둘로 분할</b>합니다. a 는 이미 정렬돼 있어 <b>왼쪽 점의 a ≤ 오른쪽 점의 a</b> 가 보장됩니다.',{lo:lo,hi:hi,mid:mid,phase:'split'});
+        CDQ(lo,mid); CDQ(mid+1,hi);
+        var L=[],R=[]; for(var i=lo;i<=mid;i++) L.push(i); for(i=mid+1;i<=hi;i++) R.push(i);
+        L.sort(function(p,q){return P[p][1]-P[q][1];}); R.sort(function(p,q){return P[p][1]-P[q][1];});
+        snap([4],'<b>교차 기여</b>: 왼쪽 '+L.map(nm).join(' ')+' 이(가) 오른쪽 '+R.map(nm).join(' ')+' 을(를) 지배하는지 센다. 둘째 차원 b 로 줄 세워 훑고, 셋째 차원 c 는 펜윅으로 셉니다.',{lo:lo,hi:hi,mid:mid,phase:'merge'});
+        var li=0, ins=[];
+        R.forEach(function(j){
+          var added=[];
+          while(li<L.length && P[L[li]][1]<=P[j][1]){ add(P[L[li]][2],1); ins.push(L[li]); added.push(L[li]); li++; }
+          snap([5,6],nm(j)+' (b='+P[j][1]+'): '+(added.length?'b ≤ '+P[j][1]+' 인 왼쪽 점 '+added.map(nm).join(' ')+' 을(를) 펜윅의 c 위치에 +1 삽입.':'새로 삽입할 왼쪽 점이 없습니다(b 가 모두 더 큼).'),{lo:lo,hi:hi,mid:mid,cur:j,ins:ins.slice(),phase:'insert'});
+          var q=qry(P[j][2]); cnt[j]+=q;
+          snap([7],'펜윅 질의: c ≤ '+P[j][2]+' 인 삽입된 점 수 = <b>'+q+'</b> → cnt['+j+'] += '+q+' (누적 '+cnt[j]+').',{lo:lo,hi:hi,mid:mid,cur:j,ins:ins.slice(),qc:P[j][2],phase:'query'});
+        });
+        for(var t=0;t<ins.length;t++) add(P[ins[t]][2],-1);
+        snap([8],'펜윅을 비웁니다(삽입했던 점을 모두 −1). 다음 병합이 깨끗하게 시작합니다.',{lo:lo,hi:hi,mid:mid,phase:'clear'});
       }
-      CDQ(0,3,0);
-      snap([6],'<b>완료!</b> 역순 쌍 총 <b>'+count+'</b>개: (5,2)(5,1)(2,1)(6,1). 각 쌍은 한 분할 레벨에서 정확히 한 번 세집니다.',{count:count,phase:'done'});
+      CDQ(0,3);
+      // 직접 세어 검증
+      var brute=[0,0,0,0]; for(var jj=0;jj<n;jj++) for(var ii=0;ii<n;ii++) if(ii!==jj&&P[ii][0]<=P[jj][0]&&P[ii][1]<=P[jj][1]&&P[ii][2]<=P[jj][2]) brute[jj]++;
+      snap([8],'<b>완료!</b> cnt = ['+cnt.join(', ')+'] (지배 쌍 총 '+cnt.reduce(function(s,v){return s+v;},0)+'개). 모든 쌍을 직접 비교해 센 ['+brute.join(', ')+'] 와 '+(cnt.join()===brute.join()?'같습니다':'다릅니다')+'. 각 쌍은 한 분할 레벨에서 정확히 한 번 세어지고, 분할 O(log n) × 정렬·펜윅 O(log n) 으로 <b>O(n log² n)</b> 입니다. 1차원 값 하나뿐이라면 이것이 머지 소트의 역순 쌍 세기와 같은 틀입니다.',{phase:'done'});
       return st; },
-    draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,A=f.A,n=A.length;
+    draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,P=f.P,n=P.length;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
-      ctx.fillText('CDQ: 분할 후 왼쪽→오른쪽 교차 기여만 계산', W/2, H*0.10);
-      var cw=Math.min(86,W*0.16), gap=14, totalW=n*cw+(n-1)*gap, x0=W/2-totalW/2, y0=H*0.30, ch=58;
-      function cellX(i){ return x0+i*(cw+gap); }
-      // 분할 괄호
-      if(f.lo>=0 && f.hi>=0){
-        var bx0=cellX(f.lo), bx1=cellX(f.hi)+cw, by=y0-18;
-        ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=2;
-        ctx.beginPath(); ctx.moveTo(bx0,by+6); ctx.lineTo(bx0,by); ctx.lineTo(bx1,by); ctx.lineTo(bx1,by+6); ctx.stroke();
-        if(f.mid>=0){ var mx=cellX(f.mid)+cw+gap/2;
-          ctx.strokeStyle='#ffb27a'; ctx.lineWidth=2; ctx.setLineDash([4,4]);
-          ctx.beginPath(); ctx.moveTo(mx,y0-10); ctx.lineTo(mx,y0+ch+10); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle='#ffb27a'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('mid',mx,y0-22); }
-      }
-      // cells
-      for(var i=0;i<n;i++){
-        var x=cellX(i), inseg=(i>=f.lo&&i<=f.hi);
-        var left=(f.mid>=0&&i<=f.mid&&i>=f.lo), right=(f.mid>=0&&i>f.mid&&i<=f.hi);
-        var col='#9b99a3', fc='rgba(155,153,163,0.08)';
-        if(f.phase==='cross'&&left){ col='#ffb27a'; fc='rgba(255,178,122,0.16)'; }
-        else if(f.phase==='cross'&&right){ col='#7ab8ff'; fc='rgba(122,184,255,0.16)'; }
-        else if(inseg){ col='#dfeefb'; fc='rgba(122,184,255,0.12)'; }
-        ctx.fillStyle=fc; ctx.strokeStyle=col; ctx.lineWidth=2;
-        if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y0,cw,ch,8);}else{ctx.beginPath();ctx.rect(x,y0,cw,ch);}
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle=col; ctx.font='600 22px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText(''+A[i],x+cw/2,y0+ch/2); ctx.textBaseline='alphabetic';
-        ctx.fillStyle='#6f6e7a'; ctx.font='13px sans-serif'; ctx.fillText('['+i+']',x+cw/2,y0+ch+16);
-      }
-      // cross arrows
-      if(f.cross && f.cross.length){
-        ctx.strokeStyle='rgba(244,160,192,0.8)'; ctx.lineWidth=2;
-        for(var p=0;p<f.cross.length;p++){ var a=f.cross[p][0],b=f.cross[p][1];
-          var ax=cellX(a)+cw/2, bx2=cellX(b)+cw/2, ay=y0+ch+26;
-          ctx.beginPath(); ctx.moveTo(ax,ay); ctx.bezierCurveTo(ax,ay+28,bx2,ay+28,bx2,ay); ctx.stroke();
-          // arrow head
-          ctx.fillStyle='rgba(244,160,192,0.9)'; ctx.beginPath();
-          ctx.moveTo(bx2,ay); ctx.lineTo(bx2-4,ay+7); ctx.lineTo(bx2+4,ay+7); ctx.fill();
-        }
-        ctx.fillStyle='#f4a0c0'; ctx.font='12px sans-serif'; ctx.textAlign='center';
-        ctx.fillText('분홍 = 교차 역순 쌍 (왼쪽 > 오른쪽)', W/2, y0+ch+88);
-      }
-      // count
-      ctx.textAlign='center'; ctx.fillStyle=(f.phase==='done')?'#8fe3b5':'#ffb27a'; ctx.font='600 16px sans-serif';
-      ctx.fillText('역순 쌍 누적 = '+f.count, W/2, H*0.92);
+      ctx.fillText('CDQ: 분할 → 왼쪽이 오른쪽에 주는 기여만 (b 정렬 + c 펜윅)', W/2, H*0.085);
+      // 점 표
+      var tx=W*0.12, tw=W*0.76, rh=Math.min(30,H*0.075), ty=H*0.15, cwid=tw/5;
+      var heads=['점','a','b','c','지배하는 점 수 cnt'];
+      ctx.font='600 12px sans-serif'; ctx.fillStyle='#7f8a9b';
+      for(var h=0;h<5;h++){ ctx.textAlign='center'; ctx.fillText(heads[h], tx+cwid*(h+0.5), ty+rh*0.65); }
+      for(var i=0;i<n;i++){ var y=ty+rh*(i+1);
+        var inSeg=(i>=f.lo&&i<=f.hi), left=(f.mid>=0&&i>=f.lo&&i<=f.mid), right=(f.mid>=0&&i>f.mid&&i<=f.hi), isCur=(i===f.cur), ins=f.ins.indexOf(i)>=0;
+        var col=isCur?'#ffb27a':(left&&(f.phase==='merge'||f.phase==='insert'||f.phase==='query'))?'#7ab8ff':right?'#f4a0c0':inSeg?'#dfeefb':'#6f6e7a';
+        ctx.fillStyle=isCur?'rgba(255,178,122,0.16)':ins?'rgba(143,227,181,0.12)':inSeg?'rgba(122,184,255,0.07)':'rgba(255,255,255,0.02)';
+        ctx.fillRect(tx,y,tw,rh-3);
+        ctx.strokeStyle=col; ctx.lineWidth=isCur?2:1; ctx.strokeRect(tx,y,tw,rh-3);
+        ctx.fillStyle=col; ctx.font='600 14px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('P'+i, tx+cwid*0.5, y+rh/2-1);
+        for(var d=0;d<3;d++) ctx.fillText(''+P[i][d], tx+cwid*(d+1.5), y+rh/2-1);
+        ctx.fillStyle=(f.phase==='done')?'#8fe3b5':col; ctx.fillText(''+f.cnt[i], tx+cwid*4.5, y+rh/2-1);
+        ctx.textBaseline='alphabetic'; }
+      // 펜윅(c=1..4) 배열
+      var by=ty+rh*(n+1)+H*0.08, bw=Math.min(70,tw/5), bx0=W/2-(4*bw)/2;
+      ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('펜윅 배열 (셋째 차원 c = 1~4, 칸 하나는 자기 담당 구간에 삽입된 점 수의 합)', W/2, by-10);
+      for(var k=0;k<4;k++){ var inQ=(f.qc>=0&&(k+1)<=f.qc);
+        ctx.fillStyle=inQ?'rgba(255,178,122,0.22)':'rgba(122,184,255,0.10)'; ctx.strokeStyle=inQ?'#ffb27a':'#3c4a5e'; ctx.lineWidth=inQ?2:1;
+        ctx.fillRect(bx0+k*bw,by,bw-4,34); ctx.strokeRect(bx0+k*bw,by,bw-4,34);
+        ctx.fillStyle=inQ?'#ffb27a':'#dfeefb'; ctx.font='600 15px monospace'; ctx.textBaseline='middle'; ctx.fillText(''+f.bit[k], bx0+k*bw+(bw-4)/2, by+17); ctx.textBaseline='alphabetic';
+        ctx.fillStyle='#6f6e7a'; ctx.font='12px sans-serif'; ctx.fillText('c='+(k+1), bx0+k*bw+(bw-4)/2, by+50); }
+      if(f.qc>=0){ ctx.fillStyle='#ffb27a'; ctx.font='12px sans-serif'; ctx.fillText('주황 = 질의 구간 c ≤ '+f.qc, W/2, by+68); }
+      ctx.fillStyle=(f.phase==='done')?'#8fe3b5':'#ffb27a'; ctx.font='600 15px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('지배 쌍 누적 = '+f.total, W/2, H*0.95);
     }
   },
 
@@ -18538,11 +19039,11 @@
     code:[
       'cost = 0',
       'for a in A:                 // f(x) += |x - a|',
-      '  L.push(a)                 // 최대 힙(왼쪽 기울기)',
-      '  if L.top() > a:           // 순서 위반?',
+      '  L.push(a)                 // 최대 힙(왼쪽 꺾임점)',
+      '  if L.top() > a:           // 가장 큰 꺾임점이 a 보다 큼',
       '    cost += L.top() - a',
       '    L.pop(); L.push(a)      // 정점을 a로 끌어내림',
-      '// 비감소 제약: 오른쪽은 자동 처리',
+      '// 비감소 제약(prefix min): 오른쪽 꺾임점은 매번 지워져 힙 하나로 충분',
       'return cost                 // 최소 비용'
     ],
     build:function(V){ var st=[];
@@ -18564,9 +19065,9 @@
           var t=top();
           cost += t - a;
           L.pop(); pushL(a);
-          snap([3,4,5],'L.top()='+t+' &gt; '+a+' → 순서 위반. 비용 += '+t+'−'+a+'='+(t-a)+'. 정점을 '+a+'로 끌어내림.',{idx:i,cur:a,fixed:true,added:t-a});
+          snap([3,4,5],'L.top()='+t+' &gt; '+a+' → 가장 큰 꺾임점이 a보다 큼. 그 꺾임점 하나를 '+a+'로 낮추고(pop 후 '+a+' push) 비용 += '+t+'−'+a+'='+(t-a)+'.',{idx:i,cur:a,fixed:true,added:t-a});
         } else {
-          snap(2,'L.top()='+(L.length?top():'∅')+' ≤ '+a+' → 위반 없음. 비용 변화 없음.',{idx:i,cur:a});
+          snap(2,'L.top()='+(L.length?top():'∅')+' ≤ '+a+' → 낮출 꺾임점 없음. 비용 변화 없음.',{idx:i,cur:a});
         }
       }
       // 검증: brute force 최소 비용 (비감소로 만드는 L1)
@@ -18583,7 +19084,7 @@
         return Math.min.apply(null,dp);
       }
       var bf=brute();
-      snap(7,'<b>완료!</b> 최소 비용 = <b>'+cost+'</b> (brute 검증='+bf+', 일치='+(cost===bf)+'). 각 연산 O(log n).',{done:true});
+      snap(7,'<b>완료!</b> 최소 비용 = <b>'+cost+'</b> (모든 목표값을 따져 본 DP로 확인한 값 '+bf+'과 '+(cost===bf?'같음':'다름')+'). 각 연산 O(log n).',{done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       // 위: 수열 막대(이미 처리한 것 강조) / 아래: 힙(최대) 칩 + 비용 + 볼록함수 스케치
@@ -18660,7 +19161,8 @@
       while(!allDone() && round<6){
         round++;
         var mid=mids();
-        snap(2,'<b>라운드 '+round+'</b>: 각 질의의 mid = '+mid.map(function(m,i){return m<0?'(완료)':'q'+i+'@'+m;}).join(', ')+' — 같은 시간축에 묶습니다.',{mids:mid});
+        var grp={}, mx=0; mid.forEach(function(m){ if(m>=0){ grp[m]=(grp[m]||0)+1; if(grp[m]>mx) mx=grp[m]; } });
+        snap(2,'<b>라운드 '+round+'</b>: 각 질의의 mid = '+mid.map(function(m,i){return m<0?'(완료)':'q'+i+'@'+m;}).join(', ')+' — 같은 시간축에 묶습니다.'+(mx>1?' mid 가 같은 질의가 최대 '+mx+'개라, 시간 축을 훑다가 그 시각에 닿으면 함께 판정합니다.':''),{mids:mid});
         // 한 번의 sweep: t=1..T 누적, 각 질의 mid==t 에서 판정
         for(var tt=1;tt<=T;tt++){
           // 이 t에 판정할 질의가 있는지
@@ -18677,7 +19179,9 @@
         snap(7,'한 번의 sweep로 모든 질의를 동시에 한 단계 전진. 자료구조 초기화 후 다음 라운드.',{mids:mids()});
       }
       for(i=0;i<X.length;i++) ans[i]=lo[i];
-      snap(1,'<b>완료!</b> 답 t = q0:'+ans[0]+', q1:'+ans[1]+', q2:'+ans[2]+'. 라운드 O(log T)·sweep O(T) → O((T+Q)log T), 질의별 대비 Q배 절약.',{ans:ans.slice(),mids:[-1,-1,-1]});
+      // 비교용: 질의마다 따로 이분 탐색하면 mid 마다 이벤트를 1..mid 까지 처음부터 다시 적용해야 한다
+      var sepCost=0; for(i=0;i<X.length;i++){ var sl=1,sh=T; while(sl<sh){ var sm=Math.floor((sl+sh)/2); sepCost+=sm; if(pre[sm]>=X[i]) sh=sm; else sl=sm+1; } }
+      snap(1,'<b>완료!</b> 답 t = q0:'+ans[0]+', q1:'+ans[1]+', q2:'+ans[2]+'. 이벤트를 적용한 횟수를 세어 보면 질의마다 따로 이분 탐색할 때 <b>'+sepCost+'</b>번, 병렬로 하면 라운드 '+round+' × T('+T+') = <b>'+(round*T)+'</b>번입니다. 질의가 많을수록 차이가 커집니다(라운드 O(log T)·sweep O(T) → O((T+Q)log T)).',{ans:ans.slice(),mids:[-1,-1,-1]});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,T=f.T;
       var x0=W*0.12, x1=W*0.92, ty=H*0.26;
@@ -18720,7 +19224,7 @@
         var m=f.mids[i];
         if(m>=0){ var mx=X(m);
           ctx.fillStyle='#ffb27a'; ctx.beginPath(); ctx.arc(mx,yy,6,0,7); ctx.fill();
-          ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.fillText('mid '+m, mx, yy-18);
+          ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign=(m>=T-1)?'right':'left'; ctx.fillText('mid '+m, mx+((m>=T-1)?-10:10), yy); ctx.textAlign='center';
         }
         if(f.ans[i]>=0){
           ctx.fillStyle='#8fe3b5'; ctx.font='600 12px sans-serif'; ctx.textAlign='left';
@@ -18765,7 +19269,7 @@
         snap([4],'갱신 <b>B ← B·(2 − A·B) mod x^'+k+'</b>. 이제 앞 '+k+'개 계수가 올바르게 채워집니다(초록).',B,k,{iter:it});
       }
       snap([5],'<b>완료!</b> 8자리 정밀도로 1/A = [1,1,1,1,1,1,1,1] = 1+x+x²+…+x⁷. 각 단계 정밀도가 1→2→4→8 로 배가됩니다.',B,k,{iter:it,done:true});
-      snap([5],'검산: A·B = (1−x)(1+x+…+x⁷) = 1 − x⁸ ≡ <b>1 (mod x⁸)</b>. 비용은 log n 번의 곱셈으로 <b>O(n log n)</b>.',B,k,{iter:it,done:true});
+      snap([5],'검산: A·B = (1−x)(1+x+…+x⁷) = 1 − x⁸ ≡ <b>1 (mod x⁸)</b>. 곱셈이 log n 번 나오지만 정밀도 k 짜리 곱셈의 비용이 O(k log k) 이고 k 가 1,2,4,…,n 으로 배가되어 합이 기하급수라 전체는 <b>O(n log n)</b> 입니다(마지막 곱셈이 지배).',B,k,{iter:it,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -18794,7 +19298,7 @@
       ctx.setLineDash([]);
       // B 계수 (아래) — 정밀도 k 안은 초록(확정), 밖은 회색
       ctx.fillStyle='#9b99a3'; ctx.font='600 12px sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
-      ctx.fillText('B = 1/A', x0, byy-28+0);
+      ctx.fillText('B = 1/A', x0+130, byy-28+0);
       for(i=0;i<n;i++){ var bx=x0+i*(cw+gap);
         var correct=(i<f.k);
         var bv=(i<f.B.length)?f.B[i]:0;
@@ -18818,7 +19322,7 @@
 
   { id:'algo_br_halfplane', branchOf:'algo8_03',
     code:[
-      'HALFPLANE-INTERSECT(반평면들):',
+      'HALFPLANE-INTERSECT(반평면들):   // 자르기 방식',
       '  poly ← 아주 큰 사각형(전체 평면 근사)',
       '  for 각 반평면 h:  // a·x + b·y <= c',
       '    poly ← CLIP(poly, h)   // h 밖 부분을 잘라냄',
@@ -18857,14 +19361,14 @@
         st.push({line:line2!=null?[line,line2]:line,cap:cap,
           poly:poly.map(function(p){return {x:p.x,y:p.y};}),
           hps:hps, hidx:(hidx==null?-1:hidx)}); }
-      snap([0,1],'<b>반평면 교집합</b>: 여러 \"a·x+b·y ≤ c\" 조건을 모두 만족하는 영역을 찾습니다(선형계획 가능 영역).',poly,-1);
+      snap([0,1],'<b>반평면 교집합</b>: 여러 \"a·x+b·y ≤ c\" 조건을 모두 만족하는 영역을 찾습니다. 여기서는 가장 눈에 보이는 방법, 즉 큰 사각형을 반평면마다 <b>잘라 내는</b> 방법을 봅니다.',poly,-1);
       snap([1],'전체 평면을 근사하는 <b>아주 큰 사각형</b>에서 출발합니다.',poly,-1);
       for(var k=0;k<hps.length;k++){
         snap([2,3],'반평면 '+(k+1)+': <b>'+hps[k].lbl+'</b> — 이 선 밖에 있는 영역을 잘라낼 차례입니다.',poly,k);
         poly=clip(poly,hps[k]);
         snap([3,6],'경계와의 교차점을 새 꼭짓점으로 추가하고, 밖 부분을 버려 다각형을 <b>축소</b>했습니다.',poly,k);
       }
-      snap(4,'<b>완료!</b> 다섯 반평면을 모두 적용 — 남은 <b>볼록 다각형</b>이 가능 영역입니다. 한 변씩 자르므로 효율적입니다.',poly,-1);
+      snap(4,'<b>완료!</b> 다섯 반평면을 모두 적용 — 남은 <b>볼록 다각형</b>이 가능 영역입니다. 이 방법은 반평면마다 다각형을 한 번 훑으므로 반평면이 n개면 최악 O(n²)입니다. 각도 순 정렬과 덱을 쓰는 방법은 같은 영역을 O(n log n)에 구합니다.',poly,-1);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       function PX(x){ return W*0.12+x*W*0.74; }
@@ -19055,8 +19559,8 @@
       snap(1,'아무 정점이나 골라 시작합니다. 여기서는 <b>'+NM[s]+'</b>에서 BFS를 돌립니다.', {srcA:s});
       var d1=bfs(s);
       snap(5,'BFS로 '+NM[s]+'에서 각 정점까지 거리를 계산: ['+d1.map(function(x,i){return NM[i]+':'+x;}).join(' ')+'].', {srcA:s, dist:d1});
-      var u=argmax(d1);
-      snap(1,'가장 먼 정점 = <b>'+NM[u]+'</b> (거리 '+d1[u]+'). 이것이 지름의 <b>한 끝점 u</b>입니다.', {srcA:s, dist:d1, u:u});
+      var u=argmax(d1), tie1=[]; for(var ti=0;ti<n;ti++) if(d1[ti]===d1[u]) tie1.push(NM[ti]);
+      snap(1,'가장 먼 정점 = <b>'+NM[u]+'</b> (거리 '+d1[u]+'). 이것이 지름의 <b>한 끝점 u</b>입니다.'+(tie1.length>1?' 거리 '+d1[u]+' 인 정점이 '+tie1.join('·')+' 로 여럿이지만, 어느 것을 골라도 어떤 지름의 끝점이라 번호가 앞선 '+NM[u]+' 를 씁니다.':''), {srcA:s, dist:d1, u:u});
       // 2차 BFS from u
       snap(2,'이제 <b>'+NM[u]+'에서 다시 BFS</b>를 돌려 가장 먼 점을 찾습니다.', {u:u, srcA:u});
       var r=bfsPar(u); var d2=r.d, pa=r.pa;
@@ -19092,8 +19596,8 @@
         // 거리 라벨
         if(f.dist && f.dist[i]>=0){ ctx.fillStyle='#9bb0d0'; ctx.font='12px monospace'; ctx.textAlign='center'; ctx.fillText(f.dist[i], p[0], p[1]+30); }
         // u/v 표식
-        if(i===f.u){ ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('u', p[0], p[1]-26); }
-        if(i===f.v){ ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('v', p[0], p[1]-26); }
+        if(i===f.u){ ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign='right'; ctx.fillText('u', p[0]-23, p[1]+4); }
+        if(i===f.v){ ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign='right'; ctx.fillText('v', p[0]-23, p[1]+4); }
       }
       ctx.textAlign='center'; ctx.font='600 14px sans-serif';
       if(f.diam!=null){ ctx.fillStyle='#8fe3b5'; ctx.fillText('지름(diameter) = '+f.diam, W/2, H*0.90); }
@@ -19104,49 +19608,54 @@
   { id:'algo_br_funcgraph', branchOf:'algo6_04',
     code:[
       'f[i] = 각 정점이 가리키는 곳 (출차수 1)',
-      'for 시작점 x:',
-      '  slow = f[x];  fast = f[f[x]]',
-      '  while slow != fast:        // 거북·토끼',
-      '    slow = f[slow]; fast = f[f[fast]]',
-      '  // 만난 지점부터 사이클 길이 측정',
-      '  cycle 정점 표시, 나머지는 꼬리(트리)'
+      'slow = f[x];  fast = f[f[x]]',
+      'while slow != fast:        // ① 거북·토끼 만남',
+      '  slow = f[slow]; fast = f[f[fast]]',
+      'slow = x                   // ② 거북을 출발점으로 되돌림',
+      'while slow != fast:        // 둘 다 한 칸씩 → 만난 곳 = 사이클 입구',
+      '  slow = f[slow]; fast = f[fast]; μ++',
+      'λ = 입구에서 한 바퀴 돈 길이   // μ = 꼬리 길이, λ = 사이클 길이'
     ],
     build:function(V){
       var n=7, NM=['0','1','2','3','4','5','6'];
       // 함수 그래프: 각 정점 출차수 1. f[i]=가리키는 정점.
-      // 사이클 {3,4,5}: 3->4->5->3.  꼬리: 0->1->2->3, 6->4
-      var f=[1,2,3,4,5,3,4];
+      // 사이클 {3,4,5,6}: 3->4->5->6->3.  꼬리: 0->1->2->3. (거북·토끼는 입구 3 이 아닌 4 에서 만남)
+      var f=[1,2,3,4,5,6,3];
       var st=[];
       function snap(line,cap,extra){ var fr={line:line,cap:cap,nm:NM,f:f.slice()}; if(extra)for(var k in extra)fr[k]=extra[k]; st.push(fr); }
       snap(0,'함수 그래프: 각 정점은 <b>딱 하나</b>의 화살표를 내보냅니다 (f[i]=가리키는 곳). f = ['+f.join(',')+']', {});
       snap(1,'시작점 <b>0</b>에서 화살표를 따라가 봅니다. 출차수가 1이라 길은 한 갈래뿐.', {start:0});
-      // 거북-토끼로 사이클 진입점/만남 찾기 (시작 0)
       var slow=f[0], fast=f[f[0]];
-      snap(2,'거북 slow=f[0]=<b>'+slow+'</b>, 토끼 fast=f[f[0]]=<b>'+fast+'</b>. 토끼는 두 칸씩 빠르게.', {slow:slow, fast:fast});
+      snap(1,'거북 slow=f[0]=<b>'+slow+'</b>, 토끼 fast=f[f[0]]=<b>'+fast+'</b>. 토끼는 두 칸씩 빠르게.', {slow:slow, fast:fast});
       var guard=0;
       while(slow!==fast && guard++<20){
         slow=f[slow]; fast=f[f[fast]];
-        snap(4,'한 걸음: 거북=<b>'+slow+'</b>, 토끼=<b>'+fast+'</b>. 유한하니 언젠가 같은 정점에서 만납니다.', {slow:slow, fast:fast});
+        snap(3,'한 걸음: 거북=<b>'+slow+'</b>, 토끼=<b>'+fast+'</b>. 유한하니 언젠가 같은 정점에서 만납니다.', {slow:slow, fast:fast});
       }
       var meet=slow;
-      snap(4,'거북과 토끼가 <b>'+meet+'</b>에서 만났습니다 → 이 정점은 <b>사이클 안</b>에 있습니다.', {slow:slow, fast:fast, meet:meet});
-      // 사이클 길이/정점 측정: meet에서 한 바퀴
-      var cyc=[meet], p=f[meet];
-      while(p!==meet && cyc.length<n){ cyc.push(p); p=f[p]; }
-      snap(6,'<b>'+meet+'</b>에서 한 바퀴 돌아 사이클을 측정: <b>{'+cyc.join(', ')+'}</b> (길이 '+cyc.length+').', {cycle:cyc.slice(), meet:meet});
-      // 꼬리 = 사이클에 안 속한 정점
+      snap(2,'거북과 토끼가 <b>'+meet+'</b>에서 만났습니다 → 이 정점은 <b>사이클 안</b>에 있습니다. 하지만 만난 곳이 사이클의 <b>입구</b>라는 보장은 없습니다(입구는 꼬리가 사이클에 닿는 정점).', {slow:slow, fast:fast, meet:meet});
+      // ② 거북을 출발점으로 되돌리고 둘 다 한 칸씩 → 입구
+      var s2=0, f2=meet, mu=0;
+      snap(4,'② 거북을 출발점 <b>0</b>으로 되돌리고, 토끼는 만난 곳 <b>'+meet+'</b>에 둔 채 <b>둘 다 한 칸씩</b> 움직입니다.', {slow:s2, fast:f2, meet:meet});
+      while(s2!==f2 && mu<20){ s2=f[s2]; f2=f[f2]; mu++;
+        snap(6,'한 칸씩: 거북=<b>'+s2+'</b>, 토끼=<b>'+f2+'</b> (꼬리 쪽으로 '+mu+'걸음).', {slow:s2, fast:f2, meet:meet}); }
+      var entry=s2;
+      snap(5,'둘이 <b>'+entry+'</b>에서 만났습니다 → 사이클의 <b>입구</b>. 걸음 수 μ = <b>'+mu+'</b> 가 꼬리 길이입니다.', {slow:s2, fast:f2, entry:entry});
+      // 사이클 측정: 입구에서 한 바퀴
+      var cyc=[entry], p=f[entry];
+      while(p!==entry && cyc.length<n){ cyc.push(p); p=f[p]; }
+      snap(7,'입구 <b>'+entry+'</b>에서 한 바퀴 돌아 사이클을 측정: <b>{'+cyc.join(', ')+'}</b> (길이 λ = '+cyc.length+').', {cycle:cyc.slice(), entry:entry});
       var inCyc={}; for(var i=0;i<cyc.length;i++) inCyc[cyc[i]]=1;
       var tails=[]; for(var v=0;v<n;v++) if(!inCyc[v]) tails.push(v);
-      snap(6,'<b>'+meet+'</b>에서 한 칸씩 따라가며 사이클 정점을 표시: {'+cyc.join(', ')+'}.', {cycle:cyc.slice(), meet:meet});
-      snap(6,'나머지 정점 <b>{'+tails.join(', ')+'}</b>는 사이클로 흘러드는 <b>꼬리(트리)</b>. 꼬리+고리 = 그리스 문자 <b>ρ</b> 모양!', {cycle:cyc.slice(), tails:tails.slice()});
-      snap(6,'정리: 출차수 1 → 따라가면 반드시 사이클에 빠짐. 각 성분 = <b>사이클 1개 + 흘러드는 나무들</b>.', {cycle:cyc.slice(), tails:tails.slice()});
+      snap(7,'나머지 정점 <b>{'+tails.join(', ')+'}</b>는 사이클로 흘러드는 <b>꼬리(트리)</b>. 꼬리 길이 μ='+mu+' + 사이클 길이 λ='+cyc.length+' — 꼬리+고리 = 그리스 문자 <b>ρ</b> 모양!', {cycle:cyc.slice(), tails:tails.slice(), entry:entry});
+      snap(7,'정리: 출차수 1 → 따라가면 반드시 사이클에 빠짐. 각 성분 = <b>사이클 1개 + 흘러드는 나무들</b>. 시작점에서 k번 적용한 위치 fᵏ(x)는 k ≥ μ 이면 사이클 안에서 (k−μ) mod λ 칸 돈 자리입니다. 같은 f 를 많이 반복 적용할 때 쓰는 이진 점프(2^j번 적용을 미리 저장해 두는 표)는 이 화면에서 다루지 않습니다.', {cycle:cyc.slice(), tails:tails.slice(), entry:entry});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=f.nm, fn=f.f, n=fn.length;
       // 좌표: 사이클(3,4,5)을 우측에 원형, 꼬리는 좌측 선형
-      var P=[[0.08,0.30],[0.24,0.30],[0.40,0.30],   // 0,1,2 꼬리
-             [0.62,0.18],[0.84,0.42],[0.62,0.66],   // 3,4,5 사이클
-             [0.40,0.66]];                          // 6 꼬리
+      var P=[[0.06,0.30],[0.22,0.30],[0.38,0.30],   // 0,1,2 꼬리
+             [0.60,0.14],[0.92,0.14],[0.92,0.66],   // 3,4,5 사이클
+             [0.60,0.66]];                          // 6 사이클
       function px(i){ return [W*0.14+P[i][0]*W*0.62, H*0.18+P[i][1]*H*0.50]; }
       var inCyc={}; if(f.cycle) for(var c=0;c<f.cycle.length;c++) inCyc[f.cycle[c]]=1;
       // 간선 (각 정점 i -> f[i])
@@ -19155,9 +19664,10 @@
         var col = bothCyc?'#ffb27a':'rgba(122,184,255,0.5)';
         gedge(V, a, b, col, bothCyc?3:2); }
       for(var v=0;v<n;v++){ var p=px(v);
-        var isCyc=inCyc[v], isSlow=(v===f.slow), isFast=(v===f.fast), isMeet=(v===f.meet);
+        var isCyc=inCyc[v], isSlow=(v===f.slow), isFast=(v===f.fast), isMeet=(v===f.meet), isEntry=(v===f.entry);
         var fill, stroke;
-        if(isMeet){ fill='rgba(244,160,192,0.32)'; stroke='#f4a0c0'; }
+        if(isEntry){ fill='rgba(143,227,181,0.30)'; stroke='#8fe3b5'; }
+        else if(isMeet){ fill='rgba(244,160,192,0.32)'; stroke='#f4a0c0'; }
         else if(isCyc){ fill='rgba(255,178,122,0.22)'; stroke='#ffb27a'; }
         else if(f.tails && f.tails.indexOf(v)>=0){ fill='rgba(122,184,255,0.12)'; stroke='#7ab8ff'; }
         else { fill='rgba(122,184,255,0.12)'; stroke='#9b99a3'; }
@@ -19169,9 +19679,9 @@
           ctx.fillText((isSlow&&isFast)?'거북·토끼':(isSlow?'거북':'토끼'), p[0], p[1]-26); }
       }
       ctx.textAlign='center'; ctx.font='12px sans-serif'; ctx.fillStyle='#9b99a3';
-      ctx.fillText('각 정점 화살표 1개  ·  주황 = 사이클 간선  ·  분홍 = 거북·토끼가 만난 지점', W/2, H*0.93);
+      ctx.fillText('각 정점 화살표 1개  ·  주황 = 사이클 간선  ·  분홍 = 거북·토끼가 만난 지점  ·  초록 = 사이클 입구', W/2, H*0.90);
       if(f.cycle){ ctx.font='600 13px sans-serif'; ctx.fillStyle='#ffb27a';
-        ctx.fillText('사이클 {'+f.cycle.join(',')+'}'+(f.tails?'   꼬리 {'+f.tails.join(',')+'}':''), W/2, H*0.99); }
+        ctx.fillText('사이클 {'+f.cycle.join(',')+'}'+(f.tails?'   꼬리 {'+f.tails.join(',')+'}':''), W/2, H*0.96); }
     },
   },
 
@@ -19313,8 +19823,12 @@
     ],
     build:function(V){
       // two small convex polygons, CCW from lowest point
-      var P=[{x:0.18,y:0.30},{x:0.36,y:0.28},{x:0.34,y:0.48},{x:0.16,y:0.50}]; // square-ish
-      var Q=[{x:0.10,y:0.12},{x:0.26,y:0.10},{x:0.20,y:0.26}];                  // triangle
+      var P0=[{x:0.18,y:0.30},{x:0.36,y:0.28},{x:0.34,y:0.48},{x:0.16,y:0.50}]; // 사각형(반시계)
+      var Q0=[{x:0.10,y:0.12},{x:0.26,y:0.10},{x:0.20,y:0.26}];                  // 삼각형(반시계)
+      // 최하단점(y 최소, 같으면 x 최소)이 맨 앞에 오도록 회전 — 병합의 출발점
+      function fromLowest(a){ var m=0; for(var k=1;k<a.length;k++){ if(a[k].y<a[m].y||(a[k].y===a[m].y&&a[k].x<a[m].x)) m=k; }
+        return a.slice(m).concat(a.slice(0,m)); }
+      var P=fromLowest(P0), Q=fromLowest(Q0);
       function edgeAngle(poly,i){ var a=poly[i], b=poly[(i+1)%poly.length];
         return Math.atan2(b.y-a.y, b.x-a.x); }
       function norm(t){ while(t<0)t+=2*Math.PI; return t; }
@@ -19324,22 +19838,24 @@
           sum:(sum||[]).map(function(p){return {x:p.x,y:p.y};}),
           i:(i==null?-1:i), j:(j==null?-1:j),
           addPt:addPt?{x:addPt.x,y:addPt.y}:null}); }
-      snap(0,'<b>민코프스키 합 P⊕Q</b>: 두 볼록 다각형의 모든 점 합 {p+q}. 변을 <b>각도 순</b>으로 합치면 됩니다.',[],-1,-1,null);
-      snap([1],'두 다각형을 각각 <b>최하단 점</b>부터 반시계로 정렬합니다. P는 사각형, Q는 삼각형입니다.',[],-1,-1,null);
+      snap(0,'<b>민코프스키 합 P⊕Q</b>: 두 다각형의 모든 점 합 {p+q}. 볼록한 두 다각형이면 합도 볼록이고, 그 변은 P·Q 의 변을 <b>방향 각도 순</b>으로 이어 붙인 것입니다.',[],-1,-1,null);
+      snap([1],'두 다각형을 각각 <b>최하단 점</b>부터 반시계로 놓습니다. P 는 사각형(최하단 P[0]=('+P[0].x.toFixed(2)+', '+P[0].y.toFixed(2)+')), Q 는 삼각형(최하단 Q[0]=('+Q[0].x.toFixed(2)+', '+Q[0].y.toFixed(2)+'))입니다. 합 다각형의 첫 꼭짓점은 두 최하단 점의 합입니다.',[],-1,-1,null);
       var i=0,j=0,sum=[],steps=P.length+Q.length;
+      function deg(t){ return (t*180/Math.PI).toFixed(0)+'°'; }
       for(var s=0;s<steps;s++){
         var pi=P[i%P.length], qj=Q[j%Q.length];
         var pt={x:pi.x+qj.x, y:pi.y+qj.y};
         sum.push(pt);
-        snap([4],'꼭짓점 추가: P['+(i%P.length)+'] + Q['+(j%Q.length)+'] = ('+pt.x.toFixed(2)+', '+pt.y.toFixed(2)+'). 합 다각형의 변이 하나 늘었습니다.',sum,i%P.length,j%Q.length,pt);
         var aP=norm(edgeAngle(P,i%P.length)), aQ=norm(edgeAngle(Q,j%Q.length));
-        if(i>=P.length){ j++; }
-        else if(j>=Q.length){ i++; }
-        else if(aP<aQ-1e-9){ i++; }
-        else if(aP>aQ+1e-9){ j++; }
-        else { i++; j++; }
+        var adv, ln;
+        if(i>=P.length){ adv='P 의 변은 모두 썼으므로 Q 의 변을 따라 전진'; ln=7; j++; }
+        else if(j>=Q.length){ adv='Q 의 변은 모두 썼으므로 P 의 변을 따라 전진'; ln=6; i++; }
+        else if(aP<aQ-1e-9){ adv='변 각도 P '+deg(aP)+' &lt; Q '+deg(aQ)+' → P 의 변을 따라 전진'; ln=6; i++; }
+        else if(aP>aQ+1e-9){ adv='변 각도 P '+deg(aP)+' &gt; Q '+deg(aQ)+' → Q 의 변을 따라 전진'; ln=7; j++; }
+        else { adv='변 각도가 같아(P '+deg(aP)+') 두 변을 함께 전진'; ln=8; i++; j++; }
+        snap([4,5,ln],'꼭짓점 '+sum.length+': P['+P.indexOf(pi)+'] + Q['+Q.indexOf(qj)+'] = ('+pt.x.toFixed(2)+', '+pt.y.toFixed(2)+'). '+adv+'.',sum,P.indexOf(pi),Q.indexOf(qj),pt);
       }
-      snap(9,'<b>완료!</b> 두 다각형의 변을 각도 순으로 이어 붙여 민코프스키 합 다각형 완성. 변 수는 |P|+|Q| 이하, <b>O(|P|+|Q|)</b>.',sum,-1,-1,null);
+      snap(9,'<b>완료!</b> 두 다각형의 변을 각도 순으로 이어 붙여 꼭짓점 '+sum.length+'개의 합 다각형이 완성되었습니다. 꼭짓점 수는 |P|+|Q|='+(P.length+Q.length)+' 이하이고, 한 바퀴만 돌므로 <b>O(|P|+|Q|)</b>입니다.',sum,-1,-1,null);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       function PX(x){ return W*0.10+x*W*0.80; }
@@ -19512,7 +20028,7 @@
       'BUILD-SA(s):              // 접두사 배가',
       '  rank ← 각 글자 코드(길이 1 순위)',
       '  for k = 1; k < n; k <<= 1:',
-      '    key(i) ← (rank[i], rank[i+k])    // 정수 쌍',
+      '    key(i) ← (rank[i], i+k<n ? rank[i+k] : -1)   // 정수 쌍, 끝을 넘으면 -1',
       '    sort(SA, by key)                 // 기수정렬 O(n)',
       '    recompute rank from sorted keys',
       '    if rank 모두 다르면 break',
@@ -19524,11 +20040,11 @@
       for(var i=0;i<n;i++){ SA.push(i); rank.push(s.charCodeAt(i)); }
       function snap(line,cap,o){ var f={line:line,cap:cap,s:s,n:n,SA:SA.slice(),rank:rank.slice()}; if(o)for(var kk in o)f[kk]=o[kk]; st.push(f); }
       snap([0],'문자열 "banana"를 접미사 배열로 만듭니다. 접미사를 통째로 비교하면 느리니, <b>앞 1·2·4…글자</b>만 보고 순위를 키워갑니다.',{k:1,phase:'init'});
-      snap([1],'초기 rank = <b>각 글자 코드</b>(길이 1 기준 순위). a<b<n 이므로 a=97,b=98,n=110. SA는 위치 0..5 그대로 시작.',{k:1,phase:'init'});
+      snap([1],'초기 rank = <b>각 글자 코드</b>(길이 1 기준 순위). a &lt; b &lt; n 이므로 a=97,b=98,n=110. SA는 위치 0..5 그대로 시작.',{k:1,phase:'init'});
       for(var k=1;k<n;k<<=1){
         function keyPair(idx){ return [rank[idx], idx+k<n?rank[idx+k]:-1]; }
         snap([2],'라운드 <b>k='+k+'</b> 시작: 지금 rank는 앞 '+k+'글자 순위. 이를 재사용해 앞 '+(2*k)+'글자 순위로 키웁니다.',{k:k,phase:'pair', keys:SA.map(function(idx){return{i:idx,key:keyPair(idx)};})});
-        snap([3],'각 접미사 i를 <b>(rank[i], rank[i+'+k+'])</b> 정수 쌍으로 봅니다(앞 '+k+'글자 순위, 그다음 '+k+'글자 순위). 글자 비교 없이 정수 쌍 비교.',{k:k,phase:'pair', keys:SA.map(function(idx){return{i:idx,key:keyPair(idx)};})});
+        snap([3],'각 접미사 i를 <b>(rank[i], rank[i+'+k+'])</b> 정수 쌍으로 봅니다(앞 '+k+'글자 순위, 그다음 '+k+'글자 순위). 글자 비교 없이 정수 쌍 비교. i+'+k+' 가 문자열 끝(n='+n+')을 넘는 접미사는 뒤에 비교할 글자가 없으니 둘째 값을 <b>−1</b>(가장 작음)로 둡니다.',{k:k,phase:'pair', keys:SA.map(function(idx){return{i:idx,key:keyPair(idx)};})});
         SA.sort(function(a,b){ var ka=keyPair(a),kb=keyPair(b); if(ka[0]!==kb[0])return ka[0]-kb[0]; return ka[1]-kb[1]; });
         snap([4],'그 쌍들로 <b>정렬</b>(기수정렬이면 O(n)). 정렬된 시작위치 순서 = ['+SA.join(',')+'].',{k:k,phase:'sort', keys:SA.map(function(idx){return{i:idx,key:keyPair(idx)};})});
         tmp=[]; tmp[SA[0]]=0;
@@ -19594,7 +20110,8 @@
       '      cheap[ find(u) ] 갱신 (더 싸면)',
       '      cheap[ find(v) ] 갱신 (더 싸면)',
       '  for each 성분 c:           // 동시에 병합',
-      '    if cheap[c] != -1: union(cheap[c]); total += w'
+      '    if cheap[c] != -1 and find(u) != find(v):   // 두 성분이 같은 간선을 골랐으면 한 번만',
+      '      union(u, v);  total += w            // (u,v,w) = cheap[c]'
     ],
     build:function(V){
       var NM=['A','B','C','D','E','F'], n=6;
@@ -19617,15 +20134,15 @@
           var changed=false;
           if(cheap[ru]===-1 || w<RAW[cheap[ru]][2]){ cheap[ru]=k; changed=true; }
           if(cheap[rv]===-1 || w<RAW[cheap[rv]][2]){ cheap[rv]=k; changed=true; }
-          snap(4,NM[u]+'–'+NM[v]+'(w='+w+'): 성분 '+NM[ru]+'·'+NM[rv]+'의 최소간선 후보 '+(changed?'<b>갱신</b>':'유지')+'.',{cheap:JSON.parse(JSON.stringify(cheap)),cur:k});
+          snap(4,NM[u]+'–'+NM[v]+'(w='+w+'): 대표 정점이 '+NM[ru]+'·'+NM[rv]+'인 두 성분의 최소간선 후보 '+(changed?'<b>갱신</b>':'유지')+'.',{cheap:JSON.parse(JSON.stringify(cheap)),cur:k});
         }
         var picks=[];
         for(var ri=0;ri<roots.length;ri++){ var c=roots[ri], ek=cheap[c]; if(ek!==-1 && picks.indexOf(ek)<0) picks.push(ek); }
-        snap(6,'각 성분이 고른 최소간선: <b>'+picks.map(function(e){return NM[RAW[e][0]]+NM[RAW[e][1]];}).join(', ')+'</b>. 이제 동시에 병합합니다.',{cheap:JSON.parse(JSON.stringify(cheap)),picks:picks.slice()});
+        snap(6,'각 성분이 고른 최소간선: <b>'+picks.map(function(e){return NM[RAW[e][0]]+NM[RAW[e][1]];}).join(', ')+'</b>. 두 성분이 같은 간선을 골랐으면 한 번만 셉니다. 이제 동시에 병합합니다.',{cheap:JSON.parse(JSON.stringify(cheap)),picks:picks.slice()});
         for(var pi=0;pi<picks.length;pi++){
           var ek2=picks[pi], a=RAW[ek2][0], b=RAW[ek2][1], ra=find(a), rb=find(b);
           if(ra!==rb){ par[ra]=rb; if(state[ek2]!==1){ state[ek2]=1; total+=RAW[ek2][2]; }
-            snap(7,'<b>채택!</b> '+NM[a]+'–'+NM[b]+'(w='+RAW[ek2][2]+') 병합. total = <b>'+total+'</b>, 남은 성분 '+comps()+'개.',{picks:picks.slice(),cur:ek2}); }
+            snap(8,'<b>채택!</b> '+NM[a]+'–'+NM[b]+'(w='+RAW[ek2][2]+') 병합. total = <b>'+total+'</b>, 남은 성분 '+comps()+'개.',{picks:picks.slice(),cur:ek2}); }
         }
       }
       snap(0,'<b>완성!</b> 성분 수 1 → MST 완료. 총 가중치 = <b>'+total+'</b> (간선 '+(n-1)+'개). 보루프카: O(E log V), 라운드마다 성분 절반 이하로 감소.',{});
@@ -19735,7 +20252,7 @@
       '  dp[0] = 0',
       '  for i = 1 .. n:            // 앞 i글자',
       '    dp[i] = ∞',
-      '    for j = 0 .. i-1:        // 마지막 조각 s[j..i)',
+      '    for j = 0 .. i-1:        // 마지막 조각 s[j..i-1]',
       '      if isPal[j][i-1]:',
       '        dp[i] = min(dp[i], dp[j] + 1)',
       '  return dp[n] - 1           // 컷 수 = 조각수-1'
@@ -19761,7 +20278,7 @@
           else if(len===2) ok=(s[a]===s[b]);
           else ok=(s[a]===s[b] && isPal[a+1][b-1]);
           isPal[a][b]=ok;
-          snap(1,'회문 선계산: s['+a+'..'+b+']="'+s.slice(a,b+1)+'" → '+(ok?'<b>회문 O</b>':'회문 X')+(len>=3?' (양끝 '+s[a]+'='+s[b]+' & 안쪽 회문)':''),{pa:a,pb:b,ok:ok});
+          snap(1,'회문 선계산: s['+a+'..'+b+']="'+s.slice(a,b+1)+'" → '+(ok?'<b>회문 O</b>':'회문 X')+(len>=3?(ok?' (양끝 '+s[a]+'='+s[b]+' 이고 안쪽 s['+(a+1)+'..'+(b-1)+']도 회문)':(s[a]!==s[b]?' (양끝 '+s[a]+'≠'+s[b]+')':' (양끝은 같지만 안쪽이 회문 아님)')):''),{pa:a,pb:b,ok:ok});
         }
       }
       snap(1,'isPal 표 완성. 어떤 조각이든 <b>O(1)</b>에 회문 여부를 조회할 수 있습니다.',{});
@@ -19769,7 +20286,7 @@
       snap(2,'기저: 빈 접두 <b>dp[0]=0</b> (조각 0개). 앞 i글자별로 최소 조각 수를 채웁니다.',{});
       for(var i=1;i<=n;i++){
         dp[i]=1e9;
-        snap(4,'<b>앞 '+i+'글자 "'+s.slice(0,i)+'"</b> 처리. 마지막 회문 조각 s[j..'+i+')를 모든 j로 시도합니다.',{i:i});
+        snap(4,'<b>앞 '+i+'글자 "'+s.slice(0,i)+'"</b> 처리. 마지막 회문 조각 s[j..'+(i-1)+']를 모든 j로 시도합니다.',{i:i});
         for(var j=0;j<i;j++){
           var pal=isPal[j][i-1];
           if(pal){
@@ -19786,7 +20303,7 @@
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n,s=f.s;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
-      ctx.fillText('회문 분할: dp[i] = min_j ( dp[j]+1 ), s[j..i) 회문', W/2, H*0.10);
+      ctx.fillText('회문 분할: dp[i] = min_j ( dp[j]+1 ),  s[j..i−1] 이 회문일 때 (dp[i] = 최소 조각 수)', W/2, H*0.10);
       // string row
       var ccw=Math.min(46,W*0.10), sx=W/2-(n*ccw)/2, sy=H*0.20;
       for(var c=0;c<n;c++){ var x=sx+c*ccw;
@@ -19802,7 +20319,7 @@
       // isPal 2D table
       var tw=Math.min(48,W*0.10), tx0=W*0.16, ty0=H*0.40;
       ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#7f8a9b'; ctx.textBaseline='middle';
-      ctx.fillText('isPal[a][b]', tx0-8, ty0-16);
+      ctx.fillText('isPal[a][b] = s[a..b]가 회문인가', tx0+n*tw/2-8, ty0-36);
       for(var b2=0;b2<n;b2++) ctx.fillText('b'+b2, tx0+b2*tw+tw/2, ty0-16);
       for(var a2=0;a2<n;a2++){
         ctx.fillStyle='#7f8a9b'; ctx.fillText('a'+a2, tx0-16, ty0+a2*tw+tw/2);
@@ -19821,7 +20338,7 @@
       }
       // dp 1D table
       var dw=Math.min(56,(W*0.40)/(n+1)), dx0=W*0.56, dy0=H*0.44;
-      ctx.fillStyle='#7f8a9b'; ctx.font='13px sans-serif'; ctx.fillText('dp[i] (조각수)', dx0+ (n+1)*dw/2, dy0-16);
+      ctx.fillStyle='#7f8a9b'; ctx.font='13px sans-serif'; ctx.fillText('dp[i] (조각수)', dx0+ (n+1)*dw/2, dy0-34);
       for(var di=0;di<=n;di++){ var dx=dx0+di*dw, val=f.dp[di];
         var isCur=(di===f.i), isSrc=(di===f.j&&f.j>=0&&f.ok);
         var col=isCur?'#ffb27a':isSrc?'#8fe3b5':(val==null?'#3c4a5e':'#7ab8ff');
@@ -19858,7 +20375,7 @@
       for(var n=1;n<=N;n++){
         for(var k=1;k<=n;k++){
           var termA=k*S[n-1][k], termB=S[n-1][k-1];
-          snap(4,'<b>S('+n+','+k+')</b>: 새 원소를 ① 기존 '+k+'개 그룹 중 하나에 넣기 = '+k+'·S('+(n-1)+','+k+')='+k+'·'+S[n-1][k]+'='+termA+',  ② 혼자 새 그룹 = S('+(n-1)+','+(k-1)+')='+termB+'.',
+          snap(4,'<b>S('+n+','+k+')</b>: 새 원소를 1) 기존 '+k+'개 그룹 중 하나에 넣기 = '+k+'·S('+(n-1)+','+k+')='+k+'·'+S[n-1][k]+'='+termA+',  2) 혼자 새 그룹 = S('+(n-1)+','+(k-1)+')='+termB+'.',
             {n:n,k:k,fillN:-1,fillK:-1,srcA:[n-1,k],srcB:[n-1,k-1],termA:termA,termB:termB});
           S[n][k]=termA+termB;
           snap(4,'S('+n+','+k+') = '+termA+' + '+termB+' = <b>'+S[n][k]+'</b>. (두 경우가 겹치지 않고 모두 덮음)',
@@ -19873,7 +20390,7 @@
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,N=f.N;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
       ctx.fillText('제2종 스털링 수  S(n,k) = k·S(n−1,k) + S(n−1,k−1)', W/2, H*0.075);
-      var cw=Math.min(64,(W*0.62)/(N+1)), ch=cw*0.72, gap=8;
+      var cw=Math.min(64,(W*0.62)/(N+1)), gap=8, ch=Math.min(cw*0.72,(H*0.60)/(N+1)-gap);
       var gridW=(N+1)*cw+N*gap, x0=W*0.18, y0=H*0.18;
       function cx(k){ return x0+k*(cw+gap); }
       function cy(n){ return y0+n*(ch+gap); }
@@ -20063,6 +20580,15 @@
         snap(6,'<b>'+NM[u]+' ← 색 '+c+'</b> 배정. 이웃과 절대 안 겹칩니다.',{cur:u,used:uarr.slice()});
       }
       snap(7,'<b>완료!</b> 사용한 색 수 = <b>'+(maxColor+1)+'</b> (≤ Δ+1='+(Delta+1)+'). 인접 정점은 모두 다른 색. 최적 χ(G) 계산은 NP-난해, 탐욕은 빠른 근사.',{color:color.slice()});
+      // 정점을 보는 순서를 바꿔 같은 탐욕을 다시 돌려 봄 (6! = 720 가지 전수)
+      function greedyOrder(ord){ var cc=[-1,-1,-1,-1,-1,-1], mx=-1;
+        ord.forEach(function(x){ var us={}; adj[x].forEach(function(y){ if(cc[y]>=0) us[cc[y]]=1; }); var q=0; while(us[q]) q++; cc[x]=q; if(q>mx) mx=q; });
+        return {col:cc, n:mx+1}; }
+      var cntBy={}; (function perm(a,l){ if(l===a.length){ var r=greedyOrder(a).n; cntBy[r]=(cntBy[r]||0)+1; return; }
+        for(var i=l;i<a.length;i++){ var t=a[l]; a[l]=a[i]; a[i]=t; perm(a,l+1); t=a[l]; a[l]=a[i]; a[i]=t; } })([0,1,2,3,4,5],0);
+      var alt=greedyOrder([0,1,2,3,5,4]);
+      var distTxt=Object.keys(cntBy).sort().map(function(k){ return k+'색 '+cntBy[k]+'가지'; }).join(', ');
+      snap(7,'같은 그래프를 정점 순서만 <b>A, B, C, D, F, E</b> 로 바꿔 칠하면 <b>'+alt.n+'색</b>이 나옵니다(앞의 A~F 순서는 '+(maxColor+1)+'색). 6!=720가지 순서를 전부 돌려 보면 '+distTxt+'입니다. 탐욕은 순서에 따라 색 수가 달라지고, 어떤 순서든 Δ+1='+(Delta+1)+'색은 넘지 않습니다.',{color:alt.col});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D','E','F'];
@@ -20205,7 +20731,8 @@
           medsShown:(o.medsShown==null?0:o.medsShown),
           smaller:(o.smaller==null?-1:o.smaller), larger:(o.larger==null?-1:o.larger),
           mode:o.mode||''}); }
-      snap([0],'원소 15개에서 <b>k번째 작은 값</b>을 찾습니다. 퀵셀렉트의 피벗 운을 없애려고 항상 좋은 피벗을 만듭니다.',{mode:'intro'});
+      var K=12;   // 찾는 순위(15개 중 12번째로 작은 값)
+      snap([0],'원소 15개에서 <b>k='+K+'번째로 작은 값</b>을 찾습니다. 퀵셀렉트의 피벗 운을 없애려고 항상 좋은 피벗을 만듭니다.',{mode:'intro'});
       snap([2],'원소들을 <b>5개씩 3그룹</b>으로 묶습니다. 각 그룹이 작아 그룹 중앙값을 O(1)에 구할 수 있습니다.',{mode:'group'});
       for(var g=0; g<groups.length; g++){
         var sortedGrp=groups[g].slice().sort(function(a,b){return a-b;});
@@ -20215,7 +20742,9 @@
       snap([3],'<b>중앙값의 중앙값 = '+pivot+'</b> 를 피벗으로 씁니다. 항상 "충분히 좋은" 피벗.',{pivot:pivot,medsShown:groups.length,mode:'pivot'});
       snap([4],'이제 피벗 <b>'+pivot+'</b> 기준으로 전체 15개를 작은 값 / 큰 값으로 <b>분할</b>합니다.',{pivot:pivot,medsShown:groups.length,mode:'pivot'});
       snap([4],'분할 결과: 피벗보다 작은 값 <b>'+smaller+'개</b>, 큰 값 <b>'+larger+'개</b>.',{pivot:pivot,medsShown:groups.length,smaller:smaller,larger:larger,mode:'partition'});
-      snap([7],'양쪽이 각각 <b>≥ 약 3n/10</b> 라 분할이 최소 <b>30:70</b>. 큰 쪽 ≤ 7n/10 으로만 재귀 → T(n)=T(n/5)+T(7n/10)+O(n) = <b>O(n)</b>.',{pivot:pivot,medsShown:groups.length,smaller:smaller,larger:larger,mode:'done'});
+      var ans=A.filter(function(v){return v>pivot;}).sort(function(a,b){return a-b;})[K-smaller-2];
+      snap([5,7],'찾는 순위 k='+K+' 는 피벗의 순위('+(smaller+1)+'번째)보다 크므로 <b>큰 쪽 '+larger+'개</b>에서 <b>'+(K-smaller-1)+'번째</b>를 찾는 재귀 한 번으로 줄어듭니다(작은 쪽 '+smaller+'개는 버림). 그 값 = <b>'+ans+'</b>.',{pivot:pivot,medsShown:groups.length,smaller:smaller,larger:larger,mode:'partition'});
+      snap([7],'작은 쪽 '+smaller+'개·큰 쪽 '+larger+'개 — 보장대로 둘 다 3n/10='+(3*n/10)+'개 이상이고, 어느 쪽도 7n/10='+(7*n/10)+'개를 넘지 않습니다(최소 <b>30:70</b>). 그래서 큰 쪽만 재귀해도 T(n)=T(n/5)+T(7n/10)+O(n) = <b>O(n)</b>.',{pivot:pivot,medsShown:groups.length,smaller:smaller,larger:larger,mode:'done'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,B=f.B;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -20451,7 +20980,10 @@
           }
         }
       }
+      var partnersIn=N.filter(function(y){ return matchY[y]>=0 && S.indexOf(matchY[y])>=0; }).length;
+      var freeStart=0; for(var fs=0;fs<nX;fs++) if(matchX[fs]===-1) freeStart++;
       snap([6],'BFS 종료. <b>S</b> = {'+S.map(function(a){return 'X'+a;}).join(',')+'} (|S|='+S.length+'),  <b>N(S)</b> = {'+N.map(function(a){return 'Y'+a;}).join(',')+'} (|N(S)|='+N.length+').',{S:S,N:N,mode:'bottleneck'});
+      snap([6],'<b>왜 |N(S)| &lt; |S| 인가</b>: N(S) 의 정점 '+N.length+'개는 모두 이미 매칭돼 있고(최대 매칭인데 미매칭 우측에 닿았다면 증가 경로가 있었을 것입니다) 그 짝 '+partnersIn+'명은 모두 S 안에 있습니다. S = (N 의 짝 '+partnersIn+'명) + (출발한 미매칭 정점 '+freeStart+'명) = '+S.length+'명이니 항상 N 보다 많습니다. 거꾸로, 매칭이 완전하지 않으면 이 BFS 가 늘 위반 집합을 내놓으므로 위반이 없으면 완전 매칭이 존재합니다(충분성).',{S:S,N:N,mode:'bottleneck'});
       snap([6,7],'<b>|N(S)| = '+N.length+' &lt; |S| = '+S.length+'</b> → Hall 조건 위반! '+S.length+'개 정점이 '+N.length+'개 짝만 가짐 → 비둘기집으로 한 명은 짝 없음. 이 S가 불가능의 증거입니다.',{S:S,N:N,mode:'bottleneck'});
       return st;
     },
@@ -20517,7 +21049,7 @@
       '  return max(up, down)      // O(n)'
     ],
     build:function(V){
-      var a=[1,5,4,7,3,6], n=a.length, st=[];
+      var a=[1,2,4,3,1,5,7,6], n=a.length, st=[];
       var up=1, down=1;
       // 각 위치의 up/down 추적(시각화용)
       var upArr=[1], downArr=[1];
@@ -20527,7 +21059,7 @@
           upArr:upArr.slice(), downArr:downArr.slice(),
           i:(o&&o.i!=null)?o.i:-1, dir:(o&&o.dir!=null)?o.dir:0};
         st.push(f); }
-      snap(0,'수열 a=[1,5,4,7,3,6]. 인접 차이의 부호가 <b>↑↓↑↓ 번갈아</b> 나타나는 가장 긴 부분수열 길이를 구합니다.',{});
+      snap(0,'수열 a=['+a.join(',')+']. 같은 방향으로 오르거나 내리는 구간이 섞여 있습니다. 인접 차이의 부호가 <b>↑↓↑↓ 번갈아</b> 나타나는 가장 긴 부분수열 길이를 구합니다.',{});
       snap([1,2],'초기화: <b>up=1, down=1</b> (한 원소만으로 길이 1). i=1부터 한 번 훑습니다.',{i:0});
       for(var i=1;i<n;i++){
         if(a[i]>a[i-1]){
@@ -20542,7 +21074,11 @@
         upArr[i]=up; downArr[i]=down;
         snap(8,'갱신 후 up='+up+', down='+down+'. (현재까지 최장 교대 길이 = max = '+Math.max(up,down)+')',{i:i,dir:(a[i]>a[i-1]?1:(a[i]<a[i-1]?-1:0))});
       }
-      snap(8,'<b>완료!</b> max(up,down) = max('+up+','+down+') = <b>'+Math.max(up,down)+'</b>. 1,5,4,7,3,6 전체가 ↑↓↑↓↑ 교대! 한 번 훑어 O(n).',{i:-1});
+      var runs=[], cur=[a[0]], dir0=0;
+      for(var q=1;q<n;q++){ var dq=a[q]>a[q-1]?1:(a[q]<a[q-1]?-1:0); if(dq===0) continue; if(dir0!==0 && dq!==dir0){ runs.push(cur); cur=[a[q-1]]; } cur.push(a[q]); dir0=dq; }
+      runs.push(cur);
+      var kept=[runs[0][0]]; runs.forEach(function(r){ kept.push(r[r.length-1]); });
+      snap(8,'<b>완료!</b> max(up,down) = max('+up+','+down+') = <b>'+Math.max(up,down)+'</b>. 같은 방향으로 이어지는 단조 구간 '+runs.length+'개('+runs.map(function(r){ return r.join('→'); }).join(' / ')+')는 양 끝만 남겨도 되어, 남는 점 '+kept.join(',')+' = 단조 구간 '+runs.length+'개 + 1 = '+(runs.length+1)+'. 한 번 훑어 O(n).',{i:-1});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,n=f.n,a=f.a;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -20614,12 +21150,19 @@
       '  return [f(x0), f(x1), f(x2), f(x3)]'
     ],
     build:function(V){
-      // f(x) = x^2 - 3x + 2  evaluate at points 0,1,2,3
-      // f(0)=2, f(1)=0, f(2)=0, f(3)=2
-      var xs=[0,1,2,3];
-      function f(x){ return x*x-3*x+2; }
-      // subproduct tree nodes (7 nodes: 4 leaves + 2 mid + 1 root)
-      // positions in a binary tree drawn top-down
+      // f(x) = x^2 - 3x + 2 를 x=0,1,2,3 에서 평가. 다항식은 계수 배열(낮은 차수부터)
+      var xs=[0,1,2,3], F=[2,-3,1];
+      function pmul(A,B){ var r=[]; for(var i=0;i<A.length+B.length-1;i++) r.push(0); A.forEach(function(a,i){ B.forEach(function(b,j){ r[i+j]+=a*b; }); }); return r; }
+      function pmod(A,B){ var r=A.slice(), db=B.length-1; for(var d=r.length-1; d>=db; d--){ var q=r[d]/B[db]; for(var j=0;j<=db;j++) r[d-db+j]-=q*B[j]; } r=r.slice(0,Math.max(1,db)); return r; }
+      function pev(A,x){ var s=0; for(var d=A.length-1; d>=0; d--) s=s*x+A[d]; return s; }
+      var SUP=['','','²','³','⁴'];
+      function ps(A){ var out=[]; for(var d=A.length-1; d>=0; d--){ var c=Math.round(A[d]*1000)/1000; if(c===0) continue;
+          var mag=Math.abs(c), body=(d===0)?(''+mag):((mag===1?'':mag)+'x'+(d>1?SUP[d]:''));
+          out.push((out.length?(c<0?' − ':' + '):(c<0?'−':''))+body); }
+        return out.length?out.join(''):'0'; }
+      var leafP=xs.map(function(x){ return [-x,1]; });
+      var midL=pmul(leafP[0],leafP[1]), midR=pmul(leafP[2],leafP[3]), rootP=pmul(midL,midR);
+      var prodP=[rootP,midL,midR,leafP[0],leafP[1],leafP[2],leafP[3]];
       var nodes=[
         {id:0,par:-1,kids:[1,2],depth:0,xpos:0.5, lab:'(x-x0)(x-x1)(x-x2)(x-x3)', short:'전체 곱'},
         {id:1,par:0,kids:[3,4],depth:1,xpos:0.27,lab:'(x-x0)(x-x1)', short:'좌 곱'},
@@ -20630,26 +21173,26 @@
         {id:6,par:2,kids:[],depth:2,xpos:0.85,lab:'(x-3)', short:'x-3', xi:3}
       ];
       var st=[];
-      function snap(line,cap,nodeset,cur,phase,vals){
+      function snap(line,cap,nodeset,cur,phase,vals,prod,rem){
         st.push({line:line,cap:cap,nodes:nodes,
           built:(nodeset||[]).slice(), cur:(cur==null?-1:cur),
-          phase:phase||'', vals:(vals||[]).slice()}); }
-      snap(0,'<b>다중 점 평가</b>: 한 다항식 f를 여러 점에서 한꺼번에 계산. f(x)=x²−3x+2 를 x=0,1,2,3 에서 평가합니다.',[],-1,'',[]);
-      // build leaves
-      snap([1],'먼저 <b>부분곱 트리</b>의 잎을 만듭니다: 각 점 x_i 마다 (x − x_i).',[3,4,5,6],-1,'build',[]);
-      snap([2],'두 잎을 곱해 중간 노드를 만듭니다: (x−0)(x−1), (x−2)(x−3).',[3,4,5,6,1,2],-1,'build',[]);
-      snap([2],'중간 노드 둘을 곱해 <b>루트</b>(전체 곱)를 완성 — 트리가 다 세워졌습니다.',[0,1,2,3,4,5,6],0,'build',[]);
-      // descent
-      snap([4,5],'이제 <b>위→아래로 나머지</b>를 전파합니다. 루트에서 r = f 로 시작합니다.',[0,1,2,3,4,5,6],0,'desc',[]);
-      snap([5],'왼쪽 노드: r ← f mod (x−0)(x−1). 오른쪽: r ← f mod (x−2)(x−3). 각자 작은 나머지로 줄어듭니다.',[0,1,2,3,4,5,6],1,'desc',[]);
-      // leaves -> values
-      var vals=[];
+          phase:phase||'', vals:(vals||[]).slice(), prod:prod||{}, rem:rem||{}}); }
+      function prodStr(ids){ var o={}; ids.forEach(function(i){ o[i]=ps(prodP[i]); }); return o; }
+      var all=[0,1,2,3,4,5,6];
+      snap(0,'<b>다중 점 평가</b>: 한 다항식 f를 여러 점에서 한꺼번에 계산. f(x)='+ps(F)+' 를 x=0,1,2,3 에서 평가합니다.',[],-1,'',[],{},{});
+      snap([1],'먼저 <b>부분곱 트리</b>의 잎을 만듭니다: 각 점 x_i 마다 (x − x_i).',[3,4,5,6],-1,'build',[],prodStr([3,4,5,6]),{});
+      snap([2],'두 잎을 곱해 중간 노드를 만듭니다: (x−0)(x−1) = '+ps(midL)+', (x−2)(x−3) = '+ps(midR)+'.',[3,4,5,6,1,2],-1,'build',[],prodStr([1,2,3,4,5,6]),{});
+      snap([2],'중간 노드 둘을 곱해 <b>루트</b>(전체 곱) '+ps(rootP)+' 을 완성 — 트리가 다 세워졌습니다.',all,0,'build',[],prodStr(all),{});
+      var rem={}, rr=pmod(F,rootP); rem[0]=ps(rr);
+      snap([4,5],'이제 <b>위→아래로 나머지</b>를 전파합니다. 루트: r = f mod ('+ps(rootP)+'). f의 차수(2)가 루트 곱의 차수(4)보다 작아 r = f 그대로입니다.',all,0,'desc',[],prodStr(all),Object.assign({},rem));
+      var rL=pmod(rr,midL), rR=pmod(rr,midR); rem[1]=ps(rL); rem[2]=ps(rR);
+      snap([5],'왼쪽 노드: r = f mod ('+ps(midL)+') = <b>'+ps(rL)+'</b>. 오른쪽 노드: r = f mod ('+ps(midR)+') = <b>'+ps(rR)+'</b>. 차수가 2에서 1로 줄었습니다.',all,1,'desc',[],prodStr(all),Object.assign({},rem));
+      var vals=[], leafR=[rL,rL,rR,rR];
       for(var k=0;k<xs.length;k++){
-        vals.push(f(xs[k]));
-        var leafId=3+k;
-        snap([6],'잎 (x−'+xs[k]+') 에서의 나머지는 상수 = <b>f('+xs[k]+') = '+f(xs[k])+'</b>.',[0,1,2,3,4,5,6],leafId,'leaf',vals.slice());
+        var rk=pmod(leafR[k],leafP[k]); rem[3+k]=ps(rk); vals.push(rk[0]);
+        snap([6],'잎 (x−'+xs[k]+') 에서: 부모의 나머지 '+ps(leafR[k])+' 를 (x−'+xs[k]+') 로 나눈 나머지 = 상수 <b>'+rk[0]+'</b> = f('+xs[k]+')'+(rk[0]===pev(F,xs[k])?' (직접 대입한 값과 같음).':' (불일치!).'),all,3+k,'leaf',vals.slice(),prodStr(all),Object.assign({},rem));
       }
-      snap(7,'<b>완료!</b> [f(0),f(1),f(2),f(3)] = ['+xs.map(f).join(', ')+']. 트리로 나눠 평가해 <b>O(M(n) log n)</b> — 점마다 따로 푸는 것보다 빠릅니다.',[0,1,2,3,4,5,6],-1,'done',xs.map(f));
+      snap(7,'<b>완료!</b> [f(0),f(1),f(2),f(3)] = ['+vals.join(', ')+']. 트리로 나눠 평가해 <b>O(M(n) log n)</b> — 점마다 따로 푸는 것보다 빠릅니다.',all,-1,'done',vals,prodStr(all),Object.assign({},rem));
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,N=f.nodes;
       function NX(n){ return W*0.08+n.xpos*W*0.84; }
@@ -20683,10 +21226,14 @@
         ctx.textAlign='center'; ctx.textBaseline='middle';
         ctx.fillText(isLeaf?nd.lab:nd.lab.length>16?nd.short:nd.lab, x, y);
         ctx.textBaseline='alphabetic';
+        // 부분곱 다항식(위쪽)과 나머지 다항식(아래쪽)
+        ctx.textAlign='center';
+        if(f.prod[nd.id]!=null){ ctx.fillStyle='#8a93a6'; ctx.font='12px monospace'; ctx.fillText(f.prod[nd.id], x, y-h/2-6); }
+        if(f.rem[nd.id]!=null){ ctx.fillStyle=isCur?'#ffb27a':'#8fe3b5'; ctx.font='600 12px monospace'; ctx.fillText('r = '+f.rem[nd.id], x, y+h/2+16); }
         // value under leaf
         if(isLeaf && nd.xi!=null && f.vals.length>nd.xi){
           ctx.fillStyle='#8fe3b5'; ctx.font='600 13px monospace'; ctx.textAlign='center';
-          ctx.fillText('f('+nd.xi+')='+f.vals[nd.xi], x, y+h/2+18);
+          ctx.fillText('f('+nd.xi+')='+f.vals[nd.xi], x, y+h/2+32);
         }
       }
       // result row
@@ -20695,7 +21242,7 @@
         ctx.fillText('결과 = ['+f.vals.join(', ')+']', W/2, H*0.96);
       } else {
         ctx.textAlign='left'; ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
-        ctx.fillText('f(x) = x² − 3x + 2   ·   주황=현재 노드  초록=나머지 확정/잎 값', W*0.08, H*0.96);
+        ctx.fillText('f(x) = x² − 3x + 2   ·   위 = 부분곱 다항식, r = 나머지, 주황 = 현재 노드', W*0.08, H*0.96);
       } }
   },
 
@@ -20797,9 +21344,8 @@
       'return 충돌                          // 모든 축에서 겹침'
     ],
     build:function(V){ var st=[];
-      // A = 삼각형, B = 사각형 (떨어져 있음 → 분리축 존재)
-      var A=[[120,300],[230,170],[260,330]];
-      var B=[[420,210],[560,180],[580,340],[440,360]];
+      // 사례 1): 떨어진 도형(분리축 발견) → 사례 2): 겹친 도형(7개 축 모두 겹침 = 충돌)
+      function runCase(A,B,label){
       // 변의 법선들 (단위) — A의 3변 + B의 4변
       function edgesNormals(P){ var ns=[]; for(var i=0;i<P.length;i++){ var a=P[i],b=P[(i+1)%P.length];
         var ex=b[0]-a[0], ey=b[1]-a[1]; var nx=-ey, ny=ex; var L=Math.hypot(nx,ny); ns.push([nx/L,ny/L,a.slice(),b.slice()]); } return ns; }
@@ -20810,7 +21356,7 @@
           axis:o.axis||null, axIdx:o.axIdx==null?-1:o.axIdx, nAxes:axes.length,
           pA:o.pA||null, pB:o.pB||null, sep:o.sep||false, result:o.result||null,
           edge:o.edge||null, mode:o.mode||'try', axisOwner:o.axisOwner||''}); }
-      snap([0,1],'<b>분리축 정리(SAT)</b>: 두 <b>볼록</b> 도형이 안 겹친다 ⟺ 어떤 축에 투영했을 때 두 그림자(구간)가 떨어지는 <b>분리축</b>이 하나라도 존재합니다. 후보 축 = 각 변의 법선.',{mode:'intro'});
+      snap([0,1],'<b>분리축 정리(SAT)</b> — '+label+' 사례: 두 <b>볼록</b> 도형이 안 겹친다 ⟺ 어떤 축에 투영했을 때 두 그림자(구간)가 떨어지는 <b>분리축</b>이 하나라도 존재합니다. 후보 축 = 각 변의 법선.',{mode:'intro'});
       // iterate axes; A's first edge normal is between A and B? we hand-pick: first try A edge0 (overlap), then find a separating one.
       var found=false;
       for(var k=0;k<axes.length;k++){
@@ -20827,6 +21373,12 @@
           snap(4,'이 축에서는 두 그림자가 <b>겹칩니다</b> → 아직 분리 판정 불가. 다음 후보 축으로 넘어갑니다.',{axis:ax,axIdx:k,pA:pa,pB:pb,edge:[ax[2],ax[3]],sep:false,mode:'overlap',axisOwner:owner});
         }
       }
+      if(!found){
+        snap(6,'후보 축 '+axes.length+'개 <b>모두에서 그림자가 겹쳤습니다</b> → 분리축이 없으므로 두 도형은 <b>충돌</b>합니다. 충돌이라고 확정하려면 모든 축을 다 확인해야 합니다.',{axis:axes[axes.length-1],axIdx:axes.length-1,pA:project(A,axes[axes.length-1]),pB:project(B,axes[axes.length-1]),edge:null,result:'COLLISION',mode:'overlap',axisOwner:'B'});
+      }
+      }
+      runCase([[120,300],[230,170],[260,330]],[[420,210],[560,180],[580,340],[440,360]],'떨어진 도형');
+      runCase([[120,300],[230,170],[260,330]],[[180,230],[330,190],[350,340],[200,350]],'겹친 도형');
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       // 좌표계: build의 점들은 0..700 가정 → 스케일 맞춤
@@ -20883,6 +21435,7 @@
       // 결과 배지
       var badge, bcol;
       if(f.result==='NO_COLLISION'){ badge='분리축 발견 → 충돌 아님'; bcol='#8fe3b5'; }
+      else if(f.result==='COLLISION'){ badge='모든 축에서 겹침 → 충돌'; bcol='#f4a0c0'; }
       else if(f.mode==='overlap'){ badge='이 축은 겹침 → 다음 축'; bcol='#f4a0c0'; }
       else if(f.mode==='project'){ badge='투영 검사 중'; bcol='#ffb27a'; }
       else { badge='SAT 시작'; bcol='#7ab8ff'; }
@@ -20906,7 +21459,7 @@
     build:function(V){
       // 배열 a[1..8], 질의는 "구간 내 서로 다른 값의 수(distinct)".
       var a=[0,1,2,1,3,2,4,1,5];           // 1-based
-      var n=8, B=3;                          // 블록 크기(예시; 실제론 n^(2/3))
+      var n=8, B=Math.round(Math.pow(n,2/3));   // 블록 크기 n^(2/3) = 4
       // 이벤트(시간순): 질의 Q, 갱신 U. 갱신 = (pos, newVal).
       // 각 질의의 t = 그 전까지 적용된 갱신 수.
       var updates=[ {pos:4,nv:5}, {pos:2,nv:4} ];   // U1: a[4]=5, U2: a[2]=4
@@ -20933,7 +21486,7 @@
       var curArr=a.slice();
       var updTxt='U1:a['+updates[0].pos+']='+updates[0].nv+', U2:a['+updates[1].pos+']='+updates[1].nv;
       snap([0,1,2],'배열 a[1..8]. 질의=구간 distinct(서로 다른 값 수). 갱신 '+updTxt+'. '+
-        '질의를 <b>(L블록,R블록,t)</b> 로 정렬: '+order.map(function(o){return 'Q'+o.id;}).join('→')+'.',
+        '블록 번호 = <b>⌊(위치−1)/B⌋</b>(위치는 1부터, B='+B+'). 질의의 (L블록,R블록,t): '+queries.map(function(o){return 'Q'+o.id+'('+block(o.l)+','+block(o.r)+','+o.t+')';}).join(' ')+' → <b>(L블록,R블록,t)</b> 로 정렬: '+order.map(function(o){return 'Q'+o.id;}).join('→')+'.',
         {arr:curArr.slice(),L:-1,R:-1,T:0,cur:null,ans:null});
       var L=1,R=0,curT=0;     // 빈 구간에서 시작
       for(var oi=0;oi<order.length;oi++){
@@ -21050,7 +21603,7 @@
         st.push(f); }
       snap([0],'입력 A = ['+A.join(', ')+']  (n=8). 비교 횟수를 최소로 정렬합니다.',
         {pairs:[],chain:[],pend:[],phase:'init',arr:A.slice()});
-      // ── ① 쌍 비교 ──
+      // ── 1) 쌍 비교 ──
       var pairs=[];   // {b:큰, a:작은}
       for(var i=0;i+1<A.length;i+=2){
         cmp++;
@@ -21060,20 +21613,19 @@
         snap([1,2],'쌍 ('+x+', '+y+') 비교(누적 '+cmp+'회) → 큰 쪽 <b>'+b+'</b>, 작은 쪽 '+a+'.',
           {pairs:pairs.map(function(p){return {b:p.b,a:p.a};}),chain:[],pend:[],phase:'pair',hotPair:pairs.length-1});
       }
-      // ── ② 큰 쪽(b들) 재귀 정렬 = 주 사슬 (Ford-Johnson 자체로, 비교 정직 카운트) ──
+      // ── 2) 큰 쪽(b들) 재귀 정렬 = 주 사슬 (Ford-Johnson 자체로, 비교 정직 카운트) ──
       var bigs=pairs.map(function(p){return p.b;});
-      function jOrder(m){              // 야코브스탈 순서(1-based 인덱스 처리순)
-        var J=[1,3,5,11,21,43], res=[], prev=0;
-        for(var g=0; res.length<m && g<J.length; g++){
+      function jOrder(m){              // 야코브스탈 삽입 순서: 주 사슬의 k번째 큰 쪽(b_k)의 짝 a_k, k=2..m (a_1은 비교 없이 맨 앞) → 3,2,5,4,11,10,…
+        var J=[3,5,11,21,43,85], res=[], prev=1;
+        for(var g=0; prev<m && g<J.length; g++){
           var hi=Math.min(J[g],m);
           for(var x=hi;x>prev;x--) res.push(x);
-          prev=Math.max(prev,hi);
+          prev=hi;
         }
-        for(var z=1;z<=m;z++) if(res.indexOf(z)<0) res.push(z);
         return res;
       }
-      function binIns(sorted,val){     // 이분 삽입(비교 카운트)
-        var lo=0,hi=sorted.length;
+      function binIns(sorted,val,lim){     // 이분 삽입(비교 카운트) — lim: 이 위치 앞쪽(짝 b_k 보다 작은 쪽)에서만 찾는다
+        var lo=0,hi=(lim==null?sorted.length:lim);
         while(lo<hi){ var mid=(lo+hi)>>1; cmp++; if(val<sorted[mid]) hi=mid; else lo=mid+1; }
         sorted.splice(lo,0,val); return lo;
       }
@@ -21087,9 +21639,8 @@
         function mate(b){ for(var k=0;k<P.length;k++) if(P[k].b===b) return P[k].a; return null; }
         var mc=bsorted.slice();
         mc.unshift(mate(bsorted[0]));  // 첫 짝은 비교 없이 앞에
-        var aS=[]; for(var u=1;u<bsorted.length;u++) aS.push(mate(bsorted[u]));
-        var ord=jOrder(aS.length);
-        for(var o=0;o<ord.length;o++){ binIns(mc, aS[ord[o]-1]); }
+        var ord=jOrder(bsorted.length);
+        for(var o=0;o<ord.length;o++){ var kk=ord[o]; binIns(mc, mate(bsorted[kk-1]), mc.indexOf(bsorted[kk-1])); }
         if(odd!=null) binIns(mc, odd);
         return mc;
       }
@@ -21103,22 +21654,21 @@
       chain.unshift(a1);
       snap([4],'주 사슬 맨 앞 '+firstB+' 의 짝 a₁=<b>'+a1+'</b> 는 비교 없이 맨 앞에 삽입 → ['+chain.join(', ')+'].',
         {pairs:pairs.map(function(p){return {b:p.b,a:p.a};}),chain:chain.slice(),pend:[],phase:'a1',inserted:a1});
-      // ── ③ 남은 a 들을 야코브스탈 순서로 이분 삽입 ──
+      // ── 3) 남은 a 들을 야코브스탈 순서로 이분 삽입 ──
       // bigSorted = 주 사슬의 큰 쪽 정렬 순서(= a1 삽입 전의 chain 상태)
       var bigSorted=chain.slice(1);            // 방금 unshift 한 a1 을 뺀 큰 쪽들
-      var aSeq=[];  // a2,a3,... : 큰 쪽 순서대로의 짝
-      for(var t=1;t<bigSorted.length;t++) aSeq.push(mateOf(bigSorted[t]));
-      var order=jOrder(aSeq.length);           // 야코브스탈 순서(앞서 정의)
+      var order=jOrder(bigSorted.length);      // 야코브스탈 순서: a3, a2, a4 (n=8)
       for(var oi=0;oi<order.length;oi++){
-        var aval=aSeq[order[oi]-1];
-        var pos=binIns(chain,aval);
-        snap([5,6],'야코브스탈 순서로 <b>a'+(order[oi]+1)+'='+aval+'</b> 를 이분 삽입(구간≈2의 거듭제곱). 위치 '+pos+', 누적 '+cmp+'회.',
+        var kk=order[oi], aval=mateOf(bigSorted[kk-1]);
+        var lim=chain.indexOf(bigSorted[kk-1]), c0=cmp;
+        var pos=binIns(chain,aval,lim);
+        snap([5,6],'야코브스탈 순서로 <b>a'+kk+'='+aval+'</b> 를 이분 삽입합니다. 짝 b'+kk+'='+bigSorted[kk-1]+' 보다 앞쪽 <b>'+lim+'개</b> 사이에서만 찾으면 되므로(그 뒤는 이미 b'+kk+' 보다 큼) 비교 '+(cmp-c0)+'회. 위치 '+pos+', 누적 '+cmp+'회.',
           {pairs:pairs.map(function(p){return {b:p.b,a:p.a};}),chain:chain.slice(),pend:[],phase:'insert',inserted:aval});
       }
       // 검산: 진짜 정렬됐는지
       var ok=true; for(var q=1;q<chain.length;q++) if(chain[q-1]>chain[q]) ok=false;
       var lb=0,fac=1; for(var nn=2;nn<=A.length;nn++) fac*=nn; lb=Math.ceil(Math.log2(fac));
-      snap([7],'<b>완료!</b> 정렬 = ['+chain.join(', ')+']'+(ok?'':' (오류)')+'. 총 비교 <b>'+cmp+'회</b> (정보이론 하한 ⌈log₂ 8!⌉='+lb+'에 매우 가까움).',
+      snap([7],'<b>완료!</b> 정렬 = ['+chain.join(', ')+']'+(ok?'':' (오류)')+'. 총 비교 <b>'+cmp+'회</b>. 정보이론 하한은 ⌈log₂ 8!⌉='+lb+'회이고, 포드-존슨은 n=8에서 최악의 입력에도 '+lb+'회라 하한과 같습니다(이 입력은 '+cmp+'회).',
         {pairs:[],chain:chain.slice(),pend:[],phase:'done'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -21177,8 +21727,10 @@
       '    type[i] ← S  if s[i]<s[i+1] 또는 같고 type[i+1]=S',
       '            ← L  otherwise',
       '  LMS ← {i : type[i]=S, type[i-1]=L}',
-      '  유도정렬: LMS 시드 → L형(좌→우) → S형(우→좌)',
-      '  필요하면 축약문자열 재귀',
+      '  seed: 정렬된 LMS 접미사를 글자별 버킷 끝쪽에 둔다',
+      '  L-scan 좌→우: v=SA[i], type[v-1]=L 이면 그 글자 버킷 앞쪽에 v-1',
+      '  S-scan 우→좌: v=SA[i], type[v-1]=S 이면 그 글자 버킷 뒤쪽에 v-1',
+      '  (LMS 의 순서는 이름 붙인 축약 문자열을 재귀로 정렬해 얻음)',
       '  return SA                     // T(n)=T(n/2)+O(n)'
     ],
     build:function(V){
@@ -21192,16 +21744,35 @@
         if(s[i]<s[i+1]) type[i]='S';
         else if(s[i]>s[i+1]) type[i]='L';
         else type[i]=type[i+1];
-        var why=(s[i]<s[i+1])?'s[i]<s[i+1] → S':(s[i]>s[i+1])?'s[i]>s[i+1] → L':'같음 → 뒤 따라 '+type[i];
+        var why=(s[i]<s[i+1])?'s[i] &lt; s[i+1] → S':(s[i]>s[i+1])?'s[i] &gt; s[i+1] → L':'같음 → 뒤 따라 '+type[i];
         snap([3,4],'위치 '+i+' "'+s[i]+'" vs "'+s[i+1]+'": '+why+'형.',{phase:'type', cur:i});
       }
       var LMS=[]; for(i=1;i<n;i++){ if(type[i]==='S'&&type[i-1]==='L') LMS.push(i); }
       snap([5],'<b>LMS 위치</b> = "L 다음에 오는 S" = ['+LMS.join(', ')+']. 이들만 먼저 정렬하면 됩니다.',{phase:'lms', LMS:LMS.slice()});
-      // real SA via direct sort (ground truth) — SA-IS produces same
+      // 비교용 정답(직접 정렬) — 유도 결과와 맞는지 확인에 사용
       var suf=[]; for(i=0;i<n;i++) suf.push(i);
       suf.sort(function(a,b){ var A=s.slice(a),B=s.slice(b); return A<B?-1:A>B?1:0; });
-      snap([6],'정렬된 LMS를 시드로, 버킷을 <b>좌→우 한 번(L형)·우→좌 한 번(S형)</b> 스캔하면 나머지가 모두 유도됩니다.',{phase:'induce', LMS:LMS.slice(), SA:suf.slice()});
-      snap([8],'<b>완료!</b> SA = ['+suf.join(', ')+']. LMS가 절반 이하 → 재귀 ≤n/2 → 전체 <b>O(n)</b>.',{phase:'done', LMS:LMS.slice(), SA:suf.slice()});
+      // 글자별 버킷 경계: 같은 글자로 시작하는 접미사들의 SA 칸 범위
+      var chars=s.split('').filter(function(c,k,a){return a.indexOf(c)===k;}).sort();
+      var cnt={}; for(i=0;i<n;i++) cnt[s[i]]=(cnt[s[i]]||0)+1;
+      var bs={}, be={}, pos=0, bk=[];
+      chars.forEach(function(c){ bs[c]=pos; be[c]=pos+cnt[c]-1; for(var z=0;z<cnt[c];z++) bk.push(c); pos+=cnt[c]; });
+      // 정렬된 LMS 접미사 (여기서는 세 개뿐이라 직접 비교로 얻음 — 실제 SA-IS 는 이름 붙인 축약 문자열의 재귀로 얻음)
+      var lmsSorted=LMS.slice().sort(function(a,b){ var A=s.slice(a),B=s.slice(b); return A<B?-1:A>B?1:0; });
+      var SA=[]; for(i=0;i<n;i++) SA.push(-1);
+      var tail={}; chars.forEach(function(c){ tail[c]=be[c]; });
+      for(var li=lmsSorted.length-1;li>=0;li--){ var lv=lmsSorted[li]; SA[tail[s[lv]]--]=lv; }
+      snap([6,8],'<b>시드</b>: 정렬된 LMS 접미사 ['+lmsSorted.join(', ')+'] 를 각 글자 버킷의 끝쪽 칸에 놓습니다(칸 = SA 의 자리). 이 순서는 실제로는 이름 붙인 축약 문자열을 재귀로 정렬해 얻고, 여기서는 세 개뿐이라 접미사를 직접 비교했습니다. 나머지 칸은 아직 비어 있습니다.',{phase:'induce', LMS:LMS.slice(), SA:SA.slice(), bk:bk});
+      var head={}; chars.forEach(function(c){ head[c]=bs[c]; });
+      for(i=0;i<n;i++){ var v=SA[i];
+        if(v>0 && type[v-1]==='L'){ var c1=s[v-1], slot=head[c1]++; SA[slot]=v-1;
+          snap([7],'<b>L 스캔</b> 칸 '+i+': SA['+i+']='+v+' → 바로 앞 접미사 '+(v-1)+' ("'+c1+'")은 L형이라, 글자 "'+c1+'" 버킷의 앞쪽 빈칸 '+slot+' 에 넣습니다.',{phase:'induce', LMS:LMS.slice(), SA:SA.slice(), bk:bk, hl:slot, scan:i}); } }
+      var tl={}; chars.forEach(function(c){ tl[c]=be[c]; });
+      for(i=n-1;i>=0;i--){ var v2=SA[i];
+        if(v2>0 && type[v2-1]==='S'){ var c2=s[v2-1], slot2=tl[c2]--; SA[slot2]=v2-1;
+          snap([8],'<b>S 스캔</b> 칸 '+i+': SA['+i+']='+v2+' → 바로 앞 접미사 '+(v2-1)+' ("'+c2+'")은 S형이라, 글자 "'+c2+'" 버킷의 뒤쪽 칸 '+slot2+' 에 넣습니다(시드 자리를 올바른 값으로 다시 채움).',{phase:'induce', LMS:LMS.slice(), SA:SA.slice(), bk:bk, hl:slot2, scan:i}); } }
+      var same=(SA.join(',')===suf.join(','));
+      snap([10],'<b>완료!</b> 유도로 채운 SA = ['+SA.join(', ')+']'+(same?' — 접미사를 전부 직접 정렬한 결과와 같습니다':' — (직접 정렬 결과와 다름)')+'. LMS가 절반 이하 → 재귀 ≤n/2 → 전체 <b>O(n)</b>.',{phase:'done', LMS:LMS.slice(), SA:SA.slice(), bk:bk});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H, n=f.n, s=f.s;
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
@@ -21230,11 +21801,15 @@
       if(f.SA){ ctx.textAlign='center';
         var by=ty+118, bw=W*0.62, bx=W/2-bw/2, sw=bw/n;
         for(i=0;i<n;i++){ var bxi=bx+i*sw;
-          ctx.fillStyle='rgba(143,227,181,0.14)'; ctx.strokeStyle='#8fe3b5'; ctx.lineWidth=1.4;
+          var hot=(i===f.hl), emp=(f.SA[i]<0);
+          ctx.fillStyle=hot?'rgba(255,178,122,0.28)':'rgba(143,227,181,0.14)'; ctx.strokeStyle=hot?'#ffb27a':(emp?'#4a4955':'#8fe3b5'); ctx.lineWidth=hot?2.4:1.4;
           if(ctx.roundRect){ctx.beginPath();ctx.roundRect(bxi+2,by,sw-4,30,5);}else{ctx.beginPath();ctx.rect(bxi+2,by,sw-4,30);}
           ctx.fill(); ctx.stroke();
-          ctx.fillStyle='#8fe3b5'; ctx.font='600 13px monospace'; ctx.textBaseline='middle';
-          ctx.fillText(''+f.SA[i], bxi+sw/2, by+15); ctx.textBaseline='alphabetic';
+          ctx.fillStyle=hot?'#ffb27a':'#8fe3b5'; ctx.font='600 13px monospace'; ctx.textBaseline='middle';
+          ctx.fillText(emp?'·':(''+f.SA[i]), bxi+sw/2, by+15);
+          if(f.bk){ ctx.fillStyle='#7f8a9b'; ctx.font='12px monospace'; ctx.fillText(f.bk[i], bxi+sw/2, by+44); }
+          if(i===f.scan){ ctx.fillStyle='#ffb27a'; ctx.font='600 12px sans-serif'; ctx.fillText('▲', bxi+sw/2, by+62); }
+          ctx.textBaseline='alphabetic';
         }
         ctx.fillStyle='#8fe3b5'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('SA →', bx-44, by+19);
       }
@@ -21246,14 +21821,17 @@
 
   { id:'algo_br_kmpauto', branchOf:'algo4_01',
     code:[
-      'aut[0][p[0]] = 1',
-      'for state = 1..m:           // 각 상태',
+      '// 알파벳 {a,b}, 상태 j = 맞춘 접두사 길이(0..m), 실패 상태 π[j-1] 은 j 보다 작음',
+      'for state = 0..m:           // 작은 상태부터: 실패 상태의 줄이 이미 채워져 있음',
       '  for c in 알파벳:',
       '    if state<m and c==p[state]:',
       '      aut[state][c] = state+1   // 전진',
       '    else:',
-      '      aut[state][c] = aut[fail][c] // 실패 위임',
-      'match: state = aut[state][t[i]]  // 분기없는 O(n)'
+      '      aut[state][c] = (state==0) ? 0 : aut[π[state-1]][c]   // 실패 위임',
+      'match: state = aut[state][t[i]]  // 분기없는 O(n)',
+      '// 응용(DP): dp[0][0] = 1',
+      '//   dp[L][aut[j][c]] += dp[L-1][j]   (상태 m 으로 가는 전이는 버림)',
+      '//   답(L) = Σ dp[L][j]  (j < m) = P 를 포함하지 않는 길이 L 문자열 수'
     ],
     build:function(V){
       var P='ababa', m=P.length, AL=['a','b'], st=[];
@@ -21300,13 +21878,23 @@
           snap(7,'상태 '+m+'=m 도달 → <b>위치 '+pos+'에서 패턴 발견!</b> 계속 전이하며 다음 매칭 탐색.',{phase:'match',T:T,ti:i,state:state,found:pos});
         }
       }
-      snap(7,'<b>완료!</b> 매칭 상태 = DP 차원으로 쓰면 "패턴 포함/회피 문자열 수" 카운팅까지 가능(자동자 위 DP).',{phase:'match',T:T,ti:-1,state:state});
+      snap(7,'<b>매칭 끝!</b> 표를 따라가는 것만으로 두 군데(위치 0, 2)를 찾았습니다. 이 표(상태 = 맞춘 길이)를 DP 의 차원으로 쓰는 응용을 이어서 봅니다.',{phase:'match',T:T,ti:-1,state:state});
+      // ---- 자동자 위 DP: 패턴 P 를 부분문자열로 포함하지 않는 길이 L 문자열의 수 ----
+      var LM=6, dp=[]; for(var d0=0;d0<=LM;d0++){ dp.push([]); for(var d1=0;d1<m;d1++) dp[d0].push(0); }
+      dp[0][0]=1;
+      function bruteCount(Lq){ var cntB=0; for(var mask=0;mask<(1<<Lq);mask++){ var str=''; for(var bt=0;bt<Lq;bt++) str+=(mask&(1<<bt))?'b':'a'; if(str.indexOf(P)<0) cntB++; } return cntB; }
+      snap(8,'<b>자동자 위 DP</b>: "'+P+'" 를 부분문자열로 포함하지 않는 길이 L 문자열을 세려 합니다. dp[L][j] = 길이 L 이고 지금 상태가 j 인 문자열 수. 길이 0 에는 상태 0 에 문자열 하나(빈 문자열)가 있습니다.',{phase:'dp',dp:dp.map(function(r){return r.slice();}),dpRow:0,dpMax:LM});
+      for(var L=1;L<=LM;L++){
+        for(var j2=0;j2<m;j2++){ for(var ci3=0;ci3<AL.length;ci3++){ var to=aut[j2][AL[ci3]]; if(to!==m) dp[L][to]+=dp[L-1][j2]; } }
+        var tot=dp[L].reduce(function(a,b){return a+b;},0), bf=bruteCount(L);
+        snap([9,10],'길이 '+L+': 길이 '+(L-1)+' 의 각 상태 j 에서 글자 a, b 를 붙여 δ[j][글자] 상태로 옮겨 더합니다(상태 '+m+' 로 가면 패턴이 완성되므로 버림). 합계 = <b>'+tot+'</b>개 — 전체 '+Math.pow(2,L)+'개 중 패턴을 포함하는 '+(Math.pow(2,L)-tot)+'개를 뺀 값이고, 문자열을 모두 만들어 직접 세어도 '+bf+'개입니다.',{phase:'dp',dp:dp.map(function(r){return r.slice();}),dpRow:L,dpMax:LM});
+      }
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var m=f.m,AL=f.AL,P=f.P;
       ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillStyle='#cfd8e6'; ctx.font='600 14px sans-serif';
-      ctx.fillText(f.phase==='match'?'KMP 자동자: 전이표를 따라 분기 없이 매칭':'KMP 자동자: 실패함수를 전이표 δ로 펼치기', W/2, H*0.11);
+      ctx.fillText(f.phase==='dp'?'KMP 자동자 위 DP: 패턴 "'+P+'" 를 포함하지 않는 문자열 세기':f.phase==='match'?'KMP 자동자: 전이표를 따라 분기 없이 매칭':'KMP 자동자: 실패함수를 전이표 δ로 펼치기', W/2, H*0.11);
       // 상태 노드 (가로 체인)
       var nx0=W*0.12, nx1=W*0.88, ny=H*0.30, R=20;
       function sx(s){ return nx0+(nx1-nx0)*s/m; }
@@ -21345,7 +21933,24 @@
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif';
       ctx.fillText('상태 = 맞춘 접두사 길이 (이중원='+m+'=매칭)', W/2, ny+R+30);
       // 전이표
-      var tx0=W*0.30, ty0=H*0.52, ch=Math.min(34,H*0.085), cwd=Math.min(60,(W*0.42)/(AL.length+1));
+      var nrows=(f.phase==='dp')?(f.dpMax+1):(m+1);
+      var tx0=W*0.30, ty0=H*0.50, ch=Math.min(34,(H*0.46)/nrows), cwd=Math.min(60,(W*0.42)/(AL.length+1));
+      if(f.phase==='dp'){
+        var dcw=Math.min(58,(W*0.62)/(m+2)), dx0=W/2-(dcw*(m+2))/2;
+        ctx.font='12px sans-serif'; ctx.fillStyle='#9b99a3'; ctx.textAlign='center';
+        ctx.fillText('길이 L', dx0+dcw/2, ty0-ch/2);
+        for(var dj=0;dj<m;dj++){ ctx.fillStyle='#7ab8ff'; ctx.fillText('상태 '+dj, dx0+dcw*(dj+1)+dcw/2, ty0-ch/2); }
+        ctx.fillStyle='#8fe3b5'; ctx.fillText('합계', dx0+dcw*(m+1)+dcw/2, ty0-ch/2);
+        for(var dl=0;dl<=f.dpMax;dl++){ var dy=ty0+dl*ch, filled=(dl<=f.dpRow), cur2=(dl===f.dpRow);
+          ctx.fillStyle='#9b99a3'; ctx.font='600 13px monospace'; ctx.fillText(''+dl, dx0+dcw/2, dy+ch/2);
+          for(dj=0;dj<=m;dj++){ var cxx=dx0+dcw*(dj+1), vv=(dj<m)?f.dp[dl][dj]:f.dp[dl].reduce(function(a,b){return a+b;},0);
+            ctx.fillStyle=cur2?'rgba(255,178,122,0.26)':(filled?'rgba(122,184,255,0.10)':'rgba(122,184,255,0.03)');
+            ctx.strokeStyle=cur2?'#ffb27a':'#3c4a5e'; ctx.lineWidth=cur2?2:1;
+            if(ctx.roundRect){ctx.beginPath();ctx.roundRect(cxx+2,dy+2,dcw-4,ch-4,5);}else{ctx.beginPath();ctx.rect(cxx+2,dy+2,dcw-4,ch-4);}
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle=cur2?'#ffb27a':(filled?(dj===m?'#8fe3b5':'#dfeefb'):'#56555f'); ctx.font='600 14px monospace';
+            ctx.fillText(filled?(''+vv):'·', cxx+dcw/2, dy+ch/2); } }
+      } else {
       ctx.font='12px sans-serif';
       ctx.fillStyle='#9b99a3'; ctx.textAlign='center';
       ctx.fillText('δ[상태]', tx0+cwd/2, ty0-ch/2);
@@ -21363,6 +21968,7 @@
           ctx.fillStyle=just?'#ffb27a':(v!=null?'#dfeefb':'#56555f'); ctx.font='600 14px monospace';
           ctx.fillText(v!=null?(''+v):'·', cx+cwd/2, ry+ch/2);
         }
+      }
       }
       // 매칭 텍스트
       if(f.phase==='match'&&f.T){
@@ -21474,7 +22080,8 @@
       '  if rank[a]==rank[b]: rank[a]++',
       'rollback():',
       '  (b,oldRank) = pop()       // 직전 union 한 개',
-      '  par[b]=b; rank[a_of_b]=oldRank   // 원복'
+      '  a = par[b]                // 지우기 전에 b 의 부모 a 를 기억',
+      '  par[b]=b;  rank[a]=oldRank   // 원복'
     ],
     build:function(V){
       var n=6, par=[], rk=[];
@@ -21500,8 +22107,9 @@
         var h=hist.pop();
         if(h.noop){ snap([8],'rollback: 꺼낸 기록이 더미 {-1,-1} → 바꿀 것 없음.',{}); return; }
         snap([8],'<b>rollback</b>: pop → {'+h.b+', rank='+h.oldRank+'}. 직전 union을 되돌립니다.',{hi:h.a,hi2:h.b});
+        snap([9],'먼저 <b>a = par['+h.b+'] = '+h.a+'</b> 로 부모를 기억해 둡니다(par['+h.b+']를 지우면 a를 알 수 없기 때문). 스택에는 b 와 옛 rank 만 들어 있었습니다.',{hi:h.a,hi2:h.b});
         par[h.b]=h.b; rk[h.a]=h.oldRank;
-        snap([9],'par['+h.b+']='+h.b+' (다시 자기 자신), rank['+h.a+']='+h.oldRank+' 로 원복. O(1) 되감기.',{hi:h.a,hi2:h.b,mode:'undone'});
+        snap([10],'par['+h.b+']='+h.b+' (다시 자기 자신), rank['+h.a+']='+h.oldRank+' 로 원복. O(1) 되감기.',{hi:h.a,hi2:h.b,mode:'undone'});
       }
       snap([0],'원소 6개(0~5) 각자 자기 집합. <b>경로 압축 금지</b>, union by rank만 — 그래서 되돌리기가 가능합니다.',{});
       unite(0,1);
@@ -21567,44 +22175,71 @@
 
   { id:'algo_br_edgecolor', branchOf:'algo6_01',
     code:[
-      '// 비징: 간선채색 = Δ 또는 Δ+1색',
-      'for each 간선 (u,v):',
-      '  usedU = {u에 닿은 간선들의 색}',
-      '  usedV = {v에 닿은 간선들의 색}',
-      '  c = 양끝 모두 안 쓴 가장 작은 색',
-      '  ecolor[(u,v)] = c          // 인접 간선과 다른 색',
-      '// Δ ≤ χ′ ≤ Δ+1  (이분이면 정확히 Δ)'
+      '// 비징 정리의 구성(미스라-게리스): Δ+1 색으로 간선 채색',
+      'for each 간선 (u,v):             // 아직 안 칠한 간선',
+      '  fan = u 의 이웃으로 만든 부채  // 간선 색이 앞 정점에서 비어 있게 이어 붙임',
+      '  c = u 에서 빈 색,  d = 부채 끝에서 빈 색',
+      '  u 에서 출발하는 d/c 번갈아 경로의 색을 맞바꿈   // u 에서 d 가 비게 됨',
+      '  d 가 빈 부채 정점 w 까지 부채를 한 칸씩 회전',
+      '  color(u,w) = d',
+      '// Δ ≤ χ′ ≤ Δ+1  (이분 그래프는 정확히 Δ)'
     ],
     build:function(V){
       var NM=['A','B','C','D','E'], n=5;
-      // 간선 (u,v)
+      // 간선 (u,v). 최대 차수 3, 간선 7개 — Δ색(3색)으로는 한 색에 최대 2개씩 6개까지만 칠할 수 있어 Δ+1=4색이 꼭 필요한 예
       var ED=[[0,1],[0,2],[0,3],[1,2],[1,4],[2,3],[3,4]];
+      var ORDER=[0,2,1,4,6,3,5];   // 단순 탐욕으로 칠하면 5색이 나오는 순서 (7!=5040 순서 전수 비교로 확인)
       var deg=[]; for(var i=0;i<n;i++) deg[i]=0;
       ED.forEach(function(e){ deg[e[0]]++; deg[e[1]]++; });
-      var Delta=Math.max.apply(null,deg);
+      var Delta=Math.max.apply(null,deg), K=Delta+1;
       var ecol=ED.map(function(){return -1;});
-      // 정점에 닿은 간선 인덱스
-      var inc=[]; for(var i2=0;i2<n;i2++) inc.push([]);
-      ED.forEach(function(e,k){ inc[e[0]].push(k); inc[e[1]].push(k); });
+      function eid(a,b){ for(var q=0;q<ED.length;q++){ if((ED[q][0]===a&&ED[q][1]===b)||(ED[q][0]===b&&ED[q][1]===a)) return q; } return -1; }
+      function cl(a,b){ var q=eid(a,b); return q<0?-1:ecol[q]; }
+      function isFree(x,c){ for(var y=0;y<n;y++) if(cl(x,y)===c) return false; return true; }
+      function freeColor(x){ for(var c=0;c<K;c++) if(isFree(x,c)) return c; return -1; }
       var st=[];
-      function snap(line,cap,extra){ var f={line:line,cap:cap,ed:ED,ecol:ecol.slice(),Delta:Delta,cur:-1,usedU:null,usedV:null}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap(0,'무향 그래프 5정점·7간선. 최대 차수 <b>Δ='+Delta+'</b>. 비징 정리: 단순그래프는 <b>Δ 또는 Δ+1색</b>으로 간선채색 가능.',{});
-      var maxC=-1;
-      for(var k=0;k<ED.length;k++){
+      function snap(line,cap,extra){ var f={line:line,cap:cap,ed:ED,ecol:ecol.slice(),Delta:Delta,cur:-1,fanE:null,pathE:null}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      // 같은 순서의 단순 탐욕 (양 끝에서 안 쓴 가장 작은 색) 색 수
+      var gcol={}, gmax=-1;
+      ORDER.forEach(function(k){ var u=ED[k][0], v=ED[k][1], s={};
+        ED.forEach(function(e,j){ if(gcol[j]!=null && (e[0]===u||e[1]===u||e[0]===v||e[1]===v)) s[gcol[j]]=1; });
+        var c=0; while(s[c]) c++; gcol[k]=c; if(c>gmax) gmax=c; });
+      var greedyN=gmax+1;
+      snap(0,'무향 그래프 5정점·7간선, 최대 차수 <b>Δ='+Delta+'</b>. 비징 정리: 단순 그래프는 <b>Δ 또는 Δ+1색</b>으로 간선 채색이 가능합니다. 색 '+K+'개(0~'+(K-1)+')로 간선을 하나씩 칠해 그 구성을 직접 따라갑니다.',{});
+      var invCount=0;
+      ORDER.forEach(function(k){
         var u=ED[k][0], v=ED[k][1];
-        var usedU={}, usedV={};
-        for(var a=0;a<inc[u].length;a++){ var ek=inc[u][a]; if(ek!==k && ecol[ek]>=0) usedU[ecol[ek]]=1; }
-        for(var b=0;b<inc[v].length;b++){ var ek2=inc[v][b]; if(ek2!==k && ecol[ek2]>=0) usedV[ecol[ek2]]=1; }
-        var uu=Object.keys(usedU).map(Number).sort(function(x,y){return x-y;});
-        var vv=Object.keys(usedV).map(Number).sort(function(x,y){return x-y;});
-        snap(1,'간선 <b>'+NM[u]+'–'+NM[v]+'</b> 차례. 양 끝 정점에 닿은 간선들의 색을 확인합니다.',{cur:k,usedU:uu.slice(),usedV:vv.slice()});
-        snap(4,NM[u]+' 사용색 {'+uu.join(',')+'}, '+NM[v]+' 사용색 {'+vv.join(',')+'} → 둘 다 안 쓴 최소 색을 찾습니다.',{cur:k,usedU:uu.slice(),usedV:vv.slice()});
-        var c=0; while(usedU[c]||usedV[c]) c++;
-        ecol[k]=c; if(c>maxC) maxC=c;
-        snap(5,'<b>'+NM[u]+'–'+NM[v]+' ← 색 '+c+'</b> 배정. 같은 정점에 닿는 다른 간선과 색이 겹치지 않습니다.',{cur:k,usedU:uu.slice(),usedV:vv.slice()});
-      }
-      var bip = (maxC+1)===Delta;
-      snap(6,'<b>완료!</b> 사용 색 수 = <b>'+(maxC+1)+'</b> (Δ='+Delta+', Δ+1='+(Delta+1)+'). 정점 채색과 달리 후보는 단 두 값뿐 — 다항시간 Δ+1 구성 가능.',{ecol:ecol.slice()});
+        // 부채: f0=v, 다음 정점 = u 와 이어진 칠해진 간선 중, 그 색이 직전 부채 끝 정점에서 비어 있는 것
+        var fan=[v];
+        for(;;){ var last=fan[fan.length-1], nx=-1;
+          for(var y=0;y<n;y++){ if(fan.indexOf(y)>=0) continue; var cc=cl(u,y); if(cc>=0 && isFree(last,cc)){ nx=y; break; } }
+          if(nx<0) break; fan.push(nx); }
+        var c=freeColor(u), d=freeColor(fan[fan.length-1]);
+        var fanE=fan.map(function(y){ return eid(u,y); });
+        snap([1,2,3],'간선 <b>'+NM[u]+'–'+NM[v]+'</b>을 칠합니다. '+NM[u]+'에서 출발하는 부채(fan) = <b>'+fan.map(function(y){return NM[y];}).join(', ')+'</b> (각 간선의 색이 앞 정점에서 비어 있게 이어 붙인 목록). '+NM[u]+'에서 빈 색 <b>c='+c+'</b>, 부채 끝 '+NM[fan[fan.length-1]]+'에서 빈 색 <b>d='+d+'</b>.',{cur:k,fanE:fanE});
+        // d/c 번갈아 경로 반전 (u 에서 d 색 간선으로 출발)
+        var path=[], cur=u, want=d;
+        for(;;){ var nx2=-1; for(var y2=0;y2<n;y2++){ if(cl(cur,y2)===want){ nx2=y2; break; } }
+          if(nx2<0) break; path.push(eid(cur,nx2)); cur=nx2; want=(want===d)?c:d; }
+        var pathTxt='';
+        if(path.length){ invCount++;
+          var oldc=path.map(function(q){return ecol[q];});
+          path.forEach(function(q,i){ ecol[q]=(oldc[i]===d)?c:d; });
+          pathTxt=NM[u]+' 에서 출발하는 d/c 번갈아 경로('+path.length+'개 간선)의 색을 맞바꿔 '+NM[u]+' 에서 d 를 비웠습니다. ';
+        } else if(c!==d){ pathTxt=NM[u]+' 에서 d='+d+' 색 간선이 없어 맞바꿀 경로가 없습니다. '; }
+        else { pathTxt='c 와 d 가 같은 색이라 맞바꿀 것이 없습니다. '; }
+        // d 가 빈 가장 앞 부채 정점 w
+        var w=-1; for(var i2=0;i2<fan.length;i2++){ if(isFree(fan[i2],d)){ w=i2; break; } }
+        for(var i3=0;i3<w;i3++){ ecol[eid(u,fan[i3])]=cl(u,fan[i3+1]); }
+        ecol[eid(u,fan[w])]=d;
+        var rotTxt=(w>0)?('부채를 '+NM[fan[w]]+' 까지 '+w+'칸 회전해 색을 한 칸씩 앞으로 옮기고, ')
+                        :'';
+        snap([4,5,6],pathTxt+rotTxt+'<b>'+NM[u]+'–'+NM[fan[w]]+' ← 색 '+d+'</b>. 이제 모든 칠한 간선이 같은 정점에서 서로 다른 색입니다.',{cur:eid(u,fan[w]),pathE:path.slice()});
+      });
+      var maxC=-1; ecol.forEach(function(c){ if(c>maxC) maxC=c; });
+      var maxClass=Math.floor(n/2);
+      snap(7,'<b>완료!</b> 사용 색 수 = <b>'+(maxC+1)+'</b> (Δ='+Delta+', Δ+1='+K+'), 경로 색 맞바꿈 '+invCount+'번. 같은 순서로 "양 끝에서 안 쓴 가장 작은 색"만 고르는 단순 탐욕은 <b>'+greedyN+'색</b>이 필요해 Δ+1 을 지키지 못합니다 — 부채·경로 맞바꿈이 있어야 Δ+1 이 보장됩니다.',{ecol:ecol.slice()});
+      snap(7,'이 그래프는 한 색이 칠할 수 있는 간선이 많아야 ⌊'+n+'/2⌋='+maxClass+'개이므로 Δ색으로는 최대 '+(Delta*maxClass)+'개 &lt; 간선 '+ED.length+'개 → Δ색으로는 불가능한 <b>2급</b>입니다. 그래서 Δ+1='+K+'색이 정확한 답입니다.',{ecol:ecol.slice()});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D','E'];
@@ -21612,8 +22247,10 @@
       var P=[[0.50,0.10],[0.12,0.40],[0.88,0.40],[0.28,0.85],[0.72,0.85]];
       function px(i){ return [W*0.14+P[i][0]*W*0.62, H*0.16+P[i][1]*H*0.52]; }
       for(var k=0;k<f.ed.length;k++){ var e=f.ed[k], cur=(k===f.cur), col=f.ecol[k];
+        var inFan=f.fanE && f.fanE.indexOf(k)>=0, inPath=f.pathE && f.pathE.indexOf(k)>=0;
         var c = col>=0 ? PAL[col%PAL.length] : 'rgba(255,255,255,0.16)';
         var lw = cur?5:(col>=0?4:1.6);
+        if(inFan||inPath){ ctx.save(); ctx.shadowColor=inPath?'#f4a0c0':'#ffd479'; ctx.shadowBlur=10; uedge(V,px(e[0]),px(e[1]),inPath?'#f4a0c0':'rgba(255,212,121,0.55)',inPath?7:6); ctx.restore(); }
         if(cur){ ctx.save(); ctx.shadowColor='#ffd479'; ctx.shadowBlur=12; uedge(V,px(e[0]),px(e[1]),'#ffd479',6); ctx.restore(); }
         uedge(V, px(e[0]), px(e[1]), c, lw, col>=0?('c'+col):null); }
       for(var i=0;i<P.length;i++){ var p=px(i);
@@ -21622,7 +22259,7 @@
       var nc=0; for(var z=0;z<f.ecol.length;z++) if(f.ecol[z]+1>nc) nc=f.ecol[z]+1;
       ctx.fillText('간선 색 수 χ′ = '+nc+'    ·    Δ = '+f.Delta+',  Δ+1 = '+(f.Delta+1), W/2, H*0.92);
       ctx.font='12px sans-serif'; ctx.fillStyle='#9b99a3';
-      ctx.fillText('같은 정점에 닿는 간선은 서로 다른 색  ·  노란 발광 = 지금 칠하는 간선', W/2, H*0.98); }
+      ctx.fillText('같은 정점에 닿는 간선은 서로 다른 색  ·  노란 발광 = 지금 칠하는 간선/부채  ·  분홍 = 색을 맞바꾼 경로', W/2, H*0.98); }
   },
 
   { id:'algo_br_closure', branchOf:'algo6_05',
@@ -21712,66 +22349,65 @@
 
   { id:'algo_br_hull3d', branchOf:'algo8_03',
     code:[
-      'INCREMENTAL-HULL(점들):       // 증분 볼록껍질',
-      '  hull ← 처음 두 점으로 시작',
+      'INCREMENTAL-HULL(점들):       // 증분 볼록껍질 (평면판)',
+      '  hull ← 처음 세 점으로 만든 삼각형',
       '  for 각 새 점 p:',
-      '    if p 가 hull 안에 있으면: 건너뜀',
+      '    보이는 변 ← p 가 바깥쪽에 있는 hull 의 변들',
+      '    if 보이는 변이 없음: 건너뜀   // p 는 안쪽',
       '    else:',
-      '      p 에서 보이는 hull 변(edge)들을 찾아 제거',
-      '      p 와 경계점들을 잇는 새 변을 추가',
+      '      보이는 변들을 제거 → 끊긴 두 끝점(지평선)이 남음',
+      '      p 와 지평선의 두 끝점을 잇는 새 변 2개를 추가',
       '  return hull'
     ],
     build:function(V){
-      // 2D incremental convex hull as faithful proxy (clearly labeled). insertion order chosen.
+      // 평면(2D) 증분 볼록껍질. 3D 에서는 "변"이 삼각형 "면"이 되고 지평선이 닫힌 모서리 고리가 되는 것 외에 같은 구조입니다.
       var pts=[
         {x:0.50,y:0.20},{x:0.80,y:0.40},{x:0.70,y:0.78},
-        {x:0.30,y:0.74},{x:0.18,y:0.42},{x:0.50,y:0.50},{x:0.88,y:0.66}
+        {x:0.30,y:0.74},{x:0.18,y:0.42},{x:0.50,y:0.50},{x:0.86,y:0.90}
       ];
       for(var i=0;i<pts.length;i++) pts[i].id=i;
       function cross(o,a,b){ return (a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x); }
-      // build convex hull (monotone chain) of a set of ids
-      function hullOf(ids){
-        var P=ids.map(function(j){return {x:pts[j].x,y:pts[j].y,id:j};});
-        P.sort(function(a,b){ return a.x-b.x||a.y-b.y; });
-        if(P.length<3) return P.map(function(p){return p.id;});
-        var lo=[]; for(var k=0;k<P.length;k++){ while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],P[k])<=0) lo.pop(); lo.push(P[k]); }
-        var up=[]; for(k=P.length-1;k>=0;k--){ while(up.length>=2&&cross(up[up.length-2],up[up.length-1],P[k])<=0) up.pop(); up.push(P[k]); }
-        lo.pop(); up.pop();
-        return lo.concat(up).map(function(p){return p.id;}); }
-      function inHull(hull,p){
-        // point in convex polygon (hull ordered ccw)
-        if(hull.length<3) return false;
+      // 껍질 = 반시계 순서의 점 번호 목록. 변 k = hull[k] → hull[k+1]. 변의 바깥쪽 = 오른쪽(cross<0).
+      function visibleEdges(hull,p){
+        var vis=[];
         for(var k=0;k<hull.length;k++){ var a=pts[hull[k]], b=pts[hull[(k+1)%hull.length]];
-          if(cross(a,b,p)<-1e-9) return false; }
-        return true; }
+          if(cross(a,b,p)<-1e-9) vis.push(k); }
+        return vis; }
       var st=[];
-      function snap(line,cap,hull,cur,mode){
+      function snap(line,cap,hull,cur,mode,vis){
         st.push({line:line,cap:cap,pts:pts,hull:(hull||[]).slice(),
-          cur:(cur==null?-1:cur), mode:mode||''}); }
-      snap(0,'<b>증분 볼록껍질</b>: 점을 하나씩 추가하며 껍질을 키웁니다. (2D 투영으로 시각화 — 3D도 같은 원리)',[],-1,'');
-      var ids=[0,1,2];
-      var hull=hullOf(ids);
-      snap([1],'처음 세 점 0·1·2 로 작은 삼각형 껍질을 만듭니다.',hull,-1,'init');
+          cur:(cur==null?-1:cur), mode:mode||'', vis:(vis||[]).slice()}); }
+      snap(0,'<b>증분 볼록껍질</b>: 점을 하나씩 넣으며 껍질을 키웁니다. 새 점에서 <b>보이는(바깥을 향한) 변</b>을 지우고 그 자리를 새 점으로 메웁니다. 3차원에서는 변 대신 삼각형 면을 지우고 메우는 같은 구조이며, 여기서는 평면에서 그 구조를 봅니다.',[],-1,'',[]);
+      var hull=[0,1,2];
+      if(cross(pts[0],pts[1],pts[2])<0) hull=[0,2,1];
+      snap([1],'처음 세 점 0·1·2 로 삼각형 껍질을 만듭니다(점을 반시계 순서로 둡니다).',hull,-1,'init',[]);
       var order=[3,4,5,6];
       for(var o=0;o<order.length;o++){
         var p=order[o];
-        if(inHull(hull,pts[p])){
-          snap([3],'점 '+p+' 은 현재 껍질 <b>내부</b>에 있습니다 → 껍질에 영향 없음, 건너뜁니다.',hull,p,'inside');
+        var vis=visibleEdges(hull,pts[p]);
+        if(!vis.length){
+          snap([2,3,4],'점 '+p+': 껍질의 어느 변에서도 바깥쪽이 아닙니다(보이는 변 0개) → 안쪽 점이므로 껍질은 그대로입니다.',hull,p,'inside',[]);
         } else {
-          snap([4,5],'점 '+p+' 은 껍질 <b>밖</b>! → 거기서 보이는 변을 제거하고 새 변을 잇습니다.',hull,p,'outside');
-          ids.push(p);
-          hull=hullOf(ids);
-          snap([6],'점 '+p+' 을 껍질에 편입 — 보이던 변을 새 두 변으로 교체해 껍질을 <b>확장</b>했습니다.',hull,p,'added');
+          snap([2,3,5],'점 '+p+': 껍질 <b>밖</b>입니다. 점 '+p+' 에서 보이는 변은 '+vis.length+'개(분홍)입니다.',hull,p,'outside',vis);
+          // 보이는 변은 이어진 구간. 구간 시작 s(앞 변이 안 보임), 끝 e
+          var m=hull.length, isV=[]; for(var k=0;k<m;k++) isV[k]=vis.indexOf(k)>=0;
+          var s=-1; for(k=0;k<m;k++){ if(isV[k]&&!isV[(k-1+m)%m]) s=k; }
+          var e=s; while(isV[(e+1)%m]) e=(e+1)%m;
+          var nh=[]; var idx=(e+1)%m; nh.push(hull[idx]);
+          while(idx!==s){ idx=(idx+1)%m; nh.push(hull[idx]); }
+          nh.push(p);
+          var gone=[]; for(k=(s+1)%m; k!==(e+1)%m; k=(k+1)%m) gone.push(hull[k]);
+          hull=nh;
+          snap([6,7],'보이는 변을 지우면 끊긴 두 끝점(지평선) 점 '+nh[nh.length-2]+'·'+nh[0]+' 이 남습니다'+(gone.length?'(안쪽에 묻힌 점 '+gone.join(', ')+' 은 껍질에서 빠집니다)':'')+'. 점 '+p+' 와 이 두 끝점을 잇는 <b>새 변 2개</b>를 추가해 껍질을 닫습니다.',hull,p,'added',[]);
         }
       }
-      snap(7,'<b>완료!</b> 모든 점을 감싸는 볼록껍질이 완성됐습니다. 점 추가마다 보이는 면만 갱신해 효율적입니다.',hull,-1,'done');
+      snap(8,'<b>완료!</b> 껍질의 꼭짓점은 '+hull.length+'개('+hull.join(', ')+')입니다. 새 점마다 "보이는 변 찾기 → 지우기 → 새 변 잇기"만 하면 됩니다. 3차원에서도 보이는 면 지우기와 지평선에 새 면 잇기가 그대로 쓰입니다.',hull,-1,'done',[]);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,P=f.pts;
       function PX(x){ return W*0.14+x*W*0.70; }
       function PY(y){ return H*0.16+y*H*0.70; }
       ctx.textAlign='center'; ctx.fillStyle='#cfd8e6'; ctx.font='600 14px sans-serif';
-      ctx.fillText('증분 볼록껍질 (3D 원리 · 2D 투영)', W/2, H*0.085);
-      // hull polygon
+      ctx.fillText('증분 볼록껍질 — 보이는 변 지우고 새 변 잇기 (평면판)', W/2, H*0.085);
       if(f.hull&&f.hull.length>=2){
         var done=(f.mode==='done');
         ctx.beginPath();
@@ -21780,16 +22416,20 @@
         ctx.fillStyle=done?'rgba(143,227,181,0.10)':'rgba(122,184,255,0.08)';
         ctx.fill();
         ctx.strokeStyle=done?'#8fe3b5':'#7ab8ff'; ctx.lineWidth=2.4; ctx.stroke();
+        // 보이는 변(분홍 굵게)
+        ctx.strokeStyle='#f4a0c0'; ctx.lineWidth=4;
+        for(k=0;k<f.vis.length;k++){ var a=P[f.hull[f.vis[k]]], b=P[f.hull[(f.vis[k]+1)%f.hull.length]];
+          ctx.beginPath(); ctx.moveTo(PX(a.x),PY(a.y)); ctx.lineTo(PX(b.x),PY(b.y)); ctx.stroke(); }
       }
-      // visibility lines when outside
-      if(f.cur>=0 && (f.mode==='outside'||f.mode==='added') && f.hull.length>=2){
-        var cp=P[f.cur];
-        ctx.strokeStyle='rgba(255,178,122,0.5)'; ctx.lineWidth=1.3; ctx.setLineDash([4,3]);
-        for(k=0;k<f.hull.length;k++){ var hp=P[f.hull[k]];
-          ctx.beginPath(); ctx.moveTo(PX(cp.x),PY(cp.y)); ctx.lineTo(PX(hp.x),PY(hp.y)); ctx.stroke(); }
+      // 새 점에서 보이는 변의 두 끝점으로 가는 점선
+      if(f.cur>=0 && f.mode==='outside' && f.vis.length){
+        var cp=P[f.cur], m=f.hull.length, isV=[]; for(k=0;k<m;k++) isV[k]=f.vis.indexOf(k)>=0;
+        ctx.strokeStyle='rgba(255,178,122,0.55)'; ctx.lineWidth=1.3; ctx.setLineDash([4,3]);
+        for(k=0;k<m;k++){ if(isV[k]){ var ha=P[f.hull[k]], hb=P[f.hull[(k+1)%m]];
+          ctx.beginPath(); ctx.moveTo(PX(cp.x),PY(cp.y)); ctx.lineTo(PX(ha.x),PY(ha.y)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(PX(cp.x),PY(cp.y)); ctx.lineTo(PX(hb.x),PY(hb.y)); ctx.stroke(); } }
         ctx.setLineDash([]);
       }
-      // points
       for(var i=0;i<P.length;i++){
         var px=PX(P[i].x),py=PY(P[i].y);
         var onHull=f.hull.indexOf(i)>=0;
@@ -21801,7 +22441,7 @@
         ctx.fillText(''+i, px, py-13); ctx.textBaseline='alphabetic';
       }
       ctx.textAlign='left'; ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
-      ctx.fillText('초록=껍질 꼭짓점  주황=추가 중인 점  파랑=내부 점  점선=가시성(보이는 변)', W*0.14, H*0.97); }
+      ctx.fillText('초록=껍질 꼭짓점  주황=넣는 점  분홍 굵은 변=그 점에서 보이는 변  점선=가시선', W*0.14, H*0.97); }
   },
 
   { id:'algo_br_mincostcirc', branchOf:'algo6_05',
@@ -21893,13 +22533,13 @@
 
   { id:'algo_br_bidirectional', branchOf:'algo6_01',
     code:[
-      'qS=[s], qT=[t]            // 양쪽 프런티어',
+      'qS=[s], qT=[t]            // 양쪽 프런티어(현재 층)',
       'visS[s]=0, visT[t]=0',
       'while qS and qT:',
-      '  u = qS.pop; expand 앞으로  // s측 한 층',
-      '  if u in visT: 만남!       // 경로 = distS+distT',
-      '  u = qT.pop; expand 뒤로    // t측 한 층',
-      '  if u in visS: 만남!'
+      '  qS = expand_layer(qS)    // s측 한 층을 통째로 확장',
+      '  if qS 에 visT 에 있는 정점 있음: return min( visS[v]+visT[v] )',
+      '  qT = expand_layer(qT)    // t측 한 층을 통째로 확장',
+      '  if qT 에 visS 에 있는 정점 있음: return min( visS[v]+visT[v] )'
     ],
     build:function(V){
       var NM=['S','A','B','C','D','E','T'], n=7, S=0, T=6, INF=1e9;
@@ -21914,34 +22554,35 @@
       snap(1,'visS[S]=0, visT[T]=0. 두 프런티어(파랑=S측, 분홍=T측)를 번갈아 한 층씩 키웁니다.', {cur:-1,met:-1});
       var met=-1, guard=0;
       while(qS.length && qT.length && met<0 && guard++<30){
-        // S측 한 층 확장
+        // S측 한 층을 통째로 확장(중간에 멈추지 않음). 새로 방문한 정점 중 T측이 이미 방문한 것이 '만난 정점'.
         var nS=[];
         for(var i=0;i<qS.length;i++){ var u=qS[i];
           for(var e=0;e<adj[u].length;e++){ var v=adj[u][e];
-            if(visS[v]>=INF){ visS[v]=visS[u]+1; nS.push(v);
-              if(visT[v]<INF){ met=v; break; } } }
-          if(met>=0) break; }
-        snap(3,'<b>S측 확장</b>: 프런티어를 한 층 넓혀 '+ (nS.length?nS.map(function(x){return NM[x];}).join(','):'(없음)') +' 방문(distS=다음 층).', {cur:-1,met:met,sideS:nS.slice()});
+            if(visS[v]>=INF){ visS[v]=visS[u]+1; nS.push(v); } } }
+        var hitS=nS.filter(function(x){ return visT[x]<INF; });
+        if(hitS.length){ met=hitS[0]; hitS.forEach(function(x){ if(visS[x]+visT[x]<visS[met]+visT[met]) met=x; }); }
+        snap(3,'<b>S측 확장</b>: 프런티어를 한 층 통째로 넓혀 '+ (nS.length?nS.map(function(x){return NM[x];}).join(','):'(없음)') +' 방문(visS=다음 층).', {cur:-1,met:-1,sideS:nS.slice()});
         if(met>=0){
-          snap(4,'<b>만남!</b> 정점 <b>'+NM[met]+'</b>를 양쪽이 모두 방문 → 최단경로 길이 = visS+visT = '+visS[met]+'+'+visT[met]+' = <b>'+(visS[met]+visT[met])+'</b>.', {cur:met,met:met});
+          snap(4,'<b>만남!</b> T측이 이미 방문한 정점 {'+hitS.map(function(x){return NM[x];}).join(',')+'} 중 visS+visT 가 최소인 <b>'+NM[met]+'</b> → 최단경로 길이 = '+visS[met]+'+'+visT[met]+' = <b>'+(visS[met]+visT[met])+'</b>.', {cur:met,met:met,sideS:nS.slice()});
           break;
         }
         qS=nS;
-        // T측 한 층 확장
+        // T측도 한 층을 통째로 확장.
         var nT=[];
         for(var j=0;j<qT.length;j++){ var u2=qT[j];
           for(var e2=0;e2<adj[u2].length;e2++){ var v2=adj[u2][e2];
-            if(visT[v2]>=INF){ visT[v2]=visT[u2]+1; nT.push(v2);
-              if(visS[v2]<INF){ met=v2; break; } } }
-          if(met>=0) break; }
-        snap(6,'<b>T측 확장</b>: 역방향으로 한 층 넓혀 '+ (nT.length?nT.map(function(x){return NM[x];}).join(','):'(없음)') +' 방문.', {cur:-1,met:met,sideT:nT.slice()});
+            if(visT[v2]>=INF){ visT[v2]=visT[u2]+1; nT.push(v2); } } }
+        var hitT=nT.filter(function(x){ return visS[x]<INF; });
+        if(hitT.length){ met=hitT[0]; hitT.forEach(function(x){ if(visS[x]+visT[x]<visS[met]+visT[met]) met=x; }); }
+        snap(5,'<b>T측 확장</b>: 역방향으로 한 층 통째로 넓혀 '+ (nT.length?nT.map(function(x){return NM[x];}).join(','):'(없음)') +' 방문.', {cur:-1,met:-1,sideT:nT.slice()});
         if(met>=0){
-          snap(6,'<b>만남!</b> 정점 <b>'+NM[met]+'</b>에서 두 프런티어가 겹침 → 최단경로 = visS+visT = '+visS[met]+'+'+visT[met]+' = <b>'+(visS[met]+visT[met])+'</b>.', {cur:met,met:met});
+          snap(6,'<b>만남!</b> S측이 이미 방문한 정점 {'+hitT.map(function(x){return NM[x];}).join(',')+'} 중 visS+visT 가 최소인 <b>'+NM[met]+'</b> → 최단경로 길이 = '+visS[met]+'+'+visT[met]+' = <b>'+(visS[met]+visT[met])+'</b>.', {cur:met,met:met,sideT:nT.slice()});
           break;
         }
         qT=nT;
       }
-      snap(0,'<b>완료!</b> 양쪽 절반씩만 펼쳐(각 b^(d/2)) 가운데서 만남 → 단방향 b^d 대비 거의 제곱근으로 탐색량 감소.', {cur:met,met:met});
+      var bb=10, dd=6;
+      snap(0,'<b>완료!</b> 양쪽이 절반 깊이씩만 펼치고 가운데서 만납니다. 이 7정점 예는 너무 작아 방문 수 차이가 안 나지만, 분기 b='+bb+'·깊이 d='+dd+'인 큰 그래프라면 단방향 b^d = '+Math.pow(bb,dd)+'개 대 양방향 2·b^(d/2) = '+(2*Math.pow(bb,dd/2))+'개입니다.', {cur:met,met:met});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['S','A','B','C','D','E','T'], n=7, INF=1e9;
@@ -21979,53 +22620,48 @@
       '  return false'
     ],
     build:function(V){ var st=[];
-      // 작은 트리: 노드 0..12, 깊이 3. 목표 = 노드 9 (깊이 3)
-      // 0 -[1,2] / 1 -[3,4] / 2 -[5,6] / 3 -[7,8] / 6 -[9,10] ...
-      var par={1:0,2:0,3:1,4:1,5:2,6:2,7:3,8:4,9:5,10:6,11:6,12:2};
-      var kids={0:[1,2],1:[3,4],2:[5,6,12],3:[7],4:[8],5:[9],6:[10,11]};
-      var depth={0:0,1:1,2:1,3:2,4:2,5:2,6:2,12:2,7:3,8:3,9:3,10:3,11:3};
-      var GOAL=9;
+      // 완전 이진 트리: 노드 0..14, 노드 i 의 자식은 2i+1, 2i+2 (깊이 3). 목표 = 노드 9 (깊이 3)
+      var N=15, par={}, kids={}, depth={}; depth[0]=0;
+      for(var i=0;i<N;i++){ if(2*i+2<N){ kids[i]=[2*i+1,2*i+2]; par[2*i+1]=i; par[2*i+2]=i; depth[2*i+1]=depth[i]+1; depth[2*i+2]=depth[i]+1; } }
+      var GOAL=9, D=3, total=0, perRound=[];
       function snap(line,cap,o){ o=o||{};
         st.push({line:line,cap:cap,par:par,kids:kids,depthMap:depth,
           limit:o.limit==null?-1:o.limit, visited:(o.visited||[]).slice(),
           cur:o.cur==null?-1:o.cur, goal:GOAL, found:o.found||false,
-          atLimit:(o.atLimit||[]).slice()}); }
+          atLimit:(o.atLimit||[]).slice(), total:total}); }
       function run(){
-        for(var limit=0; limit<=3; limit++){
-          snap(0,'<b>깊이 한계 L = '+limit+'</b> 라운드 시작. 이 한계까지만 내려가는 DFS를 처음부터 다시 실행합니다.',{limit:limit});
+        for(var limit=0; limit<=D; limit++){
           var visited=[], atLimit=[], found={v:false};
+          snap(0,'<b>깊이 한계 L = '+limit+'</b> 라운드 시작. 이 한계까지만 내려가는 DFS를 처음부터 다시 실행합니다. (지금까지 방문 합계 '+total+')',{limit:limit});
           (function dfs(u,d){
             if(found.v) return true;
-            visited.push(u);
+            visited.push(u); total++;
             if(d===limit){
               atLimit.push(u);
               var isG=(u===GOAL);
-              snap(4,'한계 깊이 '+limit+' 도달: 노드 '+u+' 가 목표인가? '+(isG?'<b>예 — 발견!</b>':'아니오.'),{limit:limit,visited:visited,cur:u,found:isG,atLimit:atLimit});
+              snap(4,'한계 깊이 '+limit+' 도달: 노드 '+u+' — 목표인가? '+(isG?'<b>예 — 발견!</b>':'아니오.'),{limit:limit,visited:visited,cur:u,found:isG,atLimit:atLimit});
               if(isG){ found.v=true; }
               return isG;
             }
-            snap([5,6],'노드 '+u+' (깊이 '+d+') 방문 → 자식으로 더 내려갑니다.',{limit:limit,visited:visited,cur:u,atLimit:atLimit});
+            if(limit===D) snap([5,6],'노드 '+u+' (깊이 '+d+') 방문 → 자식으로 더 내려갑니다.',{limit:limit,visited:visited,cur:u,atLimit:atLimit});
             var ch=kids[u]||[];
             for(var i=0;i<ch.length;i++){ if(dfs(ch[i],d+1)) return true; }
             return false;
           })(0,0);
+          perRound.push(visited.length);
           if(found.v){
-            snap(1,'<b>L = '+limit+' 에서 목표 발견 → 최단 깊이 = '+limit+'!</b> 처음 찾은 한계가 곧 최단 깊이라 BFS의 최단성이 보장됩니다.',{limit:limit,visited:visited,cur:GOAL,found:true,atLimit:atLimit});
+            var full=0; for(var q=0;q<=D;q++) full+=Math.pow(2,q);
+            snap(1,'<b>L = '+limit+' 에서 목표 발견 → 최단 깊이 = '+limit+'!</b> 라운드별 방문 수 '+perRound.join(' + ')+' = <b>'+total+'</b>. 한계 L 라운드는 최대 (b^(L+1)−1)/(b−1)개(여기 b=2, '+(Math.pow(2,limit+1)-1)+'개)를 훑으므로, 모든 라운드를 끝까지 돌려도 합은 b^d·(b/(b−1))² = '+(Math.pow(2,D)*4)+' 를 넘지 않습니다(이 트리에서 실제 최악 합 '+(1+3+7+15)+'). 처음 찾은 한계가 곧 최단 깊이입니다.',{limit:limit,visited:visited,cur:GOAL,found:true,atLimit:atLimit});
             return;
           }
-          snap(7,'L = '+limit+' 에서 목표 없음 → 한계를 +1 늘려 <b>처음부터 다시</b> 탐색합니다. (얕은 층 재방문은 마지막 층이 지배하므로 총비용은 O(b^d))',{limit:limit,visited:visited,atLimit:atLimit});
+          snap(7,'L = '+limit+' 에서 목표 없음('+visited.length+'개 방문) → 한계를 +1 늘려 <b>처음부터 다시</b> 탐색합니다.',{limit:limit,visited:visited,atLimit:atLimit});
         }
       }
       run();
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       // 노드 좌표: 깊이별 x 분산
-      var pos={
-        0:[0.5,0.14],
-        1:[0.30,0.36], 2:[0.70,0.36],
-        3:[0.16,0.58], 4:[0.34,0.58], 5:[0.58,0.58], 6:[0.78,0.58], 12:[0.92,0.58],
-        7:[0.16,0.82], 8:[0.34,0.82], 9:[0.58,0.82], 10:[0.70,0.82], 11:[0.86,0.82]
-      };
+      var pos={}; for(var q=0;q<15;q++){ var dd=q<1?0:q<3?1:q<7?2:3, w=Math.pow(2,dd), idx=q-(w-1); pos[q]=[(idx+0.5)/w,[0.14,0.36,0.58,0.82][dd]]; }
       function X(id){ return pos[id][0]*W; }
       function Y(id){ return pos[id][1]*H*0.92+H*0.04; }
       // 간선
@@ -22070,7 +22706,8 @@
       // 범례
       ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.font='13px sans-serif';
       ctx.fillStyle='#9b99a3';
-      ctx.fillText('주황=이번 라운드 방문   분홍=한계 깊이 노드   회색=한계 밖(못 감)', W*0.05, H*0.985); }
+      ctx.fillText('주황=이번 라운드 방문   분홍=한계 깊이 노드   회색=한계 밖(못 감)', W*0.05, H*0.985);
+      ctx.fillStyle='#ffb27a'; ctx.font='600 13px sans-serif'; ctx.textAlign='right'; ctx.fillText('누적 방문 '+f.total+'회', W*0.96, H*0.06); }
   },
 
   { id:'algo_br_bronkerbosch', branchOf:'algo8_03',
@@ -22256,14 +22893,14 @@
       '    c₁·g(n) ≤ f(n) ≤ c₂·g(n)',
       '  // f 가 g 의 상수배 둘 사이에 끼임',
       '예: f(n)=3n²+2n,  g(n)=n²',
-      '  c₁=3, c₂=5, n₀=2 로 양쪽 경계 성립',
+      '  c₁=3, c₂=4, n₀=2 로 양쪽 경계 성립',
       '  ⇒ f(n) = Θ(n²)'
     ],
     build:function(V){
-      // f(n)=3n^2+2n, g=n^2, c1=3, c2=5, n0=2
+      // f(n)=3n^2+2n, g=n^2, c1=3, c2=4, n0=2 (n=1 에서는 f=5 > c2·g=4 라 문턱이 실제로 필요)
       function fF(n){ return 3*n*n+2*n; }
       function gF(n){ return n*n; }
-      var c1=3,c2=5,n0=2, nmax=10;
+      var c1=3,c2=4,n0=2, nmax=10;
       var pts=[]; for(var n=0;n<=nmax;n++){ pts.push({n:n,f:fF(n),lo:c1*gF(n),hi:c2*gF(n)}); }
       var st=[];
       function snap(line,cap,o){ o=o||{};
@@ -22272,13 +22909,14 @@
           mark:!!o.mark, done:!!o.done, check:(o.check==null?-1:o.check)}); }
       snap([0,1],'점근 표기는 비유가 아니라 <b>상수 c와 문턱 n₀로 정의된 함수 집합</b>입니다. <b>Θ</b>는 정확한 차수(상한+하한).',{show:0,drawHi:false,drawLo:false});
       snap([5],'구체 예: <b>f(n)=3n²+2n</b>. 이것이 <b>g(n)=n²</b>의 Θ인지 두 상수배로 가두어 봅니다.',{show:nmax,drawHi:false,drawLo:false});
-      snap([6,3],'상한 후보 <b>c₂·g(n)=5n²</b>를 그립니다. f가 이 곡선 <b>아래</b>에 있어야 O(n²).',{show:nmax,drawHi:true,drawLo:false});
+      snap([6,3],'상한 후보 <b>c₂·g(n)='+c2+'n²</b>를 그립니다. f가 이 곡선 <b>아래</b>에 있어야 O(n²).',{show:nmax,drawHi:true,drawLo:false});
       snap([6,3],'하한 후보 <b>c₁·g(n)=3n²</b>를 그립니다. f가 이 곡선 <b>위</b>에 있어야 Ω(n²).',{show:nmax,drawHi:true,drawLo:true});
-      snap([2,3],'작은 n에서는 +2n 때문에 살짝 어긋날 수 있습니다. <b>문턱 n₀=2</b>부터 두 부등식이 모두 성립합니다.',{show:nmax,drawHi:true,drawLo:true,mark:true});
+      var p1=pts[1];
+      snap([2,3],'n=1 을 보면 f=<b>'+p1.f+'</b> 가 상한 c₂·g=<b>'+p1.hi+'</b> 를 넘어 어긋납니다(+2n 때문). 그래서 <b>문턱 n₀='+n0+'</b> 가 필요합니다 — 이 선보다 오른쪽에서는 두 부등식이 모두 성립합니다.',{show:nmax,drawHi:true,drawLo:true,mark:true,check:1});
       // verify a few points at/after n0
-      snap([3],'검증 n=2: 3·4=<b>12</b> ≤ f=3·4+4=<b>16</b> ≤ 5·4=<b>20</b>. 끼임 성립 ✓.',{show:nmax,drawHi:true,drawLo:true,mark:true,check:2});
-      snap([3],'검증 n=5: 3·25=<b>75</b> ≤ f=75+10=<b>85</b> ≤ 5·25=<b>125</b>. 성립 ✓. n이 커질수록 여유롭게 끼입니다.',{show:nmax,drawHi:true,drawLo:true,mark:true,check:5});
-      snap([7],'<b>모든 n≥n₀=2 에서 3n² ≤ f(n) ≤ 5n²</b> → f(n)=O(n²) 이고 Ω(n²) → <b>f(n)=Θ(n²)</b>. 저차항 2n은 무시됩니다.',{show:nmax,drawHi:true,drawLo:true,mark:true,done:true});
+      snap([3],'검증 n=2: 3·4=<b>12</b> ≤ f=3·4+4=<b>16</b> ≤ 4·4=<b>16</b>. 끼임 성립 ✓(상한과 딱 맞닿습니다).',{show:nmax,drawHi:true,drawLo:true,mark:true,check:2});
+      snap([3],'검증 n=5: 3·25=<b>75</b> ≤ f=75+10=<b>85</b> ≤ 4·25=<b>100</b>. 성립 ✓. n이 커질수록 여유롭게 끼입니다.',{show:nmax,drawHi:true,drawLo:true,mark:true,check:5});
+      snap([7],'<b>모든 n≥n₀=2 에서 3n² ≤ f(n) ≤ 4n²</b> → f(n)=O(n²) 이고 Ω(n²) → <b>f(n)=Θ(n²)</b>. 저차항 2n은 무시됩니다.',{show:nmax,drawHi:true,drawLo:true,mark:true,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -22287,7 +22925,7 @@
       // plot area
       var x0=W*0.13, x1=W*0.90, y0=H*0.18, y1=H*0.84;
       var nmax=f.nmax;
-      var ymax=5*nmax*nmax; // c2*g(nmax)=5*100=500
+      var ymax=f.c2*nmax*nmax; // c2*g(nmax)
       function PX(n){ return x0+(x1-x0)*n/nmax; }
       function PY(val){ return y1-(y1-y0)*val/ymax; }
       // axes
@@ -22295,7 +22933,7 @@
       ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x0,y1); ctx.lineTo(x1,y1); ctx.stroke();
       ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='center';
       for(var n=0;n<=nmax;n+=2){ ctx.fillText(''+n, PX(n), y1+15); }
-      ctx.textAlign='left'; ctx.fillText('값', x0-4, y0-6); ctx.textAlign='center'; ctx.fillText('n', x1, y1+15);
+      ctx.textAlign='left'; ctx.fillText('값', x0-4, y0-6); ctx.textAlign='center'; ctx.fillText('n', x1+18, y1+15);
       // n0 vertical threshold
       if(f.mark){ var nx=PX(f.n0);
         ctx.strokeStyle='rgba(255,178,122,0.6)'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
@@ -22321,16 +22959,19 @@
         var cx=PX(p.n);
         ctx.strokeStyle='#dfeefb'; ctx.lineWidth=1; ctx.setLineDash([2,3]);
         ctx.beginPath(); ctx.moveTo(cx,PY(p.lo)); ctx.lineTo(cx,PY(p.hi)); ctx.stroke(); ctx.setLineDash([]);
-        [['lo',p.lo,'#8fe3b5'],['f',p.f,'#ffb27a'],['hi',p.hi,'#7ab8ff']].forEach(function(it){
+        var its=[['lo',p.lo,'#8fe3b5'],['f',p.f,'#ffb27a'],['hi',p.hi,'#7ab8ff']];
+        var ordr=[0,1,2].sort(function(u,w){ return PY(its[w][1])-PY(its[u][1]); }), lyv=[], lastY=1e9;   // 값이 가까우면 글자 위치를 위쪽으로 14px 이상 벌린다(축 아래로 안 내려가게)
+        ordr.forEach(function(ix){ var yv=PY(its[ix][1]); if(yv>lastY-14) yv=lastY-14; lyv[ix]=yv; lastY=yv; });
+        its.forEach(function(it,ix){
           ctx.fillStyle=it[2]; ctx.beginPath(); ctx.arc(cx,PY(it[1]),5,0,7); ctx.fill();
           ctx.fillStyle=it[2]; ctx.font='600 13px monospace'; ctx.textAlign='left'; ctx.textBaseline='middle';
-          ctx.fillText(' '+it[1], cx+6, PY(it[1])); ctx.textBaseline='alphabetic';
+          ctx.fillText(' '+it[1], cx+8, lyv[ix]); ctx.textBaseline='alphabetic';
         });
       }
       // legend
       ctx.textAlign='left'; ctx.font='600 12px sans-serif';
       var ly=H*0.92;
-      ctx.fillStyle='#7ab8ff'; ctx.fillText('— — c₂·g(n)=5n² (상한)', x0, ly);
+      ctx.fillStyle='#7ab8ff'; ctx.fillText('— — c₂·g(n)='+f.c2+'n² (상한)', x0, ly);
       ctx.fillStyle='#ffb27a'; ctx.fillText('— f(n)=3n²+2n', x0+W*0.30, ly);
       ctx.fillStyle='#8fe3b5'; ctx.fillText('— — c₁·g(n)=3n² (하한)', x0+W*0.55, ly);
       // verdict
@@ -22347,8 +22988,10 @@
       '             = c·n·lg(n/2) + n',
       '             = c·n·(lg n − 1) + n',
       '             = c·n·lg n − c·n + n',
-      'STEP4 닫기:   −c·n + n ≤ 0  ⇔  c ≥ 1',
-      '             ∴ T(n) ≤ c·n·lg n   (c≥1, 기저도 흡수)'
+      'STEP4 닫기:   −c·n + n ≤ 0  ⇔  c ≥ 1     (귀납 단계가 요구하는 c)',
+      'STEP5 기저:   n=1 은 c·1·lg 1 = 0 < T(1) = 1 이라 n=2 부터',
+      '             T(2) = 4 ≤ c·2·lg 2 = 2c  ⇔  c ≥ 2',
+      '             ∴ c = max(1, 2) = 2 :  T(n) ≤ 2·n·lg n = O(n lg n)'
     ],
     build:function(V){
       var st=[];
@@ -22358,13 +23001,13 @@
       snap(0,'점화식 <b>T(n)=2T(n/2)+n</b> 의 해를 <b>O(n lg n)</b> 이라 증명합니다. (lg n = log₂ n)',{
         guess:false, hyp:false,
         expr:E([['',true]]), goal:false, c:null, prove:'준비'});
-      snap(1,'<b>① 추측</b>: 답의 꼴을 <b>T(n) ≤ c·n·lg n</b> 으로 가정합니다. 상수 c>0는 끝에서 정합니다.',{
+      snap(1,'<b>1) 추측</b>: 답의 꼴을 <b>T(n) ≤ c·n·lg n</b> 으로 가정합니다. 상수 c>0는 끝에서 정합니다.',{
         guess:true, hyp:false,
         expr:E([['T(n) ≤ c·n·lg n',true,true]]), goal:true, c:null, prove:'추측'});
-      snap(2,'<b>② 귀납 가정</b>: n보다 작은 값, 특히 <b>n/2</b>에 대해 <b>T(n/2) ≤ c·(n/2)·lg(n/2)</b> 가 성립한다고 가정합니다.',{
+      snap(2,'<b>2) 귀납 가정</b>: n보다 작은 값, 특히 <b>n/2</b>에 대해 <b>T(n/2) ≤ c·(n/2)·lg(n/2)</b> 가 성립한다고 가정합니다.',{
         guess:true, hyp:true,
         expr:E([['T(n/2) ≤ c·(n/2)·lg(n/2)',true,true]]), goal:true, c:null, prove:'귀납가정'});
-      snap(3,'<b>③ 대입</b>: 점화식의 T(n/2) 자리에 가정을 넣습니다. <b>T(n) ≤ 2·[c·(n/2)·lg(n/2)] + n</b>.',{
+      snap(3,'<b>3) 대입</b>: 점화식의 T(n/2) 자리에 가정을 넣습니다. <b>T(n) ≤ 2·[c·(n/2)·lg(n/2)] + n</b>.',{
         guess:true, hyp:true,
         expr:E([['T(n) ≤ 2·[c·(n/2)·lg(n/2)] + n',true,true]]), goal:true, c:null, prove:'대입'});
       snap(4,'2와 (n/2)가 약분되어 <b>c·n·lg(n/2) + n</b>. 계수가 정리됩니다.',{
@@ -22376,17 +23019,27 @@
       snap(6,'괄호를 풀면 <b>c·n·lg n − c·n + n</b>. 목표항 c·n·lg n 과 <b>잉여항 (−c·n + n)</b> 으로 갈립니다.',{
         guess:true, hyp:true,
         expr:E([['= c·n·lg n',true,false],['  − c·n + n',true,true]]), goal:true, c:null, prove:'분리'});
-      snap(7,'<b>④ 닫기</b>: 이 식이 c·n·lg n 이하가 되려면 <b>잉여항 −c·n + n ≤ 0</b>, 즉 <b>c ≥ 1</b> 이면 충분합니다.',{
+      snap(7,'<b>4) 닫기</b>: 이 식이 c·n·lg n 이하가 되려면 <b>잉여항 −c·n + n ≤ 0</b>, 즉 <b>c ≥ 1</b> 이면 귀납 단계는 닫힙니다. 아직 "시작점"이 남았습니다. 귀납은 더 작은 값에서 성립해야 쓸 수 있기 때문입니다.',{
         guess:true, hyp:true,
         expr:E([['c·n·lg n',true,false],['  − c·n + n  ≤ 0',true,true]]), goal:true, c:1, prove:'c≥1'});
-      snap(8,'<b>증명 완료!</b> c≥1 (기저 작은 n도 c를 크게 잡아 흡수) → <b>T(n) ≤ c·n·lg n = O(n lg n)</b>. 귀납이 깔끔히 닫혔습니다.',{
+      // 5) 기저: T(1)=1 에서 출발해 점화식으로 실제 값을 만들고, 필요한 c 를 계산한다(2의 거듭제곱 n)
+      function TT(n){ return n<=1?1:2*TT(n/2)+n; }
+      var brow=[2,4,8].map(function(n){ var lg=Math.round(Math.log(n)/Math.LN2), b=n*lg, T=TT(n); return {n:n,lg:lg,b:b,T:T,need:T/b}; });
+      var cfin=1; brow.forEach(function(r){ if(r.need>cfin) cfin=Math.ceil(r.need-1e-9); });
+      var base0={guess:true,hyp:true,expr:E([['T(n) ≤ c·n·lg n',true,false]]),goal:true,c:null,prove:'기저'};
+      function bsnap(line,cap,rows,n1,cf){ var o={}; for(var k in base0) o[k]=base0[k];
+        o.base=rows; o.showN1=!!n1; o.cfin=cf||null; snap(line,cap,o); }
+      bsnap([8],'<b>5) 기저</b>: 귀납은 "더 작은 값에서 성립하면 지금 값에서 성립"이라 출발점이 따로 필요합니다. 그런데 T(1)=1 이고 c·1·lg 1 = 0 이라 <b>n=1 에서는 추측이 거짓</b>입니다(1 ≤ 0 불가). 그래서 n=2 는 귀납이 아니라 <b>직접 계산</b>으로 확인합니다.',[],true);
+      bsnap([8,9],'<b>n=2</b>: T(2)=2·T(1)+2 = <b>'+brow[0].T+'</b>. 추측 c·2·lg 2 = '+brow[0].b+'c 이상이어야 하므로 <b>c ≥ '+brow[0].need.toFixed(2)+'</b>. 귀납 단계가 요구한 c ≥ 1 보다 큽니다.',brow.slice(0,1),true);
+      bsnap([9],'<b>n=4, 8</b> 도 같은 식으로 확인합니다: T(4)='+brow[1].T+', T(8)='+brow[2].T+'. 필요한 c 는 '+brow[1].need.toFixed(2)+', '+brow[2].need.toFixed(2)+' 로 줄어들어, <b>가장 까다로운 곳은 n=2</b> 입니다.',brow,true);
+      snap(10,'<b>증명 완료!</b> 귀납 단계는 c ≥ 1, 기저는 c ≥ '+cfin+' → <b>c = '+cfin+'</b>. 그러면 2의 거듭제곱인 모든 n ≥ 2 에서 <b>T(n) ≤ '+cfin+'·n·lg n = O(n lg n)</b>. (c=1 이면 n=2 에서 4 ≤ 2 가 거짓이라 증명이 무너집니다.)',{
         guess:true, hyp:true,
-        expr:E([['T(n) ≤ c·n·lg n',true,false]]), goal:true, c:1, prove:'완료'});
+        expr:E([['T(n) ≤ '+cfin+'·n·lg n',true,false]]), goal:true, c:null, prove:'완료', base:brow, showN1:true, cfin:cfin});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
       ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
-      ctx.fillText('치환법 = 추측 → 귀납 대입 → 상수 c로 닫기', W/2, H*0.085);
+      ctx.fillText('치환법 = 추측 → 귀납 대입 → 상수 c와 기저로 닫기', W/2, H*0.085);
       // 점화식 박스 (상단)
       var bx=W*0.5-130, by=H*0.135, bw=260, bh=34;
       ctx.fillStyle='rgba(122,184,255,0.10)'; ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=1.5;
@@ -22401,7 +23054,8 @@
         ctx.fillText('목표(추측):  T(n) ≤ c·n·lg n', W/2, gy);
       }
       // 4단계 진행 배지(좌측 수직)
-      var steps=[['① 추측',f.guess],['② 귀납가정',f.hyp],['③ 대입',f.prove==='대입'||f.prove==='정리'||f.prove==='로그전개'||f.prove==='분리'||f.prove==='c≥1'||f.prove==='완료'],['④ 닫기',f.prove==='c≥1'||f.prove==='완료']];
+      var inBase=!!f.base||f.prove==='기저'||f.prove==='완료';
+      var steps=[['1) 추측',f.guess],['2) 귀납가정',f.hyp],['3) 대입',f.prove==='대입'||f.prove==='정리'||f.prove==='로그전개'||f.prove==='분리'||f.prove==='c≥1'||inBase],['4) 닫기',f.prove==='c≥1'||inBase],['5) 기저',inBase]];
       var sx=W*0.10, sy=H*0.34;
       for(var i=0;i<steps.length;i++){ var on=steps[i][1];
         ctx.fillStyle=on?'#8fe3b5':'#56555f'; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
@@ -22417,7 +23071,15 @@
         ctx.fillText(e.t, W/2, ey+j*lh);
       }
       // 닫기 시각화: 잉여항 막대
-      if(f.c!=null){
+      if(f.base){
+        var by0=H*0.64, bl=Math.max(19,H*0.05);
+        ctx.textAlign='center'; ctx.font='600 13px monospace'; var bi=0;
+        if(f.showN1){ ctx.fillStyle='#f4a0c0'; ctx.fillText('n=1:  c·1·lg 1 = 0  <  T(1) = 1   → 추측이 거짓, n=2 부터', W/2, by0+bl*bi); bi++; }
+        f.base.forEach(function(r){ ctx.fillStyle='#dfeefb';
+          ctx.fillText('n='+r.n+':  T('+r.n+') = '+r.T+'  ≤  c·'+r.n+'·lg '+r.n+' = '+r.b+'c   →  c ≥ '+r.need.toFixed(2), W/2, by0+bl*bi); bi++; });
+        if(f.cfin){ ctx.fillStyle='#8fe3b5'; ctx.font='600 14px sans-serif';
+          ctx.fillText('귀납 c ≥ 1,  기저 c ≥ '+f.cfin+'   →   c = '+f.cfin, W/2, by0+bl*bi); }
+      } else if(f.c!=null){
         var cy=H*0.70;
         ctx.fillStyle='#dfeefb'; ctx.font='600 14px sans-serif'; ctx.textAlign='center';
         ctx.fillText('잉여항  −c·n + n  ≤ 0   ⇔   c ≥ 1', W/2, cy);
@@ -22450,13 +23112,14 @@
       '   ⋮   (매 층 노드 2배, 비용 절반)',
       '층 k:  2^k 개 × (n/2^k)                합 = n',
       '잎까지 높이 = lg n  →  층 수 = lg n + 1',
-      'TOTAL = (층 합 n) × (층 수 lg n) = n·lg n',
-      '∴ T(n) = Θ(n lg n)'
+      'TOTAL = (층 합 n) × (층 수 lg n + 1) = n·lg n + n',
+      '∴ 가장 큰 항 n·lg n  →  T(n) = Θ(n lg n)'
     ],
     build:function(V){
       var n=8;                 // 작은 예: n=8 → 높이 lg8 = 3
+      var lgn=Math.round(Math.log(n)/Math.LN2), layers=lgn+1, total=n*layers;   // 층 수·총합은 여기서 계산
       var st=[];
-      function snap(line,cap,extra){ var f={line:line,cap:cap,n:n}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
+      function snap(line,cap,extra){ var f={line:line,cap:cap,n:n,lgn:lgn}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
       // 트리 노드: level L 에 2^L개, 각 비용 n/2^L. 좌표는 draw에서 계산.
       // reveal: 현재까지 펼친 최대 층, sumRevealed: 층합 누적 더한 층들
       snap(1,'점화식 <b>T(n)=2T(n/2)+n</b> 을 트리로 펼칩니다. <b>루트(층0)</b>는 자신이 직접 쓰는 비용 <b>n=8</b>.',{
@@ -22475,8 +23138,8 @@
         maxL:3, levelSum:[8,8,8,8], summed:[0,1,2,3], total:null});
       snap([6],'크기가 매 층 절반이라 잎까지 <b>높이 = lg n = lg 8 = 3</b> → <b>층 수 = lg n + 1 = 4</b>.',{
         maxL:3, levelSum:[8,8,8,8], summed:[0,1,2,3], total:null, showH:true});
-      snap([7,8],'<b>세로로 합산</b>: (층 합 n) × (층 수 lg n) = <b>8 × 3 = 24</b> 의 차수 = <b>Θ(n lg n)</b>.',{
-        maxL:3, levelSum:[8,8,8,8], summed:[0,1,2,3], total:24, showH:true});
+      snap([7,8],'<b>세로로 합산</b>: (층 합 n='+n+') × (층 수 lg n + 1 = '+layers+') = <b>'+total+'</b>. 이것은 n·lg n + n = '+n*lgn+' + '+n+' 입니다(맨 아래 잎 층의 '+n+' 이 덧붙음). n 이 커지면 가장 큰 항은 n·lg n 이므로 <b>Θ(n lg n)</b>.',{
+        maxL:3, levelSum:[8,8,8,8], summed:[0,1,2,3], total:total, layers:layers, showH:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -22495,7 +23158,7 @@
             ctx.strokeStyle='rgba(255,255,255,0.20)'; ctx.beginPath(); ctx.moveTo(px,py+12); ctx.lineTo(cx,cy-12); ctx.stroke(); });
         } }
       // 노드
-      for(L=0; L<=f.maxL; L++){ var cnt2=Math.pow(2,L), cost=8/Math.pow(2,L), isLeaf=(L===3);
+      for(L=0; L<=f.maxL; L++){ var cnt2=Math.pow(2,L), cost=f.n/Math.pow(2,L), isLeaf=(L===f.lgn);
         for(var k=0;k<cnt2;k++){ var nx=nodeX(L,k), ny=nodeY(L), r=Math.max(10, 17-L*1.2);
           var col=isLeaf?'#8fe3b5':'#7ab8ff';
           ctx.fillStyle=isLeaf?'rgba(143,227,181,0.20)':'rgba(122,184,255,0.16)'; ctx.strokeStyle=col; ctx.lineWidth=2;
@@ -22508,7 +23171,7 @@
         ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
         ctx.fillStyle=sumOn?'#ffb27a':'#56555f';
         var nodes=Math.pow(2,L);
-        ctx.fillText(nodes+'×'+(8/nodes)+' = '+(sumOn?'8 = n':'?'), x1+W*0.02, nodeY(L));
+        ctx.fillText(nodes+'×'+(f.n/nodes)+' = '+(sumOn?f.n+' = n':'?'), x1+W*0.02, nodeY(L));
         ctx.textBaseline='alphabetic';
       }
       // 높이 화살표
@@ -22519,71 +23182,98 @@
         ctx.beginPath(); ctx.moveTo(ax,nodeY(0)); ctx.lineTo(ax-4,nodeY(0)+8); ctx.moveTo(ax,nodeY(0)); ctx.lineTo(ax+4,nodeY(0)+8); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(ax,nodeY(3)); ctx.lineTo(ax-4,nodeY(3)-8); ctx.moveTo(ax,nodeY(3)); ctx.lineTo(ax+4,nodeY(3)-8); ctx.stroke();
         ctx.save(); ctx.translate(ax-12, (nodeY(0)+nodeY(3))/2); ctx.rotate(-Math.PI/2);
-        ctx.fillStyle='#f4a0c0'; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.fillText('높이 = lg n = 3', 0,0); ctx.restore();
+        ctx.fillStyle='#f4a0c0'; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.fillText('높이 = lg n = '+f.lgn, 0,0); ctx.restore();
       }
       // 합산 패널 (하단)
       var py2=H*0.90;
       ctx.textAlign='center';
       if(f.total!=null){
         ctx.fillStyle='#8fe3b5'; ctx.font='600 16px sans-serif';
-        ctx.fillText('TOTAL = (층 합 n=8) × (층 수 lg n=3) = 24  →  Θ(n lg n)', W/2, py2);
+        ctx.fillText('TOTAL = (층 합 n='+f.n+') × (층 수 '+f.layers+') = '+f.total+' = n·lg n + n  →  Θ(n lg n)', W/2, py2);
       } else {
         var cntS=f.summed.length;
         ctx.fillStyle='#ffb27a'; ctx.font='600 14px sans-serif';
-        ctx.fillText('층 합이 모두 n=8 인지 확인 중...  ('+cntS+' / 4 층 합산)', W/2, py2);
+        ctx.fillText('층 합이 모두 n='+f.n+' 인지 확인 중...  ('+cntS+' / '+(f.lgn+1)+' 층 합산)', W/2, py2);
       } }
   },
 
   { id:'algo_br_akrabazzi', branchOf:'algo8_03',
     code:[
       '// 아크라-바지: 불균등 분할 점화식의 마스터 정리',
-      '// 예  T(n) = T(n/3) + T(2n/3) + Θ(n)',
-      '//     a1=1,b1=1/3   a2=1,b2=2/3   f(n)=n',
-      'STEP1  임계지수 p:   Σ aᵢ·bᵢ^p = 1',
+      '// 예 1  T(n) = T(n/3) + T(2n/3) + Θ(n)',
+      '//        조각 2개: (개수 1, 크기 n/3)  (개수 1, 크기 2n/3)   f(n)=n',
+      'STEP1  임계지수 p:   Σ (개수)·(비율)^p = 1',
       '       (1/3)^p + (2/3)^p = 1   →   p = 1',
       'STEP2  적분:  ∫₁ⁿ f(u)/u^(p+1) du',
       '       = ∫₁ⁿ u/u² du = ∫₁ⁿ (1/u) du = ln n',
       'STEP3  T(n) = Θ( n^p · (1 + 적분) )',
-      '       = Θ( n·(1+ln n) ) = Θ(n log n)'
+      '       = Θ( n·(1+ln n) ) = Θ(n log n)',
+      '// 예 2  T(n) = T(n/5) + T(7n/10) + Θ(n)',
+      'STEP1  (1/5)^p + (7/10)^p = 1   →   이분 탐색으로 p ≈ 0.84',
+      'STEP2  p < 1 이므로  ∫₁ⁿ u/u^(p+1) du = ∫₁ⁿ u^(−p) du ≈ n^(1−p)/(1−p)',
+      'STEP3  Θ( n^p · n^(1−p) ) = Θ(n)      // 맨 위 비용 f(n)=n 이 지배'
     ],
     build:function(V){
-      // g(p) = (1/3)^p + (2/3)^p, 단조감소. p=0 → 2, p=1 → 1.
-      function g(p){ return Math.pow(1/3,p)+Math.pow(2/3,p); }
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap([1,2],'점화식 <b>T(n)=T(n/3)+T(2n/3)+Θ(n)</b>. 조각 크기가 <b>n/3과 2n/3로 달라</b> 마스터 정리를 직접 못 씁니다.',{
-        phase:'intro', p:null, gp:null, integ:false, result:null});
-      snap(3,'<b>① 임계지수 p</b>: 방정식 <b>(1/3)^p + (2/3)^p = 1</b> 의 (유일한) 해를 찾습니다. 좌변은 p가 커지면 단조 감소합니다.',{
-        phase:'search', p:0, gp:g(0), integ:false, result:null});
-      // p 탐색 애니메이션 (이분 느낌으로 몇 점)
+      // 조각 목록: [개수 a, 크기 비율 b].  g(p) = Σ a·b^p  (p 가 커지면 단조 감소)
+      var EX1={bs:[[1,1/3],[1,2/3]],glabel:'g(p)=(1/3)^p+(2/3)^p',rec:'T(n)=T(n/3)+T(2n/3)+Θ(n)'};
+      var EX2={bs:[[1,1/5],[1,7/10]],glabel:'g(p)=(1/5)^p+(7/10)^p',rec:'T(n)=T(n/5)+T(7n/10)+Θ(n)'};
+      function gf(ex,p){ var s=0; ex.bs.forEach(function(t){ s+=t[0]*Math.pow(t[1],p); }); return s; }
+      function fr(ex,o){ var r={bs:ex.bs,glabel:ex.glabel,rec:ex.rec}; for(var k in o) r[k]=o[k]; return r; }
+      // ── 예 1: p=1 이 딱 떨어지는 경우 ──
+      snap([1,2],'점화식 <b>T(n)=T(n/3)+T(2n/3)+Θ(n)</b>. 조각 크기가 <b>n/3과 2n/3로 달라</b> 마스터 정리를 직접 못 씁니다.',
+        fr(EX1,{phase:'intro', p:null, gp:null, integ:false, result:null}));
+      snap(3,'<b>1) 임계지수 p</b>: 조각마다 (개수)×(크기 비율)^p 를 더해 <b>(1/3)^p + (2/3)^p = 1</b> 이 되는 p 를 찾습니다. 좌변을 g(p) 라 하면 p 가 커질 때 줄어듭니다. p 를 올려 가며 g(p) 가 1 이 되는 곳을 찾습니다.',
+        fr(EX1,{phase:'search', p:0, gp:gf(EX1,0), integ:false, result:null}));
       var probes=[0,0.3,0.6,0.8,1.0];
-      for(var i=0;i<probes.length;i++){ var pv=probes[i], gv=g(pv);
+      for(var i=0;i<probes.length;i++){ var pv=probes[i], gv=gf(EX1,pv);
         var msg = (Math.abs(gv-1)<1e-9) ? 'p = <b>'+pv+'</b> → (1/3)¹+(2/3)¹ = 1/3+2/3 = <b>1</b>. 정확히 1! → <b>p = 1</b>.'
                   : 'p = '+pv+' → (1/3)^'+pv+'+(2/3)^'+pv+' = <b>'+gv.toFixed(3)+'</b> '+(gv>1?'(아직 1보다 큼, p↑)':'(1보다 작음, p↓)');
-        snap(4,msg,{phase:(Math.abs(gv-1)<1e-9?'found':'search'), p:pv, gp:gv, integ:false, result:null});
+        snap(4,msg,fr(EX1,{phase:(Math.abs(gv-1)<1e-9?'found':'search'), p:pv, gp:gv, integ:false, result:null}));
       }
-      snap([5,6],'<b>② 적분</b>: p=1을 공식에 넣습니다. ∫₁ⁿ f(u)/u^(p+1) du = ∫₁ⁿ u/u² du = ∫₁ⁿ (1/u) du = <b>ln n</b>.',{
-        phase:'integ', p:1, gp:1, integ:true, result:null});
-      snap([7,8],'<b>③ 결합</b>: T(n) = Θ(n^p·(1+적분)) = Θ(n¹·(1+ln n)) = <b>Θ(n log n)</b>.',{
-        phase:'done', p:1, gp:1, integ:true, result:'Θ(n log n)'});
-      snap([3,7],'직관: <b>n^p</b>는 분할 트리의 <b>잎 비용 차수</b>, <b>적분</b>은 내부 층에서 f가 쌓는 양. 마스터 정리는 모든 bᵢ=1/b 인 특수 경우(p=log_b a)일 뿐입니다.',{
-        phase:'done', p:1, gp:1, integ:true, result:'Θ(n log n)'});
+      snap([5,6],'<b>2) 적분</b>: p=1을 공식에 넣습니다. ∫₁ⁿ f(u)/u^(p+1) du = ∫₁ⁿ u/u² du = ∫₁ⁿ (1/u) du = <b>ln n</b>.',
+        fr(EX1,{phase:'integ', p:1, gp:1, integ:true, result:null, intL:['∫₁ⁿ u/u² du','= ∫₁ⁿ 1/u du','= ln n']}));
+      snap([7,8],'<b>3) 결합</b>: T(n) = Θ(n^p·(1+적분)) = Θ(n¹·(1+ln n)) = <b>Θ(n log n)</b>.',
+        fr(EX1,{phase:'done', p:1, gp:1, integ:true, result:'Θ(n log n)', resTop:'T(n)=Θ(n·(1+ln n))', intL:['∫₁ⁿ u/u² du','= ∫₁ⁿ 1/u du','= ln n']}));
+      snap([3,7],'직관: <b>n^p</b>는 분할 트리의 <b>잎 비용 차수</b>, <b>적분</b>은 내부 층에서 f가 쌓는 양. 마스터 정리는 모든 조각의 크기 비율이 1/b 로 같은 특수 경우(p=log_b a)일 뿐입니다.',
+        fr(EX1,{phase:'done', p:1, gp:1, integ:true, result:'Θ(n log n)', resTop:'T(n)=Θ(n·(1+ln n))', intL:['∫₁ⁿ u/u² du','= ∫₁ⁿ 1/u du','= ln n']}));
+      // ── 예 2: p 가 딱 떨어지지 않아 이분 탐색으로 푸는 경우 ──
+      snap(9,'<b>두 번째 예</b> T(n)=T(n/5)+T(7n/10)+Θ(n). 조각 크기의 합이 0.9n 으로 n 보다 작습니다. 이번에는 p=1 이 딱 떨어지지 않아 <b>p 를 수치로 풀어</b> 봅니다.',
+        fr(EX2,{phase:'intro', p:null, gp:null, integ:false, result:null}));
+      snap(10,'g(0) = 1+1 = <b>'+gf(EX2,0).toFixed(3)+'</b> (1보다 큼).',fr(EX2,{phase:'search', p:0, gp:gf(EX2,0), integ:false, result:null}));
+      snap(10,'g(1) = 1/5+7/10 = <b>'+gf(EX2,1).toFixed(3)+'</b> (1보다 작음). g 는 줄어드는 함수이니 해 p 는 <b>0 과 1 사이</b>에 있습니다. 구간을 절반씩 줄이는 <b>이분 탐색</b>으로 찾습니다.',fr(EX2,{phase:'search', p:1, gp:gf(EX2,1), integ:false, result:null}));
+      var lo=0, hi=1;
+      for(var it=0; it<5; it++){ var mid=(lo+hi)/2, gm=gf(EX2,mid);
+        snap(10,'가운데 p = '+mid+' → g = <b>'+gm.toFixed(3)+'</b> '+(gm>1?'(1보다 큼 → 해는 더 오른쪽)':'(1보다 작음 → 해는 더 왼쪽)')+'. 구간 ['+(gm>1?mid:lo)+', '+(gm>1?hi:mid)+'].',
+          fr(EX2,{phase:'search', p:mid, gp:gm, integ:false, result:null}));
+        if(gm>1) lo=mid; else hi=mid; }
+      for(it=0; it<40; it++){ var m2=(lo+hi)/2; if(gf(EX2,m2)>1) lo=m2; else hi=m2; }
+      var pfin=(lo+hi)/2, qf=1-pfin;
+      snap(10,'더 줄여 가면 <b>p ≈ '+pfin.toFixed(3)+'</b> 에서 g(p) = '+gf(EX2,pfin).toFixed(3)+'. 즉 <b>p ≈ '+pfin.toFixed(2)+' (1보다 작음)</b>.',
+        fr(EX2,{phase:'found', p:pfin, gp:gf(EX2,pfin), integ:false, result:null}));
+      var intL2=['∫₁ⁿ u/u^'+(1+pfin).toFixed(2)+' du','= ∫₁ⁿ u^(−'+pfin.toFixed(2)+') du','= (n^'+qf.toFixed(2)+' − 1)/'+qf.toFixed(2)];
+      snap(11,'<b>2) 적분</b>: p<1 이므로 ∫₁ⁿ u^(−p) du = (n^(1−p) − 1)/(1−p) ≈ <b>n^'+qf.toFixed(2)+'/'+qf.toFixed(2)+'</b>. 이번에는 ln n 이 아니라 거듭제곱으로 자랍니다.',
+        fr(EX2,{phase:'integ', p:pfin, gp:gf(EX2,pfin), integ:true, result:null, intL:intL2}));
+      snap(12,'<b>3) 결합</b>: Θ(n^p·(1+n^(1−p))) = Θ(n^p·n^(1−p)) = <b>Θ(n)</b>. p<1 이면 잎 비용 n^p 보다 맨 위의 비용 f(n)=n 이 더 커서 <b>맨 위가 전체를 지배</b>합니다. 선형 시간 선택(중앙값의 중앙값)이 O(n)인 이유입니다.',
+        fr(EX2,{phase:'done', p:pfin, gp:gf(EX2,pfin), integ:true, result:'Θ(n)', resTop:'T(n)=Θ(n^p·n^(1−p))', intL:intL2}));
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       ctx.textAlign='center'; ctx.textBaseline='alphabetic';
       ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
-      ctx.fillText('아크라-바지: 임계지수 p (Σaᵢbᵢ^p=1) + 적분', W/2, H*0.075);
+      ctx.fillText('아크라-바지: 임계지수 p (Σ a·b^p = 1) + 적분', W/2, H*0.075);
       // 점화식 박스
       var bx=W*0.5-150, by=H*0.13, bw=300, bh=32;
       ctx.fillStyle='rgba(122,184,255,0.10)'; ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=1.5;
       if(ctx.roundRect){ctx.beginPath();ctx.roundRect(bx,by,bw,bh,8);ctx.fill();ctx.stroke();}else{ctx.fillRect(bx,by,bw,bh);ctx.strokeRect(bx,by,bw,bh);}
       ctx.fillStyle='#dfeefb'; ctx.font='600 15px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText('T(n)=T(n/3)+T(2n/3)+Θ(n)', W/2, by+bh/2); ctx.textBaseline='alphabetic';
-      // 그래프: g(p) = (1/3)^p+(2/3)^p, p in [0,1.5]
+      ctx.fillText(f.rec, W/2, by+bh/2); ctx.textBaseline='alphabetic';
+      // 그래프: g(p) = Σ a·b^p, p in [0,1.5]
       var gx0=W*0.16, gx1=W*0.66, gyTop=H*0.30, gyBot=H*0.66;
       var pMin=0, pMax=1.5, vMin=0.6, vMax=2.05;
       function gx(p){ return gx0 + (gx1-gx0)*(p-pMin)/(pMax-pMin); }
       function gy(v){ return gyBot - (gyBot-gyTop)*(v-vMin)/(vMax-vMin); }
+      function gval(p){ var s=0; for(var q=0;q<f.bs.length;q++) s+=f.bs[q][0]*Math.pow(f.bs[q][1],p); return s; }
       // 축
       ctx.strokeStyle='rgba(255,255,255,0.20)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(gx0,gyBot); ctx.lineTo(gx1,gyBot); ctx.stroke();
@@ -22595,13 +23285,13 @@
       // y=1 기준선
       ctx.strokeStyle='rgba(143,227,181,0.5)'; ctx.setLineDash([5,4]); ctx.lineWidth=1.5;
       ctx.beginPath(); ctx.moveTo(gx0,gy(1)); ctx.lineTo(gx1,gy(1)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle='#8fe3b5'; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('Σ aᵢbᵢ^p = 1 (목표)', gx1-W*0.18, gy(1)-6);
+      ctx.fillStyle='#8fe3b5'; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('Σ a·b^p = 1 (목표)', gx0+8, gy(1)-6);
       // 곡선 g(p)
       ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=2; ctx.beginPath();
-      for(var s=0;s<=60;s++){ var pv2=pMin+(pMax-pMin)*s/60, gv2=Math.pow(1/3,pv2)+Math.pow(2/3,pv2);
+      for(var s=0;s<=60;s++){ var pv2=pMin+(pMax-pMin)*s/60, gv2=gval(pv2);
         var X=gx(pv2), Y=gy(gv2); if(s===0)ctx.moveTo(X,Y); else ctx.lineTo(X,Y); }
       ctx.stroke();
-      ctx.fillStyle='#7ab8ff'; ctx.font='600 12px sans-serif'; ctx.textAlign='left'; ctx.fillText('g(p)=(1/3)^p+(2/3)^p', gx(0.05), gy(1.95));
+      ctx.fillStyle='#7ab8ff'; ctx.font='600 12px sans-serif'; ctx.textAlign='left'; ctx.fillText(f.glabel, gx(0.05), gy(1.95));
       // 현재 탐침 점
       if(f.p!=null && f.gp!=null){
         var found=(f.phase==='found'||f.phase==='integ'||f.phase==='done');
@@ -22612,31 +23302,33 @@
         ctx.beginPath(); ctx.moveTo(X2,gyBot); ctx.lineTo(X2,Y2); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle=col; ctx.beginPath(); ctx.arc(X2,Y2,6,0,7); ctx.fill();
         ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.fillStyle=col;
-        ctx.fillText('g('+f.p+')='+f.gp.toFixed(3), X2, Y2-12);
-        if(found){ ctx.fillStyle='#8fe3b5'; ctx.font='600 14px sans-serif'; ctx.fillText('p = 1 ✓', X2, gyBot+34); }
+        ctx.fillText('g('+(+f.p.toFixed(3))+')='+f.gp.toFixed(3), X2, Y2-12);
+        if(found){ ctx.fillStyle='#8fe3b5'; ctx.font='600 14px sans-serif';
+          ctx.fillText(Math.abs(f.p-1)<1e-9 ? 'p = 1 ✓' : 'p ≈ '+f.p.toFixed(2)+' ✓', X2, gyBot+34); }
       }
       // 우측 패널: 적분 + 결과
       var rx=W*0.70;
       ctx.textAlign='left';
       ctx.fillStyle=f.integ?'#ffb27a':'#56555f'; ctx.font='600 13px sans-serif';
-      ctx.fillText('② 적분', rx, gyTop+6);
+      ctx.fillText('2) 적분', rx, gyTop+6);
+      var il=f.intL||['∫₁ⁿ f(u)/u^(p+1) du','',''];
       ctx.fillStyle=f.integ?'#9bb6d6':'#56555f'; ctx.font='12px monospace';
-      ctx.fillText('∫₁ⁿ u/u² du', rx, gyTop+28);
-      ctx.fillText('= ∫₁ⁿ 1/u du', rx, gyTop+46);
+      ctx.fillText(il[0], rx, gyTop+28);
+      ctx.fillText(il[1], rx, gyTop+46);
       ctx.fillStyle=f.integ?'#8fe3b5':'#56555f'; ctx.font='600 13px monospace';
-      ctx.fillText('= ln n', rx, gyTop+66);
+      ctx.fillText(il[2], rx, gyTop+66);
       // 결과 박스
       if(f.result){
         var ry=H*0.62, rw=W*0.26, rhh=46, rxx=rx-4;
         ctx.fillStyle='rgba(143,227,181,0.14)'; ctx.strokeStyle='#8fe3b5'; ctx.lineWidth=2;
         if(ctx.roundRect){ctx.beginPath();ctx.roundRect(rxx,ry,rw,rhh,8);ctx.fill();ctx.stroke();}else{ctx.fillRect(rxx,ry,rw,rhh);ctx.strokeRect(rxx,ry,rw,rhh);}
         ctx.fillStyle='#8fe3b5'; ctx.font='600 12px sans-serif'; ctx.textAlign='center';
-        ctx.fillText('T(n)=Θ(n·(1+ln n))', rxx+rw/2, ry+19);
+        ctx.fillText(f.resTop||'', rxx+rw/2, ry+19);
         ctx.font='600 16px sans-serif'; ctx.fillText('= '+f.result, rxx+rw/2, ry+38);
       }
       // 단계 배지
       ctx.textAlign='center';
-      var phaseTxt = f.phase==='intro'?'준비':f.phase==='search'?'① p 탐색 중':f.phase==='found'?'① p=1 발견':f.phase==='integ'?'② 적분':'완료';
+      var phaseTxt = f.phase==='intro'?'준비':f.phase==='search'?'1) p 탐색 중':f.phase==='found'?'1) p 발견':f.phase==='integ'?'2) 적분':'완료';
       ctx.fillStyle=(f.phase==='done')?'#8fe3b5':'#ffb27a'; ctx.font='600 13px sans-serif';
       ctx.fillText('▶ '+phaseTxt, W/2, H*0.95); }
   },
@@ -22796,7 +23488,7 @@
     ],
     build:function(V){
       var a=3,b=7,p=17,m=5;
-      var keys=[4,10,2,15,8,21];   // 고정 예시
+      var keys=[4,10,2,15,8,12];   // 고정 예시: 모두 0..p−1 범위(키가 p 이상이면 k 와 k+p 는 a,b 와 무관하게 충돌)
       var slots=[]; for(var z=0;z<m;z++) slots.push([]);
       function H(k){ return {t:(a*k+b)%p, s:((a*k+b)%p)%m}; }
       var st=[], collisions=0;
@@ -22815,7 +23507,21 @@
         slots[r.s].push(k);
         snap(6,'slot = '+r.t+' mod 5 = <b>'+r.s+'</b> → 버킷 '+r.s+'에 넣습니다.'+(collide?' (충돌 — 같은 버킷에 합류)':''),k,r.t,r.s);
       }
-      snap(7,'<b>완료!</b> 6개 키가 5버킷에 고르게 흩어졌습니다(충돌 '+collisions+'건). 두 키 충돌 확률 ≤ 1/m = 1/5이라, 어떤 입력도 기대 버킷 길이 ≤ 1+α → <b>기대 조회 O(1+α)</b>.',null,-1,-1);
+      snap(7,'<b>완료!</b> 6개 키가 5버킷에 나뉘어 들어갔습니다(충돌 '+collisions+'건). 두 키 충돌 확률 ≤ 1/m = 1/5이라, 어떤 입력도 기대 버킷 길이 ≤ 1+α → <b>기대 조회 O(1+α)</b>.',null,-1,-1);
+      // 같은 키에 다른 (a,b)를 쓰면 충돌하는 쌍이 달라진다 — 무작위 선택이 막는 것
+      var a2=5,b2=2, s2=[]; for(var z2=0;z2<m;z2++) s2.push([]);
+      var c2=0; for(var i2=0;i2<keys.length;i2++){ var sl2=((a2*keys[i2]+b2)%p)%m; if(s2[sl2].length) c2++; s2[sl2].push(keys[i2]); }
+      var pairs=function(sl){ var o=[]; sl.forEach(function(g){ if(g.length>1) o.push('{'+g.join(',')+'}'); }); return o.join(' '); };
+      var pairs1=pairs(slots);
+      snap(2,'같은 6개 키에 a=5, b=2 를 쓰면 충돌 쌍이 '+pairs(s2)+' 로 바뀝니다(a=3, b=7 일 땐 '+pairs1+'). 함수를 쓸 때마다 무작위로 고르면, 적이 특정 함수에 맞춰 만든 입력도 소용없습니다.',null,-1,-1);
+      // 숫자로 확인: 고정 함수 h(k)=k mod m 을 노린 키 묶음 {0,5,10,15} 는 전부 한 버킷에 충돌한다.
+      // 같은 키를 모든 (a,b) (a=1..p−1, b=0..p−1)로 돌려 충돌 쌍 수의 평균을 보편 해싱의 기대치 (키 쌍 수)/m 과 견준다.
+      var adv=[0,5,10,15], advPairs=adv.length*(adv.length-1)/2, fixedCol=0, sum=0, cnt=0, mx=0;
+      for(var x1=0;x1<adv.length;x1++) for(var x2=x1+1;x2<adv.length;x2++) if(adv[x1]%m===adv[x2]%m) fixedCol++;
+      for(var aa=1;aa<p;aa++) for(var bb=0;bb<p;bb++){ var cc=0;
+        for(var y1=0;y1<adv.length;y1++) for(var y2=y1+1;y2<adv.length;y2++) if(((aa*adv[y1]+bb)%p)%m===((aa*adv[y2]+bb)%p)%m) cc++;
+        sum+=cc; cnt++; if(cc>mx) mx=cc; }
+      snap(2,'최악 입력 실험: 고정 함수 h(k)=k mod '+m+' 을 노린 키 {'+adv.join(',')+'} 는 전부 같은 버킷에 모여 충돌 쌍이 <b>'+fixedCol+'</b>개(전체 '+advPairs+'쌍)입니다. 같은 키를 가능한 모든 (a,b) '+cnt+'가지로 돌려 평균을 내면 충돌 쌍은 <b>'+(sum/cnt).toFixed(2)+'</b>개로, 보편 해싱의 기대치 '+advPairs+'/'+m+' = '+(advPairs/m).toFixed(2)+' 이하입니다(가장 나쁜 (a,b)도 '+mx+'쌍). 노린 입력이 무작위 함수에서는 흩어집니다.',null,-1,-1);
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,m=f.m;
       // formula box
@@ -22962,9 +23668,10 @@
       '  for v in adj[u]:',
       '    if color[v]==WHITE: 트리 간선; dfs(v)',
       '    elif color[v]==GRAY: 후진 간선   // 사이클!',
-      '    elif d[u]<d[v]: 순방향 간선',
+      '    elif d[u]<d[v]: 전진 간선',
       '    else: 교차 간선',
-      '  color[u]=BLACK; f[u]=++t          // 종료 )'
+      '  color[u]=BLACK; f[u]=++t          // 종료 )',
+      'for u in V: if color[u]==WHITE: dfs(u)   // 모든 정점이 방문될 때까지'
     ],
     build:function(V){
       var NM=['A','B','C','D','E'], n=5;
@@ -22978,7 +23685,7 @@
         adj:adj,color:color.slice(),d:d.slice(),fin:fin.slice(),
         seq:seq.slice(),edges:edges.map(function(e){return e.slice();}),
         cur:-1}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap(0,'방향그래프를 DFS합니다. 발견 시 여는 괄호 (, 종료 시 닫는 괄호 )를 기록해 중첩 구조를 봅니다.',{});
+      snap(7,'방향그래프를 DFS합니다. 아직 WHITE 인 정점이 있으면 거기서 새로 출발하고, 발견 시 여는 괄호 (, 종료 시 닫는 괄호 )를 기록해 중첩 구조를 봅니다.',{});
       function dfs(u){
         color[u]=GRAY; t++; d[u]=t; seq.push({v:u,open:1});
         snap(0,'<b>'+NM[u]+'</b> 발견 — 회색, d['+NM[u]+']='+t+'. 괄호열에 "'+NM[u]+'(" 추가.',{cur:u});
@@ -22992,7 +23699,7 @@
             snap(3,NM[u]+'→'+NM[v]+': '+NM[v]+'가 회색(조상) → <b>후진 간선 = 사이클!</b>',{cur:u});
           } else if(d[u]<d[v]){
             edges.push([u,v,'forward']);
-            snap(4,NM[u]+'→'+NM[v]+': 검정 자손(d['+NM[u]+']&lt;d['+NM[v]+']) → <b>순방향 간선</b>.',{cur:u});
+            snap(4,NM[u]+'→'+NM[v]+': 검정 자손(d['+NM[u]+']&lt;d['+NM[v]+']) → <b>전진 간선</b>.',{cur:u});
           } else {
             edges.push([u,v,'cross']);
             snap(5,NM[u]+'→'+NM[v]+': 검정 비자손 → <b>교차 간선</b>.',{cur:u});
@@ -23002,7 +23709,7 @@
         snap(6,'<b>'+NM[u]+'</b> 종료 — 검정, f['+NM[u]+']='+t+'. 괄호열에 ")'+NM[u]+'" 추가.',{cur:u});
       }
       for(var s2=0;s2<n;s2++){ if(color[s2]===WHITE) dfs(s2); }
-      snap(6,'<b>완료!</b> 괄호열이 항상 올바르게 중첩 = 괄호 정리. 후진 간선(C→A)이 있으니 사이클 존재. [d,f] 구간은 포함 또는 분리뿐.',{});
+      snap(7,'<b>완료!</b> 모든 정점이 검정이 되었고 괄호열이 항상 올바르게 중첩 = 괄호 정리. 후진 간선(C→A)이 있으니 사이클 존재. [d,f] 구간은 포함 또는 분리뿐.',{});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
       var NM=['A','B','C','D','E'];
@@ -23036,7 +23743,7 @@
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.fillText('괄호열 (발견=( , 종료=) ):', x, y-14);
       ctx.fillStyle='#dfeefb'; ctx.font='600 15px monospace'; ctx.fillText(str, x, y+8);
       ctx.textAlign='center'; ctx.font='12px sans-serif'; ctx.fillStyle='#9b99a3';
-      ctx.fillText('초록=트리 분홍=후진(사이클) 파랑=순방향 보라=교차  ·  노드=이름 d/f', W/2, H*0.93);
+      ctx.fillText('초록=트리 분홍=후진(사이클) 파랑=전진 보라=교차  ·  노드=이름 d/f', W/2, H*0.93);
     }
   },
 
@@ -23063,14 +23770,11 @@
       // 경량간선 e = 최소 가중치 crossing
       var eIdx=crossing[0]; for(var c=0;c<crossing.length;c++) if(RAW[crossing[c]][2]<RAW[eIdx][2]) eIdx=crossing[c];
       var e=RAW[eIdx];
-      // T = e를 일부러 안 쓰는 신장트리(타당). 손수 고른 트리 간선 집합(인덱스).
-      // 트리 간선: AB(0),BC(2),CD? 대신 e를 피하려고 BD(3) 사용. + DE경로. 6정점 5간선 신장트리:
-      // 사용: AB(0)=4, BC(2)=2, BD(3)=6, DF... DF는 D-F(3,5)=9, EF(4,5)=1 → 정점 A B C D F E 연결
-      var Tidx=[0,2,3,7,8]; // AB,BC,BD,DE(idx6? recompute) -- recompute carefully below
-      // recompute Tidx by name to be safe
-      function findE(a,b){ for(var i=0;i<RAW.length;i++){ if((RAW[i][0]===a&&RAW[i][1]===b)||(RAW[i][0]===b&&RAW[i][1]===a)) return i; } return -1; }
-      Tidx=[findE(0,1),findE(1,2),findE(1,3),findE(3,4),findE(4,5)]; // AB,BC,BD,DE,EF -- spanning, avoids the light crossing edge BC? BC not crossing. light edge is min crossing.
-      // 경량간선 e (예: C-D(2,3,5)) 가 T에 없도록 했는지 확인: T edges = AB,BC,BD,DE,EF. e likely C-D or B-D.
+      // T = e 를 쓰지 않는 신장트리 중 가장 가벼운 것(크루스칼에서 e 만 빼고 실행). '가정'에서 가장 유리한 T 입니다.
+      var par0=[0,1,2,3,4,5]; function fd(x){ while(par0[x]!==x){ par0[x]=par0[par0[x]]; x=par0[x]; } return x; }
+      var order=[]; for(var oi=0;oi<RAW.length;oi++){ if(oi!==eIdx) order.push(oi); }
+      order.sort(function(a,b){ return RAW[a][2]-RAW[b][2] || a-b; });
+      var Tidx=[]; for(var oj=0;oj<order.length;oj++){ var ee=RAW[order[oj]], ra=fd(ee[0]), rb=fd(ee[1]); if(ra!==rb){ par0[ra]=rb; Tidx.push(order[oj]); } }
       var wT=0; for(var ti=0;ti<Tidx.length;ti++) wT+=RAW[Tidx[ti]][2];
       // T + e 로 생기는 사이클 찾기: T의 인접리스트에서 e의 두 끝 사이 경로
       var adj=[]; for(var i=0;i<n;i++) adj.push([]);
@@ -23089,12 +23793,13 @@
       snap(0,'정점을 두 집합으로 가릅니다: <b>S={A,B,C}</b>(파랑) 와 <b>V−S={D,E,F}</b>(분홍). 이를 <b>절단</b>이라 합니다.',{});
       snap(1,'절단을 <b>가로지르는 간선</b>(한 끝은 S, 다른 끝은 V−S)을 모두 점선으로 표시.',{showCross:true});
       snap(1,'그중 <b>가장 가벼운 = 경량간선 e = '+NM[e[0]]+'–'+NM[e[1]]+'(w='+e[2]+')</b>. 이 e가 어떤 MST에도 속함을 증명합니다.',{showCross:true,eIdx:eIdx});
-      snap(2,'<b>가정(귀류)</b>: e를 <b>쓰지 않는</b> 신장트리 T(초록, 합='+wT+')가 MST라고 해봅시다.',{tree:Tidx.slice(),eIdx:eIdx});
+      snap(2,'<b>가정(귀류)</b>: e를 <b>쓰지 않는</b> MST 가 있다고 해 봅시다. e 만 빼고 크루스칼을 돌려 얻은, e 를 안 쓰는 신장트리 중 가장 가벼운 <b>T(초록, 합='+wT+')</b>가 그 후보입니다.',{tree:Tidx.slice(),eIdx:eIdx});
       snap(3,'T에 e를 더하면 <b>유일한 사이클</b>이 생깁니다(노랑). 사이클 = T의 '+NM[e[0]]+'→'+NM[e[1]]+' 경로 + e.',{tree:Tidx.slice(),eIdx:eIdx,cyc:cyc.slice()});
       snap(4,'사이클은 절단을 <b>짝수 번</b> 가로지릅니다 → e 말고 또 다른 가로지름 간선 <b>e′ = '+NM[ePrime[0]]+'–'+NM[ePrime[1]]+'(w='+ePrime[2]+')</b> 존재.',{tree:Tidx.slice(),eIdx:eIdx,ePrimeIdx:ePrimeIdx,cyc:cyc.slice()});
       snap(5,'e가 <b>경량</b>이므로 w(e)='+e[2]+' ≤ w(e′)='+ePrime[2]+'. 즉 e′를 e로 바꾸면 가중치가 늘지 않습니다.',{tree:Tidx.slice(),eIdx:eIdx,ePrimeIdx:ePrimeIdx,cyc:cyc.slice()});
       snap(6,"<b>교환:</b> T′ = T − e′ + e. e′를 빼 사이클을 깨면 다시 <b>신장트리</b>가 됩니다.",{tree:Tnew.slice(),eIdx:eIdx,showNew:true});
-      snap(7,"w(T′) = "+wT+" − "+ePrime[2]+" + "+e[2]+" = <b>"+wTnew+"</b> ≤ w(T)="+wT+" → T′도 MST. ∴ <b>e를 포함하는 MST 존재 = e는 안전</b> ∎",{tree:Tnew.slice(),eIdx:eIdx,showNew:true});
+      var dec=(wTnew<wT);
+      snap(7,"w(T′) = "+wT+" − "+ePrime[2]+" + "+e[2]+" = <b>"+wTnew+"</b> "+(dec?"&lt; w(T)="+wT+" → T 보다 가벼운 신장트리가 있으니 <b>T 는 MST 가 아닙니다</b>. e 를 쓰지 않는 MST 는 없고, 따라서 <b>e 는 모든 MST 에 들어갑니다(안전)</b> ∎":"= w(T)="+wT+" → T′도 MST. ∴ <b>e를 포함하는 MST 존재 = e는 안전</b> ∎"),{tree:Tnew.slice(),eIdx:eIdx,showNew:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, W=V.W, H=V.H;
       var NM=['A','B','C','D','E','F'];
@@ -23155,10 +23860,13 @@
   { id:'algo_br_dp_principles', branchOf:'algo7_04',
     code:[
       '// DP 적용 두 조건',
-      'FIB(n):                    // ① 겹치는 부분문제',
+      'FIB(n):                    // 1) 겹치는 부분문제',
       '  if n < 2: return n',
       '  return FIB(n-1) + FIB(n-2)   // 같은 호출 반복',
-      '// ② 최적 부분 구조 (절단-붙이기)',
+      '// 겹침 없애기: 표 채우기(타뷸레이션, 아래→위)',
+      'F[0] = 0;  F[1] = 1',
+      'for i = 2..n:  F[i] = F[i-1] + F[i-2]   // 각 칸 한 번',
+      '// 2) 최적 부분 구조 (절단-붙이기)',
       'shortest s→t = shortest s→v  +  v→t',
       '  if 부분 s→v 가 최단 아니면:',
       '    더 짧은 것으로 잘라-붙여 전체 단축 → 모순',
@@ -23177,44 +23885,46 @@
         {id:5,n:2,d:2,x:0.64,p:2}, {id:6,n:1,d:2,x:0.86,p:2},
         {id:7,n:2,d:3,x:0.10,p:3}, {id:8,n:1,d:3,x:0.24,p:3},
         {id:9,n:1,d:3,x:0.37,p:4}, {id:10,n:0,d:3,x:0.49,p:4},
-        {id:11,n:1,d:3,x:0.58,p:5}, {id:12,n:0,d:3,x:0.70,p:5}
+        {id:11,n:1,d:3,x:0.58,p:5}, {id:12,n:0,d:3,x:0.70,p:5},
+        {id:13,n:1,d:4,x:0.05,p:7}, {id:14,n:0,d:4,x:0.15,p:7}
       ];
+      var cntN={}; T.forEach(function(nd){ cntN[nd.n]=(cntN[nd.n]||0)+1; });
       snap([1,2,3],'<b>겹치는 부분문제</b>를 FIB(5)로 봅니다. 순수 재귀는 같은 호출을 <b>여러 번</b> 다시 풉니다 — 호출 트리를 펼쳐 봅니다.',
         {phase:'A',tree:T,reveal:0,hl:null});
       snap([1,2,3],'FIB(5) → FIB(4) + FIB(3) 으로 갈라집니다. 가지를 끝까지 펼치면 노드 수가 <b>지수적</b>으로 늘어납니다.',
         {phase:'A',tree:T,reveal:3,hl:null});
       snap([1,2,3],'더 펼침: FIB(3)이 벌써 <b>두 번</b> 나타납니다 (id 2와 id 3). 같은 입력인데 따로 다시 계산합니다.',
         {phase:'A',tree:T,reveal:7,hl:[2,3]});
-      snap(3,'완전히 펼친 트리. 같은 값 노드끼리 색을 맞췄습니다: FIB(2)는 <b>3번</b>, FIB(1)은 <b>5번</b> 중복 호출됩니다.',
-        {phase:'A',tree:T,reveal:13,hl:'dup'});
+      snap(3,'완전히 펼친 트리('+T.length+'번 호출). 같은 값 노드끼리 색을 맞췄습니다: FIB(2)는 <b>'+cntN[2]+'번</b>, FIB(1)은 <b>'+cntN[1]+'번</b> 중복 호출됩니다.',
+        {phase:'A',tree:T,reveal:T.length,hl:'dup'});
       snap(3,'서로 <b>다른</b> 부분문제는 FIB(0..5) 단 <b>6개</b>뿐입니다 (다항). 핵심: 다른 부분문제 수가 작아야 메모가 이득입니다.',
-        {phase:'A',tree:T,reveal:13,hl:'dup',countDistinct:true});
+        {phase:'A',tree:T,reveal:T.length,hl:'dup',countDistinct:true});
       // 메모 채우기 (한 번씩) — 실제 피보나치 값
       var fib=[0,1,1,2,3,5];
-      snap(3,'<b>메모이제이션</b>: 각 부분문제를 <b>한 번만</b> 풀어 표에 저장. FIB(0..5)를 상향식으로 채웁니다.',
+      snap(4,'겹침을 없애려면 각 부분문제를 <b>한 번만</b> 풀어 표에 저장합니다. 부른 것만 저장하는 위→아래 방식이 메모이제이션이고, 여기서는 작은 칸부터 채우는 <b>표 채우기(타뷸레이션, 아래→위)</b>로 FIB(0..5)를 채웁니다.',
         {phase:'M',fib:fib,memo:[-1,-1,-1,-1,-1,-1],cur:-1});
       var memo=[-1,-1,-1,-1,-1,-1];
       for(var v=0;v<=5;v++){
         memo[v]=fib[v];
         var how=(v<2)?'기저값':('F('+(v-1)+')+F('+(v-2)+')='+fib[v-1]+'+'+fib[v-2]+'='+fib[v]);
-        snap(3,'F('+v+') = '+how+' → 저장. 각 칸은 딱 한 번 계산됩니다.',
+        snap(v<2?5:6,'F('+v+') = '+how+' → 저장. 각 칸은 딱 한 번 계산됩니다.',
           {phase:'M',fib:fib,memo:memo.slice(),cur:v});
       }
-      snap(3,'지수 재귀가 <b>O(n)</b> 으로! 겹침이 클수록 메모/표의 이득이 큽니다. (분할정복은 부분문제가 안 겹쳐 이득 없음)',
+      snap(6,'지수 재귀가 <b>O(n)</b> 으로! 겹침이 클수록 메모/표의 이득이 큽니다. (분할정복은 부분문제가 안 겹쳐 이득 없음)',
         {phase:'M',fib:fib,memo:memo.slice(),cur:-1,done:true});
       // ===== 파트 B: 최적 부분 구조 (절단-붙이기) =====
       // 최단경로 s→v→t. s→v 후보 두 개: P1=4, P2=7(나쁨). v→t=3.
-      snap([4,5],'<b>최적 부분 구조</b>로 넘어갑니다. 최단경로 s→t 가 s→v 와 v→t 로 쪼개진다고 합시다. <b>부분경로 s→v도 최단</b>일까요?',
+      snap([7,8],'<b>최적 부분 구조</b>로 넘어갑니다. 최단경로 s→t 가 s→v 와 v→t 로 쪼개진다고 합시다. <b>부분경로 s→v도 최단</b>일까요?',
         {phase:'B',svGood:4,svBad:7,vt:3,use:'bad',proved:false});
-      snap([5,6],'가정(귀류): 전체 최단해가 s→v 부분으로 <b>길이 7짜리(빨강)</b>를 쓴다고 합시다. 그러면 전체 = 7 + 3 = <b>10</b>.',
+      snap([8,9],'가정(귀류): 전체 최단해가 s→v 부분으로 <b>길이 7짜리(빨강)</b>를 쓴다고 합시다. 그러면 전체 = 7 + 3 = <b>10</b>.',
         {phase:'B',svGood:4,svBad:7,vt:3,use:'bad',proved:false});
-      snap([7,8],'그런데 s→v 에 <b>길이 4짜리(초록)</b>가 존재합니다. 빨강을 잘라내고 초록을 <b>붙여넣으면</b> 전체 = 4 + 3 = <b>7</b> 로 더 짧아집니다.',
+      snap([10,11],'그런데 s→v 에 <b>길이 4짜리(초록)</b>가 존재합니다. 빨강을 잘라내고 초록을 <b>붙여넣으면</b> 전체 = 4 + 3 = <b>7</b> 로 더 짧아집니다.',
         {phase:'B',svGood:4,svBad:7,vt:3,use:'swap',proved:false});
-      snap(8,'전체가 더 짧아졌으니 \"전체가 최단\"이라는 가정과 <b>모순</b>입니다. 따라서 부분 s→v 가 최단이 아닐 수 없습니다.',
+      snap(11,'전체가 더 짧아졌으니 \"전체가 최단\"이라는 가정과 <b>모순</b>입니다. 따라서 부분 s→v 가 최단이 아닐 수 없습니다.',
         {phase:'B',svGood:4,svBad:7,vt:3,use:'good',proved:false});
-      snap(8,'∴ <b>부분해도 반드시 최적</b> — 이것이 절단-붙이기 논증이며 최적 부분 구조의 증거입니다. (이 성질이 없으면 DP 불가)',
+      snap(11,'∴ <b>부분해도 반드시 최적</b> — 이것이 절단-붙이기 논증이며 최적 부분 구조의 증거입니다. (이 성질이 없으면 DP 불가)',
         {phase:'B',svGood:4,svBad:7,vt:3,use:'good',proved:true});
-      snap(8,'<b>주의</b>: 무가중 <b>최장 단순경로</b>는 부분경로 교체가 정점 재사용을 깨뜨려 이 논증이 실패 → 실제 NP-난해. DP 전에 두 조건을 꼭 확인하세요.',
+      snap(11,'<b>주의</b>: 무가중 <b>최장 단순경로</b>는 부분경로 교체가 정점 재사용을 깨뜨려 이 논증이 실패 → 실제 NP-난해. DP 전에 두 조건을 꼭 확인하세요.',
         {phase:'B',svGood:4,svBad:7,vt:3,use:'good',proved:true,warn:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H;
@@ -23222,7 +23932,7 @@
       // 값별 색 (중복 강조용)
       var palette={0:'#f4a0c0',1:'#ffb27a',2:'#7ab8ff',3:'#8fe3b5',4:'#c9a0f4',5:'#dfeefb'};
       if(f.phase==='A'){
-        ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif'; ctx.fillText('① 겹치는 부분문제 — FIB(5) 호출 트리', W/2, H*0.085);
+        ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif'; ctx.fillText('1) 겹치는 부분문제 — FIB(5) 호출 트리', W/2, H*0.085);
         var T=f.tree, lg=Math.min(58,H*0.16);
         function X(node){ return W*0.10+node.x*W*0.80; }
         function Y(node){ return H*0.20+node.d*lg; }
@@ -23276,7 +23986,7 @@
         return;
       }
       if(f.phase==='B'){
-        ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif'; ctx.fillText('② 최적 부분 구조 — 절단-붙이기 논증', W/2, H*0.085);
+        ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif'; ctx.fillText('2) 최적 부분 구조 — 절단-붙이기 논증', W/2, H*0.085);
         // 노드 s, v, t 위치
         var sX=W*0.16, sY=H*0.55, vX=W*0.56, vY=H*0.55, tX=W*0.88, tY=H*0.55;
         var midUp=H*0.30, midDn=H*0.78;
@@ -23336,27 +24046,41 @@
       '  ∴ a 를 포함하는 최적해 존재 → 그리디 안전'
     ],
     build:function(V){
-      // acts: [start,finish]
-      var acts=[[1,4],[3,5],[0,6],[5,7],[6,10],[8,11]];
-      // O = some optimal selection that does NOT start with the greedy choice (a3[0,6])
-      var O=[2,3,5];        // a3[0,6], a4[5,7], a6[8,11]  (3 activities)
-      var greedy=0;         // a1[1,4] earliest finishing
+      // 활동 선택 장면(algo_br_actsel)과 같은 8개 활동 [시작,끝]
+      var acts=[[1,4],[3,5],[0,6],[5,7],[3,9],[5,9],[6,10],[8,11]];
+      function ok(set){ var s=set.slice().sort(function(p,q){return acts[p][1]-acts[q][1];});
+        for(var i=1;i<s.length;i++) if(acts[s[i]][0]<acts[s[i-1]][1]) return false; return true; }
+      function byEnd(set){ return set.slice().sort(function(p,q){return acts[p][1]-acts[q][1]||p-q;}); }
+      // 그리디 선택: 가장 먼저 끝나는 활동
+      var greedy=0; acts.forEach(function(a,i){ if(a[1]<acts[greedy][1]) greedy=i; });
+      // 최대 크기 실현가능 집합을 전부 세어, 그리디 선택을 포함하지 않는 것 하나를 O 로 고름
+      var best=0, cand=[];
+      for(var m=1;m<(1<<acts.length);m++){ var set=[]; for(var b=0;b<acts.length;b++) if(m>>b&1) set.push(b);
+        if(!ok(set)) continue; if(set.length>best){ best=set.length; cand=[]; } if(set.length===best) cand.push(set); }
+      var O=byEnd(cand.filter(function(s){return s.indexOf(greedy)<0;})[0]);
+      var first=O[0], rest=O.slice(1), swapped=[greedy].concat(rest);
+      function nm(i){ return 'a'+(i+1); } function iv(i){ return nm(i)+'['+acts[i][0]+','+acts[i][1]+']'; }
+      function list(s){ return '{'+byEnd(s).map(nm).join(', ')+'}'; }
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,acts:acts}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap(0,'<b>주장</b>: 활동 선택에서 "가장 먼저 끝나는 활동"을 고르는 그리디는 최적입니다. 교환 논법으로 증명합니다.',{sel:[],hi:[],mode:'intro'});
-      snap([1],'먼저 <b>임의의 최적해 O</b>를 하나 가정합니다. 여기선 <b>{a3, a4, a6}</b> — 서로 안 겹치는 최대(3개) 집합입니다.',{sel:O.slice(),hi:[],mode:'opt'});
-      snap(2,'그리디 선택 <b>a = 가장 먼저 끝나는 활동 = a1[1,4]</b> (끝=4, 모든 활동 중 가장 이름).',{sel:O.slice(),hi:[greedy],mode:'pick'});
-      snap(3,'O의 첫 활동은 <b>a3[0,6]</b> (끝=6). 이것이 a1과 같은가? 다릅니다 → else 분기로 갑니다.',{sel:O.slice(),hi:[2,greedy],mode:'compare'});
-      snap([4,5],'<b>교환 시작</b>: O의 첫 활동 a3를 빼고 그 자리에 그리디 a1을 넣습니다.',{sel:O.slice(),hi:[2,greedy],mode:'preswap',removed:2});
-      snap(6,'핵심: <b>a1.끝=4 ≤ a3.끝=6</b>. a1이 더 일찍 끝나므로 뒤 활동들과 여유가 <b>더 많아</b> 겹칠 수 없습니다.',{sel:[greedy,3,5],hi:[greedy],mode:'swap',removed:2});
-      snap(7,'교환 결과 <b>{a1, a4, a6}</b> — 여전히 실현가능(겹침 없음), 활동 수도 <b>3개로 동일</b>합니다.',{sel:[greedy,3,5],hi:[greedy],mode:'after'});
-      snap(8,'∴ <b>a를 포함하는 최적해가 존재</b>. 즉 그리디 첫 선택은 손해가 아닙니다(안전).',{sel:[greedy,3,5],hi:[greedy],mode:'safe'});
-      snap(8,'이제 a1과 겹치는 a2·a3를 제거한 <b>남은 부분문제</b>에 같은 논법을 적용합니다(귀납).',{sel:[greedy,3,5],hi:[3],mode:'sub'});
-      snap(8,'부분문제의 그리디 선택 = <b>a4[5,7]</b> — 남은 것 중 가장 먼저 끝남. 또 안전합니다.',{sel:[greedy,3,5],hi:[3],mode:'sub2'});
-      snap(8,'반복하면 <b>a6[8,11]</b>까지. 매 단계 그리디가 안전 → <b>그리디 전체가 최적</b>임이 증명됩니다.',{sel:[greedy,3,5],hi:[greedy,3,5],mode:'done'});
+      snap(0,'<b>주장</b>: 활동 선택에서 "가장 먼저 끝나는 활동"을 고르는 그리디는 최적입니다. 앞 장면과 같은 활동 8개로 교환 논법을 따라가며 증명합니다.',{sel:[],hi:[],mode:'intro',msg:'교환 논법: 그리디가 최적임을 증명합니다',mc:'#7ab8ff'});
+      snap([1],'먼저 <b>그리디 선택을 포함하지 않는 최적해 O</b>를 하나 잡습니다. 겹치지 않는 최대 크기('+best+'개) 집합 중에는 <b>'+list(O)+'</b> 가 있습니다(서로 안 겹침을 확인).',{sel:O.slice(),hi:[],mode:'opt',msg:'초록 = 그리디 선택을 뺀 최적해 O 의 활동들',mc:'#8fe3b5'});
+      snap(2,'그리디 선택 <b>a = 가장 먼저 끝나는 활동 = '+iv(greedy)+'</b> (끝='+acts[greedy][1]+', 모든 활동 중 가장 이릅니다).',{sel:O.slice(),hi:[greedy],mode:'pick',msg:'주황 '+nm(greedy)+' = 그리디 선택(가장 먼저 끝남)',mc:'#ffb27a'});
+      snap(3,'O의 첫 활동은 <b>'+iv(first)+'</b> (끝='+acts[first][1]+'). 그리디 선택('+nm(greedy)+')과 O의 첫 활동('+nm(first)+')이 같은가? 다릅니다 → else 분기로 갑니다.',{sel:O.slice(),hi:[first,greedy],mode:'compare',msg:'O의 첫 활동('+nm(first)+') ≠ 그리디('+nm(greedy)+') → 교환 시도',mc:'#ffb27a'});
+      snap([4,5],'<b>교환 시작</b>: O의 첫 활동('+nm(first)+')을 빼고 그 자리에 그리디 선택('+nm(greedy)+')을 넣습니다.',{sel:O.slice(),hi:[first,greedy],mode:'preswap',removed:first,msg:'교환: O에서 '+nm(first)+'(✕)를 빼고 그 자리에 '+nm(greedy)+' 를 넣음',mc:'#f4a0c0'});
+      snap(6,'핵심: <b>'+nm(greedy)+'.끝='+acts[greedy][1]+' ≤ '+nm(first)+'.끝='+acts[first][1]+'</b>. 그리디 선택이 더 일찍 끝나므로 O의 나머지 활동('+rest.map(nm).join(', ')+')의 시작('+rest.map(function(i){return acts[i][0];}).join(', ')+')과 겹칠 수 없습니다.',{sel:swapped.slice(),hi:[greedy],mode:'swap',removed:first,msg:nm(greedy)+'.끝='+acts[greedy][1]+' ≤ '+nm(first)+'.끝='+acts[first][1]+' → 뒤와 안 겹침(안전)',mc:'#f4a0c0'});
+      snap(7,'교환 결과 <b>'+list(swapped)+'</b> — 겹침 검사 '+(ok(swapped)?'통과(실현가능)':'실패')+', 활동 수도 <b>'+swapped.length+'개로 동일</b>합니다.',{sel:swapped.slice(),hi:[greedy],mode:'after',msg:'교환 후 '+list(swapped)+' — 여전히 '+swapped.length+'개, 실현가능',mc:'#8fe3b5'});
+      snap(8,'∴ <b>a를 포함하는 최적해가 존재</b>. 즉 그리디 첫 선택은 손해가 아닙니다(안전).',{sel:swapped.slice(),hi:[greedy],mode:'safe',msg:'∴ a 포함 최적해 존재 → 그리디 첫 선택 안전',mc:'#8fe3b5'});
+      // 귀납: 그리디가 실제로 고르는 순서를 계산
+      var g, last;
+      var order=acts.map(function(a,i){return i;}).sort(function(p,q){return acts[p][1]-acts[q][1]||p-q;});
+      g=[greedy]; last=greedy; order.forEach(function(i){ if(acts[i][0]>=acts[last][1]){ g.push(i); last=i; } });
+      snap(8,'이제 그리디 선택('+nm(greedy)+')과 겹치는 활동을 지운 <b>남은 부분문제</b>에 같은 논법을 적용합니다(귀납).',{sel:swapped.slice(),hi:[g[1]],mode:'sub',msg:'남은 부분문제에 같은 논법 반복(귀납)',mc:'#ffb27a'});
+      snap(8,'부분문제의 그리디 선택 = <b>'+iv(g[1])+'</b> — 남은 것 중 가장 먼저 끝남. 또 안전합니다.',{sel:g.slice(),hi:[g[1]],mode:'sub2',msg:'부분문제 그리디 = '+nm(g[1])+' (또 가장 먼저 끝남)',mc:'#ffb27a'});
+      snap(8,'반복하면 <b>'+list(g)+'</b>까지 — 매 단계 그리디가 안전 → <b>그리디 결과('+g.length+'개)가 최적('+best+'개)</b>임이 증명됩니다.',{sel:g.slice(),hi:g.slice(),mode:'done',msg:'매 단계 안전 → 그리디 전체가 최적',mc:'#8fe3b5'});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,A=f.acts;
-      var T=12, x0=W*0.12, x1=W*0.90, y0=H*0.24, rh=Math.min(40,H*0.085);
+      var T=12, x0=W*0.12, x1=W*0.90, y0=H*0.20, rh=Math.min(38,H*0.068);
       function X(t){ return x0+(x1-x0)*t/T; }
       ctx.textBaseline='alphabetic';
       // time grid
@@ -23371,29 +24095,18 @@
         else { col='#7ab8ff'; fc='rgba(122,184,255,0.10)'; }
         ctx.fillStyle=fc; ctx.strokeStyle=col; ctx.lineWidth=hot?3:2;
         var bx=X(a[0]), bw=X(a[1])-X(a[0]);
-        ctx.fillRect(bx,y,bw,rh-10); ctx.strokeRect(bx,y,bw,rh-10);
+        ctx.fillRect(bx,y,bw,rh-8); ctx.strokeRect(bx,y,bw,rh-8);
         ctx.fillStyle=col; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText('a'+(i+1), bx+bw/2, y+(rh-10)/2);
+        ctx.fillText('a'+(i+1), bx+bw/2, y+(rh-8)/2);
         ctx.textBaseline='alphabetic'; ctx.font='12px sans-serif'; ctx.fillStyle='#9b99a3'; ctx.textAlign='left';
-        ctx.fillText('['+a[0]+','+a[1]+']', X(a[1])+6, y+(rh-10)/2+4);
-        if(rem){ ctx.strokeStyle='#f4a0c0'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(bx,y); ctx.lineTo(bx+bw,y+rh-10); ctx.moveTo(bx+bw,y); ctx.lineTo(bx,y+rh-10); ctx.stroke(); }
+        ctx.fillText('['+a[0]+','+a[1]+']', X(a[1])+6, y+(rh-8)/2+4);
+        if(rem){ ctx.strokeStyle='#f4a0c0'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(bx,y); ctx.lineTo(bx+bw,y+rh-8); ctx.moveTo(bx+bw,y); ctx.lineTo(bx,y+rh-8); ctx.stroke(); }
       }
       // legend / status
       ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-      var sy=y0+A.length*rh+22;
+      var sy=y0+A.length*rh+20;
       ctx.font='600 13px sans-serif';
-      var msg, mc;
-      if(f.mode==='intro'){ msg='교환 논법: 그리디가 최적임을 증명합니다'; mc='#7ab8ff'; }
-      else if(f.mode==='opt'){ msg='초록 = 임의의 최적해 O 의 활동들'; mc='#8fe3b5'; }
-      else if(f.mode==='pick'){ msg='주황 a1 = 그리디 선택(가장 먼저 끝남)'; mc='#ffb27a'; }
-      else if(f.mode==='compare'){ msg='O의 첫 활동(a3) ≠ 그리디(a1) → 교환 시도'; mc='#ffb27a'; }
-      else if(f.mode==='preswap'){ msg='교환: O에서 a3(✕)를 빼고 a1을 넣음'; mc='#f4a0c0'; }
-      else if(f.mode==='swap'){ msg='a1.끝=4 ≤ a3.끝=6 → 뒤와 안 겹침(안전)'; mc='#f4a0c0'; }
-      else if(f.mode==='after'){ msg='교환 후 {a1,a4,a6} — 여전히 3개, 실현가능'; mc='#8fe3b5'; }
-      else if(f.mode==='safe'){ msg='∴ a 포함 최적해 존재 → 그리디 첫 선택 안전'; mc='#8fe3b5'; }
-      else if(f.mode==='sub'){ msg='남은 부분문제에 같은 논법 반복(귀납)'; mc='#ffb27a'; }
-      else if(f.mode==='sub2'){ msg='부분문제 그리디 = a4 (또 가장 먼저 끝남)'; mc='#ffb27a'; }
-      else { msg='매 단계 안전 → 그리디 전체가 최적'; mc='#8fe3b5'; }
+      var msg=f.msg||'', mc=f.mc||'#7ab8ff';
       ctx.fillStyle=mc; ctx.fillText('▶ '+msg, x0, sy);
       // count
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif';
@@ -23404,28 +24117,28 @@
   { id:'algo_br_matroid', branchOf:'algo8_01',
     code:[
       'MATROID-GREEDY(그래프 매트로이드):',
-      '  간선들을 가중치 오름차순 정렬',
+      '  간선들을 가중치 내림차순 정렬  // 최대가중이면 무거운 것부터',
       '  A ← ∅                       // 독립집합(숲)',
-      '  for 각 간선 e (가벼운 순):',
+      '  for 각 간선 e (무거운 순):',
       '    if A ∪ {e} 가 독립 (사이클 없음):',
       '      A ← A ∪ {e}             // 채택',
       '    else:',
       '      skip e                  // 사이클 → 종속, 기각',
-      '  return A                    // 최대가중 기저 = MST'
+      '  return A                    // 최대가중 기저 (부호를 바꿔 오름차순이면 MST)'
     ],
     build:function(V){
       // vertices 0..4
       var pos=[{x:0.30,y:0.22},{x:0.68,y:0.22},{x:0.80,y:0.58},{x:0.50,y:0.82},{x:0.20,y:0.58}];
       // edges: [u,v,w]
-      var edges=[[0,1,1],[1,2,2],[0,4,3],[3,4,4],[2,3,5],[0,3,6],[1,3,7]];
-      var order=edges.map(function(e,i){return i;}).sort(function(p,q){return edges[p][2]-edges[q][2];});
+      var edges=[[0,1,7],[1,3,6],[0,3,5],[3,4,4],[2,3,3],[1,2,2],[0,4,1]];
+      var order=edges.map(function(e,i){return i;}).sort(function(p,q){return edges[q][2]-edges[p][2];});
       // union-find
       function mk(){ var p=[0,1,2,3,4]; return p; }
       function find(p,x){ while(p[x]!==x){ p[x]=p[p[x]]; x=p[x]; } return x; }
       var st=[];
       function snap(line,cap,extra){ var f={line:line,cap:cap,pos:pos,edges:edges}; if(extra)for(var k in extra)f[k]=extra[k]; st.push(f); }
-      snap([0,1],'그래프 매트로이드: <b>독립 = 사이클 없는 숲</b>. 간선을 <b>가중치 오름차순</b>으로 정렬합니다 (1,2,3,4,5,6,7).',{accepted:[],rejected:[],cur:-1});
-      snap(2,'독립집합 A를 빈 숲으로 시작합니다. 가벼운 간선부터 차례로 검사합니다.',{accepted:[],rejected:[],cur:-1});
+      snap([0,1],'그래프 매트로이드: <b>독립 = 사이클 없는 숲</b>. 최대가중 기저를 구하므로 간선을 <b>가중치 내림차순</b>으로 정렬합니다 ('+order.map(function(i){return edges[i][2];}).join(', ')+').',{accepted:[],rejected:[],cur:-1});
+      snap(2,'독립집합 A를 빈 숲으로 시작합니다. 무거운 간선부터 차례로 검사합니다.',{accepted:[],rejected:[],cur:-1});
       var p=mk(), acc=[], rej=[];
       for(var k=0;k<order.length;k++){
         var ei=order[k], e=edges[ei], ru=find(p,e[0]), rv=find(p,e[1]);
@@ -23435,11 +24148,12 @@
           snap(5,'두 끝점이 <b>다른 트리</b> → 사이클 없음 → <b>채택</b>(독립 유지). A에 추가.',{accepted:acc.slice(),rejected:rej.slice(),cur:ei,act:'accept'});
         } else {
           rej.push(ei);
-          snap([6,7],'두 끝점이 <b>이미 연결됨</b> → 추가하면 사이클(종속) → <b>기각</b>. 교환 성질이 이 탐욕을 정당화합니다.',{accepted:acc.slice(),rejected:rej.slice(),cur:ei,act:'reject'});
+          snap([6,7],'두 끝점이 <b>이미 연결됨</b> → 추가하면 사이클(종속) → <b>기각</b>. 이 간선(가중치 '+e[2]+')은 더 무거운 간선들이 이미 이은 길을 되풀이하므로 버려도 손해가 없습니다.',{accepted:acc.slice(),rejected:rej.slice(),cur:ei,act:'reject'});
         }
         if(acc.length===4) break;
       }
-      snap(8,'<b>완료!</b> 채택 4개 = 정점 5개의 신장 트리 = <b>최대가중 기저(MST)</b>. 그리디가 매트로이드에서 최적임을 보였습니다.',{accepted:acc.slice(),rejected:rej.slice(),cur:-1,done:true});
+      var wsum=acc.reduce(function(s,i){return s+edges[i][2];},0);
+      snap(8,'<b>완료!</b> 채택 '+acc.length+'개 = 정점 5개의 신장 트리, 가중치 합 <b>'+wsum+'</b> = <b>최대가중 기저</b>. 기각된 간선은 '+rej.length+'개. 가중치 부호를 바꿔 오름차순으로 돌리면 같은 틀이 최소 신장 트리(MST)를 구합니다.',{accepted:acc.slice(),rejected:rej.slice(),cur:-1,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx,W=V.W,H=V.H,P=f.pos,E=f.edges;
       function PX(i){ return W*0.12+(W*0.66)*P[i].x; }
@@ -23477,7 +24191,7 @@
       ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif';
       ctx.fillText('채택 '+f.accepted.length+'개  ·  기각 '+f.rejected.length+'개', W*0.12, H*0.94);
       ctx.fillStyle=f.done?'#8fe3b5':'#9b99a3'; ctx.font='600 12px sans-serif'; ctx.textAlign='right';
-      ctx.fillText(f.done?'최대가중 기저 = MST 완성':'초록=숲(독립)  분홍점선=사이클(종속·기각)', W*0.90, H*0.94);
+      ctx.fillText(f.done?'최대가중 기저 완성':'초록=숲(독립)  분홍점선=사이클(종속·기각)', W*0.90, H*0.94);
     }
   },
 
@@ -23506,7 +24220,7 @@
     ['☆','n log n 과 n^1.01, 어느 쪽이 더 빠르게 자라나?'],
     ['☆','3n^2+5n+2 = Θ(n^2) 임을 c1,c2,n0 로 보여라'],
     ['★','T(n)=2T(n/2)+n 을 마스터 정리로 풀어라'],
-    ['★','삽입정렬의 최선/최악 입력은 각각 무엇인가?'],
+    ['★','최댓값 찾기(1.1)의 최선·최악 입력은 각각 무엇이고 비교는 몇 번인가?'],
     ['★★','f=O(g) 이면 항상 2^f=O(2^g) 인가? 반례를 찾아라']]),
   exSet('algo_br_ex_sorting','algo3_05','연습문제 — 정렬·선택·하한',[
     ['☆','퀵정렬이 이미 정렬된 배열에서 O(n^2)이 되는 이유'],
@@ -23519,7 +24233,7 @@
     ['★','동적 배열을 2배씩 늘릴 때 push 상각이 O(1)인 증명'],
     ['★','체이닝 해시에서 적재율 α일 때 탐색 기대 시간'],
     ['★','개방 주소법에서 삭제가 까다로운 이유와 해결(tombstone)'],
-    ['★★','이진검색트리에서 중위 후속자를 O(h)에 찾는 절차']]),
+    ['★','연결 리스트의 삽입이 O(1)이라는 말에 빠진 가정은 무엇인가?']]),
   exSet('algo_br_ex_graph','algo6_05','연습문제 — 그래프·탐색·최단경로',[
     ['☆','인접 리스트 vs 인접 행렬: 공간/간선조회 비용 비교'],
     ['★','BFS가 무가중 그래프 최단경로를 주는 이유'],
@@ -23614,7 +24328,7 @@
      ['#ffb27a','두 원소는 둘 사이 구간에서 처음 뽑히는 피벗이 자기들 중 하나일 때만 비교된다.'],
      ['#ffb27a','그 구간 크기는 j−i+1 → P(비교) = 2/(j−i+1).'],
      ['#f4a0c0','E[비교] = ΣΣ 2/(j−i+1) = Σ_i 2·(조화합) = O(n·H_n) = O(n log n).'],
-     ['#cfd8e6','최악(정렬된 입력+고정 피벗) = Θ(n^2)이지만, 무작위화로 어떤 입력도 기대 O(n log n).'],
+     ['#cfd8e6','최악(정렬된 입력+고정 피벗) = Θ(n^2)이지만, 무작위화로 (값이 서로 다르면) 어떤 입력 배치도 기대 O(n log n).'],
      ['#cfd8e6','조화수 H_n = 1+1/2+…+1/n ≈ ln n 이 log 인수의 출처다.']],
     '결론: 무작위 피벗은 입력과 무관하게 기대 비교 O(n log n)을 보장한다(적대적 입력 무력화).')
   ,
@@ -23696,49 +24410,67 @@
   { id:'algo_br_quicksort_recursion', concept:true, branchOf:'algo3_05', codeHead:'퀵정렬 재귀 구조',
     enter:function(E){ E.setOn&&E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,W=E.W,H=E.H;
-      // 재귀 트리: 각 노드=부분배열, 피벗=마지막원소. 미리 정해진 분할 결과를 그린다.
-      var nodes=[ {x:0.5,y:0.22,a:'5 2 8 1 9 3',p:'3'},
-        {x:0.27,y:0.42,a:'2 1',p:'1'}, {x:0.73,y:0.42,a:'5 8 9',p:'9'},
-        {x:0.15,y:0.62,a:'·'}, {x:0.37,y:0.62,a:'2'},
-        {x:0.62,y:0.62,a:'5 8',p:'8'}, {x:0.85,y:0.62,a:'·'},
-        {x:0.55,y:0.80,a:'5'}, {x:0.70,y:0.80,a:'·'} ];
-      var edges=[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[5,7],[5,8]];
-      ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=2;
-      edges.forEach(function(e){ var A=nodes[e[0]],B=nodes[e[1]]; ctx.beginPath(); ctx.moveTo(A.x*W,A.y*H+14); ctx.lineTo(B.x*W,B.y*H-14); ctx.stroke(); });
-      ctx.textAlign='center';
-      nodes.forEach(function(n){ var tw=ctx.measureText(n.a).width+24, bx=n.x*W-tw/2, by=n.y*H-15;
-        ctx.fillStyle=n.p?'rgba(244,160,192,0.14)':'rgba(143,227,181,0.14)'; ctx.strokeStyle=n.p?'#f4a0c0':'#8fe3b5'; ctx.lineWidth=1.4;
+      // 재귀 트리: 각 노드=부분배열. 피벗=구간의 마지막 값(뼈대 장면과 같은 partition)으로 실제 분할을 실행해 만든다.
+      function part(a){ a=a.slice(); var hi=a.length-1, pv=a[hi], i=0, t;
+        for(var j=0;j<hi;j++){ if(a[j]<pv){ t=a[i]; a[i]=a[j]; a[j]=t; i++; } }
+        t=a[i]; a[i]=a[hi]; a[hi]=t; return {a:a,i:i,pv:pv}; }
+      function mk(a){ var node={a:a.slice()};
+        if(a.length>=2){ var pr=part(a); node.p=pr.pv; node.l=mk(pr.a.slice(0,pr.i)); node.r=mk(pr.a.slice(pr.i+1)); }
+        return node; }
+      var root=mk([5,2,8,1,9,3]), slot=0, rows=0;
+      function lay(nd,d){ nd.d=d; if(d>rows) rows=d;
+        if(nd.l){ lay(nd.l,d+1); lay(nd.r,d+1); nd.x=(nd.l.x+nd.r.x)/2; } else { nd.x=slot++; } }
+      lay(root,0);
+      function yOf(d){ return H*(0.20+d*Math.min(0.18,0.56/Math.max(1,rows))); }
+      function xOf(nd){ return W*((nd.x+0.5)/slot); }
+      ctx.font='13px monospace'; ctx.textAlign='center';
+      function edges(nd){ if(!nd.l) return; [nd.l,nd.r].forEach(function(c){ ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xOf(nd),yOf(nd.d)+14); ctx.lineTo(xOf(c),yOf(c.d)-14); ctx.stroke(); edges(c); }); }
+      edges(root);
+      function box(nd){ var txt=nd.a.length?nd.a.join(' '):'·'; ctx.font='13px monospace';
+        var tw=ctx.measureText(txt).width+24, bx=xOf(nd)-tw/2, by=yOf(nd.d)-15, hasP=(nd.p!=null);
+        ctx.fillStyle=hasP?'rgba(244,160,192,0.14)':'rgba(143,227,181,0.14)'; ctx.strokeStyle=hasP?'#f4a0c0':'#8fe3b5'; ctx.lineWidth=1.4;
         rrect(ctx,bx,by,tw,30,7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle='#dfeefb'; ctx.font='13px monospace'; ctx.fillText(n.a,n.x*W,n.y*H+4);
-        if(n.p){ ctx.fillStyle='#f4a0c0'; ctx.font='12px sans-serif'; ctx.fillText('피벗 '+n.p,n.x*W,n.y*H+18); } });
+        ctx.fillStyle='#dfeefb'; ctx.textAlign='center'; ctx.fillText(txt,xOf(nd),yOf(nd.d)+4);
+        if(hasP){ ctx.fillStyle='#f4a0c0'; ctx.font='12px sans-serif'; ctx.fillText('피벗 '+nd.p,xOf(nd),yOf(nd.d)+31); }
+        if(nd.l){ box(nd.l); box(nd.r); } }
+      box(root);
       ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif'; ctx.fillText('퀵정렬 = partition 한 번 + 양쪽 부분배열에 같은 일을 재귀', W/2, H*0.09);
       ctx.fillStyle='#8a8893'; ctx.font='12px sans-serif';
       ctx.fillText('quicksort(a,lo,hi){ if(lo<hi){ p=partition(a,lo,hi); quicksort(a,lo,p−1); quicksort(a,p+1,hi); } }', W/2, H*0.93);
-      ctx.fillText('피벗(분홍)이 제자리에 박히고 왼쪽<피벗<오른쪽으로 갈라짐. 균형 분할이면 깊이 log n, 한쪽 쏠리면 n(최악).', W/2, H*0.965); } }
+      ctx.fillText('피벗(분홍)=각 구간의 마지막 값, 분할하면 제자리에 박힘(초록=한 칸·빈 구간). 균형이면 깊이 log n, 쏠리면 n.', W/2, H*0.965); } }
   ,
   // R3 병합정렬 재귀 구조 — 쪼개 내려가고(분할) 합쳐 올라온다(병합)
-  { id:'algo_br_mergesort_recursion', concept:true, branchOf:'algo3_05', codeHead:'병합정렬 재귀 구조',
+  { id:'algo_br_mergesort_recursion', concept:true, branchOf:'algo3_04', codeHead:'병합정렬 재귀 구조',
     keys:[{code:'KeyN',key:'N',label:'분할↔병합 전환',act:function(E){ E._msPhase=E._msPhase?0:1; }}],
     enter:function(E){ E.setOn&&E.setOn([]); E._msPhase=0; },
     draw:function(E){ var ctx=E.ctx,W=E.W,H=E.H, merge=E._msPhase;
-      // 고정 트리: 분할 단계 vs 병합 단계 라벨만 다르게
-      var split=[ ['38 27 43 3 9 82 10'], ['38 27 43 3','9 82 10'], ['38 27','43 3','9 82','10'], ['38','27','43','3','9','82','10'] ];
-      var merged=[ ['3 9 10 27 38 43 82'], ['3 27 38 43','9 10 82'], ['27 38','3 43','9 82','10'], ['38','27','43','3','9','82','10'] ];
-      var rows = merge ? merged : split;
-      ctx.textAlign='center';
-      for(var r=0;r<rows.length;r++){ var row=rows[r], yy=H*(0.24+r*0.16), n=row.length;
-        for(var c=0;c<n;c++){ var xx=W*((c+0.5)/n), txt=row[c], tw=ctx.measureText(txt).width+18, bx=xx-tw/2;
-          ctx.fillStyle=merge?'rgba(143,227,181,0.15)':'rgba(122,184,255,0.13)'; ctx.strokeStyle=merge?'#8fe3b5':'#7ab8ff'; ctx.lineWidth=1.3;
-          rrect(ctx,bx,yy-13,tw,26,6); ctx.fill(); ctx.stroke();
-          ctx.fillStyle='#dfeefb'; ctx.font='12px monospace'; ctx.fillText(txt,xx,yy+4);
-          if(r<rows.length-1){ ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.beginPath();
-            var below=rows[r+1].length, c2=Math.min(below-1, c*2+(merge?0:0));
-            ctx.moveTo(xx,yy+13); ctx.lineTo(W*((Math.floor(c*below/n)+0.5)/below), H*(0.24+(r+1)*0.16)-13); ctx.stroke(); } } }
+      // 실제로 mid=len/2(정수 나눗셈)로 쪼개고, 병합 단계에서는 실제 merge 결과를 보여 준다.
+      function mergeTwo(x,y){ var r=[],i=0,j=0; while(i<x.length&&j<y.length){ if(x[i]<=y[j]) r.push(x[i++]); else r.push(y[j++]); } while(i<x.length) r.push(x[i++]); while(j<y.length) r.push(y[j++]); return r; }
+      function mk(a){ var node={a:a.slice()};
+        if(a.length>1){ var mid=Math.floor(a.length/2); node.l=mk(a.slice(0,mid)); node.r=mk(a.slice(mid)); node.s=mergeTwo(node.l.s,node.r.s); }
+        else node.s=a.slice();
+        return node; }
+      var root=mk([38,27,43,3,9,82,10]), slot=0, rows=0;
+      function lay(nd,d){ nd.d=d; if(d>rows) rows=d;
+        if(nd.l){ lay(nd.l,d+1); lay(nd.r,d+1); nd.x=(nd.l.x+nd.r.x)/2; } else { nd.x=slot++; } }
+      lay(root,0);
+      function yOf(d){ return H*(0.22+d*0.17); }
+      function xOf(nd){ return W*((nd.x+0.5)/slot); }
+      ctx.textAlign='center'; ctx.font='12px monospace';
+      function edges(nd){ if(!nd.l) return; [nd.l,nd.r].forEach(function(c){ ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(xOf(nd),yOf(nd.d)+13); ctx.lineTo(xOf(c),yOf(c.d)-13); ctx.stroke(); edges(c); }); }
+      edges(root);
+      function box(nd){ var txt=(merge?nd.s:nd.a).join(' '); ctx.font='12px monospace';
+        var tw=ctx.measureText(txt).width+18, bx=xOf(nd)-tw/2;
+        ctx.fillStyle=merge?'rgba(143,227,181,0.15)':'rgba(122,184,255,0.13)'; ctx.strokeStyle=merge?'#8fe3b5':'#7ab8ff'; ctx.lineWidth=1.3;
+        rrect(ctx,bx,yOf(nd.d)-13,tw,26,6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#dfeefb'; ctx.textAlign='center'; ctx.fillText(txt,xOf(nd),yOf(nd.d)+4);
+        if(nd.l){ box(nd.l); box(nd.r); } }
+      box(root);
       ctx.fillStyle='#cfd8e6'; ctx.font='600 15px sans-serif';
-      ctx.fillText(merge?'② 병합(merge): 정렬된 조각들을 짝지어 합치며 위로 올라온다':'① 분할(divide): 반씩 쪼개 한 칸이 될 때까지 내려간다', W/2, H*0.10);
+      ctx.fillText(merge?'2) 병합(merge): 정렬된 조각들을 짝지어 합치며 위로 올라온다':'1) 분할(divide): 반씩 쪼개 한 칸이 될 때까지 내려간다 (mid = len/2, 왼쪽 길이 = 내림)', W/2, H*0.10);
       ctx.fillStyle='#8a8893'; ctx.font='13px sans-serif';
       ctx.fillText('mergeSort(a){ if(len>1){ L,R=쪼갬; mergeSort(L); mergeSort(R); merge(L,R); } }   ⟹   T(n)=2T(n/2)+n=O(n log n)', W/2, H*0.93);
-      ctx.fillText('층은 log n개(반씩 쪼개므로), 각 층 병합 비용 합 = n → n·log n.', W/2, H*0.97); } }
+      ctx.fillText('층은 log n개, 각 층 병합 비용 합 = n → n·log n. 7개는 왼쪽 3·오른쪽 4로 갈립니다. N 키: 분할↔병합', W/2, H*0.97); } }
   ,
   // R4 재귀와 호출 스택 — factorial(4) 프레임 push/pop
   { id:'algo_br_callstack', branchOf:'algo7_01', impl_lang:'C++',
@@ -23839,12 +24571,12 @@
         {x1:0.71,y1:0.64,x2:0.62,y2:0.64,c:'#9b99a3'},
         {x1:0.38,y1:0.64,x2:0.29,y2:0.64,c:'#9b99a3'} ];
       var notes=[
-        '① 데이터: 웹·책·논문·코드에서 수십조 토큰을 모으고 중복 제거·품질 필터링·유해물 제거를 합니다. 모델의 상한선은 여기서 정해집니다.',
-        '② 토크나이저: 텍스트를 자주 나오는 조각(BPE)으로 잘라 정수 ID로 바꿉니다. 모델이 보는 세상은 이 정수열이 전부입니다.',
-        '③ 사전학습: 다음 토큰 하나를 맞히는 단순한 문제를 수조 번 풀면서 문법·지식·추론이 스며듭니다. 전체 비용의 몸통입니다.',
-        '④ 정렬: 지시를 따르고 거짓·유해 답을 피하도록 SFT와 RLHF/DPO로 사람의 선호를 가르칩니다.',
-        '⑤ 평가: 벤치마크·사람 블라인드 비교·안전 레드팀으로 능력과 위험을 재고, 부족하면 앞 단계로 되돌아갑니다.',
-        '⑥ 서빙: 완성된 모델을 전 세계 트래픽에 빠르고 싸게 응답하도록 최적화해 올립니다. 여기서 새로운 공학이 시작됩니다.' ];
+        '1) 데이터: 웹·책·논문·코드에서 수십조 토큰(글을 자른 조각)을 모으고 중복 제거·품질 필터링·유해물 제거를 합니다. 모델의 상한선은 여기서 정해집니다.',
+        '2) 토크나이저: 텍스트를 자주 나오는 조각(BPE)으로 잘라 정수 ID로 바꿉니다. 모델이 보는 세상은 이 정수열이 전부입니다.',
+        '3) 사전학습: 다음 토큰 하나를 맞히는 단순한 문제를 수조 번 풀면서 문법·지식·추론이 스며듭니다. 전체 비용의 몸통입니다.',
+        '4) 정렬: 지시를 따르고 거짓·유해 답을 피하도록 SFT와 RLHF/DPO로 사람의 선호를 가르칩니다.',
+        '5) 평가: 벤치마크·사람 블라인드 비교·안전 레드팀으로 능력과 위험을 재고, 부족하면 앞 단계로 되돌아갑니다.',
+        '6) 서빙: 완성된 모델을 전 세계 트래픽에 빠르고 싸게 응답하도록 최적화해 올립니다. 여기서 새로운 공학이 시작됩니다.' ];
       window.AlgoDoc(E, {
         title:'LLM 개발 전체 파이프라인',
         sub:'여섯 정거장 — D키로 단계 이동 ('+(s.step+1)+'/6)',
@@ -23852,7 +24584,7 @@
     } },
   { id:'algo8_08_arch', branchOf:'algo8_08', ord:2, concept:true,
     enter:function(E){ this.s={step:0}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%7; },
+    tap:function(E){ this.s.step=(this.s.step+1)%8; },
     draw:function(E){ var s=this.s;
       var code=[
         'def attention(x):             # x: (T, d) 토큰 표현들',
@@ -23860,23 +24592,40 @@
         '    K = x @ Wk                # 키(Key): 나는 무엇인가',
         '    V = x @ Wv                # 값(Value): 전달할 내용',
         '    S = Q @ K.T / sqrt(d_k)   # 모든 토큰 쌍의 관련도 점수',
+        '    S = S + causal_mask       # 미래 토큰의 점수를 −∞ 로 가림',
         '    A = softmax(S)            # 행마다 확률로 정규화',
         '    return A @ V              # 가중합 = 문맥이 섞인 표현' ];
       var N=70e9;              // 파라미터 수 (700억)
       var D=20*N;              // 컴퓨트 최적 학습 토큰 ≈ 20·N
+      var Dpub=15e12;          // 공개된 대표 사례(70B 급 모델의 학습 토큰, 약 15조) — 추정치
       var dk=128;              // 헤드 차원
       var T=4096;              // 문맥 길이
       var pairs=T*T;           // 어텐션이 계산하는 점수 쌍의 수
+      // 작은 예(토큰 3개, d_k=4): 점수 → 스케일 → softmax → 가중합 을 실제로 계산
+      var rawS=[4,2,0], dk0=4, scS=rawS.map(function(v){ return v/Math.sqrt(dk0); });
+      var ex=scS.map(function(v){ return Math.exp(v); }), exSum=ex[0]+ex[1]+ex[2];
+      var prob=ex.map(function(v){ return v/exSum; });
+      var vals=[10,20,30], mix=prob[0]*vals[0]+prob[1]*vals[1]+prob[2]*vals[2];
+      var notes=[
+        '토큰마다 숫자 묶음(벡터) x 가 있고, @ 는 행렬곱 — 학습된 가중치 행렬 Wq·Wk·Wv 가 x 를 다른 숫자 묶음으로 바꿉니다.',
+        'Q(질의): 이 토큰이 문맥에서 찾고 싶은 정보입니다.',
+        'K(키): 각 토큰이 내거는 표찰입니다. 다섯째 줄에서 Q 와 K 를 곱해 관련도를 잽니다.',
+        'V(값): 관련 있다고 판정된 토큰이 실제로 넘겨주는 내용입니다.',
+        '√d_k 로 나누는 이유: Q·K 성분이 서로 독립·분산 1 이면 내적의 분산이 d_k — 나눠야 softmax 가 한 점에 몰리지 않습니다.',
+        '다음 토큰 예측이라 미래 토큰을 보면 반칙입니다 — 그 점수를 −∞ 로 만들면 softmax 뒤 확률이 0 이 됩니다.',
+        'softmax: 점수들을 합이 1 인 확률로 바꿉니다 — 점수 ['+rawS.join(',')+'] ÷√'+dk0+' = ['+scS.join(',')+'] → ['+prob.map(function(v){return v.toFixed(3);}).join(', ')+'].',
+        '확률을 비중으로 V 들을 섞습니다 — V=['+vals.join(',')+'] 의 가중합 = '+mix.toFixed(2)+'. 모든 토큰이 이 일을 동시에 합니다.' ];
       window.AlgoDoc(E, {
         title:'트랜스포머의 심장 — 셀프 어텐션과 스케일링',
         sub:'D키로 한 줄씩 따라가 보세요',
         code:code, codeTitle:'attention.py', actLine:s.step,
         calc:[
           {k:'파라미터 N', v:(N/1e9)+'B ('+(N/1e8)+'억 개)', c:'#7ab8ff'},
-          {k:'권장 학습 토큰 D ≈ 20·N', v:(D/1e12).toFixed(1)+'조 개', c:'#ffb27a'},
+          {k:'컴퓨트 최적 학습 토큰 D ≈ 20·N', v:(D/1e12).toFixed(1)+'조 개', c:'#ffb27a'},
+          {k:'공개 사례(70B 급) 학습 토큰 — 추정', v:(Dpub/1e12)+'조 개 (최적의 '+(Dpub/D).toFixed(1)+'배)', c:'#ffb27a'},
           {k:'점수 나눗셈 √d_k (d_k='+dk+')', v:Math.sqrt(dk).toFixed(1), c:'#f4a0c0'},
           {k:'문맥 '+T+'토큰의 점수 쌍 T²', v:pairs.toLocaleString()+'개', c:'#8fe3b5'} ],
-        note:'모든 토큰이 모든 토큰을 동시에 바라봅니다 — 이 단순한 구조가 규모와 함께 언어를 익힙니다.' });
+        note:notes[s.step] });
     } },
   { id:'algo8_08_train', branchOf:'algo8_08', ord:3, concept:true,
     enter:function(E){ this.s={step:0}; E.setOn([]); },
@@ -23886,6 +24635,11 @@
       var batchTok=seqs*seqLen;          // 배치당 토큰 수
       var dp=128, tp=8, pp=8;
       var gpus=dp*tp*pp;                 // 전체 GPU 수
+      var N=70e9, layers=80;
+      var w16=N*2/1e9;                   // 16비트 가중치(GB, 1GB=10⁹바이트)
+      var state=N*16/1e9;                // 혼합정밀도+Adam 학습 상태: 파라미터당 약 16바이트(가중치 2 + 기울기 2 + 마스터 가중치 4 + Adam 상태 8)
+      var gpuMem=80, minGpu=Math.ceil(state/gpuMem);
+      var replica=tp*pp, perGpu=state/replica;
       if(s.step<6){
         var code=[
           'for step in range(total_steps):',
@@ -23900,28 +24654,33 @@
           code:code, codeTitle:'pretrain.py', actLine:s.step,
           calc:[
             {k:'배치당 토큰 ('+seqs+'×'+seqLen+')', v:(batchTok/1e6).toFixed(1)+'M개', c:'#7ab8ff'},
-            {k:'전체 GPU ('+dp+'×'+tp+'×'+pp+')', v:gpus.toLocaleString()+'대', c:'#8fe3b5'} ],
-          note:'이 여섯 줄이 수천 대의 GPU에서 몇 달 동안 쉬지 않고 반복됩니다.' });
+            {k:'가중치(16비트, N=70B, GB=10⁹B)', v:w16.toLocaleString()+' GB', c:'#7ab8ff'},
+            {k:'학습 상태(파라미터당 16B 가정)', v:state.toLocaleString()+' GB ('+(state/w16)+'배)', c:'#ffb27a'},
+            {k:'80GB GPU 에 상태만 담아도', v:minGpu+'대 이상', c:'#f4a0c0'} ],
+          note:['학습 데이터에서 토큰 시퀀스 묶음(배치) 하나를 꺼냅니다.','순전파: 입력 토큰으로 다음 토큰 확률(logits)을 계산합니다.','손실: 정답 토큰에 준 확률이 낮을수록 커지는 틀림 점수를 잽니다.','역전파: 틀림을 거꾸로 전해 가중치마다 기울기를 구합니다.','옵티마이저가 기울기대로 가중치를 한 걸음 고치고 기울기를 비웁니다.','이 여섯 줄이 수천 대의 GPU에서 몇 달 동안 쉬지 않고 반복됩니다.'][s.step] });
       } else {
         var k=s.step-6;
         var names=['데이터 병렬','텐서 병렬','파이프라인 병렬'];
         var psubs=['같은 모델 복제 × 다른 데이터','한 행렬곱을 여러 GPU가 분담','층(layer)을 구간별로 분담'];
+        var pipeSeg=layers/pp;
         var boxes=[];
         for(var i=0;i<3;i++){
           boxes.push({x:0.06+i*0.31, y:0.36, w:0.27, h:0.20,
             c:(i===k?'#ffb27a':'#7ab8ff'), t:names[i], s:psubs[i]});
         }
         var notes=[
-          '데이터 병렬: 모델을 통째로 복제해 GPU 그룹마다 다른 배치를 학습시키고 기울기를 평균(all-reduce)합니다. 가장 단순하지만 복제본이 어딘가에 들어가야 합니다.',
-          '텐서 병렬: 거대한 행렬곱 하나를 여러 GPU가 열·행으로 쪼개어 동시에 계산합니다. 통신이 매우 잦아 같은 서버 안의 초고속 연결이 필요합니다.',
-          '파이프라인 병렬: 층 묶음별로 GPU 그룹을 배정해 마이크로배치를 조립 라인처럼 흘립니다. 라인이 비는 시간(버블)을 줄이는 스케줄이 관건입니다.' ];
+          '데이터 병렬: 복제본이 '+(gpus/replica)+'개('+gpus.toLocaleString()+'÷'+replica+') 있어 서로 다른 배치를 학습하고 기울기를 평균(all-reduce: 여러 GPU 의 값을 합쳐 모두에게 돌려주는 통신)합니다.',
+          '텐서 병렬: 행렬곱 하나를 '+tp+'대가 열·행으로 쪼개 동시에 계산합니다. 통신이 잦아 서버 한 대(GPU '+tp+'대)의 초고속 연결 안에서 씁니다.',
+          '파이프라인 병렬: '+layers+'층을 '+pp+'구간(구간당 '+pipeSeg+'층)으로 나눠 조립 라인처럼 흘립니다. 라인이 비는 시간(버블)을 줄이는 스케줄이 관건입니다.' ];
         window.AlgoDoc(E, {
           title:'3D 병렬 — 모델이 한 대에 안 들어갈 때',
           sub:'세 방향을 곱해서 씁니다 — D키로 하나씩',
           boxes:boxes,
           calc:[
             {k:'데이터×텐서×파이프라인', v:dp+' × '+tp+' × '+pp, c:'#7ab8ff'},
-            {k:'= 한 학습에 참여하는 GPU', v:gpus.toLocaleString()+'대', c:'#ffb27a'} ],
+            {k:'= 한 학습에 참여하는 GPU', v:gpus.toLocaleString()+'대', c:'#ffb27a'},
+            {k:'모델 복제본 1개 = 텐서×파이프라인', v:replica+'대', c:'#8fe3b5'},
+            {k:'GPU 한 대가 맡는 학습 상태', v:state.toLocaleString()+'÷'+replica+' = '+perGpu.toFixed(1)+' GB (80GB 안에 들어감)', c:'#f4a0c0'} ],
           note:notes[k] });
       }
     } },
@@ -23940,6 +24699,7 @@
       var gpuHours=gpuSec/3600;
       var rate=2.5;                        // GPU-시간당 대략 단가($)
       var dollars=gpuHours*rate;
+      var won=dollars*1400/1e8;            // 1달러=1,400원 가정, 단위 억 원
       var fleet=8192;                      // 동원 GPU 수
       var days=gpuHours/fleet/24;
       var boxes=[
@@ -23953,26 +24713,26 @@
         boxes:boxes,
         calc:[
           {k:'모델', v:p.name+' (N='+(p.N/1e9)+'B)', c:'#dfeefb'},
-          {k:'학습 토큰 D', v:(p.D/1e12)+'조 개', c:'#dfeefb'},
+          {k:'학습 토큰 D (공개 사례 기준 대표값, 추정)', v:(p.D/1e12)+'조 개', c:'#dfeefb'},
           {k:'총 연산 C ≈ 6·N·D', v:flops.toExponential(2)+' FLOPs', c:'#ffb27a'},
-          {k:'GPU-시간 (유효 10¹⁵ FLOP/s · 이용률 40%)', v:Math.round(gpuHours).toLocaleString()+' h', c:'#7ab8ff'},
+          {k:'GPU-시간 (최대 10¹⁵ FLOP/s × 이용률 40%)', v:Math.round(gpuHours).toLocaleString()+' h', c:'#7ab8ff'},
           {k:'GPU '+fleet.toLocaleString()+'대를 동원하면', v:days.toFixed(1)+'일', c:'#f4a0c0'},
-          {k:'컴퓨트 비용 (시간당 $'+rate+')', v:'$'+Math.round(dollars).toLocaleString(), c:'#8fe3b5'} ],
-        note:'공개된 스케일링 관계로 추정한 규모 감각이며 정확한 액수는 아닙니다. 최종 청구서에는 데이터·인력·실패 실험이 더해집니다.' });
+          {k:'컴퓨트 비용 (시간당 $'+rate+', 1달러=1,400원 가정)', v:'$'+Math.round(dollars).toLocaleString()+' ≈ '+Math.round(won).toLocaleString()+'억 원', c:'#8fe3b5'} ],
+        note:'스케일링 관계와 공개 사례의 학습량으로 어림한 규모 감각이며 정확한 액수는 아닙니다. 실제 청구서에는 데이터·인력·실패 실험이 더해집니다.' });
     } },
   { id:'algo8_08_hurdles', branchOf:'algo8_08', ord:5, concept:true,
     enter:function(E){ this.s={step:0}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%6; },
     draw:function(E){ var s=this.s;
-      var names=['① 데이터 품질·고갈','② 인프라·하드웨어 고장','③ 학습 안정성','④ 정렬·안전','⑤ 평가의 어려움','⑥ 비용·인재'];
-      var subs=['좋은 텍스트는 유한합니다','수만 GPU = 매일 고장','loss spike · 발산','환각·유해 답변','점수 ≠ 실력','수백억 원 + 희소 전문가'];
+      var names=['1) 데이터 품질·고갈','2) 인프라·하드웨어 고장','3) 학습 안정성','4) 정렬·안전','5) 평가의 어려움','6) 비용·인재'];
+      var subs=['좋은 텍스트는 유한합니다','수만 GPU = 매일 고장','loss spike · 발산','환각·유해 답변','점수 ≠ 실력','수십억~수백억 원 + 희소 전문가'];
       var boxes=[];
       for(var i=0;i<6;i++){
         boxes.push({x:0.04+(i%2)*0.29, y:0.22+Math.floor(i/2)*0.22, w:0.27, h:0.16,
           c:(i===s.step?'#ffb27a':'#7ab8ff'), t:names[i], s:subs[i]});
       }
       var gpus=16384;                      // 가동 GPU 수
-      var annFail=0.09;                    // 연간 고장률 가정 9%
+      var annFail=0.09;                    // 연간 고장률 가정 9% — 계산을 보이기 위한 임의 가정(실제 비율은 운영 환경마다 다름)
       var perDay=gpus*annFail/365;         // 하루 예상 고장 대수
       var notes=[
         '데이터 품질·고갈: 웹의 양질 텍스트는 유한합니다. 중복·스팸·기계생성 글을 걸러내고, 부족한 영역은 검증 가능한 합성 데이터와 라이선스 데이터로 메꿉니다.',
@@ -23980,14 +24740,14 @@
         '학습 안정성: 어느 날 갑자기 손실이 치솟거나 발산합니다. 학습률·정밀도(bf16)·데이터를 다듬고, 이상하면 체크포인트로 되감아 문제 구간을 건너뜁니다.',
         '정렬·안전: 능력이 커질수록 그럴듯한 거짓말(환각)·유해 답변의 위험도 커집니다. RLHF·원칙 기반 학습과 레드팀 공격 테스트로 계속 조입니다.',
         '평가의 어려움: 벤치마크 점수는 문제 유출·암기로 부풀 수 있습니다. 진짜 실력은 사람 블라인드 비교와 실사용 지표로 재야 합니다.',
-        '비용·인재: 한 번의 사전학습에 수백억 원, 그리고 그 실험을 설계·운영할 소수의 경험자 — 둘 다 세계적으로 희소합니다.' ];
+        '비용·인재: 한 번의 사전학습에 수십억~수백억 원(앞 비용 장면의 계산), 그리고 그 실험을 설계·운영할 소수의 경험자 — 둘 다 세계적으로 희소합니다.' ];
       window.AlgoDoc(E, {
         title:'여섯 개의 벽 — 실전 허들',
         sub:'D키로 하나씩 ('+(s.step+1)+'/6)',
         boxes:boxes,
         calc:[
           {k:'가동 GPU', v:gpus.toLocaleString()+'대', c:'#7ab8ff'},
-          {k:'연간 고장률 '+(annFail*100)+'% 가정 시', v:'하루 약 '+perDay.toFixed(1)+'대 고장', c:'#f0888a'} ],
+          {k:'연간 고장률 '+(annFail*100)+'% (임의 가정) 시', v:'하루 약 '+perDay.toFixed(1)+'대 고장', c:'#f0888a'} ],
         note:notes[s.step] });
     } },
   { id:'algo8_08_serving', branchOf:'algo8_08', ord:6, concept:true,
@@ -24003,17 +24763,25 @@
       }
       var L=80, kvH=8, hd=128, T=8192, bytes=2;   // 층수·KV헤드·헤드차원·문맥길이·fp16
       var kvMem=2*L*kvH*hd*T*bytes;               // K와 V 두 벌
-      var kvGB=kvMem/Math.pow(2,30);
+      var kvGB=kvMem/1e9;                         // GB = 10⁹ 바이트 (가중치 계산과 같은 단위)
       var users=100;
       var totGB=kvGB*users;
       var wN=70e9;
-      var wFp16=wN*2/Math.pow(2,30);              // FP16 가중치 GB
-      var wInt4=wN*0.5/Math.pow(2,30);            // INT4 가중치 GB
+      var wFp16=wN*2/1e9;                         // FP16 가중치 GB
+      var wInt4=wN*0.5/1e9;                       // INT4 가중치 GB
+      // 추측 디코딩: 초안 g 개를 제안, 각 토큰이 확률 a 로 받아들여질 때 큰 모델 1회 검증당 얻는 토큰 수 = (1−a^(g+1))/(1−a)
+      var gam=4, acc=0.7, tokPerPass=(1-Math.pow(acc,gam+1))/(1-acc);
+      // 연속 배칭: 요청 8개의 출력 길이(가정)를 슬롯 4개로 처리 — 고정 배치(묶음 끝까지 대기) vs 끝난 자리에 즉시 채움
+      var lens=[30,500,80,200,40,300,120,60], slots=4, stat=0, i0;
+      for(i0=0;i0<lens.length;i0+=slots) stat+=Math.max.apply(null,lens.slice(i0,i0+slots));
+      var qu=lens.slice(), run=[], cont=0;
+      while(qu.length&&run.length<slots) run.push(qu.shift());
+      while(run.length){ var mn=Math.min.apply(null,run); cont+=mn; run=run.map(function(x){return x-mn;}).filter(function(x){return x>0;}); while(qu.length&&run.length<slots) run.push(qu.shift()); }
       var notes=[
         'KV 캐시: 이미 읽은 토큰의 K·V를 저장해 두면 새 토큰마다 문맥 전체를 다시 계산하지 않아도 됩니다. 대신 메모리를 크게 먹습니다 — 오른쪽 계산을 보세요.',
-        '연속 배칭: 요청마다 길이가 제각각이라 고정 배치는 GPU를 놀립니다. 끝난 요청 자리에 대기 요청을 즉시 끼워 넣으면 처리량이 몇 배로 뜁니다.',
+        '연속 배칭: 요청마다 길이가 제각각이라 고정 배치는 가장 긴 요청이 끝나길 기다립니다. 끝난 자리에 대기 요청을 즉시 채우면 아래 가정에서 '+(stat/cont).toFixed(1)+'배 빨리 끝납니다.',
         '양자화: 가중치를 16비트에서 8·4비트로 압축하면 메모리와 대역폭이 급감해 같은 GPU로 더 큰 모델·더 많은 사용자를 감당합니다. 품질 검증은 필수입니다.',
-        '추측 디코딩: 작은 모델이 토큰 여러 개를 초안으로 쓰고 큰 모델이 한 번에 병렬로 검증합니다. 출력 분포는 동일한데 속도가 2~3배 빨라집니다.' ];
+        '추측 디코딩: 큰 모델이 초안을 한 번에 검증하고 거절된 자리부터 직접 이어 써서, 출력 분포는 큰 모델 단독과 같습니다.' ];
       window.AlgoDoc(E, {
         title:'코드보다 어려운 것 — 추론과 서빙',
         sub:'네 가지 무기 — D키로 하나씩 ('+(s.step+1)+'/4)',
@@ -24021,7 +24789,9 @@
         calc:[
           {k:'요청 1개 KV 캐시 ('+L+'층·'+kvH+'KV헤드·'+(T/1024)+'K문맥)', v:kvGB.toFixed(2)+' GB', c:'#ffb27a'},
           {k:'동시 사용자 '+users+'명이면', v:totGB.toFixed(0)+' GB', c:'#f0888a'},
-          {k:'가중치 '+(wN/1e9)+'B: FP16 → INT4', v:wFp16.toFixed(0)+' GB → '+wInt4.toFixed(0)+' GB', c:'#8fe3b5'} ],
+          {k:'가중치 '+(wN/1e9)+'B: FP16 → INT4 (GB=10⁹B)', v:wFp16.toFixed(0)+' GB → '+wInt4.toFixed(0)+' GB', c:'#8fe3b5'},
+          {k:'연속 배칭(요청 '+lens.length+'개·슬롯 '+slots+'·출력 길이 가정)', v:'고정 '+stat+'단계 → 연속 '+cont+'단계 ('+(stat/cont).toFixed(1)+'배)', c:'#7ab8ff'},
+          {k:'추측 디코딩(초안 '+gam+'개·수락률 '+(acc*100)+'% 가정)', v:'큰 모델 1회당 평균 '+tokPerPass.toFixed(2)+'토큰', c:'#f4a0c0'} ],
         note:notes[s.step] });
     } },
 
@@ -24031,20 +24801,20 @@
     draw:function(E){ var s=this.s;
       var objs=[
         {x:0.05,y:0.32,w:0.18,h:0.16,c:'#7ab8ff',t:'객체 · 펌프 P-101',s:'속성 temp 78.0 · 가동중'},
-        {x:0.38,y:0.10,w:0.18,h:0.16,c:'#7ab8ff',t:'객체 · 센서 TS-9',s:'속성 reading 78.0'},
+        {x:0.38,y:0.10,w:0.18,h:0.16,c:'#7ab8ff',t:'객체 · 센서 TS-9',s:'속성 reading 78.0 (원천 값)'},
         {x:0.38,y:0.52,w:0.18,h:0.16,c:'#7ab8ff',t:'객체 · 작업지시 WO-553',s:'속성 담당 정비1팀'}
       ];
       var links=[
         {x1:0.23,y1:0.36,x2:0.38,y2:0.20,c:'#9b99a3'},
         {x1:0.23,y1:0.44,x2:0.38,y2:0.58,c:'#9b99a3'}
       ];
-      var act={x:0.63,y:0.52,w:0.17,h:0.16,c:'#8fe3b5',t:'액션 · shutdown()',s:'PLC로 정지 명령'};
+      var act={x:0.63,y:0.52,w:0.17,h:0.16,c:'#8fe3b5',t:'액션 · shutdown()',s:'설비 제어기(PLC)에 정지 명령'};
       var actArrow={x1:0.56,y1:0.60,x2:0.63,y2:0.60,c:'#8fe3b5',dash:true};
       var caps=[
-        '① 객체(Object) — 현실의 사물이 데이터의 단위가 됩니다',
-        '② 속성(Property) — 객체가 지닌 값이 붙습니다',
-        '③ 관계(Link) — 펌프—센서(measured_by), 펌프—작업지시(repaired_by)',
-        '④ 액션(Action) — 상태를 바꾸는 조작까지 모델의 일부입니다'
+        '1) 객체(Object) — 현실의 사물이 데이터의 단위가 됩니다',
+        '2) 속성(Property) — 객체가 지닌 값이 붙습니다 (펌프의 temp 는 센서 reading 을 받아 갱신)',
+        '3) 관계(Link) — 펌프—센서(measured_by), 펌프—작업지시(repaired_by)',
+        '4) 액션(Action) — 상태를 바꾸는 조작까지 모델의 일부입니다'
       ];
       var boxes=[], arrows=[], i;
       for(i=0;i<objs.length;i++){ var b={x:objs[i].x,y:objs[i].y,w:objs[i].w,h:objs[i].h,c:objs[i].c,t:objs[i].t}; if(s.step>=1)b.s=objs[i].s; boxes.push(b); }
@@ -24059,20 +24829,16 @@
           {k:'객체(Object)', v:objs.length+'개', c:'#7ab8ff'},
           {k:'관계(Link)', v:nLink+'개', c:'#9b99a3'},
           {k:'액션(Action)', v:nAct+'개', c:'#8fe3b5'} ],
-        note:'펌프 한 대의 세계가 의미 그래프로 자립니다 — Foundry·Gotham·AIP가 모두 이 그래프 위에서 동작합니다.' });
+        note:'펌프 한 대의 세계가 의미 그래프로 섭니다 — 업체 소개에 따르면 Foundry·Gotham·AIP 모두 이 그래프를 공통 기반으로 삼습니다.' });
     } },
   { id:'algo8_09_build', branchOf:'algo8_09', ord:2, concept:true,
     enter:function(E){ this.s={step:0}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%6; },
     draw:function(E){ var s=this.s;
       var code=[
-        '# 1단계 — 흩어진 원천 데이터를 객체로',
-        '@object',
-        'class Pump:',
-        '    id: str; temp: float; status: str',
-        '@object',
-        'class Sensor:',
-        '    id: str; reading: float',
+        '# 1단계 — 원천 데이터를 객체로 (설명용 의사코드)',
+        '@object Pump(id, temp, status)',
+        '@object Sensor(id, reading)',
         '# 2단계 — 객체 사이 관계 선언',
         "link(Pump, Sensor, name='measured_by')",
         '# 3단계 — 상태를 바꾸는 액션(권한·감사 필수)',
@@ -24081,11 +24847,11 @@
         "    plc.write(pump.id, 'STOP')   # write-back",
         "    pump.status = 'stopped'"
       ];
-      var actLines=[0,1,4,8,10,12];
+      var actLines=[0,1,2,4,6,8];
       var subs=[
-        '통합 — 원천 시스템(ERP·센서·로그)의 키를 맞춰 모읍니다',
-        '객체 타입 ① — 펌프: id·온도·상태를 속성으로',
-        '객체 타입 ② — 센서: 측정값을 속성으로',
+        '통합 — 원천 시스템의 키를 맞춰 모읍니다 (예: 정비 일지의 EQUIP_ID 와 자산 대장의 자산코드가 같은 펌프)',
+        '객체 타입 1 — 펌프: id·온도·상태를 속성으로',
+        '객체 타입 2 — 센서: 측정값을 속성으로',
         '관계 — 펌프는 센서로 측정됩니다(measured_by)',
         '액션 — 현실을 바꾸는 조작을 모델에 선언합니다',
         'write-back — 명령이 실제 장비(PLC)로 나갑니다'
@@ -24104,28 +24870,28 @@
           {k:'객체 타입', v:nObj+'개', c:'#7ab8ff'},
           {k:'관계 타입', v:nLink+'개', c:'#9b99a3'},
           {k:'액션', v:nAct+'개', c:'#8fe3b5'},
-          {k:'시맨틱 레이어 정의 합계', v:(nObj+nLink+nAct)+'개', c:'#ffb27a'} ],
-        note:'이 몇 줄이 시맨틱 레이어의 본질입니다 — 원천이 늘면 매핑만 추가하고, 위의 앱·AI는 그대로 둡니다.' });
+          {k:'정의 합계(이 예제 기준)', v:(nObj+nLink+nAct)+'개', c:'#ffb27a'} ],
+        note:'실제 회사에서는 이 정의가 수천 개입니다 — 원천이 늘면 매핑만 추가하고, 위의 앱·AI는 그대로 둡니다.' });
     } },
   { id:'algo8_09_special', branchOf:'algo8_09', ord:3, concept:true,
     enter:function(E){ this.s={step:0}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%6; },
     draw:function(E){ var s=this.s;
       var st=[
-        {x:0.04,y:0.16,w:0.15,h:0.14,t:'① 데이터',s:'ERP·센서·로그'},
-        {x:0.24,y:0.16,w:0.15,h:0.14,t:'② 온톨로지',s:'객체·관계 계층'},
-        {x:0.44,y:0.16,w:0.15,h:0.14,t:'③ AI·규칙',s:'LLM·최적화'},
-        {x:0.64,y:0.16,w:0.15,h:0.14,t:'④ 의사결정',s:'사람 + AI'},
-        {x:0.64,y:0.52,w:0.15,h:0.14,t:'⑤ 액션',s:'write-back'},
-        {x:0.24,y:0.52,w:0.31,h:0.14,t:'⑥ 현실',s:'설비·주문·재고가 바뀜'}
+        {x:0.04,y:0.16,w:0.15,h:0.14,t:'1) 데이터',s:'ERP·센서·로그'},
+        {x:0.24,y:0.16,w:0.15,h:0.14,t:'2) 온톨로지',s:'객체·관계 계층'},
+        {x:0.44,y:0.16,w:0.15,h:0.14,t:'3) AI·규칙',s:'LLM·최적화'},
+        {x:0.64,y:0.16,w:0.15,h:0.14,t:'4) 의사결정',s:'사람 + AI'},
+        {x:0.64,y:0.52,w:0.15,h:0.14,t:'5) 액션',s:'write-back'},
+        {x:0.24,y:0.52,w:0.31,h:0.14,t:'6) 현실',s:'설비·주문·재고가 바뀜'}
       ];
       var caps=[
-        '① 데이터 — 흩어진 원천이 흘러 들어옵니다',
-        '② 온톨로지 — 데이터가 객체·관계의 의미 계층이 됩니다',
-        '③ AI·규칙 — LLM·최적화가 같은 모델 위에서 판단합니다',
-        '④ 의사결정 — 사람과 AI가 함께 결정합니다 (보통의 BI는 여기서 멈춥니다)',
-        '⑤ 액션 — 승인된 결정이 실제 시스템에 되돌려 써집니다',
-        '⑥ 현실 — 설비·주문이 바뀌고, 그 결과가 다시 ①의 데이터로'
+        '1) 데이터 — 흩어진 원천이 흘러 들어옵니다',
+        '2) 온톨로지 — 데이터가 객체·관계의 의미 계층이 됩니다',
+        '3) AI·규칙 — LLM·최적화가 같은 모델 위에서 판단합니다',
+        '4) 의사결정 — 사람과 AI가 함께 결정합니다 (보통의 BI는 여기서 멈춥니다)',
+        '5) 액션 — 승인된 결정이 실제 시스템에 되돌려 써집니다',
+        '6) 현실 — 설비·주문이 바뀌고, 그 결과가 다시 1)번 데이터로 돌아옵니다'
       ];
       var boxes=[], i;
       for(i=0;i<st.length;i++){
@@ -24154,12 +24920,12 @@
     tap:function(E){ this.s.step=(this.s.step+1)%6; },
     draw:function(E){ var s=this.s;
       var h=[
-        {t:'① 데이터 통합·품질', s:'가장 큰 허들', d:'원천 8개를 일대일로 이으면 인터페이스 28개 — 온톨로지 허브면 8개면 됩니다. 그래도 결측·오타 정제는 사람 몫입니다.'},
-        {t:'② 시맨틱 정합성', s:'같은 말, 다른 뜻', d:"영업·CS·물류의 '고객'이 서로 다릅니다 — 하나의 정의로 합의하는 회의가 기술보다 오래 걸립니다."},
-        {t:'③ 거버넌스·보안', s:'권한·감사·책임', d:'누가 어떤 객체를 보고 어떤 액션을 실행할 수 있는지, 사고가 나면 책임은 누구인지까지 설계해야 합니다.'},
-        {t:'④ 조직 변화관리', s:'엑셀과의 싸움', d:'현장이 쓰던 도구를 놓게 하려면, 온톨로지가 기존 도구보다 먼저 더 편해져야 합니다.'},
-        {t:'⑤ 유지보수', s:'현실은 계속 바뀝니다', d:'신규 설비·조직 개편마다 모델도 갱신해야 합니다 — 방치된 온톨로지는 틀린 지도가 됩니다.'},
-        {t:'⑥ 초기 구축 비용', s:'가치까지의 시간', d:'수개월의 정제·모델링 기간을 버틸 스폰서와, 작지만 확실한 첫 성공 사례가 필요합니다.'}
+        {t:'1) 데이터 통합·품질', s:'가장 큰 허들', d:'원천 8개를 일대일로 이으면 인터페이스 28개 — 허브를 두면 8개지만, 원천마다 허브에 맞추는 매핑 작업이 들고 허브가 멈추면 전체가 멈춥니다.'},
+        {t:'2) 시맨틱 정합성', s:'같은 말, 다른 뜻', d:"영업·CS·물류의 '고객'이 서로 다릅니다 — 하나의 정의로 합의하는 회의가 기술보다 오래 걸립니다."},
+        {t:'3) 거버넌스·보안', s:'권한·감사·책임', d:'누가 어떤 객체를 보고 어떤 액션을 실행할 수 있는지, 사고가 나면 책임은 누구인지까지 설계해야 합니다.'},
+        {t:'4) 조직 변화관리', s:'엑셀과의 싸움', d:'현장이 쓰던 도구를 놓게 하려면, 온톨로지가 기존 도구보다 먼저 더 편해져야 합니다.'},
+        {t:'5) 유지보수', s:'현실은 계속 바뀝니다', d:'신규 설비·조직 개편마다 모델도 갱신해야 합니다 — 방치된 온톨로지는 틀린 지도가 됩니다.'},
+        {t:'6) 초기 구축 비용', s:'가치까지의 시간', d:'수개월의 정제·모델링 기간을 버틸 스폰서와, 작지만 확실한 첫 성공 사례가 필요합니다.'}
       ];
       var pos=[
         {x:0.06,y:0.12},{x:0.36,y:0.12},
@@ -24180,36 +24946,44 @@
         calc:[
           {k:'원천 시스템 수(가정)', v:n+'개', c:'#7ab8ff'},
           {k:'일대일 통합 n(n−1)/2', v:p2p+'개 인터페이스', c:'#f0888a'},
-          {k:'온톨로지 허브 통합', v:hub+'개 인터페이스', c:'#8fe3b5'} ],
+          {k:'허브 통합(원천마다 허브 매핑 1개)', v:hub+'개 인터페이스', c:'#8fe3b5'} ],
         note:h[s.step].d });
     } },
   { id:'algo8_09_small', branchOf:'algo8_09', ord:5, concept:true,
     enter:function(E){ this.s={step:0}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%7; },
     draw:function(E){ var s=this.s;
-      var code=[
-        'import sqlite3',
-        "db = sqlite3.connect('plant.db')",
-        "db.execute('CREATE TABLE obj(id,type,props)')",
+      var codeA=[   // 1장: 준비
+        "import sqlite3; db = sqlite3.connect(':memory:')",
         "db.execute('CREATE TABLE link(src,rel,dst)')",
-        'def on_reading(sid, temp):      # 센서 이벤트',
-        "    pump = neighbor(sid, 'measures')",
-        '    if temp > 90.0:             # 규칙 엔진',
-        "        plc.write(pump, 'STOP') # 액션 write-back",
-        "        log_action(pump, 'shutdown')",
-        'def ask(question):              # 자연어 질의',
-        '    ctx = export_subgraph(db)',
-        '    return local_llm(question, ctx)'
+        "db.execute('INSERT INTO link VALUES(?,?,?)',",
+        "           ('P-101', 'measured_by', 'TS-9'))",
+        "Q = 'SELECT src FROM link WHERE dst=?'",
+        'pending, log = [], []   # 승인 대기 · 판정 기록'
       ];
-      var actLines=[1,2,4,6,7,11];
+      var codeB=[   // 2장: 이벤트·승인
+        'def on_reading(sid, temp):   # 센서 이벤트',
+        '    r = db.execute(Q, (sid,)).fetchone()',
+        "    if r is None: return log.append(('무시', sid))",
+        '    pump = r[0]              # 이 센서가 재는 펌프',
+        "    if temp > 90.0 and (pump, 'STOP') not in pending:",
+        "        pending.append((pump, 'STOP'))   # 중복 요청 차단",
+        "        log.append((pump, '대기'))",
+        'def approve(i, ok):          # 사람 승인 후에만',
+        '    pump, act = pending.pop(i)   # 승인·거부 모두 대기열에서 뺌',
+        "    log.append((pump, act, '승인' if ok else '거부'))",
+        "    if ok: print('정지 명령 →', pump)"
+      ];
+      var code=(s.step<2)?codeA:codeB;
+      var actLines=[0,2,0,4,8,1];
       var subs=[
-        '저장소 — SQLite 파일 하나면 충분합니다',
-        '객체·링크 — 테이블 두 개가 미니 온톨로지입니다',
-        '이벤트 — 센서 값이 들어올 때마다 호출됩니다',
-        '규칙 — 90도 초과면 액션 조건이 성립합니다',
-        '액션 — 처음엔 사람 승인 후 실행 + 전 건 기록으로',
-        '질의 — 로컬 LLM이 객체 그래프를 읽고 답합니다',
-        '아키텍처 전체 — 센서→객체 DB→규칙·AI→액션의 루프'
+        '저장소 — SQLite 메모리 DB 하나면 충분합니다',
+        '관계 — link 테이블 한 장에 펌프—센서 연결을 적습니다',
+        '이벤트 — 센서 값이 들어올 때마다 호출됩니다 (등록 안 된 센서 id 는 기록만 하고 무시)',
+        '규칙 — 90도 초과면 대기열에 올립니다 (같은 펌프의 중복 요청은 막고, 모든 판정은 log 에 기록)',
+        '액션 — 사람이 승인해야 실행하고, 거부하면 대기열에서 빼고 기록합니다',
+        '질의 — 같은 link 테이블을 읽어 LLM에 넣을 문맥(연결 정보)을 만듭니다',
+        '아키텍처 전체 — 센서→객체 DB→규칙·AI→승인→액션의 루프'
       ];
       var pumps=1, sensors=8, valves=2;
       var objects=pumps+sensors+valves;
@@ -24228,13 +25002,13 @@
         note:'이 규모는 노트북 한 대로 넉넉합니다 — 병목은 하드웨어가 아니라 태그 정리·단위 통일입니다.'
       };
       if(s.step<6){
-        cfg.code=code; cfg.codeTitle='mini_ontology.py'; cfg.actLine=actLines[s.step];
+        cfg.code=code; cfg.codeTitle=(s.step<2)?'mini_ontology.py (1/2 준비)':'mini_ontology.py (2/2 이벤트·승인)'; cfg.actLine=actLines[s.step];
       } else {
         cfg.boxes=[
           {x:0.04,y:0.30,w:0.16,h:0.15,c:'#7ab8ff',t:'센서·PLC',s:'초당 '+(sensors*hz)+'건 측정'},
-          {x:0.26,y:0.30,w:0.19,h:0.15,c:'#f4a0c0',t:'SQLite 객체·링크',s:'미니 온톨로지'},
+          {x:0.26,y:0.30,w:0.19,h:0.15,c:'#f4a0c0',t:'SQLite 관계 테이블',s:'미니 온톨로지'},
           {x:0.51,y:0.30,w:0.17,h:0.15,c:'#ffb27a',t:'규칙·로컬 LLM',s:'판단·질의'},
-          {x:0.74,y:0.30,w:0.13,h:0.15,c:'#8fe3b5',t:'액션',s:'승인 후 실행'}
+          {x:0.74,y:0.30,w:0.13,h:0.15,c:'#8fe3b5',t:'승인 → 액션',s:'사람 승인 후 실행'}
         ];
         cfg.arrows=[
           {x1:0.20,y1:0.375,x2:0.26,y2:0.375,c:'#9b99a3'},
