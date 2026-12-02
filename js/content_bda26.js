@@ -113,7 +113,7 @@
     var names=['예산요청','실적점수'], means=[mX1_26,mX2_26], stds=[sX1_26,sX2_26];
     return path.map(function(c){
       var raw=c.t*stds[c.f]+means[c.f];
-      return names[c.f]+c.dir+raw.toFixed(1);
+      return names[c.f]+c.dir+raw.toFixed(3);
     }).join('  그리고  ');
   }
 
@@ -237,6 +237,11 @@
     return {budget:ib,score:is};
   })();
   var BEST_LEAF26=bestLeafPath(TREE_FULL26,[]);
+  // 가장 확실한 잎에 실제로 들어간 사례 수·승인 수(입력 2×은닉 4 + 은닉 4 = 가중치, 은닉 4 + 출력 1 = 절편)
+  var BEST_LEAF_N26=(function(){ var n=0,pos=0;
+    for(var i=0;i<N26;i++){ var ok=BEST_LEAF26.path.every(function(c){ var v=FEATS26[i][c.f]; return c.dir==='≤'?v<=c.t:v>c.t; }); if(ok){ n++; pos+=Y26[i]; } }
+    return [n,pos]; })();
+  var NN_W26=NN_FULL26.hidden*2+NN_FULL26.hidden, NN_B26=NN_FULL26.hidden+1;
 
   // ── 오분류 겹침(4회 중 2회 이상 틀리면 「자주 틀림」으로 집계) ──────────────────────────
   var OVERLAP_HIST26=(function(){
@@ -247,6 +252,13 @@
     }
     return hist;
   })();
+  // 네 모델이 모두 자주 틀린 표본의 정체: 실제 승인 건수, 그중 두 구석(승인이 몰린 영역) 밖에서 승인된 건수
+  var ALL4_INFO26=(function(){ var n=0,pos=0,outside=0;
+    for(var i=0;i<N26;i++){
+      var cnt=0; MODEL_KEYS26.forEach(function(k){ if(MISS26[k][i]>=2) cnt++; });
+      if(cnt===4){ n++; pos+=Y26[i]; var inCorner=(X1_26[i]<4.5&&X2_26[i]>10)||(X1_26[i]>10.5&&X2_26[i]<4.5); if(Y26[i]===1&&!inCorner) outside++; }
+    }
+    return {n:n,pos:pos,outside:outside}; })();
   var UNIQUE_MISS26=(function(){
     var uniq={Logit:0,Tree:0,NN:0,kNN:0};
     for(var i=0;i<N26;i++){
@@ -281,10 +293,12 @@
       var code=[
         {t:'models = {"Logit":logit, "Tree":tree,', dim:true},
         {t:'          "NN":mlp, "kNN":knn}', dim:true},
-        {t:'for name, m in models.items():', dim:true},
-        {t:'    cross_val_score(m, X, y, cv=5, scoring="Kappa")', hl:'cross_val_score'}
+        {t:'for rep in range(4):   # 반복 4회', dim:true},
+        {t:'  cv = KFold(5, shuffle=True, random_state=rep)', dim:true},
+        {t:'  p = cross_val_predict(m, X, y, cv=cv)', hl:'cross_val_predict'},
+        {t:'  kappas.append(cohen_kappa_score(y, p))', hl:'cohen_kappa_score'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'compare_all.py', 3);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'compare_all.py', 5);
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('4회 반복 5겹 교차검증(폴드 구성을 4번 다르게 바꿔가며 재학습)', W*0.04, ry);
@@ -341,9 +355,9 @@
       var ry=codeBot+20;
       var kpLogit=metricStats('Logit','kappa'), accLogit=metricStats('Logit','acc');
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=RED;
-      ctx.fillText('로지스틱: 정확도='+accLogit.mean.toFixed(3)+'(4위 아님) 인데 카파='+kpLogit.mean.toFixed(3), W*0.04, ry);
+      ctx.fillText('로지스틱: 정확도='+accLogit.mean.toFixed(3)+'  카파='+kpLogit.mean.toFixed(3), W*0.04, ry);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('예측을 대부분 「반려」로만 채워도 우연히 정확도는 높게 나옵니다', W*0.04, ry+20);
+      ctx.fillText('정확도 '+accLogit.mean.toFixed(3)+'는 전부 「반려」로 답해도 나오는 값(1−승인 비율)과 같습니다', W*0.04, ry+20);
       ctx.fillText('(27장에서 이 함정을 정면으로 다룹니다)', W*0.04, ry+38);
 
       var colW=W*0.1445, colGap=W*0.0155;
@@ -372,11 +386,14 @@
       });
       if(s.step===2){
         ctx.font='11.5px sans-serif'; ctx.fillStyle=RED; ctx.textAlign='left';
-        ctx.fillText('붉게 표시된 트리·신경망 순서가 정확도 열과 카파·AUC 열에서 실제로 뒤바뀝니다', W*0.50, top+4*rowH+18);
+        var kT=metricStats('Tree','kappa'), kN=metricStats('NN','kappa'), aT=metricStats('Tree','auc'), aN=metricStats('NN','auc');
+        var inRange=(kT.min<=kN.max&&kN.min<=kT.max)&&(aT.min<=aN.max&&aN.min<=aT.max);
+        ctx.fillText('붉은 칸(트리·신경망)은 정확도 열과 순서가 다르지만', W*0.50, top+4*rowH+18);
+        ctx.fillText('차이는 카파 '+Math.abs(kT.mean-kN.mean).toFixed(3)+'·AUC '+Math.abs(aT.mean-aN.mean).toFixed(3)+(inRange?'로 4회 반복 범위 안입니다':'입니다'), W*0.50, top+4*rowH+34);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 카파 순위 → AUC 순위 추가', true);
-      E.big('지표에 따라 순위가 바뀐다', '정확도만 보면 순위는 하나로 정해질 것 같지만, 실제로 세 지표를 나란히 계산해 보면 그렇지 않습니다. 이번 데이터에서 <b>결정 트리와 신경망은 정확도로는 신경망이 근소하게 앞서지만, 우연 일치를 걷어낸 카파와 순위 능력을 재는 AUC로는 트리가 오히려 앞섭니다</b> — 신경망의 원시 확률 출력이 결정 트리의 잎(리프) 확률보다 0.5 근방에서 더 자주 흔들리기 때문입니다. 그리고 로지스틱은 정확도(='+accLogit.mean.toFixed(3)+')만 보면 중위권처럼 보이지만 카파는 '+kpLogit.mean.toFixed(3)+'로 사실상 최하위입니다. <b>어떤 지표로 순위를 매기느냐 자체가 하나의 선택</b>이라는 22장의 원칙이 여기서 실제 수치로 확인됩니다.'); }
+      E.big('지표에 따라 순위가 바뀐다', '정확도만 보면 순위는 하나로 정해질 것 같지만, 실제로 세 지표를 나란히 계산해 보면 그렇지 않습니다. 이번 데이터에서 <b>결정 트리와 신경망은 정확도로는 신경망이 앞서고, 카파와 AUC로는 트리가 근소하게 앞서 순서가 뒤바뀐 것처럼 보입니다</b>. 그러나 그 차이(카파 '+Math.abs(metricStats('Tree','kappa').mean-metricStats('NN','kappa').mean).toFixed(3)+')는 4회 반복의 흔들림 범위 안이라 「실제로 역전됐다」고 말할 수 없습니다. 분명한 것은 로지스틱입니다 — 정확도('+accLogit.mean.toFixed(3)+')는 네 후보 가운데 가장 낮을 뿐인데 카파는 '+kpLogit.mean.toFixed(3)+'로, 숫자만 보면 쓸 만해 보여도 아무것도 배우지 못한 모델입니다. <b>어떤 지표로 순위를 매기느냐 자체가 하나의 선택</b>이라는 22장의 원칙이 여기서 확인됩니다.'); }
   },
 
   // ══════════ 3. 해석과 성능의 맞바꿈 ══════════
@@ -390,7 +407,7 @@
         {t:'# 모델별 「왜 이렇게 예측했는가」 추출', dim:true},
         k==='Logit' ? {t:'logit.coef_   # 계수 = 방향과 크기', hl:'.coef_'} :
         k==='Tree'  ? {t:'export_text(tree)   # 조건문 경로', hl:'export_text'} :
-        k==='NN'    ? {t:'sum(abs(W1), axis=0)   # 가중치 합', hl:'sum(abs'} :
+        k==='NN'    ? {t:'abs(mlp.coefs_[0]).sum(axis=1)', hl:'abs('} :
                       {t:'knn.kneighbors(x)   # 매번 이웃 재탐색', hl:'.kneighbors'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'interpret.py', 1);
@@ -404,16 +421,16 @@
         ctx.fillText('읽히지만, 실제로는 예산이 아주 높은 코너도 승인됩니다(왜곡된 해석)', W*0.04, ry+40);
       } else if(k==='Tree'){
         ctx.font='11.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
-        ctx.fillText('가장 확실한 잎(승인확률 '+BEST_LEAF26.p1.toFixed(2)+'):', W*0.04, ry);
+        ctx.fillText('가장 확실한 잎(승인확률 '+BEST_LEAF26.p1.toFixed(2)+', '+BEST_LEAF_N26[0]+'건 중 '+BEST_LEAF_N26[1]+'건 승인):', W*0.04, ry);
         ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
         ctx.fillText(pathText(BEST_LEAF26.path), W*0.04, ry+20);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=GRN;
-        ctx.fillText('조건문 규칙이라 담당자에게 그대로 설명 가능 — 정확도도 준수', W*0.04, ry+42);
+        ctx.fillText('조건문 규칙이라 설명은 쉽지만 근거는 '+BEST_LEAF_N26[0]+'건뿐입니다', W*0.04, ry+42);
       } else if(k==='NN'){
         ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=PUR;
         ctx.fillText('은닉가중치 절대값 합: 예산='+NN_IMPORT26.budget.toFixed(2)+'  실적='+NN_IMPORT26.score.toFixed(2), W*0.04, ry);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('총 파라미터 17개(가중치13+절편4) — 「두 변수를 섞어 쓴다」 정도만', W*0.04, ry+22);
+        ctx.fillText('총 파라미터 '+(NN_W26+NN_B26)+'개(가중치 '+NN_W26+'+절편 '+NN_B26+') — 「두 변수를 섞어 쓴다」 정도만', W*0.04, ry+22);
         ctx.fillText('말할 수 있고, 담당자에게 규칙으로 설명하긴 어렵습니다', W*0.04, ry+40);
       } else {
         ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=GRN;
@@ -460,7 +477,7 @@
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=RED;
       ctx.fillText('네 모델 모두 자주 틀리는 표본 = '+OVERLAP_HIST26[4]+'건 / '+N26+'건', W*0.04, ry);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('→ 특징 두 개만으로는 설명 안 되는, 데이터 자체의 경계 잡음', W*0.04, ry+20);
+      ctx.fillText('→ 이 '+ALL4_INFO26.n+'건 중 '+ALL4_INFO26.pos+'건이 실제 승인, 그중 '+ALL4_INFO26.outside+'건은 두 구석 밖의 승인', W*0.04, ry+20);
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=GRN;
       ctx.fillText('한 모델만 자주 틀리는 표본 = '+(OVERLAP_HIST26[1])+'건', W*0.04, ry+44);
       ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=DIM;
@@ -469,6 +486,8 @@
         ctx.fillStyle=MODEL_COL26[k];
         ctx.fillText(k+':'+UNIQUE_MISS26[k]+'건', W*0.04+ki*90, uy);
       });
+      ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
+      ctx.fillText('두 구석 밖의 승인은 아무 모델도 맞히기 어려운 우연한 사례입니다', W*0.04, uy+22);
 
       var bx0=W*0.52, bx1=W*0.965, by0=40, bh=180;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
@@ -487,7 +506,7 @@
         ctx.fillText(String(ci), xx+bw2/2, by0+bh+16);
       });
 
-      E.big('모델이 틀리는 곳은 겹치는가', N26+'건의 지원서 각각에 대해 4개 모델(로지스틱·트리·신경망·kNN)이 4회 반복 교차검증에서 자주 틀린(4회 중 2회 이상) 표본을 실제로 세어 겹쳐 봅니다. <b>네 모델 모두 자주 틀리는 표본이 '+OVERLAP_HIST26[4]+'건</b> 있는데, 이는 예산·실적 두 특징만으로는 설명되지 않는 「데이터 자체의 한계」입니다(경계 코너 부근의 잡음 표본일 가능성이 큽니다) — 아무리 좋은 모델을 골라도 못 맞히는 몫입니다. 반대로 <b>한 모델만 자주 틀리는 표본은 '+OVERLAP_HIST26[1]+'건</b>으로, 이는 그 모델 고유의 약점(로지스틱의 선형성 한계, 신경망의 확률 불안정 등)입니다. 이 구분이 「더 좋은 모델을 찾을 여지가 있는가」와 「이 정도가 데이터의 한계인가」를 가르는 실질적 기준이 됩니다.'); }
+      E.big('모델이 틀리는 곳은 겹치는가', N26+'건의 지원서 각각에 대해 4개 모델(로지스틱·트리·신경망·kNN)이 4회 반복 교차검증에서 자주 틀린(4회 중 2회 이상) 표본을 실제로 세어 겹쳐 봅니다. <b>네 모델 모두 자주 틀리는 표본이 '+OVERLAP_HIST26[4]+'건</b> 있습니다. 이 '+ALL4_INFO26.n+'건은 모두 실제 승인 사례이고 그중 '+ALL4_INFO26.outside+'건은 승인이 몰려 있는 두 구석 바깥에서 승인된 사례여서, 예산·실적 두 특징만으로는 어떤 모델도 맞히기 어려운 몫입니다. 반대로 <b>한 모델만 자주 틀리는 표본은 '+OVERLAP_HIST26[1]+'건</b>으로, 이는 그 모델 고유의 약점(로지스틱의 선형성 한계 등)입니다. 이 구분이 「더 좋은 모델을 찾을 여지가 있는가」와 「이 정도가 데이터의 한계인가」를 가르는 실질적 기준이 됩니다.'); }
   },
 
   // ══════════ 5. 최종 선택과 근거 문서화 ══════════
@@ -506,18 +525,20 @@
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=MODEL_COL26[ONE_SE26.chosen];
       ctx.fillText('→ 최종 선택: '+MODEL_LABEL26[ONE_SE26.chosen], W*0.04, ry+22);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+      var upper=SIMPLICITY26.slice(0,SIMPLICITY26.indexOf(ONE_SE26.best.key)).map(function(k){ var m=metricStats(k,'kappa'); return k+' '+(m.mean+m.se).toFixed(3); }).join(' · ');
       var reason = (ONE_SE26.chosen==='kNN') ?
-        '더 단순한 후보들의 (평균+표준오차) 상한이 문턱에 못 미쳐, 단순화할 근거가 없습니다' :
+        '더 단순한 후보의 (평균+표준오차) 상한이 문턱에 못 미쳐, 단순화할 근거가 없습니다' :
         '더 정확한 kNN과 통계적으로 구별되지 않으면서 더 단순합니다';
       ctx.fillText(reason, W*0.04, ry+44);
+      ctx.fillText('상한: '+upper+' (문턱 '+ONE_SE26.threshold.toFixed(3)+')', W*0.04, ry+62);
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT;
-      ctx.fillText('문서화: 데이터 정의·전처리·CV 설계(5겹×4회)·후보 4종·선택 지표(κ)·', W*0.04, ry+68);
-      ctx.fillText('1-SE 규칙·오분류 겹침 분석까지 남겨야 재현·감사가 가능합니다', W*0.04, ry+86);
+      ctx.fillText('문서화: 데이터 정의·전처리·CV 설계(5겹×4회)·후보 4종·선택 지표(κ)·', W*0.04, ry+86);
+      ctx.fillText('1-SE 규칙·오분류 겹침 분석까지 남겨야 재현·감사가 가능합니다', W*0.04, ry+104);
 
       var bx0=W*0.52, bx1=W*0.965, by0=32, bh=200;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
       ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
-      ctx.fillText('모델별 카파 평균 ± 표준오차(SE, 4회 반복 기준)', bx0, by0-10);
+      ctx.fillText('모델별 카파 평균 ± 표준오차(4회 점수의 표준편차 ÷ √4)', bx0, by0-10);
       var gw3=(bx1-bx0)/4;
       var yThresh=by0+bh-Math.max(0,ONE_SE26.threshold)*bh*1.7;
       MODEL_KEYS26.forEach(function(k,ki){
@@ -536,7 +557,7 @@
       ctx.font='11px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='right';
       ctx.fillText('1-SE 문턱', bx1, yThresh-6<by0+10?by0+10:yThresh-6);
 
-      E.big('최종 선택과 근거 문서화', '앞선 세 장면(지표 순위·해석 가능성·오분류 겹침)을 종합해 최종 모델을 고릅니다. 15장에서 배운 <b>1-표준오차 규칙</b>을 카파에 적용하면: 가장 카파가 높은 모델의 (평균−표준오차)를 문턱으로 삼고, 그 문턱을 넘는 <b>가장 단순한</b> 후보를 고릅니다. 이번 사례에서는 '+MODEL_LABEL26[ONE_SE26.chosen]+'이 최종 선택됩니다 — '+reason+'. 이 판단 과정 자체(데이터 정의, 4종 후보, 교차검증 설계, 선택 지표와 근거)를 문서로 남겨야, 나중에 누군가 「왜 이 모델을 골랐나」라고 물었을 때 재현 가능한 답을 줄 수 있습니다. 성능 숫자 하나만 보고하는 것과 그 숫자에 이르는 판단 과정을 남기는 것은 실무에서 전혀 다른 무게를 가집니다.'); }
+      E.big('최종 선택과 근거 문서화', '앞선 세 장면(지표 순위·해석 가능성·오분류 겹침)을 종합해 최종 모델을 고릅니다. 15장에서 배운 <b>1-표준오차 규칙</b>을 카파에 적용하면: 가장 카파가 높은 모델의 (평균−표준오차)를 문턱으로 삼고, 그 문턱을 넘는 <b>가장 단순한</b> 후보를 고릅니다(단순함의 순서는 26.3의 해석 쉬운 순서 — 로지스틱, 트리, 신경망, kNN). 이번 사례에서는 '+MODEL_LABEL26[ONE_SE26.chosen]+'이 최종 선택됩니다 — '+reason+'. 이 판단 과정 자체(데이터 정의, 4종 후보, 교차검증 설계, 선택 지표와 근거)를 문서로 남겨야, 나중에 누군가 「왜 이 모델을 골랐나」라고 물었을 때 재현 가능한 답을 줄 수 있습니다. 성능 숫자 하나만 보고하는 것과 그 숫자에 이르는 판단 과정을 남기는 것은 실무에서 전혀 다른 무게를 가집니다.'); }
   }
 
   ];

@@ -61,6 +61,27 @@
   var RMSEMEAN28=Math.sqrt(mean(TSEC28.map(function(t){ return (t-MEANT28)*(t-MEANT28); })));
   var MAJC28=0; for(var _c=1;_c<4;_c++) if(CNT28[_c]>CNT28[MAJC28]) MAJC28=_c;
   var BASEACC28=CNT28[MAJC28]/N28;
+  // 같은 두 특징으로 실제 회귀(로그-로그 최소제곱, 5겹)를 했을 때의 RMSE — 「평균만 맞히는」 기준선과 공정하게 견주기 위함
+  function solveLin28(A,b){ var n=b.length, r, c, k;
+    for(c=0;c<n;c++){ var piv=c; for(r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[piv][c])) piv=r;
+      var tA=A[c]; A[c]=A[piv]; A[piv]=tA; var tb=b[c]; b[c]=b[piv]; b[piv]=tb;
+      for(r=c+1;r<n;r++){ var f=A[r][c]/A[c][c]; for(k=c;k<n;k++) A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
+    var x=new Array(n); for(r=n-1;r>=0;r--){ var s=b[r]; for(k=r+1;k<n;k++) s-=A[r][k]*x[k]; x[r]=s/A[r][r]; } return x; }
+  var REGPRED28=new Array(N28);
+  var RMSEREG28=(function(){ var se=0;
+    for(var f=0;f<5;f++){ var rows=[],ys=[],te=[];
+      for(var i=0;i<N28;i++){ if(i%5===f) te.push(i); else { rows.push([1,Math.log(X1_28[i]),Math.log(X2_28[i])]); ys.push(Math.log(TSEC28[i])); } }
+      var A=[[0,0,0],[0,0,0],[0,0,0]], b=[0,0,0];
+      rows.forEach(function(r,ri){ for(var a=0;a<3;a++){ b[a]+=r[a]*ys[ri]; for(var c=0;c<3;c++) A[a][c]+=r[a]*r[c]; } });
+      var beta=solveLin28(A,b);
+      te.forEach(function(i){ var pr=Math.exp(beta[0]+beta[1]*Math.log(X1_28[i])+beta[2]*Math.log(X2_28[i])); se+=(TSEC28[i]-pr)*(TSEC28[i]-pr); REGPRED28[i]=pr; });
+    }
+    return Math.sqrt(se/N28); })();
+  // 같은 회귀 예측을 등급으로 바꾼 정확도, 20초 미만 작업과 나머지의 RMSE
+  var REGGRADE28=(function(){ var ok=0, sS=0, nS=0, sB=0, nB=0;
+    REGPRED28.forEach(function(p,i){ var g=(p<10)?0:(p<50?1:(p<130?2:3)); if(g===Y28[i]) ok++;
+      var e=(TSEC28[i]-p)*(TSEC28[i]-p); if(TSEC28[i]<20){ sS+=e; nS++; } else { sB+=e; nB++; } });
+    return {acc:ok/N28, rmseShort:Math.sqrt(sS/nS), rmseLong:Math.sqrt(sB/nB), nShort:nS}; })();
 
   // 실행시간 히스토그램(로그 구간)
   var HEDGES28=[0.3,1,3,10,30,90,270], HLAB28=['0.3~1','1~3','3~10','10~30','30~90','90~270'];
@@ -144,7 +165,7 @@
 
   // ── 5겹 교차검증: softmax(OOF 로짓 보존) / 트리 / 배깅 ──────────────────────────
   var FOLDS28=5;
-  var LOGITS_OOF28=new Array(N28), PRED_SOFT28=new Array(N28), PRED_TREE28=new Array(N28), PRED_BAG28=new Array(N28);
+  var LOGITS_OOF28=new Array(N28), PRED_SOFT28=new Array(N28), PRED_TREE28=new Array(N28), PRED_BAG28=new Array(N28), PROBS_BAG28=new Array(N28);
   (function(){
     var bagRng=LCG(777888);
     for(var f=0; f<FOLDS28; f++){
@@ -168,7 +189,9 @@
       var tree=buildTree28(localIdx,trFeatRaw,trYRaw,K28,0,4,6);
       teIdx.forEach(function(i){ PRED_TREE28[i]=predTree28(tree,[X1_28[i],X2_28[i]]); });
       var bagTrees=buildBag28(localIdx,trFeatRaw,trYRaw,K28,7,4,6,bagRng);
-      teIdx.forEach(function(i){ PRED_BAG28[i]=predBag28(bagTrees,[X1_28[i],X2_28[i]],K28); });
+      teIdx.forEach(function(i){ PRED_BAG28[i]=predBag28(bagTrees,[X1_28[i],X2_28[i]],K28);
+        var v=[0,0,0,0]; bagTrees.forEach(function(t){ v[predTree28(t,[X1_28[i],X2_28[i]])]++; });
+        PROBS_BAG28[i]=v.map(function(x){ return x/bagTrees.length; }); });
     }
   })();
   var M_SOFT28=accKappa28(PRED_SOFT28,Y28,K28);
@@ -200,6 +223,17 @@
   for(var _i28=0;_i28<N28;_i28++){ PROBS_OOF28[_i28]=softmax4(LOGITS_OOF28[_i28]); PRED_EXPCOST28[_i28]=expectedCostPred28(PROBS_OOF28[_i28]); }
   var M_ARGMAX28=accKappa28(PRED_ARGMAX28,Y28,K28), COST_ARGMAX28=totalCost28(M_ARGMAX28.M);
   var M_EXPCOST28=accKappa28(PRED_EXPCOST28,Y28,K28), COST_EXPCOST28=totalCost28(M_EXPCOST28.M);
+  // 같은 규칙을 배깅의 투표 비율(7그루)에 얹은 경우, 그리고 「전부 M」 기준선
+  var PRED_BAGEC28=PROBS_BAG28.map(expectedCostPred28);
+  var M_BAGEC28=accKappa28(PRED_BAGEC28,Y28,K28), COST_BAGEC28=totalCost28(M_BAGEC28.M);
+  // 배깅을 51그루로 늘려 투표 비율을 덜 거칠게 한 경우
+  var COST_BAGEC51_28=(function(){ var rng=LCG(5551), B=51, pr=new Array(N28);
+    for(var f=0;f<FOLDS28;f++){ var tr=[],te=[]; for(var i=0;i<N28;i++){ (i%FOLDS28===f?te:tr).push(i); }
+      var raw=tr.map(function(i){return [X1_28[i],X2_28[i]];}), yy=tr.map(function(i){return Y28[i];});
+      var trees=buildBag28(tr.map(function(v,k){return k;}),raw,yy,K28,B,4,6,rng);
+      te.forEach(function(i){ var v=[0,0,0,0]; trees.forEach(function(t){ v[predTree28(t,[X1_28[i],X2_28[i]])]++; }); pr[i]=expectedCostPred28(v.map(function(x){return x/B;})); }); }
+    return totalCost28(accKappa28(pr,Y28,K28).M); })();
+  var COST_ALLM28=totalCost28(accKappa28(new Array(N28).fill(2),Y28,K28).M);
   var DISAGREE28=[]; for(_i28=0;_i28<N28;_i28++) if(PRED_ARGMAX28[_i28]!==PRED_EXPCOST28[_i28]) DISAGREE28.push(_i28);
 
   function pr28(M,k){ var rowSum=0; for(var a=0;a<4;a++) rowSum+=M[k][a]; return rowSum>0?(M[k][k]/rowSum):null; }
@@ -230,14 +264,16 @@
       ctx.font='12px ui-monospace,Menlo,monospace';
       if(s.step===1){
         ctx.fillStyle=RED; ctx.fillText('평균만 예측(회귀)할 때 RMSE = '+RMSEMEAN28.toFixed(1)+'초', W*0.04, codeBot+46);
-        ctx.fillStyle=BLU; ctx.fillText('다수 등급(F)만 답할 때(분류) 정확도 = '+BASEACC28.toFixed(3), W*0.04, codeBot+68);
+        ctx.fillStyle=GLD; ctx.fillText('x1·x2로 실제 회귀(로그 변환)해도 RMSE = '+RMSEREG28.toFixed(1)+'초', W*0.04, codeBot+68);
+        ctx.fillStyle=BLU; ctx.fillText('다수 등급(F)만 답할 때(분류) 정확도 = '+BASEACC28.toFixed(3), W*0.04, codeBot+90);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('오차 34.5초는 등급 경계 폭(10~130초)보다 훨씬 커서 회귀는 스케줄러에 쓸모가 적습니다', W*0.04, codeBot+90);
+        ctx.fillText('큰 오차는 긴 작업에서 나옵니다: 20초 미만 '+REGGRADE28.rmseShort.toFixed(1)+'초, 나머지 '+REGGRADE28.rmseLong.toFixed(1)+'초', W*0.04, codeBot+112);
+        ctx.fillText('회귀 예측을 등급으로 바꾼 정확도 '+REGGRADE28.acc.toFixed(3)+' (분류기 '+M_ARGMAX28.acc.toFixed(3)+')', W*0.04, codeBot+130);
       } else if(s.step===2){
         ctx.fillStyle=GLD; ctx.fillText('VF '+CNT28[0]+'건('+(CNT28[0]/N28*100).toFixed(1)+'%)  F '+CNT28[1]+'건('+(CNT28[1]/N28*100).toFixed(1)+'%)', W*0.04, codeBot+46);
         ctx.fillStyle=GLD; ctx.fillText('M '+CNT28[2]+'건('+(CNT28[2]/N28*100).toFixed(1)+'%)  L '+CNT28[3]+'건('+(CNT28[3]/N28*100).toFixed(1)+'%)', W*0.04, codeBot+68);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=RED;
-        ctx.fillText('L(김)은 가장 드물지만(2.9%) 잘못 짧다고 판정하면 손해가 가장 큽니다', W*0.04, codeBot+90);
+        ctx.fillText('L(김)은 가장 드물지만('+(CNT28[3]/N28*100).toFixed(1)+'%) 잘못 짧다고 판정하면 손해가 가장 큽니다', W*0.04, codeBot+90);
       }
 
       var bx0=W*0.49, bx1=W*0.965, bTop=32, bBot=155;
@@ -271,7 +307,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (분포 → 회귀 vs 분류 → 등급 불균형)', true);
-      E.big('사례: 작업 스케줄링 — 몇 등급으로 나눌까', '고성능 컴퓨팅 스케줄러는 작업이 「대략 얼마나 걸릴지」만 알아도 자원 배분을 크게 개선할 수 있습니다. 이번 사례는 계산 작업 '+N28+'건의 입력크기(x1)·반복수(x2)로부터 실행시간(초)을 추정한 뒤, 이를 <b>매우짧음(VF)·짧음(F)·보통(M)·김(L)</b> 네 등급으로 나눠 분류합니다. 실행시간을 그대로 회귀로 예측하면 평균만 맞히는 기준선의 오차가 '+RMSEMEAN28.toFixed(1)+'초로, 등급 경계 폭(10·50·130초)보다 훨씬 큽니다 — 소수의 아주 긴 작업이 오차를 지배하기 때문입니다. 반면 등급으로 나누면 다수 등급(F)만 늘 답하는 단순 기준도 정확도 '+BASEACC28.toFixed(3)+'을 얻고, 무엇보다 스케줄러가 실제로 필요로 하는 「어느 큐에 넣을까」라는 질문에 바로 답합니다. 다만 등급 분포는 VF '+(CNT28[0]/N28*100).toFixed(0)+'%·F '+(CNT28[1]/N28*100).toFixed(0)+'%·M '+(CNT28[2]/N28*100).toFixed(0)+'%·L '+(CNT28[3]/N28*100).toFixed(1)+'%로 심하게 <b>불균형</b>합니다.'); }
+      E.big('사례: 작업 스케줄링 — 몇 등급으로 나눌까', '고성능 컴퓨팅 스케줄러는 작업이 「대략 얼마나 걸릴지」만 알아도 자원 배분을 크게 개선할 수 있습니다. 이번 사례는 계산 작업 '+N28+'건의 입력크기(x1)·반복수(x2)로부터 실행시간(초)을 추정한 뒤, 이를 <b>매우짧음(VF)·짧음(F)·보통(M)·김(L)</b> 네 등급으로 나눠 분류합니다. 실행시간을 그대로 회귀로 예측하면 평균만 맞히는 기준선의 오차가 '+RMSEMEAN28.toFixed(1)+'초이고, 두 특징으로 실제 회귀(로그 변환)를 해도 '+RMSEREG28.toFixed(1)+'초입니다(이 오차는 긴 작업이 지배해 20초 미만 작업은 '+REGGRADE28.rmseShort.toFixed(1)+'초, 나머지는 '+REGGRADE28.rmseLong.toFixed(1)+'초입니다). 회귀 예측을 등급으로 바꾸면 정확도가 '+REGGRADE28.acc.toFixed(3)+'로 분류기('+M_ARGMAX28.acc.toFixed(3)+')보다 낮습니다 — 소수의 아주 긴 작업이 오차를 지배하기 때문입니다. 반면 등급으로 나누면 다수 등급(F)만 늘 답하는 단순 기준도 정확도 '+BASEACC28.toFixed(3)+'을 얻고, 무엇보다 스케줄러가 실제로 필요로 하는 「어느 큐에 넣을까」라는 질문에 바로 답합니다. 다만 등급 분포는 VF '+(CNT28[0]/N28*100).toFixed(0)+'%·F '+(CNT28[1]/N28*100).toFixed(0)+'%·M '+(CNT28[2]/N28*100).toFixed(0)+'%·L '+(CNT28[3]/N28*100).toFixed(1)+'%로 심하게 <b>불균형</b>합니다.'); }
   },
 
   // ══════════ 2. 다중 클래스의 평가 — 혼동행렬과 비용 ══════════
@@ -282,12 +318,13 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        'proba = clf.predict_proba(X_test)',
+        {t:'proba = cross_val_predict(clf, X, y, cv=5,', hl:'cross_val_predict'},
+        {t:'    method="predict_proba")   # 140건 전부'},
         {t:'y_pred = proba.argmax(axis=1)', hl:'argmax'},
-        {t:'cm = confusion_matrix(y_test, y_pred)', hl:'confusion_matrix'},
+        {t:'cm = confusion_matrix(y, y_pred).T', hl:'.T'},
         {t:'total_cost = (cm * COST).sum()', hl:'COST'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'evaluate.py', 3);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'evaluate.py', 4);
       var pred=predWithBias28(s.bias);
       var mk=accKappa28(pred,Y28,K28), cost=totalCost28(mk.M);
       var ry=codeBot+20;
@@ -298,7 +335,17 @@
       ctx.fillStyle=RED;
       ctx.fillText('이 두 특징만으로는 M·L 등급을 한 번도 예측하지 못하는 지점이 있습니다', W*0.04, ry+45);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('슬라이더로 L 로짓을 밀어 올리면 예측이 바뀌며 정확도·비용이 각자 다르게 움직입니다', W*0.04, ry+66);
+      ctx.fillText('슬라이더로 L 로짓(L 등급의 점수)에 값을 더하면 정확도·비용이 각자 움직입니다', W*0.04, ry+66);
+      // 비용행렬 COST[예측][실제] — 총비용 = 혼동행렬(행=예측, 열=실제)과 원소별로 곱해 더한 값
+      ctx.fillStyle=TXT; ctx.fillText('비용행렬 COST[예측][실제] (행=예측, 열=실제)', W*0.04, ry+88);
+      var cmx=W*0.04, cmw=W*0.07, cmy=ry+96, cmh=16;
+      ctx.font='11px ui-monospace,Menlo,monospace'; ctx.textAlign='center';
+      for(var ck=0;ck<4;ck++){ ctx.fillStyle=GLD; ctx.fillText(CLASSCODE[ck], cmx+cmw*(ck+1.5), cmy+12); ctx.fillText(CLASSCODE[ck], cmx+cmw*0.5, cmy+cmh*(ck+1)+12); }
+      for(var cp=0;cp<4;cp++) for(var ca=0;ca<4;ca++){
+        var cv=COST28[cp][ca]; ctx.fillStyle=cv>=5?'rgba(240,136,138,0.28)':(cv>0?'rgba(255,255,255,0.07)':'rgba(126,224,176,0.18)');
+        ctx.fillRect(cmx+cmw*(ca+1)+1, cmy+cmh*(cp+1)+1, cmw-2, cmh-2);
+        ctx.fillStyle=cv>=5?RED:TXT; ctx.fillText(String(cv), cmx+cmw*(ca+1.5), cmy+cmh*(cp+1)+12);
+      }
 
       // 4x4 혼동행렬(행=예측, 열=실제)
       var gx0=W*0.50, gx1=W*0.965, gy0=44, rowH=25;
@@ -331,14 +378,16 @@
       ctx.fillText('VF 정밀='+fmt3(pr28(mk.M,0))+' 재현='+fmt3(rec28(mk.M,0))+'   F 정밀='+fmt3(pr28(mk.M,1))+' 재현='+fmt3(rec28(mk.M,1)), gx0, py);
       ctx.fillText('M 정밀='+fmt3(pr28(mk.M,2))+' 재현='+fmt3(rec28(mk.M,2))+'   L 정밀='+fmt3(pr28(mk.M,3))+' 재현='+fmt3(rec28(mk.M,3)), gx0, py+20);
 
-      roundRect(ctx, gx0, py+34, gx1-gx0, 44, 8);
+      var mk3=accKappa28(predWithBias28(3),Y28,K28), cost3=totalCost28(mk3.M);
+      roundRect(ctx, gx0, py+34, gx1-gx0, 62, 8);
       ctx.fillStyle='rgba(255,178,122,0.08)'; ctx.fill(); ctx.strokeStyle='rgba(255,178,122,0.35)'; ctx.stroke();
       ctx.font='11.5px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='left';
-      ctx.fillText('bias=0.0·0.9은 정확도가 똑같이 0.657인데', gx0+10, py+52);
-      ctx.fillText('총비용은 160과 156으로 다릅니다', gx0+10, py+70);
+      ctx.fillText('bias=0.0: 정확도 '+M_ARGMAX28.acc.toFixed(3)+' · 총비용 '+COST_ARGMAX28, gx0+10, py+52);
+      ctx.fillText('bias=3.0: 정확도 '+mk3.acc.toFixed(3)+' · 총비용 '+cost3, gx0+10, py+70);
+      ctx.fillStyle=DIM; ctx.fillText('정확도는 내려가는데 비용은 오히려 줄어듭니다', gx0+10, py+88);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 L 판정 가중치를 올려 혼동행렬·비용이 바뀌는 것을 보세요', true);
-      E.big('다중 클래스의 평가 — 혼동행렬과 비용', '4개 등급을 예측하면 오차표는 2×2가 아니라 <b>4×4 혼동행렬</b>이 됩니다(행=예측, 열=실제). 이 데이터에 다항 로지스틱을 5겹 교차검증으로 적합하면 정확도는 '+M_ARGMAX28.acc.toFixed(3)+'이지만, 예산요청·실적점수 같은 두 특징만으로는 M·L 등급을 <b>한 번도 예측하지 못합니다</b>(혼동행렬 3·4행이 전부 0). 정확도만 보면 그럴듯하지만, 혼동행렬에 <b>비용행렬을 원소별로 곱해 더하면</b> 총비용은 '+COST_ARGMAX28+'입니다. 슬라이더로 L 로짓에 가중치를 더하면 정확도와 비용이 <b>서로 다른 리듬으로</b> 움직입니다 — 실제로 bias=0.0과 bias=0.9는 정확도가 똑같이 0.657인데 총비용은 160과 156으로 다릅니다. <b>정확도가 같아도 비용은 다를 수 있다</b>는 것이 이 장의 첫 번째 교훈입니다.'); }
+      E.big('다중 클래스의 평가 — 혼동행렬과 비용', '4개 등급을 예측하면 오차표는 2×2가 아니라 <b>4×4 혼동행렬</b>이 됩니다(행=예측, 열=실제). 이 데이터에 다항 로지스틱을 5겹 교차검증으로 적합하면 정확도는 '+M_ARGMAX28.acc.toFixed(3)+'이지만, 입력크기·반복수 두 특징만으로는 M·L 등급을 <b>한 번도 예측하지 못합니다</b>(혼동행렬 3·4행이 전부 0). 정확도만 보면 그럴듯하지만, 혼동행렬에 왼쪽의 <b>비용행렬을 원소별로 곱해 더하면</b> 총비용은 '+COST_ARGMAX28+'입니다. 슬라이더로 L 로짓(소프트맥스 직전의 L 등급 점수)에 값을 더하면 정확도와 비용이 <b>서로 다른 방향으로</b> 움직입니다 — bias=0.0에서 3.0으로 가면 정확도는 '+M_ARGMAX28.acc.toFixed(3)+'에서 '+accKappa28(predWithBias28(3),Y28,K28).acc.toFixed(3)+'로 내려가는데 총비용은 '+COST_ARGMAX28+'에서 '+totalCost28(accKappa28(predWithBias28(3),Y28,K28).M)+'으로 줄어듭니다. <b>정확도가 오른다고 비용이 줄어드는 것은 아니다</b>가 이 장의 첫 번째 교훈입니다.'); }
   },
 
   // ══════════ 3. 모델 후보 비교 — 잣대에 따라 순위가 바뀐다 ══════════
@@ -449,6 +498,7 @@
         ctx.font='11.5px sans-serif'; ctx.fillStyle=RED;
         ctx.fillText('argmax은 M을 단 한 번도 고르지 않지만, 기대비용 규칙은 '+cntE[2]+'번 골라', W*0.04, ry+68);
         ctx.fillText('실제 M·L 작업을 훨씬 많이 잡아냅니다(재현율 상승)', W*0.04, ry+87);
+        ctx.fillStyle=GLD; ctx.fillText('=140건 중 '+cntE[2]+'건을 M으로 답하는 사실상 「거의 전부 M」 규칙입니다(28.5에서 비교)', W*0.04, ry+106);
       }
 
       var bx0=W*0.49, bx1=W*0.965, by0=40, by1=210;
@@ -477,51 +527,54 @@
   // ══════════ 5. 운영으로 ══════════
   { id:'bda28_05',
     enter:function(E){ this.s={step:0}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%6; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:"strategies = {'기준':base, '확률최대':argmax,", dim:true},
-        {t:"    '기대비용':cost_rule, '최선모델':best_cv}", dim:true},
-        {t:'{name: total_cost(y_test, pred)', dim:true},
-        {t:'  for name, pred in strategies.items()}', hl:'total_cost'}
+        {t:"strategies = [all_F, all_M, argmax,", dim:true},
+        {t:"              bagging, bag_rule, lin_rule]", dim:true},
+        {t:'[total_cost(y_test, p) for p in strategies]', hl:'total_cost'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'summary.py', 3);
-      var names=['기준(다수등급)','argmax(선형)','최선모델(배깅)','기대비용(선형)'];
-      var costs=[COST_BASE28, COST_ARGMAX28, COST_BAG28, COST_EXPCOST28];
-      var cols=[DIM, BLU, GLD, GRN];
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'summary.py', 2);
+      var names=['기준: 전부 F','기준: 전부 M','argmax(선형)','배깅','배깅+비용규칙','선형+비용규칙'];
+      var shortL=['전부F','전부M','argmax','배깅','배깅+규칙','선형+규칙'];
+      var costs=[COST_BASE28, COST_ALLM28, COST_ARGMAX28, COST_BAG28, COST_BAGEC28, COST_EXPCOST28];
+      var cols=[DIM, '#b9b2c4', BLU, GLD, PUR, GRN];
       var ry=codeBot+18;
       ctx.textAlign='left'; ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('이번 장에서 시도한 전략들의 총비용(같은 140건 기준)', W*0.04, ry);
-      var shown=Math.min(s.step+1,4);
+      ctx.fillText('같은 140건의 총비용 (% 는 가장 좋은 단일 등급 기준선 「전부 M」 대비)', W*0.04, ry);
+      var shown=Math.min(s.step+1,6);
       for(var m=0;m<shown;m++){
-        var pct=(1-costs[m]/COST_BASE28)*100;
+        var rel=(1-costs[m]/COST_ALLM28)*100;
         ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=cols[m];
-        ctx.fillText(names[m]+'  비용='+costs[m]+(m>0?'  ('+pct.toFixed(1)+'% 절감)':''), W*0.04, ry+22+m*20);
+        ctx.fillText(names[m]+'  비용='+costs[m]+(m>=2?(rel>=0?'  ('+rel.toFixed(0)+'% 절감)':'  ('+(-rel).toFixed(0)+'% 증가)'):''), W*0.04, ry+22+m*19);
       }
-      if(shown===4){
+      if(shown===6){
+        var better=[]; for(var q=2;q<6;q++) if(costs[q]<COST_ALLM28) better.push(names[q]);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT;
-        ctx.fillText('실무에서는 지연 허용치·재학습 주기를 함께 따져', W*0.04, ry+22+4*20+8);
-        ctx.fillText('가장 단순히 절감되는 방법부터 적용하는 것이 안전합니다', W*0.04, ry+22+4*20+27);
+        ctx.fillText('「전부 M」('+COST_ALLM28+')보다 낮은 전략: '+better.join('·'), W*0.04, ry+22+6*19+6);
+        ctx.fillStyle=DIM;
+        ctx.fillText('모델을 바꾸는 것보다 판정 규칙을 바꾸는 쪽이 더 크게 줄입니다', W*0.04, ry+22+6*19+24);
+        ctx.fillText('배깅 확률은 투표 비율(7그루) — 51그루로 늘리면 규칙 비용 '+COST_BAGEC51_28, W*0.04, ry+22+6*19+42);
+        ctx.fillText('선형은 매끄러운 연속 확률 — 확률 정의가 규칙의 효과를 바꿉니다', W*0.04, ry+22+6*19+60);
       }
 
-      var bx0=W*0.49, bx1=W*0.965, by0=36, by1=220;
+      var bx0=W*0.49, bx1=W*0.965, by0=36, by1=215;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by1); ctx.lineTo(bx1,by1); ctx.stroke();
       ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
-      ctx.fillText('총비용 비교 — 낮을수록 좋음', bx0, by0-8);
-      var groupW=(bx1-bx0)/4, maxC=COST_BASE28+10;
+      ctx.fillText('총비용 비교 — 낮을수록 좋음 (점선=전부 M 기준선)', bx0, by0-8);
+      var groupW=(bx1-bx0)/6, maxC=COST_BASE28+10;
       for(m=0;m<shown;m++){
-        var gx=bx0+m*groupW+groupW*0.22, bw=groupW*0.56;
+        var gx=bx0+m*groupW+groupW*0.15, bw=groupW*0.7;
         var hh=(costs[m]/maxC)*(by1-by0);
         ctx.fillStyle=cols[m]; ctx.fillRect(gx, by1-hh, bw, hh);
         ctx.font='11.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT; ctx.textAlign='center';
         ctx.fillText(String(costs[m]), gx+bw/2, by1-hh-6);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        var lbl2=names[m].split('(')[0];
-        ctx.font='11px sans-serif';
-        ctx.fillText(lbl2, gx+bw/2, by1+16);
+        ctx.fillText(shortL[m], gx+bw/2, by1+16);
       }
+      if(shown>=2){ var yM=by1-(COST_ALLM28/maxC)*(by1-by0); ctx.strokeStyle=GLD; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(bx0,yM); ctx.lineTo(bx1,yM); ctx.stroke(); ctx.setLineDash([]); }
 
-      var noteY=by1+38;
+      var noteY=by1+34;
       roundRect(ctx, bx0, noteY, bx1-bx0, 78, 8);
       ctx.fillStyle='rgba(255,178,122,0.06)'; ctx.fill(); ctx.strokeStyle='rgba(255,178,122,0.30)'; ctx.stroke();
       ctx.font='11.5px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='left';
@@ -532,7 +585,7 @@
       ctx.fillText('· 비용행렬 자체도 업무 변화에 맞춰 주기적으로 재검토', bx0+10, noteY+73);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 전략을 하나씩 추가해 비교, 마지막에 운영 체크리스트', true);
-      E.big('운영으로', '이번 장에서 시도한 네 전략 — 기준(다수 등급)·argmax(확률 최대)·최선 모델(배깅)·기대비용 최소 — 을 같은 140건에 적용한 총비용을 나란히 놓으면 '+COST_BASE28+' → '+COST_ARGMAX28+' → '+COST_BAG28+' → <b>'+COST_EXPCOST28+'</b>로 꾸준히 줄어듭니다. 흥미로운 점은 <b>모델을 더 정교하게 바꾸는 것(배깅, '+(100-COST_BAG28/COST_BASE28*100).toFixed(0)+'% 절감)보다 같은 모델에 비용을 반영한 판정 규칙을 씌우는 것(기대비용, '+(100-COST_EXPCOST28/COST_BASE28*100).toFixed(0)+'% 절감)이 더 크게 이깁니다</b> — 구현 난도는 오히려 후자가 낮습니다. 실제 스케줄러에 넣을 때는 정확도 숫자만으로 끝나지 않습니다: 오판했을 때 되돌릴 수 있는 <b>지연 허용치</b>, 작업 특성이 계절이나 프로젝트에 따라 바뀔 때의 <b>재학습 주기</b>, 그리고 <b>비용행렬 자체가 업무 우선순위 변화에 맞춰 살아있는 문서</b>여야 한다는 점까지 함께 관리해야 이 26%~55%의 절감이 실제 현장에서도 재현됩니다.'); }
+      E.big('운영으로', '이번 장에서 시도한 전략의 총비용을 같은 '+N28+'건에서 나란히 놓습니다. 기준선은 두 개입니다 — 가장 흔한 등급 F만 답하는 '+COST_BASE28+', 그리고 단일 등급 가운데 가장 싼 M만 답하는 '+COST_ALLM28+'. 선형 모델의 확률 최대 판정('+COST_ARGMAX28+')과 배깅('+COST_BAG28+')은 「전부 F」보다는 낮지만 <b>「전부 M」보다는 오히려 높고</b>, 같은 모델에 기대비용 규칙을 얹은 선형('+COST_EXPCOST28+', 전부 M 대비 '+((1-COST_EXPCOST28/COST_ALLM28)*100).toFixed(0)+'% 절감)은 분명히, 배깅('+COST_BAGEC28+')은 겨우 기준선 아래로 내려옵니다. 즉 <b>모델을 더 정교하게 바꾸는 것(선형→배깅)보다 비용을 반영한 판정 규칙을 씌우는 것이 더 크게 이기고</b>, 구현 난도는 오히려 후자가 낮습니다. 다만 이 비용행렬에서는 M으로 예측하면 틀려도 비용이 1 이하라 M이 「안전한 도피처」가 되는 구조이므로, 비용행렬 자체를 업무팀과 확인해야 합니다. 실제 스케줄러에 넣을 때는 오판했을 때 되돌릴 수 있는 <b>지연 허용치</b>, 작업 특성이 바뀔 때의 <b>재학습 주기</b>, 업무 우선순위 변화에 맞춰 고쳐 쓰는 <b>비용행렬 관리</b>까지 함께 챙겨야 이 절감이 현장에서도 재현됩니다.'); }
   }
 
   ];

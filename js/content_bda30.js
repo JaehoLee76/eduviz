@@ -79,7 +79,7 @@
       var trainIdx=[], testIdx=[];
       for(var i=0;i<n;i++){ if((i+(off||0))%folds===f) testIdx.push(i); else trainIdx.push(i); }
       testIdx.forEach(function(ti){
-        if(idxs.length===0){ var c1=trainIdx.filter(function(i){return y[i]===1;}).length; preds[ti]=(c1*2>=trainIdx.length)?1:0; return; }
+        if(idxs.length===0){ var c1=trainIdx.filter(function(i){return y[i]===1;}).length; preds[ti]=(c1*2>trainIdx.length)?1:0; return; }
         var ds=trainIdx.map(function(tr){ return {i:tr, d:dist2(idxs,ti,tr)}; });
         ds.sort(function(a,b){return a.d-b.d;});
         var votes=0; for(var t=0;t<k && t<ds.length;t++) votes+=y[ds[t].i];
@@ -205,6 +205,100 @@
     full: finalReport(FULL_IDX30)
   };
 
+  // ── 정직한 재측정(지연 계산): 변수 선택을 바깥 폴드의 훈련 구간 안에서만 한다 ──
+  // 바깥 5겹은 서로 다른 3가지 분할(번호 순서 분할 + 섞어서 나눈 2가지)의 평균이고, 「겉보기」는 변수를 전체 자료로 한 번 고른 뒤
+  // 같은 분할들로 평가한 값, 「정직」은 분할마다 훈련 구간 안에서만 다시 고른 값이다. 래퍼는 훈련 구간 안쪽 5겹 kNN 정확도로 전진 선택 6개를 고른다.
+  function permAssign30(seed){
+    var rng=LCG(seed), keys=[]; for(var i=0;i<N30;i++) keys.push({i:i,k:rng()});
+    keys.sort(function(a,b){return a.k-b.k;});
+    var a=new Array(N30); keys.forEach(function(o,pos){ a[o.i]=pos%5; }); return a;
+  }
+  var SPLITS30=[range(0,N30).map(function(i){return i%5;})].concat([4401,4402,4403,4404,4405,4406,4407,4408,4409,4410,4411].map(permAssign30));
+  var _PD30=[];
+  function pd30(j){ if(!_PD30[j]){ var M=new Float64Array(N30*N30), x=FEATSs30[j]; for(var a=0;a<N30;a++) for(var b=0;b<N30;b++){ var d=x[a]-x[b]; M[a*N30+b]=d*d; } _PD30[j]=M; } return _PD30[j]; }
+  function distMat30(idxs){ var M=new Float64Array(N30*N30); idxs.forEach(function(j){ var P=pd30(j); for(var k=0;k<M.length;k++) M[k]+=P[k]; }); return M; }
+  function knnPredM30(M,extra,trRows,teRows,y){
+    var out={};
+    teRows.forEach(function(ti){
+      var bd=[], bi=[];   // 가까운 5개만 유지(동률이면 앞선 표본 우선)
+      for(var q=0;q<trRows.length;q++){ var tr=trRows[q], d=M[ti*N30+tr]+(extra?extra[ti*N30+tr]:0);
+        if(bd.length<5 || d<bd[bd.length-1]){ var pos=0; while(pos<bd.length && bd[pos]<=d) pos++; bd.splice(pos,0,d); bi.splice(pos,0,tr); if(bd.length>5){ bd.pop(); bi.pop(); } } }
+      var votes=0; for(var t=0;t<bi.length;t++) votes+=y[bi[t]];
+      out[ti]=votes*2>=bi.length?1:0;
+    });
+    return out;
+  }
+  function knnPredSub30(idxs,trRows,teRows,y){ return knnPredM30(distMat30(idxs),null,trRows,teRows,y); }
+  function innerAccM30(M,extra,rows,y){
+    var correct=0;
+    for(var f=0;f<5;f++){
+      var tr=[],te=[]; for(var j=0;j<rows.length;j++){ (j%5===f?te:tr).push(rows[j]); }
+      var pr=knnPredM30(M,extra,tr,te,y); te.forEach(function(ti){ if(pr[ti]===y[ti]) correct++; });
+    }
+    return correct/rows.length;
+  }
+  function filterSelTrain30(trRows,y,tau){
+    var yTr=trRows.map(function(i){return y[i];}), sel=[];
+    for(var j=0;j<P30;j++){ var xs=trRows.map(function(i){return FEATS30[j][i];}); if(Math.abs(corr(xs,yTr))>=tau) sel.push(j); }
+    return sel;
+  }
+  function wrapSelTrain30(trRows,y,steps){
+    var selected=[], remaining=range(0,P30), M=new Float64Array(N30*N30);
+    for(var s=0;s<steps;s++){
+      var best=null,bestAcc=-1;
+      remaining.forEach(function(c){ var a=innerAccM30(M,pd30(c),trRows,y); if(a>bestAcc){ bestAcc=a; best=c; } });
+      selected.push(best); remaining=remaining.filter(function(v){return v!==best;});
+      var P=pd30(best); for(var k=0;k<M.length;k++) M[k]+=P[k];
+    }
+    return selected;
+  }
+  function honestEval30(selector,y){
+    var accs=[], kaps=[];
+    SPLITS30.forEach(function(assign){
+      var preds=new Array(N30);
+      for(var f=0;f<5;f++){
+        var tr=[],te=[]; for(var i=0;i<N30;i++){ (assign[i]===f?te:tr).push(i); }
+        var sel=selector(tr,y), pr;
+        if(sel.length===0){ var c1=tr.filter(function(i){return y[i]===1;}).length; te.forEach(function(ti){ preds[ti]=(c1*2>tr.length)?1:0; }); }
+        else { pr=knnPredSub30(sel,tr,te,y); te.forEach(function(ti){ preds[ti]=pr[ti]; }); }
+      }
+      var ak=accKappa(preds,y); accs.push(ak.acc); kaps.push(ak.kappa);
+    });
+    return {acc:mean(accs), kappa:mean(kaps), sd:std(accs), arr:accs};
+  }
+  var _HON30=null;
+  function honestCase30(){
+    if(_HON30) return _HON30;
+    _HON30={
+      app:{ clin:honestEval30(function(){return BASE_IDX30;},Y30), full:honestEval30(function(){return FULL_IDX30;},Y30),
+            filt:honestEval30(function(){return FILTER_IDX30;},Y30), wrap:honestEval30(function(){return WRAP_IDX30;},Y30) },
+      hon:{ clin:null, full:null,
+            filt:honestEval30(function(tr,y){return filterSelTrain30(tr,y,FILTER_TAU30);},Y30),
+            wrap:honestEval30(function(tr,y){return wrapSelTrain30(tr,y,6);},Y30) }
+    };
+    _HON30.hon.clin=_HON30.app.clin; _HON30.hon.full=_HON30.app.full;
+    _HON30.strong3=honestEval30(function(){return [0,1,2];},Y30);
+    // 분할마다의 부풀림(겉보기−정직)의 평균과 흔들림, 정직한 필터−래퍼 차이
+    function paired(a,b){ var d=a.arr.map(function(v,i){return v-b.arr[i];}); return {mean:mean(d), sd:std(d)}; }
+    _HON30.infl={ filt:paired(_HON30.app.filt,_HON30.hon.filt), wrap:paired(_HON30.app.wrap,_HON30.hon.wrap) };
+    _HON30.gap=paired(_HON30.hon.filt,_HON30.hon.wrap);
+    _HON30.inflGap=(function(){ var d=_HON30.app.wrap.arr.map(function(v,i){ return (v-_HON30.hon.wrap.arr[i])-(_HON30.app.filt.arr[i]-_HON30.hon.filt.arr[i]); }); return {mean:mean(d), sd:std(d)}; })();
+    return _HON30;
+  }
+  // 라벨을 40번 다르게 섞어 같은 비교를 반복(한 번의 결과가 운에 흔들리는지 확인)
+  var _SHUF40=null;
+  function shuffled40(){
+    if(_SHUF40) return _SHUF40;
+    var imp=[],cor=[];
+    for(var sd=0;sd<40;sd++){
+      var rng=LCG(31000+sd*7), y=Y30.slice();
+      for(var i=y.length-1;i>0;i--){ var jx=Math.floor(rng()*(i+1)); var tmp=y[i]; y[i]=y[jx]; y[jx]=tmp; }
+      imp.push(improperAcc(y,2)); cor.push(correctAcc(y,2));
+    }
+    _SHUF40={imp:{mean:mean(imp),sd:std(imp)}, cor:{mean:mean(cor),sd:std(cor)}};
+    return _SHUF40;
+  }
+
   var scenes = [
 
   // ══════════ 1. 변수를 줄여야 하는 이유 ══════════
@@ -213,7 +307,7 @@
     tap:function(E){ this.s.step=(this.s.step+1)%NOISE_LEVELS30.length; E.blip(360+this.s.step*60,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'from sklearn.linear_model import LogisticRegression', hl:'LogisticRegression'},
+        {t:'clf = LogisticRegression(penalty=None)', hl:'LogisticRegression'},
         {t:'X_ext = np.hstack([X_clinical, X_candidate[:, :k]])', hl:'X_ext'},
         {t:'acc = cross_val_score(clf, X_ext, y, cv=5).mean()', hl:'cross_val_score'}
       ];
@@ -271,6 +365,8 @@
       else { ctx.fillStyle=RED; ctx.fillText('선택된 변수가 없습니다 — τ를 낮추세요', W*0.04, ry+22); }
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('전체 '+P30+'개(τ=0) 정확도는 잡음까지 끌어안아 낮습니다', W*0.04, ry+44);
+      ctx.fillText('이 절부터 모델은 kNN(이웃 5개) — 30.1의 로지스틱과 다릅니다', W*0.04, ry+62);
+      ctx.fillText('※ 변수를 고른 자료로 그대로 잰 값이라 부풀려져 있습니다(30.4)', W*0.04, ry+80);
 
       var bx0=W*0.49, bx1=W*0.965, by0=40, bh=180, bw=(bx1-bx0)/P30;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
@@ -286,7 +382,7 @@
       ctx.fillStyle=TXT; ctx.fillText('변수 35개를 |상관계수| 내림차순으로 나열(초록·금=강신호, 파랑=약신호, 회색=탈락)', bx0, by0-8);
 
       E.tapHint(W/2, H*0.95, null, false);
-      E.big('필터 방식 — 관련성으로 걸러내기', '필터 방식은 어떤 모델을 쓸지 정하기도 전에, 목표(인지 상태)와 각 변수의 관련성만으로 먼저 골라냅니다. 여기서는 |피어슨 상관계수|를 점수로 씁니다. 슬라이더로 임계값 τ를 올리면 선택되는 변수 수가 '+P30+'개에서 실시간으로 줄어들고, 그 부분집합으로 5겹 교차검증 정확도를 다시 계산합니다 — τ=0(전부 사용)일 때는 잡음까지 끌어안아 정확도가 낮고, 적당한 τ에서 정확도가 오릅니다. 다만 필터는 <b>변수 하나하나를 따로따로</b> 평가하므로, 두 변수를 함께 볼 때만 드러나는 상호작용은 놓칩니다 — 계산은 매우 빠르지만 그 대가입니다.'); }
+      E.big('필터 방식 — 관련성으로 걸러내기', '필터 방식은 어떤 모델을 쓸지 정하기도 전에, 목표(인지 상태)와 각 변수의 관련성만으로 먼저 골라냅니다. 여기서는 |피어슨 상관계수|를 점수로 씁니다. 슬라이더로 임계값 τ를 올리면 선택되는 변수 수가 '+P30+'개에서 실시간으로 줄어들고, 그 부분집합으로 5겹 교차검증 정확도를 다시 계산합니다(이 절부터 모델은 kNN이라 30.1의 로지스틱과 숫자가 다릅니다) — τ=0(전부 사용)일 때는 잡음까지 끌어안아 정확도가 낮고, 적당한 τ에서 정확도가 오릅니다. 다만 이 정확도는 변수를 고른 바로 그 자료로 잰 것이라 부풀려져 있어서, 30.4에서 정직하게 다시 잽니다. 다만 필터는 <b>변수 하나하나를 따로따로</b> 평가하므로, 두 변수를 함께 볼 때만 드러나는 상호작용은 놓칩니다 — 계산은 매우 빠르지만 그 대가입니다.'); }
   },
 
   // ══════════ 3. 래퍼 방식 — 재귀적 제거와 전진 선택 ══════════
@@ -369,6 +465,11 @@
         ctx.font='12.5px ui-monospace,Menlo,monospace';
         ctx.fillStyle=RED; ctx.fillText('잘못(개선 편향) 정확도 = '+IMPROPER_SHUF30.toFixed(3), W*0.04, ry+24);
         ctx.fillStyle=GRN; ctx.fillText('올바른(중첩) 정확도 = '+CORRECT_SHUF30.toFixed(3), W*0.04, ry+44);
+        var S40=shuffled40();
+        ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.fillText('위는 한 번 섞은 결과 — 40번 다르게 섞어 평균±표준편차를 보면', W*0.04, ry+68);
+        ctx.font='12px ui-monospace,Menlo,monospace';
+        ctx.fillStyle=RED; ctx.fillText('잘못 '+S40.imp.mean.toFixed(3)+' ± '+S40.imp.sd.toFixed(3), W*0.04, ry+88);
+        ctx.fillStyle=GRN; ctx.fillText('올바른 '+S40.cor.mean.toFixed(3)+' ± '+S40.cor.sd.toFixed(3)+'  (우연 수준 0.5 주위)', W*0.04, ry+108);
       }
 
       var bx0=W*0.49, bx1=W*0.965, by0=44, bh=170;
@@ -397,7 +498,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 실데이터 → 라벨을 섞은 데이터 순서로', true);
-      E.big('★선택 편향 — 가장 위험한 함정', '특징 선택을 교차검증 <b>바깥</b>에서 하면 무슨 일이 벌어질까요? 진짜 신호가 있는 데이터로는 잘못된 절차가 '+IMPROPER_REAL30.toFixed(3)+', 올바른(폴드 안에서 다시 선택하는 중첩) 절차가 '+CORRECT_REAL30.toFixed(3)+'로 그런대로 비슷해 보입니다. 하지만 라벨을 완전히 뒤섞어 <b>진짜로는 아무 신호도 없는</b> 데이터에 똑같은 비교를 해보면 극명하게 갈립니다 — 잘못된 절차는 '+IMPROPER_SHUF30.toFixed(3)+'이라는, 마치 뭔가 예측하는 것처럼 보이는 수치를 냅니다. 전체 데이터로 변수를 고르는 순간 검증용 데이터의 정보가 이미 새어 들어갔기 때문입니다(9장에서 배운 데이터 누수와 같은 함정). 올바른 절차는 '+CORRECT_SHUF30.toFixed(3)+'로 우연 수준(0.5)에 훨씬 가깝게 떨어집니다 — 이것이 정상입니다. <b>특징 선택은 반드시 리샘플링 절차 안에 넣어야</b> 한다는 것이 이 장 전체에서 가장 중요한 교훈입니다.'); }
+      E.big('★선택 편향 — 가장 위험한 함정', '특징 선택을 교차검증 <b>바깥</b>에서 하면 무슨 일이 벌어질까요? 진짜 신호가 있는 데이터에서도 잘못된 절차는 '+IMPROPER_REAL30.toFixed(3)+', 올바른(폴드 안에서 다시 선택하는 중첩) 절차는 '+CORRECT_REAL30.toFixed(3)+'로 '+(IMPROPER_REAL30-CORRECT_REAL30).toFixed(3)+'만큼 부풀려집니다. 신호가 아예 없는 데이터에서는 이 부풀림이 더 분명합니다 — 라벨을 완전히 뒤섞어 <b>진짜로는 아무 신호도 없는</b> 데이터에 똑같은 비교를 한 번 해보면 잘못된 절차는 '+IMPROPER_SHUF30.toFixed(3)+', 올바른 절차는 '+CORRECT_SHUF30.toFixed(3)+'입니다. 다만 한 번의 결과는 운에 흔들리므로, 라벨을 40번 다르게 섞어 보면 평균 잘못 '+shuffled40().imp.mean.toFixed(3)+'±'+shuffled40().imp.sd.toFixed(3)+', 올바른 '+shuffled40().cor.mean.toFixed(3)+'±'+shuffled40().cor.sd.toFixed(3)+'입니다 — 올바른 절차는 우연 수준(0.5) 주위에서 오르내리고(0.5보다 낮은 값도 그 흔들림 안입니다), 잘못된 절차는 평균이 '+(shuffled40().imp.mean-shuffled40().cor.mean).toFixed(3)+' 높게 나옵니다. 전체 데이터로 변수를 고르는 순간 검증용 데이터의 정보가 이미 새어 들어갔기 때문입니다(9장에서 배운 데이터 누수와 같은 함정). <b>특징 선택은 반드시 리샘플링 절차 안에 넣어야</b> 한다는 것이 이 장 전체에서 가장 중요한 교훈입니다.'); }
   },
 
   // ══════════ 5. 사례: 인지 상태 예측 ══════════
@@ -408,43 +509,53 @@
       var code=[
         {t:"methods = {'임상변수':clin, '필터':filt,", dim:true},
         {t:"           '래퍼':wrap, '전체':full}", dim:true},
-        {t:'for name, idx in methods.items():', dim:true},
-        {t:'    acc, kappa = evaluate_cv(X[:, idx], y)', hl:'evaluate_cv'}
+        {t:'for name, sel in methods.items():', dim:true},
+        {t:'    outer_cv(sel, X, y)   # 선택은 폴드 안', hl:'outer_cv'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'compare_selection.py', 3);
+      var HC=honestCase30();
       var names=['임상변수만(5)','필터(τ=.2,'+FILTER_IDX30.length+')','래퍼(전진6)','전체('+P30+')'];
+      var shortN=['임상(5)','필터('+FILTER_IDX30.length+')','래퍼(6)','전체('+P30+')'];
       var keys=['clin','filt','wrap','full'];
       var cols=[BLU,GRN,GLD,PUR];
       var ry=codeBot+18;
       ctx.textAlign='left'; ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('5겹 교차검증(단일 분할) — 22장의 정확도·카파로 비교', W*0.04, ry);
+      ctx.fillText('kNN(k=5)·5겹 교차검증, 12가지 분할의 평균 ± 분할 사이 표준편차', W*0.04, ry);
       var shown=Math.min(s.step+1,4);
       for(var k=0;k<shown;k++){
-        var r=CASE30[keys[k]];
+        var a=HC.app[keys[k]], h=HC.hon[keys[k]];
         ctx.font='11.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=cols[k];
-        ctx.fillText(names[k]+'  정확도='+r.acc.toFixed(3)+'  κ='+r.kappa.toFixed(3), W*0.04, ry+20+k*19);
+        ctx.fillText(names[k]+'  겉보기 '+a.acc.toFixed(3)+' → 정직 '+h.acc.toFixed(3)+'±'+h.sd.toFixed(3), W*0.04, ry+20+k*19);
       }
       if(shown===4){
+        var gapBig=Math.abs(HC.gap.mean)>HC.gap.sd;
         ctx.font='11px sans-serif'; ctx.fillStyle=RED;
-        ctx.fillText('→ 하지만 이 수치들도 변수를 고른 뒤 그 위에서 평가한 것', W*0.04, ry+20+4*19+8);
-        ctx.fillText('4절의 중첩 절차로 다시 재면 정확도는 '+IMPROPER_REAL30.toFixed(3)+' → '+CORRECT_REAL30.toFixed(3)+'로 낮아집니다', W*0.04, ry+20+4*19+26);
+        ctx.fillText('부풀림(겉보기−정직): 필터 '+HC.infl.filt.mean.toFixed(3)+'±'+HC.infl.filt.sd.toFixed(3)+' · 래퍼 '+HC.infl.wrap.mean.toFixed(3)+'±'+HC.infl.wrap.sd.toFixed(3), W*0.04, ry+20+4*19+8);
+        ctx.fillText('정직한 필터−래퍼 = '+HC.gap.mean.toFixed(3)+(gapBig?' > ':' ≤ ')+'분할 흔들림 '+HC.gap.sd.toFixed(3)+(gapBig?' → 필터가 낫습니다':' → 둘을 가를 수 없습니다'), W*0.04, ry+20+4*19+26);
+        ctx.fillStyle=DIM;
+        ctx.fillText('kNN은 임상변수 5개로 거의 못 배웠고(다수결 '+FWD_BASE30.toFixed(3)+'), 선택 방법의 우열은', W*0.04, ry+20+4*19+44);
+        ctx.fillText('모델에 따라 달라질 수 있습니다(로지스틱으로는 비교하지 않았습니다)', W*0.04, ry+20+4*19+62);
       }
 
-      var bx0=W*0.49, bx1=W*0.965, by0=32, bh=200, bw=(bx1-bx0)/4*0.62, gap=(bx1-bx0)/4;
+      var bx0=W*0.49, bx1=W*0.965, by0=44, bh=190, bw=(bx1-bx0)/4*0.74, gap=(bx1-bx0)/4;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
-      ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('정확도(연한색) vs 카파(진한색)', bx0, by0-8);
+      ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('정확도 — 연한 막대=겉보기, 진한 막대=정직', bx0, by0-24);
+      ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.fillText('(정직=변수 선택을 폴드 안에서 다시 한 값)', bx0, by0-8);
       for(k=0;k<shown;k++){
-        var r2=CASE30[keys[k]];
-        var hAcc=r2.acc*bh, hKap=Math.max(0,r2.kappa)*bh;
-        var xk=bx0+k*gap+gap*0.12;
-        ctx.fillStyle=cols[k]; ctx.globalAlpha=0.35; ctx.fillRect(xk, by0+bh-hAcc, bw*0.42, hAcc); ctx.globalAlpha=1;
-        ctx.fillStyle=cols[k]; ctx.fillRect(xk+bw*0.46, by0+bh-hKap, bw*0.42, hKap);
-        ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='center';
-        ctx.fillText(names[k], xk+bw*0.44, by0+bh+16);
+        var aa=HC.app[keys[k]].acc, hh2=HC.hon[keys[k]].acc;
+        var hA=aa*bh, hH=hh2*bh, xk=bx0+k*gap+gap*0.06, bwid=bw*0.46;
+        ctx.fillStyle=cols[k]; ctx.globalAlpha=0.35; ctx.fillRect(xk, by0+bh-hA, bwid, hA); ctx.globalAlpha=1;
+        ctx.fillStyle=cols[k]; ctx.fillRect(xk+bwid+3, by0+bh-hH, bwid, hH);
+        ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT; ctx.textAlign='center';
+        ctx.fillText(aa.toFixed(2), xk+bwid/2, by0+bh-hA-5);
+        ctx.fillText(hh2.toFixed(2), xk+bwid+3+bwid/2, by0+bh-hH-5);
+        ctx.font='11px sans-serif'; ctx.fillStyle=cols[k];
+        ctx.fillText(shortN[k], xk+bwid+1, by0+bh+16);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 방법을 하나씩 추가해 비교', true);
-      E.big('사례: 인지 상태 예측', '지금까지 배운 필터·래퍼와 비교 기준(임상변수만·전체 미선택)을 같은 '+N30+'명의 데이터에 5겹 교차검증으로 나란히 놓습니다. 임상변수 5개만 쓰면 정확도 '+CASE30.clin.acc.toFixed(3)+'(κ='+CASE30.clin.kappa.toFixed(3)+')로 신호가 약하고, 실험 후보 '+P30+'개를 전부 넣으면 오히려 '+CASE30.full.acc.toFixed(3)+'로 떨어집니다. 필터(τ=0.2, '+FILTER_IDX30.length+'개 선택)는 '+CASE30.filt.acc.toFixed(3)+'(κ='+CASE30.filt.kappa.toFixed(3)+')로 크게 개선되고, 래퍼(전진 선택 6개)는 겉보기 정확도 '+CASE30.wrap.acc.toFixed(3)+'(κ='+CASE30.wrap.kappa.toFixed(3)+')로 가장 높습니다. 그런데 4절에서 배운 대로, 변수를 고르고 그 위에서 평가한 이 수치들은 낙관적으로 부풀려져 있을 수 있습니다 — 같은 원리를 적용해 정직하게 다시 재면 정확도가 '+IMPROPER_REAL30.toFixed(3)+'에서 '+CORRECT_REAL30.toFixed(3)+'로 낮아집니다. <b>최종 선택은 가장 화려한 숫자가 아니라, 리샘플링 절차 전체를 정직하게 통과한 숫자를 기준으로</b> 삼아야 한다는 것이 이 장의 결론입니다.'); }
+      var HC2=honestCase30(), gapBig2=Math.abs(HC2.gap.mean)>HC2.gap.sd;
+      E.big('사례: 인지 상태 예측', '필터·래퍼와 비교 기준(임상변수만·전체 미선택)을 같은 '+N30+'명의 데이터에 kNN(k=5)과 5겹 교차검증으로 나란히 놓습니다. 30.1의 로지스틱과는 모델이 달라 같은 임상변수 5개도 숫자가 다릅니다(로지스틱 '+ACC_BY_NOISE30[0].toFixed(3)+', kNN '+HC2.app.clin.acc.toFixed(3)+'이고 다수결 기준은 '+FWD_BASE30.toFixed(3)+'이라 kNN은 임상변수로 거의 배우지 못합니다). 분할을 12가지로 바꿔 평균과 분할 사이 흔들림을 함께 봅니다. 변수를 전체 자료로 고른 뒤 그 위에서 잰 <b>겉보기</b> 정확도는 임상변수만 '+HC2.app.clin.acc.toFixed(3)+'·전체 '+P30+'개 '+HC2.app.full.acc.toFixed(3)+'·필터(τ=0.2, '+FILTER_IDX30.length+'개) '+HC2.app.filt.acc.toFixed(3)+'·래퍼(전진 6개) '+HC2.app.wrap.acc.toFixed(3)+'입니다. 30.4절의 원리대로 변수 선택을 폴드 안으로 넣어 <b>정직하게</b> 다시 재면 필터는 '+HC2.hon.filt.acc.toFixed(3)+', 래퍼는 '+HC2.hon.wrap.acc.toFixed(3)+'로 낮아지고, 부풀림은 필터 '+HC2.infl.filt.mean.toFixed(3)+'·래퍼 '+HC2.infl.wrap.mean.toFixed(3)+'(분할 사이 흔들림 '+HC2.infl.filt.sd.toFixed(3)+'·'+HC2.infl.wrap.sd.toFixed(3)+')입니다. 정직한 값에서 필터와 래퍼의 차이('+Math.abs(HC2.gap.mean).toFixed(3)+')는 분할 흔들림('+HC2.gap.sd.toFixed(3)+')'+(gapBig2?'보다 커서 필터가 낫다고 볼 수 있습니다':'을 넘지 못해 <b>어느 쪽이 낫다고 가를 수 없습니다</b>')+'. <b>최종 선택은 가장 화려한 숫자가 아니라, 선택 과정 전체를 폴드 안에 넣어 정직하게 잰 숫자와 그 흔들림을 기준으로</b> 삼아야 한다는 것이 이 장의 결론입니다.'); }
   }
 
   ];

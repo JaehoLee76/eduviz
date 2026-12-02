@@ -139,7 +139,8 @@
   var BEST_OOF_T27 = sweepBestThresh(OOFPROB27, Y27);
 
   // ── 언더/오버샘플링·SMOTE ──────────────────────────
-  function undersample(negIdx, stride){ var out=[]; for(var i=0;i<negIdx.length;i+=stride) out.push(negIdx[i]); return out; }
+  // 다수 클래스에서 간격을 고르게 target건을 골라 소수 클래스 건수와 정확히 맞춘다
+  function undersample(negIdx, target){ var out=[]; for(var i=0;i<target;i++) out.push(negIdx[Math.floor(i*negIdx.length/target)]); return out; }
   function oversample(posIdx, targetCount){ var out=[]; for(var i=0;i<targetCount;i++) out.push(posIdx[i%posIdx.length]); return out; }
   function smote(minorIdx, X1s, X2s, k, numSynth, seedGap){
     var rngG=LCG(seedGap), out=[];
@@ -157,19 +158,19 @@
   var SMOTE_DEMO27 = smote(IDXPOS27, X1s_27, X2s_27, 3, 16, 424242);
 
   // 리샘플링 전략별 5겹 교차검증(각 폴드의 "훈련 구간에만" 리샘플링 적용 — 검증 왜곡 방지)
-  function cvStrategy(strategy){
+  function cvStrategy(strategy, assign){
+    assign=assign||ASSIGN27;
     var predAll=new Array(N27), TPt=0,FPt=0,TNt=0,FNt=0;
     for(var f=0;f<FOLDS27;f++){
       var trIdx=[],teIdx=[];
-      for(var i=0;i<N27;i++){ if(ASSIGN27[i]===f) teIdx.push(i); else trIdx.push(i); }
+      for(var i=0;i<N27;i++){ if(assign[i]===f) teIdx.push(i); else trIdx.push(i); }
       var trPos=trIdx.filter(function(i){return Y27[i]===1;});
       var trNeg=trIdx.filter(function(i){return Y27[i]===0;});
       var feats=[],labels=[];
       if(strategy==='base'){
         trIdx.forEach(function(i){ feats.push(FEATS27[i]); labels.push(Y27[i]); });
       } else if(strategy==='under'){
-        var stride=Math.max(1,Math.round(trNeg.length/trPos.length));
-        undersample(trNeg,stride).forEach(function(i){ feats.push(FEATS27[i]); labels.push(0); });
+        undersample(trNeg,trPos.length).forEach(function(i){ feats.push(FEATS27[i]); labels.push(0); });
         trPos.forEach(function(i){ feats.push(FEATS27[i]); labels.push(1); });
       } else if(strategy==='over'){
         trNeg.forEach(function(i){ feats.push(FEATS27[i]); labels.push(0); });
@@ -221,6 +222,46 @@
     return best;
   })();
   var CV_WEIGHTED27 = cvWeighted(BEST_WPOS27.wPos);
+
+  // ── 최종 비교(27.5): 임계값·가중치를 「훈련 폴드 안쪽」 교차검증으로 고르고, 바깥 폴드에서 평가 ──
+  // 폴드 구성을 5가지로 바꿔 평균과 흔들림(표준편차)까지 본다. 첫 계산 때 한 번만 수행(느리지 않게 지연 계산).
+  var SEEDS27=[555111,1,2,3,4], WGRID27=[1,3,6,9,12,16,20,30], _FIN27=null;
+  function fitIdx27(idx,w){ return logregGDw(idx.map(function(i){return FEATS27[i];}), idx.map(function(i){return Y27[i];}), 0.5, 300, 0.02, w); }
+  function addConf27(c,pred,y){ if(pred===1&&y===1)c.TP++; else if(pred===1&&y===0)c.FP++; else if(pred===0&&y===0)c.TN++; else c.FN++; }
+  function nestedCosts27(seed){
+    var assign=foldPerm(seed,N27,FOLDS27), thr={TP:0,FP:0,TN:0,FN:0}, wt={TP:0,FP:0,TN:0,FN:0}, chosenT=[], chosenW=[];
+    for(var f=0;f<FOLDS27;f++){
+      var tr=[],te=[]; for(var i=0;i<N27;i++){ (assign[i]===f?te:tr).push(i); }
+      var ia=foldPerm(seed+31+f,tr.length,4), oof=new Array(tr.length), inner={};
+      WGRID27.forEach(function(w){ inner[w]={TP:0,FP:0,TN:0,FN:0}; });
+      for(var g=0;g<4;g++){
+        var itr=[],ite=[]; for(var j=0;j<tr.length;j++){ (ia[j]===g?ite:itr).push(j); }
+        var itrG=itr.map(function(j){return tr[j];});
+        var m0=fitIdx27(itrG,1);
+        ite.forEach(function(j){ oof[j]=logregPredict(m0,FEATS27[tr[j]]); });
+        WGRID27.forEach(function(w){ var mw=fitIdx27(itrG,w); ite.forEach(function(j){ addConf27(inner[w], logregPredict(mw,FEATS27[tr[j]])>=0.5?1:0, Y27[tr[j]]); }); });
+      }
+      var bestT=null; for(var t=0.02;t<=0.98;t+=0.01){ var c={TP:0,FP:0,TN:0,FN:0}; tr.forEach(function(ii,j){ addConf27(c,oof[j]>=t?1:0,Y27[ii]); }); var co=expCost(c); if(!bestT||co<bestT.co) bestT={t:t,co:co}; }
+      var bestW=null; WGRID27.forEach(function(w){ var co=expCost(inner[w]); if(!bestW||co<bestW.co) bestW={w:w,co:co}; });
+      chosenT.push(bestT.t); chosenW.push(bestW.w);
+      var mF=fitIdx27(tr,1), mW=fitIdx27(tr,bestW.w);
+      te.forEach(function(i){ addConf27(thr, logregPredict(mF,FEATS27[i])>=bestT.t?1:0, Y27[i]); addConf27(wt, logregPredict(mW,FEATS27[i])>=0.5?1:0, Y27[i]); });
+    }
+    return {thr:expCost(thr), w:expCost(wt), chosenT:chosenT, chosenW:chosenW};
+  }
+  function finalCompare27(){
+    if(_FIN27) return _FIN27;
+    var acc={base:[],thr:[],under:[],over:[],smote:[],w:[]}, allT=[], allW=[];
+    SEEDS27.forEach(function(sd){
+      var a=foldPerm(sd,N27,FOLDS27), nest=nestedCosts27(sd);
+      acc.base.push(cvStrategy('base',a).cost); acc.under.push(cvStrategy('under',a).cost);
+      acc.over.push(cvStrategy('over',a).cost); acc.smote.push(cvStrategy('smote',a).cost);
+      acc.thr.push(nest.thr); acc.w.push(nest.w); allT=allT.concat(nest.chosenT); allW=allW.concat(nest.chosenW);
+    });
+    function st(a){ return {mean:mean(a), sd:std(a), arr:a}; }
+    _FIN27={chosenT:allT, chosenW:allW, base:st(acc.base), thr:st(acc.thr), under:st(acc.under), over:st(acc.over), smote:st(acc.smote), w:st(acc.w)};
+    return _FIN27;
+  }
 
   var scenes = [
 
@@ -299,6 +340,8 @@
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('비용 최소 임계값(실제 스윕) = '+BEST_T27.t.toFixed(2)+' (비용 '+BEST_T27.cost+')', W*0.04, ry+66);
       ctx.fillText('가입 놓침(FN) 비용을 잘못 연락(FP)의 '+COSTFN27+'배로 설정', W*0.04, ry+84);
+      ctx.fillText('이론값 FP비용÷(FP+FN비용) = 1/'+(COSTFP27+COSTFN27)+' = '+(COSTFP27/(COSTFP27+COSTFN27)).toFixed(3)+' (보정된 확률일 때)', W*0.04, ry+102);
+      ctx.fillText('※ 모델을 학습시킨 같은 '+N27+'건에서 잰 값이라 낙관적 — 27.5에서 다시 잽니다', W*0.04, ry+120);
 
       // 혼동행렬 2x2
       var mx0=W*0.505, my0=32, cw=64, ch=42;
@@ -333,7 +376,7 @@
       ctx.textAlign='center'; ctx.fillStyle=DIM; ctx.fillText('판정 임계값', (px0+px1)/2, pBot+16);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 임계값을 내려보며 혼동행렬·비용이 실제로 바뀌는 것을 보세요', true);
-      E.big('임계값을 옮기다', '모델은 그대로 두고 「몇 점 이상이면 가입으로 판정할까」만 바꿔도 결과가 완전히 달라집니다. 기본값 0.5에서는 TP='+BASE_AT_05.TP+'(아무도 못 잡음, 기대비용 '+expCost(BASE_AT_05)+')였지만, 임계값을 0.02~0.9 사이에서 실제로 스윕하면 <b>비용 최소 지점은 '+BEST_T27.t.toFixed(2)+'</b>(기대비용 '+BEST_T27.cost+')로 나타납니다 — 0.5의 절반에도 못 미치는 낮은 값입니다. 가입을 놓치는 비용(FN)이 잘못 연락하는 비용(FP)의 '+COSTFN27+'배이므로, 조금 과하다 싶을 만큼 「가입」 쪽으로 후하게 판정하는 것이 실제로 더 저렴합니다. 임계값 곡선이 U자 모양을 그리는 것도, 임계값을 너무 낮추면 이번엔 FP가 폭증해 비용이 다시 늘어나기 때문입니다.'); }
+      E.big('임계값을 옮기다', '모델은 그대로 두고 「몇 점 이상이면 가입으로 판정할까」만 바꿔도 결과가 완전히 달라집니다. 기본값 0.5에서는 TP='+BASE_AT_05.TP+'(아무도 못 잡음, 기대비용 '+expCost(BASE_AT_05)+')였지만, 임계값을 0.02~0.9 사이에서 실제로 스윕하면 <b>비용 최소 지점은 '+BEST_T27.t.toFixed(2)+'</b>(기대비용 '+BEST_T27.cost+')로 나타납니다 — 0.5의 절반에도 못 미치는 낮은 값입니다. 가입을 놓치는 비용(FN)이 잘못 연락하는 비용(FP)의 '+COSTFN27+'배이므로, 조금 과하다 싶을 만큼 「가입」 쪽으로 후하게 판정하는 것이 실제로 더 저렴합니다. 임계값 곡선이 U자 모양을 그리는 것도, 임계값을 너무 낮추면 이번엔 FP가 폭증해 비용이 다시 늘어나기 때문입니다. 다만 이 비용은 모델을 학습시킨 바로 그 '+N27+'건으로 잰 값이라 낙관적이며, 새 자료에서의 값은 27.5에서 따로 잽니다.'); }
   },
 
   // ══════════ 3. 표본을 다시 짜다 — 언더/오버샘플링과 SMOTE ══════════
@@ -342,12 +385,12 @@
     tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'RandomUnderSampler().fit_resample(X, y)', hl:'RandomUnderSampler'},
-        {t:'RandomOverSampler().fit_resample(X, y)', hl:'RandomOverSampler'},
-        {t:'SMOTE(k_neighbors=3).fit_resample(X, y)', hl:'SMOTE'}
+        {t:'from imblearn.pipeline import make_pipeline', dim:true},
+        {t:['samp = "passthrough"   # 원본','samp = RandomUnderSampler()','samp = RandomOverSampler()','samp = SMOTE(k_neighbors=3)'][s.step], hl:['passthrough','RandomUnderSampler','RandomOverSampler','SMOTE'][s.step]},
+        {t:'pipe = make_pipeline(samp, LogisticRegression())', dim:true},
+        {t:'cross_val_score(pipe, X, y, cv=5, scoring=kappa)', hl:'cross_val_score'}
       ];
-      var actL=(s.step===0)?null:(s.step===1?0:(s.step===2?1:2));
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'resample.py', actL);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'resample.py', 1);
       var labels=['원본(불균형)','언더샘플링','오버샘플링','SMOTE'];
       var res=[CV_BASE27,CV_UNDER27,CV_OVER27,CV_SMOTE27];
       var ry=codeBot+20;
@@ -357,7 +400,10 @@
         ctx.fillText(labels[i]+'  5겹 CV 카파='+res[i].kappa.toFixed(3)+'  기대비용='+res[i].cost, W*0.04, ry+i*20);
       }
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('(각 폴드의 훈련 구간에만 리샘플링 적용 — 검증 표본은 원본 그대로)', W*0.04, ry+(s.step+1)*20+6);
+      ctx.fillText('리샘플링은 make_pipeline 안에서 훈련 폴드에만 적용됩니다.', W*0.04, ry+(s.step+1)*20+6);
+      ctx.fillText('오른쪽 그림은 '+N27+'건 전체에 적용한 시연이고, 카파·비용은', W*0.04, ry+(s.step+1)*20+22);
+      ctx.fillText('폴드마다 훈련 구간 안에서 다시 계산한 값입니다.', W*0.04, ry+(s.step+1)*20+38);
+      ctx.fillText('※ 폴드 구성 하나의 값 — 27.5의 5가지 평균과 다릅니다', W*0.04, ry+(s.step+1)*20+54);
 
       var px0=W*0.50, px1=W*0.965, pTop=28, pBot=260;
       var x1max=Math.max.apply(null,X1_27)+0.5, x2max=Math.max.apply(null,X2_27)+0.5;
@@ -372,13 +418,12 @@
         ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
         ctx.fillText('원본: 미가입 '+IDXNEG27.length+'건 vs 가입 '+IDXPOS27.length+'건', px0, pTop+10);
       } else if(s.step===1){
-        var stride=Math.max(1,Math.round(IDXNEG27.length/IDXPOS27.length));
-        var negKeep=undersample(IDXNEG27,stride);
+        var negKeep=undersample(IDXNEG27,IDXPOS27.length);
         IDXNEG27.forEach(function(i){ ctx.fillStyle='rgba(155,153,163,0.18)'; ctx.beginPath(); ctx.arc(PX(X1_27[i]),PY(X2_27[i]),2,0,7); ctx.fill(); });
         negKeep.forEach(function(i){ ctx.fillStyle=BLU; ctx.beginPath(); ctx.arc(PX(X1_27[i]),PY(X2_27[i]),3,0,7); ctx.fill(); });
         IDXPOS27.forEach(function(i){ ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(PX(X1_27[i]),PY(X2_27[i]),4,0,7); ctx.fill(); });
         ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
-        ctx.fillText('언더샘플링: 미가입 '+IDXNEG27.length+'→'+negKeep.length+'건으로 줄임(파랑=남김)', px0, pTop+10);
+        ctx.fillText('언더샘플링: 미가입 '+IDXNEG27.length+'→'+negKeep.length+'건(=가입 '+IDXPOS27.length+'건)으로 줄임(파랑=남김)', px0, pTop+10);
       } else if(s.step===2){
         IDXNEG27.forEach(function(i){ ctx.fillStyle='rgba(155,153,163,0.5)'; ctx.beginPath(); ctx.arc(PX(X1_27[i]),PY(X2_27[i]),2.2,0,7); ctx.fill(); });
         var posUp=oversample(IDXPOS27, IDXNEG27.length);
@@ -400,7 +445,7 @@
       ctx.fillText('관심도 점수(x1) →', (px0+px1)/2, pBot+16);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 언더샘플링 → 오버샘플링 → SMOTE', true);
-      E.big('표본을 다시 짜다 — 언더/오버샘플링과 SMOTE', '드문 클래스를 다루는 또 다른 길은 모델이 아니라 <b>표본 구성 자체를 바꾸는 것</b>입니다. 언더샘플링은 다수 클래스를 솎아내고(카파 '+CV_UNDER27.kappa.toFixed(3)+'), 오버샘플링은 소수 클래스를 복제합니다(카파 '+CV_OVER27.kappa.toFixed(3)+'). <b>SMOTE</b>는 한 걸음 더 나아가, 소수 클래스 표본 하나와 그 K-최근접 이웃(K=3) 사이의 선분 위에 실제로 새 점을 보간해 만듭니다(초록 점과 연결선이 실제 계산 결과입니다) — 단순 복제보다 소수 클래스가 차지하는 공간을 자연스럽게 채워, 카파 '+CV_SMOTE27.kappa.toFixed(3)+'로 세 방법 중 가장 좋습니다. 다만 모든 리샘플링은 <b>각 교차검증 폴드의 훈련 구간에만</b> 적용해야 합니다 — 검증 표본까지 복제·보간해버리면 성능이 부풀려집니다.'); }
+      E.big('표본을 다시 짜다 — 언더/오버샘플링과 SMOTE', '드문 클래스를 다루는 또 다른 길은 모델이 아니라 <b>표본 구성 자체를 바꾸는 것</b>입니다. 언더샘플링은 다수 클래스를 솎아내고(카파 '+CV_UNDER27.kappa.toFixed(3)+'), 오버샘플링은 소수 클래스를 복제합니다(카파 '+CV_OVER27.kappa.toFixed(3)+'). <b>SMOTE</b>는 한 걸음 더 나아가, 소수 클래스 표본 하나와 그 K-최근접 이웃(K=3) 사이의 선분 위에 실제로 새 점을 보간해 만듭니다(초록 점과 연결선이 실제 계산 결과입니다) — 단순 복제보다 소수 클래스가 차지하는 공간을 자연스럽게 채웁니다(카파 '+CV_SMOTE27.kappa.toFixed(3)+'). 세 방법의 카파는 서로 비슷하고, 가입이 '+IDXPOS27.length+'건뿐인 한 번의 분할에서 나온 차이라 우열을 가를 수 없습니다. 이 기대비용도 폴드 구성 하나의 값이라 27.5의 5가지 평균과 다릅니다. 다만 모든 리샘플링은 <b>각 교차검증 폴드의 훈련 구간에만</b> 적용해야 합니다 — 검증 표본까지 복제·보간해버리면 성능이 부풀려집니다.'); }
   },
 
   // ══════════ 4. 비용을 모델에 알려주다 — 비용 민감 학습 ══════════
@@ -426,9 +471,10 @@
       ctx.font='13px ui-monospace,Menlo,monospace'; ctx.fillStyle=(Math.abs(s.wPos-BEST_WPOS27.wPos)<=1)?GRN:RED;
       ctx.fillText('기대비용 = '+cost, W*0.04, ry+46);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('비용 최소 가중치(실제 스윕) = '+BEST_WPOS27.wPos+' (비용 '+BEST_WPOS27.cost+')', W*0.04, ry+66);
+      ctx.fillText('비용 최소 가중치('+N27+'건 스윕) = '+BEST_WPOS27.wPos+' (비용 '+BEST_WPOS27.cost+', 낙관적)', W*0.04, ry+66);
       ctx.fillText('임계값은 그대로 0.5 — 대신 학습 자체가 소수 클래스를', W*0.04, ry+84);
       ctx.fillText('놓치는 오류에 w배 더 큰 벌점을 매깁니다', W*0.04, ry+102);
+      ctx.fillText('w에 대응하는 임계값 1/(1+w) = '+(1/(1+s.wPos)).toFixed(3)+'  (w='+BEST_WPOS27.wPos+' → '+(1/(1+BEST_WPOS27.wPos)).toFixed(3)+')', W*0.04, ry+120);
 
       var px0=W*0.50, px1=W*0.965, pTop=28, pBot=250;
       var x1max=Math.max.apply(null,X1_27)+0.5, x2max=Math.max.apply(null,X2_27)+0.5;
@@ -461,54 +507,62 @@
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left'; ctx.fillText('가중치별 기대비용', px0, cy0-6);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 가중치를 올려 경계가 이동하고 기대비용이 재계산되는 것을 보세요', true);
-      E.big('비용을 모델에 알려주다 — 비용 민감 학습', '리샘플링 대신, 오류마다 다른 비용을 <b>학습 과정 자체에</b> 직접 알려줄 수도 있습니다. 소수 클래스(가입)의 오류에 가중치 w를 곱해 경사하강을 하면, w가 커질수록 결정 경계가 실제로 다수 클래스 쪽으로 밀려나 더 많은 사례를 「가입」으로 분류하게 됩니다. w=1(가중치 없음)일 때는 27.1장과 같은 함정(TP=0)에 빠지지만, 1부터 30까지 실제로 스윕해 보면 <b>w='+BEST_WPOS27.wPos+'</b>에서 기대비용이 '+BEST_WPOS27.cost+'로 최소가 됩니다. 임계값은 그대로 0.5인데도 마치 임계값을 옮긴 것과 비슷한 효과가 나는 이유는, 가중치가 결정 경계 자체의 위치를 바꾸기 때문입니다 — 27.2장의 「임계값 이동」과 이번 「가중치 조정」은 같은 문제를 서로 다른 손잡이로 푸는 두 방법입니다.'); }
+      E.big('비용을 모델에 알려주다 — 비용 민감 학습', '리샘플링 대신, 오류마다 다른 비용을 <b>학습 과정 자체에</b> 직접 알려줄 수도 있습니다. 소수 클래스(가입)의 오류에 가중치 w를 곱해 경사하강을 하면, w가 커질수록 결정 경계가 실제로 다수 클래스 쪽으로 밀려나 더 많은 사례를 「가입」으로 분류하게 됩니다. w=1(가중치 없음)일 때는 27.1절과 같은 함정(TP=0)에 빠지지만, 1부터 30까지 실제로 스윕해 보면 <b>w='+BEST_WPOS27.wPos+'</b>에서 기대비용이 '+BEST_WPOS27.cost+'로 최소가 됩니다(모델을 학습시킨 같은 '+N27+'건으로 잰 낙관적인 값입니다). 임계값은 그대로 0.5인데도 임계값을 옮긴 것과 비슷한 효과가 나는 이유는, 소수 클래스에 가중치 w를 주면 모델이 내는 가입 확률의 승산(odds)이 대략 w배로 커지기 때문입니다 — 그래서 0.5 기준 판정은 원래 확률로 1/(1+w) 기준 판정과 같아집니다(w='+BEST_WPOS27.wPos+'이면 '+(1/(1+BEST_WPOS27.wPos)).toFixed(3)+'). 27.2절의 「임계값 이동」과 이번 「가중치 조정」은 같은 문제를 서로 다른 손잡이로 푸는 두 방법입니다.'); }
   },
 
   // ══════════ 5. 사례 종합: 가입 예측 ══════════
   { id:'bda27_05',
     enter:function(E){ this.s={step:0}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%6; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'strategies = ["기준", "임계값이동", "SMOTE", "비용민감"]', dim:true},
-        {t:'for name in strategies:', dim:true},
-        {t:'    cross_val_cost(name)   # held-out 기대비용', hl:'cross_val_cost'}
+        {t:'outer = KFold(5, shuffle=True)', dim:true},
+        {t:'for tr, te in outer.split(X):', dim:true},
+        {t:'  w = best_w(tr, cv=4)    # 안쪽', hl:'best_w'},
+        {t:'  t = best_thr(tr, cv=4)  # 안쪽', hl:'best_thr'},
+        {t:'  cost += test_cost(w, t, tr, te)', hl:'test_cost'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'final_compare.py', 2);
-      var labels=['기준(임계값.5)','임계값만 이동','SMOTE','비용민감 가중'];
-      var costs=[CV_BASE27.cost, expCost(BEST_OOF_T27.c), CV_SMOTE27.cost, CV_WEIGHTED27.cost];
-      var cols=[DIM,BLU,GRN,GLD];
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'final_compare.py', 4);
+      var F=finalCompare27();
+      var keys=['base','thr','under','over','smote','w'];
+      var labels=['기준(임계값 0.5)','임계값 이동','언더샘플링','오버샘플링','SMOTE','비용민감 가중'];
+      var shortL=['기준','임계값','언더','오버','SMOTE','가중'];
+      var cols=[DIM,BLU,PUR,ROSE,GRN,GLD];
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
       for(var i=0;i<=s.step;i++){
         ctx.fillStyle=cols[i];
-        var pct=(1-costs[i]/costs[0])*100;
-        ctx.fillText(labels[i]+'  기대비용='+costs[i]+(i>0?'  ('+pct.toFixed(0)+'% 절감)':''), W*0.04, ry+i*20);
+        var st=F[keys[i]], pct=(1-st.mean/F.base.mean)*100;
+        ctx.fillText(labels[i]+'  비용 '+st.mean.toFixed(0)+(i>0?' ±'+st.sd.toFixed(0)+' ('+pct.toFixed(0)+'%↓)':''), W*0.04, ry+i*19);
       }
-      if(s.step===3){
-        var order=labels.map(function(l,li){return {l:l,c:costs[li]};}).sort(function(a,b){return a.c-b.c;});
-        ctx.font='600 12px ui-monospace,Menlo,monospace'; ctx.fillStyle=RED;
-        ctx.fillText('→ 비용 최소: '+order[0].l+' (비용 '+order[0].c+')', W*0.04, ry+4*20+8);
+      var cand=keys.slice(1).map(function(k){return {k:k,m:F[k].mean,sd:F[k].sd};}).sort(function(a,b){return a.m-b.m;});
+      if(s.step===5){
+        var gap=cand[1].m-cand[0].m, sdRef=Math.max(cand[0].sd,cand[1].sd);
+        ctx.font='11.5px sans-serif'; ctx.fillStyle=RED;
+        ctx.fillText('평균이 가장 낮은 것: '+labels[keys.indexOf(cand[0].k)]+' ('+cand[0].m.toFixed(1)+')', W*0.04, ry+6*19+6);
+        ctx.fillText('안쪽에서 고른 값: 임계값 '+Math.min.apply(null,F.chosenT).toFixed(2)+'~'+Math.max.apply(null,F.chosenT).toFixed(2)+', w '+Math.min.apply(null,F.chosenW)+'~'+Math.max.apply(null,F.chosenW)+' (27.4: 12)', W*0.04, ry+6*19+42);
+        ctx.fillText('상위 둘의 차이 '+gap.toFixed(1)+(gap<=sdRef?' ≤ 흔들림 '+sdRef.toFixed(1)+' → 순위를 가를 수 없음':' > 흔들림 '+sdRef.toFixed(1)), W*0.04, ry+6*19+24);
       }
 
-      var bx0=W*0.50, bx1=W*0.965, by0=40, bh=200, bw=(bx1-bx0)/4*0.55, gap=(bx1-bx0)/4;
+      var bx0=W*0.50, bx1=W*0.965, by0=44, bh=190, gap6=(bx1-bx0)/6, bw=gap6*0.62;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
-      ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('전략별 5겹 교차검증 기대비용(낮을수록 좋음)', bx0, by0-10);
-      var maxC=Math.max.apply(null,costs);
+      ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('전략별 기대비용(낮을수록 좋음)', bx0, by0-24);
+      ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.fillText('막대=폴드 구성 5가지의 평균, 세로선=±표준편차', bx0, by0-8);
+      var maxC=F.base.mean*1.05;
       for(i=0;i<=s.step;i++){
-        var hh=(costs[i]/maxC)*bh;
-        var xk=bx0+i*gap+gap*0.22;
+        var m6=F[keys[i]].mean, sd6=F[keys[i]].sd, hh=(m6/maxC)*bh, hs=(sd6/maxC)*bh;
+        var xk=bx0+i*gap6+gap6*0.19;
         ctx.fillStyle=cols[i]; ctx.fillRect(xk, by0+bh-hh, bw, hh);
+        ctx.strokeStyle=TXT; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(xk+bw/2,by0+bh-hh-hs); ctx.lineTo(xk+bw/2,by0+bh-hh+hs); ctx.stroke();
         ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT; ctx.textAlign='center';
-        ctx.fillText(String(costs[i]), xk+bw/2, by0+bh-hh-8<by0+12?by0+12:by0+bh-hh-8);
+        ctx.fillText(m6.toFixed(0), xk+bw/2, Math.max(by0+12, by0+bh-hh-hs-6));
         ctx.font='11px sans-serif'; ctx.fillStyle=cols[i];
-        ctx.fillText(labels[i], xk+bw/2, by0+bh+16);
+        ctx.fillText(shortL[i], xk+bw/2, by0+bh+16);
       }
 
-      var order2=labels.map(function(l,li){return {l:l,c:costs[li]};}).sort(function(a,b){return a.c-b.c;});
-      var winner2=order2[0].l, winnerCost2=order2[0].c, runnerUp2=order2[1].l, runnerCost2=order2[1].c;
       E.tapHint(W/2, H*0.95, '화면 탭 = 전략을 하나씩 추가해 기대비용 비교', true);
-      E.big('사례 종합: 가입 예측', '이번 장에서 배운 세 전략(임계값 이동·표본 재구성·비용 민감 학습)을 같은 가입 예측 데이터에 5겹 교차검증으로 공정하게 적용해 <b>기대비용</b>으로 비교합니다. 아무 조치도 하지 않은 기준(비용 '+CV_BASE27.cost+')에 비해 세 전략 모두 큰 폭으로 비용을 줄이는데, 이번 실측에서는 <b>'+winner2+'(비용 '+winnerCost2+')이 가장 낮고, '+runnerUp2+'(비용 '+runnerCost2+')이 근소한 차이로 뒤따릅니다</b> — 셋의 격차가 크지 않다는 점 자체가 「어느 한 방법이 항상 정답은 아니다」라는 신호입니다. 그래서 <b>실무 권고는 구현 난이도가 낮은 순서</b>대로입니다: 먼저 학습된 모델의 임계값만 옮겨 보고(가장 싸고 빠르며, 이번 사례에서도 이미 비용의 대부분을 회수합니다), 그래도 부족하면 표본을 재구성하고, 마지막으로 비용 민감 학습처럼 모델 내부를 바꾸는 방법까지 검토하는 것이 합리적인 순서입니다.'); }
+      var gap0=cand[1].m-cand[0].m, sdRef0=Math.max(cand[0].sd,cand[1].sd);
+      E.big('사례 종합: 가입 예측', '이번 장에서 배운 전략(임계값 이동·언더·오버샘플링·SMOTE·비용 민감 학습)을 같은 가입 예측 데이터에 5겹 교차검증으로 적용해 <b>기대비용</b>으로 비교합니다. 임계값과 가중치는 <b>훈련 폴드 안쪽의 교차검증으로 고르고 바깥 폴드에서 평가</b>해, 고른 자료와 평가한 자료가 겹치지 않게 했습니다. 폴드 구성을 5가지로 바꿔 평균(막대)과 흔들림(세로선)을 함께 봅니다. 아무 조치도 하지 않은 기준(비용 '+F.base.mean.toFixed(0)+')에 비해 다섯 전략 모두 비용이 '+Math.round((1-cand[cand.length-1].m/F.base.mean)*100)+'~'+Math.round((1-cand[0].m/F.base.mean)*100)+'% 줄지만, 평균이 가장 낮은 '+labels[keys.indexOf(cand[0].k)]+'('+cand[0].m.toFixed(1)+')과 다음 '+labels[keys.indexOf(cand[1].k)]+'('+cand[1].m.toFixed(1)+')의 차이 '+gap0.toFixed(1)+(gap0<=sdRef0?'는 폴드 구성에 따른 흔들림('+sdRef0.toFixed(1)+') 안이어서 <b>어느 방법이 낫다고 가를 수 없습니다</b>':'은 흔들림('+sdRef0.toFixed(1)+')보다 큽니다')+'. 가입이 '+IDXPOS27.length+'건뿐이라 놓침 한 건(비용 '+COSTFN27+')이 순위를 바꿀 수 있기 때문입니다. 그래서 <b>실무 권고는 시도하는 비용이 낮은 순서</b>입니다: 먼저 학습된 모델의 임계값만 옮겨 보고(재학습이 필요 없습니다), 그래도 부족하면 표본을 재구성하고, 마지막으로 비용 민감 학습처럼 모델 내부를 바꾸는 방법까지 검토합니다.'); }
   }
 
   ];

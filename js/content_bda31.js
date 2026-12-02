@@ -1,5 +1,5 @@
 /* 빅데이터 분석 제31장 — 모델 성능에 영향을 주는 요인 (삼종 오류·측정 오차·이산화·학습 곡선, 사례: 부작용 예측)
-   ★트랙의 마지막 장. 동작(behavior)만. 텍스트=content/bda31.json. 엔진 js/engine.js 공유. 색: BDA=로즈 마젠타 테마.
+   ★고급 파트(12~31장)의 마지막 장. 동작(behavior)만. 텍스트=content/bda31.json. 엔진 js/engine.js 공유. 색: BDA=로즈 마젠타 테마.
    골든룰: 화면의 모든 수(RMSE·R²·정확도·분산 성분 비율)는 아래 고정 배열로부터 이 파일 로드 시
    실제 계산(하드코딩 금지). 회귀는 최소제곱 직선과 kNN(k=4) 국소평균을, 분류는 3차항 로지스틱
    회귀(경사하강)를 실제로 학습·평가한다. 난수(Math.random) 절대 금지 — 표본·잡음은 고정 시드 LCG. */
@@ -121,6 +121,38 @@
     var correct=0; for(i=0;i<n;i++) if(pred[i]===CLS31[i]) correct++;
     return { probs:probs, pred:pred, acc:correct/n };
   })();
+  // 비교는 모두 5겹 교차검증 기준: 분류기 정확도, 회귀 예측에 컷오프를 씌운 정확도, 등급 평균으로만 예측한 RMSE
+  function kfoldPred31(x,y,folds,fitFn){ var n=x.length, pr=new Array(n);
+    for(var f=0;f<folds;f++){ var trX=[],trY=[],te=[]; for(var i=0;i<n;i++){ if(i%folds===f) te.push(i); else { trX.push(x[i]); trY.push(y[i]); } }
+      var m=fitFn(trX,trY); te.forEach(function(i){ pr[i]=m.predict(x[i]); }); }
+    return pr; }
+  var DISC_CV31 = (function(){
+    var mx=mean(X31), sx=std(X31), xs=X31.map(function(v){return (v-mx)/sx;}), correct=0, se=0, ok=0;
+    function med(a){ var t=a.slice().sort(function(p,q){return p-q;}), n=t.length; return n%2? t[(n-1)/2] : (t[n/2-1]+t[n/2])/2; }
+    for(var f=0;f<5;f++){
+      var trx=[],trc=[],tr=[],te=[],trY=[],trXr=[];
+      for(var i=0;i<N31;i++){ if(i%5===f) te.push(i); else { tr.push(i); trY.push(Y31[i]); trXr.push(X31[i]); } }
+      var cut=med(trY);                       // 컷오프는 훈련 폴드의 중앙값으로 다시 정한다
+      var cls=function(v){ return v>cut?1:0; };
+      tr.forEach(function(i){ trx.push(xs[i]); trc.push(cls(Y31[i])); });
+      var w=[0,0,0], b=0, n=trx.length;
+      for(var it=0;it<3000;it++){
+        var gw=[0,0,0], gb=0;
+        for(var q=0;q<n;q++){ var xv=trx[q], feat=[xv,xv*xv,xv*xv*xv], z=b; for(var k=0;k<3;k++) z+=w[k]*feat[k];
+          var err=sigmoid(z)-trc[q]; for(k=0;k<3;k++) gw[k]+=err*feat[k]; gb+=err; }
+        for(k=0;k<3;k++) w[k]-=0.5*(gw[k]/n); b-=0.5*(gb/n);
+      }
+      var m1=mean(tr.filter(function(i){return cls(Y31[i])===1;}).map(function(i){return Y31[i];}));
+      var m0=mean(tr.filter(function(i){return cls(Y31[i])===0;}).map(function(i){return Y31[i];}));
+      var reg=knnRegFit(4)(trXr,trY);
+      te.forEach(function(i){ var xv=xs[i], feat=[xv,xv*xv,xv*xv*xv], z=b; for(var k=0;k<3;k++) z+=w[k]*feat[k];
+        var c=cls(Y31[i]);
+        if((sigmoid(z)>0.5?1:0)===c) correct++;
+        if(cls(reg.predict(X31[i]))===c) ok++;
+        var p=c===1?m1:m0; se+=(Y31[i]-p)*(Y31[i]-p); });
+    }
+    return { accClf:correct/N31, accRegCut:ok/N31, rmseClassMean:Math.sqrt(se/N31) };
+  })();
   var REG31_FIT = knnRegFit(4)(X31,Y31);
   var REG31_RESID = X31.map(function(xv,i){ return Y31[i]-REG31_FIT.predict(xv); });
   var REG31_RESID_STD = std(REG31_RESID);
@@ -132,16 +164,22 @@
   })();
 
   // ══════════ 4절: 학습 곡선(kNN 회귀, x 전역을 고르게 덮는 순서로 표본 추가) ══════════
-  var LC_TEST31 = range(0,N31).filter(function(i){return i%5===2;});
-  var LC_POOL31 = range(0,N31).filter(function(i){return i%5!==2;});
-  var LC_ORDER31 = (function(){ var order=[]; for(var ph=0; ph<8; ph++){ LC_POOL31.forEach(function(i,k){ if(k%8===ph) order.push(i); }); } return order; })();
+  // 시험 구간 5가지(80개를 5조각)를 번갈아 떼어 두고, 나머지 64개에서 x축을 고르게 덮는 순서로 n개를 훈련에 쓴 RMSE의 평균
   var LC_SIZES31=[8,16,24,32,40,48,56,64];
-  var LC_CURVE31 = LC_SIZES31.map(function(sz){
-    var trIdx=LC_ORDER31.slice(0,sz);
-    var fit=knnRegFit(3)(trIdx.map(function(i){return X31[i];}), trIdx.map(function(i){return Y31[i];}));
-    var se=0; LC_TEST31.forEach(function(ti){ var e=Y31[ti]-fit.predict(X31[ti]); se+=e*e; });
-    return Math.sqrt(se/LC_TEST31.length);
-  });
+  var LC_CURVE31 = (function(){
+    var sq=LC_SIZES31.map(function(){return 0;});
+    for(var f=0;f<5;f++){
+      var test=range(0,N31).filter(function(i){return i%5===f;}), pool=range(0,N31).filter(function(i){return i%5!==f;});
+      var order=[]; for(var ph=0; ph<8; ph++){ pool.forEach(function(i,k){ if(k%8===ph) order.push(i); }); }
+      LC_SIZES31.forEach(function(sz,j){
+        var tr=order.slice(0,sz);
+        var fit=knnRegFit(3)(tr.map(function(i){return X31[i];}), tr.map(function(i){return Y31[i];}));
+        var se=0; test.forEach(function(ti){ var e=Y31[ti]-fit.predict(X31[ti]); se+=e*e; });
+        sq[j]+=se/test.length;
+      });
+    }
+    return sq.map(function(v){ return Math.sqrt(v/5); });
+  })();
 
   // ══════════ 5절: 46화합물×3배치×2반복 — 분산 성분(사례: 부작용 예측) ══════════
   var VC = (function(){
@@ -185,6 +223,9 @@
         ctx.font='12.5px ui-monospace,Menlo,monospace';
         ctx.fillStyle=RED; ctx.fillText('접촉군 응답률 = '+MK_rateC.toFixed(3)+' (그럴듯해 보임)', W*0.04, ry+24);
         ctx.fillStyle=GRN; ctx.fillText('진짜 증분(비접촉 대비) = '+MK_uplift.toFixed(3), W*0.04, ry+44);
+        ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+        ctx.fillText('접촉군 '+MK_nC+'명 중 '+MK_respC+'명, 비접촉군 '+MK_nNC+'명 중 '+MK_respNC+'명이 응답 — 한 번의 작은 표본입니다', W*0.04, ry+66);
+        ctx.fillText('접촉 여부를 무작위로 정했을 때만 접촉의 효과로 읽을 수 있습니다', W*0.04, ry+84);
         var bw=(bx1-bx0)*0.26;
         [MK_rateC,MK_rateNC,MK_uplift].forEach(function(v,i){
           var h=v*bh, bxp=bx0+(bx1-bx0)*(0.08+i*0.32);
@@ -227,14 +268,14 @@
         ctx.fillText('둘 사이의 틈('+(RMSE_STRONG_BASE-SIGMA0).toFixed(3)+')은 더 나은 모델이 있다면 여전히 줄일 여지', bx0, by0-8);
       }
       E.tapHint(W/2, H*0.95, '화면 탭 = 잘못된 질문 → 모델 오차 → 잡음 순서로', true);
-      E.big('세 가지 오차의 근원', '모델 성능이 기대에 못 미칠 때, 원인은 크게 셋으로 나뉩니다. 첫째 <b>잘못된 문제 설정</b>(3종 오류) — 마케팅 캠페인에서 접촉군의 응답률('+MK_rateC.toFixed(3)+')만 보면 좋아 보이지만, 어차피 응답했을 고객을 뺀 <b>진짜 증분</b>은 '+MK_uplift.toFixed(3)+'에 불과합니다. 잘못된 질문에 옳은 답을 아무리 정교하게 구해도 소용없습니다. 둘째 <b>줄일 수 있는 오차(모델 오차)</b> — 부작용 위험 점수 예측에서 약한 선형 모델은 RMSE '+RMSE_WEAK_BASE.toFixed(3)+'인데, 더 유연한 모델(kNN)로 바꾸면 '+RMSE_STRONG_BASE.toFixed(3)+'까지 줄어듭니다. 셋째 <b>줄일 수 없는 오차(잡음)</b> — 아무리 좋은 모델도 데이터에 실제로 주입된 잡음의 표준편차 '+SIGMA0.toFixed(3)+' 아래로는 내려가지 못합니다. 셋을 구분하지 못하면, 이미 잡음 하한에 다다른 모델을 붙잡고 헛되이 튜닝하거나, 반대로 잘못된 질문에 매달려 시간을 낭비하게 됩니다.'); }
+      E.big('세 가지 오차의 근원', '모델 성능이 기대에 못 미칠 때, 원인은 크게 셋으로 나뉩니다. 첫째 <b>잘못된 문제 설정</b>(3종 오류) — 마케팅 캠페인에서 접촉군의 응답률('+MK_rateC.toFixed(3)+')만 보면 좋아 보이지만, 어차피 응답했을 고객을 뺀 <b>진짜 증분</b>은 '+MK_uplift.toFixed(3)+'에 불과합니다. 잘못된 질문에 옳은 답을 아무리 정교하게 구해도 소용없습니다(이 증분은 접촉 여부를 무작위로 정했을 때만 접촉의 효과로 읽을 수 있고, 접촉군 '+MK_nC+'명·비접촉군 '+MK_nNC+'명 한 번의 표본이라 흔들림이 큽니다. 어차피 응답했을 고객 한 사람 한 사람을 가려낼 수는 없고, 두 집단의 응답률 차이로 평균만 구합니다). 둘째 <b>줄일 수 있는 오차(모델 오차)</b> — 부작용 위험 점수 예측에서 약한 선형 모델은 RMSE '+RMSE_WEAK_BASE.toFixed(3)+'인데, 더 유연한 모델(kNN)로 바꾸면 '+RMSE_STRONG_BASE.toFixed(3)+'까지 줄어듭니다. 셋째 <b>줄일 수 없는 오차(잡음)</b> — 아무리 좋은 모델도 데이터에 실제로 주입된 잡음의 표준편차 '+SIGMA0.toFixed(3)+' 아래로는 내려가지 못합니다. 셋을 구분하지 못하면, 이미 잡음 하한에 다다른 모델을 붙잡고 헛되이 튜닝하거나, 반대로 잘못된 질문에 매달려 시간을 낭비하게 됩니다.'); }
   },
 
   // ══════════ 2. 측정 오차가 상한을 만든다 ══════════
   { id:'bda31_02',
     enter:function(E){ var self=this;
       self.s={f:1};
-      E.controls('<div class="ctrl"><label>목표 변수 측정 잡음 배율</label><input type="range" id="b312f" min="0" max="3" step="0.1" value="1"><output id="b312fo">1.0</output></div>');
+      E.controls('<div class="ctrl"><label>추가 측정 잡음 배율 f</label><input type="range" id="b312f" min="0" max="3" step="0.1" value="1"><output id="b312fo">1.0</output></div>');
       E.bind('#b312f','input',function(e){ self.s.f=+e.target.value; document.getElementById('b312fo').textContent=self.s.f.toFixed(1); });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
@@ -255,6 +296,8 @@
       var r2=1-Math.pow(rS,2)/Math.pow(std(y),2);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('강한 모델의 R² ≈ '+r2.toFixed(3)+' — 잡음이 커질수록 아무리 좋은 모델도 이 이상은 못 갑니다', W*0.04, ry+66);
+      ctx.fillText('f=0은 잡음이 없는 상태가 아니라 기본 잡음 σ₀='+SIGMA0.toFixed(3)+'만 있는 상태(31.1과 같음)', W*0.04, ry+88);
+      ctx.fillText('추가 잡음의 크기 = f×σ₀, 전체 잡음 = σ₀√(1+f²)', W*0.04, ry+106);
 
       var bx0=W*0.49, bx1=W*0.965, by0=30, bh=200;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
@@ -277,7 +320,7 @@
       ctx.textAlign='left'; ctx.fillText('잡음 배율 → RMSE (빨강=약한 모델, 파랑=강한 모델, 금 점선=이론적 하한)', bx0, by0-8);
 
       E.tapHint(null,null,null,false);
-      E.big('측정 오차가 상한을 만든다', '목표 변수(부작용 위험 점수) 자체에 측정 잡음이 섞이면, 예측 변수와 모델을 아무리 손봐도 넘을 수 없는 성능 상한이 생깁니다. 슬라이더로 잡음 배율 f를 0에서 3까지 올리면 주입되는 잡음의 표준편차가 실제로 σ₀√(1+f²)로 커지고, 두 모델의 5겹 교차검증 RMSE를 매번 다시 계산합니다 — 강한 모델(kNN)은 f=0일 때 '+RMSE_STRONG_BASE.toFixed(3)+'로 이론적 하한(0.600)에 바짝 붙지만, f=3에서는 하한 자체가 1.897까지 올라가 있고 실제 RMSE도 그만큼 높아집니다. 약한 모델(선형)은 f와 무관하게 늘 훨씬 위에 머뭅니다 — 모델을 개선해도 넘을 수 없는 잡음의 벽과, 모델을 개선하면 줄어드는 부분을 슬라이더로 직접 갈라서 보는 장면입니다.'); }
+      E.big('측정 오차가 상한을 만든다', '목표 변수(부작용 위험 점수) 자체에 측정 잡음이 섞이면, 예측 변수와 모델을 아무리 손봐도 넘을 수 없는 성능 상한이 생깁니다. 슬라이더로 추가 잡음 배율 f를 0에서 3까지 올리면(f=0은 잡음이 없는 상태가 아니라 31.1과 같은 기본 잡음 σ₀=0.600만 있는 상태입니다) 주입되는 잡음의 표준편차가 실제로 σ₀√(1+f²)로 커지고, 두 모델의 5겹 교차검증 RMSE를 매번 다시 계산합니다 — 강한 모델(kNN)은 f=0일 때 '+RMSE_STRONG_BASE.toFixed(3)+'로 이론적 하한(0.600) 바로 위에서 시작하고, f=3에서는 하한 자체가 '+SWEEP_THEO31[SWEEP_THEO31.length-1].toFixed(3)+'까지 올라가 있으며 실제 RMSE('+SWEEP_STRONG31[SWEEP_STRONG31.length-1].toFixed(3)+')도 그 바로 위에서 함께 올라갑니다. 약한 모델(선형)은 f와 무관하게 늘 훨씬 위에 머뭅니다 — 모델을 개선해도 넘을 수 없는 잡음의 벽과, 모델을 개선하면 줄어드는 부분을 슬라이더로 직접 갈라서 보는 장면입니다.'); }
   },
 
   // ══════════ 3. 연속값을 등급으로 쪼개면 잃는 것 ══════════
@@ -296,16 +339,19 @@
       if(s.step===0){
         ctx.font='12.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
         ctx.fillText('컷오프(중앙값) = '+CUTOFF31.toFixed(2), W*0.04, ry);
-        ctx.fillStyle=GRN; ctx.fillText('분류 정확도(전체 적합) = '+LOGREG31.acc.toFixed(3), W*0.04, ry+22);
+        ctx.fillStyle=GRN; ctx.fillText('분류 정확도(5겹 교차검증) = '+DISC_CV31.accClf.toFixed(3), W*0.04, ry+22);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('분류만 보면 아주 잘 맞는 것처럼 보입니다 — 하지만 다음 화면에서', W*0.04, ry+46);
+        ctx.fillText('(훈련 자료로 그대로 잰 값은 '+LOGREG31.acc.toFixed(3)+'로 더 높게 보입니다)', W*0.04, ry+44);
+        ctx.fillText('분류만 보면 아주 잘 맞는 것처럼 보입니다 — 하지만 다음 화면에서', W*0.04, ry+64);
+        ctx.fillText('교차검증에서는 폴드마다 훈련 구간의 중앙값으로 컷오프를 다시 정합니다', W*0.04, ry+82);
       } else {
         ctx.font='12.5px ui-monospace,Menlo,monospace';
-        ctx.fillStyle=BLU; ctx.fillText('회귀(연속값) 잔차 표준편차 = '+REG31_RESID_STD.toFixed(3), W*0.04, ry);
-        ctx.fillStyle=RED; ctx.fillText('이산화의 이론적 하한(완벽한 분류라도) = '+DISC31_FLOOR.toFixed(3), W*0.04, ry+22);
+        ctx.fillStyle=BLU; ctx.fillText('회귀(연속값) 5겹 교차검증 RMSE = '+RMSE_STRONG_BASE.toFixed(3), W*0.04, ry);
+        ctx.fillStyle=RED; ctx.fillText('등급 평균으로만 예측한 RMSE = '+DISC_CV31.rmseClassMean.toFixed(3), W*0.04, ry+22);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('완벽하게 분류해도 그룹 내부에 이만큼의 편차가 그대로 남습니다', W*0.04, ry+46);
-        ctx.fillText('회귀는 그 편차를 '+(DISC31_FLOOR/REG31_RESID_STD).toFixed(1)+'배 더 촘촘하게 좁힙니다', W*0.04, ry+66);
+        ctx.fillText('같은 기준(RMSE)으로 보면 회귀가 '+(DISC_CV31.rmseClassMean/RMSE_STRONG_BASE).toFixed(1)+'배 더 촘촘합니다', W*0.04, ry+64);
+        ctx.fillText('회귀 예측에 컷오프를 씌운 정확도 '+DISC_CV31.accRegCut.toFixed(3)+' (분류기 '+DISC_CV31.accClf.toFixed(3)+'와 같은 수준)', W*0.04, ry+82);
       }
 
       var bx0=W*0.49, bx1=W*0.965, pTop=28, pBot=220;
@@ -323,10 +369,10 @@
         ctx.stroke();
       }
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
-      ctx.fillText(s.step===0?'화합물별 부작용 위험 점수 (초록=고위험군, 파랑=저위험군)':'보라선 = kNN 회귀가 그대로 예측한 연속값', bx0, pTop-10);
+      ctx.fillText(s.step===0?'화합물별 부작용 위험 점수 (초록=고위험군, 파랑=저위험군)':'보라선 = kNN 회귀가 예측한 연속값(전체 자료로 그린 선)', bx0, pTop-10);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 분류 정확도 → 회귀와 정보 손실 비교', true);
-      E.big('연속값을 등급으로 쪼개면 잃는 것', '부작용 위험 점수를 중앙값 '+CUTOFF31.toFixed(2)+'에서 고위험/저위험 두 등급으로 나누면 어떻게 될까요? 등급을 나누고 나면 분류기가 아주 잘 맞는 것처럼 보입니다(정확도 '+LOGREG31.acc.toFixed(3)+'). 하지만 <b>완벽한 분류기라도</b> 각 등급 안에는 여전히 흩어진 값들이 뭉쳐 있고, 그 안의 실제 편차는 '+DISC31_FLOOR.toFixed(3)+'만큼 그대로 남습니다 — 이것이 이산화가 지불하는 정보의 대가입니다. 같은 데이터를 연속값 그대로 예측하면(kNN 회귀) 잔차 표준편차가 '+REG31_RESID_STD.toFixed(3)+'로, 이산화의 이론적 하한보다 '+(DISC31_FLOOR/REG31_RESID_STD).toFixed(1)+'배나 촘촘합니다. 그럼에도 이산화가 정당할 때가 있습니다 — 응답 변수의 분포가 원래 두 봉우리(이정 형태)로 뚜렷이 갈리거나, 의사 결정 자체가 \"위험/안전\"이라는 이분법으로 단순화해야 하는 실무적 이유가 있을 때입니다.'); }
+      E.big('연속값을 등급으로 쪼개면 잃는 것', '부작용 위험 점수를 중앙값 '+CUTOFF31.toFixed(2)+'에서 고위험/저위험 두 등급으로 나누면 어떻게 될까요? 등급을 나누고 나면 분류기가 아주 잘 맞는 것처럼 보입니다(5겹 교차검증 정확도 '+DISC_CV31.accClf.toFixed(3)+'). 하지만 <b>완벽한 분류기라도</b> 각 등급 안에는 여전히 흩어진 값들이 뭉쳐 있어서, 등급 평균으로만 예측하면 5겹 교차검증 RMSE가 '+DISC_CV31.rmseClassMean.toFixed(3)+'(훈련 자료 기준 그룹 내부 편차는 '+DISC31_FLOOR.toFixed(3)+')로 남습니다 — 이것이 이산화가 지불하는 정보의 대가입니다. 같은 데이터를 연속값 그대로 예측하면(kNN 회귀) 같은 기준의 RMSE가 '+RMSE_STRONG_BASE.toFixed(3)+'로, '+(DISC_CV31.rmseClassMean/RMSE_STRONG_BASE).toFixed(1)+'배 촘촘합니다(정확도와 RMSE는 단위가 달라 서로 견주지 않고, RMSE끼리 견줍니다). 게다가 회귀 예측에 컷오프를 씌워 분류하면 정확도가 '+DISC_CV31.accRegCut.toFixed(3)+'로 분류기('+DISC_CV31.accClf.toFixed(3)+')와 같은 수준이라, 분류에서 잃는 것이 없습니다. 그럼에도 이산화가 정당할 때가 있습니다 — 응답 변수의 분포가 원래 두 봉우리(이정 형태)로 뚜렷이 갈리거나, 의사 결정 자체가 \"위험/안전\"이라는 이분법으로 단순화해야 하는 실무적 이유가 있을 때입니다.'); }
   },
 
   // ══════════ 4. 데이터가 더 필요한가, 모델이 더 필요한가 ══════════
@@ -340,7 +386,7 @@
       var code=[
         {t:'for n in [8, 16, 24, ..., 64]:', dim:true},
         {t:'    m = KNeighborsRegressor(3).fit(X[:n], y[:n])', hl:'.fit('},
-        {t:'    rmse[n] = test_rmse(m, X_test, y_test)', hl:'test_rmse'}
+        {t:'    rmse[n] = mean(test_rmse over 5 splits)', hl:'test_rmse'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'learning_curve.py', 1);
       var idx=LC_SIZES31.indexOf(s.n);
@@ -348,18 +394,18 @@
       var prevIdx=idx-1;
       var ry=codeBot+22;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=GLD; ctx.fillText('훈련 표본 n='+s.n+'  테스트 RMSE = '+rmse.toFixed(3), W*0.04, ry);
+      ctx.fillStyle=GLD; ctx.fillText('훈련 표본 n='+s.n+'  테스트 RMSE = '+rmse.toFixed(2), W*0.04, ry);
       if(prevIdx>=0){
         var gain=LC_CURVE31[prevIdx]-rmse;
         ctx.fillStyle=(gain>0.03)?GRN:(gain<-0.03?RED:DIM);
-        ctx.fillText(LC_SIZES31[prevIdx]+'→'+s.n+'개로 늘린 개선폭 = '+(gain>=0?'+':'')+gain.toFixed(3), W*0.04, ry+22);
+        ctx.fillText(LC_SIZES31[prevIdx]+'→'+s.n+'개로 늘린 개선폭 = '+(gain>=0?'+':'')+gain.toFixed(2), W*0.04, ry+22);
       } else {
         ctx.fillStyle=DIM; ctx.fillText('(가장 작은 표본 — 비교할 이전 지점 없음)', W*0.04, ry+22);
       }
       var totalGain=LC_CURVE31[0]-LC_CURVE31[LC_CURVE31.length-1];
       var soFarGain=LC_CURVE31[0]-rmse;
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('8개→64개 전체 개선폭 '+totalGain.toFixed(3)+' 중 여기까지 '+soFarGain.toFixed(3)+' 확보', W*0.04, ry+46);
+      ctx.fillText('8개→64개 전체 개선폭 '+totalGain.toFixed(2)+' 중 여기까지 '+soFarGain.toFixed(2)+' 확보', W*0.04, ry+46);
 
       var bx0=W*0.49, bx1=W*0.965, by0=30, bh=200;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
@@ -375,10 +421,10 @@
       });
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='center';
       [8,24,40,56,64].forEach(function(sz){ ctx.fillText(String(sz), PX(sz), by0+bh+16); });
-      ctx.textAlign='left'; ctx.fillText('훈련 표본 수 → 테스트 RMSE (학습 곡선)', bx0, by0-8);
+      ctx.textAlign='left'; ctx.fillText('훈련 표본 수 → 테스트 RMSE (학습 곡선, 시험 구간 5가지 평균)', bx0, by0-8);
 
       E.tapHint(null,null,null,false);
-      E.big('데이터가 더 필요한가, 모델이 더 필요한가', '표본을 더 모으는 데는 시간과 비용이 듭니다 — 정말 그만한 값어치가 있을까요? 슬라이더로 훈련 표본 수를 8개에서 64개까지 늘리며 실제로 모델을 다시 학습시키고, 한 번도 쓰지 않은 고정 시험셋으로 테스트 RMSE를 매번 계산합니다. 8개에서 16개로 늘릴 때는 개선폭이 0.623으로 크지만, 24개를 넘어서면 32개·48개·64개로 계속 늘려도 개선폭이 손바닥 안에서 오르내릴 뿐(때로는 미세하게 나빠지기도 합니다) 뚜렷한 하락은 더 이상 나타나지 않습니다 — <b>학습 곡선이 평평해진 지점</b>입니다. 이 지점을 지나면 표본을 더 모으는 것보다 더 나은 모델·더 정보가 많은 새로운 변수를 찾는 쪽이 투자 대비 효과가 큽니다 — \"큰 P가 큰 n보다 쉬울 때가 많다\"는 것이 이 절의 실무적 교훈입니다.'); }
+      E.big('데이터가 더 필요한가, 모델이 더 필요한가', '표본을 더 모으는 데는 시간과 비용이 듭니다 — 정말 그만한 값어치가 있을까요? 슬라이더로 훈련 표본 수를 8개에서 64개까지 늘리며 실제로 모델을 다시 학습시키고, 한 번도 쓰지 않은 시험 구간으로 테스트 RMSE를 매번 계산합니다(시험 구간을 5가지로 바꿔 평균을 냈습니다). 8개에서 16개로 늘릴 때 개선폭은 '+(LC_CURVE31[0]-LC_CURVE31[1]).toFixed(2)+', 16개에서 24개로는 '+(LC_CURVE31[1]-LC_CURVE31[2]).toFixed(2)+', 32개를 넘으면 한 걸음 늘 때마다 0.05 안팎 이하로 줄어 32~64개에서 '+LC_CURVE31[3].toFixed(2)+'에서 '+LC_CURVE31[7].toFixed(2)+'까지 완만하게 내려갑니다(거리가 같은 이웃은 번호가 앞선 표본을 쓰므로 동률 처리에 따라 소수 둘째 자리는 달라질 수 있습니다) — <b>학습 곡선이 평평해지는 지점</b>이 32개 안팎입니다. 이 지점을 지나면 같은 종류의 표본을 더 모으는 것보다 더 나은 모델이나 새로운 종류의 정보를 찾는 쪽이 효과가 클 수 있습니다. 다만 이 자료는 변수가 하나뿐이어서 「새 변수가 낫다」는 이 곡선이 직접 보인 것이 아니라 일반적인 경험칙입니다.'); }
   },
 
   // ══════════ 5. ★여정의 끝 — 그리고 시작 ══════════
@@ -387,7 +433,7 @@
     tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'# 31장, 그리고 이 트랙 전체의 파이프라인', dim:true},
+        {t:'# 1~31장 전체의 파이프라인', dim:true},
         {t:'df = pd.read_csv(...)', dim:true},
         {t:'model = Pipeline([..., best_model]).fit(X_train, y_train)', hl:'Pipeline'},
         {t:'honest_score = cross_val_score(model, X, y, cv=5)', hl:'honest_score'}
@@ -399,11 +445,12 @@
         ctx.font='12.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
         ctx.fillText('46화합물 × 3배치 × 2반복 = '+(VC.C*VC.B*VC.R)+'개 측정', W*0.04, ry);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('실제 분산 성분 분석(ANOVA)으로 잡음의 정체를 쪼갭니다', W*0.04, ry+22);
+        ctx.fillText('분산분석(ANOVA)의 제곱합 분해로 변동의 출처를 쪼갭니다', W*0.04, ry+22);
+        ctx.fillText('(31.1~31.4의 80개 화합물과는 별도의 측정 자료입니다)', W*0.04, ry+42);
       } else if(s.step===1){
         ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
-        ['A · 데이터를 다루는 법(1~4장)','B · 정제·통계(5~7장)','C · 모델링 입문(8~11장)','D · 예측 모델링 20장(12~31)'].forEach(function(t,i){
-          ctx.fillStyle=[BLU,GRN,GLD,ROSE][i]; ctx.fillText('PART '+t, W*0.04, ry+i*22);
+        ['A · 데이터를 다루는 법(1~4장)','B · 정제·통계(5~7장)','C · 모델링 입문(8~11장)','D · 예측 모델링 20장(12~31) = 고급 파트','다음 · 32장부터 이어지는 파트'].forEach(function(t,i){
+          ctx.fillStyle=[BLU,GRN,GLD,ROSE,DIM][i]; ctx.fillText((i<4?'PART ':'')+t, W*0.04, ry+i*22);
         });
       } else if(s.step===2){
         ctx.font='12px ui-monospace,Menlo,monospace';
@@ -433,18 +480,18 @@
         ctx.fillText('전체 변동을 화합물 차이·배치 차이·배치 내 잡음으로 분해', bx0, by0-8);
       } else if(s.step===1){
         ctx.font='13px sans-serif'; ctx.fillStyle=ROSE; ctx.textAlign='center';
-        ctx.fillText('31개 장 — 하나의 이야기', (bx0+bx1)/2, by0+18);
+        ctx.fillText('1~31장 — 하나의 이야기, 그리고 다음 파트', (bx0+bx1)/2, by0+18);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('데이터 다루기 → 통계 → 모델링 입문 → 예측 모델링 전문', (bx0+bx1)/2, by0+42);
-        var stages=['A','B','C','D'];
-        var cols4=[BLU,GRN,GLD,ROSE];
-        var segW=(bx1-bx0-30)/4;
+        ctx.fillText('데이터 다루기 → 통계 → 모델링 입문 → 예측 모델링 → (32장부터) 이어지는 파트', (bx0+bx1)/2, by0+42);
+        var stages=['A','B','C','D','32~'];
+        var cols4=[BLU,GRN,GLD,ROSE,DIM];
+        var segW=(bx1-bx0-40)/5;
         stages.forEach(function(t,i){
           var x0=bx0+i*(segW+10);
           ctx.fillStyle=cols4[i]; roundRect(ctx,x0,by0+70,segW,60,8); ctx.fill();
-          ctx.font='700 20px sans-serif'; ctx.fillStyle='#1a1220'; ctx.textAlign='center';
+          ctx.font='700 18px sans-serif'; ctx.fillStyle='#1a1220'; ctx.textAlign='center';
           ctx.fillText(t, x0+segW/2, by0+107);
-          if(i<3){ ctx.strokeStyle=DIM; ctx.beginPath(); ctx.moveTo(x0+segW+2,by0+100); ctx.lineTo(x0+segW+8,by0+100); ctx.stroke(); }
+          if(i<4){ ctx.strokeStyle=DIM; ctx.beginPath(); ctx.moveTo(x0+segW+2,by0+100); ctx.lineTo(x0+segW+8,by0+100); ctx.stroke(); }
         });
       } else if(s.step===2){
         ctx.font='13px sans-serif'; ctx.fillStyle=ROSE; ctx.textAlign='center';
@@ -459,17 +506,19 @@
         });
       } else {
         ctx.font='13px sans-serif'; ctx.fillStyle=ROSE; ctx.textAlign='center';
-        ctx.fillText('빅데이터 분석 트랙 완주', (bx0+bx1)/2, by0+22);
+        ctx.fillText('고급 파트(12~31장)를 마칩니다', (bx0+bx1)/2, by0+22);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT;
         ctx.fillText('데이터를 다루는 손끝의 감각부터', (bx0+bx1)/2, by0+50);
         ctx.fillText('정직하게 잰 모델까지 — 31장의 여정', (bx0+bx1)/2, by0+70);
         ctx.font='12px sans-serif'; ctx.fillStyle=GLD;
-        ctx.fillText('감사합니다.', (bx0+bx1)/2, by0+104);
+        ctx.fillText('다음은 32장 「데이터란 무엇인가」입니다', (bx0+bx1)/2, by0+104);
+        ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+        ctx.fillText('데이터베이스·빅데이터·시험 대비 파트가 이어집니다', (bx0+bx1)/2, by0+126);
       }
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 사례 결과 → 지도 → 원칙 → 완주', true);
-      var bigTitle = ['★여정의 끝 — 그리고 시작','지도: 31개 장이 그린 하나의 길','계속 지킬 원칙','다른 트랙과의 만남, 그리고 완주'][s.step];
-      E.big(bigTitle, '부작용 예측 사례로 이 트랙을 마무리합니다. 화합물 46개를 3개 배치로 나눠 각각 2번씩 측정하면, 전체 변동의 '+VC.pc.toFixed(1)+'%는 화합물 자체의 차이지만 '+VC.pb.toFixed(1)+'%는 배치 사이의 체계적 차이, '+VC.pw.toFixed(1)+'%는 배치 안에서도 설명 못 하는 잡음입니다 — 20장에서 배운 측정 오차가 실제 실험에서 이런 모습으로 나타납니다. 1장부터 여기까지, 데이터를 읽고 다듬고(PART A) 통계로 요약하고(B) 첫 모델을 만들고(C) 예측 모델링의 20개 장을 정면으로 통과해(D) 지금 이 자리에 왔습니다. 앞으로 어떤 데이터를 만나든 지킬 네 가지 — <b>정직한 평가·단순함·해석·재현성</b> — 는 이 트랙 전체가 반복해서 강조한 것들입니다. 그리고 여기서 쓴 확률·선형대수(수학)·경사하강(미적분)·복잡도(알고리즘)·pandas와 신경망(파이썬·AI)은 모두 다른 트랙에서 이미 만난 도구들입니다 — 데이터 앞에서 모든 트랙이 다시 만납니다. 여정의 끝이자, 진짜 데이터로 향하는 시작입니다.'); }
+      E.tapHint(W/2, H*0.95, '화면 탭 = 사례 결과 → 지도 → 원칙 → 다음 파트', true);
+      var bigTitle = ['★고급 파트의 끝 — 그리고 다음 파트로','지도: 31개 장이 그린 하나의 길','계속 지킬 원칙','다른 트랙과의 만남, 그리고 다음 파트'][s.step];
+      E.big(bigTitle, '부작용 예측 사례로 이 고급 파트(12~31장)를 마무리하며 1~31장 전체를 돌아봅니다. 화합물 46개를 3개 배치로 나눠 각각 2번씩 측정한 별도의 자료에서, 전체 변동(제곱합)의 '+VC.pc.toFixed(1)+'%는 화합물 자체의 차이, '+VC.pb.toFixed(1)+'%는 배치 사이의 체계적 차이, '+VC.pw.toFixed(1)+'%는 배치 안에서도 설명 못 하는 잡음입니다 — 31.2에서 본 측정 오차가 실제 실험에서 이런 모습으로 나타납니다. 1장부터 여기까지, 데이터를 읽고 다듬고(PART A) 통계로 요약하고(B) 첫 모델을 만들고(C) 예측 모델링의 20개 장을 정면으로 통과해(D) 지금 이 자리에 왔습니다. 앞으로 어떤 데이터를 만나든 지킬 네 가지 — <b>정직한 평가·단순함·해석·재현성</b> — 는 이 트랙 전체가 반복해서 강조한 것들입니다. 그리고 여기서 쓴 확률·선형대수(수학)·경사하강(미적분)·복잡도(알고리즘)·pandas와 신경망(파이썬·AI)은 모두 다른 트랙에서 이미 만난 도구들입니다 — 데이터 앞에서 모든 트랙이 다시 만납니다. 다음 32장부터는 데이터와 데이터베이스, 빅데이터와 데이터 사이언스의 이론, 분석 기법 보강, 시험 대비 파트가 이어지며, 여기서 쌓은 감각이 그대로 쓰입니다.'); }
   }
 
   ];

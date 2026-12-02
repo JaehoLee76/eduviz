@@ -220,6 +220,14 @@
   var CORR_A_29=corr(ATOY29,YTOY29), CORR_B_29=corr(BTOY29,YTOY29);
   function cellMean(av,bv){ var s=0,n=0; for(var i=0;i<N29;i++){ if(ATOY29[i]===av&&BTOY29[i]===bv){ s+=YTOY29[i]; n++; } } return n>0?s/n:0; }
 
+  var NA1_29=ATOY29.reduce(function(a,b){return a+b;},0), NA0_29=N29-NA1_29;
+  // 이 실행시간 자료에 x1×x2 상호작용 항을 더했을 때 R²가 달라지는지(훈련 자료 기준)
+  var R2INTER29=(function(){
+    var Xd=XDESIGN29.map(function(r,i){ return r.concat([STDCOLS29[0][i]*STDCOLS29[1][i]]); });
+    var b=fitLinReg(Xd,TSEC29,0.01);
+    return r2fn(Xd.map(function(x){ return predictLR(b,x); }),TSEC29);
+  })();
+
   // ── 누수(leakage) 변수 데모 ──────────────────────────
   var LEAK29=[];
   (function(){ var rng=LCG(13131313); for(var i=0;i<N29;i++) LEAK29.push(+(TSEC29[i]*1.02+(rng()-0.5)*2).toFixed(2)); })();
@@ -255,9 +263,9 @@
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'r2_full = LinearRegression().fit(X, y).score(X, y)', hl:'.score('},
+        {t:'r2_full = Ridge(alpha=0.01).fit(X, y).score(X, y)', hl:'.score('},
         {t:"X_drop = X.drop(columns=['x1'])"},
-        {t:'r2_drop = LinearRegression().fit(', dim:true},
+        {t:'r2_drop = Ridge(alpha=0.01).fit(', dim:true},
         {t:'    X_drop, y).score(X_drop, y)', dim:true}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'importance_def.py', s.step===0?null:0);
@@ -293,6 +301,8 @@
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('모델 종류를 가리지 않는 정의입니다 —', bx0, by+112);
         ctx.fillText('이후 방법들에서 이 X−X\'을 실제로 잽니다', bx0, by+131);
+        ctx.fillStyle=TXT; ctx.fillText('변수 8개 — x1 입력크기 · x2 반복수 · x3 우선순위 · x4 메모리요청', bx0, by+158);
+        ctx.fillText('x5 사용자이력 · x6·x7 잡음 · 프로토콜(A·B·C), 목표는 실행시간(초)', bx0, by+176);
       } else {
         var by0=32, by1=210, items=[['전체',R2FULL29,GRN],['x1 제외',R2_NOX1,RED],['x2 제외',s.step===2?R2_NOX2:null,RED]].filter(function(it){return it[1]!=null;});
         var gw=(bx1-bx0)/3;
@@ -311,7 +321,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (정의 → x1 제거 → x2 제거로 비교)', true);
-      E.big('예측 변수 중요도란 무엇인가', '28장에서는 어떤 모델·판정 규칙이 총비용을 가장 줄이는지 비교했습니다. 그런데 그 모델들이 쓴 입력크기(x1)·반복수(x2) 같은 변수들 중 <b>정작 어떤 변수가 얼마나 중요한지는 따로 재본 적이 없습니다</b>. 중요도는 「이 변수가 없으면 성능이 얼마나 나빠지는가」로 정의됩니다 — 전체 8개 변수로 지은 모델의 R²='+R2FULL29.toFixed(3)+'에서 x1을 빼면 R²='+R2_NOX1.toFixed(3)+'로 떨어져 손실 '+(R2FULL29-R2_NOX1).toFixed(3)+'이 x1의 중요도입니다. 그런데 x2를 빼면 개별 상관은 x2가 x1보다 훨씬 큰데도(|corr|='+Math.abs(CORR29[1]).toFixed(2)+' vs '+Math.abs(CORR29[0]).toFixed(2)+') 손실은 오히려 더 작습니다('+(R2FULL29-R2_NOX2).toFixed(3)+') — 이 어긋남의 이유는 29.3장에서 밝혀집니다. 이 X−X\' 아이디어가 이후 배울 상관·표준화계수·순열 중요도 모두를 관통하는 공통 뼈대입니다.'); }
+      E.big('예측 변수 중요도란 무엇인가', '28장에서는 어떤 모델·판정 규칙이 총비용을 가장 줄이는지 비교했습니다. 그런데 그 모델들이 쓴 입력크기(x1)·반복수(x2) 같은 변수들 중 <b>정작 어떤 변수가 얼마나 중요한지는 따로 재본 적이 없습니다</b>. 이번 장은 같은 작업 140건에 변수를 더해(우선순위·메모리요청·사용자이력·잡음 2개·프로토콜) 8개로 늘리고, 등급이 아닌 실행시간(초) 자체를 선형회귀로 예측하는 모델에서 변수 중요도를 잽니다. 중요도는 「이 변수가 없으면 성능이 얼마나 나빠지는가」로 정의됩니다 — 전체 8개 변수로 지은 모델의 R²='+R2FULL29.toFixed(3)+'에서 x1을 빼면 R²='+R2_NOX1.toFixed(3)+'로 떨어져 손실 '+(R2FULL29-R2_NOX1).toFixed(3)+'이 x1의 중요도입니다. 그런데 x2를 빼면 개별 상관은 x2가 x1보다 훨씬 큰데도(|corr|='+Math.abs(CORR29[1]).toFixed(2)+' vs '+Math.abs(CORR29[0]).toFixed(2)+') 손실은 오히려 더 작습니다('+(R2FULL29-R2_NOX2).toFixed(3)+') — 이 어긋남의 이유는 29.3절에서 밝혀집니다. 이 R²는 모델을 만든 같은 자료로 잰 값이라 낙관적입니다. 이 X−X\' 아이디어가 이후 배울 상관·표준화계수·순열 중요도 모두를 관통하는 공통 뼈대입니다.'); }
   },
 
   // ══════════ 2. 모델 없이 재는 법 ══════════
@@ -395,6 +405,10 @@
         ctx.font='11.5px sans-serif'; ctx.fillStyle=RED;
         ctx.fillText('개별 상관은 거의 0인데', tx, gy0b+84);
         ctx.fillText('둘을 같이 보면 완벽히 갈립니다', tx, gy0b+103);
+        ctx.fillStyle=DIM; ctx.textAlign='left';
+        ctx.fillText('결과는 A·B로 따로 만든 0/1 값입니다(실행시간 아님). 정확히 0이 아닌 것은', bx0, gy0b+2*gsz+22);
+        ctx.fillText('A=1이 '+NA1_29+'건·A=0이 '+NA0_29+'건으로 반반이 아니기 때문입니다.', bx0, gy0b+2*gsz+40);
+        ctx.fillText('이 실행시간 자료에 x1×x2 항을 더해도 R² '+R2FULL29.toFixed(3)+'→'+R2INTER29.toFixed(3)+'로 거의 그대로입니다.', bx0, gy0b+2*gsz+58);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (수치형 상관 → 범주형 분리도 → 상호작용 맹점)', true);
@@ -407,12 +421,13 @@
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'lr = LinearRegression().fit(Xs, y)', hl:'LinearRegression'},
+        {t:'lr = Ridge(alpha=0.01).fit(Xs, y)', hl:'Ridge'},
         {t:'std_coef = lr.coef_', hl:'coef_'},
-        {t:'tree = DecisionTreeRegressor(max_depth=4)', hl:'DecisionTreeRegressor'},
-        {t:'tree_imp = tree.feature_importances_', hl:'feature_importances_'}
+        {t:'tree = DecisionTreeRegressor(max_depth=4,', hl:'DecisionTreeRegressor'},
+        {t:'    min_samples_split=8, min_samples_leaf=3)'},
+        {t:'tree_imp = tree.fit(X, y).feature_importances_', hl:'feature_importances_'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'model_importance.py', s.step===0?1:3);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'model_importance.py', s.step===0?1:4);
       var caps=[
         '표준화한 뒤 적합한 선형회귀 계수의 크기를 중요도로 씁니다',
         '트리는 각 분할이 줄인 분산을 그 분할에 쓰인 변수에 누적해 중요도로 씁니다',
@@ -430,6 +445,9 @@
         order.forEach(function(it,i){ ctx.fillText(it.nm.replace(/\(.*\)/,'').slice(0,5), bx0+i*bw2+bw2/2, 236); });
         ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
         ctx.fillText('표준화 계수 (R²='+R2FULL29.toFixed(3)+')', bx0, 22);
+        ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+        ctx.fillText('프로토콜B·C 막대는 A와 견준 더미 변수 계수라', bx0, 258);
+        ctx.fillText('수치형 변수의 막대와 같은 잣대로 읽을 수 없습니다', bx0, 274);
       } else if(s.step===1){
         var order2=ALLNAME29.map(function(nm,i){return {nm:nm,v:IMPNORM29[i]};}).sort(function(a,b){return b.v-a.v;});
         var by0=34, by1=210, bw3=(bx1-bx0)/order2.length;
@@ -465,7 +483,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (표준화계수 → 트리중요도 → x2x4 redundancy)', true);
-      E.big('모델 기반 중요도 — 계수와 분할이득', '많은 모델은 중요도를 <b>내장</b>하고 있습니다. 표준화한 뒤 적합한 선형회귀는 x2(반복수) 계수 '+STDCOEF29[1].toFixed(1)+'·프로토콜C 계수 '+STDCOEF29[8].toFixed(1)+'을 가장 크게 두고, 회귀트리는 각 분할이 줄인 분산을 누적해 x2에 '+(IMPNORM29[1]*100).toFixed(0)+'%를 몰아줍니다. 두 방법의 순위는 대체로 일치하지만, <b>상관된 변수 사이에서는 중요도가 쪼개집니다</b> — x2와 x4는 상관 '+corr(X2_29,X4_29).toFixed(3)+'로 거의 같은 정보를 담고 있어서, 각각 <b>단독으로</b> 회귀하면 계수가 '+X2ALONE29.toFixed(1)+'·'+X4ALONE29.toFixed(1)+'로 비슷하게 크지만, <b>함께</b> 넣으면 '+STDCOEF29[1].toFixed(1)+'·'+STDCOEF29[3].toFixed(1)+'로 둘 다 줄어듭니다. 실제로 하나만 빼면 R² 손실이 작지만(다른 하나가 그 자리를 메꿈), 둘 다 빼면 손실이 '+(R2FULL29-R2_NOX2X4).toFixed(3)+'로 확 커집니다 — <b>신호는 그대로인데 두 변수가 공을 나눠 가진 것</b>입니다.'); }
+      E.big('모델 기반 중요도 — 계수와 분할이득', '많은 모델은 중요도를 <b>내장</b>하고 있습니다. 표준화한 뒤 적합한 선형회귀는 x2(반복수) 계수 '+STDCOEF29[1].toFixed(1)+', 프로토콜C 계수 '+STDCOEF29[8].toFixed(1)+'을 둡니다(프로토콜C는 A에서 C로 바뀔 때의 더미 변수 계수라 한 표준편차 변화의 계수와 같은 잣대로 견줄 수 없습니다), 회귀트리는 각 분할이 줄인 분산을 누적해 x2에 '+(IMPNORM29[1]*100).toFixed(0)+'%를 몰아줍니다. 두 방법의 순위는 대체로 일치하지만, <b>상관된 변수 사이에서는 중요도가 쪼개집니다</b> — x2와 x4는 상관 '+corr(X2_29,X4_29).toFixed(3)+'로 거의 같은 정보를 담고 있어서, 각각 <b>단독으로</b> 회귀하면 계수가 '+X2ALONE29.toFixed(1)+'·'+X4ALONE29.toFixed(1)+'로 비슷하게 크지만, <b>함께</b> 넣으면 '+STDCOEF29[1].toFixed(1)+'·'+STDCOEF29[3].toFixed(1)+'로 둘 다 줄어듭니다. 실제로 하나만 빼면 R² 손실이 작지만(다른 하나가 그 자리를 메꿈), 둘 다 빼면 손실이 '+(R2FULL29-R2_NOX2X4).toFixed(3)+'로 확 커집니다 — <b>신호는 그대로인데 두 변수가 공을 나눠 가진 것</b>입니다.'); }
   },
 
   // ══════════ 4. ★순열 중요도 ══════════
@@ -495,6 +513,9 @@
       var x1Stat=stats[0];
       ctx.fillStyle=(R<10)?RED:GRN;
       ctx.fillText('x1: '+x1Stat.mean.toFixed(3)+' ± '+x1Stat.std.toFixed(3)+(R<10?'  (반복이 적어 아직 불안정)':'  (반복이 늘며 안정)'), W*0.04, ry+70);
+      var ratios=stats.filter(function(o){ return o.std>0; }).map(function(o){ return {nm:o.nm.replace(/\(.*\)/,''), r:o.mean/o.std}; }).sort(function(a,b){return b.r-a.r;}).slice(0,3);
+      ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+      ctx.fillText('평균÷표준편차: '+ratios.map(function(o){ return o.nm+' '+o.r.toFixed(1); }).join(' · '), W*0.04, ry+92);
 
       var bx0=W*0.49, bx1=W*0.965, by0=30, by1=195;
       var order=stats.slice().sort(function(a,b){return b.mean-a.mean;});
@@ -534,7 +555,7 @@
       ctx.fillText(running[running.length-1].toFixed(3), sx1+8, sy1-((running[running.length-1]-rmin)/(rmax-rmin))*(sy1-sy0-6)-3+4);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 반복 횟수를 늘려 추정이 안정화되는 모습을 보세요', true);
-      E.big('순열 중요도 — 뒤섞어서 재는 성능 손실', '모델을 다시 학습하지 않고도 중요도를 잴 수 있습니다: 한 변수의 값을 표본 사이에서 <b>실제로 뒤섞은 뒤</b>(고정 시드 셔플) 그 모델로 다시 예측해 R²가 얼마나 떨어지는지 봅니다. x2를 뒤섞으면 R²가 평균 '+meanArr(DROPS29[1].slice(0,30)).toFixed(3)+' 떨어져 8개 변수 중 가장 크고, 프로토콜(η²로도 강하게 나왔던)도 '+meanArr(DROPS29[7].slice(0,30)).toFixed(3)+'로 뒤를 잇습니다. 이 방법은 <b>선형이든 트리든 신경망이든 모델 종류를 가리지 않고</b> 똑같이 적용됩니다. 다만 셔플은 무작위 과정이라 <b>한 번만 재면 추정이 흔들립니다</b> — 슬라이더로 반복 횟수를 1에서 30까지 늘리면 x1처럼 신호가 약한 변수의 평균값이 눈에 띄게 흔들리다가 점점 안정화되는 것을(왼쪽 아래 누적평균 그래프) 실제로 확인할 수 있습니다.'); }
+      E.big('순열 중요도 — 뒤섞어서 재는 성능 손실', '모델을 다시 학습하지 않고도 중요도를 잴 수 있습니다: 한 변수의 값을 표본 사이에서 <b>실제로 뒤섞은 뒤</b>(고정 시드 셔플) 그 모델로 다시 예측해 R²가 얼마나 떨어지는지 봅니다. x2를 뒤섞으면 R²가 평균 '+meanArr(DROPS29[1].slice(0,30)).toFixed(3)+' 떨어져 8개 변수 중 가장 크고, 메모리요청(x4) '+meanArr(DROPS29[3].slice(0,30)).toFixed(3)+'·프로토콜 '+meanArr(DROPS29[7].slice(0,30)).toFixed(3)+'이 뒤를 잇습니다(30회 평균). 이 방법은 <b>선형이든 트리든 신경망이든 모델 종류를 가리지 않고</b> 똑같이 적용됩니다. 다만 셔플은 무작위 과정이라 <b>한 번만 재면 추정이 흔들립니다</b> — 슬라이더로 반복 횟수를 1에서 30까지 늘리면 x1처럼 평균에 비해 흔들림이 큰 변수의 평균값(오차는 표준편차÷√반복수로 줄어듭니다)이 눈에 띄게 흔들리다가 점점 안정화되는 것을(왼쪽 아래 누적평균 그래프) 실제로 확인할 수 있습니다.'); }
   },
 
   // ══════════ 5. 중요도를 오해하지 않기 ══════════
@@ -596,18 +617,20 @@
         ctx.font='12px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='left';
         ctx.fillText('중요도를 읽을 때 확인할 체크리스트', bx0+12, 56);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT;
-        ctx.fillText('· 인과가 아니라 관계의 세기 — "중요"가 "원인"은 아닙니다', bx0+12, 82);
-        ctx.fillText('· 상관된 변수쌍(예: x2·x4, corr='+corr(X2_29,X4_29).toFixed(2)+')은 중요도가 쪼개질 수 있습니다', bx0+12, 104);
-        ctx.fillText('· 척도가 다른 변수는 표준화 후 비교해야 공정합니다', bx0+12, 126);
-        ctx.fillText('· 결과값과 사실상 같은 변수(누수, corr≈1)는 압도적 1위로 왜곡됩니다', bx0+12, 148);
-        ctx.fillText('· 가능하면 방법을 2개 이상(상관·모델기반·순열) 겹쳐 확인하세요', bx0+12, 170);
+        ctx.fillText('· 인과가 아니라 관계의 세기 — "중요"가 "원인"은 아닙니다', bx0+12, 76);
+        ctx.fillText('· 상관된 변수쌍(예: x2·x4, corr='+corr(X2_29,X4_29).toFixed(2)+')은 중요도가 쪼개질 수 있습니다', bx0+12, 95);
+        ctx.fillText('· 척도가 다른 변수는 표준화 후 비교해야 공정합니다', bx0+12, 114);
+        ctx.fillText('· 결과값과 사실상 같은 변수(누수, corr≈1)는 압도적 1위로 왜곡됩니다', bx0+12, 133);
+        ctx.fillText('· 방법을 겹쳐 보세요 — x2는 순열·트리에서 차이가 흔들림보다', bx0+12, 152);
+        ctx.fillText('  커서 확실(상관은 0.568 대 0.561로 근거 아님), x4·프로토콜은', bx0+12, 171);
+        ctx.fillText('  방법마다 순위가 갈려 x2와 얽힌 변수로 읽어야 합니다', bx0+12, 190);
         ctx.font='600 11.5px sans-serif'; ctx.fillStyle=RED;
-        ctx.fillText('중요도 순위는 "무엇을 더 볼지"를 알려줄 뿐, "왜"를 대신 답해주지 않습니다', bx0+12, 200);
-        ctx.fillText('그 "왜"는 여전히 도메인 지식과 실험으로 확인해야 합니다', bx0+12, 219);
+        ctx.fillText('중요도 순위는 "무엇을 더 볼지"를 알려줄 뿐, "왜"를 대신 답해주지 않습니다', bx0+12, 213);
+        ctx.fillText('그 "왜"는 여전히 도메인 지식과 실험으로 확인해야 합니다', bx0+12, 232);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (혼재 → 누수 → 체크리스트)', true);
-      E.big('중요도를 오해하지 않기', '중요도 순위는 강력하지만 <b>인과가 아닙니다</b>. 프로토콜은 실행시간과 강하게 관련되지만, 실은 반복수(x2)와 상관 '+corr(PROTO29,X2_29).toFixed(3)+'로 얽혀 있도록 만들어진 데이터입니다 — 프로토콜 자체가 실행시간을 늘리는 원인인지, 단지 반복수가 많은 작업이 특정 프로토콜에 몰려서인지는 중요도 숫자만으로 구분할 수 없습니다. 더 극단적인 예로, 결과값을 거의 그대로 베낀 <b>누수 변수</b>(corr(LEAK,실행시간)='+CORR_LEAK29.toFixed(3)+')를 하나 끼워 넣으면 R²는 '+R2LEAK29.toFixed(3)+'까지 치솟고 이 변수 하나가 중요도를 압도해 x2의 계수는 '+STDCOEF29[1].toFixed(1)+'에서 '+X2AFTER_LEAK29.toFixed(2)+'로 무너집니다 — 실무 데이터에 이런 변수가 섞여 있으면(예: 결과가 이미 반영된 파생 지표) 중요도 분석 전체가 왜곡됩니다. <b>중요도는 「무엇을 더 들여다볼지」의 실마리일 뿐, 「왜 그런지」는 여전히 도메인 지식과 별도의 실험으로 확인해야 합니다.</b>'); }
+      E.big('중요도를 오해하지 않기', '중요도 순위는 강력하지만 <b>인과가 아닙니다</b>. 프로토콜은 실행시간과 강하게 관련되지만, 실은 반복수(x2)와 상관 '+corr(PROTO29,X2_29).toFixed(3)+'로 얽혀 있습니다(프로토콜 A·B·C는 반복수가 많은 작업일수록 C 쪽에 몰리는 순서 있는 범주라 0·1·2로 놓고 상관을 잽니다) — 프로토콜 자체가 실행시간을 늘리는 원인인지, 단지 반복수가 많은 작업이 특정 프로토콜에 몰려서인지는 중요도 숫자만으로 구분할 수 없습니다. 더 극단적인 예로, 결과값을 거의 그대로 베낀 <b>누수 변수</b>(corr(LEAK,실행시간)='+CORR_LEAK29.toFixed(3)+')를 하나 끼워 넣으면 R²는 '+R2LEAK29.toFixed(3)+'까지 치솟고 이 변수 하나가 중요도를 압도해 x2의 계수는 '+STDCOEF29[1].toFixed(1)+'에서 '+X2AFTER_LEAK29.toFixed(2)+'로 무너집니다 — 실무 데이터에 이런 변수가 섞여 있으면(예: 결과가 이미 반영된 파생 지표) 중요도 분석 전체가 왜곡됩니다. <b>중요도는 「무엇을 더 들여다볼지」의 실마리일 뿐, 「왜 그런지」는 여전히 도메인 지식과 별도의 실험으로 확인해야 합니다.</b>'); }
   }
 
   ];
