@@ -1,6 +1,6 @@
 # SESSION_HANDOFF
 - 언제: 2026-12-02
-- 무엇을 하던 중: 학습자–교사 토론 전수 리뉴얼(사령관 승인 2026-12-02). **BDA·미적분·수학·물리·알고리즘·AI 전체 완료·배포**, 파이썬 py0~10 배포. 진행 중 = 파이썬 py11~16(교사 T1) · C++ 4구간(seg1 cpp0~4 교사 T1 · seg2 cpp5~9 교사 T1 · seg3 cpp10~13 학습자 R1 · seg4 cpp14~17 학습자 R1). 다음 = 산업위생
-- 정확한 위치: 공통 브리프 `_content/_review_learner.md`·`_review_teacher.md` · 토론 기록 `_content/<트랙>/_review/segN.md`(파이썬·인공지능·C++) · 검색 인덱스 `python3 tools/search_index_refresh.py <접두>` · 렌더 스캔 `tools/scene_scan.mjs`(잠금 /tmp/scenescan.lockdir) · 교사는 스크래치패드 전용 폴더 사용(공용 splice.py 덮어쓰기 사고 있었음)
-- 다음 한 걸음: 각 구간 T1 → 학습자 R2 → 교사 T2 → Advisor 감사(중복 키·voice·node --check·앞으로 가는 참조) → 구간별 커밋·범프·push. C++ 끝나면 산업위생(hyg0~23) 구간 계획. 보류 점검: physlab 바닥 충돌 vx 1.5% 감소의 에너지 보존 장면 영향, 「E.big 부제에만 있는 설명」 기계 훑기, 알고리즘 원문자 473곳(판단 보류), cpp1_01 conY 오류를 scene_scan 이 놓친 이유
-- 열린 질문: 원래 있던 겹침 bda7_05·bda6_03·ai9_01(900×380)·ai10_03 라벨 2등급 · ADP 편 사이 4건 · 개념 사전 sticky 검색창 · 모바일 「추가 질문 N회」 배지 · PC 홈 Agent Lab 카드–고정 푸터 겹침
+- 무엇을 하던 중: 1) 학습자–교사 토론 리뉴얼(장면형 틀 유지·내용 정정) — 여덟 트랙+산업위생 0~17장 배포 완료, 산업위생 18~23장 교사 T2·공용 HygDoc 수정 마무리 중. 2) **사령관 지시(2026-12-02): 전 콘텐츠를 ADP Master·Agent Lab 과 같은 위키 문서형으로 리뉴얼, 작업하면서 고칠 것 고침.** 빅데이터 1장부터 장 단위로 시작
+- 정확한 위치: 변환 첫 편 = `adp/labs/0014-bda01-analysis-workflow.html`(제작 중, 본보기 0013=bda15 시범). 원재료 content/bdaN.json+js/content_bdaN.js, 토론 기록 `_content/BDA/_review/`. 산업위생 토론 `_content/산업위생기술사/_review/seg4.md`, 공용 렌더러 js/content_hyg_common.js
+- 다음 한 걸음: 0014 검증(수치 재계산·ui_check PC/모바일·voice·sweep) → 사령관 첫 편 확인 → 같은 틀로 bda2, bda3 … 한 장씩. 산업위생 18~23·HygDoc 감사 후 배포
+- 열린 질문: 변환 진행 속도(한 번에 몇 장) · 장면형 원본을 남길지/연결 방식 · 변환 비용 실측(시범 한 장 35~45분·Sonnet 약 20만 토큰)
