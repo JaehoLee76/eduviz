@@ -4,6 +4,10 @@
   var VIO='#b99cff', GLD='#ffd27a', GRN='#7ee0b0', BLU='#7ab8ff', RED='#f0888a', DIM='#9b99a3';
   function ndf(f,x){ return (f(x+1e-4)-f(x-1e-4))/2e-4; }
   function integ(f,a,b){ var n=2000,h=(b-a)/n,s=0; for(var i=0;i<n;i++) s+=f(a+(i+0.5)*h)*h; return s; }
+  // 접선을 플롯 상자 안에서만 그리도록 양쪽 길이를 잘라 준다(half = 최대 반길이, x 단위)
+  function tline(P,x,y,m,half){ function lim(sg){ var d=Math.min(half, sg>0?P.xmax-x:x-P.xmin), dy=m*sg;
+      if(dy>1e-9) d=Math.min(d,(P.ymax-y)/dy); else if(dy<-1e-9) d=Math.min(d,(P.ymin-y)/dy); return Math.max(d,0); }
+    var dl=lim(-1), dr=lim(1); return [P.X(x-dl),P.Y(y-m*dl),P.X(x+dr),P.Y(y+m*dr)]; }
   function arr(ctx,x1,y1,x2,y2,col,w){ ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=w||2; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
     var a=Math.atan2(y2-y1,x2-x1),L=9; ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-L*Math.cos(a-0.45),y2-L*Math.sin(a-0.45)); ctx.lineTo(x2-L*Math.cos(a+0.45),y2-L*Math.sin(a+0.45)); ctx.fill(); }
   function sld(E,html,id,fmt,set){ E.controls(html); E.bind('#'+id,'input',function(e){ set(+e.target.value); var o=document.getElementById(id+'o'); if(o)o.textContent=fmt(+e.target.value); E.blip(420,0.06); }); }
@@ -59,53 +63,58 @@
 
   // ── ch4 로그미분법 (branchOf calc4_03) ──  y=x^x
   { id:'calc4_03_logdiff', branchOf:'calc4_03', ord:1,
-    enter:function(E){ var s=this.s={x:1.2}; E.Plot.range(0,2.6,-1,5).lab('x','xˣ'); sld(E,ctrl('x','lgx',0.2,2.5,0.05,1.2),'lgx',function(v){return v.toFixed(2);},function(v){s.x=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={x:1.2}; E.Plot.range(0,2.6,-1,11).lab('x','xˣ'); sld(E,ctrl('x','lgx',0.2,2.4,0.05,1.2),'lgx',function(v){return v.toFixed(2);},function(v){s.x=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,x=s.x; function f(t){return Math.pow(t,t);}
       P.axes(); P.curve(f, VIO);
-      tag(ctx,P.X(2.45),P.Y(f(2.45))-6,'y=xˣ',VIO,'right');
+      tag(ctx,P.X(1.9),P.Y(f(1.9)+2.2),'y=xˣ',VIO,'right');
       var y=f(x), form=y*(Math.log(x)+1), num=ndf(f,x);
-      ctx.strokeStyle=GLD; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(P.X(x-0.6),P.Y(y+form*(-0.6))); ctx.lineTo(P.X(x+0.6),P.Y(y+form*0.6)); ctx.stroke();
-      tag(ctx,P.X(x+0.6),P.Y(y+form*0.6)-6,"y′="+form.toFixed(2),GLD);
+      ctx.strokeStyle=GLD; ctx.lineWidth=2; ctx.beginPath(); var tl=tline(P,x,y,form,0.6); ctx.moveTo(tl[0],tl[1]); ctx.lineTo(tl[2],tl[3]); ctx.stroke();
+      tag(ctx,tl[2]+6,tl[3]-6,"y′="+form.toFixed(2),GLD);
       P.dot(x,y,GRN,'(x, xˣ)');
-      E.big("(xˣ)′ = xˣ(ln x + 1) = "+form.toFixed(3), '지수·밑에 동시에 x가 있어 평범한 법칙이 안 통함 → 양변에 ln을 씌워 미분 ('+num.toFixed(3)+')'); }
+      E.big("(xˣ)′ = xˣ(ln x + 1) = "+form.toFixed(3), '밑과 지수에 동시에 x가 있어 평범한 법칙이 안 통함 → 양변에 ln을 씌워 미분 (공식 '+form.toFixed(3)+' = 직접 잰 기울기 '+num.toFixed(3)+')'); }
   },
 
   // ── ch5 로피탈 정리 (branchOf calc5_01) ──  (eˣ−1)/x → 1
   { id:'calc5_01_lhopital', branchOf:'calc5_01', ord:1,
-    enter:function(E){ var s=this.s={x:1.5}; E.Plot.range(-2,2.5,-1,4).lab('x','y'); sld(E,ctrl('x →','lhx',0.04,2.2,0.02,1.5),'lhx',function(v){return v.toFixed(2);},function(v){s.x=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={x:1}; E.Plot.range(-2,2.5,-1.2,4).lab('x','y'); sld(E,ctrl('x →','lhx',-1.2,1.5,0.02,1),'lhx',function(v){return v.toFixed(2);},function(v){s.x=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,x=s.x; function f(t){return Math.exp(t)-1;} function g(t){return t;}
       P.axes(); P.curve(f, VIO); P.curve(g, BLU);
-      var ratio=Math.abs(x)<1e-6?1:f(x)/g(x), dratio=Math.exp(x)/1;
+      var zero=Math.abs(x)<1e-6, ratio=zero?null:f(x)/g(x), dratio=ndf(f,x)/ndf(g,x);   // 기울기끼리의 비 f′/g′
       P.dot(x,f(x),VIO); P.dot(x,g(x),BLU);
-      tag(ctx,P.X(x)+8,P.Y(f(x))-6,'분자 f=eˣ−1',VIO);
-      tag(ctx,P.X(x)+8,P.Y(g(x))+16,'분모 g=x',BLU);
-      E.big('(eˣ−1)/x = '+ratio.toFixed(4)+'   →   f′/g′ = eˣ/1', 'x→0에서 0/0 꼴 — 분자·분모를 각각 미분한 비로 극한을 구합니다 (→ 1)'); }
+      var gg=P.geom();
+      tag(ctx,gg.left+8,gg.top+54,'보라 f = eˣ−1 (분자)',VIO); tag(ctx,gg.left+8,gg.top+72,'파랑 g = x (분모)',BLU);
+      tag(ctx,gg.left+8,gg.top+16,'원래 비 f/g = '+(zero?'0/0 (x=0 에서는 정해지지 않음)':ratio.toFixed(4)),VIO);
+      tag(ctx,gg.left+8,gg.top+34,'기울기의 비 f′/g′ = eˣ/1 = '+dratio.toFixed(4),GLD);
+      E.big('(eˣ−1)/x = '+(zero?'0/0':ratio.toFixed(4))+'   ·   f′/g′ = '+dratio.toFixed(4), 'x가 0에 다가가면(좌우 양쪽에서) 두 비가 모두 1로 모입니다 — 0/0 꼴의 극한을 기울기의 비로 구합니다'); }
   },
 
   // ── ch6 우함수·기함수 적분 대칭 (branchOf calc6_01) ──
   { id:'calc6_01_symmetry', branchOf:'calc6_01', ord:1,
-    enter:function(E){ var s=this.s={odd:0}; E.Plot.range(-2.4,2.4,-3,3).lab('x','f(x)'); sld(E,ctrl('우(0)·기(1)','sym',0,1,1,0),'sym',function(v){return v?'기함수':'우함수';},function(v){s.odd=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={odd:0}; E.Plot.range(-2.4,2.4,-5,5).lab('x','f(x)'); sld(E,ctrl('우(0)·기(1)','sym',0,1,1,0),'sym',function(v){return v?'기함수':'우함수';},function(v){s.odd=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,a=2; var f=s.odd?function(t){return 0.6*t*t*t;}:function(t){return t*t-0.5;};
       var n=200,h=2*a/n; for(var k=0;k<n;k++){ var xm=-a+(k+0.5)*h, fm=f(xm); ctx.fillStyle=fm>=0?'rgba(126,224,176,0.28)':'rgba(240,136,138,0.28)'; ctx.fillRect(P.X(-a+k*h),P.Y(Math.max(0,fm)),P.X(-a+(k+1)*h)-P.X(-a+k*h),Math.abs(P.Y(fm)-P.Y(0))); }
-      P.axes(); P.curve(f, VIO);
-      tag(ctx,P.X(2.3),P.Y(f(2.3))-6,s.odd?'f(x)=0.6x³ (기함수)':'f(x)=x²−0.5 (우함수)',VIO,'right');
-      if(s.odd){ tag(ctx,P.X(-1.3),P.Y(-1.6),'−넓이',RED,'center'); tag(ctx,P.X(1.3),P.Y(1.6),'+넓이',GRN,'center'); }
-      else { tag(ctx,P.X(-1.4),P.Y(1.6),'좌',GRN,'center'); tag(ctx,P.X(1.4),P.Y(1.6),'= 우',GRN,'center'); }
-      var val=integ(f,-a,a);
-      E.big('∫₋₂² '+(s.odd?'(기함수)':'(우함수)')+' dx = '+val.toFixed(3), s.odd?'기함수: 좌우 부호가 반대라 정확히 상쇄 → 0':'우함수: 좌우 대칭 → 절반의 2배 (대칭으로 계산 단축)'); }
+      P.axes(); P.curve(function(t){var y=f(t); return Math.abs(y)>5?NaN:y;}, VIO);
+      tag(ctx,P.X(1.95),P.Y(f(1.95))-8,s.odd?'f(x)=0.6x³ (기함수)':'f(x)=x²−0.5 (우함수)',VIO,'right');
+      var val=integ(f,-a,a), Lh=integ(f,-a,0), Rh=integ(f,0,a);
+      tag(ctx,P.X(-1.1),P.Y(-3.9),'왼쪽 ∫₋₂⁰ = '+Lh.toFixed(3),Lh>=0?GRN:RED,'center'); tag(ctx,P.X(1.1),P.Y(-3.9),'오른쪽 ∫₀² = '+Rh.toFixed(3),Rh>=0?GRN:RED,'center');
+      E.big('∫₋₂² '+(s.odd?'(기함수)':'(우함수)')+' dx = '+val.toFixed(3), s.odd?'기함수: 왼쪽 '+Lh.toFixed(3)+' + 오른쪽 '+Rh.toFixed(3)+' = 0 (좌우 부호가 반대라 정확히 상쇄)':'우함수: 오른쪽 '+Rh.toFixed(3)+' × 2 = '+(2*Rh).toFixed(3)+' (좌우가 같아 절반의 2배)'); }
   },
 
   // ── ch7 회전체 껍질법 (branchOf calc7_02) ──  y축 회전 V=∫2πx f dx
   { id:'calc7_02_shells', branchOf:'calc7_02', ord:1,
-    enter:function(E){ var s=this.s={n:6}; E.Plot.range(-0.3,3.3,-0.3,2.4).lab('x','f(x)'); sld(E,ctrl('껍질 수 n','shn',2,40,1,6),'shn',function(v){return ''+v;},function(v){s.n=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={n:6}; E.Plot.range(-3.4,3.4,-0.3,2.4).lab('x','f(x)'); sld(E,ctrl('껍질 수 n','shn',2,40,1,6),'shn',function(v){return ''+v;},function(v){s.n=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,n=s.n,a=0,b=3; function f(t){return 2-t*t/4.5;}
-      var h=(b-a)/n, vol=0, hk=Math.min(n-1,Math.floor(n*0.55)); for(var k=0;k<n;k++){ var xm=a+(k+0.5)*h, fm=f(xm); vol+=2*Math.PI*xm*fm*h;
+      function ssum(m){ var hh=(b-a)/m,t=0; for(var k=0;k<m;k++){ var xm=a+(k+0.5)*hh; t+=2*Math.PI*xm*f(xm)*hh; } return t; }
+      var h=(b-a)/n, vol=ssum(n), hk=Math.min(n-1,Math.floor(n*0.55)); for(var k=0;k<n;k++){ var xm=a+(k+0.5)*h, fm=f(xm);
         var hi=(k===hk); ctx.fillStyle=hi?'rgba(126,224,176,0.32)':'rgba(185,156,255,0.18)'; ctx.strokeStyle=hi?GRN:'rgba(185,156,255,0.5)'; ctx.lineWidth=hi?1.4:0.8;
-        ctx.fillRect(P.X(a+k*h),P.Y(fm),P.X(a+(k+1)*h)-P.X(a+k*h),P.Y(0)-P.Y(fm)); ctx.strokeRect(P.X(a+k*h),P.Y(fm),P.X(a+(k+1)*h)-P.X(a+k*h),P.Y(0)-P.Y(fm)); }
-      P.axes(); P.curve(f, GLD);
-      var xh=a+(hk+0.5)*h, fh=f(xh);
+        for(var sg=-1;sg<=1;sg+=2){ var x0=sg>0?a+k*h:-(a+(k+1)*h);   // 회전하면 y축 양쪽에 같은 껍질 단면이 생김
+          ctx.fillRect(P.X(x0),P.Y(fm),P.X(x0+h)-P.X(x0),P.Y(0)-P.Y(fm)); ctx.strokeRect(P.X(x0),P.Y(fm),P.X(x0+h)-P.X(x0),P.Y(0)-P.Y(fm)); } }
+      P.axes(); P.curve(f, GLD); P.curve(function(t){return f(-t);}, 'rgba(255,210,122,0.5)');
+      var xh=a+(hk+0.5)*h, fh=f(xh), ref=ssum(2000), gg=P.geom();
       tag(ctx,P.X(2.9),P.Y(f(2.9))-6,'y=f(x)',GLD,'right');
       tag(ctx,P.X(xh),P.Y(fh)-10,'껍질 2π·'+xh.toFixed(2)+'·'+fh.toFixed(2)+'·Δx',GRN,'center');
+      ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.fillText('회전축 = y축 (가운데 세로축)',gg.left+8,gg.top+16);
+      ctx.fillText('아주 얇게(2000겹) 쌓은 값 = '+ref.toFixed(3)+'  ·  지금 합과의 차이 '+Math.abs(vol-ref).toFixed(3),gg.left+8,gg.top+34);
       E.big('V = ∫2πx·f(x) dx ≈ '+vol.toFixed(3), 'y축 회전체를 ‘원통 껍질’로 쪼갬 — 껍질 하나 = 둘레(2πx)×높이(f)×두께'); }
   },
 

@@ -78,12 +78,12 @@
     enter:function(E){ var s=this.s={x:-1}; E.Plot.range(-2.5,2.5,-4,4).lab('x','f(x)'); sld(E,ctrl('점 x','cvx',-2.2,2.2,0.05,-1),'cvx',function(v){return v.toFixed(2);},function(v){s.x=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,x=s.x; function f(t){return t*t*t-3*t;}
       P.axes(); P.curve(f, VIO);
-      ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('f(x) = x³−3x', P.X(1.4),P.Y(f(1.7)));
+      ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('f(x) = x³−3x', P.X(-2.4),P.Y(3.4));
       P.dot(0,0,'rgba(255,210,122,0.5)');  // 변곡점 x=0
       ctx.fillStyle='rgba(255,210,122,0.75)'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('변곡점 (x=0)', P.X(0),P.Y(0)-12);
       var f2=(f(x+1e-3)-2*f(x)+f(x-1e-3))/1e-6, infl=Math.abs(f2)<0.3;
       P.dot(x,f(x),infl?GLD:GRN);
-      ctx.fillStyle=infl?GLD:GRN; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('f″ = '+f2.toFixed(2), P.X(x)+8,P.Y(f(x))-4);
+      ctx.fillStyle=infl?GLD:GRN; ctx.font='12px sans-serif'; ctx.textAlign=x<0?'right':'left'; ctx.fillText('f″ = '+f2.toFixed(2), P.X(x)+(x<0?-8:8),P.Y(f(x))-4);
       E.big('f″('+x.toFixed(2)+') = '+f2.toFixed(2)+(infl?'  ← 변곡점!':''),
         infl?'2계도함수 부호가 바뀌는 곳 = 변곡점(오목↔볼록 전환)':f2>0?'f″>0: 아래로 볼록(컵 ∪)':'f″<0: 위로 오목(돔 ∩)'); }
   },
@@ -104,19 +104,22 @@
         '구간 어딘가에 ‘함숫값 = 평균값’인 점 c가 반드시 있습니다 — 적분의 평균값 정리'); }
   },
 
-  // ── ch7 워셔법(구멍 뚫린 회전체) (branchOf calc7_02, ord:2) ──
+  // ── ch7 워셔법(구멍 뚫린 회전체) (branchOf calc7_02, ord:2) ──  x축 회전
   { id:'calc7_02_washer', branchOf:'calc7_02', ord:2,
-    enter:function(E){ var s=this.s={n:6}; E.Plot.range(-0.3,2.3,-0.3,2.4).lab('x','y'); sld(E,ctrl('고리 수 n','wsn',2,30,1,6),'wsn',function(v){return ''+v;},function(v){s.n=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={n:6}; E.Plot.range(-0.3,2.3,-2.4,2.4).lab('x','y'); sld(E,ctrl('고리 수 n','wsn',2,30,1,6),'wsn',function(v){return ''+v;},function(v){s.n=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,n=s.n,a=0,b=2; function R(t){return 2;} function r(t){return t*t/2;}
-      var h=(b-a)/n, vol=0; for(var k=0;k<n;k++){ var xm=a+(k+0.5)*h, Ro=R(xm), ri=r(xm); vol+=Math.PI*(Ro*Ro-ri*ri)*h;
-        ctx.fillStyle='rgba(185,156,255,0.18)'; ctx.fillRect(P.X(a+k*h),P.Y(Ro),P.X(a+(k+1)*h)-P.X(a+k*h),P.Y(ri)-P.Y(Ro));
-        ctx.strokeStyle='rgba(185,156,255,0.45)'; ctx.lineWidth=0.7; ctx.strokeRect(P.X(a+k*h),P.Y(Ro),P.X(a+(k+1)*h)-P.X(a+k*h),P.Y(ri)-P.Y(Ro)); }
-      P.axes(); P.curve(R, BLU); P.curve(r, GLD);
+      function wsum(m){ var hh=(b-a)/m,t=0; for(var k=0;k<m;k++){ var xm=a+(k+0.5)*hh,Ro=R(xm),ri=r(xm); t+=Math.PI*(Ro*Ro-ri*ri)*hh; } return t; }
+      var h=(b-a)/n, vol=wsum(n); for(var k=0;k<n;k++){ var xm=a+(k+0.5)*h, Ro=R(xm), ri=r(xm);
+        for(var sg=-1;sg<=1;sg+=2){ ctx.fillStyle='rgba(185,156,255,0.18)'; ctx.fillRect(P.X(a+k*h),P.Y(sg*Ro),P.X(a+(k+1)*h)-P.X(a+k*h),P.Y(sg*ri)-P.Y(sg*Ro));
+          ctx.strokeStyle='rgba(185,156,255,0.45)'; ctx.lineWidth=0.7; ctx.strokeRect(P.X(a+k*h),P.Y(sg*Ro),P.X(a+(k+1)*h)-P.X(a+k*h),P.Y(sg*ri)-P.Y(sg*Ro)); } }
+      P.axes(); P.curve(R, BLU); P.curve(r, GLD); P.curve(function(t){return -R(t);}, 'rgba(122,184,255,0.45)'); P.curve(function(t){return -r(t);}, 'rgba(255,210,122,0.45)');
+      var ref=wsum(2000), gg=P.geom();
       ctx.font='12px sans-serif'; ctx.textAlign='left';
       ctx.fillStyle=BLU; ctx.fillText('R(x)=2 (바깥)', P.X(0.05),P.Y(2)-6);
-      ctx.fillStyle=GLD; ctx.fillText('r(x)=x²/2 (안쪽)', P.X(1.45),P.Y(r(1.7)));
-      ctx.fillStyle='rgba(185,156,255,0.85)'; ctx.fillText('고리 n='+n, P.X(0.6),P.Y(1.1));
-      E.big('V = ∫π(R² − r²) dx ≈ '+vol.toFixed(3), '두 곡선 사이를 회전 → 도넛 단면(고리). 바깥 원판에서 안쪽 구멍을 뺍니다'); }
+      ctx.fillStyle=GLD; ctx.fillText('r(x)=x²/2 (안쪽)', P.X(1.0),P.Y(r(1.0))+16);
+      ctx.fillStyle=DIM; ctx.fillText('회전축 = x축 (영역 y=x²/2 ~ y=2, 0≤x≤2)', gg.left+8, gg.top+16);
+      ctx.fillText('아주 얇게(2000개) 쌓은 값 = '+ref.toFixed(3)+'  ·  지금 합과의 차이 '+Math.abs(vol-ref).toFixed(3), gg.left+8, gg.top+34);
+      E.big('V = ∫π(R² − r²) dx ≈ '+vol.toFixed(3)+'  ('+n+'개)', '두 곡선 사이를 x축 둘레로 회전 → 도넛 단면(고리). 바깥 원판에서 안쪽 구멍을 뺍니다'); }
   },
 
   // ── ch8 삼각치환 (branchOf calc8_01) ──  ∫√(1−x²)
