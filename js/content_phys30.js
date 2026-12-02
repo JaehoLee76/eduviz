@@ -15,8 +15,8 @@
     function px(x,ct){ return [cx+x*S, cy-ct*S]; }
     function seg(x1,y1,x2,y2,col,w,dash){ ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=w||1; if(dash)ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
     function ray(x0,ct0,dx,dct,col,w,dash){ var L=10, p1=px(x0-dx*L,ct0-dct*L), p2=px(x0+dx*L,ct0+dct*L); seg(p1[0],p1[1],p2[0],p2[1],col,w,dash); }
-    function axisLabel(dx,dct,lab,col){ var norm=Math.hypot(dx,dct)||1, ux=dx/norm*4.15, uct=dct/norm*4.15, p=px(ux,uct);
-      ctx.fillStyle=col; ctx.font='13px ui-monospace,monospace'; ctx.textAlign='left'; ctx.fillText(lab,p[0]+6,p[1]); }
+    function axisLabel(dx,dct,lab,col,dy){ var norm=Math.hypot(dx,dct)||1, ux=dx/norm*4.15, uct=dct/norm*4.15, p=px(ux,uct);
+      ctx.fillStyle=col; ctx.font='13px ui-monospace,monospace'; ctx.textAlign='left'; ctx.fillText(lab,p[0]+6,p[1]+(dy||0)); }
     function drawGrid(beta,g){
       for(var n=-4;n<=4;n++){ ray(n,0,0,1,'rgba(255,255,255,0.07)',1); ray(0,n,1,0,'rgba(255,255,255,0.07)',1); }
       ray(0,0,1,1,YLW,1.8,[7,5]); ray(0,0,1,-1,YLW,1.8,[7,5]);   // 빛원뿔 ct=±x
@@ -25,7 +25,7 @@
         ray(g*beta*n2, g*n2, 1, beta, 'rgba(95,214,168,0.30)',1);   // t′=n2 선(방향 (1,β))
         ray(g*n2, g*beta*n2, beta, 1, 'rgba(95,214,168,0.30)',1); } }   // x′=n2 선(방향 (β,1))
       ray(0,0,beta,1,GRN,2.6); ray(0,0,1,beta,GRN,2.6);            // 프라임 축 ct′(방향 β,1)·x′(방향 1,β)
-      axisLabel(0,1,'ct',BLU); axisLabel(1,0,'x',BLU); axisLabel(beta,1,"ct′",GRN); axisLabel(1,beta,"x′",GRN);
+      axisLabel(0,1,'ct',BLU); axisLabel(1,0,'x',BLU); axisLabel(beta,1,"ct′",GRN,-8); axisLabel(1,beta,"x′",GRN,10);
     }
     // 텍스트 줄의 y좌표들(위→아래, 캔버스 하단에 고정 간격으로 정렬 — H가 작아도 겹치지 않음)
     function textY(i){ return H-12-(rows-1-i)*gap; }
@@ -48,7 +48,7 @@
   var scenes=[
 
   // ══════════ 30.1 시공간 다이어그램과 로렌츠 부스트 ══════════
-  { id:'phys30_01',
+  { id:'phys30_01', hudOff:true,
     enter:function(E){ var self=this; this.s={beta:0.5};
       E.controls('<div class="ctrl"><label>관찰자 속도 β = v/c</label><input type="range" id="bt" min="-0.95" max="0.95" step="0.01" value="0.5"><output id="bto">0.50</output></div>');
       E.bind('#bt','input',function(e){ self.s.beta=+e.target.value; document.getElementById('bto').textContent=(+e.target.value).toFixed(2); E.blip(300+Math.abs(self.s.beta)*300,0.06); });
@@ -56,10 +56,16 @@
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
       var beta=s.beta, g=1/Math.sqrt(1-beta*beta);
       var M=minkSetup(E,3); M.drawGrid(beta,g);
+      // 움직이는 관찰자의 시계가 1초 가는 점(ct′=1, x′=0)을 정지계 눈금으로 읽으면 ct = γ — 시간 지연을 눈금에서 직접 읽는 곳
+      var P1=M.px(g*beta,g), P0=M.px(0,g);
+      M.seg(P1[0],P1[1],P0[0],P0[1],'rgba(95,214,168,0.8)',1.4,[4,3]);
+      ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(P1[0],P1[1],5,0,7); ctx.fill();
+      ctx.fillStyle=BLU; ctx.beginPath(); ctx.arc(P0[0],P0[1],4,0,7); ctx.fill();
+      ctx.font='12px ui-monospace,monospace'; ctx.textAlign='right'; ctx.fillStyle=BLU; ctx.fillText('ct = γ', P0[0]-8, P0[1]+4);
       ctx.textAlign='center'; ctx.font='600 14px ui-monospace,monospace'; ctx.fillStyle='#dfeefb';
-      ctx.fillText('γ = 1/√(1−β²) = '+g.toFixed(4), W/2, M.textY(0));
+      ctx.fillText('γ = 1/√(1−β²) = '+g.toFixed(4)+'   (축이 기운 정도는 β = '+beta.toFixed(2)+')', W/2, M.textY(0));
       ctx.font='12px ui-monospace,monospace'; ctx.fillStyle=DIM;
-      ctx.fillText('시간 지연 1초→'+g.toFixed(3)+'초 · 길이 수축 1m→'+(1/g).toFixed(4)+'m', W/2, M.textY(1));
+      ctx.fillText('초록 점 = 움직이는 시계의 1초(ct′=1) → 정지계 눈금으론 ct = γ = '+g.toFixed(3)+' (시간 지연) · 길이 수축 1m → '+(1/g).toFixed(4)+' m', W/2, M.textY(1));
       ctx.font='13.5px sans-serif';
       ctx.fillText('β를 올리면 초록 축(ct′,x′)이 빛원뿔 쪽으로 가위처럼 접힙니다 — 시간·공간이 서로 섞이는 것', W/2, M.textY(2));
       E.tapHint(W/2, H*0.965, 'β=0이면 두 축이 겹치고, β→1이면 빛원뿔에 달라붙습니다', true);
@@ -67,7 +73,7 @@
   },
 
   // ══════════ 30.2 불변 간격 Δs² ══════════
-  { id:'phys30_02',
+  { id:'phys30_02', hudOff:true,
     enter:function(E){ var self=this; this.s={beta:0.5, bx:-0.8, bct:0.9};
       E.controls('<div class="ctrl"><label>β = v/c</label><input type="range" id="b2" min="-0.95" max="0.95" step="0.01" value="0.5"><output id="b2o">0.50</output>'
         +'<label style="margin-left:14px">사건 B의 x</label><input type="range" id="bx" min="-4" max="4" step="0.1" value="-0.8"><output id="bxo">-0.8</output>'
@@ -79,6 +85,9 @@
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
       var beta=s.beta, g=1/Math.sqrt(1-beta*beta);
       var M=minkSetup(E,4); M.drawGrid(beta,g); drawHyperbolas(M,ctx);
+      // 초록 눈금 점(ct′=m, x′=m 자리)을 정지계 좌표로 옮겨 찍는다 — β 가 바뀌어도 항상 같은 쌍곡선 위에 머문다
+      for(var mq=1;mq<=3;mq++){ var pt=M.px(g*beta*mq,g*mq), px2=M.px(g*mq,g*beta*mq);
+        ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(pt[0],pt[1],3.5,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(px2[0],px2[1],3.5,0,7); ctx.fill(); }
       var A={x:1.4,ct:2.4}, B={x:s.bx,ct:s.bct};
       function toPrime(e){ return {x:g*(e.x-beta*e.ct), ct:g*(e.ct-beta*e.x)}; }
       var Ap=toPrime(A), Bp=toPrime(B);
@@ -96,16 +105,19 @@
       ctx.fillStyle=YLW; ctx.font='700 13.5px ui-monospace,monospace';
       ctx.fillText('Δs² = (cΔt)²−Δx² = '+s2.toFixed(4)+'  =  '+s2p.toFixed(4)+'  (불변)', W/2, M.textY(2));
       ctx.fillStyle=DIM; ctx.font='13.5px sans-serif';
-      ctx.fillText('좌표(cΔt, Δx)는 관찰자마다 다르지만, 결합량 Δs²는 완전히 같습니다', W/2, M.textY(3));
+      var kind=Math.abs(s2)<5e-4?'빛꼴(Δs²=0)':s2>0?'시간꼴(Δs²>0, 원인-결과 가능)':'공간꼴(Δs²<0, 원인-결과 불가)';
+      ctx.fillText('A·B 는 '+kind+' · 초록 점(눈금)은 β를 바꿔도 같은 쌍곡선 위를 미끄러집니다', W/2, M.textY(3));
       E.tapHint(W/2, H*0.965, '사건 B를 옮기고 β를 바꿔도 Δs²는 항상 같습니다', true);
       E.big('불변 간격 Δs² — 좌표는 그림자, 결합량이 실체', '시간차·거리차는 달라도 결합량은 불변입니다.'); }
   },
 
   // ══════════ 30.3 중력 = 시공간의 휨 (슈바르츠실트) ══════════
-  { id:'phys30_03',
-    enter:function(E){ var self=this; this.s={M:10, rclk:3, yaw:0.65};
+  { id:'phys30_03', hudOff:true,
+    enter:function(E){ var self=this; this.s={M:10, rclk:3, yaw:0.65, gps:false};
       E.controls('<div class="ctrl"><label>질량 M (태양질량)</label><input type="range" id="ms" min="1" max="40" step="0.5" value="10"><output id="mso">10.0</output>'
-        +'<label style="margin-left:14px">시계 위치 r (r_s 배수)</label><input type="range" id="rc" min="1.02" max="20" step="0.02" value="3"><output id="rco">3.00</output></div>');
+        +'<label style="margin-left:14px">시계 위치 r (r_s 배수)</label><input type="range" id="rc" min="1.02" max="20" step="0.02" value="3"><output id="rco">3.00</output></div>'
+        +'<div style="display:flex;align-items:center"><button id="gpsBtn" style="background:transparent;border:1px solid #7ab8ff;color:#7ab8ff;border-radius:6px;padding:3px 12px;font-size:12px;cursor:pointer">지구·GPS 위성 값</button></div>');
+      E.bind('#gpsBtn','click',function(){ self.s.gps=!self.s.gps; E.blip(self.s.gps?520:300,0.07); });
       E.bind('#ms','input',function(e){ self.s.M=+e.target.value; document.getElementById('mso').textContent=(+e.target.value).toFixed(1); E.blip(300+self.s.M*8,0.06); });
       E.bind('#rc','input',function(e){ self.s.rclk=+e.target.value; document.getElementById('rco').textContent=(+e.target.value).toFixed(2); E.blip(360,0.06); });
       E.setOn([]); },
@@ -137,18 +149,31 @@
       ctx.fillStyle=dilColor(dilC); ctx.beginPath(); ctx.arc(Pc[0],Pc[1],6,0,7); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
       ctx.fillStyle='#dfeefb'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('시계', Pc[0], Pc[1]-12);
       var rsKm=2.953*s.M;
-      ctx.textAlign='center'; ctx.font='600 13px ui-monospace,monospace'; ctx.fillStyle='#dfeefb';
-      ctx.fillText('r_s = 2GM/c² = '+rsKm.toFixed(1)+' km', W/2, rowY(H,3,0));
-      ctx.font='12px ui-monospace,monospace'; ctx.fillStyle=dilColor(dilC);
-      ctx.fillText('dτ/dt = √(1−r_s/r) = '+dilC.toFixed(4)+'  → 먼 곳보다 '+((1-dilC)*100).toFixed(1)+'% 느림', W/2, rowY(H,3,1));
-      ctx.fillStyle=DIM; ctx.font='13.5px sans-serif';
-      ctx.fillText('공간의 휨(깔때기): z(r) = 2√(r_s(r−r_s))  ·  고리 색 = 그 위치의 시간 흐름 속도', W/2, rowY(H,3,2));
+      ctx.textAlign='center';
+      if(s.gps){
+        // 지구(GM=3.986×10¹⁴ m³/s²)와 GPS 위성(r=26,560 km, 속도 √(GM/r))의 시계 — 식 dτ/dt = √(1−r_s/r) 와 특수상대성 속도 효과로 하루 어긋남을 계산
+        var GM=3.986004e14, cc=299792458, RE=6.371e6, rG=2.656e7, rsE=2*GM/(cc*cc), vG=Math.sqrt(GM/rG), day=86400;
+        var gravUs=(Math.sqrt(1-rsE/rG)-Math.sqrt(1-rsE/RE))*day*1e6, velUs=(Math.sqrt(1-vG*vG/(cc*cc))-1)*day*1e6, netUs=gravUs+velUs, kmErr=cc*netUs*1e-6/1000;
+        ctx.font='600 12.5px ui-monospace,monospace'; ctx.fillStyle='#dfeefb';
+        ctx.fillText('지구 r_s = '+(rsE*1000).toFixed(2)+' mm · 위성 r = 26,560 km: 약한 중력이라 지상보다 하루 '+(gravUs>=0?'+':'')+gravUs.toFixed(1)+' μs 빠름', W/2, rowY(H,3,0));
+        ctx.font='12.5px ui-monospace,monospace'; ctx.fillStyle=ORA;
+        ctx.fillText('위성 속도 '+(vG/1000).toFixed(2)+' km/s 때문에 하루 '+velUs.toFixed(1)+' μs (특수상대성) → 합계 '+(netUs>=0?'+':'')+netUs.toFixed(1)+' μs/일', W/2, rowY(H,3,1));
+        ctx.fillStyle=DIM; ctx.font='13px sans-serif';
+        ctx.fillText('이 시간 동안 빛이 가는 거리 = '+kmErr.toFixed(1)+' km — 보정하지 않으면 위치 오차가 하루에 이만큼 쌓입니다', W/2, rowY(H,3,2));
+      } else {
+        ctx.font='600 13px ui-monospace,monospace'; ctx.fillStyle='#dfeefb';
+        ctx.fillText('r_s = 2GM/c² = '+rsKm.toFixed(1)+' km', W/2, rowY(H,3,0));
+        ctx.font='12px ui-monospace,monospace'; ctx.fillStyle=dilColor(dilC);
+        ctx.fillText('dτ/dt = √(1−r_s/r) = '+dilC.toFixed(4)+'  → 먼 곳보다 '+((1-dilC)*100).toFixed(1)+'% 느림', W/2, rowY(H,3,1));
+        ctx.fillStyle=DIM; ctx.font='13.5px sans-serif';
+        ctx.fillText('공간의 휨(깔때기): z(r) = 2√(r_s(r−r_s))  ·  고리 색 = 그 위치의 시간 흐름 속도', W/2, rowY(H,3,2));
+      }
       E.tapHint(W/2, H*0.965, '질량을 키우면 깔때기가 깊어지고 시계가 더 느려집니다', true);
       E.big('중력 = 시공간의 휨 — 슈바르츠실트 깔때기', '중력은 힘이 아니라 시공간, 특히 시간의 휨입니다.'); }
   },
 
   // ══════════ 30.4 측지선과 세차 (수성 근일점) ══════════
-  { id:'phys30_04',
+  { id:'phys30_04', hudOff:true,
     enter:function(E){ var self=this; this.s={p:8, e:0.55};
       this.resetOrbit();
       E.controls('<div class="ctrl"><label>궤도 크기 p (r_s 배수)</label><input type="range" id="ps" min="4" max="20" step="0.5" value="8"><output id="pso">8.0</output>'
@@ -156,20 +181,28 @@
       E.bind('#ps','input',function(e){ self.s.p=+e.target.value; document.getElementById('pso').textContent=(+e.target.value).toFixed(1); self.resetOrbit(); E.blip(360,0.06); });
       E.bind('#ec','input',function(e){ self.s.e=+e.target.value; document.getElementById('eco').textContent=(+e.target.value).toFixed(2); self.resetOrbit(); E.blip(360,0.06); });
       E.setOn([]); },
-    resetOrbit:function(){ var s=this.s; s.orb={u:(1+s.e)/s.p, du:0, phi:0, trail:[]}; },
+    resetOrbit:function(){ var s=this.s; s.orb={u:(1+s.e)/s.p, du:0, phi:0, trail:[], peri:[], rh:[], captured:false}; },
     tap:function(E){ this.resetOrbit(); E.blip(360,0.12); },
-    // 측지선(적도면): d²u/dφ²+u = 1/p + (3/2)r_s·u²  (u=1/r, 정규화 단위 r_s=1) — RK4 적분
+    // 측지선(적도면): d²u/dφ²+u = 1/p + (3/2)·r_s·u²  (u=1/r, 정규화 단위 r_s=1) — φ 에 대해 한 걸음씩 적분.
+    // 근일점(r 이 가장 작은 곳)의 각도를 궤도에서 직접 읽어 공전마다 얼마나 돌았는지 잰다.
     orbStep:function(n,dphi){ var s=this.s, orb=s.orb, rs=1;
       function f(u,du){ return [du, 1/s.p + 1.5*rs*u*u - u]; }
       for(var i=0;i<n;i++){
+        if(orb.captured) return;
         var u=orb.u, du=orb.du;
         var k1=f(u,du), k2=f(u+dphi/2*k1[0],du+dphi/2*k1[1]), k3=f(u+dphi/2*k2[0],du+dphi/2*k2[1]), k4=f(u+dphi*k3[0],du+dphi*k3[1]);
         orb.u += dphi/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);
         orb.du += dphi/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
         orb.phi += dphi;
         var r=1/orb.u;
-        if(r<rs*1.05 || r>60 || !isFinite(r)){ this.resetOrbit(); return; }
+        if(r<rs*1.05 || !isFinite(r) || r<=0){ orb.captured=true; return; }
         orb.trail.push([orb.phi,r]); if(orb.trail.length>1200) orb.trail.shift();
+        // 근일점 검출: 세 점 r0,r1,r2 중 가운데가 가장 작으면 포물선 꼭짓점으로 각도를 보간
+        orb.rh.push([orb.phi,r]); if(orb.rh.length>3) orb.rh.shift();
+        if(orb.rh.length===3 && orb.rh[1][1]<orb.rh[0][1] && orb.rh[1][1]<=orb.rh[2][1]){
+          var r0=orb.rh[0][1], r1=orb.rh[1][1], r2=orb.rh[2][1], den=r0-2*r1+r2, dl=den>0?0.5*(r0-r2)/den:0;
+          orb.peri.push(orb.rh[1][0]+dl*dphi); if(orb.peri.length>6) orb.peri.shift();
+        }
       } },
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
       if(!E.frozen) this.orbStep(3,0.03);
@@ -183,14 +216,17 @@
       ctx.strokeStyle=PUR; ctx.lineWidth=1.6; ctx.beginPath();
       var tr=s.orb.trail, i;
       for(i=0;i<tr.length;i++){ var pp=P(tr[i][0],tr[i][1]); i?ctx.lineTo(pp[0],pp[1]):ctx.moveTo(pp[0],pp[1]); } ctx.stroke();
-      if(tr.length){ var cur=P(s.orb.phi,1/s.orb.u); ctx.fillStyle=PUR; ctx.beginPath(); ctx.arc(cur[0],cur[1],5,0,7); ctx.fill(); }
-      var prec=3*Math.PI/s.p;   // Δφ = 3π·r_s/p (r_s=1 정규화)
+      if(tr.length&&!s.orb.captured){ var cur=P(s.orb.phi,1/s.orb.u); ctx.fillStyle=PUR; ctx.beginPath(); ctx.arc(cur[0],cur[1],5,0,7); ctx.fill(); }
+      var weak=3*Math.PI/s.p;   // 약한 장 근사 Δφ = 3π·r_s/p (r_s=1 정규화) — p≫r_s 일 때만 맞는 근사식
+      var pe=s.orb.peri, meas=null; if(pe.length>=2) meas=pe[pe.length-1]-pe[pe.length-2]-2*Math.PI;
       ctx.textAlign='center'; ctx.font='600 12.5px ui-monospace,monospace'; ctx.fillStyle='#dfeefb';
       ctx.fillText('측지선: d²u/dφ² + u = 1/p + (3/2)r_s·u²  (u=1/r, r_s=1)', W/2, rowY(H,3,0));
-      ctx.font='700 13.5px ui-monospace,monospace'; ctx.fillStyle=ORA;
-      ctx.fillText('세차량 Δφ = 3π·r_s/p = '+prec.toFixed(4)+' rad = '+(prec*180/Math.PI).toFixed(2)+'°/공전', W/2, rowY(H,3,1));
-      ctx.fillStyle=DIM; ctx.font='13.5px sans-serif';
-      ctx.fillText('뉴턴 중력이면 타원이 닫히지만, u² 항(순수 상대론 효과) 때문에 타원 자체가 회전합니다', W/2, rowY(H,3,2));
+      ctx.font='700 13.5px ui-monospace,monospace';
+      if(s.orb.captured){ ctx.fillStyle='#ff8a8a'; ctx.fillText('포획(낙하) — 별이 블랙홀 쪽으로 떨어졌습니다'+(s.p<6?' (p<6 에는 안정한 원궤도가 없습니다)':'. p를 키우거나 e를 줄이면 궤도가 버팁니다'), W/2, rowY(H,3,1)); }
+      else if(meas===null){ ctx.fillStyle=DIM; ctx.fillText('궤도에서 근일점 두 개를 지나면 세차를 잽니다…', W/2, rowY(H,3,1)); }
+      else { ctx.fillStyle=ORA; ctx.fillText('이 궤도에서 잰 세차 = '+meas.toFixed(3)+' rad = '+(meas*180/Math.PI).toFixed(1)+'°/공전', W/2, rowY(H,3,1)); }
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif';
+      ctx.fillText('약한 장 근사 3π·r_s/p = '+weak.toFixed(3)+' rad = '+(weak*180/Math.PI).toFixed(1)+'°'+(meas!==null&&!s.orb.captured?'  (실측 ÷ 근사 = '+(meas/weak).toFixed(2)+') — p가 r_s에 비해 아주 클 때만 맞는 식':'  — p가 r_s에 비해 아주 클 때만 맞는 식'), W/2, rowY(H,3,2));
       E.tapHint(W/2, H*0.965, '화면 탭 = 궤도 리셋 · p를 줄일수록(가까울수록) 세차가 커집니다', true);
       E.big('측지선과 세차 — 수성 근일점 이동의 원리', '휘어진 시공간에서는 타원 궤도 자체가 돕니다.'); }
   },
@@ -205,25 +241,29 @@
       E.bind('#ol','input',function(e){ self.s.ol=+e.target.value; document.getElementById('olo').textContent=(+e.target.value).toFixed(3); E.blip(360,0.05); });
       E.bind('#lq','change',function(e){ self.s.lqc=!!e.target.checked; E.blip(self.s.lqc?520:280,0.08); });
       E.setOn([]); },
-    // 프리드만 방정식 (ȧ/a)² = H₀²(Ω_m/a³+Ω_r/a⁴+Ω_k/a²+Ω_Λ)·[lqc 시 (1−ρ/ρ_c)] 를 과거·미래로 수치적분
+    // 프리드만 방정식 (ȧ/a)² = H₀²(Ω_m/a³+Ω_r/a⁴+Ω_k/a²+Ω_Λ)·[lqc 시 (1−ρ/ρ_c)] 를 a 의 변화에 맞춰 걸음 폭을 조절하며 과거·미래로 적분.
+    // ρ_c 는 현재 임계밀도의 1000배(그래프에서 바운스가 보이도록 낮춘 값) — 지금의 팽창에는 거의 영향이 없고 바운스는 아주 이른 시기에 일어난다. 결과는 슬라이더 값이 바뀔 때만 다시 계산.
     solve:function(){
-      var s=this.s, Om=s.om, OL=s.ol, Or=8.6e-5, H0=67.4, TH=977.8/H0, Ec=2.5;   // Ec(ρ_c)는 대표값 2.5로 고정 — Ω_m·Ω_Λ만 슬라이더
+      var s=this.s, key=[s.om,s.ol,s.lqc].join('_'); if(s._key===key) return s._sol;
+      var Om=s.om, OL=s.ol, Or=8.6e-5, H0=67.4, TH=977.8/H0, Ec=1000;
       var Ok=1-Om-OL-Or;
       function E2(a){ return Om/(a*a*a) + Or/(a*a*a*a) + Ok/(a*a) + OL; }
-      function run(dir){ var a=1,t=0,sgn=1,pts=[[0,1]],bb=null,bounce=null;
-        var h=0.012*TH*dir;
+      function F(a,sg){ var e=E2(a), f=s.lqc? e*(1-e/Ec) : e; return sg*a*Math.sqrt(Math.max(f,0))/TH; }
+      function run(dir){ var a=1,t=0,sgn=1,pts=[[0,1]],bb=null,bounce=null,bounceA=null;
         for(var i=0;i<26000;i++){
           var e=E2(a), f=s.lqc? e*(1-e/Ec) : e;
-          if(f<=0){ if(s.lqc && e/Ec>=1) bounce=t; sgn=-sgn; a*=(1+1e-6*sgn*dir); f=Math.abs(f)+1e-12; }
-          var dadt=sgn*a*Math.sqrt(Math.max(f,0))/TH;
-          a+=dadt*h; t+=h;
+          if(f<=0){ if(s.lqc && e/Ec>=1 && bounce==null){ bounce=t; bounceA=a; }   // 반사점(바운스·재수축 전환): 경계 안쪽으로 되돌린 뒤 방향을 뒤집는다
+            for(var q=0;q<400&&f<=0;q++){ a*=(1-2e-3*sgn*dir); e=E2(a); f=s.lqc? e*(1-e/Ec) : e; } sgn=-sgn; }
+          var dadt=Math.abs(F(a,1))+1e-12, h=dir*Math.min(0.004*TH, 0.02*a/dadt);
+          var k1=F(a,sgn), k2=F(a+h/2*k1,sgn), k3=F(a+h/2*k2,sgn), k4=F(a+h*k3,sgn);
+          a+=h/6*(k1+2*k2+2*k3+k4); t+=h;
           if(a<=1.5e-3){ bb=t; pts.push([t,0]); break; }
           if(a>3.8 || t>52 || t<-24){ pts.push([t,Math.min(a,3.9)]); break; }
           if(i%6===0) pts.push([t,a]);
         }
-        return {pts:pts,bb:bb,bounce:bounce};
+        return {pts:pts,bb:bb,bounce:bounce,bounceA:bounceA};
       }
-      return {past:run(-1), fut:run(1), Ok:Ok};
+      s._key=key; s._sol={past:run(-1), fut:run(1), Ok:Ok}; return s._sol;
     },
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
       var sol=this.solve();
@@ -246,8 +286,8 @@
         var x=X(tt), y=Y(Math.min(aa,Amax*1.05)); if(started) ctx.lineTo(x,y); else { ctx.moveTo(x,y); started=true; } });
       ctx.stroke();
       var ageTxt='—', fateTxt='';
-      if(sol.past.bounce!=null){ var tb=sol.past.bounce; ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(X(tb),Y(0.06),6,0,7); ctx.fill();
-        ctx.textAlign='left'; ctx.fillText('빅바운스(특이점 없음)', X(tb)+8, Y(0.18)); ageTxt='바운스 후 '+(-tb).toFixed(1)+' Gyr'; }
+      if(sol.past.bounce!=null){ var tb=sol.past.bounce; ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(X(tb),Y(sol.past.bounceA),6,0,7); ctx.fill();
+        ctx.textAlign='left'; ctx.fillText('빅바운스(특이점 없음)', X(tb)+8, Y(sol.past.bounceA)-12); ageTxt='바운스 후 '+(-tb).toFixed(2)+' Gyr'; }
       else if(sol.past.bb!=null){ ctx.fillStyle=YLW; ctx.beginPath(); ctx.arc(X(sol.past.bb),Y(0),6,0,7); ctx.fill();
         ctx.textAlign='left'; ctx.fillText('빅뱅(a→0, 시공간의 시작)', X(sol.past.bb)+8, Y(0)-10); ageTxt=(-sol.past.bb).toFixed(2)+' Gyr'; }
       var lastFut=sol.fut.pts[sol.fut.pts.length-1];

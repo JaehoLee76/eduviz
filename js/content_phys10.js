@@ -47,7 +47,7 @@
 
   var scenes=[
 
-  // ══════════ 10.1 온도 = 분자 평균 운동에너지 ══════════
+  // ══════════ 12.1 온도 = 분자 평균 운동에너지 ══════════
   { id:'phys10_01', hudOff:true,
     enter:function(E){ var self=this; this.s={T:2,hist:[],nb:16,bw:0.5};
       var i; for(i=0;i<this.s.nb;i++) this.s.hist.push(0);
@@ -79,7 +79,7 @@
       E.big('온도 T = 분자 평균 운동에너지 = '+T.toFixed(2), '온도는 분자 하나가 평균 얼마의 운동에너지를 가졌는가로 정해집니다.'); }
   },
 
-  // ══════════ 10.2 기체 압력 — 벽에 전달된 충격량을 잰다 ══════════
+  // ══════════ 12.2 기체 압력 — 벽에 전달된 충격량을 잰다 ══════════
   { id:'phys10_02', hudOff:true,
     enter:function(E){ var self=this; this.s={T:2,N:40,trace:[],tt:0};
       this.build(); E.setOn([]);
@@ -113,7 +113,7 @@
       E.big('압력 = 벽이 받은 충격량 ÷ (시간 × 둘레) = '+Pm.toFixed(2), '압력은 분자들이 벽에 준 충격량을 시간과 벽 길이로 나눈 값입니다.'); }
   },
 
-  // ══════════ 10.3 이상기체 법칙 — 보일·샤를·단열 ══════════
+  // ══════════ 12.3 이상기체 법칙 — 보일·샤를·단열 ══════════
   { id:'phys10_03', hudOff:true,
     enter:function(E){ var self=this; this.s={mode:'iso',Vt:8,T:2,N:80};
       this.build();
@@ -160,7 +160,7 @@
       E.big('P·V = N·k·T — 잰 값으로 확인', '압력·부피·온도를 모두 분자 운동에서 잰 값으로 비교합니다.'); }
   },
 
-  // ══════════ 10.4 열역학 제1법칙 ΔU = Q − W ══════════
+  // ══════════ 12.4 열역학 제1법칙 ΔU = Q − W ══════════
   { id:'phys10_04', hudOff:true,
     enter:function(E){ var self=this; this.s={Q:30,mode:'isobar',t0:0,U0:0,T0:0,V0:0,done:false};
       this.build();
@@ -195,7 +195,7 @@
       E.big('ΔU = Q − W = '+dU.toFixed(1)+' = '+g.qIn.toFixed(1)+' − '+W_.toFixed(1), '기체에 넣은 열은 내부에너지를 올리거나 피스톤을 밀어 일로 빠져나갑니다.'); }
   },
 
-  // ══════════ 10.5 엔트로피 — 자유팽창 ══════════
+  // ══════════ 12.5 엔트로피 — 자유팽창 ══════════
   { id:'phys10_05', hudOff:true,
     enter:function(E){ var self=this; this.s={open:false,t:0,trace:[],fr:0};
       this.build(); E.setOn([]); },

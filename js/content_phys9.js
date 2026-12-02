@@ -9,7 +9,7 @@
 
   var scenes=[
 
-  // ══════════ 9.1 압력 P = F/A ══════════
+  // ══════════ 10.1 압력 P = F/A ══════════
   { id:'phys9_01',
     enter:function(E){ var self=this; this.s={A:0.04,F:600};
       E.controls('<div class="ctrl"><label>접촉 면적 A (m²)</label><input type="range" id="aa" min="0.01" max="0.4" step="0.01" value="0.04"><output id="aao">0.04</output></div>');
@@ -39,7 +39,7 @@
       E.big('압력 P = F/A = '+Math.round(P)+' Pa', '같은 힘이라도 좁은 면적에 몰리면 압력이 커집니다.'); }
   },
 
-  // ══════════ 9.2 깊이 압력 P = ρgh ══════════
+  // ══════════ 10.2 깊이 압력 P = ρgh ══════════
   { id:'phys9_02',
     enter:function(E){ var self=this; this.s={rho:1000,t:0};
       E.controls('<div class="ctrl"><label>액체 밀도 ρ (kg/m³, 물=1000)</label><input type="range" id="rr" min="600" max="1400" step="50" value="1000"><output id="rro">1000</output></div>');
@@ -67,7 +67,7 @@
       E.big('P = ρgh — 바닥 압력 '+(Pbot/1000).toFixed(1)+' kPa', '깊이가 깊을수록, 액체가 무거울수록 압력이 큽니다.'); }
   },
 
-  // ══════════ 9.3 부력 — 아르키메데스 ══════════
+  // ══════════ 10.3 부력 — 아르키메데스 ══════════
   { id:'phys9_03',
     enter:function(E){ var self=this; this.s={ro:600,rf:1000,grab:false,surf:5,L:1};
       var w=PhysLab.world({g:9.8, floor:0}); this.s.w=w;
@@ -116,7 +116,7 @@
       E.big('부력 = 밀어낸 액체의 무게  ('+state+', 잠김 '+frac+'%)', '부력은 아랫면과 윗면의 압력 차이가 만든 힘입니다.'); }
   },
 
-  // ══════════ 9.4 연속 방정식 A₁v₁ = A₂v₂ ══════════
+  // ══════════ 10.4 연속 방정식 A₁v₁ = A₂v₂ ══════════
   { id:'phys9_04',
     enter:function(E){ var self=this; this.s={A2:3,t:0,parts:[]};
       for(var i=0;i<22;i++) this.s.parts.push(i/22*10);
@@ -124,7 +124,7 @@
       E.bind('#aa','input',function(e){ self.s.A2=+e.target.value; document.getElementById('aao').textContent=(+e.target.value).toFixed(1); E.blip(360,0.07); });
       E.setOn([]); },
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx; if(!E.frozen)s.t+=1/60;
-      var x0=W*0.10, x1=W*0.90, midY=H*0.40, A1=9, v1=2;   // 단면적 cm², 유속 m/s (다음 장면 9.5 와 같은 파이프)
+      var x0=W*0.10, x1=W*0.90, midY=H*0.40, A1=9, v1=2;   // 단면적 cm², 유속 m/s (다음 장면 10.5 와 같은 파이프)
       function area(xu){ var t=xu/10, nar=Math.exp(-Math.pow((t-0.5)/0.16,2)); return A1-(A1-s.A2)*nar; }
       function rad(xu){ return Math.sqrt(area(xu)/A1)*64; }   // 원형 관: 반지름은 √A 에 비례
       function vel(xu){ return v1*A1/area(xu); }
@@ -147,7 +147,7 @@
       E.big('연속방정식 A₁v₁ = A₂v₂  →  v₂ = '+v2.toFixed(2)+' m/s', '같은 양이 흘러 지나가야 하므로 단면이 좁은 곳에서는 더 빨라야 합니다.'); }
   },
 
-  // ══════════ 9.5 베르누이 — 빠른 흐름은 낮은 압력 ══════════
+  // ══════════ 10.5 베르누이 — 빠른 흐름은 낮은 압력 ══════════
   { id:'phys9_05',
     enter:function(E){ var self=this; this.s={A2:3,t:0,parts:[]};
       for(var i=0;i<22;i++) this.s.parts.push(i/22*10);

@@ -1,6 +1,6 @@
 /* 물리학 제8장 파동 — 진행파·v=fλ(줄 시뮬)·중첩·정상파(유한차분 파동방정식)·도플러
-   줄(매질)을 점들로 나눠 파동방정식 ∂²y/∂t²=(T/μ)∂²y/∂x²를 매 프레임 적분한다(8.2 진행파·8.4 정상파).
-   8.2 의 파장·속력·진동수는 시뮬 결과에서 측정한다. 중첩·도플러는 파동함수와 파면 기하에서 계산.
+   줄(매질)을 점들로 나눠 파동방정식 ∂²y/∂t²=(T/μ)∂²y/∂x²를 매 프레임 적분한다(9.2 진행파·9.4 정상파).
+   9.2 의 파장·속력·진동수는 시뮬 결과에서 측정한다. 중첩·도플러는 파동함수와 파면 기하에서 계산.
    텍스트=content/phys8.json. 엔진=js/physlab.js(공유), js/engine.js 공유. */
 (function(){
   var GRN='#5fd6a8', BLU='#7ab8ff', ORA='#ffb27a', PNK='#f4a0c0', DIM='#9b99a3', TXT='#dfeefb';
@@ -10,7 +10,7 @@
 
   var scenes=[
 
-  // ══════════ 8.1 파동이란 — 매질은 제자리, 패턴만 전파 ══════════
+  // ══════════ 9.1 파동이란 — 매질은 제자리, 패턴만 전파 ══════════
   { id:'phys8_01',
     enter:function(E){ var self=this; this.s={t:0,f:0.6,A:1};
       E.controls('<div class="ctrl"><label>진동수 f (Hz)</label><input type="range" id="ff" min="0.3" max="1.4" step="0.1" value="0.6"><output id="ffo">0.6</output>'
@@ -46,7 +46,7 @@
       E.big('파동 = 패턴(에너지)의 전파, 매질은 제자리 진동', '파동은 매질을 실어 나르지 않고 패턴과 에너지만 전달합니다.'); }
   },
 
-  // ══════════ 8.2 파동의 요소 v = fλ — 줄 시뮬레이션에서 잰다 ══════════
+  // ══════════ 9.2 파동의 요소 v = fλ — 줄 시뮬레이션에서 잰다 ══════════
   { id:'phys8_02',
     enter:function(E){ var self=this; this.s={f:0.6,T:0.9,mu:0.1,A:0.5,N:301,L:24,t:0};
       this.s.dx=this.s.L/(this.s.N-1);
@@ -97,7 +97,7 @@
       E.big(ok?('v = f·λ = '+s.f.toFixed(1)+' × '+lm.toFixed(2)+' = '+(s.f*lm).toFixed(2)+' m/s'):'v = f·λ — 측정 중', '속력은 매질이 정하고, 진동수는 흔드는 쪽이 정하며, 파장은 그 둘의 비로 따라옵니다.'); }
   },
 
-  // ══════════ 8.3 중첩과 간섭 — 보강과 상쇄 ══════════
+  // ══════════ 9.3 중첩과 간섭 — 보강과 상쇄 ══════════
   { id:'phys8_03',
     enter:function(E){ var self=this; this.s={t:0,sign:1};
       E.controls('<div class="ctrl"><label>오른쪽 펄스 (+1 위로 솟음 / −1 아래로 꺼짐)</label><input type="range" id="sg" min="-1" max="1" step="2" value="1"><output id="sgo">+1</output></div>');
@@ -124,7 +124,7 @@
       E.big(s.sign>0?'보강 간섭 — 만나면 더 커진다':'상쇄 간섭 — 만나면 사라진다', '두 파동이 겹치면 변위가 그대로 더해집니다.'); }
   },
 
-  // ══════════ 8.4 정상파 — 줄(매질) 파동방정식 시뮬 + 배음 ══════════
+  // ══════════ 9.4 정상파 — 줄(매질) 파동방정식 시뮬 + 배음 ══════════
   { id:'phys8_04',
     enter:function(E){ var self=this; this.s={n:2,N:64,c:2,L:2};   // 줄 길이 2 m, 줄 위 파동 속력 2 m/s
       this.initMode(); E.setOn([]);
@@ -162,7 +162,7 @@
       E.big('정상파 '+name+' — 마디 '+(s.n+1)+'개, 배 '+s.n+'개', '양끝이 묶인 줄은 L = n·λ/2 를 만족하는 모양만 정상파로 섭니다.'); }
   },
 
-  // ══════════ 8.5 도플러 효과 — 다가오면 높고, 멀어지면 낮다 ══════════
+  // ══════════ 9.5 도플러 효과 — 다가오면 높고, 멀어지면 낮다 ══════════
   { id:'phys8_05',
     enter:function(E){ var self=this; this.s={vs:1.2,X0:-5.5,T:0,nextE:0,ev:[]};
       E.controls('<div class="ctrl"><label>음원 속력 vs (소리 속력 c = 3)</label><input type="range" id="vv" min="0" max="4.5" step="0.1" value="1.2"><output id="vvo">1.2</output></div>');
