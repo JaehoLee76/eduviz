@@ -128,25 +128,28 @@
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,b=s.b; function f(t){return Math.sqrt(Math.max(0,1-t*t));}
       var n=160,h=b/n; for(var k=0;k<n;k++){ var xm=h*(k+0.5); ctx.fillStyle='rgba(185,156,255,0.22)'; ctx.fillRect(P.X(k*h),P.Y(f(xm)),P.X((k+1)*h)-P.X(k*h),P.Y(0)-P.Y(f(xm))); }
       P.axes(); P.curve(f, VIO);
-      var val=integ(f,0,b);
+      var val=integ(f,0,b), thb=Math.asin(b), closed=0.5*(thb+Math.sin(thb)*Math.cos(thb));   // x=sinθ → θ 는 0 → arcsin b
       ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('y = √(1−x²) (사분원)', P.X(0.45),P.Y(f(0.35)));
       ctx.fillStyle='rgba(185,156,255,0.85)'; ctx.font='13px sans-serif'; ctx.fillText('넓이 = '+val.toFixed(4), P.X(0.12),P.Y(0.18));
       ctx.fillStyle=GLD; ctx.textAlign='center'; ctx.fillText('b='+b.toFixed(2), P.X(b),P.Y(0)+14);
-      E.big('∫₀ᵇ √(1−x²) dx = '+val.toFixed(4)+'  (b=1 → π/4 ≈ 0.785)', 'x=sin θ 치환 → √(1−x²)=cos θ. 뿌리(√) 적분이 삼각함수로 풀립니다 (사분원 넓이)'); }
+      E.big('∫₀ᵇ √(1−x²) dx = '+val.toFixed(4)+'  (b=1 → π/4 ≈ 0.785)', 'x = sin θ 로 두면 θ 는 0 → arcsin b = '+thb.toFixed(3)+' 이고 넓이는 ½(θ + sin θ cos θ) = '+closed.toFixed(4)+' — 위 값과 같습니다'); }
   },
 
   // ── ch9 단진동(무마찰) (branchOf calc9_03) ──  mx''+kx=0
   { id:'calc9_03_shm', branchOf:'calc9_03', ord:1,
-    enter:function(E){ var s=this.s={k:4}; E.Plot.range(0,12,-2,2).lab('t','x'); sld(E,ctrl('탄성 k','shk',1,9,0.2,4),'shk',function(v){return v.toFixed(1);},function(v){s.k=v;}); E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,k=s.k,m=1;
+    enter:function(E){ var s=this.s={k:4,A:1.6}; E.Plot.range(0,12,-2,2).lab('t','x');
+      E.controls(ctrl('탄성 k','shk',1,9,0.2,4)+ctrl('진폭 A','sha',0.4,1.8,0.1,1.6));
+      E.bind('#shk','input',function(e){ s.k=+e.target.value; var o=document.getElementById('shko'); if(o)o.textContent=(+e.target.value).toFixed(1); E.blip(420,0.06); });
+      E.bind('#sha','input',function(e){ s.A=+e.target.value; var o=document.getElementById('shao'); if(o)o.textContent=(+e.target.value).toFixed(1); E.blip(380,0.05); }); E.setOn([]); },
+    draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,k=s.k,A=s.A,m=1;
       P.axes();
-      var t=0,x=1.6,v=0,h=0.003; ctx.strokeStyle=VIO; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(x));
-      while(t<12){ v+=(-k/m*x)*h; x+=v*h; t+=h; ctx.lineTo(P.X(t),P.Y(x)); } ctx.stroke();
-      var w=Math.sqrt(k/m), T=2*Math.PI/w;
-      ctx.strokeStyle='rgba(126,224,176,0.35)'; ctx.lineWidth=1; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(1.6)); ctx.lineTo(P.X(12),P.Y(1.6)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=GRN; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('진폭 A=1.6', P.X(9.4),P.Y(1.6)-5);
+      var t=0,x=A,v=0,h=0.003,tz=-1; ctx.strokeStyle=VIO; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(x));
+      while(t<12){ var xo=x; v+=(-k/m*x)*h; x+=v*h; t+=h; if(tz<0&&x<=0) tz=t-h+h*xo/(xo-x); ctx.lineTo(P.X(t),P.Y(x)); } ctx.stroke();
+      var w=Math.sqrt(k/m), T=2*Math.PI/w, Tm=4*tz;
+      ctx.strokeStyle='rgba(126,224,176,0.35)'; ctx.lineWidth=1; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(A)); ctx.lineTo(P.X(12),P.Y(A)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=GRN; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('진폭 A='+A.toFixed(1), P.X(9.4),P.Y(A)-5);
       ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.fillText('x(t)  ·  T='+T.toFixed(2), P.X(0.2),P.Y(-1.5));
-      E.big('ω = √(k/m) = '+w.toFixed(2)+'   ·   주기 T = '+T.toFixed(2), '마찰이 없으면 진폭 그대로 영원히 — 에너지 보존 단진동 (감쇠 c=0인 경우)'); }
+      E.big('ω = √(k/m) = '+w.toFixed(2)+'   ·   주기 T = 2π/ω = '+T.toFixed(2), '곡선이 처음 0 을 지나는 시각 × 4 = '+Tm.toFixed(2)+' 로 같은 값 — 진폭 A 를 바꿔도 주기는 그대로이고, k 를 키워야 빨라집니다 (질량 m=1)'); }
   },
 
   // ── ch10 매개변수 호의 길이(사이클로이드) (branchOf calc10_01) ──
@@ -159,8 +162,9 @@
       ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.fillText('사이클로이드 (x,y)=(t−sin t, 1−cos t)', P.X(0.1),P.Y(2.45));
       P.dot(px(t),py(t),GLD);
       var L=integ(function(u){return Math.sqrt((1-Math.cos(u))*(1-Math.cos(u))+Math.sin(u)*Math.sin(u));},0,t);
+      var Lc=4*(1-Math.cos(t/2));   // 속도의 크기 √(2−2cos t) = 2 sin(t/2) 를 적분한 식
       ctx.fillStyle=GLD; ctx.font='12px sans-serif'; ctx.fillText('t='+t.toFixed(2)+'  L='+L.toFixed(2), P.X(px(t))+8,P.Y(py(t))-4);
-      E.big('호의 길이 = ∫√(x′² + y′²) dt = '+L.toFixed(3)+'  (한 아치 = 8)', '매개변수 곡선의 길이도 속도의 크기를 시간으로 적분 — 사이클로이드 한 아치는 정확히 8'); }
+      E.big('호의 길이 = ∫√(x′² + y′²) dt = '+L.toFixed(3)+'  (한 아치 = 8)', 'x′=dx/dt=1−cos t, y′=dy/dt=sin t 라 속도의 크기 √(2−2cos t) = 2 sin(t/2) 이고, ∫₀ᵗ 2 sin(t/2) dt = 4(1−cos(t/2)) = '+Lc.toFixed(3)+' (t=2π 에서 정확히 8)'); }
   },
 
   // ── ch11 라이프니츠 π 급수 (branchOf calc11_02) ──
@@ -176,6 +180,7 @@
       var ssum=0; for(var j=0;j<N;j++) ssum+=(j%2?-1:1)/(2*j+1); var approx=4*ssum; P.dot(N,approx,GLD);
       ctx.fillStyle=GLD; ctx.fillText('S_'+N+'='+approx.toFixed(4), P.X(N)+7,P.Y(approx)+(approx>Math.PI?-6:14));
       P.axes();
+      (function(){ var g=P.geom(); ctx.fillStyle=E.COL.txt; ctx.font='11px sans-serif'; ctx.textAlign='center'; for(var t=10;t<=60;t+=10) ctx.fillText(''+t,P.X(t),g.bot+14); })();
       E.big('4·(1 − ⅓ + ⅕ − ⅐ + …) = '+approx.toFixed(5)+'  (→ π)', '교대급수로 π를 — 위아래로 진동하며 수렴하지만 매우 느립니다(정밀도엔 비효율)'); }
   },
 

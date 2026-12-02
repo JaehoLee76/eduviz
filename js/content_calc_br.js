@@ -124,7 +124,7 @@
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,b=s.b; function f(t){return Math.exp(-t*t);}
       var n=200,h=2*b/n; for(var k=0;k<n;k++){ var xm=-b+(k+0.5)*h; ctx.fillStyle='rgba(185,156,255,0.22)'; ctx.fillRect(P.X(-b+k*h),P.Y(f(xm)),P.X(-b+(k+1)*h)-P.X(-b+k*h),P.Y(0)-P.Y(f(xm))); }
       P.axes(); P.curve(f, VIO);
-      tag(ctx,P.X(2.0),P.Y(f(2.0))+18,'y=e^(−x²)',VIO,'center');
+      tag(ctx,P.X(1.5),P.Y(f(1.5))-10,'y=e^(−x²)',VIO,'center');
       tag(ctx,P.X(0),P.Y(0.34),'넓이 '+integ(f,-b,b).toFixed(3),VIO,'center');
       var val=integ(f,-b,b);
       E.big('∫₋ᵇ^ᵇ e^(−x²) dx = '+val.toFixed(4)+'   (→ √π ≈ 1.7725)', '부정적분이 없는데도 전 구간 넓이는 정확히 √π — 극좌표 트릭(14장 심화)으로 증명'); }
@@ -132,59 +132,94 @@
 
   // ── ch9 감쇠진동 (branchOf calc9_05) ──  mx''+cx'+kx=0
   { id:'calc9_05_damped', branchOf:'calc9_05', ord:1,
-    enter:function(E){ var s=this.s={c:0.4}; E.Plot.range(0,12,-2,2).lab('t','x'); sld(E,ctrl('감쇠 c','dmc',0,3,0.05,0.4),'dmc',function(v){return v.toFixed(2);},function(v){s.c=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={c:0.4}; E.Plot.range(0,12,-2,2).lab('t','x'); sld(E,ctrl('감쇠 c','dmc',0,6,0.05,0.4),'dmc',function(v){return v.toFixed(2);},function(v){s.c=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,c=s.c,k=4,m=1;
       P.axes();
       var t=0,x=1.6,v=0,h=0.004; ctx.strokeStyle=VIO; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(x));
       while(t<12){ var aacc=(-k*x-c*v)/m; v+=aacc*h; x+=v*h; t+=h; ctx.lineTo(P.X(t),P.Y(x)); } ctx.stroke();
-      var crit=2*Math.sqrt(k*m), kind=c<crit-0.05?'미흡감쇠(진동하며 잦아듦)':c>crit+0.05?'과감쇠(천천히)':'임계감쇠(가장 빨리 안정)';
-      tag(ctx,P.X(0.2),P.Y(1.6)-8,'x(t)',VIO);
+      var crit=2*Math.sqrt(k*m), disc=c*c-4*k*m, near=Math.abs(c-crit)<0.025;
+      var kind=near?'임계감쇠(출렁임 없이 가장 빨리)':c<crit?'미흡감쇠(진동하며 잦아듦)':'과감쇠(천천히)';
+      // 특성방정식 mλ²+cλ+k=0 의 근 중 0 에서 가장 먼 쪽이 아니라 가까운 쪽(가장 느린 쪽)이 곡선이 0에 다가가는 속도를 정한다
+      var gam = disc<0 ? c/(2*m) : (c-Math.sqrt(Math.max(0,disc)))/(2*m), gcrit=crit/(2*m);
+      tag(ctx,P.X(1.0),P.Y(1.75),'x(t)',VIO);
       tag(ctx,P.X(11.5),P.Y(0)-6,'평형 x=0',DIM,'right');
-      tag(ctx,P.X(6),P.Y(-1.7),'임계 cᵪ=2√km='+crit.toFixed(2)+' · 현재 c='+c.toFixed(2),GLD,'center');
-      E.big('mx″ + cx′ + kx = 0  ·  '+kind, '용수철+마찰: 감쇠 c가 작으면 출렁이며, 임계값(2√km)에서 가장 빨리 멈춥니다'); }
+      tag(ctx,P.X(6),P.Y(-1.7),'임계 c = 2√(km) = '+crit.toFixed(2)+' · 현재 c = '+c.toFixed(2),GLD,'center');
+      tag(ctx,P.X(11.5),P.Y(1.7),'0 에 다가가는 속도 γ = '+gam.toFixed(2)+' (최대 '+gcrit.toFixed(2)+')',GRN,'right');
+      E.big('mx″ + cx′ + kx = 0  ·  '+kind, '용수철+마찰(m=1, k=4): c<4 이면 출렁이며 잦아들고, c=2√km=4 경계에서 출렁임 없이 가장 빨리 0에 다가가며(γ='+gcrit.toFixed(1)+'), 그보다 세면 느려집니다 — 지금 γ='+gam.toFixed(2)); }
   },
 
   // ── ch10 원뿔곡선(이심률) (branchOf calc10_03) ──  r = ed/(1+e cosθ)
   { id:'calc10_03_conic', branchOf:'calc10_03', ord:1,
     enter:function(E){ var s=this.s={e:0.5}; E.Plot.range(-5,3,-3,3).lab('x','y'); sld(E,ctrl('이심률 e','cce',0,1.8,0.05,0.5),'cce',function(v){return v.toFixed(2);},function(v){s.e=v;}); E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,e=s.e,L=1.6;   // L=반직현(고정) → e=0이면 반지름 L의 원
+    draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,e=s.e,L=1.6;   // L=반직현(l): 초점에서 바로 위(θ=90°)로 쏜 길이, 고정
+      // 타원이 길게 뻗어도 잘리지 않도록 좌표 범위를 곡선에 맞춘다(축척은 가로:세로 = 1.5:1 로 유지)
+      var left = e<0.999 ? Math.max(5, L/(1-e)*1.1) : 5, right = (e>=0.35&&e<1) ? L/e*1.05 : 3; right=Math.max(right, L/(1+Math.min(e,0.999))*1.3);
+      right=Math.max(right,left*0.2); var xr=left+right, yh=xr/3; P.range(-left,right,-yh,yh).lab('x','y');
       ctx.strokeStyle=VIO; ctx.lineWidth=2.2; ctx.beginPath(); var started=false;
-      for(var th=-Math.PI;th<=Math.PI;th+=0.01){ var den=1+e*Math.cos(th); if(den<0.05){started=false;continue;} var r=L/den; if(r<0||r>12){started=false;continue;}
+      for(var th=-Math.PI;th<=Math.PI;th+=0.01){ var den=1+e*Math.cos(th); if(den<0.05){started=false;continue;} var r=L/den; if(r<0||r>40){started=false;continue;}
         var x=P.X(r*Math.cos(th)),y=P.Y(r*Math.sin(th)); if(!started){ctx.moveTo(x,y);started=true;} else ctx.lineTo(x,y); } ctx.stroke();
-      P.axes(); P.dot(0,0,GLD,'초점');
+      P.axes(); P.dot(0,0,GLD); tag(ctx,P.X(0)+8,P.Y(0)-8,'초점',GLD);
+      // 반직현 l : 초점에서 바로 위 곡선까지
+      ctx.strokeStyle='rgba(255,210,122,0.8)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(0)); ctx.lineTo(P.X(0),P.Y(L)); ctx.stroke();
+      // 준선 x = l/e, 그리고 곡선 위 한 점에서 (초점까지 거리) ÷ (준선까지 거리) = e 확인
+      var dirx=(e>0.05)? L/e : null, ratio=null;
+      if(dirx!==null && dirx<=right){ ctx.strokeStyle='rgba(126,224,176,0.55)'; ctx.lineWidth=1.3; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(P.X(dirx),P.Y(-yh)); ctx.lineTo(P.X(dirx),P.Y(yh)); ctx.stroke(); ctx.setLineDash([]); }
+      var thp=1.2, rp=L/(1+e*Math.cos(thp)); if(dirx!==null){ ratio=rp/(dirx-rp*Math.cos(thp)); P.dot(rp*Math.cos(thp),rp*Math.sin(thp),GRN); }
       var kind=e<0.02?'원':e<0.98?'타원':e<1.02?'포물선':'쌍곡선';
-      tag(ctx,P.X(-4.8),P.Y(2.6),'r = l/(1+e cosθ),  '+kind+' (e='+e.toFixed(2)+')',VIO);
-      E.big('e = '+e.toFixed(2)+'  →  '+kind, '이심률 하나로 모든 원뿔곡선이 이어집니다 — e<1 타원·e=1 포물선·e>1 쌍곡선 (행성·혜성 궤도)'); }
+      tag(ctx,P.X(-left+0.2),P.Y(yh*0.9),'r = l/(1+e cosθ),  '+kind+' (e='+e.toFixed(2)+')',VIO);
+      tag(ctx,P.X(0)-6,P.Y(L/2),'l = '+L.toFixed(1),GLD,'right');
+      E.big('e = '+e.toFixed(2)+'  →  '+kind, '이심률 e = (곡선 위 점에서 초점까지 거리) ÷ (준선까지 거리)'+(ratio!==null?' — 초록 점에서 재면 '+ratio.toFixed(3):' — e≈0 이라 준선이 없습니다(원은 초점까지 거리가 늘 l)')+(dirx!==null&&dirx>right?' — 준선 x=l/e='+dirx.toFixed(1)+' 은 화면 오른쪽 밖':'')+'. e=0 원 · e<1 타원 · e=1 포물선 · e>1 쌍곡선 — 행성·혜성 궤도'); }
   },
 
   // ── ch11 비판정법·수렴반경 (branchOf calc11_03) ──  Σ xⁿ/n
   { id:'calc11_03_ratio', branchOf:'calc11_03', ord:1,
-    enter:function(E){ var s=this.s={x:0.7}; E.Plot.range(0,40,-3,3).lab('n','부분합'); sld(E,ctrl('x','rtx',-1.4,1.4,0.05,0.7),'rtx',function(v){return v.toFixed(2);},function(v){s.x=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={x:0.7}; E.Plot.range(0,40,-2,5).lab('n','부분합'); sld(E,ctrl('x','rtx',-1.4,1.4,0.05,0.7),'rtx',function(v){return v.toFixed(2);},function(v){s.x=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,x=s.x;
       P.axes();
-      var sum=0,lastY=0; ctx.strokeStyle=VIO; ctx.lineWidth=2.2; ctx.beginPath();
-      for(var n=1;n<=40;n++){ sum+=Math.pow(x,n)/n; var y=Math.max(-3,Math.min(3,sum)); lastY=y; if(n===1)ctx.moveTo(P.X(n),P.Y(y)); else ctx.lineTo(P.X(n),P.Y(y)); } ctx.stroke();
-      var L=Math.abs(x), conv=L<1;
-      tag(ctx,P.X(40),P.Y(lastY)+(lastY>0?-8:16),'Sₙ='+sum.toFixed(2),VIO,'right');
-      tag(ctx,P.X(2),P.Y(2.7),'Σ xⁿ/n  부분합 Sₙ  ('+(conv?'수렴':'발산')+')',VIO);
-      E.big('비 |aₙ₊₁/aₙ| → |x| = '+L.toFixed(2)+'  ('+(conv?'<1 수렴':'≥1 발산')+')', '연속한 항의 비의 극한 L: L<1이면 수렴 — 수렴반경 1 (|x|<1)'); }
+      var sum=0,lastY=0,out=-1,pen=false; ctx.strokeStyle=VIO; ctx.lineWidth=2.2; ctx.beginPath();
+      for(var n=1;n<=40;n++){ sum+=Math.pow(x,n)/n; lastY=sum; if(sum>5||sum<-2){ if(out<0)out=n; pen=false; continue; }
+        if(!pen){ ctx.moveTo(P.X(n),P.Y(sum)); pen=true; } else ctx.lineTo(P.X(n),P.Y(sum)); } ctx.stroke();
+      // 비 |a₄₀/a₃₉| 와 n→∞ 에서의 극한 |x|
+      var r39=Math.abs(Math.pow(x,40)/40)/Math.abs(Math.pow(x,39)/39), L=Math.abs(x);
+      var edge=Math.abs(L-1)<1e-6, conv=L<1;
+      // 아주 많이 더한 값(수렴이거나 x=−1 일 때만 참고선)
+      var far=0; for(var q=1;q<=4000;q++) far+=Math.pow(x,q)/q;
+      if(x>=-1-1e-9 && x<1-1e-9){ ctx.strokeStyle='rgba(126,224,176,0.55)'; ctx.lineWidth=1.3; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(far)); ctx.lineTo(P.X(40),P.Y(far)); ctx.stroke(); ctx.setLineDash([]);
+        tag(ctx,P.X(1),P.Y(far)+(far>0?-8:16),'4000항까지 더한 값 '+far.toFixed(3),GRN); }
+      var verdict = edge ? '판정 불가 (L=1)' : conv ? '수렴' : '발산';
+      tag(ctx,P.X(9),P.Y(4.5),'Σ xⁿ/n  부분합 Sₙ  ('+verdict+')',VIO);
+      if(out>=0) tag(ctx,P.X(9),P.Y(3.9),'n = '+out+' 부터 그래프 위·아래로 벗어남',RED);
+      else tag(ctx,P.X(40),P.Y(lastY)+(lastY>0?-8:16),'S₄₀ = '+sum.toFixed(2),VIO,'right');
+      E.big('비 |aₙ₊₁/aₙ| = '+r39.toFixed(3)+' (n=39) → |x| = '+L.toFixed(2)+'  ('+(edge?'L=1: 판정 불가':conv?'<1 수렴':'>1 발산')+')',
+        edge?'L=1 이면 비판정법으로는 결론이 안 납니다 — x=1 은 조화급수(발산), x=−1 은 부호가 번갈아 수렴(합은 −ln 2 ≈ −0.693)':'연속한 항의 비의 극한 L=|x|: L<1 이면 수렴, L>1 이면 발산 — 수렴반경 1 (|x|<1)'); }
   },
 
   // ── ch11 오일러 공식 (branchOf calc11_04) ──  e^{iθ} = cosθ + i sinθ
   { id:'calc11_04_euler', branchOf:'calc11_04', ord:1,
-    enter:function(E){ var s=this.s={th:1.0}; E.Plot.range(-1.6,1.6,-1.5,1.5).lab('Re','Im'); sld(E,ctrl('각 θ','eut',0,6.28,0.02,1.0),'eut',function(v){return v.toFixed(2);},function(v){s.th=v;}); E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,th=s.th; var O=[P.X(0),P.Y(0)];
+    enter:function(E){ var s=this.s={th:1.0,K:8}; E.Plot.range(-1.6,1.6,-1.5,1.5).lab('Re','Im');
+      E.controls(ctrl('각 θ','eut',0,6.28,0.02,1.0)+ctrl('더하는 항 수 K','euk',1,30,1,8));
+      E.bind('#eut','input',function(e){ s.th=+e.target.value; var o=document.getElementById('euto'); if(o)o.textContent=(+e.target.value).toFixed(2); E.blip(420,0.06); });
+      E.bind('#euk','input',function(e){ s.K=+e.target.value; var o=document.getElementById('euko'); if(o)o.textContent=e.target.value; E.blip(380,0.05); }); E.setOn([]); },
+    draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,th=s.th,K=s.K; var O=[P.X(0),P.Y(0)];
       ctx.strokeStyle='rgba(185,156,255,0.5)'; ctx.lineWidth=1.6; ctx.beginPath(); for(var a=0;a<=6.30;a+=0.05){ var x=P.X(Math.cos(a)),y=P.Y(Math.sin(a)); if(a===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.closePath(); ctx.stroke();
       P.axes(); var c=Math.cos(th),sn=Math.sin(th);
       // 사영(cos=Re, sin=Im)
       ctx.strokeStyle='rgba(126,224,176,0.5)'; ctx.lineWidth=1; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(P.X(c),P.Y(sn)); ctx.lineTo(P.X(c),P.Y(0)); ctx.moveTo(P.X(c),P.Y(sn)); ctx.lineTo(P.X(0),P.Y(sn)); ctx.stroke(); ctx.setLineDash([]);
       arr(ctx,O[0],O[1],P.X(c),P.Y(sn),GLD,2.5); P.dot(c,sn,GRN);
-      tag(ctx,P.X(c)+(c>=0?8:-8),P.Y(sn)+(sn>=0?-8:16),'e^{iθ}',GLD,c>=0?'left':'right');
+      // 급수 Σ (iθ)^k / k! 를 K 항(k=0..K−1)까지 더해 가는 경로 — 복소수 a+bi 는 점 (a,b)
+      var g=P.geom(), re=1, im=0, tr=1, ti=0, pts=[[1,0]];
+      for(var k=1;k<K;k++){ var nr=-ti*th/k, ni=tr*th/k; tr=nr; ti=ni; re+=tr; im+=ti; pts.push([re,im]); }
+      ctx.save(); ctx.beginPath(); ctx.rect(g.left,g.top,g.w,g.h); ctx.clip();
+      ctx.strokeStyle='rgba(122,184,255,0.8)'; ctx.lineWidth=1.6; ctx.beginPath(); for(var q=0;q<pts.length;q++){ if(q===0)ctx.moveTo(P.X(pts[q][0]),P.Y(pts[q][1])); else ctx.lineTo(P.X(pts[q][0]),P.Y(pts[q][1])); } ctx.stroke();
+      ctx.fillStyle=BLU; ctx.beginPath(); ctx.arc(P.X(re),P.Y(im),6,0,7); ctx.fill(); ctx.restore();
+      var diff=Math.sqrt((re-c)*(re-c)+(im-sn)*(im-sn));
+      tag(ctx,P.X(c)+(c>=0?8:-8),P.Y(sn)+(sn>=0?-8:16),'e^(iθ)',GLD,c>=0?'left':'right');
       tag(ctx,P.X(c),P.Y(0)+(sn>=0?30:-20),'Re=cos θ='+c.toFixed(2),GRN,'center');  // x축 눈금 행(y0+14)과 안 겹치게 더 멀리
       tag(ctx,P.X(0)+(c>=0?-8:8),P.Y(sn),'Im=sin θ='+sn.toFixed(2),GRN,c>=0?'right':'left');
+      tag(ctx,P.X(-1.55),P.Y(-1.35),'파란 점: '+K+'항 합 = ('+re.toFixed(2)+', '+im.toFixed(2)+') · 금색 점과의 거리 '+diff.toFixed(4),BLU);
       var atPi=Math.abs(th-Math.PI)<0.06;
-      E.big(atPi?'e^{iπ} = −1   →   e^{iπ} + 1 = 0':'e^{iθ} = cos θ + i sin θ = ('+c.toFixed(2)+', '+sn.toFixed(2)+')',
-        atPi?'세상에서 가장 아름다운 식 — 오일러 항등식(e·i·π·1·0 한 줄에)':'허수 지수는 단위원 위의 회전 — 실부=cos, 허부=sin'); }
+      E.big(atPi?'e^(iπ) = −1   →   e^(iπ) + 1 = 0':'e^(iθ) = cos θ + i sin θ = ('+c.toFixed(2)+', '+sn.toFixed(2)+')',
+        atPi?'세상에서 가장 아름다운 식 — 오일러 항등식(e·i·π·1·0 한 줄에)':'i 는 i² = −1 인 수(허수단위), a+bi 는 평면의 점 (a, b). 허수 지수는 단위원 위의 회전 — 파란 점이 급수를 K항까지 더한 값이고 K를 늘리면 금색 점에 겹칩니다'); }
   },
 
   // ── ch12 스칼라 삼중적=평행육면체 부피 (branchOf calc12_04) ──
