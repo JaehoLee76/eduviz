@@ -1,0 +1,982 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 19장 · 회귀 트리와 규칙 기반 모델 (회귀 나무·가지치기·모델 트리·배깅·랜덤 포레스트·부스팅 — 주문 정보로 배달 시간 예측)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+
+td code,th code{overflow-wrap:anywhere}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#tb7 td:first-child{white-space:nowrap}
+.two>*{min-width:0}
+.fb[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dtab tr.tst td{color:var(--warn);font-weight:700}
+.rep b{color:var(--accent)}
+.mapt td{font-size:.8rem}
+.mapt td.l2{white-space:normal;min-width:11rem}
+.gt td.ok{color:var(--good);font-weight:700}
+
+.eq math[display="block"]{margin:1.1rem 0}
+
+.gt.click td.cell{cursor:pointer}
+.gt td.bst{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.cand{box-shadow:inset 0 0 0 2px var(--accent2)}
+.gt td.bst.cand{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.pick,.gt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+td.l2{text-align:left}
+.rowlab+.cmdrow{margin-top:.2rem}
+.ivrow{font-size:.84rem;margin:.2rem 0}
+.sub2{font-size:.84rem;color:var(--soft)}
+
+.treebox{max-height:240px;overflow:auto;font-size:.76rem}
+#ru3 .ln{border-left:0;padding:.2rem .4rem}
+#ru3 .ln+.ln{border-top:1px solid var(--rule)}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 고급 파트 · 회귀 트리와 규칙 기반 모델</span></nav>
+
+<p class="eyebrow">빅데이터 분석 19장 · 문서형 실험실</p>
+<h1>숫자를 질문으로 맞히는 나무 — 한 그루에서 숲으로, 이어 붙이는 나무까지 (주문 정보로 배달 시간 예측)<small>8장(선형 회귀)에서는 직선과 잔차를, 10장(분류 알고리즘) §3 에서는 질문을 이어 붙이는 의사결정나무를, 같은 장 §6 에서는 부트스트랩 표본마다 나무를 길러 다수결하는 배깅을, 12장(예측 모델링의 세계)·16장(회귀 모델 성능 측정)에서는 오차를 편향·분산·잡음으로 가르는 법을, 15장(과적합과 교차검증)에서는 설정을 훈련 자료 안에서 고르는 법을, 18장(비선형 회귀 모델)에서는 새 자료 100벌로 판정하는 규칙을 보았습니다. 이 편은 그 도구 위에서 나무를 숫자 맞히기에 씁니다. 주문 200건의 배달 시간으로 나무를 키우고(§1)·접고(§2)·잎마다 직선을 넣은 뒤(§3), 나무 여러 그루를 평균 내거나(§4)·틀린 만큼을 이어받게 해(§5), 어느 길이 새 주문을 더 잘 맞히는지(§6)를 같은 자로 판정합니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 열마다 가장 좋은 첫 질문의 경계와 SSE 감소량, 깊이 0~14 나무의 잎 수·훈련 RMSE·5겹 RMSE, 가지치기 α 격자의 잎 수·5겹 RMSE, 모델 트리의 깊이·최소 잎 건수 격자의 상수 잎·직선 잎 5겹 RMSE, 배깅·랜덤 포레스트의 그루 수와 mtry 별 5겹 RMSE, 부스팅의 학습률·깊이·단계 수 5겹 RMSE, 고른 설정의 큰 시험 자료 채점을 쓰는 순서입니다.">
+  <b>[문제]</b> 한 배달 앱이 한 지역에서 주문 <b>200건</b>을 뽑아 배달 시간을 쟀습니다. 200건은 같은 지역에서 계속 들어올 주문에서 뽑은 <b>표본</b>으로 읽습니다. 열은 여덟입니다. <code>id</code> 는 1~200 번호, <code>dist</code> 는 가게에서 배달지까지의 <b>거리</b>(km, 0.5 단위), <code>hour</code> 는 주문 <b>시각</b>(10~21 시의 정수), <code>rain</code> 은 그 시각의 <b>강수량</b>(mm, 0.5 단위), <code>prep</code> 는 가게의 <b>조리 시간</b>(분, 정수), <code>riders</code> 는 그 시각의 <b>근무 라이더 수</b>(명, 정수), <code>floor</code> 는 배달지의 <b>층</b>(정수), <code>y</code> 는 주문부터 도착까지 걸린 <b>배달 시간</b>(분, 소수 첫째 자리)입니다. 맞힐 목표(target)는 <code>y</code> 이고, 설명하는 열(<code>dist</code>~<code>floor</code> 여섯 개)은 이 편에서 <b>열</b>이라고만 부릅니다. 200건 <b>전부</b>가 모델을 맞추는 훈련 자료입니다. 모델의 설정(깊이·가지치기 α·잎 최소 건수·mtry·학습률 같은 손잡이)은 훈련 자료 안의 <b>5겹</b>으로만 고릅니다(15장의 교차검증과 같은 생각이고 겹 수만 5입니다). 5겹이란 행 번호 j(id 에서 1 을 뺀 값, 0부터)를 5로 나눈 나머지가 같은 건을 한 조로 묶어(조마다 40건) 한 조를 검증, 나머지 160건을 훈련으로 다섯 번 돌리는 일입니다. <b>5겹 RMSE</b> 는 다섯 조의 제곱오차 200개를 모두 모아 평균한 뒤 제곱근을 씌운 값입니다(18장의 4겹 RMSE 와 같은 방식이고 13장·15장의 조별 RMSE 의 평균과는 계산이 달라 그 값들과 견주지 않습니다). 새 주문에서 얼마나 맞히는지는 같은 규칙으로 따로 만든 <b>큰 시험 자료</b> 2,000건(현장에서는 없는 채점표이고 모델을 맞추는 데는 쓰지 않습니다)과 <b>새 자료 100벌</b>(같은 규칙으로 새로 만든 200건짜리 자료 100개)로 잽니다.<br>
+  <b>이 자료로 무엇을 묻는가</b> — <b>"직선이 못 따라가는 배달 시간의 계단과 꺾임을 나무로 어떻게 따라가고, 나무 한 그루를 어떻게 다듬으며, 나무를 여럿 쓰면 새 주문을 더 잘 맞히는가."</b> 여섯 가지를 풉니다.
+  <ol>
+    <li>열마다 가장 좋은 첫 질문의 경계와 SSE 감소량, 깊이 0~14 나무의 잎 수·훈련 RMSE·5겹 RMSE 를 쓰세요(§1).</li>
+    <li>가지치기 α 격자(0 과 0.001~31.6)에서 잎 수·훈련 RMSE·5겹 RMSE 를 쓰고 5겹이 가장 낮은 α 를 고르세요(§2).</li>
+    <li>모델 트리의 깊이 1~5 × 잎 최소 건수 10·20·30 에서 상수 잎과 직선 잎의 5겹 RMSE 를 쓰세요(§3).</li>
+    <li>배깅과 랜덤 포레스트(mtry 1~6)의 그루 수별 5겹 RMSE 와 나무 사이 상관을 쓰세요(§4).</li>
+    <li>부스팅의 학습률 4 × 나무 깊이 3 에서 단계 수별 5겹 RMSE 를 쓰고 한 칸을 고르세요(§5).</li>
+    <li>고른 설정을 큰 시험 자료와 새 자료 100벌로 채점하고 한 단락으로 보고하세요(§6).</li>
+  </ol>
+  <details><summary>자료를 만든 규칙 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
+    <ul style="margin:.2rem 0;padding-left:1.1rem">
+      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 17장과 같은 규칙입니다.
+        <ul style="margin:.2rem 0;padding-left:1.1rem">
+          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다(32비트 정수 연산).</li>
+          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code>.</li>
+        </ul></li>
+      <li>종 모양 난수: 시드 s 의 난수 <code>a[0]</code>~<code>a[2n−1]</code> 에서 i 번째 값(i = 0, …, n−1)은 <code>z = √(−2·ln(1 − a[i]))·cos(2π·a[n+i])</code> 입니다(Box-Muller).</li>
+      <li><b>열</b>: n건짜리 자료는 기준 시드 g 에서 열마다 시드 <code>g + 1009·k</code>(k = 0, …, 5 가 dist·hour·rain·prep·riders·floor 의 차례)로 난수 n개 <code>u_k[i]</code> 를 냅니다. i 번째 건(i = 0, …, n−1)은 <code>dist = 0.5 × (1 + ⌊20·u_0[i]⌋)</code>, <code>hour = 10 + ⌊12·u_1[i]⌋</code>, <code>rain = 0.5 × max(0, ⌊18·u_2[i]⌋ − 5)</code>, <code>prep = 5 + ⌊20·u_3[i]⌋</code>, <code>riders = 3 + ⌊10·u_4[i]⌋</code>, <code>floor = 1 + ⌊20·u_5[i]⌋</code> 입니다(⌊ ⌋ 는 내림).</li>
+      <li><b>참 배달 시간</b> f: <code>8 + 1.8·dist + 0.35·prep</code> 에, <code>hour</code> 가 12·13·18·19 이면 7 을, <code>rain ≥ 3</code> 이면 <code>4 + 0.8·dist</code> 를, <code>riders ≤ 5</code> 이면 5 를 더합니다. <code>floor</code> 는 f 에 들어가지 않습니다. 측정값은 <code>y = f + 2.5·z</code> 를 소수 첫째 자리로 반올림(<code>f"{y:.1f}"</code>)한 값이고 z 는 잡음 시드의 종 모양 난수 n개를 건 순서대로 씁니다.</li>
+      <li><b>이 자료</b>: n = 200, 기준 시드 g = 19000, 잡음 시드 19500. <b>큰 시험 자료</b>: n = 2000, g = 29000, 잡음 시드 29500. <b>새 자료 100벌</b>: r = 1~100 번째 자료는 n = 200, g = 31000 + 10007·r, 잡음 시드 36555 + 10007·r.</li>
+      <li><b>부트스트랩 표본과 열 무작위</b>(§4 에서 쓰는 규칙): 나무 번호 b(0부터)의 부트스트랩 표본은 시드 s + b 의 난수 n개로, 난수 u 마다 ⌊u·n⌋ 번째 건을 한 번 뽑은 것입니다(같은 건이 여러 번 뽑힐 수 있음). 열 무작위가 있는 나무는 시드 s + 500000 + b 의 난수열을 질문을 고르는 자리마다(왼쪽 가지부터 깊이 우선 차례로) 이어서 쓰고, 열 번호 0~5 의 목록을 f = 5, 4, …, 1 에 대해 <code>j = ⌊u·(f+1)⌋</code> 번째와 f 번째를 맞바꿔 섞은 뒤, 섞인 차례로 그 자리의 건들이 값이 모두 같지 않은 열만 mtry 개 시험합니다. 이 자료의 숲은 s = 1000, 5겹의 f 번째 조(0부터)는 s = 2000 + 100·f, 새 자료 r 번째는 s = 1000000 + 1000·r 입니다.</li>
+    </ul>
+  </details>
+  <div class="two">
+    <div><div class="rowlab">연습에 쓰는 규칙 — 모두 고정되어 있습니다</div>
+      <p style="font-size:.86rem;margin:.3rem 0"><b>나무</b>: 한 열에서 서로 다른 값 이웃한 둘의 한가운데가 후보 경계이고, 경계 이하는 왼쪽 칸입니다. 점수는 SSE 감소량이고 같으면 앞 열(거리·시각·강수·조리·라이더·층 순)의 앞 경계, 잎의 예측은 칸의 평균입니다. <b>설정 격자</b>: 깊이 0~14(§1), 가지치기 α 는 0 과 0.001~31.6 의 십분의 일 단위 로그 눈금(§2), 모델 트리는 깊이 1~5 × 잎 최소 건수 10·20·30(§3), 숲은 mtry 1~6 에 그루 수 40(§4), 부스팅은 학습률 0.05·0.1·0.3·1 × 나무 깊이 1·2·3 × 단계 수 0~250(§5). <b>설정 고르기</b>: 5겹 RMSE 가 가장 낮은 칸(같으면 앞 칸)입니다. 이 편은 15장의 한 표준오차 규칙을 쓰지 않고, 고른 설정이 틀렸을 수 있는지는 §6 의 새 자료에서 봅니다.</p></div>
+    <div><div class="rowlab">점수 표기와 앞 장에서 온 낱말</div>
+      <p style="font-size:.86rem;margin:.3rem 0">RMSE·SSE·차이는 소수 셋째 자리까지 <code>f"{x:.3f}"</code> 꼴로 씁니다(화면에서는 읽기 쉽게 SSE 와 편향²·분산을 첫째·둘째 자리로 줄여 보이기도 합니다). 1~18장에서 정의한 낱말(표본·시드·교차검증·부트스트랩·표준오차·훈련 자료와 시험 자료·RMSE·SSE·잔차·편향과 분산·하이퍼파라미터)은 다시 풀지 않고 쓰는 자리에서 한 구절로만 되짚습니다. 이 편의 숫자는 모두 이 자료의 값입니다.</p></div>
+  </div>
+  <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (delivery19.csv)</button></div>
+  <div class="dtab" id="dtabBox" style="display:none">
+    <div class="rowlab">delivery19.csv (<span class="qv-nrows"></span>줄)</div>
+    <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>위 <b>내려받기</b> 단추로 <code>delivery19.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
+    <li>코드는 파일 하나 <code>project19.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python project19.py</code> 를 입력하면 10초 안팎에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다(<code>root_mean_squared_error</code> 는 scikit-learn 1.4 부터 있습니다). 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, scikit-learn 1.8.0 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>회귀 나무 (regression tree)·질문·잎 (leaf)·깊이 (depth)·SSE 감소량 — §1</li>
+    <li>비용-복잡도 가지치기 (cost-complexity pruning)·약한 고리 (weakest link)·α — §2</li>
+    <li>모델 트리 (model tree)·규칙 (rule)·잎 최소 건수 — §3</li>
+    <li>나무 사이 상관 ρ·랜덤 포레스트 (random forest)·mtry — §4(배깅 (bagging)과 부트스트랩은 10장 §6·15장 §3 에서 이미 정의했습니다)</li>
+    <li>부스팅 (boosting)·그루터기 (stump)·학습률 (learning rate)·단계 수 — §5</li>
+  </ol>
+  <div class="note">이 장의 범위를 넘는 것은 그 자리에서 어느 장에서 더 깊이 다루는지 가리킵니다. 이 편의 나무는 열이 모두 숫자인 자료를 다룹니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>한 그루 → 여러 그루 → 겨루기</b> 세 걸음입니다. 한 그루 걸음은 나무 하나를 키우고(§1) 줄이고(§2) 잎을 고치는(§3) 일이고, 여러 그루 걸음은 나무를 평균 내거나(§4) 이어 붙이는(§5) 일이며, 겨루기는 어느 길이 새 주문을 더 잘 맞히는지 판정하는 일입니다(§6). 어느 걸음에서나 모델은 훈련 자료 안에서만 맞추고 고르며, 큰 시험 자료와 새 자료 100벌은 §5 의 고르기가 끝난 뒤 §6 에서 씁니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th><th>앞 장에서 온 도구</th></tr>
+    <tr><td>§1 나무로 수를 맞히다</td><td class="l">질문을 이어 붙여 칸으로 나누고 칸 평균으로 예측하기, 깊이 키우기</td><td><b>한 그루</b>(키우기)</td><td class="l">8장 직선·잔차, 10장 §3 의사결정나무</td></tr>
+    <tr><td>§2 가지치기</td><td class="l">끝까지 키운 나무에서 값어치 낮은 가지부터 접고 α 를 5겹으로 고르기</td><td><b>한 그루</b>(줄이기)</td><td class="l">15장 과적합과 교차검증</td></tr>
+    <tr><td>§3 모델 트리와 규칙</td><td class="l">잎마다 직선 하나를 맞추고 규칙으로 읽기</td><td><b>한 그루</b>(잎 고치기)</td><td class="l">8장 최소제곱 직선</td></tr>
+    <tr><td>§4 배깅과 랜덤 포레스트</td><td class="l">부트스트랩 나무를 평균 내고 열을 무작위로 제한해 나무 사이 상관 낮추기</td><td><b>여러 그루</b>(평균)</td><td class="l">10장 §6 배깅, 15장 §3 부트스트랩, 12장·16장 편향·분산</td></tr>
+    <tr><td>§5 부스팅</td><td class="l">앞 나무가 틀린 만큼(잔차)을 다음 나무가 이어받기</td><td><b>여러 그루</b>(이어 붙이기)</td><td class="l">8장 잔차</td></tr>
+    <tr><td>§6 새 자료 100벌</td><td class="l">고른 설정을 시험 자료와 새 자료 100벌로 채점하고 한 단락으로 보고하기</td><td><b>겨루기</b>(착지)</td><td class="l">16장 RMSE·편향²+분산+잡음², 18장 §6 새 자료 100벌</td></tr>
+    <tr><td>§7 답안과 요점</td><td class="l">Python 코드와 출력, 외울 것</td><td>전 걸음</td><td class="l">13장 §6 답안</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§6 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 직선 하나로는 배달 시간의 계단을 못 따라가는데, 질문을 이어 붙여 칸으로 나누고 칸 평균을 예측으로 쓰면 어떨까</h2>
+<p class="where">뼈대 걸음 <b>한 그루</b>(키우기) — 10장 §3 의 질문 이어 붙이기를 숫자 맞히기에 씁니다. 8장의 직선·잔차와 10장 §3 의 의사결정나무를 씁니다.</p>
+<p style="font-size:.94rem">8장의 직선(다중 회귀)에 여섯 개 열을 모두 넣으면 훈련 RMSE 가 <span class="qv-linTr"></span> 분, 5겹 RMSE 가 <span class="qv-linCv"></span> 분입니다. 아무 질문도 하지 않고 훈련 평균 하나만 예측하면 훈련 RMSE 가 <span class="qv-meanTr"></span>, 5겹 RMSE 가 <span class="qv-meanCv"></span> 분입니다. 직선이 어디서 틀리는지는 잔차(8장: 실제에서 예측을 뺀 값)를 주문 시각별로 평균 내어 보면 보입니다. 직선이 모양을 담았다면 어느 시각의 잔차 평균도 0 에서 멀지 않아야 합니다.</p>
+<div class="lab">
+  <div class="labtitle">직선(여섯 개 열 모두)의 잔차를 주문 시각별로 평균 낸 값 — 0 에서 멀수록 직선이 그 시각을 놓친 것</div>
+  <canvas id="cv1h"></canvas>
+  <div class="readout" id="ro1h"></div>
+</div>
+<p style="font-size:.94rem">직선은 모든 주문에 같은 기울기를 곱하는 모델이라, 어떤 시각대에 한꺼번에 몇 분이 얹히는 계단을 담지 못합니다. 10장 §3 은 이런 때 직선 대신 <b>질문을 이어 붙여 칸으로 나누는</b> 의사결정나무를 썼습니다. 이 편은 같은 나무로 숫자를 맞히고, 이름은 <b>회귀 나무</b>(regression tree)입니다. 질문 하나는 열 하나와 경계 하나(예컨대 '<span class="qv-s1f"></span> ≤ <span class="qv-s1t"></span> 인가')이고, 답에 따라 주문이 두 칸으로 갈립니다. 칸을 더 나눌 질문이 없는 끝 칸이 <b>잎</b>(leaf)이며, 잎의 예측은 그 칸에 든 훈련 주문의 배달 시간 평균입니다.</p>
+<p style="font-size:.94rem">10장의 분류 나무는 칸이 얼마나 섞였는지(지니 불순도)를 가장 많이 줄이는 질문을 골랐습니다. 숫자를 맞히는 이 편에서는 칸 안의 배달 시간이 칸 평균에서 얼마나 흩어졌는지를 재는 <b>SSE</b>(제곱오차합: 칸의 각 값에서 칸 평균을 뺀 값의 제곱을 모두 더한 것, 18장 §3 의 SSE 와 같은 뜻)가 가장 많이 줄어드는 질문을 고릅니다. 질문으로 줄어든 SSE 가 <b>SSE 감소량</b>입니다.</p>
+<div class="eq">
+  <span class="eqlab">질문 하나의 SSE 감소량 — 부모 칸을 왼쪽·오른쪽 두 칸으로 나눌 때, 각 칸의 SSE 는 그 칸의 값에서 칸 평균을 뺀 제곱의 합</span>
+  <math display="block"><mrow><mtext>SSE 감소량</mtext><mo>=</mo><mi>SSE</mi><mo stretchy="false">(</mo><mtext>부모</mtext><mo stretchy="false">)</mo><mo>−</mo><mi>SSE</mi><mo stretchy="false">(</mo><mtext>왼쪽</mtext><mo stretchy="false">)</mo><mo>−</mo><mi>SSE</mi><mo stretchy="false">(</mo><mtext>오른쪽</mtext><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"/><mi>SSE</mi><mo stretchy="false">(</mo><mtext>칸</mtext><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mtext>칸</mtext></mrow></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+  <span class="note">후보는 한 열에서 서로 다른 값 이웃한 둘의 한가운데입니다. 질문을 고르는 일은 모든 열의 모든 후보를 하나씩 시험해 SSE 감소량이 가장 큰 것을 택하는 일입니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 열을 바꾸고 경계 슬라이더를 움직일 때 두 칸의 평균 선과 SSE 감소량 막대가 함께 어떻게 움직이는지 2) 열마다 가장 큰 SSE 감소량이 서로 얼마나 다른지(아래 표) 3) 감소량이 가장 큰 열이 곧 첫 질문의 열이 된다는 점을 보세요.</div>
+<div class="lab">
+  <div class="labtitle">첫 질문 고르기 — 열과 경계를 바꿔 가며 두 칸의 평균(굵은 선)과 SSE 감소량(아래 막대)을 봅니다</div>
+  <div class="rowlab">열</div>
+  <div class="cmdrow" id="md1f"></div>
+  <div class="ctrl"><label for="sK1">후보 경계 번호</label><input type="range" id="sK1" min="1" max="2" step="1" value="1"><output id="oK1"></output></div>
+  <div class="fbrow"><button class="fb" id="btnBest1" type="button">이 열의 최선 경계로</button></div>
+  <canvas id="cv1a"></canvas>
+  <canvas id="cv1b"></canvas>
+  <div class="legend"><span><span class="dot" style="background:var(--gA)"></span>경계 이하(왼쪽 칸)</span><span><span class="dot" style="background:var(--gB)"></span>경계 초과(오른쪽 칸)</span></div>
+  <div class="readout" id="ro1"></div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것 — 첫 질문.</b> 모든 열의 후보를 시험하면 SSE 감소량이 가장 큰 질문은 <b><span class="qv-s1f"></span> ≤ <span class="qv-s1t"></span></b> 입니다. 나누기 전 SSE <span class="qv-sse0" data-j="i"></span> 왼쪽 <span class="qv-s1nl"></span>건(평균 <span class="qv-s1ml"></span>분, SSE <span class="qv-s1sl"></span>)과 오른쪽 <span class="qv-s1nr"></span>건(평균 <span class="qv-s1mr"></span>분, SSE <span class="qv-s1sr"></span>)으로 갈라지며 <span class="qv-s1g"></span>(<span class="qv-s1pct"></span>%)이 줄어듭니다. 열마다 가장 좋은 경계끼리 견주면 둘째로 큰 열은 <span class="qv-s1sec"></span>(<span class="qv-s1secg"></span>), 가장 작은 열은 <span class="qv-s1last"></span>(<span class="qv-s1lastg"></span>)입니다.</p></div>
+<div class="qna" data-label="경계는 왜 이웃한 두 값의 한가운데인가요?" data-q="후보 경계가 왜 이웃한 두 값의 한가운데인가요? 다른 곳에 두면 안 되나요?">
+  <p>두 값 사이 어디에 두어도 같은 주문들이 같은 쪽으로 가므로 SSE 감소량은 똑같습니다. 한가운데는 그 사이에서 하나를 고르는 약속이고, scikit-learn 도 같은 약속을 씁니다(§7 의 코드에서 첫 질문의 경계가 화면과 같은 값으로 나옵니다).</p>
+</div>
+<p style="font-size:.94rem">첫 질문으로 갈라진 두 칸 각각에서 같은 일(모든 열의 모든 후보를 시험해 가장 좋은 질문을 고르기)을 되풀이하면 나무가 한 층씩 자랍니다. 되풀이를 멈출 한도를 정하지 않으면 칸마다 한 건(또는 배달 시간이 모두 같은 건들)만 남을 때까지 자랍니다. 키우는 층 수의 상한이 <b>깊이</b>(depth)입니다. 뿌리(첫 질문)가 깊이 0 이고, 질문을 한 번 거칠 때마다 한 층이 내려갑니다. 깊이 상한이 0 이면 질문 없이 훈련 평균 하나만 예측하는 나무입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 깊이 상한을 올릴 때 훈련 RMSE 와 5겹 RMSE 가 같은 방향으로 움직이는지 2) 5겹 RMSE 가 가장 낮은 깊이와 그때의 잎 수 3) 아래 질문 목록이 깊이에 따라 어떻게 길어지는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">깊이 상한별 나무의 훈련 RMSE 와 5겹 RMSE (선택한 깊이의 질문 목록은 아래)</div>
+  <div class="ctrl"><label for="sD1">깊이 상한</label><input type="range" id="sD1" min="0" max="14" step="1" value="4"><output id="oD1"></output></div>
+  <canvas id="cv1c"></canvas>
+  <div id="lg1c"></div>
+  <div class="readout" id="ro1d"></div>
+  <div class="rowlab">질문 목록(들여쓴 한 칸이 질문 한 번, 「예」는 질문의 답이 맞는 쪽)</div>
+  <pre class="treebox" id="tree1"></pre>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것 — 깊이.</b> 깊이 상한을 0 에서 <span class="qv-dm" data-j="ro"></span> 올리면 훈련 RMSE 는 <span class="qv-meanTr"></span> → <span class="qv-tr1"></span>(깊이 1, 잎 <span class="qv-nL1"></span>개)로 내려가다 깊이 <span class="qv-dm"></span>(잎 <span class="qv-trLeaves"></span>개)에서 0 이 되어 줄기만 합니다. 5겹 RMSE 는 <span class="qv-cv0"></span> → <span class="qv-cv1"></span>(깊이 1) → … 깊이 <span class="qv-dStar"></span>(잎 <span class="qv-dLeaves"></span>개)에서 <span class="qv-dCv" data-j="ro"></span> 가장 낮고, 끝까지 키운 깊이 <span class="qv-dm"></span> 에서는 <span class="qv-cvLast"></span> 입니다. 키울수록 훈련은 좋아지지만 5겹으로 잰 새 주문 점수는 어느 깊이부터 나빠지는 15장의 과적합과 같은 모양입니다.</p></div>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 깊이 상한은 모든 가지에 같은 한도를 거는데, 끝까지 키운 나무에서 쓸모가 적은 가지만 골라 접을 수는 없나</h2>
+<p class="where">뼈대 걸음 <b>한 그루</b>(줄이기) — 끝까지 자란 나무에서 거꾸로 접습니다. §1 의 나무와 15장의 5겹·과적합을 씁니다.</p>
+<p style="font-size:.94rem">§1 에서 5겹 RMSE 가 가장 낮은 깊이는 <span class="qv-dStar"></span>(잎 <span class="qv-dLeaves"></span>개)이었습니다. 그런데 깊이 상한은 모든 가지에 같은 층 수를 허락합니다. 어떤 가지는 두세 층이면 충분하고 어떤 가지는 더 깊이 갈 값어치가 있을 수 있습니다. 그래서 먼저 끝까지 키우고(잎 <span class="qv-treeLeaves"></span>개) 값어치가 적은 가지부터 접는 길을 씁니다. 이름은 <b>비용-복잡도 가지치기</b>(cost-complexity pruning)입니다.</p>
+<p style="font-size:.94rem">가지 하나를 접으면(그 가지 아래 질문을 모두 없애고 칸 하나로 합치면) SSE 는 늘고 잎은 줄어듭니다. 접어서 늘어난 SSE 를 훈련 건수(200)로 나눈 값을 줄어드는 잎 수로 나눈 것을 그 가지의 <b>g</b> 라 부르겠습니다. g 는 '잎 하나를 줄이는 대가'이고 작을수록 접어도 아깝지 않은 가지입니다. g 가 가장 작은 가지를 <b>약한 고리</b>(weakest link)라 부르며, 약한 고리부터 하나씩 접어 갑니다. 이 일은 <b>α</b> 로 멈춥니다. 접히는 순서에서 g 가 α 이하인 가지는 모두 접고 α 를 넘는 가지부터는 남깁니다. 같은 말로 α 는 잎을 하나 더 두는 데 허락하는 SSE(훈련 건수당)의 값입니다.</p>
+<div class="eq">
+  <span class="eqlab">가지 t 의 g — 접으면 늘어나는 SSE(가지 t 의 SSE 에서 가지 아래 잎들의 SSE 합을 뺀 값)를 훈련 건수 N 과 줄어드는 잎 수로 나눈 값</span>
+  <math display="block"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>SSE</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><munder><mo>∑</mo><mrow><mtext>t 아래 잎 l</mtext></mrow></munder><mi>SSE</mi><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo></mrow><mrow><mi>N</mi><mo>⋅</mo><mo stretchy="false">(</mo><mtext>t 아래 잎 수</mtext><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  <span class="note">α 를 정하면 남는 나무는 'SSE ÷ N + α × 잎 수' 가 가장 작은 나무입니다. α = 0 이면 끝까지 키운 나무, α 가 아주 크면 뿌리만 남습니다. 이 α 는 scikit-learn 의 <code>ccp_alpha</code> 와 같은 단위입니다(§7 에서 같은 값으로 확인합니다). 5겹에서는 조마다 그 조의 훈련 건수(160)를 N 으로 쓰고 α 숫자는 같은 값을 씁니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) α 를 올릴 때 잎이 어떻게 줄고 훈련 RMSE 와 5겹 RMSE 가 어떻게 움직이는지 2) 다음에 접힐 가지가 무엇이고 그 g 가 α 와 어떻게 이어지는지 3) 5겹 RMSE 가 가장 낮은 α 가 §1 의 깊이 규칙으로 고른 나무와 얼마나 다른지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">가지치기 α 에 따른 나무 — 끝까지 키운 나무(α = 0)에서 시작해 오른쪽으로 갈수록 많이 접습니다</div>
+  <div class="ctrl"><label for="sA2">가지치기 α</label><input type="range" id="sA2" min="0" max="46" step="1" value="0"><output id="oA2"></output></div>
+  <div class="fbrow"><button class="fb" id="btnA2" type="button">5겹이 가장 낮은 α 로</button></div>
+  <canvas id="cv2"></canvas>
+  <div id="lg2"></div>
+  <div class="readout" id="ro2"></div>
+  <div class="rowlab">남은 나무의 질문 목록</div>
+  <pre class="treebox" id="tree2"></pre>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 끝까지 키운 나무(잎 <span class="qv-fullLeaves"></span>개)의 5겹 RMSE 는 <span class="qv-fullCv"></span> 입니다. α 를 올리며 접으면 5겹 RMSE 는 α = <span class="qv-aStar"></span>(잎 <span class="qv-aLeaves"></span>개, 훈련 RMSE <span class="qv-aTr"></span>)에서 <span class="qv-aCv" data-j="ro"></span> 가장 낮고, §1 의 깊이 규칙으로 고른 나무(깊이 <span class="qv-dStar"></span>, 잎 <span class="qv-dLeaves"></span>개)는 <span class="qv-dCv"></span> 입니다. 두 나무의 5겹 RMSE 차이는 <span class="qv-dpDiff" data-j="ro"></span> 작아, 5겹 한 번으로는 가지치기가 깊이 제한보다 낫다고 말하지 않습니다. 끝까지 키운 나무와의 차이(<span class="qv-fpDiff"></span>)가 크지만 그것도 이 자료 한 벌의 값이라 새 자료로 §6 에서 판정합니다.</p></div>
+<div class="qna" data-label="깊이를 미리 제한하는 것과 키운 뒤 접는 것은 무엇이 다른가요?" data-q="깊이를 미리 제한하는 것과 끝까지 키운 뒤 접는 것은 무엇이 다른가요?">
+  <p>깊이 상한은 모든 가지에 같은 층 수를 허락하고 가지치기는 가지마다 g 를 따로 따집니다. 그래서 같은 잎 수라도 남는 나무의 모양이 다를 수 있습니다. 이 자료에서 어느 쪽이 새 자료를 더 잘 맞히는지는 §6 의 짝 차이 표(가지치기한 나무 − 깊이만 제한한 나무)가 새 자료 100벌로 답합니다.</p>
+</div>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 한 잎 안에서도 배달 시간은 거리를 따라 오르는데, 잎이 평균 하나만 내놓으면 그 오름을 버리지 않나</h2>
+<p class="where">뼈대 걸음 <b>한 그루</b>(잎 고치기) — 잎의 예측 방식을 평균에서 직선으로 바꿉니다. 8장의 최소제곱 직선과 §1 의 나무를 씁니다.</p>
+<p style="font-size:.94rem">잎의 예측이 칸 평균 하나이면 한 잎 안에서 거리가 커져도 예측이 같습니다. 잎이 넓은 얕은 나무일수록 이 손해가 큽니다. 잎마다 8장의 최소제곱 직선을 하나씩 맞추면 어떨까요. 이렇게 잎에 직선을 단 나무를 <b>모델 트리</b>(model tree)라 부릅니다. 이 편의 모델 트리는 나무를 §1 처럼 상수 잎의 SSE 로 키운 뒤 잎마다 <b>여섯 개 열 모두</b>로 직선 하나(절편 1 + 열 6 = 수 7개)를 맞춘 단순한 판입니다.</p>
+<p style="font-size:.94rem">모델 트리의 잎 하나는 '만약 질문들의 답이 이렇게 모두 맞으면 y = 이 직선' 한 줄로 적을 수 있고, 이 한 줄이 <b>규칙</b>(rule)입니다. 나무는 어느 규칙을 쓸지를 정하고, 규칙 안의 계산은 직선이 맡는 것입니다. 나무가 규칙 목록으로 읽힌다는 데서 규칙 기반 모델이라는 이름이 나왔습니다. 잎마다 수 7개를 맞추므로 잎에 든 건수가 적으면 직선이 그 몇 건에 끌려갑니다. 그래서 나무를 키울 때 <b>잎 최소 건수</b>를 정해 두어, 양쪽 칸이 모두 그 건수 이상으로 남는 질문만 후보로 씁니다(§1 의 나무는 최소 1건).</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 상수 잎에서 직선 잎으로 바꾸면 예측 대 실제 그림의 점이 어떻게 달라지는지 2) 깊이·잎 최소 건수를 바꾸며 잎 수와 훈련·5겹 RMSE 가 어떻게 움직이는지 3) 맨 아래 격자에서 상수 잎과 직선 잎의 5겹 차이가 깊이에 따라 어떻게 변하는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">모델 트리 — 예측한 값(가로)과 실제 값(세로), 점선은 예측 = 실제</div>
+  <div class="ctrl"><label for="sD3">깊이 상한</label><input type="range" id="sD3" min="1" max="5" step="1" value="2"><output id="oD3"></output></div>
+  <div class="rowlab">잎 최소 건수</div>
+  <div class="cmdrow" id="md3m"></div>
+  <div class="rowlab">잎의 예측 방식</div>
+  <div class="cmdrow" id="md3t"></div>
+  <canvas id="cv3"></canvas>
+  <div class="readout" id="ro3"></div>
+  <div class="rowlab">이 나무를 규칙으로 읽으면</div>
+  <div class="codebox" id="ru3"></div>
+</div>
+<p style="font-size:.94rem">아래 표는 깊이 1~5 × 잎 최소 건수 10·20·30 의 모든 칸에서 상수 잎과 직선 잎의 5겹 RMSE 를 한꺼번에 보입니다(칸마다 잎 수와 '상수 / 직선'). 직선 잎 쪽에서 5겹이 가장 낮은 칸(같으면 앞 칸)을 굵게 표시했고, §6 은 그 칸을 씁니다.</p>
+<div class="tbwrap"><table class="gt" id="tb3"></table></div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 같은 나무(깊이 <span class="qv-mD"></span>, 잎 최소 <span class="qv-mMl"></span>건, 잎 <span class="qv-mLeaves"></span>개)에서 잎을 상수에서 직선으로 바꾸면 훈련 RMSE 는 <span class="qv-mCtr"></span> → <span class="qv-mTr"></span>, 5겹 RMSE 는 <span class="qv-mCcv"></span> → <span class="qv-mCv"></span> 입니다. 직선 잎의 5겹이 가장 낮은 칸이 이 칸입니다. 깊이 1(잎 2개)에서 상수 잎은 <span class="qv-m1c"></span>, 직선 잎은 <span class="qv-m1l" data-j="ro"></span> 직선 잎이 훨씬 낮습니다. 반대로 깊이 5·잎 최소 10건(잎 <span class="qv-m5leaves"></span>개)에서는 상수 잎이 <span class="qv-m5c"></span>, 직선 잎이 <span class="qv-m5l" data-j="ro"></span> 직선 잎이 오히려 높습니다. 이 칸에서 직선 잎의 훈련 RMSE 는 내려가는데 5겹 RMSE 가 오르니 15장의 과적합과 같은 모양입니다(잎 하나에 평균 <span class="qv-m5avg"></span>건으로 수 7개를 맞춘 셈). 8장의 직선 하나(5겹 RMSE <span class="qv-linCv"></span>)와 가장 좋은 모델 트리(<span class="qv-mCv"></span>)의 5겹은 같은 수준이고, 둘 중 어느 쪽이 새 자료에서 나은지는 §6 에서 100벌로 가립니다.</p></div>
+<div class="qna" data-label="모델 트리는 M5 나 Cubist 와 같은가요?" data-q="이 편의 모델 트리는 M5 나 Cubist 와 같은 모델인가요?">
+  <p>아닙니다. 이 편은 상수 잎의 SSE 로 나무를 키운 뒤 잎마다 열 모두의 직선을 맞춘 단순한 판입니다. M5 계열은 잎의 직선을 나무 안에서 쓰인 열로 만들고 접을 때 직선의 오차를 쓰며 잎끼리 예측을 부드럽게 섞는 단계가 있고, Cubist 는 나무를 규칙으로 바꾼 뒤 규칙을 줄이는 단계가 있는 것으로 알려져 있습니다. 이 편은 그 단계들을 쓰지 않았으므로 이 자료의 숫자를 그 모델들의 결과로 읽지 않습니다. scikit-learn 에는 모델 트리가 없어 §7 의 코드도 같은 정의로 직접 짰습니다.</p>
+</div>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 나무 한 그루는 자료가 조금만 달라져도 질문이 달라지는데, 달라지는 나무 여러 그루를 평균 내면 흔들림이 줄까</h2>
+<p class="where">뼈대 걸음 <b>여러 그루</b>(평균) — 10장 §6 의 배깅을 숫자 맞히기에 씁니다. 15장 §3 의 부트스트랩과 12장·16장의 편향·분산을 씁니다.</p>
+<p style="font-size:.94rem">같은 규칙으로 새로 만든 자료 100벌(18장 §6 의 100벌과 같은 방식, 규칙은 도입의 「자료를 만든 규칙」)에 깊이 2 까지만 키운 나무를 맞추고, 층마다 어느 열이 질문으로 뽑혔는지 모았습니다. 이 표에는 정답(y 의 예측 오차)이 아니라 나무의 질문만 들어 있고 설정 고르기에도 쓰지 않았습니다.</p>
+<div class="tbwrap"><table class="gt" id="tb4a"></table></div>
+<p style="font-size:.94rem">첫 질문의 열은 <span class="qv-rootTopN"></span>벌에서 <span class="qv-rootTop"></span>로 같지만 경계는 <span class="qv-rootTopLo"></span>~<span class="qv-rootTopHi" data-j="ro"></span> 흩어지고, 「예」인 쪽의 다음 질문은 <span class="qv-lK"></span>가지 열로 갈립니다(<span class="qv-lTop"></span> <span class="qv-lTopN"></span>벌이 가장 많음). 같은 규칙에서 뽑은 자료인데도 나무가 이만큼 달라진다는 것은, 나무 한 그루의 예측이 자료마다 흔들린다는 뜻입니다. 이 흔들림이 <b>분산</b>(variance, 12장·16장: 같은 규칙으로 자료를 새로 뽑았을 때 예측이 흔들리는 폭의 제곱)입니다.</p>
+<p style="font-size:.94rem">10장 §6 의 배깅은 흔들리는 나무를 여러 그루 키워 평균 냈습니다. 부트스트랩 표본(15장 §3: 훈련 건수만큼 복원추출한 표본, 훈련 주문 중 서로 다른 약 <span class="qv-nIn"></span>%가 들어갑니다)마다 나무를 하나씩 키우고 예측을 평균하며(분류의 다수결 자리에 평균이 들어갑니다), 나무 B 그루 평균의 분산은 나무 하나의 분산 σ² 와 두 나무의 예측이 새 자료마다 같은 방향으로 움직이는 정도 ρ(<b>나무 사이 상관</b>)로 정해집니다.</p>
+<div class="eq">
+  <span class="eqlab">B 그루 평균의 분산 — 모든 나무의 분산이 σ² 로 같고 모든 쌍의 상관이 ρ 로 같다고 볼 때</span>
+  <math display="block"><mrow><mi>Var</mi><mo stretchy="false">(</mo><mtext>B 그루 평균</mtext><mo stretchy="false">)</mo><mo>=</mo><mi>ρ</mi><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false">)</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow><mi>B</mi></mfrac></mrow></math>
+  <span class="note">앞 항 ρσ² 는 B 를 아무리 늘려도 사라지지 않는 <b>바닥</b>이고, 뒤 항만 1/B 로 줄어듭니다. 분산이 모두 같다는 가정을 빼고 분산의 평균과 공분산의 평균으로 바꿔 쓰면 이 식은 분산의 정의에서 바로 나오는 등식이라, 아래 표에서는 나무 한 그루 분산의 평균을 σ², 바닥을 ρσ² 로 읽습니다.</span>
+</div>
+<p style="font-size:.94rem">바닥을 낮추려면 ρ 를 낮춰야 하고, <b>랜덤 포레스트</b>(random forest)는 그렇게 합니다. 질문을 고를 때마다 여섯 개 열 전부가 아니라 무작위로 뽑은 <b>mtry</b> 개 열만 시험해(그중 최선) 나무들이 서로 다른 열로 갈리게 하는 것입니다(mtry = 6 이면 열을 모두 보는 배깅과 같습니다). 값을 치르는 곳도 있습니다. 좋은 열을 못 보는 자리가 생겨 나무 한 그루가 약해질 수 있습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 그루 수 B 를 올릴 때 5겹 RMSE 가 어느 지점부터 거의 안 내려가는지 2) mtry 를 줄일 때 B = 40 의 5겹 RMSE 가 어느 쪽으로 움직이는지 3) 맨 아래 새 자료 100벌의 표에서 mtry 를 줄일 때 σ²·ρ·바닥·편향²이 각각 어떻게 움직이는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">그루 수 B 에 따른 5겹 RMSE — 아래 단추를 한 번 눌러 mtry 1~6 을 모두 계산합니다</div>
+  <div class="fbrow"><button class="fb" id="run4a" type="button">5겹으로 재기 (1,800그루)</button><span class="note" id="prog4a"></span></div>
+  <div class="ctrl"><label for="sB4">그루 수 B</label><input type="range" id="sB4" min="1" max="60" step="1" value="40"><output id="oB4"></output></div>
+  <div class="rowlab">한 분할에서 시험하는 열의 수 mtry</div>
+  <div class="cmdrow" id="md4m"></div>
+  <canvas id="cv4"></canvas>
+  <div id="lg4"></div>
+  <div class="readout" id="ro4"></div>
+  <div class="tbwrap"><table class="gt" id="tb4m"></table></div>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것 — 5겹.</b> <span id="cn4">아직 5겹을 재지 않았습니다. 단추를 누르면 그루 수에 따른 5겹 RMSE 의 움직임과 5겹이 고른 mtry 가 이 자리에 계산되어 나옵니다.</span></p></div>
+<p style="font-size:.94rem">나무 사이 상관과 나무 한 그루의 분산은 훈련 자료 안의 5겹으로는 잴 수 없습니다. 같은 규칙으로 새로 만든 자료가 여럿 있어야 같은 점에서의 예측이 자료마다 얼마나 흔들리는지 알 수 있기 때문입니다. 이 표는 새 자료 100벌 각각에 B = 40 그루를 키워 큰 시험 자료의 2,000개 점에서 예측을 모으고(정답 열은 쓰지 않습니다) 점마다 새 자료 사이의 분산을 구해 평균한 값입니다. 편향²은 100벌 평균 예측과 참 배달 시간 f(교재 장치에서만 아는 값)의 차이를 제곱해 점들에 대해 평균한 값입니다. mtry 6가지 × 새 자료 100벌 × 40그루 = 24,000그루를 키워 10초 안팎 걸립니다.</p>
+<div class="lab">
+  <div class="labtitle">새 자료 100벌로 잰 나무 한 그루의 분산·나무 쌍의 상관·40그루 평균의 분산</div>
+  <div class="fbrow"><button class="fb" id="run4b" type="button">새 자료 100벌로 재기</button><span class="note" id="prog4b"></span></div>
+  <div class="tbwrap"><table class="gt" id="tb4r"></table></div>
+  <div class="readout" id="cn4r">단추를 누르면 mtry 6가지의 표와 읽는 문장이 이 자리에 계산되어 나옵니다.</div>
+</div>
+<div class="qna" data-label="OOB 점수는 무엇인가요?" data-q="랜덤 포레스트에서 OOB 점수라는 말을 자주 보는데 이 편의 5겹과 무엇이 다른가요?">
+  <p>OOB(out-of-bag)는 한 나무의 부트스트랩 표본에 한 번도 뽑히지 않은 주문(훈련 건수 200 에서 한 표본당 약 <span class="qv-nBoot"></span>%)으로 그 나무를 채점하는 값입니다. 설정을 훈련 자료 안에서 고른다는 점은 5겹과 같고 따로 떼어 두는 단계가 없다는 점이 다릅니다. 이 편은 배깅과 포레스트를 다른 모델과 같은 5겹으로 견주려고 5겹을 썼습니다.</p>
+</div>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 큰 나무를 서로 따로 키워 평균 내는 것으로는 나무 한 그루가 못 담는 구조가 남는데, 나무가 틀린 만큼을 다음 나무가 이어받으면 어떻게 되나</h2>
+<p class="where">뼈대 걸음 <b>여러 그루</b>(이어 붙이기) — 나무를 평균 내는 대신 순서대로 쌓습니다. 8장의 잔차(실제 − 예측)와 §1 의 나무를 씁니다.</p>
+<p style="font-size:.94rem">§4 의 숲은 큰 나무를 서로 따로 키워 평균 내서 흔들림(분산)을 줄입니다. 반면 나무 한 그루가 계단 모양으로밖에 그리지 못하는 구조(예컨대 거리에 따라 직선으로 오르는 몫)는 평균을 내도 남는 것으로 보입니다. 이것이 실제인지 편향²(평균 예측이 참 값에서 떨어진 정도)의 숫자로 §6 의 표에서 봅니다. 다른 길은 나무를 순서대로 키우되 다음 나무가 앞 나무들이 틀린 만큼만 맞히게 하는 것입니다.</p>
+<p style="font-size:.94rem">이름은 <b>부스팅</b>(boosting)입니다. 시작 예측은 훈련 평균이고, 단계 m 마다 다음을 합니다. 지금까지의 예측 F 로 잔차(y − F)를 구하고, 이 잔차를 목표로 얕은 나무를 하나 키운 뒤(잎의 값은 칸 안 잔차의 평균), 그 나무의 예측에 <b>학습률</b>(learning rate) ν 를 곱해 F 에 더합니다. ν 는 0 보다 크고 1 이하인 수로, 한 번에 틀린 만큼의 얼마를 따라갈지 정합니다. 더한 나무의 수가 <b>단계 수</b> M 입니다. 깊이 1 나무(질문 하나, 칸 둘)를 <b>그루터기</b>(stump)라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">부스팅의 한 단계 — h 는 이번 단계에 잔차를 맞춘 얕은 나무, ν 는 학습률</span>
+  <math display="block"><mrow><msub><mi>F</mi><mi>m</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mi>ν</mi><mo>⋅</mo><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"/><msub><mi>h</mi><mi>m</mi></msub><mtext>&#160;는&#160;</mtext><mi>y</mi><mo>−</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mtext>&#160;를 맞춘 나무</mtext></mrow></math>
+  <span class="note">F₀ 는 훈련 평균입니다. 예측은 마지막 단계(M 번째)의 F 이고, M 이 너무 크면 훈련 자료의 잡음까지 잔차로 알고 쫓아갑니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) M 을 올릴 때 훈련 RMSE 와 5겹 RMSE 가 어떻게 움직이는지 2) 학습률을 바꾸면 5겹이 가장 낮은 M 이 어디로 가는지 3) 아래 잔차 그림에서 다음 나무의 칸 평균(굵은 선)이 M 에 따라 어떻게 줄어드는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">부스팅의 단계 M — 위는 훈련·5겹 RMSE, 아래는 지금의 잔차와 다음 나무의 첫 질문</div>
+  <div class="ctrl"><label for="sM5">단계 수 M</label><input type="range" id="sM5" min="0" max="250" step="1" value="0"><output id="oM5"></output></div>
+  <div class="rowlab">학습률 ν</div>
+  <div class="cmdrow" id="md5n"></div>
+  <div class="rowlab">나무 깊이</div>
+  <div class="cmdrow" id="md5d"></div>
+  <canvas id="cv5a"></canvas>
+  <div id="lg5a"></div>
+  <canvas id="cv5b"></canvas>
+  <div class="readout" id="ro5"></div>
+  <div class="rowlab">처음 여섯 단계(위에서 고른 학습률·깊이로 훈련 자료 200건 전체에 키운 나무)</div>
+  <div class="tbwrap"><table class="gt" id="tb5s"></table></div>
+</div>
+<p style="font-size:.94rem">학습률·나무 깊이·단계 수는 서로 얽혀 있어 한꺼번에 5겹으로 고릅니다. 학습률 4 × 깊이 3 칸마다 5겹 RMSE 를 M = 0~250 까지 재서 가장 낮은 M 과 그 값을 적고(약 1초), 표 전체에서 가장 낮은 칸을 §6 에서 씁니다.</p>
+<div class="lab">
+  <div class="labtitle">학습률 × 나무 깊이 × 단계 수 격자의 5겹 RMSE</div>
+  <div class="fbrow"><button class="fb" id="run5" type="button">격자 돌리기 (12칸 × 5겹 × 250단계)</button><span class="note" id="prog5"></span></div>
+  <div class="tbwrap"><table class="gt" id="tb5g"></table></div>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> <span id="cn5">아직 격자를 돌리지 않았습니다. 단추를 누르면 5겹이 고른 설정과 학습률에 따른 5겹 최저 M 의 이동이 이 자리에 계산되어 나옵니다.</span></p></div>
+<div class="qna" data-label="그래디언트 부스팅이라는 이름은 어디서 왔나요?" data-q="그래디언트 부스팅이라는 이름의 그래디언트는 무엇인가요? 위 잔차 맞추기와 같은가요?">
+  <p>손실이 제곱오차의 절반일 때 손실을 예측 F 로 미분한 것의 부호를 바꾼 값(내려가는 방향)이 잔차 y − F 와 같습니다. 그래서 잔차를 맞추는 이 편의 방식이 곧 제곱오차에서의 그래디언트 부스팅입니다. §7 의 코드가 이 편과 같은 순서를 직접 짠 값과 <code>GradientBoostingRegressor</code> 의 예측을 견주어 최대 차이를 출력합니다.</p>
+</div>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>착지 — 처음 물음으로 돌아와, 한 그루·숲·이어 붙이기 가운데 어느 길이 새 주문을 더 잘 맞히는지 새 자료 100벌로 판정합니다</h2>
+<p class="where">뼈대 걸음 <b>겨루기</b>(착지) — 16장의 RMSE·편향²+분산+잡음²와 18장 §6 의 새 자료 100벌을 이어 씁니다. 큰 시험 자료와 새 자료 100벌의 정답은 설정을 모두 고른 뒤 이 절에서만 씁니다.</p>
+<p style="font-size:.94rem">처음 물음은 직선이 못 따라가는 배달 시간의 계단과 꺾임을 나무로 어떻게 따라가고, 어느 나무가 새 주문을 더 잘 맞히느냐였습니다. 아래 단추는 §1~§5 에서 5겹으로 고른 설정(표의 둘째 열)을 큰 시험 자료 2,000건과 새 자료 100벌에 그대로 적용합니다. 설정은 새 자료마다 다시 고르지 않으므로 고르는 일의 흔들림은 이 판정에 들어 있지 않습니다. 표의 편향²과 분산은 16장 §3 과 같은 뜻으로, 새 자료 100벌의 평균 예측이 참 배달 시간에서 떨어진 정도(편향²)와 새 자료마다 예측이 흔들리는 정도(분산)를 큰 시험 자료의 2,000개 점에 대해 평균한 것입니다(분산은 100벌에 대해 n − 1 로 나눕니다). 시험 오차(제곱)는 편향²과 분산과 잡음²(교재 장치에서 2.5² = 6.25)의 합과 거의 같습니다. 아래 단추가 약 10초 걸리는 계산을 돌립니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 이 자료 한 벌의 큰 시험 RMSE 와 100벌 평균이 같은 순서를 보이는지 2) 짝 차이 표에서 「앞이 더 낮은 벌」이 어느 짝에서 100 에 가까운지 3) 편향²과 분산이 모델마다 어느 쪽으로 쏠리는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">고른 설정의 채점 — 시험 RMSE(분)는 낮을수록 좋습니다</div>
+  <div class="fbrow"><button class="fb" id="run6" type="button">큰 시험 자료와 새 자료 100벌로 채점하기</button><span class="note" id="prog6"></span></div>
+  <div class="tbwrap"><table class="gt" id="tb6"></table></div>
+  <div class="rowlab">아래 그림의 한 점은 새 자료 한 벌의 시험 RMSE 이고 굵은 세로선은 100벌의 평균입니다</div>
+  <canvas id="cv6"></canvas>
+  <div class="tbwrap"><table class="gt" id="tb6p"></table></div>
+</div>
+<p style="font-size:.94rem" id="te6hint">단추를 누르면 100벌의 계산이 끝난 뒤 위 표와 그림, 보고 단락이 채워집니다(10초 안팎). 보고 단락에는 새 자료 100벌에서 되풀이되는 것만 적습니다.</p>
+<div class="concl"><p id="cn6">아직 채점하지 않았습니다. 단추를 누르면 이 자리에 판정이 계산되어 나옵니다.</p></div>
+<div class="concl rep"><p id="rep6">아직 채점하지 않았습니다. 단추를 누르면 보고 한 단락이 이 자리에 계산되어 나옵니다.</p></div>
+<div class="qna" data-label="이 자료의 큰 시험 순서와 100벌 평균 순서가 다르면요?" data-q="이 자료로 잰 큰 시험 RMSE 의 순서와 100벌 평균의 순서가 다르면 어느 쪽을 믿나요?">
+  <p>100벌 평균 쪽을 더 믿습니다. 이 자료 한 벌의 순서는 200건의 잡음이 어떻게 떨어졌는지에 따라 달라지는 한 번의 결과이고, 100벌 평균은 같은 규칙에서 되풀이했을 때의 경향입니다. 표의 '큰 시험 자료 RMSE' 열과 '새 자료 100벌' 열이 어긋나는 모델이 있으면 그것이 그 사정입니다. 벌마다의 시험 RMSE 의 흩어짐(그림의 점들)이 두 모델의 평균 차이보다 크면 한 벌의 순서는 어느 쪽으로도 나올 수 있습니다.</p>
+</div>
+
+<!-- ═══════════ §7 ═══════════ -->
+<h2><span class="step">7</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>project19.py</code> 를 돌린 코드와 출력입니다. 출력의 숫자 가운데 나무 한 그루(깊이 제한·가지치기·모델 트리)와 부스팅의 값은 이 문서의 숫자와 같고, 같지 않은 곳과 까닭은 아래 목록에 적었습니다(새 자료 100벌은 문제가 정한 규칙을 알아야 하는 교재의 장치라 코드에 넣지 않았습니다). 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다.</p>
+<p style="font-size:.94rem"><b>외울 것과 재현용을 가려 봅니다.</b> 시험장에서 쓰는 도구는 <code>DecisionTreeRegressor</code>(회귀 나무, <code>max_depth</code>·<code>min_samples_leaf</code>·<code>ccp_alpha</code> 가 손잡이)·<code>cost_complexity_pruning_path</code>(접히는 α 목록), <code>RandomForestRegressor</code>(<code>n_estimators</code>·<code>max_features</code> 가 B·mtry)·<code>BaggingRegressor</code>, <code>GradientBoostingRegressor</code>(<code>learning_rate</code>·<code>n_estimators</code>·<code>max_depth</code>), <code>LinearRegression</code>, <code>root_mean_squared_error</code>(지표)입니다. 모델 트리는 scikit-learn 에 없어 잎에 든 건들로 <code>LinearRegression</code> 을 따로 맞추는 코드를 함께 두었습니다.</p>
+<div class="terms"><b>시험장에서 달라질 것 — 숫자는 달라지고 뼈대는 같습니다</b>
+  <ol>
+    <li><b>같은 점수의 질문</b>: 나무 끝자락의 작은 칸에서는 서로 다른 열의 질문이 같은 SSE 감소량을 내는 일이 있습니다. 화면은 앞 열을 고르고 scikit-learn 은 <code>random_state</code> 로 정해진 순서로 열을 보므로, 이런 칸이 많은 나무에서는 코드 출력이 화면과 달라집니다. <b>화면과 같은 값</b>: 깊이 0~4 의 모든 줄, 모든 깊이의 잎 수·훈련 RMSE, 가지치기 α 0.794 이상 칸의 5겹과 모든 칸의 잎 수·훈련 RMSE, 모델 트리 격자 전부, 가지치기한 나무와 부스팅의 큰 시험 RMSE, 그리고 5겹으로 고른 칸(깊이 <span class="qv-dStar"></span>, α <span class="qv-aStar"></span>, 모델 트리 깊이 <span class="qv-mD"></span>·잎 최소 <span class="qv-mMl"></span>건, §5 에서 고른 부스팅 칸). <b>화면과 다른 값</b>: 깊이 5 이상의 5겹 RMSE(깊이 5 는 화면 <span class="qv-d5cv"></span>, 코드 <span class="qv-pyD5"></span>), α 0.794 미만 칸의 5겹, 끝까지 키운 나무와 깊이만 제한한 나무의 큰 시험 RMSE, 부스팅 격자의 5겹(소수 둘째 자리쯤). 코드에는 <code>random_state</code> 를 0~9 로 바꿔 본 범위를 찍는 줄이 있어, 같은 칸이 시드에 따라 이만큼 움직인다는 것을 보입니다.</li>
+    <li><b>배깅·포레스트의 난수</b>: 화면은 문제가 정한 난수 규칙의 부트스트랩과 열 뽑기를, scikit-learn 은 자기 난수를 씁니다. 그래서 그루 수 40 의 5겹 RMSE 는 화면과 코드가 같지 않고 코드의 <code>random_state</code> 에 따라 달라집니다. 5겹이 가장 낮은 mtry(1~5)도 화면(§4 의 표)과 코드가 갈릴 수 있고, 코드 출력의 값은 <span class="qv-pyMt"></span> 입니다. 코드는 mtry 1~6 의 값과 시드 다섯 개의 범위를 찍어, mtry 가 1·2 로 아주 작으면 5겹이 높다는 성질이 되풀이되는지 보입니다.</li>
+    <li><b>부스팅</b>: <code>GradientBoostingRegressor(random_state=0)</code> 의 예측은 이 편의 순서를 직접 짠 <code>boost</code> 와 같고(코드가 최대 차이를 찍습니다) 이 문서의 계산과도 같습니다. 5겹 RMSE 는 1번의 같은 점수 질문 때문에 칸마다 소수 둘째 자리쯤 다르지만 고른 칸은 같습니다.</li>
+    <li><b>숫자 찍기</b>: 이 문서의 코드는 <code>f3</code> 으로 찍는데, 부호 없는 0 이 "-0.000" 으로 찍히는 것을 막으려는 것이고 값은 <code>f"{x:.3f}"</code> 와 같습니다.</li>
+  </ol>
+</div>
+<div class="labtitle">project19.py</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>cv_rmse(make)</dt><dd>5겹의 조마다 <code>make()</code> 로 모델을 새로 만들어 훈련 쪽에 <code>fit</code> 하고 검증 조를 예측해, 제곱오차 200개를 모두 이어 붙여(<code>np.concatenate</code>) 평균한 뒤 <code>np.sqrt</code> 를 씌웁니다. 조는 <code>np.arange(n) % 5</code> 가 같은 건입니다.</dd>
+  <dt>best_split(x, y)</dt><dd>한 열에서 서로 다른 값 이웃한 둘의 한가운데를 경계로, 왼쪽(≤)과 오른쪽(&gt;)의 SSE 를 직접 재서 감소량이 가장 큰 경계를 돌려줍니다. <code>DecisionTreeRegressor(max_depth=1)</code> 의 첫 질문과 같습니다.</dd>
+  <dt>DecisionTreeRegressor(max_depth, min_samples_leaf, ccp_alpha, random_state)</dt><dd>회귀 나무입니다. <code>.get_n_leaves()</code> 는 잎 수, <code>.apply(X)</code> 는 건마다 닿는 잎 번호입니다.</dd>
+  <dt>ModelTree</dt><dd>이 문서의 모델 트리입니다. <code>fit</code> 에서 같은 나무로 건마다 잎 번호를 얻고(<code>apply</code>) 잎마다 <code>LinearRegression</code> 을 맞추며, <code>predict</code> 는 잎 번호에 맞는 직선으로 예측합니다. 5겹의 <code>cv_rmse</code> 에 그대로 넣을 수 있게 <code>fit</code>·<code>predict</code> 두 메서드만 둔 모양입니다.</dd>
+  <dt>boost(X, y, M, nu, depth)</dt><dd>평균에서 시작해 잔차에 <code>DecisionTreeRegressor</code> 를 맞추고 <code>nu</code> 만큼만 더하는 일을 M 번 되풀이하는 이 편의 부스팅입니다. <code>GradientBoostingRegressor</code> 와 예측이 같은지 최대 차이를 찍습니다.</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩</b>
+  <ol>
+    <li><b>회귀 나무는 SSE 감소량이 가장 큰 (열, 경계)로 칸을 나누고 잎은 칸 평균을 예측합니다.</b> 경계는 이웃한 서로 다른 값의 한가운데입니다. 깊이 상한을 올리면 훈련 RMSE 는 줄기만 하지만 5겹 RMSE 는 어느 깊이부터 오릅니다(§1).</li>
+    <li><b>가지치기는 끝까지 키운 나무에서 g(접어서 늘어난 SSE ÷ 훈련 건수 ÷ 줄어드는 잎 수)가 작은 가지부터 접습니다.</b> g 가 α 이하인 가지를 모두 접으며 α 는 <code>ccp_alpha</code> 와 같은 단위이고 5겹으로 고릅니다. 깊이 제한은 모든 가지에 같은 한도를 거는 점이 다릅니다(§2).</li>
+    <li><b>모델 트리는 잎마다 직선을 맞춘 나무이고 한 잎이 규칙 하나입니다.</b> 잎이 작아지면 직선 잎의 훈련 RMSE 는 내려가는데 5겹은 오를 수 있어 잎 최소 건수가 손잡이입니다. scikit-learn 에 없습니다(§3).</li>
+    <li><b>배깅은 부트스트랩 나무의 평균이고 평균의 분산은 ρσ² + (1 − ρ)σ² ÷ B 입니다.</b> ρσ² 는 B 를 늘려도 남는 바닥이고, 랜덤 포레스트는 mtry 로 ρ 를 낮추되 나무 한 그루를 약하게 만듭니다. 이 자료에서는 mtry 를 줄이면 ρ 와 바닥은 내려가고 σ² 와 편향²은 올랐습니다(§4).</li>
+    <li><b>부스팅은 평균에서 시작해 잔차를 맞춘 얕은 나무를 학습률 ν 만큼만 더하는 일을 M 번 되풀이합니다.</b> M 이 지나치게 크면 훈련만 좋아지고 5겹은 오르기 시작하며 ν 가 작을수록 5겹이 가장 낮은 M 이 커집니다. ν·깊이·M 을 한꺼번에 5겹으로 고릅니다(§5).</li>
+    <li><b>어느 길이 나은지는 새 자료 100벌의 시험 RMSE 로 판정합니다.</b> 이 자료 한 벌의 5겹·시험 점수는 이 자료에서만 맞는 순서일 수 있습니다. 분산·편향²을 가르면 숲은 분산을 줄이되 편향²은 줄이지 못하고, 부스팅은 편향²을 크게 줄입니다(§6).</li>
+    <li>제출 답은 RMSE·SSE·차이를 <code>f"{x:.3f}"</code> 로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>열이 숫자가 아니라 범주(예: 가게 종류)이면 나무는 어떻게 질문을 만드나요? 이 편의 나무는 열 값의 크기 순서에만 기대는데, 열의 단위를 바꾸면(km 를 m 로) 나무는 달라지나요?</li>
+    <li>잎에 직선을 다는 모델 트리에서 접을 때(가지치기) 직선의 오차를 쓰면 상수 잎의 가지치기와 무엇이 달라지나요?</li>
+    <li>랜덤 포레스트의 변수 중요도는 무엇을 세는 값이고, 서로 닮은 열이 둘이면 중요도는 어떻게 나뉘나요?</li>
+    <li>부스팅에서 학습률을 작게 하고 단계 수를 늘리는 것이 5겹을 늘 좋게 하나요? 시간 비용과 어떻게 맞바꾸나요?</li>
+    <li>한 번 고른 설정을 새 자료마다 다시 고르면 §6 의 숫자가 어떻게 달라지나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0031-bda18-nonlinear-regression.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+</nav>
+
+<script>
+var PY_CODE="import numpy as np\nimport pandas as pd\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.ensemble import BaggingRegressor, GradientBoostingRegressor, RandomForestRegressor\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import root_mean_squared_error\nfrom sklearn.tree import DecisionTreeRegressor\n\n\ndef f3(x):                       # 소수 셋째 자리 (부호 없는 0 이 \"-0.000\" 으로 찍히지 않게)\n    return f\"{x:.3f}\".replace(\"-0.000\", \"0.000\")\n\n\nM32 = 0xFFFFFFFF\n\n\ndef imul(a, b):                  # [재현용] 32비트 정수 곱(JavaScript 의 Math.imul 과 같은 결과)\n    return (a * b) & M32\n\n\ndef mix32(a, b):                 # [재현용] 시드 둘을 섞어 시작 상태 하나로 만든다\n    h = (imul(a & M32, 0x9E3779B1) ^ imul((b + 1) & M32, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef lcg_floats(count, seed):     # [재현용] 난수 발생기(mulberry32): 같은 시드에서 같은 수(0 이상 1 미만)를 낸다\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), 1 | a)\n        t = ((t + imul(t ^ (t >> 7), 61 | t)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return np.array(out)\n\n\ndef normals(n, seed):            # [재현용] 종 모양 난수 n개: 난수 2n개의 앞 n개와 뒤 n개로 Box-Muller\n    a = lcg_floats(2 * n, seed)\n    return np.sqrt(-2 * np.log(1 - a[:n])) * np.cos(2 * np.pi * a[n:])\n\n\nCOLS = [\"dist\", \"hour\", \"rain\", \"prep\", \"riders\", \"floor\"]\n\n\ndef make_orders(n, base, noise_seed):    # [재현용] 교재가 주문 n건을 만든 규칙(현장에서는 알 수 없는 정보)\n    u = [lcg_floats(n, base + 1009 * k) for k in range(6)]\n    X = np.column_stack([0.5 * (1 + np.floor(20 * u[0])), 10 + np.floor(12 * u[1]), 0.5 * np.maximum(0, np.floor(18 * u[2]) - 5),\n                         5 + np.floor(20 * u[3]), 3 + np.floor(10 * u[4]), 1 + np.floor(20 * u[5])])\n    f = 8 + 1.8 * X[:, 0] + 0.35 * X[:, 3] + np.where(np.isin(X[:, 1], [12, 13, 18, 19]), 7.0, 0.0) \\\n        + np.where(X[:, 2] >= 3, 4 + 0.8 * X[:, 0], 0.0) + np.where(X[:, 4] <= 5, 5.0, 0.0)\n    return X, np.array([float(f\"{v:.1f}\") for v in f + 2.5 * normals(n, noise_seed)])\n\n\ndf = pd.read_csv(\"delivery19.csv\")\nX, y = df[COLS].to_numpy(), df[\"y\"].to_numpy()\nn = len(y)\nXr, yr = make_orders(200, 19000, 19500)\nXt, yt = make_orders(2000, 29000, 29500)                 # 큰 시험 자료(연습용 채점표)\nfold = np.arange(n) % 5                                  # 5겹: 행 번호를 5로 나눈 나머지가 같은 건이 한 조\n\n\ndef cv_rmse(make):               # 5겹 RMSE: 다섯 조의 제곱오차 200개를 모두 모아 평균한 뒤 제곱근\n    se = []\n    for k in range(5):\n        tr = fold != k\n        se.append((y[~tr] - make().fit(X[tr], y[tr]).predict(X[~tr])) ** 2)\n    return float(np.sqrt(np.concatenate(se).mean()))\n\n\ndef tr_rmse(model):              # 훈련 RMSE: 200건 전부로 맞춘 모델의 훈련 건 오차\n    return root_mean_squared_error(y, model.predict(X))\n\n\ndef best_split(x, y):            # 한 열의 후보 경계(서로 다른 값 이웃한 둘의 한가운데)마다 SSE 감소량을 재서 가장 큰 경계를 돌려준다\n    v = np.unique(x)\n    sse = lambda a: float(((a - a.mean()) ** 2).sum())\n    gains = [(sse(y) - sse(y[x <= t]) - sse(y[x > t]), t) for t in (v[:-1] + v[1:]) / 2]\n    return max(gains, key=lambda g: g[0])\n\n\nclass ModelTree:                 # 모델 트리: 나무로 잎을 나눈 뒤 잎마다 여섯 개 열의 직선을 맞춘다\n    def __init__(self, depth, min_leaf):\n        self.tree = DecisionTreeRegressor(max_depth=depth, min_samples_leaf=min_leaf, random_state=0)\n\n    def fit(self, X, y):\n        self.tree.fit(X, y)\n        leaf = self.tree.apply(X)\n        self.lines = {l: LinearRegression().fit(X[leaf == l], y[leaf == l]) for l in np.unique(leaf)}\n        return self\n\n    def predict(self, X):\n        leaf = self.tree.apply(X)\n        out = np.empty(len(X))\n        for l, m in self.lines.items():\n            out[leaf == l] = m.predict(X[leaf == l]) if (leaf == l).any() else 0\n        return out\n\n\ndef boost(X, y, M, nu, depth):   # 이 문서의 부스팅: 평균에서 시작해 잔차에 나무를 맞추고 nu 만큼만 더하는 일을 M 번\n    F, trees, rs = np.full(len(y), y.mean()), [], np.random.RandomState(0)   # rs: 같은 점수의 질문을 고르는 순서를 GradientBoostingRegressor(random_state=0)와 맞춘다\n    for _ in range(M):\n        t = DecisionTreeRegressor(max_depth=depth, random_state=rs).fit(X, y - F)\n        F = F + nu * t.predict(X)\n        trees.append(t)\n    return lambda q: y.mean() + nu * sum(t.predict(q) for t in trees)\n\n\nprint(\"0) 측정 200건, 규칙으로 다시 만든 값이 파일과 같은가:\", np.array_equal(Xr, X) and np.array_equal(yr, y))\n# ── §1 ──\nmean_cv = cv_rmse(DummyRegressor)\nlin_cv = cv_rmse(LinearRegression)\nprint(f\"1) 평균만: 훈련 RMSE {f3(tr_rmse(DummyRegressor().fit(X, y)))}, 5겹 RMSE {f3(mean_cv)}\")\nprint(f\"1) 직선(여섯 개 열 모두): 훈련 RMSE {f3(tr_rmse(LinearRegression().fit(X, y)))}, 5겹 RMSE {f3(lin_cv)}\")\nfor j, c in enumerate(COLS):\n    g, t = best_split(X[:, j], y)\n    print(f\"1) 열 {c}: 최선 경계 {t}, SSE 감소량 {g:.1f}\")\none = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X, y)\nprint(f\"1) scikit-learn 의 첫 질문: {COLS[one.tree_.feature[0]]} ≤ {one.tree_.threshold[0]}\")\ndepth_cv = {}\nfor d in range(0, 15):\n    make = DummyRegressor if d == 0 else (lambda d=d: DecisionTreeRegressor(max_depth=d, random_state=0))\n    m = make().fit(X, y)\n    depth_cv[d] = cv_rmse(make)\n    print(f\"1) 깊이 {d}: 잎 {1 if d == 0 else m.get_n_leaves()}개, 훈련 RMSE {f3(tr_rmse(m))}, 5겹 RMSE {f3(depth_cv[d])}\")\nd_star = min(range(1, 15), key=lambda d: depth_cv[d])\nprint(f\"1) 5겹이 가장 낮은 깊이(1 이상): {d_star}\")\nfor d in (5, 10):\n    cvs = [cv_rmse(lambda d=d, s=s: DecisionTreeRegressor(max_depth=d, random_state=s)) for s in range(10)]\n    print(f\"1) 깊이 {d} 의 5겹 RMSE, random_state 0~9 의 범위: {f3(min(cvs))} ~ {f3(max(cvs))}\")\n# ── §2 ──\npath = DecisionTreeRegressor(random_state=0).cost_complexity_pruning_path(X, y)\nprint(f\"2) 끝까지 키운 나무의 잎 {DecisionTreeRegressor(random_state=0).fit(X, y).get_n_leaves()}개, 접히는 α 목록의 개수 {len(path.ccp_alphas)}, 가장 큰 α {path.ccp_alphas[-1]:.2f}\")\nalphas = [0.0] + [float(f\"{m * 10 ** e:.3g}\") for e in range(-3, 2) for m in (1, 1.26, 1.58, 2, 2.51, 3.16, 3.98, 5.01, 6.31, 7.94) if float(f\"{m * 10 ** e:.3g}\") <= 31.7]\nalpha_cv = {}\nfor a in alphas:\n    make = lambda a=a: DecisionTreeRegressor(ccp_alpha=a, random_state=0)\n    alpha_cv[a] = cv_rmse(make)\n    m = make().fit(X, y)\n    print(f\"2) α = {a}: 잎 {m.get_n_leaves()}개, 훈련 RMSE {f3(tr_rmse(m))}, 5겹 RMSE {f3(alpha_cv[a])}\")\na_star = min(alphas, key=lambda a: alpha_cv[a])\nprint(f\"2) 5겹이 가장 낮은 α: {a_star}\")\n# ── §3 ──\ngrid = {}\nfor ml in (10, 20, 30):\n    for d in range(1, 6):\n        grid[d, ml] = (cv_rmse(lambda d=d, ml=ml: DecisionTreeRegressor(max_depth=d, min_samples_leaf=ml, random_state=0)), cv_rmse(lambda d=d, ml=ml: ModelTree(d, ml)))\n        print(f\"3) 깊이 {d}, 잎 최소 {ml}건: 상수 잎 5겹 {f3(grid[d, ml][0])}, 직선 잎 5겹 {f3(grid[d, ml][1])}\")\nd_m, ml_m = min(grid, key=lambda k: grid[k][1])\nprint(f\"3) 직선 잎 5겹이 가장 낮은 칸: 깊이 {d_m}, 잎 최소 {ml_m}건\")\nmt = ModelTree(d_m, ml_m).fit(X, y)\nfor l, m in mt.lines.items():\n    print(f\"3) 잎 {l}: {int((mt.tree.apply(X) == l).sum())}건, 절편 {m.intercept_:.2f}, 계수 \" + \", \".join(f\"{c} {v:.2f}\" for c, v in zip(COLS, m.coef_)))\n# ── §4 ──\nrf_cv = {m: cv_rmse(lambda m=m: RandomForestRegressor(n_estimators=40, max_features=m, random_state=0)) for m in range(1, 7)}\nfor m in range(1, 7):\n    cvs = [cv_rmse(lambda m=m, s=s: RandomForestRegressor(n_estimators=40, max_features=m, random_state=s)) for s in range(5)]\n    print(f\"4) mtry {m}: 5겹 RMSE {f3(rf_cv[m])}(random_state 0), 시드 0~4 의 범위 {f3(min(cvs))} ~ {f3(max(cvs))}\")\nprint(f\"4) BaggingRegressor(나무 40그루): 5겹 RMSE {f3(cv_rmse(lambda: BaggingRegressor(DecisionTreeRegressor(), n_estimators=40, random_state=0)))}\")\nmt_star = min(range(1, 6), key=lambda m: rf_cv[m])\nprint(f\"4) 랜덤 포레스트 후보(mtry 1~5)에서 5겹이 가장 낮은 mtry: {mt_star}\")\n# ── §5 ──\ngb_best = {}\nfor nu in (0.05, 0.1, 0.3, 1):\n    for d in (1, 2, 3):\n        se = np.zeros(251)\n        for k in range(5):\n            tr = fold != k\n            g = GradientBoostingRegressor(n_estimators=250, learning_rate=nu, max_depth=d, random_state=0).fit(X[tr], y[tr])\n            se[1:] += np.array([((y[~tr] - p) ** 2).sum() for p in g.staged_predict(X[~tr])])\n            se[0] += ((y[~tr] - y[tr].mean()) ** 2).sum()\n        r = np.sqrt(se / n)\n        gb_best[nu, d] = (int(r.argmin()), float(r.min()))\n        print(f\"5) 학습률 {nu}, 나무 깊이 {d}: 5겹이 가장 낮은 M = {gb_best[nu, d][0]}, 5겹 RMSE {f3(gb_best[nu, d][1])}\")\nnu_s, d_s = min(gb_best, key=lambda k: gb_best[k][1])\nM_s = gb_best[nu_s, d_s][0]\nprint(f\"5) 5겹이 가장 낮은 칸: 학습률 {nu_s}, 나무 깊이 {d_s}, M = {M_s}\")\nmine = boost(X, y, M_s, nu_s, d_s)\nsk_gb = GradientBoostingRegressor(n_estimators=M_s, learning_rate=nu_s, max_depth=d_s, random_state=0).fit(X, y)\nprint(f\"5) 직접 짠 boost 와 GradientBoostingRegressor 예측의 최대 차이(큰 시험 자료): {np.abs(mine(Xt) - sk_gb.predict(Xt)).max():.1e}\")\n# ── §6 ──\nfinal = {\n    \"평균만\": DummyRegressor().fit(X, y),\n    \"직선\": LinearRegression().fit(X, y),\n    \"끝까지 키운 나무\": DecisionTreeRegressor(random_state=0).fit(X, y),\n    \"깊이 제한\": DecisionTreeRegressor(max_depth=d_star, random_state=0).fit(X, y),\n    \"가지치기\": DecisionTreeRegressor(ccp_alpha=a_star, random_state=0).fit(X, y),\n    \"상수 잎 나무\": DecisionTreeRegressor(max_depth=d_m, min_samples_leaf=ml_m, random_state=0).fit(X, y),\n    \"모델 트리\": mt,\n    \"배깅\": RandomForestRegressor(n_estimators=40, max_features=6, random_state=0).fit(X, y),\n    \"랜덤 포레스트\": RandomForestRegressor(n_estimators=40, max_features=mt_star, random_state=0).fit(X, y),\n    \"부스팅\": sk_gb,\n}\nfor name, m in final.items():\n    print(f\"6) {name}: 큰 시험 자료 RMSE {f3(root_mean_squared_error(yt, m.predict(Xt)))}\")\nfull_te = [root_mean_squared_error(yt, DecisionTreeRegressor(random_state=s).fit(X, y).predict(Xt)) for s in range(10)]\nprint(f\"6) 끝까지 키운 나무의 큰 시험 RMSE, random_state 0~9 의 범위: {f3(min(full_te))} ~ {f3(max(full_te))}\")\n";
+var PY_OUT="0) 측정 200건, 규칙으로 다시 만든 값이 파일과 같은가: True\n1) 평균만: 훈련 RMSE 9.107, 5겹 RMSE 9.164\n1) 직선(여섯 개 열 모두): 훈련 RMSE 4.893, 5겹 RMSE 5.123\n1) 열 dist: 최선 경계 5.25, SSE 감소량 5432.0\n1) 열 hour: 최선 경계 17.5, SSE 감소량 700.6\n1) 열 rain: 최선 경계 2.75, SSE 감소량 4029.9\n1) 열 prep: 최선 경계 18.5, SSE 감소량 1320.4\n1) 열 riders: 최선 경계 5.5, SSE 감소량 429.7\n1) 열 floor: 최선 경계 16.5, SSE 감소량 218.5\n1) scikit-learn 의 첫 질문: dist ≤ 5.25\n1) 깊이 0: 잎 1개, 훈련 RMSE 9.107, 5겹 RMSE 9.164\n1) 깊이 1: 잎 2개, 훈련 RMSE 7.469, 5겹 RMSE 7.948\n1) 깊이 2: 잎 4개, 훈련 RMSE 6.101, 5겹 RMSE 6.736\n1) 깊이 3: 잎 8개, 훈련 RMSE 5.276, 5겹 RMSE 6.735\n1) 깊이 4: 잎 16개, 훈련 RMSE 4.434, 5겹 RMSE 6.245\n1) 깊이 5: 잎 30개, 훈련 RMSE 3.581, 5겹 RMSE 6.227\n1) 깊이 6: 잎 53개, 훈련 RMSE 2.864, 5겹 RMSE 6.484\n1) 깊이 7: 잎 84개, 훈련 RMSE 2.188, 5겹 RMSE 6.625\n1) 깊이 8: 잎 117개, 훈련 RMSE 1.602, 5겹 RMSE 6.509\n1) 깊이 9: 잎 147개, 훈련 RMSE 1.110, 5겹 RMSE 6.760\n1) 깊이 10: 잎 171개, 훈련 RMSE 0.667, 5겹 RMSE 6.393\n1) 깊이 11: 잎 184개, 훈련 RMSE 0.368, 5겹 RMSE 6.718\n1) 깊이 12: 잎 191개, 훈련 RMSE 0.134, 5겹 RMSE 6.617\n1) 깊이 13: 잎 196개, 훈련 RMSE 0.043, 5겹 RMSE 6.699\n1) 깊이 14: 잎 199개, 훈련 RMSE 0.000, 5겹 RMSE 6.737\n1) 5겹이 가장 낮은 깊이(1 이상): 5\n1) 깊이 5 의 5겹 RMSE, random_state 0~9 의 범위: 6.203 ~ 6.245\n1) 깊이 10 의 5겹 RMSE, random_state 0~9 의 범위: 6.393 ~ 6.835\n2) 끝까지 키운 나무의 잎 199개, 접히는 α 목록의 개수 189, 가장 큰 α 27.16\n2) α = 0.0: 잎 199개, 훈련 RMSE 0.000, 5겹 RMSE 6.681\n2) α = 0.001: 잎 165개, 훈련 RMSE 0.111, 5겹 RMSE 6.684\n2) α = 0.00126: 잎 162개, 훈련 RMSE 0.126, 5겹 RMSE 6.689\n2) α = 0.00158: 잎 162개, 훈련 RMSE 0.126, 5겹 RMSE 6.674\n2) α = 0.002: 잎 157개, 훈련 RMSE 0.156, 5겹 RMSE 6.677\n2) α = 0.00251: 잎 149개, 훈련 RMSE 0.207, 5겹 RMSE 6.675\n2) α = 0.00316: 잎 147개, 훈련 RMSE 0.221, 5겹 RMSE 6.673\n2) α = 0.00398: 잎 142개, 훈련 RMSE 0.257, 5겹 RMSE 6.674\n2) α = 0.00501: 잎 138개, 훈련 RMSE 0.291, 5겹 RMSE 6.659\n2) α = 0.00631: 잎 137개, 훈련 RMSE 0.300, 5겹 RMSE 6.661\n2) α = 0.00794: 잎 133개, 훈련 RMSE 0.343, 5겹 RMSE 6.660\n2) α = 0.01: 잎 128개, 훈련 RMSE 0.402, 5겹 RMSE 6.653\n2) α = 0.0126: 잎 122개, 훈련 RMSE 0.479, 5겹 RMSE 6.654\n2) α = 0.0158: 잎 114개, 훈련 RMSE 0.584, 5겹 RMSE 6.637\n2) α = 0.02: 잎 106개, 훈련 RMSE 0.693, 5겹 RMSE 6.611\n2) α = 0.0251: 잎 102개, 훈련 RMSE 0.756, 5겹 RMSE 6.586\n2) α = 0.0316: 잎 96개, 훈련 RMSE 0.861, 5겹 RMSE 6.592\n2) α = 0.0398: 잎 94개, 훈련 RMSE 0.903, 5겹 RMSE 6.572\n2) α = 0.0501: 잎 87개, 훈련 RMSE 1.067, 5겹 RMSE 6.574\n2) α = 0.0631: 잎 78개, 훈련 RMSE 1.286, 5겹 RMSE 6.623\n2) α = 0.0794: 잎 72개, 훈련 RMSE 1.446, 5겹 RMSE 6.643\n2) α = 0.1: 잎 62개, 훈련 RMSE 1.730, 5겹 RMSE 6.571\n2) α = 0.126: 잎 57개, 훈련 RMSE 1.879, 5겹 RMSE 6.585\n2) α = 0.158: 잎 52개, 훈련 RMSE 2.066, 5겹 RMSE 6.461\n2) α = 0.2: 잎 43개, 훈련 RMSE 2.436, 5겹 RMSE 6.406\n2) α = 0.251: 잎 37개, 훈련 RMSE 2.708, 5겹 RMSE 6.374\n2) α = 0.316: 잎 32개, 훈련 RMSE 2.966, 5겹 RMSE 6.341\n2) α = 0.398: 잎 30개, 훈련 RMSE 3.078, 5겹 RMSE 6.333\n2) α = 0.501: 잎 25개, 훈련 RMSE 3.414, 5겹 RMSE 6.411\n2) α = 0.631: 잎 18개, 훈련 RMSE 3.958, 5겹 RMSE 6.206\n2) α = 0.794: 잎 16개, 훈련 RMSE 4.143, 5겹 RMSE 6.202\n2) α = 1.0: 잎 14개, 훈련 RMSE 4.359, 5겹 RMSE 6.352\n2) α = 1.26: 잎 12개, 훈련 RMSE 4.608, 5겹 RMSE 6.317\n2) α = 1.58: 잎 9개, 훈련 RMSE 5.037, 5겹 RMSE 6.461\n2) α = 2.0: 잎 8개, 훈련 RMSE 5.198, 5겹 RMSE 6.784\n2) α = 2.51: 잎 6개, 훈련 RMSE 5.625, 5겹 RMSE 6.567\n2) α = 3.16: 잎 4개, 훈련 RMSE 6.101, 5겹 RMSE 6.726\n2) α = 3.98: 잎 4개, 훈련 RMSE 6.101, 5겹 RMSE 6.881\n2) α = 5.01: 잎 3개, 훈련 RMSE 6.435, 5겹 RMSE 6.759\n2) α = 6.31: 잎 3개, 훈련 RMSE 6.435, 5겹 RMSE 6.764\n2) α = 7.94: 잎 3개, 훈련 RMSE 6.435, 5겹 RMSE 6.764\n2) α = 10.0: 잎 3개, 훈련 RMSE 6.435, 5겹 RMSE 6.843\n2) α = 12.6: 잎 3개, 훈련 RMSE 6.435, 5겹 RMSE 7.585\n2) α = 15.8: 잎 2개, 훈련 RMSE 7.469, 5겹 RMSE 7.885\n2) α = 20.0: 잎 2개, 훈련 RMSE 7.469, 5겹 RMSE 7.948\n2) α = 25.1: 잎 2개, 훈련 RMSE 7.469, 5겹 RMSE 8.395\n2) α = 31.6: 잎 1개, 훈련 RMSE 9.107, 5겹 RMSE 9.164\n2) 5겹이 가장 낮은 α: 0.794\n3) 깊이 1, 잎 최소 10건: 상수 잎 5겹 7.948, 직선 잎 5겹 5.163\n3) 깊이 2, 잎 최소 10건: 상수 잎 5겹 6.672, 직선 잎 5겹 5.318\n3) 깊이 3, 잎 최소 10건: 상수 잎 5겹 6.649, 직선 잎 5겹 5.739\n3) 깊이 4, 잎 최소 10건: 상수 잎 5겹 6.334, 직선 잎 5겹 6.161\n3) 깊이 5, 잎 최소 10건: 상수 잎 5겹 6.123, 직선 잎 5겹 6.313\n3) 깊이 1, 잎 최소 20건: 상수 잎 5겹 7.948, 직선 잎 5겹 5.163\n3) 깊이 2, 잎 최소 20건: 상수 잎 5겹 6.559, 직선 잎 5겹 5.148\n3) 깊이 3, 잎 최소 20건: 상수 잎 5겹 6.512, 직선 잎 5겹 5.312\n3) 깊이 4, 잎 최소 20건: 상수 잎 5겹 6.514, 직선 잎 5겹 5.298\n3) 깊이 5, 잎 최소 20건: 상수 잎 5겹 6.514, 직선 잎 5겹 5.298\n3) 깊이 1, 잎 최소 30건: 상수 잎 5겹 7.948, 직선 잎 5겹 5.163\n3) 깊이 2, 잎 최소 30건: 상수 잎 5겹 6.830, 직선 잎 5겹 5.176\n3) 깊이 3, 잎 최소 30건: 상수 잎 5겹 6.725, 직선 잎 5겹 5.152\n3) 깊이 4, 잎 최소 30건: 상수 잎 5겹 6.725, 직선 잎 5겹 5.152\n3) 깊이 5, 잎 최소 30건: 상수 잎 5겹 6.725, 직선 잎 5겹 5.152\n3) 직선 잎 5겹이 가장 낮은 칸: 깊이 2, 잎 최소 20건\n3) 잎 2: 64건, 절편 15.20, 계수 dist 1.66, hour 0.08, rain -0.79, prep 0.36, riders -0.50, floor 0.01\n3) 잎 3: 28건, 절편 17.01, 계수 dist 2.36, hour -0.11, rain 1.52, prep 0.34, riders -0.80, floor 0.06\n3) 잎 5: 67건, 절편 15.20, 계수 dist 2.27, hour -0.20, rain 0.84, prep 0.30, riders -0.58, floor -0.00\n3) 잎 6: 41건, 절편 4.01, 계수 dist 2.79, hour 0.31, rain 1.55, prep 0.53, riders -0.35, floor -0.16\n4) mtry 1: 5겹 RMSE 5.955(random_state 0), 시드 0~4 의 범위 5.563 ~ 5.955\n4) mtry 2: 5겹 RMSE 5.237(random_state 0), 시드 0~4 의 범위 4.869 ~ 5.307\n4) mtry 3: 5겹 RMSE 4.893(random_state 0), 시드 0~4 의 범위 4.878 ~ 5.081\n4) mtry 4: 5겹 RMSE 4.969(random_state 0), 시드 0~4 의 범위 4.906 ~ 5.000\n4) mtry 5: 5겹 RMSE 5.008(random_state 0), 시드 0~4 의 범위 4.895 ~ 5.024\n4) mtry 6: 5겹 RMSE 4.974(random_state 0), 시드 0~4 의 범위 4.878 ~ 5.050\n4) BaggingRegressor(나무 40그루): 5겹 RMSE 4.939\n4) 랜덤 포레스트 후보(mtry 1~5)에서 5겹이 가장 낮은 mtry: 3\n5) 학습률 0.05, 나무 깊이 1: 5겹이 가장 낮은 M = 250, 5겹 RMSE 4.427\n5) 학습률 0.05, 나무 깊이 2: 5겹이 가장 낮은 M = 250, 5겹 RMSE 3.343\n5) 학습률 0.05, 나무 깊이 3: 5겹이 가장 낮은 M = 250, 5겹 RMSE 3.712\n5) 학습률 0.1, 나무 깊이 1: 5겹이 가장 낮은 M = 250, 5겹 RMSE 3.641\n5) 학습률 0.1, 나무 깊이 2: 5겹이 가장 낮은 M = 154, 5겹 RMSE 3.271\n5) 학습률 0.1, 나무 깊이 3: 5겹이 가장 낮은 M = 126, 5겹 RMSE 3.787\n5) 학습률 0.3, 나무 깊이 1: 5겹이 가장 낮은 M = 168, 5겹 RMSE 3.414\n5) 학습률 0.3, 나무 깊이 2: 5겹이 가장 낮은 M = 51, 5겹 RMSE 3.312\n5) 학습률 0.3, 나무 깊이 3: 5겹이 가장 낮은 M = 46, 5겹 RMSE 3.892\n5) 학습률 1, 나무 깊이 1: 5겹이 가장 낮은 M = 78, 5겹 RMSE 3.433\n5) 학습률 1, 나무 깊이 2: 5겹이 가장 낮은 M = 41, 5겹 RMSE 4.718\n5) 학습률 1, 나무 깊이 3: 5겹이 가장 낮은 M = 7, 5겹 RMSE 5.349\n5) 5겹이 가장 낮은 칸: 학습률 0.1, 나무 깊이 2, M = 154\n5) 직접 짠 boost 와 GradientBoostingRegressor 예측의 최대 차이(큰 시험 자료): 5.0e-14\n6) 평균만: 큰 시험 자료 RMSE 9.180\n6) 직선: 큰 시험 자료 RMSE 5.037\n6) 끝까지 키운 나무: 큰 시험 자료 RMSE 7.008\n6) 깊이 제한: 큰 시험 자료 RMSE 6.156\n6) 가지치기: 큰 시험 자료 RMSE 6.076\n6) 상수 잎 나무: 큰 시험 자료 RMSE 6.299\n6) 모델 트리: 큰 시험 자료 RMSE 4.865\n6) 배깅: 큰 시험 자료 RMSE 4.586\n6) 랜덤 포레스트: 큰 시험 자료 RMSE 4.531\n6) 부스팅: 큰 시험 자료 RMSE 3.128\n6) 끝까지 키운 나무의 큰 시험 RMSE, random_state 0~9 의 범위: 6.935 ~ 7.008\n";
+/*ENGINE_START*/
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function mean(a){return sum(a)/a.length;}
+function sdOf(a){var m=mean(a),v=0,i;for(i=0;i<a.length;i++)v+=(a[i]-m)*(a[i]-m);return Math.sqrt(v/(a.length-1));}
+function sdN(a){var m=mean(a),v=0,i;for(i=0;i<a.length;i++)v+=(a[i]-m)*(a[i]-m);return Math.sqrt(v/a.length);}
+/* 난수 발생기(mulberry32): 시드를 한 번 섞어서 시작하므로 시드가 이웃이어도 서로 닮지 않은 수열이 나옵니다. 0 이상 1 미만 */
+function mix32(a,b){var h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+1,0x85EBCA6B))|0;h^=h>>>16;h=Math.imul(h,0x7FEB352D);h^=h>>>15;h=Math.imul(h,0x846CA68B);h^=h>>>16;return h|0;}
+function lcgF(count,seed){var a=mix32(seed,0),o=[],i,t;for(i=0;i<count;i++){a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;o.push(((t^(t>>>14))>>>0)/4294967296);}return o;}
+function Rng(seed){var a=mix32(seed,0);return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function normals(n,seed){var a=lcgF(2*n,seed),z=[],i;for(i=0;i<n;i++)z.push(Math.sqrt(-2*Math.log(1-a[i]))*Math.cos(2*Math.PI*a[n+i]));return z;}
+function round1(v){return parseFloat(pf(v,1));}
+function rmse(y,p){var s=0,i;for(i=0;i<y.length;i++)s+=(y[i]-p[i])*(y[i]-p[i]);return Math.sqrt(s/y.length);}
+function pick(arr,idx){return idx.map(function(i){return arr[i];});}
+function zeros(n){var a=[],i;for(i=0;i<n;i++)a.push(0);return a;}
+/* ── 자료를 만든 규칙(교재 장치): 여섯 개 열과 배달 시간 ── */
+var NF=6,SIGN=2.5,NTR=200,NTE=2000,SEED_X=19000,SEED_N=19500,SEED_XT=29000,SEED_NT=29500;
+var FN=['거리','시각','강수','조리','라이더','층'];
+function makeX(n,base){var u=[],k,i,X=[];for(k=0;k<NF;k++)u.push(lcgF(n,base+1009*k));
+  for(i=0;i<n;i++)X.push([0.5*(1+Math.floor(20*u[0][i])),10+Math.floor(12*u[1][i]),0.5*Math.max(0,Math.floor(18*u[2][i])-5),5+Math.floor(20*u[3][i]),3+Math.floor(10*u[4][i]),1+Math.floor(20*u[5][i])]);return X;}
+function trueF(r){var f=8+1.8*r[0]+0.35*r[3];if(r[1]===12||r[1]===13||r[1]===18||r[1]===19)f+=7;if(r[2]>=3)f+=4+0.8*r[0];if(r[4]<=5)f+=5;return f;}
+function makeY(X,seed){var z=normals(X.length,seed);return X.map(function(r,i){return round1(trueF(r)+SIGN*z[i]);});}
+var FOLDK=5;
+function foldsOf(n){var o=[],f,j;for(f=0;f<FOLDK;f++){var tr=[],va=[];for(j=0;j<n;j++)(j%FOLDK===f?va:tr).push(j);o.push({tr:tr,va:va});}return o;}
+/* ── 회귀 나무(CART): 제곱오차합(SSE)이 가장 많이 줄어드는 열·경계를 전수 탐색 ── */
+function presort(X){var p=X[0].length,L=[],f,i;for(f=0;f<p;f++){var a=[];for(i=0;i<X.length;i++)a.push(i);a.sort(function(i,j){return X[i][f]-X[j][f]||i-j;});L.push(a);}return L;}
+function buildTree(X,y,w,opt,pre){var p=X[0].length,maxD=opt.maxDepth===undefined?1e9:opt.maxDepth,minL=opt.minLeaf||1,mtry=opt.mtry||0,rng=opt.rng||null,i,f;
+  var lists;
+  if(pre&&!w)lists=pre;else{var base=pre||presort(X);lists=base.map(function(a){return w?a.filter(function(i){return w[i]>0;}):a;});}
+  var T={feat:[],thr:[],left:[],right:[],val:[],cnt:[],sse:[],dep:[],gain:[]};
+  function node(L,depth){var a0=L[0],m=a0.length,W=0,S=0,k,id=T.feat.length;
+    for(k=0;k<m;k++){var q=a0[k],wq=w?w[q]:1;W+=wq;S+=wq*y[q];}
+    var mu=S/W,sse=0;for(k=0;k<m;k++){var q2=a0[k],d=y[q2]-mu;sse+=(w?w[q2]:1)*d*d;}
+    T.feat.push(-1);T.thr.push(0);T.left.push(-1);T.right.push(-1);T.val.push(mu);T.cnt.push(W);T.sse.push(sse);T.dep.push(depth);T.gain.push(0);
+    if(depth>=maxD||m<2*minL||m<2||sse/W<=2.220446049250313e-16)return id;
+    var order=[];for(f=0;f<p;f++)order.push(f);
+    if(mtry&&mtry<p){for(f=p-1;f>0;f--){var j=Math.floor(rng()*(f+1)),t=order[f];order[f]=order[j];order[j]=t;}}
+    var best=-1,bThr=0,bProxy=-1e300,seen=0,base0=S*S/W;
+    for(var oi=0;oi<p;oi++){f=order[oi];var a=L[f];if(X[a[0]][f]===X[a[m-1]][f])continue;
+      if(mtry&&mtry<p&&seen>=mtry)break;seen++;
+      var nl=0,sl=0;
+      for(k=0;k<m-1;k++){var q3=a[k],w3=w?w[q3]:1;nl+=w3;sl+=w3*y[q3];
+        var v1=X[q3][f],v2=X[a[k+1]][f];if(v1===v2)continue;
+        if(k+1<minL||m-k-1<minL)continue;
+        var pr=sl*sl/nl+(S-sl)*(S-sl)/(W-nl);
+        if(pr>bProxy){bProxy=pr;best=f;bThr=(v1+v2)/2;}}}
+    if(best<0)return id;
+    T.feat[id]=best;T.thr[id]=bThr;T.gain[id]=bProxy-base0;
+    var LL=[],RR=[];for(f=0;f<p;f++){var l=[],r=[],a2=L[f];for(k=0;k<a2.length;k++){(X[a2[k]][best]<=bThr?l:r).push(a2[k]);}LL.push(l);RR.push(r);}
+    T.left[id]=node(LL,depth+1);T.right[id]=node(RR,depth+1);return id;}
+  node(lists,0);return T;}
+function leafOf(T,x,mask){var i=0;while(T.feat[i]>=0&&!(mask&&mask[i]))i=x[T.feat[i]]<=T.thr[i]?T.left[i]:T.right[i];return i;}
+function predTree(T,Xs,mask){return Xs.map(function(x){return T.val[leafOf(T,x,mask)];});}
+function nLeaves(T,mask){var c=0,i;for(i=0;i<T.feat.length;i++)if(isLeafNode(T,i,mask)&&reach(T,i,mask))c++;return c;}
+function isLeafNode(T,i,mask){return T.feat[i]<0||(mask&&mask[i]===1);}
+function reach(T,i,mask){if(!mask)return true;var par=T.par||(T.par=parents(T)),c=i;while(par[c]>=0){c=par[c];if(mask[c]===1)return false;}return true;}
+function parents(T){var par=zeros(T.feat.length).map(function(){return -1;}),i;for(i=0;i<T.feat.length;i++)if(T.feat[i]>=0){par[T.left[i]]=i;par[T.right[i]]=i;}return par;}
+/* ── 비용-복잡도 가지치기: 접었을 때 SSE 증가분÷(없어지는 잎 수)가 가장 작은 가지부터 접는다(ccp_alpha 와 같은 단위: SSE÷훈련 건수) ── */
+function prunePath(T,N){var n=T.feat.length,par=parents(T),r=T.sse.map(function(s){return s/N;}),rb=zeros(n),nl=zeros(n),i,steps=[];
+  for(i=n-1;i>=0;i--){if(T.feat[i]<0){rb[i]=r[i];nl[i]=1;}else{rb[i]=rb[T.left[i]]+rb[T.right[i]];nl[i]=nl[T.left[i]]+nl[T.right[i]];}}
+  var isInt=T.feat.map(function(f){return f>=0;});
+  while(isInt[0]){var ba=1e300,bi=-1;for(i=0;i<n;i++){if(!isInt[i])continue;var g=(r[i]-rb[i])/(nl[i]-1);if(g<ba){ba=g;bi=i;}}
+    var st=[T.left[bi],T.right[bi]];while(st.length){var c=st.pop();if(T.feat[c]>=0)st.push(T.left[c],T.right[c]);isInt[c]=false;}
+    isInt[bi]=false;
+    var nprune=nl[bi]-1,rdiff=r[bi]-rb[bi];nl[bi]=1;rb[bi]=r[bi];var q=par[bi];while(q>=0){nl[q]-=nprune;rb[q]+=rdiff;q=par[q];}
+    steps.push({alpha:ba,node:bi,leaves:nl[0]});}
+  return steps;}
+/* 접을 가지의 표시(mask)를 만든다: alpha 이하의 약한 고리를 순서대로 접는다(sklearn 과 같은 규칙) */
+function pruneMask(T,steps,alpha){var m=zeros(T.feat.length),k;for(k=0;k<steps.length;k++){if(steps[k].alpha>alpha)break;m[steps[k].node]=1;}return m;}
+/* ── 최소제곱(하우스홀더 QR) ── */
+function lstsq(A,y){var m=A.length,n=A[0].length,R=A.map(function(r){return r.slice();}),b=y.slice(),w=zeros(n),piv=[],r=0,j,i,c;
+  var cn=[];for(j=0;j<n;j++){var s0=0;for(i=0;i<m;i++)s0+=A[i][j]*A[i][j];cn.push(Math.sqrt(s0));}
+  for(j=0;j<n&&r<m;j++){var nm=0;for(i=r;i<m;i++)nm+=R[i][j]*R[i][j];nm=Math.sqrt(nm);
+    if(nm<=1e-9*cn[j])continue;
+    var al=R[r][j]>0?-nm:nm,v=[],vn=0;for(i=r;i<m;i++){var t=R[i][j]-(i===r?al:0);v.push(t);vn+=t*t;}
+    for(c=j;c<n;c++){var d=0;for(i=r;i<m;i++)d+=v[i-r]*R[i][c];d=2*d/vn;for(i=r;i<m;i++)R[i][c]-=d*v[i-r];}
+    var d2=0;for(i=r;i<m;i++)d2+=v[i-r]*b[i];d2=2*d2/vn;for(i=r;i<m;i++)b[i]-=d2*v[i-r];
+    piv.push([r,j]);r++;}
+  for(i=piv.length-1;i>=0;i--){var rr=piv[i][0],cc=piv[i][1],s=b[rr],k;for(k=i+1;k<piv.length;k++)s-=R[rr][piv[k][1]]*w[piv[k][1]];w[cc]=s/R[rr][cc];}
+  w.rank=piv.length;return w;}
+/* ── 모델 트리: 같은 나무에서 잎마다 여섯 개 열의 직선(최소제곱)을 맞춘다 ── */
+function modelTree(X,y,opt){var T=buildTree(X,y,null,opt),leaves={},cols=opt.cols||[0,1,2,3,4,5];
+  X.forEach(function(x,i){var l=leafOf(T,x);(leaves[l]=leaves[l]||[]).push(i);});
+  var W={};Object.keys(leaves).forEach(function(l){var idx=leaves[l];W[l]=lstsq(idx.map(function(i){return [1].concat(cols.map(function(k){return X[i][k];}));}),idx.map(function(i){return y[i];}));});
+  function pred(Xs){return Xs.map(function(x){var w=W[leafOf(T,x)],s=w[0],k;for(k=0;k<cols.length;k++)s+=w[k+1]*x[cols[k]];return s;});}
+  pred.T=T;pred.W=W;pred.leaves=leaves;pred.cols=cols;return pred;}
+/* ── 배깅·랜덤 포레스트: 부트스트랩 표본(복원추출)마다 나무 한 그루, 예측은 평균. mtry 가 있으면 분할마다 열을 무작위로 mtry 개만 본다 ── */
+function bootW(n,seed){var u=lcgF(n,seed),w=zeros(n),i;for(i=0;i<n;i++)w[Math.floor(u[i]*n)]++;return w;}
+function forestFit(X,y,B,mtry,seed,pre){var trees=[],b;for(b=0;b<B;b++){var w=bootW(X.length,seed+b);trees.push(buildTree(X,y,w,{mtry:mtry,rng:Rng(seed+500000+b)},pre));}return trees;}
+function treePreds(trees,Xs){return trees.map(function(t){return predTree(t,Xs);});}
+/* ── 부스팅: 평균에서 시작해 잔차를 얕은 나무로 맞추고 학습률 nu 만큼만 더하는 일을 M번 ── */
+function gbFit(X,y,M,nu,depth,pre){var F=zeros(X.length).map(function(){return mean(y);}),f0=mean(y),trees=[],m,i;var pr=pre||presort(X);
+  for(m=0;m<M;m++){var res=y.map(function(v,i){return v-F[i];}),t=buildTree(X,res,null,{maxDepth:depth},pr);trees.push(t);var pv=predTree(t,X);for(i=0;i<X.length;i++)F[i]+=nu*pv[i];}
+  return {f0:f0,nu:nu,trees:trees};}
+function gbStaged(g,Xs){var F=zeros(Xs.length).map(function(){return g.f0;}),out=[F.slice()],m,i;for(m=0;m<g.trees.length;m++){var pv=predTree(g.trees[m],Xs);for(i=0;i<Xs.length;i++)F[i]+=g.nu*pv[i];out.push(F.slice());}return out;}
+/* ── 4 가지 공통 도우미: 5겹 RMSE(조마다 검증 건수를 모두 모아 평균한 뒤 제곱근) ── */
+function cvPool(fitPred,X,y){var Fs=foldsOf(X.length),se=0;Fs.forEach(function(f){var p=fitPred(pick(X,f.tr),pick(y,f.tr),pick(X,f.va));f.va.forEach(function(j,k){se+=(y[j]-p[k])*(y[j]-p[k]);});});return Math.sqrt(se/X.length);}
+/* 가지치기 격자: 0, 그리고 한 자리 십분의 일 단위 로그 눈금(0.001 부터 31.6 까지) */
+var ALP=(function(){var o=[0],m=[1,1.26,1.58,2,2.51,3.16,3.98,5.01,6.31,7.94],e,k;for(e=-3;e<=1;e++)for(k=0;k<10;k++){var v=parseFloat((m[k]*Math.pow(10,e)).toPrecision(3));if(v<=31.7)o.push(v);}return o;})();
+/*ENGINE_END*/
+/* ── 화면 도우미 ── */
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function f(v,d){return pf(v,d===undefined?2:d);}
+function f3(v){return pf(v,3);}
+function mn(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):s;}
+function sg(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):'+'+s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+/* 숫자 뒤 조사: 숫자를 읽을 때 받침이 있는 끝자리(0·1·3·6·7·8)와 없는 끝자리(2·4·5·9)에 따라 고른다 */
+function jo(s,k){var m=String(s).match(/(\d)(?!.*\d)/);if(!m)return '';var d=m[1],b='013678'.indexOf(d)>=0;
+  if(k==='ro')return (b&&'036'.indexOf(d)>=0)?'으로':'로';var t={wa:['과','와'],eun:['은','는'],i:['이','가'],eul:['을','를']};return t[k][b?0:1];}
+function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.length;i++){var el=e.item(i),k=el.getAttribute('data-j');el.textContent=k?v+' '+jo(v,k):v;}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr){H(id,list.map(function(m){return '<button class="fb'+(String(m[0])===String(cur)?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fn(b);});}
+function tk(v){return String(+v.toFixed(4));}
+function dl(name,parts,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:type||'text/csv'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){return '<td'+(i===0?' class="l"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function niceTicks(lo,hi,target){var span=hi-lo,e=Math.pow(10,Math.floor(Math.log(span/target)/Math.LN10)),st=[1,2,2.5,5,10],i,step=e*10;
+  for(i=0;i<st.length;i++){if(span/(st[i]*e)<=target){step=st[i]*e;break;}}
+  var t=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)t.push(Math.round(v/step*1e6)/1e6*step);return {ticks:t,step:step};}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),
+  bad:css('--bad'),code:css('--code'),card:css('--card'),gA:css('--gA'),gB:css('--gB'),gC:css('--gC'),gD:css('--gD'),grand:css('--grand')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function ltxt(ctx,s,x,y,col,al,font,bg){ctx.font=font||'12px sans-serif';ctx.textAlign=al||'left';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function rot(ctx,s,x,y,col){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);txt(ctx,s,0,0,col,'center');ctx.restore();}
+function dotAt(ctx,x,y,rad,col,al){ctx.globalAlpha=al===undefined?1:al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.globalAlpha=1;}
+function frame(ctx,c0,r,xr,yr,xt,yt,xl,yl,xlab){
+  var X=function(v){return r.x+(v-xr[0])/(xr[1]-xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;};
+  yt.forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  xt.forEach(function(v){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,xlab?xlab(v):tk(v),X(v),r.y+r.h+17,c0.soft,'center');});
+  yt.forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,tk(v),r.x-7,Y(v)+4,c0.soft,'right');});
+  if(xl)txt(ctx,xl,r.x+r.w/2,r.y+r.h+34,c0.soft,'center');
+  if(yl)rot(ctx,yl,12,r.y+r.h/2,c0.soft);
+  return {X:X,Y:Y};}
+function plotBase(cv,h,xr,yr,xt,yt,xl,yl,xlab,px){var s=setup(cv,h);if(!s)return null;var c0=C(),x0=px||54,r={x:x0,y:14,w:s.w-x0-20,h:h-62};
+  return {ctx:s.x,c0:c0,r:r,g:frame(s.x,c0,r,xr,yr,xt,yt,xl,yl,xlab),w:s.w,h:h};}
+function clipPlot(P){P.ctx.save();P.ctx.beginPath();P.ctx.rect(P.r.x,P.r.y,P.r.w,P.r.h);P.ctx.clip();}
+function jitter(i){var h=Math.sin(i*12.9898+78.233)*43758.5453;return h-Math.floor(h);}
+
+
+
+
+
+function mkChart(cv,h,o){var s=setup(cv,h);if(!s)return null;var c0=C(),x0=o.px||54,r={x:x0,y:14,w:s.w-x0-18,h:h-(o.xl?58:44)},ctx=s.x;
+  var X=function(v){return r.x+(v-o.xr[0])/(o.xr[1]-o.xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.yr[0])/(o.yr[1]-o.yr[0])*r.h;};
+  (o.yt||[]).forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  (o.xt||[]).forEach(function(v,i){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,o.xlab?o.xlab[i]:tk(v),X(v),r.y+r.h+17,c0.soft,'center','12px sans-serif');});
+  (o.yt||[]).forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,o.yfmt?o.yfmt(v):tk(v),r.x-7,Y(v)+4,c0.soft,'right','12px sans-serif');});
+  if(o.xl)txt(ctx,o.xl,r.x+r.w/2,r.y+r.h+36,c0.soft,'center','12px sans-serif');
+  if(o.yl)rot(ctx,o.yl,13,r.y+r.h/2,c0.soft);
+  return {ctx:ctx,c0:c0,r:r,X:X,Y:Y,w:s.w,h:h};}
+function clipTo(P){P.ctx.save();P.ctx.beginPath();P.ctx.rect(P.r.x,P.r.y-2,P.r.w,P.r.h+4);P.ctx.clip();}
+function polyline(P,xs,ys,col,w,dash){var ctx=P.ctx,i,on=false;ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||2;ctx.setLineDash(dash||[]);
+  for(i=0;i<xs.length;i++){if(ys[i]===null||ys[i]===undefined){on=false;continue;}var px=P.X(xs[i]),py=P.Y(ys[i]);if(!on){ctx.moveTo(px,py);on=true;}else ctx.lineTo(px,py);}
+  ctx.stroke();ctx.setLineDash([]);}
+function legendRow(id,items){H(id,'<div class="legend">'+items.map(function(l){return '<span><span class="dot" style="background:'+l[0]+'"></span>'+l[1]+'</span>';}).join('')+'</div>');}
+
+/*UI_START*/
+/* ═══════════ 이 편의 값 ═══════════ */
+var X0=makeX(NTR,SEED_X),Y0=makeY(X0,SEED_N),XT=makeX(NTE,SEED_XT),YT=makeY(XT,SEED_NT),FT=XT.map(trueF);
+var PRE0=presort(X0);
+var YL=Math.floor(Math.min.apply(null,Y0))-1,YH=Math.ceil(Math.max.apply(null,Y0))+1;
+var MEMO={};function memo(k,fn){if(!(k in MEMO))MEMO[k]=fn();return MEMO[k];}
+var S={f1:0,k1:null,d1:4,a2:0,d3:2,m3:20,t3:'lin',B4:40,mt4:5,m5:0,nu5:0.1,d5:2};
+var V={};
+function josaFix(s){var M={'으로':'ro','로':'ro','가':'i','이':'i','은':'eun','는':'eun','를':'eul','을':'eul','와':'wa','과':'wa'};
+  return String(s).replace(/(\d)((?:<\/[a-z]+>)*) (으로|로|가|이|은|는|를|을|라|와|과)(?=[\s,.)<]|$)/g,function(m,d,tg,p){if(p==='라')return d+tg+' '+('013678'.indexOf(d)>=0?'이라':'라');return d+tg+' '+jo(d,M[p]);});}
+var _H=H;H=function(id,s){return _H(id,josaFix(s));};
+function range(a,b){var o=[],i;for(i=a;i<=b;i++)o.push(i);return o;}
+function argmin(a){var b=0,i;for(i=1;i<a.length;i++)if(a[i]<a[b]-1e-12)b=i;return b;}
+function argmax(a){var b=0,i;for(i=1;i<a.length;i++)if(a[i]>a[b]+1e-12)b=i;return b;}
+function sseOf(a){var m=mean(a),s=0,i;for(i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return s;}
+function avgRows(P){var n=P[0].length,B=P.length,o=zeros(n),b,k;for(b=0;b<B;b++)for(k=0;k<n;k++)o[k]+=P[b][k];for(k=0;k<n;k++)o[k]/=B;return o;}
+function cond(f,t,le){return FN[f]+(le?' ≤ ':' > ')+tk(t);}
+function csvText(){return 'id,dist,hour,rain,prep,riders,floor,y\n'+X0.map(function(r,i){return (i+1)+','+pf(r[0],1)+','+r[1]+','+pf(r[2],1)+','+r[3]+','+r[4]+','+r[5]+','+pf(Y0[i],1)+'\n';}).join('');}
+function f1(v){return pf(v,1);}
+function f2(v){return pf(v,2);}
+function pct(v){return pf(100*v,0);}
+function linFit(X,y){var w=lstsq(X.map(function(r){return [1].concat(r);}),y);var p=function(q){return q.map(function(x){var s=w[0],k;for(k=0;k<NF;k++)s+=w[k+1]*x[k];return s;});};p.w=w;return p;}
+function meanFit(X,y){var m=mean(y);return function(q){return q.map(function(){return m;});};}
+function legendRow(id,items){H(id,'<div class="legend">'+items.map(function(l){return '<span><span class="dot" style="background:'+l[0]+'"></span>'+l[1]+'</span>';}).join('')+'</div>');}
+function later(fn){setTimeout(fn,0);}
+function treeLines(T,mask){var out=[];function go(i,ind,pre){if(isLeafNode(T,i,mask)){out.push(ind+pre+'→ 예측 '+pf(T.val[i],1)+'분 (n='+T.cnt[i]+')');return;}
+  out.push(ind+pre+cond(T.feat[i],T.thr[i],true)+' ?   (n='+T.cnt[i]+')');go(T.left[i],ind+'    ','예: ');go(T.right[i],ind+'    ','아니오: ');}
+  go(0,'','');return out.join('\n');}
+function leafPaths(T){var o={};function go(i,cs){if(T.feat[i]<0){o[i]=cs;return;}go(T.left[i],cs.concat([cond(T.feat[i],T.thr[i],true)]));go(T.right[i],cs.concat([cond(T.feat[i],T.thr[i],false)]));}go(0,[]);return o;}
+/* ═══════════ 기준선·공통 계산 ═══════════ */
+function baseCv(){return memo('base',function(){var L=linFit(X0,Y0);return {mean:{tr:sdN(Y0),cv:cvPool(function(a,b,q){return meanFit(a,b)(q);},X0,Y0)},
+  lin:{tr:rmse(Y0,L(X0)),cv:cvPool(function(a,b,q){return linFit(a,b)(q);},X0,Y0),res:Y0.map(function(v,i){return v-L(X0)[i];})}};});}
+function full0(){return memo('full0',function(){var T=buildTree(X0,Y0,null,{},PRE0);return {T:T,st:prunePath(T,NTR)};});}
+function depthTab(){return memo('dt',function(){var T0=full0().T,maxd=Math.max.apply(null,T0.dep),o=[],d;
+  for(d=0;d<=maxd;d++){(function(d){var t=buildTree(X0,Y0,null,{maxDepth:d},PRE0);o.push({d:d,T:t,leaves:nLeaves(t),tr:rmse(Y0,predTree(t,X0)),cv:cvPool(function(a,b,q){return predTree(buildTree(a,b,null,{maxDepth:d}),q);},X0,Y0)});})(d);}return o;});}
+function selDepth(){var t=depthTab(),b=1,i;for(i=2;i<t.length;i++)if(t[i].cv<t[b].cv-1e-12)b=i;return b;}
+function foldTrees(){return memo('ft',function(){return foldsOf(NTR).map(function(f){var A=pick(X0,f.tr),B=pick(Y0,f.tr),T=buildTree(A,B,null,{});return {T:T,st:prunePath(T,A.length),va:f.va,Q:pick(X0,f.va)};});});}
+function alphaTab(){return memo('at',function(){var F=full0(),FT_=foldTrees();return ALP.map(function(a){var m=pruneMask(F.T,F.st,a),se=0;
+  FT_.forEach(function(f){var p=predTree(f.T,f.Q,pruneMask(f.T,f.st,a));f.va.forEach(function(j,k){se+=(Y0[j]-p[k])*(Y0[j]-p[k]);});});
+  return {a:a,leaves:nLeaves(F.T,m),tr:rmse(Y0,predTree(F.T,X0,m)),cv:Math.sqrt(se/NTR)};});});}
+function selAlpha(){var t=alphaTab();return argmin(t.map(function(r){return r.cv;}));}
+/* 모델 트리 격자: 깊이 1~5 × 최소 잎 건수 10·20·30, 상수 잎과 직선 잎 */
+var MLS=[10,20,30];
+function mtCell(d,ml){return memo('mt'+d+'_'+ml,function(){var c=buildTree(X0,Y0,null,{maxDepth:d,minLeaf:ml},PRE0),m=modelTree(X0,Y0,{maxDepth:d,minLeaf:ml}),m1=modelTree(X0,Y0,{maxDepth:d,minLeaf:ml,cols:[0]});
+  return {T:c,m:m,leaves:nLeaves(c),cSse:sseOf0(c),cTr:rmse(Y0,predTree(c,X0)),lTr:rmse(Y0,m(X0)),l1Tr:rmse(Y0,m1(X0)),
+    cCv:cvPool(function(a,b,q){return predTree(buildTree(a,b,null,{maxDepth:d,minLeaf:ml}),q);},X0,Y0),
+    lCv:cvPool(function(a,b,q){return modelTree(a,b,{maxDepth:d,minLeaf:ml})(q);},X0,Y0)};});}
+function sseOf0(T){var s=0,i;for(i=0;i<T.feat.length;i++)if(T.feat[i]<0)s+=T.sse[i];return s;}
+function selModel(){var best=null,ml,d;MLS.forEach(function(m){range(1,5).forEach(function(dd){var c=mtCell(dd,m);if(best===null||c.lCv<best.cv-1e-12)best={d:dd,ml:m,cv:c.lCv};});});return best;}
+/* 숲: 열 mtry 개만 보는 포레스트의 5겹 RMSE(그루 수 1~60). mtry = 6 은 열을 모두 보는 배깅 */
+var NB=60;
+function forest5(){return memo('f5',function(){var o=[],mt;
+  for(mt=1;mt<=6;mt++){var se=zeros(NB+1),sing=zeros(NB);
+    foldsOf(NTR).forEach(function(f,fi){var A=pick(X0,f.tr),B=pick(Y0,f.tr),Q=pick(X0,f.va),yq=pick(Y0,f.va),tr=forestFit(A,B,NB,mt,2000+100*fi),P=treePreds(tr,Q),run=zeros(Q.length),b,k;
+      for(b=0;b<NB;b++){for(k=0;k<Q.length;k++){run[k]+=P[b][k];var e1=yq[k]-run[k]/(b+1),e2=yq[k]-P[b][k];se[b+1]+=e1*e1;sing[b]+=e2*e2;}}});
+    o.push({mt:mt,cv:se.map(function(s){return Math.sqrt(s/NTR);}),sing:sing.map(function(s){return Math.sqrt(s/NTR);})});}
+  return o;});}
+function selForest(){var F=forest5(),b=0,i;for(i=1;i<5;i++)if(F[i].cv[40]<F[b].cv[40]-1e-12)b=i;return F[b].mt;}
+/* 부스팅: 학습률 × 깊이 × 단계 수 0~250 */
+var NUS=[0.05,0.1,0.3,1],DS5=[1,2,3],MM=250;
+function gbCv(nu,d){return memo('g'+nu+'_'+d,function(){var se=zeros(MM+1);
+  foldsOf(NTR).forEach(function(f){var A=pick(X0,f.tr),B=pick(Y0,f.tr),Q=pick(X0,f.va),yq=pick(Y0,f.va),g=gbFit(A,B,MM,nu,d),st=gbStaged(g,Q);
+    st.forEach(function(p,m){var k;for(k=0;k<Q.length;k++)se[m]+=(yq[k]-p[k])*(yq[k]-p[k]);});});
+  var g2=gbFit(X0,Y0,MM,nu,d,PRE0),st2=gbStaged(g2,X0);
+  return {cv:se.map(function(s){return Math.sqrt(s/NTR);}),tr:st2.map(function(p){return rmse(Y0,p);}),g:g2,st:st2};});}
+function gbGrid(){return memo('gg',function(){var o=[];NUS.forEach(function(nu){DS5.forEach(function(d){var c=gbCv(nu,d),m=argmin(c.cv);o.push({nu:nu,d:d,m:m,cv:c.cv[m],last:c.cv[MM]});});});return o;});}
+function selGB(){var g=gbGrid(),b=argmin(g.map(function(r){return r.cv;}));return g[b];}
+/* ═══════════ §1 ═══════════ */
+function cands(f){return memo('c'+f,function(){var vals=[],seen={},sse0=sseOf(Y0),o=[],k;X0.forEach(function(r){if(!seen[r[f]]){seen[r[f]]=1;vals.push(r[f]);}});vals.sort(function(a,b){return a-b;});
+  for(k=0;k<vals.length-1;k++){var t=(vals[k]+vals[k+1])/2,L=[],R=[];X0.forEach(function(r,i){(r[f]<=t?L:R).push(Y0[i]);});
+    var sl=sseOf(L),sr=sseOf(R);o.push({t:t,nl:L.length,nr:R.length,ml:mean(L),mr:mean(R),sl:sl,sr:sr,gain:sse0-sl-sr});}
+  return {c:o,vals:vals,sse0:sse0};});}
+function bestIdx(f){var c=cands(f).c,b=0,i;for(i=1;i<c.length;i++)if(c[i].gain>c[b].gain+1e-12)b=i;return b;}
+function hourBars(){var res=baseCv().lin.res,o=[];range(10,21).forEach(function(h){var r=[];X0.forEach(function(x,i){if(x[1]===h)r.push(res[i]);});o.push({h:h,n:r.length,m:r.length?mean(r):0});});return o;}
+function drawHour(){var hb=hourBars(),c0=C(),mx=0;hb.forEach(function(q){if(Math.abs(q.m)>mx)mx=Math.abs(q.m);});mx=Math.ceil(mx+0.5);
+  var P=mkChart($('cv1h'),200,{xr:[9.4,21.6],yr:[-mx,mx],xt:range(10,21),yt:niceTicks(-mx,mx,4).ticks,xl:'주문 시각 (시)',yl:'직선 잔차의 평균 (분)'});
+  if(P){var ctx=P.ctx;line(ctx,P.r.x,P.Y(0),P.r.x+P.r.w,P.Y(0),c0.soft,1.2);hb.forEach(function(q){var x0=P.X(q.h-0.34),x1=P.X(q.h+0.34),y0=P.Y(0),y1=P.Y(q.m);ctx.fillStyle=q.m>=0?c0.warn:c0.acc;ctx.globalAlpha=0.85;ctx.fillRect(x0,Math.min(y0,y1),x1-x0,Math.abs(y1-y0));ctx.globalAlpha=1;});}
+  var top=hb.slice().sort(function(a,b){return b.m-a.m;}).slice(0,4).map(function(q){return q.h;}).sort(function(a,b){return a-b;}),B=baseCv();
+  V.hTop=top.join('·');V.hTopM=hb.filter(function(q){return top.indexOf(q.h)>=0;}).map(function(q){return sg(q.m,1);}).join('·');
+  V.linTr=f3(B.lin.tr);V.linCv=f3(B.lin.cv);V.meanCv=f3(B.mean.cv);V.meanTr=f3(B.mean.tr);
+  var rest=hb.filter(function(q){return top.indexOf(q.h)<0;}).map(function(q){return q.m;});V.hRestMax=f1(Math.max.apply(null,rest.map(Math.abs)));
+  H('ro1h','시각별로 나눈 잔차 평균은 <b>'+V.hTop+'시</b>에서 각각 <b>'+V.hTopM+'분</b>으로 크게 위쪽이고, 나머지 여덟 시각은 어느 쪽으로든 절댓값이 <b>'+V.hRestMax+'분</b> 이하입니다. 직선은 이 네 시각의 한꺼번에 오르는 계단을 따라가지 못한 채 지나갑니다.');}
+function draw1a(){var f=S.f1,CD=cands(f),c=CD.c;if(S.k1===null||S.k1>=c.length)S.k1=bestIdx(f);var k=S.k1,q=c[k],c0=C(),vals=CD.vals;
+  var sl=$('sK1');sl.min=1;sl.max=c.length;sl.value=k+1;T('oK1',(k+1)+' / '+c.length);
+  btns('md1f',FN.map(function(n,i){return [i,n];}),f,'f');
+  var gap=vals.length>1?(vals[vals.length-1]-vals[0])/(vals.length-1):1,xr=[vals[0]-gap,vals[vals.length-1]+gap],
+    P=mkChart($('cv1a'),260,{xr:xr,yr:[YL,YH],xt:vals.length>14?niceTicks(vals[0],vals[vals.length-1],8).ticks:vals,yt:niceTicks(YL,YH,5).ticks,xl:FN[f]+(f===0?' (km)':f===1?' (시)':f===2?' (mm)':f===3?' (분)':f===4?' (명)':' (층)'),yl:'배달 시간 y (분)'});
+  if(P){var ctx=P.ctx;clipTo(P);X0.forEach(function(r,i){var jx=(jitter(i)-0.5)*gap*0.6;dotAt(ctx,P.X(r[f]+jx),P.Y(Y0[i]),3.2,r[f]<=q.t?c0.gA:c0.gB,0.7);});
+    line(ctx,P.X(xr[0]),P.Y(q.ml),P.X(q.t),P.Y(q.ml),c0.gA,3);line(ctx,P.X(q.t),P.Y(q.mr),P.X(xr[1]),P.Y(q.mr),c0.gB,3);
+    line(ctx,P.X(q.t),P.r.y+14,P.X(q.t),P.r.y+P.r.h,c0.ink,1.4,[5,4]);ctx.restore();
+    ltxt(ctx,'경계 '+tk(q.t),P.X(q.t),P.r.y+10,c0.ink,'center','12px sans-serif',c0.card);}
+  var P2=mkChart($('cv1b'),170,{xr:xr,yr:[0,Math.ceil(Math.max.apply(null,c.map(function(z){return z.gain;}))*1.25/500)*500||500],xt:vals.length>14?niceTicks(vals[0],vals[vals.length-1],8).ticks:vals,yt:niceTicks(0,Math.ceil(Math.max.apply(null,c.map(function(z){return z.gain;}))*1.25/500)*500||500,4).ticks,xl:'후보 경계의 위치 ('+FN[f]+')',yl:'SSE 감소량',px:60});
+  if(P2){var c2=P2.ctx,b=bestIdx(f);c.forEach(function(z,i){var x=P2.X(z.t),y=P2.Y(z.gain);line(c2,x,P2.Y(0),x,y,i===k?c0.warn:c0.acc,i===k?4:2.4);dotAt(c2,x,y,i===k?5:3.4,i===k?c0.warn:c0.acc);});
+    ltxt(c2,'이 열의 최선',P2.X(c[b].t),P2.Y(c[b].gain)-8,c0.good,'center','12px sans-serif',c0.card);}
+  var b2=bestIdx(f);
+  H('ro1','<b>'+cond(f,q.t,true)+'</b> 로 나누면 왼쪽 칸 <b>'+q.nl+'건</b>(평균 '+f1(q.ml)+'분, SSE '+f1(q.sl)+')과 오른쪽 칸 <b>'+q.nr+'건</b>(평균 '+f1(q.mr)+'분, SSE '+f1(q.sr)+')이 됩니다. 나누기 전 SSE '+f1(CD.sse0)+' 에서 두 칸의 SSE 합 '+f1(q.sl+q.sr)+' 을 뺀 <b>SSE 감소량은 '+f1(q.gain)+'</b> 입니다. '+(k===b2?'이 열에서 가장 큰 감소량입니다.':'이 열의 최선 경계는 <b>'+tk(c[b2].t)+'</b> 로 감소량이 '+f1(c[b2].gain)+' 입니다.'));
+  var rows=range(0,NF-1).map(function(ff){var cc=cands(ff),bb=bestIdx(ff);return {c:[FN[ff],String(cc.c.length),tk(cc.c[bb].t),f1(cc.c[bb].gain),pct(cc.c[bb].gain/cc.sse0)+'%'],cls:ff===f?'hi':undefined};});
+  H('tb1',tbl(['열','후보 경계 수','최선 경계','최선 경계의 SSE 감소량','나누기 전 SSE 의 몇 %'],rows));}
+function bestCol(){var g=range(0,NF-1).map(function(f){return cands(f).c[bestIdx(f)].gain;});return argmax(g);}
+function draw1c(){var D=depthTab(),d=S.d1,c0=C(),dm=D.length-1;T('oD1','깊이 '+d);
+  var P=mkChart($('cv1c'),230,{xr:[-0.4,dm+0.4],yr:[0,Math.ceil(Math.max(D[0].cv,D[0].tr))+1],xt:range(0,dm),yt:niceTicks(0,Math.ceil(D[0].cv)+1,5).ticks,xl:'깊이 상한(나무를 키우는 층 수)',yl:'RMSE (분)'});
+  if(P){var ctx=P.ctx;polyline(P,range(0,dm),D.map(function(r){return r.tr;}),c0.acc,2.4);polyline(P,range(0,dm),D.map(function(r){return r.cv;}),c0.warn,2.4);
+    var sd=selDepth();line(ctx,P.X(d),P.r.y,P.X(d),P.r.y+P.r.h,c0.ink,1.2,[4,3]);dotAt(ctx,P.X(d),P.Y(D[d].tr),5,c0.acc);dotAt(ctx,P.X(d),P.Y(D[d].cv),5,c0.warn);dotAt(ctx,P.X(sd),P.Y(D[sd].cv),7,c0.good,0.9);
+    ltxt(ctx,'5겹 최저 깊이 '+sd,P.X(sd),P.Y(D[sd].cv)-12,c0.good,'center','12px sans-serif',c0.card);}
+  legendRow('lg1c',[[C().acc,'훈련 RMSE'],[C().warn,'5겹 RMSE'],[C().good,'5겹이 가장 낮은 깊이(깊이 1 이상)']]);
+  var r=D[d];H('ro1d','<b>깊이 '+d+'</b>: 잎 <b>'+r.leaves+'개</b>, 훈련 RMSE <b>'+f3(r.tr)+'</b>, 5겹 RMSE <b>'+f3(r.cv)+'</b>. '+(d===0?'질문 없이 훈련 평균 '+f1(mean(Y0))+'분 하나만 예측하는 나무입니다.':''));
+  T('tree1',treeLines(r.T));}
+
+/* ═══════════ §2 ═══════════ */
+var ATICK=[0,11,21,31,41],ATLAB=['0','0.01','0.1','1','10'];
+function draw2(){var A=alphaTab(),i=S.a2,r=A[i],c0=C(),F=full0(),bi=selAlpha(),k,applied=0;T('oA2','α = '+pf(r.a,r.a<0.01&&r.a>0?4:r.a<1?3:2).replace(/0+$/,'').replace(/\.$/,''));
+  var sl=$('sA2');sl.max=A.length-1;sl.value=i;
+  var P=mkChart($('cv2'),230,{xr:[-0.5,A.length-0.5],yr:[0,Math.ceil(Math.max(A[0].cv,A[A.length-1].cv))+1],xt:ATICK,xlab:ATLAB,yt:niceTicks(0,Math.ceil(A[A.length-1].cv)+1,5).ticks,xl:'가지치기 α (SSE÷훈련 건수 단위, 로그 눈금)',yl:'RMSE (분)'});
+  if(P){var ctx=P.ctx,xs=range(0,A.length-1);polyline(P,xs,A.map(function(q){return q.tr;}),c0.acc,2.4);polyline(P,xs,A.map(function(q){return q.cv;}),c0.warn,2.4);
+    line(ctx,P.X(i),P.r.y,P.X(i),P.r.y+P.r.h,c0.ink,1.2,[4,3]);dotAt(ctx,P.X(i),P.Y(r.tr),5,c0.acc);dotAt(ctx,P.X(i),P.Y(r.cv),5,c0.warn);dotAt(ctx,P.X(bi),P.Y(A[bi].cv),7,c0.good,0.9);
+    ltxt(ctx,'5겹 최저 α = '+pf(A[bi].a,3),P.X(bi),P.Y(A[bi].cv)-12,c0.good,'center','12px sans-serif',c0.card);}
+  legendRow('lg2',[[c0.acc,'훈련 RMSE'],[c0.warn,'5겹 RMSE'],[c0.good,'5겹이 가장 낮은 α']]);
+  var m=pruneMask(F.T,F.st,r.a);for(k=0;k<F.st.length;k++){if(F.st[k].alpha>r.a)break;applied++;}
+  var nxt='';if(applied<F.st.length){var s=F.st[applied],prev=applied===0?nLeaves(F.T):F.st[applied-1].leaves,lost=prev-s.leaves;
+    nxt=' 다음에 접힐 가지는 <b>'+cond(F.T.feat[s.node],F.T.thr[s.node],true)+'</b> 질문 아래의 가지(건수 '+F.T.cnt[s.node]+')로, 접으면 잎 '+lost+'개가 줄고 SSE 가 '+f2(s.alpha*NTR*lost)+' 늘며, 이때 잎 하나를 줄이는 값(SSE 증가분÷건수÷줄어드는 잎 수)이 <b>'+pf(s.alpha,4)+'</b> 입니다.';}
+  else nxt=' 더 접을 가지가 없습니다(뿌리만 남은 나무).';
+  H('ro2','<b>α = '+pf(r.a,4).replace(/0+$/,'').replace(/\.$/,'')+'</b>: 잎 <b>'+r.leaves+'개</b>, 훈련 RMSE <b>'+f3(r.tr)+'</b>, 5겹 RMSE <b>'+f3(r.cv)+'</b>(조마다 그 조의 훈련 건수로 자란 나무를 같은 α 로 접은 값).'+nxt);
+  T('tree2',treeLines(F.T,m));}
+function draw2t(){var A=alphaTab(),D=depthTab(),b=selAlpha(),sd=selDepth(),B=baseCv();
+  var rows=[{c:['평균만(질문 없음)','0','1',f3(B.mean.tr),f3(B.mean.cv)]},{c:['끝까지 키운 나무(가지치기 없음)','—',String(A[0].leaves),f3(A[0].tr),f3(A[0].cv)]},
+    {c:['깊이만 제한: 5겹이 가장 낮은 깊이 '+sd,'깊이 '+sd,String(D[sd].leaves),f3(D[sd].tr),f3(D[sd].cv)]},
+    {c:['가지치기: 5겹이 가장 낮은 α','α = '+pf(A[b].a,3),String(A[b].leaves),f3(A[b].tr),f3(A[b].cv)],cls:'hi'}];
+  H('tb2',tbl(['나무','설정','잎 수','훈련 RMSE','5겹 RMSE'],rows));
+  V.dStar=String(sd);V.dLeaves=String(D[sd].leaves);V.dCv=f3(D[sd].cv);V.aStar=pf(A[b].a,3);V.aLeaves=String(A[b].leaves);V.dpDiff=f3(D[sd].cv-A[b].cv);V.fpDiff=f3(A[0].cv-A[b].cv);V.aCv=f3(A[b].cv);V.aTr=f3(A[b].tr);V.fullCv=f3(A[0].cv);V.fullLeaves=String(A[0].leaves);}
+/* ═══════════ §3 ═══════════ */
+function draw3(){var d=S.d3,ml=S.m3,lin=S.t3==='lin',c=mtCell(d,ml),c0=C();T('oD3','깊이 '+d);
+  btns('md3m',MLS.map(function(m){return [m,'최소 '+m+'건'];}),ml,'m');btns('md3t',[['const','상수 잎(칸 평균)'],['lin','직선 잎(여섯 개 열의 직선)']],S.t3,'t');
+  var pr=lin?c.m(X0):predTree(c.T,X0),P=mkChart($('cv3'),260,{xr:[YL,YH],yr:[YL,YH],xt:niceTicks(YL,YH,6).ticks,yt:niceTicks(YL,YH,5).ticks,xl:'예측한 배달 시간 (분)',yl:'실제 배달 시간 (분)'});
+  if(P){var ctx=P.ctx;line(ctx,P.X(YL),P.Y(YL),P.X(YH),P.Y(YH),c0.good,1.6,[5,4]);clipTo(P);Y0.forEach(function(y,i){dotAt(ctx,P.X(pr[i]),P.Y(y),3.2,lin?c0.acc:c0.gB,0.7);});ctx.restore();}
+  var prev=d>1?mtCell(d-1,ml).leaves:0,same=(d>1&&prev===c.leaves);
+  H('ro3','<b>깊이 '+d+' · 최소 '+ml+'건</b>: 잎 <b>'+c.leaves+'개</b>. 상수 잎은 훈련 RMSE <b>'+f3(c.cTr)+'</b>·5겹 RMSE <b>'+f3(c.cCv)+'</b>, 직선 잎은 훈련 RMSE <b>'+f3(c.lTr)+'</b>·5겹 RMSE <b>'+f3(c.lCv)+'</b>입니다. 훈련 SSE 로는 상수 잎 '+f1(c.cSse)+' → 잎마다 <b>거리 열 하나</b>의 직선 '+f1(c.l1Tr*c.l1Tr*NTR)+' → <b>여섯 개 열 모두</b>의 직선 '+f1(c.lTr*c.lTr*NTR)+' 로 줄어듭니다.'+(same?' (깊이를 한 칸 올려도 잎 건수 한도 때문에 더 나눌 칸이 없어 나무가 깊이 '+(d-1)+' 와 같습니다.)':''));
+  var paths=leafPaths(c.T),ids=Object.keys(paths).map(Number).sort(function(a,b){return a-b;}),lines=[];
+  ids.forEach(function(id,ri){var cs=paths[id].length?paths[id].join(' 그리고 '):'(조건 없음)',w=c.m.W[id],rhs;
+    if(lin){rhs=f2(w[0]);for(var k=0;k<NF;k++)rhs+=(w[k+1]<0?' − ':' + ')+f2(Math.abs(w[k+1]))+'×'+FN[k];}else rhs=f1(c.T.val[id]);
+    lines.push('<span class="ln w">규칙 '+(ri+1)+' ('+c.T.cnt[id]+'건): 만약 '+esc(cs)+' 이면 → y = '+esc(rhs)+'</span>');});
+  H('ru3',lines.join(''));}
+function draw3t(){var sel=selModel(),rows=range(1,5).map(function(d){var cs=[String(d)];MLS.forEach(function(ml){var c=mtCell(d,ml),isb=(sel.d===d&&sel.ml===ml);cs.push(c.leaves+'잎 · '+f3(c.cCv)+' / '+(isb?'<b>'+f3(c.lCv)+'</b>':f3(c.lCv)));});return {c:cs};});
+  H('tb3',tbl(['깊이','최소 10건: 상수 / 직선','최소 20건: 상수 / 직선','최소 30건: 상수 / 직선'],rows));
+  var c=mtCell(sel.d,sel.ml),B=baseCv();V.mD=String(sel.d);V.mMl=String(sel.ml);V.mCv=f3(sel.cv);V.mLeaves=String(c.leaves);V.mCcv=f3(c.cCv);V.mTr=f3(c.lTr);V.mCtr=f3(c.cTr);
+  var c1=mtCell(1,20),c5=mtCell(5,10);V.m5avg=f1(NTR/c5.leaves);V.m1c=f3(c1.cCv);V.m1l=f3(c1.lCv);V.m5c=f3(c5.cCv);V.m5l=f3(c5.lCv);V.m5leaves=String(c5.leaves);
+  var gaps=range(1,5).map(function(d){var q=mtCell(d,10);return q.cCv-q.lCv;});V.gap1=f3(gaps[0]);V.gap5=f3(gaps[4]);}
+
+/* ═══════════ 새 자료 100벌 ═══════════ */
+var NSET=100,BF=40,R100={F:{},O:null};
+function sets100(){return memo('sets',function(){var o=[],r;for(r=1;r<=NSET;r++){var X=makeX(NTR,31000+10007*r);o.push({X:X,y:makeY(X,36555+10007*r),pre:presort(X)});}return o;});}
+function statsOf(P){var N=NTE,R=P.length,bi=0,va=0,k,r,rms=[],mse=0;
+  for(k=0;k<N;k++){var s1=0,s2=0;for(r=0;r<R;r++){s1+=P[r][k];s2+=P[r][k]*P[r][k];}var m=s1/R;bi+=(m-FT[k])*(m-FT[k])/N;va+=(s2-s1*s1/R)/(R-1)/N;}
+  P.forEach(function(p){var e=rmse(YT,p);rms.push(e);mse+=e*e/R;});return {bias2:bi,variance:va,rm:rms,mse:mse};}
+function runForest100(mt,done,prog){if(R100.F[mt]){done();return;}var sets=sets100(),N=NTE,B=BF,s1=[],s2=[],e1=zeros(N),e2=zeros(N),ens=[],b,r=0;
+  for(b=0;b<B;b++){s1.push(zeros(N));s2.push(zeros(N));}
+  function step(){var end=Math.min(r+4,NSET);for(;r<end;r++){var s=sets[r],tr=forestFit(s.X,s.y,B,mt,1000000+1000*(r+1),s.pre),P=treePreds(tr,XT),avg=avgRows(P),k;
+      for(b=0;b<B;b++)for(k=0;k<N;k++){var p=P[b][k];s1[b][k]+=p;s2[b][k]+=p*p;}for(k=0;k<N;k++){e1[k]+=avg[k];e2[k]+=avg[k]*avg[k];}ens.push(avg);}
+    if(prog)prog(r);if(r<NSET){later(step);return;}
+    var V1=0,Ve=0,k2;for(k2=0;k2<N;k2++){for(b=0;b<B;b++)V1+=(s2[b][k2]-s1[b][k2]*s1[b][k2]/NSET)/(NSET-1)/(B*N);Ve+=(e2[k2]-e1[k2]*e1[k2]/NSET)/(NSET-1)/N;}
+    var Cb=(Ve-V1/B)*B/(B-1),st=statsOf(ens);R100.F[mt]={V1:V1,Vens:Ve,Cb:Cb,rho:Cb/V1,bias2:st.bias2,variance:st.variance,rm:st.rm,ens:ens};done();}
+  later(step);}
+function linPred(X,y,q){return linFit(X,y)(q);}
+function runOthers(done,prog){if(R100.O){done();return;}var sets=sets100(),sd=selDepth(),sa=selAlpha(),A=alphaTab()[sa].a,sm=selModel(),sg2=selGB(),keys=['mean','lin','full','depth','pruned','const','model','gb'],P={},r=0;keys.forEach(function(k){P[k]=[];});
+  function step(){var end=Math.min(r+5,NSET);for(;r<end;r++){var s=sets[r],T=buildTree(s.X,s.y,null,{},s.pre),st=prunePath(T,NTR);
+      P.mean.push(meanFit(s.X,s.y)(XT));P.lin.push(linPred(s.X,s.y,XT));P.full.push(predTree(T,XT));P.pruned.push(predTree(T,XT,pruneMask(T,st,A)));
+      P.depth.push(predTree(buildTree(s.X,s.y,null,{maxDepth:sd},s.pre),XT));P.const.push(predTree(buildTree(s.X,s.y,null,{maxDepth:sm.d,minLeaf:sm.ml},s.pre),XT));
+      P.model.push(modelTree(s.X,s.y,{maxDepth:sm.d,minLeaf:sm.ml})(XT));var g=gbFit(s.X,s.y,sg2.m,sg2.nu,sg2.d,s.pre);P.gb.push(gbStaged(g,XT)[sg2.m]);}
+    if(prog)prog(r);if(r<NSET){later(step);return;}
+    var out={};keys.forEach(function(k){out[k]=statsOf(P[k]);});R100.O=out;done();}
+  later(step);}
+/* ═══════════ §4 ═══════════ */
+function firstSplits(){return memo('fs',function(){var slots=[{cnt:zeros(NF),lo:[],hi:[]},{cnt:zeros(NF),lo:[],hi:[]},{cnt:zeros(NF),lo:[],hi:[]}],k,sl;
+  slots.forEach(function(q){for(k=0;k<NF;k++){q.lo.push(1e9);q.hi.push(-1e9);}});
+  function add(q,T,i){var f=T.feat[i];if(f<0)return;q.cnt[f]++;if(T.thr[i]<q.lo[f])q.lo[f]=T.thr[i];if(T.thr[i]>q.hi[f])q.hi[f]=T.thr[i];}
+  sets100().forEach(function(s){var T=buildTree(s.X,s.y,null,{maxDepth:2},s.pre);add(slots[0],T,0);add(slots[1],T,T.left[0]);add(slots[2],T,T.right[0]);});
+  var T0=buildTree(X0,Y0,null,{maxDepth:2},PRE0);return {slots:slots,T0:T0};});}
+function drawRoot(){var q=firstSplits(),names=['첫 질문(뿌리)','첫 질문에 「예」인 쪽의 다음 질문','첫 질문에 「아니오」인 쪽의 다음 질문'],ids=[0,q.T0.left[0],q.T0.right[0]],rows=[];
+  q.slots.forEach(function(sl,i){var ord=range(0,NF-1).filter(function(f){return sl.cnt[f]>0;}).sort(function(a,b){return sl.cnt[b]-sl.cnt[a];}),top=ord[0];
+    rows.push({c:[names[i],cond(q.T0.feat[ids[i]],q.T0.thr[ids[i]],true),ord.map(function(f){return FN[f]+' '+sl.cnt[f]+'벌';}).join(' · '),FN[top]+' '+tk(sl.lo[top])+' ~ '+tk(sl.hi[top])]});
+    if(i===0){V.rootTop=FN[top];V.rootTopN=String(sl.cnt[top]);V.rootTopLo=tk(sl.lo[top]);V.rootTopHi=tk(sl.hi[top]);}
+    if(i===1){V.lTopN=String(sl.cnt[top]);V.lTop=FN[top];V.lK=String(ord.length);}
+    if(i===2){V.rTopN=String(sl.cnt[top]);V.rTop=FN[top];V.rK=String(ord.length);}});
+  H('tb4a',tbl(['질문 자리','이 자료의 질문','새 자료 100벌에서 그 자리에 쓰인 열(벌 수)','가장 많이 쓰인 열의 경계 범위(작은 값~큰 값)'],rows));}
+function draw4(){var c0=C(),B=S.B4,mt=S.mt4;T('oB4','그루 수 B = '+B);
+  btns('md4m',range(1,6).map(function(m){return [m,m===6?'mtry 6 (배깅)':'mtry '+m];}),mt,'m');
+  if(!MEMO.f5){H('ro4','아래 단추 「5겹으로 재기」를 누르면 mtry 1~6 에서 그루 수 1~60 의 5겹 RMSE 가 이 자리에 그려집니다.');var s=setup($('cv4'),10);return;}
+  var F=forest5(),cur=F[mt-1],bag=F[5],P=mkChart($('cv4'),240,{xr:[0,NB+1],yr:[4,Math.ceil(cur.cv[1])+1],xt:[1,10,20,30,40,50,60],yt:niceTicks(4,Math.ceil(cur.cv[1])+1,5).ticks,xl:'그루 수 B',yl:'5겹 RMSE (분)'});
+  if(P){var ctx=P.ctx,xs=range(1,NB);if(mt!==6)polyline(P,xs,xs.map(function(b){return bag.cv[b];}),c0.soft,1.8,[5,4]);polyline(P,xs,xs.map(function(b){return cur.cv[b];}),c0.acc,2.6);
+    line(ctx,P.X(B),P.r.y,P.X(B),P.r.y+P.r.h,c0.ink,1.2,[4,3]);dotAt(ctx,P.X(B),P.Y(cur.cv[B]),5,c0.acc);}
+  legendRow('lg4',[[c0.acc,'mtry '+mt+(mt===6?' (배깅)':'')],[c0.soft,'배깅(점선, mtry 6)']]);
+  var sg=cur.sing,ms=mean(sg),ss=sdOf(sg);
+  H('ro4','<b>mtry '+mt+(mt===6?'(열을 모두 보는 배깅)':'')+', 그루 수 '+B+'</b>: 5겹 RMSE <b>'+f3(cur.cv[B])+'</b>. 그루 한 그루짜리(그루 60개를 하나씩 따로 잰 값)의 5겹 RMSE 는 평균 <b>'+f3(ms)+'</b>(표준편차 '+f3(ss)+')이고, 그루 수 60 의 5겹 RMSE 는 '+f3(cur.cv[NB])+' 입니다.');}
+function draw4t(){if(!MEMO.f5)return;var F=forest5(),sm=selForest(),rows=F.map(function(q){var ms=mean(q.sing);return {c:[q.mt===6?'6 (배깅)':String(q.mt),f3(ms),f3(q.cv[1]),f3(q.cv[10]),q.mt===sm?'<b>'+f3(q.cv[40])+'</b>':f3(q.cv[40]),f3(q.cv[60])]};});
+  H('tb4m',tbl(['mtry','한 그루 평균','B = 1','B = 10','B = 40','B = 60'],rows));
+  var bag=F[5],rf=F[sm-1];fill4(F,sm);V.mtStar=String(sm);V.rfCv=f3(rf.cv[40]);V.bagCv=f3(bag.cv[40]);V.bagCv1=f3(bag.cv[1]);V.bagCv60=f3(bag.cv[60]);V.bagSing=f3(mean(bag.sing));V.bagSingSd=f3(sdOf(bag.sing));
+  var best5=argmin(F.map(function(q){return q.cv[40];}))+1;V.mtBest6=String(best5);}
+function fill4(F,sm){var bag=F[5],rf=F[sm-1],single=mean(bag.sing),dn=bag.cv[1]-bag.cv[10],d2=bag.cv[10]-bag.cv[40],d3=bag.cv[40]-bag.cv[60],order=F.map(function(q){return q.cv[40];});
+  H('cn4','그루 수 B = 1 의 5겹 RMSE <b>'+f3(bag.cv[1])+'</b> 가 B = 10 에서 <b>'+f3(bag.cv[10])+'</b>, B = 40 에서 <b>'+f3(bag.cv[40])+'</b>, B = 60 에서 <b>'+f3(bag.cv[60])+'</b> 로 내려가고(배깅, mtry 6), 내려가는 폭은 B 1→10 에서 '+f3(dn)+', 10→40 에서 '+f3(d2)+', 40→60 에서 '+f3(d3)+' 입니다. 한 그루짜리 5겹 RMSE 는 그루 60개 평균 '+f3(single)+'(표준편차 '+f3(sdOf(bag.sing))+')입니다. B = 40 에서 mtry 1~6 의 5겹 RMSE 는 '+order.map(function(v,i){return (i+1)+'→'+f3(v);}).join(', ')+' 이고, 랜덤 포레스트 후보(mtry 1~5)에서 5겹이 가장 낮은 값은 mtry <b>'+sm+'</b>('+f3(rf.cv[40])+')입니다. 배깅(mtry 6)은 '+f3(bag.cv[40])+' 입니다. 위 표의 나무 사이 상관 등은 아래 새 자료 100벌로 잽니다.');}
+function draw4r(){var rows=[],mt;for(mt=1;mt<=6;mt++){var q=R100.F[mt];if(!q)return;rows.push({c:[mt===6?'6 (배깅)':String(mt),f1(q.V1),pf(q.rho,3),f2(q.Cb),f2(q.Vens),f2(q.bias2),f2(q.bias2+q.Vens)]});}
+  H('tb4r',tbl(['mtry','나무 한 그루의 분산 σ²','나무 쌍의 상관 ρ','바닥 ρσ²','40그루 평균의 분산','편향²','편향² + 분산'],rows));
+  var Q=R100.F;
+  var s=range(1,6).map(function(m){return Q[m];}),sV=s.map(function(q){return q.V1;}),sR=s.map(function(q){return q.rho;}),sB=s.map(function(q){return q.bias2;}),sT=s.map(function(q){return q.bias2+q.Vens;});
+  var dec=function(a){var o=true,j;for(j=1;j<a.length;j++)if(!(a[j]<a[j-1]))o=false;return o;},inc=function(a){var o=true,j;for(j=1;j<a.length;j++)if(!(a[j]>a[j-1]))o=false;return o;};
+  V.r4sig1=f1(s[0].V1);V.r4sig6=f1(s[5].V1);V.r4rho1=pf(s[0].rho,3);V.r4rho6=pf(s[5].rho,3);V.r4fl1=f2(s[0].Cb);V.r4fl6=f2(s[5].Cb);V.r4ve1=f2(s[0].Vens);V.r4ve6=f2(s[5].Vens);V.r4b1=f2(s[0].bias2);V.r4b6=f2(s[5].bias2);
+  var bt=argmin(sT)+1;V.r4bt=String(bt);V.r4btv=f2(sT[bt-1]);V.r46v=f2(sT[5]);
+  var sm=selForest();V.r4sm=String(sm);V.r4smv=f2(sT[sm-1]);
+  var okV=dec(sV),okR=inc(sR),okB=dec(sB);
+  H('cn4r','mtry 를 6 에서 1 로 줄이면 나무 한 그루의 분산 σ² 는 <b>'+V.r4sig6+' → '+V.r4sig1+'</b> 로'+(okV?' 단계마다':'')+' 올라가고, 나무 쌍의 상관 ρ 는 <b>'+V.r4rho6+' → '+V.r4rho1+'</b>, 바닥 ρσ² 는 <b>'+V.r4fl6+' → '+V.r4fl1+'</b> 로'+(okR?' 단계마다':'')+' 내려갑니다. 40그루 평균의 분산은 <b>'+V.r4ve6+' → '+V.r4ve1+'</b> 로 내려가지만 편향² 은 <b>'+V.r4b6+' → '+V.r4b1+'</b> 로'+(okB?' 단계마다':'')+' 오릅니다. 평균의 분산과 편향² 을 더한 값(시험 오차에서 잡음²을 뺀 몫)은 mtry <b>'+V.r4bt+'</b> 에서 '+V.r4btv+' 로 가장 낮고, 배깅(mtry 6)은 '+V.r46v+', 이 자료의 5겹이 고른 mtry '+V.r4sm+' 은 '+V.r4smv+' 입니다.');}
+function run4a(){var b=$('run4a');b.disabled=true;T('prog4a','mtry 6가지 × 5겹 × 60그루 = 1,800그루를 키우는 중…');later(function(){forest5();b.disabled=false;T('prog4a','');draw4();draw4t();gatherV();fillQv();});}
+function run4b(){var b=$('run4b'),mt=1;b.disabled=true;function go(){if(mt>6){b.disabled=false;T('prog4b','');draw4r();return;}var m=mt;runForest100(m,function(){mt++;go();},function(r){T('prog4b','mtry '+m+' · 새 자료 '+r+' / '+NSET+'벌');});}go();}
+/* ═══════════ §5 ═══════════ */
+function draw5(){var nu=S.nu5,d=S.d5,m=S.m5,c=gbCv(nu,d),c0=C(),bm=argmin(c.cv);T('oM5','단계 수 M = '+m);
+  btns('md5n',NUS.map(function(v){return [v,'학습률 '+v];}),nu,'n');btns('md5d',DS5.map(function(v){return [v,'나무 깊이 '+v];}),d,'d');
+  var P=mkChart($('cv5a'),230,{xr:[0,MM],yr:[0,Math.ceil(c.tr[0])+1],xt:[0,50,100,150,200,250],yt:niceTicks(0,Math.ceil(c.tr[0])+1,5).ticks,xl:'단계 수 M(더한 나무의 수)',yl:'RMSE (분)'});
+  if(P){var ctx=P.ctx,xs=range(0,MM);polyline(P,xs,c.tr,c0.acc,2.4);polyline(P,xs,c.cv,c0.warn,2.4);line(ctx,P.X(m),P.r.y,P.X(m),P.r.y+P.r.h,c0.ink,1.2,[4,3]);dotAt(ctx,P.X(m),P.Y(c.tr[m]),5,c0.acc);dotAt(ctx,P.X(m),P.Y(c.cv[m]),5,c0.warn);
+    dotAt(ctx,P.X(bm),P.Y(c.cv[bm]),7,c0.good,0.9);ltxt(ctx,'5겹 최저 M = '+bm,P.X(bm),P.Y(c.cv[bm])-12,c0.good,bm>MM*0.8?'right':'center','12px sans-serif',c0.card);}
+  legendRow('lg5a',[[c0.acc,'훈련 RMSE'],[c0.warn,'5겹 RMSE'],[c0.good,'이 설정에서 5겹이 가장 낮은 M']]);
+  var res=Y0.map(function(v,i){return v-c.st[m][i];}),P2=null;
+  if(m<MM){var t=c.g.trees[m],f=t.feat[0];
+    if(f>=0){var vals=[],seen={};X0.forEach(function(r){if(!seen[r[f]]){seen[r[f]]=1;vals.push(r[f]);}});vals.sort(function(a,b){return a-b;});var gap=(vals[vals.length-1]-vals[0])/Math.max(1,vals.length-1),xr=[vals[0]-gap,vals[vals.length-1]+gap],rm=Math.ceil(Math.max.apply(null,res.map(Math.abs)))+1;
+      P2=mkChart($('cv5b'),230,{xr:xr,yr:[-rm,rm],xt:vals.length>14?niceTicks(vals[0],vals[vals.length-1],8).ticks:vals,yt:niceTicks(-rm,rm,5).ticks,xl:FN[f]+' — 다음 나무의 첫 질문에 쓰이는 열',yl:'지금의 잔차 = 실제 − 예측 (분)',px:60});
+      if(P2){var c2=P2.ctx;clipTo(P2);line(c2,P2.X(xr[0]),P2.Y(0),P2.X(xr[1]),P2.Y(0),c0.soft,1,[4,3]);X0.forEach(function(r,i){dotAt(c2,P2.X(r[f]+(jitter(i)-0.5)*gap*0.6),P2.Y(res[i]),3.2,r[f]<=t.thr[0]?c0.gA:c0.gB,0.7);});
+        line(c2,P2.X(xr[0]),P2.Y(t.val[t.left[0]]),P2.X(t.thr[0]),P2.Y(t.val[t.left[0]]),c0.gA,3);line(c2,P2.X(t.thr[0]),P2.Y(t.val[t.right[0]]),P2.X(xr[1]),P2.Y(t.val[t.right[0]]),c0.gB,3);
+        line(c2,P2.X(t.thr[0]),P2.r.y+14,P2.X(t.thr[0]),P2.r.y+P2.r.h,c0.ink,1.4,[5,4]);c2.restore();}}}
+  else{var s2=setup($('cv5b'),60);if(s2)txt(s2.x,'단계 수가 한도(M = '+MM+')라 다음 나무가 없습니다.',12,34,C().soft,'left','13px sans-serif');}
+  var nx='';if(m<MM){var t2=c.g.trees[m];nx=' 다음 나무의 첫 질문은 <b>'+cond(t2.feat[0],t2.thr[0],true)+'</b> 이고, 예 쪽 칸의 잔차 평균 '+mn(t2.val[t2.left[0]],2)+'분과 아니오 쪽 칸의 잔차 평균 '+mn(t2.val[t2.right[0]],2)+'분 가운데 <b>학습률 '+nu+'</b> 만큼만(곱해서) 예측에 더해집니다'+(d>1?'(깊이 '+d+' 나무라 칸이 더 나뉘어 있고 위 선은 첫 질문의 두 칸 평균입니다)':'')+'.';}
+  H('ro5','<b>학습률 '+nu+' · 나무 깊이 '+d+' · M = '+m+'</b>: 훈련 RMSE <b>'+f3(c.tr[m])+'</b>, 5겹 RMSE <b>'+f3(c.cv[m])+'</b>.'+nx+' 이 설정에서 5겹 RMSE 가 가장 낮은 단계 수는 <b>'+bm+'</b>('+f3(c.cv[bm])+')입니다.');
+  var rows=range(0,5).map(function(k){var tt=c.g.trees[k],lm=c.st[k+1];return {c:[String(k+1),cond(tt.feat[0],tt.thr[0],true),mn(tt.val[tt.left[0]],2),mn(tt.val[tt.right[0]],2),f3(c.tr[k+1])]};});
+  H('tb5s',tbl(['단계','나무의 첫 질문','예 쪽 칸의 잔차 평균(분)','아니오 쪽 칸의 잔차 평균(분)','이 단계까지의 훈련 RMSE'],rows));}
+function draw5g(){if(!MEMO.gg)return;var G=gbGrid(),bs=selGB(),rows=NUS.map(function(nu){var cs=['학습률 '+nu];DS5.forEach(function(d){var q=G.filter(function(z){return z.nu===nu&&z.d===d;})[0],isb=(q===bs);cs.push((q.m>=MM?'M = '+q.m+'(한도) · ':'M = '+q.m+' · ')+(isb?'<b>'+f3(q.cv)+'</b>':f3(q.cv)));});return {c:cs};});
+  H('tb5g',tbl(['(각 칸: 5겹이 가장 낮은 M · 그때의 5겹 RMSE)','나무 깊이 1','나무 깊이 2','나무 깊이 3'],rows));
+  V.gbNu=String(bs.nu);V.gbD=String(bs.d);V.gbM=String(bs.m);V.gbCv=f3(bs.cv);
+  var a=G.filter(function(z){return z.d===bs.d;}),m05=a.filter(function(z){return z.nu===0.05;})[0],m1=a.filter(function(z){return z.nu===1;})[0],m3=a.filter(function(z){return z.nu===0.3;})[0],m10=a.filter(function(z){return z.nu===0.1;})[0];
+  V.g05m=String(m05.m);V.g05cv=f3(m05.cv);V.g1m=String(m1.m);V.g1cv=f3(m1.cv);V.g3m=String(m3.m);V.g3cv=f3(m3.cv);V.g10m=String(m10.m);V.g10cv=f3(m10.cv);V.g1last=f3(m1.last);
+  var dd=NUS.map(function(nu){return G.filter(function(z){return z.nu===nu&&z.d===3;})[0];});V.g3d3=f3(G.filter(function(z){return z.nu===bs.nu&&z.d===3;})[0].cv);V.g3d1=f3(G.filter(function(z){return z.nu===bs.nu&&z.d===1;})[0].cv);
+  var bag=forest5(),ms=selForest();V.cmpBag=f3(bag[5].cv[40]);V.cmpRf=f3(bag[ms-1].cv[40]);
+  var byNu=NUS.map(function(nu){var q=a.filter(function(z){return z.nu===nu;})[0];return '학습률 '+nu+' → M = '+q.m+(q.m>=MM?'(한도)':'')+'('+f3(q.cv)+')';}).join(', ');
+  var byD=DS5.map(function(d){var q=G.filter(function(z){return z.nu===bs.nu&&z.d===d;})[0];return '깊이 '+d+' → '+f3(q.cv);}).join(', ');
+  H('cn5','5겹 RMSE 가 가장 낮은 칸은 <b>학습률 '+bs.nu+' · 나무 깊이 '+bs.d+' · M = '+bs.m+'(5겹 '+f3(bs.cv)+')</b> 입니다. 나무 깊이 '+bs.d+' 에서 학습률마다 5겹이 가장 낮은 단계 수는 '+byNu+' 로, 학습률이 작을수록 가장 낮은 M 이 뒤로 밀립니다(M 한도 '+MM+' 에 닿은 칸은 한도 밖에서 더 낮을 수 있습니다). 학습률 1 은 M = '+V.g1m+' 에서 '+V.g1cv+' 로 가장 낮다가 M = '+MM+' 에서 '+V.g1last+' 로 오릅니다. 학습률 '+bs.nu+' 에서 깊이별 최저는 '+byD+' 입니다. 같은 5겹으로 잰 배깅(B = 40)은 '+V.cmpBag+', 랜덤 포레스트(mtry '+ms+')는 '+V.cmpRf+' 라 부스팅의 5겹이 가장 낮습니다.');}
+function run5(){var b=$('run5');b.disabled=true;T('prog5','학습률 4 × 나무 깊이 3 × 5겹 × 250단계를 돌리는 중…');later(function(){gbGrid();b.disabled=false;T('prog5','');draw5g();gatherV();fillQv();draw5();});}
+
+/* ═══════════ §6 ═══════════ */
+var MODS=[['mean','평균만(질문 없음)'],['lin','직선(8장, 여섯 개 열 모두)'],['full','끝까지 키운 나무'],['depth','깊이만 제한한 나무'],['pruned','가지치기한 나무'],['const','상수 잎 나무'],['model','모델 트리'],['bag','배깅'],['rf','랜덤 포레스트'],['gb','부스팅']];
+function setTxt(k){var sd=selDepth(),sa=selAlpha(),A=alphaTab()[sa].a,sm=selModel(),mt=selForest(),g=selGB();
+  return {mean:'—',lin:'—',full:'깊이 제한 없음',depth:'깊이 '+sd,pruned:'α = '+A,const:'깊이 '+sm.d+' · 잎 최소 '+sm.ml+'건',model:'깊이 '+sm.d+' · 잎 최소 '+sm.ml+'건',bag:'B = '+BF+' · mtry 6',rf:'B = '+BF+' · mtry '+mt,gb:'학습률 '+g.nu+' · 깊이 '+g.d+' · M = '+g.m}[k];}
+function cv5Of(k){var sd=selDepth(),sa=selAlpha(),sm=selModel(),mt=selForest(),B=baseCv(),A=alphaTab();
+  return {mean:B.mean.cv,lin:B.lin.cv,full:A[0].cv,depth:depthTab()[sd].cv,pruned:A[sa].cv,const:mtCell(sm.d,sm.ml).cCv,model:sm.cv,bag:forest5()[5].cv[BF],rf:forest5()[mt-1].cv[BF],gb:selGB().cv}[k];}
+function thisData(){return memo('this',function(){var sd=selDepth(),sa=selAlpha(),A=alphaTab()[sa].a,sm=selModel(),sg2=selGB(),mt=selForest(),F=full0(),P={};
+  P.mean=meanFit(X0,Y0)(XT);P.lin=linFit(X0,Y0)(XT);P.full=predTree(F.T,XT);P.depth=predTree(depthTab()[sd].T,XT);P.pruned=predTree(F.T,XT,pruneMask(F.T,F.st,A));
+  P.const=predTree(mtCell(sm.d,sm.ml).T,XT);P.model=mtCell(sm.d,sm.ml).m(XT);P.bag=avgRows(treePreds(forestFit(X0,Y0,BF,6,1000,PRE0),XT));P.rf=avgRows(treePreds(forestFit(X0,Y0,BF,mt,1000,PRE0),XT));
+  P.gb=gbStaged(gbFit(X0,Y0,sg2.m,sg2.nu,sg2.d,PRE0),XT)[sg2.m];var o={};Object.keys(P).forEach(function(k){o[k]=rmse(YT,P[k]);});return o;});}
+function statOf(k){if(k==='bag'||k==='rf'){var mt=k==='bag'?6:selForest();return R100.F[mt]?{rm:R100.F[mt].rm,bias2:R100.F[mt].bias2,variance:R100.F[mt].variance}:null;}return R100.O?R100.O[k]:null;}
+function cmpPair(a,b){var A=statOf(a),B=statOf(b);if(!A||!B)return null;var d=A.rm.map(function(v,i){return v-B.rm[i];});return {m:mean(d),se:sdOf(d)/Math.sqrt(d.length),n:d.filter(function(v){return v<0;}).length};}
+var PAIRS=[['pruned','full','가지치기한 나무 − 끝까지 키운 나무'],['pruned','depth','가지치기한 나무 − 깊이만 제한한 나무'],['model','const','모델 트리 − 상수 잎 나무(같은 나무)'],['model','lin','모델 트리 − 직선'],['pruned','lin','가지치기한 나무 − 직선'],['bag','full','배깅 − 끝까지 키운 나무'],['rf','bag','랜덤 포레스트 − 배깅'],['gb','bag','부스팅 − 배깅'],['gb','model','부스팅 − 모델 트리']];
+function render6(){var td=thisData(),rows=MODS.map(function(m){var st=statOf(m[0]),rm=st?mean(st.rm):null,se=st?sdOf(st.rm)/10:null;
+    return {c:[m[1],setTxt(m[0]),f3(cv5Of(m[0])),f3(td[m[0]]),st?f3(rm)+' ± '+f3(se):'—',st?f1(st.bias2):'—',st?f1(st.variance):'—']};});
+  H('tb6',tbl(['모델','설정(훈련 자료의 5겹으로 고름)','5겹 RMSE','큰 시험 자료 RMSE(이 자료)','새 자료 100벌 시험 RMSE 평균 ± 표준오차','편향²','분산'],rows));
+  if(!R100.O||!R100.F[6]||!R100.F[selForest()]){H('tb6p','<tr><td class="l">단추를 누르면 100벌의 계산이 끝난 뒤 이 표가 채워집니다.</td></tr>');return;}
+  var pr=PAIRS.map(function(p){var c=cmpPair(p[0],p[1]);return {c:[p[2],mn(c.m,3),f3(c.se),c.n+' / '+NSET,f1(Math.abs(c.m)/c.se)+'배']};});
+  H('tb6p',tbl(['짝 차이(앞 − 뒤, 같은 새 자료에서의 시험 RMSE 차이)','100벌 평균','표준오차','앞이 더 낮은 벌','|평균| ÷ 표준오차'],pr));
+  draw6s();fill6();}
+function draw6s(){var c0=C(),keys=MODS.map(function(m){return m[0];}),all=[];keys.forEach(function(k){all=all.concat(statOf(k).rm);});
+  var lo=Math.floor(Math.min.apply(null,all)*2)/2,hi=Math.ceil(Math.max.apply(null,all)*2)/2,n=keys.length,h=40+n*30,
+    P=mkChart($('cv6'),h,{xr:[lo-0.2,hi+0.2],yr:[-0.8,n-0.2],xt:niceTicks(lo,hi,8).ticks,yt:[],xl:'새 자료 100벌의 시험 RMSE (분)',px:150});if(!P)return;var ctx=P.ctx;
+  keys.forEach(function(k,i){var y=n-1-i,st=statOf(k);line(ctx,P.r.x,P.Y(y),P.r.x+P.r.w,P.Y(y),c0.rule,1);txt(ctx,MODS[i][1].replace('(8장, 여섯 개 열 모두)','').replace('(질문 없음)',''),P.r.x-8,P.Y(y)+4,c0.ink,'right','12px sans-serif');
+    st.rm.forEach(function(v,j){dotAt(ctx,P.X(v),P.Y(y)+(jitter(j*7+i)-0.5)*14,2.6,c0.acc,0.55);});var m=mean(st.rm);line(ctx,P.X(m),P.Y(y)-11,P.X(m),P.Y(y)+11,c0.warn,2.6);});}
+function fill6(){var td=thisData(),g=function(k){var s=statOf(k);return mean(s.rm);},st=function(k){return statOf(k);},c=function(a,b){return cmpPair(a,b);};
+  var sm=selModel(),sa=selAlpha(),A=alphaTab()[sa].a,mt=selForest(),gg=selGB();
+  var pf1=c('pruned','full'),mc=c('model','const'),ml=c('model','lin'),pl=c('pruned','lin'),bf=c('bag','full'),rb=c('rf','bag'),gbb=c('gb','bag'),gm=c('gb','model');
+  V.t6mean=f3(g('mean'));V.t6lin=f3(g('lin'));V.t6full=f3(g('full'));V.t6pr=f3(g('pruned'));V.t6const=f3(g('const'));V.t6model=f3(g('model'));V.t6bag=f3(g('bag'));V.t6rf=f3(g('rf'));V.t6gb=f3(g('gb'));
+  V.t6fullVar=f1(st('full').variance);V.t6fullB=f1(st('full').bias2);V.t6bagVar=f1(st('bag').variance);V.t6bagB=f1(st('bag').bias2);V.t6gbB=f1(st('gb').bias2);V.t6gbVar=f1(st('gb').variance);V.t6rfVar=f1(st('rf').variance);V.t6rfB=f1(st('rf').bias2);
+  V.n_pf=String(pf1.n);V.d_pf=mn(pf1.m,3);V.n_mc=String(mc.n);V.d_mc=mn(mc.m,3);V.n_ml=String(ml.n);V.d_ml=mn(ml.m,3);V.n_pl=String(pl.n);V.d_pl=mn(pl.m,3);V.n_bf=String(bf.n);V.d_bf=mn(bf.m,3);V.n_rb=String(rb.n);V.d_rb=mn(rb.m,3);V.se_rb=f3(rb.se);V.n_gb=String(gbb.n);V.d_gb=mn(gbb.m,3);V.n_gm=String(gm.n);V.d_gm=mn(gm.m,3);
+  V.plWord=g('pruned')>g('lin')?'높아':'낮아';V.plHi=g('pruned')>g('lin')?'직선보다 나쁜':'직선보다 나은';
+  V.tdFull=f3(td.full);V.tdPr=f3(td.pruned);V.tdModel=f3(td.model);V.tdBag=f3(td.bag);V.tdRf=f3(td.rf);V.tdGb=f3(td.gb);V.tdLin=f3(td.lin);V.tdMean=f3(td.mean);V.tdConst=f3(td.const);V.tdDepth=f3(td.depth);
+  // 이 자료의 순서가 100벌 평균 순서와 같은가(트리 둘 사이)
+  var rankDiff=MODS.map(function(m){return m[0];}),thisOrder=rankDiff.slice().sort(function(a,b){return td[a]-td[b];}).join(','),avgOrder=rankDiff.slice().sort(function(a,b){return g(a)-g(b);}).join(',');V.sameOrder=thisOrder===avgOrder?'같습니다':'다릅니다';
+  function J(v,k){return v+jo(v,k);}
+  var ap=function(c){return c.n+'/100(평균 차 '+sg(c.m,3)+')';};
+  H('rep6','<b>보고 한 단락.</b> 주문 200건으로 배달 시간을 맞히는 문제에서, 같은 규칙으로 새로 만든 자료 100벌의 시험 RMSE 평균은 평균만 쓰면 '+V.t6mean+'분, 직선(여섯 개 열 모두)은 '+V.t6lin+'분이었습니다. 나무 한 그루는 끝까지 키우면 '+J(V.t6full,'i')+'었고, 5겹으로 고른 α = '+A+' 에서 접은 나무는 '+J(V.t6pr,'ro')+' 끝까지 키운 나무보다 낮은 벌이 '+ap(pf1)+'이고 직선보다 낮은 벌이 '+ap(pl)+'였습니다. 잎마다 직선을 맞춘 모델 트리는 '+J(V.t6model,'ro')+' 같은 나무의 상수 잎('+V.t6const+')보다 낮은 벌이 '+ap(mc)+'이고 직선보다 낮은 벌이 '+ap(ml)+'입니다. 나무를 여럿 쓰면 배깅 '+V.t6bag+'·랜덤 포레스트 '+V.t6rf+' 로 끝까지 키운 나무보다 낮은 벌이 배깅은 '+ap(bf)+'이고, 랜덤 포레스트가 배깅보다 낮은 벌은 '+rb.n+'/100(평균 차 '+sg(rb.m,3)+', 표준오차 '+V.se_rb+')이며, 부스팅은 '+J(V.t6gb,'ro')+' 배깅보다 낮은 벌이 '+ap(gbb)+'입니다. 편향²과 분산으로 가르면 끝까지 키운 나무는 분산 '+V.t6fullVar+'·편향² '+V.t6fullB+', 배깅은 분산 '+V.t6bagVar+'·편향² '+V.t6bagB+', 부스팅은 분산 '+V.t6gbVar+'·편향² '+V.t6gbB+' 입니다. 설정은 훈련 자료 한 벌의 5겹으로 골랐으므로 새 자료마다 다시 고르면 점수가 이와 조금 다를 수 있고, 이 자료 한 벌의 큰 시험 RMSE 순서는 100벌 평균 순서와 '+V.sameOrder+'.');
+  H('cn6','<b>이 자료와 새 자료 100벌에서 보인 것.</b> 위 짝 차이 표의 「앞이 더 낮은 벌」 열이 이 편의 판정입니다. 나무 한 그루 안에서는 가지치기한 나무가 끝까지 키운 나무보다 낮은 벌이 '+pf1.n+'/100, 모델 트리가 같은 나무의 상수 잎보다 낮은 벌이 '+mc.n+'/100 이었습니다. 직선과 견주면 가지치기한 나무가 낮은 벌이 '+pl.n+'/100, 모델 트리가 낮은 벌이 '+ml.n+'/100 입니다. 나무를 여럿 쓰는 길에서는 배깅이 끝까지 키운 나무보다 낮은 벌이 '+bf.n+'/100, 부스팅이 배깅보다 낮은 벌이 '+gbb.n+'/100 이었고, 랜덤 포레스트와 배깅은 평균 차 '+sg(rb.m,3)+'(표준오차 '+V.se_rb+')로 거의 같았습니다. 분산과 편향²을 가르면 배깅은 분산을 줄이는 대신 편향²이 늘고(끝까지 키운 나무 '+V.t6fullVar+'·'+V.t6fullB+' → 배깅 '+V.t6bagVar+'·'+V.t6bagB+'), 부스팅은 편향²이 '+V.t6gbB+' 로 가장 작았습니다.');
+  fillQv();}
+function run6(){var b=$('run6');b.disabled=true;function prog(t){T('prog6',t);}prog('5겹 격자(포레스트·부스팅)를 먼저 돌립니다…');
+  later(function(){forest5();gbGrid();draw4();draw4t();draw5g();gatherV();fillQv();render6();var mt=selForest();
+    runForest100(6,function(){runForest100(mt,function(){runOthers(function(){b.disabled=false;prog('');T('te6hint','100벌 계산이 끝났습니다. 위 표·그림·보고는 이 자료 한 벌과 새 자료 100벌의 값입니다.');render6();},function(r){prog('나머지 모델 · 새 자료 '+r+' / '+NSET+'벌');});},function(r){prog('랜덤 포레스트 · 새 자료 '+r+' / '+NSET+'벌');});},function(r){prog('배깅 · 새 자료 '+r+' / '+NSET+'벌');});});}
+/* ═══════════ 본문에 들어가는 값 ═══════════ */
+function fillQv(){Object.keys(V).forEach(function(k){qv(k,V[k]);});}
+function gatherV(){var D=depthTab(),A=alphaTab(),B=baseCv(),bc=bestCol(),cc=cands(bc),bi=bestIdx(bc),q=cc.c[bi];
+  V.nrows=String(NTR+1);V.sse0=f1(cc.sse0);V.s1f=FN[bc];V.s1t=tk(q.t);V.s1g=f1(q.gain);V.s1pct=pct(q.gain/cc.sse0);V.s1nl=String(q.nl);V.s1nr=String(q.nr);V.s1ml=f1(q.ml);V.s1mr=f1(q.mr);V.s1sl=f1(q.sl);V.s1sr=f1(q.sr);
+  var g2=range(0,NF-1).map(function(f){return cands(f).c[bestIdx(f)].gain;}),ord=range(0,NF-1).sort(function(a,b){return g2[b]-g2[a];});V.s1sec=FN[ord[1]];V.s1secg=f1(g2[ord[1]]);V.s1last=FN[ord[NF-1]];V.s1lastg=f1(g2[ord[NF-1]]);
+  V.meanTr=f3(B.mean.tr);V.meanCv=f3(B.mean.cv);V.linTr=f3(B.lin.tr);V.linCv=f3(B.lin.cv);V.dm=String(D.length-1);V.tr1=f3(D[1].tr);V.cv1=f3(D[1].cv);V.cvLast=f3(D[D.length-1].cv);V.trLeaves=String(D[D.length-1].leaves);V.cv0=f3(D[0].cv);
+  var sd=selDepth();V.dStar=String(sd);V.dLeaves=String(D[sd].leaves);V.dCv=f3(D[sd].cv);V.dTr=f3(D[sd].tr);V.d3cv=f3(D[3].cv);V.d4cv=f3(D[4].cv);V.d5cv=f3(D[5].cv);
+  V.alpMax=pf(full0().st[full0().st.length-1].alpha,2);V.alpN=String(full0().st.length);
+  var m5=PY_OUT.match(/1\) 깊이 5: 잎 \d+개, 훈련 RMSE [\d.]+, 5겹 RMSE ([\d.]+)/),mm=PY_OUT.match(/랜덤 포레스트 후보\(mtry 1~5\)에서 5겹이 가장 낮은 mtry: (\d)/);V.pyD5=m5?m5[1]:'';V.pyMt=mm?mm[1]:'';
+  V.treeLeaves=String(nLeaves(full0().T));V.nL1=String(D[1].leaves);V.nL2=String(D[2].leaves);
+  V.nBoot=pf(100*Math.pow(1-1/NTR,NTR),1);V.nIn=pf(100-100*Math.pow(1-1/NTR,NTR),1);
+  
+  if(MEMO.f5)draw4t();if(MEMO.gg)draw5g();}
+
+/* ═══════════ 시작 ═══════════ */
+H('dataTb',tbl(['id','dist','hour','rain','prep','riders','floor','y'],X0.map(function(r,i){return {c:[String(i+1),pf(r[0],1),String(r[1]),pf(r[2],1),String(r[3]),String(r[4]),String(r[5]),pf(Y0[i],1)]};})));
+T('pyCode',PY_CODE);T('pyOut',PY_OUT);
+function drawAll(){drawHour();draw1a();draw1c();draw2();draw3();draw4();draw5();if(R100.O&&R100.F[6])draw6s();}
+draw2t();draw3t();drawRoot();drawHour();gatherV();fillQv();drawAll();render6();
+$('dlCsv').addEventListener('click',function(){dl('delivery19.csv',[csvText()]);});
+$('togTb').addEventListener('click',function(){var b=$('dtabBox'),o=b.style.display==='none';b.style.display=o?'':'none';$('togTb').textContent=o?'파일 접기':'파일 펼치기';});
+onBtn('md1f',function(b){S.f1=+b.getAttribute('data-f');S.k1=null;draw1a();});
+$('sK1').addEventListener('input',function(){S.k1=+this.value-1;draw1a();});
+$('btnBest1').addEventListener('click',function(){S.k1=bestIdx(S.f1);draw1a();});
+$('sD1').addEventListener('input',function(){S.d1=+this.value;draw1c();});
+$('sA2').addEventListener('input',function(){S.a2=+this.value;draw2();});
+$('btnA2').addEventListener('click',function(){S.a2=selAlpha();draw2();});
+$('sD3').addEventListener('input',function(){S.d3=+this.value;draw3();});
+onBtn('md3m',function(b){S.m3=+b.getAttribute('data-m');draw3();});
+onBtn('md3t',function(b){S.t3=b.getAttribute('data-t');draw3();});
+$('sB4').addEventListener('input',function(){S.B4=+this.value;draw4();});
+onBtn('md4m',function(b){S.mt4=+b.getAttribute('data-m');draw4();});
+$('run4a').addEventListener('click',run4a);
+$('run4b').addEventListener('click',run4b);
+$('sM5').addEventListener('input',function(){S.m5=+this.value;draw5();});
+onBtn('md5n',function(b){S.nu5=+b.getAttribute('data-n');draw5();});
+onBtn('md5d',function(b){S.d5=+b.getAttribute('data-d');draw5();});
+$('run5').addEventListener('click',run5);
+$('run6').addEventListener('click',run6);
+window.addEventListener('resize',drawAll);
+/*UI_END*/
+
+</script>
+<script src="../tutor.js"></script>
+</body></html>
