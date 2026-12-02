@@ -234,7 +234,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="readout" id="ro2"></div>
 </div>
 <p id="p2a" style="font-size:.94rem"></p>
-<p style="font-size:.94rem">이렇게 만든 표로 한 가지를 더 해 봅니다. 열마다 평균이 서로 다른 표(예를 들어 과목마다 평균이 다른 성적표)는 칸 값만으로는 나란히 견주기 어렵습니다. 각 칸에서 <b>자기 열의 평균을 빼</b> 「자기 열 평균보다 몇 점 높은가」로 바꾸면 열끼리 같은 잣대로 견줄 수 있습니다. 여기서는 가산점 후보 네 열이 그 열 역할을 하고, 문제 2번이 요구한 열 평균이 그 첫걸음입니다. 열마다 평균을 구하려면 방향을 정해야 하는데, 그 방향을 <b>축 (axis)</b>이라 합니다. 모양에서 읽으면 쉽습니다. 표의 모양 (8,4)에서 <code>axis=0</code> 은 첫째 자리 8(행)을 한 칸으로 모아 없애 <b>열마다</b> 하나씩 (4,)가 남고, <code>axis=1</code> 은 둘째 자리 4(열)를 모아 없애 <b>행마다</b> 하나씩 (8,)이 남습니다. 열 평균은 (4,)짜리이고, <code>table - 열평균</code> 은 (8,4)와 (4,)의 브로드캐스팅이라 반복문 없이 열마다 평균이 빠집니다. 행 평균은 어떨까요?</p>
+<p style="font-size:.94rem">이렇게 만든 표로 한 가지를 더 해 봅니다. 열마다 평균이 서로 다른 표(예를 들어 과목마다 평균이 다른 성적표)는 칸 값만으로는 나란히 견주기 어렵습니다. 각 칸에서 <b>자기 열의 평균을 빼</b> 「자기 열 평균보다 몇 점 높은가」로 바꾸면 열끼리 같은 잣대로 견줄 수 있습니다. 문제 2번이 요구한 열 평균이 그 첫걸음입니다. 다만 이 표의 네 열은 같은 점수에 가산점만 다르게 더한 것이라 평균만 다르고 점수 사이의 차이는 같으니, 평균을 빼면 네 열이 똑같아져야 합니다. 이 표에서는 그것으로 「가산점은 평균만 옮길 뿐 점수 사이의 차이는 바꾸지 않는다」를 확인합니다. 열마다 평균을 구하려면 방향을 정해야 하는데, 그 방향을 <b>축 (axis)</b>이라 합니다. 모양에서 읽으면 쉽습니다. 표의 모양 (8,4)에서 <code>axis=0</code> 은 첫째 자리 8(행)을 한 칸으로 모아 없애 <b>열마다</b> 하나씩 (4,)가 남고, <code>axis=1</code> 은 둘째 자리 4(열)를 모아 없애 <b>행마다</b> 하나씩 (8,)이 남습니다. 열 평균은 (4,)짜리이고, <code>table - 열평균</code> 은 (8,4)와 (4,)의 브로드캐스팅이라 반복문 없이 열마다 평균이 빠집니다. 행 평균은 어떨까요?</p>
 <div class="read"><b>무엇을 볼지</b> — 1) <code>axis=1</code> 로 평균을 내 빼면 왜 거절되는지(모양 (8,)이 맞대는 축은 어느 쪽인지) 2) <code>keepdims</code>(모양 유지)를 켜면 통과하는 까닭 3) 통과했을 때 빼기 결과의 각 열(또는 각 행)의 평균이 0 이 되는지, 그리고 <code>axis=0</code> 에서 네 열의 값이 서로 같은 것이 무엇을 말해 주는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">표에서 평균을 빼기 — axis 와 모양</div>
@@ -306,7 +306,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p class="where">걸음 중 <b>전 걸음</b> — 원본을 지키는 일입니다. 정제에서 값을 고칠 때 가장 자주 만납니다.</p>
 <p style="font-size:.94rem">점수 배열의 가운데 세 칸(위치 2·3·4)만 따로 꺼내 0 으로 고치려고 합니다. <code>v = arr[2:5]</code> 로 그 세 칸을 꺼낸 뒤 <code>v[:] = 0</code> 으로 쓰면, 꺼낸 <code>v</code> 만 0 이 될 것 같습니다. 그런데 원본 <code>arr</code> 의 세 칸도 0 이 되어 있습니다. 데이터가 몰래 바뀌는 사고입니다.</p>
 <p style="font-size:.94rem">먼저 말을 세웁니다. <code>arr[a:b]</code> 처럼 시작과 끝을 콜론으로 적어 일부 구간을 꺼내는 것이 <b>슬라이스 (slice)</b>입니다. 위치는 0 부터 세고, 끝 위치 칸은 <b>포함하지 않습니다</b>(<code>arr[2:5]</code> 는 위치 2·3·4 의 세 칸). NumPy 는 슬라이스를 꺼낼 때 값을 복사하지 않고, 원본이 놓인 같은 메모리를 가리키는 <b>창</b>만 만듭니다. 이 창이 <b>뷰 (view)</b>입니다. 뷰에 값을 쓰면 같은 메모리라서 원본이 바뀝니다. 값을 독립된 새 메모리에 옮겨 담은 것이 <b>복사 (copy)</b>이고, <code>.copy()</code> 로 만듭니다. 복사에 쓰면 원본은 그대로입니다. 2장에서 목록은 값을 가리키는 화살표를 늘어놓은 것이라 했는데, 배열은 값이 그 자리에 있어서 "같은 자리를 가리키는 창"이 가능합니다.</p>
-<p style="font-size:.94rem">이 창은 슬라이스에서만 생기지 않습니다. §7 코드가 맨 처음 만드는 <code>arr = ok["score"].to_numpy()</code> 도 표의 점수 열을 같은 메모리로 가리키는 뷰입니다(<code>np.shares_memory</code> 가 <code>True</code>). 그래서 이 <code>arr</code> 의 칸을 고치면 표 <code>ok</code> 의 점수도 바뀝니다(§7 의 <code>col[0] = 999</code> 가 그것을 보입니다). 이 편의 실험이 모두 <code>arr.copy()</code> 로 사본을 만든 뒤에 쓰는 까닭입니다. 표에서 꺼낸 배열을 고칠 때는 먼저 <code>.copy()</code> 를 합니다.</p>
+<p style="font-size:.94rem">이 창은 슬라이스에서만 생기지 않습니다. §7 코드가 맨 처음 만드는 <code>arr = ok["score"].to_numpy()</code> 도 표의 점수 열을 같은 메모리로 가리키는 뷰입니다(<code>np.shares_memory</code> 가 <code>True</code>). 그래서 이 <code>arr</code> 의 칸을 고치면 표 <code>ok</code> 의 점수도 바뀝니다(§7 의 <code>col[0] = 999</code> 가 그것을 보입니다). 이는 이 문서의 환경(pandas 2.2.3, Copy-on-Write 꺼짐)에서의 동작입니다. Copy-on-Write 가 켜지면(더 새 버전의 기본) <code>to_numpy()</code> 배열이 읽기 전용이 되어 <code>col[0] = 999</code> 는 오류로 멈추고, 어느 쪽이든 표를 건드리지 않으려면 <code>.copy()</code> 를 먼저 합니다. 이 편의 실험이 모두 <code>arr.copy()</code> 로 사본을 만든 뒤에 쓰는 까닭입니다. 표에서 꺼낸 배열을 고칠 때는 먼저 <code>.copy()</code> 를 합니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 시작과 끝 슬라이더로 구간을 정하고 쓰는 방식 다섯 가지를 눌러 보세요. 1) 뷰에 쓰면 원본의 같은 칸이 바뀌는지(바뀐 칸은 강조됩니다) 2) <code>.copy()</code>·마스크로 뽑은 것·목록 슬라이스에 쓰면 원본이 어떻게 되는지 3) 같은 마스크라도 값을 뽑아 쓰는 것(<code>v = arr[mask]</code>)과 대입의 왼쪽에 곧바로 쓰는 것(<code>arr[mask] = 0</code>)이 갈리는지 4) <code>np.shares_memory</code> 가 알려 주는 "같은 메모리를 보는가"가 방식마다 어떻게 갈리는지 보세요. 마스크를 쓰는 두 방식은 구간이 아니라 80 점 이상인 칸을 쓰므로 구간 슬라이더가 꺼집니다.</div>
 <div class="lab">
   <div class="labtitle">구간을 꺼내 0 으로 고쳤을 때 원본은</div>
@@ -342,7 +342,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <dt>warnings.catch_warnings(record=True)</dt><dd>파이썬이 내는 경고를 막지 않고 목록에 모아 둡니다. 경고는 오류와 달리 계산을 멈추지 않는 알림입니다. <code>warnings.simplefilter("always")</code> 는 같은 경고가 여러 번 나도 매번 기록하게 합니다(없으면 같은 자리의 경고가 두 번째부터 기록되지 않을 수 있습니다).</dd>
 </dl>
 <div class="qna" data-label="쓰는 pandas 버전에 따라 달라지나요?" data-q="연쇄 인덱싱의 결과는 pandas 버전에 따라 달라지나요?">
-  <p>원본이 바뀌지 않는다는 결과는 같지만, 알려 주는 방식은 버전마다 다릅니다. 이 문서의 환경(pandas 2.2.3)에서는 <code>SettingWithCopyWarning</code> 경고가 뜹니다. 더 새 버전에서는 복사와 원본을 더 엄격히 가르는 방식(Copy-on-Write)이 기본이 되어, 같은 줄에서 <code>SettingWithCopyWarning</code> 대신 <code>ChainedAssignmentError</code> 경고가 나고 원본이 안 바뀝니다(이 환경에서도 <code>pd.options.mode.copy_on_write = True</code> 로 켜면 그렇게 나옵니다). 버전마다 경고가 없거나 문구가 다를 수 있으니, 경고를 읽어 내는 코드는 <b>경고가 하나도 안 났을 때</b>(기록 목록이 빈 경우)도 견디게 씁니다. 어느 버전이든 한 번의 <code>loc</code> 으로 쓰면 의도대로 원본이 고쳐집니다. 쓰는 환경의 버전은 <code>pd.__version__</code> 으로 확인합니다.</p>
+  <p>원본이 바뀌지 않는다는 결과는 같지만, 알려 주는 방식은 버전마다 다릅니다. 이 문서의 환경(pandas 2.2.3)에서는 <code>SettingWithCopyWarning</code> 경고가 뜹니다. 더 새 버전에서는 복사와 원본을 더 엄격히 가르는 방식(Copy-on-Write)이 기본이 되어, 같은 줄에서 <code>SettingWithCopyWarning</code> 대신 <code>ChainedAssignmentError</code> 경고가 나고 원본이 안 바뀝니다(이 환경에서도 <code>pd.options.mode.copy_on_write = True</code> 로 켜면 그렇게 나옵니다. 같은 설정에서 <code>to_numpy()</code> 로 꺼낸 배열은 읽기 전용이 됩니다). 버전마다 경고가 없거나 문구가 다를 수 있으니, 경고를 읽어 내는 코드는 <b>경고가 하나도 안 났을 때</b>(기록 목록이 빈 경우)도 견디게 씁니다. 어느 버전이든 한 번의 <code>loc</code> 으로 쓰면 의도대로 원본이 고쳐집니다. 쓰는 환경의 버전은 <code>pd.__version__</code> 으로 확인합니다.</p>
 </div>
 <p style="font-size:.94rem">원본을 지키는 법은 둘입니다. 고치기 전에 <code>.copy()</code> 로 독립된 사본을 만들거나, 고칠 칸을 한 번의 <code>loc</code> 로 직접 가리키는 것입니다. 이 구분은 다음 절에서 직접 쓰입니다. 계산을 함수에 담아 다시 쓰려면, 함수가 받은 배열을 고쳐도 되는지부터 정해야 하기 때문입니다.</p>
 
@@ -452,7 +452,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <dt>loop() == vec()</dt><dd>두 방법의 합이 같은지 묻습니다. 같으면 <code>True</code> 입니다.</dd>
   <dt>for name in [...]:</dt><dd>도시 이름을 하나씩 꺼내 아래 들여쓴 줄을 도시 수만큼 되풀이합니다. <code>arr[city == name]</code> 은 §3 의 마스크로 그 도시의 점수만 뽑습니다.</dd>
   <dt>try: … except TypeError as e:</dt><dd>오류가 날 수 있는 줄을 <code>try</code> 아래에 두고, 그 오류가 나면 멈추는 대신 <code>except</code> 아래를 실행합니다(2장에서 본 모양입니다). 오류 메시지는 <code>e</code> 에 담깁니다.</dd>
-  <dt>col = ok["score"].to_numpy()</dt><dd>표의 점수 열을 배열로 꺼냅니다. 이 배열은 표와 같은 메모리를 보는 뷰라, <code>col[0] = 999</code> 를 쓰면 표의 첫 점수도 999 가 됩니다(출력 <code>True 999.0</code>).</dd>
+  <dt>col = ok["score"].to_numpy()</dt><dd>표의 점수 열을 배열로 꺼냅니다. 이 환경(Copy-on-Write 꺼짐)에서는 표와 같은 메모리를 보는 뷰라, <code>col[0] = 999</code> 를 쓰면 표의 첫 점수도 999 가 됩니다(출력 <code>True 999.0</code>). Copy-on-Write 가 켜진 환경에서는 읽기 전용이라 이 줄이 오류로 멈춥니다.</dd>
   <dt>warnings.simplefilter("always")</dt><dd>같은 경고가 여러 번 나도 매번 기록하게 합니다.</dd>
   <dt>[w.category.__name__ for w in caught]</dt><dd>기록한 경고 각각의 종류 이름을 목록으로 만듭니다. 경고가 없으면 빈 목록이라 오류 없이 지나갑니다. 뒤의 <code>(d["score"] == 0).sum()</code> 은 연쇄 인덱싱 뒤 점수가 0 인 줄의 수이고, 원본이 안 바뀌어 0 입니다.</dd>
   <dt>n, m, sd = score_stats(…)</dt><dd>함수가 돌려준 값 세 개를 한 번에 세 이름에 나눠 담습니다.</dd>
@@ -667,7 +667,7 @@ function draw1(){
 }
 function text1(){
   var n=NS[6];
-  T('p1a','문제 1번의 답: 점수 8개를 되풀이해 '+fmtN(n)+'칸으로 늘리고 가산점 5점을 더한 합은 반복문과 배열 한 줄이 모두 '+fmtN(loopTotal(n,5))+' 로 같습니다. 시간은 반복문 '+fmtMs(T_LOOP[6])+', 배열 한 줄 '+fmtMs(T_VEC[6])+' 로 배열 쪽이 '+ratioTxt(T_LOOP[6],T_VEC[6])+' 빠릅니다(이 컴퓨터의 값이고, 비율의 큰 흐름이 중요합니다). 2) 단계에서 보이듯 이 격차는 두 이유가 곱해진 결과입니다. 하나는 반복을 파이썬이 한 바퀴씩 도느냐 기계어 코드가 도느냐이고, 다른 하나는 값이 흩어진 객체냐 나란한 배열이냐입니다(나란히 놓인 값은 메모리를 차례로 읽으며 한꺼번에 합칠 수 있습니다). 두 합이 같다고 확인한 것은 점수와 가산점이 정수값이라 더하는 순서가 달라도 합이 어긋나지 않기 때문입니다. 87.3 같은 소수 점수였다면 두 방법의 합이 아주 작게 달라 == 가 False 일 수 있으니, 소수에서는 <code>np.isclose</code> 로 견줍니다.');
+  H('p1a','문제 1번의 답: 점수 8개를 되풀이해 '+fmtN(n)+'칸으로 늘리고 가산점 5점을 더한 합은 반복문과 배열 한 줄이 모두 '+fmtN(loopTotal(n,5))+' 로 같습니다. 시간은 반복문 '+fmtMs(T_LOOP[6])+', 배열 한 줄 '+fmtMs(T_VEC[6])+' 로 배열 쪽이 '+ratioTxt(T_LOOP[6],T_VEC[6])+' 빠릅니다(이 컴퓨터의 값이고, 비율의 큰 흐름이 중요합니다). 2) 단계에서 보이듯 이 격차는 두 이유가 곱해진 결과입니다. 하나는 반복을 파이썬이 한 바퀴씩 도느냐 기계어 코드가 도느냐이고, 다른 하나는 값이 흩어진 객체냐 나란한 배열이냐입니다(나란히 놓인 값은 메모리를 차례로 읽으며 한꺼번에 합칠 수 있습니다). 두 합이 같다고 확인한 것은 점수와 가산점이 정수값이라 더하는 순서가 달라도 합이 어긋나지 않기 때문입니다. 87.3 같은 소수 점수였다면 두 방법의 합이 아주 작게 달라 == 가 False 일 수 있으니, 소수에서는 <code>np.isclose</code> 로 견줍니다.');
 }
 
 /* ── §2 ── */
@@ -685,7 +685,7 @@ function draw2(){
     var rl=function(i){return r.R===8?NAMES8[i]:(r.R===4?'가산점 '+BON[i]:(r.R===1?'':i));},cl=function(j){return r.C===8?NAMES8[j]:(r.C===4?'가산점 '+BON[j]:j);};
     var t='<div class="okbox">통과 — 결과의 모양 <b>'+shp(r.shape)+'</b> ('+r.R*r.C+'칸)</div><div class="tbwrap"><table class="gt"><tr><th></th>'+r.m[0].map(function(_,j){return '<th>'+cl(j)+'</th>';}).join('')+'</tr>'+r.m.map(function(row,i){return '<tr><th>'+rl(i)+'</th>'+row.map(function(v){return '<td>'+f(v,1)+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>';
     H('res2',t);
-    H('ro2','결과의 모양은 두 모양의 각 축에서 <b>더 큰 쪽</b>입니다: '+shp(A.obj.shape)+' 와 '+shp(B.obj.shape)+' → <b>'+shp(r.shape)+'</b>. '+(r.R*r.C>1?'표의 칸은 점수와 가산점을 짝지어 실제로 더한 값입니다.':''));
+    H('ro2','결과의 모양은 두 모양의 각 축에서 <b>더 큰 쪽</b>입니다: '+shp(A.obj.shape)+' 와 '+shp(B.obj.shape)+' → <b>'+shp(r.shape)+'</b>. '+(r.R*r.C>1?(bk2==='bs81'?(r.R*r.C===64?'표의 칸은 점수와 점수를 짝지어 모든 쌍의 합을 낸 값입니다(예: 첫 줄은 첫 학생의 점수에 각 학생의 점수를 더한 값).':'표의 칸은 점수와 점수를 같은 자리끼리 더한 값입니다.'):'표의 칸은 점수와 가산점을 짝지어 실제로 더한 값입니다.'):''));
   }else{
     H('res2','<div class="errbox">ValueError: '+esc(r.msg)+'</div>');
     var bad=r.rows.filter(function(x){return !x.pass;})[0];
