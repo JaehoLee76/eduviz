@@ -84,16 +84,15 @@
     enter:function(E){ var self=this;
       var obs =[32,45,28,51,38,60,41,55,35,48,30,58];
       var pred=[33,43,30,49,40,57,39,53,37,46,32,55];
-      var trend=[]; // 이상치 크기(0~8, 0.5 간격)에 따른 RMSE·MAE 궤적
-      var d0=obs[0]-pred[0];
-      for(var k=0;k<=16;k++){
-        var kk=k*0.5;
-        var pe=pred.slice(); pe[0]=pred[0]-kk;
+      var trend=[]; // 0번째 예측을 관측값에서 kk만큼 더 멀리 떼어 놓았을 때(이상치 크기 0~20)의 RMSE·MAE 궤적
+      for(var k=0;k<=20;k++){
+        var kk=k;
+        var pe=pred.slice(); pe[0]=pred[0]+kk;   // 원래 오차(관측−예측)는 −1, 여기에 −kk가 더해집니다
         trend.push({k:kk, rmse:rmseOf(obs,pe), mae:maeOf(obs,pe)});
       }
       self.s={out:0, obs:obs, pred:pred, trend:trend};
-      E.controls('<div class="ctrl"><label>0번째 예측의 이상치 크기</label><input type="range" id="b161k" min="0" max="8" step="0.5" value="0"><output id="b161ko">0.0</output></div>');
-      E.bind('#b161k','input',function(e){ self.s.out=+e.target.value; document.getElementById('b161ko').textContent=self.s.out.toFixed(1); });
+      E.controls('<div class="ctrl"><label>이상치 크기 — 0번째 예측을 더 어긋나게 하는 양</label><input type="range" id="b161k" min="0" max="20" step="1" value="0"><output id="b161ko">0</output></div>');
+      E.bind('#b161k','input',function(e){ self.s.out=+e.target.value; document.getElementById('b161ko').textContent=self.s.out.toFixed(0); });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var code=[
@@ -106,7 +105,7 @@
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'error_metrics.py', 3);
 
-      var pe=s.pred.slice(); pe[0]=s.pred[0]-s.out;
+      var pe=s.pred.slice(); pe[0]=s.pred[0]+s.out;
       var rmse=rmseOf(s.obs,pe), mae=maeOf(s.obs,pe), mape=mapeOf(s.obs,pe);
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
@@ -114,11 +113,12 @@
       ctx.fillStyle=GLD; ctx.fillText('MAE  = '+mae.toFixed(2), W*0.04, ry+19);
       ctx.fillStyle=BLU; ctx.fillText('MAPE = '+mape.toFixed(1)+'%', W*0.04, ry+38);
       ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-      ctx.fillText('이상치가 0일 때: RMSE 2.33 · MAE 2.00', W*0.04, ry+62);
-      ctx.fillText('슬라이더를 올리면 한 점만 어긋납니다', W*0.04, ry+80);
+      ctx.fillText('이상치 0일 때: RMSE '+s.trend[0].rmse.toFixed(2)+' · MAE '+s.trend[0].mae.toFixed(2), W*0.04, ry+62);
+      ctx.fillText('슬라이더를 올리면 한 건만 더 어긋납니다', W*0.04, ry+80);
+      ctx.fillText('MAPE = |관측−예측| ÷ |관측| 의 평균(%)', W*0.04, ry+98);
 
       var px0=W*0.50, px1=W*0.97, pTop=42, pBot=210;
-      var kMax=8, yMax=0; s.trend.forEach(function(t){ if(t.rmse>yMax)yMax=t.rmse; }); yMax=Math.ceil(yMax)+0.5;
+      var kMax=20, yMax=0; s.trend.forEach(function(t){ if(t.rmse>yMax)yMax=t.rmse; }); yMax=Math.ceil(yMax)+0.5;
       function PXk(kv){ return px0+(kv/kMax)*(px1-px0); }
       function PYv(vv){ return pBot-(vv/yMax)*(pBot-pTop); }
       ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillStyle=TXT;
@@ -130,7 +130,7 @@
         s.trend.forEach(function(t,ti){ var xx=PXk(t.k), yy=PYv(t[key]); if(ti===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy); }); ctx.stroke(); }
       drawCurve('rmse',RED); drawCurve('mae',GLD);
       ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='center';
-      for(i=0;i<=8;i+=2){ ctx.fillText(''+i, PXk(i), pBot+16); }
+      for(i=0;i<=20;i+=5){ ctx.fillText(''+i, PXk(i), pBot+16); }
       var curX=PXk(s.out);
       ctx.strokeStyle=GRN; ctx.setLineDash([3,3]); ctx.lineWidth=1.2;
       ctx.beginPath(); ctx.moveTo(curX,pTop); ctx.lineTo(curX,pBot); ctx.stroke(); ctx.setLineDash([]);
@@ -141,7 +141,8 @@
       ctx.fillText('MAE는 절댓값만 더하므로 완만하게 증가합니다(같은 이상치라도 둔감)', px0, pBot+54);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 이상치를 키우며 RMSE·MAE가 갈라지는 정도를 비교하세요', true);
-      E.big('무엇을 오차라 부를 것인가', '12건의 예측·관측을 놓고 RMSE·MAE·MAPE를 실제로 계산합니다. 이상치가 없을 때는 RMSE 2.33·MAE 2.00으로 비슷하지만, 슬라이더로 0번째 예측 하나만 크게 어긋나게 만들면 RMSE는 오차를 제곱해서 더하기 때문에 훨씬 가파르게 치솟는 반면(이상치 8일 때 RMSE는 3배 이상 증가), MAE는 절댓값만 더하므로 완만하게 늘어납니다. 같은 예측 결과를 두고도 어떤 지표를 쓰느냐에 따라 「이 모델이 얼마나 나쁜가」에 대한 인상이 크게 달라진다는 뜻입니다 — 이상치가 잦은 데이터라면 MAE가, 큰 오차를 특히 경계해야 하는 문제라면 RMSE가 더 적합합니다.'); }
+      var t0=s.trend[0], t20=s.trend[20];
+      E.big('무엇을 오차라 부를 것인가', '12건의 예측·관측으로 RMSE·MAE·MAPE를 실제로 계산합니다. 이상치가 없을 때는 RMSE '+t0.rmse.toFixed(2)+'·MAE '+t0.mae.toFixed(2)+'로 비슷하지만, 슬라이더로 0번째 예측 한 건만 20만큼 더 어긋나게 하면 RMSE는 '+t20.rmse.toFixed(2)+'(약 '+(t20.rmse/t0.rmse).toFixed(1)+'배), MAE는 '+t20.mae.toFixed(2)+'(약 '+(t20.mae/t0.mae).toFixed(1)+'배)가 됩니다. RMSE는 오차를 제곱해 더하므로 큰 오차 하나에 훨씬 민감합니다. 이상치가 잦은 데이터라면 MAE가, 큰 오차를 특히 경계해야 하는 문제라면 RMSE가 더 적합합니다.'); }
   },
 
   // ══════════ 2. R²의 진짜 의미와 한계 ══════════
@@ -150,7 +151,7 @@
       // n=12, 진짜 신호 2개 + 잡음 예측변수 7개(고정 배열)
       var z1=[-1.8,-1.2,-0.7,-0.3,0.1,0.4,0.6,0.9,1.2,1.5,1.8,2.1];
       var z2=[0.9,-0.6,1.1,-1.3,0.4,-0.9,1.2,-0.4,0.7,-1.1,0.3,-0.7];
-      var noiseY=[0.3,-0.2,0.4,-0.5,0.1,-0.3,0.5,-0.4,0.2,-0.1,0.3,-0.2];
+      var noiseY=[3,-2,4,-5,1,-3,5,-4,2,-1,3,-2];   // y의 잡음(신호 2개로 설명되지 않는 몫)
       var y=z1.map(function(v,i){ return 2*v-1.5*z2[i]+noiseY[i]; });
       // 잡음 예측변수 7개(고정, 신호와 무관)
       var noiseCols=[
@@ -214,7 +215,8 @@
       ctx.fillText('조정 R²는 그 잡음 변수 구간에서 오히려 내려갑니다', px0, pBot+52);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 잡음 변수를 하나씩 추가하며 두 지표를 비교하세요', true);
-      E.big('R²의 진짜 의미와 한계', '표본이 겨우 12건뿐인 데이터에 신호가 되는 변수 2개와, y와 아무 상관 없는 잡음 변수 7개를 하나씩 더하며 R²와 조정 R²를 실제로 계산합니다. R²는 변수를 추가할 때마다 절대 줄지 않습니다 — 잡음 변수라도 훈련 데이터의 우연한 패턴에 맞춰 계수를 조정할 여지가 늘어나기 때문입니다(p=9까지 가면 R²는 0.97 이상으로 치솟습니다). 반면 조정 R²는 변수 수(p)에 대한 벌점이 들어 있어, 진짜 신호 2개를 넘어 잡음 변수를 추가하는 구간부터는 오히려 떨어집니다. R² 하나만 보고 「변수를 늘렸더니 모델이 좋아졌다」고 판단하면 이 함정에 빠지기 쉽습니다.'); }
+      var r2a=s.res[1], r2b=s.res[8];
+      E.big('R²의 진짜 의미와 한계', '표본이 12건뿐인 자료에 신호 변수 2개와, y와 무관한 잡음 변수 7개를 하나씩 더하며 R²와 조정 R²를 계산합니다. 진짜 신호 2개만 쓴 p=2에서 R²='+r2a.r2.toFixed(3)+', 조정 R²='+r2a.ar2.toFixed(3)+'입니다. 잡음 변수를 7개 더해 p=9가 되면 R²는 '+r2b.r2.toFixed(3)+'로 오르지만(변수를 추가하면 R²는 절대 줄지 않습니다) 조정 R²는 '+r2b.ar2.toFixed(3)+'으로 떨어집니다. R² 하나만 보고 「변수를 늘렸더니 모델이 좋아졌다」고 판단하면 이 함정에 빠집니다.'); }
   },
 
   // ══════════ 3. 예측 대 관측 그림 ══════════
@@ -270,14 +272,15 @@
       ctx.fillStyle=BLU; ctx.fillText('● 45도선 아래=과소예측', px0+150, pBot+38);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (좋은 모델 → 과소예측 → 과대예측)', true);
-      E.big('예측 대 관측 그림', '같은 14개 관측값에 세 가지 다른 예측 패턴을 겹쳐 45도 기준선과 함께 그립니다. 오차가 무작위로만 흩어진 좋은 모델은 점들이 45도선 양쪽에 고르게 흩어지고 평균 편향이 거의 0(-0.01)입니다. 반면 「과소예측」 패턴(예측=0.72×관측+3.2)은 값이 클수록 점들이 45도선 아래로 계속 처지는 계통적 패턴을 보이며 평균 편향이 -3.4로 뚜렷합니다. 「과대예측」 패턴은 반대로 점들이 선 위쪽에 몰려 평균 편향이 +5.4입니다. RMSE 하나만 보면 이런 계통적 치우침(편향)을 놓치기 쉽지만, 예측 대 관측 그림은 한눈에 드러내 줍니다.'); }
+      var bs=states.map(function(st){ var b=0; for(var q=0;q<obs.length;q++) b+=st.pred[q]-obs[q]; return b/obs.length; });
+      E.big('예측 대 관측 그림', '같은 14개 관측값에 세 가지 예측 패턴을 겹쳐 45도 기준선과 함께 그립니다. 오차가 무작위로 흩어진 좋은 모델은 점들이 45도선 양쪽에 고르게 놓이고 평균 편향이 '+(bs[0]>=0?'+':'')+bs[0].toFixed(2)+'로 거의 0입니다. 「과소예측」 패턴(예측=0.72×관측+3.2)은 값이 클수록 점이 45도선 아래로 처지며 평균 편향이 '+bs[1].toFixed(2)+'입니다. 「과대예측」 패턴은 반대로 점이 선 위쪽에 몰려 평균 편향이 +'+bs[2].toFixed(2)+'입니다. RMSE 하나만 보면 이런 계통적 치우침(편향)을 놓치기 쉽지만 예측 대 관측 그림은 한눈에 드러냅니다.'); }
   },
 
   // ══════════ 4. 분산-편향 트레이드오프 ══════════
   { id:'bda16_04',
     enter:function(E){ var self=this;
       var x=[0,1,2,3,4,5,6,7,8,9];
-      function fTrue(xv){ return 3+0.5*xv-0.15*xv*xv+0.01*xv*xv*xv; }
+      function fTrue(xv){ return 3+2.0*Math.sin(0.75*xv); }   // 곡선형 참함수(한 번 오르고 내려오는 파동)
       // 6개의 고정 "세계"(서로 다른 잡음 실현) — 하드코딩된 결정적 잡음 배열
       var noiseWorlds=[
         [0.7,-0.5,0.9,-0.3,0.6,-0.8,0.4,-0.6,0.5,-0.4],
@@ -287,32 +290,38 @@
         [0.5,-0.3,0.7,-0.8,0.4,-0.6,0.5,-0.7,0.4,-0.5],
         [-0.4,0.6,-0.5,0.4,-0.7,0.5,-0.6,0.3,-0.8,0.6]
       ];
-      var x0=5; // 평가 지점
+      // 평가 지점: x=0~9를 0.5 간격으로 19곳(훈련 점 사이·양 끝 포함)의 평균으로 편향²·분산을 잽니다
+      var grid=[]; for(var gi=0; gi<=18; gi++) grid.push(gi*0.5);
       var sc=scaleFor(x);
-      var degs=[1,2,3,4,5,6];
+      var degs=[1,2,3,4,5,6,7,8,9];
+      var allNoise=[]; noiseWorlds.forEach(function(nw){ allNoise=allNoise.concat(nw); });
+      var noiseVar=sampStd(allNoise)*sampStd(allNoise);
       var curve=degs.map(function(deg){
-        var preds=noiseWorlds.map(function(noise){
+        var predsAt=grid.map(function(){ return []; });
+        noiseWorlds.forEach(function(noise){
           var y=x.map(function(xv,i){ return fTrue(xv)+noise[i]; });
           var w=fitRidge(x.map(sc),y,deg,1e-6);
-          return polyPredict(w,sc(x0));
+          grid.forEach(function(g,gk){ predsAt[gk].push(polyPredict(w,sc(g))); });
         });
-        var mP=mean(preds);
-        var bias2=(mP-fTrue(x0))*(mP-fTrue(x0));
-        var variance=0; preds.forEach(function(p){ variance+=(p-mP)*(p-mP); }); variance/=preds.length;
-        var allNoise=[]; noiseWorlds.forEach(function(nw){ allNoise=allNoise.concat(nw); });
-        var noiseVar=sampStd(allNoise)*sampStd(allNoise);
-        return {deg:deg, bias2:bias2, variance:variance, noiseVar:noiseVar, total:bias2+variance+noiseVar, preds:preds};
+        var bias2=0, variance=0;
+        grid.forEach(function(g,gk){
+          var pr=predsAt[gk], mP=mean(pr);
+          bias2+=(mP-fTrue(g))*(mP-fTrue(g));
+          var v=0; pr.forEach(function(p){ v+=(p-mP)*(p-mP); }); variance+=v/pr.length;
+        });
+        bias2/=grid.length; variance/=grid.length;
+        return {deg:deg, bias2:bias2, variance:variance, noiseVar:noiseVar, total:bias2+variance+noiseVar};
       });
-      self.s={deg:1, curve:curve, x0:x0, fTrue:fTrue(x0)};
-      E.controls('<div class="ctrl"><label>모델 복잡도 — 다항식 차수</label><input type="range" id="b164d" min="1" max="6" step="1" value="1"><output id="b164do">1</output></div>');
+      self.s={deg:1, curve:curve};
+      E.controls('<div class="ctrl"><label>모델 복잡도 — 다항식 차수</label><input type="range" id="b164d" min="1" max="9" step="1" value="1"><output id="b164do">1</output></div>');
       E.bind('#b164d','input',function(e){ self.s.deg=+e.target.value; document.getElementById('b164do').textContent=self.s.deg; });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var code=[
-        {t:'preds = [fit(world_i, degree=d).predict(x0)', hl:'.predict('},
+        {t:'preds = [fit(world_i, degree=d).predict(grid)', hl:'.predict('},
         {t:'         for world_i in six_resamples]', dim:true},
-        {t:'bias2 = (mean(preds) - f_true(x0))**2', hl:'bias2'},
-        {t:'variance = mean((preds - mean(preds))**2)', hl:'variance'}
+        {t:'bias2 = ((mean(preds)-f_true(grid))**2).mean()', hl:'bias2'},
+        {t:'variance = preds.var(axis=0).mean()', hl:'variance'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'bias_variance.py', 2);
       var cur=s.curve[s.deg-1];
@@ -320,7 +329,7 @@
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
       ctx.fillStyle=RED; ctx.fillText('편향² = '+cur.bias2.toFixed(3), W*0.04, ry);
       ctx.fillStyle=BLU; ctx.fillText('분산  = '+cur.variance.toFixed(3), W*0.04, ry+18);
-      ctx.fillStyle=DIM; ctx.fillText('잡음σ² = '+cur.noiseVar.toFixed(3), W*0.04, ry+36);
+      ctx.fillStyle=DIM; ctx.fillText('잡음σ² = '+cur.noiseVar.toFixed(3)+' (만든 잡음 60개의 분산)', W*0.04, ry+36);
       ctx.fillStyle=GLD; ctx.font='600 12px ui-monospace,Menlo,monospace'; ctx.fillText('총 MSE = '+cur.total.toFixed(3), W*0.04, ry+58);
 
       // 스택 막대(현재 차수)
@@ -334,10 +343,10 @@
 
       var px0=W*0.50, px1=W*0.965, pTop=44, pBot=246;
       var yMax=0; s.curve.forEach(function(c){ if(c.total>yMax)yMax=c.total; }); yMax*=1.1;
-      function PXd(dv){ return px0+(dv-1)/5*(px1-px0); }
+      function PXd(dv){ return px0+(dv-1)/8*(px1-px0); }
       function PYv(vv){ return pBot-(vv/yMax)*(pBot-pTop); }
       ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillStyle=TXT;
-      ctx.fillText('차수별 총 MSE 분해 — 편향²(빨강)+분산(파랑)=U자', px0, 16);
+      ctx.fillText('차수별 총 MSE 분해 — 편향²(빨강)+분산(파랑)+잡음=U자(금)', px0, 16);
       ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(px0,pBot); ctx.lineTo(px1,pBot); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(px0,pTop); ctx.lineTo(px0,pBot); ctx.stroke();
@@ -345,7 +354,7 @@
         s.curve.forEach(function(c,ci){ var xx=PXd(c.deg), yy=PYv(c[key]); if(ci===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy); }); ctx.stroke(); }
       drawCurve('bias2',RED); drawCurve('variance',BLU); drawCurve('total',GLD);
       ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='center';
-      for(i=1;i<=6;i++) ctx.fillText(''+i, PXd(i), pBot+16);
+      for(i=1;i<=9;i++) ctx.fillText(''+i, PXd(i), pBot+16);
       var cx=PXd(s.deg);
       ctx.strokeStyle=GRN; ctx.setLineDash([3,3]); ctx.lineWidth=1.2;
       ctx.beginPath(); ctx.moveTo(cx,pTop); ctx.lineTo(cx,pBot); ctx.stroke(); ctx.setLineDash([]);
@@ -354,10 +363,11 @@
         ctx.fillStyle=col; ctx.beginPath(); ctx.arc(cx,PYv(cur[key]),4,0,7); ctx.fill();
       });
       ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('낮은 차수=편향 큼, 높은 차수=분산 큼 — 금색(총합)이 그 사이 어딘가에서 최소', px0, pBot+34);
+      ctx.fillText('낮은 차수=편향² 큼, 높은 차수=분산 큼 — 금색(총합)이 중간 차수에서 최소', px0, pBot+34);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 차수를 올리며 편향이 줄고 분산이 느는 것을 보세요', true);
-      E.big('분산-편향 트레이드오프', '똑같은 참함수에 서로 다른 잡음이 섞인 6개의 「세계」(고정된 잡음 실현)를 만들고, 각 세계에서 같은 차수의 다항식을 적합해 지점 x=5에서의 예측값 6개를 실제로 모읍니다. 차수가 낮으면(예: 1차) 6개의 예측이 서로 비슷하게 모여(분산 작음) 있지만 참값에서 멀리 떨어져(편향² 큼) 있고, 차수가 높으면(예: 6차) 6개의 예측이 세계마다 크게 흩어지며(분산 큼) 평균은 참값에 가까워집니다(편향² 작음). 편향²와 분산, 그리고 데이터 자체의 잡음σ²를 모두 더한 총 MSE는 차수 2~3 부근에서 최소가 되는 U자를 그립니다 — 15장에서 본 과적합의 U자 곡선이 정확히 이 세 조각으로 나뉘어 있었던 것입니다.'); }
+      var cb=s.curve, cmin=cb[0]; cb.forEach(function(c){ if(c.total<cmin.total) cmin=c; });
+      E.big('분산-편향 트레이드오프', '한 번 오르고 내려오는 참함수에 서로 다른 잡음이 섞인 6개의 「세계」를 만들고, 각 세계에서 같은 차수의 다항식을 적합해 x=0~9의 19개 지점에서 예측 6개를 모읍니다. 1차는 6개의 예측이 비슷하게 모여(분산 '+cb[0].variance.toFixed(3)+') 있지만 곡선을 따라가지 못해 참값에서 멀리 떨어지고(편향² '+cb[0].bias2.toFixed(3)+'), 9차는 평균이 참값에 가까워지는 대신(편향² '+cb[8].bias2.toFixed(3)+') 세계마다 예측이 크게 흩어집니다(분산 '+cb[8].variance.toFixed(3)+'). 잡음까지 더한 총 MSE는 '+cb[0].total.toFixed(2)+'(1차)에서 차수 '+cmin.deg+'의 '+cmin.total.toFixed(2)+'까지 내려갔다가 9차에서 '+cb[8].total.toFixed(2)+'로 다시 올라가는 U자를 그립니다 — 15장 과적합의 U자와 같은 모양입니다.'); }
   },
 
   // ══════════ 5. 성능 수치를 신뢰하는 법 ══════════
@@ -385,7 +395,7 @@
       var diffs=rmseB.map(function(v,i){ return v-rmseA[i]; });
       var meanDiff=mean(diffs), sdDiff=sampStd(diffs), seDiff=sdDiff/Math.sqrt(diffs.length);
       var distinguishable=Math.abs(meanDiff)>2*seDiff;
-      self.s={step:0, rmseA:rmseA, rmseB:rmseB, diffs:diffs, meanDiff:meanDiff, seDiff:seDiff, distinguishable:distinguishable};
+      self.s={step:0, N:N, rmseA:rmseA, rmseB:rmseB, diffs:diffs, meanDiff:meanDiff, seDiff:seDiff, distinguishable:distinguishable};
       E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
@@ -417,8 +427,8 @@
         }
         bar(60,'단순(2차)',d0,BLU); bar(130,'복잡(4차)',d1,GLD);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-        ctx.fillText('이 한 번의 비교만 보면 복잡한 모델이 확연히 나빠 보입니다', px0, 176);
-        ctx.fillText('하지만 폴드 하나로 내린 결론은 우연일 위험이 큽니다(15.3장)', px0, 196);
+        ctx.fillText('이 폴드에서 복잡-단순 차이는 '+(d1-d0>=0?'+':'')+(d1-d0).toFixed(3)+'입니다 (20개 평균은 '+(s.meanDiff>=0?'+':'')+s.meanDiff.toFixed(3)+')', px0, 176);
+        ctx.fillText('폴드 하나만으로는 차이의 크기를 믿기 어렵습니다(15.3절)', px0, 196);
       } else if(s.step===1){
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('짝지은 차이(복잡-단순) — 폴드 20개', px0, 26);
@@ -435,7 +445,8 @@
         ctx.fillStyle=RED; ctx.font='600 11.5px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
         ctx.fillText('평균 차이='+s.meanDiff.toFixed(3), px0, 232);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-        ctx.fillText('점 20개가 0 주위로 넓게 흩어져 있습니다', px0, 252);
+        var npos=s.diffs.filter(function(v){return v>0;}).length;
+        ctx.fillText('20개 중 '+npos+'개가 0보다 큽니다(복잡한 모델이 더 나쁨)', px0, 252);
       } else {
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('결론 — 평균 차이 대 표준오차', px0, 30);
@@ -446,12 +457,18 @@
         ctx.font='600 12.5px ui-monospace,Menlo,monospace';
         ctx.fillText(s.distinguishable?'|평균 차이| > 2×표준오차 → 구별 가능':'|평균 차이| < 2×표준오차 → 우연일 수 있음', px0, 106);
         ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText(s.distinguishable?'복잡한 모델이 통계적으로 뚜렷하게 더 나쁩니다':'단 한 번의 시험 점수 차이만으로 「더 낫다」고', px0, 132);
+        var npos2=s.diffs.filter(function(v){return v>0;}).length, sorted2=s.diffs.slice().sort(function(a,b){return a-b;}), med2=(sorted2[9]+sorted2[10])/2, mixed=s.distinguishable && npos2<0.75*s.diffs.length;
+        ctx.fillText(mixed?'그러나 폴드 '+s.diffs.length+'개 중 '+npos2+'개만 복잡한 모델이 나쁩니다(중앙값 '+med2.toFixed(3)+')':(s.distinguishable?'폴드의 대부분에서 복잡한 모델이 더 나쁩니다':'단 한 번의 시험 점수 차이만으로 「더 낫다」고'), px0, 132);
+        if(mixed) ctx.fillText('평균이 몇 개의 큰 차이에 끌렸을 수 있어 「뚜렷하다」고 단정하지 않습니다', px0, 152);
         if(!s.distinguishable) ctx.fillText('단정하기엔 변동폭(표준오차) 대비 차이가 작습니다', px0, 152);
+        ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
+        ctx.fillText('폴드 20개는 같은 '+s.N+'건에서 나와 서로 독립이 아니므로', px0, 180);
+        ctx.fillText('표준오차는 실제보다 작게 나오는 어림값입니다', px0, 198);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (한 폴드 → 20개 분포 → 통계적 결론)', true);
-      E.big('성능 수치를 신뢰하는 법', '같은 데이터를 5회 반복한 4겹 교차검증(폴드 20개)으로 단순(2차)·복잡(4차) 다항회귀를 짝지어 비교합니다. 첫 폴드 하나만 보면 복잡한 모델의 RMSE가 확연히 나빠 보이지만, 20개 폴드 전체의 차이(복잡-단순)를 모으면 평균 '+(s.meanDiff>=0?'+':'')+s.meanDiff.toFixed(3)+'로 0 주위에 넓게 흩어져 있음을 실제로 확인할 수 있습니다. 평균 차이를 표준오차('+s.seDiff.toFixed(3)+', ×2='+(2*s.seDiff).toFixed(3)+')와 비교하면 이 차이가 통계적으로 뚜렷한지, 아니면 「어쩌다 그렇게 보인」 우연의 범위인지 판단할 수 있습니다 — 한 번의 시험 점수로 두 모델의 우열을 단정하면 안 되는 이유가 바로 이 변동폭입니다.'); }
+      var dsorted=s.diffs.slice().sort(function(a,b){return a-b;}), dmed=(dsorted[9]+dsorted[10])/2, dpos=s.diffs.filter(function(v){return v>0;}).length;
+      E.big('성능 수치를 신뢰하는 법', '같은 '+s.N+'건 자료를 5회 반복한 4겹 교차검증(폴드 20개)으로 단순(2차)·복잡(4차) 다항회귀를 짝지어 비교합니다. 첫 폴드의 차이(복잡-단순)는 '+(s.rmseB[0]-s.rmseA[0]).toFixed(3)+', 20개 폴드의 평균 차이는 '+(s.meanDiff>=0?'+':'')+s.meanDiff.toFixed(3)+'이고 표준오차는 '+s.seDiff.toFixed(3)+'(×2='+(2*s.seDiff).toFixed(3)+')입니다. 평균 차이가 표준오차의 2배보다 '+(s.distinguishable?'크지만':'작고')+' 20개 중 '+dpos+'개만 0보다 크고 중앙값은 '+dmed.toFixed(3)+'입니다. 평균이 일부 큰 차이에 끌렸을 수 있으므로 복잡한 모델이 뚜렷하게 나쁘다고는 단정하지 않습니다. 폴드 점수들이 같은 자료에서 나와 독립이 아니라 표준오차도 어림값입니다.'); }
   }
 
   ];

@@ -113,7 +113,7 @@
   var NN18=(function(){
     var out=[];
     for(var H=1; H<=8; H++){
-      var predict=trainNN18(H,6000,0.15,20260721+H*7);
+      var predict=trainNN18(H,6000,0.15,20260721);
       var trR=rmseOf(TRAIN18.map(function(i){return Y18[i];}), TRAIN18.map(function(i){return predict(X18[i]);}));
       var vaR=rmseOf(VAL18.map(function(i){return Y18[i];}), VAL18.map(function(i){return predict(X18[i]);}));
       var curve=[]; for(var xg=0; xg<=35; xg+=1) curve.push(predict(xg));
@@ -138,33 +138,37 @@
   })();
   function marsPredict(x){ var b=MARS18.best; return b.w[0]+b.w[1]*Math.max(0,x-b.t)+b.w[2]*Math.max(0,b.t-x); }
 
-  // 18.4 — SVR: epsilon-무감 손실을 반복 가중 최소제곱(IRLS)으로 근사 학습(특징=[1,x,x^2])
-  var SVR_XM=mean(X18), SVR_XS=std(X18);
-  function svrNx(x){ return (x-SVR_XM)/SVR_XS; }
-  var SVR_XD=X18.map(function(x){ var xn=svrNx(x); return [1,xn,xn*xn]; });
-  function svrWls(W){ var XtWX=matMulW(SVR_XD,W,SVR_XD), XtWy=matVecW(SVR_XD,W,Y18); return solveLin(XtWX,XtWy); }
-  function svrPredAll(w){ return SVR_XD.map(function(row){ var s=0; for(var i=0;i<row.length;i++) s+=row[i]*w[i]; return s; }); }
-  function trainSVR18(eps){
-    var W=X18.map(function(){return 1;});
-    var w=svrWls(W);
-    for(var it=0; it<24; it++){
-      var preds=svrPredAll(w);
-      var Wtar=Y18.map(function(y,i){ var r=Math.abs(y-preds[i]); return r<=eps?0.02:1; });
-      W=W.map(function(wv,i){ return 0.5*wv+0.5*Wtar[i]; });
-      w=svrWls(W);
+  // 18.4 — 서포트 벡터 회귀(SVR): epsilon-무감 손실, 특징=[z, z², 1]
+  // 선형 SVR의 쌍대 좌표하강(liblinear 방식): 특징 [z, z², 1] 위에서 ½‖w‖² + C·Σmax(0,|y-w·x|-ε)를 최소화합니다.
+  // 확인 환경(파이썬 3.x, scikit-learn 1.8): LinearSVR(epsilon=ε, C=10, loss='epsilon_insensitive', fit_intercept=False)를
+  //   같은 특징 [z, z², 1]에 적합한 예측과 소수 넷째 자리까지 일치(ε=0.2/0.6/1.6/3.0 모두).
+  function svrDualFit(xArr,yArr,eps,C){
+    var xm=mean(xArr), xs=std(xArr), n=xArr.length, F=xArr.map(function(x){ var z=(x-xm)/xs; return [z,z*z,1]; });
+    var beta=[],w=[0,0,0],Q=[],i,it,j; for(i=0;i<n;i++){ beta.push(0); Q.push(F[i][0]*F[i][0]+F[i][1]*F[i][1]+1); }
+    for(it=0; it<4000; it++){
+      var mv=0;
+      for(i=0;i<n;i++){
+        var G=w[0]*F[i][0]+w[1]*F[i][1]+w[2]*F[i][2]-yArr[i], Gp=G+eps, Gn=G-eps, d;
+        if(Gp<Q[i]*beta[i]) d=-Gp/Q[i]; else if(Gn>Q[i]*beta[i]) d=-Gn/Q[i]; else d=-beta[i];
+        if(Math.abs(d)<1e-12) continue;
+        var bo=beta[i]; beta[i]=Math.min(Math.max(bo+d,-C),C); d=beta[i]-bo;
+        if(d!==0){ for(j=0;j<3;j++) w[j]+=d*F[i][j]; if(Math.abs(d)>mv) mv=Math.abs(d); }
+      }
+      if(mv<1e-10) break;
     }
-    return w;
+    return {w:w, beta:beta, predict:function(xv){ var z=(xv-xm)/xs; return w[0]*z+w[1]*z*z+w[2]; }};
   }
+  var SVR_C=10;
   var SVR18=(function(){
     var out=[];
     for(var e=0.2; e<=3.001; e+=0.1){
       var eps=+e.toFixed(2);
-      var w=trainSVR18(eps);
-      var preds=svrPredAll(w);
+      var fit=svrDualFit(X18,Y18,eps,SVR_C);
       var inTube=0, sv=0, sse=0;
-      for(var i=0;i<N18;i++){ var r=Math.abs(Y18[i]-preds[i]); if(r<=eps+1e-9) inTube++; else sv++; sse+=(Y18[i]-preds[i])*(Y18[i]-preds[i]); }
-      var curve=[]; for(var xg=0;xg<=35;xg+=1){ var xn=svrNx(xg); curve.push(w[0]+w[1]*xn+w[2]*xn*xn); }
-      out.push({eps:eps, inTube:inTube, sv:sv, rmse:Math.sqrt(sse/N18), curve:curve, w:w});
+      for(var i=0;i<N18;i++){ var pr=fit.predict(X18[i]), r=Math.abs(Y18[i]-pr); if(Math.abs(fit.beta[i])>1e-9) sv++; sse+=(Y18[i]-pr)*(Y18[i]-pr); }
+      var curve=[]; for(var xg=0;xg<=35;xg+=1) curve.push(fit.predict(xg));
+      inTube=N18-sv;
+      out.push({eps:eps, inTube:inTube, sv:sv, svMask:fit.beta.map(function(b){ return Math.abs(b)>1e-9; }), rmse:Math.sqrt(sse/N18), curve:curve});
     }
     return out;
   })();
@@ -247,19 +251,7 @@
     }
     function svrOn(trI){
       var xArr=trI.map(function(i){return X18[i];}), yArr=trI.map(function(i){return Y18[i];});
-      var xm2=mean(xArr), xs2=std(xArr);
-      function nx2(x){ return (x-xm2)/xs2; }
-      var Xd=xArr.map(function(x){ var xn=nx2(x); return [1,xn,xn*xn]; });
-      function wls(W){ var XtWX=matMulW(Xd,W,Xd), XtWy=matVecW(Xd,W,yArr); return solveLin(XtWX,XtWy); }
-      function predAll(w){ return Xd.map(function(row){ var s=0; for(var i=0;i<row.length;i++) s+=row[i]*w[i]; return s; }); }
-      var W=xArr.map(function(){return 1;}), w=wls(W);
-      for(var it=0; it<24; it++){
-        var preds=predAll(w);
-        var Wtar=yArr.map(function(y,i){ var r=Math.abs(y-preds[i]); return r<=0.6?0.02:1; });
-        W=W.map(function(wv,i){ return 0.5*wv+0.5*Wtar[i]; });
-        w=wls(W);
-      }
-      return function(xv){ var xn=nx2(xv); return w[0]+w[1]*xn+w[2]*xn*xn; };
+      return svrDualFit(xArr,yArr,0.6,SVR_C).predict;
     }
     function knnOn(trI){ return function(xv){ return knnPredictOn(trI,xv,3); }; }
     return {
@@ -282,7 +274,7 @@
       ];
       var acti=(s.step===0)?0:(s.step===1?1:2);
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'residual_check.py', acti);
-      var caps=['12건의 관측에 직선 하나를 최소제곱으로 맞춥니다',
+      var caps=['36건의 관측에 직선 하나를 최소제곱으로 맞춥니다',
                 '그 직선의 잔차(실제-예측)를 점마다 실제로 계산합니다',
                 '잔차를 구간별로 나눠 평균 내면 무작위가 아닌 패턴이 보입니다'];
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
@@ -329,7 +321,7 @@
       ctx.fillText(s.step===2 ? '초록=양, 빨강=음. 앞·뒤 구간은 (+), 중간 구간은 (-)로 체계적으로 쏠려 있습니다' : 'x = 0..35, 완만한 구간 뒤 가파른 구간으로 꺾이는 곡선 + 잡음', px0, pBot+22);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (직선 적합 → 잔차 → 패턴 확인)', true);
-      E.big('직선으로 안 되는 관계', '12건의 관측에 직선 하나를 최소제곱으로 맞추면 RMSE='+OLS18.rmse.toFixed(2)+'이 나옵니다. 그런데 그 직선의 잔차(실제-예측)를 x 순서대로 늘어놓고 앞·중간·뒤 세 구간의 평균을 실제로 계산하면 '+OLS18.zoneMeans[0].toFixed(2)+' → '+OLS18.zoneMeans[1].toFixed(2)+' → '+OLS18.zoneMeans[2].toFixed(2)+'로, 양(+)에서 음(-)으로 다시 양(+)으로 체계적으로 움직입니다. 잔차가 정말 무작위 잡음이라면 이런 구간별 쏠림이 나올 수 없습니다 — 이는 데이터에 직선이 못 담아내는 굽은 구조가 남아 있다는 뜻이고, 이 장에서는 그 구조를 잡아내는 네 가지 비선형 모델을 만납니다.'); }
+      E.big('직선으로 안 되는 관계', '36건의 관측에 직선 하나를 최소제곱으로 맞추면 RMSE='+OLS18.rmse.toFixed(2)+'이 나옵니다. 그런데 그 직선의 잔차(실제-예측)를 x 순서대로 12건씩 앞·중간·뒤 세 구간으로 나눠 구간 평균을 계산하면 '+OLS18.zoneMeans[0].toFixed(2)+' → '+OLS18.zoneMeans[1].toFixed(2)+' → '+OLS18.zoneMeans[2].toFixed(2)+'로, 양(+)에서 음(-)으로 다시 양(+)으로 체계적으로 움직입니다. 잔차가 정말 무작위 잡음이라면 이런 구간별 쏠림이 나올 수 없습니다 — 이는 데이터에 직선이 못 담아내는 굽은 구조가 남아 있다는 뜻이고, 이 장에서는 그 구조를 잡아내는 네 가지 비선형 모델을 만납니다.'); }
   },
 
   // ══════════ 2. 신경망 — 유연함의 대가 ══════════
@@ -341,11 +333,11 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var code=[
-        {t:'mlp = MLPRegressor(hidden_layer_sizes=(h,),', hl:'MLPRegressor'},
-        {t:"     activation='tanh', max_iter=6000)", dim:true},
-        {t:'mlp.fit(X_train, y_train)', hl:'.fit('},
-        {t:'rmse(y_train, mlp.predict(X_train))  # 훈련', hl:'y_train'},
-        {t:'rmse(y_val, mlp.predict(X_val))      # 검증', hl:'y_val'}
+        {t:'for it in range(6000):   # lr=0.15, 전체 27건 한꺼번에', dim:true},
+        {t:'    a1 = np.tanh(np.outer(z, w1) + b1)   # 순전파', hl:'np.tanh'},
+        {t:'    err = a1 @ w2 + b2 - y_z             # 예측 오차', hl:'err'},
+        {t:'    w2 -= lr * 2*(a1.T @ err)/n          # 역전파·경사하강', hl:'lr'},
+        {t:'rmse(y_val, predict(z_val))   # 검증(초기값 고정)', hl:'y_val'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'mlp_demo.py', 2);
 
@@ -388,7 +380,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '슬라이더로 은닉 노드 수를 올려 검증 오차가 다시 커지는 지점을 찾아보세요', true);
-      E.big('신경망 — 유연함의 대가', '입력 1개 → 은닉 노드 h개(쌍곡탄젠트 활성화) → 출력 1개인 작은 신경망을 순전파·역전파를 직접 구현해 경사하강으로 학습시킵니다. 은닉 노드를 1개에서 8개로 슬라이더로 늘리면 훈련 RMSE는 대체로 계속 줄어들지만(파라미터가 늘어 곡선이 더 자유로워지므로), 검증 RMSE는 h='+NN18.best.H+' 부근에서 최저('+NN18.best.valRMSE.toFixed(3)+')를 찍고 그 뒤로는 다시 커집니다. 은닉 노드가 너무 많으면 27개뿐인 훈련점의 잡음까지 곡선의 일부로 외워버리기 때문입니다 — 15장에서 본 그 U자 곡선이 신경망의 은닉층 크기에서도 똑같이 나타납니다. 실전에서는 이 지점을 넘지 않도록 L2 규제나 조기종료(검증 오차가 더 이상 줄지 않으면 학습을 멈추는 것)를 함께 씁니다.'); }
+      E.big('신경망 — 유연함의 대가', '신경망은 입력을 여러 은닉 노드(작은 계산 단위)에 보내 각각 tanh(S자 모양의 곡선 함수)로 구부린 뒤 합쳐 출력하는 모델입니다. 계산을 앞으로 흘려 예측을 내는 것이 순전파, 예측 오차를 거꾸로 되짚어 각 가중치를 얼마나 고칠지 구하는 것이 역전파이며, 그 방향으로 조금씩 고치기를 반복하는 것이 경사하강입니다. 훈련 27건·검증 9건 한 번의 분할에서 은닉 노드를 1개에서 8개로 늘리면 훈련 RMSE는 '+NN18.list[0].trainRMSE.toFixed(2)+'에서 '+NN18.list[7].trainRMSE.toFixed(2)+'로 줄고, 이 고정 초기값에서 검증 RMSE는 노드 '+NN18.best.H+'개가 최저('+NN18.best.valRMSE.toFixed(3)+')입니다. 다만 초기값과 최적화 방법이 바뀌면 달라집니다. L-BFGS로 초기값 5개를 돌린 별도 확인에서는 노드 3개 이상의 검증 RMSE가 0.55~0.73으로 흩어지고 8개에서도 0.58로 낮아 U자가 보이지 않았습니다. 검증 9건에서 노드 3~8개의 차이는 구별하기 어렵습니다.'); }
   },
 
   // ══════════ 3. 다변량 적응 회귀 스플라인(MARS) ══════════
@@ -472,7 +464,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (힌지 함수 → 절점 탐색 → 최적 절점)', true);
-      E.big('다변량 적응 회귀 스플라인(MARS)', '데이터가 스스로 「어디서 꺾이는지」를 알려주게 하는 방법입니다. 절점(knot) 후보 t마다 오른쪽으로만 기울어지는 힌지함수 h₊(x,t)=max(0,x-t)와 왼쪽으로만 기울어지는 h₋(x,t)=max(0,t-x)를 만들어 최소제곱으로 적합하고, SSE를 후보 28곳 전부에서 실제로 계산합니다. t=4부터 31까지 훑으면 SSE는 매끄러운 U자를 그리며 t='+MARS18.best.t+'에서 최솟값('+MARS18.best.sse.toFixed(2)+')을 기록합니다. 이 절점을 기준으로 앞 구간의 기울기는 '+(-MARS18.best.w[2]).toFixed(3)+', 뒤 구간의 기울기는 '+MARS18.best.w[1].toFixed(3)+'로 뚜렷이 갈립니다 — 직선 하나로는 억지로 눌러 담아야 했던 굽은 구조를, 데이터가 실제로 꺾이는 지점을 찾아 자연스럽게 표현한 것입니다.'); }
+      E.big('다변량 적응 회귀 스플라인(MARS)', '데이터가 스스로 「어디서 꺾이는지」를 알려주게 하는 방법입니다. 절점(knot) 후보 t마다 오른쪽으로만 기울어지는 힌지함수 h₊(x,t)=max(0,x-t)와 왼쪽으로만 기울어지는 h₋(x,t)=max(0,t-x)를 만들어 최소제곱으로 적합하고, SSE를 후보 28곳 전부에서 실제로 계산합니다. t=4부터 31까지 훑으면 SSE는 매끄러운 U자를 그리며 t='+MARS18.best.t+'에서 최솟값('+MARS18.best.sse.toFixed(2)+')을 기록합니다. 이 절점을 기준으로 앞 구간의 기울기는 '+(-MARS18.best.w[2]).toFixed(3)+', 뒤 구간의 기울기는 '+MARS18.best.w[1].toFixed(3)+'로 뚜렷이 갈립니다 — 직선 하나로는 담지 못한 굽은 구조를, 꺾이는 지점을 찾아 근사한 것입니다.'); }
   },
 
   // ══════════ 4. 서포트 벡터 회귀 ══════════
@@ -484,29 +476,31 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var code=[
-        {t:'svr = SVR(kernel="poly", degree=2, epsilon=eps)', hl:'epsilon=eps'},
-        {t:'svr.fit(X_train, y_train)', hl:'.fit('},
-        {t:'resid = np.abs(y - svr.predict(X))', hl:'resid'},
-        {t:'in_tube = (resid <= eps).sum()', hl:'in_tube'},
-        {t:'support_vectors = (resid > eps).sum()', hl:'support_vectors'}
+        {t:'Xf = np.c_[z, z**2]   # z = 표준화한 x, 특징 2개', hl:'np.c_'},
+        {t:'svr = LinearSVR(epsilon=eps, C=10,', hl:'LinearSVR'},
+        {t:'    loss="epsilon_insensitive").fit(Xf, y)', dim:true},
+        {t:'resid = np.abs(y - svr.predict(Xf))', hl:'resid'},
+        {t:'n_sv = (resid >= eps - 1e-6).sum()   # 경계 위·밖', hl:'n_sv'},
+        {t:'in_tube = len(y) - n_sv            # 안쪽', hl:'in_tube'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'svr_tube.py', 3);
       var cur=SVR18[s.idx];
       var ry=codeBot+22;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=GLD; ctx.fillText('ε = '+cur.eps.toFixed(1), W*0.04, ry);
-      ctx.fillStyle=GRN; ctx.fillText('튜브 안 점 수 = '+cur.inTube+' / '+N18, W*0.04, ry+19);
-      ctx.fillStyle=RED; ctx.fillText('서포트벡터 수 = '+cur.sv, W*0.04, ry+38);
+      ctx.fillStyle=GRN; ctx.fillText('튜브 안쪽 점 수 = '+cur.inTube+' / '+N18, W*0.04, ry+19);
+      ctx.fillStyle=RED; ctx.fillText('서포트벡터 수 = '+cur.sv+' (튜브 경계 위·밖)', W*0.04, ry+38);
       ctx.fillStyle=BLU; ctx.fillText('RMSE = '+cur.rmse.toFixed(3), W*0.04, ry+57);
       ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-      ctx.fillText('튜브 안(오차 ≤ ε)은 벌점이 없어 곡선 모양에 영향을 못 줍니다', W*0.04, ry+78);
+      ctx.fillText('튜브 안쪽(오차 < ε)은 벌점이 없어 곡선을 못 바꿉니다', W*0.04, ry+78);
+      ctx.fillText('C=10: 튜브 밖 오차에 주는 벌점의 세기(클수록 엄격)', W*0.04, ry+96);
 
       var px0=W*0.47, px1=W*0.965, pTop=30, pBot=200;
       var yMin=Math.min.apply(null,Y18)-1, yMax=Math.max.apply(null,Y18)+1;
       function PX(xv){ return px0+(xv/35)*(px1-px0); }
       function PY(yv){ return pBot-((yv-yMin)/(yMax-yMin))*(pBot-pTop); }
       ctx.font='11.5px sans-serif'; ctx.textAlign='left'; ctx.fillStyle=TXT;
-      ctx.fillText('회귀 곡선(금) ± ε 튜브(옅은 띠). 초록=튜브 안, 빨강=서포트벡터', px0, 18);
+      ctx.fillText('회귀 곡선(금) ± ε 튜브(띠). 초록=튜브 안쪽, 빨강=서포트벡터', px0, 18);
       ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(px0,pBot); ctx.lineTo(px1,pBot); ctx.stroke();
 
@@ -520,12 +514,11 @@
       ctx.stroke();
 
       X18.forEach(function(x,idx){
-        var pred=cur.curve[x], r=Math.abs(Y18[idx]-pred);
-        ctx.fillStyle=(r<=cur.eps+1e-9)?GRN:RED; ctx.beginPath(); ctx.arc(PX(x),PY(Y18[idx]),2.8,0,7); ctx.fill();
+        ctx.fillStyle=cur.svMask[idx]?RED:GRN; ctx.beginPath(); ctx.arc(PX(x),PY(Y18[idx]),2.8,0,7); ctx.fill();
       });
 
       E.tapHint(W/2, H*0.95, '슬라이더로 ε을 넓혀 튜브 안 점 수와 서포트벡터 수 변화를 보세요', true);
-      E.big('서포트 벡터 회귀', '일정 오차 범위(ε 튜브) 안에 들어온 점은 아예 벌점을 주지 않는다는 발상입니다. 이차항을 포함한 특징으로 epsilon-무감 손실을 반복 가중 최소제곱(IRLS)으로 근사 학습해, ε을 0.2부터 3.0까지 슬라이더로 넓히면 튜브 안 점 수는 '+SVR18[0].inTube+'개에서 시작해 점점 늘어나고, 튜브 밖에서 곡선의 모양을 실제로 결정짓는 서포트벡터 수는 그만큼 줄어드는 것을 매 단계 실제로 재계산합니다. ε이 너무 좁으면(0에 가까우면) 거의 모든 점이 서포트벡터가 되어 잡음까지 곡선에 반영되고, 너무 넓으면 곡선이 데이터의 진짜 굴곡을 놓치게 됩니다 — ε은 「이 정도 오차는 봐준다」는 관용의 크기를 정하는 다이얼입니다.'); }
+      E.big('서포트 벡터 회귀', '서포트 벡터 회귀(SVR)는 일정 오차 범위(ε 튜브) 안에 들어온 점에는 벌점을 주지 않는 회귀입니다. 특징은 z와 z²(z는 표준화한 x)이고 C=10은 튜브 밖 오차에 주는 벌점의 세기입니다. ε을 0.2에서 3.0까지 넓히면 튜브 안쪽 점(서포트벡터가 아닌 점) 수는 '+SVR18[0].inTube+'개에서 '+SVR18[SVR18.length-1].inTube+'개로 늘고, 곡선의 모양을 정하는 서포트벡터(튜브 경계 위나 밖의 점)는 '+SVR18[0].sv+'개에서 '+SVR18[SVR18.length-1].sv+'개로 줄어듭니다. ε이 너무 좁으면 잡음까지 곡선에 반영되고, 너무 넓으면 곡선이 데이터를 따라가지 못합니다.'); }
   },
 
   // ══════════ 5. k-최근접 이웃 회귀와 모델 선택 ══════════
@@ -553,7 +546,7 @@
       ctx.fillText('k가 크면 매끈하지만 굴곡을 놓칩니다', W*0.04, ry+58);
 
       ctx.font='600 12px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
-      ctx.fillText('이 장 네 모델의 4겹 교차검증 RMSE 비교', W*0.04, ry+84);
+      ctx.fillText('네 모델 4겹 CV RMSE', W*0.04, ry+84);
       var models=[{name:'신경망',v:COMPARE18.NN,col:GLD},{name:'MARS',v:COMPARE18.MARS,col:BLU},{name:'SVR',v:COMPARE18.SVR,col:RED},{name:'kNN',v:COMPARE18.kNN,col:GRN}];
       var bestM=models[0]; models.forEach(function(m){ if(m.v<bestM.v) bestM=m; });
       var bw2=(W*0.42-8)/4, by2=ry+94, bh2=46, maxV=Math.max.apply(null,models.map(function(m){return m.v;}));
@@ -592,7 +585,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '슬라이더로 k를 바꿔 곡선의 부드러움과 CV RMSE를 비교해 보세요', true);
-      E.big('k-최근접 이웃 회귀와 모델 선택', '새 입력값 주변에서 가장 가까운 k개 훈련점의 y값을 평균 내는, 가장 단순한 비선형 방법입니다. k를 1부터 13까지 슬라이더로 바꾸면 4겹 교차검증 RMSE는 k='+KNN18.best.k+'에서 최저('+KNN18.best.rmse.toFixed(3)+')를 찍습니다 — k가 작으면(k=1) 곡선이 각 점을 그대로 따라가 뾰족뾰족해지고(과적합), k가 크면(k=13) 너무 많은 이웃을 평균 내 굴곡을 뭉개버립니다(과소적합). 이 장에서 만난 신경망·MARS·SVR·kNN 네 모델을 같은 4겹 교차검증으로 공정하게 겨루면 MARS가 RMSE '+COMPARE18.MARS.toFixed(3)+'로 가장 낮고, 신경망('+COMPARE18.NN.toFixed(3)+')이 근소하게 뒤를 잇습니다 — 이 데이터처럼 뚜렷한 꺾임(절점) 하나가 구조의 전부라면 그 구조를 정확히 겨냥하는 MARS가 유리하고, 구조가 더 복잡하고 매끄럽다면 신경망이나 SVR이 유리해지는 식으로, 「어떤 모델이 항상 최고」는 없고 데이터의 생김새에 맞춰 골라야 합니다.'); }
+      E.big('k-최근접 이웃 회귀와 모델 선택', '새 입력값 주변에서 가장 가까운 k개 훈련점의 y값을 평균 내는 가장 단순한 비선형 방법입니다. k를 1부터 13까지 바꾸면 4겹 교차검증 RMSE는 k='+KNN18.best.k+'에서 최저('+KNN18.best.rmse.toFixed(3)+')입니다 — k가 작으면 곡선이 각 점을 따라 뾰족해지고, k가 크면 굴곡을 뭉갭니다. 네 모델을 같은 4겹으로 비교하면 신경망 '+COMPARE18.NN.toFixed(3)+'·MARS '+COMPARE18.MARS.toFixed(3)+'·SVR '+COMPARE18.SVR.toFixed(3)+'·kNN '+COMPARE18.kNN.toFixed(3)+'입니다. 설정은 앞 절에서 정한 값(은닉 노드 3개, ε=0.6·C=10, k=3)으로 고정했고 MARS는 폴드마다 절점을 다시 찾았습니다. 설정을 같은 자료로 정했으므로 약간 낙관적이며, SVR는 ε을 0.2~1.0으로 바꿔도 0.77~0.78이라 꼴찌의 원인은 2차 특징이 꺾임을 못 따라가는 것입니다.'); }
   }
 
   ];

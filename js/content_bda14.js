@@ -153,7 +153,7 @@
         ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=GRN;
         ctx.fillText('표준화 거리 1등 → 고객'+(winStd+1)+' (소득'+income[winStd]+', 나이'+age[winStd]+')', px0, 100);
         ctx.fillStyle=DIM; ctx.font='11px sans-serif';
-        ctx.fillText('거리='+stdD[winStd].toFixed(3)+' — 소득·나이 둘 다 질문 고객과 실제로 가깝습니다', px0, 118);
+        ctx.fillText('거리='+stdD[winStd].toFixed(3)+' — 소득·나이가 같은 무게로 반영되어 둘 다 가깝습니다', px0, 118);
         // mini scatter
         var sx0=px0, sx1=px1, sy0=140, sy1=272;
         var xMin=2500,xMax=9000,yMin=15,yMax=65;
@@ -174,7 +174,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (데이터 → 민감모델 → 표준화 → 이웃 비교)', true);
-      E.big('중심화와 척도화', '거리로 판단하는 모델은 눈금이 큰 변수에 휘둘립니다. 소득(수천 단위)과 나이(두 자릿수)를 그대로 두고 최근접 이웃을 찾으면, 소득 몇백만 원 차이가 나이 30년 차이보다 "더 가깝다"는 이상한 결론에 도달합니다. 평균을 빼고 표준편차로 나누는 표준화(centering and scaling)를 실제로 계산해 적용하면, 두 변수가 동등한 잣대로 비교되어 진짜로 비슷한 이웃(나이도 가깝고 소득도 가까운 사람)을 찾아냅니다 — 표를 눈으로 봐도 알기 어려운 이 차이가 계산으로는 선명하게 드러납니다.'); }
+      E.big('중심화와 척도화', '거리로 판단하는 모델은 눈금이 큰 변수에 휘둘립니다. 소득(수천 단위)과 나이(두 자릿수)를 그대로 두고 최근접 이웃을 찾으면, 소득 몇백만 원 차이가 나이 30년 차이보다 "더 가깝다"는 결론에 이릅니다. 평균을 빼고 표준편차로 나누는 표준화(centering and scaling)를 계산해 적용하면 두 변수가 같은 무게로 거리에 들어가 나이도 소득도 가까운 고객이 뽑힙니다. 다만 표준화는 두 변수를 똑같이 취급할 뿐이며, 어느 변수가 더 중요한지는 예측하려는 값에 달려 있습니다.'); }
   },
 
   // ══════════ 2. 치우친 분포 바로잡기 ══════════
@@ -199,12 +199,12 @@
         {t:'pt.lambdas_  # 찾아낸 λ', hl:'lambdas_'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'fix_skew.py', 4);
-      var curSkew=Math.abs(skewness(x.map(function(v){return boxcox(v,s.lam);})));
+      var curSigned=skewness(x.map(function(v){return boxcox(v,s.lam);})), curSkew=Math.abs(curSigned);
       var ry=codeBot+22;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=RED; ctx.fillText('원값 왜도 = '+rawSkew.toFixed(3)+'  (오른쪽으로 길게 늘어짐)', W*0.04, ry);
       ctx.fillStyle=GLD; ctx.fillText('로그(λ=0) 왜도 = '+logSkew.toFixed(3), W*0.04, ry+19);
-      ctx.fillStyle=GRN; ctx.fillText('λ='+s.lam.toFixed(1)+' 왜도 = '+curSkew.toFixed(3), W*0.04, ry+38);
+      ctx.fillStyle=GRN; ctx.fillText('λ='+s.lam.toFixed(1)+' 왜도 = '+(curSigned>=0?'+':'−')+curSkew.toFixed(3)+'  (|왜도|='+curSkew.toFixed(3)+')', W*0.04, ry+38);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
       ctx.fillText('왜도 0에 가까울수록 좌우로 균형 잡힌 분포입니다', W*0.04, ry+60);
       ctx.fillText('슬라이더로 λ를 움직여 왜도가 0에 가장 가까워지는 지점을 찾아보세요', W*0.04, ry+80);
@@ -336,12 +336,12 @@
         ctx.fillRect(px0,by2,Math.max(2,bw*r2),bh); ctx.strokeRect(px0,by2,Math.max(2,bw*r2),bh);
         ctx.fillStyle=GRN; ctx.fillText('PC2 = '+(r2*100).toFixed(1)+'%', px0+10, by2+bh/2+5);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('첫 축 하나로 전체 분산의 '+(r1*100).toFixed(0)+'%를 설명합니다', px0, by2+bh+34);
+        ctx.fillText('첫 축 하나로 전체 분산의 '+(r1*100).toFixed(1)+'%를 설명합니다', px0, by2+bh+34);
         ctx.fillText('폭·길이 두 변수를 PC1 하나로 줄여도 정보 손실이 거의 없다는 뜻입니다', px0, by2+bh+54);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (산점도 → 공분산 → 고유벡터 → 설명분산)', true);
-      E.big('차원을 줄이다 — 주성분', '세포의 폭과 길이는 상관계수 '+r.toFixed(2)+'로 거의 같은 정보를 중복해서 담고 있습니다. 공분산행렬을 실제로 계산하고, 2×2 대칭행렬의 고유값·고유벡터를 닫힌해로 직접 구하면 데이터가 가장 많이 흩어진 방향(첫 번째 주성분)이 드러납니다. 이 예제에서 첫 축 하나가 전체 분산의 '+((eig.lam1/totalVar)*100).toFixed(0)+'%를 설명합니다 — 두 변수를 하나로 압축해도 정보를 거의 잃지 않는다는 것을 계산으로 확인한 것입니다.'); }
+      E.big('차원을 줄이다 — 주성분', '세포의 폭과 길이는 상관계수 '+r.toFixed(2)+'로 거의 같은 정보를 중복해서 담고 있습니다. 공분산행렬(두 변수가 함께 변하는 정도를 모은 표)을 계산하고 2×2 대칭행렬의 고유값·고유벡터를 구하면 데이터가 가장 많이 흩어진 방향(첫 번째 주성분)이 드러납니다. 두 변수가 같은 단위라 척도화 없이 계산한 이 예제에서 첫 축 하나가 전체 분산의 '+((eig.lam1/totalVar)*100).toFixed(1)+'%를 설명하고, 표준화한 상관행렬로 계산하면 (1+r)/2 = '+((1+r)/2*100).toFixed(1)+'%입니다. 두 변수를 하나로 압축해도 정보를 거의 잃지 않습니다.'); }
   },
 
   // ══════════ 4. 쓸모없는·해로운 변수 걸러내기 ══════════
@@ -431,7 +431,8 @@
         ctx.fillText('고유값 비율 = '+uniqRatio.toFixed(1)+'%  (전체 12건 중 서로 다른 값은 2개뿐)', px0, by+bh+30);
         ctx.fillText('최다/차다 빈도비 = '+freqRatio.toFixed(1)+'배', px0, by+bh+50);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-        ctx.fillText('두 기준 모두 "거의 한 값만 반복된다"는 신호 — 이 변수는 제거 대상입니다', px0, by+bh+76);
+        ctx.fillText('두 값 모두 경험 기준(10% 미만·20배 이상)에는 못 미칩니다', px0, by+bh+76);
+        ctx.fillText('12건 중 11건이 같은 값이라 이 예제에서는 제거 대상으로 삼습니다', px0, by+bh+94);
       } else if(s.step===2){
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('상관행렬 (숫자 변수 4개)', px0, 30);
@@ -462,7 +463,8 @@
         ctx.fillStyle=GRN; ctx.fillText('제거 후: '+(greedy.remaining.length)+'개 ('+greedy.remaining.map(function(k){return names[keys.indexOf(k)];}).join(', ')+')', px0, by3+24);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
         ctx.fillText('근사 0분산 1개 + 상관필터 '+greedy.removed.length+'개 = 총 '+(1+greedy.removed.length)+'개 제거', px0, by3+50);
-        ctx.fillText('남은 변수만으로도 원래 정보의 핵심은 거의 그대로 남습니다', px0, by3+70);
+        ctx.fillText('규칙: 상관 높은 쌍에서 평균 상관이 더 큰 쪽을 버림(14.5와 같음)', px0, by3+70);
+        ctx.fillText('자료가 다르면 남는 변수도 다릅니다(14.5에서는 ch1_강도가 먼저 제거)', px0, by3+88);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (변수목록 → 근사0분산 → 상관행렬 → 반복제거)', true);
@@ -499,13 +501,44 @@
       }
       function accOf(yy,p){ var c=0; for(var i=0;i<yy.length;i++) if(yy[i]===p[i]) c++; return c/yy.length; }
       function buildRaw(idxs){ return idxs.map(function(i){ return [ch1[i],width[i],boundary[i],flag[i],noise[i]]; }); }
-      function buildPipe(idxs){ return idxs.map(function(i){ return [width[i], noise[i]]; }); }
-      function cvAcc(buildFn,K){
+      // 상관필터: 상관이 가장 높은 쌍을 찾아, 다른 변수들과의 평균 상관이 더 큰 쪽을 버립니다(임계 0.75). 목표변수는 보지 않습니다.
+      var ALLROWS=[]; for(var ri=0; ri<N; ri++) ALLROWS.push(ri);
+      var dataByKey={ch1:ch1, width:width, boundary:logb, noise:noise};
+      function greedyRemove(thresh, rows){
+        rows=rows||ALLROWS;
+        function col(k){ return rows.map(function(i){ return dataByKey[k][i]; }); }
+        var ks=['ch1','width','boundary','noise'], removed=[];
+        while(true){
+          var maxAbs=0, pair=null;
+          for(var a=0;a<ks.length;a++) for(var b=a+1;b<ks.length;b++){
+            var c=Math.abs(corr2(col(ks[a]),col(ks[b])));
+            if(c>maxAbs){ maxAbs=c; pair=[ks[a],ks[b]]; }
+          }
+          if(maxAbs<=thresh || !pair) break;
+          function avgC(k){ var s2=0,c2=0; ks.forEach(function(k2){ if(k2!==k){ s2+=Math.abs(corr2(col(k),col(k2))); c2++; } }); return c2?s2/c2:0; }
+          var rm=avgC(pair[0])>=avgC(pair[1])?pair[0]:pair[1], other=(rm===pair[0])?pair[1]:pair[0];
+          removed.push({key:rm, other:other, corr:maxAbs}); ks.splice(ks.indexOf(rm),1);
+        }
+        return {remaining:ks, removed:removed};
+      }
+      var greedy=greedyRemove(0.75);
+      // 폴드 안 파이프라인: 상관필터·근사 0분산 판정도 그 폴드의 훈련 행만 보고 하고, 시험 행에는 같은 열만 적용합니다.
+      var foldKeep=[];
+      function foldPlan(trainIdx){
+        var g=greedyRemove(0.75, trainIdx), keys=g.remaining.slice();
+        var distinct={}; trainIdx.forEach(function(i){ distinct[flag[i]]=1; });
+        var keepFlag=(Object.keys(distinct).length/trainIdx.length)>=0.2;
+        foldKeep.push({keys:keys, flag:keepFlag});
+        return {keys:keys, flag:keepFlag};
+      }
+      function cvAcc(buildFn,K,inFold){
         var accs=[];
         for(var kf=0;kf<K;kf++){
           var testIdx=[],trainIdx=[];
           for(var j=0;j<N;j++){ if(j%K===kf) testIdx.push(j); else trainIdx.push(j); }
-          var Xtr=buildFn(trainIdx), Xte=buildFn(testIdx);
+          var plan=inFold?foldPlan(trainIdx):null;
+          function bf(idxs){ return inFold ? idxs.map(function(i){ var r=plan.keys.map(function(k){ return dataByKey[k][i]; }); if(plan.flag) r.push(flag[i]); return r; }) : buildFn(idxs); }
+          var Xtr=bf(trainIdx), Xte=bf(testIdx);
           var Ytr=trainIdx.map(function(i){return y[i];}), Yte=testIdx.map(function(i){return y[i];});
           var std=standardizeTrTe(Xtr,Xte);
           var preds=knnPred(std.trS,Ytr,std.teS,3);
@@ -513,8 +546,9 @@
         }
         return accs;
       }
-      var rawAcc=cvAcc(buildRaw,5), pipeAcc=cvAcc(buildPipe,5);
-      self.s={step:0, ch1:ch1, width:width, boundary:boundary, flag:flag, noise:noise, logb:logb,
+      var rawAcc=cvAcc(buildRaw,5,false), pipeAcc=cvAcc(null,5,true);
+      var sameAsFull=foldKeep.filter(function(f){ return !f.flag && f.keys.slice().sort().join()===greedy.remaining.slice().sort().join(); }).length;
+      self.s={step:0, sameAsFull:sameAsFull, foldKeep:foldKeep, greedy:greedy, N:N, ch1:ch1, width:width, boundary:boundary, flag:flag, noise:noise, logb:logb,
         rawAcc:rawAcc, pipeAcc:pipeAcc };
       E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
@@ -552,51 +586,35 @@
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
         ctx.fillText('원값(위, 빨강) vs 로그값(아래, 초록) — 막대 길이 = |왜도|', px0, by+2*bh+34);
         ctx.fillText('20건 중 2건(48, 53)이 유난히 커서 오른쪽으로 꼬리가 깁니다', px0, by+2*bh+54);
-        ctx.fillText('로그를 취하면 그 꼬리가 짧아져 왜도가 줄어듭니다', px0, by+2*bh+74);
+        ctx.fillText('로그로 꼬리가 짧아졌지만 왜도 '+skewLog.toFixed(2)+'로 아직 치우쳐 있습니다', px0, by+2*bh+74);
       } else if(s.step===1){
+        var nameOf={ch1:'ch1_강도', width:'폭', boundary:'log(경곗값)', noise:'noise'};
         var names=['ch1_강도','폭','log(경곗값)','flag_const','noise'];
-        var vars={ch1:s.ch1, width:s.width, boundary:s.logb, noise:s.noise};
-        var keys=['ch1','width','boundary','noise'];
-        function greedyRemove(varsObj, thresh){
-          var ks=keys.slice(), removed=[];
-          while(true){
-            var maxAbs=0, pair=null;
-            for(var a=0;a<ks.length;a++) for(var b=a+1;b<ks.length;b++){
-              var c=Math.abs(corr2(varsObj[ks[a]],varsObj[ks[b]]));
-              if(c>maxAbs){ maxAbs=c; pair=[ks[a],ks[b]]; }
-            }
-            if(maxAbs<=thresh || !pair) break;
-            function avgC(k){ var s2=0,c2=0; ks.forEach(function(k2){ if(k2!==k){ s2+=Math.abs(corr2(varsObj[k],varsObj[k2])); c2++; } }); return c2?s2/c2:0; }
-            var a1=avgC(pair[0]), a2=avgC(pair[1]);
-            var rm=a1>=a2?pair[0]:pair[1];
-            removed.push(rm); ks.splice(ks.indexOf(rm),1);
-          }
-          return {remaining:ks, removed:removed};
-        }
-        var greedy=greedyRemove(vars,0.75);
+        var greedy=s.greedy;
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('필터링 전후 변수 목록', px0, 30);
         var ty=54,rh=24;
         for(i=0;i<5;i++){
           var isFlagRemoved = (names[i]==='flag_const');
           var keyOf=['ch1','width','boundary',null,'noise'][i];
-          var isCorrRemoved = keyOf && greedy.removed.indexOf(keyOf)>=0;
+          var isCorrRemoved = keyOf && greedy.removed.some(function(r){ return r.key===keyOf; });
           var removed = isFlagRemoved||isCorrRemoved;
           ctx.font='12px ui-monospace,Menlo,monospace';
           ctx.fillStyle= removed?RED:GRN;
           ctx.fillText((removed?'✗ ':'✓ ')+names[i]+(removed?'  ('+(isFlagRemoved?'근사0분산':'상관 중복')+')':'  (유지)'), px0, ty+i*rh);
         }
         ctx.fillStyle=GLD; ctx.font='600 13px ui-monospace,Menlo,monospace';
-        ctx.fillText('5개 → '+(greedy.remaining.length)+'개 ('+greedy.remaining.map(function(k){return names[keys.indexOf(k)];}).join(', ')+')', px0, ty+5*rh+20);
+        ctx.fillText('5개 → '+(greedy.remaining.length)+'개 ('+greedy.remaining.map(function(k){return nameOf[k];}).join(', ')+')', px0, ty+5*rh+20);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-        ctx.fillText('ch1_강도는 폭과 상관이 너무 높아(0.98) 오히려 먼저 걸러졌습니다', px0, ty+5*rh+44);
-        ctx.fillText('상관필터는 "정보가 많은 변수"가 아니라 "덜 얽힌 변수"를 남깁니다', px0, ty+5*rh+64);
+        ctx.fillText('제거 순서: '+greedy.removed.map(function(r){ return nameOf[r.key]+'(↔'+nameOf[r.other]+' 상관 '+r.corr.toFixed(2)+')'; }).join(' → '), px0, ty+5*rh+44);
+        ctx.fillText('규칙: 상관이 가장 높은 쌍에서 평균 상관이 더 큰 쪽을 버립니다(임계 0.75)', px0, ty+5*rh+64);
+        ctx.fillText('목표변수를 보지 않으므로 noise처럼 안 닮은 변수는 남습니다', px0, ty+5*rh+84);
       } else {
         var m1=mean(s.rawAcc), m2=mean(s.pipeAcc);
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('5겹 교차검증 정확도 — kNN(k=3)', px0, 30);
         var by0=54,rh2=56,bw=(px1-px0-160-90);
-        var groups=[{name:'원본 5변수', accs:s.rawAcc, col:RED, m:m1},{name:'정제 2변수', accs:s.pipeAcc, col:GRN, m:m2}];
+        var groups=[{name:'원본 5변수', accs:s.rawAcc, col:RED, m:m1},{name:'폴드 안 정제', accs:s.pipeAcc, col:GRN, m:m2}];
         groups.forEach(function(g,gi){
           var y2=by0+gi*rh2;
           ctx.font='12px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
@@ -609,12 +627,13 @@
         });
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.textAlign='left';
         ctx.fillText('작은 점 = 폴드 5개 각각의 정확도 · 막대 = 평균', px0, by0+2*rh2+10);
-        ctx.fillText('변수를 5개에서 2개로 줄였는데도 정확도는 '+(m1*100).toFixed(0)+'% → '+(m2*100).toFixed(0)+'%로 오히려 올랐습니다', px0, by0+2*rh2+32);
-        ctx.fillText('중복·잡음 변수가 kNN 거리 계산을 방해하고 있었다는 뜻입니다', px0, by0+2*rh2+52);
+        ctx.fillText('필터를 폴드의 훈련 행으로만 다시 하면 폭·noise 가 남는 폴드는 5개 중 '+s.sameAsFull+'개뿐입니다', px0, by0+2*rh2+32);
+        ctx.fillText('남는 변수가 폴드마다 달라 정확도는 '+(m1*100).toFixed(0)+'% → '+(m2*100).toFixed(0)+'%, 줄여도 '+(m2>=m1?'떨어지지 않았습니다':'낮아졌습니다'), px0, by0+2*rh2+52);
+        ctx.fillText('폴드당 '+(s.N/5)+'건이라 20건 중 한 건이 '+(100/s.N).toFixed(0)+'%p — 작은 차이는 우연일 수 있습니다', px0, by0+2*rh2+72);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (왜도교정 → 변수필터 → 성능비교)', true);
-      E.big('사례: 세포 이미지 품질 판정', '지금까지 배운 전처리를 한 흐름으로 적용합니다. 치우친 세포 경곗값은 로그로(왜도 '+skewRaw.toFixed(2)+' → '+skewLog.toFixed(2)+'), 거의 안 변하는 변수는 근사 0분산 규칙으로, 서로 닮은 변수는 상관필터(임계 0.75)로 걸러 5개였던 변수를 2개로 줄입니다. kNN(k=3)으로 5겹 교차검증을 실제로 돌려 보면, 원본 5변수의 평균 정확도는 '+(mean(s.rawAcc)*100).toFixed(0)+'%인데 정제된 2변수는 '+(mean(s.pipeAcc)*100).toFixed(0)+'%로 오히려 더 높습니다 — 전처리가 정보를 "잃는" 과정이 아니라 잡음을 걸러 신호를 더 또렷하게 만드는 과정임을 숫자로 확인한 것입니다.'); }
+      E.big('사례: 세포 이미지 품질 판정', '앞의 전처리를 한 흐름으로 적용합니다. 치우친 세포 경곗값은 로그로 고치고(왜도 '+skewRaw.toFixed(2)+' → '+skewLog.toFixed(2)+', 아직 치우침이 남음), 거의 안 변하는 변수는 근사 0분산 규칙으로, 서로 닮은 변수는 상관필터(임계 0.75)로 걸러 냅니다. 20건 전체로 걸러 보면 5개가 '+s.greedy.remaining.length+'개(폭·noise)가 되지만, 표준화와 같은 기준으로 필터도 교차검증 폴드의 훈련 행 안에서 다시 하면 폭·noise 가 남는 폴드는 5개 중 '+s.sameAsFull+'개뿐입니다. kNN(k=3) 5겹 교차검증 정확도는 원본 5변수 '+(mean(s.rawAcc)*100).toFixed(0)+'%, 폴드 안 정제 변수 '+(mean(s.pipeAcc)*100).toFixed(0)+'%이며 폴드당 4건이라 차이는 우연일 수 있습니다.'); }
   }
 
   ];

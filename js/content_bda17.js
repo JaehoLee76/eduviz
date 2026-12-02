@@ -1,4 +1,4 @@
-/* 빅데이터 분석 제17장 — 선형 회귀와 이웃 모델들 (사례: 분자 구조로 활성 예측)
+/* 빅데이터 분석 제17장 — 선형 회귀와 규제 모델들 (사례: 분자 구조로 활성 예측)
    동작(behavior)만. 텍스트=content/bda17.json. 엔진 js/engine.js 공유. 색: BDA=로즈 마젠타 테마.
    골든룰: 화면의 모든 수(상관계수·VIF·계수·CV RMSE·생존 변수 수)는 draw/build에서 실제 계산.
    기본 신호(잠재변수 z1,z2)는 고정 배열, 잡음 열은 고정 시드 선형합동생성기(LCG)로 결정적 사전계산.
@@ -60,6 +60,7 @@
   function ridgeFn(lambda){ return function(Xs,yc){ var Xt=matT(Xs), XtX=matMul(Xt,Xs); for(var i=0;i<XtX.length;i++) XtX[i][i]+=lambda; var Xty=matVec(Xt,yc); return solveLin(XtX,Xty); }; }
   function softThresh(z,lam){ if(z>lam) return z-lam; if(z<-lam) return z+lam; return 0; }
   function lassoCD(Xs,yc,lambda,iters){
+    if(lambda===0) return olsFn(Xs,yc);   // 벌점 0이면 최소제곱과 같은 해
     var n=Xs.length,p=Xs[0].length,w=new Array(p).fill(0),r=yc.slice(),it,j,i;
     for(it=0; it<iters; it++){
       for(j=0;j<p;j++){
@@ -111,12 +112,14 @@
   }
   function LCG(seed){ var s=seed>>>0; return function(){ s=(1103515245*s+12345)>>>0; return s/4294967296; }; }
 
-  // ── 공용 데이터셋(장 전체 공유) — 분자 구조 기술자 16건 ──────────
+  // ── 공용 데이터셋(장 전체 공유) — 화합물 32건 × 분자 구조 기술자 16개 ──────────
   // 잠재 인자 z1(질량 계열)·z2(전하 계열)를 예측변수 4개(x1..x4, 두 쌍이 서로 강하게 상관)가
-  // 각각 노이즈를 섞어 나타내고, 활성(y)=3z1-2z2+잡음. 8개의 추가 열은 y와 무관한 잡음 기술자.
-  var n=14;
-  var z1=[-2.0,-1.5,-1.1,-0.7,-0.4,-0.1,0.2,0.4,0.7,1.0,1.3,1.6,1.9,2.3];
-  var z2=[1.6,-0.8,1.2,-1.4,0.6,-0.3,1.0,-1.6,0.4,-0.5,1.4,-1.0,0.3,-1.2];
+  // 각각 노이즈를 섞어 나타내고, 활성(y)=3z1-2z2+잡음. 나머지 12개 열은 y와 무관한 잡음 기술자.
+  // 17.2~17.5 전부 같은 32건×16개 자료·같은 4겹(훈련 24건·검증 8건)을 쓴다.
+  // 확인 환경(파이썬 3.x, scikit-learn 1.8): LinearRegression 4겹 평균 2.964, Ridge(alpha=4) 1.814,
+  //   Lasso(alpha=0.25) 1.680, PLSRegression(2성분, scale=False) 1.930 — 이 화면의 계산과 소수 셋째 자리까지 일치.
+  var n=32;
+  var z1=[], z2=[]; for(var zi=0; zi<n; zi++){ z1.push(-2.0+4.3*zi/(n-1)); z2.push(1.6*Math.sin(1.9*zi+0.6)); }
   var rngE=LCG(20260725);
   function noiseArr(scale){ var a=[]; for(var i=0;i<n;i++) a.push((rngE()*2-1)*scale); return a; }
   var e1=noiseArr(0.35), e2=noiseArr(0.35), e3=noiseArr(0.35), e4=noiseArr(0.35), eY=noiseArr(2.2);
@@ -126,7 +129,7 @@
   var x4=z2.map(function(v,i){ return 0.85*v+e4[i]; });
   var y=z1.map(function(v,i){ return 3*v-2*z2[i]+eY[i]; });
   var noiseCols=[]; for(var kk=0;kk<8;kk++) noiseCols.push(noiseArr(1.3));
-  var X12=[]; for(var i=0;i<n;i++){ var row=[x1[i],x2[i],x3[i],x4[i]]; noiseCols.forEach(function(c){row.push(c[i]);}); X12.push(row); }
+  var X12=[]; for(var i=0;i<n;i++){ var row=[x1[i],x2[i],x3[i],x4[i]]; noiseCols.forEach(function(c){row.push(c[i]);}); X12.push(row); }  // 17.1~17.5 모두 아래 X16(16개)을 씁니다
   var noiseColsExtra=[]; for(kk=0;kk<4;kk++) noiseColsExtra.push(noiseArr(1.3));
   var X16=[]; for(i=0;i<n;i++){ var row2=X12[i].slice(); noiseColsExtra.forEach(function(c){row2.push(c[i]);}); X16.push(row2); }
   var X4=[]; for(i=0;i<n;i++) X4.push([x1[i],x2[i],x3[i],x4[i]]);
@@ -146,7 +149,22 @@
 
   // ══════════ 1. 최소제곱의 한계 ══════════
   { id:'bda17_01',
-    enter:function(E){ this.s={step:0}; E.setOn([]); },
+    enter:function(E){
+      var K=4, coefsByVar=[[],[],[],[]];
+      for(var kf=0;kf<K;kf++){
+        var trainIdx=[]; for(var j=0;j<n;j++) if(j%K!==kf) trainIdx.push(j);
+        var Xtr=trainIdx.map(function(i2){return X4[i2];}), ytr=trainIdx.map(function(i2){return y[i2];});
+        var std=standardizeCols(Xtr), Xtrs=applyStd(Xtr,std);
+        var my=mean(ytr), yc=ytr.map(function(v){return v-my;});
+        olsFn(Xtrs,yc).forEach(function(wv,vi){ coefsByVar[vi].push(wv); });
+      }
+      var sum12=coefsByVar[0].map(function(v,i){ return v+coefsByVar[1][i]; });
+      var vifs=[0,1,2,3,4].map(function(j2){ return vifOf(X5,j2); });
+      var X4drop=X4.map(function(r){ return [r[0],r[2],r[3]]; });
+      this.s={step:0, coefs:coefsByVar, sdSum12:sampStd(sum12), sum12:sum12, vifs:vifs,
+        cvAll:mean(kfoldRMSE(X4,y,olsFn,4)), cvDrop:mean(kfoldRMSE(X4drop,y,olsFn,4)),
+        r12:corrOf(x1,x2), r34:corrOf(x3,x4)};
+      E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var code=[
@@ -166,9 +184,9 @@
 
       var px0=W*0.50, px1=W*0.965;
       if(s.step===0){
-        var r12=corrOf(x1,x2), r34=corrOf(x3,x4);
+        var r12=s.r12, r34=s.r34;
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('두 기술자 x1·x2의 산점도', px0, 26);
+        ctx.fillText('두 기술자 x1·x2의 산점도 (화합물 '+n+'건)', px0, 26);
         var lo=Math.min.apply(null,x1.concat(x2))-0.4, hi=Math.max.apply(null,x1.concat(x2))+0.4;
         var pTop=42, pBot=210;
         function PX(v){ return px0+(v-lo)/(hi-lo)*(px1-px0); }
@@ -183,17 +201,9 @@
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
         ctx.fillText('x3·x4(전하 계열) 역시 corr = '+r34.toFixed(3)+'로 강하게 상관돼 있습니다', px0, pBot+62);
       } else if(s.step===1){
-        var K=4, coefsByVar=[[],[],[],[]];
-        for(var kf=0;kf<K;kf++){
-          var trainIdx=[]; for(var j=0;j<n;j++) if(j%K!==kf) trainIdx.push(j);
-          var Xtr=trainIdx.map(function(i2){return X4[i2];}), ytr=trainIdx.map(function(i2){return y[i2];});
-          var std=standardizeCols(Xtr), Xtrs=applyStd(Xtr,std);
-          var my=mean(ytr), yc=ytr.map(function(v){return v-my;});
-          var w=olsFn(Xtrs,yc);
-          w.forEach(function(wv,vi){ coefsByVar[vi].push(wv); });
-        }
+        var coefsByVar=s.coefs;
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('4겹 재훈련 — 표준화 계수 흔들림', px0, 24);
+        ctx.fillText('4겹 재훈련(훈련 '+(n-n/4)+'건씩) — 표준화 계수', px0, 24);
         var names=['x1','x2','x3','x4'];
         var allV=[]; coefsByVar.forEach(function(a){ allV=allV.concat(a); });
         var vlo=Math.min.apply(null,allV)-0.4, vhi=Math.max.apply(null,allV)+0.4;
@@ -208,11 +218,14 @@
           ctx.fillStyle=DIM; ctx.font='11px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
           ctx.fillText('표준편차='+sampStd(coefsByVar[vi]).toFixed(2), px1-92, y0+8);
         });
+        ctx.fillStyle=GRN; ctx.font='11.5px sans-serif'; ctx.textAlign='left';
+        ctx.fillText('x1+x2 계수의 합은 표준편차 '+s.sdSum12.toFixed(2)+'로 훨씬 안정적입니다', px0, by0+4*rh+8);
+        ctx.fillStyle=DIM; ctx.fillText('(개별 계수는 서로 몫을 주고받지만 합은 거의 그대로)', px0, by0+4*rh+26);
       } else {
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('VIF(분산팽창지수) — x1..x4 vs 무관 잡음열', px0, 24);
         var names2=['x1','x2','x3','x4','잡음열'];
-        var vifs=[0,1,2,3,4].map(function(j2){ return j2<4?vifOf(X5,j2):vifOf(X5,4); });
+        var vifs=s.vifs;
         var vMax=Math.max.apply(null,vifs)*1.1;
         var by=44, bh=30, bw2=(px1-px0-70);
         names2.forEach(function(nm,vi){
@@ -226,18 +239,41 @@
         });
         ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='left';
         ctx.fillText('VIF가 클수록(경험적으로 5~10 이상) 계수의 분산이 그만큼 부풀려집니다', px0, by+5*(bh+8)+10);
+        ctx.fillStyle=GLD; ctx.fillText('4겹 교차검증 RMSE: x1~x4 전부 '+s.cvAll.toFixed(2)+' · x2를 뺀 3개 '+s.cvDrop.toFixed(2), px0, by+5*(bh+8)+30);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (상관 확인 → 계수 흔들림 → VIF)', true);
-      E.big('최소제곱의 한계', '15장에서 본 공선성 문제를 회귀 계수 자체에서 다시 확인합니다. 두 기술자 x1·x2는 같은 잠재 인자(분자 질량 계열)를 나타내 상관계수 0.97로 거의 겹쳐 있고, x3·x4(전하 계열)도 0.97로 마찬가지입니다. 같은 절차로 4번 재훈련하면 x2의 표준화 계수는 폴드마다 1.36~3.21까지(거의 2.4배) 흔들리고, x4도 1.26~2.66까지 크게 흔들립니다 — 두 predictor가 「진짜 신호」의 몫을 서로 나눠 가지려 다투기 때문입니다. VIF(분산팽창지수)를 실제로 계산하면 x1~x4는 16~20 안팎으로 매우 높고, 이들과 무관한 잡음열은 1.1에 불과해 이 흔들림의 원인이 정확히 공선성임을 숫자로 확인할 수 있습니다.'); }
+      E.big('최소제곱의 한계', '화합물 '+n+'건의 기술자 중 x1·x2는 같은 잠재 인자(질량 계열), x3·x4는 같은 잠재 인자(전하 계열)를 나타내 상관계수가 각각 '+s.r12.toFixed(2)+'·'+s.r34.toFixed(2)+'입니다. 4겹으로 다시 훈련하면 x1의 표준화 계수는 '+Math.min.apply(null,s.coefs[0]).toFixed(2)+'~'+Math.max.apply(null,s.coefs[0]).toFixed(2)+', x2는 '+Math.min.apply(null,s.coefs[1]).toFixed(2)+'~'+Math.max.apply(null,s.coefs[1]).toFixed(2)+'까지 흔들립니다. VIF는 x1~x4가 '+Math.min.apply(null,s.vifs.slice(0,4)).toFixed(0)+'~'+Math.max.apply(null,s.vifs.slice(0,4)).toFixed(0)+', 무관한 잡음 기술자는 '+s.vifs[4].toFixed(1)+'입니다.'); }
   },
 
   // ══════════ 2. 부분최소제곱(PLS) ══════════
   { id:'bda17_02',
     enter:function(E){ var self=this;
-      var res=[]; for(var nc=1;nc<=8;nc++){ var sc=kfoldRMSE(X12,y,function(Xs,yc){return plsFit(Xs,yc,nc);},4); res.push({nc:nc,rmse:mean(sc)}); }
+      var res=[]; for(var nc=1;nc<=8;nc++){ var sc=kfoldRMSE(X16,y,function(Xs,yc){return plsFit(Xs,yc,nc);},4); res.push({nc:nc,rmse:mean(sc)}); }
       var best=res[0]; res.forEach(function(r){ if(r.rmse<best.rmse) best=r; });
-      self.s={nc:1, res:res, best:best};
+      // 네 기술자(x1..x4)의 표준화 값으로 첫 방향 두 가지를 실제로 계산: PCA 첫 주성분(분산 최대)·PLS 첫 가중치(y와의 공분산 최대)
+      var sd4=standardizeCols(X4), Z4=applyStd(X4,sd4), myAll=mean(y), yc4=y.map(function(v){return v-myAll;});
+      var C4=matMul(matT(Z4),Z4).map(function(r){ return r.map(function(v){return v/n;}); });
+      // 대칭 4×4 정확한 고유분해(야코비 회전)
+      var Aj=C4.map(function(r){return r.slice();}), Vj=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+      for(var sweep=0; sweep<60; sweep++){
+        var off=0; for(var jp=0;jp<4;jp++) for(var jq=jp+1;jq<4;jq++) off+=Aj[jp][jq]*Aj[jp][jq];
+        if(off<1e-22) break;
+        for(jp=0;jp<3;jp++) for(jq=jp+1;jq<4;jq++){
+          if(Math.abs(Aj[jp][jq])<1e-18) continue;
+          var th=0.5*Math.atan2(2*Aj[jp][jq], Aj[jq][jq]-Aj[jp][jp]), cs=Math.cos(th), sn=Math.sin(th), k2;
+          for(k2=0;k2<4;k2++){ var akp=Aj[k2][jp], akq=Aj[k2][jq]; Aj[k2][jp]=cs*akp-sn*akq; Aj[k2][jq]=sn*akp+cs*akq; }
+          for(k2=0;k2<4;k2++){ var apk=Aj[jp][k2], aqk=Aj[jq][k2]; Aj[jp][k2]=cs*apk-sn*aqk; Aj[jq][k2]=sn*apk+cs*aqk; }
+          for(k2=0;k2<4;k2++){ var vkp=Vj[k2][jp], vkq=Vj[k2][jq]; Vj[k2][jp]=cs*vkp-sn*vkq; Vj[k2][jq]=sn*vkp+cs*vkq; }
+        }
+      }
+      var evs=[0,1,2,3].map(function(q){ return {val:Aj[q][q], vec:[Vj[0][q],Vj[1][q],Vj[2][q],Vj[3][q]]}; }).sort(function(a,b){return b.val-a.val;});
+      var pc=evs[0].vec.slice(), eig1=evs[0].val, eig2=evs[1].val;
+      var pw=matVec(matT(Z4),yc4), pwn=Math.sqrt(dotv(pw,pw)); pw=pw.map(function(v){return v/pwn;});
+      if(pc[0]<0) pc=pc.map(function(v){return -v;});
+      if(pw[0]<0) pw=pw.map(function(v){return -v;});
+      var cosA=Math.min(1,Math.abs(dotv(pc,pw))), angle=Math.acos(cosA)*180/Math.PI;
+      self.s={nc:1, res:res, best:best, pc:pc, pw:pw, angle:angle, eig1:eig1, eig2:eig2};
       E.controls('<div class="ctrl"><label>PLS 성분 수</label><input type="range" id="b172n" min="1" max="8" step="1" value="1"><output id="b172no">1</output></div>');
       E.bind('#b172n','input',function(e){ self.s.nc=+e.target.value; document.getElementById('b172no').textContent=self.s.nc; });
       E.setOn([]); },
@@ -255,34 +291,30 @@
       ctx.fillStyle=GLD; ctx.fillText('성분 '+s.nc+'개  →  CV RMSE = '+cur.rmse.toFixed(3), W*0.04, ry);
       ctx.fillStyle=GRN; ctx.fillText('최적 = 성분 '+s.best.nc+'개 (RMSE='+s.best.rmse.toFixed(3)+')', W*0.04, ry+20);
       ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-      ctx.fillText('PLS는 X 12개 열의 정보를 성분 몇 개로', W*0.04, ry+44);
+      ctx.fillText('PLS는 X 16개 열의 정보를 성분 몇 개로', W*0.04, ry+44);
       ctx.fillText('압축하되, y와 관련된 방향을 우선합니다', W*0.04, ry+62);
 
-      // 위: PCA vs PLS 방향 토이 다이어그램(고정, 슬라이더 무관)
-      var tx0=W*0.50, tx1=W*0.72, ty0=32, tsz=100, cx0=tx0+tsz/2, cy0=ty0+tsz/2+8;
+      // 위: 첫 방향 두 가지(PCA 첫 주성분 vs PLS 첫 가중치)의 실제 적재값
+      var gx0=W*0.50, gx1=W*0.965, gw=(gx1-gx0)/4, names4=['x1','x2','x3','x4'];
       ctx.fillStyle=TXT; ctx.font='11.5px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('X만 보는 방향(파랑) vs y까지 보는 방향(초록)', tx0, 18);
-      ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.arc(cx0,cy0,tsz/2,0,7); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx0-tsz/2-6,cy0); ctx.lineTo(cx0+tsz/2+6,cy0); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx0,cy0-tsz/2-6); ctx.lineTo(cx0,cy0+tsz/2+6); ctx.stroke();
-      var pcaDeg=-45.0, plsDeg=122.4;
-      function arrow(deg,col,len,label){
-        var rad=deg*Math.PI/180;
-        var ex=cx0+Math.cos(rad)*len, ey=cy0-Math.sin(rad)*len;
-        ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(cx0,cy0); ctx.lineTo(ex,ey); ctx.stroke();
-        ctx.fillStyle=col; ctx.beginPath(); ctx.arc(ex,ey,3.5,0,7); ctx.fill();
-        ctx.font='600 11px sans-serif'; ctx.textAlign=(Math.cos(rad)>=0?'left':'right');
-        ctx.fillText(label, ex+(Math.cos(rad)>=0?4:-4), ey);
-      }
-      arrow(pcaDeg,BLU,tsz/2+2,'PCA');
-      arrow(plsDeg,GRN,tsz/2+2,'PLS');
+      ctx.fillText('x1~x4의 첫 방향 — PCA(파랑, X만 봄) vs PLS(초록, y까지 봄)', gx0, 13);
+      [{lab:'PCA',v:s.pc,col:BLU,y0:60},{lab:'PLS',v:s.pw,col:GRN,y0:140}].forEach(function(g){
+        ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(gx0,g.y0); ctx.lineTo(gx1,g.y0); ctx.stroke();
+        ctx.font='600 11px sans-serif'; ctx.fillStyle=g.col; ctx.textAlign='left'; ctx.fillText(g.lab, gx0, g.y0-34);
+        g.v.forEach(function(v,vi){
+          var bx=gx0+vi*gw+gw*0.3, bwid=gw*0.4, hh=v*26;
+          ctx.fillStyle=g.col+'88'; ctx.strokeStyle=g.col; ctx.fillRect(bx, hh>=0?g.y0-hh:g.y0, bwid, Math.abs(hh)); ctx.strokeRect(bx, hh>=0?g.y0-hh:g.y0, bwid, Math.abs(hh));
+          ctx.fillStyle=TXT; ctx.font='11px ui-monospace,Menlo,monospace'; ctx.textAlign='center';
+          ctx.fillText((v>=0?'+':'')+v.toFixed(2), bx+bwid/2, hh>=0?g.y0-hh-4:g.y0-hh+12);
+          ctx.fillStyle=DIM; ctx.fillText(names4[vi], bx+bwid/2, g.y0+26+14);
+        });
+      });
       ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('PCA='+pcaDeg.toFixed(0)+'도  PLS='+plsDeg.toFixed(0)+'도', tx0, ty0+tsz+34);
-      ctx.fillText('(분산만 보는 것과 y까지 보는 것의 실제 차이)', tx0, ty0+tsz+50);
+      ctx.fillText('두 방향 사이 각 '+s.angle.toFixed(0)+'도 (0도=같은 방향)', gx0, 196);
+      ctx.fillText('PCA 고유값 '+s.eig1.toFixed(3)+'·'+s.eig2.toFixed(3)+' — 거의 같으면 첫 방향이 불안정합니다', gx0, 211);
 
       // 아래: CV RMSE vs 성분 수
-      var px0=W*0.50, px1=W*0.965, pTop=210, pBot=330;
+      var px0=W*0.50, px1=W*0.965, pTop=240, pBot=338;
       function PXn(nv){ return px0+(nv-1)/7*(px1-px0); }
       var yMax=0; s.res.forEach(function(r){ if(r.rmse>yMax)yMax=r.rmse; }); yMax*=1.1;
       function PYr(rv){ return pBot-(rv/yMax)*(pBot-pTop); }
@@ -301,26 +333,26 @@
       ctx.fillStyle=BLU; ctx.beginPath(); ctx.arc(mx,PYr(cur.rmse),4.5,0,7); ctx.fill();
 
       E.tapHint(W/2, H*0.95, '슬라이더로 PLS 성분 수를 바꾸며 CV RMSE를 보세요', true);
-      E.big('부분최소제곱(PLS)', '주성분분석(PCA)은 X의 분산만 보고 방향을 고르지만, PLS는 그 방향이 y와 얼마나 관련 있는지까지 봅니다. 분산은 크지만 y와는 약하게만 관련된 방향(파랑, PCA)과 분산은 작아도 y와 강하게 관련된 방향(초록, PLS)을 실제로 계산해 나란히 그리면 두 방향이 뚜렷하게 갈립니다. 실제 12개 기술자에 PLS를 적용해 성분 수를 1개에서 8개까지 늘리며 4겹 교차검증 RMSE를 계산하면, 성분 1개(RMSE 2.60)에서 2개(2.28)로 크게 좋아지고 7개(1.42)에서 최소에 도달한 뒤 8개에서는 오히려 살짝(1.43) 나빠집니다 — 성분을 무한정 늘리는 것이 답이 아니라는 뜻입니다.'); }
+      E.big('부분최소제곱(PLS)', '주성분분석(PCA)은 X의 분산만 보고 방향을 고르고, PLS는 y와의 공분산이 큰 방향을 고릅니다. 네 기술자 x1~x4로 두 첫 방향을 실제로 계산하면 서로 '+s.angle.toFixed(0)+'도 벌어집니다(PCA 고유값이 '+s.eig1.toFixed(2)+'와 '+s.eig2.toFixed(2)+'로 거의 같아 PCA 첫 방향 자체는 불안정합니다). 16개 기술자에 PLS를 적용해 성분 수를 1개에서 8개까지 늘리며 4겹 교차검증 RMSE를 재면 성분 '+s.res[0].nc+'개 '+s.res[0].rmse.toFixed(2)+', '+s.best.nc+'개에서 최소 '+s.best.rmse.toFixed(2)+', 8개 '+s.res[7].rmse.toFixed(2)+'입니다.'); }
   },
 
   // ══════════ 3. 능형회귀(Ridge) ══════════
   { id:'bda17_03',
     enter:function(E){ var self=this;
       var lambdas=[0,0.2,0.5,1,2,4,7,12,20];
-      var stdFull=standardizeCols(X12), X12s=applyStd(X12,stdFull);
+      var stdFull=standardizeCols(X16), X16s=applyStd(X16,stdFull);
       var mYfull=mean(y), ycFull=y.map(function(v){return v-mYfull;});
-      var path=lambdas.map(function(lam){ var w=ridgeFn(lam)(X12s,ycFull); return {lam:lam, w:[w[0],w[1],w[2],w[3],w[4]]}; });
-      var cvr=lambdas.map(function(lam){ var sc=kfoldRMSE(X12,y,ridgeFn(lam),4); return {lam:lam, rmse:mean(sc)}; });
+      var path=lambdas.map(function(lam){ var w=ridgeFn(lam)(X16s,ycFull); return {lam:lam, w:[w[0],w[1],w[2],w[3],w[4]]}; });
+      var cvr=lambdas.map(function(lam){ var sc=kfoldRMSE(X16,y,ridgeFn(lam),4); return {lam:lam, rmse:mean(sc)}; });
       var best=cvr[0]; cvr.forEach(function(r){ if(r.rmse<best.rmse) best=r; });
       self.s={li:0, lambdas:lambdas, path:path, cvr:cvr, best:best};
-      E.controls('<div class="ctrl"><label>규제강도 λ</label><input type="range" id="b173l" min="0" max="8" step="1" value="0"><output id="b173lo">0</output></div>');
+      E.controls('<div class="ctrl"><label>규제강도 λ (9단계)</label><input type="range" id="b173l" min="0" max="8" step="1" value="0"><output id="b173lo">0</output></div>');
       E.bind('#b173l','input',function(e){ self.s.li=+e.target.value; document.getElementById('b173lo').textContent=self.s.lambdas[self.s.li]; });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var code=[
         {t:'ridge = Ridge(alpha=lam).fit(Xs, y)', hl:'Ridge'},
-        {t:'ridge.coef_             # 5개 계수', hl:'.coef_'},
+        {t:'ridge.coef_             # 표시: 앞 4개+잡음 1개', hl:'.coef_'},
         {t:'cross_val_score(ridge, X, y, cv=4)', hl:'cross_val_score'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'ridge_path.py', 0);
@@ -368,20 +400,21 @@
       ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(PXi(s.lambdas.indexOf(s.best.lam)),PYr(s.best.rmse),4.5,0,7); ctx.fill();
 
       E.tapHint(W/2, H*0.95, '슬라이더로 λ를 올리며 계수 수축과 CV 오차 U자를 보세요', true);
-      E.big('능형회귀(Ridge)', '계수에 크기 벌점(λ)을 주면 실제로 무슨 일이 일어나는지 12개 기술자 데이터로 확인합니다. 규제가 없을 때(λ=0)는 x1=3.11·x2=1.54처럼 상관된 두 계수가 제각각 요동치지만, λ를 키우면 x1·x2가 서로를 향해 수렴합니다(λ=20에서 각각 0.89로 거의 같아짐) — 능형회귀가 상관된 예측변수들에 「비슷한 몫」을 나눠주는 특성입니다. CV RMSE는 λ=0에서 3.20으로 나빴다가 λ=0.2에서 1.44로 급격히 떨어지고, 그 뒤로는 λ가 커질수록 서서히 다시 나빠지는 U자를 그립니다 — 규제가 전혀 없는 것도, 너무 많은 것도 최선이 아니라는 뜻입니다.'); }
+      var r0=s.path[0], rl=s.path[8], cv0=s.cvr[0];
+      E.big('능형회귀(Ridge)', '계수에 크기 벌점(λ)을 주면 무슨 일이 일어나는지 16개 기술자 자료로 봅니다. 규제가 없을 때(λ=0)는 상관된 x1='+r0.w[0].toFixed(2)+'·x2='+r0.w[1].toFixed(2)+'처럼 몫이 한쪽으로 쏠리지만, λ를 키우면 x1='+rl.w[0].toFixed(2)+'·x2='+rl.w[1].toFixed(2)+'(λ='+rl.lam+')로 서로 가까워집니다. 4겹 CV RMSE는 λ=0에서 '+cv0.rmse.toFixed(2)+', λ='+s.best.lam+'에서 최소 '+s.best.rmse.toFixed(2)+', λ=20에서 '+s.cvr[8].rmse.toFixed(2)+'로 U자를 그립니다.'); }
   },
 
   // ══════════ 4. 라쏘(Lasso)와 변수 선택 ══════════
   { id:'bda17_04',
     enter:function(E){ var self=this;
       var lambdas=[0,0.1,0.25,0.4,0.6,0.9,1.3,1.8,2.4];
-      var stdFull=standardizeCols(X12), X12s=applyStd(X12,stdFull);
+      var stdFull=standardizeCols(X16), X16s=applyStd(X16,stdFull);
       var mYfull=mean(y), ycFull=y.map(function(v){return v-mYfull;});
-      var path=lambdas.map(function(lam){ var w=lassoCD(X12s,ycFull,lam,100); var nz=w.filter(function(v){return Math.abs(v)>1e-6;}).length; return {lam:lam, w:[w[0],w[1],w[2],w[3],w[4]], survivors:nz}; });
-      var cvr=lambdas.map(function(lam){ var sc=kfoldRMSE(X12,y,function(Xs,yc){return lassoCD(Xs,yc,lam,100);},4); return {lam:lam, rmse:mean(sc)}; });
+      var path=lambdas.map(function(lam){ var w=lassoCD(X16s,ycFull,lam,300); var nz=w.filter(function(v){return Math.abs(v)>1e-6;}).length; return {lam:lam, w:[w[0],w[1],w[2],w[3],w[4]], survivors:nz}; });
+      var cvr=lambdas.map(function(lam){ var sc=kfoldRMSE(X16,y,function(Xs,yc){return lassoCD(Xs,yc,lam,300);},4); return {lam:lam, rmse:mean(sc)}; });
       var best=cvr[0]; cvr.forEach(function(r){ if(r.rmse<best.rmse) best=r; });
       self.s={li:0, lambdas:lambdas, path:path, cvr:cvr, best:best};
-      E.controls('<div class="ctrl"><label>규제강도 λ</label><input type="range" id="b174l" min="0" max="8" step="1" value="0"><output id="b174lo">0</output></div>');
+      E.controls('<div class="ctrl"><label>규제강도 λ (9단계)</label><input type="range" id="b174l" min="0" max="8" step="1" value="0"><output id="b174lo">0</output></div>');
       E.bind('#b174l','input',function(e){ self.s.li=+e.target.value; document.getElementById('b174lo').textContent=self.s.lambdas[self.s.li]; });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
@@ -396,7 +429,7 @@
       var a0=1.2,b0=2.0, ridgeAB=[a0/(1+lam), b0/(1+lam)], lassoAB=[softThresh(a0,lam/2), softThresh(b0,lam/2)];
       var ry=codeBot+18;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
-      ctx.fillText('λ = '+lam+'  생존 변수 = '+cur.survivors+'/12  CV RMSE = '+curCv.rmse.toFixed(3), W*0.04, ry);
+      ctx.fillText('λ = '+lam+'  생존 변수 = '+cur.survivors+'/'+X16[0].length+'  CV RMSE = '+curCv.rmse.toFixed(3), W*0.04, ry);
       var names=['x1','x2','x3','x4','잡음열'], cols=[RED,GLD,BLU,GRN,DIM];
       names.forEach(function(nm,vi){
         var v=cur.w[vi], zero=Math.abs(v)<1e-6;
@@ -411,7 +444,7 @@
       // 고정 스케일: a0+b0 규모(최대 반경 ≈3.4)가 항상 축 박스 안에 들어오도록 반지름 상한 기준으로 고정
       var scale=52/3.4, axisHalf=54;
       ctx.fillStyle=TXT; ctx.font='11px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('규제 없는 해(1.2,2.0)를 마름모·원으로 제약', tx0, ty0-8);
+      ctx.fillText('별도 장난감: 두 변수, 규제 없는 해(1.2,2.0)', tx0, ty0-8);
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(cx0-axisHalf,cy0); ctx.lineTo(cx0+axisHalf,cy0); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx0,cy0-axisHalf); ctx.lineTo(cx0,cy0+axisHalf); ctx.stroke();
@@ -426,7 +459,7 @@
       ctx.font='11px sans-serif'; ctx.textAlign='left';
       ctx.fillStyle=GLD; ctx.fillText('라쏘해=('+lassoAB[0].toFixed(2)+','+lassoAB[1].toFixed(2)+')', tx0, ty0+tsz+14);
       ctx.fillStyle=BLU; ctx.fillText('능형해=('+ridgeAB[0].toFixed(2)+','+ridgeAB[1].toFixed(2)+')', tx0, ty0+tsz+30);
-      if(lassoAB[0]<1e-6) { ctx.fillStyle=GRN; ctx.font='600 11px sans-serif'; ctx.fillText('마름모 뾰족한 꼭짓점에서 만나 a=0!', tx0, ty0+tsz+46); }
+      if(lassoAB[0]<1e-6) { ctx.fillStyle=GRN; ctx.font='600 11px sans-serif'; ctx.fillText('마름모 꼭짓점에서 만나 a=0 (위 자료와 별개)', tx0, ty0+tsz+46); }
 
       var px0b=W*0.50, px1b=W*0.965, qTop=228, qBot=330;
       function PXi(idx){ return px0b+idx/8*(px1b-px0b); }
@@ -440,7 +473,8 @@
       ctx.fillStyle=ROSE; ctx.beginPath(); ctx.arc(PXi(s.li),PYr(curCv.rmse),4.5,0,7); ctx.fill();
 
       E.tapHint(W/2, H*0.95, '슬라이더로 λ를 올리며 변수가 하나씩 탈락하는 것을 보세요', true);
-      E.big('라쏘(Lasso)와 변수 선택', '라쏘는 능형과 똑같이 계수에 벌점을 주지만, 벌점의 기하학적 모양이 다릅니다 — 능형의 제약은 원(L2), 라쏘의 제약은 마름모(L1)입니다. 규제 없는 해(1.2, 2.0)에 두 제약을 실제로 걸어보면, 능형해는 λ가 커져도 두 값 모두 asymptotic하게 줄어들 뿐 정확히 0이 되지 않는 반면, 라쏘해는 마름모의 뾰족한 꼭짓점에서 손실 등고선과 만나는 순간 한 계수가 정확히 0이 됩니다. 실제 12개 기술자에도 같은 일이 일어나 λ가 커질수록 생존 변수가 12개→8개→5개→4개→3개로 줄어들고, CV RMSE는 λ=0.1(1.65)에서 최소가 됩니다 — 라쏘는 오차를 줄이는 동시에 변수 선택까지 자동으로 해줍니다.'); }
+      var sv=s.path.map(function(p){return p.survivors;});
+      E.big('라쏘(Lasso)와 변수 선택', '라쏘는 능형과 똑같이 계수에 벌점을 주지만 벌점 모양이 다릅니다 — 능형은 원(L2), 라쏘는 마름모(L1)입니다. 오른쪽 위의 두 변수 장난감 그림은 위 표와 별개의 예제로, 마름모 꼭짓점에서 계수가 정확히 0이 되는 원리만 보여 줍니다. 실제 16개 기술자에서는 λ를 키울수록 살아남는 변수가 '+sv.join('→')+'개로 줄고, CV RMSE는 λ='+s.best.lam+'에서 최소 '+s.best.rmse.toFixed(2)+'입니다. λ는 모델마다 쓰임이 달라 능형의 λ와 같은 눈금으로 비교하지 않습니다.'); }
   },
 
   // ══════════ 5. 사례: 분자 구조로 활성 예측 ══════════
@@ -452,12 +486,35 @@
       var plsBest=plsRes[0]; plsRes.forEach(function(r){ if(mean(r.sc)<mean(plsBest.sc)) plsBest=r; });
       var ridgeRes=lambdasR.map(function(lam){ return {lam:lam, sc:kfoldRMSE(X16,y,ridgeFn(lam),4)}; });
       var ridgeBest=ridgeRes[0]; ridgeRes.forEach(function(r){ if(mean(r.sc)<mean(ridgeBest.sc)) ridgeBest=r; });
-      var lassoRes=lambdasL.map(function(lam){ var sc=kfoldRMSE(X16,y,function(Xs,yc){return lassoCD(Xs,yc,lam,100);},4);
-        var stdF=standardizeCols(X16), Xs16=applyStd(X16,stdF); var w=lassoCD(Xs16,y.map(function(v){return v-mean(y);}),lam,100);
+      var lassoRes=lambdasL.map(function(lam){ var sc=kfoldRMSE(X16,y,function(Xs,yc){return lassoCD(Xs,yc,lam,300);},4);
+        var stdF=standardizeCols(X16), Xs16=applyStd(X16,stdF); var w=lassoCD(Xs16,y.map(function(v){return v-mean(y);}),lam,300);
         var nz=w.filter(function(v){return Math.abs(v)>1e-6;}).length;
         return {lam:lam, sc:sc, survivors:nz}; });
       var lassoBest=lassoRes[0]; lassoRes.forEach(function(r){ if(mean(r.sc)<mean(lassoBest.sc)) lassoBest=r; });
-      self.s={step:0, p:X16[0].length, n:n,
+      // 이중 교차검증: 바깥 4겹(채점) × 안쪽 3겹(값 고르기). 바깥 시험 폴드는 값을 고르는 데 전혀 쓰지 않습니다.
+      function rmseOn(trI,teI,fitFn){
+        var Xtr=trI.map(function(i){return X16[i];}), ytr=trI.map(function(i){return y[i];}), Xte=teI.map(function(i){return X16[i];}), yte=teI.map(function(i){return y[i];});
+        var st=standardizeCols(Xtr), Xtrs=applyStd(Xtr,st), Xtes=applyStd(Xte,st), my=mean(ytr), w=fitFn(Xtrs,ytr.map(function(v){return v-my;}));
+        return rmseOf(yte, Xtes.map(function(r){ return my+dotv(r,w); }));
+      }
+      function nested(cands){   // cands: [{fit:function}] — 안쪽 3겹 평균이 가장 낮은 후보를 고름
+        var outer=[];
+        for(var kf=0;kf<4;kf++){
+          var te=[],tr=[]; for(var j=0;j<n;j++){ if(j%4===kf) te.push(j); else tr.push(j); }
+          var bestC=null, bestV=Infinity;
+          cands.forEach(function(c){
+            var sc=[]; for(var k3=0;k3<3;k3++){ var itr=[],ite=[]; tr.forEach(function(idx,pos){ if(pos%3===k3) ite.push(idx); else itr.push(idx); }); sc.push(rmseOn(itr,ite,c.fit)); }
+            var m=mean(sc); if(m<bestV){ bestV=m; bestC=c; }
+          });
+          outer.push(rmseOn(tr,te,bestC.fit));
+        }
+        return mean(outer);
+      }
+      var nOls=nested([{fit:olsFn}]);
+      var nPls=nested([1,2,3,4,5,6,7,8].map(function(nc2){ return {fit:function(Xs,yc){return plsFit(Xs,yc,nc2);}}; }));
+      var nRidge=nested(lambdasR.map(function(lam){ return {fit:ridgeFn(lam)}; }));
+      var nLasso=nested(lambdasL.map(function(lam){ return {fit:function(Xs,yc){return lassoCD(Xs,yc,lam,300);}}; }));
+      self.s={step:0, p:X16[0].length, n:n, nested:{ols:nOls,pls:nPls,ridge:nRidge,lasso:nLasso},
         ols:{mean:mean(olsSc), sd:sampStd(olsSc), sc:olsSc},
         pls:{mean:mean(plsBest.sc), nc:plsBest.nc, sd:sampStd(plsBest.sc)},
         ridge:{mean:mean(ridgeBest.sc), lam:ridgeBest.lam, sd:sampStd(ridgeBest.sc)},
@@ -473,25 +530,26 @@
       ];
       var acti=[0,2,2,3][s.step];
       var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'qsar_case.py', acti);
-      var caps=['표본 '+s.n+'건 vs 기술자 '+s.p+'개 — 변수가 표본에 육박합니다',
+      var caps=['화합물 '+s.n+'건 · 기술자 '+s.p+'개 — 4겹이면 훈련 '+(s.n*3/4)+'건에 변수 '+s.p+'개',
                 '최소제곱(OLS)을 그대로 적용하면 무슨 일이 벌어질까요',
                 'PLS·능형·라쏘 각각 최적 하이퍼파라미터를 교차검증으로 찾습니다',
-                '네 모델을 공정하게(같은 4겹 CV) 비교한 결론'];
+                '네 모델을 같은 4겹 CV 점수로 비교한 결론'];
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText(caps[s.step], W*0.04, codeBot+22);
 
       var px0=W*0.50, px1=W*0.965;
       if(s.step===0){
         ctx.fillStyle=TXT; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('표본 '+s.n+'건 · 기술자 '+s.p+'개', px0, 40);
-        var barY=64, barH=30, barW=(px1-px0)*0.5;
-        ctx.fillStyle=BLU+'55'; ctx.strokeStyle=BLU; ctx.fillRect(px0,barY,barW*(s.n/s.p),barH); ctx.strokeRect(px0,barY,barW*(s.n/s.p),barH);
-        ctx.fillStyle=BLU; ctx.font='600 12px ui-monospace,Menlo,monospace'; ctx.fillText('표본 n='+s.n, px0+4, barY+barH/2+4);
-        ctx.fillStyle=RED+'55'; ctx.strokeStyle=RED; ctx.fillRect(px0,barY+barH+10,barW,barH); ctx.strokeRect(px0,barY+barH+10,barW,barH);
-        ctx.fillStyle=RED; ctx.fillText('기술자 p='+s.p, px0+4, barY+barH+10+barH/2+4);
+        ctx.fillText('화합물 '+s.n+'건 · 기술자 '+s.p+'개', px0, 40);
+        var barY=60, barH=26, barW=(px1-px0)*0.5;
+        [['표본 n='+s.n, s.n, BLU],['4겹 훈련 '+(s.n*3/4)+'건', s.n*3/4, GLD],['기술자 p='+s.p, s.p, RED]].forEach(function(b,bi){
+          var by0=barY+bi*(barH+10), bw0=barW*(b[1]/s.p);
+          ctx.fillStyle=b[2]+'55'; ctx.strokeStyle=b[2]; ctx.fillRect(px0,by0,bw0,barH); ctx.strokeRect(px0,by0,bw0,barH);
+          ctx.fillStyle=b[2]; ctx.font='600 12px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(b[0], px0+4, by0+barH/2+4);
+        });
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('표본보다 변수가 더 많으면(p>n) 정규방정식이 특이(singular)해져', px0, barY+2*barH+42);
-        ctx.fillText('최소제곱 해가 유일하지 않게 됩니다 — 무한히 많은 「완벽한」 해가 존재', px0, barY+2*barH+62);
+        ctx.fillText('훈련 자료 '+(s.n*3/4)+'건으로 계수 '+s.p+'개(+절편)를 추정하면 남는 여유가 '+(s.n*3/4-s.p-1)+'건뿐이라', px0, barY+3*(barH+10)+14);
+        ctx.fillText('계수가 훈련 잡음까지 따라가 새 자료에서 흔들립니다', px0, barY+3*(barH+10)+34);
       } else if(s.step===1){
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('OLS를 그대로 적용 — 폴드별 CV RMSE', px0, 26);
@@ -509,7 +567,7 @@
         ctx.fillStyle=GLD; ctx.font='600 12px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
         ctx.fillText('평균 '+s.ols.mean.toFixed(2)+' · 표준편차 '+s.ols.sd.toFixed(2), px0, by+4*(bh+10)+8);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-        ctx.fillText('폴드마다 성능이 크게 요동칩니다(최저 1.19~최고 5.70) — 정규화가 필요한 이유', px0, by+4*(bh+10)+28);
+        ctx.fillText('폴드 RMSE '+Math.min.apply(null,sc).toFixed(2)+'~'+Math.max.apply(null,sc).toFixed(2)+' — 규제 없이는 새 자료에서 불안정합니다', px0, by+4*(bh+10)+28);
       } else if(s.step===2){
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('세 정규화 모델의 최적 하이퍼파라미터', px0, 26);
@@ -518,8 +576,9 @@
         ctx.fillStyle=GLD; ctx.fillText('Ridge λ='+s.ridge.lam+'   CV RMSE='+s.ridge.mean.toFixed(3), px0, 84);
         ctx.fillStyle=GRN; ctx.fillText('Lasso λ='+s.lasso.lam+'  CV RMSE='+s.lasso.mean.toFixed(3)+'  생존='+s.lasso.survivors+'/'+s.p, px0, 110);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-        ctx.fillText('세 방법 모두 교차검증 격자탐색으로 실제 계산한 최적값입니다', px0, 140);
-        ctx.fillText('(15장의 격자탐색·1-표준오차 규칙과 같은 방식)', px0, 160);
+        ctx.fillText('세 방법 모두 4겹 교차검증 격자탐색으로 계산한 값입니다', px0, 140);
+        ctx.fillText('(15장의 격자탐색과 같은 방식: 평균 오차가 가장 낮은 값을 고름)', px0, 160);
+        ctx.fillText('같은 점수로 값을 골랐으므로 이 오차는 조금 낙관적입니다', px0, 180);
       } else {
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('네 모델 비교 — 최종 CV RMSE', px0, 26);
@@ -539,11 +598,16 @@
           ctx.fillText(m.v.toFixed(3)+(isW?' ★':''), px0+50+w+6, y0+bh2/2+4);
         });
         ctx.fillStyle=GRN; ctx.font='600 12px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('최종 선택 = '+winner.name+' — 변수가 표본에 육박할 때 벌점 모델이 이깁니다', px0, by2+4*(bh2+10)+10);
+        ctx.fillText('최저 오차 = '+winner.name+' (OLS 대비 RMSE '+((1-winner.v/models[0].v)*100).toFixed(0)+'% 낮음)', px0, by2+4*(bh2+10)+10);
+        ctx.fillStyle=GLD; ctx.font='11.5px ui-monospace,Menlo,monospace';
+        ctx.fillText('이중 CV(값 고르기와 채점 분리): OLS '+s.nested.ols.toFixed(2)+' · PLS '+s.nested.pls.toFixed(2)+' · 능형 '+s.nested.ridge.toFixed(2)+' · 라쏘 '+s.nested.lasso.toFixed(2), px0, by2+4*(bh2+10)+30);
+        ctx.fillStyle=DIM; ctx.font='11px sans-serif';
+        ctx.fillText('값을 고른 점수보다 PLS 는 '+(s.nested.pls-s.pls.mean).toFixed(2)+', 능형 '+(s.nested.ridge-s.ridge.mean).toFixed(2)+', 라쏘 '+(s.nested.lasso-s.lasso.mean).toFixed(2)+' 높습니다(낙관의 크기)', px0, by2+4*(bh2+10)+48);
       }
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (차원 위기 → OLS 붕괴 → 격자탐색 → 최종 비교)', true);
-      E.big('사례: 분자 구조로 활성 예측', '16개 화합물에 기술자 '+s.p+'개(질량·전하 계열 4개 + 무관한 기술자 12개)가 딸린, 표본이 변수 수에 육박하는 전형적인 상황입니다. 최소제곱을 그대로 적용하면 정규방정식이 특이해져 폴드마다 CV RMSE가 1.19~5.70으로 크게 요동칩니다(평균 '+s.ols.mean.toFixed(2)+', 표준편차 '+s.ols.sd.toFixed(2)+'). PLS(성분 '+s.pls.nc+'개, RMSE '+s.pls.mean.toFixed(2)+')·능형(λ='+s.ridge.lam+', RMSE '+s.ridge.mean.toFixed(2)+')·라쏘(λ='+s.lasso.lam+', RMSE '+s.lasso.mean.toFixed(2)+', 변수 '+s.lasso.survivors+'개만 생존)를 같은 4겹 교차검증으로 공정하게 비교하면, 이번 데이터에서는 라쏘가 가장 낮은 오차로 승리합니다 — 변수를 줄여 해석까지 쉬워진다는 덤과 함께.'); }
+      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (표본 대 변수 → OLS → 격자탐색 → 최종 비교)', true);
+      var fm=[['OLS',s.ols.mean],['PLS',s.pls.mean],['능형',s.ridge.mean],['라쏘',s.lasso.mean]], fw=fm[0]; fm.forEach(function(m){ if(m[1]<fw[1]) fw=m; });
+      E.big('사례: 분자 구조로 활성 예측', '화합물 '+s.n+'건에 기술자 '+s.p+'개가 딸려, 4겹이면 훈련 '+(s.n*3/4)+'건에 변수 '+s.p+'개가 됩니다. 최소제곱은 폴드 RMSE가 '+Math.min.apply(null,s.ols.sc).toFixed(2)+'~'+Math.max.apply(null,s.ols.sc).toFixed(2)+'(평균 '+s.ols.mean.toFixed(2)+')입니다. 값을 같은 점수로 고른 결과는 PLS '+s.pls.mean.toFixed(2)+', 능형 '+s.ridge.mean.toFixed(2)+', 라쏘 '+s.lasso.mean.toFixed(2)+'로 '+fw[0]+'가 가장 낮습니다. 값을 고르는 안쪽 3겹과 채점하는 바깥 4겹을 나눈 이중 교차검증에서는 OLS '+s.nested.ols.toFixed(2)+', PLS '+s.nested.pls.toFixed(2)+', 능형 '+s.nested.ridge.toFixed(2)+', 라쏘 '+s.nested.lasso.toFixed(2)+'로 높아, 낙관의 크기는 모델마다 다릅니다.'); }
   }
 
   ];
