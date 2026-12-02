@@ -1,0 +1,950 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 8장 · 공부 시간으로 점수를 맞히려면 (긋기·읽기·믿기·늘리기·점검)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+
+td code,th code{overflow-wrap:anywhere}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#tb7 td:first-child{white-space:nowrap}
+.two>*{min-width:0}
+.fb[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 기초 · 선형 회귀</span></nav>
+
+<p class="eyebrow">빅데이터 분석 8장 · 문서형 실험실</p>
+<h1>공부 시간으로 점수를 맞히려면 — 직선 긋기·읽기·믿기·변수 늘리기·점검<small>학년 120명의 점수표에 직선을 긋는 기준(최소제곱)에서 출발해, 계수의 뜻, 그 계수를 얼마나 믿을지(표준오차·t·p), 변수를 하나 더 넣을 때 생기는 일(다중 회귀·다중공선성), 점 하나가 직선을 끌고 가는 힘(레버리지·Cook 거리)까지 직접 만지며 확인합니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 최소제곱 직선과 잔차제곱합, 단위·표준화·중심화, R²·조정 R²와 잔차의 곡률, 기울기의 표준오차·t·p·신뢰구간, 변수를 더한 다중 회귀, VIF와 정규방정식의 어긋남, 레버리지와 Cook 거리입니다.">
+  <b>[문제]</b> 6장·7장에서 쓴 파일 <code>grade.csv</code> 를 다시 씁니다. 한 학년 120명의 점수표이고, 열은 학번 <code>id</code>·도시 <code>city</code>·하루 평균 공부 시간 <code>hours</code>(시간, 0.5 단위)·모의고사 점수 <code>score</code> 입니다. 6장은 이 120명을 학년 전체(모집단)로 보고 직선과 r 을 있는 그대로 적은 값으로 읽었습니다. 이 편의 §1~§3 도 그렇게 읽습니다. §4 부터는 "이 직선이 공부 시간과 점수의 일반적인 관계를 말하는가"를 묻고, 그러려면 이 120명을 그런 관계에서 나온 <b>표본</b>으로 봐야 하므로 바꾸는 자리(§4 머리)에서 한 번 더 밝힙니다. 이 편의 물음은 하나입니다. <b>공부 시간을 알면 점수를 얼마나 맞힐 수 있고, 그 말을 얼마나 믿을 수 있는가.</b> 일곱 가지를 풉니다.
+  <ol>
+    <li>공부 시간으로 점수를 맞히는 최소제곱 직선의 절편 b₀·기울기 b₁ 과 잔차제곱합(SSE)을 쓰고, 기울기를 ±0.5 옮긴 직선(공부 시간의 평균과 점수의 평균이 만나는 점, 곧 평균점을 지나게 절편을 다시 잡음)의 SSE 와 견주세요.</li>
+    <li>공부 시간을 30분 단위(숫자 ×2)·분 단위(숫자 ×60)로 바꾸면 기울기가 어떻게 되는지, 표준화 계수, 공부 시간에서 평균을 뺀 값으로 적합했을 때의 절편, 4시간과 12시간의 예측 점수를 쓰세요.</li>
+    <li>이 직선의 R²·조정 R² 와 잔차의 곡률 상관을 쓰고, 아래 곡선형 자료(가상 10명)에서 직선과 2차 곡선의 R²·조정 R²·2차 항의 p 를 견주세요.</li>
+    <li>기울기의 표준오차·t·p·95% 신뢰구간을 쓰고, 120명에서 20명씩·120명씩 복원추출해 기울기 400개를 구해 그 표준편차를 식 s÷(sd(x)·√n) 과 견주세요.</li>
+    <li>복습 시간(review)과 점수와 무관한 열(junk)을 더한 다섯 모형의 계수·p·R²·조정 R²·표준화 계수를 쓰세요.</li>
+    <li>복습 시간이 공부 시간을 닮아 갈 때(ρ = 0.9, 0.99, 0.999) VIF·공부 시간 계수와 표준오차를 쓰고, 잡음 열을 바꿔 가며 공부 시간 계수가 어떻게 흔들리는지, 정규방정식으로 풀 때 lstsq 와 얼마나 어긋나는지 쓰세요.</li>
+    <li>24번 학생의 레버리지·Cook 거리와 그 학생을 뺀 직선, 공부 12시간·30점 학생 한 명을 더했을 때의 기울기·R²·r·그 학생의 레버리지·Cook 거리를 쓰세요.</li>
+  </ol>
+  <div class="two">
+    <div><div class="rowlab">곡선형 자료(가상 10명) — 연습 문제 묶음 수(묶음당 10문제)와 점수</div><div class="tbwrap"><table class="gt" id="tbCurve"></table></div></div>
+    <div><div class="rowlab">연습용으로 만드는 열 둘 — grade.csv 에는 없습니다</div>
+      <p style="font-size:.86rem;margin:.3rem 0"><b>review</b>(복습 시간) = 3 + 0.8·(ρ·z + √(1−ρ²)·e), <b>junk</b> = ρ 를 0 으로 둔 같은 꼴. z 는 공부 시간을 평균 0·표준편차 1 로 표준화한 값, e 는 시드 k 로 만든 잡음(평균 0, 표준편차 1, 공부 시간과 겹치는 부분이 없게 다듬음), ρ 는 review 와 hours 의 상관을 정하는 수입니다. 점수에는 관여하지 않도록 만든 열이라 점수에 대한 review 고유의 몫은 0 이 참입니다. 처음 쓰는 값은 review 가 ρ = 0.6·시드 0, junk 가 시드 2 입니다.</p></div>
+  </div>
+  <p style="font-size:.92rem">계수·표준오차·t·R²·조정 R²·VIF 는 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로, 레버리지·Cook 거리는 소수 셋째 자리까지, p 는 소수 넷째 자리까지 쓰되 0.0001 보다 작으면 지수 꼴(<code>3.07e-30</code>)로 씁니다. 1~7장에서 정의한 낱말 — 평균·표준편차·산점도·r·최소제곱 직선(이름)·표본과 모집단·표준오차·t·p·자유도·시드 — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다. 이 편에서 새로 나오는 낱말은 나오는 자리에서 한 줄씩 정의합니다.</p>
+  <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (grade.csv)</button></div>
+  <div class="dtab" id="dtabBox" style="display:none">
+    <div class="rowlab">grade.csv — 학년 전체 (<span class="qv-n"></span>줄, 학번 순)</div>
+    <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다. 6·7장과 같은 파일입니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>위 <b>내려받기</b> 단추로 <code>grade.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다. 곡선형 10명은 코드 안에 숫자로 적혀 있고, review·junk 열은 코드가 만듭니다.</li>
+    <li>코드는 파일 하나 <code>reg8.py</code> 입니다(§9). 같은 폴더에서 터미널에 <code>python reg8.py</code> 를 입력해 돌립니다. 주피터 노트북이면 같은 폴더에 노트북을 두고 칸마다 나누어 실행합니다.</li>
+    <li>라이브러리는 <code>pip install pandas numpy statsmodels</code> 로 설치합니다. <b>statsmodels 는 이 편에서 처음 쓰는 라이브러리</b>로, 회귀의 계수·표준오차·t·p·신뢰구간·레버리지·Cook 거리를 한꺼번에 내고, scipy 도 함께 설치됩니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, statsmodels 0.14.6 입니다.</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 여섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>잔차 (residual)·예측값 ŷ·잔차제곱합 (SSE)·최소제곱법 (least squares) — §1</li>
+    <li>기울기·절편의 읽는 법·단위·표준화 계수·중심화 (centering)·외삽 (extrapolation) — §2</li>
+    <li>총제곱합 (SST)·결정계수 R²·조정 R² (adjusted R²)·잔차 그림 (residual plot)·곡률 상관 — §3</li>
+    <li>기울기의 표준오차·t·p·신뢰구간 (confidence interval) — §4</li>
+    <li>다중 회귀 (multiple regression)·다중공선성 (multicollinearity)·VIF (분산팽창지수)·조건수 (condition number) — §5·§6</li>
+    <li>레버리지 (leverage)·영향점 (influential point)·Cook 거리 (Cook's distance) — §7</li>
+  </ol>
+  <div class="note">이 장의 범위를 넘는 것은 그 자리에서 어느 편에서 더 깊이 다루는지 가리킵니다. 같은 주제의 시험 형식 문제(곡선 자료의 차수 고르기, 모형 전체의 F 검정)는 0003 에서 풉니다. 0003 의 수정 R² 는 이 편의 조정 R² 와 같은 값입니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>긋기 → 읽기 → 믿기 → 늘리기 → 점검</b> 다섯 칸입니다. 1장의 네 걸음(수집·정제·분석·전달) 가운데서는 모두 <b>분석</b>에 들고, <b>믿기</b>는 분석 중에서도 가설을 숫자로 따져 보는 <b>검증</b>이며, <b>읽기</b>의 결과를 보고서에 옮길 때는 <b>전달</b>에 걸칩니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 칸 · 걸음 (걸침)</th></tr>
+    <tr><td>§1 직선</td><td class="l">점들에 "가장 잘 맞는" 직선을 긋는 기준(잔차제곱합)을 세우고 직접 찾기</td><td><b>긋기</b> · 분석</td></tr>
+    <tr><td>§2 계수</td><td class="l">기울기·절편이 무슨 뜻인지, 단위를 바꾸면 무엇이 변하는지 읽기</td><td><b>읽기</b> · 분석 → 전달 (걸침)</td></tr>
+    <tr><td>§3 R²</td><td class="l">직선이 점수를 얼마나 맞히는지 재고, 잔차 그림으로 휘어짐을 점검하기</td><td><b>읽기</b> · 분석 / 점검의 첫 도구 (걸침)</td></tr>
+    <tr><td>§4 믿기</td><td class="l">표본이 달라지면 기울기가 얼마나 흔들리는지(표준오차)로 t·p·신뢰구간 만들기</td><td><b>믿기</b> · 분석(검증)</td></tr>
+    <tr><td>§5 늘리기</td><td class="l">설명변수를 더하면 계수의 뜻과 R²·조정 R² 가 어떻게 달라지는지 보기</td><td><b>늘리기</b> · 분석</td></tr>
+    <tr><td>§6 닮은 열</td><td class="l">두 변수가 닮을 때 계수가 흔들리는 일(VIF)과 계산이 나빠지는 일(조건수)</td><td><b>늘리기</b> · 분석 (§5 의 한계)</td></tr>
+    <tr><td>§7 점검</td><td class="l">점 하나가 직선을 끌고 가는 힘(레버리지·Cook 거리) 재기</td><td><b>점검</b> · 분석</td></tr>
+    <tr><td>§8 착지</td><td class="l">처음 물음으로 돌아와 다섯 칸을 한 줄로 잇기</td><td>분석에서 전달까지 한 바퀴</td></tr>
+    <tr><td>§9 답안</td><td class="l">코드와 출력, 요점</td><td>전 걸음</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§8 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 점이 흩어져 있을 때, "가장 잘 맞는 직선"은 무엇을 기준으로 고르나</h2>
+<p class="where">뼈대 칸 <b>긋기</b> · 걸음 중 <b>분석</b> — 직선을 고르는 기준을 세우는 일입니다.</p>
+<p style="font-size:.94rem">공부 시간(가로)과 점수(세로)를 점으로 찍으면 120개의 점이 오른쪽 위로 올라가는 띠를 이룹니다. 6장에서 우리는 그 띠 한가운데로 직선을 하나 긋고 기울기 3.84·절편 53.43 이라고 읽었습니다. 그런데 눈으로 보면 비슷하게 맞는 직선이 수없이 많습니다. 기울기 3.5 도 그럴듯하고 4.0 도 그럴듯합니다. <b>그 가운데 하나만 "가장 잘 맞는다"고 말하려면 맞는 정도를 재는 자(기준)가 있어야 합니다.</b></p>
+<p style="font-size:.94rem">자의 재료는 점마다 생기는 어긋남입니다. 학생 한 명의 공부 시간을 직선에 넣어 나온 점수를 <b>예측값 ŷ</b>(와이 햇)이라 하고, 실제 점수에서 예측값을 뺀 값 y − ŷ 를 <b>잔차 (residual)</b> 라 합니다. 그림에서는 점과 직선 사이의 세로 막대의 길이입니다. 잔차를 그냥 더하면 직선 위의 점(+)과 아래의 점(−)이 서로 지워서 엉터리 직선도 0 에 가까워집니다. 그래서 부호를 없애도록 <b>제곱해서 더한 값</b>을 쓰고, 이것이 <b>잔차제곱합 (sum of squared errors, SSE)</b> 입니다. SSE 가 가장 작은 직선을 "가장 잘 맞는" 직선으로 약속하고, 그 직선을 찾는 방법이 <b>최소제곱법 (least squares)</b>, 찾은 직선이 6장에서 이름만 쓰고 넘어간 <b>최소제곱 직선</b>입니다.</p>
+<div class="eq">
+  <span class="eqlab">잔차제곱합 — 학생마다 (실제 점수 − 직선이 내는 점수)를 제곱해 모두 더한다</span>
+  <math display="block"><mi>SSE</mi><mo>=</mo><mo>∑</mo><msup><mrow><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup>
+    <mspace width="1.5em"/><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><msub><mi>b</mi><mn>0</mn></msub><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mi>x</mi></math>
+  <span class="note">∑ 는 120명 모두를 더한다는 뜻입니다. b₀ 는 절편(x = 0 일 때의 예측값), b₁ 은 기울기(x 가 1 늘 때 예측값이 느는 양)이고, 이 둘을 바꾸면 직선이 달라집니다.</span>
+</div>
+<p style="font-size:.94rem">직선을 정하는 수는 b₀ 와 b₁ 두 개뿐이라, 두 수를 움직이며 SSE 가 가장 작은 자리를 찾는 일입니다. 아래에서 직접 해 봅니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 기울기 b₁ 은 두고 절편 b₀ 만 움직일 때 SSE 가 어느 쪽으로 가나 2) 아래쪽 곡선(= 기울기마다 절편을 가장 좋게 골랐을 때의 SSE)에서 지금 직선의 점이 곡선 위로 떠 있는지, 곡선 위에 얹혀 있는지 3) 점이 곡선의 맨 밑바닥(초록)에 닿는 자리가 점선 직선과 같은 직선인지 보세요. 초록 점선은 최소제곱 직선이고, 단추를 누르면 직선이 그 자리로 갑니다.</div>
+<div class="lab">
+  <div class="labtitle">b₀·b₁ 을 움직이며 잔차제곱합 보기 — 120명</div>
+  <div class="ctrl"><label for="sB0">절편 b₀</label><input id="sB0" type="range" min="30" max="80" step="0.01" value="50"><output id="oB0"></output></div>
+  <div class="ctrl"><label for="sB1">기울기 b₁</label><input id="sB1" type="range" min="0" max="8" step="0.01" value="3.5"><output id="oB1"></output></div>
+  <div class="cmdrow"><button class="fb" id="rs1" type="button">최소제곱 직선으로</button></div>
+  <div class="codebox" id="code1"></div>
+  <canvas id="cv1"></canvas>
+  <canvas id="cv1b"></canvas>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>학생 120명</span><span><span class="dot" style="background:var(--warn)"></span>지금 직선과 잔차(세로 막대)</span><span><span class="dot" style="background:var(--good)"></span>최소제곱 직선(점선)</span><span><span class="dot" style="background:var(--bad)"></span>24번 학생</span></div>
+  <div class="readout" id="ro1"></div>
+</div>
+<p id="p1a" style="font-size:.94rem"></p>
+<div class="eq">
+  <span class="eqlab">SSE 를 가장 작게 만드는 b₀·b₁ — 직접 움직여 찾은 자리를 식 하나로</span>
+  <math display="block"><msub><mi>b</mi><mn>1</mn></msub><mo>=</mo><mfrac><mi>Sxy</mi><mi>Sxx</mi></mfrac>
+    <mspace width="2em"/><msub><mi>b</mi><mn>0</mn></msub><mo>=</mo><mover accent="true"><mi>y</mi><mo>¯</mo></mover><mo>−</mo><msub><mi>b</mi><mn>1</mn></msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover></math>
+  <span class="note">Sxx = ∑(x − x̄)² 는 공부 시간이 평균에서 흩어진 제곱합, Sxy = ∑(x − x̄)(y − ȳ) 는 공부 시간과 점수가 함께 흩어진 곱의 합입니다. 아래쪽 곡선의 바닥은 평균점(x̄, ȳ)을 지나는 직선에서 나오고, b₀ 식이 바로 "직선이 평균점을 지나게" 하는 식입니다.</span>
+</div>
+<div class="qna" data-label="왜 절댓값이 아니라 제곱인가요?" data-q="잔차를 제곱하지 않고 절댓값으로 더하면 안 되나요?">
+  <p>절댓값의 합으로 정해도 직선은 정해집니다. 제곱을 고르는 이유는 둘입니다. 1) 제곱은 매끈한 곡선이라 SSE 가 가장 작은 자리를 위의 식 하나로 곧바로 쓸 수 있습니다(절댓값은 꺾이는 점이 있어 이런 식이 없습니다). 2) 큰 어긋남을 더 무겁게 벌줍니다. 두 번째는 장점이자 단점이라서, 한 점이 크게 어긋나면 직선이 그 점 쪽으로 끌려갑니다. §7 에서 직접 봅니다.</p>
+</div>
+<div class="qna" data-label="컴퓨터도 이 식 그대로 푸나요?" data-q="statsmodels 는 위의 닫힌 식을 그대로 계산하나요? scikit-learn 과는 무엇이 다른가요?">
+  <p>설명변수가 하나일 때는 닫힌 식과 같은 값을 냅니다. 변수가 여럿이면 식 대신 행렬 방정식을 풀어야 하는데, 이를 정규방정식이라 부르고 <code>XᵀX</code> 라는 큰 행렬을 만들어야 합니다. 이 행렬은 변수가 서로 닮으면 계산에서 자릿수를 크게 잃습니다. 그래서 statsmodels 와 NumPy 의 <code>lstsq</code> 는 <code>XᵀX</code> 를 만들지 않는 분해(QR 분해, 특이값 분해 — 둘 다 행렬을 풀기 쉬운 꼴로 쪼개는 방법)를 씁니다. 얼마나 잃는지는 §6 에서 직접 봅니다. scikit-learn 의 <code>LinearRegression</code> 도 같은 직선을 냅니다(이 자료에서 절편 53.43·기울기 3.84). 다른 점은 쓰임입니다. statsmodels 는 표준오차·t·p·신뢰구간 같은 추론 결과를 함께 주고, scikit-learn 은 예측과 파이프라인에 맞춰져 그 값을 주지 않습니다. "이 변수가 유의한가"는 statsmodels 로 묻습니다.</p>
+</div>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 기울기 3.84 는 무슨 뜻이고, 단위를 바꾸면 달라지는가</h2>
+<p class="where">뼈대 칸 <b>읽기</b> · 걸음 중 <b>분석</b>에서 <b>전달</b>로 가는 다리 — 계수를 보고서에 옮길 말로 바꾸는 일입니다.</p>
+<p style="font-size:.94rem">직선을 구했으니 숫자 두 개를 말로 옮겨야 합니다. <b>기울기 b₁</b> 은 "공부 시간이 1시간 더 긴 학생은 평균적으로 점수가 3.84점 더 높다고 예측한다"입니다(공부 시간을 1시간 늘리면 점수가 오른다는 원인의 말이 아니라 학생들 사이의 차이를 말하는 것입니다. 6장에서 말했듯 원인을 말하려면 상관 밖의 근거(실험·시간 순서·다른 설명 배제)가 필요하고, 계수를 읽는 지금이 그 말을 다시 만나는 자리입니다). <b>절편 b₀</b> 는 "공부 시간이 0 인 학생의 예측 점수"인데, 이 자료는 0.5시간부터 시작하므로 0 시간은 자료 밖입니다. 자료가 없는 곳으로 직선을 늘려 읽는 것을 <b>외삽 (extrapolation)</b> 이라 하고, 아래에서 어디까지 믿을 만한지 봅니다.</p>
+<p style="font-size:.94rem">그런데 계수의 크기는 <b>단위</b>를 따라갑니다. 같은 자료를 시간이 아니라 분으로 적으면 기울기는 어떻게 될까요? 그리고 단위가 다른 변수들의 계수를 견주려면 어떻게 해야 할까요? 이 둘이 이 절의 물음입니다. 후자의 답이 <b>표준화 계수</b>입니다. 기울기에 (x 의 표준편차 ÷ y 의 표준편차)를 곱해 단위를 지운 값으로, "x 가 표준편차 하나만큼 큰 학생은 y 가 표준편차 몇 개만큼 높은가"를 말합니다. 또 하나, x 에서 평균을 빼고 적합하는 <b>중심화 (centering)</b> 를 하면 절편의 뜻이 바뀝니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 단위 단추를 ×2·×60 으로 바꿀 때 기울기가 몇 분의 일이 되고, 표준화 계수·SSE·예측 점수는 그대로인지 2) 중심화를 켜면 절편이 어떤 수가 되는지(기울기는 그대로) 3) 예측용 공부 시간을 오른쪽 끝까지 밀어 자료 범위(0.5~9시간)를 벗어나면 예측이 어디까지 가는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">같은 자료, 다른 단위 — 공부 시간의 숫자를 k 배로 키운 단위로 적습니다</div>
+  <div class="rowlab">단위 — 30분 단위로 세면 1시간이 2 가 되므로 숫자가 2배(×2), 분으로 세면 ×60</div>
+  <div class="cmdrow" id="unit2"></div>
+  <div class="cmdrow"><button class="fb" id="cen2" type="button">공부 시간에서 평균을 뺀 값으로(중심화)</button></div>
+  <div class="ctrl"><label for="sX2">예측할 공부 시간(시간)</label><input id="sX2" type="range" min="0.5" max="14" step="0.5" value="4"><output id="oX2"></output></div>
+  <div class="codebox" id="code2"></div>
+  <canvas id="cv2"></canvas>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>학생 120명</span><span><span class="dot" style="background:var(--good)"></span>최소제곱 직선</span><span><span class="dot" style="background:var(--warn)"></span>예측할 시간의 예측값</span></div>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+  <div class="readout" id="ro2"></div>
+</div>
+<p id="p2a" style="font-size:.94rem"></p>
+<div class="qna" data-label="표준화 계수가 r 과 같은 건 우연인가요?" data-q="단순 회귀에서 표준화 계수가 r 과 정확히 같은 이유는요?">
+  <p>우연이 아닙니다. b₁ = Sxy ÷ Sxx 이고 r = Sxy ÷ √(Sxx·Syy) 이므로(Syy = ∑(y−ȳ)²), b₁ 에 (x 의 표준편차 ÷ y 의 표준편차) = √(Sxx ÷ Syy) 를 곱하면 Sxy ÷ √(Sxx·Syy) = r 이 됩니다. 설명변수가 둘 이상이면 표준화 계수는 더 이상 r 과 같지 않습니다. §5 에서 둘의 차이를 봅니다.</p>
+</div>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 직선이 "좋은지"는 R² 한 숫자로 알 수 있나</h2>
+<p class="where">뼈대 칸 <b>읽기</b> · 걸음 중 <b>분석</b>, 그리고 <b>점검</b>의 첫 도구(잔차 그림)에 걸칩니다.</p>
+<p style="font-size:.94rem">직선이 얼마나 점수를 맞히는지 말하려면 비교 대상이 있어야 합니다. 공부 시간을 아예 모를 때 점수를 가장 잘 맞히는 방법은 모두에게 <b>평균 ȳ</b> 를 예측하는 것이고, 그때의 어긋남이 <b>총제곱합 (SST)</b> = ∑(y − ȳ)² 입니다. 직선을 쓰면 어긋남이 SSE 로 줄어듭니다. 그러면 <b>줄어든 몫</b> 1 − SSE÷SST 가 직선의 성적표이고, 이것이 <b>결정계수 R²</b> 입니다. 0(직선이 평균보다 나을 게 없음)에서 1(점이 직선 위에 있음) 사이이고, 설명변수(점수를 설명하려고 쓰는 변수, 여기서는 공부 시간)가 하나일 때 R² = r² 입니다(6장의 r 을 제곱하면 됩니다).</p>
+<div class="eq">
+  <span class="eqlab">결정계수 — 평균만 쓸 때의 어긋남 중 직선이 줄인 몫</span>
+  <math display="block"><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mi>SSE</mi><mi>SST</mi></mfrac>
+    <mspace width="2em"/><msubsup><mi>R</mi><mtext>조정</mtext><mn>2</mn></msubsup><mo>=</mo><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>R</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mfrac><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mi>p</mi><mo>−</mo><mn>1</mn></mrow></mfrac></math>
+  <span class="note">오른쪽은 <b>조정 R² (adjusted R²)</b> 입니다. n 은 학생 수, p 는 설명변수의 개수(이 절의 직선은 1, 2차 곡선은 2)입니다. 왜 이런 식이 필요한지는 아래 2차 곡선 단추에서 알게 됩니다.</span>
+</div>
+<p style="font-size:.94rem">여기서 의문이 듭니다. <b>R² 가 크면 직선이 맞는 모형일까요?</b> 아래에서 두 자료로 확인합니다. 하나는 이 학년 120명, 다른 하나는 곡선형 자료 10명입니다. 직선만으로는 모양을 못 보니 <b>잔차 그림 (residual plot)</b> 을 함께 봅니다. 가로는 예측값 ŷ, 세로는 잔차이며, 모형이 맞으면 점들이 0 선 둘레에 무늬 없이 흩어지고, ∩ 나 U 모양이 보이면 직선이 휘어짐을 못 잡았다는 신호입니다. 모양을 숫자로도 보려고 <b>곡률 상관</b>(잔차와 (x − x̄)² 의 상관)을 같이 적습니다. 잔차가 U 모양이면 +1 쪽, ∩ 모양이면 −1 쪽으로 가고, 무늬가 없으면 0 근처입니다. 곡선 모양을 담는 <b>2차 곡선</b>(y = b₀ + b₁x + b₂x², 설명 항이 둘)은 직선에 x² 항 하나를 더한 모형입니다. 항을 더하면 최소제곱이 고를 수 있는 곡선이 늘기만 하므로 R² 는 절대 내려가지 않습니다. 그래서 오른 만큼이 진짜인지 가리는 값이 조정 R² 입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 곡선형 10명에서 직선의 R² 가 0.9 가 넘는데 잔차 그림이 ∩ 모양인지(곡률 상관이 −1 에 가까운지) 2) 2차 곡선 단추를 눌렀을 때 잔차의 무늬가 사라지고 x² 항의 p 가 작은지 3) 같은 단추를 학년 120명에 눌렀을 때 R²·조정 R² 가 얼마나 달라지고 x² 항의 p 가 어떤지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">R² 와 잔차 그림 — 어느 자료에 어느 모형을 맞출지 고릅니다</div>
+  <div class="cmdrow" id="ds3"></div>
+  <div class="cmdrow" id="md3"></div>
+  <div class="two"><canvas id="cv3a"></canvas><canvas id="cv3b"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>자료</span><span><span class="dot" style="background:var(--good)"></span>맞춘 직선·곡선</span><span><span class="dot" style="background:var(--warn)"></span>잔차(왼쪽 그림의 세로 막대, 오른쪽 그림의 점 — 0 선 둘레에 무늬 없이 흩어지면 좋음)</span></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="readout" id="ro3"></div>
+</div>
+<p id="p3a" style="font-size:.94rem"></p>
+<div class="qna" data-label="곡선 자료는 몇 차까지 올리나요?" data-q="곡선이면 몇 차 곡선까지 올려야 하고, 모형 전체가 유의한지는 어떻게 따지나요?">
+  <p>차수를 고르는 방법(조정 R² 가 가장 높은 곳과 새 항의 p 를 함께 보기)과 모형 전체가 쓸모 있는지 묻는 F 검정은 시험 형식의 문제로 0003(회귀모형 선택)에서 풉니다. 이 편에서는 "R² 만으로는 모양을 알 수 없고 잔차 그림이 먼저"라는 점까지만 다룹니다. 차수를 계속 올리면 어느 순간 잡음까지 외우게 되는 문제(과적합)는 15장 15.1 에서 봅니다.</p>
+</div>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 기울기 3.84 는 이 120명에게만 맞는 숫자일 수도 있습니다. 얼마나 믿을까요</h2>
+<p class="where">뼈대 칸 <b>믿기</b> · 걸음 중 <b>분석</b>의 <b>검증</b> — 7장의 "표본의 숫자에는 흔들림이 붙는다"를 기울기에 적용하는 일입니다.</p>
+<p style="font-size:.94rem"><b>여기서 약속을 바꿉니다.</b> §3 까지는 120명을 학년 전체로 보고 직선을 있는 그대로 적었습니다. 하지만 "공부 시간이 1시간 더 긴 학생은 점수가 3.84점 높다"를 이 학년 밖의 학생에게도 하는 말로 쓰려면, 이 120명을 <b>공부 시간과 점수의 관계에서 뽑힌 표본</b>으로 봐야 합니다. 그러면 7장의 물음이 그대로 따라옵니다. 같은 관계에서 다른 120명을 뽑으면 기울기는 3.84 가 아닌 다른 수일 것이고, 그 어긋남이 얼마인지를 알아야 3.84 를 믿을 수 있습니다.</p>
+<p style="font-size:.94rem">7장에서 표본평균이 뽑을 때마다 흔들리는 폭을 <b>표준오차</b>라 불렀습니다. 같은 이름을 쓰되, 이번에는 <b>기울기 b₁ 이 표본마다 흔들리는 폭</b>이 <b>기울기의 표준오차 SE(b₁)</b> 입니다. 직접 재 보는 길은 이 120명에서 n 명을 다시 넣고 뽑는 일(복원추출)을 400번 되풀이해 기울기 400개의 표준편차를 구하는 것입니다. 식으로도 말할 수 있습니다. 점수가 직선에서 흩어진 폭 s(잔차의 표준편차)가 클수록, 공부 시간이 넓게 퍼진 정도 Sxx 가 작을수록 기울기가 흔들립니다.</p>
+<div class="eq">
+  <span class="eqlab">기울기의 표준오차 · t · 95% 신뢰구간</span>
+  <math display="block"><mi>SE</mi><mo stretchy="false">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mfrac><mi>s</mi><msqrt><mi>Sxx</mi></msqrt></mfrac>
+    <mspace width="1.5em"/><mi>t</mi><mo>=</mo><mfrac><msub><mi>b</mi><mn>1</mn></msub><mrow><mi>SE</mi><mo stretchy="false">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></mfrac>
+    <mspace width="1.5em"/><msub><mi>b</mi><mn>1</mn></msub><mo>±</mo><msup><mi>t</mi><mo>*</mo></msup><mo>⋅</mo><mi>SE</mi><mo stretchy="false">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo></math>
+  <span class="note">s = √(SSE ÷ (n − 2)) 입니다. n − 2 는 직선이 b₀·b₁ 두 수를 정하느라 자료에서 두 자유도를 썼기 때문입니다(자유도 118). t 는 "기울기가 0 이라는 가설(공부 시간과 점수에 직선 관계가 없다)" 아래서 기울기가 표준오차의 몇 배인지이고, p 는 7장처럼 그 t 곡선의 양쪽 꼬리 넓이입니다. 신뢰구간 (confidence interval) 은 b₁ 에서 표준오차의 t* 배(95% 에서 자유도 118 이면 약 1.98 배)만큼 양쪽으로 벌린 구간으로, 같은 방법으로 표본을 거듭 뽑아 구간을 만들면 그 구간의 95% 가 참 기울기를 덮는다는 약속입니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 뽑는 학생 수 n 을 4배로 키우면 기울기 400개의 막대 폭이 절반쯤으로 줄고 직접 잰 표준편차가 식과 비슷하게 따라가는지 2) 막대의 가운데가 어디에 놓이는지(120명에서 구한 3.84 근처인지) 3) 직접 잰 값과 식의 값이 몇 % 어긋나는지 보세요. 400번 중 얻은 값이라 몇 % 흔들립니다.</div>
+<div class="lab">
+  <div class="labtitle">120명에서 n 명씩 400번 뽑아 직선을 그을 때, 기울기 400개의 흩어짐</div>
+  <div class="ctrl"><label for="sN4">뽑는 학생 수 n</label><input id="sN4" type="range" min="10" max="120" step="1" value="20"><output id="oN4"></output></div>
+  <div class="codebox" id="code4"></div>
+  <canvas id="cv4"></canvas>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>기울기 400개의 막대</span><span><span class="dot" style="background:var(--warn)"></span>120명 전체의 기울기 ± 식의 표준오차</span><span><span class="dot" style="background:var(--bad)"></span>기울기 0 (막대 범위 안에 있을 때만 그려짐)</span></div>
+  <div class="readout" id="ro4"></div>
+  <div class="rowlab">120명 전체의 직선 (이 120명을 표본으로 본 결과)</div>
+  <div class="tbwrap"><table class="gt" id="tb4"></table></div>
+</div>
+<p id="p4a" style="font-size:.94rem"></p>
+<div class="qna" data-label="가정을 덜 쓰는 표준오차가 따로 있나요?" data-q="잔차의 흩어짐이 시간대마다 다를 때는 표준오차를 어떻게 구하나요?">
+  <p>위의 식은 "공부 시간에 상관없이 잔차가 같은 폭으로 흩어진다"(등분산)는 가정 위에 서 있습니다. 가정을 덜 쓰는 표준오차(견고한 표준오차, robust standard error)가 있고 statsmodels 에서는 <code>fit(cov_type="HC0")</code> 로 구합니다. 이 자료에서는 위 직접 잰 값과 같은 0.21 이 나옵니다. 기울기가 흔들리는 정도를 표본을 거듭 뽑아 재는 일은 가정 없이 할 수 있기 때문입니다. 결론(기울기가 0 이 아니다)은 어느 표준오차를 써도 같습니다.</p>
+</div>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 공부 시간으로는 점수의 33% 가 남습니다. 변수를 더 넣으면 되나요</h2>
+<p class="where">뼈대 칸 <b>늘리기</b> · 걸음 중 <b>분석</b> — 설명변수를 더할 때 계수의 뜻과 지표가 어떻게 바뀌는지 보는 일입니다.</p>
+<p style="font-size:.94rem">직선의 R² 는 0.67 이라 점수 흩어짐의 약 33% 가 공부 시간으로 설명되지 않은 채 남아 있습니다. 자연스러운 다음 수는 설명변수를 하나 더 넣는 것입니다. 후보는 복습 시간 review 입니다(문제문의 규칙으로 만든 열이며, 공부 시간과의 상관 ρ = 0.6 인 열). 설명변수가 둘 이상인 회귀를 <b>다중 회귀 (multiple regression)</b> 라 하고, 식은 점수 ≈ b₀ + b₁·hours + b₂·review 입니다. 이때 계수의 <b>뜻이 바뀝니다</b>. hours 의 b₁ 은 "복습 시간이 같은 학생끼리 비교했을 때(복습 시간을 고정했을 때) 공부 시간이 1시간 더 긴 학생이 평균 몇 점 더 높은가"가 됩니다. 변수가 하나였을 때는 다른 변수가 아무렇게나 섞여 있었고, 이제는 다른 변수를 같게 맞춘 뒤의 차이를 읽는 것입니다(6장이 말한 '다른 설명 배제'의 한 길이지만, 자료에 담긴 변수만 고정할 수 있으니 원인의 증명은 아닙니다).</p>
+<p style="font-size:.94rem">그러면 하나 더 넣을수록 좋아질까요. 이를 가려 줄 것이 §3 의 <b>조정 R²</b> 입니다. 설명변수를 더하면 R² 는 오르기만 하지만, 조정 R² 는 새 변수가 SSE 를 충분히 줄이지 못하면 오히려 내려갑니다. 그래서 새 변수가 쓸모 있는지를 R² 가 아니라 조정 R² 와 그 변수 계수의 p 로 봅니다. 아래 상자에서 세 후보를 넣었다 빼 보며, <b>무엇을 하나만 놓고 볼 때와 함께 놓고 볼 때 계수가 어떻게 달라지는지</b> 확인합니다. 세 번째 후보 junk 는 점수와 무관하게 만든 열입니다. 표준화 계수는 §2 의 b × (x 의 표준편차 ÷ y 의 표준편차) 이며, 변수가 둘 이상이면 r 과 같지 않습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) hours 를 빼고 review 만 넣었을 때 review 의 p 가 아주 작은지(review 혼자서는 점수를 잘 가르는 것처럼 보임) 2) hours 와 review 를 함께 넣으면 review 계수와 p 가 어떻게 달라지고 hours 계수는 3.84 에서 얼마나 움직이는지 3) junk 를 더했을 때 R² 는 오르는데 조정 R² 가 내려가는지 보세요. 오른쪽 그림의 막대는 계수 ± 2 SE 이고, 0 선을 가로지르면 "0 이라고 말할 수 있는 폭"입니다. 이 절의 review 는 ρ = 0.6·시드 0 으로 고정입니다(§6 에서 ρ 를 움직입니다).</div>
+<div class="lab">
+  <div class="labtitle">모형에 넣을 변수를 고릅니다 — 점수 ≈ 절편 + (고른 변수들의 계수 × 변수)</div>
+  <div class="cmdrow" id="ck5"></div>
+  <div class="codebox" id="code5"></div>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <canvas id="cv5"></canvas>
+  <div class="readout" id="ro5"></div>
+</div>
+<p id="p5a" style="font-size:.94rem"></p>
+<div class="qna" data-label="그러면 review 는 점수에 영향이 없나요?" data-q="review 가 점수에 영향이 없다는 결론인가요?">
+  <p>이 편의 review 는 연습용으로 만든 열이고, 점수에 관여하지 않도록 만들었기 때문에 "고유의 몫은 0"이 참입니다. 실제 복습 시간이라면 이 결론이 그대로 나오지 않습니다. 말할 수 있는 것은 방법의 교훈입니다. 변수 하나만 넣은 회귀의 계수는 그 변수와 함께 움직이는 다른 변수의 몫까지 대신 받아 안고, 둘을 함께 넣어야 각자의 몫이 가려진다는 것입니다. 또 p 가 크다는 것은 몫이 0 이라는 증명이 아니라 자료가 몫을 가를 힘이 모자랐다는 뜻일 수 있습니다. §6 에서 그 경우를 봅니다.</p>
+</div>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>막힘 — 두 변수가 서로 닮으면, 자료는 각자의 몫을 가르지 못합니다</h2>
+<p class="where">뼈대 칸 <b>늘리기</b> · 걸음 중 <b>분석</b> — §5 의 "함께 넣어 몫을 가른다"가 깨지는 경계를 보는 일입니다.</p>
+<p style="font-size:.94rem">§5 에서 review 는 공부 시간을 0.6 정도 닮은 열이었습니다. 이 닮음을 올리면 어떻게 될까요. 극단으로 review 가 hours 의 복사본이 되면(ρ = 1) 점수를 hours 로 설명하는 것과 review 로 설명하는 것을 자료가 도무지 구별할 수 없습니다. "공부 시간이 1시간 길면 +3.84 점"이라는 몫이 두 열 사이에 얼마든지 나눠질 수 있어, 계수를 정할 정보가 사라집니다. 설명변수끼리 이렇게 거의 한 직선 관계에 놓인 상태를 <b>다중공선성 (multicollinearity)</b> 이라 부릅니다. 이를 숫자로 재는 것이 <b>VIF (variance inflation factor, 분산팽창지수)</b> 입니다. 한 변수를 나머지 변수들로 설명하는 회귀를 따로 돌려 그 R² 를 얻고 VIF = 1 ÷ (1 − R²) 로 계산합니다. 변수가 둘이면 그 R² 가 곧 ρ² 이고 VIF = 1 ÷ (1 − ρ²) 입니다. 이름의 뜻은 분산이 VIF 배로 부푼다는 것이고, 표준오차는 √VIF 배로 늘어납니다. 관례의 기준은 VIF 5 초과를 주의, 10 초과를 심각으로 봅니다.</p>
+<p style="font-size:.94rem">계산 쪽에서도 같은 일이 벌어집니다. 변수들이 한 방향에 쏠릴수록 풀이가 불안정해지고, 그 정도를 한 수로 줄인 것이 <b>조건수 (condition number) κ</b> 입니다(열의 길이를 1 로 맞춘 설명변수 행렬에서, 열이 서로 독립이면 작고 한 열이 다른 열의 복사본에 가까울수록 커집니다). 최소제곱을 정규방정식 <code>XᵀX</code> 로 풀면 <code>XᵀX</code> 의 조건수가 κ² 이 되어 자릿수를 2배 빨리 잃습니다. 안정한 방법(QR 분해)은 κ 만큼만 잃습니다. 아래에서 두 풀이를 나란히 봅니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) ρ 를 올릴 때 R² 는 0.6751 그대로인데 hours 계수·표준오차는 어떻게 변하는지(계수가 0 아래로 내려가는 자리가 있는지) 2) 표준오차의 부풀기가 √VIF 와 맞는지 3) 잡음 열을 바꾸면 같은 ρ 에서도 hours 계수가 다른 쪽으로 튀는지(오른쪽 그림에서 여섯 잡음 열의 hours 계수 ± 2 SE 를 같이 봅니다) 4) 맨 오른쪽 끝에서 정규방정식과 안정한 풀이의 계수 차이가 커지는지 보세요. 처음 자리(ρ = 0.6, 시드 0)는 §5 와 같습니다.</div>
+<div class="lab">
+  <div class="labtitle">복습 시간이 공부 시간을 닮아 가면 — review = 3 + 0.8·(ρ·z + √(1−ρ²)·e)</div>
+  <div class="ctrl"><label for="sR6">닮은 정도 ρ</label><input id="sR6" type="range" min="0" max="11" step="1" value="2"><output id="oR6"></output></div>
+  <div class="cmdrow"><button class="fb" id="sd6" type="button">잡음 열 바꾸기</button></div>
+  <div class="two"><canvas id="cv6a"></canvas><canvas id="cv6b"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>학생 120명(공부 시간, review)</span><span><span class="dot" style="background:var(--warn)"></span>지금 잡음 열의 hours 계수 ± 2 SE</span><span><span class="dot" style="background:var(--gC)"></span>다른 잡음 열</span><span><span class="dot" style="background:var(--bad)"></span>0 선</span></div>
+  <div class="tbwrap"><table class="gt" id="tb6"></table></div>
+  <div class="readout" id="ro6"></div>
+</div>
+<p id="p6a" style="font-size:.94rem"></p>
+<div class="qna" data-label="닮은 변수가 있으면 어떻게 하나요?" data-q="VIF 가 큰 변수가 있으면 어떻게 해야 하나요?">
+  <p>세 갈래가 있습니다. 1) 닮은 변수 중 하나를 뺍니다(예측에는 거의 손해가 없습니다). 2) 계수가 커지는 것에 벌점을 주는 방법(능형회귀, 17장 17.3)으로 계수의 요동을 누릅니다. 3) 닮은 변수들을 몇 개의 새 축으로 합칩니다(주성분, 14장 14.3). 예측이 목적이면 VIF 가 커도 예측(R² 와 예측 점수)에는 해가 작고, 설명이 목적이면 개별 계수를 읽을 수 없게 되어 해가 큽니다. 목적에 따라 심각한 정도가 달라집니다.</p>
+</div>
+<div class="qna" data-label="조건수는 어떻게 계산하나요?" data-q="조건수 κ 를 정확히 어떻게 구하나요?">
+  <p>설명변수 열마다 길이를 1 로 맞춘 행렬을 X 라 할 때, XᵀX 의 가장 큰 고유값을 가장 작은 고유값으로 나눈 값의 제곱근입니다(고유값은 행렬이 각 방향으로 얼마나 늘어나는지를 재는 수입니다)(NumPy 의 <code>np.linalg.cond</code> 가 같은 값을 줍니다). 이 편은 열 길이를 1 로 맞춘 뒤의 값을 쓰며, 맞추지 않은 행렬에서는 변수의 단위만 바꿔도 조건수가 달라집니다. 정규방정식이 잃는 자릿수의 규모를 보는 데는 이 값의 제곱이 쓰입니다.</p>
+</div>
+
+<!-- ═══════════ §7 ═══════════ -->
+<h2><span class="step">7</span>막힘 — R²·잔차 그림은 모두를 한꺼번에 봅니다. 점 하나가 직선을 끌고 가는지는 어떻게 아나요</h2>
+<p class="where">뼈대 칸 <b>점검</b> · 걸음 중 <b>분석</b> — 결론이 학생 한 명에 걸려 있지 않은지 확인하는 일입니다.</p>
+<p style="font-size:.94rem">6장에서 한 명(12시간·30점)을 더했더니 r 이 0.82 에서 0.66 으로 내려갔습니다. 그리고 이 학년에는 24번 학생(6.5시간·33점)처럼 직선에서 멀리 떨어진 점이 이미 있습니다. 직선은 SSE 가 작은 쪽으로 정해지고 SSE 는 제곱이라서, 크게 어긋난 점일수록 직선을 자기 쪽으로 끌어당깁니다. 그 힘은 두 가지에서 나옵니다. 하나는 그 점이 <b>x 쪽에서 얼마나 외딴곳에 있는가</b>로, 이를 <b>레버리지 (leverage) h</b> 라 하며 y 와 상관없이 x 위치만으로 정해집니다. 단순 회귀에서 h = 1/n + (x − x̄)² ÷ Sxx 이고, 모든 학생의 h 를 더하면 설명 항의 수 p(절편 포함 2)와 같아 평균 h 가 p/n 입니다. 다른 하나는 그 점이 <b>추세에서 얼마나 벗어난 y 를 가졌는가</b>(잔차)입니다. 둘이 모두 클 때 직선이 크게 움직이고, 그 움직임을 재는 것이 <b>Cook 거리 (Cook's distance) D</b> 입니다. 그 점을 빼고 다시 적합했을 때 모든 학생의 예측이 얼마나 바뀌는지를 한 수로 줄인 값으로, 다음 곱으로 계산됩니다.</p>
+<div class="eq">
+  <span class="eqlab">Cook 거리 — 잔차가 클수록, 레버리지가 클수록 커진다</span>
+  <math display="block"><mi>D</mi><mo>=</mo><mfrac><msup><mi>e</mi><mn>2</mn></msup><mrow><mi>p</mi><mo>⋅</mo><msup><mi>s</mi><mn>2</mn></msup></mrow></mfrac><mo>⋅</mo><mfrac><mi>h</mi><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mfrac></math>
+  <span class="note">e 는 그 학생의 잔차, p 는 설명 항의 수(절편 포함, 직선이면 2), s² 는 §4 의 잔차 분산(SSE ÷ (n − p))입니다. 경고선의 관례는 레버리지 2p/n, Cook 거리 4/n 이며 직선(p = 2)에서는 두 선이 같은 값 4/n 입니다. 경고선을 넘었다고 틀린 점이라는 뜻은 아니고 살펴볼 점이라는 표시입니다. 이렇게 Cook 거리가 커서 직선을 크게 움직이는 점을 <b>영향점 (influential point)</b> 이라 부릅니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 새 학생의 공부 시간을 바꿀 때 레버리지가 움직이고, 점수만 바꿀 때는 레버리지가 가만히 있는지 2) 새 학생의 점수를 "120명의 직선이 그 시간에 내는 예측 점수"로 옮기면 레버리지는 그대로인데 Cook 거리만 작아지는지 3) 24번 학생을 빼면 기울기와 R² 가 얼마나 움직이는지 보세요. 새 학생의 처음 자리는 6장과 같은 12시간·30점입니다.</div>
+<div class="lab">
+  <div class="labtitle">새 학생 한 명을 넣어 직선이 끌려가는 모습 보기 — 120명 + 한 명</div>
+  <div class="ctrl"><label for="sH7">새 학생의 공부 시간</label><input id="sH7" type="range" min="0.5" max="15" step="0.5" value="12"><output id="oH7"></output></div>
+  <div class="ctrl"><label for="sY7">새 학생의 점수</label><input id="sY7" type="range" min="0" max="100" step="1" value="30"><output id="oY7"></output></div>
+  <div class="cmdrow" id="ck7"></div>
+  <div class="cmdrow"><button class="fb" id="rs7" type="button">새 학생의 점수를 120명 직선의 예측 점수로</button></div>
+  <div class="codebox" id="code7"></div>
+  <canvas id="cv7"></canvas>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>학생 120명</span><span><span class="dot" style="background:var(--warn)"></span>새 학생</span><span><span class="dot" style="background:var(--bad)"></span>24번 학생</span><span><span class="dot" style="background:var(--good)"></span>지금 직선(실선)·120명의 원래 직선(점선)</span></div>
+  <div class="tbwrap"><table class="gt" id="tb7"></table></div>
+  <div class="readout" id="ro7"></div>
+</div>
+<p id="p7a" style="font-size:.94rem"></p>
+<div class="qna" data-label="영향점을 발견하면 지워도 되나요?" data-q="Cook 거리가 큰 학생은 지워도 되나요?">
+  <p>점을 지우기 전에 순서가 있습니다. 1) 입력 오류인지 확인합니다. 2) 진짜 자료라면 왜 다른지를 알아봅니다(24번 학생은 평소 점수와 같은 시험인지, 결시나 채점 오류가 있었는지). 3) 그래도 결론이 그 점 하나에 좌우되면 넣었을 때와 뺐을 때의 두 결과를 함께 보고합니다. 진단은 틀린 점을 골라 지우는 도구가 아니라 결론이 얼마나 단단한지 확인하는 도구입니다.</p>
+</div>
+
+<!-- ═══════════ §8 ═══════════ -->
+<h2><span class="step">8</span>착지 — 처음 물음으로 돌아와, 다섯 칸을 한 줄로 잇습니다</h2>
+<p class="where">걸음 중 <b>분석에서 전달까지 한 바퀴</b> — 긋기(§1)·읽기(§2·§3)·믿기(§4)·늘리기(§5·§6)·점검(§7)이 한 줄로 이어집니다.</p>
+<p style="font-size:.94rem">처음 물음은 "공부 시간을 알면 점수를 얼마나 맞힐 수 있고, 그 말을 얼마나 믿을 수 있는가" 였습니다. 아래 표는 이 편에서 만든 숫자를 한자리에 모은 것입니다. 물음을 하나 고르면 그 물음에 답하는 줄이 강조되고, 그 숫자를 만든 절이 나옵니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 각 물음에 어느 줄이 답하는지 2) 표의 숫자가 §1~§7 에서 본 숫자와 같은지 3) "맞히는 정도(R²)", "믿는 정도(표준오차·p)", "흔들리는 정도(VIF·Cook 거리)"가 서로 다른 물음의 답이라는 점이 보이는지 확인하세요.</div>
+<div class="lab">
+  <div class="labtitle">물음을 고르면 답하는 줄이 강조됩니다</div>
+  <div class="cmdrow" id="qBtns8"></div>
+  <div class="tbwrap"><table class="gt" id="tb8"></table></div>
+  <div class="readout" id="ro8"></div>
+</div>
+<p style="font-size:.94rem">이것이 처음 물음의 줄입니다. 점수를 맞히는 정도는 R² 로 말하고(§3), 그 직선의 기울기를 믿는 정도는 표준오차·t·p·신뢰구간으로 말합니다(§4). 변수를 더하면 계수의 뜻이 "다른 변수를 고정했을 때"로 바뀌고(§5), 변수끼리 닮으면 R² 는 그대로인데 계수는 믿을 수 없게 흔들립니다(§6). 그리고 어느 결론이든 점 하나에 걸려 있지 않은지 레버리지와 Cook 거리로 확인합니다(§7). 곡선 자료에서 몇 차까지 올릴지, 모형 전체가 쓸모 있는지 묻는 F 검정을 시험 형식으로 푸는 것은 0003 입니다.</p>
+<div class="concl" id="conclAll"></div>
+
+<!-- ═══════════ §9 ═══════════ -->
+<h2><span class="step">9</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고, 코드 <code>reg8.py</code> 를 돌린 코드와 출력입니다. 출력의 숫자는 이 문서의 값과 같습니다. 표본 뽑기와 잡음 열은 같은 숫자가 다시 나오도록 박-밀러 수열(<code>lcg</code>)을 직접 만들어 썼고, 실제 분석에서는 <code>rng = np.random.default_rng(0)</code> 한 줄이 같은 일을 합니다(숫자는 달라지지만 §4 와 §6 의 결론은 같습니다). §6 의 조건수와 정규방정식의 차이 숫자는 NumPy·운영체제에 따라 한두 자리 다르게 나오는 환경 값이므로, 암기하지 말고 ρ 가 1 에 가까울수록 차이가 커지는 규모만 보세요.</p>
+<div class="labtitle">reg8.py</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>import statsmodels.api as sm</dt><dd>회귀를 푸는 통계 라이브러리를 <code>sm</code> 이라는 짧은 이름으로 부릅니다.</dd>
+  <dt>sm.add_constant(hours)</dt><dd>설명변수 열 앞에 1 로 채운 열을 붙입니다. 이 열의 계수가 절편 b₀ 이고, 붙이지 않으면 절편 없이 원점을 지나는 직선을 맞춥니다.</dd>
+  <dt>sm.OLS(score, X).fit()</dt><dd>최소제곱(ordinary least squares)으로 직선을 맞춥니다. 돌려받은 <code>fit</code> 에서 <code>.params</code> 는 계수, <code>.bse</code> 는 표준오차, <code>.tvalues</code>·<code>.pvalues</code> 는 t·p, <code>.rsquared</code>·<code>.rsquared_adj</code> 는 R²·조정 R², <code>.ssr</code> 는 잔차제곱합, <code>.resid</code> 는 잔차, <code>.conf_int()</code> 는 95% 신뢰구간입니다. <code>fit(cov_type="HC0")</code> 는 잔차의 폭이 같다는 가정을 쓰지 않는 표준오차를 줍니다.</dd>
+  <dt>fit.get_influence()</dt><dd>점마다의 영향 지표를 묶어 줍니다. <code>.hat_matrix_diag</code> 가 레버리지, <code>.cooks_distance[0]</code> 이 Cook 거리입니다.</dd>
+  <dt>variance_inflation_factor(X, 1)</dt><dd>설명변수 행렬 <code>X</code> 의 1번 열(공부 시간)의 VIF 를 구합니다. 0번 열은 절편 열입니다.</dd>
+  <dt>np.linalg.lstsq(X, y, rcond=None)</dt><dd><code>XᵀX</code> 를 만들지 않고 특이값 분해로 최소제곱을 풉니다. <code>np.linalg.solve(X.T @ X, X.T @ y)</code> 는 정규방정식을 푸는 길입니다. <code>np.linalg.cond</code> 는 조건수입니다.</dd>
+  <dt>def lcg(seed)</dt><dd>같은 시드에서 같은 수열을 내는 난수 발생기입니다. <code>yield</code> 는 함수가 값을 하나씩 내어 주는 키워드이고, <code>next(g)</code> 가 다음 값을 꺼냅니다. <code>%</code> 는 나머지입니다.</dd>
+</dl>
+<div class="labtitle">실행 출력</div>
+<pre id="pyOut"></pre>
+<div class="tbwrap"><table>
+  <tr><th>지점</th><th>이 자료에서 한 일</th><th>쓴 코드</th></tr>
+  <tr><td><b>긋기</b></td><td id="sm1"></td><td><code>sm.OLS · lstsq · 닫힌 식 Sxy/Sxx</code></td></tr>
+  <tr><td><b>읽기</b></td><td id="sm2"></td><td><code>단위 ×k · 표준화 계수 · 중심화 · predict</code></td></tr>
+  <tr><td><b>R²·잔차</b></td><td id="sm3"></td><td><code>rsquared · rsquared_adj · 곡률 상관 · 2차 항</code></td></tr>
+  <tr><td><b>믿기</b></td><td id="sm4"></td><td><code>bse · tvalues · pvalues · conf_int · lcg 복원추출 · cov_type</code></td></tr>
+  <tr><td><b>늘리기</b></td><td id="sm5"></td><td><code>다중 OLS · 표준화 계수 · variance_inflation_factor</code></td></tr>
+  <tr><td><b>점검</b></td><td id="sm7"></td><td><code>get_influence · hat_matrix_diag · cooks_distance</code></td></tr>
+</table></div>
+<div class="lesson">
+  <b class="h">암기 요점</b>
+  <ol style="margin:.4rem 0 0;padding-left:1.2rem">
+    <li><b>최소제곱</b>: 잔차 y − ŷ 를 제곱해 더한 SSE 가 가장 작은 직선. 단순 회귀의 해는 b₁ = Sxy÷Sxx, b₀ = ȳ − b₁x̄ 이고, 직선은 평균점(x̄, ȳ)을 지납니다. 컴퓨터는 <code>XᵀX</code> 를 만들지 않는 분해(QR·특이값)로 풉니다.</li>
+    <li><b>계수 읽기</b>: 기울기 = 설명변수가 1 더 큰 학생의 평균 예측 차이(원인이 아님), 절편 = x = 0 에서의 예측(자료 밖이면 뜻이 없음). 단위를 k 배로 키우면 기울기·SE 는 1/k 이고 t·R²·예측은 그대로. 표준화 계수 = b·sd(x)÷sd(y) 로 단순 회귀에서는 r. 자료 범위 밖으로 읽는 것(외삽)은 점수 100 을 넘기는 예측처럼 틀립니다.</li>
+    <li><b>R² = 1 − SSE÷SST</b>(단순 회귀에서 r²). 모양은 알려 주지 않으므로 <b>잔차 그림</b>을 같이 봅니다. 무늬(∩·U)가 보이면 직선이 휘어짐을 못 잡은 것입니다. 변수·항을 더하면 R² 는 오르기만 하고 조정 R² = 1 − (1−R²)(n−1)÷(n−p−1) 이 새 항의 쓸모를 가립니다.</li>
+    <li><b>기울기 SE = s÷√Sxx</b>, s = √(SSE÷(n−2)), t = b₁÷SE, 자유도 n−2, p 는 양측, 95% 구간 = b₁ ± t*·SE. n 을 4배로 하면 SE 는 절반쯤. 식은 잔차 폭이 같다는 가정 위에 서 있고 깨지면 견고한 표준오차를 씁니다.</li>
+    <li><b>다중 회귀의 계수</b> = 다른 변수를 고정했을 때의 효과. 하나만 넣은 회귀의 계수와 다르며, 닮은 변수의 몫을 대신 받습니다. 새 변수의 쓸모는 조정 R² 와 그 계수의 p 로 봅니다.</li>
+    <li><b>다중공선성</b>: VIF = 1÷(1−R²)(그 변수를 나머지에 회귀한 R²), SE 가 √VIF 배로 부풀고 계수가 요동치며 부호도 뒤집힙니다. R²·예측은 거의 그대로입니다. 관례의 기준 5(주의)·10(심각). 대처는 변수 빼기·능형·주성분. 조건수 κ 가 크면 정규방정식은 κ² 만큼 자릿수를 잃습니다.</li>
+    <li><b>레버리지</b> h = 1/n + (x−x̄)²÷Sxx 는 x 위치만으로 정해지고, <b>Cook 거리</b> D = e²÷(p s²)·h÷(1−h)² 는 잔차와 레버리지의 곱입니다. 경고선 2p/n, 4/n. 영향점은 지우기 전에 입력 오류·사정을 확인하고, 결론이 달라지면 넣은 결과와 뺀 결과를 함께 보고합니다.</li>
+    <li>제출 답은 계수·SE·t·R²·조정 R²·VIF 를 <code>f"{x:.2f}"</code>, 레버리지·Cook 거리를 소수 셋째 자리, p 를 소수 넷째 자리(0.0001 미만은 지수 꼴)로 씁니다. 라이브러리 버전·표본 뽑기 숫자·조건수와 정규방정식 차이는 환경값이라 암기하지 않습니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>기울기의 t 가 왜 t 분포를 따르고, 자유도가 n−2 인 까닭은 무엇인가요?</li>
+    <li>최소제곱 해를 행렬 한 줄(XᵀX)⁻¹Xᵀy 로 쓰는 식은 어디서 나오고, 왜 직접 역행렬을 쓰지 않나요?</li>
+    <li>범주(도시)를 설명변수로 넣으려면 어떻게 하고, 계수는 어떻게 읽나요?</li>
+    <li>잔차가 시간대마다 다르게 흩어질 때(이분산) 어떤 변환이나 가중 방법이 있나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0020-bda07-statistics-intro.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+</nav>
+</div>
+<script>
+var RAW=[
+[1,"대구",8.0,82],[2,"대구",2.5,67],[3,"부산",2.0,59],[4,"서울",7.0,75],[5,"부산",7.5,86],[6,"대구",2.5,67],
+[7,"인천",2.0,56],[8,"서울",5.5,76],[9,"인천",3.0,65],[10,"부산",8.0,80],[11,"서울",6.5,84],[12,"부산",5.5,75],
+[13,"서울",6.0,76],[14,"인천",1.5,49],[15,"인천",7.5,80],[16,"서울",4.5,69],[17,"부산",2.0,64],[18,"서울",7.0,85],
+[19,"서울",6.0,84],[20,"인천",6.0,75],[21,"대구",4.5,72],[22,"대구",7.5,80],[23,"인천",2.0,61],[24,"서울",6.5,33],
+[25,"서울",7.0,82],[26,"서울",5.5,75],[27,"부산",2.5,61],[28,"부산",0.5,51],[29,"인천",8.0,80],[30,"서울",7.0,85],
+[31,"부산",2.0,58],[32,"서울",8.0,95],[33,"부산",8.0,85],[34,"서울",5.0,77],[35,"대구",2.0,65],[36,"인천",6.5,75],
+[37,"서울",2.0,70],[38,"인천",2.5,57],[39,"인천",8.0,79],[40,"대구",7.0,80],[41,"서울",6.0,79],[42,"인천",9.0,80],
+[43,"부산",6.5,78],[44,"부산",7.0,72],[45,"서울",7.5,93],[46,"대구",4.0,68],[47,"서울",7.5,83],[48,"대구",6.5,75],
+[49,"부산",1.5,55],[50,"서울",6.5,81],[51,"대구",7.0,76],[52,"인천",8.5,81],[53,"서울",7.0,83],[54,"인천",8.0,80],
+[55,"인천",5.5,77],[56,"서울",5.0,81],[57,"인천",3.0,62],[58,"서울",6.5,84],[59,"부산",1.0,49],[60,"부산",7.0,84],
+[61,"서울",2.0,63],[62,"부산",7.0,83],[63,"대구",1.5,66],[64,"인천",5.0,59],[65,"부산",3.5,67],[66,"대구",2.0,55],
+[67,"부산",2.0,62],[68,"서울",1.5,54],[69,"서울",7.0,81],[70,"부산",2.0,60],[71,"인천",6.0,78],[72,"서울",5.5,78],
+[73,"인천",8.0,79],[74,"대구",7.0,79],[75,"부산",7.5,87],[76,"대구",2.0,60],[77,"서울",7.5,78],[78,"대구",1.0,60],
+[79,"인천",7.0,81],[80,"부산",6.0,81],[81,"서울",5.0,74],[82,"부산",7.0,85],[83,"부산",7.5,77],[84,"대구",5.5,78],
+[85,"서울",7.0,81],[86,"서울",5.0,79],[87,"서울",2.0,68],[88,"인천",6.5,73],[89,"부산",7.5,82],[90,"서울",6.5,82],
+[91,"대구",6.0,83],[92,"서울",5.5,81],[93,"부산",6.5,72],[94,"부산",8.0,87],[95,"서울",7.5,90],[96,"인천",2.5,71],
+[97,"대구",8.0,77],[98,"대구",1.5,56],[99,"인천",2.0,65],[100,"서울",6.5,75],[101,"서울",1.5,55],[102,"서울",2.5,68],
+[103,"대구",8.0,91],[104,"대구",8.0,82],[105,"서울",2.5,68],[106,"인천",4.5,69],[107,"인천",6.0,82],[108,"대구",8.0,86],
+[109,"부산",7.0,85],[110,"부산",6.0,72],[111,"대구",8.5,87],[112,"대구",2.0,60],[113,"부산",6.5,84],[114,"인천",7.0,82],
+[115,"부산",5.0,68],[116,"서울",5.5,81],[117,"인천",7.0,83],[118,"대구",7.0,81],[119,"부산",6.0,75],[120,"대구",7.0,80]];
+/*ENGINE_START*/
+function sum(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s;}
+function mean(a){return sum(a)/a.length;}
+function sdOf(a,dd){var m=mean(a),s=0;for(var i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/(a.length-dd));}
+function sorted(a){return a.slice().sort(function(x,y){return x-y;});}
+function pct(sa,p){var idx=(sa.length-1)*p,lo=Math.floor(idx),hi=Math.ceil(idx);return sa[lo]+(idx-lo)*(sa[hi]-sa[lo]);}
+function median(a){return pct(sorted(a),0.5);}
+function iqrOf(a){var s=sorted(a);return pct(s,0.75)-pct(s,0.25);}
+function simpson(f,a,b,n){if(n%2)n++;var h=(b-a)/n,s=f(a)+f(b),i;for(i=1;i<n;i++)s+=f(a+i*h)*((i%2)?4:2);return s*h/3;}
+/* 로그 감마(란초스 근사) */
+var LG=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+function lgamma(x){if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);x-=1;var a=0.99999999999980993,t=x+7.5;for(var i=0;i<8;i++)a+=LG[i]/(x+i+1);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+/* 정규분포: 높이 pdf, 왼쪽 넓이 cdf(높이를 적분), 분위수 ppf(cdf 를 거꾸로) */
+function nPdf(x,m,s){var z=(x-m)/s;return Math.exp(-z*z/2)/(s*Math.sqrt(2*Math.PI));}
+function nCdf(x,m,s){var lo=m-10*s;if(x<=lo)return 0;if(x>=m+10*s)return 1;return simpson(function(t){return nPdf(t,m,s);},lo,x,800);}
+function nPpf(q,m,s){var lo=m-9*s,hi=m+9*s,i;for(i=0;i<70;i++){var mid=(lo+hi)/2;if(nCdf(mid,m,s)<q)lo=mid;else hi=mid;}return (lo+hi)/2;}
+/* 카이제곱 분포의 오른쪽 꼬리(불완전 감마) */
+function gser(a,x){var ap=a,s=1/a,del=s,n;for(n=0;n<500;n++){ap+=1;del*=x/ap;s+=del;if(Math.abs(del)<Math.abs(s)*1e-15)break;}return s*Math.exp(-x+a*Math.log(x)-lgamma(a));}
+function gcf(a,x){var FP=1e-300,b=x+1-a,c=1/FP,d=1/b,h=d,i;for(i=1;i<=500;i++){var an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<FP)d=FP;c=b+an/c;if(Math.abs(c)<FP)c=FP;d=1/d;var del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break;}return Math.exp(-x+a*Math.log(x)-lgamma(a))*h;}
+function chi2sf(x,k){if(x<=0)return 1;var a=k/2,xx=x/2;return xx<a+1?1-gser(a,xx):gcf(a,xx);}
+function chi2pdf(x,k){if(x<0)return 0;if(x===0)return k===2?0.5:(k<2?Infinity:0);return Math.exp((k/2-1)*Math.log(x)-x/2-(k/2)*Math.LN2-lgamma(k/2));}
+function chi2crit(a,k){var lo=0,hi=200,i;for(i=0;i<80;i++){var m=(lo+hi)/2;if(chi2sf(m,k)>a)lo=m;else hi=m;}return (lo+hi)/2;}
+/* t 분포: 양쪽 꼬리 넓이(불완전 베타) */
+function betacf(a,b,x){var FP=1e-300,qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap,m;if(Math.abs(d)<FP)d=FP;d=1/d;var h=d;
+  for(m=1;m<=500;m++){var m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;var del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break;}return h;}
+function betai(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+function tsf2(t,df){return betai(df/2,0.5,df/(df+t*t));}
+function tpdf(x,df){return Math.exp(lgamma((df+1)/2)-lgamma(df/2)-0.5*Math.log(df*Math.PI)-((df+1)/2)*Math.log(1+x*x/df));}
+function tcrit2(a,df){var lo=0,hi=60,i;for(i=0;i<80;i++){var m=(lo+hi)/2;if(tsf2(m,df)>a)lo=m;else hi=m;}return (lo+hi)/2;}
+function lcg(seed){var r=seed;return function(){r=(r*48271)%2147483647;return r;};}
+/* 파이썬 f"{x:.2f}" 와 같은 맞춤 */
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function fp(p){if(p>=1e-4)return pf(p,4);var s=p.toExponential(2);return s.replace(/e([+-])(\d)$/,'e$10$2');}
+function niceTicks(lo,hi,target){var span=hi-lo,e=Math.pow(10,Math.floor(Math.log(span/target)/Math.LN10)),st=[1,2,2.5,5,10],i,step=e*10;
+  for(i=0;i<st.length;i++){if(span/(st[i]*e)<=target){step=st[i]*e;break;}}
+  var t=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)t.push(Math.round(v/step*1e6)/1e6*step);return {ticks:t,step:step};}
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function f(v,d){return pf(v,d===undefined?2:d);}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.length;i++)e.item(i).textContent=v;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function codeBox(id,lines,on){H(id,lines.map(function(l,i){return '<span class="ln'+(on.indexOf(i)>=0?' on':'')+'">'+esc(l)+'</span>';}).join(''));}
+function btns(id,list,cur,attr){H(id,list.map(function(m){return '<button class="fb'+(m[0]===cur?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fn(b);});}
+function tk(v){return String(+v.toFixed(4));}
+function dl(name,parts,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:type||'text/csv'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function csvOf(cols,rows){return cols.join(',')+'\n'+rows.map(function(r){return r.join(',');}).join('\n')+'\n';}
+function fmtH(v){return Number.isInteger(v)?v.toFixed(1):String(v);}
+function sgn(v,d){return (v>0?'+':(v<0?'−':''))+f(Math.abs(v),d===undefined?2:d);}
+function sv(v,d){return (v<0?'−':'')+f(Math.abs(v),d===undefined?2:d);}
+function pTxt(p){return 'p = '+fp(p);}
+/* ── 캔버스 바탕 ── */
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),
+  bad:css('--bad'),code:css('--code'),card:css('--card'),gA:css('--gA'),gB:css('--gB'),gC:css('--gC'),gD:css('--gD')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function ltxt(ctx,s,x,y,col,al,font,bg){ctx.font=font||'12px sans-serif';ctx.textAlign=al||'left';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function rot(ctx,s,x,y,col){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);txt(ctx,s,0,0,col,'center');ctx.restore();}
+function xAxis(ctx,c,x0,x1,y,xr,ticks){line(ctx,x0,y,x1,y,c.soft,1.2);
+  ticks.forEach(function(v){var X=x0+(v-xr[0])/(xr[1]-xr[0])*(x1-x0);line(ctx,X,y,X,y+4,c.soft,1);txt(ctx,tk(v),X,y+17,c.soft,'center');});}
+function fillBetween(ctx,xs,fn,base,col,alpha){ctx.globalAlpha=alpha;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(xs[0].px,base);xs.forEach(function(p){ctx.lineTo(p.px,fn(p.v));});ctx.lineTo(xs[xs.length-1].px,base);ctx.closePath();ctx.fill();ctx.globalAlpha=1;}
+var PY_CODE="import math\n\nimport numpy as np\nimport pandas as pd\nimport statsmodels.api as sm\nfrom statsmodels.stats.outliers_influence import variance_inflation_factor\n\ndef f2(x):                      # 계수·표준오차·t·R²·VIF 의 제출 표기: 소수 둘째 자리\n    return f\"{x:.2f}\".replace(\"-0.00\", \"0.00\")     # 반올림해 0 이 되는 음수는 부호를 뗀다\n\ndef f3(x):                      # 레버리지·Cook 거리: 소수 셋째 자리\n    return f\"{x:.3f}\"\n\ndef fp(p):                      # p: 소수 넷째 자리, 0.0001 보다 작으면 지수 꼴\n    return f\"{p:.4f}\" if p >= 1e-4 else f\"{p:.2e}\"\n\ndf = pd.read_csv(\"grade.csv\")   # 학년 120명: id, city, hours, score\nhours = df[\"hours\"].to_numpy()\nscore = df[\"score\"].to_numpy(dtype=float)\nn = len(df)\nprint(\"0) shape\", df.shape, \"평균 점수\", f2(score.mean()), \"평균 공부 시간\", f2(hours.mean()))\n\n# ── §1 직선 긋기: 잔차제곱합이 가장 작은 직선 ─────────────────────\nX = sm.add_constant(hours)      # 맨 앞에 1 로 채운 열(절편 열)을 붙인다\nfit = sm.OLS(score, X).fit()    # 최소제곱: QR 분해로 푼다(정규방정식을 직접 풀지 않는다)\nb0, b1 = fit.params\n\ndef sse(a, b):\n    \"\"\"직선 y = a + b x 의 잔차제곱합 — 학생마다 (실제 점수 − 직선의 점수)를 제곱해 더한다.\"\"\"\n    return ((score - (a + b * hours)) ** 2).sum()\n\nSxx = ((hours - hours.mean()) ** 2).sum()\nSxy = ((hours - hours.mean()) * (score - score.mean())).sum()\nprint(\"1) 최소제곱 b0\", f2(b0), \"b1\", f2(b1), \"잔차제곱합 SSE\", f2(fit.ssr))\nprint(\"1) 닫힌 식 b1=Sxy/Sxx\", f2(Sxy / Sxx), \"b0=평균y−b1·평균x\", f2(score.mean() - Sxy / Sxx * hours.mean()),\n      \"| lstsq 와 같음\", np.allclose(np.linalg.lstsq(X, score, rcond=None)[0], fit.params))\nfor d in (-0.5, 0.5):           # 기울기를 옮기고 평균점을 지나게 절편을 다시 잡은 직선\n    bb = b1 + d\n    print(\"1) 기울기\", f2(bb), \"(평균점 통과) SSE\", f2(sse(score.mean() - bb * hours.mean(), bb)))\nprint(\"1) 절편만 5 높인 직선의 SSE\", f2(sse(b0 + 5, b1)), \"| 상관계수 r\", f2(np.corrcoef(hours, score)[0, 1]))\n\n# ── §2 계수 읽기: 단위·표준화·중심화·예측 ─────────────────────────\nfor k in (1, 2, 60):            # 공부 시간의 숫자를 k 배로 키우는 단위(30분 단위는 2, 분 단위는 60)\n    mk = sm.OLS(score, sm.add_constant(hours * k)).fit()\n    print(\"2) 단위 ×\" + str(k), \"b0\", f2(mk.params[0]), \"b1\", f\"{mk.params[1]:.4f}\", \"SE\", f\"{mk.bse[1]:.4f}\",\n          \"t\", f2(mk.tvalues[1]), \"R²\", f\"{mk.rsquared:.4f}\")\nprint(\"2) 표준화 계수 b1·sd(x)/sd(y)\", f2(b1 * hours.std() / score.std()), \"= r\", f2(np.corrcoef(hours, score)[0, 1]))\nmc = sm.OLS(score, sm.add_constant(hours - hours.mean())).fit()\nprint(\"2) 평균에서 뺀 공부 시간으로 적합 b0\", f2(mc.params[0]), \"b1\", f2(mc.params[1]), \"(b0 = 평균 점수)\")\nprint(\"2) 예측 4시간\", f2(fit.predict([[1, 4.0]])[0]), \"12시간\", f2(fit.predict([[1, 12.0]])[0]),\n      \"| 자료 범위\", hours.min(), \"~\", hours.max())\n\n# ── §3 R² 와 잔차 ────────────────────────────────────────────────\ndef poly(x, y, deg):\n    \"\"\"x 의 1..deg 차 항을 열로 쌓아 최소제곱으로 적합.\"\"\"\n    cols = [x ** d for d in range(1, deg + 1)]\n    return sm.OLS(y, sm.add_constant(np.column_stack(cols))).fit()\n\ndef curv(x, res):\n    \"\"\"잔차와 (x − 평균 x)² 의 상관 — 잔차에 곡선 모양이 남았는지의 지표.\"\"\"\n    return np.corrcoef(res, (x - x.mean()) ** 2)[0, 1]\n\nsst = ((score - score.mean()) ** 2).sum()\nprint(\"3) 120명 SST\", f2(sst), \"SSE\", f2(fit.ssr), \"R²\", f\"{fit.rsquared:.4f}\", \"조정 R²\", f\"{fit.rsquared_adj:.4f}\",\n      \"곡률 상관\", f2(curv(hours, fit.resid)))\nq = poly(hours, score, 2)\nprint(\"3) 120명 2차 곡선 R²\", f\"{q.rsquared:.4f}\", \"조정 R²\", f\"{q.rsquared_adj:.4f}\", \"x² 항 p\", fp(q.pvalues[2]))\ncx = np.arange(1, 11, dtype=float)                              # 연습 문제 묶음 수(가상 10명)\ncy = np.array([27, 39, 51, 61, 66, 73, 79, 81, 85, 89], float)  # 시험 점수\nc1, c2 = poly(cx, cy, 1), poly(cx, cy, 2)\nprint(\"3) 10명 직선 R²\", f\"{c1.rsquared:.4f}\", \"조정 R²\", f\"{c1.rsquared_adj:.4f}\", \"곡률 상관\", f2(curv(cx, c1.resid)),\n      \"잔차 부호\", \"\".join(\"+\" if v > 0 else \"−\" for v in c1.resid))\nprint(\"3) 10명 2차 R²\", f\"{c2.rsquared:.4f}\", \"조정 R²\", f\"{c2.rsquared_adj:.4f}\", \"x² 항 p\", fp(c2.pvalues[2]),\n      \"곡률 상관\", f2(curv(cx, c2.resid)))\n\n# ── §4 기울기를 얼마나 믿나: 표준오차·t·p·신뢰구간 ───────────────\nci = fit.conf_int()\nprint(\"4) b1\", f2(b1), \"SE\", f2(fit.bse[1]), \"t\", f2(fit.tvalues[1]), \"p\", fp(fit.pvalues[1]),\n      \"95% 구간\", f2(ci[1][0]), f2(ci[1][1]), \"| 자유도\", int(fit.df_resid))\n\ndef lcg(seed):\n    \"\"\"같은 시드에서 같은 수열을 내는 난수 발생기(박-밀러).\"\"\"\n    r = seed\n    while True:\n        r = (r * 48271) % 2147483647\n        yield r\n\ndef slopes(size, reps=400):\n    \"\"\"120명에서 size 명을 복원추출해 직선의 기울기를 구하는 일을 reps 번.\"\"\"\n    g = lcg(48271 + 7919 * size + 13)\n    for _ in range(5):\n        next(g)\n    out = []\n    for _ in range(reps):\n        idx = [next(g) % n for _ in range(size)]\n        x, y = hours[idx], score[idx]\n        sxx = ((x - x.mean()) ** 2).sum()\n        out.append(((x - x.mean()) * (y - y.mean())).sum() / sxx)\n    return np.array(out)\n\nsig = math.sqrt(fit.ssr / n)    # 이 120명의 잔차 표준편차(n 으로 나눔)\nfor size in (20, 120):\n    sl = slopes(size)\n    print(\"4) 기울기 400개 n=\" + str(size), \"평균\", f2(sl.mean()), \"표준편차\", f2(sl.std(ddof=1)),\n          \"| 식 σ÷(sd(x)·√n)\", f2(sig / (hours.std() * math.sqrt(size))), \"| 0 이하\", int((sl <= 0).sum()), \"개\")\n\nfor lo, hi in ((0, 3), (3, 5), (5, 7), (7, 10)):                # 공부 시간 구간별 잔차의 표준편차\n    inside = (hours >= lo) & (hours < hi)\n    print(\"4) 공부\", lo, \"~\", hi, \"시간 구간\", int(inside.sum()), \"명 잔차 표준편차\", f2(fit.resid[inside].std()))\nrob = sm.OLS(score, X).fit(cov_type=\"HC0\")                       # 잔차 크기가 같다는 가정을 쓰지 않는 표준오차\nkeep = df[\"id\"] != 24                                            # 24번 학생을 뺀 119명\nm24 = sm.OLS(score[keep], sm.add_constant(hours[keep])).fit()\nprint(\"4) 가정을 덜 쓰는 표준오차(HC0)\", f2(rob.bse[1]), \"| 24번을 뺀 119명의 식 표준오차\", f2(m24.bse[1]))\n\n# ── §5 변수를 더 넣는다: 복습 시간·무작위 열 ──────────────────────\nzh = (hours - hours.mean()) / hours.std()\n\ndef noise_col(k):\n    \"\"\"시드 k 의 잡음 열: 평균 0 이고 공부 시간과 겹치는 부분이 없으며 표준편차가 1 이 되게 다듬은 열.\"\"\"\n    g = lcg(777 + 1009 * k)\n    for _ in range(5):\n        next(g)\n    z = []\n    for _ in range(n):\n        u1, u2 = next(g) / 2147483647, next(g) / 2147483647\n        z.append(math.sqrt(-2 * math.log(u1)) * math.cos(2 * math.pi * u2))\n    z = np.array(z) - np.mean(z)\n    z = z - (z * zh).mean() * zh\n    return z / math.sqrt((z * z).mean())\n\ndef make_review(rho, k):\n    \"\"\"복습 시간 = 3 + 0.8·(ρ·(공부 시간의 표준화) + √(1−ρ²)·잡음). 공부 시간과의 상관이 정확히 ρ.\"\"\"\n    return 3 + 0.8 * (rho * zh + math.sqrt(1 - rho * rho) * noise_col(k))\n\nreview = make_review(0.6, 0)    # 공부 시간과 상관 0.6 인 복습 시간\njunk = make_review(0.0, 2)      # 점수와 관계없이 만든 열(공부 시간과 상관 0)\ncols = {\"hours\": hours, \"review\": review, \"junk\": junk}\n\ndef ols(names):\n    return sm.OLS(score, sm.add_constant(np.column_stack([cols[c] for c in names]))).fit()\n\nfor names in ([\"hours\"], [\"review\"], [\"hours\", \"review\"], [\"hours\", \"junk\"], [\"hours\", \"review\", \"junk\"]):\n    m = ols(names)\n    std = [m.params[i + 1] * cols[c].std() / score.std() for i, c in enumerate(names)]\n    print(\"5)\", \"+\".join(names), \"R²\", f\"{m.rsquared:.4f}\", \"조정 R²\", f\"{m.rsquared_adj:.4f}\",\n          \"| 계수\", [f2(v) for v in m.params[1:]], \"p\", [fp(v) for v in m.pvalues[1:]],\n          \"표준화\", [f2(v) for v in std])\n\n# ── §6 두 열이 닮아 갈 때: VIF·계수 흔들림·조건수 ─────────────────\nfor rho in (0.0, 0.6, 0.9, 0.99, 0.999):\n    r = make_review(rho, 0)\n    Xr = sm.add_constant(np.column_stack([hours, r]))\n    m = sm.OLS(score, Xr).fit()\n    print(\"6) ρ\", rho, \"VIF\", f2(variance_inflation_factor(Xr, 1)), \"hours 계수\", f2(m.params[1]),\n          \"SE\", f2(m.bse[1]), \"p\", fp(m.pvalues[1]), \"| review 계수\", f2(m.params[2]), \"p\", fp(m.pvalues[2]),\n          \"R²\", f\"{m.rsquared:.4f}\")\nfor rho in (0.99, 0.999):       # 같은 ρ 에서 잡음 열만 바꿔 본다(시드 0~5)\n    row = []\n    for k in range(6):\n        Xr = sm.add_constant(np.column_stack([hours, make_review(rho, k)]))\n        row.append(f2(sm.OLS(score, Xr).fit().params[1]))\n    print(\"6) ρ\", rho, \"잡음 열 0~5 별 hours 계수\", row)\nfor rho in (0.9, 0.99999, 0.999999999):\n    Xr = sm.add_constant(np.column_stack([hours, make_review(rho, 0)]))\n    Xs = Xr / np.linalg.norm(Xr, axis=0)                   # 열 길이를 1 로 맞춘 뒤의 조건수\n    kap = np.linalg.cond(Xs)\n    b_q = np.linalg.lstsq(Xr, score, rcond=None)[0]        # 안정한 풀이(특이값 분해)\n    b_n = np.linalg.solve(Xr.T @ Xr, Xr.T @ score)         # 정규방정식 풀이\n    gap = np.max(np.abs(b_q - b_n) / np.abs(b_q))\n    print(\"6) ρ\", rho, \"조건수 %.3g\" % kap, \"그 제곱 %.2g\" % kap ** 2,\n          \"| 정규방정식과 lstsq 계수의 상대 차이 %.1e\" % gap, \"| hours 계수\", f2(b_q[1]))\n\n# ── §7 점 하나가 직선을 끌고 간다: 레버리지·Cook 거리 ─────────────\ninf = fit.get_influence()\nlev, cook = inf.hat_matrix_diag, inf.cooks_distance[0]\ntop = np.argsort(-cook)[:3]\nprint(\"7) Cook 거리 큰 순서(학번)\", [(int(df[\"id\"][i]), f3(cook[i])) for i in top], \"| 경고선 4/n\", f3(4 / n),\n      \"| 레버리지 최대\", int(df[\"id\"][np.argmax(lev)]), f3(lev.max()), \"경고선 2p/n\", f3(4 / n))\nprint(\"7) 24번 학생을 빼면 b1\", f2(m24.params[1]), \"R²\", f\"{m24.rsquared:.4f}\", \"(빼기 전\", f\"{fit.rsquared:.4f})\")\nh2, s2 = np.append(hours, 12.0), np.append(score, 30.0)    # 공부 12시간·점수 30점 학생 한 명을 더한다\nm121 = sm.OLS(s2, sm.add_constant(h2)).fit()\ni121 = m121.get_influence()\nprint(\"7) 한 명(12시간·30점) 더하면 b1\", f2(m121.params[1]), \"R²\", f\"{m121.rsquared:.4f}\",\n      \"r\", f2(math.sqrt(m121.rsquared)), \"새 학생 레버리지\", f3(i121.hat_matrix_diag[-1]),\n      \"Cook\", f3(i121.cooks_distance[0][-1]))\nm_pred = sm.OLS(s2, sm.add_constant(h2)).fit().predict([[1, 12.0]])[0]\nprint(\"7) 120명의 직선이 12시간에 내는 예측\", f2(fit.predict([[1, 12.0]])[0]), \"→ 실제 30점과의 차이\", f2(30 - fit.predict([[1, 12.0]])[0]))\n";
+var PY_OUT="0) shape (120, 4) 평균 점수 74.02 평균 공부 시간 5.36\n1) 최소제곱 b0 53.43 b1 3.84 잔차제곱합 SSE 4637.05\n1) 닫힌 식 b1=Sxy/Sxx 3.84 b0=평균y−b1·평균x 53.43 | lstsq 와 같음 True\n1) 기울기 3.34 (평균점 통과) SSE 4797.07\n1) 기울기 4.34 (평균점 통과) SSE 4797.07\n1) 절편만 5 높인 직선의 SSE 7637.05 | 상관계수 r 0.82\n2) 단위 ×1 b0 53.43 b1 3.8413 SE 0.2478 t 15.50 R² 0.6707\n2) 단위 ×2 b0 53.43 b1 1.9206 SE 0.1239 t 15.50 R² 0.6707\n2) 단위 ×60 b0 53.43 b1 0.0640 SE 0.0041 t 15.50 R² 0.6707\n2) 표준화 계수 b1·sd(x)/sd(y) 0.82 = r 0.82\n2) 평균에서 뺀 공부 시간으로 적합 b0 74.02 b1 3.84 (b0 = 평균 점수)\n2) 예측 4시간 68.80 12시간 99.53 | 자료 범위 0.5 ~ 9.0\n3) 120명 SST 14081.97 SSE 4637.05 R² 0.6707 조정 R² 0.6679 곡률 상관 -0.12\n3) 120명 2차 곡선 R² 0.6780 조정 R² 0.6725 x² 항 p 0.1065\n3) 10명 직선 R² 0.9430 조정 R² 0.9359 곡률 상관 -0.97 잔차 부호 −−+++++−−−\n3) 10명 2차 R² 0.9963 조정 R² 0.9952 x² 항 p 2.12e-05 곡률 상관 0.00\n4) b1 3.84 SE 0.25 t 15.50 p 3.07e-30 95% 구간 3.35 4.33 | 자유도 118\n4) 기울기 400개 n=20 평균 3.78 표준편차 0.54 | 식 σ÷(sd(x)·√n) 0.60 | 0 이하 0 개\n4) 기울기 400개 n=120 평균 3.82 표준편차 0.21 | 식 σ÷(sd(x)·√n) 0.25 | 0 이하 0 개\n4) 공부 0 ~ 3 시간 구간 31 명 잔차 표준편차 4.93\n4) 공부 3 ~ 5 시간 구간 7 명 잔차 표준편차 1.32\n4) 공부 5 ~ 7 시간 구간 36 명 잔차 표준편차 9.00\n4) 공부 7 ~ 10 시간 구간 46 명 잔차 표준편차 4.54\n4) 가정을 덜 쓰는 표준오차(HC0) 0.21 | 24번을 뺀 119명의 식 표준오차 0.18\n5) hours R² 0.6707 조정 R² 0.6679 | 계수 ['3.84'] p ['3.07e-30'] 표준화 ['0.82']\n5) review R² 0.2961 조정 R² 0.2901 | 계수 ['7.37'] p ['1.33e-10'] 표준화 ['0.54']\n5) hours+review R² 0.6751 조정 R² 0.6695 | 계수 ['3.61', '1.12'] p ['2.29e-21', '0.2132'] 표준화 ['0.77', '0.08']\n5) hours+junk R² 0.6719 조정 R² 0.6663 | 계수 ['3.84', '-0.47'] p ['4.66e-30', '0.5162'] 표준화 ['0.82', '-0.03']\n5) hours+review+junk R² 0.6764 조정 R² 0.6680 | 계수 ['3.61', '1.13', '-0.49'] p ['3.18e-21', '0.2080', '0.4947'] 표준화 ['0.77', '0.08', '-0.04']\n6) ρ 0.0 VIF 1.00 hours 계수 3.84 SE 0.25 p 3.18e-30 | review 계수 0.89 p 0.2132 R² 0.6751\n6) ρ 0.6 VIF 1.56 hours 계수 3.61 SE 0.31 p 2.29e-21 | review 계수 1.12 p 0.2132 R² 0.6751\n6) ρ 0.9 VIF 5.26 hours 계수 3.20 SE 0.57 p 1.16e-07 | review 계수 2.05 p 0.2132 R² 0.6751\n6) ρ 0.99 VIF 50.25 hours 계수 1.67 SE 1.75 p 0.3425 | review 계수 6.33 p 0.2132 R² 0.6751\n6) ρ 0.999 VIF 500.25 hours 계수 -3.07 SE 5.53 p 0.5795 | review 계수 19.98 p 0.2132 R² 0.6751\n6) ρ 0.99 잡음 열 0~5 별 hours 계수 ['1.67', '1.20', '4.98', '4.68', '4.78', '3.74']\n6) ρ 0.999 잡음 열 0~5 별 hours 계수 ['-3.07', '-4.57', '7.46', '6.51', '6.84', '3.52']\n6) ρ 0.9 조건수 18.8 그 제곱 3.5e+02 | 정규방정식과 lstsq 계수의 상대 차이 3.3e-14 | hours 계수 3.20\n6) ρ 0.99999 조건수 1.85e+03 그 제곱 3.4e+06 | 정규방정식과 lstsq 계수의 상대 차이 4.2e-11 | hours 계수 -65.34\n6) ρ 0.999999999 조건수 1.85e+05 그 제곱 3.4e+10 | 정규방정식과 lstsq 계수의 상대 차이 1.0e-06 | hours 계수 -6914.67\n7) Cook 거리 큰 순서(학번) [(24, '0.278'), (14, '0.045'), (59, '0.036')] | 경고선 4/n 0.033 | 레버리지 최대 28 0.045 경고선 2p/n 0.033\n7) 24번 학생을 빼면 b1 3.92 R² 0.7938 (빼기 전 0.6707)\n7) 한 명(12시간·30점) 더하면 b1 3.17 R² 0.4298 r 0.66 새 학생 레버리지 0.072 Cook 2.261\n7) 120명의 직선이 12시간에 내는 예측 99.53 → 실제 30점과의 차이 -69.53\n";
+/* ── 자료와 지금 상태 ── */
+var CITYS=["대구","부산","서울","인천"];
+var D=RAW.map(function(r){return {id:r[0],city:r[1],hours:r[2],score:r[3]};});
+var N=D.length, SC=D.map(function(r){return r.score;}), HR=D.map(function(r){return r.hours;});
+var ODD=24, ODD0=SC[ODD-1];
+var CX=[1,2,3,4,5,6,7,8,9,10], CY=[27,39,51,61,66,73,79,81,85,89];
+var MX=mean(HR), SDX=sdOf(HR,0), ZH=HR.map(function(v){return (v-MX)/SDX;});
+var MY=mean(SC), SDY=sdOf(SC,0);
+var RHOS=[0,0.3,0.6,0.8,0.9,0.95,0.99,0.999,0.9999,0.99999,0.999999,0.999999999];
+/* ── 최소제곱: 하우스홀더 QR 분해로 푼다(정규방정식 XᵀX 를 만들지 않는다) ── */
+/* cols = 열 배열의 배열(첫 열이 1 로 채운 절편 열), y = 점수 */
+function lsq(cols,y){var n=y.length,p=cols.length,A=cols.map(function(c){return c.slice();}),q=y.slice(),i,j,k;
+  for(j=0;j<p;j++){var nrm=0;for(i=j;i<n;i++)nrm+=A[j][i]*A[j][i];nrm=Math.sqrt(nrm);if(nrm===0)continue;
+    var al=A[j][j]>0?-nrm:nrm,v=[];for(i=j;i<n;i++)v.push(A[j][i]);v[0]-=al;
+    var vv=0;for(i=0;i<v.length;i++)vv+=v[i]*v[i];if(vv===0)continue;
+    for(k=j;k<p;k++){var d=0;for(i=j;i<n;i++)d+=v[i-j]*A[k][i];d=2*d/vv;for(i=j;i<n;i++)A[k][i]-=d*v[i-j];}
+    var dq=0;for(i=j;i<n;i++)dq+=v[i-j]*q[i];dq=2*dq/vv;for(i=j;i<n;i++)q[i]-=dq*v[i-j];}
+  var b=[];for(j=p-1;j>=0;j--){var s=q[j];for(k=j+1;k<p;k++)s-=A[k][j]*b[k];b[j]=s/A[j][j];}
+  var Ri=[];for(j=0;j<p;j++){Ri.push([]);for(k=0;k<p;k++)Ri[j].push(0);}
+  for(k=0;k<p;k++){Ri[k][k]=1/A[k][k];for(j=k-1;j>=0;j--){var s2=0;for(i=j+1;i<=k;i++)s2+=A[i][j]*Ri[i][k];Ri[j][k]=-s2/A[j][j];}}
+  var sse=0;for(i=p;i<n;i++)sse+=q[i]*q[i];
+  return {b:b,Ri:Ri,sse:sse};}
+/* 계수·표준오차·t·p·R²·조정 R²·레버리지·Cook 거리 */
+function fitOLS(cols,y){var n=y.length,p=cols.length,L=lsq(cols,y),df=n-p,s2=L.sse/df,ym=mean(y),sst=0,i,j,k;
+  for(i=0;i<n;i++)sst+=(y[i]-ym)*(y[i]-ym);
+  var se=[],t=[],pv=[];
+  for(j=0;j<p;j++){var v=0;for(k=j;k<p;k++)v+=L.Ri[j][k]*L.Ri[j][k];se.push(Math.sqrt(s2*v));t.push(L.b[j]/se[j]);pv.push(tsf2(Math.abs(t[j]),df));}
+  var fit=[],res=[],h=[],cook=[];
+  for(i=0;i<n;i++){var fv=0;for(j=0;j<p;j++)fv+=L.b[j]*cols[j][i];fit.push(fv);res.push(y[i]-fv);
+    var hh=0;for(k=0;k<p;k++){var z=0;for(j=0;j<=k;j++)z+=cols[j][i]*L.Ri[j][k];hh+=z*z;}h.push(hh);
+    cook.push(res[i]*res[i]/(p*s2)*hh/((1-hh)*(1-hh)));}
+  var r2=1-L.sse/sst;
+  return {b:L.b,se:se,t:t,p:pv,sse:L.sse,sst:sst,df:df,n:n,k:p,r2:r2,adj:1-(1-r2)*(n-1)/df,s:Math.sqrt(s2),fit:fit,res:res,h:h,cook:cook};}
+function ones(n){var o=[],i;for(i=0;i<n;i++)o.push(1);return o;}
+function simple(x,y){return fitOLS([ones(x.length),x],y);}
+function scale(a,k){return a.map(function(v){return v*k;});}
+function shift(a,c){return a.map(function(v){return v+c;});}
+function corr(a,b){var ma=mean(a),mb=mean(b),sab=0,saa=0,sbb=0,i;for(i=0;i<a.length;i++){sab+=(a[i]-ma)*(b[i]-mb);saa+=(a[i]-ma)*(a[i]-ma);sbb+=(b[i]-mb)*(b[i]-mb);}return sab/Math.sqrt(saa*sbb);}
+function sq(a,c){return a.map(function(v){return (v-c)*(v-c);});}
+/* 한 열(번호 j)을 나머지 열에 회귀해 얻은 R² 로 VIF = 1/(1−R²) */
+function vifOf(cols,j){var rest=cols.filter(function(c,i){return i!==j;}),m=fitOLS(rest,cols[j]);return 1/(1-m.r2);}
+/* 열 길이를 1 로 맞춘 뒤의 조건수 = √(가장 큰 고유값 ÷ 가장 작은 고유값) */
+function jacobiEig(M){var p=M.length,a=M.map(function(r){return r.slice();}),sw,i,j,k;
+  for(sw=0;sw<80;sw++){var off=0;for(i=0;i<p;i++)for(j=i+1;j<p;j++)off+=a[i][j]*a[i][j];if(off<1e-32)break;
+    for(i=0;i<p-1;i++)for(j=i+1;j<p;j++){if(Math.abs(a[i][j])<1e-300)continue;
+      var th=(a[j][j]-a[i][i])/(2*a[i][j]),t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+      for(k=0;k<p;k++){var aik=a[i][k],ajk=a[j][k];a[i][k]=c*aik-s*ajk;a[j][k]=s*aik+c*ajk;}
+      for(k=0;k<p;k++){var aki=a[k][i],akj=a[k][j];a[k][i]=c*aki-s*akj;a[k][j]=s*aki+c*akj;}}}
+  return a.map(function(r,i){return r[i];});}
+function condNum(cols){var p=cols.length,G=[],i,j,k,nr=cols.map(function(c){var s=0;for(var t=0;t<c.length;t++)s+=c[t]*c[t];return Math.sqrt(s);});
+  for(i=0;i<p;i++){G.push([]);for(j=0;j<p;j++){var s=0;for(k=0;k<cols[i].length;k++)s+=cols[i][k]*cols[j][k];G[i].push(s/(nr[i]*nr[j]));}}
+  var ev=jacobiEig(G);return Math.sqrt(Math.max.apply(null,ev)/Math.min.apply(null,ev));}
+/* 정규방정식 XᵀX b = Xᵀy 를 가우스 소거법으로 푼 계수(비교용) */
+function normalSolve(cols,y){var p=cols.length,n=y.length,A=[],i,j,k;
+  for(i=0;i<p;i++){var row=[];for(j=0;j<p;j++){var s=0;for(k=0;k<n;k++)s+=cols[i][k]*cols[j][k];row.push(s);}var s2=0;for(k=0;k<n;k++)s2+=cols[i][k]*y[k];row.push(s2);A.push(row);}
+  for(i=0;i<p;i++){var pv=i;for(j=i+1;j<p;j++)if(Math.abs(A[j][i])>Math.abs(A[pv][i]))pv=j;var tmp=A[i];A[i]=A[pv];A[pv]=tmp;
+    for(j=i+1;j<p;j++){var m=A[j][i]/A[i][i];for(k=i;k<=p;k++)A[j][k]-=m*A[i][k];}}
+  var b=[];for(i=p-1;i>=0;i--){var s3=A[i][p];for(k=i+1;k<p;k++)s3-=A[i][k]*b[k];b[i]=s3/A[i][i];}return b;}
+/* 복습 시간 열: 3 + 0.8·(ρ·(공부 시간의 표준화) + √(1−ρ²)·잡음). 잡음은 시드 k 의 고정 수열 */
+function noiseCol(k){var g=lcg(777+1009*k),i,z=[];for(i=0;i<5;i++)g();
+  for(i=0;i<N;i++){var u1=g()/2147483647,u2=g()/2147483647;z.push(Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2));}
+  var m=mean(z);z=z.map(function(v){return v-m;});var d=0;for(i=0;i<N;i++)d+=z[i]*ZH[i];d/=N;z=z.map(function(v,i){return v-d*ZH[i];});
+  var q=0;for(i=0;i<N;i++)q+=z[i]*z[i];q=Math.sqrt(q/N);return z.map(function(v){return v/q;});}
+function makeReview(rho,k){var e=noiseCol(k),c=Math.sqrt(1-rho*rho);return ZH.map(function(zv,i){return 3+0.8*(rho*zv+c*e[i]);});}
+/* 120명에서 n 명을 복원추출해 직선의 기울기를 구하는 일을 M 번 */
+function slopesOf(n,M){var g=lcg(48271+7919*n+13),i,j,out=[];for(i=0;i<5;i++)g();
+  for(j=0;j<M;j++){var xs=[],ys=[];for(i=0;i<n;i++){var id=g()%N;xs.push(HR[id]);ys.push(SC[id]);}
+    var mx=mean(xs),my=mean(ys),sxx=0,sxy=0;for(i=0;i<n;i++){sxx+=(xs[i]-mx)*(xs[i]-mx);sxy+=(xs[i]-mx)*(ys[i]-my);}out.push(sxy/sxx);}return out;}
+/* 직선과 2차 곡선(열 1, x, x²)에 맞춤 */
+function polyFit(x,y,deg){var cols=[ones(x.length),x],d;for(d=2;d<=deg;d++)cols.push(x.map(function(v){return Math.pow(v,d);}));return fitOLS(cols,y);}
+
+var NZC={};
+function noiseK(k){if(!NZC[k])NZC[k]=noiseCol(k);return NZC[k];}
+function review(rho,k){var e=noiseK(k),c=Math.sqrt(1-rho*rho);return ZH.map(function(zv,i){return 3+0.8*(rho*zv+c*e[i]);});}
+var M0=simple(HR,SC), ONE=ones(N);
+var REV=review(0.6,0), JNK=review(0,2);
+var SIG=Math.sqrt(M0.sse/N);
+function sseOf(b0,b1){var s=0,i;for(i=0;i<N;i++){var e=SC[i]-(b0+b1*HR[i]);s+=e*e;}return s;}
+var PROF=[];(function(){var b;for(b=0;b<=8.0001;b+=0.05)PROF.push([b,sseOf(MY-b*MX,b)]);})();
+function hc0(x,y){var m=simple(x,y),mx=mean(x),sxx=0,s=0,i;for(i=0;i<x.length;i++){sxx+=(x[i]-mx)*(x[i]-mx);s+=(x[i]-mx)*(x[i]-mx)*m.res[i]*m.res[i];}return Math.sqrt(s)/sxx;}
+function grpSd(lo,hi){var r=[],i;for(i=0;i<N;i++)if(HR[i]>=lo&&HR[i]<hi)r.push(M0.res[i]);return {n:r.length,sd:sdOf(r,0)};}
+function idxMax(a){var b=0,i;for(i=1;i<a.length;i++)if(a[i]>a[b])b=i;return b;}
+function fv(v){return v>=1e5?v.toExponential(2).replace(/e([+-])(\d)$/,'e$10$2'):f(v);}
+function lc(v,d){return v<0?'−'+f(-v,d):f(v,d);}
+function f3(v){return f(v,3);}
+function tbl(head,rows,cls){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){return '<td'+(i===0?' class="l"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+
+/* 숫자 뒤의 '로'는 읽는 소리에 맞춰 '으로'(0·3·6 으로 끝날 때)로 고친다 */
+function josa(s){return String(s).replace(/([0-9])((?:<\/b>)?)\s로(?=[\s,.)·]|$)/g,function(m,d,tag){return d+tag+('036'.indexOf(d)>=0?'으로':'로');});}
+var H0=H;H=function(id,s){H0(id,josa(s));};
+/* ── 상태 ── */
+var U2={k:1,c:false};
+var S3={ds:'A',md:'1'};
+var ON5={h:true,r:false,j:false};
+var S6={i:2,k:0};
+var S7={nw:true,d24:false};
+var q8='1';
+
+/* ── 그리기 도우미 ── */
+function frame(ctx,c0,r,xr,yr,xt,yt,xl,yl){
+  var X=function(v){return r.x+(v-xr[0])/(xr[1]-xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;};
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  xt.forEach(function(v){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,tk(v),X(v),r.y+r.h+17,c0.soft,'center');});
+  yt.forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,tk(v),r.x-7,Y(v)+4,c0.soft,'right');});
+  if(xl)txt(ctx,xl,r.x+r.w/2,r.y+r.h+34,c0.soft,'center');
+  if(yl)rot(ctx,yl,12,r.y+r.h/2,c0.soft);
+  return {X:X,Y:Y};}
+function dotAt(ctx,x,y,rad,col,al){ctx.globalAlpha=al===undefined?1:al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.globalAlpha=1;}
+function ticksOf(lo,hi,n){return niceTicks(lo,hi,n).ticks;}
+
+/* ═══════════ §1 ═══════════ */
+function draw1(){
+  var b0=+$('sB0').value,b1=+$('sB1').value,i;T('oB0',f(b0));T('oB1',f(b1));
+  var ss=sseOf(b0,b1),mn=M0.sse,bi=0,bv=0;
+  for(i=0;i<N;i++){var e=SC[i]-(b0+b1*HR[i]);if(Math.abs(e)>Math.abs(bv)){bv=e;bi=i;}}
+  var atMin=Math.abs(b0-M0.b[0])<0.005&&Math.abs(b1-M0.b[1])<0.005;
+  codeBox('code1',['b0, b1 = '+f(b0)+', '+f(b1),'resid = score - (b0 + b1 * hours)   # 잔차(학생마다)','sse = (resid ** 2).sum()           # = '+f(ss)],[1,2]);
+  H('ro1',['<b>지금 직선</b> ŷ = '+f(b0)+' + '+f(b1)+' × 공부 시간',
+    '<b>잔차제곱합 SSE</b> = <b>'+f(ss)+'</b> · 최소제곱 직선의 SSE <b>'+f(mn)+'</b> → <b>'+f(ss/mn,3)+'</b>배',
+    '<b>가장 큰 잔차</b> '+D[bi].id+'번 학생 '+sv(bv,1)+'점 (실제 '+SC[bi]+' − 직선이 내는 점수 '+f(b0+b1*HR[bi],1)+')',
+    atMin?'→ 최소제곱 직선과 같은 자리입니다(눈금 0.01 안). 어느 쪽으로 움직여도 SSE 가 커집니다.':'→ 최소제곱 직선보다 SSE 가 <b>'+f(ss-mn)+'</b> 큽니다.'].join('<br>'));
+  var cv=$('cv1'),w=cv.clientWidth;if(w<10)return;var s=setup(cv,300);if(!s)return;var ctx=s.x,c0=C();
+  var r={x:46,y:14,w:w-62,h:236},xr=[0,10],yr=[20,100];
+  var g=frame(ctx,c0,r,xr,yr,[0,2,4,6,8,10],[20,40,60,80,100],'공부 시간(시간)','점수');
+  for(i=0;i<N;i++){var yh=b0+b1*HR[i];line(ctx,g.X(HR[i]),g.Y(SC[i]),g.X(HR[i]),g.Y(yh),c0.warn,1.4);}
+  line(ctx,g.X(0),g.Y(M0.b[0]),g.X(10),g.Y(M0.b[0]+M0.b[1]*10),c0.good,1.6,[6,4]);
+  line(ctx,g.X(0),g.Y(b0),g.X(10),g.Y(b0+b1*10),c0.warn,2.4);
+  for(i=0;i<N;i++)dotAt(ctx,g.X(HR[i]),g.Y(SC[i]),i===ODD-1?4.5:3,i===ODD-1?c0.bad:c0.acc,0.85);
+  ltxt(ctx,'24번',g.X(HR[ODD-1])+8,g.Y(SC[ODD-1])+4,c0.bad,'left','12px sans-serif',c0.card);
+  var cb=$('cv1b'),s2=setup(cb,170);if(!s2)return;var c2=s2.x,rb={x:60,y:12,w:w-76,h:118},ymax=PROF[0][1]*1.05;
+  var gb=frame(c2,c0,rb,[0,8],[0,ymax],[0,1,2,3,4,5,6,7,8],ticksOf(0,ymax,4),'기울기 b₁','SSE');
+  c2.strokeStyle=c0.accent||c0.acc;c2.lineWidth=2;c2.beginPath();PROF.forEach(function(p,j){var X=gb.X(p[0]),Y=gb.Y(p[1]);if(j===0)c2.moveTo(X,Y);else c2.lineTo(X,Y);});c2.stroke();
+  dotAt(c2,gb.X(M0.b[1]),gb.Y(M0.sse),5,c0.good);
+  ltxt(c2,'최소 '+f(M0.sse,0),gb.X(M0.b[1])+9,gb.Y(M0.sse)-6,c0.good,'left','600 12px sans-serif',c0.card);
+  var xb=gb.X(b1),yb=Math.max(gb.Y(ss),rb.y+4),over=gb.Y(ss)<rb.y+4;line(c2,xb,gb.Y(sseOf(MY-b1*MX,b1)),xb,yb,c0.warn,1.4,[3,3]);dotAt(c2,xb,yb,5,c0.warn);
+  ltxt(c2,'지금 '+f(ss,0)+(over?' (그림 위로 벗어남)':''),Math.min(xb+9,rb.x+rb.w-(over?170:80)),yb+14,c0.warn,'left','600 12px sans-serif',c0.card);
+  txt(c2,'곡선 = 기울기마다 절편을 가장 좋게 고른 직선의 SSE',rb.x+4,rb.y+rb.h+52,c0.soft,'left');
+}
+function text1(){
+  var d1=M0.b[1]-0.5,d2=M0.b[1]+0.5,s1=sseOf(MY-d1*MX,d1),s2=sseOf(MY-d2*MX,d2),sb=sseOf(M0.b[0]+5,M0.b[1]),sxx=N*SDX*SDX;
+  H('p1a','최소제곱 직선은 절편 <b>'+f(M0.b[0])+'</b>, 기울기 <b>'+f(M0.b[1])+'</b> 이고 SSE 는 <b>'+f(M0.sse)+'</b> 입니다. 6장의 직선과 같은 값입니다(상관계수 r = '+f(corr(HR,SC))+'). 기울기를 0.5 낮추거나 높여('+f(d1)+'·'+f(d2)+') 직선이 평균점(공부 시간의 평균과 점수의 평균이 만나는 점)을 지나게 절편을 다시 잡으면 SSE 는 낮춘 쪽 '+f(s1)+', 높인 쪽 '+f(s2)+' 로 같은 값만큼 커집니다. 최소 SSE 에 0.5² × (공부 시간이 평균에서 흩어진 제곱합 '+f(sxx)+', 아래에서 Sxx 라 부릅니다) = '+f(0.25*sxx)+' 가 더해진 값입니다. 기울기는 그대로 둔 채 절편만 5 높이면 '+f(sb)+' 로 크게 커집니다. 곡선의 바닥이 한 점이고 양쪽이 오르막이라서 "가장 작은 자리"가 하나로 정해지는 것입니다.');}
+
+/* ═══════════ §2 ═══════════ */
+var UN=[['1','시간 (×1)'],['2','30분 단위 (×2)'],['6','10분 단위 (×6)'],['60','분 (×60)']];
+function fit2(k,c){var xs=HR.map(function(v){return (c?v-MX:v)*k;});var m=simple(xs,SC);m.xs=xs;m.std=m.b[1]*sdOf(xs,0)/SDY;return m;}
+function draw2(){
+  var x0=+$('sX2').value,k=U2.k,c=U2.c,m=fit2(k,c),m1=fit2(1,false);
+  var x0t=(c?x0-MX:x0)*k,pred=m.b[0]+m.b[1]*x0t,pred1=m1.b[0]+m1.b[1]*x0;
+  T('oX2',f(x0,1)+' 시간');
+  btns('unit2',UN,String(k),'k');$('cen2').className='fb'+(c?' on':'');$('cen2').setAttribute('aria-pressed',c?'true':'false');
+  codeBox('code2',[c?'x = (hours - hours.mean()) * '+k+'   # 평균을 빼고 단위를 '+k+'배':'x = hours * '+k+'   # 단위를 '+k+'배','m = sm.OLS(score, sm.add_constant(x)).fit()','m.params   # 절편, 기울기'],[0,1]);
+  function row(n,a,b,d){return {c:[n,a,b,d]};}
+  var inR=x0>=0.5&&x0<=9;
+  H('tb2',tbl(['항목','지금 선택','처음(시간 단위)','비교'],[
+    row('절편 b₀ (x = 0 일 때 예측)',f(m.b[0]),f(m1.b[0]),Math.abs(m.b[0]-m1.b[0])<1e-6?'같음':'달라짐'),
+    row('기울기 b₁',f(m.b[1],4),f(m1.b[1],4),Math.abs(m.b[1]-m1.b[1])<1e-9?'같음':'처음의 '+f(m.b[1]/m1.b[1],4)+'배'),
+    row('표준화 계수',f(m.std,4),f(m1.std,4),Math.abs(m.std-m1.std)<1e-9?'같음':'달라짐'),
+    row('잔차제곱합 SSE',f(m.sse),f(m1.sse),Math.abs(m.sse-m1.sse)<1e-6?'같음':'달라짐'),
+    row('예측 점수 (공부 '+f(x0,1)+'시간)',f(pred),f(pred1),Math.abs(pred-pred1)<1e-6?'같음':'달라짐')]));
+  H('ro2',['<b>예측</b> 공부 '+f(x0,1)+'시간 → <b>'+f(pred)+'</b>점'+(inR?' (자료 범위 0.5~9시간 안)':' — <b>자료 범위(0.5~9시간) 밖</b>입니다. 직선을 자료 밖으로 늘려 읽은 외삽입니다')+(pred>100?' · 점수의 상한 100 을 넘었습니다':''),
+    c?'<b>중심화</b> 절편 '+f(m.b[0])+' = 120명의 평균 점수 '+f(MY)+' (평균 공부 시간 '+f(MX)+' 시간에서의 예측)':'<b>중심화를 켜면</b> 절편이 "평균 공부 시간 '+f(MX)+' 시간에서의 예측 점수"로 바뀝니다.'].join('<br>'));
+  var cv=$('cv2'),w=cv.clientWidth;if(w<10)return;var s=setup(cv,280);if(!s)return;var ctx=s.x,c0=C();
+  var r={x:46,y:14,w:w-62,h:216},xr=[0,14],yr=[20,115];
+  var g=frame(ctx,c0,r,xr,yr,[0,2,4,6,8,10,12,14],[20,40,60,80,100],'공부 시간(시간, 그림은 항상 시간 단위)','점수');
+  ctx.globalAlpha=0.08;ctx.fillStyle=c0.acc;ctx.fillRect(g.X(0.5),r.y,g.X(9)-g.X(0.5),r.h);ctx.globalAlpha=1;
+  txt(ctx,'자료 범위 0.5~9',g.X(4.75),r.y+13,c0.soft,'center');
+  line(ctx,g.X(0),g.Y(100),g.X(14),g.Y(100),c0.soft,1,[3,4]);txt(ctx,'점수 상한 100',g.X(9.3),g.Y(100)-5,c0.soft,'left');
+  var i;for(i=0;i<N;i++)dotAt(ctx,g.X(HR[i]),g.Y(SC[i]),3,c0.acc,0.8);
+  line(ctx,g.X(0),g.Y(M0.b[0]),g.X(14),g.Y(M0.b[0]+M0.b[1]*14),c0.good,2.2);
+  line(ctx,g.X(x0),r.y+r.h,g.X(x0),g.Y(pred1),c0.warn,1.4,[4,3]);dotAt(ctx,g.X(x0),g.Y(pred1),5.5,inR?c0.warn:c0.bad);
+  ltxt(ctx,f(pred1,1)+'점',g.X(x0)+(x0>10?-9:9),g.Y(pred1)+(pred1>100?16:-8),inR?c0.warn:c0.bad,x0>10?'right':'left','600 12px sans-serif',c0.card);
+}
+function text2(){
+  var m60=fit2(60,false),mc=fit2(1,true);
+  H('p2a','시간 단위에서 분 단위(×60)로 바꾸면 기울기는 '+f(M0.b[1],4)+' ÷ 60 = <b>'+f(m60.b[1],4)+'</b> 로 줄고 절편은 그대로 '+f(m60.b[0])+' 입니다. 단위를 바꿔도 x = 0 은 여전히 x = 0 이라 절편이 같고, 기울기는 "x 가 1 단위 늘 때"의 1 단위가 60분의 1 로 작아졌기 때문입니다. 반면 표준화 계수 <b>'+f(m60.std)+'</b> 는 단위를 지운 값이라 어느 단위에서나 같고, 6장의 r = '+f(corr(HR,SC))+' 과 같습니다. 중심화하면 절편이 <b>'+f(mc.b[0])+'</b>(= 평균 점수)이 되어 "아무 시간도 공부하지 않은 학생"이라는 자료 밖의 말 대신 "평균적인 학생"으로 읽을 수 있습니다. 예측은 단위·중심화와 상관없이 같지만, 12시간의 예측은 <b>'+f(M0.b[0]+M0.b[1]*12)+'</b>점으로 점수 상한 100 에 닿아 자료 밖의 직선을 믿을 수 없음을 보여 줍니다. 이 단위 표는 §4 에서 다시 씁니다. 기울기가 몇 분의 일로 줄 때 표준오차도 같은 비로 줄어, t 는 어느 단위에서나 같은 '+f(m60.t[1])+' 입니다.');}
+
+/* ═══════════ §3 ═══════════ */
+var DSA={A:{x:HR,y:SC,xl:'공부 시간(시간)',n:'학년 120명'},B:{x:CX,y:CY,xl:'연습 문제 묶음 수',n:'곡선형 10명'}};
+function fit3(){var d=DSA[S3.ds],m=polyFit(d.x,d.y,+S3.md);m.curv=corr(m.res,sq(d.x,mean(d.x)));m.d=d;return m;}
+function draw3(){
+  btns('ds3',[['A','학년 120명 (공부 시간 → 점수)'],['B','곡선형 10명 (연습 문제 묶음 수 → 점수)']],S3.ds,'v');
+  btns('md3',[['1','직선'],['2','2차 곡선 (x² 항 추가)']],S3.md,'v');
+  var m=fit3(),d=m.d,deg=+S3.md,n=d.x.length;
+  var big=0,bi=0,i;for(i=0;i<n;i++)if(Math.abs(m.res[i])>Math.abs(m.res[big]))big=i;bi=big;
+  var rows=[{c:['총제곱합 SST (평균만 쓸 때의 어긋남)',f(m.sst)]},{c:['잔차제곱합 SSE',f(m.sse)]},{c:['R² = 1 − SSE ÷ SST',f(m.r2,4)]},
+    {c:['조정 R² (설명 항 p = '+deg+')',lc(m.adj,4)]},{c:['곡률 상관 (잔차와 (x−x̄)² 의 상관)',lc(m.curv,2)+(Math.abs(m.curv)>0.5?' — 곡선 무늬가 뚜렷':' — 뚜렷한 무늬 없음')]}];
+  if(deg===2)rows.push({c:['x² 항의 계수 · p',f(m.b[2],4)+' · '+fp(m.p[2])]});
+  H('tb3',tbl(['항목','값'],rows));
+  H('ro3',['<b>'+d.n+'</b> · '+(deg===1?'직선':'2차 곡선')+' · R² <b>'+f(m.r2,4)+'</b> · 조정 R² <b>'+f(m.adj,4)+'</b> · 곡률 상관 <b>'+lc(m.curv,2)+'</b>'+(deg===2?' · x² 항 p <b>'+fp(m.p[2])+'</b>':''),
+    '잔차가 가장 큰 점: '+(S3.ds==='A'?D[big].id+'번 학생':'x = '+d.x[big])+' ('+lc(m.res[big],1)+'점)'].join('<br>'));
+  var c0=C(),ca=$('cv3a'),w=ca.clientWidth;if(w<10)return;
+  var xmin=Math.min.apply(null,d.x),xmax=Math.max.apply(null,d.x),ymin=Math.min.apply(null,d.y),ymax=Math.max.apply(null,d.y);
+  var xr=[S3.ds==='A'?0:0,S3.ds==='A'?10:11],yr=[S3.ds==='A'?20:10,S3.ds==='A'?100:100];
+  var s=setup(ca,260);if(!s)return;var ctx=s.x,r={x:44,y:12,w:w-58,h:196};
+  var g=frame(ctx,c0,r,xr,yr,ticksOf(xr[0],xr[1],6),ticksOf(yr[0],yr[1],5),d.xl,'점수');
+  function yhat(x){var v=m.b[0]+m.b[1]*x;if(deg===2)v+=m.b[2]*x*x;return v;}
+  for(i=0;i<n;i++)line(ctx,g.X(d.x[i]),g.Y(d.y[i]),g.X(d.x[i]),g.Y(m.fit[i]),c0.warn,1.3);
+  ctx.strokeStyle=c0.good;ctx.lineWidth=2.4;ctx.beginPath();var st=0;for(var xv=xr[0];xv<=xr[1]+1e-9;xv+=(xr[1]-xr[0])/120){var X=g.X(xv),Y=g.Y(yhat(xv));if(!st){ctx.moveTo(X,Y);st=1;}else ctx.lineTo(X,Y);}ctx.stroke();
+  for(i=0;i<n;i++)dotAt(ctx,g.X(d.x[i]),g.Y(d.y[i]),S3.ds==='A'?3:4.5,c0.acc,0.85);
+  var cb=$('cv3b'),w2=cb.clientWidth,s2=setup(cb,260);if(!s2)return;var c2=s2.x,rb={x:44,y:12,w:w2-58,h:196};
+  var fmin=Math.min.apply(null,m.fit),fmax=Math.max.apply(null,m.fit),rm=Math.max.apply(null,m.res.map(Math.abs))*1.15;
+  var fr2=[Math.floor(fmin/10)*10,Math.ceil(fmax/10)*10];
+  var gb=frame(c2,c0,rb,fr2,[-rm,rm],ticksOf(fr2[0],fr2[1],5),ticksOf(-rm,rm,4),'예측값 ŷ','잔차');
+  line(c2,rb.x,gb.Y(0),rb.x+rb.w,gb.Y(0),c0.soft,1,[4,3]);
+  for(i=0;i<n;i++)dotAt(c2,gb.X(m.fit[i]),gb.Y(m.res[i]),S3.ds==='A'?3:4.5,Math.abs(m.res[i])>=Math.abs(m.res[bi])?c0.bad:c0.warn,0.85);
+  }
+function text3(){
+  var a1=polyFit(HR,SC,1),a2=polyFit(HR,SC,2),b1=polyFit(CX,CY,1),b2=polyFit(CX,CY,2),ca=corr(HR,SC);
+  var cvA=corr(a1.res,sq(HR,MX)),cvB=corr(b1.res,sq(CX,mean(CX)));
+  H('p3a','<b>학년 120명</b>: 직선의 R² 는 <b>'+f(a1.r2,4)+'</b>(= r² = '+f(ca)+'² 와 같음), 곡률 상관은 '+lc(cvA,2)+' 로 뚜렷한 곡선 무늬가 없습니다. 2차 항을 넣어도 R² 는 '+f(a2.r2,4)+' 로 조금 오르기만 하고 조정 R² 는 '+f(a2.adj,4)+' 로 직선의 '+f(a1.adj,4)+' 와 거의 같으며 x² 항의 p 는 '+fp(a2.p[2])+' 라 직선으로 충분합니다. 잔차 그림에서 맨 아래로 홀로 떨어진 점이 24번 학생(잔차 '+lc(M0.res[ODD-1],1)+'점)이고, 이 학생은 §7 에서 다시 만납니다. <b>곡선형 10명</b>: 직선의 R² 는 <b>'+f(b1.r2,4)+'</b> 로 높은데 잔차는 양 끝이 음수이고 가운데가 양수인 ∩ 모양이며 곡률 상관이 <b>'+lc(cvB,2)+'</b> 입니다. 증가세가 둔해지는 관계를 직선이 억지로 눌러 담은 것입니다. 2차 곡선으로 올리면 R² <b>'+f(b2.r2,4)+'</b>·조정 R² <b>'+f(b2.adj,4)+'</b> 로 오르고 x² 항의 p 는 <b>'+fp(b2.p[2])+'</b>, 곡률 상관은 '+lc(corr(b2.res,sq(CX,mean(CX))),2)+' 로 무늬가 사라집니다. <b>R² 하나만 보고 직선이 맞다고 하면 안 되는 이유</b>입니다.');}
+
+/* ═══════════ §4 ═══════════ */
+function draw4(){
+  var n=+$('sN4').value;T('oN4',n+' 명');
+  var sl=slopesOf(n,400),sd=sdOf(sl,1),fm=SIG/(SDX*Math.sqrt(n)),mn=mean(sl),neg=0,i;sl.forEach(function(v){if(v<=0)neg++;});
+  codeBox('code4',['for _ in range(400):','    idx = [next(g) % 120 for _ in range('+n+')]       # 120명에서 '+n+'명 복원추출','    sl.append(기울기(hours[idx], score[idx]))','np.std(sl, ddof=1)    # 기울기 400개의 표준편차'],[1,2,3]);
+  H('ro4',['<b>직접 잰</b> 기울기 400개: 평균 <b>'+f(mn)+'</b> · 표준편차 <b>'+f(sd,3)+'</b>',
+    '<b>식</b> s ÷ (sd(x)·√n) = '+f(SIG)+' ÷ ('+f(SDX)+' × '+f(Math.sqrt(n))+') = <b>'+f(fm,3)+'</b> (s 는 이 120명의 잔차 표준편차를 n 으로 나눈 값) → 직접 잰 값은 식의 <b>'+f(sd/fm*100,0)+'%</b>',
+    '400개 가운데 기울기가 0 이하인 것: <b>'+neg+'</b>개'].join('<br>'));
+  var cv=$('cv4'),w=cv.clientWidth;if(w<10)return;var s=setup(cv,250);if(!s)return;var ctx=s.x,c0=C();
+  var lo=Math.min.apply(null,sl),hi=Math.max.apply(null,sl),pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+  var r={x:44,y:14,w:w-60,h:180},nb=26,cnt=[],j;for(j=0;j<nb;j++)cnt.push(0);
+  sl.forEach(function(v){var b=Math.min(nb-1,Math.floor((v-lo)/(hi-lo)*nb));cnt[b]++;});
+  var cm=Math.max.apply(null,cnt),g=frame(ctx,c0,r,[lo,hi],[0,cm*1.1],ticksOf(lo,hi,7),ticksOf(0,cm*1.1,4),'기울기 b₁','개수');
+  ctx.globalAlpha=0.16;ctx.fillStyle=c0.warn;ctx.fillRect(g.X(M0.b[1]-fm),r.y,g.X(M0.b[1]+fm)-g.X(M0.b[1]-fm),r.h);ctx.globalAlpha=1;
+  for(j=0;j<nb;j++){var x0=g.X(lo+(hi-lo)*j/nb),x1=g.X(lo+(hi-lo)*(j+1)/nb),yy=g.Y(cnt[j]);ctx.globalAlpha=0.4;ctx.fillStyle=c0.acc;ctx.fillRect(x0+0.5,yy,x1-x0-1,r.y+r.h-yy);ctx.globalAlpha=1;ctx.strokeStyle=c0.acc;ctx.lineWidth=1;ctx.strokeRect(x0+0.5,yy,x1-x0-1,r.y+r.h-yy);}
+  line(ctx,g.X(M0.b[1]),r.y,g.X(M0.b[1]),r.y+r.h,c0.warn,2);
+  if(lo<0&&hi>0)line(ctx,g.X(0),r.y,g.X(0),r.y+r.h,c0.bad,1.6,[4,3]);
+  ltxt(ctx,'3.84 ± '+f(fm,2),g.X(M0.b[1])+8,r.y+14,c0.warn,'left','600 12px sans-serif',c0.card);
+}
+function text4(){
+  var ci=tcrit2(0.05,M0.df),m60=fit2(60,false),h0=grpSd(0,3),h1=grpSd(3,5),h2=grpSd(5,7),h3=grpSd(7,10),rob=hc0(HR,SC);
+  var k24=[],x24=[],i;for(i=0;i<N;i++)if(i!==ODD-1){k24.push(SC[i]);x24.push(HR[i]);}var m24=simple(x24,k24);
+  H('tb4',tbl(['항','계수','표준오차 SE','t','p','95% 신뢰구간'],[
+    {c:['절편 b₀',f(M0.b[0]),f(M0.se[0]),f(M0.t[0]),fp(M0.p[0]),f(M0.b[0]-ci*M0.se[0])+' ~ '+f(M0.b[0]+ci*M0.se[0])]},
+    {c:['기울기 b₁ (공부 시간)',f(M0.b[1]),f(M0.se[1]),f(M0.t[1]),fp(M0.p[1]),f(M0.b[1]-ci*M0.se[1])+' ~ '+f(M0.b[1]+ci*M0.se[1])]}]));
+  var s20=sdOf(slopesOf(20,400),1),s120=sdOf(slopesOf(120,400),1),f20=SIG/(SDX*Math.sqrt(20)),f120=SIG/(SDX*Math.sqrt(120));
+  H('p4a','표본 400개로 직접 잰 표준편차는 n = 20 에서 <b>'+f(s20)+'</b>, n = 120 에서 <b>'+f(s120)+'</b> 이고 n 이 6배가 되자 약 '+f(s20/s120,1)+'분의 1 이 되었고, 식이 말하는 √6 = '+f(Math.sqrt(6),2)+' 분의 1 과 가깝습니다. 7장의 "n 을 4배로 하면 표준오차는 절반"과 같은 모양입니다. 이 120명의 직선에서 기울기 b₁ = '+f(M0.b[1])+' 의 표준오차는 <b>'+f(M0.se[1])+'</b>, t = '+f(M0.b[1])+' ÷ '+f(M0.se[1])+' = <b>'+f(M0.t[1])+'</b>, 자유도 '+M0.df+' 의 p 는 <b>'+fp(M0.p[1])+'</b>, 95% 신뢰구간은 <b>'+f(M0.b[1]-ci*M0.se[1])+' ~ '+f(M0.b[1]+ci*M0.se[1])+'</b> 입니다. 기울기가 0 이라는 가설은 기각되고 구간이 0 을 한참 비켜 있습니다. §2 의 단위 표에서 기울기가 ×60 단위에서 '+f(m60.b[1],4)+' 로 줄 때 표준오차도 '+f(m60.se[1],4)+' 로 같은 비로 줄어 t 는 '+f(m60.t[1])+' 로 그대로입니다. 한 가지 짚습니다. 직접 잰 값은 식보다 작습니다(n = 120 에서 '+f(s120)+' 대 '+f(f120)+'). 400번 중 얻은 값이라 몇 % 흔들리는 폭으로는 설명이 안 되는 차이입니다. 식은 "공부 시간이 얼마든 잔차가 같은 폭으로 흩어진다"는 가정(등분산)을 쓰는데, 이 자료는 구간별 잔차의 표준편차가 0~3시간 '+f(h0.sd)+'·3~5시간 '+f(h1.sd)+'·5~7시간 <b>'+f(h2.sd)+'</b>·7~10시간 '+f(h3.sd)+' 로 같지 않고, 5~7시간 구간에 24번 학생(잔차 '+lc(M0.res[ODD-1],1)+'점)이 있기 때문입니다. 가정을 쓰지 않고 잰 표준오차(HC0)는 <b>'+f(rob)+'</b> 로 직접 잰 값과 같고, 24번을 빼고 식을 쓰면 '+f(m24.se[1])+' 입니다. 어느 쪽 값으로 읽어도 t 는 15 를 넘어 결론은 같습니다.');}
+
+/* ═══════════ §5 ═══════════ */
+var V5=[['h','공부 시간 hours',HR,'hours'],['r','복습 시간 review (ρ = 0.6)',REV,'review'],['j','무작위 열 junk',JNK,'junk']];
+function fit5(on){var sel=V5.filter(function(v){return on[v[0]];}),cols=[ONE].concat(sel.map(function(v){return v[2];})),m=fitOLS(cols,SC);m.sel=sel;m.std=sel.map(function(v,i){return m.b[i+1]*sdOf(v[2],0)/SDY;});return m;}
+function tgl(id,list,on,attr){H(id,list.map(function(m){return '<button class="fb'+(on[m[0]]?' on':'')+'" type="button" aria-pressed="'+(on[m[0]]?'true':'false')+'" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function draw5(){
+  tgl('ck5',V5,ON5,'v');
+  var m=fit5(ON5),i,names=m.sel.map(function(v){return v[3];});
+  codeBox('code5',['X = sm.add_constant(np.column_stack(['+names.join(', ')+']))','m = sm.OLS(score, X).fit()'],[0,1]);
+  var rows=[{c:['절편',f(m.b[0]),f(m.se[0]),f(m.t[0]),fp(m.p[0]),'—']}];
+  m.sel.forEach(function(v,j){rows.push({c:[v[3],f(m.b[j+1]),f(m.se[j+1]),f(m.t[j+1]),fp(m.p[j+1]),lc(m.std[j],2)]});});
+  H('tb5',tbl(['항','계수','표준오차 SE','t','p','표준화 계수'],rows));
+  H('ro5',['<b>R²</b> '+f(m.r2,4)+' · <b>조정 R²</b> '+lc(m.adj,4)+' · 자유도 '+m.df+' (= '+m.n+' − '+m.k+')','모형: 점수 ≈ 절편'+names.map(function(n){return ' + 계수×'+n;}).join('')].join('<br>'));
+  var cv=$('cv5'),w=cv.clientWidth;if(w<10)return;var s=setup(cv,14+m.sel.length*40+50);if(!s)return;var ctx=s.x,c0=C();
+  var lo=0,hi=0;m.sel.forEach(function(v,j){lo=Math.min(lo,m.b[j+1]-2*m.se[j+1]);hi=Math.max(hi,m.b[j+1]+2*m.se[j+1]);});
+  var pd=(hi-lo)*0.08;lo-=pd;hi+=pd;var r={x:150,y:14,w:w-170,h:m.sel.length*40},X=function(v){return r.x+(v-lo)/(hi-lo)*r.w;};
+  ticksOf(lo,hi,6).forEach(function(v){line(ctx,X(v),r.y,X(v),r.y+r.h,c0.rule,1);txt(ctx,tk(v),X(v),r.y+r.h+16,c0.soft,'center');});
+  line(ctx,X(0),r.y,X(0),r.y+r.h,c0.bad,1.6);txt(ctx,'계수 (막대 = 계수 ± 2 SE, 0 선 = 몫이 없음)',r.x+r.w/2,r.y+r.h+34,c0.soft,'center');
+  m.sel.forEach(function(v,j){var y=r.y+20+j*40,b=m.b[j+1],e=2*m.se[j+1];line(ctx,X(b-e),y,X(b+e),y,c0.acc,3);dotAt(ctx,X(b),y,5,c0.acc);txt(ctx,v[3],r.x-10,y+4,c0.ink,'right');});
+}
+function text5(){
+  var a=fit5({h:true,r:false,j:false}),b=fit5({h:false,r:true,j:false}),c=fit5({h:true,r:true,j:false}),d=fit5({h:true,r:false,j:true}),e=fit5({h:true,r:true,j:true});
+  H('p5a','<b>review 혼자</b>: 계수 <b>'+f(b.b[1])+'</b>, p <b>'+fp(b.p[1])+'</b> 로 점수와 뚜렷이 관련돼 보입니다(R² '+f(b.r2,4)+'). <b>hours 와 함께</b> 넣으면 review 의 계수는 <b>'+f(c.b[2])+'</b>, p 는 <b>'+fp(c.p[2])+'</b> 로 무너지고 hours 의 계수는 '+f(a.b[1])+' 에서 <b>'+f(c.b[1])+'</b> 로 약간 줄어듭니다. review 는 hours 와 함께 움직이므로(상관 0.6), 혼자 있을 때는 공부 시간의 몫을 대신 받아 안았던 것입니다. 표준화 계수도 hours 혼자일 때 '+f(a.std[0])+'(= r)이던 것이 함께일 때 '+f(c.std[0])+' 로 달라져 변수가 둘 이상이면 r 과 같지 않습니다. 쓸모는 조정 R² 로 봅니다. hours 에 review 를 더하면 R² 는 '+f(a.r2,4)+' 에서 '+f(c.r2,4)+' 로, 조정 R² 는 '+f(a.adj,4)+' 에서 '+f(c.adj,4)+' 로 모두 조금 오릅니다. <b>점수와 무관하게 만든 junk</b> 를 hours 에 더하면 R² 는 '+f(a.r2,4)+' → <b>'+f(d.r2,4)+'</b> 로 오르는데 조정 R² 는 '+f(a.adj,4)+' → <b>'+f(d.adj,4)+'</b> 로 <b>내려가고</b>, 계수의 p 는 '+fp(d.p[2])+' 입니다. 세 변수를 모두 넣으면 R² '+f(e.r2,4)+'·조정 R² '+f(e.adj,4)+' 입니다. 항을 더해 R² 가 오르는 것만으로는 새 항이 쓸모 있는지 알 수 없다는 증거입니다.');}
+
+/* ═══════════ §6 ═══════════ */
+function rhoTxt(r){return String(r);}
+function fit6(rho,k){var rv=review(rho,k),cols=[ONE,HR,rv],m=fitOLS(cols,SC);m.cols=cols;m.rv=rv;m.vif=vifOf(cols,1);m.kap=condNum(cols);return m;}
+function draw6(){
+  var i6=+$('sR6').value,rho=RHOS[i6],k=S6.k;T('oR6',rhoTxt(rho));$('sd6').textContent='잡음 열 바꾸기 (지금 시드 '+k+')';
+  var m=fit6(rho,k),qrB=m.b,neB=normalSolve(m.cols,SC),gap=0,i;
+  for(i=0;i<3;i++)gap=Math.max(gap,Math.abs(qrB[i]-neB[i])/Math.abs(qrB[i]));
+  var ratio=m.se[1]/M0.se[1];
+  H('tb6',tbl(['변수','계수','표준오차 SE','t','p'],[
+    {c:['hours',lc(m.b[1],2),f(m.se[1]),lc(m.t[1],2),fp(m.p[1])]},{c:['review',lc(m.b[2],2),f(m.se[2]),lc(m.t[2],2),fp(m.p[2])]}]));
+  var sk=function(v){return v.toExponential(1).replace('e','e').replace(/e([+-])(\d)$/,'e$10$2');};
+  H('ro6',['<b>두 열의 상관</b> '+f(corr(HR,m.rv),9)+' (ρ = '+rhoTxt(rho)+') · <b>R²</b> '+f(m.r2,4)+' · 조정 R² '+f(m.adj,4)+' (hours 혼자일 때 R² '+f(M0.r2,4)+')',
+    '<b>VIF</b> = 1 ÷ (1 − ρ²) = 1 ÷ '+((1-rho)*(1+rho)).toPrecision(3)+' = <b>'+fv(m.vif)+'</b> ('+(m.vif>10?'심각':(m.vif>5?'주의':'기준 아래'))+') → 표준오차는 √VIF = '+fv(Math.sqrt(m.vif))+' 배로 부풀어야 하고, 실제 hours 표준오차 '+fv(m.se[1])+' ÷ 혼자일 때 '+f(M0.se[1])+' = <b>'+fv(ratio)+'</b> 배',
+    '<b>조건수</b> κ = '+m.kap.toPrecision(3)+' · κ² = '+(m.kap*m.kap).toPrecision(2)+' → 정규방정식으로 풀면 계수가 안정한 풀이(QR)와 상대 '+sk(gap)+' 만큼 어긋납니다(환경에 따라 한두 자리 다른 값)'].join('<br>'));
+  var c0=C(),ca=$('cv6a'),w=ca.clientWidth;if(w<10)return;
+  var s=setup(ca,250);if(!s)return;var ctx=s.x,r={x:40,y:12,w:w-54,h:190};
+  var rmin=Math.min.apply(null,m.rv),rmax=Math.max.apply(null,m.rv),yr=[Math.floor(Math.min(rmin,0.5)),Math.ceil(Math.max(rmax,5.5))];
+  var g=frame(ctx,c0,r,[0,10],yr,[0,2,4,6,8,10],ticksOf(yr[0],yr[1],5),'공부 시간 hours','review');
+  for(i=0;i<N;i++)dotAt(ctx,g.X(HR[i]),g.Y(m.rv[i]),3,c0.acc,0.75);
+  var cb=$('cv6b'),w2=cb.clientWidth,s2=setup(cb,250);if(!s2)return;var c2=s2.x,rb={x:70,y:12,w:w2-86,h:190},fits=[],lo=Math.min(0,M0.b[1]),hi=Math.max(0,M0.b[1]);
+  for(i=0;i<6;i++){var q=fit6(rho,i);fits.push(q);lo=Math.min(lo,q.b[1]-2*q.se[1]);hi=Math.max(hi,q.b[1]+2*q.se[1]);}
+  var pd=(hi-lo)*0.06;lo-=pd;hi+=pd;var X=function(v){return rb.x+(v-lo)/(hi-lo)*rb.w;};
+  ticksOf(lo,hi,5).forEach(function(v){line(c2,X(v),rb.y,X(v),rb.y+rb.h,c0.rule,1);txt(c2,tk(v),X(v),rb.y+rb.h+16,c0.soft,'center');});
+  line(c2,X(0),rb.y,X(0),rb.y+rb.h,c0.bad,1.6);line(c2,X(M0.b[1]),rb.y,X(M0.b[1]),rb.y+rb.h,c0.soft,1.2,[4,3]);
+  txt(c2,'hours 계수 (점선 = hours 혼자일 때 '+f(M0.b[1])+')',rb.x+rb.w/2,rb.y+rb.h+34,c0.soft,'center');
+  fits.forEach(function(q,j){var y=rb.y+16+j*(rb.h-24)/5,cur=j===k,col=cur?c0.warn:c0.gC;line(c2,X(q.b[1]-2*q.se[1]),y,X(q.b[1]+2*q.se[1]),y,col,cur?4:2.4);dotAt(c2,X(q.b[1]),y,cur?6:4.5,col);txt(c2,'잡음 열 '+j,rb.x-8,y+4,cur?c0.warn:c0.ink,'right');});
+}
+function text6(){
+  var rows=function(rho){var o=[],j;for(j=0;j<6;j++)o.push(lc(fit6(rho,j).b[1],2));return o.join(' · ');};
+  var neg=-1,j;for(j=0;j<RHOS.length;j++){if(fit6(RHOS[j],0).b[1]<0){neg=j;break;}}
+  var a=fit6(0.9,0),b=fit6(0.99,0),c=fit6(0.999,0);
+  H('p6a','R² 는 어느 ρ 에서나 '+f(c.r2,4)+' 로 그대로입니다. 두 열이 힘을 합친 예측은 변하지 않지만 몫을 가르는 일이 무너집니다. 시드 0 에서 ρ = 0.9 일 때 VIF 는 <b>'+f(a.vif)+'</b>(주의 기준 5 초과)이고 hours 계수는 '+lc(a.b[1],2)+'(SE '+f(a.se[1])+'), ρ = 0.99 에서 VIF <b>'+f(b.vif)+'</b>·계수 '+lc(b.b[1],2)+'(SE '+f(b.se[1])+', p '+fp(b.p[1])+'), ρ = 0.999 에서 VIF <b>'+f(c.vif)+'</b>·계수 <b>'+lc(c.b[1],2)+'</b>(SE '+f(c.se[1])+', p '+fp(c.p[1])+')입니다. hours 혼자일 때 t 는 '+f(M0.t[1])+' 로 압도적이던 변수가 닮은 열과 함께 놓이자 p '+fp(b.p[1])+' 로 "유의하지 않다"가 되고, 부호는 ρ = '+(neg>=0?rhoTxt(RHOS[neg]):'—')+' 에서 처음 음수가 됩니다. 같은 ρ 에서도 잡음 열을 바꾸면 계수가 다른 쪽으로 튑니다. ρ = 0.99 에서 잡음 열 0~5 의 hours 계수는 '+rows(0.99)+', ρ = 0.999 에서는 '+rows(0.999)+' 입니다. 자료가 몫을 가를 정보를 잃었기 때문에, 어떤 잡음이 섞였는가에 따라 몫이 이리저리 나뉩니다. 풀이의 계산 쪽도 나빠집니다. 정규방정식으로 푼 계수와 안정한 풀이(QR)의 상대 차이는 ρ = 0.9 에서 '+(function(){var q=fit6(0.9,0),g=0,n=normalSolve(q.cols,SC),i;for(i=0;i<3;i++)g=Math.max(g,Math.abs(q.b[i]-n[i])/Math.abs(q.b[i]));return g.toExponential(1).replace(/e([+-])(\d)$/,'e$10$2');})()+' 이던 것이 ρ = 0.999999999 에서 '+(function(){var q=fit6(0.999999999,0),g=0,n=normalSolve(q.cols,SC),i;for(i=0;i<3;i++)g=Math.max(g,Math.abs(q.b[i]-n[i])/Math.abs(q.b[i]));return g.toExponential(1).replace(/e([+-])(\d)$/,'e$10$2');})()+' 로 커집니다. 조건수 κ 가 '+fit6(0.9,0).kap.toPrecision(3)+' 에서 '+fit6(0.999999999,0).kap.toPrecision(3)+' 로 커지는 만큼 정규방정식의 자릿수 손실이 빨라지기 때문입니다.');}
+
+/* ═══════════ §7 ═══════════ */
+function setS7(){
+  var xs=[],ys=[],ids=[],i;for(i=0;i<N;i++){if(S7.d24&&i===ODD-1)continue;xs.push(HR[i]);ys.push(SC[i]);ids.push(D[i].id);}
+  var nh=+$('sH7').value,ny=+$('sY7').value;
+  if(S7.nw){xs.push(nh);ys.push(ny);ids.push('새');}
+  var m=simple(xs,ys);m.xs=xs;m.ys=ys;m.ids=ids;return m;}
+function draw7(){
+  var nh=+$('sH7').value,ny=+$('sY7').value,pr0=M0.b[0]+M0.b[1]*nh;T('oH7',f(nh,1)+' 시간');T('oY7',ny+' 점');
+  tgl('ck7',[['nw','새 학생 넣기'],['d24','24번 학생 빼기']],S7,'v');
+  var m=setS7(),n=m.n,i,wl=4/n;
+  codeBox('code7',['inf = fit.get_influence()','inf.hat_matrix_diag          # 레버리지 h','inf.cooks_distance[0]         # Cook 거리 D'],[1,2]);
+  var ni=S7.nw?n-1:-1,oi=m.ids.indexOf(ODD);
+  function lineOf(nm,j){return '<b>'+nm+'</b> 공부 '+f(m.xs[j],1)+'시간·'+m.ys[j]+'점 · 레버리지 h <b>'+f3(m.h[j])+'</b>'+(m.h[j]>wl?' (경고선 '+f3(wl)+' 초과)':'')+' · 잔차 '+lc(m.res[j],1)+' · Cook 거리 D <b>'+f3(m.cook[j])+'</b>'+(m.cook[j]>wl?' (경고선 '+f3(wl)+' 초과)':'');}
+  var L=[];if(ni>=0)L.push(lineOf('새 학생',ni));if(oi>=0)L.push(lineOf('24번 학생',oi));
+  var tp=idxMax(m.cook);L.push('<b>Cook 거리가 가장 큰 학생</b>: '+(m.ids[tp]==='새'?'새 학생':m.ids[tp]+'번')+' (D = '+f3(m.cook[tp])+')');
+  if(S7.nw)L.push('120명의 원래 직선이 공부 '+f(nh,1)+'시간에 내는 예측 점수는 <b>'+f(pr0)+'</b>점입니다(새 학생의 점수가 이 값에 가까울수록 직선을 끌지 않습니다).');
+  H('ro7',L.join('<br>'));
+  H('tb7',tbl(['','120명 원래 직선','지금 설정'],[{c:['기울기 b₁',f(M0.b[1]),f(m.b[1])]},{c:['절편 b₀',f(M0.b[0]),f(m.b[0])]},{c:['R²',f(M0.r2,4),f(m.r2,4)]},{c:['r (= √R²)',f(Math.sqrt(M0.r2)),f(Math.sqrt(m.r2))]},{c:['학생 수 n',N,n]}]));
+  var cv=$('cv7'),w=cv.clientWidth;if(w<10)return;var s=setup(cv,300);if(!s)return;var ctx=s.x,c0=C();
+  var r={x:46,y:14,w:w-62,h:236},xr=[0,16],yr=[0,110];
+  var g=frame(ctx,c0,r,xr,yr,[0,2,4,6,8,10,12,14,16],[0,20,40,60,80,100],'공부 시간(시간)','점수');
+  line(ctx,g.X(0),g.Y(100),g.X(16),g.Y(100),c0.soft,1,[3,4]);
+  for(i=0;i<N;i++)if(!(S7.d24&&i===ODD-1))dotAt(ctx,g.X(HR[i]),g.Y(SC[i]),i===ODD-1?5:3,i===ODD-1?c0.bad:c0.acc,0.85);
+  line(ctx,g.X(0),g.Y(M0.b[0]),g.X(16),g.Y(M0.b[0]+M0.b[1]*16),c0.good,1.6,[6,4]);
+  line(ctx,g.X(0),g.Y(m.b[0]),g.X(16),g.Y(m.b[0]+m.b[1]*16),c0.good,2.6);
+  if(S7.nw){line(ctx,g.X(nh),g.Y(ny),g.X(nh),g.Y(m.fit[ni]),c0.warn,1.4,[3,3]);dotAt(ctx,g.X(nh),g.Y(ny),6.5,c0.warn);ltxt(ctx,'새 학생',g.X(nh)+(nh>13?-10:10),g.Y(ny)+(ny<30?-10:16),c0.warn,nh>13?'right':'left','600 12px sans-serif',c0.card);}
+  if(!S7.d24)ltxt(ctx,'24번',g.X(HR[ODD-1])+9,g.Y(SC[ODD-1])+4,c0.bad,'left','600 12px sans-serif',c0.card);
+}
+function text7(){
+  var inf=M0,tp=idxMax(inf.cook),lv=idxMax(inf.h),k24=[],x24=[],i;for(i=0;i<N;i++)if(i!==ODD-1){k24.push(SC[i]);x24.push(HR[i]);}
+  var m24=simple(x24,k24),m121=simple(HR.concat([12]),SC.concat([30])),wl=4/N;
+  H('p7a','120명 가운데 Cook 거리가 가장 큰 학생은 <b>'+D[tp].id+'번</b>으로 D = <b>'+f3(inf.cook[tp])+'</b> 이며 경고선 '+f3(wl)+' 의 '+f(inf.cook[tp]/wl,1)+'배입니다. 레버리지는 가장 큰 학생이 '+D[lv].id+'번이고 h = '+f3(inf.h[lv])+' 로 경고선 '+f3(wl)+' 을 겨우 넘는 정도라서, 24번의 영향은 위치(x)가 아니라 <b>추세에서 벗어난 점수(잔차 '+lc(inf.res[ODD-1],1)+')</b>에서 나옵니다. 24번을 빼면 기울기는 '+f(M0.b[1])+' → <b>'+f(m24.b[1])+'</b>, R² 는 '+f(M0.r2,4)+' → <b>'+f(m24.r2,4)+'</b> 로 크게 달라집니다. 반대로 6장의 한 명(12시간·30점)을 더하면 기울기 <b>'+f(m121.b[1])+'</b>, R² 는 <b>'+f(m121.r2,4)+'</b>, r 은 <b>'+f(Math.sqrt(m121.r2))+'</b> 입니다. 이 학생의 레버리지는 <b>'+f3(m121.h[N])+'</b>(공부 12시간이라 x 가 외딴곳)·Cook 거리는 <b>'+f3(m121.cook[N])+'</b> 로 위치와 점수가 모두 어긋난 점의 힘이 큽니다. 위 상자에서 이 학생의 점수를 120명 직선의 예측 점수 '+f(M0.b[0]+M0.b[1]*12)+' 근처(약 100점)로 올려 보면 레버리지는 그대로인데 Cook 거리만 작아집니다. 기울기 하나를 말할 때 "이 결론이 학생 한 명(24번)에 얼마나 기대고 있는가"를 함께 보고해야 하는 이유입니다.');}
+
+/* ═══════════ §8 ═══════════ */
+function pack(){
+  var m24=(function(){var k=[],x=[],i;for(i=0;i<N;i++)if(i!==ODD-1){k.push(SC[i]);x.push(HR[i]);}return simple(x,k);})(),m121=simple(HR.concat([12]),SC.concat([30])),ci=tcrit2(0.05,M0.df);
+  var a=fit5({h:true,r:false,j:false}),c=fit5({h:true,r:true,j:false}),d=fit5({h:true,r:false,j:true}),m6=fit6(0.999,0),wl=4/N,tp=idxMax(M0.cook);
+  var s1=sseOf(MY-(M0.b[1]-0.5)*MX,M0.b[1]-0.5),b1=polyFit(CX,CY,1),b2=polyFit(CX,CY,2);
+  return {m24:m24,m121:m121,ci:ci,a:a,c:c,d:d,m6:m6,wl:wl,tp:tp,s1:s1,b1:b1,b2:b2};}
+function rows8(){var P=pack();return [
+  {q:['1'],c:['최소제곱 직선',f(M0.b[0])+' + '+f(M0.b[1])+'·공부 시간, SSE '+f(M0.sse),'§1','SSE 가 가장 작은 직선(기울기를 ±0.5 옮기면 SSE '+f(P.s1)+')']},
+  {q:['1'],c:['R² · 조정 R²',f(M0.r2,4)+' · '+f(M0.adj,4),'§3','점수 흩어짐의 약 '+f(M0.r2*100,0)+'% 를 직선이 설명']},
+  {q:['1'],c:['곡선형 10명의 직선',f(P.b1.r2,4)+' (곡률 상관 '+lc(corr(P.b1.res,sq(CX,mean(CX))),2)+')','§3','R² 가 높아도 잔차에 곡선 무늬가 있어 직선이 틀린 모형 → 2차 곡선 R² '+f(P.b2.r2,4)]},
+  {q:['2'],c:['기울기의 SE · t · p',f(M0.se[1])+' · '+f(M0.t[1])+' · '+fp(M0.p[1]),'§4','기울기는 표준오차의 '+f(M0.t[1],1)+'배라서 0 이라는 가설을 기각']},
+  {q:['2'],c:['기울기 95% 신뢰구간',f(M0.b[1]-P.ci*M0.se[1])+' ~ '+f(M0.b[1]+P.ci*M0.se[1]),'§4','표본을 다시 뽑아도 참 기울기가 이 구간에 있다고 95% 의 방법으로 말함']},
+  {q:['3'],c:['review 혼자 → hours 와 함께',f(fit5({h:false,r:true,j:false}).b[1])+' → '+f(P.c.b[2])+' (p '+fp(P.c.p[2])+')','§5','닮은 변수의 몫을 대신 받았다가 함께 넣으면 사라짐']},
+  {q:['3'],c:['junk 를 더하면',f(P.a.r2,4)+' → '+f(P.d.r2,4)+' / 조정 '+f(P.a.adj,4)+' → '+f(P.d.adj,4),'§5','R² 는 오르고 조정 R² 는 내려가 쓸모없는 변수임을 알림']},
+  {q:['4'],c:['ρ = 0.999 의 VIF · hours 계수',f(P.m6.vif)+' · '+lc(P.m6.b[1],2)+' (SE '+f(P.m6.se[1])+')','§6','R² '+f(P.m6.r2,4)+' 은 그대로, 계수는 부호까지 뒤집힘']},
+  {q:['5'],c:['24번 학생의 Cook 거리',f3(M0.cook[P.tp])+' (경고선 '+f3(P.wl)+')','§7','빼면 R² '+f(M0.r2,4)+' → '+f(P.m24.r2,4)+', 기울기 '+f(M0.b[1])+' → '+f(P.m24.b[1])]},
+  {q:['5'],c:['한 명(12시간·30점) 더하면',f(P.m121.b[1])+' · R² '+f(P.m121.r2,4)+' · D '+f3(P.m121.cook[N]),'§7','위치(h '+f3(P.m121.h[N])+')와 점수가 모두 어긋난 점이 직선을 끌어감']}];}
+var Q8=[['1','직선은 점수를 얼마나 맞히나'],['2','그 기울기를 얼마나 믿을 수 있나'],['3','변수를 더 넣으면 좋아지나'],['4','닮은 변수가 있으면 어떻게 되나'],['5','점 하나가 결론을 좌우하지 않나']];
+var A8={'1':'<b>맞히는 정도는 R² 로 말합니다.</b> 이 직선은 점수 흩어짐의 약 67% 를 설명하지만, R² 만으로는 모양이 맞는지 알 수 없어 잔차 그림이 먼저입니다.','2':'<b>믿는 정도는 표준오차·t·p·신뢰구간으로 말합니다.</b> 이 120명을 표본으로 보면 기울기는 0 이 아니고 구간이 0 을 한참 비켜 있습니다.','3':'<b>더 넣는다고 좋아지지 않습니다.</b> 변수를 더할 때 R² 는 오르기만 하므로 조정 R² 와 그 변수 계수의 p 로 쓸모를 가립니다.','4':'<b>R² 가 그대로여도 계수는 믿을 수 없게 흔들립니다.</b> VIF 로 알아보고, 변수를 빼거나 능형·주성분으로 대처합니다.','5':'<b>결론이 한 명에 기대는지 확인합니다.</b> Cook 거리가 큰 점은 지우지 말고 넣은 결과와 뺀 결과를 함께 보고합니다.'};
+function draw8(){
+  btns('qBtns8',Q8,q8,'v');
+  var rs=rows8();
+  H('tb8',tbl(['줄','숫자','만든 절','읽는 법'],rs.map(function(r){return {cls:r.q.indexOf(q8)>=0?'hi':'',c:r.c};})));
+  H('ro8',A8[q8]);
+}
+function fillConcl(){
+  var P=pack();
+  H('conclAll','<b>한 줄로.</b> 공부 시간으로 점수를 맞히는 최소제곱 직선은 점수 + '+f(M0.b[1])+'점/시간 꼴이고 R² 는 '+f(M0.r2,2)+' 입니다(§1~§3). 이 120명을 표본으로 보면 기울기의 표준오차는 '+f(M0.se[1])+', t 는 '+f(M0.t[1])+' 이라 0 이 아니며 95% 구간은 '+f(M0.b[1]-P.ci*M0.se[1])+'~'+f(M0.b[1]+P.ci*M0.se[1])+' 입니다(§4). 변수를 더할 때는 R² 가 아니라 조정 R² 와 계수의 p 로 보고, 닮은 변수가 끼면 R² 는 그대로여도 계수가 부호까지 흔들리니 VIF 를 함께 봅니다(§5·§6). 그리고 그 모든 결론이 24번 학생 한 명(Cook 거리 '+f3(M0.cook[P.tp])+')에 기대고 있지 않은지 확인합니다. 빼면 R² 가 '+f(M0.r2,2)+' 에서 '+f(P.m24.r2,2)+' 로 달라지므로, 보고서에는 두 결과를 함께 적습니다(§7).');}
+function fillSum(){
+  var P=pack(),m60=fit2(60,false),mc=fit2(1,true),s20=sdOf(slopesOf(20,400),1),s120=sdOf(slopesOf(120,400),1),a=fit6(0.9,0),b=fit6(0.99,0),cc=fit6(0.999,0);
+  H('sm1','최소제곱 직선 b₀ '+f(M0.b[0])+'·b₁ '+f(M0.b[1])+', SSE '+f(M0.sse)+'. 기울기를 ±0.5 옮기면 SSE '+f(P.s1)+'. 닫힌 식과 lstsq·statsmodels 가 같음');
+  H('sm2','×60 단위 기울기 '+f(m60.b[1],4)+'(t '+f(m60.t[1])+' 그대로), 표준화 계수 '+f(m60.std)+'(= r), 중심화 절편 '+f(mc.b[0])+', 4시간 '+f(M0.b[0]+M0.b[1]*4)+'점, 12시간 '+f(M0.b[0]+M0.b[1]*12)+'점(자료 밖)');
+  H('sm3','R² '+f(M0.r2,4)+'·조정 R² '+f(M0.adj,4)+'. 곡선형 10명은 직선 R² '+f(P.b1.r2,4)+'(곡률 상관 '+lc(corr(P.b1.res,sq(CX,mean(CX))),2)+') → 2차 R² '+f(P.b2.r2,4)+'·x² 항 p '+fp(P.b2.p[2]));
+  H('sm4','b₁ '+f(M0.b[1])+' SE '+f(M0.se[1])+' t '+f(M0.t[1])+' p '+fp(M0.p[1])+' 구간 '+f(M0.b[1]-P.ci*M0.se[1])+'~'+f(M0.b[1]+P.ci*M0.se[1])+'. 기울기 400개 표준편차 n=20 '+f(s20)+'·n=120 '+f(s120)+'. HC0 '+f(hc0(HR,SC)));
+  H('sm5','review 혼자 p '+fp(fit5({h:false,r:true,j:false}).p[1])+' → hours 와 함께 '+fp(P.c.p[2])+'. junk 를 더하면 조정 R² '+f(P.a.adj,4)+' → '+f(P.d.adj,4)+'. VIF ρ=0.9 '+f(a.vif)+'·0.99 '+f(b.vif)+'·0.999 '+f(cc.vif)+', hours 계수 '+lc(a.b[1],2)+'·'+lc(b.b[1],2)+'·'+lc(cc.b[1],2));
+  H('sm7','24번 D '+f3(M0.cook[P.tp])+'(경고선 '+f3(P.wl)+'), 빼면 b₁ '+f(P.m24.b[1])+'·R² '+f(P.m24.r2,4)+'. 한 명(12시간·30점)을 더하면 b₁ '+f(P.m121.b[1])+'·R² '+f(P.m121.r2,4)+'·h '+f3(P.m121.h[N])+'·D '+f3(P.m121.cook[N]));
+}
+function fillQv(){qv('n',N);}
+function buildTables(){
+  H('tbCurve','<tr><th class="l">묶음 수 x</th>'+CX.map(function(v){return '<th>'+v+'</th>';}).join('')+'</tr><tr><td class="l">점수 y</td>'+CY.map(function(v){return '<td>'+v+'</td>';}).join('')+'</tr>');
+  H('dataTb','<tr><th>id</th><th>city</th><th>hours</th><th>score</th></tr>'+D.map(function(r){return '<tr><td>'+r.id+'</td><td>'+r.city+'</td><td>'+fmtH(r.hours)+'</td><td'+(r.id===ODD?' class="tst"':'')+'>'+r.score+'</td></tr>';}).join(''));}
+
+/* ── 그리기 묶음과 이벤트 ── */
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();}
+buildTables();fillQv();text1();text2();text3();text4();text5();text6();text7();fillConcl();fillSum();
+T('pyCode',PY_CODE);T('pyOut',PY_OUT);
+drawAll();
+$('dlCsv').addEventListener('click',function(){dl('grade.csv',[csvOf(['id','city','hours','score'],D.map(function(r){return [r.id,r.city,fmtH(r.hours),r.score];}))]);});
+$('togTb').addEventListener('click',function(){var b=$('dtabBox'),o=b.style.display==='none';b.style.display=o?'':'none';$('togTb').textContent=o?'파일 접기':'파일 펼치기';});
+$('sB0').addEventListener('input',draw1);$('sB1').addEventListener('input',draw1);
+$('rs1').addEventListener('click',function(){$('sB0').value=M0.b[0].toFixed(2);$('sB1').value=M0.b[1].toFixed(2);draw1();});
+onBtn('unit2',function(b){U2.k=+b.getAttribute('data-k');draw2();});
+$('cen2').addEventListener('click',function(){U2.c=!U2.c;draw2();});
+$('sX2').addEventListener('input',draw2);
+onBtn('ds3',function(b){S3.ds=b.getAttribute('data-v');draw3();});
+onBtn('md3',function(b){S3.md=b.getAttribute('data-v');draw3();});
+$('sN4').addEventListener('input',draw4);
+onBtn('ck5',function(b){var v=b.getAttribute('data-v'),cnt=0;for(var k in ON5)if(ON5[k])cnt++;if(ON5[v]&&cnt===1)return;ON5[v]=!ON5[v];draw5();});
+$('sR6').addEventListener('input',draw6);
+$('sd6').addEventListener('click',function(){S6.k=(S6.k+1)%6;draw6();});
+$('sH7').addEventListener('input',draw7);$('sY7').addEventListener('input',draw7);
+onBtn('ck7',function(b){var v=b.getAttribute('data-v');S7[v]=!S7[v];draw7();});
+$('rs7').addEventListener('click',function(){S7.nw=true;$('sY7').value=Math.max(0,Math.min(100,Math.round(M0.b[0]+M0.b[1]*(+$('sH7').value))));draw7();});
+onBtn('qBtns8',function(b){q8=b.getAttribute('data-v');draw8();});
+window.addEventListener('resize',drawAll);
+
+</script>
+<script src="../tutor.js"></script>
+</body></html>
