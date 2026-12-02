@@ -102,15 +102,15 @@
       var hl=function(i,base){ return s.step===i? ORA : base; };
       var NOTE=[
         '산업위생관리기술사는 필기(논술)와 면접(구술), 두 관문을 통과해야 합니다. 화면을 탭하며 각 관문을 차례로 살펴보세요.',
-        '필기는 4교시 × 100분, 총 400분의 논술 마라톤입니다. 단답형과 주관식 논술형으로 구성되며 100점 만점에 60점 이상이면 합격 — 합격률은 약 15~20%입니다.',
+        '필기는 4교시 × 100분, 총 400분입니다. 1교시는 단답형으로 10문제를 고르고 2~4교시는 논술형으로 4문제를 고르며, 평균 60점 이상이면 합격 — 합격률은 약 15~20%입니다. 교시별 과락 규정은 응시 공고로 확인하세요.',
         '면접은 약 30분의 구술 평가입니다. 면접위원 3~5명이 전문지식·실무능력·의사소통을 종합 평가하며, 60점 이상 합격에 합격률은 약 60~70%입니다.',
         '두 관문의 확률을 곱하면 종합 합격률은 약 11% — 열에 한 명꼴입니다. 그러나 구조를 알고 전략을 세우면 이 시험은 운이 아니라 준비의 문제가 됩니다.'];
       window.HygDoc(E,{
         title:'산업위생관리기술사 — 자격 취득의 두 관문',
         sub:['전체 구조','① 필기(논술)','② 면접(구술)','③ 자격 취득'][s.step],
         boxes:[
-          {x:0.05,y:0.30,w:0.25,h:0.26,c:hl(1,BLU),t:'① 필기 — 논술',s:n+'교시 × '+per+'분 · 60점 합격'},
-          {x:0.05,y:0.59,w:0.25,h:0.14,c:s.step===1?PNK:DIM,t:'합격률 약 15~20%',s:'단답형 + 주관식 논술형'},
+          {x:0.05,y:0.30,w:0.25,h:0.26,c:hl(1,BLU),t:'① 필기 — 논술',s:n+'교시 × '+per+'분 · 평균 60점'},
+          {x:0.05,y:0.59,w:0.25,h:0.14,c:s.step===1?PNK:DIM,t:'합격률 약 15~20%',s:'1교시 단답 · 2~4교시 논술'},
           {x:0.385,y:0.30,w:0.25,h:0.26,c:hl(2,BLU),t:'② 면접 — 구술',s:'약 30분 · 위원 3~5명 · 60점'},
           {x:0.385,y:0.59,w:0.25,h:0.14,c:s.step===2?PNK:DIM,t:'합격률 약 60~70%',s:'전문지식·실무·의사소통'},
           {x:0.72,y:0.30,w:0.23,h:0.26,c:hl(3,GRN),t:'③ 자격 취득',s:'국가기술자격 최고 등급'},
@@ -127,13 +127,15 @@
     },
   },
   { id:'hyg0_02',
-    enter:function(E){ var self=this; this.s={h:10};
-      E.controls('<div class="ctrl"><label>주당 공부시간 (h)</label><input type="range" id="wkh" min="3" max="40" step="1" value="10"><output id="wkho">10</output></div>');
+    enter:function(E){ var self=this; this.s={h:10,base:300};
+      E.controls('<div class="ctrl"><label>주당 공부시간 (h)</label><input type="range" id="wkh" min="3" max="40" step="1" value="10"><output id="wkho">10</output></div>'
+        +'<div class="ctrl"><label>기본 학습 시간 (h, 통상 300~400)</label><input type="range" id="wkb" min="300" max="400" step="50" value="300"><output id="wkbo">300</output></div>');
       E.bind('#wkh','input',function(e){ self.s.h=+e.target.value; document.getElementById('wkho').textContent=e.target.value; });
+      E.bind('#wkb','input',function(e){ self.s.base=+e.target.value; document.getElementById('wkbo').textContent=e.target.value; });
       E.setOn([]); },
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
-      /* 550h 모델: 기본 300 + 서브노트 50 + 마무리 200 — 전부 슬라이더 값으로 실계산 */
-      var PH=[{t:'기본 학습',h:300,c:BLU},{t:'서브노트',h:50,c:AMB},{t:'마무리·기출',h:200,c:GRN}];
+      /* 총 시간 = 기본(슬라이더 300~400) + 서브노트 50 + 마무리 200 — 전부 슬라이더 값으로 실계산 */
+      var PH=[{t:'기본 학습',h:s.base,c:BLU},{t:'서브노트',h:50,c:AMB},{t:'마무리·기출',h:200,c:GRN}];
       var tot=0,i; for(i=0;i<PH.length;i++) tot+=PH[i].h;
       var wk=tot/s.h;                          // 완주까지 주 수
       var mo=wk/4.345;                         // 완주까지 개월 수
@@ -162,7 +164,7 @@
       ctx.fillStyle=mc; ctx.font='700 15px sans-serif';
       ctx.fillText(msg, (x0+x1)/2, ax+50);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-      ctx.fillText('총 '+tot+'h = 기본 학습 300h + 서브노트 정리 50h + 마무리 200h', (x0+x1)/2, ax+72);
+      ctx.fillText('총 '+tot+'h = 기본 학습 '+s.base+'h + 서브노트 정리 50h + 마무리 200h', (x0+x1)/2, ax+72);
       E.big('주 '+s.h+'시간 학습', '완주 약 '+mo.toFixed(1)+'개월 ('+Math.ceil(wk)+'주 · 총 '+tot+'h)');
     },
   },
@@ -189,13 +191,13 @@
         code:['1. 정의','   - 핵심 용어를 한 문장으로','2. 원리·메커니즘','   - 그림·수식 필수(도식화=득점)','3. 종류·특징 (표)','4. 실무 적용·문제점·대책','5. 결론 — 본인 견해'],
         actLine:LN[s.step],
         boxes:[
-          {x:0.62,y:0.28,w:0.33,h:0.12,c:s.step===0?ORA:BLU,t:'기승전결 구조',s:'서론→본론→결론이 한눈에'},
-          {x:0.62,y:0.44,w:0.33,h:0.12,c:s.step===2?ORA:GRN,t:'키워드 강조',s:'채점자는 키워드를 찾습니다'},
-          {x:0.62,y:0.60,w:0.33,h:0.12,c:s.step===1?ORA:PNK,t:'도식화 = 득점',s:'문제당 그림·표 1개 이상'}],
+          {x:0.62,y:0.28,w:0.33,h:0.12,c:s.step===0?ORA:GRN,t:'1단계 · 키워드 강조',s:'정의의 핵심어에 밑줄'},
+          {x:0.62,y:0.44,w:0.33,h:0.12,c:(s.step===1||s.step===2)?ORA:PNK,t:'2~3단계 · 도식화 = 득점',s:'그림·수식·표 — 문제당 1개 이상'},
+          {x:0.62,y:0.60,w:0.33,h:0.12,c:(s.step>=3)?ORA:BLU,t:'4~5단계 · 기승전결 흐름',s:'실무 → 결론으로 닫기'}],
         calc:[
-          {k:'교시',v:per+'분 · 논술 '+nQ+'문제',c:BLU},
+          {k:'2~4교시 논술',v:per+'분 · '+nQ+'문제 선택',c:BLU},
           {k:'문제당 시간',v:per+'÷'+nQ+' = '+tq+'분',c:ORA},
-          {k:'문제당 분량',v:pages+'면÷'+nQ+' = '+pq.toFixed(1)+'면',c:GRN},
+          {k:'문제당 분량(14면 가정)',v:pages+'면÷'+nQ+' = '+pq.toFixed(1)+'면',c:GRN},
           {k:'1면당',v:'약 '+tp.toFixed(1)+'분',c:PNK}],
         note:NOTE[s.step]});
       E.tapHint(0,0,'다음 단락',true);
@@ -227,7 +229,7 @@
           {x1:0.73,y1:0.47,x2:0.765,y2:0.47,c:s.step>=3?ORA:DIM}],
         calc:[
           {k:'주제당 분량',v:'1페이지 (정의·식·그림·실무·결론)',c:BLU},
-          {k:'복원 훈련',v:perDay+'주제/일 × '+days+'일 = '+topics+'주제',c:GRN},
+          {k:'복원 훈련(예시 계획)',v:perDay+'주제/일 × '+days+'일 = '+topics+'주제',c:GRN},
           {k:'완성 기준',v:'백지 복원 성공률 100%',c:ORA}],
         note:NOTE[s.step]});
       E.tapHint(0,0,'다음 단계',true);
@@ -261,7 +263,7 @@
         calc:[
           {k:'구술 시간',v:'약 '+min+'분',c:BLU},
           {k:'면접위원',v:'3~5명 종합 평가',c:PNK},
-          {k:'예상 문항',v:min+'분 ÷ 문항당 '+perQ+'분 ≈ '+nQ+'개',c:ORA},
+          {k:'예상 문항(문항당 2.5분 가정)',v:min+'분 ÷ '+perQ+'분 ≈ '+nQ+'개',c:ORA},
           {k:'합격 기준',v:'100점 만점 60점 이상',c:GRN}],
         note:NOTE[s.step]});
       E.tapHint(0,0,'다음 평가축',true);

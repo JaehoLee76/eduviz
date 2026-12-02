@@ -14,7 +14,7 @@
   var scenes=[
 
   // 3.1 측정의 설계 — 누구를, 어디서, 얼마나 (tap 단계 4)
-  { id:'hyg3_01',
+  { id:'hyg3_01', hudOff:true,
     enter:function(E){ this.s={step:0, t:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%4; },
     draw:function(E){ var s=this.s, ctx=E.ctx, W=E.W, H=E.H, st=s.step; s.t++;
@@ -71,7 +71,7 @@
         if(st===2 && isTop){ var S=src[w.seg];
           ctx.strokeStyle=ORA; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(mapX(S.fx),mapY(S.fy)); ctx.stroke();
           ctx.fillStyle=ORA; ctx.font='12px sans-serif';
-          ctx.fillText(w.d.toFixed(2)+' m', (x+mapX(S.fx))/2, (y+mapY(S.fy))/2-4); } });
+          ctx.fillText(w.d.toFixed(2)+' m', (x+mapX(S.fx))/2, (y+mapY(S.fy))/2+14); } });
       // step1: 지역시료 삼각대(공정 사이 배경 위치)
       if(st===1){ var ax=mapX(0.46), ay=mapY(0.46);
         ctx.strokeStyle=BLU; ctx.lineWidth=1.6;
@@ -89,8 +89,8 @@
       var lines=[
         ['같은 유해인자에','통계적으로 비슷한','수준으로 노출되는','근로자를 한 군으로.','조직→공정→작업→','동일인자 그룹→업무','순으로 세분합니다.','대표자만 측정해도','군 전체를 추정.'],
         ['개인시료: 호흡위치','(반경 30cm 반구)에서','채취 — 노출평가의','원칙입니다.','지역시료: 작업범위에','고정, 배경농도·시간','변화 평가·개선효과.','개인시료 곤란 시','보조로만 사용.'],
-        ['SEG마다 발생원에','가장 가까운(가장','많이 노출되는)','근로자를 대표로','선정합니다.','거리를 실측해 최근접','근로자를 고른 결과:','A2·B1·C1이 각 군','최고노출근로자.'],
-        ['정기: 6개월에 1회','발암성·기준 2배 초과:','3개월에 1회로 단축','2회 연속 기준 미만+','공정 변경 없음:','1년에 1회로 완화','공정·물질·설비','변경 시 30일 이내','측정(변경 측정).']
+        ['SEG마다 발생원에','가장 가까운(가장','많이 노출되는)','근로자를 대표로','선정합니다.','거리를 실측해 최근접','근로자를 고른 결과:',top.map(function(w){return w.id;}).join('·')+'이 각 군','최고노출근로자.'],
+        ['정기: 6개월에 1회','발암성·기준 초과*:','3개월에 1회로 단축','(*과거 규정 2배 초과)','2회 연속 기준 미만+','공정 변경 없음:','1년에 1회로 완화','공정·물질·설비 변경:','30일 이내 재측정']
       ][st];
       for(var i=0;i<lines.length;i++) ctx.fillText(lines[i], qx+14, qy+48+i*20);
       E.tapHint(0,0,'다음 단계',true);
@@ -103,7 +103,7 @@
   },
 
   // 3.2 시료채취의 산수 — 공기량이 분모다 (슬라이더)
-  { id:'hyg3_02',
+  { id:'hyg3_02', hudOff:true,
     enter:function(E){ var self=this; this.s={q:0.2, t:240, m:1.0};
       E.controls(
         '<div class="ctrl"><label>펌프 유량 Q (L/min)</label><input type="range" id="q2" min="0.05" max="3" step="0.05" value="0.2"><output id="q2o">0.2</output></div>'+
@@ -181,7 +181,7 @@
   },
 
   // 3.3 LOD와 LOQ — 볼 수 있는 것의 한계 (슬라이더)
-  { id:'hyg3_03',
+  { id:'hyg3_03', hudOff:true,
     enter:function(E){ var self=this; this.s={sd:0.025, c:100, q:0.2};
       E.controls(
         '<div class="ctrl"><label>바탕신호 표준편차 σ (mg)</label><input type="range" id="sd" min="0.005" max="0.1" step="0.005" value="0.025"><output id="sdo">0.025</output></div>'+
@@ -198,7 +198,7 @@
       var tmin=Vmin_L/Q;                     // 최소 채취 시간
       var top=76, bot=H-150;
       // ── 바탕신호 정규분포 곡선(x = 분석신호 질량 mg)
-      var gx0=80, gx1=W-90, gy0=top+18, gy1=bot;
+      var gx0=80, gx1=W-300, gy0=top+18, gy1=bot;
       var xmax=12*sd;                        // 0~12σ
       function GX(x){ return gx0+x/xmax*(gx1-gx0); }
       function pdf(x){ return Math.exp(-x*x/(2*sd*sd)); } // 정규(peak 1로 정규화)
@@ -230,7 +230,7 @@
       ctx.fillStyle=ORA; ctx.fillText('검출 O·정량 X', (GX(LOD)+GX(LOQ))/2, gy0+56);
       ctx.fillStyle=GRN; ctx.fillText('정량 가능', (GX(LOQ)+gx1)/2, gy0+56);
       // ── 우하: 최소 채취 공기량/시간 패널
-      var qx=gx1-244, qy=gy0+70, qw=236, qh=120;
+      var qw=236, qx=W-qw-16, qy=gy0, qh=120;
       ctx.fillStyle='rgba(255,255,255,0.03)'; ctx.strokeStyle='rgba(242,189,85,0.30)'; ctx.lineWidth=1;
       if(ctx.roundRect){ctx.beginPath();ctx.roundRect(qx,qy,qw,qh,8);ctx.fill();ctx.stroke();}else{ctx.strokeRect(qx,qy,qw,qh);}
       ctx.textAlign='left'; ctx.fillStyle=AMB; ctx.font='600 12px sans-serif'; ctx.fillText('정량하려면 얼마나 채취?', qx+12, qy+20);
@@ -246,46 +246,58 @@
         '불검출은 "없다"가 아니라 "이 방법으로는 못 본다"입니다 — 정량하려면 최소 공기량 이상을 채취해야 합니다'); }
   },
 
-  // 3.4 노출 평가 판정 — 기하평균과 대수정규분포 (슬라이더)
-  { id:'hyg3_04',
-    enter:function(E){ var self=this; this.s={gm:30, gsd:2.0, oel:50};
+  // 3.4 노출 평가 판정 — 자료에서 GM·GSD를 만들고 대수정규분포로 판정 (슬라이더)
+  { id:'hyg3_04', hudOff:true,   // 계산 상자·점·세로선이 캔버스 안에서 제 위치를 갖는 장면 — 문장을 HUD로 빼지 않는다
+    enter:function(E){ var self=this; this.s={n:8, pk:70, oel:50};
       E.controls(
-        '<div class="ctrl"><label>기하평균 GM (ppm)</label><input type="range" id="gm" min="5" max="200" step="1" value="30"><output id="gmo">30</output></div>'+
-        '<div class="ctrl"><label>기하표준편차 GSD</label><input type="range" id="gs" min="1.2" max="4" step="0.05" value="2.0"><output id="gso">2.0</output></div>'+
-        '<div class="ctrl"><label>노출기준 OEL (ppm)</label><input type="range" id="oe" min="10" max="300" step="5" value="50"><output id="oeo">50</output></div>');
-      E.bind('#gm','input',function(e){ self.s.gm=+e.target.value; document.getElementById('gmo').textContent=e.target.value; });
-      E.bind('#gs','input',function(e){ self.s.gsd=+e.target.value; document.getElementById('gso').textContent=(+e.target.value).toFixed(2); });
+        '<div class="ctrl"><label>측정 횟수 n</label><input type="range" id="gn" min="3" max="8" step="1" value="8"><output id="gno">8</output></div>'+
+        '<div class="ctrl"><label>세 번째 자료 값 (자료 70)</label><input type="range" id="gp" min="30" max="300" step="2" value="70"><output id="gpo">70</output></div>'+
+        '<div class="ctrl"><label>노출기준 OEL</label><input type="range" id="oe" min="10" max="300" step="5" value="50"><output id="oeo">50</output></div>'+
+        '<div style="display:flex;align-items:center"><button type="button" id="grs" style="background:transparent;border:1px solid #ffb27a;color:#ffb27a;border-radius:6px;padding:3px 12px;font-size:12px;cursor:pointer">자료 원래대로</button></div>');
+      E.bind('#gn','input',function(e){ self.s.n=+e.target.value; document.getElementById('gno').textContent=e.target.value; });
+      E.bind('#gp','input',function(e){ self.s.pk=+e.target.value; document.getElementById('gpo').textContent=e.target.value; });
       E.bind('#oe','input',function(e){ self.s.oel=+e.target.value; document.getElementById('oeo').textContent=e.target.value; });
+      E.bind('#grs','click',function(){ self.s.n=8; self.s.pk=70; self.s.oel=50;
+        var m={gn:8,gp:70,oe:50}, o={gno:8,gpo:70,oeo:50};
+        for(var k in m){ var el=document.getElementById(k); if(el) el.value=m[k]; }
+        for(var k2 in o){ var el2=document.getElementById(k2); if(el2) el2.textContent=o[k2]; } });
       E.setOn([]); },
     draw:function(E){ var s=this.s, ctx=E.ctx, W=E.W, H=E.H;
-      var GM=s.gm, GSD=s.gsd, OEL=s.oel;
-      var lnGM=Math.log(GM), lnGSD=Math.log(GSD);
-      var AM=Math.exp(lnGM+0.5*lnGSD*lnGSD);            // 산술평균(항상 GM보다 큼)
-      var z=(Math.log(OEL)-lnGM)/lnGSD;                 // 표준화값
+      var BASE=[36,19,70,12,50,22,58,11], SAE=0.15, OEL=s.oel;   // 예시 측정 자료(ppm) · SAE는 방법별 값 — 화면은 0.15 가정
+      var xs=BASE.slice(0,s.n); xs[2]=s.pk;                       // 세 번째 값이 '가장 높은 값'
+      var moved=(s.n!==8||s.pk!==70);
+      // ① 자료에서 GM·GSD·AM 실계산(로그 평균·표준편차 n−1)
+      var n=xs.length, i, lm=0, am=0, xmax0=0;
+      for(i=0;i<n;i++){ lm+=Math.log(xs[i]); am+=xs[i]; if(xs[i]>xmax0) xmax0=xs[i]; }
+      lm/=n; am/=n;
+      var ls=0; for(i=0;i<n;i++) ls+=Math.pow(Math.log(xs[i])-lm,2);
+      var lnGSD=Math.sqrt(ls/(n-1)), lnGM=lm;
+      var GM=Math.exp(lnGM), GSD=Math.exp(lnGSD), AM=am;
+      var z=(Math.log(OEL)-lnGM)/lnGSD;                 // 표준화값 Z
       var Pex=1-Phi(z);                                  // 노출기준 초과 확률
       var X95=GM*Math.pow(GSD,1.645);                   // 95 백분위수
-      // 판정: 95백분위<OEL 양호 / GM<OEL≤95백분위 주의 / OEL≤GM 초과
+      var Y=xmax0/OEL, lcl=Y-SAE;                        // 법정: 표준화값 Y · 95% 신뢰 하한
       var verd, vcol;
       if(X95<=OEL){ verd='양호(허용)'; vcol=GRN; }
       else if(OEL>GM){ verd='주의(추가관리)'; vcol=ORA; }
       else { verd='초과(개선필요)'; vcol=RED; }
       var top=74, bot=H-150;
-      var gx0=80, gx1=W-90, gy0=top+16, gy1=bot;
-      var xmax=Math.max(OEL, X95, AM)*1.7;
+      var gx0=80, gx1=W-320, gy0=top+16, gy1=Math.max(bot,top+16+80);   // 오른쪽 열은 계산 상자 자리   // 캔버스가 낮아도 곡선이 뒤집히지 않게 최소 높이 확보
+      var xmax=Math.max(OEL, X95, AM, xmax0)*1.25;
       function GX(x){ return gx0+x/xmax*(gx1-gx0); }
-      // 대수정규 pdf(peak 1로 정규화)
       var mode=Math.exp(lnGM-lnGSD*lnGSD);              // 최빈값
-      // 곡선은 샘플 최댓값으로 정규화(peak 1)
       var peak=0, samp=[];
-      for(var i=0;i<=200;i++){ var x=xmax*i/200; var v=(x<=0)?0:(1/x)*Math.exp(-Math.pow(Math.log(x)-lnGM,2)/(2*lnGSD*lnGSD)); samp.push(v); if(v>peak)peak=v; }
+      for(i=0;i<=200;i++){ var x=xmax*i/200; var v=(x<=0)?0:(1/x)*Math.exp(-Math.pow(Math.log(x)-lnGM,2)/(2*lnGSD*lnGSD)); samp.push(v); if(v>peak)peak=v; }
       // 축
       ctx.strokeStyle='rgba(219,238,251,0.32)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(gx0,gy0); ctx.lineTo(gx0,gy1); ctx.lineTo(gx1,gy1); ctx.stroke();
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('농도 (ppm) →', (gx0+gx1)/2, gy1+34);
-      for(var xt=0;xt<=xmax;xt+=Math.max(20,Math.round(xmax/6/10)*10)) ctx.fillText(xt.toFixed(0), GX(xt), gy1+16);
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='right';
+      ctx.fillText('농도 (ppm) →', gx1, gy1+34);
+      var stp=Math.max(20,Math.round(xmax/6/10)*10);
+      ctx.textAlign='center';
+      for(var xt=0;xt<=xmax;xt+=stp) ctx.fillText(xt.toFixed(0), GX(xt), gy1+16);
       // 초과영역(x>OEL) 음영
-      ctx.fillStyle='rgba(240,136,138,0.22)'; ctx.beginPath(); ctx.moveTo(GX(OEL),gy1);
+      ctx.fillStyle='rgba(240,136,138,0.22)'; ctx.beginPath(); ctx.moveTo(GX(Math.min(OEL,xmax)),gy1);
       for(var j=0;j<=200;j++){ var x2=xmax*j/200; if(x2<OEL) continue; ctx.lineTo(GX(x2), gy1-samp[j]/peak*(gy1-gy0)*0.92); }
       ctx.lineTo(GX(xmax),gy1); ctx.closePath(); ctx.fill();
       // 분포 곡선
@@ -293,30 +305,37 @@
       for(var k=0;k<=200;k++){ var xx=xmax*k/200, yy=gy1-samp[k]/peak*(gy1-gy0)*0.92;
         if(k===0) ctx.moveTo(GX(0),gy1); else ctx.lineTo(GX(xx),yy); }
       ctx.stroke();
-      ctx.fillStyle=BLU; ctx.textAlign='left'; ctx.font='13px sans-serif'; ctx.fillText('대수정규분포(측정값의 자연스러운 모양)', GX(mode)+6, gy0+40);
+      // 실제 측정값(축 위 점)
+      for(i=0;i<n;i++){ ctx.fillStyle=PNK; ctx.beginPath(); ctx.arc(GX(xs[i]),gy1-5,3.6,0,Math.PI*2); ctx.fill(); }
+      ctx.fillStyle=BLU; ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillText('분홍 점 = 측정값 · 곡선 = 자료로 맞춘 대수정규분포', gx0, gy1+34);
       // 세로선: GM(중앙값), AM(산술평균), OEL
-      function vline(x,c,lab,yo){ ctx.strokeStyle=c; ctx.lineWidth=1.8; ctx.setLineDash([5,4]);
+      function vline(x,c,lab,yo,al){ ctx.strokeStyle=c; ctx.lineWidth=1.8; ctx.setLineDash([5,4]);
         ctx.beginPath(); ctx.moveTo(GX(x),gy0-6); ctx.lineTo(GX(x),gy1); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle=c; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(lab, GX(x), gy0-10+yo); }
-      vline(GM, GRN, 'GM '+GM, 0);
-      vline(AM, PNK, 'AM '+AM.toFixed(0), 16);
-      vline(OEL, RED, 'OEL '+OEL, 0);
-      // 판정 패널
-      var qx=gx1-250, qy=gy0+8, qw=242, qh=110;
-      ctx.fillStyle='rgba(255,255,255,0.03)'; ctx.strokeStyle=vcol; ctx.lineWidth=1.4;
-      if(ctx.roundRect){ctx.beginPath();ctx.roundRect(qx,qy,qw,qh,8);ctx.fill();ctx.stroke();}else{ctx.strokeRect(qx,qy,qw,qh);}
+        ctx.fillStyle=c; ctx.font='600 13px sans-serif'; ctx.textAlign=al;
+        ctx.fillText(lab, GX(x)+(al==='right'?-4:al==='left'?4:0), gy0-10+yo); }
+      // GM·OEL 라벨은 가까워도 겹치지 않게 왼쪽 것은 선의 왼쪽에, 오른쪽 것은 선의 오른쪽에 쓴다
+      vline(GM, GRN, 'GM '+GM.toFixed(1), 0, GM<=OEL?'right':'left');
+      vline(OEL, RED, 'OEL '+OEL, 0, GM<=OEL?'left':'right');
+      vline(AM, PNK, 'AM '+AM.toFixed(1), 16, 'center');
+      // 계산 상자: 자료 → GM·GSD → 통계 판정 → 법정 판정
+      var qw=262, qx=W-qw-16, qy=gy0-6, qh=158, lh=16;
+      ctx.fillStyle='rgba(20,22,30,0.82)'; ctx.strokeStyle=vcol; ctx.lineWidth=1.4;
+      if(ctx.roundRect){ctx.beginPath();ctx.roundRect(qx,qy,qw,qh,8);ctx.fill();ctx.stroke();}else{ctx.fillRect(qx,qy,qw,qh);ctx.strokeRect(qx,qy,qw,qh);}
       ctx.textAlign='left';
-      ctx.fillStyle=vcol; ctx.font='600 15px sans-serif'; ctx.fillText('판정: '+verd, qx+12, qy+24);
-      ctx.fillStyle=TXT; ctx.font='13.5px sans-serif';
-      ctx.fillText('초과확률 P(X>OEL) = '+(Pex*100).toFixed(1)+' %', qx+12, qy+46);
-      ctx.fillText('표준화값 Z = (lnOEL−lnGM)/lnGSD', qx+12, qy+64);
-      ctx.fillStyle=ORA; ctx.font='600 13.5px sans-serif'; ctx.fillText('= '+z.toFixed(2), qx+220, qy+64);
-      ctx.fillStyle=TXT; ctx.font='13.5px sans-serif';
-      ctx.fillText('95 백분위수 = GM·GSD^1.645 = '+X95.toFixed(0), qx+12, qy+82);
-      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-      ctx.fillText('GM='+GM+' < AM='+AM.toFixed(0)+' — 산술평균은 소수의 고농도에 끌려', qx+12, qy+100);
-      E.big('GM='+GM+' · GSD='+GSD.toFixed(2)+' · OEL='+OEL+' → 초과확률 '+(Pex*100).toFixed(1)+'% → '+verd,
-        '측정값은 대수정규분포입니다 — 대표값은 큰 값에 끌려가는 산술평균이 아니라 기하평균으로 봅니다'); }
+      ctx.fillStyle=vcol; ctx.font='600 14px sans-serif'; ctx.fillText('판정: '+verd, qx+10, qy+18);
+      ctx.fillStyle=moved?ORA:TXT; ctx.font='12px sans-serif';
+      ctx.fillText((moved?'가정 ':'자료 ')+n+'개: '+xs.join(' '), qx+10, qy+18+lh);
+      ctx.fillStyle=TXT;
+      ctx.fillText('ln 평균 '+lnGM.toFixed(2)+' → GM = '+GM.toFixed(1), qx+10, qy+18+lh*2);
+      ctx.fillText('ln 표준편차 '+lnGSD.toFixed(2)+' → GSD = '+GSD.toFixed(2), qx+10, qy+18+lh*3);
+      ctx.fillText('Z = '+z.toFixed(2)+' → 초과확률 '+(Pex*100).toFixed(1)+'%', qx+10, qy+18+lh*4);
+      ctx.fillText('95백분위 '+X95.toFixed(0)+(X95>OEL?' > ':' ≤ ')+OEL, qx+10, qy+18+lh*5);
+      ctx.fillStyle=(lcl>1?RED:GRN);
+      ctx.fillText('법정: X=자료 최고값 '+xmax0+' → Y='+Y.toFixed(2), qx+10, qy+18+lh*6);
+      ctx.fillText('하한 Y−SAE = '+lcl.toFixed(2)+(lcl>1?' → 초과':' → 초과 아님'), qx+10, qy+18+lh*7);
+      ctx.fillStyle=DIM; ctx.fillText('결론은 법정 판정, 통계는 관리 보조', qx+10, qy+18+lh*8);
+      E.big('GM '+GM.toFixed(1)+' · GSD '+GSD.toFixed(2)+' → 초과확률 '+(Pex*100).toFixed(1)+'% → '+verd.replace(/\(.*\)/,''),
+        '측정값 '+n+'개의 로그 평균·표준편차에서 GM·GSD를 구해 판정합니다'); }
   },
 
   // 3.5 측정 결과의 활용 — 판정에서 개선까지 (tap 단계 5)
@@ -326,10 +345,10 @@
     draw:function(E){ var s=this.s, st=s.step, ctx=E.ctx, W=E.W, H=E.H;
       var boxes=[], arrows=[];
       // 흐름 상자(좌표=화면비율)
-      boxes.push({x:0.30,y:0.20,w:0.40,h:0.095,c:BLU,t:'① 측정 자료 정리 · TWA 산출',s:'시간가중평균 = ΣCᵢTᵢ / ΣTᵢ'});
+      boxes.push({x:0.30,y:0.20,w:0.40,h:0.095,c:BLU,t:'① 측정 자료 정리 · TWA 산출',s:'측정시간 평균 = ΣCᵢTᵢ / ΣTᵢ'});
       if(st>=1){ boxes.push({x:0.30,y:0.335,w:0.40,h:0.095,c:GRN,t:'② 노출기준과 비교',s:'초과 근무 시 보정: 보정기준 = RF × TLV'});
         arrows.push({x1:0.50,y1:0.295,x2:0.50,y2:0.335,c:'rgba(223,238,251,0.5)'}); }
-      if(st>=2){ boxes.push({x:0.30,y:0.47,w:0.40,h:0.095,c:AMB,t:'③ 판정',s:'95% 신뢰 하한 > 1 → 초과'});
+      if(st>=2){ boxes.push({x:0.30,y:0.47,w:0.40,h:0.095,c:AMB,t:'③ 판정',s:'신뢰 하한 > 1 → 초과'});
         arrows.push({x1:0.50,y1:0.43,x2:0.50,y2:0.47,c:'rgba(223,238,251,0.5)'}); }
       if(st>=3){ boxes.push({x:0.06,y:0.615,w:0.42,h:0.125,c:RED,t:'④ 초과 시 조치',s:'시설개선·보호구·재측정 / 30일내 결과+개선계획서 보고'});
         boxes.push({x:0.52,y:0.615,w:0.42,h:0.125,c:GRN,t:'④\' 미만 시',s:'현 상태 유지 · 정기측정 지속'});
@@ -340,9 +359,9 @@
         arrows.push({x1:0.73,y1:0.74,x2:0.55,y2:0.80,c:'rgba(244,160,192,0.6)'}); }
       // 측정 주기(하단 calc — 법정 상수)
       var calc=[];
-      if(st>=2){ calc=[{k:'정기',v:'6개월 1회',c:GRN},{k:'발암성·기준2배 초과',v:'3개월 1회',c:RED},{k:'2회연속 미만+공정무변경',v:'1년 1회',c:BLU}]; }
+      if(st>=2){ calc=[{k:'정기',v:'6개월 1회',c:GRN},{k:'발암성·기준 초과*',v:'3개월 1회',c:RED},{k:'2회연속 미만+공정무변경',v:'1년 1회',c:BLU}]; }
       window.HygDoc(E,{ boxes:boxes, arrows:arrows, calc:calc,
-        note: st>=2? '측정 주기 — 위험할수록 자주, 안정적일수록 드물게' : '' });
+        note: st>=2? '측정 주기 — 위험할수록 자주, 안정적일수록 드물게 (*과거 규정은 노출기준 2배 초과)' : '' });
       E.tapHint(0,0,'다음 단계',true);
       var big=['측정으로 끝이 아닙니다 — 판정에서 개선까지','기준과 비교 — 근무시간이 길면 기준을 보정합니다','판정 — 오차를 감안한 95% 신뢰 하한으로','초과했다면 — 개선하고 다시 잽니다','결과는 반드시 근로자에게 알립니다'][st];
       var sub=['측정치는 시간가중평균(TWA)으로 요약해 노출기준과 견줍니다 — D키로 흐름을 이어 보세요',

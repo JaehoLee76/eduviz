@@ -7,7 +7,7 @@
   var scenes=[
 
   // 2.1 환기의 두 전략 — 전체환기 vs 국소배기 (tap 단계)
-  { id:'hyg2_01',
+  { id:'hyg2_01', hudOff:true,
     enter:function(E){ this.s={step:0, t:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%4; },
     draw:function(E){ var s=this.s, ctx=E.ctx, W=E.W, H=E.H, st=s.step; s.t++;
@@ -81,7 +81,7 @@
         function panel(bx,c,tt,items){ ctx.strokeStyle=c; ctx.lineWidth=2; ctx.strokeRect(bx,by,bw,bh);
           ctx.fillStyle=c; ctx.font='bold 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(tt, bx+bw/2, by+24);
           ctx.fillStyle=TXT; ctx.font='12px sans-serif'; ctx.textAlign='left';
-          for(var k=0;k<items.length;k++) ctx.fillText('· '+items[k], bx+14, by+50+k*24); }
+          var stp2=Math.min(24,(bh-60)/Math.max(1,items.length-1)); for(var k=0;k<items.length;k++) ctx.fillText('· '+items[k], bx+14, by+50+k*stp2); }
         panel(bx1,BLU,'전체환기(희석)',['독성이 낮다(노출기준 높음)','발생원이 분산·이동한다','발생량이 적고 비교적 일정','근로자가 발생원에서 멀다','국소배기 설치가 곤란한 곳']);
         panel(bx2,GRN,'국소배기(포집)',['독성이 높다·발암성 물질','발생원이 고정되어 있다','발생량이 많거나 변동 큼','관리대상 물질 — 법이 요구','필요풍량이 적어 경제적']);
         ctx.fillStyle=AMB; ctx.textAlign='center'; ctx.font='12px sans-serif';
@@ -96,7 +96,7 @@
   },
 
   // 2.2 필요환기량 Q = G/C × K (슬라이더)
-  { id:'hyg2_02',
+  { id:'hyg2_02', hudOff:true,
     enter:function(E){ var self=this; this.s={g:30, tlv:200, k:3};
       E.controls(
         '<div class="ctrl"><label>발생량 G (L/hr)</label><input type="range" id="gg" min="5" max="120" step="5" value="30"><output id="ggo">30</output></div>'+
@@ -158,7 +158,7 @@
   },
 
   // 2.3 후드와 제어풍속 — Q = 60·Vc(10X²+A) (슬라이더)
-  { id:'hyg2_03',
+  { id:'hyg2_03', hudOff:true,
     enter:function(E){ var self=this; this.s={x:30, vc:0.5, fl:0};
       E.controls(
         '<div class="ctrl"><label>후드-발생원 거리 X (cm)</label><input type="range" id="xx" min="10" max="60" step="5" value="30"><output id="xxo">30</output></div>'+
@@ -205,7 +205,7 @@
       // 발생원 점(거리 X)
       var sxp=hx+Xm*scale;
       ctx.fillStyle=PNK; ctx.beginPath(); ctx.arc(sxp,hyc,6,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle=PNK; ctx.textAlign='center'; ctx.fillText('발생원', sxp, hyc+22);
+      ctx.fillStyle=PNK; ctx.textAlign='center'; ctx.fillText('발생원', sxp, hyc-14);
       ctx.strokeStyle='rgba(244,160,192,0.5)'; ctx.lineWidth=1.2;
       ctx.beginPath(); ctx.moveTo(hx,hyc+hh/2+12); ctx.lineTo(sxp,hyc+hh/2+12); ctx.stroke();
       ctx.fillStyle=DIM; ctx.fillText('X = '+s.x+' cm', (hx+sxp)/2, hyc+hh/2+28);
@@ -236,12 +236,20 @@
       ctx.fillText('Q(플랜지 없음) = '+Q0.toFixed(1)+' m³/min', px0+12, py0+18);
       ctx.fillText('Q(플랜지 부착) = '+Qf.toFixed(1)+' m³/min (−25%)', px0+12, py0+36);
       ctx.fillStyle=AMB; ctx.fillText('거리 2배(X→2X)면 풍량 ×'+r2.toFixed(2), px0+12, py0+54);
+      // 달라 발레 식의 유효 한계: 발생원이 덕트 직경의 1.5배 이내 (개구와 같은 단면적의 원형 덕트를 가정한 직경)
+      var dEq=Math.sqrt(4*A/Math.PI), xlim=1.5*dEq;
+      ctx.strokeStyle=RED; ctx.lineWidth=1.4; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(PX(xlim),py0); ctx.lineTo(PX(xlim),py1); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=RED; ctx.font='12px sans-serif'; ctx.textAlign='right';
+      ctx.fillText('식 유효 한계 '+(xlim*100).toFixed(1)+'cm', PX(xlim)-5, py0+8);
+      if(Xm>xlim+1e-9){ ctx.fillStyle=RED; ctx.font='bold 12px sans-serif'; ctx.textAlign='left';
+        ctx.fillText('X='+s.x+'cm 는 한계 '+(xlim*100).toFixed(1)+'cm 를 넘어 이 식을 쓸 수 없습니다', px0+12, py1+36); }
       E.big('Q = '+(fl?'0.75·':'')+'60·Vc·(10X²+A) = 60×'+(fl?'0.75×':'')+Vc.toFixed(2)+'×(10×'+Xm.toFixed(2)+'² + '+A+') = '+Qsel.toFixed(1)+' m³/min',
         '일반식에 제어풍속 Vc·제어거리 X·개구면적 A를 대입한 값입니다 — 흡인력은 거리 제곱으로 죽습니다'); }
   },
 
   // 2.4 덕트와 반송속도 — V = Q/A (슬라이더)
-  { id:'hyg2_04',
+  { id:'hyg2_04', hudOff:true,
     enter:function(E){ var self=this; this.s={q:40, d:21, m:4, t:0};
       var nm=['가스·증기','흄(용접)','미세·가벼운 분진','건조 분진·분말','일반 산업분진','무거운 분진','무겁고 습한 분진'];
       E.controls(
@@ -263,7 +271,7 @@
       var stt=V<lo?0:(V<=hi?1:2);            // 0 퇴적 1 적정 2 과속
       var stc=[RED,GRN,ORA][stt];
       // ── 덕트 측면도(높이 ∝ d)
-      var x0=90, x1=W-90, dh=Math.max(30,s.d*3.4), yc=H*0.36;
+      var x0=90, x1=W-90, dh=Math.min(Math.max(30,s.d*3.4),H*0.26), yc=H*0.36;
       ctx.strokeStyle='rgba(219,238,251,0.45)'; ctx.lineWidth=2;
       ctx.beginPath(); ctx.moveTo(x0,yc-dh/2); ctx.lineTo(x1,yc-dh/2); ctx.moveTo(x0,yc+dh/2); ctx.lineTo(x1,yc+dh/2); ctx.stroke();
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
@@ -311,10 +319,10 @@
   },
 
   // 2.5 압력손실과 운전점 — VP=(V/4.043)², ΔP=F·VP, 시스템곡선∩송풍기곡선 (슬라이더)
-  { id:'hyg2_05',
-    enter:function(E){ var self=this; this.s={q:60, L:20, n:2};
+  { id:'hyg2_05', hudOff:true,
+    enter:function(E){ var self=this; this.s={q:85, L:20, n:2};
       E.controls(
-        '<div class="ctrl"><label>탐색 풍량 Q (m³/min)</label><input type="range" id="qq" min="10" max="150" step="5" value="60"><output id="qqo">60</output></div>'+
+        '<div class="ctrl"><label>탐색 풍량 Q (m³/min)</label><input type="range" id="qq" min="10" max="150" step="5" value="85"><output id="qqo">85</output></div>'+
         '<div class="ctrl"><label>덕트 길이 L (m)</label><input type="range" id="ll" min="5" max="60" step="1" value="20"><output id="llo">20</output></div>'+
         '<div class="ctrl"><label>곡관(엘보) 수</label><input type="range" id="nn" min="0" max="8" step="1" value="2"><output id="nno">2</output></div>');
       E.bind('#qq','input',function(e){ self.s.q=+e.target.value; document.getElementById('qqo').textContent=e.target.value; });
@@ -323,7 +331,7 @@
       E.setOn([]); },
     draw:function(E){ var s=this.s, ctx=E.ctx, W=E.W, H=E.H;
       var D=0.3, A=Math.PI*D*D/4;             // 덕트 직경 0.3m 고정 예시
-      var Fh=0.4, lam=0.02, Fel=0.27;         // 후드 유입손실·마찰계수·곡관 손실계수(예시 상수)
+      var Fh=0.4, lam=0.02, Fel=0.27;         // F후드(유입손실계수)·λ(마찰계수)·F곡관 — 모두 운전점 원리를 보이려는 예시 상수
       var Ftot=(1+Fh)+lam*s.L/D+Fel*s.n;      // 가속(1)+후드+직관+곡관 — 전부 VP의 배수
       var k1=Math.pow(1/(60*A*4.043),2);      // ΔP = k1·Ftot·Q²  (VP=(V/4.043)², V=Q/60A)
       var c=k1*Ftot;
@@ -362,31 +370,30 @@
       // 탐색점(핑크)·운전점(초록 별)
       ctx.fillStyle=PNK; ctx.beginPath(); ctx.arc(PX(q),PY(pDP),5.5,0,Math.PI*2); ctx.fill();
       ctx.fillStyle=PNK; ctx.textAlign='left'; ctx.font='13px sans-serif';
-      ctx.fillText('탐색점 Q='+q, PX(q)+8, PY(pDP)+4);
+      
       var ox=PX(opQ), oy=PY(opDP);
       ctx.strokeStyle=GRN; ctx.lineWidth=2;
       ctx.beginPath(); ctx.arc(ox,oy,7,0,Math.PI*2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(ox-11,oy); ctx.lineTo(ox+11,oy); ctx.moveTo(ox,oy-11); ctx.lineTo(ox,oy+11); ctx.stroke();
       ctx.fillStyle=GRN; ctx.font='bold 12px sans-serif';
       ctx.fillText('운전점 Q*='+opQ.toFixed(0), ox+12, oy-10);
-      // ── 우측: 운전점 손실 내역(누적 막대 — 전부 VP 배수 실계산)
+      // ── 우측: 운전점 손실 내역(누적 막대 + 고정 행 범례 — 전부 VP 배수 실계산)
       var comp=[(1+Fh)*opVP, lam*s.L/D*opVP, Fel*s.n*opVP];
-      var cn=['후드정압 VP(1+F)','직관 마찰 λL/D·VP','곡관 F·VP×n'], cc=[GRN,ORA,PNK];
-      var bx=W-mRx+46, bw=54, bb=bot, sc=(bot-top)/ymax, yacc=bb;
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('운전점 손실 내역', bx+bw/2, top-6);
+      var cn=['후드 VP(1+F후드)','직관 마찰','곡관 F곡관·VP×n'], cc=[GRN,ORA,PNK];
+      var bx=px1+16, bw=24, bb=bot, sc=(bot-top)/ymax, yacc=bb;
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('손실 내역 (mmH₂O)', bx, top-6);
+      var lx2=bx+bw+10, ry=top+8;
       for(var ci=0;ci<3;ci++){ var hgt=comp[ci]*sc;
         ctx.fillStyle=cc[ci]; ctx.globalAlpha=0.45; ctx.fillRect(bx,yacc-hgt,bw,hgt); ctx.globalAlpha=1;
         ctx.strokeStyle=cc[ci]; ctx.strokeRect(bx,yacc-hgt,bw,hgt);
-        ctx.fillStyle=cc[ci]; ctx.textAlign='left'; ctx.font='13px sans-serif';
-        ctx.fillText(cn[ci]+' = '+comp[ci].toFixed(1), bx+bw+8, yacc-hgt/2+4);
-        yacc-=hgt; }
-      ctx.fillStyle=TXT; ctx.textAlign='left';
-      ctx.fillText('합계 ΔP* = '+opDP.toFixed(1)+' mmH₂O', bx, yacc-10);
-      ctx.fillStyle=DIM;
-      ctx.fillText('V*='+opV.toFixed(1)+' m/s · VP*=(V/4.043)²='+opVP.toFixed(1), bx, bb+18);
-      ctx.fillStyle=PNK;
-      ctx.fillText('탐색점: V='+pV.toFixed(1)+' · VP='+pVP.toFixed(1)+' · ΔP='+pDP.toFixed(1), bx, bb+36);
+        ctx.fillStyle=cc[ci]; ctx.font='12px sans-serif'; ctx.textAlign='left';
+        ctx.fillText(cn[ci],lx2,ry); ctx.fillText(comp[ci].toFixed(1),lx2+W*0+Math.min(150,W-lx2-40),ry);
+        ry+=17; yacc-=hgt; }
+      ctx.fillStyle=TXT; ctx.font='12px sans-serif'; ctx.fillText('합계 ΔP*',lx2,ry); ctx.fillText(opDP.toFixed(1),lx2+Math.min(150,W-lx2-40),ry); ry+=22;
+      ctx.fillStyle=DIM; ctx.fillText('V* '+opV.toFixed(1)+' m/s · VP* '+opVP.toFixed(1),lx2,ry); ry+=17;
+      ctx.fillStyle=PNK; ctx.fillText('● 탐색 Q '+q+' · ΔP '+pDP.toFixed(1),lx2,ry); ry+=17;
+      ctx.fillStyle=DIM; ctx.fillText('※ 곡선·D·λ·F는 예시',lx2,ry);
       E.big('운전점 = 시스템 곡선 ∩ 송풍기 곡선 → Q* = '+opQ.toFixed(0)+' m³/min · ΔP* = '+opDP.toFixed(0)+' mmH₂O',
         '덕트를 늘리거나 곡관을 더하면 시스템 곡선이 일어서고 운전점 풍량이 줄어듭니다'); }
   },
