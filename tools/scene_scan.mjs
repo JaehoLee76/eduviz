@@ -64,7 +64,11 @@ async function openPage(){
   for(let i = 0; i < 80; i++){
     await sleep(250);
     let c = 0; try{ c = (await ev(`window.Engine && Engine.sceneCount ? Engine.sceneCount() : 0`)) || 0; }catch{}
-    if(c > 0) { await sleep(500); return await ev(`Engine.sceneCount()`); }
+    if(c > 0){   // JSON 이 나눠 들어오는 동안 장면 수가 늘어나므로, 1.5초 동안 변하지 않을 때까지 기다린다
+      let last = c, still = 0;
+      for(let j = 0; j < 120 && still < 6; j++){ await sleep(250); let d = 0; try{ d = (await ev(`Engine.sceneCount()`)) || 0; }catch{} if(d === last) still++; else { still = 0; last = d; } }
+      return last;
+    }
   }
   return 0;
 }

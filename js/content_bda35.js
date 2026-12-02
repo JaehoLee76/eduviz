@@ -9,6 +9,17 @@
 
   function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 
+  function wrapText(ctx, text, x, y, maxW, lh){
+    var chars=text.split(''), line='', ty=y;
+    for(var i=0;i<chars.length;i++){
+      var test=line+chars[i];
+      if(ctx.measureText(test).width>maxW && line){ ctx.fillText(line, x, ty); line=chars[i]; ty+=lh; }
+      else line=test;
+    }
+    if(line) ctx.fillText(line, x, ty);
+    return ty+lh;
+  }
+
   function codePanel(E, x, y, w, lines, title, actLine){
     var ctx=E.ctx, lh=19, pad=12, top=y, n=lines.length, ht=n*lh+pad*2+(title?24:0);
     ctx.fillStyle='rgba(255,255,255,0.035)'; ctx.strokeStyle='rgba(255,122,184,0.30)'; ctx.lineWidth=1;
@@ -37,7 +48,8 @@
   // ══════════════════════════ 35.1 분산 파일 시스템 ══════════════════════════
   var NUMNODES35 = 6;
   function hashNode35(i){ return (i*97+13)%NUMNODES35; }
-  function dfsCalc35(fileSize, chunkSize, R, killed){
+  function killedSet35(k, pair){ return k<0?[]:(pair?[k,(k+1)%NUMNODES35]:[k]); } // 사본은 이웃한 노드에 놓이므로, 동시 장애는 이웃한 두 노드로 본다
+  function dfsCalc35(fileSize, chunkSize, R, killedArr){
     var chunkCount=Math.ceil(fileSize/chunkSize);
     var chunks=[];
     for(var i=0;i<chunkCount;i++){
@@ -46,10 +58,10 @@
       chunks.push({id:i, nodes:nodes});
     }
     var lost=0, affected=0;
-    if(killed>=0){
+    if(killedArr.length){
       chunks.forEach(function(c){
-        if(c.nodes.indexOf(killed)>=0) affected++;
-        if(c.nodes.filter(function(n){return n!==killed;}).length===0) lost++;
+        if(c.nodes.some(function(n){return killedArr.indexOf(n)>=0;})) affected++;
+        if(c.nodes.every(function(n){return killedArr.indexOf(n)>=0;})) lost++;
       });
     }
     return {chunkCount:chunkCount, chunks:chunks, lost:lost, affected:affected};
@@ -97,6 +109,7 @@
   // ══════════════════════════ 35.4 맵리듀스 워드카운트 ══════════════════════════
   var SENT35=['사과 바나나 사과 포도', '바나나 포도 사과', '포도 포도 바나나', '사과 바나나 포도 포도'];
   var MAP35 = (function(){ var out=[]; SENT35.forEach(function(s,si){ s.split(' ').forEach(function(w){ out.push({w:w, sent:si}); }); }); return out; })();
+  var COMB35 = SENT35.reduce(function(a,sen){ var u={}; sen.split(' ').forEach(function(w){ u[w]=1; }); return a+Object.keys(u).length; },0);
   var SHUFFLE35 = (function(){ var g={}; MAP35.forEach(function(p){ (g[p.w]=g[p.w]||[]).push(1); }); return g; })();
   var REDUCE35 = (function(){ var r={}; Object.keys(SHUFFLE35).forEach(function(k){ r[k]=SHUFFLE35[k].reduce(function(a,b){return a+b;},0); }); return r; })();
   var REDUCE35_TOTAL = Object.keys(REDUCE35).reduce(function(s,k){return s+REDUCE35[k];},0);
@@ -122,21 +135,24 @@
 
   // ══════════ 1. 분산 파일 시스템 — 청크·복제·장애 대응 ══════════
   { id:'bda35_01',
-    enter:function(E){ var self=this; self.s={fileSize:300, chunkSize:60, R:2, killed:-1};
+    enter:function(E){ var self=this; self.s={fileSize:300, chunkSize:64, R:2, killed:-1, pair:0};
       E.controls('<div class="ctrl"><label>파일 크기(MB)</label><input type="range" id="b351f" min="120" max="480" step="60" value="300"><output id="b351fo">300</output></div>'
-               +'<div class="ctrl"><label>청크 크기(MB)</label><input type="range" id="b351c" min="30" max="120" step="30" value="60"><output id="b351co">60</output></div>'
-               +'<div class="ctrl"><label>복제 계수 R</label><input type="range" id="b351r" min="1" max="3" step="1" value="2"><output id="b351ro">2</output></div>');
+               +'<div class="ctrl"><label>청크 크기(MB)</label><input type="range" id="b351c" min="32" max="128" step="32" value="64"><output id="b351co">64</output></div>'
+               +'<div class="ctrl"><label>복제 계수 R</label><input type="range" id="b351r" min="1" max="3" step="1" value="2"><output id="b351ro">2</output></div>'
+               +'<div class="ctrl"><label>동시에 죽는 이웃 노드 수</label><input type="range" id="b351k" min="1" max="2" step="1" value="1"><output id="b351ko">1</output></div>');
       E.bind('#b351f','input',function(e){ self.s.fileSize=+e.target.value; document.getElementById('b351fo').textContent=self.s.fileSize; });
       E.bind('#b351c','input',function(e){ self.s.chunkSize=+e.target.value; document.getElementById('b351co').textContent=self.s.chunkSize; });
+      E.bind('#b351k','input',function(e){ self.s.pair=(+e.target.value)-1; document.getElementById('b351ko').textContent=e.target.value; });
       E.bind('#b351r','input',function(e){ self.s.R=+e.target.value; document.getElementById('b351ro').textContent=self.s.R; });
       E.setOn([]); },
     tap:function(E){ this.s.killed=(this.s.killed+2)%(NUMNODES35+1)-1; E.blip(360,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var D=dfsCalc35(s.fileSize, s.chunkSize, s.R, s.killed);
+      var KS=killedSet35(s.killed, s.pair);
+      var D=dfsCalc35(s.fileSize, s.chunkSize, s.R, KS);
       var code=[
         {t:'n_chunk = ceil(file_size / chunk_size)', hl:'ceil'},
         {t:'node = (hash(chunk_id) + k) % 6  # k=0..R-1', hl:'hash(chunk_id)'},
-        {t:'alive = [n for n in nodes if n != killed]', hl:'!= killed'},
+        {t:'alive = [n for n in nodes if n not in killed]', hl:'not in killed'},
         {t:'lost = sum(1 for c in chunks if not alive(c))', hl:'lost'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'gfs_chunks.py', s.killed>=0?[2,3]:1);
@@ -147,9 +163,9 @@
         ctx.fillStyle=DIM; ctx.fillText('탭 = 노드 하나를 장애 상태로 (지금은 정상)', W*0.04, statY+22);
       } else {
         ctx.fillStyle=(D.lost>0)?RED:GRN;
-        ctx.fillText('노드'+s.killed+' 장애 — 사본이 있던 청크 '+D.affected+'개 중 완전히 잃은 청크 '+D.lost+'개', W*0.04, statY+22);
+        ctx.fillText('노드 '+KS.join('·')+' 장애 — 사본이 닿은 청크 '+D.affected+'개 중 완전히 잃은 청크 '+D.lost+'개', W*0.04, statY+22);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText(D.lost===0?'복제본이 다른 노드에도 있어 데이터를 잃지 않았습니다':'복제 계수가 부족해 일부 청크의 사본이 모두 사라졌습니다', W*0.04, statY+42);
+        wrapText(ctx, D.lost===0?'복제본이 살아 있는 노드에 남아 데이터를 잃지 않았습니다. 청크를 잃으려면 그 청크의 사본 '+s.R+'개가 모두 죽어야 합니다':'그 청크의 사본 '+s.R+'개가 모두 죽은 노드에 있어 데이터를 완전히 잃었습니다', W*0.04, statY+42, W*0.42, 15);
       }
 
       var rx0=W*0.50, rx1=W*0.965, gy0=30, cols=3, rowsN=2;
@@ -157,7 +173,7 @@
       for(var n=0;n<NUMNODES35;n++){
         var col=n%cols, row=Math.floor(n/cols);
         var bx=rx0+col*(gw+14), by=gy0+row*(gh+14);
-        var isKilled=(n===s.killed);
+        var isKilled=(KS.indexOf(n)>=0);
         ctx.fillStyle=isKilled?'rgba(240,136,138,0.10)':'rgba(255,255,255,0.035)';
         ctx.strokeStyle=isKilled?RED:'rgba(255,255,255,0.25)'; ctx.lineWidth=1.2;
         roundRect(ctx,bx,by,gw,gh,8); ctx.fill(); ctx.stroke();
@@ -176,14 +192,14 @@
         if(isKilled){ ctx.strokeStyle=RED; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(bx+4,by+4); ctx.lineTo(bx+gw-4,by+gh-4); ctx.moveTo(bx+gw-4,by+4); ctx.lineTo(bx+4,by+gh-4); ctx.stroke(); }
       }
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 파일·청크 크기와 복제 계수를, 탭으로 장애 노드를 바꿔보세요', true);
-      E.big('분산 파일 시스템 — 청크·복제·장애 대응', s.fileSize+'MB 파일을 '+s.chunkSize+'MB 청크로 쪼개면 실제로 '+D.chunkCount+'개의 청크가 생기고, 각 청크는 해시로 정해진 노드부터 시작해 '+s.R+'개 노드에 복제됩니다(구글 GFS·하둡 HDFS가 마스터-청크서버 구조로 하는 일입니다). '+(s.killed<0? '탭으로 노드 하나를 실제로 죽여 보면' : '지금 노드'+s.killed+'이 죽은 상태에서 실제로 세어 보면, 사본이 그 노드에 있던 청크 '+D.affected+'개 가운데 ')+(s.killed<0?'':(D.lost===0? '완전히 사라진 청크는 0개입니다 — 나머지 노드에 남은 복제본이 그대로 서비스를 이어받습니다.' : D.lost+'개는 복제본이 하나뿐이라(R=1) 함께 사라져 데이터를 완전히 잃습니다.'))+' 복제 계수 R을 1로 낮추면 노드 장애가 곧 데이터 손실이 되고, R을 2 이상으로 올리면 노드 하나쯤 죽어도 청크가 살아남는다는 사실을 슬라이더로 직접 확인할 수 있습니다.'); }
+      E.tapHint(W/2, H*0.95, '슬라이더로 파일·청크 크기·복제 계수·동시 장애 수를, 탭으로 장애 노드를 바꿔보세요', true);
+      E.big('분산 파일 시스템 — 청크·복제·장애 대응', s.fileSize+'MB 파일을 '+s.chunkSize+'MB 청크로 쪼개면 '+D.chunkCount+'개의 청크가 생기고, 각 청크는 해시로 정해진 노드부터 이웃한 노드까지 '+s.R+'개 노드에 복제됩니다(구글 GFS·하둡 HDFS가 마스터-청크서버 구조로 하는 일입니다). '+(s.killed<0? '탭으로 노드를 죽여 보면 사본이 닿은 청크 수와 완전히 잃은 청크 수를 셀 수 있습니다.' : '지금 노드 '+KS.join('·')+'이 죽었고, 그 노드에 사본이 있던 청크는 '+D.affected+'개, 사본이 전부 죽어 완전히 사라진 청크는 '+D.lost+'개입니다. 청크 하나를 잃으려면 그 청크의 사본 '+s.R+'개가 모두 죽어야 하므로, 노드 하나만 죽을 때는 R≥2 에서 잃는 청크가 항상 0이고, 이웃한 두 노드가 함께 죽으면 R=2 에서 잃는 청크가 생깁니다. R을 3으로 올리면 이웃 두 노드가 죽어도 살아남습니다.')); }
   },
 
   // ══════════ 2. 해시 파티셔닝 — 키를 나눠 담다 ══════════
   { id:'bda35_02',
     enter:function(E){ var self=this; self.s={n:4};
-      E.controls('<div class="ctrl"><label>노드 수</label><input type="range" id="b352n" min="2" max="6" step="1" value="4"><output id="b352no">4</output></div>');
+      E.controls('<div class="ctrl"><label>노드 수</label><input type="range" id="b352n" min="2" max="8" step="1" value="4"><output id="b352no">4</output></div>');
       E.bind('#b352n','input',function(e){ self.s.n=+e.target.value; document.getElementById('b352no').textContent=self.s.n; });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, n=s.n;
@@ -202,7 +218,7 @@
       ctx.fillStyle= n===BASE_N35? GRN : RED;
       ctx.fillText(n===BASE_N35? '기준과 같은 노드 수 — 재배치 0건' : '재배치된 키 = '+moved+' / '+KEYS35.length+'건', W*0.04, statY+22);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('키·값(Key-Value)·컬럼패밀리·문서·그래프, 어떤 NoSQL 자료모델이든 파티셔닝은 이 해시 규칙을 씁니다', W*0.04, statY+42);
+      wrapText(ctx, '노드를 4개에서 두 배인 8개로 늘리면 해시가 고르게 퍼질 때 이론상 절반, 4의 배수가 아닌 5·7개로 늘리면 대부분이 옮겨집니다. 이 12개 키에서 실제로 옮겨진 비율은 '+Math.round(moved/KEYS35.length*100)+'%입니다', W*0.04, statY+42, W*0.42, 15);
 
       var rx0=W*0.50, rx1=W*0.965, by0=90, bh=180;
       var binW=(rx1-rx0-(n-1)*8)/n;
@@ -227,7 +243,7 @@
       ctx.fillText('금색 점 = 기준(노드4개)에서 재배치된 키, 초록 점 = 그대로인 키', rx0, by0+bh+16);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 노드 수를 바꿔 재배치되는 키 수를 실제로 확인하세요', true);
-      E.big('해시 파티셔닝 — 키를 나눠 담다', 'NoSQL 저장소는 각 키의 해시값(여기서는 문자 코드 합)을 노드 수로 나눈 나머지로 저장 위치를 정합니다. 노드 4개를 기준으로 배치한 뒤 노드 수를 '+n+'개로 바꿔보면, 거의 모든 키의 나머지 값이 달라져 실제로 '+(n===BASE_N35?0:moved)+'개('+KEYS35.length+'개 중)의 키가 다른 노드로 옮겨져야 합니다. 키·값 저장소(단순 키→값)든, 구글 빅테이블 같은 컬럼패밀리 저장소(row-key로 정렬), 문서 저장소(JSON 통째로), 그래프 저장소(노드·엣지)든 — 자료를 <b>어떻게</b> 담느냐는 저장소마다 다르지만 <b>어디에</b> 담을지 정하는 이 나머지 연산은 똑같이 씁니다. 노드가 하나 늘거나 줄 때마다 대부분의 키가 재배치된다는 사실이, 다음 장면 CAP 정리에서 다룰 「분산 저장은 왜 이렇게 다루기 까다로운가」의 첫 번째 이유입니다.'); }
+      E.big('해시 파티셔닝 — 키를 나눠 담다', 'NoSQL 저장소는 각 키의 해시값(여기서는 문자 코드 합)을 노드 수로 나눈 나머지로 저장 위치를 정합니다. 노드 4개를 기준으로 배치한 뒤 노드 수를 '+n+'개로 바꿔보면, 나머지 값이 달라지는 키가 '+(n===BASE_N35?0:moved)+'개('+KEYS35.length+'개 중)이고 그 키들이 다른 노드로 옮겨져야 합니다. 노드 수를 4에서 8로 두 배로 늘리면 해시가 고르게 퍼질 때 이론상 절반만 옮겨지고(해시 % 8 이 4 이상인 키), 4의 배수가 아닌 값으로 바꾸면 대부분이 옮겨집니다. 키·값 저장소(단순 키→값)든, 구글 빅테이블 같은 컬럼패밀리 저장소(row-key로 정렬), 문서 저장소(JSON 통째로), 그래프 저장소(노드·엣지)든 — 자료를 <b>어떻게</b> 담느냐는 저장소마다 다르지만 <b>어디에</b> 담을지 정하는 이 나머지 연산은 똑같이 씁니다. 노드가 하나 늘거나 줄 때마다 대부분의 키가 재배치된다는 사실이, 다음 장면 CAP 정리에서 다룰 「분산 저장은 왜 이렇게 다루기 까다로운가」의 첫 번째 이유입니다.'); }
   },
 
   // ══════════ 3. CAP 정리 — 갈라진 네트워크에서 무엇을 지킬 것인가 ══════════
@@ -287,7 +303,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (분단 → CP 결과 → AP 결과)', true);
-      E.big('CAP 정리 — 갈라진 네트워크에서 무엇을 지킬 것인가', '노드 3개(A 2개·B 1개)가 값 '+CAP_V0_35+'로 합의된 상태에서 네트워크가 실제로 갈라집니다. 분단 중 일어난 이벤트 7건을 두 정책으로 시뮬레이션하면: <b>CP(일관성 우선)</b>는 다수파 A의 4건(읽기·쓰기 포함)은 모두 성공시키지만, 소수파 B의 3건은 최신값을 보장할 수 없으니 전부 응답을 거부합니다(가용성을 포기). <b>AP(가용성 우선)</b>는 7건 모두 응답하지만, B의 읽기 3건 중 실제로 '+CAP_SIM35.apStale+'건은 분단 중 A에서 일어난 갱신을 반영하지 못해 오래된 값을 돌려줍니다(일관성을 포기) — 나머지 1건은 마침 그 시점까지 A에 변경이 없어 우연히 최신이었을 뿐입니다. CAP 정리는 「분단이 실제로 일어났을 때 일관성과 가용성을 동시에 모두 지킬 수는 없다」는 것을 뜻하며, 그래서 실무의 많은 NoSQL은 처음부터 AP를 택하고 <b>최종 일관성(Eventual Consistency)</b>으로 타협합니다 — 분단이 풀리면 뒤늦게라도 값을 맞춥니다.'); }
+      E.big('CAP 정리 — 갈라진 네트워크에서 무엇을 지킬 것인가', '노드 3개(A 2개·B 1개)가 값 '+CAP_V0_35+'로 합의된 상태에서 네트워크가 실제로 갈라집니다. 분단 중 일어난 이벤트 7건을 두 정책으로 시뮬레이션하면: <b>CP(일관성 우선)</b>는 다수파 A의 4건(읽기·쓰기 포함)은 모두 성공시키지만, 소수파 B의 3건은 최신값을 보장할 수 없으니 전부 응답을 거부합니다(가용성을 포기). <b>AP(가용성 우선)</b>는 7건 모두 응답하지만, B의 읽기 3건 중 실제로 '+CAP_SIM35.apStale+'건은 분단 중 A에서 일어난 갱신을 반영하지 못해 오래된 값을 돌려줍니다(일관성을 포기) — 나머지 1건은 마침 그 시점까지 A에 변경이 없어 우연히 최신이었을 뿐입니다. CAP 정리는 「분단이 실제로 일어났을 때 일관성과 가용성을 동시에 모두 지킬 수는 없다」는 것을 뜻합니다. 분산 시스템에서 분단은 피할 수 없으므로 분단 내성(P)은 사실상 전제이고, 실제로 고르는 것은 분단 중에 C를 지킬지 A를 지킬지입니다(「셋 중 둘」이라는 표현은 단순화한 말입니다). 그래서 실무의 많은 NoSQL은 처음부터 AP를 택하고 <b>최종 일관성(Eventual Consistency)</b>으로 타협합니다 — 분단이 풀리면 뒤늦게라도 값을 맞춥니다.'); }
   },
 
   // ══════════ 4. 맵리듀스 — 흩어져 세다 ══════════
@@ -296,12 +312,14 @@
     tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'for sent in docs:', dim:true},
-        {t:'    for w in sent.split():', dim:true},
-        {t:'        emit(w, 1)  # map', hl:'emit'},
-        {t:'groups[w].sum()  # shuffle→reduce', hl:'groups[w].sum()'}
+        {t:'docs = ["사과 바나나 사과 포도", ...]  # 문장 4개', dim:true},
+        {t:'pairs = [(w, 1) for s in docs for w in s.split()]', hl:'(w, 1)'},
+        {t:'groups = defaultdict(list)', dim:true},
+        {t:'for w, one in pairs: groups[w].append(one)', hl:'groups[w]'},
+        {t:'{w: sum(v) for w, v in groups.items()}', hl:'sum(v)'},
+        {t:'# 한 줄 대안: Counter(w for s in docs for w in s.split())', dim:true}
       ];
-      var act=[null,[0,1,2],2,3][s.step];
+      var act=[0,1,[2,3],4][s.step];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'wordcount.py', act);
       var caps=['① 입력 — 고정 문장 4개', '② map — 문장을 단어로 쪼개 (단어,1) 쌍으로', '③ shuffle — 같은 단어끼리 실제로 묶습니다', '④ reduce — 묶인 그룹을 실제로 더해 최종 개수를'];
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
@@ -309,8 +327,12 @@
       var statY=codeBot+42;
       ctx.font='12.5px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
       if(s.step===0) { ctx.fillStyle=GLD; ctx.fillText('총 단어 수 = '+MAP35.length+'개(4문장)', W*0.04, statY); }
-      else if(s.step===1){ ctx.fillStyle=GRN; ctx.fillText('(단어,1) 쌍 = '+MAP35.length+'개 생성', W*0.04, statY); }
-      else if(s.step===2){ ctx.fillStyle=BLU; ctx.fillText('그룹 '+Object.keys(SHUFFLE35).length+'개(사과·바나나·포도)로 묶임', W*0.04, statY); }
+      else if(s.step===1){ ctx.fillStyle=GRN; ctx.fillText('(단어,1) 쌍 = '+MAP35.length+'개 생성 (입력 단어 수 그대로)', W*0.04, statY);
+        ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+        wrapText(ctx, 'map 은 데이터를 줄이지 않습니다. 문장 안에서 같은 단어를 먼저 합치면(컴바이너) 쌍이 '+MAP35.length+'개에서 '+COMB35+'개로 줄어 shuffle 로 옮길 양이 줄어듭니다', W*0.04, statY+20, W*0.42, 15); }
+      else if(s.step===2){ ctx.fillStyle=BLU; ctx.fillText('키 그룹 '+Object.keys(SHUFFLE35).length+'개(사과·바나나·포도)로 묶임', W*0.04, statY);
+        ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+        wrapText(ctx, '키 그룹 수와 reduce 작업 수는 다릅니다. reduce 작업 수는 사용자가 정하고, 한 작업이 여러 키 그룹을 맡을 수 있습니다', W*0.04, statY+20, W*0.42, 15); }
       else { ctx.fillStyle=GLD; ctx.fillText('최종 합계 총합 = '+REDUCE35_TOTAL+' (=입력 단어 수와 일치)', W*0.04, statY); }
 
       var rx0=W*0.50, rx1=W*0.965, by0=26;
@@ -354,7 +376,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (입력 → map → shuffle → reduce)', true);
-      E.big('맵리듀스 — 흩어져 세다', '고정 문장 4개에서 시작해 단어 개수를 실제로 세어 봅니다. <b>map</b>은 각 문장을 단어로 쪼개 (단어,1) 쌍 '+MAP35.length+'개를 만듭니다 — 이 작업은 문장마다 독립적이라 여러 대의 컴퓨터에 나눠 동시에 돌릴 수 있습니다. <b>shuffle</b>은 같은 단어의 (단어,1) 쌍들을 한 곳으로 실제로 모읍니다: 사과 '+SHUFFLE35['사과'].length+'개·바나나 '+SHUFFLE35['바나나'].length+'개·포도 '+SHUFFLE35['포도'].length+'개. <b>reduce</b>는 모인 1들을 더해 최종 개수(사과 '+REDUCE35['사과']+'·바나나 '+REDUCE35['바나나']+'·포도 '+REDUCE35['포도']+')를 만들고, 그 합('+REDUCE35_TOTAL+')은 원래 단어 총수와 정확히 일치합니다. 하둡 MapReduce는 이 세 단계를 블록(기본 64MB) 단위로 쪼갠 수백·수천 대의 서버에서 자동으로 병렬 실행하고 장애 복구까지 처리해, 개발자는 map과 reduce 두 함수만 작성하면 됩니다.'); }
+      E.big('맵리듀스 — 흩어져 세다', '고정 문장 4개에서 시작해 단어 개수를 세어 봅니다. <b>map</b>은 각 문장을 단어로 쪼개 (단어,1) 쌍 '+MAP35.length+'개를 만듭니다 — 이 작업은 문장마다 독립적이라 여러 대의 컴퓨터에 나눠 동시에 돌릴 수 있습니다. <b>shuffle</b>은 같은 단어의 (단어,1) 쌍들을 한 곳으로 실제로 모읍니다: 사과 '+SHUFFLE35['사과'].length+'개·바나나 '+SHUFFLE35['바나나'].length+'개·포도 '+SHUFFLE35['포도'].length+'개. <b>reduce</b>는 모인 1들을 더해 최종 개수(사과 '+REDUCE35['사과']+'·바나나 '+REDUCE35['바나나']+'·포도 '+REDUCE35['포도']+')를 만들고, 그 합('+REDUCE35_TOTAL+')은 원래 단어 총수와 정확히 일치합니다. 하둡 MapReduce는 이 세 단계를 블록(기본 64MB) 단위로 쪼갠 수백·수천 대의 서버에서 자동으로 병렬 실행하고 장애 복구까지 처리해, 개발자는 map과 reduce 두 함수만 작성하면 됩니다. 이 장면의 map 은 쌍 '+MAP35.length+'개를 그대로 만들고(데이터가 줄지 않음), 문장 안에서 먼저 합치는 컴바이너를 쓰면 '+COMB35+'개로 줄어 shuffle 부담이 줄어듭니다. 정렬처럼 데이터가 줄지 않는 작업도 shuffle 이 키 순서로 모아 주므로 맵리듀스의 대표 사용처입니다.'); }
   },
 
   // ══════════ 5. 클라우드 인프라 — 가상화와 탄력적 확장 ══════════
@@ -376,6 +398,8 @@
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=RED; ctx.fillText('고정 프로비저닝 = '+C.fixedServers+'대 × 24h = '+C.fixedHours+' 서버·시간', W*0.04, statY);
       ctx.fillStyle=GRN; ctx.fillText('탄력적 확장 = '+C.elasticHours+' 서버·시간 → '+C.save+'% 절감', W*0.04, statY+20);
+      ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+      wrapText(ctx, '시간별 요청량은 설명용 가상 값입니다. 절감률은 하루 평균 필요 서버 수가 피크 필요 서버 수보다 작을수록 커집니다', W*0.04, statY+40, W*0.42, 15);
 
       var rx0=W*0.50, rx1=W*0.965, cTop=28, cBot=190;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
@@ -412,7 +436,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '슬라이더로 서버 1대 처리 용량을 바꿔 절감률이 실제로 바뀌는 것을 보세요', true);
-      E.big('클라우드 인프라 — 가상화와 탄력적 확장', '가상화는 물리 서버 한 대를 여러 개의 논리적 서버(가상머신)로 쪼개, 실제 필요한 만큼만 서버를 만들었다 지울 수 있게 합니다. 하루 24시간의 요청량을 놓고, 피크에 맞춰 서버를 고정으로 '+C.fixedServers+'대 켜 두는 방식은 하루 '+C.fixedHours+' 서버·시간을 쓰지만, 시간마다 필요한 만큼만 늘리고 줄이는 <b>탄력적 확장</b>은 실제로 '+C.elasticHours+' 서버·시간만 씁니다 — 같은 일을 하고도 '+C.save+'% 적은 자원입니다. 이 탄력성 위에서 인프라(IaaS)는 서버·스토리지·네트워크까지만 제공자가 관리하고 그 위는 사용자 몫이며, 플랫폼(PaaS)은 실행 환경(런타임)까지, 소프트웨어(SaaS)는 애플리케이션까지 제공자가 전부 관리합니다 — 무엇을 직접 다룰지가 세 서비스 모델을 가르는 기준입니다.'); }
+      E.big('클라우드 인프라 — 가상화와 탄력적 확장', '가상화는 물리 서버 한 대를 여러 개의 논리적 서버(가상머신)로 쪼개, 실제 필요한 만큼만 서버를 만들었다 지울 수 있게 합니다. 하루 24시간의 요청량(설명용 가상 값)을 놓고, 피크에 맞춰 서버를 고정으로 '+C.fixedServers+'대 켜 두는 방식은 하루 '+C.fixedHours+' 서버·시간을 쓰지만, 시간마다 필요한 만큼만 늘리고 줄이는 <b>탄력적 확장</b>은 실제로 '+C.elasticHours+' 서버·시간만 씁니다 — 같은 일을 하고도 '+C.save+'% 적은 자원입니다. 이 탄력성 위에서 인프라(IaaS)는 서버·스토리지·네트워크까지만 제공자가 관리하고 그 위는 사용자 몫이며, 플랫폼(PaaS)은 실행 환경(런타임)까지, 소프트웨어(SaaS)는 애플리케이션까지 제공자가 전부 관리합니다 — 무엇을 직접 다룰지가 세 서비스 모델을 가르는 기준입니다.'); }
   }
 
   ];

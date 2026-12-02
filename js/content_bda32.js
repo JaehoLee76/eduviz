@@ -83,8 +83,11 @@
   MININFO32.forEach(function(m){ CHEAPCOUNT32[m.storeIdx]++; });
   var BEST_STORE32 = 0; for(var _s=1;_s<3;_s++){ if(CHEAPCOUNT32[_s]>CHEAPCOUNT32[BEST_STORE32]) BEST_STORE32=_s; }
   var TOTAL_OPT32 = MININFO32.reduce(function(s,m){ return s+m.price; },0);
-  var TOTAL_BEST32 = PRICE32[BEST_STORE32].reduce(function(s,v){ return s+v; },0);
-  var SAVE32 = TOTAL_BEST32 - TOTAL_OPT32;
+  // 한 곳에서 전부 사는 합계는 마트별로 따로 계산 — '최저가를 가장 자주 차지한 마트'와 '합계가 가장 싼 마트'는 다를 수 있다
+  var STORE_TOTAL32 = PRICE32.map(function(row){ return row.reduce(function(s,v){ return s+v; },0); });
+  var ONE_STORE32 = 0; for(var _t=1;_t<3;_t++){ if(STORE_TOTAL32[_t]<STORE_TOTAL32[ONE_STORE32]) ONE_STORE32=_t; }
+  var TOTAL_ONE32 = STORE_TOTAL32[ONE_STORE32];
+  var SAVE32 = TOTAL_ONE32 - TOTAL_OPT32;
 
   // ══════════ 32.3: 데이터베이스의 통합성 — 부서별 파일 vs 통합 DB ══════════
   var FILE_SALES32 = [ {id:1,name:'김민준'}, {id:2,name:'이서연'}, {id:5,name:'박도윤'}, {id:7,name:'최지우'} ];
@@ -128,6 +131,8 @@
     var sum = rows.reduce(function(s,o){ return s+o.amt; },0);
     return {month:m, n:rows.length, sum:sum};
   });
+  var SUM_PROD32 = BY_PRODUCT32.reduce(function(s,b){ return s+b.sum; },0);
+  var SUM_MONTH32 = BY_MONTH32.reduce(function(s,b){ return s+b.sum; },0);
 
   // ══════════ 32.5: 사회기반구조로서의 데이터베이스 — 연혁 + 실시간 물류추적 ══════════
   var DOMAIN32 = [
@@ -227,7 +232,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (분류 전 → 파이썬으로 정성·정량 실제 분류 → 암묵지·형식지)', true);
-      E.big('데이터란 무엇인가', '데이터는 형태에 따라 언어·문자로 기술되는 <b>정성 데이터</b>와 수치·기호로 표시되는 <b>정량 데이터</b>로 나뉩니다. 10건의 원본 데이터를 파이썬으로 실제 분류해 보면(각 값이 숫자인지 isinstance로 판정) 정량 '+QN32+'건, 정성 '+TN32+'건입니다 — 정량 데이터는 DBMS에 저장·검색·분석하기 쉽지만, 정성 데이터(특히 형태가 정해지지 않은 비정형 데이터)는 다루는 데 상대적으로 많은 비용이 듭니다. 데이터는 또한 지식경영의 재료이기도 합니다. 자전거 타는 감각처럼 몸에 배어 겉으로 드러나지 않는 <b>암묵지</b>는 공유가 어렵고, 매뉴얼이나 DB처럼 형상화된 <b>형식지</b>는 전달·공유가 쉽습니다. 6가지 예를 분류하면 암묵지 '+TC32+'건, 형식지 '+EC32+'건 — 개인의 암묵지를 문서·숫자로 표출화하는 과정이 곧 데이터를 만드는 과정이며, 이것이 데이터가 지식 형성의 기초를 이루는 이유입니다.'); }
+      E.big('데이터란 무엇인가', '데이터는 형태에 따라 언어·문자로 기술되는 <b>정성 데이터</b>와 수치·기호로 표시되는 <b>정량 데이터</b>로 나뉩니다. 10건의 원본 데이터를 파이썬으로 실제 분류해 보면(각 값이 숫자인지 isinstance로 판정) 정량 '+QN32+'건, 정성 '+TN32+'건입니다 — 정량 데이터는 DBMS에 저장·검색·분석하기 쉽지만, 정성 데이터(특히 형태가 정해지지 않은 비정형 데이터)는 다루는 데 상대적으로 많은 비용이 듭니다. 데이터는 또한 지식경영의 재료이기도 합니다. 자전거 타는 감각처럼 몸에 배어 겉으로 드러나지 않는 <b>암묵지</b>는 공유가 어렵고, 매뉴얼이나 DB처럼 형상화된 <b>형식지</b>는 전달·공유가 쉽습니다. 6가지 예를 분류하면 암묵지 '+TC32+'건, 형식지 '+EC32+'건 — 이 장면은 "값이 숫자 타입인가"로 단순하게 가르지만, 우편번호(04524)나 등급 코드(1·2·3)는 숫자로 저장돼도 크기를 비교·연산할 뜻이 없어 실제로는 정성(범주) 데이터로 봅니다. 기준은 저장 타입이 아니라 수치로 다루는 의미입니다. 개인의 암묵지를 문서·숫자로 표출화하는 과정이 곧 데이터를 만드는 과정이며, 이것이 데이터가 지식 형성의 기초를 이루는 이유입니다.'); }
   },
 
   // ══════════ 2. DIKW 피라미드 ══════════
@@ -240,15 +245,15 @@
         [ {t:'price = {"A마트":[300,500,1200,3500,800],'}, {t:'         "B마트":[...], "C마트":[...]}', dim:true} ],
         [ {t:'for i in items:'}, {t:'    best[i] = min(stores, key=lambda s: price[s][i])', hl:'min'} ],
         [ {t:'from collections import Counter'}, {t:'Counter(best.values())  # 마트별 최저가 횟수', hl:'Counter'} ],
-        [ {t:'lowest = [price[best[i]][i] for i in items]'}, {t:'total = sum(lowest)', hl:'sum'} ]
+        [ {t:'lowest = [price[best[i]][i] for i in items]'}, {t:'total = sum(lowest)', hl:'sum'}, {t:'one = min(sum(p) for p in price.values())'}, {t:'saving = one - total', hl:'saving'} ]
       ];
       var codeBot = codePanel(E, W*0.04, 12, W*0.42, codes[s.step], labels[s.step], s.step===0?null:(codes[s.step].length-1));
       var stageName=['데이터(Data)','정보(Information)','지식(Knowledge)','지혜(Wisdom)'][s.step];
       var stageDesc=[
         '아직 비교하지 않은 순수한 수치입니다 — 3개 마트 × 5개 품목의 가격표',
         '항목마다 최저가·최저가 마트를 실제로 비교해 계산했습니다 — 의미가 붙었습니다',
-        '어느 마트가 최저가를 가장 자주 차지하는지 실제로 세어 패턴을 찾았습니다',
-        '패턴을 근거로 실제 행동 규칙(어디서 무엇을 살까)을 계산해 냈습니다'
+        '어느 마트가 최저가를 가장 자주 차지하는지 세고, 마트 한 곳의 합계도 함께 비교했습니다',
+        '패턴을 근거로 행동 규칙(어디서 무엇을 살까)을 세우고, 한 곳만 이용할 때와 절약액을 계산했습니다'
       ][s.step];
       ctx.font='12.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD; ctx.textAlign='left';
       ctx.fillText(stageName, W*0.04, codeBot+22);
@@ -287,17 +292,19 @@
           ctx.fillText(CHEAPCOUNT32[si]+'회', xk+bw/2, by+18+bh-hh-6);
           ctx.fillText(name, xk+bw/2, by+18+bh+14);
         });
+        ctx.font='11px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillStyle=BLU;
+        ctx.fillText('한 곳 합계: '+STORE32.map(function(n,i){ return n.charAt(0)+' '+STORE_TOTAL32[i]; }).join(' · ')+'원', rx0, by+18+bh+36);
       } else if(s.step===3){
         ctx.font='11.5px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
         ctx.fillStyle=GRN; ctx.fillText('품목별 최저가 조합 = '+TOTAL_OPT32+'원', rx0, by+16);
-        ctx.fillStyle=BLU; ctx.fillText(STORE32[BEST_STORE32]+' 한 곳만 이용 = '+TOTAL_BEST32+'원', rx0, by+36);
-        ctx.fillStyle=GLD; ctx.fillText('절약액 = '+SAVE32+'원', rx0, by+56);
+        ctx.fillStyle=BLU; ctx.fillText(STORE32[ONE_STORE32]+' 한 곳만 이용 = '+TOTAL_ONE32+'원 (한 곳 중 최저)', rx0, by+36);
+        ctx.fillStyle=GLD; ctx.fillText('절약액 = '+TOTAL_ONE32+' − '+TOTAL_OPT32+' = '+SAVE32+'원', rx0, by+56);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        wrapText(ctx, '행동 규칙: 품목별로 가장 싼 마트에서 나눠 사면 '+STORE32[BEST_STORE32]+' 한 곳만 이용할 때보다 '+SAVE32+'원 아낍니다', rx0, by+78, rx1-rx0, 15);
+        wrapText(ctx, '행동 규칙: 품목별로 가장 싼 마트에서 나눠 사면, 합계가 가장 싼 '+STORE32[ONE_STORE32]+' 한 곳만 이용할 때보다 '+SAVE32+'원 아낍니다', rx0, by+78, rx1-rx0, 15);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 데이터 → 정보 → 지식 → 지혜, 한 걸음씩 실제로 계산', true);
-      E.big('DIKW 피라미드 — 데이터에서 지혜로', '같은 가격표 3×5칸이 단계를 오르며 다른 것이 됩니다. <b>데이터</b>는 아직 비교하지 않은 순수한 수치(가격표 그 자체)입니다. <b>정보</b>는 품목마다 최저가를 실제로 비교해 의미를 붙인 것 — 연필은 '+MININFO32[0].price+'원에 '+STORE32[MININFO32[0].storeIdx]+'가 가장 쌉니다. <b>지식</b>은 그 비교를 5개 품목 전체로 반복해 패턴을 찾은 것 — '+STORE32[BEST_STORE32]+'가 '+CHEAPCOUNT32[BEST_STORE32]+'개 품목에서 최저가를 차지해 "대체로 저렴한 마트"라는 패턴이 드러납니다. <b>지혜</b>는 그 패턴 위에서 실제 행동 규칙을 계산해 낸 것 — 품목별로 나눠 사면 '+TOTAL_OPT32+'원, '+STORE32[BEST_STORE32]+' 한 곳만 이용하면 '+TOTAL_BEST32+'원이므로, "품목별로 나눠 사라"는 지혜는 '+SAVE32+'원의 실제 절약으로 이어집니다. 데이터베이스는 이 모든 단계의 출발점, 즉 1층의 데이터를 체계적으로 저장하는 곳입니다.'); }
+      E.big('DIKW 피라미드 — 데이터에서 지혜로', '같은 가격표 3×5칸이 단계를 오르며 다른 것이 됩니다. <b>데이터</b>는 아직 비교하지 않은 순수한 수치(가격표 그 자체)입니다. <b>정보</b>는 품목마다 최저가를 실제로 비교해 의미를 붙인 것 — 연필은 '+MININFO32[0].price+'원에 '+STORE32[MININFO32[0].storeIdx]+'가 가장 쌉니다. <b>지식</b>은 그 비교를 5개 품목 전체로 반복해 패턴을 찾은 것 — '+STORE32[BEST_STORE32]+'가 '+CHEAPCOUNT32[BEST_STORE32]+'개 품목에서 최저가를 차지하지만, 한 곳에서 전부 사는 합계는 '+STORE32[ONE_STORE32]+'('+TOTAL_ONE32+'원)가 가장 쌉니다. "최저가를 자주 차지한 마트"와 "합계가 싼 마트"는 다른 질문의 답이라는 것이 이 자료에서 드러난 패턴입니다. <b>지혜</b>는 그 패턴 위에서 행동 규칙을 세운 것 — 품목별로 나눠 사면 '+TOTAL_OPT32+'원, 합계가 가장 싼 '+STORE32[ONE_STORE32]+' 한 곳만 이용하면 '+TOTAL_ONE32+'원이므로, "품목별로 나눠 사라"는 규칙은 '+SAVE32+'원의 절약으로 이어집니다. 데이터베이스는 DIKW 의 한 층이 아니라, 맨 아래 1층인 데이터를 담아 두는 저장 시스템입니다.'); }
   },
 
   // ══════════ 3. 데이터베이스의 통합성 — 중복을 실제로 세다 ══════════
@@ -308,7 +315,7 @@
       var codes=[
         [ {t:'sales = [1,2,5,7]; hr = [1,3,5,8]; fin = [2,3,5,9]', hl:'sales'} ],
         [ {t:'total = len(sales)+len(hr)+len(fin)  # 전체 행 수', hl:'total'}, {t:'unique = len(set(sales)|set(hr)|set(fin))  # 통합 DB', hl:'set'} ],
-        [ {t:"sales_db['id5'].phone = '010-9999-0005'  # DB: 1곳만 고침", hl:'phone'}, {t:'# hr·fin은 자동으로 같은 값을 봄(단일 사본)', dim:true} ]
+        [ {t:"staff_db['id5'].phone = '010-9999-0005'", hl:'phone'}, {t:'# 통합 DB 사본 1개 — 영업·인사·회계가 같이 봄', dim:true} ]
       ];
       var codeBot = codePanel(E, W*0.04, 12, W*0.42, codes[s.step], (s.step===0?'file_based.py':(s.step===1?'integrate.py':'db_update.py')), codes[s.step].length-1);
       var ry=codeBot+20;
@@ -349,7 +356,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 파일 방식 → 중복 실제로 세기 → 갱신 문제 비교', true);
-      E.big('데이터베이스는 통합된 데이터', '데이터베이스의 첫 번째 특징은 <b>통합(integrated data)</b> — 동일한 내용이 중복 저장되지 않는다는 것입니다. 영업부·인사부·회계부가 각자 파일로 직원 명단을 관리한다고 하면, 3개 파일의 행을 그냥 더한 값은 '+TOTAL_ROWS32+'건이지만, 실제로 서로 다른 사람만 세어 보면(id를 집합으로 합쳐 중복 제거) '+UNIQUE_N32+'명뿐입니다 — 즉 '+DUP_N32+'건이 여러 파일에 똑같이 중복 저장되어 있는 셈입니다. 이 중복은 <b>갱신 문제</b>로 이어집니다: 박도윤(#5)의 연락처를 영업부 파일에서만 고치면, 그 사람의 기록을 가진 나머지 '+STALE_COUNT32+'개 파일은 그대로 옛 값에 머뭅니다 — "지금 어떤 값이 맞는가"를 아무도 보장할 수 없습니다. 데이터베이스는 이런 자료를 한 곳에 통합해 사본을 하나만 두므로, 한 번의 갱신이 그 데이터를 쓰는 모든 사람에게 즉시 반영됩니다 — 이것이 데이터베이스가 <b>저장된 데이터·공용 데이터·변화되는 데이터</b>라는 나머지 세 특징과 함께 파일 방식보다 근본적으로 안전한 이유입니다.'); }
+      E.big('데이터베이스는 통합된 데이터', '데이터베이스의 첫 번째 특징은 <b>통합(integrated data)</b> — 동일한 내용이 중복 저장되지 않는다는 것입니다. 영업부·인사부·회계부가 각자 파일로 직원 명단을 관리한다고 하면, 3개 파일의 행을 그냥 더한 값은 '+TOTAL_ROWS32+'건이지만, 실제로 서로 다른 사람만 세어 보면(id를 집합으로 합쳐 중복 제거) '+UNIQUE_N32+'명뿐입니다 — 즉 '+DUP_N32+'건이 여러 파일에 똑같이 중복 저장되어 있는 셈입니다. 이 중복은 <b>갱신 문제</b>로 이어집니다: 박도윤(#5)의 연락처를 영업부 파일에서만 고치면, 그 사람의 기록을 가진 나머지 '+STALE_COUNT32+'개 파일은 그대로 옛 값에 머뭅니다 — "지금 어떤 값이 맞는가"를 아무도 보장할 수 없습니다. 데이터베이스는 이런 자료를 한 곳에 통합해 사본을 하나만 두므로, 한 번의 갱신이 그 데이터를 쓰는 모든 사람에게 즉시 반영됩니다 — 이것이 데이터베이스가 <b>저장된 데이터·공용 데이터·변화되는 데이터</b>라는 나머지 세 특징과 함께 파일 방식보다 근본적으로 안전한 이유입니다. 통합이라고 해서 부서마다 필요한 항목(부서·직급 등)이 사라지는 것은 아닙니다 — 사람 한 명당 기록은 하나만 두고, 부서별 항목은 같은 id 로 이어서 따로 보관합니다.'); }
   },
 
   // ══════════ 4. OLTP와 OLAP — 같은 주문 데이터, 두 가지 쓰임 ══════════
@@ -357,16 +364,19 @@
     enter:function(E){ this.s={mode:0}; E.setOn([]); },
     tap:function(E){ this.s.mode=(this.s.mode+1)%2; E.blip(this.s.mode?420:340,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
+      // sqlite3 로 그대로 실행되는 SQL (표 orders: id, prod, month, amt)
       var codeOLTP=[
-        {t:'df.loc[df.id==5, "amt"] = '+OLTP_NEW32+'  # 반품 처리', hl:'.loc'},
-        {t:'# 트랜잭션 1건 — 한 행만 즉시 갱신', dim:true}
+        {t:'con.execute("UPDATE orders SET amt='+OLTP_NEW32+'"', hl:'UPDATE'},
+        {t:'            " WHERE id=5")  # 반품 처리'},
+        {t:'con.commit()  # 한 묶음으로 확정(원자성)', hl:'commit'}
       ];
       var codeOLAP=[
-        {t:'df.groupby("prod")["amt"].sum()', hl:'.groupby'},
-        {t:'df.groupby("month")["amt"].sum()', hl:'.groupby'}
+        {t:'con.execute("SELECT prod, SUM(amt) FROM orders"', hl:'SELECT'},
+        {t:'            " GROUP BY prod")', hl:'GROUP BY'},
+        {t:'# 월별은 GROUP BY month 로 같은 방식', dim:true}
       ];
       var code = s.mode===0? codeOLTP : codeOLAP;
-      var codeBot = codePanel(E, W*0.04, 12, W*0.42, code, (s.mode===0?'oltp_update.py':'olap_query.py'), 0);
+      var codeBot = codePanel(E, W*0.04, 12, W*0.42, code, (s.mode===0?'oltp_update.py':'olap_query.py'), s.mode===0?[0,1,2]:[0,1]);
       var ry=codeBot+20;
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
       if(s.mode===0){
@@ -376,7 +386,7 @@
       } else {
         ctx.fillStyle=GLD; ctx.fillText('OLAP — 쌓인 데이터를 집계 분석(Online Analytical Processing)', W*0.04, ry);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        wrapText(ctx, '전체 '+N_ORD32+'건을 상품별·월별로 실제 합산해 경향을 봅니다 — 어떤 행도 바뀌지 않습니다', W*0.04, ry+22, W*0.42, 15);
+        wrapText(ctx, '전체 '+N_ORD32+'건을 상품별·월별로 실제 합산해 경향을 봅니다 — 어떤 행도 바뀌지 않습니다. 검산: 상품별 합 '+SUM_PROD32.toLocaleString()+'원 = 월별 합 '+SUM_MONTH32.toLocaleString()+'원 (둘 다 '+N_ORD32+'건 전체)', W*0.04, ry+22, W*0.42, 15);
       }
 
       var rx0=W*0.49, rx1=W*0.965, rTop=26;
@@ -424,7 +434,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = OLTP(행 하나 갱신) ↔ OLAP(전체 집계), 같은 데이터 다른 쓰임', true);
-      E.big('DBMS와 SQL — OLTP와 OLAP', 'DBMS(데이터베이스 관리 시스템)로 만든 데이터베이스는 SQL로 저장·검색·집계합니다. 같은 주문 원장 '+N_ORD32+'건을 놓고 두 가지 전혀 다른 방식으로 씁니다. <b>OLTP</b>(온라인 거래처리)는 "지금 이 순간의 거래 하나"를 즉시 반영합니다 — 주문 #'+OLTP_TARGET32.id+'의 반품을 처리해 금액을 '+OLTP_OLD32.toLocaleString()+'원에서 '+OLTP_NEW32.toLocaleString()+'원으로 고치면 딱 1개 행만 바뀝니다. <b>OLAP</b>(온라인 분석처리)는 반대로 "쌓인 전체를 훑어 경향을 찾는" 집계 질의입니다 — 24건을 상품별로 실제 합산하면 '+BY_PRODUCT32[0].name+' 매출이 '+BY_PRODUCT32[0].sum.toLocaleString()+'원으로 가장 크고, 월별로 합산하면 3개월 매출이 각각 계산됩니다. OLTP는 행 하나를 빠르고 정확하게 바꾸는 데, OLAP는 수많은 행을 훑어 요약하는 데 최적화되어 있습니다 — 이 차이가 기업이 거래 시스템과 별도로 데이터웨어하우스(DW)를 두고 CRM·SCM·ERP·BI를 그 위에 얹는 이유입니다.'); }
+      E.big('DBMS와 SQL — OLTP와 OLAP', 'DBMS(데이터베이스 관리 시스템)로 만든 데이터베이스는 SQL로 저장·검색·집계합니다. 같은 주문 원장 '+N_ORD32+'건을 놓고 두 가지 전혀 다른 방식으로 씁니다. <b>OLTP</b>(온라인 거래처리)는 "지금 이 순간의 거래 하나"를 즉시 반영합니다 — 주문 #'+OLTP_TARGET32.id+'의 반품을 UPDATE 문으로 처리해 금액을 '+OLTP_OLD32.toLocaleString()+'원에서 '+OLTP_NEW32.toLocaleString()+'원으로 고치면 딱 1개 행만 바뀝니다. <b>OLAP</b>(온라인 분석처리)는 반대로 "쌓인 전체를 훑어 경향을 찾는" 집계 질의입니다 — 24건을 상품별로 실제 합산하면 '+BY_PRODUCT32[0].name+' 매출이 '+BY_PRODUCT32[0].sum.toLocaleString()+'원으로 가장 크고, 월별로 합산하면 3개월 매출이 각각 계산되고, 상품별 합과 월별 합은 같은 '+SUM_PROD32.toLocaleString()+'원으로 서로 검산됩니다. OLTP는 행 하나를 빠르고 정확하게 바꾸는 데, OLAP는 수많은 행을 훑어 요약하는 데 최적화되어 있습니다 — 이 차이가 기업이 거래 시스템과 별도로 데이터웨어하우스(DW)를 두고 CRM·SCM·ERP·BI를 그 위에 얹는 이유입니다.'); }
   },
 
   // ══════════ 5. 데이터베이스는 사회의 바탕 시설 ══════════
@@ -490,7 +500,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 부문별 착수 연도 → 실시간 물류추적 GPS 실측', true);
-      E.big('데이터베이스는 사회의 바탕 시설', '1990년대부터 정부부처를 중심으로 물류·지리·교통·의료·교육 등 사회 전반의 데이터베이스가 구축되었습니다. 착수 연도를 실제로 나열해 보면 물류·지리가 '+EARLIEST32+'년으로 가장 이르고, 가장 늦은 교통('+LATEST32+'년)까지 '+SPAN32+'년의 격차가 있습니다 — 이 순서가 "무엇이 사회 인프라로 먼저 인식됐는가"를 보여줍니다. 종합물류정보망이 내세운 대표 서비스가 <b>실시간 차량추적</b>입니다 — 차량의 위치를 시간마다 DB에 계속 기록하면, 두 지점 사이 거리를 실제로 계산할 수 있습니다. 5개 위치 기록으로 이동 궤적을 실측하면 총 '+GPS_DIST32.toFixed(2)+'km를 '+GPS_TIME32+'분에 이동해 평균 속도 '+GPS_SPEED32.toFixed(1)+'km/h가 나옵니다 — 이런 계산이 실시간으로 가능한 것 자체가 "위치 데이터가 DB로 통합·저장되어 즉시 조회 가능하다"는 전제 위에서만 성립합니다. 지리·교통·의료·교육 데이터베이스도 같은 원리로, 흩어진 기록을 한 곳에 모아 국민 누구나 조회할 수 있게 한 것이 사회기반구조로서 데이터베이스의 역할입니다.'); }
+      E.big('데이터베이스는 사회의 바탕 시설', '1990년대부터 정부부처를 중심으로 물류·지리·교통·의료·교육 등 사회 전반의 데이터베이스가 구축되었습니다. 착수 연도를 실제로 나열해 보면 물류·지리가 '+EARLIEST32+'년으로 가장 이르고, 가장 늦은 교통('+LATEST32+'년)까지 '+SPAN32+'년의 격차가 있습니다 — 이 순서가 "무엇이 사회 인프라로 먼저 인식됐는가"를 보여줍니다. 종합물류정보망이 내세운 대표 서비스가 <b>실시간 차량추적</b>입니다 — 차량의 위치를 시간마다 DB에 계속 기록하면, 두 지점 사이 거리를 실제로 계산할 수 있습니다. 5개 위치 기록으로 이동 궤적을 실측하면 총 '+GPS_DIST32.toFixed(2)+'km를 '+GPS_TIME32+'분에 이동해 평균 속도 '+GPS_SPEED32.toFixed(1)+'km/h가 나옵니다 — 이 산수 자체는 파이썬 리스트만 있어도 똑같이 나옵니다. 데이터베이스가 하는 일은 계산이 아니라, 수많은 차량의 위치 기록을 한 곳에 계속 쌓아 두고 여러 기관·서비스가 같은 기록을 같은 순간에 조회하게 하는 것입니다. 지리·교통·의료·교육 데이터베이스도 같은 원리로, 흩어진 기록을 한 곳에 모아 누구나 조회할 수 있게 한 것이 사회기반구조로서 데이터베이스의 역할입니다.'); }
   }
 
   ];

@@ -33,6 +33,16 @@
     return top+ht;
   }
 
+  function wrapText(ctx, text, x, y, maxW, lh){
+    var chars=text.split(''), line='', ty=y;
+    for(var i=0;i<chars.length;i++){
+      var test=line+chars[i];
+      if(ctx.measureText(test).width>maxW && line){ ctx.fillText(line, x, ty); line=chars[i]; ty+=lh; }
+      else line=test;
+    }
+    if(line) ctx.fillText(line, x, ty);
+    return ty+lh;
+  }
   function meanA(a){ var s=0; for(var i=0;i<a.length;i++) s+=a[i]; return s/a.length; }
   function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
 
@@ -68,6 +78,13 @@
   function quickScore(p){ return (6-p.diff)*2+p.urg; }
   function longScore(p){ return p.urg*2+(6-p.diff); }
   var QCOL={I:RED, II:DIM, III:GRN, IV:BLU};
+  // 동점이면 시급성이 높은 쪽, 그래도 같으면 난이도가 낮은 쪽을 먼저 둔다
+  function cmpBy(fn){ return function(a,b){ return fn(b)-fn(a) || b.urg-a.urg || a.diff-b.diff || (a.n<b.n?-1:1); }; }
+  function ranksOf(sorted,fn){ var r=[], last=null, lastR=0; sorted.forEach(function(p,i){ var sc=fn(p); if(sc!==last){ lastR=i+1; last=sc; } r.push(lastR); }); return r; }
+  function quadOrder(fn){
+    var acc={}; P37.forEach(function(p){ (acc[p.q]=acc[p.q]||[]).push(fn(p)); });
+    return Object.keys(acc).map(function(q){ return {q:q, m:meanA(acc[q])}; }).sort(function(a,b){ return b.m-a.m; });
+  }
 
   // ══════════ 37.4 데이터: 분석 준비도(6)·성숙도(3) ══════════
   var READY_NAMES=['분석업무','인력및조직','분석기법','분석데이터','분석문화','IT인프라'];
@@ -115,7 +132,7 @@
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
       ctx.fillText('임계 ROI=1.0 통과 과제 = '+nPass+'/'+rows.length+'건 (실시간 재계산)', W*0.04, ry+20);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('투자비용 요소(3V=Volume·Variety·Velocity)가 클수록, 효과가 작을수록 ROI가 낮아집니다', W*0.04, ry+40);
+      wrapText(ctx, '투자비용(3V 점수 평균)과 효과(Value)는 1~5점으로 매긴 설명용 값이고, ROI 1.0은 설명용 합격선입니다. 여기서 ROI는 효과÷비용의 비율이며, 36장 점수식의 net(효과−비용, 순편익)과 다른 값입니다', W*0.04, ry+40, W*0.42, 15);
 
       var x0=W*0.49, x1=W*0.965, y0=30, y1=225;
       var maxRoi=Math.max.apply(null,rows.map(function(r){return r.roi;}));
@@ -135,7 +152,7 @@
       ctx.font='11px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='center'; ctx.fillText('ROI=1.0', thX, y0-6);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 투자비용·효과 가중치를 바꿔 임계선을 넘는 과제가 실제로 바뀌는 것을 보세요', true);
-      E.big('우선순위 평가기준 — ROI 관점', '마스터 플랜의 첫 단계는 도출된 분석 과제들의 우선순위를 정하는 것입니다. 빅데이터의 특징인 3V(Volume·Variety·Velocity)는 저장·가공·처리에 드는 <b>투자비용</b> 요소이고, 분석 결과를 활용해 얻는 <b>비즈니스 효과(Value)</b>는 그 대가로 얻는 편익입니다. 이 둘의 비율(ROI)을 실제로 계산하면 가중치가 wCost='+s.wCost.toFixed(1)+', wValue='+s.wValue.toFixed(1)+'일 때 '+rows.length+'개 과제 중 '+nPass+'개가 임계값 1.0을 넘습니다. 투자비용 가중치를 올리면(데이터가 더 크거나 다양하거나 빠르게 쌓일수록) 더 많은 과제가 임계선 아래로 떨어지고, 효과 가중치를 올리면 반대로 더 많은 과제가 통과합니다 — 우선순위는 고정된 서열이 아니라 두 요소의 실제 비율로 매 순간 재계산됩니다.'); }
+      E.big('우선순위 평가기준 — ROI 관점', '마스터 플랜의 첫 단계는 도출된 분석 과제들의 우선순위를 정하는 것입니다. 빅데이터의 특징인 3V(Volume·Variety·Velocity)는 저장·가공·처리에 드는 <b>투자비용</b> 요소이고, 분석 결과를 활용해 얻는 <b>비즈니스 효과(Value)</b>는 그 대가로 얻는 편익입니다. 이 둘의 비율(ROI, 효과÷비용 — 36장에서 쓴 순편익 net=효과−비용과 다른 값)을 계산하면 가중치가 wCost='+s.wCost.toFixed(1)+', wValue='+s.wValue.toFixed(1)+'일 때 '+rows.length+'개 과제 중 '+nPass+'개가 임계값 1.0을 넘습니다. 투자비용 가중치를 올리면(데이터가 더 크거나 다양하거나 빠르게 쌓일수록) 더 많은 과제가 임계선 아래로 떨어지고, 효과 가중치를 올리면 반대로 더 많은 과제가 통과합니다 — 우선순위는 고정된 서열이 아니라 두 요소의 실제 비율로 매 순간 재계산됩니다.'); }
   },
 
   // ══════════ 2. 시급성·난이도 포트폴리오 — 전략을 바꾸면 순서가 실제로 바뀐다 ══════════
@@ -151,14 +168,18 @@
         ["score = urgency*2 + (6-difficulty)   # 장기 가치 우선"] :
         ["score = (6-difficulty)*2 + urgency   # 빠른 성과 우선"];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'priority_'+(s.strategy?'longterm':'quickwin')+'.py', 0);
-      var sorted=P37.slice().sort(function(a,b){ return scoreFn(b)-scoreFn(a); });
+      var sorted=P37.slice().sort(cmpBy(scoreFn));
+      var ranks=ranksOf(sorted,scoreFn);
+      var qo=quadOrder(scoreFn);
       var ry=codeBot+18;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
       ctx.fillText(s.view===0?'사분면 분류':'실행 순서(1위부터)', W*0.04, ry);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('전략: '+(s.strategy?'장기 가치 우선':'빠른 성과 우선')+' — 화면 탭으로 사분면⇄순서 전환', W*0.04, ry+20);
       var i;
-      for(i=0;i<3;i++){ ctx.font='11px sans-serif'; ctx.fillStyle=WHITE; ctx.fillText((i+1)+'위 '+sorted[i].n+' (score='+scoreFn(sorted[i])+')', W*0.04, ry+44+i*18); }
+      for(i=0;i<3;i++){ var tie=(ranks.filter(function(r){return r===ranks[i];}).length>1); ctx.font='11px sans-serif'; ctx.fillStyle=WHITE; ctx.fillText(ranks[i]+'위'+(tie?'(동점)':'')+' '+sorted[i].n+' (score='+scoreFn(sorted[i])+')', W*0.04, ry+44+i*18); }
+      ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+      wrapText(ctx, '동점이면 시급성이 높은 쪽을 먼저 둡니다. 영역별 평균 점수 순서: '+qo.map(function(o){ return o.q+'('+o.m.toFixed(1)+')'; }).join(' → '), W*0.04, ry+44+3*18+4, W*0.42, 14);
 
       var x0=W*0.49, x1=W*0.965, y0=30, y1=225;
       if(s.view===0){
@@ -188,16 +209,17 @@
           var y=y0+i*rh, bw=(scoreFn(p)/maxS)*(x1-x0-170);
           ctx.fillStyle= i<3?GLD:BLU; ctx.fillRect(x0+160,y+2,bw,rh-6);
           ctx.font='11px sans-serif'; ctx.fillStyle=WHITE; ctx.textAlign='left';
-          ctx.fillText((i+1)+'. '+p.n+' ['+p.q+']', x0, y+rh/2+2);
+          ctx.fillText(ranks[i]+'. '+p.n+' ['+p.q+']', x0, y+rh/2+2);
           ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=DIM;
           ctx.fillText(''+scoreFn(p), x0+160+bw+6, y+rh/2+2);
         });
       }
 
-      var quickTop=P37.slice().sort(function(a,b){return quickScore(b)-quickScore(a);})[0].n;
-      var longTop=P37.slice().sort(function(a,b){return longScore(b)-longScore(a);})[0].n;
+      var qSorted=P37.slice().sort(cmpBy(quickScore)), lSorted=P37.slice().sort(cmpBy(longScore));
+      var qTies=qSorted.filter(function(p){return quickScore(p)===quickScore(qSorted[0]);}), lTies=lSorted.filter(function(p){return longScore(p)===longScore(lSorted[0]);});
+      var quickTop=qSorted[0].n, longTop=lSorted[0].n;
       E.tapHint(W/2, H*0.95, '화면 탭 = 사분면⇄실행순서 전환, 슬라이더 = 전략 목표(순서가 실제로 재계산)', true);
-      E.big('시급성·난이도 포트폴리오', '분석 과제 9개를 시급성·난이도 두 축으로 실제 배치하면 4개 영역이 나옵니다 — 시급하고 쉬운 III영역이 가장 먼저, 시급하지 않고 어려운 II영역이 가장 나중입니다. 그런데 "빠른 성과 우선"과 "장기 가치 우선" 중 어느 전략을 택하느냐에 따라 실행 순서는 실제로 달라집니다. 빠른 성과 우선(난이도에 가중치)으로 정렬하면 1위는 "'+quickTop+'"이지만, 장기 가치 우선(시급성에 가중치)으로 바꾸면 1위가 "'+longTop+'"으로 실제로 바뀝니다 — 난이도가 높아도 전략적으로 시급한 과제가 앞으로 올라옵니다.'); }
+      E.big('시급성·난이도 포트폴리오', '분석 과제 9개(앞 장면 ROI의 과제 8개와는 별개인 설명용 목록이며 일부 이름만 겹칩니다)를 시급성·난이도 두 축으로 배치하면 4개 영역이 나옵니다 — 시급하고 쉬운 III영역이 가장 먼저, 시급하지 않고 어려운 II영역이 가장 나중입니다. 그런데 "빠른 성과 우선"과 "장기 가치 우선" 중 어느 전략을 택하느냐에 따라 실행 순서는 달라집니다(두 점수식은 이 자료가 정한 설명용 식입니다). 빠른 성과 우선(난이도에 가중치)에서는 1위가 "'+quickTop+'"('+(qTies.length>1?'동점':'단독')+')이고, 장기 가치 우선(시급성에 가중치)에서는 '+(lTies.length>1?'동점 '+longScore(lSorted[0])+'점('+lTies.map(function(p){return p.n;}).join('·')+')이 나오고 시급성이 높은 쪽을 앞에 두는 규칙에 따라 1위는 "'+longTop+'"입니다':'1위는 "'+longTop+'"입니다')+' — 난이도가 높아도 시급한 과제가 앞으로 올라옵니다. ROI 장면에서 탈락한 과제(SNS 감성분석)가 여기서 앞 순위에 오를 수 있는 것은 두 장면이 서로 다른 기준(비용 대비 효과 / 시급성·난이도)을 쓰기 때문이며, 실무에서는 두 결과를 함께 참고합니다. 표준 우선순위 매트릭스에서 가장 먼저 추진하는 것은 III사분면이고, 시급성 기준은 III→IV→II, 난이도 기준은 III→I→II 순서입니다. 화면의 빠른 성과 우선(III→IV→I→II)과 장기 가치 우선(III→I→IV→II)은 각각 그 두 순서와 같은 모양이며, 사이에 I 또는 IV가 끼는 점만 다릅니다.'); }
   },
 
   // ══════════ 3. 이행계획 수립 — 우선순위를 단계별 로드맵으로 ══════════
@@ -217,12 +239,12 @@
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
       ctx.fillText(stageNames[s.step], W*0.04, ry);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      if(s.step<3) ctx.fillText('사분면 판정 결과로 실제 배정된 과제', W*0.04, ry+20);
+      if(s.step<3) wrapText(ctx, '사분면 판정 결과로 배정된 과제입니다. 영역→단계 짝짓기는 이 자료의 예시 규칙이며, 같은 단계 안에서는 앞 장면의 빠른 성과 우선 점수 순으로 놓습니다', W*0.04, ry+20, W*0.42, 15);
 
       var x0=W*0.49, x1=W*0.965, y0=32, y1=225;
       if(s.step<3){
         var stage=s.step+1;
-        var items=P37.filter(function(p){return p.stage===stage;});
+        var items=P37.filter(function(p){return p.stage===stage;}).sort(cmpBy(quickScore));
         var rh=(y1-y0)/Math.max(items.length,1);
         items.forEach(function(p,i){
           var y=y0+i*rh;
@@ -235,7 +257,7 @@
       } else {
         var cols=3, cw=(x1-x0)/cols;
         [1,2,3].forEach(function(stage,ci){
-          var items=P37.filter(function(p){return p.stage===stage;});
+          var items=P37.filter(function(p){return p.stage===stage;}).sort(cmpBy(quickScore));
           var x=x0+ci*cw;
           ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.strokeRect(x+4,y0,cw-8,y1-y0);
           ctx.font='11.5px sans-serif'; ctx.fillStyle=ROSE; ctx.textAlign='center';
@@ -245,7 +267,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = Stage1→2→3→요약 순서로 진행(단계 배정은 사분면 결과에서 실제 계산)', true);
-      E.big('이행계획 수립 — 로드맵', '포트폴리오 사분면에서 정한 우선순위를 그대로 로드맵에 옮깁니다. <b>III영역</b>(시급+쉬움) 과제 '+P37.filter(function(p){return p.stage===1;}).length+'개는 Pilot으로 먼저 검증하는 Stage1로, <b>I·IV영역</b> 과제 '+P37.filter(function(p){return p.stage===2;}).length+'개는 유효성이 검증된 뒤 업무에 내재화하는 Stage2로, <b>II영역</b>(비시급+어려움) 과제 '+P37.filter(function(p){return p.stage===3;}).length+'개는 시스템을 고도화하며 확산하는 Stage3로 실제 배정됩니다. 이 배정은 임의로 정한 것이 아니라, 앞 장면에서 계산한 사분면 결과를 그대로 규칙에 넣어 나온 결과입니다 — 우선순위 평가와 로드맵 수립이 하나로 이어지는 것이 마스터 플랜의 핵심입니다.'); }
+      E.big('이행계획 수립 — 로드맵', '포트폴리오 사분면에서 정한 우선순위를 그대로 로드맵에 옮깁니다. <b>III영역</b>(시급+쉬움) 과제 '+P37.filter(function(p){return p.stage===1;}).length+'개는 Pilot으로 먼저 검증하는 Stage1로, <b>I·IV영역</b> 과제 '+P37.filter(function(p){return p.stage===2;}).length+'개는 유효성이 검증된 뒤 업무에 내재화하는 Stage2로, <b>II영역</b>(비시급+어려움) 과제 '+P37.filter(function(p){return p.stage===3;}).length+'개는 시스템을 고도화하며 확산하는 Stage3로 실제 배정됩니다. 이 배정은 앞 장면에서 계산한 사분면 결과를 이 자료의 예시 규칙(III→Stage1, I·IV→Stage2, II→Stage3)에 그대로 넣어 나온 결과이고, 같은 단계 안의 순서는 앞 장면의 빠른 성과 우선 점수 순입니다 — 우선순위 평가와 로드맵 수립이 하나로 이어지는 것이 마스터 플랜의 핵심입니다.'); }
   },
 
   // ══════════ 4. 분석 준비도·성숙도 진단 — 점수를 바꾸면 유형이 실제로 바뀐다 ══════════
@@ -279,6 +301,9 @@
       ctx.fillText('→ 진단 유형 = '+type, W*0.04, ry+22);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
       READY_NAMES.forEach(function(n,i){ ctx.fillText(n+' '+readyAdj[i].toFixed(0), W*0.04+(i%3)*70, ry+42+Math.floor(i/3)*15); });
+      var matStage = matAvg<25?'도입':(matAvg<50?'활용':(matAvg<75?'확산':'최적화'));
+      MAT_NAMES.forEach(function(n,i){ ctx.fillText('성숙도·'+n+' '+matAdj[i].toFixed(0), W*0.04+i*100, ry+42+2*15+4); });
+      wrapText(ctx, '성숙도 평균 '+matAvg.toFixed(1)+'점은 25점 간격으로 나눈 설명용 단계표에서 「'+matStage+'」 단계입니다. 높음·낮음의 경계 50도 설명용 값입니다', W*0.04, ry+42+3*15+8, W*0.42, 14);
 
       var x0=W*0.49, x1=W*0.965, y0=34, y1=222, midx=(x0+x1)/2, midy=(y0+y1)/2;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.strokeRect(x0,y0,x1-x0,y1-y0);
@@ -293,7 +318,7 @@
       ctx.fillStyle=GLD; ctx.beginPath(); ctx.arc(px,py,7,0,7); ctx.fill(); ctx.strokeStyle=TXT; ctx.lineWidth=1.3; ctx.stroke();
 
       E.tapHint(W/2, H*0.95, '슬라이더로 6개 준비도·3개 성숙도 항목을 함께 조정해 유형이 실제로 바뀌는 것을 보세요', true);
-      E.big('분석 준비도·성숙도 진단', '거버넌스 체계(조직·프로세스·시스템·데이터·교육)가 잘 작동하는지는 <b>준비도</b>(분석업무·인력및조직·분석기법·분석데이터·분석문화·IT인프라 6영역)와 <b>성숙도</b>(비즈니스·조직역량·IT 3부문, 도입→활용→확산→최적화 단계)를 함께 진단해야 알 수 있습니다. 지금 6개 항목의 평균은 '+readyAvg.toFixed(1)+', 3개 항목의 평균은 '+matAvg.toFixed(1)+'로, 두 값을 50을 기준으로 실제 판정하면 <b>'+type+'</b>에 해당합니다. 슬라이더로 점수를 올리거나 내리면 평균과 유형이 그 자리에서 실제로 재계산됩니다 — 예컨대 준비도만 크게 올리면 정착형에서 확산형으로, 성숙도만 내리면 확산형에서 도입형으로 넘어갑니다. 네 유형 모두 진단으로 끝나는 것이 아니라 각각 다른 개선 처방(사전준비/정착/도입/확산)으로 이어집니다.'); }
+      E.big('분석 준비도·성숙도 진단', '거버넌스 체계(조직·프로세스·시스템·데이터·교육)가 잘 작동하는지는 <b>준비도</b>(분석업무·인력및조직·분석기법·분석데이터·분석문화·IT인프라 6영역)와 <b>성숙도</b>(비즈니스·조직역량·IT 3부문, 도입→활용→확산→최적화 단계)를 함께 진단해야 알 수 있습니다. 이 화면은 성숙도 평균을 25점 간격의 설명용 구간으로 네 단계에 대응시켜 보이고, 3부문 점수는 왼쪽에 함께 표시합니다. 지금 6개 항목의 평균은 '+readyAvg.toFixed(1)+', 3개 항목의 평균은 '+matAvg.toFixed(1)+'로, 두 값을 50(설명용 경계)을 기준으로 판정하면 <b>'+type+'</b>에 해당합니다. 슬라이더로 점수를 올리거나 내리면 평균과 유형이 그 자리에서 실제로 재계산됩니다 — 예컨대 준비도만 크게 올리면 정착형에서 확산형으로, 성숙도만 내리면 확산형에서 도입형으로 넘어갑니다. 네 유형 모두 진단으로 끝나는 것이 아니라 각각 다른 개선 처방(사전준비/정착/도입/확산)으로 이어집니다.'); }
   },
 
   // ══════════ 5. 분석 조직구조 3유형 — 같은 요청을 실제로 흘려본다 ══════════
@@ -315,7 +340,7 @@
       if(s.step<3){
         var o=ORG_TYPES[s.step];
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('요청 접수부터 결과 반영까지 '+o.hops+'단계를 실제로 통과', W*0.04, ry+20);
+        wrapText(ctx, '요청 접수부터 결과 반영까지 '+o.hops+'단계를 통과합니다. 단계별 소요일은 구조의 특징(우선순위 조정·이원화·중복 확인)을 보이려고 정한 설명용 가정값입니다', W*0.04, ry+20, W*0.42, 15);
         var n=o.stations.length, cw=(x1-x0)/n;
         var maxD=Math.max.apply(null,o.stations.map(function(st){return st.d;}));
         o.stations.forEach(function(st,i){
@@ -348,7 +373,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 집중형→기능형→분산형→비교 순서로, 같은 요청이 실제로 통과하는 단계를 봅니다', true);
-      E.big('분석 조직구조 3유형', '같은 분석 요청을 세 조직구조에 실제로 흘려보내면 결과가 다릅니다. <b>집중형</b>은 전담조직이 전사 우선순위를 조정하지만 현업과 이원화될 위험이 있어 총 '+ORG_TYPES[0].total+'일(병목: '+ORG_TYPES[0].bnName+' '+ORG_TYPES[0].bottleneck+'일)이 걸립니다. <b>기능형</b>은 부서 내에서 바로 처리해 단계는 '+ORG_TYPES[1].hops+'개뿐이지만 중복분석 확인이 붙어 '+ORG_TYPES[1].total+'일, <b>분산형</b>은 현업에 배치된 인력이 전사 우선순위까지 반영하면서도 지연 없이 '+ORG_TYPES[2].total+'일로 가장 빠릅니다. 이 계산은 각 구조의 단계 수·소요일을 실제로 더한 결과이지, 어느 구조가 더 좋다고 미리 정해둔 것이 아닙니다 — 실제로는 데이터 표준화(용어·코드·메타데이터 정비)와 분석 교육까지 갖춰야 어떤 조직구조든 제 속도를 낼 수 있습니다.'); }
+      E.big('분석 조직구조 3유형', '같은 분석 요청을 세 조직구조에 실제로 흘려보내면 결과가 다릅니다. <b>집중형</b>은 전담조직이 전사 우선순위를 조정하지만 현업과 이원화될 위험이 있어 총 '+ORG_TYPES[0].total+'일(병목: '+ORG_TYPES[0].bnName+' '+ORG_TYPES[0].bottleneck+'일)이 걸립니다. <b>기능형</b>은 부서 내에서 바로 처리해 단계는 '+ORG_TYPES[1].hops+'개뿐이지만 중복분석 확인이 붙어 '+ORG_TYPES[1].total+'일, <b>분산형</b>은 현업에 배치된 인력이 전사 우선순위까지 반영하면서도 지연 없이 '+ORG_TYPES[2].total+'일로 가장 빠릅니다. 이 일수는 설명용으로 가정한 단계별 소요일을 더한 값이므로 분산형이 항상 가장 빠르다는 일반 결론이 아니며, 구조마다 어떤 장단점(전사 우선순위·이원화 위험·중복 분석)이 생기는지를 보이는 예입니다 — 실제로는 데이터 표준화(용어·코드·메타데이터 정비)와 분석 교육까지 갖춰야 어떤 조직구조든 제 속도를 낼 수 있습니다.'); }
   }
 
   ];

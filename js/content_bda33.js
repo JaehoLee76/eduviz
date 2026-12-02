@@ -83,7 +83,11 @@
   var R_RAW33 = pearson(ICE33,DRW33);
   var R_IT33 = pearson(ICE33,TEMP33);
   var R_DT33 = pearson(DRW33,TEMP33);
-  var R_PARTIAL33 = (R_RAW33 - R_IT33*R_DT33) / Math.sqrt((1-R_IT33*R_IT33)*(1-R_DT33*R_DT33));
+  function partial33(x,y,z){ var rxy=pearson(x,y), rxz=pearson(x,z), ryz=pearson(y,z); return (rxy-rxz*ryz)/Math.sqrt((1-rxz*rxz)*(1-ryz*ryz)); }
+  var R_PARTIAL33 = partial33(ICE33,DRW33,TEMP33);
+  // 민감도: 익사 건수 한 달 값을 1건만 바꿔도 부분상관이 얼마나 움직이는가(기온과 아이스크림이 거의 1.0이라 분모가 매우 작다)
+  var PART_MIN33=9, PART_MAX33=-9;
+  DRW33.forEach(function(v,k){ var d2=DRW33.slice(); d2[k]=v+1; var p=partial33(ICE33,d2,TEMP33); if(p<PART_MIN33)PART_MIN33=p; if(p>PART_MAX33)PART_MAX33=p; });
 
   // ══════════ 33.4: 재사용 가치 + 위기요인 3가지 ══════════
   var REUSE33=[
@@ -93,6 +97,7 @@
   ];
   var BUILD_COST_SHARED33=10; // 공유 시스템 1회 구축 가정 비용
   var ADAPT_COST33=1;         // 추가 용도마다 드는 적용 비용 가정
+  var BREAK33=(function(){ for(var n=1;n<=REUSE33.length;n++){ var sh=BUILD_COST_SHARED33+(n-1)*ADAPT_COST33, so=REUSE33.slice(0,n).reduce(function(a,u){return a+u.cost;},0); if(sh<so) return n; } return 0; })();
   var RISK33=[
     {risk:'사생활 침해', control:'동의(opt-in)에서 결과 기반 책임으로'},
     {risk:'책임 원칙 훼손', control:'행동 결과에 기반한 책임 원칙 강화'},
@@ -101,15 +106,6 @@
 
   // ══════════ 33.5: 데이터 사이언스의 구성 + 하드/소프트 스킬 ══════════
   var VC33 = [ {name:'분석 기술', x:0, y:-38, r:78, col:BLU}, {name:'IT', x:-68, y:38, r:78, col:GRN}, {name:'비즈니스 컨설팅', x:68, y:38, r:78, col:GLD} ];
-  function insideAll(px,py){
-    for(var i=0;i<VC33.length;i++){ var c=VC33[i], dx=px-c.x, dy=py-c.y; if(dx*dx+dy*dy>c.r*c.r) return false; }
-    return true;
-  }
-  var TRIPLE_AREA33=(function(){
-    var step=2, cnt=0;
-    for(var x=-150;x<=150;x+=step){ for(var y=-150;y<=150;y+=step){ if(insideAll(x,y)) cnt++; } }
-    return cnt*step*step; // px^2 단위(그리드 적분, 결정적)
-  })();
   var HARD33=['수학·통계 지식','머신러닝 기법 이해','프로그래밍(파이썬 등)','데이터 처리 기술'];
   var SOFT33=['통찰력 있는 분석','설득력 있는 전달','협력과 소통','호기심 어린 질문'];
 
@@ -137,7 +133,7 @@
       var codeBot = codePanel(E, W*0.04, 12, W*0.42, code, 'threeV_load.py', [0,1,2]);
       var ry=codeBot+18;
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
-      wrapText(ctx, '아래 세 계산은 이 모형이 정한 가정(저장장치 1대='+DISK_UNIT_GB+'GB, 레코드 1건='+REC_SIZE_KB+'KB) 위에서 실제로 돌린 결과입니다', W*0.04, ry, W*0.42, 15);
+      wrapText(ctx, '아래 세 계산은 이 모형이 정한 가정(저장장치 1대='+DISK_UNIT_GB+'GB, 레코드 1건='+REC_SIZE_KB+'KB) 위에서 돌린 결과입니다. 세 막대는 단위가 달라 서로 비교하는 값이 아니라, 각 축이 커질 때 부하가 어떤 모양으로 늘어나는지 보는 것입니다(대수·MB/s 는 비례, 규칙 수는 형식 쌍 수만큼)', W*0.04, ry, W*0.42, 15);
 
       var rx0=W*0.49, rx1=W*0.965, rTop=30;
       var rows=[
@@ -178,11 +174,12 @@
       var err = Math.abs(sampMean-POP_MEAN33);
       var captured = RARE_IDX33.filter(function(i){ return idxSet[i]; }).length;
       var code=[
-        {t:'sample = df.sample(n='+s.n+', random_state=0)', hl:'.sample'},
-        {t:'sample.mean(), abs(sample.mean() - population.mean())', hl:'.mean()'},
+        {t:'sample = pop.iloc[order[:'+s.n+']]', hl:'.iloc'},
+        {t:'# order = 미리 한 번 섞어 고정한 번호 순서', dim:true},
+        {t:'sample.mean(), abs(sample.mean() - pop.mean())', hl:'.mean()'},
         {t:'rare_found = len(set(sample.index) & set(rare_idx))', hl:'rare_found'}
       ];
-      var codeBot = codePanel(E, W*0.04, 12, W*0.42, code, 'sample_vs_census.py', [0,1,2]);
+      var codeBot = codePanel(E, W*0.04, 12, W*0.42, code, 'sample_vs_census.py', [0,2,3]);
       var ry=codeBot+18;
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
       ctx.fillStyle=BLU; ctx.fillText('표본평균(n='+s.n+') = '+sampMean.toFixed(2)+'만원', W*0.04, ry);
@@ -191,7 +188,7 @@
       ctx.fillStyle=(captured===3)?GRN:RED;
       ctx.fillText('희귀 고매출 매장 포착 = '+captured+'/3', W*0.04, ry+60);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      wrapText(ctx, 'n을 200(전수)까지 올리면 오차는 0, 포착은 3/3이 됩니다 — 표본은 매번 "운"이 섞입니다', W*0.04, ry+82, W*0.42, 15);
+      wrapText(ctx, 'n=200 은 모집단 전체라 오차 0·포착 3/3 은 당연한 값입니다. 알아 둘 것은 n<200 에서 어떤 점이 걸리느냐에 운이 섞인다는 점입니다', W*0.04, ry+82, W*0.42, 15);
 
       var rx0=W*0.49, rx1=W*0.965, rTop=26, rBot=210;
       var px0=rx0+10, px1=rx1-10;
@@ -216,7 +213,7 @@
       ctx.fillText('점 하나 = 매장 1곳의 하루 매출(만원). 파랑=표본에 포함, 금색=포착된 희귀 고매출', rx0, rTop-8);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 표본 크기 n을 바꿔 오차·희귀패턴 포착이 실제로 달라지는 것을 보세요', true);
-      E.big('표본조사에서 전수조사로', '매장 200곳의 하루 매출을 모집단으로 놓고, 표본 크기 n을 슬라이더로 바꿔 가며 실제로 뽑아 봅니다. n='+s.n+'일 때 표본평균은 '+sampMean.toFixed(2)+'만원으로 전수평균 '+POP_MEAN33.toFixed(2)+'만원과 '+err.toFixed(2)+'만원 차이가 나고, 일부러 섞어 둔 희귀 고매출 매장 3곳 중 '+captured+'곳만 표본에 걸렸습니다. 기존에는 데이터 수집·처리 비용 때문에 <b>표본조사</b>에 의존했지만, 빅데이터 시대에는 그 제약이 사라지며 <b>전수조사</b>가 가능해졌습니다 — n을 200까지 올려 보면 오차는 정확히 0이 되고 희귀 매장도 3/3 모두 포착됩니다. 표본은 정유 배관의 부식 패턴이나 카드사의 불법거래 패턴처럼 <b>드물지만 중요한 패턴</b>을 통째로 놓칠 수 있는데, 이것이 "질보다 양"이 중요해지는 이유이기도 합니다 — 데이터가 충분히 많아지면 소수의 오류나 예외가 전체 판단에 주는 영향은 줄어들고, 반대로 드문 진짜 패턴은 양이 많아야 비로소 눈에 띕니다. 또한 표본은 애초에 정한 질문에 맞춰 수집하므로(<b>사전처리</b>) 질문이 바뀌면 다시 모아야 하지만, 전수 데이터를 일단 모아 두면(<b>사후처리</b>) 나중에 질문이 바뀌어도 같은 데이터를 다시 가공해 답할 수 있습니다.'); }
+      E.big('표본조사에서 전수조사로', '매장 200곳의 하루 매출을 모집단으로 놓고, 표본 크기 n을 슬라이더로 바꿔 가며 실제로 뽑아 봅니다. n='+s.n+'일 때 표본평균은 '+sampMean.toFixed(2)+'만원으로 전수평균 '+POP_MEAN33.toFixed(2)+'만원과 '+err.toFixed(2)+'만원 차이가 나고, 일부러 섞어 둔 희귀 고매출 매장 3곳 중 '+captured+'곳만 표본에 걸렸습니다. 기존에는 데이터 수집·처리 비용 때문에 <b>표본조사</b>에 의존했지만, 빅데이터 시대에는 그 제약이 사라지며 <b>전수조사</b>가 가능해졌습니다 — n을 200까지 올리면 표본이 곧 모집단 전체이므로 오차 0·포착 3/3 은 당연합니다. 표본이 작을 때 일반적인 표본오차는 n 의 제곱근에 반비례해 줄 뿐 0 이 되지 않고, 희귀 사건은 미리 알고 층화추출로 보강하지 않으면 걸리는 것이 운에 달립니다 — 전수 데이터는 어떤 질문이 나중에 생겨도 다시 쓸 수 있다는 점이 가치입니다. 표본은 정유 배관의 부식 패턴이나 카드사의 불법거래 패턴처럼 <b>드물지만 중요한 패턴</b>을 통째로 놓칠 수 있는데, 이것이 "질보다 양"이 중요해지는 이유이기도 합니다 — 데이터가 충분히 많아지면 소수의 오류나 예외가 전체 판단에 주는 영향은 줄어들고, 반대로 드문 진짜 패턴은 양이 많아야 비로소 눈에 띕니다. 또한 표본은 애초에 정한 질문에 맞춰 수집하므로(<b>사전처리</b>) 질문이 바뀌면 다시 모아야 하지만, 전수 데이터를 일단 모아 두면(<b>사후처리</b>) 나중에 질문이 바뀌어도 같은 데이터를 다시 가공해 답할 수 있습니다.'); }
   },
 
   // ══════════ 3. 인과관계보다 상관관계 — 그리고 숨은 변수 ══════════
@@ -235,18 +232,18 @@
       if(s.step===0){
         ctx.fillStyle=RED; ctx.fillText('아이스크림 판매 ↔ 익사 사고, 상관계수 = '+R_RAW33.toFixed(3), W*0.04, ry);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        wrapText(ctx, '12개월 실측 상관이 매우 높습니다 — 아이스크림이 익사를 일으킨다고 봐야 할까요?', W*0.04, ry+22, W*0.42, 15);
+        wrapText(ctx, '이 12개월 값은 기온에 맞춰 만든 설명용 가상 자료입니다(실제 통계가 아닙니다). 상관이 매우 높은데 — 아이스크림이 익사를 일으킨다고 봐야 할까요?', W*0.04, ry+22, W*0.42, 15);
       } else if(s.step===1){
         ctx.fillStyle=GLD; ctx.fillText('숨은 변수: 월평균 기온', W*0.04, ry);
-        ctx.fillStyle=BLU; ctx.fillText('기온↔아이스크림 = '+R_IT33.toFixed(3), W*0.04, ry+20);
-        ctx.fillStyle=PUR; ctx.fillText('기온↔익사사고 = '+R_DT33.toFixed(3), W*0.04, ry+40);
+        ctx.fillStyle=BLU; ctx.fillText('기온↔아이스크림 = '+R_IT33.toFixed(5), W*0.04, ry+20);
+        ctx.fillStyle=PUR; ctx.fillText('기온↔익사사고 = '+R_DT33.toFixed(4), W*0.04, ry+40);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
         wrapText(ctx, '둘 다 더운 달에 함께 오릅니다 — 공통 원인이 있을 수 있습니다', W*0.04, ry+62, W*0.42, 15);
       } else {
         ctx.fillStyle=RED; ctx.fillText('원래 상관 r = '+R_RAW33.toFixed(3), W*0.04, ry);
         ctx.fillStyle=GRN; ctx.fillText('기온을 통제한 부분상관 = '+R_PARTIAL33.toFixed(3), W*0.04, ry+20);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        wrapText(ctx, '기온이라는 공통 원인을 실제로 걷어내면 상관이 크게 줄어듭니다 — 인과가 아니라 교란이었습니다', W*0.04, ry+42, W*0.42, 15);
+        wrapText(ctx, '기온을 걷어내면 상관이 0 가까이로 줄어듭니다 — 인과가 아니라 교란이었습니다. 다만 기온과 아이스크림 상관이 거의 1 이라 분모가 아주 작아, 익사 건수 한 달 값을 1건만 바꿔도 부분상관이 '+PART_MIN33.toFixed(2)+'~'+PART_MAX33.toFixed(2)+' 사이에서 움직입니다. −0.12 의 부호는 읽지 말고 \'0 근처\'로만 읽으세요', W*0.04, ry+42, W*0.42, 15);
       }
 
       var rx0=W*0.49, rx1=W*0.965, rTop=30, rMid=140, rBot=224;
@@ -290,7 +287,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 원래 상관 → 숨은 변수(기온) → 기온을 통제한 부분상관', true);
-      E.big('인과관계보다 상관관계 — 그리고 숨은 변수', '12개월치 아이스크림 판매량과 익사 사고 건수를 실제로 상관계수를 계산해 보면 r='+R_RAW33.toFixed(3)+'로 매우 높게 나옵니다. 빅데이터 시대는 <b>인과관계보다 상관관계</b>를 앞세웁니다 — 왜 그런지 몰라도 상관만 확실하면 실무적으로 충분한 경우가 많기 때문입니다(독감 확산을 예측하는 45개 검색어 사례처럼). 하지만 이 숫자를 "아이스크림이 익사를 부른다"고 읽으면 틀립니다. 월평균 기온이라는 <b>숨은 변수(교란 변수)</b>가 둘 다에 영향을 주기 때문입니다 — 기온과 아이스크림의 상관은 '+R_IT33.toFixed(3)+', 기온과 익사사고의 상관은 '+R_DT33.toFixed(3)+'로 둘 다 기온과 강하게 얽혀 있습니다. 기온을 실제로 통제한 <b>부분상관</b>을 계산하면 '+R_PARTIAL33.toFixed(3)+'로 크게 줄어듭니다 — 두 변수가 함께 움직인 것은 서로가 서로의 원인이어서가 아니라 더운 날씨라는 공통 원인 때문이었습니다. 이론의 종말이라는 말처럼 인과관계가 완전히 불필요해진 것은 아닙니다 — 상관관계로 빠르게 행동하되, 중요한 결정 앞에서는 이렇게 숨은 변수를 의심하고 걷어내 보는 습관이 필요합니다.'); }
+      E.big('인과관계보다 상관관계 — 그리고 숨은 변수', '기온에 맞춰 만든 가상의 12개월치 아이스크림 판매량과 익사 사고 건수(설명용 자료이며 실제 통계가 아닙니다)로 상관계수를 계산해 보면 r='+R_RAW33.toFixed(3)+'로 매우 높게 나옵니다. 빅데이터 시대는 <b>인과관계보다 상관관계</b>를 앞세웁니다 — 왜 그런지 몰라도 상관만 확실하면 실무적으로 충분한 경우가 많기 때문입니다(독감 확산을 예측하는 45개 검색어 사례처럼). 하지만 이 숫자를 "아이스크림이 익사를 부른다"고 읽으면 틀립니다. 월평균 기온이라는 <b>숨은 변수(교란 변수)</b>가 둘 다에 영향을 주기 때문입니다 — 기온과 아이스크림의 상관은 '+R_IT33.toFixed(5)+', 기온과 익사사고의 상관은 '+R_DT33.toFixed(4)+'로 둘 다 기온과 강하게 얽혀 있습니다. 기온을 실제로 통제한 <b>부분상관</b>을 계산하면 '+R_PARTIAL33.toFixed(3)+'로 0 가까이 줄어듭니다(기온과 아이스크림의 상관이 거의 1 이라 분모가 작아, 익사 건수 한 값을 1건만 바꿔도 '+PART_MIN33.toFixed(2)+'~'+PART_MAX33.toFixed(2)+' 사이에서 움직이므로 부호는 의미 없이 \'0 근처\'로만 읽습니다) — 두 변수가 함께 움직인 것은 서로가 서로의 원인이어서가 아니라 더운 날씨라는 공통 원인 때문이었습니다. 이론의 종말이라는 말처럼 인과관계가 완전히 불필요해진 것은 아닙니다 — 상관관계로 빠르게 행동하되, 중요한 결정 앞에서는 이렇게 숨은 변수를 의심하고 걷어내 보는 습관이 필요합니다.'); }
   },
 
   // ══════════ 4. 가치는 어떻게 커지고, 무엇이 위험한가 ══════════
@@ -322,7 +319,7 @@
           ctx.fillStyle=GRN; ctx.fillText('공유 재사용으로 아낀 비용 = '+(soloCost-sharedCost), W*0.04, ry+60);
         }
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        wrapText(ctx, 'CCTV 영상 하나를 여러 목적에 재사용할 때마다 효용이 실제로 더해집니다', W*0.04, ry+(s.step===2?82:62), W*0.42, 15);
+        wrapText(ctx, 'CCTV 영상 하나를 용도마다 재사용하면 효용이 더해집니다(효용 10·7·5, 공유 구축 10+추가 용도당 1, 별도 구축 용도당 6은 모두 설명용 가정). '+(BREAK33?'공유가 별도보다 싸지는 때는 용도 '+BREAK33+'개부터입니다(1개일 때는 공유가 오히려 비쌉니다).':''), W*0.04, ry+(s.step===2?82:62), W*0.42, 15);
       } else {
         ctx.fillStyle=TXT; ctx.fillText('위기 요인 3가지 ↔ 통제 방안 3가지', W*0.04, ry);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
@@ -368,7 +365,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 재사용 용도를 하나씩 추가 → 위기요인과 통제방안 짝짓기', true);
-      E.big('가치는 어떻게 커지고, 무엇이 위험한가', '빅데이터의 가치 산정이 어려운 첫째 이유는 <b>재사용·재조합</b>입니다 — 전기차 배터리 데이터가 충전 시간 안내(1차 목적)뿐 아니라 충전소 입지 선정(2차 목적)에도 쓰이듯, CCTV 데이터도 방범뿐 아니라 고객 동선 분석·재고 확인에 함께 쓰일 수 있습니다. 이 모형의 가정값으로 실제로 더해 보면, 용도 하나만 구축할 때 효용은 최대 10이지만 세 용도를 공유 재사용하면 누적 효용 '+REUSE33.reduce(function(a,u){return a+u.util;},0)+'을 얻으면서도, 각 용도를 따로 구축하는 비용 '+REUSE33.reduce(function(a,u){return a+u.cost;},0)+'보다 공유 구축 비용('+ (BUILD_COST_SHARED33+2*ADAPT_COST33) +')이 더 적게 듭니다 — 재사용이 비용은 줄이고 가치는 불리는 이유입니다. 하지만 이런 자유로운 재사용은 어두운 면도 만듭니다. 빅데이터 시대의 위기 요인 셋 — <b>사생활 침해</b>(본래 목적 밖 2차·3차 활용), <b>책임 원칙 훼손</b>(예측만으로 처벌하는 사전 판단의 위험), <b>데이터 오용</b> — 에는 각각 대응하는 통제 방안이 있습니다: 매번 동의를 구하기 어려운 현실을 인정하고 <b>결과에 대한 책임</b>으로 무게중심을 옮기며, 데이터를 다루는 <b>알고리즘 자체에 접근권</b>을 주어 오용을 검증할 수 있게 하는 것입니다.'); }
+      E.big('가치는 어떻게 커지고, 무엇이 위험한가', '빅데이터의 가치 산정이 어려운 첫째 이유는 <b>재사용·재조합</b>입니다 — 전기차 배터리 데이터가 충전 시간 안내(1차 목적)뿐 아니라 충전소 입지 선정(2차 목적)에도 쓰이듯, CCTV 데이터도 방범뿐 아니라 고객 동선 분석·재고 확인에 함께 쓰일 수 있습니다. 가치 산정이 어려운 까닭은 앞으로 생길 용도의 효용을 미리 알 수 없다는 데 있습니다. 이 화면은 그 어려움을 푸는 것이 아니라, 가정값(효용 10·7·5, 공유 구축 10+추가 용도당 1, 별도 구축 용도당 6)으로 용도가 늘 때 효용·비용이 어떻게 쌓이는지 보이는 모형입니다. 용도가 1개일 때는 공유(10)가 별도(6)보다 비싸고, '+BREAK33+'개부터 공유가 더 쌉니다. 세 용도를 공유 재사용하면 누적 효용 '+REUSE33.reduce(function(a,u){return a+u.util;},0)+'을 얻으면서도, 각 용도를 따로 구축하는 비용 '+REUSE33.reduce(function(a,u){return a+u.cost;},0)+'보다 공유 구축 비용('+ (BUILD_COST_SHARED33+2*ADAPT_COST33) +')이 더 적게 듭니다 — 재사용이 비용은 줄이고 가치는 불리는 이유입니다. 하지만 이런 자유로운 재사용은 어두운 면도 만듭니다. 빅데이터 시대의 위기 요인 셋 — <b>사생활 침해</b>(본래 목적 밖 2차·3차 활용), <b>책임 원칙 훼손</b>(예측만으로 처벌하는 사전 판단의 위험), <b>데이터 오용</b> — 에는 각각 대응하는 통제 방안이 있습니다: 매번 동의를 구하기 어려운 현실을 인정하고 <b>결과에 대한 책임</b>으로 무게중심을 옮기며, 데이터를 다루는 <b>알고리즘 자체에 접근권</b>을 주어 오용을 검증할 수 있게 하는 것입니다.'); }
   },
 
   // ══════════ 5. 데이터 사이언스 — 기술과 사람이 만나는 곳 ══════════
@@ -377,22 +374,22 @@
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*60,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var codes=[
-        [ {t:'inside = lambda p: all(dist(p,c)<=c.r for c in circles)', hl:'inside'}, {t:'area = sum(inside(p) for p in grid) * cell_area', hl:'area'} ],
-        [ {t:'hard = ["수학·통계","머신러닝","프로그래밍","데이터처리"]', hl:'hard'}, {t:'soft = ["통찰력","전달력","협력","호기심"]', hl:'soft'}, {t:'len(hard), len(soft)  # 절반씩', hl:'len'} ],
+        [ {t:'domains = {"IT", "분석 기술", "비즈니스 컨설팅"}', hl:'domains'}, {t:'len(domains)  # 세 영역이 모두 겹친 자리가 데이터 사이언스', hl:'len'} ],
+        [ {t:'hard = ["수학·통계","머신러닝","프로그래밍","데이터처리"]', hl:'hard'}, {t:'soft = ["통찰력","전달력","협력","호기심"]', hl:'soft'}, {t:'len(hard), len(soft)  # 이 예시는 4:4', hl:'len'} ],
         [ {t:'roles = ["데이터 사이언티스트", "알고리즈미스트"]', hl:'roles'}, {t:'# 가치를 찾는 사람 · 그 위험을 감시하는 사람', dim:true} ]
       ];
       var codeBot = codePanel(E, W*0.04, 12, W*0.42, codes[s.step], ['venn_area.py','hard_soft.py','future_roles.py'][s.step], s.step===0?[0,1]:(s.step===1?2:null));
       var ry=codeBot+18;
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
       if(s.step===0){
-        ctx.fillStyle=GLD; ctx.fillText('세 영역이 모두 겹치는 넓이(격자 적분) = '+TRIPLE_AREA33+'px²', W*0.04, ry);
+        ctx.fillStyle=GLD; ctx.fillText('겹쳐야 하는 영역 = '+VC33.length+'개', W*0.04, ry);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        wrapText(ctx, '데이터 사이언스는 분석기술·IT·비즈니스 컨설팅, 세 영역이 겹치는 자리입니다', W*0.04, ry+22, W*0.42, 15);
+        wrapText(ctx, '데이터 사이언스는 분석기술·IT·비즈니스 컨설팅, 세 영역이 겹치는 자리(가운데 밝은 부분)입니다. 원의 크기·위치는 그림용이며 수치를 뜻하지 않습니다', W*0.04, ry+22, W*0.42, 15);
       } else if(s.step===1){
         ctx.fillStyle=BLU; ctx.fillText('하드 스킬 '+HARD33.length+'개', W*0.04, ry);
         ctx.fillStyle=ROSE; ctx.fillText('소프트 스킬 '+SOFT33.length+'개', W*0.04, ry+20);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        wrapText(ctx, '정확히 절반씩 — 하드 스킬은 능력의 절반에 불과합니다', W*0.04, ry+42, W*0.42, 15);
+        wrapText(ctx, '이 화면이 정리한 능력 8개를 4:4 로 나눈 예시입니다. 절반이라는 숫자가 법칙은 아니고, 하드 스킬만으로는 부족하다는 뜻입니다', W*0.04, ry+42, W*0.42, 15);
       } else {
         ctx.fillStyle=TXT; ctx.fillText('미래: 모든 것의 데이터화', W*0.04, ry);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
@@ -408,6 +405,10 @@
           ctx.strokeStyle=c.col; ctx.lineWidth=1.6;
           ctx.beginPath(); ctx.arc(cx+c.x, cy+c.y, c.r, 0, 7); ctx.stroke();
         });
+        ctx.save(); ctx.beginPath(); ctx.arc(cx+VC33[0].x, cy+VC33[0].y, VC33[0].r, 0, 7); ctx.clip();
+        ctx.beginPath(); ctx.arc(cx+VC33[1].x, cy+VC33[1].y, VC33[1].r, 0, 7); ctx.clip();
+        ctx.beginPath(); ctx.arc(cx+VC33[2].x, cy+VC33[2].y, VC33[2].r, 0, 7); ctx.clip();
+        ctx.fillStyle='rgba(255,255,255,0.28)'; ctx.fillRect(cx-160, cy-160, 320, 320); ctx.restore();
         ctx.font='11.5px sans-serif'; ctx.textAlign='center';
         ctx.fillStyle=BLU; ctx.fillText('분석 기술', cx+VC33[0].x, cy+VC33[0].y-VC33[0].r+16);
         ctx.fillStyle=GRN; ctx.fillText('IT', cx+VC33[1].x-30, cy+VC33[1].y+8);
@@ -446,7 +447,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 세 영역의 교집합 → 하드·소프트 스킬 → 미래의 두 역할', true);
-      E.big('데이터 사이언스 — 기술과 사람이 만나는 곳', '데이터 사이언스는 데이터 처리와 관련된 <b>IT 영역</b>, 수학·머신러닝 같은 <b>분석 영역</b>, 그리고 커뮤니케이션·프레젠테이션 같은 <b>비즈니스 컨설팅 영역</b>이 겹치는 자리입니다 — 세 원을 실제 좌표로 그리고 격자로 셈해 보면 세 영역이 함께 겹치는 부분의 넓이가 '+TRIPLE_AREA33+'px²로 계산됩니다(전체 대비 일부러 좁게 설계했습니다 — "모두를 다 잘하는 사람"은 원래 드뭅니다). 데이터 사이언티스트에게 필요한 능력을 세어 보면 통계·머신러닝·프로그래밍 같은 <b>하드 스킬</b> '+HARD33.length+'개와, 통찰력 있는 분석·설득력 있는 전달·협력 같은 <b>소프트 스킬</b> '+SOFT33.length+'개로 정확히 절반씩입니다 — 하드 스킬은 훌륭한 데이터 사이언티스트가 갖춰야 할 능력의 절반에 불과하며, 나머지 절반이 소프트 스킬이라는 뜻입니다. 미래에는 <b>모든 것의 데이터화</b>가 진행되며 데이터에서 가치를 찾는 <b>데이터 사이언티스트</b>와, 그 힘이 부당한 피해로 이어지지 않도록 감시하는 <b>알고리즈미스트</b>라는 두 역할이 함께 중요해질 것으로 전망됩니다 — 가치를 만드는 사람과 그 가치의 위험을 통제하는 사람이 짝을 이루는 구조입니다.'); }
+      E.big('데이터 사이언스 — 기술과 사람이 만나는 곳', '데이터 사이언스는 데이터 처리와 관련된 <b>IT 영역</b>, 수학·머신러닝 같은 <b>분석 영역</b>, 그리고 커뮤니케이션·프레젠테이션 같은 <b>비즈니스 컨설팅 영역</b>이 겹치는 자리입니다 — 세 원이 모두 겹치는 좁은 부분이 데이터 사이언스입니다(원의 크기는 그림용이며, 세 영역을 모두 갖춘 사람은 드물다는 뜻으로 읽습니다). 데이터 사이언티스트에게 필요한 능력을 세어 보면 통계·머신러닝·프로그래밍 같은 <b>하드 스킬</b> '+HARD33.length+'개와, 통찰력 있는 분석·설득력 있는 전달·협력 같은 <b>소프트 스킬</b> '+SOFT33.length+'개로 이 화면의 예시는 4:4 입니다 — 하드 스킬만으로는 부족하고 소프트 스킬이 그만큼 중요하다는 뜻이며, 숫자 자체는 정해진 목록이 아닙니다. 미래에는 <b>모든 것의 데이터화</b>가 진행되며 데이터에서 가치를 찾는 <b>데이터 사이언티스트</b>와, 그 힘이 부당한 피해로 이어지지 않도록 감시하는 <b>알고리즈미스트</b>라는 두 역할이 함께 중요해질 것으로 전망됩니다 — 가치를 만드는 사람과 그 가치의 위험을 통제하는 사람이 짝을 이루는 구조입니다.'); }
   }
 
   ];

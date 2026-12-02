@@ -10,6 +10,17 @@
 
   function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 
+  function wrapText(ctx, text, x, y, maxW, lh){
+    var chars=text.split(''), line='', ty=y;
+    for(var i=0;i<chars.length;i++){
+      var test=line+chars[i];
+      if(ctx.measureText(test).width>maxW && line){ ctx.fillText(line, x, ty); line=chars[i]; ty+=lh; }
+      else line=test;
+    }
+    if(line) ctx.fillText(line, x, ty);
+    return ty+lh;
+  }
+
   function codePanel(E, x, y, w, lines, title, actLine){
     var ctx=E.ctx, lh=19, pad=12, top=y, n=lines.length, ht=n*lh+pad*2+(title?24:0);
     ctx.fillStyle='rgba(255,255,255,0.035)'; ctx.strokeStyle='rgba(255,122,184,0.30)'; ctx.lineWidth=1;
@@ -57,6 +68,13 @@
     {n:'외부데이터 결합 탐색', t:false, m:false}
   ];
   var FOCUS36_SEQ=[[true,true],[true,false],[false,true],[false,false]];
+  // 같은 주제(고객 이탈 방지)가 상황에 따라 다른 칸에 놓이는 이유
+  var FOCUS36_WHY=[
+    '이탈 고객이 누구인지(대상)와 막는 방법(검증된 쿠폰 정책)을 이미 알면 → 개선만 하면 되는 최적화',
+    '막을 대상은 정했지만 이탈을 어떻게 예측할지 모르면 → 방법을 찾아야 하는 솔루션',
+    '이탈 예측 기법은 갖췄지만 어떤 고객·어떤 이탈이 문제인지 불분명하면 → 데이터에서 찾는 통찰',
+    '무엇이 문제인지도, 어떻게 풀지도 모르면 → 처음부터 탐색하는 발견'
+  ];
 
   // ══════════ 36.2 데이터: KDD 파이프라인(매장 14건 실제 처리) ══════════
   var RAW14=[
@@ -74,28 +92,34 @@
   var PRE_RM=meanA(PRE10.map(function(r){return r.rev;})), PRE_RS=stdA(PRE10.map(function(r){return r.rev;}),PRE_RM);
   var PRE_FM=meanA(PRE10.map(function(r){return r.ft;})), PRE_FS=stdA(PRE10.map(function(r){return r.ft;}),PRE_FM);
   PRE10.forEach(function(r){ r.revZ=(r.rev-PRE_RM)/PRE_RS; r.ftZ=(r.ft-PRE_FM)/PRE_FS; });
+  // 시작 중심을 점 두 개씩 고르는 모든 쌍(45가지)에서 각각 돌려 SSE 가 가장 낮은 결과를 쓴다 — KMeans 의 n_init(여러 시작점) 과 같은 발상
   function kmeans2D(X,Y,k,maxIter){
     var N=X.length;
-    function d2(i,cx,cy){ var dx=X[i]-cx, dy=Y[i]-cy; return dx*dx+dy*dy; }
-    var centers=[[X[0],Y[0]]];
-    while(centers.length<k){
-      var bestI=-1,bestD=-1;
-      for(var i=0;i<N;i++){ var md=Infinity; centers.forEach(function(c){ var dx=X[i]-c[0],dy=Y[i]-c[1]; var dd=dx*dx+dy*dy; if(dd<md) md=dd; }); if(md>bestD){bestD=md;bestI=i;} }
-      centers.push([X[bestI],Y[bestI]]);
+    function run(c0){
+      var centers=c0.map(function(c){return [c[0],c[1]];});
+      var assign=new Array(N).fill(0);
+      for(var it=0; it<maxIter; it++){
+        var changed=false;
+        for(var i=0;i<N;i++){ var bd=Infinity,bj=0; for(var j=0;j<k;j++){ var dx=X[i]-centers[j][0], dy=Y[i]-centers[j][1], dd=dx*dx+dy*dy; if(dd<bd){bd=dd;bj=j;} } if(assign[i]!==bj){changed=true;assign[i]=bj;} }
+        var sx=new Array(k).fill(0), sy=new Array(k).fill(0), cnt=new Array(k).fill(0);
+        for(var i2=0;i2<N;i2++){ sx[assign[i2]]+=X[i2]; sy[assign[i2]]+=Y[i2]; cnt[assign[i2]]++; }
+        for(var j2=0;j2<k;j2++){ if(cnt[j2]>0) centers[j2]=[sx[j2]/cnt[j2], sy[j2]/cnt[j2]]; }
+        if(!changed && it>0) break;
+      }
+      var sse=0; for(var i3=0;i3<N;i3++){ var ex=X[i3]-centers[assign[i3]][0], ey=Y[i3]-centers[assign[i3]][1]; sse+=ex*ex+ey*ey; }
+      return {centers:centers, assign:assign, sse:sse};
     }
-    var assign=new Array(N).fill(0);
-    for(var it=0; it<maxIter; it++){
-      var changed=false;
-      for(var i=0;i<N;i++){ var bd=Infinity,bj=0; for(var j=0;j<k;j++){ var dd=d2(i,centers[j][0],centers[j][1]); if(dd<bd){bd=dd;bj=j;} } if(assign[i]!==bj){changed=true;assign[i]=bj;} }
-      var sx=new Array(k).fill(0), sy=new Array(k).fill(0), cnt=new Array(k).fill(0);
-      for(var i2=0;i2<N;i2++){ sx[assign[i2]]+=X[i2]; sy[assign[i2]]+=Y[i2]; cnt[assign[i2]]++; }
-      for(var j2=0;j2<k;j2++){ if(cnt[j2]>0) centers[j2]=[sx[j2]/cnt[j2], sy[j2]/cnt[j2]]; }
-      if(!changed && it>0) break;
-    }
-    var sse=0; for(var i3=0;i3<N;i3++) sse+=d2(i3,centers[assign[i3]][0],centers[assign[i3]][1]);
-    return {centers:centers, assign:assign, sse:sse};
+    var best=null, tries=0;
+    for(var a=0;a<N;a++) for(var b=a+1;b<N;b++){ var r=run([[X[a],Y[a]],[X[b],Y[b]]]); tries++; if(!best || r.sse<best.sse-1e-12) best=r; }
+    best.tries=tries;
+    return best;
   }
   var KM36=kmeans2D(PRE10.map(function(r){return r.revZ;}), PRE10.map(function(r){return r.ftZ;}), 2, 50);
+  // 군집 번호는 평균 매출이 낮은 쪽을 0 으로 맞춘다
+  (function(){
+    var m=[0,0],c=[0,0]; PRE10.forEach(function(r,i){ m[KM36.assign[i]]+=r.rev; c[KM36.assign[i]]++; });
+    if(m[0]/c[0] > m[1]/c[1]){ KM36.assign=KM36.assign.map(function(a){return 1-a;}); KM36.centers=[KM36.centers[1],KM36.centers[0]]; }
+  })();
   PRE10.forEach(function(r,i){ r.cl=KM36.assign[i]; });
   var CL0=PRE10.filter(function(r){return r.cl===0;}), CL1=PRE10.filter(function(r){return r.cl===1;});
   var CL0_REV=meanA(CL0.map(function(r){return r.rev;})), CL1_REV=meanA(CL1.map(function(r){return r.rev;}));
@@ -109,8 +133,14 @@
   ];
   function ruleV1(r){ return r.f1>=5?1:0; }
   function ruleV2(r){ return r.f2>=5?1:0; }
-  function accOf(fn){ var c=0; DATA36_3.forEach(function(r){ if(fn(r)===r.label) c++; }); return c/DATA36_3.length; }
-  var ACC_V1=accOf(ruleV1), ACC_V2=accOf(ruleV2), THRESH36=0.75;
+  // 규칙을 고른 훈련 10건과 별개로, 채점에만 쓰는 떼어 둔 6건(설명용 가상 자료)
+  var TEST36_3=[
+    {f1:6,f2:7,label:1},{f1:3,f2:2,label:0},{f1:7,f2:4,label:0},
+    {f1:2,f2:8,label:1},{f1:5,f2:5,label:0},{f1:4,f2:9,label:1}
+  ];
+  function accOf(fn,data){ var c=0; data.forEach(function(r){ if(fn(r)===r.label) c++; }); return c/data.length; }
+  var TR_V1=accOf(ruleV1,DATA36_3), TR_V2=accOf(ruleV2,DATA36_3);
+  var ACC_V1=accOf(ruleV1,TEST36_3), ACC_V2=accOf(ruleV2,TEST36_3), THRESH36=0.75;
   var F1_MEAN=meanA(DATA36_3.map(function(r){return r.f1;})), F2_MEAN=meanA(DATA36_3.map(function(r){return r.f2;}));
   var F1_MIN=Math.min.apply(null,DATA36_3.map(function(r){return r.f1;})), F1_MAX=Math.max.apply(null,DATA36_3.map(function(r){return r.f1;}));
   var F2_MIN=Math.min.apply(null,DATA36_3.map(function(r){return r.f2;})), F2_MAX=Math.max.apply(null,DATA36_3.map(function(r){return r.f2;}));
@@ -134,7 +164,7 @@
     {n:'가격 최적화', da:3, tf:3, cost:70, ben:130},
     {n:'SNS 여론 모니터링', da:2, tf:3, cost:50, ben:70}
   ];
-  FEAS36.forEach(function(c){ c.feas=c.da*c.tf; c.roi=c.ben-c.cost; c.total=c.feas+c.roi/10; });
+  FEAS36.forEach(function(c){ c.feas=c.da*c.tf; c.net=c.ben-c.cost; c.total=c.feas+c.net/10; });
   var FEAS36_SORTED=FEAS36.slice().sort(function(a,b){ return b.total-a.total; });
   var FEAS36_MAXTOTAL=Math.max.apply(null,FEAS36.map(function(c){return c.total;}));
 
@@ -148,6 +178,7 @@
   IDEAS8.forEach(function(x){ x.score=x.impact*x.feas; });
   var IDEAS8_SORTED=IDEAS8.slice().sort(function(a,b){ return b.score-a.score; });
   var IDEAS8_MAX=Math.max.apply(null,IDEAS8.map(function(x){return x.score;}));
+  // 설명용 가정: 반복 한 번마다 불확실성이 0.55배로 줄어든다. 성공가능성=100−불확실성은 확률이 아니라 단순 지표
   var UNCERT36=[0,1,2,3].map(function(i){ var u=100*Math.pow(0.55,i); return {iter:i, u:u, p:100-u}; });
   var PROJECT5=[
     {n:'범위(Scope)', d:'모델·데이터에 따라 범위가 자주 바뀜'},
@@ -158,17 +189,16 @@
   ];
   var DIM5=['Data Size','Data Complexity','Speed','Analytic Complexity','Accuracy&Precision'];
   var APSCEN=['HH','HL','LH','LL'];
-  var APPTS={
-    HH:[[0.05,0.03],[-0.04,0.06],[0.02,-0.05],[0.06,0.02],[-0.03,-0.04]],
-    HL:[[0.3,0.2],[-0.25,-0.3],[0.15,-0.35],[-0.3,0.25],[0.28,-0.1]],
-    LH:[[0.35,0.32],[0.38,0.28],[0.33,0.35],[0.36,0.3],[0.34,0.33]],
-    LL:[[0.5,0.4],[0.2,0.6],[0.6,0.1],[0.3,0.55],[0.55,0.3]]
-  };
+  // 같은 모양의 흩어짐 패턴(정밀=작게, 산만=6배)을 중심 이동(편향)만 달리해 네 경우를 만든다
+  var AP_BASE=[[0.05,0.03],[-0.04,0.06],[0.02,-0.05],[0.06,0.02],[-0.03,-0.04]];
+  var AP_BCX=meanA(AP_BASE.map(function(p){return p[0];})), AP_BCY=meanA(AP_BASE.map(function(p){return p[1];}));
+  function apMk(scale,bias){ return AP_BASE.map(function(p){ return [(p[0]-AP_BCX)*scale+bias[0], (p[1]-AP_BCY)*scale+bias[1]]; }); }
+  var APPTS={ HH:apMk(1,[0,0]), HL:apMk(6,[0,0]), LH:apMk(1,[0.3,0.25]), LL:apMk(6,[0.3,0.25]) };
   function apStat(pts){
     var cx=meanA(pts.map(function(p){return p[0];})), cy=meanA(pts.map(function(p){return p[1];}));
     var bias=Math.sqrt(cx*cx+cy*cy);
     var spread=meanA(pts.map(function(p){ var dx=p[0]-cx,dy=p[1]-cy; return Math.sqrt(dx*dx+dy*dy); }));
-    return {acc:clamp(1-bias/0.5,0,1), prec:clamp(1-spread/0.4,0,1)};
+    return {acc:clamp(1-bias/0.5,0,1), prec:clamp(1-spread/0.4,0,1)}; // 0.5·0.4 는 점수를 0~1로 맞추려는 설명용 눈금
   }
   var AP_LABEL={HH:'정확·정밀', HL:'정확·산만', LH:'편향·정밀', LL:'편향·산만'};
 
@@ -198,8 +228,8 @@
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
       ctx.fillText('대상을 아는가: '+(fT?'예':'아니오')+'   방법을 아는가: '+(fM?'예':'아니오'), W*0.04, ry+20);
       ctx.fillStyle=ROSE; ctx.fillText('classify() 결과 = '+fres.ko+' ('+fres.en+')', W*0.04, ry+40);
-      ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('탭할 때마다 두 값이 바뀌고, 같은 함수가 실제로 다른 유형을 돌려줍니다', W*0.04, ry+60);
+      ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+      wrapText(ctx, '이 상황이면: '+FOCUS36_WHY[s.step], W*0.04, ry+62, W*0.42, 15);
 
       var x0=W*0.49,x1=W*0.965,y0=44,y1=228, midx=(x0+x1)/2, midy=(y0+y1)/2;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
@@ -242,7 +272,7 @@
         "sel = raw.dropna()             # ①선택(Selection)",
         "pre = sel[abs(zscore(sel.rev))<2]  # ②전처리",
         "pre['revZ']=zscore(pre.rev); pre['ftZ']=zscore(pre.ft)  # ③변환",
-        "km = KMeans(2).fit(pre[['revZ','ftZ']])  # ④마이닝",
+        "km = KMeans(2, n_init=10).fit(pre[['revZ','ftZ']])  # ④마이닝",
         "pre.groupby(km.labels_).rev.mean()  # ⑤해석/평가"
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'kdd_pipeline.py', s.step+1);
@@ -254,10 +284,10 @@
       if(s.step===0) ctx.fillText('원본 14건 중 방문객수 결측 '+ (RAW14.length-SEL14.length) +'건 제외 → '+SEL14.length+'건 선택', W*0.04, ry+20);
       if(s.step===1) ctx.fillText('선택된 '+SEL14.length+'건의 매출 평균 '+SEL_M.toFixed(1)+', 표준편차 '+SEL_S.toFixed(1)+' → id'+OUT_ID.join(',')+' z점수 2 초과로 제거', W*0.04, ry+20);
       if(s.step===2) ctx.fillText('남은 '+PRE10.length+'건의 매출·방문객수를 각각 z점수로 정규화(단위를 맞춤)', W*0.04, ry+20);
-      if(s.step===3) ctx.fillText('정규화된 '+PRE10.length+'개 점을 K-평균(k=2)으로 실제 군집화, SSE='+KM36.sse.toFixed(2), W*0.04, ry+20);
+      if(s.step===3) wrapText(ctx, '정규화된 '+PRE10.length+'개 점을 K-평균(k=2)으로 군집화합니다. 시작점에 따라 해가 달라질 수 있어 시작점 '+KM36.tries+'가지(점 두 개씩 고르는 모든 쌍)에서 돌려 SSE가 가장 낮은 결과 '+KM36.sse.toFixed(2)+'를 씁니다', W*0.04, ry+20, W*0.42, 15);
       if(s.step===4){
-        ctx.fillText('군집0('+CL0.length+'건) 평균매출 '+CL0_REV.toFixed(1)+'·평균방문 '+CL0_FT.toFixed(0), W*0.04, ry+20);
-        ctx.fillText('군집1('+CL1.length+'건) 평균매출 '+CL1_REV.toFixed(1)+'·평균방문 '+CL1_FT.toFixed(0), W*0.04, ry+38);
+        ctx.fillText('저매출 군집('+CL0.length+'건) 평균매출 '+CL0_REV.toFixed(1)+'·평균방문 '+CL0_FT.toFixed(0), W*0.04, ry+20);
+        ctx.fillText('고매출 군집('+CL1.length+'건) 평균매출 '+CL1_REV.toFixed(1)+'·평균방문 '+CL1_FT.toFixed(0), W*0.04, ry+38);
       }
 
       var x0=W*0.49,x1=W*0.965,y0=30,y1=225;
@@ -291,7 +321,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = KDD의 다음 단계로 진행(선택→전처리→변환→마이닝→평가)', true);
-      E.big('왜 방법론이 필요한가', '데이터 분석을 개인의 감이 아니라 반복 가능한 절차로 만든 것이 <b>분석 방법론</b>입니다. 큰 흐름은 하향식으로 순서대로 진행하는 <b>폭포수 모델</b>, 반복하며 점차 완성도를 높이는 <b>나선형 모델</b>, 일단 만들어보고 고쳐가는 <b>프로토타입 모델</b> 중 프로젝트 특성에 맞게 고릅니다. 그 절차를 데이터 마이닝 관점에서 구체화한 것이 1996년 페이야드(Fayyad)의 <b>KDD</b>입니다 — 선택→전처리→변환→마이닝→해석/평가의 9단계로, 각 단계의 산출물이 다음 단계의 입력이 됩니다. 지금 화면은 매장 14건을 실제로 이 절차에 흘려보낸 것입니다: 결측 매장 3곳을 뺀 '+SEL14.length+'건 중 매출이 비정상적으로 큰 매장(z점수 '+SEL14.filter(function(r){return Math.abs(r.z)>2;})[0].z.toFixed(2)+')을 제거해 '+PRE10.length+'건을 남기고, 정규화 후 실제로 군집화하면 저매출·저방문 '+CL0.length+'곳(평균매출 '+CL0_REV.toFixed(1)+')과 고매출·고방문 '+CL1.length+'곳(평균매출 '+CL1_REV.toFixed(1)+')이라는 두 유형이 드러납니다.'); }
+      E.big('왜 방법론이 필요한가', '데이터 분석을 개인의 감이 아니라 반복 가능한 절차로 만든 것이 <b>분석 방법론</b>입니다. 큰 흐름은 하향식으로 순서대로 진행하는 <b>폭포수 모델</b>, 반복하며 점차 완성도를 높이는 <b>나선형 모델</b>, 일단 만들어보고 고쳐가는 <b>프로토타입 모델</b> 중 프로젝트 특성에 맞게 고릅니다. 그 절차를 데이터 마이닝 관점에서 구체화한 것이 1996년 페이야드(Fayyad)의 <b>KDD</b>입니다 — 선택→전처리→변환→마이닝→해석/평가의 5단계로 줄여 부르는 흐름이며(원래 정의는 9단계로 더 세분되어 있고 아래 더 알아보기에 적었습니다), 각 단계의 산출물이 다음 단계의 입력이 됩니다. 지금 화면은 매장 14건을 실제로 이 절차에 흘려보낸 것입니다: 결측 매장 3곳을 뺀 '+SEL14.length+'건 중 매출이 비정상적으로 큰 매장(z점수 '+SEL14.filter(function(r){return Math.abs(r.z)>2;})[0].z.toFixed(2)+')을 제거해 '+PRE10.length+'건을 남기고, 정규화 후 실제로 군집화하면 저매출·저방문 '+CL0.length+'곳(평균매출 '+CL0_REV.toFixed(1)+')과 고매출·고방문 '+CL1.length+'곳(평균매출 '+CL1_REV.toFixed(1)+')이라는 두 유형이 드러납니다.'); }
   },
 
   // ══════════ 3. CRISP-DM — 평가에서 되돌아가는 반복을 실제로 본다 ══════════
@@ -302,11 +332,11 @@
       var stages=['업무 이해','데이터 이해','데이터 준비','모델링 v1','평가 v1(실패)','모델링 v2','평가 v2(통과)','전개'];
       var stageIdx=[0,1,2,3,4,3,4,5]; // 어느 CRISP-DM 박스를 강조할지(모델링/평가는 반복)
       var code=[
-        "model_v1 = lambda r: r.f1>=5      # 특성 1개만 사용",
-        "acc1 = accuracy(model_v1, data)   # = "+ACC_V1.toFixed(2),
-        "if acc1 < 0.75:                   # 임계값 미달 → 되돌아감",
+        "model_v1 = lambda r: r.f1>=5      # 훈련 10건으로 고른 규칙",
+        "acc1 = accuracy(model_v1, test)   # 떼어 둔 6건 = "+ACC_V1.toFixed(2),
+        "if acc1 < 0.75:                   # 합격선 미달 → 되돌아감",
         "    model_v2 = lambda r: r.f2>=5  # 특성 교체",
-        "    acc2 = accuracy(model_v2, data)  # = "+ACC_V2.toFixed(2)
+        "    acc2 = accuracy(model_v2, test)  # = "+ACC_V2.toFixed(2)
       ];
       var actLine=[null,null,null,0,2,3,4,4][s.step];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'crisp_dm_loop.py', actLine);
@@ -315,14 +345,14 @@
       ctx.fillText('CRISP-DM: '+stages[s.step], W*0.04, ry);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
       if(s.step===0) ctx.fillText('목표: 상담원 배정 만족도(1/0)를 예측할 수 있는가', W*0.04, ry+20);
-      if(s.step===1) ctx.fillText('데이터 10건, 특성 f1 평균='+F1_MEAN.toFixed(1)+'(범위 '+F1_MIN+'~'+F1_MAX+'), f2 평균='+F2_MEAN.toFixed(1)+'(범위 '+F2_MIN+'~'+F2_MAX+')', W*0.04, ry+20);
-      if(s.step===2) ctx.fillText('결측 없는 10건 그대로 사용(정제 완료) — 다음 모델링 단계로 전달', W*0.04, ry+20);
-      if(s.step===3||s.step===5){ var acc=s.step===3?ACC_V1:ACC_V2; ctx.fillText('규칙: '+(s.step===3?'f1≥5 → 1':'f2≥5 → 1')+'  실제 정확도 = '+acc.toFixed(2)+' ('+Math.round(acc*10)+'/10)', W*0.04, ry+20); }
+      if(s.step===1) wrapText(ctx, '훈련 10건(규칙 고르기용, 설명용 가상 자료) f1 평균='+F1_MEAN.toFixed(1)+'(범위 '+F1_MIN+'~'+F1_MAX+'), f2 평균='+F2_MEAN.toFixed(1)+'(범위 '+F2_MIN+'~'+F2_MAX+')', W*0.04, ry+20, W*0.42, 15);
+      if(s.step===2) wrapText(ctx, '결측 없음 — 훈련 10건과, 채점에만 쓸 떼어 둔 '+TEST36_3.length+'건으로 나누어 둡니다', W*0.04, ry+20, W*0.42, 15);
+      if(s.step===3||s.step===5){ var acc=s.step===3?TR_V1:TR_V2; wrapText(ctx, '규칙: '+(s.step===3?'f1≥5 → 1':'f2≥5 → 1')+'  훈련 10건 정확도 = '+acc.toFixed(2)+' ('+Math.round(acc*10)+'/10) — 규칙을 고른 자료라 낙관적인 점수입니다', W*0.04, ry+20, W*0.42, 15); }
       if(s.step===4||s.step===6){ var acc2=s.step===4?ACC_V1:ACC_V2, pass=acc2>=THRESH36;
         ctx.fillStyle=pass?GRN:RED; ctx.font='12px ui-monospace,Menlo,monospace';
-        ctx.fillText('정확도 '+acc2.toFixed(2)+' vs 임계값 '+THRESH36+' → '+(pass?'통과, 전개로 진행':'미달, 모델링으로 되돌아감'), W*0.04, ry+20);
+        wrapText(ctx, '떼어 둔 '+TEST36_3.length+'건 정확도 '+acc2.toFixed(2)+' ('+Math.round(acc2*TEST36_3.length)+'/'+TEST36_3.length+') vs 합격선 '+THRESH36+' → '+(pass?'통과, 전개로 진행':'미달, 모델링으로 되돌아감'), W*0.04, ry+20, W*0.42, 15);
       }
-      if(s.step===7) ctx.fillText('빅데이터분석방법론(5단계)로 보면: 업무·데이터이해=분석기획, 준비=데이터준비, 모델링·평가=데이터분석, 전개=시스템구현+평가및전개', W*0.04, ry+20);
+      if(s.step===7) wrapText(ctx, '빅데이터분석방법론(5단계)로 보면: 업무·데이터이해=분석기획, 준비=데이터준비, 모델링·평가=데이터분석, 전개=시스템구현+평가및전개', W*0.04, ry+20, W*0.42, 15);
 
       // 6개 단계 박스(2행 3열) + 되돌아가는 화살표
       var bx0=W*0.49, bw=(W*0.965-bx0)/3, by0=40, bh=44, gap=8;
@@ -349,17 +379,19 @@
       // 정확도 막대 + 임계선
       var accY0=by0+(bh+34)*2+10, accY1=accY0+40;
       ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.moveTo(bx0,accY1); ctx.lineTo(bx0+bw*3-gap,accY1); ctx.stroke();
-      var curAcc = (s.step>=3)? ((s.step===3||s.step===4)?ACC_V1:ACC_V2) : 0;
+      var curAcc = (s.step>=3)? (s.step===3?TR_V1:(s.step===4?ACC_V1:(s.step===5?TR_V2:ACC_V2))) : 0;
       if(curAcc>0){
         var barW=(bx0+bw*3-gap-bx0)*curAcc;
         ctx.fillStyle = curAcc>=THRESH36?GRN:RED; ctx.fillRect(bx0, accY0, barW, accY1-accY0);
         var thX = bx0+(bx0+bw*3-gap-bx0)*THRESH36;
         ctx.strokeStyle=GLD; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(thX,accY0-4); ctx.lineTo(thX,accY1+4); ctx.stroke(); ctx.setLineDash([]);
-        ctx.font='11px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='left'; ctx.fillText('임계 '+THRESH36, thX+3, accY0-6);
+        ctx.font='11px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='left'; ctx.fillText('합격선 '+THRESH36, thX+3, accY0-6);
+        ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
+        ctx.fillText((s.step===3||s.step===5)?'막대 = 훈련 10건 정확도(참고)':'막대 = 떼어 둔 '+TEST36_3.length+'건 정확도(평가)', bx0, accY1+16);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = CRISP-DM 다음 단계(평가 실패 시 실제로 모델링으로 되돌아감)', true);
-      E.big('CRISP-DM — 평가에서 되돌아가는 반복', 'CRISP-DM은 업무 이해→데이터 이해→데이터 준비→모델링→평가→전개의 6단계로, 폭포수처럼 한 방향이 아니라 <b>단계 사이 피드백</b>이 실제로 일어납니다. 지금 화면은 특성 1개(f1)만 쓴 첫 모델의 정확도를 실제로 계산하면 '+ACC_V1.toFixed(2)+'로, 임계값 '+THRESH36+'에 못 미쳐 <b>평가 단계가 다시 모델링 단계로 되돌아갑니다</b>. 특성을 f2로 바꿔 다시 모델링하면 정확도가 '+ACC_V2.toFixed(2)+'로 실제로 올라 임계값을 통과하고, 그제서야 전개 단계로 넘어갑니다 — 숫자를 가짜로 채운 것이 아니라 10건의 데이터에 두 가지 규칙을 실제로 적용해 맞힌 개수를 센 것입니다. 이 6단계를 빅데이터 환경에 맞게 다시 쓴 것이 다음 장면에서 볼 <b>빅데이터 분석 방법론 5단계</b>(분석기획·데이터준비·데이터분석·시스템구현·평가및전개)입니다.'); }
+      E.big('CRISP-DM — 평가에서 되돌아가는 반복', 'CRISP-DM은 업무 이해→데이터 이해→데이터 준비→모델링→평가→전개의 6단계로, 폭포수처럼 한 방향이 아니라 <b>단계 사이 피드백</b>이 일어납니다. 이 화면은 설명용 가상 자료를 규칙을 고르는 훈련 10건과 채점에만 쓰는 떼어 둔 '+TEST36_3.length+'건으로 나눕니다(앞에서 다룬 홀드아웃과 같은 이유로, 규칙을 고른 자료로 채점하면 점수가 낙관적이기 때문입니다). 특성 1개(f1)만 쓴 첫 모델은 훈련에서는 '+TR_V1.toFixed(2)+'이지만 떼어 둔 자료에서 '+ACC_V1.toFixed(2)+'로 합격선 '+THRESH36+'에 못 미쳐 <b>평가 단계가 다시 모델링 단계로 되돌아갑니다</b>. 특성을 f2로 바꾼 모델은 훈련 '+TR_V2.toFixed(2)+', 떼어 둔 자료 '+ACC_V2.toFixed(2)+'로 합격선을 넘어 전개 단계로 넘어갑니다. 합격선 '+THRESH36+'는 설명용으로 정한 값이며, 떼어 둔 자료가 '+TEST36_3.length+'건뿐이라 한 건이 '+(1/TEST36_3.length).toFixed(2)+'에 해당해 '+ACC_V2.toFixed(2)+'와 합격선의 차이는 한 건보다 작습니다(합격 여부가 한두 건에 달린 거친 판정입니다). 또한 실무에서는 업무 목표에 맞춰 정합니다. 이 6단계를 빅데이터 환경에 맞게 다시 쓴 것이 다음 장면에서 볼 <b>빅데이터 분석 방법론 5단계</b>(분석기획·데이터준비·데이터분석·시스템구현·평가및전개)입니다.'); }
   },
 
   // ══════════ 4. 하향식 접근 — 문제 탐색에서 타당성 검토까지 ══════════
@@ -371,7 +403,7 @@
         ["for area in ['업무','제품','고객','규제감사','지원인프라']:", "    후보들[area] = 비즈니스모델캔버스에서_발굴(area)", "# 카테고리 5개 × 후보 2개 = 총 "+BMC_CANDS.length+"개"],
         ["선택후보 = '"+SEL_CAND.n+"'", "분석문제 = 비즈니스문제를_데이터문제로_변환(선택후보)"],
         ["역량 = 상담분석_전문인력_보유여부  # False", "시스템 = 기존_상담시스템_개선가능여부  # True", "방안 = 해결방안_매트릭스[역량][시스템]"],
-        ["feas = 데이터확보가능성 * 기술적용가능성   # 곱", "roi  = 기대효과 - 투자비용                 # 차", "total = feas + roi/10                     # 합산", "과제.sort(key=lambda c: -c.total)"]
+        ["feas = 데이터확보가능성 * 기술적용가능성   # 곱", "net  = 기대효과 - 투자비용                 # 순편익", "total = feas + net/10                     # 합산(10=눈금 맞춤)", "과제.sort(key=lambda c: -c.total)"]
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, codes[s.step], 'top_down_'+(s.step+1)+'.py', s.step===3?3:null);
       var ry=codeBot+18;
@@ -426,12 +458,12 @@
           ctx.font='11px sans-serif'; ctx.fillStyle=WHITE; ctx.textAlign='left';
           ctx.fillText((i+1)+'위 '+c.n, x0, y+rh2/2+2);
           ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=DIM;
-          ctx.fillText('feas='+c.feas+' roi='+c.roi+' → '+c.total.toFixed(1), x0+150+bw2+6, y+rh2/2+2);
+          ctx.fillText('feas='+c.feas+' net='+c.net+' → '+c.total.toFixed(1), x0+150+bw2+6, y+rh2/2+2);
         });
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 하향식 4단계(탐색→정의→해결방안→타당성)로 진행', true);
-      E.big('하향식 접근 — 문제 탐색에서 타당성 검토까지', '하향식(Top Down) 접근은 문제가 이미 주어진 상태에서 체계적으로 답을 찾아갑니다. <b>문제 탐색</b>은 비즈니스 모델 캔버스의 업무·제품·고객·규제감사·지원인프라 5개 영역을 빠짐없이 훑어 후보를 실제로 나열합니다(이번 예시 '+BMC_CANDS.length+'개). <b>문제 정의</b>는 그중 하나("'+SEL_CAND.n+'")를 골라 분석 가능한 데이터 문제로 바꿉니다. <b>해결방안 탐색</b>은 분석 역량 보유 여부와 시스템 활용 방식을 실제로 교차해 네 가지 중 하나("교육/채용 후 활용")로 판정합니다. <b>타당성 검토</b>는 6개 후보의 데이터확보가능성×기술적용가능성(곱)과 기대효과-투자비용(순편익)을 실제로 합산해 정렬하면, "'+FEAS36_SORTED[0].n+'"이 '+FEAS36_SORTED[0].total.toFixed(1)+'점으로 1위, "'+FEAS36_SORTED[FEAS36_SORTED.length-1].n+'"이 '+FEAS36_SORTED[FEAS36_SORTED.length-1].total.toFixed(1)+'점으로 꼴찌가 됩니다 — 점수를 매겨보기 전에는 직관과 다른 결과가 나올 수 있습니다.'); }
+      E.big('하향식 접근 — 문제 탐색에서 타당성 검토까지', '하향식(Top Down) 접근은 문제가 이미 주어진 상태에서 체계적으로 답을 찾아갑니다. <b>문제 탐색</b>은 비즈니스 모델 캔버스의 업무·제품·고객·규제감사·지원인프라 5개 영역을 빠짐없이 훑어 후보를 실제로 나열합니다(이번 예시 '+BMC_CANDS.length+'개). <b>문제 정의</b>는 그중 하나("'+SEL_CAND.n+'")를 골라 분석 가능한 데이터 문제로 바꿉니다. <b>해결방안 탐색</b>은 분석 역량 보유 여부와 시스템 활용 방식을 실제로 교차해 네 가지 중 하나("교육/채용 후 활용")로 판정합니다. <b>타당성 검토</b>는 6개 후보의 데이터확보가능성×기술적용가능성(곱)과 기대효과-투자비용(순편익)을 실제로 합산해 정렬하면, "'+FEAS36_SORTED[0].n+'"이 '+FEAS36_SORTED[0].total.toFixed(1)+'점으로 1위, "'+FEAS36_SORTED[FEAS36_SORTED.length-1].n+'"이 '+FEAS36_SORTED[FEAS36_SORTED.length-1].total.toFixed(1)+'점으로 꼴찌가 됩니다 — 점수를 매겨보기 전에는 직관과 다른 결과가 나올 수 있습니다. 순편익은 기대효과에서 투자비용을 뺀 값이고(투자수익률 ROI 비율과 다릅니다), 10으로 나누는 것은 곱 점수(최대 25)와 순편익(수십~수백)의 크기를 맞추려는 설명용 가중치입니다.'); }
   },
 
   // ══════════ 5. 상향식 접근과 분석 프로젝트 관리 ══════════
@@ -474,12 +506,15 @@
           var hp=(u.p/100)*(y1-y0);
           ctx.fillStyle=GRN; ctx.fillRect(x+bw2-22,y1-hp,14,hp);
           ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='center';
-          ctx.fillText(i+1+'회', x+bw2/2-6, y1+14);
+          ctx.fillText(i===0?'시작':i+'회 후', x+bw2/2-6, y1+14);
           ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=RED; ctx.fillText(u.u.toFixed(0)+'%', x+8+(bw2-30)/2, y1-hh-6);
           ctx.fillStyle=GRN; ctx.fillText(u.p.toFixed(0)+'%', x+bw2-15, y1-hp-6);
         });
-        ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left'; ctx.fillText('빨강=불확실성  초록=성공가능성', x0, y0+2);
+        ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left'; ctx.fillText('빨강=불확실성  초록=성공가능성(100−불확실성, 확률 아님)', x0, y0-18);
+        ctx.fillText('반복마다 0.55배로 준다는 것은 설명용 가정', x0, y1+30);
       } else if(s.step===3){
+        ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
+        wrapText(ctx, '전체 관리 영역은 10개(통합·이해관계자·범위·자원·시간·원가·리스크·품질·조달·의사소통)이고, 이 화면은 그중 분석 프로젝트에서 특히 흔들리는 5개만 보입니다', x0, y1+30, x1-x0, 14);
         var rh3=(y1-y0)/PROJECT5.length;
         PROJECT5.forEach(function(p,i){
           var y=y0+i*rh3;
@@ -504,7 +539,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 발산→수렴→반복→관리영역→정확도/정밀도 순으로 진행', true);
-      E.big('상향식 접근과 분석 프로젝트 관리', '상향식(Bottom Up)은 정답을 미리 정하지 않고 데이터를 보며 문제를 재정의합니다. 디자인 싱킹의 <b>발산</b> 단계에서 아이디어 '+IDEAS8.length+'개를 실제로 늘어놓고, <b>수렴</b> 단계에서 영향력×실행가능성 점수를 실제로 곱해 정렬하면 "'+IDEAS8_SORTED[0].n+'"이 '+IDEAS8_SORTED[0].score+'점으로 1위가 됩니다. <b>프로토타이핑</b>은 가설→실험→테스트→통찰을 반복하는데, 반복할수록 불확실성이 실제로 줄어듭니다(1회 후 '+UNCERT36[1].u.toFixed(0)+'%, 3회 후 '+UNCERT36[3].u.toFixed(0)+'%). 분석 프로젝트는 일반 IT 프로젝트의 <b>범위·시간·원가·품질·통합</b> 5영역 관리에 더해, 데이터 특유의 5가지 차원(Data Size·Complexity·Speed·Analytic Complexity·<b>Accuracy&Precision</b>)을 함께 봐야 합니다. 정확도와 정밀도는 서로 다른 개념입니다 — 다트 좌표를 실제로 계산해 보면 "정확·산만"(acc='+apStat(APPTS.HL).acc.toFixed(2)+', prec='+apStat(APPTS.HL).prec.toFixed(2)+')처럼 한쪽만 높은 경우가 실제로 존재합니다.'); }
+      E.big('상향식 접근과 분석 프로젝트 관리', '상향식(Bottom Up)은 정답을 미리 정하지 않고 데이터를 보며 문제를 재정의합니다. 디자인 싱킹의 <b>발산</b> 단계에서 아이디어 '+IDEAS8.length+'개를 실제로 늘어놓고, <b>수렴</b> 단계에서 영향력×실행가능성 점수를 실제로 곱해 정렬하면 "'+IDEAS8_SORTED[0].n+'"이 '+IDEAS8_SORTED[0].score+'점으로 1위가 됩니다. <b>프로토타이핑</b>은 가설→실험→테스트→통찰을 반복하는데, 반복할수록 불확실성이 실제로 줄어듭니다(1회 후 '+UNCERT36[1].u.toFixed(0)+'%, 3회 후 '+UNCERT36[3].u.toFixed(0)+'%). 분석 프로젝트는 일반 프로젝트 관리 영역(전체 10개 중 이 화면은 <b>범위·시간·원가·품질·통합</b> 5개)에 더해, 데이터 특유의 5가지 차원(Data Size·Complexity·Speed·Analytic Complexity·<b>Accuracy&Precision</b>)을 함께 봐야 합니다. 여기서 정확도(accuracy)는 점들의 중심이 과녁 중심에서 얼마나 가까운가(편향), 정밀도(precision)는 점들이 서로 얼마나 모여 있는가(산포)입니다. 분류 모델 평가의 정확도(맞힌 비율)·정밀도(양성 판정 중 진짜 비율)와는 다른 뜻의 낱말이므로 구분해서 읽습니다. 다트 좌표를 계산해 보면 "정확·산만"(acc='+apStat(APPTS.HL).acc.toFixed(2)+', prec='+apStat(APPTS.HL).prec.toFixed(2)+')처럼 한쪽만 높은 경우가 있고, 편향·정밀과 편향·산만은 같은 중심 이동에 산포만 다릅니다(점수 눈금 0.5·0.4 는 설명용입니다).'); }
   }
 
   ];

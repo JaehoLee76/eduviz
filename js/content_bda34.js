@@ -57,7 +57,8 @@
   }
   function median34(arr){ var s=arr.slice().sort(function(a,b){return a-b;}); var n=s.length; return n%2? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; }
   var ETL34=(function(){
-    var known=ORD34.map(function(r){return parseAmt34(r.amt);}).filter(function(v){return v!=null;});
+    // 채움값은 어차피 적재에서 빠질 행(고객ID 없음)의 금액을 섞지 않도록, 적재될 행의 금액만으로 중앙값을 구한다
+    var known=ORD34.filter(function(r){return r.cust!=null;}).map(function(r){return parseAmt34(r.amt);}).filter(function(v){return v!=null;});
     var med=median34(known);
     var amtMissingFilled=0, amtFmtFixed=0, dateFmtFixed=0;
     var rows=ORD34.map(function(r){
@@ -92,15 +93,26 @@
   // ══════════════════════════ 34.3 EAI: 시스템 수 n ══════════════════════════
   var SYS34=['ERP','SCM','CRM','MES','WMS','HR','FIN','BI'];
   var N_RANGE34=[3,4,5,6,7,8];
+  function wrapText(ctx, text, x, y, maxW, lh){
+    var chars=text.split(''), line='', ty=y;
+    for(var i=0;i<chars.length;i++){
+      var test=line+chars[i];
+      if(ctx.measureText(test).width>maxW && line){ ctx.fillText(line, x, ty); line=chars[i]; ty+=lh; }
+      else line=test;
+    }
+    if(line) ctx.fillText(line, x, ty);
+    return ty+lh;
+  }
   function p2pEdges34(n){ var e=[]; for(var i=0;i<n;i++) for(var j=i+1;j<n;j++) e.push([i,j]); return e; }
   var GROWTH34 = N_RANGE34.map(function(n){ return {n:n, p2p:p2pEdges34(n).length, hub:n}; });
 
   // ══════════════════════════ 34.4 배치 vs 스트림 ══════════════════════════
   var EVQ34 = [0.20,0.30,0.35,0.40, 1.10,1.15,1.20, 2.00,2.01,2.02,2.03,2.04,2.05,2.06, 4.00,4.50, 5.00,5.05,5.10, 7.00,7.10];
   var ST34 = 0.05;
+  // 두 방식 모두 같은 처리기 한 대, 건당 처리 0.05초. 배치는 창이 닫히는 시각에야 처리 가능해지고, 스트림은 도착 즉시 가능하다.
   function batchStats34(W){
-    var lat=[], buckets={};
-    EVQ34.forEach(function(t){ var b=Math.floor(t/W), pt=(b+1)*W; lat.push(pt-t); buckets[b]=true; });
+    var lat=[], buckets={}, finish=0;
+    EVQ34.forEach(function(t){ var b=Math.floor(t/W), ready=(b+1)*W, start=Math.max(ready,finish); finish=start+ST34; lat.push(finish-t); buckets[b]=true; });
     var avg=lat.reduce(function(a,b){return a+b;},0)/lat.length;
     return {avg:avg, batches:Object.keys(buckets).length, lat:lat};
   }
@@ -143,14 +155,14 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
         {t:'raw = extract(sys_a, sys_b)  # 12행', hl:'extract'},
-        {t:'clean = transform(raw)  # 보정', hl:'transform'},
+        {t:'clean = transform(raw)  # 형식 통일·결측 채움', hl:'transform'},
         {t:"clean = clean.dropna(subset=['cust'])", hl:'dropna'},
         {t:'dw.load(clean)  # 최종적재', hl:'load'}
       ];
       var act = s.step===0?0 : (s.step===1?[1,2]:3);
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'etl_pipeline.py', act);
 
-      var caps=['① 추출 — 시스템 A·B의 원본 12행, 형식·결측 뒤섞인 채',
+      var caps=['① 추출 — 원본 12행(따옴표 값은 문자열)',
                  '② 변환 — 결측 금액 중앙값 채움, 날짜·금액 형식 통일',
                  '③ 적재 — 고객ID 없는 행 제외, 나머지 적재'];
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
@@ -163,7 +175,7 @@
       } else if(s.step===1){
         ctx.fillStyle=GRN; ctx.fillText('결측채움 '+ETL34.amtMissingFilled+'건 · 금액형식 '+ETL34.amtFmtFixed+'건 · 날짜형식 '+ETL34.dateFmtFixed+'건', W*0.04, statY);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('채움값 = 금액 중앙값 '+ETL34.med.toLocaleString()+'원', W*0.04, statY+20);
+        ctx.fillText('채움값 = 적재될 행의 금액 중앙값 '+ETL34.med.toLocaleString()+'원', W*0.04, statY+20);
       } else {
         ctx.fillStyle=RED; ctx.fillText('고객ID 없어 제외 '+ETL34.dropped.length+'건 → 최종 적재 '+ETL34.loaded.length+'건', W*0.04, statY);
       }
@@ -188,7 +200,7 @@
         var showDate = s.step===0? r.dateRaw : r.dateNorm;
         ctx.fillStyle = (s.step>=1 && r.dateChanged) ? GRN : TXT;
         ctx.fillText(showDate, colX[2], ry);
-        var showAmt = s.step===0? (r.amtRaw==null?'—':String(r.amtRaw)) : r.amtNorm.toLocaleString();
+        var showAmt = s.step===0? (r.amtRaw==null?'—':(typeof r.amtRaw==='string'?'"'+r.amtRaw+'"':String(r.amtRaw))) : r.amtNorm.toLocaleString();
         ctx.fillStyle = (r.amtRaw==null && s.step===0) ? RED : ((s.step>=1 && r.amtChanged) ? GRN : TXT);
         ctx.fillText(showAmt, colX[3], ry);
         ctx.fillStyle = dropped? RED : TXT;
@@ -196,7 +208,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (추출 → 변환 → 적재)', true);
-      E.big('데이터가 흘러 모이는 길', '주문 원본 12행이 시스템 A·B에서 나와 하나의 데이터 웨어하우스로 모이는 과정을 실제로 밟아봅니다. <b>추출</b>은 12건을 형식·결측이 뒤섞인 채 그대로 가져옵니다. <b>변환</b>은 결측 금액 '+ETL34.amtMissingFilled+'건을 중앙값 '+ETL34.med.toLocaleString()+'원으로 채우고, 금액 형식 '+ETL34.amtFmtFixed+'건과 날짜 형식 '+ETL34.dateFmtFixed+'건을 통일합니다. <b>적재</b>는 고객ID가 없어 되살릴 수 없는 '+ETL34.dropped.length+'건을 제외하고 '+ETL34.loaded.length+'건만 최종 적재합니다 — 화면의 모든 숫자는 실제로 12행을 하나씩 처리한 결과입니다.'); }
+      E.big('데이터가 흘러 모이는 길', '주문 원본 12행이 시스템 A·B에서 나와 하나의 데이터 웨어하우스로 모이는 과정을 실제로 밟아봅니다. <b>추출</b>은 12건을 형식·결측이 뒤섞인 채 그대로 가져옵니다. <b>변환</b>은 결측 금액 '+ETL34.amtMissingFilled+'건을 중앙값 '+ETL34.med.toLocaleString()+'원으로 채우고, 금액 형식 '+ETL34.amtFmtFixed+'건과 날짜 형식 '+ETL34.dateFmtFixed+'건을 통일합니다. <b>적재</b>는 고객ID가 없어 되살릴 수 없는 '+ETL34.dropped.length+'건을 제외하고 '+ETL34.loaded.length+'건만 최종 적재합니다. 채움값은 버릴 행의 금액을 섞지 않도록 적재될 행의 금액만으로 구한 중앙값입니다.'); }
   },
 
   // ══════════ 2. CDC — 바뀐 것만 옮기기 ══════════
@@ -213,7 +225,7 @@
       var act = s.step<=1?0 : (s.step===2? [0]:[1,2]);
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'cdc_sync.py', s.step===3?[1,2]:(s.step===2?null:0));
 
-      var caps=['① 마지막 동기화 시점(ts='+LAST_SYNC34+') 이후 바뀐 행이 있는지 봅니다',
+      var caps=['① 기준: 마지막 동기화(ts='+LAST_SYNC34+') 시점의 잔액 10행',
                  '② 실제로 3건을 변경합니다 — 값이 바뀌고 타임스탬프가 '+LAST_SYNC34+'을 넘습니다',
                  '③ 「전체 재적재」 방식 — 매번 전체 행을 다시 옮깁니다',
                  '④ 「CDC(타임스탬프)」 방식 — ts>'+LAST_SYNC34+'인 행만 옮깁니다'];
@@ -222,8 +234,14 @@
 
       var statY=codeBot+42;
       ctx.font='12.5px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
-      if(s.step<2){
+      if(s.step===0){
+        ctx.fillStyle=GLD; ctx.fillText('변경 전 10행 · 동기화 완료 ts='+LAST_SYNC34, W*0.04, statY);
+        ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+        wrapText(ctx, '고객 잔액 표이며 앞 장면의 주문 금액과는 별개 자료입니다. ts 는 각 행이 마지막으로 바뀐 시각입니다', W*0.04, statY+20, W*0.42, 15);
+      } else if(s.step===1){
         ctx.fillStyle=GLD; ctx.fillText('실제 변경 행 수 = '+CHANGED_IDX34.length+'건', W*0.04, statY);
+        ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+        wrapText(ctx, 'M8 은 ts='+LAST_SYNC34+' 이라 \'ts>'+LAST_SYNC34+'\' 조건에 걸리지 않습니다 — 이미 동기화에 포함된 것으로 봅니다', W*0.04, statY+20, W*0.42, 15);
       } else if(s.step===2){
         ctx.fillStyle=RED; ctx.fillText('전체 재적재가 옮기는 행 = '+FULL_MOVE34+'건', W*0.04, statY);
       } else {
@@ -293,6 +311,7 @@
       ctx.fillStyle=GRN; ctx.fillText('n='+n+' 허브앤스포크 연결 = '+hubN+'개', W*0.04, statY+22);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('공식 n(n-1)/2 = '+(n*(n-1)/2)+' — 실제로 그은 선 개수와 일치합니다', W*0.04, statY+46);
+      wrapText(ctx, (p2pN===hubN ? 'n='+n+' 에서는 선 수가 같습니다(3 대 3). ' : '허브 방식이 선 '+(p2pN-hubN)+'개 적습니다. ')+'다만 허브 시스템 자체를 만들고 운영하는 비용은 이 선 수에 들어 있지 않아, 시스템이 적을 때는 허브가 이득이 아닐 수 있습니다', W*0.04, statY+66, W*0.42, 15);
 
       var rx0=W*0.50, rx1=W*0.965, midX=(rx0+rx1)/2, gy0=30, gh=140;
       // 좌: 포인트투포인트
@@ -346,22 +365,22 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var B=batchStats34(s.W);
       var code=[
-        {t:'bucket = floor(arrival / W)', hl:'floor'},
-        {t:'batch_latency = (bucket+1)*W - arrival', hl:'batch_latency'},
-        {t:'finish = max(arrival, prev_finish) + svc', hl:'finish'},
-        {t:'stream_latency = finish - arrival', hl:'stream_latency'}
+        {t:'ready = (floor(arrival / W) + 1) * W  # 배치', hl:'ready'},
+        {t:'ready = arrival                      # 스트림', hl:'ready'},
+        {t:'finish = max(ready, prev_finish) + svc', hl:'finish'},
+        {t:'latency = finish - arrival', hl:'latency'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'batch_vs_stream.py', s.W?[0,1]:null);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'batch_vs_stream.py', [0,1,2,3]);
       var statY=codeBot+20;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=BLU; ctx.fillText('배치(W='+s.W.toFixed(1)+'s) 평균지연 '+B.avg.toFixed(2)+'s · 실행횟수 '+B.batches+'회', W*0.04, statY);
       ctx.fillStyle=GRN; ctx.fillText('스트림 평균지연 '+STREAM34.avg.toFixed(3)+'s · 처리건수 '+STREAM34.ops+'건(개별)', W*0.04, statY+20);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('같은 이벤트 '+EVQ34.length+'건, 지연은 배치가 훨씬 크고 실행 오버헤드는 스트림이 훨씬 많습니다', W*0.04, statY+42);
+      wrapText(ctx, '같은 이벤트 '+EVQ34.length+'건을 같은 처리기(건당 '+ST34+'초)로 처리합니다. 지연 = 도착부터 처리 끝까지이며, 배치는 창이 닫힐 때까지 기다린 뒤 시작하는 점만 다릅니다', W*0.04, statY+42, W*0.42, 15);
 
       var rx0=W*0.50, rx1=W*0.965;
       // 위: 배치 지연시간 (사건별)
-      var t1=30,b1=150, maxB=Math.max.apply(null,B.lat);
+      var t1=30,b1=150, maxB=Math.max(Math.max.apply(null,B.lat), Math.max.apply(null,STREAM34.lat));
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(rx0,b1); ctx.lineTo(rx1,b1); ctx.stroke();
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('배치 지연시간(사건별, 초)', rx0, t1-8);
       function ex(i){ return rx0+(i/(EVQ34.length-1))*(rx1-rx0); }
@@ -370,16 +389,16 @@
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='right'; ctx.fillText(maxB.toFixed(1)+'s', rx0-4, t1+8);
 
       // 아래: 스트림 지연시간(사건별)
-      var t2=180, b2=290, maxS=0.35;
+      var t2=180, b2=290, maxS=maxB;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(rx0,b2); ctx.lineTo(rx1,b2); ctx.stroke();
-      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('스트림 지연시간(사건별, 초·같은 축척 아님)', rx0, t2-8);
+      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('스트림 지연시간(사건별, 초·위와 같은 축척)', rx0, t2-8);
       ctx.strokeStyle=GRN; ctx.lineWidth=1.8; ctx.beginPath();
       STREAM34.lat.forEach(function(v,i){ var x=ex(i), y=b2-(v/maxS)*(b2-t2); if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='right'; ctx.fillText(maxS.toFixed(2)+'s', rx0-4, t2+8);
-      ctx.textAlign='left'; ctx.fillText('버스트 구간에서 대기가 쌓여 지연이 순간적으로 늘어납니다', rx0, b2+16);
+      ctx.textAlign='left'; ctx.fillText('사건이 몰린 구간(2.0~2.06초)에서 대기가 쌓여 지연이 순간적으로 늘어납니다', rx0, b2+16);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 배치 윈도우 크기를 바꿔 지연시간이 실제로 늘어나는 것을 보세요', true);
-      E.big('배치냐 실시간이냐 — 지연시간과 처리량', '같은 이벤트 흐름 '+EVQ34.length+'건을 두 방식으로 실제 시뮬레이션합니다. <b>배치</b>는 W='+s.W.toFixed(1)+'초 창(window)마다 모아서 한꺼번에 처리하므로, 창이 끝나기 직전에 도착한 사건도 창이 닫힐 때까지 기다려야 해 평균 지연 '+B.avg.toFixed(2)+'초가 걸립니다 — 대신 '+B.batches+'번의 실행만으로 전부 처리됩니다. <b>스트림</b>은 도착 즉시(서비스 시간 '+ST34+'초) 처리해 평균 지연이 '+STREAM34.avg.toFixed(3)+'초로 훨씬 짧지만, 사건이 몰리는 순간(버스트)에는 한 대기열에 쌓여 지연이 순간적으로 늘어나고, '+STREAM34.ops+'번의 개별 처리 오버헤드를 그대로 떠안습니다. 큰 창일수록 배치 지연은 커지지만 실행 횟수는 줄어드는 이 맞교환(trade-off)이 배치와 실시간을 가르는 핵심입니다.'); }
+      E.big('배치냐 실시간이냐 — 지연시간과 처리량', '같은 이벤트 흐름 '+EVQ34.length+'건을 두 방식으로 실제 시뮬레이션합니다. 두 방식 모두 같은 처리기로 건당 '+ST34+'초에 처리하고, 지연은 도착부터 처리가 끝날 때까지입니다. <b>배치</b>는 W='+s.W.toFixed(1)+'초 창(window)마다 모아서 창이 닫힌 뒤 처리하므로, 창 앞쪽에 도착한 사건은 한 창 가까이 기다리고 끝나기 직전에 도착한 사건은 거의 기다리지 않아 평균 지연 '+B.avg.toFixed(2)+'초가 걸립니다 — 대신 '+B.batches+'번의 실행만으로 전부 처리됩니다. <b>스트림</b>은 도착 즉시 처리해 평균 지연이 '+STREAM34.avg.toFixed(3)+'초로 훨씬 짧지만, 사건이 몰리는 순간(버스트)에는 한 대기열에 쌓여 지연이 순간적으로 늘어나고, '+STREAM34.ops+'번의 개별 처리 오버헤드를 그대로 떠안습니다. 큰 창일수록 배치 지연은 커지지만 실행 횟수는 줄어드는 이 맞교환(trade-off)이 배치와 실시간을 가르는 핵심입니다.'); }
   },
 
   // ══════════ 5. 대용량 비정형 로그, 구조를 얻다 ══════════
@@ -388,12 +407,13 @@
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:"pat = r'^(INFO|WARN|ERROR)\\s+(\\S+)\\s+(.+)$'", hl:'pat'},
-        {t:'m = re.match(pat, line)', hl:'re.match'},
+        {t:"pat = re.compile(r'^(INFO|WARN|ERROR)\\s+'", hl:'pat'},
+        {t:"    r'(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})\\s+(.+)$')"},
+        {t:'m = pat.match(line)', hl:'pat.match'},
         {t:'if m: store(level=m[1], ts=m[2], msg=m[3])', hl:'store'},
         {t:'else: quarantine.append(line)  # 재처리', hl:'quarantine'}
       ];
-      var act = s.step===0?null : (s.step===1?[0,1]:[2,3]);
+      var act = s.step===0?null : (s.step===1?[0,1,2]:[3,4]);
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'log_parse.py', act);
 
       var caps=['① 로그 수집 — 원문 10줄, 형식이 제각각',
@@ -440,7 +460,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (수집 → 파싱 시도 → 구조화 저장)', true);
-      E.big('대용량 비정형 로그, 구조를 얻다', '서버에서 쏟아지는 로그 원문 10줄은 형식이 제각각인 <b>비정형 데이터</b>입니다. LEVEL·시각·메시지 순서를 검사하는 정규식으로 실제로 한 줄씩 파싱해 보면 '+LOG34.ok.length+'줄은 구조를 얻어 레벨(INFO '+LOG34.lv.INFO+'·WARN '+LOG34.lv.WARN+'·ERROR '+LOG34.lv.ERROR+')별로 나뉘어 저장되고, '+LOG34.fail.length+'줄은 형식이 안 맞아 재처리 대기함(quarantine)으로 빠집니다. 대용량 로그 수집 파이프라인은 이런 파싱 규칙을 수백만 줄에 반복 적용하는 일이며, 규칙에 걸리지 않는 줄을 버리지 않고 별도로 모아두는 것이 나중에 규칙을 보완할 실마리가 됩니다.'); }
+      E.big('대용량 비정형 로그, 구조를 얻다', '서버에서 쏟아지는 로그 원문 10줄은 레벨·시각 같은 약한 규칙이 있는 줄도 있지만 형식이 제각각이어서 바로 표로 읽을 수 없습니다(구조가 약하게만 있으면 반정형, 아예 없으면 비정형). 이것을 정형으로 바꾸는 것이 파싱입니다. LEVEL·시각·메시지 순서를 검사하는 정규식으로 실제로 한 줄씩 파싱해 보면 '+LOG34.ok.length+'줄은 구조를 얻어 레벨(INFO '+LOG34.lv.INFO+'·WARN '+LOG34.lv.WARN+'·ERROR '+LOG34.lv.ERROR+')별로 나뉘어 저장되고, '+LOG34.fail.length+'줄은 형식이 안 맞아 재처리 대기함(quarantine)으로 빠집니다. 대용량 로그 수집 파이프라인은 이런 파싱 규칙을 수백만 줄에 반복 적용하는 일이며, 규칙에 걸리지 않는 줄을 버리지 않고 별도로 모아두는 것이 나중에 규칙을 보완할 실마리가 됩니다.'); }
   }
 
   ];
