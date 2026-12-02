@@ -74,5 +74,9 @@ window.ADP_LABS = [
   { no:'0018', href:'labs/0018-bda05-sql-reshape-scale.html', part:'빅데이터', type:'질의·모양·그룹·규모·검증', order:'5장',
     title:'같은 보고서를 다른 길로 — 질의·모양·그룹·규모·검증', sub:'빅데이터 분석 5장',
     desc:'4장의 점수표와 출석표로 SQL(DuckDB)과 pandas 가 빈 칸에서 갈리는 곳, 긴 표와 넓은 표를 오가는 melt·pivot, agg·transform·filter 의 결과 단위, 큰 표를 줄이고 나눠 읽는 법, assert 와 시간 재기로 확인하는 법을 직접 만지며 도시별 보고서를 세 길로 낸다.',
+    done:true },
+  { no:'0019', href:'labs/0019-bda06-figures-read-by-eye.html', part:'빅데이터', type:'데이터 시각화', order:'6장',
+    title:'숫자표를 눈으로 읽는 그림으로 — 틀·분포·관계·비교·절제', sub:'빅데이터 분석 6장',
+    desc:'학년 120명의 점수 파일로 도화지와 그래프 칸(Figure·Axes), 구간 수가 바꾸는 히스토그램과 상자그림, 한 명이 흔드는 상관계수 r, 기준선이 부풀리는 막대, 장식을 덜어 낸 좋은 그래프를 직접 조작하며 matplotlib 으로 2×2 한 장에 모은다.',
     done:true }
 ];
