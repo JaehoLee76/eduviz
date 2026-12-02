@@ -186,71 +186,97 @@
 
   // ── ch12 벡터 정사영 (branchOf calc12_03) ──
   { id:'calc12_03_proj', branchOf:'calc12_03', ord:1,
-    enter:function(E){ var s=this.s={th:0.8}; E.Plot.range(-2,5,-2,3).lab('x','y'); sld(E,ctrl('v 방향 θ','prt',0,3.14,0.03,0.8),'prt',function(v){return v.toFixed(2);},function(v){s.th=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={th:0.8}; E.Plot.range(-4,5,-3.2,3.2).lab('x','y'); sld(E,ctrl('v 방향 θ','prt',0,3.14,0.03,0.8),'prt',function(v){return v.toFixed(2);},function(v){s.th=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,th=s.th; var u=[3,0], v=[3*Math.cos(th),3*Math.sin(th)]; var O=[P.X(0),P.Y(0)];
       P.axes();
-      var d=(v[0]*u[0]+v[1]*u[1])/(u[0]*u[0]+u[1]*u[1]), pjx=d*u[0], pjy=d*u[1];
+      var uu=u[0]*u[0]+u[1]*u[1], d=(v[0]*u[0]+v[1]*u[1])/uu, pjx=d*u[0], pjy=d*u[1];
+      var sp=d*Math.sqrt(uu);                    // 부호 있는 그림자 길이 = v·u/|u|
+      var perp=[v[0]-pjx,v[1]-pjy], chk=perp[0]*u[0]+perp[1]*u[1];   // 나머지(수직 성분)와 u 의 내적
       ctx.strokeStyle='rgba(126,224,176,0.5)'; ctx.lineWidth=1; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(P.X(v[0]),P.Y(v[1])); ctx.lineTo(P.X(pjx),P.Y(pjy)); ctx.stroke(); ctx.setLineDash([]);
       arr(ctx,O[0],O[1],P.X(u[0]),P.Y(u[1]),BLU,2.5);
       arr(ctx,O[0],O[1],P.X(v[0]),P.Y(v[1]),GLD,2.5);
       ctx.strokeStyle=GRN; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(P.X(pjx),P.Y(pjy)); ctx.stroke();
       ctx.font='13px sans-serif'; ctx.textAlign='left';
-      ctx.fillStyle=BLU; ctx.fillText('u', P.X(u[0])+6,P.Y(u[1])+4);
-      ctx.fillStyle=GLD; ctx.fillText('v', P.X(v[0])+6,P.Y(v[1])-2);
-      ctx.fillStyle=GRN; ctx.font='12px sans-serif'; ctx.fillText('proj_u v ('+(d*3).toFixed(2)+')', P.X(pjx*0.5),P.Y(pjy*0.5)-8);
-      E.big('proj_u v = (v·u / |u|²) u   ·   길이 = '+(d*3).toFixed(2), 'v를 u 방향으로 비춘 그림자(정사영, 초록) — 힘의 분해·최소제곱법의 기초'); }
+      ctx.fillStyle=BLU; ctx.fillText('u', P.X(u[0])+6,P.Y(u[1])+18);
+      ctx.fillStyle=GLD; ctx.fillText('v', P.X(v[0])+6,P.Y(v[1])-8);
+      ctx.fillStyle=GRN; ctx.font='12px sans-serif'; ctx.fillText('proj_u v', P.X(pjx*0.5)-14,P.Y(pjy*0.5)+30);
+      ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.fillText('(v − proj_u v)·u = '+(Math.abs(chk)<5e-9?0:chk).toFixed(3), P.X(-3.9), P.Y(3.0));
+      ctx.fillStyle='rgba(222,228,242,0.92)'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('그림자 길이 = v·u/|u| = '+sp.toFixed(2)+(sp<-0.005?'  (음수 — u 의 반대 방향에 떨어짐)':'  (부호 있는 길이)'), 14, P.geom().bot+32);
+      E.big('proj_u v = (v·u / |u|²) u   ·   그림자 길이 = '+sp.toFixed(2), sp<-0.005?'길이가 음수입니다 — v가 u와 반대쪽을 향해, 그림자가 u의 반대 방향(−x쪽)에 떨어지기 때문입니다 (부호 있는 길이)':'v를 u 방향으로 비춘 그림자(초록). 나란하면 가장 길고(3), 수직이면 0, 둔각이면 반대쪽에 떨어져 음수 — 나머지 v−proj는 u와 수직입니다'); }
   },
 
   // ── ch13 접평면 (branchOf calc13_01) ──  곡면의 선형근사
   { id:'calc13_01_tangplane', branchOf:'calc13_01', ord:1,
-    enter:function(E){ var s=this.s={d:0.4}; E.Plot.range(-3,3,-3,3).lab('x','y'); sld(E,ctrl('떨어진 거리 d','tpd',0,1.6,0.04,0.4),'tpd',function(v){return v.toFixed(2);},function(v){s.d=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={d:0.4}; E.Plot.range(-1.8,1.8,-1.3,1.3).lab('d','z'); sld(E,ctrl('떨어진 거리 d','tpd',0,1.6,0.04,0.4),'tpd',function(v){return v.toFixed(2);},function(v){s.d=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,d=s.d; function F(x,y){return Math.sin(x)*Math.cos(y);}
-      heat(E,F,-1,1); P.axes();
-      var px=0.6,py=0.5, fx=(F(px+1e-3,py)-F(px-1e-3,py))/2e-3, fy=(F(px,py+1e-3)-F(px,py-1e-3))/2e-3;
-      var qx=px+d*0.707, qy=py+d*0.707, approx=F(px,py)+fx*(qx-px)+fy*(qy-py), actual=F(qx,qy);
-      P.dot(px,py,'#ffffff'); P.dot(qx,qy,GLD);
-      ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=1; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(P.X(px),P.Y(py)); ctx.lineTo(P.X(qx),P.Y(qy)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.font='12px sans-serif';
-      ctx.fillStyle='#ffffff'; ctx.textAlign='right'; ctx.fillText('접점 P', P.X(px)-9,P.Y(py)-10);   // Q와 반대 방향(왼쪽 위)으로 — d가 작아도 안 겹치게
-      ctx.fillStyle=GLD; ctx.textAlign='left'; ctx.fillText('Q (d='+d.toFixed(2)+')', P.X(qx)+9,P.Y(qy)+16);
-      ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.fillText('z = sin x·cos y', P.X(-2.85),P.Y(2.7));
+      var px=0.6,py=0.5, q=Math.SQRT1_2, f0=F(px,py);
+      var fx=(F(px+1e-3,py)-F(px-1e-3,py))/2e-3, fy=(F(px,py+1e-3)-F(px,py-1e-3))/2e-3;   // 점 P에서 x, y 방향으로 한 걸음 갈 때 높이가 변하는 비율
+      var m=(fx+fy)*q;                                   // 접평면을 P에서 대각선 방향으로 자른 단면 = 기울기 m 인 직선
+      P.axes();
+      P.curve(function(t){ return F(px+t*q,py+t*q); }, VIO, 2.6);                  // 곡면의 단면(곡선)
+      P.curve(function(t){ return f0+m*t; }, GLD, 2);                              // 접평면의 단면(직선)
+      var actual=F(px+d*q,py+d*q), approx=f0+m*d;
+      ctx.strokeStyle=RED; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(P.X(d),P.Y(actual)); ctx.lineTo(P.X(d),P.Y(approx)); ctx.stroke();
+      P.dot(0,f0,'#ffffff'); P.dot(d,actual,'#ffffff'); P.dot(d,approx,GLD);
+      ctx.font='12px sans-serif'; ctx.textAlign='left';
+      ctx.fillStyle=VIO; ctx.fillText('곡면 단면', P.X(-1.7),P.Y(-0.9));
+      ctx.fillStyle=GLD; ctx.fillText('접평면 단면 (직선)', P.X(-1.7),P.Y(-1.15));
+      (function(){ var g=P.geom(); ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='rgba(222,228,242,0.92)'; ctx.fillText('z = sin x·cos y,  P = (0.6, 0.5):  fₓ = '+fx.toFixed(3)+',  f_y = '+fy.toFixed(3), 14, g.bot+32); ctx.fillText('Q 는 P 에서 대각선으로 d 떨어진 점 (Δx = Δy = d/√2) — 곡면 단면(보라) vs 접평면 단면(금색 직선)', 14, g.bot+48); })();
       E.big('접평면 근사 '+approx.toFixed(3)+'  vs  실제 '+actual.toFixed(3)+'  (오차 '+Math.abs(approx-actual).toFixed(3)+')',
-        '곡면도 한 점 근처에선 평평한 ‘접평면’으로 근사 — z ≈ f + fₓ·Δx + f_y·Δy (다변수 선형근사)'); }
+        'z = sin x·cos y, P = (0.6, 0.5): fₓ = '+fx.toFixed(3)+', f_y = '+fy.toFixed(3)+'. P에서 대각선으로 d 만큼 떨어진 Q의 높이는 보라 곡선, 접평면은 금색 직선입니다 (Δx=Δy=d/√2) — 가까우면 붙고 멀어질수록 벌어집니다'); }
   },
 
   // ── ch14 야코비안(변수변환 넓이배율) (branchOf calc14_01) ──
   { id:'calc14_01_jacobian', branchOf:'calc14_01', ord:1,
-    enter:function(E){ var s=this.s={ax:1.5}; E.Plot.range(-0.6,3.4,-0.6,3.4).lab('u','v'); sld(E,ctrl('가로 늘이기 a','jba',0.5,2.5,0.1,1.5),'jba',function(v){return v.toFixed(2);},function(v){s.ax=v;}); E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s; var a=s.ax,c=0.4,d=1.5;  // a=가로 배율(슬라이더), c=고정 전단, e1=(a,0), e2=(c,d)
+    enter:function(E){ var s=this.s={a:1.5,b:0.4,c:0,d:1.5}; E.Plot.range(-1.6,3.8,-1.6,3.8).lab('x','y');
+      E.controls('<div class="ctrl">'+['a:0.5:2.5:1.5','b:-1:1:0.4'].map(function(q){ var p=q.split(':'); return '<label'+(p[0]==='b'?' style="margin-left:12px"':'')+'>'+p[0]+'</label><input type="range" id="jb'+p[0]+'" min="'+p[1]+'" max="'+p[2]+'" step="0.1" value="'+p[3]+'"><output id="jb'+p[0]+'o">'+(+p[3]).toFixed(1)+'</output>'; }).join('')+'</div>'
+        +'<div class="ctrl">'+['c:-1:1:0','d:0.5:2.5:1.5'].map(function(q){ var p=q.split(':'); return '<label'+(p[0]==='d'?' style="margin-left:12px"':'')+'>'+p[0]+'</label><input type="range" id="jb'+p[0]+'" min="'+p[1]+'" max="'+p[2]+'" step="0.1" value="'+p[3]+'"><output id="jb'+p[0]+'o">'+(+p[3]).toFixed(1)+'</output>'; }).join('')+'</div>');
+      ['a','b','c','d'].forEach(function(k){ E.bind('#jb'+k,'input',function(e){ s[k]=+e.target.value; document.getElementById('jb'+k+'o').textContent=(+e.target.value).toFixed(1); E.blip(420,0.06); }); }); E.setOn([]); },
+    draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s; var a=s.a,b=s.b,c=s.c,d=s.d;
       P.axes();
-      // 원래 단위정사각형(흐림)
-      ctx.strokeStyle='rgba(155,153,163,0.5)'; ctx.lineWidth=1.4; ctx.strokeRect(P.X(0),P.Y(1),P.X(1)-P.X(0),P.Y(0)-P.Y(1));
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('단위정사각형 (넓이 1)', P.X(0.5),P.Y(0.5));
-      // 변환된 평행사변형
-      function M(u,v){ return [a*u+c*v, d*v]; }
-      var c00=M(0,0),c10=M(1,0),c11=M(1,1),c01=M(0,1);
+      // 변환 (u,v) → (x,y) = (a·u + b·v,  c·u + d·v)  ←  행렬 [[a, b],[c, d]]
+      function M(u,v){ return [a*u+b*v, c*u+d*v]; }
+      ctx.strokeStyle='rgba(155,153,163,0.6)'; ctx.lineWidth=1.4; ctx.strokeRect(P.X(0),P.Y(1),P.X(1)-P.X(0),P.Y(0)-P.Y(1));
+      var q=[M(0,0),M(1,0),M(1,1),M(0,1)];
       ctx.fillStyle='rgba(185,156,255,0.22)'; ctx.strokeStyle=VIO; ctx.lineWidth=2; ctx.beginPath();
-      ctx.moveTo(P.X(c00[0]),P.Y(c00[1])); ctx.lineTo(P.X(c10[0]),P.Y(c10[1])); ctx.lineTo(P.X(c11[0]),P.Y(c11[1])); ctx.lineTo(P.X(c01[0]),P.Y(c01[1])); ctx.closePath(); ctx.fill(); ctx.stroke();
-      var det=a*d-0*c;
-      var ctr=M(0.5,0.5); ctx.fillStyle=VIO; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('변환 후 (넓이 '+Math.abs(det).toFixed(2)+')', P.X(ctr[0]),P.Y(ctr[1]));
-      E.big('넓이 배율 = |J| = |ad − bc| = '+Math.abs(det).toFixed(3), '좌표변환은 작은 넓이를 |야코비안| 배로 늘립니다 — ∬f dA에서 dA→|J| du dv (극좌표의 r도 이 J)'); }
+      q.forEach(function(p,i){ if(i===0)ctx.moveTo(P.X(p[0]),P.Y(p[1])); else ctx.lineTo(P.X(p[0]),P.Y(p[1])); }); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // 변환된 도형의 넓이를 꼭짓점 좌표에서 직접 잼(신발끈 공식)
+      function shoelace(pp){ var t=0; for(var i=0;i<pp.length;i++){ var A=pp[i],B=pp[(i+1)%pp.length]; t+=A[0]*B[1]-B[0]*A[1]; } return t/2; }
+      var meas=shoelace(q), det=a*d-b*c, ctr=M(0.5,0.5);
+      
+      // 극좌표 변환 (r,θ)→(x,y) 는 점마다 배율이 다름: 같은 크기(Δr=Δθ=0.02)의 작은 칸을 옮겨 넓이를 잼
+      var dr=0.02, lines=[]; [0.5,1,2].forEach(function(r){ var pp=[[r-dr/2,0],[r+dr/2,0],[r+dr/2,dr],[r-dr/2,dr]].map(function(p){ return [p[0]*Math.cos(p[1]),p[0]*Math.sin(p[1])]; }); lines.push('r='+r+' → '+(Math.abs(shoelace(pp))/(dr*dr)).toFixed(2)); });
+      ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle='rgba(255,255,255,0.85)';
+      ctx.fillStyle=GRN; ctx.fillText('극좌표 변환의 작은 칸 넓이 ÷ ΔrΔθ:  '+lines.join('   '), P.X(-1.55), P.Y(-1.4));
+      (function(){ var g=P.geom(); ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='rgba(222,228,242,0.92)'; ctx.fillText('행렬 [['+a.toFixed(1)+', '+b.toFixed(1)+'], ['+c.toFixed(1)+', '+d.toFixed(1)+']]:  ad − bc = '+det.toFixed(2)+(det<0?'  (뒤집힘)':'')+'   ·   회색 = 단위정사각형, 보라 = 변환 결과', 14, g.bot+32); ctx.fillStyle=VIO; ctx.fillText('보라 평행사변형의 넓이(꼭짓점 좌표로 잼) = '+Math.abs(meas).toFixed(3)+'   ·   |ad − bc| = '+Math.abs(det).toFixed(3), 14, g.bot+48); })();
+      E.big('넓이 배율 = |ad − bc| = '+Math.abs(det).toFixed(3)+'   ·   꼭짓점으로 잰 넓이 '+Math.abs(meas).toFixed(3),
+        '행렬 [['+a.toFixed(1)+', '+b.toFixed(1)+'], ['+c.toFixed(1)+', '+d.toFixed(1)+']]: ad−bc = '+det.toFixed(2)+(det<0?' (뒤집힘)':'')+'. 회색 단위정사각형(넓이 1)이 보라 평행사변형으로 바뀌고, 그 배율이 |J| — 적분에서 dA 는 |J| du dv 로 바뀝니다. 극좌표는 점마다 배율이 달라 r 이 됩니다 (초록 줄)'); }
   },
 
   // ── ch15 보존장 판정 (branchOf calc15_03) ──  curl=0 ⇔ 퍼텐셜 존재
   { id:'calc15_03_conservative', branchOf:'calc15_03', ord:1,
-    enter:function(E){ var s=this.s={t:0}; E.Plot.range(-3,3,-3,3).lab('x','y'); sld(E,ctrl('장 (0보존·1회전)','cst',0,1,1,0),'cst',function(v){return v?'회전장':'보존장';},function(v){s.t=v;}); E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s; var Pf,Qf;
-      if(s.t){ Pf=function(x,y){return -y;}; Qf=function(x,y){return x;}; } else { Pf=function(x,y){return 2*x;}; Qf=function(x,y){return 2*y;}; }
+    enter:function(E){ var s=this.s={t:0}; E.Plot.range(-3,3,-3,3).lab('x','y'); sld(E,ctrl('장 (0 보존 · 1 회전 · 2 구멍난 장)','cst',0,2,1,0),'cst',function(v){return ['보존장','회전장','구멍난 장'][v];},function(v){s.t=v;}); E.setOn([]); },
+    draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s; var Pf,Qf,nm;
+      if(s.t===1){ Pf=function(x,y){return -y;}; Qf=function(x,y){return x;}; nm='F = (−y, x)  (회전장)'; }
+      else if(s.t===2){ Pf=function(x,y){return -y/(x*x+y*y);}; Qf=function(x,y){return x/(x*x+y*y);}; nm='F = (−y, x)/(x²+y²)'; }
+      else { Pf=function(x,y){return 2*x;}; Qf=function(x,y){return 2*y;}; nm='F = (2x, 2y)  (보존장)'; }
       // 보존장이면 등위선(퍼텐셜 x²+y²)
-      if(!s.t){ ctx.strokeStyle='rgba(126,224,176,0.35)'; ctx.lineWidth=1; for(var R=0.6;R<=2.8;R+=0.6){ ctx.beginPath(); for(var aa=0;aa<=6.30;aa+=0.06){ var x=P.X(R*Math.cos(aa)),y=P.Y(R*Math.sin(aa)); if(aa===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.closePath(); ctx.stroke(); } }
+      if(s.t===0){ ctx.strokeStyle='rgba(126,224,176,0.35)'; ctx.lineWidth=1; for(var R=0.6;R<=2.8;R+=0.6){ ctx.beginPath(); for(var aa=0;aa<=6.30;aa+=0.06){ var x=P.X(R*Math.cos(aa)),y=P.Y(R*Math.sin(aa)); if(aa===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.closePath(); ctx.stroke(); } }
       for(var gx=-2.5;gx<=2.5;gx+=0.7)for(var gy=-2.5;gy<=2.5;gy+=0.7){ var u=Pf(gx,gy),v=Qf(gx,gy),nn=Math.hypot(u,v)||1,Ln=Math.min(0.3,nn*0.1)/nn; arr(ctx,P.X(gx),P.Y(gy),P.X(gx+u*Ln),P.Y(gy+v*Ln),'rgba(185,156,255,0.7)',1.1); }
       P.axes();
+      // curl = ∂Q/∂x − ∂P/∂y 를 격자 100점에서 모두 재어 가장 큰 값을 본다
+      var e=1e-4, mx=0; for(var i=0;i<10;i++)for(var j=0;j<10;j++){ var xx=-2.35+0.5*i, yy=-2.35+0.5*j; var cl=(Qf(xx+e,yy)-Qf(xx-e,yy))/(2*e)-(Pf(xx,yy+e)-Pf(xx,yy-e))/(2*e); if(Math.abs(cl)>mx) mx=Math.abs(cl); }
+      // 반지름 1.5 원을 한 바퀴 도는 선적분
+      var loop=0, m=400, dth=2*Math.PI/m; for(var k=0;k<m;k++){ var th=(k+0.5)*dth, cx=1.5*Math.cos(th), cy=1.5*Math.sin(th); loop+=(Pf(cx,cy)*(-Math.sin(th))+Qf(cx,cy)*Math.cos(th))*1.5*dth; }
+      ctx.strokeStyle='rgba(255,210,122,0.8)'; ctx.setLineDash([5,4]); ctx.lineWidth=1.6; ctx.beginPath(); for(var a2=0;a2<=6.30;a2+=0.06){ var qx=P.X(1.5*Math.cos(a2)),qy=P.Y(1.5*Math.sin(a2)); if(a2===0)ctx.moveTo(qx,qy); else ctx.lineTo(qx,qy); } ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
       ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillStyle=VIO; ctx.fillText(s.t?'F = (−y, x)  (회전장)':'F = (2x, 2y)  (보존장)', P.X(-2.85),P.Y(2.75));
-      if(!s.t){ ctx.fillStyle='rgba(126,224,176,0.8)'; ctx.font='13px sans-serif'; ctx.fillText('등위선 f=x²+y²', P.X(1.0),P.Y(2.45)); }
-      var e=1e-3, curl=(Qf(0.3+e,0.3)-Qf(0.3-e,0.3))/(2*e) - (Pf(0.3,0.3+e)-Pf(0.3,0.3-e))/(2*e);
-      E.big('curl F = ∂Q/∂x − ∂P/∂y = '+curl.toFixed(2)+(Math.abs(curl)<0.01?'  = 0 → 보존장!':'  ≠ 0 → 비보존'),
-        Math.abs(curl)<0.01?'회전이 0이면 퍼텐셜 f가 존재(F=∇f) — 등위선(초록) 수직으로 흐름, 폐곡선 일=0':'회전이 0이 아니면 퍼텐셜이 없습니다(폐곡선 일≠0)'); }
+      ctx.fillStyle=VIO; ctx.fillText(nm, P.X(-2.85),P.Y(2.75));
+      if(s.t===0){ ctx.fillStyle='rgba(126,224,176,0.8)'; ctx.font='13px sans-serif'; ctx.fillText('등위선 f=x²+y²', P.X(1.0),P.Y(2.45)); }
+      ctx.fillStyle=GLD; ctx.font='12px sans-serif'; ctx.fillText('금색 점선 원(반지름 1.5)을 한 바퀴: ∮F·dr = '+(Math.abs(loop)<5e-6?0:loop).toFixed(3), 14, P.geom().bot+32);
+      var zero=mx<0.01, closed=Math.abs(loop)<0.01;
+      ctx.fillStyle='rgba(222,228,242,0.92)'; ctx.font='12px sans-serif'; ctx.fillText(s.t===2?'curl 은 어디서나 0 인데 원을 돌면 '+loop.toFixed(3)+' — 가운데 구멍 때문에 보존장이 아닙니다':(zero?'회전 0 이고 구멍도 없으니 퍼텐셜 f 가 존재 (F=∇f)':'회전이 0 이 아니면 퍼텐셜이 없습니다'), 14, P.geom().bot+48);
+      E.big('curl F = ∂Q/∂x − ∂P/∂y : 격자 100점 중 최댓값 '+mx.toFixed(3)+(zero?'  → 어디서나 0':'  ≠ 0 → 비보존'),
+        s.t===2?'curl이 어디서나 0인데도 원을 한 바퀴 돌면 '+loop.toFixed(3)+'(≠0)입니다 — 가운데 구멍 때문에 "구멍 없는 영역"이 아니라서, curl=0 만으로는 보존장이라 할 수 없습니다':(zero?'회전이 어디서나 0이고 구멍도 없으니 퍼텐셜 f가 존재(F=∇f) — 폐곡선 일 '+(Math.abs(loop)<5e-6?0:loop).toFixed(3)+'':'회전이 0이 아니면 퍼텐셜이 없습니다 — 폐곡선 일 '+loop.toFixed(3)+'≠0')); }
   }
 
   ];
