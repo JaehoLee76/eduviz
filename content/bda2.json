@@ -8,6 +8,14 @@
   "more_en": "A Python list stores pointers to scattered objects; a NumPy ndarray stores same-typed values contiguously, enabling vectorized operations like arr + 5 without an explicit loop. The byte counts shown are rough estimates (list 56B + 8B pointer and 28B int object per item; ndarray 112B + 8B per item, CPython 3.11, 64-bit) — small ints are actually shared, so exact numbers vary, but the structural gap (indirection vs contiguous block) always holds.",
   "xref": [
    {
+    "href": "adp/labs/0015-bda02-data-containers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "2장 · 데이터 타입과 구조",
+    "icon": "📖",
+    "track": "bda"
+   },
+   {
     "href": "math.html",
     "scene": "ch9_01",
     "label": "벡터란 무엇인가",
@@ -36,6 +44,14 @@
   },
   "xref": [
    {
+    "href": "adp/labs/0015-bda02-data-containers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "2장 · 데이터 타입과 구조",
+    "icon": "📖",
+    "track": "bda"
+   },
+   {
     "href": "python.html",
     "scene": "py2_05",
     "label": "자료구조 고르기",
@@ -57,6 +73,14 @@
   },
   "xref": [
    {
+    "href": "adp/labs/0015-bda02-data-containers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "2장 · 데이터 타입과 구조",
+    "icon": "📖",
+    "track": "bda"
+   },
+   {
     "href": "math.html",
     "scene": "ch4_04",
     "label": "집합과 벤다이어그램",
@@ -73,6 +97,14 @@
   "more": "<b>행·열·인덱스</b>: DataFrame의 뼈대는 <b>index</b>(행 이름표)·<b>columns</b>(열 이름표)·그 교차점의 값입니다. <code>df.loc[]</code>는 이름(라벨)으로, <code>df.iloc[]</code>는 위치(정수)로 접근합니다. 예를 들어 <code>df.loc[2, \"score\"]</code>는 이름표 2번 행의 score 열, <code>df.iloc[2, 2]</code>는 위에서 셋째 행·왼쪽에서 셋째 열 칸입니다. 이 표는 이름표가 0, 1, 2…라서 둘이 같은 칸(75.5)을 가리키지만 뜻은 다릅니다. 조건과 함께 쓰는 loc은 3장 4절에서 만납니다.\n\n<b>정수→float 승격</b>: age 열처럼 원래는 정수뿐이던 열에 결측이 하나 섞이면 dtype이 int64에서 <b>float64</b>로 바뀝니다. 반대로 bool 열에 결측이 섞이면 True/False/NaN을 모두 담아야 해서 <b>object</b>로 승격됩니다(pandas 최신 버전은 nullable 정수/불리언 타입(<code>Int64</code>·<code>boolean</code>)으로 이 문제를 피하기도 합니다).\n\n<b>describe()가 돌려주는 것</b>: 숫자 열에는 count(결측을 뺀 개수)·mean·std·min·25%·50%·75%·max의 여덟 값을 줍니다. 모두 결측을 제외하고 계산하며, 화면 아래에 선택한 열의 값이 그대로 나옵니다. name 같은 글자 열에는 평균 대신 count·unique·top·freq를 줍니다.",
   "more_en": "A Series is 1D indexed data; several Series sharing an index form a DataFrame, where each column keeps its own dtype. A key rule: if even one missing value appears in an otherwise-integer column, pandas upcasts that column to float64 (integers can't represent NaN) — and a bool column with missing values upcasts to object. describe() returns count, mean, std, min, 25%, 50%, 75% and max for a numeric column, all computed excluding missing values.",
   "xref": [
+   {
+    "href": "adp/labs/0015-bda02-data-containers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "2장 · 데이터 타입과 구조",
+    "icon": "📖",
+    "track": "bda"
+   },
    {
     "href": "math.html",
     "scene": "ch21_03",
@@ -94,6 +126,14 @@
    "solution": "<b>astype(float)</b>: \"NA\"를 숫자로 바꿀 수 없어 그 자리에서 <b>ValueError 예외</b>가 발생하고, 예외가 나면 결과가 하나도 돌려지지 않습니다 — 앞쪽의 \"12.5\"·\"7\"은 읽을 수 있었더라도 변환된 Series는 만들어지지 않고 전체 작업이 멈춥니다(성공 0개). <b>to_numeric(errors=\"coerce\")</b>: \"12.5\"→12.5, \"7\"→7.0, \"30.2\"→30.2로 정상 변환되고, \"NA\"만 <b>NaN</b>으로 바뀝니다(성공 3개, 실패 1개) — 나머지 데이터를 살리면서 실패 지점만 표시해 주는 쪽이 실무에 훨씬 적합합니다."
   },
   "xref": [
+   {
+    "href": "adp/labs/0015-bda02-data-containers.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "2장 · 데이터 타입과 구조",
+    "icon": "📖",
+    "track": "bda"
+   },
    {
     "href": "python.html",
     "scene": "py2_05",
