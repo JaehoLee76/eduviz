@@ -8,13 +8,13 @@
   var EDGES=[[0,1],[0,2],[1,3],[1,4],[2,4],[2,5],[4,5]];
   var WT={ '0-1':4,'0-2':2,'1-3':5,'1-4':1,'2-4':8,'2-5':3,'4-5':6 };
   function wt(a,b){ return WT[Math.min(a,b)+'-'+Math.max(a,b)]; }
-  function px(E,i){ return [E.W*0.16 + POS[i][0]*E.W*0.68, E.H*0.16 + POS[i][1]*E.H*0.50]; }
+  function px(E,i,o){ var sw=(o&&o.sw)||1, ox=(o&&o.ox)||0; return [ox + sw*(E.W*0.16 + POS[i][0]*E.W*0.68), E.H*0.16 + POS[i][1]*E.H*0.50]; }
 
   function drawGraph(E, opts){ opts=opts||{}; var ctx=E.ctx;
-    EDGES.forEach(function(e){ var a=px(E,e[0]), b=px(E,e[1]); var eh=opts.edgeHl&&opts.edgeHl(e[0],e[1]);
+    EDGES.forEach(function(e){ var a=px(E,e[0],opts), b=px(E,e[1],opts); var eh=opts.edgeHl&&opts.edgeHl(e[0],e[1]);
       ctx.strokeStyle=eh||'rgba(255,255,255,0.20)'; ctx.lineWidth=eh?4:2; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
       if(opts.weights){ ctx.fillStyle='#8a8893'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(wt(e[0],e[1]), (a[0]+b[0])/2, (a[1]+b[1])/2-5); } });
-    for(var i=0;i<POS.length;i++){ var p=px(E,i), h=opts.hl&&opts.hl(i);
+    for(var i=0;i<POS.length;i++){ var p=px(E,i,opts), h=opts.hl&&opts.hl(i);
       AV.node(E, p[0], p[1], opts.labelOf?opts.labelOf(i):NAME[i], { r:opts.r||23, fill:h&&h.fill?h.fill:'rgba(122,184,255,0.18)', stroke:h&&h.stroke?h.stroke:'#7ab8ff', text:h&&h.text?h.text:'#dfeefb', tag:h&&h.tag, fs:15 }); }
   }
   // 색(W/G/B) 기반 정점 강조
@@ -36,16 +36,41 @@
 
   // ══════════ 6.1 그래프 표현 (concept, 인터랙티브) ══════════
   { id:'algo6_02', concept:true,
-    enter:function(E){ this.s={sel:0}; E.setOn([]);
-      E.controls('<div class="ctrl"><label>정점 선택</label><input type="range" id="ss" min="0" max="5" step="1" value="0"><output id="sso">A</output></div>');
-      var self=this; E.bind('#ss','input',function(e){ self.s.sel=+e.target.value; document.getElementById('sso').textContent=NAME[self.s.sel]; E.blip(440,0.1); }); },
-    draw:function(E){ var s=this.s, ctx=E.ctx;
-      drawGraph(E, { r:20, hl:function(i){ if(i===s.sel) return {fill:'rgba(255,178,122,0.3)',stroke:ORA,text:ORA};
+    enter:function(E){ this.s={sel:1,tgt:4}; E.setOn([]);
+      E.controls('<div class="ctrl"><label>정점 선택</label><input type="range" id="ss" min="0" max="5" step="1" value="1"><output id="sso">B</output></div>'
+        +'<div class="ctrl"><label>이웃인지 확인할 정점</label><input type="range" id="st" min="0" max="5" step="1" value="4"><output id="sto">E</output></div>');
+      var self=this; E.bind('#ss','input',function(e){ self.s.sel=+e.target.value; document.getElementById('sso').textContent=NAME[self.s.sel]; E.blip(440,0.1); });
+      E.bind('#st','input',function(e){ self.s.tgt=+e.target.value; document.getElementById('sto').textContent=NAME[self.s.tgt]; E.blip(520,0.1); }); },
+    draw:function(E){ var s=this.s, ctx=E.ctx, n=NAME.length;
+      var G={ sw:0.52 };
+      drawGraph(E, { r:20, sw:G.sw, hl:function(i){ if(i===s.sel) return {fill:'rgba(255,178,122,0.3)',stroke:ORA,text:ORA};
+        if(i===s.tgt) return {fill:'rgba(122,184,255,0.30)',stroke:BLU,text:'#bfe0ff'};
         if(ADJ[s.sel].indexOf(i)>=0) return {fill:'rgba(143,227,181,0.22)',stroke:GRN,text:GRN}; return null; },
         edgeHl:function(a,b){ if(a===s.sel||b===s.sel) return GRN; return null; } });
-      ctx.fillStyle=ORA; ctx.font='600 16px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('인접 리스트  '+NAME[s.sel]+' → ['+ADJ[s.sel].map(function(i){return NAME[i];}).join(', ')+']', E.W/2, E.H*0.82); }
+      // 인접 행렬: 행 = 출발 정점, 열 = 도착 정점. 칸 값은 EDGES 에서 만든 0/1.
+      var M=[]; for(var r=0;r<n;r++){ M.push([]); for(var c=0;c<n;c++) M[r].push(0); }
+      EDGES.forEach(function(e){ M[e[0]][e[1]]=1; M[e[1]][e[0]]=1; });
+      var cs=Math.max(26,Math.min(E.H*0.075,44)), mx=E.W*0.56, my=E.H*0.17, ones=0;
+      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='600 13px sans-serif';
+      for(var c2=0;c2<n;c2++){ ctx.fillStyle=(c2===s.tgt)?BLU:DIM; ctx.fillText(NAME[c2], mx+(c2+1.5)*cs, my+cs/2); }
+      for(var r2=0;r2<n;r2++){ ctx.fillStyle=(r2===s.sel)?ORA:DIM; ctx.fillText(NAME[r2], mx+cs/2, my+(r2+1.5)*cs);
+        for(var c3=0;c3<n;c3++){ var x=mx+(c3+1)*cs, y=my+(r2+1)*cs, v=M[r2][c3]; ones+=v;
+          ctx.fillStyle=v?'rgba(143,227,181,0.20)':'rgba(255,255,255,0.04)'; ctx.fillRect(x+1,y+1,cs-2,cs-2);
+          if(r2===s.sel){ ctx.strokeStyle='rgba(255,178,122,0.55)'; ctx.lineWidth=1.5; ctx.strokeRect(x+1,y+1,cs-2,cs-2); }
+          if(c3===s.tgt){ ctx.strokeStyle='rgba(122,184,255,0.55)'; ctx.lineWidth=1.5; ctx.strokeRect(x+1,y+1,cs-2,cs-2); }
+          if(r2===s.sel&&c3===s.tgt){ ctx.strokeStyle='#ffffff'; ctx.lineWidth=2.5; ctx.strokeRect(x+1,y+1,cs-2,cs-2); }
+          ctx.fillStyle=v?GRN:'#6f6e7a'; ctx.font='600 13px sans-serif'; ctx.fillText(v, x+cs/2, y+cs/2); } }
+      ctx.textBaseline='alphabetic';
+      var mb=my+(n+1)*cs;
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('인접 행렬 '+n+'×'+n+'='+(n*n)+'칸 중 1이 '+ones+'칸 · 인접 리스트 원소 '+ones+'개', mx+(n+1)*cs/2, mb+16);
+      var lst=ADJ[s.sel], pos=lst.indexOf(s.tgt), look=(pos>=0?pos+1:lst.length);
+      ctx.fillStyle=ORA; ctx.font='600 15px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('인접 리스트  '+NAME[s.sel]+' → ['+lst.map(function(i){return NAME[i];}).join(', ')+']', E.W/2, E.H*0.84);
+      ctx.fillStyle=BLU; ctx.font='13px sans-serif';
+      ctx.fillText(NAME[s.sel]+'와 '+NAME[s.tgt]+'가 이웃인가? 행렬: M['+NAME[s.sel]+']['+NAME[s.tgt]+'] = '+M[s.sel][s.tgt]+' 한 칸만 보면 끝 · 리스트: '+NAME[s.sel]+'의 목록을 앞에서부터 '+look+'개 확인'+(pos>=0?'해 찾음':'해도 없음'), E.W/2, E.H*0.92); }
   },
+
 
   // ══════════ 6.2 BFS — 너비 우선 탐색 (코드+스텝) ══════════
   { id:'algo6_03',
@@ -129,8 +154,13 @@
         snap(10,'<b>'+NAME[u]+'</b> 의 모든 이웃 처리 끝 → BLACK, 종료시간 '+fin[u]+'. 되돌아갑니다.',null,'종료 f='+fin[u]);
         stack.pop();
       }
+      cur=-1; snap(2,'바깥 반복: 정점을 A 부터 차례로 훑습니다. 아직 WHITE 인 정점이 보이면 거기서 새로 탐색을 시작합니다.');
+      snap(3,'<b>A</b> 는 WHITE → DFS-VISIT(A) 호출.');
       visit(0);
-      cur=-1; snap(12,'<b>완료!</b> 한 길 끝까지 파고든 뒤 되돌아옴. 발견/종료 시간으로 간선 분류·위상정렬·SCC가 가능 = O(V+E).');
+      cur=-1; var roots=1; snap(2,'안쪽 탐색이 끝났으니 바깥 반복으로 돌아와 나머지 정점을 훑습니다.');
+      for(var r=1;r<n;r++){ if(col[r]==='W'){ roots++; cur=r; snap(3,'<b>'+NAME[r]+'</b> 가 아직 WHITE → 새 DFS-VISIT 시작.'); visit(r); cur=-1; } }
+      snap(3,'나머지 정점이 모두 BLACK 이라 새로 시작할 곳이 없습니다. 이 그래프는 A 한 곳에서 전부 닿았기 때문에 탐색을 시작한 정점은 '+roots+'개뿐입니다. 서로 이어지지 않은 덩어리가 있는 그래프라면 이 바깥 반복이 덩어리마다 한 번씩 새 탐색을 시작합니다.');
+      snap(12,'<b>완료!</b> 한 길 끝까지 파고든 뒤 되돌아옴. 발견/종료 시간으로 간선 분류·위상정렬·SCC가 가능 = O(V+E).');
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx;
       ctx.textAlign='center'; ctx.fillStyle='#dfeefb'; ctx.font='600 16px sans-serif';
@@ -171,7 +201,8 @@
         if(u<0) break; cur=u;
         snap(4,'미확정 중 가장 가까운 <b>'+NAME[u]+'</b>(거리 '+L(dist[u])+') 를 꺼냄(EXTRACT-MIN).');
         done[u]=true;
-        snap(5,'<b>'+NAME[u]+'</b> 의 최단거리 '+dist[u]+' <b>확정</b>. 이제 이웃을 완화합니다.');
+        var skip=ADJ[u].filter(function(v){ return done[v]; }).map(function(v){ return NAME[v]; });
+        snap(5,'<b>'+NAME[u]+'</b> 의 최단거리 '+dist[u]+' <b>확정</b>. 이제 이웃을 완화합니다.'+(skip.length?' 이웃 중 '+skip.join('·')+' 는 이미 확정이라, 완화해 봐도 거리가 줄지 않아(확정된 거리는 더 줄 수 없습니다) 건너뜁니다.':''));
         ADJ[u].forEach(function(v){ if(done[v]) return; var nd=dist[u]+wt(u,v);
           snap(8,'간선 '+NAME[u]+'→'+NAME[v]+'(w='+wt(u,v)+') 완화: '+dist[u]+'+'+wt(u,v)+'='+nd+' < 현재 '+L(dist[v])+' ?',[u,v]);
           if(nd<dist[v]){ dist[v]=nd; snap(9,'더 짧음! <b>'+NAME[v]+'</b> 거리를 <b>'+nd+'</b> 로 갱신.',[u,v]); }
@@ -198,10 +229,10 @@
       title:'가중 그래프 심화 — 최단경로·MST',
       sub:'다익스트라 너머의 최단경로와 최소 신장 트리. ↓ 심화학습에서 순서대로.',
       stages:[
-        {c:'#8fe3b5', t:'① 최단경로',   items:['벨만-포드','플로이드-워셜','DAG 최단','0-1 BFS','A*']},
+        {c:'#8fe3b5', t:'① 최단경로',   items:['벨만-포드','벨만-포드 증명','플로이드-워셜','DAG 최단','0-1 BFS','A*']},
         {c:'#ffb27a', t:'② 전쌍·변형',  items:['존슨','k번째 최단','최소 평균 사이클','양방향 탐색']},
         {c:'#f4a0c0', t:'③ 가속 힙',    items:['피보나치 힙','쌍 힙']},
-        {c:'#7ab8ff', t:'④ 최소 신장 트리', items:['MST','보루프카','차선 MST','MST 절단 성질']}
+        {c:'#7ab8ff', t:'④ 최소 신장 트리', items:['MST','MST 절단 성질','보루프카','차선 MST']}
       ],
       foot:'음수·DAG·휴리스틱 최단경로 → 전쌍·K등·평균 → 더 빠른 힙 → 최소 비용 연결(MST)' }); }
   },
@@ -240,7 +271,7 @@
       title:'고급 그래프 — DFS 응용과 구조',
       sub:'한 번의 DFS가 드러내는 그래프의 뼈대. ↓ 심화학습에서 순서대로.',
       stages:[
-        {c:'#8fe3b5', t:'① DFS 토대',   items:['위상 정렬','간선 분류','괄호 정리']},
+        {c:'#8fe3b5', t:'① DFS 토대',   items:['위상 정렬','간선 분류','괄호 정리','위상 정렬 정확성']},
         {c:'#ffb27a', t:'② 강연결·충족', items:['SCC','2-SAT']},
         {c:'#f4a0c0', t:'③ 연결성',     items:['단절점·다리','BCC','도미네이터']},
         {c:'#7ab8ff', t:'④ 오일러·경로', items:['오일러 경로','Hierholzer','중국인 우편배달부']},
