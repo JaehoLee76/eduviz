@@ -76,8 +76,8 @@
       var tx=ox+thr*ow; ctx.strokeStyle=GLD; ctx.lineWidth=2.4; ctx.setLineDash([5,4]);
       ctx.beginPath(); ctx.moveTo(tx,oy-4); ctx.lineTo(tx,oy+oh+4); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=GLD; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.fillText('θ='+thr.toFixed(2), tx, oy+oh+20);
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('θ 왼쪽 → 음성 예측', ox, oy+oh+20);
-      ctx.textAlign='right'; ctx.fillText('θ 오른쪽 → 양성 예측', ox+ow, oy+oh+38);
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('θ 왼쪽(p < θ) → 음성 예측', ox, oy+oh+56);
+      ctx.textAlign='right'; ctx.fillText('θ 오른쪽(p ≥ θ) → 양성 예측', ox+ow, oy+oh+56);
       ctx.textAlign='left'; ctx.fillStyle=BLU; ctx.fillText('● 실제 양성', ox, oy+oh+38);
       ctx.fillStyle=RED; ctx.fillText('● 실제 음성', ox+92, oy+oh+38);
 
@@ -131,7 +131,7 @@
       var bars=[ {lab:'정확도 Acc', f:'(TP+TN)/N', v:m.acc, col:CYA, det:'('+c.TP+'+'+c.TN+')/'+m.N},
                  {lab:'정밀도 Prec', f:'TP/(TP+FP)', v:m.prec, col:GLD, det:c.TP+'/('+c.TP+'+'+c.FP+')'},
                  {lab:'재현율 Rec', f:'TP/(TP+FN)', v:m.rec, col:GRN, det:c.TP+'/('+c.TP+'+'+c.FN+')'},
-                 {lab:'F1 점수', f:'2PR/(P+R)', v:m.f1, col:PNK, det:'조화평균'} ];
+                 {lab:'F1 점수', f:'2TP/(2TP+FP+FN)', v:m.f1, col:PNK, det:(2*c.TP)+'/('+(2*c.TP+c.FP+c.FN)+')'} ];
       var bx=W*0.40, bw=W*0.30, by0=H*0.20, bh=H*0.13, gap=H*0.155;
       for(var i=0;i<bars.length;i++){ var b=bars[i], yv=by0+i*gap;
         ctx.fillStyle='#dfeef0'; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText(b.lab, bx, yv-6);
@@ -144,12 +144,17 @@
       // 트레이드오프 설명(우측)
       var tx=W*0.78, ty=H*0.22;
       ctx.fillStyle='#dfeef0'; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('정밀도 ↔ 재현율', tx, ty);
-      ctx.fillStyle=GLD; ctx.font='12px sans-serif'; ctx.fillText('θ↑ : 정밀도↑ 재현율↓', tx, ty+24);
-      ctx.fillStyle=GRN; ctx.fillText('θ↓ : 재현율↑ 정밀도↓', tx, ty+44);
+      ctx.fillStyle=GLD; ctx.font='12px sans-serif'; ctx.fillText('θ↑ : 정밀도 대체로↑ 재현율↓', tx, ty+24);
+      ctx.fillStyle=GRN; ctx.fillText('θ↓ : 재현율↑ 정밀도 대체로↓', tx, ty+44);
       ctx.fillStyle=PNK; ctx.font='13px sans-serif'; ctx.fillText('F1 = 둘의 조화평균', tx, ty+70);
       ctx.fillStyle=DIM; ctx.fillText('(한쪽만 높으면 낮게)', tx, ty+88);
 
-      E.tapHint(W/2, H*0.95, 'θ를 올리면 정밀도↑·재현율↓ — F1이 둘의 균형을 한 숫자로', true);
+      // 슬라이더 눈금(0.05 간격) 전체를 시험해, F1 이 가장 큰 θ 와 정확도가 가장 큰 θ 를 실계산
+      var bF=-1,bFt=0,bA=-1,bAt=0; for(var q=1;q<=19;q++){ var tq=Math.round(q*5)/100, mq=metrics(confusion(tq)); if(mq.f1>bF+1e-9){ bF=mq.f1; bFt=tq; } if(mq.acc>bA+1e-9){ bA=mq.acc; bAt=tq; } }
+      ctx.fillStyle=PNK; ctx.font='12px sans-serif'; ctx.fillText('F1 최대: θ='+bFt.toFixed(2)+' ('+bF.toFixed(3)+')', tx, ty+120);
+      ctx.fillStyle=CYA; ctx.fillText('정확도 최대: θ='+bAt.toFixed(2)+' ('+bA.toFixed(3)+')', tx, ty+140);
+      ctx.fillStyle=DIM; ctx.fillText('최종 θ는 놓침·헛다리의 대가로 정함', tx, ty+160);
+      E.tapHint(W/2, H*0.95, 'θ를 올리면 재현율은 줄고 정밀도는 대체로 오릅니다 — F1이 둘의 균형을 한 숫자로', true);
       E.big('정확도·정밀도·재현율·F1', '같은 혼동행렬을 네 각도로 봅니다. 정밀도는 "양성이라 외친 것 중 진짜 비율", 재현율은 "진짜 양성을 얼마나 건졌나". 둘은 임계값을 사이에 두고 시소를 타고, F1이 그 균형을 하나로 묶습니다.'); }
   },
 
@@ -173,23 +178,23 @@
       ctx.beginPath(); ctx.moveTo(SX(0),SY(0)); ctx.lineTo(SX(1),SY(1)); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('무작위(AUC=0.5)', SX(0.55),SY(0.45));
 
-      // ── ROC 점들: 임계값을 1→0으로 쓸며 (FPR,TPR) 실측 ──
-      var thrs=[]; for(var t=1.0; t>=-0.001; t-=0.05) thrs.push(Math.max(0,t));
-      var pts=[]; for(var i=0;i<thrs.length;i++){ var m=metrics(confusion(thrs[i])); pts.push([m.fpr,m.tpr,thrs[i]]); }
-      // (0,0)부터 (1,1)까지 정렬은 thr 내림차순이면 자연히 FPR/TPR 단조증가
-      // 곡선
+      // ── ROC 점들: 임계값을 샘플 점수 하나씩 지나며(높은 점수부터) (FPR,TPR) 실측. 맨 앞 (0,0)=양성 예측 0건.
+      var sc=DATA.map(function(d){return d[0];}).sort(function(a,b){return b-a;});
+      var pts=[[0,0,Infinity]]; for(var i=0;i<sc.length;i++){ var m=metrics(confusion(sc[i])); pts.push([m.fpr,m.tpr,sc[i]]); }
+      // 곡선(계단)
       ctx.strokeStyle=CYA; ctx.lineWidth=2.6; ctx.beginPath();
       for(i=0;i<pts.length;i++){ var X=SX(pts[i][0]), Y=SY(pts[i][1]); if(i===0)ctx.moveTo(X,Y); else ctx.lineTo(X,Y); } ctx.stroke();
       // 채움(AUC 영역)
       ctx.fillStyle='rgba(61,214,220,0.10)'; ctx.beginPath(); ctx.moveTo(SX(0),SY(0));
       for(i=0;i<pts.length;i++) ctx.lineTo(SX(pts[i][0]),SY(pts[i][1]));
       ctx.lineTo(SX(1),SY(0)); ctx.closePath(); ctx.fill();
-      // 점
       for(i=0;i<pts.length;i++){ ctx.fillStyle=BLU; ctx.beginPath(); ctx.arc(SX(pts[i][0]),SY(pts[i][1]),3,0,7); ctx.fill(); }
 
-      // ── AUC 사다리꼴 적분(실측) ── (FPR 오름차순으로 정렬해 적분)
-      var sorted=pts.slice().sort(function(a,b){ return a[0]-b[0]; });
-      var auc=0; for(i=1;i<sorted.length;i++){ var dx=sorted[i][0]-sorted[i-1][0]; auc+=dx*(sorted[i][1]+sorted[i-1][1])/2; }
+      // ── AUC 사다리꼴 적분(실측) + 양성·음성 짝 비교(실측): 두 값은 같아야 한다
+      var auc=0; for(i=1;i<pts.length;i++){ auc+=(pts[i][0]-pts[i-1][0])*(pts[i][1]+pts[i-1][1])/2; }
+      var posN=0,negN=0,win=0; for(i=0;i<DATA.length;i++){ if(DATA[i][1]) posN++; else negN++; }
+      for(i=0;i<DATA.length;i++){ if(!DATA[i][1]) continue; for(var j=0;j<DATA.length;j++){ if(DATA[j][1]) continue; if(DATA[i][0]>DATA[j][0]) win++; else if(DATA[i][0]===DATA[j][0]) win+=0.5; } }
+      var pairAuc=win/(posN*negN);
 
       // 현재 임계값 점 강조
       var cm=metrics(confusion(s.thr));
@@ -201,12 +206,13 @@
       // 우측 패널
       var tx=W*0.70, ty=H*0.26;
       ctx.fillStyle=CYA; ctx.font='700 22px sans-serif'; ctx.textAlign='left'; ctx.fillText('AUC = '+auc.toFixed(3), tx, ty);
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('(ROC 곡선 아래 넓이, 사다리꼴 적분)', tx, ty+22);
-      ctx.fillStyle='#dfeef0'; ctx.font='12px sans-serif';
-      ctx.fillText('TPR = TP/(TP+FN) = 재현율', tx, ty+54);
-      ctx.fillText('FPR = FP/(FP+TN)', tx, ty+74);
-      ctx.fillStyle=GRN; ctx.fillText('AUC 1.0 = 완벽 · 0.5 = 동전', tx, ty+102);
-      ctx.fillStyle=DIM; ctx.fillText('임계값과 무관한 분리력 척도', tx, ty+122);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('(ROC 곡선 아래 넓이, 사다리꼴 합)', tx, ty+20);
+      ctx.fillStyle='#dfeef0'; ctx.font='600 13px sans-serif'; ctx.fillText('짝 비교 AUC = '+pairAuc.toFixed(3), tx, ty+46);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('양성·음성 '+(posN*negN)+'쌍 중 양성 점수가 더 높은 비율', tx, ty+64);
+      ctx.fillStyle='#dfeef0'; ctx.fillText('TPR = TP/(TP+FN) = 재현율', tx, ty+92);
+      ctx.fillText('FPR = FP/(FP+TN)', tx, ty+112);
+      ctx.fillStyle=GRN; ctx.fillText('AUC 1.0 = 완벽 · 0.5 = 동전', tx, ty+138);
+      ctx.fillStyle=DIM; ctx.fillText('대략 0.7 보통 · 0.8 좋음 · 0.9 매우 좋음', tx, ty+158);
 
       E.tapHint(W/2, H*0.95, 'θ를 움직이면 금색 점이 곡선 위를 미끄러집니다 — 곡선 자체·AUC는 임계값과 무관', true);
       E.big('ROC 곡선과 AUC', '임계값을 1에서 0까지 쓸어내리면 (FPR, TPR) 한 점이 좌하단에서 우상단으로 기어오릅니다. 그 궤적이 ROC, 그 아래 넓이가 AUC — 임계값을 정하기 전에도 분류기의 분리력을 한 숫자로 말해 줍니다.'); }
@@ -256,66 +262,69 @@
       ctx.fillStyle=CYA; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('— 훈련오차 (↓)', gx+6, gy+14);
       ctx.fillStyle=PNK; ctx.fillText('— 검증오차 (U자)', gx+6, gy+32);
 
-      // 판정
-      var verdict = s.deg<=2 ? '과소적합 — 편향↑(너무 단순)' : (ete>etr*2.2 ? '과적합 — 분산↑(잡음 암기)' : '균형 — 잘 일반화');
-      var vc = s.deg<=2?GLD : (ete>etr*2.2?RED:GRN);
+      // 판정: 검증오차가 가장 낮은 차수가 기준(그보다 단순하면 과소적합, 더 복잡해 검증오차가 다시 커지면 과적합)
+      var bestD=1; for(i=1;i<degs.length;i++){ if(eteA[i]<eteA[bestD-1]) bestD=degs[i]; }
+      var ratioV=ete/eteA[bestD-1];
+      ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(GX(bestD),GY(eteA[bestD-1]),5.5,0,7); ctx.fill();
+      ctx.fillStyle=GRN; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('● 검증오차 최저 (차수 '+bestD+')', gx+6, gy+50);
+      var verdict, vc;
+      if(ratioV<=1.3){ verdict='균형 — 잘 일반화'; vc=GRN; }
+      else if(s.deg<bestD){ verdict='과소적합 — 편향↑(너무 단순)'; vc=GLD; }
+      else { verdict='과적합 — 분산↑(잡음 암기)'; vc=RED; }
       ctx.fillStyle=vc; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText(verdict, W*0.29, H*0.86);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-      ctx.fillText('훈련오차 '+etr.toFixed(4)+'  ·  검증오차 '+ete.toFixed(4), W*0.29, H*0.90);
+      ctx.fillText('훈련오차 '+etr.toFixed(4)+'  ·  검증오차 '+ete.toFixed(4)+' (최저의 '+ratioV.toFixed(1)+'배)', W*0.29, H*0.90);
 
-      E.tapHint(W/2, H*0.95, '차수를 올리면 훈련오차는 계속↓, 검증오차는 U자 — 최저점이 최적 복잡도', true);
+      E.tapHint(W/2, H*0.95, '차수를 올리면 훈련오차는 계속↓, 검증오차는 대체로 U자 — 초록 점(최저)이 최적 복잡도', true);
       E.big('편향-분산과 과적합', '모델을 복잡하게 할수록 훈련오차는 끝없이 줄지만, 검증오차는 한번 내려갔다 다시 치솟습니다(U자). 단순하면 편향이 커 못 잡고, 복잡하면 분산이 커 잡음까지 외웁니다. 그 골짜기 바닥이 가장 잘 일반화하는 지점입니다.'); }
   },
 
   // ══════════ 5. 교차검증 (k-fold) ══════════
   { id:'ai4_05',
-    enter:function(E){ var self=this; this.s={k:5};
-      E.controls('<div class="ctrl"><label>폴드 수 k</label><input type="range" id="kf" min="2" max="10" step="1" value="5"><output id="kfo">5</output></div>');
-      E.bind('#kf','input',function(e){ self.s.k=+e.target.value; document.getElementById('kfo').textContent=e.target.value; E.blip(340,0.06); }); E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, k=s.k;
-      // 데이터: 20개를 차수=3 다항회귀로, 각 폴드를 검증으로 빼고 나머지로 적합 → 검증MSE 실측.
+    enter:function(E){ var self=this; this.s={k:5, mode:0};
+      E.controls('<div class="ctrl"><label>폴드 수 k</label><input type="range" id="kf" min="2" max="10" step="1" value="5"><output id="kfo">5</output>'
+        +'<label style="margin-left:14px">나누는 방법</label><input type="range" id="kmd" min="0" max="1" step="1" value="0"><output id="kmdo">섞어서</output></div>');
+      E.bind('#kf','input',function(e){ self.s.k=+e.target.value; document.getElementById('kfo').textContent=e.target.value; E.blip(340,0.06); });
+      E.bind('#kmd','input',function(e){ self.s.mode=+e.target.value; document.getElementById('kmdo').textContent=['섞어서','연속 구간'][self.s.mode]; E.blip(300,0.06); }); E.setOn([]); },
+    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, k=s.k, i, f;
+      // 데이터 20개(x 오름차순)를 차수=3 다항회귀로, 각 폴드를 검증으로 빼고 나머지로 적합 → 검증MSE 실측.
       var ALL=TR.concat(TE).slice().sort(function(a,b){return a[0]-b[0];});
       var N=ALL.length;
-      // 폴드 인덱스 분배(결정적, 연속 블록)
-      var folds=[]; for(var f=0;f<k;f++) folds.push([]);
-      for(var i=0;i<N;i++){ folds[Math.floor(i*k/N)].push(ALL[i]); }
-      // 각 폴드 검증 성능(MSE) 실측
-      var scores=[], sum=0, cnt=0;
-      for(f=0;f<k;f++){ if(!folds[f].length)continue;
-        var val=folds[f], tr=[]; for(var g=0;g<k;g++){ if(g!==f) tr=tr.concat(folds[g]); }
-        var co=polyfit(tr,3); var e=mse(val,co); scores.push({f:f,e:e,n:val.length}); sum+=e; cnt++; }
-      var avg=cnt?sum/cnt:0;
-      var vr=0; for(i=0;i<scores.length;i++){ var d=scores[i].e-avg; vr+=d*d; } vr=scores.length?Math.sqrt(vr/scores.length):0;
+      // 섞기: 고정 시드(해시)로 순위를 매겨 순위를 k로 나눈 나머지를 폴드로 — 어느 폴드도 x 전체를 골고루 가진다
+      function hr(i){ return ((Math.sin(i*12.9898+78.233)*43758.5453)%1+1)%1; }
+      var order=[]; for(i=0;i<N;i++) order.push(i); order.sort(function(a,b){ return hr(a*3+1)-hr(b*3+1); });
+      var rank=[]; for(i=0;i<N;i++) rank[order[i]]=i;
+      function foldOf(method,idx){ return method===0 ? rank[idx]%k : Math.floor(idx*k/N); }   // 0=섞어서, 1=연속 구간
+      function run(method){ var fo=[], sc=[], sum=0; for(i=0;i<N;i++) fo.push(foldOf(method,i));
+        for(f=0;f<k;f++){ var va=[], tr=[]; for(i=0;i<N;i++){ (fo[i]===f?va:tr).push(ALL[i]); }
+          var e=mse(va,polyfit(tr,3)); sc.push(e); sum+=e; }
+        var avg=sum/k, vr=0; for(f=0;f<k;f++){ var d=sc[f]-avg; vr+=d*d; } return {fold:fo,scores:sc,avg:avg,sd:Math.sqrt(vr/k)}; }
+      var cur=run(s.mode), shuf=run(0), seq=run(1);
 
-      // ── 위쪽: 데이터 띠를 k 블록으로 분할, 각 줄에서 한 블록이 검증(노랑), 나머지 훈련(시안) ──
-      var ox=W*0.08, ow=W*0.56, oy=H*0.16, rowH=Math.min(H*0.55/k, H*0.07), gapR=rowH*1.25;
-      ctx.fillStyle='#dfeef0'; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText(k+'-겹 교차검증 — 각 줄마다 한 폴드를 검증, 나머지로 학습', ox, oy-10);
+      // ── 왼쪽: 한 줄 = 한 회차. 칸 하나 = 데이터 한 개(x 작은 쪽 → 큰 쪽). 노랑=검증, 시안=훈련 ──
+      var ox=W*0.08, ow=W*0.50, oy=H*0.17, rowH=Math.min(H*0.55/k, H*0.07), gapR=rowH*1.25, cw=ow/N;
+      ctx.fillStyle='#dfeef0'; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText(k+'-겹 · '+['섞어서','연속 구간'][s.mode]+' 나누기 — 노랑 = 그 회차의 검증', ox, oy-24);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('x가 작은 데이터 →', ox, oy-8); ctx.textAlign='right'; ctx.fillText('x가 큰 데이터', ox+ow, oy-8);
       for(f=0;f<k;f++){ var ry=oy+f*gapR;
         ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='right'; ctx.fillText('회차 '+(f+1), ox-8, ry+rowH*0.7);
-        for(var b=0;b<k;b++){ var bx=ox+b*ow/k, bw=ow/k-2;
-          var isVal=(b===f);
-          ctx.fillStyle = isVal? GLD : 'rgba(61,214,220,0.45)';
-          ctx.fillRect(bx, ry, bw, rowH); }
-        // 이 회차 점수
-        var sc=null; for(i=0;i<scores.length;i++) if(scores[i].f===f) sc=scores[i];
-        if(sc){ ctx.fillStyle=GLD; ctx.font='600 12px sans-serif'; ctx.textAlign='left'; ctx.fillText('검증MSE '+sc.e.toFixed(4), ox+ow+12, ry+rowH*0.7); } }
-      // 범례
-      var ly=oy+k*gapR+6;
-      ctx.fillStyle=GLD; ctx.fillRect(ox, ly, 16, 10); ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('검증 폴드', ox+22, ly+9);
-      ctx.fillStyle='rgba(61,214,220,0.45)'; ctx.fillRect(ox+110, ly, 16, 10); ctx.fillStyle='#dfeef0'; ctx.fillText('훈련 폴드', ox+132, ly+9);
+        for(i=0;i<N;i++){ ctx.fillStyle=(cur.fold[i]===f)?GLD:'rgba(61,214,220,0.45)'; ctx.fillRect(ox+i*cw, ry, cw-2, rowH); }
+        ctx.fillStyle=GLD; ctx.font='600 12px sans-serif'; ctx.textAlign='left'; ctx.fillText('검증MSE '+cur.scores[f].toFixed(4), ox+ow+10, ry+rowH*0.7); }
+      var ly=oy+k*gapR+4;
+      ctx.fillStyle=GLD; ctx.fillRect(ox, ly, 16, 10); ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('검증', ox+22, ly+9);
+      ctx.fillStyle='rgba(61,214,220,0.45)'; ctx.fillRect(ox+70, ly, 16, 10); ctx.fillStyle='#dfeef0'; ctx.fillText('훈련', ox+92, ly+9);
 
-      // ── 우측: 평균±편차 ──
-      var tx=W*0.74, ty=H*0.30;
-      ctx.fillStyle=CYA; ctx.font='700 20px sans-serif'; ctx.textAlign='left'; ctx.fillText('평균 MSE', tx, ty);
-      ctx.fillStyle=CYA; ctx.font='700 26px sans-serif'; ctx.fillText(avg.toFixed(4), tx, ty+34);
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('± '+vr.toFixed(4)+' (표준편차)', tx, ty+58);
-      ctx.fillStyle='#dfeef0'; ctx.font='12px sans-serif';
-      ctx.fillText(k+'개 회차 성능의 평균', tx, ty+88);
-      ctx.fillStyle=GRN; ctx.fillText('모든 데이터가 검증에 한 번씩', tx, ty+110);
-      ctx.fillStyle=DIM; ctx.fillText('k↑ : 추정 안정·계산 비용↑', tx, ty+130);
-      ctx.fillStyle=DIM; ctx.fillText('k=N → LOOCV(하나씩 빼기)', tx, ty+148);
+      // ── 우측: 평균과 두 방식 나란히 ──
+      var tx=W*0.76, ty=H*0.22;
+      ctx.fillStyle=CYA; ctx.font='700 15px sans-serif'; ctx.textAlign='left'; ctx.fillText('평균 MSE (선택한 방식)', tx, ty);
+      ctx.fillStyle=CYA; ctx.font='700 24px sans-serif'; ctx.fillText(cur.avg.toFixed(4), tx, ty+30);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('± '+cur.sd.toFixed(4)+' (회차 사이 표준편차)', tx, ty+50);
+      ctx.fillStyle='#dfeef0'; ctx.font='600 13px sans-serif'; ctx.fillText('두 방식 나란히 (k='+k+')', tx, ty+84);
+      ctx.fillStyle=(s.mode===0)?GRN:DIM; ctx.font='13px sans-serif'; ctx.fillText('섞어서     '+shuf.avg.toFixed(4), tx, ty+106);
+      ctx.fillStyle=(s.mode===1)?GLD:DIM; ctx.fillText('연속 구간 '+seq.avg.toFixed(4), tx, ty+126);
+      ctx.fillStyle=RED; ctx.font='12px sans-serif'; ctx.fillText('연속 구간은 섞어서의 '+(seq.avg/shuf.avg).toFixed(1)+'배', tx, ty+148);
+      ctx.fillStyle=DIM; ctx.fillText('마지막 폴드가 훈련에 없는 x 범위', tx, ty+168); ctx.fillText('(외삽)를 맞혀야 하기 때문입니다.', tx, ty+186);
 
-      E.tapHint(W/2, H*0.95, 'k를 바꾸면 분할·회차·평균이 실시간 재계산됩니다', true);
+      E.tapHint(W/2, H*0.95, 'k와 나누는 방법을 바꿔 보세요 — 연속 구간은 외삽 때문에 점수가 크게 나빠집니다', true);
       E.big('교차검증 (k-겹)', '한 번의 분할 운에 성적을 맡기지 않습니다. 데이터를 k조각으로 나눠 돌아가며 한 조각씩 시험으로 쓰고, k번의 점수를 평균 냅니다. 모든 데이터가 학습에도 평가에도 쓰여, 적은 데이터에서도 정직한 성능을 얻습니다.'); }
   }
 

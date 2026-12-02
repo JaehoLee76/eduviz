@@ -3,7 +3,7 @@
    엔진(js/engine.js) 공유. 색: AI=시안 테마(#3dd6dc).
    골든룰: 화면의 직선·손실·기울기는 모두 실시간 경사하강(수치 계산)으로 산출(베껴 그리기 금지). */
 (function(){
-  var CYA='#3dd6dc', BLU='#7ab8ff', GLD='#ffd27a', GRN='#7ee0b0', PNK='#f4a0c0', DIM='#9b99a3';
+  var CYA='#3dd6dc', BLU='#7ab8ff', GLD='#ffd27a', GRN='#7ee0b0', PNK='#f4a0c0', DIM='#9b99a3', RED='#f0888a';
   // 딥러닝의 아버지 제프리 힌턴 — 역전파를 부활시켜 신경망 시대를 연 인물(인트로 배경)
   var HINTON=new Image(); var HINTON_OK=false; HINTON.onload=function(){ HINTON_OK=true; }; HINTON.src='assets/hinton.svg';
 
@@ -68,7 +68,7 @@
         ctx.moveTo(SX(0),SY(r.b)); ctx.lineTo(SX(1),SY(r.w+r.b)); ctx.stroke();
         // 손실 실측값(감소)
         ctx.globalAlpha=seam; ctx.fillStyle=CYA; ctx.font='600 15px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('손실(MSE) = '+r.mse.toFixed(4)+'   ·   '+nSteps+'번째 학습', ox, oy+26);
+        ctx.fillText('손실 = '+r.mse.toFixed(4)+' (오차²의 평균, MSE)   ·   '+nSteps+'번째 학습', ox, oy+26);
       }
       // 마무리(ph>0.85): 작은 신경망 점화
       if(ph>=0.84){ var np=ss(0,1,(ph-0.84)/0.16), nx=W*0.80, ny=H*0.32, L=[2,3,1], gap=46;
@@ -94,28 +94,39 @@
 
   // ── 환영: 손실 곡면을 따라 공이 굴러 내려간다(경사하강이 최소를 찾는 그림) ──
   { id:'ai0_01',
-    enter:function(E){ this.s={}; E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, t=(E.frame%600)/600;
-      // 손실 L(w) = (w-1.3)^2*0.7 + 0.15 (볼록). 경사하강 w←w-η·L'(w) 실제 반복
-      function L(w){ return 0.7*(w-1.3)*(w-1.3)+0.15; }
-      function dL(w){ return (L(w+1e-3)-L(w-1e-3))/2e-3; }
-      var nSteps=Math.round(t*42), w=-1.4, lr=0.18; for(var s=0;s<nSteps;s++){ w-=lr*dL(w); }
-      var X0=-1.8,X1=4.0, ox=W*0.16,pw=W*0.68, oy=H*0.74, pv=H*0.50, LMAX=L(X0);
+    enter:function(E){ var self=this; this.s={lr:1.0};
+      E.controls('<div class="ctrl"><label>학습률 η (한 걸음의 크기)</label><input type="range" id="lr" min="0.2" max="3.4" step="0.2" value="1"><output id="lro">1.0</output></div>');
+      E.bind('#lr','input',function(e){ self.s.lr=+e.target.value; document.getElementById('lro').textContent=(+e.target.value).toFixed(1); E.blip(340,0.05); }); E.setOn([]); },
+    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, t=(E.frame%600)/600, lr=this.s.lr, N=DATA.length, i, k;
+      // 손실 L(w) = 인트로 직선 데이터에서 절편을 0으로 두고 기울기 w만 바꿨을 때의 MSE(실계산). 기울기(∂L/∂w)도 같은 데이터에서 계산.
+      function L(w){ var q=0; for(i=0;i<N;i++){ var e=w*DATA[i][0]-DATA[i][1]; q+=e*e; } return q/N; }
+      function dL(w){ var q=0; for(i=0;i<N;i++){ q+=(w*DATA[i][0]-DATA[i][1])*DATA[i][0]; } return 2*q/N; }
+      var sxx=0, sxy=0; for(i=0;i<N;i++){ sxx+=DATA[i][0]*DATA[i][0]; sxy+=DATA[i][0]*DATA[i][1]; } var wStar=sxy/sxx;
+      var w0=-0.4, nSteps=Math.round(t*42), w=w0; for(k=0;k<nSteps;k++){ w-=lr*dL(w); }
+      var X0=-0.6, X1=2.2, ox=W*0.14, pw=W*0.72, oy=H*0.76, pv=H*0.46, LMAX=Math.max(L(X0),L(X1));
       function SX(x){ return ox+(x-X0)/(X1-X0)*pw; }
       function SY(y){ return oy - y/LMAX*pv; }
       // 손실 곡선
       ctx.strokeStyle='rgba(61,214,220,0.92)'; ctx.lineWidth=2.6; ctx.beginPath();
-      for(var x=X0;x<=X1;x+=0.03){ var p=SY(L(x)); if(x===X0)ctx.moveTo(SX(x),p); else ctx.lineTo(SX(x),p); } ctx.stroke();
-      // 최소점 표시
-      ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(SX(1.3),oy); ctx.lineTo(SX(1.3),SY(L(1.3))); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('최소(최적 가중치)', SX(1.3), oy+18);
-      // 굴러가는 공 + 접선 기울기(=경사)
-      var m=dL(w); ctx.strokeStyle='rgba(255,210,122,0.85)'; ctx.lineWidth=2; ctx.beginPath();
-      ctx.moveTo(SX(w-0.8),SY(L(w)-m*0.8*(LMAX/(X1-X0))*0)); // (시각 보조선 생략용)
-      ctx.stroke();
-      ctx.fillStyle=GLD; ctx.beginPath(); ctx.arc(SX(w),SY(L(w)),8,0,7); ctx.fill();
-      ctx.fillStyle='#caa86a'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('손실 L', SX(X0)+4, SY(LMAX)-6);
-      ctx.fillStyle=GLD; ctx.textAlign='center'; ctx.fillText('w = '+w.toFixed(2)+'   L = '+L(w).toFixed(3)+'   (기울기 '+m.toFixed(2)+')', SX(w), SY(L(w))-16);
+      for(var x=X0;x<=X1+1e-9;x+=0.03){ var p=SY(L(x)); if(x===X0)ctx.moveTo(SX(x),p); else ctx.lineTo(SX(x),p); } ctx.stroke();
+      // 최소점
+      ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(SX(wStar),oy); ctx.lineTo(SX(wStar),SY(L(wStar))); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('손실이 가장 작은 w = '+wStar.toFixed(2), SX(wStar), oy+18);
+      ctx.textAlign='right'; ctx.fillText('가중치 w →', ox+pw, oy+34);
+      ctx.textAlign='left'; ctx.fillText('절편을 0으로 묶은 단면 — w·b를 함께 맞춘 최적 기울기와 다릅니다', ox, oy+34);
+      ctx.textAlign='left'; ctx.fillText('손실 L(w)', ox+4, SY(LMAX)-8);
+      // 공 + 접선(노란 선) — 접선의 기울기가 곧 ∂L/∂w
+      var out=(w<X0||w>X1), wc=Math.max(X0,Math.min(X1,w)), m=dL(w), mc=dL(wc);
+      var kk=-mc*(pv/LMAX)/(pw/(X1-X0)), hx=pw*0.07, xc=SX(wc), yc=Math.min(oy,Math.max(SY(LMAX),SY(L(wc))));
+      ctx.strokeStyle='rgba(255,210,122,0.9)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xc-hx,yc-kk*hx); ctx.lineTo(xc+hx,yc+kk*hx); ctx.stroke();
+      ctx.fillStyle=GLD; ctx.beginPath(); ctx.arc(xc,yc,8,0,7); ctx.fill();
+      // 읽기 줄
+      ctx.fillStyle=GLD; ctx.font='600 15px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('w = '+(out?'화면 밖':w.toFixed(2))+'    손실 L = '+(out?'매우 큼':L(w).toFixed(3))+'    접선 기울기 = '+(Math.abs(m)>999?'매우 큼':(Math.abs(m)<0.005?0:m).toFixed(2))+'    η = '+lr.toFixed(1), W/2, H*0.10);
+      var diverged=(L(w)>L(w0)*1.3||out), arrived=(Math.abs(w-wStar)<0.01);
+      if(diverged){ ctx.fillStyle=RED; ctx.font='600 14px sans-serif'; ctx.fillText('발산 — 걸음이 너무 커서 골짜기를 건너뛰며 점점 튕겨 나가고, 손실이 커집니다', W/2, H*0.10+24); }
+      else if(arrived){ ctx.fillStyle=GRN; ctx.font='600 14px sans-serif'; ctx.fillText('손실이 가장 작은 자리에 도착했습니다', W/2, H*0.10+24); }
+      E.tapHint(W/2, H*0.95, '학습률 η를 바꿔 보세요 — 작으면 더디고, 너무 크면 골짜기를 건너뛰어 튕겨 나갑니다', true);
       E.big('학습 = 손실을 줄이는 일', '가중치 w를 기울기 반대 방향으로 조금씩 옮기면(경사하강) 손실 골짜기로 굴러 내려갑니다. 이 단순한 반복이 회귀부터 거대 신경망까지 모두를 학습시킵니다. 다음 ▸ 로 여정을 시작하세요'); }
   },
 

@@ -36,9 +36,9 @@
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*120,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, cx=W*0.36, cy=H*0.40;
-      var rings=[ {r:Math.min(W*0.27,H*0.34), c:CYA, t:'인공지능 (AI)', d:'사람 같은 지능을 흉내 내는 모든 기술', ex:'규칙기반·탐색·머신러닝 전부 포함'},
-        {r:Math.min(W*0.27,H*0.34)*0.70, c:GLD, t:'머신러닝 (ML)', d:'데이터로부터 규칙을 스스로 학습', ex:'회귀·결정트리·SVM·신경망'},
-        {r:Math.min(W*0.27,H*0.34)*0.40, c:GRN, t:'딥러닝 (DL)', d:'여러 층 신경망으로 표현을 깊게 학습', ex:'CNN·RNN·Transformer·LLM'} ];
+      var rings=[ {r:Math.min(W*0.27,H*0.34), c:CYA, t:'인공지능 (AI)', d:'사람 같은 지능을 흉내 내는 모든 기술', ex:'규칙기반 전문가시스템·탐색·머신러닝 전부 포함'},
+        {r:Math.min(W*0.27,H*0.34)*0.70, c:GLD, t:'머신러닝 (ML)', d:'데이터로부터 규칙을 스스로 학습', ex:'회귀·결정트리·SVM·얕은 신경망(은닉층 0~2개)'},
+        {r:Math.min(W*0.27,H*0.34)*0.40, c:GRN, t:'딥러닝 (DL)', d:'여러 층 신경망으로 표현을 깊게 학습', ex:'은닉층이 여러 겹: CNN·RNN·Transformer·LLM'} ];
       for(var i=0;i<3;i++){ var on=(i<=s.step); ctx.globalAlpha=on?1:0.30;
         ctx.beginPath(); ctx.arc(cx,cy,rings[i].r,0,7); ctx.fillStyle='rgba(255,255,255,0.03)'; ctx.fill();
         ctx.strokeStyle=rings[i].c; ctx.lineWidth=(i===s.step?3:1.6); ctx.stroke();
@@ -92,27 +92,36 @@
       E.controls('<div class="ctrl"><label>훈련 데이터 비율 (%)</label><input type="range" id="sp" min="50" max="90" step="10" value="70"><output id="spo">70</output></div>');
       E.bind('#sp','input',function(e){ self.s.split=+e.target.value; document.getElementById('spo').textContent=e.target.value; E.blip(360,0.06); }); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      // 데이터 = 특징(x1,x2) + 라벨(색). 결정적 20개
-      var N=20, ntr=Math.round(N*s.split/100);
+      // 데이터 = 특징(x1,x2) + 라벨(색). 결정적 20개. 라벨은 대체로 x1+x2>1 이지만, 현실처럼 예외(i=1,6,8)가 섞여 있다.
+      var N=20, ntr=Math.round(N*s.split/100), P=[], i, j;
+      for(i=0;i<N;i++){ var a1=((Math.sin(i*3.1)*1e4)%1+1)%1, a2=((Math.cos(i*2.3)*1e4)%1+1)%1, lb=(a1+a2>1)?1:0; if(i===1||i===6||i===8) lb=1-lb; P.push({x1:a1,x2:a2,lab:lb}); }
+      // 모델 = 가장 가까운 훈련 점의 라벨을 따라 하기(최근접 이웃). 훈련 점은 i<ntr.
+      function pred(p){ var best=1e9, l=0; for(j=0;j<ntr;j++){ var d=(P[j].x1-p.x1)*(P[j].x1-p.x1)+(P[j].x2-p.x2)*(P[j].x2-p.x2); if(d<best){ best=d; l=P[j].lab; } } return l; }
+      var trOk=0, vaOk=0, ok=[];
+      for(i=0;i<N;i++){ ok[i]=(pred(P[i])===P[i].lab); if(ok[i]){ if(i<ntr) trOk++; else vaOk++; } }
+      var nva=N-ntr, trAcc=trOk/ntr*100, vaAcc=nva?vaOk/nva*100:0;
       var ox=W*0.16, oy=H*0.74, pw=W*0.42, pv=H*0.46;
       plot(E,ox,oy,pw,pv);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('특징 x₂', ox+4, oy-pv-6); ctx.textAlign='right'; ctx.fillText('특징 x₁ →', ox+pw, oy+16);
-      for(var i=0;i<N;i++){ var x1=((Math.sin(i*3.1)*1e4)%1+1)%1, x2=((Math.cos(i*2.3)*1e4)%1+1)%1, lab=(x1+x2>1)?1:0, train=(i<ntr);
-        var px=ox+x1*pw, py=oy-x2*pv;
-        ctx.globalAlpha=train?1:0.9; ctx.fillStyle=lab?BLU:RED; ctx.beginPath(); ctx.arc(px,py,6,0,7); ctx.fill();
-        if(!train){ ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(px,py,8.5,0,7); ctx.stroke(); }   // 검증=흰 테두리
-        ctx.globalAlpha=1; }
-      // 범례·설명
-      var px2=W*0.64, py2=H*0.30;
+      for(i=0;i<N;i++){ var train=(i<ntr), px=ox+P[i].x1*pw, py=oy-P[i].x2*pv;
+        ctx.fillStyle=P[i].lab?BLU:RED; ctx.beginPath(); ctx.arc(px,py,6,0,7); ctx.fill();
+        if(!train){ ctx.strokeStyle=ok[i]?'#fff':GLD; ctx.lineWidth=ok[i]?2:3; ctx.beginPath(); ctx.arc(px,py,ok[i]?8.5:10.5,0,7); ctx.stroke(); } }   // 검증=흰 테두리, 검증에서 틀린 점=금색 굵은 테두리
+      // 범례·결과
+      var px2=W*0.64, py2=H*0.24;
       ctx.fillStyle='#dfeef0'; ctx.font='15px sans-serif'; ctx.textAlign='left';
       ctx.fillText('한 데이터 = 특징(입력) + 라벨(정답)', px2, py2);
-      ctx.fillStyle=BLU; ctx.beginPath(); ctx.arc(px2+8,py2+28,6,0,7); ctx.fill(); ctx.fillStyle='#dfeef0'; ctx.font='14px sans-serif'; ctx.fillText('라벨 A (파랑)', px2+22, py2+33);
-      ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(px2+8,py2+52,6,0,7); ctx.fill(); ctx.fillStyle='#dfeef0'; ctx.fillText('라벨 B (빨강)', px2+22, py2+57);
-      ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(px2+8,py2+76,7,0,7); ctx.stroke(); ctx.fillStyle='#dfeef0'; ctx.fillText('흰 테두리 = 검증용(학습에 안 씀)', px2+22, py2+81);
-      ctx.fillStyle=CYA; ctx.font='600 16px sans-serif'; ctx.fillText('훈련 '+ntr+'개  ·  검증 '+(N-ntr)+'개', px2, py2+116);
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('모델은 훈련 데이터로만 배우고,', px2, py2+142);
-      ctx.fillStyle=DIM; ctx.fillText('한 번도 못 본 검증 데이터로 실력을 잽니다.', px2, py2+160);
-      E.tapHint(W/2, H*0.95, '슬라이더로 훈련/검증 비율을 바꿔 보세요', true);
+      ctx.fillStyle=BLU; ctx.beginPath(); ctx.arc(px2+8,py2+26,6,0,7); ctx.fill(); ctx.fillStyle='#dfeef0'; ctx.font='14px sans-serif'; ctx.fillText('라벨 A (파랑)', px2+22, py2+31);
+      ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(px2+8,py2+48,6,0,7); ctx.fill(); ctx.fillStyle='#dfeef0'; ctx.fillText('라벨 B (빨강)', px2+22, py2+53);
+      ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(px2+8,py2+70,7,0,7); ctx.stroke(); ctx.fillStyle='#dfeef0'; ctx.fillText('흰 테두리 = 검증용(학습에 안 씀)', px2+22, py2+75);
+      ctx.strokeStyle=GLD; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(px2+8,py2+92,7,0,7); ctx.stroke(); ctx.fillStyle='#dfeef0'; ctx.fillText('금색 테두리 = 검증에서 틀린 점', px2+22, py2+97);
+      ctx.fillStyle=CYA; ctx.font='600 16px sans-serif'; ctx.fillText('훈련 '+ntr+'개  ·  검증 '+nva+'개', px2, py2+128);
+      ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.fillText('훈련 정확도 '+trAcc.toFixed(0)+'%  ('+trOk+'/'+ntr+')', px2, py2+152);
+      ctx.fillStyle=(vaAcc>=trAcc-0.01)?GRN:GLD; ctx.fillText('검증 정확도 '+vaAcc.toFixed(0)+'%  ('+vaOk+'/'+nva+')', px2, py2+174);
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif';
+      ctx.fillText('모델: 가장 가까운 훈련 점의 라벨을 따라 함', px2, py2+198);
+      ctx.fillText('검증 점 1개 = '+(nva?100/nva:0).toFixed(0)+'%p — 적을수록 점수가 거칠어집니다', px2, py2+216);
+      ctx.fillText('훈련은 외운 것, 검증이 진짜 실력입니다.', px2, py2+234);
+      E.tapHint(W/2, H*0.95, '슬라이더로 훈련/검증 비율을 바꾸며 두 정확도를 비교해 보세요', true);
       E.big('특징·라벨, 그리고 훈련/검증 분할', '데이터를 ‘훈련용’과 ‘검증용’으로 나눠야 합니다 — 시험 문제를 미리 보고 외운 학생처럼, 본 데이터에만 잘하는 모델은 진짜 실력이 아니니까요(과적합).'); }
   },
 
@@ -137,11 +146,11 @@
         ctx.fillStyle=CYA; ctx.beginPath(); ctx.arc(SX(LIN[i][0]),SY(LIN[i][1]),5,0,7); ctx.fill(); }
       m/=n; var mopt=0; for(i=0;i<n;i++){ var e2=(wb*LIN[i][0]+bb2)-LIN[i][1]; mopt+=e2*e2; } mopt/=n;
       ctx.strokeStyle=GLD; ctx.lineWidth=2.8; ctx.beginPath(); ctx.moveTo(SX(0),SY(s.b)); ctx.lineTo(SX(1),SY(s.w+s.b)); ctx.stroke();
-      ctx.fillStyle=GLD; ctx.font='600 16px sans-serif'; ctx.textAlign='left'; ctx.fillText('예측 ŷ = w·x + b', SX(0)+8, SY(s.w+s.b)-8);
-      ctx.fillStyle='rgba(126,224,176,0.85)'; ctx.font='12px sans-serif'; ctx.fillText('초록 점선 = 최적(최소 손실)', SX(0)+8, oy-pv+4);
-      var good=(m<mopt*1.08);
+      ctx.fillStyle=GLD; ctx.font='600 16px sans-serif'; ctx.textAlign='left'; ctx.fillText('예측 ŷ = w·x + b', SX(0)+8, Math.max(H*0.17, SY(s.b)-10));
+      ctx.fillStyle='rgba(126,224,176,0.85)'; ctx.font='12px sans-serif'; ctx.textAlign='right'; ctx.fillText('초록 점선 = 최적(최소 손실)', ox+pw, oy+18); ctx.textAlign='left';
+      var ratio=m/mopt, good=(ratio<=1.5);
       ctx.fillStyle=good?GRN:CYA; ctx.font='600 17px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('손실(MSE) = '+m.toFixed(4)+(good?'  ★ 최적에 도달!':'   (최소 '+mopt.toFixed(4)+')'), W/2, H*0.10);
+      ctx.fillText('손실(MSE) = '+m.toFixed(4)+'   (최소 '+mopt.toFixed(4)+' · 지금은 최소의 '+ratio.toFixed(1)+'배)'+(good?'  ★ 충분히 가깝습니다':''), W/2, H*0.10);
       E.tapHint(W/2, H*0.95, 'w·b를 움직여 손실(MSE)을 최소로 만들어 보세요', true);
       E.big('모델 = 파라미터, 학습 = 손실 최소화', '직선 모델의 ‘지식’은 단 두 숫자 w·b에 들어 있습니다. 학습이란 이 숫자를 조절해 예측 오차(손실)를 가장 작게 만드는 일 — 손이 아니라 경사하강이 자동으로 합니다. 신경망은 같은 일을 수십억 개 파라미터로 할 뿐입니다.'); }
   },
@@ -164,14 +173,23 @@
       for(i=0;i<TE.length;i++){ ctx.fillStyle='rgba(244,160,192,0.85)'; ctx.beginPath(); ctx.arc(SX(TE[i][0]),SY(TE[i][1]),5,0,7); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=1.6; ctx.stroke(); }
       ctx.fillStyle=CYA; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('● 훈련 데이터', ox, oy-pv-4);
       ctx.fillStyle=PNK; ctx.fillText('◯ 검증 데이터(흰테)', ox+110, oy-pv-4);
-      // 오차 막대(실측)
-      var etr=mse(TR,co), ete=mse(TE,co), bx=W*0.72, by=H*0.30, bw=W*0.04, scl=H*0.34/0.08;
-      function bar(x,v,c,lab){ var h=Math.min(H*0.34, v*scl); ctx.fillStyle=c; ctx.fillRect(x,by+H*0.34-h,bw,h);
-        ctx.fillStyle=c; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(v.toFixed(4), x+bw/2, by+H*0.34-h-6); ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif'; ctx.fillText(lab, x+bw/2, by+H*0.34+18); }
+      // 오차 막대(실측). 판정은 '검증오차가 가장 낮은 차수'를 기준으로 한다.
+      var etr=mse(TR,co), ete=mse(TE,co), vErr=[], bestD=1, dd;
+      for(dd=1; dd<=9; dd++){ vErr.push(mse(TE,polyfit(TR,dd))); if(vErr[dd-1]<vErr[bestD-1]) bestD=dd; }
+      var vBest=vErr[bestD-1], ratioV=ete/vBest, vMax=Math.max.apply(null,vErr);
+      var bx=W*0.72, by=H*0.34, bw=W*0.04, bhMax=H*0.30;
+      function fmtE(v){ return v>=0.001 ? v.toFixed(4) : v.toExponential(1); }
+      function bar(x,v,c,lab){ var h=Math.max(3, Math.sqrt(Math.min(1,v/vMax))*bhMax); ctx.fillStyle=c; ctx.fillRect(x,by+bhMax-h,bw,h);
+        ctx.fillStyle=c; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(fmtE(v), x+bw/2, by+bhMax-h-6); ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif'; ctx.fillText(lab, x+bw/2, by+bhMax+18); }
       bar(bx, etr, CYA, '훈련오차'); bar(bx+W*0.10, ete, PNK, '검증오차');
-      var verdict = s.deg<=2 ? '과소적합 — 너무 단순' : (ete>etr*2.4 ? '과적합 — 훈련만 잘함' : '적당 — 잘 일반화');
-      ctx.fillStyle = s.deg<=2?GLD : (ete>etr*2.4?RED:GRN); ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText(verdict, bx+W*0.05, by-14);
-      E.tapHint(W/2, H*0.95, '차수를 올려 보세요 — 훈련오차↓ 인데 검증오차↑ 되는 순간이 과적합', true);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('막대 길이 ∝ √오차 (작은 값도 보이게)', bx+W*0.05, by+bhMax+38);
+      var vTitle, vSub, vCol;
+      if(ratioV<=1.3){ vTitle='일반화 양호'; vSub=(s.deg===bestD?'검증오차가 가장 낮은 차수':'검증오차가 최저에 가까움'); vCol=GRN; }
+      else if(s.deg<bestD){ vTitle='과소적합'; vSub='너무 단순 · 검증오차가 최저의 '+ratioV.toFixed(1)+'배'; vCol=GLD; }
+      else { vTitle='과적합'; vSub='훈련만 잘함 · 검증오차가 최저의 '+ratioV.toFixed(1)+'배'; vCol=RED; }
+      ctx.fillStyle=vCol; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText(vTitle, bx+W*0.05, by-56);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText(vSub, bx+W*0.05, by-36);
+      E.tapHint(W/2, H*0.95, '차수를 올려 보세요 — 검증오차가 가장 낮은 차수를 지나 다시 커지면 과적합입니다', true);
       E.big('과적합 vs 일반화', '모델이 복잡할수록(고차) 훈련 데이터는 완벽히 외우지만(훈련오차 0), 못 본 검증 데이터에서는 오히려 더 틀립니다 — 잡음까지 외운 탓이죠. 좋은 모델은 외우지 않고 ‘일반화’합니다. 차수를 올리며 검증오차가 다시 치솟는 순간을 잡아 보세요.'); }
   }
 
