@@ -120,7 +120,7 @@
         ctx.fillStyle='#cfe6ff'; ctx.font='600 12px sans-serif'; ctx.textAlign='center'; ctx.fillText(arr[b], x+bw/2, baseY-hh-6); }
       ctx.globalAlpha=1;
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.globalAlpha=ss(0.2,0.4,ph)*seam;
-      ctx.fillText('기계가 단계를 밟아 정렬합니다 — 선택정렬 ('+Math.min(steps,nB)+'/'+nB+' 단계)', W/2, H*0.80); ctx.globalAlpha=1;
+      ctx.fillText('기계가 단계를 밟아 정렬합니다 — 가장 작은 값을 골라 앞으로 보내는 방식('+Math.min(steps,nB)+'/'+nB+' 단계)', W/2, H*0.80); ctx.globalAlpha=1;
       // 대화체 문구
       var caps=this.story.caps, slot=1/caps.length, ci=Math.floor(ph/slot), lp=(ph-ci*slot)/slot;
       var aa=(lp<0.2? lp/0.2 : lp>0.8? (1-lp)/0.2 : 1)*seam, lines=caps[ci]||caps[0];

@@ -69,11 +69,14 @@
           ctx.fillText(t, x, ly); ly+=(isR?46:34); });
         ctx.fillStyle='#8a8893'; ctx.font='12px sans-serif'; ctx.fillText('계산 횟수', x, y+h-32);
         ctx.fillStyle=col; ctx.font='700 20px sans-serif'; ctx.fillText(steps, x, y+h-9); }
-      card(cx-E.W*0.23, '① 하나씩 더하기', [expr, '= '+sum], 1, n+' 번', PNK);
-      card(cx+E.W*0.23, '② 가우스 공식', ['n(n+1)/2', '= '+n+'×'+(n+1)+'/2', '= '+sum], 2, '단 1 번', GRN);
+      // 계산 횟수는 실제로 세어서 표시: 하나씩 더하기 = 덧셈 n−1번, 가우스 공식 = 덧셈·곱셈·나눗셈 각 1번
+      var addOps=0, acc=1; for(var q=2;q<=n;q++){ acc+=q; addOps++; }
+      var fOps=0, fv=(n+1); fOps++; fv=n*fv; fOps++; fv=fv/2; fOps++;
+      card(cx-E.W*0.23, '① 하나씩 더하기', [expr, '= '+acc], 1, '덧셈 '+addOps+' 번', PNK);
+      card(cx+E.W*0.23, '② 가우스 공식', ['n(n+1)/2', '= '+n+'×'+(n+1)+'/2', '= '+fv], 2, fOps+' 번 (+ × ÷ 각 1번)', GRN);
       // 카드 바로 아래 한 줄 핵심(결과는 이미 카드 안)
       ctx.fillStyle='#8a8893'; ctx.font='14px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('두 방법의 답('+sum+')은 같습니다 — 다른 것은 ‘계산 횟수’뿐. n을 키워 보세요.', cx, cardY+cardH+40); }
+      ctx.fillText('두 방법의 답('+sum+')은 같습니다 — 다른 것은 ‘계산 횟수’뿐. n을 키워 보세요.', cx, Math.min(cardY+cardH+40, E.H-10)); }
   },
 
   // ══════════ 1.3 빅오 — 성장 곡선 (concept) ══════════
@@ -93,7 +96,9 @@
     enter:function(E){ this.s={n:64}; E.setOn([]);
       E.controls('<div class="ctrl"><label>후보 개수 n</label><input type="range" id="nn" min="2" max="1024" step="1" value="64"><output id="nno">64</output></div>');
       var self=this; E.bind('#nn','input',function(e){ self.s.n=+e.target.value; document.getElementById('nno').textContent=e.target.value; E.blip(440,0.08); }); },
-    draw:function(E){ var ctx=E.ctx, n=this.s.n, cx=E.W/2, y0=E.H*0.30, steps=Math.ceil(Math.log2(n)),
+    draw:function(E){ var ctx=E.ctx, n=this.s.n, cx=E.W/2, y0=E.H*0.30,
+        // 이분 탐색 최악의 비교 횟수를 실제로 센다: 후보 cur 개 중 가운데 하나를 비교하고, 최악에는 floor(cur/2) 개가 남는다
+        steps=(function(m){ var c=0; while(m>=1){ c++; m=Math.floor(m/2); } return c; })(n),
         cur=n, x=cx-E.W*0.36, bw=E.W*0.50, k=0;
       // ── 제목 + 막대가 무엇을 뜻하는지 ──
       ctx.textAlign='center'; ctx.fillStyle='#dfeefb'; ctx.font='600 18px sans-serif';
@@ -101,27 +106,33 @@
       ctx.fillStyle='#8a8893'; ctx.font='13px sans-serif';
       ctx.fillText('가로 막대 = 아직 남은 후보 수 (예: 정렬된 데이터에서 가운데와 비교 → 절반 제거)', cx, E.H*0.13+22);
       ctx.font='13px sans-serif'; ctx.textAlign='left';
-      while(cur>=1 && k<=steps){ var w=bw*cur/n, yy=y0+k*32;
-        ctx.fillStyle=k===steps?'rgba(255,178,122,0.4)':'rgba(122,184,255,0.22)'; ctx.strokeStyle=k===steps?ORA:BLU; ctx.lineWidth=1.5;
-        if(w>2){ ctx.fillRect(x,yy,Math.max(w,3),24); ctx.strokeRect(x,yy,Math.max(w,3),24); }
-        ctx.fillStyle='#9b99a3'; ctx.fillText((k+1)+'단계: '+Math.max(1,Math.round(cur))+'개 남음', x+bw+12, yy+16);
-        if(cur<=1) break; cur=cur/2; k++; }
-      ctx.fillStyle=ORA; ctx.font='600 18px sans-serif'; ctx.textAlign='center'; ctx.fillText('n = '+n+' → 약 '+steps+'단계  =  log₂('+n+') ≈ '+steps, cx, E.H*0.80);
-      ctx.fillStyle='#8fe3b5'; ctx.font='13px sans-serif'; ctx.fillText('n을 2배로 키워도 단계는 +1뿐 — 그래서 백만 개도 ~20단계면 끝납니다.', cx, E.H*0.80+24); }
+      var sp=Math.min(32,(E.H*0.77-y0)/steps), bh=Math.max(14,sp-7);   // 행 간격: 11행도 요약 줄 위에 들어가게
+      while(cur>=1){ var w=bw*cur/n, yy=y0+k*sp, last=(Math.floor(cur/2)<1);
+        ctx.fillStyle=last?'rgba(255,178,122,0.4)':'rgba(122,184,255,0.22)'; ctx.strokeStyle=last?ORA:BLU; ctx.lineWidth=1.5;
+        if(w>2){ ctx.fillRect(x,yy,Math.max(w,3),bh); ctx.strokeRect(x,yy,Math.max(w,3),bh); }
+        ctx.fillStyle='#9b99a3'; ctx.fillText((k+1)+'번째 비교: 후보 '+cur+'개 중 가운데 확인', x+bw+12, yy+bh/2+5);
+        cur=Math.floor(cur/2); k++; }
+      ctx.fillStyle=ORA; ctx.font='600 18px sans-serif'; ctx.textAlign='center'; ctx.fillText('n = '+n+' → 최악 '+steps+'번 비교  =  ⌊log₂('+n+')⌋ + 1 = '+Math.floor(Math.log2(n))+' + 1', cx, E.H*0.80);
+      ctx.fillStyle='#8fe3b5'; ctx.font='13px sans-serif'; ctx.fillText('n을 2배로 키워도 비교는 +1번뿐 — 그래서 백만 개도 최대 20번이면 끝납니다.', cx, E.H*0.80+24); }
   },
 
   // ══════════ 1.3 복잡도 등급 한눈에 (concept) ══════════
   { id:'algo1_05', concept:true,
     enter:function(E){ this.s={}; E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, cx=E.W/2, y0=E.H*0.24, rh=Math.min(48,E.H*0.10),
-        rows=[['O(1)','상수','1',GRN],['O(log n)','로그','~10',BLU],['O(n)','선형','1,000','#cfcdc6'],['O(n log n)','선형로그','~10,000',ORA],['O(n²)','제곱','1,000,000',PNK],['O(2ⁿ)','지수','천문학적','#e24b4a']];
+        N=1000, cnt=[1, Math.log2(N), N, N*Math.log2(N), N*N, Math.pow(2,N)],   // n=1000 에서의 계산 횟수(실제 계산)
+        fmt=function(v){ if(v>=1e12){ var e=Math.log10(v), ef=Math.floor(e); return '약 '+Math.pow(10,e-ef).toFixed(1)+'×10^'+ef; } if(v<20) return '약 '+Math.round(v); return '약 '+Math.round(v).toLocaleString('en-US'); },
+        rows=[['O(1)','상수',fmt(cnt[0]),GRN],['O(log n)','로그',fmt(cnt[1]),BLU],['O(n)','선형',fmt(cnt[2]),'#cfcdc6'],['O(n log n)','선형로그',fmt(cnt[3]),ORA],['O(n²)','제곱',fmt(cnt[4]),PNK],['O(2ⁿ)','지수',fmt(cnt[5]),'#e24b4a']];
       ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='#6f6e7a';
       ctx.fillText('n = 1,000 일 때 대략 계산 횟수', cx-E.W*0.32, y0-18);
       for(var i=0;i<rows.length;i++){ var y=y0+i*rh, r=rows[i];
         ctx.fillStyle=r[3]; ctx.font='600 17px sans-serif'; ctx.textAlign='left'; ctx.fillText(r[0], cx-E.W*0.32, y+18);
         ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.fillText(r[1], cx-E.W*0.16, y+18);
-        ctx.fillStyle=r[3]; ctx.globalAlpha=0.5; ctx.fillRect(cx-E.W*0.02, y+2, Math.min(E.W*0.26, 8+i*i*8), rh-14); ctx.globalAlpha=1;
-        ctx.fillStyle='#dfeefb'; ctx.font='600 14px sans-serif'; ctx.textAlign='right'; ctx.fillText(r[2], cx+E.W*0.34, y+18); ctx.textAlign='left'; } }
+        var lg=(i===5)?1:Math.min(1,(Math.log10(cnt[i])+0.3)/6.3);   // 막대 길이 = 계산 횟수의 자릿수(로그 눈금), 2ⁿ 은 끝까지
+        ctx.fillStyle=r[3]; ctx.globalAlpha=0.5; ctx.fillRect(cx-E.W*0.02, y+2, Math.max(6,E.W*0.26*lg), rh-14); ctx.globalAlpha=1;
+        ctx.fillStyle='#dfeefb'; ctx.font='600 14px sans-serif'; ctx.textAlign='right'; ctx.fillText(r[2], cx+E.W*0.34, y+18); ctx.textAlign='left'; }
+      ctx.fillStyle='#8fe3b5'; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('막대 길이는 계산 횟수의 자릿수(로그 눈금)입니다. 한 등급 아래(n²→n log n)는 n='+N+'에서 '+Math.round(cnt[4]/cnt[3])+'배, n=1,000,000에서 '+Math.round(1e6/Math.log2(1e6)).toLocaleString('en-US')+'배 적은 계산입니다.', cx-E.W*0.32, y0+rows.length*rh+16); }
   }
 
   ];
