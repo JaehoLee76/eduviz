@@ -61,7 +61,12 @@
     friction: function(body, mu){ return function(w){ var N=body.m*w.g, sp=Math.hypot(body.vx,body.vy); if(sp>1e-4){ var fk=mu*N; body.fx-=fk*body.vx/sp; body.fy-=fk*body.vy/sp; } }; }, // 운동마찰
     pointGravity: function(att, GM){ return function(w){ for(var i=0;i<w.bodies.length;i++){ var b=w.bodies[i]; if(b===att)continue; var dx=att.x-b.x, dy=att.y-b.y, r2=dx*dx+dy*dy, r=Math.sqrt(r2)||1e-9; var f=GM*b.m/r2; b.fx+=f*dx/r; b.fy+=f*dy/r; } }; }, // 만유인력 1/r²
     uniformE: function(Ex, Ey){ return function(w){ for(var i=0;i<w.bodies.length;i++){ var b=w.bodies[i]; b.fx+=b.q*Ex; b.fy+=b.q*Ey; } }; },   // 균일 전기장 F=qE
-    lorentzB: function(Bz){ return function(w){ for(var i=0;i<w.bodies.length;i++){ var b=w.bodies[i]; b.fx+=b.q*b.vy*Bz; b.fy-=b.q*b.vx*Bz; } }; }      // 자기력 F=qv×B
+    // 자기력 F=qv×B — 속도에 수직이라 일을 하지 않는다. 힘을 그대로 오일러로 더하면 한 걸음마다 속력이 √(1+(ωh)²)배씩 불어나
+    // 원이 바깥으로 풀리므로, 한 걸음 동안의 속도 변화를 '속도 벡터의 정확한 회전'(보리스 방식)으로 구해 그 변화량을 힘으로 넘긴다.
+    lorentzB: function(Bz){ return function(w,h){ for(var i=0;i<w.bodies.length;i++){ var b=w.bodies[i]; if(!b.q||b.fixed||b.held) continue;
+        if(!h){ b.fx+=b.q*b.vy*Bz; b.fy-=b.q*b.vx*Bz; continue; }
+        var phi=-b.q*Bz*h/b.m, c=Math.cos(phi), sn=Math.sin(phi), nvx=b.vx*c-b.vy*sn, nvy=b.vx*sn+b.vy*c;
+        b.fx+=b.m*(nvx-b.vx)/h; b.fy+=b.m*(nvy-b.vy)/h; } }; }
   };
 
   // 화면↔월드 변환 헬퍼 (장면이 보관)
