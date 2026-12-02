@@ -30,29 +30,29 @@
   // ══════════ 1. 함수 템플릿 — template<typename T> T maxOf(T,T) ══════════
   { id:'cpp10_01',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*80,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%6; E.blip(360+this.s.step*50,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      // 실제 비교 계산
+      // 6단계 = 타입 3종 × (호출 → 함수 본문). ti=타입 번호, inBody=본문 실행 단계
+      var ti=Math.floor(s.step/2), inBody=(s.step%2===1);
       var cases=[
-        {T:'int',    a:3,       b:7,       fmt:function(v){return ''+v;},  cmp:function(a,b){return b>a;}},
-        {T:'double', a:2.5,     b:1.4,     fmt:function(v){return v.toFixed(1);}, cmp:function(a,b){return b>a;}},
-        {T:'string', a:'"apple"', b:'"pear"', fmt:function(v){return v;}, cmp:function(a,b){return a<b;} } // 사전순 "pear">"apple"
+        {T:'int',    A:'3',   B:'7',   a:3,       b:7,       fmt:function(v){return ''+v;},  cmp:function(a,b){return b>a;}},
+        {T:'double', A:'2.5', B:'1.4', a:2.5,     b:1.4,     fmt:function(v){return v.toFixed(1);}, cmp:function(a,b){return b>a;}},
+        {T:'string', A:'string("apple")', B:'string("pear")', a:'apple', b:'pear', fmt:function(v){return '"'+v+'"';}, cmp:function(a,b){return b>a;} }
       ];
-      var cur=cases[s.step];
-      // maxOf 실측
-      var mx;
-      if(s.step<2) mx = (cur.b>cur.a) ? cur.b : cur.a;
-      else mx = ('apple'<'pear') ? '"pear"' : '"apple"'; // 사전순 실제 비교
+      var cur=cases[ti];
+      // maxOf 실계산: (a > b) ? a : b — 본문과 같은 식
+      function maxOf(a,b){ return (a>b)?a:b; }
+      var mx=maxOf(cur.a,cur.b);
 
       var code=[
         {t:'template <typename T>', hl:'typename T'},
         {t:'T maxOf(T a, T b) {', hl:'T maxOf(T a, T b)'},
         {t:'  return (a > b) ? a : b;', hl:'a > b'},
         {t:'}', dim:true},
-        {t:'', dim:true},
-        {t:'maxOf('+cur.a+', '+cur.b+');   // T = '+cur.T, hl:'maxOf('+cur.a+', '+cur.b+')'}
+        {t:'// 아래 호출에서 T = '+cur.T, dim:true},
+        {t:'maxOf('+cur.A+', '+cur.B+');', hl:'maxOf('+cur.A+', '+cur.B+')'}
       ];
-      codePanel(E, W*0.04, H*0.14, W*0.48, code, 'function_template.cpp', 5);
+      codePanel(E, W*0.04, H*0.14, W*0.48, code, 'function_template.cpp', inBody?2:5);
 
       // 우측: 하나의 틀(T)에서 세 타입이 나오는 그림
       var px=W*0.58, py=H*0.20;
@@ -62,32 +62,31 @@
       // 세 케이스 카드(현재 것 강조)
       var cy=py+18, ch=64, cw=W*0.36;
       for(var k=0;k<3;k++){
-        var C=cases[k], on=(k===s.step), y=cy+k*(ch+10);
+        var C=cases[k], on=(k===ti), y=cy+k*(ch+10);
         ctx.strokeStyle= on?CPB:'rgba(255,255,255,0.14)'; ctx.lineWidth= on?2.2:1;
         ctx.fillStyle= on?'rgba(90,180,232,0.10)':'rgba(255,255,255,0.03)';
         roundRect(ctx,px,y,cw,ch,10); ctx.fill(); ctx.stroke();
         // 라벨: T = int
         ctx.fillStyle= on?CPB:DIM; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('T = '+C.T, px+14, y+22);
-        // 계산 표시
-        var cmx;
-        if(k<2) cmx = (C.b>C.a)?C.b:C.a;
-        else cmx = ('apple'<'pear')?'"pear"':'"apple"';
-        ctx.fillStyle= on?'#dfeaf2':DIM; ctx.font='14px ui-monospace,Menlo,monospace';
-        ctx.fillText('maxOf('+(k<2?C.fmt(C.a):C.a)+', '+(k<2?C.fmt(C.b):C.b)+')', px+14, y+44);
+        // 계산 표시: 같은 maxOf 식으로 카드마다 실계산
+        var cmx=maxOf(C.a,C.b);
+        ctx.fillStyle= on?'#dfeaf2':DIM; ctx.font='12px ui-monospace,Menlo,monospace';
+        ctx.fillText('maxOf('+C.A+', '+C.B+')', px+14, y+46);
         // 결과
         ctx.fillStyle= on?GRN:DIM; ctx.font='700 16px ui-monospace,Menlo,monospace'; ctx.textAlign='right';
-        ctx.fillText('→ '+(k<2?C.fmt(cmx):cmx), px+cw-14, y+40);
+        ctx.fillText('→ '+C.fmt(cmx), px+cw-14, y+22);
         ctx.textAlign='left';
       }
 
-      var lpx=W*0.05, lpy=H*0.84;
+      var lpx=W*0.05, lpy=H*0.80;
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('문자열은 사전순으로 비교됩니다: "apple" < "pear" → 큰 쪽은 "pear".', lpx, lpy);
-      ctx.fillStyle=CPB; ctx.fillText('같은 코드 한 벌로 int·double·string 어디에나 통합니다.', lpx, lpy+20);
+      ctx.fillText('string 끼리는 사전순 비교: "apple" < "pear" → 큰 쪽은 "pear".', lpx, lpy);
+      ctx.fillStyle=GLD; ctx.fillText('주의: maxOf("apple","pear") 처럼 글자 리터럴을 그대로 넘기면 T 가 const char*', lpx, lpy+18);
+      ctx.fillText('라서 글자가 아니라 주소를 비교합니다 — 결과가 사전순이라고 보장되지 않습니다.', lpx, lpy+36);
 
-      E.tapHint(W/2, H*0.94, '화면 탭 = 다음 (int → double → string)', true);
-      E.big('함수 템플릿 — 타입을 매개변수로', '두 값 중 큰 것을 고르는 max 함수를 생각해 봅시다. int용, double용, string용… 타입마다 똑같은 함수를 복사해 만드는 건 낭비죠. 그래서 C++은 타입 자체를 매개변수로 받는 방법을 줍니다 — template <typename T>. 이제 T는 "아직 정해지지 않은 타입"이고, maxOf(3, 7)이라 쓰면 컴파일러가 "아, T는 int구나" 하고 int 버전을 즉석에서 찍어냅니다. maxOf(2.5, 1.4)면 double 버전, maxOf(문자열)이면 string 버전을 자동으로요. 놀라운 건 문자열에서도 그대로 통한다는 점 — a > b가 사전순 비교로 알아서 풀립니다. 코드는 한 벌인데 타입은 무한. 이 "타입을 나중에 채우는" 생각이 STL 전체를 떠받칩니다.'); }
+      E.tapHint(W/2, H*0.94, '화면 탭 = 다음 (int 호출 → 본문 → double → … → string)', true);
+      E.big('함수 템플릿 — 타입을 매개변수로', '두 값 중 큰 것을 고르는 max 함수를 생각해 봅시다. int용, double용, string용… 타입마다 똑같은 함수를 복사해 만드는 건 낭비죠. 그래서 C++은 타입 자체를 매개변수로 받는 방법을 줍니다 — template <typename T>. 이제 T는 "아직 정해지지 않은 타입"이고, maxOf(3, 7)이라 쓰면 컴파일러가 "아, T는 int구나" 하고 int 버전을 즉석에서 찍어냅니다. maxOf(2.5, 1.4)면 double 버전, maxOf(문자열)이면 string 버전을 자동으로요. 놀라운 건 문자열에서도 그대로 통한다는 점 — a > b가 사전순 비교로 알아서 풀립니다. 코드는 한 벌인데 타입은 무한. 이 "타입을 뒤에 채우는" 생각이 STL 전체를 떠받칩니다.'); }
   },
 
   // ══════════ 2. 클래스 템플릿 — template<class T> class Stack ══════════
@@ -97,26 +96,28 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       // push 10,20,30 → pop → pop  (7 스텝: 0=빈, 1..3 push, 4 top, 5 pop, 6 pop)
       var script=[
-        {act:'초기 상태', line:8, stack:[]},
-        {act:'push(10)',  line:2, stack:[10]},
-        {act:'push(20)',  line:2, stack:[10,20]},
-        {act:'push(30)',  line:2, stack:[10,20,30]},
-        {act:'top() → 30',line:5, stack:[10,20,30]},
-        {act:'pop() → 30',line:4, stack:[10,20]},
-        {act:'pop() → 20',line:4, stack:[10]}
+        {act:'초기 상태', line:9, call:'// s 는 비어 있음', stack:[]},
+        {act:'push(10)',  line:4, call:'s.push(10);', stack:[10]},
+        {act:'push(20)',  line:4, call:'s.push(20);', stack:[10,20]},
+        {act:'push(30)',  line:4, call:'s.push(30);', stack:[10,20,30]},
+        {act:'top() → 30',line:6, call:'s.top();',    stack:[10,20,30]},
+        {act:'pop() → 30',line:5, call:'s.pop();',    stack:[10,20]},
+        {act:'pop() → 20',line:5, call:'s.pop();',    stack:[10]}
       ];
       var st=script[s.ops];
 
       var code=[
         {t:'template <class T>', hl:'class T'},
         {t:'class Stack {', hl:'Stack'},
+        {t:'public:', dim:true},
         {t:'  T data[100]; int n = 0;', dim:true},
         {t:'  void push(T v) { data[n++] = v; }', hl:'push(T v)'},
         {t:'  T pop()  { return data[--n]; }', hl:'pop()'},
         {t:'  T top()  { return data[n-1]; }', hl:'top()'},
         {t:'  bool empty() { return n == 0; }', hl:'empty()'},
         {t:'};', dim:true},
-        {t:'Stack<int> s;   // T = int 스택', hl:'Stack<int>'}
+        {t:'Stack<int> s;   // T = int 스택', hl:'Stack<int>'},
+        {t:(st.line===9?st.call:st.call+'   // ← 실행 중'), dim:true}
       ];
       var codeBot=codePanel(E, W*0.04, H*0.13, W*0.48, code, 'class_template.cpp', st.line);
 
@@ -165,15 +166,16 @@
   // ══════════ 3. 템플릿 특수화 — template<> class Stack<bool> ══════════
   { id:'cpp10_03',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(340+this.s.step*100,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(340+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       // 8개의 bool을 담는 경우: 일반=bool[8](8바이트), 특수화=1바이트 비트마스크
-      var bits=[1,0,1,1,0,0,1,0]; // 실제 데이터
-      var mask=0; for(var i=0;i<8;i++) if(bits[i]) mask |= (1<<i); // 실제 비트팩킹
+      // 단계 0 = 일반 템플릿, 1 = 특수화 선언(저장 칸), 2 = 특수화 push(비트 연산)
+      var bits=[1,0,1,1,0,0,1,0]; // 비트 0 부터 순서대로 넣은 값
+      var mask=0; for(var i=0;i<8;i++) if(bits[i]) mask |= (1<<i); // 같은 식: bits |= (1 << n)
 
       if(s.step===0){
         var code=[
-          {t:'// 일반 템플릿 (모든 T)', dim:true},
+          {t:'// 일반 템플릿 (모든 T) — 조각', dim:true},
           {t:'template <class T>', hl:'class T'},
           {t:'class Stack {', dim:true},
           {t:'  T data[100];   // T 하나당 한 칸', hl:'T data[100]'},
@@ -203,10 +205,11 @@
         ctx.fillText('bool은 1비트면 충분한데, 일반 배열은 칸마다 1바이트를 씁니다.', W*0.05, H*0.84);
       } else {
         var code=[
-          {t:'// bool 전용 특수화', dim:true},
+          {t:'// bool 전용 특수화 — 조각', dim:true},
           {t:'template <>', hl:'template <>'},
           {t:'class Stack<bool> {', hl:'Stack<bool>'},
-          {t:'  unsigned char bits;  // 8칸을 1바이트에', hl:'unsigned char'},
+          {t:'  unsigned char bits = 0; int n = 0;', hl:'unsigned char'},
+          {t:'public:', dim:true},
           {t:'  void push(bool v) {', dim:true},
           {t:'    if(v) bits |=  (1 << n);', hl:'bits |='},
           {t:'    else  bits &= ~(1 << n);', dim:true},
@@ -214,10 +217,10 @@
           {t:'  }', dim:true},
           {t:'};', dim:true}
         ];
-        codePanel(E, W*0.04, H*0.13, W*0.48, code, 'specialize_bool.cpp', 5);
+        codePanel(E, W*0.04, H*0.12, W*0.48, code, 'specialize_bool.cpp', s.step===1?3:6);
 
-        // 8개 bool을 1바이트(8비트)로: 한 칸 안에 8비트
-        var bx=W*0.56, by=H*0.32, bw=W*0.36, bh=44;
+        // 8개 bool을 1바이트(8비트)로: 한 칸 안에 8비트. 비트 n 자리 = 왼쪽에서 n번째 칸
+        var bx=W*0.56, by=H*0.30, bw=W*0.36, bh=44;
         ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('특수화 Stack<bool> — 8개를 1바이트에 압축', bx, by-14);
         ctx.strokeStyle=GRN; ctx.lineWidth=2; ctx.fillStyle='rgba(126,224,176,0.06)';
@@ -228,19 +231,20 @@
           if(i>0){ ctx.strokeStyle='rgba(126,224,176,0.35)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,by); ctx.lineTo(x,by+bh); ctx.stroke(); }
           ctx.fillStyle= bits[i]?GRN:DIM; ctx.font='700 16px ui-monospace,Menlo,monospace'; ctx.textAlign='center';
           ctx.fillText(bits[i]?'1':'0', x+bitw/2, by+bh/2+6);
+          ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.fillText('b'+i, x+bitw/2, by+bh+14);
         }
-        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center';
-        ctx.fillText('1 바이트 = 8 비트', bx+bw/2, by+bh+16);
         ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.textAlign='left';
         ctx.fillText('8개 bool = 1 바이트  (8배 절약!)', bx, by+bh+42);
-        // 실제 mask 값 노출(검산)
+        // 실제 mask 값 노출(검산): 비트 7 부터 0 까지 쓰는 이진수 표기
         ctx.fillStyle='#dfeaf2'; ctx.font='13px ui-monospace,Menlo,monospace';
-        ctx.fillText('비트 '+bits.slice().reverse().join('')+'₂  =  '+mask+'  (0x'+mask.toString(16).toUpperCase()+')', bx, by+bh+66);
+        ctx.fillText('b7…b0 순 = '+bits.slice().reverse().join('')+'₂ = '+mask+'  (0x'+mask.toString(16).toUpperCase()+')', bx, by+bh+66);
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif';
+        ctx.fillText('b0 이 가장 오른쪽 자리라서 이진수는 칸 순서의 거꾸로 적습니다.', bx, by+bh+86);
         ctx.fillStyle=CPB; ctx.font='12.5px sans-serif';
-        ctx.fillText('bool만은 다르게 구현 — 이것이 특수화입니다. (실제 std::vector<bool>도 이렇게)', W*0.05, H*0.88);
+        ctx.fillText('bool만은 다르게 구현 — 이것이 특수화입니다. (실제 std::vector<bool>도 이렇게)', W*0.05, H*0.90);
       }
 
-      E.tapHint(W/2, H*0.94, '화면 탭 = 일반 Stack<bool> ↔ 특수화 비교', true);
+      E.tapHint(W/2, H*0.94, '화면 탭 = 일반 → 특수화(저장 칸) → 특수화 push(비트 연산)', true);
       E.big('템플릿 특수화 — 특정 타입만 다르게', '템플릿은 "모든 타입에 같은 코드"가 기본이지만, 어떤 타입엔 특별한 사정이 있습니다. 대표적인 게 bool이죠. 참/거짓은 사실 1비트면 되는데, 일반 Stack<bool>은 배열의 칸마다 1바이트(8비트)를 통째로 써 버립니다 — 8개를 담으면 8바이트, 8배 낭비. 그래서 template<> class Stack<bool>처럼 "bool일 때만은 이렇게 만들어라"라고 별도 구현을 줄 수 있습니다. 여기서는 8개의 참/거짓을 정수 1바이트의 8비트에 비트 연산으로 촘촘히 눌러 담습니다 — 화면의 실제 비트 패턴이 하나의 정수 값으로 팩킹되는 게 보이죠. 컴파일러는 Stack<bool>을 만나면 일반 틀 대신 이 특수화 버전을 골라 씁니다. 실제 표준 라이브러리의 std::vector<bool>이 바로 이 트릭을 씁니다.'); }
   },
 
@@ -309,14 +313,14 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
         {t:'template <class T>', hl:'class T'},
-        {t:'class vector { /* ... T ... */ };', hl:'vector'},
+        {t:'// class vector { ... T ... };  (std 안 정의를 단순화)', dim:true},
         {t:'', dim:true},
         {t:'vector<int>    vi;   // 정수 벡터', hl:'vector<int>'},
         {t:'vector<double> vd;   // 실수 벡터', hl:'vector<double>'},
         {t:'vector<string> vs;   // 문자열 벡터', hl:'vector<string>'},
         {t:'', dim:true},
-        {t:'// 컴파일러가 타입마다 코드를', dim:true},
-        {t:'// 자동으로 찍어냅니다 = 인스턴스화', hl:'인스턴스화'}
+        {t:'// 컴파일할 때 컴파일러가 타입마다', dim:true},
+        {t:'// 코드를 찍어냅니다 = 인스턴스화', hl:'인스턴스화'}
       ];
       var act=[3,4,5][s.step];
       var codeBot=codePanel(E, W*0.04, H*0.13, W*0.48, code, 'instantiation.cpp', act);
@@ -346,7 +350,7 @@
         roundRect(ctx,ox,y,ow,oh,8); ctx.fill(); ctx.stroke();
         ctx.fillStyle=o.col; ctx.font='700 14px ui-monospace,Menlo,monospace'; ctx.textAlign='center';
         ctx.fillText(o.t, ox+ow/2, y+17);
-        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('전용 코드 1벌 생성', ox+ow/2, y+30);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('컴파일 중 전용 코드 생성', ox+ow/2, y+30);
       }
 
       // 설명 — 코드패널 아래 여백이 넉넉하면 좌측, 좁으면 우측(출력 아래). 겹침 방지.
@@ -357,7 +361,7 @@
       ctx.textAlign='left'; ctx.fillStyle=CPB; ctx.font='600 14px sans-serif';
       ctx.fillText('인스턴스화 — 필요한 타입만 코드가 태어납니다', lpx, lpy);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-      ctx.fillText('vector<int>를 쓰는 순간 int 전용 vector 코드가 그때 생깁니다.', lpx, lpy+20);
+      ctx.fillText('컴파일할 때, vector<int>를 만나면 int 전용 코드가 생깁니다.', lpx, lpy+20);
       ctx.fillStyle=GRN; ctx.font='12px sans-serif';
       ctx.fillText('STL — vector·map·set·sort … 전부 이 템플릿입니다.', lpx, lpy+40);
 
@@ -387,18 +391,18 @@
       var code = bad ? [
         {t:'template <class T>', hl:'class T'},
         {t:'void print(const T& c){', dim:true},
-        {t:'  // T::iterator 가 타입인지 값인지', dim:true},
-        {t:'  // 컴파일러는 아직 모른다!', dim:true},
-        {t:'  T::iterator it = c.begin();', hl:'T::iterator'},
-        {t:'  // ↑ "곱셈?" 으로 오해 → 파싱 오류', dim:true},
+        {t:'  // T::const_iterator 가 타입인지 값인지', dim:true},
+        {t:'  // 컴파일러는 T 를 알기 전엔 모른다!', dim:true},
+        {t:'  T::const_iterator * it;   // 선언? 곱셈?', hl:'T::const_iterator'},
+        {t:'  // 값(곱셈)으로 읽으면 선언이 깨진다', dim:true},
         {t:'}', dim:true}
       ] : [
         {t:'template <class T>', hl:'class T'},
         {t:'void print(const T& c){', dim:true},
         {t:'  // typename 으로 "이건 타입!" 이라', dim:true},
         {t:'  // 컴파일러에게 알려 준다', dim:true},
-        {t:'  typename T::iterator it = c.begin();', hl:'typename'},
-        {t:'  for(; it != c.end(); ++it) ...', dim:true},
+        {t:'  typename T::const_iterator it = c.begin();', hl:'typename'},
+        {t:'  for(; it != c.end(); ++it) cout << *it;', dim:true},
         {t:'}', dim:true}
       ];
       codePanel(E, W*0.04, H*0.13, W*0.50, code, bad?'dependent_bad.cpp':'dependent_ok.cpp', 4);
@@ -406,7 +410,7 @@
       // 우측: 의존 이름 T::iterator 의 두 해석
       var px=W*0.58, py=H*0.15, bw=W*0.37;
       ctx.textAlign='left'; ctx.fillStyle=CPB; ctx.font='600 14px sans-serif';
-      ctx.fillText('T::iterator — 무엇으로 읽을까?', px, py);
+      ctx.fillText('T::const_iterator — 무엇으로 읽을까?', px, py);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
       ctx.fillText('T가 정해지기 전엔 두 갈래로 읽힐 수 있습니다.', px, py+18);
 
@@ -422,8 +426,8 @@
         ctx.fillText(detail, px+14, y+62);
       }
       // 두 해석 항상 표시 (step0), step1=모호 강조, step2=typename으로 확정
-      card(py+34, '① 타입으로', 'T::iterator it;  // it 은 반복자', s.step>=2?GRN:DIM, s.step>=2, s.step>=2?'typename → 타입으로 확정':'선언인지…');
-      card(py+34+82, '② 값으로 (곱셈)', 'T::iterator * it; // 정적멤버 × it', s.step>=2?RED:GLD, false, s.step>=2?'typename이 이 오해를 막음':'…곱셈식인지 모호!');
+      card(py+34, '① 타입으로 읽기', 'T::const_iterator * it; // 포인터 선언', s.step>=2?GRN:DIM, s.step>=2, s.step>=2?'typename → 타입으로 확정':'선언인지…');
+      card(py+34+82, '② 값으로 읽기 (곱셈)', 'T::const_iterator * it; // 곱셈 식', s.step>=2?RED:GLD, false, s.step>=2?'typename이 이 오해를 막음':'…곱셈식인지 모호!');
 
       // 하단 캡션(우측)
       var lpx=px, lpy=Math.min(py+34+82+70+26, H*0.88);
@@ -431,9 +435,11 @@
       if(s.step===0){ ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
         ctx.fillText('컴파일러는 T가 뭔지 아직 몰라 ①·② 중 못 고릅니다.', lpx, lpy); }
       else if(s.step===1){ ctx.fillStyle=RED; ctx.font='600 13.5px sans-serif';
-        ctx.fillText('규칙: 확신 없으면 값(곱셈)으로 가정 → 선언이 깨짐.', lpx, lpy); }
+        ctx.fillText('규칙: 확신 없으면 값(곱셈)으로 가정 → 선언이 깨짐.', lpx, lpy);
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('(오류 문구는 컴파일러마다 다릅니다.', lpx, lpy+18); ctx.fillText(' clang 은 곱셈으로 읽어 it 를 모른다고 합니다.)', lpx, lpy+34); }
       else { ctx.fillStyle=GRN; ctx.font='600 13.5px sans-serif';
-        ctx.fillText('typename T::iterator → "이건 타입!" 모호성 해소.', lpx, lpy); }
+        ctx.fillText('typename T::const_iterator → "이건 타입!"', lpx, lpy);
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('const T& 로 받으면 begin() 은 const_iterator 를 줍니다.', lpx, lpy+18); }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (모호 → 규칙 → typename 해결)', true);
       E.big('심화 · 의존 이름과 typename — 타입임을 알려 주기', '<b>T::iterator</b>처럼 템플릿 매개변수 T에 <b>기대어(의존해)</b> 정해지는 이름을 <b>의존 이름</b>이라 합니다. 문제는 T가 아직 무엇인지 정해지기 전이라, 컴파일러가 T::iterator를 <b>타입</b>으로 읽어야 할지 <b>값(정적 멤버)</b>으로 읽어야 할지 알 수 없다는 점입니다. 예컨대 <b>T::iterator * it;</b>은 "반복자 타입의 포인터 선언"일 수도, "정적 멤버 iterator와 it의 곱셈"일 수도 있죠. 이 모호함 앞에서 C++의 규칙은 <b>확신이 없으면 값(곱셈)으로 가정</b>하는 것이라, 우리가 의도한 타입 선언이 그대로 깨져 버립니다. 그래서 의존 이름이 <b>타입</b>임을 뜻할 때는 앞에 <b>typename</b>을 붙여 "이건 타입이야"라고 못박아 줍니다 — <b>typename T::iterator it;</b>. 규칙은 간단합니다: 템플릿 안에서 T에 의존하는 이름을 타입으로 쓸 땐 typename을 붙인다. 컴파일러의 오해를 미리 막는 한 단어입니다.'); }
@@ -446,32 +452,32 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       // 세 함수형: f(T) 값 / f(T&) 참조 / f(const T&) const참조.  인자 int x, int& r, const int& c
       // 표준 추론 규칙(실제):
-      //  f(T)      : 참조·const·최상위 모두 벗김 → T=int (항상)
+      //  f(T)      : 참조와 맨 바깥(최상위) const 를 벗김 → T=int (항상). 포인터가 가리키는 쪽 const 는 남음
       //  f(T&)     : 참조는 벗기되 const 유지 → x:int, r:int, c:const int
       //  f(const T&): const 흡수 → T=int (항상)
       var forms=[
         {sig:'template<class T> void f(T  x);',   fname:'f(T)',        title:'값 전달 — 벗겨진다',
-          rows:[['f(x)  // x:int',      'int'],['f(r)  // r:int&',     'int'],['f(c)  // c:const int&','int']],
-          note:'참조·const·최상위가 모두 벗겨져 항상 T=int.'},
+          rows:[['f(x)  // x:int',      'int'],['f(r)  // r:int&',     'int'],['f(c)  // c:const int','int']],
+          note:'참조와 맨 바깥 const 가 벗겨져 항상 T=int.'},
         {sig:'template<class T> void f(T& x);',   fname:'f(T&)',       title:'참조 전달 — const는 남는다',
-          rows:[['f(x)  // x:int',      'int'],['f(r)  // r:int&',     'int'],['f(c)  // c:const int&','const int']],
+          rows:[['f(x)  // x:int',      'int'],['f(r)  // r:int&',     'int'],['f(c)  // c:const int','const int']],
           note:'참조는 벗기되 const 는 T 안으로 흡수돼 유지.'},
         {sig:'template<class T> void f(const T& x);', fname:'f(const T&)', title:'const참조 — const 흡수',
-          rows:[['f(x)  // x:int',      'int'],['f(r)  // r:int&',     'int'],['f(c)  // c:const int&','int']],
+          rows:[['f(x)  // x:int',      'int'],['f(r)  // r:int&',     'int'],['f(c)  // c:const int','int']],
           note:'매개변수가 이미 const& — 남는 T 는 항상 int.'}
       ];
       var cur=forms[s.step];
 
       var code=[
         {t:'template <class T>', hl:'class T'},
-        {t:cur.sig.replace('template<class T> ',''), hl:cur.fname},
+        {t:cur.sig.replace('template<class T> ','').replace(';',' {}'), hl:cur.fname},
         {t:'', dim:true},
         {t:'int       x = 3;', dim:true},
         {t:'int&      r = x;', dim:true},
         {t:'const int c = 3;', dim:true},
         {t:'f(x);  f(r);  f(c);   // T 추론', hl:'f(x)'}
       ];
-      var codeBot=codePanel(E, W*0.04, H*0.14, W*0.48, code, 'deduction.cpp', 1);
+      var codeBot=codePanel(E, W*0.04, H*0.14, W*0.48, code, 'deduction.cpp', 6);
 
       // 우측: 인자별 추론된 T 표 (실제 규칙)
       var px=W*0.56, py=H*0.16, tw=W*0.40;
@@ -508,7 +514,8 @@
       // 좌측 하단 캡션
       var lpx=W*0.05, lpy=Math.min(H*0.90, Math.max(codeBot+22, H*0.78));
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('값(T)은 다 벗기고, 참조(T&)만 const 를 남긴다 — 핵심 규칙.', lpx, lpy);
+      ctx.fillText('값(T)은 참조·맨 바깥 const 를 벗기고, 참조(T&)만 const 를 남깁니다.', lpx, lpy);
+      ctx.fillText('(const int* 처럼 가리키는 쪽 const 는 값 전달에서도 남습니다.)', lpx, lpy+18);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (f(T) → f(T&) → f(const T&))', true);
       E.big('심화 · 템플릿 타입 추론 — 참조와 const는 어떻게 될까', '<b>maxOf(3, 7)</b>처럼 인자만 넘기면 컴파일러가 T를 알아서 맞춥니다. 그런데 매개변수를 <b>값(T)</b>으로 받느냐, <b>참조(T&)</b>로 받느냐, <b>const 참조(const T&)</b>로 받느냐에 따라 벗겨지는 것이 달라집니다. 핵심 규칙 세 가지입니다. ① <b>f(T)</b> — 값으로 받으면 인자의 참조성·const·최상위 한정자가 <b>모두 벗겨져</b> 항상 T=int가 됩니다(어차피 복사본이니까). ② <b>f(T&)</b> — 참조로 받으면 참조는 벗기지만 <b>const 는 T 안으로 흡수</b>돼 남습니다. 그래서 const int를 넘기면 T=const int가 되죠. ③ <b>f(const T&)</b> — 매개변수가 이미 const 참조라, 인자의 const는 여기에 녹아 남는 T는 항상 int입니다. 오른쪽 표에서 같은 세 인자(int·int&·const int&)가 형태마다 다른 T로 추론되는 게 실제 규칙 그대로 보입니다. "값은 다 벗기고, 참조만 const 를 남긴다" — 이 한 줄이 추론의 뼈대입니다.'); }
@@ -562,7 +569,7 @@
       if(isFunc){
         rule(py+28, '부분특수화 불가',       false, '함수 템플릿은 부분특수화 문법이 없음');
         rule(py+70, '오버로딩이 우선',        true,  'f(int*) 같은 오버로드로 대체·먼저 고려');
-        rule(py+112,'과부하 해소 규칙 적용',  true,  '가장 잘 맞는 함수를 오버로드 목록에서 선택');
+        rule(py+112,'똑같이 맞으면 일반 함수',  true,  'f(int*) 와 f<int*> 동점 → f(int*)');
       } else {
         rule(py+28, '완전특수화 가능',        true,  'template<> struct Box<int> { … }');
         rule(py+70, '부분특수화 가능',        true,  'Box<T*> — 포인터 전부를 한 번에');

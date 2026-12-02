@@ -3,23 +3,23 @@
    "ch": "C++ 제11장 · 템플릿·STL", "sec": "11.1 vector — 동적 배열",
    "title": "vector — 크기가 자라는 배열",
    "narr": "C 배열은 크기를 미리 못 박아야 했지만, vector는 push_back()으로 값을 붙이면 스스로 커집니다. 비결은 여유분(capacity)을 미리 잡아 두는 것 — 칸이 차면 두 배 큰 메모리로 통째로 옮깁니다.",
-   "more": "vector&lt;int> v; v.push_back(3); — 뒤에 값을 얼마든지 붙이면 자동으로 커집니다. 원소는 연속된 한 덩어리라 v[i] 임의접근이 즉시(O(1)), push_back은 상환 O(1)입니다.",
+   "more": "vector&lt;int> v; v.push_back(3); — 뒤에 값을 얼마든지 붙이면 자동으로 커집니다. 원소는 연속된 한 덩어리라 v[i] 임의접근이 즉시(O(1))이고, push_back은 상환(amortized) O(1)입니다 — 가끔 한 번 크게 이사하더라도 여러 번에 나눠 평균을 내면 한 번당 O(1)이라는 뜻입니다. 화면의 capacity는 넘칠 때마다 2배로 자라는 규칙을 가정한 것이고, 실제 증가 폭은 구현마다 다릅니다(1.5배 등). 이 장의 코드 패널은 #include·main·using을 생략한 조각입니다.",
    "more_en": "vector is a dynamic array. push_back appends; when size exceeds capacity it reallocates to double the capacity. Contiguous storage gives O(1) random access and amortized O(1) push_back.",
-   "problem": "빈 vector에 값을 8번 push_back 할 때 capacity가 0→1→2→4→8로 배증한다면, 재할당(이사)은 총 몇 번 일어날까요? (정답: 4번 — 1,2,4,8로 넘어갈 때마다)"
+   "problem": "빈 vector에 값을 8번 push_back 할 때 capacity가 0→1→2→4→8로 배증한다면, 재할당(새 메모리를 잡는 일)은 총 몇 번 일어날까요? (정답: 4번 — 0→1, 1→2, 2→4, 4→8로 넘어갈 때마다. 이때 옛 원소를 새 칸으로 옮긴 개수의 합은 0+1+2+4=7개)"
  },
  "cpp11_02": {
    "ch": "C++ 제11장 · 템플릿·STL", "sec": "11.2 list · deque",
    "title": "list · deque — 흩어진 노드, 빠른 삽입",
-   "narr": "vector는 중간 삽입 시 뒤를 전부 밀어야 하지만(O(n)), list는 노드가 앞뒤를 포인터로 가리켜 화살표 둘만 고치면 중간 삽입이 O(1)입니다. 대신 n번째 값은 처음부터 따라가야 하죠.",
-   "more": "list&lt;int>는 이중연결리스트 — 중간 삽입/삭제 O(1), 임의접근은 O(n). deque는 절충으로 임의접근이 되면서 양끝 push_front/push_back이 모두 O(1)입니다.",
+   "narr": "vector는 중간 삽입 시 뒤를 전부 밀어야 하지만(O(n)), list는 노드가 앞뒤를 포인터로 가리켜 화살표 둘만 고치면 삽입이 O(1)입니다 — 삽입할 자리를 반복자(iterator, 컨테이너 속 한 원소를 가리키는 표지로 12장에서 자세히 배웁니다)로 이미 쥐고 있을 때의 이야기입니다. 대신 n번째 값은 처음부터 따라가야 하죠.",
+   "more": "list&lt;int>는 이중연결리스트 — 위치를 쥐고 있으면 중간 삽입/삭제 O(1), 그 위치까지 걸어가는 데는 O(n)입니다. 위치 찾기까지 합하면 list도 O(n)이고, 연속 메모리 덕에 vector가 더 빠른 경우도 흔합니다. deque는 절충으로 임의접근이 되면서 양끝 push_front/push_back이 모두 O(1)입니다.",
    "more_en": "list is a doubly-linked list: O(1) middle insert/erase but O(n) random access. deque supports O(1) access plus O(1) push at both ends. Choose by whether you insert in the middle often or index by position.",
-   "problem": "1000개 원소의 정중앙에 값을 하나 끼워 넣을 때, vector와 list 중 어느 쪽이 유리할까요? (정답: list — 포인터 둘만 고치면 O(1). vector는 뒤 500개를 밀어야 함)"
+   "problem": "삽입할 자리를 가리키는 반복자를 이미 쥐고 있을 때, 1000개 원소의 정중앙에 값을 끼워 넣는다면 vector와 list 중 어느 쪽이 유리할까요? (정답: list — 포인터 둘만 고치면 O(1), vector는 뒤 500개를 밀어야 함. 단 정중앙까지 걸어가는 비용 O(n)까지 합치면 list도 O(n)입니다.)"
  },
  "cpp11_03": {
    "ch": "C++ 제11장 · 템플릿·STL", "sec": "11.3 map",
    "title": "map — 이름표로 꺼내는 사전",
-   "narr": "배열은 정수 번호로만 값을 찾지만, map은 어떤 키든(문자열·날짜·좌표) 값에 매깁니다. score[\"kim\"]=90으로 넣고 같은 대괄호로 꺼내죠. 내부는 균형 이진탐색트리라 키가 항상 정렬돼 있습니다.",
-   "more": "map&lt;string,int> m; m[\"kim\"]=90; — 키→값 매핑. 넣는 순서와 무관하게 키가 사전순으로 정렬 보관되고, 조회·삽입·삭제가 모두 O(log n)입니다.",
+   "narr": "배열은 정수 번호로만 값을 찾지만, map은 어떤 키든(문자열·날짜·좌표) 값에 매깁니다. score[\"kim\"]=90으로 넣고 같은 대괄호로 꺼내죠. 내부는 균형 이진탐색트리라 키가 항상 정렬돼 있습니다. 주의: 없는 키를 [ ]로 읽으면 값 0인 새 원소가 만들어지니, 조회만 하려면 find나 at을 씁니다.",
+   "more": "map&lt;string,int> m; m[\"kim\"]=90; — 키→값 매핑(없는 키를 [ ]로 읽으면 0으로 새로 삽입됩니다). 넣는 순서와 무관하게 키가 사전순으로 정렬 보관되고, 조회·삽입·삭제가 모두 O(log n)입니다.",
    "more_en": "map maps arbitrary keys to values via a balanced BST. Keys are kept sorted regardless of insertion order; lookup/insert/erase are O(log n). Iterating yields sorted key order.",
    "problem": "map은 넣은 순서를 기억하지 않고 키 사전순으로 저장합니다. lee·kim·ahn·park을 이 순서로 넣으면 순회 시 어떤 순서로 나올까요? (정답: ahn → kim → lee → park, 사전순)"
  },
@@ -35,7 +35,7 @@
    "ch": "C++ 제11장 · 템플릿·STL", "sec": "11.5 pair · 컨테이너 선택",
    "title": "pair · 어떤 컨테이너를 고를까",
    "narr": "pair는 서로 다른 두 값을 한 묶음으로 든 상자로, .first와 .second로 꺼냅니다. map의 각 원소가 바로 pair&lt;key,value>죠. STL 컨테이너는 저마다 잘하는 게 달라, 자주 하는 연산으로 고릅니다.",
-   "more": "pair&lt;int,string> p={3,\"kim\"}; — .first/.second. 임의접근이 잦으면 vector, 중간을 자주 헤집으면 list, 키로 찾고 정렬이 필요하면 map/set, 순서 없이 조회만 최고로 빠르면 unordered_map을 씁니다.",
+   "more": "pair&lt;int,string> p={3,\"kim\"}; — .first/.second. for (auto& [k, v] : score)의 [k, v]는 구조적 바인딩(structured binding, C++17)으로, pair의 두 값을 이름 둘로 한 번에 풀어 받는 문법입니다(15.2에서 자세히). 임의접근이 잦으면 vector, 중간을 자주 헤집으면 list, 키로 찾고 정렬이 필요하면 map/set, 순서 없이 조회만 최고로 빠르면 unordered_map(해시 표로 만든 map — 키를 계산한 번호로 곧바로 찾습니다)을 씁니다.",
    "more_en": "pair bundles two values (.first/.second); each map element is a pair&lt;key,value>. Pick a container by the operation you do most: vector for random access, list for mid inserts, map/set for keyed sorted lookup, unordered_map for fastest unsorted lookup.",
    "problem": "정수 인덱스로 값을 자주 꺼내 쓰고 정렬은 필요 없다면 어떤 컨테이너가 가장 알맞을까요? (정답: vector — O(1) 임의접근, 연속 메모리로 캐시에도 유리)"
  },
@@ -43,15 +43,15 @@
    "ch": "C++ 제11장 · 템플릿·STL",
    "sec": "11.1 심화 · reserve로 재할당 방지",
    "title": "reserve로 이사를 없애다",
-   "narr": "push_back으로 vector가 자랄 때, 칸(capacity)이 차면 두 배 큰 메모리로 통째로 이사합니다. 이미 있던 원소를 전부 새 자리로 복사/이동하죠. 8번 push_back하면 capacity가 0→1→2→4→8로 뛰며 이사가 총 7회 일어납니다. 넣을 개수를 미리 안다면 v.reserve(8) 한 줄로 8칸을 한 덩어리로 먼저 확보해, 이후 push_back은 이사 0회입니다. 반복 삽입 앞에 reserve를 두는 것이 성능의 핵심 규칙입니다.",
-   "more": "capacity가 차면 배증하며 기존 원소를 전부 이사(복사/이동). push_back 8회면 이사 7회. reserve(n)로 미리 확보하면 이사 0회 — 반복 삽입 전 reserve가 핵심 규칙.",
-   "more_en": "When capacity fills, vector reallocates to double and moves all elements. 8 push_backs cause 7 moves. reserve(n) up front reduces reallocations to zero — reserve before bulk push_back is a key rule."
+   "narr": "push_back으로 vector가 자랄 때, 칸(capacity)이 차면 두 배 큰 메모리로 통째로 이사합니다. 이미 있던 원소를 전부 새 자리로 복사/이동하죠. 8번 push_back하면 capacity가 0→1→2→4→8로 뛰며 재할당이 4번 일어나고, 그때마다 옮긴 원소를 합하면 7개(0+1+2+4)입니다. 넣을 개수를 미리 안다면 v.reserve(8) 한 줄로 8칸을 한 덩어리로 먼저 확보해, reserve 호출이 메모리를 한 번 확보하고, 이후 push_back 동안 재할당은 0번입니다. 반복 삽입 앞에 reserve를 두는 것이 성능의 핵심 규칙입니다.",
+   "more": "capacity가 차면 2배로 재할당하며 기존 원소를 새 칸으로 복사/이동합니다(2배는 이 화면의 가정). push_back 8회면 재할당 4번, 원소 옮김 합 7개. reserve(n)로 미리 확보하면 이후 재할당 0번 — 반복 삽입 전 reserve가 핵심 규칙.",
+   "more_en": "When capacity fills, vector reallocates to double and moves all elements. 8 push_backs cause 4 reallocations and 7 element moves in total. reserve(n) up front reduces reallocations to zero — reserve before bulk push_back is a key rule."
  },
  "cpp11_01_invalidation": {
    "ch": "C++ 제11장 · 템플릿·STL",
    "sec": "11.1 심화 · 반복자 무효화",
    "title": "반복자 무효화 — 소리 없는 함정",
-   "narr": "vector의 원소를 가리키는 반복자·포인터·참조는 그 원소의 메모리 주소를 붙듭니다. push_back으로 capacity가 넘치면 vector는 통째로 새 메모리로 이사하고 옛 메모리를 해제합니다. 이때 이사 전에 얻어 둔 it은 여전히 옛(해제된) 주소를 가리키죠. 이를 *it로 읽거나 쓰면 댕글링 — 이미 없어진 자리를 건드리는 미정의 동작이라 조용히 엉뚱한 값을 주거나 프로그램을 무너뜨립니다. 규칙: 재할당을 부를 수 있는 연산(push_back·insert·resize) 뒤엔 반복자를 다시 얻습니다.",
+   "narr": "vector의 원소를 가리키는 반복자·포인터·참조는 그 원소의 메모리 주소를 붙듭니다. push_back으로 size가 capacity를 넘으면 vector는 통째로 새 메모리로 이사하고 옛 메모리를 해제합니다(그림에서는 capacity 3에 네 번째 값을 넣는 순간). 이때 이사 전에 얻어 둔 반복자(iterator, 컨테이너 속 한 원소를 가리키는 표지) it은 여전히 옛(해제된) 주소를 가리키죠. 이를 *it로 읽거나 쓰면 댕글링(dangling) — 이미 없어진 자리를 건드리는 미정의 동작(undefined behavior, 표준이 결과를 약속하지 않아 엉뚱한 값이 나오든 프로그램이 죽든 아무 일이나 일어나도 되는 상태)이라 조용히 틀리거나 프로그램을 무너뜨립니다. 규칙: 재할당을 부를 수 있는 연산(push_back·insert·resize) 뒤엔 반복자를 다시 얻습니다.",
    "more": "재할당이 일어나면 기존 반복자·포인터·참조는 전부 무효(옛 주소 = 댕글링). push_back·insert·resize 뒤엔 반복자를 다시 얻어야 안전. reserve로 재할당 자체를 막을 수도 있음.",
    "more_en": "Reallocation invalidates all existing iterators, pointers, and references (they point to freed memory — dangling). Re-obtain iterators after push_back/insert/resize, or use reserve to avoid reallocation entirely."
  },

@@ -4,7 +4,7 @@
    "sec": "13.1 try · catch · throw",
    "title": "try · catch · throw — 오류를 던지고 받다",
    "narr": "어떤 코드는 그냥 진행하면 재앙입니다 — 0으로 나누기, 없는 파일 열기. throw는 그 자리에서 멈추고 예외 객체를 위로 던지고, 실행은 가장 가까운 catch로 점프합니다.",
-   "more": "throw 아래의 남은 코드(return·cout)는 모두 건너뛰고 catch로 이동합니다. catch(std::exception&)는 표준 예외를 참조로 받아 e.what()으로 메시지를 읽습니다. 오류 처리를 정상 로직과 분리해 한곳에 모으는 것이 예외의 핵심입니다.",
+   "more": "throw 아래의 남은 코드(return·cout)는 모두 건너뛰고 catch로 이동합니다. catch(std::exception&)는 표준 예외를 참조로 받아 e.what()으로 메시지를 읽습니다. 오류 처리를 정상 로직과 분리해 한곳에 모으는 것이 예외의 핵심입니다. 코드 패널은 #include(<iostream>·<stdexcept>)와 main을 생략한 조각입니다. 화면의 b는 탭할 때마다 2와 0으로 바뀌고, divide는 double(a)/b로 실수 나눗셈을 합니다.",
    "more_en": "throw skips the rest of the try block and jumps to the nearest matching catch. catch(std::exception&) receives standard exceptions by reference; e.what() gives the message. Exceptions separate error handling from normal logic."
  },
  "cpp13_02": {
@@ -12,7 +12,7 @@
    "sec": "13.2 예외 클래스 계층 (exception hierarchy)",
    "title": "예외 클래스 — <stdexcept>의 계통도",
    "narr": "표준 예외는 std::exception을 뿌리로 한 상속 계층입니다. logic_error(예방 가능한 논리 오류)와 runtime_error(실행 중 드러나는 오류)로 갈리고, out_of_range·invalid_argument 등이 그 아래에 있습니다.",
-   "more": "catch(std::exception&) 하나로 모든 표준 예외를 참조로 받는 것이 다형성입니다. catch 절은 위에서부터 첫 일치가 잡으므로, 파생(좁은) 예외 catch를 위에, 기반(넓은) 예외 catch를 아래에 둡니다. 던진 예외의 조상 사슬을 따라 어느 catch가 잡는지 실제로 판정됩니다.",
+   "more": "catch(std::exception&) 하나로 모든 표준 예외를 참조로 받는 것이 다형성입니다. catch 절은 위에서부터 첫 일치가 잡으므로, 파생(좁은) 예외 catch를 위에, 기반(넓은) 예외 catch를 아래에 둡니다. 던진 예외의 조상 사슬을 따라 어느 catch가 잡는지 오른쪽 계통도에서 따라가 보세요.",
    "more_en": "A single catch(std::exception&) receives every standard exception by reference — polymorphism. Catch clauses are matched top-down; place derived (narrow) catches above base (broad) ones. The catch chosen follows the thrown type's ancestry chain."
  },
  "cpp13_03": {
@@ -20,7 +20,7 @@
    "sec": "13.3 스택 풀기 (stack unwinding)",
    "title": "스택 풀기 — 예외가 지나간 자리는 깨끗하다",
    "narr": "throw가 catch를 찾아 콜스택을 거슬러 오를 때, 빠져나가는 각 함수의 지역 객체 소멸자가 생성의 역순(LIFO)으로 자동 호출됩니다. 이것이 스택 풀기입니다.",
-   "more": "level2의 Res B가 먼저, level1의 Res A가 나중에 소멸한 뒤에야 catch가 잡습니다. 덕분에 파일·락·메모리가 새지 않죠. 그래서 자원은 소멸자에 맡기는(RAII) 것이 원칙입니다. 소멸자가 예외를 다시 던지면 풀기 도중 두 예외가 겹쳐 프로그램이 죽으니, 소멸자는 예외를 밖으로 내보내지 않습니다.",
+   "more": "level2의 Res B가 먼저, level1의 Res A가 나중에 소멸한 뒤에야 catch가 잡습니다. 덕분에 파일·락·메모리가 새지 않죠. catch에 이르기 전에 두 소멸자가 모두 불립니다. 그래서 자원은 소멸자에 맡기는(RAII) 것이 원칙입니다. 소멸자가 예외를 다시 던지면 풀기 도중 두 예외가 겹쳐 프로그램이 죽으니, 소멸자는 예외를 밖으로 내보내지 않습니다.",
    "more_en": "As the exception propagates, each departing scope's local objects are destroyed in reverse order (LIFO). This makes RAII the rule — resources are freed automatically. A destructor must never let an exception escape, or a second exception during unwinding calls std::terminate."
  },
  "cpp13_04": {
@@ -28,22 +28,22 @@
    "sec": "13.4 예외 안전성 (exception safety)",
    "title": "예외 안전성 — 세 단계의 약속 (예외 안전성 규칙)",
    "narr": "예외를 던질 수 있는 함수는 “예외가 나면 어떤 상태를 보장하는가”를 약속해야 합니다. 기본 보장·강력 보장·무예외 보장 셋 중 하나입니다.",
-   "more": "기본 보장은 누수 없음·불변식 유지(값은 바뀔 수 있음). 강력 보장은 성공 아니면 완전 원상복구(트랜잭션의 커밋/롤백) — copy-and-swap 관용구로 얻습니다. 무예외 보장(noexcept)은 절대 실패하지 않음이며 swap·소멸자가 여기 속합니다. 도달 가능한 가장 강한 보장을 골라 문서화하세요.",
+   "more": "기본 보장은 누수 없음·불변식 유지(값은 바뀔 수 있음). 강력 보장은 성공 아니면 완전 원상복구(트랜잭션의 커밋/롤백) — copy-and-swap 관용구로 얻습니다(복사본 tmp를 먼저 만들다 예외가 나면 원본이 무사하고, 다 만든 뒤 던지지 않는 swap으로 바꿔 끼웁니다). 기본 보장의 예는 옛 객체를 먼저 지우고 포인터를 nullptr로 비운 뒤 새로 만드는 코드입니다. 여기서 지켜지는 불변식은 '객체를 안전하게 파괴할 수 있고 자원이 새지 않는다'이며, 값은 보장되지 않아 실패 뒤 pImpl이 nullptr일 수 있으니 쓰기 전에 확인해야 합니다. 무예외 보장(noexcept)은 절대 실패하지 않음이며 swap·소멸자가 여기 속합니다. 도달 가능한 가장 강한 보장을 골라 문서화하세요.",
    "more_en": "Basic: no leaks, invariants hold (values may change). Strong: succeed fully or roll back to the pre-call state — achieved via copy-and-swap. Nothrow (noexcept): never fails — swap and destructors qualify. Pick and document the strongest guarantee you can reach."
  },
  "cpp13_05": {
    "ch": "C++ 제13장 · 안전·모던",
    "sec": "13.5 noexcept · 예외 vs 오류코드",
    "title": "noexcept · 예외를 언제 쓰나",
-   "narr": "noexcept는 “이 함수는 예외를 던지지 않는다”는 강한 선언입니다. 어기고 던지면 스택 풀기 없이 std::terminate()가 프로그램을 즉시 끝냅니다.",
-   "more": "noexcept를 붙이면 컴파일러가 예외 전파 코드를 생략해 더 빠르고, 특히 이동 연산이 noexcept면 std::vector가 성장 시 복사 대신 이동을 택해 성능이 급상승합니다(소멸자·swap·이동 연산은 관례상 noexcept). 예외는 무시할 수 없고 정상 로직과 분리되며 생성자 실패도 알립니다. 다만 흔하고 예상된 실패는 std::optional·expected 같은 값 반환이 더 정직합니다.",
-   "more_en": "noexcept lets the compiler drop exception-propagation code; a noexcept move lets std::vector move instead of copy on growth (huge speedup). Destructors, swap, and move ops are conventionally noexcept. Use exceptions for exceptional failures; prefer optional/expected for common, expected ones."
+   "narr": "noexcept는 “이 함수는 예외를 던지지 않는다”는 강한 선언입니다. 어기고 던지면 std::terminate()가 불려 프로그램이 종료됩니다(그 전에 스택 풀기가 일어날지는 구현에 따라 다릅니다).",
+   "more": "noexcept를 붙이면 컴파일러가 예외 전파 코드를 생략해 더 빠르고, 특히 이동 연산이 noexcept면 std::vector가 성장 시 복사 대신 이동을 택해 성능이 급상승합니다(소멸자·swap·이동 연산은 관례상 noexcept). 예외는 무시할 수 없고 정상 로직과 분리되며 생성자 실패도 알립니다. 다만 흔하고 예상된 실패는 std::optional(C++17, 값이 있을 수도 없을 수도 있는 상자)처럼 값으로 돌려주는 편이 더 정직합니다(C++23의 std::expected도 같은 계열입니다).",
+   "more_en": "noexcept lets the compiler drop exception-propagation code; a noexcept move lets std::vector move instead of copy on growth (huge speedup). Destructors, swap, and move ops are conventionally noexcept. Use exceptions for exceptional failures; prefer a value return such as optional (C++17; expected in C++23) for common, expected ones."
  },
  "cpp13_04_raii": {
    "ch": "C++ 제13장 · 안전·모던",
    "sec": "13.3 심화 · RAII 예외 안전",
    "title": "RAII로 예외 안전 완성 — 소멸자가 뒷정리한다",
-   "narr": "raw new/delete로 짝을 맞추면 그 사이에서 예외가 튀는 순간 delete 줄에 도달하지 못해 메모리가 샙니다. 자원을 스택 객체(스마트 포인터·락 가드)에 맡기면, 스택 풀기가 소멸자를 반드시 불러 정리합니다.",
+   "narr": "raw new/delete로 짝을 맞추면 그 사이에서 예외가 튀는 순간 delete 줄에 도달하지 못해 메모리가 샙니다. 자원을 스택 객체(스마트 포인터 — 소멸자가 자동으로 delete하는 포인터 상자로 14.2 unique_ptr에서 자세히 배웁니다 — 나 락 가드)에 맡기면, 스택 풀기가 소멸자를 반드시 불러 정리합니다.",
    "more": "앞선 스택 풀기의 자연스러운 귀결입니다. 자원을 스택 객체에 담으면 예외가 어디서 튀든 소멸자가 자동 호출돼 누수·꼬임이 0이 됩니다. try/catch로 일일이 감싸는 대신 자원을 RAII 객체에 담는 것 — 이것이 예외 안전의 관용구이자 모범 사례입니다.",
    "more_en": "The natural sequel to stack unwinding. Put a resource in a stack object (smart pointer, lock guard) and its destructor is always called during unwinding — zero leaks on any exception. Prefer wrapping resources in RAII objects over hand-written try/catch cleanup."
  },
@@ -52,7 +52,7 @@
    "sec": "13.5 심화 · noexcept와 이동",
    "title": "noexcept와 이동 — 한 단어가 성능을 가른다",
    "narr": "std::vector가 성장할 때 원소를 새 버퍼로 옮깁니다. 이동 생성자가 noexcept가 아니면 강한 예외 보장을 지키려 안전한 복사를 택하고, noexcept면 안심하고 빠른 이동을 씁니다.",
-   "more": "이동은 포인터만 훔쳐 오니 통째로 깊이 복사하는 것보다 훨씬 빠릅니다. 화면의 비용 막대는 원소당 옮김 비용을 계산해 둘을 견줍니다. 이동 연산에는 던지지 않는 한 noexcept를 붙이세요 — 단, 정말 던질 수 있으면 절대 붙이면 안 됩니다(어기면 std::terminate). 핵심 규칙이자 모범 사례입니다.",
+   "more": "이동은 포인터만 훔쳐 오니 통째로 깊이 복사하는 것보다 빠르고, 원소가 든 버퍼가 클수록 차이가 벌어집니다(비용 막대는 버퍼 길이를 슬라이더로 바꿔 보는 단순화한 비교입니다). 이동이 던질 수 있고 복사도 가능한 타입이면 vector는 복사를 택합니다. 이동 연산에는 던지지 않는 한 noexcept를 붙이세요 — 단, 정말 던질 수 있으면 절대 붙이면 안 됩니다(어기면 std::terminate). 핵심 규칙이자 모범 사례입니다.",
    "more_en": "On growth, vector moves elements to a new buffer. If the move ctor isn't noexcept it copies (to keep the strong guarantee); if it is, it moves — stealing pointers instead of deep-copying. Mark move ops noexcept when they truly can't throw (violating it calls std::terminate)."
  }
 }

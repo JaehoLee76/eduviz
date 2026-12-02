@@ -41,20 +41,26 @@
   // ══════════ 1. try / catch / throw ══════════
   { id:'cpp13_01',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(360+this.s.step*100,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%9; E.blip(340+this.s.step*30,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      // step0 = 정상 흐름(b!=0), step1 = 예외 흐름(b==0)
-      var b = (s.step===0) ? 2 : 0;      // 나눗셈 분모
-      var a = 10;
-      var thrown = (b===0);
+      // 9단계 = 정상 경로 4단계(호출 → 검사 → return → 출력) + 예외 경로 5단계(호출 → 검사 → throw → catch → what)
+      // rev = 오른쪽 흐름도에 드러난 칸 수
+      var seq=[
+        {b:2,line:7,rev:0},{b:2,line:1,rev:1},{b:2,line:3,rev:2},{b:2,line:8,rev:3},
+        {b:0,line:7,rev:0},{b:0,line:1,rev:1},{b:0,line:2,rev:2},{b:0,line:9,rev:3},{b:0,line:10,rev:3}
+      ];
+      var cs=seq[s.step], b=cs.b, a=10, rev=cs.rev;
+      var thrown=(b===0);
+      // divide 의 실제 식: if (b==0) throw ...; return double(a)/b;
       var result = thrown ? null : a/b;
 
       var code=[
         {t:'double divide(int a, int b) {', dim:true},
         {t:'    if (b == 0)', hl:'if (b == 0)'},
         {t:'        throw std::runtime_error("0으로 나눔");', hl:'throw'},
-        {t:'    return a / b;', hl:'return a / b'},
+        {t:'    return double(a) / b;', hl:'return double(a) / b'},
         {t:'}', dim:true},
+        {t:'int b = '+b+';     // 탭하면 2 ↔ 0', dim:true},
         {t:'try {', hl:'try'},
         {t:'    double r = divide(10, b);', hl:'divide(10, b)'},
         {t:'    std::cout << r;   // 정상', dim:true},
@@ -62,42 +68,45 @@
         {t:'    std::cerr << e.what();', hl:'e.what()'},
         {t:'}', dim:true}
       ];
-      // 줄커서: 정상=검사→나눗셈→출력, 예외=검사→throw→catch
-      var act = thrown ? 2 : 6;
-      codePanel(E, W*0.04, H*0.12, W*0.48, code, 'try_catch.cpp', act);
+      codePanel(E, W*0.04, H*0.10, W*0.48, code, 'try_catch.cpp', cs.line);
 
-      // 우측: 제어 흐름 두 경로 (짧은 창에 맞춰 세로 압축, 우측영역 x∈[0.56W,0.97W])
+      // 우측: 제어 흐름 (짧은 창에 맞춰 세로 압축, 우측영역 x∈[0.56W,0.97W])
       var bx=W*0.60, bw=W*0.32, cy=H*0.10, bh=28, gap=12, pitch=bh+gap;
       var mid=bx+bw/2;
       ctx.textAlign='center';
       box(ctx, bx, cy, bw, bh, CPD, 'divide(10, '+b+')', 13);
-      arrow(ctx, mid, cy+bh, mid, cy+pitch, DIM);
-      box(ctx, bx, cy+pitch, bw, bh, thrown?DIM:GRN, 'b == 0 ?  →  '+(thrown?'참(throw)':'거짓'), 12);
-
+      if(rev>=1){
+        arrow(ctx, mid, cy+bh, mid, cy+pitch, DIM);
+        box(ctx, bx, cy+pitch, bw, bh, thrown?DIM:GRN, 'b == 0 ?  →  '+(thrown?'참(throw)':'거짓'), 12);
+      }
       var y3=cy+pitch*2, y4=cy+pitch*3;
       if(!thrown){
-        arrow(ctx, mid, cy+pitch+bh, mid, y3, GRN);
-        box(ctx, bx+bw*0.06, y3, bw*0.88, bh, GRN, 'return '+result, 14, 'rgba(126,224,176,0.10)');
-        arrow(ctx, mid, y3+bh, mid, y4, GRN);
-        box(ctx, bx+bw*0.04, y4, bw*0.92, bh, GRN, 'cout << '+result+'  ✓', 13, 'rgba(126,224,176,0.08)');
-        ctx.fillStyle=GRN; ctx.font='600 12.5px sans-serif';
-        ctx.fillText('정상 흐름: try 블록이 끝까지 실행', mid, y4+bh+22);
+        if(rev>=2){
+          arrow(ctx, mid, cy+pitch+bh, mid, y3, GRN);
+          box(ctx, bx+bw*0.06, y3, bw*0.88, bh, GRN, 'return '+result, 14, 'rgba(126,224,176,0.10)'); }
+        if(rev>=3){
+          arrow(ctx, mid, y3+bh, mid, y4, GRN);
+          box(ctx, bx+bw*0.04, y4, bw*0.92, bh, GRN, 'cout << '+result+'  ✓', 13, 'rgba(126,224,176,0.08)');
+          ctx.fillStyle=GRN; ctx.font='600 12.5px sans-serif';
+          ctx.fillText('정상 흐름: try 블록이 끝까지 실행', mid, y4+bh+22); }
       } else {
-        arrow(ctx, mid, cy+pitch+bh, mid, y3, RED);
-        box(ctx, bx+bw*0.04, y3, bw*0.92, bh, RED, 'throw runtime_error', 12.5, 'rgba(240,136,138,0.10)');
-        // 점프 곡선: throw 지점에서 catch 로 (박스 오른쪽 안쪽으로만)
-        ctx.strokeStyle=RED; ctx.lineWidth=1.8; ctx.setLineDash([5,4]);
-        var jx=bx+bw*0.96;
-        ctx.beginPath(); ctx.moveTo(jx, y3+bh/2); ctx.lineTo(jx+10, y3+bh/2); ctx.lineTo(jx+10, y4+bh/2); ctx.lineTo(jx, y4+bh/2); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle=RED; ctx.font='12.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('return·cout 건너뜀', jx-4, (y3+y4)/2+bh/2+4);
-        ctx.textAlign='center';
-        box(ctx, bx, y4, bw, bh, RED, 'catch: e.what() = "0으로 나눔"', 11.5, 'rgba(240,136,138,0.08)');
-        ctx.fillStyle=RED; ctx.font='600 12.5px sans-serif';
-        ctx.fillText('예외 흐름: throw 즉시 catch 로 점프', mid, y4+bh+22);
+        if(rev>=2){
+          arrow(ctx, mid, cy+pitch+bh, mid, y3, RED);
+          box(ctx, bx+bw*0.04, y3, bw*0.92, bh, RED, 'throw runtime_error', 12.5, 'rgba(240,136,138,0.10)'); }
+        if(rev>=3){
+          // 점프 곡선: throw 지점에서 catch 로 (박스 오른쪽 안쪽으로만)
+          ctx.strokeStyle=RED; ctx.lineWidth=1.8; ctx.setLineDash([5,4]);
+          var jx=bx+bw*0.96;
+          ctx.beginPath(); ctx.moveTo(jx, y3+bh/2); ctx.lineTo(jx+10, y3+bh/2); ctx.lineTo(jx+10, y4+bh/2); ctx.lineTo(jx, y4+bh/2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle=RED; ctx.font='12.5px sans-serif'; ctx.textAlign='right'; ctx.fillText('return·cout 건너뜀', jx-6, (y3+y4)/2+bh/2+4);
+          ctx.textAlign='center';
+          box(ctx, bx, y4, bw, bh, RED, 'catch: e.what() = "0으로 나눔"', 11.5, 'rgba(240,136,138,0.08)');
+          ctx.fillStyle=RED; ctx.font='600 12.5px sans-serif';
+          ctx.fillText('예외 흐름: throw 즉시 catch 로 점프', mid, y4+bh+22); }
       }
 
-      E.tapHint(W/2, H*0.94, '화면 탭 = 정상 흐름 ↔ 예외 발생 흐름', true);
+      E.tapHint(W/2, H*0.94, '화면 탭 = 한 줄씩 (정상 4단계 → 예외 5단계)', true);
       E.big('try · catch · throw — 오류를 던지고 받다', '어떤 코드는 계속 진행하는 게 재앙일 때가 있습니다 — 0으로 나누기, 없는 파일 열기처럼. 그럴 때 throw는 “여기서 멈춰!”라며 예외 객체를 위로 던집니다. 그러면 그 아래 남은 코드(return도, cout도)는 전부 건너뛰고, 실행은 가장 가까운 catch로 점프하죠. try는 “이 안에서 사고가 나면 아래 catch로 받겠다”는 울타리입니다. catch(std::exception& e)는 표준 예외를 참조로 받아 e.what()으로 사연을 읽고요. 오류 처리 코드를 정상 로직과 뒤섞지 않고 한곳에 모아 두는 것 — 이것이 예외의 힘입니다.'); }
   },
 
@@ -124,15 +133,15 @@
       var code=[
         {t:'try {', hl:'try'},
         {t:'    throw std::'+thrown+'("...");', hl:thrown},
-        {t:'}', dim:true},
-        {t:'catch (std::out_of_range& e) {', hl:'out_of_range'},
+        {t:'} catch (std::out_of_range& e) {', hl:'out_of_range'},
         {t:'    /* 범위 초과 처리 */', dim:true},
-        {t:'catch (std::logic_error& e) {', hl:'logic_error'},
+        {t:'} catch (std::logic_error& e) {', hl:'logic_error'},
         {t:'    /* 논리 오류 처리 */', dim:true},
-        {t:'catch (std::exception& e) {', hl:'exception'},
-        {t:'    /* 그 밖의 모든 표준 예외 */', dim:true}
+        {t:'} catch (std::exception& e) {', hl:'exception'},
+        {t:'    /* 그 밖의 모든 표준 예외 */', dim:true},
+        {t:'}', dim:true}
       ];
-      var actMap={'out_of_range':3,'logic_error':5,'exception':7};
+      var actMap={'out_of_range':2,'logic_error':4,'exception':6};
       var codeBot=codePanel(E, W*0.04, H*0.12, W*0.46, code, 'exception_hierarchy.cpp', actMap[caughtBy]);
 
       // 우측: 상속 계층도 (우측영역 x∈[0.56W,0.96W]에 한정, 세로 압축)
@@ -143,7 +152,7 @@
       var cx=RX+RW/2;              // 우측영역 중앙
       var y0=H*0.10, y1=y0+42, y2=y1+42;
       // 최상위: exception (가운데)
-      nodeAt('std::exception', cx-cw/2, y0, caughtBy==='exception');
+      nodeAt('exception', cx-cw/2, y0, caughtBy==='exception');
       // 2단: logic_error(좌) · runtime_error(우)
       var xL=RX+RW*0.02, xR=RX+RW-cw-RW*0.02;
       nodeAt('logic_error', xL, y1, caughtBy==='logic_error');
@@ -177,13 +186,14 @@
   // ══════════ 3. 스택 풀기(stack unwinding) — 소멸자 호출 순서 ══════════
   { id:'cpp13_03',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%6; E.blip(340+this.s.step*40,0.06); },
+    tap:function(E){ this.s.step=(this.s.step+1)%7; E.blip(340+this.s.step*35,0.06); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       // 콜스택: main → level1(Res A) → level2(Res B) → throw
-      // step 0: 쌓임, 1: A생성, 2: B생성, 3: throw, 4: B소멸, 5: A소멸+catch
+      // step 0: 쌓임, 1: A생성, 2: B생성, 3: throw, 4: B소멸, 5: A소멸, 6: catch 도달
       var code=[
         {t:'struct Res {', dim:true},
-        {t:'    ~Res() { log("소멸 " + name); }', hl:'~Res()'},
+        {t:'    std::string name;', dim:true},
+        {t:'    ~Res() { cout << "소멸 " << name << "\\n"; }', hl:'~Res()'},
         {t:'};', dim:true},
         {t:'void level2() {', dim:true},
         {t:'    Res B{"B"};', hl:'Res B'},
@@ -194,15 +204,15 @@
         {t:'    level2();          // 여기서 예외', dim:true},
         {t:'}',  dim:true},
         {t:'try { level1(); }', hl:'try'},
-        {t:'catch (std::exception& e) { ... }', hl:'catch'}
+        {t:'catch (std::exception& e) { /* ... */ }', hl:'catch'}
       ];
-      var actMap=[11,8,4,5,4,12]; // 각 step 활성줄
+      var actMap=[12,9,5,6,2,2,13]; // 각 step 활성줄: try → A 생성 → B 생성 → throw → ~Res(B) → ~Res(A) → catch
       codePanel(E, W*0.04, H*0.09, W*0.46, code, 'stack_unwinding.cpp', actMap[s.step]);
 
       // 우측: 콜스택 프레임 (위쪽부터 쌓임) + 지역 객체 (우측영역 x∈[0.56W,0.96W])
       var bx=W*0.56, fw=W*0.24, fh=26, gap=12, topY=H*0.10;
       var frames=[['level2()','B'],['level1()','A'],['main / try',null]];  // 위=최상단 프레임
-      var alive = [1,2,3,3,2,1][s.step];  // 살아 있는 프레임 개수(main 포함)
+      var alive = [1,2,3,3,2,1,1][s.step];  // 살아 있는 프레임 개수(main 포함)
       ctx.textAlign='center';
       for(var i=0;i<frames.length;i++){
         var depth=frames.length-1-i;        // 0=main ... 2=level2
@@ -225,7 +235,8 @@
                 'level2: 지역 객체 Res B 생성',
                 'level2에서 throw! — 스택 풀기 시작',
                 '풀기: level2 정리 → ~Res(B) 먼저',
-                '풀기: level1 정리 → ~Res(A) — catch 도달'];
+                '풀기: level1 정리 → ~Res(A) 나중에',
+                'catch 도달 — A·B 모두 이미 정리됨'];
       var tx=bx, ty=topY+frames.length*(fh+gap)+16;
       ctx.textAlign='left';
       ctx.fillStyle=(s.step>=3?RED:CPD); ctx.font='600 12.5px sans-serif';
@@ -235,7 +246,7 @@
       ctx.fillText('소멸 순서(LIFO): '+(order.length?order.map(function(n){return '~Res('+n+')';}).join(' → '):'—'), tx, ty+22);
 
       // 부가 설명(우측영역, 캡션 아래 한 줄)
-      if(s.step>=5){ ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif';
+      if(s.step>=6){ ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif';
         ctx.fillText('자원 A·B 모두 반납된 뒤 catch — RAII+예외의 안전망.', tx, ty+44); }
       else { ctx.fillStyle=DIM; ctx.font='13.5px sans-serif';
         ctx.fillText('지나치는 각 스코프의 지역 객체 소멸자가 자동 호출.', tx, ty+44); }
@@ -252,21 +263,43 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var LV=s.lv;
-      // 실제 판정: 세 수준 모두 누수 없음, 강력 이상만 롤백, 무예외만 throw 안 함
-      var leaks = false;
-      var rollback = (LV>=1);
+      // 동작 모형: 수준마다 코드의 연산 순서를 그대로 옮겨 "new 가 던질 때" 상태를 시뮬레이션한다.
+      //  상태: pImpl 이 가리키는 곳('old'|'null'|'new'), 옛 객체 생존, 임시 포인터 보유
+      var OPS=[
+        ['delete old','pImpl=null','new Impl'],           // 기본 보장 코드
+        ['tmp=new Impl','swap','delete tmp'],             // 강력 보장 코드(copy-and-swap)
+        ['swap']                                           // 무예외 보장 코드(swap 만)
+      ];
+      function simulate(level){
+        var st={pImpl:'old', oldAlive:true, newAlive:false, tmp:null, threw:false};
+        var ops=OPS[level];
+        for(var oi=0;oi<ops.length;oi++){ var op=ops[oi];
+          if(op==='delete old'){ st.oldAlive=false; }                       // pImpl 은 아직 옛 주소(해제됨)
+          else if(op==='pImpl=null'){ st.pImpl='null'; }
+          else if(op==='new Impl'){ st.threw=true; return st; }             // 여기서 예외 → 중단
+          else if(op==='tmp=new Impl'){ st.threw=true; return st; }          // 여기서 예외 → 중단
+          else if(op==='swap'){ var t=st.pImpl; st.pImpl=st.tmp||'new'; st.tmp=t; }
+          else if(op==='delete tmp'){ if(st.tmp==='old') st.oldAlive=false; st.tmp=null; }
+        }
+        return st;
+      }
+      var sim=simulate(LV);
+      // 예외로 중단된 뒤 판정
+      var danglingPImpl = (sim.pImpl==='old' && !sim.oldAlive);          // 해제된 주소를 쥔 채 → 소멸자가 이중 해제
+      var leaks = (sim.newAlive && sim.pImpl!=='new') || (sim.oldAlive && sim.pImpl!=='old' && sim.tmp!=='old'); // 닿을 수 없는 살아 있는 객체
+      var rollback = sim.threw ? (sim.pImpl==='old' && sim.oldAlive) : true; // 던진 경우 호출 전 상태 그대로인가(안 던지는 수준은 실패 경로가 없음)
       var canThrow = (LV<2);
 
       var codeByLv=[
-        [ {t:'// 기본 보장: 예외 나도 불변식 유지', dim:true},
-          {t:'void set(Widget w) {', dim:true},
-          {t:'    delete pImpl;', hl:'delete pImpl'},
+        [ {t:'// 기본 보장: 값은 잃어도 누수 없음·파괴 안전', dim:true},
+          {t:'void set(const Widget& w) {', dim:true},
+          {t:'    delete pImpl; pImpl = nullptr;', hl:'pImpl = nullptr'},
           {t:'    pImpl = new Impl(w); // ← throw 가능', hl:'new Impl(w)'},
-          {t:'}  // 실패 시 pImpl 는 이미 delete됨', dim:true},
+          {t:'}  // 실패해도 pImpl 는 nullptr(유효)', dim:true},
           {t:'   // 누수 없음. 그러나 이전 값은 잃음', dim:true} ],
         [ {t:'// 강력 보장: copy-and-swap', dim:true},
-          {t:'void set(Widget w) {', dim:true},
-          {t:'    auto tmp = new Impl(w); // throw면 여기', hl:'new Impl(w)'},
+          {t:'void set(const Widget& w) {', dim:true},
+          {t:'    Impl* tmp = new Impl(w); // throw면 여기', hl:'new Impl(w)'},
           {t:'    std::swap(pImpl, tmp);  // no-throw', hl:'std::swap'},
           {t:'    delete tmp;             // no-throw', hl:'delete tmp'},
           {t:'}  // 실패해도 원래 상태 그대로', dim:true} ],
@@ -277,11 +310,11 @@
           {t:'~Widget() noexcept { delete pImpl; }', hl:'noexcept'},
           {t:'   // 소멸자는 언제나 무예외', dim:true} ]
       ];
-      var codeBot=codePanel(E, W*0.04, H*0.12, W*0.46, codeByLv[LV], 'exception_safety.cpp');
+      var codeBot=codePanel(E, W*0.04, H*0.12, W*0.46, codeByLv[LV], 'exception_safety.cpp', [3,2,2][LV]);
 
       // 우측: 세 보장의 사다리 + 현재 수준 강조 (세로 압축, 짧은 창 대응)
       var bx=W*0.56, ty=H*0.08, rw=W*0.40, rh=34, pitch=rh+9;
-      var levels=[['기본 보장 (basic)','자원 누수 없음·불변식 유지', GLD],
+      var levels=[['기본 보장 (basic)','자원 누수 없음·안전한 상태 유지', GLD],
                   ['강력 보장 (strong)','성공 아니면 완전 원상복구', GRN],
                   ['무예외 보장 (nothrow)','절대 예외를 던지지 않음', CPB]];
       for(var i=0;i<3;i++){ var y=ty+i*pitch, on=(i===LV);
@@ -303,6 +336,8 @@
       badge('상태 롤백', rollback, px+bw+W*0.02);
       ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='13px sans-serif';
       ctx.fillText('무예외 보장: '+(canThrow?'throw 가능':'noexcept — 절대 실패 안 함'), px, jy+44);
+      if(sim.threw){ ctx.fillStyle=danglingPImpl?RED:'#dfeaf2';
+        ctx.fillText('new 가 던지면 pImpl → '+({old:'옛 값 그대로',null:'nullptr (유효한 빈 상태)','new':'새 값'}[sim.pImpl])+(danglingPImpl?' · 해제된 주소(위험)':''), px, jy+64); }
 
       // 좌측(코드패널 아래) 요약 (공간 있을 때만)
       if(codeBot+18 <= H*0.92){ ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif';
@@ -317,18 +352,28 @@
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(360+this.s.step*90,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var code=[
-        {t:'// noexcept: "이 함수는 예외를 안 던짐"', dim:true},
+      var code = s.step===0 ? [
+        {t:'// noexcept: "이 함수는 예외를 안 던짐" — 조각', dim:true},
         {t:'int size() const noexcept { return n; }', hl:'noexcept'},
         {t:'void swap(T& o) noexcept;', hl:'noexcept'},
         {t:'', dim:true},
-        {t:'// 던지면? → std::terminate() 즉시 호출', dim:true},
+        {t:'// 던지면? → std::terminate() 가 불려 종료', dim:true},
         {t:'', dim:true},
         {t:'// move 연산에 noexcept를 붙이면', dim:true},
         {t:'T(T&& o) noexcept;   // vector 재할당이', hl:'noexcept'},
         {t:'                     // move를 안심하고 사용', dim:true}
+      ] : [
+        {t:'// 오류 코드: 호출자가 매번 확인', dim:true},
+        {t:'double out; int rc = divideCode(10, 0, out);', hl:'rc'},
+        {t:'if (rc != 0) { /* 처리 */ }', dim:true},
+        {t:'// 확인을 빠뜨리면 오류가 조용히 지나감', dim:true},
+        {t:'// divideCode 와 divide 는 서로 다른 함수', dim:true},
+        {t:'// 예외: 무시할 수 없고 자동 전파', dim:true},
+        {t:'try { out = divide(10, 0); }', hl:'try'},
+        {t:'catch (std::exception& e) { /* 처리 */ }', hl:'catch'},
+        {t:'', dim:true}
       ];
-      var codeBot=codePanel(E, W*0.04, H*0.12, W*0.46, code, 'noexcept.cpp', s.step===0?1:7);
+      var codeBot=codePanel(E, W*0.04, H*0.12, W*0.46, code, s.step===0?'noexcept.cpp':'error_vs_exception.cpp', s.step===0?1:null);
 
       if(s.step===0){
         var bx=W*0.56, ty=H*0.10, iw=W*0.40;
@@ -336,7 +381,7 @@
         ctx.fillText('noexcept — 컴파일러와의 계약', bx, ty);
         var items=[['호출자에게','이 함수는 예외를 던지지 않는다고 약속', CPD],
                    ['컴파일러에게','예외 전파 코드 생략 → 더 빠른 최적화', GRN],
-                   ['어기면','스택 풀기 없이 std::terminate() — 종료', RED],
+                   ['어기면','std::terminate() 로 프로그램 종료', RED],
                    ['꼭 붙일 곳','소멸자·swap·이동 생성/대입 연산', GLD]];
         for(var i=0;i<items.length;i++){ var y=ty+16+i*46;
           box(ctx, bx, y, iw, 38, items[i][2], null, 0, 'rgba(255,255,255,0.03)');
@@ -368,7 +413,7 @@
           ctx.fillStyle=GRN; ctx.font='12px sans-serif'; ctx.fillText(rows[r][2], bx+cw*2+cw/2, y+rh/2+4); }
         ctx.textAlign='left';
         if(codeBot+18 <= H*0.92){ ctx.fillStyle=DIM; ctx.font='13px sans-serif';
-          ctx.fillText('흔한 실패는 값 반환(optional/expected), 예외적 실패는 예외로.', W*0.05, Math.min(H*0.90, Math.max(codeBot+24, H*0.86))); }
+          ctx.fillText('흔한 실패는 값 반환(optional), 예외적 실패는 예외로.', W*0.05, Math.min(H*0.90, Math.max(codeBot+24, H*0.86))); }
       }
 
       E.tapHint(W/2, H*0.96, '화면 탭 = noexcept 의미 ↔ 예외 vs 오류코드 비교', true);
@@ -385,20 +430,20 @@
       var raiiSide = (s.step===3);
       var code = raiiSide ? [
         {t:'void f() {', dim:true},
-        {t:'    auto p = std::make_unique<Res>();', hl:'make_unique'},
+        {t:'    auto p = std::make_unique<Res>(); // 스마트 포인터', hl:'make_unique'},
         {t:'    risky();   // ← 예외 던짐', hl:'risky()'},
-        {t:'    // 아래는 실행 안 되지만...', dim:true},
+        {t:'    // risky() 아래 줄은 건너뛰지만...', dim:true},
         {t:'}   // 스택 풀기: ~Res() 자동 호출', hl:'~Res()'},
         {t:'    // → 누수 0, 정리 보장', dim:true}
       ] : [
         {t:'void f() {', dim:true},
         {t:'    Res* p = new Res();   // 획득', hl:'new Res()'},
         {t:'    risky();   // ← 예외 던짐', hl:'risky()'},
-        {t:'    delete p;  // ← 도달 못 함!', hl:'delete p'},
+        {t:'    delete p;  // ← 실행되지 않고 건너뜀!', hl:'delete p'},
         {t:'}   // p 정리 못 하고 스코프 이탈', dim:true},
         {t:'    // → 메모리 누수', dim:true}
       ];
-      var actMap = raiiSide ? [1,2,4,4] : [1,2,3,3];
+      var actMap = raiiSide ? [1,2,4,4] : [1,2,4,4];   // 누수 단계의 커서는 건너뛴 delete 줄이 아니라 스코프를 벗어나는 닫는 괄호
       var codeBot=codePanel(E, W*0.04, H*0.11, W*0.46, code, raiiSide?'raii_safe.cpp':'raw_leak.cpp', actMap[s.step]);
 
       // 우측: 자원 상태 + 흐름 (우측영역 x∈[0.56W,0.96W])
@@ -408,11 +453,11 @@
       // raw측: throw 후엔 leaked, RAII측(step3): freed
       var leaked = (!raiiSide && s.step>=1 && s.step<=2);
       var freed  = (raiiSide);
-      var rcol = freed?RED:(leaked?RED:(acquired?GRN:DIM));
+      var rcol = freed?GRN:(leaked?RED:(acquired?GRN:DIM));
       ctx.textAlign='center';
       box(ctx, bx+rw*0.30, ty, rw*0.40, 40, acquired?rcol:DIM,
           freed?'Res 정리됨':(leaked?'Res 누수!':(acquired?'Res 살아있음':'—')), 12.5,
-          (leaked?'rgba(240,136,138,0.10)':(freed?'rgba(240,136,138,0.06)':(acquired?'rgba(126,224,176,0.10)':'rgba(255,255,255,0.03)'))));
+          (leaked?'rgba(240,136,138,0.10)':(freed?'rgba(126,224,176,0.12)':(acquired?'rgba(126,224,176,0.10)':'rgba(255,255,255,0.03)'))));
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('힙(heap)', bx+rw*0.50, ty-8);
 
       // 흐름 3단계 박스
@@ -433,7 +478,7 @@
            '누수 0 — RAII가 예외 안전을 완성']
         : ['new로 획득한 raw 포인터',
            '중간에 예외가 튀면...',
-           'delete 줄에 도달하지 못합니다',
+           'delete p; 줄은 실행되지 않고 건너뛰어집니다',
            '자원이 정리되지 못하고 샙니다'];
       var cy=fy+3*pitch+8;
       ctx.textAlign='left';
@@ -451,9 +496,10 @@
 
   // ══════════ 심화 2. noexcept와 이동 (branchOf cpp13_05: noexcept) ══════════
   { id:'cpp13_05_noexcept', branchOf:'cpp13_05',
-    enter:function(E){ var self=this; this.s={ne:1};
-      E.controls('<div class="ctrl"><label>이동 생성자</label><input type="range" id="ne" min="0" max="1" step="1" value="1"><output id="neo">noexcept 있음</output></div>');
+    enter:function(E){ var self=this; this.s={ne:1,len:4};
+      E.controls('<div class="ctrl"><label>이동 생성자</label><input type="range" id="ne" min="0" max="1" step="1" value="1"><output id="neo">noexcept 있음</output></div><div class="ctrl"><label>원소 하나의 버퍼 길이</label><input type="range" id="bl" min="1" max="16" step="1" value="4"><output id="blo">4</output></div>');
       E.bind('#ne','input',function(e){ self.s.ne=+e.target.value; document.getElementById('neo').textContent=self.s.ne?'noexcept 있음':'noexcept 없음'; E.blip(340+self.s.ne*80,0.06); });
+      E.bind('#bl','input',function(e){ self.s.len=+e.target.value; document.getElementById('blo').textContent=e.target.value; E.blip(340+self.s.len*10,0.06); });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var hasNe = (s.ne===1);
@@ -461,9 +507,10 @@
       var n=5;
       var op = hasNe ? '이동(move)' : '복사(copy)';
       var opCol = hasNe ? GRN : GLD;
-      // 실측 비용 모델: move는 포인터 훔치기(1단위), copy는 깊은 복사(원소 크기 4단위)
-      var perMove=1, perCopy=4;
-      var totalCost = n * (hasNe?perMove:perCopy);
+      // 비용 모형(단순화): 원소 하나가 int 버퍼 len 칸을 들고 있다고 하면
+      //  이동 = 포인터 하나만 넘김(1), 복사 = 버퍼 len 칸을 전부 새로 복사(len)
+      var perMove=1, perCopy=s.len;
+      var totalCost = n * (hasNe?perMove:perCopy), maxCost=n*Math.max(perCopy,perMove);
 
       var code = hasNe ? [
         {t:'struct Buf {', dim:true},
@@ -493,27 +540,27 @@
       // 옛 버퍼
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
       ctx.fillText('옛 버퍼 (capacity '+n+')', bx, ty-4);
-      for(var i=0;i<n;i++){ box(ctx, bx+i*cell, ty, cell-4, ch, DIM, 'e'+i, 10.5, 'rgba(255,255,255,0.03)'); }
+      for(var i=0;i<n;i++){ box(ctx, bx+i*cell, ty, cell-4, ch, DIM, 'e'+i, 11, 'rgba(255,255,255,0.03)'); }
       // 새 버퍼
       var ny=ty+92;
       ctx.textAlign='left'; ctx.fillStyle=opCol; ctx.font='13px sans-serif';
       ctx.fillText('새 버퍼 (capacity '+(n*2)+') — '+op+'로 옮김', bx, ny-4);
-      for(i=0;i<n;i++){ box(ctx, bx+i*cell, ny, cell-4, ch, opCol, 'e'+i, 10.5, hasNe?'rgba(126,224,176,0.10)':'rgba(255,211,122,0.10)'); }
+      for(i=0;i<n;i++){ box(ctx, bx+i*cell, ny, cell-4, ch, opCol, 'e'+i, 11, hasNe?'rgba(126,224,176,0.10)':'rgba(255,211,122,0.10)'); }
       // 옮김 화살표(각 원소)
       for(i=0;i<n;i++){ var mx=bx+i*cell+(cell-4)/2; arrow(ctx, mx, ty+ch, mx, ny, opCol, hasNe?null:[4,3]); }
 
       // 비용 막대 (실측 모델)
-      var costY=ny+ch+30, barX=bx, barMaxW=rw*0.9, maxCost=n*perCopy;
+      var costY=ny+ch+30, barX=bx, barMaxW=rw*0.9;
       ctx.textAlign='left'; ctx.fillStyle='#dfeaf2'; ctx.font='600 12px sans-serif';
       ctx.fillText('옮김 비용(원소당 '+(hasNe?perMove:perCopy)+') × '+n+' = '+totalCost, barX, costY);
       ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fillRect(barX, costY+8, barMaxW, 14);
       ctx.fillStyle=opCol; ctx.fillRect(barX, costY+8, barMaxW*(totalCost/maxCost), 14);
       ctx.fillStyle=opCol; ctx.font='13px sans-serif';
-      ctx.fillText(hasNe?('이동은 포인터만 훔침 — '+Math.round(perCopy/perMove)+'배 빠름'):'복사는 원소를 통째로 — 무겁습니다', barX, costY+40);
+      ctx.fillText(hasNe?('이동은 포인터만 훔침 — 복사보다 '+(perCopy/perMove)+'배 쌈 (버퍼 '+s.len+'칸)'):'복사는 버퍼 '+s.len+'칸을 통째로 — 무겁습니다', barX, costY+40);
 
       // 경고: noexcept 함수가 던지면
       ctx.fillStyle=RED; ctx.font='13px sans-serif';
-      ctx.fillText('※ noexcept 함수가 실제로 던지면 → std::terminate() 즉시 종료', barX, costY+62);
+      ctx.fillText('※ noexcept 함수가 실제로 던지면 → std::terminate() 로 종료', barX, costY+62);
 
       // 좌측(코드패널 아래) 요약
       if(codeBot+18 <= H*0.92){ ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif';

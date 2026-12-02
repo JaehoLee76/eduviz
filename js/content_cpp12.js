@@ -45,14 +45,21 @@
   // ══════════ 1. iterator(반복자) — begin→end 공통 인터페이스 ══════════
   { id:'cpp12_01',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%6; E.blip(360+this.s.step*35,0.07); },
+    tap:function(E){ this.s.step=(this.s.step+1)%17; E.blip(360+(this.s.step%5)*35,0.07); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var v=[7,3,9,4,6];                    // 실제 원소
-      var pos=s.step;                        // 반복자 위치 0..5 (5=end)
+      // for 문의 실행 순서를 그대로 단계로 만든다: 초기화(1) → [검사(2) → 본문 출력(4) → ++it(3)] × 5 → 마지막 검사(2)
+      var seq=[{line:1,pos:0,printed:0}];
+      for(var q=0;q<v.length;q++){
+        seq.push({line:2,pos:q,printed:q});          // it != v.end() 검사: 참
+        seq.push({line:4,pos:q,printed:q+1});        // cout << *it
+        seq.push({line:3,pos:q+1,printed:q+1});      // ++it
+      }
+      seq.push({line:2,pos:v.length,printed:v.length}); // 검사: 거짓 → 종료
+      var cs=seq[s.step];
+      var pos=cs.pos;                        // 반복자 위치 0..5 (5=end)
       var atEnd=(pos>=v.length);
-      var seen = v.slice(0, Math.min(pos+ (atEnd?0:1), v.length)); // 여기까지 방문(진행 중 현재 원소 포함)
-      // sum: 방문한 원소들의 실제 합
-      var sumSoFar=0; for(var i=0;i<Math.min(pos,v.length);i++) sumSoFar+=v[i];
+      var printedArr=v.slice(0,cs.printed);
 
       var code=[
         {t:'vector<int> v = {7,3,9,4,6};', hl:'vector<int>'},
@@ -63,7 +70,7 @@
         {t:'// 같은 문법으로 list·map·set도 순회', dim:true},
         {t:'// C++11: for (int x : v) 로 축약', hl:'for (int x : v)'}
       ];
-      var act = atEnd?2:(pos===0?1:4);
+      var act = cs.line;
       codePanel(E, W*0.04, H*0.13, W*0.48, code, 'iterator_walk.cpp', act);
 
       // 우측: 배열 + 반복자 화살표(현재 위치)
@@ -97,20 +104,21 @@
         ctx.fillText('it == end() → 순회 끝', bx, oy);
       }
       ctx.fillStyle='#dfeaf2'; ctx.font='13px ui-monospace,monospace';
-      ctx.fillText('cout: '+v.slice(0,Math.min(pos,v.length)).join(' '), bx, oy+26);
+      ctx.fillText('cout: '+printedArr.join(' '), bx, oy+26);
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-      ctx.fillText('반복자는 "위치를 가리키는 포인터 같은 것" — 컨테이너가 달라도 begin/end/++/* 인터페이스는 같음.', bx, oy+50);
+      ctx.fillText('반복자 = 위치를 가리키는 포인터 같은 것.', bx, oy+50);
+      ctx.fillText('begin/end/++/* 는 컨테이너가 달라도 같습니다.', bx, oy+70);
       ctx.fillStyle=GRN; ctx.font='12.5px sans-serif';
-      ctx.fillText('이 공통 인터페이스 덕에 sort·find 같은 알고리즘이 어떤 컨테이너에도 통합니다.', bx, oy+72);
+      ctx.fillText('sort·find 같은 알고리즘이 어떤 컨테이너에도 통합니다.', bx, oy+90);
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 반복자 한 칸 전진 (++it, end까지)', true);
+      E.tapHint(W/2, H*0.95, '화면 탭 = 한 단계 (검사 → 출력 → ++it, end까지)', true);
       E.big('iterator — 순회의 공통 언어', 'vector·list·map은 속이 완전히 다른데, 어떻게 같은 <b>for</b> 문으로 훑을까요? 답은 <b>반복자(iterator)</b>입니다 — "지금 이 위치"를 가리키는 <b>포인터 같은 손가락</b>이죠. <b>begin()</b>이 첫 칸, <b>end()</b>가 <b>마지막 바로 다음</b>(빈 표식), <b>++it</b>로 한 칸 나아가고 <b>*it</b>로 그 자리 값을 봅니다. 컨테이너마다 손가락의 실제 동작은 다르지만 <b>인터페이스는 똑같아서</b>, sort·find·accumulate 같은 알고리즘이 컨테이너 종류를 몰라도 <b>begin/end만 받으면</b> 동작합니다. 이것이 STL을 하나로 묶는 접착제입니다.'); }
   },
 
   // ══════════ 2. sort · find ══════════
   { id:'cpp12_02',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*50,0.07); },
+    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*45,0.07); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var orig=[5,2,8,1,9,3];
       var sorted=orig.slice().sort(function(a,b){return a-b;});     // 실제 오름차순 정렬
@@ -127,7 +135,7 @@
         {t:'int pos = it - v.begin();', dim:true},
         {t:'//  8은 인덱스 '+idx+' 에 있음', dim:true}
       ];
-      var act=[2,2,4][s.step];
+      var act=[1,2,4,6][s.step];   // 선언 → sort → find → 위치 계산
       codePanel(E, W*0.04, H*0.13, W*0.48, code, 'sort_find.cpp', act);
 
       var bx=W*0.55, cw=46, gap=9;
@@ -141,16 +149,16 @@
 
       if(s.step===0){
         ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('탭하면 정렬 결과가 나타납니다.', bx, H*0.24+108);
+        ctx.fillText('v 를 선언했습니다. 탭하면 sort 가 정렬합니다.', bx, H*0.24+108);
       } else {
         // 정렬 후
-        var hi = (s.step===2) ? idx : null;
+        var hi = (s.step>=2) ? idx : null;
         ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('정렬 후:', bx, H*0.24+96);
         var xs=drawArr(ctx, bx, H*0.24+104, sorted, cw, gap, hi, GLD);
         // 인덱스
         for(var i=0;i<sorted.length;i++){ ctx.fillStyle=DIM; ctx.font='13px ui-monospace,monospace'; ctx.textAlign='center'; ctx.fillText('['+i+']', xs[i]+cw/2, H*0.24+104+56); }
-        if(s.step===2){
+        if(s.step>=2){
           // find 포인터
           var px=xs[idx]+cw/2, ay=H*0.24+104;
           ctx.fillStyle=GLD; ctx.beginPath(); ctx.moveTo(px, ay-6); ctx.lineTo(px-7, ay-20); ctx.lineTo(px+7, ay-20); ctx.closePath(); ctx.fill();
@@ -158,14 +166,15 @@
           ctx.fillStyle=GRN; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
           ctx.fillText('find(begin, end, 8) → 인덱스 '+idx+' 의 반복자', bx, H*0.24+190);
           ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-          ctx.fillText('찾지 못하면 end()를 돌려줍니다(== end() 로 판정). 정렬본이면 binary_search로 O(log n).', bx, H*0.24+214);
+          ctx.fillText(s.step===3?('pos = it - v.begin() = '+idx+'  (반복자 사이의 거리 = 인덱스)'):'찾지 못하면 end()를 돌려줍니다(== end() 로 판정).', bx, H*0.24+214);
+          ctx.fillText('정렬본이면 lower_bound 로 위치를 O(log n)에 찾습니다.', bx, H*0.24+232);
         } else {
           ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
           ctx.fillText('탭하면 find로 8의 위치를 찾습니다.', bx, H*0.24+190);
         }
       }
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (원본 → sort → find 8)', true);
+      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (원본 → sort → find 8 → 위치 계산)', true);
       E.big('sort · find — 정렬과 탐색, 한 줄로', '직접 버블·퀵정렬을 짤 필요가 없습니다. <b>sort(v.begin(), v.end())</b> 한 줄이면 STL이 <b>O(n log n)</b>의 최적 정렬(보통 introsort)을 돌려 줍니다 — 넘겨준 건 <b>"어디서부터 어디까지"</b>라는 반복자 한 쌍뿐이죠. <b>find(begin, end, x)</b>는 원하는 값을 앞에서부터 훑어 <b>그 위치의 반복자</b>를 돌려주고, 없으면 <b>end()</b>를 줍니다. 반복자 인터페이스 덕에 같은 sort·find가 vector든 배열이든 통하고, 이미 정렬된 데이터라면 <b>binary_search</b>로 O(log n)까지 줄일 수 있습니다.'); }
   },
 
@@ -180,16 +189,18 @@
 
       var code=[
         {t:'#include <numeric>   // accumulate', hl:'<numeric>'},
+        {t:'#include <algorithm> // for_each·transform', hl:'<algorithm>'},
         {t:'vector<int> v = {2,4,6,8,10};', hl:'vector<int>'},
         {t:'int total = accumulate(', hl:'accumulate'},
         {t:'    v.begin(), v.end(), 0);', dim:true},
         {t:'//  total = '+sum, dim:true},
         {t:'for_each(v.begin(), v.end(),', hl:'for_each'},
-        {t:'    [](int x){ cout << x; });', hl:'[](int x)'},
-        {t:'transform(v.begin(), v.end(),', hl:'transform'},
-        {t:'  out.begin(), [](int x){return x*2;});', hl:'x*2'}
+        {t:'    [](int x){ cout << x << " "; });', hl:'[](int x)'},
+        {t:'vector<int> out(v.size());', hl:'out'},
+        {t:'transform(v.begin(), v.end(), out.begin(),', hl:'transform'},
+        {t:'    [](int x){ return x*2; });', hl:'x*2'}
       ];
-      var act=[2,5,7][s.step];
+      var act=[3,6,9][s.step];
       codePanel(E, W*0.04, H*0.11, W*0.48, code, 'reduce_map.cpp', act);
 
       var bx=W*0.56, by=H*0.22, cw=44, gap=8;
@@ -221,7 +232,7 @@
         ctx.fillStyle=GLD; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
         ctx.fillText('for_each — 각 원소에 같은 동작을 실행', bx, fy);
         ctx.fillStyle='#dfeaf2'; ctx.font='13px ui-monospace,monospace';
-        ctx.fillText('cout << x  →  '+v.join(' '), bx, fy+28);
+        ctx.fillText('cout << x << " "  →  '+v.join(' ')+' ', bx, fy+28);
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
         ctx.fillText('결과를 만들지 않고 "각 원소마다 무언가 하기"(출력·누적·부수효과)에 씁니다.', bx, fy+54);
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
@@ -262,11 +273,12 @@
         {t:'};', dim:true},
         {t:'sort(v.begin(), v.end(), cmp);', hl:'cmp'},
         {t:'//  → 9  8  5  3  2  1  (내림차순)', dim:true},
-        {t:'// [capture](params){ body }', hl:'[capture]'},
         {t:'int th = 4;', hl:'th'},
-        {t:'auto big = [th](int x){ return x > th; };', hl:'[th]'}
+        {t:'auto big = [th](int x){ return x > th; };', hl:'[th]'},
+        {t:'vector<int> out;', hl:'out'},
+        {t:'copy_if(v.begin(), v.end(), back_inserter(out), big);', hl:'copy_if'}
       ];
-      var act=[1,4,8][s.step];
+      var act=[1,4,9][s.step];
       codePanel(E, W*0.04, H*0.11, W*0.48, code, 'lambda.cpp', act);
 
       var bx=W*0.56;
@@ -278,7 +290,7 @@
         ctx.font='600 22px ui-monospace,Menlo,monospace';
         var parts=[['[ ]',PNK,'캡처'],['(int a,int b)',CPB,'매개변수'],['{ return a>b; }',GRN,'본문']];
         var px=bx;
-        for(var p=0;p<parts.length;p++){ ctx.fillStyle=parts[p][1]; ctx.font='600 20px ui-monospace,monospace'; ctx.fillText(parts[p][0], px, ly);
+        for(var p=0;p<parts.length;p++){ ctx.fillStyle=parts[p][1]; ctx.font='600 17px ui-monospace,monospace'; ctx.fillText(parts[p][0], px, ly);
           var wp=ctx.measureText(parts[p][0]).width;
           ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText(parts[p][2], px+wp/2, ly+24); ctx.textAlign='left';
           px+=wp+16; }
@@ -299,18 +311,18 @@
       } else {
         // 필터: x > 4 (th 캡처)
         var th=4;
-        var kept=v.filter(function(x){return x>th;});
+        var kept=desc.filter(function(x){return x>th;});   // 위 단계에서 정렬한 v(내림차순) 위에서 copy_if
         ctx.fillStyle=CPB; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('필터 — 람다가 "통과 조건"  (x > '+th+', th는 캡처)', bx, H*0.26);
+        ctx.fillText('copy_if — 람다 big 이 "통과 조건"  (x > '+th+', th는 캡처)', bx, H*0.26);
         var fy=H*0.32;
-        var xs=drawArr(ctx, bx, fy, v, 44, 8, null);
+        var xs=drawArr(ctx, bx, fy, desc, 44, 8, null);
         // 통과/탈락 표시
-        for(var i=0;i<v.length;i++){ var pass=v[i]>th, cx=xs[i];
+        for(var i=0;i<desc.length;i++){ var pass=desc[i]>th, cx=xs[i];
           ctx.fillStyle=pass?GRN:RED; ctx.font='600 13px sans-serif'; ctx.textAlign='center';
           ctx.fillText(pass?'✓':'✗', cx+22, fy+58);
         }
         ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('통과한 값 (x > '+th+'): { '+kept.join(', ')+' }', bx, fy+96);
+        ctx.fillText('out = { '+kept.join(', ')+' }  (x > '+th+' 를 통과한 값)', bx, fy+96);
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
         ctx.fillText('[th] 로 바깥 변수 th를 잡아(capture) 조건에 씁니다 — 이게 일반 함수와의 차이.', bx, fy+120);
       }
@@ -330,17 +342,19 @@
       var cntHi=people.filter(function(p){return p[1]>=90;}).length;       // count_if 실측
 
       var code=[
-        {t:'vector<pair<string,int>> ranks = {...};', hl:'pair<string,int>'},
+        {t:'vector<pair<string,int>> ranks = {', hl:'pair<string,int>'},
+        {t:'  {"kim",72},{"lee",95},{"ahn",88},', dim:true},
+        {t:'  {"park",60},{"yun",91} };', dim:true},
         {t:'sort(ranks.begin(), ranks.end(),', hl:'sort'},
-        {t:'  [](auto& a, auto& b){', hl:'[](auto& a, auto& b)'},
+        {t:'  [](const auto& a, const auto& b){', hl:'[](const auto& a, const auto& b)'},
         {t:'    return a.second > b.second; });', hl:'a.second > b.second'},
         {t:'//  점수 높은 순으로 정렬', dim:true},
         {t:'int n = count_if(ranks.begin(),', hl:'count_if'},
         {t:'  ranks.end(),', dim:true},
-        {t:'  [](auto& p){ return p.second >= 90; });', hl:'p.second >= 90'},
+        {t:'  [](const auto& p){ return p.second >= 90; });', hl:'p.second >= 90'},
         {t:'//  90점 이상 = '+cntHi+' 명', dim:true}
       ];
-      var act=[1,1,5][s.step];
+      var act=[0,5,9][s.step];
       codePanel(E, W*0.04, H*0.11, W*0.48, code, 'lambda_algorithm.cpp', act);
 
       var bx=W*0.56;
@@ -446,12 +460,12 @@
         ctx.beginPath(); ctx.moveTo(itx, cellY-4); ctx.lineTo(itx, cellY+42); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle=GLD; ctx.font='13px ui-monospace,monospace'; ctx.textAlign='center'; ctx.fillText('it (새 끝)', itx, cellY+56);
         ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('뒤쪽 회색 칸 = 미지정 잔재 (지워지지 않음)', bx, cellY+56);
+        ctx.fillText('뒤쪽 회색 칸 = 값이 보장되지 않는 자리 (한 구현의 예)', bx, cellY+76);
       }
 
       if(step>=2){
         // erase 후
-        cellY=H*0.22+160;
+        cellY=H*0.22+182;
         ctx.fillStyle=GRN; ctx.font='600 12.5px sans-serif'; ctx.textAlign='left';
         ctx.fillText('erase(it, end) 후 — 실제로 뒤를 잘라 크기 축소:', bx, cellY-8);
         for(i=0;i<kept.length;i++){ var cx3=bx+i*(cw+gap);
@@ -461,7 +475,7 @@
         ctx.fillText('size: '+orig.length+' → '+kept.length+'  (7이 '+(orig.length-kept.length)+'개 실제로 제거됨)', bx, cellY+52);
       } else if(step===1){
         ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('탭하면 erase로 뒤를 잘라 진짜로 지웁니다.', bx, H*0.22+160);
+        ctx.fillText('탭하면 erase로 뒤를 잘라 진짜로 지웁니다.', bx, H*0.22+182);
       } else {
         ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
         ctx.fillText('탭하면 remove가 남길 값을 앞으로 몹니다.', bx, H*0.22+80);
@@ -474,9 +488,9 @@
   // ─── 심화 2. 람다 캡처(값 vs 참조)와 수명 (branchOf: cpp12_04) ───
   { id:'cpp12_04_capture', branchOf:'cpp12_04', ord:1,
     enter:function(E){ this.s={step:0}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(360+this.s.step*40,0.06); },
+    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*40,0.06); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var mode=s.step;                     // 0=값 캡처[=], 1=참조 캡처[&]
+      var mode=s.step>>1, called=(s.step&1)===1;   // mode: 0=값 캡처[=], 1=참조 캡처[&] · called: base=99 로 바꾼 뒤 f(5) 호출 단계
       // base=10일 때 람다 생성 → base가 99로 바뀜 → 람다 호출 시 결과
       var atCapture=10, afterChange=99;
       var valResult=5+atCapture;           // [=] 값 스냅샷(10) → 15  (실제 계산)
@@ -501,7 +515,7 @@
         {t:'//  원본을 그대로 봄 — 최신 값 반영', dim:true},
         {t:'//  주의: base가 먼저 사라지면 댕글링', dim:true}
       ];
-      var codeBot=codePanel(E, W*0.04, H*0.11, W*0.48, code, mode===0?'capture_value.cpp':'capture_ref.cpp', mode===0?1:1);
+      var codeBot=codePanel(E, W*0.04, H*0.11, W*0.48, code, mode===0?'capture_value.cpp':'capture_ref.cpp', called?5:1);
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
       ctx.fillText(mode===0?'[=] : 캡처 시점 값을 복사해 보관 (스냅샷)':'[&] : 원본 변수를 참조 (수명에 주의)', W*0.055, codeBot+22);
 
@@ -509,9 +523,10 @@
       // 원본 base 상자
       ctx.fillStyle=CPB; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
       ctx.fillText('바깥 변수 base', bx, by-12);
-      vcell(ctx,bx,by,70,44, afterChange, 'rgba(90,180,232,0.16)', CPB, '#dfeaf2', 17);
+      var baseNow=called?afterChange:atCapture;
+      vcell(ctx,bx,by,70,44, baseNow, 'rgba(90,180,232,0.16)', CPB, '#dfeaf2', 17);
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('지금 base = 99', bx+35, by+62);
+      ctx.fillText('지금 base = '+baseNow, bx+35, by+62);
 
       // 람다 상자
       var lx=bx+W*0.20;
@@ -538,7 +553,9 @@
       var gy=by+110;
       ctx.textAlign='left';
       ctx.fillStyle='#dfeaf2'; ctx.font='600 15px sans-serif';
-      if(mode===0){
+      if(!called){ ctx.fillStyle=GLD; ctx.font='600 14px sans-serif'; ctx.fillText('람다를 만든 순간 base = '+atCapture, bx, gy);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('탭하면 base 를 '+afterChange+' 로 바꾼 뒤 f(5)를 호출합니다.', bx, gy+24); }
+      else if(mode===0){
         ctx.fillText('f(5) = 5 + '+atCapture+' = '+valResult, bx, gy);
         ctx.fillStyle=GRN; ctx.font='700 17px sans-serif';
         ctx.fillText('결과 '+valResult+'  (base를 99로 바꿔도 그대로)', bx, gy+28);
@@ -551,10 +568,10 @@
         ctx.fillStyle=RED; ctx.font='12.5px sans-serif';
         ctx.fillText('위험: base가 람다보다 먼저 사라지면 참조가 댕글링 → 미정의 동작.', bx, gy+52);
       }
-      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-      ctx.fillText('[=]=스냅샷(안전) · [&]=최신값(빠름·위험). 지역변수 밖으로 나가는 람다엔 [=]가 안전.', bx, gy+76);
+      if(called){ ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
+      ctx.fillText('[=] 스냅샷(안전) · [&] 최신값(위험)', bx, gy+76); }
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 값 캡처 [=] ↔ 참조 캡처 [&]', true);
+      E.tapHint(W/2, H*0.95, '화면 탭 = 캡처 순간 → f(5) 호출 → 다음 방식([=] ↔ [&])', true);
       E.big('심화 · 람다 캡처 — 값 vs 참조와 수명', '람다의 대괄호 <b>[ ]</b>는 바깥 변수를 <b>어떻게 데려올지</b>를 정합니다. <b>[=]</b>는 <b>값 복사</b> — 캡처하는 <b>그 순간의 값을 스냅샷</b>으로 람다 안에 넣습니다. 그래서 나중에 원본 base를 99로 바꿔도 f(5)는 캡처 시점의 10을 써 <b>'+valResult+'</b>, 원본이 사라져도 안전하죠. <b>[&]</b>는 <b>참조</b> — 원본을 그대로 가리켜, 바뀐 값 99를 반영해 <b>'+refResult+'</b>를 줍니다(최신값·복사 비용 없음). 대신 결정적 함정이 있어요: <b>참조 캡처한 지역변수가 람다보다 먼저 수명을 다하면</b>, 람다가 붙든 참조는 <b>사라진 변수를 가리키는 댕글링</b>이 됩니다 — 미정의 동작이죠. 규칙: <b>람다가 지역 범위를 벗어나 살아남는다면(콜백·저장) [=]로 값 복사가 안전</b>, 즉석에서 쓰고 버리면 [&]가 빠릅니다.'); }
   },
 
@@ -567,15 +584,16 @@
 
       var code=[
         {t:'// 반복자 능력에 따른 4단계 계층', dim:true},
-        {t:'vector<int> v;  list<int> L;', hl:'vector<int>'},
+        {t:'vector<int> v = {1,2,3,4,5,6,7};', hl:'vector<int>'},
+        {t:'list<int>   L = {1,2,3};', hl:'list<int>'},
         {t:'auto rit = v.begin();  // 임의접근', hl:'v.begin()'},
-        {t:'rit += 5;        // OK — 점프 가능', hl:'rit += 5'},
+        {t:'rit += 5;      // 범위 안이면 안전', hl:'rit += 5'},
         {t:'auto lit = L.begin(); // 양방향', hl:'L.begin()'},
-        {t:'++lit; --lit;    // OK — 한 칸씩만', hl:'++lit; --lit'},
-        {t:'// lit += 5;     // 오류! 점프 불가', hl:'lit += 5'},
+        {t:'++lit; --lit;  // 한 칸씩만 가능', hl:'++lit; --lit'},
+        {t:'// lit += 5;   // 컴파일 오류: 점프 불가', hl:'lit += 5'},
         {t:'//  알고리즘은 필요한 카테고리를 요구', dim:true}
       ];
-      var act = mode===0 ? 3 : 6;
+      var act = mode===0 ? 4 : 7;
       var codeBot=codePanel(E, W*0.04, H*0.11, W*0.48, code, 'iterator_category.cpp', act);
 
       var bx=W*0.55;
