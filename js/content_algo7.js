@@ -9,7 +9,8 @@
     {x:.18,y:2,l:'F2',p:1,dup:true},{x:.42,y:2,l:'F1',p:1},{x:.66,y:2,l:'F1',p:2},{x:.84,y:2,l:'F0',p:2},
     {x:.12,y:3,l:'F1',p:3},{x:.26,y:3,l:'F0',p:3}
   ];
-  function ftpos(E,nd){ return [E.W*0.10+nd.x*E.W*0.80, E.H*0.22+nd.y*E.H*0.165]; }
+  function fibN(n){ var a=0,b=1; for(var i=0;i<n;i++){ var t=a+b; a=b; b=t; } return a; }
+  function ftpos(E,nd){ return [E.W*0.10+nd.x*E.W*0.80, E.H*0.27+nd.y*E.H*0.155]; }
   // 호출 순서(DFS 전위): F4→F3→F2→F1→F0→F1→F2→F1→F0
   var DFS=[0,1,3,7,8,4,2,5,6];
   // memo 모드에서 "캐시 적중"으로 가지치기되는 노드(이미 그 F값을 계산함): 둘째 F2(idx2)와 그 자식(5,6), 둘째 F1(4)
@@ -58,7 +59,7 @@
       ctx.textAlign='center'; ctx.fillStyle=ORA; ctx.font='600 15px sans-serif';
       ctx.fillText('지금까지 호출 횟수: '+s.shown+(s.shown>=9?'  (F4 하나에 9번!)':''), E.W/2, E.H*0.86);
       ctx.fillStyle=PNK; ctx.font='12px sans-serif';
-      ctx.fillText('분홍 = 같은 F2/F1/F0를 또 계산(중복). n이 커지면 호출이 φⁿ로 폭발 → 지수 시간', E.W/2, E.H*0.86+20);
+      ctx.fillText('분홍 = 같은 F2/F1/F0를 또 계산(중복). F4 의 호출 수 = 2·F(5)−1 = '+(2*fibN(5)-1)+', n이 커지면 약 1.618ⁿ → 지수 시간', E.W/2, E.H*0.86+20);
       E.big('피보나치 재귀: '+s.shown+'/9 호출', '순진한 재귀는 같은 작은 문제를 수없이 다시 푼다(중복 부분문제). 호출 트리가 지수로 커진다 → 이걸 저장으로 없애는 게 메모이제이션·DP.'); }
   },
 
@@ -76,9 +77,9 @@
       ctx.fillText('E(또는 클릭)로 펼치면, 이미 계산한 F는 "캐시 적중"으로 가지를 통째로 건너뜁니다.', E.W/2, E.H*0.09+18);
       var r=drawFT(E, s.shown, true);
       ctx.textAlign='center'; ctx.fillStyle=GRN; ctx.font='600 15px sans-serif';
-      ctx.fillText('호출 횟수: '+r.visibleCalls+'개  (재귀는 5번이면 끝 → O(n))', E.W/2, E.H*0.86);
+      ctx.fillText('호출 횟수: '+r.visibleCalls+'개  (F0~F4, 곧 n+1 개 → O(n))', E.W/2, E.H*0.86);
       ctx.fillStyle='#8a8893'; ctx.font='12px sans-serif';
-      ctx.fillText('초록 = 저장값 재사용(가지 제거). 지수(9+) → 선형(5)으로 줄었습니다', E.W/2, E.H*0.86+20);
+      ctx.fillText('초록 = 저장값 재사용(가지 제거). n을 키우면 순진한 재귀 vs 메모: n=6 → '+(2*fibN(7)-1)+'번 vs '+7+'번, n=10 → '+(2*fibN(11)-1)+'번 vs '+11+'번', E.W/2, E.H*0.86+20);
       E.big('메모이제이션: 캐시로 가지치기', '겹치는 부분문제를 저장하면 같은 호출을 두 번 안 한다 → 지수 시간이 선형으로. 위→아래 저장이 메모이제이션, 아래→위 표 채우기가 타뷸레이션(다음 화면).'); }
   },
 
@@ -115,12 +116,12 @@
   // ══════════ 7.2 DP의 두 조건 (concept, quiz) ══════════
   { id:'algo7_04', concept:true,
     enter:function(E){ this.s={}; E.setOn([]);
-      E.quiz({q:'동적 계획법(DP)을 쓸 수 있는 핵심 조건 2가지 중 하나가 아닌 것은?', choices:['겹치는 부분 문제','최적 부분 구조','정렬되어 있어야 함','(둘 다 필요)'], answer:2, explain:'DP의 두 조건 = ①겹치는 부분문제 ②최적 부분구조. 정렬은 무관.'}); },
+      E.quiz({q:'동적 계획법(DP)을 쓸 수 있는 핵심 조건 2가지 중 하나가 아닌 것은?', choices:['겹치는 부분 문제','최적 부분 구조','정렬되어 있어야 함','(둘 다 필요)'], answer:2, explain:'DP의 두 조건 = 1) 겹치는 부분문제 2) 최적 부분구조. 정렬은 무관.'}); },
     draw:function(E){ var ctx=E.ctx, cx=E.W/2, y0=E.H*0.20;
       function card(y,t,d,col){ ctx.fillStyle=col; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText(t, cx, y);
         ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.fillText(d, cx, y+22); }
-      card(y0, '① 겹치는 부분 문제', '같은 작은 문제를 여러 번 → 저장해 재사용', BLU);
-      card(y0+E.H*0.15, '② 최적 부분 구조', '작은 문제의 최적해로 큰 문제의 최적해 구성', GRN); }
+      card(y0, '1) 겹치는 부분 문제', '같은 작은 문제를 여러 번 → 저장해 재사용', BLU);
+      card(y0+E.H*0.15, '2) 최적 부분 구조', '작은 문제의 최적해로 큰 문제의 최적해 구성', GRN); }
   },
 
   // ══════════ 7.2 격자 경로 DP (코드+스텝) ══════════
@@ -144,7 +145,8 @@
         if(i===0||j===0){ dp[i][j]=1; cnt++; st.push({line:3, cap:'가장자리 ('+i+','+j+') = 1 (외길).', R:R,C:C,dp:copy(),cnt:cnt,cur:[i,j]}); }
         else { dp[i][j]=dp[i-1][j]+dp[i][j-1]; cnt++; st.push({line:5, cap:'('+i+','+j+') = 위('+dp[i-1][j]+') + 왼쪽('+dp[i][j-1]+') = <b>'+dp[i][j]+'</b>', R:R,C:C,dp:copy(),cnt:cnt,cur:[i,j],add:[[i-1,j],[i,j-1]]}); }
       }
-      st.push({line:6, cap:'<b>총 경로 수 = '+dp[R-1][C-1]+'!</b> (사실 조합 = 파스칼 삼각형)', R:R,C:C,dp:copy(),cnt:R*C,done:true});
+      var mv=R+C-2, bn=1; for(var q=1;q<=R-1;q++) bn=bn*(mv-R+1+q)/q;
+      st.push({line:6, cap:'<b>총 경로 수 = '+dp[R-1][C-1]+'!</b> 이동 '+mv+'번 중 아래로 갈 '+(R-1)+'번을 고르는 조합 C('+mv+','+(R-1)+') = '+bn+' 과 같습니다(파스칼 삼각형).', R:R,C:C,dp:copy(),cnt:R*C,done:true});
       return st; },
     draw:function(V,f){ if(!f)return; var ctx=V.ctx, R=f.R,C=f.C, cell=Math.min(78,V.H*0.16), x0=V.W/2-C*cell/2, y0=V.H*0.24;
       ctx.textAlign='center'; ctx.fillStyle='#dfeefb'; ctx.font='600 16px sans-serif';
@@ -173,10 +175,10 @@
       title:'고급 DP — 상태와 기법',
       sub:'무엇을 상태로 잡느냐가 전부. ↓ 심화학습에서 순서대로.',
       stages:[
-        {c:'#8fe3b5', t:'① 고전 격자/수열', items:['LCS','편집 거리','0/1 배낭','LIS','행렬 연쇄','카데인']},
-        {c:'#ffb27a', t:'② 그리디 반례',  items:['동전 교환','회문 분할']},
-        {c:'#f4a0c0', t:'③ 비트마스크·상태', items:['비트마스크 DP','윤곽선 DP','스타이너 트리']},
-        {c:'#7ab8ff', t:'④ 자릿수·집합·확률', items:['자릿수 DP','SOS DP','기댓값 DP','다중 배낭']}
+        {c:'#8fe3b5', t:'1) 고전 격자/수열', items:['LCS','편집 거리','0/1 배낭','배낭 증명','LIS','행렬 연쇄','연습 5제','카데인']},
+        {c:'#ffb27a', t:'2) 그리디 반례·구간 나누기',  items:['동전 교환','회문 분할']},
+        {c:'#f4a0c0', t:'3) 비트마스크·상태', items:['비트마스크 DP','윤곽선 DP','스타이너 트리']},
+        {c:'#7ab8ff', t:'4) 자릿수·집합·확률·묶음', items:['자릿수 DP','SOS DP','기댓값 DP','다중 배낭']}
       ],
       foot:'표를 채우는 고전 DP → 그리디가 틀리는 곳 → 상태를 비트로 압축 → 자릿수·부분집합·확률로 확장' }); }
   },
@@ -187,10 +189,10 @@
       title:'DP 최적화 · 수열·조합',
       sub:'O(n²) DP를 O(n log n)으로, 점화식을 로그시간으로. ↓ 심화학습에서 순서대로.',
       stages:[
-        {c:'#8fe3b5', t:'① 전이 최적화', items:['CHT','리 차오 트리','분할정복 최적화','크누스 최적화','SMAWK']},
-        {c:'#ffb27a', t:'② 볼록·제약',  items:['슬로프 트릭','Aliens 트릭']},
-        {c:'#f4a0c0', t:'③ 선형 점화 가속', items:['행렬 거듭제곱','키타마사','벨캄프-매시']},
-        {c:'#7ab8ff', t:'④ 수열·조합',  items:['뤼카','카탈란','정수 분할','스털링·벨','최장 교대']}
+        {c:'#8fe3b5', t:'1) 전이 최적화', items:['CHT','리 차오 트리','분할정복 최적화','크누스 최적화','SMAWK']},
+        {c:'#ffb27a', t:'2) 볼록·제약',  items:['슬로프 트릭','Aliens 트릭']},
+        {c:'#f4a0c0', t:'3) 선형 점화 가속', items:['행렬 거듭제곱','빠른 피보나치','키타마사','벨캄프-매시']},
+        {c:'#7ab8ff', t:'4) 수열·조합',  items:['뤼카','카탈란','정수 분할','스털링·벨','최장 교대']}
       ],
       foot:'직선/단조성으로 전이 가속 → 볼록·k제약 → 점화식을 로그시간에 → 세는 수열·조합' }); }
   }
