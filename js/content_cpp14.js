@@ -45,18 +45,20 @@
       // step 0: 스코프 진입, 1: 생성자=파일 열림(자원 획득), 2: 사용, 3: 스코프 이탈=소멸자=파일 닫힘
       var code=[
         {t:'class FileGuard {', dim:true},
-        {t:'    std::FILE* f;', dim:true},
-        {t:'  public:', dim:true},
-        {t:'    FileGuard(const char* p)', dim:true},
-        {t:'      : f(std::fopen(p, "r")) {}   // 획득', hl:'fopen'},
-        {t:'    ~FileGuard() { std::fclose(f); } // 반납', hl:'fclose'},
+        {t:'  std::FILE* f;', dim:true},
+        {t:'public:', dim:true},
+        {t:'  explicit FileGuard(const char* p)', dim:true},
+        {t:'    : f(std::fopen(p, "r")) {}   // 획득', hl:'fopen'},
+        {t:'  ~FileGuard() { if (f) std::fclose(f); }', hl:'fclose'},
+        {t:'  FileGuard(const FileGuard&) = delete;', hl:'= delete'},
+        {t:'  FileGuard& operator=(const FileGuard&)=delete;', hl:'=delete'},
         {t:'};', dim:true},
         {t:'{                        // 스코프 진입', dim:true},
         {t:'    FileGuard g("data.txt");  // 열림', hl:'FileGuard g'},
         {t:'    use(g);                   // 사용', hl:'use(g)'},
         {t:'}                        // 스코프 이탈 → 닫힘', dim:true}
       ];
-      var actMap=[7,8,9,10];
+      var actMap=[9,10,11,12];
       var codeBot=codePanel(E, W*0.04, H*0.10, W*0.46, code, 'raii.cpp', actMap[s.step]);
 
       // 우측: 자원 상태 + 획득/반납 타임라인 (우측영역 x∈[0.56W,0.96W])
@@ -111,50 +113,48 @@
   // ══════════ 2. unique_ptr — 독점 소유·이동 ══════════
   { id:'cpp14_02',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(340+this.s.step*60,0.07); },
+    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(340+this.s.step*55,0.07); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      // step 0: p가 자원 소유, 1: 복사 시도=컴파일 에러, 2: std::move, 3: q가 소유·p는 비었고 스코프 끝=해제
+      // step 0: p 가 소유, 1: 복사 시도=컴파일 에러, 2: std::move, 3: *q += 1, 4: 블록 끝=해제
+      // 단계마다 사건을 하나씩 적용해 소유자·값·해제 여부를 계산한다.
+      var ops=[null,'copy','move','inc','end'], owner='p', val=5, alive=true, copyErr=false;
+      for(var oi=0; oi<=s.step; oi++){ var op=ops[oi];
+        if(op==='copy') copyErr=true;
+        else if(op==='move') owner='q';
+        else if(op==='inc') val+=1;
+        else if(op==='end'){ alive=false; owner=null; } }
       var code=[
-        {t:'auto p = std::make_unique<int>(5);', hl:'make_unique'},
-        {t:'                    // p 가 소유', dim:true},
-        {t:'auto q = p;         // ✗ 복사 불가!', hl:'p;'},
-        {t:'                    // (컴파일 에러)', dim:true},
-        {t:'auto q = std::move(p);  // 소유권 이동', hl:'std::move'},
-        {t:'// 이제 q 가 소유, p 는 nullptr', dim:true},
-        {t:'*q += 1;            // q 로 접근', hl:'*q'},
-        {t:'}  // q 소멸 → delete 자동', dim:true}
+        {t:'{', dim:true},
+        {t:'    auto p = std::make_unique<int>(5);', hl:'make_unique'},
+        {t:'    // auto q = p;    ✗ 복사 불가(풀면 컴파일 에러)', hl:'auto q = p;'},
+        {t:'    auto q = std::move(p);   // 소유권 이동', hl:'std::move'},
+        {t:'    *q += 1;                 // p 는 이제 nullptr', hl:'*q'},
+        {t:'}   // 블록 끝 → q 소멸 → delete 자동', dim:true}
       ];
-      var actMap=[0,2,4,7];
+      var actMap=[1,2,3,4,5];
       codePanel(E, W*0.04, H*0.11, W*0.46, code, 'unique_ptr.cpp', actMap[s.step]);
 
       // 우측: 소유자 p/q + 힙 객체 (우측영역 x∈[0.56W,0.96W])
       var bx=W*0.56, ty=H*0.12, heapX=bx+W*0.22, heapY=ty+70;
-      // 힙 객체
-      var val = (s.step>=3)?6:5;
-      var alive = (s.step<3);   // step3 마지막에 해제되지만, 이동 후 살아 있다가 스코프 끝에 해제 — 여기선 step3 표시 시점=q소유,값6
-      // 힙 노드
-      box(ctx, heapX, heapY, W*0.14, 38, alive?GRN:RED, 'int = '+val, 13, alive?'rgba(126,224,176,0.10)':'rgba(240,136,138,0.10)');
+      box(ctx, heapX, heapY, W*0.14, 38, alive?GRN:RED, alive?('int = '+val):'해제됨', 13, alive?'rgba(126,224,176,0.10)':'rgba(240,136,138,0.10)');
       ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('힙(heap)', heapX+W*0.07, heapY-8);
 
-      // p 소유자
-      var pOwns = (s.step<=1);
+      var pOwns=(owner==='p'), qOwns=(owner==='q');
       box(ctx, bx, ty, W*0.12, 32, pOwns?CPB:DIM, 'p', 13, pOwns?'rgba(90,180,232,0.10)':'rgba(255,255,255,0.03)');
-      // q 소유자
       var qY=heapY+70;
-      var qOwns = (s.step>=2);
       box(ctx, bx, qY, W*0.12, 32, qOwns?CPB:DIM, 'q', 13, qOwns?'rgba(90,180,232,0.10)':'rgba(255,255,255,0.03)');
-
-      // 소유 화살표
       if(pOwns) arrow(ctx, bx+W*0.12, ty+16, heapX, heapY+19, CPB);
       if(qOwns) arrow(ctx, bx+W*0.12, qY+16, heapX, heapY+19, CPB);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
+      if(s.step>=2 && alive) ctx.fillText('p = nullptr (빈손)', bx, ty+50);
 
-      // 상태 캡션
       var caps=['make_unique<int>(5) — p 가 힙 객체를 홀로 소유',
-                'auto q = p; 는 컴파일 에러 — unique_ptr은 복사 불가',
+                '복사 시도 — 컴파일 에러: unique_ptr 은 복사 불가',
                 'std::move(p) — 소유권이 p 에서 q 로 넘어감',
-                'p 는 nullptr, q 가 소유. 블록 끝에서 q 가 delete'];
+                'q 로 값을 바꿈 — 5 에서 6 으로',
+                '블록 끝 — q 소멸, 힙 객체 delete'];
       ctx.textAlign='left';
-      if(s.step===1){ ctx.fillStyle=RED; ctx.font='600 13px sans-serif';
+      if(copyErr && s.step===1){ ctx.fillStyle=RED; ctx.font='600 13px sans-serif';
         ctx.fillText('✗ 복사 불가: 소유자가 둘이면 delete가 두 번 → 금지', W*0.05, H*0.78); }
       else { ctx.fillStyle=(s.step>=2?GRN:CPD); ctx.font='600 13px sans-serif';
         ctx.fillText(caps[s.step], W*0.05, H*0.78); }
@@ -162,7 +162,7 @@
       ctx.fillText('unique_ptr = "이 자원의 주인은 딱 하나". 복사는 막고, 이동(move)만 허용합니다.', W*0.05, H*0.84);
       ctx.fillText('크기·비용이 raw 포인터와 같아 사실상 공짜 — 기본으로 unique_ptr을 쓰세요.', W*0.05, H*0.90);
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = 다음 (소유 → 복사 금지 → move → 해제)', true);
+      E.tapHint(W/2, H*0.96, '화면 탭 = 다음 (소유 → 복사 금지 → move → 값 변경 → 해제)', true);
       E.big('unique_ptr — 홀로 소유하고, 넘겨주다', '가장 흔하고 가장 가벼운 스마트 포인터입니다. std::make_unique<T>(...)로 힙 객체를 만들면, 그 unique_ptr 하나만이 객체의 “유일한 주인”이 됩니다. 주인이 스코프를 벗어나면 자동으로 delete — new/delete를 손으로 짝맞출 필요가 사라지죠. 핵심 규칙은 “주인은 하나”이므로 복사가 금지된다는 것. auto q = p;는 컴파일조차 되지 않습니다(둘 다 소멸하며 같은 메모리를 두 번 지울 테니까). 대신 std::move(p)로 소유권을 넘길 수 있습니다 — 이사하듯 열쇠를 건네고 p는 빈손(nullptr)이 되죠. 함수가 소유권을 넘겨받거나 반환할 때도 unique_ptr을 값으로 주고받으면 됩니다. 크기가 raw 포인터와 같고 런타임 비용이 사실상 0이라, “동적 객체엔 일단 unique_ptr”이 현대 C++의 기본값입니다.'); }
   },
 
@@ -171,139 +171,179 @@
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(340+this.s.step*50,0.07); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      // step 0: a 생성 count=1, 1: b=a count=2, 2: c=a count=3, 3: c 스코프 끝 count=2, 4: a,b 끝 count=0 → 해제
-      // 실제로 소유자 목록을 계산해 카운트를 셈
-      var owners;                 // 현재 살아 있는 shared_ptr 이름들
-      if(s.step===0) owners=['a'];
-      else if(s.step===1) owners=['a','b'];
-      else if(s.step===2) owners=['a','b','c'];
-      else if(s.step===3) owners=['a','b'];
-      else owners=[];
-      var count=owners.length;    // use_count() 실측
+      // 단계마다 생성(+)·소멸(-) 사건을 코드 실행 순서대로 적용해 소유자 목록과 use_count 를 계산한다.
+      // 0: auto a  1: auto b = a  2: auto c = a  3: 블록 끝(c, b 소멸)  4: a 소멸
+      var events=[['+a'],['+b'],['+c'],['-c','-b'],['-a']];
+      var owners=[], seq=[];
+      for(var ei=0; ei<events.length; ei++){
+        var cur=owners.slice();
+        for(var k=0;k<events[ei].length;k++){ var nm0=events[ei][k].charAt(1);
+          if(events[ei][k].charAt(0)==='+') cur.push(nm0); else cur.splice(cur.indexOf(nm0),1); }
+        owners=cur; seq.push(cur.length);
+        if(ei===s.step) break; }
+      var count=owners.length;    // use_count()
       var freed=(count===0);
+      // 전체 변화 열(막대·제목용): 모든 단계의 사건을 같은 방식으로 적용
+      var allSeq=[], oo=[];
+      for(var ej=0; ej<events.length; ej++){
+        for(var kk=0; kk<events[ej].length; kk++){ var nm1=events[ej][kk].charAt(1);
+          if(events[ej][kk].charAt(0)==='+') oo.push(nm1); else oo.splice(oo.indexOf(nm1),1); }
+        allSeq.push(oo.length); }
 
       var code=[
-        {t:'auto a = std::make_shared<Node>();', hl:'make_shared'},
-        {t:'// a.use_count() == 1', dim:true},
-        {t:'{ auto b = a;   // 공유', hl:'b = a'},
-        {t:'  auto c = a;   // 공유', hl:'c = a'},
-        {t:'  // use_count() == 3', dim:true},
-        {t:'}  // c 소멸 → count 감소', hl:'}'},
-        {t:'// b 는 위 블록 밖? (여기선 함께)', dim:true},
-        {t:'// 마지막 a 소멸 → count 0 → delete', dim:true}
+        {t:'auto a = std::make_shared<Node>();  // count 1', hl:'make_shared'},
+        {t:'{', dim:true},
+        {t:'    auto b = a;   // 공유 → count 2', hl:'b = a'},
+        {t:'    auto c = a;   // 공유 → count 3', hl:'c = a'},
+        {t:'}   // 블록 끝: c, b 가 함께 소멸 → count 1', hl:'}'},
+        {t:'// a 가 스코프를 나갈 때 → count 0 → delete', dim:true}
       ];
-      var actMap=[0,2,3,5,7];
+      var actMap=[0,2,3,4,5];
       var codeBot=codePanel(E, W*0.04, H*0.11, W*0.46, code, 'shared_ptr.cpp', actMap[s.step]);
 
       // 우측: 여러 소유자 → 한 객체 + 카운트 (우측영역 x∈[0.56W,0.96W])
       var bx=W*0.56, ty=H*0.10, objX=bx+W*0.22, objY=ty+64;
-      // 객체 + 제어블록(카운트)
       box(ctx, objX, objY, W*0.16, 46, freed?RED:GRN, freed?'해제됨':'Node', 13, freed?'rgba(240,136,138,0.10)':'rgba(126,224,176,0.10)');
-      // 카운트 배지
       box(ctx, objX+W*0.055, objY+52, W*0.05, 26, freed?RED:GLD, 'cnt '+count, 12, 'rgba(255,211,122,0.12)');
 
-      // 소유자 3개(a,b,c) 자리 고정, 현재 소유 여부로 활성
       var names=['a','b','c'], ys=[ty, ty+50, ty+100];
       for(var i=0;i<3;i++){ var nm=names[i], on=(owners.indexOf(nm)>=0);
         box(ctx, bx, ys[i], W*0.11, 32, on?CPB:DIM, 'shared '+nm, 11.5, on?'rgba(90,180,232,0.10)':'rgba(255,255,255,0.03)');
         if(on && !freed) arrow(ctx, bx+W*0.11, ys[i]+16, objX, objY+23, CPB);
       }
 
-      // 카운트 히스토리 막대 (좌측 코드패널 아래, 하단 예약 안으로)
+      // 카운트 히스토리 막대
       var hx=W*0.05, hy=Math.min(H*0.92-52, Math.max(codeBot+20, H*0.64));
       ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='13.5px sans-serif';
-      ctx.fillText('use_count() 변화: 1 → 2 → 3 → 2 → 0', hx, hy);
-      var seq=[1,2,3,2,0], bw=24, gap=10;
-      for(i=0;i<seq.length;i++){ var on2=(i<=s.step), bx2=hx+i*(bw+gap);
-        var bh=6+seq[i]*7;
-        ctx.fillStyle=on2?(seq[i]===0?RED:CPB):'rgba(255,255,255,0.06)';
+      ctx.fillText('use_count() 변화: '+allSeq.join(' → '), hx, hy);
+      var bw=24, gap=10;
+      for(i=0;i<allSeq.length;i++){ var on2=(i<=s.step), bx2=hx+i*(bw+gap);
+        var bh=6+allSeq[i]*7;
+        ctx.fillStyle=on2?(allSeq[i]===0?RED:CPB):'rgba(255,255,255,0.06)';
         ctx.fillRect(bx2, hy+38-bh, bw, bh);
-        ctx.fillStyle=on2?'#dfeaf2':DIM; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(seq[i], bx2+bw/2, hy+50);
+        ctx.fillStyle=on2?'#dfeaf2':DIM; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(allSeq[i], bx2+bw/2, hy+50);
       }
-      // 상태 캡션 (우측영역, 소유자 도식 아래)
       ctx.textAlign='left';
       var caps=['a 생성 — use_count() = 1',
                 'b = a 복사 — 같은 객체 공유, count = 2',
                 'c = a 복사 — count = 3 (셋이 공유)',
-                'c 소멸 → count = 2 (아직 살아 있음)',
-                '마지막 소유자 소멸 → count 0 → delete'];
+                '블록 끝 — c 와 b 가 함께 소멸, count = 1',
+                '마지막 소유자 a 소멸 → count 0 → delete'];
       ctx.fillStyle=(freed?RED:GRN); ctx.font='600 12px sans-serif';
       ctx.fillText(caps[s.step], bx, ty+220);
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = 다음 (count 1 → 2 → 3 → 2 → 0 해제)', true);
-      E.big('shared_ptr — 여럿이 나눠 소유하다', '한 객체를 여러 곳에서 함께 써야 할 때가 있습니다 — 그래프 노드, 캐시된 자원, 관찰자들. unique_ptr의 “주인 하나” 규칙으론 곤란하죠. shared_ptr은 복사할 때마다 뒤에 숨은 참조 카운트를 하나 올리고, 소멸할 때마다 하나 내립니다. 그리고 카운트가 정확히 0이 되는 순간 — 마지막 소유자가 사라질 때 — 객체를 delete합니다. 화면의 카운트는 실제로 살아 있는 소유자 수를 세어 표시한 값입니다. 편리하지만 공짜는 아닙니다: 제어 블록을 위한 원자적 카운트 증감이 unique_ptr보다 무겁고, 만든 방법은 make_shared가 객체와 제어블록을 한 번에 할당해 더 빠릅니다. “정말 공유가 필요할 때만 shared_ptr, 아니면 unique_ptr”이 원칙입니다.'); }
+      E.tapHint(W/2, H*0.96, '화면 탭 = 다음 (count '+allSeq.join(' → ')+')', true);
+      E.big('shared_ptr — 여럿이 나눠 소유하다', '한 객체를 여러 곳에서 함께 써야 할 때가 있습니다 — 그래프 노드, 캐시된 자원, 관찰자들. unique_ptr의 “주인 하나” 규칙으론 곤란하죠. shared_ptr은 복사할 때마다 뒤에 숨은 참조 카운트를 하나 올리고, 소멸할 때마다 하나 내립니다. 그리고 카운트가 정확히 0이 되는 순간 — 마지막 소유자가 사라질 때 — 객체를 delete합니다. 편리하지만 공짜는 아닙니다: 제어 블록을 위한 원자적 카운트 증감이 unique_ptr보다 무겁고, 만든 방법은 make_shared가 객체와 제어블록을 한 번에 할당해 더 빠릅니다. “정말 공유가 필요할 때만 shared_ptr, 아니면 unique_ptr”이 원칙입니다.'); }
   },
 
   // ══════════ 4. weak_ptr — 순환 참조 끊기 ══════════
   { id:'cpp14_04',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(360+this.s.step*90,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(360+this.s.step*60,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var leak=(s.step===0);  // step0=순환(누수), step1=weak_ptr(해결)
+      // 0: 순환판 연결 직후  1: 순환판 지역변수 소멸 후(누수)
+      // 2: weak 판 연결 직후  3: lock() 으로 잠깐 shared 를 얻음  4: 지역변수 소멸 후(정상 해제)
+      var leak=(s.step<=1);
+      var locals=(s.step!==1 && s.step!==4);   // a, b 지역변수가 살아 있는가
+      var tempLock=(s.step===3);               // lock() 으로 얻은 임시 shared_ptr<Node> p 가 A 를 붙잡는가
+      // 노드마다 강한 소유자(shared_ptr 하나)를 센다. 죽은 노드가 들고 있던 소유는 풀리므로 고정점까지 반복한다.
+      var aliveA=true, aliveB=true, cA=0, cB=0;
+      for(var it=0; it<4; it++){
+        cA=(locals?1:0)+(tempLock?1:0)+((leak&&aliveB)?1:0);    // a(지역) + p(임시) + B.prev(순환판만 shared)
+        cB=(locals?1:0)+(aliveA?1:0);                           // b(지역) + A.next
+        aliveA=(cA>0); aliveB=(cB>0); }
+      var freedBoth=(!aliveA && !aliveB);
       var code = leak ? [
         {t:'struct Node {', dim:true},
         {t:'    std::shared_ptr<Node> next;', hl:'shared_ptr'},
         {t:'    std::shared_ptr<Node> prev; // ✗', hl:'shared_ptr'},
         {t:'};', dim:true},
-        {t:'a->next = b;  b->prev = a;', hl:'b->prev = a'},
-        {t:'// a,b 지역변수 소멸해도...', dim:true},
-        {t:'// 서로가 서로를 붙잡아 count>0', dim:true},
-        {t:'// → 절대 delete 안 됨 (메모리 누수)', dim:true}
+        {t:'{', dim:true},
+        {t:'    auto a = std::make_shared<Node>();', hl:'make_shared'},
+        {t:'    auto b = std::make_shared<Node>();', hl:'make_shared'},
+        {t:'    a->next = b;  b->prev = a;', hl:'b->prev = a'},
+        {t:'}   // a, b 지역변수 소멸 — 그래도', dim:true},
+        {t:'// A 를 B.prev 가, B 를 A.next 가 붙잡아 count 1', dim:true}
       ] : [
         {t:'struct Node {', dim:true},
         {t:'    std::shared_ptr<Node> next;', hl:'shared_ptr'},
         {t:'    std::weak_ptr<Node>   prev; // ✓', hl:'weak_ptr'},
         {t:'};', dim:true},
-        {t:'a->next = b;  b->prev = a;', hl:'weak_ptr'},
-        {t:'// weak 는 count 를 올리지 않음', dim:true},
-        {t:'// 접근 시 auto p = w.lock();', hl:'.lock()'},
-        {t:'// a,b 소멸 → count 0 → 정상 해제', dim:true}
+        {t:'{', dim:true},
+        {t:'    auto a = std::make_shared<Node>();', hl:'make_shared'},
+        {t:'    auto b = std::make_shared<Node>();', hl:'make_shared'},
+        {t:'    a->next = b;  b->prev = a;', hl:'b->prev = a'},
+        {t:'    if (auto p = b->prev.lock())', hl:'.lock()'},
+        {t:'        use(*p);  // A 의 count +1', hl:'use(*p)'},
+        {t:'}   // a, b 지역변수 소멸 → count 0 → 정상 해제', dim:true}
       ];
-      var codeBot=codePanel(E, W*0.04, H*0.12, W*0.46, code, leak?'cycle_leak.cpp':'weak_ptr_fix.cpp', 4);
+      var actMap=[7,8,7,9,10];
+      var act=actMap[s.step];
+      var codeBot=codePanel(E, W*0.04, H*0.12, W*0.46, code, leak?'cycle_leak.cpp':'weak_ptr_fix.cpp', act);
 
-      // 우측: 두 노드 A,B 상호 참조 (우측영역 x∈[0.56W,0.96W])
       var bx=W*0.60, ay=H*0.14, byy=H*0.44, nw=W*0.13;
-      box(ctx, bx, ay, nw, 40, leak?RED:GRN, 'Node A', 13, leak?'rgba(240,136,138,0.08)':'rgba(126,224,176,0.08)');
-      box(ctx, bx, byy, nw, 40, leak?RED:GRN, 'Node B', 13, leak?'rgba(240,136,138,0.08)':'rgba(126,224,176,0.08)');
-      // A.next → B (항상 shared, 실선)
-      arrow(ctx, bx+nw*0.35, ay+40, bx+nw*0.35, byy, CPB);
-      ctx.fillStyle=CPB; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('next (shared)', bx+nw*0.4, (ay+byy)/2);
-      // B.prev → A (shared=실선 빨강 / weak=점선 초록)
-      if(leak){ arrow(ctx, bx+nw*0.75, byy, bx+nw*0.75, ay+40, RED);
-        ctx.fillStyle=RED; ctx.font='13px sans-serif'; ctx.fillText('prev (shared) ✗', bx+nw*0.8, (ay+byy)/2+16); }
-      else { arrow(ctx, bx+nw*0.75, byy, bx+nw*0.75, ay+40, GRN, [5,4]);
-        ctx.fillStyle=GRN; ctx.font='13px sans-serif'; ctx.fillText('prev (weak) ✓', bx+nw*0.8, (ay+byy)/2+16); }
+      var colA=aliveA?(leak?RED:GRN):DIM, colB=aliveB?(leak?RED:GRN):DIM;
+      box(ctx, bx, ay, nw, 40, colA, aliveA?'Node A':'A 해제됨', 13, aliveA?(leak?'rgba(240,136,138,0.08)':'rgba(126,224,176,0.08)'):'rgba(255,255,255,0.03)');
+      box(ctx, bx, byy, nw, 40, colB, aliveB?'Node B':'B 해제됨', 13, aliveB?(leak?'rgba(240,136,138,0.08)':'rgba(126,224,176,0.08)'):'rgba(255,255,255,0.03)');
+      if(aliveA){ arrow(ctx, bx+nw*0.35, ay+40, bx+nw*0.35, byy, CPB);
+        ctx.fillStyle=CPB; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('next (shared)', bx+nw*0.4, (ay+byy)/2); }
+      if(aliveB){
+        if(leak){ arrow(ctx, bx+nw*0.75, byy, bx+nw*0.75, ay+40, RED);
+          ctx.fillStyle=RED; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('prev (shared) ✗', bx+nw*0.8, (ay+byy)/2+16); }
+        else { arrow(ctx, bx+nw*0.75, byy, bx+nw*0.75, ay+40, GRN, [5,4]);
+          ctx.fillStyle=GRN; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('prev (weak) ✓', bx+nw*0.8, (ay+byy)/2+16); } }
 
-      // 카운트 표시(실측): shared 순환이면 각 노드 count=2, weak면 A:1 B:1 → 0 가능
-      var cA = leak ? 2 : 1, cB = leak ? 2 : 1;
-      ctx.textAlign='center'; ctx.fillStyle=leak?RED:GRN; ctx.font='13px sans-serif';
+      ctx.textAlign='center'; ctx.fillStyle=aliveA?(leak?RED:GRN):DIM; ctx.font='13px sans-serif';
       ctx.fillText('use_count '+cA, bx+nw+42, ay+22);
+      ctx.fillStyle=aliveB?(leak?RED:GRN):DIM;
       ctx.fillText('use_count '+cB, bx+nw+42, byy+22);
+      if(tempLock){ ctx.fillStyle=GLD; ctx.font='12.5px sans-serif'; ctx.fillText('p = b->prev.lock()', bx+nw+42, ay+42); }
 
-      // 판정 (코드패널 아래, 세 줄이 0.93H 안에)
       ctx.textAlign='left';
       var jy0=Math.min(H*0.92-42, Math.max(codeBot+22, H*0.66)), jy1=jy0+21, jy2=jy1+21;
-      if(leak){ ctx.fillStyle=RED; ctx.font='600 13px sans-serif';
-        ctx.fillText('순환 참조 → 지역 a,b 가 사라져도 count가 1 밑으로 안 내려감', W*0.05, jy0);
-        ctx.fillStyle=RED; ctx.font='12px sans-serif';
-        ctx.fillText('서로가 서로를 붙잡아 영원히 count>0 → delete 불가 → 메모리 누수', W*0.05, jy1); }
-      else { ctx.fillStyle=GRN; ctx.font='600 13px sans-serif';
-        ctx.fillText('한쪽을 weak_ptr로 → 소유권 없이 "관찰"만, count 안 올림', W*0.05, jy0);
-        ctx.fillStyle=GRN; ctx.font='12px sans-serif';
-        ctx.fillText('a,b 소멸 → 강한 참조 0 → 정상 해제. 쓸 땐 w.lock()으로 확인', W*0.05, jy1); }
+      var t0,t1,col;
+      if(s.step===0){ col=RED; t0='연결 직후 — 두 노드의 count 가 모두 2'; t1='지역 a, b 가 하나씩 + 서로 가리키는 shared 가 하나씩'; }
+      else if(s.step===1){ col=RED; t0='순환 참조 → 지역 a, b 가 사라져도 count 가 1 밑으로 안 내려갑니다'; t1='서로가 서로를 붙잡아 영원히 count>0 → delete 불가 → 메모리 누수'; }
+      else if(s.step===2){ col=GRN; t0='B.prev 를 weak 로 → A 의 count 는 1, B 는 2'; t1='weak_ptr 은 소유 없이 "관찰"만 해서 count 를 올리지 않습니다'; }
+      else if(s.step===3){ col=GLD; t0='lock() 은 살아 있으면 shared_ptr 을 얻어 줍니다'; t1='p 가 사는 동안 A 의 count 가 잠깐 2 — 죽었다면 빈 shared_ptr (if 거짓)'; }
+      else { col=GRN; t0='지역 a, b 소멸 → 강한 참조 0 → 두 노드 모두 정상 해제'; t1='A 가 먼저 풀리며 A.next 도 풀려 B 까지 따라 풀립니다'; }
+      ctx.fillStyle=col; ctx.font='600 13px sans-serif'; ctx.fillText(t0, W*0.05, jy0);
+      ctx.fillStyle=col; ctx.font='12px sans-serif'; ctx.fillText(t1, W*0.05, jy1);
       ctx.fillStyle=DIM; ctx.font='13.5px sans-serif';
       ctx.fillText('규칙: 소유는 shared_ptr, 되돌아가는(비소유) 참조는 weak_ptr.', W*0.05, jy2);
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = 순환 참조 누수 ↔ weak_ptr 해결', true);
+      E.tapHint(W/2, H*0.96, '화면 탭 = 순환 참조 누수 → weak_ptr 해결 (5단계)', true);
       E.big('weak_ptr — 붙잡지 않고 지켜보다', 'shared_ptr에도 함정이 있습니다. 두 객체가 shared_ptr로 서로를 가리키면 — 부모↔자식, 노드↔노드 — 각자의 참조 카운트가 서로 때문에 절대 0이 되지 않습니다. 바깥의 지역 변수가 다 사라져도, 둘이 서로의 손을 꽉 잡고 있어 아무도 delete되지 못하죠. 이것이 순환 참조로 인한 메모리 누수입니다. 해법은 weak_ptr: “나는 이 객체를 관찰하되 소유하진 않는다”. weak_ptr은 참조 카운트를 올리지 않아 사이클을 끊습니다. 대신 소유하지 않으니 그 객체가 아직 살아 있는지 보장할 수 없어, 접근할 땐 w.lock()으로 잠깐 shared_ptr을 얻어 유효한지 확인하고 씁니다(죽었으면 nullptr). 규칙은 간단합니다 — 소유 방향은 shared_ptr, 되돌아 가리키는 비소유 방향은 weak_ptr.'); }
   },
 
   // ══════════ 5. 자원관리 규칙 — raw new/delete vs 스마트 포인터 ══════════
   { id:'cpp14_05',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(360+this.s.step*90,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var code = (s.step===0) ? [
+      // 0: raw new/delete 에서 process 가 예외  1: 같은 상황에서 unique_ptr  2: 대비표  3: 규칙 요약
+      // 힙 객체 수는 사건(new / throw / 풀기)을 순서대로 적용해 계산한다.
+      function trace(smart){ var heap=0, log=[];
+        heap+=1; log.push([smart?'make_unique<Widget>()':'new Widget()', heap]);
+        log.push(['process() 안에서 예외 발생', heap]);
+        if(smart){ heap-=1; log.push(['스택 풀기: ~unique_ptr → delete 자동', heap]); }
+        else { log.push(['delete w 는 건너뜀 (실행되지 않음)', heap]); }
+        return {log:log, heap:heap}; }
+      var tr = (s.step===0) ? trace(false) : trace(true);
+      var code;
+      if(s.step===0) code=[
+        {t:'void f() {', dim:true},
+        {t:'    Widget* w = new Widget();', hl:'new Widget()'},
+        {t:'    process(w);     // 예외가 나면?', hl:'process(w)'},
+        {t:'    delete w;       // ← 도달 못 함', hl:'delete w'},
+        {t:'}   // w 는 포인터일 뿐, 소멸자 없음', dim:true}
+      ]; else if(s.step===1) code=[
+        {t:'void f() {', dim:true},
+        {t:'    auto w = std::make_unique<Widget>();', hl:'make_unique'},
+        {t:'    process(*w);    // 예외가 나도', hl:'*w'},
+        {t:'    // delete 가 없다 — 소멸자가 대신', dim:true},
+        {t:'}   // w 소멸 → delete 자동', dim:true}
+      ]; else if(s.step===2) code=[
         {t:'// ✗ 옛 방식: 손으로 짝맞추기', dim:true},
         {t:'Widget* w = new Widget();', hl:'new Widget()'},
         {t:'process(w);        // 예외 나면?', hl:'process(w)'},
@@ -313,21 +353,35 @@
         {t:'// ✓ 현대 방식: 스마트 포인터', dim:true},
         {t:'auto w = std::make_unique<Widget>();', hl:'make_unique'},
         {t:'process(*w);   // 예외 나도 자동 delete', hl:'*w'}
-      ] : [
-        {t:'// 규칙 요약 (자원 관리 규칙)', dim:true},
-        {t:'// 소유 → make_unique / make_shared', hl:'make_unique'},
+      ]; else code=[
         {t:'auto a = std::make_unique<T>(args);', hl:'make_unique'},
         {t:'auto b = std::make_shared<T>(args);', hl:'make_shared'},
         {t:'', dim:true},
-        {t:'// 매개변수는 스마트 포인터로 명확히', dim:true},
-        {t:'void take(std::unique_ptr<T> p); //소유이전', hl:'unique_ptr'},
-        {t:'void use (const T& r);           //비소유', hl:'const T&'},
-        {t:'// new/delete 를 직접 쓰지 말라', hl:'new/delete'}
+        {t:'void take(std::unique_ptr<T> p); // 소유 이전', hl:'unique_ptr'},
+        {t:'void use (const T& r);           // 비소유', hl:'const T&'},
+        {t:'', dim:true},
+        {t:'take(std::move(a));  // 넘기면 a 는 빈손', hl:'std::move'},
+        {t:'use(*b);             // 빌려줄 뿐: b 그대로', hl:'use(*b)'},
+        {t:'// new/delete 를 직접 쓰지 마라', hl:'new/delete'}
       ];
-      var codeBot=codePanel(E, W*0.04, H*0.11, W*0.46, code, s.step===0?'why_smart.cpp':'rules.cpp');
+      var actMap=[2,2,null,null];
+      var codeBot=codePanel(E, W*0.04, H*0.11, W*0.46, code, s.step===0?'raw_leak.cpp':(s.step===1?'unique_safe.cpp':(s.step===2?'why_smart.cpp':'rules.cpp')), actMap[s.step]);
 
-      if(s.step===0){
-        // raw vs smart 대비표 (우측영역 x∈[0.56W,0.965W]에 3열)
+      if(s.step<=1){
+        // 사건 추적 + 힙 객체 수
+        var bx=W*0.56, ty=H*0.11, rw=W*0.40;
+        ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='600 13px sans-serif';
+        ctx.fillText('예외가 날 때 일어나는 일', bx, ty+8);
+        for(var i=0;i<tr.log.length;i++){ var y=ty+22+i*38;
+          box(ctx, bx, y, rw, 32, CPB, null, 0, 'rgba(255,255,255,0.03)');
+          ctx.fillStyle='#dfeaf2'; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText((i+1)+'. '+tr.log[i][0], bx+10, y+20);
+          ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='right'; ctx.fillText('힙 '+tr.log[i][1], bx+rw-10, y+20); }
+        var fy=ty+22+tr.log.length*38+8, leaked=tr.heap>0;
+        box(ctx, bx, fy, rw, 34, leaked?RED:GRN, leaked?('함수가 끝난 뒤 힙에 객체 '+tr.heap+'개 남음 — 누수'):'함수가 끝난 뒤 힙에 남은 객체 0개 — 안전', 13, leaked?'rgba(240,136,138,0.10)':'rgba(126,224,176,0.10)');
+        ctx.textAlign='left';
+        if(codeBot+18 <= H*0.92){ ctx.fillStyle=leaked?RED:GLD; ctx.font='600 13.5px sans-serif';
+          ctx.fillText(leaked?'delete 줄에 닿기 전에 예외로 빠져나가면 정리가 건너뛰어집니다.':'정리 코드를 적지 않아도, 빠져나가는 길 어디서든 소멸자가 부릅니다.', W*0.05, Math.min(H*0.90, Math.max(codeBot+24, H*0.86))); }
+      } else if(s.step===2){
         var bx=W*0.56, ty=H*0.11, cw=W*0.135, rh=32;
         var rows=[
           ['짝맞추기','new ↔ delete 손수','획득=소멸 자동'],
@@ -351,7 +405,6 @@
         if(codeBot+18 <= H*0.92){ ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif';
           ctx.fillText('예외가 나면 raw는 누수, 스마트는 안전 — 위험이 다릅니다.', W*0.05, Math.min(H*0.90, Math.max(codeBot+24, H*0.86))); }
       } else {
-        // 규칙 카드 목록 (우측영역 x∈[0.56W,0.96W])
         var bx=W*0.56, ty=H*0.09, rw=W*0.40;
         var rules=[
           ['자원은 객체에 담아라','생성=획득, 소멸=반납 (RAII)', CPB],
@@ -369,81 +422,90 @@
           ctx.fillText('이 규칙만 지키면 C++ 메모리 문제의 태반은 안 생깁니다.', W*0.05, Math.min(H*0.90, Math.max(codeBot+24, H*0.86))); }
       }
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = raw vs 스마트 대비 ↔ 규칙 요약', true);
+      E.tapHint(W/2, H*0.96, '화면 탭 = raw 예외 → 스마트 예외 → 대비표 → 규칙 요약', true);
       E.big('자원관리 규칙 — new를 직접 쓰지 마라', '이 장의 결론은 한 문장으로 압축됩니다: “동적 자원은 손으로 관리하지 말고, 관리 객체에게 맡겨라.” new Widget() 뒤에 delete를 손수 적는 순간, 그 사이에서 예외가 튀거나 이른 return이 끼면 delete는 실행되지 못하고 메모리가 샙니다. 스마트 포인터는 이 짝맞추기를 언어에 위임합니다 — make_unique/make_shared로 만들면, 어떤 경로로 스코프를 나가든 소멸자가 반드시 정리하죠. 기본은 unique_ptr(비용 0), 정말 공유가 필요할 때만 shared_ptr, 되돌아 가리키는 참조는 weak_ptr. new/delete를 코드에서 거의 볼 일이 없어지는 것이 잘 쓴 현대 C++의 표식입니다. 함수 시그니처도 정직해집니다: 소유권을 넘기면 unique_ptr을 값으로, 잠깐 빌려줄 뿐이면 참조나 raw 포인터로 — 타입만 봐도 “누가 이 자원의 주인인지”가 드러나니까요.'); }
   },
 
   // ══════════ 심화 1. unique_ptr로 pimpl 관용구 (branchOf cpp14_02: unique_ptr) ══════════
   { id:'cpp14_02_pimpl', branchOf:'cpp14_02',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(360+this.s.step*90,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*60,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var pimpl=(s.step===1); // 0=노출(재컴파일 전파), 1=pimpl(방화벽)
-      var code = pimpl ? [
-        {t:'// widget.h — 세부는 숨김', dim:true},
-        {t:'class Widget {', dim:true},
-        {t:'    struct Impl;              // 전방 선언만', hl:'struct Impl;'},
-        {t:'    std::unique_ptr<Impl> pImpl;', hl:'unique_ptr<Impl>'},
-        {t:'  public:', dim:true},
-        {t:'    Widget();  ~Widget();     // .cpp에서 정의', hl:'~Widget()'},
-        {t:'};', dim:true},
-        {t:'// widget.cpp 안에서만 Impl 멤버 변경', dim:true},
-        {t:'// → 헤더 불변 → 사용처 재컴파일 없음', dim:true}
-      ] : [
+      // 0: 세부 노출(헤더가 바뀜)  1: pimpl 헤더  2: pimpl 의 .cpp (소멸자 정의)
+      var pimpl=(s.step>=1);
+      var code;
+      if(s.step===0) code=[
         {t:'// widget.h — 세부가 다 노출됨', dim:true},
-        {t:'#include <heavy_lib.h>        // 무거운 의존', hl:'heavy_lib.h'},
+        {t:'#include <heavy_lib.h>   // 무거운 의존', hl:'heavy_lib.h'},
         {t:'class Widget {', dim:true},
         {t:'    HeavyType a;   int b;', hl:'HeavyType a'},
-        {t:'    std::string cache;        // 구현 세부', hl:'cache'},
+        {t:'    std::string cache;   // 구현 세부', hl:'cache'},
         {t:'  public:', dim:true},
         {t:'    void run();', dim:true},
         {t:'};', dim:true},
         {t:'// 멤버 하나만 바꿔도 헤더 변경 → 전파', dim:true}
+      ]; else if(s.step===1) code=[
+        {t:'// widget.h — 세부는 숨김', dim:true},
+        {t:'#include <memory>', dim:true},
+        {t:'class Widget {', dim:true},
+        {t:'    struct Impl;           // 전방 선언만', hl:'struct Impl;'},
+        {t:'    std::unique_ptr<Impl> pImpl;', hl:'unique_ptr<Impl>'},
+        {t:'  public:', dim:true},
+        {t:'    Widget();', dim:true},
+        {t:'    ~Widget();   // 선언만, 정의는 .cpp', hl:'~Widget()'},
+        {t:'};', dim:true}
+      ]; else code=[
+        {t:'// widget.cpp — 여기서만 Impl 이 완전한 타입', dim:true},
+        {t:'#include "widget.h"', dim:true},
+        {t:'#include <heavy_lib.h>', dim:true},
+        {t:'struct Widget::Impl {', dim:true},
+        {t:'    HeavyType a;  int b;  std::string cache;', hl:'HeavyType a'},
+        {t:'};', dim:true},
+        {t:'Widget::Widget() : pImpl(new Impl) {}', hl:'new Impl'},
+        {t:'Widget::~Widget() = default;  // Impl 완성 뒤', hl:'~Widget() = default'},
+        {t:'// 멤버를 바꿔도 widget.h 는 그대로', dim:true}
       ];
-      var codeBot=codePanel(E, W*0.04, H*0.11, W*0.46, code, pimpl?'widget_pimpl.h':'widget_exposed.h', pimpl?3:3);
+      var actMap=[4,4,7];
+      var codeBot=codePanel(E, W*0.04, H*0.11, W*0.46, code, ['widget_exposed.h','widget_pimpl.h','widget.cpp'][s.step], actMap[s.step]);
 
-      // 우측: widget.h ← 여러 .cpp 사용처 (재컴파일 전파 vs 방화벽) (우측영역 x∈[0.56W,0.96W])
+      // 의존 그래프에서 재컴파일 대상을 계산한다: 바뀐 파일을 #include 하는 사용처만 다시 컴파일된다.
+      var deps={'a.cpp':['widget.h'],'b.cpp':['widget.h'],'c.cpp':['widget.h']};
+      var changed = pimpl ? 'widget.cpp' : 'widget.h';
+      var users=['a.cpp','b.cpp','c.cpp'], recompiled=0, hitArr=[];
+      for(var ui=0; ui<users.length; ui++){ var h=(deps[users[ui]].indexOf(changed)>=0); hitArr.push(h); if(h) recompiled++; }
+
       var bx=W*0.56, rw=W*0.40, ty=H*0.10;
       ctx.textAlign='center';
-      // 헤더 노드(변경됨)
       var hw=rw*0.5, hx=bx+rw*0.25;
-      box(ctx, hx, ty, hw, 34, GLD, 'widget.h 변경', 12, 'rgba(255,211,122,0.10)');
-      // 사용처 3개
-      var users=['a.cpp','b.cpp','c.cpp'], uw=rw*0.26, uy=ty+80, gap=(rw-uw*3)/2;
-      // pimpl이면 헤더 불변 → 재컴파일 0, 노출이면 세 파일 모두 재컴파일
-      var recompiled = pimpl ? 0 : 3;
-      for(var i=0;i<3;i++){ var ux=bx+i*(uw+gap), hit=(!pimpl);
+      box(ctx, hx, ty, hw, 34, GLD, changed+' 변경', 12, 'rgba(255,211,122,0.10)');
+      var uw=rw*0.26, uy=ty+80, gap=(rw-uw*3)/2;
+      for(var i=0;i<3;i++){ var ux=bx+i*(uw+gap), hit=hitArr[i];
         box(ctx, ux, uy, uw, 32, hit?RED:GRN, users[i], 11.5, hit?'rgba(240,136,138,0.10)':'rgba(126,224,176,0.08)');
         var mx=ux+uw/2;
         if(hit) arrow(ctx, hx+hw*0.2+i*hw*0.3, ty+34, mx, uy, RED);
-        else { // 방화벽: 점선이 헤더에서 끊김
-          ctx.strokeStyle=GRN; ctx.lineWidth=1.6; ctx.setLineDash([4,4]);
-          ctx.beginPath(); ctx.moveTo(hx+hw*0.2+i*hw*0.3, ty+34); ctx.lineTo(mx, uy-14); ctx.stroke(); ctx.setLineDash([]);
-        }
+        else { ctx.strokeStyle=GRN; ctx.lineWidth=1.6; ctx.setLineDash([4,4]);
+          ctx.beginPath(); ctx.moveTo(hx+hw*0.2+i*hw*0.3, ty+34); ctx.lineTo(mx, uy-14); ctx.stroke(); ctx.setLineDash([]); }
         ctx.fillStyle=hit?RED:GRN; ctx.font='12.5px sans-serif';
         ctx.fillText(hit?'재컴파일':'그대로', mx, uy+32+14);
       }
-      // 방화벽 라벨
       if(pimpl){ ctx.strokeStyle=GRN; ctx.lineWidth=1.4; ctx.setLineDash([6,4]);
         ctx.beginPath(); ctx.moveTo(bx, uy-26); ctx.lineTo(bx+rw, uy-26); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.textAlign='center';
         ctx.fillText('컴파일 방화벽 (Impl은 .cpp에)', bx+rw/2, uy-30); }
 
-      // 판정(실측 카운트)
       var jy=uy+78;
       ctx.textAlign='left';
       ctx.fillStyle=(pimpl?GRN:RED); ctx.font='600 13px sans-serif';
-      ctx.fillText('구현 세부 1곳 수정 → 재컴파일되는 파일: '+recompiled+' / 3', bx, jy);
+      ctx.fillText('구현 세부 1곳 수정 → 사용처 중 재컴파일되는 파일: '+recompiled+' / '+users.length, bx, jy);
       ctx.fillStyle=DIM; ctx.font='13.5px sans-serif';
-      ctx.fillText(pimpl?'헤더가 안 바뀌니 사용처는 손대지 않아도 됩니다.':'헤더에 세부가 노출돼 의존이 다 퍼집니다.', bx, jy+22);
+      ctx.fillText(pimpl?'다시 컴파일되는 것은 widget.cpp 하나뿐입니다.':'헤더에 세부가 노출돼 의존이 다 퍼집니다.', bx, jy+22);
 
-      // 좌측(코드패널 아래) 요약
       if(codeBot+18 <= H*0.92){ ctx.fillStyle=(pimpl?GLD:DIM); ctx.font='600 13.5px sans-serif';
-        ctx.fillText(pimpl?'unique_ptr<Impl>이 수명을 관리 — 소멸자는 .cpp에 둡니다.':'세부가 바뀔 때마다 프로젝트 전체가 다시 빌드됩니다.',
+        ctx.fillText(s.step===0?'세부가 바뀔 때마다 프로젝트 전체가 다시 빌드됩니다.':(s.step===1?'unique_ptr<Impl>이 수명을 관리 — 소멸자 정의는 .cpp로.':'Impl 이 완전해진 .cpp 에서 소멸자를 정의합니다.'),
           W*0.05, Math.min(H*0.90, Math.max(codeBot+24, H*0.85))); }
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = 세부 노출(전파) ↔ pimpl(방화벽)', true);
-      E.big('unique_ptr로 pimpl — 헤더 뒤에 구현을 숨기다', 'C++ 헤더에 클래스의 멤버 변수를 다 적으면, 그 세부가 사용처에 새어 나갑니다 — 무거운 라이브러리를 #include해야 하고, 구현 세부 하나만 바꿔도 그 헤더를 포함한 모든 .cpp가 다시 컴파일되죠. 큰 프로젝트에선 빌드 시간이 눈덩이처럼 불어납니다. 관용구 pimpl(pointer to implementation)은 이걸 끊습니다: 헤더에는 struct Impl; 전방 선언과 std::unique_ptr<Impl> pImpl 한 줄만 두고, 진짜 멤버들은 .cpp의 Impl 정의 안에 숨깁니다. 그러면 구현 세부를 아무리 바꿔도 헤더는 그대로라, 사용처는 재컴파일할 필요가 없습니다 — 컴파일 방화벽이죠. 수명 관리는 unique_ptr<Impl>이 맡아 자동 정리합니다(불완전 타입이라 소멸자는 반드시 .cpp에서 정의). 라이브러리의 ABI 안정성과 빌드 속도를 함께 얻는 모범 사례입니다. 화면은 세부 하나를 바꿨을 때 재컴파일되는 파일 수를 실제로 세어 둘을 견줍니다.'); }
+      E.tapHint(W/2, H*0.96, '화면 탭 = 세부 노출(전파) → pimpl 헤더 → widget.cpp', true);
+      E.big('unique_ptr로 pimpl — 헤더 뒤에 구현을 숨기다', 'C++ 헤더에 클래스의 멤버 변수를 다 적으면, 그 세부가 사용처에 새어 나갑니다 — 무거운 라이브러리를 #include해야 하고, 구현 세부 하나만 바꿔도 그 헤더를 포함한 모든 .cpp가 다시 컴파일되죠. 큰 프로젝트에선 빌드 시간이 눈덩이처럼 불어납니다. 관용구 pimpl(pointer to implementation)은 이걸 끊습니다: 헤더에는 struct Impl; 전방 선언과 std::unique_ptr<Impl> pImpl 한 줄만 두고, 진짜 멤버들은 .cpp의 Impl 정의 안에 숨깁니다. 그러면 구현 세부를 아무리 바꿔도 헤더는 그대로라, 사용처는 재컴파일할 필요가 없습니다 — 컴파일 방화벽이죠. 수명 관리는 unique_ptr<Impl>이 맡아 자동 정리합니다(불완전 타입이라 소멸자는 반드시 .cpp에서 정의). 라이브러리의 ABI 안정성과 빌드 속도를 함께 얻는 모범 사례입니다.'); }
   },
 
   // ══════════ 심화 2. make_shared의 이점 (branchOf cpp14_03: shared_ptr) ══════════
@@ -455,7 +517,8 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var mk=(s.m===1);
       // 실측: shared_ptr<T>(new T) = 할당 2회(객체+제어블록), make_shared = 할당 1회(합침)
-      var allocs = mk ? 1 : 2;
+      var allocList = mk ? ['객체+제어블록'] : ['객체','제어블록'];
+      var allocs = allocList.length;
       var code = mk ? [
         {t:'auto p = std::make_shared<Node>(42);', hl:'make_shared'},
         {t:'// 할당 1회:', dim:true},
@@ -463,7 +526,7 @@
         {t:'// 장점 1: 할당 2→1 (빠르고 캐시 친화적)', dim:true},
         {t:'// 장점 2: 예외 안전 (아래 참조)', dim:true},
         {t:'f(std::make_shared<Node>(42), risky());', hl:'make_shared'},
-        {t:'// 인자 평가 순서와 무관하게 누수 없음', dim:true}
+        {t:'// 어느 표준에서든 누수 없음', dim:true}
       ] : [
         {t:'std::shared_ptr<Node> p(new Node(42));', hl:'new Node(42)'},
         {t:'// 할당 2회:', dim:true},
@@ -471,7 +534,7 @@
         {t:'// 두 번의 힙 할당 — 느리고 흩어짐', dim:true},
         {t:'', dim:true},
         {t:'f(std::shared_ptr<Node>(new Node), risky());', hl:'new Node'},
-        {t:'// new 뒤 risky()가 던지면 → Node 누수 위험', hl:'누수 위험'}
+        {t:'// C++14 까지: risky() 가 끼어들면 누수', hl:'C++14 까지'}
       ];
       var codeBot=codePanel(E, W*0.04, H*0.11, W*0.46, code, mk?'make_shared.cpp':'shared_new.cpp', 0);
 
@@ -511,17 +574,17 @@
       var ey=ay+50;
       ctx.textAlign='left';
       ctx.fillStyle=(mk?GRN:RED); ctx.font='600 12px sans-serif';
-      ctx.fillText(mk?'예외 안전: 객체 생성과 소유가 원자적':'예외 위험: new 후 소유 전에 예외 나면 누수', bx, ey);
+      ctx.fillText(mk?'예외 안전: 객체 생성과 소유가 한 호출':'C++14 까지의 위험: new 후 소유 전에 예외', bx, ey);
       ctx.fillStyle=DIM; ctx.font='13px sans-serif';
-      ctx.fillText(mk?'인자 평가 도중 예외가 나도 새는 객체가 없습니다.':'f(shared_ptr(new T), g())에서 g()가 먼저 던지면 T 누수.', bx, ey+22);
+      ctx.fillText(mk?'인자 평가 도중 예외가 나도 새는 객체가 없습니다.':'f(shared_ptr(new T), g())에서 g()가 먼저 던지면 T 누수 (C++17 부터 해소).', bx, ey+22);
 
       // 좌측(코드패널 아래) 요약
       if(codeBot+18 <= H*0.92){ ctx.fillStyle=(mk?GLD:DIM); ctx.font='600 13.5px sans-serif';
-        ctx.fillText(mk?'할당 2→1 + 예외 안전 — 기본은 make_shared.':'예외로 던질 수 있는 곳에선 new 노출이 위험합니다.',
+        ctx.fillText(mk?'할당 2→1 + 예외 안전 — 기본은 make_shared.':'C++14 까지는 new 노출이 예외 때 위험했습니다.',
           W*0.05, Math.min(H*0.90, Math.max(codeBot+24, H*0.85))); }
 
       E.tapHint(W/2, H*0.96, '슬라이더로 make_shared ↔ shared_ptr(new T) 비교', true);
-      E.big('make_shared의 이점 — 한 번에 할당하고, 안전하게', 'shared_ptr은 두 가지를 챙겨야 합니다 — 객체 자신과, 참조 카운트가 담긴 제어 블록. std::shared_ptr<T>(new T)로 만들면 이 둘을 따로 할당합니다: 먼저 new T로 객체를, 그다음 shared_ptr 생성자가 제어 블록을 또 한 번. 힙 할당이 두 번이라 느리고, 둘이 메모리에서 떨어져 있어 캐시에도 불리하죠. std::make_shared<T>(...)는 객체와 제어 블록을 한 덩어리로 합쳐 단 한 번에 할당합니다 — 빠르고 인접해서 캐시 친화적입니다. 게다가 예외 안전까지 챙겨 줍니다: f(std::shared_ptr<T>(new T), g())처럼 인자에서 new를 드러내면, g()가 먼저 던질 때 이미 할당된 T가 소유되기 전이라 누수될 수 있습니다. make_shared는 생성과 소유를 한 호출로 묶어 그 틈을 없앱니다. 화면은 두 방식의 힙 할당 횟수(2 대 1)를 실제로 표시합니다. 그래서 기본은 make_shared — 다만 weak_ptr이 오래 살아 제어 블록만 남기거나 커스텀 deleter가 필요하면 예외입니다. 이것이 핵심 규칙이자 모범 사례입니다.'); }
+      E.big('make_shared의 이점 — 한 번에 할당하고, 안전하게', 'shared_ptr은 두 가지를 챙겨야 합니다 — 객체 자신과, 참조 카운트가 담긴 제어 블록. std::shared_ptr<T>(new T)로 만들면 이 둘을 따로 할당합니다: 먼저 new T로 객체를, 그다음 shared_ptr 생성자가 제어 블록을 또 한 번. 힙 할당이 두 번이라 느리고, 둘이 메모리에서 떨어져 있어 캐시에도 불리하죠. std::make_shared<T>(...)는 객체와 제어 블록을 한 덩어리로 합쳐 단 한 번에 할당합니다 — 빠르고 인접해서 캐시 친화적입니다. 게다가 예외 안전까지 챙겨 줍니다: f(std::shared_ptr<T>(new T), g())처럼 인자에서 new를 드러내면, g()가 먼저 던질 때 이미 할당된 T가 소유되기 전이라 누수될 수 있습니다. make_shared는 생성과 소유를 한 호출로 묶어 그 틈을 없앱니다. 그래서 기본은 make_shared — 다만 weak_ptr이 오래 살아 제어 블록만 남기거나 커스텀 deleter가 필요하면 예외입니다. 이것이 핵심 규칙이자 모범 사례입니다.'); }
   },
 
   // ══════════ 심화 3. 커스텀 deleter (branchOf cpp14_05: 자원관리 규칙) ══════════
