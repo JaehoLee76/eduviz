@@ -1,167 +1,183 @@
 /* 물리학 「온도와 열」 — 열의 거시적 성질. 열평형·열팽창·비열·잠열(상변화)·열전달.
    기체와 열역학(뒤 장)의 미시적 분자 그림에 앞서, 일상에서 만나는 열을 다룬다.
-   골든룰: 열평형 T_eq, 열팽창 ΔL=αLΔT, 비열 ΔT=Q/mc, 상변화 잠열, 열전달률 모두 식에서 실시간 계산.
-   동작=이 파일, 텍스트=content/phys25.json. 열전달은 phys10에서 옮김. */
+   열평형은 열 흐름 방정식을 매 프레임 적분해 얻고, 열팽창 ΔL=αLΔT·비열 ΔT=Q/(mc)·상변화 잠열·열전달률은 실제 물질 상수로 계산한다.
+   동작=이 파일, 텍스트=content/phys25.json. */
 (function(){
-  var GRN='#5fd6a8', BLU='#7ab8ff', ORA='#ffb27a', PNK='#f4a0c0', DIM='#9b99a3', HOT='#ff6b4a', COLD='#6ba8ff';
+  var GRN='#5fd6a8', BLU='#7ab8ff', ORA='#ffb27a', PNK='#f4a0c0', DIM='#9b99a3', HOT='#ff6b4a', COLD='#6ba8ff', TXT='#dfeefb';
   function arrow(E,x1,y1,x2,y2,col,lw){ var ctx=E.ctx; ctx.strokeStyle=col; ctx.lineWidth=lw||2;
     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
     var a=Math.atan2(y2-y1,x2-x1); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x2,y2);
     ctx.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4)); ctx.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4)); ctx.fill(); }
-  function tcol(T){ var t=Math.max(0,Math.min(1,T/100)); return 'rgb('+Math.round(100+t*155)+','+Math.round(120-t*50)+','+Math.round(255-t*200)+')'; }
+  function tcol(T,Tm){ var t=Math.max(0,Math.min(1,T/(Tm||100))); return 'rgb('+Math.round(100+t*155)+','+Math.round(120-t*50)+','+Math.round(255-t*200)+')'; }
+  function txt(ctx,s,x,y,col,fs,al){ ctx.fillStyle=col; ctx.font=(fs||13)+'px sans-serif'; ctx.textAlign=al||'center'; ctx.fillText(s,x,y); }
 
   var scenes=[
 
   // ══════════ 1. 온도와 열평형 (열역학 제0법칙) ══════════
   { id:'phys25_01',
-    enter:function(E){ var self=this; this.s={TA0:90,TB0:10,t:0}; this.reset();
-      E.controls('<div class="ctrl"><label>A 초기온도 (°C)</label><input type="range" id="ta" min="50" max="100" step="5" value="90"><output id="tao">90</output>'
-        +'<label style="margin-left:14px">B 초기온도 (°C)</label><input type="range" id="tb" min="0" max="50" step="5" value="10"><output id="tbo">10</output></div>');
+    enter:function(E){ var self=this; this.s={TA0:90,TB0:10,r:1,t:0}; this.reset();
+      E.controls('<div class="ctrl"><label>A 처음 온도 (°C)</label><input type="range" id="ta" min="50" max="100" step="5" value="90"><output id="tao">90</output>'
+        +'<label style="margin-left:14px">B 처음 온도 (°C)</label><input type="range" id="tb" min="0" max="50" step="5" value="10"><output id="tbo">10</output>'
+        +'<label style="margin-left:14px">B의 질량 (A의 몇 배)</label><input type="range" id="mr" min="0.5" max="3" step="0.5" value="1"><output id="mro">1.0</output></div>');
       E.bind('#ta','input',function(e){ self.s.TA0=+e.target.value; document.getElementById('tao').textContent=e.target.value; self.reset(); E.blip(360,0.06); });
       E.bind('#tb','input',function(e){ self.s.TB0=+e.target.value; document.getElementById('tbo').textContent=e.target.value; self.reset(); E.blip(320,0.06); });
+      E.bind('#mr','input',function(e){ self.s.r=+e.target.value; document.getElementById('mro').textContent=(+e.target.value).toFixed(1); self.reset(); E.blip(340,0.06); });
       E.setOn([]); },
-    reset:function(){ this.s.t=0; this.s.TA=this.s.TA0; this.s.TB=this.s.TB0; },
+    reset:function(){ var s=this.s; s.t=0; s.TA=s.TA0; s.TB=s.TB0; },
     tap:function(E){ this.reset(); E.blip(360,0.12); },
-    draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
-      var Teq=(s.TA0+s.TB0)/2;   // 같은 질량·비열 → 평형온도 = 평균 (골든룰)
-      if(!E.frozen){ s.t+=1/60; var k=Math.exp(-s.t*0.5); s.TA=Teq+(s.TA0-Teq)*k; s.TB=Teq+(s.TB0-Teq)*k; }
-      var cy=H*0.42, bw=W*0.16, bh=H*0.26;
-      // 블록 A(왼)·B(오), 접촉
-      var ax=W*0.30, bx=ax+bw;
-      ctx.fillStyle=tcol(s.TA); ctx.fillRect(ax-bw,cy-bh/2,bw,bh); ctx.fillStyle=tcol(s.TB); ctx.fillRect(ax,cy-bh/2,bw,bh);
-      ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=2; ctx.strokeRect(ax-bw,cy-bh/2,bw*2,bh);
+    // 열 흐름: 두 쇠 막대가 닿은 면으로 q = κ(T_A−T_B) 만큼 흐르고, 같은 재질이라 온도 변화는 질량에 반비례
+    adv:function(s,dt){ var kap=0.25, q=kap*(s.TA-s.TB); s.TA-=q/1*dt; s.TB+=q/s.r*dt; },
+    draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx, i;
+      if(!E.frozen){ for(i=0;i<6;i++) this.adv(s,1/360); s.t+=1/60; }
+      var Teq=(s.TA0*1+s.TB0*s.r)/(1+s.r);   // 잃은 열 = 얻은 열(에너지 보존)에서 구한 평형 온도
+      var cy=H*0.42, bw=W*0.10, bh=H*0.26, bwB=bw*s.r, ax=W*0.14+bw;
+      ctx.fillStyle=tcol(s.TA); ctx.fillRect(ax-bw,cy-bh/2,bw,bh); ctx.fillStyle=tcol(s.TB); ctx.fillRect(ax,cy-bh/2,bwB,bh);
+      ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=2; ctx.strokeRect(ax-bw,cy-bh/2,bw+bwB,bh);
       ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.moveTo(ax,cy-bh/2); ctx.lineTo(ax,cy+bh/2); ctx.stroke();
-      ctx.fillStyle='#fff'; ctx.font='600 14px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('A '+s.TA.toFixed(0)+'°C', ax-bw/2, cy); ctx.fillText('B '+s.TB.toFixed(0)+'°C', ax+bw/2, cy);
-      // 열 흐름 화살표(고온→저온)
-      if(Math.abs(s.TA-s.TB)>1){ var dir=s.TA>s.TB?1:-1; arrow(E,ax-dir*14,cy-bh/2-14,ax+dir*14,cy-bh/2-14,HOT,2.5); ctx.fillStyle=HOT; ctx.font='12px sans-serif'; ctx.fillText('열 흐름 (고온→저온)', ax, cy-bh/2-24); }
-      else { ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.fillText('열평형 도달! (같은 온도)', ax, cy-bh/2-24); }
-      // 온도 그래프
-      var gx0=W*0.58, gx1=W*0.94, gy0=H*0.66, gh=H*0.4;
+      txt(ctx,'A '+s.TA.toFixed(0)+'°C',ax-bw/2,cy-4,'#fff',14); txt(ctx,'질량 1',ax-bw/2,cy+16,'#fff',12);
+      txt(ctx,'B '+s.TB.toFixed(0)+'°C',ax+bwB/2,cy-4,'#fff',14); txt(ctx,'질량 '+s.r.toFixed(1),ax+bwB/2,cy+16,'#fff',12);
+      if(Math.abs(s.TA-s.TB)>1){ var dir=s.TA>s.TB?1:-1; arrow(E,ax-dir*14,cy-bh/2-14,ax+dir*14,cy-bh/2-14,HOT,2.5); txt(ctx,'열 흐름 (고온→저온)',ax,cy-bh/2-24,HOT,12); }
+      else txt(ctx,'열평형 도달 (같은 온도)',ax,cy-bh/2-24,GRN,13);
+      txt(ctx,'같은 재질의 쇠 막대 두 개를 맞대어 놓았습니다',ax,cy+bh/2+24,DIM,12);
+      txt(ctx,'식으로 구한 평형 온도 = '+Teq.toFixed(1)+'°C',ax,cy+bh/2+44,GRN,13);
+      // 온도 그래프(같은 방정식을 처음부터 다시 적분해 곡선을 그린다)
+      var gx0=W*0.58, gx1=W*0.94, gy0=H*0.70, gh=H*0.46, tmax=6;
       ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(gx0,gy0); ctx.lineTo(gx1,gy0); ctx.moveTo(gx0,gy0); ctx.lineTo(gx0,gy0-gh); ctx.stroke();
-      ctx.strokeStyle='rgba(143,227,181,0.4)'; ctx.setLineDash([4,3]); var yeq=gy0-Teq/100*gh; ctx.beginPath(); ctx.moveTo(gx0,yeq); ctx.lineTo(gx1,yeq); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=GRN; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('평형 '+Teq.toFixed(0)+'°', gx1-46, yeq-4);
-      [['A',HOT,s.TA0],['B',COLD,s.TB0]].forEach(function(L){ ctx.strokeStyle=L[1]; ctx.lineWidth=2; ctx.beginPath(); for(var tt=0;tt<=4;tt+=0.05){ var T=Teq+(L[2]-Teq)*Math.exp(-tt*0.5), x=gx0+(tt/4)*(gx1-gx0), y=gy0-T/100*gh; if(tt===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke(); });
-      var mxp=gx0+Math.min(1,s.t/4)*(gx1-gx0); ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.moveTo(mxp,gy0); ctx.lineTo(mxp,gy0-gh); ctx.stroke();
+      var yeq=gy0-Teq/100*gh; ctx.strokeStyle='rgba(143,227,181,0.5)'; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(gx0,yeq); ctx.lineTo(gx1,yeq); ctx.stroke(); ctx.setLineDash([]);
+      txt(ctx,'평형 '+Teq.toFixed(0)+'°',gx1-4,yeq-5,GRN,12,'right');
+      var sim={TA:s.TA0,TB:s.TB0,r:s.r}, pa=[],pb=[]; for(var k=0;k<=tmax*20;k++){ pa.push(sim.TA); pb.push(sim.TB); for(i=0;i<3;i++) this.adv(sim,0.05/3); }
+      [[pa,HOT],[pb,COLD]].forEach(function(L){ ctx.strokeStyle=L[1]; ctx.lineWidth=2; ctx.beginPath(); for(var j=0;j<L[0].length;j++){ var x=gx0+j/(tmax*20)*(gx1-gx0), y=gy0-L[0][j]/100*gh; if(j===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke(); });
+      var mxp=gx0+Math.min(1,s.t/tmax)*(gx1-gx0); ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.moveTo(mxp,gy0); ctx.lineTo(mxp,gy0-gh); ctx.stroke();
+      for(var tk=0;tk<=tmax;tk+=2){ var tx=gx0+tk/tmax*(gx1-gx0); txt(ctx,String(tk),tx,gy0+14,DIM,12); }
+      txt(ctx,'시간 (초)',gx1,gy0+30,DIM,12,'right'); txt(ctx,'온도 (°C)',gx0+4,gy0-gh-6,DIM,12,'left');
+      txt(ctx,'A (붉은 선)',gx0+6,gy0-gh+14,HOT,12,'left'); txt(ctx,'B (푸른 선)',gx0+6,gy0-gh+30,COLD,12,'left');
       E.tapHint(W/2, H*0.92, '접촉한 두 물체는 열을 주고받아 같은 온도가 됩니다 (화면 탭=다시)', true);
-      E.big('열평형 — 접촉하면 같은 온도로 (열은 고온→저온)', '온도가 다르면 열이 흘러 평형에 이릅니다.'); }
+      E.big('열평형 — 접촉하면 같은 온도로 (열은 고온→저온)', '온도가 다른 물체를 맞대면 열이 흘러 같은 온도가 됩니다.'); }
   },
 
   // ══════════ 2. 열팽창 — 데우면 늘어난다 (ΔL = αLΔT) ══════════
-  { id:'phys25_02',
+  { id:'phys25_02', hudOff:true,
     enter:function(E){ var self=this; this.s={dT:50};
       E.controls('<div class="ctrl"><label>온도 변화 ΔT (°C)</label><input type="range" id="dt" min="0" max="100" step="5" value="50"><output id="dto">50</output></div>');
       E.bind('#dt','input',function(e){ self.s.dT=+e.target.value; document.getElementById('dto').textContent=e.target.value; E.blip(300+self.s.dT*3,0.06); });
       E.setOn([]); },
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
-      // 두 금속(α 다름) → 바이메탈처럼 휘어짐. ΔL=αLΔT (골든룰, 시각 과장)
-      var a1=2.4e-2, a2=1.2e-2;   // 상대 팽창계수(시각용)
-      var L=W*0.42, dL1=a1*L*s.dT/100*4, dL2=a2*L*s.dT/100*4;   // 늘어난 길이
-      var bx=W*0.16, cy=H*0.40, th=14;
-      // 위 금속(많이 팽창) + 아래 금속(적게)
-      ctx.fillStyle=tcol(s.dT); ctx.fillRect(bx,cy-th,L+dL1,th);
-      ctx.fillStyle='rgba(150,180,220,0.7)'; ctx.fillRect(bx,cy,L+dL2,th);
-      ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=1.5; ctx.strokeRect(bx,cy-th,L+dL1,th); ctx.strokeRect(bx,cy,L+dL2,th);
-      // 원래 길이 기준선
-      ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(bx+L,cy-th-10); ctx.lineTo(bx+L,cy+th+10); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('원래 길이', bx+L, cy+th+24);
-      // 늘어난 끝
-      ctx.fillStyle=HOT; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('팽창 큰 금속(α 큼)', bx, cy-th-12); ctx.fillStyle=BLU; ctx.fillText('팽창 작은 금속(α 작음)', bx, cy+th+24+18);
-      arrow(E,bx+L,cy-th-4,bx+L+dL1,cy-th-4,HOT,2);
-      // 바이메탈 휨(아래쪽 그림)
-      var bcx=W*0.40, bcy=H*0.74, bend=s.dT/100*1.0;
-      ctx.strokeStyle=tcol(s.dT); ctx.lineWidth=4; ctx.beginPath(); for(var t=0;t<=1;t+=0.05){ var x=bcx-W*0.14+t*W*0.28, y=bcy - bend*60*t*t; if(t===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke();
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('바이메탈: 두 금속이 다르게 팽창 → 휘어짐 (온도조절기)', bcx, bcy+30);
-      ctx.fillStyle='#dfeefb'; ctx.font='600 15px sans-serif'; ctx.fillText('ΔL = α·L·ΔT  (ΔT='+s.dT+'°C → 늘어남 '+(dL1).toFixed(0)+'px)', W/2, H*0.55);
+      // 실제 값: 황동 α=19×10⁻⁶ /°C, 철 α=12×10⁻⁶ /°C. 1 m 막대
+      var aB=19e-6, aS=12e-6, L=1.0, dLB=aB*L*s.dT, dLS=aS*L*s.dT, MAG=100;
+      var Lpx=W*0.42, bx=W*0.10, cy=H*0.26, th=14;
+      ctx.fillStyle=tcol(s.dT); ctx.fillRect(bx,cy-th,Lpx+dLB/L*Lpx*MAG,th);
+      ctx.fillStyle='rgba(150,180,220,0.7)'; ctx.fillRect(bx,cy,Lpx+dLS/L*Lpx*MAG,th);
+      ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=1.5; ctx.strokeRect(bx,cy-th,Lpx+dLB/L*Lpx*MAG,th); ctx.strokeRect(bx,cy,Lpx+dLS/L*Lpx*MAG,th);
+      ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(bx+Lpx,cy-th-10); ctx.lineTo(bx+Lpx,cy+th+10); ctx.stroke(); ctx.setLineDash([]);
+      txt(ctx,'원래 길이 1 m',bx+Lpx,cy+th+26,DIM,12);
+      txt(ctx,'황동 막대 (α = 19×10⁻⁶ /°C):  늘어남 ΔL = '+(dLB*1000).toFixed(2)+' mm',bx,cy-th-10,HOT,13,'left');
+      txt(ctx,'철 막대 (α = 12×10⁻⁶ /°C):  늘어남 ΔL = '+(dLS*1000).toFixed(2)+' mm',bx,cy+th+46,BLU,13,'left');
+      txt(ctx,'그림은 늘어난 길이를 100배로 키워 그렸습니다 (실제로는 1 m 가 1~2 mm 늘어납니다)',bx,cy+th+66,DIM,12,'left');
+      // 바이메탈: 두께 2 mm, 길이 0.3 m, 곡률 κ = 1.5·Δα·ΔT/h (두 금속 같은 두께·같은 탄성) — 한쪽 끝 고정
+      var Lb=0.3, h=0.002, kap=1.5*(aB-aS)*s.dT/h, dm=kap*Lb*Lb/2;
+      var bcx=W*0.12, bcy=H*0.68, Lbpx=W*0.36, pxm=Lbpx/Lb, k2;
+      ctx.lineCap='round';
+      [[HOT,-4],[BLU,4]].forEach(function(P){ ctx.strokeStyle=P[0]; ctx.lineWidth=8; ctx.beginPath(); for(k2=0;k2<=20;k2++){ var xm=k2/20*Lb, x=bcx+xm*pxm, y=bcy+(kap*xm*xm/2)*pxm+P[1]; if(k2===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke(); });
+      ctx.lineCap='butt';
+      ctx.fillStyle=DIM; ctx.fillRect(bcx-10,bcy-16,10,32);
+      txt(ctx,'바이메탈 (위 황동 · 아래 철, 길이 0.3 m) — 끝이 '+(dm*1000).toFixed(1)+' mm 아래로 처집니다',bcx,bcy+Math.max(40,dm*pxm+34),TXT,13,'left');
+      txt(ctx,'ΔL = α·L·ΔT   (ΔT = '+s.dT+'°C)',W*0.62,H*0.40,TXT,15,'left');
       E.tapHint(W/2, H*0.92, '데우면 늘어나고, 금속마다 팽창 정도(α)가 다릅니다', true);
-      E.big('열팽창 ΔL = α·L·ΔT — 데우면 늘어난다', '대부분의 물질은 데우면 부풀어요.'); }
+      E.big('열팽창 ΔL = α·L·ΔT — 데우면 늘어난다', '온도가 오르면 물체가 늘어납니다.'); }
   },
 
   // ══════════ 3. 비열 — 데우기 어려운 정도 (Q = mcΔT) ══════════
   { id:'phys25_03',
-    enter:function(E){ var self=this; this.s={Q:5};
-      E.controls('<div class="ctrl"><label>가한 열 Q</label><input type="range" id="qq" min="0" max="10" step="0.5" value="5"><output id="qqo">5.0</output></div>');
+    enter:function(E){ var self=this; this.s={Q:20,m:1};
+      E.controls('<div class="ctrl"><label>가한 열 Q (kJ)</label><input type="range" id="qq" min="0" max="40" step="2.5" value="20"><output id="qqo">20.0</output>'
+        +'<label style="margin-left:14px">질량 m (kg)</label><input type="range" id="mm" min="0.5" max="2" step="0.5" value="1"><output id="mmo">1.0</output></div>');
       E.bind('#qq','input',function(e){ self.s.Q=+e.target.value; document.getElementById('qqo').textContent=(+e.target.value).toFixed(1); E.blip(360,0.06); });
+      E.bind('#mm','input',function(e){ self.s.m=+e.target.value; document.getElementById('mmo').textContent=(+e.target.value).toFixed(1); E.blip(300,0.06); });
       E.setOn([]); },
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
-      // 같은 열 Q, 같은 질량 → ΔT=Q/(mc). 물 c=4.2(큼, 천천히), 철 c=0.45(작음, 빨리) (골든룰)
-      var mats=[['물',4.2,BLU],['철',0.45,'#c98a5a']];
-      mats.forEach(function(M,i){ var dT=s.Q/(1*M[1])*10, T=20+Math.min(80,dT);   // 시작 20°C
-        var x=W*(0.26+i*0.34), beakerY=H*0.66, bw=W*0.12, bhh=H*0.34;
-        // 비커
+      // ΔT = Q/(mc). 물 c=4.18 kJ/(kg·K), 철 c=0.45 kJ/(kg·K). 시작 온도 20°C
+      var mats=[['물',4.18,BLU],['철',0.45,'#c98a5a']];
+      mats.forEach(function(M,i){ var dT=s.Q/(s.m*M[1]), T=20+dT;
+        var x=W*(0.26+i*0.34), beakerY=H*0.62, bw=W*0.12, bhh=H*0.30;
         ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2; ctx.strokeRect(x-bw/2,beakerY-bhh,bw,bhh);
-        // 채워진 물질(색=온도)
-        ctx.fillStyle=tcol(T); ctx.fillRect(x-bw/2+2,beakerY-bhh+2,bw-4,bhh-4);
-        // 온도계
-        ctx.fillStyle='#fff'; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(T.toFixed(0)+'°C', x, beakerY+20);
-        ctx.fillStyle=M[2]; ctx.font='13px sans-serif'; ctx.fillText(M[0]+' (c='+M[1]+')', x, beakerY-bhh-10);
-        // 불꽃(Q)
-        ctx.fillStyle=HOT; ctx.font='16px sans-serif'; for(var f=0;f<Math.round(s.Q/2);f++){ ctx.fillText('🔥', x-bw/2+8+f*14, beakerY+16); }
-      });
-      ctx.fillStyle='#dfeefb'; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText('같은 열 Q를 줘도 — 물(비열 큼)은 천천히, 철(비열 작음)은 빨리 데워짐', W/2, H*0.80);
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('Q = m·c·ΔT  →  ΔT = Q/(mc)  (물의 큰 비열이 바다·인체 온도를 안정시킴)', W/2, H*0.87);
-      E.tapHint(W/2, H*0.93, '같은 열에도 비열이 작은 철이 더 빨리 뜨거워집니다', true);
-      E.big('비열 — Q = m·c·ΔT (데우기 어려운 정도)', '물질마다 데우는 데 드는 열이 달라요.'); }
+        ctx.fillStyle=tcol(T,200); ctx.fillRect(x-bw/2+2,beakerY-bhh+2,bw-4,bhh-4);
+        txt(ctx,T.toFixed(0)+'°C',x,beakerY+20,'#fff',14);
+        txt(ctx,M[0]+' '+s.m.toFixed(1)+' kg (c = '+M[1]+' kJ/kg·K)',x,beakerY-bhh-10,M[2],13);
+        txt(ctx,'ΔT = Q/(m·c) = '+s.Q.toFixed(1)+'/('+s.m.toFixed(1)+'×'+M[1]+') = '+dT.toFixed(1)+' °C',x,beakerY+42,TXT,12);
+        ctx.fillStyle=HOT; ctx.font='16px sans-serif'; ctx.textAlign='left'; for(var f=0;f<Math.round(s.Q/5);f++){ ctx.fillText('🔥', x-bw/2+4+f*13, beakerY+66); } });
+      txt(ctx,'같은 열 Q를 줘도 — 물(비열 큼)은 천천히, 철(비열 작음)은 빨리 데워집니다 (처음 20°C)',W/2,H*0.86,TXT,13);
+      E.tapHint(W/2, H*0.93, '같은 열에도 비열이 작은 철이 훨씬 뜨거워집니다', true);
+      E.big('비열 — Q = m·c·ΔT (데우기 어려운 정도)', '물질마다 온도를 1도 올리는 데 드는 열이 다릅니다.'); }
   },
 
   // ══════════ 4. 잠열·상변화 — 끓는 동안 온도가 안 오른다 ══════════
-  { id:'phys25_04',
-    enter:function(E){ var self=this; this.s={Q:3};
-      E.controls('<div class="ctrl"><label>가한 열 Q (누적)</label><input type="range" id="qq" min="0" max="10" step="0.1" value="3"><output id="qqo">3.0</output></div>');
-      E.bind('#qq','input',function(e){ self.s.Q=+e.target.value; document.getElementById('qqo').textContent=(+e.target.value).toFixed(1); E.blip(300+self.s.Q*40,0.06); });
+  { id:'phys25_04', hudOff:true,
+    enter:function(E){ var self=this; this.s={Q:700};
+      E.controls('<div class="ctrl"><label>가한 열 Q (kJ, 누적)</label><input type="range" id="qq" min="0" max="3200" step="20" value="700"><output id="qqo">700</output></div>');
+      E.bind('#qq','input',function(e){ self.s.Q=+e.target.value; document.getElementById('qqo').textContent=e.target.value; E.blip(300+self.s.Q*0.05,0.06); });
       E.setOn([]); },
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
-      // 가열곡선: 얼음 데우기 → 0°C 녹는 평탄(잠열) → 물 데우기 → 100°C 끓는 평탄(잠열) → 수증기
-      // 구간 경계(누적열): 0~1.5 얼음승온, 1.5~3.5 융해평탄, 3.5~6 물승온, 6~9 기화평탄, 9~10 수증기
-      function temp(Q){ if(Q<1.5) return -20+Q/1.5*20; if(Q<3.5) return 0; if(Q<6) return (Q-3.5)/2.5*100; if(Q<9) return 100; return 100+(Q-9)/1*30; }
-      var T=temp(s.Q), phase = s.Q<1.5?'얼음':s.Q<3.5?'녹는 중(얼음+물)':s.Q<6?'물':s.Q<9?'끓는 중(물+수증기)':'수증기';
-      var gx0=W*0.12, gx1=W*0.90, gy0=H*0.74, gh=H*0.5;
+      // 얼음 1 kg, −20°C 에서 시작. 비열 얼음 2.1·물 4.18·수증기 2.0 kJ/(kg·K), 융해열 334·기화열 2260 kJ/kg
+      var cI=2.1, cW=4.18, cS=2.0, Lf=334, Lv=2260, m=1;
+      var q1=cI*m*20, q2=q1+Lf*m, q3=q2+cW*m*100, q4=q3+Lv*m, QM=3200;
+      function temp(Q){ if(Q<q1) return -20+Q/(cI*m); if(Q<q2) return 0; if(Q<q3) return (Q-q2)/(cW*m); if(Q<q4) return 100; return 100+(Q-q4)/(cS*m); }
+      var T=temp(s.Q), phase=s.Q<q1?'얼음':s.Q<q2?'녹는 중(얼음+물)':s.Q<q3?'물':s.Q<q4?'끓는 중(물+수증기)':'수증기';
+      var gx0=W*0.12, gx1=W*0.92, gy0=H*0.70, gh=H*0.50;
+      function Qx(Q){ return gx0+Q/QM*(gx1-gx0); } function Ty(t){ return gy0-(t+20)/200*gh; }
       ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(gx0,gy0); ctx.lineTo(gx1,gy0); ctx.moveTo(gx0,gy0); ctx.lineTo(gx0,gy0-gh); ctx.stroke();
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('온도(°C)', gx0+3,gy0-gh+2); ctx.textAlign='right'; ctx.fillText('가한 열 Q →', gx1, gy0+16);
-      // 0°C·100°C 기준선
-      function Ty(t){ return gy0-(t+20)/150*gh; }
-      ['0','100'].forEach(function(v){ var y=Ty(+v); ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(gx0,y); ctx.lineTo(gx1,y); ctx.stroke(); ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='right'; ctx.fillText(v+'°', gx0-2, y+3); });
-      // 가열곡선
+      txt(ctx,'온도 (°C)',gx0+4,gy0-gh-6,DIM,12,'left'); txt(ctx,'가한 열 Q (kJ) →',gx1,gy0+32,DIM,12,'right');
+      for(var qt=0;qt<=3000;qt+=500) txt(ctx,String(qt),Qx(qt),gy0+14,DIM,12);
+      [0,100].forEach(function(v){ var y=Ty(v); ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(gx0,y); ctx.lineTo(gx1,y); ctx.stroke(); txt(ctx,v+'°',gx0-4,y+4,DIM,12,'right'); });
       ctx.strokeStyle=ORA; ctx.lineWidth=2.6; ctx.beginPath();
-      for(var Q=0;Q<=10;Q+=0.05){ var x=gx0+(Q/10)*(gx1-gx0), y=Ty(temp(Q)); if(Q===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke();
-      // 평탄 구간(잠열) 강조
-      ctx.strokeStyle='rgba(122,184,255,0.6)'; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.moveTo(gx0+1.5/10*(gx1-gx0),Ty(0)); ctx.lineTo(gx0+3.5/10*(gx1-gx0),Ty(0)); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(gx0+6/10*(gx1-gx0),Ty(100)); ctx.lineTo(gx0+9/10*(gx1-gx0),Ty(100)); ctx.stroke();
-      ctx.fillStyle=BLU; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('융해 잠열', gx0+2.5/10*(gx1-gx0), Ty(0)+16); ctx.fillText('기화 잠열', gx0+7.5/10*(gx1-gx0), Ty(100)-8);
-      // 현재 점
-      var mx=gx0+(s.Q/10)*(gx1-gx0), my=Ty(T); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(mx,my,5,0,7); ctx.fill();
-      ctx.fillStyle='#dfeefb'; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText('현재: '+T.toFixed(0)+'°C — '+phase, W/2, H*0.84);
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('상변화 중에는 열을 줘도 온도가 안 오름 — 그 열(잠열)이 분자 결합을 끊는 데 쓰임', W/2, H*0.90);
-      E.tapHint(W/2, H*0.94, '0°C·100°C 평탄구간: 열을 줘도 온도가 멈춤(녹고·끓는 데 쓰임)', true);
-      E.big('잠열·상변화 — 끓는 동안 온도가 멈춘다', '얼음이 녹고 물이 끓을 땐 온도가 안 올라요.'); }
+      for(var Q=0;Q<=QM;Q+=8){ var x=Qx(Q), y=Ty(temp(Q)); if(Q===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke();
+      ctx.strokeStyle='rgba(122,184,255,0.7)'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(Qx(q1),Ty(0)); ctx.lineTo(Qx(q2),Ty(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(Qx(q3),Ty(100)); ctx.lineTo(Qx(q4),Ty(100)); ctx.stroke();
+      txt(ctx,'융해 '+Lf+' kJ',(Qx(q1)+Qx(q2))/2,Ty(0)+18,BLU,12); txt(ctx,'기화 '+Lv+' kJ',(Qx(q3)+Qx(q4))/2,Ty(100)-8,BLU,12);
+      txt(ctx,'물 데우기 '+Math.round(cW*m*100)+' kJ',(Qx(q2)+Qx(q3))/2-30,Ty(50)+6,DIM,12);
+      var mx=Qx(s.Q), my=Ty(T); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(mx,my,5,0,7); ctx.fill();
+      txt(ctx,'얼음 1 kg, −20°C 에서 출발   현재: '+T.toFixed(0)+'°C — '+phase,W/2,H*0.86,TXT,14);
+      txt(ctx,'상변화 중에는 열을 줘도 온도가 안 오릅니다 — 그 열(잠열)이 분자 결합을 끊는 데 쓰입니다',W/2,H*0.92,DIM,12);
+      E.tapHint(W/2, H*0.97, '0°C·100°C 평탄구간: 열을 줘도 온도가 멈춥니다', true);
+      E.big('잠열·상변화 — 끓는 동안 온도가 멈춘다', '얼음이 녹고 물이 끓는 동안에는 온도가 오르지 않습니다.'); }
   },
 
   // ══════════ 5. 열전달 — 전도·대류·복사 ══════════
-  { id:'phys25_05',
+  { id:'phys25_05', hudOff:true,
     enter:function(E){ var self=this; this.s={dT:60,t:0};
-      E.controls('<div class="ctrl"><label>온도차 ΔT</label><input type="range" id="dt" min="10" max="100" step="10" value="60"><output id="dto">60</output></div>');
+      E.controls('<div class="ctrl"><label>온도차 ΔT (°C)</label><input type="range" id="dt" min="10" max="100" step="10" value="60"><output id="dto">60</output></div>');
       E.bind('#dt','input',function(e){ self.s.dT=+e.target.value; document.getElementById('dto').textContent=e.target.value; E.blip(360,0.07); });
       E.setOn([]); },
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx; if(!E.frozen)s.t+=1/60;
-      var cols=W/3;
-      var x0=W*0.06; ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('전도(고체)', x0+cols*0.4, H*0.18);
+      var cols=W/3, k=50, A=0.001, L=0.5, hc=10, Ac=1.0, sig=5.67e-8, T0=300;
+      function Pcond(d){ return k*A*d/L; } function Pconv(d){ return hc*Ac*d; } function Prad(d){ var T=T0+d; return sig*Ac*(Math.pow(T,4)-Math.pow(T0,4)); }
+      var d=s.dT, x0=W*0.06;
+      txt(ctx,'전도 (고체)',x0+cols*0.4,H*0.14,DIM,13);
       var grd=ctx.createLinearGradient(x0,0,x0+cols*0.8,0); grd.addColorStop(0,'#ff6b4a'); grd.addColorStop(1,'#6ba8ff');
-      ctx.fillStyle=grd; ctx.fillRect(x0,H*0.4,cols*0.8,30);
-      ctx.font='13px sans-serif'; ctx.fillStyle='#ff6b4a'; ctx.textAlign='left'; ctx.fillText('고온', x0, H*0.4-6); ctx.fillStyle='#6ba8ff'; ctx.textAlign='right'; ctx.fillText('저온', x0+cols*0.8, H*0.4-6);
-      for(var k=0;k<6;k++){ var px=x0+10+k*(cols*0.8-20)/5, jit=Math.sin(s.t*8+k)*3*(s.dT/60); ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(px+jit,H*0.4+15,3,0,7); ctx.fill(); }
-      var x1=W*0.40; ctx.fillStyle=DIM; ctx.textAlign='center'; ctx.fillText('대류(유체)', x1+cols*0.4, H*0.18);
-      ctx.strokeStyle='rgba(255,107,74,0.3)'; ctx.lineWidth=2; ctx.strokeRect(x1,H*0.32,cols*0.8,H*0.34);
-      for(var c=0;c<4;c++){ var cy=H*0.62-((s.t*0.5*(s.dT/60)+c*0.25)%1)*H*0.28, cx=x1+cols*0.2+c*cols*0.15; ctx.fillStyle='rgba(255,140,90,0.7)'; ctx.beginPath(); ctx.arc(cx,cy,4,0,7); ctx.fill(); }
-      ctx.fillStyle='#ff6b4a'; ctx.fillRect(x1,H*0.64,cols*0.8,4);
-      var x2=W*0.74; ctx.fillStyle=DIM; ctx.fillText('복사(빛)', x2+cols*0.3, H*0.18);
-      ctx.fillStyle='#ff6b4a'; ctx.beginPath(); ctx.arc(x2+10,H*0.5,14,0,7); ctx.fill();
-      for(var w=0;w<3;w++){ var rr=((s.t*1.5*(s.dT/60)+w*0.6)%2.2); ctx.strokeStyle='rgba(255,178,122,'+(0.6-rr*0.2)+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x2+10,H*0.5,18+rr*30,-0.9,0.9); ctx.stroke(); }
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('열은 고온→저온으로: 전도(접촉)·대류(유체 이동)·복사(전자기파)', W/2, H*0.80);
-      ctx.fillStyle='#dfeefb'; ctx.font='13px sans-serif'; ctx.fillText('온도차 ΔT='+s.dT+' 클수록 전달이 빠름 (보온병은 셋 다 차단)', W/2, H*0.87);
-      E.tapHint(W/2, H*0.93, '온도차를 키우면 세 방식 모두 열전달이 빨라집니다', true);
-      E.big('열전달 — 전도·대류·복사 (모두 ΔT에 비례)', '열이 흐르는 세 가지 길.'); }
+      ctx.fillStyle=grd; ctx.fillRect(x0,H*0.34,cols*0.8,30);
+      txt(ctx,'고온',x0,H*0.34-6,'#ff6b4a',13,'left'); txt(ctx,'저온',x0+cols*0.8,H*0.34-6,'#6ba8ff',13,'right');
+      for(var kk=0;kk<6;kk++){ var px=x0+10+kk*(cols*0.8-20)/5, jit=Math.sin(s.t*8+kk)*3*(d/60); ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(px+jit,H*0.34+15,3,0,7); ctx.fill(); }
+      var x1=W*0.40; txt(ctx,'대류 (유체)',x1+cols*0.4,H*0.14,DIM,13);
+      ctx.strokeStyle='rgba(255,107,74,0.3)'; ctx.lineWidth=2; ctx.strokeRect(x1,H*0.26,cols*0.8,H*0.28);
+      for(var c=0;c<4;c++){ var cy=H*0.52-((s.t*0.5*(d/60)+c*0.25)%1)*H*0.22, cx=x1+cols*0.2+c*cols*0.15; ctx.fillStyle='rgba(255,140,90,0.7)'; ctx.beginPath(); ctx.arc(cx,cy,4,0,7); ctx.fill(); }
+      ctx.fillStyle='#ff6b4a'; ctx.fillRect(x1,H*0.54,cols*0.8,4);
+      var x2=W*0.74; txt(ctx,'복사 (빛)',x2+cols*0.3,H*0.14,DIM,13);
+      ctx.fillStyle='#ff6b4a'; ctx.beginPath(); ctx.arc(x2+10,H*0.40,14,0,7); ctx.fill();
+      for(var w=0;w<3;w++){ var rr=((s.t*1.5*(d/60)+w*0.6)%2.2); ctx.strokeStyle='rgba(255,178,122,'+(0.6-rr*0.2)+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x2+10,H*0.40,18+rr*30,-0.9,0.9); ctx.stroke(); }
+      // 실제로 흐르는 열(W) — 각 방식의 식에 ΔT 를 넣어 계산
+      txt(ctx,'P = k·A·ΔT / L',x0+cols*0.4,H*0.66,TXT,12);
+      txt(ctx,'강철 막대 k=50 W/m·K, A=10 cm², L=0.5 m',x0+cols*0.4,H*0.71,DIM,11);
+      txt(ctx,Pcond(d).toFixed(1)+' W',x0+cols*0.4,H*0.79,GRN,15);
+      txt(ctx,'P = h·A·ΔT',x1+cols*0.4,H*0.66,TXT,12);
+      txt(ctx,'공기 h=10 W/m²·K, 표면 A=1 m²',x1+cols*0.4,H*0.71,DIM,11);
+      txt(ctx,Pconv(d).toFixed(0)+' W',x1+cols*0.4,H*0.79,GRN,15);
+      txt(ctx,'P = σ·A·(T⁴ − T₀⁴)',x2+cols*0.3,H*0.66,TXT,12);
+      txt(ctx,'표면 A=1 m², 주위 T₀=300 K',x2+cols*0.3,H*0.71,DIM,11);
+      txt(ctx,Prad(d).toFixed(0)+' W',x2+cols*0.3,H*0.79,GRN,15);
+      var rc=Pcond(2*d)/Pcond(d), rv=Pconv(2*d)/Pconv(d), rr2=Prad(2*d)/Prad(d);
+      txt(ctx,'ΔT를 2배로 하면 열전달률은 — 전도 ×'+rc.toFixed(1)+', 대류 ×'+rv.toFixed(1)+', 복사 ×'+rr2.toFixed(1)+'  (복사만 온도차보다 가파르게 늘어납니다)',W/2,H*0.89,TXT,12);
+      E.tapHint(W/2, H*0.95, '온도차를 키워 세 방식의 열전달률(W)이 어떻게 변하는지 보세요', true);
+      E.big('열전달 — 전도·대류·복사', '열이 흐르는 세 가지 길입니다.'); }
   }
 
   ];
