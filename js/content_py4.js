@@ -58,8 +58,8 @@
   // ══════════ 1. 클래스 · 객체 — class Dog: __init__/메서드 ══════════
   { id:'py4_01',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*100,0.08); },
-    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
+    tap:function(E){ this.s.step=(this.s.step+1)%6; E.blip(360+this.s.step*60,0.08); },
+    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, st=s.step;
       var code=[
         {t:'class Dog:', hl:'class'},
         {t:'    def __init__(self, name, age):', hl:'__init__'},
@@ -69,19 +69,19 @@
         {t:'        return f"{self.name}: 멍멍!"', hl:'멍멍'},
         {t:'', dim:true},
         {t:'d = Dog("바둑이", 3)', hl:'Dog'},
-        {t:'d.bark()', hl:'bark'}
+        {t:'print(d.bark())', hl:'bark'}
       ];
-      var act = s.step===1 ? 7 : (s.step===2 ? 8 : null);   // 객체 생성 / bark() 호출
+      // 줄 커서: 0 설계도만 / 7 Dog(...) 호출 / 2 self.name 대입 / 3 self.age 대입 / 8 d.bark() 호출 / 5 return
+      var act=[0,7,2,3,8,5][st];
       codePanel(E, W*0.05, H*0.16, W*0.42, code, 'dog.py', act);
 
       var gx=W*0.55, gw=W*0.40;
-      // 클래스(설계도) → 객체(인스턴스) 그림
       ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('클래스 = 설계도,  객체 = 그 설계로 찍어낸 실체', gx-20, H*0.16);
 
       // 설계도 박스
       var bx=gx, by=H*0.22;
       ctx.fillStyle='rgba(108,182,232,0.08)'; ctx.strokeStyle=PYB; ctx.lineWidth=2; ctx.setLineDash([5,4]); roundRect(ctx,bx,by,gw*0.46,84,9); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=PYB; ctx.font='600 13px ui-monospace,Menlo,monospace'; ctx.fillText('class Dog', bx+12, by+22);
+      ctx.fillStyle=PYB; ctx.font='600 13px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText('class Dog', bx+12, by+22);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('속성: name, age', bx+12, by+44);
       ctx.fillText('메서드: bark()', bx+12, by+62);
 
@@ -90,33 +90,51 @@
       ctx.strokeStyle=GLD; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(bx+gw*0.46+4, ay); ctx.lineTo(bx+gw*0.46+30, ay); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(bx+gw*0.46+30,ay); ctx.lineTo(bx+gw*0.46+22,ay-5); ctx.lineTo(bx+gw*0.46+22,ay+5); ctx.closePath(); ctx.fillStyle=GLD; ctx.fill();
 
-      // 객체 상태 박스(실제 속성)
+      // 객체 상태 박스 — __init__ 이 한 줄씩 실행되는 만큼만 채워진다
       var name='바둑이', age=3;
-      objBox(ctx, bx+gw*0.46+40, by-6, gw*0.50, 'd : Dog 객체', [['name', '"'+name+'"'],['age', age]], GRN);
+      var ox=bx+gw*0.46+40, ow=gw*0.50;
+      if(st===0){
+        ctx.fillStyle='rgba(255,255,255,0.03)'; ctx.strokeStyle=DIM; ctx.lineWidth=1.5; ctx.setLineDash([4,4]); roundRect(ctx,ox,by-6,ow,84,9); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='center'; ctx.fillText('아직 객체 없음', ox+ow/2, by+40); ctx.textAlign='left';
+      } else {
+        var nmv = st>=2 ? '"'+name+'"' : '(비어 있음)';
+        var agv = st>=3 ? age : '(비어 있음)';
+        objBox(ctx, ox, by-6, ow, 'd : Dog 객체', [['name', nmv],['age', agv]], GRN);
+      }
 
-      // 실행 단계
       var oy=by+120;
-      if(s.step===0){
-        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('탭 → __init__ 호출 → bark() 결과를 봅니다.', gx, oy);
-      } else if(s.step===1){
-        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('d = Dog("바둑이", 3)  →  __init__이 self에 속성을 새김', gx, oy);
-        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('self = 그 객체 자신. self.name=name 으로 상태가 d 안에 저장됩니다.', gx, oy+22);
+      ctx.textAlign='left';
+      if(st===0){
+        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('설계도만 있고 객체는 아직 없습니다. 탭하면 객체를 만듭니다.', gx, oy);
+      } else if(st===1){
+        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.fillText('d = Dog("바둑이", 3)  →  빈 객체가 생기고 __init__ 이 불립니다', gx, oy);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('self = 지금 만들어지는 그 객체 자신. 아직 속성은 비어 있습니다.', gx, oy+22);
+      } else if(st===2){
+        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.fillText('self.name = name  →  객체에 name 을 새김', gx, oy);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('받은 "바둑이" 가 이 객체 안에 저장됩니다.', gx, oy+22);
+      } else if(st===3){
+        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.fillText('self.age = age  →  객체에 age 를 새김', gx, oy);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('__init__ 이 끝나 객체가 완성됐습니다(이후 d 로 부릅니다).', gx, oy+22);
+      } else if(st===4){
+        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.fillText('print(d.bark())  →  bark 안으로 들어갑니다', gx, oy);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('d.bark() 에서 self 는 곧 d 입니다.', gx, oy+22);
       } else {
         // 실제 계산: f"{name}: 멍멍!"
         var out=name+': 멍멍!';
-        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('d.bark()  →  self.name 을 읽어 문자열을 만듦', gx, oy);
+        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.fillText('return  →  self.name 을 읽어 문자열을 만들어 돌려줌', gx, oy);
         ctx.fillStyle='rgba(126,224,176,0.10)'; ctx.strokeStyle=GRN; ctx.lineWidth=1.6; roundRect(ctx,gx,oy+14,gw*0.9,34,7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle=GRN; ctx.font='600 16px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText('"'+out+'"', gx+14, oy+36);
+        ctx.fillStyle=GRN; ctx.font='600 16px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(out, gx+14, oy+36);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('print 가 화면에 찍은 결과입니다.', gx, oy+66);
       }
-      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (설계도 → 객체 생성 → bark() 호출)', true);
-      E.big('클래스와 객체 — 데이터와 동작을 한 덩어리로', '클래스는 ‘붕어빵 틀’, 객체는 그 틀로 찍어낸 붕어빵입니다. __init__은 객체가 태어날 때 한 번 불려 self(자기 자신)에 속성을 새기고, 메서드는 그 속성을 읽어 행동합니다. d.bark()가 "바둑이: 멍멍!"을 돌려주는 건, d 안에 저장된 name을 실제로 꺼내 썼기 때문이죠.'); }
+      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 줄 (객체 생성 → __init__ 이 속성을 채움 → bark() 호출)', true);
+      E.big('클래스와 객체 — 데이터와 동작을 한 덩어리로', '클래스는 ‘붕어빵 틀’, 객체는 그 틀로 찍어낸 붕어빵입니다.'); }
   },
 
   // ══════════ 2. 상속 — class Cat(Animal) · 오버라이드 · super() ══════════
   { id:'py4_02',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(340+this.s.step*100,0.08); },
-    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
+    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(340+this.s.step*80,0.08); },
+    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, st=s.step;
       var code=[
         {t:'class Animal:', hl:'Animal'},
         {t:'    def __init__(self, name):', hl:'__init__'},
@@ -126,9 +144,12 @@
         {t:'', dim:true},
         {t:'class Cat(Animal):', hl:'Cat(Animal)'},
         {t:'    def speak(self):       # 오버라이드', hl:'speak'},
-        {t:'        return f"{self.name}: 야옹"', hl:'야옹'}
+        {t:'        return f"{self.name}: 야옹"', hl:'야옹'},
+        {t:'c = Cat("나비")', hl:'Cat'},
+        {t:'print(c.speak())', hl:'speak'}
       ];
-      var act = s.step===1 ? 8 : null;   // 오버라이드한 speak의 return 실행
+      // 줄 커서: 6 class Cat(Animal) / 9 Cat("나비") 생성 / 10 c.speak() 호출 / 8 오버라이드 return / (super 는 예시 설명)
+      var act = [6,9,10,8,null][st];
       codePanel(E, W*0.04, H*0.15, W*0.46, code, 'animals.py', act);
 
       var gx=W*0.55, gw=W*0.40, cx=gx+gw*0.5;
@@ -155,13 +176,21 @@
 
       // 실행 단계: 실제 문자열 계산
       var oy=cyb+ch2+26;
-      if(s.step===0){
-        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('Cat은 Animal의 name을 그대로 받고, speak만 자기 식으로 바꿉니다.', gx-30, oy);
-      } else if(s.step===1){
+      ctx.textAlign='left';
+      if(st===0){
+        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('Cat은 Animal의 name을 그대로 받고, speak만 자기 식으로 바꿉니다.', gx-30, oy);
+      } else if(st===1){
+        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.fillText('c = Cat("나비")  →  Cat 에 __init__ 이 없어 부모 것이 실행됨', gx-30, oy);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('부모의 self.name = name 이 돌아 c 에 name="나비" 가 저장됩니다.', gx-30, oy+22);
+      } else if(st===2){
+        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.fillText('c.speak()  →  Cat 의 speak 를 찾아 실행', gx-30, oy);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('Cat 에 같은 이름이 있으면 부모 것보다 먼저 찾습니다.', gx-30, oy+22);
+      } else if(st===3){
         var nm='나비', out=nm+': 야옹';
-        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('c = Cat("나비"); c.speak()', gx-30, oy);
+        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.fillText('Cat 의 speak 가 돌려준 값을 print 가 찍습니다', gx-30, oy);
         ctx.fillStyle='rgba(126,224,176,0.10)'; ctx.strokeStyle=GRN; ctx.lineWidth=1.6; roundRect(ctx,gx-30,oy+12,gw*0.95,32,7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle=GRN; ctx.font='600 15px ui-monospace,Menlo,monospace'; ctx.fillText('"'+out+'"   (자식 speak가 부모 것을 덮음)', gx-18, oy+33);
+        ctx.fillStyle=GRN; ctx.font='600 15px ui-monospace,Menlo,monospace'; ctx.fillText(out, gx-18, oy+33);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('자식 speak 가 부모의 "..." 를 덮었습니다(오버라이드).', gx-30, oy+64);
       } else {
         ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('super() — 부모의 기능을 빌려 쓰기', gx-30, oy);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
@@ -179,20 +208,24 @@
   // ══════════ 3. 매직메서드 — __str__ · __len__ · __add__ (연산자 오버로딩) ══════════
   { id:'py4_03',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(320+this.s.step*90,0.08); },
-    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
+    tap:function(E){ this.s.step=(this.s.step+1)%6; E.blip(320+this.s.step*60,0.08); },
+    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, st=s.step;
       var code=[
         {t:'class Vector:', hl:'Vector'},
         {t:'    def __init__(self, x, y):', hl:'__init__'},
         {t:'        self.x, self.y = x, y', dim:false},
         {t:'    def __add__(self, o):', hl:'__add__'},
-        {t:'        return Vector(self.x+o.x,', hl:'__add__'},
-        {t:'                      self.y+o.y)', dim:false},
+        {t:'        return Vector(self.x+o.x, self.y+o.y)', hl:'Vector('},
         {t:'    def __str__(self):', hl:'__str__'},
-        {t:'        return f"Vector({self.x},{self.y})"', hl:'__str__'},
-        {t:'    def __len__(self):  return 2', hl:'__len__'}
+        {t:'        return f"Vector({self.x},{self.y})"', hl:'Vector('},
+        {t:'    def __len__(self):  return 2', hl:'__len__'},
+        {t:'v1 = Vector(1, 2)', hl:'v1'},
+        {t:'v2 = Vector(3, 4)', hl:'v2'},
+        {t:'print(v1 + v2)       # Vector(4,6)', hl:'v1 + v2'},
+        {t:'print(len(v1 + v2))  # 2', hl:'len('}
       ];
-      var act = s.step===0 ? 4 : (s.step===1 ? 7 : 8);   // __add__ return / __str__ return / __len__
+      // 줄 커서: 9 v1,v2 만들기 / 10 v1 + v2 호출 / 4 __add__ 의 return / 6 __str__ 의 return / 11 len() 호출 / 7 __len__
+      var act=[9,10,4,6,11,7][st];
       codePanel(E, W*0.04, H*0.13, W*0.47, code, 'vector.py', act);
 
       var gx=W*0.56, gw=W*0.40;
@@ -201,95 +234,116 @@
       // 실제 계산
       var a=[1,2], b=[3,4], sum=[a[0]+b[0], a[1]+b[1]];
       var oy=H*0.22;
-      if(s.step===0){
-        // __add__ : Vector(1,2) + Vector(3,4) = Vector(4,6)
-        ctx.fillStyle=GLD; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('__add__  →  +  연산자', gx-20, oy);
-        function vbox(x,y,vx,vy,col){ ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.strokeStyle=col; ctx.lineWidth=2; roundRect(ctx,x,y,108,44,8); ctx.fill(); ctx.stroke();
-          ctx.fillStyle=col; ctx.font='600 15px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.fillText('Vector('+vx+','+vy+')', x+54, y+27); }
+      function vbox(x,y,vx,vy,col){ ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.strokeStyle=col; ctx.lineWidth=2; roundRect(ctx,x,y,108,44,8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=col; ctx.font='600 15px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.fillText('Vector('+vx+','+vy+')', x+54, y+27); }
+      ctx.textAlign='left';
+      if(st===0){
+        ctx.fillStyle=GLD; ctx.font='600 14px sans-serif'; ctx.fillText('v1, v2 — Vector 객체 두 개', gx-20, oy);
+        vbox(gx-20, oy+24, a[0],a[1], PYB);
+        vbox(gx-20+108+30, oy+24, b[0],b[1], PYB);
+        ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('x 와 y 두 값을 가진 벡터(화살표 하나)입니다.', gx-20, oy+96);
+      } else if(st===1 || st===2){
+        // __add__ : v1 + v2 → v1.__add__(v2) → Vector(4,6)
+        ctx.fillStyle=GLD; ctx.font='600 14px sans-serif'; ctx.fillText('__add__  →  +  연산자', gx-20, oy);
         var ry=oy+24;
         vbox(gx-20, ry, a[0],a[1], PYB);
         ctx.fillStyle=PYL; ctx.font='600 22px sans-serif'; ctx.textAlign='center'; ctx.fillText('+', gx-20+108+18, ry+30);
         vbox(gx-20+108+38, ry, b[0],b[1], PYB);
         ctx.fillStyle=GLD; ctx.font='600 22px sans-serif'; ctx.fillText('=', gx-20+108+38+108+18, ry+30);
-        vbox(gx-20+108+38+108+38, ry, sum[0],sum[1], GRN);
-        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
+        if(st===2) vbox(gx-20+108+38+108+38, ry, sum[0],sum[1], GRN);
+        else { ctx.fillStyle=DIM; ctx.font='600 20px sans-serif'; ctx.fillText('?', gx-20+108+38+108+38+54, ry+30); }
+        ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
         ctx.fillText('v1 + v2 → 파이썬이 v1.__add__(v2)를 대신 호출', gx-20, ry+74);
-        ctx.fillStyle=GRN; ctx.font='600 13.5px ui-monospace,Menlo,monospace';
-        ctx.fillText('(1+3, 2+4) = (4, 6)', gx-20, ry+98);
-      } else if(s.step===1){
-        // __str__ : print(v) → "Vector(1,2)"
-        ctx.fillStyle=GLD; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('__str__  →  print() / str()', gx-20, oy);
-        ctx.fillStyle='#cfe6e8'; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.fillText('print(Vector(4, 6))', gx-20, oy+34);
+        if(st===2){ ctx.fillStyle=GRN; ctx.font='600 13.5px ui-monospace,Menlo,monospace'; ctx.fillText('(1+3, 2+4) = ('+sum[0]+', '+sum[1]+')  →  Vector('+sum[0]+','+sum[1]+')', gx-20, ry+98); }
+      } else if(st===3){
+        // __str__ : print(v1+v2) → "Vector(4,6)"
+        ctx.fillStyle=GLD; ctx.font='600 14px sans-serif'; ctx.fillText('__str__  →  print() 가 객체를 글자로 바꿀 때', gx-20, oy);
+        ctx.fillStyle='#cfe6e8'; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.fillText('print(v1 + v2)', gx-20, oy+34);
         ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(gx-20, oy+48); ctx.lineTo(gx-20+gw*0.7, oy+48); ctx.stroke();
         ctx.fillStyle='rgba(126,224,176,0.10)'; ctx.strokeStyle=GRN; ctx.lineWidth=1.6; roundRect(ctx,gx-20,oy+58,gw*0.7,34,7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle=GRN; ctx.font='600 16px ui-monospace,Menlo,monospace'; ctx.fillText('Vector(4,6)', gx-6, oy+80);
+        ctx.fillStyle=GRN; ctx.font='600 16px ui-monospace,Menlo,monospace'; ctx.fillText('Vector('+sum[0]+','+sum[1]+')', gx-6, oy+80);
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('__str__이 없으면 <__main__.Vector object at 0x...> 가 찍힙니다.', gx-20, oy+114);
+      } else if(st===4){
+        ctx.fillStyle=GLD; ctx.font='600 14px sans-serif'; ctx.fillText('len(v1 + v2)  →  파이썬이 __len__() 을 부릅니다', gx-20, oy);
+        ctx.fillStyle='#cfe6e8'; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.fillText('len(Vector('+sum[0]+', '+sum[1]+'))', gx-20, oy+34);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('len() 이 무엇을 세는지는 클래스를 만든 사람이 정합니다.', gx-20, oy+62);
       } else {
-        // __len__ : len(v) → 2
-        ctx.fillStyle=GLD; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('__len__  →  len()', gx-20, oy);
-        ctx.fillStyle='#cfe6e8'; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.fillText('len(Vector(4, 6))', gx-20, oy+34);
+        // __len__ : len(v) → 2  (벡터가 가진 값 x, y 의 개수)
+        var comps=['x','y'];
+        ctx.fillStyle=GLD; ctx.font='600 14px sans-serif'; ctx.fillText('__len__  →  len()', gx-20, oy);
+        ctx.fillStyle='#cfe6e8'; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.fillText('len(Vector('+sum[0]+', '+sum[1]+'))', gx-20, oy+34);
         ctx.fillStyle='rgba(126,224,176,0.10)'; ctx.strokeStyle=GRN; ctx.lineWidth=1.6; roundRect(ctx,gx-20,oy+48,90,34,7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle=GRN; ctx.font='600 18px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.fillText('2', gx-20+45, oy+71);
+        ctx.fillStyle=GRN; ctx.font='600 18px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.fillText(''+comps.length, gx-20+45, oy+71);
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('len, +, ==, [], print … 파이썬의 모든 문법은 사실', gx-20, oy+108);
-        ctx.fillText('숨은 매직메서드 호출입니다. 내 객체도 똑같이 행동하게 만들 수 있죠.', gx-20, oy+128);
+        ctx.fillText('여기서는 벡터가 가진 값의 개수(x, y 두 개)를 돌려주도록', gx-20, oy+104);
+        ctx.fillText('정했습니다. len, +, ==, print … 파이썬의 문법은 사실', gx-20, oy+124);
+        ctx.fillText('숨은 매직메서드 호출이라 내 객체도 똑같이 행동합니다.', gx-20, oy+144);
       }
-      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (__add__ → __str__ → __len__)', true);
-      E.big('매직메서드 — 객체에 파이썬 문법을 입히기', '__로 둘러싸인 ‘던더(dunder)’ 메서드는 파이썬이 몰래 부르는 약속입니다. __add__를 정의하면 + 가, __len__을 정의하면 len()이, __str__을 정의하면 print()가 내 객체에서도 동작하죠. 그래서 Vector(1,2)+Vector(3,4)가 진짜로 Vector(4,6)을 만들어 냅니다 — 내장 타입처럼 자연스럽게.'); }
+      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 줄 (v1·v2 → + → __add__ → print → len → __len__)', true);
+      E.big('매직메서드 — 객체에 파이썬 문법을 입히기', '__로 둘러싸인 ‘던더(dunder)’ 메서드는 파이썬이 몰래 부르는 약속입니다.'); }
   },
 
   // ══════════ 4. 모듈 · import — 표준 라이브러리 (math/random/datetime) ══════════
   { id:'py4_04',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(340+this.s.step*90,0.08); },
-    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
+    tap:function(E){ this.s.step=(this.s.step+1)%10; E.blip(340+this.s.step*40,0.08); },
+    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, st=s.step;
       var code=[
-        {t:'import math', hl:'math'},
-        {t:'from random import randint', hl:'randint'},
+        {t:'import math               # 방식 1: 상자째', hl:'math'},
+        {t:'from math import sqrt     # 방식 2: 함수만', hl:'sqrt'},
+        {t:'import math as m          # 방식 3: 별명', hl:'as m'},
         {t:'', dim:true},
-        {t:'math.sqrt(2)      # 1.4142...', hl:'sqrt'},
-        {t:'math.pi           # 3.14159...', hl:'pi'},
-        {t:'math.factorial(5) # 120', hl:'factorial'},
-        {t:'', dim:true},
-        {t:'import datetime as dt', hl:'datetime'},
-        {t:'dt.date(2026, 6, 30)', hl:'date'}
+        {t:'print(math.sqrt(2))       # 방식 1', hl:'sqrt'},
+        {t:'print(sqrt(2))            # 방식 2', hl:'sqrt'},
+        {t:'print(m.sqrt(2))          # 방식 3', hl:'sqrt'},
+        {t:'print(math.pi)', hl:'pi'},
+        {t:'print(math.e)', hl:'e'},
+        {t:'print(math.factorial(5))', hl:'factorial'},
+        {t:'print(math.gcd(48, 36))', hl:'gcd'},
+        {t:'print(math.log(math.e))', hl:'log'}
       ];
-      var act = s.step===1 ? 3 : null;   // math 모듈 실제 결과값(math.sqrt 등)
+      // 줄 커서: 0 import 방식 보기 / 4~9 결과 한 줄씩 / 지도는 줄 없음
+      var act = st===0 ? 0 : (st<=8 ? 3+st : null);
       codePanel(E, W*0.04, H*0.14, W*0.46, code, 'using_modules.py', act);
+      // 파이썬이 print 로 찍는 모양(실수는 1.0 처럼 소수점 포함, 정수는 그대로)
+      function pyFloat(v){ return (v%1===0)? v.toFixed(1) : ''+v; }
 
       var gx=W*0.55, gw=W*0.40;
       ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('모듈 = 이미 만들어진 도구상자, import로 꺼내 쓰기', gx-30, H*0.14);
 
       var oy=H*0.22;
-      if(s.step===0){
+      if(st===0){
         // import 형태 비교
-        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('두 가지 import 방식', gx-30, oy);
+        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('세 가지 import 방식', gx-30, oy);
         var forms=[
           ['import math', 'math.sqrt(2)', '상자째 가져옴 — math. 붙여 호출', PYB],
-          ['from math import sqrt', 'sqrt(2)', '필요한 함수만 꺼냄 — 바로 호출', GRN],
-          ['import numpy as np', 'np.array(...)', 'as 로 별명 — 긴 이름 줄이기', PNK]
+          ['from math import sqrt', 'sqrt(2)', '필요한 함수만 — 바로 호출', GRN],
+          ['import math as m', 'm.sqrt(2)', 'as 로 별명 — 긴 이름 줄이기', PNK]
         ];
         for(var i=0;i<forms.length;i++){ var y=oy+18+i*52, f=forms[i];
           ctx.fillStyle='rgba(255,255,255,0.04)'; ctx.strokeStyle=f[3]; ctx.lineWidth=1.4; roundRect(ctx,gx-30,y,gw*0.95,44,7); ctx.fill(); ctx.stroke();
           ctx.fillStyle=f[3]; ctx.font='600 12.5px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(f[0], gx-18, y+18);
           ctx.fillStyle='#cfe6e8'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillText('→ '+f[1], gx-18, y+36);
-          ctx.fillStyle=DIM; ctx.font='13.5px sans-serif'; ctx.textAlign='right'; ctx.fillText(f[2], gx-30+gw*0.95-12, y+27); }
-      } else if(s.step===1){
-        // 실제 계산값
-        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('math 모듈 — 실제 결과값', gx-30, oy);
+          ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='right'; ctx.fillText(f[2], gx-30+gw*0.95-12, y+27); }
+      } else if(st<=8){
+        // math 모듈 실제 계산값 — 커서가 지나간 줄만 표에 나타남
+        ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('print 가 찍는 결과', gx-30, oy);
         var rows=[
-          ['math.sqrt(2)', Math.sqrt(2).toFixed(6)],
-          ['math.pi', Math.PI.toFixed(6)],
-          ['math.e', Math.E.toFixed(6)],
-          ['math.factorial(5)', (function(){var p=1;for(var k=2;k<=5;k++)p*=k;return p;})()],
-          ['math.gcd(48, 36)', (function(){var a=48,b=36;while(b){var t=b;b=a%b;a=t;}return a;})()],
-          ['math.log(math.e)', Math.log(Math.E).toFixed(4)]
+          ['math.sqrt(2)', pyFloat(Math.sqrt(2))],
+          ['sqrt(2)', pyFloat(Math.sqrt(2))],
+          ['m.sqrt(2)', pyFloat(Math.sqrt(2))],
+          ['math.pi', pyFloat(Math.PI)],
+          ['math.e', pyFloat(Math.E)],
+          ['math.factorial(5)', (function(){var p=1;for(var k=2;k<=5;k++)p*=k;return ''+p;})()],
+          ['math.gcd(48, 36)', (function(){var a=48,b=36;while(b){var t=b;b=a%b;a=t;}return ''+a;})()],
+          ['math.log(math.e)', pyFloat(Math.log(Math.E))]
         ];
-        for(var i=0;i<rows.length;i++){ var y=oy+14+i*30;
-          ctx.fillStyle='#cfe6e8'; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(rows[i][0], gx-30, y+16);
-          ctx.fillStyle=GLD; ctx.font='600 22px sans-serif'; ctx.textAlign='center'; ctx.fillText('→', gx-30+gw*0.52, y+18);
-          ctx.fillStyle=GRN; ctx.font='600 14px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(''+rows[i][1], gx-30+gw*0.60, y+16); }
-        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('√2 = 1.414213… 무리수도 정확히. 전부 C로 짜여 빠릅니다.', gx-30, oy+14+rows.length*30+14);
+        for(var i=0;i<st && i<rows.length;i++){ var y=oy+10+i*26, hot=(i===st-1);
+          ctx.fillStyle=hot?PYL:'#cfe6e8'; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(rows[i][0], gx-30, y+16);
+          ctx.fillStyle=GLD; ctx.font='600 18px sans-serif'; ctx.textAlign='center'; ctx.fillText('→', gx-30+gw*0.50, y+17);
+          ctx.fillStyle=hot?GRN:'#9fcdb6'; ctx.font='600 14px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(rows[i][1], gx-30+gw*0.57, y+16); }
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
+        ctx.fillText('무리수 √2 는 끝이 없어, 컴퓨터는 약 16자리까지만 담습니다.', gx-30, oy+10+8*26+8);
       } else {
         // 표준 라이브러리 지도
         ctx.fillStyle=GLD; ctx.font='600 13.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('“배터리 포함” — 파이썬 표준 라이브러리', gx-30, oy);
@@ -307,27 +361,30 @@
           ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText(libs[i][1], x+10, y+31); }
         ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('설치 없이 import만 하면 바로 쓰는 수백 개의 모듈이 기본 내장.', gx-30, oy+16+3*46+12);
       }
-      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (import 방식 → math 실제값 → 표준 라이브러리)', true);
-      E.big('모듈과 import — 남이 만든 도구 빌려 쓰기', '모듈은 함수·클래스를 모아 둔 .py 파일입니다. import 한 줄이면 수학(math)·난수(random)·날짜(datetime) 같은 도구상자가 통째로 열리죠. math.sqrt(2)가 1.414213…을 정확히 내는 건, 잘 검증된 코드를 그대로 쓰기 때문입니다 — 바퀴를 다시 발명하지 마세요. 파이썬은 “배터리 포함”, 수백 개 모듈이 기본 내장입니다.'); }
+      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (import 방식 → 결과를 한 줄씩 → 표준 라이브러리)', true);
+      E.big('모듈과 import — 남이 만든 도구 빌려 쓰기', '모듈은 함수·클래스를 모아 둔 .py 파일입니다.'); }
   },
 
   // ══════════ 5. 패키지 · 가상환경 — pip install · import 경로 · AI 라이브러리로의 다리 ══════════
   { id:'py4_05',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*80,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(360+this.s.step*60,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var code=[
-        {t:'$ python -m venv .venv', hl:'venv'},
-        {t:'$ source .venv/bin/activate', hl:'activate'},
-        {t:'$ pip install numpy pandas', hl:'pip install'},
-        {t:'', dim:true},
-        {t:'# mypkg/__init__.py 가 패키지 표시', hl:'__init__.py'},
-        {t:'from mypkg.utils import clean', hl:'mypkg.utils'},
-        {t:'', dim:true},
-        {t:'import torch        # 설치된 AI 라이브러리', hl:'torch'}
+      // 터미널 명령(파이썬 코드가 아님)과 파이썬 파일의 코드를 두 패널로 나눈다
+      var term=[
+        {t:'python -m venv .venv          # 가상환경 만들기', hl:'venv'},
+        {t:'source .venv/bin/activate     # 켜기', hl:'activate'},
+        {t:'pip install numpy pandas torch', hl:'pip install'}
       ];
-      var act = s.step===0 ? 5 : (s.step===1 ? 2 : 7);   // 패키지 import / pip install / AI 라이브러리 import
-      codePanel(E, W*0.04, H*0.14, W*0.46, code, 'setup.sh', act);
+      var pyf=[
+        {t:'# 예시: mypkg 폴더가 있어야 동작합니다', dim:true},
+        {t:'from mypkg.utils import clean', hl:'mypkg.utils'},
+        {t:'import torch                   # 설치한 AI 라이브러리', hl:'torch'}
+      ];
+      // 줄 커서: 패키지 구조(파이썬 파일 1) / venv·activate·pip(터미널 0·1·2) / AI 라이브러리(파이썬 파일 1)
+      var actT = [null,0,1,2,null][s.step], actP = [1,null,null,null,2][s.step];
+      var bot1=codePanel(E, W*0.04, H*0.14, W*0.46, term, '터미널에 한 줄씩 입력', actT);
+      codePanel(E, W*0.04, bot1+14, W*0.46, pyf, 'main.py — 파이썬 파일', actP);
 
       var gx=W*0.55, gw=W*0.40;
       var oy=H*0.16;
@@ -347,7 +404,7 @@
           ctx.fillStyle=tree[i][2]; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
           ctx.fillText(tree[i][0], gx-30+tree[i][1]*22, y); }
         ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('점(.)으로 폴더를 타고 들어갑니다: mypkg.data.loader', gx-30, oy+30+tree.length*26+6);
-      } else if(s.step===1){
+      } else if(s.step>=1 && s.step<=3){
         // pip / venv 개념도
         ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('가상환경 — 프로젝트마다 격리된 도구상자', gx-30, oy);
         // PyPI → pip → venv
@@ -356,8 +413,10 @@
           ctx.fillStyle=DIM; ctx.font='13.5px sans-serif'; ctx.fillText(d, x+12, y+37); }
         pillBox(gx-30, oy+22, gw*0.95, 'PyPI (전 세계 패키지 저장소)', '50만+ 패키지 — numpy, pandas, torch …', PNK);
         ctx.fillStyle=GLD; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText('↓  pip install', gx-30+gw*0.475, oy+86);
-        pillBox(gx-30, oy+96, gw*0.95, '.venv (이 프로젝트 전용 환경)', 'numpy 2.0 · pandas 2.2 — 버전 충돌 없음', GRN);
+        pillBox(gx-30, oy+96, gw*0.95, '.venv (이 프로젝트 전용 환경)', 'numpy · pandas · torch — 다른 프로젝트와 안 섞임', GRN);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('프로젝트 A는 torch 1.x, B는 2.x — venv로 서로 안 섞이게.', gx-30, oy+96+62);
+        ctx.fillStyle=GLD; ctx.font='12.5px sans-serif';
+        ctx.fillText([null,'venv 가 이 프로젝트 전용 .venv 폴더를 만듭니다.','activate 로 그 환경을 켭니다(윈도우: .venv\\Scripts\\activate).','pip install 이 PyPI 에서 내려받아 .venv 에 넣습니다.'][s.step], gx-30, oy+96+84);
       } else {
         // AI 라이브러리로의 다리
         ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('여기서 AI 라이브러리로 가는 다리', gx-30, oy);
@@ -365,7 +424,7 @@
           ['numpy', '수치계산의 토대', PYB],
           ['pandas', '표 데이터 분석', GRN],
           ['scikit-learn', '전통 머신러닝', GLD],
-          ['pytorch', '딥러닝·신경망', PNK]
+          ['torch', '딥러닝(PyTorch)', PNK]
         ];
         for(var i=0;i<libs.length;i++){ var y=oy+24+i*44;
           ctx.fillStyle='rgba(255,255,255,0.04)'; ctx.strokeStyle=libs[i][2]; ctx.lineWidth=1.6; roundRect(ctx,gx-30,y,gw*0.95,36,7); ctx.fill(); ctx.stroke();

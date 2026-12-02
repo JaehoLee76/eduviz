@@ -99,7 +99,7 @@
           if(ctx.roundRect){ctx.beginPath();ctx.roundRect(bx-70,by-30,140,56,12);ctx.fill();ctx.stroke();}
           ctx.fillStyle=libs[i][2]; ctx.font='600 15px sans-serif'; ctx.textAlign='center'; ctx.fillText(libs[i][0], bx, by-4);
           ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText(libs[i][1], bx, by+16); }
-        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('필요한 거의 모든 도구가 import 한 줄이면 손에 들어옵니다.', W*0.5, H*0.74);
+        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('필요한 거의 모든 도구를 한 줄(import)로 불러와 쓸 수 있습니다.', W*0.5, H*0.74);
       } else {
         ctx.fillStyle='#f0eee1'; ctx.font='600 17px sans-serif'; ctx.fillText('그래서 AI의 공용어가 되었습니다', W*0.5, H*0.13);
         ctx.font='15px sans-serif'; ctx.fillStyle='#d8d5c6';

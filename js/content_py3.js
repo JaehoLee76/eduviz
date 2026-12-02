@@ -53,9 +53,10 @@
 
   // ══════════ 1. if / elif / else — 들여쓰기 블록 · 분기 판정(점수→등급) ══════════
   { id:'py3_01',
-    enter:function(E){ var self=this; this.s={score:78};
+    enter:function(E){ var self=this; this.s={score:78,k:-1};
       E.controls('<div class="ctrl"><label>점수 score</label><input type="range" id="sc" min="0" max="100" step="1" value="78"><output id="sco">78</output></div>');
-      E.bind('#sc','input',function(e){ self.s.score=+e.target.value; document.getElementById('sco').textContent=e.target.value; E.blip(360,0.05); }); E.setOn([]); },
+      E.bind('#sc','input',function(e){ self.s.score=+e.target.value; self.s.k=-1; document.getElementById('sco').textContent=e.target.value; E.blip(360,0.05); }); E.setOn([]); },
+    tap:function(E){ var s=this.s; s.k=(s.k<0 || s.k>=s.len-1) ? 0 : s.k+1; E.blip(340+s.k*30,0.07); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, sc=s.score;
       // 실제 판정 — 화면 등급은 JS가 계산
       var grade, gi;
@@ -73,9 +74,12 @@
         {t:'grade = "F"   # 어느 분기도 아니면', ind:1},
         {t:'print(grade)', ind:0}
       ];
-      // 실행 줄 = 채택된 분기의 대입줄
-      var act=[2,4,6,8][gi];
-      codePanel(E, W*0.04, H*0.16, W*0.46, code, 'grade.py', act);
+      // 실행 순서(줄 번호): 위에서부터 조건을 검사해 내려가다 처음 참인 분기의 대입줄에서 멈추고 print 로
+      var path=[0,1]; if(gi===0) path.push(2); else { path.push(3); if(gi===1) path.push(4); else { path.push(5); if(gi===2) path.push(6); else path.push(7,8); } }
+      path.push(9); s.len=path.length;
+      var k=(s.k<0 || s.k>=path.length) ? path.length-1 : s.k;   // 슬라이더를 만지면 끝까지 본 상태, 탭하면 한 줄씩
+      var cur=path[k];
+      codePanel(E, W*0.04, H*0.16, W*0.46, code, 'grade.py', cur);
 
       // 우측: 어느 조건이 참인지 사다리로 판정 표시
       var gx=W*0.56, gy=H*0.18, gw=W*0.40;
@@ -86,35 +90,48 @@
         {label:'else (그 외)', test:true, g:'F', c:RED} ];
       var rh=44, ry=gy+18;
       for(var i=0;i<conds.length;i++){
-        var c=conds[i], taken=(i===gi), skipped=(i<gi), y=ry+i*(rh+8);
-        ctx.globalAlpha = taken?1 : (skipped?0.42:0.7);
-        chip(ctx, gx, y, gw, rh, null, taken?'rgba(255,211,67,0.12)':'rgba(255,255,255,0.04)', taken?PYL:c, null);
+        var c=conds[i], y=ry+i*(rh+8), finished=(k===path.length-1);
+        var condLine=[1,3,5,7][i], assignLine=[2,4,6,8][i];
+        var reached = path.indexOf(condLine)>=0 && path.indexOf(condLine)<=k;      // 이 조건 줄까지 실행이 왔는가
+        var assigned = path.indexOf(assignLine)>=0 && path.indexOf(assignLine)<=k; // 대입 줄까지 왔는가
+        var taken = assigned;
+        ctx.globalAlpha = taken?1 : (reached?0.9:0.4);
+        chip(ctx, gx, y, gw, rh, null, taken?'rgba(255,211,67,0.12)':(reached&&cur===condLine?'rgba(255,211,67,0.07)':'rgba(255,255,255,0.04)'), (taken||(reached&&cur===condLine))?PYL:c, null);
         ctx.fillStyle=c; ctx.font='600 14px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(c.label, gx+12, y+rh/2+5);
-        // 판정 결과
-        var verdict = taken?'✓ 채택 → grade="'+c.g+'"' : (skipped?'✗ 거짓(통과)':'(검사 안 함)');
-        ctx.fillStyle = taken?GRN : (skipped?DIM:DIM); ctx.font='12.5px sans-serif'; ctx.textAlign='right'; ctx.fillText(verdict, gx+gw-12, y+rh/2+5);
+        // 판정 결과 — 커서가 그 조건 줄에 닿았을 때부터 보임
+        var verdict='', vcol=DIM;
+        if(assigned){ verdict='✓ 채택 → grade="'+c.g+'"'; vcol=GRN; }
+        else if(reached && i<gi){ verdict='✗ 거짓 → 다음 조건으로'; }
+        else if(reached && i===gi){ verdict=(i===3)?'앞이 모두 거짓 → 실행':'✓ 참 → 아래 줄 실행'; vcol=GLD; }
+        else if(finished && i>gi){ verdict='(검사 안 함)'; }
+        ctx.fillStyle=vcol; ctx.font='12.5px sans-serif'; ctx.textAlign='right'; ctx.fillText(verdict, gx+gw-12, y+rh/2+5);
         ctx.globalAlpha=1;
       }
-      // 결과 배지
+      // 결과 배지 — print 줄에 닿은 뒤에만
       ctx.fillStyle=PYL; ctx.font='600 17px sans-serif'; ctx.textAlign='left'; ctx.fillText('출력', gx, ry+4*(rh+8)+24);
-      chip(ctx, gx+44, ry+4*(rh+8)+4, 64, 30, grade, 'rgba(126,224,176,0.12)', GRN, GRN, 18);
-      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('score='+sc+' → '+grade, gx+118, ry+4*(rh+8)+24);
-      E.tapHint(W/2, H*0.95, '슬라이더로 점수를 바꿔 어느 분기를 타는지 보세요', true);
+      if(cur===9){
+        chip(ctx, gx+44, ry+4*(rh+8)+4, 64, 30, grade, 'rgba(126,224,176,0.12)', GRN, GRN, 18);
+        ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('score='+sc+' → '+grade, gx+118, ry+4*(rh+8)+24);
+      } else { ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('(print 줄에 닿으면 나타납니다)', gx+44, ry+4*(rh+8)+24); }
+      E.tapHint(W/2, H*0.95, '슬라이더로 점수 선택 · 화면 탭 = 조건을 한 줄씩 검사하며 내려가기', true);
       E.big('if · elif · else — 들여쓰기로 잡는 분기', '파이썬은 중괄호가 없습니다 — 조건문 다음 줄을 <b>들여쓰기</b>한 만큼이 그 블록이죠. 콜론(:)으로 “여기부터 블록” 신호를 주고, 같은 깊이로 줄 맞춘 문장들이 함께 묶입니다. 여러 조건은 <b>위에서부터</b> 검사해 <b>처음 참인 하나</b>만 실행하고 나머지는 건너뜁니다.'); }
   },
 
   // ══════════ 2. for — range·리스트 순회 · 누적합(실계산) ══════════
   { id:'py3_02',
     enter:function(E){ this.s={k:0, n:5, auto:false}; E.setOn([]); },
-    tap:function(E){ var s=this.s; s.k=(s.k+1)%(s.n+1); E.blip(340+s.k*40,0.07); },
+    tap:function(E){ var s=this.s; s.k=(s.k+1)%(2*s.n+2); E.blip(340+s.k*25,0.07); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var arr=[3,1,4,1,5];   // 순회 대상(고정)
-      var done=s.k;          // 지금까지 처리한 원소 수(0..n)
+      // 단계 k: 0 total=0 / 홀수 k=1+2j → for 가 i=j 를 꺼냄(줄 2) / 짝수 k=2+2j → total += nums[j](줄 3) / 마지막 → print(줄 4)
+      var k=s.k, last=(k===2*s.n+1), j=(k%2===1)?(k-1)/2:(k/2-1);
+      var done = k===0 ? 0 : (last ? s.n : ((k%2===1)? j : j+1));   // 지금까지 더한 원소 수
+      var phaseCur = (k===0||last) ? null : j;
       // 누적합 실계산
       var total=0; for(var i=0;i<done;i++) total+=arr[i];
-      var cur = done<s.n ? done : null;   // 지금 가리키는 인덱스(끝나면 null)
+      var cur = phaseCur;   // 지금 가리키는 인덱스(처음·끝에서는 null)
       // 코드: 0 nums, 1 total=0, 2 for, 3 total+=, 4 print
-      var act = done===0 ? 1 : (done<s.n ? 3 : 4);
+      var act = k===0 ? 1 : (last ? 4 : ((k%2===1)? 2 : 3));
       var code=[
         {t:'nums = [3, 1, 4, 1, 5]', ind:0},
         {t:'total = 0', ind:0},
@@ -126,7 +143,7 @@
 
       // 우측: 리스트 셀 — 현재 가리키는 칸 강조, 처리 끝난 칸은 채움
       var gx=W*0.56, gy=H*0.20, cw=Math.min(52,W*0.05), ch=42, gap=8;
-      ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('루프가 한 칸씩 이동하며 더해 나갑니다', gx, gy-12);
+      ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('루프가 한 칸씩 이동하며 더해 나갑니다', gx, gy-28);
       for(i=0;i<arr.length;i++){
         var x=gx+i*(cw+gap), processed=(i<done), isCur=(i===cur);
         var fill = isCur?'rgba(255,211,67,0.20)' : (processed?'rgba(126,224,176,0.12)':'rgba(255,255,255,0.04)');
@@ -141,9 +158,9 @@
       // 더해진 항 표시
       var terms=[]; for(i=0;i<done;i++) terms.push(arr[i]);
       ctx.fillStyle=DIM; ctx.font='13px ui-monospace,monospace'; ctx.fillText(done? '= '+terms.join(' + ') : '아직 0 (시작 전)', gx, by+24);
-      if(done===s.n){ chip(ctx, gx, by+38, 150, 32, 'print → '+total, 'rgba(126,224,176,0.12)', GRN, GRN, 14);
-        ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('✓ 순회 완료 (3+1+4+1+5=14)', gx+165, by+58); }
-      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 반복 (i가 한 칸 이동·누적)', true);
+      if(last){ chip(ctx, gx, by+38, 150, 32, 'print → '+total, 'rgba(126,224,176,0.12)', GRN, GRN, 14);
+        ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('✓ 순회 완료 ('+arr.join('+')+'='+total+')', gx+165, by+58); }
+      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 줄 (for 가 i 를 꺼냄 → total 에 더함)', true);
       E.big('for 반복 — 컬렉션을 하나씩 훑기', '파이썬의 for는 ‘몇 번 돌까’보다 ‘무엇을 차례로 꺼낼까’에 가깝습니다 — 리스트·문자열·range가 내놓는 값을 하나씩 받아 같은 일을 반복하죠. 여기선 <b>range</b>로 인덱스를 만들어 원소를 더하지만, 보통은 <code>for x in nums:</code>처럼 값 자체를 바로 받습니다. 들여쓴 한 줄이 루프 몸통입니다.'); }
   },
 
@@ -162,10 +179,19 @@
         trace.push(ev);
         if(n>40) break; // 안전장치
       }
-      this.s.trace=trace; E.setOn([]); },
-    tap:function(E){ var s=this.s; s.k=(s.k+1)%(s.trace.length+1); E.blip(330+s.k*30,0.07); },
+      // 프레임 = 줄 커서가 실제 실행 순서대로 거치는 줄(n += 1 → if n % 2 → continue 또는 total += n → if total > 30 → break)
+      var fr=[{line:0,shown:0,fin:false},{line:1,shown:0,fin:false}];
+      for(var r=0;r<trace.length;r++){ var ev2=trace[r];
+        fr.push({line:2,shown:r,fin:false},{line:3,shown:r,fin:false});
+        if(ev2.skip) fr.push({line:4,shown:r+1,fin:false});
+        else if(ev2.brk) fr.push({line:5,shown:r,fin:false},{line:6,shown:r,fin:false},{line:7,shown:r+1,fin:false});
+        else fr.push({line:5,shown:r+1,fin:false},{line:6,shown:r+1,fin:false});
+      }
+      fr.push({line:8,shown:trace.length,fin:true});
+      this.s.trace=trace; this.s.frames=fr; E.setOn([]); },
+    tap:function(E){ var s=this.s; s.k=(s.k+1)%s.frames.length; E.blip(330+(s.k%12)*30,0.07); },   // 한 번 탭 = 코드 한 줄 실행
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, tr=s.trace;
-      var shown=s.k;                       // 보여 줄 바퀴 수
+      var fp=s.frames[s.k], shown=fp.shown, finished=fp.fin;   // 보여 줄 바퀴 수 · break 로 빠져나와 print 까지 간 상태
       var last = shown>0 ? tr[shown-1] : null;
       var total = last ? last.after : 0;
       var code=[
@@ -180,14 +206,14 @@
         {t:'print(n, total)', ind:0}
       ];
       // act 매핑(continue는 4번줄, total+= 5번줄, break 7번줄, print 8번줄)
-      var actLine = shown===tr.length ? 8 : (last? (last.brk?7 : (last.skip?4:5)) : 1);
+      var actLine = fp.line;
       codePanel(E, W*0.03, H*0.14, W*0.47, code, 'while_break.py', actLine);
 
       // 우측: 반복 트레이스 테이블
       var gx=W*0.55, gy=H*0.16, gw=W*0.42;
       ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('한 바퀴씩 — continue는 건너뛰고, break는 탈출', gx, gy);
       var cols=[ {t:'n', w:40}, {t:'동작', w:gw*0.34}, {t:'total', w:gw*0.28} ];
-      var rh=28, hy=gy+14, x0=gx;
+      var hy=gy+14, x0=gx, rh=Math.max(20,Math.min(28,(H-hy-52)/(tr.length+1)));   // 화면이 낮으면 표 행 높이를 줄여 마지막 줄까지 들어오게
       // 헤더
       var cx=x0; for(var c=0;c<cols.length;c++){ cell(ctx,cx,hy,cols[c].w,rh,cols[c].t,'rgba(255,211,67,0.16)',PYL,PYL,12.5); cx+=cols[c].w; }
       for(var r=0;r<shown;r++){ var ev=tr[r]; cx=x0; var y=hy+rh*(r+1);
@@ -201,18 +227,51 @@
       // 결과
       var by=hy+rh*(shown+1)+22;
       ctx.fillStyle='#f0e7cf'; ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillText('total = '+total, gx, by);
-      if(shown===tr.length){ var fin=tr[tr.length-1];
-        chip(ctx, gx, by+12, 200, 32, 'print → '+fin.n+', '+fin.after, 'rgba(126,224,176,0.12)', GRN, GRN, 14);
-        ctx.fillStyle=GRN; ctx.font='12.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('✓ 1+3+5+7+9+11=36 > 30 에서 멈춤', gx, by+62); }
-      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 바퀴 (continue·break 동작 확인)', true);
+      if(finished){ var fin=tr[tr.length-1];
+        chip(ctx, gx+120, by-20, 150, 28, 'print → '+fin.n+', '+fin.after, 'rgba(126,224,176,0.12)', GRN, GRN, 14);
+        ctx.fillStyle=GRN; ctx.font='12.5px sans-serif'; ctx.textAlign='left'; ctx.fillText('✓ '+tr.filter(function(e){return !e.skip;}).map(function(e){return e.n;}).join('+')+'='+fin.after+' > 30 에서 멈춤', gx, by+20); }
+      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 줄 (n += 1 → if 짝수 → continue 또는 더하기 → if 30 초과 → break)', true);
       E.big('while · break · continue — 조건이 끝낼 때까지', '<b>while</b>은 ‘몇 번’이 아니라 ‘조건이 참인 동안’ 반복합니다. 몸통 안에서 <b>break</b>는 즉시 루프를 <b>탈출</b>하고, <b>continue</b>는 남은 부분을 건너뛰고 <b>다음 바퀴로</b> 점프하죠. 여기선 홀수만 더하다(짝수는 continue) 합이 30을 넘는 순간 break로 멈춥니다 — 끝 조건을 코드가 직접 정합니다.'); }
   },
 
   // ══════════ 4. def — 인자·기본값·return·*args (호출→반환 흐름) ══════════
   { id:'py3_04',
-    enter:function(E){ this.s={step:0, auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(350+this.s.step*60,0.08); },
-    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, st=s.step;
+    enter:function(E){
+      // 실행 흐름 전체를 미리 한 번 돌려 프레임 목록을 만든다(호출 줄 → 함수 안 → return → 호출 줄로 복귀)
+      function add(a,b){ if(b===undefined) b=10; return a+b; }
+      function totalFn(args){ var sum=0; for(var i=0;i<args.length;i++) sum+=args[i]; return sum; }
+      var fr=[], printed=[];
+      function F(o){ o.out=printed.slice(); fr.push(o); }
+      // print(add(3, 4))
+      var r1=add(3,4);
+      F({line:9, call:'add(3, 4)', bind:[], ret:null, note:'print 안에서 add(3, 4) 를 부릅니다. 인자 3, 4 를 들고 함수 안으로 들어갑니다.'});
+      F({line:0, call:'add(3, 4)', bind:['a = 3','b = 4'], ret:null, note:'함수 안에서 인자가 이름에 묶입니다.'});
+      F({line:1, call:'add(3, 4)', bind:['a = 3','b = 4'], ret:r1, note:'a + b 를 계산해 return 으로 돌려줍니다.'});
+      printed.push(''+r1);
+      F({line:9, call:'add(3, 4)', bind:[], ret:r1, note:'돌려받은 값 '+r1+' 을 print 가 화면에 찍습니다.'});
+      // print(add(3))
+      var r2=add(3);
+      F({line:10, call:'add(3)', bind:[], ret:null, note:'인자를 하나만 주고 부릅니다.'});
+      F({line:0, call:'add(3)', bind:['a = 3','b = 10  (기본값 사용)'], ret:null, note:'b 를 생략했으니 정의의 기본값 10 이 들어갑니다.'});
+      F({line:1, call:'add(3)', bind:['a = 3','b = 10  (기본값 사용)'], ret:r2, note:'3 + 10 을 돌려줍니다.'});
+      printed.push(''+r2);
+      F({line:10, call:'add(3)', bind:[], ret:r2, note:'돌려받은 값 '+r2+' 을 print 가 찍습니다.'});
+      // print(total(1, 2, 3, 4))
+      var A=[1,2,3,4];
+      F({line:11, call:'total(1, 2, 3, 4)', bind:[], ret:null, note:'인자를 몇 개든 줄 수 있습니다.'});
+      F({line:3, call:'total(1, 2, 3, 4)', bind:['args = (1, 2, 3, 4)'], ret:null, note:'*args 가 남는 인자를 튜플 하나로 모읍니다.'});
+      F({line:4, call:'total(1, 2, 3, 4)', bind:['args = (1, 2, 3, 4)','s = 0'], ret:null, note:'합을 담을 s 를 0 으로 시작합니다.'});
+      var run=0;
+      for(var i=0;i<A.length;i++){ run+=A[i];
+        F({line:5, call:'total(1, 2, 3, 4)', bind:['args = (1, 2, 3, 4)','s = '+(run-A[i])], ret:null, note:'for 가 args 에서 다음 값 '+A[i]+' 을 x 로 꺼냅니다 ('+(i+1)+'번째).'});
+        F({line:6, call:'total(1, 2, 3, 4)', bind:['args = (1, 2, 3, 4)','x = '+A[i]+',  s = '+run], ret:null, note:'x = '+A[i]+' 을 s 에 더합니다.'}); }
+      var r3=totalFn(A);
+      F({line:7, call:'total(1, 2, 3, 4)', bind:['args = (1, 2, 3, 4)','s = '+run], ret:r3, note:'다 더한 s 를 돌려줍니다.'});
+      printed.push(''+r3);
+      F({line:11, call:'total(1, 2, 3, 4)', bind:[], ret:r3, note:'돌려받은 값 '+r3+' 을 print 가 찍습니다.'});
+      this.s={step:0, frames:fr, auto:false}; E.setOn([]); },
+    tap:function(E){ var s=this.s; s.step=(s.step+1)%s.frames.length; E.blip(350+(s.step%8)*40,0.08); },
+    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, f=s.frames[s.step];
       var code=[
         {t:'def add(a, b=10):       # b는 기본값 10', ind:0},
         {t:'return a + b', ind:1},
@@ -223,41 +282,34 @@
         {t:'s += x', ind:2},
         {t:'return s', ind:1},
         {t:'', ind:0, dim:true},
-        {t:'add(3, 4)     # 둘 다 전달', ind:0},
-        {t:'add(3)        # b 생략 → 기본값 10', ind:0},
-        {t:'total(1,2,3,4)  # 몇 개든 OK', ind:0}
+        {t:'print(add(3, 4))      # 둘 다 전달', ind:0},
+        {t:'print(add(3))         # b 생략 → 기본값', ind:0},
+        {t:'print(total(1,2,3,4)) # 몇 개든 OK', ind:0}
       ];
-      // 강조 줄: step0=add(3,4)호출+return, step1=add(3)기본값, step2=total
-      var act = st===0?9 : (st===1?10:11);
-      codePanel(E, W*0.04, H*0.14, W*0.48, code, 'functions.py', act);
+      codePanel(E, W*0.04, H*0.14, W*0.48, code, 'functions.py', f.line);
 
       var gx=W*0.56, gy=H*0.18, gw=W*0.40;
       ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('호출 → 인자 바인딩 → return 값', gx, gy);
-      var callTxt, bind, ret, expl;
-      if(st===0){ callTxt='add(3, 4)'; bind=['a = 3','b = 4']; ret = 3+4; expl='두 인자를 모두 전달'; }
-      else if(st===1){ callTxt='add(3)'; bind=['a = 3','b = 10  (기본값 사용)']; ret = 3+10; expl='b를 생략 → 정의의 기본값 10'; }
-      else { callTxt='total(1, 2, 3, 4)'; bind=['args = (1, 2, 3, 4)']; ret = 1+2+3+4; expl='*args가 남는 인자를 튜플로 모음'; }
-      // 호출 박스
-      var y=gy+18;
-      chip(ctx, gx, y, gw, 36, null, 'rgba(108,182,232,0.10)', PYB, null);
-      ctx.fillStyle=PYB; ctx.font='600 15px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(callTxt, gx+14, y+23);
-      // 화살표 ↓
-      ctx.strokeStyle='rgba(255,255,255,0.30)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(gx+gw/2,y+36); ctx.lineTo(gx+gw/2,y+58); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(gx+gw/2-5,y+52); ctx.lineTo(gx+gw/2,y+58); ctx.lineTo(gx+gw/2+5,y+52); ctx.fillStyle='rgba(255,255,255,0.30)'; ctx.fill();
-      // 바인딩 박스
-      var y2=y+60;
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('함수 안에서 인자가 이렇게 묶입니다:', gx, y2-4);
-      for(var i=0;i<bind.length;i++){ var by=y2+8+i*30;
-        chip(ctx, gx, by, gw, 26, null, 'rgba(255,211,67,0.08)', 'rgba(255,211,67,0.5)', null);
-        ctx.fillStyle=PYL; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(bind[i], gx+12, by+18); }
+      var y=gy+14;
+      chip(ctx, gx, y, gw, 30, null, 'rgba(108,182,232,0.10)', PYB, null);
+      ctx.fillStyle=PYB; ctx.font='600 15px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(f.call, gx+14, y+20);
+      // 함수 안 변수(있을 때만)
+      var y2=y+40;
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText(f.bind.length ? '함수 안에서 이름과 값이 이렇게 묶여 있습니다:' : '(아직 함수 안으로 들어가지 않았거나, 이미 빠져나왔습니다)', gx, y2);
+      for(var i=0;i<f.bind.length;i++){ var by=y2+6+i*28;
+        chip(ctx, gx, by, gw, 24, null, 'rgba(255,211,67,0.08)', 'rgba(255,211,67,0.5)', null);
+        ctx.fillStyle=PYL; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.fillText(f.bind[i], gx+12, by+17); }
       // 반환
-      var y3=y2+8+bind.length*30+14;
+      var y3=y2+6+2*28+8;
       ctx.fillStyle='#f0e7cf'; ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillText('return →', gx, y3+18);
-      chip(ctx, gx+86, y3, 70, 32, ret, 'rgba(126,224,176,0.14)', GRN, GRN, 18);
-      ctx.fillStyle=GRN; ctx.font='600 13px sans-serif'; ctx.fillText(callTxt+' == '+ret, gx, y3+56);
-      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText(expl, gx, y3+78);
-      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 호출 (전달 → 기본값 → *args)', true);
-      E.big('def 함수 — 입력을 받아 값을 돌려준다', '<b>def</b>로 한 번 정의해 두면, 같은 일을 이름 하나로 반복 호출할 수 있습니다. 매개변수에 <b>기본값</b>(b=10)을 주면 인자를 생략해도 동작하고, <b>*args</b>는 개수가 정해지지 않은 인자를 튜플로 모읍니다. 결과는 <b>return</b>으로 돌려주죠 — <code>add(3,4)</code>를 부르면 함수 안 a·b가 묶이고, a+b가 계산되어 7이 나옵니다.'); }
+      if(f.ret!=null) chip(ctx, gx+86, y3, 70, 30, f.ret, 'rgba(126,224,176,0.14)', GRN, GRN, 18);
+      else { ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('(아직 없음)', gx+86, y3+19); }
+      // 지금까지 print 가 찍은 것
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('화면에 찍힌 것 ▶', gx, y3+52);
+      ctx.fillStyle=GRN; ctx.font='600 14px ui-monospace,Menlo,monospace'; ctx.fillText(f.out.length? f.out.join('   ') : '(아직 없음)', gx+112, y3+52);
+      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText(f.note, gx, y3+76);
+      E.tapHint(W/2, H*0.93, '화면 탭 = 다음 줄 (호출 → 함수 안 → return → 호출 자리로 복귀)', true);
+      E.big('def 함수 — 입력을 받아 값을 돌려준다', '<b>def</b>로 한 번 정의해 두면, 같은 일을 이름 하나로 반복 호출할 수 있습니다.'); }
   },
 
   // ══════════ 5. lambda · 고차함수 — map / filter / sorted(key=) (실변환) ══════════
@@ -270,12 +322,12 @@
         {t:'square = lambda x: x*x   # 익명 함수', ind:0},
         {t:'nums = [1, 2, 3, 4, 5]', ind:0},
         {t:'', ind:0, dim:true},
-        {t:'list(map(square, nums))      # 변환', ind:0},
-        {t:'list(filter(lambda x: x%2, nums))  # 홀수만', ind:0},
-        {t:'sorted(nums, key=lambda x: -x)     # 내림차순', ind:0}
+        {t:'print(list(map(square, nums)))      # 변환', ind:0},
+        {t:'print(list(filter(lambda x: x%2, nums)))  # 홀수만', ind:0},
+        {t:'print(sorted(nums, key=lambda x: -x))  # 내림차순', ind:0}
       ];
       var act = st===0?3 : (st===1?4:5);
-      codePanel(E, W*0.03, H*0.16, W*0.48, code, 'lambda_hof.py', act);
+      var codeBot=codePanel(E, W*0.03, H*0.16, W*0.50, code, 'lambda_hof.py', act);
 
       var gx=W*0.55, gy=H*0.22, cw=Math.min(46,W*0.045), chh=38, gap=8;
       var title2, out, opLabel;
@@ -302,6 +354,7 @@
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
       var note = st===0?'[1,2,3,4,5] → 각 제곱' : (st===1?'홀수만 통과(2·4 제거)':'큰 값부터 정렬');
       ctx.fillText(note, gx, oy+chh+48);
+      if(st<2){ ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('map·filter 는 ‘하나씩 꺼내 주는 장치’', gx, oy+chh+70); ctx.fillText('(이터레이터)를 돌려줍니다. list() 로 감싸면', gx, oy+chh+88); ctx.fillText('한꺼번에 [ ] 리스트가 됩니다.', gx, oy+chh+106); }
       E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (map → filter → sorted)', true);
       E.big('lambda · 고차함수 — 함수를 값처럼 넘긴다', '<b>lambda</b>는 이름 없이 한 줄로 만드는 작은 함수입니다. 파이썬에선 함수도 ‘값’이라, 다른 함수에 <b>인자로 넘길</b> 수 있죠 — 이런 함수를 <b>고차함수</b>라 합니다. <b>map</b>은 모든 원소에 함수를 적용해 변환하고, <b>filter</b>는 조건 참인 것만 남기며, <b>sorted(key=)</b>는 키 함수로 정렬 기준을 정합니다. <code>map(lambda x:x*x,[1,2,3])</code> → [1,4,9].'); }
   }
