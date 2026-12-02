@@ -203,9 +203,9 @@
 
   // ══════════ 1. 확률로 분류하다 — 로지스틱 회귀 ══════════
   { id:'bda10_01',
-    enter:function(E){ var self=this; this.s={w1:-0.15, w2:0.05};
+    enter:function(E){ var self=this; this.s={w1:-0.15, w2:-0.01};
       E.controls('<div class="ctrl"><label>가중치 w1 (개월수)</label><input type="range" id="b101a" min="-1" max="1" step="0.02" value="-0.15"><output id="b101ao">-0.15</output></div>'
-                +'<div class="ctrl"><label>가중치 w2 (이용시간)</label><input type="range" id="b101b" min="-0.3" max="0.3" step="0.005" value="0.05"><output id="b101bo">0.050</output></div>');
+                +'<div class="ctrl"><label>가중치 w2 (이용시간)</label><input type="range" id="b101b" min="-0.3" max="0.3" step="0.005" value="-0.01"><output id="b101bo">-0.010</output></div>');
       E.bind('#b101a','input',function(e){ self.s.w1=+e.target.value; document.getElementById('b101ao').textContent=self.s.w1.toFixed(2); });
       E.bind('#b101b','input',function(e){ self.s.w2=+e.target.value; document.getElementById('b101bo').textContent=self.s.w2.toFixed(3); });
       E.setOn([]); },
@@ -215,7 +215,7 @@
       var code=[
         {t:'from sklearn.linear_model import \\', dim:true},
         {t:'    LogisticRegression', dim:true},
-        {t:'z = w1*tenure_c + w2*usage_c', hl:'w1*tenure_c + w2*usage_c'},
+        {t:'z = w1*tenure_c + w2*usage_c  # c = 평균을 뺀 값', hl:'w1*tenure_c + w2*usage_c'},
         {t:'p = 1 / (1 + np.exp(-z))', hl:'1 / (1 + np.exp(-z))'},
         {t:'pred = (p >= 0.5).astype(int)', hl:'p >= 0.5'},
         {t:'log_loss(y, p)', hl:'log_loss'}
@@ -522,7 +522,7 @@
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=BLU; ctx.fillText('나무 1그루  훈련정확도 = '+(acc1*100).toFixed(1)+'%', W*0.04, ry);
       ctx.fillStyle=GLD; ctx.fillText('나무 '+n+'그루 다수결  훈련정확도 = '+(acc*100).toFixed(1)+'%', W*0.04, ry+19);
-      ctx.fillStyle=GRN; ctx.fillText('예시 고객(개월3·시간12)  '+n+'그루 중 유지'+v0+'표·이탈'+v1+'표 → '+(v1>v0?'이탈':'유지'), W*0.04, ry+38);
+      ctx.fillStyle=GRN; ctx.fillText('예시 고객(개월3·시간12)  '+n+'그루 중 유지'+v0+'표·이탈'+v1+'표 → '+(v1>v0?'이탈':'유지')+' (실제 '+(Y[wi]?'이탈':'유지')+(((v1>v0)?1:0)===Y[wi]?', 맞힘)':', 틀림)'), W*0.04, ry+38);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
       ctx.fillText('배깅(랜덤포레스트)은 나무들이 각자 독립적으로 배우고 표를 모읍니다', W*0.04, ry+61);
       ctx.fillText('부스팅은 앞 나무가 틀린 자리에 다음 나무가 집중해서 순서대로 보완합니다', W*0.04, ry+80);

@@ -2,7 +2,7 @@
    동작(behavior)만. 텍스트=content/bda9.json. 엔진 js/engine.js 공유. 색: BDA=로즈 마젠타 테마.
    골든룰: 화면의 모든 수(클래스 비율·결측률·표준편차·열 개수·정확도·정밀도·재현율·F1)는
    전부 아래 고정 배열(고객 50명 표본)로부터 draw/build에서 실제 계산(하드코딩 금지).
-   난수 금지 — 4장의 잡음-특징 데이터는 Park–Miller LCG(고정 시드)로 결정적 생성. */
+   난수 금지 — 9.4 의 잡음-특징 데이터는 Park–Miller LCG(고정 시드)로 결정적 생성. */
 (function(){
   var ROSE='#ff7ab8', GRN='#7ee0b0', BLU='#7ab8ff', GLD='#ffd27a', DIM='#9b99a3', RED='#f0888a', TXT='#eadfe8';
 
@@ -109,7 +109,7 @@
         ctx.fillRect(px0,by2,bw2,bh); ctx.strokeRect(px0,by2,bw2,bh);
         ctx.fillStyle=ROSE; ctx.fillText('이탈(1) '+n1+'명 · '+(rate1*100).toFixed(1)+'%', px0+8, by2+22);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('유지가 이탈보다 훨씬 많습니다 — 이런 "불균형"은 5장의 평가에서 중요해집니다', px0, by2+bh+26);
+        ctx.fillText('유지가 이탈보다 훨씬 많습니다 — 이런 "불균형"은 9.5 의 평가에서 중요해집니다', px0, by2+bh+26);
         ctx.fillText('n = '+N+'명 (n0='+n0+', n1='+n1+')', px0, by2+bh+46);
       } else if(s.step===1){
         // 결측 패턴: 열별 결측률 막대
@@ -241,9 +241,9 @@
         ctx.fillRect(px0,by2,bw*rateAll,bh); ctx.strokeRect(px0,by2,bw*rateAll,bh);
         ctx.fillStyle=BLU; ctx.fillText('전체 평균 이탈률 '+(rateAll*100).toFixed(1)+'%', px0+8, by2+20);
         ctx.fillStyle=GLD; ctx.font='600 12.5px sans-serif';
-        ctx.fillText('결측 고객의 이탈률이 훨씬 높습니다 — 결측 자체가 정보입니다', px0, by2+bh+26);
+        ctx.fillText('결측 10명의 이탈률이 더 높아 보입니다 — 다만 10명뿐이라 우연일 수 있습니다', px0, by2+bh+26);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('그래서 값만 채우지 말고 "원래 비어 있었다"는 지시변수를 함께 남겨둡니다', px0, by2+bh+46);
+        ctx.fillText('우연이 아닌지는 7장의 검정으로 따져 보고, 의미가 있으면 "비어 있었다"는 지시변수를 남깁니다', px0, by2+bh+46);
       } else if(s.step===2){
         ctx.fillStyle=TXT; ctx.font='600 13px sans-serif';
         ctx.fillText('월요금 9명 — 마지막 1명이 이상치(420)', px0, 38);
@@ -362,7 +362,7 @@
         ctx.fillStyle=RED; ctx.font='600 12.5px ui-monospace,Menlo,monospace';
         ctx.fillText('숫자로는 |서울−부산|='+d1+', |서울−광주|='+d2+' — 광주가 부산보다 "3배 더 멀다"?', px0, gy+50);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('지역 이름을 알파벳처럼 나열한 순서일 뿐, 실제 유사성과는 무관합니다', px0, gy+72);
+        ctx.fillText('지역에 임의로 번호를 붙인 순서일 뿐, 실제 유사성과는 무관합니다', px0, gy+72);
         ctx.fillStyle=GRN; ctx.font='600 12.5px sans-serif';
         ctx.fillText('반면 plan의 |basic−premium|=2는', px0, gy+96);
         ctx.fillText('실제로 "두 단계 위" 요금제라는 뜻이 맞습니다', px0, gy+116);
@@ -425,12 +425,26 @@
       E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, d=s.data, i;
+      // ★실계산: 같은 절차를 시드 1~40 으로 반복해 한 번의 결과가 우연이 아님을 확인(시드마다 라벨·잡음을 새로 만듦)
+      if(!d.rep){ var rA=0, rB=0, NS=40, sd0;
+        for(sd0=1;sd0<=NS;sd0++){ var q={r:sd0}, yy=[], XX=[], a,b;
+          for(a=0;a<d.Ntot;a++) yy.push(lcgNext(q)>0.5?1:0);
+          for(a=0;a<d.Ntot;a++){ var rw=[]; for(b=0;b<d.P;b++) rw.push(lcgNext(q)*2-1); XX.push(rw); }
+          var cH=[], cL=[];
+          for(b=0;b<d.P;b++){ var c1=[],c2=[],y1=[]; for(a=0;a<d.Ntot;a++){ c2.push(XX[a][b]); if(a<d.Ntr){ c1.push(XX[a][b]); y1.push(yy[a]); } }
+            cH.push(corr(c1,y1)); cL.push(corr(c2,yy)); }
+          var ord=function(cs){ var ix=[]; for(var z=0;z<d.P;z++) ix.push(z); ix.sort(function(u,v){ return Math.abs(cs[v])-Math.abs(cs[u]); }); return ix.slice(0,d.K); };
+          var tH=ord(cH), tL=ord(cL), okh=0, okl=0;
+          for(a=d.Ntr;a<d.Ntot;a++){ var sh=0, sl=0; for(b=0;b<d.K;b++){ sh+=(cH[tH[b]]>0?1:-1)*XX[a][tH[b]]; sl+=(cL[tL[b]]>0?1:-1)*XX[a][tL[b]]; }
+            if((sh>0?1:0)===yy[a]) okh++; if((sl>0?1:0)===yy[a]) okl++; }
+          rA+=okh/d.nTe; rB+=okl/d.nTe; }
+        d.rep={n:NS, h:rA/NS, l:rB/NS}; }
 
       var code=[
         "Xtr,Xte,ytr,yte = train_test_split(",
         "    X, y, test_size=0.25)",
         "# 올바른 순서 — 훈련 "+d.Ntr+"명으로만 선택",
-        "f = f_classif(Xtr, ytr)[0]",
+        "f = f_classif(Xtr, ytr)[0]  # 화면은 상관계수로 같은 일을 함",
         "top = np.argsort(-abs(f))[:"+d.K+"]",
         "# 틀린 순서 — 시험 "+d.nTe+"명까지 포함(누수)",
         "f_leak = f_classif(X, y)[0]",
@@ -501,7 +515,8 @@
         ctx.fillText('우연 수준 50%', xh, by-14);
         ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='12px sans-serif';
         ctx.fillText('라벨과 무관한 잡음인데도 누수만으로 정확도가 부풀려집니다', px0, by+2*bh+42);
-        ctx.fillText('그래서 전처리·특징선택은 반드시 분할 뒤, 훈련셋에만 적용합니다', px0, by+2*bh+62);
+        ctx.fillText('시드를 '+d.rep.n+'번 바꿔 반복한 평균: 올바른 순서 '+(d.rep.h*100).toFixed(1)+'% · 틀린 순서 '+(d.rep.l*100).toFixed(1)+'%', px0, by+2*bh+62);
+        ctx.fillText('그래서 전처리·특징선택은 반드시 분할 뒤, 훈련셋에만 적용합니다', px0, by+2*bh+82);
       }
 
       E.tapHint(W/2, H*0.93, '화면 탭 = 다음 (셋업 → 올바른 순서 → 틀린 순서 → 대비)', true);
@@ -551,7 +566,7 @@
 
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
       var caps=['"항상 유지라고만 찍어도" 정확도가 이렇게 높습니다 — 불균형의 함정',
-                '예측 12개로 혼동행렬을 실제로 채웁니다',
+                '이탈이 많은 별도 검증 표본 12명의 예측으로 혼동행렬을 채웁니다(50명과는 별개)',
                 '혼동행렬에서 정밀도·재현율·F1을 계산합니다',
                 '한 번의 분할로는 못 믿습니다 — 5번 나눠 흔들림을 봅니다'];
       ctx.fillText(caps[s.step], W*0.04, codeBot+22);

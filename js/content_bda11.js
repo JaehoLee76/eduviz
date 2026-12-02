@@ -51,7 +51,7 @@
   var SURV=[0,1,1,0,0,1,0,0,1,1,0,1,0,0,0,1,0,1,1,0,0,1,0,0,1,0,0,0,1,0,1,1,0,1,1,0,1,1,0,0]; // 1=생존
   var N=40;
   var FAM=[]; (function(){ for(var i=0;i<N;i++) FAM.push(SIBSP[i]+PARCH[i]+1); })();
-  // 마지막 준비 단계에서 떼어 둔 순수 홀드아웃(전 과정에서 한 번도 통계에 안 씀) i%4===0, 나머지는 학습/비교용 풀
+  // 처음부터 떼어 둔 순수 홀드아웃(11.1~11.4의 모든 통계·학습에서 제외, 11.5에서만 채점) i%4===0, 나머지는 학습/비교용 풀
   var POOL=[], TEST=[]; (function(){ for(var i=0;i<N;i++){ if(i%4===0) TEST.push(i); else POOL.push(i); } })();
 
   // ── 특징행렬·표준화·모델(전부 실계산, 사이킷런 결과를 베끼지 않음) ──────
@@ -146,7 +146,7 @@
         ctx.fillStyle=TXT; ctx.font='600 16px sans-serif'; ctx.textAlign='left';
         ctx.fillText(N+'행 × '+COLS.length+'열', px0, 46);
         ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('승객 '+N+'명의 기록 — 이 40명을 끝까지 하나의 프로젝트로 따라갑니다', px0, 66);
+        ctx.fillText('승객 '+N+'명 중 '+TEST.length+'명은 마지막 채점용으로 따로 떼어 두고, 나머지 '+POOL.length+'명으로 탐색·학습합니다', px0, 66);
         var cx=px0, cy=98;
         ctx.font='12px ui-monospace,Menlo,monospace';
         for(i=0;i<COLS.length;i++){
@@ -162,33 +162,33 @@
         ctx.fillText('예측할 목표변수 = survived, 나머지 6개가 예측에 쓸 특징입니다', px0, cy+42);
         ctx.fillText('이 문제의 질문: "이 사람이 살아남았을까?"', px0, cy+62);
       } else if(s.step===1){
-        var n1=0; for(i=0;i<N;i++) if(SURV[i]===1) n1++;
-        var n0=N-n1, majAcc=n0/N;
+        var NP=POOL.length, n1=0; for(i=0;i<NP;i++) if(SURV[POOL[i]]===1) n1++;
+        var n0=NP-n1, majAcc=n0/NP;
         ctx.fillStyle=TXT; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('목표변수(survived) 비율', px0, 40);
-        var by=54, bh=34, w0=(px1-px0)*(n0/N), w1=(px1-px0)*(n1/N);
+        ctx.fillText('목표변수(survived) 비율 — 학습용 '+NP+'명', px0, 40);
+        var by=54, bh=34, w0=(px1-px0)*(n0/NP), w1=(px1-px0)*(n1/NP);
         ctx.fillStyle='rgba(240,136,138,0.32)'; ctx.strokeStyle=RED; ctx.lineWidth=1.2;
         ctx.fillRect(px0,by,w0,bh); ctx.strokeRect(px0,by,w0,bh);
         ctx.fillStyle='rgba(126,224,176,0.32)'; ctx.strokeStyle=GRN;
         ctx.fillRect(px0+w0,by,w1,bh); ctx.strokeRect(px0+w0,by,w1,bh);
         ctx.font='600 12px ui-monospace,Menlo,monospace'; ctx.textAlign='center';
-        ctx.fillStyle=RED; ctx.fillText('사망 '+n0+'명 ('+(100*n0/N).toFixed(0)+'%)', px0+w0/2, by+21);
-        ctx.fillStyle=GRN; ctx.fillText('생존 '+n1+'명 ('+(100*n1/N).toFixed(0)+'%)', px0+w0+w1/2, by+21);
+        ctx.fillStyle=RED; ctx.fillText('사망 '+n0+'명 ('+(100*n0/NP).toFixed(0)+'%)', px0+w0/2, by+21);
+        ctx.fillStyle=GRN; ctx.fillText('생존 '+n1+'명 ('+(100*n1/NP).toFixed(0)+'%)', px0+w0+w1/2, by+21);
         ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
         ctx.fillText('"무조건 사망" 예측기의 정확도 = '+(majAcc*100).toFixed(1)+'%', px0, by+bh+30);
         ctx.fillStyle=RED;
         ctx.fillText('그런데 생존자 재현율 = 0/'+n1+' = 0.0%', px0, by+bh+50);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
         ctx.fillText('정확도만 보면 그럴듯하지만, 정작 살아남은 사람은 하나도 못 찾아냅니다', px0, by+bh+74);
-        ctx.fillText('심하게 치우치진 않았어도(45:55), 정확도 하나만 믿을 순 없습니다', px0, by+bh+94);
+        ctx.fillText('심하게 치우치진 않았어도('+(100*n1/NP).toFixed(0)+':'+(100*n0/NP).toFixed(0)+'), 정확도 하나만 믿을 순 없습니다', px0, by+bh+94);
       } else if(s.step===2){
         var raws=[PCLASS,SEX,AGE,SIBSP,PARCH,FARE,SURV];
         ctx.fillStyle=TXT; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('열별 결측 현황 (df.isna().sum())', px0, 38);
+        ctx.fillText('열별 결측 현황 (학습용 '+POOL.length+'명)', px0, 38);
         var ty=62, rh=24;
         for(i=0;i<COLS.length;i++){
-          var miss=0, r; for(r=0;r<N;r++) if(raws[i][r]===null) miss++;
-          var pct=100*miss/N;
+          var miss=0, r; for(r=0;r<POOL.length;r++) if(raws[i][POOL[r]]===null) miss++;
+          var pct=100*miss/POOL.length;
           ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=(miss>0)?GLD:DIM;
           ctx.fillText(COLS[i], px0, ty+i*rh);
           var bw=(px1-px0-220)*(pct/100);
@@ -199,7 +199,8 @@
           ctx.fillText(miss+'개 ('+pct.toFixed(0)+'%)', px0+130+220-90, ty+i*rh);
         }
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('age 열만 '+8+'명분이 비어 있습니다 — 다음 화면에서 이 구멍을 메웁니다', px0, ty+COLS.length*rh+16);
+        var ageMiss=0; for(i=0;i<POOL.length;i++) if(AGE[POOL[i]]===null) ageMiss++;
+        ctx.fillText('age 열만 '+ageMiss+'명분이 비어 있습니다 — 다음 화면에서 이 구멍을 메웁니다', px0, ty+COLS.length*rh+16);
       } else {
         ctx.fillStyle=TXT; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
         ctx.fillText('무엇을 "성공"이라 부를 것인가', px0, 40);
@@ -217,7 +218,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (행·열 → 목표비율 → 결측 → 성공기준)', true);
-      E.big('문제를 정의하고 데이터를 만나다', '실전 프로젝트는 코드를 치기 전에 던지는 질문에서 시작합니다 — 무엇을 예측하려 하는가, 그리고 무엇을 "잘했다"고 부를 것인가. 승객 40명의 기록을 열어 행·열 수, 목표변수의 비율, 결측치 현황을 실제로 세어 보고, 정확도 하나만으로는 안심할 수 없는 이유를 확인한 뒤 F1을 이 프로젝트의 성공 기준으로 못박습니다. 여기서 세운 기준이 마지막 장면까지 그대로 이어집니다.'); }
+      E.big('문제를 정의하고 데이터를 만나다', '실전 프로젝트는 코드를 치기 전에 던지는 질문에서 시작합니다 — 무엇을 예측하려 하는가, 그리고 무엇을 "잘했다"고 부를 것인가. 승객 40명 중 학습용 30명의 기록을 열어 행·열 수, 목표변수의 비율, 결측치 현황을 실제로 세어 보고, 정확도 하나만으로는 안심할 수 없는 이유를 확인한 뒤 F1을 이 프로젝트의 성공 기준으로 못박습니다. 여기서 세운 기준이 마지막 장면까지 그대로 이어집니다.'); }
   },
 
   // ══════════ 2. 전처리와 피처 엔지니어링 ══════════
@@ -242,12 +243,12 @@
       ctx.fillText(caps[s.step], W*0.04, codeBot+22);
 
       var px0=W*0.47, px1=W*0.965;
-      var known=[]; for(i=0;i<N;i++) if(AGE[i]!==null) known.push(AGE[i]);
-      var medianAge=median(known), meanAge=mean(known);
+      var known=[]; for(i=0;i<POOL.length;i++) if(AGE[POOL[i]]!==null) known.push(AGE[POOL[i]]);
+      var medianAge=median(known), meanAge=mean(known), NP=POOL.length;
 
       if(s.step===0){
         ctx.fillStyle=TXT; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('결측 '+(N-known.length)+'명을 무엇으로 채울까', px0, 38);
+        ctx.fillText('결측 '+(NP-known.length)+'명을 무엇으로 채울까 (학습용 '+NP+'명)', px0, 38);
         var axL=px0, axR=px1, aMin=0, aMax=90, ay=110;
         function PX(a){ return axL+(a-aMin)/(aMax-aMin)*(axR-axL); }
         ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=1;
@@ -260,10 +261,10 @@
         ctx.strokeStyle=ROSE; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(PX(meanAge),ay-30); ctx.lineTo(PX(meanAge),ay+5); ctx.stroke(); ctx.setLineDash([]);
         ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
         ctx.fillStyle=GLD; ctx.fillText('중앙값 = '+medianAge.toFixed(1)+'세  ← 채울 값으로 선택', px0, ay+40);
-        ctx.fillStyle=ROSE; ctx.fillText('평균 = '+meanAge.toFixed(1)+'세  (70대 두 명이 끌어올림)', px0, ay+60);
+        ctx.fillStyle=ROSE; ctx.fillText('평균 = '+meanAge.toFixed(1)+'세  (70대 승객이 끌어올림)', px0, ay+60);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
         ctx.fillText('평균은 극단값에 잘 흔들리지만 중앙값은 덜 흔들립니다 — 그래서 중앙값을 씁니다', px0, ay+86);
-        ctx.fillText('빈 '+(N-known.length)+'명은 모두 '+medianAge.toFixed(1)+'세로 채워집니다(0명 결측)', px0, ay+106);
+        ctx.fillText('빈 '+(NP-known.length)+'명은 모두 '+medianAge.toFixed(1)+'세로 채워집니다(0명 결측)', px0, ay+106);
       } else if(s.step===1){
         ctx.fillStyle=TXT; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
         ctx.fillText('문자를 숫자로 — 그런데 방식이 다릅니다', px0, 38);
@@ -286,7 +287,7 @@
         ctx.fillText('sex는 값이 둘뿐이라 원-핫 없이 0/1 하나의 열로 충분합니다', px0, by+bh+50);
       } else if(s.step===2){
         var aloneIdx=[], notIdx=[];
-        for(i=0;i<N;i++){ if(FAM[i]===1) aloneIdx.push(i); else notIdx.push(i); }
+        for(i=0;i<NP;i++){ if(FAM[POOL[i]]===1) aloneIdx.push(POOL[i]); else notIdx.push(POOL[i]); }
         function rateOf(idx){ var s2=0; for(var k=0;k<idx.length;k++) s2+=SURV[idx[k]]; return {n:idx.length, s:s2, r:s2/idx.length}; }
         var rA=rateOf(aloneIdx), rB=rateOf(notIdx);
         ctx.fillStyle=TXT; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
@@ -310,7 +311,7 @@
         var agefillFull=medianAge;
         function grp(a){ if(a<=12) return 0; if(a>=60) return 2; return 1; }
         var buckets=[[],[],[]];
-        for(i=0;i<N;i++){ var a=(AGE[i]===null)?agefillFull:AGE[i]; buckets[grp(a)].push(i); }
+        for(i=0;i<NP;i++){ var pi=POOL[i], a=(AGE[pi]===null)?agefillFull:AGE[pi]; buckets[grp(a)].push(pi); }
         var names=['어린이(≤12)','성인(13~59)','고령(≥60)'], cols=[GRN,BLU,GLD];
         ctx.fillStyle=TXT; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
         ctx.fillText('파생변수 age_grp — 나이대별 생존율', px0, 38);
@@ -325,7 +326,7 @@
           ctx.fillText((r*100).toFixed(0)+'% ('+s2+'/'+idx.length+')', px0+160, y+20);
         }
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('어린이 → 성인 → 고령으로 갈수록 생존율이 뚜렷하게 낮아집니다', px0, by0+3*gap+16);
+        ctx.fillText('어린이 → 성인 → 고령으로 갈수록 생존율이 낮아집니다(구간별 인원이 적어 대략적인 경향입니다)', px0, by0+3*gap+16);
         ctx.fillText('나이 하나의 숫자보다 이 구간 정보가 모델에 더 곧바로 와닿습니다', px0, by0+3*gap+36);
       }
 
@@ -404,7 +405,7 @@
         }
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.textAlign='left';
         ctx.fillText('작은 점 = 폴드 5개 각각의 점수(흩어질수록 운에 좌우) · 막대 = 평균', px0, by0+4*rh+14);
-        ctx.fillText('다수결 기준선은 정확도는 높아 보여도 F1은 바닥입니다 — 1장의 그 경고', px0, by0+4*rh+34);
+        ctx.fillText('다수결 기준선은 정확도는 높아 보여도 F1은 바닥입니다 — 11.1 에서 세운 경고', px0, by0+4*rh+34);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (파이프라인 → 4개 모델 비교)', true);
@@ -567,7 +568,7 @@
         ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('"'+s.testN+'명 중 '+(st.TP+st.TN)+'명을 맞혔고, 놓친 생존자 '+st.FN+'명과', px0, 156);
         ctx.fillText('헛짚은 사망자 '+st.FP+'명이 있었다" — 이게 저 숫자들의 실체입니다', px0, 176);
-        ctx.fillText('1장에서 정한 F1 기준으로 이 모델은 '+st.f1.toFixed(2)+'점을 받았습니다', px0, 204);
+        ctx.fillText('11.1 에서 정한 F1 기준으로 이 모델은 '+st.f1.toFixed(2)+'점을 받았습니다', px0, 204);
         ctx.fillText('다수결로만 찍었다면 F1은 0에 가까웠을 것 — 그보다는 훨씬 낫습니다', px0, 224);
       } else if(s.step===2){
         var names=['성별(여성)','객실등급','나이','가족수','요금'];

@@ -103,7 +103,7 @@
 
   // ── 고정 데이터 — 위험점수 12건(사기 탐지형 이진 문제, 12_5용) ──
   var SCORE=[0.08,0.15,0.22,0.31,0.38,0.44,0.52,0.59,0.66,0.74,0.82,0.91];
-  var LABEL=[0,0,0,1,0,1,0,1,1,0,1,1];
+  var LABEL=[0,0,1,0,0,0,0,0,0,1,1,1]; // 위험점수는 확률이 아니라 클수록 의심스럽다는 순위값. 사기 4건/12건
   var N_F=12;
   function confAt(th){ var TP=0,FP=0,FN=0,TN=0,i; for(i=0;i<N_F;i++){ var p=(SCORE[i]>=th)?1:0;
       if(LABEL[i]===1&&p===1)TP++; else if(LABEL[i]===0&&p===1)FP++; else if(LABEL[i]===1&&p===0)FN++; else TN++; }
@@ -117,7 +117,7 @@
     {n:22,name:'분류성능',stage:3},{n:23,name:'판별분석',stage:3},{n:24,name:'비선형분류',stage:3},{n:25,name:'분류트리',stage:3},{n:26,name:'보조금종합',stage:3},{n:27,name:'불균형',stage:3},{n:28,name:'작업스케줄',stage:3},
     {n:29,name:'변수중요도',stage:4},{n:30,name:'특징선택',stage:4},{n:31,name:'영향요인',stage:4}
   ];
-  var STAGE_NAME=['문제정의','데이터준비','모델후보·튜닝','평가','해석·전달'];
+  var STAGE_NAME=['문제정의','데이터준비','모델후보·튜닝','분류·평가','해석·전달'];
 
   var scenes = [
 
@@ -352,11 +352,11 @@
     tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var code=[
-        {t:'X_small = X_train.sample(5)', hl:'.sample(5)'},
+        {t:'X_small = X_train.sample(3)', hl:'.sample(3)'},
         {t:'X_dirty = pd.concat([X_train, out])', hl:'concat'},
         {t:"X_noise = X_train.assign(zip=zip5)", hl:'zip5'},
-        {t:'stat = X_all.median()   # 누수!', hl:'X_all'},
-        {t:'stat = X_train.median() # 정직함', hl:'X_train'}
+        {t:'m.fit(X_all, y_all)    # 시험 정답까지 학습: 누수!', hl:'X_all'},
+        {t:'m.fit(X_train, y_train) # 정직함', hl:'X_train'}
       ];
       var acti=[0,1,2,3][s.step];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'ruin.py', acti);
@@ -371,15 +371,15 @@
 
       if(s.step===0){
         var full=simpleReg(pick(SIZE,TRAIN_H), pick(PRICE,TRAIN_H));
-        var g1=TRAIN_H.slice(0,5), g2=TRAIN_H.slice(5,10);
+        var g1=TRAIN_H.slice(12,15), g2=TRAIN_H.slice(3,6);
         var r1=simpleReg(pick(SIZE,g1), pick(PRICE,g1));
         var r2=simpleReg(pick(SIZE,g2), pick(PRICE,g2));
         ctx.fillStyle=TXT; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('작은 표본 — 5채씩 두 묶음의 기울기', px0, 32);
+        ctx.fillText('작은 표본 — 3채씩 두 묶음의 기울기', px0, 32);
         ctx.font='12.5px ui-monospace,Menlo,monospace';
         ctx.fillStyle=GLD; ctx.fillText('전체 훈련('+TRAIN_H.length+'채) 기울기 b = '+full.b.toFixed(3), px0, 58);
-        ctx.fillStyle=BLU; ctx.fillText('5채 묶음A 기울기 b = '+r1.b.toFixed(3)+'  (오차 '+(100*Math.abs(r1.b-full.b)/full.b).toFixed(0)+'%)', px0, 82);
-        ctx.fillStyle=ROSE; ctx.fillText('5채 묶음B 기울기 b = '+r2.b.toFixed(3)+'  (오차 '+(100*Math.abs(r2.b-full.b)/full.b).toFixed(0)+'%)', px0, 106);
+        ctx.fillStyle=BLU; ctx.fillText('3채 묶음A 기울기 b = '+r1.b.toFixed(3)+'  (오차 '+(100*Math.abs(r1.b-full.b)/full.b).toFixed(0)+'%)', px0, 82);
+        ctx.fillStyle=ROSE; ctx.fillText('3채 묶음B 기울기 b = '+r2.b.toFixed(3)+'  (오차 '+(100*Math.abs(r2.b-full.b)/full.b).toFixed(0)+'%)', px0, 106);
         var axL=px0, axR=px1, ay0=130, ay1=270, aMin=15,aMax=55,pMin=5,pMax=12;
         function PX(x){ return axL+(x-aMin)/(aMax-aMin)*(axR-axL); }
         function PY(p){ return ay1-(p-pMin)/(pMax-pMin)*(ay1-ay0); }
@@ -452,7 +452,7 @@
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
         ctx.fillText('시험 데이터의 정답을 학습에 몰래 섞으면,', px0, 138);
         ctx.fillText('모델은 이미 답을 알고 있는 문제를 푸는 셈입니다', px0, 158);
-        ctx.fillText('9·11장에서 배운 그 경고 — "훈련 폴드 안에서만', px0, 182);
+        ctx.fillText('9·11장의 경고와 같은 뿌리입니다 — "훈련 폴드 안에서만', px0, 182);
         ctx.fillText('통계를 계산하라"가 여기서도 그대로 적용됩니다', px0, 202);
         ctx.fillStyle=GLD; ctx.font='600 12px sans-serif';
         ctx.fillText('작은 표본·이상치·무관한 변수·누수 — 넷 다', px0, 232);
@@ -460,7 +460,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (작은표본 → 이상치 → 무관변수 → 누수)', true);
-      E.big('예측을 망치는 것들', '정확한 예측을 방해하는 요인들은 대개 겉으로는 잘 드러나지 않습니다. 5채씩 두 묶음으로만 기울기를 다시 구하면 전체 훈련과 크게 어긋나 표본이 작을수록 결과가 흔들리고, 30평에 20억짜리 극단값 하나를 끼워 넣으면 회귀선 전체가 밀립니다. 가격과 아무 관계 없는 우편번호 끝자리를 변수로 더해도 시험 오차는 나아지지 않고, 시험 데이터의 정보를 학습에 미리 섞는 누수는 겉보기 성능만 부풀립니다. 넷 다 방향은 다르지만 결과는 같습니다 — 모델이 실제보다 더 잘한다고 착각하게 만드는 것입니다.'); }
+      E.big('예측을 망치는 것들', '정확한 예측을 방해하는 요인들은 대개 겉으로는 잘 드러나지 않습니다. 3채씩 두 묶음으로만 기울기를 다시 구하면 전체 훈련과 눈에 띄게 어긋나 표본이 작을수록 결과가 흔들리고, 30평에 20억짜리 극단값 하나를 끼워 넣으면 회귀선 전체가 밀립니다. 가격과 아무 관계 없는 우편번호 끝자리를 변수로 더해도 시험 오차는 나아지지 않고, 시험 데이터의 정보를 학습에 미리 섞는 누수는 겉보기 성능만 부풀립니다. 넷 다 방향은 다르지만 결과는 같습니다 — 모델이 실제보다 더 잘한다고 착각하게 만드는 것입니다.'); }
   },
 
   // ══════════ 4. 모델링 여정의 지도 ══════════
@@ -516,10 +516,10 @@
       if(s.step===0) ctx.fillText('지금 여기 있습니다 — 12·13장이 이 문 자체를 엽니다', px0, bottomY);
       else if(s.step===2) ctx.fillText('이 파트에서 가장 두꺼운 구간 — 회귀·분류 모델 후보가 여기 다 모입니다', px0, bottomY);
       else if(s.step===4) ctx.fillText('마지막 3장 — 무엇이 왜 중요한지 사람의 말로 옮깁니다', px0, bottomY);
-      else ctx.fillText('20장 전체가 이 다섯 단계 중 하나에 속합니다', px0, bottomY);
+      else ctx.fillText('20장 전체가 지도의 다섯 구역 중 하나에 속합니다', px0, bottomY);
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 단계 (준비 → 후보 → 튜닝 → 평가 → 전달)', true);
-      E.big('모델링 여정의 지도', '20장이나 되는 고급 파트를 장별로 하나씩 외울 필요는 없습니다. 모든 예측 모델링은 결국 데이터 준비 → 모델 후보 만들기 → 튜닝 → 평가 → 전달이라는 다섯 단계를 돈다는 것만 기억하면 됩니다. 지금 여러분이 서 있는 12·13장은 이 지도 자체를 그리는 문 앞이고, 14장은 데이터 준비, 15장부터 21장까지는 모델 후보를 만들고 다듬는 가장 두꺼운 구간, 22장부터 28장까지는 평가, 마지막 29~31장은 결과를 해석해 전달하는 단계입니다.'); }
+      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 구역 (문제정의 → 준비 → 후보·튜닝 → 분류·평가 → 전달)', true);
+      E.big('모델링 여정의 지도', '20장이나 되는 고급 파트를 장별로 하나씩 외울 필요는 없습니다. 이 지도는 문제정의 → 데이터 준비 → 모델 후보·튜닝 → 분류·평가 → 해석·전달의 다섯 구역으로 나뉜다는 것만 기억하면 됩니다. 지금 여러분이 서 있는 12·13장은 이 지도 자체를 그리는 문 앞이고, 14장은 데이터 준비, 15장부터 21장까지는 모델 후보를 만들고 다듬는 가장 두꺼운 구간, 22장부터 28장까지는 분류 모델과 평가, 마지막 29~31장은 결과를 해석해 전달하는 단계입니다.'); }
   },
 
   // ══════════ 5. 성공을 정의하는 법 ══════════
@@ -527,6 +527,7 @@
     enter:function(E){ var self=this;
       var best=null, bestAcc=null;
       var grid=SCORE.slice().sort(function(a,b){return a-b;});
+      // 동점이면 더 높은(까다로운) 임계값을 택함
       grid.forEach(function(th){
         var c=confAt(th);
         if(best===null || c.cost<best.cost) best={th:th, c:c};
@@ -560,7 +561,7 @@
       var px0=W*0.47, px1=W*0.965, ay0=42, ay1=210;
       function PX(x){ return px0+x*(px1-px0); }
       ctx.fillStyle=TXT; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('위험점수 '+N_F+'건 — 초록=사기 아님, 빨강=사기', px0, 24);
+      ctx.fillText('위험점수 '+N_F+'건 — 초록=정상, 빨강=사기(점수는 확률이 아닌 순위값)', px0, 24);
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(px0,ay1); ctx.lineTo(px1,ay1); ctx.stroke();
       for(i=0;i<N_F;i++){

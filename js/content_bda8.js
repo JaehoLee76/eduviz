@@ -119,8 +119,8 @@
       ctx.fillStyle=BLU; ctx.fillText('현재  b0='+b0.toFixed(0)+' · b1='+b1.toFixed(1), W*0.04, ry);
       ctx.fillStyle=GLD; ctx.fillText('SSE(현재) = '+sseCur.toFixed(1), W*0.04, ry+19);
       ctx.fillStyle=GRN; ctx.fillText('SSE(최소) = '+ols.sse.toFixed(1)+'  (b0*='+ols.b0.toFixed(1)+', b1*='+ols.b1.toFixed(2)+')', W*0.04, ry+38);
-      ctx.fillStyle=(ratio<1.03)?GRN:DIM;
-      ctx.fillText(ratio<1.03?'최소제곱해에 도달했습니다!':(ratio<3?'최소의 '+ratio.toFixed(2)+'배 큽니다':'최소의 '+ratio.toFixed(0)+'배 큽니다'), W*0.04, ry+57);
+      ctx.fillStyle=(ratio<1.10)?GRN:DIM;
+      ctx.fillText(ratio<1.10?'최소제곱해에 거의 닿았습니다 (최소의 '+ratio.toFixed(2)+'배, 눈금 간격 안에서 가장 가까운 자리)':(ratio<3?'최소의 '+ratio.toFixed(2)+'배 큽니다':'최소의 '+ratio.toFixed(0)+'배 큽니다'), W*0.04, ry+57);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
       ctx.fillText('SSE가 가장 작아지는 지점 — 그것이 최소제곱해(OLS)입니다', W*0.04, ry+80);
 
@@ -281,7 +281,7 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var olsA=olsSimple(STUDY_X,STUDY_Y), olsB=olsSimple(CURV_X,CURV_Y);
       var sel=s.sel, cur=sel?olsB:olsA, X=sel?CURV_X:CURV_X, XX=sel?CURV_X:STUDY_X;
-      // ★실계산: 곡률 상관 — 잔차와 (적합값-평균)² 의 상관(0에 가까우면 무작위, 크면 U자 패턴)
+      // ★실계산: 곡률 상관 — 잔차와 (적합값-평균)² 의 상관(0에 가까우면 무작위, 절댓값이 크면 곡선 패턴; −는 ∩, +는 U)
       function curvature(o){ var mfit=mean(o.fitted), dev2=[], i2;
         for(i2=0;i2<o.fitted.length;i2++) dev2.push((o.fitted[i2]-mfit)*(o.fitted[i2]-mfit));
         return corr(dev2,o.resid); }
@@ -303,10 +303,10 @@
       ctx.fillStyle=ROSE; ctx.fillText('데이터 B(곡선형) R² = '+olsB.r2.toFixed(4), W*0.04, ry+19);
       ctx.fillStyle=GLD; ctx.fillText('현재 선택: 데이터 '+(sel?'B':'A'), W*0.04, ry+38);
       ctx.fillStyle=(Math.abs(curSel)>0.3)?RED:GRN;
-      ctx.fillText('곡률 상관 = '+curSel.toFixed(3)+(Math.abs(curSel)>0.3?'  (패턴 있음!)':'  (거의 무작위)'), W*0.04, ry+57);
+      ctx.fillText('곡률 상관 = '+curSel.toFixed(3)+(Math.abs(curSel)>0.3?'  (패턴 있음! '+(curSel<0?'∩ 모양':'U 모양')+')':'  (거의 무작위)'), W*0.04, ry+57);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-      ctx.fillText('R²가 높아도 잔차에 곡선 패턴이 남으면', W*0.04, ry+80);
-      ctx.fillText('직선 모형이 놓친 게 있다는 신호입니다', W*0.04, ry+96);
+      ctx.fillText('곡률 상관 = 잔차와 (적합값−평균)²의 상관', W*0.04, ry+80);
+      ctx.fillText('R²가 높아도 잔차에 곡선 패턴이 남으면 직선이 놓친 구조가 있다는 신호입니다', W*0.04, ry+96);
 
       // 우측: 잔차 대 적합값(선택된 데이터셋)
       var sx0=W*0.47, sx1=W*0.965, sTop=30, sBot=210;
@@ -352,7 +352,7 @@
       ctx.fillText('곡률상관  A='+curvA.toFixed(2)+'  B='+curvB.toFixed(2)+' — B는 R²는 높아도 곡선 패턴이 뚜렷합니다', sx0, by0+76);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 데이터셋을 바꿔 잔차의 모양을 비교해 보세요', true);
-      E.big('얼마나 잘 맞는가 — R²와 잔차', 'R²는 전체 변동 중 모형이 설명한 비율입니다(1 − SSE/SST). 그런데 R²가 높다고 다 좋은 모형은 아닙니다 — 잔차를 적합값에 대해 그려 보면, 진짜 좋은 모형은 특별한 무늬 없이 흩어지고, 직선으로 곡선 관계를 억지로 맞춘 모형은 잔차에 U자 패턴이 남습니다. R² 하나만 보지 말고 잔차 그림을 꼭 함께 보세요.'); }
+      E.big('얼마나 잘 맞는가 — R²와 잔차', 'R²는 전체 변동 중 모형이 설명한 비율입니다(1 − SSE/SST). 그런데 R²가 높다고 다 좋은 모형은 아닙니다 — 잔차를 적합값에 대해 그려 보면, 진짜 좋은 모형은 특별한 무늬 없이 흩어지고, 직선으로 곡선 관계를 억지로 맞춘 모형은 잔차에 곡선 패턴이 남습니다(체감형이면 가운데가 위로 솟은 ∩ 모양). R² 하나만 보지 말고 잔차 그림을 꼭 함께 보세요.'); }
   },
 
   // ══════════ 4. 여러 변수를 함께 — 다중 회귀와 다중공선성 ══════════
@@ -367,7 +367,7 @@
       var r12=corr(EXP,X2);
       // VIF: X2를 EXP에 회귀했을 때의 R² 로 계산 — 1/(1-R²)
       var aux=olsSimple(EXP,X2);
-      var vif=1/(1-aux.r2);
+      var vif=1/(1-aux.r2); var seUp=Math.sqrt(vif);
 
       var code=[
         {t:'X = df[["exp","x2"]]', hl:'df[["exp","x2"]]'},
@@ -383,10 +383,11 @@
       ctx.fillStyle=BLU; ctx.fillText('b1(경력)  = '+m2.beta[1].toFixed(2), W*0.04, ry);
       ctx.fillStyle=ROSE; ctx.fillText('b2(X2)    = '+m2.beta[2].toFixed(2), W*0.04, ry+19);
       ctx.fillStyle=GLD; ctx.fillText('상관(경력,X2) = '+r12.toFixed(3), W*0.04, ry+38);
-      ctx.fillStyle=(vif>5)?RED:GRN;
-      ctx.fillText('VIF = '+vif.toFixed(2)+(vif>5?'  (심각한 공선성)':(vif>2?'  (주의)':'  (양호)')), W*0.04, ry+57);
+      ctx.fillStyle=(vif>10)?RED:(vif>5?GLD:GRN);
+      ctx.fillText('VIF = '+vif.toFixed(2)+(vif>10?'  (심각한 공선성)':(vif>5?'  (주의)':'  (양호)')), W*0.04, ry+57);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-      ctx.fillText('α를 올려 X2를 경력과 가깝게 만들어 보세요 — 계수가 요동칩니다', W*0.04, ry+80);
+      ctx.fillText('계수의 분산이 VIF배, 표준오차가 √VIF = '+seUp.toFixed(2)+'배로 부풀어 있습니다', W*0.04, ry+80);
+      ctx.fillText('α를 올려 X2를 경력과 가깝게 만들어 보세요 — 계수가 요동칩니다', W*0.04, ry+98);
 
       // 우측 상단: X1 vs X2 산점도(공선성 시각화)
       var sx0=W*0.47, sx1=W*0.965, pTop=30, pBot=170, axMin=0, axMax=11;
@@ -429,13 +430,13 @@
       ctx.fillText('α=0일 땐 X2가 독립적이라 계수가 안정적이고, α→0.95로 갈수록 부호가 뒤집히거나 커집니다', sx0, by0+90);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 α를 올려 보세요 — X2가 경력과 닮을수록 계수가 불안정해집니다', true);
-      E.big('여러 변수를 함께 — 다중 회귀와 다중공선성', '변수를 하나 더 넣으면 "다른 변수를 고정했을 때"라는 조건이 붙어 계수의 의미가 미묘해집니다. 그런데 두 변수가 서로 강하게 상관되어 있으면(다중공선성) 데이터가 둘의 개별 효과를 구분할 정보를 주지 못해 계수가 크게 흔들리고 부호까지 뒤집힐 수 있습니다. VIF(분산팽창지수)가 5를 넘으면 위험 신호로 봅니다.'); }
+      E.big('여러 변수를 함께 — 다중 회귀와 다중공선성', '변수를 하나 더 넣으면 "다른 변수를 고정했을 때"라는 조건이 붙어 계수의 의미가 미묘해집니다. 그런데 두 변수가 서로 강하게 상관되어 있으면(다중공선성) 데이터가 둘의 개별 효과를 구분할 정보를 주지 못해 계수가 크게 흔들리고 부호까지 뒤집힐 수 있습니다. VIF(분산팽창지수)가 5를 넘으면 주의, 10을 넘으면 심각한 신호로 봅니다.'); }
   },
 
   // ══════════ 5. 모델을 진단하다 ══════════
   { id:'bda8_05',
     enter:function(E){ var self=this; this.s={y11:80};
-      E.controls('<div class="ctrl"><label>새 점(경력15년)의 연봉 지표 y11</label><input type="range" id="b85y" min="20" max="160" step="2" value="80"><output id="b85yo">80</output></div>');
+      E.controls('<div class="ctrl"><label>새 점(공부 15시간)의 시험 점수 y11</label><input type="range" id="b85y" min="30" max="130" step="2" value="80"><output id="b85yo">80</output></div>');
       E.bind('#b85y','input',function(e){ self.s.y11=+e.target.value; document.getElementById('b85yo').textContent=self.s.y11; });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, y11=s.y11, i;
@@ -480,7 +481,7 @@
       function PY(y){ return sBot-(y-yMin)/(yMax-yMin)*(sBot-sTop); }
       ctx.font='11.5px sans-serif'; ctx.textAlign='left';
       ctx.fillStyle=BLU; ctx.fillText('● 기존 10개', sx0, 26);
-      ctx.fillStyle=RED; ctx.fillText('★ 새 점(경력15)', sx0+96, 26);
+      ctx.fillStyle=RED; ctx.fillText('★ 새 점(15시간)', sx0+96, 26);
       ctx.fillStyle=DIM; ctx.fillText('┄ 없을 때', sx0+220, 26);
       ctx.fillStyle=ROSE; ctx.fillText('― 있을 때', sx0+300, 26);
       ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=1;
@@ -504,7 +505,7 @@
       for(i=0;i<=15;i+=5){ ctx.fillText(''+i, PX(i), sBot+16);
         ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(PX(i),sBot); ctx.lineTo(PX(i),sBot+4); ctx.stroke(); }
       ctx.fillStyle=TXT; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('점 하나가 경력 15에서 멀찍이 떨어져 있어 지렛대가 큽니다(레버리지)', sx0, sBot+34);
+      ctx.fillText('새 점은 공부 15시간 — 기존 자료에서 멀어 지렛대가 큽니다(레버리지)', sx0, sBot+34);
 
       // 우측 하단: 레버리지·Cook's D 게이지(기준선 대비)
       var gy0=254, gw=sx1-sx0-170;
@@ -528,10 +529,11 @@
       ctx.fillStyle=TXT; ctx.font='11.5px ui-monospace,Menlo,monospace'; ctx.fillText(cooksD.toFixed(3), sx0+110+gw+8, gy0+34);
 
       ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('기존 직선이 15시간에서 예측하는 점수 = '+(base.b0+base.b1*15).toFixed(1)+' (이 근처에 두면 Cook D 가 작아집니다)', sx0, gy0+80);
       ctx.fillText('노란 눈금 = 경고 기준선(레버리지 2p/n · Cook 4/n) — 막대가 넘으면 영향점 의심', sx0, gy0+62);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 새 점의 값을 극단으로 옮겨 보세요 — 회귀선이 통째로 끌려갑니다', true);
-      E.big('모델을 진단하다', '적합도 하나만 믿고 회귀 결과를 발표하면 위험합니다. 경력이 15년으로 유별난 점 하나를 슬라이더로 움직여 보세요 — 값이 극단으로 갈수록 레버리지와 Cook 거리가 커지고, 회귀선 전체가 그 점 쪽으로 끌려갑니다. 진단 없이 계수를 믿는 것은, 지도 없이 낯선 길을 걷는 것과 같습니다.'); }
+      E.big('모델을 진단하다', '적합도 하나만 믿고 회귀 결과를 발표하면 위험합니다. 공부 15시간으로 유별난 점 하나의 점수를 슬라이더로 움직여 보세요 — 레버리지는 그대로이고, 점수가 기존 직선이 예측하는 값(약 '+Math.round(base.b0+base.b1*15)+'점)에서 멀어질수록 Cook 거리가 커지며 회귀선 전체가 그 점 쪽으로 끌려갑니다. 진단 없이 계수를 믿는 것은, 지도 없이 낯선 길을 걷는 것과 같습니다.'); }
   }
 
   ];

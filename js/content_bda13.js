@@ -35,7 +35,7 @@
 
   // ── 수치 도구 ──────────────────────────────────────────────
   function mean(a){ var s=0,i; for(i=0;i<a.length;i++) s+=a[i]; return s/a.length; }
-  function sd(a){ var m=mean(a), s=0,i; for(i=0;i<a.length;i++){ var d=a[i]-m; s+=d*d; } return Math.sqrt(s/a.length); }
+  function sd(a){ var m=mean(a), s=0,i; for(i=0;i<a.length;i++){ var d=a[i]-m; s+=d*d; } return Math.sqrt(s/(a.length-1)); }
   function rmseFn(y,yh){ var s=0,i; for(i=0;i<y.length;i++){ var d=y[i]-yh[i]; s+=d*d; } return Math.sqrt(s/y.length); }
   function r2Fn(y,yh){ var m=mean(y), ssr=0, sst=0, i; for(i=0;i<y.length;i++){ ssr+=(y[i]-yh[i])*(y[i]-yh[i]); sst+=(y[i]-m)*(y[i]-m); } return 1-ssr/sst; }
   function pearsonR(x,y){ var n=x.length,i,xbar=mean(x),ybar=mean(y),sxy=0,sxx=0,syy=0;
@@ -162,7 +162,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (행·열 → 산점도 → 구간별 기울기)', true);
-      E.big('사례 소개와 데이터 첫인상', '11장에서 배운 다섯 단계 — 문제정의부터 최종 해석까지 — 를 이번엔 회귀 문제 하나로 처음부터 끝까지 따라갑니다. 차량 24대의 엔진 배기량으로 고속도로 연비를 예측하는 사례입니다. 산점도를 그려보면 상관계수가 매우 큰 음수로 나와 배기량이 클수록 연비가 뚜렷하게 낮아진다는 걸 보여주지만, 배기량 1.0~2.5L 구간과 4.0~6.2L 구간의 기울기를 각각 따로 구해 비교하면 두 값이 꽤 다릅니다 — 데이터가 곧게 뻗은 직선이 아니라 완만하게 휘어 있다는 첫 단서입니다.'); }
+      E.big('사례 소개와 데이터 첫인상', '11장 프로젝트의 다섯 걸음 — 문제정의부터 해석까지 — 를 이번엔 회귀 문제 하나로 처음부터 끝까지 따라갑니다. 차량 24대의 엔진 배기량으로 고속도로 연비를 예측하는 사례입니다. 산점도를 그려보면 상관계수가 매우 큰 음수로 나와 배기량이 클수록 연비가 뚜렷하게 낮아진다는 걸 보여주지만, 배기량 1.0~2.5L 구간과 4.0~6.2L 구간의 기울기를 각각 따로 구해 비교하면 두 값이 꽤 다릅니다 — 데이터가 곧게 뻗은 직선이 아니라 완만하게 휘어 있다는 첫 단서입니다.'); }
   },
 
   // ══════════ 2. 훈련·시험 분할과 기준 모델 ══════════
@@ -171,15 +171,15 @@
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var code=[
-        {t:'X_train, X_test, y_train, y_test =', dim:true},
-        {t:'  train_test_split(X, y, test_size=0.25)', hl:'train_test_split'},
+        {t:'test  = df.iloc[0::4]   # 4대에 1대꼴(체계 추출)', hl:'iloc'},
+        {t:'train = df.drop(test.index)', hl:'drop'},
         {t:'baseline = y_train.mean()', hl:'.mean()'},
         {t:'rmse(y_test, [baseline]*len(y_test))', hl:'rmse'},
         {t:'# 이걸 이겨야 진짜 학습입니다', dim:true}
       ];
       var acti=[1,1,3][s.step];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'split.py', acti);
-      var caps=['훈련·시험을 재현 가능하게 나눕니다',
+      var caps=['4대에 1대꼴로 시험을 뽑아 재현 가능하게 나눕니다',
                 '두 집단이 비슷한 분포인지 봅니다',
                 '아무것도 안 배운 기준선의 오차'];
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
@@ -371,8 +371,9 @@
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=GLD; ctx.fillText('차수='+s.deg+' → 훈련 RMSE='+trR.toFixed(2)+'mpg', W*0.04, ry);
       ctx.fillStyle=BLU; ctx.fillText('시험 RMSE='+teR.toFixed(2)+'mpg', W*0.04, ry+19);
-      ctx.fillStyle=(gap>0.5)?RED:GRN;
-      ctx.fillText('격차='+gap.toFixed(2)+'mpg'+(gap>0.5?' (과적합 신호)':' (안정적)'), W*0.04, ry+38);
+      var fitKind=(s.deg<s.best.deg)?0:((s.deg===s.best.deg)?1:2);
+      ctx.fillStyle=[GLD,GRN,RED][fitKind];
+      ctx.fillText('격차='+gap.toFixed(2)+'mpg '+['(과소적합: 훈련·시험 오차 모두 큼)','(적정: 시험 오차가 최소)','(과적합 경향: 시험 오차가 최적보다 +'+(teR-s.best.val).toFixed(2)+')'][fitKind], W*0.04, ry+38);
       ctx.fillStyle=GLD; ctx.fillText('최적 차수 = '+s.best.deg+' (시험 RMSE '+s.best.val.toFixed(2)+')', W*0.04, ry+57);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif';
       ctx.fillText('차수가 낮으면(1) 굽은 관계를 못 담고, 높으면(4) 훈련점을', W*0.04, ry+80);
@@ -434,7 +435,7 @@
         {t:'final.fit(poly2.fit_transform(X_train), y)', hl:'.fit('},
         {t:'rmse(y_test, final.predict(X_test))', hl:'rmse'},
         {t:'# 정확도·단순함 둘 다 만족', dim:true},
-        {t:'# 이 다섯 단계, 20장 내내 반복됩니다', dim:true}
+        {t:'# 이 다섯 걸음, 20장 내내 반복됩니다', dim:true}
       ];
       var acti=[2,2,4][s.step];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'final.py', acti);
@@ -475,20 +476,20 @@
         ctx.fillText('여기선 이차가 정확도와 단순함 둘 다에서 앞섭니다', px0, 192);
       } else {
         ctx.fillStyle=TXT; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
-        ctx.fillText('이 다섯 단계가 20장 내내 반복됩니다', px0, 32);
+        ctx.fillText('이 다섯 걸음은 20장 내내 반복됩니다', px0, 32);
         ctx.font='12.5px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('데이터 첫인상(1) → 훈련/시험 분할과 기준선(2) → 단순한 모델(3)', px0, 62);
         ctx.fillText('→ 더 유연한 모델과 비교(4) → 선택과 마무리(5)', px0, 82);
         ctx.fillStyle=GLD; ctx.font='600 13px ui-monospace,Menlo,monospace';
-        ctx.fillText('다음 14장부터는 이 다섯 단계 중 "데이터 준비"를 더 깊이 파고듭니다', px0, 116);
+        ctx.fillText('다음 14장부터는 12.4 지도의 "데이터 준비" 구역을 더 깊이 파고듭니다', px0, 116);
         ctx.fillStyle=GRN; ctx.font='600 12.5px sans-serif';
         ctx.fillText('중심화·척도화·왜도 변형·이상치·PCA — 세포 분할 사례로 이어집니다', px0, 150);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('모델이 더 복잡해지고 데이터가 더 커져도, 이 다섯 단계의 뼈대는 그대로입니다', px0, 182);
+        ctx.fillText('모델이 더 복잡해지고 데이터가 더 커져도, 이 다섯 걸음의 뼈대는 그대로입니다', px0, 182);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (네 후보 비교 → 선택이유 → 예고)', true);
-      E.big('선택과 마무리', '기준(평균 찍기)·선형·이차·4차, 네 후보를 같은 시험 6대로 나란히 채점합니다. 4차 모델은 훈련 데이터에는 가장 잘 맞지만 시험 오차는 이차보다 오히려 나쁘고, 이차 모델은 배기량과 연비 사이의 굽은 관계를 충분히 담으면서도 4차보다 훨씬 단순합니다 — 같은 성능이라면 더 단순한 쪽을 고르는 것이 안전하다는 원칙에 따라 이차를 최종으로 선택합니다. 데이터를 만나고, 잣대를 세우고, 단순한 모델부터 시작해 더 유연한 후보와 비교하고, 마지막에 성능과 단순함을 함께 저울질하는 이 다섯 단계는 앞으로 20개 장 내내 형태만 바뀐 채 반복됩니다.'); }
+      E.big('선택과 마무리', '기준(평균 찍기)·선형·이차·4차, 네 후보를 같은 시험 6대로 나란히 채점합니다. 4차 모델은 훈련 데이터에는 가장 잘 맞지만 시험 오차는 이차보다 오히려 나쁘고, 이차 모델은 배기량과 연비 사이의 굽은 관계를 충분히 담으면서도 4차보다 훨씬 단순합니다 — 같은 성능이라면 더 단순한 쪽을 고르는 것이 안전하다는 원칙에 따라 이차를 최종으로 선택합니다. 데이터를 만나고, 잣대를 세우고, 단순한 모델부터 시작해 더 유연한 후보와 비교하고, 마지막에 성능과 단순함을 함께 저울질하는 이 다섯 걸음는 앞으로 20개 장 내내 형태만 바뀐 채 반복됩니다.'); }
   }
 
   ];
