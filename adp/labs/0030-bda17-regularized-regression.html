@@ -161,10 +161,10 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 고급 파트 · 선형 회귀와 규제 모델들</span></nav>
 
 <p class="eyebrow">빅데이터 분석 17장 · 문서형 실험실</p>
-<h1>닮은 열이 많으면 최소제곱이 흔들립니다 — 분자 기술자로 활성을 맞히는 방법 넷<small>8장(선형 회귀)에서는 닮은 두 열이 있으면 자료가 각자의 몫을 가르지 못한다는 것을 보았고, 14장(데이터 전처리)에서는 닮은 열을 새 축으로 바꾸는 주성분을, 15장(과적합과 교차검증)에서는 계수에 벌점을 매기는 능형이라는 이름을 만났습니다. 이 편은 그 세 갈래를 한 자료 위에서 이어 풉니다. 화합물 32건에 기술자 열이 12개이고 몇 열이 서로 닮은 자료에서 최소제곱의 계수가 왜 흔들리는지 보고, 그 흔들림을 방향을 줄여서(주성분 회귀·부분최소제곱, §2), 계수의 크기를 눌러서(능형, §3), 열을 아예 빼서(라쏘, §4) 다루는 법이 어떻게 다른지, 새 화합물의 활성을 맞히는 데 어느 쪽이 나은지, 그리고 그 말을 얼마나 믿을 수 있는지를 직접 만져 본 뒤 한 단락의 보고로 묶습니다.</small></h1>
+<h1>닮은 열이 많으면 최소제곱이 흔들립니다 — 분자 기술자로 활성을 맞히는 방법 넷<small>8장(선형 회귀)에서는 닮은 두 열이 있으면 자료가 각자의 몫을 가르지 못한다는 것을 보았고, 14장(데이터 전처리)에서는 닮은 열을 새 축으로 바꾸는 주성분을, 15장(과적합과 교차검증)에서는 계수에 벌점을 매기는 능형이라는 이름을 만났습니다. 이 편은 그 세 갈래를 한 자료 위에서 이어 풉니다. 화합물 48건 가운데 훈련 조로 쓰는 앞 32건에서, 기술자 열이 12개이고 몇 열이 서로 닮은 자료의 최소제곱 계수가 왜 흔들리는지 보고, 그 흔들림을 방향을 줄여서(주성분 회귀·부분최소제곱, §2), 계수의 크기를 눌러서(능형, §3), 열을 아예 빼서(라쏘, §4) 다루는 법이 어떻게 다른지, 새 화합물의 활성을 맞히는 데 어느 쪽이 나은지, 그리고 그 말을 얼마나 믿을 수 있는지를 직접 만져 본 뒤 한 단락의 보고로 묶습니다.</small></h1>
 
 <div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 훈련 32건으로 눈금 맞춘 표의 VIF 12개와 XᵀX 의 고유값, 최소제곱 계수 12개와 24건씩 60번 뽑아 맞춘 계수의 흔들림, 성분 수 1~12 에서 주성분 회귀와 PLS 의 5겹 RMSE, 능형 α 11칸과 라쏘 λ 8칸의 5겹 RMSE 와 계수, 다섯 방법의 설정 고르기와 시험 조 16건·큰 시험 자료 채점을 쓰는 순서입니다.">
-  <b>[문제]</b> 신약 후보 물질인 화합물 48건을 합성해 <b>활성</b>(activity — 표적에 얼마나 강하게 듣는지 잰 수이고 클수록 강합니다)을 쟀습니다. 48건은 앞으로 합성할 같은 계열의 화합물에서 뽑은 <b>표본</b>으로 읽습니다. 열은 모두 열네 개입니다. <code>id</code> 번호, <code>x1</code>~<code>x12</code> 는 분자의 성질(질량·전하의 쏠림·부피 같은 것)을 숫자로 잰 <b>기술자</b> (descriptor) 열 12개(열 이름은 번호만 붙였고 몇 열이 어떤 성질인지는 문제가 알려 주지 않습니다), <code>activity</code> 는 맞힐 목표(target)입니다. 1~32번 32건을 <b>훈련 조</b>, 33~48번 16건을 처음부터 따로 떼어 둔 <b>시험 조</b>(채점용)로 둡니다. 계수는 절편까지 13개인데 훈련 건수는 32건이라, 건수가 계수 수의 세 배도 못 됩니다. 기술자는 모두 훈련 조의 평균과 표준편차(건수 n 으로 나눈 값)로 눈금을 맞춘 뒤 씁니다(14장 §1 의 눈금 맞추기. 열의 단위가 계수와 벌점의 크기를 좌우하지 않게 하려는 것입니다). 모델을 고르는 일은 훈련 조 안의 5겹에서만 하고, 시험 조는 §6 에서 한 번만 엽니다(15장 §5).<br>
+  <b>[문제]</b> 신약 후보 물질인 화합물 48건을 합성해 <b>활성</b>(activity — 표적에 얼마나 강하게 듣는지 잰 수이고 클수록 강합니다)을 쟀습니다. 48건은 앞으로 합성할 같은 계열의 화합물에서 뽑은 <b>표본</b>으로 읽습니다. 열은 모두 열네 개입니다. <code>id</code> 번호, <code>x1</code>~<code>x12</code> 는 분자의 성질(질량·전하의 쏠림·부피 같은 것)을 숫자로 잰 <b>기술자</b> (descriptor) 열 12개(열 이름은 번호만 붙였고 몇 열이 어떤 성질인지는 문제가 알려 주지 않습니다), <code>activity</code> 는 맞힐 목표(target)입니다. 1~32번 32건을 <b>훈련 조</b>, 33~48번 16건을 처음부터 따로 떼어 둔 <b>시험 조</b>(채점용)로 둡니다. 계수는 절편까지 13개인데 훈련 건수는 32건이라, 건수가 계수 수의 세 배도 못 됩니다. 기술자는 모두 훈련 조의 평균과 표준편차(건수 n 으로 나눈 값)로 눈금을 맞춘 뒤 씁니다(9장 §4 의 눈금 맞추기이고, 14장 §1 에서는 표준화라 부른 것과 같은 일입니다. 열의 단위가 계수와 벌점의 크기를 좌우하지 않게 하려는 것입니다). 모델을 고르는 일은 훈련 조 안의 5겹에서만 하고, 시험 조는 §6 에서 한 번만 엽니다(15장 §5).<br>
   <b>이 자료로 무엇을 묻는가</b> — <b>"열이 훈련 건수에 비해 많고 몇 열이 서로 닮은 자료에서 보통의 최소제곱은 왜 흔들리고, 방향을 줄이는 방법(주성분 회귀·PLS)·계수를 누르는 방법(능형)·열을 빼는 방법(라쏘)(이름은 §2~§4 에서 하나씩 정의합니다)은 그 흔들림을 어떻게 다르게 다루며, 새 화합물의 활성을 맞히는 데 어느 쪽이 나은가. 그리고 그 말을 얼마나 믿을 수 있는가."</b> 여섯 가지를 풉니다.
   <ol>
     <li>훈련 32건으로 눈금 맞춘 표의 VIF 12개와 XᵀX 의 고유값 12개, 최소제곱 계수 12개를 쓰고, 훈련 건에서 24건씩 60번 뽑아 다시 맞췄을 때 계수가 흔들리는 폭을 쓰세요(§1).</li>
@@ -186,12 +186,12 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
       <li>변수 번호의 역할: k = 0, 1, 2 는 세 <b>요인</b> u(질량 계열)·v(전하 계열)·w(부피 계열), k = 3~9 는 열마다 따로 더하는 잡음 e1~e7, k = 10~14 는 요인 없이 독립인 열 x8~x12 자체, k = 15 는 활성의 잡음 ε 입니다.</li>
       <li>기술자: <code>x1 = u + 0.25·e1</code>, <code>x2 = u + 0.25·e2</code> (같은 요인 u 에 잡음만 다른 두 열), <code>x3 = v + 0.25·e3</code>, <code>x4 = v + 0.25·e4</code>, <code>x5 = w + 0.3·e5</code>, <code>x6 = w + 0.3·e6</code>, <code>x7 = w + 0.3·e7</code>, <code>x8~x12</code> 는 k = 10~14 의 값 그대로. 열 값은 소수 셋째 자리로 반올림하고(<code>f"{x:.3f}"</code>) 이후 계산은 반올림한 값으로 합니다.</li>
       <li><code>activity</code> = <code>50 + 5·u + 2.5·v + 2.5·ε</code> 를 소수 둘째 자리로 반올림. 활성은 질량 계열 u 와 전하 계열 v 에만 달려 있어서, 활성을 정말로 움직이는 것은 x1~x4 의 두 닮은 쌍이고 부피 계열 x5~x7 과 x8~x12 는 활성과 관계가 없습니다.</li>
-      <li><b>큰 시험 자료</b>: 같은 규칙에서 기준시드를 424242 로, 건수를 2,000 으로 바꿔 만든 것입니다. <b>새로 만든 자료 100벌</b>: r = 0~99 번째 자료는 기준시드 <code>9000 + 101×r</code> 로 같은 규칙을 32건만큼 만든 것입니다(훈련 조와 같은 건수). 이 100벌은 §1~§6 의 "100벌 확인"에만 쓰고 답안 코드(§7)에는 넣지 않았습니다. §6 끝의 마지막 실험은 활성만 <code>50 + 1.1·(x1 + x2 + … + x12) + 2.5·ε</code> 로 바꾼 같은 시드의 자료를 씁니다(기술자는 그대로).</li>
+      <li><b>큰 시험 자료</b>: 같은 규칙에서 기준시드를 424242 로, 건수를 2,000 으로 바꿔 만든 것입니다. <b>새로 만든 자료 100벌</b>: r = 0~99 번째 자료는 기준시드 <code>9000 + 101×r</code> 로 같은 규칙을 32건만큼 만든 것입니다(훈련 조와 같은 건수). §5 슬라이더의 자료 번호 N = 1~100 은 r = N − 1 이고(번호 1 이 기준시드 9000), 번호 0 은 이 편의 48건 자료입니다. 이 100벌은 §1~§6 의 "100벌 확인"에만 쓰고 답안 코드(§7)에는 넣지 않았습니다. §6 끝의 마지막 실험은 활성만 <code>50 + 1.1·(x1 + x2 + … + x12) + 2.5·ε</code> 로 바꾼 같은 시드의 자료를 씁니다(기술자는 그대로).</li>
     </ul>
   </details>
   <div class="two">
     <div><div class="rowlab">연습에 쓰는 규칙 — 모두 고정되어 있습니다</div>
-      <p style="font-size:.86rem;margin:.3rem 0"><b>5겹</b>: 훈련 조 <span class="qv-ntr"></span>건을 시드 101 의 순서로 줄 세워(시드 s 로 난수 n개를 만들어 작은 값부터 번호를 매기고, 같은 값이면 먼저 나온 것이 앞) 0, 1, 2, 3, 4, 0, 1, … 조를 번갈아 주고 조마다 한 번씩 검증으로 씁니다. 눈금 맞추기와 모델 맞추기는 폴드마다 훈련 쪽으로만 합니다. 5겹 RMSE 는 조별 RMSE 의 평균, 표준오차는 조별 RMSE 의 표준편차 ÷ √5 입니다(13장·15장). <b>뽑아 맞추기 60번</b>(§1·§4): 시드 777 로 난수 60×32 개를 만들어 32개씩 끊고, 끊음마다 작은 값부터 번호를 매긴 순서의 앞 m건을 훈련 32건에서 뽑아 그 m건으로 눈금을 맞추고 모델을 맞춥니다. <b>설정 격자</b>: 능형 α = 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 라쏘 λ = 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 성분 수 k = 1~12. <b>설정 고르기</b>: 5겹 RMSE 가 가장 낮은 칸(같으면 앞 칸). 한 표준오차 규칙(15장 §4)은 §6 의 팝업에서 따로 봅니다. 라쏘의 좌표하강은 계수가 한 바퀴에 10<sup>−10</sup> 넘게 안 바뀌면 멈춥니다.</p></div>
+      <p style="font-size:.86rem;margin:.3rem 0"><b>5겹</b>: 훈련 조 <span class="qv-ntr"></span>건에 시드 101 로 난수를 하나씩 붙이고, 작은 난수부터 순위 0, 1, 2, …를 매깁니다(같은 값이면 먼저 나온 것이 앞). 건 번호가 아니라 이 <b>순위를 5 로 나눈 나머지</b>가 그 건의 조 번호입니다(순위 0·5·10·… 은 0조, 순위 1·6·11·… 은 1조, …). 조마다 한 번씩 검증으로 씁니다. 눈금 맞추기와 모델 맞추기는 폴드마다 훈련 쪽으로만 합니다. 5겹 RMSE 는 조별 RMSE 의 평균, 표준오차는 조별 RMSE 의 표준편차 ÷ √5 입니다(13장·15장). <b>뽑아 맞추기 60번</b>(§1·§4): 시드 777 로 난수 60×32 개를 만들어 32개씩 끊고, 끊음마다 작은 값부터 번호를 매긴 순서의 앞 m건을 훈련 32건에서 뽑아 그 m건으로 눈금을 맞추고 모델을 맞춥니다. <b>설정 격자</b>: 능형 α = 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 라쏘 λ = 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 성분 수 k = 1~12. <b>설정 고르기</b>: 5겹 RMSE 가 가장 낮은 칸(같으면 앞 칸). 한 표준오차 규칙(15장 §4)은 §6 의 팝업에서 따로 봅니다. 라쏘의 좌표하강은 계수가 한 바퀴에 10<sup>−10</sup> 넘게 안 바뀌면 멈춥니다.</p></div>
     <div><div class="rowlab">점수 표기와 앞 장에서 온 낱말</div>
       <p style="font-size:.86rem;margin:.3rem 0">RMSE·계수·상관·비율은 소수 셋째 자리까지 <code>f"{x:.3f}"</code> 꼴로, VIF·고유값은 소수 첫째 자리까지, α·λ·k 는 격자의 값 그대로 씁니다. 1~16장에서 정의한 낱말(표본·시드·눈금 맞추기·VIF·주성분·5겹 교차검증·표준오차·시험 조와 훈련 조·RMSE·하이퍼파라미터·한 표준오차 규칙)은 다시 풀지 않고 쓰는 자리에서 한 구절로만 되짚습니다. 이 편의 숫자는 모두 이 자료의 값이며, 표시된 숫자를 한 곳에서 바꾸면 그 숫자를 쓰는 모든 곳이 함께 바뀝니다.</p></div>
   </div>
@@ -211,6 +211,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   </ol>
 </div>
 
+<div class="note"><b>이 편의 문자 약속</b> — 앞 장의 문자와 겹치는 것을 먼저 갈라 둡니다. <b>w</b>(w_j, ŵ)는 회귀 <b>계수</b>이고, PLS 의 <b>방향</b>은 <b>d</b> 로 따로 씁니다(§2). <b>λ</b> 는 이 편에서 라쏘의 벌점 세기이며 14장 Box-Cox 의 지수 λ, 16장의 예측을 미는 배수 λ 와 다릅니다. <b>s</b> 는 XᵀX 의 고유값(§1)이고 8장의 잔차 표준오차 s 와 다릅니다. <b>k</b> 는 남기는 성분의 수이고 10장 kNN 의 이웃 수 k 와 다릅니다. <b>V</b> 는 고유값마다의 방향(길이 1 인 벡터, 14장 §3 의 고유벡터)을 열로 모은 행렬입니다. <b>α</b>(능형의 벌점 세기)는 15장과 같은 뜻이고, <b>ρ</b>(§4)는 상관계수가 아니라 소프트 임계값에 들어가는 값입니다. n 은 건수, m 은 §1 에서 뽑는 건수입니다. 이 편에서는 따로 말하지 않으면 이 뜻입니다.</div>
+
 <div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
   <ol>
     <li>XᵀX 의 고유값 s·계수의 분산이 s 에 반비례한다는 것 — §1</li>
@@ -219,7 +221,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li>라쏘 (lasso)·소프트 임계값·좌표하강·살아남은 열 — §4</li>
     <li>다섯 방법의 겨루기·새 자료 100벌의 짝 차이 — §5, 보고 — §6</li>
   </ol>
-  <div class="note">이 장의 범위를 넘는 것은 그 자리에서 어느 장에서 더 깊이 다루는지 가리킵니다. 선형이라는 가정 자체를 내려놓는 모델은 18장(비선형 회귀 모델)입니다. 이 편의 벌점은 선형 회귀의 계수에 매기는 것만 다루며, 분류 모델의 규제 세기 C(10장)와 같은 생각이지만 이 편에서 이어 풀지 않습니다.</div>
+  <div class="note">이 장의 범위를 넘는 것은 그 자리에서 어느 장에서 더 깊이 다루는지 가리킵니다. 선형이라는 가정 자체를 내려놓는 모델은 18장(비선형 회귀 모델)입니다. 이 시리즈 어느 장에서도 다루지 않는 것(엘라스틱넷·벌점이 있는 계수의 신뢰구간과 p 값·목표가 여럿인 PLS)은 맨 아래 「물으세요」에 질문으로만 남겨 두었습니다. 이 편의 벌점은 선형 회귀의 계수에 매기는 것만 다루며, 분류 모델의 규제 세기 C(10장)와 같은 생각이지만 이 편에서 이어 풀지 않습니다.</div>
 </div>
 
 <div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>진단 → 방향 줄이기 → 크기 누르기 → 열 빼기 → 겨루기</b> 다섯 걸음입니다. 앞 장의 다섯 걸음 흐름(13장의 만나기·잣대·단순·유연·선택)과 견주면 이 편은 그 가운데 <b>유연</b>한 모델과 <b>선택</b> 사이에서, 열이 많을 때 모델을 얌전하게 만드는 길 셋을 펼친 것입니다. 어느 걸음에서나 모델은 훈련 조 안에서만 맞추고 고르며, 시험 조는 §6 에서 한 번만 엽니다.
@@ -240,9 +242,9 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <!-- ═══════════ §1 ═══════════ -->
 <h2><span class="step">1</span>막힘 — 열이 12개이고 몇 열이 서로 닮은 자료에서, 최소제곱이 내놓은 계수를 믿어도 되나</h2>
 <p class="where">뼈대 걸음 <b>진단</b> — 최소제곱이 어디서 어떻게 흔들리는지 잽니다. 8장 §1 의 최소제곱, §6 의 닮은 열과 VIF, 14장 §3 의 고유값을 씁니다.</p>
-<p style="font-size:.94rem">8장 §6 에서는 닮은 두 열이 있으면 자료가 각자의 몫을 가르지 못하고, 그 정도를 VIF (variance inflation factor, 한 열을 나머지 열들로 설명한 R² 로 1 ÷ (1 − R²) 을 구한 값이며 5 초과를 주의, 10 초과를 심각으로 봅니다)로 잰다고 했습니다. 이 자료에서는 그 일이 세 곳에서 일어납니다. 훈련 32건으로 눈금을 맞춘 표에서 열끼리의 상관을 재면 x1 과 x2 는 <span class="qv-c12"></span>, x3 와 x4 는 <span class="qv-c34"></span>, x5·x6·x7 은 서로 <span class="qv-ctrioLo"></span>~<span class="qv-ctrioHi"></span> 로 닮았고, x8~x12 는 어느 열과도 상관의 크기가 <span class="qv-cOth"></span> 이하라 닮은 열이 없습니다. VIF 는 상관행렬의 역행렬의 대각선 원소와 같아서 그렇게 계산했고, 아래 표에서 x1~x4 는 <span class="qv-vifPairLo"></span>~<span class="qv-vifPairHi"></span>, x5~x7 은 <span class="qv-vifTrioLo"></span>~<span class="qv-vifTrioHi"></span>, 나머지 다섯 열은 <span class="qv-vifOthLo"></span>~<span class="qv-vifOthHi"></span> 입니다.</p>
+<p style="font-size:.94rem">8장 §6 에서는 닮은 두 열이 있으면 자료가 각자의 몫을 가르지 못하고, 그 정도를 VIF (variance inflation factor, 한 열을 나머지 열들로 설명한 R² 로 1 ÷ (1 − R²) 을 구한 값이며 5 초과를 주의, 10 초과를 심각으로 봅니다)로 잰다고 했습니다. 이 자료에서는 그 일이 세 곳에서 일어납니다. 훈련 32건으로 눈금을 맞춘 표에서 열끼리의 상관을 재면 x1 과 x2 는 <span class="qv-c12"></span>, x3 와 x4 는 <span class="qv-c34"></span>, x5·x6·x7 은 서로 <span class="qv-ctrioLo"></span>~<span class="qv-ctrioHi"></span> 로 닮았고, x8~x12 는 어느 열과도 상관의 크기가 <span class="qv-cOth"></span> 이하라 닮은 열이 없습니다. VIF 는 한 열을 나머지 열로 설명한 R² 에서 1 ÷ (1 − R²) 로 구하는데, 12열을 한꺼번에 구할 때는 상관행렬의 역행렬의 대각선 원소가 바로 그 값이어서(알려진 성질입니다) 그렇게 계산했고, 아래 표에서 x1~x4 는 <span class="qv-vifPairLo"></span>~<span class="qv-vifPairHi"></span>, x5~x7 은 <span class="qv-vifTrioLo"></span>~<span class="qv-vifTrioHi"></span>, 나머지 다섯 열은 <span class="qv-vifOthLo"></span>~<span class="qv-vifOthHi"></span> 입니다.</p>
 <div class="tbwrap"><table class="gt" id="tb1v"></table></div>
-<p style="font-size:.94rem">표의 마지막 줄이 이 절의 물음입니다. 활성과 상관이 거의 없는 부피 계열 x5·x6·x7(상관의 크기 <span class="qv-trioYLo"></span>~<span class="qv-trioYHi"></span>)에 최소제곱은 <span class="qv-ols5"></span>·<span class="qv-ols6"></span>·<span class="qv-ols7"></span> 이라는 크고 서로 반대인 계수를 주었고, 세 계수의 합은 <span class="qv-olsTrioSum" data-j="ro"></span> 작아 이 세 열이 하는 일은 거의 서로 상쇄됩니다. 닮은 열 사이에서 몫을 어떻게 나누든 합이 같으면 훈련 자료의 오차는 똑같으니, 최소제곱은 몫을 나누는 방식을 자료의 잡음이 정하는 대로 따라갑니다. 그렇다면 이 계수를 믿어도 될까요? 믿을 만한 계수라면 자료가 조금 달라져도 크게 안 변해야 합니다. 훈련 32건에서 m건만 뽑아 다시 맞추는 일을 60번 되풀이해 직접 확인합니다.</p>
+<p style="font-size:.94rem">표의 마지막 줄이 이 절의 물음입니다. 활성과 상관이 거의 없는 부피 계열 x5·x6·x7(상관의 크기 <span class="qv-trioYLo"></span>~<span class="qv-trioYHi"></span>)에 최소제곱은 <span class="qv-ols5"></span>·<span class="qv-ols6"></span>·<span class="qv-ols7"></span> 이라는 크고 서로 반대인 계수를 주었고, 세 계수의 합은 <span class="qv-olsTrioSum" data-j="ro"></span> 작아 이 세 열이 하는 일은 거의 서로 상쇄됩니다. 닮은 열 사이에서 몫을 어떻게 나누든 합이 같으면 훈련 자료의 오차는 거의 같습니다(열이 완전히 같으면 똑같고, 이 자료처럼 아주 닮았지만 같지는 않으면 몫을 옮긴 만큼 조금씩 늘어나는데, 그 정도를 아래에서 고유값으로 잽니다). 그래서 최소제곱은 몫을 나누는 방식을 자료의 잡음이 정하는 대로 따라갑니다. 그렇다면 이 계수를 믿어도 될까요? 믿을 만한 계수라면 자료가 조금 달라져도 크게 안 변해야 합니다. 이를 확인하려면 자료가 조금씩 달라질 때를 만들어 보면 됩니다. 훈련 32건에서 m건만 뽑아(한 건을 두 번 뽑지 않습니다. 32건을 되돌려 넣으며 다시 뽑는 16장의 부트스트랩과 다릅니다) 다시 맞추는 일을 60번 되풀이해 직접 확인합니다. m 을 32 로 두면 매번 같은 32건이라 흔들림이 0 이고, m 을 줄일수록 자료가 달라지는 폭이 커집니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 점들이 어떤 모양으로 놓이는지(한 계수가 크면 짝 열의 계수는 어떻게 되는지) 2) 슬라이더로 m 을 줄이면 퍼짐이 어떻게 달라지는지 3) 표에서 두 계수의 합의 표준편차가 각 계수의 표준편차보다 작은지 보세요.</div>
 <div class="lab">
   <div class="labtitle">훈련 32건에서 m건씩 60번 뽑아 최소제곱을 다시 맞춘 계수 (점 하나 = 한 번의 맞춤, 별 = 32건 전부로 맞춘 값)</div>
@@ -253,26 +255,31 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="tbwrap"><table class="gt" id="tb1a"></table></div>
   <div class="readout" id="ro1a"></div>
 </div>
-<div class="concl"><p><b>이 자료에서 보인 것.</b> m = 24 로 60번 뽑아 맞췄을 때 x1 의 계수는 표준편차 <span class="qv-sd1"></span>, x2 는 <span class="qv-sd2" data-j="ro"></span> 흔들리는데 둘의 합은 <span class="qv-sdS" data-j="ro"></span> 훨씬 덜 흔들립니다. 점들은 한 계수가 크면 짝 열의 계수가 작아지는 오른쪽 아래로 내려가는 선을 따라 놓이고(상관 <span class="qv-r12"></span>), x3·x4 도 같습니다(합의 표준편차 <span class="qv-sdS34"></span>, 각각 <span class="qv-sd3"></span>·<span class="qv-sd4"></span>). m 을 16 에서 30 까지 어디로 옮겨도 세 묶음 모두 합의 표준편차가 묶음 안 각 계수의 표준편차보다 작았습니다. 자료가 조금 달라질 때마다 "몫을 x1 에 몰지 x2 에 몰지"가 바뀌므로 닮은 열의 개별 계수는 해석할 수 없고, 합만이 자료가 말해 주는 값입니다. 이 60번 뽑기의 표준편차는 같은 32건에서 겹치게 뽑은 것이라 새 자료의 흔들림을 그대로 재는 값은 아니고, 흔들림이 어떤 모양인지 보는 데 씁니다.</p></div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> m = 24 로 60번 뽑아 맞췄을 때 x1 의 계수는 표준편차 <span class="qv-sd1"></span>, x2 는 <span class="qv-sd2" data-j="ro"></span> 흔들리는데 둘의 합은 <span class="qv-sdS" data-j="ro"></span> 훨씬 덜 흔들립니다. 점들은 한 계수가 크면 짝 열의 계수가 작아지는 오른쪽 아래로 내려가는 선을 따라 놓이고(상관 <span class="qv-r12"></span>), x3·x4 도 같습니다(합의 표준편차 <span class="qv-sdS34"></span>, 각각 <span class="qv-sd3"></span>·<span class="qv-sd4"></span>). m 을 16 에서 30 까지 어디로 옮겨도 세 묶음 모두 합의 표준편차가 묶음 안 각 계수의 표준편차보다 작았습니다. 자료가 조금 달라질 때마다 "몫을 x1 에 몰지 x2 에 몰지"가 바뀌므로 닮은 열의 개별 계수는 해석할 수 없고, 합만이 자료가 말해 주는 값입니다. 이 60번 뽑기는 같은 32건에서 겹치게 뽑은 것이라 새 화합물을 합성해 얻는 새 자료의 흔들림을 그대로 재는 값은 아닙니다. 대신 열이 닮았을 때 계수가 자료에 따라 어떤 모양으로 움직이는지(한 계수가 크면 짝 열의 계수가 작아지는 모양)를 보여 줍니다.</p></div>
 <div class="qna" data-label="VIF 가 큰 열은 빼야 하나요?" data-q="VIF 가 크면 그 열을 빼는 것이 맞나요?">
-  <p>VIF 는 열이 다른 열들을 닮은 정도만 재고 활성과의 관계는 보지 않습니다. 이 자료에서 VIF 가 가장 큰 열은 x5~x7(<span class="qv-vifTrioLo"></span>~<span class="qv-vifTrioHi"></span>)인데 활성과는 거의 무관한 열이고, 활성을 정말로 움직이는 x1~x4 의 VIF 는 <span class="qv-vifPairLo"></span>~<span class="qv-vifPairHi"></span> 로 10 안팎입니다. VIF 로 닮은 열을 찾고, 그중 어느 열을 남길지는 활성과의 관계로 따로 정해야 하며, VIF 만 보고 빼면 정작 필요한 열을 잃을 수 있습니다. 8장 §6 의 "점수와의 관련이 더 약한 쪽을 뺀다"는 기준도 같은 이야기입니다.</p>
+  <p>VIF 는 열이 다른 열들을 닮은 정도만 재고 활성과의 관계는 보지 않습니다. 이 자료에서 VIF 가 가장 큰 열은 x5~x7(<span class="qv-vifTrioLo"></span>~<span class="qv-vifTrioHi"></span>)인데 활성과는 거의 무관한 열이라, 위 단추로 VIF 10 초과를 모두 빼 보면(남는 열 <span class="qv-pv10cols"></span>) 큰 시험 자료 RMSE 가 <span class="qv-pa_big"></span> 에서 <span class="qv-pv10_big"></span> 로 내려가고 5겹 RMSE 는 <span class="qv-pa_cv"></span> 에서 <span class="qv-pv10_cv"></span> 로 올라가지만 그 차이는 표준오차(<span class="qv-pa_se"></span>) 안쪽입니다. 이 자료에서는 그 문턱이 맞는 셈입니다. 그런데 문턱을 VIF 5 초과로 낮추면 활성을 정말로 움직이는 x1~x4(VIF <span class="qv-vifPairLo"></span>~<span class="qv-vifPairHi"></span>)까지 빠져(남는 열 <span class="qv-pv5cols"></span>) 큰 시험 자료 RMSE 가 <span class="qv-pv5_big"></span> 로 올라가 훈련 평균만 찍는 기준선(<span class="qv-base_big"></span>)<span class="qv-pv5_cmp"></span>. VIF 는 활성과의 관계를 모르는 잣대라서 문턱을 어디에 두든 어느 열이 필요한지는 알려 주지 못하고, 닮은 열 가운데 어느 열을 남길지는 활성과의 관계로 따로 정해야 합니다. 8장 §6 의 "점수와의 관련이 더 약한 쪽을 뺀다"는 기준도 같은 이야기입니다.</p>
 </div>
 
-<p style="font-size:.94rem"><b>왜 이렇게 되는가.</b> 열이 닮으면 32건이 12개 방향으로 고르게 퍼지지 못하고 몇 방향으로 쏠립니다. 쏠린 정도를 방향마다 재는 수가 눈금 맞춘 표 X(32건 × 12열)에서 만든 행렬 XᵀX(Xᵀ 는 X 의 가로세로를 바꾼 것)의 <b>고유값</b> (eigenvalue) s 입니다. 큰 순서로 s1 ≥ s2 ≥ … ≥ s12 라 하면, s 는 "그 방향으로 32건이 얼마나 퍼졌는가"입니다(14장 §3 의 고유값은 같은 일을 공분산행렬로 한 값이라 여기 s 를 n − 1 = 31 로 나눈 값과 같습니다. 이 편은 건수가 쌓인 XᵀX 로 씁니다). 많이 퍼진 방향에서는 자료가 계수를 잘 정하고, 거의 안 퍼진 방향에서는 못 정합니다. 정확히 이렇습니다.</p>
+<p style="font-size:.94rem"><b>왜 이렇게 되는가.</b> 열이 닮으면 32건이 12개 방향으로 고르게 퍼지지 못하고 몇 방향으로 쏠립니다. 쏠린 정도를 방향마다 재는 수가 눈금 맞춘 표 X(32건 × 12열)에서 만든 행렬 XᵀX(Xᵀ 는 X 의 가로세로를 바꾼 것)의 <b>고유값</b> (eigenvalue) s 입니다. 큰 순서로 s1 ≥ s2 ≥ … ≥ s12 라 하면, s 는 "그 방향으로 32건이 얼마나 퍼졌는가"입니다(14장 §3 의 고유값은 같은 일을 공분산행렬로 한 값이라 여기 s 를 n − 1 = 31 로 나눈 값과 같습니다. 이 편은 건수가 쌓인 XᵀX 로 씁니다). 많이 퍼진 방향에서는 자료가 계수를 잘 정하고, 거의 안 퍼진 방향에서는 못 정합니다. 오차로 옮겨 말하면, 계수를 그 방향으로 길이 1 만큼 옮길 때 훈련 오차 제곱합이 s 만큼 늘어납니다. s 가 작은 방향에서는 계수를 옮겨도 훈련 오차가 거의 안 변해 자료가 그 계수를 못 정합니다. 방향 하나는 12개 열에 실린 정도를 적은 길이 1 의 벡터이고, 12개 방향을 열로 모은 행렬을 V 라 씁니다(V 의 j행 c열 = c번째 방향에 j열이 실린 정도). 흔들림의 크기는 정확히 이렇습니다.</p>
 <div class="eq">
   <span class="eqlab">최소제곱 계수의 분산 — σ² 은 활성의 잡음 분산, s 는 XᵀX 의 고유값</span>
-  <math display="block"><mrow><mtext>Var</mtext><mo stretchy="false">(</mo><mover><mi>w</mi><mo>^</mo></mover><mo stretchy="false">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><msup><mrow><mo stretchy="false">(</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>X</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="1em"/><mtext>j 번째 방향에서는</mtext><mspace width="0.5em"/><mfrac><msup><mi>σ</mi><mn>2</mn></msup><msub><mi>s</mi><mi>j</mi></msub></mfrac></mrow></math>
-  <span class="note">계수의 흔들림은 고유값에 <b>반비례</b>합니다. 8장 §6 에서 표준오차가 √VIF 배로 늘어난다고 한 것을, 방향 하나가 아니라 12개 방향 전체로 쓴 것입니다.</span>
+  <math display="block"><mrow><mtext>Var</mtext><mo stretchy="false">(</mo><mover><mi>w</mi><mo>^</mo></mover><mo stretchy="false">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><msup><mrow><mo stretchy="false">(</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>X</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="1em"/><mtext>c 번째 방향에서는</mtext><mspace width="0.5em"/><mfrac><msup><mi>σ</mi><mn>2</mn></msup><msub><mi>s</mi><mi>c</mi></msub></mfrac></mrow></math>
+  <span class="note">계수의 흔들림은 고유값에 <b>반비례</b>합니다. 행렬을 거꾸로 하면 방향은 그대로이고 고유값만 1 ÷ s 로 뒤집히기 때문입니다. 8장 §6 에서 표준오차가 √VIF 배로 늘어난다고 한 것을, 방향 하나가 아니라 12개 방향 전체로 쓴 것입니다.</span>
+</div>
+<div class="eq">
+  <span class="eqlab">열 하나(j열)의 계수 분산 — 방향마다 (그 열이 실린 정도)² ÷ s 를 더합니다</span>
+  <math display="block"><mrow><mtext>Var</mtext><mo stretchy="false">(</mo><msub><mover><mi>w</mi><mo>^</mo></mover><mi>j</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><munder><mo>∑</mo><mi>c</mi></munder><mfrac><msup><mrow><mo stretchy="false">(</mo><msub><mi>V</mi><mrow><mi>j</mi><mi>c</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msub><mi>s</mi><mi>c</mi></msub></mfrac></mrow></math>
+  <span class="note">열 하나의 계수는 12개 방향에 걸쳐 있어서 s 가 작은 방향에 크게 실린 열일수록 흔들립니다. 방향마다 잡음 σ² 이 같다고 두는 것이 이 식의 가정입니다.</span>
 </div>
 <div class="lab">
   <div class="labtitle">훈련 32건의 XᵀX 의 고유값 12개 (막대 길이는 로그 눈금, 오른쪽 숫자는 s 와 1 ÷ s)</div>
   <canvas id="cv1e"></canvas>
   <div class="readout" id="ro1e"></div>
 </div>
-<div class="concl"><p><b>이 자료에서 보인 것.</b> 가장 큰 고유값은 <span class="qv-eig1"></span>, 가장 작은 고유값은 <span class="qv-eig12"></span> 이고 두 값은 <span class="qv-eigRatio"></span>배 차이가 납니다. 계수 흔들림의 크기를 방향별로 더하면(1 ÷ s 의 합) 가장 작은 네 방향이 <span class="qv-eig4share"></span>% 를 차지합니다. 가장 작은 고유값의 방향에는 <span class="qv-vecMinTop" data-j="i"></span> 크게 실려 있어, 닮은 열끼리의 <b>차이</b>(한 열이 짝 열보다 큰 정도)가 이 자료에서 가장 안 퍼진 방향입니다. 그래서 몫을 서로 옮기는 방향(x1 을 올리고 x2 를 내리는 식)의 계수만 잡음에 휘둘립니다.</p></div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 가장 큰 고유값은 <span class="qv-eig1"></span>, 가장 작은 고유값은 <span class="qv-eig12"></span> 이고 두 값은 <span class="qv-eigRatio"></span>배 차이가 납니다. 계수 흔들림의 크기를 방향별로 더하면(1 ÷ s 의 합, 방향마다 잡음이 같다고 둔 것입니다) 가장 작은 네 방향이 <span class="qv-eig4share"></span>% 를 차지합니다. 네 방향에서 끊은 까닭은 막대가 s8(<span class="qv-eig8"></span>)에서 s9(<span class="qv-eig9"></span>)로 가며 크게 꺾이기 때문이고, 세 방향만 보면 <span class="qv-eig3share"></span>%, 다섯 방향이면 <span class="qv-eig5share"></span>% 입니다. 가장 작은 고유값의 방향에는 <span class="qv-vecMinTop" data-j="i"></span> 크게 실려 있어, 닮은 열끼리의 <b>차이</b>(한 열이 짝 열보다 큰 정도)가 이 자료에서 가장 안 퍼진 방향입니다. 닮은 열 하나하나의 차이 방향은 가장 작은 한 방향에만 있지 않고 작은 방향들에 나뉘어 실립니다. 예컨대 x1 을 올리고 x2 를 내리는 방향(x1 − x2)은 가장 작은 네 방향에 <span class="qv-dsh12"></span>% 가 실려 있고(<span class="qv-dtxt12"></span>), x3 − x4 는 <span class="qv-dsh34"></span>% 가 실려 있습니다. 그래서 닮은 열 사이에서 몫을 서로 옮기는 방향의 계수만 잡음에 휘둘립니다.</p></div>
 
 <p style="font-size:.94rem">가장 먼저 떠오르는 처방은 닮은 열을 손으로 빼는 것입니다. 아래에서 쓸 열을 직접 고르며 최소제곱의 점수가 어떻게 달라지는지 봅니다. 5겹 RMSE 는 훈련 32건 안에서 재고(폴드마다 훈련 쪽으로만 눈금을 맞추고 모델을 맞춥니다), 큰 시험 자료 RMSE 는 이 자료를 만든 규칙으로 따로 만든 2,000건으로 잰 값이라 현장에서는 없는 참값 어림입니다(5겹 점수가 맞는지 대조하려고 곁들입니다).</p>
-<div class="read"><b>무엇을 볼지</b> — 1) 닮은 묶음마다 한 열만 남기면 두 점수가 어떻게 변하는지 2) 활성과 무관한 열 x8~x12 까지 빼면 어떻게 되는지 3) 5겹 RMSE 와 큰 시험 자료 RMSE 가 같은 방향으로 움직이는지, 그리고 어느 열을 남길지 정할 기준이 화면에 있는지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 닮은 묶음마다 한 열만 남기면 두 점수가 어떻게 변하는지 2) 활성과 무관한 열 x8~x12 까지 빼면 어떻게 되는지 3) 5겹 RMSE 와 큰 시험 자료 RMSE 가 같은 방향으로 움직이는지, 그리고 5겹 점수의 차이가 표의 표준오차보다 큰지, 곧 그 점수가 어느 열을 남길지 정하는 기준이 되는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">최소제곱에 쓸 열을 직접 고르기 (처음 상태 = 열 12개 전부)</div>
   <div class="rowlab">열 고르기 (누르면 켜고 끕니다)</div>
@@ -289,14 +296,19 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <h2><span class="step">2</span>막힘 — 흔들리는 방향을 버리려면 어느 방향을 남겨야 하나: 많이 퍼진 방향인가, 활성과 함께 움직이는 방향인가</h2>
 <p class="where">뼈대 걸음 <b>방향 줄이기</b> — 12개 열을 몇 개의 새 축으로 바꿔 그 축 위에서만 회귀합니다. 14장 §3·§4 의 주성분과 15장 §3 의 5겹을 씁니다.</p>
 <p style="font-size:.94rem">§1 에서 계수가 흔들린 곳은 s 가 작은 방향이었습니다. 그 방향을 아예 쓰지 않으면 흔들림이 사라질 것입니다. 14장 §3·§4 의 주성분이 바로 방향들을 큰 s 순서로 줄 세운 것이므로, 가장 직접적인 방법은 주성분 k 개의 점수만으로 회귀하는 것입니다. 이것을 <b>주성분 회귀</b> (PCR, principal component regression) 라 부릅니다. 남기는 성분의 수 k 는 설정값(하이퍼파라미터)이라 5겹으로 고릅니다. k 가 열 수 12 와 같으면 모든 방향을 남기므로 최소제곱과 같아집니다(아래 표에서 확인).</p>
-<p style="font-size:.94rem">그런데 주성분은 활성 y 를 보지 않고 X 만 보고 정합니다. "많이 퍼진 방향"이 "활성과 함께 움직이는 방향"이라는 보장은 어디에도 없습니다. 이 자료에서 확인해 봅니다. 훈련 32건의 첫 주성분(s 가 가장 큰 방향)에는 <span class="qv-pc1top" data-j="i"></span> 가장 크게 실려 있습니다. 활성과 관계없는 부피 계열 x5~x7 이 서로 닮아 한 방향으로 크게 퍼져 있기 때문이고, x5~x7 을 빼고 같은 계산을 하면 첫 주성분에는 <span class="qv-pc1no" data-j="i"></span> 가장 크게 실립니다. 이 방향으로 내린 점수와 활성의 상관(크기)은 <span class="qv-r_pc1"></span> 에 그칩니다. 그래서 활성을 보고 방향을 정하는 방법이 따로 필요합니다.</p>
+<p style="font-size:.94rem">그런데 주성분은 활성 y 를 보지 않고 X 만 보고 정합니다. "많이 퍼진 방향"이 "활성과 함께 움직이는 방향"이라는 보장은 어디에도 없습니다. 이 자료에서 확인합니다. 열 12개 그대로 만든 첫 주성분(s 가 가장 큰 방향)에는 <span class="qv-pc1top" data-j="i"></span> 가장 크게 실려 있고, 이 방향으로 내린 점수와 활성의 상관(크기)은 <span class="qv-r_pc1"></span> 에 그칩니다. 활성과 관계없는 부피 계열 x5~x7 이 서로 닮아 한 방향으로 크게 퍼져 있어서, 퍼짐이 가장 큰 방향이 그 쓸모없는 열들 쪽이 되기 때문입니다. 만약 x5~x7 이 활성과 무관하다는 것을 미리 알고 빼면, 나머지 9열의 첫 주성분(<span class="qv-pc1no" data-j="i"></span> 가장 크게 실림)이 활성과 만드는 상관은 <span class="qv-r_pc1no"></span> 로 올라가 활성을 보고 방향을 정하는 방법(아래 PLS)이 얻는 값에 거의 닿습니다(그 값은 이 절 끝에서 직접 봅니다). 그러나 현장에서는 어느 열이 활성과 무관한지 모릅니다. 12열을 그대로 쓰면 퍼짐이 큰 쓸모없는 열 쪽을 먼저 잡으므로, 어느 열이 필요한지 몰라도 되려면 활성을 보고 방향을 정하는 방법이 따로 필요합니다.</p>
 <p style="font-size:.94rem"><b>부분최소제곱</b> (PLS, partial least squares) 은 성분을 하나씩 만들 때 각 열이 활성과 함께 움직이는 정도를 방향으로 씁니다. 눈금 맞춘 열과 (평균을 뺀) 활성의 곱을 건마다 더한 Xᵀy 의 j번째 값은 j열과 활성이 함께 움직이는 정도(공분산)에 비례하므로, 활성과 함께 움직이는 열일수록 크게 실립니다.</p>
 <div class="eq">
-  <span class="eqlab">PLS 의 첫 성분 — y 는 평균을 뺀 활성, ‖ ‖ 는 벡터의 길이</span>
-  <math display="block"><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow><mrow><mo stretchy="false">‖</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi><mo stretchy="false">‖</mo></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>t</mi><mo>=</mo><mi>X</mi><mi>w</mi></mrow></math>
-  <span class="note">w 는 길이가 1 인 방향(가중치), t 는 32건의 성분 점수입니다. 다음 성분은 X 와 y 에서 t 로 설명되는 몫을 덜어 낸 나머지에서 같은 식으로 만듭니다(덜어 내는 일을 deflation 이라 부릅니다). 성분 k 개의 회귀는 원래 열 12개의 계수로 되돌려 쓸 수 있습니다.</span>
+  <span class="eqlab">PLS 의 첫 성분 — y 는 평균을 뺀 활성, ‖ ‖ 는 벡터의 길이, d 는 방향</span>
+  <math display="block"><mrow><mi>d</mi><mo>=</mo><mfrac><mrow><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow><mrow><mo stretchy="false">‖</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi><mo stretchy="false">‖</mo></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>t</mi><mo>=</mo><mi>X</mi><mi>d</mi></mrow></math>
+  <span class="note">d 는 길이가 1 인 방향(가중치)이고 회귀 계수 w 와 다른 문자입니다. t 는 32건의 성분 점수입니다. 다음 성분은 t 로 설명되는 몫을 X 와 y 에서 덜어 낸 나머지(deflation)에서 같은 식으로 만듭니다.</span>
 </div>
-<p style="font-size:.94rem">PLS 는 활성을 보고 방향을 정하므로, 방향을 정하는 일도 눈금 맞추기와 같은 이유로(14장 §6) 5겹의 폴드 안에서 훈련 쪽으로만 해야 합니다. 아래 5겹 점수는 그렇게 계산했습니다. 두 방법의 성분 수를 1~12 로 올리며 점수와 방향을 비교합니다.</p>
+<div class="eq">
+  <span class="eqlab">덜어 내기와 열 12개의 계수로 되돌리기 — p 는 t 가 각 열을 설명한 몫, q 는 t 가 활성을 설명한 몫, D·P 는 성분마다의 d·p 를 열로 모은 행렬, 마지막 식의 q 는 성분마다의 q 를 모은 벡터</span>
+  <math display="block"><mrow><mi>X</mi><mo>←</mo><mi>X</mi><mo>−</mo><mi>t</mi><msup><mi>p</mi><mi mathvariant="normal">T</mi></msup><mo>,</mo><mspace width="0.6em"/><mi>y</mi><mo>←</mo><mi>y</mi><mo>−</mo><mi>q</mi><mi>t</mi><mo>,</mo><mspace width="0.6em"/><mi>p</mi><mo>=</mo><mfrac><mrow><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>t</mi></mrow><mrow><msup><mi>t</mi><mi mathvariant="normal">T</mi></msup><mi>t</mi></mrow></mfrac><mo>,</mo><mspace width="0.6em"/><mi>q</mi><mo>=</mo><mfrac><mrow><msup><mi>y</mi><mi mathvariant="normal">T</mi></msup><mi>t</mi></mrow><mrow><msup><mi>t</mi><mi mathvariant="normal">T</mi></msup><mi>t</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mover><mi>w</mi><mo>^</mo></mover><mo>=</mo><mi>D</mi><msup><mrow><mo stretchy="false">(</mo><msup><mi>P</mi><mi mathvariant="normal">T</mi></msup><mi>D</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>q</mi></mrow></math>
+  <span class="note">앞의 두 식이 덜어 내기이고, 마지막 식이 성분 k 개의 회귀를 원래 열 12개의 계수 ŵ 로 되돌리는 식입니다. 주성분 회귀는 더 간단해서, 점수 t = Xv 에 대한 회귀 계수 γ 를 방향 v 에 곱해 성분마다 더한 값(Σ γ·v)이 열 계수입니다.</span>
+</div>
+<p style="font-size:.94rem">PLS 는 활성을 보고 방향을 정하므로, 방향을 정하는 일도 눈금 맞추기와 같은 이유로(14장 §6) 5겹의 폴드 안에서 훈련 쪽으로만 해야 합니다. 주성분 회귀의 주성분은 활성을 보지 않지만 X 의 평균과 퍼짐을 쓰므로 같은 이유로 폴드의 훈련 쪽 X 로만 구합니다. 아래 5겹 점수는 두 방법 모두 그렇게 계산했습니다(§7 코드에서는 make_pipeline 이 그 일을 맡습니다). 두 방법의 성분 수를 1~12 로 올리며 점수와 방향을 비교합니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 슬라이더를 k = 1 로 옮겨 두 방법이 고르는 방향(막대)이 어떻게 다른지 2) 훈련 32건의 활성을 설명하는 몫(훈련 R²)이 k = 1 에서 두 방법이 얼마나 다른지 3) 5겹 RMSE 가 가장 낮은 k 가 두 방법에서 어디인지, k = 12 에서 최소제곱의 값과 같아지는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">훈련 32건의 방향 고르기 — 성분 k 개를 쓴 모델 (처음 상태 = PLS, k = 2)</div>
@@ -309,36 +321,48 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="tbwrap"><table class="gt" id="tb2"></table></div>
   <div class="readout" id="ro2"></div>
 </div>
-<div class="concl"><p><b>이 자료에서 보인 것.</b> 두 방법의 첫 방향은 <span class="qv-ang"></span>도 벌어집니다. 첫 주성분은 <span class="qv-pc1top"></span> 에, PLS 의 첫 방향은 <span class="qv-pls1top"></span> 에 가장 크게 실립니다(활성을 움직이는 요인이 든 열입니다). 두 첫 점수와 활성의 상관(크기)은 <span class="qv-r_pc1"></span> 대 <span class="qv-r_pls1"></span> 입니다. 성분을 하나만 쓰면 훈련 32건의 활성을 설명하는 몫이 주성분 회귀 <span class="qv-r2pc1"></span>, PLS <span class="qv-r2pl1"></span> 이고 5겹 RMSE 는 <span class="qv-pcr_cv1"></span> 대 <span class="qv-pls_cv1"></span> 입니다. 5겹 RMSE 가 가장 낮은 칸은 PLS 가 k = <span class="qv-pls_k"></span> 에서 <span class="qv-pls_cv"></span>, 주성분 회귀가 k = <span class="qv-pcr_k"></span> 에서 <span class="qv-pcr_cv"></span> 이고, 이 두 값의 차이 <span class="qv-pcpl_diff" data-j="eun"></span> 5겹 표준오차(PLS <span class="qv-pls_se"></span>)보다 작아 이 자료 한 벌로는 어느 쪽이 더 정확하다고 말하지 못합니다. k = 12 에서는 두 방법 모두 <span class="qv-cv12" data-j="ro"></span> §1 의 최소제곱 <span class="qv-pa_cv" data-j="wa"></span> 같습니다. 새로 만든 자료 100벌에서 5겹으로 고른 성분 수의 중앙값은 주성분 회귀 <span class="qv-med_k_pcr">…</span>, PLS <span class="qv-med_k_pls">…</span> 개입니다. 활성을 보고 방향을 정하는 PLS 가 더 적은 성분으로 같은 수준에 닿는 것이 두 방법의 차이이고, 정확도의 차이는 §5 에서 100벌로 따로 잽니다.</p></div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 두 방법의 첫 방향은 <span class="qv-ang"></span>도 벌어집니다(길이 1 인 두 방향 벡터의 내적의 절댓값에 arccos 를 씌워 잰 각이고, 0도면 같은 방향, 90도면 서로 무관한 방향입니다). 첫 주성분은 <span class="qv-pc1top"></span> 에, PLS 의 첫 방향은 <span class="qv-pls1top"></span> 에 가장 크게 실립니다(활성을 움직이는 요인이 든 열입니다). 두 첫 점수와 활성의 상관(크기)은 <span class="qv-r_pc1"></span> 대 <span class="qv-r_pls1"></span> 입니다. 성분을 하나만 쓰면 훈련 32건의 활성을 설명하는 몫이 주성분 회귀 <span class="qv-r2pc1"></span>, PLS <span class="qv-r2pl1"></span> 이고 5겹 RMSE 는 <span class="qv-pcr_cv1"></span> 대 <span class="qv-pls_cv1"></span> 입니다. 5겹 RMSE 가 가장 낮은 칸은 PLS 가 k = <span class="qv-pls_k"></span> 에서 <span class="qv-pls_cv"></span>, 주성분 회귀가 k = <span class="qv-pcr_k"></span> 에서 <span class="qv-pcr_cv"></span> 이고, 이 두 값의 차이 <span class="qv-pcpl_diff" data-j="eun"></span> 5겹 표준오차(PLS <span class="qv-pls_se"></span>)보다 작아 이 자료 한 벌로는 어느 쪽이 더 정확하다고 말하지 못합니다. PLS 에서도 표준오차 안에 드는 칸이 <span class="qv-pls_win_n"></span>칸(k = <span class="qv-pls_win_list"></span>)이므로 k = <span class="qv-pls_k"></span> 는 정답이 아니라 이 자료에서 5겹이 고른 값으로 읽고, 한 표준오차 규칙으로 고르면 어떻게 되는지는 §5 의 팝업에서 봅니다. k = 12 에서는 두 방법 모두 <span class="qv-cv12" data-j="ro"></span> §1 의 최소제곱 <span class="qv-pa_cv" data-j="wa"></span> 같습니다. <span class="simwait" style="display:none">새로 만든 자료 100벌에서 5겹으로 고른 성분 수의 중앙값은 주성분 회귀 <span class="qv-med_k_pcr">…</span>, PLS <span class="qv-med_k_pls">…</span> 개입니다.</span> 활성을 보고 방향을 정하는 PLS 가 더 적은 성분으로 같은 수준에 닿는 것이 두 방법의 차이이고, 정확도의 차이는 §5 에서 100벌로 따로 잽니다.</p></div>
 <div class="qna" data-label="PLS 는 활성을 보고 방향을 정하는데 과적합 아닌가요?" data-q="PLS 가 활성을 보고 방향을 정하면 훈련 점수가 거짓으로 좋아지지 않나요?">
   <p>훈련 점수만 보면 그렇습니다. 활성을 본 방향이라 훈련 32건의 활성을 설명하는 몫은 이 자료에서 같은 성분 수의 주성분 회귀보다 높게 나옵니다(k = 1 에서 <span class="qv-r2pl1"></span> 대 <span class="qv-r2pc1"></span>). 그래서 PLS 를 평가할 때 방향을 정하는 일까지 폴드의 훈련 쪽에서만 하고 검증 쪽 활성은 방향 정하기에 쓰지 않습니다. 이 편의 5겹 RMSE 는 모두 그렇게 계산했습니다. 눈금 맞추기를 나누기 전에 하면 점수가 거짓이 된다는 14장의 이야기와 같은 이치입니다. 한 걸음 더 나가면, 설정값 k 도 5겹으로 고르므로 고른 칸의 5겹 점수는 낙관적입니다. 그 크기를 §5 에서 100벌로 잽니다.</p>
+</div>
+<div class="qna" data-label="PLS 의 두 번째 방향에 x5~x7 이 크게 실리는 것은 무슨 뜻인가요?" data-q="활성과 무관한 x5~x7 이 PLS 의 두 번째 방향에 크게 실려 있는데 그 열들을 쓴다는 뜻인가요?">
+  <p>아닙니다. PLS 의 두 번째 이후 방향은 앞 성분이 설명한 몫을 덜어 낸 나머지 표에서 만든 것이라, 그 방향에서 x5~x7 이 크게 실린다는 것이 곧 최종 모델이 이 열들을 크게 쓴다는 뜻은 아닙니다. 최종 모델의 쓰임새는 성분 k 개의 회귀를 원래 열 12개의 계수로 되돌린 값(앞의 마지막 식)에서 봅니다. k = 2 의 PLS 는 x5·x6·x7 에 <span class="qv-pls2_b5"></span>·<span class="qv-pls2_b6"></span>·<span class="qv-pls2_b7"></span> 로 작은 계수를 줍니다(§1 의 최소제곱은 <span class="qv-ols5"></span>·<span class="qv-ols6"></span>·<span class="qv-ols7"></span>).</p>
 </div>
 
 <!-- ═══════════ §3 ═══════════ -->
 <h2><span class="step">3</span>막힘 — 방향을 버리는 대신, 모든 방향을 쓰되 흔들리는 방향의 계수만 덜 믿게 할 수는 없나</h2>
 <p class="where">뼈대 걸음 <b>크기 누르기</b> — 15장 §2 에서 이름을 붙인 능형과 §1 의 고유값을 씁니다.</p>
-<p style="font-size:.94rem">주성분 회귀는 방향마다 "쓴다"와 "버린다" 둘 중 하나만 고르게 합니다. k 가 정수라 설정값이 뚝뚝 끊기고, 버린 방향에 활성의 정보가 조금이라도 있었으면 전부 잃습니다. 중간은 없을까요? 15장 §2 에서는 계수의 제곱합에 벌점을 매겨 곡선을 누르는 방법에 능형회귀 (ridge regression) 라는 이름을 붙이고 "정확히 어떻게 푸는지는 17장"이라 했습니다. 그 약속을 지킵니다. 줄이려는 값은 15장과 같습니다.</p>
+<p style="font-size:.94rem">주성분 회귀는 방향마다 "쓴다"와 "버린다" 둘 중 하나만 고르게 합니다. k 가 정수라 설정값이 뚝뚝 끊기고, 버린 방향에 활성의 정보가 조금이라도 있었으면 전부 잃습니다. 중간은 없을까요? 15장 §2 에서는 계수의 제곱합에 벌점을 매겨 곡선을 누르는 방법에 능형회귀 (ridge regression) 라는 이름을 붙이고, "계수가 왜 이런 식으로 눌리는지, 정확히 어떻게 푸는지, 벌점을 절댓값 합으로 바꾼 라쏘는 17장(능형회귀와 라쏘)에서 다룹니다"라고 미뤄 두었습니다. 그 약속을 이 절(푸는 법과 눌리는 방식)과 §4(라쏘)에서 지킵니다. 줄이려는 값은 15장과 같습니다.</p>
 <div class="eq">
   <span class="eqlab">능형회귀의 목적식 — 오차 제곱합 + 벌점 (절편은 벌점에서 뺍니다)</span>
-  <math display="block"><mrow><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>α</mi><munder><mo>∑</mo><mi>j</mi></munder><msup><msub><mi>w</mi><mi>j</mi></msub><mn>2</mn></msup></mrow></math>
-  <span class="note">α 는 15장의 벌점 세기이고 scikit-learn 의 <code>Ridge(alpha=α)</code> 와 같은 값입니다. 열에 눈금을 맞춘 뒤 쓰므로 어느 열도 단위 덕분에 벌을 덜 받지 않습니다.</span>
+  <math display="block"><mrow><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>α</mi><munder><mo>∑</mo><mi>j</mi></munder><msup><msub><mi>w</mi><mi>j</mi></msub><mn>2</mn></msup></mrow></math>
+  <span class="note">α 는 15장의 벌점 세기이고 scikit-learn 의 <code>Ridge(alpha=α)</code> 와 같은 값입니다. 열에 눈금을 맞춘 뒤 쓰므로 어느 열도 단위 덕분에 벌을 덜 받지 않습니다. 절편을 벌점에서 빼는 까닭은, 눈금 맞춘 열은 평균이 0 이라 절편이 곧 활성의 평균으로 정해지는 값이고 이것에 벌점을 매기면 활성에 같은 수를 더하기만 해도 계수가 달라지기 때문입니다.</span>
 </div>
-<p style="font-size:.94rem">풀이는 이 식을 계수 w 로 미분해 0 으로 놓는 것이고, 결과는 한 줄입니다. 최소제곱의 정규방정식에서 XᵀX 의 대각선에 α 를 더한 것입니다.</p>
+<p style="font-size:.94rem">풀이는 이 식을 계수 w 로 미분해 0 으로 놓는 것입니다. 오차 제곱합의 미분은 −2Xᵀ(y − Xw), 벌점 α·Σw² 의 미분은 2αw 이므로 둘을 더해 0 으로 놓고 w 로 묶으면 결과는 한 줄입니다. 최소제곱의 정규방정식에서 XᵀX 의 대각선에 α 를 더한 것입니다.</p>
+<div class="eq">
+  <span class="eqlab">미분해 0 으로 놓기</span>
+  <math display="block"><mrow><mo>−</mo><mn>2</mn><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>w</mi><mo stretchy="false">)</mo><mo>+</mo><mn>2</mn><mi>α</mi><mi>w</mi><mo>=</mo><mn>0</mn><mspace width="0.8em"/><mo>⟹</mo><mspace width="0.8em"/><mo stretchy="false">(</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>X</mi><mo>+</mo><mi>α</mi><mi>I</mi><mo stretchy="false">)</mo><mi>w</mi><mo>=</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow></math>
+</div>
 <div class="eq">
   <span class="eqlab">능형의 풀이 — I 는 대각선이 1 이고 나머지가 0 인 행렬(단위행렬)</span>
   <math display="block"><mrow><mover><mi>w</mi><mo>^</mo></mover><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>X</mi><mo>+</mo><mi>α</mi><mi>I</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow></math>
-  <span class="note">α = 0 이면 최소제곱의 정규방정식과 같습니다. α 는 건수가 쌓인 제곱합 XᵀX 에 더하는 수라서, 건수가 많은 자료에서는 같은 α 가 상대적으로 약하게 작용합니다.</span>
+  <span class="note">α = 0 이면 최소제곱의 정규방정식과 같습니다. α 는 건수가 쌓인 제곱합 XᵀX 에 더하는 수라서, 건수가 많은 자료에서는 같은 α 가 상대적으로 약하게 작용합니다. 5겹에서 맞출 때의 훈련 쪽은 25~26건이고 마지막 모델은 32건이라 같은 α 라도 상대적 세기가 조금 다른데, 이 편은 5겹으로 고른 α 를 그대로 쓰는 근사를 하며 이 근사가 고른 칸을 바꿀 만큼 큰지는 이 편의 범위 밖입니다.</span>
 </div>
-<p style="font-size:.94rem">이것이 §1 의 문제를 푸는 까닭은 고유값에 있습니다. XᵀX + αI 의 고유값은 s 에 α 를 더한 s + α 입니다. §1 에서 계수의 흔들림이 1 ÷ s 에 비례했으므로, 가장 작은 s(<span class="qv-eig12"></span>)도 α 를 더하면 커져 1 ÷ s 가 폭발하지 않습니다. 방향 하나씩 따로 보면 더 분명합니다. 능형 계수의 j번째 방향 성분은 최소제곱 계수의 같은 성분에 아래 비율을 곱한 값입니다.</p>
+<p style="font-size:.94rem">이것이 §1 의 문제를 푸는 까닭은 고유값에 있습니다. XᵀX + αI 의 고유값은 s 에 α 를 더한 s + α 입니다. §1 에서 계수의 흔들림이 1 ÷ s 에 비례했으므로, 가장 작은 s(<span class="qv-eig12"></span>)도 α 를 더하면 커져 1 ÷ s 가 폭발하지 않습니다. 방향 하나씩 따로 보면 더 분명합니다. 열 기준으로 적은 계수 12개를 방향 기준의 좌표로 바꾸면(Vᵀŵ, c번째 값 = c번째 방향 벡터와 계수의 내적), 능형 계수의 c번째 좌표는 최소제곱 계수의 같은 좌표에 아래 비율을 곱한 값입니다.</p>
 <div class="eq">
-  <span class="eqlab">능형이 방향 j 에서 믿는 비율</span>
-  <math display="block"><mrow><mfrac><msub><mi>s</mi><mi>j</mi></msub><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>+</mo><mi>α</mi></mrow></mfrac></mrow></math>
+  <span class="eqlab">능형이 방향 c 에서 믿는 비율</span>
+  <math display="block"><mrow><mfrac><msub><mi>s</mi><mi>c</mi></msub><mrow><msub><mi>s</mi><mi>c</mi></msub><mo>+</mo><mi>α</mi></mrow></mfrac></mrow></math>
   <span class="note">s 가 α 보다 훨씬 크면 1 에 가까워 그대로 믿고, 훨씬 작으면 0 에 가까워 거의 버립니다. 주성분 회귀는 이 비율을 1 또는 0 으로만 둔 계단이고, 능형은 s 에 따라 부드럽게 줄인 곡선입니다. 두 방법은 "방향의 가치를 s 로 매긴다"는 같은 생각이고 계단이냐 곡선이냐만 다릅니다.</span>
+</div>
+<div class="eq">
+  <span class="eqlab">열 기준 계수로 되돌리기 — Vᵀ 로 방향 기준 좌표로 바꾸고, 방향별 비율을 곱하고, V 로 열 기준으로 되돌립니다</span>
+  <math display="block"><mrow><msub><mover><mi>w</mi><mo>^</mo></mover><mtext>능형</mtext></msub><mo>=</mo><mi>V</mi><mo>·</mo><mtext>diag</mtext><mo stretchy="false">(</mo><mfrac><msub><mi>s</mi><mn>1</mn></msub><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><mi>α</mi></mrow></mfrac><mo>,</mo><mo>…</mo><mo>,</mo><mfrac><msub><mi>s</mi><mn>12</mn></msub><mrow><msub><mi>s</mi><mn>12</mn></msub><mo>+</mo><mi>α</mi></mrow></mfrac><mo stretchy="false">)</mo><mo>·</mo><msup><mi>V</mi><mi mathvariant="normal">T</mi></msup><mo>·</mo><msub><mover><mi>w</mi><mo>^</mo></mover><mtext>최소제곱</mtext></msub></mrow></math>
+  <span class="note">diag 는 방향별 비율을 대각선에 놓고 나머지를 0 으로 채운 12×12 행렬입니다. 아래 결론의 「직접 푼 값과 방향별 비율을 곱해 더한 값의 차이」는 이 식의 오른쪽을 계산해 (XᵀX + αI)⁻¹Xᵀy 와 견준 것입니다.</span>
 </div>
 <div class="read"><b>무엇을 볼지</b> — 1) α 를 올릴 때 §1 에서 서로 반대로 크던 x5·x6 의 계수가 어떻게 되는지 2) 5겹 RMSE 가 α 에 따라 어떤 모양을 그리는지, 고른 칸에서 방향별 비율(아래 막대)이 얼마인지 3) 12개 계수 중 정확히 0 이 되는 것이 있는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">훈련 32건에 능형을 맞춘 계수 — 벌점 세기 α (처음 상태 = 5겹으로 고른 α)</div>
-  <div class="ctrl"><label for="sA3">벌점 세기 α</label><input type="range" id="sA3" min="0" max="20" step="1" value="10"><output id="oA3"></output></div>
+  <div class="ctrl"><label for="sA3">벌점 세기 α</label><input type="range" id="sA3" min="0" max="10" step="1" value="5"><output id="oA3"></output></div>
   <div class="fbrow"><button class="fb" id="rst3" type="button">5겹으로 고른 α 로</button></div>
   <canvas id="cv3a"></canvas>
   <div class="legend" id="lgG3"></div>
@@ -348,10 +372,11 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="tbwrap"><table class="gt" id="tb3"></table></div>
   <div class="readout" id="ro3"></div>
 </div>
-<div class="concl"><p><b>이 자료에서 보인 것.</b> α 를 키우면 5겹 RMSE 는 α = 0.1 의 <span class="qv-r_cv0"></span> 에서 내려가 α = <span class="qv-ridge_a"></span> 에서 가장 낮은 <span class="qv-ridge_cv" data-j="i"></span> 되고, α = 200 에서 <span class="qv-r_cv200" data-j="ro"></span> 다시 올라가는 U 자입니다(15장의 U 자가 이번에는 α 축에서 나타난 것). 5겹으로 고른 α 에서 방향별 비율은 가장 작은 s 방향에서 <span class="qv-fac_min"></span>, 가장 큰 s 방향에서 <span class="qv-fac_max"></span> 입니다. 믿을 만한 방향은 거의 그대로 두고 흔들리는 방향은 <span class="qv-fac_min"></span> 배만 믿는다는 뜻입니다. 계수로 보면 서로 반대로 크던 x5 의 계수는 <span class="qv-ols5"></span> 에서 <span class="qv-rb5"></span> 까지, x6 의 계수는 <span class="qv-ols6"></span> 에서 <span class="qv-rb6"></span> 까지 함께 0 쪽으로 눌렸고, x1·x2 의 계수는 <span class="qv-ols1"></span>·<span class="qv-ols2"></span> 에서 <span class="qv-rb1"></span>·<span class="qv-rb2"></span> 로 바뀌었습니다. 이 방법은 α 가 아무리 커도 12개 계수 중 정확히 0 이 되는 것이 없습니다(격자 전체에서 0 인 계수 <span class="qv-ridge_zero"></span>개). 직접 푼 값과 방향별 비율을 곱해 더한 값은 최대 <span class="qv-ident"></span> 의 차이로 같아서 위의 두 식이 한 식임을 확인합니다.</p>
-<p><b>새 자료 100벌에서의 확인.</b> 같은 규칙으로 새로 만든 자료 100벌에서 5겹으로 고른 α 의 능형이 최소제곱보다 큰 시험 자료 RMSE 가 낮은 벌은 <b><span class="qv-win_r_o">…</span></b>벌이고 평균 RMSE 는 <span class="qv-m_ridge">…</span> 대 <span class="qv-m_ols">…</span> 입니다. 닮은 쌍의 계수 차이 |x1 − x2| 가 최소제곱보다 작아진 벌은 <span class="qv-shr12">…</span>벌, |x3 − x4| 는 <span class="qv-shr34">…</span>벌이었습니다.</p></div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 슬라이더의 11칸은 설정 격자 α = 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200 과 같습니다. α 를 키우면 5겹 RMSE 는 α = 0.1 의 <span class="qv-r_cv0"></span> 에서 내려가 α = <span class="qv-ridge_a"></span> 에서 가장 낮은 <span class="qv-ridge_cv" data-j="i"></span> 되고, α = 200 에서 <span class="qv-r_cv200" data-j="ro"></span> 다시 올라가는 U 자입니다(15장의 U 자가 이번에는 α 축에서 나타난 것). 5겹으로 고른 α 에서 방향별 비율은 가장 작은 s 방향에서 <span class="qv-fac_min"></span>, 가장 큰 s 방향에서 <span class="qv-fac_max"></span> 입니다. 믿을 만한 방향은 거의 그대로 두고 흔들리는 방향은 <span class="qv-fac_min"></span> 배만 믿는다는 뜻입니다. 계수로 보면 서로 반대로 크던 x5 의 계수는 <span class="qv-ols5"></span> 에서 <span class="qv-rb5"></span> 까지, x6 의 계수는 <span class="qv-ols6"></span> 에서 <span class="qv-rb6"></span> 까지 함께 0 쪽으로 눌렸고, x1·x2 의 계수는 <span class="qv-ols1"></span>·<span class="qv-ols2"></span> 에서 <span class="qv-rb1"></span>·<span class="qv-rb2"></span> 로 바뀌었습니다. 이 방법은 α 가 아무리 커도 12개 계수 중 정확히 0 이 되는 것이 없습니다(격자 전체에서 0 인 계수 <span class="qv-ridge_zero"></span>개). 직접 푼 값과 방향별 비율을 곱해 더한 값은 최대 <span class="qv-ident"></span> 의 차이로 같아서 위의 두 식이 한 식임을 확인합니다.</p>
+<p class="simwait" style="display:none"><b>새 자료 100벌에서의 확인.</b> 같은 규칙으로 새로 만든 자료 100벌에서 5겹으로 고른 α 의 능형이 최소제곱보다 큰 시험 자료 RMSE 가 낮은 벌은 <b><span class="qv-win_r_o">…</span></b>벌이고 평균 RMSE 는 <span class="qv-m_ridge">…</span> 대 <span class="qv-m_ols">…</span> 입니다. 닮은 쌍의 계수 차이 |x1 − x2| 가 최소제곱보다 작아진 벌은 <span class="qv-shr12">…</span>벌, |x3 − x4| 는 <span class="qv-shr34">…</span>벌이었습니다.</p>
+<p class="note simhold">새 자료 100벌 계산 중… (끝나면 이 자리에 100벌 확인 문장이 나타납니다)</p></div>
 <div class="qna" data-label="벌점이 편향을 만드는데 왜 시험에서 더 낫나요?" data-q="능형은 계수를 일부러 틀리게 누르는데 왜 새 화합물에서는 더 잘 맞나요?">
-  <p>계수를 0 쪽으로 누르면 훈련 자료에 맞춘 값에서 일부러 멀어지므로 훈련 오차는 오히려 조금 커집니다(편향이 생깁니다). 대신 §1 에서 본 방향별 흔들림이 크게 줄어듭니다. 새 화합물의 오차는 편향의 제곱에 흔들림을 더한 것이라(12장 §3 의 편향·분산), 흔들림이 큰 자료에서는 편향을 조금 받아들이고 흔들림을 크게 줄이는 쪽이 이깁니다. α 를 너무 키우면 편향이 흔들림 감소를 넘어 5겹 RMSE 가 다시 올라가는데 위의 U 자가 그 모습입니다.</p>
+  <p>계수를 0 쪽으로 누르면 훈련 자료에 맞춘 값에서 일부러 멀어지므로 훈련 오차는 오히려 조금 커집니다(편향이 생깁니다). 대신 §1 에서 본 방향별 흔들림이 크게 줄어듭니다. 새 화합물의 오차 제곱은 편향² + 분산 + 잡음² 의 합이라(12장 §3 의 편향·분산, 식은 16장 §3 에서 만들었습니다), 잡음² 은 어느 모델도 못 줄이고 앞의 둘만 모델마다 달라집니다. 분산(흔들림)이 큰 자료에서는 편향을 조금 받아들이고 분산을 크게 줄이는 쪽이 이깁니다. α 를 너무 키우면 편향이 분산 감소를 넘어 5겹 RMSE 가 다시 올라가는데 위의 U 자가 그 모습입니다. 이 자료에서 편향²과 분산을 따로 잰 값은 이 편에 없고, U 자는 둘의 합이 α 에 따라 어떻게 달라지는지만 보여 줍니다.</p>
 </div>
 
 <!-- ═══════════ §4 ═══════════ -->
@@ -360,14 +385,19 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem">§3 의 마지막 줄에서 보았듯 능형은 12개 계수를 모두 남깁니다. 닮은 열의 몫을 고르게 나눠 해석이 덜 흔들려도 "어느 기술자가 활성에 관계있는가"에는 답하지 못하고, 새 화합물마다 열 12개를 전부 재야 합니다. §1 에서 손으로 열을 뺄 때 근거가 없던 일을 자료가 정하게 할 수 있다면 좋겠습니다. 벌점을 계수의 제곱합에서 <b>절댓값의 합</b>으로 바꾼 방법이 <b>라쏘</b> (lasso, least absolute shrinkage and selection operator) 입니다.</p>
 <div class="eq">
   <span class="eqlab">라쏘의 목적식 — n 은 건수</span>
-  <math display="block"><mrow><mfrac><mn>1</mn><mrow><mn>2</mn><mi>n</mi></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>λ</mi><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false">|</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false">|</mo></mrow></math>
+  <math display="block"><mrow><mfrac><mn>1</mn><mrow><mn>2</mn><mi>n</mi></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>λ</mi><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false">|</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false">|</mo></mrow></math>
   <span class="note">λ 는 라쏘의 벌점 세기이고 scikit-learn 의 <code>Lasso(alpha=λ)</code> 와 같은 값입니다. 오차 제곱합을 2n 으로 나눈 꼴이라 §3 의 능형 α 와 눈금이 달라서, 두 값은 같은 숫자라도 같은 세기가 아닙니다. 그래서 능형은 α, 라쏘는 λ 로 글자를 갈라 쓰고 서로의 크기를 견주지 않습니다.</span>
 </div>
-<p style="font-size:.94rem"><b>왜 절댓값이면 0 이 나오는가.</b> 열 하나만 보고, 나머지 열의 계수는 지금 값에 고정한 채 이 열의 계수만 최선으로 고쳐 봅니다. 이 열을 뺀 나머지로 설명하고 남은 오차(부분 잔차)와 이 열이 건당 얼마나 함께 움직이는지를 ρ 라 하면(열마다 눈금을 맞춰 두었으므로 ρ 는 부분 잔차와 열의 곱을 건수로 나눈 값입니다), 최선의 새 계수는 아래 <b>소프트 임계값</b> (soft thresholding) 한 줄로 나옵니다.</p>
+<p style="font-size:.94rem"><b>왜 절댓값이면 0 이 나오는가.</b> 열 하나만 보고, 나머지 열의 계수는 지금 값에 고정한 채 이 열의 계수만 최선으로 고쳐 봅니다. 이 열을 뺀 나머지로 설명하고 남은 오차(부분 잔차)와 이 열이 건당 얼마나 함께 움직이는지를 ρ 라 하면(열마다 눈금을 맞춰 두었고 그 표준편차는 건수 n 으로 나눈 값이라 열 제곱의 평균이 1 입니다. ρ 는 부분 잔차와 열의 곱을 건수로 나눈 값입니다. 표준편차를 n − 1 로 나눠 눈금을 맞추면 열 제곱의 평균이 1 이 되지 않아 아래 한 줄에 분모가 붙습니다), 최선의 새 계수는 아래 <b>소프트 임계값</b> (soft thresholding) 한 줄로 나옵니다.</p>
 <div class="eq">
   <span class="eqlab">소프트 임계값 — 열 하나의 최선의 계수</span>
   <math display="block"><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo>,</mo><mi>λ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>sign</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo stretchy="false">)</mo><mo>·</mo><mi>max</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>ρ</mi><mo stretchy="false">|</mo><mo>−</mo><mi>λ</mi><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math>
   <span class="note">|ρ| 가 λ 이하이면 0, 넘으면 λ 만큼 깎은 값입니다(sign 은 부호, max 는 둘 중 큰 값). 절댓값 벌점은 계수가 0 인 지점에서 꺾여 있어서, 오차를 줄이는 이득(기울기 ρ)이 벌점의 기울기 λ 를 못 넘으면 0 에 머무는 것이 이득입니다. 같은 갱신이 능형에서는 ρ ÷ (1 + α÷n) 이라 ρ 에 비례해 줄어들 뿐 0 이 되지 않습니다.</span>
+</div>
+<p style="font-size:.94rem">이 한 줄이 목적식의 최솟값인 까닭은 열 하나의 목적식을 직접 풀면 보입니다. 열 제곱의 평균이 1 이면 이 열의 계수 w 에 관한 목적식은 상수를 빼고 아래와 같습니다. w 가 양수이면 절댓값은 w 이므로 미분해 w − ρ + λ = 0, 곧 w = ρ − λ 이고 이것이 양수이려면 ρ &gt; λ 여야 합니다. w 가 음수이면 w = ρ + λ 이고 ρ &lt; −λ 여야 합니다. |ρ| 가 λ 이하이면 어느 쪽으로 움직여도 목적식이 늘어나므로 w = 0 이 최솟값입니다(0 에서는 미분이 안 되는 꺾임이 있어, 기울기 ρ 가 벌점의 기울기 λ 를 못 넘는 구간이 통째로 0 이 됩니다).</p>
+<div class="eq">
+  <span class="eqlab">열 하나의 목적식 (열 제곱의 평균이 1 일 때, 상수는 뺍니다)</span>
+  <math display="block"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><mi>ρ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>λ</mi><mo stretchy="false">|</mo><mi>w</mi><mo stretchy="false">|</mo></mrow></math>
 </div>
 <p style="font-size:.94rem">열 12개를 차례로 돌며 이 갱신을 하고, 한 바퀴에 계수가 거의 바뀌지 않을 때까지 되풀이하는 계산을 <b>좌표하강</b> (coordinate descent) 이라 부릅니다. 먼저 한 열의 갱신을 만져 보고, 그다음에 12열 전체를 봅니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) ρ 를 움직일 때 라쏘의 새 계수가 어느 구간에서 정확히 0 인지 2) 같은 값을 능형에 주면 새 계수가 0 이 되는 구간이 있는지 3) λ 를 올리면 0 인 구간이 어떻게 넓어지는지 보세요.</div>
@@ -380,10 +410,10 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="readout" id="ro4a"></div>
 </div>
 <p style="font-size:.94rem">이제 12열 전체를 봅니다. 훈련 32건에 λ 를 바꿔 가며 라쏘를 맞추고(좌표하강), 계수가 0 이 되는 열이 어떤 순서로 늘어나는지, 5겹 RMSE 가 어디서 가장 낮은지 봅니다. 맨 아래 막대는 §1 에서와 같은 60번 뽑기(m = 24)를 같은 λ 로 라쏘에 해 보았을 때 열마다 살아남은(계수가 0 이 아닌) 횟수입니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 1) λ 를 올릴 때 계수가 0 이 되는 순서(활성과 무관한 열이 먼저인지, 닮은 쌍 중 어느 쪽이 남는지) 2) 5겹 RMSE 가 가장 낮은 칸과 그때 살아남은 열 수 3) 아래 막대에서 닮은 쌍(x1·x2, x3·x4)이 같은 λ 인데도 뽑을 때마다 어느 쪽이 남는지 달라지는지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) λ 를 올릴 때 계수가 0 이 되는 순서(활성과 무관한 열이 먼저인지, 닮은 쌍 중 어느 쪽이 남는지) 2) 5겹 RMSE 가 가장 낮은 칸과 그때 살아남은 열 수 3) 아래 막대에서 닮은 쌍 x1·x2 와 x3·x4 가 같은 λ 인데도 남는 모습이 어떻게 다른지 보세요.</div>
 <div class="lab">
   <div class="labtitle">훈련 32건에 라쏘를 맞춘 계수 — 벌점 세기 λ (처음 상태 = 5겹으로 고른 λ)</div>
-  <div class="ctrl"><label for="sL4b">벌점 세기 λ</label><input type="range" id="sL4b" min="0" max="16" step="1" value="10"><output id="oL4b"></output></div>
+  <div class="ctrl"><label for="sL4b">벌점 세기 λ</label><input type="range" id="sL4b" min="0" max="7" step="1" value="5"><output id="oL4b"></output></div>
   <div class="fbrow"><button class="fb" id="rst4" type="button">5겹으로 고른 λ 로</button></div>
   <canvas id="cv4b"></canvas>
   <div class="legend" id="lgG4"></div>
@@ -392,15 +422,20 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="tbwrap"><table class="gt" id="tb4"></table></div>
   <div class="readout" id="ro4b"></div>
 </div>
-<div class="concl"><p><b>이 자료에서 보인 것.</b> λ 가 커질수록 살아남는 열 수는 격자 λ = 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2 에서 <span class="qv-nz_list" data-j="ro"></span> 줄고, 5겹 RMSE 는 λ = <span class="qv-lasso_l"></span> 에서 가장 낮은 <span class="qv-lasso_cv"></span> 입니다. 그때 살아남은 열은 <span class="qv-lasso_nz"></span>개(<span class="qv-lasso_cols"></span>)이고, 12열을 모두 쓰는 §3 의 능형(<span class="qv-ridge_cv"></span>)과 5겹 점수의 차이 <span class="qv-lr_diff" data-j="eun"></span> 표준오차(<span class="qv-lasso_se"></span>)보다 작아서 5겹 점수 하나로는 구별하지 못합니다. 활성과 무관한 x5~x12 는 이 λ 에서 거의 모두 0 이 되었고, 닮은 쌍에서는 한쪽만 남는 일이 일어납니다(x3 는 0, x4 는 남음). 같은 λ = <span class="qv-lasso_l"></span> 에서 훈련 32건에서 24건씩 60번 뽑아 다시 맞추면 x1 은 <span class="qv-rs1"></span>번, x2 는 <span class="qv-rs2"></span>번, x3 는 <span class="qv-rs3"></span>번, x4 는 <span class="qv-rs4"></span>번 살아남고, x1 과 x2 중 정확히 하나만 남은 뽑기가 <span class="qv-rsOne12"></span>번, x3 와 x4 중 정확히 하나만 남은 뽑기가 <span class="qv-rsOne34"></span>번입니다. 어느 열이 남는지가 뽑을 때마다 달라진다는 뜻입니다.</p>
-<p><b>새 자료 100벌에서의 확인.</b> 같은 규칙으로 새로 만든 자료 100벌에서 5겹으로 고른 λ 의 라쏘는 평균 <span class="qv-nz_mean">…</span>개 열을 남겼고, 활성과 관계없는 x5~x12 가 살아남은 비율은 열마다 <span class="qv-fp_lo">…</span>%~<span class="qv-fp_hi">…</span>% 였습니다. x1 과 x2 가 모두 남은 벌은 <span class="qv-both12">…</span>벌, 정확히 하나만 남은 벌은 <span class="qv-one12">…</span>벌입니다. 라쏘가 남긴 열의 목록을 "진짜 중요한 열의 목록"으로 읽으면 안 됩니다.</p>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 슬라이더의 8칸은 설정 격자 λ = 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2 와 같습니다. λ 가 커질수록 살아남는(계수가 0 이 아닌) 열 수는 이 격자에서 <span class="qv-nz_list" data-j="ro"></span> 줄고, 5겹 RMSE 는 λ = <span class="qv-lasso_l"></span> 에서 가장 낮은 <span class="qv-lasso_cv"></span> 입니다. 그때 계수가 0 이 아닌 열은 <span class="qv-lasso_nz"></span>개(<span class="qv-lasso_cols"></span>)이고, <span class="qv-lasso_tinysent"></span> 12열을 모두 쓰는 §3 의 능형(<span class="qv-ridge_cv"></span>)과 5겹 점수의 차이 <span class="qv-lr_diff" data-j="eun"></span> 표준오차(<span class="qv-lasso_se"></span>)보다 작아서 5겹 점수 하나로는 구별하지 못합니다. 활성과 무관한 x5~x12 는 이 λ 에서 거의 모두 0 이 되었고, 닮은 쌍 가운데 x3·x4 에서는 한쪽만 남았습니다(x3 는 0, x4 는 남음). 같은 λ = <span class="qv-lasso_l"></span> 에서 훈련 32건에서 24건씩 60번 뽑아 다시 맞추면 x1 은 <span class="qv-rs1"></span>번, x2 는 <span class="qv-rs2"></span>번, x3 는 <span class="qv-rs3"></span>번, x4 는 <span class="qv-rs4"></span>번 살아남고, x1 과 x2 중 정확히 하나만 남은 뽑기는 <span class="qv-rsOne12"></span>번, x3 와 x4 중 정확히 하나만 남은 뽑기는 <span class="qv-rsOne34"></span>번입니다(그 가운데 x3 가 빠지고 x4 가 남은 뽑기가 <span class="qv-rsOnly4"></span>번). 닮은 쌍이라고 모두 갈리는 것이 아니라 x3·x4 가 훨씬 잘 갈립니다. 이 60번은 같은 32건에서 뽑은 것이라 어느 쪽이 빠지는지는 대체로 이 자료가 정했고, 새 자료에서 어느 쪽이 남는지는 아래 100벌에서 봅니다.</p>
+<p class="note simhold">새 자료 100벌 계산 중… (끝나면 이 자리에 100벌 확인 문장이 나타납니다)</p>
+<p class="simwait" style="display:none"><b>새 자료 100벌에서의 확인.</b> 같은 규칙으로 새로 만든 자료 100벌에서 5겹으로 고른 λ 의 라쏘는 평균 <span class="qv-nz_mean">…</span>개 열을 남겼고, 활성과 관계없는 x5~x12 가 살아남은 비율은 열마다 <span class="qv-fp_lo">…</span>%~<span class="qv-fp_hi">…</span>% 였습니다. x1 과 x2 가 모두 남은 벌은 <span class="qv-both12">…</span>벌, 정확히 하나만 남은 벌은 <span class="qv-one12">…</span>벌이고, x3 와 x4 중 정확히 하나만 남은 벌은 <span class="qv-one34">…</span>벌이므로 어느 쪽이 남는지가 자료마다 달라집니다(x3·x4 쪽이 훨씬 심합니다). 라쏘가 남긴 열의 목록을 "진짜 중요한 열의 목록"으로 읽으면 안 됩니다. 그렇다고 라쏘가 쓸모없는 것은 아닙니다. 예측이 목적이면 쓰는 열이 줄어 새 화합물마다 재야 할 기술자가 줄어드는 이점은 그대로이고, 선택의 안정성이 필요하면 새 자료 여러 벌에서 얼마나 자주 남는지(아래 막대)로 읽거나 닮은 열을 묶어 함께 다루는 방법(엘라스틱넷 등, 이 시리즈에서는 다루지 않습니다)을 씁니다.</p>
 </div>
+<p style="font-size:.94rem"><b>닮은 쌍에서 한쪽만 남는 조건.</b> 두 열의 계수가 같은 부호이면 라쏘의 벌점 |w<sub>a</sub>| + |w<sub>b</sub>| 는 합 w<sub>a</sub> + w<sub>b</sub> 와 같습니다. 합이 같으면 벌점도 같으므로, 둘이 합을 어떻게 나눠 갖는지는 벌점이 가르지 못하고 자료가 정합니다. 나눠 갖는 몫(차이 w<sub>a</sub> − w<sub>b</sub>)은 §1 에서 본 대로 닮은 열이 가장 안 퍼진 방향이라 자료의 잡음이 정합니다. 한쪽이 정확히 0 이 되려면 차이의 크기가 합의 크기까지 벌어져야 합니다. 그러므로 1) 합이 클수록(두 열이 활성에 미치는 효과가 클수록) 차이가 합에 닿기 어렵고, 2) λ 가 클수록 합이 깎여 닿기 쉬우며, 3) 두 열이 더 닮을수록 차이가 더 크게 흔들려 닿기 쉽습니다. 아래 표는 같은 60번 뽑기에서 λ 를 바꿔 가며 두 쌍의 합과 한쪽만 남은 횟수를 센 것입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) λ 가 커질수록 두 쌍의 합이 어떻게 줄어드는지 2) 한쪽만 남은 횟수가 두 쌍에서 어떻게 다르고 합의 크기와 어떻게 이어지는지 보세요.</div>
+<div class="tbwrap"><table class="gt" id="tb4q"></table></div>
+<div class="readout" id="ro4q"></div>
 <div class="lab" id="sim4" style="display:none">
   <div class="labtitle">새 자료 100벌 — 5겹으로 고른 λ 의 라쏘에서 열마다 살아남은 벌 수</div>
   <canvas id="cv4e"></canvas>
 </div>
 <div class="qna" data-label="왜 마름모(L1)는 꼭짓점에서 만나고 원(L2)은 그렇지 않나요?" data-q="능형은 원, 라쏘는 마름모라는 그림은 위의 식과 어떻게 이어지나요?">
-  <p>같은 문제를 다르게 그린 것입니다. 계수 두 개만 있는 평면에서 오차 제곱합이 같은 점들은 타원이고, 벌점 합이 같은 점들은 능형에서는 원(계수 제곱합), 라쏘에서는 마름모(절댓값 합)입니다. 해는 타원이 그 도형에 처음 닿는 곳입니다. 마름모는 축 위에 뾰족한 꼭짓점이 있어 타원이 조금만 기울어도 꼭짓점(한 계수가 정확히 0 인 점)에서 먼저 닿기 쉽고, 원은 매끄러운 곡선이라 좌표가 0 인 점에서 만날 특별한 이유가 없습니다. 위의 소프트 임계값은 이 이야기를 열 하나짜리 식으로 쓴 것입니다.</p>
+  <p>같은 문제를 다르게 그린 것입니다. 계수 두 개만 있는 평면에서 오차 제곱합이 같은 점들은 타원이고, 벌점 합이 같은 점들은 능형에서는 원(계수 제곱합), 라쏘에서는 마름모(절댓값 합)입니다. 해는 타원이 그 도형에 처음 닿는 곳입니다. 마름모는 축 위에 뾰족한 꼭짓점이 있고, 타원이 그 꼭짓점 쪽으로 닿는 범위가 넓습니다. 타원이 기울지 않았을 때(두 열이 서로 무관할 때)도 최소제곱의 해가 그 꼭짓점 쪽 영역에 있으면, 곧 열 하나짜리 식에서 |ρ| ≤ λ 이면 해가 정확히 0 에 닿습니다. 위의 소프트 임계값이 바로 이 이야기입니다. 타원이 기울어지는 것(열이 닮은 것)은 0 이 되는지 자체가 아니라 두 꼭짓점 중 어느 쪽에 먼저 닿는지, 곧 닮은 쌍 중 어느 쪽이 남는지에 관여합니다. 원은 매끄러운 곡선이라 좌표가 0 인 점에서 만날 특별한 이유가 없습니다.</p>
 </div>
 
 <!-- ═══════════ §5 ═══════════ -->
@@ -417,16 +452,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 </div>
 <p style="font-size:.94rem" id="simProg">새 자료 100벌 계산 중…</p>
 <div id="sim5" style="display:none">
-<p style="font-size:.94rem"><b>100벌 확인.</b> 위와 같은 일을 새 자료 100벌 모두에 해서 큰 시험 자료 RMSE 를 모았습니다. 두 방법의 <b>짝 차이</b>는 같은 벌에서 (앞 방법 RMSE − 뒤 방법 RMSE)를 구해 100벌의 평균과 표준오차(차이의 표준편차 ÷ √100)로 읽습니다. 평균 차이의 크기가 표준오차의 2배 이상이면 "구별됨", 그 안이면 "구별하지 못함"으로 쓰고(16장 §4 와 같은 기준), 표에는 반올림 전 값으로 계산한 "차이 ÷ 표준오차"를 둡니다. ± 뒤의 숫자는 표준오차입니다.</p>
+<p style="font-size:.94rem"><b>100벌 확인.</b> 위와 같은 일을 새 자료 100벌 모두에 해서 큰 시험 자료 RMSE 를 모았습니다. 두 방법의 <b>짝 차이</b>는 같은 벌에서 (앞 방법 RMSE − 뒤 방법 RMSE)를 구해 100벌의 평균과 표준오차(차이의 표준편차 ÷ √100)로 읽습니다. 평균 차이의 크기가 표준오차의 2배 이상이면 "구별됨", 그 안이면 "구별하지 못함"으로 쓰고(16장 §4 와 같은 기준), 표에는 반올림 전 값으로 계산한 "차이 ÷ 표준오차"를 둡니다. ± 뒤의 숫자는 표준오차입니다. 이 표준오차는 100벌이 서로 다르게 만들어진 흔들림만 담고, 채점에 쓰는 큰 시험 자료 2,000건은 100벌 모두에 같은 한 벌을 쓴다는 전제 위에 있습니다. 「앞이 더 낮은 벌」은 앞 방법의 RMSE 가 뒤보다 낮은 벌 수이고, 두 값이 같은 벌(동률)은 센 수에 넣지 않고 괄호에 따로 적습니다(주성분 회귀가 k = 12 를 골라 최소제곱과 같아진 벌 등).</p>
 <div class="tbwrap"><table class="gt" id="tb5s"></table></div>
 <div class="tbwrap"><table class="gt" id="tb5p"></table></div>
 <div class="readout" id="ro5s"></div>
 </div>
-<div class="concl" id="cn5" style="display:none"><p><b>이 자료에서 보인 것.</b> 새 자료 100벌의 큰 시험 자료 RMSE 평균은 최소제곱 <span class="qv-m_ols"></span>, 주성분 회귀 <span class="qv-m_pcr"></span>, PLS <span class="qv-m_pls"></span>, 능형 <span class="qv-m_ridge"></span>, 라쏘 <span class="qv-m_lasso"></span> 입니다. 네 방법 모두 최소제곱보다 낮고 그 차이는 모두 표준오차의 2배를 넘어 구별되며(능형 <span class="qv-win_r_o"></span>벌, 라쏘 <span class="qv-win_l_o"></span>벌, PLS <span class="qv-win_p_o"></span>벌, 주성분 회귀 <span class="qv-win_c_o"></span>벌이 최소제곱보다 낮음), 이 방향은 새로 만든 자료에서 되풀이됩니다. 네 방법 사이의 차이는 훨씬 작습니다. 라쏘는 능형보다 평균 <span class="qv-d_l_r"></span> 낮고(<span class="qv-v_l_r"></span>, 라쏘가 낮은 벌 <span class="qv-w_l_r"></span>벌) PLS 보다 평균 <span class="qv-d_l_p"></span> 낮으며(<span class="qv-v_l_p"></span>), 능형과 PLS 는 서로 <span class="qv-v_p_r"></span>. 주성분 회귀는 능형보다 평균 <span class="qv-d_r_c"></span>, PLS 보다 평균 <span class="qv-d_p_c"></span> 높아(<span class="qv-v_r_c"></span>·<span class="qv-v_p_c"></span>) 네 방법 가운데 가장 뒤처집니다. 이 자료 한 벌(0 번)에서는 큰 시험 자료 RMSE 가 <span class="qv-order0"></span> 순이었습니다. 한 벌의 순서가 100벌의 평균 순서와 달라도 이상하지 않을 만큼 벌마다 흔들립니다(벌마다 라쏘 RMSE 의 표준편차 <span class="qv-sd_big">…</span>). 5겹 RMSE 에서 큰 시험 자료 RMSE 를 뺀 100벌 평균은 <span class="qv-opt_sent">…</span> 입니다. 음수는 5겹 점수가 큰 시험 자료보다 낙관적이라는 뜻으로, 설정을 5겹으로 골라 그 최솟값을 점수로 삼은 방법들에서 나타납니다.</p></div>
+<div class="concl" id="cn5" style="display:none"><p><b>이 자료에서 보인 것.</b> 새 자료 100벌의 큰 시험 자료 RMSE 평균은 최소제곱 <span class="qv-m_ols"></span>, 주성분 회귀 <span class="qv-m_pcr"></span>, PLS <span class="qv-m_pls"></span>, 능형 <span class="qv-m_ridge"></span>, 라쏘 <span class="qv-m_lasso"></span> 입니다. 네 방법 모두 최소제곱보다 낮고 그 차이는 모두 표준오차의 2배를 넘어 구별되며(능형 <span class="qv-win_r_o"></span>벌, 라쏘 <span class="qv-win_l_o"></span>벌, PLS <span class="qv-win_p_o"></span>벌, 주성분 회귀 <span class="qv-win_c_o"></span>벌이 최소제곱보다 낮음), 이 방향은 새로 만든 자료에서 되풀이됩니다. 9쌍을 한꺼번에 보면 우연히 2배를 넘는 쌍이 섞일 수 있으므로 기준을 약 2.8배(9쌍을 함께 본 보정)로 올려 보아도, 구별됨으로 판정된 쌍의 「차이 ÷ 표준오차」 크기의 최솟값은 <span class="qv-min_ok_z"></span> 로 <span class="qv-min_ok_cmp"></span>. 네 방법 사이의 차이는 훨씬 작습니다. 라쏘는 능형보다 평균 <span class="qv-d_l_r"></span> 낮고(<span class="qv-v_l_r"></span>, 라쏘가 낮은 벌 <span class="qv-w_l_r"></span>벌) PLS 보다 평균 <span class="qv-d_l_p"></span> 낮으며(<span class="qv-v_l_p"></span>), 능형과 PLS 는 서로 <span class="qv-v_p_r"></span>. 주성분 회귀는 능형보다 평균 <span class="qv-d_r_c"></span>, PLS 보다 평균 <span class="qv-d_p_c"></span> 높아(<span class="qv-v_r_c"></span>·<span class="qv-v_p_c"></span>) 네 방법 가운데 가장 뒤처집니다. 뒤처지는 까닭의 후보는 둘입니다. 하나는 방향을 1 또는 0 의 계단으로만 다루고 능형처럼 부드럽게 줄이지 못한다는 것(§3)이고, 다른 하나는 5겹으로 고르는 성분 수가 벌마다 흔들린다는 것입니다(고른 k 의 중앙값은 <span class="qv-med_k_pcr"></span> 이고 <span class="qv-k12_pcr"></span>벌은 k = 12 를 골라 최소제곱과 같아졌습니다). 두 몫을 나누어 재지는 않았으므로 후보로만 읽습니다. 이 자료 한 벌(0 번)에서는 큰 시험 자료 RMSE 가 <span class="qv-order0"></span> 순이었습니다. 한 벌의 순서가 100벌의 평균 순서와 달라도 이상하지 않을 만큼 벌마다 흔들립니다(벌마다 라쏘 RMSE 의 표준편차 <span class="qv-sd_big">…</span>). 5겹 RMSE 에서 큰 시험 자료 RMSE 를 뺀 100벌 평균은 <span class="qv-opt_sent">…</span> 입니다. 음수는 5겹 점수가 큰 시험 자료보다 낙관적이라는 뜻으로, 설정을 5겹으로 골라 그 최솟값을 점수로 삼은 방법들에서 나타납니다. 최소제곱은 고를 설정이 없는데도 <span class="qv-opt_ols"></span> 로 양수인데, 5겹이 훈련 쪽 25~26건으로 맞춘 모델을 재서 32건 전부로 맞춘 모델보다 조금 나쁘게 나오는 몫(비관)으로 읽습니다. 다른 방법의 음수에도 같은 비관이 섞여 있으므로, 설정을 골라서 생긴 순수한 낙관은 표의 음수보다 이 양수만큼 더 클 것으로 어림합니다.</p></div>
 <div id="dense5" style="display:none">
+<p style="font-size:.94rem"><b>조건을 바꿔 보면.</b> 지금까지의 결론은 활성이 소수의 열(x1~x4 의 두 요인)에만 달려 있다는 이 자료의 규칙 위에서 한 이야기입니다. 「소수」가 몇 개까지인지 보려고 활성에 기여하는 열의 수를 셋으로 바꾸어 같은 시드의 100벌을 다시 만들었습니다. 4개는 이 편의 규칙이고, 7개는 활성에 부피 요인 w 를 <code>2.5·w</code> 만큼 더해 x5~x7 도 기여하게 한 것이며(<code>50 + 5·u + 2.5·v + 2.5·w + 2.5·ε</code>), 12개는 <code>50 + 1.1·(x1 + x2 + … + x12) + 2.5·ε</code> 입니다.</p>
+<div class="tbwrap"><table class="gt" id="tb5q"></table></div>
+<div class="concl"><p><b>조건을 바꿔 보면 — 결론.</b> 라쏘 − 능형의 큰 시험 자료 RMSE 평균 차이는 활성에 기여하는 열이 4개이면 <span class="qv-q4_note"></span>, 7개이면 <span class="qv-q7_note"></span>, 12개이면 <span class="qv-q12_note"></span>. 따라서 라쏘가 앞서는 것은 활성에 기여하는 열이 4개쯤으로 적을 때의 이야기이고, 12개 중 7개만 되어도 이 100벌에서는 능형과 구별되지 않습니다. 12개 조건에서는 능형이 PLS·주성분 회귀보다도 낮아 가장 낮았습니다(큰 시험 자료 RMSE 평균: 능형 <span class="qv-dm_ridge">…</span>, PLS <span class="qv-dm_pls">…</span>, 주성분 회귀 <span class="qv-dm_pcr">…</span>, 라쏘 <span class="qv-dm_lasso">…</span>, 최소제곱 <span class="qv-dm_ols">…</span>). 어느 쪽인지는 새 자료를 교차검증으로 돌려 봐야 알 수 있습니다.</p></div>
 <div class="tbwrap"><table class="gt" id="tb5d"></table></div>
 <div class="tbwrap"><table class="gt" id="tb5dp"></table></div>
-<div class="concl"><p><b>조건을 바꿔 보면.</b> 지금까지의 결론은 "활성이 소수의 열(x1~x4 의 두 요인)에만 달려 있다"는 이 자료의 규칙 위에서 한 이야기입니다. 활성을 <code>50 + 1.1·(x1 + … + x12) + 2.5·ε</code> 으로 바꿔 열 12개 모두가 활성에 기여하게 만든 같은 시드의 100벌에서는 큰 시험 자료 RMSE 평균이 최소제곱 <span class="qv-dm_ols">…</span>, 주성분 회귀 <span class="qv-dm_pcr">…</span>, PLS <span class="qv-dm_pls">…</span>, 능형 <span class="qv-dm_ridge">…</span>, 라쏘 <span class="qv-dm_lasso">…</span> 이고, 라쏘와 능형의 짝 차이는 <span class="qv-dd_l_r">…</span> 이고 <span class="qv-dv_l_r">…</span>(능형이 낮은 벌 <span class="qv-dw_r_l">…</span>벌), 능형이 PLS·주성분 회귀보다도 낮아 가장 낮았습니다. 라쏘가 앞서는 것은 신호가 소수의 열에 몰려 있을 때의 이야기이고, 신호가 고르게 퍼지면 순서가 뒤집혀 능형이 낫습니다. 어느 쪽인지는 새 자료를 교차검증으로 돌려 봐야 알 수 있습니다.</p></div>
 </div>
 <div class="qna" data-label="한 표준오차 규칙을 쓰면 설정이 어떻게 바뀌나요?" data-q="15장의 한 표준오차 규칙으로 설정을 고르면 결과가 달라지나요?">
   <p>규칙은 15장 §4 와 같습니다. 5겹 RMSE 가 가장 낮은 칸의 평균 + 표준오차(조별 RMSE 의 표준편차 ÷ √5)를 경계선으로 두고, 평균이 경계선 이하인 칸 중 가장 단순한 칸을 고릅니다(벌점은 센 쪽, 성분은 적은 쪽). 이 자료에서 이 규칙으로 고르면 능형 α = <span class="qv-se_a"></span>(큰 시험 자료 RMSE <span class="qv-se_a_big"></span>), 라쏘 λ = <span class="qv-se_l"></span>(<span class="qv-se_l_big"></span>), PLS k = <span class="qv-se_pls"></span>(<span class="qv-se_pls_big"></span>), 주성분 회귀 k = <span class="qv-se_pcr"></span>(<span class="qv-se_pcr_big"></span>)이고, 5겹 1등 칸의 값은 각각 <span class="qv-m1_a_big"></span>·<span class="qv-m1_l_big"></span>·<span class="qv-m1_pls_big"></span>·<span class="qv-m1_pcr_big"></span> 입니다. 이 한 벌만으로 규칙이 낫다고도 못하다고도 말할 수 없고, 15장에서처럼 새 자료 여러 벌로 따로 확인해야 합니다.</p>
@@ -435,15 +472,16 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <!-- ═══════════ §6 ═══════════ -->
 <h2><span class="step">6</span>착지 — 처음 물음으로 돌아와, 시험 조 16건을 한 번 열고 한 단락으로 보고합니다</h2>
 <p class="where">뼈대 걸음 <b>겨루기</b>(착지) — 13장 §5 의 보고를 이어서 씁니다. 시험 조는 이 절에서 한 번만 엽니다.</p>
-<p style="font-size:.94rem">처음 물음은 "열이 많고 닮은 자료에서 최소제곱은 왜 흔들리고, 세 가지 길은 그것을 어떻게 다르게 다루며, 새 화합물에서 어느 쪽이 나은가, 그리고 그 말을 얼마나 믿을 수 있는가"였습니다. 각 절이 한 줄씩 답했습니다. 왜 흔들리는가는 작은 고유값 방향에서 계수의 분산이 1 ÷ s 로 커지기 때문이고(§1), 방향을 줄이는 길은 쓸 방향을 k 개로 정하고 PLS 는 활성을 보고 방향을 고르며(§2), 크기를 누르는 길은 모든 방향을 쓰되 방향별로 s ÷ (s + α) 만큼만 믿고(§3), 열을 빼는 길은 소프트 임계값으로 일부 계수를 정확히 0 으로 만들되 어느 열이 남는지는 불안정하며(§4), 어느 쪽이 나은가는 새 자료 100벌의 짝 차이로 읽었습니다(§5). 이제 시험 조 16건을 한 번 열어 이 줄들을 한 단락으로 묶습니다. 연습용이라 화면을 새로 고치면 시험 조가 다시 닫힙니다.</p>
+<p style="font-size:.94rem">처음 물음은 "열이 많고 닮은 자료에서 최소제곱은 왜 흔들리고, 세 가지 길은 그것을 어떻게 다르게 다루며, 새 화합물에서 어느 쪽이 나은가, 그리고 그 말을 얼마나 믿을 수 있는가"였습니다. 각 절이 한 줄씩 답했습니다. 왜 흔들리는가는 작은 고유값 방향에서 계수의 분산이 1 ÷ s 로 커지기 때문이고(§1), 방향을 줄이는 길은 쓸 방향을 k 개로 정하고 PLS 는 활성을 보고 방향을 고르며(§2), 크기를 누르는 길은 모든 방향을 쓰되 방향별로 s ÷ (s + α) 만큼만 믿고(§3), 열을 빼는 길은 소프트 임계값으로 일부 계수를 정확히 0 으로 만들되 어느 열이 남는지는 불안정하며(§4), 어느 쪽이 나은가는 새 자료 100벌의 짝 차이로 읽었습니다(§5). 이제 시험 조 16건을 한 번 열어 이 줄들을 한 단락으로 묶습니다. 연습용이라 화면을 새로 고치면 시험 조가 다시 닫히지만, 시험장에서는 한 번 연 뒤에 그 점수를 보고 모델이나 설정을 고쳐 다시 채점하지 않는 것이 규율입니다(15장 §5).</p>
 <div class="fbrow"><button class="fb" id="openTe" type="button">시험 조 16건 열기 (한 번만)</button></div>
 <div id="te6" style="display:none">
 <div class="tbwrap"><table class="gt" id="tb6"></table></div>
-<div class="concl rep"><p><b>보고 (예).</b> 화합물 <span class="qv-nall"></span>건의 기술자 12개로 활성을 맞히는 문제에서, 닮은 열(x1·x2, x3·x4, x5~x7)이 있어 훈련 <span class="qv-ntr"></span>건의 최소제곱은 계수가 크게 흔들렸습니다(24건씩 60번 뽑아 맞춘 x1 계수의 표준편차 <span class="qv-sd1"></span>, x1 + x2 는 <span class="qv-sdS"></span>). 설정을 훈련 조 5겹으로 고른 뒤 시험 조 <span class="qv-nte"></span>건으로 한 번 채점한 RMSE 는 최소제곱 <span class="qv-te_ols"></span>, 주성분 회귀(k = <span class="qv-pcr_k"></span>) <span class="qv-te_pcr"></span>, PLS(k = <span class="qv-pls_k"></span>) <span class="qv-te_pls"></span>, 능형(α = <span class="qv-ridge_a"></span>) <span class="qv-te_ridge"></span>, 라쏘(λ = <span class="qv-lasso_l"></span>, <span class="qv-lasso_nz"></span>개 열) <span class="qv-te_lasso"></span> 입니다. 시험 조는 <span class="qv-nte"></span>건뿐이라 이 숫자 하나로 방법의 순서를 가리지 않고, 새 자료 100벌의 큰 시험 자료 평균(<span class="qv-m_ols"></span> 대 <span class="qv-m_ridge"></span>·<span class="qv-m_lasso"></span>·<span class="qv-m_pls"></span>·<span class="qv-m_pcr"></span>)에서 확인한 대로 <b>규제·축소 네 방법이 최소제곱보다 낮다</b>는 것만 확정으로 씁니다. 네 방법 사이는 라쏘가 가장 낮고(능형보다 평균 <span class="qv-d_l_r"></span>) 주성분 회귀가 가장 높았지만 이 자료의 규칙(신호가 소수의 열에 몰림) 위의 이야기이고, 신호가 열 12개에 고르게 퍼진 자료에서는 라쏘와 능형의 순서가 뒤집혔습니다. 라쏘가 남긴 열(<span class="qv-lasso_cols"></span>)은 새 자료에서 어느 열이 남는지가 달라지므로 "중요한 열의 목록"으로 쓰지 않습니다. <b>한계</b>: 훈련 32건과 열 12개의 한 규칙 위의 결과이고, 설정을 고른 5겹 점수는 낙관적이며, 100벌 확인은 이 규칙을 알기에 가능한 교재의 장치입니다.</p></div>
+<div class="concl rep"><p><b>보고 (예).</b> 화합물 <span class="qv-nall"></span>건의 기술자 12개로 활성을 맞히는 문제에서, 닮은 열(x1·x2, x3·x4, x5~x7)이 있어 훈련 <span class="qv-ntr"></span>건의 최소제곱은 계수가 크게 흔들렸습니다(24건씩 60번 뽑아 맞춘 x1 계수의 표준편차 <span class="qv-sd1"></span>, x1 + x2 는 <span class="qv-sdS"></span>). 설정을 훈련 조 5겹으로 고른 뒤 시험 조 <span class="qv-nte"></span>건으로 한 번 채점한 RMSE 는 최소제곱 <span class="qv-te_ols"></span>, 주성분 회귀(k = <span class="qv-pcr_k"></span>) <span class="qv-te_pcr"></span>, PLS(k = <span class="qv-pls_k"></span>) <span class="qv-te_pls"></span>, 능형(α = <span class="qv-ridge_a"></span>) <span class="qv-te_ridge"></span>, 라쏘(λ = <span class="qv-lasso_l"></span>, <span class="qv-lasso_nz"></span>개 열) <span class="qv-te_lasso"></span> 입니다. 시험 조는 <span class="qv-nte"></span>건뿐이라(큰 시험 자료를 앞에서부터 16건씩 자르면 능형의 RMSE 가 <span class="qv-chunk_lo"></span>~<span class="qv-chunk_hi"></span> 사이에서 움직입니다) 이 숫자 하나로 방법의 순서를 가리지 않고, 새 자료 100벌의 큰 시험 자료 평균(<span class="qv-m_ols"></span> 대 <span class="qv-m_ridge"></span>·<span class="qv-m_lasso"></span>·<span class="qv-m_pls"></span>·<span class="qv-m_pcr"></span>)에서 확인한 대로 <b>규제·축소 네 방법이 최소제곱보다 낮다</b>는 것만 확정으로 씁니다. 네 방법 사이는 라쏘가 가장 낮고(능형보다 평균 <span class="qv-d_l_r"></span>) 주성분 회귀가 가장 높았지만 이 자료의 규칙(신호가 소수의 열에 몰림) 위의 이야기이고, 활성에 기여하는 열이 4개에서 7개로 늘면 라쏘와 능형을 구별하지 못했고 12개에서는 순서가 뒤집혔습니다. 라쏘가 남긴 열(<span class="qv-lasso_cols"></span>)은 새 자료에서 어느 열이 남는지가 달라지므로 "중요한 열의 목록"으로 쓰지 않습니다. <b>한계</b>: 훈련 32건과 열 12개의 한 규칙 위의 결과이고, 설정을 고른 5겹 점수는 낙관적이며, 100벌 확인은 이 규칙을 알기에 가능한 교재의 장치입니다.</p></div>
+<div class="concl rep"><p><b>현장에서는 (100벌이 없을 때).</b> 위 보고의 「네 방법이 최소제곱보다 낮다」는 100벌로 확인한 말이라 시험장에서는 같은 강도로 쓸 수 없습니다. 그때 쓸 수 있는 근거는 5겹 점수와 표준오차뿐입니다. 이 자료 한 벌의 5겹 RMSE 는 최소제곱 <span class="qv-pa_cv"></span> 에 대해 능형 <span class="qv-ridge_cv"></span>·라쏘 <span class="qv-lasso_cv"></span>·PLS <span class="qv-pls_cv"></span>·주성분 회귀 <span class="qv-pcr_cv"></span> 로 모두 낮지만 그 차이가 표준오차(<span class="qv-pa_se"></span> 안팎)와 비슷한 크기라, 보고는 「이 자료 한 벌로는 방법 사이를 가리지 못했고 규제·축소 방법의 5겹 점수가 최소제곱보다 낮은 쪽으로 보였다」로 씁니다. 최종 모델은 설명하기 쉬운 쪽(한 표준오차 규칙, §5 팝업)으로 고르고 이유를 한 줄 적습니다. 시험 조 숫자는 16건짜리 한 번의 값이라 위에서처럼 다른 16건이면 움직이는 범위를 함께 적습니다.</p></div>
 </div>
 <p style="font-size:.94rem" id="te6hint">시험 조를 열면 위 표와 보고 단락이 채워집니다.</p>
 <div class="qna" data-label="시험 조 점수가 큰 시험 자료와 많이 다르면요?" data-q="시험 조 16건의 RMSE 가 큰 시험 자료의 RMSE 와 꽤 다른데 이상한 것인가요?">
-  <p>이상하지 않습니다. 16건으로 잰 RMSE 는 어떤 16건이 뽑혔는지에 크게 좌우됩니다. 큰 시험 자료 2,000건을 16건씩 나눠 RMSE 를 재면 능형(§5 에서 고른 α)의 값이 <span class="qv-chunk_lo">…</span>~<span class="qv-chunk_hi">…</span> 사이에서 움직였습니다(125개 묶음 중 가장 낮은 값과 가장 높은 값). 그래서 시험 조 한 벌로는 방법 순서를 가리지 않고, 이 편은 큰 시험 자료와 새 자료 100벌로 판정했습니다.</p>
+  <p>이상하지 않습니다. 16건으로 잰 RMSE 는 어떤 16건이 뽑혔는지에 크게 좌우됩니다. 큰 시험 자료 2,000건을 앞에서부터 차례로 16건씩 잘라 RMSE 를 재면 능형(§5 에서 고른 α)의 값이 <span class="qv-chunk_lo">…</span>~<span class="qv-chunk_hi">…</span> 사이에서 움직였습니다(125개 묶음 중 가장 낮은 값과 가장 높은 값). 그래서 시험 조 한 벌로는 방법 순서를 가리지 않고, 이 편은 큰 시험 자료와 새 자료 100벌로 판정했습니다.</p>
 </div>
 
 <!-- ═══════════ §7 ═══════════ -->
@@ -452,9 +490,10 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem"><b>외울 것과 재현용을 가려 봅니다.</b> 시험장에서 쓰는 도구는 <code>StandardScaler</code>(눈금 맞추기), <code>LinearRegression</code>·<code>Ridge</code>·<code>Lasso</code>·<code>PLSRegression</code>·<code>PCA</code>(모델), <code>make_pipeline</code>(눈금 맞추기와 모델을 한 묶음으로), <code>root_mean_squared_error</code>(지표), <code>np.linalg.eigvalsh</code>·<code>np.corrcoef</code>·<code>np.linalg.inv</code>(고유값·상관·VIF)입니다.</p>
 <div class="terms"><b>시험장에서 달라질 것 — 숫자는 달라지고 뼈대는 같습니다</b>
   <ol>
-    <li><b>설정 고르기</b>: 이 문서는 폴드를 직접 만들었지만 시험에서는 <code>cross_val_score</code>·<code>GridSearchCV</code>·<code>RidgeCV</code>·<code>LassoCV</code>·<code>PLSRegression</code> 의 <code>n_components</code> 격자로 같은 일을 합니다. scikit-learn 은 폴드별 오차 제곱의 평균(MSE)으로 고르므로 이 문서처럼 조별 RMSE 의 평균으로 고를 때와 칸 하나가 달라질 수 있고, <code>LassoCV</code> 의 기본 λ 격자는 자동으로 정해집니다.</li>
-    <li><b>PLS 의 눈금</b>: <code>PLSRegression</code> 의 기본값은 <code>scale=True</code> 로 안에서 열마다 표준편차로 나눕니다. 이 문서는 앞에서 <code>StandardScaler</code> 로 맞췄으므로 <code>scale=False</code> 로 두었는데, 모든 열을 같은 배수로 줄이는 일은 예측을 바꾸지 않아 기본값으로 두어도 예측은 같습니다.</li>
-    <li><b>라쏘의 수렴</b>: <code>Lasso</code> 의 기본 <code>tol=1e-4</code> 에서는 계수의 끝자리가 이 문서와 조금 다를 수 있어 <code>tol=1e-10</code>·<code>max_iter=100000</code> 으로 촘촘히 했고, 기본값에서 반복이 모자라면 <code>ConvergenceWarning</code> 가 뜹니다.</li>
+    <li><b>설정 고르기</b>: 이 문서는 폴드를 직접 만들었지만 시험에서는 <code>GridSearchCV</code>·<code>RidgeCV</code>·<code>LassoCV</code>·<code>PLSRegression</code> 의 <code>n_components</code> 격자로 같은 일을 합니다. 예: <code>GridSearchCV(make_pipeline(StandardScaler(), Ridge()), {"ridge__alpha": [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200]}, cv=KFold(5, shuffle=True, random_state=1), scoring="neg_root_mean_squared_error")</code>. <code>scoring="neg_root_mean_squared_error"</code> 는 이 문서처럼 조별 RMSE 의 평균으로 고르므로(같은 폴드를 (훈련 번호, 검증 번호) 쌍의 목록으로 <code>cv=</code> 에 넘기면 이 문서와 같은 칸이 나옵니다), <code>RidgeCV</code>·<code>LassoCV</code> 의 기본인 폴드별 오차 제곱의 평균(MSE)과는 칸 하나가 달라질 수 있습니다. 폴드를 일반 <code>KFold(5, shuffle=True, random_state=s)</code> 로 바꾸면 고른 칸이 달라지는데, s = 1~20 으로 돌렸을 때 능형 α 는 0.1~10(0.5~2 가 13번), 라쏘 λ 는 0.5 가 15번(나머지는 0.01~1), PLS 의 k 는 1~11, 주성분 회귀의 k 는 3~12 였습니다. 그래서 시험장에서 고른 칸이 이 문서와 달라도 이 범위 안이면 정상으로 봅니다. <code>LassoCV</code> 의 기본 λ 격자는 자동으로 정해집니다.</li>
+    <li><b>격자의 범위</b>: 양쪽 끝에서 5겹 RMSE 가 다시 올라가는 U 자의 두 벽이 보이도록 잡고, 고른 칸이 끝에 걸리면 격자를 넓혀 다시 돌립니다. 이 문서의 능형 0.1~200 은 α = 0.1 에서 <span class="qv-r_cv0"></span>, α = 200 에서 <span class="qv-r_cv200"></span>(최소제곱 <span class="qv-pa_cv"></span>)이고, 라쏘 0.01~2 는 λ = 0.01 에서 <span class="qv-l_cv0"></span>, λ = 2 에서 <span class="qv-l_cv2"></span> 입니다.</li>
+    <li><b>PLS 의 눈금</b>: <code>PLSRegression</code> 의 기본값은 <code>scale=True</code> 로 안에서 열마다 표준편차로 나눕니다. 이 문서는 앞에서 <code>StandardScaler</code> 로 맞췄으므로 <code>scale=False</code> 로 두었는데, 눈금 맞춘 표는 열마다 표준편차가 같아서(n 으로 나눈 값이 모두 1) 안에서 나누는 표준편차(n − 1 로 나눈 값)도 모든 열에서 같은 배수이고, 모든 열을 같은 배수로 줄이는 일은 예측을 바꾸지 않아 기본값으로 두어도 예측은 같습니다. 눈금을 맞추지 않은 표에 쓸 때는 기본값 <code>scale=True</code> 가 열마다 눈금을 맞춥니다.</li>
+    <li><b>라쏘의 수렴</b>: <code>Lasso</code> 의 기본 <code>tol=1e-4</code> 에서는 이 자료의 계수가 소수 셋째 자리에서 달라질 수 있어(λ = 0.01 에서 최대 0.0055, λ = 0.1 에서 0.0032) 제출하는 숫자(소수 셋째 자리)에는 <code>tol=1e-10</code>·<code>max_iter=100000</code> 으로 촘촘히 맞춰 씁니다. 기본값으로 돌려도 이 자료에서는 <code>ConvergenceWarning</code> 이 뜨지 않았으니 경고가 없다는 것이 계수가 같다는 뜻은 아닙니다.</li>
     <li><b>눈금 맞추기 위치</b>: 눈금 맞추기를 <code>make_pipeline</code> 안에 넣으면 5겹의 폴드마다 훈련 쪽으로만 계산되어 누수가 없습니다. 표 전체를 먼저 눈금 맞추고 나누면 점수가 거짓이 됩니다(9장).</li>
     <li><b>숫자 찍기</b>: 이 문서의 코드는 <code>f3</code> 으로 찍는데, 부호 없는 0 이 "-0.000" 으로 찍히는 것을 막으려는 것이고 값은 <code>f"{x:.3f}"</code> 와 같습니다.</li>
   </ol>
@@ -465,8 +504,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <dt>make_model(kind, par)</dt><dd>눈금 맞추기와 모델을 <code>make_pipeline</code> 으로 한 묶음으로 만듭니다. 묶음을 <code>fit</code> 하면 눈금(평균·표준편차)이 훈련 쪽으로만 정해지고 <code>predict</code> 가 같은 눈금을 새 자료에 씁니다. <code>kind</code> 가 <code>"pcr"</code> 이면 <code>PCA(n_components=k)</code> 로 성분 k 개의 점수를 만든 뒤 <code>LinearRegression</code> 을 붙입니다.</dd>
   <dt>cv_rmse(kind, par, X, y, folds)</dt><dd><code>folds</code> 의 (훈련 번호, 검증 번호) 쌍마다 묶음을 맞추고 검증 쪽 RMSE 를 모아 평균과 표준오차(<code>np.std(r, ddof=1)</code> 은 n − 1 로 나눈 표준편차)를 돌려줍니다. <code>.ravel()</code> 은 PLS 가 돌려주는 2차원 예측을 한 줄 배열로 펴 줍니다.</dd>
   <dt>np.linalg.eigvalsh(Z.T @ Z)</dt><dd><code>Z.T</code> 는 표의 가로세로를 바꾼 것, <code>@</code> 는 행렬 곱, <code>eigvalsh</code> 는 대칭행렬의 고유값을 작은 순으로 돌려주어 <code>[::-1]</code> 로 큰 순서로 뒤집었습니다.</dd>
-  <dt>np.diag(np.linalg.inv(R))</dt><dd>상관행렬 <code>R</code> 의 역행렬의 대각선이 VIF 입니다. <code>statsmodels</code> 의 <code>variance_inflation_factor</code> 도 같은 값을 줍니다.</dd>
-  <dt>PCA(1).fit(Z).components_</dt><dd>첫 주성분의 방향(길이 1 인 벡터)입니다. <code>PLSRegression(1, scale=False).fit(Z, y).x_weights_</code> 는 PLS 의 첫 방향 w 입니다. 두 방향의 내적의 절댓값에 <code>np.arccos</code>·<code>np.degrees</code> 를 씌우면 벌어진 각이 됩니다(부호는 방향을 어느 쪽으로 잡았느냐일 뿐이라 절댓값을 씁니다).</dd>
+  <dt>np.diag(np.linalg.inv(R))</dt><dd>상관행렬 <code>R</code> 의 역행렬의 대각선이 VIF 입니다. <code>statsmodels</code> 의 <code>variance_inflation_factor(A, j)</code> 는 표 A 의 j번째 열(0번부터)을 나머지 열로 설명해 구하는데 절편이 있는 회귀를 기준으로 합니다. 열 평균이 0 인 눈금 맞춘 표 Z 에는 그대로 넣으면 같은 값이 나오고, 원자료 X 에는 <code>sm.add_constant(X)</code> 로 상수항 열을 앞에 붙여 j + 1 번째 열을 읽어야 같은 값이 나옵니다. 상수항 없이 X 를 그대로 넣으면 x1 이 9.1 이 아니라 8.7 처럼 달라집니다.</dd>
+  <dt>PCA(1).fit(Z).components_</dt><dd>첫 주성분의 방향(길이 1 인 벡터)입니다. <code>PLSRegression(1, scale=False).fit(Z, y).x_weights_</code> 는 PLS 의 첫 방향 d 입니다. 두 방향의 내적의 절댓값에 <code>np.arccos</code>·<code>np.degrees</code> 를 씌우면 벌어진 각이 됩니다(부호는 방향을 어느 쪽으로 잡았느냐일 뿐이라 절댓값을 씁니다).</dd>
   <dt>np.linalg.solve(Z.T @ Z + a * np.eye(12), Z.T @ (y − 평균))</dt><dd>능형의 풀이 (XᵀX + αI)w = Xᵀy 를 직접 푼 것입니다. <code>np.eye(12)</code> 는 12×12 단위행렬이고, 값은 <code>Ridge(alpha=a)</code> 와 소수점 열네 자리까지 같습니다.</dd>
   <dt>order · reshape · np.argsort</dt><dd>시드 777 의 난수 60×32 개를 <code>reshape(60, 32)</code> 로 60줄 × 32칸으로 접고 줄마다 <code>np.argsort</code> 가 작은 값부터 번호를 매깁니다. 앞 24개 번호의 건으로 맞춘 계수의 표준편차가 §1 의 값입니다.</dd>
 </dl>
@@ -478,8 +517,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li><b>열이 닮으면 최소제곱의 개별 계수가 흔들리고 합만 안정합니다.</b> 계수 분산은 XᵀX 의 고유값 s 에 반비례(1 ÷ s)해서 가장 작은 s 방향이 흔들림을 만듭니다(이 자료에서 가장 작은 네 방향이 <span class="qv-eig4share"></span>%). VIF 는 닮음만 재고 활성과의 관계는 보지 않습니다.</li>
     <li><b>주성분 회귀는 활성을 보지 않고 많이 퍼진 방향부터, PLS 는 활성과 함께 움직이는 방향부터</b> k 개를 씁니다. 이 자료에서 두 첫 방향은 <span class="qv-ang"></span>도 벌어지고 고른 k 는 PLS <span class="qv-pls_k"></span>, 주성분 회귀 <span class="qv-pcr_k"></span> 입니다. k = 열 수이면 최소제곱과 같습니다. 방향 정하기도 폴드 안에서 합니다.</li>
     <li><b>능형은 (XᵀX + αI)⁻¹Xᵀy</b> 로 모든 방향을 쓰되 방향별로 s ÷ (s + α) 만큼만 믿습니다. 계수가 줄 뿐 정확히 0 이 되지 않고, 닮은 열의 몫이 함께 눌립니다.</li>
-    <li><b>라쏘는 소프트 임계값 S(ρ, λ)</b> 로 일부 계수를 정확히 0 으로 만들어 열을 뺍니다. 능형의 α 와 라쏘의 λ 는 눈금이 달라 견주지 않습니다. 어느 열이 남는지는 자료를 다시 뽑으면 달라지므로(이 자료의 100벌에서 활성과 무관한 열의 생존 <span class="qv-fp_lo">…</span>%~<span class="qv-fp_hi">…</span>%) 중요한 열의 목록으로 읽지 않습니다.</li>
-    <li><b>어느 방법이 낫다는 말은 새 자료 여러 벌에서 되풀이되는지로 판정합니다.</b> 이 규칙의 100벌에서 규제·축소 네 방법은 최소제곱보다 확실히 낮고(구별됨), 네 방법 사이는 라쏘가 가장 낮고(능형보다 평균 <span class="qv-d_l_r"></span>) 능형과 PLS 는 구별하지 못했으며 주성분 회귀가 가장 높았고, 신호가 고르게 퍼진 자료에서는 능형이 앞섰습니다. 설정을 고른 5겹 점수는 낙관적이라 시험 조를 한 번만 열어 따로 채점합니다.</li>
+    <li><b>라쏘는 소프트 임계값 S(ρ, λ)</b> 로 일부 계수를 정확히 0 으로 만들어 열을 뺍니다. 능형의 α 와 라쏘의 λ 는 눈금이 달라 견주지 않습니다. 어느 열이 남는지는 자료를 다시 뽑으면 달라지므로<span class="simwait" style="display:none">(이 자료의 100벌에서 활성과 무관한 열의 생존 <span class="qv-fp_lo">…</span>%~<span class="qv-fp_hi">…</span>%)</span> 중요한 열의 목록으로 읽지 않습니다.</li>
+    <li><b>어느 방법이 낫다는 말은 새 자료 여러 벌에서 되풀이되는지로 판정합니다.</b> 이 규칙의 100벌에서 규제·축소 네 방법은 최소제곱보다 확실히 낮고(구별됨), 네 방법 사이는 라쏘가 가장 낮고(능형보다 평균 <span class="qv-d_l_r"></span>) 능형과 PLS 는 구별하지 못했으며 주성분 회귀가 가장 높았고, 활성에 기여하는 열이 4개일 때 앞선 라쏘의 이점은 7개에서 구별되지 않았고 12개에서는 능형이 앞섰습니다. 설정을 고른 5겹 점수는 낙관적이라 시험 조를 한 번만 열어 따로 채점합니다.</li>
     <li>제출 답은 RMSE·계수·상관·비율·차이를 <code>f"{x:.3f}"</code>, VIF·고유값을 소수 첫째 자리, α·λ·k 를 격자의 값 그대로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
   </ol>
 </div>
@@ -498,6 +537,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <nav class="labnav bot">
   <a href="./0029-bda16-regression-metrics.html">← 이전</a>
   <a class="ghost" href="../index.html">홈</a>
+  <a href="./0031-bda18-nonlinear-regression.html">다음 →</a>
 </nav>
 </div>
 <script>
@@ -521,11 +561,11 @@ function normals(n,seed){var a=lcgF(2*n,seed),z=[],i;for(i=0;i<n;i++)z.push(Math
 function r3(v){return parseFloat(pf(v,3));}
 function r2(v){return parseFloat(pf(v,2));}
 /* ── 자료를 만든 규칙(교재 장치): 요인 u(질량)·v(전하)·w(부피)에서 기술자 12개와 활성을 만든다 ── */
-var DENSE=1.1,NP=12,SDP=0.25,SDT=0.3,BU=5,BV=2.5,SIGY=2.5,Y0=50;
+var DENSE=1.1,NP=12,SDP=0.25,SDT=0.3,BU=5,BV=2.5,BW=2.5,SIGY=2.5,Y0=50;
 function makeCompounds(n,base,mode){var z=[],k,i,rows=[];for(k=0;k<16;k++)z.push(normals(n,base+17*k));
   for(i=0;i<n;i++){var u=z[0][i],v=z[1][i],w=z[2][i],
     x=[u+SDP*z[3][i],u+SDP*z[4][i],v+SDP*z[5][i],v+SDP*z[6][i],w+SDT*z[7][i],w+SDT*z[8][i],w+SDT*z[9][i],z[10][i],z[11][i],z[12][i],z[13][i],z[14][i]];
-    var sig=mode==='dense'?DENSE*sum(x):BU*u+BV*v;rows.push({x:x.map(r3),y:r2(Y0+sig+SIGY*z[15][i])});}
+    var sig=mode==='dense'?DENSE*sum(x):BU*u+BV*v+(mode==='seven'?BW*w:0);rows.push({x:x.map(r3),y:r2(Y0+sig+SIGY*z[15][i])});}
   return rows;}
 /* ── 선형대수 ── */
 function zeros(n){var a=[],i;for(i=0;i<n;i++)a.push(0);return a;}
@@ -566,7 +606,7 @@ function fitLasso(Xs,y,lam,w0,tol){var n=Xs.length,p=Xs[0].length,ym=mean(y),r=y
       if(d!==0){for(i=0;i<n;i++)r[i]-=Xs[i][j]*d;w[j]=nw;if(Math.abs(d)>dmax)dmax=Math.abs(d);}}
     if(dmax<(tol||1e-10))break;}
   return {a:ym,b:w,sweeps:sweeps};}
-/* 부분최소제곱(PLS1, NIPALS): 성분마다 방향 w ∝ Xᵀy, 점수 t = Xw, 남은 것에서 반복 */
+/* 부분최소제곱(PLS1, NIPALS): 성분마다 방향 d ∝ Xᵀy, 점수 t = Xd, 남은 것에서 반복 */
 function fitPLS(Xs,y,k){var n=Xs.length,p=Xs[0].length,ym=mean(y),yw=y.map(function(v){return v-ym;}),Xw=Xs.map(function(r){return r.slice();}),W=[],Pl=[],Q=[],a,i,j;
   for(a=0;a<k;a++){var w=xty(Xw,yw),nm=Math.sqrt(sum(w.map(function(v){return v*v;})));w=w.map(function(v){return v/nm;});
     var t=Xw.map(function(r){var s=0;for(j=0;j<p;j++)s+=r[j]*w[j];return s;}),tt=sum(t.map(function(v){return v*v;})),pv=xty(Xw,t).map(function(v){return v/tt;}),q=0;
@@ -647,11 +687,11 @@ function evalSet(X,y,tol,bx,by){var fo=FOLDS,o={},ols=fitOn(X,y,IDX32,'ols');
     for(j=0;j<NP;j++)if(m.b[j]!==0)nz++;
     o[a[0]]={par:a[1][i],cv:tab[i].cv,se:tab[i].se,big:rmse(by,predOn(m,bx)),b:m.b,nz:nz,tab:tab};});
   return o;}
-var BIGD=null;
-function bigOf(mode){if(mode!=='dense')return {x:BX,y:BY};if(!BIGD){var rows=makeCompounds(2000,424242,'dense');BIGD={x:rows.map(function(q){return q.x;}),y:rows.map(function(q){return q.y;})};}return BIGD;}
+var BIGD={};
+function bigOf(mode){if(mode==='main')return {x:BX,y:BY};if(!BIGD[mode]){var rows=makeCompounds(2000,424242,mode);BIGD[mode]={x:rows.map(function(q){return q.x;}),y:rows.map(function(q){return q.y;})};}return BIGD[mode];}
 function runOne(r,mode){var rows=makeCompounds(NTR,9000+101*r,mode),b=bigOf(mode),o=evalSet(rows.map(function(q){return q.x;}),rows.map(function(q){return q.y;}),1e-7,b.x,b.y);
   ['ridge','lasso','pls','pcr'].forEach(function(k){delete o[k].tab;});return o;}
-var NSET=100,SIMS={main:null,dense:null};
+var NSET=100,SIMS={main:null,seven:null,dense:null};
 function runSimSync(mode){var out=[],r;for(r=0;r<NSET;r++)out.push(runOne(r,mode));SIMS[mode]=out;return out;}
 function runSimAsync(mode,onProg,onDone){var out=[],r=0;
   function step(){var t0=Date.now();while(r<NSET&&Date.now()-t0<40){out.push(runOne(r,mode));r++;}onProg(r);
@@ -659,7 +699,7 @@ function runSimAsync(mode,onProg,onDone){var out=[],r=0;
   setTimeout(step,0);}
 /* 짝 차이: 방법 a 와 b 의 큰 시험 자료 RMSE 차이(a − b)의 100벌 평균·표준오차 */
 function pairStat(S,a,b){var d=S.map(function(o){return o[a].big-o[b].big;}),m=mean(d),se=sdOf(d)/Math.sqrt(d.length);
-  return {m:m,se:se,z:m/se,lower:d.filter(function(v){return v<0;}).length,ok:Math.abs(m)>=2*se};}
+  return {m:m,se:se,z:m/se,lower:d.filter(function(v){return v<-1e-9;}).length,higher:d.filter(function(v){return v>1e-9;}).length,tie:d.filter(function(v){return Math.abs(v)<=1e-9;}).length,ok:Math.abs(m)>=2*se};}
 /*SIM_END*/
 
 /* ── 화면 도우미 ── */
@@ -714,8 +754,7 @@ function jitter(i){var h=Math.sin(i*12.9898+78.233)*43758.5453;return h-Math.flo
 var NAMES=[],jn;for(jn=1;jn<=NP;jn++)NAMES.push('x'+jn);
 var GCOLK=['gA','gA','gC','gC','gB','gB','gB','grand','grand','grand','grand','grand'];
 var GROUPS=[[0,[1]],[2,[3]],[4,[5,6]]];
-var AFINE=[0.1,0.15,0.2,0.3,0.5,0.7,1,1.5,2,3,5,7,10,15,20,30,50,70,100,150,200];
-var LFINE=[0.01,0.015,0.02,0.03,0.05,0.07,0.1,0.15,0.2,0.3,0.5,0.7,1,1.5,2,3,5];
+var AFINE=AG.slice(),LFINE=LG.slice();      /* 슬라이더 칸 = 설정 격자(표·본문의 11칸·8칸과 같음) */
 var OLSM=fitOLS(XSD,YT),OLSB=OLSM.b;
 var YCORR=NAMES.map(function(n,j){return corrOf(XSD.map(function(r){return r[j];}),YT);});
 function absMax(a){var m=0;a.forEach(function(v){if(Math.abs(v)>m)m=Math.abs(v);});return m;}
@@ -738,6 +777,10 @@ function colScore(cols){if(!cols.length)return {cv:mean(BASE_CV),se:sdOf(BASE_CV
   var X=colSubset(XT,cols),fo=foldRmses(X,YT,FOLDS,'ols'),m=fitOn(X,YT,IDX32,'ols');
   return {cv:mean(fo),se:sdOf(fo)/Math.sqrt(fo.length),big:rmse(BY,predOn(m,colSubset(BX,cols))),b:m.b};}
 var PRESETS=[['all','열 12개 전부',[0,1,2,3,4,5,6,7,8,9,10,11]],['drop2','x2 만 빼기',[0,2,3,4,5,6,7,8,9,10,11]],['one','닮은 묶음마다 하나 (x1·x3·x5·x8~x12)',[0,2,4,7,8,9,10,11]],['true4','규칙을 아는 경우 — x1~x4 만',[0,1,2,3]]];
+/* 열 번호 모음을 x1~x4·x8~x12 꼴로 줄여 쓴다 */
+function rangeList(cols){var out=[],i=0;while(i<cols.length){var j=i;while(j+1<cols.length&&cols[j+1]===cols[j]+1)j++;out.push(j>i+1?'x'+(cols[i]+1)+'~x'+(cols[j]+1):cols.slice(i,j+1).map(function(c){return 'x'+(c+1);}).join('·'));i=j+1;}return out.join('·');}
+var VIFC10=NAMES.map(function(n,j){return j;}).filter(function(j){return VIF[j]<=10;}),VIFC5=NAMES.map(function(n,j){return j;}).filter(function(j){return VIF[j]<=5;});
+PRESETS.push(['vif10','VIF 10 초과를 모두 뺀 열 ('+rangeList(VIFC10)+')',VIFC10]);PRESETS.push(['vif5','VIF 5 초과를 모두 뺀 열 ('+rangeList(VIFC5)+')',VIFC5]);
 /* §2: 방향과 훈련 R² */
 function r2Of(kind,k){var m=fitMain(kind,k),p=predOn(m,XT),my=mean(YT),a=0,b=0,i;for(i=0;i<YT.length;i++){a+=(YT[i]-p[i])*(YT[i]-p[i]);b+=(YT[i]-my)*(YT[i]-my);}return 1-a/b;}
 var PLSW={};function plsDir(k){if(!PLSW[k])PLSW[k]=fitPLS(XSD,YT,k).W[k-1];return PLSW[k];}
@@ -780,7 +823,10 @@ function gatherMain(){
   var g=groupStat(0,24),g2=groupStat(1,24);
   V.sd1=f3(g.sd[0]);V.sd2=f3(g.sd[1]);V.sdS=f3(g.sdSum);V.r12=mn(g.r);V.sd3=f3(g2.sd[0]);V.sd4=f3(g2.sd[1]);V.sdS34=f3(g2.sdSum);
   V.eig1=f1(EIG.vals[0]);V.eig12=f1(EIG.vals[NP-1]);V.eigRatio=f1(EIG.vals[0]/EIG.vals[NP-1]);
-  var inv=EIG.vals.map(function(s){return 1/s;});V.eig4share=f1(100*sum(inv.slice(-4))/sum(inv));
+  var inv=EIG.vals.map(function(s){return 1/s;});V.eig4share=f1(100*sum(inv.slice(-4))/sum(inv));V.eig3share=f1(100*sum(inv.slice(-3))/sum(inv));V.eig5share=f1(100*sum(inv.slice(-5))/sum(inv));V.eig8=f1(EIG.vals[7]);V.eig9=f1(EIG.vals[8]);
+  function dshare(a,b,key){var sh=EIG.vecs.map(function(v){var t=(v[a]-v[b])/Math.SQRT2;return t*t;}),parts=[];V['dsh'+key]=f1(100*sum(sh.slice(-4)));
+    sh.forEach(function(q,c){if(c>=NP-4&&q>=0.05)parts.push('s'+(c+1)+' 에 '+f(100*q,0)+'%');});V['dtxt'+key]=parts.join(', ');}
+  dshare(0,1,'12');dshare(2,3,'34');
   var tv=EIG.vecs[NP-1],tt=topCols(tv,4);V.vecMinTop=tt.map(function(j){return NAMES[j]+' ('+mn(tv[j],2)+')';}).join('·');
   var pa=colScore(PRESETS[0][2]),po=colScore(PRESETS[2][2]),pt=colScore(PRESETS[3][2]);
   V.pa_cv=f3(pa.cv);V.pa_se=f3(pa.se);V.pa_big=f3(pa.big);V.po_cv=f3(po.cv);V.po_big=f3(po.big);V.pt_cv=f3(pt.cv);V.pt_big=f3(pt.big);
@@ -789,12 +835,16 @@ function gatherMain(){
   var pc1=EIG.vecs[0],w1=plsDir(1);
   var keep=[0,1,2,3,7,8,9,10,11],Xk=XSD.map(function(r){return keep.map(function(j){return r[j];});}),ek=eigSym(gram(Xk)).vecs[0];V.pc1no=topCols(ek,3).map(function(i){return keep[i];}).sort(function(a,b){return a-b;}).map(gname).join('·');
   V.pc1top=nlist(topCols(pc1,3).sort(function(a,b){return a-b;}));V.pls1top=nlist(topCols(w1,3).sort(function(a,b){return a-b;}));
+  V.r_pc1no=f3(Math.abs(corrOf(XSD.map(function(r){var q=0,i2;for(i2=0;i2<keep.length;i2++)q+=r[keep[i2]]*ek[i2];return q;}),YT)));
   var dot=0,j;for(j=0;j<NP;j++)dot+=pc1[j]*w1[j];V.ang=f1(Math.acos(Math.min(1,Math.abs(dot)))*180/Math.PI);
   var t1=XSD.map(function(r){var s=0,jj;for(jj=0;jj<NP;jj++)s+=r[jj]*pc1[jj];return s;}),t2=XSD.map(function(r){var s=0,jj;for(jj=0;jj<NP;jj++)s+=r[jj]*w1[jj];return s;});
   V.r_pc1=f3(Math.abs(corrOf(t1,YT)));V.r_pls1=f3(Math.abs(corrOf(t2,YT)));
   V.r2pc1=f3(R2PCR[0]);V.r2pl1=f3(R2PLS[0]);V.pcr_cv1=f3(CVT.pcr[0].cv);V.pls_cv1=f3(CVT.pls[0].cv);
   V.pls_k=String(CHOSEN.pls);V.pcr_k=String(CHOSEN.pcr);V.pls_cv=f3(CVT.pls[SEL.pls].cv);V.pcr_cv=f3(CVT.pcr[SEL.pcr].cv);V.pls_se=f3(CVT.pls[SEL.pls].se);
   V.pcpl_diff=f3(Math.abs(CVT.pcr[SEL.pcr].cv-CVT.pls[SEL.pls].cv));V.cv12=f3(CVT.pls[11].cv);
+  var pb=CVT.pls[SEL.pls],wl=[];CVT.pls.forEach(function(t,i){if(t.cv<=pb.cv+pb.se)wl.push(KG[i]);});V.pls_win_n=String(wl.length);V.pls_win_list=wl.join('·');
+  var p2=fitMain('pls',2).b;V.pls2_b5=mn(p2[4],2);V.pls2_b6=mn(p2[5],2);V.pls2_b7=mn(p2[6],2);
+  var pv10=colScore(PRESETS[4][2]),pv5=colScore(PRESETS[5][2]);V.pv10cols=rangeList(PRESETS[4][2]);V.pv10_cv=f3(pv10.cv);V.pv10_big=f3(pv10.big);V.pv5cols=rangeList(PRESETS[5][2]);V.pv5_big=f3(pv5.big);V.base_big=f3(BASE_BIG);V.pv5_cmp=pv5.big>BASE_BIG?'보다도 나빠집니다':'과 비슷해집니다';
   /* §3 */
   V.ridge_a=String(CHOSEN.ridge);V.ridge_cv=f3(CVT.ridge[SEL.ridge].cv);V.r_cv0=f3(CVT.ridge[0].cv);V.r_cv200=f3(CVT.ridge[CVT.ridge.length-1].cv);
   var fm=facOf(CHOSEN.ridge);V.fac_min=f3(fm[NP-1]);V.fac_max=f3(fm[0]);
@@ -804,10 +854,13 @@ function gatherMain(){
   /* §4 */
   V.lasso_l=String(CHOSEN.lasso);V.lasso_cv=f3(CVT.lasso[SEL.lasso].cv);V.lasso_se=f3(CVT.lasso[SEL.lasso].se);
   V.nz_list=LG.map(function(l){return fitMain('lasso',l).b.filter(function(v){return v!==0;}).length;}).join(', ');
-  var lb=FITS.lasso.b;V.lasso_nz=String(lb.filter(function(v){return v!==0;}).length);V.lasso_cols=nlist(lb.map(function(v,i){return i;}).filter(function(i){return lb[i]!==0;}));
+  var lb=FITS.lasso.b;V.lasso_nz=String(lb.filter(function(v){return v!==0;}).length);
+  var tn=[];lb.forEach(function(v,i){if(v!==0&&Math.abs(v)<0.05)tn.push(NAMES[i]+' ('+f3(Math.abs(v))+')');});
+  V.lasso_tinysent=tn.length?'그중 계수의 크기가 0.05 미만으로 0 에 가까운 열은 '+tn.join('·')+' 이어서 뚜렷하게 쓰는 열은 '+(+V.lasso_nz-tn.length)+'개입니다.':'그 계수는 모두 크기가 0.05 이상입니다.';
+  V.l_cv0=f3(CVT.lasso[0].cv);V.l_cv2=f3(CVT.lasso[LG.length-1].cv);V.lasso_cols=nlist(lb.map(function(v,i){return i;}).filter(function(i){return lb[i]!==0;}));
   V.lr_diff=f3(Math.abs(CVT.lasso[SEL.lasso].cv-CVT.ridge[SEL.ridge].cv));
-  var fr=resLasso(CHOSEN.lasso),cnt=zeros(NP),one12=0,one34=0;fr.forEach(function(b){b.forEach(function(v,i){if(v!==0)cnt[i]++;});if((b[0]!==0)!==(b[1]!==0))one12++;if((b[2]!==0)!==(b[3]!==0))one34++;});
-  V.rs1=String(cnt[0]);V.rs2=String(cnt[1]);V.rs3=String(cnt[2]);V.rs4=String(cnt[3]);V.rsOne12=String(one12);V.rsOne34=String(one34);
+  var fr=resLasso(CHOSEN.lasso),cnt=zeros(NP),one12=0,one34=0,only4=0;fr.forEach(function(b){b.forEach(function(v,i){if(v!==0)cnt[i]++;});if((b[0]!==0)!==(b[1]!==0))one12++;if((b[2]!==0)!==(b[3]!==0))one34++;if(b[2]===0&&b[3]!==0)only4++;});
+  V.rs1=String(cnt[0]);V.rs2=String(cnt[1]);V.rs3=String(cnt[2]);V.rs4=String(cnt[3]);V.rsOne12=String(one12);V.rsOne34=String(one34);V.rsOnly4=String(only4);
   /* §5·§6 의 이 자료 한 벌 값 */
   var ord=METHODS.map(function(m){return [m[1],MAINRES[m[0]].big];}).sort(function(a,b){return a[1]-b[1];});V.order0=ord.map(function(a){return a[0];}).join(' < ');
   METHODS.forEach(function(m){V['te_'+m[0]]='';});
@@ -833,6 +886,11 @@ function gatherSim(S1){
   V.win_r_o=String(pairStat(S1,'ridge','ols').lower);V.shr12=String(S1.filter(function(o){return Math.abs(o.ridge.b[0]-o.ridge.b[1])<Math.abs(o.ols.b[0]-o.ols.b[1]);}).length);
   V.shr34=String(S1.filter(function(o){return Math.abs(o.ridge.b[2]-o.ridge.b[3])<Math.abs(o.ols.b[2]-o.ols.b[3]);}).length);
   V.nz_mean=f1(mean(S1.map(function(o){return o.lasso.nz;})));
+  V.one34=String(S1.filter(function(o){return (o.lasso.b[2]!==0)!==(o.lasso.b[3]!==0);}).length);
+  var pz=PAIRS.map(function(p){return pairStat(S1,p[0],p[1]);}).filter(function(q){return q.ok;}),mz=Math.min.apply(null,pz.map(function(q){return Math.abs(q.z);}));
+  V.min_ok_z=f1(mz);V.min_ok_cmp=mz>=2.8?'모두 2.8배를 넘어 보정 뒤에도 구별됨이 유지됩니다':'2.8배에 못 미치는 쌍이 있어 보정 뒤에는 구별하지 못하는 쌍이 있습니다';
+  V.k12_pcr=String(S1.filter(function(o){return o.pcr.par===12;}).length);
+  V.opt_ols=sg(mean(S1.map(function(o){return o.ols.cv-o.ols.big;})),3);
   var fq=zeros(NP);S1.forEach(function(o){o.lasso.b.forEach(function(v,i){if(v!==0)fq[i]++;});});
   var fp=fq.slice(4);V.fp_lo=String(Math.min.apply(null,fp));V.fp_hi=String(Math.max.apply(null,fp));
   V.both12=String(S1.filter(function(o){return o.lasso.b[0]!==0&&o.lasso.b[1]!==0;}).length);V.one12=String(S1.filter(function(o){return (o.lasso.b[0]!==0)!==(o.lasso.b[1]!==0);}).length);
@@ -841,14 +899,26 @@ function gatherSim(S1){
 var SIMFQ=null;
 function gatherDense(S2){
   ['ols','pcr','pls','ridge','lasso'].forEach(function(k){V['dm_'+k]=f3(mean(S2.map(function(o){return o[k].big;})));});
-  var p=pairStat(S2,'lasso','ridge');V.dd_l_r=mn(p.m)+' (표준오차 '+f3(p.se)+')';V.dv_l_r=p.ok?(p.m>0?'능형이 낮다고 구별되며':'라쏘가 낮다고 구별되며'):'구별하지 못하며';V.dw_r_l=String(S2.length-p.lower);
+  var p=pairStat(S2,'lasso','ridge');V.dd_l_r=mn(p.m)+' (표준오차 '+f3(p.se)+')';V.dv_l_r=p.ok?(p.m>0?'능형이 낮다고 구별되며':'라쏘가 낮다고 구별되며'):'구별하지 못하며';V.dw_r_l=String(p.higher);
 }
+function gatherQ(S1,S3,S2){var sets=[[4,S1],[7,S3],[12,S2]],rows=[];
+  sets.forEach(function(a,i){var S=a[1],ps=pairStat(S,'lasso','ridge');function m(k){return f3(mean(S.map(function(o){return o[k].big;})));}
+    var last=i===2,d=mn(ps.m,3)+'(표준오차 '+f3(ps.se)+')로 ';
+    V['q'+a[0]+'_note']=ps.ok?d+(ps.m<0?'라쏘가':'능형이')+' 낮다고 구별'+(last?'됩니다':'되고'):d+'구별되지 않'+(last?'습니다':'으며');
+    rows.push({c:[a[0]+'개',m('ols'),m('pls'),m('ridge'),m('lasso'),mn(ps.m,3)+' ± '+f3(ps.se),(ps.ok?(ps.m<0?'라쏘가 낮다고 구별됨':'능형이 낮다고 구별됨'):'구별하지 못함')+' (능형이 낮은 벌 '+ps.higher+')'],cls:ps.ok?'hi':undefined});});
+  H('tb5q',tbl(['활성에 기여하는 열','최소제곱','PLS','능형','라쏘','라쏘 − 능형 (평균 ± 표준오차)','판정'],rows));}
 /* ── 표 그리기 도우미 ── */
 function cellsRow(label,arr,fmt,cls){return {c:[label].concat(arr.map(function(v,i){return fmt?fmt(v,i):String(v);})),cls:cls};}
 /* ═══════════ §0 자료 표 ═══════════ */
 function csvText(){var h='id,'+NAMES.join(',')+',activity\n',i;return h+ROWS.map(function(r,i){return (i+1)+','+r.x.map(function(v){return pf(v,3);}).join(',')+','+pf(r.y,2)+'\n';}).join('');}
 function buildData(){H('dataTb','<tr><th>id</th>'+NAMES.map(function(n){return '<th>'+n+'</th>';}).join('')+'<th>activity</th><th>조</th></tr>'+ROWS.map(function(r,i){var te=i>=NTR;return '<tr'+(te?' class="tst"':'')+'><td>'+(i+1)+'</td>'+r.x.map(function(v){return '<td>'+pf(v,3)+'</td>';}).join('')+'<td>'+pf(r.y,2)+'</td><td>'+(te?'시험':'훈련')+'</td></tr>';}).join(''));}
 /* ═══════════ §1 ═══════════ */
+function buildTb4q(){var rows=LG.map(function(l){var fr=resLasso(l),s12=[],s34=[],o12=0,o34=0;
+    fr.forEach(function(b){s12.push(b[0]+b[1]);s34.push(b[2]+b[3]);if((b[0]!==0)!==(b[1]!==0))o12++;if((b[2]!==0)!==(b[3]!==0))o34++;});
+    return {c:['λ = '+l,f2(mean(s12)),String(o12),f2(mean(s34)),String(o34)],cls:l===CHOSEN.lasso?'hi':undefined,m12:mean(s12),m34:mean(s34),o12:o12,o34:o34,l:l};});
+  H('tb4q',tbl(['벌점 세기','x1 + x2 합의 60번 평균','x1·x2 한쪽만 남은 횟수','x3 + x4 합의 60번 평균','x3·x4 한쪽만 남은 횟수'],rows));
+  var r=rows.filter(function(q){return q.l===CHOSEN.lasso;})[0];
+  H('ro4q','λ = '+r.l+' 에서 합의 60번 평균은 x1 + x2 가 <b>'+f2(r.m12)+'</b>, x3 + x4 가 <b>'+f2(r.m34)+'</b> 로 '+f1(r.m12/r.m34)+'배이고, 한쪽만 남은 횟수는 <b>'+r.o12+'</b> 대 <b>'+r.o34+'</b> 입니다. 두 쌍의 상관은 x1·x2 가 '+f3(CORR[0][1])+', x3·x4 가 '+f3(CORR[2][3])+' 로 비슷하므로, 이 자료에서 두 쌍이 갈리는 정도의 차이는 상관의 차이가 아니라 합(효과의 크기)의 차이와 맞물려 있습니다.');}
 function buildTb1v(){H('tb1v',tbl(['열','VIF','활성과의 상관','최소제곱 계수'],NAMES.map(function(n,j){return {c:[n,f1(VIF[j]),mn(YCORR[j],2),mn(OLSB[j],3)]};})));}
 function scat(cv,h,xs,ys,star,xl,yl,sumLine,col){
   var xr=[Math.min.apply(null,xs.concat([star[0]])),Math.max.apply(null,xs.concat([star[0]]))],yr=[Math.min.apply(null,ys.concat([star[1]])),Math.max.apply(null,ys.concat([star[1]]))];
@@ -905,7 +975,7 @@ function draw2(){var kind=S.m2,k=S.k2,kn=kind==='pcr'?'주성분 회귀':'PLS';$
   function bd(t,on){return on?'<b>'+t+'</b>':t;}
   H('tb2',tbl(['성분 수 k','주성분 회귀 5겹 RMSE','PLS 5겹 RMSE','주성분 회귀 훈련 R²','PLS 훈련 R²'],KG.map(function(kk,q){return {c:[String(kk),bd(f3(CVT.pcr[q].cv),q===bp),bd(f3(CVT.pls[q].cv),q===bl),f3(R2PCR[q]),f3(R2PLS[q])],cls:kk===k?'hi':undefined};})));
   var m=fitMain(kind,k),big=bigRmse(m),tp=topCols(v,3).sort(function(a,b){return a-b;});
-  H('ro2','<b>'+kn+' k = '+k+'</b>: 5겹 RMSE '+f3(CVT[kind][k-1].cv)+' (표준오차 '+f3(CVT[kind][k-1].se)+'), 큰 시험 자료 RMSE '+f3(big)+', 이 성분 '+k+'개가 훈련 32건의 활성을 설명한 몫(훈련 R²) '+f3(kind==='pcr'?R2PCR[k-1]:R2PLS[k-1])+'. '+k+'번째 방향에 가장 크게 실린 열은 '+tp.map(function(j){return NAMES[j]+' ('+mn(v[j],2)+')';}).join('·')+' 입니다.'+(k===NP?' 성분 수가 열 수와 같아 최소제곱과 같은 모델입니다(5겹 RMSE '+f3(mean(CVOLS))+').':''));}
+  H('ro2','<b>'+kn+' k = '+k+'</b>: 5겹 RMSE '+f3(CVT[kind][k-1].cv)+' (표준오차 '+f3(CVT[kind][k-1].se)+'), 큰 시험 자료 RMSE '+f3(big)+', 이 성분 '+k+'개가 훈련 32건의 활성을 설명한 몫(훈련 R²) '+f3(kind==='pcr'?R2PCR[k-1]:R2PLS[k-1])+'. '+k+'번째 방향에 가장 크게 실린 열은 '+tp.map(function(j){return NAMES[j]+' ('+mn(v[j],2)+')';}).join('·')+' 입니다.'+(k===NP?' 성분 수가 열 수와 같아 최소제곱과 같은 모델입니다(5겹 RMSE '+f3(mean(CVOLS))+').':'')+(kind==='pls'&&k>=2?' PLS 의 2번째 이후 방향은 앞 성분이 설명한 몫을 덜어 낸 나머지 표에서 만든 것이라, 이 방향에 실린 정도가 원래 열의 계수와 같지는 않습니다.':''));}
 /* ═══════════ §3 ═══════════ */
 function pathCanvas(cv,h,xs,coefOf,mk,xlab,xfmt){var all=[];xs.forEach(function(x,i){coefOf(i).forEach(function(b){all.push(b);});});
   var mx=Math.max(1,absMax(all)*1.05),P=plotBase(cv,h,[0,xs.length-1],[-mx,mx],xs.map(function(x,i){return i;}).filter(function(i){return i%2===0;}),niceTicks(-mx,mx,5).ticks,xlab,'계수',function(i){return xfmt(xs[i]);},54);if(!P)return null;
@@ -916,10 +986,11 @@ function draw3(){var i=S.a3,a=AFINE[i];$('oA3').textContent='α = '+a;
   pathCanvas($('cv3a'),250,AFINE,function(q){return RF[q].b;},i,'벌점 세기 α (로그 눈금)',function(x){return String(x);});
   var yr=[2.5,5.5],P=curves($('cv3b'),220,AFINE.map(function(x,q){return q;}),[{y:RCV.map(function(t){return t.cv;}),col:'accent',dots:true},{y:RF.map(function(q){return q.big;}),col:'gC',dash:[4,3],w:1.6},{y:AFINE.map(function(){return mean(CVOLS);}),col:'grand',dash:[5,4],w:1.4}],yr,'벌점 세기 α','RMSE',function(q){return String(AFINE[q]);},{x:i,y:RCV[i].cv});
   if(P){txt(P.ctx,'실선 = 5겹 RMSE, 초록 점선 = 큰 시험 자료 RMSE, 회색 점선 = 최소제곱의 5겹',P.r.x+8,P.r.y+14,P.c0.soft,'left');}
-  var fac=facOf(a),kk=CHOSEN.pcr,s3=setup($('cv3c'),210);
+  var fac=facOf(a),kk=CHOSEN.pcr,wC=$('cv3c').clientWidth,rowsN=Math.max(1,Math.min(3,Math.ceil(60/Math.max(1,(wC-60)/NP)))),s3=setup($('cv3c'),210+(rowsN-1)*14);
   if(s3){var ctx=s3.x,c0=C(),r={x:46,y:16,w:s3.w-60,h:158},g=frame(ctx,c0,r,[0,NP],[0,1.05],[],[0,0.25,0.5,0.75,1],null,'방향별로 믿는 비율',null),bw=r.w/NP,j;
-    for(j=0;j<NP;j++){var cx=r.x+bw*(j+0.5);txt(ctx,'s'+(j+1)+'='+(EIG.vals[j]>=10?f1(EIG.vals[j]):f2(EIG.vals[j])),cx,r.y+r.h+16,c0.ink,'center','11px sans-serif');ctx.fillStyle=c0.acc;ctx.fillRect(cx-bw*0.3,g.Y(fac[j]),bw*0.6,g.Y(0)-g.Y(fac[j]));
-      txt(ctx,f2(fac[j]),cx,g.Y(fac[j])-4,c0.ink,'center','11px sans-serif');var stp=j<kk?1:0;ctx.strokeStyle=c0.warn;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-bw*0.42,g.Y(stp));ctx.lineTo(cx+bw*0.42,g.Y(stp));ctx.stroke();}}
+    for(j=0;j<NP;j++){var cx=r.x+bw*(j+0.5);txt(ctx,'s'+(j+1)+'='+(EIG.vals[j]>=10?f1(EIG.vals[j]):f2(EIG.vals[j])),cx,r.y+r.h+16+(j%rowsN)*14,c0.ink,'center','11px sans-serif');ctx.fillStyle=c0.acc;ctx.fillRect(cx-bw*0.3,g.Y(fac[j]),bw*0.6,g.Y(0)-g.Y(fac[j]));
+      var stp=j<kk?1:0;ctx.strokeStyle=c0.warn;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-bw*0.42,g.Y(stp));ctx.lineTo(cx+bw*0.42,g.Y(stp));ctx.stroke();}
+    for(j=0;j<NP;j++){var cx2=r.x+bw*(j+0.5);ltxt(ctx,f2(fac[j]),cx2,g.Y(fac[j])-4,c0.ink,'center','11px sans-serif',c0.card);}}
   var w=RF[i].b,wd=dirSum(a),idd=0;w.forEach(function(v,j){idd=Math.max(idd,Math.abs(v-wd[j]));});
   H('tb3',tbl(['열','α = '+a+' 의 능형 계수','최소제곱 계수 (α → 0)'],NAMES.map(function(n,j){return {c:[n,mn(w[j],3),mn(OLSB[j],3)]};})));
   H('ro3','<b>α = '+a+'</b>: 5겹 RMSE '+f3(RCV[i].cv)+' (표준오차 '+f3(RCV[i].se)+'), 큰 시험 자료 RMSE '+f3(RF[i].big)+'. 계수 제곱합은 '+f2(sum(w.map(function(v){return v*v;})))+' (최소제곱 '+f2(sum(OLSB.map(function(v){return v*v;})))+'). 방향별 비율은 가장 큰 s 에서 '+f3(fac[0])+', 가장 작은 s 에서 '+f3(fac[NP-1])+' 이고, (XᵀX + αI) 를 직접 푼 계수와 방향별 비율을 곱해 더한 계수의 최대 차이는 '+idd.toExponential(0)+' 입니다. 12개 계수 중 정확히 0 인 것은 '+w.filter(function(v){return v===0;}).length+'개입니다.');}
@@ -931,7 +1002,7 @@ function draw4a(){var rho=S.r4,lam=S.l4;$('oR4').textContent=mn(rho,1);$('oL4').
   curve(function(x){return x;},c0.grand,1.4,[5,4]);curve(function(x){return x/(1+lam);},c0.warn,2.2);curve(function(x){return softS(x,lam);},c0.acc,2.6);
   line(ctx,g.X(rho),g.Y(-3),g.X(rho),g.Y(3),c0.soft,1,[3,3]);dotAt(ctx,g.X(rho),g.Y(softS(rho,lam)),6,c0.acc);dotAt(ctx,g.X(rho),g.Y(rho/(1+lam)),6,c0.warn);
   var ls=softS(rho,lam),rg=rho/(1+lam);
-  H('ro4a','ρ = '+mn(rho,1)+', 벌점 세기 '+f1(lam)+': <b>라쏘의 새 계수 '+mn(ls,2)+'</b>('+(ls===0?'|ρ| 가 '+f1(lam)+' 이하라 정확히 0':(Math.abs(rho)>lam?'|ρ| 가 벌점 세기보다 커서 '+f1(lam)+' 만큼 깎임':''))+'), <b>능형의 새 계수 '+mn(rg,2)+'</b>('+(rho===0?'ρ 가 0 이라 0':'ρ 를 '+f3(1/(1+lam))+' 배로 줄일 뿐 0 이 아님')+'). 라쏘가 정확히 0 이 되는 ρ 의 구간은 −'+f1(lam)+' ~ '+f1(lam)+' 입니다.');}
+  H('ro4a','ρ = '+mn(rho,1)+', 벌점 세기 '+f1(lam)+': <b>라쏘의 새 계수 '+mn(ls,2)+'</b>('+(ls===0?'|ρ| 가 '+f1(lam)+' 이하라 정확히 0':(Math.abs(rho)>lam?'|ρ| 가 벌점 세기보다 커서 '+f1(lam)+' 만큼 깎임':''))+'), <b>능형의 새 계수 '+mn(rg,2)+'</b>('+(rho===0?'ρ 가 0 이라 0':'ρ 를 '+f3(1/(1+lam))+' 배로 줄일 뿐 0 이 아님')+'). 라쏘가 정확히 0 이 되는 ρ 의 구간은 '+(lam===0?'없습니다(벌점이 없으면 새 계수가 ρ 그대로입니다).':'−'+f1(lam)+' ~ '+f1(lam)+' 입니다.'));}
 function draw4b(){var i=S.l4b,l=LFINE[i];$('oL4b').textContent='λ = '+l;
   pathCanvas($('cv4b'),250,LFINE,function(q){return LF[q].b;},i,'벌점 세기 λ (로그 눈금)',function(x){return String(x);});
   var yr=[2.5,5.5],P=curves($('cv4c'),220,LFINE.map(function(x,q){return q;}),[{y:LCV.map(function(t){return t.cv;}),col:'accent',dots:true},{y:LF.map(function(q){return q.big;}),col:'gC',dash:[4,3],w:1.6},{y:LFINE.map(function(){return mean(CVOLS);}),col:'grand',dash:[5,4],w:1.4}],yr,'벌점 세기 λ','RMSE',function(q){return String(LFINE[q]);},{x:i,y:LCV[i].cv});
@@ -957,8 +1028,9 @@ function buildSimTables(S1){
     return {c:[m[1],f3(mean(big))+' ± '+f3(sdOf(big)/10),f3(sdOf(big)),mn(mean(cvs)-mean(big),3),k==='ols'?'—':(k==='ridge'||k==='lasso'?'중앙값 '+medianOf(par):'중앙값 '+medianOf(par)),f1(mean(S1.map(function(o){return o[k].nz;})))]};});
   H('tb5s',tbl(['방법','큰 시험 자료 RMSE 100벌 평균 ± 표준오차','벌마다의 표준편차','5겹 − 큰 시험 (평균)','고른 설정','0 이 아닌 계수 (평균)'],rows));
   H('tb5p',pairTable(S1));}
-function pairTable(S1){var pairs=[['ridge','ols'],['lasso','ols'],['pls','ols'],['pcr','ols'],['lasso','ridge'],['pls','ridge'],['lasso','pls'],['pls','pcr'],['ridge','pcr']],nm={};METHODS.forEach(function(m){nm[m[0]]=m[1];});
-  return tbl(['짝 (앞 − 뒤)','평균 차이 ± 표준오차','차이 ÷ 표준오차','앞이 더 낮은 벌','판정'],pairs.map(function(p){var s=pairStat(S1,p[0],p[1]);return {c:[nm[p[0]]+' − '+nm[p[1]],mn(s.m,3)+' ± '+f3(s.se),mn(s.z,1),s.lower+' / '+S1.length,s.ok?(s.m<0?'구별됨 (앞이 낮음)':'구별됨 (뒤가 낮음)'):'구별하지 못함'],cls:s.ok?'hi':undefined};}));}
+var PAIRS=[['ridge','ols'],['lasso','ols'],['pls','ols'],['pcr','ols'],['lasso','ridge'],['pls','ridge'],['lasso','pls'],['pls','pcr'],['ridge','pcr']];
+function pairTable(S1){var pairs=PAIRS,nm={};METHODS.forEach(function(m){nm[m[0]]=m[1];});
+  return tbl(['짝 (앞 − 뒤)','평균 차이 ± 표준오차','차이 ÷ 표준오차','앞이 더 낮은 벌','판정'],pairs.map(function(p){var s=pairStat(S1,p[0],p[1]);return {c:[nm[p[0]]+' − '+nm[p[1]],mn(s.m,3)+' ± '+f3(s.se),mn(s.z,1),s.lower+' / '+S1.length+(s.tie?' (동률 '+s.tie+')':''),s.ok?(s.m<0?'구별됨 (앞이 낮음)':'구별됨 (뒤가 낮음)'):'구별하지 못함'],cls:s.ok?'hi':undefined};}));}
 function drawSim4e(){if(!SIMFQ)return;var vals=SIMFQ.map(function(c){return c/100;});$('sim4').style.display='';bars($('cv4e'),200,vals,NAMES,GCOLK,[0,1],'살아남은 벌의 비율 (100벌)',function(x){return f2(x);});}
 var TE_OPEN=false;
 function openTe(){if(TE_OPEN)return;TE_OPEN=true;var kv={};
@@ -971,7 +1043,7 @@ function drawAll(){draw1a();draw1e();draw1b();draw2();draw3();draw4a();draw4b();
 var PY_SHOW=function(){T('pyCode',PY_CODE);T('pyOut',PY_OUT);};
 function dlCsv(){dl('compounds17.csv',[csvText()]);}
 /* ═══════════ 시작 ═══════════ */
-gatherMain();buildData();buildTb1v();buildChips1();legendG('lgG3');legendG('lgG4');fillQv();PY_SHOW();
+gatherMain();buildData();buildTb1v();buildTb4q();buildChips1();legendG('lgG3');legendG('lgG4');fillQv();PY_SHOW();
 btns('md1g',[[0,'x1·x2'],[1,'x3·x4'],[2,'x5·x6·x7']],S.g1,'v');btns('md2m',[['pcr','주성분 회귀'],['pls','PLS']],S.m2,'v');
 $('sM1').value=S.m1;$('sK2').value=S.k2;$('sA3').value=S.a3;$('sL4b').value=S.l4b;
 drawAll();draw5();
@@ -994,13 +1066,17 @@ $('rst5').addEventListener('click',function(){S.r5=0;$('sR5').value=0;draw5();})
 $('openTe').addEventListener('click',openTe);
 window.addEventListener('resize',drawAll);
 /* 새 자료 100벌: 처음 그린 뒤에 조금씩 나눠 계산(화면이 멈추지 않게) */
-function simDone1(S1){gatherSim(S1);fillQv();buildSimTables(S1);$('sim5').style.display='';$('cn5').style.display='';drawSim4e();draw5();
-  $('simProg').textContent='활성이 열 12개 모두에 고르게 퍼진 자료로 바꾼 100벌 계산 중…';
-  runSimAsync('dense',function(r){$('simProg').textContent='활성이 열 12개 모두에 고르게 퍼진 자료 100벌 계산 중… '+r+' / '+NSET;},function(S2){gatherDense(S2);fillQv();
-    var rows=METHODS.map(function(m){var k=m[0],big=S2.map(function(o){return o[k].big;});return {c:[m[1],f3(mean(big))+' ± '+f3(sdOf(big)/10),f3(sdOf(big))]};});
-    H('tb5d',tbl(['방법 (활성이 열 12개에 고르게 퍼진 자료)','큰 시험 자료 RMSE 100벌 평균 ± 표준오차','벌마다의 표준편차'],rows));H('tb5dp',pairTable(S2));
-    $('dense5').style.display='';$('simProg').style.display='none';});}
-runSimAsync('main',function(r){$('simProg').textContent='새 자료 100벌 계산 중… '+r+' / '+NSET;},simDone1);
+function setProg(t){T('simProg',t);document.querySelectorAll('.simhold').forEach(function(e){e.textContent=t+' (끝나면 이 자리에 100벌 확인 문장이 나타납니다)';});}
+function showWait(){document.querySelectorAll('.simwait').forEach(function(e){e.style.display='';});document.querySelectorAll('.simhold').forEach(function(e){e.style.display='none';});}
+function simDone1(S1){gatherSim(S1);fillQv();buildSimTables(S1);$('sim5').style.display='';$('cn5').style.display='';drawSim4e();draw5();showWait();
+  $('simProg').textContent='활성에 기여하는 열을 7개로 바꾼 100벌 계산 중…';
+  runSimAsync('seven',function(r){$('simProg').textContent='활성에 기여하는 열이 7개인 자료 100벌 계산 중… '+r+' / '+NSET;},function(S3){
+    $('simProg').textContent='활성에 기여하는 열이 12개인 자료로 바꾼 100벌 계산 중…';
+    runSimAsync('dense',function(r){$('simProg').textContent='활성에 기여하는 열이 12개인 자료 100벌 계산 중… '+r+' / '+NSET;},function(S2){gatherDense(S2);gatherQ(S1,S3,S2);fillQv();
+      var rows=METHODS.map(function(m){var k=m[0],big=S2.map(function(o){return o[k].big;});return {c:[m[1],f3(mean(big))+' ± '+f3(sdOf(big)/10),f3(sdOf(big))]};});
+      H('tb5d',tbl(['방법 (활성에 기여하는 열이 12개인 자료)','큰 시험 자료 RMSE 100벌 평균 ± 표준오차','벌마다의 표준편차'],rows));H('tb5dp',pairTable(S2));
+      $('dense5').style.display='';$('simProg').style.display='none';});});}
+runSimAsync('main',function(r){setProg('새 자료 100벌 계산 중… '+r+' / '+NSET);},simDone1);
 
 </script>
 <script src="../tutor.js"></script>
