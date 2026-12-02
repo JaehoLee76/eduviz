@@ -4,6 +4,8 @@
   // 글자 크기 = H 비례 + 클램프(낮은 뷰포트에서 겹침·잘림 방지)
   function FS(H,frac,mn,mx){ return Math.max(mn, Math.min(mx, H*frac)); }
 
+  // 낮은 화면(상자 부제 글자가 11px 미만이 되는 높이)에서는 부제를 제목 뒤에 붙여 한 줄로 그린다
+  function MS(E,boxes){ return boxes.map(function(B){ if(B.s && E.H*B.h*0.26<11){ var C={}; for(var k in B) C[k]=B[k]; C.t=B.t+' · '+B.s; delete C.s; return C; } return B; }); }
   var scenes=[
 
   // 8.1 산업안전보건법 체계 — 법·시행령·시행규칙·고시 (탭 단계 · 위계 피라미드)
@@ -69,14 +71,15 @@
       ctx.strokeStyle='rgba(219,238,251,0.28)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(left,axisY); ctx.lineTo(right,axisY); ctx.stroke();
       ctx.fillStyle=DIM; ctx.font=axF+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-      for(var m=0;m<=Mmax;m+=6){ ctx.fillText(m+'월', X(m), axisY+FS(H,0.028,13,17)); }
+      for(var m=0;m<=Mmax;m+=6){ ctx.fillText(m+'개월', X(m), axisY+FS(H,0.028,13,17)); }
       // 현재 경과 세로선(3개 행 관통)
       var cx=X(e);
       ctx.strokeStyle=BLU; ctx.lineWidth=1.8; ctx.setLineDash([5,4]);
       ctx.beginPath(); ctx.moveTo(cx, top-rowGap*0.5); ctx.lineTo(cx, axisY); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=BLU; ctx.font='600 '+axF+'px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('현재 '+e+'월', cx, top-rowGap*0.7);
+      ctx.fillStyle=BLU; ctx.font='600 '+axF+'px sans-serif'; ctx.textAlign=(e>20?'right':'center');
+      ctx.fillText('현재 '+e+'개월', cx, top-rowGap*0.7);
       // 각 주기 행: 눈금(측정 예정일) + 다음 측정까지 남은 개월 실계산
+      var GAP=[1.5,3,6], gapTxt=['45일','3개월','6개월'];   // 전회 측정 완료일부터 띄워야 할 최소 간격(개월·표시 문구)
       var nextInfo=[];
       for(var i=0;i<regimes.length;i++){ var R=regimes[i], p=R.p, ry=top+i*rowGap;
         ctx.strokeStyle='rgba(219,238,251,0.18)'; ctx.lineWidth=1;
@@ -84,19 +87,23 @@
         // 라벨(왼쪽)
         ctx.fillStyle=R.c; ctx.font='600 '+lbF+'px sans-serif'; ctx.textAlign='right';
         ctx.fillText(R.name, left-W*0.015, ry+lbF*0.35);
-        ctx.fillStyle=DIM; ctx.font=FS(H,0.018,10,13)+'px sans-serif';
-        ctx.fillText(p+'개월 주기', left-W*0.015, ry+lbF*0.35+FS(H,0.026,12,15));
-        // 측정 예정 눈금
-        var rem = (e % p === 0) ? 0 : p - (e % p);
-        var nextM = e + rem;
-        nextInfo.push({R:R, rem:rem, nextM:nextM});
-        for(var mk=0;mk<=Mmax;mk+=p){
-          var due = (mk===nextM);
-          ctx.fillStyle= (mk<=e)? 'rgba(155,153,163,0.55)' : R.c;
-          var rad = due? FS(H,0.012,7,10) : FS(H,0.008,5,7);
-          ctx.beginPath(); ctx.arc(X(mk), ry, rad, 0, 6.29); ctx.fill();
-          if(due){ ctx.strokeStyle='#fff'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(X(mk),ry,rad,0,6.29); ctx.stroke(); }
-        }
+        ctx.fillStyle=DIM; ctx.font=FS(H,0.018,11,13)+'px sans-serif';
+        ctx.fillText(p+'개월 주기 · 최소 간격 '+gapTxt[i], left-W*0.015, ry+lbF*0.35+FS(H,0.026,12,15));
+        // 최소 간격 구간(전회 측정 완료일 직후, 다음 측정을 하지 않는 칸)
+        ctx.fillStyle='rgba(155,153,163,0.30)'; ctx.fillRect(X(0), ry-6, X(GAP[i])-X(0), 12);
+        // 경과 막대: 기한(p)까지는 주기 색, 넘으면 붉게
+        var over=e>p, rem=p-e;
+        ctx.fillStyle=R.c; ctx.fillRect(X(0), ry-2, X(Math.min(e,p))-X(0), 4);
+        if(over){ ctx.fillStyle=RED; ctx.fillRect(X(p), ry-2, X(e)-X(p), 4); }
+        // 전회 측정(0월)과 측정 기한(p월) 표시
+        ctx.fillStyle='rgba(155,153,163,0.8)'; ctx.beginPath(); ctx.arc(X(0), ry, FS(H,0.008,5,7), 0, 6.29); ctx.fill();
+        var rad=FS(H,0.012,7,10);
+        ctx.fillStyle= over?RED:R.c; ctx.beginPath(); ctx.arc(X(p), ry, rad, 0, 6.29); ctx.fill();
+        ctx.strokeStyle='#fff'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(X(p),ry,rad,0,6.29); ctx.stroke();
+        var stTxt= over? ('기한 초과 '+(e-p)+'개월') : (rem===0? '측정 기한이 오늘입니다' : ('기한까지 '+rem+'개월 남음'));
+        ctx.fillStyle= over?RED:(rem===0?AMB:TXT); ctx.font='600 '+axF+'px sans-serif'; ctx.textAlign='right';
+        ctx.fillText(stTxt, right, ry-rad-3);
+        nextInfo.push({R:R, rem:rem, over:over, txt:stTxt});
       }
       // 절차 스트립: 측정 → 분석 → 보고(30일 이내) → 기록보존(5년/발암 30년)
       var flow=[
@@ -106,7 +113,7 @@
         {c:PNK, t:'기록보존', s:'5년 · 발암성 30년'}
       ];
       var fy=H*0.70, fh=H*0.115, fn=flow.length, fgap=W*0.025, fw=(W*0.90-(fn-1)*fgap)/fn, fx0=W*0.05;
-      var ftF=FS(H,0.024,12,14), fsF=FS(H,0.019,10,14);
+      var ftF=FS(H,0.024,12,14), fsF=FS(H,0.019,11,14);
       for(var k=0;k<fn;k++){ var F=flow[k], fx=fx0+k*(fw+fgap);
         ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.strokeStyle=F.c; ctx.lineWidth=1.6;
         if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(fx,fy,fw,fh,8); } else { ctx.beginPath(); ctx.rect(fx,fy,fw,fh); }
@@ -121,13 +128,12 @@
           ctx.beginPath(); ctx.moveTo(fx+fw+fgap-3,my); ctx.lineTo(fx+fw+fgap-9,my-5); ctx.lineTo(fx+fw+fgap-9,my+5); ctx.fillStyle='rgba(223,238,251,0.5)'; ctx.fill(); }
       }
       var reg = nextInfo[1]; // 정기(6개월)
-      var remTxt = reg.rem===0? '측정일 도래' : (reg.rem+'개월 후(' + reg.nextM + '월째)');
-      E.big('경과 '+e+'개월 → 정기(6개월) 다음 측정: '+remTxt,
-        '발암성 물질은 3개월마다, 정기는 6개월마다, 2회 연속 노출기준 미만이면 1년마다 측정합니다 — 측정 완료일부터 30일 이내 보고, 기록은 5년(발암성 30년) 보존합니다'); }
+      E.big('전회 측정 후 '+e+'개월 → 정기(6개월): '+reg.txt,
+        '발암성 물질 등은 3개월마다, 정기는 6개월마다, 2회 연속 노출기준 미만이면 1년마다 측정합니다 — 측정 완료일부터 30일 이내 보고, 기록은 5년(발암성 30년) 보존합니다'); }
   },
 
   // 8.3 특수건강진단 — 몸으로 확인하는 관리 (탭 단계 · HygDoc)
-  { id:'hyg8_03',
+  { id:'hyg8_03', hudOff:true,
     enter:function(E){ this.s={step:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%5; },
     draw:function(E){ var s=this.s, st=s.step;
@@ -136,30 +142,30 @@
       boxes.push({x:0.03,y:0.325,w:0.44,h:0.075,c:BLU,t:'작업환경측정 = 환경(공기)'});
       boxes.push({x:0.53,y:0.325,w:0.44,h:0.075,c:PNK,t:'건강진단 = 인체(몸)'});
       // 건강진단 흐름(오른쪽 축)
-      boxes.push({x:0.53,y:0.425,w:0.44,h:0.085,c:GRN,t:'① 배치전건강진단',s:'배치 전 기초자료·업무 적합성'});
-      if(st>=1){ boxes.push({x:0.53,y:0.525,w:0.44,h:0.085,c:AMB,t:'② 정기 특수건강진단',s:'유해인자별 6·12·24개월 주기'});
-        arrows.push({x1:0.75,y1:0.510,x2:0.75,y2:0.525,c:'rgba(223,238,251,0.5)'}); }
-      if(st>=2){ boxes.push({x:0.53,y:0.625,w:0.44,h:0.085,c:ORA,t:'③ 수시건강진단',s:'증상 호소 시 수시 실시'});
-        arrows.push({x1:0.75,y1:0.610,x2:0.75,y2:0.625,c:'rgba(223,238,251,0.5)'}); }
-      if(st>=3){ boxes.push({x:0.53,y:0.725,w:0.44,h:0.085,c:RED,t:'④ 임시건강진단',s:'집단 발생·지방관서장 명령'});
-        arrows.push({x1:0.75,y1:0.710,x2:0.75,y2:0.725,c:'rgba(223,238,251,0.5)'}); }
+      boxes.push({x:0.53,y:0.42,w:0.44,h:0.08,c:GRN,t:'1) 배치전건강진단',s:'배치 전 기초자료·업무 적합성'});
+      if(st>=1){ boxes.push({x:0.53,y:0.51,w:0.44,h:0.08,c:AMB,t:'2) 정기 특수건강진단',s:'유해인자별 6·12·24개월 주기'});
+        arrows.push({x1:0.75,y1:0.500,x2:0.75,y2:0.510,c:'rgba(223,238,251,0.5)'}); }
+      if(st>=2){ boxes.push({x:0.53,y:0.60,w:0.44,h:0.08,c:ORA,t:'3) 수시건강진단',s:'증상 호소 시 수시 실시'});
+        arrows.push({x1:0.75,y1:0.590,x2:0.75,y2:0.600,c:'rgba(223,238,251,0.5)'}); }
+      if(st>=3){ boxes.push({x:0.53,y:0.69,w:0.44,h:0.08,c:RED,t:'4) 임시건강진단',s:'집단 발생·지방관서장 명령'});
+        arrows.push({x1:0.75,y1:0.680,x2:0.75,y2:0.690,c:'rgba(223,238,251,0.5)'}); }
       // 환경 축(왼쪽)
-      if(st>=1){ boxes.push({x:0.03,y:0.525,w:0.44,h:0.185,c:BLU,t:'작업환경측정',s:'유해인자 공기농도 → 노출기준 비교'}); }
+      if(st>=1){ boxes.push({x:0.03,y:0.51,w:0.44,h:0.17,c:BLU,t:'작업환경측정',s:'유해인자 공기농도 → 노출기준 비교'}); }
       // 사후관리(하단)
-      if(st>=4){ boxes.push({x:0.03,y:0.82,w:0.44,h:0.12,c:GRN,t:'건강관리구분',s:'A 정상 · C1 직업병 요관찰 · C2 일반질병 요관찰 · D1 직업병 유소견'});
-        boxes.push({x:0.53,y:0.82,w:0.44,h:0.12,c:PNK,t:'사후관리',s:'작업전환·근로시간 단축·근무제한·추적검사'});
-        arrows.push({x1:0.50,y1:0.71,x2:0.50,y2:0.60,c:'rgba(223,238,251,0.35)',dash:true});
-        calc.push({k:'배치 후 첫 진단(예: 벤젠)',v:'6개월 이내',c:AMB});
+      if(st>=4){ boxes.push({x:0.03,y:0.785,w:0.44,h:0.085,c:GRN,t:'건강관리구분',s:'A 정상 · C 요관찰(C1 직업병·C2 일반) · D 유소견(D1·D2) · R 2차검사'});
+        boxes.push({x:0.53,y:0.785,w:0.44,h:0.085,c:PNK,t:'사후관리',s:'작업전환·근로시간 단축·근무제한·추적검사'});
+        arrows.push({x1:0.50,y1:0.69,x2:0.50,y2:0.60,c:'rgba(223,238,251,0.35)',dash:true});
+        calc.push({k:'벤젠 첫 진단·주기',v:'2개월 이내·6개월',c:AMB});
         calc.push({k:'유소견자',v:'D1(직업병)·D2(일반)',c:RED}); }
-      window.HygDoc(E,{ boxes:boxes, arrows:arrows, calc:calc,
+      window.HygDoc(E,{ boxes:MS(E,boxes), arrows:arrows, calc:calc,
         note: st>=4? '환경(작업환경측정)과 인체(건강진단)를 함께 봐야 예방이 완성됩니다' : '' });
       E.tapHint(0,0,'다음 단계',true);
       var big=['일하기 전에 몸의 출발점을 기록합니다','유해인자별로 정해진 주기로 다시 봅니다','이상이 느껴지면 즉시 수시로 확인합니다','집단으로 발생하면 임시로 전면 확인합니다','결과를 구분하고 몸을 지키는 조치를 합니다'][st];
       var sub=['배치전건강진단은 유해업무 배치 전에 기초 건강자료를 확보하고 업무 적합성을 판단합니다 — 훗날 인과 판단의 기준선입니다. D키로 이어 보세요',
-        '정기 특수건강진단은 유해인자별로 6·12·24개월 주기로 실시합니다(배치 후 첫 진단 시기는 물질별로 규정). 같은 시기에 작업환경측정으로 공기도 봅니다',
+        '정기 특수건강진단은 유해인자별로 6·12·24개월 주기로 실시합니다(배치 후 첫 진단 시기와 주기는 유해인자별로 따로 정해집니다 — 벤젠은 2개월 이내·6개월). 같은 시기에 작업환경측정으로 공기도 봅니다',
         '수시건강진단은 근로자가 관련 증상을 호소하거나 의사가 필요하다고 판단할 때 정기 주기와 무관하게 실시합니다',
         '임시건강진단은 같은 부서에서 직업병 유소견자·의심자가 집단 발생하는 등의 경우, 지방고용노동관서장의 명령으로 실시합니다',
-        '결과는 A(정상)·C1(직업병 요관찰)·C2(일반질병 요관찰)·D1(직업병 유소견)으로 구분하고, 유소견자에겐 작업전환·근로시간 단축 등 사후관리를 합니다 — 환경과 인체, 두 축이 함께 갑니다'][st];
+        '결과는 A(정상)·C1·C2(요관찰)·D1·D2(유소견)와 R(2차검사 대상)으로 구분하고, 유소견자에겐 작업전환·근로시간 단축 등 사후관리를 합니다 — 환경과 인체, 두 축이 함께 갑니다'][st];
       E.big(big, sub); }
   },
 
@@ -205,26 +211,26 @@
         ctx.fillStyle=TXT; ctx.fillText(bname[b], lx+FS(H,0.034,16,22), yy); }
       var bd=band(R);
       E.big('위험성 = P '+P+' × S '+Sv+' = '+R+'  →  '+bname[bd],
-        bd===2? '허용 불가 — 대체·공학적 대책으로 즉시 개선하고, 재평가로 허용 수준까지 낮춥니다'
-        : bd===1? '개선 필요 — 가능성(P) 조정이 어려우면 중대성(S)을 낮추는 대책으로 위험성을 감소시킵니다'
+        bd===2? '허용 불가 — 대체·공학적 대책으로 즉시 개선하고, 재평가로 허용 수준까지 낮춥니다(구간은 예시)'
+        : bd===1? '개선 필요 — 환기·보호구로 가능성(P)을, 대체로 중대성(S)을 낮춰 위험성을 감소시킵니다'
         : '허용 가능 — 현 수준을 유지하되 필요에 따라 개선하고 기록을 남깁니다'); }
   },
 
   // 8.5 관리대상·특별관리물질과 국제 흐름 (탭 단계 · HygDoc)
-  { id:'hyg8_05',
+  { id:'hyg8_05', hudOff:true,
     enter:function(E){ this.s={step:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%5; },
     draw:function(E){ var s=this.s, st=s.step;
       var boxes=[], calc=[];
-      boxes.push({x:0.03,y:0.325,w:0.94,h:0.105,c:BLU,t:'관리대상 유해물질',s:'유기화합물 116 · 금속류 23 · 산·알칼리 17 · 가스상 15종 — 건강장해 예방기준 적용'});
-      if(st>=1){ boxes.push({x:0.03,y:0.45,w:0.94,h:0.105,c:RED,t:'특별관리물질 (관리대상 중 특히 위험)',s:'발암성·생식세포 변이원성·생식독성 — 벤젠·6가크롬·카드뮴·포름알데히드·니켈'}); }
-      if(st>=2){ boxes.push({x:0.03,y:0.575,w:0.455,h:0.10,c:AMB,t:'GHS 경고표지 6요소',s:'명칭·그림문자·신호어·유해문구·예방문구·공급자정보'});
-        boxes.push({x:0.515,y:0.575,w:0.455,h:0.10,c:GRN,t:'MSDS (물질안전보건자료)',s:'16개 항목 작성·비치·교육'}); }
-      if(st>=3){ boxes.push({x:0.03,y:0.695,w:0.94,h:0.095,c:PNK,t:'근로자 알권리 — 경고표지 부착·MSDS 게시·특별관리물질 게시 고지'}); }
-      if(st>=4){ boxes.push({x:0.03,y:0.805,w:0.94,h:0.11,c:GRN,t:'국제 조화 (GHS)',s:'유엔 GHS로 분류·표지 국제 통일 → 각국 제도 정합 · 나노물질 등 신규 유해인자 대응'});
+      boxes.push({x:0.03,y:0.325,w:0.94,h:0.095,c:BLU,t:'관리대상 유해물질',s:'유기화합물 116 · 금속류 23 · 산·알칼리 17 · 가스상 15종 — 건강장해 예방기준 적용'});
+      if(st>=1){ boxes.push({x:0.03,y:0.435,w:0.94,h:0.095,c:RED,t:'특별관리물질 (관리대상 중 특히 위험)',s:'발암성·생식세포 변이원성·생식독성 — 벤젠·6가크롬·카드뮴·포름알데히드·니켈'}); }
+      if(st>=2){ boxes.push({x:0.03,y:0.545,w:0.455,h:0.09,c:AMB,t:'GHS 경고표지 6요소',s:'명칭·그림문자·신호어·유해문구·예방문구·공급자정보'});
+        boxes.push({x:0.515,y:0.545,w:0.455,h:0.09,c:GRN,t:'MSDS (물질안전보건자료)',s:'16개 항목 작성·비치·교육'}); }
+      if(st>=3){ boxes.push({x:0.03,y:0.65,w:0.94,h:0.085,c:PNK,t:'근로자 알권리 — 경고표지 부착·MSDS 게시·특별관리물질 게시 고지'}); }
+      if(st>=4){ boxes.push({x:0.03,y:0.75,w:0.94,h:0.10,c:GRN,t:'국제 조화 (GHS)',s:'유엔 GHS로 분류·표지 국제 통일 → 각국 제도 정합 · 나노물질 등 신규 유해인자 대응'});
         calc.push({k:'특별관리물질 기록보존',v:'30년',c:RED});
         calc.push({k:'경고표지 신호어',v:'위험 / 경고',c:AMB}); }
-      window.HygDoc(E,{ boxes:boxes, calc:calc,
+      window.HygDoc(E,{ boxes:MS(E,boxes), calc:calc,
         note: st>=4? '제도의 큰 그림 — 물질을 분류하고, 표지·자료로 알리고, 몸과 환경을 감시합니다' : '' });
       E.tapHint(0,0,'다음 단계',true);
       var big=['관리대상 유해물질 — 건강장해 예방의 대상 목록','그 중 특히 위험한 것이 특별관리물질입니다','위험을 알리는 두 도구 — 경고표지와 MSDS','근로자는 무엇을 다루는지 알 권리가 있습니다','GHS로 세계가 같은 언어를 씁니다'][st];

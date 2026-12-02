@@ -37,10 +37,10 @@
       ctx.fillText('수험자 · 구술 약 30분 · 60점 합격', W*0.30, cy+pr*4.6);
       // ─ 합격률 대비 막대(값→너비 계산)
       var rates=[ {t:'필기 합격률', lo:15, hi:20, c:RED}, {t:'면접 합격률', lo:60, hi:70, c:GRN} ];
-      var lx=W*0.58, tw=W*0.35, bh=H*0.030, lbF=FS(H,0.019,10,13);
+      var lx=W*0.58, tw=W*0.35, bh=H*0.030, lbF=FS(H,0.019,11,13);
       for(var r=0;r<rates.length;r++){ var R=rates[r], by=H*0.355+r*H*0.085;
         ctx.fillStyle=DIM; ctx.font=lbF+'px sans-serif'; ctx.textAlign='left';
-        ctx.fillText(R.t+' 약 '+R.lo+'~'+R.hi+'%', lx, by-bh*0.45);
+        ctx.fillText(R.t+'(통설) 약 '+R.lo+'~'+R.hi+'%', lx, by-bh*0.45);
         ctx.fillStyle='rgba(223,238,251,0.10)'; rr(ctx,lx,by,tw,bh,4); ctx.fill();
         var w1=R.lo/100*tw, w2=R.hi/100*tw;           // 실제 %값 → 픽셀 변환
         ctx.fillStyle=R.c; ctx.globalAlpha=0.45; rr(ctx,lx,by,w2,bh,4); ctx.fill(); ctx.globalAlpha=1;
@@ -52,7 +52,7 @@
         {c:AMB, t:'의사소통',  l1:'두괄식·경청·간결함',      l2:'지적에 대한 수용 태도',  bad:'감점: 장황함·방어적 반박'}
       ];
       var gap=W*0.02, cw=(W*0.90-2*gap)/3, chh=H*0.185, cy2=H*0.575;
-      var tF=FS(H,0.023,12,14), bF=FS(H,0.018,10,13);
+      var tF=FS(H,0.023,12,14), bF=FS(H,0.018,11,13);
       for(var a=0;a<axes.length;a++){ if(st<a+1) continue; var A=axes[a], ax=W*0.05+a*(cw+gap);
         card(ctx,ax,cy2,cw,chh,A.c);
         ctx.textAlign='center';
@@ -80,13 +80,13 @@
   },
 
   // 10.2 지식 확인형 질문 — 두괄식 답변 조립(TWA vs STEL) + 하루 농도 스트립(TWA 실계산)
-  { id:'hyg10_02',
+  { id:'hyg10_02', hudOff:true,
     enter:function(E){ this.s={step:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%5; },
     draw:function(E){ var s=this.s, st=s.step, ctx=E.ctx, W=E.W, H=E.H;
       ctx.textBaseline='alphabetic';
       qCard(E,'Q. TWA와 STEL의 차이를 설명해 보시오.');
-      var hF=FS(H,0.021,11,15), tF=FS(H,0.020,11,14), dF=FS(H,0.017,10,13);
+      var hF=FS(H,0.021,11,15), tF=FS(H,0.020,11,14), dF=FS(H,0.017,11,13);
       // ─ 왼쪽: 나쁜 답변(미괄식) — 결론이 맨 끝
       var lxx=W*0.05, lw=W*0.42, by0=H*0.455, bh=H*0.062, bg=H*0.012;
       ctx.textAlign='left'; ctx.fillStyle=RED; ctx.font='700 '+hF+'px sans-serif';
@@ -101,10 +101,10 @@
       ctx.fillStyle=GRN; ctx.font='700 '+hF+'px sans-serif'; ctx.textAlign='left';
       ctx.fillText('좋은 답변 — 결론이 첫 문장', rx, by0-bg*1.6);
       var good=[
-        {c:ORA, t:'① 결론부터', d:'TWA=8시간 평균 · STEL=15분 기준'},
-        {c:BLU, t:'② 정의·원리', d:'TWA=Σ(C·T)/8 · 사이값은 15분·4회·간격60분'},
-        {c:GRN, t:'③ 실무 예시', d:'순간 고농도 공정은 TWA만으론 놓칩니다'},
-        {c:PNK, t:'④ 한 줄 마무리', d:'만성=TWA · 급성=STEL로 함께 관리'}
+        {c:ORA, t:'1) 결론부터', d:'TWA=8시간 평균 · STEL=15분 기준'},
+        {c:BLU, t:'2) 정의·원리', d:'TWA=Σ(C·T)/8 · 사이값은 15분·4회·간격60분'},
+        {c:GRN, t:'3) 실무 예시', d:'순간 고농도 공정은 TWA만으론 놓칩니다'},
+        {c:PNK, t:'4) 한 줄 마무리', d:'만성=TWA · 급성=STEL로 함께 관리'}
       ];
       for(var g2=0; g2<4; g2++){ if(st<g2+1) continue; var G=good[g2], gy=by0+g2*(bh+bg);
         card(ctx,rx,gy,rw,bh,G.c);
@@ -128,19 +128,19 @@
         for(var L=0; L<2; L++){ var ln=lines[L];
           ctx.strokeStyle=ln.c; ctx.setLineDash([5,4]); ctx.lineWidth=1.4;
           ctx.beginPath(); ctx.moveTo(sx0,CY(ln.v)); ctx.lineTo(sx1,CY(ln.v)); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle=ln.c; ctx.font=FS(H,0.016,10,12)+'px sans-serif'; ctx.textAlign='left';
+          ctx.fillStyle=ln.c; ctx.font=FS(H,0.016,11,12)+'px sans-serif'; ctx.textAlign='left';
           ctx.fillText(ln.t, sx0+4, CY(ln.v)-3); }
-        ctx.fillStyle=DIM; ctx.font=FS(H,0.016,10,12)+'px sans-serif'; ctx.textAlign='center';
+        ctx.fillStyle=DIM; ctx.font=FS(H,0.016,11,12)+'px sans-serif'; ctx.textAlign='center';
         ctx.fillText('0시간', TX(0), yb+FS(H,0.022,12,15)); ctx.fillText('8시간', TX(8), yb+FS(H,0.022,12,15));
         ctx.textAlign='left';
         ctx.fillStyle=GRN; ctx.font='600 '+dF+'px sans-serif';
         ctx.fillText('TWA '+twa.toFixed(1)+' ppm ≤ '+tlv+' → 적합', W*0.65, H*0.845);
         ctx.fillStyle=RED;
         ctx.fillText('15분 '+spike+' ppm > STEL '+stel+' → 초과', W*0.65, H*0.895);
-        ctx.fillStyle=DIM; ctx.font=FS(H,0.016,10,12)+'px sans-serif';
-        ctx.fillText('같은 하루를 두 기준이 다르게 봅니다', W*0.65, H*0.938); }
+        ctx.fillStyle=DIM; ctx.font=FS(H,0.016,11,12)+'px sans-serif';
+        ctx.fillText('가정: 7시간 45분 40 ppm + 15분 160 ppm', W*0.65, H*0.938); }
       E.tapHint(0,0,'답변 조각',true);
-      var big=['질문이 나왔습니다 — 어디서부터 답할까요','① 결론부터 — 두괄식','② 정의와 원리 — 뼈대를 세웁니다','③ 실무 예시 — 경험을 한 스푼','④ 한 줄 마무리 — 답변을 접어 닫습니다'][st];
+      var big=['질문이 나왔습니다 — 어디서부터 답할까요','1) 결론부터 — 두괄식','2) 정의와 원리 — 뼈대를 세웁니다','3) 실무 예시 — 경험을 한 스푼','4) 한 줄 마무리 — 답변을 접어 닫습니다'][st];
       var sub=['나쁜 답변은 정의·배경·규정을 다 말한 뒤에야 결론에 도착합니다. 위원은 이미 지쳐 있습니다. D키로 좋은 답변을 조립해 보세요',
         '"둘 다 노출기준이지만 시간창이 다릅니다 — TWA는 8시간 가중평균, STEL은 15분 단시간 기준입니다." 첫 문장에 답이 다 들어 있습니다',
         'TWA=Σ(C·T)/8. STEL은 급성 영향을 막는 15분 기준이며, TWA 초과~STEL 이하 노출은 1회 15분 이내·1일 4회 이하·간격 60분 이상이어야 합니다',
@@ -150,23 +150,23 @@
   },
 
   // 10.3 실무 경험형 질문 — STAR 조립 + 노출지수 게이지(개선 전후 실계산)
-  { id:'hyg10_03',
+  { id:'hyg10_03', hudOff:true,
     enter:function(E){ this.s={step:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%5; },
     draw:function(E){ var s=this.s, st=s.step, ctx=E.ctx, W=E.W, H=E.H;
       ctx.textBaseline='alphabetic';
       qCard(E,'Q. 담당 사업장의 유해인자 개선 사례를 말씀해 보시오.');
       // 사례 수치(6가크롬 미스트) — 화면 표시는 전부 아래에서 계산
-      var c0=0.008, c1=0.004, tlv=0.01;
+      var c0=0.04, c1=0.02, tlv=0.05;       // 수용성 6가크롬(크롬산 미스트) 기준 0.05 mg/m³
       var ei0=c0/tlv, ei1=c1/tlv, pct0=Math.round(ei0*100), red=Math.round((1-c1/c0)*100);
       var rows=[
         {k:'S', c:BLU, t:'상황',        l1:'도금 공정 6가크롬 미스트', l2:'TWA '+c0+' mg/m³ = 기준('+tlv+')의 '+pct0+'%'},
         {k:'T', c:AMB, t:'과제',        l1:'노출지수 '+ei0.toFixed(1)+' → 0.5 이하 목표', l2:'국소배기 성능 복원 · 3개월 내'},
         {k:'A', c:ORA, t:'행동 — 주어는 "제가"', l1:'후드 플랜지 보강·제어풍속 복원', l2:'작업위치 조정·세정 절차 표준화'},
-        {k:'R', c:GRN, t:'결과 — 수치로', l1:'재측정 '+c1+' → 노출지수 '+ei1.toFixed(1), l2:'농도 '+red+'% 저감 · 유소견자 0명'}
+        {k:'R', c:GRN, t:'결과 — 수치로', l1:'재측정 '+c1+' → 노출지수 '+ei1.toFixed(1), l2:'농도 '+red+'% 저감 · 유소견자 1→0명'}
       ];
       var lxx=W*0.05, lw=W*0.52, ry0=H*0.435, rh=H*0.100, rg=H*0.014;
-      var kF=FS(H,0.032,13,20), tF=FS(H,0.020,11,14), dF=FS(H,0.017,10,13);
+      var kF=FS(H,0.032,13,20), tF=FS(H,0.020,11,14), dF=FS(H,0.017,11,13);
       for(var i=0;i<4;i++){ var R=rows[i], ry=ry0+i*(rh+rg), on=(st>=i+1);
         card(ctx,lxx,ry,lw,rh, on?R.c:'rgba(155,153,163,0.35)', on?undefined:'rgba(155,153,163,0.05)');
         ctx.textAlign='left';
@@ -188,7 +188,7 @@
       ctx.fillStyle='rgba(223,238,251,0.10)'; rr(ctx,gx,gy1,gw,gh,4); ctx.fill(); rr(ctx,gx,gy2,gw,gh,4); ctx.fill();
       ctx.strokeStyle=RED; ctx.setLineDash([5,4]); ctx.lineWidth=1.5;
       ctx.beginPath(); ctx.moveTo(XU(1),gy1-H*0.02); ctx.lineTo(XU(1),gy2+gh+H*0.02); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=RED; ctx.font=FS(H,0.016,10,12)+'px sans-serif'; ctx.textAlign='center';
+      ctx.fillStyle=RED; ctx.font=FS(H,0.016,11,12)+'px sans-serif'; ctx.textAlign='center';
       ctx.fillText('1.0 초과선', XU(1), gy1-H*0.032);
       if(st>=2){ ctx.strokeStyle=AMB; ctx.setLineDash([3,4]); ctx.lineWidth=1.3;
         ctx.beginPath(); ctx.moveTo(XU(0.5),gy1-H*0.012); ctx.lineTo(XU(0.5),gy2+gh+H*0.012); ctx.stroke(); ctx.setLineDash([]);
@@ -202,7 +202,7 @@
         ctx.fillText('개선 후 EI '+ei1.toFixed(2), gx, gy2-H*0.012);
         ctx.fillStyle=GRN; ctx.font='700 '+FS(H,0.024,13,15)+'px sans-serif';
         ctx.fillText('농도 저감률 '+red+'%', gx, H*0.745);
-        ctx.fillStyle=DIM; ctx.font=FS(H,0.017,10,13)+'px sans-serif';
+        ctx.fillStyle=DIM; ctx.font=FS(H,0.017,11,13)+'px sans-serif';
         ctx.fillText('수치로 닫는 경험담이 진짜 경력입니다', gx, H*0.785); }
       E.tapHint(0,0,'STAR 조각',true);
       var big=['경험 질문 — 위원이 가장 기다리는 순간','S 상황 — 숫자로 그립니다','T 과제 — 목표를 분명히','A 행동 — 주어는 "제가"','R 결과 — 정량으로 닫습니다'][st];
@@ -210,25 +210,25 @@
         '"도금 공정 6가크롬 미스트, 측정 결과 기준의 80% 수준이었습니다" — 상황을 수치로 말하는 순간 위원의 귀가 열립니다',
         '"노출지수를 0.5 이하로 낮추는 것이 과제였습니다" — 목표가 수치이면 결과도 수치로 검증할 수 있습니다',
         '"제가 후드에 플랜지를 보강하고 제어풍속을 복원했으며, 작업위치와 세정 절차를 표준화했습니다" — 팀이 아니라 내가 한 일을 말합니다',
-        '"재측정 결과 노출지수 0.4, 농도 50% 저감, 특수건강진단 유소견자 0명이었습니다" — 게이지가 말해 주듯, 수치로 끝나는 답변이 신뢰를 만듭니다'][st];
+        '"재측정 결과 노출지수 0.4, 농도 50% 저감, 특수건강진단 유소견자 1명에서 0명이었습니다" — 게이지가 말해 주듯, 수치로 끝나는 답변이 신뢰를 만듭니다'][st];
       E.big(big, sub); }
   },
 
   // 10.4 판단·견해형 질문 — 원칙→근거→절충→결론 + 상가작용 실계산(각각 적합, 합은 초과)
-  { id:'hyg10_04',
+  { id:'hyg10_04', hudOff:true,
     enter:function(E){ this.s={step:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%5; },
     draw:function(E){ var s=this.s, st=s.step, ctx=E.ctx, W=E.W, H=E.H;
       ctx.textBaseline='alphabetic';
       qCard(E,'Q. 노출기준 이하인데 근로자가 증상을 호소합니다. 어떻게 하시겠습니까?');
       var rows=[
-        {c:GRN, t:'① 원칙', l1:'기준 이하 ≠ 안전 보장', l2:'근로자 건강 우선 · 사전예방'},
-        {c:BLU, t:'② 근거', l1:'기준 = "거의 모든 근로자" 수준', l2:'개인차 · 복합 노출(상가작용)'},
-        {c:AMB, t:'③ 현실적 절충', l1:'개인시료 재측정 · 특수건강진단', l2:'그동안 작업방법·보호구 보완'},
-        {c:ORA, t:'④ 결론', l1:'기준은 관리의 출발점', l2:'증상 호소 = 우선 조사 신호'}
+        {c:GRN, t:'1) 원칙', l1:'기준 이하 ≠ 안전 보장', l2:'근로자 건강 우선 · 사전예방'},
+        {c:BLU, t:'2) 근거', l1:'기준 = "거의 모든 근로자" 수준', l2:'개인차 · 복합 노출(상가작용)'},
+        {c:AMB, t:'3) 현실적 절충', l1:'개인시료 재측정 · 수시건강진단', l2:'그동안 작업방법·보호구 보완'},
+        {c:ORA, t:'4) 결론', l1:'기준은 관리의 출발점', l2:'증상 호소 = 우선 조사 신호'}
       ];
       var lxx=W*0.05, lw=W*0.50, ry0=H*0.435, rh=H*0.100, rg=H*0.014;
-      var tF=FS(H,0.020,11,14), dF=FS(H,0.017,10,13);
+      var tF=FS(H,0.020,11,14), dF=FS(H,0.017,11,13);
       for(var i=0;i<4;i++){ var R=rows[i], ry=ry0+i*(rh+rg), on=(st>=i+1);
         card(ctx,lxx,ry,lw,rh, on?R.c:'rgba(155,153,163,0.35)', on?undefined:'rgba(155,153,163,0.05)');
         ctx.textAlign='left';
@@ -255,7 +255,7 @@
         // 상가작용 계산 카드: 물질별 적합인데 합이 1 초과 — 전부 실계산
         var cA=30, tA=50, cB=100, tB=200;
         var rA=cA/tA, rB=cB/tB, ei=rA+rB;
-        var gx=W*0.60, gw=W*0.34, sc=1.2;
+        var gx=W*0.60, gw=W*0.26, sc=1.2;
         function XU(u){ return gx+gw*Math.min(u,sc)/sc; }
         ctx.textAlign='left'; ctx.fillStyle=TXT; ctx.font='600 '+tF+'px sans-serif';
         ctx.fillText('상가작용 — 각각은 적합, 합은?', gx, H*0.455);
@@ -274,13 +274,15 @@
           ctx.fillText(it.v.toFixed(2)+(k2===2?(ei>1?' > 1 → 초과':' ≤ 1 적합'):' (적합)'), gx+gw+W*0.012, gy+gh*0.75); }
         ctx.strokeStyle=RED; ctx.setLineDash([5,4]); ctx.lineWidth=1.5;
         ctx.beginPath(); ctx.moveTo(XU(1),H*0.485); ctx.lineTo(XU(1),H*0.50+2*H*0.095+gh+H*0.012); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle=RED; ctx.font=FS(H,0.016,10,12)+'px sans-serif'; ctx.textAlign='center';
+        ctx.fillStyle=RED; ctx.font=FS(H,0.016,11,12)+'px sans-serif'; ctx.textAlign='center';
         ctx.fillText('1.0', XU(1), H*0.50+2*H*0.095+gh+H*0.042);
-        ctx.fillStyle=DIM; ctx.font=FS(H,0.017,10,13)+'px sans-serif'; ctx.textAlign='left';
+        ctx.fillStyle=DIM; ctx.font=FS(H,0.017,11,13)+'px sans-serif'; ctx.textAlign='left';
         ctx.fillText('EI = C₁/T₁ + C₂/T₂ = '+rA.toFixed(2)+' + '+rB.toFixed(2)+' = '+ei.toFixed(2), gx, H*0.80);
-        ctx.fillText('물질별 "적합"이 곧 안전은 아닙니다', gx, H*0.845); }
+        ctx.fillText('C 측정농도 · T 그 물질의 노출기준', gx, H*0.84);
+        ctx.fillText('같은 장기에 같은 작용일 때만 합산', gx, H*0.88);
+        ctx.fillText('물질별 "적합"이 곧 안전은 아닙니다', gx, H*0.92); }
       E.tapHint(0,0,'판단 조각',true);
-      var big=['정답 없는 질문 — 판단력을 봅니다','① 원칙 — 기준 이하는 안전 보장이 아닙니다','② 근거 — 왜 기준 이하인데 아플 수 있나','③ 현실적 절충 — 단계적으로 좁혀 갑니다','④ 결론 — 소신을 한 문장으로'][st];
+      var big=['정답 없는 질문 — 판단력을 봅니다','1) 원칙 — 기준 이하는 안전 보장이 아닙니다','2) 근거 — 왜 기준 이하인데 아플 수 있나','3) 현실적 절충 — 단계적으로 좁혀 갑니다','4) 결론 — 소신을 한 문장으로'][st];
       var sub=['측정 수치는 적합인데 사람은 아픕니다. 어느 쪽에 서겠습니까? 위원이 보는 것은 정답이 아니라 판단의 구조입니다. D키로 답을 세워 보세요',
         '노출기준 준수는 최소선이고, 근로자 건강 보호와 사전예방이 산업위생의 제1원칙입니다. 원칙을 먼저 선언하면 답변의 축이 섭니다',
         '노출기준은 "거의 모든 근로자"가 영향을 받지 않는 수준 — 모든 근로자가 아닙니다. 개인 감수성 차이가 있고, 오른쪽처럼 물질별로는 적합해도 상가작용 합은 초과일 수 있습니다',
@@ -295,13 +297,13 @@
     tap:function(E){ this.s.step=(this.s.step+1)%5; },
     draw:function(E){ var s=this.s, st=s.step, ctx=E.ctx, W=E.W, H=E.H;
       ctx.textBaseline='alphabetic';
-      var tF=FS(H,0.021,11,15), dF=FS(H,0.017,10,13), sF=FS(H,0.015,9,12);
+      var tF=FS(H,0.021,11,15), dF=FS(H,0.017,11,13), sF=FS(H,0.015,11,12);
       // ─ 왼쪽: D-day 체크리스트(회고가 진행될수록 체크가 채워짐 — 체크 수 = 단계)
       var lxx=W*0.05, lw=W*0.38, ly0=H*0.335;
       ctx.textAlign='left'; ctx.fillStyle=AMB; ctx.font='700 '+tF+'px sans-serif';
       ctx.fillText('면접 D-day 체크리스트', lxx, ly0);
       var items=[
-        {t:'최신 법규 개정 확인',    d:'중대재해처벌법 · 고시 개정'},
+        {t:'최신 법규 개정 확인',    d:'최근 법령·고시 개정(11장 참고)'},
         {t:'사회 이슈 한 줄 견해',   d:'반도체 직업병 · 직업성 암'},
         {t:'본인 사례 3개 — STAR',  d:'수치로 요약해 소리 내기'},
         {t:'모의 구술 30분',        d:'두괄식 · 경청 · 정직 점검'}
@@ -345,14 +347,14 @@
         ctx.moveTo(FP.x,FP.y-nr-H*0.055); ctx.lineTo(FP.x+W*0.028,FP.y-nr-H*0.042); ctx.lineTo(FP.x,FP.y-nr-H*0.029);
         ctx.closePath(); ctx.fill();
         ctx.textAlign='center'; ctx.fillStyle=ORA; ctx.font='700 '+FS(H,0.024,13,15)+'px sans-serif';
-        ctx.fillText('완주를 축하합니다 — 이제 당신의 경험이 답입니다', W*0.66, H*0.935); }
+        ctx.fillText('핵심 과정 마무리 — 이제 당신의 경험이 답입니다', W*0.66, H*0.935); }
       E.tapHint(0,0,'다음 걸음',true);
-      var big=['D-day 전날 — 마지막 점검','알다 — 유해인자와 만나다 (1~4장)','다루다 — 관리와 독성 (5~7장)','쓰다 — 제도와 답안 (8~9장)','말하다 — 면접, 그리고 완주'][st];
+      var big=['D-day 전날 — 마지막 점검','알다 — 유해인자와 만나다 (1~4장)','다루다 — 관리와 독성 (5~7장)','쓰다 — 제도와 답안 (8~9장)','말하다 — 면접, 그리고 마무리'][st];
       var sub=['면접 전날은 새 이론을 넣는 날이 아니라 꺼내는 연습을 하는 날입니다. 최신 법규·이슈·본인 사례 3개를 소리 내어 정리하세요. D키로 여정을 되돌아봅니다',
         '개론에서 노출기준의 철학을, 산업환기에서 공학적 제어를, 측정·평가에서 숫자 읽는 법을, 소음·진동에서 물리 인자의 기초를 배웠습니다',
         '작업환경관리로 대책의 우선순위를, 물리적 유해인자와 독성학으로 유해요인이 인체에 닿는 메커니즘을 익혔습니다 — 지식이 판단으로 바뀐 구간입니다',
         '법규로 근거 조문을 갖추고, 답안 작성 훈련으로 아는 것을 답안지에 담는 법을 익혔습니다 — 종이 위의 실력은 준비되었습니다',
-        '인지 → 측정 → 평가 → 관리 → 제도 → 답안 → 면접. 긴 여정을 완주하셨습니다. 면접장에서는 지식이 아니라 당신이 걸어온 현장이 답합니다. 합격을 응원합니다'][st];
+        '인지 → 측정 → 평가 → 관리 → 제도 → 답안 → 면접. 핵심 과정을 마치셨습니다(11장부터는 보강 편입니다). 면접장에서는 지식이 아니라 당신이 걸어온 현장이 답합니다. 합격을 응원합니다'][st];
       E.big(big, sub); }
   },
 

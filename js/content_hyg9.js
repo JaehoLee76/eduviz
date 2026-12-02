@@ -28,7 +28,7 @@
   var scenes=[
 
   // 9.1 계산형 논술 — 국소배기장치 설계(제어풍속→Q→덕트경→VP·SPh, 전부 실계산)
-  { id:'hyg9_01',
+  { id:'hyg9_01', hudOff:true,
     enter:function(E){ this.s={step:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%6; },
     draw:function(E){ var s=this.s, st=s.step, ctx=E.ctx, W=E.W, H=E.H;
@@ -80,8 +80,8 @@
           ctx.beginPath(); ctx.moveTo(fx+fw+2,fy+fh/2); ctx.lineTo(fx+fw+fg-2,fy+fh/2); ctx.stroke(); } }
       var cards=[
         {t:'조건 정리(그림과 함께)', c:BLU, L:[
-          '도금조 상부 개방면 — 가스상 유해물질',
-          '후드: 외부식 장방형(플랜지 없음)',
+          '도금조 옆 개방면 — 가스상 유해물질',
+          '후드: 외부식 장방형(플랜지 없음·측방)',
           '개구면 0.4 m × 0.25 m → A = '+A.toFixed(2)+' m²',
           '발생원까지 제어거리 X = '+X.toFixed(1)+' m',
           '후드 유입손실계수 F = '+F.toFixed(1),
@@ -93,7 +93,7 @@
           '(후드 형식별 제어풍속 기준표)',
           '★수치보다 "왜 이 값인가"가 점수']},
         {t:'필요송풍량 Q 계산', c:GRN, L:[
-          'Q = 60·Vc·(10X² + A)',
+          'Q = 60·Vc·(10X² + A) — 플랜지 없는 식',
           '  = 60 × '+Vc.toFixed(1)+' × (10×'+X.toFixed(1)+'² + '+A.toFixed(2)+')',
           '  = 60 × '+Vc.toFixed(1)+' × '+(10*X*X+A).toFixed(2),
           '  = '+Q.toFixed(1)+' m³/min',
@@ -109,7 +109,7 @@
           '   = ('+Vact.toFixed(2)+'/4.043)² = '+VP.toFixed(2)+' mmH₂O',
           'SPh = VP(1+F) = '+VP.toFixed(2)+' × '+(1+F).toFixed(1),
           '    = '+SPh.toFixed(2)+' mmH₂O',
-          '★송풍기 정압 선정의 출발점임을 명기']},
+          '★표준공기(20℃) 가정 · 실제 정압은 음압(−)']},
         {t:'결론 — 요약표로 마무리', c:AMB, L:[
           'Vc '+Vc.toFixed(1)+' m/s · Q '+Q.toFixed(1)+' m³/min',
           'D '+Dsel.toFixed(2)+' m · V '+Vact.toFixed(2)+' m/s',
@@ -157,7 +157,7 @@
         code:[
           '1. 자료 정리 — 대수정규분포 가정',
           '2. GM·GSD 산출 (로그 변환)',
-          '3. 노출기준·AL(기준의 1/2)과 비교',
+          '3. 노출기준·AL(조치수준=기준의 1/2)과 비교',
           '4. 95퍼센타일·초과확률로 평가',
           '5. 판정·조치 — 측정주기·개선 결정'
         ],
@@ -203,15 +203,15 @@
         '노출기준과 그 절반(AL)에 견주어 봅니다','95퍼센타일과 초과확률로 분포 전체를 평가합니다',
         '판정과 조치를 짝지어 결론을 씁니다'][st];
       var sub=['톨루엔 측정치 22·30·41·28·35 ppm(기준 50) — 작업환경 농도는 대수정규분포를 따르므로 통계 처리가 답안의 시작입니다',
-        'GM = '+GM.toFixed(1)+' ppm, GSD = '+GSD.toFixed(2)+' — 로그를 취해 평균·표준편차를 구한 뒤 지수로 되돌립니다',
-        'GM/기준 = '+(GM/OEL).toFixed(2)+' — 전 측정치가 기준 미만이지만 AL(25)을 넘는 값이 있어 안심할 단계가 아닙니다',
+        'GM = '+GM.toFixed(1)+' ppm, GSD = '+GSD.toFixed(2)+' — 로그를 취해 평균·표준편차(n−1로 나눔)를 구한 뒤 지수로 되돌립니다',
+        'GM/기준 = '+(GM/OEL).toFixed(2)+' — 전 측정치가 기준 미만이지만 GM이 AL(25)을 넘어 안심할 단계가 아닙니다',
         '95퍼센타일 = GM×GSD^1.645 = '+P95.toFixed(1)+' ppm < 기준 50, 초과확률 '+pex.toFixed(1)+'% < 5% — 통계적으로 수용 가능합니다',
         '노출기준 미만으로 판정하되 GM이 AL을 넘으므로 정기측정을 유지하고 발생원 관리를 지속합니다 — 판정+조치가 한 세트입니다'][st];
       E.big(big, sub); }
   },
 
   // 9.3 대책형 논술 — 용접공정 유해인자와 관리(위계 사다리)
-  { id:'hyg9_03',
+  { id:'hyg9_03', hudOff:true,
     enter:function(E){ this.s={step:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%6; },
     draw:function(E){ var s=this.s, st=s.step, ctx=E.ctx, W=E.W, H=E.H;
@@ -247,13 +247,13 @@
           ctx.fillText(chips[i].t, cx+chW/2, cy+chH*0.62); } }
       // ── 노출기준 줄(3단계) ─────────────────────────────────────────
       if(st>=2){ ctx.fillStyle=AMB; ctx.font='600 '+sF+'px sans-serif'; ctx.textAlign='center';
-        ctx.fillText('노출기준: 용접흄 TWA 5 mg/m³ · 오존 TWA 0.08(STEL 0.2) ppm · CO TWA 30 ppm', x+xwPx/2, H*0.395); }
+        ctx.fillText('노출기준(고시): 용접흄 TWA 5 mg/m³ · 오존 TWA 0.08(STEL 0.2) ppm · CO TWA 30 ppm', x+xwPx/2, H*0.395); }
       // ── 관리대책 위계 사다리(4단계) ────────────────────────────────
       if(st>=3){ var lad=[
-          {t:'① 제거·대체', d:'저흄 용접봉·자동화·밀폐 작업방식 변경', c:GRN},
-          {t:'② 공학적 대책', d:'이동식 흄 후드(국소배기)·차광 칸막이', c:BLU},
-          {t:'③ 관리적 대책', d:'작업시간·순환배치·교육·표지', c:AMB},
-          {t:'④ 개인보호구', d:'방진(송기)마스크·차광면·귀마개', c:RED}];
+          {t:'1) 제거·대체', d:'저흄 용접봉·자동화·밀폐 작업방식 변경', c:GRN},
+          {t:'2) 공학적 대책', d:'이동식 흄 후드(국소배기)·차광 칸막이', c:BLU},
+          {t:'3) 관리적 대책', d:'작업시간·순환배치·교육·표지', c:AMB},
+          {t:'4) 개인보호구', d:'방진(송기)마스크·차광면·귀마개', c:RED}];
         var ly=H*0.425, lh=H*0.082, lg=H*0.014;
         for(var k=0;k<lad.length;k++){ var Lk=lad[k], yk=ly+k*(lh+lg);
           var wk=xwPx*(1-k*0.07);                                   // 아래로 갈수록 좁게 = 効果 작음
@@ -303,7 +303,7 @@
       ];
       var kF=FS(H,0.022,12,14), cFt=FS(H,0.020,11,15);
       function fit(txt,weight,base,maxW){ var f=base; ctx.font=weight+f+'px sans-serif';
-        while(f>8 && ctx.measureText(txt).width>maxW){ f--; ctx.font=weight+f+'px sans-serif'; } return f; }
+        while(f>11 && ctx.measureText(txt).width>maxW){ f--; ctx.font=weight+f+'px sans-serif'; } return f; }
       for(var r=0;r<nRow;r++){ var Rw=rows[r], y=top+r*rowH, shown=(r<=st);
         // 셀 테두리
         for(var c=0;c<3;c++){ var cx=(c===0)?x0:(c===1? x0+labW : x0+labW+colW);
@@ -326,7 +326,7 @@
             ctx.fillText(t, C.cx, ly); } } }
       // 노출상한 각주(마지막 단계) — 표 아래
       if(st>=4){ ctx.fillStyle=DIM; ctx.font=FS(H,0.019,11,14)+'px sans-serif'; ctx.textAlign='center';
-        ctx.fillText('※ STEL 미설정 물질의 노출상한(ACGIH): TWA의 3배는 30분 이내만, 5배는 잠시라도 초과 금지', W/2, top+nRow*rowH+FS(H,0.032,16,22)); }
+        ctx.fillText('※ STEL 미설정 물질의 노출상한(ACGIH 권고): TWA의 3배는 30분 이내만, 5배는 잠시라도 초과 금지', W/2, top+nRow*rowH+FS(H,0.032,16,22)); }
       E.tapHint(0,0,'다음 행',true);
       var big=['비교형은 표의 틀부터 그립니다','첫 행 — 두 개념의 정의를 나란히 씁니다',
         '둘째 행 — 무엇을 지키려는 기준인지 견줍니다','셋째 행 — 적용 조건과 시간 규칙을 채웁니다',
@@ -340,7 +340,7 @@
   },
 
   // 9.5 백지 복원 훈련 — WBGT 서브노트 5요소(정의·식·그림·실무·결론)
-  { id:'hyg9_05',
+  { id:'hyg9_05', hudOff:true,
     enter:function(E){ this.s={step:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%6; },
     draw:function(E){ var s=this.s, st=s.step, ctx=E.ctx, W=E.W, H=E.H;
@@ -367,13 +367,13 @@
       function secHead(t,y,col){ ctx.fillStyle=col; ctx.font='600 '+hF+'px sans-serif'; ctx.fillText(t, sx+pad, y); }
       function line(t,y,col){ ctx.fillStyle=col||TXT; ctx.font=bF+'px sans-serif'; ctx.fillText(t, sx+pad+W*0.012, y); }
       var lh=Math.max(15,Math.min(22,H*0.030));
-      if(st>=1){ var y1=syT+H*0.075; secHead('① 정의', y1, BLU);
+      if(st>=1){ var y1=syT+H*0.075; secHead('1) 정의', y1, BLU);
         line('고열 환경 평가의 대표 온열지표 — 기온·습도·복사열·기류를 반영', y1+lh, TXT); }
-      if(st>=2){ var y2=syT+H*0.155; secHead('② 식', y2, GRN);
+      if(st>=2){ var y2=syT+H*0.155; secHead('2) 식', y2, GRN);
         line('옥외(태양직사) WBGT = 0.7×자연습구 + 0.2×흑구 + 0.1×건구', y2+lh, TXT);
         line('옥내·태양 없음 WBGT = 0.7×자연습구 + 0.3×흑구', y2+lh*2, TXT);
         line('예) 습구 '+NWB+'·흑구 '+GT+'·건구 '+DB+'℃ → 옥외 '+wOut.toFixed(1)+'℃ · 옥내 '+wIn.toFixed(1)+'℃', y2+lh*3, AMB); }
-      if(st>=3){ var y3=syT+H*0.30; secHead('③ 그림 — 세 온도계와 가중치', y3, PNK);
+      if(st>=3){ var y3=syT+H*0.30; secHead('3) 그림 — 세 온도계와 가중치', y3, PNK);
         var th=[{t:'자연습구',w:'0.7',c:BLU},{t:'흑구',w:'0.2',c:RED},{t:'건구',w:'0.1',c:GRN}];
         var tW=sw*0.20, tH=H*0.105, tY=y3+lh*0.7;
         for(var k=0;k<3;k++){ var tx=sx+pad+k*(tW+sw*0.06);
@@ -386,14 +386,14 @@
           ctx.fillText('×'+th[k].w, mx+W*0.010, tY+tH*0.40);
           ctx.fillStyle=DIM; ctx.font=bF+'px sans-serif';
           ctx.fillText(th[k].t, mx-W*0.012, tY+tH*0.97); } }
-      if(st>=4){ var y4=syT+H*0.485; secHead('④ 실무 — 노출기준(중등작업)과 판정', y4, ORA);
+      if(st>=4){ var y4=syT+H*0.485; secHead('4) 실무 — 노출기준(중등작업)과 판정', y4, ORA);
         var ty=y4+lh*0.8, rH2=Math.max(15,Math.min(21,H*0.028));
         for(var r2=0;r2<lim.length;r2++){ var on=(r2===pick);
           ctx.fillStyle= on? 'rgba(255,178,122,0.14)':'rgba(255,255,255,0.0)';
           if(on){ ctx.fillRect(sx+pad, ty+r2*rH2-rH2*0.72, sw-pad*2, rH2); }
           ctx.fillStyle= on? ORA : DIM; ctx.font=(on?'600 ':'')+bF+'px sans-serif'; ctx.textAlign='left';
           ctx.fillText(lim[r2].t+' — '+lim[r2].v.toFixed(1)+'℃'+(on?'  ← WBGT '+wOut.toFixed(1)+'℃ 판정':''), sx+pad+W*0.008, ty+r2*rH2); } }
-      if(st>=5){ var y5=syT+H*0.665; secHead('⑤ 결론', y5, GRN);
+      if(st>=5){ var y5=syT+H*0.665; secHead('5) 결론', y5, GRN);
         line('기준 초과 시 작업·휴식비 조정, 급수·바람·차열, 순응 기간, 열중증 예방 교육', y5+lh, TXT); }
       // ── 우측: 복원 체크리스트(진행에 따라 ☑) ────────────────────────
       var cx0=W*0.69, cw0=W*0.26, cy0=H*0.26;
@@ -406,12 +406,12 @@
       for(var q2=0;q2<items.length;q2++){ var done=(st>=q2+1);
         ctx.fillStyle= done? GRN : DIM; ctx.font=(done?'600 ':'')+bF+'px sans-serif';
         ctx.fillText((done?'☑ ':'☐ ')+items[q2], cx0+pad, cy0+H*0.085+q2*clh); }
-      ctx.fillStyle=DIM; ctx.font=FS(H,0.018,10,13)+'px sans-serif';
+      ctx.fillStyle=DIM; ctx.font=FS(H,0.018,11,13)+'px sans-serif';
       ctx.fillText('막힌 항목 = 내일 아침 첫 복습', cx0+pad, cy0+H*0.44-H*0.018);
       E.tapHint(0,0,'다음 요소',true);
-      var big=['백지에서 시작합니다 — 주제만 쓰여 있습니다','① 정의 — 한 줄로 복원합니다',
-        '② 식 — 두 경우를 구분해 쓰고 예시로 검산합니다','③ 그림 — 가중치가 보이는 도식을 그립니다',
-        '④ 실무 — 노출기준표와 판정을 복원합니다','⑤ 결론 — 조치와 견해로 닫고 점검합니다'][st];
+      var big=['백지에서 시작합니다 — 주제만 쓰여 있습니다','1) 정의 — 한 줄로 복원합니다',
+        '2) 식 — 두 경우를 구분해 쓰고 예시로 검산합니다','3) 그림 — 가중치가 보이는 도식을 그립니다',
+        '4) 실무 — 노출기준표와 판정을 복원합니다','5) 결론 — 조치와 견해로 닫고 점검합니다'][st];
       var sub=['서브노트를 덮고 빈 종이에 5요소(정의·식·그림·실무·결론)를 손으로 재현하는 것이 마지막 훈련입니다',
         'WBGT는 기온·습도·복사열·기류를 반영하는 고열 평가지표 — 정의가 막히면 그 뒤는 없습니다',
         '옥외 0.7·0.2·0.1, 옥내 0.7·0.3 — 예시(습구 28·흑구 32·건구 30℃)로 옥외 '+wOut.toFixed(1)+'℃를 직접 계산해 봅니다',
