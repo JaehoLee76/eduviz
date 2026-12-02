@@ -39,13 +39,19 @@
     enter:function(E){ this.s={r:2}; E.setOn([]);
       E.controls('<div class="ctrl"><label>뽑는 수 r (4명 중)</label><input type="range" id="rr" min="1" max="4" step="1" value="2"><output id="rro">2</output></div>');
       var self=this; E.bind('#rr','input',function(e){ self.s.r=+e.target.value; document.getElementById('rro').textContent=e.target.value; E.blip(440,0.1); }); },
-    draw:function(E){ var ctx=E.ctx, r=this.s.r, n=4, bw=80, gap=24, totalW=r*bw+(r-1)*gap, x0=E.W/2-totalW/2, y=E.H*0.46;
+    draw:function(E){ var ctx=E.ctx, r=this.s.r, n=4, bw=80, gap=24, totalW=r*bw+(r-1)*gap, x0=E.W/2-totalW/2, y=E.H*0.40;
       var choices=[]; for(var i=0;i<r;i++){ var c=n-i;
         ctx.fillStyle='rgba(122,184,255,0.18)'; ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=2;
         var x=x0+i*(bw+gap); ctx.fillRect(x,y,bw,70); ctx.strokeRect(x,y,bw,70);
         ctx.fillStyle='#7ab8ff'; ctx.font='600 26px sans-serif'; ctx.textAlign='center'; ctx.fillText(c, x+bw/2, y+44);
         ctx.fillStyle='#8a8893'; ctx.font='12px sans-serif'; ctx.fillText((i+1)+'번 자리', x+bw/2, y+90); choices.push(c);
         if(i<r-1){ ctx.fillStyle='#ffb27a'; ctx.font='600 22px sans-serif'; ctx.fillText('×', x+bw+gap/2, y+44); } }
+      // 계승 n! 과 식 n!/(n−r)! 를 실제로 계산해 같은 값임을 보임
+      var seq=[]; for(var q=n;q>=1;q--) seq.push(q);
+      ctx.fillStyle='#cfcdc6'; ctx.font='14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(n+'! = '+seq.join('×')+' = '+fact(n)+'  (1부터 '+n+'까지 곱한 수, 계승)', E.W/2, y+120);
+      ctx.fillStyle='#ffb27a';
+      ctx.fillText(n+'!/('+n+'−'+r+')! = '+fact(n)+'/'+fact(n-r)+' = '+nPr(n,r)+(r===n?'   ((4−4)! = 0! = 1 로 약속)':''), E.W/2, y+146);
       E.big('₄P'+r+' = '+choices.join('×')+' = '+nPr(n,r), '순열 = 순서 있게 뽑기. 칸을 채울수록 선택지가 하나씩 줄어듭니다 (n!/(n−r)!)'); }
   },
 
@@ -63,6 +69,7 @@
       var rep = names.slice(0,r);                  // 대표 한 조합 {앞 r명}
       var pl  = (r>=1 && r<=n) ? perms(rep) : [];   // 그 조합의 순열 r!개 (실제 나열)
       var rf  = fact(r);
+      var SHOW=12, shown=Math.min(pl.length,SHOW);  // 칸이 좁아 읽히지 않으니 앞 12개만 그림
       // 상단: 대표 조합 한 묶음(둥근 박스)
       var topY=E.H*0.26;
       ctx.font='600 18px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -72,11 +79,11 @@
       for(var i=0;i<r;i++){ var x=gx0+i*(gw+10)+gw/2;
         ctx.fillStyle='rgba(255,178,122,0.85)'; ctx.beginPath(); ctx.arc(x,topY,gw/2,0,7); ctx.fill();
         ctx.fillStyle='#1a1a22'; ctx.fillText(rep[i],x,topY); }
-      // 가운데: 이 한 조합에서 나오는 순열 r!개를 나란히 (AB, BA …) — 모두 화살표로 위 묶음에 모임(접힘)
-      var rowY=E.H*0.56, cw=Math.min(74,E.W/(Math.max(pl.length,1)+1));
-      var ptot=pl.length*cw, px0=cx-ptot/2;
+      // 가운데: 이 한 조합에서 나오는 순열을 나란히 (AB, BA …) — 모두 화살표로 위 묶음에 모임(접힘)
+      var rowY=E.H*0.56, cw=Math.min(74,E.W*0.92/(Math.max(shown,1)+1));
+      var ptot=shown*cw, px0=cx-ptot/2;
       var pulse=E.blink ? E.blink() : 1;
-      for(var p=0;p<pl.length;p++){ var x=px0+p*cw+cw/2;
+      for(var p=0;p<shown;p++){ var x=px0+p*cw+cw/2;
         ctx.fillStyle='rgba(122,184,255,0.16)'; ctx.strokeStyle='rgba(122,184,255,'+(0.4+0.5*pulse)+')'; ctx.lineWidth=2;
         ctx.beginPath(); ctx.arc(x,rowY,cw*0.30,0,7); ctx.fill(); ctx.stroke();
         ctx.fillStyle='#dfeefb'; ctx.font='600 15px sans-serif'; ctx.fillText(pl[p].join(''),x,rowY);
@@ -84,7 +91,11 @@
         ctx.strokeStyle='rgba(255,178,122,'+(0.25+0.45*pulse)+')'; ctx.lineWidth=1.5;
         ctx.beginPath(); ctx.moveTo(x,rowY-cw*0.30); ctx.lineTo(cx,topY+gw/2+4); ctx.stroke(); }
       ctx.fillStyle='#8a8893'; ctx.font='13px sans-serif';
-      ctx.fillText('↑ 순서만 다른 '+rf+' (= '+r+'!) 개 순열이 같은 1개 조합으로 접힙니다', cx, rowY+cw*0.30+26);
+      ctx.fillText('↑ 순서만 다른 '+rf+' (= '+r+'!) 개 순열이 같은 1개 조합으로 접힙니다'+(pl.length>shown?'  (그림에는 앞 '+shown+'개만)':''), cx, rowY+cw*0.30+26);
+      // 어느 조합이든 r! 개씩 — 모든 조합의 순열 수를 실제로 세어 확인
+      var allSame=true, cnt0=-1; if(r>=1&&r<=n){ var combos=[]; (function rec(st,cur){ if(cur.length===r){ combos.push(cur.slice()); return; } for(var q=st;q<n;q++){ cur.push(names[q]); rec(q+1,cur); cur.pop(); } })(0,[]);
+        combos.forEach(function(cb){ var c=perms(cb).length; if(cnt0<0) cnt0=c; else if(c!==cnt0) allSame=false; });
+        ctx.fillStyle='#8fe3b5'; ctx.fillText('조합 '+combos.length+'개를 모두 세어 봐도 각 조합의 순열은 '+(allSame?'똑같이 ':'')+cnt0+'개씩 — 그래서 '+nPr(n,r)+' ÷ '+rf+' 로 나눕니다', cx, rowY+cw*0.30+48); }
       ctx.textBaseline='alphabetic';
       // 골든룰: nPr / r! = nCr 모두 실제 계산
       E.big(n+'C'+r+' = '+n+'P'+r+' / '+r+'! = '+nPr(n,r)+' / '+rf+' = '+nCr(n,r),
@@ -104,23 +115,29 @@
     draw:function(E){ var ctx=E.ctx, s=this.s, rows=s.rows, cell=Math.min(46, E.H*0.66/rows), topY=E.H*0.20, cx=E.W/2, rad=Math.min(17,cell*0.37);
       ctx.font='600 '+Math.round(Math.min(16,cell*0.35))+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
       var dr=rows-1, dk=s.hk;                 // 합 강조 대상: dr행 dk칸 = (dr-1행 dk-1칸)+(dr-1행 dk칸)
-      var ax,ay,bx,by,dx,dy, va=0,vb=0,vd=0;
-      for(var r=0;r<rows;r++){ var y=topY+r*cell, x0=cx-r*cell/2;
-        for(var k=0;k<=r;k++){ var x=x0+k*cell, v=nCr(r,k);   // 골든룰: 모든 값 실제 계산
+      var ax,ay,bx,by,dx,dy, va=0,vb=0,vd=0, rowSums=[];
+      for(var r=0;r<rows;r++){ var y=topY+r*cell, x0=cx-r*cell/2, rs=0;
+        for(var k=0;k<=r;k++){ var x=x0+k*cell, v=nCr(r,k); rs+=v;   // 골든룰: 모든 값 실제 계산
           var src=(r===dr-1 && (k===dk-1||k===dk)), res=(r===dr && k===dk);
           ctx.fillStyle= res?'rgba(255,178,122,0.85)':src?'rgba(122,184,255,0.5)':'rgba(122,184,255,0.16)';
           ctx.beginPath(); ctx.arc(x,y,rad,0,7); ctx.fill();
           ctx.fillStyle= res?'#1a1a22':'#dfeefb'; ctx.fillText(v,x,y);
           if(r===dr-1&&k===dk-1){ ax=x; ay=y; va=v; }
           if(r===dr-1&&k===dk){ bx=x; by=y; vb=v; }
-          if(r===dr&&k===dk){ dx=x; dy=y; vd=v; } } }
+          if(r===dr&&k===dk){ dx=x; dy=y; vd=v; } }
+        rowSums.push(rs); }
+      // 줄 번호(맨 위가 0번째 줄)와 줄의 합 — 합은 2의 거듭제곱(부분집합의 총수)
+      var xl=cx-(rows-1)*cell/2-rad-10, xr=cx+(rows-1)*cell/2+rad+10;
+      ctx.font='12px sans-serif';
+      for(var q=0;q<rows;q++){ var yy=topY+q*cell; ctx.fillStyle='#8a8893'; ctx.textAlign='right'; ctx.fillText('n='+q, xl, yy);
+        ctx.textAlign='left'; ctx.fillStyle='#8fe3b5'; ctx.fillText('Σ = '+rowSums[q]+' = 2'+'⁰¹²³⁴⁵⁶⁷⁸'[q], xr, yy); }
       // "위 두 수의 합" 화살표 (dr-1행 dk-1·dk → dr행 dk)
       if(ax!=null && bx!=null && dx!=null){ ctx.strokeStyle='#ffb27a'; ctx.lineWidth=1.5;
         ctx.beginPath(); ctx.moveTo(ax,ay+rad); ctx.lineTo(dx,dy-rad); ctx.moveTo(bx,by+rad); ctx.lineTo(dx,dy-rad); ctx.stroke(); }
       ctx.textBaseline='alphabetic';
       E.tapHint(cx, topY+rows*cell+6, (rows>=9&&dk>=rows-1)?'↻ 처음부터 (D)':'▶ 다음 합·행 (D)', !(rows>=9&&dk>=rows-1));
       var sumTxt = (va!=null) ? (va+' + '+vb+' = '+vd) : '';
-      E.big('파스칼의 삼각형 · '+rows+'행', '각 수 = 바로 위 두 수의 합'+(sumTxt?' (지금: '+sumTxt+')':'')+' · 양 끝은 항상 1 · n번째 줄 = ₙCᵣ'); }
+      E.big('파스칼의 삼각형 · '+rows+'줄 (맨 위가 0번째 줄)', '각 수 = 바로 위 두 수의 합'+(sumTxt?' (지금: '+sumTxt+')':'')+' · 양 끝은 항상 1 · n번째 줄 = ₙCᵣ'); }
   },
 
   // 15.3b 이항정리
@@ -128,18 +145,28 @@
     enter:function(E){ this.s={n:3}; E.setOn([]);
       E.controls('<div class="ctrl"><label>지수 n</label><input type="range" id="bn" min="1" max="5" step="1" value="3"><output id="bno">3</output></div>');
       var self=this; E.bind('#bn','input',function(e){ self.s.n=+e.target.value; document.getElementById('bno').textContent=e.target.value; E.blip(440,0.1); }); },
-    draw:function(E){ var ctx=E.ctx, n=this.s.n, cx=E.W/2, y=E.H*0.42;
+    draw:function(E){ var ctx=E.ctx, n=this.s.n, cx=E.W/2, y=E.H*0.34;
       // 계수(파스칼 n행)
       var coefs=[]; for(var k=0;k<=n;k++) coefs.push(nCr(n,k));
+      // 괄호 n개에서 a 또는 b 를 고르는 2ⁿ 가지를 실제로 모두 만들어, b 가 r개인 것을 센다
+      var cnt=[], lists=[]; for(var z=0;z<=n;z++){ cnt.push(0); lists.push([]); }
+      for(var m=0;m<(1<<n);m++){ var pc=0, str=''; for(var j=0;j<n;j++){ var bit=(m>>j)&1; pc+=bit; str+=bit?'b':'a'; } cnt[pc]++; lists[pc].push(str); }
       ctx.font='600 18px sans-serif'; ctx.textAlign='center';
       var cw=58, total=(n+1)*cw, x0=cx-total/2;
       for(var i=0;i<=n;i++){ var x=x0+i*cw+cw/2;
         ctx.fillStyle='rgba(255,178,122,0.85)'; ctx.beginPath(); ctx.arc(x,y,18,0,7); ctx.fill();
         ctx.fillStyle='#1a1a22'; ctx.textBaseline='middle'; ctx.fillText(coefs[i],x,y); ctx.textBaseline='alphabetic';
         ctx.fillStyle='#8fe3b5'; ctx.font='13px sans-serif'; var p=n-i;
-        var aP=(p>1?'a^'+p:p===1?'a':''), bP=(i>1?'b^'+i:i===1?'b':''); ctx.fillText((aP+bP)||'1', x, y+38); ctx.font='600 18px sans-serif'; }
+        var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹', aP=(p>1?'a'+SUP[p]:p===1?'a':''), bP=(i>1?'b'+SUP[i]:i===1?'b':''); ctx.fillText((aP+bP)||'1', x, y+36);
+        ctx.fillStyle='#ffb27a'; ctx.font='12px sans-serif'; ctx.fillText('b '+i+'번', x, y+56);
+        ctx.fillStyle='#dfeefb'; ctx.fillText(cnt[i]+'가지', x, y+72);
+        if(n<=4){ ctx.fillStyle='#9b99a3'; for(var q=0;q<lists[i].length;q++) ctx.fillText(lists[i][q], x, y+90+q*15); }
+        ctx.font='600 18px sans-serif'; }
       ctx.fillStyle='#8a8893'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('↑ 계수 = 파스칼 '+n+'번째 줄', cx, y-36);
-      E.big('(a + b)^'+n+'  계수: '+coefs.join(', '), '이항정리 — 전개 계수가 곧 ₙCᵣ (파스칼 줄). 3장 (a+b)²(#33)의 일반화!'); }
+      var same=true; for(var w=0;w<=n;w++) if(cnt[w]!==coefs[w]) same=false;
+      ctx.fillStyle='#8fe3b5'; ctx.font='13px sans-serif';
+      ctx.fillText('괄호 '+n+'개에서 a·b 를 고르는 방법은 모두 '+(1<<n)+'가지 — b 가 r번인 것을 세면 '+(same?'계수와 같습니다':''), cx, E.H*0.92);
+      E.big('(a + b)^'+n+'  계수: '+coefs.join(', '), '이항정리 — 전개 계수가 곧 ₙCᵣ (파스칼 줄). 3장 (a+b)²(#29)의 일반화!'); }
   }
 
   ];
