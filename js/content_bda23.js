@@ -283,6 +283,23 @@
     };
   })();
 
+  // 같은 5-겹으로 로지스틱 회귀(벌점 없음)를 주어진 특징 열들에 적용한 교차검증 정확도(23.3 비교용)
+  function cvLogReg23(cols){
+    var c=0, f, i, j;
+    for(f=0;f<5;f++){
+      var tr=[],te=[]; for(i=0;i<N23;i++){ if(i%5===f) te.push(i); else tr.push(i); }
+      var mu=cols.map(function(col){ return mean(tr.map(function(ii){return col[ii];})); });
+      var sd=cols.map(function(col,jj){ return std(tr.map(function(ii){return col[ii];}))||1; });
+      var feats=tr.map(function(ii){ return cols.map(function(col,jj){ return (col[ii]-mu[jj])/sd[jj]; }); });
+      var m=logregGD(feats, tr.map(function(ii){return Y23[ii];}), 0.5, 2000, 0.02);
+      te.forEach(function(ii){ var z=m.b; for(j=0;j<cols.length;j++) z+=m.w[j]*(cols[j][ii]-mu[j])/sd[j]; if((sigmoid(z)>0.5?1:0)===Y23[ii]) c++; });
+    }
+    return c/N23;
+  }
+  var LR2CV23=cvLogReg23([X1_23,X2_23]), LR10CV23=cvLogReg23(FEATS23);
+  var MAJ23=Math.max(POS23,NEG23)/N23, MAJNAME23=(NEG23>=POS23)?'반려':'승인';
+  var SHORT23=['x1','x2','w1','w2','n1','n2','n3','n4','n5','n6'];
+
   var scenes = [
 
   // ══════════ 1. 두 집단을 가르는 선을 긋다 — 선형판별분석(LDA) ══════════
@@ -303,11 +320,11 @@
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText(caps[s.step], W*0.04, codeBot+20);
       ctx.font='12.5px ui-monospace,Menlo,monospace';
-      if(s.step===1){ ctx.fillStyle=RED; ctx.fillText('단순 평균차 방향 분류 정확도 = '+NAIVE23.acc.toFixed(3), W*0.04, codeBot+44); }
+      if(s.step===1){ ctx.fillStyle=RED; ctx.fillText('평균차 방향 훈련 정확도 = '+NAIVE23.acc.toFixed(3)+' ('+Math.round(NAIVE23.acc*N23)+'/'+N23+')', W*0.04, codeBot+44); }
       else if(s.step===2){
-        ctx.fillStyle=GRN; ctx.fillText('LDA 판별 방향 분류 정확도 = '+LDA23_ACC.toFixed(3), W*0.04, codeBot+44);
+        ctx.fillStyle=GRN; ctx.fillText('LDA 방향 훈련 정확도 = '+LDA23_ACC.toFixed(3)+' ('+Math.round(LDA23_ACC*N23)+'/'+N23+')', W*0.04, codeBot+44);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-        ctx.fillText('(단순 평균차 '+NAIVE23.acc.toFixed(2)+' → LDA '+LDA23_ACC.toFixed(2)+', 공분산을 반영한 만큼 개선)', W*0.04, codeBot+64);
+        ctx.fillText('(70건으로 학습하고 같은 70건으로 채점한 훈련 점수 — 차이는 '+(Math.round(LDA23_ACC*N23)-Math.round(NAIVE23.acc*N23))+'건)', W*0.04, codeBot+64);
         ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=BLU;
         ctx.fillText('w=('+LDA23.w[0].toFixed(3)+', '+LDA23.w[1].toFixed(3)+')  cutoff='+LDA23.cutoff.toFixed(2), W*0.04, codeBot+84);
       }
@@ -350,7 +367,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (산점도 → 단순 방향 → LDA 판별 방향)', true);
-      E.big('두 집단을 가르는 선을 긋다 — LDA', '지원서 70건을 예산요청(x1)과 실적점수(x2) 두 축에 놓으면 승인(초록)·반려(빨강)가 뒤섞여 있습니다. 이 둘을 가장 잘 가르는 「방향」을 찾는 것이 선형판별분석입니다 — 단순히 두 집단의 평균을 잇는 방향으로 투영하면 정확도 '+NAIVE23.acc.toFixed(3)+'에 그치지만, <b>집단 내 분산은 작게, 집단 간 분산은 크게</b> 만드는 방향 w=Sw⁻¹(μ1−μ0)(공분산 역행렬을 2×2 크래머 공식으로 직접 풀어 구함)으로 투영하면 정확도가 '+LDA23_ACC.toFixed(3)+'로 오릅니다. 같은 두 평균을 잇는 것 같아도, 집단 안에서 퍼진 방향으로는 너그럽고 집단 사이를 가르는 방향으로는 엄격하게 가중치를 매기는 것이 핵심입니다.'); }
+      E.big('두 집단을 가르는 선을 긋다 — LDA', '지원서 70건을 예산요청(x1)과 실적점수(x2) 두 축에 놓으면 승인(초록)·반려(빨강)가 뒤섞여 있습니다. 이 둘을 가장 잘 가르는 「방향」(점들을 그 방향의 직선 위로 내렸을 때 두 집단이 가장 덜 겹치는 방향)을 찾는 것이 선형판별분석입니다. 단순히 두 집단 평균을 잇는 방향 μ1−μ0 으로 내리면 훈련 정확도 '+NAIVE23.acc.toFixed(3)+', 집단 안에서 점들이 퍼진 모양을 나타내는 공분산행렬 Sw(두 집단의 공분산을 합친 것)의 역행렬을 곱한 w=Sw⁻¹(μ1−μ0)로 내리면 '+LDA23_ACC.toFixed(3)+'입니다. Sw⁻¹ 를 곱하면 집단 안에서 많이 퍼진 방향의 비중은 낮아지고, 퍼짐이 작은데 평균이 벌어져 있는 방향의 비중이 높아져 두 집단이 덜 겹칩니다(역행렬은 2×2일 때 크래머 공식으로 바로 구할 수 있습니다). 내린 값을 두 집단 평균의 가운데 cutoff='+LDA23.cutoff.toFixed(2)+'로 가르면 분류가 끝납니다. 이 점수는 70건으로 학습하고 같은 70건으로 채점한 훈련 점수이고, 두 방법의 차이는 70건 중 '+(Math.round(LDA23_ACC*N23)-Math.round(NAIVE23.acc*N23))+'건이라 큰 승리라고 하긴 어렵습니다 — 학습에 쓰지 않은 자료의 점수는 23.5에서 나옵니다.'); }
   },
 
   // ══════════ 2. 로지스틱 회귀와 무엇이 다른가 ══════════
@@ -369,14 +386,15 @@
       var det1=LDA23.S1[0][0]*LDA23.S1[1][1]-LDA23.S1[0][1]*LDA23.S1[1][0];
       var ry=codeBot+22;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=GRN; ctx.fillText('LDA 정확도 = '+LDA23_ACC.toFixed(3), W*0.04, ry);
-      ctx.fillStyle=BLU; ctx.fillText('로지스틱 정확도 = '+LR23_ACC.toFixed(3), W*0.04, ry+20);
+      ctx.fillStyle=GRN; ctx.fillText('LDA 훈련 정확도 = '+LDA23_ACC.toFixed(3), W*0.04, ry);
+      ctx.fillStyle=BLU; ctx.fillText('로지스틱 훈련 정확도 = '+LR23_ACC.toFixed(3), W*0.04, ry+20);
       ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
       ctx.fillText('두 방법 모두 선형 경계지만 추정 방식이 다릅니다', W*0.04, ry+41);
-      ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=(Math.abs(det0-det1)/Math.max(det0,det1)>0.2)?RED:GLD;
+      var detRatio=Math.max(det0,det1)/Math.min(det0,det1);
+      ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=(detRatio>3)?RED:GLD;
       ctx.fillText('반려 집단 공분산 |S0|='+det0.toFixed(2)+'  승인 집단 |S1|='+det1.toFixed(2), W*0.04, ry+63);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('두 값이 꽤 다름 → LDA의 「등공분산」 가정이 어긋난 상태', W*0.04, ry+83);
+      ctx.fillText('|S|=퍼짐의 크기(행렬식). 두 값의 비율 = '+detRatio.toFixed(2)+'배', W*0.04, ry+83);
 
       var px0=W*0.49, px1=W*0.965, pTop=28, pBot=210;
       var x1max=Math.max.apply(null,X1_23)+1, x2max=Math.max.apply(null,X2_23)+1;
@@ -404,7 +422,7 @@
       ctx.fillText(s.step===0?'LDA 결정경계(초록 실선)':'LDA(초록 실선) vs 로지스틱(파랑 점선) 결정경계', px0, 18);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 로지스틱 회귀 경계를 겹쳐 비교', true);
-      E.big('로지스틱 회귀와 무엇이 다른가', 'LDA는 「각 집단이 정규분포를 따르고 공분산이 서로 같다」는 가정 아래 평균·공분산의 적률(moment)로 판별 방향을 직접 계산합니다. 로지스틱 회귀는 그런 분포 가정 없이 우도를 최대화해 경계를 추정합니다. 같은 데이터에 두 방법을 실제로 적용하면 정확도는 LDA '+LDA23_ACC.toFixed(3)+', 로지스틱 '+LR23_ACC.toFixed(3)+'로 비슷하지만 경계선의 각도는 미묘하게 다릅니다. 실제로 두 집단의 공분산행렬을 계산해 보면 반려 집단 |S0|='+det0.toFixed(2)+', 승인 집단 |S1|='+det1.toFixed(2)+'로 <b>등공분산 가정이 어긋나 있습니다</b> — 이런 상황에서는 이론적으로 로지스틱 회귀(분포 가정이 적어 더 견고함)가 유리할 수 있지만, 표본이 적을 때는 LDA가 오히려 분산이 낮은(더 안정적인) 추정을 내놓기도 합니다. 어느 쪽이 나은지는 가정이 얼마나 어긋났는지와 표본 크기의 싸움입니다.'); }
+      E.big('로지스틱 회귀와 무엇이 다른가', 'LDA는 「각 집단이 정규분포를 따르고 공분산이 서로 같다」는 가정 아래 평균·공분산으로 판별 방향을 직접 계산합니다. 로지스틱 회귀는 그런 분포 가정 없이 우도를 최대화해 경계를 추정합니다. 같은 70건에 두 방법을 적용하면 훈련 정확도는 LDA '+LDA23_ACC.toFixed(3)+', 로지스틱 '+LR23_ACC.toFixed(3)+'로 비슷하고(70건 중 '+Math.abs(Math.round(LDA23_ACC*N23)-Math.round(LR23_ACC*N23))+'건 차이) 경계선의 각도는 약간 다릅니다. 「같은 공분산」인지 보려고 두 집단의 공분산행렬 행렬식(점들이 퍼진 면적에 비례하는 값)을 재면 반려 집단 |S0|='+det0.toFixed(2)+', 승인 집단 |S1|='+det1.toFixed(2)+'로 비율이 '+detRatio.toFixed(2)+'배입니다. 이 정도면 가정이 심하게 어긋났다고 하기 어렵습니다 — 24.2에서는 이 비율이 훨씬 큰 자료가 나옵니다. 가정이 크게 어긋나면 이론적으로 로지스틱 회귀(분포 가정이 적어 더 견고함)가 유리할 수 있지만, 표본이 적을 때는 LDA가 오히려 분산이 낮은(더 안정적인) 추정을 내놓기도 합니다. 어느 쪽이 나은지는 가정이 얼마나 어긋났는지와 표본 크기의 싸움입니다.'); }
   },
 
   // ══════════ 3. 변수가 많을 때 — PLS/벌점 분류 ══════════
@@ -416,7 +434,7 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'# 좌표하강 + 소프트임계값(라쏘형 벌점)', dim:true},
+        {t:'# 0/1 정답에 선형회귀 + L1 벌점, 0.5를 기준으로 분류', dim:true},
         {t:'beta[j] = soft_threshold(rho_j, lam) / denom', hl:'soft_threshold'},
         {t:'nonzero = sum(abs(beta) > 0)', hl:'nonzero'},
         {t:'cv_acc = cross_val_score(model, X, y, cv=5)', hl:'cross_val_score'}
@@ -430,7 +448,9 @@
       ctx.fillStyle=GLD; ctx.fillText('λ='+s.lam.toFixed(2)+'  생존 변수 = '+nz+'/'+P23, W*0.04, ry);
       ctx.fillStyle=(cv>0.68)?GRN:BLU; ctx.fillText('5겹 교차검증 정확도 = '+cv.toFixed(3), W*0.04, ry+20);
       ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-      ctx.fillText('λ=0(전체 '+P23+'개) 정확도 '+cvAccLasso(XMAT23,Y23,0,5).toFixed(2)+'은 잡음까지 끌어안아 오히려 낮습니다', W*0.04, ry+41);
+      ctx.fillText('생존: '+(m.beta.map(function(b,jj){return Math.abs(b)>1e-6?SHORT23[jj]:null;}).filter(Boolean).join(' ')||'없음'), W*0.04, ry+41);
+      ctx.fillText('λ=0(전체 '+P23+'개) '+cvAccLasso(XMAT23,Y23,0,5).toFixed(2)+', 전부 '+MAJNAME23+'로 답하면 '+MAJ23.toFixed(2), W*0.04, ry+60);
+      ctx.fillText('벌점 없는 로지스틱: 특징 2개 '+LR2CV23.toFixed(2)+', 10개 '+LR10CV23.toFixed(2), W*0.04, ry+79);
 
       var bx0=W*0.49, bx1=W*0.965, by0=68, bh=140, bw=(bx1-bx0)/P23;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh/2); ctx.lineTo(bx1,by0+bh/2); ctx.stroke();
@@ -463,7 +483,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '슬라이더로 λ를 올려 생존 변수 수와 정확도가 실제로 바뀌는 것을 보세요', true);
-      E.big('변수가 많을 때 — PLS/벌점 분류', '특징을 '+P23+'개(예산·실적 외에 약한 신호 2개, 순수 잡음 6개)로 늘리면 LDA·로지스틱처럼 모든 특징을 그대로 쓰는 선형 분류기는 잡음 변수까지 끌어안아 흔들립니다(λ=0일 때 5겹 교차검증 정확도 '+cvAccLasso(XMAT23,Y23,0,5).toFixed(2)+'). <b>라쏘형 벌점</b>은 좌표하강과 소프트임계값(부분나마 계수를 정확히 0으로 미는 것)을 실제로 반복 적용해, λ를 슬라이더로 올릴수록 생존 변수 수가 '+P23+'개에서 단계적으로 줄어듭니다. 잡음 변수들은 λ가 아주 작을 때부터 먼저 0으로 밀려나고, 신호가 있는 변수들이 더 오래 살아남습니다 — 교차검증 정확도는 적당한 λ 부근에서 최댓값을 찍은 뒤, λ가 너무 커져 신호 변수까지 밀려나면 다시 떨어집니다. 벌점이 「어떤 변수가 진짜인지」를 데이터로부터 실제로 골라내는 과정을 보여줍니다.'); }
+      E.big('변수가 많을 때 — 벌점 분류', '특징을 '+P23+'개(예산·실적 외에 약한 신호 2개, 순수 잡음 6개)로 늘리면 벌점 없이 모든 특징을 쓰는 선형 분류기는 흔들립니다(벌점 없는 로지스틱의 5겹 교차검증 정확도는 특징 2개일 때 '+LR2CV23.toFixed(2)+', 10개일 때 '+LR10CV23.toFixed(2)+'로 내려가 전부 '+MAJNAME23+'로 답하는 더미의 '+MAJ23.toFixed(2)+'에 가깝습니다). <b>라쏘형 벌점</b>은 0/1 정답에 선형회귀를 걸되 계수 절댓값의 합에 벌점 λ를 주고(좌표하강+소프트임계값으로 계수를 정확히 0으로 밀어 냄), 예측이 0.5를 넘으면 승인으로 분류하는 방식이라 로지스틱 회귀와는 다른 모델입니다. 슬라이더로 λ를 올리면 생존 변수가 줄고, 지금 λ='+s.lam.toFixed(2)+'에서는 '+nz+'개가 남아 교차검증 정확도 '+cv.toFixed(2)+'입니다. 그런데 어떤 변수가 먼저 밀려나는지를 보면 이 자료에서는 「잡음 먼저, 신호 나중」이 깔끔하게 되지 않습니다 — 약신호 w1·w2는 잡음보다 일찍 사라지고, 강신호 x1도 잡음 n4보다 먼저 탈락하는 구간이 있습니다. 정확도가 가장 높은 λ 부근에서는 변수가 실적점수 하나뿐입니다. 70건에서는 신호가 약한 변수와 잡음이 잘 구분되지 않으니, 라쏘가 신호를 「골라냈다」기보다 변수 수를 줄여 흔들림을 줄였다고 읽어야 합니다. 이 장은 PLS(원래 변수를 몇 개의 새 축으로 압축하는 방식)를 화면에서 구현하지 않고 「더 알아보기」에서 개념만 다룹니다.'); }
   },
 
   // ══════════ 4. 가까운 중심으로 — 최근접 축소 중심(NSC) ══════════
@@ -520,7 +540,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '슬라이더로 Δ를 올려 남는 변수 수와 정확도가 실제로 바뀌는 것을 보세요', true);
-      E.big('가까운 중심으로 — 최근접 축소 중심', '새 지원서는 「어느 클래스 중심에 더 가까운가」로 분류할 수 있습니다. 다만 '+P23+'개 특징의 중심을 그대로 쓰면 잡음 변수(n1~n6)까지 중심 위치를 흔듭니다. <b>최근접 축소 중심(NSC)</b>은 각 변수의 표준화된 클래스-전체 중심차 d_kj를 계산한 뒤, 축소량 Δ만큼 0 쪽으로 소프트임계값 처리합니다 — Δ가 커질수록 신호가 약한 변수부터 중심차가 정확히 0이 되어(그 변수는 두 클래스 중심이 전체 평균과 같아짐) 분류에서 사실상 탈락합니다. Δ=0.2 부근에서는 잡음이 억제되면서도 예산·실적 신호는 남아 5겹 교차검증 정확도가 좋아지지만, Δ를 3까지 올리면 신호 변수까지 탈락해 정확도가 다시 정체됩니다 — 이 「축소된 중심」 자체가 곧 압축된 분류 규칙입니다.'); }
+      E.big('가까운 중심으로 — 최근접 축소 중심', '새 지원서는 「어느 클래스 중심에 더 가까운가」로 분류할 수 있습니다. 다만 '+P23+'개 특징의 중심을 그대로 쓰면 잡음 변수(n1~n6)까지 중심 위치를 흔듭니다. <b>최근접 축소 중심(NSC)</b>은 변수마다 d = (클래스 중심 − 전체 중심) / (m_k × (s_j + s0))를 계산합니다. s_j는 그 변수의 집단 내 표준편차, s0는 s_j 중앙값으로 분모가 너무 작아지는 것을 막는 상수, m_k는 클래스 크기로 정해지는 √(1/클래스 건수 + 1/전체 건수)입니다. 이 d를 축소량 Δ만큼 0 쪽으로 소프트임계값 처리하면, Δ가 커질수록 신호가 약한 변수부터 d가 정확히 0이 되어(그 변수는 클래스 중심이 전체 중심과 같아짐) 분류에서 탈락합니다. 지금 Δ='+s.delta.toFixed(1)+'에서 생존 변수는 '+surv+'/'+P23+'개, 5겹 교차검증 정확도는 '+cv.toFixed(3)+'입니다. Δ=0(축소 없음)과 Δ=0.2의 차이는 70건 중 2건 안팎이라 「잡음 억제로 정확도가 좋아졌다」고 단정하기엔 약합니다. Δ를 올려 신호 변수까지 탈락하면 모든 지원서를 같은 클래스로 답하는 수준으로 정체됩니다. 이 「축소된 중심」 자체가 곧 압축된 분류 규칙입니다.'); }
   },
 
   // ══════════ 5. 사례: 지원서 심사 예측 ══════════
@@ -545,13 +565,16 @@
       for(var k=0;k<shown;k++){
         var r=CASE23[keys[k]];
         ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=cols[k];
-        ctx.fillText(names[k]+'  정확도='+r.acc.toFixed(3)+'  κ='+r.kappa.toFixed(3)+'  AUC='+r.auc.toFixed(3), W*0.04, ry+22+k*20);
+        ctx.fillText(names[k]+'  정확도='+r.acc.toFixed(3)+'  κ='+r.kappa.toFixed(3), W*0.04, ry+22+k*20);
       }
       if(shown===4){
         var best='LDA', bk=CASE23.LDA.kappa;
         keys.forEach(function(kk){ if(CASE23[kk].kappa>bk){ bk=CASE23[kk].kappa; best=kk; } });
         ctx.font='600 12.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=RED;
-        ctx.fillText('→ 카파(정직한 교차검증 지표) 기준 최종 선택: '+best, W*0.04, ry+22+4*20+10);
+        ctx.fillText('→ 카파 기준 1위: '+best+' (교차검증 점수)', W*0.04, ry+22+4*20+10);
+        var accs=keys.map(function(kk){return CASE23[kk].acc;}).sort(function(a,b){return b-a;});
+        ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+        ctx.fillText('1위와 2위 정확도 차이 = '+Math.round((accs[0]-accs[1])*N23)+'건/'+N23+' — 우연 범위일 수 있음', W*0.04, ry+22+4*20+30);
       }
 
       var bx0=W*0.49, bx1=W*0.965, by0=40, bh=210, bw=(bx1-bx0)/4*0.6, gap=(bx1-bx0)/4;
@@ -568,7 +591,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 모델을 하나씩 추가해 비교', true);
-      E.big('사례: 지원서 심사 예측', '지금까지 배운 선형 분류기 넷(LDA·로지스틱·라쏘형 벌점·최근접 축소 중심)을 같은 70건의 지원서에 <b>5겹 교차검증(폴드마다 처음부터 재학습)</b>으로 공정하게 비교합니다. LDA와 로지스틱은 예산·실적 2개 특징만 쓰고, 라쏘와 NSC는 잡음 6개를 포함한 '+P23+'개 특징 전체에서 스스로 신호를 골라냅니다. 정확도만 보면 네 모델이 얼추 비슷해 보이지만, 22장에서 배운 <b>카파</b>로 우연 일치를 걷어내고 보면 라쏘형 벌점 모델(κ='+CASE23.Lasso.kappa.toFixed(3)+')이 가장 뚜렷한 신호를 잡아냅니다 — 흥미롭게도 전체 데이터에 적합한 AUC만 보면 LDA·로지스틱이 근소하게 앞서는데, 이는 그 AUC가 held-out 검증이 아닌 전체 적합 기준이기 때문입니다. <b>모델 선택은 교차검증으로 낸 정직한 지표를 기준으로 삼아야 한다</b>는 15장·22장의 원칙이 여기서도 그대로 확인됩니다.'); }
+      E.big('사례: 지원서 심사 예측', 'LDA·로지스틱·라쏘형 벌점·최근접 축소 중심 네 모델을 같은 70건의 지원서에 <b>5겹 교차검증(폴드마다 처음부터 재학습)</b>으로 비교합니다. 이 점수는 학습에 쓰지 않은 지원서로 잰 것이라, 같은 이름의 LDA·로지스틱이라도 23.1~23.2의 훈련 점수보다 낮게 나옵니다(로지스틱은 훈련 '+LR23_ACC.toFixed(3)+' → 교차검증 '+CASE23.LR.acc.toFixed(3)+'). 조건이 공평하지 않다는 점도 짚어 둡니다. LDA와 로지스틱은 정답 신호인 예산·실적 2개만 받는 유리한 조건이고, 라쏘와 NSC는 잡음 6개를 포함한 '+P23+'개 전체를 받습니다. 또 라쏘 λ=0.08과 NSC Δ=0.2는 23.3·23.4 슬라이더에서 같은 5겹 교차검증 정확도가 가장 높은 값을 보고 골랐으니, 같은 폴드로 다시 잰 이 점수는 실제보다 낙관적입니다. 카파로 우연 일치를 걷어내고 봐도 1위 라쏘형 벌점(κ='+CASE23.Lasso.kappa.toFixed(3)+')과 2위의 차이는 70건에서 두세 건 수준이라, 20장의 「구간이 겹치면 단정하지 않는다」를 여기에도 적용해야 합니다. 이 장의 결론은 「라쏘가 이겼다」가 아니라 「변수가 많고 신호가 불확실한 상황에서는 변수를 줄이는 모델과 벌점 없는 모델의 차이가 크게 날 수 있다」입니다.'); }
   }
 
   ];

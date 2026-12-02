@@ -199,7 +199,7 @@
 
   // ══════════ 21.3 변수 중요도(트리 분할 이득 누적) + 부분의존(진짜 PD, 전 표본 평균) ══════════
   var IMPORT21=(function(){
-    var full=buildTree21(ALLIDX21,3,5,0);
+    var full=buildTree21(ALLIDX21,TREE_MINLEAF21,TREE_MAXDEPTH21,0);
     var gains=sumGainByFeat21(full);
     var total=gains.reduce(function(a,b){return a+b;},0);
     return FNAME21.map(function(nm,fi){ return {name:nm, fi:fi, gain:gains[fi], pct:+(100*gains[fi]/total).toFixed(1)}; }).sort(function(a,b){return b.gain-a.gain;});
@@ -227,18 +227,26 @@
   var AGE_MIN21=Math.min.apply(null,AGE21), AGE_MAX21=Math.max.apply(null,AGE21);
 
   // ══════════ 21.4 배합 최적화: 격자 탐색(제약을 슬라이더로 조정) ══════════
+  // 최적화는 훈련 자료가 실제로 관측한 범위 안의 배합만 후보로 삼는다(시멘트·슬래그·물·물-시멘트비·골재 몫 각각).
+  function rngOf21(a){ return [Math.min.apply(null,a), Math.max.apply(null,a)]; }
+  var RNG21={c:rngOf21(C21), s:rngOf21(S21), w:rngOf21(W21), wc:rngOf21(WC21), agg:rngOf21(AGG21), age:rngOf21(AGE21)};
+  function inRng21(v,r){ return v>=r[0]-1e-9 && v<=r[1]+1e-9; }
   function optimizeAt21(cMax, ageFixed){
-    var best=null;
+    var best=null, cand=[];
     for(var c=0.16; c<=cMax+1e-9; c+=0.02){
       for(var s=0; s<=0.20+1e-9; s+=0.02){
         for(var w=0.10; w<=0.26+1e-9; w+=0.02){
-          if(c+s+w>0.85) continue;
+          if(!inRng21(c,RNG21.c)||!inRng21(s,RNG21.s)||!inRng21(w,RNG21.w)||!inRng21(w/c,RNG21.wc)||!inRng21(1-c-s-w,RNG21.agg)) continue;
           var row=[c,s,w,ageFixed];
           var pred=predRowByKey21(OPT_MODEL21,row);
+          cand.push({c:+c.toFixed(2), s:+s.toFixed(2), w:+w.toFixed(2), pred:pred});
           if(best===null||pred>best.pred) best={c:+c.toFixed(2), s:+s.toFixed(2), w:+w.toFixed(2), age:ageFixed, pred:pred};
         }
       }
     }
+    // 같은 시멘트·슬래그에서 물만 바꿨을 때 예측이 얼마나 달라지는가(물에 대한 모델의 반응)
+    var ps=cand.filter(function(o){ return Math.abs(o.c-best.c)<1e-6 && Math.abs(o.s-best.s)<1e-6; }).map(function(o){return o.pred;});
+    best.nW=ps.length; best.wSpan=Math.max.apply(null,ps)-Math.min.apply(null,ps);
     return best;
   }
   var AGE_STD21=28;
@@ -251,23 +259,23 @@
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'mix[["c","slag","water","aggregate"]].sum(axis=1)', hl:'.sum(axis=1)'},
-        {t:'# 항상 1.0 — 배합비는 서로 독립일 수 없다', dim:true},
+        {t:'agg = 1 - mix[["c","slag","water"]].sum(axis=1)', hl:'agg ='},
+        {t:'# 골재를 나머지로 정의 → 네 비율의 합은 정의상 1.0', dim:true},
         {t:'df["wc_ratio"] = df.water / df.cement', hl:'wc_ratio'},
         {t:'df.corr()["strength"]', hl:'.corr('}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'mix_data.py', s.step===0?0:(s.step===2?3:2));
       var ry=codeBot+22;
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
-      var caps=['배합 50건: 시멘트·슬래그·물 비율 + 골재(나머지) = 항상 1.0',
+      var caps=['배합 50건: 골재 비율은 나머지(1−시멘트−슬래그−물)로 정의합니다',
                 '재령(양생 일수)이 길수록 강도가 오르지만 뒤로 갈수록 둔해집니다(로그형)',
                 '네 변수 모두 강도와 실측 상관계수를 가집니다'];
       ctx.fillText(caps[s.step], W*0.04, ry);
       ctx.font='12px ui-monospace,Menlo,monospace';
       if(s.step===0){
-        ctx.fillStyle=GLD; ctx.fillText('c+s+w+골재 평균 = '+SUMSTAT21.sumCheck+' (골재 비율 '+SUMSTAT21.aggMin+'~'+SUMSTAT21.aggMax+')', W*0.04, ry+22);
+        ctx.fillStyle=GLD; ctx.fillText('네 비율의 합 = '+SUMSTAT21.sumCheck+' (정의상) · 골재 '+SUMSTAT21.aggMin+'~'+SUMSTAT21.aggMax, W*0.04, ry+22);
         ctx.fillStyle=DIM; ctx.font='11px sans-serif';
-        ctx.fillText('→ 시멘트를 늘리면 슬래그·물·골재 중 누군가는 줄어야 합니다', W*0.04, ry+41);
+        ctx.fillText('→ 시멘트를 늘리면 슬래그·물·골재 중 누군가는 줄어야 합니다(합이 1로 묶임)', W*0.04, ry+41);
       } else if(s.step===2){
         [['시멘트비율 c',CORR21.c,BLU],['물-시멘트비 wc',CORR21.wc,RED],['슬래그비율 s',CORR21.s,GRN],['ln(1+재령)',CORR21.age,GLD]].forEach(function(r,ri){
           ctx.fillStyle=r[2]; ctx.fillText(r[0]+' 상관 = '+r[1], W*0.04, ry+22+ri*19);
@@ -283,15 +291,14 @@
       ctx.font='11.5px sans-serif'; ctx.textAlign='left'; ctx.fillStyle=TXT;
       ctx.fillText('재령(양생 일수) vs 압축강도 — 50건 실측', px0, 18);
       AGE21.forEach(function(av,idx){ ctx.fillStyle=GLD; ctx.globalAlpha=0.75; ctx.beginPath(); ctx.arc(PXa(av),PYs(STR21[idx]),3,0,7); ctx.fill(); ctx.globalAlpha=1; });
-      var ageGrid=[]; for(var ag=3; ag<=120; ag+=3) ageGrid.push(ag);
+      var ageUq=uniqSorted(AGE21), ageMeans=ageUq.map(function(a){ var v=[]; AGE21.forEach(function(x,ii){ if(x===a) v.push(STR21[ii]); }); return mean(v); });
       ctx.strokeStyle=DIM; ctx.lineWidth=1.6; ctx.setLineDash([2,3]); ctx.beginPath();
-      var a0=mean(C21), s0=mean(S21), w0=mean(W21);
-      ageGrid.forEach(function(av,gi){ var pr=10+55*a0-25*(w0/a0)+60*s0-200*s0*s0+8.5*Math.log(1+av); var xp=PXa(av),yp=PYs(pr); if(gi===0) ctx.moveTo(xp,yp); else ctx.lineTo(xp,yp); });
+      ageUq.forEach(function(av,gi){ var xp=PXa(av),yp=PYs(ageMeans[gi]); if(gi===0) ctx.moveTo(xp,yp); else ctx.lineTo(xp,yp); });
       ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.fillText('점선: 평균 배합에서 재령만 바꾼 이론곡선(로그형 체감)', px0, pBot+22);
+      ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.fillText('점선: 재령이 같은 배합끼리 낸 평균 강도(실측)', px0, pBot+22);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (배합비 제약 → 재령 효과 → 상관계수)', true);
-      E.big('문제와 데이터', '10~19장까지는 특징 몇 개로 하나의 목표값을 예측했다면, 이번 사례 연구는 <b>배합비 자체가 서로 독립일 수 없다</b>는 특수한 제약을 가진 문제입니다. 시멘트·슬래그·물 비율에 골재(나머지) 비율을 더하면 50건 모두에서 실제로 1.0이 됩니다 — 시멘트를 늘리려면 다른 재료의 비율을 줄여야만 합니다. 재령(양생 일수)은 3일에서 120일까지 실측했는데, 압축강도는 재령이 늘수록 오르지만 뒤로 갈수록 상승 폭이 줄어드는 로그형 체감을 보입니다. 물-시멘트비(wc, 물÷시멘트)는 강도와 상관계수 '+CORR21.wc+'로 뚜렷한 음의 관계를 보여, 「물을 시멘트 대비 적게 쓸수록 강해진다」는 현장의 경험칙이 이 데이터에도 그대로 나타납니다.'); }
+      E.big('문제와 데이터', '10~19장까지는 특징 몇 개로 하나의 목표값을 예측했다면, 이번 사례 연구는 <b>배합비 자체가 서로 독립일 수 없다</b>는 특수한 제약을 가진 문제입니다. 배합 50건마다 시멘트·슬래그·물의 비율을 적고, 골재(자갈·모래)는 나머지(1−시멘트−슬래그−물)로 정의했으므로 네 비율의 합은 정의상 1.0입니다 — 시멘트를 늘리려면 다른 재료의 비율을 줄여야만 합니다. 재령(양생 일수)은 3일에서 120일까지이고, 재령이 같은 배합끼리 낸 평균 강도(점선)는 재령이 늘수록 오르되 뒤로 갈수록 오름폭이 줄어드는 모양입니다. 물-시멘트비(wc, 물÷시멘트)와 강도의 상관계수는 '+CORR21.wc+'로, 방향은 「물을 시멘트 대비 적게 쓸수록 강하다」는 현장 경험칙과 같지만 크기는 크지 않습니다 — 강도에는 재령 같은 더 큰 요인이 함께 섞여 있기 때문입니다.'); }
   },
 
   // ══════════ 2. 모델 후보 비교 ══════════
@@ -300,11 +307,12 @@
     tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'X = df[["cement","slag","water","age"]]', hl:'"age"'},
-        {t:'models = [LinearRegression(),', hl:'LinearRegression'},
-        {t:'          DecisionTreeRegressor(max_depth=4),', hl:'DecisionTreeRegressor'},
-        {t:'          BaggingRegressor(n_estimators=12)]', hl:'BaggingRegressor'},
-        {t:'cross_val_score(m, X, y, cv=5, scoring=\'neg_rmse\')', hl:'cross_val_score'}
+        {t:'X_lin  = [cement, water/cement, slag, age]', hl:'water/cement'},
+        {t:'X_tree = [cement, slag, water, age]', hl:'X_tree'},
+        {t:'tree = DecisionTreeRegressor(max_depth=4,', hl:'DecisionTreeRegressor'},
+        {t:'                 min_samples_leaf=4)', dim:true},
+        {t:'bag  = BaggingRegressor(tree, n_estimators=12)', hl:'BaggingRegressor'},
+        {t:'cross_val_score(m, X, y, cv=5)   # RMSE로 채점', hl:'cross_val_score'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'compare_models.py', null);
       var ry=codeBot+22;
@@ -314,8 +322,8 @@
       ctx.fillStyle=colorOf21(BEST21); ctx.fillText('1위 '+labelOf21(BEST21)+'  CV RMSE='+CV21[BEST21].mean.toFixed(2)+' ± '+CV21[BEST21].se.toFixed(2), W*0.04, ry+22);
       if(s.step===1){
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
-        ctx.fillText('배합비가 서로 얽혀 있어도(§21.1) wc비를 특징에', W*0.04, ry+46);
-        ctx.fillText('넣은 선형회귀도 꽤 선전합니다', W*0.04, ry+64);
+        ctx.fillText('배합비가 서로 얽혀 있어도(21.1) 물÷시멘트를 특징에', W*0.04, ry+46);
+        ctx.fillText('넣은 선형회귀가 1위입니다(± 는 표준오차)', W*0.04, ry+64);
       }
 
       var px0=W*0.47, px1=W*0.965, top=44, rowH=64, n=ORDER21.length;
@@ -335,7 +343,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (평균 비교 → 폴드별 분포)', true);
-      E.big('모델 후보 비교', '선형회귀(물-시멘트비 같은 공학적 특징을 포함)·회귀나무·배깅앙상블 세 후보를 같은 5-겹 교차검증으로 겨룹니다. 실측 결과 1위는 <b>'+labelOf21(BEST21)+'</b>(CV RMSE='+CV21[BEST21].mean.toFixed(2)+' MPa)입니다. 시멘트·슬래그·물 비율이 서로 얽혀 있는(21.1) 데이터라도, 물-시멘트비 같은 도메인 지식을 특징으로 미리 넣어 주면 단순한 선형회귀도 경쟁력을 가질 수 있습니다 — 반대로 원본 비율만 그대로 넣은 트리 계열은 그런 도메인 지식 없이도 비슷한 성능에 도달합니다. 다음 장면(21.3)에서는 이 모델이 <b>무엇을 근거로</b> 예측하는지 들여다봅니다.'); }
+      E.big('모델 후보 비교', '선형회귀(물-시멘트비 같은 공학적 특징을 포함)·회귀나무·배깅앙상블 세 후보를 같은 5-겹 교차검증으로 겨룹니다. 실측 결과 1위는 <b>'+labelOf21(BEST21)+'</b>(CV RMSE='+CV21[BEST21].mean.toFixed(2)+' MPa)입니다. 시멘트·슬래그·물 비율이 서로 얽혀 있는(21.1) 데이터라도, 물-시멘트비 같은 도메인 지식을 특징으로 미리 넣어 주면 단순한 선형회귀도 경쟁력을 가질 수 있습니다 — 반대로 원본 비율만 받은 회귀나무는 RMSE '+CV21.tree.mean.toFixed(2)+' MPa로 선형회귀보다 크게 뒤처지고, 나무 '+BAG_B21+'그루를 평균한 배깅앙상블('+CV21.bag.mean.toFixed(2)+' MPa)이 그 간격을 상당히 좁힙니다. ± 는 5개 폴드 RMSE의 표준오차입니다. 다음 장면(21.3)에서는 이 모델이 <b>무엇을 근거로</b> 예측하는지 들여다봅니다.'); }
   },
 
   // ══════════ 3. 무엇이 강도를 좌우하는가 ══════════
@@ -385,7 +393,10 @@
       ctx.fillText((s.view===0?'wc 최소→최대 예측 변화 = ':'재령 최소→최대 예측 변화 = ')+(curve[curve.length-1]-curve[0]).toFixed(2)+' MPa', px0, pBot+42);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 물-시멘트비 ↔ 재령 부분의존 곡선을 바꿔 보세요', true);
-      E.big('무엇이 강도를 좌우하는가', '회귀나무의 분할이 각 변수에서 얻은 SSE 감소량을 전부 더해 100%로 정규화하면, <b>'+IMPORT21[0].name+'</b>가 '+IMPORT21[0].pct+'%로 압도적이고 <b>물비율(원 특징)은 '+IMPORT21[3].pct+'%로 거의 무시됩니다</b> — 나무는 물을 시멘트와 <i>비율로</i> 엮어 보지 못하고 각각 따로 쪼갤 뿐이라, 물-시멘트비라는 관계 자체를 스스로 찾아내지 못하기 때문입니다. 그래서 물-시멘트비의 부분의존 곡선은 그 비율을 직접 학습한 선형회귀 기준으로, 재령의 부분의존 곡선은 비선형을 잡아내는 배깅앙상블 기준으로 각각 확인합니다. 물-시멘트비를 최솟값에서 최댓값까지 쓸어보면 선형회귀의 예측 압축강도가 뚜렷이 낮아져, 「물을 시멘트 대비 덜 쓸수록 강해진다」는 현장 경험칙이 모델 안에도 학습돼 있음을 확인할 수 있습니다. 재령 곡선은 초반엔 가파르게, 뒤로 갈수록 완만하게 오르는 로그형 체감을 보여 21.1에서 본 이론곡선과 같은 모양입니다 — <b>같은 데이터라도 어떤 질문(비율의 효과? 시간의 효과?)이냐에 따라 어느 모델로 물어야 답이 보이는지가 달라집니다.</b>'); }
+      var imW=IMPORT21.filter(function(m){return m.fi===2;})[0];
+      var agePts=[3,14,28,56,120], pdA=pdCurveAge21('bag',agePts);
+      var perDay=[]; for(var ap=1; ap<agePts.length; ap++) perDay.push(((pdA[ap]-pdA[ap-1])/(agePts[ap]-agePts[ap-1])).toFixed(2));
+      E.big('무엇이 강도를 좌우하는가', '21.2와 같은 설정(깊이 4·최소 잎 4)으로 전체 50건에 키운 회귀나무에서, 분할이 각 변수로 줄인 제곱오차 합(SSE)을 모두 더해 100%로 나누면 <b>'+IMPORT21[0].name+'</b>가 '+IMPORT21[0].pct+'%로 압도적이고 <b>물비율(원 특징)은 '+imW.pct+'%로 거의 무시됩니다</b> — 나무는 물을 시멘트와 <i>비율로</i> 엮어 보지 못하고 각각 따로 쪼갤 뿐이라 물-시멘트비라는 관계를 스스로 찾지 못하기 때문입니다. 부분의존 곡선은 한 변수만 격자로 바꾸고 나머지는 50건 각각의 실제 값을 둔 채 예측을 평균 낸 것입니다. 물-시멘트비 곡선은 선형회귀 기준입니다(wc를 바꿀 때 물은 시멘트×wc로 함께 바꾸고, 슬래그·재령은 그대로 둡니다). 선형회귀의 곡선은 구조상 직선이라 모양이 아니라 기울기의 부호와 크기만 읽을 수 있고, 그 부호가 음이라는 것은 자료에서 학습된 결과입니다. 재령 곡선은 배깅앙상블 기준이며, 하루당 오름폭(MPa/일)이 3~14일 '+perDay[0]+', 14~28일 '+perDay[1]+', 28~56일 '+perDay[2]+', 56~120일 '+perDay[3]+'로 뒤로 갈수록 대체로 줄지만, 재령 값이 일곱 가지뿐이라 계단 모양이 섞여 매끈하게 줄지는 않습니다. <b>같은 자료라도 어떤 질문(비율의 효과? 시간의 효과?)이냐에 따라 어느 모델로 물어야 답이 보이는지가 달라집니다.</b>'); }
   },
 
   // ══════════ 4. 배합 최적화 ══════════
@@ -400,7 +411,7 @@
         {t:'for c in arange(0.16, cMax, 0.02):', dim:true},
         {t:'  for s in arange(0, 0.20, 0.02):', dim:true},
         {t:'    for w in arange(0.10, 0.26, 0.02):', dim:true},
-        {t:'      if c+s+w <= 0.85:   # 골재 몫 확보', hl:'<= 0.85'},
+        {t:'      if in_range(c, s, w):  # 관측 범위 안만', hl:'in_range'},
         {t:'        pred = model.predict([[c,s,w,28]])', hl:'.predict('}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'optimize_mix.py', 4);
@@ -411,6 +422,7 @@
       var agg=1-opt.c-opt.s-opt.w;
       ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
       ctx.fillText('골재 몫 = '+agg.toFixed(2)+'  물-시멘트비 = '+(opt.w/opt.c).toFixed(2), W*0.04, ry+44);
+      ctx.fillText('같은 c·s에서 물만 바꾼 후보 '+opt.nW+'개의 예측 차 = '+opt.wSpan.toFixed(2)+' MPa', W*0.04, ry+88);
       ctx.font='13px ui-monospace,Menlo,monospace'; ctx.fillStyle=ROSE;
       ctx.fillText('예측 압축강도 = '+opt.pred.toFixed(2)+' MPa', W*0.04, ry+68);
 
@@ -433,7 +445,7 @@
       ctx.fillText('상한이 낮을수록(왼쪽) 시멘트를 아낀 배합만 허용 — 강도는 대체로 낮아집니다', px0, pBot+41);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 시멘트 비용 상한을 바꿔 최적 배합이 다시 계산되는 것을 보세요', true);
-      E.big('배합 최적화', '지금까지 만든 모델을 <b>목적함수</b>로 삼아, 「이 조건에서 압축강도를 최대로 만드는 배합이 무엇인가」를 거꾸로 찾습니다. 시멘트·슬래그·물 비율을 0.02 간격 격자로 촘촘히 훑되, 세 비율의 합이 0.85를 넘지 않도록(골재 몫을 최소 0.15 남기도록) 제약을 걸고, 재령은 표준 양생 기준인 28일로 고정합니다. 시멘트 비율 상한(비용·재료 제약의 대리 지표) 슬라이더를 '+s.cMax.toFixed(2)+'로 두면 최적 배합은 <b>c='+opt.c.toFixed(2)+', s='+opt.s.toFixed(2)+', w='+opt.w.toFixed(2)+'</b>(예측 강도 '+opt.pred.toFixed(1)+' MPa)로 실제로 재계산됩니다. 상한을 낮추면(비용을 더 아끼면) 격자 탐색이 매번 다시 돌아 최적 배합과 예측강도가 함께 낮아지는 것을 확인할 수 있습니다 — 「좋은 배합」은 강도만이 아니라 주어진 제약 안에서 최선을 찾는 문제입니다.'); }
+      E.big('배합 최적화', '지금까지 만든 모델을 <b>목적함수</b>로 삼아, 「이 조건에서 압축강도를 최대로 만드는 배합이 무엇인가」를 거꾸로 찾습니다. 시멘트·슬래그·물 비율을 0.02 간격 격자로 훑되, 훈련 자료가 실제로 관측한 범위(시멘트·슬래그·물 각각, 물-시멘트비 '+RNG21.wc[0].toFixed(2)+'~'+RNG21.wc[1].toFixed(2)+', 골재 몫 '+RNG21.agg[0].toFixed(2)+' 이상) 안의 배합만 후보로 인정하고, 재령은 표준 양생 기준인 28일로 고정합니다. 시멘트 비율 상한(비용·재료 제약의 대리 지표) 슬라이더를 '+s.cMax.toFixed(2)+'로 두면 최적 배합은 <b>c='+opt.c.toFixed(2)+', s='+opt.s.toFixed(2)+', w='+opt.w.toFixed(2)+'</b>(예측 강도 '+opt.pred.toFixed(1)+' MPa)로 실제로 재계산됩니다. 다만 물 비율은 「발견된 최적」이라 하기 어렵습니다 — 같은 c·s에서 물만 바꾼 후보 '+opt.nW+'개의 예측이 겨우 '+opt.wSpan.toFixed(2)+' MPa 안에서만 달라서(교차검증 RMSE '+CV21.bag.mean.toFixed(2)+' MPa에 비하면 무시할 크기), 모델이 물에 거의 반응하지 않기 때문입니다. 물의 효과는 21.3의 선형회귀 곡선처럼 물-시멘트비로 봐야 보입니다. 상한을 낮추면(비용을 더 아끼면) 최적 배합과 예측강도가 함께 낮아지는 것을 확인할 수 있습니다 — 「좋은 배합」은 강도만이 아니라 주어진 제약 안에서 최선을 찾는 문제입니다.'); }
   },
 
   // ══════════ 5. 결과를 현장으로 ══════════
@@ -445,10 +457,12 @@
       var row=[opt.c,opt.s,opt.w,opt.age];
       var spread=bagSpreadAtRow21(FULL21.bag,row);
       var inRange=function(v,arr){ return v>=Math.min.apply(null,arr) && v<=Math.max.apply(null,arr); };
+      var optWC=opt.w/opt.c;
       var checks=[
         {name:'시멘트비율 c', ok:inRange(opt.c,C21), v:opt.c},
         {name:'슬래그비율 s', ok:inRange(opt.s,S21), v:opt.s},
         {name:'물비율 w', ok:inRange(opt.w,W21), v:opt.w},
+        {name:'물-시멘트비 wc', ok:inRange(optWC,WC21), v:optWC},
         {name:'재령 age', ok:inRange(opt.age,AGE21), v:opt.age}
       ];
       var allIn=checks.every(function(c){return c.ok;});
@@ -464,18 +478,20 @@
       if(s.step>=0){ ctx.fillStyle=ROSE; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.fillText('예측 압축강도 = '+opt.pred.toFixed(2)+' MPa', W*0.04, ry+22); }
       if(s.step>=1){
         ctx.fillStyle=GLD; ctx.font='12.5px ui-monospace,Menlo,monospace';
-        ctx.fillText('나무 '+BAG_B21+'그루 예측 표준편차 = ±'+spread.sd.toFixed(2)+' MPa', W*0.04, ry+46);
-        ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.fillText('(앙상블 나무마다 예측이 다른 정도 = 이 배합의 불확실성)', W*0.04, ry+65);
+        ctx.fillText('나무 '+BAG_B21+'그루 예측의 표준편차 = ±'+spread.sd.toFixed(2)+' MPa', W*0.04, ry+46);
+        ctx.fillStyle=DIM; ctx.font='11px sans-serif';
+        ctx.fillText('(그루마다 예측이 흩어진 정도. 평균의 표준오차는 ±'+(spread.sd/Math.sqrt(BAG_B21)).toFixed(2)+')', W*0.04, ry+65);
+        ctx.fillText('새 배합 예측의 평균 오차(21.2 교차검증 RMSE) = '+CV21.bag.mean.toFixed(2)+' MPa', W*0.04, ry+82);
       }
       if(s.step>=2){
         ctx.fillStyle=allIn?GRN:RED; ctx.font='600 12px sans-serif';
-        ctx.fillText(allIn?'네 변수 모두 훈련 범위 안 — 외삽 위험 낮음':'훈련 범위를 벗어난 변수 있음 — 외삽 주의', W*0.04, ry+88);
+        ctx.fillText(allIn?'다섯 값 모두 훈련 범위 안 — 값 하나씩은 외삽 아님':'훈련 범위를 벗어난 값 있음 — 외삽 주의', W*0.04, ry+106);
       }
 
-      var px0=W*0.47, px1=W*0.965, top=44, rowH=38;
+      var px0=W*0.47, px1=W*0.965, top=44, rowH=34;
       ctx.font='11.5px sans-serif'; ctx.textAlign='left'; ctx.fillStyle=TXT;
       ctx.fillText('배합 변수별 훈련 데이터 범위 vs 최적 배합 값', px0, 18);
-      var ranges=[['c',C21,opt.c],['s',S21,opt.s],['w',W21,opt.w],['age',AGE21,opt.age]];
+      var ranges=[['c',C21,opt.c],['s',S21,opt.s],['w',W21,opt.w],['wc',WC21,optWC],['age',AGE21,opt.age]];
       ranges.forEach(function(r,ri){
         var nm=r[0], arr=r[1], v=r[2];
         var mn=Math.min.apply(null,arr), mx=Math.max.apply(null,arr);
@@ -494,7 +510,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (예측값 → 불확실성 → 외삽 위험 점검)', true);
-      E.big('결과를 현장으로', '21.4에서 찾은 최적 배합(c='+opt.c.toFixed(2)+', s='+opt.s.toFixed(2)+', w='+opt.w.toFixed(2)+', 재령 '+opt.age+'일)의 예측 압축강도는 <b>'+opt.pred.toFixed(1)+' MPa</b>입니다. 하지만 예측값 하나만 현장에 넘기면 위험합니다 — 배깅앙상블의 나무 '+BAG_B21+'그루가 이 배합에 대해 내놓은 예측들의 표준편차(±'+spread.sd.toFixed(2)+' MPa)를 <b>불확실성</b>으로 함께 보고해야 합니다. 마지막으로 이 배합의 네 변수가 훈련 데이터가 실제로 관측한 범위 안에 있는지 점검하면, '+(allIn?'모두 범위 안에 있어 외삽 위험이 낮습니다':'일부 변수가 범위를 벗어나 있어 외삽 위험을 주의해야 합니다')+' — 모델이 한 번도 보지 못한 조합에 대한 예측은 아무리 정교한 모델이라도 신뢰도가 떨어집니다. 여기까지가 회귀 모델로 예측하고 최적화하는 여정입니다 — 다음 파트부터는 목표값이 숫자가 아니라 <b>범주(합격/불합격, 클래스)</b>인 분류 모델로 넘어갑니다.'); }
+      E.big('결과를 현장으로', '21.4에서 찾은 최적 배합(c='+opt.c.toFixed(2)+', s='+opt.s.toFixed(2)+', w='+opt.w.toFixed(2)+', 재령 '+opt.age+'일)의 예측 압축강도는 <b>'+opt.pred.toFixed(1)+' MPa</b>입니다. 하지만 예측값 하나만 현장에 넘기면 위험합니다. 배깅앙상블 나무 '+BAG_B21+'그루가 이 배합에 내놓은 예측의 표준편차는 ±'+spread.sd.toFixed(2)+' MPa인데, 이것은 그루마다 예측이 흩어진 정도이지 현장에서 기대할 오차가 아닙니다. 그루 '+BAG_B21+'개의 평균(예측값)의 표준오차는 ±'+(spread.sd/Math.sqrt(BAG_B21)).toFixed(2)+' MPa로 더 작고, 새 배합 하나를 예측했을 때 평균적으로 얼마나 틀리는가는 21.2의 교차검증 RMSE '+CV21.bag.mean.toFixed(2)+' MPa가 알려 줍니다 — 현장에는 점 예측과 함께 이 오차 크기를 보고하세요. 마지막으로 이 배합의 값들(시멘트·슬래그·물·물-시멘트비·재령)이 훈련 자료의 관측 범위 안에 있는지 점검하면 '+(allIn?'하나씩은 모두 범위 안에 있습니다':'일부가 범위를 벗어나 있어 외삽을 주의해야 합니다')+'. 범위 안이라는 것이 이 값들의 <i>조합</i>까지 자료가 뒷받침한다는 뜻은 아니니, 모델이 한 번도 보지 못한 조합의 예측은 신뢰도가 떨어집니다. 여기까지가 회귀 모델로 예측하고 최적화하는 여정입니다 — 다음 파트부터는 목표값이 숫자가 아니라 <b>범주(합격/불합격, 클래스)</b>인 분류 모델로 넘어갑니다.'); }
   }
 
   ];

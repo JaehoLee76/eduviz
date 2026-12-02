@@ -156,7 +156,15 @@
   }
   function nn24Acc(m,idxs){ var c=0; idxs.forEach(function(i){ if((nn24Score(m,X1_24[i],X2_24[i])>0?1:0)===Y24[i]) c++; }); return c/idxs.length; }
   var NN_HS=[1,2,3,4,6,8,12,16,20,24];
-  var NN_CURVE=NN_HS.map(function(H){ var m=trainNN24(TR24,H,400,0.6,7000+H); return {H:H,train:nn24Acc(m,TR24),test:nn24Acc(m,TE24)}; });
+  // 같은 은닉 노드 수 H를 초기값만 바꿔 5번 학습한 결과(훈련·검증 정확도의 평균과 검증 범위)
+  var NN_SEEDS=5;
+  function nnStats24(H){
+    var tr=[], te=[], sd, m;
+    for(sd=0; sd<NN_SEEDS; sd++){ m=trainNN24(TR24,H,400,0.6,7000+H+100*sd); tr.push(nn24Acc(m,TR24)); te.push(nn24Acc(m,TE24)); }
+    return {H:H, train:mean(tr), test:mean(te), teMin:Math.min.apply(null,te), teMax:Math.max.apply(null,te)};
+  }
+  var NN_CURVE_CACHE=null;
+  function nnCurve24(){ if(!NN_CURVE_CACHE) NN_CURVE_CACHE=NN_HS.map(nnStats24); return NN_CURVE_CACHE; }
 
   // ── 나이브 베이즈(대각 가우스) ──────────────────────
   function stdIdx(idx,a,m){ var s=0; idx.forEach(function(i){ var d=a[i]-m; s+=d*d; }); return Math.sqrt(s/(idx.length-1)); }
@@ -232,7 +240,7 @@
     };
   })();
   var BEST24=(function(){ var best='QDA', bk=CASE24.QDA.kappa; ['SVM','NN','NB'].forEach(function(k){ if(CASE24[k].kappa>bk){ bk=CASE24[k].kappa; best=k; } }); return best; })();
-  var BEST24_NAME={QDA:'QDA',SVM:'커널 SVM',NN:'신경망',NB:'나이브 베이즈'};
+  var BEST24_NAME={QDA:'QDA',SVM:'RBF 커널 모델',NN:'신경망',NB:'나이브 베이즈'};
 
   // ── 공용: 산점도 축 그리기 ──────────────────────
   function drawScatterFrame(ctx,px0,px1,pTop,pBot,x1max,x2max){
@@ -266,11 +274,11 @@
       ctx.fillText(caps[s.step], W*0.04, codeBot+20);
       ctx.font='12.5px ui-monospace,Menlo,monospace';
       if(s.step===2){
-        ctx.fillStyle=RED; ctx.fillText('선형 로지스틱 정확도 = '+LR24_ACC.toFixed(3), W*0.04, codeBot+46);
+        ctx.fillStyle=RED; ctx.fillText('선형 로지스틱 훈련 정확도 = '+LR24_ACC.toFixed(3), W*0.04, codeBot+46);
         ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
         ctx.fillText('다수 클래스만 찍는 정확도 = '+MAJ24_ACC.toFixed(3)+' (직선 분류기가 이보다도 낮습니다)', W*0.04, codeBot+66);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT;
-        ctx.fillText('원형 구조에서는 「어느 쪽으로 직선을 그어도」 정확도가 무작위 수준에 머뭅니다', W*0.04, codeBot+90);
+        ctx.fillText('(90건 전체로 학습하고 같은 90건으로 채점한 훈련 점수입니다)', W*0.04, codeBot+90);
       }
 
       var px0=W*0.49, px1=W*0.965, pTop=28, pBot=210;
@@ -299,7 +307,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (산점도 → 직선 시도 → 정확도 확인)', true);
-      E.big('직선으로 못 가르는 경계', '23장까지 배운 LDA·로지스틱·라쏘·NSC는 모두 곧은 직선(또는 평면)으로 두 집단을 가릅니다. 하지만 지원 90건이 심사지표1·2 위에서 통과(안쪽)·반려(바깥 고리)로 <b>원형</b>으로 뒤엉켜 있다면 어떤 직선도 이 둘을 가르지 못합니다 — 실제로 로지스틱 회귀를 적합해 정확도를 재면 '+LR24_ACC.toFixed(3)+'로, 다수 클래스만 찍는 정확도 '+MAJ24_ACC.toFixed(3)+'보다도 낮습니다. 데이터의 진짜 경계가 곡선이나 원이라면, 직선 하나로는 그 모양을 표현할 수조차 없습니다 — 이번 장은 이런 <b>비선형 경계</b>를 실제로 찾아내는 방법들을 다룹니다.'); }
+      E.big('직선으로 못 가르는 경계', '23장까지 배운 LDA·로지스틱·라쏘·NSC는 모두 곧은 직선(또는 평면)으로 두 집단을 가릅니다. 하지만 지원 90건이 심사지표1·2 위에서 통과(안쪽)·반려(바깥 고리)로 <b>원형</b>으로 뒤엉켜 있다면 어떤 직선도 이 둘을 가르지 못합니다. 90건 전체로 로지스틱 회귀를 학습해 같은 90건으로 채점한 훈련 정확도는 '+LR24_ACC.toFixed(3)+'로, 다수 클래스만 찍는 정확도 '+MAJ24_ACC.toFixed(3)+'보다도 낮습니다. 로지스틱 회귀는 정확도가 아니라 확률 손실(로그손실)을 줄이도록 학습하기 때문에, 직선이 구조와 맞지 않으면 손실은 줄어도 판정은 한쪽으로 쏠린 찍기보다 못할 수 있습니다. 데이터의 진짜 경계가 곡선이나 원이라면 직선 하나로는 그 모양을 표현할 수 없으니, 이 장은 이런 <b>비선형 경계</b>를 찾는 방법들을 다룹니다.'); }
   },
 
   // ══════════ 2. 이차판별분석(QDA)과 정규화 판별(RDA) ══════════
@@ -311,21 +319,21 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'from sklearn.discriminant_analysis import (', dim:true},
-        {t:'    QuadraticDiscriminantAnalysis)', hl:'QuadraticDiscriminantAnalysis'},
-        {t:'qda = QuadraticDiscriminantAnalysis(', hl:'QuadraticDiscriminantAnalysis'},
-        {t:'    reg_param=lam)   # 정규화 판별(RDA)', hl:'reg_param'}
+        {t:'Sp = ((n0-1)*S0 + (n1-1)*S1) / (n0+n1-2)', hl:'Sp ='},
+        {t:'Sk = lam*Sp + (1-lam)*Sk   # k=0,1 각 클래스', hl:'lam*Sp'},
+        {t:'d = x - mu_k; maha = d @ inv(Sk) @ d', hl:'maha'},
+        {t:'score_k = -.5*log(det(Sk)) - .5*maha + log(pi_k)', hl:'score_k'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'qda_rda.py', 2);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'qda_rda.py', 1);
       var acc=rdaAcc(s.lam);
       var ry=codeBot+22;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=(s.lam>0.6)?RED:(s.lam>0.15?GLD:GRN);
-      ctx.fillText('λ='+s.lam.toFixed(2)+'  정확도 = '+acc.toFixed(3), W*0.04, ry);
+      ctx.fillText('λ='+s.lam.toFixed(2)+'  훈련 정확도 = '+acc.toFixed(3), W*0.04, ry);
       ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
       ctx.fillText('λ=1(LDA, 공분산 공유): '+rdaAcc(1).toFixed(3)+'  λ=0(QDA, 공분산 개별): '+rdaAcc(0).toFixed(3), W*0.04, ry+20);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=(Math.abs(DET_S0_24-DET_S1_24)/Math.max(DET_S0_24,DET_S1_24)>0.5)?RED:GLD;
-      ctx.fillText('반려 집단 |S0|='+DET_S0_24.toFixed(2)+'  통과 집단 |S1|='+DET_S1_24.toFixed(2)+' — 두 값이 크게 다릅니다', W*0.04, ry+42);
+      ctx.fillText('|S0|='+DET_S0_24.toFixed(2)+' |S1|='+DET_S1_24.toFixed(2)+' — 비율 '+(Math.max(DET_S0_24,DET_S1_24)/Math.min(DET_S0_24,DET_S1_24)).toFixed(1)+'배(23.2는 1.4배)', W*0.04, ry+42);
 
       var px0=W*0.49, px1=W*0.965, pTop=28, pBot=232;
       var x1max=Math.max.apply(null,X1_24)+1, x2max=Math.max.apply(null,X2_24)+1;
@@ -348,24 +356,26 @@
       ctx.fillText('연한 배경 = 현재 λ의 판별 경계(초록=통과 예측, 빨강=반려 예측)', px0, pTop-10);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 λ를 바꿔 LDA↔QDA 사이를 오가며 경계가 바뀌는 것을 보세요', true);
-      E.big('이차판별분석(QDA)과 정규화 판별(RDA)', '두 집단(통과·반려)의 공분산행렬을 각각 실제로 계산해 보면 반려 집단은 |S0|='+DET_S0_24.toFixed(2)+', 통과 집단은 |S1|='+DET_S1_24.toFixed(2)+'로 크게 다릅니다 — 안쪽 원은 좁고 촘촘하고, 바깥 고리는 넓고 성깁니다. 23장의 LDA는 두 집단이 <b>같은</b> 공분산을 공유한다고 가정해 직선 경계만 만들 수 있지만(λ=1일 때 정확도 '+rdaAcc(1).toFixed(3)+'), <b>QDA</b>는 두 집단의 공분산을 따로 인정해 <b>곡선(원에 가까운) 경계</b>를 만듭니다(λ=0일 때 정확도 '+rdaAcc(0).toFixed(3)+'). <b>정규화 판별(RDA)</b>은 λ로 그 사이를 잇는 다이얼입니다 — λ가 1에서 0으로 갈수록 두 집단 각자의 공분산을 얼마나 믿을지가 늘어나며 경계가 직선에서 곡선으로 부드럽게 휘어집니다.'); }
+      var lamQ=0; for(var lq=1; lq>=-1e-9; lq-=0.05){ if(rdaAcc(Math.max(0,lq))>=rdaAcc(0)-0.005){ lamQ=Math.max(0,lq); break; } }
+      E.big('이차판별분석(QDA)과 정규화 판별(RDA)', '두 집단(통과·반려)의 공분산행렬 행렬식(점들이 퍼진 면적에 비례하는 값)을 각각 계산하면 반려 집단은 |S0|='+DET_S0_24.toFixed(2)+', 통과 집단은 |S1|='+DET_S1_24.toFixed(2)+'로 '+(Math.max(DET_S0_24,DET_S1_24)/Math.min(DET_S0_24,DET_S1_24)).toFixed(1)+'배 차이입니다 — 23.2의 1.4배 정도는 「같다」고 보아도 되지만 이 정도는 확실히 다릅니다. 안쪽 원은 좁고 촘촘하고 바깥 고리는 넓고 성깁니다. LDA는 두 집단이 <b>같은</b> 공분산을 공유한다고 가정해 직선 경계만 만들 수 있지만(λ=1일 때 훈련 정확도 '+rdaAcc(1).toFixed(3)+'), <b>QDA</b>는 두 집단의 공분산을 따로 인정해 곡선(원에 가까운) 경계를 만듭니다(λ=0일 때 '+rdaAcc(0).toFixed(3)+'). <b>정규화 판별(RDA)</b>은 이 장에서 각 클래스 공분산을 공유 공분산과 λ:(1−λ)로 섞은 것으로 정의하며, λ 하나로 LDA(λ=1)와 QDA(λ=0)를 잇는 다이얼입니다. 슬라이더를 1에서 내려 보면 정확도가 직선에서 곡선으로 매끈하게 오르지 않고, λ가 약 '+lamQ.toFixed(2)+' 아래로 내려오는 순간 QDA 수준으로 올라선 뒤 거의 평평합니다.'); }
   },
 
   // ══════════ 3. 커널로 공간을 휘다 — SVM ══════════
   { id:'bda24_03',
     enter:function(E){ var self=this;
       self.s={gamma:0.3, cache:{}};
-      E.controls('<div class="ctrl"><label>커널 폭(γ)</label><input type="range" id="b243g" min="0.02" max="4" step="0.02" value="0.3"><output id="b243go">0.30</output></div>');
+      E.controls('<div class="ctrl"><label>커널 계수 γ (클수록 영향 범위가 좁음)</label><input type="range" id="b243g" min="0.02" max="4" step="0.02" value="0.3"><output id="b243go">0.30</output></div>');
       E.bind('#b243g','input',function(e){ self.s.gamma=+e.target.value; document.getElementById('b243go').textContent=self.s.gamma.toFixed(2); });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'from sklearn.svm import SVC', hl:'SVC'},
-        {t:"svm = SVC(kernel='rbf', gamma=g)", hl:"kernel='rbf'"},
-        {t:'svm.fit(X_train[:, :2], y_train)', hl:'.fit('},
-        {t:'# 커널: 원 공간을 휘어 새 공간에서 직선으로', dim:true}
+        {t:'K = np.exp(-g * cdist(X, X, "sqeuclidean"))', hl:'np.exp'},
+        {t:'for _ in range(150):   # 경사하강', dim:true},
+        {t:'    p = sigmoid(K @ alpha + b)', hl:'sigmoid'},
+        {t:'    alpha -= 0.5 * (K @ (p - y) / n + 0.05 * alpha)', hl:'alpha -='},
+        {t:'    b -= 0.5 * (p - y).mean()', hl:'b -='}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'kernel_svm.py', 1);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'kernel_logit.py', 3);
       var gkey=s.gamma.toFixed(2);
       if(!s.cache[gkey]) s.cache[gkey]=trainKLR(TR24,s.gamma,0.5,150,0.05);
       var m=s.cache[gkey];
@@ -376,7 +386,7 @@
       ctx.fillStyle=GRN; ctx.fillText('훈련 정확도 = '+trAcc.toFixed(3), W*0.04, ry+20);
       ctx.fillStyle=BLU; ctx.fillText('검증 정확도 = '+teAcc.toFixed(3), W*0.04, ry+40);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
-      var note = s.gamma<0.08 ? 'γ가 너무 작아 경계가 밋밋합니다 — 과소적합' : (s.gamma>2 ? 'γ가 너무 커 점 하나하나에 들러붙습니다 — 과적합 조짐' : 'γ가 적당해 원형 경계를 잘 잡습니다');
+      var note = s.gamma<0.08 ? 'γ가 너무 작아 커널이 거의 상수 — 경계가 밋밋합니다(과소적합)' : (s.gamma>2 ? 'γ가 너무 커 점 하나하나에 들러붙습니다 — 과적합 조짐' : 'γ가 적당해 원형 경계를 잘 잡습니다');
       ctx.fillText(note, W*0.04, ry+64);
 
       var px0=W*0.49, px1=W*0.965, pTop=28, pBot=232;
@@ -396,7 +406,7 @@
       drawDots(ctx,X1_24,X2_24,Y24,PX,PY);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 γ를 바꿔 경계와 훈련/검증 정확도가 실제로 재계산되는 것을 보세요', true);
-      E.big('커널로 공간을 휘다 — SVM', '원래 평면에서는 안쪽 원과 바깥 고리를 직선으로 가를 수 없지만, <b>커널</b>은 데이터를 (겉으로 드러내지 않고) 더 높은 차원의 공간으로 옮겨 그 공간에서는 직선(초평면)으로 갈리게 만듭니다. RBF 커널은 두 점의 거리가 가까울수록 큰 값을 주는 함수 exp(−γ‖x−x′‖²)입니다 — γ(감마)는 그 「가까움」을 얼마나 좁게 볼지 정합니다. γ를 슬라이더로 낮추면(0.02 근처) 경계가 뭉툭해 훈련·검증 정확도가 함께 낮고(과소적합), γ를 0.1~1 부근으로 두면 원형 경계를 정확히 그려 두 정확도가 모두 높아지며, γ를 계속 올리면(4 근처) 경계가 점 하나하나에 들러붙어 훈련 정확도는 높지만 검증 정확도는 오히려 흔들립니다(과적합 조짐) — 경계의 「구불거림 정도」를 γ 하나로 조절하는 셈입니다.'); }
+      E.big('커널로 공간을 휘다 — RBF 커널', '원래 평면에서는 안쪽 원과 바깥 고리를 직선으로 가를 수 없지만, <b>커널</b>은 데이터를 (겉으로 드러내지 않고) 더 높은 차원의 공간으로 옮겨 그 공간에서는 직선(초평면)으로 갈리게 만듭니다. RBF 커널 exp(−γ‖x−x′‖²)는 두 점이 가까울수록 큰 값을 주는 함수이고, γ(감마)가 클수록 「가깝다」고 보는 범위가 좁아집니다. 이 화면의 모델은 커널 서포트벡터머신과 같은 RBF 커널을 쓰되 손실을 로지스틱으로 한 <b>커널 로지스틱 회귀</b>(경사하강 150번으로 학습)입니다. γ=0.02 근처에서는 커널이 거의 상수가 되어 정해진 반복 안에서는 학습이 진행되지 못해(슬라이더를 0.02에 두면 훈련·검증이 모두 0.5대) 과소적합으로 보이고, γ=0.1~1 부근에서는 원형 경계를 잡아 훈련·검증이 모두 높아지며, γ를 더 올리면 경계가 점 하나하나에 들러붙어 검증 정확도가 흔들립니다. 검증은 18건이라 한 건이 5.6%p이므로 γ 사이의 한두 건 차이에 의미를 두지 마세요. 이 장면의 경향은 서포트벡터머신(SVM)에서도 γ가 작을 때 경계가 밋밋해지고 클 때 과적합된다는 방향이 같지만, 구체적인 숫자는 알고리즘에 따라 달라집니다.'); }
   },
 
   // ══════════ 4. 신경망 분류와 유연함의 대가 ══════════
@@ -408,25 +418,31 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'from sklearn.neural_network import MLPClassifier', hl:'MLPClassifier'},
-        {t:'nn = MLPClassifier(hidden_layer_sizes=(H,),', hl:'hidden_layer_sizes'},
-        {t:"                    activation='tanh')", dim:true},
-        {t:'nn.fit(X_train[:, :2], y_train)', hl:'.fit('}
+        {t:'a1 = np.tanh(X @ W1 + b1)    # 은닉 H개', hl:'np.tanh'},
+        {t:'p  = sigmoid(a1 @ w2 + b2)   # 출력', hl:'sigmoid'},
+        {t:'dz2 = p - y                  # 역전파 시작', hl:'dz2'},
+        {t:'W1, w2 -= lr * grad          # 400번 반복', dim:true}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'nn_classify.py', 1);
       if(!s.cache[s.H]) s.cache[s.H]=trainNN24(TR24,s.H,400,0.6,7000+s.H);
       var m=s.cache[s.H];
       var trAcc=nn24Acc(m,TR24), teAcc=nn24Acc(m,TE24);
+      var st=(s.stats=s.stats||{}); if(!st[s.H]) st[s.H]=nnStats24(s.H); var nst=st[s.H];
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=GLD; ctx.fillText('은닉 노드 H='+s.H, W*0.04, ry);
       ctx.fillStyle=GRN; ctx.fillText('훈련 정확도 = '+trAcc.toFixed(3), W*0.04, ry+19);
       ctx.fillStyle=BLU; ctx.fillText('검증 정확도 = '+teAcc.toFixed(3), W*0.04, ry+38);
+      ctx.fillStyle=DIM; ctx.font='11px sans-serif';
+      ctx.fillText('위 숫자는 초기값 한 가지의 결과입니다.', W*0.04, ry+55);
+      ctx.fillText('초기값 '+NN_SEEDS+'가지 평균: 훈련 '+nst.train.toFixed(2)+' / 검증 '+nst.test.toFixed(2)+' (범위 '+nst.teMin.toFixed(2)+'~'+nst.teMax.toFixed(2)+')', W*0.04, ry+71);
+      ctx.fillText('검증 18건: 한 건 = 5.6%p', W*0.04, ry+87);
 
-      var bx0=W*0.04, bx1=W*0.44, by0=ry+54, bh=110, bw=(bx1-bx0)/NN_HS.length;
+      var NNC=nnCurve24();
+      var bx0=W*0.04, bx1=W*0.44, by0=ry+104, bh=62, bw=(bx1-bx0)/NN_HS.length;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
-      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('H 스윕: 훈련(연한 초록) vs 검증(파랑) 정확도', bx0, by0-6);
-      NN_CURVE.forEach(function(row,ri){
+      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('H 스윕(초기값 5가지 평균): 훈련(연한 초록)·검증(파랑)', bx0, by0-6);
+      NNC.forEach(function(row,ri){
         var xk=bx0+ri*bw;
         ctx.fillStyle=GRN; ctx.globalAlpha=0.35; ctx.fillRect(xk+1, by0+bh-row.train*bh, bw*0.42, row.train*bh); ctx.globalAlpha=1;
         ctx.fillStyle=BLU; ctx.fillRect(xk+1+bw*0.46, by0+bh-row.test*bh, bw*0.42, row.test*bh);
@@ -451,7 +467,7 @@
       drawDots(ctx,X1_24,X2_24,Y24,PX,PY);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 은닉 노드 수를 바꿔 경계 복잡도가 실제로 바뀌는 것을 보세요', true);
-      E.big('신경망 분류와 유연함의 대가', '은닉층 노드 하나하나는 입력을 저마다 다른 방향의 완만한 곡선(tanh)으로 접어, 이를 다시 합쳐 최종 경계를 만듭니다. 노드가 H=1~2개뿐이면(순전파·역전파를 직접 실행해 실측) 표현력이 부족해 원형 경계를 흉내조차 못 내 훈련·검증 정확도가 모두 낮습니다. H=3~4 근처에서 원형을 표현할 만큼 노드가 갖춰지며 두 정확도가 함께 뛰어오르고, 이후로는 노드를 더 늘려도(H=24까지) 정확도가 크게 나아지지 않습니다 — 이 데이터의 진짜 경계(원)를 표현하는 데 필요한 유연함은 이미 충분하기 때문입니다. 신경망은 유연한 만큼 계산 비용과 해석 난이도라는 대가를 치릅니다.'); }
+      E.big('신경망 분류와 유연함의 대가', '은닉층 노드 하나하나는 입력을 저마다 다른 방향의 완만한 곡선(tanh)으로 접어, 이를 다시 합쳐 최종 경계를 만듭니다. 신경망은 시작 가중치(초기값)에 따라 결과가 달라지므로, 이 화면은 같은 H를 초기값만 바꿔 '+NN_SEEDS+'번 학습한 평균과 검증 범위를 함께 보여 줍니다. H=1~2개일 때는 표현력이 부족해 원형 경계를 흉내조차 못 내 정확도가 낮고, H=3~4 근처에서 초기값에 따라 결과가 크게 갈리다가(H=3의 검증 범위가 넓습니다) H가 더 커지면 평균이 안정된 값에 모입니다. 다만 검증이 18건뿐이라 한 건이 5.6%p이고, 이 모델이 24.3의 커널 모델과 비슷한 숫자를 내는 것은 두 모델이 같은 개수의 점을 맞힌 결과일 뿐 같은 모델이라는 뜻은 아닙니다. 신경망은 유연한 만큼 계산 비용과 해석 난이도라는 대가를 치릅니다.'); }
   },
 
   // ══════════ 5. 나이브 베이즈와 모델 비교 ══════════
@@ -469,15 +485,15 @@
       var ry=codeBot+20;
       if(s.step===0){
         ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=GRN;
-        ctx.fillText('나이브 베이즈 정확도 = '+NB24_ACC.toFixed(3), W*0.04, ry);
+        ctx.fillText('나이브 베이즈 훈련 정확도 = '+NB24_ACC.toFixed(3), W*0.04, ry);
         ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('x1·x2를 서로 독립인 가우스 분포로 가정 — 대담한 가정입니다', W*0.04, ry+22);
-        ctx.fillText('하지만 이 데이터는 두 축 사이 상관이 약해(원형 대칭) 가정이 크게 안 어긋납니다', W*0.04, ry+42);
+        ctx.fillText('두 축 상관은 약하지만(독립은 아님) 집단마다 σ가 다릅니다', W*0.04, ry+42);
         ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=BLU;
         ctx.fillText('반려집단 σ(x1)='+NB24.s10.toFixed(2)+' σ(x2)='+NB24.s20.toFixed(2), W*0.04, ry+66);
         ctx.fillText('통과집단 σ(x1)='+NB24.s11.toFixed(2)+' σ(x2)='+NB24.s21.toFixed(2), W*0.04, ry+86);
       } else {
-        var names=['QDA','SVM(커널)','신경망','나이브베이즈'];
+        var names=['QDA','RBF커널','신경망','나이브베이즈'];
         var keys=['QDA','SVM','NN','NB'];
         var cols=[GRN,BLU,GLD,PUR];
         ctx.textAlign='left'; ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
@@ -492,14 +508,14 @@
           var best='QDA', bk=CASE24.QDA.kappa;
           keys.forEach(function(kk){ if(CASE24[kk].kappa>bk){ bk=CASE24[kk].kappa; best=kk; } });
           ctx.font='600 12.5px ui-monospace,Menlo,monospace'; ctx.fillStyle=RED;
-          ctx.fillText('→ 카파 기준 최종 선택: '+best, W*0.04, ry+22+4*20+10);
+          ctx.fillText('→ 카파 기준 1위: '+best+' (90건 중 몇 건 차이)', W*0.04, ry+22+4*20+10);
         }
       }
 
       var bx0=W*0.49, bx1=W*0.965, by0=40, bh=190, bw=(bx1-bx0)/4*0.6, gap=(bx1-bx0)/4;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
       ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('교차검증 정확도(연한색) vs 카파(진한색)', bx0, by0-8);
-      var names2=['QDA','SVM','신경망','NB'], keys2=['QDA','SVM','NN','NB'], cols2=[GRN,BLU,GLD,PUR];
+      var names2=['QDA','RBF','신경망','NB'], keys2=['QDA','SVM','NN','NB'], cols2=[GRN,BLU,GLD,PUR];
       var shown2=s.step===0?0:Math.min(s.step,4);
       for(var k2=0;k2<shown2;k2++){
         var r2=CASE24[keys2[k2]];
@@ -513,7 +529,8 @@
       if(s.step===0){ ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left'; ctx.fillText('탭하면 이 장의 네 모델을 하나씩 비교합니다 →', bx0, by0+bh/2); }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (나이브 베이즈 → 모델을 하나씩 비교)', true);
-      E.big('나이브 베이즈와 모델 비교', '<b>나이브 베이즈</b>는 「x1과 x2가 클래스 안에서 서로 독립」이라는 대담한 가정을 둡니다 — 두 축의 공분산(비대각 성분)을 아예 무시하고 각 축의 가우스 분포만 곱합니다. 원형으로 대칭인 이 데이터는 두 축 사이 상관이 실제로 약해서 이 가정이 크게 어긋나지 않고, 정확도 '+NB24_ACC.toFixed(3)+'로 QDA(공분산을 온전히 쓰는 모델)에 뒤지지 않습니다. 이 장에서 배운 QDA·커널 SVM·신경망·나이브 베이즈를 같은 90건에 <b>5겹 교차검증</b>으로 공정하게 비교하면 '+BEST24_NAME[BEST24]+'이(가) 카파 '+CASE24[BEST24].kappa.toFixed(3)+'로 가장 앞서지만 네 모델 모두 카파 0.7~0.8 사이로 준수합니다 — 가정이 완전히 틀리지만 않는다면, <b>단순한 모델도 복잡한 모델에 크게 밀리지 않을 수 있다</b>는 것이 비선형 분류의 흥미로운 결론입니다.'); }
+      var nbSD=[NB24.s10,NB24.s20,NB24.s11,NB24.s21];
+      E.big('나이브 베이즈와 모델 비교', '<b>나이브 베이즈</b>는 「x1과 x2가 클래스 안에서 서로 독립」이라는 대담한 가정을 둡니다 — 두 축의 공분산(비대각 성분)을 아예 무시하고 각 축의 가우스 분포만 곱합니다. 이 데이터에서 두 축의 상관은 약하지만, 고리 위의 점은 x1²+x2²가 거의 일정하니 상관이 0이어도 독립은 아닙니다. 나이브 베이즈가 원형 경계를 잘 그리는 결정적 이유는 따로 있습니다 — 클래스마다 표준편차가 달라(반려 집단 '+NB24.s10.toFixed(2)+'·'+NB24.s20.toFixed(2)+', 통과 집단 '+NB24.s11.toFixed(2)+'·'+NB24.s21.toFixed(2)+') 두 가우스 분포가 만나는 경계가 곡선(원에 가까운 타원)이 되기 때문입니다. 90건 전체로 학습한 훈련 정확도는 '+NB24_ACC.toFixed(3)+'입니다. QDA·RBF 커널 모델·신경망·나이브 베이즈를 같은 90건에 <b>5겹 교차검증</b>으로 비교하면(QDA는 0.889로 전체 적합 0.933보다 낮아집니다) 카파 1위는 '+BEST24_NAME[BEST24]+'(κ='+CASE24[BEST24].kappa.toFixed(3)+')이지만, 네 모델의 정확도 차이는 90건 중 몇 건 수준이라 순위를 단정하기 어렵습니다. 신경망(은닉 6개, 폴드마다 초기값 한 번)은 AUC가 가장 높고 카파는 가장 낮은데, 순위는 좋지만 0.5 기준 판정이 덜 맞았다는 뜻입니다. 지표 하나로 최종 모델을 정하지 말고 22장처럼 비용과 함께 판단하세요.'); }
   }
 
   ];

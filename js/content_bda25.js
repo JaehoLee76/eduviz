@@ -229,6 +229,8 @@
   var M_TICKS=[1,2,3,5,8,12,18,25,35,50,70];
   var ADA_CURVE=M_TICKS.map(function(M){ var L=trainAda25(TR25,M,2); return {M:M, train:accAda25(L,TR25), test:accAda25(L,TE25)}; });
 
+  // 검증 21건의 정확도가 가장 높은(처음 도달한) M — 25.5 교차검증의 부스팅 단계 수로 쓴다
+  var M_SEL25=ADA_CURVE.reduce(function(b,r){ return r.test>b.test?r:b; },ADA_CURVE[0]);
   function accKappa25(preds,y){
     var n=preds.length,TP=0,FP=0,TN=0,FN=0;
     preds.forEach(function(pred,i){ var act=y[i]; if(pred===1&&act===1)TP++; else if(pred===1&&act===0)FP++; else if(pred===0&&act===0)TN++; else FN++; });
@@ -268,7 +270,7 @@
         var v1=0; tb.forEach(function(t){ if(predictTree(t,X1_25[i],X2_25[i])===1) v1++; }); predBag[i]=v1*2>=30?1:0; scoreBag[i]=v1/30;
         var v2=0; tr.forEach(function(t){ if(predictTree(t,X1_25[i],X2_25[i])===1) v2++; }); predRF[i]=v2*2>=30?1:0; scoreRF[i]=v2/30;
       });
-      var ada=trainAda25(trIdx,5,2);
+      var ada=trainAda25(trIdx,M_SEL25.M,2);
       teIdx.forEach(function(i){ var sc=scoreAda25(ada,X1_25[i],X2_25[i]); predBoost[i]=(sc>0)?1:0; scoreBoost[i]=sc; });
     }
     return {
@@ -306,12 +308,12 @@
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'gini_split.py', s.step===0?null:2);
       var caps=['심사 110건을 예산지표(x1)·기간지표(x2) 두 축에 놓으면 승인(초록)·반려(빨강)가 뒤섞여 있습니다',
-                '두 변수 각각에서 가장 좋은 분할 지점을 찾아 정보이득(지니 감소량)을 실제로 비교합니다',
+                '두 변수 각각에서 가장 좋은 분할 지점을 찾아 정보이득(여기서는 지니 감소량)을 비교합니다',
                 '이긴 변수의 경계로 평면을 자르면, 그 선은 항상 축에 평행한 「계단」입니다'];
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText(caps[s.step], W*0.04, codeBot+20);
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
-      ctx.fillText('부모 지니='+ROOT_GINI25.toFixed(3)+'  부모 엔트로피='+ROOT_ENT25.toFixed(3), W*0.04, codeBot+42);
+      ctx.fillText('훈련 '+TR25.length+'건: 지니='+ROOT_GINI25.toFixed(3)+' 엔트로피='+ROOT_ENT25.toFixed(3), W*0.04, codeBot+42);
       if(s.step>=1){
         var bx0=W*0.04, bx1=W*0.44, by0=codeBot+58, bh=90, bw=(bx1-bx0)/2*0.5;
         ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
@@ -345,7 +347,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (산점도 → 분할 이득 비교 → 첫 계단)', true);
-      E.big('질문으로 가르다', '분류 트리는 데이터를 <b>가장 잘 가르는 질문</b>을 반복해서 던지는 방식으로 경계를 만듭니다. 「좋은 질문」을 고르는 기준이 <b>지니 불순도</b>(1−Σp_k²)나 <b>엔트로피</b>(−Σp_k log₂p_k)입니다 — 지금 데이터의 부모 노드 지니는 '+ROOT_GINI25.toFixed(3)+', 엔트로피는 '+ROOT_ENT25.toFixed(3)+'입니다. x1·x2 각각에서 가능한 모든 분할 지점을 실제로 훑어 정보이득(분할 후 가중평균 불순도가 얼마나 줄었는지)이 가장 큰 지점을 찾으면, x1='+ROOT_WINNER.thresh.toFixed(2)+'에서 이득 '+ROOT_WINNER.gain.toFixed(3)+'으로 x2의 최선(이득 '+ROOT_BEST_X2.gain.toFixed(3)+')을 압도적으로 이깁니다. 트리가 만드는 경계가 항상 <b>축에 평행한 계단</b> 모양인 이유는, 매 질문이 「한 변수가 어떤 값보다 큰가 작은가」라는 단순한 형태이기 때문입니다.'); }
+      E.big('질문으로 가르다', '분류 트리는 데이터를 <b>가장 잘 가르는 질문</b>을 반복해서 던지는 방식으로 경계를 만듭니다. 심사 110건 가운데 '+TR25.length+'건을 훈련에, 나머지 '+TE25.length+'건을 검증에 씁니다. 「좋은 질문」을 고르는 기준이 <b>지니 불순도</b>(1−Σp_k²)나 <b>엔트로피</b>(−Σp_k log₂p_k)이고, 훈련 '+TR25.length+'건 전체(부모 노드)의 지니는 '+ROOT_GINI25.toFixed(3)+', 엔트로피는 '+ROOT_ENT25.toFixed(3)+'입니다. x1·x2 각각에서 가능한 모든 분할 지점을 훑어 <b>정보이득</b>(분할 후 가중평균 불순도가 줄어든 양 — 이 장에서는 지니를 기준으로 셉니다)이 가장 큰 지점을 찾으면, x1='+ROOT_WINNER.thresh.toFixed(2)+'에서 이득 '+ROOT_WINNER.gain.toFixed(3)+'으로 x2의 최선(이득 '+ROOT_BEST_X2.gain.toFixed(3)+')을 압도적으로 이깁니다. 트리가 만드는 경계가 항상 <b>축에 평행한 계단</b> 모양인 이유는, 매 질문이 「한 변수가 어떤 값보다 큰가 작은가」라는 단순한 형태이기 때문입니다.'); }
   },
 
   // ══════════ 2. 가지치기와 나무의 크기 ══════════
@@ -398,7 +400,9 @@
       drawDots25(ctx,PX,PY);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 α를 바꿔 잎 개수·정확도가 실제로 재계산되는 것을 보세요', true);
-      E.big('가지치기와 나무의 크기', '가지치기 전 나무는 잎이 '+FULL_LEAVES25+'개까지 자라 훈련 데이터를 거의 암기해(훈련 '+FULL_TRAIN25.toFixed(3)+') 잡음까지 외워버리고, 검증 정확도는 '+FULL_TEST25.toFixed(3)+'로 오히려 떨어집니다. <b>비용복잡도 가지치기(약한고리 가지치기)</b>는 각 가지가 「잎 하나를 늘리는 대가로 불순도를 얼마나 줄였는지」(효과 α)를 실제로 계산해, 그 값이 작은 가지부터 순서대로 잘라냅니다. α를 슬라이더로 0에서 조금씩 올리면 가장 비효율적인 가지부터 사라지며 잎 개수가 줄고, α=0.02~0.05 부근에서는 잎 4개로도 검증 정확도가 오히려 최고점(0.857)을 찍습니다 — <b>더 큰 나무가 항상 더 좋은 것은 아닙니다.</b> α를 계속 올리면 결국 신호가 있는 가지까지 잘려 나가 정확도가 다시 떨어집니다.'); }
+      var alMaxDrop=0, alFrom=0, alTo=0, alBest=0;
+      for(var ai=0; ai<ALPHA_CURVE.length; ai++){ if(ALPHA_CURVE[ai].test>alBest) alBest=ALPHA_CURVE[ai].test; if(ai>0 && ALPHA_CURVE[ai-1].leaves-ALPHA_CURVE[ai].leaves>alMaxDrop){ alMaxDrop=ALPHA_CURVE[ai-1].leaves-ALPHA_CURVE[ai].leaves; alFrom=ai-1; alTo=ai; } }
+      E.big('가지치기와 나무의 크기', '가지치기 전 나무는 잎이 '+FULL_LEAVES25+'개까지 자라 훈련 데이터를 거의 암기해(훈련 '+FULL_TRAIN25.toFixed(3)+') 잡음까지 외워버리고, 검증 정확도는 '+FULL_TEST25.toFixed(3)+'입니다. <b>비용복잡도 가지치기(약한고리 가지치기)</b>는 가지마다 「그 가지를 잎 하나로 줄였을 때 늘어나는 불순도(훈련 '+TR25.length+'건에서 지니×표본 비율의 합)」를 「없어지는 잎 수」로 나눈 값을 계산하고, 이 값이 α 이하인 가지부터 순서대로 잘라냅니다. α를 올리면 가장 비효율적인 가지부터 사라지는데, 효과 값이 비슷한 가지들이 한꺼번에 잘려 잎이 α='+ALPHA_CURVE[alFrom].a+'에서 '+ALPHA_CURVE[alFrom].leaves+'개이던 것이 α='+ALPHA_CURVE[alTo].a+'에서 '+ALPHA_CURVE[alTo].leaves+'개로 단번에 줄어듭니다. 잘린 뒤의 작은 나무는 검증 정확도가 최고점('+alBest.toFixed(3)+')에 닿습니다. 다만 검증이 '+TE25.length+'건뿐이라 큰 나무와의 차이는 두세 건이므로, 더 큰 나무가 늘 더 나쁘다는 증거가 아니라 이 자료에서는 작은 나무로도 충분하다는 신호로 읽으세요. α를 계속 올리면 신호가 있는 가지까지 잘려 정확도가 다시 떨어집니다. 이 장에서 α는 가지치기 강도이고, 25.5 부스팅의 학습기 가중치와는 다른 양입니다.'); }
   },
 
   // ══════════ 3. 규칙으로 펼치기 ══════════
@@ -442,7 +446,7 @@
       drawDots25(ctx,PX,PY);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 조건을 실제로 쳐낸 단순화 결과 보기', true);
-      E.big('규칙으로 펼치기', '나무의 뿌리에서 잎까지 가는 경로 하나하나는 곧 「IF 조건들 THEN 승인」이라는 <b>규칙</b>입니다. 얕은 나무에서 뽑아낸 규칙은 '+RULES_RAW.length+'개, 조건은 총 '+countConds(RULES_RAW)+'개인데, 실제로 조건을 하나씩 지워보며 정확도가 떨어지지 않으면 그대로 채택하는 <b>단순화</b>를 반복하면 규칙 '+RULES_SIMPLE.length+'개·조건 '+countConds(RULES_SIMPLE)+'개로 줄어듭니다 — 훈련·검증 정확도는 조금도 변하지 않습니다. 나무 하나의 여러 가지에 흩어져 있던 중복 조건들이 「사실은 같은 경계를 여러 번 확인하고 있었다」는 것을 데이터가 스스로 드러낸 셈입니다. 짧은 규칙은 사람이 읽고 설명하기 훨씬 쉽습니다.'); }
+      E.big('규칙으로 펼치기', '나무의 뿌리에서 잎까지 가는 경로 하나하나는 곧 「IF 조건들 THEN 승인」이라는 <b>규칙</b>입니다. 이 화면에는 승인 규칙만 보이고, 어느 규칙에도 맞지 않는 지원은 기본값인 반려로 처리합니다. 얕은 나무에서 뽑아낸 규칙은 '+RULES_RAW.length+'개, 조건은 총 '+countConds(RULES_RAW)+'개입니다. 조건을 하나씩 지워 보며 훈련 '+TR25.length+'건 정확도가 떨어지지 않으면 채택하는 <b>단순화</b>를 반복하면 규칙 '+RULES_SIMPLE.length+'개·조건 '+countConds(RULES_SIMPLE)+'개로 줄고, 훈련·검증 정확도는 조금도 변하지 않습니다. 이 단순화는 새 발견이라기보다 포함 관계를 정리한 것입니다 — 예를 들어 「x1≤4.09 이고 x1≤0.36」은 뒤 조건이 앞 조건을 이미 포함하고, 같은 승인 구간을 이웃한 세 잎으로 쪼갰던 것을 하나로 합친 것입니다. 짧은 규칙은 사람이 읽고 설명하기 훨씬 쉽다는 것이 이 단순화의 가치입니다.'); }
   },
 
   // ══════════ 4. 배깅·랜덤 포레스트 분류 ══════════
@@ -501,7 +505,8 @@
       ctx.fillStyle=GRN; ctx.fillText('― 랜덤포레스트', px0+70, pTop+14);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 나무 개수를 늘려 투표 정확도가 안정되는 것을 보세요', true);
-      E.big('배깅·랜덤 포레스트 분류', '나무 하나만 쓰면 어떤 붓스트랩 표본을 뽑았는지에 따라 검증 정확도가 크게 흔들립니다 — 실제로 RF 방식으로 만든 나무 60그루 각각의 검증 정확도를 재보면 평균 '+INDIV_MEAN.toFixed(3)+', 표준편차 '+INDIV_SD.toFixed(3)+'로 '+INDIV_MIN.toFixed(2)+'부터 '+INDIV_MAX.toFixed(2)+'까지 흩어져 있습니다. <b>배깅</b>은 이런 나무 여러 그루를 붓스트랩(복원추출)으로 각자 다르게 길러 <b>다수결 투표</b>로 합치고, <b>랜덤 포레스트</b>는 매 분할마다 후보 변수까지 무작위로 줄여 나무들 사이 상관을 낮춥니다. 나무 개수를 슬라이더로 1에서 60까지 늘리면 투표 정확도는 요동치다가 점차 <b>안정된 값 하나로 수렴</b>합니다 — 개별 나무의 변덕이 투표로 상쇄되는, 분산이 줄어드는 과정을 실제 수치로 확인하는 것입니다.'); }
+      var bagEnd=BAG_CURVE[BAG_CURVE.length-1].test, bagFirst=BAG_CURVE[0].test, rfFirst=RF_CURVE[0].test, rfEnd=RF_CURVE[RF_CURVE.length-1].test;
+      E.big('배깅·랜덤 포레스트 분류', '가지치지 않은 나무 하나는 어떤 붓스트랩 표본으로 길렀는지에 따라 검증 정확도가 크게 흔들립니다 — 랜덤포레스트 방식으로 만든 나무 60그루 각각의 검증 정확도는 평균 '+INDIV_MEAN.toFixed(3)+', 표준편차 '+INDIV_SD.toFixed(3)+'로 '+INDIV_MIN.toFixed(2)+'부터 '+INDIV_MAX.toFixed(2)+'까지 흩어져 있습니다. <b>배깅</b>은 이런 나무를 붓스트랩(복원추출)으로 각자 다르게 길러 <b>다수결 투표</b>로 합치고, <b>랜덤 포레스트</b>는 매 분할마다 후보 변수를 무작위로 줄여(여기서는 두 변수 중 하나만) 나무들 사이 상관을 낮춥니다. 나무 수를 1에서 60까지 늘려 보면, 랜덤포레스트 투표는 1그루일 때 '+rfFirst.toFixed(3)+'에서 몇 그루만 모여도 '+rfEnd.toFixed(3)+'로 오르지만, 배깅 투표는 1그루일 때부터 60그루까지 '+bagFirst.toFixed(3)+'~'+bagEnd.toFixed(3)+'로 거의 변하지 않습니다. 이 자료에서는 신호가 x1 하나에 쏠려 나무들이 서로 비슷하고, 검증 '+TE25.length+'건에서 한 건이 4.8%p라 투표가 분산을 줄이는 모습이 뚜렷이 드러나지 않습니다. 가지친 단일 나무(25.2)도 이미 같은 정확도를 냈다는 점도 함께 읽어야 합니다.'); }
   },
 
   // ══════════ 5. 부스팅과 모델 비교 ══════════
@@ -513,9 +518,9 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'from sklearn.ensemble import AdaBoostClassifier', hl:'AdaBoostClassifier'},
-        {t:'ada = AdaBoostClassifier(n_estimators=M)', hl:'n_estimators'},
-        {t:'w *= exp(-alpha * y * pred)   # 오분류 가중치↑', hl:'exp(-alpha'}
+        {t:'base = DecisionTreeClassifier(max_depth=2)', hl:'max_depth=2'},
+        {t:'ada = AdaBoostClassifier(base, n_estimators=M)', hl:'n_estimators'},
+        {t:'w *= exp(-a_m * y * pred)   # 오분류 가중치↑', hl:'exp(-a_m'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'adaboost.py', 2);
       if(!s.cache[s.M]) s.cache[s.M]=trainAda25(TR25,s.M,2);
@@ -537,11 +542,11 @@
         if(row.M===M_TICKS.reduce(function(p,c){return Math.abs(c-s.M)<Math.abs(p-s.M)?c:p;})){ ctx.strokeStyle=RED; ctx.lineWidth=1.4; ctx.strokeRect(xk, by0-2, bw-1, bh+4); }
       });
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
-      ctx.fillText('M=3 부근 최고(검증 0.857) → M↑ 훈련만 계속 올라 과적합 시작', bx0, by0+bh+16);
+      ctx.fillText('M='+M_SEL25.M+' 부근 최고(검증 '+M_SEL25.test.toFixed(3)+') → M↑ 훈련만 올라 과적합 시작', bx0, by0+bh+16);
 
       var bx2_0=W*0.49, bx2_1=W*0.965, by2=40, bh2=190, bw2=(bx2_1-bx2_0)/5*0.6, gap2=(bx2_1-bx2_0)/5;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx2_0,by2+bh2); ctx.lineTo(bx2_1,by2+bh2); ctx.stroke();
-      ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('5겹 교차검증: 정확도(연한색) vs 카파(진한색)', bx2_0, by2-8);
+      ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('5겹 교차검증(부스팅 M='+M_SEL25.M+'): 정확도 vs 카파', bx2_0, by2-8);
       var names=['가지친트리','규칙','배깅','RF','부스팅'], keys=['Tree','Rules','Bag','RF','Boost'], cols=[DIM,GLD,BLU,GRN,ROSE];
       keys.forEach(function(key,ki){
         var r=CASE25[key];
@@ -556,7 +561,10 @@
       });
 
       E.tapHint(W/2, H*0.95, '슬라이더로 M을 늘려 과적합이 시작되는 지점을 실제로 확인하세요', true);
-      E.big('부스팅과 모델 비교', '<b>에이다부스트</b>는 얕은 나무(깊이 2)를 한 번에 하나씩 순서대로 세우되, 매 단계마다 <b>직전 단계가 틀린 표본의 가중치를 실제로 키워</b> 다음 나무가 그 어려운 표본에 더 집중하게 만듭니다. M(단계 수)을 슬라이더로 늘리면 훈련 정확도는 꾸준히 올라 결국 1.0에 이르지만, 검증 정확도는 M=3 부근(0.857)에서 최고점을 찍은 뒤 M이 커질수록 오히려 떨어집니다 — <b>과적합이 시작되는 지점</b>이 실제 수치로 드러납니다. 이 장에서 배운 다섯 모델(가지친 트리·규칙·배깅·랜덤포레스트·부스팅)을 같은 110건에 5겹 교차검증으로 공정하게 비교하면, 적당한 단계에서 멈춘 부스팅이 카파 '+CASE25.Boost.kappa.toFixed(3)+'로 가장 뚜렷한 신호를 잡아내 이 장의 최종 승자가 됩니다.'); }
+      var NM25={Tree:'가지친 트리',Rules:'규칙',Bag:'배깅',RF:'랜덤포레스트',Boost:'부스팅'};
+      var rk=['Tree','Rules','Bag','RF','Boost'].sort(function(a,b){ return CASE25[b].kappa-CASE25[a].kappa; });
+      var rankStr=rk.map(function(k){ return NM25[k]+' '+CASE25[k].kappa.toFixed(2); }).join(' > ');
+      E.big('부스팅과 모델 비교', '배깅·랜덤포레스트가 나무들을 <b>독립적으로</b> 기른다면, <b>에이다부스트</b>는 얕은 나무(깊이 2)를 한 번에 하나씩 순서대로 세우되, 매 단계마다 <b>직전 단계가 틀린 표본의 가중치를 키워</b> 다음 나무가 그 어려운 표본에 더 집중하게 만듭니다. 19.5의 부스팅은 앞선 모델이 남긴 잔차(오차)를 다음 나무가 맞히는 방식이었고, 에이다부스트는 표본 가중치를 바꾸는 방식이지만, 둘 다 앞 단계의 실수를 다음 단계가 보완하는 순차 보정이라는 점이 같습니다. M(단계 수)을 늘리면 훈련 정확도는 꾸준히 올라 결국 1.0에 이르지만, 검증 정확도는 M='+M_SEL25.M+'에서 최고점('+M_SEL25.test.toFixed(3)+')을 찍은 뒤 대체로 떨어집니다(M이 더 커지면 다시 오르기도 해 매끈하지는 않습니다). 교차검증에서 부스팅은 이 M='+M_SEL25.M+'을 썼는데, M을 검증 '+TE25.length+'건으로 고르고 같은 자료를 교차검증에 다시 쓰니 부스팅 점수는 낙관적입니다. 다섯 모델(가지친 트리·규칙(가지치기·단순화 전의 얕은 나무 규칙)·배깅·랜덤포레스트·부스팅)을 5겹 교차검증으로 비교한 카파는 '+rankStr+' 순입니다. 부스팅이 모든 면에서 앞서는 것이 아니고, 1위와 2위의 차이는 110건 중 몇 건 수준이라 순위를 단정하지 못합니다. 랜덤포레스트와 배깅의 순서는 이 시드 하나의 결과이고, 시드를 바꾸면 달라질 수 있어 원인을 단정하지 않습니다.'); }
   }
 
   ];

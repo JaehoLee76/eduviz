@@ -236,15 +236,22 @@
   // ══════════ 20.4 잔차 공통 오차구간 vs 모델 고유 약점(실측) ══════════
   var RESID20=(function(){
     var thr={}; ORDER20.forEach(function(k){ thr[k]=CV20[k].mean*1.3; });
-    var commonIdx=[], specificByKey={}; ORDER20.forEach(function(k){specificByKey[k]=[];});
+    // 선형·능형은 사실상 같은 직선이라 한 계열로 묶는다. 한 계열만 크게 틀리는 지점이 「계열 고유 약점」.
+    var FAM=[ {key:'lin', label:'선형 계열(선형·능형)', members:['ols','ridge'], show:'ols'},
+              {key:'knn', label:'k-최근접이웃', members:['knn'], show:'knn'},
+              {key:'tree', label:'회귀나무', members:['tree'], show:'tree'},
+              {key:'bag', label:'배깅앙상블', members:['bag'], show:'bag'} ];
+    var commonIdx=[], specific={lin:[],knn:[],tree:[],bag:[]};
     ALLIDX20.forEach(function(i){
       var hits=[];
       ORDER20.forEach(function(k){ var r=Math.abs(Y20[i]-CV20[k].oof[i]); if(r>thr[k]) hits.push(k); });
-      if(hits.length>=4) commonIdx.push(i);
-      if(hits.length===1) specificByKey[hits[0]].push(i);
+      if(hits.length>=4){ commonIdx.push(i); return; }
+      if(!hits.length) return;
+      FAM.forEach(function(f){ if(hits.every(function(h){ return f.members.indexOf(h)>=0; })) specific[f.key].push(i); });
     });
-    return {thr:thr, commonIdx:commonIdx, specificByKey:specificByKey};
+    return {thr:thr, commonIdx:commonIdx, specific:specific, FAM:FAM};
   })();
+  function rangeStr20(arr){ var out=[], i=0; while(i<arr.length){ var j=i; while(j+1<arr.length && arr[j+1]===arr[j]+1) j++; out.push(j>i?(G1[arr[i]]+'~'+G1[arr[j]]):''+G1[arr[i]]); i=j+1; } return out.join(','); }
 
   // ══════════ 20.5 1-표준오차 규칙 실측 ══════════
   var SELECT20=(function(){
@@ -308,39 +315,44 @@
       ctx.fillText('x축: 검증 RMSE(작을수록 좋음)  ◆=평균  선=최소~최대', px0, top+n*rowH+22);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (평균 비교 → 폴드별 분포와 겹침까지)', true);
-      E.big('모든 후보를 같은 잣대로', '16장에서 배운 선형회귀·능형회귀(벌점)부터 18장의 k-최근접이웃(비선형), 19장의 회귀나무·배깅앙상블(트리 계열)까지 — 지금까지 따로 배운 다섯 대표 모델을 <b>완전히 같은 데이터, 같은 6-겹 교차검증</b>으로 나란히 겨룹니다. 1위는 '+labelOf(RANK20[0])+'(CV RMSE='+CV20[RANK20[0]].mean.toFixed(2)+')이지만, 폴드마다 학습·검증 데이터가 바뀌면 성능이 흔들리므로 <b>평균 하나만으로 승자를 단정하면 안 됩니다</b> — 각 모델의 6개 폴드 RMSE가 만드는 범위(최소~최대)를 함께 보면, 순위 1·2위의 구간이 겹치는지 아닌지에 따라 「진짜 차이」인지 「우연한 차이」인지가 갈립니다.'); }
+      E.big('모든 후보를 같은 잣대로', '16~19장에서 따로 배운 다섯 대표 모델 — 선형회귀·능형회귀(17.3)·k-최근접이웃(18.5)·회귀나무·배깅앙상블(19장) — 을 <b>같은 자료, 같은 '+K20+'-겹 교차검증</b>으로 나란히 겨룹니다. 자료는 이 장을 위한 '+N20+'건으로, 맞힐 값 y를 g1(0~'+(N20-1)+'의 자료 순서 번호)과 g2(번호에 따라 완만히 오르내리는 변수)로 예측합니다. '+K20+'-겹 교차검증은 '+N20+'건을 '+(N20/K20)+'건씩 '+K20+'묶음으로 나눠 한 묶음씩 시험용으로 빼 두고 나머지로 학습한 뒤, 빼 둔 묶음의 RMSE를 재는 일을 되풀이한 것입니다. 1위는 '+labelOf(RANK20[0])+'(CV RMSE='+CV20[RANK20[0]].mean.toFixed(2)+' ± '+CV20[RANK20[0]].se.toFixed(2)+', ±는 표준오차 = 폴드 RMSE의 표준편차÷√'+K20+')이지만, 폴드마다 학습·검증 데이터가 바뀌면 성능이 흔들리므로 <b>평균 하나만으로 승자를 단정하면 안 됩니다</b> — 각 모델의 폴드 RMSE가 만드는 범위(최소~최대)를 함께 보면, 순위 1·2위의 구간이 겹치는지 아닌지에 따라 「진짜 차이」인지 「우연한 차이」인지가 갈립니다.'); }
   },
 
   // ══════════ 2. 성능만으로 못 고른다 ══════════
   { id:'bda20_02',
     enter:function(E){ this.s={step:0}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*70,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
         {t:'t0 = time.perf_counter()', hl:'perf_counter'},
-        {t:'model.fit(X_train, y_train)', hl:'.fit('},
+        {t:'model.fit(X, y)', hl:'.fit('},
         {t:'fit_ms = (time.perf_counter()-t0)*1000', hl:'fit_ms'},
-        {t:'len(model.get_params())   # 튜닝할 값의 수', hl:'get_params'}
+        {t:'model.predict(X)   # '+N20+'건 예측 시간도 같은 방식', hl:'.predict('},
+        {t:'lin.coef_.size+1 / tree.get_n_leaves()', hl:'get_n_leaves'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'cost_axes.py', s.step===1?1:(s.step===2?3:null));
-      var titles=['성능(교차검증 RMSE)','속도(훈련·예측 실측 ms)','난이도·해석가능성(파라미터 수)'];
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'cost_axes.py', [null,1,3,4][s.step]);
+      var titles=['성능(교차검증 RMSE)','훈련 시간(ms, 지금 잰 값)','예측 시간('+N20+'건, ms, 지금 잰 값)','해석 규모(계수·잎·기억점 수)'];
       var ry=codeBot+22;
       ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=GLD;
-      ctx.fillText('축 '+(s.step+1)+'/3 — '+titles[s.step], W*0.04, ry);
+      ctx.fillText('축 '+(s.step+1)+'/4 — '+titles[s.step], W*0.04, ry);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+      function slowest(prop){ var b=ORDER20[0]; ORDER20.forEach(function(k){ if(TIMING20[k][prop]>TIMING20[b][prop]) b=k; }); return b; }
       var notes=[
         'RMSE 순위 1위 = '+labelOf(RANK20[0])+' (근소한 차이)',
-        '훈련+예측 시간이 모델마다 100배 넘게 벌어집니다',
-        '해석 파라미터: 선형·능형 3개, 나무 잎 개수, kNN 훈련점 전체'
+        '가장 오래 걸리는 훈련: '+labelOf(slowest('fitMs')),
+        '가장 오래 걸리는 예측: '+labelOf(slowest('predMs')),
+        '세는 단위가 달라 대략의 크기 비교입니다'
       ];
       ctx.fillText(notes[s.step], W*0.04, ry+20);
+      if(s.step===1||s.step===2){ ctx.fillText('실행·기기마다 달라지는 값 — 순서만 읽으세요', W*0.04, ry+40); }
 
       var px0=W*0.47, px1=W*0.965, top=34, rowH=44, n=ORDER20.length;
       ctx.font='11.5px sans-serif'; ctx.textAlign='left'; ctx.fillStyle=TXT;
       var vals={}, unit='', fmt=function(v){return v.toFixed(3);};
       if(s.step===0){ ORDER20.forEach(function(k){ vals[k]=CV20[k].mean; }); unit='RMSE(작을수록 좋음)'; }
-      else if(s.step===1){ ORDER20.forEach(function(k){ vals[k]=TIMING20[k].fitMs+TIMING20[k].predMs; }); unit='훈련+예측 ms(실측, 작을수록 빠름)'; }
-      else { ORDER20.forEach(function(k){ vals[k]=INTERP20[k]; }); unit='해석에 필요한 파라미터·잎·기억점 수(작을수록 단순)'; fmt=function(v){return v.toFixed(0);}; }
+      else if(s.step===1){ ORDER20.forEach(function(k){ vals[k]=TIMING20[k].fitMs; }); unit='훈련 ms(작을수록 빠름)'; fmt=function(v){return v<0.0005?'<0.001':v.toFixed(3);}; }
+      else if(s.step===2){ ORDER20.forEach(function(k){ vals[k]=TIMING20[k].predMs; }); unit=N20+'건 예측 ms(작을수록 빠름)'; fmt=function(v){return v<0.0005?'<0.001':v.toFixed(3);}; }
+      else { ORDER20.forEach(function(k){ vals[k]=INTERP20[k]; }); unit='해석에 필요한 계수·잎·기억점 수(작을수록 단순)'; fmt=function(v){return v.toFixed(0);}; }
       ctx.fillText(unit, px0, 18);
       var maxV=0; ORDER20.forEach(function(k){ if(vals[k]>maxV) maxV=vals[k]; }); maxV*=1.1; if(maxV<=0)maxV=1;
       function BX(v){ return px0+90+(v/maxV)*(px1-px0-140); }
@@ -349,11 +361,11 @@
         ctx.fillStyle=colorOf(k); ctx.font='600 11.5px sans-serif'; ctx.textAlign='left'; ctx.fillText(shortOf(k), px0, y+13);
         ctx.fillStyle=colorOf(k); ctx.globalAlpha=0.75; ctx.fillRect(px0+90, y, Math.max(2,BX(vals[k])-(px0+90)), 18); ctx.globalAlpha=1;
         ctx.fillStyle=TXT; ctx.font='11px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
-        ctx.fillText(fmt(vals[k])+(s.step===1?'ms':''), BX(vals[k])+6, y+13);
+        ctx.fillText(fmt(vals[k])+((s.step===1||s.step===2)?'ms':''), BX(vals[k])+6, y+13);
       });
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 축 (성능 → 속도 → 난이도·해석가능성)', true);
-      E.big('성능만으로 못 고른다', '다섯 모델의 검증 RMSE는 '+CV20[RANK20[0]].mean.toFixed(2)+'~'+CV20[RANK20[RANK20.length-1]].mean.toFixed(2)+' 사이로 큰 차이가 아닙니다. 그런데 실제로 페이지를 새로고침할 때마다 <b>실측한 훈련 시간</b>을 보면 선형·능형은 '+(TIMING20.ols.fitMs+TIMING20.ols.predMs).toFixed(3)+'ms 안팎으로 즉시 끝나지만, 배깅앙상블은 나무 '+BAG_B20+'개를 매번 새로 길러야 해 더 오래 걸립니다. 해석가능성도 다릅니다 — 선형·능형은 계수 3개짜리 수식 한 줄로 요약되지만, k-최근접이웃은 예측할 때마다 훈련점 '+INTERP20.knn+'개 전부를 들여다봐야 하고, 회귀나무는 잎 '+INTERP20.tree+'개짜리 규칙표, 배깅은 그런 나무 '+BAG_B20+'그루의 평균이라 사람이 읽고 설명하기 어렵습니다. <b>정확도가 비슷하다면 이 세 축(속도·튜닝 난이도·해석가능성)이 실제 선택을 가릅니다.</b>'); }
+      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 축 (성능 → 훈련 시간 → 예측 시간 → 해석 규모)', true);
+      E.big('성능만으로 못 고른다', '다섯 모델의 검증 RMSE는 '+CV20[RANK20[0]].mean.toFixed(2)+'~'+CV20[RANK20[RANK20.length-1]].mean.toFixed(2)+' 사이로 큰 차이가 아닙니다. 그래서 시간과 해석 규모를 더합니다. 시간은 이 컴퓨터에서 방금 잰 값이라 실행마다 조금씩 달라지고, 읽을 것은 어느 모델이 상대적으로 느린가입니다. 훈련 시간은 배깅앙상블이 나무 '+BAG_B20+'그루를 매번 새로 길러야 해 길고(둘째 단계), k-최근접이웃은 훈련이 저장뿐이라 짧지만 예측할 때마다 훈련점 '+INTERP20.knn+'개와의 거리를 전부 계산해야 해 예측 시간(셋째 단계)이 상대적으로 깁니다. 해석 규모는 선형·능형이 계수 '+INTERP20.ols+'개, 회귀나무가 잎 '+INTERP20.tree+'개짜리 규칙표, k-최근접이웃이 훈련점 '+INTERP20.knn+'개 전부, 배깅이 나무 '+BAG_B20+'그루(잎 '+INTERP20.bag+'개)의 평균입니다. <b>정확도가 비슷하다면 이 두 축(속도·해석가능성)이 실제 선택을 가릅니다.</b>'); }
   },
 
   // ══════════ 3. 모델이 보는 세상이 다르다 ══════════
@@ -378,7 +390,8 @@
       var ry=codeBot+22;
       ctx.textAlign='left'; ctx.font='12.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=BLU; ctx.fillText('선형모델: 기울기 일정한 직선 하나', W*0.04, ry);
-      ctx.fillStyle=GRN; ctx.fillText('회귀나무: g1=22에서 꺾이는 계단(문턱 구조)', W*0.04, ry+19);
+      var treeUsesG2=(function sc(n){ return n.leaf?false:(n.fi===1||sc(n.left)||sc(n.right)); })(FULL20.tree);
+      ctx.fillStyle=GRN; ctx.fillText(treeUsesG2?'회귀나무: g1·g2로 자르는 계단':'회귀나무: g1으로만 자르는 계단(g2 안 씀)', W*0.04, ry+19);
       ctx.fillStyle=GLD; ctx.font='12px ui-monospace,Menlo,monospace';
       ctx.fillText('두 예측면의 평균 차이 = '+meanDiff.toFixed(3), W*0.04, ry+42);
       ctx.fillStyle=DIM; ctx.font='11px sans-serif';
@@ -402,11 +415,14 @@
       g1grid.forEach(function(g1v,gi){ var xp=PX(g1v),yp=PY(treeC[gi]); if(gi===0) ctx.moveTo(xp,yp); else ctx.lineTo(xp,yp); }); ctx.stroke();
       ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.setLineDash([3,3]); ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(PX(22),pTop); ctx.lineTo(PX(22),pBot); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='center'; ctx.fillText('g1=22(문턱)', PX(22), pBot-6);
-      ctx.textAlign='left'; ctx.fillText('선형(파랑)은 문턱을 못 담아 왼쪽·오른쪽 어느 쪽에서든 조금씩 어긋납니다', px0, pBot+22);
+      ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='center'; ctx.fillText('g1=22(꺾임점)', PX(22), pBot-6);
+      ctx.textAlign='left'; ctx.fillText('선형(파랑)은 꺾임을 못 담아 앞쪽 끝과 가운데에서 자료와 어긋납니다', px0, pBot+22);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 g2를 바꿔 두 모델의 예측선이 벌어지는 정도를 보세요', true);
-      E.big('모델이 보는 세상이 다르다', '같은 훈련 데이터로 만든 선형모델과 회귀나무는 완전히 다른 모양의 예측을 냅니다. 선형모델은 g1이 커질수록 <b>기울기가 일정한 직선</b> 하나로 세상을 보고, 회귀나무는 g1=22 언저리에서 <b>기울기가 바뀌는 계단</b>으로 세상을 봅니다. g2 슬라이더를 어디에 두든 두 예측선의 평균 차이는 실측으로 '+meanDiff.toFixed(2)+' 안팎이며, 그 차이는 특히 문턱(g1=22) 근처에서 가장 크게 벌어집니다 — 데이터에 실제로 <b>문턱·꺾임 구조</b>가 있다면 트리 계열이 유리하고, 데이터가 <b>매끈하게 선형</b>이라면 오히려 선형모델이 더 적은 파라미터로 같은 정확도를 냅니다. 「어떤 모델이 항상 좋다」가 아니라 「데이터의 구조에 맞는 모델을 고른다」는 것이 이 비교의 핵심입니다.'); }
+      var maxDi=0; diffs.forEach(function(dv,di){ if(dv>diffs[maxDi]) maxDi=di; });
+      var splitsG1=[]; (function collect(n){ if(n.leaf) return; if(n.fi===0) splitsG1.push(n.thresh); collect(n.left); collect(n.right); })(FULL20.tree);
+      splitsG1.sort(function(a,b){return a-b;});
+      E.big('모델이 보는 세상이 다르다', '같은 훈련 데이터('+N20+'건 전체)로 만든 선형모델과 회귀나무는 완전히 다른 모양의 예측을 냅니다. 선형모델은 <b>기울기가 일정한 직선</b> 하나로 세상을 보고, 회귀나무는 g1을 몇 번 잘라 구간마다 평균 하나를 내놓는 <b>계단</b>으로 봅니다. 이 나무가 g1을 자르는 자리는 '+splitsG1.map(function(v){return v.toFixed(1);}).join(', ')+'입니다 — 꺾임점 22 정확히가 아니라, 구간 평균과의 오차를 가장 줄이는 자리입니다. g2의 역할도 다릅니다. 선형모델은 g2를 한 단위 올리면 예측이 '+FULL20.ols.w[2].toFixed(2)+'만큼 오르는 직선 전체의 평행 이동으로 g2를 쓰지만, 이 회귀나무는 '+(treeUsesG2?'g2도 분할에 쓰므로 계단이 함께 움직입니다':'g2로 자르지 않아 계단이 가만히 있습니다')+'. 그래서 지금 g2='+s.g2v.toFixed(1)+'에서 두 예측선의 평균 차이는 '+meanDiff.toFixed(2)+'이고 g1='+g1grid[maxDi]+' 근처에서 가장 크게 벌어지며(차이 '+diffs[maxDi].toFixed(2)+'), 슬라이더를 움직이면 이 값들이 함께 바뀝니다. 「어떤 모델이 항상 좋다」가 아니라 「데이터의 구조에 맞는 모델을 고른다」는 것이 이 비교의 핵심입니다.'); }
   },
 
   // ══════════ 4. 잔차를 나란히 놓고 보기 ══════════
@@ -416,22 +432,25 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var showKeys=['ols','tree','bag'];
       var code=[
-        {t:'resid = {m: y_test - oof_pred[m] for m in models}', hl:'oof_pred'},
+        {t:'resid = {m: y - oof_pred[m] for m in models}', hl:'oof_pred'},
         {t:'big = {m: abs(resid[m]) > 1.3*cv_rmse[m] for m in models}', hl:'1.3*cv_rmse'},
         {t:'common = [i for i in idx if sum(big[m][i]) >= 4]', hl:'sum(big'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'residuals.py', s.step===2?1:(s.step===1?2:null));
       var ry=codeBot+22;
-      ctx.textAlign='left'; ctx.font='12px sans-serif'; ctx.fillStyle=DIM;
-      var caps=['다섯 모델의 out-of-fold 잔차(예측-실제)를 index별로 겹쳐 봅니다',
-                '공통 오차 구간: 5개 중 4개 이상 모델이 동시에 크게 틀리는 지점 — 데이터 자체의 잡음',
-                '모델 고유 약점: 딱 1개 모델만 크게 틀리는 지점 — 그 모델의 구조적 한계'];
+      ctx.textAlign='left'; ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM;
+      var caps=['검증 폴드로 빼 두고 예측한 잔차(예측과 실제의 차이) — 세 모델만 그렸습니다',
+                '공통 오차 지점: 5개 중 4개 이상이 동시에 크게 틀리는 곳',
+                '계열 고유 약점: 한 계열만 크게 틀리고 나머지는 멀쩡한 곳'];
       ctx.fillText(caps[s.step], W*0.04, ry);
       ctx.font='12px ui-monospace,Menlo,monospace';
-      if(s.step===1){ ctx.fillStyle=RED; ctx.fillText('공통 오차 지점 '+RESID20.commonIdx.length+'개 (g1='+RESID20.commonIdx.map(function(i){return G1[i];}).join(',')+')', W*0.04, ry+22); }
+      if(s.step===1){ ctx.fillStyle=RED; ctx.fillText('공통 오차 지점 '+RESID20.commonIdx.length+'개 (g1='+rangeStr20(RESID20.commonIdx)+')', W*0.04, ry+22); }
+      var famLin=RESID20.specific.lin, famTree=RESID20.specific.tree;
       if(s.step===2){
-        var wk=ORDER20.filter(function(k){return RESID20.specificByKey[k].length>0;}).sort(function(a,b){return RESID20.specificByKey[b].length-RESID20.specificByKey[a].length;})[0];
-        if(wk){ ctx.fillStyle=colorOf(wk); ctx.fillText(labelOf(wk)+' 고유 약점 '+RESID20.specificByKey[wk].length+'개 지점(g1='+RESID20.specificByKey[wk].map(function(i){return G1[i];}).join(',')+')', W*0.04, ry+22); }
+        ctx.fillStyle=colorOf('ols'); ctx.fillText('선형 계열 '+famLin.length+'곳(g1='+rangeStr20(famLin)+')', W*0.04, ry+22);
+        ctx.fillStyle=colorOf('tree'); ctx.fillText('회귀나무 '+famTree.length+'곳(g1='+rangeStr20(famTree)+')', W*0.04, ry+41);
+        ctx.fillStyle=DIM; ctx.font='11.5px sans-serif';
+        ctx.fillText('k-최근접이웃 '+RESID20.specific.knn.length+'곳·배깅 '+RESID20.specific.bag.length+'곳은 그리지 않았습니다', W*0.04, ry+60);
       }
 
       var px0=W*0.47, px1=W*0.965, pTop=30, pBot=200, zy=(pTop+pBot)/2;
@@ -452,17 +471,18 @@
         ctx.globalAlpha=1;
       });
       if(s.step===2){
-        var wk2=ORDER20.filter(function(k){return RESID20.specificByKey[k].length>0;}).sort(function(a,b){return RESID20.specificByKey[b].length-RESID20.specificByKey[a].length;})[0];
-        if(wk2){
-          ctx.strokeStyle=colorOf(wk2); ctx.lineWidth=2;
-          RESID20.specificByKey[wk2].forEach(function(i){ var r=Y20[i]-CV20[wk2].oof[i]; ctx.beginPath(); ctx.arc(PX(G1[i]),PY(r),7,0,7); ctx.stroke(); });
-        }
+        [['ols',famLin],['tree',famTree]].forEach(function(pair){
+          ctx.strokeStyle=colorOf(pair[0]); ctx.lineWidth=2;
+          pair[1].forEach(function(i){ var r=Y20[i]-CV20[pair[0]].oof[i]; ctx.beginPath(); ctx.arc(PX(G1[i]),PY(r),7,0,7); ctx.stroke(); });
+        });
       }
       ctx.textAlign='left'; ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText(shortOf('ols')+'=파랑  '+shortOf('tree')+'=초록  '+shortOf('bag')+'=빨강   x축: g1(자료 순서)', px0, pBot+22);
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (전체 잔차 → 공통 오차구간 → 모델 고유 약점)', true);
-      E.big('잔차를 나란히 놓고 보기', '평균 RMSE 하나로는 「어디서」 틀리는지가 보이지 않습니다. 다섯 모델의 out-of-fold 잔차(그 데이터가 검증 폴드였을 때의 예측-실제)를 index별로 겹쳐 보면, <b>공통 오차 구간</b>(5개 모델 중 4개 이상이 동시에 자기 평균 RMSE의 1.3배 넘게 틀리는 지점, 실측 '+RESID20.commonIdx.length+'곳)이 드러납니다 — 이런 지점은 어느 모델을 써도 못 고치는 <b>데이터 자체의 잡음</b>일 가능성이 큽니다. 반대로 <b>모델 고유 약점</b>(딱 1개 모델만 크게 틀리는 지점)은 그 모델의 구조적 한계를 가리킵니다 — 이번 데이터에서는 선형모델이 문턱(g1=22) 근처에서만 유독 크게 틀리는데, 이는 3장에서 본 「모델이 보는 세상이 다르다」의 잔차판 증거입니다.'); }
+      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (전체 잔차 → 공통 오차 → 계열 고유 약점)', true);
+      var treeSplits=[]; (function collect(n){ if(n.leaf) return; if(n.fi===0) treeSplits.push(n.thresh); collect(n.left); collect(n.right); })(FULL20.tree);
+      treeSplits.sort(function(a,b){return a-b;});
+      E.big('잔차를 나란히 놓고 보기', '평균 RMSE 하나로는 「어디서」 틀리는지가 보이지 않습니다. 각 점을 검증 폴드로 빼 두고 예측한 값(out-of-fold 예측)과 실제 값의 차이가 잔차이고, 다섯 모델의 잔차를 계산하되 화면에는 선형·나무·배깅 세 모델만 그렸습니다. 자기 평균 RMSE의 1.3배를 넘는 큰 오차를 기준으로, 다섯 중 4개 이상이 동시에 틀리는 <b>공통 오차 지점</b>은 g1='+rangeStr20(RESID20.commonIdx)+'뿐입니다 — 자료의 끝이라 한쪽에만 이웃이 있어 모델들이 안쪽 값으로 쏠리기 쉽지만, 잡음 탓인지 끝점 탓인지는 '+N20+'건만으로 가릴 수 없습니다. 반대로 <b>계열 고유 약점</b>은 한 계열만 크게 틀리는 지점입니다. 선형·능형은 사실상 같은 직선이라 한 계열로 묶었고(g1='+rangeStr20(famLin)+'), 꺾이는 자료에 직선을 맞추면 앞쪽 끝에서 자료보다 낮고 가운데에서 높게 지나가기 때문입니다. 회귀나무는 g1='+rangeStr20(famTree)+'에서 혼자 틀리는데, 전체 자료로 키운 나무의 경계('+treeSplits.map(function(v){return v.toFixed(1);}).join(', ')+') 바로 옆에서 계단 한 칸의 평균이 그 칸 가장자리 점들과 어긋나기 때문입니다. 20.3에서 본 「직선과 계단」 차이의 잔차판 증거입니다.'); }
   },
 
   // ══════════ 5. 무엇을 고를 것인가 ══════════
@@ -479,10 +499,13 @@
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'one_se_rule.py', Math.min(s.step,3));
       var ry=codeBot+22;
       ctx.font='12px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
+      var tight={key:null,m:Infinity}; SELECT20.accept.forEach(function(k){ if(k!==SELECT20.bestKey){ var mg=SELECT20.threshold-CV20[k].mean; if(mg<tight.m){ tight.m=mg; tight.key=k; } } });
+      if(tight.key===null){ tight.key=SELECT20.bestKey; tight.m=SELECT20.threshold-CV20[SELECT20.bestKey].mean; }
       var blocks=[
         [ {c:colorOf(SELECT20.bestKey), t:'1단계: 최저 평균 = '+labelOf(SELECT20.bestKey)+' ('+CV20[SELECT20.bestKey].mean.toFixed(3)+'±'+CV20[SELECT20.bestKey].se.toFixed(3)+')'} ],
         [ {c:GLD, t:'2단계: 임계값(평균+SE) = '+SELECT20.threshold.toFixed(3)},
-          {c:GLD, t:'통과: '+SELECT20.accept.map(labelOf).join(', ')} ],
+          {c:GLD, t:'통과: '+SELECT20.accept.map(labelOf).join(', ')},
+          {c:DIM, t:'가장 아슬아슬한 통과: '+labelOf(tight.key)+' (여유 '+tight.m.toFixed(3)+')'} ],
         [ {c:GRN, t:'3단계: 통과 중 가장 단순 = '+labelOf(SELECT20.chosen)+' (파라미터 '+INTERP20[SELECT20.chosen]+'개)'} ],
         [ {c:ROSE, t:'최종 선택: '+labelOf(SELECT20.chosen)+' — 1위와 동등, 훨씬 단순'} ]
       ];
@@ -515,7 +538,8 @@
       });
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 단계 (최저평균 → 임계값 → 단순함 → 최종선택)', true);
-      E.big('무엇을 고를 것인가', '실전 선택 절차는 네 단계입니다. ①평균 성능이 가장 좋은 모델을 찾고(여기선 '+labelOf(SELECT20.bestKey)+'), ②그 평균에 표준오차 1개를 더한 <b>임계값('+SELECT20.threshold.toFixed(2)+')</b> 안에 드는 모델을 모두 「통계적으로 구분 안 되는 후보」로 인정합니다(1-표준오차 규칙). ③그 후보들 중 가장 단순한(해석가능 파라미터가 적은) 모델을 고르면, ④최종 선택은 <b>'+labelOf(SELECT20.chosen)+'</b>입니다 — 1위와 성능은 사실상 같지만 계수 '+INTERP20[SELECT20.chosen]+'개짜리 수식이라 운영·설명이 훨씬 쉽습니다. 「가장 정확한 모델」이 아니라 「충분히 정확하면서 가장 다루기 쉬운 모델」을 고르는 것 — 이것이 16~19장 전체를 관통하는 실전 결론입니다.'); }
+      var chK=SELECT20.chosen, chDesc=(chK==='ols'||chK==='ridge')?('계수 '+INTERP20[chK]+'개짜리 수식'):(chK==='tree'?('잎 '+INTERP20[chK]+'개짜리 규칙표'):(chK==='knn'?('훈련점 '+INTERP20[chK]+'개를 기억하는 모델'):('잎 '+INTERP20[chK]+'개 나무들의 평균')));
+      E.big('무엇을 고를 것인가', '실전 선택 절차는 네 단계입니다. ①평균 성능이 가장 좋은 모델을 찾고(여기선 '+labelOf(SELECT20.bestKey)+'), ②그 평균에 표준오차 1개를 더한 <b>임계값('+SELECT20.threshold.toFixed(2)+')</b> 안에 드는 모델을 모두 「통계적으로 구분 안 되는 후보」로 인정합니다(1-표준오차 규칙). ③그 후보들 중 해석 규모(20.2의 계수·잎·기억점 수)가 가장 작은 모델을 고르면, ④최종 선택은 <b>'+labelOf(SELECT20.chosen)+'</b>입니다 — 1위와 성능은 사실상 같지만 '+chDesc+'라 운영·설명이 쉽습니다. 다만 임계값을 통과한 가장 아슬아슬한 후보('+labelOf(tight.key)+')의 여유는 '+tight.m.toFixed(3)+'로 작아서 폴드를 달리 나누면 결과가 달라질 수 있고, 계수·잎·훈련점은 세는 단위가 다른 수라 해석 규모는 대략의 순위로만 쓰입니다. 「가장 정확한 모델」이 아니라 「충분히 정확하면서 가장 다루기 쉬운 모델」을 고르는 것 — 이것이 16~19장 전체를 관통하는 실전 결론입니다.'); }
   }
 
   ];
