@@ -3,7 +3,7 @@
   "ch": "C++ 제7장 · 객체지향",
   "sec": "7.1 상속의 이해 (is-a)",
   "title": "상속의 이해 — is-a",
-  "narr": "class Cat : public Animal — 이미 만든 부모의 멤버를 그대로 물려받고, 그 위에 자식만의 기능을 얹습니다. '고양이는 동물이다(is-a)'라는 관계를 코드로 옮긴 것이 상속입니다.",
+  "narr": "class Cat : public Animal — 콜론 뒤의 <b>public</b>은 <b>상속 방식</b>입니다. 부모의 public 멤버가 자식에서도 public 으로 남는다는 뜻이고, 거의 항상 이것을 씁니다(빼면 class 의 기본인 private 상속이 되어 밖에서 c.eat() 도 못 부릅니다). 이미 만든 부모의 멤버를 그대로 물려받고, 그 위에 자식만의 기능을 얹습니다. '고양이는 동물이다(is-a)'라는 관계를 코드로 옮긴 것이 상속입니다. 이 장의 코드 패널은 설명에 필요한 조각입니다(#include 와 main 은 생략했고, 맨 아래 문장들은 main 안에 있다고 보시면 됩니다).",
   "more": "물려받으면 같은 코드를 다시 쓰지 않아도 됩니다 — 재사용과 확장이 객체지향의 핵심입니다.",
   "more_en": "class Cat : public Animal — a derived class inherits the base class's members and extends them. Inheritance models the natural 'is-a' relationship.",
   "problem": "Dog 클래스를 Animal 로부터 상속받아 bark() 메서드를 추가로 정의하려면 어떻게 선언할까요?\n\n정답: class Dog : public Animal { public: void bark(){ ... } };  — Animal 의 name·eat·sleep 은 자동으로 물려받고 bark() 만 새로 얹습니다."
@@ -12,15 +12,15 @@
   "ch": "C++ 제7장 · 객체지향",
   "sec": "7.2 protected 접근",
   "title": "protected — 자식에게만 여는 문",
-  "narr": "private 은 나(부모)만, public 은 누구나, protected 는 딱 자식 클래스까지만. 외부에는 숨기되 상속받은 자식은 쓰게 하고 싶을 때 protected 로 열어 둡니다.",
-  "more": "접근 매트릭스가 규칙 그대로입니다 — private 은 자식도 X, protected 는 자식만 O, public 은 외부까지 O.",
+  "narr": "아래 표는 <code>class Cat : public Animal</code>(public 상속)일 때의 규칙입니다. private 은 나(부모)만, public 은 누구나, protected 는 딱 자식 클래스까지만. 외부에는 숨기되 상속받은 자식은 쓰게 하고 싶을 때 protected 로 열어 둡니다.",
+  "more": "접근 매트릭스가 public 상속일 때의 규칙 그대로입니다(protected 상속이면 부모의 public·protected 멤버가 자식 안에서 protected 로, private 상속이면 private 으로 한 단계씩 좁아집니다) — private 은 자식도 X, protected 는 자식만 O, public 은 외부까지 O.",
   "more_en": "private hides even from children; protected opens only to derived classes; public is open to all. protected keeps encapsulation while enabling inheritance."
  },
  "cpp7_03": {
   "ch": "C++ 제7장 · 객체지향",
   "sec": "7.3 유도 클래스 생성자",
   "title": "유도 클래스 생성자 — 부모부터",
-  "narr": "Cat(string n, int a) : Animal(n), age(a) — 자식 생성자는 초기화 리스트에서 부모 생성자를 먼저 호출해 물려받은 부분을 정확히 채웁니다. 안 적으면 부모의 기본 생성자가 자동 호출됩니다(없으면 오류).",
+  "narr": "Cat(string n, int a) : Animal(n), age(a) — 자식 생성자는 초기화 리스트에서 부모 생성자를 먼저 호출해 물려받은 부분을 정확히 채웁니다. 안 적으면 부모의 기본 생성자가 자동 호출됩니다(없으면 오류). 탭하면 호출 → 부모 호출 → 부모 본문 → 자식 멤버 초기화 → 자식 본문 순으로 코드 줄이 움직입니다.",
   "more": "출력이 'Animal(...)' 다음 'Cat(...)' 순인 이유 — 집은 언제나 기초(부모)부터 올립니다.",
   "more_en": "A derived constructor must invoke a base constructor first (via the initializer list) to build the inherited part before the child's own."
  },
@@ -28,15 +28,15 @@
   "ch": "C++ 제7장 · 객체지향",
   "sec": "7.4 생성/소멸 순서",
   "title": "생성과 소멸의 순서",
-  "narr": "생성은 부모 → 자식 순으로 기초부터 올라가고, 소멸은 자식 → 부모의 정확한 역순입니다. 자식은 부모 위에 세워졌으니, 부모를 먼저 없애면 자식이 밟고 선 땅이 사라지기 때문입니다.",
+  "narr": "생성은 부모 → 자식 순으로 기초부터 올라가고, 소멸은 자식 → 부모의 정확한 역순입니다. 자식은 부모 위에 세워졌으니, 부모를 먼저 없애면 자식이 밟고 선 땅이 사라지기 때문입니다. 코드 패널의 생성자·소멸자가 각각 한 줄씩 출력하며 아래 사건이 일어납니다.",
   "more": "스택처럼 나중에 지어진 것부터 헐립니다(LIFO) — 다음 장 '가상 소멸자'의 열쇠가 됩니다.",
   "more_en": "Construction runs base→derived; destruction runs the exact reverse, derived→base — later-built parts are torn down first (LIFO)."
  },
  "cpp7_05": {
   "ch": "C++ 제7장 · 객체지향",
-  "sec": "7.5 재정의와 이름 가림",
-  "title": "재정의(overriding)와 이름 가림",
-  "narr": "자식이 부모와 같은 이름의 함수를 재정의하면 자식 것이 부모 것을 가립니다(name hiding). c.speak() 는 자식 것을, 부모 것은 c.Animal::speak() 로 콕 집어 부릅니다.",
+  "sec": "7.5 이름 가림(재정의가 아님)",
+  "title": "이름 가림(name hiding) — 재정의와 다릅니다",
+  "narr": "자식이 부모와 같은 이름의 함수를 다시 정의하면 자식 것이 부모 것을 <b>가립니다(name hiding)</b>. c.speak() 는 자식 것을, 부모 것은 c.Animal::speak() 로 콕 집어 부릅니다. 이것은 8장의 <b>재정의(override)</b>와 다릅니다 — override 는 부모 함수가 virtual 일 때 그것을 갈아끼우는 것이고, 지금처럼 비가상 함수는 그냥 이름만 가려질 뿐입니다.",
   "more": "아직은 '정적 바인딩' — 변수의 적힌 타입으로 함수가 정해집니다. Animal* 포인터로 부르면? 다음 장 virtual 이 답합니다.",
   "more_en": "Redefining a same-named function in a child hides the parent's (name hiding). This is still static binding — the vtable/virtual keyword of chapter 8 changes that."
  },
@@ -44,7 +44,7 @@
   "ch": "C++ 제7장 · 객체지향",
   "sec": "7.1 심화 · is-a 원칙과 잘못된 상속",
   "title": "is-a 원칙과 잘못된 상속",
-  "narr": "public 상속의 계약은 '자식은 부모다(is-a)' — 부모를 쓰는 코드가 자식으로 바뀌어도 똑같이 동작해야 합니다. 정사각형이 직사각형을 상속하면 setW(5)·setH(4) 뒤 넓이가 20이 아닌 16이 되어 부모의 기대가 깨집니다.",
+  "narr": "public 상속의 계약은 '자식은 부모다(is-a)' — 부모를 쓰는 코드가 자식으로 바뀌어도 똑같이 동작해야 합니다. Rectangle 을 받는 함수 resize 가 setW(5)·setH(4) 를 부르면 넓이 20을 기대하는데, Square 를 넘기면 16이 되어 그 기대가 깨집니다. (코드의 virtual 은 “자식이 고친 함수가 부모 이름으로 불러도 그대로 불리게 한다”는 표시이며 8장에서 배웁니다.)",
   "more": "수학적 '특수한 경우'와 코드의 '치환 가능'은 다릅니다 — 부모의 모든 동작 계약을 자식이 지키는지 늘 확인하세요.",
   "more_en": "public inheritance means 'is-a' — a child must behave wherever the parent is expected. Square inheriting Rectangle breaks setW/setH invariants (area becomes 16, not 20). Mathematical specialization is not behavioral substitutability."
  },
@@ -58,10 +58,10 @@
  },
  "cpp7_05_novre": {
   "ch": "C++ 제7장 · 객체지향",
-  "sec": "7.5 심화 · 비가상함수 재정의 금지",
-  "title": "비가상함수를 재정의하지 말라",
+  "sec": "7.5 심화 · 비가상함수 다시 정의 금지",
+  "title": "비가상함수를 다시 정의(가림)하지 말라",
   "narr": "비가상 함수는 정적 바인딩이라 포인터·참조의 '적힌 타입'으로 호출이 정해집니다. 같은 객체 d 를 Derived* 로 부르면 'Derived', Base* 로 부르면 'Base' — 손잡이에 따라 다르게 행동하니 거의 항상 버그입니다.",
-  "more": "행동을 다형적으로 바꾸려면 부모에서 virtual 로 선언하고, 그럴 뜻이 없는 비가상 함수는 자식에서 같은 이름으로 재정의하지 마세요.",
+  "more": "행동을 다형적으로 바꾸려면 부모에서 virtual 로 선언하고, 그럴 뜻이 없는 비가상 함수는 자식에서 같은 이름으로 다시 정의하지 마세요(이름 가림).",
   "more_en": "Non-virtual functions bind statically to the pointer/reference type, so the same object gives different results through Base* vs Derived* — almost always a bug. Never redefine an inherited non-virtual function."
  }
 }

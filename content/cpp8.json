@@ -3,15 +3,15 @@
   "ch": "C++ 제8장 · 객체지향",
   "sec": "8.1 객체 포인터 참조관계",
   "title": "객체 포인터 참조관계",
-  "narr": "Animal* p = new Cat(); — 부모 타입 포인터가 자식 객체를 가리킬 수 있습니다(Cat is-a Animal). 다만 p 로 보이는 창은 Animal 부분뿐이라 p->eat() 은 되지만 p->meow() 는 컴파일 오류입니다.",
-  "more": "'포인터 타입 vs 실제 객체'의 어긋남이 다형성의 무대입니다 — 둘 다 가진 함수는 누구 걸 부를까요?",
+  "narr": "Animal* p = new Cat(); — 부모 타입 포인터가 자식 객체를 가리킬 수 있습니다(Cat is-a Animal). 다만 p 로 보이는 창은 Animal 부분뿐이라 p->eat() 은 되지만 p->meow() 는 컴파일 오류입니다. 이 장의 코드 패널은 설명에 필요한 조각입니다(#include 와 main 은 생략했고, 맨 아래 문장들은 main 안에 있다고 보시면 됩니다).",
+  "more": "'포인터 타입 vs 실제 객체'의 어긋남이 다형성의 무대입니다 — 둘 다 가진 함수는 누구 걸 부를까요? (이 장면은 new 로 만든 객체를 정리하는 delete 를 생략했습니다. 부모 포인터로 delete 할 때 생기는 문제는 8.4에서 다룹니다.)",
   "more_en": "A base pointer can point to a derived object, but it only sees the base part's interface. This gap between pointer type and actual object sets the stage for polymorphism."
  },
  "cpp8_02": {
   "ch": "C++ 제8장 · 객체지향",
   "sec": "8.2 virtual 함수 (동적 바인딩)",
   "title": "virtual — 진짜 객체가 대답한다",
-  "narr": "virtual 이 없으면 포인터의 적힌 타입(Animal)으로 함수가 미리 정해집니다(정적 바인딩) — 고양이인데 '...'. virtual 을 붙이면 실행 순간 실제 객체(Cat)가 Cat::speak 를 부릅니다(동적 바인딩) — 'Meow'.",
+  "narr": "virtual 이 없으면 포인터의 적힌 타입(Animal)으로 함수가 미리 정해집니다(정적 바인딩) — 고양이인데 '...'. virtual 을 붙이면 실행 순간 실제 객체(Cat)가 Cat::speak 를 부릅니다(동적 바인딩) — 'Meow'. 화면을 탭하면 코드 커서가 호출 줄에서 실제로 불리는 speak 줄로 건너뜁니다.",
   "more": "부모 손잡이 하나로 어떤 자식이든 제 목소리를 내게 하는 것 — C++ 다형성의 문은 오직 virtual 로 열립니다.",
   "more_en": "Without virtual, the call binds statically to the pointer's declared type. With virtual, it binds dynamically to the actual object — the essence of polymorphism.",
   "problem": "Animal* p = new Cat(); p->speak(); 가 'Meow' 를 출력하게 하려면 Animal 의 speak() 를 어떻게 선언해야 할까요?\n\n정답: virtual string speak(); — virtual 을 붙여야 동적 바인딩이 일어나 실제 객체(Cat)의 speak 가 호출됩니다. virtual 이 없으면 'Animal' 것이 불려 '...' 이 나옵니다."
@@ -28,7 +28,7 @@
   "ch": "C++ 제8장 · 객체지향",
   "sec": "8.4 가상 소멸자",
   "title": "가상 소멸자 (핵심 규칙)",
-  "narr": "Animal* p = new Cat(); delete p; — 부모 소멸자에 virtual 이 없으면 ~Animal 만 불리고 ~Cat 이 건너뛰어져, Cat 이 잡은 힙 자원이 새어 나갑니다. virtual ~Animal() 로 만들면 ~Cat → ~Animal 이 순서대로 불려 누수 0.",
+  "narr": "Animal* p = new Cat(); delete p; — 부모 소멸자에 virtual 이 없으면 표준상 <b>정의되지 않은 동작</b>입니다. 흔한 결과는 ~Animal 만 불리고 ~Cat 이 건너뛰어져 Cat 이 잡은 힙 자원이 새는 것입니다(화면의 400바이트는 int 가 4바이트일 때의 100×4). virtual ~Animal() 로 만들면 ~Cat → ~Animal 이 순서대로 불려 누수 0. 탭하면 delete 가 소멸자를 따라가는 코드 줄이 움직입니다.",
   "more": "규칙: 다형적으로 쓸(부모 포인터로 delete 할) 기반 클래스에는 반드시 가상 소멸자를 두라.",
   "more_en": "Deleting a derived object via a base pointer calls only ~Base unless the base destructor is virtual — leaking the derived resource. Give polymorphic base classes a virtual destructor."
  },
@@ -44,8 +44,8 @@
   "ch": "C++ 제8장 · 객체지향",
   "sec": "8.2 심화 · NVI 관용구",
   "title": "NVI(비가상 인터페이스) 관용구",
-  "narr": "바깥에 드러나는 run() 은 비가상으로 고정하고, 그 안에서 private 가상 doRun() 을 부릅니다. 전·후처리(로깅 등)는 부모가 붙박이로 통제하고, 파생은 가운데 알맹이만 재정의 — 순서는 start → 알맹이 → end 로 항상 같습니다.",
-  "more": "'무엇을 언제 하는지(뼈대)는 부모가, 그 사이 알맹이만 자식이' — 재정의의 범위를 안전하게 좁히는 설계 관용구입니다.",
+  "narr": "바깥에 드러나는 run() 은 비가상으로 고정하고, 그 안에서 private 가상 doRun() 을 부릅니다. 전·후처리(로깅 등)는 부모가 붙박이로 통제하고, 파생은 가운데 알맹이만 재정의(override) — 순서는 start → 알맹이 → end 로 항상 같습니다.",
+  "more": "'무엇을 언제 하는지(뼈대)는 부모가, 그 사이 알맹이만 자식이' — 재정의의 범위를 안전하게 좁히는 설계 관용구입니다. doRun 이 private 이어도 파생이 재정의할 수 있는 까닭은, 접근 권한이 “누가 호출하느냐”에만 적용되고 재정의에는 적용되지 않기 때문입니다.",
   "more_en": "A public non-virtual run() calls a private virtual doRun(). The parent fixes the pre/post steps; derived classes override only the middle. This narrows what can be overridden, keeping the skeleton consistent."
  },
  "cpp8_02_defarg": {
@@ -60,7 +60,7 @@
   "ch": "C++ 제8장 · 객체지향",
   "sec": "8.3 심화 · 순수 가상함수에 구현 제공",
   "title": "순수 가상함수에 구현 제공",
-  "narr": "= 0 은 '몸통이 없다'가 아니라 '파생이 반드시 재정의해야 한다'는 뜻일 뿐 — 순수 가상함수에도 클래스 밖에서 구현을 붙일 수 있습니다. 파생 Dog 는 move() 를 재정의하되 Animal::move() 로 공통 기본동작을 재사용하고 자기 것을 덧붙입니다.",
+  "narr": "= 0 은 '몸통이 없다'가 아니라 '파생이 반드시 재정의해야 한다'는 뜻일 뿐 — 순수 가상함수에도 클래스 밖에서 구현을 붙일 수 있습니다. 파생 Dog 는 move() 를 재정의하되 Animal::move() 로 공통 기본동작을 재사용하고 자기 것을 덧붙입니다. 코드 끝의 d.move() 호출이 아래 출력을 만듭니다.",
   "more": "인터페이스는 강제하되(재정의 필수), 공통 살림은 부모가 한 번만 써 두고 자식이 Base::f() 로 빌려 쓰는 — 중복을 줄이는 관용구입니다.",
   "more_en": "A pure virtual (=0) still may have a body defined out of class. The class stays abstract, but derived classes can reuse the shared default via Base::f() while adding their own — reducing duplication."
  }

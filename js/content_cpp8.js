@@ -88,7 +88,7 @@
       ][s.step];
       ctx.fillStyle=msg.c; ctx.font='600 14px sans-serif'; ctx.fillText(msg.t, lx, ly);
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-      ctx.fillText('그렇다면 물려받아 재정의한 함수는? 다음 장면 virtual 이 핵심입니다.', lx, ly+24);
+      ctx.fillText('그렇다면 물려받아 재정의한 함수는? 다음 장면 virtual 이 핵심입니다. (new 로 만든 객체를 delete 로 정리하는 문제는 8.4)', lx, ly+24);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 대입 → eat() OK → meow() 오류', true);
       E.big('객체 포인터의 참조관계 — 부모 손잡이로 자식 잡기', '"고양이는 동물이다"라는 상속 관계는 포인터에서도 통합니다. Animal* p = new Cat(); — 부모 타입 포인터가 자식 객체를 아무 문제 없이 가리킵니다. 여기서 미묘한 점: 포인터 p 에 적힌 타입은 Animal* 이므로, p 를 통해 보이는 창은 딱 Animal 부분(name, eat, sleep)뿐입니다. 실제 상자 안엔 Cat 의 meow() 도 들어 있지만, p->meow() 라고 쓰면 컴파일러가 "Animal 에는 meow 가 없다"며 막습니다. 이 "포인터 타입 vs 실제 객체"의 어긋남이 다형성의 무대입니다 — 그럼 p->speak() 처럼 부모·자식 둘 다 가진 함수는 누구 걸 부를까요? virtual 이 답합니다.'); }
@@ -96,10 +96,11 @@
 
   // ══════════ 2. virtual 함수 — 동적 바인딩 ══════════
   { id:'cpp8_02',
-    enter:function(E){ var self=this; this.s={v:1};
+    enter:function(E){ var self=this; this.s={v:1,step:0};
       E.controls('<div class="ctrl"><label>speak() 앞 virtual</label><input type="range" id="vt" min="0" max="1" step="1" value="1"><output id="vto">virtual 있음</output></div>');
-      E.bind('#vt','input',function(e){ self.s.v=+e.target.value; document.getElementById('vto').textContent = self.s.v? 'virtual 있음':'virtual 없음'; E.blip(self.s.v?420:300,0.07); });
+      E.bind('#vt','input',function(e){ self.s.v=+e.target.value; self.s.step=0; document.getElementById('vto').textContent = self.s.v? 'virtual 있음':'virtual 없음'; E.blip(self.s.v?420:300,0.07); });
       E.setOn([]); },
+    tap:function(E){ this.s.step=(this.s.step+1)%2; E.blip(340+this.s.step*100,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var v=s.v; // 1=virtual, 0=아님
       var vk = v? 'virtual ':'';
@@ -116,7 +117,7 @@
         {t:'Animal* p = new Cat();', hl:'new Cat()'},
         {t:'cout << p->speak();', hl:'p->speak()'}
       ];
-      codePanel(E, W*0.04, H*0.11, W*0.48, code, v?'virtual_dynamic.cpp':'no_virtual_static.cpp', 10);
+      codePanel(E, W*0.04, H*0.11, W*0.48, code, v?'virtual_dynamic.cpp':'no_virtual_static.cpp', s.step===0?10:(v?7:2));   // 0=호출 줄, 1=실제로 불리는 speak 본문 줄
 
       // 골든룰: 바인딩 규칙으로 실제 호출 결정
       // virtual 있으면 실제객체(Cat)의 speak → "Meow"
@@ -163,7 +164,7 @@
                     : 'virtual 이 없으면 "포인터에 적힌 타입"이 대답 — 자식 것이 무시됩니다.',
                   W*0.05, H*0.93);
 
-      E.tapHint(W/2, H*0.96, '슬라이더로 virtual 유무를 켜고 끄며 결과를 비교하세요', true);
+      E.tapHint(W/2, H*0.96, '슬라이더로 virtual 유무를 켜고 끄세요 · 화면 탭 = 호출 줄 ↔ 실제로 불리는 speak 줄', true);
       E.big('virtual — 진짜 객체가 대답한다 (동적 바인딩)', '앞 장의 벽을 넘을 시간입니다. Animal* p = new Cat(); 로 두고 p->speak() 를 부르면 누구 게 불릴까요? 답은 speak 앞에 virtual 이 붙었는지에 달렸습니다. virtual 이 없으면 컴파일러는 p 의 "적힌 타입"(Animal)만 보고 미리 Animal::speak 로 못 박습니다 — 정적 바인딩. 그래서 고양이인데도 "..." 이 나오죠. 하지만 virtual 을 붙이면, 프로그램이 실행되는 순간 p 가 "실제로 들고 있는 객체"가 Cat 임을 확인하고 Cat::speak 를 부릅니다 — 동적 바인딩. 이제 "Meow" 가 나옵니다. 부모 손잡이 하나로 어떤 자식이든 제 목소리를 내게 하는 것, 이것이 다형성입니다. C++ 에서 다형성의 문은 오직 virtual 로 열립니다.'); }
   },
 
@@ -179,11 +180,11 @@
         {t:'};', dim:true},
         {t:'// Shape s;  // 오류! 인스턴스 못 만듦', hl:'오류'},
         {t:'class Circle : public Shape {', hl:'Circle'},
-        {t:'  double r;', hl:'r'},
+        {t:'  double r = 3;', hl:'r'},
         {t:'  double area(){ return 3.14159*r*r; }', hl:'area'},
         {t:'};', dim:true},
         {t:'class Rect : public Shape {', hl:'Rect'},
-        {t:'  double w, h;', hl:'w, h'},
+        {t:'  double w = 4, h = 2;', hl:'w'},
         {t:'  double area(){ return w*h; }', hl:'area'},
         {t:'};', dim:true}
       ];
@@ -241,10 +242,11 @@
 
   // ══════════ 4. 가상 소멸자 (핵심 규칙) ══════════
   { id:'cpp8_04',
-    enter:function(E){ var self=this; this.s={v:1};
+    enter:function(E){ var self=this; this.s={v:1,step:0};
       E.controls('<div class="ctrl"><label>~Animal 앞 virtual</label><input type="range" id="vd" min="0" max="1" step="1" value="1"><output id="vdo">virtual 있음</output></div>');
-      E.bind('#vd','input',function(e){ self.s.v=+e.target.value; document.getElementById('vdo').textContent = self.s.v?'virtual 있음':'virtual 없음'; E.blip(self.s.v?420:280,0.07); });
+      E.bind('#vd','input',function(e){ self.s.v=+e.target.value; self.s.step=0; document.getElementById('vdo').textContent = self.s.v?'virtual 있음':'virtual 없음'; E.blip(self.s.v?420:280,0.07); });
       E.setOn([]); },
+    tap:function(E){ var n=this.s.v?3:2; this.s.step=(this.s.step+1)%n; E.blip(340+this.s.step*80,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var v=s.v, vk= v?'virtual ':'';
       var code=[
@@ -262,21 +264,26 @@
         {t:'Animal* p = new Cat();', hl:'new Cat()'},
         {t:'delete p;   // 부모 포인터로 소멸', hl:'delete p'}
       ];
-      codePanel(E, W*0.03, H*0.10, W*0.50, code, v?'virtual_dtor.cpp':'nonvirtual_dtor_leak.cpp', 12);
+      var path = v ? [12,8,2] : [12,2];   // delete p → (virtual 이면 ~Cat 본문 → ) ~Animal
+      var step = Math.min(s.step, path.length-1);
+      codePanel(E, W*0.03, H*0.10, W*0.50, code, v?'virtual_dtor.cpp':'nonvirtual_dtor_leak.cpp', path[step]);
 
       // 골든룰: 규칙으로 어떤 소멸자가 불리는지 결정
       // virtual 이면 ~Cat → ~Animal 둘 다, delete[] buf 실행 → 누수 없음
       // 아니면 ~Animal 만 → buf 미해제 → 누수
       var callsCat = (v===1);
-      var out = callsCat ? '~Cat ~Animal ' : '~Animal ';
+      var last = (step===path.length-1);    // 마지막 단계에서 결과를 판정
+      var out = '';
+      if(callsCat){ if(step>=1) out+='~Cat '; if(step>=2) out+='~Animal '; }
+      else { if(step>=1) out+='~Animal '; }
       var leak = !callsCat;                 // buf 해제 안 됨
-      var leakBytes = leak ? 100*4 : 0;     // int[100] = 400바이트 실계산
+      var leakBytes = leak ? 100*4 : 0;     // int[100]: int 가 4바이트인 환경에서 400바이트
 
       // 우측: delete p 로 불리는 소멸자 사슬
       var bx=W*0.58, by=H*0.18, rowh=46;
       ctx.textAlign='left';
       // ~Cat 노드
-      ctx.globalAlpha = callsCat?1:0.28;
+      ctx.globalAlpha = callsCat?(step>=1?1:0.45):0.28;
       roundRect(ctx,bx,by,W*0.34,40,8); ctx.fillStyle= callsCat?'rgba(126,224,176,0.14)':'rgba(255,255,255,0.03)'; ctx.fill();
       ctx.strokeStyle= callsCat?GRN:'rgba(255,255,255,0.2)'; ctx.lineWidth= callsCat?2:1.2; roundRect(ctx,bx,by,W*0.34,40,8); ctx.stroke();
       ctx.fillStyle= callsCat?GRN:DIM; ctx.font='600 13px ui-monospace,monospace';
@@ -291,31 +298,34 @@
 
       // 출력 + 누수 판정
       var oy=ay+70;
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('cout 출력:', bx, oy);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText(callsCat?'cout 출력:':'cout 출력 (흔한 결과):', bx, oy);
       ctx.fillStyle=GRN; ctx.font='600 16px ui-monospace,Menlo,monospace'; ctx.fillText(out, bx, oy+24);
 
       var ly=oy+58;
-      if(leak){ ctx.fillStyle=RED; ctx.font='700 17px sans-serif';
-        ctx.fillText('⚠ 메모리 누수 '+leakBytes+' 바이트!', bx, ly);
+      if(!last){ ctx.fillStyle=DIM; ctx.font='13px sans-serif';
+        ctx.fillText('delete p 가 실행되는 중 — 탭해서 다음 줄로 가세요.', bx, ly); }
+      else if(leak){ ctx.fillStyle=RED; ctx.font='700 15px sans-serif';
+        ctx.fillText('⚠ 정의되지 않은 동작 — 흔히 buf 약 '+leakBytes+' 바이트 누수', bx, ly);
         ctx.fillStyle=RED; ctx.font='12.5px sans-serif';
-        ctx.fillText('~Cat 이 안 불려 delete[] buf 가 실행되지 못했습니다.', bx, ly+22); }
+        ctx.fillText('~Cat 이 불리지 않으면 delete[] buf 가 실행되지 못합니다(int 4바이트 기준).', bx, ly+22); }
       else { ctx.fillStyle=GRN; ctx.font='700 17px sans-serif';
         ctx.fillText('✓ 누수 0 바이트', bx, ly);
         ctx.fillStyle=GRN; ctx.font='12.5px sans-serif';
         ctx.fillText('~Cat 이 먼저 불려 힙 자원을 안전하게 반납했습니다.', bx, ly+22); }
 
       ctx.fillStyle= v?GRN:GLD; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('규칙: 부모 포인터로 delete 할 자식이 있다면 부모 소멸자는 반드시 virtual.', W*0.05, H*0.92);
+      ctx.fillText('규칙: 부모 포인터로 delete 할 자식이 있다면 부모 소멸자는 반드시 virtual (virtual 이 없으면 표준상 정의되지 않은 동작).', W*0.05, H*0.92);
 
-      E.tapHint(W/2, H*0.96, '슬라이더로 ~Animal 의 virtual 을 켜고 끄며 누수를 비교하세요', true);
+      E.tapHint(W/2, H*0.96, '슬라이더로 ~Animal 의 virtual 을 켜고 끄세요 · 화면 탭 = delete 가 소멸자를 따라가는 줄', true);
       E.big('가상 소멸자 — 자원을 새지 않게 (핵심 규칙)', 'Animal* p = new Cat(); delete p; — 부모 포인터로 자식을 지웁니다. 이때 부모 소멸자에 virtual 이 없으면, 컴파일러는 포인터 타입만 보고 ~Animal 만 부릅니다. 자식 ~Cat 은 건너뛰어지죠. 문제는 Cat 이 생성자에서 new int[100] 으로 힙을 잡았고 그 반납을 ~Cat 의 delete[] 에 맡겼다는 것 — ~Cat 이 안 불리면 그 400바이트는 영영 새어 나갑니다. 해결은 한 단어: 부모 소멸자를 virtual ~Animal() 로 만들면, delete p 가 실제 객체가 Cat 임을 알아채 ~Cat → ~Animal 을 순서대로 부릅니다. 자원은 안전히 반납되고 누수는 0. 한 문장 규칙으로 요약하면 — "다형적으로 쓸 기반 클래스에는 가상 소멸자를 두라."'); }
   },
 
   // ══════════ 5. 다형성 활용 — Shape* 배열 넓이 합 ══════════
   { id:'cpp8_05',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(340+this.s.step*50,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%10; E.blip(340+this.s.step*40,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
+      var PI=3.14159;   // Circle::area 가 쓰는 상수(코드와 같은 값)
       // 도형 배열 (결정적). type: 0=Circle(r), 1=Rect(w,h)
       var shapes=[
         {ty:0, r:2},          // Circle r=2
@@ -323,7 +333,7 @@
         {ty:0, r:1.5},        // Circle r=1.5
         {ty:1, w:5, h:2}      // Rect 5×2
       ];
-      function areaOf(sh){ return sh.ty===0 ? Math.PI*sh.r*sh.r : sh.w*sh.h; }
+      function areaOf(sh){ return sh.ty===0 ? PI*sh.r*sh.r : sh.w*sh.h; }
       function nameOf(sh){ return sh.ty===0 ? ('Circle(r='+sh.r+')') : ('Rect('+sh.w+'×'+sh.h+')'); }
       function formOf(sh){ return sh.ty===0 ? ('π·'+sh.r+'²') : (sh.w+'·'+sh.h); }
 
@@ -335,19 +345,20 @@
         {t:'double total = 0;', hl:'total'},
         {t:'for (Shape* s : shapes)', hl:'for'},
         {t:'    total += s->area();  // 각자!', hl:'s->area()'},
-        {t:'cout << "합 = " << total;', hl:'total'}
+        {t:'cout << "합 = " << total;   // 합 = 41.6349', hl:'total'}
       ];
-      codePanel(E, W*0.04, H*0.12, W*0.46, code, 'polymorphism_sum.cpp', s.step===0?0:(s.step<5?6:7));
+      codePanel(E, W*0.04, H*0.12, W*0.46, code, 'polymorphism_sum.cpp', [0,5,6,5,6,5,6,5,6,7][s.step]);   // 0 배열 · (for 줄 → 본문) 4번 · 합 출력
 
       // 우측: 배열 순회하며 각 도형 area() 실계산, running total 누적
       var tx=W*0.56, ty=H*0.18, rowh=48;
-      var visited = s.step;      // step 1..4 → 도형 0..3 처리, step 4 = 전부
+      var visited = Math.min(4,Math.floor(s.step/2));       // 본문까지 실행된 도형 수
+      var cur = s.step===0?-1:Math.min(3,Math.ceil(s.step/2)-1);   // for 가 지금 고른 도형
       var total=0;
       ctx.textAlign='left';
       ctx.fillStyle=CPD; ctx.font='600 13px sans-serif'; ctx.fillText('for 루프 — 부모 포인터 하나로 각자의 area()', tx, ty-12);
       for(var i=0;i<shapes.length;i++){ var sh=shapes[i], done=(i<visited), a=areaOf(sh);
         if(done) total+=a;
-        var ry=ty+i*rowh, active=(i===visited-1);
+        var ry=ty+i*rowh, active=(i===cur);
         var col = sh.ty===0?GRN:BLU;
         ctx.globalAlpha = done?1:0.32;
         roundRect(ctx,tx,ry,W*0.38,rowh-8,8); ctx.fillStyle= done? (sh.ty===0?'rgba(126,224,176,0.10)':'rgba(122,184,255,0.10)') : 'rgba(255,255,255,0.03)'; ctx.fill();
@@ -369,14 +380,14 @@
       ctx.fillText('total += s->area()  (누적)', tx, sy);
       var col= (visited>=4)?GRN:GLD;
       ctx.fillStyle=col; ctx.font='700 22px ui-monospace,Menlo,monospace';
-      ctx.fillText('합 = '+total.toFixed(3), tx, sy+30);
+      ctx.fillText((s.step>=9?'출력 → ':'')+'합 = '+(s.step>=9?String(Number(total.toPrecision(6))):total.toFixed(3)), tx, sy+30);
       if(visited>=4){ ctx.fillStyle=DIM; ctx.font='13.5px sans-serif';
-        ctx.fillText('= '+(Math.PI*4).toFixed(3)+' + 12 + '+(Math.PI*2.25).toFixed(3)+' + 10  (원 둘은 πr²)', tx, sy+52); }
+        ctx.fillText('= '+(PI*4).toFixed(3)+' + 12 + '+(PI*2.25).toFixed(3)+' + 10  (원 둘은 πr²)', tx, sy+52); }
 
       ctx.fillStyle=GLD; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
       ctx.fillText('코드는 도형 종류를 전혀 모릅니다 — s->area() 가 알아서 각자의 공식을 부릅니다.', W*0.05, H*0.93);
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = 도형을 하나씩 순회하며 넓이 누적', true);
+      E.tapHint(W/2, H*0.96, '화면 탭 = for 줄 → 본문을 도형마다 반복 → 마지막에 합 출력', true);
       E.big('다형성의 활용 — 하나의 이름, 각자의 답', '이제 다형성이 왜 강력한지 보입니다. Shape* 포인터 배열에 원과 사각형을 뒤섞어 담고, for 문 한 줄로 s->area() 를 부릅니다. 이 코드는 s 가 원인지 사각형인지 전혀 묻지 않습니다 — virtual 덕분에, 매 반복마다 그 자리에 실제로 들어 있는 객체가 제 넓이 공식으로 답하죠. 원이면 πr², 사각형이면 w·h. 오른쪽에서 넓이가 하나씩 total 에 쌓입니다. 만약 내일 Triangle 을 추가해도 이 for 문은 한 글자도 바뀌지 않습니다 — area() 를 구현한 새 자식만 배열에 넣으면 끝. "같은 인터페이스, 다른 구현" — 이 확장성이 객체지향 다형성의 진짜 힘입니다.'); }
   },
 
@@ -402,7 +413,7 @@
         {t:'  void doRun(){ /* 매출 표 */ }', hl:'doRun'},
         {t:'};   Sales r;  r.run();', hl:'r.run()'}
       ];
-      var act=[3,4,5,12][s.step];
+      var act=[12,3,11,5][s.step];   // r.run() 호출 → log(start) → Sales::doRun 본문 → log(end)
       var codeBot=codePanel(E, W*0.03, H*0.08, W*0.50, code, 'nvi_idiom.cpp', act);
 
       // 골든룰: run() 호출 시 실제 실행 로그를 순서대로 조립
@@ -446,8 +457,10 @@
       var lx=W*0.05, ly=Math.max(codeBot+26, H*0.86); if(ly>H*0.92) ly=H*0.92; ctx.textAlign='left';
       ctx.fillStyle=GLD; ctx.font='12.5px sans-serif';
       ctx.fillText('전·후처리는 부모가 붙박이로 통제하고, 파생은 가운데 알맹이(doRun)만 바꿉니다.', lx, ly);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif';
+      ctx.fillText('doRun 이 private 이어도 되는 이유: 접근 권한은 “부르는 자리”에서만 검사합니다. run() 은 Report 안이라 부를 수 있고, Sales 는 부르지 않고 갈아끼우기만 합니다.', lx, ly+20);
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = 전처리 → 가상 알맹이 → 후처리', true);
+      E.tapHint(W/2, H*0.96, '화면 탭 = run() 호출 → 전처리 → Sales::doRun → 후처리', true);
       E.big('심화 · 비가상 인터페이스(NVI) 관용구', '가상 함수를 public 으로 그냥 노출하면, 파생 클래스마다 전처리·후처리를 잊거나 제각각으로 넣어 일관성이 무너지기 쉽습니다. NVI(비가상 인터페이스) 관용구는 이 순서를 뒤집습니다: 바깥에 드러나는 함수 run() 은 비가상으로 고정하고, 그 안에서 private 가상 함수 doRun() 을 부릅니다. 사용자는 언제나 run() 만 호출하죠. run() 은 항상 같은 골격을 실행합니다 — 먼저 공통 전처리(로깅·락·검증), 그다음 doRun() 으로 파생마다 다른 "알맹이"를 실행, 마지막에 공통 후처리. 파생 클래스 Sales 는 doRun() 만 채우면 되고, 전·후처리를 손댈 수도 없고 잊을 수도 없습니다 — 부모가 뼈대를 완전히 통제하니까요. 오른쪽 로그가 순서 그대로입니다: start → [Sales] → end. "무엇을 언제 하는지(뼈대)는 부모가, 그 사이 알맹이만 자식이" — 재정의의 범위를 안전하게 좁히는 강력한 설계 관용구입니다.'); }
   },
 
@@ -520,7 +533,7 @@
   // ─── 순수 가상함수에 구현 제공 ───
   { id:'cpp8_03_purevimpl', branchOf:'cpp8_03', ord:1,
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(340+this.s.step*80,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(340+this.s.step*80,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
         {t:'class Animal {', hl:'Animal'},
@@ -532,12 +545,14 @@
         {t:'  cout << "다리로 걷기(공통 기본)";', hl:'공통 기본'},
         {t:'}', dim:true},
         {t:'class Dog : public Animal {', hl:'Dog'},
+        {t:'public:', dim:true},
         {t:'  void move(){', hl:'move'},
         {t:'    Animal::move();  // 공통 동작 재사용', hl:'Animal::move()'},
         {t:'    cout << " + 꼬리 흔들기"; }', hl:'꼬리'},
-        {t:'};', dim:true}
+        {t:'};', dim:true},
+        {t:'Dog d;  d.move();', hl:'d.move()'}
       ];
-      var act=[2,5,10][s.step];
+      var act=[2,14,6,12][s.step];   // 선언 → d.move() 호출 → Animal::move 본문(공통 출력) → Dog 가 덧붙이는 출력
       var codeBot=codePanel(E, W*0.03, H*0.08, W*0.50, code, 'pure_virtual_impl.cpp', act);
 
       // 골든룰: Dog::move() 실행 시 실제로 이어붙는 출력
@@ -546,7 +561,7 @@
       // 3) Dog::move 가 Animal::move() 를 명시 호출 후 자기 것 추가
       var base='다리로 걷기(공통 기본)';
       var extra=' + 꼬리 흔들기';
-      var out=''; if(s.step>=1) out=base; if(s.step>=2) out=base+extra;
+      var out=''; if(s.step>=2) out=base; if(s.step>=3) out=base+extra;
 
       // 우측 x∈[0.55W,0.97W]
       var bx=W*0.57, by=H*0.14, bw=W*0.38;
@@ -555,7 +570,7 @@
       ctx.strokeStyle=CPB; ctx.lineWidth=1.6; ctx.setLineDash([6,4]); roundRect(ctx,bx,by,bw,58,9); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=CPB; ctx.font='700 13px sans-serif'; ctx.textAlign='left';
       ctx.fillText('Animal  (추상: move()=0)', bx+12, by+22);
-      ctx.fillStyle= (s.step>=1)?GRN:DIM; ctx.font='13.5px ui-monospace,monospace';
+      ctx.fillStyle= (s.step>=2)?GRN:DIM; ctx.font='13.5px ui-monospace,monospace';
       ctx.fillText('▸ 하지만 move() 몸통 존재 → 공통 기본', bx+12, by+44);
 
       // Dog (구체)
@@ -564,7 +579,7 @@
       ctx.strokeStyle=GRN; ctx.lineWidth=1.6; roundRect(ctx,bx,dy,bw,58,9); ctx.stroke();
       ctx.fillStyle=GRN; ctx.font='700 13px sans-serif';
       ctx.fillText('Dog::move()  (구체)', bx+12, dy+22);
-      ctx.fillStyle= (s.step>=2)?GLD:DIM; ctx.font='13.5px ui-monospace,monospace';
+      ctx.fillStyle= (s.step>=1)?GLD:DIM; ctx.font='13.5px ui-monospace,monospace';
       ctx.fillText('Animal::move() 호출 + 자기 동작 추가', bx+12, dy+44);
       // 화살표 Dog → Animal (공통 재사용)
       if(s.step>=2){ ctx.strokeStyle=GLD; ctx.lineWidth=1.6; ctx.setLineDash([4,3]);
@@ -581,7 +596,7 @@
       ctx.fillStyle=GLD; ctx.font='12.5px sans-serif';
       ctx.fillText('=0 이라도 몸통을 줄 수 있어 파생이 공통 기본동작을 Base::f() 로 재사용합니다.', lx, ly);
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = 순수 가상 선언 → 공통 몸통 → Dog 가 재사용', true);
+      E.tapHint(W/2, H*0.96, '화면 탭 = 순수 가상 선언 → d.move() 호출 → 공통 몸통 → Dog 가 덧붙임', true);
       E.big('심화 · 순수 가상함수에 구현 제공', '순수 가상함수 = 0 은 흔히 "몸통이 없다"고 배우지만, 정확히는 "파생이 반드시 재정의해야 한다"는 뜻일 뿐 몸통을 못 준다는 말이 아닙니다. C++ 은 = 0 으로 선언한 함수에도 클래스 밖에서 별도로 구현(void Animal::move(){ ... })을 붙이는 것을 허용합니다. 그러면 Animal 은 여전히 추상 클래스라 그 자체로는 객체를 못 만들지만(반드시 파생해야 함), 그 안에는 "모든 동물의 공통 이동 방식" 같은 기본 동작이 담깁니다. 파생 클래스 Dog 는 move() 를 재정의할 의무를 지되, 그 안에서 Animal::move() 를 명시적으로 불러 공통 부분을 그대로 재사용하고 자기만의 동작을 덧붙일 수 있죠. 오른쪽 출력이 그 결과입니다 — "다리로 걷기(공통 기본)" + " 꼬리 흔들기". "인터페이스는 강제하되(재정의 필수), 공통 살림은 부모가 한 번만 써 두고 자식이 빌려 쓴다" — 중복을 줄이는 유용한 관용구입니다.'); }
   }
 

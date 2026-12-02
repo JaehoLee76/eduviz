@@ -30,13 +30,13 @@
     return { ox:ox, oy:oy, unit:unit,
       X:function(re){ return ox+re*unit; },
       Y:function(im){ return oy-im*unit; } }; }
-  function drawAxes(E,P,rng){ var ctx=E.ctx;
+  function drawAxes(E,P,rng,lx,ly){ var ctx=E.ctx;
     ctx.strokeStyle='rgba(90,180,232,0.22)'; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(P.X(-rng),P.oy); ctx.lineTo(P.X(rng),P.oy);
     ctx.moveTo(P.ox,P.Y(-rng)); ctx.lineTo(P.ox,P.Y(rng)); ctx.stroke();
     ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='left';
-    ctx.fillText('실수부(Re) →', P.X(rng)-70, P.oy-8);
-    ctx.textAlign='left'; ctx.fillText('허수부(Im) ↑', P.ox+8, P.Y(rng)+14); }
+    ctx.fillText(lx||'실수부(Re) →', P.X(rng)-70, P.oy-8);
+    ctx.textAlign='left'; ctx.fillText(ly||'허수부(Im) ↑', P.ox+8, P.Y(rng)+14); }
   // 복소수 화살표(원점→(re,im))
   function cvec(E,P,re,im,col,label){ var ctx=E.ctx, x=P.X(re), y=P.Y(im);
     ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(P.ox,P.oy); ctx.lineTo(x,y); ctx.stroke();
@@ -72,7 +72,7 @@
         {t:'Complex a(1,2), b(3,4);', hl:'a(1,2)'},
         {t:'Complex c = a + b;   // a.operator+(b)', hl:'a + b'}
       ];
-      var act=[3,4,5,10][s.step];
+      var act=[9,9,10,5][s.step];   // a 만들기 · b 만들기 · a + b 호출 · operator+ 본문(합 계산)
       var codeBot=codePanel(E, W*0.04, H*0.12, W*0.46, code, 'complex_add.cpp', act);
 
       // 우측: 복소평면에서 벡터 덧셈 (라벨 폭을 감안해 오른쪽 여백 확보)
@@ -95,19 +95,23 @@
       if(s.step===0){ ctx.fillStyle=DIM; ctx.font='13px sans-serif';
         ctx.fillText('+는 원래 int·double에만 쓰던 기호입니다.', px, py);
         ctx.fillText('operator+ 를 정의하면 Complex끼리도 +로 더합니다.', px, py+20); }
+      else if(s.step<=2){ ctx.fillStyle=CPB; ctx.font='600 14px sans-serif';
+        ctx.fillText('a + b  =  a.operator+(b)', px, py);
+        ctx.fillStyle=DIM; ctx.font='13px sans-serif';
+        ctx.fillText(s.step===1?'b 도 만들어졌습니다. 이제 둘을 더합니다.':'컴파일러가 a + b 를 이 호출로 바꿔 부릅니다.', px, py+22); }
       else { ctx.fillStyle=CPB; ctx.font='600 14px sans-serif';
         ctx.fillText('a + b  =  a.operator+(b)', px, py);
         ctx.fillStyle=GRN; ctx.font='600 15px ui-monospace,Menlo,monospace';
         ctx.fillText('('+a.re+'+'+b.re+') + ('+a.im+'+'+b.im+')i  =  c = '+cstr(sum.re,sum.im), px, py+22); }
 
-      E.tapHint(W/2, H*0.94, '화면 탭 = 다음 (a → b → operator+ → 합 c)', true);
+      E.tapHint(W/2, H*0.94, '화면 탭 = 다음 (a → b → a + b 호출 → 본문에서 합 c)', true);
       E.big('연산자 오버로딩 — + 에 새 뜻을 주다', '컴퓨터는 원래 1+2 같은 숫자 덧셈만 압니다. 그런데 복소수 (1+2i)와 (3+4i)를 더하고 싶다면? add(a,b) 같은 함수를 부를 수도 있지만, 수학처럼 그냥 a + b라고 쓰면 훨씬 자연스럽죠. C++은 operator+라는 이름의 멤버 함수를 정의하게 해 줍니다 — 그러면 컴파일러가 a + b를 몰래 a.operator+(b) 호출로 바꿔 줍니다. 실수부는 실수부끼리, 허수부는 허수부끼리 더한 새 Complex를 돌려주면 끝. 오른쪽 복소평면에서 두 화살표를 이어 붙이면 그 합이 바로 눈에 보입니다. 연산자에 우리 타입의 뜻을 입히는 것 — 이것이 연산자 오버로딩입니다.'); }
   },
 
   // ══════════ 2. 단항 연산자 — operator-() · 전위/후위 ++ ══════════
   { id:'cpp9_02',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(340+this.s.step*100,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%6; E.blip(340+this.s.step*100,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       // 벡터 v=(3,2) → -v=(-3,-2). 카운터 cnt: ++cnt(전위) / cnt++(후위)
       var v={x:3,y:2}; var neg={x:-v.x,y:-v.y};
@@ -116,6 +120,7 @@
         {t:'class Point {', dim:true},
         {t:'  int x, y;', dim:true},
         {t:'public:', dim:true},
+        {t:'  Point(int a,int b):x(a),y(b){}', dim:true},
         {t:'  Point operator-() const {   // 단항 -', hl:'operator-()'},
         {t:'    return Point(-x, -y);', hl:'-x, -y'},
         {t:'  }', dim:true},
@@ -125,17 +130,21 @@
         {t:'  Point operator++(int) {     // 후위 ++', hl:'operator++(int)'},
         {t:'    Point t=*this; ++x; ++y; return t;', hl:'return t'},
         {t:'  }', dim:true},
-        {t:'};', dim:true}
+        {t:'};', dim:true},
+        {t:'Point v(3,2);  Point n = -v;', hl:'-v'},
+        {t:'Point p(5,5);  Point r = ++p;', hl:'++p'},
+        {t:'Point q(5,5);  Point t = q++;', hl:'q++'}
       ];
-      var act=[4,7,10][s.step];
-      var codeBot=codePanel(E, W*0.04, H*0.11, W*0.48, code, 'unary_ops.cpp', act);
+      var act=[14,5,15,8,16,11][s.step];   // 호출 줄 → 그 연산자 본문(-, 전위 ++, 후위 ++)
+      var mode=s.step<=1?0:(s.step<=3?1:2);   // 0 단항 - · 1 전위 · 2 후위
+      var codeBot=codePanel(E, W*0.04, H*0.05, W*0.48, code, 'unary_ops.cpp', act);
 
       // 시각화·설명은 모두 우측 영역(x>=W*0.55)에 — 좌측 코드패널 침범 금지
       var px=W*0.56;
       ctx.textAlign='left';
-      if(s.step===0){
+      if(mode===0){
         // -v 시각화 (라벨 폭 감안해 평면을 좌측으로 살짝 당김)
-        var P=cplane(W*0.72, H*0.42, Math.min(W*0.036,H*0.072)); drawAxes(E,P,4);
+        var P=cplane(W*0.72, H*0.42, Math.min(W*0.036,H*0.072)); drawAxes(E,P,4,'x →','y ↑');
         cvec(E,P,v.x,v.y,CPB,'v=('+v.x+','+v.y+')');
         cvec(E,P,neg.x,neg.y,PNK,'-v=('+neg.x+','+neg.y+')');
         var py=Math.min(H*0.80, H*0.90-52);
@@ -144,32 +153,33 @@
         ctx.fillText('-v = Point(-'+v.x+', -'+v.y+') = ('+neg.x+', '+neg.y+')', px, py+24);
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('인자 없는 operator-()가 단항 마이너스입니다.', px, py+46);
       } else {
-        // 카운터 애니: 전위 vs 후위 (우측 영역에 배치)
-        var cnt=5;
-        var pre_ret, pre_after, post_ret, post_after;
-        pre_ret = cnt+1; pre_after = cnt+1;     // ++cnt: 먼저 증가, 증가값 반환
-        post_ret = cnt;  post_after = cnt+1;    // cnt++: 옛값 반환, 뒤에서 증가
+        // 전위 vs 후위: Point 의 두 연산자를 실제로 흉내 내어 값을 얻는다
+        function fmt(q){ return '('+q.x+','+q.y+')'; }
+        var pp={x:5,y:5}, preRet; pp.x++; pp.y++; preRet={x:pp.x,y:pp.y};                 // ++p: 먼저 늘리고 늘어난 값 반환
+        var qq={x:5,y:5}, postRet={x:qq.x,y:qq.y}; qq.x++; qq.y++;                         // q++: 옛 값 복사 → 늘림 → 옛 값 반환
+        var cnt=fmt({x:5,y:5});
+        var pre_ret=fmt(preRet), pre_after=fmt(pp), post_ret=fmt(postRet), post_after=fmt(qq);
         var py=H*0.20;
         ctx.fillStyle=CPB; ctx.font='600 14px sans-serif';
-        ctx.fillText(s.step===1?'전위 ++cnt (먼저 늘리고, 늘어난 값을 씀)':'후위 cnt++ (옛 값을 쓰고, 뒤에서 늘림)', px, py);
+        ctx.fillText(mode===1?'전위 ++p (먼저 늘리고, 늘어난 값을 씀)':'후위 q++ (옛 값을 쓰고, 뒤에서 늘림)', px, py);
         // 박스로 값 흐름 표시 — 세 박스가 W*0.97 안에 들도록 폭·간격 축소
         var bw=Math.min(90,(W*0.40-2*20)/3), gap=20, bx=px, by=py+16, bh=42;
         function vbox(x,label,val,col){ ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.fillStyle='rgba(255,255,255,0.04)';
           roundRect(ctx,x,by,bw,bh,8); ctx.fill(); ctx.stroke();
           ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText(label, x+bw/2, by+15);
           ctx.fillStyle=col; ctx.font='700 19px ui-monospace,Menlo,monospace'; ctx.fillText(''+val, x+bw/2, by+37); ctx.textAlign='left'; }
-        vbox(bx,          'cnt (전)', cnt, DIM);
-        vbox(bx+bw+gap,   '식의 값',  s.step===1?pre_ret:post_ret, s.step===1?GRN:GLD);
-        vbox(bx+2*(bw+gap),'cnt (후)', s.step===1?pre_after:post_after, CPB);
+        vbox(bx,          (mode===1?'p':'q')+' (전)', cnt, DIM);
+        vbox(bx+bw+gap,   '식의 값',  mode===1?pre_ret:post_ret, mode===1?GRN:GLD);
+        vbox(bx+2*(bw+gap),(mode===1?'p':'q')+' (후)', mode===1?pre_after:post_after, CPB);
         // 화살표
         ctx.strokeStyle=DIM; ctx.lineWidth=1.4;
         ctx.beginPath(); ctx.moveTo(bx+bw+3,by+bh/2); ctx.lineTo(bx+bw+gap-3,by+bh/2); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(bx+2*bw+gap+3,by+bh/2); ctx.lineTo(bx+2*bw+2*gap-3,by+bh/2); ctx.stroke();
         ctx.fillStyle='#dfeaf2'; ctx.font='13px ui-monospace,Menlo,monospace';
-        ctx.fillText(s.step===1? 'int r = ++cnt;  // r='+pre_ret+', cnt='+pre_after
-                               : 'int r = cnt++;  // r='+post_ret+', cnt='+post_after, px, by+bh+26);
+        ctx.fillText(mode===1? 'Point r = ++p;  // r='+pre_ret+', p='+pre_after
+                               : 'Point t = q++;  // t='+post_ret+', q='+post_after, px, by+bh+26);
         ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-        ctx.fillText('후위는 옛 값 복사용 임시 객체를 만듦 → 전위가 더 빠름.', px, by+bh+48);
+        ctx.fillText('후위는 옛 값 복사용 임시 객체를 만듭니다 → 전위가 더 가볍습니다.', px, by+bh+48);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (단항 - → 전위 ++ → 후위 ++)', true);
@@ -189,18 +199,21 @@
         {t:'class Complex {', dim:true},
         {t:'  double re, im;', dim:true},
         {t:'public:', dim:true},
+        {t:'  Complex(double r,double i):re(r),im(i){}', dim:true},
         {t:'  // 멤버: c * k  (좌변이 Complex)', dim:true},
         {t:'  Complex operator*(double k) const {', hl:'operator*'},
         {t:'    return Complex(re*k, im*k);', hl:'re*k, im*k'},
         {t:'  }', dim:true},
-        {t:'  // friend: k * c  (좌변이 double!)', dim:true},
+        {t:'  // k * c (좌변 double): 멤버 아닌 전역 함수', dim:true},
         {t:'  friend Complex operator*(', hl:'friend'},
         {t:'      double k, const Complex& c) {', hl:'double k'},
         {t:'    return Complex(k*c.re, k*c.im);', hl:'k*c.re, k*c.im'},
         {t:'  }', dim:true},
-        {t:'};', dim:true}
+        {t:'};', dim:true},
+        {t:'Complex c(2, 1);   c * 2;   // 멤버', hl:'c * 2'},
+        {t:'2 * c;   // 전역 friend 함수', hl:'2 * c'}
       ];
-      codePanel(E, W*0.04, H*0.11, W*0.48, code, 'friend_mul.cpp', s.step===1?8:(s.step===2?10:4));
+      codePanel(E, W*0.04, H*0.05, W*0.48, code, 'friend_mul.cpp', s.step===1?15:(s.step===2?11:14));
 
       // 우측: 두 방향 배치 카드
       var bx=W*0.58, by=H*0.15, bw=W*0.37;
@@ -241,13 +254,20 @@
   // ══════════ 4. << >> — cout/cin의 정체 ══════════
   { id:'cpp9_04',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(360+this.s.step*80,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var c={re:3,im:4};
-      var out='(3 + 4i)'; // operator<<가 만들 실제 문자열
+      var out='('+c.re+' + '+c.im+'i)';   // operator<< 가 조각을 이어 붙인 문자열
 
       var code=[
         {t:'#include <iostream>', dim:true},
+        {t:'using namespace std;', dim:true},
+        {t:'class Complex {', dim:true},
+        {t:'  double re, im;   // private', dim:true},
+        {t:'public:', dim:true},
+        {t:'  Complex(double r,double i):re(r),im(i){}', dim:true},
+        {t:'friend ostream& operator<<(ostream&, const Complex&);', hl:'friend'},
+        {t:'};', dim:true},
         {t:'ostream& operator<<(ostream& os,', hl:'ostream&'},
         {t:'                    const Complex& c) {', hl:'const Complex&'},
         {t:'  os << "(" << c.re << " + "', hl:'os <<'},
@@ -257,7 +277,8 @@
         {t:'Complex c(3,4);', hl:'c(3,4)'},
         {t:'cout << c << endl;   // (3 + 4i)', hl:'cout << c'}
       ];
-      var codeBot=codePanel(E, W*0.04, H*0.13, W*0.48, code, 'stream_out.cpp', s.step===0?3:(s.step===1?5:8));
+      // 0 cout << c 호출 · 1 operator<<(cout, c) 로 바뀌어 진입 · 2 조각들을 os 에 흘림 · 3 return os
+      var codeBot=codePanel(E, W*0.04, H*0.03, W*0.50, code, 'stream_out.cpp', [15,8,10,12][s.step]);
 
       // 우측: cout이 << 로 흐르는 파이프라인 (낮은 창에서도 4단이 들어가게 압축)
       var px=W*0.56, py=H*0.14;
@@ -277,7 +298,7 @@
         ctx.beginPath(); ctx.moveTo(px+bw/2-4,y+gap-5); ctx.lineTo(px+bw/2,y+gap); ctx.lineTo(px+bw/2+4,y+gap-5); ctx.fillStyle=DIM; ctx.fill(); }
       fbox(fy,           'cout << c', CPB);
       if(s.step>=1){ down(fy+bh); fbox(fy+bh+gap, 'operator<<(cout, c)', GLD); }
-      if(s.step>=2){ down(fy+2*(bh+gap)-gap); fbox(fy+2*(bh+gap), 'os << "(" << 3 << " + " << 4 << "i)"', BLU); }
+      if(s.step>=2){ down(fy+2*(bh+gap)-gap); fbox(fy+2*(bh+gap), 'os << "(" << '+c.re+' << " + " << '+c.im+' << "i)"', BLU); }
 
       // 실제 콘솔 출력 박스
       if(s.step>=2){
@@ -291,10 +312,11 @@
       var lpx=W*0.05, lpy=Math.min(H*0.90, Math.max(codeBot+22, H*0.80));
       ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
       if(s.step<2) ctx.fillText('탭 = cout << c 가 어떻게 함수 호출로 바뀌는지 따라가 보세요.', lpx, lpy);
+      else if(s.step===2) { ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('operator<< 는 클래스 밖 함수라서, private 인 re·im 을 읽도록 friend 로 허락해 두었습니다.', lpx, lpy); }
       else { ctx.fillStyle=CPB; ctx.font='600 13px sans-serif';
         ctx.fillText('return os; 덕분에 cout << a << b << c 처럼 줄줄이 연쇄됩니다.', lpx, lpy); }
 
-      E.tapHint(W/2, H*0.94, '화면 탭 = 다음 (operator<< 정의 → 함수 호출 → 콘솔 출력)', true);
+      E.tapHint(W/2, H*0.94, '화면 탭 = 다음 (cout << c → 함수 호출 → 조각 출력 → return os)', true);
       E.big('<< 의 정체 — cout은 왜 << 로 출력할까', 'C++를 처음 배울 때 외운 cout << "Hello"의 << — 사실 이것도 오버로딩된 연산자입니다! cout은 마법이 아니라 그저 ostream 타입의 객체이고, <<는 "이 스트림에 값을 밀어넣어라"라는 이항 연산자죠. 그래서 우리 Complex를 cout으로 찍고 싶으면 operator<<(ostream&, const Complex&)를 직접 정의하면 됩니다. 안에서 os << "(" << c.re ... 로 조각들을 흘려보내고, 마지막에 return os; 로 스트림 자신을 돌려줍니다. 바로 이 반환 덕분에 cout << a << b << c가 왼쪽부터 차례로 os를 물려주며 연쇄되는 것이죠. 지금껏 써 온 출력의 정체가 오버로딩이었다는 게 이 장의 재미입니다.'); }
   },
 
@@ -311,20 +333,23 @@
       var val = inRange ? data[i] : null;
 
       var code=[
+        {t:'#include <stdexcept>   // out_of_range', dim:true},
+        {t:'using namespace std;', dim:true},
         {t:'class SafeArray {', dim:true},
-        {t:'  int a[5]; int n = 5;', dim:true},
+        {t:'  int a[5] = {'+data.join(', ')+'};', hl:'{'+data.join(', ')+'}'},
+        {t:'  int n = 5;   // 칸 수 (멤버 기본값)', dim:true},
         {t:'public:', dim:true},
         {t:'  int& operator[](int i) {', hl:'operator[]'},
         {t:'    if (i < 0 || i >= n)', hl:'i < 0 || i >= n'},
-        {t:'      throw out_of_range("index!");', hl:'throw'},
+        {t:'      throw out_of_range("index!");  // 13장', hl:'throw'},
         {t:'    return a[i];   // 참조 반환 → 쓰기도 가능', hl:'return a[i]'},
         {t:'  }', dim:true},
         {t:'};', dim:true},
         {t:'SafeArray arr;', dim:true},
         {t:'int x = arr['+i+'];'+(inRange?'   // = '+val:'   // throw!'), hl:'arr['+i+']'}
       ];
-      var act = inRange ? 6 : 5;
-      var codeBot=codePanel(E, W*0.04, H*0.12, W*0.48, code, 'safe_array.cpp', act);
+      var act = inRange ? 9 : 8;
+      var codeBot=codePanel(E, W*0.04, H*0.10, W*0.48, code, 'safe_array.cpp', act);
 
       // 우측: 배열 칸 + 인덱스 포인터
       var bx=W*0.58, by=H*0.30, cw=Math.min(W*0.058,60), cellH=44;
@@ -361,11 +386,13 @@
       } else {
         ctx.fillStyle=RED; ctx.font='700 18px sans-serif'; ctx.fillText('arr['+i+']  →  out_of_range 예외!', bx, oy);
         ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-        ctx.fillText('생 C 배열이라면 조용히 엉뚱한 메모리를 읽습니다 — 여기선 잡아냅니다.', bx, oy+24);
+        ctx.fillText('C 배열은 범위를 넘어도 조용히 엉뚱한 메모리를 읽습니다.', bx, oy+24);
+        ctx.fillText('SafeArray 는 throw 로 문제를 알립니다.', bx, oy+42);
+        ctx.fillText('(throw: 문제를 알리는 문장, 13장에서 배웁니다)', bx, oy+60);
       }
 
       // 요약 설명 — 우측 영역, 결과박스 아래(좌측 코드패널 침범 방지)
-      var lpx=bx, lpy=Math.min(H*0.90, oy+50);
+      var lpx=bx, lpy=Math.min(H*0.90, oy+(inRange?50:86));
       ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
       ctx.fillText('operator[] 로 우리 객체를 arr[i] 처럼 쓸 수 있습니다.', lpx, lpy);
       ctx.fillStyle=CPB; ctx.fillText('경계검사를 넣어 "안전한 배열"을 만들었습니다.', lpx, lpy+20);
@@ -395,9 +422,9 @@
         {t:'    return Money(won + k);', hl:'won + k'},
         {t:'  }', dim:true},
         {t:'};', dim:true},
-        {t:'Money m(2);', dim:true},
-        {t:'m + 3;   // m.operator+(3)  OK', hl:'m + 3'},
-        {t:'3 + m;   // 3.operator+(m)  불가!', hl:'3 + m'}
+        {t:'Money m('+mv+');', dim:true},
+        {t:'m + '+iv+';   // m.operator+('+iv+')  OK', hl:'m + '+iv},
+        {t:iv+' + m;   // '+iv+'.operator+(m)  불가!', hl:iv+' + m'}
       ] : [
         {t:'class Money {', dim:true},
         {t:'  int won;', dim:true},
@@ -411,9 +438,11 @@
         {t:'}', dim:true},
         {t:'Money operator+(int k, Money a){', hl:'int k, Money a'},
         {t:'  return Money(k + a.val());', hl:'k + a.val()'},
-        {t:'}', dim:true}
+        {t:'}', dim:true},
+        {t:'Money m('+mv+');', dim:true},
+        {t:'m + '+iv+';   '+iv+' + m;   // 둘 다 Money('+sum+')', hl:'m + '+iv}
       ];
-      var act = member ? (s.step===0?10:11) : 7;
+      var act = member ? (s.step===0?10:11) : 14;
       var codeBot=codePanel(E, W*0.04, H*0.10, W*0.48, code, member?'member_op.cpp':'nonmember_op.cpp', act);
 
       // 우측: 두 방향 카드 (m+3 · 3+m)
@@ -466,20 +495,21 @@
         {t:'class Complex {', dim:true},
         {t:'  double re, im;', dim:true},
         {t:'public:', dim:true},
-        {t:'  // 핵심 로직은 += 한 곳에만', dim:true},
+        {t:'  Complex(double r,double i):re(r),im(i){}', dim:true},
         {t:'  Complex& operator+=(const Complex& r){', hl:'operator+='},
         {t:'    re += r.re;  im += r.im;', hl:'re += r.re'},
         {t:'    return *this;', hl:'return *this'},
         {t:'  }', dim:true},
         {t:'};', dim:true},
-        {t:'// + 는 += 를 재사용해 구현', dim:true},
         {t:'Complex operator+(Complex a, const Complex& b){', hl:'Complex a'},
         {t:'  a += b;   // 사본 a 에 += 위임', hl:'a += b'},
         {t:'  return a;', hl:'return a'},
-        {t:'}', dim:true}
+        {t:'}', dim:true},
+        {t:'Complex a(1,2), b(3,4);', dim:true},
+        {t:'Complex c = a + b;', hl:'a + b'}
       ];
-      var act=[4,10,11,12][s.step];
-      var codeBot=codePanel(E, W*0.04, H*0.09, W*0.50, code, 'compound_idiom.cpp', act);
+      var act=[14,10,5,11][s.step];   // a + b 호출(사본 생성) → a += b → += 본문에서 갱신 → return a
+      var codeBot=codePanel(E, W*0.04, H*0.07, W*0.50, code, 'compound_idiom.cpp', act);
 
       // 우측: a + b 가 (사본 → += → 반환)으로 흐르는 파이프라인
       var px=W*0.60, py=H*0.14, bw=Math.min(W*0.32, W*0.97-px), bh=34, gap=14;

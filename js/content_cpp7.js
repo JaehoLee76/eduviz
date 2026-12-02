@@ -89,7 +89,7 @@
       var lx=W*0.05, ly=cy+ch+40; if(ly>H*0.9) ly=H*0.9;
       ctx.textAlign='left';
       if(s.step>=1){ ctx.fillStyle=GRN; ctx.font='600 14px sans-serif';
-        ctx.fillText('Cat 은 Animal 의 멤버(name·eat·sleep)를 그대로 물려받습니다.', lx, ly); }
+        ctx.fillText('Cat 은 Animal 의 멤버(name·eat·sleep)를 물려받습니다. “: public” 은 public 상속 — 접근 수준이 그대로 이어집니다.', lx, ly); }
       if(s.step>=2){ ctx.fillStyle=GLD; ctx.font='13px sans-serif';
         ctx.fillText('그 위에 meow() 만 새로 얹으면 됩니다 — "고양이는 동물이다(is-a)".', lx, ly+22); }
 
@@ -141,6 +141,7 @@
       var hiRow=[0,1,2][s.step]; // private→protected→public
       var hy=gy+hiRow*ch; ctx.strokeStyle='#fff'; ctx.lineWidth=2.2; ctx.strokeRect(gx+lw-2, hy-2, cw*3+4, ch-4+4);
 
+      ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('(public 상속 기준 — class Cat : public Animal)', gx, gy-34);
       var lx=W*0.56, ly=gy+3*ch+34; ctx.textAlign='left';
       var msg=[
         {c:RED, t:'private: 부모 자신만 씀 — 자식 Cat 도 볼 수 없습니다.'},
@@ -158,7 +159,7 @@
   // ══════════ 3. 유도 클래스 생성자 ══════════
   { id:'cpp7_03',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(350+this.s.step*90,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(350+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
         {t:'class Animal {', hl:'Animal'},
@@ -179,7 +180,7 @@
         {t:'Cat c("Kitty", 3);', hl:'Cat c'}
       ];
       // 실행 흐름: Cat 생성자 진입 → 초기화리스트로 Animal(n) → Animal 본문 → Cat 본문
-      var act=[15,11,12][s.step];
+      var act=[15,11,4,11,12][s.step];   // 호출 → 초기화 리스트(부모 호출) → Animal 본문 → age 초기화 → Cat 본문
       codePanel(E, W*0.03, H*0.10, W*0.50, code, 'derived_ctor.cpp', act);
 
       // 우측: 생성 순서 실행 로그 (실제 규칙으로 단계 생성)
@@ -187,9 +188,9 @@
       var log=[];
       log.push({t:'Cat("Kitty", 3) 호출', col:GLD, on: s.step>=0});
       log.push({t:'  → : Animal("Kitty")  (부모 생성자 위임)', col:CPB, on: s.step>=1});
-      log.push({t:'      Animal 본문 실행  → "Animal(Kitty)"', col:CPD, on: s.step>=1});
-      log.push({t:'  → age(3) 초기화', col:GRN, on: s.step>=2});
-      log.push({t:'      Cat 본문 실행     → "Cat(3)"', col:GRN, on: s.step>=2});
+      log.push({t:'      Animal 본문 실행  → "Animal(Kitty)"', col:CPD, on: s.step>=2});
+      log.push({t:'  → age(3) 초기화', col:GRN, on: s.step>=3});
+      log.push({t:'      Cat 본문 실행     → "Cat(3)"', col:GRN, on: s.step>=4});
 
       var lx=W*0.58, ly=H*0.20, lh=30;
       ctx.textAlign='left'; ctx.fillStyle=CPD; ctx.font='600 13px sans-serif';
@@ -200,7 +201,7 @@
         ctx.fillText(L.t, lx, ly+i*lh); ctx.globalAlpha=1; }
 
       // 실제 출력 스트림 조립 (골든룰: 순서 규칙으로 실제 이어붙임)
-      var out=''; if(s.step>=1) out+='Animal(Kitty)'; if(s.step>=2) out+=' Cat(3)';
+      var out=''; if(s.step>=2) out+='Animal(Kitty)'; if(s.step>=4) out+=' Cat(3)';
       var oy=ly+log.length*lh+24;
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.fillText('cout 출력:', lx, oy);
       ctx.fillStyle=GRN; ctx.font='600 15px ui-monospace,Menlo,monospace'; ctx.fillText(out||'(아직 없음)', lx, oy+22);
@@ -208,25 +209,31 @@
       ctx.fillStyle=GLD; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
       ctx.fillText('자식 생성자는 반드시 부모 생성자를 먼저 호출합니다(안 적으면 기본 생성자).', W*0.05, H*0.93);
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = Cat 호출 → 부모 Animal(n) → 자식 본문', true);
+      E.tapHint(W/2, H*0.96, '화면 탭 = Cat 호출 → 부모 호출 → 부모 본문 → age 초기화 → 자식 본문', true);
       E.big('유도 클래스 생성자 — 부모부터 짓는다', '자식 객체를 만들 때, 자식 부분만 짓고 부모 부분을 빼먹으면 반쪽짜리가 됩니다. 그래서 C++ 은 자식 생성자가 실행되기 직전에 반드시 부모 생성자를 먼저 불러 부모 부분을 완성하도록 강제합니다. Cat(string n, int a) : Animal(n), age(a) — 이 콜론 뒤의 초기화 리스트에서 Animal(n) 을 명시하면, 물려받은 name 을 부모 손으로 정확히 채웁니다. 만약 적지 않으면 부모의 "기본 생성자"가 자동 호출되죠(없으면 컴파일 오류). 출력이 "Animal(Kitty)" 다음에 "Cat(3)" 순서인 이유가 여기 있습니다 — 집은 언제나 기초(부모)부터 올립니다.'); }
   },
 
   // ══════════ 4. 생성/소멸 순서 ══════════
   { id:'cpp7_04',
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(340+this.s.step*60,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%6; E.blip(340+this.s.step*60,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
+        {t:'struct Animal {', dim:true},
+        {t:'  Animal(){ cout<<"Animal 생성자"; }', hl:'Animal()'},
+        {t:'  ~Animal(){ cout<<"~Animal 소멸자"; }', hl:'~Animal()'},
+        {t:'  void eat(){} };', dim:true},
+        {t:'struct Cat : Animal {', dim:true},
+        {t:'  Cat(){ cout<<"Cat 생성자"; }', hl:'Cat()'},
+        {t:'  ~Cat(){ cout<<"~Cat 소멸자"; }', hl:'~Cat()'},
+        {t:'  void meow(){} };', dim:true},
         {t:'{',                 dim:true},
-        {t:'  Cat c("Kitty",3);  // 생성', hl:'Cat c'},
+        {t:'  Cat c;      // 생성', hl:'Cat c'},
         {t:'  c.eat();  c.meow();', dim:true},
-        {t:'}   // 스코프 끝 → 소멸', hl:'소멸'},
-        {t:'',                  dim:true},
-        {t:'// 생성: 부모 → 자식', dim:true},
-        {t:'// 소멸: 자식 → 부모  (역순!)', hl:'역순'}
+        {t:'}   // 스코프 끝 → 소멸', hl:'소멸'}
       ];
-      codePanel(E, W*0.04, H*0.14, W*0.44, code, 'construct_destruct.cpp', s.step<2?1:3);
+      // 0 Cat c; 직전 · 1 Animal 생성자 · 2 Cat 생성자 · 3 객체 사용 · 4 ~Cat · 5 ~Animal
+      codePanel(E, W*0.04, H*0.12, W*0.44, code, 'construct_destruct.cpp', [9,1,5,10,6,2][s.step]);
 
       // 우측: 타임라인 — 생성(부모→자식), 소멸(자식→부모). 실제 순서로 단계 노출.
       // 이벤트 배열(실제 규칙): 0 Animal 생성, 1 Cat 생성 → 3 ~Cat, 4 ~Animal
@@ -236,7 +243,7 @@
         {t:'~Cat 소멸자',    side:'dtor', who:'자식', col:GRN},
         {t:'~Animal 소멸자', side:'dtor', who:'부모', col:CPB}
       ];
-      var visN=s.step; // step 0..4 → 이벤트 0..4개 노출
+      var visN=[0,1,2,2,3,4][s.step]; // 지금까지 일어난 사건 수
       var tx=W*0.58, ty=H*0.20, rowh=52;
       // 세로 타임라인 축
       ctx.strokeStyle='rgba(90,180,232,0.25)'; ctx.lineWidth=2;
@@ -271,7 +278,7 @@
       ctx.fillStyle=GRN; ctx.font='600 13.5px sans-serif'; ctx.textAlign='left';
       ctx.fillText('소멸은 생성의 정확한 역순입니다 — 나중에 지어진 것부터 헐립니다.', W*0.05, H*0.92);
 
-      E.tapHint(W/2, H*0.96, '화면 탭 = 한 단계씩 (Animal→Cat 생성, ~Cat→~Animal 소멸)', true);
+      E.tapHint(W/2, H*0.96, '화면 탭 = 한 줄씩 (Animal→Cat 생성, 사용, ~Cat→~Animal 소멸)', true);
       E.big('생성과 소멸의 순서 — 지은 역순으로 헐린다', '객체는 기초부터 올라갑니다: 부모(Animal) 생성자가 먼저 돌고, 그 위에 자식(Cat) 생성자가 얹힙니다. 그리고 스코프가 끝나 객체가 사라질 때는 정반대 — 나중에 얹은 자식(~Cat)부터 헐고, 마지막에 토대인 부모(~Animal)를 정리합니다. 왜 역순일까요? 자식은 부모 부분에 기대어 만들어졌으니, 부모를 먼저 없애면 자식이 밟고 선 땅이 사라지기 때문입니다. 스택에 쌓았다 꺼내는 것과 똑같은 이치죠(LIFO). 이 규칙은 다음 장의 "가상 소멸자"를 이해하는 열쇠가 됩니다 — 부모 포인터로 지울 때 자식 소멸자가 제대로 불리는가?'); }
   },
 
@@ -288,12 +295,12 @@
         {t:'class Cat : public Animal {', hl:': public Animal'},
         {t:'public:', dim:true},
         {t:'  void speak(){ cout<<"Meow"; }', hl:'speak'},
-        {t:'};   // 같은 이름 재정의', dim:true},
+        {t:'};   // 같은 이름을 다시 정의 → 가림', dim:true},
         {t:'Cat c;', hl:'Cat c'},
         {t:'c.speak();          // Cat::speak → "Meow"', hl:'c.speak()'},
         {t:'c.Animal::speak();  // 가려진 부모 것 호출', hl:'c.Animal::speak()'}
       ];
-      var act=[6,9,10][s.step];
+      var act=[9,6,10][s.step];   // 0 c.speak() 호출 · 1 Cat::speak 본문 · 2 c.Animal::speak() 호출
       codePanel(E, W*0.03, H*0.12, W*0.50, code, 'overriding_static.cpp', act);
 
       // 우측: 이름 가림 그림 — Cat::speak 가 Animal::speak 를 덮음
@@ -314,7 +321,7 @@
       ctx.strokeStyle=GRN; ctx.lineWidth=1.6; roundRect(ctx,bx+16,y2,bw,46,8); ctx.stroke();
       ctx.fillStyle=GRN; ctx.font='600 13px ui-monospace,monospace';
       ctx.fillText('Cat::speak()  → "Meow"', bx+30, y2+20);
-      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('자식이 재정의 — 기본으로 이게 불림', bx+30, y2+37);
+      ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('자식이 다시 정의 — 기본으로 이게 불림', bx+30, y2+37);
 
       // 호출 결과 (실제 규칙으로 문자열 결정)
       var callName, result, rcol;
@@ -340,13 +347,13 @@
   // ─── is-a 원칙과 잘못된 상속 (리스코프) ───
   { id:'cpp7_01_isa', branchOf:'cpp7_01', ord:1,
     enter:function(E){ this.s={step:0,auto:false}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(340+this.s.step*70,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(340+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
         {t:'class Rectangle {', hl:'Rectangle'},
         {t:'protected: int w, h;', dim:true},
         {t:'public:', dim:true},
-        {t:'  virtual void setW(int x){ w=x; }', hl:'setW'},
+        {t:'  virtual void setW(int x){ w=x; } // virtual: 8장', hl:'setW'},
         {t:'  virtual void setH(int y){ h=y; }', hl:'setH'},
         {t:'  int area(){ return w*h; }', hl:'area'},
         {t:'};', dim:true},
@@ -354,22 +361,25 @@
         {t:'  void setW(int x){ w=h=x; }  // 강제', hl:'w=h=x'},
         {t:'  void setH(int y){ w=h=y; }  // 정사각!', hl:'w=h=y'},
         {t:'};', dim:true},
-        {t:'r.setW(5); r.setH(4);  // 기대 area=20', hl:'setW(5)'}
+        {t:'void resize(Rectangle& r){ r.setW(5); r.setH(4); }', hl:'Rectangle& r'},
+        {t:'Rectangle R;  resize(R);   // 기대 area=20', hl:'resize(R)'},
+        {t:'Square    S;  resize(S);   // 같은 함수에 자식을', hl:'resize(S)'}
       ];
-      // 실계산: 같은 호출을 Rectangle / Square 각각에 적용
-      // Rectangle: setW(5)->w=5, setH(4)->h=4 => 5*4=20 (기대대로)
-      // Square: setW(5)->w=h=5, setH(4)->w=h=4 => 4*4=16 (불변식 깨짐)
-      var rw=5, rh=4, rArea=rw*rh;          // 20
-      var sq=5; if(s.step>=2) sq=4;          // setH(4)가 폭도 4로 강제
-      var sArea=sq*sq;                        // 16 (기대 20과 어긋남)
-      var act=[3,4,4,4][s.step];
-      var codeBot=codePanel(E, W*0.03, H*0.09, W*0.50, code, 'liskov_square.cpp', act);
+      // 같은 resize 를 두 객체에 실제로 적용해 값을 얻는다(가상 함수라 Square 의 setW/setH 가 불린다)
+      function mkRect(){ return {w:0,h:0,setW:function(x){this.w=x;},setH:function(y){this.h=y;},area:function(){return this.w*this.h;}}; }
+      function mkSq(){ return {w:0,h:0,setW:function(x){this.w=this.h=x;},setH:function(y){this.w=this.h=y;},area:function(){return this.w*this.h;}}; }
+      var R=mkRect(), S=mkSq();
+      R.setW(5); R.setH(4); var rw=R.w, rh=R.h, rArea=R.area();            // 20
+      S.setW(5); if(s.step>=4) S.setH(4);                                    // Square: setH(4) 가 폭도 4 로 만든다
+      var sq=S.w, sArea=S.area();                                            // 16
+      var act=[12,13,11,8,9][s.step];   // 0 resize(R) · 1 resize(S) 호출 · 2 resize 본문이 r.setW(5) 호출 · 3 Square::setW · 4 Square::setH
+      var codeBot=codePanel(E, W*0.03, H*0.07, W*0.50, code, 'liskov_square.cpp', act);
 
       // 우측 x∈[0.54W,0.97W]: 두 도형 실제 넓이 비교
       var rx0=W*0.56, topY=H*0.16, boxMax=118, scale=14;
       // Rectangle 결과
       ctx.textAlign='left'; ctx.fillStyle=CPB; ctx.font='700 13px sans-serif';
-      ctx.fillText('Rectangle r', rx0, topY-6);
+      ctx.fillText('Rectangle R', rx0, topY-6);
       var rW=rw*scale, rH=rh*scale;
       ctx.strokeStyle=CPB; ctx.lineWidth=2; ctx.strokeRect(rx0, topY+6, rW, rH);
       ctx.fillStyle='rgba(90,180,232,0.10)'; ctx.fillRect(rx0, topY+6, rW, rH);
@@ -382,27 +392,28 @@
       // Square 결과 (오른쪽)
       var sx0=W*0.78;
       ctx.fillStyle=RED; ctx.font='700 13px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('Square r  (Rectangle 상속)', sx0-W*0.02, topY-6);
-      if(s.step>=1){
+      ctx.fillText('Square S  (Rectangle 상속)', sx0-W*0.02, topY-6);
+      if(s.step>=3){
         var sPix=sq*scale;
-        ctx.strokeStyle= (s.step>=2)?RED:CPB; ctx.lineWidth=2; ctx.strokeRect(sx0, topY+6, sPix, sPix);
+        ctx.strokeStyle= (s.step>=4)?RED:CPB; ctx.lineWidth=2; ctx.strokeRect(sx0, topY+6, sPix, sPix);
         ctx.fillStyle= (s.step>=2)?'rgba(240,136,138,0.10)':'rgba(90,180,232,0.10)'; ctx.fillRect(sx0, topY+6, sPix, sPix);
         ctx.fillStyle=CPD; ctx.font='13px ui-monospace,monospace';
         ctx.fillText('w=h='+sq, sx0, topY+6+sPix+18);
-        var sc= (s.step>=2)?RED:GLD;
+        var sc= (s.step>=4)?RED:GLD;
         ctx.fillStyle=sc; ctx.font='700 15px ui-monospace,monospace';
         ctx.fillText('area = '+sq+'×'+sq+' = '+sArea, sx0, topY+6+sPix+40);
-        if(s.step>=2){ ctx.fillStyle=RED; ctx.font='13.5px sans-serif';
+        if(s.step>=4){ ctx.fillStyle=RED; ctx.font='13.5px sans-serif';
           ctx.fillText('✗ 기대 20 ≠ 실제 '+sArea, sx0, topY+6+sPix+58); }
       }
 
       // 좌하 설명 (codeBot+16 이상)
       var lx=W*0.05, ly=Math.max(codeBot+26, H*0.72); if(ly>H*0.90) ly=H*0.90; ctx.textAlign='left';
       var msg=[
-        {c:CPB, t:'Rectangle 은 setW·setH 가 서로 독립 — setW(5)·setH(4) 면 넓이 20.'},
-        {c:GLD, t:'Square 는 정사각형 유지를 위해 한 쪽을 바꾸면 다른 쪽도 강제로 바꿉니다.'},
-        {c:RED, t:'그래서 setH(4) 가 폭까지 4로 만들어 area=16 — 부모 코드의 기대(20)가 깨집니다.'},
-        {c:GLD, t:'"정사각형 is-a 직사각형"은 수학은 맞아도 동작 계약은 어긋납니다 → public 상속 부적합.'}
+        {c:CPB, t:'resize(R): Rectangle 은 setW·setH 가 서로 독립 — 넓이 5×4 = 20.'},
+        {c:GLD, t:'resize(S): 같은 resize 에 Square 를 넘깁니다. r 은 Rectangle& 이지만 가리키는 것은 S 입니다.'},
+        {c:GLD, t:'resize 본문이 r.setW(5), r.setH(4) 를 차례로 부릅니다. virtual 이라 Square 쪽 함수가 불립니다.'},
+        {c:GLD, t:'Square::setW(5) — 한 변을 바꾸면 다른 변도 강제로 5가 됩니다.'},
+        {c:RED, t:'Square::setH(4) 가 폭까지 4로 만들어 area=16 — resize 가 기대한 20이 깨져 public 상속은 부적합합니다.'}
       ][s.step];
       ctx.fillStyle=msg.c; ctx.font='600 14px sans-serif'; ctx.fillText(msg.t, lx, ly);
 
@@ -433,7 +444,7 @@
         {t:'Derived d;',       hl:'Derived d'},
         {t:'d.f(3);        // f(int) 를 원함', hl:'d.f(3)'}
       ];
-      var codeBot=codePanel(E, W*0.03, H*0.09, W*0.50, code, use?'name_hiding_using.cpp':'name_hiding.cpp', 12);
+      var codeBot=codePanel(E, W*0.03, H*0.09, W*0.50, code, use?'name_hiding_using.cpp':'name_hiding.cpp', use?2:11);   // using 없으면 호출 줄(11)에서 오류, 있으면 f(int)(2)가 선택됨
 
       // 골든룰: 규칙으로 어떤 f 가 보이는지 결정
       // 자식이 f(char*) 하나라도 정의 → 이름 f 전체가 가려짐 (using 없으면 부모 f(int)/f(double) 안 보임)

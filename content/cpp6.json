@@ -3,23 +3,23 @@
   "ch": "C++ 제6장 · 객체지향",
   "sec": "6.1 static 멤버변수",
   "title": "static 멤버변수",
-  "narr": "보통 멤버변수는 객체마다 따로 있지만, <b>static</b>을 붙이면 <b>클래스 전체에 단 하나</b>만 만들어지고 <b>모든 객체가 공유</b>합니다. 가장 흔한 쓰임이 <b>“객체 개수 세기”</b> — 생성자에서 <code>++count</code>. 탭할 때마다 객체를 하나씩 만들며 공유 <code>count</code>가 <b>실제로 증가</b>하는 걸 보세요.",
-  "more": "static 변수는 특정 객체가 아니라 <b>클래스의 것</b>이므로, 선언만으로는 부족하고 클래스 밖에서 <code>int Widget::count = 0;</code>처럼 <b>딱 한 번 정의</b>해 실제 저장 공간을 잡아야 합니다. 화면의 카운트는 생성자를 부른 만큼 늘어난 값 — 세 객체가 <b>하나의 상자</b>를 함께 바라보는 그림이 static의 본질입니다.",
+  "narr": "보통 멤버변수는 객체마다 따로 있지만, <b>static</b>을 붙이면 <b>클래스 전체에 단 하나</b>만 만들어지고 <b>모든 객체가 공유</b>합니다. 가장 흔한 쓰임이 <b>“객체 개수 세기”</b> — 생성자에서 <code>++count</code>, 소멸자에서 <code>--count</code>. 탭할 때마다 코드 한 줄이 실행되며 공유 <code>count</code>가 늘었다 줄었다 하는 걸 보세요. 이 장의 코드 패널은 설명에 필요한 조각입니다(#include 와 main 은 생략했고, 맨 아래 문장들은 main 안에 있다고 보시면 됩니다).",
+  "more": "static 변수는 특정 객체가 아니라 <b>클래스의 것</b>이므로, 선언만으로는 부족하고 클래스 밖에서 <code>int Widget::count = 0;</code>처럼 <b>딱 한 번 정의</b>해 실제 저장 공간을 잡아야 합니다. 객체 상자에는 <code>count</code>가 없습니다 — 세 객체가 <b>하나의 상자</b>를 함께 바라보는 그림이 static의 본질입니다. 블록이 끝나 <code>c</code>가 사라지면 소멸자가 <code>--count</code>를 해서 숫자가 다시 줄어듭니다.",
   "more_en": "A <b>static member variable</b> exists once per class and is shared by all objects — perfect for counting instances (<code>++count</code> in the constructor). Because it belongs to the class, it must be defined once outside: <code>int Widget::count = 0;</code>."
  },
  "cpp6_02": {
   "ch": "C++ 제6장 · 객체지향",
   "sec": "6.2 static 멤버함수",
   "title": "static 멤버함수",
-  "narr": "<b>static 멤버함수</b>는 특정 객체가 아니라 <b>클래스 자체</b>에 소속됩니다. 그래서 인스턴스 없이 <code>Math::square(7)</code>처럼 <b>클래스 이름과 <code>::</code></b>로 곧장 부르죠. 탭해서 정상 호출과, 규칙을 어겼을 때(인스턴스 멤버 접근)를 비교하세요.",
-  "more": "<b>큰 제약 하나</b> — <code>this</code> 포인터가 <b>없습니다</b>. static 함수가 실행될 때는 “어느 객체”라는 맥락이 없으므로 <b>인스턴스 멤버(seed)</b>나 비-static 함수엔 접근할 수 없고, <b>오직 static 멤버만</b> 다룰 수 있습니다. 이 규칙을 어기면 컴파일러가 “어느 객체의 seed냐”며 딱 거부합니다. 팩토리 함수·유틸리티·카운터 조회에 즐겨 씁니다.",
+  "narr": "<b>static 멤버함수</b>는 특정 객체가 아니라 <b>클래스 자체</b>에 소속됩니다. 그래서 인스턴스 없이 <code>Math::square(7)</code>처럼 <b>클래스 이름과 <code>::</code></b>로 곧장 부르죠. 탭해서 호출 → <code>++calls</code> → 반환을 따라간 뒤, 규칙을 어겼을 때(인스턴스 멤버 접근)를 보세요. 코드의 <code>int Math::calls = 0;</code>는 앞 장면에서 본 “클래스 밖에서 딱 한 번 하는 정의”입니다.",
+  "more": "<b>큰 제약 하나</b> — <code>this</code> 포인터가 <b>없습니다</b>. static 함수가 실행될 때는 “어느 객체”라는 맥락이 없으므로 <b>인스턴스 멤버(seed)</b>나 비-static 함수엔 접근할 수 없고, <b>오직 static 멤버만</b> 다룰 수 있습니다. 이 규칙을 어기면 컴파일러가 “어느 객체의 seed냐”며 거부합니다(오류 문구는 컴파일러마다 조금씩 다릅니다). 팩토리 함수·유틸리티·카운터 조회에 즐겨 씁니다.",
   "more_en": "A <b>static member function</b> belongs to the class, called as <code>Math::square(7)</code> without an instance. It has <b>no <code>this</code></b>, so it can only touch static members — accessing an instance member is a compile error. Used for factories, utilities, and reading static counters."
  },
  "cpp6_03": {
   "ch": "C++ 제6장 · 객체지향",
   "sec": "6.3 const 멤버함수",
   "title": "const 멤버함수",
-  "narr": "함수 뒤에 붙는 <b>const</b>는 “이 함수는 객체의 상태를 <b>절대 건드리지 않겠다</b>”는 컴파일러와의 계약입니다. <code>int get() const</code> 안에서 실수로 멤버를 수정하면 컴파일이 즉시 거부되죠. 탭해서 const 함수 → const 객체 → 위반 순으로 보세요.",
+  "narr": "함수 뒤에 붙는 <b>const</b>는 “이 함수는 객체의 상태를 <b>절대 건드리지 않겠다</b>”는 컴파일러와의 계약입니다. <code>int get() const</code> 안에서 실수로 멤버를 수정하면 컴파일이 즉시 거부되죠. 탭해서 const 함수 → const 객체 생성 → get() 호출 → deposit() 위반 순으로 보세요. 생성자 <code>Account(int b)</code>가 balance 에 100 을 넣습니다.",
   "more": "이 구분이 왜 중요할까요? <b>const 객체나 const 참조</b>로 넘어온 객체는 <b>오직 const 멤버함수만</b> 부를 수 있기 때문입니다. <code>get()</code>에 const를 안 붙였다면 잔액을 읽는 것조차 막힙니다. C++ 모범 사례는 <b>“바꾸지 않는 멤버함수엔 반드시 const를 붙이라”</b>고 못 박습니다 — 이 작은 키워드가 <b>const 정확성(const-correctness)</b>이라는 안전망을 짭니다.",
   "more_en": "A <b>const member function</b> promises not to modify the object; modifying a member inside it is a compile error. Only const member functions can be called on a <b>const object</b> or <b>const reference</b>. Best practice: mark every non-mutating member function <code>const</code> — this is <b>const-correctness</b>."
  },
@@ -27,7 +27,7 @@
   "ch": "C++ 제6장 · 객체지향",
   "sec": "6.4 friend",
   "title": "friend",
-  "narr": "캡슐화는 private을 감추는 것이지만, 때로는 <b>특정 외부 함수·클래스에게만</b> 예외적으로 속을 보여 주고 싶을 때가 있습니다. 그럴 때 클래스 안에 <code>friend void peek(...);</code> 또는 <code>friend class B;</code>라고 선언하면, 그 대상은 <b>private 멤버에 직접 접근</b>할 수 있죠. 탭해서 friend 없음(차단)과 friend 선언(허용)을 비교하세요.",
+  "narr": "캡슐화는 private을 감추는 것이지만, 때로는 <b>특정 외부 함수·클래스에게만</b> 예외적으로 속을 보여 주고 싶을 때가 있습니다. 그럴 때 클래스 안에 <code>friend void peek(...);</code> 또는 <code>friend class B;</code>라고 선언하면, 그 대상은 <b>private 멤버에 직접 접근</b>할 수 있죠. 탭해서 friend 없음(컴파일 단계에서 거부)과 friend 선언 → 호출 → 읽기 순서를 비교하세요.",
   "more": "흔한 예가 두 객체를 <b>비교·연산하는 함수</b>(연산자 오버로딩)나 <b>긴밀히 협력하는 짝 클래스</b>입니다. 주의 — friend는 클래스가 스스로 <b>“너를 믿는다”</b>고 내리는 결정이지 외부가 억지로 비집는 게 아닙니다. 그래서 캡슐화를 깨는 게 아니라 <b>“의도된 예외”</b>이며, 남발하면 결합도가 높아지니 <b>꼭 필요한 곳에만</b> 씁니다.",
   "more_en": "A <b>friend</b> declaration inside a class grants a specific external function or class access to its <b>private</b> members. It's the class deliberately opening a door — an <b>intended exception</b> to encapsulation, common for operator overloads and tightly-coupled partner classes. Use sparingly."
  },
@@ -35,8 +35,8 @@
   "ch": "C++ 제6장 · 객체지향",
   "sec": "6.5 mutable · const 객체",
   "title": "mutable · const 정리",
-  "narr": "const 함수는 객체를 안 바꾸겠다는 약속이지만, “<b>겉으로는 안 바뀐 것 같아도 속으로는 바뀌어도 되는</b>” 멤버가 있습니다 — 조회수 <code>hits</code>, 캐시, 잠금 플래그처럼요. 그런 멤버에 <b>mutable</b>을 붙이면 <b>const 함수 안에서도, const 객체를 통해서도</b> 수정할 수 있죠. 탭해서 접근 매트릭스와 카운트를 보세요.",
-  "more": "<b>정리(접근 규칙)</b>: ① <b>const 객체·const 참조</b> → const 멤버함수만 호출 가능. ② <b>const 함수 안</b> → 일반 멤버는 <b>읽기만</b>. ③ <b>단, mutable 멤버는 예외</b> — 쓰기 허용. mutable은 객체의 <b>“논리적 상태”가 아니라 “구현상의 부기”</b>일 뿐인 멤버에만 씁니다. 이 규칙들이 모여 C++의 <b>const-correctness</b> 문화를 이룹니다.",
+  "narr": "const 함수는 객체를 안 바꾸겠다는 약속이지만, “<b>겉으로는 안 바뀐 것 같아도 속으로는 바뀌어도 되는</b>” 멤버가 있습니다 — 조회수 <code>hits</code>, 캐시, 잠금 플래그처럼요. 그런 멤버에 <b>mutable</b>을 붙이면 <b>const 함수 안에서도, const 객체를 통해서도</b> 수정할 수 있죠. 탭할 때마다 <code>c.read();</code> 한 줄이 실행되어 <code>hits</code>가 하나씩 늘어나는 걸 보세요. 객체 <code>c</code>는 const 인데도요.",
+  "more": "<b>정리(접근 규칙)</b>: 1) <b>const 객체·const 참조</b> → const 멤버함수만 호출 가능. 2) <b>const 함수 안</b> → 일반 멤버는 <b>읽기만</b>. 3) <b>단, mutable 멤버는 예외</b> — 쓰기 허용. mutable은 객체의 <b>“논리적 상태”가 아니라 “구현상의 부기”</b>일 뿐인 멤버에만 씁니다. 이 규칙들이 모여 C++의 <b>const-correctness</b> 문화를 이룹니다.",
   "more_en": "<b>mutable</b> members can be modified even inside a const member function or through a const object — used for caches, hit counters, and lock flags (implementation bookkeeping, not logical state). Rules: const objects call only const functions; const functions read normal members but may write <b>mutable</b> ones."
  },
  "cpp6_03_constoverload": {
@@ -51,8 +51,8 @@
   "ch": "C++ 제6장 · 객체지향",
   "sec": "6.1 심화 · 정적 초기화 순서 문제",
   "title": "정적 초기화 순서 문제",
-  "narr": "서로 다른 소스 파일(<b>번역 단위</b>)에 놓인 <b>전역 static</b> 객체들은, 프로그램 시작 시 <b>어떤 순서로 초기화될지 표준이 정하지 않습니다(미정)</b>. 한 파일의 전역 <code>config</code>가 생성자에서 다른 파일의 전역 <code>logger</code>를 쓴다면 — logger가 먼저 초기화됐기를 <b>기도</b>하는 셈이죠. 탭해서 운 좋은 순서와 재앙, 그리고 해법을 보세요.",
-  "more": "<b>해법 = 지역 static</b>: 전역 대신 <code>Logger&amp; theLogger(){ static Logger inst; return inst; }</code>처럼 <b>함수 안 static</b>으로 바꿉니다. 함수 안 static은 그 함수가 <b>처음 불릴 때 딱 한 번</b> 초기화되므로, <code>config</code>가 <code>theLogger()</code>를 부르는 순간 logger는 <b>반드시 그 자리에서 생성된 뒤 반환</b>됩니다 — <b>“쓰기 직전에 반드시 존재”</b>가 보장되어 순서 의존이 사라지죠. 이것이 널리 쓰이는 <b>지연 초기화 싱글턴</b>의 뿌리입니다.",
+  "narr": "서로 다른 소스 파일(<b>번역 단위(translation unit)</b> = 따로 컴파일되는 <code>.cpp</code> 파일 하나)에 놓인 <b>전역 static</b> 객체들은, 프로그램 시작 시 <b>어떤 순서로 초기화될지 표준이 정하지 않습니다(unspecified)</b>. 한 파일의 전역 <code>config</code>가 생성자에서 다른 파일의 전역 <code>logger</code>를 쓴다면 — logger가 먼저 초기화됐기를 <b>기도</b>하는 셈이죠. 탭해서 운 좋은 순서와 재앙, 그리고 해법을 보세요.",
+  "more": "<b>해법 = 지역 static</b>: 전역 대신 <code>Logger&amp; theLogger(){ static Logger inst; return inst; }</code>처럼 <b>함수 안 static</b>으로 바꿉니다. 함수 안 static은 그 함수가 <b>처음 불릴 때 딱 한 번</b> 초기화되므로, <code>config</code>가 <code>theLogger()</code>를 부르는 순간 logger는 <b>반드시 그 자리에서 생성된 뒤 반환</b>됩니다 — <b>“쓰기 직전에 반드시 존재”</b>가 보장되어 순서 의존이 사라지죠. 이것이 널리 쓰이는 <b>지연 초기화 싱글턴(singleton: 프로그램 전체에 객체를 딱 하나만 두는 설계)</b>의 뿌리입니다. 탭하면 호출 → <code>static inst</code> 초기화 순으로 코드 줄을 따라갑니다.",
   "more_en": "Global <code>static</code> objects in different translation units have an <b>unspecified</b> initialization order. If one uses another during construction, it may touch an uninitialized object — undefined behavior. The fix is a <b>local static</b> inside a function (<code>static Logger inst;</code>): initialized on first call, so it always exists just before use — the root of the lazy-initialized singleton idiom."
  }
 }
