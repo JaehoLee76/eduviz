@@ -53,26 +53,29 @@ ws.addEventListener('message', e => {
   }
 });
 const send = (method, params = {}) => new Promise(res => { const id = ++mid; waits.set(id, res); ws.send(JSON.stringify({ id, method, params })); });
-const ev = async expr => (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result?.value;
+const ev = async expr => (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }))?.result?.value;
 
 await send('Page.enable'); await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
 await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-await send('Page.navigate', { url: `http://localhost:${PORT}/${page}?scan=${Date.now()}` });
-
-let n = 0;
-for(let i = 0; i < 80; i++){   // 엔진이 JSON 머지 후 장면을 올릴 때까지
-  await sleep(250);
-  n = (await ev(`window.Engine && Engine.sceneCount ? Engine.sceneCount() : 0`)) || 0;
-  if(n > 0) { await sleep(500); n = await ev(`Engine.sceneCount()`); break; }
+/* 페이지를 (다시) 열고 엔진이 JSON 머지 후 장면을 올릴 때까지 기다린다. 장면 수를 돌려준다. */
+async function openPage(){
+  await send('Page.navigate', { url: `http://localhost:${PORT}/${page}?scan=${Date.now()}` });
+  for(let i = 0; i < 80; i++){
+    await sleep(250);
+    let c = 0; try{ c = (await ev(`window.Engine && Engine.sceneCount ? Engine.sceneCount() : 0`)) || 0; }catch{}
+    if(c > 0) { await sleep(500); return await ev(`Engine.sceneCount()`); }
+  }
+  return 0;
 }
+let n = await openPage();
 if(!n){ console.log('❌ 엔진/장면을 찾지 못했습니다: ' + page); process.exit(2); }
 await ev(`Engine._forceSize && Engine._forceSize(1280,560)`);
 const loadErrors = errors.splice(0);
 /* 자가 시험용: SCAN_INJECT=<장면id> 면 그 장면의 draw 를 일부러 throw 하게 바꿔 검사기가 잡는지 본다. */
 if(process.env.SCAN_INJECT) await ev(`(()=>{ const i=Engine.indexOfId(${JSON.stringify(process.env.SCAN_INJECT)}); Engine.goTo(i); const sc=Engine.curScene(); sc.draw=function(){ undefinedFn_scan_test(); }; return i; })()`);
 
-const bad = [];
+const bad = [], moved = [];
 let scanned = 0;
 for(let i = 0; i < n; i++){
   errors = [];
@@ -95,6 +98,13 @@ for(let i = 0; i < n; i++){
     try{Engine._paint(true);}catch(e){}
     await w(120); return 1; })().catch(e=>{ setTimeout(()=>{throw e;},0); return 0; })`);
   await sleep(60);
+  /* 캔버스 클릭으로 다른 페이지(실험실 등)로 넘어가는 장면: 원래 페이지로 돌아와 다음 장면을 이어서 검사한다. */
+  let here = ''; try{ here = await ev(`location.pathname`); }catch{}
+  if(!String(here).endsWith('/' + page)){
+    moved.push(id);
+    errors = errors.filter(m => !/navigat|context|destroyed/i.test(String(m)));
+    await openPage(); await ev(`Engine._forceSize && Engine._forceSize(1280,560)`);
+  }
   if(errors.length) bad.push({ i, id, msgs: [...new Set(errors)] });
 }
 
@@ -102,6 +112,7 @@ const sec = ((Date.now() - t0) / 1000).toFixed(1);
 console.log(`${page}  전체 ${n}장면 중 검사 ${scanned}장면${prefixes.length ? ' (접두 ' + prefixes.join(',') + ')' : ''}  ·  ${sec}초`);
 if(loadErrors.length) console.log(`로드 중 오류 ${loadErrors.length}건: ${loadErrors[0]}`);
 if(!scanned) console.log('⚠️  접두에 맞는 장면이 없습니다.');
+if(moved.length) console.log(`↪ 클릭하면 다른 페이지로 가는 장면 ${moved.length}개(돌아와서 계속): ${moved.join(', ')}`);
 if(bad.length || loadErrors.length){
   console.log(`❌ 오류 난 장면 ${bad.length}개`);
   for(const b of bad) console.log(`   #${b.i} ${b.id} — ${b.msgs[0]}${b.msgs.length > 1 ? ` (외 ${b.msgs.length - 1}종)` : ''}`);

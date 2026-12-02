@@ -21,7 +21,7 @@
         ['곡선에 살짝 닿는 직선의 기울기 —','그 한순간의 변화율이 바로 ‘미분’입니다.'],
         ['휘어진 도형의 넓이는 또 어떻게 잴까요?','무수히 잘게 쪼개어, 다시 더합니다.'],
         ['그 무한한 합이 ‘적분’ —','조각들을 쌓아 전체를 되찾는 마법이죠.'],
-        ['놀랍게도 미분과 적분은 하나로 이어집니다.','이 언어로 우린 로켓을 쏘고 미래를 그립니다 — 함께 가볼까요?']
+        ['놀랍게도 미분과 적분은 하나로 이어집니다.','접선의 기울기(변화율)와 칠한 넓이(쌓인 양)는 서로를 되찾아 주는 짝 — 함께 가볼까요?']
       ] },
     enter:function(E){ this.s={ f0:E.frame, ended:false }; E.setOn([]); },
     tap:function(E){ if(!this.s.ended){ this.s.ended=true; E.introEnd(this.story); } },   // 클릭 = 건너뛰기
@@ -93,6 +93,10 @@
         ctx.strokeStyle='rgba(255,210,122,'+(0.9*seam)+')'; ctx.lineWidth=2; ctx.beginPath();
         ctx.moveTo(SX(X0),SY(f(xt)+mt*(X0-xt))); ctx.lineTo(SX(X1),SY(f(xt)+mt*(X1-xt))); ctx.stroke();
         ctx.fillStyle='rgba(255,210,122,'+seam+')'; ctx.beginPath(); ctx.arc(SX(xt),SY(f(xt)),6,0,7); ctx.fill();
+        var ar2=0, n2=120, dx2=(b2-a2)/n2; for(var k2=0;k2<n2;k2++) ar2+=f(a2+(k2+0.5)*dx2)*dx2;
+        ctx.globalAlpha=seam; ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='#ffd27a';
+        ctx.fillText('기울기(변화율) '+mt.toFixed(2), SX(xt)+14, SY(f(xt))-16);
+        ctx.fillStyle='#b99cff'; ctx.textAlign='center'; ctx.fillText('칠한 넓이(쌓인 양) '+ar2.toFixed(3), SX((a2+b2)/2), oy+24); ctx.globalAlpha=1;
       }
       ctx.globalAlpha=1; ctx.lineWidth=1;
 
@@ -135,8 +139,13 @@
       ctx.moveTo(SX(xp-1),SY(yp-m)); ctx.lineTo(SX(xp+1),SY(yp+m)); ctx.stroke();
       ctx.fillStyle=GLD; ctx.beginPath(); ctx.arc(SX(xp),SY(yp),6,0,7); ctx.fill();
       ctx.fillStyle=GLD; ctx.beginPath(); ctx.arc(SX(xp),SYd(m),5,0,7); ctx.fill();
+      // 세로 눈금: f 는 왼쪽(보라), f′ 는 오른쪽(금색) — 곡선마다 눈금이 다름
+      ctx.font='11px sans-serif'; ctx.fillStyle='#9b8bd0'; ctx.textAlign='right';
+      for(var tv=1;tv<=2;tv++) ctx.fillText(''+tv, ox-8, SY(tv)+4);
+      ctx.fillStyle='#caa86a'; ctx.textAlign='left';
+      for(var td=-1;td<=1;td++) ctx.fillText((td<0?'−':'')+Math.abs(td), SX(X1)+8, SYd(td)+4);
       ctx.fillStyle='#9b8bd0'; ctx.font='12px sans-serif'; ctx.textAlign='left';
-      ctx.fillText("f(x)", SX(X1)-2, SY(f(X1))-8); ctx.fillStyle='#caa86a'; ctx.fillText("f '(x) = 기울기", SX(X0)+6, SYd(DMAX)-6);
+      ctx.fillText("f(x)", SX(X0)+6, SY(f(X0))+18); ctx.fillStyle='#caa86a'; ctx.fillText("f '(x) = 기울기 (지금 "+(m<0?'−':'')+Math.abs(m).toFixed(2)+")", SX(X0)+6, SYd(DMAX)-6);
       E.big('미적분 — 변화와 누적의 언어', '곡선 위 한 점의 기울기를 따라가면, 새로운 곡선(도함수)이 태어납니다. 다음 ▸ 로 여정을 시작하세요'); }
   },
 
@@ -165,7 +174,7 @@
           ctx.fillStyle='#e1ddf0'; ctx.font='12.5px sans-serif'; ctx.textAlign='center'; ctx.fillText(s.items[k], cxi, y+(rowH-8)/2+4); }
         if(i<n-1){ ctx.fillStyle='rgba(185,156,255,0.4)'; ctx.font='18px sans-serif'; ctx.fillText('▸', x0+(i+1)*colW, top+rowH*0.6); } }
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('1장 함수와 모델부터 시작합니다 — 다음 ▸', cx, H*0.94); }
+      ctx.fillText('1장 첫머리의 예고편 실험실(1.0)을 거쳐 1장 함수와 모델로 갑니다 — 다음 ▸', cx, H*0.94); }
   }
 
   ];

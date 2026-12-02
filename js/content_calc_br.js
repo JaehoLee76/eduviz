@@ -15,26 +15,29 @@
 
   // ── ch1 합성함수 (branchOf calc1_05) ──
   { id:'calc1_05_comp', branchOf:'calc1_05', ord:1,
-    enter:function(E){ var s=this.s={x:1}; E.Plot.range(-3,3,-2,8).lab('x','f(g(x))'); sld(E,ctrl('입력 x','cmx',-2.5,2.5,0.1,1),'cmx',function(v){return v.toFixed(1);},function(v){s.x=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={x:1}; E.Plot.range(-3,3,-2,14).lab('x','f(g(x))'); sld(E,ctrl('입력 x','cmx',-2.5,2.5,0.1,1),'cmx',function(v){return v.toFixed(1);},function(v){s.x=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,x=s.x; function g(t){return t+1;} function f(t){return t*t;}
       P.axes(); P.curve(function(t){return f(g(t));}, VIO);
       var gx=g(x), fgx=f(gx); P.dot(x,fgx,GRN,'f(g(x))');
       tag(ctx,P.X(2.2),P.Y(f(g(2.2)))-6,'y=f(g(x))=(x+1)²',VIO,'right');
+      var gg=P.geom(); tag(ctx,gg.left+8,gg.top+16,'g(x) = x+1   ·   f(t) = t²',DIM);
       E.big('f(g('+x.toFixed(1)+')) = f('+gx.toFixed(1)+') = '+fgx.toFixed(2), '함수를 사슬처럼 — g가 먼저, 그 결과를 f가 받습니다'); }
   },
 
   // ── ch2 끼임정리 (branchOf calc2_01) ──  cos x ≤ sin x / x ≤ 1
   { id:'calc2_01_squeeze', branchOf:'calc2_01', ord:1,
-    enter:function(E){ var s=this.s={x:1.5}; E.Plot.range(-4,4,-0.5,1.4).lab('x','sin x / x'); sld(E,ctrl('x →','sqx',0.05,4,0.03,1.5),'sqx',function(v){return v.toFixed(2);},function(v){s.x=v;}); E.setOn([]); },
+    enter:function(E){ var s=this.s={x:1.5}; E.Plot.range(-4,4,-0.5,1.4).lab('x','sin x / x'); sld(E,ctrl('x →','sqx',-4,4,0.05,1.5),'sqx',function(v){return v.toFixed(2);},function(v){s.x=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,x=s.x;
       P.curve(function(t){return Math.cos(t);}, 'rgba(122,184,255,0.8)');
       ctx.strokeStyle='rgba(126,224,176,0.7)'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(P.X(-4),P.Y(1)); ctx.lineTo(P.X(4),P.Y(1)); ctx.stroke();
       P.curve(function(t){ return Math.abs(t)<1e-6?1:Math.sin(t)/t; }, VIO);
-      P.axes(); var val=Math.abs(x)<1e-6?1:Math.sin(x)/x; P.dot(x,val,GLD);
+      P.axes(); var at0=Math.abs(x)<1e-9, val=at0?NaN:Math.sin(x)/x;
+      ctx.fillStyle='#0c0c12'; ctx.beginPath(); ctx.arc(P.X(0),P.Y(1),5,0,7); ctx.fill(); ctx.strokeStyle=VIO; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(P.X(0),P.Y(1),5,0,7); ctx.stroke();   // x=0 은 0/0 이라 구멍
+      if(!at0) P.dot(x,val,GLD);
       tag(ctx,P.X(-3.9),P.Y(1)-6,'y=1 (위 울타리)',GRN);
       tag(ctx,P.X(2.1),P.Y(Math.cos(2.1))-6,'y=cos x (아래 울타리)',BLU);
-      tag(ctx,P.X(x),P.Y(val)+18,'sin x/x',VIO,'center');
-      E.big('sin x / x = '+val.toFixed(4)+'  (x→0 이면 → 1)', '아래 cos x와 위 1 사이에 갇혀, x→0에서 둘 다 1 — 따라서 sin x/x도 1'); }
+      if(!at0) tag(ctx,P.X(x),P.Y(val)+18,'sin x/x',VIO,'center');
+      E.big(at0?'x = 0 에서 sin x / x 는 0/0 — 정의 안 됨 (구멍)':'sin x / x = '+val.toFixed(4)+'  (x→0 이면 → 1)', '아래 cos x와 위 1 사이에 갇혀, x→0에서 둘 다 1 — 따라서 sin x/x도 1'); }
   },
 
   // ── ch3 미분가능성·첨점 (branchOf calc3_02) ──  f=|x|
@@ -43,13 +46,15 @@
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,x=s.x; function f(t){return Math.abs(t);}
       P.axes(); P.curve(f, VIO);
       tag(ctx,P.X(2.4),P.Y(2.4)-6,'y=|x|',VIO,'right');
-      var near0=Math.abs(x)<0.08, m=x>0?1:x<0?-1:0;
+      var near0=Math.abs(x)<1e-9, m=x>0?1:x<0?-1:0;
       if(!near0){ ctx.strokeStyle=GLD; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(P.X(x-1),P.Y(f(x)-m)); ctx.lineTo(P.X(x+1),P.Y(f(x)+m)); ctx.stroke();
         tag(ctx,P.X(x+1),P.Y(f(x)+m)-6,"접선 기울기 f '="+m,GLD); }
-      else { tag(ctx,P.X(0)+10,P.Y(0)+20,'첨점 (미분 불가)',RED); }
+      else { tag(ctx,P.X(0)+10,P.Y(0)+20,'첨점 (미분 불가)',RED);
+        var hh=0.01, rs=(f(hh)-f(0))/hh, ls=(f(0)-f(-hh))/hh;   // 우·좌 방향 기울기(h=0.01)
+        tag(ctx,P.X(0)+10,P.Y(0)+38,'오른쪽 기울기 '+rs.toFixed(0)+' · 왼쪽 기울기 '+ls.toFixed(0),RED); }
       P.dot(x,f(x),near0?RED:GRN);
-      E.big(near0?"x=0: 좌도함수 −1 ≠ 우도함수 +1 → 미분 불가!":"f '("+x.toFixed(2)+") = "+m,
-        near0?'뾰족한 첨점에선 접선이 하나로 정해지지 않습니다 — 연속이어도 미분 불가':'매끈한 곳에선 기울기 ±1로 일정'); }
+      E.big(near0?"x = 0: 좌도함수 −1 ≠ 우도함수 +1 → 미분 불가!":"x = "+x.toFixed(2)+": f ′ = "+m,
+        near0?'뾰족한 첨점에선 접선이 하나로 정해지지 않습니다 — 연속이어도 미분 불가':(Math.abs(x)<0.2?'0 바로 곁에서도 기울기는 '+m+' 그대로 — 0 에서만 갑자기 갈립니다':'매끈한 곳에선 기울기 ±1로 일정')); }
   },
 
   // ── ch4 로그미분법 (branchOf calc4_03) ──  y=x^x

@@ -18,9 +18,9 @@
     enter:function(E){ var s=this.s={n:1}; E.Plot.range(0,50,0.8,3).lab('n','(1+1/n)ⁿ'); sld(E,ctrl('나누는 횟수 n','cpn',1,48,1,1),'cpn',function(v){return ''+v;},function(v){s.n=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,N=s.n;
       ctx.strokeStyle='rgba(126,224,176,0.55)'; ctx.lineWidth=1.4; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(Math.E)); ctx.lineTo(P.X(50),P.Y(Math.E)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=GRN; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('y = e ≈ 2.718 (극한)', P.X(34),P.Y(Math.E)-6);
+      ctx.fillStyle=GRN; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('y = e ≈ 2.718 (n이 한없이 커질 때 가는 값)', P.X(26),P.Y(Math.E)-6);
       var A=1; for(var k=1;k<=48;k++){ var a=Math.pow(1+1/k,k); ctx.fillStyle=k<=N?VIO:'rgba(185,156,255,0.25)'; ctx.beginPath(); ctx.arc(P.X(k),P.Y(a),k===N?5:3,0,7); ctx.fill(); if(k===N)A=a; }
-      ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('(1+1/n)ⁿ = '+A.toFixed(4)+'  (n='+N+')', P.X(N)+8,P.Y(A)-4);
+      ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.textAlign=N>24?'right':'left'; ctx.fillText('(1+1/n)ⁿ = '+A.toFixed(4)+'  (n='+N+', e까지 '+(Math.E-A).toFixed(4)+')', P.X(N)+(N>24?-10:8),P.Y(A)+(N>24?22:-4));
       P.axes();
       E.big('원금 1을 '+N+'번 나눠 복리 → '+A.toFixed(4), '연 100% 이자를 잘게 나눠 받을수록 (1+1/n)ⁿ → e. ‘연속복리’의 극한이 e입니다'); }
   },
@@ -30,13 +30,15 @@
     enter:function(E){ var s=this.s={y0:0.3}; E.Plot.range(-2,2,-3,3).lab('x','f(x)'); sld(E,ctrl('목표값 y','ivy',-2.5,2.5,0.05,0.3),'ivy',function(v){return v.toFixed(2);},function(v){s.y0=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,y0=s.y0; function f(x){return x*x*x-2*x+0.3;}
       P.axes(); P.curve(f, VIO);
-      ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('y = f(x)', P.X(1.2),P.Y(f(1.45))-4);
+      ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.textAlign='left'; /* 식은 아래 오른쪽에 표시 */
       ctx.strokeStyle=GLD; ctx.lineWidth=1.8; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(P.X(-2),P.Y(y0)); ctx.lineTo(P.X(2),P.Y(y0)); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=GLD; ctx.font='12px sans-serif'; ctx.fillText('y = '+y0.toFixed(2)+' (목표값)', P.X(-1.95),P.Y(y0)-6);
       // f(x)=y0 인 c 찾기(부호변화 스캔)
-      var prev=f(-2)-y0, cfound=null; for(var x=-2;x<=2;x+=0.005){ var cur=f(x)-y0; if(prev*cur<=0){ cfound=x; P.dot(x,y0,GRN); } prev=cur; }
-      if(cfound!=null){ ctx.fillStyle=GRN; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('c≈'+cfound.toFixed(2), P.X(cfound),P.Y(y0)+16); }
-      E.big(cfound!=null?'f(c) = '+y0.toFixed(2)+' 인 c 가 존재 (c≈'+cfound.toFixed(2)+')':'이 구간 범위 밖',
+      var prev=f(-2)-y0, cs=[]; for(var x=-2;x<=2;x+=0.005){ var cur=f(x)-y0; if(prev*cur<=0&&prev!==cur){ if(!cs.length||x-cs[cs.length-1]>0.05) cs.push(x); } prev=cur; }
+      ctx.fillStyle=GRN; ctx.font='12px sans-serif'; ctx.textAlign='center';
+      cs.forEach(function(c,i){ P.dot(c,y0,GRN); ctx.fillText('c'+(i+1)+'≈'+c.toFixed(2), P.X(c),P.Y(y0)+(i%2?32:16)); });
+      var gg=P.geom(); ctx.fillStyle=DIM; ctx.textAlign='right'; ctx.fillText('f(x) = x³ − 2x + 0.3', gg.right-8, gg.bot-10);
+      E.big(cs.length?'f(c) = '+y0.toFixed(2)+' 인 c 가 '+cs.length+'곳 ('+cs.map(function(c){return c.toFixed(2);}).join(', ')+')':'이 구간 범위 밖',
         '연속함수는 두 끝값 사이의 모든 값을 적어도 한 번 지납니다 — 중간값정리(근의 존재 보장)'); }
   },
 
@@ -45,10 +47,12 @@
     enter:function(E){ var s=this.s={a:2}; E.Plot.range(-2,2.2,-0.5,6).lab('x','aˣ'); sld(E,ctrl('밑 a','gea',1.2,4,0.1,2),'gea',function(v){return v.toFixed(1);},function(v){s.a=v;}); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx,P=E.Plot,s=this.s,a=s.a; function f(t){return Math.pow(a,t);}
       P.axes(); P.curve(f, VIO); var x0=0.6, y=f(x0), m=y*Math.log(a), num=ndf(f,x0);
-      ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('y = aˣ (a='+a.toFixed(1)+')', P.X(1.3),P.Y(f(1.55)));
-      ctx.strokeStyle=GLD; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(P.X(x0-1.2),P.Y(y+m*(-1.2))); ctx.lineTo(P.X(x0+1.2),P.Y(y+m*1.2)); ctx.stroke(); P.dot(x0,y,GRN);
-      ctx.fillStyle=GLD; ctx.font='12px sans-serif'; ctx.fillText('접선 기울기 = aˣln a = '+m.toFixed(3), P.X(x0+0.15),P.Y(y)+18);
-      E.big('(aˣ)′ = aˣ·ln a   ·   기울기 = '+m.toFixed(3), 'eˣ만 (eˣ)′=eˣ로 깔끔한 건 ln e=1이기 때문 — 다른 밑은 ln a 배가 붙습니다 ('+num.toFixed(3)+')'); }
+      ctx.fillStyle=VIO; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('y = aˣ (a='+a.toFixed(1)+')', P.X(1.3),P.Y(Math.min(f(1.55),5.3)));
+      ctx.strokeStyle=GLD; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(P.X(x0-1.2),P.Y(y+num*(-1.2))); ctx.lineTo(P.X(x0+1.2),P.Y(y+num*1.2)); ctx.stroke(); P.dot(x0,y,GRN);
+      var gg=P.geom(); ctx.fillStyle=GLD; ctx.font='12px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('공식 aˣ·ln a = '+m.toFixed(3)+' (ln a = '+Math.log(a).toFixed(3)+')', gg.right+14, gg.top+20);
+      ctx.fillText('직접 잰 접선 기울기 = '+num.toFixed(3), gg.right+14, gg.top+40);
+      E.big('(aˣ)′ = aˣ·ln a   ·   공식 '+m.toFixed(3)+' = 잰 값 '+num.toFixed(3), 'eˣ만 (eˣ)′=eˣ로 깔끔한 건 ln e=1이기 때문 — 다른 밑은 ln a 배가 붙습니다 (x=0.6에서 비교)'); }
   },
 
   // ── ch4 역함수의 미분 (branchOf calc4_02) ──  (f⁻¹)′ = 1/f′
