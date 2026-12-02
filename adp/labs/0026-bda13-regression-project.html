@@ -161,10 +161,15 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li>배기량의 1~6차 다항식 여섯 모델의 훈련 RMSE·5겹 RMSE·표준오차를 쓰세요.</li>
     <li>한 표준오차 규칙으로 차수를 고르고, 시험 조를 <b>한 번만</b> 채점해 최종 모델과 기준선의 RMSE·MAE·R², 시험 RMSE 의 95% 구간, 새 차 한 대의 예측과 95% 예측구간을 쓰세요. 이어서 이 선택이 얼마나 흔들리는지 같은 훈련 조에서 5겹을 20번 다르게 나눈 결과와, 같은 규칙으로 새로 만든 자료 100벌의 결과로 확인하세요.</li>
   </ol>
+  <p style="font-size:.86rem;margin:.4rem 0">다섯째 풀이의 "새로 만든 자료 100벌"은 이 교재가 자료를 만든 규칙을 알기에 할 수 있는 확인이고, ADP 실기에서는 규칙을 모르므로 낼 수 없습니다. 시험장에서 그 자리를 맡는 것은 같은 훈련 조에서 5겹 나누기만 시드를 바꿔 여러 번 되풀이하는 확인(이 편의 20번)입니다.</p>
   <details><summary>자료를 만든 규칙 (교재가 가상 자료를 만든 방법 — 현장에서는 알 수 없는 정보입니다)</summary>
-    <p style="font-size:.86rem;margin:.4rem 0">풀이는 이 규칙을 쓰지 않고 표만 보고 갑니다. 규칙은 §5 에서 "다른 자료 100벌"을 같은 방식으로 따로 만들 때만 씁니다. 위의 규칙대로 따라 하면 내려받는 파일과 한 글자도 다르지 않은 같은 파일이 나옵니다.</p>
+    <p style="font-size:.86rem;margin:.4rem 0">풀이는 이 규칙을 쓰지 않고 표만 보고 갑니다. 규칙은 §5 에서 "다른 자료 100벌"을 같은 방식으로 따로 만들 때만 씁니다. 아래 규칙만으로 160줄을 만들면 내려받는 파일과 한 글자도 다르지 않은 같은 파일이 나옵니다. 파일의 첫 줄은 <code>id,disp,mpg</code> 이고, 이어서 차마다 <code>번호,disp,mpg</code> 한 줄이며(disp·mpg 는 소수 첫째 자리까지), 줄마다 끝에 줄바꿈이 하나씩 있습니다.</p>
     <ul style="font-size:.86rem;margin:.3rem 0;padding-left:1.2rem">
-      <li>난수 <code>u0</code>·<code>u1</code>·<code>u2</code>: 열마다 시드 <code>2026 + 17×번호</code>(0, 1, 2번) 를 주되, 시드를 한 번 섞은 뒤 난수 발생기(mulberry32)를 시작합니다. 이웃한 시드에서도 서로 닮지 않은 수열이 나오고 셋은 서로 독립입니다. 자동차 번호 i 마다 각 열의 i번째 수를 씁니다.</li>
+      <li>난수 <code>u0</code>·<code>u1</code>·<code>u2</code>: 열마다 시드 <code>2026 + 17×번호</code>(0, 1, 2번) 를 주고, 아래 발생기에서 160개씩 차례로 뽑습니다. 자동차 번호 i 마다 각 열의 i번째 수를 씁니다. 발생기(mulberry32)는 시드를 한 번 섞고 시작하므로 이웃한 시드에서도 서로 닮지 않은 수열이 나옵니다. 모든 곱셈·덧셈은 32비트 정수로 하고 넘친 윗자리는 버립니다. <code>≫</code> 는 비트를 오른쪽으로 미는 것, <code>⊕</code> 는 비트별 배타적 논리합(XOR), <code>|</code> 는 비트별 논리합(OR)이고, 숫자 앞의 <code>0x</code> 는 16진수 표기입니다.
+        <ul style="margin:.2rem 0;padding-left:1.1rem">
+          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다.</li>
+          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code> (0 이상 1 미만).</li>
+        </ul></li>
       <li><code>disp</code> = <code>floor(10·(1 + 5.2·u0) + 0.5) ÷ 10</code> (1.0~6.2). <code>floor</code> 는 소수를 버려 정수로 만드는 함수라서, 이 식은 값을 소수 첫째 자리로 반올림합니다.</li>
       <li>잡음 <code>z</code> = <code>√(−2·ln(1 − u1))·cos(2π·u2)</code>. 균일한 난수 둘로 "평균 0, 표준편차 1 의 종 모양 난수"를 만드는 공식(Box-Muller)입니다.</li>
       <li><code>mpg</code> = <code>floor(10·(12 + 25·e^(−0.45·(disp − 1)) + 1.5·z) + 0.5) ÷ 10</code>. 배기량이 커질수록 평균 연비가 가파르게 줄다가 완만해지는 곡선에, 표준편차 1.5 인 잡음을 더한 것입니다.</li>
@@ -174,7 +179,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div><div class="rowlab">연습에 쓰는 규칙 — 모두 고정되어 있습니다</div>
       <p style="font-size:.86rem;margin:.3rem 0"><b>나누기</b>: 시드 7 의 난수 순서에서 앞의 <span class="qv-nte"></span>대를 <b>시험 조</b>(마지막에 한 번만 여는 조), 나머지 <span class="qv-ntr"></span>대를 <b>훈련 조</b>로 둡니다. <b>5겹</b>은 훈련 조 안에서 시드 101 로 줄 세워 다섯 조로 나눈 것이고, 폴드마다 훈련 <span class="qv-nfoldtr"></span>대·검증 <span class="qv-nfold"></span>대입니다.</p></div>
     <div><div class="rowlab">점수 표기와 앞 장에서 온 낱말</div>
-      <p style="font-size:.86rem;margin:.3rem 0">오차(RMSE·MAE)·R²·표준오차는 소수 셋째 자리까지 <code>f"{x:.3f}"</code> 꼴로, mpg 단위의 값(기울기·예측·구간 끝·평균)은 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다. 1~12장에서 정의한 낱말(표본·시드·표준오차·95% 구간·기준선·RMSE·R²·잔차·예측구간·5겹 교차검증·폴드·누수·차수·과적합·한 표준오차 규칙)은 다시 풀지 않습니다.</p></div>
+      <p style="font-size:.86rem;margin:.3rem 0">오차(RMSE·MAE)·R²·표준오차는 소수 셋째 자리까지 <code>f"{x:.3f}"</code> 꼴로, mpg 단위의 값(기울기·예측·구간 끝·평균)은 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다. 1~12장에서 정의한 낱말(표본·시드·표준오차·95% 구간·기준선·RMSE·R²·잔차·예측구간·5겹 교차검증·폴드·누수·차수·과적합·한 표준오차 규칙)은 다시 정의하지 않고 쓰는 자리에서 한 구절로만 되짚습니다. 시험 조와 훈련 조는 위 문제문이 정의합니다.</p></div>
   </div>
   <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (mpg13.csv)</button></div>
   <div class="dtab" id="dtabBox" style="display:none">
@@ -206,7 +211,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="tbwrap"><table>
     <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th><th>앞 장에서 온 도구</th></tr>
     <tr><td>§1 만나기</td><td class="l">무엇을 맞히는지 정하고 시험 조를 떼어 놓은 뒤, 훈련 조의 점이 어떤 모양인지 보기</td><td><b>만나기</b> (11장의 문제)</td><td class="l">6장 상관·산점도, 8장 기울기의 표준오차, 9장 나누기</td></tr>
-    <tr><td>§2 잣대</td><td class="l">RMSE·MAE·R² 를 되짚고, 아무것도 배우지 않는 평균 찍기 기준선의 5겹 RMSE 정하기</td><td><b>잣대</b> (11장의 문제)</td><td class="l">12장 RMSE, 8장 R², 9장 기준선·5겹</td></tr>
+    <tr><td>§2 잣대</td><td class="l">RMSE·MAE·R² 를 되짚고, 아무것도 배우지 않는 평균 찍기 기준선의 5겹 RMSE 정하기</td><td><b>잣대</b> (11장의 문제)</td><td class="l">12장 §1 RMSE, 8장 R², 9장 기준선·5겹</td></tr>
     <tr><td>§3 단순</td><td class="l">직선을 맞추고 기준선과 견준 뒤, 잔차가 남기는 무늬 읽기</td><td><b>단순</b> (11장의 비교)</td><td class="l">8장 직선·잔차</td></tr>
     <tr><td>§4 유연</td><td class="l">차수를 올린 다항식 여섯 모델의 훈련 RMSE 와 5겹 RMSE 견주기</td><td><b>유연</b> (11장의 비교·탐색)</td><td class="l">12장 차수와 과적합, 8장 다중공선성, 9장 눈금 맞추기</td></tr>
     <tr><td>§5 선택</td><td class="l">한 표준오차 규칙으로 차수 고르기, 시험 조를 한 번 열어 구간으로 보고하기, 이 선택이 흔들리는지 확인하기</td><td><b>선택</b> (11장의 탐색·해석에 걸침)</td><td class="l">11장 한 표준오차 규칙·시험 조 한 번, 8장 예측구간, 7장 표준오차</td></tr>
@@ -229,8 +234,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <h2><span class="step">1</span>막힘 — 상관이 <span class="qv-r"></span> 이면 직선 하나로 끝난 것 같은데, 모델 앞에 무엇을 정하고 무엇을 먼저 봐야 하나</h2>
 <p class="where">뼈대 걸음 <b>만나기</b> — 11장의 문제에 해당(자료를 받아 손에 쥐고 나눔). 6장의 상관, 8장 기울기의 표준오차, 9장의 나누기를 씁니다.</p>
 <p style="font-size:.94rem">표 160줄을 받으면 곧바로 직선을 맞추고 싶어집니다. 그러나 11장에서 본 것처럼 모델 앞에 정할 것이 셋 있고, 셋 모두 나중에 바꾸면 점수가 거짓이 됩니다. 1) <b>무엇을 맞히나</b> — 위 문제문대로 연비(mpg)이고, 쓸 열은 배기량 하나입니다. 숫자를 맞히는 문제를 <b>회귀 문제 (regression problem)</b> 라 부릅니다. 2) <b>무엇으로 채점하나</b> — §2 에서 정합니다. 3) <b>어느 차로 채점하나</b> — 9장 §6 의 원칙은 "먼저 나누고, 손질·선택·학습은 모두 훈련 조로만"이었습니다. 그래서 160대 가운데 40대(25%)를 <b>시험 조</b>로 처음부터 떼어 놓고, 나머지 120대를 <b>훈련 조</b>라 부릅니다. 이제부터 §4 까지의 모든 표·그림·점수는 <b>훈련 조 <span class="qv-ntr"></span>대</b>만으로 계산하고, 시험 조는 §5 에서 한 번만 엽니다. 5겹 교차검증도 이 120대 안에서만 돌므로 "5겹 점수"는 훈련 조 안에서 잰 점수입니다.</p>
-<p style="font-size:.94rem">훈련 조의 점을 먼저 눈으로 봅니다. 배기량이 클수록 연비가 내려가고, 상관계수(6장)는 <b><span class="qv-r"></span></b> 로 −1 에 가깝습니다. 그러면 직선 하나면 충분할까요? 상관계수는 "대체로 우하향한다"는 <b>직선 경향의 세기</b> 하나만 말합니다. 하향이 어디서나 같은 기울기로 일어나는지는 말하지 않습니다. 그것을 알아보려고 배기량 가운데에 경계 c 를 긋고 차를 둘로 갈라 <b>왼쪽 구간 기울기</b>와 <b>오른쪽 구간 기울기</b>를 따로 구합니다(둘을 합쳐 <b>구간 기울기 (segment slope)</b> 라 부르겠습니다). 구간마다 8장 §4 의 식 SE = s ÷ √Sxx 로 기울기의 표준오차를 구해 두고, 두 기울기의 차이를 <b>합친 표준오차</b> √(SE₁² + SE₂²) 와 견줍니다(두 구간은 서로 다른 차들이라 독립으로 보고, 분산을 더합니다). 이 가름은 정식 모델이 아니라 "직선 하나로 충분한가"를 빠르게 묻는 진단입니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 1) 경계 c 를 옮겨도 왼쪽 구간 기울기가 오른쪽보다 더 가파른지 2) 두 기울기의 차이가 합친 표준오차의 몇 배인지(2배 안팎이 우연의 크기입니다, 7장) 3) "직선 하나 보이기"를 켰을 때 점이 직선 위에서 어떻게 놓이는지 보세요.</div>
+<p style="font-size:.94rem">훈련 조의 점을 먼저 눈으로 봅니다. 배기량이 클수록 연비가 내려가고, 상관계수(6장)는 <b><span class="qv-r"></span></b> 로 −1 에 가깝습니다. 그러면 직선 하나면 충분할까요? 상관계수는 "대체로 우하향한다"는 <b>직선 경향의 세기</b> 하나만 말합니다. 하향이 어디서나 같은 기울기로 일어나는지는 말하지 않습니다. 그것을 알아보려고 배기량 가운데에 경계 c 를 긋고 차를 둘로 갈라 <b>왼쪽 구간 기울기</b>와 <b>오른쪽 구간 기울기</b>를 따로 구합니다(둘을 합쳐 <b>구간 기울기 (segment slope)</b> 라 부르겠습니다). 구간마다 8장 §4 의 식 SE = s ÷ √Sxx 로 기울기의 표준오차를 구해 두고, 두 기울기의 차이를 <b>합친 표준오차</b> √(SE₁² + SE₂²) 와 견줍니다(두 구간은 서로 다른 차들이라 독립으로 보고, 분산을 더합니다). 8장은 직선 전체로 구했지만 쪼개도 식은 같고 n 이 그 구간의 차 수로 줄어들 뿐입니다. 잔차의 흩어짐 s 도 구간마다 따로 구하므로 두 구간의 흩어짐이 같다고 가정하지 않습니다. 이 가름은 정식 모델이 아니라 "직선 하나로 충분한가"를 빠르게 묻는 진단입니다. 경계 c 를 여러 곳으로 옮겨 보면 그중 차이가 가장 큰 곳을 골라낸 것이 아닌가 하는 의심이 들 수 있습니다. 그래서 아래에서는 가장 큰 곳이 아니라 <b>가장 작은 곳</b>을 봅니다. 가장 불리한 c 에서도 차이가 크다면 c 를 훑었다고 우연이 만들어진 것이 아닙니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 경계 c 를 옮겨도 왼쪽 구간 기울기가 오른쪽보다 더 가파른지 2) 두 기울기의 차이가 합친 표준오차의 몇 배인지(2배 안쪽이면 우연으로도 흔합니다. 7장 §7 에서 표본평균 ± 2 표준오차가 95% 구간이었기 때문입니다) 3) "직선 하나 보이기"를 켰을 때 점이 직선 위에서 어떻게 놓이는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">훈련 조 120대의 배기량과 연비 — 경계 c 로 가른 두 구간의 기울기 (시험 조는 쓰지 않았습니다)</div>
   <div class="ctrl"><label for="sC1">경계 c (배기량, L)</label><input type="range" id="sC1" min="2" max="5" step="0.1" value="3"><output id="oC1"></output></div>
@@ -239,7 +244,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="legend"><span><i class="dot" style="background:var(--gA)"></i>왼쪽 구간(배기량 c 이하)</span><span><i class="dot" style="background:var(--gB)"></i>오른쪽 구간(c 초과)</span><span><i class="dot" style="background:var(--grand)"></i>직선 하나</span></div>
   <div class="readout" id="ro1"></div>
 </div>
-<div class="concl"><p><b>정해진 것과 눈으로 본 것.</b> 목표는 연비(mpg), 쓰는 열은 배기량 하나, 시험 조 <span class="qv-nte"></span>대는 봉인입니다. 경계 c 를 2.0~5.0 어디에 두어도 왼쪽 구간이 오른쪽 구간보다 가파르고, 그 차이는 합친 표준오차의 <span class="qv-zmin"></span>배 이상(가장 작은 자리)입니다. 즉 점들은 직선이 아니라 <b>구부러진 모양</b>일 가능성이 큽니다. 다만 이것은 눈으로 본 첫 단서일 뿐이라, 직선의 잔차(§3)와 새 차에서의 오차(§4·§5)로 확인합니다.</p></div>
+<div class="concl"><p><b>정해진 것과 눈으로 본 것.</b> 목표는 연비(mpg), 쓰는 열은 배기량 하나, 시험 조 <span class="qv-nte"></span>대는 봉인입니다. 경계 c 를 2.0~5.0 어디에 두어도 왼쪽 구간이 오른쪽 구간보다 가파르고, 그 차이는 합친 표준오차의 <span class="qv-zmin"></span>배 이상(가장 작은 자리)입니다. 즉 점들은 직선이 아니라 <b>구부러진 모양</b>일 가능성이 큽니다. 또 c 를 5.0 까지 밀면 오른쪽 구간(<span class="qv-nr5"></span>대)의 기울기는 <b><span class="qv-rb5"></span></b> 이고 표준오차가 <span class="qv-rse5"></span> 라서 0 과 구별되지 않습니다. 배기량이 아주 큰 쪽에서는 연비가 더는 내려가지 않고 바닥에 가깝다는 뜻이고, §3 에서 잔차의 오른쪽 끝이 다시 위로 올라가는 까닭과 이어집니다. 다만 이것은 눈으로 본 첫 단서일 뿐이라, 직선의 잔차(§3)와 새 차에서의 오차(§4·§5)로 확인합니다.</p></div>
 <div class="qna" data-label="상관이 −0.9 대인데 직선이 틀릴 수 있나요?" data-q="상관계수가 −1 에 가까운데도 직선 하나가 틀릴 수 있나요?">
   <p>있습니다. 상관계수는 점들이 우하향 직선 둘레에 모여 있는 정도를 한 수로 줄인 것이어서, 점들이 직선이 아니라 완만하게 휘어 있어도 그 휜 선이 전체적으로 내려가기만 하면 −1 에 꽤 가까운 값이 나옵니다. 상관이 크다는 것은 "직선이 전혀 없는 것보다 훨씬 낫다"는 말이지 "직선이 최선이다"라는 말이 아닙니다. 위에서 구간 기울기가 구간마다 달랐던 것이 그 증거이고, 이 차이는 직선 하나의 모양 문제라서 상관계수를 더 정교하게 만들어도 사라지지 않습니다.</p>
 </div>
@@ -250,7 +255,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <!-- ═══════════ §2 ═══════════ -->
 <h2><span class="step">2</span>막힘 — 모델을 만들기 전에, "얼마나 틀려야 나쁜가"의 기준이 되는 아무것도 배우지 않은 예측부터 재야 합니다</h2>
 <p class="where">뼈대 걸음 <b>잣대</b> — 11장의 문제에 해당(채점 잣대를 분석 전에 정함). 12장의 RMSE, 8장의 R², 9장의 기준선과 5겹을 씁니다.</p>
-<p style="font-size:.94rem">직선을 맞춘 뒤 "연비를 평균 2.5mpg 틀립니다"라는 말을 들어도, 그 2.5 가 좋은지 나쁜지는 기준이 없으면 모릅니다. 9장 §7 에서 분류의 기준선(항상 합격이라 찍기)을 먼저 정했듯이, 회귀의 기준선은 <b>입력을 전혀 보지 않고 항상 같은 값 c 를 찍는 모델</b>입니다. 정할 것은 그 c 가 얼마냐입니다. 그 전에 채점 잣대 두 가지를 되짚습니다. 하나는 12장 §2 의 <b>RMSE</b>(오차를 제곱해 평균 낸 뒤 제곱근을 씌운 것), 다른 하나는 이 편에서 새로 쓰는 <b>평균 절대 오차 (MAE, mean absolute error)</b> 로, 오차의 절댓값을 그냥 평균 냅니다. 둘 다 연비와 같은 단위(mpg)이고 작을수록 정확합니다. 차이는 큰 빗나감을 세는 방식입니다. RMSE 는 제곱해서 큰 빗나감을 무겁게 세고, MAE 는 크기에 비례해서만 셉니다.</p>
+<p style="font-size:.94rem">직선을 맞춘 뒤 "연비를 평균 2.5mpg 틀립니다"라는 말을 들어도, 그 2.5 가 좋은지 나쁜지는 기준이 없으면 모릅니다. 9장 §1 에서 분류의 기준선(항상 합격이라 찍기)을 먼저 정했듯이, 회귀의 기준선은 <b>입력을 전혀 보지 않고 항상 같은 값 c 를 찍는 모델</b>입니다. 정할 것은 그 c 가 얼마냐입니다. 그 전에 채점 잣대 두 가지를 되짚습니다. 하나는 12장 §1 의 <b>RMSE</b>(오차를 제곱해 평균 낸 뒤 제곱근을 씌운 것), 다른 하나는 이 편에서 새로 쓰는 <b>평균 절대 오차 (MAE, mean absolute error)</b> 로, 오차의 절댓값을 그냥 평균 냅니다. 둘 다 연비와 같은 단위(mpg)이고 작을수록 정확합니다. 차이는 큰 빗나감을 세는 방식입니다. RMSE 는 제곱해서 큰 빗나감을 무겁게 세고, MAE 는 크기에 비례해서만 셉니다.</p>
 <div class="eq">
   <span class="eqlab">두 잣대 — 차 n대의 실제 연비 y 와 예측 ŷ</span>
   <math display="block"><mrow><mtext>RMSE</mtext><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math>
@@ -258,7 +263,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <math display="block"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mtext>SSE</mtext><mtext>SST</mtext></mfrac><mo>,</mo><mspace width="1em"/><mtext>SSE</mtext><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>,</mo><mspace width="1em"/><mtext>SST</mtext><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
   <span class="note">앞의 둘은 평균을 어떻게 내는지만 다르고, R² 는 8장 §3 에서 본 대로 "평균 ȳ 만 찍을 때의 어긋남(SST)을 모델이 얼마나 줄였는가"입니다. 평균 ȳ 를 찍는 기준 모델은 정의상 R² 가 0 이라, R² 는 기준선을 이긴 몫으로 읽으면 됩니다.</span>
 </div>
-<p style="font-size:.94rem">그러면 c 는 얼마로 둘까요? 훈련 조의 연비 값들 가운데 하나를 골라 모두에게 찍는다면, 두 잣대는 서로 다른 c 를 가장 좋다고 할 수 있습니다. 아래에서 c 를 움직이며 두 잣대가 어디서 바닥을 치는지 직접 봅니다. 훈련 조의 평균·중앙값(작은 순으로 세웠을 때 가운데 값)·최댓값을 단추로 골라 볼 수 있습니다.</p>
+<p style="font-size:.94rem">그러면 c 는 얼마로 둘까요? 훈련 조의 연비 값들 가운데 하나를 골라 모두에게 찍는다면, 두 잣대는 서로 다른 c 를 가장 좋다고 할 수 있습니다. 아래에서 c 를 움직이며 두 잣대가 어디서 바닥을 치는지 직접 봅니다. 훈련 조의 평균·중앙값(작은 순으로 세웠을 때 가운데 값)·최댓값을 단추로 골라 볼 수 있습니다. 최댓값은 후보가 아니라, 터무니없이 높은 값을 찍으면 오차가 얼마나 커지는지 보이는 대조입니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) RMSE 곡선의 바닥이 평균에서 나는지 2) MAE 곡선의 바닥이 중앙값 쪽에서 나는지, 평균에서의 MAE 와 얼마나 다른지 3) 최댓값을 찍으면 오차가 평균 찍기의 몇 배가 되는지 보세요. 맨 아래 문장은 훈련 조 120대에서 센 값입니다.</div>
 <div class="lab">
   <div class="labtitle">모두에게 같은 값 c 를 찍을 때의 오차 — 훈련 조 120대 (시험 조는 쓰지 않았습니다)</div>
@@ -268,15 +273,15 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <canvas id="cv2"></canvas>
   <div class="readout" id="ro2"></div>
 </div>
-<p style="font-size:.94rem">그래서 기준 모델은 <b>훈련 조의 평균을 찍는 모델</b>로 정합니다. 평균을 찍으면 모든 c 중 오차를 제곱해 더한 값(SSE)이 가장 작고(위 readout 의 SSE(c) = SSE(평균) + n·(c − 평균)² 가 그 이유입니다), 이 편의 채점 잣대는 RMSE 이니 그 잣대에서 가장 좋은 상수를 쓰는 것이 공정합니다. 중앙값은 MAE 로 채점할 때의 기준선입니다. 문제가 MAE 로 보고하라고 하면 기준선도 중앙값으로 바꿉니다. 이 자료는 연비가 한쪽으로 크게 치우치지 않아 평균과 중앙값 사이의 차이(MAE 로 <b><span class="qv-maegap"></span></b>)가 작지만, 이상치(나머지 값에서 멀리 떨어진 값)가 있으면 크게 벌어집니다.</p>
-<p style="font-size:.94rem">이 기준 모델을 11장과 같은 5겹으로 채점합니다. 폴드마다 훈련 쪽 96대의 평균을 구해 검증 쪽 24대에 찍고 그 RMSE 를 잽니다(다섯 값). 아래는 그 다섯 값과, 평균·표준오차(조별 값의 표준편차 ÷ √5, 11장 §3)입니다.</p>
+<p style="font-size:.94rem">그래서 기준 모델은 <b>훈련 조의 평균을 찍는 모델</b>로 정합니다. 평균을 찍으면 모든 c 중 오차를 제곱해 더한 값(SSE)이 가장 작고(위 readout 의 SSE(c) = SSE(평균) + n·(c − 평균)² 가 그 이유이고, 이 식은 언제나 성립합니다. 오차 y − c 를 (y − 평균) + (평균 − c) 로 쪼개 제곱하면 가운뎃항에 "y − 평균의 합"이 곱해지는데, 평균에서 잰 어긋남의 합은 0 이라 그 항이 사라지기 때문입니다), 이 편의 채점 잣대는 RMSE 이니 그 잣대에서 가장 좋은 상수를 쓰는 것이 공정합니다. 중앙값은 MAE 로 채점할 때의 기준선입니다. 문제가 MAE 로 보고하라고 하면 기준선도 중앙값으로 바꿉니다. 이 자료는 연비가 한쪽으로 크게 치우치지 않아, 평균과 중앙값 자체는 <b><span class="qv-mmgap"></span> mpg</b> 다르지만 그 값을 찍었을 때의 MAE 는 <b><span class="qv-maegap"></span></b> 밖에 다르지 않습니다(앞의 것은 찍는 값끼리의 차이, 뒤의 것은 그 값을 찍었을 때 오차의 차이입니다). 그래서 이 자료에서는 어느 쪽을 기준선으로 잡아도 판단이 같지만, 이상치(나머지 값에서 멀리 떨어진 값)가 있으면 크게 벌어집니다.</p>
+<p style="font-size:.94rem">이 기준 모델을 11장과 같은 5겹으로 채점합니다. 폴드마다 훈련 쪽 96대의 평균을 구해 검증 쪽 24대에 찍고 그 RMSE 를 잽니다(다섯 값). 아래는 그 다섯 값과, 평균·표준오차(조별 값의 표준편차 ÷ √5, 11장 §3)입니다. 다섯 조는 훈련 쪽 차가 많이 겹쳐 완전히 독립이 아니므로, 이 표준오차는 대략의 잣대입니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 폴드마다 훈련 쪽 평균이 얼마나 다른지(찍는 값이 흔들리는 폭) 2) 폴드별 RMSE 가 얼마나 퍼지는지 3) 다섯 값의 평균과 표준오차를 보세요. 이 평균이 이 편의 <b>넘어야 할 기준</b>입니다.</div>
 <div class="lab">
   <div class="labtitle">평균 찍기 기준선의 5겹 RMSE — 폴드마다 훈련 쪽 평균을 구해 검증 쪽에 찍기</div>
   <div class="tbwrap"><table class="gt" id="tb2"></table></div>
   <div class="readout" id="ro2b"></div>
 </div>
-<div class="concl"><p><b>정해진 것.</b> 채점 잣대는 RMSE(보조로 MAE·R²), 기준선은 훈련 평균 찍기이고 그 5겹 RMSE 는 <b><span class="qv-baserm"></span></b> 입니다. 이 편의 어떤 모델도 이 값을 넘어서야 배기량이라는 정보가 쓸모 있었다는 뜻이 됩니다. 평균 찍기의 RMSE 는 연비가 평균 둘레로 흩어진 폭(표준편차, 훈련 조 <span class="qv-ysd"></span>)과 비슷한 크기이고, 오차가 곧 흩어진 폭이기 때문입니다. 다음 걸음은 가장 단순한 모델인 직선입니다.</p></div>
+<div class="concl"><p><b>정해진 것.</b> 채점 잣대는 RMSE(보조로 MAE·R²), 기준선은 훈련 평균 찍기이고 그 5겹 RMSE 는 <b><span class="qv-baserm"></span></b> 입니다. 이 편의 어떤 모델도 이 값을 넘어서야 배기량이라는 정보가 쓸모 있었다는 뜻이 됩니다. 평균 찍기의 오차는 연비가 평균 둘레로 흩어진 폭과 같은 이야기라서 세 숫자가 비슷하게 나옵니다. 1) 훈련 조 연비의 표준편차는 n − 1 로 나눈 흩어짐으로 <b><span class="qv-ysd"></span></b> 이고, 2) 훈련 조 120대 전체에 평균을 찍었을 때의 RMSE 는 n 으로 나눈 값이라 조금 작은 <b><span class="qv-trrm"></span></b> 이며, 3) 5겹 RMSE 는 폴드마다 훈련 쪽 평균(조금씩 다름)을 검증 쪽에 찍어 잰 다섯 값의 평균 <b><span class="qv-baserm"></span></b> 입니다. 이 편이 넘어야 할 기준선은 마지막 5겹 RMSE 입니다. 이후 모델도 같은 5겹으로 잰 값과 견줘야 공정하기 때문입니다. 다음 걸음은 가장 단순한 모델인 직선입니다.</p></div>
 <div class="qna" data-label="RMSE 대신 MAE 를 써도 되나요?" data-q="RMSE 와 MAE 중 어느 것을 써야 하나요?">
   <p>둘 다 틀리지 않습니다. 큰 빗나감이 특히 아프면(예: 연비를 크게 틀리면 설계를 통째로 다시 해야 한다) RMSE 가 그 빗나감을 제곱해서 무겁게 세므로 맞습니다. 빗나감의 크기에 비례해서만 아프면 MAE 가 직관적이고, 이상치에 덜 휘둘립니다. 중요한 것은 <b>분석 전에</b> 정하고, 같은 잣대로 모든 모델을 견주는 것입니다. 문제가 지표를 정해 주면 그것을 따릅니다. 이 편은 RMSE 를 주 잣대로 정하고 MAE 는 함께 보고합니다.</p>
 </div>
@@ -284,8 +289,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <!-- ═══════════ §3 ═══════════ -->
 <h2><span class="step">3</span>막힘 — 직선이 기준선을 크게 이겼다면 그것으로 충분한가, 이긴 정도와 남은 것은 다른 이야기입니다</h2>
 <p class="where">뼈대 걸음 <b>단순</b> — 11장의 비교에 해당(가장 단순한 모델을 같은 5겹으로 채점). 8장의 직선과 잔차, §2 의 기준선을 씁니다.</p>
-<p style="font-size:.94rem">가장 단순한 모델은 8장의 <b>직선</b>입니다. 훈련 조 120대에 최소제곱 직선을 맞추면 절편 <span class="qv-ia"></span>, 기울기 <span class="qv-ib"></span> 가 나옵니다. 배기량이 1L 늘 때마다 연비가 <span class="qv-ibabs"></span>mpg 씩 일정하게 줄어든다는 식입니다. 같은 5겹으로 채점하면 5겹 RMSE 는 <b><span class="qv-linrm"></span></b>(표준오차 <span class="qv-linse"></span>)로, §2 기준선 <b><span class="qv-baserm"></span></b> 의 <span class="qv-linratio"></span> 수준입니다. 훈련 조 R² 는 <b><span class="qv-lintr2"></span></b> 이고, 8장 §3 대로 이것은 기준선(평균 찍기)이 남긴 어긋남 중 직선이 줄인 몫이라 훈련 조에서는 <span class="qv-r2chk"></span> 로도 같게 나옵니다. 배기량이라는 정보가 분명히 도움이 되었다는 확인입니다.</p>
-<p style="font-size:.94rem">그런데 §1 에서 구간 기울기가 달랐던 것은 어떻게 되었을까요? 직선이 굽은 관계를 못 담았다면 그 흔적이 <b>잔차</b>(실제 − 예측)에 남아야 합니다. 직선은 잔차의 전체 평균이 0 이고, 잔차와 배기량의 직선 상관도 0 이 되도록 맞춰진 것이라(최소제곱의 구조입니다), 전체 평균 하나로는 아무것도 보이지 않습니다. 그래서 배기량을 같은 폭의 여러 칸으로 나눠 <b>칸별 잔차 평균 (binned residual mean)</b> 을 봅니다. 칸 안 차들의 잔차를 평균 낸 것이고, 그 평균의 표준오차는 칸 안 잔차의 표준편차 ÷ √(칸 안 차의 수)입니다. 직선이 충분하다면 칸별 평균이 0 둘레에서 표준오차의 2배 안에 머물러야 합니다. 칸을 몇 개로 나눌지는 정답이 없으니, 칸 수를 바꿔 가며 무늬가 남는지 봅니다.</p>
+<p style="font-size:.94rem">가장 단순한 모델은 8장의 <b>직선</b>입니다. 훈련 조 120대에 최소제곱 직선을 맞추면 절편 <span class="qv-ia"></span>, 기울기 <span class="qv-ib"></span> 가 나옵니다. 배기량이 1L 늘 때마다 연비가 <span class="qv-ibabs"></span>mpg 씩 일정하게 줄어든다는 식입니다. 같은 5겹으로 채점하면 5겹 RMSE 는 <b><span class="qv-linrm"></span></b>(표준오차 <span class="qv-linse"></span>)로, §2 기준선 <b><span class="qv-baserm"></span></b> 의 <span class="qv-linratio"></span> 수준입니다. 훈련 조 R² 는 <b><span class="qv-lintr2"></span></b> 이고, 8장 §3 대로 이것은 기준선(평균 찍기)이 남긴 어긋남 중 직선이 줄인 몫이라 훈련 조에서는 <span class="qv-r2chk"></span> 로도 같게 나옵니다. (앞의 "수준"은 5겹 RMSE 의 비이고 R² 는 훈련 조에서 잰 값이라 두 숫자는 같은 비율이 아닙니다. 새 차에서의 오차를 말할 때는 5겹 쪽을 씁니다.) 배기량이라는 정보가 분명히 도움이 되었다는 확인입니다.</p>
+<p style="font-size:.94rem">그런데 §1 에서 구간 기울기가 달랐던 것은 어떻게 되었을까요? 직선이 굽은 관계를 못 담았다면 그 흔적이 <b>잔차</b>(실제 − 예측)에 남아야 합니다. 직선은 잔차의 전체 평균이 0 이고, 잔차와 배기량의 직선 상관도 0 이 되도록 맞춰진 것이라(최소제곱의 구조입니다), 전체 평균 하나로는 아무것도 보이지 않습니다. 그래서 훈련 조 배기량의 가장 작은 값 <span class="qv-xmin"></span> 에서 가장 큰 값 <span class="qv-xmax"></span> 까지를 같은 폭의 여러 칸으로 나눠(칸 경계는 표에서 읽은 이 두 값으로 정합니다) <b>칸별 잔차 평균 (binned residual mean)</b> 을 봅니다. 칸 안 차들의 잔차를 평균 낸 것이고, 그 평균의 표준오차는 칸 안 잔차의 표준편차 ÷ √(칸 안 차의 수)입니다. 직선이 충분하다면 칸별 평균이 0 둘레에서 표준오차의 2배 안에 머물러야 합니다. 칸을 몇 개로 나눌지는 정답이 없으니, 칸 수를 바꿔 가며 무늬가 남는지 봅니다. 칸 하나쯤은 우연히 2배 밖에 놓일 수 있으므로(칸마다 약 5%) 밖인 칸 하나로 판정하지 않고, 칸 수를 바꿔도 같은 자리에서 같은 부호로 되풀이되는 무늬인지를 봅니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 칸 수를 3~8 로 바꿔도 맨 왼쪽·맨 오른쪽 칸과 가운데 칸의 부호가 같은 모양인지 2) 평균이 표준오차 2배 밖인 칸이 몇 개인지 3) 칸 수를 늘릴수록 칸 안 차의 수와 표준오차가 어떻게 달라지는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">직선의 잔차를 배기량 칸으로 나눈 칸별 평균 — 훈련 조 120대 (점은 차 한 대, 막대는 칸 평균과 ±2 표준오차)</div>
@@ -294,7 +299,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="tbwrap"><table class="gt" id="tb3"></table></div>
   <div class="readout" id="ro3"></div>
 </div>
-<div class="concl"><p><b>직선이 이긴 것과 남긴 것.</b> 직선은 기준선보다 훨씬 낫지만(5겹 RMSE <span class="qv-baserm"></span> → <span class="qv-linrm"></span>), 잔차는 배기량에 따라 <b>한쪽으로 몰립니다</b> — 양 끝은 직선보다 위(실제 연비가 예측보다 높음), 가운데는 아래입니다. §1 의 구간 기울기가 가리킨 굽음이 잔차에 같은 모양으로 남은 것입니다. 이것은 "직선이라는 모양이 아직 최선이 아니다"라는 신호이고, 방향은 구부러진 모델입니다. 단, R²(<span class="qv-lintr2"></span>)가 이렇게 높아도 이 무늬는 사라지지 않습니다. R² 는 "얼마나 줄였나"이고 잔차 그림은 "어디가 남았나"라서 서로 다른 질문입니다.</p></div>
+<div class="concl"><p><b>직선이 이긴 것과 남긴 것.</b> 직선은 기준선보다 훨씬 낫지만(5겹 RMSE <span class="qv-baserm"></span> → <span class="qv-linrm"></span>), 잔차는 배기량에 따라 <b>한쪽으로 몰립니다</b> — 양 끝은 직선보다 위(실제 연비가 예측보다 높음), 가운데는 아래인 U 자입니다. 이유는 §1 의 구간 기울기에 있습니다. 왼쪽 구간이 더 가파르다는 것은 점들이 왼쪽에서 급히 내려오다 오른쪽에서 평평해지는 아래로 볼록한 모양이라는 뜻입니다. 그런 점들에 직선 하나를 맞추면 직선은 양 끝에서 점보다 아래(예측이 실제보다 낮음), 가운데에서는 점보다 위(예측이 실제보다 높음)에 놓이고, 실제 − 예측인 잔차는 그래서 양 끝에서 +, 가운데서 − 가 됩니다. §1 의 구간 기울기가 가리킨 굽음이 잔차에 같은 모양으로 남은 것입니다. 이것은 "직선이라는 모양이 아직 최선이 아니다"라는 신호이고, 방향은 구부러진 모델입니다. 단, R²(<span class="qv-lintr2"></span>)가 이렇게 높아도 이 무늬는 사라지지 않습니다. R² 는 "얼마나 줄였나"이고 잔차 그림은 "어디가 남았나"라서 서로 다른 질문입니다.</p></div>
 <div class="qna" data-label="R²가 높은데 왜 부족하다고 하나요?" data-q="R² 가 높으면 모델이 충분히 좋은 것 아닌가요?">
   <p>R² 는 평균만 찍을 때의 어긋남 중 모델이 줄인 몫이라, 어긋남이 큰 자료에서는 모양이 틀려도 R² 가 높게 나옵니다. 이 자료는 연비가 평균 둘레로 크게 흩어져 있어서(표준편차가 큼), 직선이 그 흩어짐 대부분을 덜어 내고도 남은 부분이 잔차에서 일정한 모양을 그립니다. 남은 오차가 어떤 모양인지는 R² 가 알려 주지 않으니 잔차 그림을 같이 봅니다(8장 §3). 쓰임새에 따라 남은 2~3mpg 의 오차를 받아들일 수도 있습니다. 그것은 모델이 아니라 쓰임새가 정하는 문제입니다.</p>
 </div>
@@ -302,8 +307,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <!-- ═══════════ §4 ═══════════ -->
 <h2><span class="step">4</span>막힘 — 직선이 굽음을 못 담는다면, 곡선은 어떻게 만들고 얼마나 구부려야 하나</h2>
 <p class="where">뼈대 걸음 <b>유연</b> — 11장의 비교와 탐색에 걸침(같은 5겹에서 모양을 바꿔 견주기). 12장의 차수와 과적합, 8장의 다중공선성, 9장의 눈금 맞추기를 씁니다.</p>
-<p style="font-size:.94rem">직선 대신 곡선을 쓰려면 새 알고리즘이 필요할 것 같지만, 8장의 직선회귀를 그대로 쓰면 됩니다. 배기량 t 의 거듭제곱 t², t³ 를 <b>새 열</b>로 더하면 모델은 여전히 "열들의 직선 결합"(계수는 직선회귀가 정함)이고, 그리는 선은 곡선이 됩니다. 이렇게 하는 모델을 <b>다항회귀 (polynomial regression)</b>, 가장 높은 거듭제곱을 <b>차수 (degree, 12장)</b> 라 부릅니다. 1차는 직선, 2차는 t² 를 더한 곡선입니다. 여기서 t 는 배기량에서 훈련 조 평균을 빼고 훈련 조 표준편차로 나눈 값(9장 §4 의 눈금 맞추기)을 씁니다. 배기량 그대로 거듭제곱하면 t, t², t³ 열이 서로 너무 닮아 풀이가 불안정하기 때문입니다(8장 §6 다중공선성). 눈금을 맞춰도 열이 닮은 것은 남으므로, 곡선의 계수 하나하나는 읽지 않고 <b>곡선의 모양과 새 차에서의 오차</b>로 판단합니다.</p>
-<p style="font-size:.94rem">그러면 차수는 얼마가 좋을까요? 12장 §3 에서 가상 자료로 본 대로, 차수를 올리면 훈련 오차는 줄지만 새 자료의 오차는 다시 나빠질 수 있습니다. 이 자료에서 그 일이 어떻게 벌어지는지 1~6차를 모두 같은 5겹으로 채점해 봅니다. 눈여겨볼 두 줄이 있습니다. 하나는 <b>훈련 RMSE</b>(모델을 맞춘 훈련 조 120대 전체에서 잰 오차), 다른 하나는 <b>5겹 RMSE</b>(훈련 쪽 96대로 맞추고 보지 못한 24대에서 잰 오차 다섯 값의 평균)입니다.</p>
+<p style="font-size:.94rem">직선 대신 곡선을 쓰려면 새 알고리즘이 필요할 것 같지만, 8장의 직선회귀를 그대로 쓰면 됩니다. 배기량 t 의 거듭제곱 t², t³ 를 <b>새 열</b>로 더하면 모델은 여전히 "열들의 직선 결합"(계수는 직선회귀가 정함)이고, 그리는 선은 곡선이 됩니다. 이렇게 하는 모델을 <b>다항회귀 (polynomial regression)</b>, 가장 높은 거듭제곱을 <b>차수 (degree, 12장)</b> 라 부릅니다. 1차는 직선, 2차는 t² 를 더한 곡선입니다. 여기서 t 는 배기량에서 훈련 조 평균을 빼고 훈련 조 표준편차로 나눈 값(9장 §4 의 표준화와 같은 일, 곧 눈금 맞추기)을 씁니다. 이 편의 t 는 눈금을 맞춘 배기량을 부르는 이름이고, 7·8장의 검정통계량 t 와는 다른 것입니다. 배기량 그대로 거듭제곱하면 t, t², t³ 열이 서로 너무 닮아 풀이가 불안정하기 때문입니다(8장 §6 다중공선성). 눈금을 맞춰도 열이 닮은 것은 남으므로, 곡선의 계수 하나하나는 읽지 않고 <b>곡선의 모양과 새 차에서의 오차</b>로 판단합니다.</p>
+<p style="font-size:.94rem">그러면 차수는 얼마가 좋을까요? 12장 §3 에서 가상 자료로 본 대로, 차수를 올리면 훈련 오차는 줄지만 새 자료의 오차는 다시 나빠질 수 있습니다. 이 자료에서 그 일이 어떻게 벌어지는지 1~6차를 모두 같은 5겹으로 채점해 봅니다(상한 6 은 이 편이 정한 한도입니다. 12장은 모양이 사인 곡선이라 8차까지 봤지만, 이 자료는 구부러짐이 완만해 2차 이후 5겹 점수가 평평하므로 상한을 더 올려도 순위를 가를 수 없는 차수만 늘어납니다). 눈여겨볼 두 줄이 있습니다. 하나는 <b>훈련 RMSE</b>(모델을 맞춘 훈련 조 120대 전체에서 잰 오차), 다른 하나는 <b>5겹 RMSE</b>(훈련 쪽 96대로 맞추고 보지 못한 24대에서 잰 오차 다섯 값의 평균)입니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 1차에서 2차로 올릴 때 5겹 RMSE 가 얼마나 내려가는지, 그 폭이 표준오차의 몇 배인지 2) 2차 이후 차수를 올릴 때 훈련 RMSE 는 어떻게 되고 5겹 RMSE 는 어떻게 되는지 3) 곡선이 점들 사이에서 어떤 모양이고, 칸별 잔차(칸 5개)의 2배 밖 칸 수가 어떻게 달라지는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">차수에 따른 곡선과 오차 — 훈련 조 120대, 같은 5겹 (시험 조는 쓰지 않았습니다)</div>
@@ -314,7 +319,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="tbwrap"><table class="gt" id="tb4"></table></div>
   <div class="readout" id="ro4"></div>
 </div>
-<div class="concl"><p><b>이 자료에서 보인 것.</b> 1차에서 2차로 올리면 5겹 RMSE 가 <span class="qv-lin2"></span> 로 내려갑니다. 조별로 짝지어 뺀 차이의 평균이 그 표준오차의 <span class="qv-lin2z"></span>배이고 다섯 조 가운데 <span class="qv-lin2k"></span>개 조에서 내려갑니다. 그다음부터는 차수를 더 올려도 훈련 RMSE 는 <span class="qv-trdrop"></span>밖에 줄지 않고(차수를 올린 모델은 앞 모델을 품고 있어서 훈련 오차가 늘 줄거나 같은 것은 구조입니다), 5겹 RMSE 는 2차에서 6차까지 <span class="qv-flatrange"></span>의 좁은 범위에서 오르내립니다. 2~6차 모두 1등과의 차이가 1등의 표준오차(<span class="qv-sebest"></span>)의 <span class="qv-flw"></span>배 이하라서, <b>2차 이후의 순위는 이 5겹으로는 가를 수 없습니다.</b> 5겹 RMSE 가 가장 낮은 차수는 <span class="qv-bestdeg"></span>차이지만 2차와의 차이는 표준오차 안입니다. 이럴 때 무엇을 최종으로 쓸지가 다음 절의 일입니다.</p></div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 1차에서 2차로 올리면 5겹 RMSE 가 <span class="qv-lin2"></span> 로 내려갑니다. 조별로 두 모델의 RMSE 를 짝지어 뺀 다섯 값의 평균이, 그 다섯 값의 표준오차(표준편차 ÷ √5)의 <span class="qv-lin2z"></span>배이고 다섯 조 가운데 <span class="qv-lin2k"></span>개 조에서 내려갑니다. 값이 다섯 개뿐이라 판정 기준은 정규곡선의 2배가 아니라 자유도 4 인 t 곡선의 2.78배(95%, 7장 §5)인데, 이 값은 그 기준도 넘습니다. 그다음부터는 차수를 더 올려도 훈련 RMSE 는 <span class="qv-trdrop"></span>밖에 줄지 않고(차수를 올린 모델은 앞 모델을 품고 있어서 훈련 오차가 늘 줄거나 같은 것은 구조입니다), 5겹 RMSE 는 2차에서 6차까지 <span class="qv-flatrange"></span>의 좁은 범위에서 오르내립니다. 2~6차 모두 1등과의 차이가 1등의 표준오차(<span class="qv-sebest"></span>)의 <span class="qv-flw"></span>배 이하라서, <b>2차 이후의 순위는 이 5겹으로는 가를 수 없습니다.</b> 5겹 RMSE 가 가장 낮은 차수는 <span class="qv-bestdeg"></span>차이지만 2차와의 차이는 표준오차 안입니다. 다만 이 1등은 <b>드문 경우</b>입니다. 같은 훈련 조를 5겹으로 다르게 나눈 20번(§5) 가운데 5겹 1등이 <span class="qv-bestdeg"></span>차인 것은 <span class="qv-rare20"></span>번뿐이고 <span class="qv-two20"></span>번은 2차가 1등이었습니다. 지금 보는 나누기는 20번 중 드문 한 번이라 "5겹 1등은 이렇게 흔들린다"의 대표가 아니고, 1등과 2차가 구별되지 않을 때 무엇을 쓸지를 따져 보는 자리입니다. 얼마나 흔들리는지는 §5 의 20번과 새로 만든 자료 100벌이 보여 줍니다. 또 이 자료에서는 12장 §3 처럼 새 자료의 오차가 뚜렷이 다시 나빠지는 모습이 5겹 점수에 크게 보이지 않습니다. 표본이 120대이고 곡선이 완만해서 5겹 RMSE 는 평평한 채로 있고, 5겹과 훈련 RMSE 의 간격(5겹 − 훈련)만 2차의 <span class="qv-gap2"></span> 에서 6차의 <span class="qv-gap6"></span> 으로 조금 벌어집니다. 과적합의 비용은 §5 의 큰 시험 자료(4,000대)에서 잰 평균 RMSE 에서 보입니다. 3차 <span class="qv-tru3"></span> 에서 6차 <span class="qv-tru6"></span> 으로 조금 오릅니다. 이럴 때 무엇을 최종으로 쓸지가 다음 절의 일입니다.</p></div>
 <div class="qna" data-label="다항회귀도 직선회귀인가요?" data-q="곡선인데 왜 선형회귀라고 하나요?">
   <p>"선형"은 그려진 선이 곧다는 뜻이 아니라, 모델이 <b>계수들에 대해 선형</b>이라는 뜻입니다. t² 열을 하나의 새 변수로 보면 모델은 변수들의 합(계수 × 변수)이라 8장의 직선회귀 풀이를 그대로 쓸 수 있습니다. 그래서 곡선을 만들려고 복잡한 알고리즘이 꼭 필요한 것은 아니고, 입력을 어떻게 가공하느냐(새 열 만들기)가 모델의 표현력을 정합니다. 11장의 새 열(파생 열)과 같은 생각입니다.</p>
 </div>
@@ -333,11 +338,12 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <canvas id="cv5a"></canvas>
   <div class="readout" id="ro5a"></div>
 </div>
+<p style="font-size:.94rem"><b>왜 1배인가.</b> 이 자료에서는 w 가 <span class="qv-wsel"></span> 이상이면 2차를 고르므로 슬라이더에서는 0 만 5차이고 0.25 부터 2.0 까지는 모두 2차입니다. 5겹 1등과 2차의 차이가 표준오차의 <span class="qv-wsel"></span> 배밖에 안 될 만큼 작아서, 이 자료에서는 "1배"라는 값이 선택을 가른 것이 아닙니다. 1배는 이렇게 읽는 관례입니다. 5겹 점수는 나누는 방식에 따라 표준오차만큼 흔들리므로, 1등과의 차이가 표준오차보다 작은 모델은 1등과 구별할 근거가 없다고 보고 그중 가장 단순한 쪽을 쓴다는 것입니다. 1배가 실제로 결과를 가르는 경우는 아래 4) 에서 다른 잡음과 표본으로 봅니다.</p>
 <p style="font-size:.94rem"><b>2) 시험 조를 한 번 열기.</b> 고른 차수의 모델을 훈련 조 120대 전체로 다시 맞추고, 11장 §5 처럼 시험 조를 <b>한 번만</b> 엽니다. 이 편에서 시험 조 점수가 필요한 것은 최종 모델과 기준선뿐이고, 둘의 시험 오차·구간·예측구간·구간 안에 든 차 수를 한 번에 엽니다(연습용이라 새로 고침하면 다시 닫힙니다). 보고에는 점수 하나가 아니라 <b>얼마나 믿을지</b>를 함께 씁니다. 40대의 RMSE 도 표본이라 흔들리므로, 시험 40대를 복원추출(뽑은 차를 도로 넣고 다시 뽑는 방식)로 2,000번 다시 뽑아 RMSE 를 매번 구한 값들의 2.5%~97.5% 구간을 씁니다(8장 §4 의 다시 뽑기와 같은 방법입니다). 또 새 차 한 대의 연비는 <b>예측구간 (prediction interval)</b> 으로 말합니다.</p>
 <div class="eq">
   <span class="eqlab">새 차 한 대의 95% 예측구간 (8장 §4) — 배기량 x₀ 의 예측값 ŷ₀</span>
   <math display="block"><mrow><msub><mover><mi>y</mi><mo>^</mo></mover><mn>0</mn></msub><mo>±</mo><mn>1.96</mn><mo>⋅</mo><mi>s</mi><mo>⋅</mo><msqrt><mrow><mn>1</mn><mo>+</mo><mi>h</mi></mrow></msqrt><mo>,</mo><mspace width="1em"/><mi>h</mi><mo>=</mo><msubsup><mi>x</mi><mn>0</mn><mi>T</mi></msubsup><msup><mrow><mo stretchy="false">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mi>x</mi><mn>0</mn></msub></mrow></math>
-  <span class="note">s 는 훈련 조의 잔차 표준오차(√(SSE ÷ (n − 계수의 수)))입니다. 근호 안의 1 은 한 차 개인이 곡선 둘레에서 흩어지는 몫이고 h 는 곡선 자체의 불확실성(x₀ 가 훈련 자료의 가운데에서 멀수록 큼)입니다. 8장의 식에서 t 값 대신 1.96 을 쓴 어림입니다(자유도가 100 이 넘어 둘의 차이가 작습니다).</span>
+  <span class="note">s 는 훈련 조의 잔차 표준오차(√(SSE ÷ (n − 계수의 수)))입니다. 근호 안의 1 은 한 차 개인이 곡선 둘레에서 흩어지는 몫이고 h 는 곡선 자체의 불확실성(x₀ 가 훈련 자료의 가운데에서 멀수록 큼)입니다. 8장의 식에서 t 분포의 값(t 값) 대신 1.96 을 쓴 어림입니다(자유도가 100 이 넘어 둘의 차이가 작습니다). 여기서 x₀ 는 새 차의 배기량에 §4 와 같은 눈금 맞추기와 거듭제곱을 적용해 (1, t, t², …) 로 늘어놓은 열이고, 아래 슬라이더의 x₀ 는 그 새 차의 배기량(L)입니다. 이 구간은 두 가정 위에 있습니다. 1) 잔차의 흩어짐이 배기량과 상관없이 같다는 것, 2) 고른 곡선의 모양이 맞다는 것입니다. 연비가 클수록 잡음이 커지는 자료라면 연비가 큰 쪽에서 구간이 너무 좁게 나옵니다.</span>
 </div>
 <div class="fbrow"><button class="fb" id="open5" type="button">시험 조를 한 번 엽니다 (시험 <span class="qv-nte"></span>대)</button></div>
 <div id="res5" style="display:none">
@@ -354,8 +360,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div class="readout" id="ro5b"></div>
   </div>
 </div>
-<div class="concl" id="rep5" style="display:none"><p><b>결과 보고(문장 예).</b> <span id="repTxt"></span></p></div>
-<p style="font-size:.94rem"><b>3) 이 한 번의 선택을 얼마나 믿을까.</b> 위의 선택(2차)은 자료 한 벌과 5겹 나누기 한 가지에서 나온 한 번의 결과입니다. 다른 방식으로 나눴거나 다른 차 160대였다면 같은 규칙이 같은 차수를 골랐을까요? 두 가지로 확인합니다. 1) <b>같은 훈련 조 120대에서 5겹을 20번 다르게 나눕니다</b>(시드 101 부터 20개). 2) <b>같은 규칙(§1 의 "자료를 만든 규칙")으로 새로 만든 차 160대짜리 자료 100벌</b>에서 각각 시험 조 40대를 떼고, 같은 5겹·같은 규칙으로 차수를 고르고, 그 100벌의 시험 조(이 편의 시험 조와는 별개의 자료입니다)에서 채점합니다. 두 실험 모두 차 160대가 이 규칙으로 나왔다는 가정 안에서의 확인이라, 실제 현장 자료에 이 규칙이 맞는지까지 보장하지는 않습니다.</p>
+<div class="concl" id="rep5" style="display:none"><p><b>결과 보고(문장 예).</b> <span id="repTxt"></span></p><p style="font-size:.88rem">시험장에서는 이 문장을 그대로 옮기는 것이 아니라 같은 뼈대(모델과 시험 점수, 기준선과의 비교, 시험 점수의 구간, 새 차 한 대의 예측구간, 한계)에 자기 숫자를 채웁니다. 한계는 한두 문장이면 되고, 길이와 배점은 문제의 요구를 따릅니다.</p></div>
+<p style="font-size:.94rem"><b>3) 이 한 번의 선택을 얼마나 믿을까.</b> 위의 선택(<span class="qv-seldeg"></span>차)은 자료 한 벌과 5겹 나누기 한 가지에서 나온 한 번의 결과입니다. 다른 방식으로 나눴거나 다른 차 160대였다면 같은 규칙이 같은 차수를 골랐을까요? 두 가지로 확인합니다. 1) <b>같은 훈련 조 120대에서 5겹을 20번 다르게 나눕니다</b>(시드 101 부터 20개). 2) <b>같은 규칙(§1 의 "자료를 만든 규칙")으로 새로 만든 차 160대짜리 자료 100벌</b>에서 각각 시험 조 40대를 떼고, 같은 5겹·같은 규칙으로 차수를 고르고, 그 100벌의 시험 조에서 채점합니다(자료 한 벌마다 시험 조가 따로 있고 각 벌에서 한 번씩만 엽니다. 이 편의 시험 조 40대와는 다른 차들입니다). 두 실험 모두 차 160대가 이 규칙으로 나왔다는 가정 안에서의 확인이라, 실제 현장 자료에 이 규칙이 맞는지까지 보장하지는 않습니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 5겹을 20번 다르게 나눠도 규칙이 고른 차수가 같은지 2) 100벌에서 "5겹 1등 차수"와 "규칙이 고른 차수"의 분포가 어떻게 다른지 3) 규칙이 고른 모델이 직선보다 시험 RMSE 가 낮았던 자료 수를 보세요. 슬라이더로 자료를 한 벌씩 열어 볼 수 있습니다.</div>
 <div class="lab">
   <div class="labtitle">선택의 흔들림 — 5겹을 다르게 나눈 20번과 새로 만든 자료 100벌</div>
@@ -366,7 +372,17 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="legend"><span><i class="dot" style="background:var(--gA)"></i>5겹 1등 차수 (100벌의 분포)</span><span><i class="dot" style="background:var(--gC)"></i>한 표준오차 규칙이 고른 차수 (100벌의 분포)</span></div>
   <div class="readout" id="ro5d"></div>
 </div>
-<div class="concl"><p><b>정해진 것.</b> 최종 모델은 <b><span class="qv-seldeg"></span>차 다항식</b>입니다. 5겹 RMSE 1등 차수는 같은 훈련 조를 20번 다르게 나눠도 <span class="qv-best20"></span>로, 새로 만든 자료 100벌에서는 <span class="qv-best40"></span>로 흩어졌지만, <b>규칙이 고른 차수</b>는 5겹을 20번 다르게 나눈 20번 중 <span class="qv-rep20"></span>번, 새로 만든 자료 100벌 중 <span class="qv-rep40"></span>벌에서 같은 차수였고, 규칙이 고른 모델이 직선보다 시험 RMSE 가 낮은 자료는 <span class="qv-winN"></span>벌이었습니다(시험 RMSE 평균 <span class="qv-t40sel"></span> 대 <span class="qv-t40lin"></span>). 즉 "직선보다 구부러진 모델이 낫다"는 결론은 이 규칙에서 강하고, "몇 차냐"는 5겹 1등으로 고르면 흔들리지만 규칙으로 고르면 거의 같은 차수로 모였습니다. 단, 이것은 자료를 만든 규칙이 같다는 가정 아래의 확인입니다. 최종 점수와 구간은 위 시험 표(시험 조는 연 뒤)를 쓰고, 한계로 표본 160대·열 하나·원인이 아니라 관계라는 점·배기량 1.0~6.2 밖은 맞히지 않는다는 점을 함께 보고합니다.</p></div>
+<p style="font-size:.94rem"><b>4) 이 결론이 기대는 조건.</b> 규칙이 같은 차수를 고르는 것은 이 자료의 잡음(표준편차 1.5)과 표본 크기(160대)에서의 이야기입니다. 아래에서 자료를 만드는 조건을 바꿔 같은 규칙을 새로 만든 자료 100벌에 다시 적용합니다. 100벌의 모델은 큰 시험 자료(같은 조건으로 만든 4,000대, 100벌 모두에 같은 차들)에서도 재서 "새 차에서의 오차"에 가깝게 견줍니다. 허용 폭 1배가 선택을 가르는 정도(w = 0.5 로 골랐을 때와 다른 차수를 고른 자료 수)도 함께 봅니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 조건을 바꾸면 규칙이 고르는 차수가 어디로 옮겨 가는지 2) 큰 시험 자료의 평균 RMSE 가 가장 낮은 차수와 규칙이 가장 많이 고른 차수가 같은지 3) 허용 폭을 0.5 로 하면 다른 차수를 고르는 자료가 몇 벌인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">같은 규칙을 다른 조건의 새 자료 100벌에 적용 — 조건마다 자료 100벌의 5겹 1등·규칙이 고른 차수·큰 시험 자료의 평균 RMSE</div>
+  <div class="rowlab">자료를 만드는 조건</div>
+  <div class="cmdrow" id="md6"></div>
+  <div class="tbwrap"><table class="gt" id="tb6"></table></div>
+  <div class="readout" id="ro6"></div>
+</div>
+<div class="concl"><p><b>정해진 것.</b> 최종 모델은 <b><span class="qv-seldeg"></span>차 다항식</b>입니다. 같은 훈련 조를 5겹으로 20번 다르게 나누면 5겹 1등은 <span class="qv-best20"></span> 사이에서 바뀌지만 그중 <span class="qv-two20"></span>번은 2차였고(이 편의 기본 나누기에서 5겹 1등이 <span class="qv-bestdeg"></span>차였던 것은 <span class="qv-rare20"></span>번뿐인 드문 경우입니다), 규칙이 고른 차수는 20번 중 <span class="qv-rep20"></span>번이 같았습니다. 그래서 20번만 보면 5겹 1등을 그대로 골라도 대개 2차가 되어 규칙의 이점은 작게 보입니다. 새로 만든 자료 100벌에서는 5겹 1등이 <span class="qv-best40"></span>로 흩어졌고 규칙은 <span class="qv-rep40"></span>벌에서 같은 차수를 골랐으며, 규칙이 고른 모델이 직선보다 시험 RMSE 가 낮은 자료는 <span class="qv-winN"></span>벌이었습니다(시험 RMSE 평균 <span class="qv-t40sel"></span> 대 <span class="qv-t40lin"></span>). 즉 "직선보다 구부러진 모델이 낫다"는 결론은 강하고, 규칙의 이점은 5겹 1등이 흩어지는 자료 쪽에서 드러납니다.</p>
+<p><b>이 결론의 한계.</b> 첫째, 규칙이 고른 2차는 "가장 정확한 차수"가 아니라 "비슷하게 정확한 것 가운데 단순한 쪽"입니다. 큰 시험 자료에서 잰 100벌 평균 RMSE 는 3차가 <span class="qv-tru3"></span>, 2차가 <span class="qv-tru2"></span> 로 3차가 더 낮았고(2차가 약 <span class="qv-pct"></span>% 큼), 규칙이 고른 모델의 평균은 <span class="qv-trusel"></span> 이었습니다. 단순함을 얻는 대신 이만큼을 치른 셈입니다. 둘째, 이 결론은 잡음의 크기와 표본의 크기에 기댑니다. 위 단추로 보면 잡음 표준편차를 5 로 키우면 규칙은 1차를 <span class="qv-n5s1"></span>벌, 2차를 <span class="qv-n5s2"></span>벌 고르고 큰 시험 자료에서 직선보다 나았던 자료는 <span class="qv-n5win"></span>벌뿐이며, 잡음을 0.5 로 줄이면 3차를 <span class="qv-n05s3"></span>벌, 표본을 1,600대로 늘리면 3차를 <span class="qv-n16s3"></span>벌(2차 <span class="qv-n16s2"></span>벌) 고릅니다. 이 자료의 잡음과 표본에서만 "2차"입니다. 셋째, 이것은 자료를 만든 규칙이 같다는 가정 안의 확인이라 실제 현장 자료에 이 규칙이 맞는지는 보장하지 않습니다. 허용 폭 1배는 이 자료의 기본 나누기에서는 선택을 가르지 않았지만, 새로 만든 자료 100벌에서는 w = 0.5 로 골랐을 때와 다른 차수를 고른 자료가 <span class="qv-w05n"></span>벌 있어 실제로 결과를 가르기도 합니다. 최종 점수와 구간은 위 시험 표(시험 조는 연 뒤)를 쓰고, 한계로 표본 160대·열 하나·원인이 아니라 관계라는 점·배기량 1.0~6.2 밖은 맞히지 않는다는 점을 함께 보고합니다.</p></div>
 <div class="qna" data-label="5겹 1등을 그냥 쓰면 안 되나요?" data-q="5겹 점수가 가장 낮은 차수를 그냥 고르면 왜 안 되나요?">
   <p>안 되는 것은 아니지만, 이 자료에서 그 1등은 <b>5겹을 어떻게 나눴느냐</b>에 따라 바뀌는 값입니다. 위의 100벌에서 5겹 1등 차수가 2~6차로 흩어진 것이 그 증거입니다. 2차 이후의 점수 차이는 표준오차보다 작아서 순위가 우연으로 정해지기 때문입니다. 순위가 우연이면 1등을 고르는 일은 우연을 고르는 일이고, 그 우연이 높은 차수 쪽으로 기울면 모델이 복잡해질 뿐 새 차에서 더 낫지는 않습니다. 한 표준오차 규칙은 "구별되지 않으면 단순한 쪽"이라는 안전한 선택을 하게 해서 흔들림을 줄입니다.</p>
 </div>
@@ -378,6 +394,20 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <h2><span class="step">6</span>Python 답안과 요점</h2>
 <p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>project13.py</code> 를 돌린 코드와 출력입니다. 출력의 숫자는 이 문서와 같은 값입니다. 다만 "5)" 로 시작하는 줄 가운데 시험 조를 쓰는 세 줄은 §5 에서 시험 조를 연 뒤에 보입니다. 다항회귀·교차검증·기준 모델은 scikit-learn 으로, 난수 발생기·나누기·다시 뽑기는 화면과 같은 규칙으로 직접 짰습니다. scikit-learn 의 <code>train_test_split</code> 은 ADP 실기에서 쓰는 도구이지만 여기서는 화면과 똑같이 나누려고 시드 난수 순서로 직접 나누었습니다.</p>
 <p style="font-size:.94rem"><b>외울 것과 재현용을 가려 봅니다.</b> 시험장에서 쓰는 도구는 <code>train_test_split</code>(나누기), <code>DummyRegressor</code>(기준선), <code>LinearRegression</code>(직선), <code>PolynomialFeatures</code>·<code>StandardScaler</code>·<code>make_pipeline</code>(눈금을 맞춰 거듭제곱 열을 만들고 한 줄로 묶기), <code>cross_val_score</code>(5겹), 지표 함수(<code>mean_squared_error</code>·<code>mean_absolute_error</code>·<code>r2_score</code>), 마지막의 <code>fit</code>·<code>predict</code> 입니다. 코드 속 <code>mix32</code>·<code>lcg_floats</code>·<code>make_folds</code>·<code>make_split</code>·<code>make_cars</code>·다시 뽑기 반복문은 화면의 숫자를 똑같이 재현하려고 쓴 코드이니 외우지 않습니다. 실기 최소 답안은 위 도구들로 나누기 → 기준선 → 직선 → 다항식 → 5겹으로 차수 고르기 → 한 번의 채점입니다.</p>
+<div class="terms"><b>시험장에서 달라질 것 — 숫자는 달라지고 뼈대는 같습니다</b>
+  <ol>
+    <li><b>나누기</b>: <code>train_test_split(x, y, test_size=0.25, random_state=시드)</code> 로 나누면 시험 조에 들어가는 차가 이 문서와 달라 시험 RMSE 같은 숫자도 달라집니다. 달라지지 않는 것은 순서(시험 조를 먼저 떼고, 5겹과 규칙은 훈련 조 안에서만)와 결론의 꼴(기준선보다 훨씬 낮고, 구간과 함께 보고)입니다. 문제가 비율과 시드를 주면 그것을 씁니다.</li>
+    <li><b>5겹</b>: <code>cross_val_score(model, x, y, cv=5, …)</code> 의 <code>cv=5</code> 는 자료를 섞지 않고 앞에서부터 다섯 토막으로 자릅니다. 파일이 배기량 순서로 정렬돼 있으면 폴드마다 배기량 범위가 달라 점수가 크게 어긋나므로, 그때는 <code>KFold(n_splits=5, shuffle=True, random_state=시드)</code> 를 <code>cv</code> 에 넘깁니다. 이 문서는 시드 난수 순서로 나눈 조각을 직접 넘겼습니다.</li>
+    <li><b>예측구간</b>: 이 문서의 코드는 구간을 손으로 계산했습니다. 시험장에서는 파이프라인의 앞 두 단계로 열을 만들어 <code>statsmodels</code> 에 넘기면 됩니다(<code>pip install statsmodels</code> 가 더 필요합니다). 아래는 위 코드가 끝난 뒤 이어 붙여 돌린 조각이고, t 값을 쓰므로 위의 1.96 어림과 조금 다른 구간이 나옵니다.
+<pre style="font-size:.78rem;margin:.4rem 0">import statsmodels.api as sm
+prep = make_pipeline(StandardScaler(), PolynomialFeatures(sel, include_bias=False)).fit(x[:, None])  # 훈련 조로만 눈금을 맞춘 거듭제곱 열
+ols = sm.OLS(y, sm.add_constant(prep.transform(x[:, None]))).fit()
+new = sm.add_constant(prep.transform([[3.0]]), has_constant="add")                                   # 배기량 3.0 인 새 차
+print(ols.get_prediction(new).summary_frame(alpha=0.05)[["mean", "obs_ci_lower", "obs_ci_upper"]])
+# 출력의 mean 은 예측, obs_ci_lower·obs_ci_upper 가 새 차 한 대의 95% 예측구간입니다</pre></li>
+    <li><b>숫자 찍기</b>: 이 문서의 코드는 <code>f3</code>·<code>f2</code> 로 찍는데, 부호가 없는 0 이 "-0.000" 으로 찍히는 것을 막으려는 것이고 값은 <code>f"{x:.3f}"</code> 와 같습니다. 시험에서는 <code>f"{x:.3f}"</code> 로 충분합니다.</li>
+  </ol>
+</div>
 <div class="labtitle">project13.py</div>
 <pre id="pyCode"></pre>
 <dl class="cr">
@@ -388,7 +418,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <dt>np.std(v, ddof=1) / np.sqrt(len(v))</dt><dd>표준오차(<code>se5</code>)입니다. <code>ddof=1</code> 은 n − 1 로 나누라는 뜻입니다.</dd>
   <dt>rule(R, w)</dt><dd>한 표준오차 규칙입니다. 차수 1~6 의 5겹 RMSE 평균에서 가장 낮은 차수(<code>best</code>)를 찾고, 그 평균 + <code>w</code>×표준오차(<code>thr</code>)를 넘지 않는 차수 중 <code>next(…)</code> 가 처음 만나는 것, 곧 가장 낮은 차수를 돌려줍니다.</dd>
   <dt>linregress(x, y)</dt><dd>scipy 의 직선회귀 함수로, 기울기(<code>.slope</code>)와 기울기의 표준오차(<code>.stderr</code>)를 돌려줍니다. §1 의 구간 기울기에 씁니다.</dd>
-  <dt>np.einsum("ij,jk,ik->i", X0, G, X0)</dt><dd>행마다 x₀ᵀ(XᵀX)⁻¹x₀ 를 한 번에 계산하는 한 줄입니다(<code>G</code> 가 (XᵀX)⁻¹). 예측구간의 h 입니다. 외울 필요 없이, 시험에서는 <code>statsmodels</code> 의 <code>get_prediction</code> 이 거의 같은 구간(t 값을 쓰므로 1.96 대신 약 1.98)을 줍니다.</dd>
+  <dt>np.einsum("ij,jk,ik->i", X0, G, X0)</dt><dd>행마다 x₀ᵀ(XᵀX)⁻¹x₀ 를 한 번에 계산하는 한 줄입니다(<code>G</code> 가 (XᵀX)⁻¹). 예측구간의 h 입니다. 외울 필요 없이, 시험에서는 아래 「시험장에서 달라질 것」 의 <code>statsmodels</code> 조각이 거의 같은 구간(t 값을 쓰므로 1.96 대신 약 1.98)을 줍니다.</dd>
   <dt>np.percentile(bs, 2.5) · bs 만들기</dt><dd>값 목록의 2.5% 지점. <code>bs</code> 는 시험 40대를 복원추출(뽑은 차를 다시 넣어 가며 뽑기)해 만든 2,000개 RMSE 입니다.</dd>
 </dl>
 <div class="labtitle">실행 출력</div>
@@ -453,9 +483,9 @@ function pick(arr,idx){return idx.map(function(i){return arr[i];});}
 /* ── 자료를 만든 규칙(교재 장치): 배기량 d 에서 평균 연비 12 + 25·e^(−0.45(d−1)), 잡음 표준편차 1.5 ── */
 var CA=25,CB=0.45,CC=12,CSD=1.5;
 function trueMpg(d){return CC+CA*Math.exp(-CB*(d-1));}
-function cars(n,seed){var U=[0,1,2].map(function(k){return lcgF(n,seed+17*k);}),rows=[],i;
+function cars(n,seed,sdv){var CS=(sdv===undefined?CSD:sdv);var U=[0,1,2].map(function(k){return lcgF(n,seed+17*k);}),rows=[],i;
   for(i=0;i<n;i++){var disp=Math.floor(10*(1+5.2*U[0][i])+0.5)/10,z=Math.sqrt(-2*Math.log(1-U[1][i]))*Math.cos(2*Math.PI*U[2][i]);
-    rows.push({id:i+1,disp:disp,mpg:Math.floor(10*(trueMpg(disp)+CSD*z)+0.5)/10});}
+    rows.push({id:i+1,disp:disp,mpg:Math.floor(10*(trueMpg(disp)+CS*z)+0.5)/10});}
   return rows;}
 /* ── 최소제곱: 배기량을 훈련 쪽 평균·표준편차로 눈금 맞춘 t 의 거듭제곱 1, t, t², … 으로 맞춥니다 ── */
 function solveN(A,g){var n=g.length,M=A.map(function(r,i){return r.concat([g[i]]);}),i,j,k;
@@ -553,9 +583,19 @@ var ZMIN=(function(){var m=1e9,ok=true,k;for(k=20;k<=50;k++){var q=zOf(k/10);if(
 /* 같은 훈련 조에서 5겹을 다르게 나누기 20번, 같은 규칙으로 새로 만든 자료 100벌 */
 var REP20=null,SET40=null;
 function rep20(){if(!REP20){REP20=[];for(var r=0;r<20;r++){var s=selectDeg(cvAll(XT,YT,makeFolds(NT,101+r)),1);REP20.push({sel:s.d,best:s.best});}}return REP20;}
-function set40(){if(!SET40){SET40=[];for(var r=0;r<100;r++){var dd=cars(160,6000+101*r),sp=makeSplit(160,7,40),xa=pick(dd.map(function(q){return q.disp;}),sp.tr),ya=pick(dd.map(function(q){return q.mpg;}),sp.tr),
-  xb=pick(dd.map(function(q){return q.disp;}),sp.te),yb=pick(dd.map(function(q){return q.mpg;}),sp.te),Rr=cvAll(xa,ya,makeFolds(xa.length,101)),sd=selectDeg(Rr,1),mb=mean(ya);
-  SET40.push({sel:sd.d,best:sd.best,tSel:rmse(yb,predPoly(fitPoly(xa,ya,sd.d),xb)),tLin:rmse(yb,predPoly(fitPoly(xa,ya,1),xb)),tBase:rmse(yb,yb.map(function(){return mb;}))});}}return SET40;}
+var LIM={};
+function limitRun(sd,n){var key=sd+'_'+n;if(LIM[key])return LIM[key];
+  var nte=n/4,bg=cars(4000,424242,sd),bx=bg.map(function(q){return q.disp;}),by=bg.map(function(q){return q.mpg;}),sets=[],r,d;
+  for(r=0;r<100;r++){var dd=cars(n,6000+101*r,sd),dx=dd.map(function(q){return q.disp;}),dy=dd.map(function(q){return q.mpg;}),sp=makeSplit(n,7,nte),
+      xa=pick(dx,sp.tr),ya=pick(dy,sp.tr),xb=pick(dx,sp.te),yb=pick(dy,sp.te),Rr=cvAll(xa,ya,makeFolds(xa.length,101)),s1=selectDeg(Rr,1),mb=mean(ya),fm=[null],tru=[null];
+    for(d=1;d<=DMAX;d++){fm.push(fitPoly(xa,ya,d));tru.push(rmse(by,predPoly(fm[d],bx)));}
+    sets.push({sel:s1.d,best:s1.best,sel0:selectDeg(Rr,0).d,sel05:selectDeg(Rr,0.5).d,tSel:rmse(yb,predPoly(fm[s1.d],xb)),tLin:rmse(yb,predPoly(fm[1],xb)),
+      tBase:rmse(yb,yb.map(function(){return mb;})),tru:tru});}
+  var avg=[null];for(d=1;d<=DMAX;d++)avg.push(mean(sets.map(function(q){return q.tru[d];})));
+  return LIM[key]={sets:sets,sd:sd,n:n,nte:nte,avgTru:avg,truSel:mean(sets.map(function(q){return q.tru[q.sel];})),
+    winTru:sets.filter(function(q){return q.tru[q.sel]<q.tru[1];}).length};}
+function set40(){return limitRun(1.5,160).sets;}
+function limCnt(L,k){var c=[0,0,0,0,0,0,0];L.sets.forEach(function(q){c[q[k]]++;});return c;}
 function countBy(list,key){var c=[0,0,0,0,0,0,0];list.forEach(function(o){c[o[key]]++;});return c;}
 function mode(c){var b=1,d;for(d=2;d<=DMAX;d++)if(c[d]>c[b])b=d;return b;}
 function dRange(c){var lo=0,hi=0,d;for(d=1;d<=DMAX;d++)if(c[d]){if(!lo)lo=d;hi=d;}return lo+'~'+hi+'차';}
@@ -564,7 +604,7 @@ function testRes(){if(!TESTR){var xs=pick(XA,TE),ys=pick(YA,TE),fm=FIT[SEL.d],pt
   XT.forEach(function(v,i){rss+=(YT[i]-pf_[i])*(YT[i]-pf_[i]);});
   var inn=xs.map(function(v,i){var q=predInterval(fm,NT,rss,v);return ys[i]>=q.lo&&ys[i]<=q.hi;});
   TESTR={xs:xs,ys:ys,pt:pt,pb:pb,rm:rmse(ys,pt),ma:mae(ys,pt),r2:r2of(ys,pt),brm:rmse(ys,pb),bma:mae(ys,pb),br2:r2of(ys,pb),lo:npPercentile(bs,2.5),hi:npPercentile(bs,97.5),rss:rss,inn:inn,cov:inn.filter(Boolean).length};}return TESTR;}
-var S={c1:3,line1:false,c2:YMEAN,B3:5,d4:1,w5:1,x5:3,r5:0,k5:0,open:false};
+var S={lim:'b',c1:3,line1:false,c2:YMEAN,B3:5,d4:1,w5:1,x5:3,r5:0,k5:0,open:false};
 
 /* ═══════════ 그림 ═══════════ */
 function scatterTrain(P,col,al){XT.forEach(function(v,i){dotAt(P.ctx,P.g.X(v),P.g.Y(YT[i]),3.1,col||P.c0.soft,al===undefined?0.7:al);});}
@@ -585,7 +625,7 @@ function draw2(){var c=S.c2,P=plotBase($('cv2'),290,[6,42],[0,22],[10,15,20,25,3
   function rm(v){return rmse(YT,YT.map(function(){return v;}));}function ma(v){return maeOfConst(v);}
   [[rm,c0.gA],[ma,c0.gB]].forEach(function(p){ctx.beginPath();ctx.strokeStyle=p[1];ctx.lineWidth=2.4;for(k=0;k<=72;k++){var v=8+32*k/72;if(k)ctx.lineTo(g.X(v),g.Y(p[0](v)));else ctx.moveTo(g.X(v),g.Y(p[0](v)));}ctx.stroke();});
   ltxt(ctx,'RMSE',g.X(38.4),g.Y(rm(38.4))-8,c0.gA,'right','12px sans-serif',c0.card);ltxt(ctx,'MAE',g.X(38.4),g.Y(ma(38.4))+16,c0.gB,'right','12px sans-serif',c0.card);
-  [[YMEAN,'평균'],[YMED,'중앙값']].forEach(function(m,i){line(ctx,g.X(m[0]),P.r.y,g.X(m[0]),P.r.y+P.r.h,c0.soft,1,[3,4]);ltxt(ctx,m[1]+' '+f(m[0]),g.X(m[0])+(i?6:-6),P.r.y+14+(i?14:0),c0.soft,i?'left':'right','12px sans-serif',c0.card);});
+  [[YMEAN,'평균'],[YMED,'중앙값']].forEach(function(m,i){var lft=m[0]<(i?YMEAN:YMED);line(ctx,g.X(m[0]),P.r.y,g.X(m[0]),P.r.y+P.r.h,c0.soft,1,[3,4]);ltxt(ctx,m[1]+' '+f(m[0]),g.X(m[0])+(lft?-6:6),P.r.y+14+(i?14:0),c0.soft,lft?'right':'left','12px sans-serif',c0.card);});
   line(ctx,g.X(c),P.r.y,g.X(c),P.r.y+P.r.h,c0.ink,1.4);dotAt(ctx,g.X(c),g.Y(rm(c)),5,c0.gA);dotAt(ctx,g.X(c),g.Y(ma(c)),5,c0.gB);
   var sse=NT*rm(c)*rm(c),sseM=NT*rm(YMEAN)*rm(YMEAN),idn=sseM+NT*(c-YMEAN)*(c-YMEAN),r2=1-sse/sseM;
   H('ro2','c = <b>'+f(c)+'</b> mpg 를 모두에게 찍으면 RMSE <b>'+f3(rm(c))+'</b>, MAE <b>'+f3(ma(c))+'</b>, 훈련 조의 R² <b>'+mn(r2,3)+'</b>. 제곱오차의 합 SSE(c) = '+f(sse,1)+', 한편 SSE(평균) + n·(c − 평균)² = '+f(sseM,1)+' + '+NT+'×('+mn(c-YMEAN)+')² = '+f(idn,1)+' 로 같습니다. 평균에서 RMSE '+f3(rm(YMEAN))+' (가장 낮음), 중앙값에서 MAE '+f3(ma(YMED))+'(가장 낮음, 평균에서는 '+f3(ma(YMEAN))+'). '+
@@ -624,7 +664,7 @@ function draw4(){var d=S.d4,P=plotBase($('cv4a'),280,XR,YR,XTK,YTK,'배기량 (L
   H('tb4',tbl(['차수','훈련 RMSE','5겹 RMSE','표준오차','5겹 1등과의 차이 ÷ 1등의 표준오차'],rows));
   var res=(function(){var p=predPoly(FIT[d],XT);return YT.map(function(v,i){return v-p[i];});})(),cl=cellStats(XT,res,5),nb=cl.filter(function(c){return Math.abs(c.m)>2*c.se;}).length;
   H('ro4',d+'차: 훈련 RMSE <b>'+f3(TRR[d])+'</b>, 5겹 RMSE <b>'+f3(mean(CVR[d]))+'</b> (표준오차 '+f3(seOf(CVR[d]))+'). 두 값의 차이(5겹 − 훈련) <b>'+f3(mean(CVR[d])-TRR[d])+'</b>. 훈련 조 잔차를 5칸으로 나눈 칸별 평균이 표준오차 2배 밖인 칸은 <b>'+nb+'개</b>(직선은 '+(function(){var a=cellStats(XT,RES1,5);return a.filter(function(c){return Math.abs(c.m)>2*c.se;}).length;})()+'개). '+
-    (d>=2?'열 사이 상관: 배기량 그대로의 x 와 x² '+f(corrPow(d,1,2,false))+', 눈금을 맞춘 t 와 t² '+f(corrPow(d,1,2,true))+(d>=3?', t 와 t³ '+f(corrPow(d,1,3,true)):'')+'.':'1차는 열이 하나라 열 사이 상관이 없습니다.'));
+    (d>=2?'열 사이 상관: 배기량 그대로의 x 와 x² '+f(corrPow(d,1,2,false))+', 눈금을 맞춘 t 와 t² '+f(corrPow(d,1,2,true))+(d>=3?', t 와 t³ '+f(corrPow(d,1,3,true))+'. 눈금 맞추기는 t 와 t² 의 닮음은 크게 줄였지만 t 와 t³ 의 닮음은 남깁니다. 그래서 계수 하나하나는 읽지 않습니다':'')+'.':'1차는 열이 하나라 열 사이 상관이 없습니다.'));
   T('oD4',d+'차');}
 function draw5a(){var w=S.w5,sel=selectDeg(CVR,w),P=plotBase($('cv5a'),260,[0.6,6.4],[1.4,2.7],XTK,[1.5,2,2.5],'차수 (degree)','5겹 RMSE (mpg)');if(!P)return;var ctx=P.ctx,c0=P.c0,k,mu=SEL.mu;
   var best=sel.best,se=sel.se,thr=mu[best]+w*se;
@@ -644,7 +684,7 @@ function buildTb5(){var R=testRes(),s=SEL.d;
     {cls:'hi',c:['최종: '+s+'차 다항식',f3(R.rm),f3(R.ma),f3(R.r2),f3(mean(CVR[s]))]},
     {c:['기준선: 훈련 평균 찍기',f3(R.brm),f3(R.bma),f3(R.br2),f3(mean(CVR[0]))]}]));
   var inside=R.lo<=mean(CVR[s])&&mean(CVR[s])<=R.hi;
-  H('ro5t','시험 RMSE <b>'+f3(R.rm)+'</b> 의 95% 구간(시험 40대를 복원추출해 2,000번 다시 뽑아 RMSE 를 구한 값들의 2.5%~97.5%)은 <b>'+f3(R.lo)+' ~ '+f3(R.hi)+'</b> 입니다. 훈련 조 안에서 5겹이 예고한 '+f3(mean(CVR[s]))+' 는 이 구간 '+(inside?'안':'밖')+'에 있고, 시험 RMSE 는 5겹 RMSE 보다 '+f3(Math.abs(R.rm-mean(CVR[s])))+(R.rm>=mean(CVR[s])?' 높습니다':' 낮습니다')+'. 기준선의 시험 RMSE '+f3(R.brm)+' 의 <b>'+f(R.rm/R.brm*100,0)+'%</b> 입니다. 기준선의 시험 R² 는 '+mn(R.br2,4)+' 입니다. 기준선이 훈련 조 평균을 찍는데 시험 조의 평균은 조금 달라서, 정의상 0 인 훈련 조와 달리 0 에 가깝지만 0 은 아닌 값이 됩니다.');}
+  H('ro5t','시험 RMSE <b>'+f3(R.rm)+'</b> 의 95% 구간(시험 40대를 복원추출해 2,000번 다시 뽑아 RMSE 를 구한 값들의 2.5%~97.5%)은 <b>'+f3(R.lo)+' ~ '+f3(R.hi)+'</b> 입니다. 훈련 조 안에서 5겹이 예고한 '+f3(mean(CVR[s]))+' 은 이 구간 '+(inside?'안':'밖')+'에 있고, 시험 RMSE 는 5겹 RMSE 보다 '+f3(Math.abs(R.rm-mean(CVR[s])))+(R.rm>=mean(CVR[s])?' 높습니다':' 낮습니다')+'. 구간의 폭이 '+f3(R.hi-R.lo)+' 로 넓어서 '+(inside?'5겹 값이 안에 든다는 것은 "크게 어긋나지 않았다"는 약한 확인이고, ':'')+'두 값의 차이가 작은 것은 우연이 겹친 것이지 5겹이 정확히 맞혔다는 뜻이 아닙니다. 기준선의 시험 RMSE '+f3(R.brm)+' 의 <b>'+f(R.rm/R.brm*100,0)+'%</b> 입니다. 기준선의 시험 R² 는 '+mn(R.br2,4)+' 입니다(위 표는 소수 셋째 자리까지라 같은 값이 '+f3(R.br2)+' 으로 보입니다). 기준선이 훈련 조 평균을 찍는데 시험 조의 평균은 조금 달라서, 정의상 0 인 훈련 조와 달리 0 에 가깝지만 0 은 아닌 값이 됩니다.');}
 function draw5b(){if(!S.open)return;var R=testRes(),m=FIT[SEL.d],P=plotBase($('cv5b'),310,XR,YR,XTK,YTK,'배기량 (L)','연비 mpg');if(!P)return;var ctx=P.ctx,c0=P.c0,g=P.g,k;
   var up=[],dn=[];for(k=0;k<=52;k++){var x=1+5.2*k/52,q=predInterval(m,NT,R.rss,x);up.push([x,q.hi]);dn.push([x,q.lo]);}
   ctx.beginPath();up.forEach(function(p,i){if(i)ctx.lineTo(g.X(p[0]),g.Y(p[1]));else ctx.moveTo(g.X(p[0]),g.Y(p[1]));});dn.slice().reverse().forEach(function(p){ctx.lineTo(g.X(p[0]),g.Y(p[1]));});ctx.closePath();ctx.fillStyle=c0.gC;ctx.globalAlpha=0.14;ctx.fill();ctx.globalAlpha=1;
@@ -684,7 +724,14 @@ function fillQv(){var rT=corrOf(XT,YT),lf=lineFit(XT,YT),p1=pairStats(CVR[1],CVR
   qv('lintr2',f3(r2of(YT,predPoly(FIT[1],XT))));qv('r2chk','1 − ('+f3(TRR[1])+' ÷ '+f3(rmse(YT,YT.map(function(){return YMEAN;})))+')² = '+f3(1-Math.pow(TRR[1]/rmse(YT,YT.map(function(){return YMEAN;})),2)));
   qv('lin2',f3(mean(CVR[1]))+' 에서 '+f3(mean(CVR[2])));qv('lin2z',f(Math.abs(p1.z),1));qv('lin2k',String(p1.up));
   qv('trdrop',f3(TRR[2]-TRR[6])+'mpg');qv('flatrange',f3(Math.min.apply(null,rg))+'~'+f3(Math.max.apply(null,rg))+'mpg');qv('sebest',f3(SEL.se));qv('bestdeg',String(SEL.best));qv('seldeg',String(SEL.d));
-  qv('rep20',String(ca[SEL.d]));qv('rep40',String(cs[SEL.d]));qv('winN',String(wins));qv('t40sel',f3(mean(B.map(function(q){return q.tSel;}))));qv('t40lin',f3(mean(B.map(function(q){return q.tLin;}))));qv('best40',dRange(cb));qv('best20',dRange(countBy(A,'best')));qv('flw',f(Math.max.apply(null,[2,3,4,5,6].map(function(d){return (mu[d]-mu[SEL.best])/SEL.se;})),2));}
+  qv('rep20',String(ca[SEL.d]));qv('rep40',String(cs[SEL.d]));qv('winN',String(wins));qv('t40sel',f3(mean(B.map(function(q){return q.tSel;}))));qv('t40lin',f3(mean(B.map(function(q){return q.tLin;}))));qv('best40',dRange(cb));qv('best20',dRange(countBy(A,'best')));qv('flw',f(Math.max.apply(null,[2,3,4,5,6].map(function(d){return (mu[d]-mu[SEL.best])/SEL.se;})),2));
+  var LB=limitRun(1.5,160),L5=limitRun(5,160),L05=limitRun(0.5,160),L16=limitRun(1.5,1600),c5=limCnt(L5,'sel'),c05=limCnt(L05,'sel'),c16=limCnt(L16,'sel'),cab=countBy(A,'best'),lx=lineX(5),ymn=YT.map(function(){return YMEAN;});
+  qv('nr5',String(lx.r.n));qv('rb5',mn(lx.r.b));qv('rse5',f(lx.r.se));qv('mmgap',f(Math.abs(YMEAN-YMED)));qv('trrm',f3(rmse(YT,ymn)));
+  qv('xmin',f(Math.min.apply(null,XT),1));qv('xmax',f(Math.max.apply(null,XT),1));qv('rare20',String(cab[SEL.best]));qv('two20',String(cab[2]));
+  qv('gap2',f3(mean(CVR[2])-TRR[2]));qv('gap6',f3(mean(CVR[6])-TRR[6]));qv('tru2',f3(LB.avgTru[2]));qv('tru3',f3(LB.avgTru[3]));qv('tru6',f3(LB.avgTru[6]));
+  qv('trusel',f3(LB.truSel));qv('pct',f((LB.avgTru[2]-LB.avgTru[3])/LB.avgTru[3]*100,1));
+  qv('n5s1',String(c5[1]));qv('n5s2',String(c5[2]));qv('n5win',String(L5.winTru));qv('n05s3',String(c05[3]));qv('n16s3',String(c16[3]));qv('n16s2',String(c16[2]));
+  qv('w05n',String(LB.sets.filter(function(q){return q.sel05!==q.sel;}).length));qv('wsel',f(Math.ceil((mu[SEL.d]-mu[SEL.best])/SEL.se*100-1e-9)/100,2));}
 function maeOfConst(v){var s=0,i,g=Math.abs(v*100-Math.round(v*100))<1e-9;for(i=0;i<NT;i++)s+=g?Math.round(Math.abs(YT[i]-v)*100):Math.abs(YT[i]-v);return g?s/100/NT:s/NT;}
 function fillSum(){var q=lineX(3),R0=CVR[0],mu=SEL.mu,B=set40(),cs=countBy(B,'sel');
   H('sm1','훈련 '+NT+'대 · 시험 '+TE.length+'대(봉인). 상관 '+mn(corrOf(XT,YT),3)+', 배기량 3.0 으로 가른 두 구간의 기울기 '+mn(q.l.b)+' · '+mn(q.r.b));
@@ -699,10 +746,18 @@ function fillRep(){var R=testRes(),m=FIT[SEL.d],q=predInterval(m,NT,R.rss,3.0);
   H('repTxt','배기량 하나로 연비를 맞히는 '+SEL.d+'차 다항회귀는, 보지 않은 새 차 '+R.xs.length+'대에서 RMSE '+f3(R.rm)+' mpg(다시 뽑기 95% 구간 '+f3(R.lo)+' ~ '+f3(R.hi)+'), MAE '+f3(R.ma)+' mpg, R² '+f3(R.r2)+' 이고, 평균만 찍는 기준선의 RMSE '+f3(R.brm)+' mpg 의 '+f(R.rm/R.brm*100,0)+'% 입니다. 배기량 3.0 L 인 새 차의 연비는 '+f(q.yh)+' mpg 로 어림하고 95% 예측구간은 '+f(q.lo)+' ~ '+f(q.hi)+' mpg 입니다(시험 '+R.xs.length+'대 중 '+R.cov+'대가 구간 안). 한계: 표본이 160대이고 시험 조가 '+R.xs.length+'대라 구간이 넓고, 열은 배기량 하나이며, 배기량과 연비의 관계는 원인이 아니라 관계이고, 배기량 1.0~6.2 L 밖의 차는 이 모델로 맞히지 않습니다.');}
 function buildTables(){var inTe={};TE.forEach(function(i){inTe[i]=1;});
   H('dataTb','<tr><th>id</th><th>disp</th><th>mpg</th><th>조</th></tr>'+ROWS.map(function(r,i){return '<tr'+(inTe[i]?' class="tst"':'')+'><td>'+r.id+'</td><td>'+r.disp.toFixed(1)+'</td><td>'+r.mpg.toFixed(1)+'</td><td>'+(inTe[i]?'시험':'훈련')+'</td></tr>';}).join(''));}
+var LIMSET=[['b','기본 (잡음 1.5 · 160대)',1.5,160],['lo','잡음 0.5',0.5,160],['hi','잡음 5',5,160],['big','표본 1,600대',1.5,1600]];
+function drawLim(){var o=LIMSET.filter(function(m){return m[0]===S.lim;})[0],L=limitRun(o[2],o[3]),cb=limCnt(L,'best'),cs=limCnt(L,'sel'),bt=1,d,rows=[];
+  for(d=2;d<=DMAX;d++)if(L.avgTru[d]<L.avgTru[bt])bt=d;
+  for(d=1;d<=DMAX;d++)rows.push({cls:d===bt?'hi':'',c:[d+'차',String(cb[d]),String(cs[d]),f3(L.avgTru[d])]});
+  btns('md6',LIMSET.map(function(m){return [m[0],m[1]];}),S.lim,'v');
+  H('tb6',tbl(['차수','5겹 1등이 된 자료 수','규칙이 고른 자료 수','큰 시험 자료의 평균 RMSE (100벌 평균)'],rows));
+  var w05=L.sets.filter(function(q){return q.sel05!==q.sel;}).length,w0=L.sets.filter(function(q){return q.sel0!==q.sel;}).length;
+  H('ro6','잡음 표준편차 <b>'+f(o[2],1)+'</b>, 차 <b>'+o[3]+'</b>대(시험 조 '+L.nte+'대)로 새로 만든 100벌: 규칙이 가장 많이 고른 차수는 <b>'+mode(cs)+'차</b>('+cs[mode(cs)]+'벌), 큰 시험 자료의 평균 RMSE 가 가장 낮은 차수는 <b>'+bt+'차</b>('+f3(L.avgTru[bt])+')입니다. 규칙이 고른 모델의 평균은 '+f3(L.truSel)+', 직선은 '+f3(L.avgTru[1])+' 이고, 큰 시험 자료에서 규칙이 고른 모델이 직선보다 나았던 자료는 <b>'+L.winTru+'벌</b>입니다. 허용 폭을 1 이 아니라 0.5 로 하면 다른 차수를 고르는 자료가 <b>'+w05+'벌</b>, 0 으로 하면 <b>'+w0+'벌</b>입니다.');}
 function drawAll(){draw1();draw2();draw3();draw4();draw5a();draw5b();draw5c();}
 buildTables();fillQv();buildTb2();fillSum();
 btns('md2',BOT.map(function(b){return [b[0],b[1]];}),'',"v");
-drawAll();
+drawAll();drawLim();
 T('pyCode',PY_CODE);pyOutShow();
 $('dlCsv').addEventListener('click',function(){dl('mpg13.csv',[csvText(ROWS)]);});
 $('togTb').addEventListener('click',function(){var b=$('dtabBox'),o=b.style.display==='none';b.style.display=o?'':'none';$('togTb').textContent=o?'파일 접기':'파일 펼치기';});
@@ -717,6 +772,7 @@ $('open5').addEventListener('click',function(){if(S.open)return;S.open=true;this
 $('sX5').addEventListener('input',function(){S.x5=+this.value;draw5b();});
 $('sR5').addEventListener('input',function(){S.r5=+this.value;draw5c();});
 $('sK5').addEventListener('input',function(){S.k5=+this.value;draw5c();});
+onBtn('md6',function(b){S.lim=b.getAttribute('data-v');drawLim();});
 window.addEventListener('resize',drawAll);
 
 </script>
