@@ -291,7 +291,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <dt>len(t) · t["score"].count()</dt><dd>그 도시의 줄 수 · 점수가 있는 칸 수입니다. 두 숫자가 다르면 같은 기준이 다른 결과를 냅니다.</dd>
 </dl>
 <div class="qna" data-label="transform 으로 빈 칸을 채울 수 있나요?" data-q="transform 으로 빈 칸을 도시 평균으로 채우는 것도 되나요?">
-  <p>됩니다. <code>df["score"].fillna(df.groupby("city")["score"].transform("mean"))</code> 는 점수가 빈 칸인 줄에 자기 도시 평균을 채웁니다. 서울의 도윤과 지우는 둘 다 서울 평균 <span class="qv-sul"></span> 으로 채워집니다. 채워도 서울 평균은 <span class="qv-sul"></span> 그대로이지만 점수 있는 학생 수 <code>k</code> 는 <span class="qv-sk"></span> 에서 <span class="qv-sn"></span> 으로 늘어납니다 — 평균이 같아도 그 평균이 기대는 사람 수가 달라진 보고가 됩니다. 다만 이것은 <b>빈 학생이 같은 도시 학생과 비슷한 점수였다는 가정</b>을 하는 채우기입니다. 1장에서 본 것처럼 빈 칸을 버릴지 채울지는 자료가 알려 주지 않으니, 채웠다면 그 가정을 보고에 함께 씁니다.</p>
+  <p>됩니다. <code>df["score"].fillna(df.groupby("city")["score"].transform("mean"))</code> 는 점수가 빈 칸인 줄에 자기 도시 평균을 채웁니다. 서울의 도윤과 지우는 둘 다 서울 평균 <span class="qv-sul"></span> 으로 채워집니다. 채워도 서울 평균은 <span class="qv-sul"></span> 그대로이지만 점수 있는 학생 수 <code>k</code> 는 <span class="qv-sk"></span> 에서 <span class="qv-sn"></span>(명)으로 늘어납니다 — 평균이 같아도 그 평균이 기대는 사람 수가 달라진 보고가 됩니다. 다만 이것은 <b>빈 학생이 같은 도시 학생과 비슷한 점수였다는 가정</b>을 하는 채우기입니다. 1장에서 본 것처럼 빈 칸을 버릴지 채울지는 자료가 알려 주지 않으니, 채웠다면 그 가정을 보고에 함께 씁니다.</p>
 </div>
 <p style="font-size:.94rem">이 절이 §6 의 보고서에 줄 것은 <code>agg</code> 의 세 숫자(줄 수·칸 수·평균)입니다. 다음 절은 방향을 돌립니다. 지금까지는 표가 메모리에 들어간다고 가정했는데, 줄이 천만 개가 되면 어떻게 될까요.</p>
 
@@ -693,7 +693,7 @@ function draw2(){
   H('tb2l',tabHtml(['name','month','absent'],m.rows,['object','object','float64'],{idx:m.rows.map(function(r,i){return i;}),cellCls:function(i,j){return m.rows[i][2]===null&&j===2?'':'';}}));
   var same=sameBag(rows,m.rows),emp=m.rows.filter(function(r){return r[2]===null;}).length,fold=rows.length-(m.all-emp);
   var msg=same?'<b>되돌아옵니다</b> — 되돌린 표 '+m.rows.length+'줄이 원래 표 '+rows.length+'줄과 같습니다(월 열을 정수로, 정렬을 맞춘 뒤 견줌).':
-    (!drop2?'<b>같지 않습니다</b> — 되돌린 표는 '+m.shape[0]+'줄, 원래 표는 '+rows.length+'줄입니다. 빈 칸 줄 '+emp+'개가 따라왔고'+(fold>0?', 접힌 기록 때문에 '+fold+'줄이 줄었습니다('+m.shape[0]+' − '+emp+' = '+(m.shape[0]-emp)+'줄, 원래 '+rows.length+'줄). <code>dropna()</code> 로 빈 칸 줄은 버릴 수 있지만 접힌 기록은 되돌릴 수 없습니다.':'. <code>dropna()</code> 로 버리세요.'):
+    (!drop2?'<b>같지 않습니다</b> — 되돌린 표는 '+m.shape[0]+'줄, 원래 표는 '+rows.length+'줄입니다. 빈 칸 줄 '+emp+'개가 따라왔습니다'+(fold>0?'. 또 접힌 기록 때문에 '+fold+'줄이 줄었습니다('+m.shape[0]+' − '+emp+' = '+(m.shape[0]-emp)+'줄, 원래 '+rows.length+'줄). <code>dropna()</code> 로 빈 칸 줄은 버릴 수 있지만 접힌 기록은 되돌릴 수 없습니다.':'. <code>dropna()</code> 로 버리세요.'):
     '<b>같지 않습니다</b> — 되돌린 표 '+m.rows.length+'줄, 원래 표 '+rows.length+'줄입니다. 민준 4월의 두 기록(1과 2)이 한 칸('+(how2==='sum'?'합 3.0':'평균 1.5')+')으로 접혀 있어 접기 전 값은 되돌릴 수 없습니다.');
   H('ro2',msg);
 }
@@ -792,7 +792,7 @@ function draw4c(){
   var cn=r.chunks.filter(function(x){return x.count>0;}).map(function(x){return x.count;}),sameCnt=cn.every(function(v){return v===cn[0];});
   var okMean=pf(r.meanOfMeans,2)===pf(M0,2),okMed=pf(r.medOfMeds,1)===pf(MED0,1),tie=Math.abs(r.medOfMeds*10-Math.floor(r.medOfMeds*10)-0.5)<1e-9;
   H('ro4c','<b>합계 ÷ 칸 수</b> = '+sum(SCORES8)+' ÷ '+SCORES8.length+' = <b>'+f(r.meanOK)+'</b> (전체 평균 '+f(M0)+' '+(pf(r.meanOK,2)===pf(M0,2)?'✓ 늘 같음':'')+')<br><b>청크 최댓값의 최댓값</b> = <b>'+r.maxOfMax+'</b> (전체 최댓값 '+Math.max.apply(null,SCORES8)+', 늘 같음)<br><b>청크 평균의 평균</b> = <b>'+f(r.meanOfMeans)+'</b> '+
-    (okMean?(sameCnt?'(전체 평균과 같음 — 값 있는 칸 수가 청크마다 '+cn[0]+'개로 같아서 가중이 필요 없기 때문입니다)':'(전체 평균과 우연히 같음 — 칸 수가 청크마다 달라 일반적으로는 틀립니다)'):'(전체 평균과 다름 — 값 있는 칸 수가 청크마다 '+uniqSorted(cn).join('·')+'개로 달라 칸 수가 많은 청크의 평균이 적은 청크와 같은 무게로 섞입니다)')+
+    (okMean?(sameCnt?'(전체 평균과 같음 — 값이 있는 청크마다 칸 수가 '+cn[0]+'개로 같아서 가중이 필요 없기 때문입니다)':'(전체 평균과 우연히 같음 — 칸 수가 청크마다 달라 일반적으로는 틀립니다)'):'(전체 평균과 다름 — 값 있는 칸 수가 청크마다 '+uniqSorted(cn).join('·')+'개로 달라 칸 수가 많은 청크의 평균이 적은 청크와 같은 무게로 섞입니다)')+
     '<br><b>청크 중앙값의 중앙값</b> = <b>'+f(r.medOfMeds,1)+'</b> (전체 중앙값 '+f(MED0,1)+' 과 '+(okMed?'우연히 같음':'다름')+')'+(tie?' — '+r.medOfMeds+' 를 소수 첫째 자리로 쓰면 파이썬은 정확히 가운데인 값을 짝수 쪽으로 맞춰 '+f(r.medOfMeds,1)+' 로 씁니다':'')+(r.empty?'<br>점수가 빈 학생만 든 청크 '+r.empty+'개는 평균·중앙값이 NaN 이라 건너뛰었습니다.':''));
 }
 
