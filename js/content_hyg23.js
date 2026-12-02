@@ -54,6 +54,10 @@
     if(d>=0.5) return {m:'확산+침강 혼재', s:'세기관지~폐포 경계', c:BLU};
     return {m:'확산(Diffusion, 브라운운동)', s:'폐포(가스교환부위)', c:PNK};
   }
+  function slipC(d){ var lam=0.0665; return 1+(2*lam/d)*(1.257+0.4*Math.exp(-0.55*d/lam)); }   // 커닝햄 미끄럼 보정(d: ㎛)
+  function diffDist(d){ var D=1.380649e-23*293*slipC(d)/(3*Math.PI*1.81e-5*d*1e-6); return Math.sqrt(2*D*1)*1e6; }   // 1초 동안 브라운 운동의 한 방향 평균 이동(㎛)
+  function settleDist(d){ return stokesV(d)*slipC(d)*1e4; }   // 1초 동안 침강 거리(㎛), stokesV는 cm/s
+  function crossD(){ var lo=0.05, hi=5; for(var i=0;i<50;i++){ var m=(lo+hi)/2; if(settleDist(m)<diffDist(m)) lo=m; else hi=m; } return (lo+hi)/2; }   // 침강=확산이 되는 입경
   function stokesV(d){                                    // Stokes 법칙 침강속도(단위밀도 구형입자 가정, ACGIH 공기역학경 정의와 동일 관례)
     var dm=d*1e-6, rho=1000, g=9.8, mu=1.81e-5;           // rho=1000kg/m³(단위밀도) · mu=공기점성 1.81e-5 Pa·s
     return rho*g*dm*dm/(18*mu)*100;                        // m/s→cm/s
@@ -64,7 +68,7 @@
   /* ── 23.1 용량-반응 관계와 역치 (출제율 30% — 양-반응관계 곡선/NOAEL·NOEL·LOAEL 용어) ★골든룰 슬라이더 실계산 ──
      역치형(일반독성, 시그모이드) vs 무역치(발암·변이원, LNT 선형)를 같은 화면에서 대조하고,
      관리모드 토글로 어느 쪽 관리기준(TLV vs ALARA)이 적용되는지 강조한다. 7장(hyg7_01)과 달리 LOAEL·치료지수(TI)까지 포함. */
-  { id:'hyg23_01',
+  { id:'hyg23_01', hudOff:true,
     enter:function(E){ var self=this; this.s={logD:U50, mode:1};
       E.controls('<div class="ctrl"><label>투여 용량 D (mg/kg, 로그축)</label><input type="range" id="q1a" min="-1" max="3" step="0.02" value="'+U50+'"><output id="q1ao">50</output></div>'
         +'<div class="ctrl"><label>관리모드 (0=무역치·발암성 / 1=역치형·일반독성)</label><input type="range" id="q1b" min="0" max="1" step="1" value="1"><output id="q1bo">1</output></div>');
@@ -75,6 +79,7 @@
     draw:function(E){ var s=this.s, ctx=E.ctx, W=E.W, H=E.H;
       var D=Math.pow(10,s.logD), mode=s.mode;
       var rt=Rthr(D), rl=Rlnt(D), TI=TD50/ED50;
+      var rt10=Rthr(D/10), rl10=Rlnt(D/10);   // 용량을 10분의 1로 줄였을 때 반응 감소배수 — 역치형은 급감, 무역치(선형)는 정확히 10배
       var top=H*0.20, bot=H*0.46, left=W*0.13, right=W*0.95, pw=right-left, ph=bot-top;
       function X(u){ return left+(u-(-1))/(3-(-1))*pw; }
       function Y(r){ return bot-(r/100)*ph; }
@@ -86,7 +91,7 @@
       for(var i=0;i<xt.length;i++) T(ctx,xt[i][1],X(+xt[i][0]),bot+FS(H,0.026,13,15),DIM,axF,'center');
       ctx.textAlign='right';
       for(var r=0;r<=100;r+=50) T(ctx,r+'%',left-6,Y(r)+4,DIM,axF,'right');
-      T(ctx,'용량 D (mg/kg, 로그축)',(left+right)/2,bot+FS(H,0.05,20,28),DIM,axF,'center');
+      T(ctx,'용량 D (mg/kg, 로그축)',left+8,top+FS(H,0.026,13,15),DIM,axF,'left');
       // 역치형(일반독성) 시그모이드 — mode=1일 때 굵게 강조
       ctx.strokeStyle=GRN; ctx.lineWidth=mode===1?3.0:1.6; ctx.beginPath();
       for(var j=0;j<=160;j++){ var u=-1+4*j/160, px=X(u), py=Y(Rthr(Math.pow(10,u))); if(j===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
@@ -108,8 +113,9 @@
 
       var y=bot+FS(H,0.04,12,18);
       var rows=[
-        ['LD₅₀(반수치사량,고정예시) / NOAEL(≈1%반응)', LD50.toFixed(0)+'mg/kg / '+NOAEL.toFixed(2)+'mg/kg', AMB],
-        ['LOAEL(≈5%반응) / TI=TD₅₀÷ED₅₀('+TD50+'÷'+ED50+')', LOAEL.toFixed(2)+'mg/kg / '+TI.toFixed(1)+'배', ORA]
+        ['LD₅₀(반수치사량, 곡선의 50% 지점) / NOAEL(곡선에서 반응 1%인 용량)', LD50.toFixed(0)+'mg/kg / '+NOAEL.toFixed(2)+'mg/kg', AMB],
+        ['LOAEL(반응 5%인 용량) / TI=TD₅₀÷ED₅₀(곡선과 별개인 예시값 '+TD50+'÷'+ED50+')', LOAEL.toFixed(2)+'mg/kg / '+TI.toFixed(1)+'배', ORA],
+        ['현재 용량 D를 10분의 1로 줄이면 반응은 몇 분의 1이 되나', '역치형 '+(rt10>0? (rt/rt10).toFixed(1):'—')+'배 · 선형 '+(rl10>0? (rl/rl10).toFixed(1):'—')+'배 (참고: 1→0.1mg/kg이면 역치형 '+(Rthr(1)/Rthr(0.1)).toFixed(0)+'배 · 선형 10배 — 낮은 용량일수록 차이가 큽니다)', GRN]
       ];
       var rowsH=ROW(ctx,W,H,W*0.06,y,W*0.90,rows);
       y+=rowsH+FS(H,0.03,12,18);
@@ -124,11 +130,11 @@
 
   /* ── 23.2 생물학적 모니터링·BEI (출제율 200% — 산업독성학 최고빈출) ──
      정의·환경측정과의 차이·ACGIH BEI·반감기 기반 채취시기(수시/당일/주말) 4단계. */
-  { id:'hyg23_02',
+  { id:'hyg23_02', hudOff:true,
     enter:function(E){ this.s={step:0}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%4; },
     draw:function(E){ var s=this.s;
-      var STAGES=['① 정의·환경측정과의 차이','② ACGIH BEI','③ 채취시기(반감기 기반)','④ 장점·한계'];
+      var STAGES=['1) 정의·환경측정과의 차이','2) ACGIH BEI','3) 채취시기(반감기 기반)','4) 장점·한계'];
       var hl=function(i,base){ return s.step===i? ORA : base; };
       var calc, note;
       if(s.step===0){
@@ -140,16 +146,16 @@
       } else if(s.step===1){
         calc=[
           {k:'BEI(생물학적노출지수)', v:'ACGIH 제정 — 건강한 근로자가 TLV 수준 노출을 반복했을 때 넘지 않아야 할 지표', c:BLU},
-          {k:'예시(납)', v:'혈중 납 BEI=30 µg/dL (TLV-TWA 0.05mg/m³에 대응)', c:AMB}
+          {k:'예시(납)', v:'혈중 납 농도가 대표 지표 — 기준값은 개정되므로 최신 문서로 확인', c:AMB}
         ];
         note='시험포인트: BEI는 TLV(공기중 기준)와 짝을 이루는 "내부용량" 관리기준이라는 관계를 명시해야 합니다.';
       } else if(s.step===2){
         var half=21, targetPct=10, nHalf=Math.log(targetPct/100)/Math.log(0.5), days=nHalf*half;
         calc=[
-          {k:'채취시기 3구분(원문대조)', v:'수시(아무때)·당일(작업종료 2h전~직후)·주말(4~5일 연속작업 후 목/금 종료시)', c:BLU},
-          {k:'예: 납 혈액 반감기 '+half+'일 → 10%로 감소', v:nHalf.toFixed(2)+'반감기 × '+half+'일 = '+days.toFixed(0)+'일(약 '+(days/7).toFixed(1)+'주)', c:GRN}
+          {k:'채취시기 3구분', v:'당일(작업종료 2h전~직후)·주말(4~5일 연속작업 후 목/금 종료시)·수시(아무때)', c:BLU},
+          {k:'예: 납 혈액 반감기 '+half+'일(몇 주 이상 → 수시 채취 가능), 노출을 끊은 뒤 10%로 감소하기까지', v:nHalf.toFixed(2)+'반감기 × '+half+'일 = '+days.toFixed(0)+'일(약 '+(days/7).toFixed(1)+'주)', c:GRN}
         ];
-        note='시험포인트: 반감기가 짧으면(수시간) 노출 직후, 길면(수주) 주말채취로 축적을 반영합니다 — 무기수은 6주·DMF 4시간이 대표 대조 사례.';
+        note='시험포인트: 반감기가 몇 시간이면 작업 종료 직후(당일), 며칠이면 주 후반(주말), 몇 주 이상이면 언제 재도 누적이 반영되므로 수시 채취입니다 — DMF 4시간과 납 21일이 대표 대조 사례.';
       } else {
         calc=[
           {k:'장점', v:'흡입+피부+경구 전 경로 통합 반영, 보호구 착용·개인 행동습관 차이까지 포착', c:GRN},
@@ -160,7 +166,7 @@
       window.HygDoc(E,{
         title:'생물학적 모니터링과 BEI', sub:STAGES[s.step]+'  ('+(s.step+1)+'/4)',
         boxes:[
-          {x:0.03,y:0.32,w:0.44,h:0.15,c:hl(0,BLU),t:s.step===0?'①정의·차이':(s.step===1?'②ACGIH BEI':(s.step===2?'③채취시기':'④장점·한계'))},
+          {x:0.03,y:0.32,w:0.44,h:0.15,c:hl(0,BLU),t:s.step===0?'1)정의·차이':(s.step===1?'2)ACGIH BEI':(s.step===2?'3)채취시기':'4)장점·한계'))},
           {x:0.53,y:0.32,w:0.44,h:0.15,c:hl(1,GRN),t:'내부용량 ↔ 외부노출'}
         ],
         calc:calc, note:note
@@ -172,7 +178,7 @@
   /* ── 23.3 체내 동태(ADME)·반감기 (기초 필수개념) ★골든룰 슬라이더 실계산 ──
      7장(hyg7_02)의 ADME 탭 여정과 달리, 반감기 슬라이더로 잔류농도 C=C0×0.5^n(n=경과 반감기 배수)을 실계산하고
      반감기 값에 따라 즉시배출형/단기축적형/장기(생체)축적형을 판정한다. */
-  { id:'hyg23_03',
+  { id:'hyg23_03', hudOff:true,
     enter:function(E){ var self=this; this.s={logT:1, n:2};
       E.controls('<div class="ctrl"><label>생물학적 반감기 T½ (시간, 로그축)</label><input type="range" id="q3a" min="-1" max="4.5" step="0.05" value="1"><output id="q3ao">10</output></div>'
         +'<div class="ctrl"><label>경과 배수 n (반감기 개수)</label><input type="range" id="q3b" min="0" max="6" step="0.1" value="2"><output id="q3bo">2.0</output></div>');
@@ -184,10 +190,10 @@
       var TH=Math.pow(10,s.logT), n=s.n;
       var pct=residualPct(n);
       var tElapsed=n*TH;                                                   // 경과 실제시간(시간)
-      var cat, catColor;
-      if(TH<1){ cat='즉시배출형(단시간 내 배출)'; catColor=GRN; }
-      else if(TH<720){ cat='단기(주중)축적형(수일~수주 내 축적)'; catColor=AMB; }
-      else { cat='장기(생체)축적형(수개월~수년 축적)'; catColor=RED; }
+      var cat, catColor, when;   // 분류 경계 24시간·1년은 이 장면의 학습용 기준, 채취시기는 23.2의 3구분과 연결
+      if(TH<24){ cat='즉시배출형(24시간 미만)'; catColor=GRN; when='당일(그날 작업 종료 직후)'; }
+      else if(TH<8760){ cat='단기(주중)축적형(24시간~1년 미만)'; catColor=AMB; when=TH<336? '주말(주 후반 작업 종료 시, 반감기 2주 미만)':'수시(반감기 2주 이상이라 누적 반영)'; }
+      else { cat='장기(생체)축적형(1년 이상)'; catColor=RED; when='수시(언제 재도 누적치 반영)'; }
       var y=H*0.10;
       T(ctx,'체내 동태(ADME) — 흡수(호흡기>피부>경구)→분포(혈류·표적장기)→대사(간 1상 CYP450+2상 포합)→배설',W*0.05,y,DIM,FS(H,0.019,11,12.5),'left');
       y+=FS(H,0.032,12,15);
@@ -206,7 +212,7 @@
         ['반감기 T½', TH.toFixed(2)+'시간 ('+(TH/24).toFixed(2)+'일, '+(TH/8760).toFixed(3)+'년)', BLU],
         ['잔류농도 C=C₀×0.5ⁿ (n='+n.toFixed(1)+')', '100×0.5^'+n.toFixed(1)+' = '+pct.toFixed(1)+'%', ORA],
         ['경과 실제시간 t=n×T½', tElapsed.toFixed(1)+'시간 ('+(tElapsed/24).toFixed(1)+'일)', GRN],
-        ['분류 판정', cat, catColor]
+        ['분류 판정(학습용 경계 24시간·1년) → 23.2의 채취시기', cat+'  →  '+when, catColor]
       ];
       var rowsH=ROW(ctx,W,H,W*0.06,y,W*0.90,rows);
       y+=rowsH+FS(H,0.03,12,16);
@@ -220,7 +226,7 @@
 
   /* ── 23.4 입자상 물질 호흡기 침적 기전 (출제율 50% — 산업독성학 2번째 고빈출) ★골든룰 슬라이더 실계산 ──
      입경 슬라이더 → Stokes 법칙으로 침강속도를 실계산하고, 입경별 지배기전(관성충돌/중력침강/확산)·침적부위를 판정. */
-  { id:'hyg23_04',
+  { id:'hyg23_04', hudOff:true,
     enter:function(E){ var self=this; this.s={logD:0};
       E.controls('<div class="ctrl"><label>입자 직경 d (㎛, 로그축)</label><input type="range" id="q4a" min="-1.3" max="1.5" step="0.02" value="0"><output id="q4ao">1.0</output></div>');
       E.bind('#q4a','input',function(e){ self.s.logD=+e.target.value; var d=Math.pow(10,+e.target.value);
@@ -230,7 +236,8 @@
       var d=Math.pow(10,s.logD);
       var dep=depoMech(d);
       var v=stokesV(d);
-      var diffDominant=v<=0.001;
+      var sd=settleDist(d), dd=diffDist(d), dx=crossD();
+      var diffDominant=dd>sd;
       var y=H*0.10;
       T(ctx,'입경이 클수록 관성으로 충돌하고, 작을수록 브라운 운동(확산)으로 침적됩니다 — 그 경계를 슬라이더로 확인하세요',
         W*0.05,y,DIM,FS(H,0.02,11,13),'left');
@@ -250,20 +257,20 @@
       T(ctx,'0.5㎛',bx(Math.log(0.5)/Math.LN10),barY+barH+FS(H,0.024,13,14),DIM,lblF,'center');
       T(ctx,'1㎛',bx(0),barY+barH+FS(H,0.024,13,14),DIM,lblF,'center');
       T(ctx,'5㎛',bx(Math.log(5)/Math.LN10),barY+barH+FS(H,0.024,13,14),DIM,lblF,'center');
-      T(ctx,'확산',bx((lo+Math.log(0.5)/Math.LN10)/2),barY+barH*0.62,'#2a1f1f',FS(H,0.02,11,13),'center','700');
-      T(ctx,'침강',bx(Math.log(0.5)/Math.LN10/2),barY+barH*0.62,'#1a2530',FS(H,0.02,11,13),'center','700');
-      T(ctx,'충돌',bx((Math.log(5)/Math.LN10+hi)/2),barY+barH*0.62,'#2a2010',FS(H,0.02,11,13),'center','700');
+      T(ctx,'확산',bx((lo+Math.log(0.5)/Math.LN10)/2),barY+barH*0.62,TXT,FS(H,0.02,11,13),'center','700');
+      T(ctx,'침강',bx(Math.log(0.5)/Math.LN10/2),barY+barH*0.62,TXT,FS(H,0.02,11,13),'center','700');
+      T(ctx,'충돌',bx((Math.log(5)/Math.LN10+hi)/2),barY+barH*0.62,TXT,FS(H,0.02,11,13),'center','700');
       y=barY+barH+FS(H,0.075,26,34);
 
       var rows=[
         ['입경 d', d.toFixed(2)+'㎛', BLU],
         ['지배 기전', dep.m, dep.c],
         ['주요 침적부위', dep.s, dep.c],
-        ['Stokes 침강속도 v (단위밀도 구형 가정)', v.toFixed(5)+' cm/s → '+(diffDominant?'0.001cm/s 이하(확산 지배)':'0.001cm/s 초과(침강·충돌 지배)'), diffDominant?PNK:GRN]
+        ['Stokes 침강속도 v(단위밀도 구형) · 1초 이동 침강 vs 브라운 확산 (같아지는 입경 약 '+dx.toFixed(2)+'㎛)', v.toFixed(5)+' cm/s · '+sd.toFixed(1)+'㎛ vs '+dd.toFixed(1)+'㎛ → '+(diffDominant?'확산이 큼':'침강이 큼'), diffDominant?PNK:GRN]
       ];
       var rowsH=ROW(ctx,W,H,W*0.06,y,W*0.90,rows);
       y+=rowsH+FS(H,0.03,12,16);
-      T(ctx,'차단(Interception)은 길고 가는 섬유(석면)가 기도 표면에 스치며 침착하는 별도 기전으로, 입경과 무관하게 작용합니다. 호흡성분진 절단직경은 약 4㎛(ACGIH).',
+      T(ctx,'구간선은 학습용 구분이며 주로 쌓이는 곳입니다. 차단은 섬유(석면)가 스치며 붙는 별도 기전, 절단직경 4㎛는 폐포 도달 50%입니다.',
         W*0.06,y,DIM,FS(H,0.018,11,12.5),'left');
 
       E.tapHint(0,0,'슬라이더로 입경 조절',true);
@@ -273,11 +280,11 @@
 
   /* ── 23.5 직업성 폐질환·발암 (석면 40%+보건규칙495조 50%) ──
      진폐(규폐증·석면폐)·석면 관련 암(중피종·폐암)·발암성 분류(요약)·업무관련성 판정 5단계. */
-  { id:'hyg23_05',
+  { id:'hyg23_05', hudOff:true,
     enter:function(E){ this.s={step:0}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%4; },
     draw:function(E){ var s=this.s;
-      var STAGES=['① 진폐(규폐증·석면폐)','② 석면 관련 암','③ 발암성 분류(요약)','④ 업무관련성 판정'];
+      var STAGES=['1) 진폐(규폐증·석면폐)','2) 석면 관련 암','3) 발암성 분류(요약)','4) 업무관련성 판정'];
       var hl=function(i,base){ return s.step===i? ORA : base; };
       var calc, note;
       if(s.step===0){
@@ -288,7 +295,7 @@
         note='시험포인트: 진폐는 "섬유화"이지 암이 아닙니다 — 유리규산·석면 모두 대식세포 저항성이 공통 원인입니다.';
       } else if(s.step===1){
         calc=[
-          {k:'중피종(원문대조 잠복기)', v:'흉막·복막 악성종양, 고형암 최소 잠복기 약 30년', c:RED},
+          {k:'중피종(잠복기)', v:'흉막·복막 악성종양, 흔히 20~40년, 대표적으로 약 30년', c:RED},
           {k:'석면 폐암·석면 위험도', v:'최소 잠복기 약 10년 / 위험도: 청석면>갈석면>백석면', c:ORA}
         ];
         note='시험포인트: 잠복기가 수십년으로 매우 길어 노출 당시엔 증상이 없다는 점이 관리를 어렵게 만드는 핵심 이유입니다.';
@@ -300,15 +307,15 @@
         note='분류체계 자체의 상세(ACGIH A1~A5 등)는 7장에서 다뤘으므로, 여기서는 "석면이 어느 등급인가"에 집중합니다.';
       } else {
         calc=[
-          {k:'판정 5단계(원문대조)', v:'①암확진→②노출확인→③잠복기조사→④노출량조사→⑤관련성평가', c:BLU},
-          {k:'잠복기 기준', v:'고형암(중피종)≥30년·폐암≥10년·조혈기계암≥1년', c:AMB}
+          {k:'판정 5단계', v:'1)암확진→2)노출확인→3)잠복기조사→4)노출량조사→5)관련성평가', c:BLU},
+          {k:'잠복기 기준', v:'중피종 약 30년 · 폐암 최소 10년 · 조혈기계암 최소 1년', c:AMB}
         ];
         note='시험포인트: "충분한 잠복기가 지났는가"가 업무상 질병 인정의 핵심 요건 중 하나입니다.';
       }
       window.HygDoc(E,{
         title:'직업성 폐질환과 발암', sub:STAGES[s.step]+'  ('+(s.step+1)+'/4)',
         boxes:[
-          {x:0.03,y:0.32,w:0.44,h:0.15,c:hl(0,BLU),t:s.step===0?'①진폐':(s.step===1?'②석면발암':(s.step===2?'③분류체계':'④판정단계'))},
+          {x:0.03,y:0.32,w:0.44,h:0.15,c:hl(0,BLU),t:s.step===0?'1)진폐':(s.step===1?'2)석면발암':(s.step===2?'3)분류체계':'4)판정단계'))},
           {x:0.53,y:0.32,w:0.44,h:0.15,c:hl(1,RED),t:'긴 잠복기 → 조기발견 어려움'}
         ],
         calc:calc, note:note
@@ -319,11 +326,11 @@
 
   /* ── 23.6 GHS 분류·표시 + 직업성 질환의 특성 ──
      경고표지 4요소(그림문자·신호어·H/P문구)와, 왜 직업병 인정이 어려운가(긴잠복기·비특이성·다요인성). */
-  { id:'hyg23_06',
+  { id:'hyg23_06', hudOff:true,
     enter:function(E){ this.s={step:0}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%3; },
     draw:function(E){ var s=this.s;
-      var STAGES=['① GHS 목적·유해성 축','② 경고표지 4요소','③ 직업성 질환의 특성'];
+      var STAGES=['1) GHS 목적·유해성 축','2) 경고표지 4요소','3) 직업성 질환의 특성'];
       var hl=function(i,base){ return s.step===i? ORA : base; };
       var calc, note;
       if(s.step===0){
@@ -334,21 +341,21 @@
         note='시험포인트: GHS는 "새 유해성 개념"이 아니라 기존 각국 표시체계를 통일한 국제조화 시스템입니다.';
       } else if(s.step===1){
         calc=[
-          {k:'그림문자·신호어', v:'검은그림+빨간테두리+흰바탕 (5개↑시 4개까지만) · 신호어=위험/경고(중복시 위험만)', c:ORA},
+          {k:'그림문자·신호어', v:'검은그림+빨간테두리+흰바탕 (여럿이면 우선순위로 줄여 표시) · 신호어=위험/경고(중복시 위험만)', c:ORA},
           {k:'H/P 문구', v:'유해위험문구(H)·예방조치문구(P) — 분류결과에 따라 결정', c:PNK}
         ];
-        note='시험포인트: 4요소(그림문자·신호어·H문구·P문구)를 빠짐없이 나열하는 것이 채점 포인트입니다.';
+        note='시험포인트: 핵심 4요소(그림문자·신호어·H문구·P문구)를 먼저 쓰고, 국내 표지에 함께 적는 제품명·공급자 정보를 덧붙이면 빠짐이 없습니다.';
       } else {
         calc=[
           {k:'긴 잠복기·비특이적 증상', v:'노출~발병 수년~수십년, 초기엔 일반질환과 구별 어려움', c:RED},
-          {k:'다요인성', v:'작업요인 외 흡연·개인감수성 등 복합작용 → 업무관련성 입증이 어려움(예: 금속열)', c:AMB}
+          {k:'다요인성', v:'작업요인 외 흡연·개인감수성 등 복합작용 → 업무관련성 입증이 어려움(예: 폐암에서 흡연과 직업 노출의 중첩)', c:AMB}
         ];
         note='시험포인트: "왜 직업병 인정이 어려운가"를 잠복기+비특이성+다요인 3가지로 구조화해 서술하면 고득점입니다.';
       }
       window.HygDoc(E,{
         title:'GHS 분류·표시와 직업성 질환의 특성', sub:STAGES[s.step]+'  ('+(s.step+1)+'/3)',
         boxes:[
-          {x:0.03,y:0.32,w:0.44,h:0.15,c:hl(0,BLU),t:s.step===0?'①목적·유해성축':(s.step===1?'②경고표지4요소':'③직업병 특성')},
+          {x:0.03,y:0.32,w:0.44,h:0.15,c:hl(0,BLU),t:s.step===0?'1)목적·유해성축':(s.step===1?'2)경고표지 핵심 4요소':'3)직업병 특성')},
           {x:0.53,y:0.32,w:0.44,h:0.15,c:hl(1,PNK),t:'사전예방 ↔ 사후판정'}
         ],
         calc:calc, note:note
@@ -360,46 +367,55 @@
   /* ── ★23.7 서브노트 — 산업독성학 한 장 복원 (탭으로 6대 토픽 3쌍을 순회, 캔버스=전체 골격 항상 표시) ──
      학습패널(more)에 "복원 요령"(공통주제·암기법·핵심개념 왜·복원 순서)을 담는다(JSON). 골든룰: 각 페이지 수치는
      앞선 6개 장면과 동일한 고정 상수로부터 이 장면에서도 다시 실계산한다. */
-  { id:'hyg23_07',
+  { id:'hyg23_07', hudOff:true,
     enter:function(E){ this.s={page:0}; E.setOn([]); },
-    tap:function(E){ this.s.page=(this.s.page+1)%3; },
+    tap:function(E){ this.s.page=(this.s.page+1)%4; },
     draw:function(E){ var s=this.s;
-      var PAGES=['① 용량반응·역치 / BEI·생물학적모니터링','② ADME·반감기 / 침적기전','③ 폐질환·발암 / GHS'];
-      var pairs=[[0,1],[2,3],[4,5]];
+      var PAGES=['1) 용량반응·역치 / BEI·생물학적모니터링','2) ADME·반감기 / 침적기전','3) 폐질환·발암 / GHS','4) 트랙 마무리 — 앞 장을 모아 쓰는 법'];
+      var pairs=[[0,1],[2,3],[4,5],[]];
       var cur=pairs[s.page];
       var hl=function(i,base){ return (i===cur[0]||i===cur[1])? ORA : base; };
       var calc, note;
       if(s.page===0){
         var TI=TD50/ED50;
         calc=[
-          {k:'①LD₅₀·NOAEL·LOAEL', v:'LD₅₀='+LD50+' · NOAEL≈'+NOAEL.toFixed(1)+' · LOAEL≈'+LOAEL.toFixed(1)+' · TI='+TI.toFixed(1)+'배', c:GRN},
-          {k:'②BEI', v:'ACGIH 제정, 예)납 혈중 30µg/dL · 채취시기=수시/당일/주말(반감기 기반)', c:BLU}
+          {k:'1)LD₅₀·NOAEL·LOAEL', v:'LD₅₀='+LD50+' · NOAEL≈'+NOAEL.toFixed(1)+' · LOAEL≈'+LOAEL.toFixed(1)+' · TI='+TI.toFixed(1)+'배', c:GRN},
+          {k:'2)BEI', v:'ACGIH 제정, 예) 납은 혈중 납 농도 · 채취시기=당일/주말/수시(반감기 기반)', c:BLU}
         ];
         note='복원 순서 1~2단계: 용량이 독을 만든다(역치 유무)→그 결과를 몸에서 확인(BEI) 순서로 먼저 뼈대를 그립니다.';
       } else if(s.page===1){
         var n=2, pct=residualPct(n);
         var dep=depoMech(1.0);
         calc=[
-          {k:'③반감기(ADME 배설)', v:'C=C₀×0.5ⁿ, n='+n+' → '+pct.toFixed(1)+'% · 즉시배출/단기축적/장기축적 3분류', c:ORA},
-          {k:'④침적기전 4종', v:'관성충돌(≥5㎛,상기도)·중력침강(1~5㎛,기관지)·확산(<0.5㎛,폐포)·차단(섬유)', c:PNK}
+          {k:'3)반감기(ADME 배설)', v:'C=C₀×0.5ⁿ, n='+n+' → '+pct.toFixed(1)+'% · 즉시배출/단기축적/장기축적 3분류', c:ORA},
+          {k:'4)침적기전 4종', v:'관성충돌(≥5㎛,상기도)·중력침강(1~5㎛,기관지)·확산(<0.5㎛,폐포)·차단(섬유)', c:PNK}
         ];
         note='복원 순서 3~4단계: 몸에 들어온 독이 "얼마나 남는가"(반감기)와 "어디에 쌓이는가"(입경별 침적)를 잇습니다.';
-      } else {
+      } else if(s.page===2){
         calc=[
-          {k:'⑤폐질환·발암 잠복기', v:'중피종≥30년·폐암≥10년·조혈기계암≥1년 · 판정 5단계(확진→노출→잠복기→노출량→관련성)', c:RED},
-          {k:'⑥GHS 4요소', v:'그림문자·신호어(위험/경고)·H문구·P문구', c:AMB}
+          {k:'5)폐질환·발암 잠복기', v:'중피종 30년·폐암 최소 10년·조혈기계암 최소 1년 · 판정 5단계(확진→노출→잠복기→노출량→관련성)', c:RED},
+          {k:'6)GHS 핵심 4요소', v:'그림문자·신호어(위험/경고)·H문구·P문구 (+국내 표지의 제품명·공급자 정보)', c:AMB}
         ];
         note='복원 순서 5~6단계: 그 결과가 "어떤 병"으로 나타나는가(폐질환·발암)와, "미리 알리는 장치"(GHS)로 마무리합니다.';
+      } else {
+        var twa=(80*3+30*3+0*2)/8;   // 22.6 예시와 같은 값: 80ppm×3h + 30ppm×3h + 0ppm×2h
+        calc=[
+          {k:'0장 시험 전략 → 답안 틀', v:'두문→본문→결론으로 쓰고, 서브노트로 백지 복원을 연습', c:BLU},
+          {k:'1장 노출기준 → 22.6 판정', v:'TWA=Σ(Ci·Ti)/8 = (80×3+30×3+0×2)/8 = '+twa.toFixed(2)+'ppm — STEL·C는 따로 판정', c:GRN},
+          {k:'7장 독성학 개론 → 23장 심화', v:'용량-반응·ADME·BEI·발암성의 뼈대를 논술 답안 형식으로', c:ORA},
+          {k:'22장 측정(외부노출) ↔ 23.2(내부용량)', v:'같은 노출을 공기와 몸 양쪽에서 확인', c:PNK}
+        ];
+        note='마무리: 어떻게 재고(22장) 기준과 견주고(1장) 몸에서 확인하고(23.2) 답안으로 쓰는가(0장)를 한 문제 안에서 말할 수 있으면 이 트랙을 쓸 준비가 된 것입니다.';
       }
       window.HygDoc(E,{
-        title:'산업독성학 한 장 복원 — 23장 전체 골격', sub:PAGES[s.page]+'  ('+(s.page+1)+'/3)',
+        title:'산업독성학 한 장 복원 — 23장 전체 골격', sub:PAGES[s.page]+'  ('+(s.page+1)+'/4)',
         boxes:[
-          {x:0.02,y:0.27,w:0.30,h:0.14,c:hl(0,GRN),t:'①용량반응·역치'},
-          {x:0.35,y:0.27,w:0.30,h:0.14,c:hl(1,BLU),t:'②BEI·생물학적모니터링'},
-          {x:0.68,y:0.27,w:0.30,h:0.14,c:hl(2,PUR),t:'③반감기'},
-          {x:0.02,y:0.45,w:0.30,h:0.14,c:hl(3,PNK),t:'④침적기전'},
-          {x:0.35,y:0.45,w:0.30,h:0.14,c:hl(4,RED),t:'⑤폐질환·발암'},
-          {x:0.68,y:0.45,w:0.30,h:0.14,c:hl(5,AMB),t:'⑥GHS'}
+          {x:0.02,y:0.27,w:0.30,h:0.14,c:hl(0,GRN),t:'1)용량반응·역치'},
+          {x:0.35,y:0.27,w:0.30,h:0.14,c:hl(1,BLU),t:'2)BEI·생물학적모니터링'},
+          {x:0.68,y:0.27,w:0.30,h:0.14,c:hl(2,PUR),t:'3)반감기'},
+          {x:0.02,y:0.45,w:0.30,h:0.14,c:hl(3,PNK),t:'4)침적기전'},
+          {x:0.35,y:0.45,w:0.30,h:0.14,c:hl(4,RED),t:'5)폐질환·발암'},
+          {x:0.68,y:0.45,w:0.30,h:0.14,c:hl(5,AMB),t:'6)GHS'}
         ],
         arrows:[
           {x1:0.325,y1:0.34,x2:0.348,y2:0.34},
@@ -409,7 +425,7 @@
         ],
         calc:calc, note:note
       });
-      E.tapHint(0,0,'화면 탭 = 다음 쌍(복원 요령은 아래 "더 알아보기")',true);
+      E.tapHint(0,0,'화면 탭 = 다음 쌍·마무리(복원 요령은 아래 "더 알아보기")',true);
     }
   }
 
