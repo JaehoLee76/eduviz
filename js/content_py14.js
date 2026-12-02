@@ -1,14 +1,14 @@
 /* 파이썬 제14장 — PyTorch 신경망(MNIST 손글씨 분류): nn.Module · 데이터 로드 · 학습 루프 · 평가 · 전체 코드
    동작(behavior)만. 텍스트=content/py14.json. 엔진 js/engine.js 공유. 색: Python=골드(#ffd343).
-   골든룰: 화면의 구조·순전파·손실곡선·정확도는 전부 draw()에서 축소판 신경망을 실제 경사하강시켜 계산
-   (베껴 박지 않음). PyTorch는 브라우저에서 못 도므로 "코드는 Colab/GPU에서, 화면은 같은 원리의 축소판 실측".
-   왼쪽=복사하면 Colab에서 그대로 도는 진짜 PyTorch 코드, 오른쪽=그 원리를 작은 신경망으로 시각화. */
+   PyTorch 는 브라우저에서 돌지 않으므로 14.3~14.5 의 손실·정확도·시험 이미지·로짓은 python3 로 실제 실행한 값(상수 MN)이다.
+   실행 조건: torch 2.11, torchvision MNIST, 14.5 의 코드 그대로(seed 0, 5에폭, lr 0.1, 배치 64), 50배치마다 손실(최근 50배치 평균)과 시험 정확도를 기록.
+   MN.S = 시험 이미지 12장(앞 8장 + 오답 4장)의 28×28 픽셀(밝기 0~9)과 최종 모델의 로짓. 화면의 확률은 이 로짓의 softmax. */
 (function(){
   var PYL='#ffd343', PYB='#6cb6e8', GLD='#ffd27a', GRN='#7ee0b0', BLU='#7ab8ff', PNK='#f4a0c0', DIM='#9b99a3', RED='#f0888a';
 
   // ───────── 등폭 코드 패널 렌더러: lines=[{t:'코드', hl:'tok', dim:true}|문자열]. hl 토큰만 노랑 강조 ─────────
   function codePanel(E, x, y, w, lines, title, actLine){
-    var ctx=E.ctx, lh=20, pad=14, top=y, n=lines.length, ht=n*lh+pad*2+(title?26:0);
+    var ctx=E.ctx, pad=14, top=y, n=lines.length, lh=Math.max(14,Math.min(20,Math.floor((E.H*0.95-y-pad*2-(title?26:0))/n))), ht=n*lh+pad*2+(title?26:0);
     ctx.fillStyle='rgba(255,255,255,0.035)'; ctx.strokeStyle='rgba(255,211,67,0.30)'; ctx.lineWidth=1;
     roundRect(ctx,x,top,w,ht,10); ctx.fill(); ctx.stroke();
     var cy=top+pad+(title?26:0);
@@ -33,120 +33,34 @@
   }
   function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 
-  function relu(z){ return z>0?z:0; }
-  // 안정적 소프트맥스
-  function softmax(z){ var m=Math.max.apply(null,z), s=0, o=[]; for(var i=0;i<z.length;i++){ o[i]=Math.exp(z[i]-m); s+=o[i]; } for(i=0;i<z.length;i++) o[i]/=s; return o; }
+  var MN={params:101770, acc:0.9668, nTest:10000,
+    b:[0, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1050, 1100, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1900, 1950, 2000, 2050, 2100, 2150, 2200, 2250, 2300, 2350, 2400, 2450, 2500, 2550, 2600, 2650, 2700, 2750, 2800, 2850, 2900, 2950, 3000, 3050, 3100, 3150, 3200, 3250, 3300, 3350, 3400, 3450, 3500, 3550, 3600, 3650, 3700, 3750, 3800, 3850, 3900, 3950, 4000, 4050, 4100, 4150, 4200, 4250, 4300, 4350, 4400, 4450, 4500, 4550, 4600, 4650, 4690],
+    loss:[2.3023, 1.6624, 0.7665, 0.5258, 0.4663, 0.3964, 0.4148, 0.3929, 0.3394, 0.3544, 0.3226, 0.3309, 0.3084, 0.2929, 0.311, 0.2967, 0.2763, 0.2903, 0.2743, 0.2587, 0.2545, 0.2519, 0.2429, 0.2648, 0.2271, 0.2532, 0.2336, 0.231, 0.242, 0.2054, 0.2246, 0.1912, 0.2287, 0.2145, 0.2118, 0.2002, 0.1975, 0.2077, 0.1825, 0.1904, 0.1828, 0.1539, 0.175, 0.1926, 0.1935, 0.172, 0.1684, 0.1754, 0.1745, 0.169, 0.1597, 0.162, 0.1541, 0.1481, 0.1762, 0.1467, 0.1562, 0.1462, 0.1307, 0.1478, 0.1309, 0.1532, 0.1375, 0.122, 0.1451, 0.1375, 0.1358, 0.139, 0.1335, 0.1419, 0.143, 0.1283, 0.1318, 0.1282, 0.1211, 0.1291, 0.1219, 0.1104, 0.1223, 0.1325, 0.1006, 0.1176, 0.1108, 0.1192, 0.109, 0.1168, 0.1096, 0.1122, 0.1089, 0.12, 0.1202, 0.1094, 0.0941, 0.1122, 0.0991],
+    acc:[0.1043, 0.7826, 0.8618, 0.872, 0.8918, 0.893, 0.8971, 0.9064, 0.908, 0.9065, 0.9076, 0.9091, 0.9153, 0.9188, 0.9233, 0.9195, 0.9237, 0.9249, 0.9268, 0.9284, 0.9278, 0.9289, 0.9315, 0.9316, 0.9284, 0.9356, 0.9382, 0.9376, 0.9353, 0.9357, 0.9374, 0.9427, 0.9414, 0.9417, 0.945, 0.9436, 0.9464, 0.9468, 0.9446, 0.948, 0.9482, 0.9454, 0.9501, 0.9504, 0.9516, 0.9502, 0.9502, 0.9524, 0.9539, 0.9535, 0.9525, 0.9553, 0.9533, 0.9538, 0.9555, 0.9567, 0.9572, 0.9558, 0.9578, 0.9583, 0.9603, 0.9595, 0.9599, 0.961, 0.9566, 0.9607, 0.9602, 0.9591, 0.9609, 0.9619, 0.9616, 0.9629, 0.9622, 0.9631, 0.9638, 0.9643, 0.9641, 0.9636, 0.9644, 0.9636, 0.9646, 0.9641, 0.9631, 0.964, 0.9645, 0.9655, 0.966, 0.966, 0.9672, 0.9635, 0.9683, 0.969, 0.9677, 0.9666, 0.9668],
+    S:[
+      {i:0,y:7,pred:7,logits:[1.186, -5.575, 3.918, 5.158, -6.813, -0.93, -8.954, 11.206, -0.116, 1.371],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000376521000000000000000000000089999977777777620000000000002434689899998995000000000000000001202222189400000000000000000000000039710000000000000000000000018930000000000000000000000005982000000000000000000000002992000000000000000000000000597000000000000000000000000079200000000000000000000000049600000000000000000000000039820000000000000000000000018960000000000000000000000007981000000000000000000000001993000000000000000000000001894000000000000000000000000599200000000000000000000000299920000000000000000000000049981000000000000000000000004971000000000000000000000000000000000000000000'},
+      {i:1,y:2,pred:2,logits:[2.901, 0.877, 11.358, 6.151, -10.598, 2.703, 2.002, -7.932, 2.236, -9.386],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000446995300000000000000000000699999981000000000000000000699985699400000000000000000299710007950000000000000000039710004992000000000000000000110000799200000000000000000000000499700000000000000000000000399820000000000000000000000059950000000000000000000000069960000000000000000000000018981000000000000000000000007995000000000000000000000003997000000000000000000000001799500000000000000000000000599600000000000000000000000099910000000000000000000000009992111100011155550000000000999999996569999999400000000069999999999999964420000000000444469995441000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'},
+      {i:2,y:1,pred:1,logits:[-4.96, 7.18, 0.623, 0.288, -0.899, -0.724, -0.832, 1.527, 0.045, -2.434],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000019400000000000000000000000003930000000000000000000000000590000000000000000000000000295000000000000000000000000039200000000000000000000000007800000000000000000000000001980000000000000000000000000397000000000000000000000000059300000000000000000000000028700000000000000000000000004960000000000000000000000000693000000000000000000000000188000000000000000000000000049600000000000000000000000005950000000000000000000000000892000000000000000000000000299200000000000000000000000059700000000000000000000000008940000000000000000000000000760000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'},
+      {i:8,y:5,pred:6,logits:[0.326, -4.659, 1.312, -3.967, 1.57, 4.146, 5.955, -7.305, 0.883, 1.471],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001222153200000000000000000035899989990000000000000001599999999999000000000000000299999998666600000000000153028886421000000000000000079300101000000000000000000069500000000000000000000000059810000000000000000000000039810000000000000000000000005960000000000000000000000000899420000000000000000000000099999534311310000000000000005999999999998600000000000000028899999999994000000000000000002379999999600000000000000000004995269960000000000000000000299979995000000000000000000006999996000000000000000000000168985000000000000000000000000351000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'},
+      {i:3,y:0,pred:0,logits:[10.85, -6.775, 1.616, -0.334, -4.23, -0.581, 1.201, 0.604, -2.777, 0.464],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000059710000000000000000000000019994000000000000000000000017999400000000000000000000047999964200000000000000000009999999982000000000000000006999998899900000000000000002899995325994000000000000001899985000189940000000000000199971000004999100000000000019971000000179910000000000001990000000017996000000000000599000000004999100000000000089900000012899810000000000008990000005999820000000000000899000006899960000000000000089933899999990000000000000004999999999995000000000000000189999999871000000000000000002599999940000000000000000000003696331000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'},
+      {i:4,y:4,pred:4,logits:[-0.084, -5.485, -0.029, -4.761, 7.885, -2.304, 0.591, 0.94, -1.382, 3.787],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002800000002100000000000000000480000000560000000000000000078000000037000000000000000029500000004910000000000000028800000000791000000000000006920000000199100000000000003970000000059700000000000000694000000018920000000000000189000000005970000000000000019600000000696000000000000000771000000199400000000000000069733335679940000000000000001699999889990000000000000000002333300699000000000000000000000000049920000000000000000000000005990000000000000000000000000499000000000000000000000000059900000000000000000000000008840000000000000000000000000620000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'},
+      {i:115,y:4,pred:9,logits:[-3.644, -1.291, -0.344, -2.726, 4.85, -2.158, 1.433, -0.866, 0.381, 4.978],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000493000000000000000000000000499200000000000000000000000299300000000000000000000000189400000000000000000000000189400000000000000000000000069500000000000000000000000049600006400000000000000000018710001970000000000000000005940000697000000000000000001960000199400000000000000000496000049910000000000000000019962019950000000000000000000499869991000000000000000000003899997000000000000000000000000299100000000000000000000000029800000000000000000000000006950000000000000000000000002995000000000000000000000000299200000000000000000000000019700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'},
+      {i:5,y:1,pred:1,logits:[-5.597, 9.288, 0.016, 0.702, -0.653, -2.675, -3.145, 3.528, -0.044, -1.535],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003940000000000000000000000001899000000000000000000000000399600000000000000000000000079930000000000000000000000029990000000000000000000000005996000000000000000000000000799200000000000000000000000299800000000000000000000000049950000000000000000000000006981000000000000000000000002998000000000000000000000000399500000000000000000000000069820000000000000000000000019970000000000000000000000003995000000000000000000000000498100000000000000000000000069700000000000000000000000007970000000000000000000000000696000000000000000000000000016400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'},
+      {i:6,y:4,pred:4,logits:[-5.404, -3.773, -3.394, -1.091, 8.638, -0.062, -2.597, 1.188, 3.843, 2.59],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000017510000000013000000000000018960000000018910000000000017950000000005940000000000002991000000002960000000000001593000000002893000000000000697000000000496000000000000069600000000589000000000000006997622225799600000000000000289999999999810000000000000001259855529960000000000000000000000001971000000000000000000000000692000000000000000000000000399200000000000000000000000069600000000000000000000000008920000000000000000000000004980000000000000000000000000796001000000000000000000000079537600000000000000000000007999510000000000000000000000275100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'},
+      {i:247,y:4,pred:2,logits:[-1.885, -2.461, 4.807, 1.855, 1.412, 0.499, 4.787, -1.586, -2.08, -5.498],img:'0000000000000000000000000000000000000000000000000000000000000000000000006500000000000000000000000001991000000000000000000000000198000000000000000000000000019500000000000000000000000005910000000000000000000000001880000000000000000000000000394000000000000000000000000188100000000000000000000000039600000000000000000000000007920671000000000000000000004970299200000000000000000002893189810000000000000000003899039981000000000000000017999999999982000000000000015999447999998400000000000005999400899752000000000000001999600399600000000000000000699810049600000000000000000189920005930000000000000000018920000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'},
+      {i:7,y:9,pred:9,logits:[-7.044, -0.812, 0.777, 2.167, 1.887, -0.731, -5.988, 1.48, -0.855, 7.77],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005700000000000000000000000038991000000000000000000000018999610000000000000000000005999998400000000000000000001997799981000000000000000000397003899710000000000000000039300069970000000000000000006950008995000000000000000000397136989810000000000000000018999971895000000000000000000289950059810000000000000000002650000696000000000000000000000000039810000000000000000000000000694000000000000000000000000029910000000000000000000000000496000000000000000000000000018920000000000000000000000000196000000000000000000000000007910000000000000000000000000083000000000000000000000000000000000000000000000000000000000000'},
+      {i:259,y:6,pred:0,logits:[7.178, -4.108, -2.942, -1.617, -1.255, 2.065, 5.266, -0.714, -0.76, -5.314],img:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000028920000000000000000000000069981000000000000000000000008981000000000000000000000005981000000000000000000000000892000000000000000000000000396000133100000000000000000049403789988731000000000000008913999999999710000000000003995897322225895000000000000499998100000029930000000000049998200000001895000000000004998500000000029800000000000499200000000001980000000000049910000000000298000000000004991000000000069600000000000299410000000029910000000000006998400000018960000000000000269996555369842000000000000000269999999840000000000000000000169998410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'}
+    ]};
 
-  // ──────────────────────────────────────────────────────────────────────────
-  //  축소판 "MNIST" — 10×10 픽셀 격자로 그린 3종 숫자(0,1,7)의 대표 패턴.
-  //  진짜 28×28 6만장 대신, 결정적으로 만든 작은 데이터셋을 브라우저에서 실제 학습시킨다.
-  //  입력 100차원 → 은닉 16(ReLU) → 출력 3(softmax). 교차엔트로피 + 경사하강(전부 실계산).
-  // ──────────────────────────────────────────────────────────────────────────
-  var GW=10, GH=10, NIN=GW*GH, NH=16, NOUT=3;
-
-  // 3개의 기준 글리프(10×10). 1=칠해짐. 손글씨처럼 보이는 단순 패턴.
-  var GLYPH = {
-    0:[ "..######..","..#....#..",".#......#.",".#......#.",".#......#.",
-        ".#......#.",".#......#.",".#......#.","..#....#..","..######.." ],
-    1:[ "....##....","...###....","..#.##....","....##....","....##....",
-        "....##....","....##....","....##....","...####...","..######.." ],
-    7:[ ".#######..",".......#..","......#...",".....#....","....#.....",
-        "...##.....","...#......","..#.......","..#.......","..#......." ]
-  };
-  var DIGITS=[0,1,7];
-  function glyphVec(d){ var rows=GLYPH[d], v=[]; for(var r=0;r<GH;r++) for(var c=0;c<GW;c++) v.push(rows[r].charAt(c)==='#'?1:0); return v; }
-
-  // 결정적 의사난수(시드) — Math.random 금지(골든룰). 노이즈 있는 학습/시험 표본 생성용.
-  function rng(seed){ var s=seed>>>0; return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
-
-  // 한 표본 = 기준 글리프 + 약간의 픽셀 노이즈(손글씨 변형 흉내). 결정적.
-  function sample(d, seed){ var base=glyphVec(d), R=rng(seed), v=[];
-    for(var i=0;i<NIN;i++){ var p=base[i]; if(R()<0.06) p=1-p; v.push(p); } return v; }
-
-  // 결정적 초기 가중치(작은 값). 시드 기반.
-  function initNet(){ var R=rng(20240614);
-    var W1=[], b1=[], W2=[], b2=[];
-    for(var j=0;j<NH;j++){ W1.push([]); for(var i=0;i<NIN;i++) W1[j].push((R()-0.5)*0.30); b1.push(0); }
-    for(var k=0;k<NOUT;k++){ W2.push([]); for(j=0;j<NH;j++) W2[k].push((R()-0.5)*0.30); b2.push(0); }
-    return {W1:W1,b1:b1,W2:W2,b2:b2};
-  }
-  // 순전파 — 입력 x(100) → 은닉 h(16,ReLU) → 로짓 z(3) → 확률 p(3,softmax)
-  function forward(net,x){
-    var h=[], hz=[];
-    for(var j=0;j<NH;j++){ var z=net.b1[j], W=net.W1[j]; for(var i=0;i<NIN;i++) z+=W[i]*x[i]; hz[j]=z; h[j]=relu(z); }
-    var zo=[]; for(var k=0;k<NOUT;k++){ var s=net.b2[k], Wk=net.W2[k]; for(j=0;j<NH;j++) s+=Wk[j]*h[j]; zo[k]=s; }
-    var p=softmax(zo);
-    return {h:h,hz:hz,z:zo,p:p};
-  }
+  function softmax(z){ var m=Math.max.apply(null,z), s=0, o=[], i; for(i=0;i<z.length;i++){ o[i]=Math.exp(z[i]-m); s+=o[i]; } for(i=0;i<z.length;i++) o[i]/=s; return o; }
   function argmax(a){ var m=0; for(var i=1;i<a.length;i++) if(a[i]>a[m]) m=i; return m; }
-
-  // 미니배치 한 번에 대한 역전파 + 경사하강 1스텝(교차엔트로피). 전부 실제 미분식.
-  function trainStep(net, batch, lr){
-    // 그래디언트 누적
-    var gW1=[], gb1=[], gW2=[], gb2=[], j,i,k;
-    for(j=0;j<NH;j++){ gW1.push(new Array(NIN).fill(0)); gb1.push(0); }
-    for(k=0;k<NOUT;k++){ gW2.push(new Array(NH).fill(0)); gb2.push(0); }
-    var loss=0, B=batch.length;
-    for(var s=0;s<B;s++){ var x=batch[s].x, y=batch[s].y;        // y = 정답 클래스 인덱스(0..2)
-      var f=forward(net,x), p=f.p, h=f.h, hz=f.hz;
-      loss += -Math.log(Math.max(p[y],1e-12));
-      // 출력층: dL/dz = p - onehot(y)  (softmax+CE의 깔끔한 식)
-      var dz=[]; for(k=0;k<NOUT;k++) dz[k]=p[k]-(k===y?1:0);
-      // 은닉으로 역전파
-      var dh=new Array(NH).fill(0);
-      for(k=0;k<NOUT;k++){ gb2[k]+=dz[k]; var W2k=net.W2[k];
-        for(j=0;j<NH;j++){ gW2[k][j]+=dz[k]*h[j]; dh[j]+=dz[k]*W2k[j]; } }
-      for(j=0;j<NH;j++){ var dz1=(hz[j]>0?dh[j]:0); gb1[j]+=dz1;
-        var W1j=gW1[j]; for(i=0;i<NIN;i++) W1j[i]+=dz1*x[i]; }
-    }
-    // 평균 그래디언트로 갱신
-    var inv=1/B;
-    for(j=0;j<NH;j++){ net.b1[j]-=lr*gb1[j]*inv; var nW1=net.W1[j], g1=gW1[j]; for(i=0;i<NIN;i++) nW1[i]-=lr*g1[i]*inv; }
-    for(k=0;k<NOUT;k++){ net.b2[k]-=lr*gb2[k]*inv; var nW2=net.W2[k], g2=gW2[k]; for(j=0;j<NH;j++) nW2[j]-=lr*g2[j]*inv; }
-    return loss*inv;
-  }
-
-  // 훈련셋(클래스당 8장)·시험셋(클래스당 6장) — 결정적으로 미리 생성(seed로 재현 가능)
-  function makeSet(perClass, seedBase){ var set=[];
-    for(var c=0;c<DIGITS.length;c++) for(var n=0;n<perClass;n++)
-      set.push({ x:sample(DIGITS[c], seedBase+c*1000+n*7+1), y:c, d:DIGITS[c] });
-    return set;
-  }
-  var TRAIN = makeSet(8, 7000);
-  var TEST  = makeSet(6, 90000);
-
-  // 전체 학습 곡선을 한 번 실제로 돌려 캐시(에폭별 손실·훈련정확도·시험정확도). 결정적이라 매번 동일.
-  function evalAcc(net, set){ var ok=0; for(var i=0;i<set.length;i++){ var f=forward(net,set[i].x); if(argmax(f.p)===set[i].y) ok++; } return ok/set.length; }
-  var CURVE=null;
-  function computeCurve(){ if(CURVE) return CURVE;
-    var net=initNet(), EPOCHS=30, lr=0.5;
-    var loss=[], tr=[], te=[];
-    // 에폭 0 (학습 전)
-    loss.push(meanLoss(net,TRAIN)); tr.push(evalAcc(net,TRAIN)); te.push(evalAcc(net,TEST));
-    for(var e=0;e<EPOCHS;e++){
-      // 한 에폭 = 전체 훈련셋을 미니배치(크기 6)로 훑기
-      for(var b=0;b<TRAIN.length;b+=6) trainStep(net, TRAIN.slice(b,b+6), lr);
-      loss.push(meanLoss(net,TRAIN)); tr.push(evalAcc(net,TRAIN)); te.push(evalAcc(net,TEST));
-    }
-    CURVE={loss:loss,tr:tr,te:te,EPOCHS:EPOCHS, finalNet:net};
-    return CURVE;
-  }
-  function meanLoss(net,set){ var L=0; for(var i=0;i<set.length;i++){ var f=forward(net,set[i].x); L+=-Math.log(Math.max(f.p[set[i].y],1e-12)); } return L/set.length; }
-  // 특정 에폭까지만 학습한 net을 재구성(결정적 리플레이) — 학습 루프 장면의 슬라이더용
-  function netAtEpoch(ep){ var net=initNet(), lr=0.5;
-    for(var e=0;e<ep;e++) for(var b=0;b<TRAIN.length;b+=6) trainStep(net, TRAIN.slice(b,b+6), lr);
-    return net;
-  }
-
-  // 10×10 글리프 미니 렌더
-  function drawGlyph(ctx, x, y, px, vec, on, off){
-    for(var r=0;r<GH;r++) for(var c=0;c<GW;c++){
-      var v=vec[r*GW+c];
-      ctx.fillStyle = v? (on||'#ffe9a8') : (off||'rgba(255,255,255,0.05)');
-      ctx.fillRect(x+c*px, y+r*px, px-0.6, px-0.6);
-    }
-    ctx.strokeStyle='rgba(255,211,67,0.30)'; ctx.lineWidth=1; ctx.strokeRect(x-1,y-1,GW*px+1,GH*px+1);
-  }
+  // 28×28 이미지(문자 0~9 = 밝기) 그리기
+  function drawDigit(ctx, x, y, px, img){
+    for(var r=0;r<28;r++) for(var c=0;c<28;c++){ var v=+img.charAt(r*28+c);
+      ctx.fillStyle = v? 'rgba(255,233,168,'+(0.12+0.88*v/9)+')' : 'rgba(255,255,255,0.05)';
+      ctx.fillRect(x+c*px, y+r*px, px, px); }
+    ctx.strokeStyle='rgba(255,211,67,0.30)'; ctx.lineWidth=1; ctx.strokeRect(x-1,y-1,28*px+1,28*px+1); }
+  var ENV='python 실행 결과 · torch 2.11 · seed 0';
 
   var scenes = [
 
@@ -166,41 +80,39 @@
         {t:'    def forward(self, x):', hl:'forward'},
         {t:'        x = x.view(-1, 784)   # 평탄화', hl:'view'},
         {t:'        x = torch.relu(self.fc1(x))', hl:'relu'},
-        {t:'        return self.fc2(x)    # 로짓 10개', dim:true}
+        {t:'        return self.fc2(x)    # 점수(로짓) 10개', dim:true}
       ];
-      codePanel(E, W*0.04, H*0.12, W*0.46, code, 'model.py');
+      var codeBot=codePanel(E, W*0.03, H*0.10, W*0.48, code, 'model.py', [9,10,11][Math.floor(E.frame/60)%3]);
 
-      // 우측: 구조도 784 → 128 → 10
-      var cx=W*0.74;
-      ctx.fillStyle=PYL; ctx.font='600 15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('한 장의 손글씨가 신경망을 통과하는 길', cx, H*0.14);
-
-      // 28×28 입력 이미지 미니 표현 (대표 '7' 글리프 — 10×10 축소판으로 그림)
-      var imx=W*0.56, imy=H*0.22, px=8;
-      drawGlyph(ctx, imx, imy, px, glyphVec(7), '#ffe9a8');
+      // 우측: 실제 MNIST 시험 이미지 한 장 + 층 구조
+      var cx=W*0.73;
+      ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('한 장의 손글씨가 신경망을 통과하는 길', cx, H*0.13);
+      var px=Math.max(3, Math.min(5, H*0.0085)), imx=W*0.55, imy=H*0.20;
+      drawDigit(ctx, imx, imy, px, MN.S[0].img);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('28×28 픽셀', imx+GW*px/2, imy+GH*px+18);
+      ctx.fillText('28×28 픽셀', imx+14*px, imy+28*px+16);
 
-      // 층 막대 — 노드 수에 비례한 칸
-      var layers=[ {n:'입력 784', c:784, col:PYB, sub:'28×28 펼침'},
-                   {n:'은닉 128', c:128, col:GLD, sub:'Linear+ReLU'},
-                   {n:'출력 10', c:10, col:GRN, sub:'숫자 0~9'} ];
-      var bx=W*0.56, bw=W*0.40, by=H*0.50, bh=46, gap=18;
+      var layers=[ {n:'입력 784', col:PYB, sub:'28×28 펼침(view)'},
+                   {n:'은닉 128', col:GLD, sub:'Linear + ReLU'},
+                   {n:'출력 10', col:GRN, sub:'점수(로짓) 10개'} ];
+      var bx=imx+28*px+22, bw=W*0.97-bx, bh=Math.min(44,H*0.10), gap=Math.min(18,H*0.04), by=imy;
       for(var i=0;i<3;i++){ var y=by+i*(bh+gap), L=layers[i];
         ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.strokeStyle=L.col; ctx.lineWidth=1.6; roundRect(ctx,bx,y,bw,bh,8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle=L.col; ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillText(L.n, bx+14, y+20);
-        ctx.fillStyle='#cfe6d8'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillText(L.sub, bx+14, y+36);
-        if(i<2){ ctx.strokeStyle=DIM; ctx.lineWidth=1.4; var ay=y+bh, my=ay+gap/2-1;
-          ctx.beginPath(); ctx.moveTo(bx+bw/2, ay); ctx.lineTo(bx+bw/2, y+bh+gap); ctx.stroke();
+        ctx.fillStyle=L.col; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText(L.n, bx+12, y+bh*0.45);
+        ctx.fillStyle='#cfe6d8'; ctx.font='11.5px ui-monospace,Menlo,monospace'; ctx.fillText(L.sub, bx+12, y+bh*0.82);
+        if(i<2){ ctx.strokeStyle=DIM; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(bx+bw/2, y+bh); ctx.lineTo(bx+bw/2, y+bh+gap); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(bx+bw/2, y+bh+gap); ctx.lineTo(bx+bw/2-5, y+bh+gap-6); ctx.lineTo(bx+bw/2+5, y+bh+gap-6); ctx.closePath(); ctx.fillStyle=DIM; ctx.fill(); }
       }
-      // 파라미터 수 실측
+      // 파라미터 수 = 층의 가중치·편향 개수(곱셈과 덧셈으로 계산)
       var params = 784*128 + 128 + 128*10 + 10;
-      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('학습할 가중치 = 784·128 + 128·10 + 편향 = '+params.toLocaleString()+'개', W*0.5, H*0.92);
+      var py=codeBot+24;
+      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('학습할 숫자 = 784×128 + 128 + 128×10 + 10 = '+params.toLocaleString()+'개', W*0.04, py);
+      if(py+20<H*0.97) ctx.fillText('sum(p.numel() for p in Net().parameters()) 의 결과와 같습니다.', W*0.04, py+20);
 
       E.tapHint(W/2, H*0.97, 'nn.Module을 상속해 층을 정의하고 forward에 흐름을 적습니다', false);
-      E.big('nn.Module — 신경망을 클래스로 정의', 'PyTorch에서 신경망은 nn.Module을 상속한 클래스 하나입니다. __init__에 어떤 층을 쓸지(여기선 Linear 두 개)를 적어 두고, forward에 입력이 그 층들을 어떤 순서로 통과하는지를 적습니다 — 28×28 손글씨를 784개 숫자로 펼치고, 은닉층(ReLU)을 지나, 마지막에 0~9를 가리키는 10개의 점수를 냅니다. 역전파는 PyTorch가 알아서 해 주니, 우리는 ‘앞으로 가는 길’만 적으면 됩니다.'); }
+      E.big('nn.Module — 신경망을 클래스로 정의', '__init__ 에 쓸 층을, forward 에 입력이 지나는 순서를 적습니다.'); }
   },
 
   // ══════════ 2. 데이터 로드 — datasets.MNIST + DataLoader ══════════
@@ -219,231 +131,194 @@
         {t:'', dim:true},
         {t:'loader = DataLoader(train, batch_size=64,', hl:'DataLoader'},
         {t:'                    shuffle=True)', hl:'shuffle'},
-        {t:'# 6만 장을 64장씩 묶어 한 묶음씩 꺼냄', dim:true}
+        {t:'print(len(train), len(test), len(loader))', hl:'len'},
+        {t:'# 60000 10000 938', dim:true}
       ];
-      codePanel(E, W*0.04, H*0.12, W*0.46, code, 'data.py');
+      var act=[3,4,6,9,11][Math.floor(fr/55)%5];
+      var codeBot=codePanel(E, W*0.03, H*0.08, W*0.48, code, 'data.py', act);
 
-      // 우측: 손글씨 숫자 미니 격자 (대표 글리프 9장)
-      ctx.fillStyle=PYL; ctx.font='600 15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('MNIST — 손으로 쓴 숫자 7만 장', W*0.74, H*0.14);
-      var px=4, gw=GW*px, gh=GH*px, gap=10;
-      var samples=[ {d:0,s:1},{d:1,s:2},{d:7,s:3},{d:0,s:11},{d:1,s:12},{d:7,s:13},{d:0,s:21},{d:1,s:22},{d:7,s:23} ];
-      var ox=W*0.56, oy=H*0.20;
-      // 배치 강조: 흐르는 하이라이트로 64장 묶음 개념 표현
-      var hi=Math.floor((fr*0.03))%9;
-      for(var i=0;i<9;i++){ var col=i%3, row=(i/3|0);
-        var x=ox+col*(gw+gap), y=oy+row*(gh+22);
-        drawGlyph(ctx, x, y, px, sample(samples[i].d, samples[i].s+500), i===hi?'#fff3c4':'#ffe9a8');
-        ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.textAlign='center';
-        ctx.fillText('라벨 '+samples[i].d, x+gw/2, y+gh+13);
-      }
+      ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('MNIST — 손으로 쓴 숫자 7만 장 중 시험 이미지 8장', W*0.75, H*0.11);
+      var px=Math.max(1.6, Math.min(3, H*0.0055)), gw=28*px, gap=Math.max(8,W*0.012), pitch=gw+gap;
+      var ox=W*0.56, oy=H*0.16, hi=Math.floor(fr*0.03)%8;
+      for(var i=0;i<8;i++){ var col=i%4, row=(i/4|0), s=MN.S[[0,1,2,4,5,7,8,10][i]];
+        var x=ox+col*pitch, y=oy+row*(gw+22);
+        drawDigit(ctx, x, y, px, s.img);
+        if(i===hi){ ctx.strokeStyle=GRN; ctx.lineWidth=2; ctx.strokeRect(x-3,y-3,gw+5,gw+5); }
+        ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
+        ctx.fillText('라벨 '+s.y, x+gw/2, y+gw+14); }
 
-      // 배치 개념 박스
-      var bx=W*0.56, by=H*0.66, bw=W*0.40;
-      ctx.fillStyle='rgba(108,182,232,0.10)'; ctx.strokeStyle=PYB; ctx.lineWidth=1.4; roundRect(ctx,bx,by,bw,80,9); ctx.fill(); ctx.stroke();
-      ctx.fillStyle=PYB; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('배치(batch) = 한 번에 처리하는 묶음', bx+14, by+22);
-      ctx.fillStyle='#dfeef0'; ctx.font='12.5px sans-serif';
-      ctx.fillText('6만 장을 한꺼번에? 메모리가 터집니다.', bx+14, by+44);
-      ctx.fillText('64장씩 잘라(미니배치) 한 묶음마다 한 번씩 가중치를 고칩니다.', bx+14, by+62);
+      var bx=W*0.56, by=oy+2*(gw+22)+8, bw=W*0.40, bh=Math.min(82, H*0.94-by);
+      ctx.fillStyle='rgba(108,182,232,0.10)'; ctx.strokeStyle=PYB; ctx.lineWidth=1.4; roundRect(ctx,bx,by,bw,bh,9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=PYB; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('배치(batch) = 한 번에 처리하는 묶음', bx+12, by+20);
+      ctx.fillStyle='#dfeef0'; ctx.font='12px sans-serif';
+      ctx.fillText('6만 장 ÷ 64장 = 937.5 → 938묶음(마지막은 32장)', bx+12, by+40);
+      ctx.fillText('묶음마다 가중치를 한 번 고칩니다.', bx+12, by+58);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('train=True → 학습용 6만 장, train=False → 시험용 1만 장 (서로 안 겹침)', W*0.04, codeBot+24);
 
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('train=True → 학습용 6만 장,  train=False → 시험용 1만 장 (서로 안 겹침)', W*0.5, H*0.93);
-
-      E.tapHint(W/2, H*0.97, 'datasets.MNIST가 자동으로 받고, DataLoader가 배치로 잘라 줍니다', false);
-      E.big('데이터 로드 — MNIST를 배치로 흘려보내기', 'torchvision의 datasets.MNIST는 손글씨 숫자 7만 장(학습 6만·시험 1만)을 한 줄로 내려받아 줍니다. 그런데 6만 장을 한꺼번에 신경망에 넣을 순 없죠 — DataLoader가 이를 64장짜리 ‘배치’로 잘라, 한 묶음씩 꺼내 줍니다. 묶음마다 가중치를 한 번씩 고치면 메모리도 아끼고 학습도 안정됩니다. shuffle=True는 매번 순서를 섞어 모델이 순서를 외우지 못하게 합니다.'); }
+      E.tapHint(W/2, H*0.97, 'datasets.MNIST가 받고, DataLoader가 배치로 잘라 줍니다', false);
+      E.big('데이터 로드 — MNIST를 배치로 흘려보내기', 'datasets.MNIST 가 손글씨 7만 장을 내려받고, DataLoader 가 64장씩 묶어 꺼내 줍니다.'); }
   },
 
-  // ══════════ 3. 학습 루프 — forward→loss→backward→step ══════════
+  // ══════════ 3. 학습 루프 — 실제 5에폭 학습 기록 ══════════
   { id:'py14_03',
-    enter:function(E){ var self=this; this.s={epoch:0};
-      E.controls('<div class="ctrl"><label>학습 에폭(epoch)</label><input type="range" id="ep" min="0" max="30" step="1" value="0"><output id="epo">0</output></div>');
-      E.bind('#ep','input',function(e){ self.s.epoch=+e.target.value; document.getElementById('epo').textContent=e.target.value; E.blip(320+self.s.epoch*8,0.05); });
+    enter:function(E){ var self=this; this.s={k:0};
+      E.controls('<div class="ctrl"><label>학습한 배치 수</label><input type="range" id="bt" min="0" max="'+(MN.b.length-1)+'" step="1" value="0"><output id="bto">0</output></div>');
+      E.bind('#bt','input',function(e){ self.s.k=+e.target.value; document.getElementById('bto').textContent=MN.b[self.s.k]; E.blip(320+self.s.k*4,0.05); });
       E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var curve=computeCurve();
-      var ep=s.epoch;
+    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, k=s.k, n=MN.b.length, bNow=MN.b[k];
       var code=[
+        {t:'# 14.1 Net, 14.2 loader·test, 14.4 평가를 묶은 test_acc() 를 이어서 씁니다', dim:true},
+        {t:'torch.manual_seed(0)', dim:true},
         {t:'model = Net()', hl:'Net'},
         {t:'loss_fn = nn.CrossEntropyLoss()', hl:'CrossEntropyLoss'},
         {t:'opt = torch.optim.SGD(model.parameters(),', hl:'SGD'},
         {t:'                      lr=0.1)', dim:true},
-        {t:'', dim:true},
+        {t:'losses, log = [], []   # 50배치마다 기록', dim:true},
         {t:'for epoch in range(5):', hl:'for'},
         {t:'  for x, y in loader:', hl:'for'},
-        {t:'    pred = model(x)          # ① 순전파', hl:'model(x)'},
-        {t:'    loss = loss_fn(pred, y)   # ② 손실', hl:'loss_fn'},
-        {t:'    loss.backward()          # ③ 역전파', hl:'backward'},
-        {t:'    opt.step()               # ④ 한 걸음', hl:'step'},
-        {t:'    opt.zero_grad()          # ⑤ 초기화', hl:'zero_grad'}
+        {t:'    pred = model(x)          # 1) 순전파', hl:'model(x)'},
+        {t:'    loss = loss_fn(pred, y)  # 2) 손실', hl:'loss_fn'},
+        {t:'    losses.append(loss.item())', dim:true},
+        {t:'    loss.backward()          # 3) 역전파', hl:'backward'},
+        {t:'    opt.step()               # 4) 한 걸음', hl:'step'},
+        {t:'    opt.zero_grad()          # 5) 초기화', hl:'zero_grad'},
+        {t:'    if len(losses) % 50 == 0:', hl:'% 50'},
+        {t:'      log.append((sum(losses[-50:])/50, test_acc()))', hl:'log.append'}
       ];
-      codePanel(E, W*0.04, H*0.11, W*0.46, code, 'train_loop.py');
+      var codeBot=codePanel(E, W*0.03, H*0.07, W*0.48, code, 'train_loop.py', [9,10,12,13,14,16][Math.floor(E.frame/45)%6]);
 
-      // 우측: 손실 감소 곡선 (실측)
-      var ox=W*0.57, oy=H*0.62, pw=W*0.38, pv=H*0.42;
-      var Lmax=Math.max.apply(null,curve.loss)*1.05;
-      function SX(e){ return ox + e/curve.EPOCHS*pw; }
+      var ox=W*0.60, oy=H*0.72, pw=W*0.35, pv=H*0.34;
+      var Lmax=2.4, bMax=MN.b[n-1];
+      function SX(b){ return ox + b/bMax*pw; }
       function SY(L){ return oy - L/Lmax*pv; }
-      // 축
       ctx.strokeStyle='rgba(255,211,67,0.22)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+pw,oy); ctx.moveTo(ox,oy); ctx.lineTo(ox,oy-pv); ctx.stroke();
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.fillText('에폭 →', ox+pw-16, oy+18);
-      ctx.save(); ctx.translate(ox-12, oy-pv/2); ctx.rotate(-Math.PI/2); ctx.fillText('손실', 0,0); ctx.restore();
-      // 전체 곡선(흐림) + 현재까지(진하게)
+      ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.textAlign='center';
+      for(var e=0;e<=5;e++){ ctx.fillText(''+e, ox+e*938/bMax*pw, oy+14); if(e>0){ ctx.strokeStyle='rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.moveTo(ox+e*938/bMax*pw,oy); ctx.lineTo(ox+e*938/bMax*pw,oy-pv); ctx.stroke(); } }
+      ctx.textAlign='right'; ctx.fillText('에폭 →', ox+pw, oy+28);
+      ctx.textAlign='right'; [0,1,2].forEach(function(v){ ctx.fillText(''+v, ox-4, SY(v)+4); });
+      ctx.textAlign='left'; ctx.fillText('손실', ox+4, oy-pv-6);
       ctx.strokeStyle='rgba(255,211,67,0.30)'; ctx.lineWidth=1.6; ctx.beginPath();
-      for(var e=0;e<=curve.EPOCHS;e++){ var p=SY(curve.loss[e]); if(e===0)ctx.moveTo(SX(e),p); else ctx.lineTo(SX(e),p); } ctx.stroke();
+      for(var i=0;i<n;i++){ var p=SY(MN.loss[i]); if(i===0)ctx.moveTo(SX(MN.b[i]),p); else ctx.lineTo(SX(MN.b[i]),p); } ctx.stroke();
       ctx.strokeStyle=PYL; ctx.lineWidth=2.6; ctx.beginPath();
-      for(e=0;e<=ep;e++){ var p2=SY(curve.loss[e]); if(e===0)ctx.moveTo(SX(e),p2); else ctx.lineTo(SX(e),p2); } ctx.stroke();
-      // 현재 점
-      ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(SX(ep),SY(curve.loss[ep]),6,0,7); ctx.fill();
+      for(i=0;i<=k;i++){ var p2=SY(MN.loss[i]); if(i===0)ctx.moveTo(SX(MN.b[i]),p2); else ctx.lineTo(SX(MN.b[i]),p2); } ctx.stroke();
+      ctx.fillStyle=GRN; ctx.beginPath(); ctx.arc(SX(bNow),SY(MN.loss[k]),6,0,7); ctx.fill();
       ctx.strokeStyle='#fff'; ctx.lineWidth=1.2; ctx.stroke();
 
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='right'; ctx.fillText('손실 곡선 (실제 학습)', ox+pw, oy-pv-8);
-
-      // 5단계 라벨
-      var px=W*0.04, py=H*0.74;
-      var steps=[ ['① 순전파', '입력→예측 pred', PYB],
-                  ['② 손실', 'CrossEntropy(pred, 정답)', GLD],
-                  ['③ 역전파', 'backward()로 기울기 계산', PNK],
-                  ['④ 한 걸음', 'step()으로 가중치 갱신', GRN],
-                  ['⑤ 초기화', 'zero_grad()로 기울기 비움', DIM] ];
-      for(var i=0;i<5;i++){ var yy=py+i*18; ctx.fillStyle=steps[i][2]; ctx.font='600 12.5px sans-serif'; ctx.textAlign='left';
-        ctx.fillText(steps[i][0], px, yy); ctx.fillStyle='#cfd6c8'; ctx.font='12px sans-serif'; ctx.fillText('— '+steps[i][1], px+62, yy); }
-
-      // 실측 수치 패널
-      var qx=W*0.57, qy=H*0.16;
-      ctx.fillStyle=GRN; ctx.font='600 15px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('에폭 '+ep+'  ·  손실 = '+curve.loss[ep].toFixed(4), qx, qy);
+      var qx=W*0.60, qy=H*0.12, epNow=Math.min(5, bNow/938);
+      ctx.fillStyle=GRN; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('배치 '+bNow+' / '+bMax+'  (에폭 '+epNow.toFixed(1)+')', qx, qy);
       ctx.fillStyle='#dfeef0'; ctx.font='13px sans-serif';
-      ctx.fillText('훈련 정확도 = '+(curve.tr[ep]*100).toFixed(1)+'%', qx, qy+22);
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif';
-      var drop = curve.loss[0]-curve.loss[ep];
-      ctx.fillText('시작 손실 '+curve.loss[0].toFixed(3)+'  →  현재 '+curve.loss[ep].toFixed(3)+(drop>0?'  ('+drop.toFixed(3)+'↓)':''), qx, qy+42);
+      ctx.fillText('손실 '+MN.loss[k].toFixed(4)+(k===0?'  (첫 배치)':'  (최근 50배치 평균)'), qx, qy+20);
+      ctx.fillText('시험 정확도 '+(MN.acc[k]*100).toFixed(1)+'%', qx, qy+40);
+      ctx.fillStyle=DIM; ctx.font='11.5px sans-serif'; ctx.fillText(ENV, qx, qy+58);
 
-      E.tapHint(W/2, H*0.96, '슬라이더로 에폭을 늘리면 손실이 실제로 줄어듭니다', true);
-      E.big('학습 루프 — 다섯 줄이 전부입니다', '신경망 학습의 심장은 이 다섯 줄의 반복입니다. ①순전파로 예측을 내고, ②CrossEntropyLoss로 ‘얼마나 틀렸나’를 재고, ③loss.backward()가 모든 가중치의 기울기를 한 번에 구하고, ④opt.step()이 그 반대로 한 걸음 내려가고, ⑤zero_grad()로 기울기를 비웁니다(안 비우면 쌓입니다). 이 묶음을 수만 번 돌리면 손실이 뚝뚝 떨어지죠 — 오른쪽 곡선은 같은 원리의 축소판 신경망을 브라우저에서 실제로 경사하강시켜 그린 것입니다.'); }
+      var py=codeBot+22;
+      if(py<H*0.88){ ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
+        ctx.fillText('교차엔트로피 = −log(정답 클래스 확률): 확률 0.9 → '+(-Math.log(0.9)).toFixed(3)+', 0.1 → '+(-Math.log(0.1)).toFixed(3), W*0.04, py);
+        ctx.fillText('찍기(확률 0.1)의 손실 2.303 이 곡선의 출발점입니다.', W*0.04, py+18); }
+
+      E.tapHint(W/2, H*0.96, '슬라이더로 학습한 배치 수를 늘리면 손실이 내려가고 정확도가 오릅니다', true);
+      E.big('학습 루프 — 다섯 줄의 반복', '순전파 → 손실 → 역전파 → 한 걸음 → 초기화를 938배치 × 5에폭 반복한 실제 기록입니다.'); }
   },
 
-  // ══════════ 4. 평가·정확도 — torch.no_grad() + argmax ══════════
+  // ══════════ 4. 평가 — no_grad + argmax, 실제 시험 이미지 ══════════
   { id:'py14_04',
     enter:function(E){ var self=this; this.s={idx:0};
-      E.controls('<div class="ctrl"><label>시험 표본 번호</label><input type="range" id="ix" min="0" max="17" step="1" value="0"><output id="ixo">0</output></div>');
-      E.bind('#ix','input',function(e){ self.s.idx=+e.target.value; document.getElementById('ixo').textContent=e.target.value; E.blip(360,0.05); });
+      E.controls('<div class="ctrl"><label>시험 이미지</label><input type="range" id="ix" min="0" max="'+(MN.S.length-1)+'" step="1" value="0"><output id="ixo">1</output></div>');
+      E.bind('#ix','input',function(e){ self.s.idx=+e.target.value; document.getElementById('ixo').textContent=(+e.target.value+1); E.blip(360,0.05); });
       E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var curve=computeCurve();
-      var net=curve.finalNet;
+    draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, S=MN.S[s.idx];
+      var p=softmax(S.logits), guess=argmax(S.logits), ok=(guess===S.y);
       var code=[
+        {t:'# 14.1~14.3 의 model, 14.2 의 test 를 이어서 씁니다', dim:true},
         {t:'model.eval()', hl:'eval'},
-        {t:'correct = 0', dim:true},
+        {t:'ok = 0', dim:true},
         {t:'with torch.no_grad():     # 기울기 끔', hl:'no_grad'},
-        {t:'  for x, y in test_loader:', hl:'for'},
+        {t:'  for x, y in DataLoader(test, batch_size=1000):', hl:'for'},
         {t:'    pred = model(x)', hl:'model'},
-        {t:'    guess = pred.argmax(1)   # 최댓값', hl:'argmax'},
-        {t:'    correct += (guess == y).sum()', hl:'sum'},
-        {t:'', dim:true},
-        {t:'acc = correct / len(test)', hl:'acc'},
-        {t:'print(f"정확도: {acc:.2%}")', hl:'print'}
+        {t:'    guess = pred.argmax(1)   # 최댓값 칸', hl:'argmax'},
+        {t:'    ok += (guess == y).sum().item()', hl:'sum'},
+        {t:'print(ok / len(test))  # = '+MN.acc.slice(-1)[0], hl:'print'}
       ];
-      codePanel(E, W*0.04, H*0.12, W*0.46, code, 'evaluate.py');
+      var codeBot=codePanel(E, W*0.03, H*0.08, W*0.50, code, 'evaluate.py', [1,5,6,7,8][Math.floor(E.frame/55)%5]);
 
-      // 우측: 한 시험 표본 + 예측 확률 막대
-      var samp = TEST[s.idx % TEST.length];
-      var f = forward(net, samp.x);
-      var guess = argmax(f.p);
-      var correct = (guess===samp.y);
-
-      ctx.fillStyle=PYL; ctx.font='600 15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('한 번도 못 본 시험 숫자를 맞혀 봅니다', W*0.73, H*0.13);
-
-      // 글리프
-      var px=9, imx=W*0.56, imy=H*0.20;
-      drawGlyph(ctx, imx, imy, px, samp.x, '#ffe9a8');
+      var rx=W*0.58;
+      ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('학습에 쓰지 않은 시험 이미지 (시험셋 '+S.i+'번)', rx, H*0.11);
+      var px=Math.max(3, Math.min(6, H*0.0105)), imx=rx, imy=H*0.17;
+      drawDigit(ctx, imx, imy, px, S.img);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('정답 = '+DIGITS[samp.y], imx+GW*px/2, imy+GH*px+18);
+      ctx.fillText('정답 = '+S.y, imx+14*px, imy+28*px+16);
 
-      // 확률 막대 (softmax 실측)
-      var bx=W*0.74, by=H*0.20, bw=W*0.20, bh=20, gap=8;
-      for(var k=0;k<NOUT;k++){ var y=by+k*(bh+gap), prob=f.p[k];
+      var bx=imx+28*px+60, by=imy, bw=W*0.97-bx-44, bh=Math.min(18,H*0.034), gap=Math.min(7,H*0.014);
+      for(var k=0;k<10;k++){ var y=by+k*(bh+gap), isMax=(k===guess);
         ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fillRect(bx,y,bw,bh);
-        var isMax=(k===guess);
-        ctx.fillStyle = isMax? (correct?GRN:RED) : 'rgba(108,182,232,0.7)';
-        ctx.fillRect(bx, y, bw*prob, bh);
-        ctx.fillStyle='#e7ecda'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
-        ctx.fillText('숫자 '+DIGITS[k], bx-58, y+14);
-        ctx.fillStyle=isMax?'#0a0f12':'#cfe6d8'; ctx.textAlign='right'; ctx.fillText((prob*100).toFixed(1)+'%', bx+bw-4, y+14);
-      }
-      // 예측 판정
-      ctx.textAlign='left'; ctx.font='600 16px sans-serif';
-      ctx.fillStyle = correct?GRN:RED;
-      ctx.fillText('argmax → 예측 '+DIGITS[guess]+'  '+(correct?'✓ 정답':'✗ 오답'), W*0.56, H*0.62);
+        ctx.fillStyle = isMax? (ok?GRN:RED) : 'rgba(108,182,232,0.7)'; ctx.fillRect(bx, y, bw*p[k], bh);
+        ctx.fillStyle='#e7ecda'; ctx.font='12px ui-monospace,Menlo,monospace'; ctx.textAlign='right'; ctx.fillText('숫자 '+k, bx-6, y+bh*0.78);
+        ctx.fillStyle='#cfe6d8'; ctx.textAlign='left'; ctx.fillText((p[k]*100).toFixed(1)+'%', bx+bw+4, y+bh*0.78); }
+      var vy=by+10*(bh+gap)+6;
+      ctx.textAlign='left'; ctx.font='600 14px sans-serif'; ctx.fillStyle=ok?GRN:RED;
+      ctx.fillText('argmax → 예측 '+guess+'  '+(ok?'정답':'오답 (정답은 '+S.y+')'), rx, Math.min(vy+10, H*0.93));
 
-      // 전체 시험 정확도 (실측)
-      var acc=curve.te[curve.EPOCHS];
-      ctx.fillStyle=PYL; ctx.font='600 18px sans-serif'; ctx.textAlign='left';
-      ctx.fillText('시험셋 전체 정확도 = '+(acc*100).toFixed(1)+'%', W*0.06, H*0.78);
-      ctx.fillStyle=DIM; ctx.font='12.5px sans-serif';
-      ctx.fillText('('+TEST.length+'개 시험 표본 중 '+Math.round(acc*TEST.length)+'개를 맞힘 — 학습에 안 쓴 데이터)', W*0.06, H*0.78+22);
-      ctx.fillStyle='#cfd6c8'; ctx.font='12px sans-serif';
-      ctx.fillText('no_grad()로 기울기 계산을 꺼 더 빠르고 가볍게 평가합니다.', W*0.06, H*0.78+44);
+      var py=codeBot+24;
+      ctx.fillStyle=PYL; ctx.font='600 14px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('시험셋 전체 정확도 = '+(MN.acc[MN.acc.length-1]*100).toFixed(2)+'%', W*0.04, py);
+      ctx.fillStyle=DIM; ctx.font='12px sans-serif';
+      ctx.fillText('1만 장 중 '+Math.round(MN.acc[MN.acc.length-1]*MN.nTest)+'장을 맞히고 '+(MN.nTest-Math.round(MN.acc[MN.acc.length-1]*MN.nTest))+'장을 틀림 ('+ENV+')', W*0.04, py+20);
 
-      E.tapHint(W/2, H*0.96, '슬라이더로 시험 숫자를 넘기며 예측을 확인하세요', true);
-      E.big('평가 — 본 적 없는 숫자로 정직하게 채점', '학습이 끝나면 한 번도 못 본 시험 데이터로 실력을 잽니다. 신경망은 각 숫자에 점수(로짓)를 매기고, softmax로 확률로 바꾼 뒤 argmax로 가장 높은 것을 답으로 고릅니다. (guess == y)가 맞은 개수를 세어 정확도를 냅니다. torch.no_grad()는 평가 중엔 기울기가 필요 없으니 그 계산을 꺼 메모리·속도를 아끼는 장치죠 — 진짜 MNIST에선 이렇게 보통 97~98%가 나옵니다.'); }
+      E.tapHint(W/2, H*0.96, '슬라이더로 시험 이미지를 넘기며 예측과 확률을 확인하세요(오답 4장 포함)', true);
+      E.big('평가 — 본 적 없는 숫자로 정직하게 채점', 'model.eval() 과 no_grad() 로 평가 모드를 켜고, 가장 높은 점수의 칸(argmax)을 답으로 고릅니다.'); }
   },
 
-  // ══════════ 5. 전체 코드 — 20줄로 손글씨를 알아보는 신경망 ══════════
+  // ══════════ 5. 전체 코드 ══════════
   { id:'py14_05',
     enter:function(E){ this.s={}; E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H;
-      var curve=computeCurve();
       var code=[
         {t:'import torch, torch.nn as nn', hl:'torch'},
         {t:'from torchvision import datasets, transforms', dim:true},
         {t:'from torch.utils.data import DataLoader', dim:true},
-        {t:'', dim:true},
+        {t:'torch.manual_seed(0)', dim:true},
         {t:'tf = transforms.ToTensor()', dim:true},
-        {t:'tr = datasets.MNIST(".",train=True,download=True,transform=tf)', hl:'MNIST'},
+        {t:'tr = datasets.MNIST(".", True, download=True, transform=tf)', hl:'MNIST'},
+        {t:'te = datasets.MNIST(".", False, download=True, transform=tf)', hl:'MNIST'},
         {t:'ld = DataLoader(tr, batch_size=64, shuffle=True)', hl:'DataLoader'},
-        {t:'', dim:true},
-        {t:'model = nn.Sequential(nn.Flatten(),', hl:'Sequential'},
-        {t:'          nn.Linear(784,128), nn.ReLU(),', hl:'Linear'},
-        {t:'          nn.Linear(128,10))', hl:'Linear'},
+        {t:'model = nn.Sequential(nn.Flatten(), nn.Linear(784,128),', hl:'Sequential'},
+        {t:'                      nn.ReLU(), nn.Linear(128,10))', hl:'Linear'},
         {t:'opt = torch.optim.SGD(model.parameters(), lr=0.1)', hl:'SGD'},
         {t:'loss_fn = nn.CrossEntropyLoss()', hl:'CrossEntropyLoss'},
-        {t:'', dim:true},
         {t:'for epoch in range(5):', hl:'for'},
         {t:'  for x, y in ld:', dim:true},
         {t:'    loss = loss_fn(model(x), y)', hl:'loss_fn'},
-        {t:'    loss.backward(); opt.step(); opt.zero_grad()', hl:'backward'}
+        {t:'    loss.backward(); opt.step(); opt.zero_grad()', hl:'backward'},
+        {t:'model.eval(); ok = 0', hl:'eval'},
+        {t:'with torch.no_grad():', hl:'no_grad'},
+        {t:'  for x, y in DataLoader(te, batch_size=1000):', dim:true},
+        {t:'    ok += (model(x).argmax(1) == y).sum().item()', hl:'argmax'},
+        {t:'print(ok / len(te))', hl:'print'}
       ];
-      codePanel(E, W*0.04, H*0.06, W*0.52, code, 'mnist.py');
+      var act=[5,7,10,14,15,19,20][Math.floor(E.frame/50)%7];
+      var codeBot=codePanel(E, W*0.03, H*0.04, W*0.56, code, 'mnist.py', act);
 
-      // 우측 결과 요약 카드
-      var bx=W*0.60, bw=W*0.36;
-      ctx.fillStyle=PYL; ctx.font='600 16px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('결과 요약', bx+bw/2, H*0.12);
+      var rx=W*0.64, rw=W*0.32, y0=H*0.13;
+      function card(y,h,col,t,big,sub){ ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.strokeStyle=col; ctx.lineWidth=1.5; roundRect(ctx,rx,y,rw,h,9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=col; ctx.font='600 12px sans-serif'; ctx.textAlign='left'; ctx.fillText(t, rx+12, y+h*0.30);
+        ctx.fillStyle='#fff7df'; ctx.font='700 '+Math.round(Math.min(24,h*0.36))+'px sans-serif'; ctx.fillText(big, rx+12, y+h*0.68);
+        if(sub){ ctx.fillStyle=DIM; ctx.font='11px sans-serif'; ctx.fillText(sub, rx+12, y+h*0.92); } }
+      var ch=Math.min(70, H*0.15);
+      card(y0, ch, PYB, '학습할 숫자', MN.params.toLocaleString()+'개', '784·128+128+128·10+10');
+      card(y0+ch+12, ch, GLD, '학습한 배치', '938 × 5 = 4,690', '배치 64장 · 5에폭 · lr 0.1');
+      card(y0+2*(ch+12), ch, GRN, '시험셋 정확도', (MN.acc[MN.acc.length-1]*100).toFixed(2)+'%', ENV);
 
-      var rows=[
-        {k:'데이터', v:'MNIST 손글씨 7만 장', c:PYB},
-        {k:'구조', v:'784 → 128(ReLU) → 10', c:GLD},
-        {k:'손실', v:'CrossEntropyLoss', c:PNK},
-        {k:'최적화', v:'SGD 경사하강', c:BLU},
-        {k:'코드 길이', v:'약 18줄', c:GRN},
-        {k:'정확도', v:'~97% (실제 MNIST)', c:GRN}
-      ];
-      var ry=H*0.18, rh=42, gap=10;
-      for(var i=0;i<rows.length;i++){ var y=ry+i*(rh+gap), R=rows[i];
-        ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.strokeStyle=R.c; ctx.lineWidth=1.4; roundRect(ctx,bx,y,bw,rh,8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle=R.c; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText(R.k, bx+14, y+18);
-        ctx.fillStyle='#e7ecda'; ctx.font='13px ui-monospace,Menlo,monospace'; ctx.fillText(R.v, bx+14, y+34);
-      }
+      var py=Math.max(codeBot+22, y0+3*(ch+12)+4);
+      if(py<H*0.94){ ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='left';
+        ctx.fillText('사람이 규칙을 한 줄도 안 적었는데 6만 장을 보고 규칙을 스스로 만들었습니다.', rx-W*0.02, Math.min(py, H*0.96)); }
 
-      // 축소판 실측 한 줄 — 정직 고지
-      var acc=curve.te[curve.EPOCHS];
-      ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('(이 사이트의 축소판 신경망 시험 정확도: '+(acc*100).toFixed(0)+'% — 같은 원리, 작은 데이터)', W*0.5, H*0.95);
-
-      E.tapHint(W/2, H*0.985, '왼쪽 18줄이 손글씨를 배우는 신경망 전부입니다', false);
-      E.big('완성 — 20줄로 손글씨를 알아보는 신경망', '여기까지가 전부입니다. 데이터를 받고, 층을 쌓고, 손실과 옵티마이저를 고르고, 다섯 줄짜리 학습 루프를 돌리면 — 사람이 한 자도 규칙을 적지 않았는데 컴퓨터가 스스로 손글씨를 97% 넘게 알아봅니다. PyTorch는 우리가 ‘앞으로 가는 길(forward)’만 적으면 역전파·기울기·갱신을 모두 대신해 주죠. 진짜 학습은 Colab의 GPU에서 돌지만, 그 안에서 벌어지는 일은 여러분이 이 장에서 직접 본 그 곱·합·경사하강의 반복, 바로 그것입니다.'); }
+      E.tapHint(W/2, H*0.975, '코드 전체(21줄) — 줄 커서가 실행 순서를 따라갑니다', false);
+      E.big('완성 — 손글씨를 알아보는 신경망', '데이터 → 모델 → 손실·옵티마이저 → 학습 루프 → 평가가 한 파일입니다.'); }
   }
 
   ];
