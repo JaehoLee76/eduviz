@@ -18,9 +18,9 @@
   "ch": "알고리즘 제4장 탐색",
   "sec": "4.2 이분 탐색",
   "title": "이분 탐색 — 절반씩 좁히기",
-  "narr": "선형 탐색의 O(n)이 아쉬웠다면, 데이터가 <b>정렬돼 있을 때</b> 훨씬 빨라집니다. <b>이분 탐색</b>은 범위의 <b>가운데(mid)를 확인</b>해 목표와 비교하고, 목표가 더 크면 왼쪽 절반을, 작으면 오른쪽 절반을 통째로 버립니다 — \"업/다운\" 게임 그대로입니다. 매 단계 후보가 절반으로 줄어 <b>O(log n)</b>이라, 10억 개도 약 30번이면 끝납니다. 다만 어느 절반을 버릴지 확신하려면 <b>반드시 정렬돼 있어야</b> 합니다. 그래서 '한 번 정렬해두고 여러 번 빠르게 찾기'가 핵심 패턴입니다. 화면을 눌러 절반씩 버리는 과정을 보세요.",
+  "narr": "선형 탐색의 O(n)이 아쉬웠다면, 데이터가 <b>정렬돼 있을 때</b> 훨씬 빨라집니다. <b>이분 탐색</b>은 범위의 <b>가운데(mid)를 확인</b>해 목표와 비교하고, 목표가 더 크면 왼쪽 절반을, 작으면 오른쪽 절반을 통째로 버립니다 — \"업/다운\" 게임 그대로입니다. 매 단계 후보가 절반으로 줄어 <b>O(log n)</b>이라, 10억 개도 약 30번이면 끝납니다(코드의 mid 식은 오버플로를 피하는 lo+(hi−lo)/2 입니다). 다만 어느 절반을 버릴지 확신하려면 <b>반드시 정렬돼 있어야</b> 합니다. 그래서 '한 번 정렬해두고 여러 번 빠르게 찾기'가 핵심 패턴입니다. 화면을 눌러 절반씩 버리는 과정을 보세요.",
   "hint": "▶ 눌러 중앙 비교 후 절반 버리기",
-  "more": "<b>이분 탐색(binary search)</b>은 <b>정렬된 배열</b>에서 lo~hi 범위의 <b>중앙 mid</b>를 목표값과 비교합니다 — 같으면 끝, 목표가 크면 lo=mid+1(왼쪽 버림), 작으면 hi=mid−1(오른쪽 버림). 매 단계 후보가 <b>절반</b>으로 줄어 <b>O(log n)</b>(#3)! n=10억도 ~30번이면 끝. 전제: <b>반드시 정렬돼 있어야</b> 함(어느 절반을 버릴지 확신하려면). 그래서 \"한 번 정렬해두고 여러 번 빠르게 찾기\"가 핵심 패턴입니다. 변형: 경계 찾기(lower/upper bound), 정렬된 답 공간에서의 \"매개변수 탐색\". 이 \"절반씩 버리기\"가 다음 장 이진 탐색 트리의 구조 그 자체입니다.",
+  "more": "<b>이분 탐색(binary search)</b>은 <b>정렬된 배열</b>에서 lo~hi 범위의 <b>중앙 mid</b>를 목표값과 비교합니다 — 같으면 끝, 목표가 크면 lo=mid+1(왼쪽 버림), 작으면 hi=mid−1(오른쪽 버림). 매 단계 후보가 <b>절반</b>으로 줄어 <b>O(log n)</b>(#6 'O(log n)의 마법'에서 본 그것)! n=10억도 ~30번이면 끝. 전제: <b>반드시 정렬돼 있어야</b> 함(어느 절반을 버릴지 확신하려면). 그래서 \"한 번 정렬해두고 여러 번 빠르게 찾기\"가 핵심 패턴입니다. 화면 코드의 mid = lo + (hi − lo)/2 는 합 lo+hi 가 자료형 한계를 넘는 사고를 피하는 안전한 식이고(/ 는 소수점을 버리는 정수 나눗셈), 경계 처리의 함정은 심화 학습의 '이분 탐색의 3대 함정'에서 직접 돌려 봅니다. 변형: 경계 찾기(lower/upper bound), 정렬된 답 공간에서의 \"매개변수 탐색\". 심화 학습에는 그 밖에 연속된 값을 다루는 삼분 탐색·뉴턴법, 분수를 좁혀 가는 연분수·Stern-Brocot 트리, 질의 여러 개를 함께 푸는 병렬 이분 탐색이 이어집니다. 이 \"절반씩 버리기\"가 다음 장 이진 탐색 트리의 구조 그 자체입니다.",
   "more_en": "<b>Binary search</b> works on a <b>sorted array</b>: compare the <b>middle mid</b> of the range lo~hi with the target — equal means done; if the target is larger set lo=mid+1 (discard left), if smaller set hi=mid−1 (discard right). Each step halves the candidates, giving <b>O(log n)</b> (#3)! Even a billion items take ~30 steps. Requirement: the data <b>must be sorted</b> (to be sure which half to discard). So \"sort once, search many times fast\" is the key pattern. Variants: finding boundaries (lower/upper bound) and \"parametric search\" over a sorted answer space. This \"halving\" is exactly the structure of the binary search tree next.",
   "problem": {
    "q": "정렬된 1,000,000개에서 이분 탐색의 최대 단계는?",
@@ -31,11 +31,11 @@
  },
  "algo4_03": {
   "ch": "알고리즘 제4장 탐색",
-  "sec": "4.2 이분 탐색",
+  "sec": "4.3 선형 vs 이분",
   "title": "선형 vs 이분 — 압도적 차이",
-  "narr": "선형과 이분, 두 탐색의 차이를 직접 느껴 봅니다. 선형 O(n)은 n에 비례해 곧장 늘지만, 이분 O(log n)은 거의 안 늡니다. 백만 개에서 선형은 최대 백만 번, 이분은 단 20번이라 약 5만 배 차이가 납니다 — 이것이 O(n)과 O(log n)의 실체입니다. 다만 이분 탐색의 전제인 정렬에 O(n log n) 비용이 드니, 판단 기준은 <b>조회 빈도</b>입니다. 한 번만 찾으면 정렬이 아까워 선형이 낫고, 여러 번 반복 조회하면 한 번 정렬해두고 매번 이분 탐색하는 쪽이 압승입니다(정렬 비용을 여러 조회로 분산). n을 키워 격차가 폭발하는 것을 보세요.",
+  "narr": "선형과 이분, 두 탐색의 차이를 직접 느껴 봅니다. 선형 O(n)은 n에 비례해 곧장 늘지만, 이분 O(log n)은 거의 안 늡니다. 백만 개에서 선형은 최대 백만 번, 이분은 최대 20번(⌊log₂n⌋+1)이라 약 5만 배 차이가 납니다 — 이것이 O(n)과 O(log n)의 실체입니다. 다만 이분 탐색의 전제인 정렬에 O(n log n) 비용이 드니, 판단 기준은 <b>조회 빈도</b>입니다. 한 번만 찾으면 정렬이 아까워 선형이 낫고, 여러 번 반복 조회하면 한 번 정렬해두고 매번 이분 탐색하는 쪽이 압승입니다(정렬 비용을 여러 조회로 분산). n을 키워 격차가 폭발하는 것을 보세요.",
   "hint": "n을 키워 격차의 폭발을 보세요",
-  "more": "선형 탐색 <b>O(n)</b>은 n에 비례해 곧장 늘지만, 이분 탐색 <b>O(log n)</b>은 거의 안 늘어납니다. n=백만: 선형 1,000,000 vs 이분 20 → <b>5만 배</b> 차이! 단, 이분 탐색의 전제인 <b>정렬은 O(n log n)</b> 비용이 듭니다. 그래서 판단 기준은 <b>조회 빈도</b> — 한 번만 찾으면 정렬 비용이 아까워 선형이 낫고, <b>여러 번 반복 조회</b>하면 한 번 정렬해두고 매번 이분 탐색이 압승입니다(정렬 비용을 여러 조회로 분산). 자료구조·전처리(정렬)·알고리즘이 어떻게 협력해 속도를 만드는지 보여주는 대표 사례입니다.",
+  "more": "선형 탐색 <b>O(n)</b>은 n에 비례해 곧장 늘지만, 이분 탐색 <b>O(log n)</b>은 거의 안 늘어납니다. n=백만: 선형 최악 1,000,000번 vs 이분 최악 ⌊log₂n⌋+1 = 20번 → <b>5만 배</b> 차이! (최악 확인 횟수는 n 이 2의 거듭제곱일 때 log₂n 보다 1 큰 ⌊log₂n⌋+1 입니다. 예: n=1024 → 11번.) 단, 이분 탐색의 전제인 <b>정렬은 O(n log n)</b> 비용이 듭니다. 그래서 판단 기준은 <b>조회 빈도</b> — 한 번만 찾으면 정렬 비용이 아까워 선형이 낫고, <b>여러 번 반복 조회</b>하면 한 번 정렬해두고 매번 이분 탐색이 압승입니다(정렬 비용을 여러 조회로 분산). 화면의 둘째 슬라이더(찾는 횟수 k)를 올려 보세요. 선형은 k·n, 정렬 후 이분은 (정렬 비용을 n·log₂n 으로 어림한 값) + k·(이분 최악 횟수) 로 계산해, 몇 번부터 정렬이 이득인지 숫자로 보여 줍니다. 자료구조·전처리(정렬)·알고리즘이 어떻게 협력해 속도를 만드는지 보여주는 대표 사례입니다.",
   "more_en": "Linear search <b>O(n)</b> grows directly with n, while binary search <b>O(log n)</b> barely grows. At n=a million: linear 1,000,000 vs binary 20 → a <b>50,000×</b> gap! But binary search's prerequisite, <b>sorting, costs O(n log n)</b>. So the deciding factor is <b>query frequency</b> — for a single lookup, sorting isn't worth it (use linear); for <b>many repeated lookups</b>, sort once and binary-search each time wins big (the sort cost is amortized). It is a prime example of how data structures, preprocessing (sorting), and algorithms cooperate to create speed.",
   "problem": {
    "q": "한 번만 찾는데 데이터가 정렬 안 됨. 정렬 후 이분 탐색이 유리할까?",
@@ -46,26 +46,26 @@
  },
  "algo4_04": {
   "ch": "알고리즘 제4장 탐색",
-  "sec": "4.2 이분 탐색",
+  "sec": "4.4 탐색 전략",
   "title": "탐색 전략 — 상황에 맞게",
-  "narr": "지금까지 선형·이분 탐색과 (자료구조 장의) 해시를 만났습니다. '가장 빠른 탐색'은 하나로 정해지지 않고, <b>데이터 상태</b>(정렬됐나?)와 <b>조회 빈도</b>(자주 찾나?)에 따라 최선이 달라집니다. 정렬 안 되고 가끔 찾으면 선형 O(n), 정렬됐거나 자주 찾으면 이분 O(log n), 정확한 키로 자주 조회하면 해시 O(1)이 답입니다(단 해시는 순서·범위 검색이 안 됩니다). 삽입·삭제가 잦으면서 정렬을 유지해야 하면 다음 장의 이진 탐색 트리가 필요합니다. 결국 좋은 탐색은 좋은 <b>자료구조 선택</b>에서 나옵니다 — 알고리즘은 서로 떠받치는 하나의 체계입니다.",
+  "narr": "지금까지 선형·이분 탐색과 (자료구조 장의) 해시를 만났습니다. '가장 빠른 탐색'은 하나로 정해지지 않고, <b>데이터 상태</b>(정렬됐나?)와 <b>조회 빈도</b>(자주 찾나?)에 따라 최선이 달라집니다. 정렬 안 되고 가끔 찾으면 선형 O(n), 정렬됐거나 자주 찾으면 이분 O(log n), 정확한 키로 자주 조회하면 해시 O(1)(평균)이 답입니다(단 해시는 순서·범위 검색이 안 되고, 충돌이 몰리면 최악 O(n)입니다). 삽입·삭제가 잦으면서 정렬을 유지해야 하면 다음 장의 이진 탐색 트리가 필요합니다. 결국 좋은 탐색은 좋은 <b>자료구조 선택</b>에서 나옵니다 — 알고리즘은 서로 떠받치는 하나의 체계입니다.",
   "hint": "데이터와 빈도가 탐색을 결정",
-  "more": "탐색 전략 고르기: ① <b>정렬 안 됨 + 가끔 찾기</b> → 선형 탐색 O(n)(정렬 비용 회피). ② <b>정렬됨(또는 자주 찾음) + 범위 검색</b> → 이분 탐색 O(log n)(또는 정렬 후). ③ <b>정확한 키로 자주 조회</b> → 해시 테이블 O(1). 단 해시는 순서·범위 검색이 안 됩니다. ④ <b>동적으로 삽입·삭제하며 정렬 유지</b> → 이진 탐색 트리(O(log n)). 핵심 통찰: 좋은 탐색은 좋은 <b>자료구조 선택</b>에서 나옵니다(정렬 → 이분, 해시 → O(1) 조회). 알고리즘은 따로가 아니라 서로 떠받치는 하나의 체계입니다.",
-  "more_en": "Choosing a search strategy: ① <b>unsorted + occasional lookup</b> → linear O(n) (avoid sort cost); ② <b>sorted (or frequent) + range queries</b> → binary search O(log n) (or after sorting); ③ <b>exact-key frequent lookups</b> → hash table O(1), though hashes can't do order or range queries; ④ <b>dynamic inserts/deletes keeping order</b> → a binary search tree (O(log n)). Key insight: good search comes from good <b>data-structure choice</b> (sorting → binary search; hashing → O(1) lookup). Algorithms aren't separate — they form one mutually supporting system.",
+  "more": "탐색 전략 고르기: 1) <b>정렬 안 됨 + 가끔 찾기</b> → 선형 탐색 O(n)(정렬 비용 회피). 2) <b>정렬됨(또는 자주 찾음) + 범위 검색</b> → 이분 탐색 O(log n)(또는 정렬 후). 3) <b>정확한 키로 자주 조회</b> → 해시 테이블 O(1)(평균 — 충돌이 적다는 가정이고 충돌이 몰리면 최악 O(n)입니다. 앞의 해시 테이블 장면의 충돌 이야기 참조). 단 해시는 순서·범위 검색이 안 됩니다. 4) <b>동적으로 삽입·삭제하며 정렬 유지</b> → 이진 탐색 트리(평균 O(log n), 화면 표의 네 번째 줄). 이 줄이 바로 다음 장 이진 탐색 트리(#28)의 출발점입니다. 핵심 통찰: 좋은 탐색은 좋은 <b>자료구조 선택</b>에서 나옵니다(정렬 → 이분, 해시 → O(1) 조회). 알고리즘은 따로가 아니라 서로 떠받치는 하나의 체계입니다.",
+  "more_en": "Choosing a search strategy: 1) <b>unsorted + occasional lookup</b> → linear O(n) (avoid sort cost); 2) <b>sorted (or frequent) + range queries</b> → binary search O(log n) (or after sorting); 3) <b>exact-key frequent lookups</b> → hash table O(1), though hashes can't do order or range queries; 4) <b>dynamic inserts/deletes keeping order</b> → a binary search tree (O(log n)). Key insight: good search comes from good <b>data-structure choice</b> (sorting → binary search; hashing → O(1) lookup). Algorithms aren't separate — they form one mutually supporting system.",
   "problem": {
    "q": "삽입·삭제가 잦으면서도 정렬 순서를 유지하며 빠르게 찾으려면?",
-   "solution": "<b>이진 탐색 트리(BST)</b> — 삽입·삭제·탐색 모두 평균 O(log n) (다음 !).",
+   "solution": "<b>이진 탐색 트리(BST)</b> — 삽입·삭제·탐색 모두 평균 O(log n) (#28 이진 탐색 트리에서 다룹니다).",
    "q_en": "For frequent inserts/deletes while keeping sorted order and fast search?",
-   "sol_en": "A <b>binary search tree (BST)</b> — insert, delete, and search all average O(log n) (next!)."
+   "sol_en": "A <b>binary search tree (BST)</b> — insert, delete, and search all average O(log n) (covered in #28, binary search trees)."
   }
  },
  "algo4_05": {
   "ch": "알고리즘 제4장 탐색",
   "sec": "4.5 문자열 알고리즘",
   "title": "문자열 알고리즘 — 텍스트를 다루는 도구",
-  "narr": "탐색을 배웠으니, 가장 흔한 탐색 대상인 <b>문자열(텍스트)</b> 전용 도구들로 들어갑니다. 텍스트는 길고, 같은 질문(이 패턴이 어디 있나? 이게 회문인가? 서로 다른 부분문자열은 몇 개인가?)을 수없이 던지므로 전용 무기가 필요합니다. 학습 지도는 네 단계입니다 — ① <b>해싱</b>으로 '같은가?'를 O(1)에 답하고, ② <b>패턴 매칭</b>(KMP·Z·아호-코라식)으로 '어디 있나?'를 선형에 풀고, ③ <b>회문</b> 도구로 대칭 구조를 다루고, ④ <b>접미사 색인</b>(접미사 배열·트리·오토마톤)으로 텍스트를 통째로 색인해 무엇이든 빠르게 답합니다. ↓ 심화학습에서 이 순서대로 하나씩 직접 돌려 보세요.",
-  "hint": "문자열 = 해싱 → 매칭 → 회문 → 색인",
-  "more": "이 섹션의 큰 그림: 문자열 알고리즘은 '<b>반복되는 비교를 어떻게 없앨까</b>'라는 한 가지 질문의 변주입니다. 해싱은 비교 자체를 숫자 비교로 줄이고(O(1)), KMP·Z는 이미 일치시킨 정보를 버리지 않아 매칭을 선형으로 만들며, 아호-코라식은 그 아이디어를 여러 패턴으로 확장합니다. 접미사 배열·트리·오토마톤은 텍스트를 한 번 전처리해 두면 이후 어떤 부분문자열 질의도 빠르게 답하는 '만능 색인'입니다. 앞 장의 정렬·이분 탐색·트라이가 여기서 다시 도구로 쓰입니다.",
+  "narr": "탐색을 배웠으니, 가장 흔한 탐색 대상인 <b>문자열(텍스트)</b> 전용 도구들로 들어갑니다. 텍스트는 길고, 같은 질문(이 패턴이 어디 있나? 이게 회문인가? 서로 다른 부분문자열은 몇 개인가?)을 수없이 던지므로 전용 무기가 필요합니다. 학습 지도는 다섯 단계이고 심화학습의 순서와 같습니다 — 1) <b>해싱</b>으로 '같은가?'를 O(1)에 답하고, 2) <b>한 패턴 찾기</b>(KMP·KMP 자동자·Z 함수)로 '어디 있나?'를 선형에 풀고, 3) <b>재활용의 확장</b>(매내처·아호-코라식 — 앞 매칭의 '이미 맞춘 정보 재활용'을 회문과 여러 패턴으로 넓힌 묶음)을 다루고, 4) <b>접미사 색인</b>(접미사 배열·구축법·SA-IS·LCP·접미사 트리·SAM·SAM 응용)으로 텍스트를 통째로 색인해 무엇이든 빠르게 답하고, 5) <b>회문 트리와 Lyndon 분해</b>로 구조를 더 깊이 봅니다. ↓ 심화학습에서 이 순서대로 하나씩 직접 돌려 보세요.",
+  "hint": "문자열 = 해싱 → 한 패턴 → 재활용 확장 → 색인 → 회문 트리·Lyndon",
+  "more": "이 섹션의 큰 그림: 문자열 알고리즘은 '<b>반복되는 비교를 어떻게 없앨까</b>'라는 한 가지 질문의 변주입니다. 해싱은 비교 자체를 숫자 비교로 줄이고(O(1)), KMP·Z는 이미 일치시킨 정보를 버리지 않아 매칭을 선형으로 만들며, 매내처는 같은 재활용 아이디어로 가장 긴 회문을 찾고, 아호-코라식은 매칭 아이디어를 여러 패턴으로 확장합니다. 접미사 배열·트리·오토마톤은 텍스트를 한 번 전처리해 두면 이후 어떤 부분문자열 질의도 빠르게 답하는 '만능 색인'이고, 마지막에 회문 트리와 Lyndon 분해가 구조를 더 깊이 보여 줍니다. 무엇을 먼저 쓰나: 실무와 대회에서는 구현이 단순하고 메모리가 작은 <b>접미사 배열(+LCP)</b>을 먼저 씁니다. 글자를 하나씩 붙이며 실시간으로 갱신해야 하거나 부분문자열의 끝 위치 집합(endpos) 구조가 필요하면 <b>접미사 트리(우코넨)·접미사 오토마톤(SAM)</b>을 고릅니다. 앞 장의 정렬·이분 탐색·트라이가 여기서 다시 도구로 쓰입니다.",
   "more_en": "Big picture: string algorithms are variations on one question — <b>how do we avoid redundant comparisons?</b> Hashing reduces comparison to integer equality (O(1)); KMP/Z never discard already-matched information, making matching linear; Aho-Corasick extends that to many patterns. Suffix arrays/trees/automata preprocess the text once so any later substring query is fast — a universal index. Sorting, binary search, and tries from earlier chapters return here as tools."
  }
 }
