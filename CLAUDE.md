@@ -95,6 +95,7 @@ EduViz = 순수 정적 HTML/CSS/바닐라JS 교육 사이트. 빌드 불필요, 
 2. **tap-step형**: `tap:function(E){ this.s.step=(step+1)%N; }` + draw가 step별 렌더. 연속 morph는 `{tgt,auto}` boundary 모델(D=다음 설명단위, S=자동, draw에서 `s.t<tgt`까지만 진행). 본보기 ch3_01/ch3_02(저울 drawBalance), ch3_03(완전제곱 정사각형).
 3. **드래그형**: `down/move/up`으로 점 끌기(ch1_03 정수 마커).
 4. **개념형**: `concept:true`(좌측 narr/요약 패널, 캔버스 보조). `problem`(JSON)은 학습패널(W)에 연습문제로 표시, 풀이 토글 R키.
+**`E.controls()` 함정(2026-12-02 확인)**: 슬라이더가 있는 `.ctrl` 안에 단추를 같이 넣으면 엔진이 단추를 지운다 → 단추는 별도 `<div>` 에 둔다(phys21_02·phys28_05·phys30_03 본보기).
 **공용 헬퍼**(파일 스코프): `drawBalance(E,L,R)`(저울, ch3), `box(ctx,x,y,w,h,col,label,fs)`(대수타일, ch2·3), `E.Plot`(`.range/.axes/.curve/.dot/.X/.Y`), `E.NL`(수직선), `E.blink()`(깜빡임), `E.tapHint(x,y,text,pulse)`, `E.big(title,sub)`, `E.quiz()`. ※`E.quiz`는 controls 영역을 덮어쓰므로 슬라이더와 공존 불가(둘 중 하나).
 **키**: D=한 설명단위 진행/탭, S=자동, R=풀이 보기/숨기기(toggleSolution), W=학습패널, Q/Z·E/C=스크롤. (math.html, §2 참조)
 **나선형 교차참조**: narr/more에 `#장면번호`(예 "14장 0/0 극한(#84)") 118건. 장면 추가/삭제 시 번호가 어긋나니 보강 후 **번호↔실제 장면 주제 자동 대조**로 stale 검증(이번 감사에서 8건 교정). 검증=preview math 238장면 렌더 스캔(슬라이더·탭 구동) 에러0.
