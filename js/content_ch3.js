@@ -83,7 +83,7 @@
       var SB=['이차방정식은 먼저 좌변에 다항식, 우변에 상수만 남깁니다 — 상수항 −7을 우변으로 옮길 준비',
               '−7을 옮겨 좌변엔 다항식 x²+6x, 우변엔 상수 7만 남았습니다. 이제 좌변을 (x+□)² 정사각형으로 만듭니다',
               '빈 모서리 3 × 3 = 9 를 채웁니다 — 공정하게 양변에 +9 (6x = 3x + 3x 를 두 변에 붙임)',
-              '좌변 = (x+3)², 우변 = 16 → √ → 해. (x+3)²−9 꼴이라 꼭짓점 x = −3 = −6/2 = −b/2 도 함께 드러납니다'];
+              '좌변 = (x+3)², 우변 = 16 → √ → 해. x²+6x−7 = (x+3)²−16 이라 꼭짓점 x = −3 = −6/2 = −b/2 (b = 6)도 드러납니다'];
       E.big(EQ[step], SB[step]); }
   },
 
@@ -96,8 +96,9 @@
       P.curve(function(x){return -3-x*x;}, 'rgba(255,255,255,0.28)', 1.5);   // 꼭짓점 자취
       P.curve(function(x){return x*x+b*x-3;}, '#7ab8ff');
       var h=-b/2, k=-3-b*b/4, sq=Math.sqrt(b*b+12)/2, r1=-b/2-sq, r2=-b/2+sq;
-      var bl=E.blink(); E.ctx.globalAlpha=bl; P.dot(r1,0,'#ffb27a','x='+r1.toFixed(1)); P.dot(r2,0,'#ffb27a','x='+r2.toFixed(1)); E.ctx.globalAlpha=1;
-      P.dot(h,k,'#8fe3b5','꼭짓점 x=−b/2='+h.toFixed(1));
+      var bl=E.blink(); E.ctx.globalAlpha=bl; P.dot(r1,0,'#ffb27a',null); P.dot(r2,0,'#ffb27a',null); E.ctx.globalAlpha=1;
+      E.ctx.fillStyle='#ffb27a'; E.ctx.font='600 14px sans-serif'; E.ctx.textAlign='center'; var ry0=P.Y(0)+34; [r1,r2].forEach(function(rv){ var nearAx=Math.abs(P.X(rv)-P.X(0))<40; E.ctx.textAlign=nearAx?'left':'center'; E.ctx.fillText('x='+rv.toFixed(1), nearAx?P.X(0)+10:P.X(rv), ry0); }); E.ctx.textAlign='center';
+      P.dot(h,k,'#8fe3b5',null); E.ctx.lineJoin='round'; E.ctx.lineWidth=4; E.ctx.strokeStyle='#14131a'; var vNear=Math.abs(P.X(h)-P.X(0))<70; E.ctx.textAlign=vNear?'left':'center'; var vx=vNear?P.X(0)+14:P.X(h); E.ctx.strokeText('꼭짓점 x=−b/2='+h.toFixed(1), vx, P.Y(k)+26); E.ctx.fillStyle='#8fe3b5'; E.ctx.fillText('꼭짓점 x=−b/2='+h.toFixed(1), vx, P.Y(k)+26); E.ctx.textAlign='center';
       var bx2=(b===0?'':(b>0?' + '+(b===1?'':b)+'x':' − '+(b===-1?'':(-b))+'x'));
       E.big('y = x²'+bx2+' − 3', 'b'+(b>=0?'=+'+b:'='+b)+' → 꼭짓점 x = −b/2 = '+h.toFixed(1)+'  (b 키울수록 왼쪽)'); }
   },
@@ -113,6 +114,8 @@
       if(disc>1e-9){ var sq=Math.sqrt(disc); P.dot(1-sq,0,'#ffb27a','x='+(1-sq).toFixed(1)); P.dot(1+sq,0,'#ffb27a','x='+(1+sq).toFixed(1)); nroots='실근 2개'; }
       else if(disc>-1e-9){ P.dot(1,0,'#ffb27a','x=1'); nroots='중근 1개'; }
       else nroots='실근 0개 → 복소수(허근)';
+      var Dv=(-2)*(-2)-4*1*c; E.ctx.fillStyle='#dfeefb'; E.ctx.font='15px sans-serif'; E.ctx.textAlign='center';
+      E.ctx.fillText('판별식 D = b² − 4ac = (−2)² − 4·1·('+c+') = '+Dv+'  →  '+nroots, E.W/2, P.geom().bot+34);
       E.big('x² − 2x + ('+c+') = 0', '판별식 D = '+(4-4*c)+' → '+nroots); }
   },
 
@@ -128,6 +131,11 @@
       if(D>=0){ var sq=Math.sqrt(D)/2; P.dot(1-sq,0,'#ffb27a'); P.dot(1+sq,0,'#ffb27a'); }
       else { var im=Math.sqrt(-D)/2; P.dot(1,im,'#f4a0c0'); P.dot(1,-im,'#f4a0c0'); }
       ctx.globalAlpha=1;
+      // 대입 확인: x = 1 + i·y 를 x² − 2x + c 에 넣으면 실수부 = xr²−xi²−2xr+c, 허수부 = 2·xr·xi − 2·xi
+      var xr=1, xi=(D>=0?0:Math.sqrt(-D)/2), x1=(D>=0?1-Math.sqrt(D)/2:1), re, im;
+      if(D>=0){ re=x1*x1-2*x1+c; im=0; } else { re=xr*xr-xi*xi-2*xr+c; im=2*xr*xi-2*xi; }
+      ctx.fillStyle='#dfeefb'; ctx.font='14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('x² − 2x + '+c+' = 0 의 해 '+(D>=0?'x = '+x1.toFixed(2)+' 를 대입하면 ':'x = 1 + '+xi.toFixed(2)+'i 를 대입하면 ')+(Math.abs(re)<1e-9?0:re.toFixed(3))+(D<0?' + ('+(Math.abs(im)<1e-9?0:im.toFixed(3))+')i':'')+' = 0 이 됩니다', E.W/2, P.geom().bot+34);
       var big2, sub;
       if(D>0){ big2='x = 1 ± '+(Math.sqrt(D)/2).toFixed(2)+'  (실근 2개)'; sub='실수축 위의 두 점'; }
       else if(D===0){ big2='x = 1  (중근)'; sub='실수축 한 점에서 만남'; }
@@ -137,22 +145,23 @@
 
   // ══════════ 3.3 고차방정식 ══════════
   { id:'ch3_07',
-    enter:function(E){ this.s={n:1}; E.Plot.range(-4,5,-8,8).lab('x','y'); E.setOn([]); },
+    enter:function(E){ this.s={n:1}; E.Plot.range(-3.5,4.5,-12,12).lab('x','y'); E.setOn([]); },
     tap:function(E){ this.s.n=this.s.n%3+1; E.blip(420+this.s.n*60,0.15); },
     draw:function(E){ var s=this.s, P=E.Plot, n=s.n; P.axes();
-      var fns=[ function(x){return (x+2);}, function(x){return (x+2)*(x-1);}, function(x){return (x+2)*(x-1)*(x-3)/2;} ];
+      var fns=[ function(x){return (x+2);}, function(x){return (x+2)*(x-1);}, function(x){return (x+2)*(x-1)*(x-3);} ];
       var roots=[ [-2], [-2,1], [-2,1,3] ];
       P.curve(fns[n-1], '#7ab8ff');
       E.ctx.globalAlpha=E.blink(); roots[n-1].forEach(function(r){ P.dot(r,0,'#ffb27a','x='+r); }); E.ctx.globalAlpha=1;
       E.tapHint(E.W/2, P.geom().bot+40, n<3?'▶ 인수 추가':'↻ 처음부터', n<3);
       var turns=['0번 꺾임','1번 꺾임','2번 꺾임'][n-1];
+      E.ctx.fillStyle='#dfeefb'; E.ctx.font='14px sans-serif'; E.ctx.textAlign='center'; E.ctx.fillText('차수 '+n+' · 서로 다른 실근 '+n+'개 → 근 사이마다 한 번씩, 꺾임 '+(n-1)+'번', E.W/2, P.geom().bot+66);
       E.big(['y = (x+2)','y = (x+2)(x−1)','y = (x+2)(x−1)(x−3)'][n-1], '차수 '+n+' · 근 '+n+'개 · '+turns); }
   },
   { id:'ch3_08',
-    enter:function(E){ this.s={}; E.Plot.range(-4,5,-8,8).lab('x','y'); E.setOn([]);
+    enter:function(E){ this.s={}; E.Plot.range(-3.5,4.5,-12,12).lab('x','y'); E.setOn([]);
       E.quiz({q:'(x+1)(x−2)(x−4) = 0 의 해는?', choices:['−1, 2, 4','1, −2, 4','1, 2, 4','−1, −2, −4'], answer:0, explain:'인수 3개가 각각 0: x+1=0→−1, x−2=0→2, x−4=0→4. 3차라 근도 3개.'}); },
     draw:function(E){ var P=E.Plot; P.axes();
-      P.curve(function(x){return (x+2)*(x-1)*(x-3)/2;}, '#7ab8ff');
+      P.curve(function(x){return (x+2)*(x-1)*(x-3);}, '#7ab8ff');
       var bl=E.blink(); E.ctx.globalAlpha=bl; [-2,1,3].forEach(function(r){ P.dot(r,0,'#ffb27a','x='+r); }); E.ctx.globalAlpha=1; }
   },
 
@@ -164,7 +173,8 @@
     draw:function(E){ var s=this.s, P=E.Plot, b=s.b; P.axes();
       P.curve(function(x){return x*x*x+b*x;}, '#7ab8ff');
       var roots=(b<0)?[-Math.sqrt(-b),0,Math.sqrt(-b)]:[0];
-      E.ctx.globalAlpha=E.blink(); roots.forEach(function(rt){ P.dot(rt,0,'#ffb27a','x='+rt.toFixed(1)); }); E.ctx.globalAlpha=1;
+      E.ctx.globalAlpha=E.blink(); roots.forEach(function(rt){ P.dot(rt,0,'#ffb27a',null); }); E.ctx.globalAlpha=1;
+      E.ctx.fillStyle='#ffb27a'; E.ctx.font='600 14px sans-serif'; E.ctx.textAlign='center'; roots.forEach(function(rt){ var nearAx=Math.abs(P.X(rt)-P.X(0))<40; E.ctx.textAlign=nearAx?'left':'center'; E.ctx.fillText('x='+rt.toFixed(1), nearAx?P.X(0)+10:P.X(rt), P.Y(0)+34); }); E.ctx.textAlign='center';
       if(b<0){ var t=Math.sqrt(-b/3); // 봉우리(극대)=(-t,f(-t)), 골(극소)=(t,f(t))
         P.dot(-t,(-t)*(-t)*(-t)+b*(-t),'#8fe3b5','봉우리'); P.dot(t,t*t*t+b*t,'#8fe3b5','골'); }
       var bx3=(b===0?'':(b>0?' + '+(b===1?'':b)+'x':' − '+(b===-1?'':(-b))+'x'));
@@ -173,7 +183,7 @@
 
   // ══════════ 3.4 연립방정식 ══════════
   { id:'ch3_10',
-    enter:function(E){ this.s={m:1}; E.Plot.range(-5,5,-5,5).lab('x','y');
+    enter:function(E){ this.s={m:1}; E.Plot.range(-6,6,-9,9).lab('x','y');
       E.controls('<div class="ctrl"><label>파란선 기울기 m</label><input type="range" id="sm" min="-2" max="2" step="0.5" value="1"><output id="om">1</output></div>');
       var self=this; E.bind('#sm','input',function(e){ self.s.m=+e.target.value; document.getElementById('om').textContent=e.target.value; E.blip(420,0.1); });
       E.setOn([]); },
@@ -188,6 +198,8 @@
         ctx3.textAlign = ix>=0 ? 'left' : 'right';
         ctx3.fillText('('+ix.toFixed(1)+', '+iy.toFixed(1)+')', ipx+(ix>=0?10:-10), iy>=0?ipy-16:ipy+22);
         E.ctx.globalAlpha=1; }
+      E.ctx.fillStyle='#dfeefb'; E.ctx.font='14px sans-serif'; E.ctx.textAlign='center';
+      E.ctx.fillText(Math.abs(s.m+1)<1e-6?'m = −1 이면 (m+1)x = 2 가 0·x = 2 가 되어 풀리는 x 가 없습니다 — 두 직선이 평행':'mx+1 = −x+3 → (m+1)x = 2 → x = 2/('+(s.m+1)+') = '+(2/(s.m+1)).toFixed(2), E.W/2, P.geom().bot+34);
       var sys='<span style="display:inline-flex;align-items:center;gap:12px;font-size:30px;font-weight:400">'
         +'<span style="font-size:58px;font-weight:200;line-height:0.7">{</span>'
         +'<span style="display:inline-flex;flex-direction:column;line-height:1.45;text-align:left"><span>y = mx + 1</span><span>y = −x + 3</span></span></span>';

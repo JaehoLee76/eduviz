@@ -58,6 +58,7 @@
       // 0,1 강조
       ctx.fillStyle=E.COL.accent; [0,1].forEach(function(v){ ctx.beginPath(); ctx.arc(E.NL.px(v),y,6,0,7); ctx.fill(); });
       ctx.fillStyle=E.COL.txt; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('0',E.NL.px(0),y+26); ctx.fillText('1',E.NL.px(1),y+26);
+      ctx.fillStyle=E.COL.txt; ctx.font='14px sans-serif'; ctx.fillText('0과 1 사이 분수의 점 '+cnt+'개 (분모 '+s.D+' 이하, 같은 값은 한 번만)', E.W/2, y+60);
       E.big('+'+cnt, '0과 1 사이의 분수');
     }
   },
@@ -81,6 +82,7 @@
       // 자릿수: D=한 자리씩, S=자동
       if(s.auto){ s.t++; if(s.t%14===0 && s.dig<ROOT2.length) s.dig++; if(s.dig>=ROOT2.length) s.auto=false; }
       var doneAll=s.dig>=ROOT2.length;
+      ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('소수점 아래 '+(s.dig-2)+'자리까지 보임 — 자릿수만으로는 순환 여부를 판정할 수 없습니다(증명이 필요합니다)', E.W/2, E.NL.yy()+54);
       E.tapHint(E.W/2, E.NL.yy()+82, doneAll?'↻ 처음부터 (D)':'▶ 다음 자리 D · 자동 S', !doneAll);   // 수직선·자리 숫자 아래로
       E.big('√2 = '+ROOT2.slice(0,s.dig)+'<span style="color:#6f6e7a">…</span>', '분수로는 못 쓰는 수');
     }
@@ -97,7 +99,7 @@
         {x:cx-gap, y:top+vg, t:'유리수', c:E.COL.blue},
         {x:cx+gap, y:top+vg, t:'무리수', c:E.COL.pink},
         {x:cx-gap*1.6, y:top+vg*2, t:'정수', c:E.COL.blue},
-        {x:cx-gap*0.5, y:top+vg*2, t:'분수', c:E.COL.blue},
+        {x:cx-gap*0.5, y:top+vg*2, t:'정수 아닌 분수', c:E.COL.blue},
         {x:cx-gap*1.6, y:top+vg*3, t:'자연수', c:E.COL.green},
         {x:cx+gap, y:top+vg*2, t:'√2, π …', c:E.COL.pink}
       ];
@@ -121,22 +123,30 @@
 
   // ══════════ 1.2 실수의 연산과 대소 ══════════
   { id:'ch1_07',
-    enter:function(E){ this.s={a:2,b:3}; E.NL.range(-10,10); E.big(null);
-      E.controls('<div class="ctrl"><label>a</label><input type="range" id="sa" min="-8" max="8" step="1" value="2"><output id="oa">2</output><label style="margin-left:16px">b</label><input type="range" id="sb" min="-8" max="8" step="1" value="3"><output id="ob">3</output></div>');
-      var self=this; E.bind('#sa','input',function(e){ self.s.a=+e.target.value; document.getElementById('oa').textContent=e.target.value; E.blip(440+self.s.a*20,0.1); });
+    enter:function(E){ this.s={a:2,b:3,op:1}; E.NL.range(-10,10); E.big(null);
+      E.controls('<div class="ctrl"><label>연산</label><input type="range" id="sop" min="0" max="1" step="1" value="1"><output id="oop">+</output><label style="margin-left:16px">a</label><input type="range" id="sa" min="-5" max="5" step="1" value="2"><output id="oa">2</output><label style="margin-left:16px">b</label><input type="range" id="sb" min="-5" max="5" step="1" value="3"><output id="ob">3</output></div>');
+      var self=this; E.bind('#sop','input',function(e){ self.s.op=(+e.target.value)?1:-1; document.getElementById('oop').textContent=self.s.op>0?'+':'\u2212'; E.blip(self.s.op>0?520:400,0.1); });
+      E.bind('#sa','input',function(e){ self.s.a=+e.target.value; document.getElementById('oa').textContent=e.target.value; E.blip(440+self.s.a*20,0.1); });
       E.bind('#sb','input',function(e){ self.s.b=+e.target.value; document.getElementById('ob').textContent=e.target.value; E.blip(440+self.s.b*20,0.1); });
       E.setOn([]); },
     back:function(E){ E.NL.step(); E.NL.draw(); },
-    draw:function(E){ var s=this.s, ctx=E.ctx, y=E.NL.yy(), x1=E.NL.px(s.a), x2=E.NL.px(s.a+s.b);
+    draw:function(E){ var s=this.s, ctx=E.ctx, y=E.NL.yy(), d=s.op*s.b, end=s.a+d, x1=E.NL.px(s.a), x2=E.NL.px(end);
+      function sg(v){ return v<0?'\u2212'+(-v):''+v; }       // 음수는 \u2212 기호로
+      function par(v){ return v<0?'(\u2212'+(-v)+')':''+v; }  // 연산 뒤의 음수는 괄호
       ctx.fillStyle='rgba(230,228,220,0.55)'; ctx.beginPath(); ctx.arc(x1,y,7,0,7); ctx.fill();
-      ctx.fillStyle='rgba(230,228,220,0.8)'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('a = '+s.a, x1, y-16);
-      var col=s.b>=0?E.COL.blue:E.COL.pink, mid=(x1+x2)/2, r=Math.abs(x2-x1)/2;
-      if(r>1){ ctx.strokeStyle=col; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(mid,y,r,Math.PI,0,false); ctx.stroke();
-        var dir=(s.b>=0?1:-1); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x2,y); ctx.lineTo(x2-9*dir,y-6); ctx.lineTo(x2-9*dir,y+6); ctx.fill();
-        ctx.fillStyle=col; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText((s.b>=0?'+'+s.b:'−'+(-s.b)), mid, y-r-6); }
-      E.NL.marker(s.a+s.b, E.COL.accent, s.a+s.b);
-      E.big(s.a+' '+(s.b>=0?'+ '+s.b:'− '+(-s.b))+' = '+(s.a+s.b), '수직선 위의 이동');
-    }
+      ctx.fillStyle='rgba(230,228,220,0.8)'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('a = '+sg(s.a), x1, y-16);
+      var col=d>=0?E.COL.blue:E.COL.pink, mid=(x1+x2)/2, r=Math.abs(x2-x1)/2;
+      var ry=Math.min(r,E.H*0.2);
+      if(r>1){ ctx.strokeStyle=col; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(mid,y,r,ry,0,Math.PI,0,false); ctx.stroke();
+        var dir=(d>=0?1:-1); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x2,y); ctx.lineTo(x2-9*dir,y-6); ctx.lineTo(x2-9*dir,y+6); ctx.fill();
+        ctx.fillStyle=col; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText((d>=0?'오른쪽 '+d+'칸':'왼쪽 '+(-d)+'칸'), mid, y-ry-6); }
+      E.NL.marker(end, E.COL.accent, end);
+      ctx.fillStyle=E.COL.txt; ctx.font='14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('a '+(s.op>0?'+':'\u2212')+' b = '+sg(s.a)+(s.op>0?' + ':' \u2212 ')+par(s.b)+' = '+sg(end), E.W/2, y+66);
+      if(s.op<0) ctx.fillText('뺄셈을 덧셈으로 바꾸면 a + (\u2212b) = '+sg(s.a)+' + '+par(-s.b)+' = '+sg(end)+' — 같은 자리입니다', E.W/2, y+90);
+      if(s.op<0&&s.b<0) ctx.fillText('음수를 빼면 \'왼쪽으로 걷기\'가 한 번 더 뒤집혀 오른쪽으로 갑니다', E.W/2, y+114);
+      if(s.op>0&&s.b<0) ctx.fillText('음수를 더하면 왼쪽으로 걷습니다', E.W/2, y+90);
+      E.big(sg(s.a)+' '+(s.op>0?'+':'\u2212')+' '+par(s.b)+' = '+sg(end), '수직선 위의 이동'); }
   },
 
   { id:'ch1_08',
@@ -156,11 +166,21 @@
       var self=this; E.bind('#sn','input',function(e){ self.s.n=+e.target.value; document.getElementById('on').textContent=e.target.value; E.blip(300+self.s.n*30,0.12); });
       E.setOn([]); },
     back:function(E){ E.NL.step(); E.NL.draw({integers:true}); },
-    draw:function(E){ var s=this.s, ctx=E.ctx, y=E.NL.yy(), divs=[];
-      for(var k=1;k<=s.n;k++){ var isd=(s.n%k===0), x=E.NL.px(k);
+    draw:function(E){ var s=this.s, ctx=E.ctx, y=E.NL.yy(), divs=[], n=s.n;
+      for(var k=1;k<=n;k++){ var isd=(n%k===0), x=E.NL.px(k);
         ctx.fillStyle=isd?E.COL.accent:'rgba(230,228,220,0.22)'; ctx.beginPath(); ctx.arc(x,y,isd?7:3.5,0,7); ctx.fill();
         if(isd) divs.push(k); }
-      E.big(divs.join('  ·  '), s.n+'의 약수 ('+divs.length+'개)'); }
+      // 짝: k × (n/k) = n 인 두 약수를 호로 잇고 곱을 적는다(k ≤ √n 인 것만)
+      var rmax=(n-1)/2*(E.NL.px(1)-E.NL.px(0)), pairs=[];
+      for(var q=0;q<divs.length;q++){ var k2=divs[q], j2=n/k2; if(k2>j2) break; pairs.push([k2,j2]); }
+      ctx.textAlign='center';
+      for(var p=0;p<pairs.length;p++){ var a=pairs[p][0], b=pairs[p][1];
+        if(a===b){ ctx.fillStyle=E.COL.green; ctx.font='600 13px sans-serif'; ctx.fillText(a+'\u00d7'+a+' (짝이 같은 수)', E.NL.px(a), y-20); continue; }
+        var xa=E.NL.px(a), xb=E.NL.px(b), r=(xb-xa)/2, ry=E.H*(0.06+0.14*(rmax>0?r/rmax:0));
+        ctx.strokeStyle=E.COL.green; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse((xa+xb)/2,y-8,r,ry,0,Math.PI,0,false); ctx.stroke();
+        ctx.fillStyle=E.COL.green; ctx.font='600 13px sans-serif'; ctx.fillText(a+'\u00d7'+b+' = '+n, (xa+xb)/2, y-8-ry-6); }
+      ctx.fillStyle=E.COL.txt; ctx.font='14px sans-serif'; ctx.fillText(n+'의 약수는 모두 '+divs.length+'개 — 곱이 '+n+'인 짝으로 묶입니다', E.W/2, y+54);
+      E.big(divs.join('  \u00b7  '), n+'의 약수 ('+divs.length+'개)'); }
   },
 
   { id:'ch1_10',
@@ -172,7 +192,7 @@
       s.tgt=nb; s.auto=false; E.blip(520,0.14); },
     draw:function(E){ var ctx=E.ctx, s=this.s, PH=66, PR=[2,3,5,7], PIDX={2:0,3:1,5:2,7:3}, END=PH*4+50;
       var tgt=s.auto?END:(s.tgt||0); if(s.t<tgt) s.t=Math.min(tgt,s.t+2); if(s.auto&&s.t>=END){ s.t=END; s.auto=false; }
-      var cols=8, n0=2, N=49, cell=Math.min(52,(E.W-120)/cols), gw=cols*cell, ox=E.W/2-gw/2, oy=E.H*0.24;
+      var cols=8, n0=2, N=49, cell=Math.min(52,(E.W-120)/cols,E.H*0.66/6), gw=cols*cell, ox=E.W/2-gw/2, oy=E.H*0.22;
       function spf(v){ for(var i=0;i<4;i++){ var p=PR[i]; if(v%p===0 && v!==p) return p; } return 0; }
       var curPhase=Math.floor(s.t/PH), pc=0;
       for(var v=n0;v<=N;v++){ var i2=v-n0, r=Math.floor(i2/cols), c=i2%cols, x=ox+c*cell, y=oy+r*cell;

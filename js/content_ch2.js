@@ -90,6 +90,8 @@
     draw:function(E){ var s=this.s; drawTiles(E,s.a,s.b,s.c);
       var parts=[]; if(s.a)parts.push((s.a===1?'':s.a)+'x²'); if(s.b)parts.push((s.b===1?'':s.b)+'x'); if(s.c)parts.push(s.c);
       var poly=parts.join(' + ')||'0'; var deg=s.a?2:(s.b?1:0), nterms=(s.a?1:0)+(s.b?1:0)+(s.c?1:0);
+      var XS=Math.min(60,E.H*0.12); E.ctx.fillStyle='#dfeefb'; E.ctx.font='15px sans-serif'; E.ctx.textAlign='center';
+      E.ctx.fillText('차수 '+deg+' (가장 높은 지수) · 항 '+nterms+'개 · 계수 '+(s.a?s.a+', ':'')+(s.b?s.b+', ':'')+(s.c?s.c:'')+(!s.a&&!s.b&&!s.c?'없음':''), E.W/2, E.H*0.50+XS/2+44);
       E.big(poly, '차수 '+deg+' · 항 '+nterms+'개'); }
   },
 
@@ -136,7 +138,8 @@
       if(s.p>=1){ s.p=0; s.tgt=0; s.auto=false; E.blip(340,0.12); return; }
       var base=Math.max(s.p,s.tgt||0), nb=1; for(var i=0;i<B.length;i++){ if(B[i]>base+1e-4){ nb=B[i]; break; } }
       s.tgt=nb; s.auto=false; E.blip(520,0.14); },
-    draw:function(E){ var s=this.s, ctx=E.ctx, a=2, b=3;
+    draw:function(E){ var s=this.s, ctx=E.ctx, SUM=5, PRD=6, a=0, b=0, cand=[];
+      for(var pp=1; pp*pp<=PRD; pp++){ if(PRD%pp===0){ cand.push(pp+'×'+(PRD/pp)+' (합 '+(pp+PRD/pp)+(pp+PRD/pp===SUM?' ✓':'')+')'); if(pp+PRD/pp===SUM){ a=pp; b=PRD/pp; } } }
       var tgt=s.auto?1:(s.tgt||0); if(s.p<tgt) s.p=Math.min(tgt,s.p+0.008); if(s.auto&&s.p>=1)s.auto=false;
       var g=geo(E,a,b), ox=g.ox, oy=g.oy, xl=g.xlen, u=g.u, aw=a*u, bw=b*u;
       var pdash=clamp(s.p/0.20), psolid=clamp((s.p-0.22)/0.13), pmove=ez(clamp((s.p-0.50)/0.50));
@@ -160,14 +163,20 @@
         if(pdash<0.99){ ctx.globalAlpha=1-pdash; ctx.fillStyle='#7ab8ff'; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('x²+5x+6', ox+g.W2/2, oy+g.H2/2); ctx.textBaseline='alphabetic'; ctx.globalAlpha=1; }
       }
       // 오른쪽: 인수 (x+2)(x+3) — 모여서 등장(깜빡)
-      if(pmove>0.15){ var fa=(s.p>=1)?blinkA(E):clamp((pmove-0.15)/0.85); ctx.globalAlpha=fa; ctx.fillStyle='#ffb27a'; ctx.font='700 30px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('(x+2)(x+3)', E.W*0.68, cy0); ctx.textBaseline='alphabetic'; ctx.globalAlpha=1; }
+      if(pmove>0.15){ var fa=(s.p>=1)?blinkA(E):clamp((pmove-0.15)/0.85); ctx.globalAlpha=fa; ctx.fillStyle='#ffb27a'; ctx.font='700 30px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('(x+'+a+')(x+'+b+')', E.W*0.68, cy0); ctx.textBaseline='alphabetic'; ctx.globalAlpha=1; }
       // = 기호
       if(pmove>0.4){ ctx.globalAlpha=clamp((pmove-0.4)/0.6); ctx.fillStyle=E.COL.txt; ctx.font='600 28px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('=', E.W*0.50, cy0); ctx.textBaseline='alphabetic'; ctx.globalAlpha=1; }
+      var XV=4, areaSum=XV*XV+a*XV+b*XV+a*b;
+      ctx.fillStyle='#dfeefb'; ctx.font='14px sans-serif'; ctx.textAlign='center';
+      if(s.p>=1) ctx.fillText('네 칸의 넓이 합 x² + '+a+'x + '+b+'x + '+(a*b)+' = x² + '+SUM+'x + '+PRD+' 이고, 가로 x+'+a+' · 세로 x+'+b+' 의 직사각형 넓이와 같습니다. 예: x = '+XV+' 이면 '+(XV*XV)+' + '+(a*XV)+' + '+(b*XV)+' + '+(a*b)+' = '+areaSum+' = '+(XV+a)+' × '+(XV+b)+' = '+((XV+a)*(XV+b)), E.W/2, oy-30);
+      else ctx.fillText('더해서 '+SUM+', 곱해서 '+PRD+'인 두 수 찾기 — 곱이 '+PRD+'인 짝: '+cand.join(' · '), E.W/2, oy-30);
+      if(pdash>0.02&&pmove<0.02){ ctx.globalAlpha=pdash; ctx.fillStyle='#ffd9bd'; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText('x',ox+xl/2,oy-10); ctx.fillText(''+a,ox+xl+aw/2,oy-10);
+        ctx.save();ctx.translate(ox-13,oy+xl/2);ctx.rotate(-Math.PI/2);ctx.fillText('x',0,0);ctx.restore(); ctx.save();ctx.translate(ox-13,oy+xl+bw/2);ctx.rotate(-Math.PI/2);ctx.fillText(''+b,0,0);ctx.restore(); ctx.globalAlpha=1; }
       if(s.p<=0) tapHint(E, ox+g.W2/2, oy+g.H2+52, '▶ 다음 단계 D · 자동 S', true);
       else if(s.p>=1) tapHint(E, E.W/2, cy0+ts/2+38, '↻ 다시 보기 (D)', false);
       else if(!s.auto) tapHint(E, E.W/2, cy0+ts/2+38, '▶ 다음 단계 (D)', false);
-      var sub = (s.p<=0)?'하나의 직사각형 — D로 한 단계씩':(pdash<1?'점선으로 네 칸 분리…':(psolid<1?'점선이 실선으로…':(pmove<1?'도형은 왼쪽, 인수는 오른쪽으로…':'왼쪽 = x²+5x+6, 오른쪽 = (x+2)(x+3) ✓')));
-      E.big('x² + 5x + 6 = (x+2)(x+3)', sub); }
+      var sub = (s.p<=0)?'하나의 직사각형 — D로 한 단계씩':(pdash<1?'점선으로 네 칸 분리…':(psolid<1?'점선이 실선으로…':(pmove<1?'도형은 왼쪽, 인수는 오른쪽으로…':'왼쪽 = x²+5x+6, 오른쪽 = (x+'+a+')(x+'+b+') ✓')));
+      E.big(s.p>=1?'x² + 5x + 6 = (x+'+a+')(x+'+b+')':'x² + 5x + 6 = ?', sub); }
   },
 
   { id:'ch2_04',
@@ -210,8 +219,9 @@
       ctx.globalAlpha=Math.max(0,1-mp*2.2); ctx.fillStyle='#7ab8ff'; ctx.font='600 18px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('a²',sx+aw/2,sy+abw/2); ctx.textBaseline='alphabetic'; ctx.globalAlpha=1;
       // 최종 치수 라벨 (완성 시 깜빡)
       var lblA=(s.p>=1)?blinkA(E):mp; ctx.globalAlpha=lblA; ctx.fillStyle='#ffb27a'; ctx.font='700 17px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('a + b', sx+totalW/2, sy+totalH+24);
+      ctx.fillText('a + b', sx+totalW/2, sy+totalH+Math.max(24,bw+20));
       ctx.save(); ctx.translate(sx-18, sy+totalH/2); ctx.rotate(-Math.PI/2); ctx.fillText('a − b',0,0); ctx.restore(); ctx.globalAlpha=1;
+      ctx.fillStyle='#dfeefb'; ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillText('a = '+a+', b = '+b+' 일 때: a² − b² = '+(a*a)+' − '+(b*b)+' = '+(a*a-b*b)+',  (a+b)(a−b) = '+(a+b)+' × '+(a-b)+' = '+((a+b)*(a-b)), E.W/2, sy+aw+84);
       if(s.p<=0) tapHint(E, sx+totalW/2, sy+aw+46, '▶ 다음 단계 D · 자동 S', true);
       else if(s.p>=1) tapHint(E, sx+totalW/2, sy+aw+46, '↻ 다시 보기 (D)', false);
       else if(!s.auto) tapHint(E, sx+totalW/2, sy+aw+46, '▶ 다음 단계 (D)', false);
@@ -226,33 +236,39 @@
   { id:'ch2_05',
     enter:function(E){ this.s={p:0,tgt:0,auto:false}; E.setOn([]); },
     tap:function(E){ var s=this.s; if(s.p>=1){ s.p=0; s.tgt=0; s.auto=false; E.blip(340,0.12); } else { s.tgt=1; s.auto=false; E.blip(520,0.15); } },
-    draw:function(E){ var s=this.s, ctx=E.ctx, a=2, b=3;
+    draw:function(E){ var s=this.s, ctx=E.ctx;
+      // (x² + c1·x + c0) ÷ (x + a) 를 줄 단위로 나눈다: 첫 줄 x² ÷ x = x, 남은 (c1−a)x + c0 의 둘째 줄 = (c1−a)
+      var a=2, c1=5, c0=6, rest=c1-a, b=rest, remainder=c0-b*a;
       var tgt=s.auto?1:(s.tgt||0); if(s.p<tgt) s.p=Math.min(tgt,s.p+0.012); if(s.auto&&s.p>=1)s.auto=false;
       var mp=Math.max(0,Math.min(1,s.p)), g=geo(E,a,b), ox=g.ox, oy=g.oy, xl=g.xlen, u=g.u, aw=a*u, bw=b*u;
-      // 내부 4칸 (넓이 분해: x² · 2x · 3x · 6)
+      // 첫 줄(x² · 2x)은 처음부터, 둘째 줄(3x · 6)은 누른 뒤에 채워진다. 세로 변은 줄이 채워질 때 드러난다.
+      var second=b;
       box(ctx, ox, oy, xl, xl, '#7ab8ff', 'x²', 16);
-      box(ctx, ox+xl, oy, aw, xl, '#8fe3b5', '2x');
-      box(ctx, ox, oy+xl, xl, bw, '#8fe3b5', '3x');
-      box(ctx, ox+xl, oy+xl, aw, bw, '#ffb27a', '6');
-      // ── 변을 칸별로 분해 라벨링 (보고 바로 x+2, x+3 읽히게) ──
-      // 위(가로 = 나누는 식): x²칸 위 'x', 2x칸 위 '2'  → x + 2
+      box(ctx, ox+xl, oy, aw, xl, '#8fe3b5', a+'x');
+      ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]); ctx.strokeRect(ox,oy,g.W2,g.H2); ctx.setLineDash([]);
+      if(mp>=0.5){ box(ctx, ox, oy+xl, xl, bw, '#8fe3b5', rest+'x'); box(ctx, ox+xl, oy+xl, aw, bw, '#ffb27a', ''+(a*b)); }
+      // 위(가로 = 나누는 식): x | 2  → x + 2
       ctx.textAlign='center'; ctx.font='600 15px sans-serif'; ctx.fillStyle=E.COL.accent;
-      ctx.fillText('x', ox+xl/2, oy-11); ctx.fillText('2', ox+xl+aw/2, oy-11);
+      ctx.fillText('x', ox+xl/2, oy-11); ctx.fillText(''+a, ox+xl+aw/2, oy-11);
       ctx.globalAlpha=0.7; ctx.fillText('+', ox+xl, oy-11); ctx.globalAlpha=1;
-      // 왼쪽(세로 = 몫): 위 행 'x', 아래 행 '3'  → x + 3 (미리 유추 가능)
+      // 왼쪽(세로 = 몫): 첫 줄 x 는 x²÷x, 둘째 줄 3 은 줄이 채워진 뒤
       ctx.fillStyle='#ffd9bd';
-      ctx.save(); ctx.translate(ox-13, oy+xl/2); ctx.rotate(-Math.PI/2); ctx.fillText('x',0,0); ctx.restore();
-      ctx.save(); ctx.translate(ox-13, oy+xl+bw/2); ctx.rotate(-Math.PI/2); ctx.fillText('3',0,0); ctx.restore();
-      ctx.globalAlpha=0.7; ctx.save(); ctx.translate(ox-13, oy+xl); ctx.rotate(-Math.PI/2); ctx.fillText('+',0,0); ctx.restore(); ctx.globalAlpha=1;
+      if(mp>=0.15){ ctx.save(); ctx.translate(ox-13, oy+xl/2); ctx.rotate(-Math.PI/2); ctx.fillText('x',0,0); ctx.restore(); }
+      else { ctx.save(); ctx.translate(ox-13, oy+xl/2); ctx.rotate(-Math.PI/2); ctx.fillText('?',0,0); ctx.restore(); }
+      if(mp>=0.5){ ctx.save(); ctx.translate(ox-13, oy+xl+bw/2); ctx.rotate(-Math.PI/2); ctx.fillText(''+second,0,0); ctx.restore();
+        ctx.globalAlpha=0.7; ctx.save(); ctx.translate(ox-13, oy+xl); ctx.rotate(-Math.PI/2); ctx.fillText('+',0,0); ctx.restore(); ctx.globalAlpha=1; }
+      else { ctx.save(); ctx.translate(ox-13, oy+xl+bw/2); ctx.rotate(-Math.PI/2); ctx.fillText('?',0,0); ctx.restore(); }
+      ctx.fillStyle='#dfeefb'; ctx.font='14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(mp<0.5?'첫 줄: x²÷x = x 이므로 세로 x, 이 줄이 x² 과 '+a+'x 를 채웁니다 — 남은 넓이 '+rest+'x + '+(a*b):'둘째 줄: 남은 넓이 '+rest+'x + '+(a*b)+' = '+second+'(x+'+a+') 이므로 세로 '+second+' → 몫 x + '+second+', 나머지 '+remainder, E.W/2, oy-36);
       // 바깥 측정선 + 몫 전체 ? → x+3 (두 칸 x·3 을 합치면 x+3)
       ctx.strokeStyle=E.COL.accent; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(ox-30,oy); ctx.lineTo(ox-30, oy+g.H2*mp); ctx.stroke();
       ctx.save(); ctx.translate(ox-44, oy+g.H2/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center';
-      if(s.p>=1){ ctx.globalAlpha=blinkA(E); ctx.fillStyle='#ffb27a'; ctx.font='700 17px sans-serif'; ctx.fillText('x+3',0,0); ctx.globalAlpha=1; }
+      if(s.p>=1){ ctx.globalAlpha=blinkA(E); ctx.fillStyle='#ffb27a'; ctx.font='700 17px sans-serif'; ctx.fillText('x+'+second,0,0); ctx.globalAlpha=1; }
       else { ctx.fillStyle=E.COL.txt; ctx.font='700 18px sans-serif'; ctx.fillText('?',0,0); }
       ctx.restore();
       if(s.p<=0) tapHint(E, ox+g.W2/2, oy+g.H2+46, '▶ 나머지 변 찾기 D · 자동 S', true);
       else if(s.p>=1) tapHint(E, ox+g.W2/2, oy+g.H2+46, '↻ 다시 보기 (D)', false);
-      E.big('(x² + 5x + 6) ÷ (x+2) = '+(s.p>=1?'x + 3':'?'), s.p<1?'넓이 4칸을 (x+2)로 나누면 나머지 변은?':'4칸 = x²+2x+3x+6 · 나머지 변 = x+3 ✓'); }
+      E.big('(x² + 5x + 6) ÷ (x+2) = '+(s.p>=1?'x + '+second:'?'), s.p<1?'넓이 4칸을 (x+'+a+')로 나누면 나머지 변은?':'4칸 = x²+'+a+'x+'+rest+'x+'+(a*b)+' · 나머지 변 = x+'+second+' ✓'); }
   },
 
   { id:'ch2_06',
@@ -260,12 +276,12 @@
       E.quiz({q:'(x²−4)/(x−2) 를 약분하면?', choices:['x+2','x−2','x+4','(x−2)²'], answer:0, explain:'x²−4=(x+2)(x−2), (x−2) 약분 → x+2'}); },
     tap:function(E){ this.s.step=(this.s.step+1)%3; E.blip(this.s.step?520:400,0.15); },
     draw:function(E){ var s=this.s, ctx=E.ctx, step=s.step, cx=E.W/2;
-      var U=Math.min(58,E.H*0.095), W=4*U, H=2*U, ox=cx-W/2, oy=E.H*0.32;   // (x+1)=4칸, (x−1)=2칸 (x=3 수치 검산)
+      var X=3, AREA=X*X-1; var U=Math.min(58,E.H*0.095), W=(X+1)*U, H=(X-1)*U, ox=cx-W/2, oy=E.H*0.32;   // (x+1)=4칸, (x−1)=2칸 (x=3 수치 검산)
       // 분자 직사각형
       var col=(step>=2)?'#8fe3b5':'#7ab8ff';
       box(ctx,ox,oy,W,H,col, step===0?'x² − 1':null, 16);
       if(step>=1){ ctx.fillStyle='#dfeefb'; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText(step>=2?'x − 1':'(x+1)(x−1)', cx, oy+H/2); ctx.textBaseline='alphabetic';
+        ctx.fillText(step>=2?(AREA+' ÷ '+(X+1)+' = '+(AREA/(X+1))+' = x − 1'):'(x+1)(x−1)', cx, oy+H/2); ctx.textBaseline='alphabetic';
         // 윗변 = x+1 (분모와 같은 인수), 왼변 = x−1
         ctx.font='600 14px sans-serif'; ctx.textAlign='center';
         ctx.fillStyle=(step>=2?'#6f6e7a':'#ffb27a'); ctx.fillText('x + 1', cx, oy-9);
@@ -279,6 +295,7 @@
         ctx.beginPath(); ctx.moveTo(cx-30,oy-9); ctx.lineTo(cx+30,oy-9); ctx.stroke();           // 분자 x+1 취소
         ctx.beginPath(); ctx.moveTo(ox+W/2-30,dy+U*0.35); ctx.lineTo(ox+W/2+30,dy+U*0.35); ctx.stroke(); // 분모 x+1 취소
         ctx.globalAlpha=1; }
+      ctx.fillStyle='#dfeefb'; ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillText('x = '+X+' 일 때: 가로 x+1 = '+(X+1)+'칸, 세로 x−1 = '+(X-1)+'칸, 넓이 x²−1 = '+AREA, cx, dy+U+66);
       E.tapHint(cx, dy+U+34, step<2?'▶ 다음 단계':'↻ 처음부터', step<2);
       var EQ=['(x² − 1) / (x + 1)','= (x+1)(x−1) / (x + 1)','= x − 1'];
       var SB=['분자·분모를 인수분해해 공통 인수를 찾습니다','분자 = (x+1)(x−1). 분모 (x+1)과 똑같은 인수가 보입니다','공통 (x+1) 약분 → x − 1.  (x=3 검산: 8 / 4 = 2 = 3−1 ✓)'];
