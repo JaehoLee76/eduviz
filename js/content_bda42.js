@@ -5,7 +5,7 @@
    1차 차분·더빈-레빈슨 PACF 재귀·지수평활·차분+AR+MA 예측은 실제 알고리즘을 그대로 구현한다.
    난수(Math.random) 절대 금지 — 잡음·순서 셔플은 고정 시드 LCG. */
 (function(){
-  var ROSE='#ff7ab8', GRN='#7ee0b0', BLU='#7ab8ff', GLD='#ffd27a', DIM='#9b99a3', RED='#f0888a', TXT='#eadfe8';
+  var ROSE='#ff7ab8', GRN='#7ee0b0', BLU='#7ab8ff', GLD='#ffd27a', DIM='#9b99a3', RED='#f0888a', TXT='#eadfe8', PUR='#c79dff';
 
   function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 
@@ -123,6 +123,17 @@
     return pacf;
   }
   var PACF_ALL42=pacfDL(ACF_ALL42,MAXLAG42);
+  var ACF_DIFF42=[]; for(var _L2=0;_L2<=MAXLAG42;_L2++) ACF_DIFF42.push(acf42(DIFF42,_L2));
+  var PACF_DIFF42=pacfDL(ACF_DIFF42,MAXLAG42);
+  // 피어슨 상관: 두 묶음(x[t], x[t+L])의 평균·분산을 각각 따로 쓰는 계산 — ACF 와 정의가 달라 값도 다르다.
+  function pearson42(arr,L){
+    var xs=arr.slice(0,arr.length-L), ys=arr.slice(L), mx=mean(xs), my=mean(ys), sxy=0,sxx=0,syy=0;
+    for(var i=0;i<xs.length;i++){ sxy+=(xs[i]-mx)*(ys[i]-my); sxx+=(xs[i]-mx)*(xs[i]-mx); syy+=(ys[i]-my)*(ys[i]-my); }
+    return sxx*syy===0?0:sxy/Math.sqrt(sxx*syy);
+  }
+  // ADF 검정 p값 — 화면에서 직접 계산하지 않은 고정 상수. 확인 환경: statsmodels.tsa.stattools.adfuller(y)[1]
+  // = 0.9938(원계열), adfuller(np.diff(y))[1] = 4.8e-06(1차 차분). 귀무가설 = 단위근이 있다(= 비정상).
+  var ADF_P_RAW42=0.9938, ADF_P_DIFF42=0.0000048;
 
   // ── 예측: 이동평균·지수평활·ARIMA(1,1,1)류 ──────────────────────────────────────────────
   var HOLDOUT42=10;
@@ -148,41 +159,39 @@
     }
     return {errs:errs, mse:mean(errs), forecasts:forecasts};
   }
-  function fitAR1(diffArr){
-    var num=0,den=0;
-    for(var t=1;t<diffArr.length;t++){ num+=diffArr[t]*diffArr[t-1]; den+=diffArr[t-1]*diffArr[t-1]; }
-    return den===0?0:num/den;
+  // ARMA(1,1) 를 차분한 계열에 맞춘다: 조건부 제곱합(CSS)을 φ·θ 2차원 격자(0.01 간격)에서 최소화.
+  // statsmodels ARIMA 의 최대우도 추정과 방식은 다르지만 값이 가깝다(확인 환경: statsmodels, 같은 학습 44개월 —
+  // ARIMA(1,1,1) φ=0.406 θ=−0.683 한 달 앞 예측 MSE 217.6 · 한꺼번에 forecast(10) MSE 855.1 · SARIMAX(1,1,1)(0,1,0,12) MSE 25.1).
+  function wSeries(h,seasonal){ var w=[],t;
+    if(!seasonal){ for(t=1;t<h.length;t++) w.push(h[t]-h[t-1]); }
+    else { for(t=13;t<h.length;t++) w.push((h[t]-h[t-12])-(h[t-1]-h[t-13])); }
+    return w; }
+  function baseFc(h,seasonal){ var n=h.length; return seasonal? h[n-12]+(h[n-1]-h[n-13]) : h[n-1]; }
+  function armaFit(w){
+    var bestSSE=Infinity, bp=0, bt=0;
+    for(var i=-99;i<=99;i++){ var ph=i/100;
+      for(var j=-99;j<=99;j++){ var th=j/100, ePrev=0, sse=0;
+        for(var t=1;t<w.length;t++){ var e=w[t]-ph*w[t-1]-th*ePrev; sse+=e*e; ePrev=e; }
+        if(sse<bestSSE){ bestSSE=sse; bp=ph; bt=th; }
+      } }
+    return {phi:bp, theta:bt};
   }
-  function arima111Fit(train){
-    var d=[]; for(var t=1;t<train.length;t++) d.push(train[t]-train[t-1]);
-    var phi=fitAR1(d);
-    var bestTheta=0, bestSSE=Infinity;
-    for(var th=-0.9; th<=0.9+1e-9; th+=0.05){
-      var e=[0], sse=0;
-      for(var t2=1;t2<d.length;t2++){ var pred=phi*d[t2-1]+th*e[t2-1]; var err=d[t2]-pred; e.push(err); sse+=err*err; }
-      if(sse<bestSSE){ bestSSE=sse; bestTheta=th; }
-    }
-    return {phi:phi, theta:bestTheta};
-  }
-  var ARIMA_PARAMS42=arima111Fit(TRAIN42);
-  function evalARIMA(params){
-    var hist=TRAIN42.slice(), errs=[], forecasts=[];
-    var d=[]; for(var t=1;t<hist.length;t++) d.push(hist[t]-hist[t-1]);
-    var e=[0];
-    for(var t2=1;t2<d.length;t2++){ var pred=params.phi*d[t2-1]+params.theta*e[t2-1]; e.push(d[t2]-pred); }
+  function evalARMA(seasonal){
+    var params=armaFit(wSeries(TRAIN42,seasonal));
+    var hist=TRAIN42.slice(), w=wSeries(hist,seasonal), e=[0], errs=[], forecasts=[];
+    for(var t=1;t<w.length;t++) e.push(w[t]-params.phi*w[t-1]-params.theta*e[t-1]);
     for(var i=0;i<HOLDOUT42;i++){
-      var lastY=hist[hist.length-1], lastD=d[d.length-1], lastE=e[e.length-1];
-      var dhat=params.phi*lastD+params.theta*lastE;
-      var f=lastY+dhat; forecasts.push(f);
-      var actual=TEST42[i];
-      errs.push((actual-f)*(actual-f));
-      var newD=actual-lastY, newE=newD-dhat;
-      d.push(newD); e.push(newE); hist.push(actual);
+      var what=params.phi*w[w.length-1]+params.theta*e[e.length-1];
+      var f=baseFc(hist,seasonal)+what; forecasts.push(f);
+      var actual=TEST42[i]; errs.push((actual-f)*(actual-f));
+      hist.push(actual); var ws=wSeries(hist,seasonal), nw=ws[ws.length-1];
+      e.push(nw-what); w.push(nw);
     }
-    return {errs:errs, mse:mean(errs), forecasts:forecasts};
+    return {params:params, errs:errs, mse:mean(errs), forecasts:forecasts};
   }
+  var ARIMA_RESULT42=evalARMA(false), SARIMA_RESULT42=evalARMA(true);
+  var ARIMA_PARAMS42=ARIMA_RESULT42.params, SARIMA_PARAMS42=SARIMA_RESULT42.params;
   var MA_RESULT42=evalMA(MA_K42);
-  var ARIMA_RESULT42=evalARIMA(ARIMA_PARAMS42);
 
   var scenes = [
 
@@ -311,6 +320,7 @@
       diffSeg.forEach(function(seg,si){
         ctx.fillStyle=GRN; ctx.fillText('차분 '+(si+1)+'구간: 평균 '+seg.mean.toFixed(2)+' (분산 '+seg.vari.toFixed(1)+')', W*0.04, ly2+si*14);
       });
+      ctx.font='11px sans-serif'; ctx.fillStyle=GLD; ctx.fillText('statsmodels adfuller 실행 결과 p값: 원계열 '+ADF_P_RAW42.toFixed(3)+' · 차분 '+ADF_P_DIFF42.toExponential(1), W*0.04, ly2+diffSeg.length*14+10);
 
       var px0=W*0.50, px1=W*0.965, pTop=16, pBot=H-30;
       var midY=pTop+(pBot-pTop)*0.48;
@@ -332,39 +342,44 @@
         ctx.font='11px sans-serif'; ctx.fillStyle=col; ctx.textAlign='left'; ctx.fillText(label, px0+2, y0+11);
       }
       panel(TS42, pTop, midY-6, rawSeg, RED, '원계열 (추세로 구간마다 평균이 뜁니다)');
-      panel(DIFF42, midY+6, pBot, diffSeg, GRN, '1차 차분 (구간 평균이 거의 일정해집니다)');
+      panel(DIFF42, midY+6, pBot, diffSeg, GRN, '1차 차분 (추세는 사라지고 계절 변동이 남습니다)');
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='center'; ctx.fillText('월', (px0+px1)/2, pBot+14);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 구간을 3개 ↔ 6개로 다시 나눠 재계산', true);
-      E.big('정상성 — 분석의 전제', '많은 시계열 기법은 <b>평균과 분산이 시간에 따라 변하지 않는다(정상성)</b>는 것을 전제로 삼습니다. 원계열을 '+s.nseg+'구간으로 나눠 구간별 평균을 실제로 재보면 '+rawSeg.map(function(g){return g.mean.toFixed(0);}).join(' → ')+'명으로 뚜렷이 계속 뜁니다 — 추세가 있으니 당연합니다. 그런데 <b>1차 차분(이번 달−지난달)</b>을 취한 뒤 같은 구간으로 나누면 구간별 평균이 '+diffSeg.map(function(g){return g.mean.toFixed(1);}).join(' → ')+'로 거의 일정한 값(월 성장분 약 '+SLOPE42.toFixed(1)+'명) 주변에 머무릅니다. 차분 하나로 「어디서 봐도 비슷한 계열」을 만들어낸 것이며, ARIMA를 비롯한 여러 예측 기법이 실제로 예측하기 전에 이런 차분을 먼저 적용하는 이유가 바로 이것입니다.'); }
+      E.big('정상성 — 분석의 전제', '많은 시계열 기법은 <b>평균과 분산이 시간에 따라 변하지 않는다(정상성)</b>는 것을 전제로 삼습니다. 원계열을 '+s.nseg+'구간으로 나눠 구간별 평균을 실제로 재보면 '+rawSeg.map(function(g){return g.mean.toFixed(0);}).join(' → ')+'명으로 뚜렷이 계속 뜁니다 — 추세가 있으니 당연합니다. 그런데 <b>1차 차분(이번 달−지난달)</b>을 취한 뒤 같은 구간으로 나누면 구간별 평균이 '+diffSeg.map(function(g){return g.mean.toFixed(1);}).join(' → ')+'입니다. '+(s.nseg===3?'월 성장분 약 '+SLOPE42.toFixed(1)+'명 주변에 머물러, 추세가 만든 평균의 계속된 상승은 사라졌습니다.':'구간을 6개로 나누면 평균이 크게 흔들립니다 — 구간 하나가 9개월이라 6개월 간격으로 오르내리는 계절 변동이 구간 평균에 섞여 들어오기 때문이며, 1차 차분은 추세만 없앨 뿐 계절은 그대로 남아 있다는 신호입니다.')+' 통계적 검정으로도 확인합니다 — 단위근 검정인 ADF 검정은 「비정상(단위근이 있다)」을 귀무가설로 삼으므로 p값이 크면 비정상을 기각하지 못하고 작으면 정상으로 봅니다. 원계열의 p값은 '+ADF_P_RAW42.toFixed(3)+'(비정상을 기각 못 함), 1차 차분의 p값은 '+ADF_P_DIFF42.toExponential(1)+'(정상으로 판단)입니다(두 값은 화면이 계산한 것이 아니라 statsmodels adfuller 를 실행한 결과입니다). 다만 이 검정이 정상이라고 판정하는 것은 추세가 만든 단위근이 없다는 뜻일 뿐이고, 계절 패턴이 남아 있는지는 별개의 문제입니다 — 계절은 6·12·18·24 에서 솟는 ACF 같은 다른 도구로 확인합니다. ARIMA를 비롯한 여러 예측 기법이 실제로 예측하기 전에 이런 차분을 먼저 적용하는 이유가 바로 이것입니다.'); }
   },
 
   // ══════════ 4. 자기상관 — ACF와 PACF ══════════
   { id:'bda42_04',
-    enter:function(E){ var self=this; self.s={L:6};
+    enter:function(E){ var self=this; self.s={L:6, src:0};
       E.controls('<div class="ctrl"><label>시차(lag) L</label><input type="range" id="b424L" min="1" max="24" step="1" value="6"><output id="b424Lo">6</output></div>');
       E.bind('#b424L','input',function(e){ self.s.L=+e.target.value; document.getElementById('b424Lo').textContent=self.s.L; });
       E.setOn([]); },
+    tap:function(E){ this.s.src=1-this.s.src; E.blip(420,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
+      var SER=(s.src===0)?TS42:DIFF42, ACFA=(s.src===0)?ACF_ALL42:ACF_DIFF42, PACFA=(s.src===0)?PACF_ALL42:PACF_DIFF42;
       var code=[
         {t:'from statsmodels.tsa.stattools import acf, pacf', hl:'acf, pacf'},
-        {t:'acf_vals = acf(y, nlags=24)', hl:'acf(y'},
-        {t:"pacf_vals = pacf(y, nlags=24, method='ywm')", hl:'pacf(y'}
+        {t:(s.src===0)?'x = y':'x = y.diff().dropna()   # 1차 차분', hl:(s.src===0)?'x = y':'.diff()'},
+        {t:'acf_vals = acf(x, nlags=24)', hl:'acf(x'},
+        {t:"pacf_vals = pacf(x, nlags=24, method='ywm')", hl:'pacf(x'}
       ];
-      var codeBot=codePanel(E, W*0.04, 10, W*0.44, code, 'acf_pacf.py', 1);
-      var rCheck=acf42(TS42,s.L);
+      var codeBot=codePanel(E, W*0.04, 10, W*0.44, code, 'acf_pacf.py', [1,2]);
+      var rPear=pearson42(SER,s.L);
       var ry=codeBot+16;
       ctx.textAlign='left'; ctx.font='11.5px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=GLD; ctx.fillText('시차 L='+s.L+'  ACF='+ACF_ALL42[s.L].toFixed(3)+'  PACF='+PACF_ALL42[s.L].toFixed(3), W*0.04, ry);
+      ctx.fillStyle=TXT; ctx.fillText((s.src===0?'원계열':'1차 차분 계열')+' · 시차 L='+s.L, W*0.04, ry);
+      ctx.fillStyle=GLD; ctx.fillText('ACF='+ACFA[s.L].toFixed(3)+'  PACF='+PACFA[s.L].toFixed(3), W*0.04, ry+17);
+      ctx.fillStyle=BLU; ctx.fillText('두 묶음 따로 피어슨 상관 = '+rPear.toFixed(3), W*0.04, ry+34);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('산점도 상관계수로 직접 재계산한 값 = '+rCheck.toFixed(3)+' (ACF와 일치)', W*0.04, ry+18);
+      ctx.fillText('ACF는 전체 평균·전체 분산으로 계산해서 값이 다릅니다', W*0.04, ry+51);
 
-      var bx0=W*0.04, bx1=W*0.46, by0=ry+42, bh=Math.min(150,H-by0-32), bw=(bx1-bx0)/MAXLAG42;
+      var bx0=W*0.04, bx1=W*0.46, by0=ry+76, bh=Math.min(120,H-by0-32), bw=(bx1-bx0)/MAXLAG42;
       ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh*0.5); ctx.lineTo(bx1,by0+bh*0.5); ctx.stroke();
-      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('ACF(파랑)·PACF(금) — 12·24개월 봉우리=계절성', bx0, by0-6);
+      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('ACF(파랑)·PACF(금) — '+(s.src===0?'원계열은 천천히 줄어듭니다':'차분 계열은 6·12·18·24에서 솟습니다'), bx0, by0-6);
       for(var L=1; L<=MAXLAG42; L++){
         var xk=bx0+(L-1)*bw;
-        var a=ACF_ALL42[L], p=PACF_ALL42[L];
+        var a=ACFA[L], p=PACFA[L];
         var ha=Math.abs(a)*(bh*0.5), hp=Math.abs(p)*(bh*0.5);
         ctx.fillStyle=BLU; ctx.fillRect(xk+1, a>=0?by0+bh*0.5-ha:by0+bh*0.5, Math.max(1,bw*0.42), ha);
         ctx.fillStyle=GLD; ctx.fillRect(xk+1+bw*0.46, p>=0?by0+bh*0.5-hp:by0+bh*0.5, Math.max(1,bw*0.42), hp);
@@ -373,8 +388,8 @@
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left'; ctx.fillText('시차(1~24개월)', bx0, by0+bh+14);
 
       var px0=W*0.50, px1=W*0.965, pTop=24, pBot=H-40;
-      var xs=[],ys=[]; for(var i=0;i<N42-s.L;i++){ xs.push(TS42[i]); ys.push(TS42[i+s.L]); }
-      var vmin=Math.min.apply(null,TS42)-6, vmax=Math.max.apply(null,TS42)+6;
+      var xs=[],ys=[]; for(var i=0;i<SER.length-s.L;i++){ xs.push(SER[i]); ys.push(SER[i+s.L]); }
+      var vmin=Math.min.apply(null,SER)-6, vmax=Math.max.apply(null,SER)+6;
       var PX=function(v){ return px0+(v-vmin)/(vmax-vmin)*(px1-px0); };
       var PY=function(v){ return pBot-(v-vmin)/(vmax-vmin)*(pBot-pTop); };
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(px0,pBot); ctx.lineTo(px1,pBot); ctx.moveTo(px0,pTop); ctx.lineTo(px0,pBot); ctx.stroke();
@@ -388,8 +403,8 @@
       ctx.strokeStyle=RED; ctx.lineWidth=1.6; ctx.beginPath();
       ctx.moveTo(PX(vmin+6), PY(slope*(vmin+6)+intercept)); ctx.lineTo(PX(vmax-6), PY(slope*(vmax-6)+intercept)); ctx.stroke();
 
-      E.tapHint(W/2, H*0.95, '슬라이더로 시차 L을 바꾸면 ACF·PACF·산점도가 함께 갱신됩니다', true);
-      E.big('자기상관 — ACF와 PACF', '<b>ACF</b>(자기상관함수)는 시차 L만큼 떨어진 값끼리의 상관을 실제로 계산한 것이고, <b>PACF</b>(편자기상관함수, 더빈-레빈슨 재귀로 계산)는 그 사이 시차들의 영향을 제거한 「순수한」 L 시차 관계입니다. 지금 L='+s.L+'에서 ACF='+ACF_ALL42[s.L].toFixed(3)+', PACF='+PACF_ALL42[s.L].toFixed(3)+'이며, 오른쪽 산점도의 상관계수를 직접 계산해도 같은 값이 나와 서로 다른 두 계산 경로가 일치함을 확인할 수 있습니다. 시차를 1부터 24까지 훑으면 ACF 막대가 12개월·24개월 근처에서 뚜렷이 솟는데, 이것이 계절성이 자기상관에 남기는 「지문」입니다 — 계절 주기와 같은 시차에서 값이 다시 서로 닮아지기 때문입니다.'); }
+      E.tapHint(W/2, H*0.95, '슬라이더=시차 L, 화면 탭=원계열 ↔ 1차 차분 계열', true);
+      E.big('자기상관 — ACF와 PACF', '<b>ACF</b>(자기상관함수)는 시차 L만큼 떨어진 값끼리의 상관을 「전체 평균 하나와 전체 분산」으로 계산한 것이고, <b>PACF</b>(편자기상관함수, 더빈-레빈슨 재귀로 계산)는 그 사이 시차들의 영향을 제거한 「순수한」 L 시차 관계입니다. 지금 '+(s.src===0?'원계열':'1차 차분 계열')+'의 L='+s.L+'에서 ACF='+ACFA[s.L].toFixed(3)+', PACF='+PACFA[s.L].toFixed(3)+'입니다. 오른쪽 산점도의 두 묶음(x[t], x[t+L])에서 평균·분산을 각각 따로 써서 구한 피어슨 상관은 '+rPear.toFixed(3)+'으로 값이 다릅니다. 둘 다 맞는 계산이고 정의가 다릅니다 — 추세가 있으면 뒤 묶음의 평균이 앞 묶음보다 높은데, 피어슨은 이 평균 차이를 지워 버리고 ACF는 전체 평균 하나로 빼므로 그 차이가 남습니다. 그래서 <b>원계열의 ACF는 추세 때문에 천천히 줄어들 뿐</b>이라(12·24 근처에 봉우리가 없습니다) AR·MA 차수를 읽을 수 없고, 화면을 탭해 <b>1차 차분한 계열</b>로 바꾸면 추세가 사라져 6·12·18·24개월에서 ACF가 솟는 계절 변동이 드러납니다(이 자료는 3월·9월에 두 번 오르는 6개월 간격의 패턴이 겹쳐 있어 6의 배수에서 솟습니다).'); }
   },
 
   // ══════════ 5. 예측 — 평활과 ARIMA ══════════
@@ -400,20 +415,22 @@
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'from statsmodels.tsa.arima.model import ARIMA', hl:'ARIMA'},
-        {t:'ARIMA(y_train, order=(1,1,1)).fit().forecast(10)', hl:'order=(1,1,1)'},
-        {t:'y.ewm(alpha=alpha).mean()   # 지수평활', hl:'.ewm'}
+        {t:'res = ARIMA(y_train, order=(1,1,1)).fit()', hl:'order=(1,1,1)'},
+        {t:'res = res.append(y_test, refit=False)  # 실제값 반영', hl:'append'},
+        {t:'pred = res.predict(start=len(y_train))  # 한 달 앞', hl:'predict'},
+        {t:'y.ewm(alpha=a, adjust=False).mean().shift(1)', hl:'.ewm'},
+        {t:'# 계절: seasonal_order=(0,1,0,12) 를 order 와 함께', dim:true}
       ];
-      var codeBot=codePanel(E, W*0.04, 10, W*0.44, code, 'forecast.py', 2);
+      var codeBot=codePanel(E, W*0.04, 10, W*0.44, code, 'forecast.py', [0,1,2]);
       var sesR=evalSES(s.alpha);
       var ry=codeBot+16;
       ctx.textAlign='left'; ctx.font='11.5px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=GLD; ctx.fillText('α='+s.alpha.toFixed(2)+'  지수평활 검증 MSE = '+sesR.mse.toFixed(1), W*0.04, ry);
-      ctx.fillStyle=BLU; ctx.fillText('이동평균(3개월) 검증 MSE = '+MA_RESULT42.mse.toFixed(1), W*0.04, ry+18);
-      ctx.fillStyle=GRN; ctx.fillText('ARIMA(1,1,1) 검증 MSE = '+ARIMA_RESULT42.mse.toFixed(1)+' (φ='+ARIMA_PARAMS42.phi.toFixed(2)+' θ='+ARIMA_PARAMS42.theta.toFixed(2)+')', W*0.04, ry+36);
+      ctx.fillStyle=GLD; ctx.fillText('α='+s.alpha.toFixed(2)+'  지수평활 MSE = '+sesR.mse.toFixed(1)+'  (α=1: '+evalSES(1).mse.toFixed(1)+')', W*0.04, ry);
+      ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+      ctx.fillText('모든 방법을 같은 방식으로 평가: 한 달 앞 예측 후 실제값 반영', W*0.04, ry+18);
 
-      var bx0=W*0.04, bx1=W*0.46, by0=ry+58, bh=Math.min(90,H-by0-56);
-      var methods=[{name:'이동평균',mse:MA_RESULT42.mse,col:BLU},{name:'지수평활',mse:sesR.mse,col:GLD},{name:'ARIMA',mse:ARIMA_RESULT42.mse,col:GRN}];
+      var bx0=W*0.04, bx1=W*0.46, by0=ry+44, bh=Math.min(84,H-by0-40);
+      var methods=[{name:'이동평균',mse:MA_RESULT42.mse,col:BLU},{name:'지수평활',mse:sesR.mse,col:GLD},{name:'ARIMA',mse:ARIMA_RESULT42.mse,col:GRN},{name:'계절ARIMA',mse:SARIMA_RESULT42.mse,col:PUR}];
       var maxmse=Math.max.apply(null,methods.map(function(m){ return m.mse; }));
       ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('검증 구간(10개월) MSE 비교', bx0, by0-6);
@@ -422,10 +439,8 @@
         var xk=bx0+mi*bw, hh=(m.mse/maxmse)*bh*0.82;   // *0.82: 막대 값 라벨이 위 제목과 겹치지 않게 여유 확보
         ctx.fillStyle=m.col; ctx.fillRect(xk+bw*0.2, by0+bh-hh, bw*0.6, hh);
         ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='center'; ctx.fillText(m.name, xk+bw*0.5, by0+bh+14);
-        ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=m.col; ctx.fillText(m.mse.toFixed(0), xk+bw*0.5, by0+bh-hh-6);
+        ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=m.col; ctx.fillText(m.mse<100?m.mse.toFixed(1):m.mse.toFixed(0), xk+bw*0.5, by0+bh-hh-6);
       });
-      ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
-      ctx.fillText('AR=과거 값에 의존 · I=차분으로 추세 제거 · MA=과거 오차를 보정', bx0, by0+bh+30);
 
       var px0=W*0.50, px1=W*0.965, pTop=22, pBot=H-40;
       var xmin=0,xmax=N42-1;
@@ -437,17 +452,18 @@
       ctx.strokeStyle=DIM; ctx.lineWidth=1.4; ctx.beginPath();
       TS42.forEach(function(v,i){ var x=PX(i),y=PY(v); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
       ctx.strokeStyle=RED; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(PX(N42-HOLDOUT42),pTop); ctx.lineTo(PX(N42-HOLDOUT42),pBot); ctx.stroke(); ctx.setLineDash([]);
-      ctx.strokeStyle=GLD; ctx.lineWidth=1.8; ctx.beginPath();
-      sesR.forecasts.forEach(function(v,i){ var x=PX(N42-HOLDOUT42+i), y=PY(v); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
-      ctx.strokeStyle=GRN; ctx.lineWidth=1.8; ctx.beginPath();
-      ARIMA_RESULT42.forecasts.forEach(function(v,i){ var x=PX(N42-HOLDOUT42+i), y=PY(v); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
+      function fline(arr,col){ ctx.strokeStyle=col; ctx.lineWidth=1.8; ctx.beginPath();
+        arr.forEach(function(v,i){ var x=PX(N42-HOLDOUT42+i), y=PY(v); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke(); }
+      fline(sesR.forecasts,GLD); fline(ARIMA_RESULT42.forecasts,GRN); fline(SARIMA_RESULT42.forecasts,PUR);
       ctx.font='11px sans-serif'; ctx.textAlign='left';
-      ctx.fillStyle=DIM; ctx.fillText('― 실제값', px0+4, pTop+14);
-      ctx.fillStyle=GLD; ctx.fillText('― 지수평활', px0+78, pTop+14);
-      ctx.fillStyle=GRN; ctx.fillText('― ARIMA', px0+170, pTop+14);
+      ctx.fillStyle=DIM; ctx.fillText('― 실제값', px0+4, pTop-6);
+      ctx.fillStyle=GLD; ctx.fillText('― 지수평활', px0+66, pTop-6);
+      ctx.fillStyle=GRN; ctx.fillText('― ARIMA', px0+140, pTop-6);
+      ctx.fillStyle=PUR; ctx.fillText('― 계절ARIMA', px0+206, pTop-6);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 α를 바꿔 지수평활 예측과 오차가 실시간으로 바뀌는 것을 보세요', true);
-      E.big('예측 — 평활과 ARIMA', '가장 단순한 예측은 최근 몇 개월의 <b>이동평균</b>을 그대로 다음 달 값으로 쓰는 것으로, 검증 MSE '+MA_RESULT42.mse.toFixed(1)+'입니다. <b>지수평활</b>은 최근 값일수록 더 크게, 오래된 값일수록 기하급수적으로 작게 가중해 한 줄 재귀식(수준=α×실제값+(1−α)×이전 수준)으로 계산하는데, 계수 α를 슬라이더로 바꾸면 MSE가 실제로 재계산되어 지금 α='+s.alpha.toFixed(2)+'에서 '+evalSES(s.alpha).mse.toFixed(1)+'입니다. <b>ARIMA</b>는 세 부품의 조합입니다 — <b>I</b>(차분)가 추세를 제거해 정상성을 만들고, <b>AR</b>이 차분된 값을 과거 차분값들의 선형결합으로, <b>MA</b>가 과거 예측 오차를 보정해 다음 값을 추정합니다. 실제로 φ(AR계수)='+ARIMA_PARAMS42.phi.toFixed(2)+', θ(MA계수)='+ARIMA_PARAMS42.theta.toFixed(2)+'를 데이터로부터 추정해 예측하면 검증 MSE '+ARIMA_RESULT42.mse.toFixed(1)+'로 이 장의 세 방법 중 가장 정확합니다.'); }
+      var best=methods.slice().sort(function(a,b){return a.mse-b.mse;})[0];
+      E.big('예측 — 평활과 ARIMA', '모든 방법을 같은 방식으로 평가합니다 — 앞 '+TRAIN42.length+'개월로 학습하고, 뒤 '+HOLDOUT42+'개월은 한 달 앞만 예측한 뒤 실제값을 반영해 오차(MSE)를 잽니다. <b>이동평균</b>(최근 3개월 평균)은 '+MA_RESULT42.mse.toFixed(1)+'입니다. <b>지수평활</b>은 최근 값일수록 크게 가중해 한 줄 재귀식(수준=α×실제값+(1−α)×이전 수준)으로 계산하며, 슬라이더의 α='+s.alpha.toFixed(2)+'에서 '+evalSES(s.alpha).mse.toFixed(1)+'입니다. α를 키울수록 줄어 α=1(바로 직전 값 그대로)이면 '+evalSES(1).mse.toFixed(1)+'까지 내려갑니다. <b>ARIMA(1,1,1)</b>는 I(차분)로 추세를 지우고 AR이 과거 차분값을, MA가 과거 예측 오차를 이용해 다음 값을 추정하며, 데이터에서 φ='+ARIMA_PARAMS42.phi.toFixed(2)+', θ='+ARIMA_PARAMS42.theta.toFixed(2)+'를 찾아 MSE '+ARIMA_RESULT42.mse.toFixed(1)+'입니다(statsmodels 로 돌리면 φ=0.41, θ=−0.68, MSE 217.6으로 가깝습니다. 한꺼번에 10개월을 예측하는 forecast(10)은 실제값을 반영하지 않아 855.1로 훨씬 큽니다). 계절 차분(12개월 전과의 차이)을 더한 <b>계절 ARIMA(1,1,1)(0,1,0,12)</b>는 '+SARIMA_RESULT42.mse.toFixed(1)+'입니다. 가장 낮은 방법은 '+best.name+'이며, 계절을 모르는 ARIMA는 직전 값을 그대로 쓰는 것과 거의 차이가 없습니다 — 방법의 이름이 정확도를 정하는 것이 아니라 자료의 구조(여기서는 계절)를 모형이 담았는지가 정합니다.'); }
   }
 
   ];

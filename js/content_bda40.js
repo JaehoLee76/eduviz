@@ -186,9 +186,18 @@
 
   // ── 40.3 엘보우/실루엣 스윕 ────────────────────────────────────────────────────
   var K_SWEEP40=[1,2,3,4,5,6,7];
+  // 각 k 에서 시작 점을 40가지로 바꿔 돌려 SSE 가 가장 낮은 결과를 채택(n_init 를 충분히 준 KMeans 와 같은 방식).
+  // 확인 환경: scikit-learn KMeans(n_clusters=k, n_init=50, random_state=0~3) 의 inertia_ 가 k=1~7 에서 350.77·167.48·49.76·16.68·11.49·8.80·7.74 로 모두 일치, silhouette_score 도 k=2~7 에서 0.522·0.708·0.777·0.639·0.652·0.648 로 일치.
+  function bestKmeans40(k){
+    var best=null;
+    for(var st=0; st<N40; st++){
+      var r=kmeansRunG(PX40,PY40,N40,k,farthestInitG(PX40,PY40,N40,k,st),50);
+      if(!best||r.sse<best.sse-1e-9) best=r;
+    }
+    return best;
+  }
   var ELBOW_CURVE40=K_SWEEP40.map(function(k){
-    var init=farthestInitG(PX40,PY40,N40,k,0);
-    var r=kmeansRunG(PX40,PY40,N40,k,init,50);
+    var r=bestKmeans40(k);
     return {k:k, sse:r.sse, sil:(k>1?silhouetteG(PX40,PY40,N40,r.assign,k):null)};
   });
   function detectElbow40(curve){
@@ -274,6 +283,13 @@
     return -1;
   })();
 
+  // 병합을 앞에서부터 (점 수−k)번 적용했을 때 군집 크기(큰 순) — 연결법에 따라 나뉘는 모양이 어떻게 달라지는지 보여 준다.
+  function sizesAtK40(merges,k){
+    var mem={}; for(var i=0;i<NS40;i++) mem[i]=[i];
+    var live={}; for(i=0;i<NS40;i++) live[i]=true;
+    for(var mi=0; mi<NS40-k; mi++){ var m=merges[mi]; mem[m.id]=mem[m.a].concat(mem[m.b]); delete live[m.a]; delete live[m.b]; live[m.id]=true; }
+    return Object.keys(live).map(function(id){ return mem[id].length; }).sort(function(a,b){return b-a;});
+  }
   // ── 40.5 DBSCAN: 두 초승달 + 잡음 4점 ─────────────────────────────────────
   var MX40=[], MY40=[];
   (function(){
@@ -375,7 +391,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (원래 라벨 → 분류로 풀기 → 군집으로 풀기)', true);
-      E.big('지도학습과 무엇이 다른가', '같은 40건의 구매 데이터를 두 가지 방식으로 볼 수 있습니다. <b>분류</b>는 정답(무리 번호)을 알고 있다는 전제 아래, 훈련 32건으로 각 무리의 중심을 실제로 계산하고 검증 8건을 가장 가까운 중심에 배정합니다 — 정확도 '+CLASS_ACC40.toFixed(3)+'('+CLASS_CORRECT40+'/'+TE40.length+')로 「맞았다·틀렸다」를 정답과 대조해 잴 수 있습니다. <b>군집</b>은 정답을 아예 쓰지 않습니다. k=4로 K-평균을 실제로 반복계산해 수렴시키면 SSE(군집 내 거리제곱합, 응집도) '+KM4.sse.toFixed(2)+'를 얻지만, 이 숫자는 「얼마나 정답을 맞혔는가」가 아니라 「같은 무리로 묶인 점들이 서로 얼마나 가까운가」를 잴 뿐입니다. 지도학습은 정답 대비 정확도로, 군집분석은 정답 없이 응집도로 스스로를 평가합니다 — 이것이 이번 장부터 다루는 <b>비지도학습</b>의 근본적인 차이입니다.'); }
+      E.big('지도학습과 무엇이 다른가', '같은 40건의 구매 데이터를 두 가지 방식으로 볼 수 있습니다. <b>분류</b>는 정답(무리 번호)을 알고 있다는 전제 아래, 훈련 32건으로 각 무리의 중심을 실제로 계산하고 검증 8건을 가장 가까운 중심에 배정합니다 — 정확도 '+CLASS_ACC40.toFixed(3)+'('+CLASS_CORRECT40+'/'+TE40.length+')로 「맞았다·틀렸다」를 정답과 대조해 잴 수 있습니다. <b>군집</b>은 정답을 아예 쓰지 않습니다. k=4로 K-평균을 실제로 반복계산해 수렴시키면 SSE(군집 내 거리제곱합, 응집도) '+KM4.sse.toFixed(2)+'를 얻지만, 이 숫자는 「얼마나 정답을 맞혔는가」가 아니라 「같은 무리로 묶인 점들이 서로 얼마나 가까운가」를 잴 뿐입니다. 지도학습은 정답 대비 정확도로, 군집분석은 정답 없이 응집도로 스스로를 평가합니다. (이 자료는 네 무리가 서로 떨어져 있어 8건이 모두 맞는 쉬운 경우입니다 — 정확도 1.0 은 분류가 늘 쉽다는 뜻이 아니라 두 평가 방식의 차이를 보이는 시연입니다. 분류기도 가장 단순한 최근접 중심 한 가지일 뿐이고, 결정나무·로지스틱 회귀처럼 정답을 써서 학습하는 모델은 모두 같은 지도학습 분류입니다.) — 이것이 이번 장부터 다루는 <b>비지도학습</b>의 근본적인 차이입니다.'); }
   },
 
   // ══════════ 2. K-means — 중심이 옮겨가며 수렴 ══════════
@@ -439,7 +455,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '슬라이더로 k와 반복 단계를 바꿔 할당·중심·SSE가 실제로 재계산되는 것을 보세요', true);
-      E.big('K-means — 중심이 옮겨가며 수렴', 'K-평균은 두 단계를 실제로 번갈아 반복합니다: <b>할당</b>(각 점을 가장 가까운 중심에 배정)과 <b>중심 갱신</b>(배정된 점들의 평균으로 중심을 옮김). k='+s.k+'일 때 반복 단계 슬라이더를 끝까지 밀면 SSE가 더 이상 줄지 않는 지점(수렴)에 도달합니다. 그런데 <b>초기 중심을 어디서 시작하느냐가 결과를 바꿉니다</b> — k=4에서 퍼진 시작점으로 출발하면 SSE '+KM4.sse.toFixed(2)+'에 수렴하지만, 한 무리 안에서만 4개 초기 중심을 고르면(한 무리를 둘로 쪼개고 다른 두 무리를 하나로 묶어버려) SSE '+KM4_BAD.sse.toFixed(2)+'라는 훨씬 나쁜 국소최적에 갇힙니다 — 같은 데이터, 같은 k, 오직 시작점만 다른데 결과가 이렇게 벌어집니다. 실전에서는 이 문제를 피하려고 여러 초기값으로 여러 번 돌려 SSE가 가장 낮은 결과를 채택합니다.'); }
+      E.big('K-means — 중심이 옮겨가며 수렴', 'K-평균은 두 단계를 실제로 번갈아 반복합니다: <b>할당</b>(각 점을 가장 가까운 중심에 배정)과 <b>중심 갱신</b>(배정된 점들의 평균으로 중심을 옮김). k='+s.k+'일 때 반복 단계 슬라이더를 끝까지 밀면 SSE가 더 이상 줄지 않는 지점(수렴)에 도달합니다. 그런데 <b>초기 중심을 어디서 시작하느냐가 결과를 바꿉니다</b> — k=4에서 퍼진 시작점으로 출발하면 SSE '+KM4.sse.toFixed(2)+'에 수렴하지만, 한 무리 안에서만 4개 초기 중심을 고르면(한 무리를 둘로 쪼개고 다른 두 무리를 하나로 묶어버려) SSE '+KM4_BAD.sse.toFixed(2)+'라는 훨씬 나쁜 국소최적에 갇힙니다 — 같은 데이터, 같은 k, 오직 시작점만 다른데 결과가 이렇게 벌어집니다. 실전에서는 이 문제를 피하려고 여러 초기값으로 여러 번 돌려 SSE가 가장 낮은 결과를 채택합니다. 여기서 「나쁜 초기값」은 일부러 한 무리 안에서만 고른 경우이고, 사이킷런의 기본 초기화(k-means++)는 이 쉬운 자료에서 거의 늘 16.68 에 도착합니다. 그래도 n_init 가 필요한 이유는, 기본 초기화로 한 번만 돌려도 무작위 시드 200개 중 10개는 k=4 에서 최악 46.31 에 걸리고(k=7 이면 200개 중 192개가 최저값 7.74 에 못 미침) 한 번의 결과로는 알 수 없기 때문입니다(확인 환경: scikit-learn KMeans(n_init=1, random_state=0~199)).'); }
   },
 
   // ══════════ 3. 몇 개로 나눌 것인가 ══════════
@@ -451,7 +467,7 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
         {t:'for k in range(1, 8):', dim:true},
-        {t:'    km = KMeans(n_clusters=k).fit(X)', hl:'KMeans'},
+        {t:'    km = KMeans(n_clusters=k, n_init=50, random_state=0).fit(X)', hl:'n_init=50'},
         {t:'    sse.append(km.inertia_)', hl:'inertia_'},
         {t:'    sil.append(silhouette_score(X, km.labels_))', hl:'silhouette_score'}
       ];
@@ -494,7 +510,7 @@
       for(var kk=1;kk<=7;kk++) ctx.fillText(''+kk, sx(kk), rBot+13);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 k를 훑어 SSE·실루엣 값을 실제로 확인하세요', true);
-      E.big('몇 개로 나눌 것인가', '군집 수 k는 알고리즘이 정해주지 않습니다. <b>엘보우 방법</b>은 k를 1부터 늘려가며 SSE가 「더 이상 크게 줄지 않는」 꺾이는 지점을 찾습니다 — 실제로 각 k에서 K-평균을 수렴시켜 SSE 곡선을 그리고, 시작점과 끝점을 잇는 직선에서 가장 멀리 벗어난 점을 찾는 방식으로 계산하면 k='+ELBOW_K40+'을 가리킵니다. <b>실루엣 계수</b>는 각 점이 「자기 군집과는 얼마나 가깝고 남의 군집과는 얼마나 먼가」(b−a)/max(a,b)를 실제로 재서 평균 낸 값으로, k='+BEST_SIL_K40+'에서 최고점('+ELBOW_CURVE40[BEST_SIL_K40-1].sil.toFixed(3)+')을 찍습니다. '+(ELBOW_K40!==BEST_SIL_K40?'이 데이터에서는 두 기준이 서로 다른 k를 가리킵니다 — SSE는 군집을 더 잘게 쪼갤수록 항상(단조롭게) 줄어들기 때문에 「어디서 멈출까」는 판단이 필요하지만, 실루엣은 자체적으로 상한이 있어 더 원칙적인 비교가 가능합니다.':'이 데이터에서는 두 기준이 우연히 일치합니다.')+' 실전에서는 두 지표가 갈릴 때 도메인 지식(무리를 나눈 뒤 실제로 활용 가능한가)으로 최종 k를 정합니다.'); }
+      E.big('몇 개로 나눌 것인가', '군집 수 k는 알고리즘이 정해주지 않습니다. <b>엘보우 방법</b>은 k를 1부터 늘려가며 SSE가 「더 이상 크게 줄지 않는」 꺾이는 지점을 찾습니다 — 실제로 각 k에서 K-평균을 수렴시켜 SSE 곡선을 그리고, 시작점과 끝점을 잇는 직선에서 가장 멀리 벗어난 점을 찾는 방식으로 계산하면 k='+ELBOW_K40+'을 가리킵니다. <b>실루엣 계수</b>는 각 점이 「자기 군집과는 얼마나 가깝고 남의 군집과는 얼마나 먼가」(b−a)/max(a,b)를 실제로 재서 평균 낸 값으로, k='+BEST_SIL_K40+'에서 최고점('+ELBOW_CURVE40[BEST_SIL_K40-1].sil.toFixed(3)+')을 찍습니다. '+(ELBOW_K40!==BEST_SIL_K40?'이 데이터에서는 두 기준이 서로 다른 k를 가리킵니다. 네 무리는 서로 겹치지 않고 떨어져 있으며, SSE 는 k=2→3 에서 '+(ELBOW_CURVE40[1].sse-ELBOW_CURVE40[2].sse).toFixed(1)+', k=3→4 에서 '+(ELBOW_CURVE40[2].sse-ELBOW_CURVE40[3].sse).toFixed(1)+' 줄고 k=4→5 부터는 '+(ELBOW_CURVE40[3].sse-ELBOW_CURVE40[4].sse).toFixed(1)+' 안팎으로 작게 줄어듭니다. 시작과 끝을 잇는 직선에서 가장 먼 점을 고르는 규칙은 앞쪽의 큰 낙차에 끌려 k='+ELBOW_K40+'을 고르지만, 낙차가 확 줄어드는 곳은 k=4 이후라서 눈으로 읽으면 4 로도 읽힙니다. 엘보우는 곡선을 어떻게 읽느냐에 따라 달라지는 주관적 기준이고, 실루엣은 무리가 서로 떨어진 정도를 직접 재서 k='+BEST_SIL_K40+'를 가리킵니다. SSE 는 군집을 잘게 쪼갤수록 항상 줄기 때문에 멈출 곳을 판단해야 하는 반면, 실루엣은 −1~1 범위가 정해져 있어 k 끼리 직접 비교할 수 있습니다.':'이 데이터에서는 두 기준이 우연히 일치합니다.')+' 실전에서는 두 지표가 갈릴 때 도메인 지식(무리를 나눈 뒤 실제로 활용 가능한가)으로 최종 k를 정합니다.'); }
   },
 
   // ══════════ 4. 계층적 군집과 덴드로그램 ══════════
@@ -508,10 +524,10 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
         {t:'from sklearn.cluster import AgglomerativeClustering', hl:'AgglomerativeClustering'},
-        {t:"model = AgglomerativeClustering(linkage='"+LINK_NAMES40[s.link]+"',", hl:"linkage='"+LINK_NAMES40[s.link]+"'"},
-        {t:'                                 distance_threshold='+s.cut.toFixed(1)+')', hl:'distance_threshold'}
+        {t:'model = AgglomerativeClustering(n_clusters=None,', hl:'n_clusters=None'},
+        {t:"    linkage='"+LINK_NAMES40[s.link]+"', distance_threshold="+s.cut.toFixed(1)+")", hl:'distance_threshold'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'hier_dendro.py', 1);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'hier_dendro.py', [1,2]);
       var D=DENDRO40[s.link];
       var appliedMerges=D.merges.filter(function(m){return m.h<=s.cut;}).length;
       var nClusters=NS40-appliedMerges;
@@ -559,6 +575,14 @@
       }
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
       ctx.fillText('세로축 = 병합 높이(거리)', rx0, rTop-8);
+      var szLine=function(k){ return [0,1,2].map(function(i){ return sizesAtK40(MERGES40[i],k).join(','); }); };
+      var sameK=[2,3,4].filter(function(k){ var z=szLine(k); return z[0]===z[1]&&z[1]===z[2]; });
+      var diffK=[2,3,4].filter(function(k){ return sameK.indexOf(k)<0; });
+      ctx.fillStyle=TXT;
+      if(diffK.length){ var z0=szLine(diffK[0]);
+        ctx.fillText(diffK[0]+'개로 자르면 군집 크기가 달라집니다: 단일 ['+z0[0]+'] · 완전 ['+z0[1]+'] · 평균 ['+z0[2]+']', rx0, rBot+36);
+        ctx.fillStyle=DIM; ctx.fillText((sameK.length?sameK.join('·')+'개로 자르면 세 방법의 크기가 같습니다':'')+' (순서가 갈린 '+FIRST_DIFF40+'번째 병합 이후에만 차이)', rx0, rBot+52);
+      } else { ctx.fillText('2·3·4개로 자르면 세 방법의 군집 크기가 모두 같습니다', rx0, rBot+36); }
 
       E.tapHint(W/2, H*0.95, '연결법·자르는 높이 슬라이더로 병합 순서·군집 수가 실제로 바뀌는 것을 보세요', true);
       E.big('계층적 군집과 덴드로그램', '계층적 군집은 가장 가까운 두 개체(또는 무리)부터 하나씩 실제로 병합해 나갑니다. 「가까움」을 재는 방식이 <b>연결법</b>입니다 — 단일 연결은 두 무리 사이 가장 가까운 점끼리의 거리, 완전 연결은 가장 먼 점끼리의 거리, 평균 연결은 모든 쌍의 평균 거리를 씁니다. 8개 점으로 세 연결법을 모두 실제로 계산해 보면, 처음 네 번의 병합(뚜렷하게 가까운 쌍)은 방식과 무관하게 같지만 <b>'+FIRST_DIFF40+'번째 병합부터 단일 연결과 완전 연결의 순서가 실제로 달라집니다</b> — 어느 무리를 먼저 합칠지에 대한 판단이 갈리는 것입니다. 다 병합된 결과는 <b>덴드로그램</b>(나무 그림)으로 남는데, 이 나무를 어느 <b>높이에서 자르느냐</b>가 곧 최종 군집 수를 정합니다 — 높이를 슬라이더로 낮추면 더 잘게, 높이면 더 굵게 묶입니다. K-means와 달리 k를 미리 정하지 않고 나무를 다 그린 뒤에 원하는 세밀도로 잘라볼 수 있는 것이 계층적 군집의 강점입니다.'); }
@@ -588,6 +612,11 @@
       ctx.fillStyle=GRN; ctx.fillText('핵심점 '+nCore+'개', W*0.04, ry+19);
       ctx.fillStyle=BLU; ctx.fillText('경계점 '+nBorder+'개', W*0.04+90, ry+19);
       ctx.fillStyle=RED; ctx.fillText('잡음점 '+nNoise+'개', W*0.04+180, ry+19);
+      var plat=(function(){ var best=null, cur=null;
+        for(var e=0.2; e<=4.0001; e+=0.05){ var Rr=dbscanG(MX40,MY40,NM40,e,s.minPts), key=Rr.nClusters+'/'+Rr.nNoise;
+          if(cur&&cur.key===key){ cur.hi=e; cur.n++; } else { cur={key:key,lo:e,hi:e,n:1,c:Rr.nClusters,z:Rr.nNoise}; }
+          if(cur.c>0 && (!best||cur.n>best.n)) best={key:cur.key,lo:cur.lo,hi:cur.hi,n:cur.n,c:cur.c,z:cur.z}; }
+        return best; })();
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('핵심점=반경 안 이웃≥minPts, 경계점=핵심점 이웃이지만 자신은 부족, 잡음=어디에도 못 낌', W*0.04, ry+40);
 
@@ -616,6 +645,8 @@
       function PX(v){ return px0+(v/x1max)*(px1-px0); }
       function PY(v){ return pBot-(v/x2max)*(pBot-pTop); }
       frame40(px0,px1,pTop,pBot,'x1','x2')(ctx);
+      ctx.font='11px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='left';
+      ctx.fillText(plat?('eps 0.2~4.0 을 훑어 군집이 생기는 결과 중 가장 길게 같은 구간: '+plat.lo.toFixed(2)+'~'+plat.hi.toFixed(2)+' (군집 '+plat.c+'개·잡음 '+plat.z+'개)'):'eps 0.2~4.0 어디서도 군집이 만들어지지 않습니다', px0, pBot+36);
       for(var j=0;j<NM40;j++){
         var lab=R.labels[j];
         if(lab===-1){ ctx.strokeStyle=RED; ctx.lineWidth=1.4; var xx=PX(MX40[j]),yy=PY(MY40[j]); ctx.beginPath(); ctx.moveTo(xx-3.5,yy-3.5); ctx.lineTo(xx+3.5,yy+3.5); ctx.moveTo(xx+3.5,yy-3.5); ctx.lineTo(xx-3.5,yy+3.5); ctx.stroke(); }
@@ -628,7 +659,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '슬라이더로 eps·minPts를 바꿔 핵심점·경계점·잡음점 개수가 실제로 재계산되는 것을 보세요', true);
-      E.big('밀도로 묶다 — DBSCAN', 'K-means는 항상 중심으로부터의 거리로 나누기 때문에 초승달처럼 휘어진 모양은 가운데를 가로질러 잘못 잘라버립니다 — 실제로 이 데이터에 K-means(k=2)를 돌리면 한 군집에 초승달1의 점 '+m1[Object.keys(m1)[0]]+'개와 초승달2의 점이 뒤섞입니다. <b>DBSCAN</b>은 거리 대신 <b>밀도</b>로 접근합니다: 반경 eps 안에 이웃이 minPts개 이상이면 <b>핵심점</b>, 핵심점의 이웃이지만 자신은 이웃이 부족하면 <b>경계점</b>, 어느 핵심점과도 연결되지 않으면 <b>잡음점</b>으로 실제로 분류합니다. eps='+s.eps.toFixed(2)+', minPts='+s.minPts+'에서는 핵심점 '+nCore+'개·경계점 '+nBorder+'개가 서로 연결되어 초승달 모양 그대로 군집 '+R.nClusters+'개를 찾아내고, 일부러 섞어둔 동떨어진 점 4개는 잡음점 '+nNoise+'개로 자동으로 걸러집니다. eps를 너무 작게 하면 이웃이 부족해 거의 다 잡음이 되고, minPts를 너무 크게 해도 마찬가지입니다 — 슬라이더로 직접 그 붕괴 지점을 확인할 수 있습니다.'); }
+      E.big('밀도로 묶다 — DBSCAN', 'K-means는 항상 중심으로부터의 거리로 나누기 때문에 초승달처럼 휘어진 모양은 가운데를 가로질러 잘못 잘라버립니다 — 실제로 이 데이터에 K-means(k=2)를 돌리면 한 군집에 초승달1의 점 '+m1[Object.keys(m1)[0]]+'개와 초승달2의 점이 뒤섞입니다. <b>DBSCAN</b>은 거리 대신 <b>밀도</b>로 접근합니다: 반경 eps 안에 이웃이 minPts개 이상이면 <b>핵심점</b>, 핵심점의 이웃이지만 자신은 이웃이 부족하면 <b>경계점</b>, 어느 핵심점과도 연결되지 않으면 <b>잡음점</b>으로 실제로 분류합니다. eps='+s.eps.toFixed(2)+', minPts='+s.minPts+'에서는 핵심점 '+nCore+'개·경계점 '+nBorder+'개, 군집 '+R.nClusters+'개, 잡음점 '+nNoise+'개입니다. '+(R.nClusters===2&&nNoise===4?'핵심점과 경계점이 서로 연결되어 초승달 모양 그대로 군집 2개를 찾아내고, 일부러 섞어둔 동떨어진 점 4개는 잡음점으로 걸러졌습니다.':(R.nClusters===0?'군집이 하나도 만들어지지 않아 모든 점이 잡음입니다 — 이 설정으로는 초승달을 찾지 못합니다.':'이 설정은 초승달 2개와 잡음 4개로 깔끔하게 나뉘지 않은 경우입니다.'))+'  eps를 너무 작게 하면 이웃이 부족해 거의 다 잡음이 되고, minPts를 너무 크게 해도 마찬가지입니다 — 슬라이더로 직접 그 붕괴 지점을 확인할 수 있습니다. eps 를 정하는 기준은 「결과가 안정된 구간을 찾는 것」입니다 — '+(plat?'eps 를 0.2~4.0 에서 0.05 간격으로 훑었을 때 minPts='+s.minPts+' 에서 군집이 생기며 같은 결과(군집 '+plat.c+'개·잡음 '+plat.z+'개)가 가장 길게 이어지는 구간은 '+plat.lo.toFixed(2)+'~'+plat.hi.toFixed(2)+' 입니다. 그 안쪽 값이 믿을 만하고, 구간 가장자리에서는 조금만 달라져도 결과가 바뀝니다.':'minPts='+s.minPts+' 에서는 eps 0.2~4.0 어디서도 군집이 만들어지지 않으므로 minPts 부터 낮춰야 합니다.')); }
   }
 
   ];

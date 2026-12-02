@@ -100,8 +100,8 @@
   // ── 토픽 모델링: LDA(collapsed Gibbs 표집, K=2) ──────────────────────────────────────────────
   var K43=2, ALPHA43=0.5, BETA43=0.1, V43=VOCAB43.length;
   var TOKEN_DOCS43=STAGE3.map(function(toks){ return toks.map(function(t){ return VOCAB43.indexOf(t); }); });
-  var LDA_RESULT43=(function(){
-    var rng=LCG(431177);
+  function runLDA43(seed){
+    var rng=LCG(seed);
     var docTopicCount=[]; for(var d=0;d<Ndoc43;d++) docTopicCount.push(new Array(K43).fill(0));
     var topicWordCount=[]; for(var k=0;k<K43;k++) topicWordCount.push(new Array(V43).fill(0));
     var topicTotal=new Array(K43).fill(0);
@@ -135,11 +135,19 @@
     var theta=docTopicCount.map(function(row){ var s=row.reduce(function(a2,b2){ return a2+b2; },0)+K43*ALPHA43; return row.map(function(c){ return (c+ALPHA43)/s; }); });
     var phi=topicWordCount.map(function(row,k){ var s=topicTotal[k]+V43*BETA43; return row.map(function(c){ return (c+BETA43)/s; }); });
     return {theta:theta, phi:phi};
-  })();
+  }
+  var LDA_RESULT43=runLDA43(431177);
   var TOPWORDS43=LDA_RESULT43.phi.map(function(row){
     var idxs=row.map(function(v,i){ return i; });
     idxs.sort(function(a,b){ return row[b]-row[a]; });
     return idxs.slice(0,5).map(function(i){ return {word:VOCAB43[i], p:row[i]}; });
+  });
+
+  // 시드(초기 무작위 배정)만 바꿔 같은 코드를 다시 돌린 결과 — 상위 단어가 달라지면 「수렴」이 한 가지 답을 뜻하지 않는다.
+  var ALT_SEEDS43=[1,2,3];
+  var ALT_TOP43=ALT_SEEDS43.map(function(sd){
+    var r=runLDA43(sd);
+    return r.phi.map(function(row){ var idxs=row.map(function(v,i){ return i; }); idxs.sort(function(a,b){ return row[b]-row[a]; }); return idxs.slice(0,3).map(function(i){ return VOCAB43[i]; }).join('·'); });
   });
 
   // ── 감성 분석: 사전 기반 + 나이브베이즈 ──────────────────────────────────────────────
@@ -177,6 +185,7 @@
     [0,1].forEach(function(c){
       var logp=Math.log((model.classCount[c]||1e-9)/model.nTrain);
       toks.forEach(function(w){
+        if(model.vocab.indexOf(w)<0) return;   // 학습에 없던 단어는 무시(CountVectorizer 와 같음)
         var cnt=(model.wordCount[c][w]||0);
         var p=(cnt+1)/(model.totalWords[c]+model.V);
         logp+=Math.log(p);
@@ -203,12 +212,34 @@
     enter:function(E){ this.s={stage:0}; E.setOn([]); },
     tap:function(E){ this.s.stage=(this.s.stage+1)%4; E.blip(360+this.s.stage*60,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
-      var code=[
-        {t:'tokens = re.findall(r"[A-Za-z]+", doc.lower())', hl:'re.findall'},
-        {t:'tokens = [w for w in tokens if w not in STOPWORDS]', hl:'STOPWORDS'},
-        {t:'tokens = [stemmer.stem(w) for w in tokens]', hl:'.stem('}
+      var codeA=[
+        {t:'import re', dim:true},
+        {t:'tokens = re.findall(r"[A-Za-z]+", doc)', hl:'re.findall'},
+        {t:'tokens = [w.lower() for w in tokens]', hl:'.lower()'}
       ];
-      var actLine = s.stage<=1?0:(s.stage===2?1:2);
+      var codeB=[
+        {t:"STOPWORDS = {'the','a','an','and','was','with',", dim:true},
+        {t:"    'but','not','this','made','felt','overall',", dim:true},
+        {t:"    'of','is','in','on','to'}", dim:true},
+        {t:'tokens = [w for w in tokens if w not in STOPWORDS]', hl:'STOPWORDS'}
+      ];
+      var codeC=[
+        {t:'def cut(w, suf, add=""):', dim:true},
+        {t:'    ok = w.endswith(suf) and len(w) > len(suf) + 2', dim:true},
+        {t:'    return w[:-len(suf)] + add if ok else w', dim:true},
+        {t:'def simple_stem(w):', dim:true},
+        {t:'    for chain in ([("ies","y"),("es",""),("s","")],', dim:true},
+        {t:'                  [("ing",""),("ed","")], [("ly","")]):', dim:true},
+        {t:'        for suf, add in chain:', dim:true},
+        {t:'            if suf == "s" and w.endswith("ss"): break', dim:true},
+        {t:'            if cut(w, suf, add) != w:', dim:true},
+        {t:'                w = cut(w, suf, add); break', dim:true},
+        {t:'    return w', dim:true},
+        {t:'tokens = [simple_stem(w) for w in tokens]', hl:'simple_stem'}
+      ];
+      var code=(s.stage<=1)?codeA:(s.stage===2?codeB:codeC);
+      var actLine = (s.stage===0)?1:(s.stage===1?2:3);
+      if(s.stage===3) actLine=11;
       var codeBot=codePanel(E, W*0.04, 10, W*0.44, code, 'preprocess.py', actLine);
       var st=PIPE_STAGES[s.stage];
       var tc=tokenCount(st.toks), vc=vocabSize(st.toks);
@@ -217,6 +248,10 @@
       ctx.fillStyle=GLD; ctx.fillText(st.name+' 후: 토큰 '+tc+'개, 서로 다른 단어(어휘) '+vc+'개', W*0.04, ry);
 
       var bx0=W*0.04, bx1=W*0.46, by0=ry+30, bh=Math.min(140,H-by0-32), bw=(bx1-bx0)/4;
+      if(bh<60){
+        ctx.font='11px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
+        PIPE_STAGES.forEach(function(row,ri){ ctx.fillStyle=(ri===s.stage)?GLD:DIM; ctx.fillText(row.name+': 토큰 '+tokenCount(row.toks)+' · 어휘 '+vocabSize(row.toks), W*0.04, ry+22+ri*16); });
+      } else {
       ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.moveTo(bx0,by0+bh); ctx.lineTo(bx1,by0+bh); ctx.stroke();
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('단계별 남은 토큰 수(연한)·어휘 수(진한)', bx0, by0-6);
       var maxTc=tokenCount(PIPE_STAGES[0].toks);
@@ -228,6 +263,8 @@
         if(ri===s.stage){ ctx.strokeStyle=RED; ctx.lineWidth=1.4; ctx.strokeRect(xk+1,by0-2,bw-2,bh+4); }
         ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='center'; ctx.fillText(row.name, xk+bw/2, by0+bh+14);
       });
+
+      }
 
       var px0=W*0.50, px1=W*0.965, pTop=16, pBot=H-16;
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
@@ -251,11 +288,16 @@
     tap:function(E){ this.s.doc=(this.s.doc+1)%Ndoc43; E.blip(380+this.s.doc*20,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
+        {t:'# docs: 원문 8개, STOPWORDS·simple_stem: 43.1에서 정의', dim:true},
+        {t:'docs_clean = [" ".join(simple_stem(w) for w in', hl:'docs_clean'},
+        {t:'    re.findall(r"[A-Za-z]+", d.lower())', dim:true},
+        {t:'    if w not in STOPWORDS) for d in docs]', dim:true},
         {t:'from sklearn.feature_extraction.text import TfidfVectorizer', hl:'TfidfVectorizer'},
-        {t:'X = TfidfVectorizer().fit_transform(docs)', hl:'.fit_transform'},
-        {t:'idf = log((1+N)/(1+df)) + 1', hl:'idf ='}
+        {t:'vec = TfidfVectorizer(norm=None)   # 길이 정규화 끔', hl:'norm=None'},
+        {t:'X = vec.fit_transform(docs_clean)  # 43.1 결과', hl:'.fit_transform'},
+        {t:'# idf = log((1+N)/(1+df)) + 1  (smooth_idf 기본값)', dim:true}
       ];
-      var codeBot=codePanel(E, W*0.04, 10, W*0.44, code, 'tfidf.py', 2);
+      var codeBot=codePanel(E, W*0.04, 10, W*0.44, code, 'tfidf.py', [1,2,3,5,6]);
       var ry=codeBot+16;
       ctx.textAlign='left'; ctx.font='11.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=GLD; ctx.fillText('문서 D'+(s.doc+1)+' — "'+DOCS_RAW43[s.doc].slice(0,32)+'…"', W*0.04, ry);
@@ -311,9 +353,10 @@
       var code=[
         {t:'from sklearn.metrics.pairwise import cosine_similarity', hl:'cosine_similarity'},
         {t:'sim = cosine_similarity(X)   # 문서 x 문서 행렬', hl:'cosine_similarity(X)'},
-        {t:'sim.argsort()[::-1]   # 가장 닮은 문서쌍 찾기', dim:true}
+        {t:'np.fill_diagonal(sim, 0)    # 자기 자신(1.0) 제외', hl:'fill_diagonal'},
+        {t:'i, j = np.unravel_index(sim.argmax(), sim.shape)', hl:'argmax'}
       ];
-      var codeBot=codePanel(E, W*0.04, 10, W*0.44, code, 'similarity.py', 1);
+      var codeBot=codePanel(E, W*0.04, 10, W*0.44, code, 'similarity.py', [1,2,3]);
       var ry=codeBot+16;
       ctx.textAlign='left'; ctx.font='11.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=GLD; ctx.fillText('가장 닮은 문서쌍: D'+(BEST_PAIR43.i+1)+'·D'+(BEST_PAIR43.j+1)+' (코사인 '+BEST_PAIR43.v.toFixed(3)+')', W*0.04, ry);
@@ -324,6 +367,7 @@
       ctx.fillText('D'+(SELFDOC43+1)+'을 단어수만 그대로 2배로 「길게」 쓴 가상 문서와 비교하면:', W*0.04, ry+58);
       ctx.fillStyle=RED; ctx.fillText('유클리드 거리 '+EUC_SELF43.toFixed(3)+'로 큽니다(길이가 다르므로)', W*0.04, ry+76);
       ctx.fillStyle=GRN; ctx.fillText('코사인 유사도는 '+COS_SELF43.toFixed(3)+' — 방향(내용)이 같아 그대로입니다', W*0.04, ry+94);
+      ctx.fillStyle=DIM; ctx.fillText('(길이 정규화를 한 TF-IDF는 2배로 늘려도 거리가 0이 됩니다)', W*0.04, ry+112);
 
       var px0=W*0.50, pTop=28;
       var side=Math.min(W*0.965-px0, H-16-pTop);
@@ -357,7 +401,7 @@
       var codeBot=codePanel(E, W*0.04, 10, W*0.44, code, 'topic_model.py', 2);
       var ry=codeBot+16;
       ctx.textAlign='left'; ctx.font='11px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=TXT; ctx.fillText('깁스 표집 400회 후 수렴한 단어-토픽 분포 상위 5단어', W*0.04, ry);
+      ctx.fillStyle=TXT; ctx.fillText('깁스 표집 400회 반복 후의 단어-토픽 분포 상위 5단어', W*0.04, ry);
       var ly=ry+20;
       TOPWORDS43.forEach(function(tw,ki){
         ctx.fillStyle=ki===0?GRN:BLU;
@@ -366,6 +410,9 @@
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('토픽에 「긍정적 평가」 같은 이름을 붙이는 것은 알고리즘이 아니라', W*0.04, ly+2*18+16);
       ctx.fillText('사람이 상위 단어를 보고 판단해서 붙이는 몫입니다', W*0.04, ly+2*18+32);
+      ctx.fillStyle=GLD; ctx.fillText('같은 코드를 시드만 바꿔 돌린 상위 3단어(시드마다 달라집니다)', W*0.04, ly+2*18+54);
+      ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
+      ALT_TOP43.forEach(function(tp,ai){ ctx.fillText('시드'+ALT_SEEDS43[ai]+': '+tp[0]+' / '+tp[1], W*0.04, ly+2*18+72+ai*15); });
 
       var px0=W*0.50, px1=W*0.965, pTop=28, pBot=H-40;
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('문서별 토픽 비중(토픽1 초록 · 토픽2 파랑)', px0, pTop-10);
@@ -379,7 +426,7 @@
       ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.moveTo(px0,pBot); ctx.lineTo(px1,pBot); ctx.stroke();
 
       E.tapHint(W/2, H*0.95, '각 문서 막대에서 두 토픽이 실제로 섞인 비율을 확인하세요', false);
-      E.big('숨은 주제를 찾다 — 토픽 모델링', 'LDA는 「문서는 여러 주제의 혼합이고, 주제는 단어들의 확률분포다」라는 가정으로 문서와 단어를 동시에 설명합니다. 깁스 표집(각 단어의 주제 배정을 이웃 배정들의 조건부확률로 반복해서 다시 뽑는 절차)을 400회 실제로 반복해 수렴시키면, 토픽1의 상위 단어는 '+TOPWORDS43[0].slice(0,3).map(function(t){return t.word;}).join('·')+'처럼 나오고 토픽2는 '+TOPWORDS43[1].slice(0,3).map(function(t){return t.word;}).join('·')+'처럼 나옵니다 — 각 문서의 토픽 비중(막대 높이)도 실제 계산값입니다. 알고리즘은 「단어들이 이렇게 묶여 함께 등장한다」는 것만 찾아낼 뿐, 그 묶음에 「호평」이니 「혹평」이니 하는 <b>이름을 붙이는 일은 언제나 사람의 몫</b>입니다.'); }
+      E.big('숨은 주제를 찾다 — 토픽 모델링', 'LDA는 「문서는 여러 주제의 혼합이고, 주제는 단어들의 확률분포다」라는 가정으로 문서와 단어를 동시에 설명합니다. 깁스 표집(각 단어의 주제 배정을 이웃 배정들의 조건부확률로 반복해서 다시 뽑는 절차)을 400회 실제로 반복하면, 이 시드에서 토픽1의 상위 단어는 '+TOPWORDS43[0].slice(0,3).map(function(t){return t.word;}).join('·')+'처럼 나오고 토픽2는 '+TOPWORDS43[1].slice(0,3).map(function(t){return t.word;}).join('·')+'처럼 나옵니다. 그러나 시작 배정(시드)만 바꾸면 상위 단어가 달라집니다('+ALT_TOP43.map(function(tp,ai){ return '시드'+ALT_SEEDS43[ai]+' '+tp[0]+' / '+tp[1]; }).join(', ')+') — 400회를 돌려도 한 가지 정답으로 수렴하는 것이 아니라 시드마다 다른 그럴듯한 답에 멈추며, 문서가 8개뿐이라 토픽도 불안정합니다. 한 토픽에 긍정 단어(excit)와 부정 단어(bor)가 섞이면 이름을 붙일 수 없으므로, 실전에서는 문서를 충분히 모으고 시드·K를 바꿔 결과가 안정적인 토픽만 해석합니다. 각 문서의 토픽 비중(막대 높이)도 실제 계산값입니다. 알고리즘은 「단어들이 이렇게 묶여 함께 등장한다」는 것만 찾아낼 뿐, 그 묶음에 「호평」이니 「혹평」이니 하는 <b>이름을 붙이는 일은 언제나 사람의 몫</b>입니다.'); }
   },
 
   // ══════════ 5. 감성 분석 ══════════
@@ -388,9 +435,9 @@
     tap:function(E){ this.s.negOn=!this.s.negOn; E.blip(this.s.negOn?460:360,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var code=[
-        {t:'lexicon_score(doc, negation=True)   # 사전 기반', hl:'negation=True'},
-        {t:'from sklearn.naive_bayes import MultinomialNB', hl:'MultinomialNB'},
-        {t:'nb.fit(X_train, y_train); nb.predict(X_test)', hl:'.predict'}
+        {t:'lexicon_score(doc, negation=True)   # 사전 기반(직접 만든 함수)', hl:'negation=True'},
+        {t:'nb = make_pipeline(CountVectorizer(token_pattern=r"[a-z\']+"), MultinomialNB())', hl:'MultinomialNB'},
+        {t:'cross_val_score(nb, docs, y, cv=LeaveOneOut())   # 원문 단어 수로 학습, 8겹', hl:'LeaveOneOut'}
       ];
       var codeBot=codePanel(E, W*0.04, 10, W*0.92, code, 'sentiment.py', 0);
       var rows=[];
@@ -398,11 +445,11 @@
       TRAP43.forEach(function(t,ti){ rows.push({snip:t.text, lex:lexiconScore(t.text,s.negOn), nb:TRAP_NB43[ti], truth:t.trueLab, trap:true}); });
 
       var tx0=W*0.04, ty0=codeBot+22, rh=17;
-      var cx={i:tx0, snip:tx0+24, lex:tx0+330, lexv:tx0+392, nbv:tx0+454, truth:tx0+514, ok:tx0+564};
+      var cx={i:tx0, snip:tx0+24, lex:tx0+330, lexv:tx0+392, nbv:tx0+454, truth:tx0+514, ok:tx0+564, nbok:tx0+640};
       ctx.font='600 11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
       ctx.fillText('#', cx.i, ty0); ctx.fillText('문장', cx.snip, ty0); ctx.fillText('사전점수', cx.lex, ty0);
-      ctx.fillText('사전판정', cx.lexv, ty0); ctx.fillText('NB판정', cx.nbv, ty0); ctx.fillText('정답', cx.truth, ty0);
-      ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.moveTo(tx0,ty0+5); ctx.lineTo(tx0+588,ty0+5); ctx.stroke();
+      ctx.fillText('사전판정', cx.lexv, ty0); ctx.fillText('NB판정', cx.nbv, ty0); ctx.fillText('정답', cx.truth, ty0); ctx.fillText('사전맞음', cx.ok, ty0); ctx.fillText('NB맞음', cx.nbok, ty0);
+      ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.moveTo(tx0,ty0+5); ctx.lineTo(tx0+690,ty0+5); ctx.stroke();
 
       var lexCorrect=0, nbCorrect=0, nbN=0;
       rows.forEach(function(row,ri){
@@ -419,17 +466,21 @@
         ctx.fillStyle=lexV===1?GRN:(lexV===0?RED:DIM); ctx.fillText(lexV===1?'긍정':(lexV===0?'부정':'중립'), cx.lexv, ry);
         ctx.fillStyle=row.nb===1?GRN:RED; ctx.fillText(row.nb===1?'긍정':'부정', cx.nbv, ry);
         ctx.fillStyle=row.truth===1?GRN:RED; ctx.fillText(row.truth===1?'긍정':'부정', cx.truth, ry);
-        ctx.fillStyle=lexOk?GRN:RED; ctx.fillText(lexOk?'✓':'✗', cx.ok, ry);
+        ctx.fillStyle=lexOk?GRN:RED; ctx.fillText(lexOk?'✓':'✗', cx.ok+14, ry);
+        ctx.fillStyle=nbOk?GRN:RED; ctx.fillText(nbOk?'✓':'✗', cx.nbok+10, ry);
       });
 
+      var lexOn=0, lexOff=0; for(var q=0;q<8;q++){ var tl=LABELS43[q]; var v1=lexiconScore(DOCS_RAW43[q],true), v0=lexiconScore(DOCS_RAW43[q],false); if((v1>0?1:(v1<0?0:-1))===tl) lexOn++; if((v0>0?1:(v0<0?0:-1))===tl) lexOff++; }
       var sy=ty0+20+rows.length*rh+16;
       ctx.font='11.5px ui-monospace,Menlo,monospace'; ctx.textAlign='left';
       ctx.fillStyle=GLD; ctx.fillText('사전기반 정확도(부정어 '+(s.negOn?'처리 켬':'처리 끔')+', 문서 8개) = '+lexCorrect+'/'+nbN, tx0, sy);
-      ctx.fillStyle=BLU; ctx.fillText('나이브베이즈 정확도(교차검증, 문서 8개) = '+nbCorrect+'/'+nbN, tx0+340, sy);
+      ctx.fillStyle=BLU; ctx.fillText('나이브베이즈 정확도(8겹 교차검증) = '+nbCorrect+'/'+nbN, tx0+340, sy);
+      ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+      ctx.fillText('사전 점수는 이 8문서에 맞춰 정한 것이라 새 문서의 점수가 아닙니다 · 부정어 처리 켬 '+lexOn+'/8, 끔 '+lexOff+'/8', tx0, sy+20);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 부정어 처리를 껐다 켜서 사전 점수가 실제로 바뀌는지 확인', true);
       var trapNeg=rows[8], trapIrony=rows[9];
-      E.big('감성 분석', '<b>사전 기반</b> 방식은 wonderful=+3, terrible=−3처럼 단어마다 미리 매긴 극성 점수를 문장 안에서 실제로 찾아 더합니다. <b>나이브베이즈</b>(학습 기반)는 라벨이 붙은 문서로 단어별 조건부확률을 학습해 새 문장을 분류합니다. 8개 문서에 교차검증을 실제로 적용하면 사전기반은 '+lexCorrect+'/'+nbN+', 나이브베이즈는 '+nbCorrect+'/'+nbN+'을 맞힙니다. 함정 문장 두 개를 얹어 보면 각기 다른 방식으로 발목을 잡습니다 — 「This movie was not terrible」은 지금 부정어 처리를 '+(s.negOn?'켠 상태라 사전 점수가 '+(trapNeg.lex>0?'+':'')+trapNeg.lex+'로 뒤집혀 올바르게 긍정으로 판정되지만':'끈 상태라 사전 점수가 '+trapNeg.lex+'로 terrible의 원래 부호를 그대로 써서 틀리게 부정으로 판정되지만')+', 「Oh great, another boring predictable ending」처럼 <b>반어(비꼬기)</b>로 쓰인 great는 boring·predictable의 부정 점수와 정확히 상쇄되어 부정어 처리를 켜든 끄든 사전 점수가 '+trapIrony.lex+'(중립)에 머뭅니다 — 반어의 어조 자체는 단어 점수를 더하는 방식으로는 애초에 잡을 수 없는 함정입니다.'); }
+      E.big('감성 분석', '<b>사전 기반</b> 방식은 wonderful=+3, terrible=−3처럼 단어마다 미리 매긴 극성 점수를 문장 안에서 실제로 찾아 더합니다. <b>나이브베이즈</b>(학습 기반)는 라벨이 붙은 문서로 단어별 조건부확률을 학습해 새 문장을 분류합니다. 8개 문서로 재면 사전기반은 '+lexCorrect+'/'+nbN+', 나이브베이즈는 '+nbCorrect+'/'+nbN+'을 맞힙니다. 사전의 점수(wonderful +3, boring −2 등)는 이 8문서의 단어에 맞춰 정한 값이라 새 문서에서 잰 점수가 아니고, 나이브베이즈는 한 번에 문서 1개를 빼고 나머지 7개로 학습해 빠진 문서를 맞히는 8겹 교차검증(원문 단어 수로 학습, 43.2의 TF-IDF가 아님)입니다. 8문서라 한 문서가 틀리면 12.5%p가 움직이므로 두 방법의 우열을 가르는 근거는 못 됩니다. 부정어 처리는 이 8문서에서는 켜면 '+lexOn+'/8, 끄면 '+lexOff+'/8로 켠 쪽이 낮은데(문서 7 「not bad but … predictable」의 bad가 뒤집혀 틀립니다), 켜는 이유는 「not terrible」 같은 일반 문장 때문이지 이 정확도 때문이 아닙니다. 함정 문장 두 개를 얹어 보면 각기 다른 방식으로 발목을 잡습니다 — 「This movie was not terrible」은 지금 부정어 처리를 '+(s.negOn?'켠 상태라 사전 점수가 '+(trapNeg.lex>0?'+':'')+trapNeg.lex+'로 뒤집혀 올바르게 긍정으로 판정되지만':'끈 상태라 사전 점수가 '+trapNeg.lex+'로 terrible의 원래 부호를 그대로 써서 틀리게 부정으로 판정되지만')+', 「Oh great, another boring predictable ending」처럼 <b>반어(비꼬기)</b>로 쓰인 great는 boring·predictable의 부정 점수와 상쇄되어 사전 점수가 '+trapIrony.lex+'(중립)입니다. 이 0은 사전 점수(great +3, boring −2, predictable −1)가 우연히 맞아떨어진 값이고 boring을 −3으로 정하면 맞히지만, 핵심은 반어로 쓰인 great가 +3으로 계산된다는 점입니다 — 반어의 어조는 단어 점수를 더하는 방식으로는 잡을 수 없습니다. 나이브베이즈가 이 문장을 맞힌 것은 학습 문서에서 boring·predictable·ending이 부정 문서에 나온 확률의 곱이 great 하나를 이긴 것으로, 반어를 이해해서가 아니라 단어 구성이 우연히 부정 쪽이었기 때문입니다.'); }
   }
 
   ];

@@ -34,7 +34,7 @@
 
   // ── 통계 헬퍼(고정 배열을 실제로 계산) ─────────────────────────────────────
   function mean(a){ return a.reduce(function(s,v){return s+v;},0)/a.length; }
-  function variance(a){ var m=mean(a); return a.reduce(function(s,v){return s+(v-m)*(v-m);},0)/a.length; }
+  function variance(a){ var m=mean(a); return a.reduce(function(s,v){return s+(v-m)*(v-m);},0)/(a.length-1); } // 표본분산(n−1로 나눔) = pandas .var() 기본값
   function stddev(a){ return Math.sqrt(variance(a)); }
   function corr(a,b){ var ma=mean(a),mb=mean(b),n=a.length,sxy=0,sxx=0,syy=0;
     for(var i=0;i<n;i++){ sxy+=(a[i]-ma)*(b[i]-mb); sxx+=(a[i]-ma)*(a[i]-ma); syy+=(b[i]-mb)*(b[i]-mb); }
@@ -64,9 +64,11 @@
   var DP1 = describeMissing(P1), DP2 = describeMissing(P2), DP3 = describeMissing(P3);
   var P2FIX = P2.slice(); P2FIX[5] = (P2[4]+P2[6])/2; // 이상값을 인접월 평균으로 보정
   var DP2FIX = describeMissing(P2FIX);
+  function slope38(a){ var n=a.length, mx=(n-1)/2, my=mean(a), sxy=0, sxx=0; for(var i=0;i<n;i++){ sxy+=(i-mx)*(a[i]-my); sxx+=(i-mx)*(i-mx); } return sxy/sxx; } // 12개월 추세선 기울기(최소제곱, 명/월)
   function growthRate(a){ var f=a[0], l=a[a.length-1]; return (l-f)/f; }
   var GR1=growthRate(P1), GR2FIX=growthRate(P2FIX), GR3=growthRate(P3);
-  var MONTOT=[]; for(var mi=0; mi<12; mi++){ var t=0; [P1,P2,P3].forEach(function(a){ if(a[mi]!=null) t+=a[mi]; }); MONTOT.push(t); }
+  var P1F = P1.slice(); P1F[6] = (P1[5]+P1[7])/2; // 7월 결측을 6·8월 평균으로 채움(pandas interpolate 와 같은 값)
+  var MONTOT=[], MONTOT_NOFILL=[]; for(var mi=0; mi<12; mi++){ var t=0, t0=0; [P1F,P2,P3].forEach(function(a){ t+=a[mi]; }); [P1,P2,P3].forEach(function(a){ if(a[mi]!=null) t0+=a[mi]; }); MONTOT.push(t); MONTOT_NOFILL.push(t0); }
 
   function fmt1(v){ return v.toFixed(1); }
   function fmtPct(v){ return (v*100).toFixed(1)+'%'; }
@@ -118,6 +120,7 @@
       });
       ctx.font='11px sans-serif'; ctx.fillStyle=GRN;
       ctx.fillText('→ 소수 셋째 자리까지 사실상 동일한 숫자입니다', tx, ty+rh*3+8);
+      ctx.fillStyle=DIM; ctx.fillText('분산은 pandas 기본값과 같은 n−1 로 나눈 값입니다', tx, ty+rh*3+26);
 
       // 산점도(오른쪽)
       var px0=W*0.50, px1=W*0.965, pTop=26, pBot=232, xmin=3, xmax=15, ymin=2, ymax=11;
@@ -137,7 +140,7 @@
       if(s.step===0){ ctx.font='11.5px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='center'; ctx.fillText('(아직 그리지 않았습니다 — 화면 탭)', (px0+px1)/2, (pTop+pBot)/2); }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 표만 보기 → A지점 그리기 → B지점 그리기', true);
-      E.big('숫자만 보면 안 보이는 것', '두 지점 A·B의 「광고비 대비 매출증가」 자료 11건씩을 실제로 계산해 보면 평균x '+STA.mx.toFixed(2)+', 평균y '+STA.my.toFixed(2)+', 분산x '+STA.vx.toFixed(2)+', 분산y '+STA.vy.toFixed(2)+', 상관계수 A='+STA.r.toFixed(3)+' · B='+STB.r.toFixed(3)+'로 <b>소수 셋째 자리까지 사실상 같습니다</b>. 표만 보고서라면 두 지점을 「똑같다」고 결론 내렸을 것입니다. 그런데 같은 좌표축 위에 실제로 점을 찍어보면 A지점은 광고비가 늘수록 매출증가가 고르게 늘어나는 직선에 가까운 관계지만, B지점은 뚜렷한 곡선(포화 구간이 있는 관계)입니다 — 요약 숫자로는 완전히 가려져 있던 차이입니다. 이것이 이 장의 핵심 메시지입니다: <b>시각화는 결과를 예쁘게 포장하는 보고 수단이 아니라, 숫자만으로는 놓치는 것을 찾아내는 분석 도구</b>입니다.'); }
+      E.big('숫자만 보면 안 보이는 것', '두 지점 A·B의 「광고비 대비 매출증가」 자료 11건씩을 실제로 계산해 보면 평균x '+STA.mx.toFixed(2)+', 평균y '+STA.my.toFixed(2)+', 분산x '+STA.vx.toFixed(2)+', 분산y '+STA.vy.toFixed(2)+', 상관계수 A='+STA.r.toFixed(3)+' · B='+STB.r.toFixed(3)+'로 <b>소수 셋째 자리까지 사실상 같습니다</b>. 표만 보고서라면 두 지점을 「똑같다」고 결론 내렸을 것입니다. 그런데 같은 좌표축 위에 실제로 점을 찍어보면 A지점은 광고비가 늘수록 매출증가가 고르게 늘어나는 직선에 가까운 관계지만, B지점은 광고비 11 근처에서 정점을 찍고 그 뒤로는 오히려 줄어드는 위로 볼록한 곡선입니다 — 요약 숫자로는 완전히 가려져 있던 차이입니다. 분산은 pandas 의 <code>.var()</code> 기본값과 같은 n−1 로 나눈 표본분산입니다. 6.3 에서 상관계수 r 은 직선 관계만 잰다고 배웠습니다(통계학에서 앤스콤 사중주로 불리는 고전 자료가 바로 이런 구성입니다). 이 장은 그 경고를 분석의 모든 단계에 적용합니다. 이것이 이 장의 핵심 메시지입니다: <b>시각화는 결과를 예쁘게 포장하는 보고 수단이 아니라, 숫자만으로는 놓치는 것을 찾아내는 분석 도구</b>입니다.'); }
   },
 
   // ══════════ 2. 탐색(1단계) — 구조·분포·결측·이상값을 훑다 ══════════
@@ -223,13 +226,13 @@
     tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*60,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var codes=[
-        [{t:'monthly = df[[P1,P2,P3]].sum(axis=1)', hl:'.sum(axis=1)'}],
+        [{t:"df['P1'] = df['P1'].interpolate()   # 7월 결측 = 6·8월 평균", hl:'.interpolate()'}, {t:'monthly = df[[P1,P2,P3]].sum(axis=1)', hl:'.sum(axis=1)'}],
         [{t:"df.loc['6월', ['P1','P2','P3']]", hl:".loc['6월'"}],
         [{t:"fix = df['P2'].copy()", hl:'.copy()'}, {t:"fix['6월'] = (may+jul)/2   # 보정", hl:'보정'}, {t:'df.mean(); fix.mean()   # 왜곡 비교', hl:'.mean()'}],
         [{t:'(fix.iloc[-1]-fix.iloc[0])/fix.iloc[0]', hl:'성장률'}]
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, codes[s.step], 'analyze_12m.py', codes[s.step].length-1);
-      var caps=['6월 총합이 유독 튀는데 — 전체가 늘어난 걸까, 제품 하나 때문일까? 분해해 봅니다',
+      var caps=['결측 7월을 채워 월별 총합을 내면 6월이 유독 큽니다 — 왜일까요?',
                 '6월만 제품별로 떼어 비교하면 원인이 보입니다',
                 '이상값을 인접월 평균으로 보정하면 평균·표준편차가 실제로 이렇게 바뀝니다',
                 '보정한 값으로 세 제품의 성장률(1월→12월)을 실제로 비교합니다'];
@@ -245,11 +248,13 @@
         ctx.strokeStyle=BLU; ctx.lineWidth=2; ctx.beginPath();
         MONTOT.forEach(function(v,i){ var x=sx(i),y=sy(v); if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); });
         ctx.stroke();
-        MONTOT.forEach(function(v,i){ ctx.fillStyle=(i===5)?RED:BLU; ctx.beginPath(); ctx.arc(sx(i),sy(v),(i===5)?4.5:2.6,0,7); ctx.fill(); });
+        MONTOT.forEach(function(v,i){ ctx.fillStyle=(i===5)?RED:(i===6?GLD:BLU); ctx.beginPath(); ctx.arc(sx(i),sy(v),(i===5)?4.5:2.6,0,7); ctx.fill(); });
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='center';
         MON.forEach(function(m,i){ if(i%2===0) ctx.fillText(m, sx(i), rBot+16); });
         ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=RED; ctx.textAlign='left';
         ctx.fillText('6월 총합='+MONTOT[5]+' (다음으로 큰 5월='+MONTOT[4]+')', rx0, rTop-8);
+        ctx.font='11px sans-serif'; ctx.fillStyle=GLD;
+        ctx.fillText('노란 점 = 7월(결측을 채운 합계 '+MONTOT[6]+' · 0으로 두면 '+MONTOT_NOFILL[6]+'로 꺼져 보입니다)', rx0, rBot+34);
       } else if(s.step===1){
         var vals=[P1[5],P2[5],P3[5]], labs=['P1(가전)','P2(의류)','P3(식품)'], cols=[BLU,RED,GRN];
         var maxv=Math.max.apply(null,vals);
@@ -299,10 +304,11 @@
         });
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
         ctx.fillText('1월→12월 성장률(보정된 값 기준)', rx0, rTop-8);
+        ctx.fillText('12개월 추세선 기울기(개/월): P1 '+slope38(P1F).toFixed(1)+' · P2 '+slope38(P2FIX).toFixed(1)+' · P3 '+slope38(P3).toFixed(1), rx0, rBot+34);
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 월별 총합 → 6월 분해 → 이상값 보정 → 성장률 비교', true);
-      E.big('분석(2단계) — 비교·분해·관계를 확인하다', '탐색에서 「6월이 왜 튀었을까?」라는 질문을 만들었다면, 분석 단계는 실제로 답을 냅니다. 월별 총합을 계산해 보면 6월이 '+MONTOT[5]+'로 다음으로 큰 5월('+MONTOT[4]+')보다 훨씬 큰데, 6월만 제품별로 <b>분해</b>해 보면 P2(의류)가 270으로 6월 총합의 '+(P2[5]/MONTOT[5]*100).toFixed(1)+'%를 차지합니다 — 전체가 늘어난 게 아니라 제품 하나 때문이었습니다. 이 이상값을 인접월(5월·7월) 평균으로 보정하면 P2의 평균은 '+fmt1(DP2.mean)+'→'+fmt1(DP2FIX.mean)+', 표준편차는 '+fmt1(stddev(P2))+'→'+fmt1(stddev(P2FIX))+'로 실제로 '+(stddev(P2)/stddev(P2FIX)).toFixed(1)+'배나 부풀려져 있었음이 드러납니다. 그런데 흥미롭게도 <b>성장률(1월 대비 12월)은 원본이든 보정본이든 '+fmtPct(GR2FIX)+'로 똑같습니다</b> — 이상값이 중간(6월)에 있어 양 끝 값에는 영향을 주지 않았기 때문입니다. 보정된 값으로 세 제품을 비교하면 P1 '+fmtPct(GR1)+', P2 '+fmtPct(GR2FIX)+', P3 '+fmtPct(GR3)+'로 P2가 가장 빠르게 컸습니다 — <b>어떤 지표(평균·표준편차·성장률)로 보느냐에 따라 이상값의 영향이 다르다</b>는 것 자체가 분석 단계의 중요한 발견입니다.'); }
+      E.big('분석(2단계) — 비교·분해·관계를 확인하다', '탐색에서 「7월은 왜 비었을까? 6월은 왜 튀었을까?」라는 질문을 만들었다면, 분석 단계는 실제로 답을 냅니다. 먼저 결측: 7월 P1 을 0 으로 두고 더하면 7월 합계가 '+MONTOT_NOFILL[6]+'로 꺼져 마치 실제로 판매가 줄어든 것처럼 보이므로, 이웃한 6월·8월의 평균('+P1F[6]+')으로 채워 합계 '+MONTOT[6]+'로 계산합니다(0 으로 두면 안 되는 이유입니다). 그다음 월별 총합을 보면 6월이 '+MONTOT[5]+'로 다음으로 큰 5월('+MONTOT[4]+')보다 훨씬 큰데, 6월만 제품별로 <b>분해</b>해 보면 P2(의류)가 270으로 6월 총합의 '+(P2[5]/MONTOT[5]*100).toFixed(1)+'%를 차지합니다 — 전체가 늘어난 게 아니라 제품 하나 때문이었습니다. 이 이상값을 인접월(5월·7월) 평균으로 보정하면 P2의 평균은 '+fmt1(DP2.mean)+'→'+fmt1(DP2FIX.mean)+', 표준편차는 '+fmt1(stddev(P2))+'→'+fmt1(stddev(P2FIX))+'로 실제로 '+(stddev(P2)/stddev(P2FIX)).toFixed(1)+'배나 부풀려져 있었음이 드러납니다. 그런데 흥미롭게도 <b>성장률(1월 대비 12월)은 원본이든 보정본이든 '+fmtPct(GR2FIX)+'로 똑같습니다</b> — 이상값이 중간(6월)에 있어 양 끝 값에는 영향을 주지 않았기 때문입니다. 보정된 값으로 세 제품을 비교하면 P1 '+fmtPct(GR1)+', P2 '+fmtPct(GR2FIX)+', P3 '+fmtPct(GR3)+'로 P2가 가장 빠르게 컸습니다 — <b>어떤 지표(평균·표준편차·성장률)로 보느냐에 따라 이상값의 영향이 다르다</b>는 것 자체가 분석 단계의 중요한 발견입니다. 다만 성장률은 처음과 끝 두 값만 쓰므로, 1월이 우연히 낮았다면 그것만으로 크게 부풀려집니다. 처음과 끝 두 값이 믿을 만한지 확인했거나(이번 자료는 두 값 모두 이상값 판정을 통과했습니다), 전 기간의 추세를 보고 싶으면 12개월 전체로 구한 추세선 기울기를 함께 보는 것이 안전합니다.'); }
   },
 
   // ══════════ 4. 활용(3단계) — 정보 구조화 → 시각화 → 시각 표현 ══════════
@@ -383,7 +389,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 표 → 막대 → 선 → 세 표현 비교', true);
-      E.big('활용(3단계) — 정보 구조화 → 시각화 → 시각 표현', '분석에서 얻은 같은 결론(P1 '+fmtPct(GR1)+', P2 '+fmtPct(GR2FIX)+', P3 '+fmtPct(GR3)+' — P2가 가장 빨랐다)을 세 가지 표현으로 실제로 그려 비교합니다. <b>표</b>는 정밀한 값을 다 보여주지만 「누가 가장 큰가」를 알려면 세 숫자를 마음속으로 대조해야 합니다(3개 중 2개씩 짝짓는 경우의 수 = '+nComp+'번). <b>막대그래프</b>는 높이만 보면 계산 없이 한 번에 순위가 보입니다 — 대신 정확한 소수점 값은 감춥니다. <b>선그래프</b>(12개월×3제품, 점 36개)는 결론을 읽으려면 표·막대보다 눈이 더 많이 움직여야 하지만, 그 대가로 <b>6월에 무슨 일이 있었는지</b>(이상값의 타이밍)라는, 표와 막대에는 아예 없는 정보를 보여줍니다. 활용 단계란 정보를 구조화(무엇을 비교할지 정하고) → 시각화(그래프 형태로 옮기고) → 시각 표현(누구에게 무엇을 강조해 보여줄지 고르는) 과정입니다. <b>정답은 하나의 표현이 아니라, 전달하려는 결론에 맞는 표현을 고르는 것</b>입니다.'); }
+      E.big('활용(3단계) — 정보 구조화 → 시각화 → 시각 표현', '분석에서 얻은 같은 결론(P1 '+fmtPct(GR1)+', P2 '+fmtPct(GR2FIX)+', P3 '+fmtPct(GR3)+' — P2가 가장 빨랐다)을 세 가지 표현으로 실제로 그려 비교합니다. <b>표</b>는 정밀한 값을 다 보여주지만 「누가 가장 큰가」를 알려면 세 숫자를 마음속으로 대조해야 합니다(3개 중 2개씩 짝짓는 경우의 수 = '+nComp+'번). <b>막대그래프</b>는 높이만 보면 계산 없이 한 번에 순위가 보입니다 — 대신 정확한 소수점 값은 감춥니다. <b>선그래프</b>(12개월×3제품, 점 36개)는 결론을 읽으려면 표·막대보다 눈이 더 많이 움직여야 하지만, 그 대가로 <b>6월에 무슨 일이 있었는지</b>(이상값의 타이밍)라는, 표와 막대에는 아예 없는 정보를 보여줍니다. 활용 단계란 정보를 구조화(무엇을 비교할지 정하고) → 시각화(그래프 형태로 옮기고) → 시각 표현(누구에게 무엇을 강조해 보여줄지 고르는) 과정입니다. <b>정답은 하나의 표현이 아니라, 전달하려는 결론에 맞는 표현을 고르는 것</b>입니다. 이 장은 전달 대상을 「제품 중 누가 가장 빨리 컸는지 바로 알고 싶은 보고 받는 사람」으로 가정합니다. 이 가정에서는 막대가 가장 빠르고, 대상이 감사팀이면 표가, 원인을 따지는 회의이면 선이 낫습니다.'); }
   },
 
   // ══════════ 5. 세 단계를 관통하는 질문 ══════════
@@ -407,9 +413,9 @@
 
       var rx0=W*0.50, rx1=W*0.965, boxW=(rx1-rx0-2*16)/3, boxH=120, by=40;
       var boxes=[
-        {lab:'탐색', col:BLU, q:'무엇이 있는가?', out:'결측 1건·이상값 1건'},
-        {lab:'분석', col:ORG, q:'왜 그런가?', out:'보정 성장률 P2 '+fmtPct(GR2FIX)},
-        {lab:'활용', col:GRN, q:'어떻게 전달할까?', out:'막대그래프 채택'}
+        {lab:'탐색', col:BLU, q:'무엇이 있는가?', out:'결측 1건 이상값 1건'},
+        {lab:'분석', col:ORG, q:'왜 그런가?', out:'결측·이상값 처리 후 P2 '+fmtPct(GR2FIX)},
+        {lab:'활용', col:GRN, q:'어떻게 전달할까?', out:'순위 전달이면 막대그래프'}
       ];
       boxes.forEach(function(b,i){
         var bx=rx0+i*(boxW+16);
@@ -438,7 +444,7 @@
       ctx.fillText('같은 12개월×3제품 자료가 세 단계를 실제로 관통합니다', rx0, by+boxH+26);
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 탐색 → 분석 → 활용 → 전체 흐름', true);
-      E.big('세 단계를 관통하는 질문', '이 장에서 다룬 12개월×3제품 판매 자료 하나가 세 단계를 실제로 관통했습니다. <b>탐색</b>은 「무엇이 있는가?」를 묻고 결측 '+DP1.missing+'건(P1 7월)과 이상값 1건(P2 6월=270)을 실제 규칙(사분위범위)으로 찾아냈습니다. <b>분석</b>은 「왜 그런가?」를 물어 6월 총합 급증의 원인이 P2 하나임을 분해로 확인하고, 이상값을 보정한 뒤 세 제품의 성장률(P1 '+fmtPct(GR1)+', P2 '+fmtPct(GR2FIX)+', P3 '+fmtPct(GR3)+')을 실제로 비교했습니다. <b>활용</b>은 「누구에게 어떻게 전달할까?」를 물어, 같은 결론이라도 표·막대·선 중 목적에 맞는 표현(이번엔 순위를 빨리 전달하는 막대그래프)을 골랐습니다. 세 단계는 한 방향으로만 흐르지 않습니다 — 활용 단계에서 그린 그림을 보다가 새로운 질문이 떠오르면 다시 탐색으로 돌아가기도 합니다. 다음 장에서는 이 <b>활용(시각 표현)</b> 단계를 더 깊이 파고들어, 무엇을 어떻게 그릴지의 구체적인 방법들을 다룹니다.'); }
+      E.big('세 단계를 관통하는 질문', '이 장에서 다룬 12개월×3제품 판매 자료 하나가 세 단계를 실제로 관통했습니다. <b>탐색</b>은 「무엇이 있는가?」를 묻고 결측 '+DP1.missing+'건(P1 7월)과 이상값 1건(P2 6월=270)을 실제 규칙(사분위범위)으로 찾아냈습니다. <b>분석</b>은 「왜 그런가?」를 물어 6월 총합 급증의 원인이 P2 하나임을 분해로 확인하고, 결측(7월 P1)을 6·8월 평균으로 채우고 이상값을 보정한 뒤 세 제품의 성장률(P1 '+fmtPct(GR1)+', P2 '+fmtPct(GR2FIX)+', P3 '+fmtPct(GR3)+')을 실제로 비교했습니다. <b>활용</b>은 「누구에게 어떻게 전달할까?」를 물어, 같은 결론이라도 표·막대·선 중 목적에 맞는 표현(받는 사람이 순위를 빨리 알아야 한다고 가정했으므로 이번엔 막대그래프)을 골랐습니다. 세 단계는 한 방향으로만 흐르지 않습니다 — 활용 단계에서 그린 그림을 보다가 새로운 질문이 떠오르면 다시 탐색으로 돌아가기도 합니다. 다음 장에서는 이 <b>활용(시각 표현)</b> 단계를 더 깊이 파고들어, 무엇을 어떻게 그릴지의 구체적인 방법들을 다룹니다.'); }
   }
 
   ];

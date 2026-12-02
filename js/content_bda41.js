@@ -52,6 +52,13 @@
   function count41(itemset){ return Math.round(supp41(itemset)*NT41); }
   function conf41(A,B){ return supp41(A.concat(B))/supp41(A); }
   function lift41(A,B){ return supp41(A.concat(B))/(supp41(A)*supp41(B)); }
+  // 우연 확인: A 를 산 n건이 B 를 산 K건과 무작위로 겹친다고 할 때, 겹침이 k건 이상일 확률(초기하분포 꼬리 확률).
+  function chance41(A,B){
+    var N=NT41, n=count41(A), K=count41(B), k=count41(A.concat(B));
+    function C(a,b){ var r=1; for(var i=0;i<b;i++) r=r*(a-i)/(i+1); return r; }
+    var p=0; for(var x=k; x<=Math.min(K,n); x++) p+=C(K,x)*C(N-K,n-x)/C(N,n);
+    return p;
+  }
 
   var ITEM_COUNT41=(function(){ var m={}; ITEMS41.forEach(function(it){ m[it]=count41([it]); }); return m; })();
 
@@ -229,9 +236,10 @@
       var code=[
         {t:'supp = count(A & B) / n_transactions', hl:'count(A & B)'},
         {t:'conf = count(A & B) / count(A)', hl:'count(A & B) / count(A)'},
-        {t:'lift = conf / (count(B) / n_transactions)', hl:'lift'}
+        {t:'lift = conf / (count(B) / n_transactions)', hl:'lift'},
+        {t:'hypergeom.sf(k-1, N, K, n)  # 우연 확률', hl:'hypergeom.sf'}
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'metrics.py', s.step<3?s.step:2);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'metrics.py', s.step<3?[s.step,3]:2);
       var ry=codeBot+20;
       if(s.step<3){
         var r=EX41[s.step];
@@ -242,13 +250,15 @@
         ctx.fillStyle=GRN; ctx.fillText('신뢰도 conf(A→B) = '+count41(r.A.concat(r.B))+'/'+count41(r.A)+' = '+r.conf.toFixed(3), W*0.04, ry+44);
         ctx.fillStyle=(r.lift>=1.5?RED:DIM); ctx.fillText('향상도 lift = '+r.conf.toFixed(3)+' / '+supp41(r.B).toFixed(3)+' = '+r.lift.toFixed(3), W*0.04, ry+64);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        var note=(s.step===2)?'설탕 사면 66.7%가 우유도 삽니다 — 그런데 우유는 원래 55%가 사는 인기 상품입니다':(s.step===1?'기저귀를 사면 100% 맥주도 삽니다 — 향상도 5.0은 우연이라 보기 어렵습니다':'버터를 사면 항상(100%) 빵도 삽니다 — 향상도 2.2로 실제 연관이 있습니다');
-        ctx.fillText(note, W*0.04, ry+86);
+        var note=(s.step===2)?'설탕 사면 66.7%가 우유도 삽니다 — 그런데 우유는 원래 55%가 사는 인기 상품입니다':(s.step===1?'기저귀를 사면 100% 맥주도 삽니다 — 향상도 5.0, 위 확률로 보아 우연이라 보기 어렵습니다':'빵을 산 9건 중 6건(66.7%)이 버터도 삽니다 — 반대 방향 버터→빵은 6/6=100%로 값이 다릅니다');
+        ctx.fillStyle=(chance41(r.A,r.B)<0.05?GRN:DIM); ctx.fillText('우연 확률 = hypergeom.sf('+(count41(r.A.concat(r.B))-1)+', '+NT41+', '+count41(r.B)+', '+count41(r.A)+') = '+(chance41(r.A,r.B)<0.001?chance41(r.A,r.B).toExponential(1):chance41(r.A,r.B).toFixed(3)), W*0.04, ry+84);
+        ctx.fillStyle=DIM;
+        ctx.fillText(note, W*0.04, ry+104);
       } else {
         ctx.textAlign='left'; ctx.font='12.5px sans-serif'; ctx.fillStyle=GLD;
         ctx.fillText('신뢰도만 보면 속습니다 — 향상도로 다시 보면', W*0.04, ry);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('설탕→우유의 신뢰도(0.667)는 버터→빵(0.667)과 같지만, 향상도는 전혀 다릅니다', W*0.04, ry+22);
+        ctx.fillText('설탕→우유의 신뢰도(0.667)는 빵→버터(0.667)와 같지만, 향상도는 전혀 다릅니다', W*0.04, ry+22);
       }
 
       var px0=W*0.49, px1=W*0.965, pTop=30, pBot=225;
@@ -293,7 +303,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 규칙 (빵→버터 → 기저귀→맥주 → 설탕→우유 → 향상도 비교)', true);
-      E.big('세 개의 잣대 — 지지도·신뢰도·향상도', '<b>지지도</b>(supp)는 두 품목이 함께 나타난 거래의 비율, <b>신뢰도</b>(conf)는 A를 산 사람 중 B도 산 비율입니다. 그런데 신뢰도만 보면 속을 수 있습니다 — 설탕→우유는 신뢰도 0.667로 버터→빵(0.667)과 똑같이 「높아」 보이지만, 우유는 원래 전체 거래의 55%에 등장하는 인기 상품이라서 무엇을 사든 우유가 딸려올 확률 자체가 높습니다. <b>향상도</b>(lift = 신뢰도 ÷ B의 원래 지지도)는 이 함정을 실제로 걸러냅니다 — 설탕→우유의 향상도는 1.212로 「우연히 같이 살 확률」에 가깝지만, 기저귀→맥주는 5.000으로 우연이라 보기 어려운 뚜렷한 연관이고, 버터→빵도 2.222로 실제 연관이 있습니다. 세 규칙 모두 실제 거래 데이터에서 계산한 값이며, 향상도가 1에 가까울수록 「B가 원래 잘 팔려서 그런 것뿐」이라는 뜻입니다.'); }
+      E.big('세 개의 잣대 — 지지도·신뢰도·향상도', '<b>지지도</b>(supp)는 두 품목이 함께 나타난 거래의 비율, <b>신뢰도</b>(conf)는 A를 산 사람 중 B도 산 비율입니다. 그런데 신뢰도만 보면 속을 수 있습니다 — 설탕→우유는 신뢰도 0.667로 빵→버터(0.667)와 똑같이 「높아」 보이지만, 우유는 원래 전체 거래의 55%에 등장하는 인기 상품이라서 무엇을 사든 우유가 딸려올 확률 자체가 높습니다. <b>향상도</b>(lift = 신뢰도 ÷ B의 원래 지지도)는 이 함정을 실제로 걸러냅니다 — 설탕→우유의 향상도는 1.212로 「우연히 같이 살 확률」에 가깝지만, 기저귀→맥주는 5.000으로 우연이라 보기 어려운 뚜렷한 연관이고, 빵→버터도 2.222로 실제 연관이 있습니다(향상도는 방향을 바꿔도 같은 값입니다). 세 규칙 모두 실제 거래 데이터에서 계산한 값입니다. 「우연 확률」은 초기하분포로 구합니다 — 전체 N건 중 B가 든 거래가 K건일 때, 무작위로 고른 n건(A가 든 거래 수) 안에 B가 든 것이 k건 이상 섞일 확률이며 hypergeom.sf(k−1, N, K, n)과 같습니다. 이 확률이 작을수록 겹침이 우연이 아닙니다. 또한 향상도가 1에 가까울수록 「B가 원래 잘 팔려서 그런 것뿐」이라는 뜻입니다.'); }
   },
 
   // ══════════ 3. Apriori — 가지를 쳐서 탐색을 줄이다 ══════════
@@ -316,32 +326,33 @@
       ctx.fillStyle=GLD; ctx.fillText('min_sup='+s.minsup.toFixed(2)+' (최소 등장 거래 '+Math.ceil(s.minsup*NT41)+'건)', W*0.04, ry);
       ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
       var hy=ry+22;
-      ctx.fillStyle=DIM; ctx.fillText('k', W*0.04, hy); ctx.fillText('소박한 전수', W*0.04+22, hy); ctx.fillText('실제 시험', W*0.04+120, hy); ctx.fillText('가지친 후', W*0.04+195, hy); ctx.fillText('빈발', W*0.04+270, hy);
+      ctx.fillStyle=DIM; ctx.fillText('k', W*0.04, hy); ctx.fillText('전수', W*0.04+22, hy); ctx.fillText('조인 후보', W*0.04+80, hy); ctx.fillText('가지친 후', W*0.04+160, hy); ctx.fillText('빈발', W*0.04+245, hy);
       levels.forEach(function(l,li){
         var yy=hy+18+li*17;
         ctx.fillStyle=TXT; ctx.fillText(''+l.k, W*0.04, yy);
         ctx.fillStyle=DIM; ctx.fillText(''+l.naive, W*0.04+22, yy);
-        ctx.fillStyle=(l.joined<l.naive)?GRN:TXT; ctx.fillText(''+l.joined, W*0.04+120, yy);
-        ctx.fillStyle=(l.pruned<l.joined)?GRN:TXT; ctx.fillText(''+l.pruned, W*0.04+195, yy);
-        ctx.fillStyle=GLD; ctx.fillText(''+l.freq, W*0.04+270, yy);
+        ctx.fillStyle=(l.joined<l.naive)?GRN:TXT; ctx.fillText(''+l.joined, W*0.04+80, yy);
+        ctx.fillStyle=(l.pruned<l.joined)?GRN:TXT; ctx.fillText(''+l.pruned, W*0.04+160, yy);
+        ctx.fillStyle=GLD; ctx.fillText(''+l.freq, W*0.04+245, yy);
       });
       var lastRow=hy+18+levels.length*17;
       var lvl3=levels.filter(function(l){return l.k===3;})[0];
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      if(lvl3){ ctx.fillText('3항목 조합: 전수라면 '+lvl3.naive+'개를 다 세야 하지만, Apriori는 '+lvl3.joined+'개만 실제로 시험합니다', W*0.04, lastRow+14); }
+      if(lvl3){ ctx.fillText('3항목: 전수 '+lvl3.naive+'개 → 조인 후보 '+lvl3.joined+'개 → 가지친 뒤 '+lvl3.pruned+'개만 실제로 지지도를 셉니다', W*0.04, lastRow+14);
+        ctx.fillText('(2항목은 1항목이 전부 빈발이라 가지칠 것이 없어 전수와 같습니다)', W*0.04, lastRow+30); }
       else { ctx.fillText('이 임계값에서는 3항목 빈발집합이 없어(2항목에서 이미 끝) 더 시험할 후보가 없습니다', W*0.04, lastRow+14); }
 
       var px0=W*0.49, px1=W*0.965, pTop=30, pBot=225;
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(px0,pBot); ctx.lineTo(px1,pBot); ctx.moveTo(px0,pTop); ctx.lineTo(px0,pBot); ctx.stroke();
-      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('단계별 후보 수(로그 축) — 회색=소박한 전수, 초록=Apriori 실제 시험', px0, pTop-8);
+      ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('단계별 후보 수(로그 축) — 회색=전수, 초록=가지친 뒤 실제로 세는 수, 노랑=빈발', px0, pTop-8);
       var maxN=Math.max.apply(null,levels.map(function(l){return l.naive;}));
       var logMax=Math.log10(maxN+1);
       var bw=(px1-px0)/levels.length;
       levels.forEach(function(l,li){
         var xk=px0+li*bw;
         var h1=(Math.log10(l.naive+1)/logMax)*(pBot-pTop);
-        var h2=(Math.log10(l.joined+1)/logMax)*(pBot-pTop);
+        var h2=(Math.log10(l.pruned+1)/logMax)*(pBot-pTop);
         var h3=(Math.log10(l.freq+1)/logMax)*(pBot-pTop);
         var bw3=bw*0.24;
         ctx.fillStyle='rgba(155,153,163,0.55)'; ctx.fillRect(xk+bw*0.08, pBot-h1, bw3, h1);
@@ -352,7 +363,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '슬라이더로 최소 지지도를 바꿔 후보 수가 실제로 줄어드는 것을 보세요', true);
-      E.big('Apriori — 가지를 쳐서 탐색을 줄이다', 'Apriori는 <b>하향 폐쇄 성질</b>(어떤 항목집합이 빈발하지 않으면 그것을 포함하는 더 큰 집합도 절대 빈발할 수 없다)을 이용해 후보를 미리 쳐냅니다. min_sup='+s.minsup.toFixed(2)+'일 때, 3항목 조합을 전부 세면 '+levels.filter(function(l){return l.k===3;}).map(function(l){return l.naive;})[0]||84+'개를 일일이 확인해야 하지만, 실제로는 <b>2항목 빈발집합끼리만 조합</b>(조인)해 후보를 만들고, 그중에서도 <b>하위 2항목 집합이 하나라도 빈발이 아니면 즉시 제외</b>(가지치기)합니다 — 이 두 단계만으로 실제로 시험하는 후보가 극적으로 줄어드는 것을 위 표에서 직접 확인할 수 있습니다. min_sup을 슬라이더로 낮추면 살아남는 항목집합이 늘어 더 깊은 단계(4항목)까지 탐색이 이어지고, 높이면 1~2단계에서 일찍 멈춥니다 — 실제로 계산해 보지 않으면 어느 쪽이 「적당한」 임계값인지 알 수 없습니다.'); }
+      E.big('Apriori — 가지를 쳐서 탐색을 줄이다', 'Apriori는 <b>하향 폐쇄 성질</b>(어떤 항목집합이 빈발하지 않으면 그것을 포함하는 더 큰 집합도 절대 빈발할 수 없다)을 이용해 후보를 미리 쳐냅니다. min_sup='+s.minsup.toFixed(2)+'일 때, 3항목 조합을 전부 세면 '+(levels.filter(function(l){return l.k===3;}).map(function(l){return l.naive;})[0]||84)+'개를 일일이 세야 하지만, 실제로는 <b>2항목 빈발집합끼리만 조합</b>(조인)해 후보를 만들고, 그중에서도 <b>하위 2항목 집합이 하나라도 빈발이 아니면 즉시 제외</b>(가지치기)한 뒤 남은 후보만 실제로 지지도를 셉니다 — 표의 「가지친 후」 열이 바로 세는 수이고, 전수와 비교해 얼마나 줄었는지는 3항목부터 드러납니다. min_sup을 슬라이더로 낮추면 살아남는 항목집합이 늘어 더 깊은 단계(4항목)까지 탐색이 이어지고, 높이면 1~2단계에서 일찍 멈춥니다 — 실제로 계산해 보지 않으면 어느 쪽이 「적당한」 임계값인지 알 수 없습니다.'); }
   },
 
   // ══════════ 4. 규칙을 만들고 고르다 ══════════
@@ -422,7 +433,7 @@
       var code=[
         {t:'top = rules.sort_values("lift", ascending=False)', hl:'sort_values'},
         {t:'top.head(4)   # 추천·매대배치 후보', hl:'head(4)'},
-        {t:'rules[rules.support < 0.1]  # 표본이 얇은 규칙 주의', hl:'support < 0.1'}
+        {t:'rules.sort_values("support").head(3)  # 표본이 얇은 규칙', hl:'sort_values("support")'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'apply_rules.py', s.step===0?1:2);
       var ry=codeBot+18;
@@ -434,14 +445,14 @@
           ctx.fillStyle=GRN; ctx.fillText((ri+1)+') '+ruleText41(r)+'  향상도='+r.lift.toFixed(2), W*0.04, ry+22+ri*16);
         });
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('1위 규칙은 실제로 매대를 나란히 두거나, 장바구니에 함께 추천할 후보입니다', W*0.04, ry+22+4*16+8);
+        ctx.fillText('1위 규칙은 매대·추천 후보입니다 — 다만 '+count41(RULES41[0].ant.concat(RULES41[0].cons))+'건짜리라 확정이 아니라 더 큰 자료로 확인할 가설입니다', W*0.04, ry+22+4*16+8);
       } else if(s.step===1){
         ctx.fillStyle=RED; ctx.fillText('함정: 지지도가 낮은(표본이 얇은) 규칙', W*0.04, ry);
         ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
         ctx.fillText(ruleText41(THINNEST_RULE41), W*0.04, ry+22);
         ctx.fillStyle=RED; ctx.fillText('지지도='+THINNEST_RULE41.supp.toFixed(3)+' (전체 '+NT41+'건 중 겨우 '+count41(THINNEST_RULE41.ant.concat(THINNEST_RULE41.cons))+'건) · 신뢰도='+THINNEST_RULE41.conf.toFixed(2), W*0.04, ry+42);
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-        ctx.fillText('신뢰도·향상도가 완벽해 보여도 표본이 몇 건 안 되면 우연일 위험이 큽니다', W*0.04, ry+64);
+        ctx.fillText('신뢰도 '+THINNEST_RULE41.conf.toFixed(2)+'·향상도 '+THINNEST_RULE41.lift.toFixed(2)+'로 기준을 넘어도 표본이 몇 건 안 되면 우연일 위험이 큽니다', W*0.04, ry+64);
         ctx.fillText('(이 몇 건이 조금만 달랐어도 규칙 자체가 안 나왔을 수 있습니다)', W*0.04, ry+80);
       } else {
         ctx.fillStyle=PUR; ctx.fillText('연관 분석은 「순서」를 보지 않습니다', W*0.04, ry);
@@ -472,7 +483,7 @@
         ctx.font='11px sans-serif'; ctx.textAlign='left'; ctx.fillStyle=BLU; ctx.fillText('■ 지지도', px0, pTop+2);
         ctx.fillStyle=RED; ctx.fillText('■ 향상도(축척 다름)', px0+70, pTop+2);
       } else if(s.step===1){
-        ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('생존 규칙 20개의 지지도 분포(표본 크기)', px0, pTop-8);
+        ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left'; ctx.fillText('후보 규칙 '+RULES41.length+'개의 지지도 분포(표본 크기)', px0, pTop-8);
         var sorted=RULES41.slice().sort(function(a,b){return a.supp-b.supp;});
         var bw2=(px1-px0)/sorted.length;
         var maxS=Math.max.apply(null,sorted.map(function(r){return r.supp;}));
@@ -496,7 +507,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (추천 후보 → 함정 → 순서 확장)', true);
-      E.big('실무에서 쓰는 법', '향상도 상위 규칙은 그대로 <b>교차판매·매대 배치·추천</b>의 후보가 됩니다 — 1위 규칙('+RULES41[0]?ruleText41(RULES41[0]):''+')은 실제 매대를 나란히 두거나 장바구니 화면에 함께 추천할 근거가 됩니다. 다만 함정이 있습니다: 규칙 '+ruleText41(THINNEST_RULE41)+'은 지지도 '+THINNEST_RULE41.supp.toFixed(3)+'로 전체 '+NT41+'건 중 겨우 '+count41(THINNEST_RULE41.ant.concat(THINNEST_RULE41.cons))+'건에서 나온 규칙입니다 — 신뢰도·향상도가 완벽해 보여도 <b>표본이 얇으면 우연일 위험</b>이 큽니다. 그리고 연관 분석은 「함께 샀다」만 볼 뿐 「먼저 샀다·나중에 샀다」는 시간 순서를 전혀 보지 않으며, 상관관계가 곧 인과관계는 아니라는 점도 항상 조심해야 합니다. 거래에 시간 순서가 기록되어 있다면 이 방법을 확장한 <b>순차 패턴 마이닝</b>으로 "A를 산 다음에 B를 산다" 같은 순서 있는 규칙까지 찾을 수 있습니다.'); }
+      E.big('실무에서 쓰는 법', '향상도 상위 규칙은 그대로 <b>교차판매·매대 배치·추천</b>의 후보가 됩니다 — 1위 규칙('+(RULES41[0]?ruleText41(RULES41[0]):'')+')은 매대를 나란히 두거나 장바구니 화면에 함께 추천할 후보입니다. 다만 이 자료는 20건짜리 설명용이라 4건도 얇은 표본이며, 실무에서는 규칙마다 건수를 함께 보고하고 더 큰 자료로 확인합니다(몇 건부터 안전하다는 정해진 기준은 없고, 최소 지지도로 먼저 거릅니다). 함정이 있습니다: 규칙 '+ruleText41(THINNEST_RULE41)+'은 지지도 '+THINNEST_RULE41.supp.toFixed(3)+'로 전체 '+NT41+'건 중 겨우 '+count41(THINNEST_RULE41.ant.concat(THINNEST_RULE41.cons))+'건에서 나온 규칙입니다 — 신뢰도 '+THINNEST_RULE41.conf.toFixed(2)+'·향상도 '+THINNEST_RULE41.lift.toFixed(2)+'로 기준을 넘어도 <b>표본이 얇으면 우연일 위험</b>이 큽니다. 그리고 연관 분석은 「함께 샀다」만 볼 뿐 「먼저 샀다·나중에 샀다」는 시간 순서를 전혀 보지 않으며, 상관관계가 곧 인과관계는 아니라는 점도 항상 조심해야 합니다. 거래에 시간 순서가 기록되어 있다면 이 방법을 확장한 <b>순차 패턴 마이닝</b>으로 "A를 산 다음에 B를 산다" 같은 순서 있는 규칙까지 찾을 수 있습니다.'); }
   }
 
   ];
