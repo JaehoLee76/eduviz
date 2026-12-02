@@ -283,7 +283,7 @@
   },
 
   // 9.4 개념 비교형 논술 — TWA vs STEL 비교표 조립
-  { id:'hyg9_04',
+  { id:'hyg9_04', hudOff:true,
     enter:function(E){ this.s={step:0, auto:false}; E.setOn([]); },
     tap:function(E){ this.s.step=(this.s.step+1)%5; },
     draw:function(E){ var s=this.s, st=s.step, ctx=E.ctx, W=E.W, H=E.H;

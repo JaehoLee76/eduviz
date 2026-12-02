@@ -113,6 +113,8 @@
     ctx.fillText=function(t,x,y){ if(_hudOn && isHudSentence(t,parseFloat(ctx.font)||12,ctx.font)){ _hudBuf.push({t:String(t),x:x,y:y}); return; } return of(t,x,y); };
     ctx.strokeText=function(t,x,y){ if(_hudOn && isHudSentence(t,parseFloat(ctx.font)||12,ctx.font)) return; return os(t,x,y); };
   }
+  // 렌더러(HygDoc 등)가 문서 레이아웃으로 글 위치를 직접 정할 때, fn 실행 동안만 HUD 가로채기를 끈다(기본 동작 불변)
+  function hudSuspend(fn){ var p=_hudOn; _hudOn=false; try{ return fn(); } finally{ _hudOn=p; } }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function flushHud(){
     if(!hudEl) return;
@@ -858,7 +860,7 @@
 
   // ---------- engine facade (장면에 전달) ----------
   var E = {
-    get ctx(){return ctx;}, get W(){return W;}, get H(){return H;}, get frame(){return frameN;}, get frozen(){return _frozenFlag;},
+    get ctx(){return ctx;}, get W(){return W;}, get H(){return H;}, get frame(){return frameN;}, get frozen(){return _frozenFlag;}, hudSuspend:hudSuspend,
     introEnd:function(story){ showIntroEnd(story); },
     P:P, setOn:setOn, NL:new NumberLine(), Plot:new Plot(), COL:COL, S:function(){return S;},
     say:say, big:big, controls:controls, bind:bind, blip:blip, next:next, quiz:quiz,
