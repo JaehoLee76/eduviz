@@ -1,5 +1,5 @@
 /* 인공지능 제11장 — Transformer: Attention·Q/K/V·Self-Attention·위치인코딩·병렬처리
-   출처: 「혁펜하임의 Easy! 딥러닝」 Ch.8 (RNN→Attention→Self-Attention). 「Attention Is All You Need」(Vaswani 외, 2017).
+   참고: 「Attention Is All You Need」(Vaswani 외, 2017).
    동작(behavior)만. 텍스트=content/ai11.json. 엔진 js/engine.js 공유. 색: AI=시안.
    골든룰: 어텐션 가중치는 전부 실제 내적(dot)→Softmax로 계산(베껴 그리기 금지). N×N 셀프어텐션 행렬도 실측. */
 (function(){
@@ -25,7 +25,7 @@
       var scores=KIN.map(function(o){ return dot(q,o.k); }), w=softmax(scores);   // 실제 내적→Softmax
       // 입력 토큰 + 주목도 막대
       var n=KIN.length, x0=W*0.16, gap=W*0.20, by=H*0.30;
-      ctx.fillStyle='#dfeef0'; ctx.font='600 16px sans-serif'; ctx.textAlign='left'; ctx.fillText('입력 문장(인코더)', x0, by-46);
+      ctx.fillStyle='#dfeef0'; ctx.font='600 16px sans-serif'; ctx.textAlign='left'; ctx.fillText('입력 문장(인코더)', x0, by+68);
       var mx=0; for(var i=0;i<n;i++) if(w[i]>w[mx]) mx=i;
       for(i=0;i<n;i++){ var cx=x0+i*gap;
         // 주목도 막대(softmax 가중치)
@@ -67,7 +67,7 @@
       ctx.fillStyle=GLD; ctx.font='600 15px sans-serif';
       ctx.fillText('쿼리', cx+q[0]*(R+24), cy-q[1]*(R+24));  // 원 바깥쪽으로 더 밀어 — 방향이 키 벡터와 겹칠 때도 라벨 분리
       // 내적·softmax 실측
-      var scores=keys.map(function(o){ return dot(q,o.v); }), w=softmax(scores.map(function(v){return v*3;}));  // 온도 스케일
+      var scores=keys.map(function(o){ return dot(q,o.v); }), w=softmax(scores);  // 내적 그대로 Softmax
       var px=W*0.60, py=H*0.28;
       ctx.fillStyle='#dfeef0'; ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillText('내적(닮은 정도) → Softmax(주목 분포)', px, py);
       for(i=0;i<3;i++){ var yy=py+34+i*42;
@@ -90,7 +90,7 @@
       var toks=[ {t:'저는', V:[-1.0,0.4]}, {t:'입니다', V:[0.2,1.1]}, {t:'강사', V:[1.0,-0.2]} ];
       var qdir=[[-1.0,0.4],[0.2,1.1],[1.0,-0.2]][s.sel];
       var keys=toks.map(function(o){return o.V;});
-      var scores=keys.map(function(k){ return dot(qdir,k); }), w=softmax(scores.map(function(v){return v*1.6;}));
+      var scores=keys.map(function(k){ return dot(qdir,k); }), w=softmax(scores);
       var cx=W*0.32, cy=H*0.50, R=Math.min(W*0.16,H*0.26);
       // 값 벡터 + 가중치
       var cols=[BLU,GRN,PNK];
@@ -112,7 +112,7 @@
       ctx.fillStyle=CYA; ctx.font='600 15px sans-serif'; ctx.fillText('C = Σ Softmax(Q·Kᵢ) · Vᵢ', px, py+3*54+6);
       ctx.fillStyle=DIM; ctx.font='12.5px sans-serif'; ctx.fillText('Transformer는 Q·K·V를 각각 별도 FC 레이어로 만듭니다.', px, py+3*54+28);
       E.tapHint(W/2, H*0.95, '쿼리를 바꾸면 가중치(굵기)와 맥락벡터 C가 달라집니다', true);
-      E.big('Q · K · V — 질문 · 열쇠 · 값', '어텐션의 세 주역: <b>쿼리</b>는 “무엇에 주목할까?”라 묻고, <b>키</b>는 “나는 이런 단어”라 답하며, <b>값</b>은 실제로 섞이는 의미 벡터입니다. 맥락벡터 C는 쿼리·키 내적을 Softmax한 가중치로 값들을 <b>가중합</b>한 것 — 화면의 C는 실제 가중합입니다.'); }
+      E.big('Q · K · V — 질문 · 열쇠 · 값', '어텐션의 세 주역: <b>쿼리</b>는 “무엇에 주목할까?”라 묻고, <b>키</b>는 “나는 이런 단어”라 답하며, <b>값</b>은 실제로 섞이는 의미 벡터입니다. 맥락벡터 C는 쿼리·키 내적을 Softmax한 가중치로 값들을 <b>가중합</b>한 것 — C는 값 벡터들의 가중합입니다.'); }
   },
 
   // ══════════ 4. Self-Attention — 문장이 스스로를 본다 ══════════
@@ -122,11 +122,11 @@
       E.bind('#fc','input',function(e){ self.s.focus=+e.target.value; document.getElementById('fco').textContent=['그','고양이','가','앉','다'][self.s.focus]; E.blip(360,0.05); }); E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var toks=['그','고양이','가','앉','다'];
-      // 각 토큰 임베딩(결정적 4D) → Q=K=V(셀프어텐션, 간단화). QKᵀ/√d → 행별 Softmax
-      var d=4, emb=toks.map(function(t,i){ var v=[]; for(var j=0;j<d;j++) v.push(Math.sin(i*1.7+j*2.1)+0.3*Math.cos(i*0.9*(j+1))); return v; });
+      // 각 토큰 임베딩(설명용 4D) → Q=K=V(셀프어텐션, 간단화). QKᵀ/√d → 행별 Softmax
+      var d=4, emb=[[0.8,0.3,0.0,0.3],[1.8,1.0,0.2,0.0],[0.3,0.5,0.2,0.0],[0.7,1.0,0.5,0.1],[0.2,0.5,0.8,0.6]];   // 설명용으로 정한 4차원 임베딩(고양이·앉·가 사이가 가깝게)
       var n=toks.length, A=[]; for(var i=0;i<n;i++){ var row=[]; for(var j=0;j<n;j++) row.push(dot(emb[i],emb[j])/Math.sqrt(d)); A.push(softmax(row)); }
       // N×N 히트맵
-      var gx=W*0.18, gy=H*0.16, cell=Math.min(W*0.085,H*0.13);
+      var gx=W*0.18, gy=H*0.16, cell=Math.min(W*0.085,H*0.105);
       ctx.fillStyle=DIM; ctx.font='12px sans-serif'; ctx.textAlign='center';
       ctx.fillText('← 주목 대상(Key) →', gx+n*cell/2, gy-10);
       for(i=0;i<n;i++){ ctx.fillStyle=(i===s.focus)?CYA:DIM; ctx.font=(i===s.focus?'600 ':'')+'13px sans-serif';
@@ -142,7 +142,7 @@
       ctx.fillStyle=DIM; ctx.font='13px sans-serif';
       ctx.fillText('모든 토큰이 모든 토큰을 동시에 봅니다 — RNN처럼 순서대로 X, 한 번에 병렬로.', W*0.16, gy+n*cell+76);
       E.tapHint(W/2, H*0.95, '주목 주체 토큰을 바꿔 그 행(주목 분포)을 보세요', true);
-      E.big('Self-Attention — 문장이 스스로를 본다', '인코더/디코더가 <b>자기 문장 안의 단어들끼리</b> 어텐션을 합니다. 각 토큰을 쿼리·키·값으로 만들어, 모든 토큰 쌍의 내적을 Softmax한 <b>N×N 주목 행렬</b>을 얻죠(화면은 실제 행렬). RNN과 달리 모든 위치를 <b>동시에 병렬</b>로 처리해 빠르고, ‘멀수록 잊혀짐’도 없습니다.'); }
+      E.big('Self-Attention — 문장이 스스로를 본다', '인코더/디코더가 <b>자기 문장 안의 단어들끼리</b> 어텐션을 합니다. 각 토큰을 쿼리·키·값으로 만들어, 모든 토큰 쌍의 내적(√d로 나눔)을 행마다 Softmax한 <b>N×N 주목 행렬</b>을 얻죠(이 예는 Q=K=V로 단순화). RNN과 달리 모든 위치를 <b>동시에 병렬</b>로 처리해 빠르고, ‘멀수록 잊혀짐’도 없습니다.'); }
   },
 
   // ══════════ 5. 위치 인코딩 + 병렬 처리 (Transformer 전체) ══════════
@@ -156,9 +156,9 @@
       ctx.fillStyle='#dfeef0'; ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillText('위치 인코딩 PE(pos, ·) — 차원별 사인/코사인', ox, oy-16);
       for(var i=0;i<d;i++){ var freq=1/Math.pow(10000, (2*Math.floor(i/2))/d);
         ctx.strokeStyle='rgba(61,214,220,0.3)'; ctx.lineWidth=1; ctx.beginPath();
-        for(var p=0;p<=7;p+=0.05){ var val=(i%2===0)?Math.sin(p*freq*6.283):Math.cos(p*freq*6.283); var px=ox+(p/7)*pw, py=oy+i*rowH+rowH/2 - val*rowH*0.42; if(p===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); } ctx.stroke();
+        for(var p=0;p<=7;p+=0.05){ var val=(i%2===0)?Math.sin(p*freq):Math.cos(p*freq); var px=ox+(p/7)*pw, py=oy+i*rowH+rowH/2 - val*rowH*0.42; if(p===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); } ctx.stroke();
         // 현재 pos 값(실측)
-        var v=(i%2===0)?Math.sin(s.pos*freq*6.283):Math.cos(s.pos*freq*6.283);
+        var v=(i%2===0)?Math.sin(s.pos*freq):Math.cos(s.pos*freq);
         var dx=ox+(s.pos/7)*pw; ctx.fillStyle=GLD; ctx.beginPath(); ctx.arc(dx, oy+i*rowH+rowH/2 - v*rowH*0.42, 3.5,0,7); ctx.fill();
         ctx.fillStyle=DIM; ctx.font='13px sans-serif'; ctx.fillText('d'+i, ox-22, oy+i*rowH+rowH/2+3); }
       ctx.strokeStyle='rgba(255,210,122,0.5)'; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(ox+(s.pos/7)*pw, oy-4); ctx.lineTo(ox+(s.pos/7)*pw, oy+d*rowH); ctx.stroke(); ctx.setLineDash([]);
@@ -172,8 +172,8 @@
       for(i=0;i<5;i++){ ctx.fillStyle='rgba(61,214,220,0.7)'; ctx.fillRect(bx+i*30, by+54, 24, 18); }
       ctx.strokeStyle=CYA; ctx.lineWidth=1.5; for(i=0;i<5;i++){ ctx.beginPath(); ctx.moveTo(bx+i*30+12,by+72); ctx.lineTo(bx+60,by+92); ctx.stroke(); }
       ctx.fillStyle=DIM; ctx.fillText('Transformer: 한 번에 동시 (빠름)', bx, by+106);
-      E.tapHint(W/2, H*0.95, 'pos를 바꿔 위치마다 고유한 사인/코사인 지문을 보세요', true);
-      E.big('위치 인코딩 + 병렬 처리', 'Self-Attention은 단어를 동시에 보므로 <b>순서 정보가 없습니다</b>. 그래서 위치마다 다른 <b>사인/코사인 패턴(위치 인코딩)</b>을 더해 “몇 번째 단어인지”를 새깁니다(화면은 실제 sin/cos). 순서 의존이 사라지니 RNN과 달리 모든 단어를 <b>병렬</b>로 처리해 학습이 빠릅니다 — 이것이 「Attention Is All You Need」가 연 Transformer입니다.'); }
+      E.tapHint(W/2, H*0.95, 'pos를 바꿔 앞쪽 차원은 크게, 뒤쪽 차원은 거의 안 변하는 것을 보세요', true);
+      E.big('위치 인코딩 + 병렬 처리', 'Self-Attention은 단어를 동시에 보므로 <b>순서 정보가 없습니다</b>. 그래서 위치마다 다른 <b>사인/코사인 패턴(위치 인코딩)</b>을 더해 “몇 번째 단어인지”를 새깁니다(차원마다 주파수가 다릅니다). 순서 의존이 사라지니 RNN과 달리 모든 단어를 <b>병렬</b>로 처리해 학습이 빠릅니다 — 이것이 「Attention Is All You Need」가 연 Transformer입니다.'); }
   }
 
   ];
