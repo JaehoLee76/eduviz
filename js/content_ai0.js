@@ -5,7 +5,88 @@
 (function(){
   var CYA='#3dd6dc', BLU='#7ab8ff', GLD='#ffd27a', GRN='#7ee0b0', PNK='#f4a0c0', DIM='#9b99a3', RED='#f0888a';
   // 딥러닝의 아버지 제프리 힌턴 — 역전파를 부활시켜 신경망 시대를 연 인물(인트로 배경)
-  var HINTON=new Image(); var HINTON_OK=false; HINTON.onload=function(){ HINTON_OK=true; }; HINTON.src='assets/hinton.svg';
+  
+  // ══ 독립 함수: 신경망 별자리 옆얼굴 ══════════════════════════════════════════════
+  //  drawAIPortrait(ctx, w, h, t) — 엔진(E) 없이 일반 <canvas> 2D 컨텍스트에서 그대로 동작.
+  //   w,h : 그릴 영역 크기(px). 세로가 긴 초상 비율(약 0.82)을 권장. t : 시간(프레임 수 · 0이면 정지 화면).
+  //   색은 함수 안에 고정(시안 계열), 난수 없음(결정적 해시). 호출 전 ctx 상태는 save/restore 로 보존.
+  var _aiGeo=null;
+  function _aiBuild(){
+    if(_aiGeo) return _aiGeo;
+    function hh(n){ var v=Math.sin(n*127.1+311.7)*43758.5453; return v-Math.floor(v); }
+    // 옆얼굴(오른쪽을 봄) 윤곽 — 0..1 정규 좌표(가로 0.82:세로 1 영역 안), 부드러운 곡선으로 잇는다
+    var P=[[0.30,1.00],[0.31,0.86],[0.27,0.74],[0.19,0.62],[0.15,0.48],[0.19,0.32],[0.31,0.18],[0.48,0.10],[0.66,0.12],[0.80,0.22],
+           [0.87,0.36],[0.89,0.44],[0.95,0.55],[0.98,0.60],[0.92,0.63],[0.93,0.67],[0.90,0.70],[0.92,0.74],[0.89,0.80],[0.80,0.85],
+           [0.70,0.86],[0.66,0.92],[0.74,1.00]];
+    function path(c,s,ox,oy){ var n=P.length; c.beginPath();
+      function pt(i){ var q=P[(i+n)%n]; return [ox+q[0]*s, oy+q[1]*s]; }
+      var a=pt(0); c.moveTo(a[0],a[1]);
+      for(var i=0;i<n-1;i++){ var p0=pt(i-1),p1=pt(i),p2=pt(i+1),p3=pt(i+2); if(i===0) p0=p1; if(i+2>n-1) p3=p2;
+        c.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6, p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6, p2[0],p2[1]); }
+      c.closePath(); }
+    var cv=document.createElement('canvas'); cv.width=cv.height=400; var c=cv.getContext('2d'); path(c,400,0,0);
+    var nodes=[], tries=0, minD=0.034;
+    while(nodes.length<150 && tries<6000){ tries++; var x=hh(tries*2.1)*1.0, y=hh(tries*3.7+9)*1.0;
+      if(!c.isPointInPath(x*400,y*400)) continue;
+      // 뇌(윗머리 쪽)는 촘촘하게, 얼굴·목은 성기게
+      var brain=(y<0.58 && x<0.84); if(!brain && hh(tries*5.3)>0.45) continue;
+      var ok=true; for(var k=0;k<nodes.length;k++){ var dx=nodes[k].x-x, dy=nodes[k].y-y, md=brain?minD:minD*1.7; if(dx*dx+dy*dy<md*md){ ok=false; break; } }
+      if(ok) nodes.push({x:x,y:y,r:0.9+hh(tries*7.7)*1.8,ph:hh(tries*1.3)*6.28,brain:brain}); }
+    // 윤곽선 위 표지판 점(옆얼굴 외곽 별)
+    var edge=[]; for(var e=0;e<46;e++){ var u=e/46*(P.length-1), i0=Math.floor(u), f=u-i0, A=P[i0], B=P[Math.min(i0+1,P.length-1)];
+      edge.push({x:A[0]+(B[0]-A[0])*f, y:A[1]+(B[1]-A[1])*f, r:1.2+hh(e*4.1)*1.3, ph:hh(e*2.2)*6.28}); }
+    var links=[]; for(var a2=0;a2<nodes.length;a2++){ var cand=[]; for(var b2=0;b2<nodes.length;b2++){ if(a2===b2) continue; var dx2=nodes[a2].x-nodes[b2].x, dy2=nodes[a2].y-nodes[b2].y; cand.push([dx2*dx2+dy2*dy2,b2]); }
+      cand.sort(function(m,n2){ return m[0]-n2[0]; }); for(var q=0;q<3;q++){ if(cand[q][0]>0.0095) break; var b3=cand[q][1]; if(a2<b3||q>0) links.push([a2,b3]); } }
+    _aiGeo={nodes:nodes,edge:edge,links:links,path:path}; return _aiGeo; }
+
+  function drawAIPortrait(ctx,w,h,t){
+    var g=_aiBuild(); t=t||0; ctx.save();
+    // 바탕: 짙은 청록 + 머리 뒤 후광
+    var bg=ctx.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#0c1c21'); bg.addColorStop(1,'#050a0d'); ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+    var s=Math.min(w/0.92, h*0.96), ox=w/2-0.565*s, oy=h*0.02;
+    var hg=ctx.createRadialGradient(ox+0.5*s,oy+0.36*s,s*0.04, ox+0.5*s,oy+0.36*s,s*0.78); hg.addColorStop(0,'rgba(61,214,220,0.34)'); hg.addColorStop(0.55,'rgba(61,214,220,0.09)'); hg.addColorStop(1,'rgba(61,214,220,0)');
+    ctx.fillStyle=hg; ctx.fillRect(0,0,w,h);
+    // 먼 별 가루
+    for(var d=0;d<70;d++){ var sx=((Math.sin(d*12.9898)*43758.5453)%1+1)%1, sy=((Math.sin(d*78.233)*43758.5453)%1+1)%1, tw=0.3+0.7*Math.abs(Math.sin(t*0.02+d));
+      ctx.fillStyle='rgba(140,235,240,'+(0.12+0.28*tw).toFixed(3)+')'; ctx.fillRect(sx*w,sy*h,1.4,1.4); }
+    // 머리 안쪽 은은한 면(유리 같은 질감)
+    g.path(ctx,s,ox,oy); var fg=ctx.createLinearGradient(ox,oy,ox+s,oy+s); fg.addColorStop(0,'rgba(40,120,130,0.30)'); fg.addColorStop(1,'rgba(10,40,48,0.10)'); ctx.fillStyle=fg; ctx.fill();
+    // 윤곽(빛 번짐 2겹 + 선)
+    ctx.lineJoin='round'; ctx.strokeStyle='rgba(61,214,220,0.16)'; ctx.lineWidth=s*0.03; ctx.stroke();
+    ctx.strokeStyle='rgba(120,236,242,0.55)'; ctx.lineWidth=s*0.006; ctx.stroke();
+    // 신경망 연결선(안쪽만 — 머리 영역으로 클리핑)
+    ctx.save(); g.path(ctx,s,ox,oy); ctx.clip();
+    var N=g.nodes; ctx.lineWidth=Math.max(0.6,s*0.0022);
+    for(var i=0;i<g.links.length;i++){ var A=N[g.links[i][0]], B=N[g.links[i][1]], br=(A.brain&&B.brain)?1:0.45;
+      ctx.strokeStyle='rgba(80,220,228,'+(0.10+0.26*br).toFixed(3)+')'; ctx.beginPath(); ctx.moveTo(ox+A.x*s,oy+A.y*s); ctx.lineTo(ox+B.x*s,oy+B.y*s); ctx.stroke(); }
+    // 신호: 연결선을 따라 흐르는 빛 알갱이(시간 t 에 따라 이동)
+    for(i=0;i<g.links.length;i+=3){ var A2=N[g.links[i][0]], B2=N[g.links[i][1]], u=((t*0.012+i*0.137)%1);
+      var px=ox+(A2.x+(B2.x-A2.x)*u)*s, py=oy+(A2.y+(B2.y-A2.y)*u)*s; ctx.fillStyle='rgba(255,226,150,'+(0.85*Math.sin(u*3.1416)).toFixed(3)+')'; ctx.beginPath(); ctx.arc(px,py,s*0.0048,0,7); ctx.fill(); }
+    // 별(노드): 후광 + 밝은 중심
+    for(i=0;i<N.length;i++){ var n=N[i], tw=0.65+0.35*Math.sin(t*0.03+n.ph), r=n.r*s/400*1.5*(n.brain?1.25:0.9), cx=ox+n.x*s, cy=oy+n.y*s;
+      var gr=ctx.createRadialGradient(cx,cy,0,cx,cy,r*5); gr.addColorStop(0,'rgba(130,242,246,'+(0.55*tw).toFixed(3)+')'); gr.addColorStop(1,'rgba(61,214,220,0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(cx,cy,r*5,0,7); ctx.fill();
+      ctx.fillStyle='rgba(225,252,253,'+(0.7+0.3*tw).toFixed(3)+')'; ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.fill(); }
+    ctx.restore();
+    // 윤곽선 위 별
+    for(i=0;i<g.edge.length;i++){ var e=g.edge[i], tw2=0.6+0.4*Math.sin(t*0.025+e.ph), ex=ox+e.x*s, ey=oy+e.y*s, er=e.r*s/400*1.4;
+      ctx.fillStyle='rgba(61,214,220,'+(0.22*tw2).toFixed(3)+')'; ctx.beginPath(); ctx.arc(ex,ey,er*3.4,0,7); ctx.fill();
+      ctx.fillStyle='rgba(210,250,252,'+(0.65+0.3*tw2).toFixed(3)+')'; ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fill(); }
+    // 눈 자리: 가장 밝은 한 점(시선)
+    var eyeX=ox+0.80*s, eyeY=oy+0.43*s; var eg=ctx.createRadialGradient(eyeX,eyeY,0,eyeX,eyeY,s*0.06); eg.addColorStop(0,'rgba(255,232,170,0.95)'); eg.addColorStop(1,'rgba(255,210,122,0)');
+    ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(eyeX,eyeY,s*0.06,0,7); ctx.fill(); ctx.fillStyle='#fff6dc'; ctx.beginPath(); ctx.arc(eyeX,eyeY,s*0.008,0,7); ctx.fill();
+    // 아래쪽은 어둠으로 녹여 목 끝을 감춘다
+    var fd=ctx.createLinearGradient(0,h*0.78,0,h); fd.addColorStop(0,'rgba(5,10,13,0)'); fd.addColorStop(1,'rgba(5,10,13,0.96)'); ctx.fillStyle=fd; ctx.fillRect(0,h*0.78,w,h*0.22);
+    ctx.restore(); }
+  window.drawAIPortrait=drawAIPortrait;
+
+  var AI_CV=null;   // 초상(독립 함수가 그린 그림)을 한 번만 그려 두는 캔버스 — 인트로 배경·엔드카드 이미지로 재사용
+  var AI_BG=null;   // 인트로 배경용: 초상 가장자리를 부드럽게 녹여(사각 테두리가 비치지 않게) 한 번만 만든다
+  function AI_bg(){ if(AI_BG) return AI_BG; var c=AI_get(); if(!c) return null; var b=document.createElement('canvas'); b.width=c.width; b.height=c.height; var x=b.getContext('2d'); x.drawImage(c,0,0);
+    x.globalCompositeOperation='destination-in'; var g=x.createRadialGradient(b.width/2,b.height*0.46,b.width*0.12,b.width/2,b.height*0.46,b.height*0.54); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(0.55,'rgba(0,0,0,0.85)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(0,0,b.width,b.height); AI_BG=b; return b; }
+  var AI_URL=null; function AI_url(){ if(!AI_URL){ var c=AI_get(); AI_URL=c?c.toDataURL('image/jpeg',0.92):'assets/hinton.svg'; } return AI_URL; }
+  function AI_get(){ if(AI_CV) return AI_CV; try{ var c=document.createElement('canvas'); c.width=396; c.height=480; drawAIPortrait(c.getContext('2d'),396,480,0); AI_CV=c; }catch(e){ AI_CV=null; } return AI_CV; }
+
 
   // 결정적(난수 없음) 학습용 데이터: 참 직선 y=0.6x+0.18 둘레에 해시 잡음
   var DATA=(function(){ var a=[],N=11; for(var i=0;i<N;i++){ var x=0.06+i/(N-1)*0.88;
@@ -22,7 +103,7 @@
 
   // ── 시네마틱: 흩어진 점에 직선이 '스스로 맞춰진다'(경사하강) → 신경망 점화 → 엔드카드(힌턴) ──
   { id:'ai0_00', cinematic:true, introCard:true,
-    story:{ portrait:'assets/hinton.svg', name:'제프리 힌턴',
+    story:{ get portrait(){ return AI_url(); }, name:'제프리 힌턴',
       sub:'Geoffrey Hinton · 1947–<br>딥러닝의 아버지 (역전파 부활 · 2024 노벨물리학상)',
       caps:[
         ['인공지능의 세계로 초대합니다'],
@@ -43,9 +124,9 @@
       if(local>=ANIM+HOLD){ if(!s.ended){ s.ended=true; E.introEnd(this.story); } return; }
       var ph=Math.min(local,ANIM)/ANIM, seam=(local<FADE? local/FADE : 1);
       // 힌턴 초상(은은한 배경)
-      if(HINTON_OK){ var ar=HINTON.width/HINTON.height||0.83, dh=H*0.82, dw=dh*ar, ix=W*0.5-dw/2, iy=H*0.50-dh/2;
-        ctx.save(); ctx.globalAlpha=(0.34+0.03*Math.sin(fr*0.012))*seam; if('filter' in ctx) ctx.filter='blur(2px)';
-        ctx.drawImage(HINTON, ix, iy, dw, dh); ctx.restore(); }
+      var AIC=AI_bg(); if(AIC){ var ar=AIC.width/AIC.height, dh=H*0.84, dw=dh*ar, ix=W*0.5-dw/2, iy=H*0.50-dh/2;
+        ctx.save(); ctx.globalAlpha=(0.34+0.03*Math.sin(fr*0.012))*seam; if('filter' in ctx) ctx.filter='blur(1.5px)';
+        ctx.drawImage(AIC, ix, iy, dw, dh); ctx.restore(); }
       // 별/먼지 배경
       for(var i=0;i<54;i++){ var hx=((Math.sin(i*12.9898)*43758.5453)%1+1)%1, hy=((Math.sin(i*78.233)*43758.5453)%1+1)%1, tw=0.25+0.55*Math.abs(Math.sin(fr*0.016+i));
         ctx.fillStyle='rgba(120,230,235,'+(tw*0.4*seam).toFixed(3)+')'; ctx.fillRect(hx*W, hy*H*0.9, 1.6,1.6); }

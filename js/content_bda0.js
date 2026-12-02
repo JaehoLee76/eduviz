@@ -4,13 +4,72 @@
 (function(){
   var MG='#ff7ab8', MGD='#d15591', GLD='#ffd27a', GRN='#7ee0b0', BLU='#7ab8ff', PNK='#f4a0c0', DIM='#9b99a3', TXT='#dfeefb';
   // 3V를 처음 정식화한 더그 레이니 — 자체 제작 초상(인트로 배경)
-  var LANEY=new Image(); var LANEY_OK=false; LANEY.onload=function(){ LANEY_OK=true; }; LANEY.src='assets/laney.svg';
+  
+  // ══ 독립 함수: 데이터 구슬과 3V ═════════════════════════════════════════════════
+  //  drawBDAPortrait(ctx, w, h, t) — 엔진(E) 없이 일반 <canvas> 2D 컨텍스트에서 그대로 동작.
+  //   w,h : 그릴 영역 크기(px), 세로가 긴 초상 비율(약 0.82) 권장. t : 시간(프레임 수 · 0이면 정지 화면, 구슬이 천천히 돈다).
+  //   색은 함수 안에 고정(로즈·금·청), 난수 없음(결정적 해시). 한글 글자 크기는 w 에 비례(최소 11px 보장).
+  function drawBDAPortrait(ctx,w,h,t){
+    t=t||0; ctx.save();
+    function hh(n){ var v=Math.sin(n*127.1+311.7)*43758.5453; return v-Math.floor(v); }
+    var MGc=[255,122,184], GLc=[255,210,122], BLc=[122,184,255];
+    function rgba(c,a){ return 'rgba('+c[0]+','+c[1]+','+c[2]+','+Math.max(0,Math.min(1,a)).toFixed(3)+')'; }
+    var bg=ctx.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#1d0c16'); bg.addColorStop(1,'#07040a'); ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+    var R=Math.min(w*0.34,h*0.27), cx=w/2, cy=h*0.38;
+    var hg=ctx.createRadialGradient(cx,cy,R*0.2,cx,cy,R*2.3); hg.addColorStop(0,'rgba(255,122,184,0.34)'); hg.addColorStop(0.5,'rgba(255,122,184,0.08)'); hg.addColorStop(1,'rgba(255,122,184,0)');
+    ctx.fillStyle=hg; ctx.fillRect(0,0,w,h);
+    for(var d=0;d<80;d++){ var sx=hh(d*1.7+1), sy=hh(d*2.9+4), tw=0.3+0.7*Math.abs(Math.sin(t*0.02+d));
+      ctx.fillStyle='rgba(255,170,205,'+(0.10+0.26*tw).toFixed(3)+')'; ctx.fillRect(sx*w,sy*h,1.4,1.4); }
+    // 점으로 만든 구(피보나치 격자) — 앞쪽은 밝고 뒤쪽은 어둡게(깊이). 경도 구간별로 세 색이 은은히 섞인다
+    var items=[], N=720, rot=t*0.006, tilt=0.42, ct=Math.cos(tilt), st=Math.sin(tilt), GA=Math.PI*(3-Math.sqrt(5));
+    for(var i=0;i<N;i++){ var y=1-2*(i+0.5)/N, rr=Math.sqrt(1-y*y), th=i*GA+rot;
+      var x3=Math.cos(th)*rr, z3=Math.sin(th)*rr, y3=y;
+      var y4=y3*ct-z3*st, z4=y3*st+z3*ct;
+      var lon=((Math.atan2(z3,x3)-rot)/(2*Math.PI)+1)%1, col=lon<0.34?MGc:lon<0.67?GLc:BLc;
+      items.push({x:cx+x3*R, y:cy+y4*R, z:z4, c:col, k:0.35+0.65*hh(i*3.1), mix:(lon<0.34?0:1)}); }
+    // 궤도 세 개(Volume 로즈 · Velocity 금 · Variety 청) — 기울기가 서로 다른 점의 고리
+    var rings=[{c:MGc,a:0.35,b:0.30,tilt:-0.55,sp:1},{c:GLc,a:0.62,b:0.28,tilt:0.25,sp:-1.3},{c:BLc,a:0.45,b:0.60,tilt:0.95,sp:0.8}];
+    for(var q=0;q<rings.length;q++){ var rg=rings[q], M=84;
+      for(var m=0;m<M;m++){ var ang=m/M*Math.PI*2+t*0.01*rg.sp; var ex2=Math.cos(ang), ey2=Math.sin(ang);
+        // 타원 고리를 회전한 뒤 구와 같은 기울기 적용
+        var X=ex2*R*(1.22+0.18*q), Y=ey2*R*(0.34+0.06*q), rx=X*Math.cos(rg.tilt)-Y*Math.sin(rg.tilt), ry=X*Math.sin(rg.tilt)+Y*Math.cos(rg.tilt);
+        items.push({x:cx+rx, y:cy+ry, z:Math.sin(ang), c:rg.c, k:1, ring:1, size:1.0+0.6*(0.5+0.5*Math.sin(ang*3+q))}); } }
+    items.sort(function(a,b){ return a.z-b.z; });
+    var u=Math.max(1,R/110);
+    for(i=0;i<items.length;i++){ var it=items[i], dep=0.5+0.5*it.z, a=it.ring? (0.25+0.7*dep) : (0.12+0.78*dep)*it.k;
+      var r0=(it.ring? it.size*1.7 : 0.9+1.5*dep)*u;
+      if(it.ring || dep>0.7){ ctx.fillStyle=rgba(it.c,a*0.22); ctx.beginPath(); ctx.arc(it.x,it.y,r0*3,0,7); ctx.fill(); }
+      ctx.fillStyle=rgba(it.c,a); ctx.beginPath(); ctx.arc(it.x,it.y,r0,0,7); ctx.fill(); }
+    // 구슬 중심의 빛
+    var cg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*0.5); cg.addColorStop(0,'rgba(255,230,240,0.28)'); cg.addColorStop(1,'rgba(255,122,184,0)'); ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(cx,cy,R*0.5,0,7); ctx.fill();
+    // 3V — 점으로 그린 V 세 개(오른쪽으로 갈수록 점이 늘어나고 퍼진다)
+    var by=h*0.70, bh=h*0.14, vw=w*0.15, gap=w*0.27, labs=['Volume','Velocity','Variety'], cols=[MGc,GLc,BLc], vcx=[w/2-gap,w/2,w/2+gap];
+    var fs=Math.max(11,Math.round(w*0.058));
+    for(var v=0;v<3;v++){ var dots=26+v*6;
+      for(var s=0;s<2;s++){ for(var j=0;j<dots/2;j++){ var f=j/(dots/2-1), px=vcx[v]+(s===0?-1:1)*vw*(0.5-0.5*f)*1+ (s===0?-1:1)*0, py=by+bh*f;
+        px=vcx[v]+(s===0?-vw*0.5*(1-f):vw*0.5*(1-f)); var jit=(v===0)?0:(v===1?(hh(j*3+v)-0.5)*bh*0.09:(hh(j*5+v+s)-0.5)*bh*0.2);
+        var tw=0.7+0.3*Math.sin(t*0.03+j+v*2);
+        ctx.fillStyle=rgba(cols[v],0.20*tw); ctx.beginPath(); ctx.arc(px+jit,py,4.4*u,0,7); ctx.fill();
+        ctx.fillStyle=rgba(cols[v],0.95*tw); ctx.beginPath(); ctx.arc(px+jit,py,1.7*u+(v===2?(j%3)*0.35*u:0),0,7); ctx.fill(); } }
+      ctx.font='600 '+fs+'px -apple-system, sans-serif'; ctx.textAlign='center'; ctx.fillStyle=rgba(cols[v],0.9); ctx.fillText(labs[v],vcx[v],by+bh+fs*1.5); }
+    // 아래쪽 어둠으로 마무리
+    var fd=ctx.createLinearGradient(0,h*0.9,0,h); fd.addColorStop(0,'rgba(7,4,10,0)'); fd.addColorStop(1,'rgba(7,4,10,0.7)'); ctx.fillStyle=fd; ctx.fillRect(0,h*0.9,w,h*0.1);
+    ctx.restore(); }
+  window.drawBDAPortrait=drawBDAPortrait;
+
+  var BDA_CV=null;   // 초상(독립 함수가 그린 그림)을 한 번만 그려 두는 캔버스 — 인트로 배경·엔드카드 이미지로 재사용
+  var BDA_BG=null;   // 인트로 배경용: 초상 가장자리를 부드럽게 녹여(사각 테두리가 비치지 않게) 한 번만 만든다
+  function BDA_bg(){ if(BDA_BG) return BDA_BG; var c=BDA_get(); if(!c) return null; var b=document.createElement('canvas'); b.width=c.width; b.height=c.height; var x=b.getContext('2d'); x.drawImage(c,0,0);
+    x.globalCompositeOperation='destination-in'; var g=x.createRadialGradient(b.width/2,b.height*0.46,b.width*0.12,b.width/2,b.height*0.46,b.height*0.54); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(0.55,'rgba(0,0,0,0.85)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(0,0,b.width,b.height); BDA_BG=b; return b; }
+  var BDA_URL=null; function BDA_url(){ if(!BDA_URL){ var c=BDA_get(); BDA_URL=c?c.toDataURL('image/jpeg',0.92):'assets/laney.svg'; } return BDA_URL; }
+  function BDA_get(){ if(BDA_CV) return BDA_CV; try{ var c=document.createElement('canvas'); c.width=396; c.height=480; drawBDAPortrait(c.getContext('2d'),396,480,0); BDA_CV=c; }catch(e){ BDA_CV=null; } return BDA_CV; }
+
 
   var scenes = [
 
   // ── 시네마틱: 데이터가 쏟아지고(양) 흐르고(속도) 흩어졌다가(다양성) 예측 곡선으로 수렴 → 엔드카드(더그 레이니) ──
   { id:'bda0_00', cinematic:true, introCard:true,
-    story:{ portrait:'assets/laney.svg', name:'더그 레이니',
+    story:{ get portrait(){ return BDA_url(); }, name:'더그 레이니',
       sub:'Doug Laney · 데이터 전략가<br>3V(Volume·Velocity·Variety)로 빅데이터의 개념을 최초로 정식화 (2001)',
       caps:[
         ['빅데이터 분석의 세계에 오신 것을 환영합니다'],
@@ -32,9 +91,9 @@
       if(local>=ANIM+HOLD){ if(!s.ended){ s.ended=true; E.introEnd(this.story); } return; }
       var ph=Math.min(local,ANIM)/ANIM, seam=(local<FADE? local/FADE : 1);
       // 레이니 초상(은은한 배경)
-      if(LANEY_OK){ var ar=(LANEY.width/LANEY.height)||0.83, dh=H*0.78, dw=dh*ar, ix=W*0.5-dw/2, iy=H*0.50-dh/2;
-        ctx.save(); ctx.globalAlpha=(0.32+0.03*Math.sin(fr*0.012))*seam; if('filter' in ctx) ctx.filter='blur(2px)';
-        ctx.drawImage(LANEY, ix, iy, dw, dh); ctx.restore(); }
+      var BDC=BDA_bg(); if(BDC){ var ar=BDC.width/BDC.height, dh=H*0.80, dw=dh*ar, ix=W*0.5-dw/2, iy=H*0.50-dh/2;
+        ctx.save(); ctx.globalAlpha=(0.32+0.03*Math.sin(fr*0.012))*seam; if('filter' in ctx) ctx.filter='blur(1.5px)';
+        ctx.drawImage(BDC, ix, iy, dw, dh); ctx.restore(); }
       // 별/먼지 배경(로즈)
       for(var i=0;i<48;i++){ var hx=hsh(i*12.9898+1), hy=hsh(i*78.233+2), tw=0.25+0.55*Math.abs(Math.sin(fr*0.016+i));
         ctx.fillStyle='rgba(255,122,184,'+(tw*0.26*seam).toFixed(3)+')'; ctx.fillRect(hx*W, hy*H*0.9, 1.6,1.6); }
