@@ -512,9 +512,9 @@ function sum(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s;}
 function mean(a){return a.length?sum(a)/a.length:NaN;}
 function sd(a,ddof){if(a.length-ddof<=0)return NaN;var m=mean(a),s=0;for(var i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/(a.length-ddof));}
 /* 파이썬 f"{x:.2f}" 와 같은 맞춤: 딱 가운데(이진수로 정확히 표현되는 .5)는 짝수 쪽 */
-function pf(v,d){if(v!==v)return 'nan';var m=Math.pow(10,d),x=v*m,fl=Math.floor(x);
-  if(x-fl===0.5){var n=(fl%2===0)?fl:fl+1;return (n/m).toFixed(d);}
-  var s=v.toFixed(d);return (Number(s)===0&&s.charAt(0)==='-')?s.slice(1):s;}
+function pf(v,d){if(v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
 /* §1 속도: 한 컴퓨터(macOS arm64, Python 3.11.9, NumPy 2.4.4)에서 잰 시간(ms). n = 8·10^k */
 var NS=[8,80,800,8000,80000,800000,8000000];
 var T_LOOP=[0.0001607,0.00134,0.01253,0.1266,1.283,12.5,126.7];   /* for v in lst: total += v + 5 */
