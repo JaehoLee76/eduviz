@@ -37,7 +37,7 @@
         ctx.fillStyle='rgba(255,255,255,0.03)'; RR(ctx,fx-6,yy-lh*0.62,W*0.80,lh*0.86,7); ctx.fill();
         T(ctx,rows[i][0],fx,yy,TXT,fs,'left');
         T(ctx,rows[i][1],fx+W*0.72,yy,rows[i][2],FS(H,0.036,14,20),'right','700'); }
-      T(ctx,'도수율 ≈ 연천인율 ÷ 2.4 (환산 관계) — 지금 '+(yeon/2.4).toFixed(2)+' ≈ 도수율 '+FR.toFixed(2),fx,y0+lh*5.5,DIM,FS(H,0.026,13,14),'left');
+      T(ctx,'도수율 ≈ 연천인율 ÷ 2.4 (1인 연 2,400h 가정) — 지금 '+(yeon/2.4).toFixed(2)+' ≈ 도수율 '+FR.toFixed(2),fx,y0+lh*5.5,DIM,FS(H,0.026,13,14),'left');
       E.tapHint(0,0,'슬라이더로 재해·손실일·인원 조절',true);
       E.big('도수율 '+FR.toFixed(2)+' · 강도율 '+SR.toFixed(2)+' · 종합재해지수 '+FSI.toFixed(2),
             '같은 회사끼리 재해를 비교하는 세 지표 — 빈도(도수율)·크기(강도율)·종합(FSI)입니다.'); }
@@ -67,7 +67,7 @@
       // 계속작업 한계시간
       var y2=by+bh+FS(H,0.09,30,52);
       T(ctx,'log(계속작업 한계시간) = 3.724 − 3.25 × log(RMR)',bx,y2-8,DIM,FS(H,0.028,12,15),'left');
-      T(ctx,'계속작업 한계시간 = 10^'+logT.toFixed(3)+' = '+Tlim.toFixed(2)+' 분',bx,y2+FS(H,0.03,14,19),ORA,fs,'left','700');
+      T(ctx,'계속작업 한계시간 = 10^'+logT.toFixed(3)+' = '+Tlim.toFixed(2)+' 분'+(Tlim>480?' (480분 초과 — 하루 종일 가능)':''),bx,y2+FS(H,0.03,14,19),ORA,fs,'left','700');
       // 작업강도 밴드
       var y3=y2+FS(H,0.12,40,66), gx=bx, gw=W*0.72/5;
       T(ctx,'작업강도 분류 (RMR 기준) — 현재: '+gname,bx,y3-8,DIM,FS(H,0.028,12,15),'left');
@@ -90,13 +90,13 @@
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
       var LC=23;                          // 부하상수
       var HM=Math.min(1,25/s.hh);         // 수평 승수
-      var VM=1, DM=0.91, AM=1, FM=0.45, CM=0.95;   // 예시 고정 승수(V=75·D=50·A=0·5회/분·손잡이 보통)
+      var VM=1-0.003*Math.abs(70-75), DM=0.82+4.5/50, AM=1, FM=0.45, CM=0.95;   // 승수표 조건: V=70cm(<75)·D=50cm·A=0°·분당 4회·2시간 초과~8시간·손잡이 보통
       var RWL=LC*HM*VM*DM*AM*FM*CM;
       var LI=s.w/RWL;
       var risk=LI>1;
       var y0=H*0.33, fx=W*0.09, fs=FS(H,0.030,13,17);
       T(ctx,'RWL = LC × HM × VM × DM × AM × FM × CM',fx,y0,TXT,FS(H,0.033,14,18),'left','700');
-      var mult=[['LC 부하상수',LC.toFixed(0)],['HM = 25/H = 25/'+s.hh, HM.toFixed(3)],['VM(수직)',VM.toFixed(2)],['DM(이동)',DM.toFixed(2)],['AM(비틀림)',AM.toFixed(2)],['FM(빈도)',FM.toFixed(2)],['CM(손잡이)',CM.toFixed(2)]];
+      var mult=[['LC 부하상수',LC.toFixed(0)],['HM = 25/H = 25/'+s.hh, HM.toFixed(3)],['VM(수직 70cm)',VM.toFixed(3)],['DM(이동)',DM.toFixed(2)],['AM(비틀림)',AM.toFixed(2)],['FM(분당 4회·8시간)',FM.toFixed(2)],['CM(손잡이)',CM.toFixed(2)]];
       var lh=FS(H,0.045,15,22);
       for(var i=0;i<mult.length;i++){ var yy=y0+lh*(i+1);
         T(ctx,mult[i][0],fx,yy,DIM,FS(H,0.026,13,14),'left'); T(ctx,mult[i][1],fx+W*0.28,yy,BLU,FS(H,0.028,12,15),'right','600'); }
@@ -122,7 +122,7 @@
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
       var V=0.003*s.rho*s.d*s.d;            // 종말침강속도 cm/s (상온 공기 간이 스토크스)
       var dae=s.d*Math.sqrt(s.rho);         // 공기역학직경
-      var resp=(s.d<=10);                   // 흡입성/호흡성 대략
+      var resp=(dae<=10), alv=(dae<=4);   // 흉곽성 10 µm 이하 · 호흡성 4 µm 이하(공기역학직경)
       var y0=H*0.33, fx=W*0.09, fs=FS(H,0.033,14,19);
       T(ctx,'스토크스 종말침강속도  V = 0.003 × ρ × d²',fx,y0,TXT,FS(H,0.033,14,18),'left','700');
       T(ctx,'V = 0.003 × '+s.rho.toFixed(1)+' × '+s.d+'² = '+V.toFixed(3)+' cm/s',fx,y0+FS(H,0.05,18,26),GRN,fs,'left','700');
@@ -131,13 +131,14 @@
       var px=W*0.72, top=H*0.40, bot=H*0.86;
       ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(px,top); ctx.lineTo(px,bot); ctx.stroke();
       var pr=Math.max(4,Math.min(26,s.d*0.5));
-      ctx.fillStyle=resp?PNK:AMB; ctx.beginPath(); ctx.arc(px,top+FS(H,0.06,20,34),pr,0,7); ctx.fill();
+      ctx.fillStyle=alv?PNK:(resp?AMB:DIM); ctx.beginPath(); ctx.arc(px,top+FS(H,0.06,20,34),pr,0,7); ctx.fill();
       // 속도 화살표(길이 ∝ V, 로그 압축)
       var alen=Math.min(bot-top-30, 18+Math.log(1+V)*FS(H,0.06,20,40));
       ctx.strokeStyle=GRN; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(px,top+FS(H,0.06,20,34)+pr); ctx.lineTo(px,top+FS(H,0.06,20,34)+pr+alen); ctx.stroke();
       ctx.fillStyle=GRN; ctx.beginPath(); var ay=top+FS(H,0.06,20,34)+pr+alen; ctx.moveTo(px,ay+7); ctx.lineTo(px-5,ay-2); ctx.lineTo(px+5,ay-2); ctx.fill();
-      T(ctx,'낙하 ∝ V',px+14,top+FS(H,0.06,20,34)+pr+alen*0.6,DIM,FS(H,0.026,13,14),'left');
-      T(ctx,resp?'d ≤ 10 µm — 호흡기 도달(호흡성 영역)':'d > 10 µm — 대부분 상기도서 걸러짐',fx,y0+FS(H,0.16,58,86),resp?PNK:DIM,FS(H,0.028,12,15),'left');
+      T(ctx,'낙하(길이는 V를 로그로 압축)',px+14,top+FS(H,0.06,20,34)+pr+alen*0.6,DIM,FS(H,0.026,13,14),'left');
+      T(ctx,alv?'공기역학직경 4 µm 이하 — 폐포까지 도달(호흡성)':(resp?'공기역학직경 4 초과~10 µm 이하 — 기관지까지(흉곽성)':'공기역학직경 10 µm 초과 — 대부분 상기도에서 걸러짐'),fx,y0+FS(H,0.16,58,86),alv?PNK:(resp?AMB:DIM),FS(H,0.028,12,15),'left');
+      if(s.d>50) T(ctx,'※ 입경 50 µm 초과 — 스토크스 간이식은 근사값입니다',fx,y0+FS(H,0.21,78,112),ORA,FS(H,0.026,12,14),'left','600');
       E.tapHint(0,0,'입경·밀도를 바꿔 침강속도 보기',true);
       E.big('침강속도 V = '+V.toFixed(3)+' cm/s · 공기역학직경 '+dae.toFixed(1)+' µm',
             '입자가 클수록(d²) 빨리 가라앉습니다 — 작은 입자만 공기 중에 오래 떠 폐에 닿습니다.'); }
@@ -162,13 +163,14 @@
       var cw=bw/n;
       for(i=0;i<n;i++){ var hh=data[i]/mx*bh; ctx.fillStyle=BLU; RR(ctx,bx+cw*i+2,by-hh,cw-5,hh,3); ctx.fill();
         T(ctx,''+data[i],bx+cw*i+cw/2,by+FS(H,0.028,12,15),DIM,FS(H,0.022,12,14),'center'); }
-      function lineAt(v,col,lab){ var yy=by-v/mx*bh; ctx.strokeStyle=col; ctx.lineWidth=2; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(bx,yy); ctx.lineTo(bx+bw,yy); ctx.stroke(); ctx.setLineDash([]); T(ctx,lab,bx+bw+6,yy+4,col,FS(H,0.026,13,14),'left','600'); }
-      lineAt(mean,AMB,'M '+mean.toFixed(1)); lineAt(GM,GRN,'GM '+GM.toFixed(1));
+      function lineAt(v,col,lab,dy){ var yy=by-v/mx*bh; ctx.strokeStyle=col; ctx.lineWidth=2; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(bx,yy); ctx.lineTo(bx+bw,yy); ctx.stroke(); ctx.setLineDash([]); T(ctx,lab,bx+bw+6,yy+dy,col,FS(H,0.026,13,14),'left','600'); }
+      lineAt(mean,AMB,'M',-3); lineAt(GM,GRN,'GM',13);
       // 통계값 패널
       var px=W*0.72, py=H*0.40, lh=FS(H,0.05,18,26);
       var st=[['산술평균 M',mean.toFixed(1),AMB],['표준편차 SD',SD.toFixed(1),BLU],['기하평균 GM',GM.toFixed(1),GRN],['기하표준편차 GSD',GSD.toFixed(2),PNK],['변이계수 CV(%)',CV.toFixed(1),ORA]];
       for(i=0;i<st.length;i++){ var yy=py+lh*i; T(ctx,st[i][0],px,yy,DIM,FS(H,0.026,13,14),'left'); T(ctx,st[i][1],px+W*0.24,yy,st[i][2],FS(H,0.034,14,19),'right','700'); }
       T(ctx,'GM('+GM.toFixed(1)+') < M('+mean.toFixed(1)+') — 대수정규분포의 특징',px,py+lh*5.3,DIM,FS(H,0.024,12,15),'left');
+      T(ctx,'95백분위 = GM × GSD^1.645 = '+(GM*Math.pow(GSD,1.645)).toFixed(1)+' ppm',px,py+lh*6.1,GRN,FS(H,0.024,12,15),'left','600');
       E.tapHint(0,0,'10번째 값을 바꿔 통계량 변화 보기',true);
       E.big('M '+mean.toFixed(1)+' · SD '+SD.toFixed(1)+' · GM '+GM.toFixed(1)+' · GSD '+GSD.toFixed(2),
             '노출 자료는 대수정규분포라, 대표값은 산술평균이 아니라 기하평균으로 봅니다.'); }

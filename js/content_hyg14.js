@@ -14,25 +14,29 @@
 
   /* ── 14.1 실내공기질 필요환기량 (CO₂ 기준) ───────────── */
   { id:'hyg14_01',
-    enter:function(E){ var self=this; this.s={N:30, M:0.021};
+    enter:function(E){ var self=this; this.s={N:30, M:0.021, C:0.10, Co:0.03};
       E.controls('<div class="ctrl"><label>재실 인원 N (명)</label><input type="range" id="a1" min="5" max="60" step="1" value="30"><output id="a1o">30</output></div>'
-        +'<div class="ctrl"><label>1인 CO₂ 발생량 M (m³/hr·인)</label><input type="range" id="a2" min="0.012" max="0.030" step="0.001" value="0.021"><output id="a2o">0.021</output></div>');
+        +'<div class="ctrl"><label>1인 CO₂ 발생량 M (m³/hr·인)</label><input type="range" id="a2" min="0.012" max="0.030" step="0.001" value="0.021"><output id="a2o">0.021</output></div>'
+        +'<div class="ctrl"><label>실내 허용농도 C (%)</label><input type="range" id="a3" min="0.05" max="0.15" step="0.01" value="0.10"><output id="a3o">0.10</output></div>'
+        +'<div class="ctrl"><label>외기 농도 Co (%)</label><input type="range" id="a4" min="0.02" max="0.04" step="0.01" value="0.03"><output id="a4o">0.03</output></div>');
       E.bind('#a1','input',function(e){ self.s.N=+e.target.value; document.getElementById('a1o').textContent=e.target.value; });
       E.bind('#a2','input',function(e){ self.s.M=+e.target.value; document.getElementById('a2o').textContent=(+e.target.value).toFixed(3); });
+      E.bind('#a3','input',function(e){ self.s.C=+e.target.value; document.getElementById('a3o').textContent=(+e.target.value).toFixed(2); });
+      E.bind('#a4','input',function(e){ self.s.Co=+e.target.value; document.getElementById('a4o').textContent=(+e.target.value).toFixed(2); });
       E.setOn([]); },
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
-      var C=0.1, Co=0.03;                       // 실내허용 0.1%(1000ppm) · 외기 0.03%(300ppm) 고정
+      var C=s.C, Co=s.Co;                       // 실내허용(기본 0.1%=1000ppm) · 외기(기본 0.03%=300ppm)
       var denom=(C-Co)/100;                      // 농도차(분율)
       var per=s.M/denom;                         // 1인당 필요환기량 m³/hr
       var total=s.N*per;                         // 총 필요환기량 m³/hr
       var y0=H*0.285, fx=W*0.07, fs=FS(H,0.030,13,17);
       T(ctx,'필요환기량  Q = 1인 CO₂ 발생량 M ÷ (실내허용 C − 외기 Co)',fx,y0,TXT,FS(H,0.032,13,18),'left','700');
-      T(ctx,'1인당 Q = '+s.M.toFixed(3)+' ÷ (0.1−0.03)/100 = '+s.M.toFixed(3)+' ÷ '+denom.toFixed(4)+' = '+per.toFixed(1)+' m³/hr·인',fx,y0+FS(H,0.052,19,29),BLU,fs,'left','600');
+      T(ctx,'1인당 Q = '+s.M.toFixed(3)+' ÷ ('+C.toFixed(2)+'−'+Co.toFixed(2)+')/100 = '+s.M.toFixed(3)+' ÷ '+denom.toFixed(4)+' = '+per.toFixed(1)+' m³/hr·인',fx,y0+FS(H,0.052,19,29),BLU,fs,'left','600');
       T(ctx,'총 필요환기량 = '+s.N+'명 × '+per.toFixed(1)+' = '+total.toFixed(0)+' m³/hr',fx,y0+FS(H,0.100,36,56),GRN,FS(H,0.036,15,21),'left','700');
       // 방 다이어그램 — 재실 인원 점 + 급기 화살표(폭 ∝ 총환기량)
       var rx=W*0.09, rw=W*0.58, ry=H*0.50, rh=Math.min(H*0.32, H*0.86-H*0.50);
       ctx.fillStyle='rgba(122,184,255,0.06)'; ctx.strokeStyle='rgba(122,184,255,0.5)'; ctx.lineWidth=1.6; RR(ctx,rx,ry,rw,rh,10); ctx.fill(); ctx.stroke();
-      T(ctx,'실내 CO₂ ≤ 0.1% 유지',rx+rw/2,ry+FS(H,0.035,14,19),DIM,FS(H,0.026,13,14),'center');
+      T(ctx,'실내 CO₂ ≤ '+C.toFixed(2)+'% 유지',rx+rw/2,ry+FS(H,0.035,14,19),DIM,FS(H,0.026,13,14),'center');
       // 인원 점(그리드)
       var cols=Math.ceil(Math.sqrt(s.N)), rows=Math.ceil(s.N/cols), cnt=0;
       var gx0=rx+rw*0.10, gy0=ry+rh*0.30, gw=rw*0.80, gh=rh*0.55;
@@ -164,20 +168,22 @@
 
   /* ── 14.4 송풍기 공기동력·소요동력·효율 ── */
   { id:'hyg14_04',
-    enter:function(E){ var self=this; this.s={Q:300, P:120};
+    enter:function(E){ var self=this; this.s={Q:300, P:120, eta:60};
       E.controls('<div class="ctrl"><label>풍량 Q (m³/min)</label><input type="range" id="d1" min="50" max="600" step="10" value="300"><output id="d1o">300</output></div>'
-        +'<div class="ctrl"><label>유효전압 Ptf (mmH₂O)</label><input type="range" id="d2" min="20" max="250" step="10" value="120"><output id="d2o">120</output></div>');
+        +'<div class="ctrl"><label>유효전압 Ptf (mmH₂O)</label><input type="range" id="d2" min="20" max="250" step="10" value="120"><output id="d2o">120</output></div>'
+        +'<div class="ctrl"><label>송풍기 효율 η (%)</label><input type="range" id="d3" min="30" max="90" step="5" value="60"><output id="d3o">60</output></div>');
+      E.bind('#d3','input',function(e){ self.s.eta=+e.target.value; document.getElementById('d3o').textContent=e.target.value; });
       E.bind('#d1','input',function(e){ self.s.Q=+e.target.value; document.getElementById('d1o').textContent=e.target.value; });
       E.bind('#d2','input',function(e){ self.s.P=+e.target.value; document.getElementById('d2o').textContent=e.target.value; });
       E.setOn([]); },
     draw:function(E){ var s=this.s, W=E.W, H=E.H, ctx=E.ctx;
-      var eta=0.60;                              // 송풍기 효율(예시 고정)
+      var eta=s.eta/100;                         // 송풍기 효율(슬라이더)
       var air=s.Q*s.P/6120;                      // 공기동력 kW
       var fan=air/eta;                           // 송풍기 소요동력 kW
       var y0=H*0.30, fx=W*0.07, fs=FS(H,0.030,13,17);
       T(ctx,'공기동력(kW) = Q(m³/min) × Ptf(mmH₂O) ÷ 6,120',fx,y0,TXT,FS(H,0.032,13,18),'left','700');
       T(ctx,'= '+s.Q+' × '+s.P+' ÷ 6,120 = '+air.toFixed(2)+' kW',fx,y0+FS(H,0.05,18,28),GRN,FS(H,0.034,14,20),'left','700');
-      T(ctx,'송풍기 소요동력 = 공기동력 ÷ 효율(η='+eta.toFixed(2)+') = '+air.toFixed(2)+' ÷ 0.6 = '+fan.toFixed(2)+' kW',fx,y0+FS(H,0.10,36,56),ORA,fs,'left','700');
+      T(ctx,'송풍기 소요동력 = 공기동력 ÷ 효율(η='+eta.toFixed(2)+') = '+air.toFixed(2)+' ÷ '+eta.toFixed(2)+' = '+fan.toFixed(2)+' kW',fx,y0+FS(H,0.10,36,56),ORA,fs,'left','700');
       // 막대 비교 — 공기동력 vs 소요동력(효율 손실이 눈에 보이게)
       var bx=W*0.09, bw=W*0.72, by=H*0.52, bh=FS(H,0.075,26,40), gap=FS(H,0.10,36,54);
       var mx=Math.max(fan,0.001)*1.12;

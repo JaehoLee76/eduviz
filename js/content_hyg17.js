@@ -37,7 +37,7 @@
       T(ctx,'기체상 부피비',cx2+cw/2,y+ch*0.72,DIM,FS(H,0.021,11,14),'center');
       y+=ch+FS(H,0.06,22,32);
       // 하위 3단위 카드 (ppm 기준 배율)
-      var cards=[ ['%','÷ 10,000',pct.toExponential(3)+' %',GRN], ['ppb','× 1,000',ppb.toFixed(1)+' ppb',PNK], ['ppt','× 1,000,000',ppt.toLocaleString(undefined,{maximumFractionDigits:0})+' ppt',AMB] ];
+      var cards=[ ['%','÷ 10,000',parseFloat(pct.toPrecision(3))+' %',GRN], ['ppb','× 1,000',ppb.toFixed(1)+' ppb',PNK], ['ppt','× 1,000,000',ppt.toLocaleString(undefined,{maximumFractionDigits:0})+' ppt',AMB] ];
       var gw=W*0.27, gap=W*0.02, gx=W*0.08;
       for(var i=0;i<3;i++){ var bx=gx+i*(gw+gap), bh=FS(H,0.09,32,48);
         ctx.fillStyle='rgba(255,255,255,0.04)'; ctx.strokeStyle=cards[i][3]; RR(ctx,bx,y,gw,bh,8); ctx.fill(); ctx.stroke();
@@ -72,10 +72,10 @@
       T(ctx,'Q(m³/min) = G(mg/min) ÷ C(mg/m³)   [C = ppm × M ÷ 24.45]',W*0.08,y,DIM,FS(H,0.025,13,14),'left');
       y+=FS(H,0.06,22,32);
       var rows=[
-        ['① G = '+s.G+' g/hr = '+s.G+'×1000÷60', Gmgmin.toFixed(1)+' mg/min', BLU],
-        ['② C = '+s.C+' ppm × '+s.M+' ÷ 24.45', Cmg.toFixed(3)+' mg/m³', BLU],
-        ['③ 필요환기량 Q₀ = G ÷ C (안전계수 미적용)', Q0.toFixed(1)+' m³/min', ORA],
-        ['④ 실제 환기량 Q = Q₀ × 안전계수 K('+s.K+')', Q.toFixed(1)+' m³/min', GRN]
+        ['1) G = '+s.G+' g/hr = '+s.G+'×1000÷60', Gmgmin.toFixed(1)+' mg/min', BLU],
+        ['2) C = '+s.C+' ppm × '+s.M+' ÷ 24.45', Cmg.toFixed(3)+' mg/m³', BLU],
+        ['3) 필요환기량 Q₀ = G ÷ C (안전계수 미적용)', Q0.toFixed(1)+' m³/min', ORA],
+        ['4) 실제 환기량 Q = Q₀ × 안전계수 K('+s.K+')', Q.toFixed(1)+' m³/min', GRN]
       ];
       var lh=FS(H,0.062,22,32);
       for(var i=0;i<rows.length;i++){ var yy=y+lh*i;
@@ -120,10 +120,10 @@
       T(ctx,'Q(m³/hr) = 발생량 G ÷ (Ci−Co)   ·   ACH(회/hr) = Q ÷ V',W*0.08,y,DIM,FS(H,0.025,13,14),'left');
       y+=FS(H,0.055,20,30);
       var rows=[
-        ['① CO₂ 발생량 G = '+s.N+'명 × '+perCap+'L/hr÷1000', G_m3.toFixed(3)+' m³/hr', BLU],
-        ['② 서한도차 Ci−Co = '+s.Ci.toFixed(2)+'% − '+s.Co.toFixed(2)+'%', diff.toFixed(4)+' (분율)', BLU],
-        ['③ 필요환기량 Q = G ÷ (Ci−Co)', over? Q.toFixed(1)+' m³/hr' : '서한도 이하 — 환기 불필요', over?ORA:RED],
-        ['④ 시간당 공기치환 ACH = Q ÷ V('+s.V+'m³)', over? ACH.toFixed(2)+' 회/hr' : '—', over?GRN:RED]
+        ['1) CO₂ 발생량 G = '+s.N+'명 × '+perCap+'L/hr÷1000', G_m3.toFixed(3)+' m³/hr', BLU],
+        ['2) 서한도차 Ci−Co = '+s.Ci.toFixed(2)+'% − '+s.Co.toFixed(2)+'%', diff.toFixed(4)+' (분율)', BLU],
+        ['3) 필요환기량 Q = G ÷ (Ci−Co)', over? Q.toFixed(1)+' m³/hr' : 'Ci ≤ Co — 희석으로 도달 불가(환기량 무한대)', over?ORA:RED],
+        ['4) 시간당 공기치환 ACH = Q ÷ V('+s.V+'m³)', over? ACH.toFixed(2)+' 회/hr' : '—', over?GRN:RED]
       ];
       var lh=FS(H,0.062,22,32);
       for(var i=0;i<rows.length;i++){ var yy=y+lh*i;
@@ -133,11 +133,14 @@
       y+=lh*rows.length+FS(H,0.055,20,28);
       // ACH 게이지
       var bx=W*0.08, bw=W*0.84, bh=FS(H,0.08,28,40), achMax=12;
-      T(ctx,'시간당 공기치환 횟수 게이지 (참고: 사무공간 통상 4~10회/hr)',bx,y-8,TXT,FS(H,0.024,12,14),'left','600');
+      T(ctx,'시간당 공기치환 횟수 게이지 (세로선 = 사무실 지침 환기기준 4회/hr 이상)',bx,y-8,TXT,FS(H,0.024,12,14),'left','600');
       ctx.fillStyle='#1c2433'; RR(ctx,bx,y,bw,bh,6); ctx.fill();
       var frac=Math.max(0,Math.min(1,ACH/achMax));
-      ctx.fillStyle=over?(ACH>=4?GRN:RED):DIM; RR(ctx,bx,y,bw*frac,bh,6); ctx.fill();
-      T(ctx,over? ACH.toFixed(2)+' 회/hr' : '0 회/hr',bx+bw*frac+10,y+bh*0.65,over?(ACH>=4?GRN:RED):DIM,FS(H,0.032,13,18),'left','700');
+      ctx.fillStyle=over?BLU:DIM; RR(ctx,bx,y,bw*frac,bh,6); ctx.fill();
+      var mk4=bx+bw*4/achMax; ctx.strokeStyle=AMB; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(mk4,y-4); ctx.lineTo(mk4,y+bh+4); ctx.stroke(); ctx.setLineDash([]);
+      var lab=over? ACH.toFixed(2)+' 회/hr' : '—';
+      if(frac>0.82) T(ctx,lab,bx+bw*frac-10,y+bh*0.65,'#0b1220',FS(H,0.032,13,18),'right','700');
+      else T(ctx,lab,bx+bw*frac+10,y+bh*0.65,over?BLU:DIM,FS(H,0.032,13,18),'left','700');
       E.tapHint(0,0,'슬라이더로 인원·용적·서한도 조절',true);
       E.big('N '+s.N+'명·V '+s.V+'m³ → Q '+(over?Q.toFixed(1):'0')+'m³/hr · ACH '+(over?ACH.toFixed(2):'0')+'회',
             '기출 유형(빈출): 사람이 내뿜는 CO₂ 발생량을, 실내외 농도차가 흡수할 수 있는 만큼 나누면 필요한 환기량이 나오고, 그걸 방 부피로 나누면 시간당 몇 번 공기를 바꿔야 하는지가 나옵니다.'); }
@@ -178,7 +181,7 @@
       T(ctx,'X='+s.Xcm+'cm',(wallX+srcX)/2,(slotY0+slotY1)/2-10,BLU,fs,'center','600');
       T(ctx,'제어풍속 V='+s.Vc.toFixed(1)+'m/s',srcX,(slotY0+slotY1)/2+22,GRN,fs,'center','600');
       // 계산 패널 (우측/하단, 누적커서)
-      var rx=W*0.60, ry=H*0.30, lh=FS(H,0.058,20,28);
+      var rx=W*0.60, ry=H*0.30, lh=FS(H,0.058,26,28);
       var rows=[
         ['필요환기량 Q=60×2.6×L×V×X','Q='+Q.toFixed(2)+' m³/min',ORA],
         ['슬롯유속 Vs=(Q/60)÷(L×W)',Vslot.toFixed(2)+' m/s',BLU],
@@ -191,6 +194,8 @@
       // 하단 전체 폭 요약 행
       var by=H*0.72, bh=FS(H,0.06,22,30);
       T(ctx,'2.6 = 플랜지 부착 슬롯형 계수(플랜지 없으면 3.7) · 60 = m³/s→m³/min 환산',W*0.08,by,DIM,FS(H,0.022,12,15),'left');
+      var wl=Wd/L;
+      T(ctx,'슬롯 폭/길이 = '+wl.toFixed(2)+(wl<=0.2?' ≤ 0.2 — 슬롯 식 적용 가능':' > 0.2 — 좁고 긴 틈이 아니라 슬롯 식 적용 범위 밖'),W*0.08,by+FS(H,0.05,18,26),wl<=0.2?GRN:RED,FS(H,0.022,12,15),'left','600');
       E.tapHint(0,0,'슬라이더로 길이·폭·풍속·거리 조절',true);
       E.big('L'+s.Lcm+'·V'+s.Vc.toFixed(1)+'·X'+s.Xcm+' → Q '+Q.toFixed(1)+'m³/min · VP '+VP.toFixed(2)+'mmH₂O',
             '기출 유형(빈출): 슬롯 후드는 좁고 긴 틈이 공기를 빨아들이는 선(線) 흡인원 — 플랜지가 뒤쪽 공기를 막아주는 만큼 계수 2.6(무플랜지 3.7)으로 필요환기량이 줄어듭니다.'); }
@@ -224,7 +229,7 @@
       ctx.strokeStyle=GRN; ctx.beginPath(); ctx.moveTo(ccx-rMax-W*0.02,ccy); ctx.lineTo(ccx+rMax+W*0.02,ccy); ctx.stroke();
       T(ctx,'Vd='+Vd.toFixed(2)+'m/s',ccx,ccy-rMax-10,GRN,fs,'center','600');
       // 계산 패널
-      var rx=W*0.44, ry=H*0.28, lh=FS(H,0.058,20,28);
+      var rx=W*0.44, ry=H*0.28, lh=FS(H,0.058,26,28);
       var rows=[
         ['단면적 A=π(d/2)² = π×('+s.dmm+'/2mm)²',A.toFixed(4)+' m²',BLU],
         ['덕트유속 Vd=(Q/60)÷A = ('+s.Q+'/60)÷'+A.toFixed(4),Vd.toFixed(2)+' m/s',GRN],
@@ -237,11 +242,14 @@
         T(ctx,rows[i][0],rx,yy-FS(H,0.005,4,6),DIM,FS(H,0.021,11,14),'left');
         T(ctx,rows[i][1],rx,yy+FS(H,0.026,13,15),rows[i][2],FS(H,0.026,13,15),'left','700'); }
       // SP 게이지
-      var gy=H*0.80, gx=W*0.08, gw=W*0.84, gh=FS(H,0.065,22,30), spMax=6;
+      var gy=H*0.80, gx=W*0.08, gw=W*0.84, gh=FS(H,0.065,22,30), spMax=Math.max(6,SP*1.1);
       ctx.fillStyle='#1c2433'; RR(ctx,gx,gy,gw,gh,6); ctx.fill();
       var frac=Math.max(0,Math.min(1,SP/spMax));
       ctx.fillStyle=RED; RR(ctx,gx,gy,gw*frac,gh,6); ctx.fill();
-      T(ctx,'후드정압(SP) '+SP.toFixed(2)+' mmH₂O — 송풍기가 이겨내야 할 압력',gx+gw*frac+10,gy+gh*0.65,RED,FS(H,0.026,13,15),'left','700');
+      var splab='후드정압(SP) '+SP.toFixed(2)+' mmH₂O — 송풍기가 이겨내야 할 압력';
+      if(frac>0.55) T(ctx,splab,gx+gw*frac-10,gy+gh*0.65,'#0b1220',FS(H,0.026,13,15),'right','700');
+      else T(ctx,splab,gx+gw*frac+10,gy+gh*0.65,RED,FS(H,0.026,13,15),'left','700');
+      if(Vd>25) T(ctx,'※ 덕트 유속 '+Vd.toFixed(1)+' m/s — 25 m/s를 넘는 비현실적인 설계 범위입니다',gx,gy-FS(H,0.012,6,10),ORA,FS(H,0.022,12,14),'left','600');
       E.tapHint(0,0,'슬라이더로 풍량·직경·손실계수 조절',true);
       E.big('Q'+s.Q+'·d'+s.dmm+'mm·F'+s.F.toFixed(2)+' → SP '+SP.toFixed(2)+' mmH₂O',
             '기출 유형(빈출): 덕트가 좁을수록 유속이 빨라져 속도압이 커지고, 후드 입구에서 그중 일부(F배)를 손실로 잃습니다 — 이 둘을 더한 값이 송풍기가 감당해야 할 후드정압입니다.'); }
@@ -270,7 +278,7 @@
       var Vmin=s.LOQ/s.C*1000;                            // L
       var tmin=Vmin/Qpump;                                 // min
       var y=H*0.24;
-      T(ctx,'① 누적오차 = √(e₁²+e₂²+e₃²+e₄²)',W*0.08,y,TXT,FS(H,0.027,13,15),'left','600');
+      T(ctx,'1) 누적오차 = √(e₁²+e₂²+e₃²+e₄²)',W*0.08,y,TXT,FS(H,0.027,13,15),'left','600');
       y+=FS(H,0.045,16,22);
       // 4개 오차 막대
       var bx=W*0.08, bw=W*0.84, bh=FS(H,0.032,13,16), emax=20;
@@ -285,7 +293,7 @@
       T(ctx,'√('+s.e1+'²+'+s.e2+'²+'+s.e3+'²+'+s.e4+'²) = '+totErr.toFixed(2)+' %',bx+bw/2,y+FS(H,0.032,12,16),RED,FS(H,0.028,12,16),'center','700');
       y+=FS(H,0.045,16,22)+FS(H,0.05,18,26);
 
-      T(ctx,'② 최소 시료채취시간 (호흡성분진, 채취유량 '+Qpump+' L/min 가정)',bx,y,TXT,FS(H,0.027,13,15),'left','600');
+      T(ctx,'2) 최소 시료채취시간 (호흡성분진, 채취유량 '+Qpump+' L/min 가정)',bx,y,TXT,FS(H,0.027,13,15),'left','600');
       y+=FS(H,0.05,18,26);
       var rows=[
         ['최소 채취공기량 Vmin = LOQ÷C×1000 = '+s.LOQ.toFixed(3)+'÷'+s.C.toFixed(2)+'×1000',Vmin.toFixed(1)+' L',BLU],
@@ -296,6 +304,8 @@
         ctx.fillStyle='rgba(255,255,255,0.03)'; RR(ctx,bx-8,yy2-lh*0.42,bw+16,lh*0.84,7); ctx.fill();
         T(ctx,rows[i][0],bx,yy2-FS(H,0.01,6,8),DIM,FS(H,0.021,11,14),'left');
         T(ctx,rows[i][1],bx,yy2+FS(H,0.035,16,20),rows[i][2],FS(H,0.028,12,16),'left','700'); }
+      var t02=Vmin/0.2;
+      T(ctx,'활성탄관(0.2 L/min)이라면 '+t02.toFixed(0)+' 분'+(tmin>480?'  ·  지금 값은 480분(8시간)을 넘어 이 유량으로는 측정 불가':(t02>480?'  ·  480분(8시간)을 넘어 측정 불가':'')),bx,y+lh*2-FS(H,0.012,4,8),(tmin>480||t02>480)?ORA:DIM,FS(H,0.022,12,14),'left','600');
       E.tapHint(0,0,'슬라이더로 오차·노출농도·정량한계 조절',true);
       E.big('누적오차 '+totErr.toFixed(1)+'% · 최소 채취시간 '+tmin.toFixed(1)+'분',
             '기출 유형(빈출): 여러 단계 오차는 더하지 않고 제곱합의 제곱근(합성표준불확도)으로 합칩니다. 채취시간은 실험실이 잴 수 있는 최소량(LOQ)을 채우는 데 필요한 시간입니다.'); }

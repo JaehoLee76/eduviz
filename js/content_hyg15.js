@@ -49,7 +49,8 @@
       var rows=[
         ['실효 차음 = (NRR − 7) × 0.5','('+s.nrr+' − 7) × 0.5 = '+eff.toFixed(1)+' dB',BLU],
         ['착용 후 = L − 실효 차음',s.L+' − '+eff.toFixed(1)+' = '+Lp.toFixed(1)+' dB(A)',ok?GRN:RED],
-        ['판정 (기준 90 dB(A))',ok?'기준 미만 — 적합':'기준 이상 — 추가 대책 필요',ok?GRN:RED]];
+        ['판정 · 노출기준 90 dB(A)',ok?'기준 미만 — 적합':'기준 이상 — 추가 대책 필요',ok?GRN:RED],
+        ['판정 · 청력보존 시작 85 dB(A)',Lp<85?'85 미만 — 보존프로그램 대상 아님':'85 이상 — 청력보존프로그램 대상',Lp<85?GRN:ORA]];
       for(var i=0;i<rows.length;i++){ var yy=ry+lh*i;
         ctx.fillStyle='rgba(255,255,255,0.03)'; RR(ctx,rx-8,yy-lh*0.42,W*0.36,lh*0.84,7); ctx.fill();
         T(ctx,rows[i][0],rx,yy-FS(H,0.006,4,6),DIM,FS(H,0.024,13,15),'left');
@@ -63,7 +64,7 @@
   { id:'hyg15_02',
     enter:function(E){ var self=this; this.s={a1:50, a2:200};
       E.controls('<div class="ctrl"><label>처리 전 흡음력 A₁ (m²)</label><input type="range" id="n2a" min="10" max="250" step="5" value="50"><output id="n2ao">50</output></div>'
-        +'<div class="ctrl"><label>처리 후 흡음력 A₂ (m²)</label><input type="range" id="n2b" min="10" max="500" step="10" value="200"><output id="n2bo">200</output></div>');
+        +'<div class="ctrl"><label>처리 후 흡음력 A₂ (m²)</label><input type="range" id="n2b" min="10" max="400" step="10" value="200"><output id="n2bo">200</output></div>');
       E.bind('#n2a','input',function(e){ self.s.a1=+e.target.value; document.getElementById('n2ao').textContent=e.target.value; });
       E.bind('#n2b','input',function(e){ self.s.a2=+e.target.value; document.getElementById('n2bo').textContent=e.target.value; });
       E.setOn([]); },
@@ -72,17 +73,17 @@
       var Ssum=500;                                // 실내 전체 표면적 가정 (m²)
       var al1=s.a1/Ssum, al2=s.a2/Ssum;            // 평균흡음률
       var fs=FS(H,0.028,12,15), y0=H*0.36, lh=FS(H,0.058,20,30);
-      T(ctx,'흡음력 A = Σ(Sᵢ × αᵢ)  ·  평균흡음률 ᾱ = A ÷ ΣS  (ΣS = '+Ssum+' m² 가정)',W*0.10,y0,DIM,FS(H,0.026,13,14),'left');
+      T(ctx,'흡음력 A = Σ(면적 S × 흡음률 α)  ·  평균흡음률 = A ÷ ΣS  (ΣS = '+Ssum+' m² 가정)',W*0.10,y0,DIM,FS(H,0.026,13,14),'left');
       // 흡음력 막대 2개
       var bx=W*0.10, bw=W*0.50, bh=FS(H,0.05,18,26), by1=y0+lh*0.8, by2=by1+lh*1.5;
       T(ctx,'처리 전 A₁',bx,by1-8,DIM,FS(H,0.024,13,15),'left');
       ctx.fillStyle='#1c2433'; RR(ctx,bx,by1,bw,bh,6); ctx.fill();
       ctx.fillStyle=ORA; RR(ctx,bx,by1,bw*s.a1/500,bh,6); ctx.fill();
-      T(ctx,s.a1+' m² (ᾱ='+al1.toFixed(2)+')',bx+bw+10,by1+bh*0.72,ORA,fs,'left','700');
+      T(ctx,s.a1+' m² (평균흡음률 '+al1.toFixed(2)+')',bx+bw+10,by1+bh*0.72,ORA,fs,'left','700');
       T(ctx,'처리 후 A₂',bx,by2-8,DIM,FS(H,0.024,13,15),'left');
       ctx.fillStyle='#1c2433'; RR(ctx,bx,by2,bw,bh,6); ctx.fill();
       ctx.fillStyle=GRN; RR(ctx,bx,by2,bw*s.a2/500,bh,6); ctx.fill();
-      T(ctx,s.a2+' m² (ᾱ='+al2.toFixed(2)+')',bx+bw+10,by2+bh*0.72,GRN,fs,'left','700');
+      T(ctx,s.a2+' m² (평균흡음률 '+al2.toFixed(2)+')',bx+bw+10,by2+bh*0.72,GRN,fs,'left','700');
       // NR 게이지
       var gy=by2+lh*1.7, gmax=17;
       T(ctx,'감음량 NR = 10 log(A₂/A₁) = 10 log('+s.a2+'/'+s.a1+')',bx,gy-8,DIM,FS(H,0.026,13,14),'left');
@@ -148,9 +149,9 @@
 
   /* ── 15.4 채취·분석 정량 — 흡광광도법 + 석면 계수 ── */
   { id:'hyg15_04',
-    enter:function(E){ var self=this; this.s={A:0.31, V:150};
+    enter:function(E){ var self=this; this.s={A:0.31, V:240};
       E.controls('<div class="ctrl"><label>시료 흡광도 A</label><input type="range" id="n4a" min="0.05" max="1" step="0.01" value="0.31"><output id="n4ao">0.31</output></div>'
-        +'<div class="ctrl"><label>채취공기량 V (L)</label><input type="range" id="n4b" min="30" max="480" step="10" value="150"><output id="n4bo">150</output></div>');
+        +'<div class="ctrl"><label>채취공기량 V (L)</label><input type="range" id="n4b" min="30" max="480" step="10" value="240"><output id="n4bo">240</output></div>');
       E.bind('#n4a','input',function(e){ self.s.A=+e.target.value; document.getElementById('n4ao').textContent=(+e.target.value).toFixed(2); });
       E.bind('#n4b','input',function(e){ self.s.V=+e.target.value; document.getElementById('n4bo').textContent=e.target.value; });
       E.setOn([]); },
@@ -181,9 +182,9 @@
       // 우측 계산 행
       var rx=W*0.54, ry=H*0.40, lh=FS(H,0.062,22,32);
       var rows=[
-        ['① 검량선 역산  x = (A − 절편)/기울기','('+s.A.toFixed(2)+' − 0.010)/0.050 = '+x.toFixed(1)+' µg/mL',BLU],
-        ['② 분석량 = x × 시료액 '+vol+' mL',mass.toFixed(1)+' µg',ORA],
-        ['③ 농도 = 분석량 ÷ 채취공기량',mass.toFixed(1)+' µg ÷ '+s.V+' L = '+C.toFixed(3)+' mg/m³',GRN]];
+        ['1) 검량선 역산  x = (A − 절편)/기울기','('+s.A.toFixed(2)+' − 0.010)/0.050 = '+x.toFixed(1)+' µg/mL',BLU],
+        ['2) 분석량 = x × 시료액 '+vol+' mL',mass.toFixed(1)+' µg',ORA],
+        ['3) 농도 = 분석량 ÷ 채취공기량',mass.toFixed(1)+' µg ÷ '+s.V+' L = '+C.toFixed(3)+' mg/m³',GRN]];
       for(var i=0;i<rows.length;i++){ var yy=ry+lh*i;
         ctx.fillStyle='rgba(255,255,255,0.03)'; RR(ctx,rx-8,yy-lh*0.42,W*0.42,lh*0.84,7); ctx.fill();
         T(ctx,rows[i][0],rx,yy-FS(H,0.005,4,6),DIM,FS(H,0.023,12,15),'left');
@@ -193,8 +194,10 @@
       var fcc=((N-Nb)/nF)*(Ae/Af)/(Va*1000);
       var sy=H*0.865;
       ctx.fillStyle='rgba(244,160,192,0.10)'; RR(ctx,W*0.08,sy-FS(H,0.03,12,17),W*0.84,FS(H,0.075,28,42),8); ctx.fill();
-      T(ctx,'참고 · 석면(위상차현미경): 농도 = (섬유 '+N+'−바탕 '+Nb+')/'+nF+'시야 × (여과면적 '+Ae+'/시야면적 '+Af+') ÷ 공기량 '+(Va*1000).toLocaleString()+' cc = '+fcc.toFixed(2)+' f/cc',
+      T(ctx,'참고 · 석면(위상차현미경): 농도 = (섬유 '+N+'−바탕 '+Nb+')/'+nF+'시야 × (여과면적 '+Ae+'/시야면적 '+Af+') ÷ 공기량 '+(Va*1000).toLocaleString()+' cc',
         W*0.10,sy+FS(H,0.012,6,10),PNK,FS(H,0.021,12,14),'left');
+      T(ctx,'= '+fcc.toFixed(2)+' f/cc  ('+(fcc>0.1?'노출기준 0.1 f/cc 초과':'노출기준 0.1 f/cc 이하')+')',
+        W*0.10,sy+FS(H,0.045,17,23),PNK,FS(H,0.021,12,14),'left','600');
       E.tapHint(0,0,'슬라이더로 흡광도·공기량 조절',true);
       E.big('A '+s.A.toFixed(2)+' → 분석량 '+mass.toFixed(1)+' µg → 농도 '+C.toFixed(3)+' mg/m³',
             '분석기기는 농도를 직접 말해주지 않습니다 — 검량선으로 역산하고 공기량으로 나눠야 농도입니다.'); }
@@ -247,6 +250,7 @@
         ctx.fillStyle='rgba(255,255,255,0.03)'; RR(ctx,gx-8,yy-lh*0.6,gw+8,lh*0.85,7); ctx.fill();
         T(ctx,rows[i][0],gx,yy,TXT,FS(H,0.023,12,15),'left');
         T(ctx,rows[i][1],gx+gw-8,yy,rows[i][2],FS(H,0.028,12,16),'right','700'); }
+      if(s.et>s.pwc) T(ctx,'※ E작업이 PWC보다 큽니다 — 사람이 낼 수 없는 부하입니다',gx,H*0.40,RED,FS(H,0.024,13,15),'left','600');
       E.tapHint(0,0,'슬라이더로 PWC·작업 대사량 조절',true);
       E.big('PWC '+s.pwc.toFixed(1)+' → 적정 '+Eok.toFixed(1)+' kcal/min'+(over?' · 시간당 휴식 '+restMin.toFixed(1)+'분':' · 연속작업 가능'),
             over?'작업이 적정 수준을 넘으면 넘는 만큼을 휴식으로 되돌려 줘야 합니다.':'하루 8시간 계속 일하려면 자기 능력의 1/3 이하로 일해야 합니다.'); }
