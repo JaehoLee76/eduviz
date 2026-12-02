@@ -88,11 +88,18 @@
   })();
   var MU_SALE=mean(SALEY);
   var SALE_ORDER=SALEY.map(function(v,i){return i;}).sort(function(a,b){return SALEY[a]-SALEY[b];});
+  // 층화에 쓰는 보조 변수 = 점포 면적(㎡). 조사 전에 알 수 있고 매출과 관련이 있지만 매출 그 자체는 아니다(고정 시드 잡음 포함).
+  var AREA=[]; (function(){ var rng=LCG(5150505), i; for(i=0;i<NPOP;i++) AREA.push(Math.round(40+SALEY[i]*2+(rng()-0.5)*50)); })();
+  var AREA_R=(function(){ var ma=mean(AREA), ms=mean(SALEY), sxy=0, sxx=0, syy=0, i; for(i=0;i<NPOP;i++){ sxy+=(AREA[i]-ma)*(SALEY[i]-ms); sxx+=(AREA[i]-ma)*(AREA[i]-ma); syy+=(SALEY[i]-ms)*(SALEY[i]-ms); } return sxy/Math.sqrt(sxx*syy); })();
+  var AREA_ORDER=AREA.map(function(v,i){return i;}).sort(function(a,b){return AREA[a]-AREA[b] || a-b;});
   var STRID=new Array(NPOP);
-  (function(){ var q,k; for(q=0;q<4;q++) for(k=0;k<12;k++) STRID[SALE_ORDER[q*12+k]]=q; })();
+  (function(){ var q,k; for(q=0;q<4;q++) for(k=0;k<12;k++) STRID[AREA_ORDER[q*12+k]]=q; })();
+  // 계통추출을 목록 순서가 무작위인 경우로 비교하기 위한 고정 순열
+  var SHUF=(function(){ var rng=LCG(777), a=[], i, j, t; for(i=0;i<NPOP;i++) a.push(i); for(i=NPOP-1;i>0;i--){ j=Math.floor(rng()*(i+1)); t=a[i]; a[i]=a[j]; a[j]=t; } return a; })();
 
   function simpleRandomIdx(n,seed){ var rng=LCG(seed), idxs=[]; while(idxs.length<n){ var idx=Math.floor(rng()*NPOP); if(idxs.indexOf(idx)<0) idxs.push(idx); } return idxs; }
   function systematicIdx(n,seed){ var k=Math.max(1,Math.round(NPOP/n)), rng=LCG(seed), start=Math.floor(rng()*k), out=[],i; for(i=start;i<NPOP&&out.length<n;i+=k) out.push(i); return out; }
+  function systematicShufIdx(n,seed){ var k=Math.max(1,Math.round(NPOP/n)), rng=LCG(seed), start=Math.floor(rng()*k), out=[],i; for(i=start;i<NPOP&&out.length<n;i+=k) out.push(SHUF[i]); return out; }
   function clusterIdx(n,seed){ var kcl=Math.max(1,Math.round(n/CLSZ)), rng=LCG(seed), pool=[0,1,2,3,4,5,6,7], pick=[];
     while(pick.length<kcl && pool.length){ var pi=Math.floor(rng()*pool.length); pick.push(pool[pi]); pool.splice(pi,1); }
     var out=[],i; for(i=0;i<NPOP;i++) if(pick.indexOf(CLID[i])>=0) out.push(i); return out; }
@@ -101,7 +108,7 @@
       var chosen=[]; while(chosen.length<per && members.length){ var pi=Math.floor(rng()*members.length); chosen.push(members[pi]); members.splice(pi,1); }
       out=out.concat(chosen); }
     return out; }
-  var METHOD_FN={simple:simpleRandomIdx, sys:systematicIdx, cluster:clusterIdx, stratified:stratifiedIdx};
+  var METHOD_FN={simple:simpleRandomIdx, sys:systematicIdx, sysShuf:systematicShufIdx, cluster:clusterIdx, stratified:stratifiedIdx};
   var METHOD_NAME={simple:'단순랜덤', sys:'계통추출', cluster:'집락추출', stratified:'층화추출'};
   var METHOD_COL={simple:BLU, sys:GLD, cluster:RED, stratified:GRN};
   function methodStats(method,n,M){
@@ -242,13 +249,14 @@
       var ry=codeBot+18;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
       ctx.fillStyle=TXT; ctx.fillText('H0: μ=μ0='+mu0+'  ·  H1: μ=μ1='+mu1, W*0.04, ry);
-      ctx.fillStyle=DIM; ctx.fillText('n='+n+' → SE=σ/√n='+SE.toFixed(3), W*0.04, ry+18);
+      ctx.fillStyle=DIM; ctx.fillText('σ='+sigma+'(가정) · n='+n+' → SE='+sigma+'/√'+n+'='+SE.toFixed(3), W*0.04, ry+18);
       ctx.fillStyle=RED; ctx.fillText('α(제1종 오류) = 1−Φ((c−μ0)/SE) = '+alpha.toFixed(4), W*0.04, ry+40);
       ctx.fillStyle=ORG; ctx.fillText('β(제2종 오류) = Φ((c−μ1)/SE)   = '+beta.toFixed(4), W*0.04, ry+58);
       ctx.fillStyle=GRN; ctx.fillText('검정력 1−β            = '+power.toFixed(4), W*0.04, ry+76);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('참고: α를 정확히 0.05로 고정하려면 c='+c05.toFixed(1)+'kg (관행: α를 먼저 고정 후 기각역 산출)', W*0.04, ry+100);
       ctx.fillText('c를 오른쪽으로 밀면 α↓·β↑, n을 늘리면(같은 c) 둘 다 함께 줄어듭니다', W*0.04, ry+120);
+      ctx.fillText('단측 검정(H1: μ>μ0): 표본평균이 c보다 크면 H0을 기각합니다', W*0.04, ry+138);
 
       var px0=W*0.49, px1=W*0.965, pTop=42, pBot=248;
       var xlo=Math.min(mu0,mu1)-4*SE-2, xhi=Math.max(mu0,mu1)+4*SE+2;
@@ -304,7 +312,7 @@
       ctx.fillText('회색 점선 = α=0.05 기준 경계선(c='+c05.toFixed(1)+'kg)', px0, pBot+50);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 기각역 c·효과크기 Δ·표본수 n을 바꿔 α·β·검정력이 실제로 맞바뀌는 것을 보세요', true);
-      E.big('제1종·제2종 오류와 검정력', '귀무가설 H0(μ0='+mu0+')이 참인 세계와 대립가설 H1(μ1='+mu1+')이 참인 세계, 두 확률분포를 실제로 겹쳐 그렸습니다. 표본평균이 기각역 경계 c='+c.toFixed(1)+'을 넘으면 H0을 기각합니다. <b>제1종 오류 α</b>는 H0이 실제로 참인데도 기각해 버릴 확률(빨간 영역) — 지금 '+alpha.toFixed(4)+'입니다. <b>제2종 오류 β</b>는 H1이 실제로 참인데도 H0을 채택해 버릴 확률(주황 영역) — 지금 '+beta.toFixed(4)+'이고, <b>검정력 1−β</b>(초록 영역, H1이 참일 때 올바르게 기각할 확률)는 '+power.toFixed(4)+'입니다. c를 오른쪽으로 밀면 α는 줄지만 β는 늘어납니다 — 두 오류는 한쪽을 줄이면 다른 쪽이 커지는 상충관계입니다. 그래서 실무에서는 α를 먼저 0.05 같은 값으로 고정한 뒤(참고선 c='+c05.toFixed(1)+') β가 최소가 되도록 설계합니다 — 표본수 n을 늘리면 SE가 줄어 α를 그대로 둔 채로도 β를 줄일 수 있습니다. 7장에서 이미 p값으로 판정을 내려봤지만, 그 판정 뒤에 항상 이 두 가지 오류의 가능성이 함께 있었던 것입니다.'); }
+      E.big('제1종·제2종 오류와 검정력', '귀무가설 H0(μ0='+mu0+')이 참인 세계와 대립가설 H1(μ1='+mu1+')이 참인 세계, 두 확률분포를 실제로 겹쳐 그렸습니다(개별 측정의 표준편차 σ='+sigma+'kg, H1이 μ0보다 큰 쪽인 단측 검정). 표본평균이 기각역 경계 c='+c.toFixed(1)+'을 넘으면 H0을 기각합니다. <b>제1종 오류 α</b>는 H0이 실제로 참인데도 기각해 버릴 확률(빨간 영역) — 지금 '+alpha.toFixed(4)+'입니다. <b>제2종 오류 β</b>는 H1이 실제로 참인데도 H0을 채택해 버릴 확률(주황 영역) — 지금 '+beta.toFixed(4)+'이고, <b>검정력 1−β</b>(초록 영역, H1이 참일 때 올바르게 기각할 확률)는 '+power.toFixed(4)+'입니다. c를 오른쪽으로 밀면 α는 줄지만 β는 늘어납니다 — 두 오류는 한쪽을 줄이면 다른 쪽이 커지는 상충관계입니다. 그래서 실무에서는 α를 먼저 0.05 같은 값으로 고정한 뒤(참고선 c='+c05.toFixed(1)+') β가 최소가 되도록 설계합니다 — 표본수 n을 늘리면 SE가 줄어 α를 그대로 둔 채로도 β를 줄일 수 있습니다. 7장에서 이미 p값으로 판정을 내려봤지만, 그 판정 뒤에 항상 이 두 가지 오류의 가능성이 함께 있었던 것입니다.'); }
   },
 
   // ══════════ 3. 점추정과 신뢰구간 ══════════
@@ -321,14 +329,14 @@
       var n=s.n, conf=s.conf, known=s.known;
       var M=40;
       var zstar=ppfNorm(1-(1-conf)/2);
-      var rows=[], cnt=0, i, firstXbar=null;
+      var rows=[], cnt=0, i, firstXbar=null, tAll=tppf(n-1,conf), sumHz=0, sumHt=0, narrower=0;
       for(i=0;i<M;i++){
         var samp=heightSample(n, 5000+i*131+n);
         var xbar=mean(samp);
         if(i===0) firstXbar=xbar;
-        var half;
-        if(!known){ half=zstar*SIG_H/Math.sqrt(n); }
-        else { var sS=sdA(samp,1); var tstar=tppf(n-1,conf); half=tstar*sS/Math.sqrt(n); }
+        var half, hz=zstar*SIG_H/Math.sqrt(n), ht=tAll*sdA(samp,1)/Math.sqrt(n);
+        sumHz+=hz; sumHt+=ht; if(ht<hz) narrower++;
+        half=known? ht : hz;
         var lo=xbar-half, hi=xbar+half;
         var hit=(lo<=MU_H && MU_H<=hi); if(hit) cnt++;
         rows.push({xbar:xbar, lo:lo, hi:hi, hit:hit});
@@ -351,11 +359,13 @@
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
       ctx.fillStyle=TXT; ctx.fillText('모집단(가상 성인 신장 300명) 실제 μ='+MU_H.toFixed(2)+'cm, σ='+SIG_H.toFixed(2)+'cm', W*0.04, ry);
       ctx.fillStyle=DIM; ctx.fillText('점추정 1벌: x̄='+firstXbar.toFixed(2)+'cm — 딱 이 값이 μ일 가능성은 사실상 0', W*0.04, ry+19);
-      ctx.fillStyle=(known? ORG:BLU); ctx.fillText((known? 't*(df='+(n-1)+',' : 'z*(') +conf+')='+(known? tppf(n-1,conf).toFixed(3) : zstar.toFixed(3)), W*0.04, ry+41);
+      ctx.fillStyle=(known? ORG:BLU); ctx.fillText((known? 't*(df='+(n-1)+',' : 'z*(') +conf+')='+(known? tAll.toFixed(3) : zstar.toFixed(3)), W*0.04, ry+41);
       ctx.fillStyle=(covPct>=(conf*100-10)? GRN:RED);
       ctx.fillText(M+'벌 중 μ를 실제로 포함한 구간 = '+cnt+'개 ('+covPct.toFixed(1)+'%)', W*0.04, ry+63);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('목표 신뢰수준 '+(conf*100).toFixed(0)+'%와 비교 — 시행이 유한하면 정확히 일치하지 않습니다', W*0.04, ry+86);
+      ctx.fillText('구간 반폭 평균: σ 앎 '+(sumHz/M).toFixed(2)+' · σ 모름 '+(sumHt/M).toFixed(2)+'cm', W*0.04, ry+104);
+      ctx.fillText('σ 모름 구간 중 σ 앎보다 좁은 것: '+M+'벌 중 '+narrower+'벌(평균적으로는 더 넓음)', W*0.04, ry+122);
 
       var px0=W*0.50, px1=W*0.965, pTop=22, pBot=356;
       var vlo=Math.min.apply(null,rows.map(function(r){return r.lo;})), vhi=Math.max.apply(null,rows.map(function(r){return r.hi;}));
@@ -375,7 +385,7 @@
       ctx.textAlign='left'; ctx.fillStyle=DIM; ctx.fillText('세로 점선 = 실제 모평균  ·  가로선 하나 = 신뢰구간 한 벌', px0, pBot+18);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 n·신뢰수준·σ 앎/모름을 바꿔 구간 40개와 포함 개수가 실제로 다시 계산되는 것을 보세요', true);
-      E.big('점추정과 신뢰구간', '표본 하나의 평균(점추정) x̄='+firstXbar.toFixed(2)+'cm만으로는 이 값이 실제 모평균과 얼마나 가까운지 알 수 없습니다. <b>신뢰구간</b>은 점추정에 폭을 더해 「이 구간 안에 모수가 있을 것」이라고 선언하는 방법입니다. 여기서는 같은 모집단(실제 μ='+MU_H.toFixed(2)+'cm)에서 표본을 '+M+'벌 실제로 뽑아 각각 신뢰구간을 그렸습니다 — 신뢰수준 '+(conf*100).toFixed(0)+'%로 계산했더니 '+M+'개 중 '+cnt+'개('+covPct.toFixed(1)+'%)가 실제로 μ를 포함했습니다. <b>「'+(conf*100).toFixed(0)+'% 신뢰수준」의 진짜 뜻</b>은 "이 구간이 μ를 포함할 확률이 '+conf+'"이 아니라 "이 방법으로 무한히 많은 표본을 뽑아 구간을 만들면 그중 '+(conf*100).toFixed(0)+'%가 μ를 포함한다"는 것입니다 — 이미 뽑힌 구간 하나는 μ를 포함하거나 안 하거나 둘 중 하나로 정해져 있어, 그 자체에 확률을 붙이는 것은 원래 뜻이 아닙니다. σ를 「모른다」로 바꾸면 표본에서 구한 s로 대신하는 대가로 정규분포 대신 <b>t분포</b>(52.5에서 자세히)를 써서 구간이 조금 더 넓어집니다.'); }
+      E.big('점추정과 신뢰구간', '표본 하나의 평균(점추정) x̄='+firstXbar.toFixed(2)+'cm만으로는 이 값이 실제 모평균과 얼마나 가까운지 알 수 없습니다. <b>신뢰구간</b>은 점추정에 폭을 더해 「이 구간 안에 모수가 있을 것」이라고 선언하는 방법입니다. 여기서는 같은 모집단(실제 μ='+MU_H.toFixed(2)+'cm)에서 표본을 '+M+'벌 실제로 뽑아 각각 신뢰구간을 그렸습니다 — 신뢰수준 '+(conf*100).toFixed(0)+'%로 계산했더니 '+M+'개 중 '+cnt+'개('+covPct.toFixed(1)+'%)가 실제로 μ를 포함했습니다. <b>「'+(conf*100).toFixed(0)+'% 신뢰수준」의 진짜 뜻</b>은 "이 구간이 μ를 포함할 확률이 '+conf+'"이 아니라 "이 방법으로 무한히 많은 표본을 뽑아 구간을 만들면 그중 '+(conf*100).toFixed(0)+'%가 μ를 포함한다"는 것입니다 — 이미 뽑힌 구간 하나는 μ를 포함하거나 안 하거나 둘 중 하나로 정해져 있어, 그 자체에 확률을 붙이는 것은 원래 뜻이 아닙니다. σ를 「모른다」로 바꾸면 표본에서 구한 s로 대신하는 대가로 정규분포 대신 <b>t분포</b>(52.5에서 자세히)를 써서, 구간의 폭이 평균적으로는 더 넓어집니다(표본의 s가 σ보다 작게 나온 표본에서는 오히려 좁은 구간도 있으며, 그 개수를 화면에서 셉니다).'); }
   },
 
   // ══════════ 4. 표본추출 4종 실측 비교 ══════════
@@ -387,16 +397,17 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var n=s.n, M=50, methods=['simple','sys','cluster','stratified'];
       var R={}; methods.forEach(function(mk){ R[mk]=methodStats(mk,n,M); });
+      R.sysShuf=methodStats('sysShuf',n,M);
 
       var code=[
-        {t:'# 층화: 매출등급 4층에서 층별 n/4씩', dim:true},
+        {t:'# 층화: 면적(㎡) 4등급 층에서 층별 n/4씩', dim:true},
         {t:'for s in strata: sample += pick(s, n//4)', hl:'pick'},
         {t:'bias = sample.mean() - MU', hl:'bias'}
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, 'sampling_4ways.py', null);
       var ry=codeBot+18;
       ctx.textAlign='left'; ctx.font='11.5px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=TXT; ctx.fillText('매장 48곳 · 지역(군집) 8곳 · 매출등급(층) 4단계', W*0.04, ry);
+      ctx.fillStyle=TXT; ctx.fillText('매장 48곳 · 지역(군집) 8곳 · 면적등급(층) 4단계', W*0.04, ry);
       ctx.fillStyle=DIM; ctx.fillText('실제 모평균 μ='+MU_SALE.toFixed(2)+'만원, 지역평균 범위 '+Math.min.apply(null,CLMEAN)+'~'+Math.max.apply(null,CLMEAN)+'만원', W*0.04, ry+18);
       ctx.font='11px ui-monospace,Menlo,monospace';
       var yy=ry+42;
@@ -406,6 +417,9 @@
       });
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
       ctx.fillText('흩어짐(SD)이 작을수록 '+M+'벌의 표본평균이 서로 가깝다 — 더 안정적', W*0.04, yy+4*18+6);
+      ctx.fillStyle=GLD;
+      ctx.fillText('층 기준 = 점포 면적(조사 전에 알 수 있는 보조 변수, 매출과 상관 r='+AREA_R.toFixed(2)+')', W*0.04, yy+4*18+24);
+      ctx.fillText('계통추출을 목록 순서를 섞어 다시 뽑으면 SD='+R.sysShuf.s.toFixed(2)+'(지역순 목록의 '+R.sys.s.toFixed(2)+'과 비교)', W*0.04, yy+4*18+42);
 
       var px0=W*0.50, px1=W*0.965, pTop=48, pBot=340;
       var allEst=[]; methods.forEach(function(mk){ allEst=allEst.concat(R[mk].ests); });
@@ -438,7 +452,7 @@
       var best=methods.slice().sort(function(a,b){return R[a].s-R[b].s;})[0];
       var worst=methods.slice().sort(function(a,b){return R[b].s-R[a].s;})[0];
       E.tapHint(W/2, H*0.95, '슬라이더로 표본크기 n을 바꿔 네 방법의 치우침·흩어짐이 실제로 다시 계산되는 것을 보세요', true);
-      E.big('표본추출 4종 실측 비교', '같은 매장 48곳(지역 8곳×6곳, 매출등급 4단계)에서 네 가지 방법으로 각각 '+M+'번씩 실제로 표본(n='+n+')을 뽑아 표본평균의 흩어짐을 비교했습니다. <b>단순랜덤추출</b>은 전체에서 무작위로 n개를 뽑고(SD='+R.simple.s.toFixed(2)+'), <b>계통추출</b>은 간격 K마다 하나씩 뽑습니다(SD='+R.sys.s.toFixed(2)+') — 매장이 지역별로 나열돼 있어 간격이 우연히 지역 구조와 맞아떨어지면 뜻밖에 정확해질 수 있습니다. <b>집락추출</b>은 지역(군집) 몇 곳을 통째로 뽑는데, 지역별 평균이 크게 다르게 설계돼 있어 SD='+R.cluster.s.toFixed(2)+'로 네 방법 중 가장 불안정합니다 — 뽑힌 지역이 우연히 평균이 높은 곳으로 몰리면 전체 평균이 크게 틀어집니다. <b>층화추출</b>은 매출등급(층) 4단계에서 고르게 뽑아 SD='+R.stratified.s.toFixed(2)+'로 가장 안정적입니다 — 층 내부가 균질하도록 미리 나눴기 때문입니다. 지금 n='+n+'에서는 <b>'+METHOD_NAME[best]+'</b>이 가장 안정적이고 <b>'+METHOD_NAME[worst]+'</b>이 가장 불안정합니다. 9장·46장에서 이미 쓴 층화 분할(StratifiedKFold, stratify=y)이 사실 이 층화추출의 원리를 그대로 응용한 것입니다.'); }
+      E.big('표본추출 4종 실측 비교', '같은 매장 48곳(지역 8곳×6곳, 점포 면적 4등급)에서 네 가지 방법으로 각각 '+M+'번씩 실제로 표본(n='+n+')을 뽑아 표본평균의 흩어짐을 비교했습니다. <b>단순랜덤추출</b>은 전체에서 무작위로 n개를 뽑고(SD='+R.simple.s.toFixed(2)+'), <b>계통추출</b>은 간격 K마다 하나씩 뽑습니다(SD='+R.sys.s.toFixed(2)+') — 매장이 지역별로 나열돼 있어 간격이 우연히 지역마다 고르게 뽑히는 배치가 되었기 때문이며, 목록 순서를 섞으면(SD='+R.sysShuf.s.toFixed(2)+') 이 이점이 사라집니다. <b>집락추출</b>은 지역(군집) 몇 곳을 통째로 뽑는데, 지역별 평균이 크게 다르게 설계돼 있어 SD='+R.cluster.s.toFixed(2)+'로 네 방법 중 가장 불안정합니다 — 뽑힌 지역이 우연히 평균이 높은 곳으로 몰리면 전체 평균이 크게 틀어집니다. <b>층화추출</b>은 점포 면적(조사 전에 알 수 있는 보조 변수로 매출과 r='+AREA_R.toFixed(2)+')으로 나눈 4개 층에서 고르게 뽑아 SD='+R.stratified.s.toFixed(2)+'입니다 — 층 안의 매출이 비슷하도록 미리 나눴기 때문입니다. 추정하려는 매출 자체로 층을 나누면 이 이점이 당연해지므로, 이 장면은 실제 조사처럼 매출 대신 면적을 씁니다. 지금 n='+n+'에서는 <b>'+METHOD_NAME[best]+'</b>이 가장 안정적이고 <b>'+METHOD_NAME[worst]+'</b>이 가장 불안정합니다. 9장·46장에서 이미 쓴 층화 분할(StratifiedKFold, stratify=y)이 사실 이 층화추출의 원리를 그대로 응용한 것입니다.'); }
   },
 
   // ══════════ 5. 확률분포 갤러리와 비모수 검정 ══════════
@@ -466,11 +480,11 @@
             { t:'비모수적 검정', c:GLD, items:[
                 {t:'분포 가정 없음', s:'"분포 형태가 같다/다르다"만 검정'},
                 {t:'순위·부호만 이용', s:'절대적 크기에 의존하지 않음'},
-                {t:'부호검정(sign test)', s:'대응표본, 차이의 부호만 봄'},
-                {t:'윌콕슨 순위합검정', s:'두 독립표본의 순위 합 비교'},
-                {t:'윌콕슨 부호순위합검정', s:'대응표본, 부호+순위 함께'},
-                {t:'만-위트니 U검정', s:'순위합검정과 사실상 동등'},
-                {t:'런검정(run test)', s:'배열이 무작위인지 검정'} ] },
+                {t:'부호검정(sign test)', s:'대응표본, 차이의 부호만 봄 · binomtest'},
+                {t:'윌콕슨 순위합검정', s:'두 독립표본의 순위 합 비교 · mannwhitneyu 와 같은 검정'},
+                {t:'윌콕슨 부호순위합검정', s:'대응표본, 부호+순위 함께 · wilcoxon (54.5에서 계산)'},
+                {t:'만-위트니 U검정', s:'순위합 W 에서 U=W−n(n+1)/2 로 옮긴 같은 검정'},
+                {t:'런검정(run test)', s:'배열이 무작위인지 검정 · runstest_1samp'} ] },
             { t:'언제 비모수를 쓰는가', c:ROSE, items:[
                 {t:'표본이 작아 정규성 확신 어려움', s:'분포 가정 자체가 위험'},
                 {t:'이상치가 심함', s:'순위는 극단값에 덜 흔들림'},

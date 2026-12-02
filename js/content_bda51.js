@@ -65,9 +65,14 @@
   ];
   var N51 = IDEAS51.length; // 1) 아이디어 발굴: 10건
   var CANDS51 = IDEAS51.filter(function(x){ return x.impact>=5; }); // 2) 과제 후보 제안
-  CANDS51.forEach(function(x){ x.net=x.impact-x.cost; });
-  var SORTED51 = CANDS51.slice().sort(function(a,b){ return b.net-a.net; });
+  // 코드·화면 용어: cost = 난이도 점수(영향도와 같은 1~10점 척도). 팀 규모·기간 환산식은 이 장면이 정한 가정이다.
+  CANDS51.forEach(function(x,i){ x.net=x.impact-x.cost; x.ord=i; });
+  // 순효과(영향도−난이도) 내림차순, 동점이면 영향도가 높은 쪽, 그래도 같으면 목록에서 앞선 쪽
+  var SORTED51 = CANDS51.slice().sort(function(a,b){ return (b.net-a.net) || (b.impact-a.impact) || (a.ord-b.ord); });
   var CONFIRMED51 = SORTED51.slice(0,4); // 3) 과제 확정: 상위 4건
+  var CUTNET51 = CONFIRMED51[3].net;
+  var TIED51 = SORTED51.filter(function(x){ return x.net===CUTNET51; });                  // 4번째와 순효과가 같은 후보
+  var TIEDPICK51 = TIED51.filter(function(x){ return CONFIRMED51.indexOf(x)>=0; });
   CONFIRMED51.forEach(function(x){ x.team=Math.ceil(x.cost/3); x.weeks=x.cost*2; });
   var TEAM_TOTAL51 = CONFIRMED51.reduce(function(s,x){ return s+x.team; },0);          // 4) 팀 구성
   var MAXWEEKS51 = Math.max.apply(null, CONFIRMED51.map(function(x){ return x.weeks; })); // 5) 과제 실행
@@ -147,9 +152,9 @@
       var codeSets=[
         ["ideas = [열 개의 자유 제안]", "len(ideas)  # "+N51],
         ["cands = [x for x in ideas if x.impact>=5]", "len(cands)  # "+CANDS51.length],
-        ["net = impact - cost", "cands.sort(key=lambda x: -net)", "confirmed = cands[:4]"],
-        ["team = ceil(cost/3)  # 과제별", "sum(team)  # "+TEAM_TOTAL51+'명'],
-        ["weeks = cost*2  # 과제별", "총기간 = max(weeks)  # 병렬"],
+        ["net = impact - difficulty", "cands.sort(key=lambda x:(-net,-impact))", "# 동점이면 영향도 높은 쪽 먼저", "confirmed = cands[:4]"],
+        ["team = ceil(difficulty/3)  # 과제별(가정)", "sum(team)  # "+TEAM_TOTAL51+'명'],
+        ["weeks = difficulty*2  # 과제별(가정)", "총기간 = max(weeks)  # 병렬"],
         ["at_risk = [t for t in confirmed if weeks(t)>10]", "len(at_risk)  # "+ATRISK51.length+'건'],
         ["성공 = [t for t in confirmed if weeks(t)<=10]", "전환율 = len(confirmed)/len(ideas)"]
       ];
@@ -161,12 +166,12 @@
       var msg;
       if(st===0) msg=['아이디어 '+N51+'건이 자유롭게 들어옵니다', '(아직 아무 것도 걸러내지 않은 원안)'];
       else if(st===1) msg=['영향도(impact)≥5로 걸러 '+CANDS51.length+'건 통과', '(탈락 '+(N51-CANDS51.length)+'건: 만족도예측·문서검색)'];
-      else if(st===2) msg=['영향도−난이도(net) 상위 4건 확정', CONFIRMED51.map(function(x){return x.n;}).join(' · ')];
-      else if(st===3) msg=['과제별 팀 규모 = ⌈원가/3⌉', '합계 팀원 = '+TEAM_TOTAL51+'명'];
-      else if(st===4) msg=['과제별 소요기간 = 원가×2주', '병렬 진행 → 전체 기간 = 최댓값 '+MAXWEEKS51+'주'];
+      else if(st===2) msg=['영향도−난이도(순효과) 상위 4건 확정', CONFIRMED51.map(function(x){return x.n;}).join(' · '), '동점 '+TIED51.length+'건 중 '+TIEDPICK51.map(function(x){return x.n;}).join('·')+' 선정(영향도·목록 순)'];
+      else if(st===3) msg=['과제별 팀 규모 = ⌈난이도/3⌉ (이 장면의 가정)', '합계 팀원 = '+TEAM_TOTAL51+'명'];
+      else if(st===4) msg=['과제별 소요기간 = 난이도×2주 (이 장면의 가정)', '병렬 진행 → 전체 기간 = 최댓값 '+MAXWEEKS51+'주'];
       else if(st===5) msg=['10주 초과 과제 = 지연 위험 '+ATRISK51.length+'건', '('+ATRISK51.map(function(x){return x.n;}).join(',')+')'];
       else msg=['성공 '+SUCCESS51.length+'건 · 지연 '+ATRISK51.length+'건', '전환율 = '+CONFIRMED51.length+'/'+N51+' = '+Math.round(CONV51*100)+'%'];
-      ctx.fillText(msg[0], W*0.04, ry+20); ctx.fillText(msg[1], W*0.04, ry+38);
+      ctx.fillText(msg[0], W*0.04, ry+20); ctx.fillText(msg[1], W*0.04, ry+38); if(msg[2]) ctx.fillText(msg[2], W*0.04, ry+56);
 
       var bx0=W*0.50, bx1=W*0.965, bBot=225, bTop=42, maxC=N51*1.15, gap=(bx1-bx0)/7, bw=gap*0.6;
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
@@ -183,7 +188,7 @@
       ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,bBot); ctx.lineTo(bx1,bBot); ctx.stroke();
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 7단계 파이프라인의 다음 단계로 진행', true);
-      E.big('분석 과제 관리 프로세스 7단계', '과제를 하나 확정했다고 끝이 아닙니다 — 아이디어부터 결과 공유까지 실제로 흘려보내는 관리 절차가 있습니다: <b>아이디어 발굴</b>(자유 제안 '+N51+'건) → <b>과제 후보 제안</b>(영향도 기준으로 걸러 '+CANDS51.length+'건) → <b>과제 확정</b>(영향도−난이도 상위 4건: '+CONFIRMED51.map(function(x){return x.n;}).join(', ')+') → <b>팀 구성</b>(과제별 팀 규모를 합해 '+TEAM_TOTAL51+'명) → <b>과제 실행</b>(병렬 진행이므로 전체 기간은 가장 오래 걸리는 과제 기준 '+MAXWEEKS51+'주) → <b>진행 관리</b>(10주를 넘겨 지연 위험으로 표시된 과제 '+ATRISK51.length+'건) → <b>결과 공유·개선</b>(최종 성공 '+SUCCESS51.length+'건, 아이디어 대비 전환율 '+Math.round(CONV51*100)+'%). 단계마다 실제로 몇 건이 살아남는지 세어 보면, 관리는 "좋은 아이디어 하나 찾기"가 아니라 <b>깔때기를 통과시키는 절차 전체</b>라는 것이 드러납니다.'); }
+      E.big('분석 과제 관리 프로세스 7단계', '과제를 하나 확정했다고 끝이 아닙니다 — 아이디어부터 결과 공유까지 실제로 흘려보내는 관리 절차가 있습니다: <b>아이디어 발굴</b>(자유 제안 '+N51+'건) → <b>과제 후보 제안</b>(영향도 기준으로 걸러 '+CANDS51.length+'건) → <b>과제 확정</b>(영향도−난이도 상위 4건, 동점이면 영향도가 높은 쪽 · 그래도 같으면 목록 순: '+CONFIRMED51.map(function(x){return x.n;}).join(', ')+') → <b>팀 구성</b>(난이도 3점당 1명으로 환산하는 이 장면의 가정으로 팀 규모를 합해 '+TEAM_TOTAL51+'명) → <b>과제 실행</b>(병렬 진행이므로 전체 기간은 난이도 1점당 2주로 환산해 가장 오래 걸리는 과제 기준 '+MAXWEEKS51+'주) → <b>진행 관리</b>(10주를 넘겨 지연 위험으로 표시된 과제 '+ATRISK51.length+'건) → <b>결과 공유·개선</b>(최종 성공 '+SUCCESS51.length+'건, 아이디어 대비 전환율 '+Math.round(CONV51*100)+'%). 단계마다 실제로 몇 건이 살아남는지 세어 보면, 관리는 "좋은 아이디어 하나 찾기"가 아니라 <b>깔때기를 통과시키는 절차 전체</b>라는 것이 드러납니다.'); }
   },
 
   // ══════════ 3. 분석가의 자격과 출발점 (체계도) ══════════
@@ -248,13 +253,13 @@
           ]},
           { t:'CRISP-DM 4계층 모델', c:GLD, items:[
             {t:'단계(Phase)', s:'업무이해~전개의 최상위 6단계'},
-            {t:'일반 과제', s:'각 단계에서 반드시 거치는 공통 작업'},
-            {t:'세부 과제', s:'특정 상황에만 필요한 구체적 작업'},
-            {t:'프로세스 실행', s:'실제 프로젝트에서 기록으로 남은 결과'}
+            {t:'일반 과제', s:'각 단계에서 반드시 거치는 공통 작업(태스크에 해당)'},
+            {t:'세부 과제', s:'특정 상황에만 필요한 구체적 작업(스텝에 해당)'},
+            {t:'프로세스 실행', s:'실제 수행 기록 — 3계층 모델에는 없음'}
           ]}
         ];
         var total0=cols0.reduce(function(a,c){ return a+c.items.length; },0);
-        cfg={ title:'방법론이란 무엇으로 이루어지는가', sub:'화면 1/3 · 방법론 구성요소·계층 모델', cols:cols0, focus:-1, foot:'3열 · 항목 '+total0+'개 · 탭 = 다음 화면' };
+        cfg={ title:'방법론이란 무엇으로 이루어지는가', sub:'화면 1/3 · 서로 다른 두 모델 — 단계는 같고 과제는 태스크·스텝에 어림 대응(1:1 아님)', cols:cols0, focus:-1, foot:'3열 · 항목 '+total0+'개 · 탭 = 다음 화면' };
       } else if(v===1){
         var cols1=[
           { t:'이해에서 준비까지', c:ROSE, items:[
@@ -402,11 +407,11 @@
           ]}
         ];
         var total3=cols3.reduce(function(a,c){ return a+c.items.length; },0);
-        cfg={ title:'사람과 관리의 남은 조각', sub:'화면 4/4 · 37장은 이 중 5영역만 다뤘습니다(통합·범위·시간·원가·품질)', cols:cols3, focus:-1, foot:'3열 · 항목 '+total3+'개 · 탭 = 처음으로' };
+        cfg={ title:'사람과 관리의 남은 조각', sub:'화면 4/4 · 36장은 이 중 5영역만 다뤘습니다(통합·범위·시간·원가·품질)', cols:cols3, focus:-1, foot:'3열 · 항목 '+total3+'개 · 탭 = 처음으로' };
       }
       window.BdaMap(E, cfg);
       E.tapHint(0,0,'▶ 탭으로 화면 전환(산출물 → 거버넌스 → 데이터관리 → 사람/관리)', false);
-      E.big('거버넌스와 데이터 관리 체계 총정리', '과제 하나의 성공을 넘어 조직 전체가 분석을 계속 잘 해내려면 거버넌스가 필요합니다. <b>데이터 거버넌스</b>는 원칙·조직·프로세스 3요소로 이루어지고, 그 성숙도를 재는 <b>분석 성숙도 모델</b>은 원래 조직 역량 전반을 재던 능력성숙도통합모델을 가져온 것입니다 — 37장에서 실제로 계산했던 준비도·성숙도 점수의 이론적 뿌리가 이것입니다. 그 아래에는 데이터 저장소·표준화·생명주기 관리라는 살림살이가 있고, 프로젝트 관리는 범위·시간·원가·품질·통합(37장이 다룬 5영역)에 이해관계자·자원·리스크·조달·의사소통 5영역이 더해져 <b>10대 주제그룹</b>을 이룹니다. 세부 이행 일정(추진과제 기간을 쌓아 총 소요기간을 계산하는 간트 형태)은 37장의 로드맵(Stage1~3)이 큰 틀을 이미 보여 주었으므로, 이 장에서는 그 로드맵을 뒷받침하는 거버넌스·데이터 관리 체계 쪽을 채웁니다.'); }
+      E.big('거버넌스와 데이터 관리 체계 총정리', '과제 하나의 성공을 넘어 조직 전체가 분석을 계속 잘 해내려면 거버넌스가 필요합니다. <b>데이터 거버넌스</b>는 원칙·조직·프로세스 3요소로 이루어지고, 그 성숙도를 재는 <b>분석 성숙도 모델</b>은 원래 조직 역량 전반을 재던 능력성숙도통합모델을 가져온 것입니다 — 37장에서 실제로 계산했던 준비도·성숙도 점수의 이론적 뿌리가 이것입니다. 그 아래에는 데이터 저장소·표준화·생명주기 관리라는 살림살이가 있고, 프로젝트 관리는 범위·시간·원가·품질·통합(36장이 다룬 5영역)에 이해관계자·자원·리스크·조달·의사소통 5영역이 더해져 <b>10대 주제그룹</b>을 이룹니다. 세부 이행 일정(추진과제 기간을 쌓아 총 소요기간을 계산하는 간트 형태)은 37장의 로드맵(Stage1~3)이 큰 틀을 이미 보여 주었으므로, 이 장에서는 그 로드맵을 뒷받침하는 거버넌스·데이터 관리 체계 쪽을 채웁니다.'); }
   }
 
   ];

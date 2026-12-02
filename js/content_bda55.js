@@ -1,7 +1,7 @@
 /* 빅데이터 분석 제55장 — 실기에 자주 나오는 특수 기법
    (생존분석 Kaplan-Meier·로그순위검정 · 분위수 회귀 vs 최소제곱 · 베이즈 정리로 확률 갱신 · 선형계획법 운송 최적화 · 결론 서술)
    동작(behavior)만. 텍스트=content/bda55.json. 엔진 js/engine.js 공유. 색: BDA=로즈 마젠타 테마.
-   골든룰: 생존확률(구간별 곱)·로그순위 χ²·회귀계수(최소제곱 폐형해 + 분위수회귀 반복가중최소제곱)·
+   골든룰: 생존확률(구간별 곱)·로그순위 χ²·회귀계수(최소제곱 폐형해 + 분위수회귀 정확해)·
    베이즈 사후확률·운송문제 꼭짓점 비용은 전부 이 파일 로드 시 고정 데이터로부터 실제 계산.
    난수(Math.random)·Date.now 절대 금지 — 데이터는 전부 고정 배열. */
 (function(){
@@ -95,6 +95,7 @@
     return {rows:rows, sumOE:sumOE, sumV:sumV, chi2: sumV>0?(sumOE*sumOE)/sumV:0};
   }
   var LR55=logRank55(GA_T,GA_E,GB_T,GB_E);
+  function obsLabel55(T,Ev){ return T.map(function(t,i){ return t+(Ev[i]===1?'':'+'); }).join(' '); }
 
   // 표준정규 누적분포(급수 근사 erf, Abramowitz-Stegun 7.1.26) → 자유도1 카이제곱의 생존함수(정확한 관계식)
   function erf55(x){ var sg=x<0?-1:1; x=Math.abs(x);
@@ -137,11 +138,22 @@
     }
     return {a:a,b:b};
   }
+  // 분위수 회귀의 정확한 해: 최적 직선은 두 관측점을 지나므로 모든 쌍의 직선에서 검정 손실(체크 함수)이 가장 작은 것을 고른다
+  function quantileExact55(X,Y,tau){
+    var best=null, n=X.length, i, j, k;
+    for(i=0;i<n;i++) for(j=i+1;j<n;j++){
+      if(X[i]===X[j]) continue;
+      var b=(Y[j]-Y[i])/(X[j]-X[i]), a=Y[i]-b*X[i], L=0;
+      for(k=0;k<n;k++){ var r=Y[k]-(a+b*X[k]); L+= r>=0 ? tau*r : (tau-1)*r; }
+      if(best===null || L<best.L-1e-12) best={a:a,b:b,L:L,i:i,j:j};
+    }
+    return best;
+  }
   var TAUS55=[0.1,0.5,0.9];
   var QX_OUT55=QX55.concat([QOUT_X55]), QY_OUT55=QY55.concat([QOUT_Y55]);
   function fitAll55(X,Y){
     var out={ols:ols55(X,Y), q:{}};
-    TAUS55.forEach(function(tau){ out.q[tau]=quantileIRLS55(X,Y,tau,120); });
+    TAUS55.forEach(function(tau){ out.q[tau]=quantileExact55(X,Y,tau); });
     return out;
   }
   var QR_NO55=fitAll55(QX55,QY55), QR_OUT55=fitAll55(QX_OUT55,QY_OUT55);
@@ -167,6 +179,7 @@
   // ════════════════════════════════════════════════════════════════════════
   var LP_S1_55=70, LP_S2_55=50, LP_D1_55=60, LP_D2_55=50;
   var LP_C11_55=4, LP_C12_55=6, LP_C21_55=5, LP_C22_55=3;
+  var LP_CONST55=LP_C21_55*LP_D1_55+LP_C22_55*LP_D2_55;   // 총비용 = (c11−c21)x+(c12−c22)y + c21·D1 + c22·D2
   function lpCost55(x,y){ return LP_C11_55*x + LP_C12_55*y + LP_C21_55*(LP_D1_55-x) + LP_C22_55*(LP_D2_55-y); }
   var LP_CONS55=[
     {a:1,b:0,c:LP_D1_55},                       // x<=D1
@@ -216,13 +229,13 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s;
       var si=s.si, row=(si>0)?LR55.rows[si-1]:null, curT=row?row.t:-1;
       var code=[
-        'S = 1.0',
-        'for t in sorted(사건시점들):',
-        '    n_t = 위험집합_크기(t)      # 아직 관찰 중인 사람 수',
-        '    d_t = 사건_수(t)           # 그 시점 실제 사건 건수',
-        '    S *= (1 - d_t/n_t)         # 구간 생존확률을 계속 곱함'
+        'from statsmodels.duration import survfunc as sv',
+        'sf = sv.SurvfuncRight(t_A, e_A)  # 카플란-마이어',
+        '#  S *= 1 - d_t/n_t  (사건 시점마다)',
+        'chi2, p = sv.survdiff(t, e, g)   # 로그순위',
+        '#  χ² = (Σ(관측−기대))² / Σ분산'
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'kaplan_meier.py', row?4:0);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'kaplan_meier.py', row?(si===LR55.rows.length?[3,4]:2):1);
 
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
@@ -243,8 +256,15 @@
         if(si===LR55.rows.length){
           ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=(LR_P55<0.05?RED:TXT);
           ctx.fillText('χ²='+LR55.chi2.toFixed(2)+'(자유도1)  p='+LR_P55.toFixed(3)+(LR_P55<0.05?'  → 두 곡선이 유의하게 다릅니다':'  → 유의한 차이 아님'), W*0.04, ry+78);
+          ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+          ctx.fillText('χ² = ('+sumOE.toFixed(2)+')² ÷ '+sumV.toFixed(2)+' = '+LR55.chi2.toFixed(2), W*0.04, ry+96);
         }
       }
+      ctx.font='11px ui-monospace,Menlo,monospace'; ctx.fillStyle=DIM; ctx.textAlign='left';
+      var dataY=ry+(row&&si===LR55.rows.length?116:100);
+      ctx.fillText('A(신약): '+obsLabel55(GA_T,GA_E), W*0.04, dataY);
+      ctx.fillText('B(표준): '+obsLabel55(GB_T,GB_E), W*0.04, dataY+16);
+      ctx.font='11px sans-serif'; ctx.fillText('개월, 숫자 뒤 + 는 중도절단(사건 없이 추적 종료)', W*0.04, dataY+32);
 
       var px0=W*0.50, px1=W*0.965, pTop=26, pBot=232, tMax=19;
       function PX(v){ return px0+(v/tMax)*(px1-px0); }
@@ -279,13 +299,13 @@
       var X=on?QX_OUT55:QX55, Y=on?QY_OUT55:QY55;
       var FIT=on?QR_OUT55:QR_NO55;
       var code=[
-        'ols = 최소제곱(X, y)                 # 폐형해(닫힌 식)',
-        'a, b = mean(y), 0',
-        'for _ in range(iters):               # 반복가중최소제곱(IRLS)',
-        "    w = tau_or_(1-tau) / |y-(a+b*X)|",
-        '    a, b = 가중최소제곱(X, y, w)      # τ=0.5면 중위수 회귀'
+        'import statsmodels.formula.api as smf',
+        'ols = smf.ols("y ~ x", df).fit()',
+        'q50 = smf.quantreg("y ~ x", df).fit(q=0.5)',
+        'q90 = smf.quantreg("y ~ x", df).fit(q=0.9)',
+        '# 정확해: 두 점을 지나는 직선 중 손실 최소'
       ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'quantile_reg.py', on?3:2);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'quantile_reg.py', on?[3,4]:[2,4]);
       var ry=codeBot+18;
       ctx.textAlign='left'; ctx.font='11.5px ui-monospace,Menlo,monospace';
       ctx.fillStyle=RED; ctx.fillText('최소제곱(OLS) 기울기: '+QR_NO55.ols.b.toFixed(2)+' → '+QR_OUT55.ols.b.toFixed(2)+'  ('+(QR_OLS_DPCT55>=0?'+':'')+QR_OLS_DPCT55.toFixed(1)+'%)', W*0.04, ry);
@@ -295,6 +315,10 @@
       ctx.font='11px ui-monospace,Menlo,monospace';
       ctx.fillStyle=GLD; ctx.fillText('현재('+(on?'이상값 포함':'이상값 제외')+'): OLS a='+FIT.ols.a.toFixed(2)+' b='+FIT.ols.b.toFixed(2), W*0.04, ry+62);
       ctx.fillStyle=TXT; ctx.fillText('τ=0.1 b='+FIT.q[0.1].b.toFixed(2)+'  τ=0.5 b='+FIT.q[0.5].b.toFixed(2)+'  τ=0.9 b='+FIT.q[0.9].b.toFixed(2), W*0.04, ry+80);
+      ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+      var outIdx=X.length-1;
+      ctx.fillText('τ=0.1 기울기 '+QR_NO55.q[0.1].b.toFixed(3)+'→'+QR_OUT55.q[0.1].b.toFixed(3)+', τ=0.9 기울기 '+QR_NO55.q[0.9].b.toFixed(3)+'→'+QR_OUT55.q[0.9].b.toFixed(3), W*0.04, ry+100);
+      ctx.fillText(on&&(FIT.q[0.9].i===outIdx||FIT.q[0.9].j===outIdx)?'τ=0.9 선은 이상값(x=13, y=52)을 직접 지나갑니다':'이상값은 위쪽에 있어 τ=0.9 선만 크게 움직입니다', W*0.04, ry+116);
 
       var xMax=on?14:13, yMax=on?55:26;
       var px0=W*0.50, px1=W*0.965, pTop=26, pBot=232;
@@ -324,7 +348,7 @@
       ctx.fillStyle=PUR; ctx.fillText('┅ τ=0.9', px0+260, pTop+12);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 이상값을 넣고 빼며 OLS와 중위수 회귀선이 실제로 얼마나 움직이는지 비교하세요', true);
-      E.big('분위수 회귀 — 이상값에도 흔들리지 않는 선', '같은 12개 자료에 최소제곱(OLS)과 분위수 회귀(중위수 τ=0.5, 하위 τ=0.1, 상위 τ=0.9)를 실제로 적합했습니다. 이상값(x=13,y=52) 하나를 더하면 OLS의 기울기는 '+QR_NO55.ols.b.toFixed(2)+'→'+QR_OUT55.ols.b.toFixed(2)+'('+QR_OLS_DPCT55.toFixed(1)+'% 변화)로 크게 흔들리지만, 중위수 회귀의 기울기는 '+QR_NO55.q[0.5].b.toFixed(3)+'→'+QR_OUT55.q[0.5].b.toFixed(3)+'('+QR_MED_DPCT55.toFixed(2)+'% 변화)로 사실상 그대로입니다 — 평균은 극단값 하나에도 크게 끌려가지만 중앙값은 「가운데 순위」만 신경 쓰므로 자료 하나가 아무리 극단적이어도 영향이 제한적입니다. 하위·중위·상위 세 분위수 선을 함께 그리면 x가 커질수록 세 선의 간격이 벌어지는 것도 보이는데, 이는 y의 흩어진 정도(분산)가 x에 따라 커지는 이 자료의 실제 특징을 그대로 반영한 것입니다 — 평균 하나만 보는 회귀로는 이런 「퍼짐의 변화」를 알 수 없습니다.'); }
+      E.big('분위수 회귀 — 이상값에도 흔들리지 않는 선', '같은 12개 자료에 최소제곱(OLS)과 분위수 회귀(중위수 τ=0.5, 하위 τ=0.1, 상위 τ=0.9)를 실제로 적합했습니다. 이상값(x=13,y=52) 하나를 더하면 OLS의 기울기는 '+QR_NO55.ols.b.toFixed(2)+'→'+QR_OUT55.ols.b.toFixed(2)+'('+QR_OLS_DPCT55.toFixed(1)+'% 변화)로 크게 흔들리지만, 중위수 회귀의 기울기는 '+QR_NO55.q[0.5].b.toFixed(3)+'→'+QR_OUT55.q[0.5].b.toFixed(3)+'(변화 '+Math.abs(QR_MED_DPCT55).toFixed(2)+'%)로 그대로입니다 — 평균은 극단값 하나에도 크게 끌려가지만 중앙값은 「가운데 순위」만 신경 쓰므로 자료 하나가 아무리 극단적이어도 영향이 작습니다. 다만 이상값이 위쪽에 있고 x 범위 밖(x=13)이라 상위 분위수 τ=0.9 선은 이상값을 지나도록 크게 움직입니다(τ=0.1 선은 그대로). 하위·중위·상위 세 분위수 선을 함께 그리면 x가 커질수록 세 선의 간격이 벌어지는 것도 보이는데, 이는 y의 흩어진 정도(분산)가 x에 따라 커지는 이 자료의 실제 특징을 그대로 반영한 것입니다 — 평균 하나만 보는 회귀로는 이런 「퍼짐의 변화」를 알 수 없습니다.'); }
   },
 
   // ══════════ 55.3 베이즈 정리로 확률을 갱신하다 ══════════
@@ -345,7 +369,7 @@
         '    tp = acc*prior            # 참양성 비율',
         '    fp = (1-acc)*(1-prior)    # 거짓양성 비율',
         '    return tp / (tp+fp)       # 베이즈 정리',
-        'prior = posterior(prior, acc)  # 반복 검사: 사후확률→다음 사전확률'
+        'prior = posterior(prior, acc)  # 반복 검사'
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'bayes_update.py', k>0?4:2);
       var N=100000, TP=acc*prev*N, FN=(1-acc)*prev*N, FP=(1-acc)*(1-prev)*N, TN=acc*(1-prev)*N;
@@ -372,6 +396,8 @@
         var chainTxt=chain.slice(1,k+1).map(function(v){return (v*100).toFixed(1)+'%';}).join(' → ');
         wrapText(ctx, k+'회 연속 양성 갱신: '+chainTxt, tx, ty+11+rh*2+42, W*0.42, 15);
       }
+      ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+      wrapText(ctx, '양성 1회마다 오즈(확률÷(1−확률))가 ×'+(acc/(1-acc)).toFixed(1)+' (=민감도÷(1−특이도))로 곱해집니다. 확률은 1에 붙어 갈 뿐 기하급수로 늘지 않습니다. 이 숫자들은 반복 검사의 오류가 서로 독립일 때의 값이며, 같은 사람을 같은 검사로 다시 재면 거짓양성의 원인이 겹쳐 실제 확신은 이보다 덜 쌓입니다.', tx, ty+11+rh*2+(k>1?72:50), W*0.44, 14);
 
       var px0=W*0.50, px1=W*0.965, pTop=26, pBot=232;
       function PX(kk){ return px0+(kk/4)*(px1-px0); }
@@ -391,7 +417,7 @@
       ctx.fillText((chain[k]*100).toFixed(1)+'%', PX(k), PY(chain[k])-10);
 
       E.tapHint(W/2, H*0.95, '정확도·유병률 슬라이더로 사후확률이, 반복 횟수 슬라이더로 확률이 갱신되는 과정을 실제로 보세요', true);
-      E.big('베이즈 정리로 확률을 갱신하다', '검사 정확도(민감도=특이도) '+Math.round(acc*100)+'%, 유병률 '+PREV_LABEL55[s.pi]+'을 가정하면, 첫 양성 판정 후 실제로 병이 있을 확률(양성예측도)은 베이즈 정리로 정확히 '+(ppv1*100).toFixed(1)+'%로 계산됩니다 — <b>검사가 정확해도 병이 드물면 양성 판정자 대부분이 오진</b>이라는 뜻입니다. 인구 '+N.toLocaleString()+'명으로 환산하면 검사양성 '+Math.round(TP+FP).toLocaleString()+'명 중 실제 환자는 '+Math.round(TP).toLocaleString()+'명뿐이고 나머지 '+Math.round(FP).toLocaleString()+'명은 거짓양성입니다. 결정적인 것은 <b>사전확률(유병률)</b>이지 정확도가 아닙니다. 같은 검사를 독립적으로 반복해 연속 양성이 나오면 이전 사후확률이 다음 사전확률이 되어 값이 실제로 갱신됩니다 — 기본값(정확도 95%, 유병률 1%)에서는 '+(BAYES_DEFAULT55[1]*100).toFixed(1)+'%→'+(BAYES_DEFAULT55[2]*100).toFixed(1)+'%→'+(BAYES_DEFAULT55[3]*100).toFixed(1)+'%→'+(BAYES_DEFAULT55[4]*100).toFixed(1)+'%로 증거가 쌓일수록 확신이 빠르게 커집니다.'); }
+      E.big('베이즈 정리로 확률을 갱신하다', '검사 정확도(민감도=특이도) '+Math.round(acc*100)+'%, 유병률 '+PREV_LABEL55[s.pi]+'을 가정하면, 첫 양성 판정 후 실제로 병이 있을 확률(양성예측도)은 베이즈 정리로 정확히 '+(ppv1*100).toFixed(1)+'%로 계산됩니다 — <b>검사가 정확해도 병이 드물면 양성 판정자 대부분이 오진</b>이라는 뜻입니다. 인구 '+N.toLocaleString()+'명으로 환산하면 검사양성 '+Math.round(TP+FP).toLocaleString()+'명 중 실제 환자는 '+Math.round(TP).toLocaleString()+'명뿐이고 나머지 '+Math.round(FP).toLocaleString()+'명은 거짓양성입니다. 결정적인 것은 <b>사전확률(유병률)</b>이지 정확도가 아닙니다. 같은 검사를 독립적으로 반복해 연속 양성이 나오면 이전 사후확률이 다음 사전확률이 되어 값이 실제로 갱신됩니다 — 기본값(정확도 95%, 유병률 1%)에서는 '+(BAYES_DEFAULT55[1]*100).toFixed(1)+'%→'+(BAYES_DEFAULT55[2]*100).toFixed(1)+'%→'+(BAYES_DEFAULT55[3]*100).toFixed(1)+'%→'+(BAYES_DEFAULT55[4]*100).toFixed(1)+'%로 증거가 쌓일수록 확률이 1에 가까워집니다(양성 1회마다 오즈가 ×'+(acc/(1-acc)).toFixed(0)+'씩 곱해지는 것이며, 검사 오류가 서로 독립이라고 가정한 값입니다).'); }
   },
 
   // ══════════ 55.4 선형계획법 — 운송 최적화와 꼭짓점 정리 ══════════
@@ -404,10 +430,10 @@
       var cand=LP_CAND55[s.ci];
       var code=[
         'from scipy.optimize import linprog',
-        'res = linprog(c=[-1, 3],                    # 비용 정리식 계수',
+        'res = linprog(c=['+(LP_C11_55-LP_C21_55)+', '+(LP_C12_55-LP_C22_55)+'],             # 비용 '+(LP_C11_55-LP_C21_55)+'x+'+(LP_C12_55-LP_C22_55)+'y',
         '  A_ub=[[1,1], [-1,-1]], b_ub=['+LP_S1_55+', '+(-(LP_D1_55+LP_D2_55-LP_S2_55))+'],',
         '  bounds=[(0,'+LP_D1_55+'), (0,'+LP_D2_55+')])',
-        '# 최적해는 실행가능영역의 꼭짓점에서 나온다'
+        'total = res.fun + '+LP_CONST55+'      # '+(LP_MIN55.cost-LP_CONST55)+' + '+LP_CONST55+' = '+LP_MIN55.cost.toFixed(0)
       ];
       var codeBot=codePanel(E, W*0.04, 12, W*0.44, code, 'transport_lp.py', 4);
       var ry=codeBot+18;
@@ -445,6 +471,9 @@
       ctx.strokeStyle=GLD; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(PX(cand.x),PY(cand.y),8,0,7); ctx.stroke();
       ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
       ctx.fillText('보라색 영역 = 실행가능영역', px0+4, pTop+14);
+      ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+      wrapText(ctx,'단가: 창고1→매장1 '+LP_C11_55+', 창고1→매장2 '+LP_C12_55+', 창고2→매장1 '+LP_C21_55+', 창고2→매장2 '+LP_C22_55+'. 총비용='+LP_C11_55+'x+'+LP_C12_55+'y+'+LP_C21_55+'('+LP_D1_55+'−x)+'+LP_C22_55+'('+LP_D2_55+'−y) = '+(LP_C11_55-LP_C21_55)+'x+'+(LP_C12_55-LP_C22_55)+'y+'+LP_CONST55, px0, pBot+38, px1-px0, 14);
+      wrapText(ctx,'제약: x≤'+LP_D1_55+', y≤'+LP_D2_55+', x+y≤'+LP_S1_55+'(창고1 용량), x+y≥'+(LP_D1_55+LP_D2_55-LP_S2_55)+'(창고2가 '+LP_S2_55+'까지만 보낼 수 있어 나머지는 창고1이 맡음). 공급 합 '+(LP_S1_55+LP_S2_55)+' > 수요 합 '+(LP_D1_55+LP_D2_55)+' — 남는 '+(LP_S1_55+LP_S2_55-LP_D1_55-LP_D2_55)+'은 창고1에 남습니다.', px0, pBot+80, px1-px0, 14);
 
       E.tapHint(W/2, H*0.95, '슬라이더로 후보 지점을 옮겨 비용을 비교하고, 최소값이 항상 꼭짓점에 있는지 확인하세요', true);
       E.big('선형계획법 — 운송 최적화와 꼭짓점 정리', '창고1(용량'+LP_S1_55+')·창고2(용량'+LP_S2_55+')에서 매장1(수요'+LP_D1_55+')·매장2(수요'+LP_D2_55+')로 배송하는 문제를 두 변수(x=창고1→매장1, y=창고1→매장2)로 정리하면, 제약을 만족하는 <b>실행가능영역</b>은 실제로 4개 꼭짓점을 가진 다각형이 됩니다. 이 다각형의 모든 변·꼭짓점·내부점의 비용을 실제로 계산해 비교하면, 4개 꼭짓점 중 (x='+LP_MIN55.x+', y='+LP_MIN55.y+')에서 비용 '+LP_MIN55.cost.toFixed(0)+'로 가장 낮고, 다각형 내부의 점('+LP_INTERIOR55.x+','+LP_INTERIOR55.y+')은 비용 '+LP_INTERIOR55.cost.toFixed(0)+'로 그보다 항상 높습니다 — 이것이 <b>선형계획법의 기본정리</b>: 목적함수가 직선(1차식)이면 실행가능영역이 아무리 넓어도 최적해는 반드시 꼭짓점에서 나옵니다. 최적해는 창고1→매장1 '+LP_MIN55.x+'개, 창고2→매장2 '+(LP_D2_55-LP_MIN55.y)+'개를 배송하고 창고1→매장2, 창고2→매장1은 보내지 않는 배분입니다.'); }

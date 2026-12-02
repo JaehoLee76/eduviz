@@ -65,6 +65,35 @@
     return g;
   }
 
+  // ── 실제 조인 실행: 표를 한 번씩 훑고(읽은 행 집계) 키로 이어 붙이는 횟수를 센다 ──
+  function joinStep(rows, fk, table, tk, cnt, take){
+    var idx={}; table.forEach(function(t){ idx[t[tk]]=t; }); cnt.rows+=table.length; cnt.joins++;
+    return rows.map(function(r){ var m=idx[r[fk]], o={}, k; for(k in r) o[k]=r[k]; take.forEach(function(c){ o[c[1]]=m[c[0]]; }); return o; });
+  }
+  function runQuery50(depth,useStar){
+    var cnt={joins:0,rows:FACT50.length}, rows=FACT50.map(function(f){ return {store:f.store, amt:f.amt}; }), keyCol;
+    if(useStar){
+      rows=joinStep(rows,'store',STORE_STAR,'id',cnt,[['name','g0'],['city','g1'],['region','g2'],['country','g3']]);
+    } else {
+      rows=joinStep(rows,'store',STORE,'id',cnt,[['name','g0'],['city','cityId']]);
+      if(depth>=1) rows=joinStep(rows,'cityId',CITY,'id',cnt,[['name','g1'],['region','regionId']]);
+      if(depth>=2) rows=joinStep(rows,'regionId',REGION,'id',cnt,[['name','g2'],['country','countryId']]);
+      if(depth>=3) rows=joinStep(rows,'countryId',COUNTRY,'id',cnt,[['name','g3']]);
+    }
+    keyCol='g'+depth;
+    var g={}; rows.forEach(function(r){ g[r[keyCol]]=(g[r[keyCol]]||0)+r.amt; });
+    return {groups:g, joins:cnt.joins, rows:cnt.rows};
+  }
+  var DIM_SIZES50=[STORE.length,CITY.length,REGION.length,COUNTRY.length];
+  var QRY50=[0,1,2,3].map(function(d){
+    var a=runQuery50(d,true), b=runQuery50(d,false), sum=0, k;
+    for(k in a.groups) sum+=a.groups[k];
+    var same=JSON.stringify(a.groups)===JSON.stringify(b.groups);
+    return {star:a, snow:b, sum:sum, nG:Object.keys(a.groups).length,
+      okJoin:(a.joins===1 && b.joins===d+1), okRows:(a.rows===ROWS_STAR50 && b.rows===rowsSnow(d)),
+      okSum:(sum===TOTAL_AMT50), okGroups:(Object.keys(a.groups).length===DIM_SIZES50[d] && same)};
+  });
+
   // ══════════ 50.5 가상화 — 물리 서버 총량(이 장면이 정한 가정) + 기준 오버헤드 ══════════
   var VTOTAL={cpu:16, mem:128, io:800}; // 코어 / GB / MB·s
   var VBASE={ full:{cpu:0.08, mem:0.10, io:0.15}, para:{cpu:0.03, mem:0.04, io:0.06} };
@@ -158,21 +187,21 @@
             {t:'응답 지연보다 처리율이 중요', s:'한 건을 빨리 끝내기보다 전체 처리량을 높이는 쪽'}
           ]},
           { t:'이름 붙은 NoSQL 두 갈래', c:BLU, items:[
-            {t:'컬럼 지향 저장소(대형 검색기업)', s:'row-key+column-key+시각으로 정렬된 다차원 구조'},
-            {t:'키-값 저장소(대형 전자상거래기업)', s:'일관 해싱이면 노드 4→5에 키 '+CH_KEYS.length+'개 중 '+CH_RING_CHANGED+'개만 재배치(실측) — 단순나머지면 '+CH_MOD_CHANGED+'개(35장)'}
+            {t:'컬럼 지향 저장소(대형 검색기업)', s:'row-key+column-key+시각으로 정렬된 다차원 구조 · 대표: 빅테이블(오픈소스판 HBase)'},
+            {t:'키-값 저장소(대형 전자상거래기업)', s:'대표: 다이나모 · 일관 해싱이면 노드 4→5에 키 '+CH_KEYS.length+'개 중 '+CH_RING_CHANGED+'개만 재배치(실측) — 단순나머지면 '+CH_MOD_CHANGED+'개(35장)'}
           ]},
           { t:'메타데이터를 떼어낸 클러스터 파일시스템', c:GLD, items:[
             {t:'클라이언트 파일시스템', s:'응용에는 평범한 파일시스템처럼 보이게 하는 창구'},
             {t:'메타데이터 서버', s:'이름공간·파일 위치만 관리 — 크기가 작아 메모리에 다 올림'},
             {t:'객체 저장 서버', s:'실제 데이터를 들고 클라이언트와 직접 주고받음 — 메타서버 우회'},
-            {t:'구글식 파일시스템과 다른 점', s:'고성능컴퓨팅(HPC) 워크로드 — 동시 접근 잠금 관리가 정교함'}
+            {t:'구글식 파일시스템과 다른 점', s:'고성능컴퓨팅(HPC) 워크로드 — 동시 접근 잠금 관리가 정교함 · 대표: 러스터(Lustre)'}
           ]},
           { t:'병렬 DBMS, 아키텍처와 제품군', c:GRN, items:[
             {t:'리소스 공유 3방식', s:'공유디스크(장애에 강함) · 공유메모리(응답빠름·확장한계) · 무공유(확장무제한)'},
-            {t:'대형 상용 RDBMS의 클러스터 옵션', s:'공유 디스크 — 장애 노드 서비스를 다른 노드가 이어받음'},
-            {t:'통합 클러스터 환경', s:'평소 무공유 파티션 + 장애 시 공유 디스크로 전환'},
-            {t:'상용 서버의 병렬 처리', s:'독립 서버마다 데이터를 나눠 갖고 UNION ALL로 하나처럼 합침'},
-            {t:'오픈소스 RDBMS 클러스터', s:'무공유·메모리 기반 — 파티셔닝 제약·디스크 기반 클러스터링'}
+            {t:'대형 상용 RDBMS의 클러스터 옵션', s:'공유 디스크 — 장애 노드 서비스를 다른 노드가 이어받음 · 대표: 오라클 RAC'},
+            {t:'통합 클러스터 환경', s:'평소 무공유 파티션 + 장애 시 공유 디스크로 전환 · 대표: IBM DB2 ICE'},
+            {t:'상용 서버의 병렬 처리', s:'독립 서버마다 데이터를 나눠 갖고 UNION ALL로 하나처럼 합침 · 대표: SQL Server'},
+            {t:'오픈소스 RDBMS 클러스터', s:'무공유·메모리 기반 — 파티셔닝 제약·디스크 기반 클러스터링 · 대표: MySQL 클러스터'}
           ]}
         ],
         focus: s.step===0? -1 : s.step-1,
@@ -192,27 +221,27 @@
         sub:'로그 수집 시스템의 자격 → 분산 병렬 처리 플랫폼의 자격 → 질의 언어 3종 → 그밖의 이름표',
         cols:[
           { t:'대용량 로그 수집 시스템의 자격', c:ROSE, items:[
-            {t:'초고속 수집 성능과 확장성', s:'서버가 늘면 에이전트 수만 늘려 그대로 대응'},
+            {t:'초고속 수집 성능과 확장성', s:'서버가 늘면 에이전트 수만 늘려 그대로 대응 · 대표: 플룸·스크라이브·척와'},
             {t:'데이터 전송 보장 메커니즘', s:'단계마다 신호를 주고받아 유실 없이 — 안정성·성능 트레이드오프'},
             {t:'다양한 수집·저장 플러그인', s:'잘 알려진 서비스는 설정만으로, 저장소도 여러 종류 지원'},
             {t:'인터페이스 상속을 통한 기능 확장', s:'기본 기능은 그대로 두고 업무에 맞게 일부만 오버라이드'}
           ]},
           { t:'분산 병렬 처리 플랫폼의 자격', c:BLU, items:[
-            {t:'선형적인 성능·용량 확장', s:'무공유 구조라 서버를 더하면 그 대수에 비례해 늘어남'},
+            {t:'선형적인 성능·용량 확장', s:'무공유 구조라 서버를 더하면 그 대수에 비례해 늘어남 · 대표 플랫폼: 하둡'},
             {t:'고장 감내성', s:'데이터는 여러 복제본, 죽은 태스크는 다른 서버가 자동 재실행'},
             {t:'핵심 비즈니스 로직에 집중', s:'맵·리듀스 두 함수만 작성 — 장애·확장은 플랫폼이 처리'},
             {t:'풍부한 생태계', s:'수집·연동·질의·워크플로 각 영역에 붙여 쓸 도구가 갖춰짐'}
           ]},
           { t:'분산 병렬 질의 언어 3종', c:GLD, items:[
-            {t:'대형 검색기업의 절차형 질의 언어', s:'명령을 순서대로 나열해 처리 흐름을 직접 지정'},
-            {t:'데이터 흐름형 스크립트 언어', s:'데이터가 파이프라인을 따라 흐르며 단계마다 변형됨'},
-            {t:'SQL 유사 웨어하우스 언어', s:'SQL 문법을 흉내내 관계형 DB 경험자가 바로 씀'}
+            {t:'대형 검색기업의 절차형 질의 언어', s:'명령을 순서대로 나열해 처리 흐름을 직접 지정 · 대표: 사잘(Sawzall)'},
+            {t:'데이터 흐름형 스크립트 언어', s:'데이터가 파이프라인을 따라 흐르며 단계마다 변형됨 · 대표: 피그(Pig)'},
+            {t:'SQL 유사 웨어하우스 언어', s:'SQL 문법을 흉내내 관계형 DB 경험자가 바로 씀 · 대표: 하이브(Hive)'}
           ]},
           { t:'그밖에 알아둘 이름표', c:GRN, items:[
             {t:'클라우드형 데이터 서비스', s:'관계형 모델을 API 기반 클라우드 저장소로 옮긴 초기 형태'},
             {t:'잡 관리 구조(작업추적자→태스크추적자)', s:'마스터가 태스크로 쪼개 배정 → 워커가 실행, 하트비트로 생존 알림'},
-            {t:'대량 전송 도구', s:'RDBMS↔분산저장소 사이 스키마를 읽어 대량 이동, 양방향'},
-            {t:'즉시질의 SQL 엔진', s:'맵리듀스를 새로 띄우지 않고 상주 데몬이 곧장 질의를 처리'},
+            {t:'대량 전송 도구', s:'RDBMS↔분산저장소 사이 스키마를 읽어 대량 이동, 양방향 · 대표: 스쿱(Sqoop)'},
+            {t:'즉시질의 SQL 엔진', s:'맵리듀스를 새로 띄우지 않고 상주 데몬이 곧장 질의를 처리 · 대표: 임팔라(Impala)'},
             {t:'완전가상화', s:'하이퍼바이저가 자원을 전부 대신 제어 — 매 특권명령마다 가로챔'},
             {t:'반가상화', s:'게스트OS가 하이퍼바이저를 직접 호출(하이퍼콜) — 커널 일부 수정'}
           ]}
@@ -231,29 +260,32 @@
       E.bind('#b504d','input',function(e){ self.s.depth=+e.target.value; document.getElementById('b504do').textContent=DEPTH_LABELS[self.s.depth]; });
       E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, d=s.depth;
-      var joinsStar=1, joinsSnow=d+1, rowsStar=ROWS_STAR50, rowsSnowN=rowsSnow(d);
-      var codeLines=[
-        {t:'depth = "'+DEPTH_LABELS[d]+'"          # '+DEPTH_TABLES[d], dim:true},
-        {t:'STAR_JOINS  = 1                # 항상 고정', hl:'1'},
-        {t:'SNOW_JOINS  = depth + 1  ->  '+joinsSnow, hl:''+joinsSnow},
-        {t:'SNOW_ROWS   = fact + store [..country]  ->  '+rowsSnowN, hl:''+rowsSnowN}
-      ];
-      var codeBot=codePanel(E, W*0.04, 12, W*0.44, codeLines, 'star_vs_snowflake.py', [1,2,3]);
+      var Q=QRY50[d], joinsStar=Q.star.joins, joinsSnow=Q.snow.joins, rowsStar=Q.star.rows, rowsSnowN=Q.snow.rows;
+      var chain=['store','city','region','country'], snowLines=[];
+      for(var q=0;q<=d;q++) snowLines.push(q===0 ? {t:'snow = fact.merge(store, on="store")   # 1회', hl:'snow'}
+                                                   : {t:'snow = snow.merge('+chain[q]+', on="'+chain[q]+'")  # '+(q+1)+'회', hl:'snow'});
+      var codeLines=[{t:'# 질의 깊이: '+DEPTH_LABELS[d]+'별 매출 합계', dim:true},
+        {t:'star = fact.merge(store_star, on="store") # 1회', hl:'star'}].concat(snowLines)
+        .concat([{t:'tables = ['+['fact'].concat(chain.slice(0,d+1)).join(', ')+']', dim:true},
+                 {t:'rows = sum(len(t) for t in tables)  # '+rowsSnowN, hl:''+rowsSnowN}]);
+      var act=[]; for(var ai=1;ai<codeLines.length;ai++) act.push(ai);
+      var codeBot=codePanel(E, W*0.04, 12, W*0.44, codeLines, 'star_vs_snowflake.py', act);
 
-      var gStar=groupAgg(d,true), gSnow=groupAgg(d,false);
-      var nStar=Object.keys(gStar).length;
-      var sumStar=0; for(var k in gStar) sumStar+=gStar[k];
-      var match = JSON.stringify(gStar)===JSON.stringify(gSnow);
+      var nStar=Q.nG, sumStar=Q.sum;
+      var allOk=Q.okJoin&&Q.okRows&&Q.okSum&&Q.okGroups;
 
       var ry=codeBot+20;
       ctx.textAlign='left'; ctx.font='12px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=GLD; ctx.fillText(DEPTH_LABELS[d]+'별 매출 합계 — 조인 스타 '+joinsStar+'회 vs 스노우 '+joinsSnow+'회', W*0.04, ry);
+      ctx.fillStyle=GLD; ctx.fillText(DEPTH_LABELS[d]+'별 매출 합계 — 실제로 센 조인 스타 '+joinsStar+'회 vs 스노우 '+joinsSnow+'회', W*0.04, ry);
       ctx.font='11.5px sans-serif'; ctx.fillStyle=TXT;
-      ctx.fillText('읽는 총 행 수: 스타 '+rowsStar+'행(고정) vs 스노우플레이크 '+rowsSnowN+'행', W*0.04, ry+19);
-      ctx.fillStyle=match?GRN:RED;
-      ctx.fillText((match?'검산 일치: ':'검산 불일치: ')+'그룹 '+nStar+'개, 매출 합계 '+fmt(sumStar)+'원 — 두 스키마 동일', W*0.04, ry+38);
+      ctx.fillText('읽은 행: 스타 '+rowsStar+'행 vs 스노우플레이크 '+rowsSnowN+'행', W*0.04, ry+19);
       ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
-      ctx.fillText('대신 스타는 이름 문자열 '+DUP_TOTAL50+'칸 중복(도시'+DUP_CITY+'+지역'+DUP_REGION+'+국가'+DUP_COUNTRY+', 점포 8개 기준)', W*0.04, ry+57);
+      ctx.fillText('읽는 행 = 질의에 쓰는 표를 인덱스 없이 한 번씩 처음부터 끝까지 훑은 행 수', W*0.04, ry+36);
+      ctx.fillStyle=allOk?GRN:RED;
+      ctx.fillText((Q.okJoin&&Q.okRows?'공식과 같음: ':'공식과 다름: ')+'조인 횟수·읽은 행 수(표 길이의 합이라 당연)', W*0.04, ry+55);
+      ctx.fillText((Q.okSum&&Q.okGroups?'검산 일치: ':'검산 불일치: ')+'합계 '+fmt(sumStar)+'원 = 원본 '+FACT50.length+'건 합, 그룹 '+nStar+'개', W*0.04, ry+72);
+      ctx.fillStyle=DIM;
+      ctx.fillText('스타는 이름 문자열 '+DUP_TOTAL50+'칸 중복(도시'+DUP_CITY+'+지역'+DUP_REGION+'+국가'+DUP_COUNTRY+', 점포 8개 기준)', W*0.04, ry+91);
 
       var rx0=W*0.51, rx1=W*0.965;
       var t1=40, t1h=210;
@@ -277,7 +309,7 @@
       });
 
       E.tapHint(W/2, H*0.95, '슬라이더로 조회 깊이를 바꿔 조인 횟수·행 수가 실제로 바뀌는 것을 보세요', true);
-      E.big('스타 스키마 vs 스노우플레이크 스키마', '<b>스타 스키마</b>는 차원 테이블(점포)에 도시·지역·국가 이름을 전부 미리 펼쳐(비정규화) 담아둡니다 — 그래서 어느 깊이를 조회하든 조인은 항상 '+joinsStar+'회, 읽는 행 수는 '+rowsStar+'행으로 고정됩니다. <b>스노우플레이크 스키마</b>는 같은 정보를 store→city→region→country로 정규화해 쪼개 둡니다 — 지금처럼 '+DEPTH_LABELS[d]+'별로 조회하려면 조인이 '+joinsSnow+'회 필요하고 읽는 행 수도 '+rowsSnowN+'행으로, 깊이가 늘수록 실제로 늘어납니다(매장 38→도시 43→지역 46→국가 48). 두 방식으로 계산한 '+DEPTH_LABELS[d]+'별 매출 합계는 그룹 '+nStar+'개, 총 '+fmt(sumStar)+'원으로 완전히 일치합니다 — 같은 답을 얻는 데 드는 <b>조인 비용</b>이 다를 뿐입니다. 그 대신 스타 스키마는 점포 8개에 도시·지역·국가 이름을 반복해서 담아 '+DUP_TOTAL50+'칸을 중복 저장합니다 — 조인을 줄인 대가로 저장 공간과 데이터 중복을 지불하는 셈입니다.'); }
+      E.big('스타 스키마 vs 스노우플레이크 스키마', '<b>스타 스키마</b>는 차원 테이블(점포)에 도시·지역·국가 이름을 전부 미리 펼쳐(비정규화) 담아둡니다 — 그래서 어느 깊이를 조회하든 조인은 항상 '+joinsStar+'회, 읽는 행 수는 '+rowsStar+'행으로 고정됩니다. <b>스노우플레이크 스키마</b>는 같은 정보를 store→city→region→country로 정규화해 쪼개 둡니다 — 지금처럼 '+DEPTH_LABELS[d]+'별로 조회하려면 조인이 '+joinsSnow+'회 필요하고 읽는 행 수도 '+rowsSnowN+'행입니다(매장 38→도시 43→지역 46→국가 48). 이 숫자들은 공식에 넣은 값이 아니라 두 방식의 조인을 실제로 한 번씩 실행하며 센 값이고, 그 결과가 공식(깊이+1, 표 크기의 합)과 같은지 대조했습니다(표 길이를 더한 값이라 같은 것은 당연합니다). 두 스키마가 같은 정보를 담고 있으니 '+DEPTH_LABELS[d]+'별 매출 합계(그룹 '+nStar+'개, 총 '+fmt(sumStar)+'원)가 같은 것은 당연하고, 이 합계를 조인 없이 원본 매출 30건을 더한 값과 맞춰 보는 것이 화면의 검산입니다. 달라지는 것은 같은 답을 얻는 데 드는 <b>조인 비용</b>입니다. 그 대신 스타 스키마는 점포 8개에 도시·지역·국가 이름을 반복해서 담아 '+DUP_TOTAL50+'칸을 중복 저장합니다 — 조인을 줄인 대가로 저장 공간과 데이터 중복을 지불하는 셈입니다.'); }
   },
 
   // ══════════ 5. 가상화의 자원 분할과 오버헤드 ══════════

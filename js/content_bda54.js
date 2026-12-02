@@ -102,6 +102,63 @@
     for(i=0;i<60;i++){ var mid=(lo+hi)/2; if(kolmogorovP(mid,n)>alpha) lo=mid; else hi=mid; }
     return (lo+hi)/2;
   }
+  // ── 콜모고로프 정확분포(n 작을 때): P(D_n < d) 를 행렬 거듭제곱으로 계산(Marsaglia–Tsang–Wang 방식) ──
+  function kolmCdfExact(n,d){
+    var k=Math.floor(n*d)+1, m=2*k-1, h=k-n*d, i, j, g;
+    function zeros(){ var a=[]; for(var r=0;r<m;r++){ a.push(new Array(m).fill(0)); } return a; }
+    var H=zeros();
+    for(i=0;i<m;i++) for(j=0;j<m;j++) H[i][j]=(i-j+1<0)?0:1;
+    for(i=0;i<m;i++){ H[i][0]-=Math.pow(h,i+1); H[m-1][i]-=Math.pow(h,m-i); }
+    H[m-1][0]+=(2*h-1>0)?Math.pow(2*h-1,m):0;
+    for(i=0;i<m;i++) for(j=0;j<m;j++) if(i-j+1>0) for(g=1;g<=i-j+1;g++) H[i][j]/=g;
+    function mul(A,B){ var C=zeros(), r, c, t, s; for(r=0;r<m;r++) for(c=0;c<m;c++){ s=0; for(t=0;t<m;t++) s+=A[r][t]*B[t][c]; C[r][c]=s; } return C; }
+    function pw(A,eA,e){
+      if(e===1) return {V:A.map(function(r){return r.slice();}), eV:eA};
+      var half=pw(A,eA,Math.floor(e/2)), B=mul(half.V,half.V), eB=2*half.eV, V, eV;
+      if(e%2===0){ V=B; eV=eB; } else { V=mul(A,B); eV=eA+eB; }
+      if(V[Math.floor(m/2)][Math.floor(m/2)]>1e140){ V=V.map(function(r){ return r.map(function(x){return x*1e-140;}); }); eV+=140; }
+      return {V:V, eV:eV};
+    }
+    var Q=pw(H,0,n), s=Q.V[k-1][k-1], eQ=Q.eV;
+    for(i=1;i<=n;i++){ s=s*i/n; if(s<1e-140){ s*=1e140; eQ-=140; } }
+    return s*Math.pow(10,eQ);
+  }
+  function kolmogorovPExact(D,n){ return Math.max(0,Math.min(1,1-kolmCdfExact(n,D))); }
+  function kolmogorovCritExact(n,alpha){
+    var lo=0.01,hi=0.99,i;
+    for(i=0;i<50;i++){ var mid=(lo+hi)/2; if(kolmogorovPExact(mid,n)>alpha) lo=mid; else hi=mid; }
+    return (lo+hi)/2;
+  }
+
+  // ── 스튜던트화 범위(Tukey) 분포: 쌍 비교 p값과 임계 q — 수치 이중적분(작은 p는 정밀도가 낮아 p<0.001 로만 표기) ──
+  function ptukeySf(q,k,df){
+    function Wr(w){ return k*simpson(function(z){ var pdf=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI); return pdf*Math.pow(cdfZ(z)-cdfZ(z-w),k-1); },-8,8,240); }
+    var lc=Math.log(2)+(df/2)*Math.log(df/2)-lgamma(df/2);
+    function fs(x){ return x<=0?0:Math.exp(lc+(df-1)*Math.log(x)-df*x*x/2); }
+    return 1-simpson(function(x){ return fs(x)*Wr(q*x); },0,4,160);
+  }
+  var TK_CACHE=null;
+  function tukeyCrit(k,df,alpha){
+    var lo=0.5,hi=15,i; for(i=0;i<22;i++){ var mid=(lo+hi)/2; if(ptukeySf(mid,k,df)>alpha) lo=mid; else hi=mid; } return (lo+hi)/2;
+  }
+  function tukeyAll(){
+    if(TK_CACHE) return TK_CACHE;
+    var g=[GA1,GB1,GC1], nm=['A','B','C'], n=GA1.length, k=3, se=Math.sqrt(ANOVA1.msw/n), qc=tukeyCrit(k,ANOVA1.dfw,0.05), out=[], a, b;
+    for(a=0;a<k;a++) for(b=a+1;b<k;b++){ var d=mean(g[b])-mean(g[a]), q=Math.abs(d)/se; out.push({pair:nm[a]+'-'+nm[b], d:d, q:q, p:Math.max(0,ptukeySf(q,k,ANOVA1.dfw))}); }
+    TK_CACHE={pairs:out, qc:qc, hsd:qc*se, se:se}; return TK_CACHE;
+  }
+  // 르빈(중앙값 기준): 집단 중앙값과의 절대편차에 대한 일원배치 F
+  function medianOf(a){ var b=a.slice().sort(function(x,y){return x-y;}), m=b.length>>1; return b.length%2?b[m]:(b[m-1]+b[m])/2; }
+  function levene3(groups){ return anova1(groups.map(function(g){ var md=medianOf(g); return g.map(function(x){ return Math.abs(x-md); }); })); }
+  // 피셔 정확검정(양측): 초기하분포에서 관측보다 같거나 더 일어나기 어려운 표를 모두 더함
+  function fisherP(x1,n1,x2,n2){
+    var m=x1+x2, N=n1+n2;
+    function lc(n,k){ return lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1); }
+    function lp(k){ return lc(n1,k)+lc(n2,m-k)-lc(N,m); }
+    var lo0=lp(x1), tot=0, k;
+    for(k=Math.max(0,m-n2);k<=Math.min(n1,m);k++){ var l=lp(k); if(l<=lo0+1e-9) tot+=Math.exp(l); }
+    return Math.min(1,tot);
+  }
   function nCk(n,k){ if(k<0||k>n) return 0; k=Math.min(k,n-k); var r=1;
     for(var i=0;i<k;i++) r=r*(n-i)/(i+1); return r; }
   function binomPMF(n,k,p){ return nCk(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); }
@@ -194,11 +251,17 @@
     }
     var Wp=0,Wm=0;
     for(i=0;i<nz.length;i++){ if(nz[i]>0) Wp+=ranks[i]; else Wm+=ranks[i]; }
-    var n=nz.length, muW=n*(n+1)/4, sgW=Math.sqrt(n*(n+1)*(2*n+1)/24);
+    var n=nz.length, muW=n*(n+1)/4, tieSum=0, tc={};
+    abs.forEach(function(v){ tc[v]=(tc[v]||0)+1; });
+    for(var tk in tc) tieSum+=Math.pow(tc[tk],3)-tc[tk];
+    var sgW=Math.sqrt(n*(n+1)*(2*n+1)/24 - tieSum/48);   // 동점 보정 분산
     var W=Math.min(Wp,Wm);
-    var z=(W-muW+0.5)/sgW;
-    var p=2*cdfZ(z); if(p>1) p=2*(1-cdfZ(Math.abs(z)));
-    return {Wp:Wp,Wm:Wm,n:n,muW:muW,sgW:sgW,z:z,p:p};
+    var z=(W-muW+0.5)/sgW;                               // 연속성 수정(+0.5)
+    var p=Math.min(1,2*cdfZ(z));
+    var z0=(W-muW)/sgW, pNoCC=Math.min(1,2*cdfZ(z0));    // 연속성 수정 없는 기본 설정
+    var nPos=nz.filter(function(x){return x>0;}).length, nNeg=n-nPos;
+    var signP=Math.min(1,2*binomCDF(n,Math.min(nPos,nNeg),0.5));
+    return {Wp:Wp,Wm:Wm,n:n,muW:muW,sgW:sgW,z:z,p:p,pNoCC:pNoCC,nPos:nPos,nNeg:nNeg,signP:signP};
   }
   function mcnemar(b,c){
     var stat=Math.pow(Math.abs(b-c)-1,2)/(b+c);
@@ -220,7 +283,7 @@
   var DEMO_AB=ttest2(DEMO_G1,DEMO_G2), DEMO_BC=ttest2(DEMO_G2,DEMO_G3), DEMO_AC=ttest2(DEMO_G1,DEMO_G3);
 
   // 1종 오류 누적 시뮬레이션: H0이 참인 세계(세 집단 모두 N(0,1), n=6)에서 REPL회 반복
-  var REPL=1200, FALSEPOS=0;
+  var REPL=1200, FALSEPOS=0, FP_BON=0, FP_ANOVA=0;
   (function(){
     for(var r=0;r<REPL;r++){
       var rng=LCG(90000+r*7919), g1=[],g2=[],g3=[],i;
@@ -229,9 +292,15 @@
       for(i=0;i<6;i++) g3.push(randNormal(rng));
       var pAB=ttest2(g1,g2).p, pBC=ttest2(g2,g3).p, pAC=ttest2(g1,g3).p;
       if(pAB<0.05||pBC<0.05||pAC<0.05) FALSEPOS++;
+      if(pAB<0.05/3||pBC<0.05/3||pAC<0.05/3) FP_BON++;
+      if(anova1([g1,g2,g3]).p<0.05) FP_ANOVA++;
     }
   })();
-  var EMP_RATE=FALSEPOS/REPL, TH_RATE=1-Math.pow(0.95,3);
+  var EMP_RATE=FALSEPOS/REPL, TH_RATE=1-Math.pow(0.95,3), BON_RATE=FP_BON/REPL, ANOVA_RATE=FP_ANOVA/REPL;
+  var EMP_SE=Math.sqrt(EMP_RATE*(1-EMP_RATE)/REPL);   // 1200회 반복의 표본 오차(표준오차)
+  var LEV1=levene3([GA1,GB1,GC1]);
+  // 샤피로–윌크(집단 평균을 뺀 잔차 18개): scipy 1.17.1 scipy.stats.shapiro 실행 결과를 상수로 사용(JS 미구현)
+  var SHAP_W=0.963623, SHAP_P=0.672787;
 
   // ══════════ 54.2: 이원배치 고정 데이터 (학습법 × 사전지식) ══════════
   var CELL2=[
@@ -249,6 +318,8 @@
   var BIN_ZCC=(BK+0.5-BIN_MU)/BIN_SG;
   var BIN_APPROX=cdfZ(BIN_ZCC);
   var PROP1=propTest2(25,200,6,150);
+  var EXP_MIN=Math.min(200*PROP1.pp,200*(1-PROP1.pp),150*PROP1.pp,150*(1-PROP1.pp));   // z 근사의 조건(기대 도수 5 이상)
+  var FISH1=fisherP(25,200,6,150);
 
   // ══════════ 54.4: KS 적합도 검정 고정 데이터 ══════════
   var KS_SAMP=[3,5,6,8,9,11,12,14,16,19,23,30];
@@ -264,8 +335,10 @@
       if(d2>KS_D){ KS_D=d2; KS_AT=KS_SAMP[i]; KS_ATI=i; }
     }
   })();
-  var KS_P=kolmogorovP(KS_D,KS_N);
-  var KS_CRIT=kolmogorovCrit(KS_N,0.05);
+  var KS_P=kolmogorovPExact(KS_D,KS_N);            // n=12 정확분포(scipy kstest 기본값과 같은 방식)
+  var KS_CRIT=kolmogorovCritExact(KS_N,0.05);
+  var KS_P_AS=kolmogorovP(KS_D,KS_N);              // 대표본용 점근식(참고)
+  var KS_CRIT_AS=kolmogorovCrit(KS_N,0.05);
 
   // ══════════ 54.5: 맥니마 + 대응연속자료(이상값) 고정 데이터 ══════════
   var MC_A=40, MC_B=8, MC_C=22, MC_D=30; // a=둘다있음, b=전만있음, c=후만있음, d=둘다없음
@@ -298,7 +371,7 @@
   // ══════════ 1. 다중비교의 함정과 일원배치 분산분석 ══════════
   { id:'bda54_01',
     enter:function(E){ this.s={step:0}; E.setOn([]); },
-    tap:function(E){ this.s.step=(this.s.step+1)%4; E.blip(360+this.s.step*70,0.08); },
+    tap:function(E){ this.s.step=(this.s.step+1)%5; E.blip(360+this.s.step*70,0.08); },
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var code0=[
         {t:'g1, g2, g3 = sample(pop, 6) × 3', dim:true},
@@ -314,9 +387,15 @@
         {t:'# F = MSB / MSW', dim:true},
         {t:'p < 0.05', hl:'p < 0.05'}
       ];
-      var code=(s.step<=1)?code0:code1;
-      var act=(s.step===0)?null:(s.step===1?[1,2,3,4]:(s.step===2?2:[1,3]));
-      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, s.step<=1?'multi_ttest.py':'anova_oneway.py', act);
+      var code2=[
+        {t:'from scipy.stats import levene, tukey_hsd', hl:'tukey_hsd'},
+        {t:'levene(A, B, C)      # 등분산 전제', hl:'levene'},
+        {t:'tukey_hsd(A, B, C)   # 사후검정', hl:'tukey_hsd'},
+        {t:'shapiro(잔차)    # 정규성', hl:'shapiro'}
+      ];
+      var code=(s.step<=1)?code0:(s.step===4?code2:code1);
+      var act=(s.step===0)?null:(s.step===1?[1,2,3,4]:(s.step===2?2:(s.step===3?[1,3]:[1,2,3])));
+      var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, s.step<=1?'multi_ttest.py':(s.step===4?'anova_posthoc.py':'anova_oneway.py'), act);
       var ry=codeBot+20;
       ctx.textAlign='left';
 
@@ -353,10 +432,10 @@
         var bx0=W*0.49, bx1=W*0.965, bTop=40, bBot=210;
         ctx.font='12px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
         ctx.fillText(REPL+'회 반복 실험 — "적어도 하나가 우연히 유의(p<.05)"했던 비율', bx0, bTop-8);
-        var vals=[{name:'실제 시뮬레이션\n(REPL='+REPL+'회)',v:EMP_RATE,col:GRN},{name:'이론적 근사\n1-(1-.05)³',v:TH_RATE,col:GLD},{name:'단일 검정 기준\nα=0.05',v:0.05,col:DIM}];
-        var bw=(bx1-bx0)/3*0.5, maxv=0.20, bh=140;
+        var vals=[{name:'3회 t검정\n(실제 '+REPL+'회)',v:EMP_RATE,col:GRN},{name:'독립 가정\n1-(1-.05)³',v:TH_RATE,col:GLD},{name:'본페로니 보정\np<0.05/3',v:BON_RATE,col:BLU},{name:'단일 검정\nα=0.05',v:0.05,col:DIM}];
+        var bw=(bx1-bx0)/4*0.5, maxv=0.20, bh=140;
         vals.forEach(function(v,vi){
-          var xk=bx0+vi*(bx1-bx0)/3+(bx1-bx0)/3*0.25-bw/2;
+          var xk=bx0+vi*(bx1-bx0)/4+(bx1-bx0)/4*0.25-bw/2;
           var hh=(v.v/maxv)*bh;
           ctx.fillStyle=v.col; ctx.fillRect(xk, bBot-hh, bw, hh);
           ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='center';
@@ -366,6 +445,9 @@
           ctx.fillText((v.v*100).toFixed(1)+'%', xk+bw/2, bBot-hh-8);
         });
         ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,bBot); ctx.lineTo(bx1,bBot); ctx.stroke();
+        ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
+        ctx.fillText('1200회 반복의 표본 오차 ±'+(EMP_SE*100).toFixed(1)+'%p — 독립 가정과의 차이는 그보다 큽니다', bx0, bBot+46);
+        ctx.fillText('(세 쌍이 같은 집단을 나눠 쓰므로 독립이 아닙니다)', bx0, bBot+62);
       } else if(s.step===2){
         ctx.font='12.5px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('그래서 세 집단을 "한 번에" 비교하는 정식 방법이 분산분석입니다.', W*0.04, ry);
@@ -397,6 +479,32 @@
         ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(bx0,bBot); ctx.lineTo(bx1,bBot); ctx.stroke();
         ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('집단간 변동이 클수록, 집단내 변동(오차) 대비 "진짜 차이"라는 근거가 커집니다', bx0-6, bBot+22);
+      } else if(s.step===4){
+        var TK=tukeyAll();
+        ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=(LEV1.p>=0.05)?GRN:RED;
+        ctx.fillText('등분산(Levene): F='+LEV1.F.toFixed(2)+', p='+LEV1.p.toFixed(3)+(LEV1.p>=0.05?' → 통과':' → 위반'), W*0.04, ry);
+        ctx.font='11px sans-serif'; ctx.fillStyle=DIM;
+        ctx.fillText('세 집단의 산포를 같게 만든 자료라 F=0 입니다', W*0.04, ry+18);
+        ctx.fillText('정규성 shapiro(잔차): W='+SHAP_W.toFixed(3)+', p='+SHAP_P.toFixed(3)+' → 통과', W*0.04, ry+34);
+        ctx.fillText('(scipy 1.17 실행 결과를 상수로 넣음. 깨지면 크러스칼-왈리스)', W*0.04, ry+50);
+        ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=GLD;
+        ctx.fillText('q_crit(0.05; 3집단, df='+ANOVA1.dfw+') = '+TK.qc.toFixed(2), W*0.04, ry+72);
+        ctx.fillText('HSD = q_crit×√(MSW/n) = '+TK.hsd.toFixed(2)+'점', W*0.04, ry+92);
+        var bx0=W*0.49, bx1=W*0.965, bTop=44, rowh=46, barMax=(bx1-bx0)*0.55, dmax=Math.max.apply(null,TK.pairs.map(function(r){return Math.abs(r.d);}))*1.1;
+        ctx.font='11px sans-serif'; ctx.fillStyle=TXT; ctx.textAlign='left';
+        ctx.fillText('쌍별 평균 차이와 HSD 기준(노란 선)', bx0, bTop-14);
+        TK.pairs.forEach(function(r,ri){
+          var yy=bTop+ri*rowh, sig=Math.abs(r.d)>TK.hsd;
+          ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fillRect(bx0+30,yy,barMax,16);
+          ctx.fillStyle=sig?'rgba(126,224,176,0.55)':'rgba(240,136,138,0.5)'; ctx.fillRect(bx0+30,yy,Math.abs(r.d)/dmax*barMax,16);
+          ctx.strokeStyle=GLD; ctx.lineWidth=1.6; ctx.beginPath(); var hx=bx0+30+TK.hsd/dmax*barMax; ctx.moveTo(hx,yy-4); ctx.lineTo(hx,yy+20); ctx.stroke();
+          ctx.font='600 11px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT; ctx.textAlign='left';
+          ctx.fillText(r.pair, bx0, yy+12);
+          ctx.fillStyle=sig?GRN:RED;
+          ctx.fillText('차 '+Math.abs(r.d).toFixed(2)+' · p'+(r.p<0.001?'<0.001':'='+r.p.toFixed(3)), bx0+30+barMax+8, yy+12);
+        });
+        var nSig=TK.pairs.filter(function(r){return Math.abs(r.d)>TK.hsd;}).length;
+        judgeBox(ctx, bx0, bTop+3*rowh+4, bx1-bx0, 30, nSig===3, nSig===3? '세 쌍 모두 차이가 HSD보다 큼 → A<B<C 로 모두 다릅니다' : nSig+'쌍만 HSD보다 큼 → 나머지 쌍은 구분 못 함');
       } else {
         ctx.font='12.5px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('MSB='+ANOVA1.msb.toFixed(2)+'÷ MSW='+ANOVA1.msw.toFixed(2)+' → F = '+ANOVA1.F.toFixed(2), W*0.04, ry);
@@ -427,8 +535,8 @@
         judgeBox(ctx, bx0, pBot+18, bx1-bx0, 34, true, 'F='+ANOVA1.F.toFixed(2)+' > F_crit='+FCRIT_1.toFixed(2)+' → H₀ 기각: 세 학습법의 평균이 같지 않습니다');
       }
 
-      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (다중비교 위험 → 시뮬레이션 → SS분해 → F검정)', true);
-      E.big('다중비교의 함정과 일원배치 분산분석', '세 집단을 비교할 때 t검정을 세 번(A-B, B-C, A-C) 하고 싶은 유혹이 있습니다. 하지만 실제로 아무 차이가 없는 세계에서(모두 N(0,1)) n=6씩 뽑아 이 짓을 '+REPL+'번 반복 시뮬레이션한 결과, <b>적어도 하나가 우연히 유의했던 비율은 '+(EMP_RATE*100).toFixed(1)+'%</b>였습니다 — 검정 하나의 유의수준 5%보다 훨씬 큽니다(독립을 가정한 이론적 근사는 '+(TH_RATE*100).toFixed(1)+'%). <b>분산분석(ANOVA)</b>은 이 문제를 세 집단을 "한 번에" 비교해 피합니다: 총제곱합 SST='+ANOVA1.sst.toFixed(2)+'를 집단간 SSB='+ANOVA1.ssb.toFixed(2)+'와 집단내 SSW='+ANOVA1.ssw.toFixed(2)+'로 실제로 쪼개고, F=MSB/MSW='+ANOVA1.F.toFixed(2)+'를 F_crit='+FCRIT_1.toFixed(2)+'와 비교합니다. F가 훨씬 크므로(p≈0) 귀무가설을 기각합니다 — 단, ANOVA는 "적어도 하나가 다르다"까지만 말해 줄 뿐, 어느 쌍이 다른지는 사후검정(다중비교 보정)이 별도로 필요합니다.'); }
+      E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (다중비교 위험 → 시뮬레이션 → SS분해 → F검정 → 전제·사후검정)', true);
+      E.big('다중비교의 함정과 일원배치 분산분석', '세 집단을 비교할 때 t검정을 세 번(A-B, B-C, A-C) 하고 싶은 유혹이 있습니다. 하지만 실제로 아무 차이가 없는 세계에서(모두 N(0,1)) n=6씩 뽑아 이 짓을 '+REPL+'번 반복 시뮬레이션한 결과, <b>적어도 하나가 우연히 유의했던 비율은 '+(EMP_RATE*100).toFixed(1)+'%</b>였습니다 — 검정 하나의 유의수준 5%보다 훨씬 큽니다(세 검정이 서로 독립이라고 가정한 값은 '+(TH_RATE*100).toFixed(1)+'%이고, 반복 횟수에서 오는 오차는 ±'+(EMP_SE*100).toFixed(1)+'%p입니다. 세 쌍이 같은 집단을 나눠 쓰므로 독립이 아니어서 그보다 낮게 나왔습니다). p<0.05/3 으로 보정하면 이 비율이 '+(BON_RATE*100).toFixed(1)+'%로 내려갑니다. <b>분산분석(ANOVA)</b>은 이 문제를 세 집단을 "한 번에" 비교해 피합니다: 총제곱합 SST='+ANOVA1.sst.toFixed(2)+'를 집단간 SSB='+ANOVA1.ssb.toFixed(2)+'와 집단내 SSW='+ANOVA1.ssw.toFixed(2)+'로 실제로 쪼개고, F=MSB/MSW='+ANOVA1.F.toFixed(2)+'를 F_crit='+FCRIT_1.toFixed(2)+'와 비교합니다. F가 훨씬 크므로(p≈0) 귀무가설을 기각합니다 — 단, ANOVA는 "적어도 하나가 다르다"까지만 말해 줄 뿐입니다. 어느 쌍이 다른지는 사후검정(투키 HSD)으로 확인하는데, 이 자료에서는 기준 차이 '+tukeyAll().hsd.toFixed(2)+'점보다 모든 쌍의 평균 차이가 커서 세 학습법이 서로 모두 다릅니다. 실기 답안에서는 이 앞에 전제 확인(등분산 Levene p='+LEV1.p.toFixed(2)+', 정규성 shapiro)을 먼저 적습니다.'); }
   },
 
   // ══════════ 2. 이원배치 분산분석과 교호작용 ══════════
@@ -526,6 +634,11 @@
           ctx.fillText('F='+r.F.toFixed(1), bx0+FX2(r.F)+6, yy+11);
         });
       } else {
+        var SEf=Math.sqrt(2*ANOVA2.MSE/CELL2[0][0].length), SIMPLE=[0,1].map(function(j){ var d=ANOVA2.meanCell[1][j]-ANOVA2.meanCell[0][j], t=d/SEf; return {d:d,t:t,p:Math.min(1,2*tsf(Math.abs(t),ANOVA2.dfE))}; });
+        ctx.font='11px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='left';
+        ctx.fillText('단순주효과: 사전지식 수준별 토론식−강의식(잔차 MSE 사용, df='+ANOVA2.dfE+')', W*0.04, ry+46);
+        SIMPLE.forEach(function(r,j){ ctx.fillStyle=(r.p<0.05)?GRN:RED;
+          ctx.fillText(LEVEL_NAME[j]+': '+(r.d>=0?'+':'')+r.d.toFixed(1)+'점, t='+r.t.toFixed(2)+', p'+(r.p<0.001?'<0.001':'='+r.p.toFixed(3)), W*0.04, ry+64+j*17); });
         ctx.font='12.5px sans-serif'; ctx.fillStyle=DIM;
         ctx.fillText('교호작용이 유의(p='+(ANOVA2.pAB<0.001?ANOVA2.pAB.toExponential(1):ANOVA2.pAB.toFixed(4))+') — 두 학습법의 효과가', W*0.04, ry);
         ctx.fillText('사전지식 수준에 따라 서로 반대로 움직입니다(선이 교차):', W*0.04, ry+18);
@@ -547,7 +660,7 @@
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (자료 → SS분해 → F검정 → 교호작용 그림)', true);
-      E.big('이원배치 분산분석과 교호작용', '요인이 두 개(학습법·사전지식)라면 각각 따로 일원배치를 두 번 하는 대신, <b>이원배치 분산분석</b>으로 두 요인의 효과와 <b>교호작용(두 요인이 서로에게 미치는 영향)</b>까지 한 번에 봅니다. 총제곱합 SST='+ANOVA2.SST.toFixed(1)+'을 SSA(학습법)='+ANOVA2.SSA.toFixed(1)+', SSB(사전지식)='+ANOVA2.SSB.toFixed(1)+', SSAB(교호작용)='+ANOVA2.SSAB.toFixed(1)+', SSE(잔차)='+ANOVA2.SSE.toFixed(1)+'로 실제로 쪼갠 결과, 학습법의 주효과는 유의(F='+ANOVA2.FA.toFixed(2)+', p='+ANOVA2.pA.toFixed(4)+')하지만 사전지식의 주효과는 유의하지 않습니다(F='+ANOVA2.FB.toFixed(2)+', p='+ANOVA2.pB.toFixed(3)+'). 그런데 <b>교호작용은 강하게 유의</b>합니다(F='+ANOVA2.FAB.toFixed(2)+', p='+(ANOVA2.pAB<0.001?ANOVA2.pAB.toExponential(1):ANOVA2.pAB.toFixed(4))+') — 강의식은 사전지식이 높을수록 점수가 오르지만(66.5→73.5), 토론식은 오히려 낮을수록 점수가 높습니다(79→74.5). 교호작용이 유의하면 "학습법의 효과는 얼마인가"라는 질문 자체가 성립하지 않습니다 — 답이 "사전지식에 따라 다르다"이기 때문입니다. 주효과만 보고 교호작용을 놓치면 완전히 잘못된 결론(예: "학습법은 별 차이 없다")에 이를 수 있습니다.'); }
+      E.big('이원배치 분산분석과 교호작용', '요인이 두 개(학습법·사전지식)라면 각각 따로 일원배치를 두 번 하는 대신, <b>이원배치 분산분석</b>으로 두 요인의 효과와 <b>교호작용(두 요인이 서로에게 미치는 영향)</b>까지 한 번에 봅니다. 총제곱합 SST='+ANOVA2.SST.toFixed(1)+'을 SSA(학습법)='+ANOVA2.SSA.toFixed(1)+', SSB(사전지식)='+ANOVA2.SSB.toFixed(1)+', SSAB(교호작용)='+ANOVA2.SSAB.toFixed(1)+', SSE(잔차)='+ANOVA2.SSE.toFixed(1)+'로 실제로 쪼갠 결과, 학습법의 주효과는 유의(F='+ANOVA2.FA.toFixed(2)+', p='+ANOVA2.pA.toFixed(4)+')하지만 사전지식의 주효과는 유의하지 않습니다(F='+ANOVA2.FB.toFixed(2)+', p='+ANOVA2.pB.toFixed(3)+'). 그런데 <b>교호작용은 강하게 유의</b>합니다(F='+ANOVA2.FAB.toFixed(2)+', p='+(ANOVA2.pAB<0.001?ANOVA2.pAB.toExponential(1):ANOVA2.pAB.toFixed(4))+') — 강의식은 사전지식이 높을수록 점수가 오르지만(66.5→73.5), 토론식은 오히려 낮을수록 점수가 높습니다(79→74.5). 어느 수준에서 학습법이 다른지는 사전지식 수준마다 두 학습법을 비교하는 단순주효과로 확인합니다 — 낮은 수준에서는 토론식이 '+((ANOVA2.meanCell[1][0]-ANOVA2.meanCell[0][0])).toFixed(1)+'점 높고 유의하지만, 높은 수준에서는 차이가 작아 유의하지 않습니다. 교호작용이 유의하면 "학습법의 효과는 얼마인가"라는 질문 자체가 성립하지 않습니다 — 답이 "사전지식에 따라 다르다"이기 때문입니다. 주효과만 보고 교호작용을 놓치면 완전히 잘못된 결론(예: "학습법은 별 차이 없다")에 이를 수 있습니다.'); }
   },
 
   // ══════════ 3. 이항분포 확률과 두 모집단 비율 검정 ══════════
@@ -657,11 +770,14 @@
         ctx.font='11px sans-serif'; ctx.fillStyle=GLD; ctx.textAlign='left';
         ctx.fillText('1.96', gx0+24, zcy+3);
 
+        ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
+        ctx.fillText('기대 도수(합동비율×표본) 최소 '+EXP_MIN.toFixed(1)+' ≥ 5 → z 근사 조건 충족', W*0.04, ry+68);
+        ctx.fillText('피셔 정확검정 p = '+FISH1.toFixed(4)+' (같은 결론)', W*0.04, ry+86);
         judgeBox(ctx, bx0, bBot+42, gx1-bx0, 30, PROP1.p<0.05, PROP1.p<0.05? 'p='+PROP1.p.toFixed(4)+'<0.05 → 두 공장의 불량률은 다릅니다' : 'p≥0.05 → 다르다고 말할 근거 부족');
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (이항 정확계산 → 정규근사 오차 → 두 비율 검정)', true);
-      E.big('이항분포 확률과 두 모집단 비율 검정', '불량률 p='+BP+'인 공정에서 n='+BN+'개를 검사할 때 "불량이 '+BK+'개 이하일 확률"은 조합 C(n,k)로 직접 계산하는 <b>이항 정확확률</b>입니다: P(X≤'+BK+') = '+BIN_EXACT.toFixed(4)+'. 정규분포로 근사하면(연속성 수정 포함) '+BIN_APPROX.toFixed(4)+'로, 오차는 '+Math.abs(BIN_EXACT-BIN_APPROX).toFixed(4)+'입니다 — n이 작고 p가 한쪽으로 치우칠수록 정규근사가 눈에 띄게 어긋납니다. 이 근사가 바로 <b>두 모집단 비율 검정</b>의 토대입니다: 공장1(25/200=12.5%)과 공장2(6/150=4.0%)의 불량률 차이가 진짜인지, 두 표본을 합친 <b>합동비율</b> '+PROP1.pp.toFixed(4)+'로 표준오차를 구해 z='+PROP1.z.toFixed(2)+'를 계산하면 p='+PROP1.p.toFixed(4)+' — 0.05보다 작으므로 두 공장의 불량률은 우연이라 보기 어려운 차이입니다.'); }
+      E.big('이항분포 확률과 두 모집단 비율 검정', '불량률 p='+BP+'인 공정에서 n='+BN+'개를 검사할 때 "불량이 '+BK+'개 이하일 확률"은 조합 C(n,k)로 직접 계산하는 <b>이항 정확확률</b>입니다: P(X≤'+BK+') = '+BIN_EXACT.toFixed(4)+'. 정규분포로 근사하면(연속성 수정 포함) '+BIN_APPROX.toFixed(4)+'로, 오차는 '+Math.abs(BIN_EXACT-BIN_APPROX).toFixed(4)+'입니다 — n이 작고 p가 한쪽으로 치우칠수록 정규근사가 눈에 띄게 어긋납니다. 이 근사가 바로 <b>두 모집단 비율 검정</b>의 토대입니다: 공장1(25/200=12.5%)과 공장2(6/150=4.0%)의 불량률 차이가 진짜인지, 두 표본을 합친 <b>합동비율</b> '+PROP1.pp.toFixed(4)+'로 표준오차를 구해 z='+PROP1.z.toFixed(2)+'를 계산하면 p='+PROP1.p.toFixed(4)+' — 0.05보다 작으므로 두 공장의 불량률은 우연이라 보기 어려운 차이입니다. 이 근사를 써도 되는 조건은 기대 도수가 모두 5 이상인 것인데(최소 '+EXP_MIN.toFixed(1)+') 충족하며, 피셔 정확검정 p='+FISH1.toFixed(4)+'도 같은 결론입니다.'); }
   },
 
   // ══════════ 4. 분포 적합도 검정 — 콜모고로프-스미르노프 ══════════
@@ -671,7 +787,7 @@
     draw:function(E){ var ctx=E.ctx, W=E.W, H=E.H, s=this.s, i;
       var code=[
         {t:'from scipy.stats import kstest, expon', hl:'kstest'},
-        {t:'D, p = kstest(x, expon(scale=10).cdf)', hl:'kstest'},
+        {t:'D, p = kstest(x, expon(scale=10).cdf)  # n=12 정확', hl:'kstest'},
         {t:'# D = max|Fn(x) - F(x)|', dim:true},
         {t:'p < 0.05  # 이 분포와 다른가?', hl:'p < 0.05'}
       ];
@@ -718,12 +834,14 @@
       }
       if(s.step>=2){
         ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=(KS_P<0.05)?RED:GRN;
-        ctx.fillText('p = '+KS_P.toFixed(4)+' (콜모고로프 급수 근사)  D_crit(0.05,n='+KS_N+') = '+KS_CRIT.toFixed(3), W*0.04, ry+64);
+        ctx.fillText('p = '+KS_P.toFixed(4)+' (n=12 정확분포)  D_crit(0.05) = '+KS_CRIT.toFixed(3), W*0.04, ry+64);
         judgeBox(ctx, W*0.04, ry+82, (bx1-W*0.04), 30, KS_P>=0.05, KS_P>=0.05? 'D='+KS_D.toFixed(3)+' < D_crit='+KS_CRIT.toFixed(3)+' → 지수분포(평균10)에 부합한다고 볼 근거 충분' : 'D가 임계값을 넘어 이 분포라고 보기 어렵습니다');
       }
 
+      if(s.step>=2){ ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
+        ctx.fillText('참고: 대표본용 점근식은 p='+KS_P_AS.toFixed(3)+'·D_crit='+KS_CRIT_AS.toFixed(3)+' — n=12 에서는 정확분포를 쓰며 결론은 같습니다', W*0.04, ry+126); }
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (분포 겹쳐보기 → 최대거리 D → 판정)', true);
-      E.big('분포 적합도 검정 — 콜모고로프-스미르노프', '이 자료가 정말 평균 10개월인 지수분포를 따를까요? <b>경험분포함수</b> Fn(x)(표본을 크기순으로 세워 만든 계단 모양 누적확률)와 <b>이론분포</b> F(x)=1−e^(−x/10)를 겹쳐 그리고, 둘 사이의 <b>가장 큰 수직 거리 D</b>를 실제로 잽니다 — 이 표본에서는 x='+KS_AT+' 지점에서 D='+KS_D.toFixed(4)+'가 최댓값입니다. D가 클수록 "이 분포가 아니다"라는 증거가 강해지는데, D의 확률분포(콜모고로프 분포)를 급수 Σ(−1)^(k−1)e^(−2k²λ²)로 근사해 p='+KS_P.toFixed(4)+'를 얻습니다. 유의수준 0.05에서 임계값 D_crit='+KS_CRIT.toFixed(3)+'보다 D가 작으므로(작은 편이므로), 이 표본은 "평균 10개월 지수분포"라는 가정과 <b>충돌하지 않습니다</b> — 가정을 기각할 근거가 부족하다는 뜻이지, 그 가정이 참이라고 증명된 것은 아닙니다.'); }
+      E.big('분포 적합도 검정 — 콜모고로프-스미르노프', '이 자료가 정말 평균 10개월인 지수분포를 따를까요? <b>경험분포함수</b> Fn(x)(표본을 크기순으로 세워 만든 계단 모양 누적확률)와 <b>이론분포</b> F(x)=1−e^(−x/10)를 겹쳐 그리고, 둘 사이의 <b>가장 큰 수직 거리 D</b>를 실제로 잽니다 — 이 표본에서는 x='+KS_AT+' 지점에서 D='+KS_D.toFixed(4)+'가 최댓값입니다. D가 클수록 "이 분포가 아니다"라는 증거가 강해지는데, D의 확률분포(콜모고로프 분포)를 n=12 에 맞춰 정확하게 계산해 p='+KS_P.toFixed(4)+'를 얻습니다(표본이 큰 경우 쓰는 점근식은 p='+KS_P_AS.toFixed(3)+', D_crit='+KS_CRIT_AS.toFixed(3)+'로 n=12 에서는 조금 어긋납니다). 유의수준 0.05에서 임계값 D_crit='+KS_CRIT.toFixed(3)+'보다 D가 작으므로, 이 표본은 "평균 10개월 지수분포"라는 가정과 <b>충돌하지 않습니다</b> — 가정을 기각할 근거가 부족하다는 뜻이지, 그 가정이 참이라고 증명된 것은 아닙니다.'); }
   },
 
   // ══════════ 5. 대응자료 검정 — 맥니마와 비모수로 가는 길 ══════════
@@ -734,16 +852,17 @@
       var code0=[
         {t:'from statsmodels.stats.contingency_tables', dim:true},
         {t:'  import mcnemar', hl:'mcnemar'},
-        {t:'mcnemar(table, correction=True)', hl:'mcnemar'},
+        {t:'mcnemar(table, exact=False, correction=True)', hl:'mcnemar'},
         {t:'# 오직 b, c(바뀐 칸)만 씁니다', dim:true}
       ];
       var code1=[
         {t:'d = after - before', hl:'after - before'},
         {t:'ttest_rel(after, before)  # 대응 t', hl:'ttest_rel'},
-        {t:'wilcoxon(after, before)   # 순위 기반', hl:'wilcoxon'}
+        {t:'wilcoxon(after, before,', hl:'wilcoxon'},
+        {t:'         method="approx", correction=True)', hl:'correction'}
       ];
       var code=(s.step<=1)?code0:code1;
-      var act=(s.step===0)?null:(s.step===1?[1,2]:(s.step===2?1:2));
+      var act=(s.step===0)?null:(s.step===1?[1,2]:(s.step===2?1:[2,3]));
       var codeBot=codePanel(E, W*0.04, 12, W*0.42, code, s.step<=1?'mcnemar_test.py':'paired_vs_rank.py', act);
       var ry=codeBot+18;
       ctx.textAlign='left';
@@ -810,13 +929,20 @@
           ctx.font='12px ui-monospace,Menlo,monospace'; ctx.fillStyle=TXT;
           ctx.fillText('순위합 W₊='+WX_14.Wp+'  W₋='+WX_14.Wm+' (크기 순위만 사용, 값 자체는 안 씀)', bx0, pBot+26);
           ctx.fillStyle=(WX_14.p<0.05)?GRN:RED;
-          ctx.fillText('윌콕슨 z = '+WX_14.z.toFixed(3)+'  p = '+WX_14.p.toFixed(4), bx0, pBot+46);
+          ctx.fillText('윌콕슨 z = '+WX_14.z.toFixed(3)+'  p = '+WX_14.p.toFixed(4)+' (정규근사)', bx0, pBot+46);
           judgeBox(ctx, bx0, pBot+58, bx1-bx0, 28, true, '윌콕슨: p='+WX_14.p.toFixed(3)+' < 0.05 → 유의한 감소! 결론이 t검정과 갈립니다');
+          ctx.font='11px sans-serif'; ctx.fillStyle=DIM; ctx.textAlign='left';
+          ctx.fillText('부호검정: 14명 중 '+WX_14.nNeg+'명 감소 → p='+(WX_14.signP<0.001?WX_14.signP.toExponential(1):WX_14.signP.toFixed(4)), bx0, pBot+104);
+          ctx.fillText('윌콕슨은 차이가 0 좌우 대칭이라는 가정이 있는데', bx0, pBot+120);
+          ctx.fillText('이 자료는 비대칭이라 부호검정이 더 곧은 선택입니다', bx0, pBot+136);
+          ctx.fillText('+45 가 입력 오류인지 먼저 확인하는 것이 순서입니다', bx0, pBot+152);
+          ctx.fillStyle=GLD; ctx.fillText('wilcoxon p 는 설정마다 다릅니다 — 연속성 수정 '+WX_14.p.toFixed(4)+' · 기본 설정 '+WX_14.pNoCC.toFixed(4), W*0.04, ry+22);
+          ctx.fillText('(같은 이름의 검정이므로 답안에는 설정을 함께 적습니다)', W*0.04, ry+38);
         }
       }
 
       E.tapHint(W/2, H*0.95, '화면 탭 = 다음 (맥니마 표 → 판정 → 이상값 자료 → t vs 윌콕슨)', true);
-      E.big('대응자료 검정 — 맥니마와 비모수로 가는 길', '같은 대상을 전후로 비교하는 <b>대응 이분형 자료</b>는 2×2표에서 <b>바뀐 칸(b,c)만</b>이 진짜 변화를 말해 줍니다 — 있음→있음('+MC_A+')과 없음→없음('+MC_D+')은 변화가 없었으니 방향 판단에 아무 정보가 없습니다. 맥니마 통계량 (|b−c|−1)²/(b+c) = '+MC_R.stat.toFixed(3)+', p='+MC_R.p.toFixed(4)+'로 변화가 한쪽으로 쏠렸음을 확인합니다. 그런데 대응자료가 <b>연속형</b>이고 <b>정규성이 깨지면</b> 이야기가 달라집니다 — 14명의 스트레스지수 변화에서 13명은 줄었지만 1명이 +45로 튀자, 대응표본 t검정은 이 이상값이 분산을 부풀려 p='+PT_14.p.toFixed(3)+'(유의하지 않음)를 내놓습니다. 하지만 값 대신 <b>순위</b>만 쓰는 윌콕슨 부호순위 검정은 이상값의 크기에 휘둘리지 않아 p='+WX_14.p.toFixed(3)+'(유의함)를 내놓습니다 — <b>같은 데이터, 정반대 결론</b>입니다. 전제(정규성)를 실제로 의심할 이유가 있으면(이상값·심한 비대칭) 순위 기반 비모수 검정으로 넘어가야 하고, 그 선택이 결론 자체를 바꿀 수 있다는 것이 이 장의 핵심입니다.'); }
+      E.big('대응자료 검정 — 맥니마와 비모수로 가는 길', '같은 대상을 전후로 비교하는 <b>대응 이분형 자료</b>는 2×2표에서 <b>바뀐 칸(b,c)만</b>이 진짜 변화를 말해 줍니다 — 있음→있음('+MC_A+')과 없음→없음('+MC_D+')은 변화가 없었으니 방향 판단에 아무 정보가 없습니다. 맥니마 통계량 (|b−c|−1)²/(b+c) = '+MC_R.stat.toFixed(3)+', p='+MC_R.p.toFixed(4)+'(연속성 수정한 χ² 근사, 코드의 exact=False·correction=True 와 같은 값이며 exact=True 를 쓰면 정확 이항검정 p=0.0161 이 나옵니다)로 변화가 한쪽으로 쏠렸음을 확인합니다. 그런데 대응자료가 <b>연속형</b>이고 <b>정규성이 깨지면</b> 이야기가 달라집니다 — 14명의 스트레스지수 변화에서 13명은 줄었지만 1명이 +45로 튀자, 대응표본 t검정은 이 이상값이 분산을 부풀려 p='+PT_14.p.toFixed(3)+'(유의하지 않음)를 내놓습니다. 하지만 값 대신 <b>순위</b>만 쓰는 윌콕슨 부호순위 검정은 이상값의 크기에 휘둘리지 않아 p='+WX_14.p.toFixed(3)+'(유의함, 정규근사에 연속성 수정을 넣은 값이며 설정에 따라 '+WX_14.pNoCC.toFixed(3)+' 등으로 조금씩 다릅니다)를 내놓습니다 — <b>같은 데이터, 정반대 결론</b>입니다. 다만 이 검정은 차이가 0을 중심으로 좌우 대칭이라고 가정하는데 이 자료는 13명 감소·1명 급증으로 심하게 비대칭이라, 부호만 보는 부호검정(p='+WX_14.signP.toFixed(4)+')이 더 적절한 선택일 수 있고, 무엇보다 +45가 입력 오류인지부터 확인해야 합니다. 전제(정규성)를 실제로 의심할 이유가 있으면(이상값·심한 비대칭) 순위 기반 비모수 검정으로 넘어가야 하고, 그 선택이 결론 자체를 바꿀 수 있다는 것이 이 장의 핵심입니다.'); }
   }
 
   ];
