@@ -49,20 +49,20 @@
     ['☆','3x − 7 = 11 을 풀어라'],
     ['☆','x² − 5x + 6 = 0 을 인수분해로 풀어라'],
     ['★','이차방정식 x² + bx + 3 = 0 이 중근을 가질 b는?'],
-    ['★','(x+2)(x−3) 를 전개하고 다시 인수분해하라'],
+    ['★','x² − 6x + 5 를 (x−3)² − 4 로 바꾸어 인수분해하라'],
     ['★★','근과 계수: x² − 7x + 12 = 0 두 근의 합과 곱은?']]),
   exSet('math_br_ex_function','ch5_06','연습문제 — 함수와 그래프',[
     ['☆','일차함수 y = 2x + 1 의 기울기와 y절편은?'],
     ['★','y = x² − 4x + 3 의 꼭짓점 좌표를 구하라'],
     ['★','y = (x−2)² + 1 의 대칭축과 최솟값은?'],
-    ['★','y = 2ˣ 와 y = log₂x 의 관계를 설명하라'],
-    ['★★','y = x³ − 3x 의 극대·극소를 그래프로 설명하라']]),
+    ['★','y = 2ˣ 와 y = log₂x 의 관계를 설명하라 (7장 #49 이후)'],
+    ['★★','y = x³ − 3x 의 극대·극소를 그래프로 설명하라 (17장 #101 이후)']]),
   exSet('math_br_ex_explog','ch7_05','연습문제 — 지수·로그·삼각',[
     ['☆','2³ × 2⁴ 와 2⁵ ÷ 2² 를 계산하라'],
     ['★','log₂8 + log₂4 의 값은?'],
-    ['★','log₂x = 5 일 때 x 와, 밑변환 log₄16 의 값'],
-    ['★','sin30° · cos60° + cos30° · sin60° 의 값은?'],
-    ['★★','sin(α+β) 공식을 이용해 sin75° 를 구하라']]),
+    ['★','log₂x = 5 일 때 x 와, 밑변환 log₄16 의 값 (#49.1)'],
+    ['★','sin30° · cos60° + cos30° · sin60° 의 값은? (#55 이후)'],
+    ['★★','sin(α+β) 공식을 이용해 sin75° 를 구하라 (#55 이후)']]),
   exSet('math_br_ex_seqlim','ch14_05','연습문제 — 수열·극한',[
     ['☆','등차수열 2, 5, 8, … 의 제10항은?'],
     ['★','등비수열 1 + 1/2 + 1/4 + … 의 무한합은?'],
@@ -135,10 +135,10 @@
     {t:'(Σaᵢbᵢ)² ≤ (Σaᵢ²)(Σbᵢ²)', c:G, b:true, fs:19},
     {t:'등호: 두 벡터가 평행할 때(θ=0)', c:P}], {y0:0.28}),
   pf('math_br_ivt','ch14_03',[
-    {t:'중간값 정리 (IVT)', c:O, b:true},
+    {t:'사잇값 정리 (IVT)', c:O, b:true},
     {t:'f가 [a,b]에서 연속이고 f(a)<k<f(b)이면', c:N},
     {t:'f(c)=k 인 c가 (a,b)에 적어도 하나 존재', c:B},
-    {t:'직관: 연속한 곡선은 중간값을 건너뛸 수 없다', c:P},
+    {t:'직관: 연속한 곡선은 사잇값을 건너뛸 수 없다', c:P},
     {t:'응용: f(a)<0<f(b)면 근 존재(이분법의 근거)', c:G, b:true, fs:18}], {y0:0.28}),
   pf('math_br_mvt','ch18_01',[
     {t:'평균값 정리 (MVT)', c:O, b:true},
@@ -200,12 +200,20 @@
     {t:'= E[X² − 2μX + μ²]', c:B},
     {t:'= E(X²) − 2μ·E(X) + μ²  (E(X)=μ)', c:B},
     {t:'= E(X²) − μ²  = E(X²) − E(X)²', c:G, b:true, fs:19}], {y0:0.28}),
-  pf('math_br_demorgan','ch4_03',[
+  (function(){   // 드모르간: U={1..6}, A={1,2,3}, B={2,3,4} 로 양변을 실제 계산해 비교
+    var U=[1,2,3,4,5,6], A=[1,2,3], B=[2,3,4];
+    function has(S,x){ return S.indexOf(x)>=0; } function st(a){ return '{'+a.join(', ')+'}'; }
+    var c1=U.filter(function(x){ return !(has(A,x)||has(B,x)); }), c2=U.filter(function(x){ return !has(A,x)&&!has(B,x); });
+    var d1=U.filter(function(x){ return !(has(A,x)&&has(B,x)); }), d2=U.filter(function(x){ return !has(A,x)||!has(B,x); });
+    function same(p,q){ return p.join()===q.join(); }
+    return pf('math_br_demorgan','ch4_03',[
     {t:'드모르간 법칙', c:O, b:true},
-    {t:'(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ', c:G, b:true, fs:20},
-    {t:'(A ∩ B)ᶜ = Aᶜ ∪ Bᶜ', c:G, b:true, fs:20},
+    {t:'U = {1, 2, 3, 4, 5, 6},  A = {1, 2, 3},  B = {2, 3, 4}', c:N, fs:16},
+    {t:'(A ∪ B)ᶜ = '+st(c1)+',   Aᶜ ∩ Bᶜ = '+st(c2)+'   '+(same(c1,c2)?'같다 ✓':'다르다'), c:G, b:true, fs:17},
+    {t:'(A ∩ B)ᶜ = '+st(d1)+',   Aᶜ ∪ Bᶜ = '+st(d2)+'   '+(same(d1,d2)?'같다 ✓':'다르다'), c:G, b:true, fs:17},
     {t:'"둘 중 하나"의 부정 = "둘 다 아님"', c:P},
-    {t:'논리(¬(p∨q)=¬p∧¬q)·집합·회로 공통', c:B}], {y0:0.29}),
+    {t:'논리: ¬p 부정 · p∨q 또는 · p∧q 그리고 → ¬(p∨q) = ¬p∧¬q', c:B, fs:16}], {y0:0.29});
+  })(),
   pf('math_br_conjroot','ch10_01',[
     {t:'켤레근 정리', c:O, b:true},
     {t:'실수 계수 다항식이 복소근 a+bi 를 가지면', c:N},
@@ -392,7 +400,7 @@
     {t:'가우스 적분·확률밀도 변환의 핵심', c:P}]),
   pf('math_br_fourier','ch8_05',[
     {t:'푸리에 급수 — 파동의 분해', c:O, b:true},
-    {t:'주기함수 = 사인·코사인들의 합', c:G, b:true, fs:19},
+    {t:'주기함수 = 사인·코사인들의 합 (Σ = 항들을 모두 더함)', c:G, b:true, fs:19},
     {t:'f(x) = a₀ + Σ(aₙcos nx + bₙsin nx)', c:B, fs:17},
     {t:'계수 = 직교성으로 추출(내적 적분)', c:N},
     {t:'음향·신호·열전도·양자역학의 언어', c:P}]),
@@ -518,41 +526,70 @@
   // ══════ 멱법칙(ch17_04) ▸ 미분의 여러 법칙 ══════
   { id:'math_br_difrules', branchOf:'ch17_04',
     enter:function(E){ E.setOn([]); },
-    draw:function(E){ steps(E, [
-      {t:'상수배:  (c·f)′ = c·f′', c:'#7ab8ff'},
-      {t:'합·차:  (f ± g)′ = f′ ± g′', c:'#7ab8ff'},
-      {t:'곱:  (f·g)′ = f′g + f g′', c:'#ffb27a', b:true},
-      {t:'몫:  (f/g)′ = (f′g − f g′) / g²', c:'#ffb27a'},
-      {t:'연쇄법칙:  ( f(g(x)) )′ = f′(g(x)) · g′(x)', c:'#8fe3b5', b:true, fs:20},
-      {t:'예) (sin(x²))′ = cos(x²) · 2x', c:'#cfcdc6'}
-    ], {y0:E.H*0.26, lh:E.H*0.085});
-      E.big('미분의 법칙 — 복잡한 함수도 조립', '멱법칙(#100)만으론 부족합니다. 곱·몫·연쇄법칙으로 어떤 함수든 분해해 미분! 특히 연쇄법칙은 "겹친 함수"의 핵심 — 신경망 역전파의 토대'); }
+    draw:function(E){
+      function g(x){ return Math.sin(x*x); }
+      var d=1e-4, m=(g(1+d)-g(1-d))/(2*d), form=Math.cos(1)*2;   // x=1 에서 측정한 기울기 vs cos(x²)·2x
+      steps(E, [
+        {t:'상수배:  (c·f)′ = c·f′', c:'#7ab8ff', fs:16},
+        {t:'합·차:  (f ± g)′ = f′ ± g′', c:'#7ab8ff', fs:16},
+        {t:'곱:  (f·g)′ = f′g + f g′', c:'#ffb27a', b:true, fs:18},
+        {t:'반례: f=g=x 이면 (x·x)′ = (x²)′ = 2x. 그런데 f′g′ = 1·1 = 1 로 다릅니다 → f′g + fg′ = 1·x + x·1 = 2x ✓', c:'#cfcdc6', fs:13},
+        {t:'몫:  (f/g)′ = (f′g − f g′) / g²', c:'#ffb27a', fs:16},
+        {t:'연쇄법칙:  ( f(g(x)) )′ = f′(g(x)) · g′(x)', c:'#8fe3b5', b:true, fs:19},
+        {t:'예) sin(x²): 안쪽 함수 g(x)=x², 바깥 함수 f(u)=sin u → (sin(x²))′ = cos(x²)·2x', c:'#cfcdc6', fs:14},
+        {t:'x=1 에서 측정한 기울기 = '+m.toFixed(4)+',  cos(1)·2 = '+form.toFixed(4)+'  (같음)', c:'#9b99a3', fs:14}
+      ], {y0:E.H*0.17, lh:E.H*0.092});
+      E.big('미분의 법칙 — 복잡한 함수도 조립', '멱법칙(#100)만으론 부족합니다. 곱·몫·연쇄법칙으로 어떤 함수든 분해해 미분! 특히 연쇄법칙은 "겹친 함수"의 핵심 — 인공지능 트랙의 역전파가 바로 이 법칙'); }
   },
 
   // ══════ 사인법칙(ch8_05) ▸ 코사인법칙 ══════
   { id:'math_br_coslaw', branchOf:'ch8_05',
-    enter:function(E){ E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx, cx=E.W/2, cy=E.H*0.55, A=[cx-150,cy+60], B=[cx+150,cy+60], C=[cx-30,cy-130];
-      ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.lineTo(C[0],C[1]); ctx.closePath(); ctx.stroke();
+    enter:function(E){ this.s={C:60}; E.setOn([]);
+      E.controls('<div class="ctrl"><label>끼인각 C (a=3, b=4)</label><input type="range" id="cc" min="30" max="150" step="5" value="60"><output id="cco">60°</output></div>');
+      var self=this; E.bind('#cc','input',function(e){ self.s.C=+e.target.value; document.getElementById('cco').textContent=e.target.value+'°'; E.blip(440,0.1); }); },
+    draw:function(E){ var ctx=E.ctx, a=3, b=4, C=this.s.C*D2R, u=Math.min(E.W*0.07,E.H*0.12), ox=E.W*0.30, oy=E.H*0.62;
+      // 꼭짓점 C 를 원점에 두고 변 b 는 오른쪽, 변 a 는 각 C 만큼 위로
+      var Cp=[ox,oy], Ap=[ox+b*u,oy], Bp=[ox+a*u*Math.cos(C), oy-a*u*Math.sin(C)];
+      var cMeasured=Math.hypot(Ap[0]-Bp[0],Ap[1]-Bp[1])/u;                   // 그려진 삼각형에서 직접 잰 c
+      var s2=a*a+b*b, corr=-2*a*b*Math.cos(C), c2=s2+corr, cForm=Math.sqrt(c2);
+      ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(Ap[0],Ap[1]); ctx.lineTo(Bp[0],Bp[1]); ctx.lineTo(Cp[0],Cp[1]); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.strokeStyle='#ffb27a'; ctx.lineWidth=2; ctx.arc(Cp[0],Cp[1],22,-C,0); ctx.stroke();
       ctx.fillStyle='#ffd9bd'; ctx.font='600 15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('A',A[0]-14,A[1]+6); ctx.fillText('B',B[0]+14,B[1]+6); ctx.fillText('C',C[0]-2,C[1]-12);
+      ctx.fillText('C',Cp[0]-14,Cp[1]+4); ctx.fillText('A',Ap[0]+14,Ap[1]+4); ctx.fillText('B',Bp[0]+(Bp[0]<Cp[0]?-14:14),Bp[1]-8);
       ctx.fillStyle='#8fe3b5'; ctx.font='14px sans-serif';
-      ctx.fillText('c',(A[0]+B[0])/2,(A[1]+B[1])/2+20); ctx.fillText('b',(A[0]+C[0])/2-16,(A[1]+C[1])/2); ctx.fillText('a',(B[0]+C[0])/2+16,(B[1]+C[1])/2);
-      ctx.fillStyle='#ffb27a'; ctx.font='600 18px sans-serif'; ctx.fillText('c² = a² + b² − 2ab·cos C', cx, E.H*0.80);
-      ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.fillText('C = 90°이면 cos C = 0 → c² = a² + b² (피타고라스!)', cx, E.H*0.85);
-      E.big('코사인법칙 — 피타고라스의 일반화', '직각이 아닌 삼각형에도! c²=a²+b²−2ab cosC. 각 C가 직각이면 보정항(−2ab cosC)이 사라져 1장 피타고라스가 됨. 두 변과 낀 각으로 나머지 변을 구합니다'); }
+      ctx.fillText('b = '+b,(Cp[0]+Ap[0])/2,Cp[1]+20); ctx.fillText('a = '+a,(Cp[0]+Bp[0])/2-16,(Cp[1]+Bp[1])/2); ctx.fillText('c',(Ap[0]+Bp[0])/2+16,(Ap[1]+Bp[1])/2);
+      var tx=E.W*0.58, ty=E.H*0.30; ctx.textAlign='left'; ctx.font='600 15px sans-serif';
+      ctx.fillStyle='#cfcdc6'; ctx.fillText('a² + b² = '+s2, tx, ty);
+      ctx.fillStyle='#ffb27a'; ctx.fillText('−2ab·cos C = '+(Math.abs(corr)<0.005?'0':(corr<0?'−':'+')+Math.abs(corr).toFixed(2)), tx, ty+26);
+      ctx.fillStyle='#8fe3b5'; ctx.fillText('c² = '+c2.toFixed(2)+'  →  c = '+cForm.toFixed(3), tx, ty+52);
+      ctx.fillStyle='#7ab8ff'; ctx.fillText('그려진 삼각형에서 잰 c = '+cMeasured.toFixed(3), tx, ty+78);
+      if(this.s.C===90){ ctx.fillStyle='#ffb27a'; ctx.fillText('C = 90° : 보정항 0 → 피타고라스 (#41)', tx, ty+104); }
+      E.big('코사인법칙 — 피타고라스의 일반화', ''); }
   },
 
   // ══════ 복소수 곱셈(ch10_04) ▸ 드무아브르 정리 ══════
   { id:'math_br_demoivre', branchOf:'ch10_04',
-    enter:function(E){ this.s={n:2}; E.Plot.range(-6,6,-4,4).lab('Re','Im');
+    enter:function(E){ this.s={n:2}; E.Plot.range(-3,3,-2,2).lab('Re','Im');
       E.controls('<div class="ctrl"><label>거듭제곱 n</label><input type="range" id="dn" min="1" max="4" step="1" value="2"><output id="dno">2</output></div>');
       var self=this; E.bind('#dn','input',function(e){ self.s.n=+e.target.value; document.getElementById('dno').textContent=e.target.value; E.blip(440,0.1); }); E.setOn([]); },
     draw:function(E){ var P=E.Plot, n=this.s.n, ctx=E.ctx, r=1.25, t=35*Math.PI/180; P.axes();
+      // 단위원과 '1의 n제곱근'(크기 1, 각 2πk/n) = 정n각형 꼭짓점
+      var g=P.geom(), sx=g.w/(P.xmax-P.xmin), sy=g.h/(P.ymax-P.ymin);
+      ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1; ctx.beginPath(); ctx.ellipse(P.X(0),P.Y(0),sx,sy,0,0,TAU); ctx.stroke();
+      var roots=[]; for(var k=0;k<n;k++){ roots.push([Math.cos(TAU*k/n),Math.sin(TAU*k/n)]); }
+      if(n>=3){ ctx.strokeStyle='rgba(143,227,181,0.7)'; ctx.lineWidth=1.8; ctx.beginPath(); roots.forEach(function(q,i){ if(i===0)ctx.moveTo(P.X(q[0]),P.Y(q[1])); else ctx.lineTo(P.X(q[0]),P.Y(q[1])); }); ctx.closePath(); ctx.stroke(); }
+      else if(n===2){ ctx.strokeStyle='rgba(143,227,181,0.7)'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.moveTo(P.X(roots[0][0]),P.Y(roots[0][1])); ctx.lineTo(P.X(roots[1][0]),P.Y(roots[1][1])); ctx.stroke(); }
+      roots.forEach(function(q){ ctx.fillStyle='#8fe3b5'; ctx.beginPath(); ctx.arc(P.X(q[0]),P.Y(q[1]),4,0,TAU); ctx.fill(); });
       function ph(rr,ang,col,lab){ var x=rr*Math.cos(ang),y=rr*Math.sin(ang); ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(0)); ctx.lineTo(P.X(x),P.Y(y)); ctx.stroke(); ctx.fillStyle=col; ctx.beginPath(); ctx.arc(P.X(x),P.Y(y),5,0,7); ctx.fill(); if(lab){ctx.font='600 13px sans-serif';ctx.textAlign='left';ctx.fillText(lab,P.X(x)+6,P.Y(y));} }
-      ph(r,t,'rgba(122,184,255,0.5)','z (r='+r.toFixed(2)+', θ=35°)');
-      ph(Math.pow(r,n),n*t,'#ffb27a','zⁿ (rⁿ='+Math.pow(r,n).toFixed(2)+', nθ='+(35*n)+'°)');
-      ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('크기 r → rⁿ ('+r.toFixed(2)+' → '+Math.pow(r,n).toFixed(2)+'), 각 θ → nθ (35° → '+(35*n)+'°)', E.W/2, E.H*0.80);
+      ph(r,t,'rgba(122,184,255,0.5)','z');
+      ph(Math.pow(r,n),n*t,'#ffb27a','zⁿ');
+      ctx.fillStyle='#dfeefb'; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('z = 1.25∠35° (크기 r = 1.25, 각 35°).  zⁿ: 크기 rⁿ = '+Math.pow(r,n).toFixed(2)+', 각 nθ = '+(35*n)+'°', P.X(-2.9), P.Y(1.85));
+      // 1의 n제곱근 w = (cos 2π/n, sin 2π/n) 를 n번 곱해 1 이 되는지 직접 곱셈으로 확인
+      var w=[Math.cos(TAU/n),Math.sin(TAU/n)], acc=[1,0]; for(var i=0;i<n;i++){ acc=[acc[0]*w[0]-acc[1]*w[1], acc[0]*w[1]+acc[1]*w[0]]; }
+      function z0(v){ return Math.abs(v)<1e-9?0:v; }
+      ctx.fillStyle='#8fe3b5';
+      ctx.fillText('초록 점 = 1의 '+n+'제곱근 (크기 1, 각 360°/'+n+'씩).  w = ('+w[0].toFixed(3)+', '+z0(w[1]).toFixed(3)+') 를 '+n+'번 곱하면 ('+z0(acc[0]).toFixed(3)+', '+z0(acc[1]).toFixed(3)+') = 1', P.X(-2.9), P.Y(-1.8));
       E.big('zⁿ = rⁿ(cos nθ + i sin nθ)  (n='+n+')', '드무아브르 정리 — 복소수 거듭제곱 = 크기는 n제곱, 각은 n배! 곱셈=각의 합(#65)을 반복한 결과. 단위근(1의 n제곱근)·FFT의 토대'); }
   },
 
@@ -565,51 +602,83 @@
       {t:'두 식 빼기 (S − rS):  거의 다 상쇄!', c:'#7ab8ff'},
       {t:'S(1 − r) = a − arⁿ = a(1 − rⁿ)', c:'#7ab8ff'},
       {t:'S = a(1 − rⁿ) / (1 − r)   (r ≠ 1)', c:'#8fe3b5', b:true, fs:21},
-      {t:'|r|<1 이고 n→∞ 면 rⁿ→0 →  S = a/(1−r)  (#80 무한급수!)', c:'#f4a0c0'}
-    ], {y0:E.H*0.26, lh:E.H*0.085});
+      {t:'|r|<1 이고 n→∞ 면 rⁿ→0 →  S = a/(1−r)  (뒤 장면 #80 무한등비급수)', c:'#f4a0c0'}
+    ], {y0:E.H*0.22, lh:E.H*0.075});
+      // 같은 과정을 숫자로: a=2, r=3, n=5
+      var ea=2, er=3, en=5, terms=[], S=0; for(var i=0;i<en;i++){ var tv=ea*Math.pow(er,i); terms.push(tv); S+=tv; }
+      var rS=er*S;
+      var ctx=E.ctx; ctx.fillStyle='#dfeefb'; ctx.font='14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('숫자로 (a='+ea+', r='+er+', n='+en+'):  S = '+terms.join(' + ')+' = '+S+',  rS = '+rS+',  S − rS = '+(S-rS)+' = a − arⁿ = '+ea+' − '+(ea*Math.pow(er,en)), E.W/2, E.H*0.80);
+      ctx.fillStyle='#8fe3b5';
+      ctx.fillText('공식: a(1 − rⁿ)/(1 − r) = '+ea+'(1 − '+Math.pow(er,en)+')/(1 − '+er+') = '+(ea*(1-Math.pow(er,en))/(1-er)), E.W/2, E.H*0.86);
       E.big('등비수열의 합 — 밀어서 빼기', 'S와 rS를 빼면 가운데가 다 상쇄돼 깔끔한 공식이! S=a(1−rⁿ)/(1−r). |r|<1로 무한히 가면 #80 무한등비급수 a/(1−r)가 바로 나옵니다'); }
   },
 
   // ══════ 로그(ch7_03) ▸ 밑변환과 자연로그 ══════
   { id:'math_br_logbase', branchOf:'ch7_03',
     enter:function(E){ E.setOn([]); },
-    draw:function(E){ steps(E, [
+    draw:function(E){ var v=Math.log(7)/Math.log(2);   // log₂7 = ln7/ln2 (실계산)
+      steps(E, [
       {t:'밑변환 공식:  logₐ x = (log_b x) / (log_b a)', c:'#ffb27a', b:true, fs:19},
-      {t:'→ 어떤 밑이든 계산기의 한 밑(보통 e나 10)으로 변환', c:'#cfcdc6'},
-      {t:'자연로그 ln = 밑이 e (≈2.718) 인 로그', c:'#7ab8ff'},
-      {t:'(ln x)′ = 1/x,  (eˣ)′ = eˣ  — 미적분에서 가장 깔끔!', c:'#8fe3b5', b:true},
-      {t:'그래서 미적분·과학·통계의 기본 밑은 e (#86 자연상수)', c:'#9b99a3', fs:15}
-    ], {y0:E.H*0.30, lh:E.H*0.09});
-      E.big('로그의 밑변환 & 자연로그 ln', '어떤 밑의 로그도 log_b x / log_b a 로 바꿉니다. 미적분에선 밑 e가 특별 — ln의 미분이 1/x로 가장 단순! 14장 e(#86)가 왜 중요한지의 답'); }
+      {t:'유도: y = logₐ x 라 하면  x = aʸ', c:'#cfcdc6'},
+      {t:'양변에 log_b:  log_b x = y·log_b a   (거듭제곱 → 곱, #51)', c:'#cfcdc6'},
+      {t:'∴ y = log_b x / log_b a', c:'#8fe3b5', b:true},
+      {t:'확인: log₂7 = ln 7 / ln 2 = '+Math.log(7).toFixed(4)+' / '+Math.log(2).toFixed(4)+' = '+v.toFixed(3), c:'#7ab8ff', b:true, fs:16},
+      {t:'자연로그 ln = 밑이 e (≈ 2.718, #86) 인 로그', c:'#7ab8ff'},
+      {t:'(ln x)′ = 1/x 는 17장 미분 이후에 확인합니다', c:'#9b99a3', fs:15}
+    ], {y0:E.H*0.22, lh:E.H*0.085});
+      E.big('로그의 밑변환 & 자연로그 ln', ''); }
   },
 
   // ══════ 공간벡터(ch11_02) ▸ 벡터의 외적 ══════
   { id:'math_br_cross', branchOf:'ch11_02',
-    enter:function(E){ E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx, O=[E.W*0.4,E.H*0.62], a=[E.W*0.66,E.H*0.52], b=[E.W*0.5,E.H*0.32];
-      // 평행사변형
-      var d=[a[0]+b[0]-O[0], a[1]+b[1]-O[1]];
-      ctx.fillStyle='rgba(143,227,181,0.14)'; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(a[0],a[1]); ctx.lineTo(d[0],d[1]); ctx.lineTo(b[0],b[1]); ctx.closePath(); ctx.fill();
-      function vec(p,col,lab){ ctx.strokeStyle=col; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(p[0],p[1]); ctx.stroke(); var ang=Math.atan2(p[1]-O[1],p[0]-O[0]); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(p[0]-12*Math.cos(ang-0.4),p[1]-12*Math.sin(ang-0.4)); ctx.lineTo(p[0]-12*Math.cos(ang+0.4),p[1]-12*Math.sin(ang+0.4)); ctx.fill(); ctx.font='600 15px sans-serif'; ctx.fillText(lab,p[0]+8,p[1]); }
-      vec(a,'#7ab8ff','a'); vec(b,'#8fe3b5','b');
-      // 수직 결과(위로)
-      var nx=O[0], ny=O[1]-90; ctx.strokeStyle='#ffb27a'; ctx.lineWidth=3; ctx.setLineDash([5,3]); ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(nx,ny); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle='#ffb27a'; ctx.font='600 14px sans-serif'; ctx.fillText('a×b (평면에 수직)',nx+8,ny+4);
-      ctx.fillStyle='#8fe3b5'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('|a×b| = |a||b|sinθ = 평행사변형 넓이', E.W/2, E.H*0.80);
+    enter:function(E){ this.s={z:1}; E.setOn([]);
+      E.controls('<div class="ctrl"><label>b 의 z 성분</label><input type="range" id="cz" min="0" max="2" step="1" value="1"><output id="czo">1</output></div>');
+      var self=this; E.bind('#cz','input',function(e){ self.s.z=+e.target.value; document.getElementById('czo').textContent=e.target.value; E.blip(440,0.1); }); },
+    draw:function(E){ var ctx=E.ctx, COSP=0.866, SINP=0.5, TAU2=Math.PI*2;
+      // 오른손 등각투영(ch11 과 같은 약속): x 는 왼쪽 앞, y 는 오른쪽 앞, z 는 위
+      var v={cx:E.W*0.5, cy:E.H*0.58, S:Math.min(E.H,E.W)*0.06};
+      function p3(x,y,z){ return [ v.cx+(y-x)*v.S*COSP, v.cy+(x+y)*v.S*SINP - z*v.S ]; }
+      function ln(a,b,col,w,dash){ ctx.strokeStyle=col; ctx.lineWidth=w||2; if(dash)ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); if(dash)ctx.setLineDash([]); }
+      function arrow(x,y,z,col,lab){ var o=p3(0,0,0), q=p3(x,y,z); ln(o,q,col,3); var ang=Math.atan2(q[1]-o[1],q[0]-o[0]);
+        ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(q[0],q[1]); ctx.lineTo(q[0]-13*Math.cos(ang-0.4),q[1]-13*Math.sin(ang-0.4)); ctx.lineTo(q[0]-13*Math.cos(ang+0.4),q[1]-13*Math.sin(ang+0.4)); ctx.fill();
+        ctx.font='600 15px sans-serif'; ctx.textAlign='left'; ctx.fillText(lab,q[0]+8,q[1]-4); }
+      var L=4, o=p3(0,0,0);
+      ln(o,p3(L,0,0),'rgba(122,184,255,0.45)',1.5); ln(o,p3(0,L,0),'rgba(143,227,181,0.45)',1.5); ln(o,p3(0,0,L),'rgba(255,178,122,0.45)',1.5);
+      ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#7ab8ff'; var px=p3(L+0.4,0,0); ctx.fillText('x',px[0],px[1]); ctx.fillStyle='#8fe3b5'; var py=p3(0,L+0.4,0); ctx.fillText('y',py[0],py[1]); ctx.fillStyle='#ffb27a'; var pz=p3(0,0,L+0.4); ctx.fillText('z',pz[0],pz[1]);
+      var a=[2,1,0], b=[0,1,this.s.z];
+      var c=[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];        // 외적 성분(실계산)
+      var ca=c[0]*a[0]+c[1]*a[1]+c[2]*a[2], cb=c[0]*b[0]+c[1]*b[1]+c[2]*b[2];       // 검산: 두 벡터와의 내적
+      var ma=Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]), mb=Math.sqrt(b[0]*b[0]+b[1]*b[1]+b[2]*b[2]), mc=Math.sqrt(c[0]*c[0]+c[1]*c[1]+c[2]*c[2]);
+      var cs=(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])/(ma*mb), sn=Math.sqrt(Math.max(0,1-cs*cs));
+      // 평행사변형 (O, a, a+b, b)
+      var pa=p3(a[0],a[1],a[2]), pb=p3(b[0],b[1],b[2]), pab=p3(a[0]+b[0],a[1]+b[1],a[2]+b[2]);
+      ctx.fillStyle='rgba(143,227,181,0.14)'; ctx.beginPath(); ctx.moveTo(o[0],o[1]); ctx.lineTo(pa[0],pa[1]); ctx.lineTo(pab[0],pab[1]); ctx.lineTo(pb[0],pb[1]); ctx.closePath(); ctx.fill();
+      arrow(a[0],a[1],a[2],'#7ab8ff','a'); arrow(b[0],b[1],b[2],'#8fe3b5','b'); arrow(c[0],c[1],c[2],'#ffb27a','a×b');
+      ctx.fillStyle='#dfeefb'; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('a = (2, 1, 0),  b = (0, 1, '+this.s.z+')', 14, 26);
+      ctx.fillText('a×b = (a_y·b_z − a_z·b_y,  a_z·b_x − a_x·b_z,  a_x·b_y − a_y·b_x) = ('+c[0]+', '+c[1]+', '+c[2]+')', 14, 48);
+      ctx.fillText('검산: (a×b)·a = '+ca+',  (a×b)·b = '+cb+'  → 둘 다 0 이므로 a×b 는 a, b 모두에 수직', 14, 70);
+      ctx.fillText('크기: |a×b| = '+mc.toFixed(3)+',  |a||b|sinθ = '+ma.toFixed(3)+'×'+mb.toFixed(3)+'×'+sn.toFixed(3)+' = '+(ma*mb*sn).toFixed(3)+'  (= 초록 평행사변형의 넓이)', 14, 92);
       E.big('벡터의 외적 a×b — 평면 밖으로', '내적(#60)이 "수(스칼라)"였다면, 외적은 두 벡터에 수직인 "벡터"! 크기=평행사변형 넓이=|a||b|sinθ. 법선·회전력(토크)·3D 그래픽의 핵심(3차원 전용)'); }
   },
 
   // ══════ 부정적분(ch19_02) ▸ 치환·부분적분 ══════
   { id:'math_br_inttech', branchOf:'ch19_02',
     enter:function(E){ E.setOn([]); },
-    draw:function(E){ steps(E, [
-      {t:'치환적분 (연쇄법칙의 역):', c:'#ffb27a', b:true},
-      {t:'∫ f(g(x))·g′(x) dx = ∫ f(u) du   (u = g(x))', c:'#7ab8ff'},
-      {t:'예) ∫ 2x·cos(x²) dx = sin(x²) + C', c:'#9b99a3', fs:15},
-      {t:'부분적분 (곱 미분의 역):', c:'#ffb27a', b:true},
-      {t:'∫ u dv = uv − ∫ v du', c:'#8fe3b5', b:true, fs:20},
-      {t:'예) ∫ x·eˣ dx = x·eˣ − ∫ eˣ dx = (x−1)eˣ + C', c:'#9b99a3', fs:15}
-    ], {y0:E.H*0.24, lh:E.H*0.082});
+    draw:function(E){
+      // 0 에서 1 까지 정적분을 직사각형 합과 식 값으로 비교 (치환적분·부분적분 결과가 맞는지 확인)
+      var N=2000, d=1/N, s1=0, s2=0; for(var i=0;i<N;i++){ var x=(i+0.5)*d; s1+=2*x*Math.cos(x*x)*d; s2+=x*Math.exp(x)*d; }
+      var v1=Math.sin(1)-Math.sin(0), v2=((1-1)*Math.exp(1))-((0-1)*Math.exp(0));
+      steps(E, [
+        {t:'치환적분 (연쇄법칙의 역):  ∫ f(g(x))·g′(x) dx = ∫ f(u) du   (u = g(x),  du = g′(x) dx)', c:'#ffb27a', b:true, fs:15},
+        {t:'예) ∫ 2x·cos(x²) dx:  u = x² 로 두면 du = (x²)′dx = 2x dx → ∫ cos u du = sin(x²) + C', c:'#7ab8ff', fs:14},
+        {t:'부분적분 (곱 미분의 역):  ∫ u dv = uv − ∫ v du', c:'#ffb27a', b:true, fs:15},
+        {t:'예) ∫ x·eˣ dx:  u = x, dv = eˣ dx → x·eˣ − ∫ eˣ dx = (x−1)eˣ + C', c:'#8fe3b5', fs:14},
+        {t:'0 에서 1 까지 숫자로 확인 — 직사각형 2000개의 합  vs  식(F(1) − F(0))', c:'#cfcdc6', b:true, fs:14},
+        {t:'∫ 2x·cos(x²) dx:  '+s1.toFixed(4)+'  vs  sin(1) − sin(0) = '+v1.toFixed(4), c:'#9b99a3', fs:14},
+        {t:'∫ x·eˣ dx:  '+s2.toFixed(4)+'  vs  (1−1)e − (0−1)·1 = '+v2.toFixed(4), c:'#9b99a3', fs:14}
+      ], {y0:E.H*0.20, lh:E.H*0.1});
       E.big('적분의 기술 — 치환 & 부분적분', '미분은 규칙대로지만 적분은 "기술"이 필요합니다. 치환적분=연쇄법칙(#100.1) 거꾸로, 부분적분=곱 미분 거꾸로. 미분 법칙을 뒤집으면 적분 도구가 됩니다!'); }
   },
 
@@ -636,16 +705,31 @@
 
   // ══════ 이차부등식(ch4_03) ▸ 산술-기하 평균 부등식 ══════
   { id:'math_br_amgm', branchOf:'ch4_03',
-    enter:function(E){ this.s={a:1}; E.setOn([]);
-      E.controls('<div class="ctrl"><label>a (b=4 고정)</label><input type="range" id="aa" min="0.5" max="8" step="0.5" value="1"><output id="aao">1</output></div>');
+    enter:function(E){ this.s={a:1,mode:0}; E.Plot.range(0,8.5,0,10).lab('a','a + b'); E.setOn([]);
+      E.controls('<div class="ctrl"><label>a</label><input type="range" id="aa" min="0.5" max="8" step="0.5" value="1"><output id="aao">1</output></div>');
       var self=this; E.bind('#aa','input',function(e){ self.s.a=+e.target.value; document.getElementById('aao').textContent=(+e.target.value); E.blip(440,0.1); }); E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx, a=this.s.a, b=4, am=(a+b)/2, gm=Math.sqrt(a*b), cx=E.W/2, base=E.H*0.7, unit=22;
-      function bar(x,h,col,lab,val){ ctx.fillStyle=col.replace? 'rgba(122,184,255,0.3)':col; ctx.fillStyle=col+'44'; ctx.strokeStyle=col; ctx.lineWidth=2; ctx.fillRect(x-40,base-h*unit,80,h*unit); ctx.strokeRect(x-40,base-h*unit,80,h*unit); ctx.fillStyle=col; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(lab,x,base+20); ctx.fillText(val.toFixed(2),x,base-h*unit-8); }
-      bar(cx-120,am,'#ffb27a','산술평균 (a+b)/2',am);
-      bar(cx+120,gm,'#8fe3b5','기하평균 √(ab)',gm);
-      ctx.fillStyle=Math.abs(a-b)<0.01?'#8fe3b5':'#cfcdc6'; ctx.font='600 16px sans-serif'; ctx.textAlign='center';
-      ctx.fillText(Math.abs(a-b)<0.01?'a=b → 등호 성립!':'(a+b)/2 ≥ √(ab)  항상 산술 ≥ 기하', cx, E.H*0.80);
-      E.big('산술평균 ≥ 기하평균 (AM-GM)', '두 양수의 (a+b)/2 ≥ √(ab), 등호는 a=b일 때만! 최솟값 찾기의 강력 도구(예 x+1/x≥2). 반원의 지름·수선으로 기하 증명, 최적화·부등식 증명의 핵심'); }
+    tap:function(E){ this.s.mode=1-this.s.mode; E.blip(this.s.mode?520:420,0.15); },
+    draw:function(E){ var ctx=E.ctx, a=this.s.a, m=this.s.mode, b=(m?4/a:4), am=(a+b)/2, gm=Math.sqrt(a*b), cx=E.W/2, base=E.H*0.7, unit=22;
+      if(m===0){
+        function bar(x,h,col,lab,val){ ctx.fillStyle=col+'44'; ctx.strokeStyle=col; ctx.lineWidth=2; ctx.fillRect(x-40,base-h*unit,80,h*unit); ctx.strokeRect(x-40,base-h*unit,80,h*unit); ctx.fillStyle=col; ctx.font='600 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(lab,x,base+20); ctx.fillText(val.toFixed(2),x,base-h*unit-8); }
+        bar(cx-120,am,'#ffb27a','산술평균 (a+b)/2',am);
+        bar(cx+120,gm,'#8fe3b5','기하평균 √(ab)',gm);
+        ctx.fillStyle='#cfcdc6'; ctx.font='600 14px sans-serif'; ctx.textAlign='left'; ctx.fillText('b = 4 (고정),  a = '+a, 20, E.H*0.14);
+        ctx.fillStyle=Math.abs(a-b)<0.01?'#8fe3b5':'#cfcdc6'; ctx.font='600 16px sans-serif'; ctx.textAlign='center';
+        ctx.fillText(Math.abs(a-b)<0.01?'a=b → 등호 성립!':'(a+b)/2 ≥ √(ab)  항상 산술 ≥ 기하', cx, E.H*0.80);
+        E.big('산술평균 ≥ 기하평균 (AM-GM)','');
+      } else {
+        // 곱 ab = 4 고정(b = 4/a): 합 a+b 의 곡선과 하한 2√(ab) = 4
+        var P=E.Plot, lo=2*Math.sqrt(a*b); P.axes();
+        P.curve(function(x){ return x>0.2? x+4/x : NaN; }, '#7ab8ff');
+        ctx.strokeStyle='#8fe3b5'; ctx.lineWidth=1.8; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(lo)); ctx.lineTo(P.X(8.5),P.Y(lo)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle='#8fe3b5'; ctx.font='600 13px sans-serif'; ctx.textAlign='right'; ctx.fillText('하한 2√(ab) = '+lo.toFixed(2), P.X(8.5)-6, P.Y(lo)-8);
+        P.dot(a,a+b,'#ffb27a','a+b = '+(a+b).toFixed(2));
+        ctx.fillStyle='#cfcdc6'; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
+        ctx.fillText('a = '+a+',  b = 4/a = '+b.toFixed(2)+',  a·b = '+(a*b).toFixed(2), P.geom().left+12, P.geom().top+22);
+        E.big('a + b ≥ 2√(ab)   (곱 ab = 4 고정)','');
+      }
+      E.tapHint(E.W/2, E.H*0.9, '화면 탭 = '+(m?'b 고정 모드':'곱 고정 모드'), true); }
   },
 
   // ══════ 내적(ch9_04) ▸ 벡터의 정사영 ══════
@@ -662,7 +746,10 @@
       ctx.strokeStyle='rgba(244,160,192,0.6)'; ctx.lineWidth=1.5; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(P.X(ax),P.Y(ay)); ctx.lineTo(P.X(px),P.Y(py)); ctx.stroke(); ctx.setLineDash([]);
       // 정사영
       ctx.strokeStyle='#ffb27a'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(P.X(0),P.Y(0)); ctx.lineTo(P.X(px),P.Y(py)); ctx.stroke();
-      ctx.fillStyle='#ffb27a'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('정사영 길이 = |a|cosθ = '+(ra*Math.cos(t)).toFixed(2), E.W/2, E.H*0.80);
+      ctx.fillStyle='#dfeefb'; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('a = ('+ax.toFixed(2)+', '+ay.toFixed(2)+'),  b = (6, 0) 고정 (|b|² = 36),  a·b = '+(ax*bx+ay*by).toFixed(2), P.X(-0.9), P.Y(4.7));
+      ctx.fillStyle='#ffb27a';
+      ctx.fillText('k = a·b/|b|² = '+k.toFixed(3)+'  →  정사영 벡터 k·b = ('+px.toFixed(2)+', '+py.toFixed(2)+'),  길이 |a|cosθ = '+(ra*Math.cos(t)).toFixed(2), P.X(-0.9), P.Y(4.2));
       E.big('정사영 — a를 b 위에 비추기', 'a의 b방향 그림자 = (a·b/|b|²)b, 길이 |a|cosθ. 내적(#60)의 기하 의미! 물리의 일(힘의 성분), 최소제곱법, 그램-슈미트 직교화의 토대'); }
   },
 
@@ -672,8 +759,11 @@
     draw:function(E){ var P=E.Plot, ctx=E.ctx; P.axes();
       P.curve(function(x){return 1;}, 'rgba(244,160,192,0.7)');                 // 위 h=1
       P.curve(function(x){return Math.cos(x);}, 'rgba(143,227,181,0.7)');       // 아래 g=cosx
-      P.curve(function(x){ return Math.abs(x)<0.001?1:Math.sin(x)/x; }, '#ffb27a', 3); // f=sinx/x
-      P.dot(0,1,'#ffb27a','(0, 1)');
+      P.curve(function(x){ return Math.abs(x)<1e-3?Math.sin(1e-3)/1e-3:Math.sin(x)/x; }, '#ffb27a', 3); // f=sinx/x (x=0 은 정의되지 않음: 곡선은 구멍 양쪽에서 1 로 다가감)
+      // x=0 에서 f 는 정의되지 않으므로 속이 빈 점(구멍)으로 표시
+      ctx.fillStyle='#0b0b10'; ctx.strokeStyle='#ffb27a'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(P.X(0),P.Y(1),6,0,TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#ffb27a'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('(0, 1) 구멍', P.X(0)+10, P.Y(1)-12);
+      ctx.fillStyle='#dfeefb'; ctx.font='13px sans-serif'; ctx.fillText('x 는 라디안.  x=0 에서 f 는 0/0 이라 정의되지 않지만, 위(h=1)와 아래(g=cos x)가 모두 1 로 가므로 극한은 1', P.X(-1.9), P.Y(0.25));
       ctx.fillStyle='#f4a0c0'; ctx.font='13px sans-serif'; ctx.textAlign='left'; ctx.fillText('h=1', P.X(1.5), P.Y(1.05));
       ctx.fillStyle='#8fe3b5'; ctx.fillText('g=cos x', P.X(1.2), P.Y(Math.cos(1.2))-6);
       ctx.fillStyle='#ffb27a'; ctx.fillText('f = sin x / x', P.X(-1.9), P.Y(0.5));
@@ -684,15 +774,18 @@
   { id:'math_br_bayes', branchOf:'ch16_04',
     enter:function(E){ E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, cx=E.W/2;
+      // 1만 명으로 세어 보는 의료검사: 유병률 1%, 병이 있으면 99% 양성, 건강하면 99% 음성
+      var N=10000, prev=0.01, sens=0.99, spec=0.99;
+      var sick=Math.round(N*prev), healthy=N-sick, tp=Math.round(sick*sens), fp=Math.round(healthy*(1-spec)), pos=tp+fp, post=tp/pos;
+      var pB=sens*prev+(1-spec)*(1-prev);   // 전체 확률: 병인 경우 + 건강한 경우, 두 항의 합
       steps(E, [
         {t:'베이즈 정리:  P(A|B) = P(B|A)·P(A) / P(B)', c:'#ffb27a', b:true, fs:20},
-        {t:'증거 B로 믿음을 갱신: 사전확률 P(A) → 사후확률 P(A|B)', c:'#7ab8ff', fs:16}
-      ], {y0:E.H*0.24, lh:E.H*0.08});
-      ctx.fillStyle='#cfcdc6'; ctx.font='15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('예) 유병률 1% 병, 검사 정확도 99%. 양성이면 진짜 병일 확률은?', cx, E.H*0.50);
-      ctx.fillStyle='#f4a0c0'; ctx.font='600 18px sans-serif'; ctx.fillText('겨우 ≈ 50%! (직관: 90%+ 라고 착각)', cx, E.H*0.58);
-      ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif';
-      ctx.fillText('병 0.99% 양성 + 건강인데 양성(거짓양성) 0.99% → 절반은 거짓양성', cx, E.H*0.66);
+        {t:'곱셈정리(#96)에서 나옵니다: P(A∩B) = P(A)·P(B|A) = P(B)·P(A|B) → 양쪽을 P(B) 로 나눔', c:'#7ab8ff', fs:14},
+        {t:'예) 유병률 1%. 병이 있으면 99% 양성, 건강하면 99% 음성(검사 정확도 99%) — 양성이면 진짜 병일 확률은?', c:'#cfcdc6', fs:14},
+        {t:'1만 명 중 병 '+sick+'명 → 양성 '+tp+'명  /  건강 '+healthy+'명 → 양성(거짓양성) '+fp+'명', c:'#cfcdc6', fs:15},
+        {t:'양성 '+pos+'명 중 진짜 병 '+tp+'명 → P(병|양성) = '+tp+'/'+pos+' = '+post.toFixed(2)+' (직관은 90%+ 라고 착각)', c:'#f4a0c0', b:true, fs:17},
+        {t:'식으로: P(양성) = 0.99×0.01 + 0.01×0.99 = '+pB.toFixed(4)+',  P(병|양성) = (0.99×0.01) / '+pB.toFixed(4)+' = '+(sens*prev/pB).toFixed(2), c:'#9b99a3', fs:14}
+      ], {y0:E.H*0.20, lh:E.H*0.095});
       E.big('베이즈 정리 — 증거로 믿음을 갱신', '조건부확률(#95)을 뒤집어 "결과로 원인의 확률"을 구합니다. 드문 병은 양성이어도 실제 확률이 낮은 직관 반전! 의료진단·스팸필터·AI 추론의 심장'); }
   },
 
@@ -700,12 +793,17 @@
   { id:'math_br_eigen', branchOf:'ch21_04',
     enter:function(E){ E.setOn([]); },
     draw:function(E){ var ctx=E.ctx, cx=E.W/2;
+      // A=[[2,1],[1,2]] 의 특성방정식 det(A−λI)=(2−λ)²−1·1=0 을 λ²−(a+d)λ+(ad−bc)=0 으로 풀어 실계산
+      var A=[[2,1],[1,2]], tr=A[0][0]+A[1][1], dt=A[0][0]*A[1][1]-A[0][1]*A[1][0], ds=Math.sqrt(tr*tr-4*dt), l1=(tr+ds)/2, l2=(tr-ds)/2;
+      // (A−λI)v=0 의 0 아닌 해: v=(b, λ−a) — 첫 행 (a−λ)x+by=0
+      function vec(l){ return [A[0][1], l-A[0][0]]; }
+      var v1=vec(l1), v2=vec(l2);
       steps(E, [
-        {t:'고유값: A v = λ v 를 만족 (변환해도 방향 유지, 22장 #127)', c:'#cfcdc6', fs:16},
-        {t:'(A − λI) v = 0,  v≠0 이려면  det(A − λI) = 0', c:'#7ab8ff', b:true},
-        {t:'예) A = [[2,1],[1,2]] → (2−λ)² − 1 = 0', c:'#cfcdc6'},
-        {t:'→ λ = 3  또는  λ = 1  (특성방정식의 해)', c:'#ffb27a', b:true, fs:19},
-        {t:'고유벡터: λ=3 → (1,1) 방향,  λ=1 → (1,−1) 방향', c:'#8fe3b5', b:true}
+        {t:'고유벡터 v: A v = λ v 를 만족 (변환해도 방향 유지, 22장 #127 에서 직접 찾아봅니다)', c:'#cfcdc6', fs:16},
+        {t:'(A − λI) v = 0,  v≠0 이려면  det(A − λI) = 0   (I = 항등행렬 [[1,0],[0,1]])', c:'#7ab8ff', b:true},
+        {t:'예) A = [[2,1],[1,2]] → ('+A[0][0]+'−λ)('+A[1][1]+'−λ) − '+A[0][1]+'·'+A[1][0]+' = 0', c:'#cfcdc6'},
+        {t:'→ λ² − '+tr+'λ + '+dt+' = 0  →  λ = '+l1+'  또는  λ = '+l2+'  (특성방정식의 해)', c:'#ffb27a', b:true, fs:19},
+        {t:'고유벡터: λ='+l1+' → ('+v1[0]+','+v1[1]+') 방향,  λ='+l2+' → ('+v2[0]+','+v2[1]+') 방향', c:'#8fe3b5', b:true}
       ], {y0:E.H*0.26, lh:E.H*0.085});
       E.big('고유값·고유벡터 구하기', 'det(A−λI)=0 (특성방정식)으로 고유값 λ를, 각 λ로 고유벡터를 구합니다. 행렬식(#121)이 "변하지 않는 축(22장)"을 찾는 열쇠! PCA·구글 페이지랭크·양자역학·진동 해석'); }
   },
@@ -728,20 +826,27 @@
 
   // ══════ 함수란(ch5_01) ▸ 합성함수와 역함수 ══════
   { id:'math_br_compinv', branchOf:'ch5_01',
-    enter:function(E){ E.setOn([]); },
-    draw:function(E){ var ctx=E.ctx, cy=E.H*0.36;
-      function box(cx,t,sub,col){ var w=E.W*0.13,h=58; ctx.fillStyle='rgba(122,184,255,0.08)'; ctx.strokeStyle=col; ctx.lineWidth=2; if(ctx.roundRect){ctx.beginPath();ctx.roundRect(cx-w/2,cy-h/2,w,h,12);ctx.fill();ctx.stroke();}else ctx.strokeRect(cx-w/2,cy-h/2,w,h); ctx.fillStyle=col; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText(t,cx,cy-2); ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.fillText(sub,cx,cy+18); }
-      ctx.fillStyle='#ffb27a'; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText('합성함수 f∘g : g를 먼저, f를 나중에', E.W/2, E.H*0.20);
-      box(E.W*0.2,'x','입력','#cfcdc6'); box(E.W*0.42,'g','×2','#8fe3b5'); box(E.W*0.64,'f','+1','#7ab8ff'); box(E.W*0.84,'f(g(x))','=2x+1','#ffb27a');
+    enter:function(E){ this.s={x:3}; E.setOn([]);
+      E.controls('<div class="ctrl"><label>입력 x</label><input type="range" id="cx" min="-3" max="5" step="1" value="3"><output id="cxo">3</output></div>');
+      var self=this; E.bind('#cx','input',function(e){ self.s.x=+e.target.value; document.getElementById('cxo').textContent=e.target.value; E.blip(440,0.1); }); },
+    draw:function(E){ var ctx=E.ctx, x=this.s.x, cy=E.H*0.34;
+      function g(v){ return 2*v; } function f(u){ return u+1; } function finv(y){ return y-1; } function ginv(u){ return u/2; }
+      var u=g(x), y=f(u), back=ginv(finv(y));   // 합성 f(g(x)) 와 되돌리기 g⁻¹(f⁻¹(y))
+      function sg(v){ return v<0?'−'+(-v):''+v; }
+      function box(cx,t,sub,col,cyy){ var w=E.W*0.13,h=58; ctx.fillStyle='rgba(122,184,255,0.08)'; ctx.strokeStyle=col; ctx.lineWidth=2; if(ctx.roundRect){ctx.beginPath();ctx.roundRect(cx-w/2,cyy-h/2,w,h,12);ctx.fill();ctx.stroke();}else ctx.strokeRect(cx-w/2,cyy-h/2,w,h); ctx.fillStyle=col; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText(t,cx,cyy-2); ctx.fillStyle='#9b99a3'; ctx.font='12px sans-serif'; ctx.fillText(sub,cx,cyy+18); }
+      ctx.fillStyle='#ffb27a'; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText('합성함수 f∘g : g를 먼저, f를 나중에', E.W/2, E.H*0.14);
+      box(E.W*0.2,'x = '+sg(x),'입력','#cfcdc6',cy); box(E.W*0.42,'g(x) = '+sg(u),'×2','#8fe3b5',cy); box(E.W*0.64,'f = '+sg(y),'+1','#7ab8ff',cy); box(E.W*0.84,'f(g(x))','= 2x+1 = '+sg(y),'#ffb27a',cy);
       AV_arrow(ctx,E.W*0.27,cy,E.W*0.355,cy); AV_arrow(ctx,E.W*0.49,cy,E.W*0.575,cy); AV_arrow(ctx,E.W*0.71,cy,E.W*0.775,cy);
-      ctx.fillStyle='#8fe3b5'; ctx.font='14px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('역함수 f⁻¹ : f가 한 일을 거꾸로 되돌림 (y=x에 대칭, 7장 로그-지수!)', E.W/2, E.H*0.62);
-      E.big('합성함수 f∘g & 역함수 f⁻¹', '함수를 이어 붙이면 합성(g→f), 거꾸로 되돌리면 역함수! 역함수 그래프는 y=x 대칭(7장 로그=지수 역함수). 연쇄법칙(#100.1)·암복호화가 이 구조입니다'); }
+      var cy2=E.H*0.68;
+      ctx.fillStyle='#8fe3b5'; ctx.font='600 15px sans-serif'; ctx.textAlign='center'; ctx.fillText('역함수 : 한 일을 거꾸로 되돌림 (마지막에 한 일부터)', E.W/2, E.H*0.52);
+      box(E.W*0.84,'y = '+sg(y),'출력','#ffb27a',cy2); box(E.W*0.64,'f⁻¹ = '+sg(finv(y)),'−1','#7ab8ff',cy2); box(E.W*0.42,'g⁻¹ = '+sg(back),'÷2','#8fe3b5',cy2); box(E.W*0.2,'x = '+sg(back),'처음 입력','#cfcdc6',cy2);
+      AV_arrow(ctx,E.W*0.775,cy2,E.W*0.71,cy2); AV_arrow(ctx,E.W*0.575,cy2,E.W*0.49,cy2); AV_arrow(ctx,E.W*0.355,cy2,E.W*0.27,cy2);
+      E.big('합성함수 f∘g & 역함수 f⁻¹', ''); }
   },
 
   // ══════ 평행과 수직(ch6_04) ▸ 점과 직선 사이의 거리 ══════
   { id:'math_br_ptline', branchOf:'ch6_04',
-    enter:function(E){ this.s={px:1,py:3}; E.Plot.range(-3,5,-2,5).lab('x','y');
+    enter:function(E){ this.s={px:1,py:3}; E.Plot.range(-3.5,7,-2,5).lab('x','y');
       E.controls('<div class="ctrl"><label>점 x</label><input type="range" id="qx" min="-2" max="4" step="1" value="1"><output id="qxo">1</output><label style="margin-left:14px">점 y</label><input type="range" id="qy" min="-1" max="4" step="1" value="3"><output id="qyo">3</output></div>');
       var self=this; E.bind('#qx','input',function(e){ self.s.px=+e.target.value; document.getElementById('qxo').textContent=e.target.value; E.blip(440,0.1); });
       E.bind('#qy','input',function(e){ self.s.py=+e.target.value; document.getElementById('qyo').textContent=e.target.value; E.blip(420,0.1); }); E.setOn([]); },
@@ -756,7 +861,7 @@
       P.dot(fx,fy,'#8fe3b5','수선의 발 H');
       P.dot(px,py,'#ffb27a','P('+px+','+py+')');
       ctx.fillStyle='#8fe3b5'; ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillText('거리 = |1·'+px+' −1·'+py+' +1| / √2 = '+d.toFixed(2), E.W/2, E.H*0.80);
-      E.big('점과 직선 사이 거리 = |ax₀+by₀+c|/√(a²+b²)', '점에서 직선까지 가장 짧은(수직) 거리 공식. 직선 ax+by+c=0과 점 (x₀,y₀). 정사영(#60.1)·법선벡터로 유도. 충돌·최적화·회귀의 기본'); }
+      E.big('점과 직선 사이 거리 = |ax₀+by₀+c|/√(a²+b²)', '점에서 직선까지 가장 짧은(수직) 거리 공식. 직선 ax+by+c=0과 점 (x₀,y₀). 정사영(#60.2)·법선벡터로 유도. 충돌·최적화·회귀의 기본'); }
   },
 
   // ══════ 포물선(ch12_01) ▸ 반사 성질 ══════
@@ -785,8 +890,8 @@
       // 비둘기 5마리: 상자1에 2마리
       var pigeons=[[0,0.3],[0,0.7],[1,0.5],[2,0.5],[3,0.5]];
       pigeons.forEach(function(p){ var x=x0+p[0]*(hw+gap)+hw*p[1], on=(p[0]===0); ctx.font='26px sans-serif'; ctx.textAlign='center'; ctx.fillText('🐦',x,y+44); });
-      ctx.fillStyle='#ffb27a'; ctx.font='600 15px sans-serif'; ctx.textAlign='center'; ctx.fillText('비둘기 5 > 상자 4 → 적어도 한 상자엔 2마리 이상!', E.W/2, E.H*0.30);
-      E.big('비둘기집 원리 — 너무 당연해서 강력한', 'n+1마리를 n개 상자에 넣으면 반드시 한 상자엔 2마리 이상. 너무 뻔하지만 강력한 증명 도구! 예) 서울에 머리카락 수 같은 두 사람 존재, 생일 같은 사람(15장 확률의 생일문제). 존재성 증명의 마법'); }
+      ctx.fillStyle='#ffb27a'; ctx.font='600 15px sans-serif'; ctx.textAlign='center'; ctx.fillText('비둘기 '+pigeons.length+' > 상자 '+holes+' → 적어도 한 상자엔 2마리 이상!', E.W/2, E.H*0.30);
+      E.big('비둘기집 원리 — 너무 당연해서 강력한', 'n+1마리를 n개 상자에 넣으면 반드시 한 상자엔 2마리 이상. 너무 뻔하지만 강력한 증명 도구! 예) 서울에 머리카락 수 같은 두 사람 존재, 367명이면 생일이 같은 두 사람 존재. 존재성 증명의 마법'); }
   },
 
   // ══════ 평균값정리(ch18_01) ▸ 뉴턴법 ══════
@@ -795,18 +900,22 @@
       E.controls('<div class="ctrl"><label>반복 횟수</label><input type="range" id="nt" min="1" max="5" step="1" value="1"><output id="nto">1</output></div>');
       var self=this; E.bind('#nt','input',function(e){ self.s.step=+e.target.value; document.getElementById('nto').textContent=e.target.value; E.blip(440,0.1); }); E.setOn([]); },
     draw:function(E){ var P=E.Plot, ctx=E.ctx, k=this.s.step; P.axes();
-      function f(x){return x*x-2;} function df(x){return 2*x;}
+      function f(x){return x*x-2;} function df(x){ var d=1e-4; return (f(x+d)-f(x-d))/(2*d); }   // 기울기는 두 점을 가깝게 잡아 측정
       P.curve(f, '#7ab8ff');
       ctx.fillStyle='#7ab8ff'; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('y = x² − 2', P.X(2.3), P.Y(f(2.3))-6);
       P.dot(Math.sqrt(2),0,'rgba(143,227,181,0.5)','참값 √2≈1.414');
-      var x=2; // x0
+      var x=2, xs=[2]; // x0
       for(var i=0;i<k;i++){ var fx=f(x), slope=df(x), xn=x-fx/slope;
         // 접선
         ctx.strokeStyle='rgba(255,178,122,0.6)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(P.X(x),P.Y(fx)); ctx.lineTo(P.X(xn),P.Y(0)); ctx.stroke();
         ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(P.X(x),P.Y(fx)); ctx.lineTo(P.X(x),P.Y(0)); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle='#9b99a3'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('x'+i+'='+x.toFixed(i===0?0:3), P.X(x), P.Y(0)+16);
-        P.dot(x,fx,'#ffb27a'); x=xn; }
+        P.dot(x,fx,'#ffb27a'); x=xn; xs.push(x); }
       P.dot(x,0,'#ffb27a','x'+k+'≈'+x.toFixed(3));
+      var sub=['₀','₁','₂','₃','₄','₅'], tr=xs.map(function(v,ix){ return 'x'+sub[ix]+'='+(ix===0?'2':v.toFixed(5)); }).join(' → ');
+      ctx.fillStyle='#cfcdc6'; ctx.font='13px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('f(x)=x²−2 의 근 √2 를 찾습니다. 출발값 x₀=2.  접선 y = f(x₀) + f′(x₀)(x − x₀) 가 y=0 이 되는 x 를 풀면 x₁ = x₀ − f(x₀)/f′(x₀)', E.W*0.04, E.H*0.86);
+      ctx.fillStyle='#8fe3b5'; ctx.fillText(tr+'   (참값 √2 = '+Math.sqrt(2).toFixed(5)+')', E.W*0.04, E.H*0.93);
       E.big('뉴턴법:  xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)  →  '+x.toFixed(4), '방정식 f(x)=0의 근을 접선(#102)으로 빠르게! 접선이 x축과 만나는 점을 새 추정값으로 반복. √2를 몇 번 만에 정밀하게 — 컴퓨터의 √·나눗셈 계산법'); }
   },
 
@@ -820,12 +929,17 @@
       ctx.fillStyle='rgba(122,184,255,0.18)'; ctx.beginPath(); ctx.moveTo(P.X(a),y0); for(var i=0;i<=60;i++){var t=a+(b-a)*i/60;ctx.lineTo(P.X(t),P.Y(f(t)));} ctx.lineTo(P.X(b),y0); ctx.closePath(); ctx.fill();
       // 평균 높이 직사각형
       var avg=0,N=200; for(var j=0;j<N;j++){avg+=f(a+(b-a)*(j+0.5)/N);} avg/=N;
+      // f(c)=평균 높이 인 점 c 를 이분법으로 직접 찾음 (이 f 는 구간에서 증가)
+      var lo=a, hi=b; for(var k=0;k<50;k++){ var md=(lo+hi)/2; if(f(md)<avg) lo=md; else hi=md; } var c=(lo+hi)/2;
       ctx.strokeStyle='#ffb27a'; ctx.lineWidth=2; ctx.setLineDash([5,3]); ctx.strokeRect(P.X(a),P.Y(avg),P.X(b)-P.X(a),y0-P.Y(avg)); ctx.setLineDash([]);
       ctx.fillStyle='#ffb27a'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('f(c)='+avg.toFixed(2), P.X(b)+6, P.Y(avg)+4);
       P.curve(f, '#7ab8ff');
-      ctx.fillStyle='#7ab8ff'; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('y = f(x)', P.X(b-0.6), P.Y(f(b-0.6))-8);
+      ctx.fillStyle='#7ab8ff'; ctx.font='600 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('y = f(x) = 0.4x² + 0.5', P.X(b-1.4), P.Y(f(b-1.4))-8);
+      ctx.strokeStyle='rgba(255,178,122,0.6)'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(P.X(c),P.Y(avg)); ctx.lineTo(P.X(c),y0); ctx.stroke(); ctx.setLineDash([]);
+      P.dot(c,avg,'#ffb27a','c = '+c.toFixed(2));
       ctx.fillStyle='#cfdcee'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.fillText('∫f = '+(avg*(b-a)).toFixed(2), P.X((a+b)/2), P.Y(0)-26);
-      ctx.fillStyle='#ffb27a'; ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillText('평균 높이 f(c) = '+avg.toFixed(2)+' (직사각형 넓이 = 곡선 아래 넓이)', E.W/2, E.H*0.82);
+      ctx.fillStyle='#ffb27a'; ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillText('평균 높이 = 넓이 ÷ 밑변 = '+(avg*(b-a)).toFixed(2)+' ÷ '+(b-a)+' = '+avg.toFixed(2), E.W/2, E.H*0.84);
+      ctx.fillStyle='#8fe3b5'; ctx.fillText('f(c) = 평균 높이가 되는 점: 0.4c² + 0.5 = '+avg.toFixed(2)+' 을 풀면 c = '+c.toFixed(3), E.W/2, E.H*0.91);
       E.big('적분의 평균값 정리', '곡선 아래 넓이를 같은 밑변의 직사각형으로 바꾸면 그 높이가 함수의 "평균값" f(c)=(1/(b−a))∫f. 그 평균과 같아지는 점 c가 반드시 존재(연속이면). 평균속도·평균기온의 적분판'); }
   },
 
@@ -838,9 +952,9 @@
         {t:'a^(p−1) ≡ 1  (mod p)', c:'#ffb27a', b:true, fs:24},
         {t:'예) p=7, a=2:  2⁶ = 64 = 7×9 + 1  →  64 ≡ 1 (mod 7) ✓', c:'#7ab8ff'},
         {t:'활용: 거대한 거듭제곱의 나머지를 한순간에', c:'#8fe3b5'},
-        {t:'→ RSA 복호화(#10.2)·소수 판정의 핵심 정리', c:'#9b99a3', fs:15}
+        {t:'→ RSA 복호화(일반화된 오일러 정리)·소수 판정의 핵심 정리', c:'#9b99a3', fs:15}
       ], {y0:E.H*0.28, lh:E.H*0.09});
-      E.big('페르마 소정리 — 합동의 황금률', '소수 p에 대해 a^(p−1)≡1 (mod p)! #84 거듭제곱 주기의 이유를 설명하는 정리. RSA가 cᵈ≡m으로 복원되는 근거이자, 빠른 소수 판정(밀러-라빈)의 토대 — 현대 암호의 수학적 심장'); }
+      E.big('페르마 소정리 — 합동의 황금률', '소수 p에 대해 a^(p−1)≡1 (mod p)! #131 거듭제곱 주기의 이유를 설명하는 정리(mod 10 처럼 소수가 아닌 경우는 오일러 정리). RSA가 cᵈ≡m으로 복원되는 근거이자, 빠른 소수 판정(밀러-라빈)의 토대 — 현대 암호의 수학적 심장'); }
   },
 
   // ══════ 회전변환(ch22_01) ▸ 회전행렬의 합성 ══════
@@ -878,13 +992,14 @@
   // ══════ 연속의 엄밀한 정의(ch25_03) ▸ 코시 수열·완비성 ══════
   { id:'math_br_cauchy', branchOf:'ch25_03',
     enter:function(E){ E.setOn([]); },
-    draw:function(E){ steps(E, [
+    draw:function(E){ var CA=[1,1.4,1.41,1.414,1.4142]; steps(E, [
       {t:'코시 수열: 항들이 서로 한없이 가까워지는 수열', c:'#ffb27a', b:true, fs:18},
       {t:'(∀ε>0, 충분히 뒤의 두 항 거리 < ε — 극한값을 몰라도 판정!)', c:'#9b99a3', fs:14},
       {t:'실수의 완비성: 모든 코시 수열은 실수 안에서 수렴한다', c:'#7ab8ff', b:true},
       {t:'유리수엔 "구멍"이: √2로 가는 코시 수열이 유리수 안엔 극한이 없음', c:'#f4a0c0'},
+      {t:'예) 1, 1.4, 1.41, 1.414, 1.4142 — 이웃 항 사이 거리: '+CA.map(function(v,i){ return i?Math.abs(v-CA[i-1]).toFixed(4):null; }).filter(function(v){return v!==null;}).join(', ')+'  (점점 작아짐)', c:'#cfcdc6', fs:14},
       {t:'→ 실수 = 유리수의 구멍을 메워 완비하게 만든 수 체계', c:'#8fe3b5', b:true, fs:17}
-    ], {y0:E.H*0.28, lh:E.H*0.09});
+    ], {y0:E.H*0.26, lh:E.H*0.08});
       E.big('코시 수열 & 실수의 완비성', '극한값을 미리 몰라도 "항들이 서로 가까워지면" 수렴을 판정(코시). ★실수는 코시 수열이 항상 수렴하는 "완비"한 체계 — 1장 √2(#5)가 만든 유리수의 구멍을 메운 결과. 미적분이 실수 위에서만 안전한 이유'); }
   },
 
@@ -895,11 +1010,12 @@
       // 주사위 균등분포 막대
       for(var i=0;i<6;i++){ var x=x0+i*(bw+gap); ctx.fillStyle='rgba(122,184,255,0.3)'; ctx.strokeStyle='#7ab8ff'; ctx.lineWidth=1.5; ctx.fillRect(x,baseY-h,bw,h); ctx.strokeRect(x,baseY-h,bw,h);
         ctx.fillStyle='#dfeefb'; ctx.font='600 16px sans-serif'; ctx.textAlign='center'; ctx.fillText(vals[i],x+bw/2,baseY+20); ctx.fillStyle='#6f6e7a'; ctx.font='13px sans-serif'; ctx.fillText('1/6',x+bw/2,baseY-h-8); }
-      // 평균선
-      var mx=x0+3*(bw+gap)-gap/2; ctx.strokeStyle='#ffb27a'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(mx,baseY-h-20); ctx.lineTo(mx,baseY+4); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle='#ffb27a'; ctx.font='13px sans-serif'; ctx.fillText('평균 μ = 3.5', mx, baseY-h-26);
+      // 평균·분산 실계산: E[X]=Σ x·p(x), Var=E[(X−μ)²]
+      var mu=0, vr=0; vals.forEach(function(v){ mu+=v/6; }); vals.forEach(function(v){ vr+=(v-mu)*(v-mu)/6; });
+      var mx=x0+(mu-1)*(bw+gap)+bw/2; ctx.strokeStyle='#ffb27a'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(mx,baseY-h-20); ctx.lineTo(mx,baseY+4); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle='#ffb27a'; ctx.font='13px sans-serif'; ctx.fillText('평균 μ = '+mu.toFixed(1), mx, baseY-h-26);
       ctx.fillStyle='#8fe3b5'; ctx.font='600 15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('E[X] = Σ x·p(x) = 3.5   ·   분산 Var = E[(X−μ)²] ≈ 2.92', cx, E.H*0.78);
+      ctx.fillText('E[X] = Σ x·p(x) = '+mu.toFixed(1)+'   ·   분산 Var = E[(X−μ)²] ≈ '+vr.toFixed(2)+'   ·   σ = √Var ≈ '+Math.sqrt(vr).toFixed(2), cx, E.H*0.78);
       E.big('기댓값과 분산 — 분포의 중심과 퍼짐', '기댓값 E[X]=Σx·p(x)는 "평균적으로 기대되는 값"(무게중심), 분산은 평균에서 얼마나 퍼졌는지. 정규분포(#141)는 (μ, σ²)로 완전히 결정! 통계·투자위험·머신러닝의 기본 측도'); }
   }
 
