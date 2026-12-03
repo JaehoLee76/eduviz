@@ -659,6 +659,17 @@ var POOL={
   Q('과제마다 따로 분석 시스템을 만들어 데이터를 독립적으로 관리하고, 확장하면 시스템 사이 인터페이스가 폭증하는 방식은 무엇입니까?','PL2',0,'개별 시스템 방식입니다. 플랫폼 구조는 공통 기능을 함께 쓰고 데이터를 중앙에서 관리합니다.')
  ]
 };
+/* 정답 위치를 고르게: 보기 수(2~5)별로 문항 순서대로 k 개씩 한 묶음으로 보고, 묶음마다 정답 자리를 시드 고정 섞기로 한 번씩 배정한다(보기 집합·정답은 그대로, 표시 순서만 바뀐다) */
+var BALC={},BALP={};
+function balRng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function balSlot(k){var c=BALC[k]||0,b=Math.floor(c/k),i,p=[],g,j,x;if(!BALP[k])BALP[k]={};
+ if(!BALP[k][b]){for(i=0;i<k;i++)p.push(i);g=balRng((Math.imul(5200+k,0x9E3779B1)^Math.imul(b+1,0x85EBCA6B))>>>0);
+  for(i=k-1;i>0;i--){j=Math.floor(g()*(i+1));x=p[i];p[i]=p[j];p[j]=x;}BALP[k][b]=p;}
+ BALC[k]=c+1;return BALP[k][b][c%k];}
+Object.keys(POOL).forEach(function(id){POOL[id].forEach(function(q){var os=q.o||SETS[q.s],k=os.length;if(k<2||k>5)return;
+ var slot=balSlot(k),ans=os[q.a],rest=os.filter(function(x,i){return i!==q.a;});
+ q.o=rest.slice(0,slot).concat([ans],rest.slice(slot));q.a=slot;});});
+
 /* 섞어 풀기: [묶음, 번호] — 영역을 돌아가며 열네 문항 */
 var MIX=[['k',0],['m',2],['t',4],['u',0],['p',1],['g',6],['r',7],['o',2],['v',0],['k',8],['m',5],['p',11],['g',7],['r',5]];
 POOL.mix=MIX.map(function(r){return POOL[r[0]][r[1]];});
