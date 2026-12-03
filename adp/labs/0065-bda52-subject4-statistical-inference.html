@@ -1,0 +1,1595 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 52장 · 과목 IV 총정리 — 통계 분석 (척도·확률·표본추출·오류와 검정력·추정·분포·순위 검정 실험)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;--link:#0a6fa8;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;--link:#8fdcf0;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;--link:#8fdcf0;}
+*{box-sizing:border-box}
+a{color:var(--link)}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.tbwrap[data-sc="1"]::before{content:"표가 넓습니다 — 옆으로 밀면 오른쪽 열이 보입니다";display:block;position:sticky;left:0;font-size:.78rem;color:var(--soft);margin-bottom:.2rem}
+.gt th,.gt td{word-break:keep-all;overflow-wrap:normal}
+.dtab table{margin:0}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fb:disabled{opacity:.45;cursor:default}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.gt td.l2{text-align:left}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.gt td.bad{color:var(--bad);font-weight:700}
+.gt td.ok{color:var(--good);font-weight:700}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+td.l2{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.eq math[display="block"]{margin:1.1rem 0}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+.rep b{color:var(--accent)}
+.fb.onA{background:var(--warn);color:var(--paper);border-color:var(--warn)}
+.fb.onB{background:var(--good);color:var(--paper);border-color:var(--good)}
+.fb.onS{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td.l2{text-align:left}
+.cards5{display:grid;gap:.4rem}
+.cards5 .fb{text-align:left;font-weight:500;line-height:1.4;width:100%}
+.fb.ok{border-color:var(--good);border-width:2px}
+.fb.no{border-color:var(--bad);border-width:2px}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+code{overflow-wrap:anywhere}
+.warnbox{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent);padding:.6rem .9rem;border-radius:8px;font-size:.9rem;margin:.6rem 0}
+.warnbox b{color:var(--bad)}
+code.re{overflow-wrap:anywhere;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;background:var(--code);padding:.1rem .3rem;border-radius:5px}
+.sc{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:9px;padding:.5rem .7rem;margin:.45rem 0;background:var(--card);font-size:.88rem;line-height:1.5}
+.sc.hit{border-left-color:var(--good)}.sc.miss{border-left-color:var(--bad)}.sc.neu{border-left-color:var(--warn)}
+.sc small{display:block;margin-top:.25rem;color:var(--soft);font-size:.82rem}
+.gt td.col,.gt th.col{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:800}
+.gt td.z{color:var(--soft);opacity:.55}
+.ctrl3{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.5rem 0}
+.ctrl3 label{font-size:.88rem;display:inline-flex;gap:.35rem;align-items:center;min-height:44px}
+.ctrl3 input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.ctrl3 select{min-height:44px;font-size:.95rem;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);padding:0 .4rem}
+code{overflow-wrap:anywhere}
+.tbscroll .tbwrap{overflow:visible}
+.tbscroll table{min-width:520px}
+.fb{font-size:.9rem}
+.bar{display:inline-block;width:56px;height:10px;border-radius:5px;vertical-align:middle;margin-right:.4rem;border:1px solid var(--rule)}
+.cells{display:flex;flex-wrap:wrap;gap:3px;margin:.3rem 0}
+.cell{width:26px;height:22px;border-radius:4px;font-size:11px;line-height:20px;text-align:center;border:1px solid var(--rule);font-variant-numeric:tabular-nums;color:var(--ink)}
+.cell.ok{background:color-mix(in srgb,var(--good) 35%,transparent);border-color:var(--good)}
+.cell.bad{background:color-mix(in srgb,var(--warn) 35%,transparent);border-color:var(--warn)}
+.cell.skip{background:var(--code);color:var(--soft)}
+.cell.out{background:transparent;border:1px dashed var(--bad);color:var(--bad)}
+.cards5 .fb:disabled{opacity:.5}
+.gt td .bar{margin-right:.25rem}
+.cards5 .fb.ok:disabled,.cards5 .fb.no:disabled{opacity:1}
+.gt td .fb{min-height:36px;padding:.25rem .6rem;font-size:.8rem}
+.ctrl3 label{min-height:44px}
+
+.gt td.cA{background:color-mix(in srgb,var(--warn) 30%,transparent);font-weight:700}
+.gt td.cB{background:color-mix(in srgb,var(--accent) 24%,transparent);font-weight:700}
+.gt td.cAB{background:color-mix(in srgb,var(--good) 40%,transparent);font-weight:800}
+.gt td.num{font-variant-numeric:tabular-nums}
+select{max-width:100%}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<body>
+<div class="wrap">
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">ADP 시험대비 · 과목 IV 총정리 — 통계 추론</span></nav>
+
+<p class="eyebrow">빅데이터 분석 52장 · 문서형 실험실</p>
+<h1>이름이 짝으로 나오는 과목입니다 — 척도와 확률, 표본추출 네 방법, 제1종·제2종 오류와 검정력, 점추정과 구간추정, 확률분포 열한 가지, 모수 검정과 비모수 검정을 직접 가르고 계산해 보는 과목 IV 총정리 (통계 분석)<small>과목 IV 의 범위는 네 장입니다. 이 편은 새 개념을 처음 가르치는 편이 아니라, 앞 장에서 만난 개념을 시험 범위의 모양대로 다시 엮는 편이며, 네 장 가운데 통계 분석의 첫 절인 「통계학 개론」(통계 추론의 바탕)을 가장 깊이 다룹니다. 먼저 범위의 <span id="h1n"></span>개 항목마다 앞 장 어디에서 배웠는지 맞춰 보고(§1), 자료의 종류와 확률(§2), 표본추출 네 방법(§3), 가설검정의 두 오류와 검정력(§4), 점추정과 구간추정(§5), 확률분포(§6), 모수 검정과 비모수 검정(§7)을 직접 만져 보고, 통계 분석의 나머지 절과 앞 장에 일부만 있는 이름을 짝으로 가른 뒤(§8) 전부 섞어 풀어 약한 곳을 짚습니다(§9). 항목 가운데 <span id="h1c"></span>개는 이 트랙에서 이 편이 처음 정의하고, <span id="h1p"></span>개는 일부만 처음이며, <span id="h1q"></span>개는 앞 장에서 이미 다룬 것입니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 직접 써 보세요 — 과목 IV 의 네 장과 절 이름, 척도 네 가지와 확률의 세 조건, 표본추출 네 방법, 제1종·제2종 오류와 유의수준·기각역, 점추정과 구간추정, 확률분포의 이름과 쓰임, 모수 검정과 비모수 검정의 짝입니다.">
+  <b>[문제]</b> 필기시험 과목 IV(데이터 분석)의 범위는 아래 네 장입니다. 문항은 낱말의 뜻을 묻는 것, 비슷한 낱말 가운데 맞는 것을 고르는 것, 짝을 맞추는 것, 숫자가 주어져 판정하는 것으로 나뉩니다.
+  <div class="tbwrap"><table class="gt" id="tbScope"></table></div>
+  <b>이 자료로 무엇을 묻는가</b> — 여섯 가지입니다.
+  <ol>
+    <li>범위의 항목 가운데 앞 장에서 이미 다룬 것과 이 편에서 처음 정의하는 것은 무엇입니까(§1).</li>
+    <li>척도 네 가지와 확률의 세 조건을 말하고, 두 사건이 독립인지 수로 가를 수 있습니까(§2).</li>
+    <li>표본추출 네 방법을 문장으로 가르고, 같은 크기의 표본이 방법마다 얼마나 흔들리는지 말할 수 있습니까(§3).</li>
+    <li>제1종·제2종 오류, 유의수준, 기각역, 검정력의 관계를 말하고 표본수를 늘릴 때의 변화를 수로 말할 수 있습니까(§4).</li>
+    <li>점추정과 구간추정을 가르고 신뢰수준 95% 의 뜻을 말할 수 있으며, 확률분포 열한 가지와 모수·비모수 검정의 짝을 가를 수 있습니까(§5~§7).</li>
+    <li>통계 분석의 나머지 절(회귀·상관·다변량·시계열)과 정형 데이터 마이닝의 이름을 짝으로 가를 수 있습니까(§8).</li>
+  </ol>
+  <div class="src">위 표의 범위는 시험 안내가 정한 값이며, 시행 기관이 바꿀 수 있으므로 응시 전에 최신 시험 공고로 다시 확인합니다. 안내에서 정한 분류가 없는 곳은 이 편이 「이 편의 정리」 또는 「이 편의 가정」이라고 표시해 시험 정답처럼 보이지 않게 합니다.</div>
+</div>
+
+<div class="terms"><b>이 편에서 새로 정의하는 낱말</b> — 나오는 자리에서 하나씩 설명합니다.
+  <ol>
+    <li>총조사·표본조사, 모수·통계량, 명목·순서·구간·비율 척도, 질적·양적 자료, 표본공간·사건·근원사건·배반사건 — §2 (모집단과 표본, 독립과 조건부확률의 직관은 앞 장에서 만났고 이 편은 시험 안내의 이름으로 다시 정의합니다)</li>
+    <li>단순랜덤추출·계통추출·집락추출·층화추출, 집락·층 — §3</li>
+    <li>기각역, 제1종 오류·제2종 오류, 검정력 — §4 (귀무가설·대립가설·p-값·유의수준은 앞 장에서 정의한 그대로입니다)</li>
+    <li>점추정·구간추정, 신뢰수준, 추정량 — §5 (신뢰구간 계산은 7장에서 만났습니다)</li>
+    <li>확률변수, 확률질량함수·확률밀도함수, 열한 가지 분포(베르누이·이항·기하·다항·포아송·균일·정규·지수·t·카이제곱·F), 기댓값·분산·백분위수 — §6</li>
+    <li>모수적 방법·비모수적 방법, 부호검정·윌콕슨 순위합검정·윌콕슨 부호순위합검정·만-위트니 U검정·런검정·스피어만 순위상관 — §7</li>
+  </ol>
+  <div class="note"><b>비슷해 보이는 낱말</b> — <b>순서척도</b>와 <b>서열척도</b>, <b>구간척도</b>와 <b>등간척도</b>는 같은 말입니다(시험 안내는 자료의 종류 절에서 앞의 이름을, 상관분석 절에서 뒤의 이름을 씁니다). <b>모수</b>는 모집단에서 알고 싶은 값이고 <b>통계량</b>은 그것을 추론하려고 표본에서 구한 값이며, 모수를 추정하는 데 쓰는 통계량을 <b>추정량</b>이라 부릅니다. <b>α</b> 는 기각 규칙을 정하면 따라오는 제1종 오류의 확률이고, <b>유의수준</b>은 그 α 를 얼마로 하겠다고 미리 정해 둔 기준값입니다. 기각 규칙의 경계를 유의수준에 맞춰 잡으면 두 값이 같으므로 이 편은 같은 기호 α 로 씁니다. <b>신뢰수준</b>은 구간을 만드는 방법의 성질(되풀이했을 때의 비율)이고 <b>신뢰구간</b>은 표본 한 번에서 나온 구간입니다. <b>표본평균의 표준편차</b>는 표본평균이 뽑을 때마다 흩어지는 크기이며 7장에서 표준오차라 부른 것과 같은 뜻의 양이고, 모집단 자료 낱낱의 퍼짐을 재는 표준편차와 다릅니다. <b>정상성</b>은 회귀분석의 가정 절과 시계열 절에서 서로 다른 뜻으로 쓰입니다(§8).</div>
+  <div class="note"><b>이 편의 약속</b> — 화면의 값은 세 종류입니다. <b>시험 범위가 직접 적은 값</b>(문항 수, 확률의 세 조건, 신뢰수준 90·95·99%, 유의수준 0.01·0.05·0.1, 분포 이름)은 그대로 쓰고, <b>앞 장의 구분</b>은 그렇게 표시하며, <b>이 편의 가정</b>(점포 48곳의 매출, 귀무가설의 평균 50 과 표준편차 10, 신장 모집단의 평균 170·표준편차 8, 두 집단 자료 같은 연습용 자료)은 연습을 위한 모형이고 실제 통계가 아닙니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 과목 IV 를 <b>범위 대조 → 자료와 확률 → 표본추출 → 오류와 검정력 → 추정 → 분포 → 순위 검정 → 나머지 절 → 섞어 풀기</b> 아홉 걸음으로 봅니다. §2~§8 의 문항과 실험에서 푼 문항은 §9 의 영역별 성적표에 모이고, 약한 영역이 §1 의 장별 점검과 같은 자리(앞 장 링크)로 이어집니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>걸음</th></tr>
+    <tr><td>§1 범위 대조</td><td class="l">항목마다 앞 장 어디에서 배웠는지, 이 편에서 처음인지</td><td><b>범위 대조</b></td></tr>
+    <tr><td>§2 자료와 확률</td><td class="l">척도 네 가지, 모수와 통계량, 확률의 세 조건, 독립</td><td><b>자료와 확률</b></td></tr>
+    <tr><td>§3 표본추출</td><td class="l">단순랜덤·계통·집락·층화를 되풀이해 흔들림을 잼</td><td><b>표본추출</b></td></tr>
+    <tr><td>§4 오류와 검정력</td><td class="l">제1종·제2종 오류, 유의수준과 기각역, 표본수의 효과</td><td><b>오류와 검정력</b></td></tr>
+    <tr><td>§5 추정</td><td class="l">점추정, 신뢰구간, 95% 의 뜻, 표본분산의 분모</td><td><b>추정</b></td></tr>
+    <tr><td>§6 분포</td><td class="l">열한 가지 분포의 모양·기댓값·분산·백분위수</td><td><b>분포</b></td></tr>
+    <tr><td>§7 순위 검정</td><td class="l">모수 검정과 비모수 검정, 쌍 자료, 순위상관</td><td><b>순위 검정</b></td></tr>
+    <tr><td>§8 나머지 절</td><td class="l">회귀·상관·다변량·시계열과 마이닝의 이름 가르기</td><td><b>나머지 절</b></td></tr>
+    <tr><td>§9 섞어 풀기</td><td class="l">영역을 섞은 문항과 영역별 성적표</td><td><b>섞어 풀기</b></td></tr>
+    <tr><td>§10 요점</td><td class="l">외울 것과 확인할 것</td><td>전 걸음</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 범위를 이용한 풀이입니다 (§1→§10)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2 id="s1"><span class="step">1</span>막힘 — 네 장짜리 범위에 항목이 많아 어디까지 아는지 알 수 없다: 항목마다 앞 장 어디에서 배웠는지 맞춰 보고, 설명할 수 있는 것만 체크합니다</h2>
+<p class="where">걸음 <b>범위 대조</b> — 과목 IV 의 항목 하나하나를 앞 장의 자리와 짝지어 봅니다.</p>
+<div style="font-size:.94rem" id="p1a"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 표에서 「이 편에서 처음」 으로 표시된 항목과 「일부만 처음」 으로 표시된 항목이 몇 개이고 어느 장에 몰려 있는지 2) 체크를 하나씩 바꿀 때 장별 개수와 「다시 볼 곳」 목록이 어떻게 달라지는지 3) 앞 장에서 이미 다룬 항목은 정의가 한 줄이면 충분한지.</div>
+<div class="lab">
+  <div class="labtitle">범위 대조표 — 지금 자기 말로 설명할 수 있는 항목만 「설명할 수 있음」 을 누릅니다</div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <div class="readout" id="ro1"></div>
+  <div class="tbwrap"><table class="gt" id="tb1b"></table></div>
+  <div id="rv1" style="font-size:.9rem;margin-top:.5rem"></div>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<div class="qna" data-label="앞 장에서 배운 것은 왜 정의 한 줄만 다시 봅니까?" data-q="앞 장에서 배운 것은 왜 정의 한 줄만 다시 봅니까?">
+  <p>이 편은 새로 가르치는 편이 아니라 이미 만진 개념을 시험 범위의 모양대로 다시 꺼내 보는 편입니다. 앞 장에서는 직접 계산하며 이유까지 따라갔으므로, 여기서는 「이 문장은 어느 쪽인가」 를 가르는 연습과 비슷한 이름을 짝으로 구별하는 데 집중합니다. 정의 한 줄이 기억나지 않는 항목은 표의 링크로 돌아가 그 장을 다시 읽는 편이 빠릅니다.</p>
+</div>
+<div class="qna" data-label="범위에 데이터 다루기 도구가 적혀 있는데 이 트랙에서는 어디서 배웁니까?" data-q="범위에 데이터 다루기 도구가 적혀 있는데 이 트랙에서는 어디서 배웁니까?">
+  <p>시험 안내의 첫째 장은 데이터를 다루는 도구와 데이터 마트, 결측값·이상값을 적고 있습니다. 이 트랙은 같은 일을 Python 으로 다루므로 표의 첫 세 항목은 이 편이 다시 가르치지 않고 앞 장으로 이어 두었습니다. 도구가 다를 뿐 하는 일(자료 구조 다루기, 표 합치기·묶기·모양 바꾸기, 빈 칸 처리와 극단값 확인)은 같습니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret1"></p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2 id="s2"><span class="step">2</span>막힘 — 숫자가 붙어 있다고 모든 계산이 뜻을 갖는 것은 아니다: 척도로 계산의 자격을 가르고, 확률의 세 조건과 독립을 수로 확인합니다</h2>
+<p class="where">걸음 <b>자료와 확률</b> — 2장 제1절 통계학 개론의 앞쪽(통계 분석 개요, 자료의 종류, 확률 및 확률분포의 앞부분)을 풉니다.</p>
+<div style="font-size:.94rem" id="p2a"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태에서 온도의 나중÷처음이 단위(섭씨·화씨·켈빈)마다 어떻게 달라지는지 2) 무게는 킬로그램과 파운드에서 비율이 어떻게 되는지 3) 두 온도를 같게 만들면 세 비율이 어떻게 되는지.</div>
+<div class="lab">
+  <div class="labtitle">단위를 바꿔 비율을 다시 재기 — 온도와 무게는 이 편이 정한 가정 값이며, 같은 두 값을 다른 단위로 적은 것입니다</div>
+  <div class="ctrl"><label for="rt1">처음 온도 (섭씨)</label><input type="range" id="rt1" min="5" max="40" step="5" value="10"><output id="rt1o"></output></div>
+  <div class="ctrl"><label for="rt2">나중 온도 (섭씨)</label><input type="range" id="rt2" min="5" max="80" step="5" value="20"><output id="rt2o"></output></div>
+  <div class="ctrl"><label for="rw1">처음 무게 (킬로그램)</label><input type="range" id="rw1" min="40" max="80" step="10" value="50"><output id="rw1o"></output></div>
+  <div class="ctrl"><label for="rw2">나중 무게 (킬로그램)</label><input type="range" id="rw2" min="40" max="120" step="10" value="100"><output id="rw2o"></output></div>
+  <div class="readout" id="rort"></div>
+  <div class="tbwrap"><table class="gt" id="tbrt"></table></div>
+</div>
+<div class="concl"><p id="cn2a"></p></div>
+
+<div style="font-size:.94rem" id="p2b"></div>
+<div class="eq">
+  <span class="eqlab">사건 A 가 일어났다는 가정 아래서 사건 B 의 확률 (조건부확률, P(A) &gt; 0 일 때)</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo>∣</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  <span class="note">두 사건이 독립이면 P(A∩B)=P(A)P(B) 이므로 P(B∣A)=P(B) 가 되어, A 가 일어났다는 사실이 B 의 확률을 바꾸지 않습니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(첫째 눈이 4, 합이 7)에서 표본공간 서른여섯 칸 가운데 A·B·둘 다에 해당하는 칸의 수와 독립 판정 2) 합 s 를 올릴 때 독립이 깨지는 자리 3) 아래 합의 확률 표의 맨 아래 줄(확률의 총합)이 s 와 무관하게 어떻게 되는지.</div>
+<div class="lab">
+  <div class="labtitle">두 주사위를 던진 서른여섯 가지 — 사건 A 와 B 를 고르면 확률의 세 조건과 독립이 숫자로 나옵니다</div>
+  <div class="ctrl3"><label>사건 A <select id="dia"></select></label></div>
+  <div class="ctrl"><label for="dis">사건 B — 두 눈의 합이 s</label><input type="range" id="dis" min="2" max="12" step="1" value="7"><output id="diso"></output></div>
+  <div class="readout" id="rodi"></div>
+  <div class="rowlab">표본공간 — 가로는 둘째 주사위, 세로는 첫째 주사위의 눈이고 칸의 숫자는 합입니다. 색: A 에만 해당, B 에만 해당, 둘 다 해당.</div>
+  <div class="tbwrap"><table class="gt" id="tbdi"></table></div>
+  <div class="rowlab">합이 s 인 경우의 수와 확률 — 근원사건이 모두 같은 가능성일 때 P(E)=n(E)/n(Ω) 입니다.</div>
+  <div class="tbwrap"><table class="gt" id="tbdi2"></table></div>
+</div>
+<div class="concl"><p id="cn2b"></p></div>
+<div class="lab">
+  <div class="labtitle">자료의 종류와 확률 — 설명을 읽고 고릅니다</div>
+  <div id="qb_q1"></div>
+</div>
+<div class="qna" data-label="명목척도의 평균을 계산기는 왜 거절하지 않습니까?" data-q="명목척도의 평균을 계산기는 왜 거절하지 않습니까?">
+  <p>계산기는 숫자의 크기만 보고 그 숫자가 무엇을 뜻하는지는 모릅니다. 성별을 남=1, 여=2 로 저장해도 계산기는 평균을 내 주지만 「평균 성별」은 존재하지 않습니다. 이런 자료에는 평균 대신 각 범주의 비율을 보고합니다. 어떤 척도에서 어떤 계산이 뜻을 갖는지를 가르는 것이 척도의 구분이고, 위 실험은 그중 구간척도와 비율척도의 경계를 단위를 바꿔 보는 방법으로 보였습니다.</p>
+</div>
+<div class="qna" data-label="배반사건과 독립사건은 같은 말입니까?" data-q="배반사건과 독립사건은 같은 말입니까?">
+  <p>다른 말이고, 오히려 반대에 가깝습니다. 배반은 두 사건이 동시에 일어날 수 없다는 뜻(교집합이 공집합)이고, 독립은 한 사건이 일어났는지가 다른 사건의 확률을 바꾸지 않는다는 뜻입니다. 확률이 0 이 아닌 두 사건이 배반이면 한쪽이 일어났을 때 다른 쪽은 확실히 일어나지 않으므로 확률이 바뀌어 독립이 될 수 없습니다. 위 실험에서 「첫째 눈이 4」와 합이 2 인 사건(첫째 눈이 1 이어야 함)을 고르면 겹치는 칸이 없어 배반이고 독립 판정은 「아님」입니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret2"></p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2 id="s3"><span class="step">3</span>막힘 — 모집단이 커서 일부만 뽑아야 하는데 뽑는 방법이 넷이고 방법마다 결과가 흔들리는 정도가 다르다: 단순랜덤·계통·집락·층화를 같은 자료에서 되풀이해 재어 봅니다</h2>
+<p class="where">걸음 <b>표본추출</b> — 2장 제1절 통계학 개론의 「표본추출의 방법」을 풉니다.</p>
+<div style="font-size:.94rem" id="p3a"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(점포 목록이 지역 순서, 집락 4곳)에서 표본평균의 표준편차가 가장 작은 방법과 가장 큰 방법 2) 점포 목록의 순서를 「매번 섞은 순서」로 바꿀 때 계통추출의 값이 어떻게 달라지는지 3) 뽑는 집락 수를 2 에서 6 으로 올릴 때 집락추출의 값 4) 보기 번호를 옮길 때 같은 방법의 표본이 어떻게 달라지는지.</div>
+<div class="lab">
+  <div class="labtitle">점포 48곳에서 12곳을 뽑아 되풀이하기 — 월 매출 자료(지역 8곳 × 점포 6곳, 점포 면적 등급 4단계)는 이 편의 가정입니다</div>
+  <div class="ctrl3"><label>점포 목록의 순서 <select id="sho"><option value="0" selected>지역 순서대로</option><option value="1">뽑을 때마다 섞은 순서</option></select></label>
+   <label>뽑는 집락(지역) 수 <select id="smc"><option value="2">2곳</option><option value="3">3곳</option><option value="4" selected>4곳</option><option value="6">6곳</option></select></label></div>
+  <div class="ctrl"><label for="smr">되풀이 횟수</label><input type="range" id="smr" min="100" max="1000" step="100" value="300"><output id="smro"></output></div>
+  <div class="ctrl"><label for="smd">보기 번호 (몇 번째 뽑기를 볼까)</label><input type="range" id="smd" min="1" max="20" step="1" value="1"><output id="smdo"></output></div>
+  <div class="readout" id="rosm"></div>
+  <div class="tbwrap"><table class="gt" id="tbsm"></table></div>
+  <div class="rowlab">뽑힌 점포 보기 — 방법을 고르면 그 방법의 보기 번호 표본이 칠해집니다. 한 줄이 한 지역(점포 여섯 곳)이고, 칸의 윗줄은 월 매출, 아랫줄은 면적 등급입니다.</div>
+  <div class="fbrow" id="smbt"></div>
+  <div class="tbwrap"><table class="gt" id="tbsm2"></table></div>
+  <div class="readout" id="rosm2"></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<div class="lab">
+  <div class="labtitle">표본추출의 네 방법 — 설명을 읽고 고릅니다</div>
+  <div id="qb_q2"></div>
+</div>
+<div class="qna" data-label="층을 나누는 기준은 왜 매출이 아니라 면적 등급입니까?" data-q="층을 나누는 기준은 왜 매출이 아니라 면적 등급입니까?">
+  <p>층화추출은 표본을 뽑기 전에 모집단을 층으로 나눠야 하므로, 층의 기준은 조사 전에 알 수 있는 값(지역·업종·점포 면적처럼)이어야 합니다. 추정하려는 값인 매출은 조사하기 전에는 모르므로 매출로 층을 나눌 수 없습니다. 면적 등급은 미리 알 수 있으면서 매출과 크게 관련되어, 같은 등급 안의 점포끼리 매출이 비슷해지므로 층화추출이 안정적입니다.</p>
+</div>
+<div class="qna" data-label="계통추출은 왜 쓰입니까, 위험은 없습니까?" data-q="계통추출은 왜 쓰입니까, 위험은 없습니까?">
+  <p>계통추출은 번호를 일일이 무작위로 뽑는 대신 첫 하나만 뽑고 일정한 간격으로 따라가므로 현장에서 뽑기 쉽습니다. 위 실험에서 목록이 지역 순서일 때 값이 작은 것은 간격 4 로 건너뛰며 모든 지역을 고르게 지나가기 때문이고, 목록을 뽑을 때마다 섞으면 단순랜덤과 같은 방법이 됩니다. 일반 주의로, 목록에 간격과 같은 주기의 규칙이 숨어 있으면 계통추출은 한쪽으로 쏠릴 수 있으므로 쓰기 전에 목록의 순서에 주기가 없는지 살핍니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret3"></p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2 id="s4"><span class="step">4</span>막힘 — 표본 하나로 「차이가 있다」고 판정하면 틀릴 수 있다: 틀리는 길이 두 갈래이고 한쪽을 줄이면 다른 쪽이 늘어난다 — 두 오류와 검정력을 겹쳐 봅니다</h2>
+<p class="where">걸음 <b>오류와 검정력</b> — 2장 제1절 통계학 개론의 가설검정(귀무가설과 대립가설, 유의수준, 기각역, 두 가지 오류)을 풉니다.</p>
+<div style="font-size:.94rem" id="p4a"></div>
+<div class="tbwrap"><table class="gt">
+  <tr><th class="l">정확한 사실 \ 검정 결과</th><th>H0 이 사실이라고 판정(기각하지 않음)</th><th>H0 이 사실이 아니라고 판정(기각)</th></tr>
+  <tr><td class="l">H0 이 사실임</td><td class="ok">옳은 결정</td><td class="bad">제1종 오류 (확률 α)</td></tr>
+  <tr><td class="l">H0 이 사실이 아님</td><td class="bad">제2종 오류 (확률 β)</td><td class="ok">옳은 결정 (확률 1−β = 검정력)</td></tr>
+</table></div>
+<div style="font-size:.94rem" id="p4b"></div>
+<div class="eq">
+  <span class="eqlab">제1종 오류의 확률을 유의수준 α 로 고정할 때 기각역의 경계 (단측, 대립가설이 큰 쪽, 모표준편차 σ 를 아는 경우)</span>
+  <math display="block"><mrow><mi>c</mi><mo>=</mo><msub><mi>μ</mi><mn>0</mn></msub><mo>+</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow></msub><mo>⋅</mo><mfrac><mi>σ</mi><msqrt><mi>n</mi></msqrt></mfrac></mrow></math>
+  <span class="note">표본평균이 c 이상이면 귀무가설을 기각합니다. z 아래 첨자는 표준정규분포에서 왼쪽 넓이가 1−α 가 되는 값입니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(c=55, n=16, Δ=8)의 α·β·검정력 2) 경계 c 를 오른쪽으로 옮길 때 α 와 β 가 반대로 움직이는 것 3) 「c 를 α=0.05 로 맞추기」 단추를 누른 뒤 표본수를 올릴 때 β 가 줄고 검정력이 오르는 것 4) 효과의 크기 Δ 를 줄일 때 검정력이 어떻게 되는지.</div>
+<div class="lab">
+  <div class="labtitle">귀무가설의 세계와 대립가설의 세계를 겹쳐 놓기 — 귀무가설 평균 50, 개별 측정의 표준편차 σ=10 이고 알려져 있다는 가정은 이 편의 모형입니다</div>
+  <div class="ctrl"><label for="pwn">표본수 n</label><input type="range" id="pwn" min="0" max="6" step="1" value="2"><output id="pwno"></output></div>
+  <div class="ctrl"><label for="pwd">효과의 크기 Δ = 대립가설 평균 − 50</label><input type="range" id="pwd" min="2" max="16" step="1" value="8"><output id="pwdo"></output></div>
+  <div class="ctrl"><label for="pwc">기각역의 경계 c (표본평균이 c 이상이면 기각)</label><input type="range" id="pwc" min="45" max="75" step="0.5" value="55"><output id="pwco"></output></div>
+  <div class="fbrow"><button class="fb" type="button" id="pwb">c 를 유의수준 0.05 에 맞추기</button></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>귀무가설 세계(평균 50)</span><span><span class="dot" style="background:var(--good)"></span>대립가설 세계(평균 50+Δ)</span><span><span class="dot" style="background:var(--bad)"></span>제1종 오류 α(칠한 곳)</span><span><span class="dot" style="background:var(--warn)"></span>제2종 오류 β(칠한 곳)</span></div>
+  <canvas id="cvpw"></canvas>
+  <div class="readout" id="ropw"></div>
+  <div class="rowlab">경계 c 를 2.5 옮겼을 때</div>
+  <div class="tbwrap"><table class="gt" id="tbpw0"></table></div>
+  <div class="rowlab">유의수준을 정하면 기각역의 경계가 따라옵니다 — 지금 n 과 Δ 에서</div>
+  <div class="tbwrap"><table class="gt" id="tbpw1"></table></div>
+  <div class="rowlab">유의수준 0.05 로 고정하고 표본수만 바꿀 때 — 지금 Δ 에서</div>
+  <div class="tbwrap"><table class="gt" id="tbpw2"></table></div>
+</div>
+<div class="concl"><p id="cn4"></p></div>
+<div class="lab">
+  <div class="labtitle">가설검정과 두 오류 — 설명을 읽고 고릅니다</div>
+  <div id="qb_q3"></div>
+</div>
+<div class="qna" data-label="p-값과 유의수준은 기각역과 어떻게 이어집니까?" data-q="p-값과 유의수준은 기각역과 어떻게 이어집니까?">
+  <p>p-값은 귀무가설이 사실일 때 관측한 값보다 더 대립가설을 지지하는 값이 나올 확률입니다. 위 실험의 규칙에서 관측한 표본평균이 x 이면 p-값은 경계가 x 일 때의 α 와 같습니다. 그래서 p-값이 유의수준보다 작다는 것은 관측한 표본평균이 그 유의수준에 맞춘 경계 c 를 넘었다는 것과 같은 말이고, 두 판정은 늘 같은 결론을 냅니다. 기각역은 귀무가설을 기각하는 통계량의 영역, 곧 위 실험의 「표본평균이 c 이상」입니다.</p>
+</div>
+<div class="qna" data-label="검정력이라는 이름은 시험 안내에 있습니까?" data-q="검정력이라는 이름은 시험 안내에 있습니까?">
+  <p>시험 안내의 가설검정 절은 제1종 오류와 제2종 오류를 적고 검정력이라는 이름은 적지 않습니다. 검정력은 대립가설이 참일 때 올바르게 기각할 확률 1−β 로, 통계학에서 널리 쓰는 낱말이며 앞 장 「비모수 검정」(실기 통계 8)에서도 한 줄로 쓰였습니다. 필기에서는 α 와 β 의 관계로 묻는 편이 안전하고, 검정력은 β 를 뒤집어 읽는 이름으로 알아 둡니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret4"></p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2 id="s5"><span class="step">5</span>막힘 — 표본평균 하나로는 모평균에 얼마나 가까운지 말할 수 없다: 점으로 찍는 추정과 폭을 붙인 추정, 그리고 「95%」의 정확한 뜻을 되풀이로 확인합니다</h2>
+<p class="where">걸음 <b>추정</b> — 2장 제1절 통계학 개론의 추정(점추정과 구간추정)을 풉니다.</p>
+<div style="font-size:.94rem" id="p5a"></div>
+<div class="eq">
+  <span class="eqlab">정규분포를 따르는 모집단의 모평균 μ 에 대한 구간 (신뢰수준 95%)</span>
+  <math display="block"><mrow><mover><mi>x</mi><mo>¯</mo></mover><mo>±</mo><mn>1.96</mn><mo>⋅</mo><mfrac><mi>σ</mi><msqrt><mi>n</mi></msqrt></mfrac><mspace width="2em"/><mtext>모표준편차 σ 를 알 때</mtext></mrow></math>
+  <math display="block"><mrow><mover><mi>x</mi><mo>¯</mo></mover><mo>±</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>0.975</mn></mrow></msub><mo>⋅</mo><mfrac><mi>s</mi><msqrt><mi>n</mi></msqrt></mfrac><mspace width="2em"/><mtext>σ 를 몰라 표본표준편차 s 로 바꿀 때</mtext></mrow></math>
+  <span class="note">t 아래 첨자는 자유도 n−1 인 t분포의 97.5 백분위수입니다. 표본분산 s²=Σ(x−x̄)²/(n−1) 입니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(n=10, 95%, σ 를 앎)에서 화면 40벌 가운데 모평균을 포함하는 구간의 수와 1000벌의 포함 비율 2) n 을 3 으로 줄이고 아래 표의 셋째 줄(σ 를 모르면서 z 를 쓰는 잘못된 방법)이 어떻게 되는지 3) 신뢰수준을 99% 로 올릴 때 구간의 폭.</div>
+<div class="lab">
+  <div class="labtitle">신장 모집단에서 같은 크기의 표본을 되풀이해 뽑기 — 모집단(평균 170, 표준편차 8, 정규분포)은 이 편의 가정이고, 아래 판정에서 평균 170 은 우리가 이미 아는 값입니다</div>
+  <div class="ctrl"><label for="cin">표본 크기 n</label><input type="range" id="cin" min="3" max="100" step="1" value="10"><output id="cino"></output></div>
+  <div class="ctrl3"><label>신뢰수준 <select id="cil"><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label>
+   <label>그림에 그릴 구간 <select id="cim"><option value="0" selected>σ 를 알 때 (z)</option><option value="1">σ 를 몰라 s 로 바꿀 때 (t)</option></select></label></div>
+  <div class="readout" id="roci"></div>
+  <canvas id="cvci"></canvas>
+  <div class="rowlab">1000벌 전체의 판정</div>
+  <div class="tbwrap"><table class="gt" id="tbci"></table></div>
+</div>
+<div class="concl"><p id="cn5a"></p></div>
+
+<div style="font-size:.94rem" id="p5b"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 표본 크기 n 을 2 로 둘 때 n 으로 나눈 분산의 평균이 σ² 의 몇 배인지 2) n 을 올릴 때 두 분모의 차이가 줄어드는 모양 3) n−1 로 나눈 분산의 평균이 σ² 의 몇 배인지.</div>
+<div class="lab">
+  <div class="labtitle">표본분산의 분모 — 같은 신장 모집단(분산 σ²=64)에서 크기 n 의 표본 1000벌</div>
+  <div class="ctrl"><label for="vrn">표본 크기 n</label><input type="range" id="vrn" min="2" max="30" step="1" value="5"><output id="vrno"></output></div>
+  <div class="readout" id="rovr"></div>
+  <div class="tbwrap"><table class="gt" id="tbvr"></table></div>
+</div>
+<div class="concl"><p id="cn5b"></p></div>
+<div class="lab">
+  <div class="labtitle">점추정과 구간추정 — 설명을 읽고 고릅니다</div>
+  <div id="qb_q4"></div>
+</div>
+<div class="qna" data-label="이 구간이 모평균을 포함할 확률이 95% 라고 말하면 왜 틀립니까?" data-q="이 구간이 모평균을 포함할 확률이 95% 라고 말하면 왜 틀립니까?">
+  <p>이미 뽑아 계산한 구간 하나는 특정한 두 숫자이고 모평균도 알려지지 않은 특정한 값이라서, 그 구간은 모평균을 포함하거나 포함하지 않거나 둘 중 하나로 이미 정해져 있습니다. 확률을 붙일 수 있는 것은 구간 하나가 아니라 구간을 만드는 방법입니다. 같은 방법으로 같은 크기의 표본을 무한히 뽑아 구간을 만들면 그 가운데 95% 가 모수를 포함한다는 것이 95% 의 뜻이고, 위 실험의 40벌과 1000벌은 그 무한한 되풀이를 유한하게 흉내 낸 것입니다.</p>
+</div>
+<div class="qna" data-label="점추정의 성질(불편성·효율성·일치성)은 시험 범위에 있습니까?" data-q="점추정의 성질(불편성·효율성·일치성)은 시험 범위에 있습니까?">
+  <p>시험 안내의 점추정 절은 점추정이 무엇인지와 표본평균·표본분산이 대표적인 추정량이라는 것만 적고 그 성질의 이름은 적지 않습니다. 위 분모 실험은 n−1 로 나눈 분산이 평균적으로 모분산과 같아지고 n 으로 나누면 (n−1)/n 배로 작아진다는 것을 보인 것으로, 안내가 표본분산을 n−1 로 정의하는 이유를 확인하는 보강입니다. 성질의 이름을 답으로 외울 대상으로 단정하지는 않습니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret5"></p>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2 id="s6"><span class="step">6</span>막힘 — 분포 이름이 열한 가지인데 모양·평균·분산·쓰임이 제각각이다: 이름과 모수를 바꿔 모양을 보고, 평균과 분산을 직접 다시 계산해 봅니다</h2>
+<p class="where">걸음 <b>분포</b> — 2장 제1절 통계학 개론의 확률변수와 확률분포, 기댓값과 분산, 백분위수를 풉니다.</p>
+<div style="font-size:.94rem" id="p6a"></div>
+<div class="eq">
+  <span class="eqlab">확률변수 X 의 기댓값·분산·표준편차 (이산형은 합, 연속형은 적분)</span>
+  <math display="block"><mrow><mi>E</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∑</mo><mi>x</mi><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="1.5em"/><mi>E</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∫</mo><mi>x</mi><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>d</mi><mi>x</mi></mrow></math>
+  <math display="block"><mrow><mi>Var</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mi>E</mi><msup><mrow><mo stretchy="false">(</mo><mi>X</mi><mo>−</mo><mi>μ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mspace width="1.5em"/><mi>sd</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><mi>Var</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></msqrt></mrow></math>
+  <span class="note">여기서 μ=E(X) 이고, 제 q 백분위수 x<sub>q</sub> 는 P(X ≤ x<sub>q</sub>) = q/100 을 만족하는 값입니다(연속형 확률변수).</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 분포를 바꿀 때 「확률의 총합」 칸이 늘 1 이 되는지 2) 공식으로 쓴 평균·분산과 확률을 직접 더하거나 적분해 다시 구한 값이 맞는지 3) 포아송에서 같은 평균의 이항분포를 겹친 차이 4) t·카이제곱·F 에서 정규 난수로 직접 만든 값의 평균·분산이 공식과 맞는지.</div>
+<div class="lab">
+  <div class="labtitle">분포 갤러리 — 이름과 모수를 고르면 모양이 다시 계산됩니다 (다항분포는 아래 따로)</div>
+  <div class="ctrl3"><label>분포 <select id="gdk"></select></label></div>
+  <div class="ctrl"><label for="gp1" id="gl1">모수 1</label><input type="range" id="gp1" min="0" max="1" step="1" value="0"><output id="gp1o"></output></div>
+  <div class="ctrl" id="gr2"><label for="gp2" id="gl2">모수 2</label><input type="range" id="gp2" min="0" max="1" step="1" value="0"><output id="gp2o"></output></div>
+  <div class="ctrl"><label for="gdq" id="gql">백분위수 q (연속형만)</label><input type="range" id="gdq" min="1" max="99" step="1" value="95"><output id="gdqo"></output></div>
+  <div class="note" id="gqn"></div>
+  <canvas id="cvgd"></canvas>
+  <div class="readout" id="rogd"></div>
+  <div class="tbwrap"><table class="gt" id="tbgd"></table></div>
+  <div class="readout" id="rogd2"></div>
+</div>
+<div class="concl"><p id="cn6a"></p></div>
+<div style="font-size:.94rem" id="p6b"></div>
+<div class="lab">
+  <div class="labtitle">다항분포 — 시행 n 번의 결과가 세 범주 가운데 하나일 때 범주별 횟수 (범주 확률은 이 편의 가정)</div>
+  <div class="ctrl"><label for="mtn">시행 횟수 n</label><input type="range" id="mtn" min="3" max="10" step="1" value="6"><output id="mtno"></output></div>
+  <div class="ctrl"><label for="mt1">범주 1 의 확률 p₁</label><input type="range" id="mt1" min="0.1" max="0.8" step="0.1" value="0.5"><output id="mt1o"></output></div>
+  <div class="ctrl"><label for="mts">남은 확률 가운데 범주 2 의 몫 (%)</label><input type="range" id="mts" min="10" max="90" step="10" value="60"><output id="mtso"></output></div>
+  <div class="readout" id="romt"></div>
+  <div class="rowlab">가장 가능성이 큰 결과 여섯 가지 — (x₁, x₂, x₃) 는 범주별 횟수이고 합은 n 입니다.</div>
+  <div class="tbwrap"><table class="gt" id="tbmt"></table></div>
+</div>
+<div class="concl"><p id="cn6b"></p></div>
+<div class="lab">
+  <div class="labtitle">확률분포 — 설명을 읽고 고릅니다</div>
+  <div id="qb_q5"></div>
+</div>
+<div class="qna" data-label="이항분포가 포아송분포에 가까워지는 조건은 시험 범위에 있습니까?" data-q="이항분포가 포아송분포에 가까워지는 조건은 시험 범위에 있습니까?">
+  <p>시험 안내는 포아송분포를 이산형 분포의 하나로 이름만 적고 이항분포와의 관계는 적지 않습니다. 이 편의 실험은 시행 횟수 200 의 이항분포에서 성공확률을 λ/200 으로 두면 포아송분포와 거의 겹친다는 것을 확률의 차이로 확인한 것이고, 앞 장 「이항분포」(실기 통계 4)에서 다룬 근사 조건(n 이 크고 p 가 작음)과 같은 이야기입니다. 시험 답으로 외울 정의가 아니라 두 분포의 쓰임이 가까운 까닭을 이해하는 보강입니다.</p>
+</div>
+<div class="qna" data-label="t·카이제곱·F 는 왜 정규분포의 자손이라고 합니까?" data-q="t·카이제곱·F 는 왜 정규분포의 자손이라고 합니까?">
+  <p>표준정규 변수를 k 개 제곱해 더한 값이 자유도 k 인 카이제곱분포를 따르고, 표준정규 변수를 (카이제곱÷자유도)의 제곱근으로 나눈 값이 t분포를 따르며, 두 카이제곱을 각자의 자유도로 나눈 비율이 F분포를 따릅니다. 위 갤러리에서 t·카이제곱·F 를 고르면 정규 난수 1000벌로 이 식을 그대로 만들어 평균과 분산을 재고, 공식의 값과 견줍니다. 시험 안내는 이 세 분포를 「정규분포로부터 유도된」 분포로 적습니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret6"></p>
+
+<!-- ═══════════ §7 ═══════════ -->
+<h2 id="s7"><span class="step">7</span>막힘 — t검정은 모집단이 정규분포라는 가정 위에 서 있다: 표본이 작고 극단값이 하나 있으면 가정이 흔들린다 — 값의 크기를 버리고 순위만 쓰는 비모수 검정을 같은 자료로 견줍니다</h2>
+<p class="where">걸음 <b>순위 검정</b> — 2장 제1절 통계학 개론의 비모수 검정과, 3절 상관분석의 스피어만 상관계수를 풉니다.</p>
+<div style="font-size:.94rem" id="p7a"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(극단값이 아닌 73)에서 두 검정의 p-값 2) 슬라이더를 오른쪽으로 옮길 때 t검정의 p-값이 어느 지점에서 0.05 를 넘는지 3) 같은 구간에서 순위합 W 와 순위합검정의 p-값이 어떻게 되는지.</div>
+<div class="lab">
+  <div class="labtitle">두 집단의 평균 비교 — 각 집단 8개, 집단 B 의 마지막 값만 움직입니다. 자료는 이 편의 가정입니다</div>
+  <div class="ctrl"><label for="ngv">집단 B 의 마지막 값 v</label><input type="range" id="ngv" min="0" max="22" step="1" value="0"><output id="ngvo"></output></div>
+  <div class="readout" id="rong"></div>
+  <div class="tbwrap"><table class="gt" id="tbng"></table></div>
+  <div class="tbwrap"><table class="gt" id="tbng2"></table></div>
+</div>
+<div class="concl"><p id="cn7a"></p></div>
+
+<div style="font-size:.94rem" id="p7b"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(마지막 쌍의 차이가 +0.5)에서 세 검정의 p-값 2) 마지막 쌍의 차이를 음수로 크게 옮길 때 부호검정·부호순위합검정·쌍체 t검정이 각각 어떻게 달라지는지 3) 부호검정의 p-값이 마지막 쌍의 크기에 얼마나 민감한지.</div>
+<div class="lab">
+  <div class="labtitle">쌍으로 관측한 자료 — 여덟 쌍의 차이(이후−이전) 가운데 마지막 쌍의 차이만 움직입니다. 자료는 이 편의 가정입니다</div>
+  <div class="ctrl"><label for="npd">마지막 쌍의 차이 d</label><input type="range" id="npd" min="0" max="60" step="1" value="30"><output id="npdo"></output></div>
+  <div class="readout" id="ronp"></div>
+  <div class="tbwrap"><table class="gt" id="tbnp"></table></div>
+  <div class="tbwrap"><table class="gt" id="tbnp2"></table></div>
+</div>
+<div class="concl"><p id="cn7b"></p></div>
+
+<div style="font-size:.94rem" id="p7c"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 지수 k=1(점이 한 직선 위)에서 두 상관계수 2) k 를 올리거나 내릴 때 피어슨 상관계수는 어떻게 움직이고 스피어만 상관계수는 어떻게 움직이는지 3) 이 점들의 순위가 k 에 따라 바뀌는지.</div>
+<div class="lab">
+  <div class="labtitle">피어슨 상관계수와 스피어만 순위상관 — 점 열 개 (x=1, …, 10, y=xᵏ), 지수 k 를 움직입니다</div>
+  <div class="ctrl"><label for="nsk">지수 k (y = x 의 k 제곱)</label><input type="range" id="nsk" min="1" max="16" step="1" value="4"><output id="nsko"></output></div>
+  <canvas id="cvns"></canvas>
+  <div class="readout" id="rons"></div>
+  <div class="tbwrap"><table class="gt" id="tbns"></table></div>
+</div>
+<div class="concl"><p id="cn7c"></p></div>
+<div class="lab">
+  <div class="labtitle">모수 검정과 비모수 검정 — 설명을 읽고 고릅니다</div>
+  <div id="qb_q6"></div>
+</div>
+<div class="qna" data-label="윌콕슨 순위합검정과 만-위트니 U검정은 같은 검정입니까?" data-q="윌콕슨 순위합검정과 만-위트니 U검정은 같은 검정입니까?">
+  <p>이 편의 정리로는 계산이 하나이고 이름이 둘입니다. 두 집단의 값을 섞어 순위를 매기고 한 집단의 순위 합 W 를 보는 것이 윌콕슨 순위합검정이고, 같은 W 를 U = W − n(n+1)/2 로 옮겨 쓰면 만-위트니 U검정입니다. 위 실험의 표가 두 값(W 와 U)을 함께 보이고 p-값이 하나인 것이 그 증거입니다. 시험 안내는 두 이름을 따로 적으므로 문항에서 어느 이름이 나와도 같은 검정으로 읽습니다.</p>
+</div>
+<div class="qna" data-label="런검정은 왜 여기서 계산하지 않습니까?" data-q="런검정은 왜 여기서 계산하지 않습니까?">
+  <p>시험 안내는 런검정을 비모수 검정의 대표 방법 가운데 하나로 이름만 적습니다. 이 편은 안내가 설명한 범위(분포를 가정하지 않고 순위나 부호 같은 순서 정보를 쓴다)에서 같은 자료로 견줄 수 있는 부호검정·순위합검정·부호순위합검정과 스피어만 순위상관을 계산으로 보이고, 런검정은 이름과 비모수 검정에 속한다는 사실로 둡니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret7"></p>
+
+<!-- ═══════════ §8 ═══════════ -->
+<h2 id="s8"><span class="step">8</span>막힘 — 통계 분석에는 세 절이 더 남았고, 같은 낱말이 절마다 다른 뜻으로 쓰이며, 앞 장에 이름만 걸친 항목이 섞여 있다: 앞 장에서 만든 것을 짝으로 가르고 빈 이름을 정의합니다</h2>
+<p class="where">걸음 <b>나머지 절</b> — 2장 제2절 기초 통계 분석(회귀분석), 제3절 다변량 분석, 제4절 시계열 예측과, 3장 정형 데이터 마이닝의 이름을 풉니다.</p>
+<div style="font-size:.94rem" id="p8a"></div>
+<div class="tbwrap"><table class="gt" id="tb8"></table></div>
+<div class="lab">
+  <div class="labtitle">회귀분석·상관·다변량·시계열 — 설명을 읽고 고릅니다</div>
+  <div id="qb_q7"></div>
+</div>
+<div style="font-size:.94rem" id="p8b"></div>
+<div class="lab">
+  <div class="labtitle">앞 장에 일부만 있는 이름 — 정형 데이터 마이닝의 개요·평가·군집·연관 (설명을 읽고 고릅니다)</div>
+  <div id="qb_q8"></div>
+</div>
+<div class="qna" data-label="정상성이 회귀분석과 시계열에서 다른 뜻이라는데 어떻게 가릅니까?" data-q="정상성이 회귀분석과 시계열에서 다른 뜻이라는데 어떻게 가릅니까?">
+  <p>시험 안내는 두 절에서 같은 낱말을 씁니다. 회귀분석의 모형 가정에서는 잔차항이 정규분포를 이뤄야 한다는 뜻으로 적고(선형성·독립성·등분산성·비상관성과 함께), 시계열 예측 절에서는 시간이 흘러도 평균이 일정하고 분산이 시점에 의존하지 않으며 공분산이 시차에만 의존한다는 뜻으로 적습니다. 문항에서는 어느 절의 문장인지, 곧 잔차를 말하는지 시계열 자료를 말하는지가 가르는 단서입니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret8"></p>
+
+<!-- ═══════════ §9 ═══════════ -->
+<h2 id="s9"><span class="step">9</span>착지 — 영역을 섞으면 어디가 약한가: 열여덟 문항을 섞어 풀고 영역별 성적표로 다시 볼 곳을 정합니다</h2>
+<p class="where">걸음 <b>섞어 풀기</b> — §2~§8 에서 푼 문항과 이 절의 문항이 한 성적표에 모입니다.</p>
+<div style="font-size:.94rem" id="p9a"></div>
+<div class="lab">
+  <div class="labtitle">영역을 섞은 열여덟 문항 — 앞 절과 같은 보기이지만 영역이 섞여 있어 문장만으로 가려야 합니다</div>
+  <div id="qb_mix"></div>
+  <div class="readout" id="ro9"></div>
+  <div class="tbwrap"><table class="gt" id="tb9"></table></div>
+  <div id="rv9" style="font-size:.9rem;margin-top:.5rem"></div>
+</div>
+<div class="concl"><p id="cn9"></p></div>
+<p style="font-size:.94rem" id="ret9"></p>
+
+<!-- ═══════════ §10 ═══════════ -->
+<h2 id="s10"><span class="step">10</span>요점</h2>
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol id="mem10"></ol>
+</div>
+<div class="terms"><b>시험 공고로 확인할 것</b>
+  <ol>
+    <li>범위의 장·절 이름과 문항 수 (시행 기관이 바꿀 수 있어 응시 전 최신 공고로 확인).</li>
+    <li>표본추출 방법을 네 가지(단순랜덤·계통·집락·층화)로 묻는지, 다른 이름이나 혼합 방식으로 묻는지.</li>
+    <li>가설검정의 오류를 α·β 로만 묻는지 검정력이라는 이름까지 묻는지.</li>
+    <li>확률분포를 이름과 쓰임으로 묻는지, 평균·분산의 공식까지 묻는지.</li>
+    <li>비모수 검정 여섯 가지를 이름과 용도로 묻는지, 순위합검정과 만-위트니 U검정을 같은 검정으로 묻는지 따로 묻는지(이 편의 정리입니다).</li>
+    <li>이익도표·향상도 곡선, 혼합 분포 군집, 자기조직화지도, 최적회귀방정식의 선택 방법을 어느 깊이로 묻는지.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>제1종 오류를 줄이면 제2종 오류가 왜 늘어납니까, 둘을 함께 줄일 방법은 없습니까?</li>
+    <li>신뢰수준 95% 의 구간 하나가 모평균을 포함할 확률이 95% 라고 쓰면 왜 틀렸다고 합니까?</li>
+    <li>계통추출이 단순랜덤보다 안정적이라면 모든 조사에서 계통추출만 쓰면 됩니까?</li>
+    <li>비모수 검정이 극단값에 강하다면 왜 모든 검정을 순위로 하지 않습니까?</li>
+    <li>피어슨 상관계수가 1 이 아니어도 스피어만 상관계수가 1 일 수 있는 것은 어떤 경우입니까?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0064-bda51-subject3-analysis-planning.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+</nav>
+</div>
+
+<script>
+/* ═══ 화면 도우미 ═══ */
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;fn(b);});}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){var t=h,c='';if(h instanceof Array){t=h[0];c=h[1];}if(i===0)c=('l '+c).trim();return '<th'+(c?' class="'+c+'"':'')+'>'+t+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){var cl=(r.cc&&r.cc[i])||'';if(i===0||(r.left&&r.left[i]))cl=('l '+cl).trim();return '<td'+(cl?' class="'+cl+'"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function f1(v){return pf(v,1);}
+function f0(v){return pf(v,0);}
+function cm(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function josa(s){
+ function has(d){return '013678'.indexOf(d)>=0;}
+ return String(s).replace(/([0-9])((?:<\/[a-z]+>)*)( ?)(으로|로|은|는|을|를|과|와|이|가)(?![가-힣])/g,function(m,d,tg,sp,j){var b=has(d),o;
+  if(j==='으로'||j==='로')o=('036'.indexOf(d)>=0)?'으로':'로';else if(j==='은'||j==='는')o=b?'은':'는';else if(j==='을'||j==='를')o=b?'을':'를';else if(j==='과'||j==='와')o=b?'과':'와';else o=b?'이':'가';
+  return d+tg+sp+o;});}
+(function(){var h0=H,t0=T;H=function(id,s){h0(id,josa(s));};T=function(id,s){t0(id,josa(s));};})();
+function bar(p,col){var q=Math.max(0,Math.min(100,p));
+ return '<span class="bar" style="background:linear-gradient(90deg,'+(col||'var(--good)')+' '+q+'%,var(--code) '+q+'%)"></span>';}
+
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+
+/*CALC-BEGIN*/
+function fnv(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function mix32(x){x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;x=Math.imul(x,0x846ca68b);x^=x>>>16;return x>>>0;}
+/* 시드 두 개를 섞는다: 같은 (a,b) 면 언제나 같은 시드 */
+function mx(a,b){return mix32((Math.imul(a>>>0,0x9E3779B1)^Math.imul((b+1)>>>0,0x85EBCA6B))>>>0);}
+/* 고정 시드 난수(mulberry32): 0 이상 1 미만 */
+function mb(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function unif(n,seed){var g=mb(mx(seed,0)),o=[],i;for(i=0;i<n;i++)o.push(g());return o;}
+function norms(n,seed){var u1=unif(n,seed),u2=unif(n,seed+7919),o=[],i;for(i=0;i<n;i++)o.push(Math.sqrt(-2*Math.log(Math.max(u1[i],1e-12)))*Math.cos(2*Math.PI*u2[i]));return o;}
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function meanOf(a){return sum(a)/a.length;}
+function sdOf(a,dd){var m=meanOf(a),s=0,i;for(i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/(a.length-dd));}
+
+/* ═══ 분포 함수(직접 계산) ═══ */
+var LG=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+function lgamma(x){if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);x-=1;var a=0.99999999999980993,t=x+7.5,i;for(i=0;i<8;i++)a+=LG[i]/(x+i+1);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+function gser(a,x){var ap=a,s=1/a,del=s,n;for(n=0;n<500;n++){ap+=1;del*=x/ap;s+=del;if(Math.abs(del)<Math.abs(s)*1e-15)break;}return s*Math.exp(-x+a*Math.log(x)-lgamma(a));}
+function gcf(a,x){var FP=1e-300,b=x+1-a,c=1/FP,d=1/b,h=d,i;for(i=1;i<=500;i++){var an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<FP)d=FP;c=b+an/c;if(Math.abs(c)<FP)c=FP;d=1/d;var del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break;}return Math.exp(-x+a*Math.log(x)-lgamma(a))*h;}
+function gq(a,x){if(x<=0)return 1;return x<a+1?1-gser(a,x):gcf(a,x);}
+function betacf(a,b,x){var FP=1e-300,qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap,m;if(Math.abs(d)<FP)d=FP;d=1/d;var h=d;
+ for(m=1;m<=500;m++){var m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+  aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;var del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break;}return h;}
+function betai(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+ return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+function erfc(u){if(u===0)return 1;var q=gq(0.5,u*u);return u>0?q:2-q;}
+function phi(x){return 0.5*erfc(-x/Math.SQRT2);}
+function phiPdf(x){return Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);}
+function phiInv(p){var lo=-12,hi=12,i;for(i=0;i<90;i++){var m=(lo+hi)/2;if(phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function tsf2(t,df){return betai(df/2,0.5,df/(df+t*t));}
+function tcdf(x,df){var h=tsf2(Math.abs(x),df)/2;return x>=0?1-h:h;}
+function tpdf(x,df){return Math.exp(lgamma((df+1)/2)-lgamma(df/2)-0.5*Math.log(df*Math.PI)-((df+1)/2)*Math.log(1+x*x/df));}
+function tcrit2(a,df){var lo=0,hi=200,i;for(i=0;i<90;i++){var m=(lo+hi)/2;if(tsf2(m,df)>a)lo=m;else hi=m;}return (lo+hi)/2;}
+function chi2cdf(x,k){return x<=0?0:1-gq(k/2,x/2);}
+function chi2pdf(x,k){if(x<0)return 0;if(x===0)return k===2?0.5:(k<2?Infinity:0);return Math.exp((k/2-1)*Math.log(x)-x/2-(k/2)*Math.LN2-lgamma(k/2));}
+function fpdf(x,a,b){if(x<=0)return 0;return Math.exp(lgamma((a+b)/2)-lgamma(a/2)-lgamma(b/2)+(a/2)*Math.log(a/b)+(a/2-1)*Math.log(x)-((a+b)/2)*Math.log(1+a*x/b));}
+function fcdf(x,a,b){return x<=0?0:betai(a/2,b/2,a*x/(a*x+b));}
+function lchoose(n,k){return lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1);}
+function binPmf(n,p,k){if(k<0||k>n)return 0;if(p<=0)return k===0?1:0;if(p>=1)return k===n?1:0;return Math.exp(lchoose(n,k)+k*Math.log(p)+(n-k)*Math.log(1-p));}
+function poisPmf(lam,k){if(k<0)return 0;return Math.exp(k*Math.log(lam)-lam-lgamma(k+1));}
+function simpson(f,a,b,n){if(n%2)n++;var h=(b-a)/n,s=f(a)+f(b),i;for(i=1;i<n;i++)s+=f(a+i*h)*((i%2)?4:2);return s*h/3;}
+
+/* ═══ §2 두 주사위 · 단위를 바꾼 비율 ═══ */
+var DA=[
+ ['첫째 눈이 4',function(a,b){return a===4;}],
+ ['첫째 눈이 홀수',function(a,b){return a%2===1;}],
+ ['첫째 눈이 5 이상',function(a,b){return a>=5;}],
+ ['두 눈이 같다',function(a,b){return a===b;}]];
+function diceLab(ai,s){
+ var f=DA[ai][1],nA=0,nB=0,nAB=0,a,b,cell=[],cnt=[],i;
+ for(i=0;i<13;i++)cnt.push(0);
+ for(a=1;a<=6;a++){cell.push([]);for(b=1;b<=6;b++){var inA=f(a,b),inB=(a+b===s);if(inA)nA++;if(inB)nB++;if(inA&&inB)nAB++;cnt[a+b]++;cell[a-1].push({sum:a+b,A:inA,B:inB});}}
+ var tot=0,mn=36,mx2=0;for(i=2;i<=12;i++){tot+=cnt[i];if(cnt[i]<mn)mn=cnt[i];if(cnt[i]>mx2)mx2=cnt[i];}
+ return {nA:nA,nB:nB,nAB:nAB,nOr:nA+nB-nAB,cell:cell,cnt:cnt,tot:tot,mn:mn,mx:mx2,indep:(nAB*36===nA*nB)};
+}
+function ratioLab(t1,t2,w1,w2){
+ var F=function(c){return c*9/5+32;},K=function(c){return c+273.15;};
+ return {c:t2/t1,f:F(t2)/F(t1),k:K(t2)/K(t1),kg:w2/w1,lb:(w2*2.20462)/(w1*2.20462)};
+}
+
+/* ═══ §3 점포 48곳과 표본추출 네 방법 ═══ */
+var REG=[-14,-9,-5,-1,3,7,11,15],TIE=[-16,-5,5,16],SN=12,SK=4;
+var POP=(function(){var z=norms(48,5201),P=[],r,j;for(r=0;r<8;r++)for(j=0;j<6;j++){var t=(r+j)%4,i=r*6+j;P.push({i:i,r:r,t:t,y:Math.round((50+REG[r]+TIE[t]+2.5*z[i])*10)/10});}return P;})();
+var IDX48=(function(){var a=[],i;for(i=0;i<48;i++)a.push(i);return a;})();
+function shuf(a,g){a=a.slice();var i;for(i=a.length-1;i>0;i--){var j=Math.floor(g()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
+function pickK(a,m,g){return shuf(a,g).slice(0,m);}
+function smpSRS(g){return pickK(IDX48,SN,g);}
+function smpSys(g,sh){var ord=sh?shuf(IDX48,g):IDX48,s=Math.floor(g()*SK),o=[],i;for(i=0;i<SN;i++)o.push(ord[s+SK*i]);return o;}
+function smpClu(g,c){var rg=pickK([0,1,2,3,4,5,6,7],c,g),m=SN/c,o=[];rg.forEach(function(r){pickK([0,1,2,3,4,5],m,g).forEach(function(j){o.push(r*6+j);});});return o;}
+function smpStr(g){var o=[],t;for(t=0;t<4;t++){var mem=[];POP.forEach(function(p){if(p.t===t)mem.push(p.i);});o=o.concat(pickK(mem,3,g));}return o;}
+var MN=['단순랜덤추출','계통추출','집락추출','층화추출'];
+function drawOne(m,rep,c,sh){var g=mb(mx(5300+m,rep));return m===0?smpSRS(g):m===1?smpSys(g,sh):m===2?smpClu(g,c):smpStr(g);}
+function popY(){return POP.map(function(p){return p.y;});}
+function mOf(idx){var s=0,i;for(i=0;i<idx.length;i++)s+=POP[idx[i]].y;return s/idx.length;}
+function samplingLab(R,c,sh){
+ var out=[],m,rep;
+ for(m=0;m<4;m++){var ms=[];for(rep=0;rep<R;rep++)ms.push(mOf(drawOne(m,rep,c,sh)));out.push({means:ms,mean:meanOf(ms),sd:sdOf(ms,1)});}
+ return out;
+}
+function popStats(){var y=popY(),mu=meanOf(y),v=0,i;for(i=0;i<48;i++)v+=(y[i]-mu)*(y[i]-mu);return {mu:mu,sig2:v/48,sig:Math.sqrt(v/48)};}
+function theorySD(c,sh){
+ var ps=popStats(),N=48,n=SN,y=popY(),i,t,r;
+ var srs=Math.sqrt(ps.sig2*(N-n)/((N-1)*n));
+ /* 계통: 지역 순서면 시작 4가지의 표본평균을 그대로 세어 표준편차를 낸다 */
+ var sys;
+ if(sh)sys=srs;else{var m4=[],s;for(s=0;s<SK;s++){var q=0;for(i=0;i<SN;i++)q+=y[s+SK*i];m4.push(q/SN);}var vv=0;m4.forEach(function(x){vv+=(x-ps.mu)*(x-ps.mu);});sys=Math.sqrt(vv/SK);}
+ /* 층화(비례 3곳씩) */
+ var vs=0;for(t=0;t<4;t++){var arr=[];POP.forEach(function(p){if(p.t===t)arr.push(p.y);});var Sh2=Math.pow(sdOf(arr,1),2);vs+=Math.pow(12/48,2)*(1-3/12)*Sh2/3;}
+ /* 집락(두 단계): c 개 지역 뽑고 지역마다 n/c 곳 */
+ var rm=[],s2=0;for(r=0;r<8;r++){var ar=[];POP.forEach(function(p){if(p.r===r)ar.push(p.y);});rm.push(meanOf(ar));s2+=Math.pow(sdOf(ar,1),2);}
+ s2/=8;var S1=Math.pow(sdOf(rm,1),2),f1=c/8,m=SN/c,f2=m/6;
+ var vc=(1-f1)*S1/c+(1-f2)*s2/(c*m);
+ return [srs,sys,Math.sqrt(vc),Math.sqrt(vs)];
+}
+
+/* ═══ §4 오류와 검정력 ═══ */
+var MU0=50,SIG=10;
+function powLab(n,D,c){var se=SIG/Math.sqrt(n);return {se:se,alpha:phi(-(c-MU0)/se),beta:phi((c-MU0-D)/se),power:phi(-(c-MU0-D)/se)};}
+function cAt(a,n){return MU0-SIG/Math.sqrt(n)*phiInv(a);}
+var ZP=null;
+function zPow(){if(!ZP)ZP=norms(1000*100,6101);return ZP;}
+function powSim(n,D,c){var Z=zPow(),h0=0,h1=0,i,j;
+ for(i=0;i<1000;i++){var s=0;for(j=0;j<n;j++)s+=Z[i*100+j];var zb=s/n;if(MU0+SIG*zb>c)h0++;if(MU0+D+SIG*zb>c)h1++;}
+ return {a:h0/1000,p:h1/1000};}
+
+/* ═══ §5 신뢰구간 ═══ */
+var CMU=170,CSG=8,ZC=null;
+function zCI(){if(!ZC)ZC=norms(1000*100,7201);return ZC;}
+function ciLab(n,L){
+ var Z=zCI(),zs=phiInv(1-(1-L)/2),ts=tcrit2(1-L,n-1),i,j,res=[];
+ var cov=[0,0,0],hw=[0,0,0];
+ for(i=0;i<1000;i++){
+  var xs=[];for(j=0;j<n;j++)xs.push(Z[i*100+j]);
+  var xb=CMU+CSG*meanOf(xs),s=CSG*sdOf(xs,1),h=[zs*CSG/Math.sqrt(n),ts*s/Math.sqrt(n),zs*s/Math.sqrt(n)],k;
+  for(k=0;k<3;k++){if(Math.abs(xb-CMU)<=h[k])cov[k]++;hw[k]+=h[k];}
+  if(i<40)res.push({xb:xb,s:s,h:h});
+ }
+ return {zs:zs,ts:ts,cov:cov,hw:hw.map(function(x){return x/1000;}),draw:res,theoryC:1-tsf2(zs,n-1)};
+}
+function varLab(n){var Z=zCI(),i,j,a0=0,a1=0;
+ for(i=0;i<1000;i++){var xs=[];for(j=0;j<n;j++)xs.push(Z[i*100+j]);var m=meanOf(xs),ss=0;for(j=0;j<n;j++)ss+=(xs[j]-m)*(xs[j]-m);ss*=CSG*CSG;a0+=ss/n;a1+=ss/(n-1);}
+ return {v0:a0/1000,v1:a1/1000};}
+
+/* ═══ §6 분포 갤러리 ═══ */
+var DIST={
+ bern:{nm:'베르누이분포',kind:'d',par:[{k:'p',lab:'성공확률 p',min:.05,max:.95,step:.05,def:.3}],
+  pmf:function(x,P){return x===1?P.p:(x===0?1-P.p:0);},cdf:function(x,P){return x<0?0:(x<1?1-P.p:1);},lo:function(P){return 0;},hi:function(P){return 1;},
+  mean:function(P){return P.p;},vr:function(P){return P.p*(1-P.p);},use:'결과가 성공·실패 둘뿐인 한 번의 시행(동전 한 번, 불량 여부 한 개)'},
+ binom:{nm:'이항분포',kind:'d',par:[{k:'n',lab:'시행 횟수 n',min:1,max:50,step:1,def:12},{k:'p',lab:'성공확률 p',min:.05,max:.95,step:.05,def:.3}],
+  pmf:function(x,P){return binPmf(P.n,P.p,x);},cdf:function(x,P){var s=0,k;for(k=0;k<=Math.min(x,P.n);k++)s+=binPmf(P.n,P.p,k);return x<0?0:s;},lo:function(P){return 0;},hi:function(P){return P.n;},
+  mean:function(P){return P.n*P.p;},vr:function(P){return P.n*P.p*(1-P.p);},use:'같은 베르누이 시행을 n 번 했을 때의 성공 횟수'},
+ geom:{nm:'기하분포',kind:'d',par:[{k:'p',lab:'성공확률 p',min:.05,max:.95,step:.05,def:.3}],
+  pmf:function(x,P){return x<1?0:Math.pow(1-P.p,x-1)*P.p;},cdf:function(x,P){return x<1?0:1-Math.pow(1-P.p,Math.floor(x));},lo:function(P){return 1;},hi:function(P){return Math.min(400,Math.ceil(Math.log(1e-13)/Math.log(1-P.p))+1);},
+  mean:function(P){return 1/P.p;},vr:function(P){return (1-P.p)/(P.p*P.p);},use:'처음 성공할 때까지 시행한 횟수(첫 성공을 그 횟수에 포함해 세는 정의)'},
+ pois:{nm:'포아송분포',kind:'d',par:[{k:'lam',lab:'평균 발생 횟수 λ',min:.5,max:20,step:.5,def:7.5}],
+  pmf:function(x,P){return poisPmf(P.lam,x);},cdf:function(x,P){var s=0,k;for(k=0;k<=x;k++)s+=poisPmf(P.lam,k);return x<0?0:s;},lo:function(P){return 0;},hi:function(P){return Math.ceil(P.lam+12*Math.sqrt(P.lam)+25);},
+  mean:function(P){return P.lam;},vr:function(P){return P.lam;},use:'단위 시간·공간 안에서 드물게 일어나는 사건의 횟수'},
+ unif:{nm:'균일분포',kind:'c',par:[{k:'a',lab:'구간의 왼쪽 끝 a',min:0,max:10,step:1,def:2},{k:'w',lab:'구간의 길이 b−a',min:1,max:20,step:1,def:6}],
+  pdf:function(x,P){return (x>=P.a&&x<=P.a+P.w)?1/P.w:0;},cdf:function(x,P){return x<=P.a?0:(x>=P.a+P.w?1:(x-P.a)/P.w);},lo:function(P){return P.a;},hi:function(P){return P.a+P.w;},
+  mean:function(P){return P.a+P.w/2;},vr:function(P){return P.w*P.w/12;},use:'구간 안 어디든 같은 가능성(난수 하나의 기본 모양)'},
+ norm:{nm:'정규분포',kind:'c',par:[{k:'mu',lab:'평균 μ',min:-5,max:5,step:1,def:0},{k:'sg',lab:'표준편차 σ',min:.5,max:4,step:.5,def:1.5}],
+  pdf:function(x,P){return phiPdf((x-P.mu)/P.sg)/P.sg;},cdf:function(x,P){return phi((x-P.mu)/P.sg);},lo:function(P){return P.mu-12*P.sg;},hi:function(P){return P.mu+12*P.sg;},
+  mean:function(P){return P.mu;},vr:function(P){return P.sg*P.sg;},use:'작은 영향이 많이 쌓인 값, 측정 오차(종 모양)'},
+ expo:{nm:'지수분포',kind:'c',par:[{k:'lam',lab:'발생률 λ',min:.25,max:3,step:.25,def:1}],
+  pdf:function(x,P){return x<0?0:P.lam*Math.exp(-P.lam*x);},cdf:function(x,P){return x<0?0:1-Math.exp(-P.lam*x);},lo:function(P){return 0;},hi:function(P){return 40/P.lam;},
+  mean:function(P){return 1/P.lam;},vr:function(P){return 1/(P.lam*P.lam);},use:'다음 사건이 일어날 때까지 기다리는 시간'},
+ tdist:{nm:'t분포',kind:'c',par:[{k:'df',lab:'자유도 k',min:5,max:60,step:1,def:10}],
+  pdf:function(x,P){return tpdf(x,P.df);},cdf:function(x,P){return tcdf(x,P.df);},lo:function(P){return -200;},hi:function(P){return 200;},
+  mean:function(P){return 0;},vr:function(P){return P.df/(P.df-2);},use:'모표준편차를 모르고 표본표준편차로 대신한 평균의 검정·구간추정'},
+ chi2:{nm:'카이제곱분포',kind:'c',par:[{k:'df',lab:'자유도 k',min:2,max:30,step:1,def:5}],
+  pdf:function(x,P){return chi2pdf(x,P.df);},cdf:function(x,P){return chi2cdf(x,P.df);},lo:function(P){return 0;},hi:function(P){return P.df+14*Math.sqrt(2*P.df)+40;},
+  mean:function(P){return P.df;},vr:function(P){return 2*P.df;},use:'표준정규 변수의 제곱합, 분할표·분산에 대한 검정'},
+ fdist:{nm:'F분포',kind:'c',par:[{k:'d1',lab:'분자 자유도 d1',min:3,max:30,step:1,def:5},{k:'d2',lab:'분모 자유도 d2',min:10,max:60,step:1,def:20}],
+  pdf:function(x,P){return fpdf(x,P.d1,P.d2);},cdf:function(x,P){return fcdf(x,P.d1,P.d2);},lo:function(P){return 0;},hi:function(P){return 150;},
+  mean:function(P){return P.d2/(P.d2-2);},vr:function(P){return 2*P.d2*P.d2*(P.d1+P.d2-2)/(P.d1*Math.pow(P.d2-2,2)*(P.d2-4));},use:'두 분산의 비율, 분산분석·회귀의 유의성 검정'}
+};
+var DKEYS=['bern','binom','geom','pois','unif','norm','expo','tdist','chi2','fdist'];
+function numMoments(key,P){
+ var D=DIST[key],i;
+ if(D.kind==='d'){var lo=D.lo(P),hi=D.hi(P),m=0,v=0,tot=0,x;for(x=lo;x<=hi;x++){var p=D.pmf(x,P);tot+=p;m+=x*p;}for(x=lo;x<=hi;x++){v+=(x-m)*(x-m)*D.pmf(x,P);}return {m:m,v:v,tot:tot};}
+ var a=D.lo(P),b=D.hi(P),N=6000,tot2=simpson(function(x){return D.pdf(x,P);},a,b,N),mm=simpson(function(x){return x*D.pdf(x,P);},a,b,N);
+ var vv=simpson(function(x){return (x-mm)*(x-mm)*D.pdf(x,P);},a,b,N);return {m:mm,v:vv,tot:tot2};
+}
+function quantile(key,P,q){var D=DIST[key],lo=D.lo(P),hi=D.hi(P),i;for(i=0;i<90;i++){var m=(lo+hi)/2;if(D.cdf(m,P)<q)lo=m;else hi=m;}return (lo+hi)/2;}
+var ZG=null;
+function zGal(){if(!ZG)ZG=norms(1000*100,8201);return ZG;}
+function simDerived(key,P){
+ var Z=zGal(),i,j,v=[];
+ for(i=0;i<1000;i++){
+  var r=i*100;
+  if(key==='chi2'){var s=0;for(j=0;j<P.df;j++)s+=Z[r+j]*Z[r+j];v.push(s);}
+  else if(key==='tdist'){var s2=0;for(j=1;j<=P.df;j++)s2+=Z[r+j]*Z[r+j];v.push(Z[r]/Math.sqrt(s2/P.df));}
+  else{var s3=0,s4=0;for(j=0;j<P.d1;j++)s3+=Z[r+j]*Z[r+j];for(j=P.d1;j<P.d1+P.d2;j++)s4+=Z[r+j]*Z[r+j];v.push((s3/P.d1)/(s4/P.d2));}
+ }
+ return {m:meanOf(v),v:Math.pow(sdOf(v,1),2)};
+}
+function multi(n,p1,p2){
+ var p3=1-p1-p2,out=[],a,b,tot=0,e1=0,e2=0,e3=0;
+ for(a=0;a<=n;a++)for(b=0;a+b<=n;b++){var c=n-a-b,pr=Math.exp(lgamma(n+1)-lgamma(a+1)-lgamma(b+1)-lgamma(c+1)+(a?a*Math.log(p1):0)+(b?b*Math.log(p2):0)+(c?c*Math.log(p3):0));out.push({x:[a,b,c],p:pr});tot+=pr;e1+=a*pr;e2+=b*pr;e3+=c*pr;}
+ out.sort(function(u,v){return v.p-u.p||(u.x[0]-v.x[0])||(u.x[1]-v.x[1]);});
+ return {rows:out,tot:tot,e:[e1,e2,e3],p3:p3};
+}
+
+/* ═══ §7 순위 검정 ═══ */
+function ranksOf(v){var idx=v.map(function(x,i){return i;}).sort(function(a,b){return v[a]-v[b];}),r=new Array(v.length),i=0;
+ while(i<idx.length){var j=i;while(j+1<idx.length&&v[idx[j+1]]===v[idx[i]])j++;var avg=(i+j)/2+1,k;for(k=i;k<=j;k++)r[idx[k]]=avg;i=j+1;}return r;}
+function subsetCounts(N,k){ /* 1..N 에서 k 개를 골랐을 때 합의 분포 */
+ var dp=[],i,j,s;for(i=0;i<=k;i++){dp.push({});}dp[0][0]=1;
+ for(var r=1;r<=N;r++){for(j=Math.min(k,r);j>=1;j--){var prev=dp[j-1],cur=dp[j],key;for(key in prev){var ns=+key+r;cur[ns]=(cur[ns]||0)+prev[key];}}}
+ return dp[k];}
+function twoSidedFromCounts(cnt,w){var tot=0,le=0,ge=0,key;for(key in cnt){tot+=cnt[key];if(+key<=w)le+=cnt[key];if(+key>=w)ge+=cnt[key];}return Math.min(1,2*Math.min(le,ge)/tot);}
+var GA=[51,52,54,55,57,58,60,61],GB0=[63,64,66,67,69,70,72];
+function twoGroups(v){
+ var B=GB0.concat([v]),A=GA,all=A.concat(B),rk=ranksOf(all),W=0,i;
+ for(i=8;i<16;i++)W+=rk[i];
+ var U=W-8*9/2,cnt=subsetCounts(16,8),pr=twoSidedFromCounts(cnt,W);
+ var mA=meanOf(A),mB=meanOf(B),sA=sdOf(A,1),sB=sdOf(B,1),sp=Math.sqrt((7*sA*sA+7*sB*sB)/14),se=sp*Math.sqrt(1/8+1/8),t=(mB-mA)/se;
+ return {W:W,U:U,pRank:pr,t:t,pT:tsf2(Math.abs(t),14),mA:mA,mB:mB,sB:sB,sp:sp};
+}
+var D0=[3,5,6,8,9,11,13];
+function pairs(d8){
+ var d=D0.concat([d8]),n=8,pos=0,i;for(i=0;i<n;i++)if(d[i]>0)pos++;
+ var kk=Math.min(pos,n-pos),ps=0,j;for(j=0;j<=kk;j++)ps+=Math.exp(lchoose(n,j)-n*Math.LN2);var pSign=Math.min(1,2*ps);
+ var rk=ranksOf(d.map(Math.abs)),Wp=0;for(i=0;i<n;i++)if(d[i]>0)Wp+=rk[i];
+ /* 부호순위합: 1..8 의 부분집합 합 전체(2^8) */
+ var all={},m;for(m=0;m<256;m++){var s=0,b;for(b=0;b<8;b++)if(m&(1<<b))s+=b+1;all[s]=(all[s]||0)+1;}
+ var pW=twoSidedFromCounts(all,Wp),md=meanOf(d),sd=sdOf(d,1),t=md/(sd/Math.sqrt(n));
+ return {pos:pos,n:n,pSign:pSign,Wp:Wp,pW:pW,t:t,pT:tsf2(Math.abs(t),n-1),md:md};
+}
+function spear(k){
+ var x=[],y=[],i;for(i=1;i<=10;i++){x.push(i);y.push(Math.pow(i,k));}
+ function pear(a,b){var ma=meanOf(a),mb2=meanOf(b),sab=0,saa=0,sbb=0,j;for(j=0;j<a.length;j++){sab+=(a[j]-ma)*(b[j]-mb2);saa+=(a[j]-ma)*(a[j]-ma);sbb+=(b[j]-mb2)*(b[j]-mb2);}return sab/Math.sqrt(saa*sbb);}
+ return {r:pear(x,y),rho:pear(ranksOf(x),ranksOf(y)),x:x,y:y};
+}
+/*CALC-END*/
+
+
+/* ═══ 보기 사전 — 이름 → 그 이름이 실제로 뜻하는 것 ═══ */
+var DM={
+ '명목척도':'대상이 어느 집단에 속하는지를 가를 때 쓰는 척도입니다. 성별·출생지가 그 예이고, 순서나 크기에 뜻이 없습니다.',
+ '순서척도':'대상의 특성이 가지는 서열관계를 재는 척도입니다. 선택사항이 일정한 순서로 되어 있고, 선호도를 「아주 좋아한다」부터 「아주 싫어한다」까지로 묻는 자료가 그 예입니다.',
+ '구간척도':'속성의 양을 숫자로 재지만 절대적인 원점이 없어 두 관측값의 비율이 별 의미가 없는 척도입니다. 온도가 그 예이며, 상관분석 절에서는 등간척도라고도 적습니다.',
+ '비율척도':'절대적 기준인 0 이 있고 모든 사칙연산이 가능하며 가장 많은 정보를 가진 척도입니다. 무게·나이·연간소득·제품가격이 그 예입니다.',
+ '질적 자료':'명목척도와 순서척도로 측정된 자료입니다.',
+ '양적 자료':'구간척도와 비율척도로 측정된 자료입니다.',
+ '표본공간':'통계적 실험을 할 때 나타날 수 있는 모든 결과들의 집합입니다.',
+ '사건':'표본공간의 부분집합입니다.',
+ '근원사건':'사건 가운데 원소가 오직 한 개인 사건입니다.',
+ '독립사건':'P(A∩B)=P(A)P(B) 를 만족해, 한 사건이 일어났는지가 다른 사건의 확률을 바꾸지 않는 두 사건입니다.',
+ '배반사건':'교집합이 공집합인 사건들로, 동시에 일어날 수 없습니다.',
+ '모든 사건의 확률은 0 이상 1 이하':'확률의 세 조건 가운데 첫째입니다. 어떤 사건의 확률도 0 보다 작거나 1 보다 클 수 없습니다.',
+ '전체 표본공간의 확률은 1':'확률의 세 조건 가운데 둘째입니다. 나타날 수 있는 모든 결과를 합친 사건은 반드시 일어납니다.',
+ '배반인 사건들의 합집합의 확률은 각 확률의 합':'확률의 세 조건 가운데 셋째입니다. 서로 배반인 사건들에만 쓸 수 있습니다.',
+ '총조사':'대상 집단 전체를 빠짐없이 조사하는 방법입니다.',
+ '표본조사':'대상 집단의 일부를 추출해 관측·조사하는 방법입니다. 분석 결과를 읽을 때는 모집단의 정의, 표본의 크기, 조사방법, 조사기간, 표본추출 방법을 확인합니다.',
+ '실험':'특정 목적 아래에서 실험 대상에게 처리를 가한 뒤 그 결과를 관측해 자료를 모으는 방법입니다.',
+ '단순랜덤추출법':'원소마다 일련번호를 붙이고 번호를 임의로 골라 그 원소를 표본으로 삼는 방법입니다.',
+ '계통추출법':'일련번호를 순서대로 늘어놓고 K 개씩 구간으로 나눈 뒤, 첫 구간에서 하나를 임의로 고르고 K 개씩 띄어서 뽑는 방법입니다.',
+ '집락추출법':'모집단이 몇 개의 집락이 결합된 형태일 때, 일부 집락을 랜덤으로 고르고 고른 집락에서 표본을 임의로 뽑는 방법입니다.',
+ '층화추출법':'이질적인 원소로 된 모집단을 서로 비슷한 것끼리 몇 개의 층으로 나눈 뒤, 각 층에서 표본을 랜덤으로 뽑는 방법입니다.',
+ '제1종 오류':'귀무가설이 옳은데도 귀무가설을 기각하는 오류이고, 그 확률의 크기가 α 입니다.',
+ '제2종 오류':'귀무가설이 옳지 않은데도 귀무가설을 채택하는 오류이고, 그 확률의 크기가 β 입니다.',
+ '기각역':'귀무가설을 기각하는 통계량의 영역입니다.',
+ '유의수준':'p-값과 견주는, 미리 정해 둔 기준값입니다. 보통 0.01·0.05·0.1 가운데 하나를 씁니다.',
+ 'p-값':'귀무가설이 사실일 때, 관측된 검정통계량보다 더 대립가설을 지지하는 값이 나올 확률입니다.',
+ '귀무가설':'대립가설과 반대되는 증거를 찾기 위해 정해 두는 가설입니다.',
+ '대립가설':'확실하게 증명하고 싶은 가설, 뚜렷한 증거가 있어야 채택할 수 있는 가설, 또는 그 결과가 값비싼 가설입니다.',
+ '검정력':'대립가설이 옳을 때 귀무가설을 올바르게 기각할 확률 1−β 입니다(이 편의 보강 — 시험 안내는 이 이름을 적지 않습니다).',
+ '기각한다':'p-값이 유의수준보다 작으면 귀무가설이 나올 가능성이 적다고 보고 귀무가설을 기각합니다.',
+ '채택한다':'p-값이 유의수준보다 작은 경우의 결정이 아닙니다.',
+ '제1종 오류의 크기':'α 입니다. 가설검정에서는 이 크기를 0.1·0.05·0.01 같은 값으로 고정합니다.',
+ '제2종 오류의 크기':'β 입니다. 제1종 오류의 크기를 고정한 뒤 이 값이 최소가 되도록 기각역을 정합니다.',
+ '점추정':'모수가 특정한 값일 것이라고 하나의 값을 택해 추정하는 것입니다.',
+ '구간추정':'일정한 신뢰수준으로 모수가 특정한 구간에 있을 것이라고 선언하는 것이고, 구해진 구간을 신뢰구간이라 합니다.',
+ '표본평균':'모평균을 추정하는 대표적인 추정량입니다.',
+ '표본분산':'모분산을 추정하는 대표적인 추정량이며, 편차 제곱합을 n−1 로 나눕니다.',
+ '표본을 무한히 뽑아 구간을 만들면 그중 95% 가 모수를 포함':'신뢰수준 95% 의 뜻입니다. 같은 방법으로 같은 크기의 확률표본을 무한히 뽑아 구간을 만들 때의 비율입니다.',
+ '계산된 구간 하나가 모수를 포함할 확률이 0.95':'신뢰수준 95% 의 뜻이 아닙니다. 이미 계산된 구간 하나는 특정한 숫자이고 모수도 특정한 값이라 확률로 해석하기 어렵습니다.',
+ 't분포':'모분산을 몰라 표본분산으로 바꾼 모평균 구간에 쓰는 분포이고, 자유도는 n−1 입니다.',
+ '정규분포':'모분산을 알 때 모평균 구간에 쓰는 분포입니다. 평균과 표준편차로 모양이 정해지는 종 모양 분포입니다.',
+ '90%':'신뢰수준 가운데 가장 낮은 값입니다.','95%':'가장 흔히 쓰는 신뢰수준입니다.','99%':'신뢰수준 가운데 가장 높은 값입니다.',
+ 'n':'표본 크기로 나누는 것입니다.',
+ 'n−1':'표본분산의 분모입니다. 이렇게 나눠야 평균적으로 모분산과 같아집니다.',
+ '이산형 확률변수':'확률이 0 보다 큰 값을 갖는 점들의 확률의 합으로 표현되며, 각 점의 확률을 확률질량함수로 나타냅니다.',
+ '연속형 확률변수':'사건의 확률이 확률밀도함수의 면적으로 표현되므로 한 점의 확률은 0 이고, 확률은 구간에서 정해집니다.',
+ '베르누이분포':'결과가 성공·실패 둘뿐인 시행 한 번의 분포입니다.',
+ '이항분포':'같은 베르누이 시행을 n 번 했을 때 성공 횟수의 분포입니다.',
+ '기하분포':'처음 성공할 때까지 시행한 횟수의 분포입니다(이 편의 설명).',
+ '다항분포':'결과가 셋 이상의 범주 가운데 하나인 시행을 n 번 했을 때 범주별 횟수의 분포입니다.',
+ '포아송분포':'단위 시간·공간 안에서 드물게 일어나는 사건의 횟수의 분포입니다.',
+ '균일분포':'구간 안 어디든 같은 가능성인 연속형 분포입니다.',
+ '지수분포':'다음 사건이 일어날 때까지 기다리는 시간의 연속형 분포입니다.',
+ '카이제곱분포':'표준정규 변수를 제곱해 더한 값의 분포이고, 정규분포로부터 유도됩니다.',
+ 'F분포':'두 카이제곱 변수를 각각의 자유도로 나눈 값의 비율의 분포이고, 정규분포로부터 유도됩니다.',
+ '분산':'확률변수의 흩어진 정도를 나타내며 E(X−μ)² 으로 정의됩니다.',
+ '표준편차':'분산의 양의 제곱근입니다.',
+ '기댓값':'이산형은 Σx f(x), 연속형은 ∫x f(x)dx 로 정의되는 평균적인 값입니다.',
+ '모수적 방법':'검정하려는 모집단의 분포에 대한 가정을 하고, 그 가정 아래에서 검정통계량과 그 분포를 유도해 검정하는 방법입니다.',
+ '비모수적 방법':'모집단의 분포에 제약을 가하지 않고, 관측값의 순위나 두 관측값 차이의 부호 같은 것을 쓰는 방법입니다. 자료가 특정 분포를 따른다고 가정할 수 없을 때 씁니다.',
+ '부호검정':'쌍으로 관측된 표본에서 두 값 차이의 부호를 세어 하는 비모수 검정입니다.',
+ '스피어만 순위상관계수':'서열척도인 두 변수의 상관관계를 재는 상관계수입니다. 값 대신 순위로 상관을 계산합니다.',
+ '피어슨 상관계수':'등간척도 이상으로 측정된 두 변수의 선형관계를 단위에 영향받지 않고 −1 과 1 사이 값으로 재는 상관계수입니다.',
+ '분포의 형태가 같은지':'비모수 검정의 가설은 「분포의 형태가 동일하다」 또는 「동일하지 않다」로 세웁니다.',
+ '모평균이 같은지':'모수적 검정의 가설입니다.',
+ '순위나 부호':'비모수 검정이 쓰는 정보입니다. 관측값의 절대적인 크기에는 의존하지 않습니다.',
+ '관측값의 절대적인 크기':'모수적 검정이 표본평균·표본분산으로 쓰는 정보입니다.',
+ '단순회귀':'설명변수가 1 개이고 반응변수와의 관계가 직선인 회귀입니다.',
+ '다중회귀':'설명변수가 k 개이고 반응변수와의 관계가 선형(1차 함수)인 회귀입니다.',
+ '다항회귀':'설명변수의 거듭제곱 항(예 2차)까지 넣어 곡선 관계를 맞추는 회귀입니다.',
+ '선형성':'독립변수가 변하면 종속변수도 일정한 크기로 변한다는 가정입니다.',
+ '독립성':'잔차와 독립변수의 값이 서로 관련되어 있지 않다는 가정입니다.',
+ '등분산성':'독립변수의 모든 값에 대해 오차들의 분산이 일정하다는 가정입니다.',
+ '비상관성':'관측치들의 잔차들끼리 상관이 없어야 한다는 가정입니다.',
+ '잔차항이 정규분포를 이룬다':'회귀분석의 모형 가정에서 정상성이라고 적은 내용입니다.',
+ '평균이 시간에 관계없이 일정하다':'시계열 예측 절에서 정상성의 조건 가운데 하나로 적은 내용입니다.',
+ '전진선택법':'절편만 있는 상수모형에서 출발해 중요한 설명변수부터 차례로 추가하는 방법입니다.',
+ '후진제거법':'후보 변수를 모두 넣은 모형에서 출발해 영향이 가장 적은 변수부터 하나씩 제거하는 방법입니다.',
+ '단계별방법':'전진선택법으로 변수를 추가하다가 기존 변수의 중요도가 약해지면 제거하는 식으로 추가·제거 여부를 함께 검토하는 방법입니다.',
+ '가장 작은 값':'AIC·BIC 로 모형을 비교할 때 최적으로 보는 쪽입니다.',
+ '가장 큰 값':'AIC·BIC 에서 최적으로 보는 쪽이 아닙니다.',
+ '공분산':'두 확률변수의 선형관계의 크기를 재지만 X 와 Y 의 단위에 영향을 받습니다.',
+ '다차원 척도법':'여러 대상 사이의 유사성을 거리의 형태로 시각화하는 방법입니다.',
+ '주성분 분석':'상관관계가 있는 변수들을 결합해 분산을 극대화하는 변수로 만들어 변수를 줄이는 방법이며, 희생되는 정보를 최소화합니다.',
+ '자기회귀모형':'현재 값을 과거 값들의 선형 결합으로 설명하는 시계열 모형입니다.',
+ '이동평균모형':'현재 값을 과거 오차(백색잡음)들의 선형 결합으로 설명하는 시계열 모형입니다.',
+ '분해 시계열':'시계열에 영향을 주는 일반적인 요인을 분리해 분석하는 방법입니다.',
+ '이익도표':'분류 모형으로 분류된 관측치가 등급별로 얼마나 포함되는지를 누적으로 연결해 나타낸 도표입니다.',
+ '향상도 곡선':'랜덤 모델과 견주어 해당 모델의 성과가 얼마나 향상되었는지를 등급별로 나타낸 그래프입니다.',
+ 'ROC 그래프':'분류 모형의 성능을 민감도와 특이도 관계로 나타내는 그래프입니다.',
+ '혼합분포군집':'데이터가 k 개의 모수적 모형(흔히 정규분포)의 가중합에서 나왔다고 보고, EM 알고리즘으로 모수와 가중치를 추정해 군집하는 모형 기반 군집입니다.',
+ 'K-평균 군집':'중심을 정하고 가장 가까운 중심으로 묶는 과정을 되풀이하는 군집입니다.',
+ 'SOM':'고차원 데이터를 이해하기 쉬운 저차원 뉴런 지도로 정렬하는 비지도 신경망(코호넨 맵)입니다. 입력 공간에서 가까운 것은 지도에서도 가깝게 놓입니다.',
+ '순차패턴':'고객의 시간에 따른 구매 정보를 이용해 구매 순서까지 고려해 연관규칙을 찾는 방법입니다.',
+ '일반 연관 분석':'같이 팔리는 물건처럼 아이템의 연관성만 봅니다. 순서는 고려하지 않습니다.',
+ '분류 기능':'결과를 「예/아니오」처럼 분리해, 새 현상을 기존에 정의된 집합에 배정합니다.',
+ '추정 기능':'수입·신용카드 잔고처럼 연속된 변수의 값을 입력 데이터로 추정합니다.',
+ '예측 기능':'미래의 양상을 예측하거나 미래의 값을 추정합니다.',
+ '군집 기능':'이질적인 모집단을 동질성을 지닌 그룹으로 세분화합니다.',
+ '사회연결망 분석':'구성원과 연결 관계로 이루어진 구조를 분석하는 4장 둘째 절의 방법입니다.',
+ '텍스트 마이닝':'문서 같은 비정형 텍스트에서 유용한 정보를 뽑는 4장 첫째 절의 방법입니다.'
+};
+function Q(t,names,ans,w){var a=names.indexOf(ans);if(a<0)throw new Error('정답 이름 없음: '+ans);return {t:t,o:names.map(function(n){if(!DM[n])throw new Error('사전에 없음: '+n);return [n,DM[n]];}),a:a,w:w};}
+
+var SC4=['명목척도','순서척도','구간척도','비율척도'];
+var SAMP=['단순랜덤추출법','계통추출법','집락추출법','층화추출법'];
+var POOL={
+ q1:[
+  Q('특정 서비스의 선호도를 「아주 좋아한다·좋아한다·그저 그렇다·싫어한다·아주 싫어한다」로 구분해 묻는 자료는 어느 척도입니까.',SC4,'순서척도','선택사항이 일정한 순서로 되어 있으므로 서열관계를 재는 순서척도입니다. 간격이나 비율은 따지지 않습니다.'),
+  Q('출생지를 서울특별시·부산광역시·경기도로 구분한 자료는 어느 척도입니까.',SC4,'명목척도','어느 집단에 속하는지만 가르므로 명목척도입니다.'),
+  Q('온도처럼 숫자로 재지만 절대적인 원점이 없어 두 관측값의 비율이 별 의미가 없는 척도는 무엇입니까.',SC4,'구간척도','절대적인 원점이 없는 숫자 척도가 구간척도이고, 같은 대상을 상관분석 절에서는 등간척도라고도 적습니다. 위 단위 실험에서 섭씨의 비율과 켈빈의 비율이 달라진 것이 이 말의 뜻입니다.'),
+  Q('무게·나이·연간소득처럼 절대적 기준인 0 이 있고 모든 사칙연산이 가능한 척도는 무엇입니까.',SC4,'비율척도','0 이 절대적이면 비율이 의미를 가지며, 위 실험에서 킬로그램의 비율과 파운드의 비율이 같았던 이유입니다.'),
+  Q('명목척도와 순서척도로 측정된 자료를 부르는 이름은 무엇입니까.',['질적 자료','양적 자료'],'질적 자료','안내의 정의입니다. 구간척도와 비율척도로 측정된 자료는 양적 자료입니다.'),
+  Q('통계적 실험에서 나타날 수 있는 모든 결과들의 집합을 부르는 이름은 무엇입니까.',['표본공간','사건','근원사건'],'표본공간','사건은 표본공간의 부분집합이고, 근원사건은 원소가 하나뿐인 사건입니다.'),
+  Q('P(A∩B)=P(A)P(B) 를 만족하는 두 사건의 관계는 무엇입니까.',['독립사건','배반사건','근원사건'],'독립사건','독립이면 P(B∣A)=P(B) 가 되어 A 가 일어났는지가 B 의 확률을 바꾸지 않습니다. 배반은 교집합이 공집합이라는 다른 관계입니다.'),
+  Q('「서로 배반인 사건들의 합집합의 확률은 각 사건 확률의 합이다」는 확률의 세 조건 가운데 어느 것입니까.',['모든 사건의 확률은 0 이상 1 이하','전체 표본공간의 확률은 1','배반인 사건들의 합집합의 확률은 각 확률의 합'],'배반인 사건들의 합집합의 확률은 각 확률의 합','세 조건은 모든 사건의 확률이 0 과 1 사이, 전체 표본공간의 확률이 1, 배반 사건들의 합집합 확률이 확률의 합입니다. 이 문장은 셋째입니다.')
+ ],
+ q2:[
+  Q('일련번호를 순서대로 늘어놓고 K 개씩 구간으로 나눈 뒤 첫 구간에서 하나를 임의로 고르고 K 개씩 띄어서 뽑는 방법은 무엇입니까.',SAMP,'계통추출법','첫 하나만 임의로 고르고 나머지는 일정한 간격으로 따라가는 것이 계통추출입니다.'),
+  Q('이질적인 모집단을 비슷한 것끼리 몇 개의 층으로 나눈 뒤 각 층에서 랜덤으로 뽑는 방법은 무엇입니까.',SAMP,'층화추출법','층으로 나누는 것이 사전 작업이며, 모든 층을 고루 대표하도록 뽑는 방법입니다.'),
+  Q('집락 일부를 랜덤으로 고른 뒤 고른 집락 안에서 표본을 임의로 뽑는 방법은 무엇입니까.',SAMP,'집락추출법','뽑는 단위가 원소가 아니라 집락이라는 점이 층화추출과 다릅니다. 층화추출은 모든 층에서 뽑고, 집락추출은 일부 집락에서만 뽑습니다.'),
+  Q('원소마다 일련번호를 붙이고 번호를 임의로 골라 그 원소를 표본으로 삼는 방법은 무엇입니까.',SAMP,'단순랜덤추출법','구간·층·집락 같은 구조 없이 번호만 임의로 고르는 가장 기본적인 방법입니다.'),
+  Q('대상 집단 전체를 빠짐없이 조사하는 방법은 무엇입니까.',['총조사','표본조사'],'총조사','표본조사는 일부를 추출해 관측하는 방법이어서 모집단의 정의·표본 크기·표본추출 방법을 밝혀야 결과를 해석할 수 있습니다.'),
+  Q('실험 대상에게 처리를 가한 뒤 그 결과를 관측해 자료를 모으는 방법은 무엇입니까.',['실험','표본조사'],'실험','표본조사는 있는 그대로의 일부를 관측하고, 실험은 처리를 가한 결과를 관측합니다.')
+ ],
+ q3:[
+  Q('귀무가설이 옳은데도 귀무가설을 기각하는 오류는 무엇입니까.',['제1종 오류','제2종 오류'],'제1종 오류','귀무가설이 사실인데 기각하는 오류가 제1종이고 그 확률이 α 입니다.'),
+  Q('귀무가설이 옳지 않은데도 귀무가설을 채택하는 오류는 무엇입니까.',['제1종 오류','제2종 오류'],'제2종 오류','귀무가설이 사실이 아닌데 기각하지 못한 오류가 제2종이고 그 확률이 β 입니다. 위 실험의 칠한 영역 β 가 이것입니다.'),
+  Q('가설검정에서 제1종 오류의 크기를 0.05 같은 값으로 고정한 뒤 최소가 되도록 기각역을 정하는 것은 무엇의 크기입니까.',['제1종 오류의 크기','제2종 오류의 크기'],'제2종 오류의 크기','두 오류는 상충관계라서, α 를 고정한 뒤 β 가 최소가 되게 기각역을 정합니다.'),
+  Q('p-값이 유의수준보다 작으면 귀무가설을 어떻게 합니까.',['기각한다','채택한다'],'기각한다','귀무가설이 사실이라면 이런 값이 나올 가능성이 적다고 판단해 기각합니다.'),
+  Q('귀무가설을 기각하는 통계량의 영역을 부르는 이름은 무엇입니까.',['기각역','유의수준','p-값'],'기각역','유의수준은 미리 정한 기준값이고 p-값은 관측값에서 구한 확률입니다. 영역을 가리키는 이름은 기각역입니다.'),
+  Q('귀무가설이 사실일 때 관측된 값보다 더 대립가설을 지지하는 값이 나올 확률은 무엇입니까.',['기각역','유의수준','p-값'],'p-값','p-값은 관측한 뒤에 구하고, 유의수준은 관측하기 전에 정합니다.'),
+  Q('확실하게 증명하고 싶은 가설이나 뚜렷한 증거가 있어야 채택할 수 있는 가설로 정하는 것은 무엇입니까.',['귀무가설','대립가설'],'대립가설','반대되는 증거를 찾기 위해 정하는 쪽이 귀무가설입니다.'),
+  Q('대립가설이 옳을 때 귀무가설을 올바르게 기각할 확률을 부르는 이름은 무엇입니까.',['검정력','유의수준','제1종 오류의 크기'],'검정력','1−β 입니다. 시험 안내는 이 이름을 적지 않으므로 이 편의 보강이며, 위 실험에서 표본수를 늘릴 때 오르던 값입니다.')
+ ],
+ q4:[
+  Q('모수가 특정한 값일 것이라고 하나의 값을 택해 추정하는 것은 무엇입니까.',['점추정','구간추정'],'점추정','하나의 값을 택하면 점추정이고, 신뢰수준과 함께 구간으로 말하면 구간추정입니다.'),
+  Q('일정한 신뢰수준으로 모수가 특정한 구간에 있을 것이라고 선언하는 것은 무엇입니까.',['점추정','구간추정'],'구간추정','점추정의 정확성을 보완하는 방법이며, 구해진 구간을 신뢰구간이라 합니다.'),
+  Q('모평균을 추정하는 대표적인 추정량은 무엇입니까.',['표본평균','표본분산'],'표본평균','표본분산은 모분산을 추정하는 대표적인 추정량입니다.'),
+  Q('신뢰수준 95% 의 뜻으로 옳은 것은 무엇입니까.',['표본을 무한히 뽑아 구간을 만들면 그중 95% 가 모수를 포함','계산된 구간 하나가 모수를 포함할 확률이 0.95'],'표본을 무한히 뽑아 구간을 만들면 그중 95% 가 모수를 포함','확률을 붙일 수 있는 것은 구간 하나가 아니라 구간을 만드는 방법입니다. 위 실험에서 1000벌의 포함 비율이 95% 근처로 모이는 것이 그 의미입니다.'),
+  Q('모분산을 몰라 표본분산으로 바꾼 모평균 신뢰구간에는 자유도 n−1 의 어떤 분포를 씁니까.',['t분포','정규분포'],'t분포','구간식에 t 아래 첨자 n−1 과 0.975 가 들어갑니다. 위 실험의 표에서 t 를 쓴 구간의 포함 비율이 신뢰수준 근처에 있었습니다.'),
+  Q('같은 표본 크기에서 신뢰수준이 90%·95%·99% 일 때 구간의 폭이 가장 넓은 것은 무엇입니까.',['90%','95%','99%'],'99%','구간식의 계수(z 또는 t 임계값)가 신뢰수준이 클수록 커지므로, 같은 n 에서 구간의 폭도 커집니다. 신뢰수준을 바꿔 가며 위 실험의 평균 반폭 표에서 확인할 수 있는 방향입니다.'),
+  Q('표본분산을 구할 때 편차 제곱합을 나누는 수는 무엇입니까.',['n','n−1'],'n−1','안내의 정의이며, 위 분모 실험에서 n−1 로 나눈 값의 평균이 모분산 64 에 맞았습니다.')
+ ],
+ q5:[
+  Q('확률이 확률질량함수로 표현되는 확률변수는 무엇입니까.',['이산형 확률변수','연속형 확률변수'],'이산형 확률변수','확률이 0 보다 큰 값을 갖는 점들의 확률로 표현됩니다. 연속형은 확률밀도함수의 면적으로 표현됩니다.'),
+  Q('한 점에서의 확률이 0 이고 확률이 구간에서 정해지는 확률변수는 무엇입니까.',['이산형 확률변수','연속형 확률변수'],'연속형 확률변수','확률이 밀도함수의 면적이므로 한 점의 면적은 0 입니다.'),
+  Q('다음 가운데 이산형 확률분포가 아닌 것은 무엇입니까.',['이항분포','포아송분포','기하분포','지수분포'],'지수분포','안내는 이산형을 베르누이·이항·기하·다항·포아송으로, 연속형을 균일·정규·지수로 적습니다.'),
+  Q('다음 가운데 연속형 확률분포가 아닌 것은 무엇입니까.',['균일분포','정규분포','다항분포','지수분포'],'다항분포','다항분포는 이산형입니다.'),
+  Q('다음 가운데 정규분포로부터 유도된 분포가 아닌 것은 무엇입니까.',['t분포','카이제곱분포','F분포','포아송분포'],'포아송분포','안내는 t·카이제곱·F 를 정규분포로부터 유도된 분포로 적습니다. 포아송분포는 이산형 분포입니다.'),
+  Q('결과가 성공·실패 둘뿐인 시행 한 번의 분포는 무엇입니까.',['베르누이분포','이항분포','다항분포'],'베르누이분포','같은 시행을 n 번 되풀이한 성공 횟수가 이항분포입니다.'),
+  Q('결과가 셋 이상의 범주 가운데 하나인 시행을 n 번 했을 때 범주별 횟수의 분포는 무엇입니까.',['이항분포','다항분포','포아송분포'],'다항분포','범주가 둘이면 이항분포가 됩니다. 위 다항분포 실험에서 세 범주의 기댓값 합이 n 이었습니다.'),
+  Q('다음 사건이 일어날 때까지 기다리는 시간을 나타내는 연속형 분포는 무엇입니까.',['균일분포','정규분포','지수분포'],'지수분포','균일분포는 구간 안 어디든 같은 가능성이고, 정규분포는 평균 둘레의 종 모양입니다.'),
+  Q('분산 Var(X)=E(X−μ)² 의 양의 제곱근은 무엇입니까.',['분산','표준편차','기댓값'],'표준편차','sd(X)=√Var(X) 입니다. 위 갤러리 표에서 표준편차 줄의 값은 분산 줄 값의 제곱근입니다.')
+ ],
+ q6:[
+  Q('모집단의 분포에 대한 가정을 하고 그 가정 아래에서 검정통계량의 분포를 유도해 검정하는 방법은 무엇입니까.',['모수적 방법','비모수적 방법'],'모수적 방법','t검정이 대표적입니다. 위 실험에서 t검정의 p-값은 정규분포를 가정한 값이었습니다.'),
+  Q('관측된 자료가 특정 분포를 따른다고 가정할 수 없는 경우에 쓰는 방법은 무엇입니까.',['모수적 방법','비모수적 방법'],'비모수적 방법','분포에 아무 제약을 가하지 않고 순위나 부호 같은 순서 정보를 씁니다.'),
+  Q('비모수 검정이 쓰는 정보는 무엇입니까.',['순위나 부호','관측값의 절대적인 크기'],'순위나 부호','관측값의 절대적인 크기에 의존하지 않는다는 점이 극단값에 둔감한 까닭입니다. 위 실험에서 v 를 올려도 순위합이 변하지 않았습니다.'),
+  Q('비모수 검정에서 가설은 무엇에 대해 세웁니까.',['분포의 형태가 같은지','모평균이 같은지'],'분포의 형태가 같은지','가정된 분포가 없으므로 모평균 같은 모수가 아니라 분포의 형태가 같은지를 가설로 세웁니다.'),
+  Q('쌍으로 관측된 표본에서 두 값 차이의 부호만 세어 하는 비모수 검정은 무엇입니까.',['부호검정','스피어만 순위상관계수'],'부호검정','차이의 크기는 버리고 + 인지 − 인지만 봅니다. 위 쌍 자료 실험에서 부호검정의 p-값이 마지막 쌍의 크기가 아니라 부호가 바뀌는 자리에서만 움직인 이유입니다.'),
+  Q('서열척도인 두 변수의 상관관계를 재는 상관계수는 무엇입니까.',['스피어만 순위상관계수','피어슨 상관계수'],'스피어만 순위상관계수','등간척도 이상으로 측정된 두 변수에는 피어슨 상관계수를 씁니다.'),
+  Q('런검정은 어느 쪽 방법의 대표적인 검정으로 적혀 있습니까.',['모수적 방법','비모수적 방법'],'비모수적 방법','안내는 부호검정·윌콕슨 순위합검정·윌콕슨 부호순위합검정·만-위트니 U검정·런검정·스피어만 순위상관계수를 비모수 검정의 대표로 적습니다.')
+ ],
+ q7:[
+  Q('설명변수가 1 개이고 반응변수와의 관계가 직선인 회귀는 무엇입니까.',['단순회귀','다중회귀','다항회귀'],'단순회귀','설명변수가 k 개이고 선형이면 다중회귀입니다.'),
+  Q('독립변수의 모든 값에 대해 오차들의 분산이 일정하다는 회귀분석의 가정은 무엇입니까.',['선형성','독립성','등분산성','비상관성'],'등분산성','선형성은 독립변수 변화에 종속변수가 일정하게 변한다는 것, 비상관성은 잔차끼리 상관이 없다는 것입니다.'),
+  Q('회귀분석의 모형 가정 절에서 정상성은 무엇을 요구합니까.',['잔차항이 정규분포를 이룬다','평균이 시간에 관계없이 일정하다'],'잔차항이 정규분포를 이룬다','같은 낱말이 시계열 예측 절에서는 다른 뜻으로 쓰입니다. 어느 절의 문장인지가 단서입니다.'),
+  Q('시계열 예측 절에서 정상성의 조건으로 적힌 것은 무엇입니까.',['잔차항이 정규분포를 이룬다','평균이 시간에 관계없이 일정하다'],'평균이 시간에 관계없이 일정하다','시계열 정상성은 평균이 일정하고 분산이 시점에 의존하지 않으며 공분산이 시차에만 의존하는 성질입니다.'),
+  Q('상수모형에서 출발해 중요한 설명변수부터 차례로 추가하는 변수 선택 방법은 무엇입니까.',['전진선택법','후진제거법','단계별방법'],'전진선택법','후진제거법은 후보를 모두 넣고 영향이 적은 것부터 제거하며, 단계별방법은 추가하다가 약해진 변수를 제거하는 것까지 합친 방법입니다.'),
+  Q('AIC 나 BIC 로 모형을 비교할 때 최적의 모형으로 고르는 쪽은 무엇입니까.',['가장 작은 값','가장 큰 값'],'가장 작은 값','안내는 가장 작은 값을 갖는 모형을 최적으로 선택한다고 적습니다.'),
+  Q('상관관계가 있는 변수들을 결합해 분산을 극대화하는 변수로 만들어 변수를 줄이는 방법은 무엇입니까.',['다차원 척도법','주성분 분석'],'주성분 분석','다차원 척도법은 대상 사이의 유사성을 거리의 형태로 시각화하는 방법입니다.'),
+  Q('현재 값을 과거 값들의 선형 결합으로 설명하는 시계열 모형은 무엇입니까.',['자기회귀모형','이동평균모형','분해 시계열'],'자기회귀모형','이동평균모형은 과거 오차의 선형 결합을, 분해 시계열은 영향 요인을 분리하는 분석을 말합니다.'),
+  Q('두 변수의 선형관계를 단위에 영향받지 않고 −1 과 1 사이 값으로 재는 것은 무엇입니까.',['공분산','피어슨 상관계수'],'피어슨 상관계수','공분산은 X 와 Y 의 단위에 영향을 받기 때문에, 이를 표준편차로 나눈 것이 피어슨 상관계수입니다.')
+ ],
+ q8:[
+  Q('분류 모형으로 분류된 관측치가 등급별로 얼마나 포함되는지를 누적으로 나타낸 도표는 무엇입니까.',['이익도표','향상도 곡선','ROC 그래프'],'이익도표','향상도 곡선은 랜덤 모델과 견준 향상을 등급별로 나타낸 그래프입니다.'),
+  Q('랜덤 모델과 견주어 모델의 성과가 얼마나 향상되었는지를 등급별로 나타낸 그래프는 무엇입니까.',['이익도표','향상도 곡선','ROC 그래프'],'향상도 곡선','상위 등급의 향상도가 크고 하위로 갈수록 줄어들면 예측력이 적절하고, 등급에 관계없이 같으면 예측력이 좋지 않다고 읽습니다.'),
+  Q('데이터가 k 개의 모수적 모형의 가중합에서 나왔다고 보고 EM 알고리즘으로 모수와 가중치를 추정하는 군집은 무엇입니까.',['혼합분포군집','K-평균 군집','SOM'],'혼합분포군집','K-평균과 절차가 비슷하지만 확률분포를 도입한 모형 기반 군집입니다.'),
+  Q('고차원 데이터를 저차원 뉴런 지도로 정렬하는 비지도 신경망은 무엇입니까.',['혼합분포군집','K-평균 군집','SOM'],'SOM','자기조직화지도, 또는 코호넨 맵이라고도 부릅니다.'),
+  Q('구매 순서까지 고려해 연관규칙을 찾는 방법은 무엇입니까.',['순차패턴','일반 연관 분석'],'순차패턴','고객의 시간에 따른 구매 정보를 활용합니다. 일반 연관 분석은 순서를 보지 않습니다.'),
+  Q('수입·신용카드 잔고처럼 연속된 변수의 값을 입력 데이터로 추정하는 데이터 마이닝 기능은 무엇입니까.',['분류 기능','추정 기능','예측 기능','군집 기능'],'추정 기능','분류는 결과를 예/아니오처럼 분리하고, 예측은 미래 값을 다룹니다.')
+ ]
+};
+
+
+/* ═══ 캔버스 도우미 ═══ */
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+ cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),bad:css('--bad'),card:css('--card'),code:css('--code'),paper:css('--paper')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function fa(col,a){ /* 색에 투명도: css 색 문자열을 canvas 에서 쓸 때 globalAlpha 로 처리 */ return col;}
+function lt(a,b){return a<b-1e-12?'작':(a>b+1e-12?'큰':'같');}
+
+/* ═══ 앞 장 링크 ═══ */
+var LK={
+ c4:['0004-binomial-lab','이항분포(실기 통계 4)'],
+ c5:['0005-chisq-lab','카이제곱 독립성 검정(실기 통계 5)'],
+ c6:['0006-proportion-lab','모비율 검정(실기 통계 6)'],
+ c7:['0007-ttest-lab','대응표본·독립표본 t검정(실기 통계 7)'],
+ c8:['0008-distribution-family','자유도와 분포의 계보(토대)'],
+ c9:['0009-bayes-lab','베이즈 정리와 확률 갱신(실기 통계 6)'],
+ c11:['0011-nonparam-lab','비모수 검정(실기 통계 8)'],
+ c15:['0015-bda02-data-containers','2장 「점수표는 어떤 그릇에 담기나」'],
+ c16:['0016-bda03-vectorize-views-functions','3장 「점수표를 한 줄로 계산하면」'],
+ c17:['0017-bda04-tables-merge-group','4장 「점수표에 출석표를 더하면」'],
+ c18:['0018-bda05-sql-reshape-scale','5장 「같은 보고서를 다른 길로」'],
+ c19:['0019-bda06-figures-read-by-eye','6장 「숫자표를 눈으로 읽는 그림으로」'],
+ c20:['0020-bda07-statistics-intro','7장 「표본으로 학년 전체를 말하려면」'],
+ c21:['0021-bda08-linear-regression','8장 「공부 시간으로 점수를 맞히려면」'],
+ c22:['0022-bda09-prep-leak-eval','9장 「점수를 맞히는 모델을 만들기 전에」'],
+ c23:['0023-bda10-classifiers','10장 분류 모델'],
+ c35:['0035-bda22-classifier-metrics','22장 「분류 모델 성능 측정」'],
+ c37:['0037-bda24-nonlinear-classifiers','24장 「비선형 분류 모델」'],
+ c38:['0038-bda25-classification-trees','25장 「분류 트리와 규칙 기반 모델」'],
+ c43:['0043-bda30-feature-selection','30장 「특징 선택」'],
+ c46:['0046-bda33-bigdata-value-datascience','33장 「빅데이터의 가치와 데이터 사이언스」'],
+ c49:['0049-bda36-analysis-planning','36장 「무엇을 분석할지 정하는 법」'],
+ c53:['0053-bda40-clustering','40장 「군집 분석」'],
+ c54:['0054-bda41-association-rules','41장 「연관 분석」'],
+ c55:['0055-bda42-time-series','42장 「시계열 분석」'],
+ c56:['0056-bda43-text-mining','43장 「텍스트 마이닝」'],
+ c57:['0057-bda44-social-network','44장 「사회 연결망 분석」'],
+ c58:['0058-bda45-multivariate','45장 「다변량 분석 심화」'],
+ c59:['0059-bda46-exam-prep-eda','46장 「실기 240분 ① 탐색부터 변수 준비까지」']
+};
+function lk(k){var c=LK[k];return '<a href="./'+c[0]+'.html">'+c[1]+'</a>';}
+function sec(n){return '<a href="#s'+n+'">이 편 §'+n+'</a>';}
+
+/* ═══ 범위 대조 — [장, 항목, 앞 장 열쇠, 덧붙임, 이 편 절, 일부만 처음] ═══ */
+var GN=['1장 데이터 다루기 기초와 데이터 마트','2장 통계 분석','3장 정형 데이터 마이닝','4장 비정형 데이터 마이닝'];
+var SCOPE=[
+ [GN[0],'제1절 기초 도구(이 트랙은 Python 으로 다룸) · 제2절 데이터 마트 · 제3절 결측값 처리와 이상값 검색'],
+ [GN[1],'제1절 통계학 개론 · 제2절 기초 통계 분석 · 제3절 다변량 분석 · 제4절 시계열 예측'],
+ [GN[2],'제1절 데이터 마이닝 개요 · 제2절 분류 분석 · 제3절 군집 분석 · 제4절 연관 분석'],
+ [GN[3],'제1절 텍스트 마이닝 · 제2절 사회연결망 분석']
+];
+var CV=[
+ [0,'데이터를 다루는 기초 도구와 자료 구조(Python 으로 다룸)','c15,c16','이 장의 도구 설명은 앞 장으로 이어 둡니다',1,0],
+ [0,'데이터 마트(요약 변수·파생 변수, 표 합치기·묶기·모양 바꾸기)','c17,c18','',1,0],
+ [0,'결측값 처리와 이상값 검색','c22,c59','',1,0],
+ [1,'통계 분석 개요(모집단과 표본, 총조사와 표본조사)','c20','모집단과 표본은 앞 장, 총조사와 표본조사의 구분은 이 편',2,1],
+ [1,'표본추출의 방법(단순랜덤·계통·집락·층화)','','',3,0],
+ [1,'자료의 종류(질적·양적 자료, 명목·순서·구간·비율 척도)','','',2,0],
+ [1,'확률(표본공간·사건·확률의 세 조건·조건부확률과 독립)','c9','조건부확률은 앞 장, 표본공간·배반·확률의 세 조건·독립의 정의는 이 편',2,1],
+ [1,'확률변수와 확률분포(이산형 다섯 가지, 연속형 여섯 가지)','c4,c8','베르누이·이항·포아송·정규·t·카이제곱은 앞 장, 기하·다항·균일·지수·F의 정의는 이 편',6,1],
+ [1,'기댓값·분산·백분위수','c4','기댓값은 앞 장, 분산과 백분위수의 정의는 이 편',6,1],
+ [1,'점추정과 구간추정, 신뢰수준','c20,c6','신뢰구간 계산은 앞 장, 점추정·구간추정의 이름과 신뢰수준의 뜻은 이 편',5,1],
+ [1,'가설검정(귀무·대립가설, p-값, 유의수준)','c7,c20','',4,0],
+ [1,'기각역과 제1종·제2종 오류','c11','검정력은 앞 장에 한 줄, 기각역과 두 오류의 정의는 이 편',4,1],
+ [1,'비모수 검정(부호·순위합·부호순위합·만-위트니 U·런·스피어만)','c11,c19','부호검정·순위합·부호순위합·U검정은 앞 장, 런검정과 스피어만의 정의는 이 편',7,1],
+ [1,'기술통계(평균·분산·중위수·최빈값)','c20,c22','',2,0],
+ [1,'회귀분석(단순·다중·가정·모형 점검)','c21','',8,0],
+ [1,'최적회귀방정식(모든 조합·전진선택·후진제거·단계별, AIC·BIC)','c43','전진선택·후진제거는 앞 장의 변수 선택, AIC·BIC 로 고르는 기준과 단계별방법은 이 편',8,1],
+ [1,'상관분석(피어슨·스피어만)','c19,c21','피어슨 상관은 앞 장, 스피어만 순위상관은 이 편',7,1],
+ [1,'다변량 분석(다차원 척도법·주성분 분석)','c58','',8,0],
+ [1,'시계열 예측(정상성·분해·자기회귀·이동평균·ARIMA)','c55','',8,0],
+ [2,'데이터 마이닝 개요(정의·기능·절차)','c46,c49','정의와 분석 절차는 앞 장, 기능 분류는 이 편',8,1],
+ [2,'분류 분석과 모형 평가(혼동행렬·ROC)','c23,c35,c37,c38','',8,0],
+ [2,'이익도표와 향상도 곡선','','',8,0],
+ [2,'군집 분석(K-평균·계층적·DBSCAN)','c53','',8,0],
+ [2,'혼합분포군집과 자기조직화지도(SOM)','','',8,0],
+ [2,'연관 분석(지지도·신뢰도·향상도·Apriori)','c54','',8,0],
+ [2,'순차패턴','c54','앞 장은 이름만 적고, 구매 순서를 고려하는 방법은 이 편',8,1],
+ [3,'텍스트 마이닝','c56','',8,0],
+ [3,'사회연결망 분석','c57','',8,0]
+];
+var S={cv:[],sm:{r:300,c:4,sh:0,d:1,m:0},pw:{ni:2,D:8,c:55},ci:{n:10,L:0.95,m:0},vr:{n:5},gd:{k:'norm',v:{}},mt:{n:6,p1:0.5,s:60},ng:{i:0},np:{i:30},ns:{i:4},rt:{t1:10,t2:20,w1:50,w2:100},di:{a:0,s:7}};
+var QS={};
+var NI=[4,9,16,25,36,64,100];
+var NVALS=function(i){return 73+20*i;};
+var DEF=function(k){var o=[];DIST[k].par.forEach(function(p){o.push(p.def);});return o;};
+
+/* ═══ 문항 엔진 ═══ */
+function selOf(id,i){var a=QS[id];return (a&&a[i]!==undefined)?a[i]:-1;}
+var BLK_LINK={q1:[2],q2:[3],q3:[4],q4:[5],q5:[6],q6:[7],q7:[8,'c21','c55','c58'],q8:[8,'c35','c53','c54']};
+function backLinks(b){var L=BLK_LINK[b]||[];return L.map(function(x){return typeof x==='number'?sec(x):lk(x);}).join(' · ');}
+function qCard(id,i){
+ var q=POOL[id][i],os=q.o,s=selOf(id,i),j,
+  h='<div class="sc '+(s<0?'neu':(s===q.a?'hit':'miss'))+'" id="qc_'+id+'_'+i+'"><b>'+(i+1)+'.</b> '+q.t+'<div class="cards5" style="margin-top:.4rem">';
+ for(j=0;j<os.length;j++){var cl='fb';if(s>=0){if(j===q.a)cl+=' ok';else if(j===s)cl+=' no';}
+  h+='<button class="'+cl+'" type="button" data-q="'+i+'" data-o="'+j+'"'+(s>=0?' disabled':'')+'>'+esc(os[j][0])+'</button>';}
+ h+='</div>';
+ if(s>=0){
+  var ok=s===q.a,org=id==='mix'?MIX[i][0]:id;
+  h+='<small><b>'+(ok?'맞습니다.':'아닙니다.')+'</b> ';
+  if(!ok)h+='고른 「'+esc(os[s][0])+'」 — '+os[s][1]+' ';
+  h+='정답 「'+esc(os[q.a][0])+'」 — '+os[q.a][1]+' <b>근거</b> '+q.w;
+  if(!ok)h+=' <b>다시 볼 곳</b> '+backLinks(org)+'.';
+  h+='</small>';
+ }
+ return h+'</div>';
+}
+function sumQB(id){
+ var qs=POOL[id],k=0,r=0,wrong=[],i;
+ for(i=0;i<qs.length;i++){var s=selOf(id,i);if(s>=0){k++;if(s===qs[i].a)r++;else wrong.push(i+1);}}
+ var t='푼 문항 '+k+' / '+qs.length+' · 맞힌 문항 '+r;
+ if(k===qs.length)t+=(r===k?' — 모두 맞혔습니다.':' — 틀린 문항은 '+wrong.join('·')+'번입니다.');
+ else if(wrong.length)t+=' — 지금까지 틀린 문항은 '+wrong.join('·')+'번입니다.';
+ T('qs_'+id,t);
+}
+function renderQB(id){
+ var qs=POOL[id],h='',i;
+ for(i=0;i<qs.length;i++)h+=qCard(id,i);
+ H('qb_'+id,h+'<div class="fbrow"><button class="fb" type="button" data-r="1">이 묶음 다시 풀기</button></div><div class="note" id="qs_'+id+'"></div>');
+ sumQB(id);
+}
+/* 섞어 풀기 18문항 — [묶음, 번호] */
+var MIX=[['q1',0],['q1',6],['q8',2],['q2',0],['q2',2],['q3',0],['q3',2],['q3',5],['q3',7],['q4',3],['q4',4],['q5',2],['q5',4],['q5',6],['q6',1],['q6',4],['q7',2],['q7',4]];
+POOL.mix=MIX.map(function(r){return POOL[r[0]][r[1]];});
+var AREA=[['a','자료와 확률 (§2)',['q1']],['b','표본추출 (§3)',['q2']],['c','오류와 검정력 (§4)',['q3']],['d','추정 (§5)',['q4']],['e','확률분포 (§6)',['q5']],['f','순위 검정 (§7)',['q6']],['g','나머지 절 (§8)',['q7','q8']]];
+function qEff(b,i){
+ var mi=-1,j;
+ for(j=0;j<MIX.length;j++)if(MIX[j][0]===b&&MIX[j][1]===i){mi=j;break;}
+ var sm=mi>=0?selOf('mix',mi):-1;
+ return {s:sm>=0?sm:selOf(b,i),mix:sm>=0};
+}
+function areaStat(a){
+ var m=0,k=0,r=0,m2=0,k2=0;
+ a[2].forEach(function(b){POOL[b].forEach(function(q,i){m++;var e=qEff(b,i);if(e.s>=0){k++;if(e.s===q.a)r++;}if(e.mix)k2++;});});
+ MIX.forEach(function(x){if(a[2].indexOf(x[0])>=0)m2++;});
+ return {m:m,k:k,r:r,m2:m2,k2:k2};
+}
+function nBin(){var n=0;Object.keys(POOL).forEach(function(b){if(b==='mix')return;POOL[b].forEach(function(q){if(q.o.length<3)n++;});});return n;}
+function nAll(){var n=0;Object.keys(POOL).forEach(function(b){if(b!=='mix')n+=POOL[b].length;});return n;}
+function fillRecap(){
+ var rows=[],worst=[],wv=2,any=false,mk=0,mr=0;
+ POOL.mix.forEach(function(q,i){var s=selOf('mix',i);if(s>=0){mk++;if(s===q.a)mr++;}});
+ AREA.forEach(function(a){
+  var s=areaStat(a),rate=s.k?s.r/s.k:null;
+  if(s.k){any=true;if(rate<wv-1e-9){wv=rate;worst=[a];}else if(Math.abs(rate-wv)<=1e-9)worst.push(a);}
+  rows.push({c:[a[1],s.k+' / '+s.m,String(s.r),s.k2+' / '+s.m2,s.k?bar(rate*100,rate<0.6?'var(--bad)':'var(--good)')+f0(rate*100)+'%':'아직 풀지 않음']});
+ });
+ H('tb9',tbl(['영역','푼 문항 / 영역 전체','맞힌 문항','그중 섞어서 푼 문항','정답률'],rows));
+ H('ro9','섞어서 푼 문항 <b>'+mk+'</b> / '+POOL.mix.length+' · 맞힌 문항 <b>'+mr+'</b>. 위 표는 문항마다 한 번만 셉니다 — 같은 문항을 절에서도 풀고 여기서도 풀었다면 여기서 푼 답 하나가 들어갑니다. 이 편의 전체 '+nAll()+'문항 가운데 보기가 둘뿐인 문항이 '+nBin()+'개 있고 찍어도 절반이 맞으므로, 정답률이 높은 영역도 그런 문항이 섞여 있는지 함께 봅니다.');
+ var rv='',cn;
+ if(!any){
+  rv='아직 푼 문항이 없어 다시 볼 곳을 정할 수 없습니다. §2~§8 의 묶음이나 위 열여덟 문항을 풀면 영역별 정답률이 채워집니다.';
+  cn='아직 푼 문항이 없습니다. 영역을 섞은 열여덟 문항부터 풀어 보세요. 한 문항을 풀 때마다 위 성적표와 여기의 판정이 함께 바뀝니다.';
+ }else{
+  var ok=worst.filter(function(a){var s=areaStat(a);return s.r<s.k;});
+  if(!ok.length){
+   rv='푼 문항을 모두 맞혔으므로 다시 볼 곳이 없습니다. 아직 풀지 않은 문항이 남았는지 위 표의 「푼 문항」 칸을 확인합니다.';
+   cn='지금까지 푼 문항은 모두 맞혔습니다. 다만 푼 문항이 영역의 전부는 아니므로, 풀지 않은 묶음이 남았으면 그것까지 푼 뒤에 판단합니다.';
+  }else{
+   var wk=ok.map(function(a){return a[1];}).join(', ');
+   var ls=[];ok.forEach(function(a){a[2].forEach(function(b){backLinks(b).split(' · ').forEach(function(x){if(ls.indexOf(x)<0)ls.push(x);});});});
+   rv='<b>다시 볼 곳</b> — '+wk+': '+ls.join(' · ');
+   cn='정답률이 가장 낮은 영역은 '+wk+'(정답률 '+f0(wv*100)+'%)입니다. 틀린 문항의 해설에서 고른 보기가 실제로는 무엇을 뜻하는지를 읽고, 위의 다시 볼 곳으로 돌아가 같은 짝을 한 번 더 가려 봅니다. 이 성적표는 시험 점수의 예측이 아니라 약한 영역을 찾는 도구입니다.';
+  }
+ }
+ H('rv9',rv);H('cn9',cn);
+}
+
+/* ═══ §1 범위 대조 ═══ */
+function fill1(){
+ var rows=CV.map(function(r,i){
+  var ks=r[2]?r[2].split(','):[],where;
+  if(!ks.length)where='<b>이 편에서 처음</b> — 앞 장에는 없습니다';
+  else if(r[5])where=ks.map(lk).join(' · ')+' — <b>일부만 처음</b>: '+r[3];
+  else where=ks.map(lk).join(' · ')+(r[3]?' — '+r[3]:'');
+  return {c:['<button class="fb'+(S.cv[i]?' on':'')+'" type="button" data-k="'+i+'">'+(S.cv[i]?'설명할 수 있음':'아직 아님')+'</button>',esc(r[1]),where,sec(r[4])],left:{1:1,2:1,3:1},cls:S.cv[i]?'hi':''};
+ });
+ H('tb1',tbl(['체크','항목','처음 다룬 곳','이 편의 자리'],rows));
+ var N=CV.length,K=sum(S.cv),NW=0,NWK=0,NP=0,sr=[],g;
+ CV.forEach(function(r,i){if(!r[2]){NW++;NWK+=S.cv[i];}else if(r[5])NP++;});
+ for(g=0;g<GN.length;g++){
+  var n=0,k=0,nw=0,np=0;CV.forEach(function(r,i){if(r[0]===g){n++;k+=S.cv[i];if(!r[2])nw++;else if(r[5])np++;}});
+  sr.push({c:[GN[g],String(n),String(nw),String(np),k+' / '+n,bar(k/n*100)+f0(k/n*100)+'%'],left:{0:1}});
+ }
+ H('tb1b',tbl(['장','항목 수','이 편에서 처음인 항목','일부만 처음인 항목','체크','체크 비율'],sr));
+ H('ro1','범위 항목 <b>'+N+'</b>개 중 설명할 수 있는 항목 <b>'+K+'</b>개. 앞 장에 없어 이 편에서 처음 정의하는 항목 '+NW+'개 가운데 '+NWK+'개를 체크했습니다. 앞 장에 일부가 있고 나머지가 이 편에서 처음인 항목은 '+NP+'개입니다.');
+ var un=[],prevMiss=0,hereMiss=0,partMiss=0;
+ CV.forEach(function(r,i){if(!S.cv[i]){un.push(i);if(!r[2])hereMiss++;else if(r[5])partMiss++;else prevMiss++;}});
+ var rate=GN.map(function(x,gg){var n=0,k=0;CV.forEach(function(r,i){if(r[0]===gg){n++;k+=S.cv[i];}});return k/n;}),
+  gord=GN.map(function(x,i){return i;}).sort(function(a,b){return rate[a]-rate[b]||a-b;}),rv='';
+ if(!un.length)rv='<b>모든 항목을 체크했습니다.</b> 다시 볼 곳이 없으니 §2~§8 의 문항으로 문장에서 짝을 가르는 연습을 이어 갑니다.';
+ else{
+  rv='<b>다시 볼 곳 — 체크 비율이 낮은 장부터</b><ol>';
+  gord.forEach(function(gg){
+   var it=un.filter(function(i){return CV[i][0]===gg;});if(!it.length)return;
+   rv+='<li><b>'+GN[gg]+'</b> ('+f0(rate[gg]*100)+'%) — '+it.map(function(i){var r=CV[i],ks=r[2]?r[2].split(','):[];return esc(r[1])+' → '+(ks.length?ks.map(lk).join(' · ')+' · '+sec(r[4]):sec(r[4]));}).join('; ')+'</li>';
+  });
+  rv+='</ol>';
+ }
+ H('rv1',rv);
+ var lo=gord.filter(function(gg){return rate[gg]-rate[gord[0]]<1e-9;}),s;
+ if(K===0)s='체크한 항목이 없습니다. 전체 '+N+'개 가운데 앞 장에 없는 항목이 '+NW+'개이고 나머지 '+(N-NW)+'개는 앞 장에도 나온 항목이므로, 앞 장 링크가 있는 항목부터 한 줄 정의를 떠올려 봅니다.';
+ else if(K===N)s='전체 '+N+'개 항목을 모두 체크했습니다. 체크는 스스로 설명할 수 있다는 표시이지 시험 점수가 아니므로, 모두 체크한 뒤에도 §2~§8 의 문항으로 실제로 문장을 가려 봅니다.';
+ else s='전체 '+N+'개 중 '+K+'개를 체크했고 체크 비율이 가장 낮은 장은 '+lo.map(function(gg){return GN[gg];}).join(', ')+'(체크 '+f0(rate[lo[0]]*100)+'%)입니다. 체크하지 않은 항목 가운데 앞 장에서 다룬 것은 '+prevMiss+'개로 표의 링크로 돌아가 다시 읽으면 되고, 일부만 앞 장에 있는 것은 '+partMiss+'개로 링크와 이 편의 절을 함께 읽고, 앞 장에 없는 것은 '+hereMiss+'개로 이 편의 절에서 정의부터 풉니다.';
+ H('cn1',s);
+}
+
+/* ═══ §2 단위를 바꿔 비율 재기 ═══ */
+function fillRT(){
+ var a=S.rt,R=ratioLab(a.t1,a.t2,a.w1,a.w2),F=function(c){return c*9/5+32;},K=function(c){return c+273.15;};
+ T('rt1o',a.t1+' ℃');T('rt2o',a.t2+' ℃');T('rw1o',a.w1+' kg');T('rw2o',a.w2+' kg');
+ var rows=[
+  {c:['섭씨 (℃)',pf(a.t1,2),pf(a.t2,2),pf(R.c,3)],cc:{3:'num'}},
+  {c:['화씨 (℉)',pf(F(a.t1),2),pf(F(a.t2),2),pf(R.f,3)]},
+  {c:['켈빈 (K)',pf(K(a.t1),2),pf(K(a.t2),2),pf(R.k,3)]},
+  {c:['킬로그램 (kg)',pf(a.w1,2),pf(a.w2,2),pf(R.kg,3)]},
+  {c:['파운드 (lb)',pf(a.w1*2.20462,2),pf(a.w2*2.20462,2),pf(R.lb,3)]}
+ ];
+ H('tbrt',tbl(['단위','처음','나중','나중 ÷ 처음'],rows));
+ H('rort','온도 <b>'+a.t1+' ℃ → '+a.t2+' ℃</b>: 섭씨 비율 <b>'+pf(R.c,3)+'</b>, 화씨 비율 <b>'+pf(R.f,3)+'</b>, 켈빈 비율 <b>'+pf(R.k,3)+'</b>. 무게 <b>'+a.w1+' kg → '+a.w2+' kg</b>: kg 비율 <b>'+pf(R.kg,3)+'</b>, lb 비율 <b>'+pf(R.lb,3)+'</b>.');
+ var s;
+ if(a.t1===a.t2)s='두 온도를 같게 하면 세 단위의 비율이 모두 '+pf(R.c,3)+' 입니다. 같은 온도는 어느 단위로 적어도 같은 값이므로 비율이 1 이고, 차이가 있을 때만 단위에 따라 비율이 갈립니다. ';
+ else s='같은 두 온도인데 비율이 섭씨 '+pf(R.c,3)+', 화씨 '+pf(R.f,3)+', 켈빈 '+pf(R.k,3)+' 으로 서로 다릅니다. 이 척도들은 0 의 위치가 단위마다 다르기(원점이 임의) 때문에 비율이 단위에 따라 바뀌고, 그래서 구간척도는 비율을 해석하지 않습니다. ';
+ s+='무게는 '+pf(R.kg,3)+' 배(kg)와 '+pf(R.lb,3)+' 배(lb)로 단위를 바꿔도 비율이 같습니다. 0 이 절대적인 비율척도이기 때문입니다.';
+ H('cn2a',s);
+}
+
+/* ═══ §2 두 주사위 ═══ */
+function fillDI(){
+ var a=S.di,L=diceLab(a.a,a.s),i,j;
+ T('diso',String(a.s));
+ var rows=[];
+ for(i=0;i<6;i++){var cs=[String(i+1)],cc={};for(j=0;j<6;j++){var c=L.cell[i][j];cs.push(String(c.sum));if(c.A&&c.B)cc[j+1]='cAB';else if(c.A)cc[j+1]='cA';else if(c.B)cc[j+1]='cB';}rows.push({c:cs,cc:cc});}
+ H('tbdi',tbl(['첫째 \\ 둘째',1,2,3,4,5,6],rows));
+ var tp=0,r2=[];for(i=2;i<=12;i++){tp+=L.cnt[i]/36;r2.push({c:[String(i),String(L.cnt[i]),pf(L.cnt[i]/36,4)],cls:i===a.s?'hi':''});}
+ r2.push({c:['전체',String(L.tot),pf(tp,4)]});
+ H('tbdi2',tbl(['합 s','경우의 수','확률'],r2));
+ var pA=L.nA/36,pB=L.nB/36,pAB=L.nAB/36;
+ var s='<b>사건 A</b> “'+DA[a.a][0]+'”: n(A)='+L.nA+', P(A)='+L.nA+'/36='+pf(pA,4)+' · <b>사건 B</b> “두 눈의 합이 '+a.s+'”: n(B)='+L.nB+', P(B)='+pf(pB,4)+' · <b>둘 다</b>: n(A∩B)='+L.nAB+', P(A∩B)='+pf(pAB,4)+'. P(A)P(B)='+pf(pA*pB,4)+' 이므로 <b>'+(L.indep?'P(A∩B)=P(A)P(B) 가 성립해 독립':'P(A∩B)≠P(A)P(B) 이므로 독립이 아님')+'</b>입니다.';
+ s+=' 조건부확률 P(B∣A)='+L.nAB+'/'+L.nA+'='+pf(L.nAB/L.nA,4)+', P(B)='+pf(pB,4)+'. 서로 겹치는 칸(A∩B)이 '+(L.nAB===0?'없어서 두 사건은 배반사건입니다.':L.nAB+'칸 있습니다.');
+ H('rodi',s);
+ var c;
+ if(L.nAB===0)c='A 와 B 에 함께 해당하는 칸이 없어 두 사건은 서로 배반입니다. 두 사건의 확률이 모두 0 보다 크므로 한쪽이 일어나면 다른 쪽이 일어날 수 없고, 그만큼 확률이 바뀌므로(P(B∣A)=0≠P(B)) 독립이 될 수 없습니다.';
+ else if(L.indep)c='n(A∩B)×36='+L.nAB*36+' 이고 n(A)×n(B)='+L.nA*L.nB+' 로 같으므로 P(A∩B)=P(A)P(B) 입니다. A 가 일어났다는 사실이 B 의 확률을 바꾸지 않아(P(B∣A)='+pf(L.nAB/L.nA,4)+'=P(B)) 두 사건은 독립입니다. 겹치는 칸이 있어도 독립일 수 있다는 점에서 독립은 배반과 다른 관계입니다.';
+ else c='n(A∩B)×36='+L.nAB*36+' 이고 n(A)×n(B)='+L.nA*L.nB+' 로 다르므로 독립이 아닙니다. A 가 일어나면 B 의 확률이 '+pf(pB,4)+' 에서 '+pf(L.nAB/L.nA,4)+' 로 바뀝니다.';
+ c+=' 합의 확률 표에서 s 가 무엇이든 전체 확률의 합은 '+pf(tp,4)+' 으로, 확률의 둘째 조건(전체 표본공간의 확률은 1)을 이 표로 확인합니다.';
+ H('cn2b',c);
+}
+
+/* ═══ §3 표본추출 ═══ */
+var SMC=null,SMKEY='';
+function smLab(){var a=S.sm,key=a.r+'|'+a.c+'|'+a.sh;if(SMKEY!==key){SMC=samplingLab(a.r,a.c,a.sh);SMKEY=key;}return SMC;}
+function fillSM(){
+ var a=S.sm,res=smLab(),ps=popStats(),th=theorySD(a.c,a.sh),i,j,m;
+ T('smro',String(a.r));T('smdo','뽑기 '+a.d);
+ var rows=[],mn=1e9,mx_=-1,im=0,ix=0;
+ for(m=0;m<4;m++){if(res[m].sd<mn){mn=res[m].sd;im=m;}if(res[m].sd>mx_){mx_=res[m].sd;ix=m;}}
+ for(m=0;m<4;m++)rows.push({c:[MN[m],pf(res[m].mean,3),pf(res[m].mean-ps.mu,3),pf(res[m].sd,3),pf(th[m],3)],cls:m===a.m?'hi':''});
+ H('tbsm',tbl(['방법','표본평균 '+a.r+'개의 평균','그 평균 − 모평균','표본평균 '+a.r+'개의 표준편차 (측정)','이론 표준편차'],rows));
+ H('rosm','모집단 점포 48곳의 월 매출 평균 μ=<b>'+pf(ps.mu,3)+'</b>, 표준편차 σ=<b>'+pf(ps.sig,3)+'</b>(48곳 전체이므로 48 로 나눈 값). 표본 크기 12, 같은 방법으로 <b>'+a.r+'번</b> 되풀이해 표본평균 '+a.r+'개의 흩어짐을 쟀습니다. 점포 목록은 <b>'+(a.sh?'뽑을 때마다 섞은 순서':'지역 순서대로')+'</b>, 집락추출은 지역 <b>'+a.c+'</b>곳을 고르고 지역마다 '+(12/a.c)+'곳씩 뽑습니다.');
+ /* 보기 번호의 표본 */
+ var idx=drawOne(a.m,a.d-1,a.c,a.sh),sel={};idx.forEach(function(k){sel[k]=1;});
+ var gr=[],r,j2;
+ for(r=0;r<8;r++){var cs=['지역 '+(r+1)],cc={};for(j2=0;j2<6;j2++){var p=POP[r*6+j2];cs.push(pf(p.y,1)+'<br>등급 '+(p.t+1));if(sel[p.i])cc[j2+1]='cA';}gr.push({c:cs,cc:cc});}
+  H('smbt',MN.map(function(nm,k){return '<button class="fb'+(a.m===k?' on':'')+'" type="button" data-m="'+k+'">'+nm+'</button>';}).join(''));
+ H('tbsm2',tbl(['지역 \\ 점포',1,2,3,4,5,6],gr));
+ var ms=mOf(idx);
+ H('rosm2','<b>'+MN[a.m]+'</b>의 '+a.d+'번째 뽑기: 뽑힌 점포 <b>'+idx.length+'</b>곳, 표본평균 <b>'+pf(ms,3)+'</b>, 모평균과의 차 <b>'+pf(ms-ps.mu,3)+'</b>.');
+ /* 결론 — 계산한 값에서 */
+ var ord=[0,1,2,3].sort(function(u,v){return res[u].sd-res[v].sd;}),s='표본평균의 표준편차가 측정에서 가장 작은 방법은 <b>'+MN[im]+'('+pf(mn,3)+')</b>, 가장 큰 방법은 <b>'+MN[ix]+'('+pf(mx_,3)+')</b>입니다. 같은 12곳을 뽑아도 방법에 따라 표본평균의 흔들림이 이렇게 다릅니다. ';
+ var dev=0;for(m=0;m<4;m++)dev=Math.max(dev,Math.abs(res[m].sd-th[m])/th[m]);
+ s+='측정값과 이론값은 가장 많이 벗어난 방법에서 '+f1(dev*100)+'% 차이입니다(되풀이 '+a.r+'번의 유한한 표본이므로 일치하지 않는 것이 정상입니다). ';
+ var cl=lt(res[2].sd,res[0].sd);
+ s+='집락추출('+a.c+'곳)의 표준편차는 단순랜덤추출보다 '+(cl==='큰'?'큽니다':cl==='작'?'작습니다':'같습니다')+'(집락추출의 흔들림은 집락 안 점포가 서로 닮은 정도와 고르는 집락의 수에 따라 달라집니다). ';
+ s+=a.sh?'목록을 매번 섞으면 계통추출은 단순랜덤과 같은 방법이 되어 이론 표준편차도 같은 식으로 계산됩니다('+pf(th[1],3)+').':'목록이 지역 순서일 때 계통추출은 간격 4 로 모든 지역을 지나가므로 지역 차이로 인한 흔들림이 '+(res[1].sd<res[0].sd?'줄어, 단순랜덤추출('+pf(res[0].sd,3)+')보다 작은 '+pf(res[1].sd,3)+' 입니다.':'줄어들 것으로 기대되지만 이번 되풀이에서는 단순랜덤추출('+pf(res[0].sd,3)+')보다 작지 않았습니다.');
+ H('cn3',s);
+}
+
+/* ═══ §4 오류와 검정력 ═══ */
+function fillPW(){
+ var a=S.pw,n=NI[a.ni],D=a.D,c=a.c,L=powLab(n,D,c),se=L.se;
+ T('pwno',String(n));T('pwdo','Δ='+D+' → 대립가설 평균 '+(MU0+D));T('pwco',pf(c,2));
+ /* 캔버스 */
+ var cv=$('cvpw');if(cv){
+  var u=setup(cv,260);
+  if(u){var x=u.x,w=u.w,h=u.h,cc=C(),X0=36,X1=85,pl=34,pr=14,pt=14,pb=34,i;
+   var px=function(v){return pl+(v-X0)/(X1-X0)*(w-pl-pr);};
+   var f0n=function(v){return phiPdf((v-MU0)/se)/se;},f1n=function(v){return phiPdf((v-MU0-D)/se)/se;};
+   var ymax=phiPdf(0)/se*1.08,py=function(v){return pt+(1-v/ymax)*(h-pt-pb);};
+   x.clearRect(0,0,w,h);
+   /* α 와 β 칠하기 */
+   x.globalAlpha=0.35;
+   x.fillStyle=cc.bad;x.beginPath();x.moveTo(px(c),py(0));for(i=0;i<=200;i++){var v=c+(X1-c)*i/200;x.lineTo(px(v),py(f0n(v)));}x.lineTo(px(X1),py(0));x.closePath();if(c<X1)x.fill();
+   x.fillStyle=cc.warn;x.beginPath();x.moveTo(px(X0),py(0));for(i=0;i<=200;i++){var v2=X0+(c-X0)*i/200;x.lineTo(px(v2),py(f1n(v2)));}x.lineTo(px(c),py(0));x.closePath();if(c>X0)x.fill();
+   x.globalAlpha=1;
+   var curve=function(f,col){x.strokeStyle=col;x.lineWidth=2;x.beginPath();for(i=0;i<=300;i++){var v=X0+(X1-X0)*i/300;if(i)x.lineTo(px(v),py(f(v)));else x.moveTo(px(v),py(f(v)));}x.stroke();};
+   curve(f0n,cc.acc);curve(f1n,cc.good);
+   x.strokeStyle=cc.ink;x.lineWidth=1;x.beginPath();x.moveTo(pl,py(0));x.lineTo(w-pr,py(0));x.stroke();
+   x.setLineDash([5,4]);x.strokeStyle=cc.ink;x.beginPath();x.moveTo(px(c),pt);x.lineTo(px(c),py(0));x.stroke();x.setLineDash([]);
+   for(var t=40;t<=80;t+=10){txt(x,String(t),px(t),h-pb+16,cc.soft,'center');x.beginPath();x.moveTo(px(t),py(0));x.lineTo(px(t),py(0)+4);x.stroke();}
+   txt(x,'c='+pf(c,2),px(c)+(c>65?-4:4),pt+10,cc.ink,c>65?'right':'left','bold 12px sans-serif');
+   txt(x,'표본평균의 값',w/2,h-4,cc.soft,'center');
+  }}
+ var sim=powSim(n,D,c);
+ H('ropw','표본수 <b>n='+n+'</b> 이면 표본평균의 표준편차는 σ/√n=10/√'+n+'=<b>'+pf(se,3)+'</b>. 경계 <b>c='+pf(c,2)+'</b> 에서 제1종 오류 <b>α='+pf(L.alpha,4)+'</b>, 제2종 오류 <b>β='+pf(L.beta,4)+'</b>, 검정력 <b>1−β='+pf(L.power,4)+'</b>(빨강 칠한 곳 α 는 귀무가설 세계 곡선의 c 오른쪽 넓이, 주황 칠한 곳 β 는 대립가설 세계 곡선의 c 왼쪽 넓이입니다). 같은 설정으로 표본평균을 1000번 만들어 센 비율은 귀무가설 세계에서 기각 <b>'+pf(sim.a,3)+'</b>(이론 α), 대립가설 세계에서 기각 <b>'+pf(sim.p,3)+'</b>(이론 검정력)입니다.');
+ var c5=cAt(0.05,n),same=Math.abs(c-Math.round(c5*100)/100)<1e-9;
+ var e=[-2.5,0,2.5].map(function(dc){var l=powLab(n,D,c+dc);return {c:[(dc>0?'+':'')+pf(dc,1)+' 옮김 (c='+pf(c+dc,2)+')',pf(l.alpha,4),pf(l.beta,4),pf(l.power,4)],cls:dc===0?'hi':''};});
+ H('tbpw0',tbl(['경계','α','β','검정력 1−β'],e));
+ var r1=[0.1,0.05,0.01].map(function(al){var cc2=cAt(al,n),l=powLab(n,D,cc2);return {c:['유의수준 '+al,pf(cc2,3),pf(l.alpha,4),pf(l.beta,4),pf(l.power,4)]};});
+ H('tbpw1',tbl(['유의수준 α','기각역의 경계 c','실제 α','β','검정력'],r1));
+ var r2=NI.map(function(nn,k){var cc3=cAt(0.05,nn),l=powLab(nn,D,cc3);return {c:['n='+nn,pf(cc3,3),pf(l.beta,4),pf(l.power,4)],cls:k===a.ni?'hi':''};});
+ H('tbpw2',tbl(['표본수','경계 c (α=0.05)','β','검정력'],r2));
+ var lp=powLab(n,D,c-2.5),rp=powLab(n,D,c+2.5),p4=powLab(NI[0],D,cAt(0.05,NI[0])),p100=powLab(NI[6],D,cAt(0.05,NI[6]));
+ var s='경계를 오른쪽(c+2.5)으로 옮기면 α 는 '+pf(L.alpha,4)+' 에서 '+pf(rp.alpha,4)+' 로 '+(rp.alpha<L.alpha?'줄고':'같고')+' β 는 '+pf(L.beta,4)+' 에서 '+pf(rp.beta,4)+' 로 '+(rp.beta>L.beta?'늘어납니다':'같습니다')+'. 왼쪽(c−2.5)으로 옮기면 반대로 α 는 '+pf(lp.alpha,4)+', β 는 '+pf(lp.beta,4)+' 입니다. 한 경계에서 한쪽 오류를 줄이면 다른 쪽이 늘어나는 상충관계입니다. ';
+ s+='α 를 0.05 로 고정하면(경계 c 는 표본수마다 달라짐) 지금 Δ='+D+' 에서 n 이 4 에서 100 으로 늘 때 β 는 '+pf(p4.beta,4)+' 에서 '+pf(p100.beta,4)+' 로, 검정력은 '+pf(p4.power,4)+' 에서 '+pf(p100.power,4)+' 로 바뀝니다. 두 오류를 함께 줄이려면 경계가 아니라 표본수(또는 더 큰 효과)가 필요합니다. ';
+ s+=same?'지금 경계 c='+pf(c,2)+' 는 유의수준 0.05 에 맞춘 값입니다.':'지금 경계 c='+pf(c,2)+' 는 유의수준 0.05 에 맞춘 값('+pf(c5,2)+')에서 옮겨 놓은 가정이며, 위 단추로 되돌릴 수 있습니다.';
+ H('cn4',s);
+}
+
+/* ═══ §5 신뢰구간 ═══ */
+function fillCI(){
+ var a=S.ci,n=a.n,L=a.L,R=ciLab(n,L),m=a.m,i;
+ T('cino',String(n));
+ var cv=$('cvci');
+ var inK=0;
+ R.draw.forEach(function(d){if(Math.abs(d.xb-CMU)<=d.h[m===0?0:1])inK++;});
+ if(cv){var u=setup(cv,360);
+  if(u){var x=u.x,w=u.w,h=u.h,cc=C(),pl=14,pr=14,pt=20,pb=46,mxd=0;
+   R.draw.forEach(function(d){var hh=d.h[m===0?0:1];mxd=Math.max(mxd,Math.abs(d.xb-CMU)+hh);});
+   var hw=Math.max(mxd*1.05,CSG/Math.sqrt(n)*2.5),px=function(v){return pl+(v-(CMU-hw))/(2*hw)*(w-pl-pr);};
+   x.clearRect(0,0,w,h);
+   var step=(h-pt-pb)/40;
+   R.draw.forEach(function(d,k){var hh=d.h[m===0?0:1],yy=pt+step*(k+0.5),ok=Math.abs(d.xb-CMU)<=hh;
+    x.strokeStyle=ok?cc.good:cc.bad;x.lineWidth=2;x.beginPath();x.moveTo(px(d.xb-hh),yy);x.lineTo(px(d.xb+hh),yy);x.stroke();
+    x.fillStyle=ok?cc.good:cc.bad;x.beginPath();x.arc(px(d.xb),yy,2.5,0,6.283);x.fill();});
+   x.setLineDash([5,4]);x.strokeStyle=cc.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(px(CMU),pt-6);x.lineTo(px(CMU),h-pb+4);x.stroke();x.setLineDash([]);
+   txt(x,'모평균 μ=170',px(CMU),pt-8,cc.ink,'center','bold 12px sans-serif');
+   var lo=CMU-hw,hi=CMU+hw;txt(x,pf(lo,1),pl,h-28,cc.soft,'left');txt(x,pf(hi,1),w-pr,h-28,cc.soft,'right');
+   txt(x,'초록 = 모평균 포함, 빨강 = 포함 못함',w/2,h-8,cc.soft,'center');
+  }}
+ H('roci','신뢰수준 <b>'+f0(L*100)+'%</b>, 표본 크기 <b>n='+n+'</b>. 임계값은 z=<b>'+pf(R.zs,3)+'</b>, t(자유도 '+(n-1)+')=<b>'+pf(R.ts,3)+'</b>. 그림의 40벌 가운데 <b>'+inK+'</b>벌이 모평균 170 을 포함합니다(그림은 '+(m===0?'σ 를 아는 z 구간':'σ 를 몰라 s 로 바꾼 t 구간')+').');
+ var th=[L,L,R.theoryC],nm=['σ 를 알 때 z 구간','σ 를 모르고 t 구간','σ 를 모르면서 z 를 쓴 구간 (잘못된 방법)'],cr=[R.zs,R.ts,R.zs];
+ var rows=nm.map(function(t,k){return {c:[t,pf(cr[k],3),pf(R.hw[k],3),R.cov[k]+' / 1000',pf(R.cov[k]/10,1)+'%',pf(th[k]*100,1)+'%']};});
+ H('tbci',tbl(['구간 만드는 방법','임계값','평균 반폭','모평균을 포함한 구간 수','포함 비율','이론 포함 비율'],rows));
+ var s='1000벌에서 σ 를 아는 z 구간의 포함 비율은 <b>'+pf(R.cov[0]/10,1)+'%</b>, t 구간은 <b>'+pf(R.cov[1]/10,1)+'%</b>로 신뢰수준 '+f0(L*100)+'% 근처에서 흩어집니다(1000벌의 표본이라 정확히 같지는 않습니다). 표본표준편차 s 를 σ 대신 쓰면서 z 를 그대로 쓴 방법은 <b>'+pf(R.cov[2]/10,1)+'%</b>로 '+(R.cov[2]/1000<L-0.01?'신뢰수준보다 뚜렷하게 낮습니다':'신뢰수준에 가깝습니다')+'(이론 포함 비율 '+pf(R.theoryC*100,1)+'%). '+(R.cov[2]/1000<L-0.01?'이 차이는 n 이 작을수록 커지는데, s 가 σ 보다 작게 나오는 표본이 많아 구간이 좁아지고 이를 t 임계값이 그만큼 더 큰 값으로 메워 주기 때문입니다. ':'');
+ s+='평균 반폭은 z 구간 '+pf(R.hw[0],3)+', t 구간 '+pf(R.hw[1],3)+' 으로 t 구간이 '+(R.hw[1]>R.hw[0]?'더 넓습니다':'더 좁거나 같습니다')+'.';
+ H('cn5a',s);
+}
+function fillVR(){
+ var n=S.vr.n,R=varLab(n),s2=CSG*CSG;
+ T('vrno',String(n));
+ var rows=[{c:['편차 제곱합 ÷ n',pf(R.v0,3),pf(R.v0/s2,3),pf((n-1)/n,3)]},{c:['편차 제곱합 ÷ (n−1)',pf(R.v1,3),pf(R.v1/s2,3),pf(1,3)]}];
+ H('tbvr',tbl(['분모','1000벌의 표본분산 평균','모분산 64 와의 비','이론 비'],rows));
+ H('rovr','표본 크기 <b>n='+n+'</b>, 모분산 σ²=<b>64</b>. n 으로 나눈 표본분산의 평균은 <b>'+pf(R.v0,3)+'</b>(모분산의 <b>'+pf(R.v0/s2,3)+'</b> 배), n−1 로 나눈 평균은 <b>'+pf(R.v1,3)+'</b>(<b>'+pf(R.v1/s2,3)+'</b> 배)입니다.');
+ H('cn5b','n 으로 나누면 평균이 모분산의 (n−1)/n='+pf((n-1)/n,3)+' 배 근처로 작게 나오고, n−1 로 나누면 평균이 모분산 64 에 가깝습니다. n 이 커질수록 두 값의 차이는 모분산의 '+pf((1/n)*100,1)+'% 로 줄어듭니다. 그래서 안내는 표본분산의 분모를 n−1 로 정의합니다.');
+}
+
+
+/* ═══ §6 분포 갤러리 ═══ */
+function gdSetup(){
+ var k=S.gd.k,D=DIST[k],v=S.gd.v[k]||(S.gd.v[k]=DEF(k)),i;
+ [0,1].forEach(function(j){
+  var p=D.par[j],sl=$('gp'+(j+1));
+  if(p){sl.min=p.min;sl.max=p.max;sl.step=p.step;sl.value=v[j];$('gl'+(j+1)).textContent=p.lab;}
+ });
+ $('gr2').style.display=D.par[1]?'':'none';
+}
+function gdP(){var k=S.gd.k,D=DIST[k],v=S.gd.v[k],P={};D.par.forEach(function(p,j){P[p.k]=+v[j];});return P;}
+function gdRange(k,P){
+ var D=DIST[k],lo,hi,x;
+ if(D.kind==='d'){lo=D.lo(P);hi=D.hi(P);
+  var a=hi,b=lo;for(x=D.lo(P);x<=D.hi(P);x++){if(D.pmf(x,P)>1e-4){if(x<a)a=x;if(x>b)b=x;}}
+  return [Math.max(lo,a)-0.8,Math.min(hi,b)+0.8];}
+ if(k==='unif')return [P.a-P.w*0.2,P.a+P.w*1.2];
+ return [quantile(k,P,0.0005),quantile(k,P,0.9995)];
+}
+function fillGD(){
+ var k=S.gd.k,D=DIST[k],P=gdP(),v=S.gd.v[k],isD=D.kind==='d',q=+$('gdq').value,i;
+ D.par.forEach(function(p,j){T('gp'+(j+1)+'o',pf(v[j],p.step<1?2:0));});
+ T('gdqo',isD?'—':'제 '+q+' 백분위수');
+ $('gdq').disabled=isD;
+ H('gqn',isD?'<b>이산형 확률변수는 백분위수를 정의하지 않습니다.</b> 안내가 백분위수를 연속형 확률변수에 대해서만 P(X≤x_q)=q/100 으로 정의하기 때문이며, 이산형은 누적확률이 계단으로 오르므로 정확히 q/100 이 되는 값이 없을 수 있습니다.':'연속형이므로 제 '+q+' 백분위수는 누적확률이 정확히 '+q+'/100 이 되는 값입니다(곡선의 칠한 부분의 넓이).');
+ var rg=gdRange(k,P),xq=isD?null:quantile(k,P,q/100);
+ var cv=$('cvgd');
+ if(cv){var u=setup(cv,240);
+  if(u){var x=u.x,w=u.w,h=u.h,cc=C(),pl=40,pr=14,pt=14,pb=32,X0=rg[0],X1=rg[1];
+   var px=function(t){return pl+(t-X0)/(X1-X0)*(w-pl-pr);};
+   var ymax=0,xs=[];
+   if(isD){for(i=Math.ceil(X0);i<=X1;i++){var pv=D.pmf(i,P);if(pv>ymax)ymax=pv;}}
+   else{for(i=0;i<=240;i++){var t2=X0+(X1-X0)*i/240,pv2=D.pdf(t2,P);if(pv2>ymax)ymax=pv2;}}
+   ymax*=1.12;var py=function(t){return pt+(1-t/ymax)*(h-pt-pb);};
+   x.clearRect(0,0,w,h);
+   x.strokeStyle=cc.rule;x.lineWidth=1;x.beginPath();x.moveTo(pl,py(0));x.lineTo(w-pr,py(0));x.stroke();
+   x.strokeStyle=cc.rule;x.beginPath();x.moveTo(pl,pt);x.lineTo(pl,py(0));x.stroke();
+   txt(x,pf(ymax/1.12,3),pl-4,pt+10,cc.soft,'right');txt(x,'0',pl-4,py(0),cc.soft,'right');
+   if(isD){
+    var bw=Math.max(2,Math.min(26,(w-pl-pr)/(X1-X0)*0.7));
+    for(i=Math.ceil(X0);i<=X1;i++){var pv3=D.pmf(i,P);if(pv3<=0)continue;x.fillStyle=cc.acc;x.globalAlpha=0.85;x.fillRect(px(i)-bw/2,py(pv3),bw,py(0)-py(pv3));x.globalAlpha=1;}
+    var span=X1-X0,st=span>30?10:(span>14?5:(span>8?2:1));
+    for(i=Math.ceil(X0);i<=X1;i++)if(i%st===0)txt(x,String(i),px(i),h-pb+16,cc.soft,'center');
+    if(k==='pois'){var nb=200,pb2=P.lam/nb;x.strokeStyle=cc.warn;x.lineWidth=2;x.beginPath();var f=true;
+     for(i=Math.max(0,Math.ceil(X0));i<=X1&&i<=nb;i++){var yv=binPmf(nb,pb2,i);if(f){x.moveTo(px(i),py(yv));f=false;}else x.lineTo(px(i),py(yv));}x.stroke();
+     txt(x,'주황선 = 이항분포 n=200, p=λ/200',w-pr,pt+10,cc.warn,'right');}
+   }else{
+    x.fillStyle=cc.acc;x.globalAlpha=0.28;x.beginPath();x.moveTo(px(X0),py(0));
+    for(i=0;i<=240;i++){var tt=X0+(Math.min(xq,X1)-X0)*i/240;x.lineTo(px(tt),py(D.pdf(tt,P)));}x.lineTo(px(Math.min(xq,X1)),py(0));x.closePath();x.fill();x.globalAlpha=1;
+    x.strokeStyle=cc.acc;x.lineWidth=2;x.beginPath();for(i=0;i<=240;i++){var t3=X0+(X1-X0)*i/240,y3=D.pdf(t3,P);if(i)x.lineTo(px(t3),py(y3));else x.moveTo(px(t3),py(y3));}x.stroke();
+    x.setLineDash([5,4]);x.strokeStyle=cc.bad;x.beginPath();x.moveTo(px(xq),pt);x.lineTo(px(xq),py(0));x.stroke();x.setLineDash([]);
+    txt(x,'x_q='+pf(xq,3),px(xq)+(px(xq)>w*0.7?-4:4),pt+10,cc.bad,px(xq)>w*0.7?'right':'left','bold 12px sans-serif');
+    var tk=5;for(i=0;i<=tk;i++){var tv=X0+(X1-X0)*i/tk;txt(x,pf(tv,Math.abs(X1-X0)>20?0:1),px(tv),h-pb+16,cc.soft,'center');}
+   }
+   txt(x,D.nm+(isD?' — 확률질량함수(막대 높이 = 그 값의 확률)':' — 확률밀도함수(곡선 아래 넓이 = 확률)'),w/2,h-4,cc.ink,'center');
+  }}
+ H('rogd','<b>'+D.nm+'</b> — 쓰임: '+D.use+'. 모수: '+D.par.map(function(p,j){return p.lab+'='+pf(v[j],p.step<1?2:0);}).join(', ')+'.');
+ var mom=numMoments(k,P),mf=D.mean(P),vf=D.vr(P);
+ var rows=[
+  {c:['평균 (기댓값)',pf(mf,4),pf(mom.m,4),pf(Math.abs(mf-mom.m),6)]},
+  {c:['분산',pf(vf,4),pf(mom.v,4),pf(Math.abs(vf-mom.v),6)]},
+  {c:['표준편차',pf(Math.sqrt(vf),4),pf(Math.sqrt(mom.v),4),pf(Math.abs(Math.sqrt(vf)-Math.sqrt(mom.v)),6)]},
+  {c:['확률의 총합 ('+(isD?'모든 값의 합':'곡선 아래 넓이')+')','1',pf(mom.tot,6),pf(Math.abs(1-mom.tot),6)]}
+ ];
+ if(!isD)rows.push({c:['제 '+q+' 백분위수 x_q → 누적확률',pf(xq,4),pf(D.cdf(xq,P),6),pf(Math.abs(D.cdf(xq,P)-q/100),6)]});
+ H('tbgd',tbl(['값','공식·정의로 쓴 값','확률에서 직접 다시 구한 값','차이'],rows));
+ var extra='';
+ if(k==='pois'){var nb2=200,pb3=P.lam/nb2,mxd=0,x2;for(x2=0;x2<=Math.min(nb2,D.hi(P));x2++)mxd=Math.max(mxd,Math.abs(binPmf(nb2,pb3,x2)-poisPmf(P.lam,x2)));extra='같은 평균 λ='+pf(P.lam,2)+' 인 이항분포(n=200, p=λ/200)와 모든 값에서 확률을 비교하면 가장 크게 다른 값의 차이가 <b>'+pf(mxd,5)+'</b> 입니다(주황선).';}
+ else if(k==='chi2'||k==='tdist'||k==='fdist'){var sd=simDerived(k,P);extra='표준정규 난수를 직접 제곱해 더하거나 나눠 1000개를 만들고 평균과 분산을 쟀더니 평균 <b>'+pf(sd.m,3)+'</b>(공식 '+pf(mf,3)+'), 분산 <b>'+pf(sd.v,3)+'</b>(공식 '+pf(vf,3)+')입니다. '+(k==='chi2'?'자유도 k 개의 표준정규 제곱합':k==='tdist'?'표준정규를 (자유도 k 개 제곱합÷k)의 제곱근으로 나눈 값':'분자 자유도 개의 제곱합÷분자 자유도를 분모 자유도 개의 제곱합÷분모 자유도로 나눈 값')+'입니다.';}
+ H('rogd2',extra);
+ var cn='고른 분포는 <b>'+D.nm+'</b>('+(isD?'이산형':'연속형')+')이고 공식의 평균 '+pf(mf,4)+', 분산 '+pf(vf,4)+' 은 확률을 직접 더하거나 적분해 다시 구한 값(평균 '+pf(mom.m,4)+', 분산 '+pf(mom.v,4)+')과 '+(Math.abs(mf-mom.m)<1e-3&&Math.abs(vf-mom.v)<1e-2*Math.max(1,vf)?'표시한 자리에서 일치합니다':'위 표의 차이만큼 벗어납니다')+'. 확률의 총합은 '+pf(mom.tot,6)+' 로 1 입니다. ';
+ cn+=isD?'이산형은 값마다 확률이 있어 막대의 높이가 곧 확률이지만, 연속형은 한 점의 확률이 0 이고 곡선 아래 구간의 넓이가 확률입니다.':'칠한 부분은 제 '+q+' 백분위수까지의 넓이로 '+pf(D.cdf(xq,P),4)+' 이며 q/100='+pf(q/100,4)+' 와 같습니다.';
+ H('cn6a',cn);
+}
+
+/* ═══ §6 다항분포 ═══ */
+function fillMT(){
+ var a=S.mt,n=a.n,p1=a.p1,s=a.s/100,p2=(1-p1)*s,R=multi(n,p1,p2),p3=R.p3;
+ T('mtno',String(n));T('mt1o',pf(p1,1));T('mtso',a.s+'%');
+ var rows=R.rows.slice(0,6).map(function(r){return {c:['('+r.x.join(', ')+')',pf(r.p,4)]};});
+ var top6=0;R.rows.slice(0,6).forEach(function(r){top6+=r.p;});
+ rows.push({c:['나머지 '+(R.rows.length-Math.min(6,R.rows.length))+'가지 결과의 합',pf(Math.max(0,R.tot-top6),4)]});
+ rows.push({c:['모든 결과의 합 (총 '+R.rows.length+'가지)',pf(R.tot,4)]});
+ H('tbmt',tbl(['(범주 1, 범주 2, 범주 3)의 횟수','확률'],rows));
+ H('romt','범주 확률 <b>p₁='+pf(p1,2)+', p₂='+pf(p2,3)+', p₃='+pf(p3,3)+'</b>(합 1). 범주별 횟수의 기댓값을 모든 결과의 확률로 직접 합산하면 <b>'+R.e.map(function(e){return pf(e,3);}).join(' · ')+'</b> 이고, n×p 로 쓴 값은 <b>'+[p1,p2,p3].map(function(p){return pf(n*p,3);}).join(' · ')+'</b> 입니다. 세 기댓값의 합은 '+pf(R.e[0]+R.e[1]+R.e[2],3)+' 로 n='+n+' 과 같습니다.');
+ H('cn6b','시행이 '+n+' 번이고 범주가 셋이면 가능한 횟수의 조합은 (n+1)(n+2)/2='+((n+1)*(n+2)/2)+' 가지이고 위 표에서 센 결과 수는 '+R.rows.length+' 가지로 같습니다. 모든 결과의 확률을 합하면 '+pf(R.tot,4)+' 로 1 입니다. 범주가 둘이면 이항분포가 되므로 다항분포는 이항분포를 셋 이상의 범주로 넓힌 것입니다.');
+}
+
+/* ═══ §7 순위 검정 ═══ */
+function dec(p){return p<0.05?'기각':'기각하지 못함';}
+function fillNG(){
+ var v=NVALS(S.ng.i),R=twoGroups(v);
+ T('ngvo',String(v));
+ var rows=[
+  {c:['집단 A',pf(R.mA,3),'51 52 54 55 57 58 60 61','—']},
+  {c:['집단 B',pf(R.mB,3),'63 64 66 67 69 70 72 '+v,pf(R.sB,3)]}
+ ];
+ H('tbng',tbl(['집단','평균','값','표준편차'],rows));
+ H('tbng2',tbl(['검정','통계량','p-값 (양쪽)','0.05 에서의 판정'],[
+  {c:['독립 t검정 (모수적, 합동 표준편차 '+pf(R.sp,3)+', 자유도 14)','t='+pf(R.t,3),pf(R.pT,6),dec(R.pT)],left:{0:1}},
+  {c:['윌콕슨 순위합검정(순위 합 W) = 만-위트니 U 검정(U=W−36)','W='+pf(R.W,1)+', U='+pf(R.U,1),pf(R.pRank,6),dec(R.pRank)],left:{0:1}}
+ ]));
+ H('rong','집단 B 의 마지막 값 <b>v='+v+'</b>. 이 값은 모든 구간에서 두 집단 16개 가운데 가장 큰 값이므로 순위는 항상 16 번째이고, 그래서 집단 B 의 순위 합은 <b>W='+pf(R.W,1)+'</b> 로 변하지 않습니다.');
+ var s='v 를 '+v+' 로 하면 t검정은 <b>'+dec(R.pT)+'</b>(p='+(R.pT<1e-4?R.pT.toExponential(2):pf(R.pT,4))+'), 순위합검정은 <b>'+dec(R.pRank)+'</b>(p='+pf(R.pRank,6)+') 입니다. ';
+ s+=R.pT>=0.05&&R.pRank<0.05?'평균을 쓰는 t검정은 극단값 하나 때문에 표준편차(B: '+pf(R.sB,3)+')가 부풀어 차이를 못 잡지만, 순위만 쓰는 검정은 그 값이 얼마나 큰지에 흔들리지 않고 결론이 그대로입니다. ':(R.pT<0.05?'이 자리에서는 두 검정의 결론이 같습니다. v 를 더 크게 옮기면 t검정의 표준편차가 부풀어 결론이 달라지는 자리가 나타납니다. ':'두 검정 모두 기각하지 못했습니다. ');
+ s+='순위합 W 와 p-값이 v 에 따라 전혀 움직이지 않는 것이 「관측값의 절대적인 크기에 의존하지 않는다」는 뜻입니다.';
+ H('cn7a',s);
+}
+function fillNP(){
+ var d8=-59.5+2*S.np.i,R=pairs(d8),d=D0.concat([d8]);
+ T('npdo',(d8>0?'+':'')+pf(d8,1));
+ H('tbnp',tbl(['여덟 쌍의 차이 (이후−이전)','+ 인 쌍의 수','평균'],[{c:[d.map(function(x){return (x>0?'+':'')+pf(x,1);}).join(' · '),String(R.pos)+' / 8',pf(R.md,3)]}]));
+ H('tbnp2',tbl(['검정','통계량','p-값 (양쪽)','0.05 에서의 판정'],[
+  {c:['부호검정(+ 인 쌍의 수만 사용)','+ '+R.pos+' / 8',pf(R.pSign,4),dec(R.pSign)],left:{0:1}},
+  {c:['윌콕슨 부호순위합검정(+ 쌍의 순위 합)','W+='+pf(R.Wp,1),pf(R.pW,4),dec(R.pW)],left:{0:1}},
+  {c:['대응표본 t검정 (모수적, 자유도 7)','t='+pf(R.t,3),pf(R.pT,4),dec(R.pT)],left:{0:1}}
+ ]));
+ H('ronp','마지막 쌍의 차이 <b>d='+(d8>0?'+':'')+pf(d8,1)+'</b>. 나머지 일곱 쌍의 차이는 3 5 6 8 9 11 13 으로 모두 +(양수)입니다.');
+ var s='마지막 쌍이 '+(d8>0?'+':'−')+' 일 때 부호검정은 + 가 '+R.pos+' 개라 p='+pf(R.pSign,4)+'('+dec(R.pSign)+'), 부호순위합검정은 p='+pf(R.pW,4)+'('+dec(R.pW)+'), t검정은 p='+pf(R.pT,4)+'('+dec(R.pT)+') 입니다. ';
+ s+='부호검정은 이 쌍의 크기가 얼마든 부호만 보므로 d 의 부호가 바뀌는 자리에서만 달라지고, 부호순위합검정은 크기를 순위로 반영하며(d 의 절댓값이 13 을 넘으면 이 쌍이 가장 큰 순위), t검정은 크기를 그대로 평균에 넣습니다. d 를 끝에서 끝까지 옮겨 세 p-값이 서로 다르게 움직이는 것을 확인해 보세요.';
+ H('cn7b',s);
+}
+function fillNS(){
+ var k=0.25*S.ns.i,R=spear(k),i;
+ T('nsko',pf(k,2));
+ var cv=$('cvns');
+ if(cv){var u=setup(cv,230);
+  if(u){var x=u.x,w=u.w,h=u.h,cc=C(),pl=44,pr=14,pt=14,pb=30,ym=Math.pow(10,k);
+   var px=function(t){return pl+(t-0.5)/10*(w-pl-pr);},py=function(t){return pt+(1-t/ym)*(h-pt-pb);};
+   x.clearRect(0,0,w,h);
+   x.strokeStyle=cc.rule;x.lineWidth=1;x.beginPath();x.moveTo(pl,py(0));x.lineTo(w-pr,py(0));x.moveTo(pl,pt);x.lineTo(pl,py(0));x.stroke();
+   x.strokeStyle=cc.acc2;x.lineWidth=1.5;x.beginPath();for(i=0;i<R.x.length;i++){if(i)x.lineTo(px(R.x[i]),py(R.y[i]));else x.moveTo(px(R.x[i]),py(R.y[i]));}x.stroke();
+   for(i=0;i<R.x.length;i++){x.fillStyle=cc.acc;x.beginPath();x.arc(px(R.x[i]),py(R.y[i]),4,0,6.283);x.fill();txt(x,String(R.x[i]),px(R.x[i]),h-pb+16,cc.soft,'center');}
+   txt(x,pf(ym,ym<100?1:0),pl-4,pt+10,cc.soft,'right');txt(x,'0',pl-4,py(0),cc.soft,'right');
+   txt(x,'가로 x = 1 … 10, 세로 y = x 의 '+pf(k,2)+' 제곱',w/2,h-4,cc.ink,'center');
+  }}
+ var rx=ranksOf(R.x),ry=ranksOf(R.y),same=0;for(i=0;i<10;i++)if(Math.abs(rx[i]-ry[i])<1e-9)same++;
+ H('tbns',tbl(['상관계수','값','무엇으로 계산하나'],[
+  {c:['피어슨 상관계수 r',pf(R.r,4),'x 와 y 의 값 그대로(선형관계의 정도)'],left:{2:1}},
+  {c:['스피어만 순위상관계수 ρ',pf(R.rho,4),'x 의 순위와 y 의 순위에 피어슨 공식 적용'],left:{2:1}}
+ ]));
+ H('rons','지수 <b>k='+pf(k,2)+'</b>. y 는 x 가 커질수록 항상 커지는 점 10개이고, x 의 순위와 y 의 순위가 같은 점은 <b>'+same+' / 10</b> 개입니다.');
+ var s='y 는 x 가 커질수록 항상 늘어나므로 y 의 순위가 x 의 순위와 모두 같아 스피어만 상관계수는 <b>'+pf(R.rho,4)+'</b> 로 고정입니다. 피어슨 상관계수는 점들이 직선에서 얼마나 벗어났는지를 보므로 k='+pf(k,2)+' 에서 <b>'+pf(R.r,4)+'</b> 입니다.';
+ s+=Math.abs(k-1)<1e-9?' k=1 에서는 점이 한 직선 위에 있어 두 값이 모두 1 입니다.':' k 가 1 에서 멀어질수록 곡선이 휘어 피어슨 값이 1 에서 멀어지지만, 순위는 그대로이므로 스피어만 값은 변하지 않습니다.';
+ H('cn7c',s);
+}
+
+/* ═══ §8 나머지 절 짝 가르기 ═══ */
+var T8=[
+ ['2장 제2절','단순회귀·다중회귀','설명변수 1개로 직선을 긋는 것이 단순회귀, k개로 선형 관계를 맞추는 것이 다중회귀','c21'],
+ ['2장 제2절','회귀분석의 가정','선형성·독립성·등분산성·비상관성·정상성(잔차 정규성). 같은 낱말 「정상성」이 시계열 절에서는 다른 뜻','c21'],
+ ['2장 제2절','최적회귀방정식','모든 조합을 AIC·BIC(작을수록 좋음)로 견주거나, 전진선택·후진제거·단계별방법으로 변수를 더하고 뺌','c43'],
+ ['2장 제3절','상관분석','피어슨(등간척도 이상), 스피어만(서열척도). 공분산은 단위 영향을 받음','c19'],
+ ['2장 제3절','다차원 척도법·주성분 분석','대상 사이 유사성을 거리로 시각화 / 상관 있는 변수를 분산 극대화 변수로 축약','c58'],
+ ['2장 제4절','시계열 예측','정상성(평균·분산·공분산 조건)을 만족해야 하고, 자기회귀·이동평균 모형과 분해 시계열을 씀','c55'],
+ ['3장 제1절','데이터 마이닝 개요','큰 데이터에서 쉽게 드러나지 않는 유용한 정보를 찾는 과정이며, 분류·추정·예측·연관·군집 같은 기능을 가짐','c46'],
+ ['3장 제2절','분류 분석과 모형 평가','타깃 값을 기준으로 학습해 새 데이터의 집단을 분류. 평가는 ROC 그래프·이익도표·향상도 곡선','c35'],
+ ['3장 제3절','군집 분석','이질적인 집단을 동질적인 그룹으로. K-평균·계층적·혼합분포군집·SOM','c53'],
+ ['3장 제4절','연관 분석','장바구니 분석. 구매 순서를 고려하면 순차패턴','c54'],
+ ['4장','텍스트 마이닝·사회연결망 분석','비정형 텍스트에서 정보 추출 / 연결 관계의 구조 분석','c56,c57']
+];
+
+/* ═══ 본문 글 ═══ */
+function fillScope(){
+ H('tbScope',tbl(['장','절'],SCOPE.map(function(r){return {c:[r[0],r[1]],left:{1:1}};})));
+ var N=CV.length,NW=0,NP=0;CV.forEach(function(r){if(!r[2])NW++;else if(r[5])NP++;});
+ T('h1n',String(N));T('h1c',String(NW));T('h1p',String(NP));T('h1q',String(N-NW-NP));
+}
+function fillText(){
+ H('p1a','과목 IV 의 범위는 네 장이고 한 장 안에 이름이 수십 개 나옵니다. 범위를 한 줄로 외우면 어느 항목이 비어 있는지 보이지 않으므로, 항목마다 이 트랙의 앞 장 어디에서 다뤘는지를 표로 맞춰 봅니다. 앞 장에서 직접 만진 항목은 이 편에서 다시 가르치지 않고 앞 장 링크만 겁니다. 앞 장에 없는 항목은 「이 편에서 처음」, 일부만 있는 항목은 덧붙임에 무엇이 처음인지 적었고, §2~§8 에서 정의부터 풉니다. 아래 단추로 지금 자기 말로 설명할 수 있는 항목만 표시하면, 약한 장과 다시 볼 곳이 함께 바뀝니다.');
+ H('ret1','§1 이 보인 것은 범위의 항목이 앞 장의 어느 자리와 이어지고 어느 항목이 이 편에서 처음 정의되는지입니다. §2 는 통계 분석의 맨 앞, 자료의 종류와 확률부터 시작합니다.');
+ H('p2a','숫자가 붙어 있다고 해서 모든 계산이 뜻을 갖지는 않습니다. 성별을 남=1, 여=2 로 저장해 평균을 내도 「평균 성별」은 없고, 섭씨 10 도에서 20 도로 올랐을 때 「두 배 뜨거워졌다」고 말해도 단위를 화씨로 바꾸면 말이 달라집니다. 어떤 계산이 뜻을 갖는지는 자료를 <b>어떤 척도로 쟀는가</b>가 가르고, 이 척도를 <b>명목·순서·구간·비율</b> 네 가지로 나눕니다. 명목척도와 순서척도로 잰 자료는 <b>질적 자료</b>, 구간척도와 비율척도로 잰 자료는 <b>양적 자료</b>라 부릅니다. 아래 실험은 같은 두 온도와 같은 두 무게를 단위만 바꿔 다시 재서, 비율이 어떤 척도에서 단위와 무관하게 남는지 보입니다.');
+ H('p2b','다음은 확률입니다. 통계적 실험에서 나타날 수 있는 모든 결과의 집합이 <b>표본공간</b>이고, 표본공간의 부분집합이 <b>사건</b>이며, 원소가 하나뿐인 사건이 <b>근원사건</b>입니다. 근원사건이 모두 같은 가능성이면 사건 E 의 확률은 n(E)/n(표본공간)이고, 확률은 세 조건을 만족합니다 — 1) 모든 사건의 확률이 0 이상 1 이하 2) 전체 표본공간의 확률이 1 3) 서로 배반인 사건(교집합이 공집합인 사건)들의 합집합의 확률은 각 확률의 합. 두 사건 A, B 가 P(A∩B)=P(A)P(B) 를 만족하면 <b>독립</b>이라 하고, 그러면 A 가 일어났다는 가정 아래서 B 의 확률(<b>조건부확률</b>)이 B 의 확률과 같아집니다. 독립과 배반은 다른 말이라는 것이 이 절에서 가장 많이 헷갈리는 짝입니다. 아래 실험은 두 주사위를 던진 서른여섯 가지 결과로 이 정의를 직접 센 수로 확인합니다.');
+ H('ret2','§2 가 보인 것은 숫자의 계산이 척도에 따라 뜻이 달라진다는 것(구간척도의 비율은 단위에 따라 바뀌고 비율척도의 비율은 안 바뀐다), 그리고 독립은 확률의 곱으로, 배반은 교집합의 비어 있음으로 따로 가린다는 것입니다. §3 은 모집단에서 일부를 뽑는 방법을 가릅니다.');
+ H('p3a','모집단 전체를 조사하는 <b>총조사</b>가 어려우면 일부만 뽑아 조사하는 <b>표본조사</b>를 하고, 그때 가장 중요한 것은 모집단을 대표할 수 있는 표본을 뽑는 일입니다. 뽑는 방법이 네 가지로 나뉩니다. <b>단순랜덤추출법</b>은 원소마다 번호를 붙이고 번호를 임의로 고릅니다. <b>계통추출법</b>은 일련번호를 순서대로 늘어놓고 K 개씩 구간으로 나눈 뒤 첫 구간에서 하나를 임의로 고르고 K 개씩 띄어서 뽑습니다. <b>집락추출법</b>은 모집단이 몇 개의 집락(떼)이 결합된 형태일 때 일부 집락을 랜덤으로 고르고 고른 집락에서 표본을 뽑습니다. <b>층화추출법</b>은 이질적인 모집단을 비슷한 것끼리 층으로 나눈 뒤 각 층에서 랜덤으로 뽑습니다. 같은 12곳을 뽑아도 방법에 따라 표본평균의 흔들림이 다르다는 것을 아래 실험으로 쟀습니다. 점포 48곳(지역 8곳 × 점포 6곳, 점포 면적 등급 4단계)의 월 매출 자료는 이 편의 가정입니다.');
+ H('ret3','§3 이 보인 것은 같은 크기의 표본이라도 뽑는 방법에 따라 표본평균이 흔들리는 크기가 다르고, 그 크기가 목록의 순서와 집락의 수에 따라 바뀐다는 것입니다. §4 는 표본 하나로 내린 판정이 틀릴 수 있는 길을 가릅니다.');
+ H('p4a','표본 하나로 「모평균이 50 이 아니다」라고 판정하면 틀릴 수 있습니다. 길이 두 갈래입니다. 모평균이 사실은 50 인데 표본평균이 우연히 커서 기각해 버리는 것이 <b>제1종 오류</b>(확률 α)이고, 모평균이 사실은 50 이 아닌데 표본평균이 충분히 크지 않아 기각하지 못하는 것이 <b>제2종 오류</b>(확률 β)입니다. 판정은 표본평균이 어느 값 이상이면 귀무가설을 기각한다는 규칙(그 값 이상의 영역이 <b>기각역</b>)으로 내리고, 그 경계를 정하는 기준이 <b>유의수준</b>(보통 0.01·0.05·0.1)입니다.');
+ H('p4b','두 오류는 한 경계에서 서로 반대로 움직이므로 안내는 제1종 오류의 크기를 먼저 고정한 뒤 제2종 오류가 최소가 되도록 기각역을 정합니다. 대립가설이 옳을 때 올바르게 기각할 확률 1−β 는 <b>검정력</b>이라 부르는 이 편의 보강입니다(안내는 이름을 적지 않습니다). 아래 그림은 귀무가설이 사실인 세계의 표본평균 분포와 대립가설이 사실인 세계의 분포를 한 그림에 겹치고, 경계 c 를 움직이면 α 와 β 가 어떻게 바뀌는지 숫자와 함께 보입니다.');
+ H('ret4','§4 가 보인 것은 한 경계에서 α 와 β 는 반대로 움직이고, α 를 고정한 채 표본수를 늘리거나 효과가 커져야 β 가 줄고 검정력이 오른다는 것입니다. §5 는 판정이 아니라 값을 추정하는 쪽으로 넘어갑니다.');
+ H('p5a','표본평균 하나로 모평균을 말하면 얼마나 가까운지 알 수 없습니다. 하나의 값을 택해 「모수가 이 값일 것」이라고 말하는 것이 <b>점추정</b>이고, 모평균의 대표적인 추정량은 표본평균, 모분산의 추정량은 표본분산입니다. 일정한 신뢰수준으로 「모수가 이 구간에 있을 것」이라고 말하는 것이 <b>구간추정</b>이며 그 구간이 신뢰구간입니다. 신뢰수준 95% 는 같은 방법으로 같은 크기의 표본을 무한히 뽑아 구간을 만들면 그중 95% 가 모수를 포함한다는 뜻이지, 계산해 놓은 구간 하나가 모수를 포함할 확률이 0.95 라는 뜻이 아닙니다. 아래 실험은 평균 170, 표준편차 8 인 모집단(이 편의 가정)에서 같은 크기의 표본을 1000번 뽑아 구간을 만들고, 정말 몇 개가 모평균을 포함하는지 셉니다.');
+ H('p5b','구간 식에서 σ 대신 표본표준편차 s 를 쓰는 까닭은 표본분산이 모분산을 추정하는 대표 추정량이기 때문이고, 표본분산은 편차 제곱합을 n 이 아니라 n−1 로 나눕니다. 왜 n−1 인지를 같은 모집단에서 두 분모로 표본분산을 계산해 평균을 견주어 봅니다.');
+ H('ret5','§5 가 보인 것은 신뢰수준 95% 가 구간을 만드는 방법의 성질이라는 것, σ 를 s 로 바꿀 때는 t 임계값이 필요하다는 것, 표본분산의 분모가 n−1 인 까닭입니다. §6 은 이 모든 계산이 서 있는 확률분포의 이름을 가릅니다.');
+ H('p6a','통계 분석은 수집한 자료가 특정한 확률분포를 따른다고 가정하고 시작합니다. 특정 값이 나타날 가능성이 확률적으로 주어지는 변수가 <b>확률변수</b>이고, 확률이 점들의 확률의 합(확률질량함수)이면 <b>이산형</b>, 확률이 곡선 아래의 넓이(확률밀도함수)이면 <b>연속형</b>입니다. 안내는 이산형을 베르누이·이항·기하·다항·포아송으로, 연속형을 균일·정규·지수로, 정규분포로부터 유도된 분포를 t·카이제곱·F 로 적습니다. 각 분포의 쓰임은 안내가 적지 않으므로 이 편의 설명입니다. 확률변수의 <b>기댓값</b>은 이산형이 Σx f(x), 연속형이 ∫x f(x)dx 이고, <b>분산</b>은 E(X−μ)², <b>표준편차</b>는 그 제곱근이며, 연속형의 제 q <b>백분위수</b>는 P(X≤x_q)=q/100 인 값입니다.');
+ H('p6b','범주가 둘인 시행의 성공 횟수가 이항분포이고, 범주가 셋 이상이면 <b>다항분포</b>입니다. 시행 n 번에서 범주별 횟수의 확률을 직접 세어 봅니다.');
+ H('ret6','§6 이 보인 것은 분포마다 평균·분산·모양이 모수로 정해진다는 것, 이산형은 막대의 높이가 확률이고 연속형은 구간의 넓이가 확률이라는 것, 그리고 t·카이제곱·F 가 정규 난수에서 만들어진다는 것입니다. §7 은 분포를 가정하지 않는 검정을 가릅니다.');
+ H('p7a','지금까지의 검정(t검정 같은 모수적 방법)은 모집단의 분포를 가정하고 표본평균과 표본분산으로 판정합니다. 표본이 작고 극단값이 하나 있으면 이 가정이 흔들립니다. 분포에 제약을 가하지 않고 관측값의 순위나 두 값 차이의 부호를 쓰는 것이 <b>비모수적 방법</b>이고, 안내는 쌍으로 관측된 표본의 <b>부호검정</b>, 윌콕슨의 <b>순위합검정</b>, 윌콕슨의 <b>부호순위합검정</b>, 만-위트니의 <b>U검정</b>, <b>런검정</b>, 스피어만의 <b>순위상관계수</b>를 대표로 적습니다. 두 독립 집단의 평균 비교에서 t검정과 순위합검정을 같은 자료로 견줍니다.');
+ H('p7b','쌍으로 관측한 자료에서는 차이의 부호만 보는 부호검정, 차이의 크기를 순위로 반영하는 부호순위합검정, 차이를 그대로 쓰는 대응표본 t검정이 갈립니다. 마지막 쌍의 차이를 움직여 세 검정이 어디서 달라지는지 봅니다.');
+ H('p7c','서열척도인 두 변수의 상관은 값 대신 순위로 계산한 <b>스피어만 순위상관계수</b>로 재고, 등간척도 이상인 두 변수의 선형관계는 <b>피어슨 상관계수</b>로 잽니다. 점이 직선 위에 있지 않아도 언제나 한 방향으로 증가한다면 두 값이 어떻게 달라지는지 y=x의 k 제곱으로 보입니다.');
+ H('ret7','§7 이 보인 것은 순위만 쓰는 검정은 극단값의 크기에 흔들리지 않고, 쌍 자료에서는 부호검정·부호순위합검정·t검정이 서로 다른 정보를 쓰며, 스피어만 상관은 곡선 관계에서도 단조 증가이면 1 이라는 것입니다. §8 은 통계 분석의 나머지 절과 마이닝의 이름을 짝으로 가릅니다.');
+ H('p8a','2장의 나머지 세 절과 3·4장은 앞 장에서 계산까지 풀어 본 방법이 많으므로, 이 절은 이름과 짝을 가르는 데 집중합니다. 아래 표가 항목마다 한 줄 정의와 앞 장의 자리를 한 번에 보입니다. 같은 낱말이 절마다 다른 뜻으로 쓰이는 대표가 「정상성」입니다.');
+ H('tb8',tbl(['절','이름','한 줄 정의','앞 장'],T8.map(function(r){return {c:[r[0],r[1],r[2],r[3].split(',').map(lk).join(' · ')],left:{1:1,2:1,3:1}};})));
+ H('p8b','다음은 앞 장에 이름만 있거나 아예 없는 정형 데이터 마이닝의 이름입니다. 이익도표와 향상도 곡선, 혼합분포군집과 자기조직화지도(SOM), 순차패턴, 데이터 마이닝의 기능 구분을 한 줄 정의로 가립니다.');
+ H('ret8','§8 이 보인 것은 나머지 절의 이름이 한 줄 정의로 가려지고, 앞 장에 있는 항목은 링크로 돌아가면 되며, 처음 나온 이름은 정의로 외울 수 있다는 것입니다. §9 는 지금까지의 영역을 섞어 약한 곳을 찾습니다.');
+ H('p9a','앞 절에서 푼 문항 가운데 열여덟 개를 영역을 섞어 다시 냅니다. 영역 이름이 붙어 있지 않으므로 문장의 단서만으로 어느 영역인지부터 가려야 합니다. 같은 문항을 절에서도 풀고 여기서도 풀면 아래 성적표에는 여기서 푼 답 하나만 들어갑니다.');
+ H('ret9','§9 가 보인 것은 약한 영역과 다시 볼 곳입니다. §10 에서 외울 것을 정리합니다.');
+ var M=[
+  '척도는 명목·순서·구간·비율이고, 질적 자료는 명목·순서, 양적 자료는 구간·비율입니다. 구간척도는 원점이 임의라 비율이 단위에 따라 바뀌고, 비율척도는 0 이 절대적입니다.',
+  '확률의 세 조건은 0 이상 1 이하, 표본공간의 확률 1, 배반 사건 합집합의 확률은 확률의 합입니다. 독립은 P(A∩B)=P(A)P(B), 배반은 교집합이 공집합이며 서로 다른 관계입니다.',
+  '표본추출은 단순랜덤·계통(첫 하나를 임의로 고르고 K 개씩 띄움)·집락(일부 집락만 뽑음)·층화(모든 층에서 뽑음)입니다. 같은 표본 크기라도 방법에 따라 표본평균의 흔들림이 다릅니다.',
+  '제1종 오류는 귀무가설이 옳은데 기각(α), 제2종 오류는 귀무가설이 옳지 않은데 채택(β)입니다. α 를 고정하고 β 를 최소화하며, 기각역은 귀무가설을 기각하는 통계량의 영역이고 p-값이 유의수준보다 작으면 기각합니다. 검정력 1−β 는 이 편의 보강입니다.',
+  '점추정은 하나의 값, 구간추정은 신뢰수준과 함께 구간입니다. 신뢰수준 95% 는 구간을 만드는 방법을 무한히 되풀이할 때의 비율이며 구간 하나의 확률이 아닙니다. 모분산을 모르면 t 분포(자유도 n−1)를 쓰고 표본분산은 n−1 로 나눕니다.',
+  '이산형은 베르누이·이항·기하·다항·포아송, 연속형은 균일·정규·지수이며 t·카이제곱·F 는 정규분포로부터 유도됩니다. 기댓값은 이산형 합, 연속형 적분이고 백분위수는 연속형에 대해 정의합니다.',
+  '모수적 방법은 분포를 가정하고, 비모수적 방법은 순위나 부호를 씁니다. 비모수 대표는 부호검정·윌콕슨 순위합·부호순위합·만-위트니 U·런검정·스피어만 순위상관입니다(순위합과 U 는 같은 계산의 두 이름이라는 것은 이 편의 정리).',
+  '회귀 가정의 정상성은 잔차 정규성이고 시계열 정상성은 평균·분산·공분산 조건으로 서로 다릅니다. 변수 선택은 AIC·BIC(작은 값)와 전진선택·후진제거·단계별방법이고 상관은 피어슨(등간 이상)·스피어만(서열)입니다.',
+  '이익도표는 등급별 누적, 향상도 곡선은 랜덤 모델 대비 향상, 혼합분포군집은 분포의 가중합을 EM 으로 추정, SOM 은 저차원 뉴런 지도, 순차패턴은 구매 순서까지 고려한 연관규칙입니다.',
+  '이 편의 숫자(점포 매출, 귀무가설 평균 50, 표준편차 10, 신장 모집단, 두 집단·쌍 자료)는 연습용 가정입니다. 시험 안내가 적은 값은 확률의 세 조건, 신뢰수준 90·95·99%, 유의수준 0.01·0.05·0.1, 분포의 이름입니다.'
+ ];
+ H('mem10',M.map(function(x){return '<li>'+x+'</li>';}).join(''));
+}
+
+
+/* ═══ 연결 ═══ */
+function chkSc(){var w=document.querySelectorAll('.tbwrap'),k;for(k=0;k<w.length;k++){w[k].removeAttribute('data-sc');if(w[k].scrollWidth>w[k].clientWidth+1)w[k].setAttribute('data-sc','1');}}
+['fill1','fillRT','fillDI','fillSM','fillPW','fillCI','fillVR','fillGD','fillMT','fillNG','fillNP','fillNS','fillRecap'].forEach(function(n){var f=window[n];window[n]=function(){f.apply(null,arguments);chkSc();};});
+window.addEventListener('resize',function(){fillPW();fillCI();fillGD();fillNS();chkSc();});
+function initUI(){
+ S.cv=CV.map(function(){return 0;});
+ H('dia',DA.map(function(d,i){return '<option value="'+i+'">'+d[0]+'</option>';}).join(''));
+ H('gdk',DKEYS.map(function(k){return '<option value="'+k+'">'+DIST[k].nm+(DIST[k].kind==='d'?' (이산형)':' (연속형)')+'</option>';}).join(''));
+ fillScope();fillText();
+ ['q1','q2','q3','q4','q5','q6','q7','q8','mix'].forEach(function(id){
+  renderQB(id);
+  onBtn('qb_'+id,function(b){
+   if(b.dataset.r){QS[id]=[];renderQB(id);fillRecap();return;}
+   var q=+b.dataset.q,o=+b.dataset.o;(QS[id]=QS[id]||[])[q]=o;
+   $('qc_'+id+'_'+q).outerHTML=qCard(id,q);sumQB(id);fillRecap();});
+ });
+ onBtn('tb1',function(b){var k=+b.dataset.k;S.cv[k]=S.cv[k]?0:1;fill1();});
+ function bindv(id,obj,key,fn,conv){var e=$(id);e.addEventListener('input',function(){obj[key]=conv?conv(e.value):+e.value;fn();});}
+ function setv(id,v){$(id).value=String(v);}
+ bindv('rt1',S.rt,'t1',fillRT);bindv('rt2',S.rt,'t2',fillRT);bindv('rw1',S.rt,'w1',fillRT);bindv('rw2',S.rt,'w2',fillRT);
+ $('dia').addEventListener('change',function(){S.di.a=+$('dia').value;fillDI();});
+ bindv('dis',S.di,'s',fillDI);
+ $('sho').addEventListener('change',function(){S.sm.sh=+$('sho').value;fillSM();});
+ $('smc').addEventListener('change',function(){S.sm.c=+$('smc').value;fillSM();});
+ bindv('smr',S.sm,'r',fillSM);bindv('smd',S.sm,'d',fillSM);
+ $('smbt').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.sm.m=+b.dataset.m;fillSM();});
+ bindv('pwn',S.pw,'ni',fillPW);bindv('pwd',S.pw,'D',fillPW);bindv('pwc',S.pw,'c',fillPW);
+ $('pwb').addEventListener('click',function(){S.pw.c=Math.round(cAt(0.05,NI[S.pw.ni])*100)/100;setv('pwc',S.pw.c);fillPW();});
+ bindv('cin',S.ci,'n',fillCI);
+ $('cil').addEventListener('change',function(){S.ci.L=+$('cil').value;fillCI();});
+ $('cim').addEventListener('change',function(){S.ci.m=+$('cim').value;fillCI();});
+ bindv('vrn',S.vr,'n',fillVR);
+ gdSetup();
+ $('gdk').addEventListener('change',function(){S.gd.k=$('gdk').value;gdSetup();fillGD();});
+ [1,2].forEach(function(j){$('gp'+j).addEventListener('input',function(){S.gd.v[S.gd.k][j-1]=+$('gp'+j).value;fillGD();});});
+ $('gdq').addEventListener('input',fillGD);
+ bindv('mtn',S.mt,'n',fillMT);bindv('mt1',S.mt,'p1',fillMT);bindv('mts',S.mt,'s',fillMT);
+ bindv('ngv',S.ng,'i',fillNG);bindv('npd',S.np,'i',fillNP);bindv('nsk',S.ns,'i',fillNS);
+ setv('rt1',S.rt.t1);setv('rt2',S.rt.t2);setv('rw1',S.rt.w1);setv('rw2',S.rt.w2);setv('dis',S.di.s);
+ setv('smr',S.sm.r);setv('smd',S.sm.d);setv('pwn',S.pw.ni);setv('pwd',S.pw.D);setv('pwc',S.pw.c);
+ setv('cin',S.ci.n);setv('vrn',S.vr.n);setv('mtn',S.mt.n);setv('mt1',S.mt.p1);setv('mts',S.mt.s);
+ setv('ngv',S.ng.i);setv('npd',S.np.i);setv('nsk',S.ns.i);setv('sho',S.sm.sh);setv('smc',S.sm.c);
+ fill1();fillRT();fillDI();fillSM();fillPW();fillCI();fillVR();fillGD();fillMT();fillNG();fillNP();fillNS();fillRecap();
+}
+try{initUI();}catch(e){var mm=document.createElement('pre');mm.textContent='초기화 오류: '+e.message;document.body.appendChild(mm);throw e;}
+</script>
+<script src="../tutor.js"></script>
+</body>
+</html>
