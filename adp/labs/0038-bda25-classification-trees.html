@@ -1,0 +1,1101 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 25장 · 분류 트리와 규칙 기반 모델 (분류 나무·가지치기·규칙·배깅·랜덤 포레스트·에이다부스트)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+
+td code,th code{overflow-wrap:anywhere}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#tb7 td:first-child{white-space:nowrap}
+.two>*{min-width:0}
+.fb[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dtab tr.tst td{color:var(--warn);font-weight:700}
+.rep b{color:var(--accent)}
+.mapt td{font-size:.8rem}
+.mapt td.l2{white-space:normal;min-width:11rem}
+.gt td.ok{color:var(--good);font-weight:700}
+
+.eq math[display="block"]{margin:1.1rem 0}
+
+.gt.click td.cell{cursor:pointer}
+.gt td.bst{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.cand{box-shadow:inset 0 0 0 2px var(--accent2)}
+.gt td.bst.cand{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.pick,.gt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+td.l2{text-align:left}
+.rowlab+.cmdrow{margin-top:.2rem}
+.ivrow{font-size:.84rem;margin:.2rem 0}
+.sub2{font-size:.84rem;color:var(--soft)}
+
+.treebox{max-height:240px;overflow:auto;font-size:.76rem}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.mapt td.l2{min-width:0;font-size:.78rem}
+.mapt th{font-size:.78rem}
+.evbox{margin-top:.4rem}
+.dsel .fb{min-height:44px}
+
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+<body>
+
+
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 고급 파트 · 분류 트리와 규칙 기반 모델</span></nav>
+
+<p class="eyebrow">빅데이터 분석 25장 · 문서형 실험실</p>
+<h1>질문을 이어 붙여 승인과 반려를 가르는 나무 — 한 그루에서 규칙으로, 숲으로, 이어 붙이기까지 (지원 심사 예측)<small>10장(분류 알고리즘) §3 의 의사결정나무와 §6 의 배깅, 15장(과적합과 교차검증) §3 의 5겹과 부트스트랩, 19장(회귀 트리와 규칙 기반 모델)의 가지치기·랜덤 포레스트·부스팅, 22장(분류 모델 성능 측정) §1 의 카파, 24장(비선형 분류 모델) §5 의 새 자료 100벌 판정 기준을 보았습니다. 19장은 나무로 숫자를 맞혔고, 이 편은 같은 도구로 승인과 반려를 가릅니다. 지원 120건을 두 열로 가르는 <b>질문 하나</b>(§1)에서 시작해, 끝까지 키운 나무를 접고(§2), 나무의 가지를 <b>규칙</b>으로 읽고 줄이고(§3), 나무 여러 그루를 따로 키워 <b>투표</b>시키고(§4), 앞 나무가 틀린 건을 다음 나무가 이어받게 한(§5) 뒤, 이 방법들의 우열이 <b>자료의 모양에 묶여 있다</b>는 것을 새 자료 100벌로 확인합니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 부모 칸의 지니·엔트로피와 열마다 가장 좋은 첫 질문의 문턱·이득, 깊이별 잎 수와 훈련 정확도, 끝까지 키운 나무의 잎 수와 새 지원 3,000건 정확도, 가지치기 α 목록의 잎 수·5겹 정확도와 고른 α, 얕은 나무의 승인 규칙과 단순화, 배깅·랜덤 포레스트의 나무 수별 새 지원 정확도, 에이다부스트 단계 수의 5겹 정확도와 고른 M, 다섯 모델의 새 지원 3,000건 정확도와 카파를 쓰는 순서입니다.">
+  <b>[문제]</b> 한 심사 기관이 지원 건 <b>120건</b>의 승인 여부를 기록했습니다. 120건은 이 기관이 앞으로 받을 지원 전체에서 뽑은 <b>표본</b>으로 읽습니다. 열은 넷입니다. <code>id</code> 는 1~120 번호, <code>x1</code> 은 <b>예산지표</b>, <code>x2</code> 는 <b>기간지표</b>(둘 다 0 이상 10 미만, 소수 둘째 자리), <code>approve</code> 는 <b>승인 여부</b>(승인 1, 반려 0)입니다. 지표 둘은 평가 항목 두 개의 값입니다. 나무는 값의 크기 순서만 보므로 열을 표준화하지 않습니다(14장 §1 의 표준화는 거리를 쓰는 모델에 필요했습니다).
+  가지치기의 세기 α(§2)와 에이다부스트의 단계 수 M(§5)은 훈련 120건 안에서 <b>5겹</b>으로 고릅니다. 번호 j(id 에서 1 을 뺀 값, 0부터)를 5로 나눈 나머지가 같은 건이 한 조(24건)이고, 한 조를 빼고 나머지 96건으로 키운 나무가 빼 둔 조를 채점합니다. 5겹 정확도가 가장 높은 설정을 고르고, 같은 설정이 여럿이면 <b>더 단순한 쪽</b>(α 는 더 큰 쪽, M 은 더 작은 쪽)을 고릅니다.
+  <b>이 자료로 무엇을 묻는가</b> — <b>"질문을 이어 붙인 나무는 승인과 반려를 어떻게 가르고, 나무를 줄이거나 여러 그루로 늘리는 방법은 새 자료에서 서로 어떻게 다른가."</b> 다섯 가지를 풉니다.
+  <ol>
+    <li>부모 칸(훈련 120건 전체)의 지니·엔트로피를 쓰고, x1·x2 각각에서 이득이 가장 큰 첫 질문의 문턱과 이득을 쓰세요. 질문을 거듭할 때 깊이별 잎 수와 훈련 정확도도 쓰세요(§1).</li>
+    <li>끝까지 키운 나무의 잎 수와 정확도를 쓰고, 가지치기 α 목록의 잎 수·훈련·5겹 정확도와 5겹으로 고른 α 의 새 지원 3,000건 정확도를 쓰세요(§2).</li>
+    <li>깊이 3·잎 최소 4건인 얕은 나무에서 승인 규칙을 뽑아 규칙 수·조건 수를 쓰고, 조건을 지워 단순화한 결과를 쓰세요(§3).</li>
+    <li>배깅과 랜덤 포레스트 50그루의 나무 하나하나와 다수결의 새 지원 3,000건 정확도를 쓰세요(§4).</li>
+    <li>에이다부스트 단계 수 M 의 5겹 정확도와 고른 M 을 쓰고, 다섯 모델(가지친 나무·규칙·배깅·랜덤 포레스트·부스팅)을 새 지원 3,000건의 정확도·카파로 견준 뒤 새 자료 100벌에서도 되풀이되는지 쓰세요(§5).</li>
+  </ol>
+  <details><summary>자료를 만든 규칙 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
+    <ul style="margin:.2rem 0;padding-left:1.1rem">
+      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 22장~24장과 같은 규칙입니다.
+        <ul style="margin:.2rem 0;padding-left:1.1rem">
+          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다(32비트 정수 연산).</li>
+          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code>.</li>
+        </ul></li>
+      <li><b>지원 자료</b>(<b>계단형</b>, §1~§5): 기준 시드 g 에서 균일 난수 세 줄 <code>u1</code>, <code>u2</code>, <code>uf</code> 를 시드 g, g+1009, g+2018 로 각각 n개씩 냅니다. i 번째 건(i = 0, …, n−1)의 <code>x1 = 10·u1[i]</code>, <code>x2 = 10·u2[i]</code> 를 소수 둘째 자리로 반올림(<code>f"{x:.2f}"</code>)합니다. 승인 여부는 <b>반올림한 값</b>으로 정합니다. x1 &lt; 4 이면 승인(1), 아니면 x2 &lt; 5 이면 반려(0), 아니면 x1 &gt; 7 이면 승인, 아니면 반려입니다. 마지막으로 <code>uf[i] &lt; 0.08</code> 이면 승인 여부를 뒤집습니다(심사 잡음 8%).</li>
+      <li><b>이 자료</b>: n = 120, g = 26000. <b>새 지원 3,000건</b>(설정을 고른 뒤 채점하는 자료): n = 3000, g = 31000. <b>새 자료 100벌</b>: 벌 번호 q = 1~100 번째 훈련 자료는 n = 120, g = 26000 + 10007·q 이고, <b>채점 자료도 벌마다 새로</b> n = 3000, g = 640000 + 10007·q 로 만듭니다(모든 벌이 같은 채점 자료를 나눠 쓰지 않습니다).</li>
+      <li><b>대각선형</b>(§5 의 둘째 설계): 같은 난수 줄과 반올림에서 승인 여부를 <code>x1 + x2 &gt; 10</code> 이면 승인, 아니면 반려로 정하고(반올림한 값으로 판정) 같은 뒤집기를 합니다. 새 지원 3,000건·새 자료 100벌의 시드 규칙은 같습니다.</li>
+      <li><b>숲의 난수</b>(§4, §5): 나무 번호 b(0부터)의 부트스트랩 표본은 시드 s + b 의 난수 n개로, 난수 u 마다 ⌊u·n⌋ 번째 건을 한 번 뽑은 것입니다(같은 건이 여러 번 뽑힐 수 있음). 이 자료의 숲은 s = 7000 입니다. 랜덤 포레스트 나무는 시드 s + 500000 + b 의 난수열을, 질문을 찾는 자리(순수하지 않고 건수가 2 이상인 칸)마다 하나씩 왼쪽 가지부터 깊이 우선 차례로 씁니다. 난수 u &lt; 0.5 이면 x1·x2 의 차례로, 아니면 x2·x1 의 차례로 살펴 그 칸에서 값이 모두 같지 않은 <b>첫 열 하나</b>로만 질문을 찾습니다.</li>
+    </ul>
+  </details>
+  <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (apps25.csv)</button></div>
+  <div class="dtab" id="dtabBox" style="display:none">
+    <div class="rowlab">apps25.csv (<span class="qv-nrows"></span>줄)</div>
+    <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>위 <b>내려받기</b> 단추로 <code>apps25.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
+    <li>코드는 파일 하나 <code>trees25.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python trees25.py</code> 를 입력하면 몇 초 안에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>분류 나무 (classification tree)·질문 (question)·잎 (leaf)·깊이 (depth)·지니 불순도 (Gini impurity)·엔트로피 (entropy)·이득 (gain) — §1</li>
+    <li>가지치기 (pruning)·약한 고리 (weakest link)·g·α 목록 — §2 (회귀 나무는 19장 §2 에서 정의했고, 이 편은 SSE 자리에 지니 불순도를 넣습니다)</li>
+    <li>규칙 (rule)·조건 (condition)·규칙 단순화 (rule simplification) — §3</li>
+    <li>다수결 투표 (majority vote)·랜덤 포레스트의 열 하나 규칙(mtry = 1) — §4(배깅 (bagging)과 부트스트랩은 10장 §6·15장 §3 에서 이미 정의했습니다)</li>
+    <li>에이다부스트 (AdaBoost)·표본 가중치·학습기 가중치·단계 수 M — §5</li>
+  </ol>
+  <div class="note"><b>문자 약속</b>: <b>x1</b>·<b>x2</b> 는 예산지표·기간지표, <b>p<sub>0</sub></b>·<b>p<sub>1</sub></b> 은 한 칸 안의 반려·승인 비율(이 편에는 검정이 나오지 않으므로 p값과 헷갈릴 일이 없습니다), <b>n</b> 은 건수, <b>t</b> 는 질문의 문턱, <b>g</b> 는 §2 에서 가지 하나를 접을 때의 점수, <b>α</b> 는 §2 의 가지치기 세기(건당 불순도의 문턱. 24장의 α 는 신경망 가중치 감쇠라 다른 양입니다), <b>B</b> 는 숲의 나무 수, <b>M</b> 은 에이다부스트의 단계 수, <b>ε</b> 는 에이다부스트 한 단계의 가중 오차율, <b>q</b> 는 새 자료 100벌의 벌 번호입니다. 정확도·카파(22장 §1)·5겹·부트스트랩은 다시 풀지 않고 씁니다. 이 편의 숫자는 모두 이 120건의 값이고, 새 지원 3,000건과 새 자료 100벌의 값에는 따로 표시합니다. 이 편의 값은 모두 화면이 이 자료로 계산한 값입니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>키우기 → 줄이기 → 합치기</b> 세 걸음입니다. 키우기는 질문을 거듭해 나무를 자라게 하는 일(§1), 줄이기는 자란 나무를 접거나 규칙으로 풀어 짧게 만드는 일(§2~§3), 합치기는 나무 여러 그루의 판정을 모으는 일(§4~§5)입니다. 설정(α·M)은 훈련 120건의 5겹으로만 고르고, 새 지원 3,000건과 새 자료 100벌은 확인에만 씁니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th><th>앞 장에서 온 도구</th></tr>
+    <tr><td>§1 질문 하나</td><td class="l">좋은 질문을 지니·엔트로피로 재고, 질문을 거듭해 계단 경계를 만들기</td><td><b>키우기</b></td><td class="l">10장 §3 의사결정나무</td></tr>
+    <tr><td>§2 가지치기</td><td class="l">끝까지 자란 나무에서 쓸모가 적은 가지부터 접고 α 를 5겹으로 고르기</td><td><b>줄이기</b>(α)</td><td class="l">19장 §2 약한 고리, 15장 5겹</td></tr>
+    <tr><td>§3 규칙</td><td class="l">가지를 「IF … THEN 승인」으로 읽고 조건을 지워 짧게 만들기</td><td><b>줄이기</b>(규칙)</td><td class="l">19장 §3 규칙</td></tr>
+    <tr><td>§4 배깅·랜덤 포레스트</td><td class="l">나무 여러 그루를 따로 키워 다수결, 열을 하나로 제한해 닮음 줄이기</td><td><b>합치기</b>(독립)</td><td class="l">10장 §6 배깅, 19장 §4 랜덤 포레스트</td></tr>
+    <tr><td>§5 부스팅·견주기</td><td class="l">앞 나무가 틀린 건을 이어받기, 다섯 모델을 두 설계에서 견주기</td><td><b>합치기</b>(순차) · 점수(착지)</td><td class="l">19장 §5 부스팅, 24장 §5 새 자료 100벌</td></tr>
+    <tr><td>§6 답안과 요점</td><td class="l">Python 코드와 출력, 외울 것</td><td>전 걸음</td><td class="l">24장 답안</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§5 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 직선 하나로 가르기 어려운 승인과 반려를, 질문 하나로 둘로 나누면 얼마나 가를 수 있나</h2>
+<p class="where">뼈대 걸음 <b>키우기</b> — 질문 하나가 좋은지 재는 자를 만들고, 그 질문을 거듭해 나무를 자라게 합니다.</p>
+<p style="font-size:.94rem">지원 <span class="qv-n"></span>건 가운데 승인이 <span class="qv-npos"></span>건, 반려가 <span class="qv-nneg"></span>건입니다. 늘 <span class="qv-majName"></span> 쪽으로 답하는 규칙의 정확도는 <span class="qv-maj"></span> 입니다(22장 §1 이 말한 기준선). 아래 왼쪽 그림처럼 두 열로 점을 찍으면 승인(●, 주황)과 반려(■, 파랑)가 섞여 있어 직선 하나로 깔끔하게 가르기 어려워 보입니다. 10장 §3 의 의사결정나무는 다른 길을 갑니다. 「x1 이 어떤 값 t 이하인가?」처럼 <b>열 하나와 문턱 하나</b>로 된 <b>질문</b> (question)을 던져 건들을 왼쪽·오른쪽 두 <b>칸</b>으로 나누고, 각 칸에서 다시 질문하는 것입니다. 문턱 후보는 이웃한 서로 다른 값의 한가운데입니다.</p>
+<p style="font-size:.94rem">그런데 문턱은 수십 개이고 열도 둘입니다. 어느 질문이 <b>좋은 질문</b>인지 재는 자가 있어야 합니다. 좋은 질문은 나눈 두 칸이 각각 한쪽(승인 아니면 반려)으로 쏠리게 하는 질문입니다. 칸 안이 얼마나 뒤섞였는지를 재는 자가 <b>불순도</b>이고, 이 편은 두 가지를 씁니다. 칸의 승인 비율을 p<sub>1</sub>, 반려 비율을 p<sub>0</sub> = 1 − p<sub>1</sub> 이라 할 때 <b>지니 불순도</b> (Gini impurity)와 <b>엔트로피</b> (entropy)는 다음과 같습니다. 둘 다 반반 섞였을 때 가장 크고(지니 0.5, 엔트로피 1) 한쪽뿐이면 0 입니다.</p>
+<div class="eq">
+  <span class="eqlab">한 칸의 불순도 — 지니와 엔트로피 (로그의 밑은 2)</span>
+  <math display="block"><mrow><mi>지니</mi><mo>=</mo><mn>1</mn><mo>−</mo><msubsup><mi>p</mi><mn>0</mn><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>p</mi><mn>1</mn><mn>2</mn></msubsup><mspace width="2em"/><mi>엔트로피</mi><mo>=</mo><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><msub><mi>log</mi><mn>2</mn></msub><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><msub><mi>log</mi><mn>2</mn></msub><msub><mi>p</mi><mn>1</mn></msub></mrow></math>
+  <span class="note">p 가 0 인 항은 0 으로 셉니다. 두 자 모두 칸이 순수할수록 작아지는 것이 같고, 값의 크기(단위)만 다릅니다.</span>
+</div>
+<p style="font-size:.94rem">질문의 점수는 <b>이득</b> (gain)입니다. 질문 전의 칸(부모)의 불순도에서, 질문 뒤 두 칸의 불순도를 <b>건수 비율로 가중평균</b>한 값을 뺍니다. 이득이 클수록 질문이 칸을 더 순수하게 만든 것입니다.</p>
+<div class="eq">
+  <span class="eqlab">질문의 이득 — 왼쪽 칸 n<sub>L</sub>건, 오른쪽 칸 n<sub>R</sub>건, 부모 n건</span>
+  <math display="block"><mrow><mi>이득</mi><mo>=</mo><mi>불순도</mi><mo stretchy="false">(</mo><mi>부모</mi><mo stretchy="false">)</mo><mo>−</mo><mfrac><msub><mi>n</mi><mi>L</mi></msub><mi>n</mi></mfrac><mi>불순도</mi><mo stretchy="false">(</mo><mi>왼쪽</mi><mo stretchy="false">)</mo><mo>−</mo><mfrac><msub><mi>n</mi><mi>R</mi></msub><mi>n</mi></mfrac><mi>불순도</mi><mo stretchy="false">(</mo><mi>오른쪽</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">이 편은 지니 기준으로 질문을 고르고(scikit-learn 기본값과 같습니다), 엔트로피는 같은 질문이 뽑히는지 견주는 데 씁니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 문턱을 끌 때 왼쪽·오른쪽 칸의 승인·반려 건수와 불순도, 이득이 어떻게 바뀌는지 2) 이득 곡선의 가장 높은 곳이 x1 과 x2 에서 얼마나 다른지 3) 지니와 엔트로피를 바꾸면 가장 높은 곳이 움직이는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">질문 하나의 이득 — 열과 문턱을 고르고 두 칸의 불순도를 읽기 (훈련 120건)</div>
+  <div class="fbrow" id="f1"></div>
+  <div class="fbrow" id="c1"></div>
+  <div class="ctrl"><label for="sT1">문턱 t (후보 중 몇 번째)</label><input type="range" id="sT1" min="0" max="100" step="1" value="0"><output id="oT1"></output></div>
+  <div class="fbrow"><button class="fb" id="best1" type="button">이득이 가장 큰 문턱으로</button></div>
+  <div class="two">
+    <div><canvas id="cv1a"></canvas></div>
+    <div><canvas id="cv1b"></canvas></div>
+  </div>
+  <div id="lg1"></div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <div class="readout" id="ro1"></div>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<p style="font-size:.94rem">질문 하나로 나눈 칸을 다시 질문으로 나누는 일을 거듭하면 나무가 자랍니다. 매 칸에서 <b>그 순간 이득이 가장 큰 질문 하나</b>만 고르는 것을 <b>탐욕적</b> (greedy)이라 부릅니다(뒤를 내다보지 않고 한 걸음 앞만 봅니다). 더 나눌 수 없는(순수하거나 값이 모두 같은) 칸이 <b>잎</b> (leaf)이고, 잎은 그 칸에서 더 많은 쪽으로 답합니다. 뿌리에서 잎까지 내려간 질문의 수가 <b>깊이</b> (depth)입니다. 아래 슬라이더로 깊이를 한 층씩 늘려 보세요.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 깊이를 늘릴 때 칸 경계가 어떤 모양으로 늘어나는지 2) 훈련 정확도가 깊이마다 얼마나 오르는지 3) 잎이 몇 개가 될 때 훈련 정확도가 1.000 에 닿는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">깊이를 늘리며 나무 키우기 — 매 칸에서 지니 이득이 가장 큰 질문 (훈련 120건)</div>
+  <div class="ctrl"><label for="sD1">깊이 상한</label><input type="range" id="sD1" min="0" max="7" step="1" value="1"><output id="oD1"></output></div>
+  <div class="two">
+    <div><canvas id="cv1c"></canvas></div>
+    <div><div class="rowlab">질문 목록 (칸의 건수는 승인·반려 순)</div><pre class="treebox" id="tr1"></pre></div>
+  </div>
+  <div id="lg1c"></div>
+  <div class="tbwrap"><table class="gt" id="tb1d"></table></div>
+  <div class="readout" id="ro1d"></div>
+</div>
+<div class="concl"><p id="cn1d"></p></div>
+<div class="qna" data-label="지니와 엔트로피는 무엇이 다른가요?" data-q="지니와 엔트로피 가운데 어느 것으로 질문을 고르나요? 결과가 다른가요?">
+  <p>두 자 모두 칸이 순수할수록 작아지고 반반일 때 가장 커서 질문의 순위가 대개 같습니다. 이 자료의 첫 질문은 두 기준에서 같은 열·같은 문턱입니다(위 표: x1 <span class="qv-ggBest"></span>). 같은 규칙으로 새로 만든 자료 100벌(q = 1~100)의 훈련 120건에서 첫 질문의 열과 문턱이 두 기준에서 같았던 벌은 <b><span class="qv-eqRoot"></span>벌</b>이었습니다. 나머지 벌에서는 두 기준이 서로 다른 첫 질문을 골랐다는 뜻입니다. 그래서 「대개 같다」는 말은 이 자료에서 100벌 중 이만큼 같다는 뜻이고, 어느 쪽이 항상 낫다는 말은 아닙니다. 엔트로피는 로그를 계산해야 해서 계산이 조금 더 들고, 이 편은 지니를 씁니다.</p>
+</div>
+<div class="qna" data-label="탐욕적으로 질문을 고르면 항상 최선의 나무가 되나요?" data-q="매번 이득이 가장 큰 질문만 고르면 최선의 나무가 되나요? 이득이 0 인 질문은 어떻게 하나요?">
+  <p>보장이 없습니다. 한 걸음 앞의 이득만 보기 때문에, 질문 하나로는 이득이 없어도 두 질문을 이으면 완전히 가르는 경우를 놓칠 수 있습니다. 가장 작은 예가 「x1·x2 가 서로 다를 때만 승인」(배타적 논리합, XOR)입니다. 값이 0 또는 1 인 네 가지 조합을 세 번씩 모은 12건으로 재 보면 x1 의 문턱 0.5 의 이득은 <span class="qv-xorG1"></span>, x2 의 문턱 0.5 의 이득은 <span class="qv-xorG2"></span> 이어서 둘 다 이득이 없습니다. 그래도 이 편의 나무는 분할할 수 있는 질문이 있으면 이득이 0 이라도 나누므로(scikit-learn 도 같습니다), 두 번 질문한 뒤 잎 <span class="qv-xorL"></span>개에서 훈련 정확도는 <span class="qv-xorA"></span> 입니다. 이득이 0 인 질문을 거부하는 나무였다면 이 자료를 전혀 가르지 못했을 것입니다.</p>
+</div>
+<div class="qna" data-label="두 열의 이득이 거의 같으면 어떻게 되나요?" data-q="x1 의 이득과 x2 의 이득이 거의 같으면 나무는 어떻게 되나요?">
+  <p>이득이 정확히 같으면 이 편의 나무는 먼저 살핀 열(x1)을 고르고, scikit-learn 은 <code>random_state</code> 가 정한 순서에서 먼저 살핀 열을 고릅니다(§6). 정확히 같지 않고 근소하게 다르면 더 큰 쪽이 이깁니다. 그런데 이득이 비슷한 두 열은 자료가 조금만 달라져도 순위가 뒤바뀝니다. 같은 규칙(계단형)으로 새로 만든 자료 100벌의 첫 질문은 x1 이 <span class="qv-rt0x1"></span>벌, x2 가 <span class="qv-rt0x2"></span>벌이었고, 두 열이 같은 비중으로 판정에 든 대각선형 자료 100벌에서는 x1 이 <span class="qv-rt1x1"></span>벌, x2 가 <span class="qv-rt1x2"></span>벌이었습니다. 이것이 나무 한 그루가 <b>표본이 바뀌면 질문이 달라지는</b> 이유의 하나이고, §4 가 이 흔들림을 다룹니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret1"></p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 끝까지 키운 나무는 훈련 건을 모두 맞히는데 새 지원에서는 어떤가, 쓸모가 적은 가지만 골라 접을 수는 없나</h2>
+<p class="where">뼈대 걸음 <b>줄이기</b>(α) — §1 에서 자란 나무를 거꾸로 접습니다. 19장 §2 의 약한 고리와 15장 §3 의 5겹을 씁니다.</p>
+<p style="font-size:.94rem">§1 의 깊이 슬라이더를 끝까지 올리면 잎 <span class="qv-fullLeaves"></span>개에서 훈련 정확도가 <span class="qv-fullTr"></span> 입니다. 훈련 120건을 하나도 틀리지 않는 나무입니다. 그런데 설정을 고르는 데 쓰지 않은 <b>새 지원 3,000건</b>에서는 정확도가 <span class="qv-fullTe"></span> 입니다. 훈련에서 한 건도 틀리지 않으려고 판정이 뒤바뀐 건(8% 잡음)까지 한 칸씩 따로 외운 흔적이 새 지원에서는 오답으로 돌아옵니다. 깊이 상한(19장 §1)은 모든 가지에 같은 층 수를 허락하지만, 어떤 가지는 두세 층이면 충분하고 어떤 가지는 더 깊이 갈 값어치가 있을 수 있습니다. 그래서 먼저 끝까지 키우고 값어치가 적은 가지부터 접는 길을 씁니다. 이름은 <b>비용-복잡도 가지치기</b> (cost-complexity pruning)입니다.</p>
+<p style="font-size:.94rem">칸 t 의 <b>R(t)</b> 를 「칸의 지니 불순도 × (칸의 건수 ÷ 훈련 건수)」라 두겠습니다. 가지 하나를 접으면(그 가지 아래 질문을 모두 없애고 칸 하나로 합치면) 불순도 합이 늘고 잎이 줄어듭니다. 늘어난 불순도를 줄어드는 잎 수로 나눈 값을 그 가지의 <b>g</b> 라 부르겠습니다. g 는 「잎 하나를 줄이는 대가」이고 작을수록 접어도 아깝지 않은 가지입니다. g 가 가장 작은 가지를 <b>약한 고리</b> (weakest link)라 부르며, 약한 고리부터 하나씩 접습니다. 하나 접으면 윗가지의 g 가 달라지므로 접을 때마다 g 를 다시 구합니다. 19장 §2 와 같은 방식이고 SSE 자리에 지니 불순도를 넣었습니다.</p>
+<div class="eq">
+  <span class="eqlab">가지 t 의 g — 접으면 늘어나는 불순도(R(t) 에서 t 아래 잎들의 R 합을 뺀 값)를 줄어드는 잎 수로 나눈 값</span>
+  <math display="block"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><munder><mo>∑</mo><mrow><mtext>t 아래 잎 l</mtext></mrow></munder><mi>R</mi><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo></mrow><mrow><mtext>t 아래 잎 수</mtext><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>
+  <span class="note">R 이 이미 건수 비율로 나눈 값이라 g 는 「잎 하나당 건당 불순도」입니다. <b>α 목록</b>은 이 나무가 접히는 순서에서 나온 g 의 값들(작은 것부터, 앞에 0 포함)입니다. α 를 정하면 g 가 α 이하인 동안 접습니다. 5겹의 조마다 같은 α 목록으로 접고, 조의 나무에서는 훈련 건수 96 을 R 의 나누는 수로 씁니다.</span>
+</div>
+<p style="font-size:.94rem">아래 표는 이 나무(훈련 120건)가 실제로 접히는 순서입니다. 한 번 접을 때마다 남은 가지의 g 를 다시 구해 가장 작은 것을 고른 결과이고, 잎 하나를 줄이는 대가가 작은 가지부터 접힙니다.</p>
+<div class="tbwrap"><table class="gt" id="tb2s"></table></div>
+<div class="read"><b>무엇을 볼지</b> — 1) α 번호을 올릴 때 잎이 어떻게 줄고 훈련 정확도가 어떻게 움직이는지 2) 5겹 정확도가 α 번호에 따라 어떻게 달라지는지, 같은 정확도가 있는지 3) 아래 단추로 5겹이 고른 α 의 새 지원 3,000건 정확도를 끝까지 키운 나무와 견주어 보세요.</div>
+<div class="lab">
+  <div class="labtitle">가지치기 α 번호에 따른 나무 — 0번(끝까지 키운 나무)에서 오른쪽으로 갈수록 많이 접습니다</div>
+  <div class="ctrl"><label for="sA2">α 번호 (목록의 몇 번째)</label><input type="range" id="sA2" min="0" max="6" step="1" value="0"><output id="oA2"></output></div>
+  <div class="fbrow"><button class="fb" id="btnA2" type="button">5겹으로 α 고르기</button></div>
+  <div class="two">
+    <div><canvas id="cv2a"></canvas></div>
+    <div><canvas id="cv2b"></canvas></div>
+  </div>
+  <div id="lg2"></div>
+  <div class="readout" id="ro2"></div>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+</div>
+<div class="concl"><p id="cn2"></p></div>
+<p style="font-size:.94rem">위는 이 자료 한 벌의 결과입니다. 가지치기가 새 자료에서도 되풀이해서 낫다고 말하려면 새 자료로 확인해야 합니다. 아래 단추는 같은 규칙으로 지원 120건을 100번 새로 만들어(벌 번호 q = 1~100, 계단형은 이 자료와 같은 규칙이고 대각선형은 §5 가 둘째 설계로 정의합니다), 벌마다 끝까지 키운 나무와 그 벌의 5겹으로 α 를 고른 가지친 나무를 만들고, <b>벌마다 새로 뽑은 채점 3,000건</b>으로 정확도를 잽니다. 판정은 24장 §5 와 같은 한 기준입니다. <b>짝 차이(가지친 나무 − 끝까지 키운 나무)의 평균 ÷ 표준오차(100벌 차이의 표준편차 ÷ √100)가 2 이상이면 구별됨</b>, 아니면 구별하지 못함입니다.</p>
+<div class="lab">
+  <div class="labtitle">새 자료 100벌 — 끝까지 키운 나무와 5겹으로 접은 나무</div>
+  <div class="fbrow dsel" id="ds2"></div>
+  <div class="fbrow"><button class="fb" id="run2" type="button">새 자료 100벌 돌리기</button><span class="note" id="prog2"></span></div>
+  <div id="res2" style="display:none"><div class="tbwrap"><table class="gt" id="tb2d"></table></div><div class="concl"><p id="cn2d"></p></div></div>
+</div>
+<div class="qna" data-label="α 를 아주 크게 하면 정확도는 얼마가 되나요?" data-q="α 를 아주 크게 올리면 잎이 1개가 됩니다. 이때 훈련 정확도는 얼마인가요?">
+  <p>잎 하나는 질문을 하나도 던지지 않고 모든 건에 같은 답(많은 쪽)을 내므로, 훈련 정확도는 훈련 자료의 다수 쪽 비율과 같습니다. 이 자료에서는 <span class="qv-a1Tr"></span> 이고 위 슬라이더의 마지막 칸(<span class="qv-a1Leaves"></span>잎)과 같은 값입니다(§6 의 <code>ccp_alpha=1.0</code> 도 같은 값을 냅니다). 5겹에서도 이 칸의 정확도가 <span class="qv-a1Cv"></span> 로 가장 낮은 쪽입니다. 지나친 가지치기가 자료를 전혀 보지 않고 다수 쪽만 찍는 극단으로 가는 것입니다.</p>
+</div>
+<div class="qna" data-label="5겹 정확도가 같은 설정이 여럿이면 왜 가장 큰 α 를 고르나요?" data-q="5겹 정확도가 같은 설정이 여럿이면 어느 것을 고르나요? 왜 가장 큰 α 인가요?">
+  <p>이 편은 5겹 정확도가 같으면 <b>더 작은 나무</b>(더 큰 α)를 고른다는 규칙을 문제에서 미리 정했습니다. 같은 점수라면 잎이 적은 나무가 사람이 읽기 쉽고 새 자료에서 흔들림이 작을 것이라는 판단입니다. 이 판단이 맞는지는 위 표가 아니라 새 지원 3,000건과 새 자료 100벌이 가려 줍니다. 이 자료에서 5겹 정확도가 가장 높고 같은 α 는 <span class="qv-tiedN"></span>개이고(5겹 <span class="qv-tiedCv"></span>), 그 가운데 잎이 가장 적은 나무가 선택됩니다. 5겹은 조마다 24건뿐이라 그 사이의 작은 차이는 가려내지 못합니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret2"></p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 가지치기한 나무도 질문이 겹겹이라 사람에게 읽어 주기 어려운데, 가지를 짧은 규칙으로 풀어 쓸 수 없나</h2>
+<p class="where">뼈대 걸음 <b>줄이기</b>(규칙) — 나무의 뿌리에서 잎까지 가는 길 하나를 「IF … THEN 승인」으로 읽고, 쓸모없는 조건을 지웁니다. 19장 §3 의 규칙을 분류에 씁니다.</p>
+<p style="font-size:.94rem">나무의 뿌리에서 승인 잎까지 가는 길 하나가 곧 <b>규칙</b> (rule)입니다. 길에 놓인 질문 하나하나가 규칙의 <b>조건</b> (condition)이고, 조건이 모두 맞으면 승인입니다. 규칙 여럿을 한꺼번에 쓸 때는 어느 규칙이든 하나에 맞으면 승인, 어느 규칙에도 맞지 않으면 기본값인 <b>반려</b>로 둡니다. 규칙이 짧을수록 심사 담당자가 말로 옮기고 감사하기 쉽습니다. 규칙을 짧게 읽으려고 이 절에서는 깊이 3, 잎 최소 4건으로 제한한 <b>얕은 나무</b>를 키웁니다(§2 처럼 끝까지 키워 접는 길이 아니라 미리 제한하는 길입니다). 그 나무의 승인 규칙이 아래 목록입니다. 조건 칩을 누르면 그 조건을 지웠다가 다시 살립니다. 조건이 모두 지워진 규칙은 모든 건에 맞습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 조건을 하나 지울 때 훈련 정확도가 변하는지 안 변하는지 2) 어떤 조건은 지워도 안 변하는 까닭(다른 조건이 이미 같은 일을 하는지) 3) 아래 「자동 단순화」가 지운 조건과 남긴 규칙을 보세요.</div>
+<div class="lab">
+  <div class="labtitle">승인 규칙의 조건 지우기 — 얕은 나무(깊이 3, 잎 최소 4건)의 승인 규칙 (훈련 120건)</div>
+  <div id="rl3"></div>
+  <div class="fbrow"><button class="fb" id="auto3" type="button">자동 단순화</button><button class="fb" id="reset3" type="button">처음 규칙으로</button></div>
+  <canvas id="cv3"></canvas>
+  <div id="lg3"></div>
+  <div class="readout" id="ro3"></div>
+  <div id="log3" style="display:none"><div class="rowlab">자동 단순화의 지움 기록 (지울 때마다 훈련 정확도가 전보다 떨어지지 않는지 확인합니다)</div><div class="tbwrap"><table class="gt" id="tb3l"></table></div></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<p style="font-size:.94rem">자동 단순화는 조건 하나씩 지워 보고 훈련 정확도가 <b>떨어지지 않으면</b> 그 조건을 버리는 일을 더 지울 것이 없을 때까지 되풀이한 뒤, 같은 방식으로 규칙 통째로도 지워 봅니다. 같은 문턱으로 시작해 아래에서 질문으로 쪼갠 이웃한 잎들은 합치면 위쪽 조건 하나와 같고, 이미 포함된 조건(예: 「x1 &gt; 큰 값」이 있는데 또 「x1 &gt; 그보다 작은 값」)은 있으나 마나입니다. 지움 기록 표가 어느 조건과 규칙이 이렇게 지워졌는지 보여 줍니다. 이 단순화는 새 발견이 아니라 겹치는 조건과 이웃한 잎의 포함 관계를 정리한 것입니다. 훈련 정확도는 지울 때 떨어지지 않게 막았으니 같은 것이 당연하고(구조상 같음), 새 자료에서는 달라질 수 있습니다. 아래 단추는 새 자료 100벌의 채점 3,000건에서 단순화 전·후 규칙의 정확도를 짝지어 견줍니다.</p>
+<div class="lab">
+  <div class="labtitle">새 자료 100벌 — 단순화 전과 단순화 후 규칙의 새 지원 정확도</div>
+  <div class="fbrow dsel" id="ds3"></div>
+  <div class="fbrow"><button class="fb" id="run3" type="button">새 자료 100벌 돌리기</button><span class="note" id="prog3"></span></div>
+  <div id="res3" style="display:none"><div class="tbwrap"><table class="gt" id="tb3d"></table></div><div class="concl"><p id="cn3d"></p></div></div>
+</div>
+<div class="qna" data-label="짧은 규칙은 왜 쓸모가 있나요?" data-q="규칙은 나무보다 무엇이 좋은가요? 규칙을 바로 학습하는 방법도 있나요?">
+  <p>짧은 규칙은 사람이 읽고 설명하기 쉽다는 것이 가치입니다. 이 자료의 단순화 규칙은 <span class="qv-simpText"></span> 이라 심사 담당자가 결과를 설명하거나 감사할 때 나무 전체를 보여 주는 것보다 쉽습니다. 나무를 하나 키워 규칙 하나를 뽑고 그 규칙이 덮은 건을 빼는 일을 되풀이해 나무 대신 규칙 집합을 곧바로 학습하는 방법(PART 같은 것)도 있지만, 이 편은 나무에서 규칙을 뽑는 길만 다룹니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret3"></p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 나무 한 그루는 자료가 조금만 달라져도 질문이 달라지는데, 달라지는 나무 여러 그루를 투표시키면 흔들림이 줄까</h2>
+<p class="where">뼈대 걸음 <b>합치기</b>(독립) — 10장 §6 의 배깅을 승인 판정에 쓰고, 19장 §4 의 랜덤 포레스트로 나무 사이 닮음을 줄여 봅니다.</p>
+<p style="font-size:.94rem">§1 에서 보았듯 나무 한 그루는 자료가 바뀌면 질문이 바뀝니다. 부트스트랩 표본(15장 §3: 훈련 건수만큼 복원추출한 표본, 이 자료에서 서로 다른 건은 평균 <span class="qv-distinct"></span>)마다 끝까지 키운 나무 한 그루를 키우면 나무 50그루의 첫 질문 「x1 ≤ t」 의 문턱 t 가 <span class="qv-rootLo"></span>부터 <span class="qv-rootHi"></span>까지 흩어집니다. 나무마다 새 지원 3,000건에서의 정확도도 평균 <span class="qv-bagMean"></span>, 표준편차 <span class="qv-bagSd"></span> 로 <span class="qv-bagMin"></span>부터 <span class="qv-bagMax"></span>까지 흩어집니다. 10장 §6 의 <b>배깅</b>은 이렇게 달라지는 나무를 여러 그루 키워 <b>다수결 투표</b> (majority vote: 승인에 투표한 나무가 절반을 넘으면 승인, 같으면 반려)로 합칩니다. 투표하는 나무가 서로 같은 실수를 하면 투표해도 소용이 없으므로, 나무가 서로 닮지 않을수록 투표가 낫습니다. 이 자료는 x1 의 이득이 x2 보다 훨씬 커서(§1) 배깅 나무 50그루 가운데 첫 질문이 x1 인 나무가 <span class="qv-bagRoot"></span>그루나 되어 나무들이 서로 닮았습니다.</p>
+<p style="font-size:.94rem"><b>랜덤 포레스트</b> (random forest)는 질문을 고를 때마다 <b>열 하나만 무작위로 정해</b>(이 편의 mtry = 1, 19장 §4 의 mtry 가 1 인 경우) 그 열에서 가장 좋은 문턱을 찾습니다. 그러면 첫 질문부터 x2 로 시작하는 나무가 생겨(이 숲에서는 첫 질문이 x1 인 나무가 <span class="qv-rfRoot"></span>그루) 나무들이 서로 덜 닮습니다. 값을 치르는 곳도 있습니다. 나무 한 그루는 좋은 열을 못 보는 자리가 생겨 약해집니다. 숲 속 나무 한 그루의 새 지원 정확도 평균은 배깅 <span class="qv-bagMean"></span>, 랜덤 포레스트 <span class="qv-rfMean"></span> 입니다. 나무가 약해지는 값을 치르고도 투표가 더 나은지는 아래에서 직접 보겠습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 나무 수 B 를 올릴 때 투표 정확도가 어느 지점부터 거의 안 오르는지 2) 오른쪽 그림에서 나무 수가 늘수록 칸 경계가 어떻게 달라지는지(진할수록 득표가 한쪽으로 쏠림) 3) 맨 아래 새 자료 100벌의 표에서 한 그루·가지친 나무·배깅·랜덤 포레스트의 순서가 어떻게 되는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">나무 수 B 에 따른 다수결 정확도 — 새 지원 3,000건 (나무 수는 설정이 아니라 많을수록 안정되고 계산만 늘어납니다)</div>
+  <div class="ctrl"><label for="sB4">나무 수 B</label><input type="range" id="sB4" min="1" max="50" step="1" value="10"><output id="oB4"></output></div>
+  <div class="fbrow" id="k4"></div>
+  <div class="two">
+    <div><canvas id="cv4a"></canvas></div>
+    <div><canvas id="cv4b"></canvas></div>
+  </div>
+  <div id="lg4"></div>
+  <div class="readout" id="ro4"></div>
+</div>
+<div class="concl"><p id="cn4"></p></div>
+<p style="font-size:.94rem">위는 이 자료 한 벌의 숲입니다. 순서가 새 자료에서도 되풀이되는지는 따로 확인해야 합니다. 아래 단추는 계단형·대각선형 각각에서 지원 120건을 100번 새로 만들어(벌 번호 q = 1~100), 벌마다 끝까지 키운 한 그루, 5겹으로 α 를 고른 가지친 나무, 배깅 50그루, 랜덤 포레스트 50그루를 만들고 벌마다 새로 뽑은 채점 3,000건으로 정확도를 잽니다. 판정은 §2 와 같은 기준(짝 차이 ÷ 표준오차가 2 이상이면 구별됨)입니다. 대각선형은 §5 가 둘째 설계로 정의합니다.</p>
+<div class="lab">
+  <div class="labtitle">새 자료 100벌 — 한 그루·가지친 나무·배깅·랜덤 포레스트의 새 지원 정확도</div>
+  <div class="fbrow dsel" id="ds4"></div>
+  <div class="fbrow"><button class="fb" id="run4" type="button">새 자료 100벌 돌리기</button><span class="note" id="prog4"></span></div>
+  <div id="res4" style="display:none"><div class="tbwrap"><table class="gt" id="tb4d"></table></div><div class="concl"><p id="cn4d"></p></div></div>
+</div>
+<div class="qna" data-label="나무를 늘리면 과적합하나요?" data-q="나무 수를 계속 늘리면 과적합이 일어나나요? 몇 그루가 충분한가요?">
+  <p>나무를 늘리는 것 자체는 과적합을 키우지 않고 투표 정확도가 어느 수에서 평평해집니다. 이 자료에서 배깅은 B = 1 에서 <span class="qv-bag1"></span>, B = 10 에서 <span class="qv-bag10"></span>, B = 25 에서 <span class="qv-bag25"></span>, B = 50 에서 <span class="qv-bag50"></span> 이고, 랜덤 포레스트는 <span class="qv-rf1"></span>·<span class="qv-rf10"></span>·<span class="qv-rf25"></span>·<span class="qv-rf50"></span> 입니다. 몇 그루가 충분한지는 문제마다 다르고, 이 자료는 단순한 두 열 문제라 수십 그루에서 평평해졌습니다. 나무가 늘면 계산 시간은 나무 수에 비례해 늘어납니다.</p>
+</div>
+<div class="qna" data-label="두 열이 비슷하게 중요하면 랜덤 포레스트의 이득은 달라지나요?" data-q="열 하나가 압도적이지 않고 두 열의 신호가 비슷하면 배깅과 랜덤 포레스트의 차이는 어떻게 되나요?">
+  <p id="qa4"></p>
+</div>
+<p style="font-size:.94rem" id="ret4"></p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>착지 — 나무를 따로 키우는 것으로는 못 고치는 실수는 앞 나무가 틀린 건을 이어받아 고칠 수 있나, 그리고 다섯 모델의 새 자료 대결</h2>
+<p class="where">뼈대 걸음 <b>합치기</b>(순차) · <b>점수</b>(착지) — 에이다부스트를 보고, 다섯 모델을 설정까지 훈련 120건 안에서 고른 뒤 새 자료로 견줍니다. 19장 §5 의 부스팅(앞 나무의 잔차를 다음 나무가 맞힘)과 같은 순차 보정입니다.</p>
+<p style="font-size:.94rem">숲은 나무를 서로 따로 키워 모았습니다. 한 그루가 못 맞히는 건은 숲에서도 대부분의 나무가 못 맞힙니다. <b>에이다부스트</b> (AdaBoost)는 나무를 <b>한 그루씩 차례로</b> 세우되, 앞 단계에서 틀린 건의 <b>표본 가중치</b>를 키워 다음 나무가 그 어려운 건에 더 신경 쓰게 합니다. 19장 §5 의 부스팅은 앞 모델이 남긴 잔차를 다음 나무가 맞히는 방식이었고, 에이다부스트는 표본 가중치를 바꾸는 방식이라는 점이 다를 뿐 둘 다 앞 단계의 실수를 다음 단계가 보완하는 순차 보정입니다. 단계 m(m = 1, …, M)마다 다음을 합니다. 가중치 w 로 가중한 깊이 2 나무를 키우고, 틀린 건의 가중치 합 <b>ε</b>(가중 오차율)를 재고, 그 나무의 <b>학습기 가중치</b> a 를 ε 이 작을수록 크게 정하고, 틀린 건의 w 에 (1 − ε) ÷ ε 배를 곱한 뒤 w 의 합이 1 이 되도록 다시 나눕니다(ε 이 0.5 이상이면 멈춥니다). 최종 판정은 나무들의 판정(승인 +1, 반려 −1)에 a 를 곱해 더한 값이 0 보다 크면 승인입니다. 단계 수 M 이 설정이고 5겹으로 고릅니다.</p>
+<div class="eq">
+  <span class="eqlab">에이다부스트(두 집단) — 단계 m 의 학습기 가중치와 최종 점수</span>
+  <math display="block"><mrow><msub><mi>a</mi><mi>m</mi></msub><mo>=</mo><mi>ln</mi><mo>&#x2061;</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mi>ε</mi><mi>m</mi></msub></mrow><msub><mi>ε</mi><mi>m</mi></msub></mfrac><mspace width="2em"/><mi>점수</mi><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>a</mi><mi>m</mi></msub><mo>⋅</mo><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">h<sub>m</sub>(x) 는 단계 m 나무의 판정(승인 +1, 반려 −1)이고 점수가 0 보다 크면 승인입니다. ε 이 0.5 에 가까우면 a 가 0 에 가까워 그 나무의 말은 거의 무시되고, ε 이 작을수록 a 가 커집니다. 이 식은 scikit-learn 의 <code>AdaBoostClassifier</code>(SAMME)와 같은 규칙입니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) M 을 늘릴 때 점의 크기(표본 가중치)가 어느 건으로 몰리는지 2) 훈련 정확도는 M 에 따라 어떻게 오르고 5겹 정확도는 어떻게 움직이는지 3) 아래 단추로 5겹이 고른 M 의 새 지원 3,000건 정확도를 보세요.</div>
+<div class="lab">
+  <div class="labtitle">에이다부스트의 단계 수 M — 점의 크기는 M 단계 뒤의 표본 가중치 (훈련 120건)</div>
+  <div class="ctrl"><label for="sM5">단계 수 M (격자의 몇 번째)</label><input type="range" id="sM5" min="0" max="9" step="1" value="3"><output id="oM5"></output></div>
+  <div class="fbrow"><button class="fb" id="btnM5" type="button">5겹으로 M 고르기</button></div>
+  <div class="two">
+    <div><canvas id="cv5a"></canvas></div>
+    <div><canvas id="cv5b"></canvas></div>
+  </div>
+  <div id="lg5"></div>
+  <div class="readout" id="ro5"></div>
+</div>
+<div class="concl"><p id="cn5"></p></div>
+<p style="font-size:.94rem">이제 처음 물음에 답할 차례입니다. 모델 다섯 줄을 같은 자로 견줍니다. 설정이 있는 모델(가지친 나무의 α, 부스팅의 M)은 훈련 120건의 5겹으로 고르고, 설정이 없는 모델(규칙은 §3 에서 단순화까지 끝낸 것, 배깅·랜덤 포레스트는 50그루)은 그대로 둡니다. 고른 설정으로 훈련 120건 전체를 다시 맞춘 모델을 <b>새 지원 3,000건</b>에 댑니다. 카파(22장 §1)는 같은 판정에서 우연 일치를 덜어 낸 점수이고, 항상 한 가지로 답하는 규칙이 카파 0 의 기준선입니다. 새 지원 3,000건으로는 설정을 고르지 않았으므로 아래 정확도에는 설정을 고르며 생긴 낙관이 들어 있지 않습니다. 5겹 정확도는 설정을 고르는 데 쓴 점수라 새 자료의 값보다 높게 나올 수 있습니다. 「참 규칙」 줄은 현장에서는 알 수 없는 교재 장치(자료를 만든 규칙으로 뒤집기 전 승인 여부를 답했을 때의 정확도, 뒤집기 8% 때문에 1 이 되지 못합니다)로, 어디까지가 한계인지 가리킵니다.</p>
+<div class="lab">
+  <div class="labtitle">훈련 120건에서 설정을 고르고 새 지원 3,000건으로 채점 — 이 자료 한 벌 (계단형)</div>
+  <div class="fbrow"><button class="fb" id="run5m" type="button">다섯 모델 채점하기</button><span class="note" id="prog5m"></span></div>
+  <div id="res5m" style="display:none"><div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <div class="readout" id="ro5m"></div></div>
+</div>
+<p style="font-size:.94rem">위 표는 이 자료 한 벌의 결과입니다. 순서가 새 자료에서도 되풀이되는지, 그리고 모델의 우열이 <b>자료를 만든 규칙(경계의 모양)에 묶여 있는지</b>도 확인해야 합니다. 아래 단추는 두 설계 — 계단형(이 자료와 같은 규칙: 경계가 축에 평행한 계단)과 대각선형(경계가 대각선이라 계단으로 흉내 내야 하는 규칙, 규칙은 도입의 「자료를 만든 규칙」) — 각각에서 지원 120건을 100번 새로 만들어(벌 번호 q = 1~100), 벌마다 다섯 모델의 설정을 그 벌의 5겹으로 고르고 벌마다 새로 뽑은 채점 3,000건에서 정확도를 잽니다. 평균이 가장 높은 모델을 기준으로 다른 모델과의 짝 차이를 같은 판정 기준으로 읽습니다. 한 설계에 십 초 안팎이 걸립니다.</p>
+<div class="lab">
+  <div class="labtitle">새 자료 100벌 — 다섯 모델의 새 지원 정확도, 두 설계</div>
+  <div class="fbrow dsel" id="ds5"></div>
+  <canvas id="cv5c"></canvas>
+  <div class="fbrow"><button class="fb" id="run5" type="button">새 자료 100벌 돌리기</button><span class="note" id="prog5"></span></div>
+  <div id="res5" style="display:none"><div class="tbwrap"><table class="gt" id="tb5d"></table></div><div class="concl"><p id="cn5d"></p></div></div>
+</div>
+<div class="qna" data-label="배깅과 부스팅은 무엇이 다른가요?" data-q="배깅과 부스팅은 근본적으로 무엇이 다른가요? 부스팅이 항상 더 좋은가요?">
+  <p>배깅은 나무를 서로 독립적으로(병렬로) 키워 평등하게 투표시켜 나무마다 다르게 흔들리는 몫을 줄이려는 방법이고, 부스팅은 나무를 순차적으로 키워 앞 나무가 놓친 것을 다음 나무가 보완하게 해 한 나무가 못 맞히는 몫을 줄이려는 방법입니다. 둘 다 노리는 바이고, 얼마나 이루는지는 자료에 달려 있습니다. 위 100벌 표에서 부스팅은 두 설계 어느 쪽에서도 가장 높지 않았으므로 「부스팅이 더 강력하다」는 말은 이 편의 두 설계에서 확인되지 않았습니다. 부스팅은 순서에 의존하고 단계 수·학습률(이 편은 학습률 1 로 고정)을 신중히 골라야 하며, 잡음으로 뒤집힌 건(이 자료의 8%)에는 가중치가 쌓이는 약점이 있습니다. 위 표가 가리키는 것은 이 두 설계의 순위까지입니다.</p>
+</div>
+<div class="qna" data-label="그러면 어느 모델을 쓰나요?" data-q="두 설계에서 순위가 다르면 현장에서는 어느 모델을 쓰나요?">
+  <p>위 표만으로 정할 수 있는 것은 <b>이 두 설계에서의 우열</b>까지입니다. 현장 자료의 경계가 어떤 모양인지는 알 수 없으므로, 모델마다 설정을 훈련 자료 안의 5겹으로 고르고 새 자료로 한 번 재서 견주는 위 절차 자체가 답입니다. 정확도가 구별되지 않는 모델이 둘 이상이면 설명하기 쉽고 계산이 가벼운 쪽(규칙·가지친 나무는 읽을 수 있는 몇 줄, 숲·부스팅은 나무 수십 그루)이 낫다는 판단은 가능하지만, 이것은 이 편의 계산이 보인 것이 아니라 실무 판단입니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret5"></p>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>trees25.py</code> 를 돌린 코드와 출력입니다. 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다. <code>[이 편의 정의]</code> 표시가 붙은 함수는 화면이 쓴 나무 규칙을 그대로 옮긴 것입니다. 시험장에서 쓰는 도구는 <code>DecisionTreeClassifier</code>, <code>cost_complexity_pruning_path</code>, <code>GridSearchCV</code>, <code>RandomForestClassifier</code>, <code>AdaBoostClassifier</code> 입니다.</p>
+<div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
+  <ol>
+    <li><b>같은 점수의 질문</b>: 이득이 정확히 같은 질문이 둘이면 이 편의 나무는 x1 을 먼저 살피고, <code>DecisionTreeClassifier</code> 는 <code>random_state</code> 가 정한 순서에서 먼저 살핀 열을 고릅니다. 끝까지 키운 나무는 <code>random_state</code> 0~39 가운데 이 편의 나무와 새 3,000건의 판정이 모두 같은 것이 <span class="qv-sameSeeds"></span> 뿐이고 <code>random_state=0</code> 은 <span class="qv-diff0"></span>건이 달랐습니다(잎 수는 모두 같았습니다). 가지친 나무는 §2 의 5겹 선택과 새 3,000건 정확도가 코드와 같았습니다.</li>
+    <li><b>α 목록</b>: <code>cost_complexity_pruning_path</code> 의 <code>ccp_alphas</code> 는 이 편의 α 목록과 소수 다섯째 자리까지 같았습니다. <code>GridSearchCV</code> 에 넣을 때는 문턱 비교의 부동소수점 오차를 피하려 α 를 10<sup>−9</sup> 배 키워 넣었습니다. 같은 칸이 여럿일 때 <code>GridSearchCV</code> 는 목록에서 앞 칸을 고르므로 α 를 큰 쪽부터 넣어 이 편의 「더 큰 α」 규칙과 맞췄습니다.</li>
+    <li><b>숲</b>: 화면과 코드의 <code>grow_forest</code> 는 같은 난수로 같은 숲을 키우고 다수결(승인 표가 절반 초과)로 판정합니다. <code>RandomForestClassifier</code> 는 난수가 달라 나무가 다르고, 다수결이 아니라 나무의 확률을 평균하며, 열을 고르는 난수의 쓰임도 이 편의 규칙(도입의 「자료를 만든 규칙」 가운데 「숲의 난수」)과 다릅니다. 그래서 새 3,000건 정확도가 <code>random_state</code> 1~20 에서 한 값이 아니라 범위로 나옵니다(§6 의 출력).</li>
+    <li><b>에이다부스트</b>: 화면과 코드의 <code>ada_fit</code> 은 같은 규칙(SAMME, 깊이 2 나무)입니다. <code>AdaBoostClassifier</code> 도 같은 알고리즘이고 새 3,000건 정확도가 <code>random_state</code> 1~20 에서 같았습니다.</li>
+    <li><b>5겹과 표준화</b>: 조는 <code>np.arange(n) % 5</code> 입니다. 나무는 열의 크기 순서만 보므로 표준화하지 않습니다.</li>
+    <li>새 자료 100벌·새 지원 3,000건·「참 규칙」 줄은 교재가 정한 장치입니다. 시험장에서는 새 자료를 만들 수 없으므로 5겹으로 설정을 고르는 일까지가 답안입니다.</li>
+  </ol>
+</div>
+<div class="labtitle">코드</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>DecisionTreeClassifier(random_state=0)</dt><dd>지니 기준으로 끝까지 키우는 나무입니다. <code>.get_n_leaves()</code> 가 잎 수, <code>.score(X, y)</code> 가 정확도입니다. <code>ccp_alpha=α</code> 를 주면 g 가 α 이하인 가지를 접습니다.</dd>
+  <dt>cost_complexity_pruning_path(X, y)</dt><dd>나무가 접히는 순서에서 나온 α 목록(<code>.ccp_alphas</code>)을 돌려줍니다.</dd>
+  <dt>GridSearchCV(모델, 격자, cv=folds)</dt><dd>격자의 모든 설정을 주어진 조(<code>folds</code> 는 훈련·평가 번호 쌍의 목록)로 5겹 채점하고 가장 높은 설정을 고릅니다. <code>.best_params_</code>·<code>.best_score_</code> 로 읽고 <code>.score</code> 는 고른 칸으로 훈련 전체를 다시 맞춘 모델의 정확도입니다.</dd>
+  <dt>RandomForestClassifier(n_estimators=50, max_features=1)</dt><dd>부트스트랩 나무 50그루를 키우고 분할마다 열 하나만 시험하는 숲입니다.</dd>
+  <dt>AdaBoostClassifier(DecisionTreeClassifier(max_depth=2), n_estimators=M)</dt><dd>깊이 2 나무를 M 그루 차례로 쌓는 에이다부스트입니다.</dd>
+  <dt>grow(…)·prune_steps(…)·simplify_all(…)·grow_forest(…)·ada_fit(…)</dt><dd>이 편이 정의한 나무 키우기, 접는 순서, 규칙 단순화, 숲, 에이다부스트입니다(§1~§5 와 같은 규칙).</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol>
+    <li><b>분류 나무는 매 칸에서 이득이 가장 큰 질문(열 하나와 문턱 하나)을 고르는 일을 거듭합니다.</b> 이득 = 부모 불순도 − 두 칸 불순도의 건수 가중평균이고, 불순도는 지니(1 − p<sub>0</sub>² − p<sub>1</sub>²)나 엔트로피입니다. 경계는 항상 축에 평행한 계단입니다. 매번 한 걸음 앞만 보는 탐욕적 선택이라 전체 최적을 보장하지 않습니다(§1).</li>
+    <li><b>끝까지 키운 나무는 훈련을 외웁니다.</b> 가지치기는 접어서 늘어나는 불순도를 줄어드는 잎 수로 나눈 g 가 작은 가지부터 접고, α 는 5겹으로 고릅니다. 5겹 점수가 같은 설정이 여럿이면 더 작은 나무를 고르는 규칙을 미리 정합니다. 이 자료의 α 선택이 새 자료에서 이긴 것은 100벌 표의 값이고, 설계가 달라지면 이득의 크기도 달라집니다(§2).</li>
+    <li><b>나무의 뿌리에서 잎까지의 길이 규칙입니다.</b> 조건을 지워도 훈련 정확도가 안 떨어지면 버리는 단순화는 겹치는 조건을 정리할 뿐 새 발견이 아닙니다. 훈련 정확도가 같은 것은 구조상 당연하고, 새 자료에서의 우열은 설계에 따라 갈립니다(§3).</li>
+    <li><b>배깅은 나무를 따로 키워 다수결하고, 랜덤 포레스트는 분할마다 열을 제한해 나무 사이 닮음을 줄입니다.</b> 열을 제한하면 나무 한 그루는 약해집니다. 투표가 한 그루보다 낫다는 것과 가지친 나무보다 낫다는 것은 다른 주장이고, 이 편의 100벌 표에서 앞의 것은 두 설계 모두에서, 뒤의 것은 대각선형에서만 구별되게 나타났습니다(§4).</li>
+    <li><b>에이다부스트는 앞 나무가 틀린 건의 가중치를 키워 순차로 나무를 쌓습니다.</b> 단계 수 M 이 커지면 훈련 정확도는 오르지만 5겹 정확도는 어느 M 에서 가장 높고 그 M 은 벌마다 흩어집니다. 부스팅이 항상 가장 낫지는 않았습니다(§5).</li>
+    <li><b>모델 우열은 자료를 만든 규칙에 묶입니다.</b> 계단형에서는 가지친 나무·규칙이, 대각선형에서는 랜덤 포레스트가 가장 높았습니다(평균 ÷ 표준오차 2 이상이면 구별됨). 현장에서는 설정을 5겹으로 고르고 새 자료로 한 번 재서 견줍니다(§5).</li>
+    <li>제출 답은 정확도·카파·이득을 소수 셋째 자리(<code>f"{x:.3f}"</code>)로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>열이 수십 개이고 범주형이면 질문의 후보와 문턱은 어떻게 만드나요? (이 편은 숫자 두 열만 다룹니다)</li>
+    <li>지니와 엔트로피 말고 오분류율로 질문을 고르면 어떻게 되나요? (이 편은 재지 않았습니다)</li>
+    <li>랜덤 포레스트의 열 수 mtry 가 2 보다 훨씬 클 때 나무 사이 닮음과 정확도는 어떻게 움직이나요?</li>
+    <li>에이다부스트의 학습률과 나무 깊이를 바꾸면 5겹으로 고른 M 은 어떻게 달라지나요?</li>
+    <li>설정을 고르는 5겹과 모델을 재는 5겹을 따로 두는 중첩 교차검증은 이 편의 결과를 바꾸나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0037-bda24-nonlinear-classifiers.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+</nav>
+</div>
+
+<script>
+var PY_CODE="import math\nimport warnings\n\nimport numpy as np\nimport pandas as pd\nfrom sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier\nfrom sklearn.model_selection import GridSearchCV\nfrom sklearn.tree import DecisionTreeClassifier\n\n\ndef f3(x):\n    return f\"{x + 0.0:.3f}\"  # 부호 없는 0 이 \"-0.000\" 으로 찍히는 것을 막음\n\n\n# ── [재현용] 문제의 규칙으로 자료를 다시 만든다 (시험장에서는 쓰지 않음) ──\nM32 = 0xFFFFFFFF\n\n\ndef imul(a, b):\n    return (a * b) & M32\n\n\ndef mix32(a, b):\n    h = (imul(a, 0x9E3779B1) ^ imul(b + 1, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef uniform(count, seed):\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), a | 1)\n        t = ((t + imul(t ^ (t >> 7), t | 61)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return out\n\n\ndef make_apps(n, g, design=0):\n    u1, u2, uf = uniform(n, g), uniform(n, g + 1009), uniform(n, g + 2018)\n    rows = []\n    for i in range(n):\n        a, b = float(f\"{10 * u1[i]:.2f}\"), float(f\"{10 * u2[i]:.2f}\")\n        if design == 1:\n            y = 1 if a + b > 10 else 0\n        else:\n            y = 1 if a < 4 else (0 if b < 5 else (1 if a > 7 else 0))\n        t = y  # 뒤집기 전의 참 규칙(현장에서는 알 수 없는 교재 장치)\n        if uf[i] < 0.08:\n            y = 1 - y\n        rows.append([a, b, y, t])\n    return np.array(rows)\n\n\ndef to_csv_text(d):  # id, x1, x2, approve 네 열만 파일로\n    return \"id,x1,x2,approve\\n\" + \"\".join(\n        f\"{i + 1},{d[i, 0]:.2f},{d[i, 1]:.2f},{int(d[i, 2])}\\n\" for i in range(len(d)))\n\n\n# ── [이 편의 정의] 나무를 직접 키운다: 지니 분할·가지치기·규칙·숲·에이다부스트 ──\ndef gini(c0, c1):\n    w = c0 + c1\n    return 1 - (c0 * c0 + c1 * c1) / (w * w) if w > 0 else 0.0\n\n\ndef entropy(c0, c1):\n    w, e = c0 + c1, 0.0\n    for c in (c0, c1):\n        if c > 0:\n            e -= (c / w) * math.log2(c / w)\n    return e\n\n\ndef best_split(X, y, w, idx, feats, min_leaf):\n    \"\"\"idx 건들에서 지니 기준 가장 좋은 (열, 문턱). 같은 점수면 먼저 찾은 쪽.\"\"\"\n    n, best = len(idx), None\n    c0t = c1t = 0.0\n    for i in idx:\n        wk = 1.0 if w is None else w[i]\n        if y[i] == 1:\n            c1t += wk\n        else:\n            c0t += wk\n    for f in feats:\n        order = sorted(idx, key=lambda i: (X[i, f], i))\n        c0l = c1l = 0.0\n        for p in range(1, n):\n            j = order[p - 1]\n            wj = 1.0 if w is None else w[j]\n            if y[j] == 1:\n                c1l += wj\n            else:\n                c0l += wj\n            if not (X[order[p], f] - X[order[p - 1], f] > 1e-7):\n                continue\n            if p < min_leaf or n - p < min_leaf:\n                continue\n            c0r, c1r = c0t - c0l, c1t - c1l\n            wl, wr = c0l + c1l, c0r + c1r\n            sc = -(wr * (1 - (c0r * c0r + c1r * c1r) / (wr * wr)) + wl * (1 - (c0l * c0l + c1l * c1l) / (wl * wl)))\n            if best is None or sc > best[2] + 1e-12:\n                best = (f, X[order[p - 1], f] / 2 + X[order[p], f] / 2, sc)\n    return best\n\n\ndef grow(X, y, w, idx, max_depth=10**9, min_leaf=1, mtry=2, rs=None, depth=0, root_w=None):\n    \"\"\"끝까지(또는 max_depth 까지) 키운 나무. rs 는 mtry=1 일 때 쓰는 난수 줄 [수열, 위치].\"\"\"\n    c0 = c1 = 0.0\n    for i in idx:\n        wk = 1.0 if w is None else w[i]\n        if y[i] == 1:\n            c1 += wk\n        else:\n            c0 += wk\n    wt = c0 + c1\n    root_w = wt if root_w is None else root_w\n    imp = gini(c0, c1)\n    nd = dict(n=len(idx), imp=imp, cls=1 if c1 > c0 else 0, R=imp * wt / root_w, leaf=True, pruned=False)\n    if depth >= max_depth or len(idx) < 2 or len(idx) < 2 * min_leaf or imp <= 2.220446049250313e-16:\n        return nd\n    feats = [0, 1]\n    if mtry == 1:\n        u = rs[0][rs[1][0]]\n        rs[1][0] += 1\n        ok = None\n        for f0 in ([0, 1] if u < 0.5 else [1, 0]):\n            v = [X[i, f0] for i in idx]\n            if ok is None and max(v) - min(v) > 1e-7:\n                ok = f0\n        if ok is None:\n            return nd\n        feats = [ok]\n    sp = best_split(X, y, w, idx, feats, min_leaf)\n    if sp is None:\n        return nd\n    f, thr, _ = sp\n    left = [i for i in idx if X[i, f] <= thr]\n    right = [i for i in idx if not X[i, f] <= thr]\n    nd.update(leaf=False, f=f, thr=thr)\n    nd[\"left\"] = grow(X, y, w, left, max_depth, min_leaf, mtry, rs, depth + 1, root_w)\n    nd[\"right\"] = grow(X, y, w, right, max_depth, min_leaf, mtry, rs, depth + 1, root_w)\n    return nd\n\n\ndef stop(nd):\n    return nd[\"leaf\"] or nd[\"pruned\"]\n\n\ndef predict(nd, X):\n    out = np.zeros(len(X), dtype=int)\n\n    def go(node, rows):\n        if len(rows) == 0:\n            return\n        if stop(node):\n            out[rows] = node[\"cls\"]\n            return\n        m = X[rows, node[\"f\"]] <= node[\"thr\"]\n        go(node[\"left\"], rows[m])\n        go(node[\"right\"], rows[~m])\n\n    go(nd, np.arange(len(X)))\n    return out\n\n\ndef n_leaves(nd):\n    return 1 if stop(nd) else n_leaves(nd[\"left\"]) + n_leaves(nd[\"right\"])\n\n\ndef sub_r(nd):\n    return nd[\"R\"] if stop(nd) else sub_r(nd[\"left\"]) + sub_r(nd[\"right\"])\n\n\ndef internals(nd, out):\n    if not stop(nd):\n        out.append(nd)\n        internals(nd[\"left\"], out)\n        internals(nd[\"right\"], out)\n    return out\n\n\ndef reset_prune(nd):\n    nd[\"pruned\"] = False\n    if not nd[\"leaf\"]:\n        reset_prune(nd[\"left\"])\n        reset_prune(nd[\"right\"])\n\n\ndef prune_steps(root):\n    \"\"\"약한 고리(접을 때 잎 하나당 늘어나는 불순도 g 가 가장 작은 가지)부터 하나씩 접는 순서.\"\"\"\n    reset_prune(root)\n    steps, cm = [], -1.0\n    while True:\n        lst = internals(root, [])\n        if not lst:\n            break\n        best, bg = None, math.inf\n        for t in lst:\n            g = (t[\"R\"] - sub_r(t)) / (n_leaves(t) - 1)\n            if g < bg:\n                best, bg = t, g\n        best[\"pruned\"] = True\n        cm = max(cm, bg)\n        steps.append((best, bg, cm))\n    reset_prune(root)\n    return steps\n\n\ndef apply_steps(root, steps, alpha):\n    reset_prune(root)\n    for node, g, cm in steps:\n        if cm <= alpha:\n            node[\"pruned\"] = True\n        else:\n            break\n\n\ndef alpha_list(root):\n    out = [0.0]\n    for _, _, cm in prune_steps(root):\n        if cm > out[-1] + 1e-12:\n            out.append(cm)\n    return out\n\n\ndef folds_of(n):\n    return np.arange(n) % 5\n\n\ndef cv_alpha(X, y, alphas):\n    \"\"\"조마다 끝까지 키운 나무를 같은 α 목록으로 접어 5겹 정확도. 같으면 더 큰 α.\"\"\"\n    fo, n = folds_of(len(y)), len(y)\n    cv = np.zeros(len(alphas))\n    for k in range(5):\n        tr, te = [i for i in range(n) if fo[i] != k], np.array([i for i in range(n) if fo[i] == k])\n        root = grow(X, y, None, tr)\n        st = prune_steps(root)\n        for a, al in enumerate(alphas):\n            apply_steps(root, st, al)\n            cv[a] += (predict(root, X[te]) == y[te]).sum()\n    cv = cv / n\n    best = 0\n    for a in range(1, len(alphas)):\n        if cv[a] >= cv[best] - 1e-12:\n            best = a\n    return cv, best\n\n\ndef collect_rules(nd, path=()):\n    if nd[\"leaf\"]:\n        return [list(path)] if nd[\"cls\"] == 1 else []\n    return (collect_rules(nd[\"left\"], path + ((nd[\"f\"], nd[\"thr\"], \"le\"),))\n            + collect_rules(nd[\"right\"], path + ((nd[\"f\"], nd[\"thr\"], \"gt\"),)))\n\n\ndef rules_predict(rules, X):\n    out = np.zeros(len(X), dtype=int)\n    for r in rules:\n        m = np.ones(len(X), dtype=bool)\n        for f, thr, d in r:\n            m &= (X[:, f] <= thr) if d == \"le\" else (X[:, f] > thr)\n        out[m] = 1\n    return out\n\n\ndef rules_acc(rules, X, y):\n    return (rules_predict(rules, X) == y).mean()\n\n\ndef n_cond(rules):\n    return sum(len(r) for r in rules)\n\n\ndef simplify_conditions(rules, X, y):\n    work = [list(r) for r in rules]\n    changed = True\n    while changed:\n        changed = False\n        for ri in range(len(work)):\n            for ci in range(len(work[ri])):\n                trial = [r if i != ri else r[:ci] + r[ci + 1:] for i, r in enumerate(work)]\n                if rules_acc(trial, X, y) >= rules_acc(work, X, y):\n                    work, changed = trial, True\n                    break\n            if changed:\n                break\n    return work\n\n\ndef drop_rules(rules, X, y):\n    work, changed = list(rules), True\n    while changed and len(work) > 1:\n        changed = False\n        for ri in range(len(work)):\n            trial = work[:ri] + work[ri + 1:]\n            if rules_acc(trial, X, y) >= rules_acc(work, X, y):\n                work, changed = trial, True\n                break\n    return work\n\n\ndef simplify_all(rules, X, y):\n    s = simplify_conditions(rules, X, y)\n    s = drop_rules(s, X, y)\n    return simplify_conditions(s, X, y)\n\n\ndef rule_text(r):\n    return \" & \".join(f\"x{f + 1} {'≤' if d == 'le' else '>'} {t:.3f}\" for f, t, d in r) if r else \"(조건 없음)\"\n\n\ndef boot_idx(n, seed):\n    return [int(math.floor(u * n)) for u in uniform(n, seed)]\n\n\ndef grow_forest(X, y, B, seed0, mtry):\n    trees = []\n    for b in range(B):\n        rs = [uniform(4 * len(y), seed0 + 500000 + b), [0]] if mtry == 1 else None\n        trees.append(grow(X, y, None, boot_idx(len(y), seed0 + b), mtry=mtry, rs=rs))\n    return trees\n\n\ndef ada_fit(X, y, idx, M):\n    \"\"\"에이다부스트(SAMME): 깊이 2 나무를 한 그루씩, 틀린 건의 가중치를 키우며.\"\"\"\n    n = len(idx)\n    w = np.zeros(len(y))\n    for i in idx:\n        w[i] = 1 / n\n    learners = []\n    for _ in range(M):\n        nd = grow(X, y, w, list(idx), max_depth=2)\n        pr = predict(nd, X[idx])\n        err = 0.0\n        for k, i in enumerate(idx):\n            if pr[k] != y[i]:\n                err += w[i]\n        if err >= 0.5:\n            break\n        if err <= 0:\n            learners.append((nd, 1.0))\n            break\n        a, mult = math.log((1 - err) / err), (1 - err) / err\n        learners.append((nd, a))\n        z = 0.0\n        for k, i in enumerate(idx):\n            if pr[k] != y[i]:\n                w[i] = w[i] * mult\n            z += w[i]\n        for i in idx:\n            w[i] /= z\n    return learners\n\n\ndef ada_accs(learners, X, y, Ms):\n    \"\"\"M 단계까지 쌓은 점수의 정확도를 M 목록 전체에 대해 한 번에.\"\"\"\n    s, pos, out = np.zeros(len(X)), 0, []\n    preds = [np.where(predict(nd, X) == 1, 1.0, -1.0) for nd, _ in learners]\n    for M in Ms:\n        up = min(M, len(learners))\n        while pos < up:\n            s = s + learners[pos][1] * preds[pos]\n            pos += 1\n        out.append(((s > 0).astype(int) == y).mean())\n    return out\n\n\ndef cv_ada(X, y, Ms):\n    fo, n = folds_of(len(y)), len(y)\n    cv = np.zeros(len(Ms))\n    for k in range(5):\n        tr, te = [i for i in range(n) if fo[i] != k], np.array([i for i in range(n) if fo[i] == k])\n        L = ada_fit(X, y, tr, Ms[-1])\n        cv += np.array(ada_accs(L, X[te], y[te], Ms)) * len(te)\n    cv = cv / n\n    best = 0\n    for t in range(1, len(Ms)):\n        if cv[t] > cv[best] + 1e-12:\n            best = t\n    return cv, best\n\n\ndef kappa(pred, y):\n    n = len(y)\n    tp, fp = int(((pred == 1) & (y == 1)).sum()), int(((pred == 1) & (y == 0)).sum())\n    fn, tn = int(((pred == 0) & (y == 1)).sum()), int(((pred == 0) & (y == 0)).sum())\n    po, pe = (tp + tn) / n, ((tp + fp) * (tp + fn) + (fn + tn) * (fp + tn)) / (n * n)\n    return (po - pe) / (1 - pe)\n\n\ndef vote(trees, X, B):\n    v = np.zeros(len(X))\n    for t in trees[:B]:\n        v += predict(t, X)\n    return (v * 2 > B).astype(int)\n\n\n# ── 0) 자료 읽기 ──\nraw = open(\"apps25.csv\", encoding=\"utf-8\").read()\nd0 = make_apps(120, 26000)\ndf = pd.read_csv(\"apps25.csv\")\nX, y = df[[\"x1\", \"x2\"]].to_numpy(), df[\"approve\"].to_numpy()\nn = len(y)\nall_idx = list(range(n))\ntest = make_apps(3000, 31000)\nXt, yt = test[:, :2], test[:, 2].astype(int)\nceil = (test[:, 3] == test[:, 2]).mean()\nmaj = max(y.sum(), n - y.sum()) / n\nprint(f\"0) 지원 {n}건, 승인 {y.sum()}건, 항상 다수 쪽 정확도 {f3(maj)}, 규칙으로 다시 만든 파일이 내려받은 파일과 바이트까지 같은가: {to_csv_text(d0) == raw}\")\nprint(f\"0) 새 지원 3000건: 승인 {yt.sum()}건, 항상 승인이라 답하면 정확도 {f3(yt.mean())}, 뒤집기 전의 참 규칙으로 답하면 정확도 {f3(ceil)} (교재 장치)\")\n\n# ── 1) 질문 하나의 이득 ──\nc1, c0 = float(y.sum()), float(n - y.sum())\nprint(f\"1) 부모(훈련 {n}건)의 지니 {f3(gini(c0, c1))}, 엔트로피 {f3(entropy(c0, c1))}\")\n\n\ndef gain_at(f, thr, fn):\n    m = X[:, f] <= thr\n    l1, l0 = float(y[m].sum()), float(m.sum() - y[m].sum())\n    r1, r0 = c1 - l1, c0 - l0\n    return fn(c0, c1) - (m.sum() / n) * fn(l0, l1) - ((~m).sum() / n) * fn(r0, r1)\n\n\nfor name, fn, crit in ((\"지니\", gini, \"gini\"), (\"엔트로피\", entropy, \"entropy\")):\n    for f in (0, 1):\n        # 후보 문턱 = 이웃한 서로 다른 값의 한가운데, 이득이 가장 큰 곳\n        vals = np.unique(X[:, f])\n        cand = [vals[i] / 2 + vals[i + 1] / 2 for i in range(len(vals) - 1)]\n        gs = [gain_at(f, t, fn) for t in cand]\n        k = int(np.argmax(gs))\n        print(f\"1) {name} 기준 x{f + 1} 의 가장 좋은 질문: x{f + 1} ≤ {cand[k]:.3f}, 이득 {f3(gs[k])}\")\n\n# ── 질문을 거듭하면: 깊이별 잎 수와 훈련 정확도 ──\nfor d in range(0, 8):\n    nd = grow(X, y, None, all_idx, max_depth=d)\n    print(f\"1) 깊이 {d}: 잎 {n_leaves(nd)}개, 훈련 정확도 {f3((predict(nd, X) == y).mean())}\")\n\n# ── 2) 끝까지 키운 나무와 가지치기 ──\nfull = grow(X, y, None, all_idx)\nsk = DecisionTreeClassifier(random_state=0).fit(X, y)\ndiff = int((predict(full, Xt) != sk.predict(Xt)).sum())\nsame_seeds = [s for s in range(40) if int((predict(full, Xt) != DecisionTreeClassifier(random_state=s).fit(X, y).predict(Xt)).sum()) == 0]\nprint(f\"2) DecisionTreeClassifier random_state 0~39 중 이 편의 나무와 새 3000건 판정이 모두 같은 것: {' '.join(map(str, same_seeds))}\")\nprint(f\"2) 끝까지 키운 나무: 잎 {n_leaves(full)}개, 훈련 정확도 {f3((predict(full, X) == y).mean())}, 새 지원 3000건 정확도 {f3((predict(full, Xt) == yt).mean())}\")\nprint(f\"2) DecisionTreeClassifier: 잎 {sk.get_n_leaves()}개, 새 3000건 정확도 {f3(sk.score(Xt, yt))}, 이 편의 나무와 판정이 다른 새 지원 {diff}건\")\nalphas = alpha_list(full)\nsteps = prune_steps(full)\nsk_alphas = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(X, y).ccp_alphas\nprint(\"2) α 목록(이 편):       \" + \" \".join(f\"{a:.5f}\" for a in alphas))\nprint(\"2) α 목록(scikit-learn): \" + \" \".join(f\"{a:.5f}\" for a in sorted(set(round(float(a), 5) for a in sk_alphas))))\ncv, best = cv_alpha(X, y, alphas)\nfor a, al in enumerate(alphas):\n    apply_steps(full, steps, al)\n    print(f\"2) α={al:.5f}: 잎 {n_leaves(full)}개, 훈련 {f3((predict(full, X) == y).mean())}, 5겹 {f3(cv[a])}\")\napply_steps(full, steps, alphas[best])\nprint(f\"2) 5겹이 고른 α={alphas[best]:.5f}: 잎 {n_leaves(full)}개, 새 지원 3000건 정확도 {f3((predict(full, Xt) == yt).mean())}\")\ntied = [f\"{al:.5f}\" for a, al in enumerate(alphas) if cv[a] >= cv[best] - 1e-12]\nprint(f\"2) 5겹 정확도가 같은 α: {' '.join(tied)} → 가장 큰 것을 고름\")\npruned_pred = predict(full, Xt)\nfolds = [(np.where(folds_of(n) != k)[0], np.where(folds_of(n) == k)[0]) for k in range(5)]\n# 문턱 비교의 부동소수점 오차를 피하려 α 를 1e-9 배 키워서 넣는다\ngs_cv = GridSearchCV(DecisionTreeClassifier(random_state=0), {\"ccp_alpha\": [a * (1 + 1e-9) for a in alphas[::-1]]}, cv=folds)\ngs_cv.fit(X, y)\nprint(f\"2) GridSearchCV 가 고른 ccp_alpha={gs_cv.best_params_['ccp_alpha']:.5f}, 5겹 {f3(gs_cv.best_score_)}, 잎 {gs_cv.best_estimator_.get_n_leaves()}개, 새 3000건 {f3(gs_cv.score(Xt, yt))}\")\nallone = DecisionTreeClassifier(random_state=0, ccp_alpha=1.0).fit(X, y)\nprint(f\"2) ccp_alpha=1.0: 잎 {allone.get_n_leaves()}개, 훈련 정확도 {f3(allone.score(X, y))} (= 다수 쪽 정확도 {f3(maj)})\")\n\n# ── 3) 규칙 ──\nshallow = grow(X, y, None, all_idx, max_depth=3, min_leaf=4)\nraw_rules = collect_rules(shallow)\nsimple = simplify_all(raw_rules, X, y)\nprint(f\"3) 얕은 나무(깊이 3, 잎 최소 4건)의 승인 규칙 {len(raw_rules)}개, 조건 {n_cond(raw_rules)}개: 훈련 {f3(rules_acc(raw_rules, X, y))}, 새 3000건 {f3(rules_acc(raw_rules, Xt, yt))}\")\nprint(f\"3) 단순화한 규칙 {len(simple)}개, 조건 {n_cond(simple)}개: 훈련 {f3(rules_acc(simple, X, y))}, 새 3000건 {f3(rules_acc(simple, Xt, yt))}\")\nfor i, r in enumerate(simple):\n    print(f\"3) 규칙 {i + 1}) 승인 IF {rule_text(r)}\")\n\n# ── 4) 배깅·랜덤 포레스트 ──\nNT = 50\nbag, rf = grow_forest(X, y, NT, 7000, 2), grow_forest(X, y, NT, 7000, 1)\ndist = np.mean([len(set(boot_idx(n, 7000 + b))) / n for b in range(NT)])\nroots = [t[\"thr\"] for t in bag if not t[\"leaf\"] and t[\"f\"] == 0]\nprint(f\"4) 부트스트랩 표본 {NT}개에 든 서로 다른 건의 비율: 평균 {f3(dist)}, 배깅 나무의 첫 질문 x1 ≤ t 의 t 범위 {min(roots):.3f}~{max(roots):.3f}\")\nfor nm, T in ((\"배깅\", bag), (\"랜덤 포레스트\", rf)):\n    ind = np.array([(predict(t, Xt) == yt).mean() for t in T])\n    root_x1 = sum(1 for t in T if not t[\"leaf\"] and t[\"f\"] == 0)\n    print(f\"4) {nm} 나무 {NT}그루 각각의 새 3000건 정확도: 평균 {f3(ind.mean())}, 표준편차 {f3(ind.std())}, 범위 {f3(ind.min())}~{f3(ind.max())}, 첫 질문이 x1 인 나무 {root_x1}그루\")\nfor B in (1, 5, 10, 25, 50):\n    print(f\"4) 나무 {B}그루 다수결 새 3000건 정확도: 배깅 {f3((vote(bag, Xt, B) == yt).mean())}, 랜덤 포레스트 {f3((vote(rf, Xt, B) == yt).mean())}\")\n\n# ── 5) 부스팅 ──\nMS = [1, 2, 3, 5, 8, 12, 18, 25, 35, 50]\ncva, mb = cv_ada(X, y, MS)\nada = ada_fit(X, y, all_idx, MS[-1])\ntra, tea = ada_accs(ada, X, y, MS), ada_accs(ada, Xt, yt, MS)\nfor t, M in enumerate(MS):\n    print(f\"5) M={M}: 훈련 {f3(tra[t])}, 5겹 {f3(cva[t])}\")\nprint(f\"5) 5겹이 고른 M={MS[mb]}: 새 지원 3000건 정확도 {f3(tea[mb])}\")\n\n# ── 6) 다섯 모델 견주기 ──\nsc = np.zeros(len(Xt))\nfor nd, a in ada[:MS[mb]]:\n    sc = sc + a * np.where(predict(nd, Xt) == 1, 1.0, -1.0)\nmodels = [(\"가지친 나무\", pruned_pred), (\"규칙(단순화 후)\", rules_predict(simple, Xt)),\n          (\"배깅\", vote(bag, Xt, NT)), (\"랜덤 포레스트\", vote(rf, Xt, NT)), (\"부스팅\", (sc > 0).astype(int))]\nfor nm, pr in models:\n    print(f\"6) {nm}: 새 지원 3000건 정확도 {f3((pr == yt).mean())}, 카파 {f3(kappa(pr, yt))}\")\nprint(f\"6) 참고(교재 장치): 뒤집기 전의 참 규칙 정확도 {f3(ceil)}, 항상 승인이라 답하는 규칙 정확도 {f3(yt.mean())}, 카파 0.000\")\n\n# ── 7) 시험장 도구 ──\nwith warnings.catch_warnings():\n    warnings.simplefilter(\"ignore\")\n    rfs = [RandomForestClassifier(n_estimators=NT, max_features=1, random_state=s).fit(X, y).score(Xt, yt) for s in range(1, 21)]\n    ads = [AdaBoostClassifier(DecisionTreeClassifier(max_depth=2), n_estimators=MS[mb], random_state=s).fit(X, y).score(Xt, yt) for s in range(1, 21)]\nprint(f\"7) RandomForestClassifier(n_estimators={NT}, max_features=1) 새 3000건 정확도, random_state 1~20: {f3(min(rfs))}~{f3(max(rfs))}\")\nprint(f\"7) AdaBoostClassifier(깊이 2, n_estimators={MS[mb]}) 새 3000건 정확도, random_state 1~20: {f3(min(ads))}~{f3(max(ads))}\")\n";
+var PY_OUT="0) 지원 120건, 승인 64건, 항상 다수 쪽 정확도 0.533, 규칙으로 다시 만든 파일이 내려받은 파일과 바이트까지 같은가: True\n0) 새 지원 3000건: 승인 1623건, 항상 승인이라 답하면 정확도 0.541, 뒤집기 전의 참 규칙으로 답하면 정확도 0.912 (교재 장치)\n1) 부모(훈련 120건)의 지니 0.498, 엔트로피 0.997\n1) 지니 기준 x1 의 가장 좋은 질문: x1 ≤ 3.985, 이득 0.197\n1) 지니 기준 x2 의 가장 좋은 질문: x2 ≤ 4.345, 이득 0.065\n1) 엔트로피 기준 x1 의 가장 좋은 질문: x1 ≤ 3.985, 이득 0.335\n1) 엔트로피 기준 x2 의 가장 좋은 질문: x2 ≤ 4.345, 이득 0.096\n1) 깊이 0: 잎 1개, 훈련 정확도 0.533\n1) 깊이 1: 잎 2개, 훈련 정확도 0.792\n1) 깊이 2: 잎 4개, 훈련 정확도 0.858\n1) 깊이 3: 잎 7개, 훈련 정확도 0.967\n1) 깊이 4: 잎 10개, 훈련 정확도 0.975\n1) 깊이 5: 잎 12개, 훈련 정확도 0.992\n1) 깊이 6: 잎 13개, 훈련 정확도 0.992\n1) 깊이 7: 잎 14개, 훈련 정확도 1.000\n2) DecisionTreeClassifier random_state 0~39 중 이 편의 나무와 새 3000건 판정이 모두 같은 것: 2 9 39\n2) 끝까지 키운 나무: 잎 14개, 훈련 정확도 1.000, 새 지원 3000건 정확도 0.855\n2) DecisionTreeClassifier: 잎 14개, 새 3000건 정확도 0.860, 이 편의 나무와 판정이 다른 새 지원 59건\n2) α 목록(이 편):       0.00000 0.00741 0.00769 0.00796 0.00820 0.11108 0.19716\n2) α 목록(scikit-learn): 0.00000 0.00741 0.00769 0.00796 0.00820 0.11108 0.19716\n2) α=0.00000: 잎 14개, 훈련 1.000, 5겹 0.900\n2) α=0.00741: 잎 12개, 훈련 0.992, 5겹 0.900\n2) α=0.00769: 잎 10개, 훈련 0.983, 5겹 0.900\n2) α=0.00796: 잎 6개, 훈련 0.967, 5겹 0.900\n2) α=0.00820: 잎 4개, 훈련 0.958, 5겹 0.900\n2) α=0.11108: 잎 2개, 훈련 0.792, 5겹 0.800\n2) α=0.19716: 잎 1개, 훈련 0.533, 5겹 0.683\n2) 5겹이 고른 α=0.00820: 잎 4개, 새 지원 3000건 정확도 0.897\n2) 5겹 정확도가 같은 α: 0.00000 0.00741 0.00769 0.00796 0.00820 → 가장 큰 것을 고름\n2) GridSearchCV 가 고른 ccp_alpha=0.00820, 5겹 0.900, 잎 4개, 새 3000건 0.897\n2) ccp_alpha=1.0: 잎 1개, 훈련 정확도 0.533 (= 다수 쪽 정확도 0.533)\n3) 얕은 나무(깊이 3, 잎 최소 4건)의 승인 규칙 4개, 조건 11개: 훈련 0.958, 새 3000건 0.897\n3) 단순화한 규칙 2개, 조건 3개: 훈련 0.958, 새 3000건 0.897\n3) 규칙 1) 승인 IF x1 ≤ 3.985\n3) 규칙 2) 승인 IF x1 > 7.245 & x2 > 4.915\n4) 부트스트랩 표본 50개에 든 서로 다른 건의 비율: 평균 0.636, 배깅 나무의 첫 질문 x1 ≤ t 의 t 범위 3.340~4.305\n4) 배깅 나무 50그루 각각의 새 3000건 정확도: 평균 0.856, 표준편차 0.024, 범위 0.790~0.896, 첫 질문이 x1 인 나무 50그루\n4) 랜덤 포레스트 나무 50그루 각각의 새 3000건 정확도: 평균 0.824, 표준편차 0.043, 범위 0.711~0.893, 첫 질문이 x1 인 나무 29그루\n4) 나무 1그루 다수결 새 3000건 정확도: 배깅 0.837, 랜덤 포레스트 0.822\n4) 나무 5그루 다수결 새 3000건 정확도: 배깅 0.865, 랜덤 포레스트 0.851\n4) 나무 10그루 다수결 새 3000건 정확도: 배깅 0.862, 랜덤 포레스트 0.859\n4) 나무 25그루 다수결 새 3000건 정확도: 배깅 0.889, 랜덤 포레스트 0.883\n4) 나무 50그루 다수결 새 3000건 정확도: 배깅 0.889, 랜덤 포레스트 0.885\n5) M=1: 훈련 0.858, 5겹 0.767\n5) M=2: 훈련 0.858, 5겹 0.783\n5) M=3: 훈련 0.958, 5겹 0.925\n5) M=5: 훈련 0.967, 5겹 0.933\n5) M=8: 훈련 0.967, 5겹 0.908\n5) M=12: 훈련 0.983, 5겹 0.908\n5) M=18: 훈련 1.000, 5겹 0.900\n5) M=25: 훈련 1.000, 5겹 0.900\n5) M=35: 훈련 1.000, 5겹 0.908\n5) M=50: 훈련 1.000, 5겹 0.908\n5) 5겹이 고른 M=5: 새 지원 3000건 정확도 0.876\n6) 가지친 나무: 새 지원 3000건 정확도 0.897, 카파 0.793\n6) 규칙(단순화 후): 새 지원 3000건 정확도 0.897, 카파 0.793\n6) 배깅: 새 지원 3000건 정확도 0.889, 카파 0.776\n6) 랜덤 포레스트: 새 지원 3000건 정확도 0.885, 카파 0.768\n6) 부스팅: 새 지원 3000건 정확도 0.876, 카파 0.750\n6) 참고(교재 장치): 뒤집기 전의 참 규칙 정확도 0.912, 항상 승인이라 답하는 규칙 정확도 0.541, 카파 0.000\n7) RandomForestClassifier(n_estimators=50, max_features=1) 새 3000건 정확도, random_state 1~20: 0.888~0.903\n7) AdaBoostClassifier(깊이 2, n_estimators=5) 새 3000건 정확도, random_state 1~20: 0.876~0.876";
+var PY_ENV="파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, scikit-learn 1.8.0";
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function f(v,d){return pf(v,d===undefined?2:d);}
+function f3(v){return pf(v,3);}
+function mn(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):s;}
+function sg(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):'+'+s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+/* 숫자 뒤 조사: 숫자를 읽을 때 받침이 있는 끝자리(0·1·3·6·7·8)와 없는 끝자리(2·4·5·9)에 따라 고른다 */
+function jo(s,k){var m=String(s).match(/(\d)(?!.*\d)/);if(!m)return '';var d=m[1],b='013678'.indexOf(d)>=0;
+  if(k==='ro')return (b&&'036'.indexOf(d)>=0)?'으로':'로';var t={wa:['과','와'],eun:['은','는'],i:['이','가'],eul:['을','를']};return t[k][b?0:1];}
+function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.length;i++){var el=e.item(i),k=el.getAttribute('data-j');el.textContent=k?v+' '+jo(v,k):v;}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr){H(id,list.map(function(m){return '<button class="fb'+(String(m[0])===String(cur)?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fn(b);});}
+function tk(v){return String(+v.toFixed(4));}
+function dl(name,parts,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:type||'text/csv'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){return '<td'+(i===0?' class="l"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function niceTicks(lo,hi,target){var span=hi-lo,e=Math.pow(10,Math.floor(Math.log(span/target)/Math.LN10)),st=[1,2,2.5,5,10],i,step=e*10;
+  for(i=0;i<st.length;i++){if(span/(st[i]*e)<=target){step=st[i]*e;break;}}
+  var t=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)t.push(Math.round(v/step*1e6)/1e6*step);return {ticks:t,step:step};}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),
+  bad:css('--bad'),code:css('--code'),card:css('--card'),gA:css('--gA'),gB:css('--gB'),gC:css('--gC'),gD:css('--gD'),grand:css('--grand')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function ltxt(ctx,s,x,y,col,al,font,bg){ctx.font=font||'12px sans-serif';ctx.textAlign=al||'left';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function rot(ctx,s,x,y,col){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);txt(ctx,s,0,0,col,'center');ctx.restore();}
+function dotAt(ctx,x,y,rad,col,al){ctx.globalAlpha=al===undefined?1:al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.globalAlpha=1;}
+function frame(ctx,c0,r,xr,yr,xt,yt,xl,yl,xlab){
+  var X=function(v){return r.x+(v-xr[0])/(xr[1]-xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;};
+  yt.forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  xt.forEach(function(v){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,xlab?xlab(v):tk(v),X(v),r.y+r.h+17,c0.soft,'center');});
+  yt.forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,tk(v),r.x-7,Y(v)+4,c0.soft,'right');});
+  if(xl)txt(ctx,xl,r.x+r.w/2,r.y+r.h+34,c0.soft,'center');
+  if(yl)rot(ctx,yl,12,r.y+r.h/2,c0.soft);
+  return {X:X,Y:Y};}
+function mkChart(cv,h,o){var s=setup(cv,h);if(!s)return null;var c0=C(),x0=o.px||54,r={x:x0,y:14,w:s.w-x0-18,h:h-(o.xl?58:44)},ctx=s.x;
+  var X=function(v){return r.x+(v-o.xr[0])/(o.xr[1]-o.xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.yr[0])/(o.yr[1]-o.yr[0])*r.h;};
+  (o.yt||[]).forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  (o.xt||[]).forEach(function(v,i){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,o.xlab?o.xlab[i]:tk(v),X(v),r.y+r.h+17,c0.soft,'center','12px sans-serif');});
+  (o.yt||[]).forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,o.yfmt?o.yfmt(v):tk(v),r.x-7,Y(v)+4,c0.soft,'right','12px sans-serif');});
+  if(o.xl)txt(ctx,o.xl,r.x+r.w/2,r.y+r.h+36,c0.soft,'center','12px sans-serif');
+  if(o.yl)rot(ctx,o.yl,13,r.y+r.h/2,c0.soft);
+  return {ctx:ctx,c0:c0,r:r,X:X,Y:Y,w:s.w,h:h};}
+function clipTo(P){P.ctx.save();P.ctx.beginPath();P.ctx.rect(P.r.x,P.r.y-2,P.r.w,P.r.h+4);P.ctx.clip();}
+function polyline(P,xs,ys,col,w,dash){var ctx=P.ctx,i,on=false;ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||2;ctx.setLineDash(dash||[]);
+  for(i=0;i<xs.length;i++){if(ys[i]===null||ys[i]===undefined){on=false;continue;}var px=P.X(xs[i]),py=P.Y(ys[i]);if(!on){ctx.moveTo(px,py);on=true;}else ctx.lineTo(px,py);}
+  ctx.stroke();ctx.setLineDash([]);}
+function legendRow(id,items){H(id,'<div class="legend">'+items.map(function(l){return '<span><span class="dot" style="background:'+l[0]+'"></span>'+l[1]+'</span>';}).join('')+'</div>');}
+
+
+function josaFix(s){var M={'으로':'ro','로':'ro','가':'i','이':'i','은':'eun','는':'eun','를':'eul','을':'eul','와':'wa','과':'wa'};
+  return String(s).replace(/(\d)((?:<\/[a-z]+>)*)( ?)(으로|로|가|이|은|는|를|을|라|와|과)(?=[\s,.)<]|$)/g,function(m,d,tg,sp,p){if(p==='라')return d+tg+sp+('013678'.indexOf(d)>=0?'이라':'라');return d+tg+sp+jo(d,M[p]);});}
+var _H0=H;H=function(id,s){_H0(id,josaFix(s));};
+/* ═══════════ 계산 코어 begin ═══════════ */
+/* ═══════════ 계산 코어 25 begin ═══════════ */
+function mix32(a,b){var h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+1,0x85EBCA6B))|0;h^=h>>>16;h=Math.imul(h,0x7FEB352D);h^=h>>>15;h=Math.imul(h,0x846CA68B);h^=h>>>16;return h|0;}
+function lcgF(count,seed){var a=mix32(seed,0),o=[],i,t;for(i=0;i<count;i++){a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;o.push(((t^(t>>>14))>>>0)/4294967296);}return o;}
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function mean(a){return sum(a)/a.length;}
+/* ── 자료: 지원 건의 예산지표 x1·기간지표 x2 → 승인 여부. design 0 = 계단형 경계, 1 = 대각선 경계 ── */
+function makeApps(n,g,design){var u1=lcgF(n,g),u2=lcgF(n,g+1009),uf=lcgF(n,g+2018),X=[],y=[],t=[],i;
+  for(i=0;i<n;i++){var a=+pf(10*u1[i],2),b=+pf(10*u2[i],2),lab;
+    if(design===1)lab=(a+b>10)?1:0;else lab=a<4?1:(b<5?0:(a>7?1:0));
+    t.push(lab);
+    if(uf[i]<0.08)lab=1-lab;
+    X.push([a,b]);y.push(lab);}
+  return {n:n,X:X,y:y,t:t};}
+/* ── 분할 탐색(지니). w: 가중치(없으면 1), 반환 score 가 클수록 좋음 ── */
+function giniOf(c0,c1){var W=c0+c1;return W>0?1-(c0*c0+c1*c1)/(W*W):0;}
+function entOf(c0,c1){var W=c0+c1,e=0,p;if(W<=0)return 0;if(c0>0){p=c0/W;e-=p*Math.log2(p);}if(c1>0){p=c1/W;e-=p*Math.log2(p);}return e;}
+function bestSplit(X,y,w,idx,feats,minLeaf,crit){
+  var n=idx.length,best=null,fi,f,k,c0T=0,c1T=0;
+  for(k=0;k<n;k++){var wk=w?w[idx[k]]:1;if(y[idx[k]]===1)c1T+=wk;else c0T+=wk;}
+  for(fi=0;fi<feats.length;fi++){f=feats[fi];
+    var order=idx.slice().sort(function(a,b){return (X[a][f]-X[b][f])||(a-b);});
+    var c0L=0,c1L=0,p;
+    for(p=1;p<n;p++){var j=order[p-1],wj=w?w[j]:1;if(y[j]===1)c1L+=wj;else c0L+=wj;
+      if(!(X[order[p]][f]-X[order[p-1]][f]>1e-7))continue;
+      if(p<minLeaf||n-p<minLeaf)continue;
+      var c0R=c0T-c0L,c1R=c1T-c1L,wl=c0L+c1L,wr=c0R+c1R,sc;
+      if(crit==='ent')sc=-(wr*entOf(c0R,c1R)+wl*entOf(c0L,c1L));
+      else sc=-(wr*(1-(c0R*c0R+c1R*c1R)/(wr*wr))+wl*(1-(c0L*c0L+c1L*c1L)/(wl*wl)));
+      if(best===null||sc>best.score+1e-12){best={f:f,thr:X[order[p-1]][f]/2+X[order[p]][f]/2,score:sc,p:p,order:order};}
+    }}
+  return best;}
+/* 한 분할의 이득 = 부모 불순도 − 가중평균 불순도 (지니 또는 엔트로피) */
+function splitGain(X,y,idx,f,thr,crit){var c0=0,c1=0,l0=0,l1=0,k;
+  for(k=0;k<idx.length;k++){var yy=y[idx[k]],left=X[idx[k]][f]<=thr;if(yy===1){c1++;if(left)l1++;}else{c0++;if(left)l0++;}}
+  var r0=c0-l0,r1=c1-l1,n=c0+c1,nl=l0+l1,nr=r0+r1,fn=crit==='ent'?entOf:giniOf;
+  return {gain:fn(c0,c1)-(nl/n)*fn(l0,l1)-(nr/n)*fn(r0,r1),nl:nl,nr:nr,l0:l0,l1:l1,r0:r0,r1:r1,gl:fn(l0,l1),gr:fn(r0,r1),gp:fn(c0,c1),wimp:(nl/n)*fn(l0,l1)+(nr/n)*fn(r0,r1)};}
+/* 난수 줄 — 한 번에 하나씩 꺼내 쓰는 상자 */
+function RS(count,seed){return {u:lcgF(count,seed),k:0,next:function(){return this.u[this.k++];}};}
+/* ── 나무 키우기. o:{maxDepth,minLeaf,mtry,rs,rootW} ── */
+function grow(X,y,w,idx,o,depth){
+  depth=depth||0;var n=idx.length,c0=0,c1=0,k;
+  for(k=0;k<n;k++){var wk=w?w[idx[k]]:1;if(y[idx[k]]===1)c1+=wk;else c0+=wk;}
+  var W=c0+c1,imp=giniOf(c0,c1);
+  if(o.rootW===undefined)o.rootW=W;
+  var node={n:n,c0:c0,c1:c1,W:W,imp:imp,cls:c1>c0?1:0,p1:W>0?c1/W:0,R:imp*W/o.rootW,leaf:true,depth:depth};
+  var maxD=o.maxDepth===undefined?1e9:o.maxDepth,minLeaf=o.minLeaf||1;
+  if(depth>=maxD||n<2||n<2*minLeaf||imp<=2.220446049250313e-16)return node;
+  var feats=[0,1];
+  if(o.mtry===1){var u=o.rs.next(),ord=u<0.5?[0,1]:[1,0],ok=null,t;
+    for(t=0;t<2&&ok===null;t++){var f0=ord[t],mn=1e18,mx=-1e18;idx.forEach(function(i){var v=X[i][f0];if(v<mn)mn=v;if(v>mx)mx=v;});if(mx-mn>1e-7)ok=f0;}
+    if(ok===null)return node;feats=[ok];}
+  var sp=bestSplit(X,y,w,idx,feats,minLeaf,'gini');
+  if(!sp)return node;
+  var L=[],Rr=[];idx.forEach(function(i){if(X[i][sp.f]<=sp.thr)L.push(i);else Rr.push(i);});
+  node.leaf=false;node.f=sp.f;node.thr=sp.thr;
+  node.left=grow(X,y,w,L,o,depth+1);node.right=grow(X,y,w,Rr,o,depth+1);
+  return node;}
+function predNode(nd,x){while(!(nd.leaf||nd.pruned)){nd=x[nd.f]<=nd.thr?nd.left:nd.right;}return nd;}
+function predTree(nd,x){return predNode(nd,x).cls;}
+function accTree(nd,X,y,idx){var c=0,i,m=idx?idx.length:X.length;for(i=0;i<m;i++){var j=idx?idx[i]:i;if(predTree(nd,X[j])===y[j])c++;}return c/m;}
+function countLeaves(nd){return (nd.leaf||nd.pruned)?1:countLeaves(nd.left)+countLeaves(nd.right);}
+function treeDepth(nd){return (nd.leaf||nd.pruned)?0:1+Math.max(treeDepth(nd.left),treeDepth(nd.right));}
+function subR(nd){return (nd.leaf||nd.pruned)?nd.R:subR(nd.left)+subR(nd.right);}
+function internals(nd,out){out=out||[];if(nd.leaf||nd.pruned)return out;out.push(nd);internals(nd.left,out);internals(nd.right,out);return out;}
+function resetPrune(nd){nd.pruned=false;if(!nd.leaf){resetPrune(nd.left);resetPrune(nd.right);}}
+/* 약한 고리부터 하나씩 접는 순서(접을 때마다 g 를 다시 구함). 누적 최대 g 를 함께 돌려줌 */
+function pruneSteps(root){resetPrune(root);var steps=[],cm=-1,list,t,g,best,bg;
+  while(true){list=internals(root);if(!list.length)break;best=null;bg=Infinity;
+    for(t=0;t<list.length;t++){var lv=countLeaves(list[t]);g=(list[t].R-subR(list[t]))/(lv-1);if(g<bg){bg=g;best=list[t];}}
+    best.pruned=true;if(bg>cm)cm=bg;steps.push({node:best,g:bg,cm:cm});}
+  resetPrune(root);return steps;}
+function applySteps(root,steps,alpha){resetPrune(root);var i;for(i=0;i<steps.length;i++){if(steps[i].cm<=alpha)steps[i].node.pruned=true;else break;}}
+/* ── 규칙 ── */
+function collectRules(nd,path,out){path=path||[];out=out||[];
+  if(nd.leaf){if(nd.cls===1)out.push(path);return out;}
+  collectRules(nd.left,path.concat([{f:nd.f,thr:nd.thr,dir:'le'}]),out);collectRules(nd.right,path.concat([{f:nd.f,thr:nd.thr,dir:'gt'}]),out);return out;}
+function ruleMatch(r,x){var i;for(i=0;i<r.length;i++){var v=x[r[i].f];if(r[i].dir==='le'?!(v<=r[i].thr):!(v>r[i].thr))return false;}return true;}
+function predRules(rules,x){var i;for(i=0;i<rules.length;i++)if(ruleMatch(rules[i],x))return 1;return 0;}
+function accRules(rules,X,y,idx){var c=0,i,m=idx?idx.length:X.length;for(i=0;i<m;i++){var j=idx?idx[i]:i;if(predRules(rules,X[j])===y[j])c++;}return c/m;}
+function nCond(rules){var s=0;rules.forEach(function(r){s+=r.length;});return s;}
+function simplifyRules(rules,X,y,idx){var work=rules.map(function(r){return r.slice();}),imp=true,ri,ci,trial;
+  while(imp){imp=false;for(ri=0;ri<work.length&&!imp;ri++){for(ci=0;ci<work[ri].length;ci++){
+    trial=work.map(function(r,i){return i===ri?r.filter(function(_,j){return j!==ci;}):r;});
+    if(accRules(trial,X,y,idx)>=accRules(work,X,y,idx)){work=trial;imp=true;break;}}}}
+  return work;}
+function dropRules(rules,X,y,idx){var work=rules.slice(),imp=true,ri,trial;
+  while(imp&&work.length>1){imp=false;for(ri=0;ri<work.length;ri++){trial=work.filter(function(_,j){return j!==ri;});
+    if(accRules(trial,X,y,idx)>=accRules(work,X,y,idx)){work=trial;imp=true;break;}}}
+  return work;}
+function simplifyLog(rules,X,y){var work=rules.map(function(r){return r.slice();}),log=[],imp=true,ri,ci,trial,a0,a1;
+  function cond(c){return {f:c.f,thr:c.thr,dir:c.dir};}
+  var phase;
+  for(phase=0;phase<3;phase++){
+    if(phase===1){imp=true;while(imp&&work.length>1){imp=false;for(ri=0;ri<work.length;ri++){trial=work.filter(function(_,j){return j!==ri;});
+      a0=accRules(work,X,y);a1=accRules(trial,X,y);if(a1>=a0){log.push({kind:'rule',rule:work[ri].map(cond),acc:a1,nr:trial.length,nc:nCond(trial)});work=trial;imp=true;break;}}}continue;}
+    imp=true;
+    while(imp){imp=false;for(ri=0;ri<work.length&&!imp;ri++){for(ci=0;ci<work[ri].length;ci++){
+      trial=work.map(function(r,i){return i===ri?r.filter(function(_,j){return j!==ci;}):r;});
+      a0=accRules(work,X,y);a1=accRules(trial,X,y);
+      if(a1>=a0){log.push({kind:'cond',ri:ri,cond:cond(work[ri][ci]),acc:a1,nr:trial.length,nc:nCond(trial)});work=trial;imp=true;break;}}}}}
+  return {rules:work,log:log};}
+function simplifyAll(rules,X,y,idx){var s=simplifyRules(rules,X,y,idx);s=dropRules(s,X,y,idx);return simplifyRules(s,X,y,idx);}
+/* ── 부트스트랩·숲 ── */
+function bootIdx(n,seed){var u=lcgF(n,seed),o=[],i;for(i=0;i<n;i++)o.push(Math.floor(u[i]*n));return o;}
+function growForest(D,B,seed0,mtry){var T=[],b,idxAll=[];
+  for(b=0;b<B;b++){var bi=bootIdx(D.n,seed0+b),o={minLeaf:1,mtry:mtry};if(mtry===1)o.rs=RS(4*D.n,seed0+500000+b);T.push(grow(D.X,D.y,null,bi,o,0));}
+  return T;}
+/* ── 에이다부스트(SAMME, 깊이 2 나무) ── */
+function adaFit(X,y,idx,M,seedUnused){
+  var n=idx.length,w=new Array(X.length).fill(0),k,m,L=[],hist=[];
+  for(k=0;k<n;k++)w[idx[k]]=1/n;
+  for(m=0;m<M;m++){
+    var nd=grow(X,y,w,idx,{maxDepth:2,minLeaf:1},0),err=0;
+    for(k=0;k<n;k++){var i=idx[k];if(predTree(nd,X[i])!==y[i])err+=w[i];}
+    if(err>=0.5)break;
+    if(err<=0){L.push({nd:nd,a:1});hist.push(w.slice());break;}
+    var a=Math.log((1-err)/err),mult=(1-err)/err,Z=0;
+    L.push({nd:nd,a:a});
+    for(k=0;k<n;k++){var j=idx[k];if(predTree(nd,X[j])!==y[j])w[j]=w[j]*mult;Z+=w[j];}
+    for(k=0;k<n;k++)w[idx[k]]/=Z;
+    hist.push(w.slice());}
+  return {L:L,hist:hist};}
+function adaScore(L,x,upto){var s=0,m,mm=Math.min(upto,L.length);for(m=0;m<mm;m++)s+=L[m].a*(predTree(L[m].nd,x)===1?1:-1);return s;}
+/* 단계 M 이하의 정확도를 한 번에(누적 점수) */
+function adaAccs(L,X,y,idx,Ms){var out=Ms.map(function(){return 0;}),i,t,m,m2=idx.length;
+  for(i=0;i<m2;i++){var j=idx[i],s=0,pos=0,preds=L.map(function(l){return predTree(l.nd,X[j])===1?1:-1;});
+    for(t=0;t<Ms.length;t++){var up=Math.min(Ms[t],L.length);while(pos<up){s+=L[pos].a*preds[pos];pos++;}
+      if((s>0?1:0)===y[j])out[t]++;}}
+  return out.map(function(c){return c/m2;});}
+/* ── 평가 보조 ── */
+function foldsOf(n){var f=[],i;for(i=0;i<n;i++)f.push(i%5);return f;}
+function pickIdx(f,fo,inside){var o=[],i;for(i=0;i<f.length;i++)if((f[i]===fo)===inside)o.push(i);return o;}
+function confOf(pred,y){var TP=0,FP=0,FN=0,TN=0,i;for(i=0;i<y.length;i++){if(pred[i]===1&&y[i]===1)TP++;else if(pred[i]===1)FP++;else if(y[i]===1)FN++;else TN++;}return {TP:TP,FP:FP,FN:FN,TN:TN};}
+function kappaOf(c){var n=c.TP+c.FP+c.FN+c.TN,po=(c.TP+c.TN)/n,pe=((c.TP+c.FP)*(c.TP+c.FN)+(c.FN+c.TN)*(c.FP+c.TN))/(n*n);return {po:po,pe:pe,kappa:(po-pe)/(1-pe)};}
+function accOf(pred,y){var c=0,i;for(i=0;i<y.length;i++)if(pred[i]===y[i])c++;return c/y.length;}
+function seOf(a){var m=mean(a),v=0,i;for(i=0;i<a.length;i++)v+=(a[i]-m)*(a[i]-m);return Math.sqrt(v/(a.length-1)/a.length);}
+function pairS(a,b){var d=[],i;for(i=0;i<a.length;i++)d.push(a[i]-b[i]);var m=mean(d),s=seOf(d);return {m:m,se:s,ratio:s>0?m/s:(m===0?0:Infinity)};}
+var MGRID=[1,2,3,5,8,12,18,25,35,50];
+var NT=50;
+/* α 목록: 훈련 건 전체로 키운 나무가 가지를 접는 순서에서 나오는 g 의 값들(작은 것부터, 0 포함) */
+function alphaList(root){var st=pruneSteps(root),A=[0],i;for(i=0;i<st.length;i++)if(st[i].cm>A[A.length-1]+1e-12)A.push(st[i].cm);return A;}
+/* 5겹: 조마다 끝까지 키운 나무를 같은 α 목록으로 접어 점수. 같으면 더 큰 α(더 작은 나무) */
+function cvAlpha(D,A){var f=foldsOf(D.n),cv=A.map(function(){return 0;}),k,a;
+  for(k=0;k<5;k++){var tr=pickIdx(f,k,false),te=pickIdx(f,k,true),root=grow(D.X,D.y,null,tr,{minLeaf:1},0),st=pruneSteps(root);
+    for(a=0;a<A.length;a++){applySteps(root,st,A[a]);cv[a]+=accTree(root,D.X,D.y,te)*te.length;}}
+  cv=cv.map(function(v){return v/D.n;});
+  var bi=0;for(a=1;a<A.length;a++)if(cv[a]>=cv[bi]-1e-12)bi=a;
+  return {cv:cv,best:bi};}
+/* 5겹: 에이다부스트 단계 격자. 같으면 더 작은 M */
+function cvAda(D){var f=foldsOf(D.n),cv=MGRID.map(function(){return 0;}),k,t;
+  for(k=0;k<5;k++){var tr=pickIdx(f,k,false),te=pickIdx(f,k,true),A=adaFit(D.X,D.y,tr,MGRID[MGRID.length-1]),ac=adaAccs(A.L,D.X,D.y,te,MGRID);
+    for(t=0;t<MGRID.length;t++)cv[t]+=ac[t]*te.length;}
+  cv=cv.map(function(v){return v/D.n;});
+  var bi=0;for(t=1;t<MGRID.length;t++)if(cv[t]>cv[bi]+1e-12)bi=t;
+  return {cv:cv,best:bi};}
+/* 숲의 다수결 예측과 개별 나무 정확도 */
+function forestVotes(T,X,y){var v=new Array(X.length).fill(0),indiv=[],b,i;
+  for(b=0;b<T.length;b++){var c=0;for(i=0;i<X.length;i++){var p=predTree(T[b],X[i]);if(p===1)v[i]++;if(p===y[i])c++;}indiv.push(c/X.length);}
+  return {v:v,indiv:indiv};}
+function voteAcc(T,X,y,B){var c=0,i,b;for(i=0;i<X.length;i++){var v=0;for(b=0;b<B;b++)if(predTree(T[b],X[i])===1)v++;if((v*2>B?1:0)===y[i])c++;}return c/X.length;}
+/* 한 벌 평가 — 훈련 D, 채점 TE. 설정은 훈련 안 5겹으로만 고른다 */
+function evalSet(D,TE){var o={},all=[],i;for(i=0;i<D.n;i++)all.push(i);
+  var full=grow(D.X,D.y,null,all,{minLeaf:1},0);o.full=accTree(full,TE.X,TE.y);o.fullLeaves=countLeaves(full);
+  var st=pruneSteps(full),AL=alphaList(full),ca=cvAlpha(D,AL);applySteps(full,st,AL[ca.best]);o.pruned=accTree(full,TE.X,TE.y);o.prunedLeaves=countLeaves(full);o.alphaIdx=ca.best;
+  var sh=grow(D.X,D.y,null,all,{maxDepth:3,minLeaf:4},0),raw=collectRules(sh),simp=simplifyAll(raw,D.X,D.y);
+  o.rulesRaw=accRules(raw,TE.X,TE.y);o.rulesSimple=accRules(simp,TE.X,TE.y);o.nRaw=nCond(raw);o.nSimple=nCond(simp);
+  var Tb=growForest(D,NT,7000,2),Tr=growForest(D,NT,7000,1),vb=forestVotes(Tb,TE.X,TE.y),vr=forestVotes(Tr,TE.X,TE.y);
+  o.bag=0;o.rf=0;for(i=0;i<TE.X.length;i++){if((vb.v[i]*2>NT?1:0)===TE.y[i])o.bag++;if((vr.v[i]*2>NT?1:0)===TE.y[i])o.rf++;}
+  o.bag/=TE.X.length;o.rf/=TE.X.length;o.bagTree=mean(vb.indiv);o.rfTree=mean(vr.indiv);
+  var cb=cvAda(D),A=adaFit(D.X,D.y,all,MGRID[MGRID.length-1]);o.boost=adaAccs(A.L,TE.X,TE.y,TE.y.map(function(_,i){return i;}),[MGRID[cb.best]])[0];o.mIdx=cb.best;
+  var tc=0;for(i=0;i<TE.y.length;i++)if(TE.t[i]===TE.y[i])tc++;o.truth=tc/TE.y.length;
+  return o;}
+/* ═══════════ 계산 코어 25 end ═══════════ */
+
+/* 숫자 뒤 「였·이었」: 받침이 있는 끝자리(0·1·3·6·7·8)면 이었, 없으면 였 */
+function ieoFix(s){return String(s).replace(/(\d)((?:<\/[a-z]+>)*) 였(?=[습고다])/g,function(m,d,tg){return d+tg+('013678'.indexOf(d)>=0?'이었':'였');});}
+var _H1=H;H=function(id,s){_H1(id,ieoFix(s));};
+/* ── 자료·공통 값 ── */
+var N0=120,D0=makeApps(120,26000,0),X0=D0.X,Y0=D0.y,ALL0=[],NPOS=sum(Y0),NNEG=N0-NPOS,MAJC=NPOS>=NNEG?1:0,MAJ=Math.max(NPOS,NNEG)/N0;
+(function(){for(var i=0;i<N0;i++)ALL0.push(i);})();
+var TD=makeApps(3000,31000,0),ALLT=[];(function(){for(var i=0;i<3000;i++)ALLT.push(i);})();
+function csvOf(D){var s='id,x1,x2,approve\n',i;for(i=0;i<D.n;i++)s+=(i+1)+','+pf(D.X[i][0],2)+','+pf(D.X[i][1],2)+','+D.y[i]+'\n';return s;}
+function setQV(){qv('n',String(N0));qv('npos',String(NPOS));qv('nneg',String(NNEG));qv('maj',pf(MAJ,3));qv('majName',MAJC===1?'승인':'반려');qv('nrows',String(N0+1));}
+/* PY_OUT 에서 코드가 낸 값을 읽어 온다(화면이 따로 계산할 수 없는 시험장 도구의 값) */
+function pyLine(re){var m=PY_OUT.match(re);return m?m:null;}
+/* ── 산점도·경계 그리기 ── */
+var XR=[0,10],YR=[0,10];
+function scat(cv,h){var P=mkChart(cv,h,{xr:XR,yr:YR,xt:[0,2,4,6,8,10],yt:[0,2,4,6,8,10],xl:'x1 (예산지표)',yl:'x2 (기간지표)'});if(P){P.xr=XR;P.yr=YR;}return P;}
+function shade(P,pred,res){var c0=P.c0,ctx=P.ctx,r=P.r,nx=res||56,ny=Math.round(nx*r.h/r.w),i,j,dx=(XR[1]-XR[0])/nx,dy=(YR[1]-YR[0])/ny;
+  ctx.globalAlpha=0.16;
+  for(i=0;i<nx;i++)for(j=0;j<ny;j++){var x=XR[0]+(i+0.5)*dx,y=YR[0]+(j+0.5)*dy,xa=Math.round(P.X(XR[0]+i*dx)),xb=Math.round(P.X(XR[0]+(i+1)*dx)),ya=Math.round(P.Y(YR[0]+(j+1)*dy)),yb=Math.round(P.Y(YR[0]+j*dy));
+    ctx.fillStyle=pred(x,y)===1?c0.gB:c0.gA;ctx.fillRect(xa,ya,xb-xa,yb-ya);}
+  ctx.globalAlpha=1;}
+function shadeFrac(P,fr,res){var c0=P.c0,ctx=P.ctx,r=P.r,nx=res||44,ny=Math.round(nx*r.h/r.w),i,j,dx=(XR[1]-XR[0])/nx,dy=(YR[1]-YR[0])/ny;
+  for(i=0;i<nx;i++)for(j=0;j<ny;j++){var x=XR[0]+(i+0.5)*dx,y=YR[0]+(j+0.5)*dy,xa=Math.round(P.X(XR[0]+i*dx)),xb=Math.round(P.X(XR[0]+(i+1)*dx)),ya=Math.round(P.Y(YR[0]+(j+1)*dy)),yb=Math.round(P.Y(YR[0]+j*dy)),v=fr(x,y);
+    ctx.globalAlpha=0.06+0.3*Math.abs(2*v-1);ctx.fillStyle=v>0.5?c0.gB:c0.gA;ctx.fillRect(xa,ya,xb-xa,yb-ya);}
+  ctx.globalAlpha=1;}
+function pts(P,Rr,y,rad,wr){var i,c0=P.c0,ctx=P.ctx;for(i=0;i<Rr.length;i++){var px=P.X(Rr[i][0]),py=P.Y(Rr[i][1]),r0=wr?wr[i]:(rad||3.6);
+  if(y[i]===1)dotAt(ctx,px,py,r0,c0.gB,0.9);else{ctx.globalAlpha=0.9;ctx.fillStyle=c0.gA;ctx.fillRect(px-r0+0.6,py-r0+0.6,2*r0-1.2,2*r0-1.2);ctx.globalAlpha=1;}}}
+function sLegend(id,extra){var c0=C();legendRow(id,[[c0.gB,'승인(●, 주황)'],[c0.gA,'반려(■, 파랑)']].concat(extra||[]));}
+function accFn(pred,Rr,y){var c=0,i;for(i=0;i<Rr.length;i++)if(pred(Rr[i][0],Rr[i][1])===y[i])c++;return c/y.length;}
+function qName(f){return f===0?'x1':'x2';}
+function condTxt(c){return qName(c.f)+(c.dir==='le'?' ≤ ':' > ')+pf(c.thr,3);}
+function ruleTxt(r){return r.length?r.map(condTxt).join(' 이고 '):'(조건 없음)';}
+function ruleKo(r){return r.map(function(c){return (c.f===0?'예산지표':'기간지표')+'가 '+pf(c.thr,3)+(c.dir==='le'?' 이하':' 초과');}).join(' 이고 ');}
+function colOf(res,k){return res.map(function(r){return r[k];});}
+function msd(a,d){return pf(mean(a),d||3)+' ± '+pf(seOf(a),4);}
+function verdict2(s,an,bn){return s.ratio>=2?an+' 쪽이 높음':(s.ratio<=-2?bn+' 쪽이 높음':'구별하지 못함');}
+function rtxt(s){return (s.ratio>=0?'+':'−')+pf(Math.abs(s.ratio),1)+'배';}
+function niceYT(hi){var nt=niceTicks(0,hi,4);return nt.ticks;}
+
+/* ═══════════ §1 ═══════════ */
+var F1=0,CR1='gini',I1=0;
+var CAND=[0,1].map(function(f){var s=[],u=[],c=[],i;for(i=0;i<N0;i++)s.push(X0[i][f]);s.sort(function(a,b){return a-b;});s.forEach(function(x,i){if(i===0||x-s[i-1]>1e-7)u.push(x);});for(i=0;i<u.length-1;i++)c.push(u[i]/2+u[i+1]/2);return c;});
+var GN={gini:[[],[]],ent:[[],[]]},BI={gini:[0,0],ent:[0,0]};
+['gini','ent'].forEach(function(cr){[0,1].forEach(function(f){var b=-1,bi=0;CAND[f].forEach(function(t,i){var g=splitGain(X0,Y0,ALL0,f,t,cr).gain;GN[cr][f].push(g);if(g>b+1e-12){b=g;bi=i;}});BI[cr][f]=bi;});});
+var FULL=grow(X0,Y0,null,ALL0,{minLeaf:1},0);
+var DEPTH_MAX=treeDepth(FULL);
+function critName(cr){return cr==='ent'?'엔트로피':'지니';}
+function btnsInit1(){btns('f1',[[0,'열 x1 (예산지표)'],[1,'열 x2 (기간지표)']],F1,'f');btns('c1',[['gini','지니 불순도'],['ent','엔트로피']],CR1,'c');
+  var s=$('sT1');s.max=CAND[F1].length-1;}
+function draw1(){var P=scat($('cv1a'),330),Q,c0,t=CAND[F1][I1],R,k;if(!P)return;c0=P.c0;
+  shade(P,function(x,y){var v=F1===0?x:y;var sp=splitGain(X0,Y0,ALL0,F1,t,CR1);var lcls=sp.l1>sp.l0?1:0,rcls=sp.r1>sp.r0?1:0;return v<=t?lcls:rcls;},40);
+  pts(P,X0,Y0);
+  if(F1===0){line(P.ctx,P.X(t),P.Y(10),P.X(t),P.Y(0),c0.ink,2);ltxt(P.ctx,'x1 ≤ '+pf(t,3),P.X(t)+6,P.r.y+16,c0.ink,'left','bold 12px sans-serif',c0.card);}
+  else{line(P.ctx,P.X(0),P.Y(t),P.X(10),P.Y(t),c0.ink,2);ltxt(P.ctx,'x2 ≤ '+pf(t,3)+' (선 아래가 왼쪽 칸)',P.r.x+8,P.Y(t)-6,c0.ink,'left','bold 12px sans-serif',c0.card);}
+  var cv=$('cv1b'),hi=Math.max.apply(null,GN[CR1][0].concat(GN[CR1][1]))*1.12;Q=mkChart(cv,330,{xr:[0,10],yr:[0,hi],xt:[0,2,4,6,8,10],yt:niceYT(hi),xl:'문턱 t',yl:'이득 ('+critName(CR1)+')',yfmt:function(v){return pf(v,2);}});if(!Q)return;
+  var o=1-F1,ys=GN[CR1][o],xs=CAND[o];polyline(Q,xs,ys,c0.grand,1.5,[4,3]);
+  polyline(Q,CAND[F1],GN[CR1][F1],c0.acc,2.2);
+  var bi=BI[CR1][F1],bt=CAND[F1][bi],bg=GN[CR1][F1][bi];
+  dotAt(Q.ctx,Q.X(bt),Q.Y(bg),6,c0.good,1);ltxt(Q.ctx,'가장 큰 이득',Q.X(bt)+9,Q.Y(bg)-8,c0.good,'left','12px sans-serif',c0.card);
+  dotAt(Q.ctx,Q.X(t),Q.Y(GN[CR1][F1][I1]),5,c0.warn,1);
+  ltxt(Q.ctx,'실선 = 지금 열(x'+(F1+1)+'), 점선 = 다른 열(x'+(o+1)+')',Q.r.x+8,Q.r.y+14,c0.soft,'left','12px sans-serif',c0.card);}
+function fill1(){var t=CAND[F1][I1],sp=splitGain(X0,Y0,ALL0,F1,t,CR1),nm=critName(CR1),n=N0,c1=NPOS,c0=NNEG,fn=CR1==='ent'?entOf:giniOf;
+  T('oT1','x'+(F1+1)+' ≤ '+pf(t,3));
+  var rows=[{c:['부모 (훈련 전체)',String(n),String(c1),String(c0),pf(c1/n,3),pf(fn(c0,c1),3)]},
+    {c:['왼쪽 칸 (x'+(F1+1)+' ≤ '+pf(t,3)+')',String(sp.nl),String(sp.l1),String(sp.l0),sp.nl?pf(sp.l1/sp.nl,3):'—',pf(sp.gl,3)]},
+    {c:['오른쪽 칸',String(sp.nr),String(sp.r1),String(sp.r0),sp.nr?pf(sp.r1/sp.nr,3):'—',pf(sp.gr,3)]},
+    {c:['두 칸의 가중평균',String(n),'','','',pf(sp.wimp,3)],cls:'hi'}];
+  H('tb1',tbl(['칸','건수','승인','반려','승인 비율 p<sub>1</sub>',nm+' 불순도'],rows));
+  H('ro1','이득 = '+pf(sp.gp,3)+' − '+pf(sp.wimp,3)+' = <b>'+pf(sp.gain,3)+'</b> ('+nm+'). 왼쪽 칸 '+sp.nl+'건 × '+pf(sp.gl,3)+', 오른쪽 칸 '+sp.nr+'건 × '+pf(sp.gr,3)+'을 건수 비율로 가중평균한 값을 부모에서 뺐습니다.');}
+function setCn1(){var g0=BI.gini[0],g1=BI.gini[1],e0=BI.ent[0],e1=BI.ent[1],s=[];
+  var a=GN.gini[0][g0],b=GN.gini[1][g1];
+  s.push('<b>이 자료에서 보인 것.</b> 부모(훈련 '+N0+'건)의 지니는 '+pf(giniOf(NNEG,NPOS),3)+', 엔트로피는 '+pf(entOf(NNEG,NPOS),3)+' 입니다. 지니로 재면 x1 의 가장 좋은 질문은 x1 ≤ '+pf(CAND[0][g0],3)+' 로 이득 '+pf(a,3)+', x2 의 가장 좋은 질문은 x2 ≤ '+pf(CAND[1][g1],3)+' 로 이득 '+pf(b,3)+' 이어서 x1 쪽이 '+pf(a/b,1)+'배 큽니다. 엔트로피로 재도 같은 문턱이 뽑힙니다(x1 ≤ '+pf(CAND[0][e0],3)+' 이득 '+pf(GN.ent[0][e0],3)+', x2 ≤ '+pf(CAND[1][e1],3)+' 이득 '+pf(GN.ent[1][e1],3)+'. 값의 크기는 단위가 달라 다릅니다). 그래서 이 나무의 첫 질문은 <b>x1 ≤ '+pf(CAND[0][g0],3)+'</b> 이고, 질문 한 번으로 훈련 정확도가 '+pf(MAJ,3)+'(항상 '+(MAJC===1?'승인':'반려')+')에서 '+pf(DEPTHACC[1],3)+' 로 오릅니다.');
+  H('cn1','<p>'+s.join('')+'</p>');
+  qv('ggBest','≤ '+pf(CAND[0][g0],3));}
+function init1(){btnsInit1();$('sT1').value=BI[CR1][F1];I1=BI[CR1][F1];
+  onBtn('f1',function(b){F1=+b.getAttribute('data-f');btnsInit1();I1=BI[CR1][F1];$('sT1').value=I1;fill1();draw1();});
+  onBtn('c1',function(b){CR1=b.getAttribute('data-c');btnsInit1();I1=BI[CR1][F1];$('sT1').value=I1;fill1();draw1();});
+  $('sT1').addEventListener('input',function(){I1=+this.value;fill1();draw1();});
+  $('best1').addEventListener('click',function(){I1=BI[CR1][F1];$('sT1').value=I1;fill1();draw1();});
+  sLegend('lg1');fill1();}
+/* 깊이를 늘린 나무 */
+var D1=1;
+function leavesAt(nd,d){return (nd.leaf||d===0)?1:leavesAt(nd.left,d-1)+leavesAt(nd.right,d-1);}
+function predAt(nd,x,d){var k=0;while(!nd.leaf&&k<d){nd=x[nd.f]<=nd.thr?nd.left:nd.right;k++;}return nd.cls;}
+var DEPTHACC=[],DEPTHLEAF=[];(function(){var d,i;for(d=0;d<=DEPTH_MAX;d++){var c=0;for(i=0;i<N0;i++)if(predAt(FULL,X0[i],d)===Y0[i])c++;DEPTHACC.push(c/N0);DEPTHLEAF.push(leavesAt(FULL,d));}})();
+function treeLines(nd,d,ind,out,pre){var pad=new Array(ind+1).join('  '),cnt='('+Math.round(nd.c1)+'·'+Math.round(nd.c0)+')';
+  if(nd.leaf||d===0){out.push(pad+pre+'잎 → '+(nd.cls===1?'승인':'반려')+' '+cnt);return;}
+  out.push(pad+pre+'x'+(nd.f+1)+' ≤ '+pf(nd.thr,3)+' ? '+cnt);
+  treeLines(nd.left,d-1,ind+1,out,'예 ');treeLines(nd.right,d-1,ind+1,out,'아니오 ');}
+function draw1c(){var P=scat($('cv1c'),330),c0,i;if(!P)return;c0=P.c0;
+  shade(P,function(x,y){return predAt(FULL,[x,y],D1);},56);pts(P,X0,Y0);}
+function fill1c(){var out=[];T('oD1',String(D1));treeLines(FULL,D1,0,out,'');T('tr1',out.join('\n'));
+  var rows=[],d;for(d=0;d<=DEPTH_MAX;d++)rows.push({c:[String(d),String(DEPTHLEAF[d]),pf(DEPTHACC[d],3)],cls:d===D1?'hi':''});
+  H('tb1d',tbl(['깊이 상한','잎 수','훈련 정확도'],rows));
+  H('ro1d','깊이 상한 <b>'+D1+'</b>: 잎 <b>'+DEPTHLEAF[D1]+'</b>개, 훈련 정확도 <b>'+pf(DEPTHACC[D1],3)+'</b> ('+Math.round(DEPTHACC[D1]*N0)+'건 맞힘). 한 칸의 판정은 그 칸에서 더 많은 쪽입니다.');}
+function dupConflict(){var seen={},n=0,i;for(i=0;i<N0;i++){var k=X0[i][0]+'|'+X0[i][1];if(seen[k]!==undefined&&seen[k]!==Y0[i])n++;seen[k]=Y0[i];}return n;}
+function setCn1d(){var d1=DEPTHLEAF.indexOf(DEPTHLEAF[DEPTH_MAX]);
+  H('cn1d','<p><b>이 자료에서 보인 것.</b> 질문마다 경계가 선 하나(x1 = 상수 또는 x2 = 상수)로 늘어나서, 깊이가 늘어도 칸의 경계는 항상 <b>축에 평행한 계단</b>입니다. 깊이 '+DEPTH_MAX+'에서 잎 '+DEPTHLEAF[DEPTH_MAX]+'개로 훈련 정확도가 '+pf(DEPTHACC[DEPTH_MAX],3)+' 에 닿습니다. 질문이 「한 열이 어떤 값보다 큰가 작은가」 하나뿐이라 대각선이나 곡선 경계는 계단으로 흉내 낼 수밖에 없습니다. 훈련 정확도가 '+pf(DEPTHACC[DEPTH_MAX],3)+' 인지는 두 열의 값이 같은데 승인 여부가 다른 건의 쌍이 있느냐에 달려 있고, 이 자료에서 그런 쌍은 '+dupConflict()+'쌍입니다(그런 쌍이 있으면 깊이를 아무리 올려도 훈련 정확도가 1 이 되지 못합니다).</p>');}
+function xorCalc(){var X=[],y=[],i;[[0,0,0],[0,1,1],[1,0,1],[1,1,0]].forEach(function(r){for(i=0;i<3;i++){X.push([r[0],r[1]]);y.push(r[2]);}});var ix=X.map(function(_,i){return i;});
+  var g1=splitGain(X,y,ix,0,0.5,'gini').gain,g2=splitGain(X,y,ix,1,0.5,'gini').gain,tr=grow(X,y,null,ix,{minLeaf:1},0);
+  qv('xorG1',pf(g1,3));qv('xorG2',pf(g2,3));qv('xorL',String(countLeaves(tr)));qv('xorA',pf(accTree(tr,X,y),3));}
+var rootCounts=[[0,0],[0,0]];
+function rootStats(){var out={eq:0,c:rootCounts},q,dz,i;
+  for(dz=0;dz<2;dz++)for(q=1;q<=100;q++){var Dq=makeApps(120,26000+10007*q,dz),a=[];for(i=0;i<120;i++)a.push(i);var g1=bestSplit(Dq.X,Dq.y,null,a,[0,1],1,'gini');out.c[dz][g1.f]++;
+    if(dz===0){var g2=bestSplit(Dq.X,Dq.y,null,a,[0,1],1,'ent');if(g1.f===g2.f&&Math.abs(g1.thr-g2.thr)<1e-9)out.eq++;}}
+  qv('eqRoot',String(out.eq));qv('rt0x1',String(out.c[0][0]));qv('rt0x2',String(out.c[0][1]));qv('rt1x1',String(out.c[1][0]));qv('rt1x2',String(out.c[1][1]));}
+function init1c(){setCn1();var s=$('sD1');s.max=DEPTH_MAX;s.value=D1;s.addEventListener('input',function(){D1=+this.value;fill1c();draw1c();});sLegend('lg1c');fill1c();setCn1d();xorCalc();rootStats();
+  H('ret1','처음 물음으로 돌아가면, 질문 하나(x1 ≤ '+pf(CAND[0][BI.gini[0]],3)+')가 훈련 정확도를 '+pf(MAJ,3)+' 에서 '+pf(DEPTHACC[1],3)+' 로 올렸고, 질문을 '+DEPTH_MAX+'층까지 거듭하자 훈련 정확도가 '+pf(DEPTHACC[DEPTH_MAX],3)+' 에 닿았습니다. 그렇게 자란 나무가 새 지원에서도 그만큼 맞히는지는 §2 가 묻습니다.');}
+
+/* ═══════════ §2 ═══════════ */
+var AL=alphaList(FULL),ST=pruneSteps(FULL),CVA=cvAlpha(D0,AL),A2=0,ROWS2=[];
+function pruneAt(i){applySteps(FULL,ST,AL[i]);}
+function testAccTree(){return accTree(FULL,TD.X,TD.y);}
+(function(){var i;for(i=0;i<AL.length;i++){pruneAt(i);ROWS2.push({a:AL[i],leaves:countLeaves(FULL),tr:accTree(FULL,X0,Y0),cv:CVA.cv[i]});}pruneAt(0);})();
+var FULLTE=(function(){pruneAt(0);return testAccTree();})();
+function stepsTable(){var rows=[],k;resetPrune(FULL);
+  for(k=0;k<ST.length;k++){var s=ST[k],under=countLeaves(s.node);s.node.pruned=true;rows.push({c:[String(k+1),'x'+(s.node.f+1)+' ≤ '+pf(s.node.thr,3)+' 아래 ('+s.node.n+'건)',String(under),pf(s.g,5),String(countLeaves(FULL)),pf(s.cm,5)]});}
+  resetPrune(FULL);
+  H('tb2s',tbl(['접는 순서','접는 가지','가지 아래 잎 수','g','접은 뒤 잎 수','α 목록에 오르는 값(g 의 누적 최댓값)'],rows));}
+function draw2(){var P=scat($('cv2a'),330),Q,c0;if(!P)return;c0=P.c0;pruneAt(A2);
+  shade(P,function(x,y){return predTree(FULL,[x,y]);},56);pts(P,X0,Y0);
+  var cv=$('cv2b'),m=AL.length;Q=mkChart(cv,330,{xr:[-0.4,m-0.6],yr:[0.4,1.02],xt:AL.map(function(_,i){return i;}),xlab:ROWS2.map(function(r){return r.leaves+'잎';}),yt:[0.4,0.5,0.6,0.7,0.8,0.9,1],xl:'α 번호 (아래 글자는 남는 잎 수)',yl:'정확도',yfmt:function(v){return pf(v,1);}});if(!Q)return;
+  var xs=AL.map(function(_,i){return i;});polyline(Q,xs,ROWS2.map(function(r){return r.tr;}),c0.good,2);polyline(Q,xs,ROWS2.map(function(r){return r.cv;}),c0.acc,2.2);
+  xs.forEach(function(x,i){dotAt(Q.ctx,Q.X(x),Q.Y(ROWS2[i].tr),3.2,c0.good,1);dotAt(Q.ctx,Q.X(x),Q.Y(ROWS2[i].cv),3.6,c0.acc,1);});
+  line(Q.ctx,Q.X(A2),Q.r.y,Q.X(A2),Q.r.y+Q.r.h,c0.warn,1.6,[4,3]);
+  ltxt(Q.ctx,'초록 = 훈련, 파랑 = 5겹',Q.r.x+8,Q.r.y+Q.r.h-10,c0.soft,'left','12px sans-serif',c0.card);}
+function fill2(){var r=ROWS2[A2];T('oA2','α = '+pf(r.a,5));
+  H('ro2','α 번호 <b>'+A2+'</b> (α = '+pf(r.a,5)+'): 잎 <b>'+r.leaves+'</b>개, 훈련 정확도 <b>'+pf(r.tr,3)+'</b>, 5겹 정확도 <b>'+pf(r.cv,3)+'</b>. 5겹은 조마다 끝까지 키운 나무를 같은 α 로 접어 빼 둔 조(24건)를 채점한 값입니다.');
+  var rows=ROWS2.map(function(q,i){return {c:[String(i),pf(q.a,5),String(q.leaves),pf(q.tr,3),pf(q.cv,3)],cls:i===A2?'hi':''};});
+  H('tb2',tbl(['α 번호','α','잎 수','훈련 정확도','5겹 정확도'],rows));}
+var CHOSEN2=false;
+function chooseA(){CHOSEN2=true;A2=CVA.best;$('sA2').value=A2;fill2();draw2();setCn2();}
+function setCn2(){var bi=CVA.best,r=ROWS2[bi],tied=[],i;for(i=0;i<AL.length;i++)if(CVA.cv[i]>=CVA.cv[bi]-1e-12)tied.push(i);
+  var s='<b>이 자료에서 보인 것.</b> 끝까지 키운 나무(잎 '+ROWS2[0].leaves+'개)는 훈련 '+pf(ROWS2[0].tr,3)+'·5겹 '+pf(ROWS2[0].cv,3)+' 입니다. α 를 올리며 접으면 5겹 정확도는 '+(tied.length>1?'α 번호 '+tied[0]+'~'+tied[tied.length-1]+' 에서 모두 '+pf(CVA.cv[bi],3)+' 로 같습니다(잎 '+ROWS2[tied[0]].leaves+'개에서 '+r.leaves+'개까지). 5겹 점수가 같을 때는 더 작은 나무를 고르기로 정했으므로 ':'α 번호 '+bi+' 에서 가장 높고 ')+'고른 번호는 <b>α 번호 '+bi+' (α = '+pf(r.a,5)+', 잎 '+r.leaves+'개)</b> 입니다. 그 다음 번호들은 5겹 정확도가 '+pf(ROWS2[Math.min(bi+1,AL.length-1)].cv,3)+(bi+2<AL.length?'·'+pf(ROWS2[bi+2].cv,3):'')+' 로 내려갑니다.';
+  if(CHOSEN2){var save=A2;pruneAt(bi);var te=testAccTree(),lv=countLeaves(FULL);pruneAt(save);
+    s+=' 새 지원 3,000건에서 이 나무의 정확도는 <b>'+pf(te,3)+'</b>(잎 '+lv+'개), 끝까지 키운 나무는 <b>'+pf(FULLTE,3)+'</b>(잎 '+ROWS2[0].leaves+'개)입니다. 차이는 '+sg(te-FULLTE,3)+' 입니다. 이 값은 이 자료 한 벌의 값이라 아래 100벌에서 되풀이되는지 봅니다.';}
+  else s+=' 위 단추 「5겹으로 α 고르기」를 누르면 고른 나무의 새 지원 3,000건 정확도가 이 자리에 나타납니다.';
+  H('cn2','<p>'+s+'</p>');}
+function qv2(){qv('fullLeaves',String(ROWS2[0].leaves));qv('fullTr',pf(ROWS2[0].tr,3));qv('fullTe',pf(FULLTE,3));
+  var last=ROWS2[ROWS2.length-1];qv('a1Tr',pf(last.tr,3));qv('a1Leaves',String(last.leaves));qv('a1Cv',pf(last.cv,3));
+  var bi=CVA.best,tied=0,i;for(i=0;i<AL.length;i++)if(CVA.cv[i]>=CVA.cv[bi]-1e-12)tied++;qv('tiedN',String(tied));qv('tiedCv',pf(CVA.cv[bi],3));}
+function init2(){var s=$('sA2');s.max=AL.length-1;s.value=0;s.addEventListener('input',function(){A2=+this.value;fill2();draw2();});$('btnA2').addEventListener('click',chooseA);
+  stepsTable();sLegend('lg2');fill2();setCn2();qv2();setRet2();}
+function setRet2(){var bi=CVA.best,r=ROWS2[bi],pruneS='';pruneAt(bi);var te=testAccTree();pruneAt(A2);
+  var s='처음 물음으로 돌아가면, 끝까지 키운 나무(잎 '+ROWS2[0].leaves+'개)는 훈련 '+pf(ROWS2[0].tr,3)+'인데 새 지원 3,000건에서 '+pf(FULLTE,3)+' 였고, 5겹으로 접은 나무(잎 '+r.leaves+'개)는 훈련 '+pf(r.tr,3)+'로 낮아졌지만 새 지원에서 '+pf(te,3)+' 였습니다.';
+  var res=RUNS[DS2]&&RUNS[DS2].done?RUNS[DS2].res:null;
+  if(res){var sd=pairS(colOf(res,'pruned'),colOf(res,'full'));s+=' '+dsName(DS2)+' 100벌에서는 가지친 나무가 끝까지 키운 나무보다 평균 '+sg(sd.m,4)+' (표준오차 '+pf(sd.se,4)+', '+rtxt(sd)+')로 '+(sd.ratio>=2?'구별되게 높았습니다.':(sd.ratio<=-2?'구별되게 낮았습니다.':'구별되지 않았습니다.'));}
+  else s+=' 새 자료 100벌을 돌리면 이 자리에 판정이 이어집니다.';
+  H('ret2',s);}
+
+
+/* ═══════════ §3 ═══════════ */
+var SHAL=grow(X0,Y0,null,ALL0,{maxDepth:3,minLeaf:4},0),RAWR=collectRules(SHAL),SLG=simplifyLog(RAWR,X0,Y0),SIMP=SLG.rules;
+var RS3=[],AUTO3=false;
+function resetRules3(){RS3=RAWR.map(function(r){return r.map(function(c){return {f:c.f,thr:c.thr,dir:c.dir,on:true};});});AUTO3=false;}
+function activeRules3(){return RS3.map(function(r){return r.filter(function(c){return c.on;});});}
+function predAct3(x){var a=activeRules3();return predRules(a,x);}
+function draw3(){var P=scat($('cv3'),320),a;if(!P)return;a=activeRules3();
+  shade(P,function(x,y){return predRules(a,[x,y]);},56);pts(P,X0,Y0);}
+function fill3(){var a=activeRules3(),h='',i,j;
+  RS3.forEach(function(r,ri){h+='<div class="rowlab">규칙 '+(ri+1)+') 승인 IF</div><div class="chips">';
+    if(!r.length)h+='<span class="cp">(조건 없음 = 모든 건)</span>';
+    r.forEach(function(c,ci){h+='<button class="cp'+(c.on?'':' na')+'" type="button" data-r="'+ri+'" data-c="'+ci+'">'+(c.on?'':'<s>')+esc(condTxt(c))+(c.on?'':'</s>')+'</button>';});
+    h+='</div>';});
+  H('rl3',h);
+  var tr=accRules(a,X0,Y0),nc=nCond(a);
+  H('ro3','규칙 <b>'+a.length+'</b>개, 조건 <b>'+nc+'</b>개, 훈련 정확도 <b>'+pf(tr,3)+'</b> ('+Math.round(tr*N0)+'건 맞힘). 처음 규칙은 '+RAWR.length+'개·조건 '+nCond(RAWR)+'개·훈련 '+pf(accRules(RAWR,X0,Y0),3)+' 였습니다. 지금 그림의 칠한 영역이 「승인으로 답하는 곳」이고 나머지는 반려입니다.');
+  sLegend('lg3');}
+function logTable3(){var rows=[],k;SLG.log.forEach(function(l,k){rows.push({c:[String(k+1),l.kind==='cond'?'조건 지움: '+condTxt(l.cond):'규칙 지움: '+ruleTxt(l.rule),pf(l.acc,3),String(l.nr),String(l.nc)]});});
+  H('tb3l',tbl(['순서','지운 것','지운 뒤 훈련 정확도','남은 규칙 수','남은 조건 수'],rows));}
+function setCn3(){var tr0=accRules(RAWR,X0,Y0),tr1=accRules(SIMP,X0,Y0),te0=accRules(RAWR,TD.X,TD.y),te1=accRules(SIMP,TD.X,TD.y),d=0,i;
+  for(i=0;i<3000;i++)if(predRules(RAWR,TD.X[i])!==predRules(SIMP,TD.X[i]))d++;
+  var gd=0,gx,gy;for(gx=0;gx<200;gx++)for(gy=0;gy<200;gy++){var pt=[(gx+0.5)*0.05,(gy+0.5)*0.05];if(predRules(RAWR,pt)!==predRules(SIMP,pt))gd++;}
+  var kc={0:0,1:0},rr=0;SLG.log.forEach(function(l){if(l.kind==='cond')kc[l.cond.f]++;else rr++;});
+  H('cn3','<p><b>이 자료에서 보인 것.</b> 얕은 나무에서 뽑은 승인 규칙은 '+RAWR.length+'개, 조건은 '+nCond(RAWR)+'개이고 훈련 정확도 '+pf(tr0,3)+', 새 지원 3,000건 정확도 '+pf(te0,3)+' 입니다. 자동 단순화는 조건 '+(kc[0]+kc[1])+'개(x1 조건 '+kc[0]+'개, x2 조건 '+kc[1]+'개)와 규칙 '+rr+'개를 지워 규칙 '+SIMP.length+'개·조건 '+nCond(SIMP)+'개로 줄였고, 훈련 정확도는 '+pf(tr1,3)+', 새 지원 3,000건 정확도는 '+pf(te1,3)+' 입니다. 새 지원 3,000건 가운데 단순화 전과 후의 판정이 다른 건은 <b>'+d+'건</b>입니다. 0 이상 10 미만의 두 열을 0.05 간격으로 훑은 격자 40,000점에서 판정이 다른 점은 <b>'+gd+'점</b>입니다'+(gd===0?'(승인 영역이 달라지지 않았다는 뜻이고, 지운 조건은 이미 다른 조건·규칙에 포함된 것이었습니다).':'.')+' 단순화한 규칙을 말로 옮기면 「'+simpSentence()+'」 입니다.</p>');
+  qv('simpText','「'+simpSentence()+'」');}
+function simpSentence(){return SIMP.map(function(r){return r.map(function(c,i){return (c.f===0?'예산지표가 ':'기간지표가 ')+pf(c.thr,3)+(c.dir==='le'?' 이하':' 초과')+(i===r.length-1?'이면':'이고');}).join(' ')+' 승인';}).join(', 또는 ');}
+function init3(){resetRules3();fill3();draw3();logTable3();setCn3();
+  $('rl3').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var r=+b.getAttribute('data-r'),c=+b.getAttribute('data-c');RS3[r][c].on=!RS3[r][c].on;fill3();draw3();});
+  $('auto3').addEventListener('click',function(){RS3=SIMP.map(function(r){return r.map(function(c){return {f:c.f,thr:c.thr,dir:c.dir,on:true};});});AUTO3=true;fill3();draw3();$('log3').style.display='';});
+  $('reset3').addEventListener('click',function(){resetRules3();fill3();draw3();});
+  setRet3();}
+function setRet3(){var s='처음 물음으로 돌아가면, 나무의 가지는 승인 규칙 '+RAWR.length+'개·조건 '+nCond(RAWR)+'개로 읽혔고, 조건을 지워 훈련 정확도가 떨어지지 않는 만큼 줄이자 규칙 '+SIMP.length+'개·조건 '+nCond(SIMP)+'개가 남았습니다.';
+  var res=RUNS[DS3]&&RUNS[DS3].done?RUNS[DS3].res:null;
+  if(res){var sd=pairS(colOf(res,'rulesSimple'),colOf(res,'rulesRaw'));s+=' '+dsName(DS3)+' 100벌에서 단순화한 규칙의 새 지원 정확도는 단순화 전보다 평균 '+sg(sd.m,4)+' (표준오차 '+pf(sd.se,4)+', '+rtxt(sd)+')로 '+(sd.ratio>=2?'구별되게 높았습니다.':(sd.ratio<=-2?'구별되게 낮았습니다.':'구별되지 않았습니다.'));}
+  else s+=' 새 자료 100벌을 돌리면 이 자리에 판정이 이어집니다.';
+  H('ret3',s);}
+
+/* ═══════════ §4 ═══════════ */
+var BAGT=growForest(D0,NT,7000,2),RFT=growForest(D0,NT,7000,1);
+var PRED4={bag:[],rf:[]};
+(function(){['bag','rf'].forEach(function(k){var T=k==='bag'?BAGT:RFT;T.forEach(function(t){var a=new Uint8Array(3000),b=new Uint8Array(N0),i;for(i=0;i<3000;i++)a[i]=predTree(t,TD.X[i]);for(i=0;i<N0;i++)b[i]=predTree(t,X0[i]);PRED4[k].push({te:a,tr:b});});});})();
+var CURVE4={bag:{te:[],tr:[]},rf:{te:[],tr:[]}},INDIV4={};
+(function(){['bag','rf'].forEach(function(k){var vt=new Array(3000).fill(0),vr=new Array(N0).fill(0),b,i,ind=[];
+  for(b=0;b<NT;b++){var p=PRED4[k][b],c=0,ct=0,B=b+1;for(i=0;i<3000;i++){vt[i]+=p.te[i];if(p.te[i]===TD.y[i])c++;}for(i=0;i<N0;i++)vr[i]+=p.tr[i];
+    ind.push(c/3000);
+    var a=0,ar=0;for(i=0;i<3000;i++)if((vt[i]*2>B?1:0)===TD.y[i])a++;for(i=0;i<N0;i++)if((vr[i]*2>B?1:0)===Y0[i])ar++;
+    CURVE4[k].te.push(a/3000);CURVE4[k].tr.push(ar/N0);}
+  INDIV4[k]=ind;});})();
+function sdOf(a){var m=mean(a),v=0,i;for(i=0;i<a.length;i++)v+=(a[i]-m)*(a[i]-m);return Math.sqrt(v/a.length);}
+var B4=10,K4='bag';
+function draw4a(){var P=mkChart($('cv4a'),330,{xr:[1,NT],yr:[0.75,0.95],xt:[1,10,20,30,40,50],yt:[0.75,0.8,0.85,0.9,0.95],xl:'나무 수 B',yl:'새 지원 3,000건 정확도',yfmt:function(v){return pf(v,2);}}),c0,xs=[],i;if(!P)return;c0=P.c0;
+  for(i=1;i<=NT;i++)xs.push(i);
+  polyline(P,xs,CURVE4.bag.te,c0.gA,2.2);polyline(P,xs,CURVE4.rf.te,c0.gC,2.2);
+  var ref=pf(MAJ,3);
+  line(P.ctx,P.X(B4),P.r.y,P.X(B4),P.r.y+P.r.h,c0.warn,1.6,[4,3]);
+  dotAt(P.ctx,P.X(B4),P.Y(CURVE4.bag.te[B4-1]),4.5,c0.gA,1);dotAt(P.ctx,P.X(B4),P.Y(CURVE4.rf.te[B4-1]),4.5,c0.gC,1);
+  ltxt(P.ctx,'파랑 = 배깅, 초록 = 랜덤 포레스트',P.r.x+8,P.r.y+14,c0.soft,'left','12px sans-serif',c0.card);}
+function draw4b(){var P=scat($('cv4b'),330),T=K4==='bag'?BAGT:RFT;if(!P)return;
+  shadeFrac(P,function(x,y){var v=0,b;for(b=0;b<B4;b++)if(predTree(T[b],[x,y])===1)v++;return v/B4;},44);pts(P,X0,Y0);
+  ltxt(P.ctx,(K4==='bag'?'배깅':'랜덤 포레스트')+' '+B4+'그루의 승인 득표율 (진할수록 한쪽으로 쏠림)',P.r.x+8,P.r.y+14,P.c0.soft,'left','12px sans-serif',P.c0.card);}
+function fill4(){T('oB4',String(B4));
+  H('ro4','나무 <b>'+B4+'</b>그루의 다수결 — 배깅: 훈련 <b>'+pf(CURVE4.bag.tr[B4-1],3)+'</b>, 새 지원 <b>'+pf(CURVE4.bag.te[B4-1],3)+'</b> / 랜덤 포레스트: 훈련 <b>'+pf(CURVE4.rf.tr[B4-1],3)+'</b>, 새 지원 <b>'+pf(CURVE4.rf.te[B4-1],3)+'</b>. 나무 한 그루(B = 1)는 배깅 '+pf(CURVE4.bag.te[0],3)+', 랜덤 포레스트 '+pf(CURVE4.rf.te[0],3)+' 입니다. 나무 50그루 각각의 새 지원 정확도는 배깅 평균 '+pf(mean(INDIV4.bag),3)+'(범위 '+pf(Math.min.apply(null,INDIV4.bag),3)+'~'+pf(Math.max.apply(null,INDIV4.bag),3)+'), 랜덤 포레스트 평균 '+pf(mean(INDIV4.rf),3)+'(범위 '+pf(Math.min.apply(null,INDIV4.rf),3)+'~'+pf(Math.max.apply(null,INDIV4.rf),3)+') 입니다.');}
+function qv4(){var rootX1=function(T){var c=0;T.forEach(function(t){if(!t.leaf&&t.f===0)c++;});return c;};
+  var dist=[],b,i;for(b=0;b<NT;b++){var bi=bootIdx(N0,7000+b),seen={};bi.forEach(function(v){seen[v]=1;});dist.push(Object.keys(seen).length/N0);}
+  var thr=BAGT.filter(function(t){return !t.leaf&&t.f===0;}).map(function(t){return t.thr;});
+  qv('distinct',pf(mean(dist)*100,1)+'%');qv('rootLo',pf(Math.min.apply(null,thr),3));qv('rootHi',pf(Math.max.apply(null,thr),3));
+  qv('bagMean',pf(mean(INDIV4.bag),3));qv('bagSd',pf(sdOf(INDIV4.bag),3));qv('bagMin',pf(Math.min.apply(null,INDIV4.bag),3));qv('bagMax',pf(Math.max.apply(null,INDIV4.bag),3));
+  qv('bagRoot',String(rootX1(BAGT)));qv('rfRoot',String(rootX1(RFT)));qv('rfMean',pf(mean(INDIV4.rf),3));
+  [1,10,25,50].forEach(function(b){qv('bag'+b,pf(CURVE4.bag.te[b-1],3));qv('rf'+b,pf(CURVE4.rf.te[b-1],3));});}
+function setCn4(){var bt=CURVE4.bag.te[NT-1],rt=CURVE4.rf.te[NT-1],b1=CURVE4.bag.te[0],r1=CURVE4.rf.te[0];
+  H('cn4','<p><b>이 자료에서 보인 것.</b> 나무 한 그루의 새 지원 정확도는 배깅 '+pf(b1,3)+'(B = 1 은 첫 나무 한 그루)이고, 나무를 50그루로 늘리면 배깅 '+pf(bt,3)+', 랜덤 포레스트 '+pf(rt,3)+' 로 올라 투표가 한 그루보다 낫습니다. 두 숲의 B = 50 값이 '+(bt>rt?'배깅이 '+pf(bt-rt,3)+' 높고':(rt>bt?'랜덤 포레스트가 '+pf(rt-bt,3)+' 높고':'같고'))+', 3,000건에서 한 건은 '+pf(100/3000,2)+'%p 입니다. 이 한 벌의 숲 순서가 새 자료에서도 되풀이되는지는 아래 100벌로 봅니다. '+curveNote()+'</p>');}
+function curveNote(){function rg(k){var lo=1,hi=0,b,nm=false;for(b=24;b<NT;b++){lo=Math.min(lo,CURVE4[k].te[b]);hi=Math.max(hi,CURVE4[k].te[b]);}for(b=1;b<NT;b++)if(CURVE4[k].te[b]<CURVE4[k].te[b-1]-1e-12)nm=true;return {lo:lo,hi:hi,nm:nm};}
+  var a=rg('bag'),r=rg('rf');return '나무 수 B = 25~50 에서 정확도는 배깅 '+pf(a.lo,3)+'~'+pf(a.hi,3)+', 랜덤 포레스트 '+pf(r.lo,3)+'~'+pf(r.hi,3)+' 사이에 머물러 거의 평평하고, '+((a.nm||r.nm)?'곡선은 꾸준히 오르지 않고 중간에 오르내림이 있습니다.':'곡선은 오르기만 합니다.');}
+function init4(){setQa4();var s=$('sB4');s.value=B4;s.addEventListener('input',function(){B4=+this.value;fill4();draw4a();draw4b();});
+  btns('k4',[['bag','배깅(열 둘 모두 살핌)'],['rf','랜덤 포레스트(열 하나만 살핌)']],K4,'k');onBtn('k4',function(b){K4=b.getAttribute('data-k');btns('k4',[['bag','배깅(열 둘 모두 살핌)'],['rf','랜덤 포레스트(열 하나만 살핌)']],K4,'k');draw4b();});
+  var c0=C();legendRow('lg4',[[c0.gA,'배깅'],[c0.gC,'랜덤 포레스트'],[c0.gB,'승인(●)'],[c0.gA,'반려(■)']]);
+  fill4();qv4();setCn4();setRet4();}
+function setRet4(){var s='처음 물음으로 돌아가면, 나무 한 그루는 부트스트랩 표본마다 첫 질문의 문턱이 '+qv4s('lo')+'~'+qv4s('hi')+' 에서 흔들렸고, 나무 50그루의 새 지원 정확도는 배깅 '+pf(CURVE4.bag.te[NT-1],3)+', 랜덤 포레스트 '+pf(CURVE4.rf.te[NT-1],3)+' 였습니다(나무 하나하나의 평균은 '+pf(mean(INDIV4.bag),3)+'·'+pf(mean(INDIV4.rf),3)+').';
+  var res=RUNS[DS4]&&RUNS[DS4].done?RUNS[DS4].res:null;
+  if(res){var a=pairS(colOf(res,'bag'),colOf(res,'full')),b=pairS(colOf(res,'rf'),colOf(res,'full')),c=pairS(colOf(res,'rf'),colOf(res,'bag')),d=pairS(colOf(res,'bag'),colOf(res,'pruned')),e=pairS(colOf(res,'rf'),colOf(res,'pruned'));
+    s+=' '+dsName(DS4)+' 100벌에서 끝까지 키운 한 그루보다 배깅은 '+sg(a.m,4)+'('+rtxt(a)+'), 랜덤 포레스트는 '+sg(b.m,4)+'('+rtxt(b)+') 높았고, 랜덤 포레스트는 배깅보다 '+sg(c.m,4)+'('+rtxt(c)+') 이었습니다. 5겹으로 접은 나무보다는 배깅이 '+sg(d.m,4)+'('+rtxt(d)+'), 랜덤 포레스트가 '+sg(e.m,4)+'('+rtxt(e)+') 이었습니다.';}
+  else s+=' 새 자료 100벌을 돌리면 이 자리에 판정이 이어집니다.';
+  H('ret4',s);}
+function qv4s(w){var thr=BAGT.filter(function(t){return !t.leaf&&t.f===0;}).map(function(t){return t.thr;});return pf(w==='lo'?Math.min.apply(null,thr):Math.max.apply(null,thr),3);}
+
+function setQa4(){var r0=RUNS[0]&&RUNS[0].done?RUNS[0].res:null,r1=RUNS[1]&&RUNS[1].done?RUNS[1].res:null,rt=rootCounts;
+  var s='배깅은 열 둘을 모두 살피고 랜덤 포레스트는 질문마다 열 하나만 살핍니다. 첫 질문의 열이 100벌 중 '+rt[0][0]+'벌 x1 이었던 계단형과, '+rt[1][0]+'벌 x1·'+rt[1][1]+'벌 x2 로 갈린 대각선형(§1 의 마지막 질문)에서 랜덤 포레스트가 배깅보다 얼마나 나은지를 새 자료 100벌의 짝 차이(랜덤 포레스트 − 배깅)로 견줄 수 있습니다. ';
+  if(r0&&r1){var a=pairS(colOf(r0,'rf'),colOf(r0,'bag')),b=pairS(colOf(r1,'rf'),colOf(r1,'bag'));
+    s+='계단형은 '+sg(a.m,4)+' (표준오차 '+pf(a.se,4)+', '+rtxt(a)+'), 대각선형은 '+sg(b.m,4)+' (표준오차 '+pf(b.se,4)+', '+rtxt(b)+') 입니다. 두 설계의 차이가 서로 얼마나 다른지는 이 편이 따로 재지 않았으므로 「신호가 한 열에 몰릴수록 랜덤 포레스트의 이득이 크다」는 말은 이 숫자만으로 확인되지 않습니다.';}
+  else s+='위 100벌 표를 계단형과 대각선형 둘 다 돌리면 두 설계의 차이가 이 자리에 나타납니다.';
+  s+=' 열이 둘뿐이라 「열 하나만 본다」가 곧 두 열 가운데 하나를 고르는 일이어서, 열이 수십 개인 자료에서 랜덤 포레스트의 강점이 어떻게 나타나는지는 이 편이 재지 않았습니다.';
+  H('qa4',s);}
+
+
+/* ═══════════ §5 ═══════════ */
+var AF=adaFit(X0,Y0,ALL0,MGRID[MGRID.length-1]),CVD=cvAda(D0),ADA_TR=adaAccs(AF.L,X0,Y0,ALL0,MGRID),ADA_TE=adaAccs(AF.L,TD.X,TD.y,ALLT,MGRID);
+var M5=3,FLIP=Y0.map(function(v,i){return v!==D0.t[i];}),NFLIP=FLIP.filter(function(v){return v;}).length;
+function wAt(M){var m=Math.min(M,AF.L.length);return AF.hist[Math.max(0,m-1)];}
+function flipShare(M){var w=wAt(M),s=0,t=0,i;for(i=0;i<N0;i++){t+=w[i];if(FLIP[i])s+=w[i];}return s/t;}
+function adaPredAt(M){return function(x,y){return adaScore(AF.L,[x,y],M)>0?1:0;};}
+function draw5a(){var P=scat($('cv5a'),330),M=MGRID[M5],w=wAt(M),rad=[],i;if(!P)return;
+  shade(P,adaPredAt(M),56);
+  for(i=0;i<N0;i++)rad.push(Math.min(11,1.8+2.4*Math.sqrt(w[i]*N0)));
+  pts(P,X0,Y0,0,rad);
+  var c0=P.c0;ltxt(P.ctx,'점의 크기 = M = '+M+' 단계 뒤의 표본 가중치',P.r.x+8,P.r.y+14,c0.soft,'left','12px sans-serif',c0.card);}
+function draw5b(){var P=mkChart($('cv5b'),330,{xr:[-0.4,MGRID.length-0.6],yr:[0.6,1.02],xt:MGRID.map(function(_,i){return i;}),xlab:MGRID.map(String),yt:[0.6,0.7,0.8,0.9,1],xl:'단계 수 M',yl:'정확도',yfmt:function(v){return pf(v,1);}}),c0,xs=MGRID.map(function(_,i){return i;});if(!P)return;c0=P.c0;
+  polyline(P,xs,ADA_TR,c0.good,2);polyline(P,xs,CVD.cv,c0.acc,2.2);
+  xs.forEach(function(x,i){dotAt(P.ctx,P.X(x),P.Y(ADA_TR[i]),3.2,c0.good,1);dotAt(P.ctx,P.X(x),P.Y(CVD.cv[i]),3.6,c0.acc,1);});
+  line(P.ctx,P.X(M5),P.r.y,P.X(M5),P.r.y+P.r.h,c0.warn,1.6,[4,3]);
+  ltxt(P.ctx,'초록 = 훈련, 파랑 = 5겹',P.r.x+8,P.r.y+P.r.h-10,c0.soft,'left','12px sans-serif',c0.card);}
+var CHOSEN5=false;
+function fill5(){var M=MGRID[M5],used=Math.min(M,AF.L.length);T('oM5','M = '+M);
+  H('ro5','M <b>'+M+'</b>단계'+(used<M?' (훈련 건에서 가중 오차율이 0.5 이상이 되어 '+used+'단계에서 멈춤)':'')+': 훈련 정확도 <b>'+pf(ADA_TR[M5],3)+'</b>, 5겹 정확도 <b>'+pf(CVD.cv[M5],3)+'</b>. 이 단계의 표본 가중치 합 가운데 판정이 뒤집힌 건(심사 잡음으로 승인 여부가 뒤집힌 '+NFLIP+'건, 교재 장치)이 차지하는 몫은 <b>'+pf(flipShare(M)*100,1)+'%</b> 이고, 건수로는 '+pf(NFLIP/N0*100,1)+'% 입니다. 마지막 칸(M = '+MGRID[MGRID.length-1]+')에서는 가중치로 '+pf(flipShare(MGRID[MGRID.length-1])*100,1)+'% 입니다.');}
+function setCn5(){var bi=CVD.best,M=MGRID[bi],trs=[];
+  var s='<b>이 자료에서 보인 것.</b> M 이 커지면 훈련 정확도는 '+pf(ADA_TR[0],3)+'(M = 1)에서 '+pf(ADA_TR[ADA_TR.length-1],3)+'(M = '+MGRID[MGRID.length-1]+')까지 오릅니다. 5겹 정확도는 M = '+M+' 에서 '+pf(CVD.cv[bi],3)+' 로 가장 높고 M = '+MGRID[MGRID.length-1]+' 에서는 '+pf(CVD.cv[CVD.cv.length-1],3)+' 입니다. 5겹 정확도가 가장 높은 M 이 여럿이면 더 작은 M 을 고르기로 했고, 고른 값은 <b>M = '+M+'</b> 입니다.';
+  if(CHOSEN5)s+=' 새 지원 3,000건에서 이 부스팅의 정확도는 <b>'+pf(ADA_TE[bi],3)+'</b>(M = '+MGRID[MGRID.length-1]+' 이면 '+pf(ADA_TE[ADA_TE.length-1],3)+')입니다. 5겹 점수 '+pf(CVD.cv[bi],3)+' 가 새 지원 점수보다 높은 것은 설정을 고르는 데 쓴 점수라서 낙관이 들어 있기 때문입니다.';
+  else s+=' 위 단추 「5겹으로 M 고르기」를 누르면 고른 M 의 새 지원 3,000건 정확도가 이 자리에 나타납니다.';
+  H('cn5','<p>'+s+'</p>');}
+function chooseM(){CHOSEN5=true;M5=CVD.best;$('sM5').value=M5;fill5();draw5a();draw5b();setCn5();}
+/* 모델 다섯 줄 (이 자료 한 벌) */
+var ROWS5=null;
+function predVec(fn){var o=new Array(3000),i;for(i=0;i<3000;i++)o[i]=fn(TD.X[i]);return o;}
+function modelRows(){var bi=CVA.best,save=A2,rows=[];
+  pruneAt(bi);var pTree=predVec(function(x){return predTree(FULL,x);}),lv=countLeaves(FULL);pruneAt(save);
+  var pRules=predVec(function(x){return predRules(SIMP,x);});
+  var pBag=predVec(function(x){var v=0,b;for(b=0;b<NT;b++)if(predTree(BAGT[b],x)===1)v++;return v*2>NT?1:0;});
+  var pRf=predVec(function(x){var v=0,b;for(b=0;b<NT;b++)if(predTree(RFT[b],x)===1)v++;return v*2>NT?1:0;});
+  var bm=CVD.best,pBo=predVec(function(x){return adaScore(AF.L,x,MGRID[bm])>0?1:0;});
+  return [{name:'가지친 나무',set:'α 번호 '+bi+' (α = '+pf(AL[bi],5)+', 잎 '+lv+'개)',cv:CVA.cv[bi],pred:pTree},
+          {name:'규칙(단순화 후)',set:'규칙 '+SIMP.length+'개·조건 '+nCond(SIMP)+'개',cv:null,pred:pRules},
+          {name:'배깅',set:NT+'그루',cv:null,pred:pBag},
+          {name:'랜덤 포레스트',set:NT+'그루, 열 하나',cv:null,pred:pRf},
+          {name:'부스팅(에이다부스트)',set:'M = '+MGRID[bm],cv:CVD.cv[bm],pred:pBo}];}
+function runM(){var b=$('run5m');b.disabled=true;T('prog5m','계산 중 … (끝나면 이 자리에 표가 나타납니다)');setTimeout(function(){ROWS5=modelRows();b.disabled=false;T('prog5m','');renderM();setRet5();},20);}
+function renderM(){if(!ROWS5)return;$('res5m').style.display='';var rows=ROWS5.map(function(r){var a=accOf(r.pred,TD.y),k=kappaOf(confOf(r.pred,TD.y)).kappa;r.acc=a;r.kap=k;return {c:[r.name,r.set,r.cv===null?'—':pf(r.cv,3),pf(a,3),pf(k,3)]};});
+  var tp=0,i;for(i=0;i<3000;i++)if(TD.t[i]===TD.y[i])tp++;
+  var base=accOf(predVec(function(){return MAJC;}),TD.y);
+  rows.push({c:['항상 '+(MAJC===1?'승인':'반려')+'(기준선)','—','—',pf(base,3),'0.000']});
+  rows.push({c:['참 규칙(교재 장치)','현장에서는 알 수 없음','—',pf(tp/3000,3),pf(kappaOf(confOf(TD.t,TD.y)).kappa,3)],cls:''});
+  H('tb5',tbl(['모델','5겹으로 고른 설정','5겹 정확도(고른 설정)','새 지원 3,000건 정확도','카파'],rows));
+  var srt=ROWS5.slice().sort(function(a,b){return b.acc-a.acc;}),top=srt.filter(function(r){return Math.abs(r.acc-srt[0].acc)<1e-12;}).map(function(r){return r.name;}).join('·');
+  H('ro5m','새 지원 3,000건에서 정확도가 가장 높은 모델은 <b>'+top+'</b>('+pf(srt[0].acc,3)+')이고 가장 낮은 모델은 '+srt[srt.length-1].name+'('+pf(srt[srt.length-1].acc,3)+')입니다. 1위와 꼴찌의 차이는 '+pf(srt[0].acc-srt[srt.length-1].acc,3)+', 3,000건에서 한 건은 '+pf(1/3000*100,3)+'%p 입니다. 이 한 벌만으로는 순위를 단정하지 못하고, 아래 새 자료 100벌이 판정합니다. 「참 규칙」 줄의 '+pf(tp/3000,3)+' 은 이 채점 자료에서 뒤집기 전의 참 규칙으로 답했을 때의 정확도이고, 뒤집힌 건 때문에 1 이 되지 못합니다.');}
+function setRet5(){var s='처음 물음으로 돌아가면, ';
+  if(ROWS5){s+='이 자료 한 벌에서 새 지원 3,000건 정확도는 '+ROWS5.map(function(r){return r.name+' '+pf(r.acc,3);}).join(', ')+' 였습니다.';}else s+='이 자료 한 벌의 다섯 모델 채점은 위 단추를 누르면 이 자리에 이어집니다.';
+  var parts=[],dz;for(dz=0;dz<2;dz++){var res=RUNS[dz]&&RUNS[dz].done?RUNS[dz].res:null;if(res){var rk=rank5(res);parts.push(dsName(dz)+'에서는 '+rk.best.name+' '+pf(rk.best.m,3)+' 이 가장 높았고('+(rk.same.length?'구별되지 않은 모델: '+rk.same.join('·'):'다른 모델과 모두 구별됨')+')');}}
+  if(parts.length)s+=' 새 자료 100벌에서 '+parts.join(', ')+'. 모델 우열은 <b>경계의 모양</b>에 묶여 있습니다.';
+  else s+=' 두 설계의 100벌을 모두 돌리면 이 자리에 모델 우열의 결론이 이어집니다.';
+  H('ret5',s);}
+var M5NAMES=[['pruned','가지친 나무'],['rulesSimple','규칙(단순화 후)'],['bag','배깅'],['rf','랜덤 포레스트'],['boost','부스팅(에이다부스트)']];
+function rank5(res){var ms=M5NAMES.map(function(m){return {k:m[0],name:m[1],m:mean(colOf(res,m[0]))};}),best=ms.slice().sort(function(a,b){return b.m-a.m;})[0],same=[];
+  M5NAMES.forEach(function(m){if(m[0]===best.k)return;var s=pairS(colOf(res,best.k),colOf(res,m[0]));if(s.ratio<2)same.push(m[1]);});return {best:best,same:same,ms:ms};}
+
+/* ═══════════ 새 자료 100벌 공통 ═══════════ */
+var RUNS={},RUNNING=false,DS2=0,DS3=0,DS4=0,DS5=0;
+function dsName(dz){return dz===0?'계단형':'대각선형';}
+function setBusy(b){var i,e=document.querySelectorAll('.runbtn');for(i=0;i<e.length;i++)e.item(i).disabled=b;}
+function runDesign(dz,progId,cb){var st=RUNS[dz];if(st&&st.done){cb();return;}if(RUNNING)return;RUNNING=true;setBusy(true);var res=[],q=0;
+  (function step(){var t0=Date.now();while(q<100&&Date.now()-t0<120){q++;res.push(evalSet(makeApps(120,26000+10007*q,dz),makeApps(3000,640000+10007*q,dz)));}
+    T(progId,'계산 중 … '+q+' / 100벌 ('+dsName(dz)+')');
+    if(q<100)setTimeout(step,0);else{RUNS[dz]={res:res,done:true};RUNNING=false;setBusy(false);T(progId,'');cb();}})();}
+function dsBtns(id,cur){btns(id,[[0,'계단형(이 자료와 같은 규칙)'],[1,'대각선형(경계가 대각선)']],cur,'d');}
+function pairRow(name,a,b,an,bn){var s=pairS(a,b);return {c:[name,msd(a),sg(s.m,4)+' ± '+pf(s.se,4),rtxt(s),verdict2(s,an,bn)]};}
+function render2(){var res=RUNS[DS2]&&RUNS[DS2].done?RUNS[DS2].res:null,box=$('res2');if(!res){box.style.display='none';return;}box.style.display='';
+  var f=colOf(res,'full'),p=colOf(res,'pruned'),s=pairS(p,f),lf=mean(colOf(res,'fullLeaves')),lp=mean(colOf(res,'prunedLeaves'));
+  H('tb2d',tbl(['모델','새 지원 정확도 평균 ± 표준오차','평균 잎 수','짝 차이(가지친 − 끝까지) ± 표준오차','차이 ÷ 표준오차','판정'],[
+    {c:['끝까지 키운 나무',msd(f),pf(lf,1),'—','—','—']},{c:['5겹으로 접은 나무',msd(p),pf(lp,1),sg(s.m,4)+' ± '+pf(s.se,4),rtxt(s),verdict2(s,'가지친 나무','끝까지 키운 나무')]}]));
+  var a=colOf(res,'alphaIdx'),tail=0,i;for(i=0;i<a.length;i++)if(a[i]===0)tail++;
+  H('cn2d','<p><b>'+dsName(DS2)+' 100벌에서 보인 것.</b> 끝까지 키운 나무는 평균 잎 '+pf(lf,1)+'개이고 5겹으로 접은 나무는 평균 잎 '+pf(lp,1)+'개입니다. 새 지원 정확도는 가지친 나무가 평균 '+sg(s.m,4)+' (표준오차 '+pf(s.se,4)+', '+rtxt(s)+') 로 '+(s.ratio>=2?'<b>구별되게 높습니다</b>':(s.ratio<=-2?'<b>구별되게 낮습니다</b>':'구별되지 않습니다'))+'. 이득의 크기는 설계에 따라 다를 수 있으니 위 단추로 다른 설계도 돌려 보세요. 판정 기준은 한 가지(차이 ÷ 표준오차 2 이상)이고, ± 뒤의 숫자는 표준오차(100벌 값의 표준편차 ÷ √100)입니다.</p>');setRet2();}
+function render3(){var res=RUNS[DS3]&&RUNS[DS3].done?RUNS[DS3].res:null,box=$('res3');if(!res){box.style.display='none';return;}box.style.display='';
+  var a=colOf(res,'rulesRaw'),b=colOf(res,'rulesSimple'),s=pairS(b,a);
+  H('tb3d',tbl(['모델','새 지원 정확도 평균 ± 표준오차','평균 조건 수','짝 차이(단순화 후 − 전) ± 표준오차','차이 ÷ 표준오차','판정'],[
+    {c:['규칙(단순화 전)',msd(a),pf(mean(colOf(res,'nRaw')),1),'—','—','—']},{c:['규칙(단순화 후)',msd(b),pf(mean(colOf(res,'nSimple')),1),sg(s.m,4)+' ± '+pf(s.se,4),rtxt(s),verdict2(s,'단순화 후','단순화 전')]}]));
+  H('cn3d','<p><b>'+dsName(DS3)+' 100벌에서 보인 것.</b> 단순화로 평균 조건 수가 '+pf(mean(colOf(res,'nRaw')),1)+'개에서 '+pf(mean(colOf(res,'nSimple')),1)+'개로 줄었습니다. 새 지원 정확도는 단순화 후가 단순화 전보다 평균 '+sg(s.m,4)+' (표준오차 '+pf(s.se,4)+', '+rtxt(s)+') 로 '+(s.ratio>=2?'<b>구별되게 높습니다</b>':(s.ratio<=-2?'<b>구별되게 낮습니다</b>':'구별되지 않습니다'))+'. 훈련 정확도는 지울 때 떨어지지 않게 막았으니 같지만 새 자료에서의 정확도는 설계에 따라 달라지고, 한 설계의 결과를 다른 설계에 옮기지 않습니다.</p>');setRet3();}
+function render4(){var res=RUNS[DS4]&&RUNS[DS4].done?RUNS[DS4].res:null,box=$('res4');if(!res){box.style.display='none';return;}box.style.display='';
+  var f=colOf(res,'full'),p=colOf(res,'pruned'),b=colOf(res,'bag'),r=colOf(res,'rf');
+  function two(a,ref,an,rn){var s=pairS(a,ref);return [sg(s.m,4)+' ± '+pf(s.se,4)+' ('+rtxt(s)+')',verdict2(s,an,rn)];}
+  var rows=[{c:['끝까지 키운 한 그루',msd(f),'—','—','—','—']}];
+  [['5겹으로 접은 나무',p],['배깅 '+NT+'그루',b],['랜덤 포레스트 '+NT+'그루',r]].forEach(function(m,i){var t1=two(m[1],f,m[0],'끝까지 키운 한 그루'),t2=i===0?['—','—']:two(m[1],p,m[0],'5겹으로 접은 나무');rows.push({c:[m[0],msd(m[1]),t1[0],t1[1],t2[0],t2[1]]});});
+  H('tb4d',tbl(['모델','새 지원 정확도 평균 ± 표준오차','한 그루 대비 차이(이 모델 − 한 그루) ± 표준오차','판정','가지친 나무 대비 차이(이 모델 − 가지친 나무) ± 표준오차','판정'],rows));
+  var rb=pairS(r,b);
+  H('cn4d','<p><b>'+dsName(DS4)+' 100벌에서 보인 것.</b> 숲 속 나무 한 그루의 새 지원 정확도 평균은 배깅 '+pf(mean(colOf(res,'bagTree')),3)+', 랜덤 포레스트 '+pf(mean(colOf(res,'rfTree')),3)+' 인데, 투표하면 배깅 '+pf(mean(b),3)+', 랜덤 포레스트 '+pf(mean(r),3)+' 입니다. 랜덤 포레스트는 나무 한 그루가 '+(mean(colOf(res,'rfTree'))<mean(colOf(res,'bagTree'))?'더 약한데도 ':'')+'배깅보다 투표가 평균 '+sg(rb.m,4)+' (표준오차 '+pf(rb.se,4)+', '+rtxt(rb)+') 로 '+(rb.ratio>=2?'<b>구별되게 높습니다</b>':(rb.ratio<=-2?'<b>구별되게 낮습니다</b>':'구별되지 않습니다'))+'. 한 그루와 견주면 두 숲 모두 '+(pairS(b,f).ratio>=2&&pairS(r,f).ratio>=2?'구별되게 높고':'위 표의 판정과 같고')+', 5겹으로 접은 한 그루와 견주면 위 표의 판정대로입니다. 투표가 한 그루보다 낫다는 것과 가지친 나무보다 낫다는 것은 다른 주장입니다.</p>');setRet4();setQa4();}
+function render5(){var res=RUNS[DS5]&&RUNS[DS5].done?RUNS[DS5].res:null,box=$('res5');if(!res){box.style.display='none';return;}box.style.display='';
+  var rk=rank5(res),rows=[],setTxt={pruned:'α 5겹, 평균 잎 '+pf(mean(colOf(res,'prunedLeaves')),1)+'개',rulesSimple:'단순화 후, 평균 조건 '+pf(mean(colOf(res,'nSimple')),1)+'개',bag:NT+'그루',rf:NT+'그루, 열 하나',boost:'M 5겹'};
+  M5NAMES.forEach(function(m){var a=colOf(res,m[0]),s=m[0]===rk.best.k?null:pairS(colOf(res,rk.best.k),a);
+    rows.push({c:[m[1],setTxt[m[0]],msd(a),m[0]===rk.best.k?'(기준: 가장 높은 평균)':sg(s.m,4)+' ± '+pf(s.se,4),m[0]===rk.best.k?'—':rtxt(s),m[0]===rk.best.k?'—':verdict2(s,rk.best.name,m[1])],cls:m[0]===rk.best.k?'hi':''});});
+  rows.push({c:['참 규칙(교재 장치)','현장에서는 알 수 없음',msd(colOf(res,'truth')),'—','—','—']});
+  H('tb5d',tbl(['모델','설정','새 지원 정확도 평균 ± 표준오차','가장 높은 모델 − 이 모델 ± 표준오차','차이 ÷ 표준오차','판정'],rows));
+  var mh={},i,mk=colOf(res,'mIdx');mk.forEach(function(v){mh[MGRID[v]]=(mh[MGRID[v]]||0)+1;});var ml=Object.keys(mh).map(Number).sort(function(a,b){return mh[b]-mh[a]||a-b;});
+  H('cn5d','<p><b>'+dsName(DS5)+' 100벌에서 보인 것.</b> 평균 새 지원 정확도가 가장 높은 모델은 <b>'+rk.best.name+'</b>('+pf(rk.best.m,3)+')이고, '+(rk.same.length?'그와 구별되지 않은 모델은 '+rk.same.join('·')+' 입니다(차이 ÷ 표준오차가 2 미만).':'다른 모델은 모두 그보다 구별되게 낮습니다(차이 ÷ 표준오차 2 이상).')+' 5겹으로 고른 부스팅 단계 수 M 은 벌마다 달라서 가장 많이 고른 M = '+ml[0]+' 이 '+mh[ml[0]]+'벌이고 '+ml.length+'가지 값이 나왔습니다. 5겹으로 고른 가지친 나무의 잎 수도 벌마다 '+leafSpread(res)+' 로 달랐습니다. 5겹이 고르는 설정은 한 점으로 정해지지 않고 흩어집니다.</p>');setRet5();}
+function leafSpread(res){var v=colOf(res,'prunedLeaves'),s={},i;v.forEach(function(x){s[x]=1;});return Object.keys(s).length+'가지('+Math.min.apply(null,v)+'~'+Math.max.apply(null,v)+'개, 평균 '+pf(mean(v),1)+'개)';}
+function ds5Draw(){var D=makeApps(120,26000+10007,DS5),P=scat($('cv5c'),270),c0;if(!P)return;c0=P.c0;pts(P,D.X,D.y);
+  ltxt(P.ctx,dsName(DS5)+' 설계의 한 벌(q = 1)',P.r.x+8,P.r.y+16,c0.ink,'left','bold 13px sans-serif',c0.card);}
+function initRuns(){
+  [['ds2','run2','prog2',function(){return DS2;},function(v){DS2=v;},render2],['ds3','run3','prog3',function(){return DS3;},function(v){DS3=v;},render3],['ds4','run4','prog4',function(){return DS4;},function(v){DS4=v;},render4],['ds5','run5','prog5',function(){return DS5;},function(v){DS5=v;},render5]].forEach(function(c){
+    if($(c[0])){dsBtns(c[0],c[3]());onBtn(c[0],function(b){c[4](+b.getAttribute('data-d'));dsBtns(c[0],c[3]());if(c[0]==='ds5')ds5Draw();c[5]();});}
+    $(c[1]).classList.add('runbtn');
+    $(c[1]).addEventListener('click',function(){runDesign(c[3](),c[2],c[5]);});});}
+/* ── 파일 표·내려받기·답안 ── */
+function initData(){var th='<tr><th>id</th><th>x1</th><th>x2</th><th>approve</th></tr>',rows=[],i;
+  for(i=0;i<N0;i++)rows.push('<tr><td>'+(i+1)+'</td><td>'+pf(X0[i][0],2)+'</td><td>'+pf(X0[i][1],2)+'</td><td>'+Y0[i]+'</td></tr>');
+  H('dataTb',th+rows.join(''));
+  $('togTb').addEventListener('click',function(){var b=$('dtabBox'),on=b.style.display==='none';b.style.display=on?'':'none';$('togTb').textContent=on?'파일 접기':'파일 펼치기';});
+  $('dlCsv').addEventListener('click',function(){dl('apps25.csv',[csvOf(D0)]);});
+  T('pyCode',PY_CODE);T('pyOut',PY_OUT);T('pyEnv',PY_ENV);
+  var m1=PY_OUT.match(/같은 것: ([0-9 ]+)\n/),m2=PY_OUT.match(/이 편의 나무와 판정이 다른 새 지원 (\d+)건/);
+  qv('sameSeeds',m1?m1[1].trim().split(/\s+/).length+'가지('+m1[1].trim().split(/\s+/).join('·')+')':'');qv('diff0',m2?m2[1]:'');}
+function drawAll(){draw1();draw1c();draw2();draw3();draw4a();draw4b();draw5a();draw5b();ds5Draw();}
+window.addEventListener('resize',function(){drawAll();});
+try{setQV();init1();init1c();init2();init3();init4();(function(){var bm=CVD.best;fill5();setCn5();})();$('sM5').value=M5;$('sM5').addEventListener('input',function(){M5=+this.value;fill5();draw5a();draw5b();});$('btnM5').addEventListener('click',chooseM);
+  var c0=C();legendRow('lg5',[[c0.gB,'승인(●)'],[c0.gA,'반려(■)'],[c0.good,'훈련 정확도'],[c0.acc,'5겹 정확도']]);
+  $('run5m').addEventListener('click',runM);initRuns();setRet5();initData();drawAll();}catch(e){var m=document.createElement('pre');m.textContent='오류: '+e.message+'\n'+e.stack;document.body.insertBefore(m,document.body.firstChild);throw e;}
+
+</script>
+<script src="../tutor.js"></script>
+</body></html>
