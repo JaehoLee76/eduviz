@@ -244,7 +244,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem">같은 잣대로도 한 번의 5겹 점수는 그 나누기가 쉬운 건을 평가 조에 넣었는지 알 수 없습니다. 그래서 나누기를 <b>10번 되풀이</b>합니다(<b>반복 5겹</b>, repeated 5-fold). 반복마다 점수가 하나씩 나오고, 10번 가운데 가장 낮은 값부터 가장 높은 값까지가 <b>반복 범위</b> (repetition range)입니다 — 모델은 그대로인데 조를 다르게 나눴을 때 점수가 이만큼 움직인다는 측정값입니다(신경망은 조마다 시작값도 달라 그 범위에 시작값의 흔들림이 함께 들어 있습니다). 평균이 반복에 따라 흔들리는 폭은 <b>표준오차</b> (standard error)로 잽니다. 반복 10번 점수의 표준편차(n−1 로 나눔)를 √10 으로 나눈 값입니다. 15장의 표준오차는 5겹 한 번의 조 5개 점수의 표준편차 ÷ √5 였으므로 이름은 같아도 재는 대상이 다릅니다. 이 편의 값은 <b>같은 110건</b>을 10번 다르게 나눈 점수에서 재므로 서로 독립이 아닌 점수를 모은 값입니다. 새 자료가 나왔을 때의 흔들림은 담지 못해 그보다 작게 나오며, 얼마나 작은지는 §5 에서 새 자료 100벌의 표준편차와 나란히 놓고 숫자로 봅니다. 아래 슬라이더가 정하는 L 은 「앞에서부터 몇 번의 반복을 쓰는가」입니다. 단추로 모델을 고르면 그 모델이 110건 전체를 보고 맞춘 경계(승인 쪽 주황, 반려 쪽 파랑)를 보여 줍니다. 승인은 점(●), 반려는 네모(■)입니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 단추로 모델을 바꿀 때 경계가 직선인지 계단인지 굽은 모양인지, 승인이 몰린 두 구석을 따라가는지 2) L 을 1 에서 10 으로 늘릴 때 막대 높이(평균)와 가는 세로선(범위)이 어떻게 변하는지 3) 반려로만 답하는 규칙의 정확도와 로지스틱의 정확도를 견주어 보세요.</div>
 <div class="lab">
-  <div class="labtitle">네 모델의 경계와 반복 5겹 점수 — 정확도(연한 색)·카파(중간)·AUC(진한 색), 세로선은 앞 r 번 반복의 범위</div>
+  <div class="labtitle">네 모델의 경계와 반복 5겹 점수 — 정확도(연한 색)·카파(중간)·AUC(진한 색), 세로선은 앞 L 번 반복의 범위</div>
   <div class="fbrow" id="f1"></div>
   <div class="fbrow"><button class="fb" id="tg1" type="button" aria-pressed="false">참 규칙의 두 구석 윤곽 보기 (교재 장치)</button></div>
   <div class="ctrl"><label for="sR1">쓰는 반복 수 L</label><input type="range" id="sR1" min="1" max="10" step="1" value="10"><output id="oR1"></output></div>
@@ -797,7 +797,7 @@ function fill4e(){var e=ensKap(E4);if(!e){H('ro4e','합의에 넣을 모델을 �
 function setCn4(){var lgc=lgCounts(),lgo=0,lgop=0,lgmax=Math.max.apply(null,lgc),lgmin=Math.min.apply(null,lgc),lgNote,i0,i4=ovInfo(5),e4=ensKap({Logit:true,Tree:true,NN:true,kNN:true}),e3=ensKap({Logit:false,Tree:true,NN:true,kNN:true}),s4=pairS(e4.kap,CV.Tree.kap),s3=pairS(e3.kap,CV.Tree.kap),out=0,pos=0,hist=i4.hist;
   i4.a4.forEach(function(i){pos+=Y0[i];if(Y0[i]===1&&T0[i]===0)out++;});
   for(i0=0;i0<N0;i0++){if(oft('Logit',i0,5)){lgo++;if(Y0[i0]===1)lgop++;}}
-  lgNote=' 다만 로지스틱이 반복 10번에서 승인이라 답한 건수는 '+lgmin+'~'+lgmax+'건뿐이어서 자주 틀린 '+lgo+'건 가운데 '+(lgop===lgo?'모두':lgop+'건')+'이 승인 건입니다(승인은 전체 '+NPOS+'건).'+(lgmax<=0.2*NPOS?' 로지스틱 몫의 「고유 실수」와 로지스틱을 낀 쌍의 겹침은 모델끼리의 겹침이 아니라 로지스틱이 사실상 늘 반려로 답한다는 사실을 재는 것이므로, 겹침은 나머지 세 모델의 쌍으로 읽습니다.':'');
+  lgNote=' 다만 로지스틱이 반복 10번에서 승인이라 답한 건수는 '+lgmin+'~'+lgmax+'건뿐이어서 자주 틀린 '+lgo+'건 가운데 '+(lgop===lgo?'전부가 승인 건':lgop+'건이 승인 건')+'입니다(승인은 전체 '+NPOS+'건).'+(lgmax<=0.2*NPOS?' 로지스틱 몫의 「고유 실수」와 로지스틱을 낀 쌍의 겹침은 모델끼리의 겹침이 아니라 로지스틱이 사실상 늘 반려로 답한다는 사실을 재는 것이므로, 겹침은 나머지 세 모델의 쌍으로 읽습니다.':'');
   var uqmax=KEYS.slice().sort(function(a,b){return i4.uq[b].length-i4.uq[a].length;})[0];
   H('cn4','<p><b>기본 기준(10번 중 5번 이상)에서</b> 네 모델이 모두 자주 틀린 건은 '+i4.a4.length+'건, 한 모델만 자주 틀린 건은 '+hist[1]+'건으로 가장 많은 쪽은 '+NM[uqmax]+'('+i4.uq[uqmax].length+'건)입니다. 한 모델 고유의 실수가 한 곳에 몰려 있으면 그 모델을 바꿀 여지가 있고, 모두 틀리는 건은 어느 모델을 써도 못 맞히는 몫입니다.'+lgNote+' <b>합의</b>는 네 모델 모두를 넣으면 카파 '+pf(mean(e4.kap),3)+' 로 결정 트리('+pf(mean(CV.Tree.kap),3)+')와의 짝 차이 '+zt(s4.z)+', 로지스틱을 뺀 세 모델은 카파 '+pf(mean(e3.kap),3)+' 로 결정 트리와의 짝 차이 '+zt(s3.z)+' 입니다. '+((s4.z<=-2&&s3.z<=-2)?'<b>이 자료 안에서는 합의가 가장 좋은 한 모델보다 일관되게 낮았습니다</b> — 틀리는 곳이 다르다는 것이 합의가 이긴다는 것을 보장하지 않으며, 로지스틱을 빼도 마찬가지였습니다.':((s4.z>=2||s3.z>=2)?'합의가 가장 좋은 한 모델보다 일관되게 높은 경우가 있습니다.':'합의와 가장 좋은 한 모델은 갈리지 않았습니다.'))+' 같은 합의를 새 자료 100벌에서도 계산해 §5 의 표 아래에 적습니다.</p>');
   qv('a4n',String(i4.a4.length));qv('a4pos',String(pos));qv('a4pos2',String(pos));qv('a4out',String(out));
@@ -853,7 +853,7 @@ function renderGrid(){if(!GRES)return;$('resG').style.display='';var rows=[],inf
   var diff=info.filter(function(o){return !o.same;}),edge=info.filter(function(o){return o.e5&&!o.same;}),nnI=info.filter(function(o){return o.k==='NN';})[0],t='';
   t+='<p><b>5겹이 가장 높게 본 설정이 새 3,000건에서도 가장 높은가</b> — '+info.map(function(o){return NM[o.k]+' '+o.g[2]+': 5겹 '+o.g[3][o.b5]+' 대 새 3,000건 '+o.ties.join('·')+(o.same?' (같음)':' (다름)');}).join(' · ')+'. ';
   t+=(diff.length?diff.length+'개 모델에서 갈렸으므로, 이 격자의 5겹 최고 점수는 설정을 고르는 일에서도 새 자료의 최선을 보장하지 않습니다. ':'모두 같았습니다. ');
-  if(edge.length)t+='5겹의 최고가 격자 끝에 걸린 설정('+edge.map(function(o){return NM[o.k]+' '+o.g[2]+' '+o.g[3][o.b5];}).join(', ')+')은 점수가 꺾이는 곳을 보지 못한 값이고 새 3,000건에서는 달랐으므로 우열의 근거로 쓰지 않으며, 격자 최고 점수로 모델 순위를 새로 세우지도 않습니다. ';
+  if(edge.length)t+='5겹의 최고가 격자 끝에 걸린 설정('+edge.map(function(o){return NM[o.k]+' '+o.g[2]+' '+o.g[3][o.b5];}).join(', ')+')은 새 3,000건에서 같은 설정의 값이 가장 높은 설정보다 크게 낮았으므로('+edge.map(function(o){return NM[o.k]+' '+pf(o.r.nw[o.b5],3)+' 대 '+pf(o.r.nw[o.bn],3);}).join(', ')+') 우열의 근거로 쓰지 않으며, 격자 최고 점수로 모델 순위를 새로 세우지도 않습니다. ';
   t+='이 편의 설정에서 새 3,000건 카파는 '+info.map(function(o){return NM[o.k]+' '+pf(o.r.nw[o.cur],3);}).join(', ')+' 입니다.';
   if(nnI&&nnI.bn!==nnI.cur)t+=' 신경망은 은닉 칸 수에 따라 새 3,000건 카파가 '+nnI.g[3].map(function(v,i){return v+'칸 '+pf(nnI.r.nw[i],3);}).join(', ')+' 로 움직이므로, 신경망이 이 편 설정에서 낮게 나온 것은 설정 탓일 수 있고 §1~§2 의 신경망 순위는 이 설정에 한정됩니다(학습률·감쇠·반복 수는 훑지 않았습니다).';
   t+='</p>';H('cnG',t);}
@@ -887,7 +887,7 @@ function render5(){var st=RUNS[DS5],box=$('res5');if(!st||!st.done){box.style.di
   var fpt=flipPairs().map(function(p){var z=pairS(res[p[0]],res[p[1]]),zi=pairS(CV[p[0]].kap,CV[p[1]].kap);return NM[p[0]]+' − '+NM[p[1]]+' 카파 차이는 이 자료 안에서 '+zt(zi.z)+'였고 이 100벌에서는 '+sg4(z.m)+' ('+zt(z.z)+', '+verdN(z.z,NM[p[0]],NM[p[1]])+')로 '+((zi.z>0)===(z.z>0)?'같은 방향':'반대 방향')+'입니다';});
   var ez=pairS(res.ens,res[rk.best]);
   H('cn5d','<p><b>'+dsName(DS5)+' 100벌에서 보인 것.</b> 새 지원 카파 평균이 가장 높은 모델은 <b>'+NM[rk.best]+'</b>('+pf(mean(res[rk.best]),3)+', 100벌 중 '+wins[rk.best]+'벌에서 1등)이고, '+(rk.same.length?'그와 구별되지 않은 모델은 '+rk.same.join('·')+' 입니다(차이 ÷ 표준오차가 2 미만).':'다른 모델은 모두 그보다 구별되게 낮습니다(차이 ÷ 표준오차 2 이상).')+' 이 100벌은 서로 독립인 새 자료의 결과이고 판정 기준은 한 가지(배수 2 이상이면 구별됨), ± 뒤의 숫자는 표준오차(100벌 값의 표준편차 ÷ √100)입니다. 1등인 벌 수는 보조 열이며 이항 표준오차만큼 흔들립니다.</p>'+
-    '<p><b>§1 의 표준오차는 새 자료의 흔들림보다 작습니다.</b> 새 자료가 바뀔 때 카파가 흔들리는 폭(벌 사이 표준편차)이 이 자료 반복 10번의 표준오차보다 큰 모델은 4개 중 '+bigger.length+'개이고, 가장 크게 어긋난 모델은 '+NM[mx.k]+'(벌 사이 표준편차 '+pf(sdOf(res[mx.k]),3)+' 대 표준오차 '+pf(KP[mx.k].se,3)+', '+pf(mx.r,1)+'배)입니다. 반복 10번의 표준오차는 같은 110건의 재사용에서 나온 값이라, 이 표준오차를 구별됨의 근거로 쓰면 과신하게 됩니다.</p>'+
+    '<p><b>§1 의 표준오차는 새 자료의 흔들림보다 작습니다.</b> 새 자료가 바뀔 때 카파가 흔들리는 폭(벌 사이 표준편차)이 이 자료 반복 10번의 표준오차보다 큰 모델은 4개 중 '+bigger.length+'개이고, 가장 크게 어긋난 모델은 '+NM[mx.k]+'(벌 사이 표준편차 '+pf(sdOf(res[mx.k]),3)+' 대 표준오차 '+pf(KP[mx.k].se,3)+', '+pf(mx.r,1)+'배)입니다. 반복 10번의 표준오차는 같은 110건의 재사용에서 나온 값이라, 이 표준오차를 구별됨의 근거로 쓰면 과신하게 됩니다. 두 값은 재는 것이 다릅니다. 벌 사이 표준편차는 새 자료 한 벌에서 나온 점수 하나의 흔들림이고, §1 표준오차는 같은 자료의 반복 10번 평균의 흔들림입니다. 한 벌의 5겹 평균이 새 자료에서 흔들릴 폭의 어림은 벌 사이 표준편차 쪽이고(자료가 바뀌면 5겹 평균도 그만큼 달라집니다), 표준오차는 그 폭 가운데 조 나누기의 운만 담습니다.'+(sdr.filter(function(o){return o.r<1;}).length?' 벌 사이 표준편차가 표준오차보다 작은 모델('+sdr.filter(function(o){return o.r<1;}).map(function(o){return NM[o.k];}).join('·')+')은 새 3,000건에서의 점수가 한 값 근처에 몰려 있는 반면 110건 안의 5겹 점수는 판정 몇 건에 따라 출렁이기 때문입니다.':'')+'</p>'+
     (fpt.length?'<p><b>§2 에서 이 자료 안에서 뒤바뀐 쌍을 새 자료에서 다시 읽으면</b> '+fpt.join('; ')+'.</p>':'')+
     '<p><b>합의.</b> 네 모델 확률 평균(합의)의 새 지원 카파 평균은 '+pf(mean(res.ens),3)+' 로 가장 높은 모델('+NM[rk.best]+')과의 짝 차이 '+sg4(ez.m)+' ± '+pf(ez.se,4)+' ('+zt(ez.z)+', '+verdN(ez.z,'합의',NM[rk.best])+')입니다.</p>');
   setRec();setRet5();}
@@ -904,7 +904,7 @@ function renderSel(){var o=SEL[DS5],box=$('resS');if(!o||!o.done){box.style.disp
   rows=KEYS.map(function(k){return {c:[NM[k],cnt[k]+'벌',pf(mean(o.kap[k]),3)]};});
   rows.push({c:['절차가 벌마다 고른 모델','—',pf(mean(o.ch),3)],cls:'hi'});
   H('tbS',tbl(['모델','선택 절차가 고른 벌 수 (40벌 중)','같은 40벌에서 늘 이 모델만 쓸 때 새 지원 카파 평균'],rows));
-  H('cnS','<p><b>'+dsName(DS5)+' 앞 '+SELN+'벌에서 선택 절차를 벌마다 되풀이한 결과.</b> 같은 규칙이 벌에 따라 '+kinds+'가지 모델을 골랐습니다. 이 자료 한 벌에서 규칙이 고른 모델('+NM[ck]+')을 고른 벌은 '+cnt[ck]+'벌입니다. 벌마다 그 벌의 새 지원 3,000건에서 카파가 가장 높은 모델을 고른 벌은 '+o.hit+'벌이고, 고른 모델의 새 지원 카파 평균은 '+pf(mean(o.ch),3)+' 입니다. 이 값을 늘 한 모델만 쓸 때의 값과 견주면 절차가 얼마나 잘 고르는지가 보입니다. 이 40벌은 반복 5겹 10번을 벌마다 돌린 값이라 100벌 전부는 아닙니다.</p>');setRec();setRet5();}
+  H('cnS','<p><b>'+dsName(DS5)+' 앞 '+SELN+'벌에서 선택 절차를 벌마다 되풀이한 결과.</b> 같은 규칙이 벌에 따라 '+kinds+'가지 모델을 골랐습니다. 이 자료 한 벌에서 규칙이 고른 모델('+NM[ck]+')을 고른 벌은 '+cnt[ck]+'벌입니다. 벌마다 그 벌의 새 지원 3,000건에서 카파가 가장 높은 모델을 고른 벌은 '+o.hit+'벌이고, 고른 모델의 새 지원 카파 평균은 '+pf(mean(o.ch),3)+' 입니다. 절차의 평균을 늘 한 모델만 쓴 평균과 짝 차이로 견주면 '+KEYS.map(function(k){var z=pairS(o.ch,o.kap[k]);return NM[k]+' 대비 '+sg4(z.m)+' ('+zt(z.z)+', '+verdN(z.z,'절차',NM[k])+')';}).join(', ')+' 입니다(40벌의 짝 차이이며 표본이 작은 어림입니다). 이 40벌은 반복 5겹 10번을 벌마다 돌린 값이라 100벌 전부는 아닙니다.</p>');setRec();setRet5();}
 function ds5Draw(){var D=makeApps(110,39000+10007,DS5),P=scat($('cv5c'),270),c0;if(!P)return;c0=P.c0;pts(P,D.X,D.y);corners(P,DS5);
   ltxt(P.ctx,dsName(DS5)+' 설계의 한 벌(q = 1), 점선 = 참 규칙의 경계(교재 장치)',P.r.x+8,P.r.y+16,c0.ink,'left','bold 13px sans-serif',c0.card);}
 function dsBtns(){btns('ds5',[[0,'두 구석형(이 자료와 같은 규칙)'],[1,'대각선형(경계가 대각선)']],DS5,'d');}
@@ -914,7 +914,7 @@ function initRuns(){dsBtns();onBtn('ds5',function(b){DS5=+b.getAttribute('data-d
 /* ── 결정 기록 ── */
 function recDesign(dz){var st=RUNS[dz];if(!st||!st.done)return dsName(dz)+': (아직 실행하지 않음 — 위 「새 자료 100벌 돌리기」)';var res=st.res,rk=rank5(res),ck=chosenAt(1).k,z=ck===rk.best?null:pairS(res[rk.best],res[ck]);
   return dsName(dz)+': 평균이 가장 높은 모델 '+NM[rk.best]+' '+pf(mean(res[rk.best]),3)+', 이 자료에서 고른 '+NM[ck]+' '+pf(mean(res[ck]),3)+(z?' (차이 '+zt(z.z)+', '+(Math.abs(z.z)>=2?'구별됨':'구별하지 못함')+')':' (같은 모델)');}
-function recSel(dz){var o=SEL[dz];if(!o||!o.done)return dsName(dz)+': (아직 실행하지 않음 — 위 「선택 절차를 앞 40벌에서 돌리기」)';return dsName(dz)+': 고른 모델의 새 지원 카파 평균 '+pf(mean(o.ch),3)+' ('+KEYS.map(function(k){return NM[k]+' '+o.picks.filter(function(p){return p===k;}).length+'벌';}).join(' · ')+')';}
+function recSel(dz){var o=SEL[dz];if(!o||!o.done){var m=PY_OUT.split('\n').filter(function(l){return l.indexOf('선택 절차를 앞 40벌에서 벌마다 돌림 '+dsName(dz))>=0;})[0];return dsName(dz)+': '+(m?'답안 파이썬 출력의 값 — '+m.replace(/^.*?돌림 [^:]*: /,''):'(아직 실행하지 않음)');}return dsName(dz)+': 고른 모델의 새 지원 카파 평균 '+pf(mean(o.ch),3)+' ('+KEYS.map(function(k){return NM[k]+' '+o.picks.filter(function(p){return p===k;}).length+'벌';}).join(' · ')+')';}
 function setRec(){var ch=chosenAt(1),k=ch.k,grid=GRES?'실행함 — 5겹이 고른 설정과 새 3,000건이 고른 설정이 '+GINFO.filter(function(o){return !o.same;}).length+'개 모델에서 갈림(위 표)':'(아직 실행하지 않음 — 위 「설정 격자 돌리기」)',fr=FRES?pf(FRES[k].kap,3)+' (정확도 '+pf(FRES[k].acc,3)+', AUC '+pf(FRES[k].auc,3)+')':'(아직 실행하지 않음 — 위 「새 지원 3,000건 채점하기」)';
   var ops=k==='kNN'?'건 하나에 곱셈 '+(2*N0)+'번(훈련 '+N0+'건과의 거리)':(k==='NN'?'건 하나에 곱셈 '+(NN0.hid*3)+'번':(k==='Logit'?'건 하나에 곱셈 2번':'곱셈 없이 비교 3번'));
   H('rec5','<b>결정 기록</b><ol>'+
