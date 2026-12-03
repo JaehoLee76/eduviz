@@ -113,7 +113,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p class="eyebrow">빅데이터 분석 40장 · 문서형 실험실</p>
 <h1>정답표 없이 비슷한 것끼리 묶는다 — 눈금 맞추기·묶기·개수 고르기·읽기 (군집 분석)<small>앞 편(39장)까지가 필기 이론이었다면, 이 편부터 45장까지는 실기(Python)에 직접 나오는 분석 기법입니다. 이 편은 정답표가 없는 자료를 비슷한 것끼리 무리로 묶는 군집 분석을 다룹니다. 점 사이의 거리를 믿을 수 있게 눈금을 맞추고(§1), 정답표가 있는 문제와 무엇이 다른지 보고(§2), 무리의 중심을 옮겨 가며 묶는 K-평균을 돌려 보고(§3), 몇 무리로 나눌지 근거를 세우고 결과를 읽고(§4), 나무로 묶는 계층적 군집(§5)과 밀도로 묶는 DBSCAN(§6)을 만져 봅니다. 모든 숫자는 이 문서 안에서 계산하고, §7 의 Python 코드 출력과 같은 값입니다.</small></h1>
 
-<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 두 열의 표준화와 단위별 가장 가까운 이웃의 변화, 정답표가 있는 분류의 정확도와 나눔 후보 네 가지의 SSE, k=4 K-평균 시작 세 가지의 SSE·반복 횟수와 무작위 시작 200번의 도달 횟수, k=1~7 의 SSE·실루엣과 엘보·실루엣이 고르는 k, 고객 8명의 세 연결법 병합 높이와 자른 군집 크기, 배달 요청 38곳의 K-평균과 DBSCAN 결과입니다.">
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 두 열의 표준화와 단위별 가장 가까운 이웃의 변화, 정답표가 있는 분류의 정확도와 나눔 후보 네 가지의 SSE, k=4 K-평균 시작 세 가지의 SSE·반복 횟수와 무작위 시작 200번의 도달 횟수, k=1~7 의 SSE·실루엣과 엘보·실루엣이 고르는 k, 고객 8명의 네 연결법 병합 높이와 자른 군집 크기, 배달 요청 38곳의 K-평균과 DBSCAN 결과입니다.">
   <b>[문제]</b> 한 쇼핑몰이 고객을 비슷한 사람끼리 나누려 하고, 배달 회사가 요청이 몰리는 곳을 찾으려 합니다. 아래 자료는 모두 설명을 위해 만든 가상의 예입니다. 두 자료 모두 지금 가진 점이 전부이고, 표본으로 전체를 어림하는 문제가 아니라 주어진 점들을 묶는 문제입니다. 문제문 속 전문 용어는 각 절에서 처음 나올 때 풀어 줍니다.
   <ol>
     <li><b>고객 40명</b> — 번호 1~40, 월 평균 방문 횟수(회), 회당 구매액(천 원), 설문으로 따로 알고 있는 고객 유형(가·나·다·라)입니다. 고객 유형은 군집을 만들 때 쓰지 않습니다. §2 에서 정답표의 예로, 군집을 만든 뒤에는 참고로만 씁니다.</li>
@@ -124,10 +124,10 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <ol>
     <li>두 열을 표준화한 값과, 구매액 단위를 바꿀 때 가장 가까운 이웃이 달라지는 고객 수를 쓰세요(§1).</li>
     <li>정답표를 쓰는 분류의 정확도와, 정답표 없이 나눈 후보 네 가지의 SSE 를 쓰세요(§2).</li>
-    <li>k=4 K-평균의 시작 중심 세 가지에서 SSE·반복 횟수·고객 유형과의 일치를 쓰고, 무작위 시작 200번 가운데 가장 낮은 SSE 에 닿은 횟수를 쓰세요(§3).</li>
+    <li>k=4 K-평균의 시작 중심 세 가지에서 SSE·반복 횟수·고객 유형과의 일치를 쓰고, 무작위 시작 200번 가운데 시작 240가지의 최저 SSE 에 닿은 횟수를 쓰세요(§3).</li>
     <li>k=1~7 의 SSE·평균 실루엣을 쓰고, 엘보 규칙과 실루엣이 고르는 k 를 쓴 뒤 고른 k 의 군집을 해석하세요(§4).</li>
-    <li>고객 8명의 세 연결법별 병합 높이와, 군집 수 2·3·4 로 자를 때의 군집 크기를 쓰세요(§5).</li>
-    <li>배달 요청 38곳에 K-평균(k=2)과 DBSCAN 을 적용한 결과와, eps 를 정하는 근거를 쓰세요(§6).</li>
+    <li>고객 8명의 네 연결법(단일·완전·평균·와드)별 병합 높이와, 군집 수 2·3·4 로 자를 때의 군집 크기를 쓰세요(§5).</li>
+    <li>배달 요청 38곳에 K-평균(k=2)과 DBSCAN 을 적용한 결과와, eps 와 min_samples 를 정하는 근거를 쓰세요(§6).</li>
   </ol>
   <div class="fbrow"><button class="fb" id="togD" type="button">자료 한 번에 보기 (펼치기)</button></div>
   <div class="dtab" id="dtabAll" style="display:none">
@@ -142,7 +142,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>자료가 코드 안에 들어 있어서 따로 내려받을 파일이 없습니다. §7 의 코드를 <code>cluster40.py</code> 라는 이름으로 저장합니다.</li>
-    <li>같은 폴더에서 터미널에 <code>python cluster40.py</code> 를 입력하면 몇 초 안에 끝나고 출력 줄이 나옵니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>같은 폴더에서 터미널에 <code>python cluster40.py</code> 를 입력하면 수십 초 안에 끝나고 출력 줄이 나옵니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
     <li>NumPy·SciPy·scikit-learn 이 필요하므로 코드를 돌리기 전에 터미널에서 <code>pip install numpy scipy scikit-learn</code> 을 한 번 실행합니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
   </ol>
 </div>
@@ -151,12 +151,12 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <ol>
     <li>군집 분석·군집·거리·표준편차·표준화 값(z) — §1</li>
     <li>정답표·지도학습·분류·정확도·비지도학습·SSE·유형 일치 — §2</li>
-    <li>K-평균·중심·할당·갱신·시작 중심·반복 횟수·지역 최적·n_init·k-means++ — §3</li>
+    <li>K-평균·중심·할당·갱신·시작 중심·퍼진 시작·몰린 시작·무작위 시작·시작 번호·반복 횟수·지역 최적·n_init·k-means++ — §3</li>
     <li>엘보 규칙·실루엣(a·b·s)·군집 프로필 — §4</li>
-    <li>계층적 군집·연결법(단일·완전·평균)·덴드로그램·자르는 높이 — §5</li>
-    <li>밀도·DBSCAN·eps·min_samples·핵심점·경계점·잡음점·k-거리 — §6</li>
+    <li>계층적 군집·연결법(단일·완전·평균·와드)·덴드로그램·자르는 높이 — §5</li>
+    <li>밀도·DBSCAN·eps·min_samples·핵심점·경계점·잡음점·이웃 거리 곡선 — §6</li>
   </ol>
-  <div class="note"><b>문자 약속</b>: <b>k</b> 는 만들 군집 수(§3·§4·§5), <b>n</b> 은 §3 의 시작 횟수 묶음 크기, <b>z</b> 는 표준화 값, <b>d</b> 는 두 점 사이의 거리입니다. <b>a·b·s</b> 는 §4 의 점마다 실루엣을 만드는 글자이고 s 는 표준편차가 아닙니다. 표준편차는 글자 없이 「표준편차」라고 씁니다. 이 장에는 검정이 나오지 않으므로 p값은 나오지 않습니다. 수는 따로 밝히지 않으면 위 문제의 자료에서 센 값입니다.</div>
+  <div class="note"><b>문자 약속</b>: <b>k</b> 는 만들 군집 수(§3·§4·§5)입니다. <b>n</b> 은 자료의 점 수입니다(고객 40명이면 40이고, 표준편차를 n 으로 나누며 계층적 군집은 n−1 번 합칩니다). <b>t</b> 는 시작 중심을 바꿔 돌리는 횟수(§3)이고 사이킷런 코드에서는 <code>n_init</code> 이라는 이름입니다. <b>z</b> 는 표준화 값, <b>d</b> 는 두 점 사이의 거리입니다. <b>a·b·s</b> 는 §4 의 점마다 실루엣을 만드는 글자이고 s 는 표준편차가 아닙니다. 표준편차는 글자 없이 「표준편차」라고 씁니다. DBSCAN 의 <code>min_samples</code> 는 글자 없이 코드의 이름 그대로 씁니다. 이 장에는 검정이 나오지 않으므로 p값은 나오지 않습니다. 수는 따로 밝히지 않으면 위 문제의 자료에서 센 값입니다.</div>
 </div>
 
 <div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 군집 분석을 한 번 치르는 네 걸음, <b>눈금 맞추기 → 묶기 → 개수 고르기 → 읽기</b> 입니다. 눈금 맞추기는 거리를 믿을 수 있게 열의 단위를 없애는 일, 묶기는 무리를 만드는 일(방법이 K-평균·계층적 군집·DBSCAN 세 가지입니다), 개수 고르기는 몇 무리로 나눌지 근거를 세우는 일, 읽기는 만들어진 무리가 무슨 사람들·무슨 요청인지 말로 풀어 쓰는 일입니다. 실기 답안도 같은 순서(자료 확인과 전처리 → 기법 적용 → 군집 수의 근거 → 결과 해석)로 씁니다. 세 가지 묶기 방법과 두 가지 개수 고르기 도구(엘보·실루엣)는 이 편이 다루는 실기 기법이고, 이름을 붙인 규칙(엘보를 직선에서의 거리로 읽는 법 등)은 이 편이 정한 약속입니다.
@@ -166,8 +166,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <tr><td>§2 정답표 없이 나누기</td><td class="l">정답표가 있는 분류와 없는 군집의 점수를 견주고, 나눔 후보 넷을 SSE 로 재기</td><td><b>묶기</b>(목표 세우기)</td></tr>
     <tr><td>§3 K-평균</td><td class="l">할당과 갱신을 한 걸음씩 따라가고, 시작 중심을 바꿔 끝 값이 달라지는 것을 세기</td><td><b>묶기</b></td></tr>
     <tr><td>§4 몇 개로 나눌까</td><td class="l">k 를 올리며 SSE 곡선의 꺾임과 실루엣을 읽고, 고른 군집을 말로 풀기</td><td><b>개수 고르기 · 읽기</b></td></tr>
-    <tr><td>§5 계층적 군집</td><td class="l">세 연결법으로 나무를 만들고, 자르는 높이를 옮겨 군집 수를 바꾸기</td><td><b>묶기</b>(나무) · <b>개수 고르기</b>(높이)</td></tr>
-    <tr><td>§6 DBSCAN</td><td class="l">초승달 모양의 점들을 K-평균과 밀도로 묶어 견주고, eps·min_samples 를 바꾸기</td><td><b>묶기</b>(밀도) · <b>개수 고르기</b>(eps)</td></tr>
+    <tr><td>§5 계층적 군집</td><td class="l">네 연결법으로 나무를 만들고, 자르는 높이를 옮겨 군집 수를 바꾸기</td><td><b>묶기</b>(나무) · <b>개수 고르기</b>(높이)</td></tr>
+    <tr><td>§6 DBSCAN</td><td class="l">휘어진 도로를 따라 몰린 점들을 K-평균과 밀도로 묶어 견주고, min_samples 를 정한 뒤 eps 를 고르기</td><td><b>묶기</b>(밀도) · <b>개수 고르기</b>(eps)</td></tr>
     <tr><td>§7 답안과 요점</td><td class="l">Python 코드와 출력, 답안 문장 예, 외울 것</td><td>전 걸음</td></tr>
   </table></div>
 </div>
@@ -243,20 +243,22 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p class="where">뼈대 걸음 <b>묶기</b> — SSE 가 작은 나눔을 한 걸음씩 찾아갑니다.</p>
 <p style="font-size:.94rem" id="p3a"></p>
 <p style="font-size:.94rem">이 막힘을 푸는 방법이 <b>K-평균</b>(K-means, k 는 만들 군집 수)입니다. 나눔을 한꺼번에 찾지 않고, 두 단계를 번갈아 하며 나눔을 고쳐 갑니다. 1) <b>할당</b>(assignment): 고객마다 가장 가까운 <b>중심</b>(무리의 평균점)을 정해 그 무리에 넣습니다. 2) <b>갱신</b>(update): 무리마다 중심을 그 무리에 든 고객들의 평균점으로 옮깁니다. 이 둘을 되풀이하다가 어느 고객도 무리를 옮기지 않으면 멈춥니다. 시작하려면 중심 k 개가 먼저 필요하고, 이것이 <b>시작 중심</b>입니다. 한 번의 할당과 갱신을 한 <b>반복</b>이라 세고, 멈출 때까지의 반복 수가 <b>반복 횟수</b>입니다(마지막 반복은 아무도 옮기지 않아 확인만 하는 반복이라 이 횟수에 들어갑니다).</p>
-<p style="font-size:.94rem">두 단계가 SSE 를 줄이기만 하는 까닭은 아래 질문 버튼에 있습니다. 그런데 이 방법에는 풀리지 않은 물음이 하나 남습니다. 시작 중심을 어디에 두느냐에 따라 끝이 달라질까요? 이 편이 쓰는 시작 방식은 셋입니다. <b>퍼진 시작</b>: 고객 1번을 첫 중심으로 하고, 이미 고른 중심에서 가장 먼 고객을 차례로 중심으로 삼습니다. <b>몰린 시작</b>: 다 유형 고객 4명(5·7·14·15번)을 중심으로 삼습니다. 한 유형 안에서만 일부러 고른 극단 설정입니다. <b>무작위 시작</b>: 시작 번호를 시드로 난수 발생기를 돌려 40명을 줄 세운 뒤 앞의 k 명을 중심으로 삼습니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(무작위 시작 13번)에서 단계 슬라이더를 끝까지 밀 때 할당(점이 색을 얻고 SSE 가 줄어듦)과 갱신(중심이 옮겨 가고 SSE 가 줄어듦)이 어떻게 번갈아 나오고, SSE 가 어떻게 변하는지 2) 시작 방식을 몰린 시작으로 바꾸면 끝 SSE 와 유형 일치가 어떻게 달라지는지 3) 무작위 시작 번호를 0·14·82 로 바꿔 끝 SSE 가 같은지 보세요.</div>
+<p style="font-size:.94rem">두 단계가 SSE 를 줄이기만 하는 까닭은 아래 질문 버튼에 있습니다. 그런데 이 방법에는 풀리지 않은 물음이 하나 남습니다. 시작 중심을 어디에 두느냐에 따라 끝이 달라질까요? 이 편이 쓰는 시작 방식은 셋입니다. <b>퍼진 시작</b>: 출발 고객 한 명을 첫 중심으로 하고, 이미 고른 중심에서 가장 먼 고객을 차례로 중심으로 삼습니다. 화면의 「퍼진 시작」 단추는 출발 고객이 1번인 경우이고, 출발 고객을 1번부터 40번까지 하나씩 바꾸면 <b>퍼진 시작 40가지</b>가 됩니다. <b>몰린 시작</b>: 설문 유형 「다」인 고객 4명(5·7·14·15번)을 중심으로 삼습니다. 한 유형 안에서만 일부러 고른 극단 설정입니다. <b>무작위 시작</b>: 시작 번호(0, 1, 2 …)마다 난수 발생기가 정해진 수열을 내고(번호가 같으면 늘 같은 수열), 그 수열로 40명을 줄 세운 앞의 k 명을 중심으로 삼습니다. 이 편이 「가장 낮은 SSE」라고 부르는 값은 퍼진 시작 40가지와 무작위 시작 200번(시작 번호 0~199)을 모두 합친 <b>시작 240가지</b>를 돌려 얻은 가장 낮은 SSE 입니다. 240가지 밖에 더 낮은 값이 있을 수 있는지는 §7 의 코드에서 사이킷런으로 시작을 300번 돌려 견줍니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(무작위 시작 13번)에서 단계 슬라이더를 끝까지 밀 때 할당(점이 색을 얻고 SSE 가 줄어듦)과 갱신(중심이 옮겨 가고 SSE 가 줄어듦)이 어떻게 번갈아 나오고, SSE 가 어떻게 변하는지 2) 시작 방식을 몰린 시작으로 바꾸면 끝 SSE 와 유형 일치가 어떻게 달라지는지 3) 무작위 시작 번호를 0·13·14·82 로 바꿔 끝 SSE 가 같은지, 시작마다 끝나는 단계(슬라이더 길이)가 어떻게 다른지 보세요. 단계 슬라이더를 끝까지 밀거나 「끝 단계로」 단추를 누르면 멈춤 문장이 나옵니다.</div>
 <div class="lab">
   <div class="labtitle">k=4 K-평균 — 시작 중심을 고르고 반복을 한 단계씩 따라가기</div>
   <div class="rowlab">시작 방식</div>
   <div class="fbrow" id="f3i"></div>
   <div class="ctrl"><label for="s3r">무작위 시작 번호 (무작위 시작일 때만)</label><input type="range" id="s3r" min="0" max="199" step="1" value="13"><output id="o3r">13</output></div>
-  <div class="ctrl"><label for="s3s">반복 단계 (0 = 시작 중심)</label><input type="range" id="s3s" min="0" max="10" step="1" value="0"><output id="o3s">0</output></div>
-  <div class="fbrow"><button class="fb" id="rs3" type="button">처음 상태로</button></div>
+  <div class="ctrl"><label for="s3s" id="l3s">반복 단계 (0 = 시작 중심)</label><input type="range" id="s3s" min="0" max="10" step="1" value="0"><output id="o3s">0</output></div>
+  <div class="fbrow"><button class="fb" id="end3" type="button">끝 단계로</button><button class="fb" id="rs3" type="button">처음 상태로</button></div>
   <div><canvas id="cv3"></canvas></div>
   <div class="legend"><span>◆ 중심(위치가 옮겨 간 자취는 선)</span><span>점의 색·모양 = 지금 속한 무리(시작 단계에서는 회색)</span></div>
   <div class="readout" id="ro3"></div>
   <div class="rowlab">세 시작 방식의 끝 (지금 고른 방식은 강조)</div>
   <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="rowlab">무작위 시작 번호별 끝 (지금 고른 번호는 강조, 끝나는 단계 = 반복 횟수 × 2)</div>
+  <div class="tbwrap"><table class="gt" id="tb3r"></table></div>
 </div>
 <div class="qna" data-label="할당과 갱신에서 SSE 가 왜 늘지 않나요?" data-q="할당 단계와 갱신 단계에서 SSE 는 왜 절대 늘지 않나요?">
   <p>할당 단계에서는 고객마다 지금의 중심 가운데 가장 가까운 것으로 무리를 다시 정합니다. 어떤 고객도 이전보다 먼 중심으로 옮겨 가지 않으므로 고객별 거리가 늘 수 없고, SSE 도 늘지 않습니다. 갱신 단계에서는 무리의 중심을 그 무리 고객들의 평균점으로 옮기는데, 평균점은 그 점들까지의 거리² 합을 가장 작게 만드는 점입니다. 그래서 이전 중심에서 평균점으로 옮기면 그 무리의 SSE 가 늘 수 없습니다. 두 단계 모두 지금 상태보다 나빠지지 않는 쪽으로만 움직이므로 SSE 는 줄거나 같습니다. 다만 줄어든다는 것이 가장 낮은 SSE 에 닿는다는 보장은 아닙니다(아래 지역 최적). 예외가 하나 있습니다. 어느 중심에도 배정되는 고객이 없는 빈 무리가 생기면 사이킷런은 그 중심을 자기 중심에서 가장 먼 고객 위치로 옮깁니다(이 문서도 같은 규칙입니다). 무작위 시작 82번(k=4)이 그런 예이고, 단계 슬라이더가 그 단계에서 설명 줄로 알려 줍니다.</p>
@@ -265,17 +267,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <p id="qa3a"></p>
 </div>
 <p style="font-size:.94rem" id="p3b"></p>
-<div class="read"><b>무엇을 볼지</b> — 1) k=4 에서 무작위 시작 200번의 끝 SSE 가 몇 가지 값에 모이는지와 가장 낮은 값에 닿은 시작이 몇 번인지 2) k=7 로 바꾸면 그 비율이 어떻게 달라지는지 3) 시작 횟수 n 을 올릴 때 처음 n 번 중 최저 SSE 가 어디로 내려가는지 보세요.</div>
+<p style="font-size:.94rem" id="p3c"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) k=4 에서 무작위 시작 200번의 끝 SSE 가 몇 가지 값에 모이는지와 가장 낮은 값에 닿은 시작이 몇 번인지 2) k=7 로 바꾸면 그 비율이 어떻게 달라지는지 3) 시작 횟수 t 를 올릴 때 처음 t 번 중 최저 SSE 가 어디로 내려가는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">무작위 시작 200번 — 끝 SSE 를 작은 것부터 줄 세우기</div>
   <div class="rowlab">만들 군집 수 k</div>
   <div class="fbrow" id="f3k"></div>
-  <div class="ctrl"><label for="s3n">처음 n 번의 시작만 보기 (시작 번호 0 부터)</label><input type="range" id="s3n" min="1" max="20" step="1" value="1"><output id="o3n">1</output></div>
+  <div class="ctrl"><label for="s3n">처음 t 번의 시작만 보기 (시작 번호 0 부터)</label><input type="range" id="s3n" min="1" max="20" step="1" value="1"><output id="o3n">1</output></div>
   <div class="fbrow"><button class="fb" id="rs3b" type="button">처음 상태로</button></div>
   <div><canvas id="cv3b"></canvas></div>
-  <div class="legend"><span><span class="dot" style="background:var(--warn)"></span>처음 n 번의 시작</span><span><span class="dot" style="background:var(--soft)"></span>나머지 시작</span><span>점선 = 지금까지 찾은 가장 낮은 SSE(시작 40가지의 최저)</span></div>
+  <div class="legend"><span><span class="dot" style="background:var(--warn)"></span>처음 t 번의 시작</span><span><span class="dot" style="background:var(--soft)"></span>나머지 시작</span><span>점선 = 가장 낮은 SSE(시작 240가지의 최저)</span></div>
   <div class="readout" id="ro3b"></div>
-  <div class="rowlab">n 번씩 묶어 돌려 최저를 쓸 때, 묶음 중 최저 SSE 에 닿은 묶음 (200번을 겹치지 않게 n 번씩 자름)</div>
+  <div class="rowlab">t 번씩 묶어 돌려 최저를 쓸 때, 묶음 중 최저 SSE 에 닿은 묶음 (200번을 겹치지 않게 t 번씩 자름)</div>
   <div class="tbwrap"><table class="gt" id="tb3b"></table></div>
 </div>
 <div class="concl"><p id="cn3"></p></div>
@@ -285,7 +288,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <h2><span class="step">4</span>막힘 — k 는 알고리즘이 정해 주지 않고, SSE 는 k 를 늘리면 늘 줄어든다</h2>
 <p class="where">뼈대 걸음 <b>개수 고르기</b>(엘보·실루엣) 와 <b>읽기</b>(군집 프로필) — 몇 무리로 나눌지 근거를 세우고, 만든 무리를 말로 풉니다.</p>
 <p style="font-size:.94rem" id="p4a"></p>
-<p style="font-size:.94rem">첫 도구는 <b>엘보 규칙</b>(elbow, 팔꿈치)입니다. k 를 1 부터 늘리며 SSE 를 그리면 처음엔 크게 떨어지다가 어느 k 부터 조금씩만 줄어드는데, 그 꺾이는 곳이 팔꿈치입니다. 눈으로 읽으면 사람마다 다르므로, 이 편은 한 가지 규칙으로 정합니다. k=1 과 k=7 의 점을 곧게 잇는 선을 긋고(두 축을 모두 0~1 로 맞춘 뒤), 곡선이 그 선에서 가장 멀리 떨어진 k 를 팔꿈치로 삼습니다. 이 규칙은 이 편이 정한 약속이며, 곡선을 읽는 규칙은 이것 말고도 있습니다.</p>
+<p style="font-size:.94rem">첫 도구는 <b>엘보 규칙</b>(elbow, 팔꿈치)입니다. k 를 1 부터 늘리며 SSE 를 그리면 처음엔 크게 떨어지다가 어느 k 부터 조금씩만 줄어드는데, 그 꺾이는 곳이 팔꿈치입니다. 눈으로 읽을 때는 아래 표의 「직전 k 보다 줄어든 폭」을 봅니다(<span id="elbEye"></span>). 눈으로 읽으면 사람마다 다르므로, 이 편은 계산으로 정하는 규칙도 하나 씁니다. k=1 과 k=7 의 점을 곧게 잇는 선을 긋고(두 축을 모두 0~1 로 맞춘 뒤), 곡선이 그 선에서 가장 멀리 떨어진 k 를 팔꿈치로 삼습니다. 이 규칙은 이 편이 정한 약속이며, 곡선을 읽는 규칙은 이것 말고도 있습니다. 그리고 이 규칙은 끝점을 k=7 로 잡은 것에 기대어 있어 끝점을 바꾸면 답이 달라질 수 있습니다(실험 아래의 매듭에서 계산합니다).</p>
 <p style="font-size:.94rem">둘째 도구는 <b>실루엣</b>(silhouette)입니다. 고객 한 명 i 에 대해 a 는 자기 무리의 다른 고객들까지의 평균 거리, b 는 자기가 속하지 않은 무리 가운데 가장 가까운 무리의 고객들까지의 평균 거리입니다. 고객마다 s 를 아래처럼 정하고, 40명의 평균을 평균 실루엣이라 부릅니다. s 는 −1 에서 1 사이이고, 1 에 가까우면 자기 무리 안에서 촘촘하고 다른 무리와 멀다는 뜻, 0 근처는 두 무리의 경계, 음수는 다른 무리가 더 가깝다는 뜻입니다(고객이 혼자인 무리는 s = 0 으로 둡니다). 값의 범위가 정해져 있어 k 가 다른 나눔끼리도 견줄 수 있습니다.</p>
 <div class="eq">
   <span class="eqlab">고객 한 명의 실루엣</span>
@@ -293,13 +296,13 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <span class="note">max(a, b) 는 둘 중 큰 쪽입니다. a 가 b 보다 작을수록 s 는 1 에 가까워집니다.</span>
 </div>
 <p style="font-size:.94rem" id="p4b"></p>
-<div class="read"><b>무엇을 볼지</b> — 1) k 를 1 에서 7 로 올릴 때 SSE 가 계속 줄어드는지, 직선에서의 거리가 어느 k 에서 가장 큰지 2) 같은 k 에서 평균 실루엣이 가장 큰 k 와 엘보 규칙의 k 가 같은지 3) k=3 과 k=4 의 군집 프로필·점별 실루엣 막대(가장 낮은 평균 실루엣의 군집)를 견주어 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) k 를 1 에서 7 로 올릴 때 SSE 가 계속 줄어드는지, 줄어든 폭이 어디서 갑자기 작아지는지, 직선에서의 거리가 어느 k 에서 가장 큰지 2) 같은 k 에서 평균 실루엣이 가장 큰 k 와 엘보 규칙의 k 가 같은지 3) k=3 과 k=4 의 군집 프로필·점별 실루엣 막대(가장 낮은 평균 실루엣의 군집)를 견주어 보세요.</div>
 <div class="lab">
   <div class="labtitle">고객 40명 — k 를 올리며 SSE 곡선과 실루엣 읽기</div>
   <div class="ctrl"><label for="s4k">군집 수 k</label><input type="range" id="s4k" min="1" max="7" step="1" value="4"><output id="o4k">4</output></div>
   <div class="fbrow"><button class="fb" id="rs4" type="button">처음 상태로</button></div>
   <div><canvas id="cv4"></canvas></div>
-  <div class="legend"><span>점 = k 마다 시작을 40가지로 바꿔 돌려 SSE 가 가장 낮은 결과</span><span>점선 = k=1 과 k=7 을 잇는 직선(엘보 규칙)</span><span>막대 = 고객 한 명의 실루엣(무리별로 묶음)</span></div>
+  <div class="legend"><span>점 = k 마다 시작 240가지를 돌려 SSE 가 가장 낮은 결과</span><span>점선 = k=1 과 k=7 을 잇는 직선(엘보 규칙)</span><span>막대 = 고객 한 명의 실루엣(무리별로 묶음)</span></div>
   <div class="rowlab">k 별 값 (지금 k 는 강조)</div>
   <div class="tbwrap"><table class="gt" id="tb4"></table></div>
   <div class="readout" id="ro4"></div>
@@ -313,17 +316,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem" id="ret4"></p>
 
 <!-- ═══════════ §5 ═══════════ -->
-<h2><span class="step">5</span>막힘 — K-평균은 k 를 바꿀 때마다 다시 돌려야 한다. k 를 나중에 골라도 되는 방법은 없을까</h2>
+<h2><span class="step">5</span>막힘 — K-평균은 k 를 바꿀 때마다 다시 돌려야 합니다. k 를 나중에 골라도 되는 방법은 없을까</h2>
 <p class="where">뼈대 걸음 <b>묶기</b>(나무로 묶기) 와 <b>개수 고르기</b>(나무를 자르는 높이) — 한 번 만든 나무에서 군집 수를 나중에 정합니다.</p>
 <p style="font-size:.94rem" id="p5a"></p>
 <div class="eq">
-  <span class="eqlab">세 연결법 — 무리 A 와 무리 B 사이의 거리 (A 의 점 p 와 B 의 점 q 사이 거리 d(p, q) 로 정합니다)</span>
+  <span class="eqlab">네 연결법 — 무리 A 와 무리 B 사이의 거리 (A 의 점 p 와 B 의 점 q 사이 거리 d(p, q) 로 정합니다)</span>
   <math display="block"><mrow><msub><mi>d</mi><mtext>단일</mtext></msub><mo stretchy="false">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mtext>min</mtext><mrow><mi>p</mi><mo>∈</mo><mi>A</mi><mo>,</mo><mi>q</mi><mo>∈</mo><mi>B</mi></mrow></munder><mi>d</mi><mo stretchy="false">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math>
   <math display="block"><mrow><msub><mi>d</mi><mtext>완전</mtext></msub><mo stretchy="false">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mtext>max</mtext><mrow><mi>p</mi><mo>∈</mo><mi>A</mi><mo>,</mo><mi>q</mi><mo>∈</mo><mi>B</mi></mrow></munder><mi>d</mi><mo stretchy="false">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math>
   <math display="block"><mrow><msub><mi>d</mi><mtext>평균</mtext></msub><mo stretchy="false">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false">|</mo><mi>A</mi><mo stretchy="false">|</mo><mo stretchy="false">|</mo><mi>B</mi><mo stretchy="false">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>p</mi><mo>∈</mo><mi>A</mi><mo>,</mo><mi>q</mi><mo>∈</mo><mi>B</mi></mrow></munder><mi>d</mi><mo stretchy="false">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math>
-  <span class="note">단일 연결 = 두 무리에서 가장 가까운 점끼리의 거리, 완전 연결 = 가장 먼 점끼리의 거리, 평균 연결 = 모든 점 쌍 거리의 평균입니다. |A| 는 무리 A 의 점 수입니다.</span>
+  <math display="block"><mrow><msub><mi>d</mi><mtext>와드</mtext></msub><mo stretchy="false">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mo stretchy="false">|</mo><mi>A</mi><mo stretchy="false">|</mo><mo stretchy="false">|</mo><mi>B</mi><mo stretchy="false">|</mo></mrow><mrow><mo stretchy="false">|</mo><mi>A</mi><mo stretchy="false">|</mo><mo>+</mo><mo stretchy="false">|</mo><mi>B</mi><mo stretchy="false">|</mo></mrow></mfrac></msqrt><mo>·</mo><mi>d</mi><mo stretchy="false">(</mo><msub><mi>c</mi><mi>A</mi></msub><mo>,</mo><msub><mi>c</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">단일 연결 = 두 무리에서 가장 가까운 점끼리의 거리, 완전 연결 = 가장 먼 점끼리의 거리, 평균 연결 = 모든 점 쌍 거리의 평균입니다. |A| 는 무리 A 의 점 수입니다. <b>와드 연결</b>(Ward)은 두 무리를 합쳤을 때 늘어나는 무리 안 제곱합(§2 의 SSE 를 무리 안에서만 더한 양)이 가장 작은 쌍을 합칩니다. c<sub>A</sub>·c<sub>B</sub> 는 두 무리의 중심(점 좌표의 평균)이고, 합쳐서 늘어나는 양 ΔSSE = |A||B| ÷ (|A| + |B|) × d(c<sub>A</sub>, c<sub>B</sub>)² 에 대해 위 식은 √(2 × ΔSSE) 입니다. 점 하나씩을 합칠 때는 두 점 사이의 거리와 같고, 사이킷런의 <code>AgglomerativeClustering</code> 기본 연결법이 와드입니다.</span>
 </div>
-<div class="read"><b>무엇을 볼지</b> — 1) 병합 표에서 세 연결법의 처음 병합들이 같은 쌍인지, 처음 달라지는 병합이 몇 번째인지 2) 자르는 높이를 올릴수록 군집 수가 어떻게 줄어드는지(높이 0 과 맨 위) 3) 같은 높이에서 세 연결법의 군집 수가 같은지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 병합 표에서 네 연결법의 처음 병합들이 같은 쌍인지, 처음 달라지는 병합이 몇 번째인지 2) 자르는 높이를 올릴수록 군집 수가 어떻게 줄어드는지(높이 0 과 맨 위) 3) 같은 높이에서 네 연결법의 군집 수가 같은지, 와드의 병합 높이가 다른 연결법보다 높은 쪽으로 뻗는지(그래서 슬라이더 범위도 와드에서 더 넓음) 보세요.</div>
 <div class="lab">
   <div class="labtitle">고객 8명 — 연결법을 고르고 나무를 자르는 높이를 옮기기</div>
   <div class="rowlab">연결법</div>
@@ -337,23 +341,25 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="readout" id="ro5"></div>
 </div>
 <div class="concl"><p id="cn5"></p></div>
-<div class="qna" data-label="연결법은 무엇을 기준으로 고르나요?" data-q="세 연결법 중 무엇을 쓸지는 어떻게 정하나요?">
-  <p>작동 원리로 가른 정리이며 시험 표준은 아닙니다. 단일 연결은 두 무리 사이에 가까운 점 한 쌍만 있어도 무리를 합쳐, 사슬처럼 이어진 모양을 따라가지만 서로 다른 두 무리가 우연히 한 점씩 가까우면 잘못 이어 붙이는 약점(사슬 효과)이 있습니다. 완전 연결은 무리 안 가장 먼 점까지 가까워야 합치므로 둥글고 조밀한 무리를 선호하고 사슬 효과에는 강하지만, 크기가 다른 무리에는 약할 수 있습니다. 평균 연결은 그 중간입니다. 모양을 미리 알면 그에 맞춰 고르고, 모르면 평균 연결로 시작해 연결법을 바꿔 가며 같은 군집 수에서 결과가 얼마나 달라지는지 확인합니다. 위 실험실처럼 군집 수를 정한 뒤에야 연결법의 영향이 드러나는 자료도 있습니다.</p>
+<div class="qna" data-label="연결법은 무엇을 기준으로 고르나요?" data-q="네 연결법 중 무엇을 쓸지는 어떻게 정하나요?">
+  <p>작동 원리로 가른 정리이며 시험 표준은 아닙니다. 단일 연결은 두 무리 사이에 가까운 점 한 쌍만 있어도 무리를 합쳐, 사슬처럼 이어진 모양을 따라가지만 서로 다른 두 무리가 우연히 한 점씩 가까우면 잘못 이어 붙이는 약점(사슬 효과)이 있습니다. 완전 연결은 무리 안 가장 먼 점까지 가까워야 합치므로 둥글고 조밀한 무리를 선호하고 사슬 효과에는 강하지만, 크기가 다른 무리에는 약할 수 있습니다. 평균 연결은 그 중간입니다. 와드 연결은 합쳤을 때 무리 안 제곱합이 가장 덜 늘어나는 쌍을 고르므로 K-평균의 SSE 와 같은 기준으로 둥글고 크기가 비슷한 무리를 만드는 쪽에 가깝고, 사이킷런 <code>AgglomerativeClustering</code> 의 기본값이라 코드에서 연결법을 적지 않으면 와드입니다. 모양을 미리 알면 그에 맞춰 고르고, 모르면 평균 연결로 시작해 연결법을 바꿔 가며 같은 군집 수에서 결과가 얼마나 달라지는지 확인합니다. 위 실험실처럼 군집 수를 정한 뒤에야 연결법의 영향이 드러나는 자료도 있습니다.</p>
 </div>
 <p style="font-size:.94rem" id="ret5"></p>
 
 <!-- ═══════════ §6 ═══════════ -->
-<h2><span class="step">6</span>막힘 — 휘어진 무리는 중심까지의 거리로는 갈라낼 수 없다</h2>
+<h2><span class="step">6</span>막힘 — 휘어진 무리는 중심까지의 거리로는 모양대로 갈라낼 수 없고, 외딴 점도 걸러 내지 못한다</h2>
 <p class="where">뼈대 걸음 <b>묶기</b>(밀도로 묶기) 와 <b>개수 고르기</b>(eps 와 min_samples) — 군집 수를 미리 정하지 않고 점이 몰린 곳을 따라갑니다.</p>
 <p style="font-size:.94rem" id="p6a"></p>
-<p style="font-size:.94rem">여기서 막힙니다. K-평균이 나누는 기준은 점과 자기 중심 사이의 직선거리뿐이라 무리의 모양을 보지 못합니다. 휘어진 무리의 한쪽 끝에서 다른 쪽 끝까지는 다른 무리의 가까운 점보다 멀 수 있어, 반복을 아무리 되풀이해도 중심까지의 거리만으로는 두 도로를 갈라내지 못합니다. 그러면 거리 대신 무엇을 볼까요? 점이 빽빽이 몰린 곳이 이어지는 모양을 따라가는 것이 <b>DBSCAN</b>(밀도 기반 군집)입니다. 점마다 반지름 <b>eps</b> 안(자기 자신 포함)에 점이 <b>min_samples</b> 개 이상 있으면 그 점을 <b>핵심점</b>이라 부릅니다. 핵심점이 아니면서 어떤 핵심점의 반지름 안에 든 점은 <b>경계점</b>, 어느 쪽도 아닌 점은 <b>잡음점</b>입니다. 서로 반지름 안에 든 핵심점들이 사슬로 이어진 묶음에 그 경계점들을 더한 것이 한 군집이고, 군집 수는 정해 주지 않습니다.</p>
+<p style="font-size:.94rem">여기서 막힙니다. K-평균이 나누는 기준은 점과 자기 중심 사이의 직선거리뿐이라 무리의 모양을 보지 못하고, 두 무리의 경계는 늘 직선입니다. 휘어진 도로의 끝은 그 직선을 넘어 반대편 무리로 들어가고, 외딴 점도 어느 한쪽 무리에 억지로 들어갑니다(잡음을 따로 가려내는 일이 없습니다). 그러면 거리 대신 무엇을 볼까요? 점이 빽빽이 몰린 곳이 이어지는 모양을 따라가는 것이 <b>DBSCAN</b>(밀도 기반 군집)입니다. 점마다 반지름 <b>eps</b> 안(자기 자신 포함)에 점이 <b>min_samples</b> 개 이상 있으면 그 점을 <b>핵심점</b>이라 부릅니다. 핵심점이 아니면서 어떤 핵심점의 반지름 안에 든 점은 <b>경계점</b>, 어느 쪽도 아닌 점은 <b>잡음점</b>입니다. 서로 반지름 안에 든 핵심점들이 사슬로 이어진 묶음에 그 경계점들을 더한 것이 한 군집이고, 군집 수는 정해 주지 않습니다.</p>
 <p style="font-size:.94rem" id="p6b"></p>
-<div class="read"><b>무엇을 볼지</b> — 1) K-평균(k=2)이 두 도로를 어떻게 나누는지(도로 가의 몇 곳이 도로 나와 같은 무리에 들어가는지) 2) DBSCAN 으로 바꿔 eps 를 0.4·1.0·4.0 으로 옮길 때 군집 수·잡음 수가 어떻게 달라지는지 3) k-거리 곡선과 eps 선이 만나는 곳에서 핵심점 수가 정해지는지 보세요.</div>
+<p style="font-size:.94rem" id="p6c"></p>
+<p style="font-size:.94rem" id="p6d"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) K-평균(k=2)이 두 도로를 어떻게 나누는지(반대 도로의 무리에 들어간 요청이 몇 곳인지, 외딴 4곳이 어디로 가는지) 2) DBSCAN 으로 바꿔 eps 를 0.4·1.0·4.0 으로 옮길 때 군집 수·잡음 수가 어떻게 달라지는지 3) 이웃 거리 곡선에서 eps 선 아래에 놓인 점의 수가 핵심점 수와 같은지, min_samples 를 올리면 쓸 수 있는 eps 구간이 어떻게 변하는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">배달 요청 38곳 — K-평균과 DBSCAN 견주기</div>
   <div class="rowlab">묶는 방법</div>
   <div class="fbrow" id="f6a"></div>
-  <div class="ctrl"><label for="s6e">eps (반지름, km)</label><input type="range" id="s6e" min="0.2" max="4" step="0.05" value="1"><output id="o6e">1.00</output></div>
+  <div class="ctrl"><label for="s6e">eps (반지름, km)</label><input type="range" id="s6e" min="0.2" max="4" step="0.05" value="1.5"><output id="o6e">1.50</output></div>
   <div class="ctrl"><label for="s6m">min_samples (자기 자신 포함)</label><input type="range" id="s6m" min="2" max="8" step="1" value="3"><output id="o6m">3</output></div>
   <div class="ctrl"><label for="s6p">살펴볼 요청 번호</label><input type="range" id="s6p" min="1" max="38" step="1" value="1"><output id="o6p">1</output></div>
   <div class="fbrow"><button class="fb" id="rs6" type="button">처음 상태로</button></div>
@@ -362,6 +368,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div><canvas id="cv6b"></canvas></div>
   <div class="rowlab">eps 를 바꿀 때 (지금 min_samples 에서, 지금 eps 에 가까운 칸은 강조)</div>
   <div class="tbwrap"><table class="gt" id="tb6"></table></div>
+  <div class="rowlab">min_samples 를 바꿀 때 — 군집 2개·잡음 4개가 되는 eps 의 구간과 eps 1.0·1.5 에서의 결과 (지금 min_samples 는 강조)</div>
+  <div class="tbwrap"><table class="gt" id="tb6m"></table></div>
   <div class="readout" id="ro6"></div>
 </div>
 <div class="concl"><p id="cn6"></p></div>
@@ -372,14 +380,14 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <!-- ═══════════ §7 ═══════════ -->
 <h2><span class="step">7</span>Python 답안과 요점</h2>
-<p style="font-size:.94rem">도입의 「직접 돌려 보려면」대로 <code>cluster40.py</code> 를 돌린 코드와 출력입니다. 출력 줄 앞의 번호 1)~6) 이 §1~§6 에 해당하고, 화면 숫자는 기본 상태(슬라이더·단추를 처음 위치에 둔 상태)와 같은 입력에서 이 출력과 같습니다. 출력에는 기본 상태 말고 몇 가지 바꾼 상태(구매액 단위 만 원·원, 나눔 후보 넷, 시작 방식 셋, k=7, 계층적 군집의 군집 수 2·3·4, eps 0.5·2.0 과 min_samples 6)의 값도 함께 적혀 있으며, 화면에서 같은 단추·슬라이더를 같은 값으로 두면 같은 숫자가 나옵니다.</p>
+<p style="font-size:.94rem">도입의 「직접 돌려 보려면」대로 <code>cluster40.py</code> 를 돌린 코드와 출력입니다. 출력 줄 앞의 번호 1)~6) 이 §1~§6 에 해당하고, 화면 숫자는 기본 상태(슬라이더·단추를 처음 위치에 둔 상태)와 같은 입력에서 이 출력과 같습니다. 출력에는 기본 상태 말고 몇 가지 바꾼 상태(구매액 단위 만 원·원, 나눔 후보 넷, 시작 방식 셋, k=7, 계층적 군집의 연결법 넷과 군집 수 2·3·4, eps 0.5·1.0·2.0·4.0 과 min_samples 3~8)의 값도 함께 적혀 있으며, 화면에서 같은 단추·슬라이더를 같은 값으로 두면 같은 숫자가 나옵니다.</p>
 <div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
   <ol>
     <li><b>이름</b>: 화면의 표준화는 코드의 <code>StandardScaler</code>, SSE 는 <code>KMeans</code> 의 <code>inertia_</code>, 반복 횟수는 <code>n_iter_</code>, 점별 실루엣은 <code>silhouette_samples</code> 입니다.</li>
     <li><b>계산 도구</b>: 화면은 거리·평균·실루엣·병합·이웃 세기를 정의대로 직접 더하고 나누고, 코드는 라이브러리 함수를 씁니다. K-평균은 시작 중심을 직접 넘기고(<code>init=</code>) <code>n_init=1</code>, <code>tol=0</code> 으로 배정이 더 안 바뀔 때까지 돌려 같은 반복 횟수와 끝 값이 나옵니다. 무작위 시작 200번 가운데 어느 중심에도 고객이 배정되지 않는 빈 무리가 생긴 시작이 있는데, 사이킷런이 그 중심을 자기 중심에서 가장 먼 고객 위치로 옮기는 규칙을 화면도 같게 따릅니다.</li>
-    <li><b>사이킷런 기본 시작</b>: k-means++ 는 시작 중심을 라이브러리 안의 난수로 고르므로, 화면의 실험은 시작 중심을 직접 정한 경우만 다룹니다. §3 의 「k=4 에서 <span id="skl4"></span>번, k=7 에서 <span id="skl7"></span>번」은 코드 출력의 해당 줄에서 가져온 값입니다.</li>
+    <li><b>사이킷런 기본 시작</b>: k-means++ 는 시작 중심을 라이브러리 안의 난수로 고르므로, 화면의 실험은 시작 중심을 직접 정한 경우만 다룹니다. §3 의 「k=4 에서 <span id="skl4"></span>번, k=7 에서 <span id="skl7"></span>번」, §3 의 n_init=10 실험, §4 의 k=8 이상 SSE 로 계산한 엘보 끝점 비교, §6 의 n_init 별 SSE 는 코드 출력의 해당 줄에서 가져온 값입니다.</li>
     <li><b>표준편차</b>: 표준화는 n 으로 나눈 표준편차를 씁니다(<code>StandardScaler</code> 와 NumPy 의 <code>std</code> 기본값). 표를 다루는 도구(pandas)의 <code>std</code> 는 n−1 로 나누지만, 두 열 모두 같은 배율이 곱해져 군집은 같고 SSE 만 (n−1) ÷ n 배가 됩니다.</li>
-    <li><b>번호</b>: 화면의 고객·요청 번호는 1부터, 코드의 목록 칸 번호는 0부터이고 코드의 출력은 번호에 1 을 더해 적습니다. 계층적 군집의 병합 표기(번호 0~7 은 고객 8명)는 화면·코드 모두 0부터입니다.</li>
+    <li><b>번호</b>: 화면의 고객·요청 번호는 1부터, 코드의 목록 칸 번호는 0부터이고 코드의 출력은 번호에 1 을 더해 적습니다. 계층적 군집의 병합 표기(번호 0~7 은 고객 8명)와 덴드로그램 아래 줄의 번호는 화면·코드 모두 0부터이고, 화면의 덴드로그램 아래 줄 순서는 코드의 <code>dendrogram</code> 이 돌려주는 순서와 같습니다.</li>
   </ol>
 </div>
 <div class="labtitle">코드</div>
@@ -391,13 +399,15 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <dt>P[:, None, :] − Q[None, :, :]</dt><dd>점 P 의 모든 점과 Q 의 모든 점 사이 차이를 한 번에 만드는 NumPy 배열 계산입니다. 제곱해 더하면 모든 쌍의 거리² 표(<code>sq_dist</code>)가 됩니다. <code>np.fill_diagonal(D, np.inf)</code> 는 자기 자신과의 칸을 무한대로 채워 가장 가까운 이웃에서 빠지게 합니다.</dd>
   <dt>P[lab == g] · (a) & (b) · ~</dt><dd>참인 자리만 남기는 선택입니다. <code>lab == g</code> 는 무리 번호가 g 인 자리가 참이고, <code>&amp;</code> 는 둘 다 참, <code>~</code> 는 참과 거짓을 뒤집습니다. <code>np.unique(lab)</code> 는 무리 번호를 겹치지 않게 모읍니다.</dd>
   <dt>np.argsort(…, kind="stable") · [:k] · //</dt><dd><code>argsort</code> 는 값이 작은 순서의 번호표를 돌려주고(<code>stable</code> 은 같은 값의 순서를 그대로 둠), <code>[:k]</code> 는 앞의 k 개입니다. <code>//</code> 는 나눗셈의 몫(내림)이고 <code>%</code> 는 나머지입니다. <code>order // 10</code> 은 번호 0~9 → 0, 10~19 → 1 처럼 10명씩 묶습니다.</dd>
-  <dt>KMeans(n_clusters, init, n_init, tol, max_iter).fit(P)</dt><dd>K-평균 한 번입니다. <code>init</code> 에 중심 표를 넘기면 그 위치에서 시작하고, <code>n_init</code> 은 시작을 바꿔 돌릴 횟수(최저 SSE 결과를 씀), <code>tol=0</code> 은 중심이 조금이라도 움직이면 계속 돌린다는 뜻, <code>max_iter</code> 는 반복 상한입니다. 결과는 <code>.labels_</code>(무리 번호), <code>.inertia_</code>(SSE), <code>.n_iter_</code>(반복 횟수)로 읽습니다.</dd>
+  <dt>KMeans(n_clusters, init, n_init, tol, max_iter, random_state).fit(P)</dt><dd>K-평균 한 번입니다. <code>random_state</code> 는 난수가 쓰이는 시작 중심 고르기를 같은 결과로 되풀이하게 하는 번호이고, <code>KMeans().n_init</code> 처럼 이름만 읽으면 그 도구의 설정값입니다. <code>init</code> 에 중심 표를 넘기면 그 위치에서 시작하고, <code>n_init</code> 은 시작을 바꿔 돌릴 횟수(최저 SSE 결과를 씀), <code>tol=0</code> 은 중심이 조금이라도 움직이면 계속 돌린다는 뜻, <code>max_iter</code> 는 반복 상한입니다. 결과는 <code>.labels_</code>(무리 번호), <code>.inertia_</code>(SSE), <code>.n_iter_</code>(반복 횟수)로 읽습니다.</dd>
   <dt>silhouette_samples(P, 무리번호)</dt><dd>고객마다 실루엣 s 를 돌려주고 <code>.mean()</code> 이 평균 실루엣입니다.</dd>
   <dt>NearestCentroid().fit(…).predict(…)</dt><dd>정답표가 있는 분류의 가장 단순한 방법입니다. 훈련 자료로 정답 무리마다 중심을 만들고, 새 점을 가장 가까운 중심의 무리로 정합니다.</dd>
-  <dt>linkage(P, method="single")</dt><dd>계층적 군집의 병합 기록을 만듭니다. 한 줄이 병합 한 번이고, 앞 두 칸은 합쳐지는 두 무리의 번호, 셋째 칸은 병합 높이(무리 사이 거리), 넷째 칸은 합쳐진 점 수입니다. 새로 생긴 무리의 번호는 고객 수(8)부터 차례로 붙습니다.</dd>
-  <dt>DBSCAN(eps, min_samples).fit(D)</dt><dd>밀도 기반 군집입니다. <code>.labels_</code> 에서 −1 은 잡음점이고, <code>.core_sample_indices_</code> 는 핵심점의 번호입니다.</dd>
+  <dt>linkage(P, method="single")</dt><dd>계층적 군집의 병합 기록을 만듭니다(<code>method</code> 는 <code>"single"</code>·<code>"complete"</code>·<code>"average"</code>·<code>"ward"</code> 가운데 하나). 한 줄이 병합 한 번이고, 앞 두 칸은 합쳐지는 두 무리의 번호, 셋째 칸은 병합 높이(무리 사이 거리), 넷째 칸은 합쳐진 점 수입니다. 새로 생긴 무리의 번호는 고객 수(8)부터 차례로 붙습니다.</dd>
+  <dt>fcluster(L, k, criterion="maxclust") · fcluster(L, t=높이, criterion="distance") · dendrogram(L, no_plot=True) · AgglomerativeClustering(n_clusters)</dt><dd>병합 기록 <code>L</code> 에서 나무를 자릅니다. <code>"maxclust"</code> 는 군집이 k 개가 되게 자르고, <code>"distance"</code> 는 병합 높이가 t 이하인 병합을 모두 적용합니다(화면의 「자르는 높이」와 같은 일). 결과는 무리 번호 목록입니다. <code>dendrogram(…, no_plot=True)</code> 는 그림을 그리지 않고, 나무 아래 줄에 놓이는 점의 순서(<code>["leaves"]</code>)를 돌려줍니다. <code>AgglomerativeClustering(n_clusters=k).fit(P).labels_</code> 는 병합 기록을 만들고 자르는 일을 한 번에 하며 연결법을 적지 않으면 와드입니다.</dd>
+  <dt>all(조건 for … in …) · next(…) · np.bincount · np.hypot · {값!r}</dt><dd><code>all</code> 은 모든 조건이 참일 때만 참, <code>next(식 for … if 조건)</code> 은 조건을 만족하는 첫 값입니다. <code>np.bincount(번호들)</code> 는 번호마다 개수를 세고, <code>np.hypot(a, b)</code> 는 √(a² + b²) 이며, <code>{값!r}</code> 은 글자의 따옴표까지 그대로 적습니다.</dd>
+  <dt>DBSCAN(eps, min_samples).fit(D)</dt><dd>밀도 기반 군집입니다. <code>.labels_</code> 에서 −1 은 잡음점이고, <code>.core_sample_indices_</code> 는 핵심점의 번호입니다. 괄호를 비워 <code>DBSCAN()</code> 으로 만들면 기본값 eps=0.5, min_samples=5 가 쓰입니다.</dd>
   <dt>f"{값:.2f}" · [식 for … in …] · sorted(key=lambda …) · set · max(…, key=…) · dict</dt><dd>값을 소수 둘째 자리까지 쓴 글자로 바꾸고, 목록의 원소마다 식을 계산해 새 목록을 만들고, <code>lambda g: …</code> 는 이름 없는 짧은 함수로 줄 세울 기준이며, <code>set</code> 은 겹치지 않는 값의 모음, <code>{k: …}</code> 는 이름표(k)로 값을 찾는 상자입니다.</dd>
-  <dt>& · >> · ^ · 0x… (난수 발생기)</dt><dd>비트(0 과 1) 연산입니다. <code>lcg_floats</code> 는 같은 시드에서 늘 같은 수열을 내는 난수 발생기이고(JavaScript 의 같은 규칙과 같은 수), 시드가 7000 + 시작 번호입니다.</dd>
+  <dt>& · >> · ^ · 0x… (난수 발생기)</dt><dd>비트(0 과 1) 연산입니다. <code>lcg_floats</code> 는 같은 시작 숫자(시드)에서 늘 같은 수열을 내는 난수 발생기이고(JavaScript 의 같은 규칙과 같은 수), 시작 숫자가 7000 + 시작 번호입니다.</dd>
 </dl>
 <div class="labtitle">출력</div>
 <div class="out"><pre id="pyOut"></pre></div>
@@ -409,10 +419,10 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
   <ol>
     <li><b>군집 분석은 정답표 없이 비슷한 것끼리 묶는 비지도학습이라 정확도가 없고, SSE·실루엣 같은 정답표 없이 계산되는 점수로 말합니다. 거리를 쓰므로 열의 단위가 다르면 먼저 표준화합니다.</b> 표준화하지 않으면 값이 넓게 퍼진 열이 거리를 정합니다. 이 편의 표준화는 n 으로 나눈 표준편차이고, 같은 SSE 라도 무리 수가 다른 나눔끼리는 견줄 수 없습니다.</li>
-    <li><b>K-평균은 할당과 갱신을 되풀이하며 SSE 를 줄이고(줄거나 같고 늘지 않습니다. 빈 무리가 생기는 드문 경우의 중심 옮김은 예외입니다), 가장 낮은 SSE 라는 보장은 없어 시작 중심을 바꿔 여러 번(<code>n_init</code>) 돌려 SSE 가 가장 낮은 결과를 씁니다.</b> k 가 클수록 지역 최적에 걸릴 위험이 큽니다. 위험은 자료마다 다르므로 이 문서의 횟수(<span id="m2a"></span>)는 외우지 않고 방향만 외웁니다. 사이킷런 기본 시작 k-means++ 는 위험을 줄일 뿐 없애지 않습니다.</li>
-    <li><b>군집 수는 엘보 규칙(SSE 곡선이 꺾이는 곳)과 평균 실루엣(−1~1, 클수록 좋음)으로 정하고, 둘이 갈리면 군집 프로필(무리별 평균)이 말이 되는지와 사업 쓰임으로 판단합니다.</b> 엘보는 곡선을 읽는 규칙에 따라 달라지고(이 편은 직선에서 가장 먼 점으로 정했습니다), 실루엣은 범위가 정해져 있어 k 끼리 견줄 수 있습니다. 이 자료에서는 엘보 규칙이 <span id="m3a"></span>, 실루엣이 <span id="m3b"></span> 를 가리켰습니다.</li>
-    <li><b>계층적 군집은 가장 가까운 두 무리를 합치는 병합을 n−1 번 되풀이해 나무(덴드로그램)를 만들고, 나무를 자르는 높이가 군집 수를 정합니다.</b> 연결법(단일·완전·평균)은 무리 사이 거리를 정하는 방식이고 군집이 달라질 수 있습니다. 나무 하나로 어느 군집 수든 얻지만 모든 점 쌍의 거리를 계산해야 하므로 점이 많으면 K-평균보다 느립니다.</li>
-    <li><b>DBSCAN 은 군집 수 대신 eps 와 min_samples 를 정하고, 점을 핵심·경계·잡음으로 가르며 군집 수는 결과로 나옵니다.</b> 중심까지의 거리로 못 가르는 휘어진 무리를 따라가고 외딴 점을 잡음으로 걸러 내지만, eps 가 너무 작으면 거의 모든 점이 잡음이 되고 너무 크면 한 군집으로 뭉치는 극단이 있습니다. 거리를 쓰므로 열의 단위가 다르면 표준화가 먼저입니다.</li>
+    <li><b>K-평균은 할당과 갱신을 되풀이하며 SSE 를 줄이고(줄거나 같고 늘지 않습니다. 빈 무리가 생기는 드문 경우의 중심 옮김은 예외입니다), 가장 낮은 SSE 라는 보장은 없어 시작 중심을 바꿔 여러 번(<code>n_init</code>) 돌려 SSE 가 가장 낮은 결과를 씁니다.</b> 횟수를 늘릴수록 안전하지만 보장은 아니고 시간이 늘며, k 가 클수록 지역 최적에 걸릴 위험이 큽니다(이 자료 k=7 에서 <code>n_init=10</code> 은 <code>random_state</code> 에 따라 최저에 못 닿는 경우가 있었습니다). 위험은 자료마다 다르므로 이 문서의 횟수(<span id="m2a"></span>)는 외우지 않고 방향만 외웁니다. 사이킷런 기본 시작 k-means++ 는 위험을 줄일 뿐 없애지 않습니다.</li>
+    <li><b>군집 수는 엘보 규칙(SSE 곡선이 꺾이는 곳)과 평균 실루엣(−1~1, 클수록 좋음)으로 정하고, 둘이 갈리면 군집 프로필(무리별 평균)이 말이 되는지와 사업 쓰임으로 판단합니다.</b> 엘보는 곡선을 읽는 규칙에 따라 달라지고(눈으로는 줄어든 폭이 갑자기 작아지는 곳, 이 편의 계산 규칙은 직선에서 가장 먼 점이며 끝점을 바꾸면 답이 달라질 수 있습니다), 실루엣은 범위가 정해져 있어 k 끼리 견줄 수 있습니다. 이 자료에서는 엘보 규칙이 <span id="m3a"></span>, 실루엣이 <span id="m3b"></span> 를 가리켰습니다.</li>
+    <li><b>계층적 군집은 가장 가까운 두 무리를 합치는 병합을 n−1 번 되풀이해 나무(덴드로그램)를 만들고, 나무를 자르는 높이가 군집 수를 정합니다.</b> 연결법(단일·완전·평균·와드)은 무리 사이 거리를 정하는 방식이고 군집이 달라질 수 있으며, 와드는 합쳤을 때 무리 안 제곱합이 가장 덜 늘어나는 쌍을 합치고 사이킷런의 기본값입니다. 나무는 <code>linkage</code> 로 만들고 <code>fcluster</code> 로 자릅니다. 나무 하나로 어느 군집 수든 얻지만 모든 점 쌍의 거리를 계산해야 하므로 점이 많으면 K-평균보다 느립니다.</li>
+    <li><b>DBSCAN 은 군집 수 대신 eps 와 min_samples 를 정하고, 점을 핵심·경계·잡음으로 가르며 군집 수는 결과로 나옵니다.</b> 중심까지의 거리로 못 가르는 휘어진 무리를 따라가고 외딴 점을 잡음으로 걸러 내지만, eps 가 너무 작으면 거의 모든 점이 잡음이 되고 너무 크면 한 군집으로 뭉치는 극단이 있습니다. min_samples 를 먼저 정하고(이웃 거리 곡선이 그 값에 따라 달라집니다) 그 곡선과 결과가 바뀌지 않는 eps 구간으로 eps 를 정하며, min_samples 를 올리면 쓸 수 있는 eps 구간이 좁아져 두 값은 함께 정합니다. 사이킷런 기본값(eps=0.5, min_samples=5)이 어느 자료에서나 맞는 것은 아닙니다. 거리를 쓰므로 열의 단위가 다르면 표준화가 먼저입니다.</li>
   </ol>
 </div>
 
@@ -423,19 +433,20 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li>엘보와 실루엣이 갈릴 때 어느 쪽을 따라야 하는지 답안 문장은 어떻게 쓰나요?</li>
     <li>범주형 열(성별·지역)이 섞인 자료는 군집 분석 전에 어떻게 다루나요?</li>
     <li>점이 수백만 개일 때 계층적 군집 대신 쓸 방법은 무엇이고 무엇을 잃나요?</li>
-    <li>DBSCAN 의 eps 를 k-거리 곡선으로 정하는 법을 이 문서의 곡선으로 한 번 더 설명해 주세요.</li>
+    <li>DBSCAN 의 eps 를 이웃 거리 곡선으로 정하는 법을 이 문서의 곡선으로 한 번 더 설명해 주세요.</li>
   </ul>
 </div>
 
 <nav class="labnav bot">
   <a href="./0052-bda39-what-how-to-draw.html">← 이전</a>
   <a class="ghost" href="../index.html">홈</a>
+  <a href="./0054-bda41-association-rules.html">다음 →</a>
 </nav>
 </div>
 
 <script>
-var PY_CODE="# ── 문제의 자료는 전부 이 파일 안에 있습니다 (파일을 따로 내려받지 않습니다) ──\nimport numpy as np\nfrom scipy.cluster.hierarchy import linkage\nfrom sklearn.cluster import DBSCAN, KMeans\nfrom sklearn.metrics import silhouette_samples\nfrom sklearn.neighbors import NearestCentroid\nfrom sklearn.preprocessing import StandardScaler\n\n# 1) 고객 40명: 월 평균 방문 횟수(회), 회당 구매액(천 원), 설문으로 따로 아는 고객 유형\nVISIT = [6.87, 2.61, 6.58, 3.93, 7.95, 2.66, 6.1, 2.05, 3.94, 2.08,\n         7.39, 6.95, 2.52, 7.77, 7.56, 3.4, 3.23, 8.71, 7.05, 7.77,\n         6.92, 7.46, 3.65, 3.49, 7.41, 7.32, 8.18, 7.49, 6.89, 2.91,\n         6.82, 6.52, 7.59, 7.1, 3.11, 1.84, 7.59, 6.97, 2.49, 2.98]\nSPEND = [25.7, 70, 22.6, 43.3, 74, 69.3, 73.1, 65.6, 39.5, 68.5,\n         21.1, 23.1, 60.1, 63.4, 59.4, 35.3, 41.7, 69.2, 57.9, 63.2,\n         20.6, 21.2, 36.5, 46.1, 71.4, 21.8, 60.8, 69.6, 81.4, 68.8,\n         19.3, 68.8, 21.1, 61, 38.4, 67.8, 70.6, 68.4, 63.3, 39.1]\nTYPE = \"라가라나다가다가나가라라가다다나나다다다라라나나다라다다다가라다라다나가다다가나\"\n\n# 2) 배달 요청 38곳: 위치(km)와 도로(가·나·외 = 도로 가·도로 나·도로와 무관한 외딴 요청)\nDX = [5.62, 11.05, 5, 7.58, 8.12, 1.77, 0.5, 11.23, 8.09, 6.85,\n         4.47, 9.7, 8.22, 6.65, 8.07, 3.72, 6.56, 11.44, 1, 7.63,\n         5.37, 10.72, 9.4, 2.47, 10.41, 7.32, 5.9, 8.94, 5, 2.07,\n         6.12, 2.87, 5.65, 9.9, 3.31, 5.17, 1.73, 5.04]\nDY = [8.78, 3.84, 8.73, 7.71, 6.28, 6.13, 0.7, 4.41, 2.18, 2.59,\n         8.77, 9.5, 6.76, 8.38, 7.06, 8.56, 2.62, 4.95, 9.7, 2.4,\n         3.94, 3.45, 2.56, 7.74, 3.19, 8.01, 3.03, 2.24, 0.5, 7.18,\n         8.57, 7.91, 3.36, 2.75, 8.43, 4.35, 6.76, 4.97]\nROAD = \"가나가가가가외나나나가외가가가가나나외나나나나가나가나나외가가가나나가나가나\"\n\n# ── 난수 발생기(mulberry32) — 같은 시드에서 같은 수(0 이상 1 미만)를 냅니다 ──\nM32 = 0xFFFFFFFF\n\n\ndef imul(a, b):                  # 32비트 정수 곱(JavaScript 의 Math.imul 과 같은 결과)\n    return (a * b) & M32\n\n\ndef mix32(a, b):                 # 시드 둘을 섞어 시작 상태 하나로 만듭니다\n    h = (imul(a & M32, 0x9E3779B1) ^ imul((b + 1) & M32, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef lcg_floats(count, seed):\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), 1 | a)\n        t = ((t + imul(t ^ (t >> 7), 61 | t)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return np.array(out)\n\n\n# ── 도구 함수 ──\ndef sq_dist(P, Q):                         # 점 P[i] 와 Q[j] 사이 거리의 제곱 표\n    return ((P[:, None, :] - Q[None, :, :]) ** 2).sum(axis=2)\n\n\ndef nearest(P):                            # 각 점의 가장 가까운 이웃의 번호(동률이면 앞 번호)\n    D = sq_dist(P, P)\n    np.fill_diagonal(D, np.inf)\n    return D.argmin(axis=1)\n\n\ndef sse_of(P, lab):                        # 군집 내 제곱합: 점과 자기 무리 평균 사이 거리² 의 합\n    return sum(((P[lab == g] - P[lab == g].mean(axis=0)) ** 2).sum() for g in np.unique(lab))\n\n\ndef purity(lab):                           # 유형 일치: 각 무리에서 가장 많은 유형의 인원을 모두 더한 값\n    return sum(max(np.sum((lab == g) & (T == t)) for t in \"가나다라\") for g in np.unique(lab))\n\n\ndef far_init(P, k, s):                     # 점 s 에서 출발해, 이미 고른 중심에서 가장 먼 점을 차례로 중심으로\n    idx = [s]\n    while len(idx) < k:\n        idx.append(int(sq_dist(P, P[idx]).min(axis=1).argmax()))\n    return P[idx]\n\n\ndef run(P, k, init):                       # 시작 중심을 정해 준 K-평균 한 번(끝까지)\n    return KMeans(n_clusters=k, init=np.array(init), n_init=1, tol=0, max_iter=100).fit(P)\n\n\ndef rand_init(P, k, r):                    # 난수로 줄 세운 자료 앞의 k 개를 시작 중심으로\n    return P[np.argsort(lcg_floats(len(P), 7000 + r), kind=\"stable\")[:k]]\n\n\ndef best_far(P, k):                        # 시작 점을 하나씩 바꿔(40가지) 돌려 SSE 가 가장 낮은 결과\n    best = None\n    for s in range(len(P)):\n        f = run(P, k, far_init(P, k, s))\n        if best is None or f.inertia_ < best.inertia_ - 1e-9:\n            best = f\n    return best\n\n\n# ── 1) 눈금 맞추기: 표준화 z = (값 − 평균) ÷ 표준편차(n 으로 나눔) ──\nX = np.column_stack([VISIT, SPEND])\nZ = StandardScaler().fit_transform(X)\nT = np.array(list(TYPE))\nmu, sd = X.mean(axis=0), X.std(axis=0)\nprint(f\"1) 평균 방문 {mu[0]:.2f}회(표준편차 {sd[0]:.2f}), 평균 구매액 {mu[1]:.2f}천 원(표준편차 {sd[1]:.2f})\")\nnn_z = nearest(Z)\nfor name, f in [(\"천 원\", 1), (\"만 원\", 0.1), (\"원\", 1000)]:\n    P = np.column_stack([VISIT, np.array(SPEND) * f])\n    D1, D2 = sq_dist(P[:, :1], P[:, :1]), sq_dist(P[:, 1:], P[:, 1:])\n    share = D2.sum() / (D1.sum() + D2.sum())\n    nn_r = nearest(P)\n    print(f\"1) 구매액 {name} 단위: 거리² 중 구매액 몫 {share * 100:.1f}%, 가장 가까운 이웃이 표준화 뒤와 다른 고객 {int((nn_r != nn_z).sum())}명, 고객 1번의 이웃 {nn_r[0] + 1}번\")\nD1, D2 = sq_dist(Z[:, :1], Z[:, :1]), sq_dist(Z[:, 1:], Z[:, 1:])\nprint(f\"1) 표준화 뒤: 거리² 중 구매액 몫 {D2.sum() / (D1.sum() + D2.sum()) * 100:.1f}%, 고객 1번의 이웃 {nn_z[0] + 1}번\")\nmoved = sum(int((nearest(StandardScaler().fit_transform(np.column_stack([VISIT, np.array(SPEND) * f]))) != nn_z).sum()) for f in (1, 0.1, 1000))\nprint(f\"1) 구매액 단위를 천 원·만 원·원으로 바꾸고 표준화한 뒤 가장 가까운 이웃이 달라지는 고객: {moved}명\")\n\n# ── 2) 정답표가 있으면 분류, 없으면 군집 ──\nte = np.arange(len(X)) % 5 == 4                    # 검증 8명(5·10·…·40번), 나머지 32명이 훈련\nsc = StandardScaler().fit(X[~te])                  # 눈금은 훈련 32명만으로 맞춥니다\nclf = NearestCentroid().fit(sc.transform(X[~te]), T[~te])\nhit = int((clf.predict(sc.transform(X[te])) == T[te]).sum())\nprint(f\"2) 분류(정답표 사용): 훈련 32명으로 눈금과 유형별 중심을 만들고 검증 8명 중 {hit}명을 맞힘 (정확도 {hit / 8:.3f})\")\norder = np.arange(len(X))\ncands = [(\"번호 순 10명씩\", order // 10),\n         (\"방문 횟수 순 10명씩\", np.argsort(np.argsort(VISIT, kind=\"stable\"), kind=\"stable\") // 10),\n         (\"구매액 순 10명씩\", np.argsort(np.argsort(SPEND, kind=\"stable\"), kind=\"stable\") // 10),\n         (\"고객 유형\", np.array([\"가나다라\".index(t) for t in TYPE]))]\nfor name, lab in cands:\n    print(f\"2) 군집(정답표 없음) 나눔 후보 {name}: SSE {sse_of(Z, lab):.2f}, 유형 일치 {purity(lab)}/40\")\n\n# ── 3) K-평균 ──\nways = (4 ** 40 - 4 * 3 ** 40 + 6 * 2 ** 40 - 4) // 24\nprint(f\"3) 40명을 4무리로 나누는 방법의 수: {ways:,}\")\nfar = run(Z, 4, far_init(Z, 4, 0))\nprint(f\"3) k=4 퍼진 시작(고객 1번에서 출발): SSE {far.inertia_:.2f}, 반복 {far.n_iter_}회, 유형 일치 {purity(far.labels_)}/40\")\ncrowd = run(Z, 4, Z[[4, 6, 13, 14]])\nprint(f\"3) k=4 한 유형에 몰린 시작(다 유형 5·7·14·15번): SSE {crowd.inertia_:.2f}, 반복 {crowd.n_iter_}회, 유형 일치 {purity(crowd.labels_)}/40\")\nrnd = run(Z, 4, rand_init(Z, 4, 13))\nprint(f\"3) k=4 무작위 시작 13번: SSE {rnd.inertia_:.2f}, 반복 {rnd.n_iter_}회, 유형 일치 {purity(rnd.labels_)}/40\")\nBEST = {k: best_far(Z, k).inertia_ for k in range(1, 8)}\nfor k in (4, 7):\n    best = BEST[k]\n    ends = np.array([run(Z, k, rand_init(Z, k, r)).inertia_ for r in range(200)])\n    hits = ends <= best + 1e-6\n    print(f\"3) k={k} 무작위 시작 200번: 40가지 시작의 최저 SSE {best:.2f}, 거기 닿은 시작 {int(hits.sum())}번, 못 닿은 시작 {int((~hits).sum())}번, 끝 값 {len(set(np.round(ends, 2)))}가지\")\n    cells = []\n    for g in (1, 3, 5, 10, 20):\n        m = ends[: 200 // g * g].reshape(-1, g).min(axis=1)\n        cells.append(f\"{g}번씩 {int((m <= best + 1e-6).sum())}/{200 // g}\")\n    print(f\"3) k={k} n번 돌려 최저를 쓸 때 최저에 닿은 묶음: \" + \", \".join(cells))\nfor k in (4, 7):\n    ok = sum(KMeans(n_clusters=k, n_init=1, random_state=r).fit(Z).inertia_ <= BEST[k] + 1e-6 for r in range(200))\n    print(f\"3) 사이킷런 기본 시작(k-means++, n_init=1) random_state 0~199: k={k} 에서 최저에 닿은 횟수 {ok}번\")\nbase = KMeans(n_clusters=4, n_init=10, random_state=0).fit(Z)\nprint(f\"3) KMeans(n_clusters=4, n_init=10, random_state=0): inertia_ {base.inertia_:.2f}\")\n\n# ── 4) 몇 개로 나눌까: 엘보와 실루엣 ──\nfits = {k: best_far(Z, k) for k in range(1, 8)}\nsses = np.array([fits[k].inertia_ for k in range(1, 8)])\nnx = np.arange(7) / 6\nny = (sses - sses.min()) / (sses.max() - sses.min())\ndx, dy = nx[-1] - nx[0], ny[-1] - ny[0]\ndist = np.abs(dy * nx - dx * ny + nx[-1] * ny[0] - ny[-1] * nx[0]) / np.hypot(dx, dy)\nsils = {k: silhouette_samples(Z, fits[k].labels_).mean() for k in range(2, 8)}\nfor k in range(1, 8):\n    s = f\"{sils[k]:.3f}\" if k > 1 else \"-\"\n    print(f\"4) k={k}: SSE {sses[k - 1]:.2f}, 직선에서의 거리 {dist[k - 1]:.3f}, 평균 실루엣 {s}\")\nprint(f\"4) 엘보 규칙(직선에서 가장 먼 점)이 고르는 k = {int(dist.argmax()) + 1}, 평균 실루엣이 가장 큰 k = {max(sils, key=sils.get)}\")\nfor k in (4, 3):\n    lab = fits[k].labels_\n    sil = silhouette_samples(Z, lab)\n    rows = sorted(range(k), key=lambda g: (Z[lab == g, 0].mean(), Z[lab == g, 1].mean()))\n    for g in rows:\n        m = lab == g\n        print(f\"4) k={k} 군집 {m.sum()}명: 평균 방문 {np.array(VISIT)[m].mean():.2f}회, 평균 구매액 {np.array(SPEND)[m].mean():.2f}천 원, 평균 실루엣 {sil[m].mean():.3f}\")\n\n# ── 5) 계층적 군집: 고객 8명 ──\nSUB = [0, 4, 8, 12, 16, 22, 31, 36]\nS = Z[SUB]\nfor name, method in [(\"단일 연결\", \"single\"), (\"완전 연결\", \"complete\"), (\"평균 연결\", \"average\")]:\n    L = linkage(S, method=method)\n    steps = \", \".join(f\"{int(a)}+{int(b)}@{h:.2f}\" for a, b, h, _ in L)\n    print(f\"5) {name} 병합(번호 0~7 은 8명, 8 부터는 새 무리): {steps}\")\n    sizes = []\n    for k in (2, 3, 4):\n        h = L[len(S) - k - 1, 2]\n        mem = {i: [i] for i in range(len(S))}\n        for r, (a, b, hh, _) in enumerate(L):\n            if hh <= h + 1e-12:\n                mem[len(S) + r] = mem.pop(int(a)) + mem.pop(int(b))\n        sizes.append(f\"{k}개로 자르면 \" + \"·\".join(str(len(v)) for v in sorted(mem.values(), key=len, reverse=True)))\n    print(f\"5) {name}: \" + \", \".join(sizes))\n\n# ── 6) 밀도로 묶기: 배달 요청 38곳 ──\nD = np.column_stack([DX, DY])\nkm2 = best_far(D, 2)\nR = np.array(list(ROAD))\n\n\ndef split(road):                           # 한 도로의 17곳이 두 군집에 나뉜 수(큰 쪽, 작은 쪽)\n    n = [int(((R == road) & (km2.labels_ == g)).sum()) for g in (0, 1)]\n    return f\"{max(n)}곳·{min(n)}곳\"\n\n\nprint(f\"6) K-평균 k=2(시작 40가지 중 최저): SSE {km2.inertia_:.2f}, 도로 가 17곳은 {split('가')}으로, 도로 나 17곳은 {split('나')}으로 나뉨\")\n\n\ndef dbs(eps, ms):\n    db = DBSCAN(eps=eps, min_samples=ms).fit(D)\n    core = np.zeros(len(D), bool)\n    core[db.core_sample_indices_] = True\n    return db.labels_, core, db.labels_ == -1\n\n\nfor eps, ms in [(1.0, 3), (0.5, 3), (2.0, 3), (1.0, 6)]:\n    lab, core, noise = dbs(eps, ms)\n    print(f\"6) DBSCAN eps={eps}, min_samples={ms}: 군집 {len(set(lab) - {-1})}개, 핵심점 {int(core.sum())}·경계점 {int((~core & ~noise).sum())}·잡음 {int(noise.sum())}\")\nlab, core, noise = dbs(1.0, 3)\nprint(f\"6) eps=1.0, min_samples=3: 도로 가 17곳 군집 {sorted(int(v) for v in set(lab[R == '가']))}, 도로 나 17곳 군집 {sorted(int(v) for v in set(lab[R == '나']))}, 외딴 4곳 군집 {sorted(int(v) for v in set(lab[R == '외']))}\")\nkd = np.sort(np.sqrt(sq_dist(D, D)), axis=1)[:, 2]\nprint(f\"6) 3번째로 가까운 점(자기 자신 포함)까지의 거리: 가장 작은 값 {kd.min():.2f}, 가장 큰 값 {kd.max():.2f}, eps=1.0 이하인 점 {int((kd <= 1.0).sum())}개\")\nsame = []\nfor e in range(4, 81):\n    lab, core, noise = dbs(e / 20, 3)\n    if (len(set(lab) - {-1}), int(noise.sum())) == (2, 4):\n        same.append(e / 20)\nprint(f\"6) min_samples=3 에서 군집 2개·잡음 4개가 유지되는 eps 구간: {min(same):.2f} ~ {max(same):.2f}\")";
-var PY_OUT="1) 평균 방문 5.55회(표준편차 2.22), 평균 구매액 51.55천 원(표준편차 19.64)\n1) 구매액 천 원 단위: 거리² 중 구매액 몫 98.7%, 가장 가까운 이웃이 표준화 뒤와 다른 고객 17명, 고객 1번의 이웃 12번\n1) 구매액 만 원 단위: 거리² 중 구매액 몫 44.0%, 가장 가까운 이웃이 표준화 뒤와 다른 고객 4명, 고객 1번의 이웃 12번\n1) 구매액 원 단위: 거리² 중 구매액 몫 100.0%, 가장 가까운 이웃이 표준화 뒤와 다른 고객 30명, 고객 1번의 이웃 12번\n1) 표준화 뒤: 거리² 중 구매액 몫 50.0%, 고객 1번의 이웃 12번\n1) 구매액 단위를 천 원·만 원·원으로 바꾸고 표준화한 뒤 가장 가까운 이웃이 달라지는 고객: 0명\n2) 분류(정답표 사용): 훈련 32명으로 눈금과 유형별 중심을 만들고 검증 8명 중 8명을 맞힘 (정확도 1.000)\n2) 군집(정답표 없음) 나눔 후보 번호 순 10명씩: SSE 75.25, 유형 일치 17/40\n2) 군집(정답표 없음) 나눔 후보 방문 횟수 순 10명씩: SSE 38.63, 유형 일치 27/40\n2) 군집(정답표 없음) 나눔 후보 구매액 순 10명씩: SSE 33.97, 유형 일치 29/40\n2) 군집(정답표 없음) 나눔 후보 고객 유형: SSE 3.83, 유형 일치 40/40\n3) 40명을 4무리로 나누는 방법의 수: 50,369,882,873,307,917,364,901\n3) k=4 퍼진 시작(고객 1번에서 출발): SSE 3.83, 반복 2회, 유형 일치 40/40\n3) k=4 한 유형에 몰린 시작(다 유형 5·7·14·15번): SSE 10.99, 반복 4회, 유형 일치 32/40\n3) k=4 무작위 시작 13번: SSE 3.83, 반복 5회, 유형 일치 40/40\n3) k=4 무작위 시작 200번: 40가지 시작의 최저 SSE 3.83, 거기 닿은 시작 94번, 못 닿은 시작 106번, 끝 값 18가지\n3) k=4 n번 돌려 최저를 쓸 때 최저에 닿은 묶음: 1번씩 94/200, 3번씩 56/66, 5번씩 38/40, 10번씩 20/20, 20번씩 10/10\n3) k=7 무작위 시작 200번: 40가지 시작의 최저 SSE 1.71, 거기 닿은 시작 3번, 못 닿은 시작 197번, 끝 값 106가지\n3) k=7 n번 돌려 최저를 쓸 때 최저에 닿은 묶음: 1번씩 3/200, 3번씩 3/66, 5번씩 3/40, 10번씩 2/20, 20번씩 2/10\n3) 사이킷런 기본 시작(k-means++, n_init=1) random_state 0~199: k=4 에서 최저에 닿은 횟수 192번\n3) 사이킷런 기본 시작(k-means++, n_init=1) random_state 0~199: k=7 에서 최저에 닿은 횟수 21번\n3) KMeans(n_clusters=4, n_init=10, random_state=0): inertia_ 3.83\n4) k=1: SSE 80.00, 직선에서의 거리 0.000, 평균 실루엣 -\n4) k=2: SSE 42.63, 직선에서의 거리 0.220, 평균 실루엣 0.488\n4) k=3: SSE 12.15, 직선에서의 거리 0.377, 평균 실루엣 0.698\n4) k=4: SSE 3.83, 직선에서의 거리 0.334, 평균 실루엣 0.781\n4) k=5: SSE 2.56, 직선에서의 거리 0.228, 평균 실루엣 0.651\n4) k=6: SSE 1.98, 직선에서의 거리 0.115, 평균 실루엣 0.660\n4) k=7: SSE 1.71, 직선에서의 거리 0.000, 평균 실루엣 0.659\n4) 엘보 규칙(직선에서 가장 먼 점)이 고르는 k = 3, 평균 실루엣이 가장 큰 k = 4\n4) k=4 군집 8명: 평균 방문 2.39회, 평균 구매액 66.67천 원, 평균 실루엣 0.779\n4) k=4 군집 8명: 평균 방문 3.47회, 평균 구매액 39.99천 원, 평균 실루엣 0.775\n4) k=4 군집 9명: 평균 방문 7.10회, 평균 구매액 21.83천 원, 평균 실루엣 0.876\n4) k=4 군집 15명: 평균 방문 7.40회, 평균 구매액 67.48천 원, 평균 실루엣 0.728\n4) k=3 군집 16명: 평균 방문 2.93회, 평균 구매액 53.33천 원, 평균 실루엣 0.549\n4) k=3 군집 9명: 평균 방문 7.10회, 평균 구매액 21.83천 원, 평균 실루엣 0.901\n4) k=3 군집 15명: 평균 방문 7.40회, 평균 구매액 67.48천 원, 평균 실루엣 0.736\n5) 단일 연결 병합(번호 0~7 은 8명, 8 부터는 새 무리): 2+5@0.20, 1+7@0.24, 4+8@0.33, 6+9@0.49, 3+10@0.99, 0+12@1.50, 11+13@1.86\n5) 단일 연결: 2개로 자르면 5·3, 3개로 자르면 4·3·1, 4개로 자르면 3·3·1·1\n5) 완전 연결 병합(번호 0~7 은 8명, 8 부터는 새 무리): 2+5@0.20, 1+7@0.24, 4+8@0.34, 6+9@0.70, 3+10@1.31, 0+11@2.51, 12+13@2.72\n5) 완전 연결: 2개로 자르면 4·4, 3개로 자르면 4·3·1, 4개로 자르면 3·3·1·1\n5) 평균 연결 병합(번호 0~7 은 8명, 8 부터는 새 무리): 2+5@0.20, 1+7@0.24, 4+8@0.33, 6+9@0.59, 3+10@1.17, 0+12@1.88, 11+13@2.33\n5) 평균 연결: 2개로 자르면 5·3, 3개로 자르면 4·3·1, 4개로 자르면 3·3·1·1\n6) K-평균 k=2(시작 40가지 중 최저): SSE 321.99, 도로 가 17곳은 14곳·3곳으로, 도로 나 17곳은 17곳·0곳으로 나뉨\n6) DBSCAN eps=1.0, min_samples=3: 군집 2개, 핵심점 31·경계점 3·잡음 4\n6) DBSCAN eps=0.5, min_samples=3: 군집 1개, 핵심점 1·경계점 2·잡음 35\n6) DBSCAN eps=2.0, min_samples=3: 군집 2개, 핵심점 34·경계점 0·잡음 4\n6) DBSCAN eps=1.0, min_samples=6: 군집 0개, 핵심점 0·경계점 0·잡음 38\n6) eps=1.0, min_samples=3: 도로 가 17곳 군집 [0], 도로 나 17곳 군집 [1], 외딴 4곳 군집 [-1]\n6) 3번째로 가까운 점(자기 자신 포함)까지의 거리: 가장 작은 값 0.49, 가장 큰 값 5.58, eps=1.0 이하인 점 31개\n6) min_samples=3 에서 군집 2개·잡음 4개가 유지되는 eps 구간: 0.90 ~ 2.40";
+var PY_CODE="# ── 문제의 자료는 전부 이 파일 안에 있습니다 (파일을 따로 내려받지 않습니다) ──\nimport numpy as np\nfrom scipy.cluster.hierarchy import dendrogram, fcluster, linkage\nfrom sklearn.cluster import AgglomerativeClustering, DBSCAN, KMeans\nfrom sklearn.metrics import silhouette_samples\nfrom sklearn.neighbors import NearestCentroid\nfrom sklearn.preprocessing import StandardScaler\n\n# 1) 고객 40명: 월 평균 방문 횟수(회), 회당 구매액(천 원), 설문으로 따로 아는 고객 유형\nVISIT = [6.87, 2.61, 6.58, 3.93, 7.95, 2.66, 6.1, 2.05, 3.94, 2.08,\n         7.39, 6.95, 2.52, 7.77, 7.56, 3.4, 3.23, 8.71, 7.05, 7.77,\n         6.92, 7.46, 3.65, 3.49, 7.41, 7.32, 8.18, 7.49, 6.89, 2.91,\n         6.82, 6.52, 7.59, 7.1, 3.11, 1.84, 7.59, 6.97, 2.49, 2.98]\nSPEND = [25.7, 70, 22.6, 43.3, 74, 69.3, 73.1, 65.6, 39.5, 68.5,\n         21.1, 23.1, 60.1, 63.4, 59.4, 35.3, 41.7, 69.2, 57.9, 63.2,\n         20.6, 21.2, 36.5, 46.1, 71.4, 21.8, 60.8, 69.6, 81.4, 68.8,\n         19.3, 68.8, 21.1, 61, 38.4, 67.8, 70.6, 68.4, 63.3, 39.1]\nTYPE = \"라가라나다가다가나가라라가다다나나다다다라라나나다라다다다가라다라다나가다다가나\"\n\n# 2) 배달 요청 38곳: 위치(km)와 도로(가·나·외 = 도로 가·도로 나·도로와 무관한 외딴 요청)\nDX = [5.62, 11.05, 5, 7.58, 8.12, 1.77, 0.5, 11.23, 8.09, 6.85,\n         4.47, 9.7, 8.22, 6.65, 8.07, 3.72, 6.56, 11.44, 1, 7.63,\n         5.37, 10.72, 9.4, 2.47, 10.41, 7.32, 5.9, 8.94, 5, 2.07,\n         6.12, 2.87, 5.65, 9.9, 3.31, 5.17, 1.73, 5.04]\nDY = [8.78, 3.84, 8.73, 7.71, 6.28, 6.13, 0.7, 4.41, 2.18, 2.59,\n         8.77, 9.5, 6.76, 8.38, 7.06, 8.56, 2.62, 4.95, 9.7, 2.4,\n         3.94, 3.45, 2.56, 7.74, 3.19, 8.01, 3.03, 2.24, 0.5, 7.18,\n         8.57, 7.91, 3.36, 2.75, 8.43, 4.35, 6.76, 4.97]\nROAD = \"가나가가가가외나나나가외가가가가나나외나나나나가나가나나외가가가나나가나가나\"\n\n# ── 난수 발생기(mulberry32) — 같은 시드에서 같은 수(0 이상 1 미만)를 냅니다 ──\nM32 = 0xFFFFFFFF\n\n\ndef imul(a, b):                  # 32비트 정수 곱(JavaScript 의 Math.imul 과 같은 결과)\n    return (a * b) & M32\n\n\ndef mix32(a, b):                 # 시드 둘을 섞어 시작 상태 하나로 만듭니다\n    h = (imul(a & M32, 0x9E3779B1) ^ imul((b + 1) & M32, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef lcg_floats(count, seed):\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), 1 | a)\n        t = ((t + imul(t ^ (t >> 7), 61 | t)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return np.array(out)\n\n\n# ── 도구 함수 ──\ndef sq_dist(P, Q):                         # 점 P[i] 와 Q[j] 사이 거리의 제곱 표\n    return ((P[:, None, :] - Q[None, :, :]) ** 2).sum(axis=2)\n\n\ndef nearest(P):                            # 각 점의 가장 가까운 이웃의 번호(동률이면 앞 번호)\n    D = sq_dist(P, P)\n    np.fill_diagonal(D, np.inf)\n    return D.argmin(axis=1)\n\n\ndef sse_of(P, lab):                        # 군집 내 제곱합: 점과 자기 무리 평균 사이 거리² 의 합\n    return sum(((P[lab == g] - P[lab == g].mean(axis=0)) ** 2).sum() for g in np.unique(lab))\n\n\ndef purity(lab):                           # 유형 일치: 각 무리에서 가장 많은 유형의 인원을 모두 더한 값\n    return sum(max(np.sum((lab == g) & (T == t)) for t in \"가나다라\") for g in np.unique(lab))\n\n\ndef far_init(P, k, s):                     # 점 s 에서 출발해, 이미 고른 중심에서 가장 먼 점을 차례로 중심으로\n    idx = [s]\n    while len(idx) < k:\n        idx.append(int(sq_dist(P, P[idx]).min(axis=1).argmax()))\n    return P[idx]\n\n\ndef run(P, k, init):                       # 시작 중심을 정해 준 K-평균 한 번(끝까지)\n    return KMeans(n_clusters=k, init=np.array(init), n_init=1, tol=0, max_iter=100).fit(P)\n\n\ndef rand_init(P, k, r):                    # 난수로 줄 세운 자료 앞의 k 개를 시작 중심으로\n    return P[np.argsort(lcg_floats(len(P), 7000 + r), kind=\"stable\")[:k]]\n\n\nRUNS = 200                                 # 무작위 시작 횟수(시작 번호 0~199)\n\n\ndef best_start(P, k):                      # 퍼진 시작(점마다 하나씩)과 무작위 시작 200번을 모두 돌려 SSE 가 가장 낮은 결과\n    starts = [far_init(P, k, s) for s in range(len(P))] + [rand_init(P, k, r) for r in range(RUNS)]\n    best = None\n    for init in starts:\n        f = run(P, k, init)\n        if best is None or f.inertia_ < best.inertia_ - 1e-9:\n            best = f\n    return best\n\n\ndef canon(lab):                            # 무리 번호의 이름표를 지우고 나눔만 남깁니다(처음 나온 순서로 0, 1, 2 …)\n    ids = []\n    for v in lab:\n        if v not in ids:\n            ids.append(v)\n    return tuple(ids.index(v) for v in lab)\n\n\n# ── 1) 눈금 맞추기: 표준화 z = (값 − 평균) ÷ 표준편차(n 으로 나눔) ──\nX = np.column_stack([VISIT, SPEND])\nZ = StandardScaler().fit_transform(X)\nT = np.array(list(TYPE))\nmu, sd = X.mean(axis=0), X.std(axis=0)\nprint(f\"1) 평균 방문 {mu[0]:.2f}회(표준편차 {sd[0]:.2f}), 평균 구매액 {mu[1]:.2f}천 원(표준편차 {sd[1]:.2f})\")\nnn_z = nearest(Z)\nfor name, f in [(\"천 원\", 1), (\"만 원\", 0.1), (\"원\", 1000)]:\n    P = np.column_stack([VISIT, np.array(SPEND) * f])\n    D1, D2 = sq_dist(P[:, :1], P[:, :1]), sq_dist(P[:, 1:], P[:, 1:])\n    share = D2.sum() / (D1.sum() + D2.sum())\n    nn_r = nearest(P)\n    print(f\"1) 구매액 {name} 단위: 거리² 중 구매액 몫 {share * 100:.1f}%, 가장 가까운 이웃이 표준화 뒤와 다른 고객 {int((nn_r != nn_z).sum())}명, 고객 1번의 이웃 {nn_r[0] + 1}번\")\nD1, D2 = sq_dist(Z[:, :1], Z[:, :1]), sq_dist(Z[:, 1:], Z[:, 1:])\nprint(f\"1) 표준화 뒤: 거리² 중 구매액 몫 {D2.sum() / (D1.sum() + D2.sum()) * 100:.1f}%, 고객 1번의 이웃 {nn_z[0] + 1}번\")\nmoved = sum(int((nearest(StandardScaler().fit_transform(np.column_stack([VISIT, np.array(SPEND) * f]))) != nn_z).sum()) for f in (1, 0.1, 1000))\nprint(f\"1) 구매액 단위를 천 원·만 원·원으로 바꾸고 표준화한 뒤 가장 가까운 이웃이 달라지는 고객: {moved}명\")\n\n# ── 2) 정답표가 있으면 분류, 없으면 군집 ──\nte = np.arange(len(X)) % 5 == 4                    # 검증 8명(5·10·…·40번), 나머지 32명이 훈련\nsc = StandardScaler().fit(X[~te])                  # 눈금은 훈련 32명만으로 맞춥니다\nclf = NearestCentroid().fit(sc.transform(X[~te]), T[~te])\nhit = int((clf.predict(sc.transform(X[te])) == T[te]).sum())\nprint(f\"2) 분류(정답표 사용): 훈련 32명으로 눈금과 유형별 중심을 만들고 검증 8명 중 {hit}명을 맞힘 (정확도 {hit / 8:.3f})\")\norder = np.arange(len(X))\ncands = [(\"번호 순 10명씩\", order // 10),\n         (\"방문 횟수 순 10명씩\", np.argsort(np.argsort(VISIT, kind=\"stable\"), kind=\"stable\") // 10),\n         (\"구매액 순 10명씩\", np.argsort(np.argsort(SPEND, kind=\"stable\"), kind=\"stable\") // 10),\n         (\"고객 유형\", np.array([\"가나다라\".index(t) for t in TYPE]))]\nfor name, lab in cands:\n    print(f\"2) 군집(정답표 없음) 나눔 후보 {name}: SSE {sse_of(Z, lab):.2f}, 유형 일치 {purity(lab)}/40\")\n\n# ── 3) K-평균 ──\nways = (4 ** 40 - 4 * 3 ** 40 + 6 * 2 ** 40 - 4) // 24\nprint(f\"3) 40명을 4무리로 나누는 방법의 수: {ways:,}\")\nfar = run(Z, 4, far_init(Z, 4, 0))\nprint(f\"3) k=4 퍼진 시작(고객 1번에서 출발): SSE {far.inertia_:.2f}, 반복 {far.n_iter_}회, 유형 일치 {purity(far.labels_)}/40\")\ncrowd = run(Z, 4, Z[[4, 6, 13, 14]])\nprint(f\"3) k=4 한 유형에 몰린 시작(설문 유형 다인 5·7·14·15번): SSE {crowd.inertia_:.2f}, 반복 {crowd.n_iter_}회, 유형 일치 {purity(crowd.labels_)}/40\")\nrnd = run(Z, 4, rand_init(Z, 4, 13))\nprint(f\"3) k=4 무작위 시작 13번: SSE {rnd.inertia_:.2f}, 반복 {rnd.n_iter_}회, 유형 일치 {purity(rnd.labels_)}/40\")\nfor r in (0, 14, 82):\n    f = run(Z, 4, rand_init(Z, 4, r))\n    print(f\"3) k=4 무작위 시작 {r}번: SSE {f.inertia_:.2f}, 반복 {f.n_iter_}회\")\nFITS = {k: best_start(Z, k) for k in range(1, 8)}\nBEST = {k: FITS[k].inertia_ for k in FITS}\nfor k in (4, 7):\n    best = BEST[k]\n    ends = np.array([run(Z, k, rand_init(Z, k, r)).inertia_ for r in range(RUNS)])\n    hits = ends <= best + 1e-6\n    print(f\"3) k={k} 무작위 시작 200번: 시작 240가지의 최저 SSE {best:.2f}, 거기 닿은 시작 {int(hits.sum())}번, 못 닿은 시작 {int((~hits).sum())}번, 끝 값 {len(set(np.round(ends, 2)))}가지\")\n    cells = []\n    for t in (1, 3, 5, 10, 20):\n        m = ends[: RUNS // t * t].reshape(-1, t).min(axis=1)\n        cells.append(f\"{t}번씩 {int((m <= best + 1e-6).sum())}/{RUNS // t}\")\n    print(f\"3) k={k} 시작을 t번씩 돌려 최저를 쓸 때 최저에 닿은 묶음: \" + \", \".join(cells))\nfor k in (4, 7):\n    ok = sum(KMeans(n_clusters=k, n_init=1, random_state=r).fit(Z).inertia_ <= BEST[k] + 1e-6 for r in range(200))\n    print(f\"3) 사이킷런 기본 시작(k-means++, n_init=1) random_state 0~199: k={k} 에서 최저에 닿은 횟수 {ok}번\")\nsame = all(KMeans(n_clusters=7, random_state=r).fit(Z).inertia_ == KMeans(n_clusters=7, n_init=1, random_state=r).fit(Z).inertia_ for r in range(50))\nprint(f\"3) KMeans 의 n_init 기본값은 {KMeans().n_init!r} 이고 k-means++ 에서는 시작 1번입니다(random_state 0~49 에서 n_init=1 과 같은 결과: {'예' if same else '아니요'})\")\nten = [KMeans(n_clusters=k, n_init=10, random_state=0).fit(Z).inertia_ for k in range(1, 8)]\nprint(f\"3) KMeans(n_clusters=k, n_init=10, random_state=0) 의 inertia_ 가 시작 240가지의 최저와 같은 k: {[k for k in range(1, 8) if ten[k - 1] <= BEST[k] + 1e-6]}\")\ncnt = {k: sum(KMeans(n_clusters=k, n_init=10, random_state=s).fit(Z).inertia_ <= BEST[k] + 1e-6 for s in range(30)) for k in (4, 5, 6, 7)}\nprint(\"3) random_state 0~29 를 바꿔 n_init=10 으로 돌릴 때 최저에 닿은 횟수: \" + \", \".join(f\"k={k} 에서 {cnt[k]}번\" for k in cnt))\ngap = max(BEST[k] - KMeans(n_clusters=k, n_init=300, random_state=0).fit(Z).inertia_ for k in range(1, 8))\nprint(f\"3) n_init=300 으로 돌려도 k=1~7 모두 시작 240가지의 최저보다 낮아지지 않음(가장 큰 차이 {max(gap, 0):.4f})\")\n\n# ── 4) 몇 개로 나눌까: 엘보와 실루엣 ──\ndef elbow(s):                              # 첫 점과 끝 점을 잇는 직선에서 각 점까지의 거리(두 축을 0~1 로 맞춘 뒤)\n    n = len(s)\n    nx = np.arange(n) / (n - 1)\n    ny = (s - s.min()) / (s.max() - s.min())\n    dx, dy = nx[-1] - nx[0], ny[-1] - ny[0]\n    return np.abs(dy * nx - dx * ny + nx[-1] * ny[0] - ny[-1] * nx[0]) / np.hypot(dx, dy)\n\n\nsses = np.array([FITS[k].inertia_ for k in range(1, 8)])\ndist = elbow(sses)\nsils = {k: silhouette_samples(Z, FITS[k].labels_).mean() for k in range(2, 8)}\nfor k in range(1, 8):\n    s = f\"{sils[k]:.3f}\" if k > 1 else \"-\"\n    drop = f\"{sses[k - 2] - sses[k - 1]:.2f}\" if k > 1 else \"-\"\n    print(f\"4) k={k}: SSE {sses[k - 1]:.2f}, 직전 k 보다 줄어든 폭 {drop}, 직선에서의 거리 {dist[k - 1]:.3f}, 평균 실루엣 {s}\")\nprint(f\"4) 엘보 규칙(직선에서 가장 먼 점)이 고르는 k = {int(dist.argmax()) + 1}, 평균 실루엣이 가장 큰 k = {max(sils, key=sils.get)}\")\next = list(sses) + [KMeans(n_clusters=k, n_init=1000, random_state=0).fit(Z).inertia_ for k in range(8, 12)]\nparts = []\nfor end in (7, 10, 11):\n    d = elbow(np.array(ext[:end]))\n    parts.append(f\"끝점 k={end}: 고르는 k={int(d.argmax()) + 1} (k=3 의 거리 {d[2]:.3f}, k=4 의 거리 {d[3]:.3f})\")\nprint(\"4) 엘보 규칙의 끝점을 바꾸면(k=8 이상의 SSE 는 n_init=1000 의 KMeans 값): \" + \"; \".join(parts))\nfor k in (4, 3):\n    lab = FITS[k].labels_\n    sil = silhouette_samples(Z, lab)\n    rows = sorted(range(k), key=lambda g: (Z[lab == g, 0].mean(), Z[lab == g, 1].mean()))\n    for g in rows:\n        m = lab == g\n        print(f\"4) k={k} 군집 {m.sum()}명: 평균 방문 {np.array(VISIT)[m].mean():.2f}회, 평균 구매액 {np.array(SPEND)[m].mean():.2f}천 원, 평균 실루엣 {sil[m].mean():.3f}\")\n\n# ── 5) 계층적 군집: 고객 8명 ──\nSUB = [0, 4, 8, 12, 16, 22, 31, 36]\nS = Z[SUB]\n\n\ndef cut_hand(L, h):                        # 높이 h 이하의 병합을 모두 적용해 무리 번호를 만드는 손 계산\n    n = len(L) + 1\n    mem = {i: [i] for i in range(n)}\n    for r, (a, b, hh, _) in enumerate(L):\n        if hh <= h + 1e-12:\n            mem[n + r] = mem.pop(int(a)) + mem.pop(int(b))\n    lab = np.zeros(n, int)\n    for g, v in enumerate(mem.values()):\n        lab[v] = g\n    return lab\n\n\nfor name, method in [(\"단일 연결\", \"single\"), (\"완전 연결\", \"complete\"), (\"평균 연결\", \"average\"), (\"와드 연결\", \"ward\")]:\n    L = linkage(S, method=method)\n    steps = \", \".join(f\"{int(a)}+{int(b)}@{h:.2f}\" for a, b, h, _ in L)\n    print(f\"5) {name} 병합(번호 0~7 은 8명, 8 부터는 새 무리): {steps}\")\n    sizes, agree = [], True\n    for k in (2, 3, 4):\n        h = L[len(S) - k - 1, 2]\n        hand = cut_hand(L, h)\n        agree &= canon(hand) == canon(fcluster(L, t=h, criterion=\"distance\")) == canon(fcluster(L, k, criterion=\"maxclust\"))\n        sizes.append(f\"{k}개로 자르면 \" + \"·\".join(str(v) for v in sorted(np.bincount(hand), reverse=True)))\n    print(f\"5) {name}: \" + \", \".join(sizes))\n    print(f\"5) {name} 자르기 확인: 손으로 짠 자르기 = fcluster(t=높이, criterion=\\\"distance\\\") = fcluster(k, criterion=\\\"maxclust\\\"): {'예' if agree else '아니요'}\")\nLw = linkage(S, method=\"ward\")\n\n\ndef ward_height(P, A, B):                  # 와드 높이 = √(2·|A||B| ÷ (|A|+|B|)) × 두 무리 중심 사이의 거리\n    return np.sqrt(2 * len(A) * len(B) / (len(A) + len(B))) * np.linalg.norm(P[A].mean(axis=0) - P[B].mean(axis=0))\n\n\nmem, same_h = {i: [i] for i in range(len(S))}, True\nfor r, (a, b, h, _) in enumerate(Lw):\n    same_h &= abs(ward_height(S, mem[int(a)], mem[int(b)]) - h) < 1e-9\n    mem[len(S) + r] = mem.pop(int(a)) + mem.pop(int(b))\nprint(f\"5) 와드 병합 높이를 식 √(2·|A||B| ÷ (|A|+|B|)) × 중심 사이 거리 로 직접 계산한 값과 linkage 의 높이가 같음: {'예' if same_h else '아니요'}\")\nagg = all(canon(AgglomerativeClustering(n_clusters=k).fit(S).labels_) == canon(fcluster(Lw, k, criterion=\"maxclust\")) for k in (2, 3, 4))\nprint(f\"5) 와드 나무의 아래 줄 순서(dendrogram 의 leaves): {[int(v) for v in dendrogram(Lw, no_plot=True)['leaves']]}, AgglomerativeClustering(n_clusters=k) 의 기본 연결법은 {AgglomerativeClustering().linkage} 이고 fcluster(maxclust) 와 같은 나눔: {'예' if agg else '아니요'}\")\n\n# ── 6) 밀도로 묶기: 배달 요청 38곳 ──\nD = np.column_stack([DX, DY])\nR = np.array(list(ROAD))\nkm2 = best_start(D, 2)\n\n\ndef roads(lab):                            # 무리마다 도로 가·나·외딴 요청 수(도로 가가 많은 무리부터), 반대 도로 무리에 든 요청 수\n    rows = sorted(range(2), key=lambda g: -int(((R == \"가\") & (lab == g)).sum()))\n    cnt = [[int(((R == r) & (lab == g)).sum()) for r in \"가나외\"] for g in rows]\n    return cnt, cnt[1][0] + cnt[0][1]\n\n\ndef road_txt(lab):\n    cnt, bad = roads(lab)\n    return \", \".join(f\"무리 {i + 1}: 도로 가 {c[0]}곳·도로 나 {c[1]}곳·외딴 {c[2]}곳\" for i, c in enumerate(cnt)) + f\" → 반대 도로의 무리에 든 요청 {bad}곳\"\n\n\nprint(f\"6) K-평균 k=2(시작 238가지의 최저): SSE {km2.inertia_:.2f}, {road_txt(km2.labels_)}\")\nni = {n: KMeans(n_clusters=2, n_init=n, random_state=0).fit(D) for n in (10, 50, 300)}\nprint(\"6) 사이킷런 KMeans(n_clusters=2, random_state=0) 의 SSE: \" + \", \".join(f\"n_init={n} 에서 {f.inertia_:.2f}\" for n, f in ni.items()) + f\" (n_init=10 의 해: {road_txt(ni[10].labels_)})\")\n\n\ndef dbs(eps, ms):\n    db = DBSCAN(eps=eps, min_samples=ms).fit(D)\n    core = np.zeros(len(D), bool)\n    core[db.core_sample_indices_] = True\n    return db.labels_, core, db.labels_ == -1\n\n\ndef stat(eps, ms):\n    lab, core, noise = dbs(eps, ms)\n    return len(set(lab) - {-1}), int(core.sum()), int((~core & ~noise).sum()), int(noise.sum())\n\n\nfor eps, ms in [(1.5, 3), (1.0, 3), (0.5, 3), (2.0, 3), (4.0, 3)]:\n    k2, nc, nb, nn = stat(eps, ms)\n    print(f\"6) DBSCAN eps={eps}, min_samples={ms}: 군집 {k2}개, 핵심점 {nc}·경계점 {nb}·잡음 {nn}\")\nlab, core, noise = dbs(1.5, 3)\nprint(f\"6) eps=1.5, min_samples=3: 도로 가 17곳 군집 {sorted(int(v) for v in set(lab[R == '가']))}, 도로 나 17곳 군집 {sorted(int(v) for v in set(lab[R == '나']))}, 외딴 4곳 군집 {sorted(int(v) for v in set(lab[R == '외']))}\")\nkd = np.sort(np.sqrt(sq_dist(D, D)), axis=1)[:, 2]\ns = np.sort(kd)\ngi = next(i for i in range(len(s) - 1) if s[i + 1] > 2 * s[i])\nlab, core, noise = dbs(s[gi] + 1e-9, 3)\nhi = np.sqrt(sq_dist(D[noise], D[core])).min()\nprint(f\"6) 3번째로 가까운 점(자기 자신 포함)까지의 거리: 가장 작은 값 {s[0]:.2f}, 가장 큰 값 {s[-1]:.2f}, 두 배 넘게 뛰는 곳은 {s[gi]:.2f} → {s[gi + 1]:.2f} (앞 {gi + 1}곳 몰린 곳, 뒤 {len(s) - gi - 1}곳 외딴 곳)\")\na, b = stat(s[gi] + 1e-9, 3), stat(hi - 1e-9, 3)\nc = stat(hi + 1e-9, 3)\nprint(f\"6) 외딴 곳에서 가장 가까운 핵심점까지의 거리 {hi:.2f}: eps 가 {s[gi]:.2f} 이상 {hi:.2f} 미만이면 군집 {a[0]}개·핵심점 {a[1]}·경계점 {a[2]}·잡음 {a[3]}(위쪽 경계 바로 아래에서 핵심점 {b[1]}·경계점 {b[2]}·잡음 {b[3]}), eps 가 {hi:.2f} 에 닿으면 잡음 {c[3]}곳\")\nlo_in, lo_out = stat(0.9, 3), stat(s[gi] - 1e-9, 3)\nprint(f\"6) eps 0.90 에서 군집 {lo_in[0]}개·핵심점 {lo_in[1]}·경계점 {lo_in[2]}·잡음 {lo_in[3]}, eps {s[gi]:.2f} 바로 아래에서 군집 {lo_out[0]}개·핵심점 {lo_out[1]}·경계점 {lo_out[2]}·잡음 {lo_out[3]}\")\n\n\ndef span(ms):\n    ok = [e / 20 for e in range(4, 81) if (stat(e / 20, ms)[0], stat(e / 20, ms)[3]) == (2, 4)]\n    return f\"{min(ok):.2f} ~ {max(ok):.2f}\" if ok else \"없음\"\n\n\nprint(f\"6) min_samples=3 에서 군집 2개·잡음 4개가 되는 eps (0.05 간격으로 훑은 값): {span(3)}\")\nfor ms in (3, 4, 5, 6, 7, 8):\n    k2, nc, nb, nn = stat(1.0, ms)\n    j2, mc, mb, mn = stat(1.5, ms)\n    print(f\"6) min_samples={ms}: 군집 2개·잡음 4개가 되는 eps {span(ms)}, eps=1.0 에서는 군집 {k2}개·핵심점 {nc}·경계점 {nb}·잡음 {nn}, eps=1.5 에서는 군집 {j2}개·핵심점 {mc}·경계점 {mb}·잡음 {mn}\")\ndflt = DBSCAN()\nk2, nc, nb, nn = stat(dflt.eps, dflt.min_samples)\nprint(f\"6) DBSCAN() 의 기본값은 eps={dflt.eps}, min_samples={dflt.min_samples} 이고 이 자료에서는 군집 {k2}개·잡음 {nn}곳\")";
+var PY_OUT="1) 평균 방문 5.55회(표준편차 2.22), 평균 구매액 51.55천 원(표준편차 19.64)\n1) 구매액 천 원 단위: 거리² 중 구매액 몫 98.7%, 가장 가까운 이웃이 표준화 뒤와 다른 고객 17명, 고객 1번의 이웃 12번\n1) 구매액 만 원 단위: 거리² 중 구매액 몫 44.0%, 가장 가까운 이웃이 표준화 뒤와 다른 고객 4명, 고객 1번의 이웃 12번\n1) 구매액 원 단위: 거리² 중 구매액 몫 100.0%, 가장 가까운 이웃이 표준화 뒤와 다른 고객 30명, 고객 1번의 이웃 12번\n1) 표준화 뒤: 거리² 중 구매액 몫 50.0%, 고객 1번의 이웃 12번\n1) 구매액 단위를 천 원·만 원·원으로 바꾸고 표준화한 뒤 가장 가까운 이웃이 달라지는 고객: 0명\n2) 분류(정답표 사용): 훈련 32명으로 눈금과 유형별 중심을 만들고 검증 8명 중 8명을 맞힘 (정확도 1.000)\n2) 군집(정답표 없음) 나눔 후보 번호 순 10명씩: SSE 75.25, 유형 일치 17/40\n2) 군집(정답표 없음) 나눔 후보 방문 횟수 순 10명씩: SSE 38.63, 유형 일치 27/40\n2) 군집(정답표 없음) 나눔 후보 구매액 순 10명씩: SSE 33.97, 유형 일치 29/40\n2) 군집(정답표 없음) 나눔 후보 고객 유형: SSE 3.83, 유형 일치 40/40\n3) 40명을 4무리로 나누는 방법의 수: 50,369,882,873,307,917,364,901\n3) k=4 퍼진 시작(고객 1번에서 출발): SSE 3.83, 반복 2회, 유형 일치 40/40\n3) k=4 한 유형에 몰린 시작(설문 유형 다인 5·7·14·15번): SSE 10.99, 반복 4회, 유형 일치 32/40\n3) k=4 무작위 시작 13번: SSE 3.83, 반복 5회, 유형 일치 40/40\n3) k=4 무작위 시작 0번: SSE 10.99, 반복 4회\n3) k=4 무작위 시작 14번: SSE 10.88, 반복 7회\n3) k=4 무작위 시작 82번: SSE 11.06, 반복 5회\n3) k=4 무작위 시작 200번: 시작 240가지의 최저 SSE 3.83, 거기 닿은 시작 94번, 못 닿은 시작 106번, 끝 값 18가지\n3) k=4 시작을 t번씩 돌려 최저를 쓸 때 최저에 닿은 묶음: 1번씩 94/200, 3번씩 56/66, 5번씩 38/40, 10번씩 20/20, 20번씩 10/10\n3) k=7 무작위 시작 200번: 시작 240가지의 최저 SSE 1.71, 거기 닿은 시작 3번, 못 닿은 시작 197번, 끝 값 106가지\n3) k=7 시작을 t번씩 돌려 최저를 쓸 때 최저에 닿은 묶음: 1번씩 3/200, 3번씩 3/66, 5번씩 3/40, 10번씩 2/20, 20번씩 2/10\n3) 사이킷런 기본 시작(k-means++, n_init=1) random_state 0~199: k=4 에서 최저에 닿은 횟수 192번\n3) 사이킷런 기본 시작(k-means++, n_init=1) random_state 0~199: k=7 에서 최저에 닿은 횟수 21번\n3) KMeans 의 n_init 기본값은 'auto' 이고 k-means++ 에서는 시작 1번입니다(random_state 0~49 에서 n_init=1 과 같은 결과: 예)\n3) KMeans(n_clusters=k, n_init=10, random_state=0) 의 inertia_ 가 시작 240가지의 최저와 같은 k: [1, 2, 3, 4, 5, 6, 7]\n3) random_state 0~29 를 바꿔 n_init=10 으로 돌릴 때 최저에 닿은 횟수: k=4 에서 30번, k=5 에서 28번, k=6 에서 21번, k=7 에서 19번\n3) n_init=300 으로 돌려도 k=1~7 모두 시작 240가지의 최저보다 낮아지지 않음(가장 큰 차이 0.0000)\n4) k=1: SSE 80.00, 직전 k 보다 줄어든 폭 -, 직선에서의 거리 0.000, 평균 실루엣 -\n4) k=2: SSE 42.63, 직전 k 보다 줄어든 폭 37.37, 직선에서의 거리 0.220, 평균 실루엣 0.488\n4) k=3: SSE 12.15, 직전 k 보다 줄어든 폭 30.48, 직선에서의 거리 0.377, 평균 실루엣 0.698\n4) k=4: SSE 3.83, 직전 k 보다 줄어든 폭 8.32, 직선에서의 거리 0.334, 평균 실루엣 0.781\n4) k=5: SSE 2.56, 직전 k 보다 줄어든 폭 1.27, 직선에서의 거리 0.228, 평균 실루엣 0.651\n4) k=6: SSE 1.98, 직전 k 보다 줄어든 폭 0.58, 직선에서의 거리 0.115, 평균 실루엣 0.660\n4) k=7: SSE 1.71, 직전 k 보다 줄어든 폭 0.27, 직선에서의 거리 0.000, 평균 실루엣 0.659\n4) 엘보 규칙(직선에서 가장 먼 점)이 고르는 k = 3, 평균 실루엣이 가장 큰 k = 4\n4) 엘보 규칙의 끝점을 바꾸면(k=8 이상의 SSE 는 n_init=1000 의 KMeans 값): 끝점 k=7: 고르는 k=3 (k=3 의 거리 0.377, k=4 의 거리 0.334); 끝점 k=10: 고르는 k=3 (k=3 의 거리 0.451, k=4 의 거리 0.447); 끝점 k=11: 고르는 k=4 (k=3 의 거리 0.465, k=4 의 거리 0.469)\n4) k=4 군집 8명: 평균 방문 2.39회, 평균 구매액 66.67천 원, 평균 실루엣 0.779\n4) k=4 군집 8명: 평균 방문 3.47회, 평균 구매액 39.99천 원, 평균 실루엣 0.775\n4) k=4 군집 9명: 평균 방문 7.10회, 평균 구매액 21.83천 원, 평균 실루엣 0.876\n4) k=4 군집 15명: 평균 방문 7.40회, 평균 구매액 67.48천 원, 평균 실루엣 0.728\n4) k=3 군집 16명: 평균 방문 2.93회, 평균 구매액 53.33천 원, 평균 실루엣 0.549\n4) k=3 군집 9명: 평균 방문 7.10회, 평균 구매액 21.83천 원, 평균 실루엣 0.901\n4) k=3 군집 15명: 평균 방문 7.40회, 평균 구매액 67.48천 원, 평균 실루엣 0.736\n5) 단일 연결 병합(번호 0~7 은 8명, 8 부터는 새 무리): 2+5@0.20, 1+7@0.24, 4+8@0.33, 6+9@0.49, 3+10@0.99, 0+12@1.50, 11+13@1.86\n5) 단일 연결: 2개로 자르면 5·3, 3개로 자르면 4·3·1, 4개로 자르면 3·3·1·1\n5) 단일 연결 자르기 확인: 손으로 짠 자르기 = fcluster(t=높이, criterion=\"distance\") = fcluster(k, criterion=\"maxclust\"): 예\n5) 완전 연결 병합(번호 0~7 은 8명, 8 부터는 새 무리): 2+5@0.20, 1+7@0.24, 4+8@0.34, 6+9@0.70, 3+10@1.31, 0+11@2.51, 12+13@2.72\n5) 완전 연결: 2개로 자르면 4·4, 3개로 자르면 4·3·1, 4개로 자르면 3·3·1·1\n5) 완전 연결 자르기 확인: 손으로 짠 자르기 = fcluster(t=높이, criterion=\"distance\") = fcluster(k, criterion=\"maxclust\"): 예\n5) 평균 연결 병합(번호 0~7 은 8명, 8 부터는 새 무리): 2+5@0.20, 1+7@0.24, 4+8@0.33, 6+9@0.59, 3+10@1.17, 0+12@1.88, 11+13@2.33\n5) 평균 연결: 2개로 자르면 5·3, 3개로 자르면 4·3·1, 4개로 자르면 3·3·1·1\n5) 평균 연결 자르기 확인: 손으로 짠 자르기 = fcluster(t=높이, criterion=\"distance\") = fcluster(k, criterion=\"maxclust\"): 예\n5) 와드 연결 병합(번호 0~7 은 8명, 8 부터는 새 무리): 2+5@0.20, 1+7@0.24, 4+8@0.37, 6+9@0.68, 3+10@1.43, 0+12@2.35, 11+13@4.17\n5) 와드 연결: 2개로 자르면 5·3, 3개로 자르면 4·3·1, 4개로 자르면 3·3·1·1\n5) 와드 연결 자르기 확인: 손으로 짠 자르기 = fcluster(t=높이, criterion=\"distance\") = fcluster(k, criterion=\"maxclust\"): 예\n5) 와드 병합 높이를 식 √(2·|A||B| ÷ (|A|+|B|)) × 중심 사이 거리 로 직접 계산한 값과 linkage 의 높이가 같음: 예\n5) 와드 나무의 아래 줄 순서(dendrogram 의 leaves): [6, 1, 7, 0, 3, 4, 2, 5], AgglomerativeClustering(n_clusters=k) 의 기본 연결법은 ward 이고 fcluster(maxclust) 와 같은 나눔: 예\n6) K-평균 k=2(시작 238가지의 최저): SSE 321.90, 무리 1: 도로 가 15곳·도로 나 1곳·외딴 2곳, 무리 2: 도로 가 2곳·도로 나 16곳·외딴 2곳 → 반대 도로의 무리에 든 요청 3곳\n6) 사이킷런 KMeans(n_clusters=2, random_state=0) 의 SSE: n_init=10 에서 321.99, n_init=50 에서 321.90, n_init=300 에서 321.90 (n_init=10 의 해: 무리 1: 도로 가 14곳·도로 나 0곳·외딴 2곳, 무리 2: 도로 가 3곳·도로 나 17곳·외딴 2곳 → 반대 도로의 무리에 든 요청 3곳)\n6) DBSCAN eps=1.5, min_samples=3: 군집 2개, 핵심점 34·경계점 0·잡음 4\n6) DBSCAN eps=1.0, min_samples=3: 군집 2개, 핵심점 31·경계점 3·잡음 4\n6) DBSCAN eps=0.5, min_samples=3: 군집 1개, 핵심점 1·경계점 2·잡음 35\n6) DBSCAN eps=2.0, min_samples=3: 군집 2개, 핵심점 34·경계점 0·잡음 4\n6) DBSCAN eps=4.0, min_samples=3: 군집 1개, 핵심점 37·경계점 0·잡음 1\n6) eps=1.5, min_samples=3: 도로 가 17곳 군집 [0], 도로 나 17곳 군집 [1], 외딴 4곳 군집 [-1]\n6) 3번째로 가까운 점(자기 자신 포함)까지의 거리: 가장 작은 값 0.49, 가장 큰 값 5.58, 두 배 넘게 뛰는 곳은 1.18 → 2.59 (앞 34곳 몰린 곳, 뒤 4곳 외딴 곳)\n6) 외딴 곳에서 가장 가까운 핵심점까지의 거리 2.45: eps 가 1.18 이상 2.45 미만이면 군집 2개·핵심점 34·경계점 0·잡음 4(위쪽 경계 바로 아래에서 핵심점 34·경계점 0·잡음 4), eps 가 2.45 에 닿으면 잡음 3곳\n6) eps 0.90 에서 군집 2개·핵심점 31·경계점 3·잡음 4, eps 1.18 바로 아래에서 군집 2개·핵심점 33·경계점 1·잡음 4\n6) min_samples=3 에서 군집 2개·잡음 4개가 되는 eps (0.05 간격으로 훑은 값): 0.90 ~ 2.40\n6) min_samples=3: 군집 2개·잡음 4개가 되는 eps 0.90 ~ 2.40, eps=1.0 에서는 군집 2개·핵심점 31·경계점 3·잡음 4, eps=1.5 에서는 군집 2개·핵심점 34·경계점 0·잡음 4\n6) min_samples=4: 군집 2개·잡음 4개가 되는 eps 1.35 ~ 2.40, eps=1.0 에서는 군집 2개·핵심점 3·경계점 6·잡음 29, eps=1.5 에서는 군집 2개·핵심점 30·경계점 4·잡음 4\n6) min_samples=5: 군집 2개·잡음 4개가 되는 eps 1.35 ~ 2.40, eps=1.0 에서는 군집 0개·핵심점 0·경계점 0·잡음 38, eps=1.5 에서는 군집 2개·핵심점 27·경계점 7·잡음 4\n6) min_samples=6: 군집 2개·잡음 4개가 되는 eps 1.80 ~ 2.40, eps=1.0 에서는 군집 0개·핵심점 0·경계점 0·잡음 38, eps=1.5 에서는 군집 3개·핵심점 5·경계점 17·잡음 16\n6) min_samples=7: 군집 2개·잡음 4개가 되는 eps 1.85 ~ 2.40, eps=1.0 에서는 군집 0개·핵심점 0·경계점 0·잡음 38, eps=1.5 에서는 군집 0개·핵심점 0·경계점 0·잡음 38\n6) min_samples=8: 군집 2개·잡음 4개가 되는 eps 2.25 ~ 2.40, eps=1.0 에서는 군집 0개·핵심점 0·경계점 0·잡음 38, eps=1.5 에서는 군집 0개·핵심점 0·경계점 0·잡음 38\n6) DBSCAN() 의 기본값은 eps=0.5, min_samples=5 이고 이 자료에서는 군집 0개·잡음 38곳";
 var PY_ENV="파이썬 3.11.9 · NumPy 2.4.4 · SciPy 1.17.1 · scikit-learn 1.8.0";
 /* ═══ 자료 (파이썬 답안과 같은 값) ═══ */
 var V=[6.87, 2.61, 6.58, 3.93, 7.95, 2.66, 6.1, 2.05, 3.94, 2.08, 7.39, 6.95, 2.52, 7.77, 7.56, 3.4, 3.23, 8.71, 7.05, 7.77, 6.92, 7.46, 3.65, 3.49, 7.41, 7.32, 8.18, 7.49, 6.89, 2.91, 6.82, 6.52, 7.59, 7.1, 3.11, 1.84, 7.59, 6.97, 2.49, 2.98];
@@ -508,6 +519,8 @@ function lloydTrace(P,k,init,maxIter){var c=init.map(function(x){return x.slice(
 function lloyd(P,k,init,maxIter){var fr=lloydTrace(P,k,init,maxIter),last=fr[fr.length-1];return {c:last.c,as:last.as,sse:last.sse,rounds:last.round};}
 function bestFar(P,k){var best=null,s,r;for(s=0;s<P.length;s++){r=lloyd(P,k,farInit(P,k,s),100);if(!best||r.sse<best.sse-1e-9)best=r;}return best;}
 var RUNS=200,SEED0=7000;
+/* 가장 낮은 SSE: 퍼진 시작(점마다 하나씩)과 무작위 시작 200번을 모두 돌려 가장 낮은 결과 */
+function bestStart(P,k){var best=null,s,r,res;for(s=0;s<P.length;s++){res=lloyd(P,k,farInit(P,k,s),100);if(!best||res.sse<best.sse-1e-9)best=res;}for(r=0;r<RUNS;r++){res=lloyd(P,k,forgyInit(P,k,SEED0+r),100);if(res.sse<best.sse-1e-9)best=res;}return best;}
 function randRun(P,k,r){return lloyd(P,k,forgyInit(P,k,SEED0+r),100);}
 function randAll(P,k){var o=[],r;for(r=0;r<RUNS;r++)o.push(randRun(P,k,r));return o;}
 function sseLevels(runs){var m={},o=[];runs.forEach(function(r){var key=r.sse.toFixed(2);if(!m[key])m[key]={v:r.sse,n:0};m[key].n++;});Object.keys(m).forEach(function(k){o.push(m[k]);});o.sort(function(a,b){return a.v-b.v;});return o;}
@@ -516,7 +529,7 @@ function groupHit(runs,best,g){var ng=Math.floor(runs.length/g),h=0,i,j,m;for(i=
 
 /* ── 엘보·실루엣 ── */
 var KS=[1,2,3,4,5,6,7];
-function sweep(P){return KS.map(function(k){var r=bestFar(P,k);return {k:k,sse:r.sse,as:r.as,c:r.c,sil:k>1?silhouette(P,r.as,k).mean:null};});}
+function sweep(P){return KS.map(function(k){var r=bestStart(P,k);return {k:k,sse:r.sse,as:r.as,c:r.c,sil:k>1?silhouette(P,r.as,k).mean:null};});}
 function elbowOf(cv){var ss=cv.map(function(c){return c.sse;}),mn=Math.min.apply(null,ss),mx=Math.max.apply(null,ss),n=cv.length,nx=cv.map(function(c,i){return i/(n-1);}),ny=ss.map(function(s){return (s-mn)/(mx-mn);}),
  dx=nx[n-1]-nx[0],dy=ny[n-1]-ny[0],nm=Math.sqrt(dx*dx+dy*dy),ds=nx.map(function(x,i){return Math.abs(dy*x-dx*ny[i]+nx[n-1]*ny[0]-ny[n-1]*nx[0])/nm;}),bi=0,i;
  for(i=1;i<n;i++)if(ds[i]>ds[bi])bi=i;return {k:cv[bi].k,ds:ds,nx:nx,ny:ny};}
@@ -527,9 +540,12 @@ function profileOf(P,as,k){var rows=[],c;
 
 /* ── 계층적 군집 ── */
 var SUB=[0,4,8,12,16,22,31,36];
-var LINKS=['single','complete','average'],LNAME=['단일 연결','완전 연결','평균 연결'];
+var LINKS=['single','complete','average','ward'],LNAME=['단일 연결','완전 연결','평균 연결','와드 연결'];
 function agglo(P,link){var cl=P.map(function(p,i){return {m:[i],id:i};}),nid=P.length,mg=[],bi,bj,bd,a,b,d,mm,nc;
- function cd(x,y){var ds=[];x.m.forEach(function(i){y.m.forEach(function(j){ds.push(Math.sqrt(d2(P[i],P[j])));});});
+ function cen(x){var sx=0,sy=0;x.m.forEach(function(i){sx+=P[i][0];sy+=P[i][1];});return [sx/x.m.length,sy/x.m.length];}
+ function cd(x,y){var ds=[];
+  if(link==='ward'){var na=x.m.length,nb=y.m.length;return Math.sqrt(2*na*nb/(na+nb))*Math.sqrt(d2(cen(x),cen(y)));}
+  x.m.forEach(function(i){y.m.forEach(function(j){ds.push(Math.sqrt(d2(P[i],P[j])));});});
   if(link==='single')return Math.min.apply(null,ds);if(link==='complete')return Math.max.apply(null,ds);return sumA(ds)/ds.length;}
  while(cl.length>1){bi=-1;bj=-1;bd=Infinity;
   for(a=0;a<cl.length;a++)for(b=a+1;b<cl.length;b++){d=cd(cl[a],cl[b]);if(d<bd){bd=d;bi=a;bj=b;}}
@@ -555,10 +571,17 @@ function dbscan(P,eps,mp){var n=P.length,nb=[],i,j,core=[],lab=[],cl=0,q,qi,x,d;
  return {lab:lab,core:core,nb:nb,k:cl,noise:nn,ncore:nco,nborder:nbo};}
 function kdist(P,mp){return P.map(function(p){var ds=P.map(function(q){return Math.sqrt(d2(p,q));});ds.sort(function(a,b){return a-b;});return ds[mp-1];});}
 var DP=pairsOf(DX,DY);
-function stableRange(P,mp,eps0){var key=function(r){return r.k+'/'+r.noise;},base=key(dbscan(P,eps0,mp)),lo=eps0,hi=eps0,e;
- for(e=Math.round(eps0*20)-1;e>=4;e--){if(key(dbscan(P,e/20,mp))===base)lo=e/20;else break;}
- for(e=Math.round(eps0*20)+1;e<=80;e++){if(key(dbscan(P,e/20,mp))===base)hi=e/20;else break;}
- return {lo:lo,hi:hi};}
+function kdSorted(P,mp){return kdist(P,mp).slice().sort(function(a,b){return a-b;});}
+function dbStat(e,mp){var r=dbscan(DP,e,mp);return {k:r.k,core:r.ncore,border:r.nborder,noise:r.noise};}
+function gridSpan(mp){var lo=null,hi=null,n=0,e,r;for(e=4;e<=80;e++){r=dbscan(DP,e/20,mp);if(r.k===2&&r.noise===4){if(lo===null)lo=e/20;hi=e/20;n++;}}return {lo:lo,hi:hi,n:n,contig:lo===null||Math.round((hi-lo)*20)+1===n};}
+/* 이웃 거리 곡선(min_samples=3)의 도약, eps 아래쪽·위쪽 경계 */
+var KD3=kdSorted(DP,3),GI=(function(){var i;for(i=0;i<KD3.length-1;i++){if(KD3[i+1]>2*KD3[i])return i;}return -1;})();
+var DB_LO=dbscan(DP,KD3[GI]+1e-9,3);
+var EPS_HI=(function(){var m=Infinity,i,j,d;for(i=0;i<ND;i++){if(DB_LO.lab[i]!==-1)continue;for(j=0;j<ND;j++){if(!DB_LO.core[j])continue;d=Math.sqrt(d2(DP[i],DP[j]));if(d<m)m=d;}}return m;})();
+var MSLIST=[3,4,5,6,7,8],MSINFO=MSLIST.map(function(m){return {m:m,g:gridSpan(m),a:dbStat(1.0,m),b:dbStat(1.5,m)};});
+function roadSplit(lab){var cnt=[[0,0,0],[0,0,0]],i,ri;for(i=0;i<ND;i++){ri=ROAD.charAt(i)==='가'?0:ROAD.charAt(i)==='나'?1:2;cnt[lab[i]][ri]++;}
+ if(cnt[1][0]>cnt[0][0])cnt.reverse();return {cnt:cnt,bad:cnt[1][0]+cnt[0][1]};}
+function roadTxt(rs){return rs.cnt.map(function(c,i){return '무리 '+(i+1)+': 도로 가 '+c[0]+'곳·도로 나 '+c[1]+'곳·외딴 '+c[2]+'곳';}).join(', ');}
 
 /* ═══ 화면 도우미 ═══ */
 function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
@@ -577,6 +600,7 @@ function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10
 function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),bad:css('--bad'),card:css('--card'),code:css('--code'),paper:css('--paper')};}
 function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
 function halo(ctx,s,x,y,col,bg,al,font){ctx.font=font||'11px sans-serif';ctx.textAlign=al||'center';ctx.lineWidth=3;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function fitTxt(ctx,s,x,y,col,maxW){var fs=12;ctx.font=fs+'px sans-serif';while(fs>11&&ctx.measureText(s).width>maxW){fs--;ctx.font=fs+'px sans-serif';}ctx.fillStyle=col;ctx.textAlign='center';ctx.fillText(s,x,y);}
 function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
 function dotAt(ctx,x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();}
 function ring(ctx,x,y,rad,col,w){ctx.strokeStyle=col;ctx.lineWidth=w||1.8;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.stroke();}
@@ -627,7 +651,7 @@ CANDS.forEach(function(c){c.sse=sseOfPart(Z,c.lab,4);c.pur=purityOf(c.lab,4);});
 /* K-평균 시작 방식 */
 var INIT_BAD=[4,6,13,14];
 function initOf(kind,r){if(kind==='far')return farInit(Z,4,0);if(kind==='bad')return pick(Z,INIT_BAD);return forgyInit(Z,4,SEED0+r);}
-var BEST={};(function(){var k;for(k=1;k<=7;k++)BEST[k]=bestFar(Z,k);})();
+var BEST={};(function(){var k;for(k=1;k<=7;k++)BEST[k]=bestStart(Z,k);})();
 var RA={4:randAll(Z,4),7:randAll(Z,7)};
 var SW=KS.map(function(k){var r=BEST[k];return {k:k,sse:r.sse,as:r.as,c:r.c,sil:k>1?silhouette(Z,r.as,k):null};});
 var EL=elbowOf(SW);
@@ -636,14 +660,17 @@ var BESTSIL=(function(){var b=2;SW.forEach(function(c){if(c.k>1&&c.sil.mean>SW[b
 var SZ=SUB.map(function(i){return Z[i];});
 var MG=LINKS.map(function(l){return agglo(SZ,l);});
 var HMAX=MG.map(function(m){return m[m.length-1].h;});
+var HMS=HMAX.map(function(h){return Math.max(3,Math.ceil(h+0.05));});
+function range0(n){var o=[],i;for(i=0;i<=n;i++)o.push(i);return o;}
 function pairKey(g){return g.a+'+'+g.b;}
-var FIRSTDIFF=(function(){var i;for(i=0;i<MG[0].length;i++){if(pairKey(MG[0][i])!==pairKey(MG[1][i])||pairKey(MG[0][i])!==pairKey(MG[2][i]))return i+1;}return -1;})();
+var FIRSTDIFF=(function(){var i;for(i=0;i<MG[0].length;i++){if(pairKey(MG[0][i])!==pairKey(MG[1][i])||pairKey(MG[0][i])!==pairKey(MG[2][i])||pairKey(MG[0][i])!==pairKey(MG[3][i]))return i+1;}return -1;})();
 function sizesAsc(as,k){return sizesOf(as,k).sort(function(a,b){return b-a;});}
 function canonLab(as){var ids=[];return as.map(function(v){var p=ids.indexOf(v);if(p<0){ids.push(v);p=ids.length-1;}return p;}).join('');}
 /* DBSCAN */
-var MAPS=(function(){var o=bestFar(DP,2);return o;})();
-var DEF6={a:'db',e:1.0,m:3,p:1};
-var EPSROWS=[0.4,0.5,0.7,0.9,1.0,1.5,2.0,2.5,3.0,4.0];
+var MAPS=bestStart(DP,2),MAPF=bestFar(DP,2);
+var EPS_DEF=1.5;
+var DEF6={a:'db',e:EPS_DEF,m:3,p:1};
+var EPSROWS=[0.4,0.5,0.7,0.9,1.0,1.2,1.5,2.0,2.4,2.5,3.0,4.0];
 
 /* ═══ 기본 상태 ═══ */
 var DEF1={u:0,c:1},DEF2={m:'class',c:0},DEF3={i:'rand',r:13,s:0},DEF3B={k:4,n:1},DEF4={k:4},DEF5={l:0,h:1.0};
@@ -720,19 +747,21 @@ function draw2(){
 function trace3(){var st=S3;return lloydTrace(Z,4,initOf(st.i,st.r),100);}
 function fill3(){
  var st=S3,fr=trace3(),last=fr.length-1;if(st.s>last)st.s=last;
- var sl=$('s3s');sl.max=String(last);sl.value=String(st.s);T('o3s',String(st.s));
+ var sl=$('s3s');sl.max=String(last);sl.value=String(st.s);T('o3s',String(st.s));T('l3s','반복 단계 (0 = 시작 중심 · 이 시작은 '+last+' 단계에서 끝남)');
  $('s3r').value=String(st.r);T('o3r',String(st.r));$('s3r').disabled=st.i!=='rand';
  btns('f3i',[['far','퍼진 시작'],['bad','몰린 시작 (극단 설정)'],['rand','무작위 시작']],st.i,'i');
  var f=fr[st.s],pre,k=4,j,msg;
- var ini=st.i==='far'?'고객 1번에서 출발해 가장 먼 고객을 차례로 중심으로 삼은':st.i==='bad'?'다 유형 고객 5·7·14·15번을 중심으로 삼은 (극단 설정)':'무작위 시작 '+st.r+'번(40명을 줄 세운 앞 4명)의';
+ var ini=st.i==='far'?'고객 1번에서 출발해 가장 먼 고객을 차례로 중심으로 삼은':st.i==='bad'?'설문 유형 「다」 고객 5·7·14·15번을 중심으로 삼은 (극단 설정)':'무작위 시작 '+st.r+'번(40명을 줄 세운 앞 4명)의';
  if(f.type==='init')msg='단계 0 — <b>시작 중심</b>입니다('+ini+' 시작). 아직 어느 고객도 무리에 속하지 않아 SSE 를 셀 수 없습니다. 단계 슬라이더를 올려 할당과 갱신을 따라가 보세요.';
  else{var sz=sizesOf(f.as,4),emp=sz.indexOf(0)>=0;
-  msg='단계 '+st.s+' — 반복 '+f.round+'번째의 <b>'+(f.type==='assign'?'할당':'갱신')+'</b>입니다. '+(f.type==='assign'?'고객마다 가장 가까운 중심의 무리로 정해 무리를 옮긴 고객이 <b>'+f.ch+'명</b>':'중심을 무리의 평균점으로 옮겨 가장 많이 움직인 중심이 <b>'+pf(f.mv,3)+'</b> 만큼')+', SSE 는 <b>'+pf(f.sse,2)+'</b>, 무리 크기는 '+sz.join('·')+'명입니다.';
+  msg='단계 '+st.s+' — 반복 '+f.round+'번째의 <b>'+(f.type==='assign'?'할당':'갱신')+'</b>입니다. '+(f.type==='assign'?(f.round===1?'고객마다 가장 가까운 중심의 무리에 처음 배정해(이전 무리가 없어 40명 모두 새로 배정된 고객으로 셉니다) 배정된 고객이 <b>'+f.ch+'명</b>':'고객마다 가장 가까운 중심의 무리로 다시 정해 이전 단계와 무리가 달라진 고객이 <b>'+f.ch+'명</b>'):'중심을 무리의 평균점으로 옮겨 가장 많이 움직인 중심이 <b>'+pf(f.mv,3)+'</b> 만큼')+', SSE 는 <b>'+pf(f.sse,2)+'</b>, 무리 크기는 '+sz.join('·')+'명입니다.';
   if(f.type==='assign'&&emp)msg+=' <b>이 할당에서 고객이 한 명도 없는 중심이 생겼습니다</b> — 다음 갱신에서 그 중심은 자기 중심에서 가장 먼 고객의 자리로 옮겨집니다.';var prev=fr[st.s-1];if(prev&&prev.sse!==null&&f.sse>prev.sse+1e-9)msg+=' <b>SSE 가 이전 단계보다 늘었습니다</b> — 무리에 고객이 한 명도 남지 않은 중심이 생겨 그 중심을 자기 중심에서 가장 먼 고객의 자리로 옮겼기 때문입니다.';
   if(st.s===last)msg+=' <b>이 반복에서 무리를 옮긴 고객이 없어 멈춥니다. 반복 횟수 '+f.round+'번, 끝 SSE '+pf(f.sse,2)+', 유형 일치 '+purityOf(f.as,4)+'/40.</b>';}
  H('ro3',msg);
  var rows=['far','bad','rand'].map(function(kd){var rr=lloyd(Z,4,initOf(kd,st.r),100);return {cls:kd===st.i?'hi':'',c:[kd==='far'?'퍼진 시작':kd==='bad'?'몰린 시작 (극단 설정)':'무작위 시작 '+st.r+'번',pf(rr.sse,2),String(rr.rounds)+'회',String(purityOf(rr.as,4))+'/40']};});
  H('tb3',tbl(['시작 방식','끝 SSE','반복 횟수','유형 일치'],rows));
+ var rs=[0,13,14,82];if(rs.indexOf(st.r)<0)rs.push(st.r);rs.sort(function(a,b){return a-b;});
+ H('tb3r',tbl(['무작위 시작 번호','끝 SSE','반복 횟수','끝나는 단계','유형 일치'],rs.map(function(r){var rr=lloyd(Z,4,initOf('rand',r),100);return {cls:(r===st.r&&st.i==='rand')?'hi':'',c:[String(r)+'번',pf(rr.sse,2),String(rr.rounds)+'회',String(rr.rounds*2),String(purityOf(rr.as,4))+'/40']};})));
  draw3();}
 function draw3(){
  var cv=$('cv3'),W0=cv.clientWidth;if(W0<10)return;
@@ -752,6 +781,7 @@ function draw3(){
  for(n=0;n<cnt;n++){var q=fr[n];if(q.sse===null||n>st.s)continue;var hh=Math.max(2,q.sse/mx*(bh-14)),x0=bx+n*sp+sp*0.15;
   ctx.fillStyle=q.type==='assign'?k.acc2:k.good;ctx.fillRect(x0,by+bh+8-hh,sp*0.7,hh);
   if(cnt<=14||n===st.s)txt(ctx,pf(q.sse,1),x0+sp*0.35,by+bh+8-hh-3,k.ink,'center','11px sans-serif');}
+ if(st.s===0){var mw=sz.w-bx-12;fitTxt(ctx,'단계 1 부터 SSE 막대가 하나씩 쌓입니다',bx+mw/2,by+bh-30,k.ink,mw);fitTxt(ctx,'(시작 중심은 무리가 없어 SSE 를 셀 수 없음)',bx+mw/2,by+bh-10,k.soft,mw);}
  txt(ctx,'단계 → (파랑 = 할당 뒤, 초록 = 갱신 뒤)',bx,by+bh+22,k.soft,'left','11px sans-serif');}
 
 /* ═══ §3 두번째: 무작위 시작 200번 ═══ */
@@ -762,9 +792,9 @@ function fill3b(){
  var lev=sseLevels(runs),hit=hitsOf(runs,best),mn=Infinity,i;
  for(i=0;i<st.n;i++)mn=Math.min(mn,runs[i].sse);
  var lv=lev.map(function(l){return pf(l.v,2)+'('+l.n+'번)';});
- H('ro3b','<b>k='+st.k+'</b>, 무작위 시작 200번(시작 번호 0~199)의 끝 SSE 는 <b>'+lev.length+'가지</b> 값으로 나뉩니다'+(lev.length<=6?': '+lv.join(', '):'(가장 낮은 다섯 값: '+lv.slice(0,5).join(', ')+' …)')+'. 시작 40가지 중 가장 낮은 SSE <b>'+pf(best,2)+'</b>(퍼진 시작 40번의 최저)에 닿은 시작은 <b>'+hit+'번</b>, 못 닿은 시작은 '+(RUNS-hit)+'번입니다. 처음 <b>'+st.n+'번</b>만 돌려 최저를 쓰면 SSE <b>'+pf(mn,2)+'</b> — '+(mn<=best+1e-6?'가장 낮은 값에 닿았습니다.':'가장 낮은 값(<b>'+pf(best,2)+'</b>)보다 높습니다.'));
+ H('ro3b','<b>k='+st.k+'</b>, 무작위 시작 200번(시작 번호 0~199)의 끝 SSE 는 <b>'+lev.length+'가지</b> 값으로 나뉩니다'+(lev.length<=6?': '+lv.join(', '):'(가장 낮은 다섯 값: '+lv.slice(0,5).join(', ')+' …)')+'. 시작 240가지(퍼진 시작 40가지와 무작위 시작 200번)의 최저 SSE <b>'+pf(best,2)+'</b>에 닿은 시작은 <b>'+hit+'번</b>, 못 닿은 시작은 '+(RUNS-hit)+'번입니다. 처음 <b>'+st.n+'번</b>만 돌려 최저를 쓰면 SSE <b>'+pf(mn,2)+'</b> — '+(mn<=best+1e-6?'가장 낮은 값에 닿았습니다.':'가장 낮은 값(<b>'+pf(best,2)+'</b>)보다 높습니다.'));
  var gs=[1,3,5,10,20];
- H('tb3b',tbl(['n 번씩 묶어 돌림','묶음 수','최저에 닿은 묶음','비율'],gs.map(function(g){var r=groupHit(runs,best,g);return {cls:g===st.n?'hi':'',c:[g+'번씩',String(r.of),String(r.hit),pf(r.hit/r.of*100,1)+'%']};})));
+ H('tb3b',tbl(['t 번씩 묶어 돌림','묶음 수','최저에 닿은 묶음','비율'],gs.map(function(g){var r=groupHit(runs,best,g);return {cls:g===st.n?'hi':'',c:[g+'번씩',String(r.of),String(r.hit),pf(r.hit/r.of*100,1)+'%']};})));
  draw3b();}
 function draw3b(){
  var cv=$('cv3b'),W0=cv.clientWidth;if(W0<10)return;
@@ -786,7 +816,7 @@ function remap4(k){var as=SW[k-1].as,rows=profileOf(Z,as,k),m={};rows.forEach(fu
 function fill4(){
  var st=S4,kk=st.k,sw=SW[kk-1],rm=remap4(kk);
  $('s4k').value=String(kk);T('o4k',String(kk));
- H('tb4',tbl(['군집 수 k','SSE','직선에서의 거리','평균 실루엣'],SW.map(function(c,n){return {cls:c.k===kk?'hi':'',c:[String(c.k)+(c.k===EL.k?' (엘보)':'')+(c.k===BESTSIL?' (실루엣 최고)':''),pf(c.sse,2),pf(EL.ds[n],3),c.sil?pf(c.sil.mean,3):'-']};})));
+ H('tb4',tbl(['군집 수 k','SSE','직전 k 보다 줄어든 폭','직선에서의 거리','평균 실루엣'],SW.map(function(c,n){return {cls:c.k===kk?'hi':'',c:[String(c.k)+(c.k===EL.k?' (엘보 규칙)':'')+(c.k===BESTSIL?' (실루엣 최고)':''),pf(c.sse,2),n>0?pf(SW[n-1].sse-c.sse,2):'-',pf(EL.ds[n],3),c.sil?pf(c.sil.mean,3):'-']};})));
  var sm='';if(kk>1){var pr=[];rm.rows.forEach(function(r,i){pr.push('군집 '+(i+1)+' '+pf(meanA(r.idx.map(function(x){return sw.sil.per[x];})),3));});sm=' 군집별 평균 실루엣은 '+pr.join(', ')+'입니다.';}
  H('ro4','<b>k='+kk+'</b>: SSE <b>'+pf(sw.sse,2)+'</b>(k=1 의 '+pf(sw.sse/SW[0].sse*100,1)+'%), 직선에서의 거리 <b>'+pf(EL.ds[kk-1],3)+'</b>, 평균 실루엣 <b>'+(sw.sil?pf(sw.sil.mean,3):'정의되지 않음(군집이 하나뿐)')+'</b>.'+sm+(kk===1?' k=1 이면 모두가 한 무리라 실루엣이 정의되지 않습니다(b 를 구할 다른 무리가 없습니다).':''));
  H('tb4p',tbl(['군집','고객 수','평균 방문 횟수(회)','평균 구매액(천 원)','군집 평균 실루엣'],rm.rows.map(function(r,i){return {c:['군집 '+(i+1),String(r.n),pf(r.v,2),pf(r.a,2),sw.sil?pf(meanA(r.idx.map(function(x){return sw.sil.per[x];})),3):'-']};})));
@@ -803,7 +833,7 @@ function draw4(){
  sw.c.forEach(function(c,g){var q=rm.rows.map(function(r){return r.c;}).indexOf(g);bigDia(ctx,pl.X(c[0]),pl.Y(c[1]),8,gcol(q,k),k);});
  /* SSE 곡선 */
  var cx0=two?pw+14:0,cy0=two?0:sqh+10,cw=pw,L=cx0+44,R=cx0+cw-14,T0=cy0+30,B=cy0+ch-40;
- txt(ctx,'k 별 SSE (점 = k 마다 시작 40가지 중 최저)',cx0+6,cy0+14,k.ink,'left','12px sans-serif');
+ txt(ctx,'k 별 SSE (점 = 시작 240가지 중 최저)',cx0+6,cy0+14,k.ink,'left','12px sans-serif');
  var mx=SW[0].sse,X=function(kv){return L+(kv-1)/6*(R-L);},Y=function(v){return B-v/mx*(B-T0);};
  line(ctx,L,B,R,B,k.soft,1.2);line(ctx,L,B,L,T0,k.soft,1.2);
  ticksOf(0,mx).forEach(function(t){var y=Y(t);line(ctx,L,y,R,y,k.rule,1);txt(ctx,String(t),L-4,y+4,k.soft,'right','11px sans-serif');});
@@ -828,7 +858,8 @@ function draw4(){
 
 /* ═══ §5 ═══ */
 function fill5(){
- var st=S5,mg=MG[st.l],cut=cutLabels(mg,8,st.h);
+ var st=S5,mg=MG[st.l],cut;
+ $('s5h').max=String(HMS[st.l]);if(st.h>HMS[st.l])st.h=HMS[st.l];cut=cutLabels(mg,8,st.h);
  $('s5h').value=String(st.h);T('o5h',pf(st.h,2));
  btns('f5l',LNAME.map(function(n,i){return [i,n];}),st.l,'l');
  H('tb5',tbl(['순서','합친 두 무리','높이(무리 사이 거리)','합친 뒤 점 수'],mg.map(function(g,i){return {cls:g.h<=st.h+1e-12?'hi':'',c:[String(i+1)+' (새 무리 '+g.id+')',g.a+' + '+g.b,pf(g.h,2),String(g.size)]};})));
@@ -840,12 +871,12 @@ function draw5(){
  var cv=$('cv5'),W0=cv.clientWidth;if(W0<10)return;
  var st=S5,mg=MG[st.l],cut=cutLabels(mg,8,st.h),two=W0>=640,pw=two?(W0-14)/2:W0,dh=Math.min(Math.round(pw*0.8),300),sqh=Math.min(Math.round(pw*0.85),320);
  var sz=setup(cv,two?Math.max(dh,sqh)+30:dh+sqh+30),ctx=sz.x,k=C(),i;ctx.clearRect(0,0,sz.w,sz.h);
- var order=leafOrder(mg,8),pos={},HM=3,L=38,R=pw-10,T0=30,B=dh-36;
+ var order=leafOrder(mg,8),pos={},HM=HMS[st.l],L=38,R=pw-10,T0=30,B=dh-36;
  order.forEach(function(id,p){pos[id]=L+(p+0.5)/8*(R-L);});
  var Y=function(h){return B-h/HM*(B-T0);},hy={};
  txt(ctx,'덴드로그램 — '+LNAME[st.l],6,14,k.ink,'left','12px sans-serif');
  line(ctx,L,B,R,B,k.soft,1.2);line(ctx,L,B,L,T0,k.soft,1.2);
- [0,1,2,3].forEach(function(t){var y=Y(t);line(ctx,L,y,R,y,k.rule,1);txt(ctx,String(t),L-4,y+4,k.soft,'right','11px sans-serif');});
+ range0(HM).forEach(function(t){var y=Y(t);line(ctx,L,y,R,y,k.rule,1);txt(ctx,String(t),L-4,y+4,k.soft,'right','11px sans-serif');});
  for(i=0;i<8;i++)hy[i]=0;
  mg.forEach(function(g){var xa=pos[g.a],xb=pos[g.b],ya=Y(hy[g.a]),yb=Y(hy[g.b]),yy=Y(g.h),on=g.h<=st.h+1e-12,col=on?k.acc:k.soft;
   line(ctx,xa,ya,xa,yy,col,on?2:1.4);line(ctx,xb,yb,xb,yy,col,on?2:1.4);line(ctx,xa,yy,xb,yy,col,on?2:1.4);
@@ -856,7 +887,19 @@ function draw5(){
  var ox=two?pw+14:0,oy=two?0:dh+10,pl=plane(ox,oy,pw,sqh,-2.2,2.2,30,24,22);
  txt(ctx,'고객 8명 (표준화 값) — 색·모양 = 자른 군집',ox+6,oy+13,k.ink,'left','12px sans-serif');
  axes(ctx,pl,-2,2,k);
- for(i=0;i<8;i++){var p=SZ[i],cc=cut.as[i];mk(ctx,cc,pl.X(p[0]),pl.Y(p[1]),5,gcol(cc,k),null);halo(ctx,String(SUB[i]+1),pl.X(p[0])+9,pl.Y(p[1])-7,k.ink,k.card,'left','11px sans-serif');}}
+ var items=[];for(i=0;i<8;i++){var p=SZ[i],cc=cut.as[i];mk(ctx,cc,pl.X(p[0]),pl.Y(p[1]),5,gcol(cc,k),null);items.push({x:pl.X(p[0]),y:pl.Y(p[1]),s:String(SUB[i]+1)});}
+ placeLabels(ctx,items,pl,k);}
+/* 점 옆 숫자 라벨: 이미 놓은 라벨·점과 겹치지 않는 자리를 후보 중에서 고릅니다 */
+function placeLabels(ctx,items,pl,k){var cand=[[9,-7,'left'],[9,14,'left'],[-9,-7,'right'],[-9,14,'right'],[0,-12,'center'],[0,22,'center']],placed=[],i,c,it,w,x0,rc,ok,ci,pt;
+ ctx.font='11px sans-serif';
+ for(i=0;i<items.length;i++){it=items[i];w=ctx.measureText(it.s).width;ci=0;
+  for(c=0;c<cand.length;c++){var o=cand[c],lx=it.x+o[0],ly=it.y+o[1];x0=o[2]==='left'?lx:o[2]==='right'?lx-w:lx-w/2;rc={x:x0-1,y:ly-10,w:w+2,h:13};ok=rc.x>=pl.x0&&rc.x+rc.w<=pl.x0+pl.w&&rc.y>=pl.y0&&rc.y+rc.h<=pl.y0+pl.h;
+   placed.forEach(function(q){if(rc.x<q.x+q.w&&q.x<rc.x+rc.w&&rc.y<q.y+q.h&&q.y<rc.y+rc.h)ok=false;});
+   items.forEach(function(p2,j){if(rc.x<p2.x+7&&p2.x-7<rc.x+rc.w&&rc.y<p2.y+7&&p2.y-7<rc.y+rc.h&&j!==i)ok=false;if(j===i&&rc.x<p2.x+6&&p2.x-6<rc.x+rc.w&&rc.y<p2.y+6&&p2.y-6<rc.y+rc.h)ok=false;});
+   if(ok){ci=c;break;}}
+  var o2=cand[ci],lx2=it.x+o2[0],ly2=it.y+o2[1];x0=o2[2]==='left'?lx2:o2[2]==='right'?lx2-w:lx2-w/2;placed.push({x:x0-1,y:ly2-10,w:w+2,h:13});
+  if(ci>0)line(ctx,it.x,it.y,lx2+(o2[2]==='left'?-1:o2[2]==='right'?1:0)*2,ly2-4,k.soft,1);
+  halo(ctx,it.s,lx2,ly2,k.ink,k.card,o2[2],'11px sans-serif');}}
 
 /* ═══ §6 ═══ */
 var MAPX=[0,12],MAPY=[0,10];
@@ -869,13 +912,16 @@ function fill6(){
  var kd=kdist(DP,st.m);
  var rows=EPSROWS.map(function(e){var q=dbscan(DP,e,st.m);return {cls:Math.abs(e-st.e)<0.026&&st.a==='db'?'hi':'',c:['eps '+pf(e,2),String(q.k),String(q.ncore),String(q.nborder),String(q.noise)]};});
  H('tb6',tbl(['eps (min_samples '+st.m+')','군집 수','핵심점','경계점','잡음점'],rows));
+ function tx6(x){return '군집 '+x.k+'개·핵심 '+x.core+'·경계 '+x.border+'·잡음 '+x.noise;}
+ H('tb6m',tbl(['min_samples','군집 2개·잡음 4개가 되는 eps (0.05 간격)','eps 1.0 에서','eps 1.5 에서'],MSINFO.map(function(q){return {cls:(st.a==='db'&&q.m===st.m)?'hi':'',c:[String(q.m)+(q.m===5?' (사이킷런 기본값)':''),q.g.lo===null?'없음':pf(q.g.lo,2)+' ~ '+pf(q.g.hi,2)+(q.g.contig?'':' (중간에 끊김)'),tx6(q.a),tx6(q.b)]};})));
  var roadA=0,roadB=0;
  if(st.a==='km'){var cA=[0,0],cB=[0,0];ROAD.split('').forEach(function(rd,i2){if(rd==='가')cA[r.lab[i2]]++;else if(rd==='나')cB[r.lab[i2]]++;});
   H('lg6','<span>● ■ 무리 번호(2개)</span><span>다이아 = 무리의 중심</span>');
-  H('ro6','<b>K-평균(k=2)</b>: SSE '+pf(sseOfPart(DP,r.lab,2),2)+'. 도로 가 17곳은 '+Math.max(cA[0],cA[1])+'곳·'+Math.min(cA[0],cA[1])+'곳으로, 도로 나 17곳은 '+Math.max(cB[0],cB[1])+'곳·'+Math.min(cB[0],cB[1])+'곳으로 나뉩니다. 중심까지의 거리로 나누는 이 방법은 휘어진 도로를 따라 나누지 못하고 한복판을 자릅니다.');}
+  var rsp=roadSplit(r.lab);
+  H('ro6','<b>K-평균(k=2)</b>: SSE '+pf(sseOfPart(DP,r.lab,2),2)+'(시작 238가지의 최저). '+roadTxt(rsp)+'. 두 무리의 경계가 직선이라 휘어진 도로의 끝 <b>'+rsp.bad+'곳</b>이 반대 도로의 무리에 들어가고, 외딴 요청 4곳은 잡음으로 걸러지지 않고 두 무리에 '+rsp.cnt[0][2]+'곳·'+rsp.cnt[1][2]+'곳 들어갑니다.');}
  else{var pi=st.p-1,nbn=r.nb[pi].length,cls=r.core[pi]?'핵심점':(r.lab[pi]>=0?'경계점':'잡음점');
   H('lg6','<span>● ■ 군집(색·모양)</span><span>채운 점 = 핵심점, 속이 빈 점 = 경계점, × = 잡음점</span><span>점선 원 = 살펴보는 요청의 반지름 eps</span>');
-  H('ro6','<b>DBSCAN eps '+pf(st.e,2)+' km, min_samples '+st.m+'</b>: 군집 <b>'+r.k+'개</b>, 핵심점 <b>'+r.ncore+'</b>·경계점 <b>'+r.nborder+'</b>·잡음점 <b>'+r.noise+'</b>. 요청 <b>'+st.p+'번</b>은 반지름 안(자기 자신 포함)에 점이 <b>'+nbn+'개</b>라 min_samples '+st.m+' '+(nbn>=st.m?'이상 → 핵심점':'미만')+', 판정은 <b>'+cls+'</b>입니다. k-거리 곡선에서 이 요청의 값은 '+pf(kd[pi],2)+' km 이고, eps 이하인 점은 전체 38곳 중 <b>'+kd.filter(function(v){return v<=st.e+1e-12;}).length+'곳</b>(= 핵심점 수 '+r.ncore+')입니다.');}
+  H('ro6','<b>DBSCAN eps '+pf(st.e,2)+' km, min_samples '+st.m+'</b>: 군집 <b>'+r.k+'개</b>, 핵심점 <b>'+r.ncore+'</b>·경계점 <b>'+r.nborder+'</b>·잡음점 <b>'+r.noise+'</b>. 요청 <b>'+st.p+'번</b>은 반지름 안(자기 자신 포함)에 점이 <b>'+nbn+'개</b>라 min_samples '+st.m+' '+(nbn>=st.m?'이상 → 핵심점':'미만')+', 판정은 <b>'+cls+'</b>입니다. 이웃 거리 곡선에서 이 요청의 값은 '+pf(kd[pi],2)+' km 이고, eps 이하인 점은 전체 38곳 중 <b>'+kd.filter(function(v){return v<=st.e+1e-12;}).length+'곳</b>(= 핵심점 수 '+r.ncore+')입니다.');}
  draw6();}
 function draw6(){
  var cv=$('cv6'),W0=cv.clientWidth;if(W0<10)return;
@@ -894,10 +940,10 @@ function draw6(){
   else mk(ctx,l,x,y,4.4,k.card,gcol(l,k));}
  if(r.km){var cc=centersOf(DP,r.lab,2);cc.forEach(function(c,g){if(c)bigDia(ctx,X(c[0]),Y(c[1]),8,gcol(g,k),k);});}
  if(st.a==='db'){ring(ctx,X(DP[st.p-1][0]),Y(DP[st.p-1][1]),9,k.warn,2.4);}
- /* k-거리 */
+ /* 이웃 거리 곡선 */
  var cb=$('cv6b'),sz2=setup(cb,170),c2=sz2.x,kd=kdist(DP,st.m).slice().sort(function(a,b){return a-b;}),L=44,R=sz2.w-10,T0=28,B=140,mx=Math.ceil(Math.max.apply(null,kd));
  c2.clearRect(0,0,sz2.w,170);
- txt(c2,st.m+'번째 가까운 점까지 거리(자기 포함)',6,14,k.ink,'left','12px sans-serif');
+ txt(c2,'이웃 거리 곡선 ('+st.m+'번째 이웃, 자기 포함)',6,14,k.ink,'left','12px sans-serif');
  var Xp=function(p){return L+(p+0.5)/ND*(R-L);},Yp=function(v){return B-v/mx*(B-T0);};
  line(c2,L,B,R,B,k.soft,1.2);line(c2,L,B,L,T0,k.soft,1.2);
  ticksOf(0,mx).forEach(function(t){var y=Yp(t);line(c2,L,y,R,y,k.rule,1);txt(c2,String(t),L-4,y+4,k.soft,'right','11px sans-serif');});
@@ -911,6 +957,9 @@ function groupTxt(runs,best){return [1,3,5,10,20].map(function(g){var r=groupHit
 function initData(){
  var u0=UNITS[0],u1=UNITS[1],u2=UNITS[2],i,hit4=hitsOf(RA[4],BEST[4].sse),hit7=hitsOf(RA[7],BEST[7].sse),lev4=sseLevels(RA[4]),lev7=sseLevels(RA[7]);
  var m=PY_OUT.match(/k=4 에서 최저에 닿은 횟수 (\d+)번/),m7=PY_OUT.match(/k=7 에서 최저에 닿은 횟수 (\d+)번/);
+ var ni30=PY_OUT.match(/최저에 닿은 횟수: k=4 에서 (\d+)번, k=5 에서 (\d+)번, k=6 에서 (\d+)번, k=7 에서 (\d+)번/)||[0,'?','?','?','?'];
+ var elx=PY_OUT.match(/끝점 k=7: 고르는 k=(\d+) \(k=3 의 거리 ([\d.]+), k=4 의 거리 ([\d.]+)\); 끝점 k=10: 고르는 k=(\d+) \(k=3 의 거리 ([\d.]+), k=4 의 거리 ([\d.]+)\); 끝점 k=11: 고르는 k=(\d+) \(k=3 의 거리 ([\d.]+), k=4 의 거리 ([\d.]+)\)/)||[];
+ var nis=PY_OUT.match(/n_init=10 에서 ([\d.]+), n_init=50 에서 ([\d.]+), n_init=300 에서 ([\d.]+)/)||[];
  var hi1=-1;for(i=0;i<NC;i++){if(u0.nn[i]!==NNZ[i]){hi1=i;break;}}
  T('hint1',hi1<0?'':'(예: 구매액 천 원 단위에서 고객 '+(hi1+1)+'번)');T('pyEnv',PY_ENV);T('skl4',m?m[1]:'?');T('skl7',m7?m7[1]:'?');
  T('pyCode',PY_CODE);T('pyOut',PY_OUT);
@@ -934,8 +983,9 @@ function initData(){
  var ways=bigFmt((4n**40n-4n*3n**40n+6n*2n**40n-4n)/24n);
  H('p3a','SSE 가 작은 나눔을 고르려면 나눔을 하나씩 SSE 로 재 보면 될 것 같습니다. 그런데 <b>40명을 4무리로 나누는 방법은 '+ways+'가지</b>입니다(약 5.0 × 10²²). 하나씩 재는 방법은 불가능합니다(세는 법은 아래 질문 버튼에 있습니다).');
  H('qa3a','각 고객을 4무리 가운데 하나에 넣는 방법은 4<sup>40</sup> 가지입니다. 여기서 비어 있는 무리가 생기는 경우를 포함·배제로 빼면 4<sup>40</sup> − 4 × 3<sup>40</sup> + 6 × 2<sup>40</sup> − 4 가지가 남습니다(빈 무리가 하나 이상인 경우를 빼고, 둘 이상 겹친 경우를 다시 더하는 식입니다). 마지막으로 무리에 붙인 번호는 이름표일 뿐이라 4무리의 순서를 바꿔도 같은 나눔이므로 4! = 24 로 나눕니다. 값은 '+ways+'입니다.');
- H('p3b','한 가지만 남았습니다. 위에서 몰린 시작은 SSE 가 '+pf(lloyd(Z,4,initOf('bad',0),100).sse,2)+', 퍼진 시작은 '+pf(lloyd(Z,4,initOf('far',0),100).sse,2)+' 로 끝났습니다. 할당과 갱신은 SSE 를 줄이기만 하므로 <b>어디선가 멈추지만, 그 멈춘 곳이 가장 낮은 SSE 라는 보장이 없습니다.</b> 이렇게 「그 자리에서는 더 나아지지 않지만 가장 낮은 값은 아닌」 끝을 <b>지역 최적</b>(local optimum)이라 부릅니다. 시작을 무작위로 바꾸면 얼마나 자주 지역 최적에 걸릴까요? 아래에서 시작 번호 0~199, 200번의 끝 SSE 를 줄 세워 봅니다. 대처법은 시작을 바꿔 여러 번 돌려 SSE 가 가장 낮은 결과를 쓰는 것이고, 이 횟수를 사이킷런은 <b>n_init</b> 이라 부릅니다. 사이킷런의 기본 시작 방식인 <b>k-means++</b>(이미 고른 중심에서 먼 점이 다음 중심으로 뽑힐 확률이 큰 무작위 시작)는 화면의 실험에 없고, 코드 출력 줄의 값(k=4 에서 '+(m?m[1]:'?')+'번, k=7 에서 '+(m7?m7[1]:'?')+'번, 200번 중)만 인용합니다. 시험 코드에는 <code>n_init</code> 을 직접 적어 주세요(예: <code>KMeans(n_clusters=k, n_init=10, random_state=0)</code>).');
- H('cn3','<b>이렇게 정리합니다.</b> k=4 에서는 시작 200번의 끝이 <b>'+lev4.length+'가지</b> SSE 로 나뉘고, 40가지 시작 중 최저인 '+pf(BEST[4].sse,2)+'에 닿은 시작이 <b>'+hit4+'번</b>('+pf(hit4/RUNS*100,1)+'%)입니다. '+groupTxt(RA[4],BEST[4].sse)+'에서 최저가 나옵니다. k=7 에서는 끝이 <b>'+lev7.length+'가지</b>로 흩어지고 최저(<b>'+pf(BEST[7].sse,2)+'</b>)에 닿은 시작이 <b>'+hit7+'번</b>뿐이며, 20번씩 묶어도 '+groupHit(RA[7],BEST[7].sse,20).of+'묶음 중 '+groupHit(RA[7],BEST[7].sse,20).hit+'묶음만 닿습니다. 군집 수가 클수록 지역 최적에 걸리기 쉽고, 시작 횟수를 늘려도 최저에 닿는다는 보장은 없습니다(이 자료·이 시작 규칙에서 센 값입니다).');
+ H('p3b','한 가지만 남았습니다. 위에서 몰린 시작은 SSE 가 '+pf(lloyd(Z,4,initOf('bad',0),100).sse,2)+', 퍼진 시작은 '+pf(lloyd(Z,4,initOf('far',0),100).sse,2)+' 로 끝났습니다. 할당과 갱신은 SSE 를 줄이기만 하므로 <b>어디선가 멈추지만, 그 멈춘 곳이 가장 낮은 SSE 라는 보장이 없습니다.</b> 이렇게 「그 자리에서는 더 나아지지 않지만 가장 낮은 값은 아닌」 끝을 <b>지역 최적</b>(local optimum)이라 부릅니다. 시작을 무작위로 바꾸면 얼마나 자주 지역 최적에 걸릴까요? 아래에서 시작 번호 0~199, 200번의 끝 SSE 를 줄 세워 봅니다. 대처법은 시작을 바꿔 여러 번 돌려 SSE 가 가장 낮은 결과를 쓰는 것이고, 시작을 바꿔 돌리는 횟수를 이 편은 t 라 쓰며 사이킷런은 <b>n_init</b> 이라 부릅니다. 이 편이 시작 240가지를 돌려 「가장 낮은 SSE」를 찾은 것과 같은 일을 <code>n_init=10</code> 은 시작 10가지로 합니다.');
+ H('p3c','사이킷런의 기본 시작 방식인 <b>k-means++</b>(이미 고른 중심에서 먼 점이 다음 중심으로 뽑힐 확률이 큰 무작위 시작)는 화면의 실험에 없고, 코드 출력 줄의 값만 인용합니다. <code>n_init</code> 의 기본값은 설치한 버전마다 다르며 이 문서의 환경에서는 \'auto\' 이고 k-means++ 일 때 시작 1번입니다. 그 한 번만 돌리면 200번 가운데 k=4 에서 '+(m?m[1]:'?')+'번, k=7 에서 '+(m7?m7[1]:'?')+'번만 최저에 닿으므로 시험 코드에는 <code>n_init</code> 을 직접 적어 주세요(예: <code>KMeans(n_clusters=k, n_init=10, random_state=0)</code>). 이 자료에서 이 코드의 SSE 는 k=1~7 모두 시작 240가지의 최저와 같았습니다. 다만 <code>random_state</code> 를 0~29 로 바꿔 보면 최저에 닿은 횟수가 k=4 에서 '+ni30[1]+'번, k=5 에서 '+ni30[2]+'번, k=6 에서 '+ni30[3]+'번, k=7 에서 '+ni30[4]+'번(30번 중)이어서, 군집 수가 클수록 <code>n_init</code> 을 넉넉히 줍니다.');
+ H('cn3','<b>이렇게 정리합니다.</b> k=4 에서는 시작 200번의 끝이 <b>'+lev4.length+'가지</b> SSE 로 나뉘고, 시작 240가지의 최저인 '+pf(BEST[4].sse,2)+'에 닿은 시작이 <b>'+hit4+'번</b>('+pf(hit4/RUNS*100,1)+'%)입니다. '+groupTxt(RA[4],BEST[4].sse)+'에서 최저가 나옵니다. k=7 에서는 끝이 <b>'+lev7.length+'가지</b>로 흩어지고 최저(<b>'+pf(BEST[7].sse,2)+'</b>)에 닿은 시작이 <b>'+hit7+'번</b>뿐이며, 20번씩 묶어도 '+groupHit(RA[7],BEST[7].sse,20).of+'묶음 중 '+groupHit(RA[7],BEST[7].sse,20).hit+'묶음만 닿습니다. 군집 수가 클수록 지역 최적에 걸리기 쉽고, 시작 횟수를 늘려도 최저에 닿는다는 보장은 없습니다(이 자료·이 시작 규칙에서 센 값입니다).');
  H('ret3','<b>§3 의 매듭.</b> 처음 물음 — 나눔이 너무 많아 SSE 를 하나씩 못 잰다 — 에 이렇게 답합니다. 할당과 갱신을 되풀이해 SSE 가 줄어드는 쪽으로 따라가고, 끝은 시작에 따라 달라지므로 시작을 바꿔 여러 번 돌려 가장 낮은 SSE 를 씁니다. 그런데 지금까지 군집 수 k 는 4 로 정해 놓고 풀었습니다. 다음 절은 k 를 어떻게 정하는지를 묻습니다.');
  /* §4 */
  H('p4a','k 는 K-평균이 정해 주지 않고 사람이 넘겨야 하는 값입니다. 마침 SSE 로 k 를 고르면 되지 않을까요? SSE 는 k 를 늘릴수록 <b>항상 줄어듭니다</b>(무리를 쪼갤수록 중심이 가까워지므로). 극단으로 k=40 이면 고객마다 자기 무리이고 SSE 는 0 입니다. 실제로 k=1 의 SSE <b>'+pf(SW[0].sse,2)+'</b>에서 k=7 의 <b>'+pf(SW[6].sse,2)+'</b>까지 줄어드는 폭이 어디서 크게 꺾이는지가 단서가 됩니다.');
@@ -945,21 +995,27 @@ function initData(){
  function simean(k,r){return pf(meanA(r.idx.map(function(x){return SW[k-1].sil.per[x];})),3);}
  var low3=p3.rows.map(function(r){return +simean(3,r);}),low4=p4.rows.map(function(r){return +simean(4,r);});
  var lw3=Math.min.apply(null,low3),lw4=Math.min.apply(null,low4);
- H('cn4','<b>이렇게 정리합니다.</b> 엘보 규칙은 k=<b>'+EL.k+'</b>(직선에서의 거리 '+pf(EL.ds[EL.k-1],3)+')을, 평균 실루엣은 k=<b>'+BESTSIL+'</b>(평균 '+pf(SW[BESTSIL-1].sil.mean,3)+')를 가리킵니다. 둘이 갈리므로 군집 프로필로 판단합니다. k=4 의 군집은 '+p4.rows.map(function(r,i){return '군집 '+(i+1)+'('+r.n+'명): '+descr(r);}).join('; ')+'입니다. k=3 으로 줄이면 군집 1('+p3.rows[0].n+'명)이 k=4 의 앞 두 군집(방문이 적은 두 무리)을 합친 것이고, 이 군집의 평균 실루엣은 <b>'+simean(3,p3.rows[0])+'</b>로 k=4 의 가장 낮은 군집 실루엣 <b>'+pf(lw4,3)+'</b>보다 낮아 한 무리에 서로 다른 고객이 섞여 있다는 신호입니다. 이 자료에서는 평균 실루엣이 가장 큰 k=4 를 쓰고, 앞 두 군집(군집 1·2)을 따로 다루는 편이 낫다고 결론 짓습니다(이 결론은 이 문서의 고객 40명에서 센 값에서 나옵니다).');
+ var drop34=SW[2].sse-SW[3].sse,drop45=SW[3].sse-SW[4].sse;
+ H('elbEye','이 자료에서는 k=3 에서 4 로 갈 때 '+pf(drop34,2)+' 줄고 k=4 에서 5 로 갈 때 '+pf(drop45,2)+' 줄어, 눈으로는 k=4 를 지나며 곡선이 완만해집니다');
+ H('cn4','<b>이렇게 정리합니다.</b> 엘보는 두 가지로 읽습니다. 눈으로는 k=3 에서 4 로 갈 때 '+pf(drop34,2)+' 줄고 k=4 에서 5 로 갈 때 '+pf(drop45,2)+' 줄어 k=4 를 지나며 완만해지고, 이 편의 직선 규칙은 k=<b>'+EL.k+'</b>(직선에서의 거리 '+pf(EL.ds[EL.k-1],3)+')을 가리키며 k=4 는 '+pf(EL.ds[3],3)+' 로 근소한 차이입니다. 직선 규칙은 끝점에 기대어, 끝점을 k=10 으로 늘리면 k=3 이 '+(elx[5]||'?')+', k=4 가 '+(elx[6]||'?')+' 로 거의 같아지고 k=11 이면 k='+(elx[7]||'?')+' 가 앞섭니다(k=8 이상의 SSE 는 코드 출력에서 가져옵니다). 그래서 엘보는 후보를 k=3~4 로 좁히는 데만 쓰고, 평균 실루엣은 k=<b>'+BESTSIL+'</b>(평균 '+pf(SW[BESTSIL-1].sil.mean,3)+', k=3 은 '+pf(SW[2].sil.mean,3)+')를 가리킵니다. 둘이 갈리므로 군집 프로필로 판단합니다. k=4 의 군집은 '+p4.rows.map(function(r,i){return '군집 '+(i+1)+'('+r.n+'명): '+descr(r);}).join('; ')+'입니다. k=3 으로 줄이면 군집 1('+p3.rows[0].n+'명)이 k=4 의 앞 두 군집(방문이 적은 두 무리)을 합친 것이고, 이 군집의 평균 실루엣은 <b>'+simean(3,p3.rows[0])+'</b>로 k=4 의 가장 낮은 군집 실루엣 <b>'+pf(lw4,3)+'</b>보다 낮아 한 무리에 서로 다른 고객이 섞여 있다는 신호입니다. 이 자료에서는 평균 실루엣이 가장 큰 k=4 를 쓰고, 앞 두 군집(군집 1·2)을 따로 다루는 편이 낫다고 결론 짓습니다(이 결론은 이 문서의 고객 40명에서 센 값에서 나옵니다).');
  H('ret4','<b>§4 의 매듭.</b> 처음 물음 — k 는 누가 정하고 SSE 는 늘 줄어드는데 — 에 이렇게 답합니다. SSE 곡선의 꺾임(엘보 규칙)과 평균 실루엣으로 후보를 세우고, 둘이 갈리면 군집 프로필이 말이 되는지로 정합니다. 다음 절은 k 를 먼저 정하지 않고 나중에 정하는 방법을 묻습니다.');
  /* §5 */
- H('p5a','K-평균에서 k 를 바꿀 때마다 시작부터 다시 돌려야 하는 점이 불편합니다. k 를 나중에 골라도 되는 방법은 없을까요? 있습니다. <b>계층적 군집</b>(hierarchical clustering)은 점 하나하나를 무리로 놓고 시작해, <b>가장 가까운 두 무리를 합치는 일을 하나가 될 때까지 되풀이</b>합니다. 합칠 때의 무리 사이 거리를 <b>높이</b>로 삼아 합쳐진 순서를 나무 모양으로 그린 것이 <b>덴드로그램</b>(dendrogram)이고, 이 나무를 <b>가로로 자르는 높이</b>가 군집 수를 정합니다(높이를 올릴수록 무리가 줄어듭니다). 여기서 새 막힘이 생깁니다. 무리가 점 하나가 아니라 점 여러 개일 때 <b>무리 사이 거리</b>는 어떻게 정할까요? 그 정의가 <b>연결법</b>이고 아래 세 가지가 흔합니다. 이 실험실은 읽기 쉽도록 40명 가운데 8명(1·5·9·13·17·23·32·37번)만 씁니다.');
+ H('p5a','K-평균에서 k 를 바꿀 때마다 시작부터 다시 돌려야 하는 점이 불편합니다. k 를 나중에 골라도 되는 방법은 없을까요? 있습니다. <b>계층적 군집</b>(hierarchical clustering)은 점 하나하나를 무리로 놓고 시작해, <b>가장 가까운 두 무리를 합치는 일을 하나가 될 때까지 되풀이</b>합니다. 합칠 때의 무리 사이 거리를 <b>높이</b>로 삼아 합쳐진 순서를 나무 모양으로 그린 것이 <b>덴드로그램</b>(dendrogram)이고, 이 나무를 <b>가로로 자르는 높이</b>가 군집 수를 정합니다(높이를 올릴수록 무리가 줄어듭니다). 여기서 새 막힘이 생깁니다. 무리가 점 하나가 아니라 점 여러 개일 때 <b>무리 사이 거리</b>는 어떻게 정할까요? 그 정의가 <b>연결법</b>이고 아래 네 가지가 흔합니다. 이 실험실은 읽기 쉽도록 40명 가운데 8명(1·5·9·13·17·23·32·37번)만 씁니다.');
  var f5=function(l,k2){var c=cutK(MG[l],8,k2);return sizesAsc(c.as,c.k).join('·');};
- H('cn5','<b>이렇게 정리합니다.</b> 세 연결법의 병합 기록은 처음 몇 번은 같다가, 병합 쌍이 처음 갈리는 것은 <b>'+FIRSTDIFF+'번째</b>입니다. '+[2,3,4].map(function(q){return '군집 수 '+q+' 로 자르면 단일 연결 '+f5(0,q)+'명, 완전 연결 '+f5(1,q)+'명, 평균 연결 '+f5(2,q)+'명';}).join(', ')+'입니다. 같은 자료라도 연결법과 자르는 높이가 군집 수를 정합니다(이 8명에서 센 값입니다).');
+ H('cn5','<b>이렇게 정리합니다.</b> 네 연결법의 병합 기록은 처음 몇 번은 같다가, 병합 쌍이 처음 갈리는 것은 <b>'+FIRSTDIFF+'번째</b>입니다. '+[2,3,4].map(function(q){return '군집 '+q+'개로 자르면 '+LNAME.map(function(nm,l){return nm+' '+f5(l,q)+'명';}).join(', ');}).join(', ')+'입니다. 와드 연결의 마지막 병합 높이는 '+pf(HMAX[3],2)+' 로 다른 연결법('+pf(HMAX[0],2)+'~'+pf(Math.max(HMAX[0],HMAX[1],HMAX[2]),2)+')보다 높아서 그림의 세로 눈금과 슬라이더 범위가 더 넓습니다. 같은 자료라도 연결법과 자르는 높이가 군집 수를 정합니다(이 8명에서 센 값입니다).');
  H('ret5','<b>§5 의 매듭.</b> 처음 물음 — k 를 나중에 골라도 되는 방법 — 에 이렇게 답합니다. 계층적 군집은 나무를 한 번만 만들고, 자르는 높이로 군집 수를 정합니다. 다만 무리 사이 거리를 어떻게 정하느냐(연결법)가 결과를 바꿉니다. 지금까지의 방법은 모두 「중심까지의 거리」나 「무리 사이 거리」로 무리를 만들었습니다. 다음 절은 이 방법들이 닿지 못하는 모양을 묻습니다.');
  /* §6 */
  H('p6a','배달 회사가 요청이 몰리는 곳을 찾으려 합니다. 요청 38곳은 <b>휘어진 도로 두 갈래</b>(도로 가·도로 나, 각 17곳)를 따라 들어오고, 도로와 상관없이 흩어진 <b>외딴 요청 4곳</b>이 있습니다. 눈으로 보면 도로 두 갈래가 두 무리입니다. K-평균을 k=2 로 돌려 보세요.');
- var s05=dbscan(DP,0.5,3),s10=dbscan(DP,1.0,3),s40=dbscan(DP,4.0,3),sr=stableRange(DP,3,1.0),kdd=kdist(DP,3).slice().sort(function(a,b){return a-b;}),gi=0;for(gi=0;gi<kdd.length-1;gi++){if(kdd[gi+1]>2*kdd[gi])break;}var gr=dbscan(DP,kdd[gi],3);
- H('p6b','<b>eps 와 min_samples 는 어떻게 정할까요?</b> 아래 곡선(min_samples 번째로 가까운 점까지의 거리를 작은 것부터 줄 세움)에서 eps 를 올리면 선 아래의 점이 늘어납니다. 앞쪽 값은 서서히 오르다가 <b>'+pf(kdd[gi],2)+'</b>에서 <b>'+pf(kdd[gi+1],2)+'</b>로 크게 뜁니다(두 배 넘게 도약, min_samples=3 일 때). 앞의 <b>'+(gi+1)+'</b>곳은 서로 가까이 몰려 있고 뒤의 '+(ND-gi-1)+'곳은 외따로 있다는 뜻입니다. eps 를 이 도약 구간('+pf(kdd[gi],2)+' 이상, '+pf(kdd[gi+1],2)+' 미만)에 두면 핵심점 '+gr.ncore+'곳·잡음 '+gr.noise+'곳이 되어 몰린 곳과 외딴 곳이 갈립니다. 이 편은 eps=1.0 으로 시작하고, 군집 '+s10.k+'개·잡음 '+s10.noise+'개 결과가 유지되는 eps 구간은 '+pf(sr.lo,2)+'~'+pf(sr.hi,2)+' 입니다. 극단도 보세요. eps 가 너무 작으면(0.5) 군집 '+s05.k+'개·잡음 '+s05.noise+'곳으로 거의 모두 잡음이 되고, 너무 크면(4.0) 군집 '+s40.k+'개·잡음 '+s40.noise+'곳이 되어 도로 두 갈래가 한 군집이 될 수 있습니다.');
- H('cn6','<b>이렇게 정리합니다.</b> K-평균(k=2)은 도로 가 17곳을 '+(function(){var a=[0,0];ROAD.split('').forEach(function(rd,i2){if(rd==='가')a[MAPS.as[i2]]++;});return Math.max(a[0],a[1])+'곳·'+Math.min(a[0],a[1])+'곳';})()+'으로 쪼개 도로를 따라 나누지 못합니다. DBSCAN(eps=1.0, min_samples=3)은 군집 <b>'+s10.k+'개</b>(도로 가·도로 나), 핵심점 '+s10.ncore+'·경계점 '+s10.nborder+'·잡음점 <b>'+s10.noise+'</b>(외딴 요청 4곳과 같음)입니다. eps 를 0.5 로 줄이면 잡음이 '+s05.noise+'곳으로 늘고, 4.0 으로 키우면 잡음이 '+s40.noise+'곳으로 줄며 군집이 '+s40.k+'개가 됩니다.');
- H('qa6a','K-평균은 군집 수 k 를 정해야 하고 그 k 를 엘보·실루엣으로 정합니다. DBSCAN 은 군집 수 대신 <b>eps(가깝다의 기준 거리)와 min_samples(몰렸다의 기준 점 수)</b>를 정해야 하고, 군집 수는 결과로 나옵니다. 둘 다 사람이 값을 정해야 한다는 점은 같고, 다른 점은 DBSCAN 에서는 eps 가 너무 작거나 크면 군집 수 자체가 엉뚱해지고(극단), 잡음점을 따로 걸러 내 준다는 것입니다. 정하는 도구는 위 k-거리 곡선입니다.');
+ var s05=dbscan(DP,0.5,3),s10=dbscan(DP,1.0,3),sdef=dbscan(DP,EPS_DEF,3),s40=dbscan(DP,4.0,3),kdd=KD3,gi=GI,lo=kdd[gi],hi=EPS_HI,gLo=DB_LO,gHi=dbStat(hi-1e-9,3),gAt=dbStat(hi+1e-9,3),below=dbStat(lo-1e-9,3),at09=dbStat(0.9,3),sp3=MSINFO[0].g,sp6=MSINFO[3].g,df5=dbStat(0.5,5);
+ var hiAll=MSINFO.every(function(q){return q.g.hi===MSINFO[0].g.hi;});
+ H('p6b','<b>eps 와 min_samples 는 어떻게 정할까요?</b> 둘은 따로 정할 수 없고 순서가 있습니다. 먼저 <b>min_samples</b> 를 정합니다. 아래의 곡선이 이 값에 따라 달라지기 때문입니다. 흔히 쓰는 어림은 「열의 수 + 1 이상」(열이 둘이면 3 이상)이고, 잡음이 많은 자료에서는 더 키웁니다. 이것은 이 편이 증명한 규칙이 아니라 작동 원리에서 나온 경험칙이며 시험 표준 정의가 아닙니다. 이 편은 3 으로 시작하고, 값을 올리면 무슨 일이 생기는지는 아래 실험의 표에서 봅니다. 그다음 <b>이웃 거리 곡선</b>으로 eps 를 정합니다. 점마다 자기 자신을 1번째로 세어 min_samples 번째로 가까운 점까지의 거리를 구해 작은 것부터 줄 세운 곡선입니다. 이 거리가 eps 이하인 점이 곧 핵심점이므로, 곡선에서 eps 선 아래에 놓인 점의 수가 핵심점 수입니다.');
+ H('p6c','min_samples=3 일 때 곡선의 앞쪽 값은 서서히 오르다가 <b>'+pf(lo,2)+'</b> 에서 <b>'+pf(kdd[gi+1],2)+'</b> 로 크게 뜁니다(두 배 넘게). 앞의 <b>'+(gi+1)+'</b>곳은 서로 가까이 몰려 있고 뒤의 '+(ND-gi-1)+'곳은 외따로 있다는 뜻입니다. eps 의 경계는 두 개이고 서로 다른 양입니다. <b>아래쪽 경계</b>: eps 가 도약 앞의 가장 큰 값('+pf(lo,2)+') 이상이면 몰린 '+(gi+1)+'곳이 모두 핵심점이 됩니다. <b>위쪽 경계</b>: eps 가 외딴 '+gLo.noise+'곳에서 가장 가까운 핵심점까지의 거리('+pf(hi,2)+')에 닿으면 그 외딴 곳이 경계점으로 붙어 잡음이 '+gAt.noise+'곳으로 줄어듭니다. 도약 뒤의 값('+pf(kdd[gi+1],2)+')은 외딴 점 자신의 이웃 거리일 뿐 위쪽 경계가 아닙니다. 그래서 '+pf(lo,2)+' 이상 '+pf(hi,2)+' 미만에서는 군집 '+gLo.k+'개·핵심점 '+gLo.ncore+'·경계점 '+gLo.nborder+'·잡음 '+gLo.noise+' 가 그대로이고(위쪽 경계 바로 아래에서도 핵심점 '+gHi.core+'·경계점 '+gHi.border+'·잡음 '+gHi.noise+'), 시험 답안에는 이 구간 안의 값(이 편은 '+pf(EPS_DEF,1)+')을 쓰고 구간의 두 끝을 근거로 적습니다(이 편이 정한 읽는 방법이며 시험 표준 정의는 아닙니다). 0.05 간격으로 훑어 「군집 2개·잡음 4개」만 확인하면 구간이 '+pf(sp3.lo,2)+'~'+pf(sp3.hi,2)+' 으로 더 넓게 나옵니다. '+pf(sp3.lo,2)+'~'+pf(lo,2)+' 에서는 몰린 곳 가장자리 점이 핵심점이 못 되고 경계점으로 남아 핵심점이 '+at09.core+'~'+below.core+' 으로 줄 뿐 군집 수와 잡음 수는 같기 때문입니다.');
+ H('p6d','극단도 보세요. eps 가 너무 작으면(0.5) 군집 '+s05.k+'개·잡음 '+s05.noise+'곳으로 거의 모두 잡음이 되고, 너무 크면(4.0) 군집 '+s40.k+'개·잡음 '+s40.noise+'곳이 되어 도로 두 갈래가 한 군집으로 뭉칩니다. <b>min_samples 를 올리면</b> 몰린 곳이 핵심점이 되려면 eps 가 더 커야 하므로 아래쪽 경계가 올라가고, 위쪽 경계는 '+(hiAll?'표의 모든 줄에서 '+pf(sp3.hi,2)+' 으로 같으므로':'거의 같으므로')+' 쓸 수 있는 eps 구간이 좁아집니다(아래 실험의 표: min_samples 3 은 '+pf(sp3.lo,2)+'~'+pf(sp3.hi,2)+', 6 은 '+pf(sp6.lo,2)+'~'+pf(sp6.hi,2)+'). 사이킷런 <code>DBSCAN()</code> 의 기본값(eps=0.5, min_samples=5)을 이 자료에 그대로 쓰면 군집 '+df5.k+'개·잡음 '+df5.noise+'곳입니다. 그래서 두 값은 함께 정합니다.');
+ var rsK=roadSplit(MAPS.as),rsF=roadSplit(MAPF.as),rsD=(function(){var a=[0,0,0,0],i,ok=true,g0=-9,g1=-9;for(i=0;i<ND;i++){var rd=ROAD.charAt(i);if(rd==='가'){if(g0===-9)g0=sdef.lab[i];else if(g0!==sdef.lab[i])ok=false;}else if(rd==='나'){if(g1===-9)g1=sdef.lab[i];else if(g1!==sdef.lab[i])ok=false;}else if(sdef.lab[i]!==-1)ok=false;}return ok&&g0>=0&&g1>=0&&g0!==g1;})();
+ H('cn6','<b>이렇게 정리합니다.</b> K-평균(k=2)은 두 도로를 거의 나누지만 34곳 중 <b>'+rsK.bad+'곳</b>(도로 가 '+rsK.cnt[1][0]+'곳·도로 나 '+rsK.cnt[0][1]+'곳)이 반대 도로의 무리에 들어가고, 외딴 4곳은 잡음으로 걸러지지 못하고 두 무리에 '+rsK.cnt[0][2]+'곳·'+rsK.cnt[1][2]+'곳 들어갑니다(시작 238가지의 최저 SSE '+pf(MAPS.sse,2)+' 기준). 퍼진 시작 38가지만 돌린 SSE '+pf(MAPF.sse,2)+' 의 다른 지역 최적에서는 반대 도로로 넘어간 요청이 '+rsF.bad+'곳이고, 사이킷런은 <code>n_init=10</code> 에서 SSE '+(nis[1]||'?')+', <code>n_init=50</code> 에서 SSE '+(nis[2]||'?')+' 가 나왔습니다. 어느 지역 최적에서도 직선 경계가 도로 끝을 넘는다는 점은 같습니다. DBSCAN(eps='+pf(EPS_DEF,1)+', min_samples=3)은 군집 <b>'+sdef.k+'개</b>('+(rsD?'도로 가·도로 나가 각각 한 군집':'도로와 군집이 일치하지 않음')+'), 핵심점 '+sdef.ncore+'·경계점 '+sdef.nborder+'·잡음점 <b>'+sdef.noise+'</b>(외딴 요청 4곳과 같음)입니다. eps 를 0.5 로 줄이면 잡음이 '+s05.noise+'곳으로 늘고, 4.0 으로 키우면 잡음이 '+s40.noise+'곳으로 줄며 군집이 '+s40.k+'개가 됩니다.');
+ H('qa6a','K-평균은 군집 수 k 를 정해야 하고 그 k 를 엘보·실루엣으로 정합니다. DBSCAN 은 군집 수 대신 <b>eps(가깝다의 기준 거리)와 min_samples(몰렸다의 기준 점 수)</b>를 정해야 하고, 군집 수는 결과로 나옵니다. 둘 다 사람이 값을 정해야 한다는 점은 같고, 다른 점은 DBSCAN 에서는 eps 가 너무 작거나 크면 군집 수 자체가 엉뚱해지고(극단), 잡음점을 따로 걸러 내 준다는 것입니다. min_samples 는 이웃 거리 곡선보다 먼저 정해야 하고, 값을 올리면 쓸 수 있는 eps 구간이 좁아집니다(위 실험의 표). eps 는 이웃 거리 곡선에서 도약 앞의 값 이상이고 외딴 점이 핵심점에 닿기 전까지의 구간에서 고릅니다.');
  H('ret6','<b>§6 의 매듭.</b> 처음 물음 — 휘어진 무리는 중심까지의 거리로 갈라낼 수 없다 — 에 이렇게 답합니다. 점이 몰린 곳이 이어지는 모양을 따라가는 DBSCAN 이 도로 두 갈래를 가르고 외딴 요청을 잡음으로 걸러 냅니다. 군집 수는 정해 주지 않지만 eps 와 min_samples 를 정해야 합니다. 다음은 이 편 전체를 한 번에 짚는 답안과 요점입니다.');
- H('ans7','<b>[K-평균 · 군집 수]</b> 고객 40명의 두 열(방문 횟수, 구매액)은 단위가 달라 표준화(n 으로 나눈 표준편차)한 뒤 K-평균(n_init=10, random_state=0)을 k=1~7 로 돌렸습니다. SSE 는 '+pf(SW[0].sse,2)+'에서 '+pf(SW[6].sse,2)+'까지 줄었고, SSE 곡선의 엘보 규칙(k=1 과 k=7 을 잇는 직선에서 가장 먼 점)은 k='+EL.k+', 평균 실루엣은 k='+BESTSIL+' 에서 가장 컸습니다('+pf(SW[BESTSIL-1].sil.mean,3)+'). 두 도구가 갈려 군집 프로필로 판단했습니다. k=4 의 군집 평균은 '+p4.rows.map(function(r){return '(방문 '+pf(r.v,2)+'회, 구매액 '+pf(r.a,1)+'천 원, '+r.n+'명)';}).join(' ')+' 이며, k=3 은 방문이 적은 두 무리를 합쳐 그 군집의 실루엣이 '+simean(3,p3.rows[0])+'로 낮아졌습니다. 따라서 k='+BESTSIL+' 를 택합니다.<br><b>[DBSCAN]</b> 휘어진 도로를 따라 들어온 배달 요청 38곳은 K-평균(k=2)이 도로 가를 '+(function(){var a=[0,0];ROAD.split('').forEach(function(rd,i2){if(rd==='가')a[MAPS.as[i2]]++;});return Math.max(a[0],a[1])+'곳·'+Math.min(a[0],a[1])+'곳';})()+'으로 쪼개 도로를 따라 나누지 못했습니다. DBSCAN(eps=1.0, min_samples=3; 3번째로 가까운 점까지의 거리 곡선에서 정함)은 군집 '+s10.k+'개, 핵심점 '+s10.ncore+'·경계점 '+s10.nborder+'·잡음점 '+s10.noise+'로 두 도로를 가르고 외딴 요청 4곳을 잡음으로 걸러 냈습니다.');
+ H('ans7','<b>[K-평균 · 군집 수]</b> 고객 40명의 두 열(방문 횟수, 구매액)은 단위가 달라 표준화(n 으로 나눈 표준편차)한 뒤 K-평균(n_init=10, random_state=0)을 k=1~7 로 돌렸습니다. SSE 는 '+pf(SW[0].sse,2)+'에서 '+pf(SW[6].sse,2)+'까지 줄었고, 곡선은 k=3 에서 4 로 갈 때 '+pf(drop34,2)+' 줄고 k=4 에서 5 로 갈 때 '+pf(drop45,2)+' 줄어 k=3~4 에서 꺾입니다(직선에서 가장 먼 점 규칙은 k='+EL.k+'). 평균 실루엣은 k='+BESTSIL+' 에서 가장 컸습니다('+pf(SW[BESTSIL-1].sil.mean,3)+'). 두 도구가 갈려 군집 프로필로 판단했습니다. k=4 의 군집 평균은 '+p4.rows.map(function(r){return '(방문 '+pf(r.v,2)+'회, 구매액 '+pf(r.a,1)+'천 원, '+r.n+'명)';}).join(' ')+' 이며, k=3 은 방문이 적은 두 무리를 합쳐 그 군집의 실루엣이 '+simean(3,p3.rows[0])+'로 낮아졌습니다. 따라서 k='+BESTSIL+' 를 택합니다.<br><b>[DBSCAN]</b> 휘어진 도로를 따라 들어온 배달 요청 38곳은 K-평균(k=2)이 한 무리에 도로 가 '+rsK.cnt[0][0]+'곳·도로 나 '+rsK.cnt[0][1]+'곳·외딴 '+rsK.cnt[0][2]+'곳, 다른 무리에 도로 가 '+rsK.cnt[1][0]+'곳·도로 나 '+rsK.cnt[1][1]+'곳·외딴 '+rsK.cnt[1][2]+'곳을 넣어 34곳 중 '+rsK.bad+'곳이 반대 도로의 무리에 들어갔고 외딴 요청 4곳도 걸러 내지 못했습니다. DBSCAN 은 min_samples=3(열이 둘이라 3 이상이라는 어림)으로 정하고, 3번째 이웃 거리 곡선이 '+pf(lo,2)+' 에서 '+pf(kdd[gi+1],2)+' 로 뛰는 것과 외딴 곳에서 핵심점까지의 거리 '+pf(hi,2)+' 를 근거로 eps 가 '+pf(lo,2)+' 이상 '+pf(hi,2)+' 미만인 구간 안의 '+pf(EPS_DEF,1)+' 를 골랐습니다. 결과는 군집 '+sdef.k+'개, 핵심점 '+sdef.ncore+'·경계점 '+sdef.nborder+'·잡음점 '+sdef.noise+'로 두 도로를 가르고 외딴 요청 4곳을 잡음으로 걸러 냈습니다.');
 }
 
 /* ═══ 연결 ═══ */
@@ -974,6 +1030,7 @@ function init(){
  $('s3r').addEventListener('input',function(e){S3.r=+e.target.value;S3.s=0;fill3();});
  $('s3s').addEventListener('input',function(e){S3.s=+e.target.value;fill3();});
  $('rs3').addEventListener('click',function(){S3=clone(DEF3);fill3();});
+ $('end3').addEventListener('click',function(){S3.s=trace3().length-1;fill3();});
  onBtn('f3k',function(b){S3B.k=+b.getAttribute('data-k');fill3b();});
  $('s3n').addEventListener('input',function(e){S3B.n=+e.target.value;fill3b();});
  $('rs3b').addEventListener('click',function(){S3B=clone(DEF3B);fill3b();});
