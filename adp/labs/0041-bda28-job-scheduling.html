@@ -174,15 +174,15 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 모두 평균 기준선과 로그 회귀의 RMSE와 네 등급 건수, 선형 모델의 5겹 혼동행렬·정확도·총비용, 선형·트리·배깅의 정확도·카파·총비용 순위, 기대비용 최소 규칙의 총비용, 기준선과 새 자료 100벌의 비용 비교를 쓰는 순서입니다.">
   <b>[문제]</b> 한 고성능 계산 센터의 스케줄러가 계산 작업 <b>140건</b>을 기록했습니다. 140건은 이 센터에 앞으로 들어올 작업 전체에서 뽑은 <b>표본</b>으로 읽습니다. 열은 넷입니다. <code>id</code> 는 1~140 번호, <code>x1</code> 은 <b>입력 크기</b>(작업이 읽는 자료의 크기를 점수로 옮긴 값, 소수 둘째 자리), <code>x2</code> 는 <b>반복 수</b>(작업 안의 계산을 되풀이하는 횟수, 정수), <code>sec</code> 는 <b>실행 시간</b>(초, 소수 둘째 자리)입니다. 스케줄러는 작업이 들어오는 순간 <code>x1</code>·<code>x2</code> 만 알고 <code>sec</code> 는 작업이 끝나야 압니다.
   스케줄러는 작업을 네 개의 큐 가운데 하나에 넣고, 큐의 이름이 곧 <b>등급</b>입니다. 실행 시간이 10초 미만이면 <b>VF</b>(매우 짧음), 10초 이상 50초 미만이면 <b>F</b>(짧음), 50초 이상 130초 미만이면 <b>M</b>(보통), 130초 이상이면 <b>L</b>(김)입니다. 경계 10·50·130초는 현장이 정한 가정입니다.
-  <b>비용</b>은 잘못된 큐에 넣었을 때 생기는 대기 시간 낭비입니다. 아래 표는 <b>예측한 등급(행)</b>과 <b>실제 등급(열)</b>의 칸마다 건당 비용을 정합니다. 맞히면 0 이고, 짧은 큐(VF·F)에 긴 작업을 넣으면 뒤의 작업이 줄줄이 밀려 5 또는 10, M·L 큐에 넣은 작업이 틀리면 1 이하입니다. 이 값은 자료에서 나오지 않고 현장이 정한 가정입니다. 총비용은 칸마다 건수에 비용을 곱해 더한 값입니다.
+  <b>비용</b>은 잘못된 큐에 넣었을 때 생기는 대기 시간 낭비입니다. 아래 표는 <b>예측한 등급(행)</b>과 <b>실제 등급(열)</b>의 칸마다 건당 비용을 정합니다. 맞히면 0 입니다. 틀린 칸은 두 가지로 값을 정했습니다. 짧은 큐(VF·F)에 보통·긴 작업(M·L)을 넣으면 그 작업이 큐를 오래 막아 뒤의 작업이 줄줄이 밀리므로 5(VF 큐에 L 이면 10)입니다. 그 밖의 틀림은 — 한 칸 어긋나거나 짧은 작업을 긴 큐에 넣는 것 — 작업 한 건의 대기가 제 몫과 달라지는 정도라서 모두 1 입니다. 이 값들은 자료에서 나오지 않고 현장이 정한 가정입니다. 특히 「M·L 큐에 틀리게 넣어도 1」이라는 여섯 칸이 이 편의 결론을 크게 좌우하므로, §4 에서 그 값을 올려 가며 결론이 어떻게 움직이는지 직접 확인합니다. 총비용은 칸마다 건수에 비용을 곱해 더한 값입니다.
   <div class="tbwrap"><table class="gt" id="tbCostDef"></table></div>
   <b>이 자료로 무엇을 묻는가</b> — <b>"작업을 큐에 넣는 판정을 어떻게 세워야 총비용이 줄고, 그 줄어듦이 새 작업 자료에서도 되풀이되는가."</b> 다섯 가지를 풉니다.
   <ol>
     <li>실행 시간을 그대로 맞혔을 때의 RMSE(평균만 답하는 기준선과 로그 회귀 5겹)를 쓰고, 네 등급의 건수와 가장 흔한 등급만 답하는 정확도를 쓰세요(§1).</li>
     <li>선형 모델(다항 로지스틱)의 5겹 혼동행렬·정확도·총비용을 쓰고, 거의 예측하지 못하는 등급이 어느 것인지 쓰세요(§2).</li>
-    <li>선형·트리·배깅을 정확도·카파·총비용으로 줄 세우고, 순서가 같은지 쓰세요(§3).</li>
-    <li>같은 5겹 확률에 기대비용 최소 규칙을 얹은 총비용과 정확도를 쓰고, 두 규칙이 어느 작업에서 갈리는지 쓰세요(§4).</li>
-    <li>이 자료의 기준선(가장 흔한 등급만 답하기, M 만 답하기)과 견주고, 새 자료 100벌에서 그 차이가 되풀이되는지 판정하세요(§5).</li>
+    <li>§1 의 회귀 예측을 등급으로 바꾼 것과 선형·트리·배깅을 정확도·카파·총비용으로 줄 세우고, 순서가 같은지 쓰세요(§3).</li>
+    <li>같은 5겹 확률에 기대비용 최소 규칙을 얹은 총비용과 정확도를 쓰고, 두 규칙이 어느 작업에서 갈리는지, 규칙이 작업을 M 으로 얼마나 보냈는지 쓰세요. 이어서 비용표의 싼 틀림 값을 올리면 결과가 어떻게 되는지, 확률이 평균 수준에서 맞는지, 회귀에서 만든 확률 위에서도 규칙이 통하는지 쓰세요(§4).</li>
+    <li>이 자료의 기준선(가장 흔한 등급만 답하기, M 만 답하기)과 견주고, 새 자료 100벌에서 그 차이(회귀에서 만든 확률 위의 규칙 포함)가 되풀이되는지 판정하세요(§5).</li>
   </ol>
   <details><summary>자료를 만든 규칙과 정의 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
     <ul style="margin:.2rem 0;padding-left:1.1rem">
@@ -195,10 +195,12 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
       <li><b>이 자료</b>: n = 140, g = 28001. 파일 <code>jobs28.csv</code> 는 첫 줄이 <code>id,x1,x2,sec</code>, 이후 줄이 <code>번호,x1,x2,sec</code>(번호는 1부터, 숫자는 필요한 자리까지만 씁니다 — 2.10 은 2.1, 10.00 은 10 — 줄바꿈은 <code>\n</code>)입니다. <b>새 자료 100벌</b>: 벌 번호 r = 1~100 번째 자료는 n = 140, g = 280000 + 10007·r 이고, 배깅의 시드는 500000 + 7·r 입니다.</li>
       <li><b>등급</b>: sec &lt; 10 이면 VF(0), sec &lt; 50 이면 F(1), sec &lt; 130 이면 M(2), 아니면 L(3).</li>
       <li><b>5겹</b>(15장): 번호를 0부터 매겨, 번호를 5로 나눈 나머지가 같은 건을 한 조로 묶습니다. 한 조를 빼고 맞춘 모델이 빼 둔 조를 예측하고, 다섯 번 되풀이해 140건 모두의 예측을 얻습니다. 아래 모든 점수는 훈련 조에서 평균·표준편차(n 으로 나눔)로 눈금을 맞춘 뒤 계산합니다.</li>
-      <li><b>선형 모델</b>(다항 로지스틱): 눈금을 맞춘 두 값 z1, z2 로 등급 k = 0~3 마다 <code>점수_k = 절편_k + 계수_k1·z1 + 계수_k2·z2</code> 를 만들고, 확률은 <code>P(k) = e^점수_k ÷ Σ e^점수_j</code> 입니다. 절편·계수는 0 에서 시작해 학습률 0.3 으로 800번 경사하강(계수에 벌점 0.01, 절편에는 벌점 없음)해 얻습니다. 반복 횟수를 고정한 풀이라 목적식의 정확한 최솟값과 조금 다를 수 있습니다.</li>
+      <li><b>선형 모델</b>(다항 로지스틱): 눈금을 맞춘 두 값 z1, z2 로 등급 k = 0~3 마다 <code>점수_k = 절편_k + 계수_k1·z1 + 계수_k2·z2</code> 를 만들고, 확률은 <code>P(k) = e^점수_k ÷ Σ e^점수_j</code> 입니다. 절편·계수는 12개이고, 0 에서 시작해 학습률 0.3 으로 800번 경사하강(줄이려는 값이 작아지는 쪽으로 조금씩 옮기는 되풀이)해 얻습니다. 줄이려는 값(목적식)은 <b>훈련 조의 작업마다 정답 등급에 준 확률에 −ln 을 씌운 값의 평균</b>(<b>교차 엔트로피</b> — 정답에 높은 확률을 줄수록 작음)에 <b>계수 제곱합 × (벌점 0.01 의 절반)</b>을 더한 것이며 절편에는 벌점이 없습니다. 반복 횟수를 고정한 풀이라 목적식의 정확한 최솟값과 조금 다를 수 있습니다.</li>
       <li><b>트리</b>(지니 나무): 한 묶음에서 등급이 섞인 정도 <code>지니 = 1 − Σ(등급 비율)²</code> 가 질문 하나 「x1 ≤ 문턱」 또는 「x2 ≤ 문턱」 으로 두 묶음으로 나눈 뒤 가장 많이 줄어드는 질문을 고릅니다(문턱은 이웃한 서로 다른 값의 가운데). 줄어든 양이 2e-9 이하이면 쪼개지 않고, 깊이 4 에 닿거나 묶음이 6건 미만이거나 한 등급뿐이면 멈춥니다. 잎의 판정은 가장 많은 등급(같으면 앞 등급)입니다.</li>
       <li><b>배깅</b>: 훈련 조에서 중복을 허용해 같은 건수를 뽑은 표본으로 트리 7그루를 만들고(조 f 의 k 번째 그루는 난수 시드 mix32(배깅 시드 + f, k)), 한 등급에 투표한 그루의 비율을 그 등급의 <b>투표 비율</b>(7그루이므로 1/7 단위)이라 부릅니다. 판정은 투표 비율이 가장 큰 등급입니다.</li>
-      <li><b>기대비용 최소 규칙</b>(§4): 확률 P 인 작업에 대해 예측 등급 c 마다 <code>기대비용(c) = Σ_a P(a) × COST[c][a]</code> 를 구해 가장 작은 c 를 고릅니다(같으면 앞 등급). <b>비대칭 정도 s</b>(§4 슬라이더)는 틀린 칸의 비용을 <code>1 + s × (원래 비용 − 1)</code> 로 바꾸는 값이며 s = 1 이 위 표입니다.</li>
+      <li><b>기대비용 최소 규칙</b>(§4): 확률 P 인 작업에 대해 예측 등급 c 마다 <code>기대비용(c) = Σ_a P(a) × COST[c][a]</code> 를 구해 가장 작은 c 를 고릅니다(같으면 앞 등급). <b>비대칭 정도 s</b>(§4 슬라이더)는 틀린 칸의 비용을 <code>1 + s × (원래 비용 − 1)</code> 로 바꾸는 값이며 s = 1 이 위 표입니다. <b>도피 비용 q</b>(§4 둘째 슬라이더)는 비용표에서 M 행과 L 행의 틀린 여섯 칸(원래 1)을 q 로 바꾸는 값이며 q = 1 이 위 표입니다.</li>
+      <li><b>회귀에서 만든 확률</b>(§4): 로그 회귀의 훈련 조 잔차(실제 로그 시간 − 예측 로그 시간)의 제곱합을 (훈련 건수 − 3)으로 나눈 제곱근을 σ 라 하고, 작업 하나의 예측 로그 시간을 μ 라 합니다. 그 작업의 로그 시간이 평균 μ·표준편차 σ 인 정규분포로 흩어진다고 보고, 등급 경계의 로그(ln 10·ln 50·ln 130)가 나눈 네 구간의 확률을 P(a) 로 씁니다. 로그 시간의 흩어짐이 정말 정규분포일 때만 확률이 정직합니다.</li>
+      <li><b>브라이어 점수</b>(§4): 작업마다 (각 등급의 확률 − 그 등급이 정답이면 1, 아니면 0)² 을 네 등급에 대해 더하고, 140건에서 평균한 값입니다. 0 이 완벽하고 클수록 확률이 실제와 멉니다.</li>
       <li><b>새 자료 100벌 판정</b>: 벌마다 같은 방법으로 전략별 5겹 총비용을 재고, 두 전략의 <b>짝 차이</b>(같은 벌에서 비용의 차이)의 평균을 표준오차(벌 사이 표준편차 ÷ √100)로 나눈 값이 2 이상이면 <b>구별됨</b>이라 부릅니다(26장·27장과 같은 기준).</li>
     </ul>
   </details>
@@ -221,12 +223,12 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
   <ol>
     <li>RMSE·기준선 (baseline)·로그 회귀·5겹·등급·불균형 — §1</li>
-    <li>혼동행렬·비용행렬·총비용·정밀도 (precision)·재현율 (recall)·점수(로짓)에 값을 더하기 — §2</li>
+    <li>혼동행렬·비용행렬·총비용·정밀도 (precision)·재현율 (recall)·점수(로짓)·소프트맥스·교차 엔트로피·점수에 값을 더하기 — §2</li>
     <li>지니 불순도·트리·배깅·투표 비율·카파 (kappa) — §3</li>
-    <li>기대비용·기대비용 최소 규칙·argmax 규칙·비대칭 정도 s — §4</li>
+    <li>기대비용·기대비용 최소 규칙·argmax 규칙·비대칭 정도 s·도피 비용 q·브라이어 점수 (Brier score) — §4</li>
     <li>짝 차이·구별됨 — §5 (표준오차는 26장에서 정의한 것을 이 편의 새 자료 100벌에 다시 씁니다)</li>
   </ol>
-  <div class="note"><b>문자 약속</b>: <b>x1</b>·<b>x2</b> 는 입력 크기·반복 수, <b>n</b> 은 건수(140), <b>c</b> 는 <b>예측한</b> 등급, <b>a</b> 는 <b>실제</b> 등급(둘 다 VF·F·M·L 중 하나), <b>P(a)</b> 는 모델이 그 작업을 실제로 a 등급이라고 보는 확률, <b>COST[c][a]</b> 는 예측 c·실제 a 일 때 건당 비용, <b>d</b> 는 §2 슬라이더가 L 의 점수에 더하는 값, <b>s</b> 는 §4 의 비대칭 정도, <b>r</b> 은 새 자료 100벌의 벌 번호(20장·22장·27장과 같은 글자)입니다. 이 편에는 검정이 나오지 않으므로 p값은 나오지 않습니다. 이 편의 숫자는 따로 표시하지 않으면 이 140건과 5겹으로 모은 예측의 값이고, 새 자료 100벌의 값에는 따로 표시합니다.</div>
+  <div class="note"><b>문자 약속</b>: <b>x1</b>·<b>x2</b> 는 입력 크기·반복 수, <b>n</b> 은 건수(140), <b>c</b> 는 <b>예측한</b> 등급, <b>a</b> 는 <b>실제</b> 등급(둘 다 VF·F·M·L 중 하나), <b>P(a)</b> 는 모델이 그 작업을 실제로 a 등급이라고 보는 확률, <b>COST[c][a]</b> 는 예측 c·실제 a 일 때 건당 비용, <b>d</b> 는 §2 슬라이더가 L 의 점수에 더하는 값, <b>s</b> 는 §4 의 비대칭 정도, <b>q</b> 는 §4 의 도피 비용, <b>μ</b>·<b>σ</b> 는 §4 에서 로그 회귀가 작업 하나에 내는 예측 로그 시간과 잔차의 표준편차, <b>r</b> 은 새 자료 100벌의 벌 번호(20장·22장·27장과 같은 글자)입니다. 이 편에는 검정이 나오지 않으므로 p값은 나오지 않습니다. 이 편의 숫자는 따로 표시하지 않으면 이 140건과 5겹으로 모은 예측의 값이고, 새 자료 100벌의 값에는 따로 표시합니다.</div>
 </div>
 
 <div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>정하기 → 재기 → 고치기</b> 세 걸음입니다. 정하기는 무엇을 맞힐지(초가 아니라 등급)와 틀림이 얼마나 아픈지(비용)를 정하는 일, 재기는 모델들을 그 잣대로 세워 보는 일, 고치기는 모델은 그대로 두고 판정 규칙을 고친 뒤 기준선과 새 자료로 확인하는 일입니다. 모델을 맞추는 일은 모두 5겹의 훈련 조 안에서만 하고, 빼 둔 조와 새 자료 100벌은 채점에만 씁니다.
@@ -234,9 +236,9 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th><th>앞 장에서 온 도구</th></tr>
     <tr><td>§1 초가 아니라 등급</td><td class="l">시간을 직접 맞히는 오차와 네 등급의 건수 치우침 보기</td><td><b>정하기</b></td><td class="l">16장 RMSE, 15장 5겹</td></tr>
     <tr><td>§2 혼동행렬과 비용</td><td class="l">4×4 표와 비용행렬로 총비용 재기</td><td><b>정하기</b>(비용) · <b>재기</b>(표)</td><td class="l">10장 로지스틱, 27장 비용</td></tr>
-    <tr><td>§3 세 모델 줄 세우기</td><td class="l">선형·트리·배깅을 정확도·카파·총비용으로 비교</td><td><b>재기</b></td><td class="l">22장 카파, 25장 트리·배깅</td></tr>
-    <tr><td>§4 기대비용 최소 규칙</td><td class="l">같은 확률 위에서 판정 규칙만 바꾸기</td><td><b>고치기</b></td><td class="l">27장 비용 문턱</td></tr>
-    <tr><td>§5 기준선과 100벌</td><td class="l">단순 기준선과 견주고 새 자료 100벌로 판정</td><td><b>고치기</b>(확인)</td><td class="l">26장 새 자료 100벌</td></tr>
+    <tr><td>§3 네 후보 줄 세우기</td><td class="l">회귀 변환·선형·트리·배깅을 정확도·카파·총비용으로 비교</td><td><b>재기</b></td><td class="l">16장 회귀, 22장 카파, 25장 트리·배깅</td></tr>
+    <tr><td>§4 기대비용 최소 규칙</td><td class="l">같은 확률 위에서 판정 규칙만 바꾸고, 규칙이 기대는 비용표와 확률을 점검</td><td><b>고치기</b></td><td class="l">22장 확률 보정, 27장 비용 문턱</td></tr>
+    <tr><td>§5 기준선과 100벌</td><td class="l">단순 기준선과 견주고, 회귀에서 만든 확률 위의 규칙까지 새 자료 100벌로 판정</td><td><b>고치기</b>(확인)</td><td class="l">26장 새 자료 100벌</td></tr>
     <tr><td>§6 답안과 요점</td><td class="l">Python 코드와 출력, 외울 것</td><td>전 걸음</td><td class="l">27장 답안</td></tr>
   </table></div>
 </div>
@@ -268,11 +270,11 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <h2><span class="step">2</span>막힘 — 등급이 넷이면 정확도 하나로는 어디서 틀리는지 알 수 없는데, 틀림은 종류마다 값이 다르다</h2>
 <p class="where">뼈대 걸음 <b>정하기</b>(비용) · <b>재기</b>(혼동행렬) — 틀림을 칸마다 세고, 칸마다 비용을 곱해 한 숫자로 합칩니다.</p>
 <p style="font-size:.94rem">§1 의 정확도는 맞힌 건수의 비율이라, 틀린 건이 어느 큐에서 어느 큐로 잘못 갔는지를 가리지 않습니다. 틀림을 종류별로 세는 표가 <b>혼동행렬</b>입니다. <b>행은 예측한 등급, 열은 실제 등급</b>이고, 칸 (c, a) 는 예측 c·실제 a 인 작업의 수입니다. 대각선이 맞힌 건입니다(scikit-learn 의 <code>confusion_matrix(y, pred)</code> 는 행이 실제라서 <code>.T</code> 로 뒤집어야 이 표와 같습니다). 각 칸에 문제의 비용을 곱해 더한 것이 <b>총비용</b>입니다.</p>
-<p style="font-size:.94rem">표를 채울 예측은 <b>선형 모델</b>이 냅니다. 두 입력으로 등급 넷의 <b>점수</b>(로짓이라고도 합니다)를 만들고, 점수를 확률로 바꾸는 식 P(a) = e^점수_a ÷ Σ e^점수_j (<b>소프트맥스</b>, 점수가 클수록 확률이 크고 넷의 합이 1 이 됩니다)로 그 작업이 실제로 a 등급일 확률 P(a) 를 냅니다. 판정은 확률이 가장 큰 등급을 고르는 <b>argmax 규칙</b>입니다. 이 모델에는 조작할 손잡이가 하나 있습니다. L 등급의 점수에 값 d 를 더한 뒤 argmax 를 하면 L 이 더 쉽게 뽑힙니다. 정밀도와 재현율도 칸에서 읽습니다. <b>정밀도</b>는 그 등급으로 예측한 건 가운데 실제로 그 등급인 비율(행 기준), <b>재현율</b>은 실제로 그 등급인 건 가운데 그 등급으로 예측된 비율(열 기준)이고, 분모가 0 이면 「—」입니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 1) d = 0 에서 M 행·L 행에 건수가 얼마나 있는지 2) d 를 올릴 때 정확도 곡선과 총비용 곡선이 같은 방향으로 움직이는지 3) 어느 d 에서 정밀도가 「—」로 바뀌는지 보세요.</div>
+<p style="font-size:.94rem">표를 채울 예측은 <b>선형 모델</b>이 냅니다. 이름은 선형이지만 10장의 로지스틱(점수 하나로 두 등급을 가르는 것)을 네 등급으로 넓힌 <b>다항 로지스틱</b>입니다. 두 등급일 때는 점수 하나로 충분했지만 네 등급이면 <b>등급마다 점수가 하나씩</b> 필요해서, 등급 k 의 <b>점수</b>(로짓이라고도 합니다)를 <code>절편_k + 계수_k1 × z1 + 계수_k2 × z2</code> 로 만듭니다(z1·z2 는 눈금을 맞춘 두 입력이고 숫자는 4등급 × 3개 = 12개입니다). 점수를 확률로 바꾸는 식이 P(a) = e^점수_a ÷ Σ e^점수_j (<b>소프트맥스</b> — 점수가 클수록 확률이 크고 넷의 합이 1 이 됩니다)이고, 그 작업이 실제로 a 등급일 확률 P(a) 가 나옵니다. 12개 숫자는 훈련 조의 작업마다 <b>정답 등급에 준 확률에 −ln 을 씌운 값의 평균</b>(<b>교차 엔트로피</b> — 정답에 높은 확률을 줄수록 작아집니다)에 계수 제곱합의 벌점을 더한 값을 줄이는 쪽으로 800번 조금씩 옮겨 얻습니다. 판정은 확률이 가장 큰 등급을 고르는 <b>argmax 규칙</b>입니다. 이 모델에는 조작할 손잡이가 하나 있습니다. L 등급의 점수에 값 d 를 더하면 L 의 e^점수가 e^d 배가 되고 넷의 합이 다시 1 이 되도록 나뉘므로, <b>L 의 확률은 오르고 나머지 셋은 같은 비율로 줄어듭니다</b>. 이렇게 바꾼 확률로 argmax 를 하면 L 이 더 쉽게 뽑힙니다. 정밀도와 재현율도 칸에서 읽습니다. <b>정밀도</b>는 그 등급으로 예측한 건 가운데 실제로 그 등급인 비율(행 기준), <b>재현율</b>은 실제로 그 등급인 건 가운데 그 등급으로 예측된 비율(열 기준)이고, 분모가 0 이면 「—」입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) d = 0 에서 M 행·L 행에 건수가 얼마나 있는지 2) d 를 올릴 때 정확도가 가장 높은 d 와 총비용이 가장 낮은 d 가 같은 자리인지 3) 어느 d 에서 정밀도가 「—」로 바뀌는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">L 점수에 더하는 값 d 를 움직이며 보는 혼동행렬 — 행 = 예측, 열 = 실제</div>
-  <div class="ctrl"><label for="sD2">L 점수에 더하는 값 d</label><input type="range" id="sD2" min="0" max="4" step="0.5" value="0"><output id="oD2"></output></div>
+  <div class="ctrl"><label for="sD2">L 점수에 더하는 값 d</label><input type="range" id="sD2" min="0" max="8" step="0.5" value="0"><output id="oD2"></output></div>
   <div class="fbrow"><button class="fb" id="rD2" type="button">처음으로 (d = 0)</button></div>
   <div class="tbwrap"><table class="gt" id="tb2"></table></div>
   <div class="tbwrap"><table class="gt" id="tb2p"></table></div>
@@ -292,10 +294,10 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <!-- ═══════════ §3 ═══════════ -->
 <h2><span class="step">3</span>막힘 — 모델을 바꾸면 정확도 순서와 비용 순서가 같은가</h2>
 <p class="where">뼈대 걸음 <b>재기</b> — 같은 5겹 조로 세 모델을 정확도·카파·총비용 세 잣대에 세웁니다.</p>
-<p style="font-size:.94rem">두 모델을 더 놓습니다. <b>트리</b>는 「x1 이 얼마 이하인가」 같은 질문을 차례로 던져 작업을 갈라 나가는 모델입니다. 질문은 <b>지니 불순도</b>(한 묶음에 등급이 섞인 정도, 1 − Σ(등급 비율)²)가 가장 많이 줄어드는 것을 고르고, 깊이 4 까지 갑니다(25장). <b>배깅</b>은 훈련 조에서 중복을 허용해 뽑은 표본마다 트리를 만들어 7그루를 모으는 방법으로, 한 등급에 투표한 그루의 비율이 그 등급의 투표 비율입니다. 마지막 잣대 <b>카파</b>는 우연히 맞힐 몫을 뺀 일치 정도로, (맞힌 비율 − 우연히 맞힐 비율) ÷ (1 − 우연히 맞힐 비율)입니다(22장).</p>
-<div class="read"><b>무엇을 볼지</b> — 1) 단추로 세 모델의 혼동행렬을 바꿔 볼 때 M·L 행이 얼마나 채워지는지 2) 정확도 막대와 총비용 막대에서 모델의 순서가 같은지 3) 표의 「틀린 건당 비용」이 모델마다 얼마나 다른지 보세요.</div>
+<p style="font-size:.94rem">후보를 셋 더 놓습니다. 하나는 §1 의 로그 회귀 예측 시간을 큐 등급으로 바꾼 <b>회귀→등급</b>(예측이 10초 미만이면 VF, 50초 미만이면 F … 로 읽습니다)이고, 나머지 둘은 분류 모델입니다. <b>트리</b>는 「x1 이 얼마 이하인가」 같은 질문을 차례로 던져 작업을 갈라 나가는 모델입니다. 질문은 <b>지니 불순도</b>(한 묶음에 등급이 섞인 정도, 1 − Σ(등급 비율)²)가 가장 많이 줄어드는 것을 고르고, 깊이 4 까지 갑니다(25장). <b>배깅</b>은 훈련 조에서 중복을 허용해 뽑은 표본마다 트리를 만들어 7그루를 모으는 방법으로, 한 등급에 투표한 그루의 비율이 그 등급의 투표 비율입니다. 마지막 잣대 <b>카파</b>는 우연히 맞힐 몫을 뺀 일치 정도로, (맞힌 비율 − 우연히 맞힐 비율) ÷ (1 − 우연히 맞힐 비율)입니다(22장).</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 단추로 네 후보의 혼동행렬을 바꿔 볼 때 M·L 행이 얼마나 채워지는지 2) 정확도 막대와 총비용 막대에서 후보의 순서가 같은지 3) 표의 「틀린 건당 비용」이 후보마다 얼마나 다른지 보세요.</div>
 <div class="lab">
-  <div class="labtitle">세 모델의 혼동행렬과 세 잣대 — 단추로 모델을 고르면 표가 바뀝니다</div>
+  <div class="labtitle">네 후보의 혼동행렬과 세 잣대 — 단추로 후보를 고르면 표가 바뀝니다</div>
   <div class="fbrow" id="f3"></div>
   <div class="tbwrap"><table class="gt" id="tb3m"></table></div>
   <div class="readout" id="ro3m"></div>
@@ -340,6 +342,42 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <div class="qna" data-label="비용행렬이 대칭이었다면 두 규칙은 어떻게 되나요?" data-q="오분류 비용이 모두 같으면 기대비용 최소 규칙과 argmax 규칙의 결과는 어떻게 되나요?">
   <p id="qa4a"></p>
 </div>
+
+<p style="font-size:.94rem"><b>이 규칙의 결과를 믿어도 되는지 네 가지를 점검합니다.</b> 1) 규칙이 작업을 어디로 보냈는가 2) 비용표에서 M·L 큐에 틀리게 넣는 값이 싼 것이 결론을 만든 것은 아닌가 3) 규칙이 믿고 쓴 확률은 정직한가 4) 그 확률을 꼭 분류 모델이 내야 하는가.</p>
+
+<p style="font-size:.94rem"><b>점검 1 — 규칙은 작업을 어디로 보냈는가.</b> 위 슬라이더에서 s = 1 일 때의 판정을 4×4 표로 펼칩니다(§2 와 같은 읽는 법입니다).</p>
+<div class="lab">
+  <div class="labtitle">기대비용 최소 규칙의 혼동행렬 — 선형 5겹 확률, 문제의 비용표(s = 1)</div>
+  <div class="tbwrap"><table class="gt" id="tb4m"></table></div>
+  <div class="readout" id="ro4m"></div>
+</div>
+
+<p style="font-size:.94rem"><b>점검 2 — 싼 틀림의 값이 결론을 만들었는가.</b> 점검 1 의 쏠림은 비용표에서 M 행과 L 행의 틀린 여섯 칸이 모두 1 이기 때문에 가능합니다. 이 여섯 칸의 값을 <b>도피 비용 q</b>(틀려도 값이 작아 규칙이 몰려가는 큐의 값)라 부르고 1 에서 5 까지 올려 봅니다. 같은 확률에서 규칙은 새 표로 판정을 다시 고르고, 다른 전략은 판정은 그대로 두고 값만 새 표로 매깁니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) q 를 올릴 때 규칙이 M 으로 예측하는 작업 수가 어떻게 되는지 2) 가장 싼 전략이 어느 q 에서 규칙에서 다른 것으로 바뀌는지 3) M 만 답하기의 총비용이 q 에 어떻게 따라 오르는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">M·L 큐에 틀리게 넣는 값 q 를 올리며 보는 전략별 총비용 — 같은 선형 5겹 확률</div>
+  <div class="ctrl"><label for="sQ4">도피 비용 q</label><input type="range" id="sQ4" min="1" max="5" step="0.5" value="1"><output id="oQ4"></output></div>
+  <div class="fbrow"><button class="fb" id="rQ4" type="button">처음으로 (q = 1)</button></div>
+  <div class="tbwrap"><table class="gt" id="tb4q"></table></div>
+  <div class="readout" id="ro4q"></div>
+</div>
+<div class="concl"><p id="cn4q"></p></div>
+
+<p style="font-size:.94rem"><b>점검 3 — 규칙이 믿은 확률은 정직한가.</b> 기대비용 규칙은 확률이 실제 비율과 맞는다고 믿고 계산합니다. 가장 약한 확인은 등급마다 확률의 평균이 실제 비율과 맞는지입니다. 22장의 보정은 확률 구간마다 같은 비교를 하는 것인데, 이 편의 140건은 L 이 3건뿐이라 구간마다 건수가 모자라 평균 수준까지만 봅니다.</p>
+<div class="lab">
+  <div class="labtitle">선형 5겹 확률의 평균 대 실제 비율 — 등급별</div>
+  <div class="tbwrap"><table class="gt" id="tb4h"></table></div>
+  <div class="readout" id="ro4h"></div>
+</div>
+
+<p style="font-size:.94rem"><b>점검 4 — 그 확률을 꼭 분류 모델이 내야 하는가.</b> §3 에서 회귀→등급이 가장 쌌으므로, 분류 모델을 따로 세우는 이유가 무엇인지 되묻게 됩니다. 규칙에 필요한 것은 등급별 확률입니다. 회귀는 예측 로그 시간 μ 한 숫자만 주지만, 훈련 조 잔차의 표준편차 σ 를 함께 쓰고 로그 시간이 평균 μ·표준편차 σ 로 흩어진다(가운데가 높고 양쪽이 대칭인 종 모양, 곧 정규분포)고 가정하면 네 등급 구간에 놓일 확률이 나옵니다. 확률이 실제와 얼마나 가까운지는 <b>브라이어 점수</b>(Brier score)로 잽니다. 작업마다 (각 등급의 확률 − 그 등급이 정답이면 1, 아니면 0)² 을 네 등급에 대해 더하고 140건에서 평균한 값으로, 0 이 완벽하고 클수록 나쁩니다. 아래에서 확률을 내는 방법 다섯 가지에 같은 규칙을 얹습니다. 마지막 줄은 작업을 가리지 않고 등급 비율만 확률로 쓰는 경우입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 브라이어 점수가 작은 순서와 규칙 뒤 총비용이 낮은 순서가 같은지 2) 배깅이 7그루에서 51그루로 늘 때 두 값이 얼마나 변하는지 3) 회귀에서 만든 확률의 줄이 선형의 줄과 어떻게 다른지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">확률을 내는 방법별 브라이어 점수와, 같은 기대비용 규칙을 얹은 총비용</div>
+  <div class="tbwrap"><table class="gt" id="tb4r"></table></div>
+  <div class="readout" id="ro4r"></div>
+</div>
+<div class="concl"><p id="cn4r"></p></div>
 <p style="font-size:.94rem" id="ret4"></p>
 
 <!-- ═══════════ §5 ═══════════ -->
@@ -366,7 +404,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <ol style="margin:.3rem 0 0;padding-left:1.2rem">
     <li><b>비용행렬은 살아 있는 설정값입니다.</b> 이 편의 비용 0·1·5·10 은 현장이 정한 가정이고, 조직의 우선순위가 바뀌면(예: 짧은 작업의 신속한 처리가 더 중요해짐) 최적 판정도 다시 계산해야 합니다. 기대비용 최소 규칙은 비용행렬을 코드에 박지 말고 업무팀과 주기적으로 검토하는 입력으로 둡니다.</li>
     <li><b>재학습 주기를 정합니다.</b> 모델과 규칙은 이 140건의 분포(등급 경계와 입력·시간의 관계)를 바탕으로 만들었으므로, 작업의 성격이 바뀌면 비용행렬이 그대로여도 판정이 낡습니다. 입력 분포와 등급 비율을 감시하는 절차가 비용행렬 검토와 별개로 필요합니다.</li>
-    <li><b>오판했을 때 되돌릴 길을 둡니다.</b> 규칙은 거의 모든 작업을 M 큐로 보내므로(§4), 긴 작업이 섞여 들어와도 M 큐의 대기가 감당 가능한지(지연 허용치)와 큐를 옮기는 절차가 있는지 현장과 확인합니다.</li>
+    <li><b>오판했을 때 되돌릴 길을 둡니다.</b> 규칙은 작업의 상당수를 M 큐로 보내므로(§4 점검 1), 긴 작업이 섞여 들어와도 M 큐의 대기가 감당 가능한지(지연 허용치)와 큐를 옮기는 절차가 있는지 현장과 확인합니다.</li>
   </ol>
 </div>
 <div class="qna" data-label="비용행렬을 다시 만들 여력이 없으면 그대로 써도 되나요?" data-q="운영팀이 당분간 비용행렬을 그대로 쓰겠다고 하는데, 그 사이 작업의 성격이 크게 달라져도 안전한가요?">
@@ -382,7 +420,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li><b>선형 모델</b>: 화면과 코드의 본문은 같은 고정 반복 경사하강이고, 시험장 도구 <code>LogisticRegression</code> 은 같은 목적식을 다른 풀이로 풉니다. 5겹 판정이 140건 모두 같았고 총비용도 같았지만(코드 출력 6), 확률은 소수 둘째 자리 안팎으로 다를 수 있습니다.</li>
     <li><b>트리</b>: 직접 짠 트리는 같은 점수 후보에서 앞의 열을 고르는 규칙이 정해져 있습니다. <code>DecisionTreeClassifier</code> 는 같은 점수 후보의 순서를 <code>random_state</code> 로 정하므로 값이 시드에 따라 바뀝니다. 코드는 시드 0~19 에서 총비용의 범위를 보입니다.</li>
     <li><b>배깅</b>: 직접 짠 배깅은 그루가 정한 등급의 투표 비율(1/7 단위)을 확률로 쓰고, <code>BaggingClassifier</code> 의 <code>predict_proba</code> 는 그루의 잎 확률을 평균해 더 촘촘한 값을 냅니다. 같은 기대비용 규칙을 얹어도 총비용이 시드에 따라 크게 달라지는 까닭입니다(코드 출력 6).</li>
-    <li>새 자료 100벌은 교재가 정한 장치입니다. 시험장에서는 새 자료를 만들 수 없으므로 5겹으로 재는 일까지가 답안입니다.</li>
+    <li id="liSeed"></li>
+    <li>§4 의 도피 비용 q·회귀에서 만든 확률·브라이어 점수와 회귀→등급의 카파는 화면에서만 계산한 값이라 코드 출력에는 없습니다. 코드로 재려면 도피 비용은 비용행렬의 M·L 행을 고쳐 <code>exp_cost_pred</code> 에 넘기고, 회귀의 확률은 <code>scipy.stats.norm.cdf</code> 로 구간 확률을 내고, 브라이어 점수는 <code>((P - np.eye(4)[y]) ** 2).sum(1).mean()</code> 으로 냅니다(카파는 <code>acc_kappa</code>).</li>
   </ol>
 </div>
 <div class="labtitle">코드</div>
@@ -404,10 +443,11 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <ol>
     <li><b>실행 시간처럼 오른쪽으로 긴 꼬리가 있는 값은 몇 초를 맞히는 오차(RMSE)가 긴 작업 몇 건에 끌려갑니다.</b> 스케줄러의 물음이 「어느 큐인가」이면 등급으로 바꿔 부릅니다. 이 자료에서 로그 회귀의 오차는 짧은 작업에서 작고 긴 작업에서 컸습니다(§1).</li>
     <li><b>등급이 넷이면 오차표는 4×4 혼동행렬이고, 총비용은 칸마다 건수 × 비용의 합입니다.</b> 행 = 예측, 열 = 실제로 읽고(scikit-learn 은 반대라 <code>.T</code>), 예측이 한 번도 없는 등급의 정밀도는 「—」, 재현율은 0 입니다(§2).</li>
-    <li><b>정확도 순서와 비용 순서는 다를 수 있습니다.</b> 정확도는 오류의 개수만 세고 종류를 가리지 않기 때문입니다. 오류 값이 모두 같으면 두 순서는 같아집니다. 이 자료에서는 정확도 1위 선형이 비용에서는 꼴찌였고, 이것은 이 비용표와 이 자료의 5겹 한 벌에서의 결과입니다(§3).</li>
-    <li><b>비용이 칸마다 다르면 확률이 가장 큰 등급이 가장 싼 선택이 아닐 수 있습니다.</b> 기대비용 EC(c) = Σ P(a)·COST[c][a] 가 가장 작은 등급을 고르는 규칙은 모델을 다시 맞추지 않고 확률 위에서 한 줄로 적용됩니다. 비용이 맞히면 0·틀리면 모두 1 이면 argmax 와 같고, 확률이 정직하다는 믿음이 들어 있습니다(§4).</li>
-    <li><b>비교는 가장 강한 단순 기준선과 합니다.</b> 가장 흔한 등급만 답하는 기준선보다 M 만 답하는 기준선이 이 비용표에서는 훨씬 쌌고, 약한 기준선을 고르면 절감률이 부풀려집니다. 새 자료 100벌에서 기대비용 규칙은 argmax 규칙보다 100벌 모두 쌌고 선형 모델에서 가장 쌌으며, 투표 비율이 거친 7그루 배깅에서는 기준선과의 차이가 작았습니다(§5).</li>
-    <li><b>이 결론은 이 편의 비용표(0·1·5·10), 두 입력의 선형 규칙으로 만든 자료, 140건 규모 안의 이야기입니다.</b> 비용표나 등급 경계가 바뀌면 최적 판정을 다시 계산합니다. 규칙은 거의 모든 작업을 M 으로 보내므로 운영에서는 지연 허용치와 재학습 주기를 함께 정합니다(§5).</li>
+    <li><b>정확도 순서와 비용 순서는 다를 수 있습니다.</b> 정확도는 오류의 개수만 세고 종류를 가리지 않기 때문입니다. 오류 값이 모두 같으면 두 순서는 같아집니다. 이 자료에서는 선형이 정확도 2위인데 비용은 꼴찌였고(회귀→등급이 정확도·비용 모두 1위), 이것은 이 비용표와 이 자료의 5겹 한 벌에서의 결과입니다(§3).</li>
+    <li><b>비용이 칸마다 다르면 확률이 가장 큰 등급이 가장 싼 선택이 아닐 수 있습니다.</b> 기대비용 EC(c) = Σ P(a)·COST[c][a] 가 가장 작은 등급을 고르는 규칙은 모델을 다시 맞추지 않고 확률 위에서 한 줄로 적용됩니다. 비용이 맞히면 0·틀리면 모두 1 이면 argmax 와 같고, 확률이 정직하다는 믿음이 들어 있습니다. 이 자료에서 확인한 것은 등급별 확률의 평균이 실제 비율과 맞는다는 데까지입니다(§4).</li>
+    <li><b>비교는 가장 강한 단순 기준선과 합니다.</b> 가장 흔한 등급만 답하는 기준선보다 M 만 답하는 기준선이 이 비용표에서는 훨씬 쌌고, 약한 기준선을 고르면 절감률이 부풀려집니다. 새 자료 100벌에서 기대비용 규칙은 argmax 규칙보다 100벌 모두 쌌고 선형 모델과 회귀에서 만든 확률 위에서 가장 쌌습니다. 규칙의 효과는 모델의 이름이 아니라 확률의 질(브라이어 점수)에 줄 섰고, 7그루 배깅에서는 기준선과의 차이가 작았습니다(§4·§5).</li>
+    <li><b>이 결론은 이 편의 비용표(0·1·5·10), 두 입력의 로그선형 규칙으로 만든 자료, 140건 규모 안의 이야기입니다.</b> M·L 큐에 틀리게 넣는 값(1)을 올리면 규칙의 이점이 사라집니다(§4). 비용표나 등급 경계가 바뀌면 최적 판정을 다시 계산합니다. 규칙은 작업의 상당수를 M 으로 보내므로 운영에서는 지연 허용치와 재학습 주기를 함께 정합니다(§5).</li>
+    <li><b>시험장에서는 한 번 돌린 총비용 한 숫자로 「A 가 B 보다 싸다」고 쓰지 않습니다.</b> 시드가 있는 방법(트리·배깅)은 시드를 여러 개 돌려 범위를 같이 적고, 범위가 겹치면 우열을 쓰지 않으며, 새 자료로 되풀이를 볼 수 없으므로 결론을 「이 자료에서」로 한정합니다. 이 편의 방법은 비용표가 문제에 주어졌을 때(또는 정하라고 요구할 때)에 씁니다. 비용표의 값이 가정이면 그 값을 바꿔도 결론이 같은지를 한 줄로 적고, 비용표가 없으면 정확도·카파·혼동행렬로 돌아갑니다(§6).</li>
     <li>제출 답은 비용은 정수, 정확도·카파는 소수 셋째 자리 <code>f"{x:.3f}"</code>, RMSE 는 소수 첫째 자리 <code>f"{x:.1f}"</code> 로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
   </ol>
 </div>
@@ -416,7 +456,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <b>물으세요 — 근본까지.</b>
   <ul>
     <li>등급 경계를 10·50·130초가 아니라 다르게 잡으면 총비용 순서가 바뀌나요? (이 편은 경계 하나만 재었습니다)</li>
-    <li>모델의 확률을 22장의 보정으로 먼저 정직하게 고치면 배깅 같은 거친 확률에서 기대비용 규칙의 효과가 달라지나요?</li>
+    <li>§4 는 확률의 평균만 확인했습니다. 22장의 구간별 보정으로 확률을 먼저 고치면 배깅 같은 거친 확률에서 기대비용 규칙의 효과가 달라지나요?</li>
     <li>비용행렬 자체가 틀렸을 때(예: 10 이 실제로는 3) 기대비용 규칙이 얼마나 나빠지나요?</li>
     <li>L 이 단 3건뿐인데, 그 등급의 비용을 어떻게 믿을 수 있나요?</li>
     <li>M 큐에 작업이 몰리는 부작용을 비용행렬 안에 넣으려면 비용 구조를 어떻게 바꿔야 하나요?</li>
@@ -566,29 +606,47 @@ function cvAll(X,y,bagSeed,B){var n=y.length,L={lg:new Array(n),Ps:new Array(n),
 function argmaxOf(p){var b=0,k;for(k=1;k<p.length;k++)if(p[k]>p[b])b=k;return b;}
 function ecVals(p,C){var o=[],c,a;for(c=0;c<4;c++){var ec=0;for(a=0;a<4;a++)ec+=p[a]*C[c][a];o.push(ec);}return o;}
 function ecPick(p,C){var v=ecVals(p,C),b=0,c;for(c=1;c<4;c++)if(v[c]<v[b])b=c;return b;}
-function regPred(J){var n=J.n,pred=new Array(n),f,i,r,c,k;
-  for(f=0;f<5;f++){var A=[[0,0,0],[0,0,0],[0,0,0]],b=[0,0,0];
-    for(i=0;i<n;i++){if(i%5===f)continue;var v=[1,Math.log(J.x1[i]),Math.log(J.x2[i])],yy=Math.log(J.sec[i]);for(r=0;r<3;r++){b[r]+=v[r]*yy;for(c=0;c<3;c++)A[r][c]+=v[r]*v[c];}}
-    var M=[[A[0][0],A[0][1],A[0][2],b[0]],[A[1][0],A[1][1],A[1][2],b[1]],[A[2][0],A[2][1],A[2][2],b[2]]];
-    for(c=0;c<3;c++){var p=c;for(r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;var t=M[c];M[c]=M[p];M[p]=t;
-      for(r=c+1;r<3;r++){var q=M[r][c]/M[c][c];for(k=c;k<4;k++)M[r][k]-=q*M[c][k];}}
-    var be=[0,0,0];for(r=2;r>=0;r--){var s=M[r][3];for(k=r+1;k<3;k++)s-=M[r][k]*be[k];be[r]=s/M[r][r];}
-    for(i=0;i<n;i++)if(i%5===f)pred[i]=Math.exp(be[0]+be[1]*Math.log(J.x1[i])+be[2]*Math.log(J.x2[i]));}
+function regBeta(J,f){var n=J.n,A=[[0,0,0],[0,0,0],[0,0,0]],b=[0,0,0],i,r,c,k;
+  for(i=0;i<n;i++){if(i%5===f)continue;var v=[1,Math.log(J.x1[i]),Math.log(J.x2[i])],yy=Math.log(J.sec[i]);for(r=0;r<3;r++){b[r]+=v[r]*yy;for(c=0;c<3;c++)A[r][c]+=v[r]*v[c];}}
+  var M=[[A[0][0],A[0][1],A[0][2],b[0]],[A[1][0],A[1][1],A[1][2],b[1]],[A[2][0],A[2][1],A[2][2],b[2]]];
+  for(c=0;c<3;c++){var p=c;for(r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;var t=M[c];M[c]=M[p];M[p]=t;
+    for(r=c+1;r<3;r++){var q=M[r][c]/M[c][c];for(k=c;k<4;k++)M[r][k]-=q*M[c][k];}}
+  var be=[0,0,0];for(r=2;r>=0;r--){var sv=M[r][3];for(k=r+1;k<3;k++)sv-=M[r][k]*be[k];be[r]=sv/M[r][r];}
+  return be;}
+function regLogT(be,J,i){return be[0]+be[1]*Math.log(J.x1[i])+be[2]*Math.log(J.x2[i]);}
+function regPred(J){var n=J.n,pred=new Array(n),f,i;
+  for(f=0;f<5;f++){var be=regBeta(J,f);for(i=0;i<n;i++)if(i%5===f)pred[i]=Math.exp(regLogT(be,J,i));}
   return pred;}
+/* 표준정규분포의 누적확률 Φ(z): 작은 값은 오차함수의 멱급수, 큰 값은 연분수 */
+function normCdf(z){var x=z/Math.SQRT2,a=Math.abs(x),k;
+  if(a<=3){var t=a,sr=a;for(k=1;k<80;k++){t*=-a*a/k;sr+=t/(2*k+1);}return 0.5*(1+(x<0?-1:1)*2/Math.sqrt(Math.PI)*sr);}
+  var q=a;for(k=60;k>=1;k--)q=a+(k/2)/q;var tail=Math.exp(-a*a)/(Math.sqrt(Math.PI)*q);return x>0?1-0.5*tail:0.5*tail;}
+/* 로그 회귀에서 만든 등급 확률: 로그 시간이 평균 μ(예측)·표준편차 σ(훈련 조 잔차)인 정규분포로 흩어진다고 보고 등급 구간의 확률을 구한다 */
+function regProbs(J){var n=J.n,P=new Array(n),f,i,k,lo=EDG.map(function(e){return Math.log(e);});
+  for(f=0;f<5;f++){var be=regBeta(J,f),sse=0,m=0;
+    for(i=0;i<n;i++)if(i%5!==f){var e=Math.log(J.sec[i])-regLogT(be,J,i);sse+=e*e;m++;}
+    var sd=Math.sqrt(sse/(m-3));
+    for(i=0;i<n;i++)if(i%5===f){var mu=regLogT(be,J,i),cum=[0],p=[];
+      for(k=0;k<3;k++)cum.push(normCdf((lo[k]-mu)/sd));cum.push(1);
+      for(k=0;k<4;k++)p.push(cum[k+1]-cum[k]);P[i]=p;}}
+  return P;}
+/* 브라이어 점수: 작업마다 Σ(확률 − 정답이면 1·아니면 0)² 의 평균 */
+function brierOf(P,y){var s=0,i,k;for(i=0;i<y.length;i++)for(k=0;k<4;k++){var d=P[i][k]-(y[i]===k?1:0);s+=d*d;}return s/y.length;}
 /* 한 벌의 전략별 5겹 총비용 */
-function runSet(J,bagSeed){var X=J.x1.map(function(a,i){return [a,J.x2[i]];}),L=cvAll(X,J.y,bagSeed,7),y=J.y,cnt=bincount(J.y.map(function(v,i){return i;}),y),maj=0,k;
+function runSet(J,bagSeed){var X=J.x1.map(function(a,i){return [a,J.x2[i]];}),L=cvAll(X,J.y,bagSeed,7),RP=regProbs(J),y=J.y,cnt=bincount(J.y.map(function(v,i){return i;}),y),maj=0,k;
   for(k=1;k<4;k++)if(cnt[k]>cnt[maj])maj=k;
   var cost=function(p){return costOf(conf(p,y));},n=y.length,fill=function(v){var o=[],i;for(i=0;i<n;i++)o.push(v);return o;};
   return {allF:cost(fill(maj)),allM:cost(fill(2)),reg:cost(regPred(J).map(function(t){return gradeOf(t);})),soft:cost(L.Ps.map(argmaxOf)),softec:cost(L.Ps.map(function(p){return ecPick(p,COSTM);})),
-    tree:cost(L.pt),bag:cost(L.Pb.map(argmaxOf)),bagec:cost(L.Pb.map(function(p){return ecPick(p,COSTM);}))};}
+    tree:cost(L.pt),bag:cost(L.Pb.map(argmaxOf)),bagec:cost(L.Pb.map(function(p){return ecPick(p,COSTM);})),
+    regec:cost(RP.map(function(p){return ecPick(p,COSTM);})),bS:brierOf(L.Ps,y),bB:brierOf(L.Pb,y),bR:brierOf(RP,y)};}
 function pairOf(rows,a,b){var d=rows.map(function(r){return r[a]-r[b];}),m=mean(d),se=sdN1(d)/Math.sqrt(d.length),up=0,dn=0,i;
   for(i=0;i<d.length;i++){if(d[i]>0)up++;else if(d[i]<0)dn++;}return {m:m,se:se,z:m/se,up:up,dn:dn};}
 /* ═══════════ 계산 코어 28 end ═══════════ */
 
 /* ═══════════ 화면 28 ═══════════ */
-var J,X,Y,LS,L51,PR={},MX={},AK={},CS={},CNT=[0,0,0,0],MAJ=1,REG={},DIS=[],DG=[],DD={};
-var NMS={allF:'가장 흔한 등급(F)만 답하기',allM:'M 만 답하기',reg:'로그 회귀를 등급으로 바꾸기',soft:'선형 · argmax',tree:'트리',bag:'배깅 7그루 · argmax',bagec:'배깅 7그루 + 기대비용 규칙',bag51ec:'배깅 51그루 + 기대비용 규칙',softec:'선형 + 기대비용 규칙'};
-var SHORT={allF:'F 만 답하기',allM:'M 만 답하기',reg:'회귀→등급',soft:'선형 argmax',tree:'트리',bag:'배깅 argmax',bagec:'배깅+규칙',bag51ec:'배깅51+규칙',softec:'선형+규칙'};
+var J,X,Y,LS,L51,RP,PR={},MX={},AK={},CS={},BR={},CNT=[0,0,0,0],MAJ=1,REG={},DIS=[],DG=[],DD={};
+var NMS={allF:'가장 흔한 등급(F)만 답하기',allM:'M 만 답하기',reg:'로그 회귀를 등급으로 바꾸기',soft:'선형 · argmax',tree:'트리',bag:'배깅 7그루 · argmax',bagec:'배깅 7그루 + 기대비용 규칙',bag51ec:'배깅 51그루 + 기대비용 규칙',softec:'선형 + 기대비용 규칙',regec:'회귀에서 만든 확률 + 기대비용 규칙'};
+var SHORT={allF:'F 만 답하기',allM:'M 만 답하기',reg:'회귀→등급',soft:'선형 argmax',tree:'트리',bag:'배깅 argmax',bagec:'배깅+규칙',bag51ec:'배깅51+규칙',softec:'선형+규칙',regec:'회귀확률+규칙'};
 function fill(v,n){var o=[],i;for(i=0;i<n;i++)o.push(v);return o;}
 function pc(v,d){return pf(v*100,d===undefined?1:d)+'%';}
 function boot(){var i;
@@ -602,9 +660,12 @@ function boot(){var i;
   PR.allF=fill(MAJ,N0);PR.allM=fill(2,N0);PR.reg=rp.map(function(t){return gradeOf(t);});
   PR.soft=LS.Ps.map(argmaxOf);PR.softec=LS.Ps.map(function(p){return ecPick(p,COSTM);});PR.tree=LS.pt;
   PR.bag=LS.Pb.map(argmaxOf);PR.bagec=LS.Pb.map(function(p){return ecPick(p,COSTM);});PR.bag51ec=L51.Pb.map(function(p){return ecPick(p,COSTM);});
+  RP=regProbs(J);PR.regec=RP.map(function(p){return ecPick(p,COSTM);});
+  var pri=CNT.map(function(c){return c/N0;}),Pc=Y.map(function(){return pri;});PR.prior=Pc.map(function(p){return ecPick(p,COSTM);});
+  BR={softec:brierOf(LS.Ps,Y),bagec:brierOf(LS.Pb,Y),bag51ec:brierOf(L51.Pb,Y),regec:brierOf(RP,Y),prior:brierOf(Pc,Y)};
   Object.keys(PR).forEach(function(k){MX[k]=conf(PR[k],Y);AK[k]=accKap(MX[k]);CS[k]=costOf(MX[k]);});
   for(i=0;i<N0;i++)if(PR.soft[i]!==PR.softec[i])DIS.push(i);
-  for(i=0;i<=8;i++)DG.push(i/2);
+  for(i=0;i<=16;i++)DG.push(i/2);
   DG.forEach(function(d){var p=LS.lg.map(function(z){var z2=z.slice();z2[3]+=d;return argmaxOf(z2);}),M=conf(p,Y);DD[d]={M:M,ak:accKap(M),cost:costOf(M)};});}
 function setQV(){qv('nrows',String(N0+1));}
 function heat(v,max,isDiag,costv){var a=max>0?Math.round(10+60*v/max):0;if(v===0)return '';return ' style="background:color-mix(in srgb,var(--'+(isDiag?'good':(costv>=5?'bad':'warn'))+') '+a+'%,transparent)"';}
@@ -636,7 +697,7 @@ function fill1(){var e=cv1Edges(),c=counts1(e),nm=rangeNames(e),rows=c.map(funct
   H('p1b','오차를 둘로 갈라 보면 이유가 보입니다(경계 20초는 이 설명을 위해 그은 선이고 등급 경계가 아닙니다). 실행 시간이 20초 미만인 작업 '+REG.ns+'건의 RMSE 는 '+pf(REG.rs,1)+'초, 나머지 '+REG.nl+'건은 '+pf(REG.rl,1)+'초이고, 오차 제곱의 합 가운데 나머지 '+REG.nl+'건이 차지하는 몫이 '+pc(REG.shareLong,0)+'입니다. 평균과 5겹을 거친 이 RMSE 는 긴 작업 몇 건에 끌려가므로 숫자 하나로는 「어느 큐에 넣을 만큼 맞는가」를 말해 주지 않습니다. 스케줄러가 실제로 정하는 것은 시간이 아니라 큐입니다.');
   H('cn1','<b>이름을 붙입니다.</b> 시간을 큐의 이름으로 바꾼 값이 <b>등급</b>입니다. 문제의 경계(10·50·130초)로 나누면 건수는 '+CLS.map(function(c,k){return c+' '+k4[k]+'건('+pc(k4[k]/N0)+')';}).join('·')+'이고, 가장 흔한 F 만 답해도 정확도가 '+f3(CNT[MAJ]/N0)+' 입니다. 그리고 틀렸을 때 가장 아픈 L 이 가장 드뭅니다('+CNT[3]+'건). 한 등급에 건수가 몰리고 어느 등급은 아주 적은 이 모양을 <b>불균형</b>이라 부릅니다(27장 「클래스 불균형 처리」와 같은 말입니다). 불균형이 있으면 모델은 흔한 등급을 잘 맞히고 드문 등급을 놓치기 쉽습니다.');
   H('qa1a','자료에서 나온 값이 아니라 <b>현장이 정한 가정</b>입니다. 스케줄러가 작업을 보내는 큐가 「10초 미만 · 10~50초 · 50~130초 · 130초 이상」으로 나뉘어 있다고 둔 것입니다. 경계를 바꾸면 등급의 건수와 비용표의 뜻도 함께 바뀌므로, 실제 현장에서는 큐의 실제 기준에서 가져오고 이 편처럼 숫자를 정하는 일이 곧 문제 정의입니다. 위 단추의 여덟 등급처럼 경계를 너무 촘촘히 하면 등급마다 건수가 적어 통계적으로 안정된 추정이 어렵고, 「38초 큐」와 「39초 큐」처럼 실무에서 나눌 이유가 없는 구분도 생깁니다.');
-  H('ret1','<b>§1 의 매듭.</b> 처음 물음은 「시간을 직접 맞히는 방법이 큐를 정하는 일에 맞는가」였습니다. 시간을 직접 맞힌 오차는 평균 기준선 '+pf(REG.rmseMean,1)+'초에서 로그 회귀 '+pf(REG.rmse,1)+'초로 줄었지만 긴 작업이 지배합니다. 이 로그 회귀의 예측을 큐 등급으로 바꿔 놓으면 정확도는 '+f3(AK.reg.acc)+' 입니다(가장 흔한 F 만 답하면 '+f3(CNT[MAJ]/N0)+'). 이 정확도가 좋은 값인지, 틀림이 어디에서 나는지는 정확도 하나로 알 수 없으므로 §2 에서 틀림을 칸별로 세는 표와 칸별 비용을 만들고, 회귀 예측의 총비용은 §5 의 기준선 표에서 다시 만납니다.');}
+  H('ret1','<b>§1 의 매듭.</b> 처음 물음은 「시간을 직접 맞히는 방법이 큐를 정하는 일에 맞는가」였습니다. 시간을 직접 맞힌 오차는 평균 기준선 '+pf(REG.rmseMean,1)+'초에서 로그 회귀 '+pf(REG.rmse,1)+'초로 줄었지만 긴 작업이 지배하므로, RMSE 는 큐를 정하는 일의 잣대로 맞지 않습니다. 그렇다고 이 회귀가 쓸모없는 것은 아닙니다. 예측한 시간을 큐 등급으로 바꿔 놓으면 정확도는 '+f3(AK.reg.acc)+' 입니다(가장 흔한 F 만 답하면 '+f3(CNT[MAJ]/N0)+'). 그러면 초가 아니라 등급을 맞히는 분류 모델을 따로 세울 이유가 있는지가 남습니다. 이 물음은 회귀의 등급 변환을 §3 에서 분류 모델들과 같은 표에 놓아 계산으로 가리고, §4 끝에서 비용을 반영한 판정에 필요한 것이 무엇인지로 닫습니다. 먼저 §2 에서 틀림을 칸별로 세는 표와 칸별 비용을 만듭니다. 정확도 하나로는 틀림이 어디에서 나는지 알 수 없기 때문입니다.');}
 function draw1(){var ed=[0.1,0.2,0.5,1,2,5,10,20,50,100,130,200,500,1000,2000],mn=Math.min.apply(null,J.sec),mx=Math.max.apply(null,J.sec),lo=0,hi=ed.length-1,i;
   for(i=0;i<ed.length;i++)if(ed[i]<=mn)lo=i;for(i=ed.length-1;i>=0;i--)if(ed[i]>mx)hi=i;
   var bins=ed.slice(lo,hi+1),cn=fill(0,bins.length-1);J.sec.forEach(function(t){for(i=0;i<bins.length-1;i++)if(t>=bins[i]&&t<bins[i+1]){cn[i]++;break;}});
@@ -653,35 +714,38 @@ function fill2(){var d=D2,o=DD[d],M=o.M,i,h;
   var rows=CLS.map(function(c,k){var p=precOf(M,k),r=recOf(M,k);return {c:[c+' ('+CNM[k]+')',String(rowSum(M,k)),String(M[k][k]),p===null?'—':f3(p),String(colSum(M,k)),r===null?'—':f3(r)]};});
   H('tb2p',tbl(['등급','예측한 건수','맞힌 건수','정밀도 (맞힌 ÷ 예측한)','실제 건수','재현율 (맞힌 ÷ 실제)'],rows));
   T('oD2',pf(d,1));
-  H('ro2','<b>d = '+pf(d,1)+'</b> — 정확도 '+f3(o.ak.acc)+', 총비용 '+o.cost+'. M 으로 예측한 작업 '+rowSum(M,2)+'건, L 로 예측한 작업 '+rowSum(M,3)+'건. 총비용 안에서 가장 큰 칸은 '+topCell(M)+' 입니다.');
-  var d0=DD[0],best=0;DG.forEach(function(g){if(DD[g].cost<DD[best].cost)best=g;});
-  H('cn2','<b>이름을 붙입니다.</b> 표는 <b>혼동행렬</b>, 칸마다 비용을 곱해 더한 것이 <b>총비용</b>입니다. d = 0 에서 정확도는 '+f3(d0.ak.acc)+' 로 그럴듯하지만, 140건 가운데 M·L 로 예측한 작업이 '+(rowSum(d0.M,2)+rowSum(d0.M,3))+'건뿐이고 총비용은 '+d0.cost+' 입니다. L 의 점수에 d 를 더해 L 이 쉽게 뽑히게 하면 d = '+pf(best,1)+' 에서 정확도 '+f3(DD[best].ak.acc)+' 로 내려가는 대신 총비용이 '+DD[best].cost+' 로 줄어듭니다. d 를 4.0 까지 올리면 정확도 '+f3(DD[4].ak.acc)+', 총비용 '+DD[4].cost+' 로 비용도 다시 오릅니다. 정확도와 총비용은 같은 방향으로 움직이지 않으므로, 틀림의 값이 칸마다 다를 때는 정확도만으로 모델이나 손잡이를 고를 수 없습니다.');
+  H('ro2','<b>d = '+pf(d,1)+'</b> — L 의 e^점수에 곱해지는 값 e^d = '+pf(Math.exp(d),2)+'. 정확도 '+f3(o.ak.acc)+', 총비용 '+o.cost+'. M 으로 예측한 작업 '+rowSum(M,2)+'건, L 로 예측한 작업 '+rowSum(M,3)+'건. 총비용 안에서 가장 큰 칸은 '+topCell(M)+' 입니다.');
+  var d0=DD[0],best=0,bacc=0;DG.forEach(function(g){if(DD[g].cost<DD[best].cost)best=g;if(DD[g].ak.acc>DD[bacc].ak.acc)bacc=g;});
+  var lc=DG.map(function(g){var M2=DD[g].M,v=0,p;for(p=0;p<4;p++)v+=M2[p][3]*COSTM[p][3];return v;}),lz=null,gi;
+  for(gi=DG.length-1;gi>=0&&lc[gi]===0;gi--)lz=DG[gi];
+  var dmx=DG[DG.length-1],bm=DD[best].M;
+  H('cn2','<b>이름을 붙입니다.</b> 표는 <b>혼동행렬</b>, 칸마다 비용을 곱해 더한 것이 <b>총비용</b>입니다. d = 0 에서 정확도는 '+f3(d0.ak.acc)+' 로 그럴듯하지만, 140건 가운데 M·L 로 예측한 작업이 '+(rowSum(d0.M,2)+rowSum(d0.M,3))+'건뿐이고 총비용은 '+d0.cost+' 입니다. d 를 올려 L 이 쉽게 뽑히게 하면 정확도와 총비용이 같은 방향으로 가지 않습니다. 이 슬라이더의 범위(d = 0~'+pf(dmx,0)+', 0.5 간격)에서 <b>정확도가 가장 높은 곳은 d = '+pf(bacc,1)+'</b>(정확도 '+f3(DD[bacc].ak.acc)+', 총비용 '+DD[bacc].cost+')이고, <b>총비용이 가장 낮은 곳은 d = '+pf(best,1)+'</b>(총비용 '+DD[best].cost+', 정확도 '+f3(DD[best].ak.acc)+')입니다. '+(DD[bacc].cost<d0.cost&&bacc!==0?'(d = '+pf(bacc,1)+' 처럼 정확도와 총비용이 함께 좋아지는 자리도 있지만 그곳이 비용 최저는 아닙니다.) ':'')+'두 곳이 다르므로 정확도로는 손잡이를 고를 수 없습니다. 총비용 곡선은 매끈한 U 자도 아닙니다. d = 3.0 에서 '+DD[3].cost+', d = 4.0 에서 '+DD[4].cost+', d = 5.0 에서 '+DD[5].cost+' 처럼 올랐다 내렸다 합니다. 실제 L 3건이 내는 비용은 d = 0 에서 '+lc[0]+' 이고 d = '+pf(lz,1)+' 부터는 0 이라(L 3건이 모두 L 큐에 들어감) 그 뒤의 오르내림은 L 이 아닌 작업들의 판정이 바뀌며 생긴 것입니다. d = 0 에서 d = '+pf(best,1)+' 로 가며 줄어든 총비용 '+(d0.cost-DD[best].cost)+' 가운데 실제 L 3건의 몫은 '+(lc[0]-lc[DG.indexOf(best)])+' 이고 나머지 '+((d0.cost-lc[0])-(DD[best].cost-lc[DG.indexOf(best)]))+' 은 L 이 아닌 작업에서 나왔습니다. d = '+pf(best,1)+' 에서 L 로 예측한 작업 '+rowSum(bm,3)+'건 가운데 실제 L 은 '+bm[3][3]+'건뿐입니다. L 큐는 어느 등급의 작업이 틀리게 들어와도 건당 '+COSTM[3][0]+' 이라(비용표의 L 행), 5 나 10 짜리 칸을 피해 L 큐로 보내는 것만으로도 총비용이 줄 수 있습니다. 이 싼 값이 결론을 얼마나 움직이는지는 §4 에서 직접 바꿔 봅니다.');
   var zm=null;DG.forEach(function(g){if(zm===null&&rowSum(DD[g].M,2)===0)zm=g;});
   H('qa2a',zm===null?'어떤 등급을 한 번도 예측하지 않으면 그 행이 전부 0 이라 정밀도는 분모가 0 이어서 정의되지 않습니다(「—」). 재현율은 분자가 0 이므로 확실히 0 입니다.':'M 으로 예측한 작업이 0건인 경우(예: d = '+pf(zm,1)+')를 보면, M 행이 전부 0 이라 정밀도는 0 ÷ 0 이어서 정의되지 않습니다(「—」). 계산 오류가 아니라 모델이 M 등급을 시도조차 하지 않았다는 신호입니다. 반면 재현율은 (M 으로 예측된 실제 M 건수 0) ÷ (실제 M '+colSum(DD[zm].M,2)+'건) = 0 이어서 확실히 0 입니다. 분모가 비면 모르고, 분자가 비면 0 입니다.');
   H('ret2','<b>§2 의 매듭.</b> 처음 물음 「정확도 하나로는 어디서 틀리는지 알 수 없다」에 답합니다. 혼동행렬이 틀림을 칸마다 세어 주었고, 칸마다 비용을 곱하자 정확도 '+f3(d0.ak.acc)+' 인 모델의 총비용이 '+d0.cost+' 이라는 사실이 드러났습니다. §1 에서 만든 회귀 예측의 등급 변환도 같은 표에 놓을 수 있어 정확도 '+f3(AK.reg.acc)+', 총비용 '+CS.reg+' 입니다. 이 선형 모델이 유일한 후보는 아니므로 §3 에서 모델을 바꿔 같은 잣대로 세워 봅니다.');}
 function topCell(M){var b=[0,0,-1],p,a;for(p=0;p<4;p++)for(a=0;a<4;a++){var v=M[p][a]*COSTM[p][a];if(v>b[2]){b=[p,a,v];}}return b[2]<=0?'없음 (비용이 0)':'예측 '+CLS[b[0]]+'·실제 '+CLS[b[1]]+' ('+M[b[0]][b[1]]+'건 × '+COSTM[b[0]][b[1]]+' = '+b[2]+', 총비용의 '+pc(b[2]/costOf(M),0)+')';}
 function draw2(){var ac=DG.map(function(g){return DD[g].ak.acc;}),cs=DG.map(function(g){return DD[g].cost;}),mx=Math.ceil(Math.max.apply(null,cs)*1.15/20)*20;
-  var P=mkChart($('cv2a'),230,{xr:[0,4],yr:[0,1],xt:[0,1,2,3,4],yt:[0,0.25,0.5,0.75,1],yfmt:function(v){return pf(v,2);},xl:'L 점수에 더하는 값 d',yl:'정확도'}),c0;
+  var P=mkChart($('cv2a'),230,{xr:[0,8],yr:[0,1],xt:[0,1,2,3,4,5,6,7,8],yt:[0,0.25,0.5,0.75,1],yfmt:function(v){return pf(v,2);},xl:'L 점수에 더하는 값 d',yl:'정확도'}),c0;
   if(P){c0=P.c0;polyline(P,DG,ac,c0.gA,2.4);dotAt(P.ctx,P.X(D2),P.Y(DD[D2].ak.acc),6,c0.gA);}
-  P=mkChart($('cv2b'),230,{xr:[0,4],yr:[0,mx],xt:[0,1,2,3,4],yt:niceTicks(0,mx,4).ticks,xl:'L 점수에 더하는 값 d',yl:'총비용'});
+  P=mkChart($('cv2b'),230,{xr:[0,8],yr:[0,mx],xt:[0,1,2,3,4,5,6,7,8],yt:niceTicks(0,mx,4).ticks,xl:'L 점수에 더하는 값 d',yl:'총비용'});
   if(P){c0=P.c0;polyline(P,DG,cs,c0.gB,2.4);dotAt(P.ctx,P.X(D2),P.Y(DD[D2].cost),6,c0.gB);}
   legendRow('lg2',[[css('--gA'),'정확도 (높을수록 좋음)'],[css('--gB'),'총비용 (낮을수록 좋음)']]);}
 function init2(){$('sD2').addEventListener('input',function(e){D2=+e.target.value;fill2();draw2();});
   $('rD2').addEventListener('click',function(){D2=0;$('sD2').value=0;fill2();draw2();});fill2();}
 /* ── §3 ── */
-var M3='soft',M3N={soft:'선형',tree:'트리',bag:'배깅 7그루'};
-function fill3(){var ks=['soft','tree','bag'],M=MX[M3],a=AK[M3];
+var M3='soft',M3N={reg:'회귀→등급',soft:'선형',tree:'트리',bag:'배깅 7그루'},K3=['reg','soft','tree','bag'];
+function fill3(){var ks=K3,M=MX[M3],a=AK[M3];
   btns('f3',ks.map(function(k){return [k,M3N[k]];}),M3,'m');
   H('tb3m',confTbl(M));
   H('ro3m','<b>'+M3N[M3]+'</b> — 정확도 '+f3(a.acc)+', 카파 '+f3(a.kappa)+', 총비용 '+CS[M3]+', 틀린 건 '+a.wrong+'건, 틀린 건당 비용 '+pf(CS[M3]/a.wrong,2)+'. 가장 큰 칸은 '+topCell(M)+' 입니다.');
   var rows=ks.map(function(k){return {c:[M3N[k],f3(AK[k].acc),f3(AK[k].kappa),String(CS[k]),String(AK[k].wrong),pf(CS[k]/AK[k].wrong,2),rowSum(MX[k],2)+' · '+rowSum(MX[k],3)]};});
   H('tb3',tbl(['모델','정확도','카파','총비용','틀린 건수','틀린 건당 비용','M · L 로 예측한 건수'],rows));
-  var byA=ks.slice().sort(function(p,q){return AK[q].acc-AK[p].acc;}),byC=ks.slice().sort(function(p,q){return CS[p]-CS[q];});
+  var byA=ks.slice().sort(function(p,q){return AK[q].acc-AK[p].acc;}),byC=ks.slice().sort(function(p,q){return CS[p]-CS[q];}),byK=ks.slice().sort(function(p,q){return AK[q].kappa-AK[p].kappa;});
   var same=byA.join()===byC.join(),byW=ks.slice().sort(function(p,q){return AK[p].wrong-AK[q].wrong;});
-  H('cn3','<b>이름을 붙입니다.</b> 정확도·카파로 줄을 세우면 '+byA.map(function(k){return M3N[k]+' '+f3(AK[k].acc);}).join(' > ')+'(카파도 같은 순서), 총비용으로 세우면 '+byC.map(function(k){return M3N[k]+' '+CS[k];}).join(' < ')+' 입니다. '+(same?'세 잣대의 순서가 같습니다.':'<b>순서가 같지 않습니다.</b>')+' 틀린 건당 비용은 '+ks.map(function(k){return M3N[k]+' '+pf(CS[k]/AK[k].wrong,2);}).join(', ')+' 이고, 정확도는 틀린 건수만 세고 틀림의 종류(어느 칸인가)를 구별하지 않기 때문에 이런 일이 생깁니다. 이 자료의 5겹 한 벌에서 본 순서이며, 비용의 순서가 새 자료에서도 되풀이되는지는 §5 에서 100벌로 확인합니다. 어느 잣대를 따를지는 업무 목적에 가장 가까운 것(스케줄러의 낭비를 줄이는 것이면 총비용)으로 정하되, 비용표가 현장의 가정이라는 점까지 함께 적습니다.');
+  H('cn3','<b>이름을 붙입니다.</b> 정확도로 줄을 세우면 '+byA.map(function(k){return M3N[k]+' '+f3(AK[k].acc);}).join(' > ')+(byK.join()===byA.join()?'(카파도 같은 순서)':'(카파의 순서는 조금 다릅니다)')+', 총비용으로 세우면 '+byC.map(function(k){return M3N[k]+' '+CS[k];}).join(' < ')+' 입니다. '+(same?'세 잣대의 순서가 같습니다.':'<b>순서가 같지 않습니다.</b> 선형은 정확도가 '+(byA.indexOf('soft')+1)+'위인데 총비용은 '+(byC.indexOf('soft')+1)+'위입니다.')+' 틀린 건당 비용은 '+ks.map(function(k){return M3N[k]+' '+pf(CS[k]/AK[k].wrong,2);}).join(', ')+' 이고, 정확도는 틀린 건수만 세고 틀림의 종류(어느 칸인가)를 구별하지 않기 때문에 이런 일이 생깁니다. 또 하나 눈에 띄는 것은 <b>회귀→등급이 세 분류 모델의 argmax 보다 정확도도 '+(byA[0]==='reg'?'높고':'낮고')+' 총비용도 '+(byC[0]==='reg'?'낮다는 것입니다':'높다는 것입니다')+'</b>. 이 자료는 시간이 입력 크기와 반복 수의 로그에 곧게 이어지는 규칙으로 만들어졌으므로(자료 규칙 참조) 로그 회귀에 유리한 설계입니다. 따라서 이 한 벌의 순서를 모델 일반의 우열로 읽지 않고, 비용의 순서가 새 자료에서도 되풀이되는지는 §5 에서 100벌로 확인합니다. 어느 잣대를 따를지는 업무 목적에 가장 가까운 것(스케줄러의 낭비를 줄이는 것이면 총비용)으로 정하되, 비용표가 현장의 가정이라는 점까지 함께 적습니다.');
   H('qa3a','비용표의 틀린 칸이 모두 1(맞힌 칸 0)이면 총비용은 틀린 건수와 같습니다. 이 자료에서 틀린 건수는 '+byW.map(function(k){return M3N[k]+' '+AK[k].wrong;}).join(' < ')+' 이므로 총비용 순서는 '+(byW.join()===byA.join()?'정확도 순서와 같아집니다.':'정확도 순서와 달라 보이지만 틀린 건수 순서가 곧 비용 순서입니다.')+' 이번 장에서 순서가 갈린 까닭은 틀림의 종류마다 비용이 다르기 때문입니다.');
-  H('ret3','<b>§3 의 매듭.</b> 처음 물음은 「모델을 바꾸면 정확도 순서와 비용 순서가 같은가」였습니다. 이 자료에서는 같지 않았습니다. 정확도 1위는 '+M3N[byA[0]]+'이고 총비용 1위는 '+M3N[byC[0]]+'입니다. 세 모델의 총비용은 '+Math.min(CS.soft,CS.tree,CS.bag)+' 에서 '+Math.max(CS.soft,CS.tree,CS.bag)+' 사이입니다. 모델은 그대로 두고 확률을 읽는 규칙을 바꾸면 어떨까요? §4 에서 같은 확률 위에 기대비용 규칙을 얹습니다.');}
-function draw3(){var ks=['soft','tree','bag'],byA=ks.slice().sort(function(p,q){return AK[q].acc-AK[p].acc;}),byC=ks.slice().sort(function(p,q){return CS[p]-CS[q];}),c0=C();
+  H('ret3','<b>§3 의 매듭.</b> 처음 물음은 「모델을 바꾸면 정확도 순서와 비용 순서가 같은가」였습니다. 이 자료에서는 같지 않았습니다. 선형은 정확도 '+(byA.indexOf('soft')+1)+'위인데 총비용은 '+(byC.indexOf('soft')+1)+'위입니다. '+(byA[0]===byC[0]?'정확도 1위와 총비용 1위는 둘 다 '+M3N[byA[0]]+' 입니다.':'정확도 1위는 '+M3N[byA[0]]+', 총비용 1위는 '+M3N[byC[0]]+' 입니다.')+' 네 후보의 총비용은 '+Math.min.apply(null,ks.map(function(k){return CS[k];}))+' 에서 '+Math.max.apply(null,ks.map(function(k){return CS[k];}))+' 사이입니다. 여기서 두 물음이 생깁니다. 1) 확률이 이미 있는 분류 모델이라면, 모델은 두고 확률을 읽는 규칙을 바꾸면 비용이 줄지 않을까요(§4)? 2) 회귀→등급이 이렇게 쌌다면 분류 모델을 따로 세울 이유가 있을까요? 두 번째 물음은 §4 끝에서 답합니다.');}
+function draw3(){var ks=K3,byA=ks.slice().sort(function(p,q){return AK[q].acc-AK[p].acc;}),byC=ks.slice().sort(function(p,q){return CS[p]-CS[q];}),c0=C();
   hbars($('cv3a'),byA.map(function(k,i){return {l:M3N[k],v:AK[k].acc,t:f3(AK[k].acc),col:c0.gA,hi:i===0};}),{max:1,ft:'정확도 (위가 높음 = 좋음)'});
   hbars($('cv3b'),byC.map(function(k,i){return {l:M3N[k],v:CS[k],t:String(CS[k]),col:c0.gB,hi:i===0};}),{ft:'총비용 (위가 낮음 = 좋음)'});}
 function init3(){onBtn('f3',function(b){M3=b.getAttribute('data-m');fill3();});fill3();}
@@ -697,9 +761,9 @@ function sIdx(){var C=scaledCost(S4),pa=PR.soft,pe=LS.Ps.map(function(p){return 
 function fill4b(){var o=sIdx();T('oS4',pf(S4,2));
   H('ro4b','<b>s = '+pf(S4,2)+'</b> — 확률 최대 규칙 총비용 '+pf(o.ca,1)+'(정확도 '+f3(o.aa)+'), 기대비용 규칙 총비용 '+pf(o.ce,1)+'(정확도 '+f3(o.ae)+'). 기대비용 규칙이 M 으로 예측한 작업은 '+o.nm+'건, 두 규칙이 다르게 답한 작업은 '+o.nd+'건입니다.'+(S4===0?' s = 0 에서는 틀린 칸의 비용이 모두 1 이라 두 규칙의 총비용이 같습니다.':''));}
 function fill4c(){var sv=S4;S4=1;var a=sIdx();S4=0;var z=sIdx();S4=sv;var saved=(a.ca-a.ce)/a.ca;
-  H('cn4','<b>이름을 붙입니다.</b> 같은 5겹 확률에서 판정 규칙만 확률 최대에서 <b>기대비용 최소 규칙</b>으로 바꾸면 총비용이 '+pf(a.ca,0)+' 에서 '+pf(a.ce,0)+' 로 '+pc(saved)+' 줄어듭니다. 정확도는 오히려 '+f3(a.aa)+' 에서 '+f3(a.ae)+' 로 내려갑니다. 확률에서는 조금 지고 비용에서는 크게 이기는 선택을 하기 때문입니다. 규칙이 140건 중 '+a.nm+'건을 M 으로 예측하는 「거의 M 규칙」이 된 것은 비용표의 모양 때문입니다. M 행의 비용이 ['+COSTM[2].filter(function(v,k){return k!==2;}).join(', ')+'](틀리면 건당 1)이라 M 으로 예측하면 틀려도 값이 작은 「안전한 도피처」입니다. 이것이 실제 스케줄러에서도 옳은 구조인지는 업무팀과 확인해야 합니다. 슬라이더를 0 으로 내리면(틀린 칸의 비용이 모두 1) 두 규칙이 같아지고, 키울수록 규칙의 몫이 커집니다.');
+  H('cn4','<b>이름을 붙입니다.</b> 같은 5겹 확률에서 판정 규칙만 확률 최대에서 <b>기대비용 최소 규칙</b>으로 바꾸면 총비용이 '+pf(a.ca,0)+' 에서 '+pf(a.ce,0)+' 로 '+pc(saved)+' 줄어듭니다. 정확도는 오히려 '+f3(a.aa)+' 에서 '+f3(a.ae)+' 로 내려갑니다. 확률에서는 조금 지고 비용에서는 크게 이기는 선택을 하기 때문입니다. 규칙이 140건 중 '+a.nm+'건을 M 으로 예측해(확률 최대 규칙은 '+rowSum(a.Ma,2)+'건) M 쪽으로 크게 쏠린 것은 비용표의 모양 때문입니다. M 행의 비용이 ['+COSTM[2].filter(function(v,k){return k!==2;}).join(', ')+'](틀리면 건당 1)이라 M 으로 예측하면 틀려도 값이 작은 「안전한 도피처」입니다. 이 M 쏠림이 비용표의 모양에 얼마나 기대는지와 확률을 얼마나 믿을지는 아래 점검 네 가지에서 계산합니다. 슬라이더를 0 으로 내리면(틀린 칸의 비용이 모두 1) 두 규칙이 같아지고, 키울수록 규칙의 몫이 커집니다.');
   H('qa4a','틀린 칸의 비용이 모두 같으면 기대비용 EC(c) = 비용 × (1 − P(c)) 라서 가장 작은 c 는 확률이 가장 큰 c 입니다. 위 슬라이더 s = 0 이 바로 그 경우이고, 이 자료에서 두 규칙의 총비용이 모두 '+pf(z.ca,0)+'(틀린 건수와 같음)입니다. 이번 장에서 두 규칙이 크게 갈린 것은 틀림의 값이 칸마다 다르기 때문이고, 비대칭이 클수록(s 가 클수록) 차이가 커집니다.');
-  H('ret4','<b>§4 의 매듭.</b> 처음 물음은 「모델은 그대로인데 확률 위에서 비용을 반영해 고르려면」이었습니다. 답은 기대비용이 가장 작은 등급을 고르는 한 줄이었고, 이 자료에서는 모델을 다시 맞추지 않고 총비용을 '+pf(a.ca,0)+' 에서 '+pf(a.ce,0)+' 로 줄였습니다. §2 에서 L 의 점수에 값을 더하는 손잡이로 얻은 가장 낮은 값('+DD[3].cost+')보다도 낮습니다. 다만 이 '+pf(a.ce,0)+' 이 낮다는 말은 무엇과 견주어서인지가 아직 정해지지 않았습니다. §5 에서 가장 단순한 기준선과 새 자료 100벌로 견줍니다.');}
+  H('ret4','<b>§4 의 매듭.</b> 처음 물음은 「모델은 그대로인데 이미 나온 확률 위에서 비용을 반영해 고르려면」이었습니다. 답은 기대비용이 가장 작은 등급을 고르는 한 줄이었고, 이 자료에서는 모델을 다시 맞추지 않고 총비용을 '+pf(a.ca,0)+' 에서 '+pf(a.ce,0)+' 로 줄였습니다. §2 에서 L 의 점수에 값을 더하는 손잡이로 얻은 가장 낮은 값('+DD[bestD()].cost+')보다도 낮습니다. 네 점검이 알려 준 것은 이렇습니다. 이 '+pf(a.ce,0)+' 은 규칙이 작업 '+rowSum(MX.softec,2)+'건을 M 큐로 보내 얻은 값이고(점검 1), M·L 큐에 틀리게 넣는 값이 싼 동안에만 가장 쌉니다(점검 2). 확률은 평균 수준에서만 맞는 것이 확인되었고(점검 3), 확률은 분류 모델이 아니라 회귀에서도 만들 수 있으며 규칙의 효과는 확률의 오차에 줄 섭니다(점검 4). 그런데 이 '+pf(a.ce,0)+' 이 「낮다」는 말은 무엇과 견주어서인지가 아직 정해지지 않았습니다. §5 에서 가장 단순한 기준선과 새 자료 100벌로 견줍니다.');}
 function draw4(){var i=J4-1,p=LS.Ps[i],c0=C(),act=Y[i];
   hbars($('cv4a'),CLS.map(function(c,k){return {l:c+(k===act?' (실제)':''),v:p[k],t:pf(p[k],2),col:k===act?c0.good:c0.gA,hi:k===act};}),{max:1,ft:'모델의 확률 P(a), 5겹'});
   var o=sIdx();hbars($('cv4b'),[{l:'확률 최대(argmax) 규칙',v:o.ca,t:pf(o.ca,1),col:c0.gB},{l:'기대비용 최소 규칙',v:o.ce,t:pf(o.ce,1),col:c0.good,hi:true}],{ft:'총비용 (짧을수록 좋음), 같은 5겹 확률'});}
@@ -707,32 +771,69 @@ function init4(){$('sJ4').addEventListener('input',function(e){J4=+e.target.valu
   $('bJ4').addEventListener('click',function(){var k,nx=null;for(k=0;k<DIS.length;k++)if(DIS[k]+1>J4){nx=DIS[k]+1;break;}if(nx===null)nx=DIS[0]+1;J4=nx;$('sJ4').value=nx;fill4();draw4();});
   $('sS4').addEventListener('input',function(e){S4=+e.target.value;fill4b();draw4();});
   $('rS4').addEventListener('click',function(){S4=1;$('sS4').value=1;fill4b();draw4();});
-  J4=DIS[0]+1;$('sJ4').value=J4;fill4();fill4c();}
+  $('sQ4').addEventListener('input',function(e){Q4=+e.target.value;fill4q();});
+  $('rQ4').addEventListener('click',function(){Q4=1;$('sQ4').value=1;fill4q();});
+  J4=DIS[0]+1;$('sJ4').value=J4;fill4();fill4c();fill4m();fill4q();fill4qc();fill4h();fill4r();}
+function bestD(){var b=0;DG.forEach(function(g){if(DD[g].cost<DD[b].cost)b=g;});return b;}
+function pyRange(re){var m=PY_OUT.match(re);return m?m.slice(1).map(Number):null;}
+/* 점검 1 — 규칙이 만든 혼동행렬 */
+function fill4m(){var M=MX.softec,rF=colSum(M,1),cheap=0,a;for(a=0;a<4;a++)if(a!==2)cheap+=M[2][a]*COSTM[2][a];
+  H('tb4m',confTbl(M));
+  H('ro4m','규칙은 140건 가운데 <b>'+rowSum(M,2)+'건을 M 으로</b> 예측했습니다. 그 가운데 실제 M 은 '+M[2][2]+'건이고, 실제 F 가 '+M[2][1]+'건, 실제 L 이 '+M[2][3]+'건, 실제 VF 가 '+M[2][0]+'건입니다. 실제 F '+rF+'건의 '+pc(M[2][1]/rF,0)+' 가 M 큐로 갔고, 실제 L '+colSum(M,3)+'건 '+(M[2][3]===colSum(M,3)?'이 모두':'가운데 '+M[2][3]+'건이')+' M 큐로 갔으며 L 로 예측한 작업은 '+rowSum(M,3)+'건입니다. 정확도는 '+f3(AK.softec.acc)+' 로 가장 흔한 F 만 답하기('+f3(CNT[MAJ]/N0)+')와 거의 같습니다. M 큐에 틀리게 넣은 '+(rowSum(M,2)-M[2][2])+'건의 비용 '+cheap+' 은 총비용 '+CS.softec+' 의 '+pc(cheap/CS.softec,0)+' 입니다. 총비용이 낮은 것은 틀림이 줄어서가 아니라 틀림이 싼 칸으로 옮겨 가서이고, 실제 스케줄러에서 M 큐에 작업이 몰려 M 작업이 밀리는 값은 이 표 어디에도 들어 있지 않습니다.');}
+/* 점검 2 — 도피 비용 q */
+var QG=[1,1.5,2,2.5,3,3.5,4,4.5,5],Q4=1,QK=['allF','allM','reg','soft','rule'];
+function qNm(k){return k==='rule'?'선형 + 기대비용 규칙(이 표로 다시 고름)':NMS[k];}
+function qCostM(q){var C=COSTM.map(function(r){return r.slice();}),p,a;for(p=2;p<4;p++)for(a=0;a<4;a++)if(a!==p)C[p][a]=q;return C;}
+function qEval(q){var C=qCostM(q),pe=LS.Ps.map(function(p){return ecPick(p,C);}),pr={allF:PR.allF,allM:PR.allM,reg:PR.reg,soft:PR.soft,rule:pe},o={};
+  QK.forEach(function(k){var M=conf(pr[k],Y);o[k]={cost:costOf(M,C),acc:accKap(M).acc,nM:rowSum(M,2)};});return o;}
+function qBest(o){return QK.slice().sort(function(a,b){return o[a].cost-o[b].cost;})[0];}
+function fill4q(){var o=qEval(Q4),bst=qBest(o);T('oQ4',pf(Q4,1));
+  H('tb4q',tbl(['전략','총비용','정확도','M 으로 예측한 건수'],QK.map(function(k){return {cls:k===bst?'hi':'',c:[qNm(k),pf(o[k].cost,1),f3(o[k].acc),String(o[k].nM)]};})));
+  H('ro4q','<b>q = '+pf(Q4,1)+'</b> — '+(bst==='rule'?'가장 싼 전략은 <b>규칙</b> 입니다':'가장 싼 전략은 <b>'+qNm(bst)+'</b>('+pf(o[bst].cost,1)+')이고, 규칙은 '+pf(o.rule.cost,1)+' 입니다')+'. 규칙이 M 으로 예측한 작업은 '+o.rule.nM+'건입니다.'+(Q4===1?' q = 1 이 문제의 비용표입니다.':''));}
+function fill4qc(){var qs=QG.map(qEval),lose=-1,i;for(i=0;i<QG.length;i++)if(qBest(qs[i])!=='rule'){lose=i;break;}
+  var o1=qs[0],i2=QG.indexOf(2),i3=QG.indexOf(3);
+  H('cn4q','<b>이름을 붙입니다.</b> 비용표에서 M 행과 L 행의 틀린 여섯 칸의 값 q 를 <b>도피 비용</b>이라 부릅니다. q = 1(문제의 표)에서는 규칙이 '+pf(o1.rule.cost,0)+' 로 가장 쌉니다. q 를 올리면 규칙이 M 으로 보내는 작업이 q = 1·2·3 에서 '+o1.rule.nM+'·'+qs[i2].rule.nM+'·'+qs[i3].rule.nM+'건으로 줄고, 총비용은 규칙 쪽이 먼저 올라 '+(lose<0?'이 범위에서는 규칙이 끝까지 가장 쌉니다.':'q = '+pf(QG[lose],1)+' 에서는 <b>'+qNm(qBest(qs[lose]))+'</b>의 총비용 '+pf(qs[lose][qBest(qs[lose])].cost,1)+' 이 규칙의 '+pf(qs[lose].rule.cost,1)+' 보다 낮습니다.')+' M 만 답하기는 M 행의 틀린 칸이 모두 q 라 총비용이 q 에 비례해 오릅니다(q = 1 에서 '+pf(o1.allM.cost,0)+', q = 2 에서 '+pf(qs[i2].allM.cost,0)+'). 따라서 이 편의 총비용 '+pf(o1.rule.cost,0)+' 은 「M·L 큐에 틀리게 넣어도 건당 1」이라는 가정 아래의 값입니다. 현장의 q 가 '+(lose<0?'이 범위 안':pf(QG[lose],1)+' 이상')+'이면 '+(lose<0?'결론이 같습니다':'규칙의 이점은 사라집니다')+'. 규칙을 쓰기 전에 가장 먼저 현장과 확인할 값이 이 여섯 칸입니다.');}
+/* 점검 3 — 확률은 정직한가 */
+function fill4h(){var mp=[0,0,0,0],ap=[0,0,0,0],mx=[0,0,0,0],nLM=0,k,i,fl=[];
+  LS.Ps.forEach(function(p,i){for(k=0;k<4;k++){mp[k]+=p[k]/N0;if(Y[i]===k)ap[k]+=p[k];if(p[k]>mx[k])mx[k]=p[k];}if(p[3]>p[2])nLM++;});
+  for(i=0;i<5;i++){var lt=0,j;for(j=0;j<N0;j++)if(j%5!==i&&Y[j]===3)lt++;fl.push(lt);}
+  H('tb4h',tbl(['등급','확률의 평균(140건)','실제 비율','실제 이 등급인 작업에 준 확률의 평균','140건 가운데 이 등급의 최대 확률'],CLS.map(function(c,k){return {c:[c+' ('+CNM[k]+')',f3(mp[k]),f3(CNT[k]/N0),f3(ap[k]/CNT[k]),f3(mx[k])]};})));
+  var a1=COSTM[1][2]-COSTM[2][2],b1=COSTM[1][3]-COSTM[2][3],c1=COSTM[2][1]-COSTM[1][1];
+  H('ro4h','확률의 평균은 실제 비율과 가깝습니다(L 은 '+f3(mp[3])+' 대 '+f3(CNT[3]/N0)+', M 은 '+f3(mp[2])+' 대 '+f3(CNT[2]/N0)+'). 평균 수준에서는 정직합니다. 그러나 평균이 맞는 것과 한 작업의 확률이 믿을 만한 것은 다릅니다. 실제 L 이었던 '+CNT[3]+'건에 준 L 확률의 평균은 '+f3(ap[3]/CNT[3])+' 이고 140건 전체에서 L 확률의 최대도 '+f3(mx[3])+' 입니다. 이 확률은 L 작업을 가려내지 못합니다(훈련 조의 L 이 '+Math.min.apply(null,fl)+'~'+Math.max.apply(null,fl)+'건뿐이어서 L 의 모양을 배울 근거가 적습니다). 규칙이 무엇 때문에 M 으로 몰리는지는 비용표에서 읽을 수 있습니다. L 큐와 M 큐는 대각선 말고는 같은 행이라 기대비용이 L 은 1 − P(L), M 은 1 − P(M) 이므로 규칙이 L 을 고르려면 P(L) &gt; P(M) 이어야 하는데, 이 자료에서 그런 작업은 '+nLM+'건입니다. 이것은 확률이 L 을 가려내지 못한 몫입니다. 한편 F 를 두고 M 을 고르는 조건은 비용표에서 P(F) × '+c1+' &lt; P(M) × '+a1+' + P(L) × '+b1+' 로 나오고, 이것은 비용표가 M 을 싼 선택으로 만든 몫입니다. 둘 다 있고, 이 편이 확인한 정직함은 평균 수준까지이며 개별 작업의 확률이 맞는지는 확인하지 못했습니다.');}
+/* 점검 4 — 확률의 질과 규칙의 효과 */
+function fill4r(){var its=[{n:'선형',t:'선형',k:'softec'},{n:'배깅 7그루',t:'배깅 7그루',k:'bagec'},{n:'배깅 51그루',t:'배깅 51그루',k:'bag51ec'},{n:'로그 회귀 + 정규 잔차 (회귀에서 만든 확률)',t:'회귀에서 만든 확률',k:'regec'},{n:'등급 비율만 쓰는 확률 (작업을 가리지 않음)',t:'등급 비율만 쓰는 확률',k:'prior'}];
+  its.sort(function(p,q){return BR[p.k]-BR[q.k];});
+  var ok=its.every(function(it,i){return i===0||CS[it.k]>=CS[its[i-1].k];});
+  H('tb4r',tbl(['확률을 내는 방법','브라이어 점수','규칙 뒤 총비용','정확도','M 으로 예측한 건수'],its.map(function(it){return {cls:it.k==='regec'?'hi':'',c:[it.n,f3(BR[it.k]),String(CS[it.k]),f3(AK[it.k].acc),String(rowSum(MX[it.k],2))]};})));
+  H('ro4r','브라이어 점수가 작은 순서는 '+its.map(function(it){return it.t;}).join(' &lt; ')+' 이고, 규칙 뒤 총비용이 낮은 순서는 '+(ok?'같습니다.':'같지 않습니다.'));
+  var bg=pyRange(/BaggingClassifier\(7그루\): random_state 0~19 에서 argmax 비용 (\d+)~(\d+), 기대비용 규칙 비용 (\d+)~(\d+)/);
+  H('cn4r','<b>이름을 붙입니다.</b> 기대비용 규칙의 효과는 모델의 이름이 아니라 <b>확률이 실제와 얼마나 가까운가</b>(브라이어 점수)에 줄 섭니다. '+(ok?'다섯 방법 모두에서 브라이어 점수가 작을수록 규칙 뒤 총비용이 낮습니다.':'다섯 방법의 순서가 완전히 같지는 않습니다.')+' 그래서 세 가지를 말할 수 있습니다. 1) <b>분류 모델이 꼭 필요한 것은 아닙니다.</b> 회귀에서 만든 확률 위의 규칙은 총비용 '+CS.regec+' 로 선형('+CS.softec+')과 같은 수준입니다. 필요한 것은 등급별 확률이고, 회귀→등급('+CS.reg+')은 확률이 없어 규칙을 얹을 수 없었을 뿐입니다. 2) 다만 이 자료는 로그 회귀에 유리한 설계입니다(시간이 입력의 로그에 곧게 이어지고 잡음은 로그 시간에서 균등). 정규 가정이 정확히 맞지 않아도 쓸 만했다는 것까지가 이 자료가 보인 것이고, 현장 자료에서도 회귀 확률이 낫다는 뜻은 아닙니다. 3) <b>배깅이 선형에 못 미치는 까닭</b>은 투표 비율이 거칠기 때문만이 아닙니다. 그루를 7에서 51로 늘려 투표 비율을 촘촘하게 해도 브라이어 점수는 '+f3(BR.bagec)+' 에서 '+f3(BR.bag51ec)+' 로 거의 달라지지 않았고, 총비용은 '+CS.bagec+' 에서 '+CS.bag51ec+' 로 내려왔지만 선형('+CS.softec+')에는 못 미칩니다. 이 직접 짠 투표는 그루가 잎에서 정한 한 등급에 표를 주는 방식이라 잎 안에서 등급이 얼마나 섞였는지가 확률에 들어오지 않습니다.'+(bg?' 잎의 섞임을 평균하는 BaggingClassifier(§6 코드 출력 6)가 같은 7그루에서 규칙 뒤 총비용 '+bg[2]+'~'+bg[3]+' 까지 내려오는 것은 이 설명과 어긋나지 않습니다.':''));}
 /* ── §5 ── */
 var SETS=null;
-function fill5(){var ks=['allF','allM','reg','soft','tree','bag','bagec','bag51ec','softec'],bst=ks.slice().sort(function(a,b){return CS[a]-CS[b];})[0];
+function fill5(){var ks=['allF','allM','reg','soft','tree','bag','bagec','bag51ec','regec','softec'],bst=ks.slice().sort(function(a,b){return CS[a]-CS[b];})[0];
   H('p5a','§4 의 총비용 '+CS.softec+' 이 「낮다」고 말하려면 무엇과 견주는지를 정해야 합니다. 가장 쉬운 비교 대상은 §1 의 평균 기준선처럼 모델 없이 한 가지만 답하는 규칙, 곧 <b>기준선</b>입니다. 이 자료에서 쓸 수 있는 단순 기준선은 둘입니다. 가장 흔한 등급 F 만 답하는 것, 그리고 비용표에서 M 으로 예측하면 틀려도 값이 작다는 점(§4)을 이용해 M 만 답하는 것입니다. 약한 기준선과 견주면 절감이 크게 보이므로 항상 가장 강한 단순 기준선과 견줍니다.');
   var rows=ks.map(function(k){return {cls:k===bst?'hi':'',c:[NMS[k],f3(AK[k].acc),String(CS[k]),k==='allM'?'—':sg((CS.allM-CS[k])/CS.allM*100,1)+'%']};});
   H('tb5a',tbl(['전략','정확도','총비용','M 만 답하기 대비 절감'],rows));
-  H('ro5a','가장 싼 것은 <b>'+NMS[bst]+'</b> '+CS[bst]+' 입니다. 가장 흔한 등급 F 만 답하는 기준선 '+CS.allF+' 과 견주면 '+pc((CS.allF-CS.softec)/CS.allF)+' 절감이지만, 단일 등급 중 가장 싼 M 만 답하기 '+CS.allM+' 과 견주면 '+pc((CS.allM-CS.softec)/CS.allM)+' 입니다. 선형 argmax('+CS.soft+')와 배깅 argmax('+CS.bag+')는 M 만 답하기보다 '+(CS.soft>=CS.allM&&CS.bag>=CS.allM?'같거나 비쌉니다':'일부는 쌉니다')+'. 같은 규칙인데 배깅은 7그루에서 '+CS.bagec+', 51그루에서 '+CS.bag51ec+' 로 선형 '+CS.softec+' 에 못 미칩니다. 51그루로 늘려 투표 비율을 촘촘하게 하면 내려가므로 확률의 거칠기가 한 원인으로 읽히지만, 51그루에서도 선형보다 높으므로 그것만이 원인은 아닙니다. 로그 회귀를 등급으로 바꾼 값('+CS.reg+')은 배깅·트리 못지않게 쌉니다.');
+  H('ro5a','가장 싼 것은 <b>'+NMS[bst]+'</b> '+CS[bst]+' 입니다. 가장 흔한 등급 F 만 답하는 기준선 '+CS.allF+' 과 견주면 '+pc((CS.allF-CS.softec)/CS.allF)+' 절감이지만, 단일 등급 중 가장 싼 M 만 답하기 '+CS.allM+' 과 견주면 '+pc((CS.allM-CS.softec)/CS.allM)+' 입니다. 선형 argmax('+CS.soft+')와 배깅 argmax('+CS.bag+')는 M 만 답하기보다 '+(CS.soft>=CS.allM&&CS.bag>=CS.allM?'같거나 비쌉니다':'일부는 쌉니다')+'. 로그 회귀를 등급으로 바꾼 값('+CS.reg+')은 세 분류 모델의 argmax('+CS.soft+'·'+CS.tree+'·'+CS.bag+')'+(CS.reg<Math.min(CS.soft,CS.tree,CS.bag)?'보다 쌉니다':'와 견줄 만합니다')+'. 같은 규칙을 얹어도 확률을 내는 방법에 따라 값이 갈립니다 — 선형 '+CS.softec+', 회귀에서 만든 확률 '+CS.regec+', 배깅 7그루 '+CS.bagec+', 배깅 51그루 '+CS.bag51ec+'. 배깅 7그루의 '+CS.bagec+' 은 배깅 시드 한 값(시드 '+BAGSEED+')에서 나온 값이므로, 이것이 시드 하나의 우연인지는 아래 100벌이 가립니다(벌마다 배깅 시드도 다릅니다).');
   H('p5b','이 숫자들은 이 140건과 5겹 나누기 한 가지에 걸린 값입니다. 위 「자료를 만든 규칙과 정의」의 새 자료 규칙으로 <b>새 자료 100벌</b>(벌 번호 r = 1~100)을 만들어, 벌마다 모든 전략을 처음부터 맞추고 5겹 총비용을 잽니다. 두 전략이 다른지는 벌마다 두 비용의 차이를 내고(<b>짝 차이</b>), 그 평균을 표준오차(벌 사이 표준편차 ÷ √100)로 나눈 값이 2 이상이면 <b>구별됨</b>이라 부릅니다(26장·27장과 같은 기준). 이 판정은 벌마다 자료를 새로 뽑은 흔들림은 담지만, 이 편이 쓴 자료 규칙·비용표·140건 규모 밖의 일은 말하지 못합니다. 배깅 51그루는 계산이 길어 이 100벌에는 넣지 않았습니다.');
   H('cn5','아래 단추로 100벌을 재면 이 자리에 결론이 나타납니다.');
-  H('ret5','<b>§5 의 매듭 — 착지.</b> 처음 물음 「작업을 큐에 넣는 판정을 어떻게 세워야 총비용이 줄고, 그 줄어듦이 새 자료에서도 되풀이되는가」로 돌아옵니다. 이 140건에서는 모델을 바꾸는 것(트리·배깅, §3)보다 같은 확률 위에서 기대비용 최소 규칙을 얹는 것(§4)이 총비용을 '+CS.soft+' 에서 '+CS.softec+' 로 줄였습니다. 새 자료 100벌의 결과는 위 표가 말하며, 요약하면 「모델을 정교하게 바꾸기 전에 이미 있는 확률의 판정 규칙을 먼저 점검하라」입니다. 규칙은 모델을 다시 맞추지 않고 한 줄로 바꿀 수 있어 시도하는 값이 쌉니다. 다만 이 결론은 이 편의 비용표와 자료 규칙 안의 이야기입니다.');}
+  H('ret5','<b>§5 의 매듭 — 착지.</b> 처음 물음 「작업을 큐에 넣는 판정을 어떻게 세워야 총비용이 줄고, 그 줄어듦이 새 자료에서도 되풀이되는가」로 돌아옵니다. 이 140건에서는 모델을 바꾸는 것(트리·배깅, §3)보다 같은 확률 위에서 기대비용 최소 규칙을 얹는 것(§4)이 총비용을 '+CS.soft+' 에서 '+CS.softec+' 로 줄였습니다. 새 자료 100벌의 결과는 위 표가 말하며, 요약하면 「등급별 확률을 낼 수 있는 모델이면 분류 모델이든 회귀의 잔차 분포든, 모델을 정교하게 바꾸기 전에 그 확률의 판정 규칙을 먼저 점검하고, 그 확률이 적어도 평균 수준에서 실제와 맞는지(§4 점검 3)를 함께 확인하라」입니다. 규칙은 모델을 다시 맞추지 않고 한 줄로 바꿀 수 있어 시도하는 값이 쌉니다. 다만 이 결론은 이 편의 비용표(특히 M·L 큐에 틀리게 넣는 값)와 자료 규칙 안의 이야기이고, M 큐에 작업이 몰리는 값은 비용표에 들어 있지 않습니다.');}
 function setup5(){$('run5').addEventListener('click',function(){var rows=[],r=1,bx=$('pg5');$('run5').disabled=true;bx.textContent='새 자료 100벌 계산 중 … (끝나면 아래에 나타납니다)';
   function step(){var t0=Date.now();while(r<=NSETS&&Date.now()-t0<60){rows.push(runSet(makeJobs(N0,280000+10007*r),500000+7*r));r++;}
     if(r<=NSETS){bx.textContent='새 자료 100벌 계산 중 … '+(r-1)+'벌 끝 (끝나면 아래에 나타납니다)';setTimeout(step,0);}else{SETS=rows;bx.textContent='새 자료 100벌 계산이 끝났습니다.';$('run5').disabled=false;fill5b();}}
   setTimeout(step,20);});}
-var PAIRS=[['allM','softec','M 만 답하기 − 선형 + 규칙'],['soft','softec','선형 argmax − 선형 + 규칙'],['bag','bagec','배깅 argmax − 배깅 + 규칙'],['allM','bagec','M 만 답하기 − 배깅 + 규칙'],['bagec','softec','배깅 + 규칙 − 선형 + 규칙'],['reg','softec','회귀를 등급으로 바꾸기 − 선형 + 규칙'],['allM','soft','M 만 답하기 − 선형 argmax'],['soft','tree','선형 argmax − 트리']];
-var SK=['allF','allM','reg','soft','tree','bag','bagec','softec'];
-function fill5b(){var rows=SK.map(function(k){var v=SETS.map(function(q){return q[k];});return {c:[NMS[k],pf(mean(v),1),pf(sdN1(v)/Math.sqrt(v.length),1),String(CS[k])]};});
-  H('tb5b',tbl(['전략','100벌 평균 총비용','벌 평균의 표준오차','이 자료의 값(위 표)'],rows));
+var PAIRS=[['allM','softec','M 만 답하기 − 선형 + 규칙'],['soft','softec','선형 argmax − 선형 + 규칙'],['bag','bagec','배깅 argmax − 배깅 + 규칙'],['allM','bagec','M 만 답하기 − 배깅 + 규칙'],['bagec','softec','배깅 + 규칙 − 선형 + 규칙'],['softec','regec','선형 + 규칙 − 회귀 확률 + 규칙'],['reg','softec','회귀를 등급으로 바꾸기 − 선형 + 규칙'],['soft','reg','선형 argmax − 회귀를 등급으로 바꾸기'],['allM','soft','M 만 답하기 − 선형 argmax'],['soft','tree','선형 argmax − 트리']];
+var SK=['allF','allM','reg','soft','tree','bag','bagec','regec','softec'],BK={soft:'bS',softec:'bS',bag:'bB',bagec:'bB',regec:'bR'};
+function fill5b(){var rows=SK.map(function(k){var v=SETS.map(function(q){return q[k];});return {c:[NMS[k],pf(mean(v),1),pf(sdN1(v)/Math.sqrt(v.length),1),BK[k]?f3(mean(SETS.map(function(q){return q[BK[k]];}))):'—',String(CS[k])]};});
+  H('tb5b',tbl(['전략','100벌 평균 총비용','벌 평균의 표준오차','확률의 오차(브라이어) 100벌 평균','이 자료의 값(위 표)'],rows));
   var pr={};var prow=PAIRS.map(function(p){var q=pairOf(SETS,p[0],p[1]);pr[p[0]+'-'+p[1]]=q;var big=Math.abs(q.z)>=2;
     return {c:[p[2],sg(q.m,1)+' ± '+pf(q.se,1),sg(q.z,1)+'배',String(q.up),String(q.dn),big?(q.m>0?'오른쪽(뒤)이 구별되게 쌈':'왼쪽(앞)이 구별되게 쌈'):'구별되지 않음']};});
   H('tb5c',tbl(['비교 (A − B)','짝 차이 평균 ± 표준오차','평균 ÷ 표준오차','A 가 더 비싼 벌','A 가 더 싼 벌','판정 (2배 기준)'],prow));
-  var g=function(a,b){return pr[a+'-'+b];};
-  H('ro5b','새 자료 100벌의 평균 총비용은 가장 흔한 등급만 답하기 '+pf(mean(SETS.map(function(q){return q.allF;})),1)+', M 만 답하기 '+pf(mean(SETS.map(function(q){return q.allM;})),1)+', 선형 argmax '+pf(mean(SETS.map(function(q){return q.soft;})),1)+', 선형 + 규칙 '+pf(mean(SETS.map(function(q){return q.softec;})),1)+' 입니다. 짝 차이의 부호가 벌마다 같은지는 오른쪽 두 열(더 비싼 벌·더 싼 벌)을 보세요.');
-  var a=g('soft','softec'),b=g('bag','bagec'),c=g('allM','softec'),d=g('allM','bagec'),e=g('bagec','softec'),f=g('reg','softec'),h=g('allM','soft');
-  H('cn5','<b>새 자료 100벌의 판정.</b> 1) <b>같은 확률 위에서 규칙을 바꾸는 효과는 되풀이됩니다.</b> 선형에서 기대비용 규칙이 argmax 보다 싼 벌이 '+a.up+'벌(짝 차이 평균 '+pf(a.m,1)+', 표준오차의 '+pf(a.z,1)+'배), 배깅에서 '+b.up+'벌('+pf(b.m,1)+', '+pf(b.z,1)+'배)입니다. 2) <b>선형 + 규칙은 M 만 답하기보다 싼 벌이 '+c.up+'벌</b>(평균 '+pf(c.m,1)+', '+pf(c.z,1)+'배)이고, 로그 회귀를 등급으로 바꾼 것보다도 '+f.up+'벌에서 쌌습니다('+pf(f.z,1)+'배). 3) 배깅 + 규칙은 M 만 답하기보다 평균 '+pf(d.m,1)+' 쌌지만 쌌던 벌이 '+d.up+'벌, 비쌌던 벌이 '+d.dn+'벌이라 '+(Math.abs(d.z)>=2?'구별은 되지만 차이가 작고 벌마다 갈립니다':'구별되지 않습니다')+'. 같은 규칙인데 선형 + 규칙이 배깅 + 규칙보다 싼 벌이 '+e.up+'벌('+pf(e.z,1)+'배)로, 규칙의 효과는 확률의 질에 기대고 있습니다. 4) <b>argmax 로 판정한 선형은 M 만 답하기보다 비싼 벌이 '+h.dn+'벌입니다.</b> 평균 차이는 '+mn(h.m,1)+'(M 만 답하기 − 선형 argmax)로, 비용을 고려하지 않고 확률 최대로 판정한 모델이 대부분의 벌에서 M 만 답하는 규칙보다 비쌌다는 뜻입니다. 이 판정은 이 편의 비용표와 자료 규칙 안의 이야기이고, 비용표를 바꾼 대조는 재지 않았습니다.');}
+  var g=function(a,b){return pr[a+'-'+b];},mv=function(k){return mean(SETS.map(function(q){return q[k];}));};
+  H('ro5b','새 자료 100벌의 평균 총비용은 가장 흔한 등급만 답하기 '+pf(mv('allF'),1)+', M 만 답하기 '+pf(mv('allM'),1)+', 선형 argmax '+pf(mv('soft'),1)+', 선형 + 규칙 '+pf(mv('softec'),1)+', 회귀에서 만든 확률 + 규칙 '+pf(mv('regec'),1)+', 배깅 + 규칙 '+pf(mv('bagec'),1)+' 입니다. 짝 차이의 부호가 벌마다 같은지는 오른쪽 두 열(더 비싼 벌·더 싼 벌)을 보세요.');
+  var a=g('soft','softec'),b=g('bag','bagec'),c=g('allM','softec'),d=g('allM','bagec'),e=g('bagec','softec'),f=g('reg','softec'),h=g('allM','soft'),r=g('softec','regec'),w=g('soft','reg'),bs=mv('bS'),bb=mv('bB'),br=mv('bR');
+  var bOrd=(br<bs&&bs<bb)&&(mv('regec')<mv('softec')&&mv('softec')<mv('bagec'));
+  H('cn5','<b>새 자료 100벌의 판정.</b> 1) <b>같은 확률 위에서 규칙을 바꾸는 효과는 되풀이됩니다.</b> 선형에서 기대비용 규칙이 argmax 보다 싼 벌이 '+a.up+'벌(짝 차이 평균 '+pf(a.m,1)+', 표준오차의 '+pf(a.z,1)+'배), 배깅에서 '+b.up+'벌('+pf(b.m,1)+', '+pf(b.z,1)+'배)입니다. 2) <b>선형 + 규칙은 M 만 답하기보다 싼 벌이 '+c.up+'벌</b>(평균 '+pf(c.m,1)+', '+pf(c.z,1)+'배)이고, 로그 회귀를 등급으로 바꾼 것보다도 '+f.up+'벌에서 쌌습니다('+pf(f.z,1)+'배). 3) 배깅 + 규칙은 M 만 답하기보다 평균 '+pf(d.m,1)+' 쌌지만 쌌던 벌이 '+d.up+'벌, 비쌌던 벌이 '+d.dn+'벌이라 '+(Math.abs(d.z)>=2?'구별은 되지만 차이가 작고 벌마다 갈립니다':'구별되지 않습니다')+'. 배깅 + 규칙이 이 자료 한 벌에서 선형에 뒤진 것은 시드 하나의 우연이 아닙니다. 벌마다 배깅 시드를 바꿔 재도 선형 + 규칙이 배깅 + 규칙보다 싼 벌이 '+e.up+'벌('+pf(e.z,1)+'배)이고, 100벌 평균은 선형 '+pf(mv('softec'),1)+' 대 배깅 '+pf(mv('bagec'),1)+' 입니다. '+(bOrd?'확률의 오차(브라이어)의 100벌 평균도 회귀 '+f3(br)+' &lt; 선형 '+f3(bs)+' &lt; 배깅 '+f3(bb)+' 로 규칙 뒤 총비용의 순서와 같으므로, 규칙의 효과는 확률의 질에 기댑니다.':'확률의 오차(브라이어)의 100벌 평균은 회귀 '+f3(br)+', 선형 '+f3(bs)+', 배깅 '+f3(bb)+' 입니다.')+' 4) <b>회귀에서 만든 확률 + 규칙은 선형 + 규칙보다 싼 벌이 '+r.up+'벌, 비싼 벌이 '+r.dn+'벌입니다</b>(짝 차이 선형 − 회귀 '+sg(r.m,1)+', 표준오차의 '+pf(r.z,1)+'배, '+(Math.abs(r.z)>=2?'구별됨':'구별되지 않음')+'). 분류 모델이 필수가 아니라는 §4 의 결론이 새 자료에서도 되풀이되지만, 이 자료는 로그 회귀에 유리한 설계라 현장 자료로 옮겨 읽지 않습니다. 5) <b>argmax 로 판정한 선형은 M 만 답하기보다 비싼 벌이 '+h.dn+'벌입니다.</b> 평균 차이는 '+mn(h.m,1)+'(M 만 답하기 − 선형 argmax)로, 비용을 고려하지 않고 확률 최대로 판정한 모델이 대부분의 벌에서 M 만 답하는 규칙보다 비쌌다는 뜻입니다. 이 판정은 이 편의 비용표와 자료 규칙 안의 이야기입니다. 도피 비용 q 를 올린 대조는 §4 에서 이 140건 한 벌로만 재었고 새 자료 100벌로는 재지 않았습니다.');}
 /* ── 파일 표·내려받기·답안 ── */
 function csvOf(){var s='id,x1,x2,sec\n',i;for(i=0;i<N0;i++)s+=(i+1)+','+String(J.x1[i])+','+J.x2[i]+','+String(J.sec[i])+'\n';return s;}
 function initData(){var th='<tr><th>id</th><th>x1</th><th>x2</th><th>sec</th></tr>',rows=[],i;
@@ -743,11 +844,13 @@ function initData(){var th='<tr><th>id</th><th>x1</th><th>x2</th><th>sec</th></t
   T('pyCode',PY_CODE);T('pyOut',PY_OUT);T('pyEnv',PY_ENV);
   var cm=COSTM.map(function(r,p){return {c:['예측 '+CLS[p]].concat(r.map(String))};});H('tbCostDef',tbl(['행 = 예측 \\ 열 = 실제','실제 VF','실제 F','실제 M','실제 L'],cm));}
 function drawAll(){draw1();draw2();draw3();draw4();fill5c();}
-function fill5c(){var ks=['allF','allM','reg','soft','tree','bag','bagec','bag51ec','softec'],bst=ks.slice().sort(function(a,b){return CS[a]-CS[b];})[0],c0=C();
+function fill5c(){var ks=['allF','allM','reg','soft','tree','bag','bagec','bag51ec','regec','softec'],bst=ks.slice().sort(function(a,b){return CS[a]-CS[b];})[0],c0=C();
   hbars($('cv5'),ks.map(function(k){return {l:SHORT[k],v:CS[k],t:String(CS[k]),col:k==='softec'?c0.good:(k==='allF'||k==='allM'?c0.grand:c0.gB),hi:k===bst};}),{ft:'총비용 (짧을수록 좋음), 이 140건의 5겹'});}
 function init1(){onBtn('f1',function(b){P1=b.getAttribute('data-p');fill1();draw1();});fill1();}
 window.addEventListener('resize',function(){drawAll();});
-try{boot();setQV();init1();init2();init3();init4();fill5();setup5();initData();drawAll();}catch(e){var m=document.createElement('pre');m.textContent='오류: '+e.message+'\n'+e.stack;document.body.insertBefore(m,document.body.firstChild);throw e;}
+function fillSeed(){var t=pyRange(/DecisionTreeClassifier: random_state 0~19 에서 argmax 비용 (\d+)~(\d+), 기대비용 규칙 비용 (\d+)~(\d+)/),b=pyRange(/BaggingClassifier\(7그루\): random_state 0~19 에서 argmax 비용 (\d+)~(\d+), 기대비용 규칙 비용 (\d+)~(\d+)/);
+  H('liSeed','<b>시험장 답안과 시드</b> — 새 자료 100벌은 교재가 정한 장치이고, 시험장에서는 새 자료를 만들 수 없으므로 5겹으로 재는 일까지가 답안입니다. 다만 한 번 돌린 총비용 한 숫자로 우열을 쓰지는 않습니다. 트리·배깅은 random_state 에 따라 같은 규칙의 총비용이 달라지므로(코드 출력 6 — 트리는 argmax '+t[0]+'~'+t[1]+'·규칙 '+t[2]+'~'+t[3]+', 배깅은 argmax '+b[0]+'~'+b[1]+'·규칙 '+b[2]+'~'+b[3]+') <b>시드를 20개쯤 돌려 범위를 같이 적고</b>, 두 방법의 범위가 겹치면 우열을 쓰지 않습니다. 이 자료에서 선형 + 규칙('+CS.softec+')은 배깅 + 규칙의 20개 시드 가운데 가장 낮은 값('+b[2]+')보다도 낮아 이 140건 안에서는 우열을 쓸 수 있습니다. 다만 그 차이('+(b[2]-CS.softec)+')가 배깅 범위의 폭('+(b[3]-b[2])+')보다 작으므로 「이 140건에서」라고 한정해 씁니다.');}
+try{boot();setQV();init1();init2();init3();init4();fill5();setup5();initData();fillSeed();drawAll();}catch(e){var m=document.createElement('pre');m.textContent='오류: '+e.message+'\n'+e.stack;document.body.insertBefore(m,document.body.firstChild);throw e;}
 
 </script>
 <script src="../tutor.js"></script>
