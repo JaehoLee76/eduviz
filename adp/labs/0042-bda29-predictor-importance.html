@@ -1,0 +1,851 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 29장 · 예측 변수 중요도 측정 (빼기 손실·상관·계수·트리 몫·순열 손실·새 자료 100벌)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+
+td code,th code{overflow-wrap:anywhere}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#tb7 td:first-child{white-space:nowrap}
+.two>*{min-width:0}
+.fb[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dtab tr.tst td{color:var(--warn);font-weight:700}
+.rep b{color:var(--accent)}
+.mapt td{font-size:.8rem}
+.mapt td.l2{white-space:normal;min-width:11rem}
+.gt td.ok{color:var(--good);font-weight:700}
+
+.eq math[display="block"]{margin:1.1rem 0}
+
+.gt.click td.cell{cursor:pointer}
+.gt td.bst{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.cand{box-shadow:inset 0 0 0 2px var(--accent2)}
+.gt td.bst.cand{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.pick,.gt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+td.l2{text-align:left}
+.rowlab+.cmdrow{margin-top:.2rem}
+.ivrow{font-size:.84rem;margin:.2rem 0}
+.sub2{font-size:.84rem;color:var(--soft)}
+
+.treebox{max-height:240px;overflow:auto;font-size:.76rem}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.mapt td.l2{min-width:0;font-size:.78rem}
+.mapt th{font-size:.78rem}
+.evbox{margin-top:.4rem}
+.dsel .fb{min-height:44px}
+
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+<body>
+
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 고급 파트 · 예측 변수 중요도 측정</span></nav>
+
+<p class="eyebrow">빅데이터 분석 29장 · 문서형 실험실</p>
+<h1>어떤 변수가 얼마나 중요한가 — 빼 보기·상관·계수·트리·섞어 보기 (예측 변수 중요도 측정)<small>8장(선형 회귀)의 계수, 15장(과적합과 교차검증)의 5겹, 16장(회귀 모델 성능 측정)의 R², 19장(회귀 트리와 규칙 기반 모델)의 회귀 트리, 26장~28장의 새 자료 100벌 판정을 이어 씁니다. 이 편은 변수 여덟 개로 계산 작업의 실행 시간을 예측할 때 「어떤 변수가 얼마나 중요한가」를 말하는 방법 다섯 가지(변수를 빼고 다시 맞추기·상관·계수·트리·값 섞기)를 차례로 재고(§1~§5), 그 순위를 어디까지 믿을 수 있는지를 새 자료 100벌로(§6), 중요도를 읽을 때 빠지는 두 함정(인과·누수)을(§7) 봅니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 모두 선형 모델의 훈련 R²·5겹 R²와 변수를 하나씩 뺐을 때의 손실, 상관과 η², 표준화 계수와 짝 변수의 계수 변화, 트리 몫, 순열 손실의 30번 평균과 표준편차, 새 자료 100벌의 되풀이 판정, 누수 열을 넣었을 때의 변화를 쓰는 순서입니다.">
+  <b>[문제]</b> 한 고성능 계산 센터의 스케줄러가 계산 작업 <b>140건</b>을 기록했습니다. 140건은 이 센터에 앞으로 들어올 작업 전체에서 뽑은 <b>표본</b>으로 읽습니다. 열은 열 개입니다. <code>id</code> 는 1~140 번호, <code>x1</code> 은 <b>입력 크기</b>(작업이 읽는 자료의 크기를 점수로 옮긴 값, 소수 둘째 자리), <code>x2</code> 는 <b>반복 수</b>(작업 안의 계산을 되풀이하는 횟수, 정수), <code>x3</code> 은 <b>우선순위</b>(1~10 정수), <code>x4</code> 는 <b>메모리 요청</b>(소수 둘째 자리), <code>x5</code> 는 <b>사용자 이력</b>(이 사용자의 지난 작업이 보인 경향을 점수로 옮긴 값, 소수 둘째 자리), <code>x6</code>·<code>x7</code> 은 작업 기록에 함께 남지만 실행 시간과 어떤 관계인지 알려지지 않은 <b>점검 값</b>(소수 둘째 자리), <code>proto</code> 는 통신 <b>프로토콜</b>(글자 A·B·C), <code>sec</code> 는 <b>실행 시간</b>(초, 소수 둘째 자리)입니다. 스케줄러는 작업이 들어오는 순간 <code>x1</code>~<code>x7</code>·<code>proto</code> 여덟 가지만 알고 <code>sec</code> 는 작업이 끝나야 압니다.
+  <b>이 자료로 무엇을 묻는가</b> — <b>"여덟 가지 입력 가운데 어떤 것이 실행 시간 예측에 얼마나 중요한지 어떻게 말할 수 있고, 그 말을 얼마나 믿을 수 있는가."</b> 여섯 가지를 풉니다. 모든 계산은 실행 시간(초) 자체를 선형 모델로 예측하는 일을 기준으로 합니다.
+  <ol>
+    <li>여덟 입력으로 맞춘 선형 모델의 훈련 R²와 5겹 R²를 쓰고, 입력을 하나씩 빼고 다시 맞췄을 때의 손실(x2·x4 를 함께 뺀 것 포함)을 쓰세요(§1).</li>
+    <li>모델 없이 잰 값 — 숫자 열과 sec 의 상관, 프로토콜의 η² — 을 쓰고, 이 방법이 놓치는 경우를 계산으로 보이세요(§2).</li>
+    <li>표준화 계수를 쓰고, x2 와 x4 를 따로 넣을 때와 함께 넣을 때 계수가 어떻게 달라지는지 쓰세요(§3).</li>
+    <li>회귀 트리의 변수별 몫을 쓰고, x2 또는 x4 를 트리에서 빼면 몫이 어디로 가는지 쓰세요(§4).</li>
+    <li>순열 손실의 30번 평균과 표준편차를 쓰고, 한 번만 재면 왜 흔들리는지 쓰세요(§5).</li>
+    <li>새 자료 100벌에서 위 순위가 되풀이되는지 판정하고(§6), 인과로 읽으면 안 되는 이유와 결과를 베낀 열(누수 열)이 끼었을 때의 변화를 쓰세요(§7).</li>
+  </ol>
+  <details><summary>자료를 만든 규칙과 정의 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
+    <ul style="margin:.2rem 0;padding-left:1.1rem">
+      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 22장~28장과 같은 규칙입니다.
+        <ul style="margin:.2rem 0;padding-left:1.1rem">
+          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다(32비트 정수 연산).</li>
+          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code>.</li>
+        </ul></li>
+      <li><b>작업 기록</b>: 기준 시드 g 에서 균일 난수 열 <code>u0</code>~<code>u9</code> 를 시드 g + 1009·k (k = 0~9)로 각각 n개씩 냅니다. i 번째 작업의 <code>x1 = 1 + 5·u0^1.4</code> 는 소수 둘째 자리로 반올림(<code>f"{x:.2f}"</code>), <code>x2 = ⌊1 + 180·u1² + 0.5⌋</code> 는 정수, <code>sec = exp(−0.2 + 0.5·ln(x1 + 0.3) + 0.72·ln(x2 + 1) + (u2 − 0.5)·2.4)</code> 는 반올림한 x1·x2 로 구해 소수 둘째 자리로 반올림합니다(28장의 작업 기록과 같은 규칙이고 시드만 다른 새 140건입니다). 마지막 항이 같은 입력에서도 시간이 달라지게 하는 잡음입니다. <code>x3 = 1 + ⌊10·u3⌋</code>, <code>x4 = 2 + 0.15·x2 + (u4 − 0.5)·8</code>(소수 둘째 자리 — x2 가 클수록 메모리를 많이 요청하는 열), <code>x5 = (u5 − 0.5)·10</code>, <code>x6 = (u6 − 0.5)·6</code>, <code>x7 = (u7 − 0.5)·6</code>(소수 둘째 자리).</li>
+      <li><b>프로토콜</b>: <code>v = x2 + (u8 − 0.5)·120</code> 을 만들고, v 를 작은 것부터 줄 세운 열의 0부터 센 ⌊n÷3⌋ 번째 값보다 작으면 A, ⌊2n÷3⌋ 번째 값보다 작으면 B, 아니면 C 입니다(반복 수가 큰 작업일수록 C 쪽에 몰립니다).</li>
+      <li><b>실행 시간과 따로 만든 열</b>: x3·x5·x6·x7 은 위 규칙에서 sec 를 만드는 식에 들어가지 않는 열이고, x4 는 x2 에서 파생한 열이며 sec 의 식에 들어가지 않습니다. 프로토콜도 sec 의 식에 들어가지 않고 x2 에서 파생합니다. 실제로 sec 를 움직이는 것은 x1·x2 와 잡음 항뿐입니다. 학습자는 이 사실을 모른 채 계산으로 중요도를 재고, 방법들이 이 사실에 얼마나 가까이 가는지를 봅니다.</li>
+      <li><b>누수 열</b>(§7): <code>leak = 1.02·sec + (u9 − 0.5)·2</code> (소수 둘째 자리). 실행 시간을 거의 그대로 베낀 가상의 열입니다.</li>
+      <li><b>이 자료</b>: n = 140, g = 29006. 파일 <code>jobs29.csv</code> 는 첫 줄이 <code>id,x1,x2,x3,x4,x5,x6,x7,proto,sec</code>, 이후 줄이 <code>번호,x1,x2,x3,x4,x5,x6,x7,프로토콜 글자,sec</code>(번호는 1부터, 숫자는 필요한 자리까지만 씁니다 — 2.10 은 2.1, 10.00 은 10 — 줄바꿈은 <code>\n</code>)입니다. <b>새 자료 100벌</b>: 벌 번호 q = 1~100 번째 자료는 n = 140, g = 290000 + 10007·q 이고, 순열의 시드는 500000 + 7·q 입니다.</li>
+      <li><b>눈금 맞추기와 선형 모델</b>: 숫자 열 x1~x7 마다 평균을 빼고 표준편차(n 으로 나눔)로 나눈 값을 <code>z1</code>~<code>z7</code> 이라 부릅니다. 프로토콜은 B 이면 1·아니면 0 인 열과 C 이면 1·아니면 0 인 열(A 가 기준)로 바꿉니다. 모델은 <code>sec = 절편 + 계수₁·z1 + … + 계수₇·z7 + 계수_B·[B] + 계수_C·[C]</code> 이고 계수는 오차 제곱의 합을 가장 작게 하는 최소제곱(벌점 없음)으로 구합니다. 변수를 빼면 그 열(프로토콜은 두 열 모두)을 식에서 뺍니다.</li>
+      <li><b>R²·5겹·빼기 손실</b>: <code>R² = 1 − 오차제곱합 ÷ 전체 제곱합</code>(전체 제곱합은 sec 에서 평균을 뺀 값의 제곱합). <b>훈련 R²</b>는 모델을 맞춘 140건에서, <b>5겹 R²</b>는 번호(0부터)를 5로 나눈 나머지가 같은 건을 한 조로 묶고 한 조를 빼고 맞춘 모델이 빼 둔 조를 예측하게 해 140건의 예측을 모은 뒤 한 번에 잰 값입니다(조별 R² 의 평균이 아닙니다). <b>빼기 손실</b> = R²(여덟 입력 전부) − R²(그 입력만 빼고 다시 맞춘 모델)이고 훈련·5겹 각각 잽니다.</li>
+      <li><b>트리</b>(회귀 트리): 한 묶음을 질문 하나 「열 ≤ 문턱」으로 두 묶음으로 나누고(문턱은 이웃한 서로 다른 값의 가운데, 프로토콜은 A·B·C 를 0·1·2 로 둡니다), 묶음 안 sec 의 제곱합(평균에서 잰 편차의 제곱합)이 가장 많이 줄어드는 질문을 고릅니다. 깊이 4 에 닿거나 묶음이 8건 미만이면 멈추고, 나눈 두 묶음은 각각 3건 이상이어야 하며, 줄어든 양이 1e-7 이하이면 쪼개지 않습니다. 같은 줄어든 양이 되는 후보는 앞 열이 이깁니다. 변수의 <b>몫</b> = 그 변수 질문이 줄인 양의 합 ÷ 모든 질문이 줄인 양의 합입니다.</li>
+      <li><b>순열 손실</b>: 변수 j 의 s 번째(s = 0~29) 섞기는 시드 mix32(777 + j, s) 로 난수 140개를 내어 i = 139, 138, …, 1 의 차례로 <code>k = ⌊u[139 − i]·(i + 1)⌋</code> 를 구해 i 번째와 k 번째 자리를 맞바꾸는 방법(피셔-예이츠)으로 만든 순서를 씁니다. 프로토콜은 한 변수로 섞입니다(B·C 열이 함께 섞임). 섞은 열로 다시 예측한 R² 가 원래보다 얼마 떨어졌는지가 한 번의 순열 손실이고, 모델은 다시 맞추지 않습니다. mix32(a, b) 는 위 시작 상태 식에서 시드 대신 a, 두 번째 입력으로 b 를 쓰는 섞기 함수입니다.</li>
+      <li><b>새 자료 100벌 판정</b>: 벌마다 같은 방법을 처음부터 되풀이하고, 두 변수의 순서가 같은 쪽으로 나온 벌의 수를 셉니다. 100벌 중 90벌 이상이면 <b>거의 되풀이됨</b>, 70~89벌이면 <b>자주 되풀이되나 뒤집히는 벌이 적지 않음</b>, 그보다 적으면 <b>되풀이된다고 말하지 않음</b>으로 읽습니다(이 편이 정한 기준입니다).</li>
+    </ul>
+  </details>
+  <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (jobs29.csv)</button></div>
+  <div class="dtab" id="dtabBox" style="display:none">
+    <div class="rowlab">jobs29.csv (<span class="qv-nrows"></span>줄)</div>
+    <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>위 <b>내려받기</b> 단추로 <code>jobs29.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
+    <li>코드는 파일 하나 <code>importance29.py</code> 입니다(§8). 같은 폴더에서 터미널에 <code>python importance29.py</code> 를 입력합니다. 새 자료 100벌 부분(6)이 있어 10초 안팎 걸립니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 여섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>선형 모델·최소제곱·표준화·더미 변수·R²·훈련 R²·5겹 R²·빼기 손실 — §1</li>
+    <li>상관계수·한 변수 몫·η²·상호작용 — §2</li>
+    <li>표준화 계수·짝 변수 — §3</li>
+    <li>회귀 트리·트리 몫 — §4</li>
+    <li>순열 손실·표준편차·표준오차 — §5</li>
+    <li>되풀이됨·인과·누수 열 — §6~§7</li>
+  </ol>
+  <div class="note"><b>문자 약속</b>: <b>x1</b>~<b>x7</b> 은 숫자 열, <b>z1</b>~<b>z7</b> 은 눈금을 맞춘 열(평균 0·표준편차 1), <b>n</b> 은 건수(140), <b>y</b> 는 실행 시간 sec, <b>ŷ</b> 은 모델의 예측, <b>ȳ</b> 은 sec 의 평균, <b>r</b> 은 상관계수, <b>k</b> 는 §5 의 반복 횟수, <b>s</b> 는 순열 섞기의 번호, <b>q</b> 는 새 자료 100벌의 벌 번호입니다. 같은 말 「손실」은 <b>R² 가 내려간 양</b> 하나만 뜻합니다. 이 편에는 검정이 나오지 않으므로 p값은 나오지 않습니다. 이 편의 숫자는 따로 표시하지 않으면 이 140건의 값이고, 새 자료 100벌의 값에는 따로 표시합니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>정하기 → 재기 → 믿기 → 읽기</b> 네 걸음입니다. 정하기는 「중요하다」의 뜻을 정하는 일, 재기는 그 뜻을 여러 방법(모델 없이·계수·트리·값 섞기)으로 숫자로 만드는 일, 믿기는 그 숫자가 새 자료에서도 되풀이되는지 보는 일, 읽기는 숫자를 원인이나 합격 증명으로 오해하지 않게 읽는 일입니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th><th>앞 장에서 온 도구</th></tr>
+    <tr><td>§1 중요하다의 뜻</td><td class="l">입력을 빼고 다시 맞췄을 때 R² 가 얼마나 내려가는지로 정의</td><td><b>정하기</b></td><td class="l">8장 선형 회귀, 15장 5겹, 16장 R²</td></tr>
+    <tr><td>§2 모델 없이 재기</td><td class="l">상관·η² 로 한 변수씩 재고, 놓치는 경우 보기</td><td><b>재기</b></td><td class="l">6장 산점도와 상관</td></tr>
+    <tr><td>§3 모델 안: 계수</td><td class="l">표준화 계수와 닮은 열(짝 변수)의 쪼개짐</td><td><b>재기</b></td><td class="l">8장 계수, 14장 눈금 맞추기</td></tr>
+    <tr><td>§4 모델 안: 트리</td><td class="l">트리가 변수마다 쌓은 몫과 설정·짝 변수의 영향</td><td><b>재기</b></td><td class="l">19장 회귀 트리</td></tr>
+    <tr><td>§5 값 섞기</td><td class="l">모델은 그대로 두고 한 열을 섞어 R² 하락 재기, 반복</td><td><b>재기</b>(반복 포함)</td><td class="l">15장 5겹</td></tr>
+    <tr><td>§6 새 자료 100벌</td><td class="l">표의 다섯 열의 순위가 새 자료에서 되풀이되는지 판정</td><td><b>믿기</b></td><td class="l">26장~28장 새 자료 100벌</td></tr>
+    <tr><td>§7 오해하지 않기</td><td class="l">중요도는 인과가 아님, 누수 열</td><td><b>읽기</b></td><td class="l">9장 데이터 누수</td></tr>
+    <tr><td>§8 답안과 요점</td><td class="l">Python 코드와 출력, 외울 것</td><td>전 걸음</td><td class="l">28장 답안</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§7 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 입력이 여덟 개일 때 「이 변수가 중요하다」는 말은 무엇을 재라는 뜻인가</h2>
+<p class="where">뼈대 걸음 <b>정하기</b> — 「중요하다」의 뜻을 정하고, 그 뜻대로 변수마다 숫자 하나를 만듭니다.</p>
+<p style="font-size:.94rem">어떤 입력이 중요한지 알면 어느 값을 정확히 기록하고 어느 열은 버려도 되는지 정할 수 있습니다. 그런데 「중요하다」는 말에는 아직 숫자가 되는 뜻이 없습니다. 이 편은 먼저 이렇게 정합니다. <b>입력이 중요하다 = 그 입력이 없으면 예측이 얼마나 나빠지는가.</b> 재는 방법은 모델을 하나 정해 놓고, 그 입력만 빼고 모델을 처음부터 다시 맞춘 뒤 점수가 얼마나 내려가는지 보는 것입니다.</p>
+<p style="font-size:.94rem">모델은 <b>선형 모델</b>입니다. sec 를 「절편 + 열마다 계수 × 열 값」의 합으로 예측하고, 계수는 오차 제곱의 합을 가장 작게 하는 <b>최소제곱</b>으로 구합니다(8장). 열은 미리 평균 0·표준편차 1 로 눈금을 맞추는데(<b>표준화</b> — 14장), 이렇게 맞춘 열을 z1~z7 이라 부릅니다. 프로토콜은 글자라서 B 이면 1·아니면 0 인 열과 C 이면 1·아니면 0 인 열, 두 개의 <b>더미 변수</b>(dummy variable — 글자 범주를 0 과 1 로 바꾼 열)로 바꿉니다(A 가 기준). 점수는 <b>R²</b>(결정계수)입니다.</p>
+<div class="eq">
+  <span class="eqlab">R² — 모델이 sec 의 흩어짐 가운데 얼마를 설명하는가</span>
+  <math display="block"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mo>∑</mo><msup><mrow><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo>^</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mo>∑</mo><msup><mrow><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math>
+  <span class="note">y 는 실제 sec, ŷ 는 모델의 예측, ȳ 는 sec 의 평균입니다. 1 이면 완벽하고, 0 이면 평균만 답하는 것과 같고, 평균만 답하는 것보다 못하면 음수도 됩니다.</span>
+</div>
+<p style="font-size:.94rem">점수를 어디서 재느냐에 따라 둘로 나눕니다. 1) <b>훈련 R²</b>: 모델을 맞춘 같은 140건에서 잰 값입니다. 입력을 더하면 쓸모가 없어도 내려가지 않는데, 최소제곱이 오차를 가장 작게 하는 계수를 고르고, 새 입력의 계수를 0 으로 둔 모델도 후보에 있기 때문입니다. 2) <b>5겹 R²</b>: 번호(0부터)를 5로 나눈 나머지가 같은 건을 한 조로 묶고, 한 조를 빼고 맞춘 모델이 빼 둔 조를 예측하게 한 뒤, 140건 모두의 예측을 모아 한 번에 잰 값입니다(15장의 방법). 새 작업에 더 가깝습니다. 입력 하나를 빼고 다시 맞추는 일은 두 점수에서 각각 하고, 그 차이를 <b>빼기 손실</b>(drop loss) — R²(여덟 입력 전부) − R²(그 입력만 뺀 모델) — 이라 부릅니다. 프로토콜을 빼면 더미 두 열을 함께 뺍니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) x2 를 뺄 때와 x4 를 뺄 때 손실이 얼마나 다른지 2) 훈련 손실은 모두 0 이상인데 5겹 손실이 음수인 변수가 어느 것인지 3) x2·x4 를 둘 다 뺀 손실이 따로 뺀 두 손실의 합과 같은지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">입력을 빼고 다시 맞춘 R² — 단추로 뺄 입력을 고릅니다</div>
+  <div class="fbrow" id="f1"></div>
+  <div><canvas id="cv1"></canvas></div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <div class="readout" id="ro1"></div>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<div class="qna" data-label="훈련 손실은 왜 0 아래로 내려가지 않나요?" data-q="훈련 손실이 음수가 될 수 있나요? 5겹 손실은 왜 음수가 되나요?">
+  <p id="qa1a"></p>
+</div>
+<p style="font-size:.94rem" id="ret1"></p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 입력마다 모델을 다시 맞추는 일이 번거로울 때, 모델 없이 sec 와의 관계만 재면 안 되는가</h2>
+<p class="where">뼈대 걸음 <b>재기</b>(모델 없이) — 입력 하나와 sec 사이만 보고, 그 방법이 놓치는 경우를 계산으로 확인합니다.</p>
+<p style="font-size:.94rem">입력이 수천 개라면 입력마다 모델을 다시 맞추기 전에 먼저 가볍게 훑고 싶습니다. 모델 없이 입력 하나와 sec 의 관계만 재는 방법이 있습니다. 숫자 열에는 <b>상관계수</b>(correlation coefficient) r 을 씁니다. 두 열에서 각각 평균을 뺀 값을 짝지어 곱해 모두 더한 것을, 두 열의 편차 제곱합의 곱의 제곱근으로 나눈 값이고, −1 에서 1 사이이며 0 이면 직선으로는 함께 움직이지 않는다는 뜻입니다. 부호는 방향이라 중요도로는 r² 를 씁니다. r² 는 그 열 하나만으로 직선을 맞췄을 때의 훈련 R² 와 같은 값입니다(16장 R²). 프로토콜은 글자라 r 을 잴 수 없으므로 A·B·C 집단의 평균 시간을 견주고, 집단 사이 제곱합을 전체 제곱합으로 나눈 <b>η²</b>(이타 제곱)를 씁니다. η² 는 프로토콜을 알 때 sec 의 흩어짐이 줄어드는 비율이라 r² 와 같은 눈금(0~1)입니다. 이 둘을 합쳐 <b>한 변수 몫</b>이라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">η² — 프로토콜 집단 사이의 제곱합 ÷ 전체 제곱합</span>
+  <math display="block"><mrow><msup><mi>η</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>g</mi></munder><msub><mi>n</mi><mi>g</mi></msub><msup><mrow><mo stretchy="false">(</mo><msub><mover><mi>y</mi><mo>¯</mo></mover><mi>g</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mo>∑</mo><msup><mrow><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math>
+  <span class="note">g 는 프로토콜 집단(A·B·C), n_g 는 그 집단의 건수, ȳ_g 는 그 집단의 평균 시간입니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 한 변수 몫이 큰 입력이 어느 것인지 2) 위 §1 에서 빼기 손실이 거의 0 이던 x4 의 한 변수 몫이 어느 정도인지 3) 열끼리의 상관 표에서 닮은 열이 어느 쌍인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">입력마다 sec 와의 관계 — 한 변수 몫 (숫자 열은 r², 프로토콜은 η²)</div>
+  <div><canvas id="cv2"></canvas></div>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+  <div class="tbwrap"><table class="gt" id="tb2b"></table></div>
+  <div class="readout" id="ro2"></div>
+</div>
+<p style="font-size:.94rem" id="p2b"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) A 만 볼 때와 B 만 볼 때 y 의 평균이 어떤지 2) 둘을 함께 볼 때 네 칸의 평균이 어떻게 갈리는지 3) 상관과 선형 R² 가 어떤 값인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">한 변수씩 보면 안 보이고 함께 보면 완벽한 경우 — 단추로 보는 범위를 고릅니다</div>
+  <div class="fbrow" id="f2"></div>
+  <div class="tbwrap"><table class="gt" id="tb2c"></table></div>
+  <div class="readout" id="ro2c"></div>
+</div>
+<div class="concl"><p id="cn2"></p></div>
+<div class="qna" data-label="r 이 0.69 이면 sec 의 69% 를 설명하나요?" data-q="상관계수가 0.69 이면 변수가 sec 의 69% 를 설명하나요?">
+  <p id="qa2a"></p>
+</div>
+<div class="qna" data-label="상관이 0 이면 아무 관계도 없다는 뜻인가요?" data-q="상관이 0 이면 두 열이 아무 관계도 없다고 해도 되나요?">
+  <p id="qa2b"></p>
+</div>
+<p style="font-size:.94rem" id="ret2"></p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 모델 안에 이미 답이 들어 있다면, 계수를 읽으면 되지 않는가</h2>
+<p class="where">뼈대 걸음 <b>재기</b>(모델 안, 계수) — 표준화한 계수를 중요도로 읽고, 닮은 열이 있을 때 계수가 어떻게 쪼개지는지 봅니다.</p>
+<p id="p3a" style="font-size:.94rem"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) x2 만 넣었을 때와 x4 만 넣었을 때 두 계수가 얼마나 비슷한지 2) 둘을 함께 넣으면 두 계수가 어떻게 되는지(부호까지) 3) 여덟 입력 전부를 넣으면 x4 의 계수가 어디에 있는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">모델에 넣는 입력에 따라 달라지는 표준화 계수 — 단추로 입력을 고릅니다</div>
+  <div class="fbrow" id="f3"></div>
+  <div><canvas id="cv3"></canvas></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="readout" id="ro3"></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<p style="font-size:.94rem" id="ret3"></p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 직선 모델이 아니면 계수가 없는데, 트리는 중요도를 어떻게 말하나</h2>
+<p class="where">뼈대 걸음 <b>재기</b>(모델 안, 트리) — 트리가 질문마다 줄인 제곱합을 변수별로 모은 몫을 읽고, 설정과 짝 변수에 얼마나 흔들리는지 봅니다.</p>
+<p id="p4a" style="font-size:.94rem"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 설정(깊이·최소 건수)을 바꿀 때 몫이 크게 움직이는 변수가 어느 것인지 2) x2 를 트리에서 빼면 x2 의 몫이 어디로 가는지 3) x4 를 빼면 어떻게 되는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">회귀 트리의 변수별 몫 — 설정과 트리에서 뺄 변수를 단추로 고릅니다</div>
+  <div class="rowlab">트리 설정</div>
+  <div class="fbrow" id="f4a"></div>
+  <div class="rowlab">트리에서 뺄 변수</div>
+  <div class="fbrow" id="f4b"></div>
+  <div><canvas id="cv4"></canvas></div>
+  <div class="tbwrap"><table class="gt" id="tb4"></table></div>
+  <div class="readout" id="ro4"></div>
+</div>
+<div class="concl"><p id="cn4"></p></div>
+<div class="qna" data-label="몫이 앞 열이 이기는 규칙에 따라 달라지기도 하나요?" data-q="같은 데이터인데 트리 몫이 구현마다 조금 다를 수 있나요?">
+  <p id="qa4a"></p>
+</div>
+<p style="font-size:.94rem" id="ret4"></p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 계수는 직선 모델에만, 몫은 트리에만 있는데, 어떤 모델에도 똑같이 쓰는 잣대는 없나</h2>
+<p class="where">뼈대 걸음 <b>재기</b>(값 섞기) — 이미 맞춘 모델은 그대로 두고 한 열만 섞어서 R² 가 얼마나 떨어지는지 잽니다.</p>
+<p id="p5a" style="font-size:.94rem"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 반복 횟수 k 를 1 에서 30 으로 올릴 때 평균이 어느 변수에서 크게 움직이는지 2) 「평균 ÷ 표준편차」 열이 k 에 따라 어떻게 되는지 3) 평균의 표준오차가 k 에 따라 어떻게 되는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">순열 손실 — 처음 k 번의 섞기로 낸 평균과 흔들림</div>
+  <div class="ctrl"><label for="sK5">반복 횟수 k</label><input type="range" id="sK5" min="1" max="30" step="1" value="30"><output id="oK5"></output></div>
+  <div class="fbrow"><button class="fb" id="rK5" type="button">처음으로 (k = 30)</button></div>
+  <div><canvas id="cv5"></canvas></div>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <div class="readout" id="ro5"></div>
+</div>
+<div class="concl"><p id="cn5"></p></div>
+<div class="qna" data-label="닮은 열 하나를 섞으면 무엇이 어색해지나요?" data-q="x2 와 x4 처럼 닮은 열 하나만 섞으면 현실에 없는 작업이 생기지 않나요?">
+  <p id="qa5a"></p>
+</div>
+<p style="font-size:.94rem" id="ret5"></p>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>막힘 — 다섯 방법의 순위가 이 140건만의 이야기가 아니라고 어떻게 말하나</h2>
+<p class="where">뼈대 걸음 <b>믿기</b> — 이 자료의 순위를 한 표에 모으고, 새 자료 100벌에서 같은 순서가 되풀이되는지 셉니다.</p>
+<p id="p6a" style="font-size:.94rem"></p>
+<div class="tbwrap"><table class="gt" id="tb6a"></table></div>
+<p style="font-size:.94rem" id="p6b"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) x2 가 x4 보다 앞선 벌 수가 열마다 어떻게 다른지 2) 트리 몫에서 x4 가 x2 보다 앞선 벌이 몇 벌인지 3) 잡음열 x5·x6·x7 의 훈련 손실과 5겹 손실의 부호가 몇 벌에서 갈리는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">새 자료 100벌의 되풀이 판정 — 단추를 누르면 100벌을 처음부터 만들어 잽니다</div>
+  <div class="fbrow"><button class="fb" id="run6" type="button">새 자료 100벌 재기</button></div>
+  <div class="readout" id="pg6">아래 단추로 재면 이 자리에 계산 상황이 나타납니다.</div>
+  <div class="tbwrap"><table class="gt" id="tb6b"></table></div>
+  <div class="tbwrap"><table class="gt" id="tb6c"></table></div>
+</div>
+<div class="concl"><p id="cn6"></p></div>
+<p style="font-size:.94rem" id="ret6"></p>
+
+<!-- ═══════════ §7 ═══════════ -->
+<h2><span class="step">7</span>막힘 — 중요도가 높다는 것이 그 변수가 sec 를 움직인다는 뜻인가</h2>
+<p class="where">뼈대 걸음 <b>읽기</b> — 중요도를 원인으로 읽지 않는 이유와, 결과를 베낀 열이 끼었을 때 무엇이 보이는지 계산합니다.</p>
+<p id="p7a" style="font-size:.94rem"></p>
+<div class="tbwrap"><table class="gt" id="tb7a"></table></div>
+<p id="p7b" style="font-size:.94rem"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 누수 열을 넣을 때 훈련 R² 와 5겹 R² 가 둘 다 어떻게 되는지 2) x2 의 계수가 어떻게 변하는지 3) 누수 열의 빼기 손실이 다른 입력과 비교해 얼마나 큰지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">누수 열을 넣고 빼며 보는 변화</div>
+  <div class="fbrow" id="f7"></div>
+  <div class="tbwrap"><table class="gt" id="tb7b"></table></div>
+  <div class="readout" id="ro7"></div>
+</div>
+<div class="concl"><p id="cn7"></p></div>
+<div class="qna" data-label="누수 열이 있는지 어떻게 알아내나요?" data-q="누수 열이 끼어 있는지 어떻게 알아낼 수 있나요?">
+  <p id="qa7a"></p>
+</div>
+<p style="font-size:.94rem" id="ret7"></p>
+
+<!-- ═══════════ §8 ═══════════ -->
+<h2><span class="step">8</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">위의 파일을 도입의 「직접 돌려 보려면」대로 한 폴더에 두고 <code>importance29.py</code> 를 돌린 코드와 출력입니다. 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다. 시험장에서 쓰는 도구는 <code>LinearRegression</code>, 5겹 예측을 모으는 <code>cross_val_predict</code>, 트리의 <code>DecisionTreeRegressor</code> 와 <code>feature_importances_</code>, 순열 손실의 <code>permutation_importance</code> 이고, 코드 끝의 「5)」·「8)」 줄이 그 도구로 돌린 결과입니다.</p>
+<div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
+  <ol>
+    <li><b>선형 모델</b>: 화면과 코드의 본문은 같은 정규방정식을 풀고, 시험장 도구 <code>LinearRegression</code> 은 같은 최소제곱을 다른 풀이로 풉니다. 훈련 R²·5겹 R² 가 소수 셋째 자리까지 같습니다(코드 출력 8).</li>
+    <li><b>트리</b>: 직접 짠 트리는 같은 줄어든 양이 되는 후보에서 앞 열을 고릅니다. <code>DecisionTreeRegressor</code> 는 같은 후보의 순서를 <code>random_state</code> 로 정하므로 x3·x4 처럼 같은 질문을 낼 수 있는 열의 몫이 시드에 따라 조금 달라집니다. 코드는 시드 0~19 에서 몫의 범위를 보입니다.</li>
+    <li><b>순열 손실</b>: 화면과 코드의 본문은 같은 섞기 순서를 쓰고, <code>permutation_importance</code> 는 시드가 다른 섞기를 씁니다. 같은 모델에서 시드 0~19 의 평균이 놓이는 범위를 코드 출력 5 가 보입니다.</li>
+    <li>새 자료 100벌은 교재가 정한 장치입니다. 시험장에서는 새 자료를 만들 수 없으므로 5겹으로 재는 일까지가 답안입니다.</li>
+  </ol>
+</div>
+<div class="labtitle">코드</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>make_jobs(n, g)</dt><dd>[재현용] 문제의 규칙(mulberry32)으로 작업 n건의 열을 만듭니다. <code>np.floor</code> 는 소수점 아래를 버리고, <code>np.where(조건, 값1, 값2)</code> 는 조건이 참이면 값1 거짓이면 값2 를 고릅니다.</dd>
+  <dt>zcols · design</dt><dd>열마다 평균을 빼고 표준편차(n 으로 나눔)로 나눕니다. <code>design</code> 은 절편(1 만 있는 열), 뺄 입력을 제외한 눈금 맞춘 열, 프로토콜 더미 두 열을 이어 붙입니다.</dd>
+  <dt>ols · r2score · cv_r2</dt><dd><code>np.linalg.solve(A, b)</code> 는 연립방정식 A·x = b 의 해이고, 최소제곱 계수는 <code>DᵀD</code> 와 <code>Dᵀy</code> 로 푼 해입니다(<code>D.T @ D</code> 의 <code>@</code> 는 행렬 곱). <code>cv_r2</code> 는 번호를 5로 나눈 나머지로 조를 나눠 빼 둔 조의 예측을 모아 한 번에 R² 를 냅니다.</dd>
+  <dt>loss_pair</dt><dd>입력 하나를 뺀 설계로 다시 맞춘 훈련 R² 와 5겹 R² 를 구해, 전체 모델에서 얼마 내려갔는지(빼기 손실) 두 값을 돌려줍니다.</dd>
+  <dt>build_tree · tree_share</dt><dd>한 묶음을 정렬한 뒤 앞에서부터 값을 모으며 왼쪽·오른쪽 제곱합이 줄어든 양을 재귀로 구하고, 쪼갠 열마다 그 양을 모읍니다. <code>sorted(idx, key=…)</code> 는 열 값, 같으면 번호 순으로 줄 세웁니다.</dd>
+  <dt>shuffle_idx · perm_drops</dt><dd>같은 난수 발생기로 번호를 섞고(피셔-예이츠), 변수마다 반복해 섞은 열로 예측한 R² 의 하락을 8×30 표로 모읍니다. <code>Z.copy()</code> 는 표의 복사본입니다.</dd>
+  <dt>run_set · count</dt><dd>새 자료 한 벌의 측정값(빼기 손실·상관·트리 몫·순열 평균)을 모으고, 조건을 만족하는 벌의 수를 셉니다.</dd>
+  <dt>cross_val_predict · permutation_importance</dt><dd>시험장 도구입니다. <code>make_pipeline(ColumnTransformer(…), LinearRegression())</code> 은 프로토콜 글자를 더미 열로 바꾸는 단계와 선형 모델을 한 줄로 잇고, <code>cv=splits</code> 는 위의 5겹 조를 그대로 넘기며, <code>permutation_importance(…, n_repeats=30)</code> 는 입력 열을 30번씩 섞어 R² 의 하락을 낸 평균(<code>importances_mean</code>)을 줍니다.</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol>
+    <li><b>입력의 중요도는 「그 입력이 없으면 예측이 얼마나 나빠지는가」로 정하고, 입력 하나를 빼고 다시 맞춘 R² 의 내려간 양이 빼기 손실입니다.</b> 훈련 R² 로 재면 변수를 더할수록 점수가 오르기만 하므로(쓸모없는 입력도) 새 자료 점수인 5겹 R² 로도 재고, 쓸모없는 입력의 훈련 손실은 0 이상이지만 5겹 손실은 음수일 수 있습니다(§1).</li>
+    <li><b>한 변수 몫(r²·η²)은 모델 없이 한 번에 훑는 첫 걸음입니다.</b> 직선 관계만 재고, 한 입력씩 따로 보므로 함께일 때만 나타나는 효과(상호작용)와 닮은 열의 겹침을 못 봅니다. 상관이 0 이어도 관계가 있을 수 있고(곡선·상호작용), r 이 아니라 r² 가 설명하는 몫입니다(§2).</li>
+    <li><b>표준화 계수는 열의 눈금을 맞춘 뒤에만 크기를 견줄 수 있고, 프로토콜 더미의 계수는 같은 잣대가 아닙니다.</b> 닮은 열(짝 변수)이 있으면 계수가 둘로 쪼개져 단독 계수보다 작아지거나 부호까지 바뀌므로 크기만 보고 중요도를 말하지 않습니다(§3).</li>
+    <li><b>트리의 몫은 질문마다 줄인 제곱합을 변수별로 모은 것이고, 짝 변수 중 하나를 빼면 다른 하나가 몫을 이어받습니다.</b> 깊이·최소 건수 설정이 바뀌면 큰 순서는 같아도 작은 몫은 바뀌고, 같은 후보가 겹치면 구현에 따라 몫이 조금 다릅니다(§4).</li>
+    <li><b>순열 손실은 모델을 그대로 두고 한 열만 섞어 R² 가 떨어진 양이고, 어떤 모델에도 쓸 수 있습니다.</b> 한 번의 섞기는 흔들리므로 반복해 평균을 내고, 평균 ÷ 표준편차는 반복을 늘려도 거의 변하지 않으며 줄어드는 것은 평균의 표준오차(표준편차 ÷ √반복 수)입니다. 섞은 뒤 R² 가 음수가 될 수 있어 손실이 R² 보다 클 수 있습니다. 모델을 맞춘 같은 자료에서 재면 낙관적입니다(§5).</li>
+    <li><b>한 자료의 순위는 새 자료에서 되풀이되는지 세어 본 뒤에만 믿습니다.</b> 이 편의 새 자료에서 x2 가 x4 보다 앞서는 벌의 비율은 열마다 달랐고(트리 몫이 가장 낮았습니다), 한 모델의 몫이 아니라 닮은 열 사이의 순서는 자료마다 갈립니다. 이 결론은 이 편의 자료 규칙(x4 는 x2 에서 파생한 열) 안의 이야기입니다(§6).</li>
+    <li><b>중요도는 인과가 아니라 예측에 쓰이는 정도입니다.</b> 프로토콜처럼 x2 에서 파생한 열은 단독으로 설명력이 있어도 x2 가 있으면 더하는 것이 없습니다. 어떤 입력 하나가 압도적으로 중요하고 5겹 R² 까지 거의 1 이면 결과를 베낀 누수 열을 먼저 의심하고, 「예측하는 순간에 그 값을 아는가」를 묻습니다. 누수 열은 5겹으로 잡히지 않습니다(§7).</li>
+    <li>제출 답은 R²·손실·몫·상관은 소수 셋째 자리 <code>f"{x:.3f}"</code>, 계수는 소수 둘째 자리 <code>f"{x:.2f}"</code>, 평균 ÷ 표준편차는 소수 첫째 자리로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>닮은 열 둘 가운데 하나를 어느 쪽으로 남길지 어떻게 정하나요? (변수를 줄이는 방법은 30장 「특징 선택」에서 다룹니다)</li>
+    <li>범주 변수가 수십 가지 글자를 가지면 더미 변수의 계수와 순열 손실을 어떻게 읽나요?</li>
+    <li>순열 손실을 모델을 맞춘 자료가 아니라 빼 둔 자료에서 재면 값이 어떻게 달라지나요?</li>
+    <li>트리를 한 그루가 아니라 여러 그루(배깅·랜덤 포레스트, 19장)로 만들면 몫의 흔들림이 줄어드나요?</li>
+    <li>누수 열의 값이 베낀 정도가 약하면(상관이 0.8 정도) 5겹으로 알아챌 수 있나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0041-bda28-job-scheduling.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+</nav>
+</div>
+<script>
+var PY_CODE="import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.inspection import permutation_importance\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_predict\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import OneHotEncoder\nfrom sklearn.tree import DecisionTreeRegressor\n\n# ── [재현용] 문제의 규칙으로 자료를 다시 만든다 (시험장에서는 쓰지 않음) ──\nM32 = 0xFFFFFFFF\n\n\ndef imul(a, b):\n    return (a * b) & M32\n\n\ndef mix32(a, b):\n    h = (imul(a, 0x9E3779B1) ^ imul(b + 1, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef uniform(count, seed):\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), a | 1)\n        t = ((t + imul(t ^ (t >> 7), t | 61)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return np.array(out)\n\n\ndef r2d(x):\n    return float(f\"{x:.2f}\")\n\n\ndef make_jobs(n, g):\n    u = [uniform(n, g + 1009 * k) for k in range(10)]\n    x1 = np.array([r2d(1 + 5.0 * v ** 1.4) for v in u[0]])\n    x2 = np.floor(1 + 180 * u[1] ** 2.0 + 0.5)\n    sec = np.array([r2d(s) for s in np.exp(-0.2 + 0.5 * np.log(x1 + 0.3) + 0.72 * np.log(x2 + 1) + (u[2] - 0.5) * 2.4)])\n    x3 = 1 + np.floor(u[3] * 10)\n    x4 = np.array([r2d(2 + 0.15 * a + (b - 0.5) * 8) for a, b in zip(x2, u[4])])\n    x5 = np.array([r2d((v - 0.5) * 10) for v in u[5]])\n    x6 = np.array([r2d((v - 0.5) * 6) for v in u[6]])\n    x7 = np.array([r2d((v - 0.5) * 6) for v in u[7]])\n    v = x2 + (u[8] - 0.5) * 120\n    s = np.sort(v)\n    proto = np.where(v < s[n // 3], 0, np.where(v < s[2 * n // 3], 1, 2))\n    leak = np.array([r2d(1.02 * t + (b - 0.5) * 2) for t, b in zip(sec, u[9])])\n    return dict(X=np.c_[x1, x2, x3, x4, x5, x6, x7], proto=proto, sec=sec, leak=leak)\n\n\n# ── 선형 모델과 R² ──\nNAMES = [\"x1\", \"x2\", \"x3\", \"x4\", \"x5\", \"x6\", \"x7\", \"proto\"]\n\n\ndef zcols(X):\n    return (X - X.mean(0)) / X.std(0)                  # 평균 0, 표준편차 1 (n 으로 나눔)\n\n\ndef design(Z, proto, drop=(), extra=None):\n    cols = [np.ones(len(Z))] + [Z[:, j] for j in range(7) if j not in drop]\n    if 7 not in drop:\n        cols += [(proto == 1) * 1.0, (proto == 2) * 1.0]\n    if extra is not None:\n        cols.append(extra)\n    return np.array(cols).T\n\n\ndef ols(D, y):                                         # 최소제곱: 정규방정식 DᵀD b = Dᵀy\n    return np.linalg.solve(D.T @ D, D.T @ y)\n\n\ndef r2score(pred, y):\n    return 1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum()\n\n\ndef cv_r2(D, y):                                       # 5겹: 번호를 5로 나눈 나머지가 같은 건이 한 조\n    pred = np.zeros(len(y))\n    for f in range(5):\n        te = np.arange(len(y)) % 5 == f\n        pred[te] = D[te] @ ols(D[~te], y[~te])\n    return r2score(pred, y)\n\n\ndef loss_pair(Z, proto, y, drop, R, Rcv):              # (훈련 R² 손실, 5겹 R² 손실)\n    D = design(Z, proto, drop)\n    return R - r2score(D @ ols(D, y), y), Rcv - cv_r2(D, y)\n\n\n# ── 회귀 트리: 분산 줄임으로 쪼개고, 쪼갠 질문마다 줄어든 제곱합을 변수별로 누적 ──\ndef build_tree(idx, F, y, depth, imp, maxd, minsplit, minleaf):\n    n = len(idx)\n    if depth >= maxd or n < minsplit:\n        return\n    s_all = q_all = 0.0\n    for i in idx:\n        s_all += y[i]\n        q_all += y[i] * y[i]\n    sse0 = q_all - s_all * s_all / n\n    best, bf, bt = 1e-7, -1, 0.0\n    for f in range(F.shape[1]):\n        o = sorted(idx, key=lambda i: (F[i, f], i))\n        sl = ql = 0.0\n        for k in range(n - 1):\n            v = y[o[k]]\n            sl += v\n            ql += v * v\n            if F[o[k], f] == F[o[k + 1], f]:\n                continue\n            nl, nr = k + 1, n - k - 1\n            if nl < minleaf or nr < minleaf:\n                continue\n            sr, qr = s_all - sl, q_all - ql\n            red = sse0 - (ql - sl * sl / nl) - (qr - sr * sr / nr)\n            if red > best:\n                best, bf, bt = red, f, (F[o[k], f] + F[o[k + 1], f]) / 2\n    if bf < 0:\n        return\n    imp[bf] += best\n    build_tree([i for i in idx if F[i, bf] <= bt], F, y, depth + 1, imp, maxd, minsplit, minleaf)\n    build_tree([i for i in idx if F[i, bf] > bt], F, y, depth + 1, imp, maxd, minsplit, minleaf)\n\n\ndef tree_share(F, y, maxd=4, minsplit=8, minleaf=3, skip=()):   # 변수별 몫(합 1), skip 은 트리에서 뺄 열 번호\n    keep = [j for j in range(F.shape[1]) if j not in skip]\n    imp = np.zeros(len(keep))\n    build_tree(list(range(len(y))), F[:, keep], y, 0, imp, maxd, minsplit, minleaf)\n    out = np.zeros(F.shape[1])\n    out[keep] = imp / imp.sum()\n    return out\n\n\n# ── 순열 중요도: 모델은 그대로 두고 한 열만 섞어 R² 가 떨어지는 양 ──\ndef shuffle_idx(n, seed):\n    u, idx = uniform(n, seed), list(range(n))\n    for i in range(n - 1, 0, -1):\n        j = int(u[n - 1 - i] * (i + 1))\n        idx[i], idx[j] = idx[j], idx[i]\n    return idx\n\n\ndef perm_drops(Z, proto, y, beta, R, ps, reps=30):    # 8 × reps 표: 변수 j 를 r 번째로 섞었을 때의 R² 하락\n    out = np.zeros((8, reps))\n    for j in range(8):\n        for r in range(reps):\n            p = shuffle_idx(len(y), mix32(ps + j, r))\n            Zp, pp = Z.copy(), proto.copy()\n            if j < 7:\n                Zp[:, j] = Z[p, j]\n            else:\n                pp = proto[p]\n            out[j, r] = R - r2score(design(Zp, pp) @ beta, y)\n    return out\n\n\ndef run_set(g, ps):                                    # 새 자료 한 벌의 측정값 모음\n    d = make_jobs(140, g)\n    X, y, p = d[\"X\"], d[\"sec\"], d[\"proto\"]\n    Z = zcols(X)\n    D = design(Z, p)\n    b = ols(D, y)\n    R, Rcv = r2score(D @ b, y), cv_r2(D, y)\n    ls = [loss_pair(Z, p, y, (j,), R, Rcv) for j in range(8)]\n    l24 = loss_pair(Z, p, y, (1, 3), R, Rcv)\n    return dict(R=R, Rcv=Rcv, li=[a for a, _ in ls], lc=[c for _, c in ls], both=l24[0],\n                cor=[abs(np.corrcoef(X[:, j], y)[0, 1]) for j in range(7)],\n                ti=tree_share(np.c_[X, p], y), pm=perm_drops(Z, p, y, b, R, ps).mean(1))\n\n\ndef sg(x, d=3):                                        # 부호를 붙인 소수 표기(반올림해 0 이면 +0.000)\n    s = f\"{x:+.{d}f}\"\n    return s.replace(\"-\", \"−\") if float(s) != 0 else f\"+{0:.{d}f}\"\n\n\ndef count(rows, test):\n    return sum(1 for q in rows if test(q))\n\n\nif __name__ == \"__main__\":\n    df = pd.read_csv(\"jobs29.csv\")                     # id,x1,x2,x3,x4,x5,x6,x7,proto,sec\n    d = make_jobs(140, 29006)\n    X, y, proto = df[NAMES[:7]].values.astype(float), df.sec.values, df.proto.map({\"A\": 0, \"B\": 1, \"C\": 2}).values\n    print(\"0) 파일 140건이 규칙으로 다시 만든 표와 같은가:\",\n          bool((d[\"X\"] == X).all() and (d[\"sec\"] == y).all() and (d[\"proto\"] == proto).all()))\n    n = len(y)\n    Z = zcols(X)\n    D = design(Z, proto)\n    b = ols(D, y)\n    R, Rcv = r2score(D @ b, y), cv_r2(D, y)\n    # §1 변수를 빼고 다시 맞추기\n    print(f\"1) 8개 변수 모델: 훈련 R² {R:.3f}, 5겹 R² {Rcv:.3f}\")\n    for j, nm in enumerate(NAMES):\n        a, c = loss_pair(Z, proto, y, (j,), R, Rcv)\n        print(f\"1) {nm} 를 빼면: 훈련 R² 손실 {sg(a)}, 5겹 R² 손실 {sg(c)}\")\n    a, c = loss_pair(Z, proto, y, (1, 3), R, Rcv)\n    print(f\"1) x2·x4 를 둘 다 빼면: 훈련 R² 손실 {sg(a)}, 5겹 R² 손실 {sg(c)}\")\n    # §2 모델 없이 재기\n    cors = [np.corrcoef(X[:, j], y)[0, 1] for j in range(7)]\n    print(\"2) 상관 x1~x7:\", \" \".join(sg(c) for c in cors))\n    grp = [y[proto == k] for k in range(3)]\n    sst = ((y - y.mean()) ** 2).sum()\n    ssb = sum(len(g) * (g.mean() - y.mean()) ** 2 for g in grp)\n    print(\"2) 프로토콜 A·B·C 의 평균 시간\", \" \".join(f\"{g.mean():.1f}\" for g in grp), f\"η² {ssb / sst:.3f}\")\n    A = (X[:, 0] > np.sort(X[:, 0])[n // 2]) * 1.0\n    B = (X[:, 1] > np.sort(X[:, 1])[n // 2]) * 1.0\n    yx = (A != B) * 1.0\n    print(f\"2) A=1 {int(A.sum())}건, A=0 {n - int(A.sum())}건, 상관 A {sg(np.corrcoef(A, yx)[0, 1])} B {sg(np.corrcoef(B, yx)[0, 1])}\")\n    cell = [[float(yx[(A == a) & (B == b2)].mean()) for b2 in (0, 1)] for a in (0, 1)]\n    print(\"2) 칸 평균(행 A, 열 B):\", cell)\n    one = np.c_[np.ones(n), A, B]\n    two = np.c_[one, A * B]\n    print(f\"2) 선형 R² A·B {r2score(one @ ols(one, yx), yx):.3f}, 곱 항을 더하면 {r2score(two @ ols(two, yx), yx):.3f}\")\n    Di = design(Z, proto, extra=Z[:, 0] * Z[:, 1])\n    print(f\"2) 실행 시간 모델에 x1×x2 항을 더하면 훈련 R² {r2score(Di @ ols(Di, y), y):.3f} (더하기 전 {R:.3f})\")\n    # §3 표준화 계수와 짝 변수\n    names9 = [\"절편\", \"x1\", \"x2\", \"x3\", \"x4\", \"x5\", \"x6\", \"x7\", \"protoB\", \"protoC\"]\n    print(\"3) 표준화 계수:\", \" \".join(f\"{nm} {sg(v, 2)}\" for nm, v in zip(names9, b)))\n    for lab, cols in ((\"x2 만\", [1]), (\"x4 만\", [3]), (\"x2·x4\", [1, 3])):\n        Dc = np.c_[np.ones(n), Z[:, cols]]\n        bc = ols(Dc, y)\n        print(f\"3) {lab} 넣은 모델: 계수 {' '.join(sg(v, 2) for v in bc[1:])}, 훈련 R² {r2score(Dc @ bc, y):.3f}\")\n    # §4 트리 몫\n    F = np.c_[X, proto]\n    for lab, kw in ((\"깊이 4·분할 8·잎 3\", {}), (\"깊이 4·분할 2·잎 1\", dict(minsplit=2, minleaf=1)), (\"깊이 2·분할 8·잎 3\", dict(maxd=2))):\n        print(f\"4) {lab}:\", \" \".join(f\"{v:.3f}\" for v in tree_share(F, y, **kw)))\n    for j in (1, 3):\n        print(f\"4) 기본 설정에서 {NAMES[j]} 를 트리에서 빼면:\", \" \".join(f\"{v:.3f}\" for v in tree_share(F, y, skip=(j,))))\n    sk = np.array([DecisionTreeRegressor(max_depth=4, min_samples_split=8, min_samples_leaf=3, random_state=s).fit(F, y).feature_importances_ for s in range(20)])\n    print(\"4) DecisionTreeRegressor 시드 0~19 의 몫 범위:\",\n          \" \".join(f\"{NAMES[j]} {sk[:, j].min():.3f}~{sk[:, j].max():.3f}\" for j in (0, 1, 2, 3, 6)))\n    # §5 순열 중요도\n    pm = perm_drops(Z, proto, y, b, R, 777)\n    mu, sd = pm.mean(1), pm.std(1, ddof=1)\n    for j, nm in enumerate(NAMES):\n        print(f\"5) {nm}: 30번 평균 {sg(mu[j])}, 표준편차 {sd[j]:.3f}, 평균÷표준편차 {sg(mu[j] / sd[j], 1)}\")\n    print(\"5) x1 의 처음 k번 평균 k=1,5,30:\", \" \".join(sg(pm[0, :k].mean()) for k in (1, 5, 30)))\n    raw = df[NAMES[:7] + [\"proto\"]]\n    pipe = make_pipeline(ColumnTransformer([(\"p\", OneHotEncoder(drop=\"first\"), [\"proto\"])], remainder=\"passthrough\"), LinearRegression())\n    pipe.fit(raw, y)\n    ims = np.array([permutation_importance(pipe, raw, y, n_repeats=30, random_state=s, scoring=\"r2\").importances_mean for s in range(20)])\n    print(f\"5) permutation_importance 시드 0~19 의 평균: x2 {ims[:, 1].min():.3f}~{ims[:, 1].max():.3f}, x4 {ims[:, 3].min():.3f}~{ims[:, 3].max():.3f}\")\n    # §6 새 자료 100벌\n    rows = [run_set(290000 + 10007 * r, 500000 + 7 * r) for r in range(1, 101)]\n    print(f\"6) 100벌 평균 훈련 R² {np.mean([q['R'] for q in rows]):.3f}, 5겹 R² {np.mean([q['Rcv'] for q in rows]):.3f}\")\n    print(\"6) x2 가 x4 보다 큰 벌: 상관\", count(rows, lambda q: q[\"cor\"][1] > q[\"cor\"][3]),\n          \"빼기 손실 훈련\", count(rows, lambda q: q[\"li\"][1] > q[\"li\"][3]), \"5겹\", count(rows, lambda q: q[\"lc\"][1] > q[\"lc\"][3]),\n          \"순열\", count(rows, lambda q: q[\"pm\"][1] > q[\"pm\"][3]), \"트리 몫\", count(rows, lambda q: q[\"ti\"][1] > q[\"ti\"][3]))\n    print(\"6) 둘 다 뺀 손실이 따로 뺀 손실의 합보다 큰 벌:\", count(rows, lambda q: q[\"both\"] > q[\"li\"][1] + q[\"li\"][3]))\n    for j in (4, 5, 6):\n        print(f\"6) {NAMES[j]}: 훈련 손실이 0 보다 큰 벌 {count(rows, lambda q: q['li'][j] > 0)}, 5겹 손실이 0 보다 작은 벌 {count(rows, lambda q: q['lc'][j] < 0)}\")\n    print(\"6) 트리에서 프로토콜 몫이 0.05 미만인 벌:\", count(rows, lambda q: q[\"ti\"][7] < 0.05),\n          \"순열에서 프로토콜이 x4 보다 큰 벌:\", count(rows, lambda q: q[\"pm\"][7] > q[\"pm\"][3]))\n    print(\"6) 순열 1위가 x2 인 벌:\", count(rows, lambda q: int(np.argmax(q[\"pm\"])) == 1), \"트리 몫 1위가 x2 인 벌:\", count(rows, lambda q: int(np.argmax(q[\"ti\"])) == 1),\n          \"x4 인 벌:\", count(rows, lambda q: int(np.argmax(q[\"ti\"])) == 3))\n    # §7 오해\n    print(f\"7) 프로토콜 번호(0·1·2)와 x2 의 상관 {sg(np.corrcoef(proto, X[:, 1])[0, 1])}\")\n    dummy = [(proto == 1) * 1.0, (proto == 2) * 1.0]\n    for lab, parts in ((\"x2 만\", [Z[:, 1]]), (\"프로토콜만\", dummy), (\"x2 와 프로토콜\", [Z[:, 1]] + dummy)):\n        Dp = np.array([np.ones(n)] + parts).T\n        print(f\"7) {lab}: 훈련 R² {r2score(Dp @ ols(Dp, y), y):.3f}, 5겹 R² {cv_r2(Dp, y):.3f}\")\n    leak = d[\"leak\"]\n    Dl = design(Z, proto, extra=(leak - leak.mean()) / leak.std())\n    bl = ols(Dl, y)\n    print(f\"7) 누수 열: sec 와의 상관 {np.corrcoef(leak, y)[0, 1]:.3f}, 넣으면 훈련 R² {r2score(Dl @ bl, y):.3f}, 5겹 R² {cv_r2(Dl, y):.3f}, \"\n          f\"x2 의 계수 {sg(b[2], 2)} → {sg(bl[2], 2)}, 누수 열의 계수 {sg(bl[-1], 2)}\")\n    # 시험장 도구: 같은 5겹 조(번호 % 5)를 넘기면 cross_val_predict 가 5겹 예측을 모아 줍니다\n    splits = [(np.where(np.arange(n) % 5 != f)[0], np.where(np.arange(n) % 5 == f)[0]) for f in range(5)]\n    pred = cross_val_predict(pipe, raw, y, cv=splits)\n    print(f\"8) LinearRegression: 훈련 R² {pipe.score(raw, y):.3f}, cross_val_predict 5겹 R² {r2score(pred, y):.3f}\")\n";
+var PY_OUT="0) 파일 140건이 규칙으로 다시 만든 표와 같은가: True\n1) 8개 변수 모델: 훈련 R² 0.511, 5겹 R² 0.445\n1) x1 를 빼면: 훈련 R² 손실 +0.012, 5겹 R² 손실 +0.006\n1) x2 를 빼면: 훈련 R² 손실 +0.043, 5겹 R² 손실 +0.053\n1) x3 를 빼면: 훈련 R² 손실 +0.009, 5겹 R² 손실 −0.003\n1) x4 를 빼면: 훈련 R² 손실 +0.001, 5겹 R² 손실 +0.000\n1) x5 를 빼면: 훈련 R² 손실 +0.001, 5겹 R² 손실 −0.007\n1) x6 를 빼면: 훈련 R² 손실 +0.001, 5겹 R² 손실 −0.005\n1) x7 를 빼면: 훈련 R² 손실 +0.004, 5겹 R² 손실 −0.002\n1) proto 를 빼면: 훈련 R² 손실 +0.000, 5겹 R² 손실 −0.012\n1) x2·x4 를 둘 다 빼면: 훈련 R² 손실 +0.176, 5겹 R² 손실 +0.212\n2) 상관 x1~x7: +0.137 +0.694 +0.003 +0.658 −0.039 +0.055 +0.130\n2) 프로토콜 A·B·C 의 평균 시간 13.6 22.9 60.3 η² 0.278\n2) A=1 69건, A=0 71건, 상관 A +0.014 B +0.014\n2) 칸 평균(행 A, 열 B): [[0.0, 1.0], [1.0, 0.0]]\n2) 선형 R² A·B 0.000, 곱 항을 더하면 1.000\n2) 실행 시간 모델에 x1×x2 항을 더하면 훈련 R² 0.512 (더하기 전 0.511)\n3) 표준화 계수: 절편 +33.88 x1 +4.25 x2 +31.05 x3 +3.70 x4 −3.90 x5 +1.10 x6 +1.38 x7 +2.65 protoB −2.17 protoC −2.29\n3) x2 만 넣은 모델: 계수 +26.58, 훈련 R² 0.482\n3) x4 만 넣은 모델: 계수 +25.18, 훈련 R² 0.432\n3) x2·x4 넣은 모델: 계수 +30.18 −3.75, 훈련 R² 0.482\n4) 깊이 4·분할 8·잎 3: 0.026 0.549 0.110 0.202 0.000 0.025 0.088 0.000\n4) 깊이 4·분할 2·잎 1: 0.044 0.495 0.085 0.248 0.000 0.050 0.078 0.000\n4) 깊이 2·분할 8·잎 3: 0.000 0.671 0.095 0.234 0.000 0.000 0.000 0.000\n4) 기본 설정에서 x2 를 트리에서 빼면: 0.027 0.000 0.101 0.760 0.000 0.024 0.088 0.000\n4) 기본 설정에서 x4 를 트리에서 빼면: 0.051 0.726 0.111 0.000 0.000 0.019 0.093 0.000\n4) DecisionTreeRegressor 시드 0~19 의 몫 범위: x1 0.026~0.040 x2 0.549~0.549 x3 0.076~0.110 x4 0.188~0.236 x7 0.088~0.088\n5) x1: 30번 평균 +0.025, 표준편차 0.013, 평균÷표준편차 +1.9\n5) x2: 30번 평균 +1.318, 표준편차 0.127, 평균÷표준편차 +10.4\n5) x3: 30번 평균 +0.019, 표준편차 0.014, 평균÷표준편차 +1.4\n5) x4: 30번 평균 +0.024, 표준편차 0.013, 평균÷표준편차 +1.8\n5) x5: 30번 평균 +0.001, 표준편차 0.003, 평균÷표준편차 +0.4\n5) x6: 30번 평균 +0.003, 표준편차 0.005, 평균÷표준편차 +0.7\n5) x7: 30번 평균 +0.007, 표준편차 0.008, 평균÷표준편차 +0.9\n5) proto: 30번 평균 +0.001, 표준편차 0.003, 평균÷표준편차 +0.5\n5) x1 의 처음 k번 평균 k=1,5,30: +0.016 +0.022 +0.025\n5) permutation_importance 시드 0~19 의 평균: x2 1.270~1.354, x4 0.015~0.024\n6) 100벌 평균 훈련 R² 0.453, 5겹 R² 0.349\n6) x2 가 x4 보다 큰 벌: 상관 89 빼기 손실 훈련 89 5겹 89 순열 91 트리 몫 74\n6) 둘 다 뺀 손실이 따로 뺀 손실의 합보다 큰 벌: 99\n6) x5: 훈련 손실이 0 보다 큰 벌 100, 5겹 손실이 0 보다 작은 벌 84\n6) x6: 훈련 손실이 0 보다 큰 벌 100, 5겹 손실이 0 보다 작은 벌 79\n6) x7: 훈련 손실이 0 보다 큰 벌 100, 5겹 손실이 0 보다 작은 벌 83\n6) 트리에서 프로토콜 몫이 0.05 미만인 벌: 95 순열에서 프로토콜이 x4 보다 큰 벌: 31\n6) 순열 1위가 x2 인 벌: 91 트리 몫 1위가 x2 인 벌: 72 x4 인 벌: 25\n7) 프로토콜 번호(0·1·2)와 x2 의 상관 +0.758\n7) x2 만: 훈련 R² 0.482, 5겹 R² 0.468\n7) 프로토콜만: 훈련 R² 0.278, 5겹 R² 0.248\n7) x2 와 프로토콜: 훈련 R² 0.484, 5겹 R² 0.460\n7) 누수 열: sec 와의 상관 1.000, 넣으면 훈련 R² 1.000, 5겹 R² 1.000, x2 의 계수 +31.05 → +0.10, 누수 열의 계수 +38.32\n8) LinearRegression: 훈련 R² 0.511, cross_val_predict 5겹 R² 0.445";
+var PY_ENV="파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, scikit-learn 1.8.0";
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function f(v,d){return pf(v,d===undefined?2:d);}
+function f3(v){return pf(v,3);}
+function mn(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):s;}
+function sg(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):'+'+s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+/* 숫자 뒤 조사: 숫자를 읽을 때 받침이 있는 끝자리(0·1·3·6·7·8)와 없는 끝자리(2·4·5·9)에 따라 고른다 */
+function jo(s,k){var m=String(s).match(/(\d)(?!.*\d)/);if(!m)return '';var d=m[1],b='013678'.indexOf(d)>=0;
+  if(k==='ro')return (b&&'036'.indexOf(d)>=0)?'으로':'로';var t={wa:['과','와'],eun:['은','는'],i:['이','가'],eul:['을','를']};return t[k][b?0:1];}
+function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.length;i++){var el=e.item(i),k=el.getAttribute('data-j');el.textContent=k?v+' '+jo(v,k):v;}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr){H(id,list.map(function(m){return '<button class="fb'+(String(m[0])===String(cur)?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fn(b);});}
+function tk(v){return String(+v.toFixed(4));}
+function dl(name,parts,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:type||'text/csv'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){return '<td'+(i===0?' class="l"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function niceTicks(lo,hi,target){var span=hi-lo,e=Math.pow(10,Math.floor(Math.log(span/target)/Math.LN10)),st=[1,2,2.5,5,10],i,step=e*10;
+  for(i=0;i<st.length;i++){if(span/(st[i]*e)<=target){step=st[i]*e;break;}}
+  var t=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)t.push(Math.round(v/step*1e6)/1e6*step);return {ticks:t,step:step};}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),
+  bad:css('--bad'),code:css('--code'),card:css('--card'),gA:css('--gA'),gB:css('--gB'),gC:css('--gC'),gD:css('--gD'),grand:css('--grand')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function ltxt(ctx,s,x,y,col,al,font,bg){ctx.font=font||'12px sans-serif';ctx.textAlign=al||'left';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function rot(ctx,s,x,y,col){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);txt(ctx,s,0,0,col,'center');ctx.restore();}
+function dotAt(ctx,x,y,rad,col,al){ctx.globalAlpha=al===undefined?1:al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.globalAlpha=1;}
+function frame(ctx,c0,r,xr,yr,xt,yt,xl,yl,xlab){
+  var X=function(v){return r.x+(v-xr[0])/(xr[1]-xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;};
+  yt.forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  xt.forEach(function(v){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,xlab?xlab(v):tk(v),X(v),r.y+r.h+17,c0.soft,'center');});
+  yt.forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,tk(v),r.x-7,Y(v)+4,c0.soft,'right');});
+  if(xl)txt(ctx,xl,r.x+r.w/2,r.y+r.h+34,c0.soft,'center');
+  if(yl)rot(ctx,yl,12,r.y+r.h/2,c0.soft);
+  return {X:X,Y:Y};}
+function mkChart(cv,h,o){var s=setup(cv,h);if(!s)return null;var c0=C(),x0=o.px||54,r={x:x0,y:14,w:s.w-x0-18,h:h-(o.xl?58:44)},ctx=s.x;
+  var X=function(v){return r.x+(v-o.xr[0])/(o.xr[1]-o.xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.yr[0])/(o.yr[1]-o.yr[0])*r.h;};
+  (o.yt||[]).forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  (o.xt||[]).forEach(function(v,i){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,o.xlab?o.xlab[i]:tk(v),X(v),r.y+r.h+17,c0.soft,'center','12px sans-serif');});
+  (o.yt||[]).forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,o.yfmt?o.yfmt(v):tk(v),r.x-7,Y(v)+4,c0.soft,'right','12px sans-serif');});
+  if(o.xl)txt(ctx,o.xl,r.x+r.w/2,r.y+r.h+36,c0.soft,'center','12px sans-serif');
+  if(o.yl)rot(ctx,o.yl,13,r.y+r.h/2,c0.soft);
+  return {ctx:ctx,c0:c0,r:r,X:X,Y:Y,w:s.w,h:h};}
+function clipTo(P){P.ctx.save();P.ctx.beginPath();P.ctx.rect(P.r.x,P.r.y-2,P.r.w,P.r.h+4);P.ctx.clip();}
+function polyline(P,xs,ys,col,w,dash){var ctx=P.ctx,i,on=false;ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||2;ctx.setLineDash(dash||[]);
+  for(i=0;i<xs.length;i++){if(ys[i]===null||ys[i]===undefined){on=false;continue;}var px=P.X(xs[i]),py=P.Y(ys[i]);if(!on){ctx.moveTo(px,py);on=true;}else ctx.lineTo(px,py);}
+  ctx.stroke();ctx.setLineDash([]);}
+function legendRow(id,items){H(id,'<div class="legend">'+items.map(function(l){return '<span><span class="dot" style="background:'+l[0]+'"></span>'+l[1]+'</span>';}).join('')+'</div>');}
+
+
+function josaFix(s){var M={'으로':'ro','로':'ro','가':'i','이':'i','은':'eun','는':'eun','를':'eul','을':'eul','와':'wa','과':'wa'};
+  return String(s).replace(/(\d)((?:<\/[a-z]+>)*)( ?)(으로|로|가|이|은|는|를|을|라|와|과)(?=[\s,.)<]|$)/g,function(m,d,tg,sp,p){if(p==='라')return d+tg+sp+('013678'.indexOf(d)>=0?'이라':'라');return d+tg+sp+jo(d,M[p]);});}
+var _H0=H;H=function(id,s){_H0(id,josaFix(s));};
+
+/* 숫자 뒤 「였·이었」: 받침이 있는 끝자리(0·1·3·6·7·8)면 이었, 없으면 였 */
+function ieoFix(s){return String(s).replace(/(\d)((?:<\/[a-z]+>)*) 였(?=[습고다])/g,function(m,d,tg){return d+tg+('013678'.indexOf(d)>=0?'이었':'였');});}
+var _H1=H;H=function(id,s){_H1(id,ieoFix(s));};
+
+
+
+/* ═══════════ 계산 코어 28 begin ═══════════ */
+
+function hbars(cv,items,o){var h=12+items.length*30+(o.ft?22:0),s=setup(cv,h);if(!s)return null;var ctx=s.x,c0=C(),i,lw=0,mx=o.max||0;
+  ctx.font='12px sans-serif';items.forEach(function(it){lw=Math.max(lw,ctx.measureText(it.l).width);if(!o.max&&it.v>mx)mx=it.v;});
+  lw=Math.min(lw+10,s.w*0.5);var bx=lw,bw=s.w-bx-70;if(!o.max)mx=mx*1.05;
+  items.forEach(function(it,k){var y=8+k*30,w=Math.max(0,it.v/mx*bw);
+    txt(ctx,it.l,lw-8,y+17,it.hi?c0.ink:c0.soft,'right',(it.hi?'bold ':'')+'12px sans-serif');
+    ctx.fillStyle=it.col||c0.acc;ctx.fillRect(bx,y+3,w,20);
+    txt(ctx,it.t,bx+w+6,y+17,it.hi?c0.ink:c0.soft,'left',(it.hi?'bold ':'')+'12px sans-serif');});
+  line(ctx,bx,4,bx,h-(o.ft?22:6),c0.soft,1);
+  if(o.ft)txt(ctx,o.ft,bx,h-6,c0.soft,'left','12px sans-serif');return s;}
+
+/* ═══════════ 계산 코어 29 begin ═══════════ */
+var NM=['x1','x2','x3','x4','x5','x6','x7','프로토콜'];
+var LNM=['입력 크기 x1','반복 수 x2','우선순위 x3','메모리 요청 x4','사용자 이력 x5','잡음열 x6','잡음열 x7','프로토콜'];
+var G0=29006,N0=140,NSETS=100,PS0=777;
+function mix32(a,b){var h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+1,0x85EBCA6B))|0;h^=h>>>16;h=Math.imul(h,0x7FEB352D);h^=h>>>15;h=Math.imul(h,0x846CA68B);h^=h>>>16;return h|0;}
+function uni(count,seed){var a=mix32(seed,0),o=[],i,t;for(i=0;i<count;i++){a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;o.push(((t^(t>>>14))>>>0)/4294967296);}return o;}
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function mean(a){return sum(a)/a.length;}
+function sdN(a){var m=mean(a),v=0,i;for(i=0;i<a.length;i++)v+=(a[i]-m)*(a[i]-m);return Math.sqrt(v/a.length);}
+function sdN1(a){var m=mean(a),v=0,i;for(i=0;i<a.length;i++)v+=(a[i]-m)*(a[i]-m);return Math.sqrt(v/(a.length-1));}
+function corr(a,b){var ma=mean(a),mb=mean(b),sab=0,saa=0,sbb=0,i;for(i=0;i<a.length;i++){var da=a[i]-ma,db=b[i]-mb;sab+=da*db;saa+=da*da;sbb+=db*db;}return sab/Math.sqrt(saa*sbb);}
+/* 작업 n건: 열 x1~x7, 프로토콜 번호 0·1·2(A·B·C), 실행 시간 sec, 누수 열 leak */
+function makeJobs(n,g){var u=[],k,i;for(k=0;k<10;k++)u.push(uni(n,g+1009*k));
+  var x1=[],x2=[],sec=[],x3=[],x4=[],x5=[],x6=[],x7=[],v=[],leak=[];
+  for(i=0;i<n;i++){var a=+pf(1+5*Math.pow(u[0][i],1.4),2),b=Math.floor(1+180*Math.pow(u[1][i],2)+0.5);
+    x1.push(a);x2.push(b);sec.push(+pf(Math.exp(-0.2+0.5*Math.log(a+0.3)+0.72*Math.log(b+1)+(u[2][i]-0.5)*2.4),2));
+    x3.push(1+Math.floor(u[3][i]*10));x4.push(+pf(2+0.15*b+(u[4][i]-0.5)*8,2));
+    x5.push(+pf((u[5][i]-0.5)*10,2));x6.push(+pf((u[6][i]-0.5)*6,2));x7.push(+pf((u[7][i]-0.5)*6,2));
+    v.push(b+(u[8][i]-0.5)*120);}
+  for(i=0;i<n;i++)leak.push(+pf(1.02*sec[i]+(u[9][i]-0.5)*2,2));
+  var s=v.slice().sort(function(p,q){return p-q;}),q1=s[Math.floor(n/3)],q2=s[Math.floor(2*n/3)];
+  var proto=v.map(function(t){return t<q1?0:(t<q2?1:2);});
+  return {n:n,X:[x1,x2,x3,x4,x5,x6,x7],proto:proto,sec:sec,leak:leak};}
+function zcol(c){var m=mean(c),s=sdN(c);return c.map(function(v){return (v-m)/s;});}
+function zcols(X){return X.map(zcol);}
+/* 설계 열들: 절편, 눈금 맞춘 열(뺀 것 제외), 프로토콜 B·C 더미(프로토콜을 빼면 둘 다 뺌), 덧붙인 열 */
+function design(Z,proto,drop,extra){var n=proto.length,cols=[],j,i,one=[];for(i=0;i<n;i++)one.push(1);cols.push(one);
+  drop=drop||[];for(j=0;j<7;j++)if(drop.indexOf(j)<0)cols.push(Z[j]);
+  if(drop.indexOf(7)<0){cols.push(proto.map(function(p){return p===1?1:0;}));cols.push(proto.map(function(p){return p===2?1:0;}));}
+  if(extra)cols.push(extra);return cols;}
+function matSolve(A,bv){var n=A.length,M=[],i,j,col;for(i=0;i<n;i++)M.push(A[i].concat([bv[i]]));
+  for(col=0;col<n;col++){var piv=col;for(i=col+1;i<n;i++)if(Math.abs(M[i][col])>Math.abs(M[piv][col]))piv=i;
+    var tmp=M[col];M[col]=M[piv];M[piv]=tmp;var pv=M[col][col];for(j=col;j<=n;j++)M[col][j]/=pv;
+    for(i=0;i<n;i++){if(i===col)continue;var f=M[i][col];for(j=col;j<=n;j++)M[i][j]-=f*M[col][j];}}
+  return M.map(function(r){return r[n];});}
+/* 최소제곱: 정규방정식 DᵀD b = Dᵀy, rows 가 있으면 그 행들만 씀 */
+function ols(cols,y,rows){var p=cols.length,A=[],bv=[],a,b,t,i;
+  if(!rows){rows=[];for(i=0;i<y.length;i++)rows.push(i);}
+  for(a=0;a<p;a++){A.push(new Array(p).fill(0));bv.push(0);}
+  for(a=0;a<p;a++){for(b=a;b<p;b++){var s=0;for(t=0;t<rows.length;t++)s+=cols[a][rows[t]]*cols[b][rows[t]];A[a][b]=s;A[b][a]=s;}
+    var s2=0;for(t=0;t<rows.length;t++)s2+=cols[a][rows[t]]*y[rows[t]];bv[a]=s2;}
+  return matSolve(A,bv);}
+function predictAt(cols,beta,i){var s=0,a;for(a=0;a<cols.length;a++)s+=cols[a][i]*beta[a];return s;}
+function predictAll(cols,beta){var o=[],i;for(i=0;i<cols[0].length;i++)o.push(predictAt(cols,beta,i));return o;}
+function r2score(pred,y){var m=mean(y),sr=0,st=0,i;for(i=0;i<y.length;i++){sr+=(y[i]-pred[i])*(y[i]-pred[i]);st+=(y[i]-m)*(y[i]-m);}return 1-sr/st;}
+function fitR2(cols,y){return r2score(predictAll(cols,ols(cols,y)),y);}
+/* 5겹: 번호(0부터)를 5로 나눈 나머지가 같은 건이 한 조. 빼 둔 조의 예측을 모아 R² 를 낸다 */
+function cvR2(cols,y){var n=y.length,pred=new Array(n),f,i;
+  for(f=0;f<5;f++){var tr=[],te=[];for(i=0;i<n;i++){if(i%5===f)te.push(i);else tr.push(i);}
+    var b=ols(cols,y,tr);for(i=0;i<te.length;i++)pred[te[i]]=predictAt(cols,b,te[i]);}
+  return r2score(pred,y);}
+function lossPair(Z,proto,y,drop,R,Rcv){var D=design(Z,proto,drop);return [R-fitR2(D,y),Rcv-cvR2(D,y)];}
+/* 회귀 트리: 질문마다 줄어든 제곱합을 변수별로 누적 */
+function buildTree(idx,F,y,depth,imp,maxd,minsplit,minleaf){var n=idx.length,i,f,k;
+  if(depth>=maxd||n<minsplit)return;
+  var sAll=0,qAll=0;for(i=0;i<n;i++){sAll+=y[idx[i]];qAll+=y[idx[i]]*y[idx[i]];}
+  var sse0=qAll-sAll*sAll/n,best=1e-7,bf=-1,bt=0;
+  for(f=0;f<F.length;f++){var col=F[f],o=idx.slice().sort(function(a,b){return (col[a]-col[b])||(a-b);}),sl=0,ql=0;
+    for(k=0;k<n-1;k++){var v=y[o[k]];sl+=v;ql+=v*v;if(col[o[k]]===col[o[k+1]])continue;
+      var nl=k+1,nr=n-k-1;if(nl<minleaf||nr<minleaf)continue;
+      var sr=sAll-sl,qr=qAll-ql,red=sse0-(ql-sl*sl/nl)-(qr-sr*sr/nr);
+      if(red>best){best=red;bf=f;bt=(col[o[k]]+col[o[k+1]])/2;}}}
+  if(bf<0)return;
+  imp[bf]+=best;var L=[],Rr=[];for(i=0;i<n;i++){if(F[bf][idx[i]]<=bt)L.push(idx[i]);else Rr.push(idx[i]);}
+  buildTree(L,F,y,depth+1,imp,maxd,minsplit,minleaf);buildTree(Rr,F,y,depth+1,imp,maxd,minsplit,minleaf);}
+function treeShare(Fall,y,o){o=o||{};var maxd=o.maxd===undefined?4:o.maxd,ms=o.ms===undefined?8:o.ms,ml=o.ml===undefined?3:o.ml,skip=o.skip||[],keep=[],j,i;
+  for(j=0;j<Fall.length;j++)if(skip.indexOf(j)<0)keep.push(j);
+  var imp=new Array(keep.length).fill(0),idx=[];for(i=0;i<y.length;i++)idx.push(i);
+  buildTree(idx,keep.map(function(j){return Fall[j];}),y,0,imp,maxd,ms,ml);
+  var tot=sum(imp),out=new Array(Fall.length).fill(0);for(i=0;i<keep.length;i++)out[keep[i]]=imp[i]/tot;return out;}
+/* 순열 중요도: 모델은 그대로 두고 한 열만 섞어 R² 가 떨어지는 양 */
+function shuffleIdx(n,seed){var u=uni(n,seed),idx=[],i;for(i=0;i<n;i++)idx.push(i);
+  for(i=n-1;i>0;i--){var j=Math.floor(u[n-1-i]*(i+1)),t=idx[i];idx[i]=idx[j];idx[j]=t;}return idx;}
+function permDrops(Z,proto,y,beta,R,ps,reps){var n=y.length,out=[],j,r,i;
+  for(j=0;j<8;j++){var row=[];for(r=0;r<reps;r++){var p=shuffleIdx(n,mix32(ps+j,r)),pred=new Array(n);
+      for(i=0;i<n;i++){var s=beta[0],c;for(c=0;c<7;c++)s+=beta[1+c]*Z[c][(j===c)?p[i]:i];
+        var pr=proto[(j===7)?p[i]:i];s+=beta[8]*(pr===1?1:0)+beta[9]*(pr===2?1:0);pred[i]=s;}
+      row.push(R-r2score(pred,y));}
+    out.push(row);}
+  return out;}
+function fullFit(J){var Z=zcols(J.X),D=design(Z,J.proto),b=ols(D,J.sec);return {Z:Z,D:D,b:b,R:r2score(predictAll(D,b),J.sec),Rcv:cvR2(D,J.sec)};}
+function runSet(g,ps){var J=makeJobs(N0,g),F=fullFit(J),y=J.sec,li=[],lc=[],j;
+  for(j=0;j<8;j++){var q=lossPair(F.Z,J.proto,y,[j],F.R,F.Rcv);li.push(q[0]);lc.push(q[1]);}
+  var q2=lossPair(F.Z,J.proto,y,[1,3],F.R,F.Rcv);
+  var pm=permDrops(F.Z,J.proto,y,F.b,F.R,ps,30).map(mean);
+  return {R:F.R,Rcv:F.Rcv,li:li,lc:lc,both:q2[0],cor:J.X.map(function(c){return Math.abs(corr(c,y));}),ti:treeShare(J.X.concat([J.proto]),y),pm:pm};}
+/* ═══════════ 계산 코어 29 end ═══════════ */
+
+/* ═══════════ 화면 29 ═══════════ */
+var T8,LOSS=[],BOTH,COR=[],R2S=[],ETA2,GMEAN=[],GN=[],PC={},XO={},R2INT,PM=[],LK={},SETS=null,J,F,Y;
+var TSET=[{n:'깊이 4 · 분할 최소 8건 · 잎 최소 3건',o:{}},{n:'깊이 4 · 분할 최소 2건 · 잎 최소 1건',o:{ms:2,ml:1}},{n:'깊이 2 · 분할 최소 8건 · 잎 최소 3건',o:{maxd:2}}];
+var TCACHE={};
+function treeAt(a,sk){var key=a+'|'+sk;if(!TCACHE[key]){var o={maxd:TSET[a].o.maxd,ms:TSET[a].o.ms,ml:TSET[a].o.ml,skip:sk<0?[]:[sk]};TCACHE[key]=treeShare(T8,Y,o);}return TCACHE[key];}
+function order(v){var o=[],i;for(i=0;i<v.length;i++)o.push(i);o.sort(function(a,b){return v[b]-v[a];});return o;}
+function pcCol(c,k){return pf(c,k===undefined?3:k);}
+function zlist(cols){return cols;}
+function fitCols(sel){var cols=[F.D[0]],i;for(i=0;i<sel.length;i++)cols.push(F.Z[sel[i]]);var b=ols(cols,Y);return {b:b,R:r2score(predictAll(cols,b),Y)};}
+function coefAfterDrop(drop,j){var D=design(F.Z,J.proto,drop),b=ols(D,Y),idx=1,c;for(c=0;c<j;c++)if(drop.indexOf(c)<0)idx++;return b[idx];}
+function boot(){var j,i;
+  J=makeJobs(N0,G0);F=fullFit(J);Y=J.sec;T8=J.X.concat([J.proto]);
+  for(j=0;j<8;j++)LOSS.push(lossPair(F.Z,J.proto,Y,[j],F.R,F.Rcv));
+  BOTH=lossPair(F.Z,J.proto,Y,[1,3],F.R,F.Rcv);
+  for(j=0;j<7;j++){COR.push(corr(J.X[j],Y));R2S.push(COR[j]*COR[j]);}
+  var gs=[[],[],[]],gm=mean(Y),ssb=0,sst=0;for(i=0;i<N0;i++)gs[J.proto[i]].push(Y[i]);
+  gs.forEach(function(g){GMEAN.push(mean(g));GN.push(g.length);ssb+=g.length*(mean(g)-gm)*(mean(g)-gm);});
+  Y.forEach(function(v){sst+=(v-gm)*(v-gm);});ETA2=ssb/sst;R2S.push(ETA2);
+  PC.x2x4=corr(J.X[1],J.X[3]);PC.px2=corr(J.proto,J.X[1]);PC.px4=corr(J.proto,J.X[3]);
+  /* 상호작용 시연: A = x1 이 가운데 값보다 큼, B = x2 가 가운데 값보다 큼, y = A 와 B 가 다르면 1 */
+  var med=function(c){return c.slice().sort(function(a,b){return a-b;})[Math.floor(N0/2)];},m1=med(J.X[0]),m2=med(J.X[1]);
+  XO.A=J.X[0].map(function(v){return v>m1?1:0;});XO.B=J.X[1].map(function(v){return v>m2?1:0;});XO.y=XO.A.map(function(a,k){return a!==XO.B[k]?1:0;});
+  XO.corA=corr(XO.A,XO.y);XO.corB=corr(XO.B,XO.y);XO.n1=sum(XO.A);
+  XO.cnt=[[0,0],[0,0]];XO.sum=[[0,0],[0,0]];for(i=0;i<N0;i++){XO.cnt[XO.A[i]][XO.B[i]]++;XO.sum[XO.A[i]][XO.B[i]]+=XO.y[i];}
+  var one=Y.map(function(){return 1;}),ab=XO.A.map(function(a,k){return a*XO.B[k];});
+  XO.r2lin=r2score(predictAll([one,XO.A,XO.B],ols([one,XO.A,XO.B],XO.y)),XO.y);
+  XO.r2prod=r2score(predictAll([one,XO.A,XO.B,ab],ols([one,XO.A,XO.B,ab],XO.y)),XO.y);
+  var prod=F.Z[0].map(function(v,k){return v*F.Z[1][k];});R2INT=fitR2(design(F.Z,J.proto,[],prod),Y);
+  PM=permDrops(F.Z,J.proto,Y,F.b,F.R,PS0,30);
+  /* 누수 열 */
+  var lz=zcol(J.leak),DL=design(F.Z,J.proto,[],lz),bl=ols(DL,Y);
+  LK.R=r2score(predictAll(DL,bl),Y);LK.Rcv=cvR2(DL,Y);LK.x2=bl[2];LK.coef=bl[bl.length-1];LK.cor=corr(J.leak,Y);LK.loss=LK.R-F.R;
+  LK.lossCv=LK.Rcv-F.Rcv;
+  /* 프로토콜과 x2 의 얽힘 */
+  var dm=[J.proto.map(function(p){return p===1?1:0;}),J.proto.map(function(p){return p===2?1:0;})],pr=[];
+  [['x2 만',[F.Z[1]]],['프로토콜만',dm],['x2 와 프로토콜',[F.Z[1]].concat(dm)]].forEach(function(t){var cols=[one].concat(t[1]);pr.push({l:t[0],R:fitR2(cols,Y),Rcv:cvR2(cols,Y)});});
+  PC.pr=pr;}
+function sbars(cv,items,o){var h=12+items.length*30+(o.ft?22:0),s=setup(cv,h);if(!s)return null;var ctx=s.x,c0=C(),lw=0,mn=0,mx=0;
+  ctx.font='12px sans-serif';items.forEach(function(it){lw=Math.max(lw,ctx.measureText(it.l).width);mn=Math.min(mn,it.v);mx=Math.max(mx,it.v);});
+  lw=Math.min(lw+10,s.w*0.45);var px0=lw+(mn<0?58:0),pw=s.w-px0-70,span=Math.max(mx-mn,1e-9),x0=px0+(-mn)/span*pw;
+  items.forEach(function(it,k){var y=8+k*30,w=it.v/span*pw,bx=w>=0?x0:x0+w;
+    txt(ctx,it.l,lw-8,y+17,it.hi?c0.ink:c0.soft,'right',(it.hi?'bold ':'')+'12px sans-serif');
+    ctx.fillStyle=it.col||c0.acc;ctx.fillRect(bx,y+3,Math.max(1,Math.abs(w)),20);
+    if(w>=0)txt(ctx,it.t,x0+w+6,y+17,it.hi?c0.ink:c0.soft,'left',(it.hi?'bold ':'')+'12px sans-serif');
+    else txt(ctx,it.t,x0+w-6,y+17,it.hi?c0.ink:c0.soft,'right',(it.hi?'bold ':'')+'12px sans-serif');});
+  line(ctx,x0,4,x0,h-(o.ft?22:6),c0.soft,1);
+  if(o.ft)txt(ctx,o.ft,x0,h-6,c0.soft,'left','12px sans-serif');return s;}
+function pc3(v){return pf(v,3);}
+function j2(cond,a,b){return cond?a:b;}
+function verdict(c){return c>=90?'거의 되풀이됨':(c>=70?'자주 되풀이되나 뒤집히는 벌이 적지 않음':'되풀이된다고 말하지 않음');}
+
+/* ── §1 ── */
+var P1=1;
+function loss1(){return P1===8?BOTH:LOSS[P1];}
+function fill1(){var lst=[],j,l=loss1(),rows=[];
+  for(j=0;j<8;j++)lst.push([j,NM[j]]);lst.push([8,'x2·x4 둘 다']);btns('f1',lst,P1,'v');
+  for(j=0;j<8;j++)rows.push({cls:j===P1?'hi':'',c:[LNM[j],sg(LOSS[j][0]),sg(LOSS[j][1])]});
+  rows.push({cls:P1===8?'hi':'',c:['x2 와 x4 를 둘 다',sg(BOTH[0]),sg(BOTH[1])]});
+  H('tb1',tbl(['뺀 입력','훈련 손실 (훈련 R² 의 내려간 양)','5겹 손실 (5겹 R² 의 내려간 양)'],rows));
+  var nm=P1===8?'x2 와 x4 둘 다':LNM[P1];
+  H('ro1','<b>뺀 입력: '+nm+'.</b> 훈련 R² 는 '+f3(F.R)+' → '+f3(F.R-l[0])+' (훈련 손실 '+sg(l[0])+'), 5겹 R² 는 '+f3(F.Rcv)+' → '+f3(F.Rcv-l[1])+' (5겹 손실 '+sg(l[1])+') 입니다.');}
+function fill1c(){var negs=[],j;for(j=0;j<8;j++)if(sg(LOSS[j][1]).charAt(0)==='−')negs.push(NM[j]);
+  H('cn1','<b>이름을 붙입니다.</b> 입력 하나를 빼고 다시 맞춘 모델의 R² 가 전체 모델보다 내려간 양을 <b>빼기 손실</b>이라 부르고, 훈련 R² 로 잰 것은 <b>훈련 손실</b>, 5겹 R² 로 잰 것은 <b>5겹 손실</b>이라 부릅니다. 여덟 입력 전부로 맞춘 모델의 훈련 R² 는 '+f3(F.R)+', 5겹 R² 는 '+f3(F.Rcv)+' 이고, 이 자료에서 가장 큰 손실은 x2 입니다(훈련 '+sg(LOSS[1][0])+', 5겹 '+sg(LOSS[1][1])+'). 훈련 손실은 여덟 입력 모두 0 이상인데(아래 「훈련 손실은 왜 0 아래로 내려가지 않나요?」), 5겹 손실이 음수인 입력이 '+negs.length+'개('+negs.join('·')+')입니다. 이들은 빼는 편이 새 작업의 예측에는 오히려 낫다는 신호입니다. 한편 x4 를 빼면 훈련 손실이 '+sg(LOSS[3][0])+'인데 x2 를 빼면 '+sg(LOSS[1][0])+', 둘을 함께 빼면 '+sg(BOTH[0])+' 로, 따로 뺀 두 손실의 합 '+sg(LOSS[1][0]+LOSS[3][0])+' 보다 훨씬 큽니다. 하나씩 빼면 별일이 없는데 함께 빼면 크게 나빠지는 일이 왜 생기는지는 §2 에서 단서를 찾고 §3 에서 확인합니다.');
+  H('qa1a','최소제곱은 훈련 자료에서 오차 제곱합을 가장 작게 하는 계수를 고릅니다. 입력 하나를 뺀 모델은 그 입력의 계수를 0 으로 둔 전체 모델의 특수한 경우라서, 전체 모델의 오차는 뺀 모델의 오차보다 클 수 없고 훈련 손실은 0 이상입니다(벌점이 없는 최소제곱일 때). 새 작업을 예측할 때는 사정이 다릅니다. 쓸모없는 입력도 훈련 자료의 우연한 흩어짐에는 맞추어 버려서 새 작업에서는 오히려 예측을 해칠 수 있고, 그때 5겹 손실이 음수가 됩니다. 이 자료에서 5겹 손실이 음수로 표시되는 입력은 '+LOSS.filter(function(l){return sg(l[1]).charAt(0)==='−';}).length+'개입니다. 다만 5겹 손실이 0 에 가깝다는 것이 그 입력이 sec 와 무관하다는 증명은 아닙니다. 140건의 흔들림 속에서 구별되지 않는다는 뜻이고, 뜻은 §6 에서 새 자료 100벌로 다시 확인합니다.');
+  H('ret1','<b>§1 의 매듭.</b> 처음 물음은 「입력이 여덟 개일 때 중요하다는 말이 무엇을 재라는 뜻인가」였습니다. 답은 입력을 빼고 다시 맞춘 R² 의 내려간 양, 곧 빼기 손실이고, 훈련 R² 와 5겹 R² 로 각각 잽니다. 이 자료에서 가장 큰 입력은 x2(훈련 '+sg(LOSS[1][0])+', 5겹 '+sg(LOSS[1][1])+')이고, 프로토콜은 훈련 '+sg(LOSS[7][0])+', 5겹 '+sg(LOSS[7][1])+' 입니다. 풀리지 않은 것이 하나 남았습니다. x4 는 따로 빼면 손실이 거의 없는데 x2 와 함께 빼면 큽니다. §2 에서 모델 없이 재면 x4 가 어떻게 나오는지부터 봅니다.');}
+function draw1(){var l=loss1(),c0=C();
+  hbars($('cv1'),[{l:'훈련 R² · 전체',v:F.R,t:f3(F.R),col:c0.gA},{l:'훈련 R² · 뺀 뒤',v:F.R-l[0],t:f3(F.R-l[0]),col:c0.gB,hi:true},{l:'5겹 R² · 전체',v:F.Rcv,t:f3(F.Rcv),col:c0.gA},{l:'5겹 R² · 뺀 뒤',v:F.Rcv-l[1],t:f3(F.Rcv-l[1]),col:c0.gB,hi:true}],{max:1,ft:'R² (1 에 가까울수록 잘 맞음)'});}
+
+/* ── §2 ── */
+var P2='ab';
+function fill2(){var o=order(R2S),rows=[],j,n8=[];
+  for(j=0;j<7;j++)rows.push({c:[LNM[j],sg(COR[j]),f3(R2S[j])]});
+  rows.push({c:['프로토콜 (A·B·C)','—',f3(ETA2)]});
+  H('tb2',tbl(['입력','상관 r','한 변수 몫 (r² 또는 η²)'],rows));
+  H('tb2b',tbl(['열끼리의 상관','값'],[{c:['x2 와 x4',sg(PC.x2x4)]},{c:['프로토콜 번호(A=0·B=1·C=2)와 x2',sg(PC.px2)]},{c:['프로토콜 번호와 x4',sg(PC.px4)]}]));
+  H('ro2','프로토콜 집단의 평균 시간은 A '+f(GMEAN[0],1)+'초('+GN[0]+'건), B '+f(GMEAN[1],1)+'초('+GN[1]+'건), C '+f(GMEAN[2],1)+'초('+GN[2]+'건)이고 η² 는 '+f3(ETA2)+' 입니다. 한 변수 몫이 큰 순서는 '+o.map(function(k){return NM[k];}).join(' > ')+' 입니다.');
+  btns('f2',[['a','A 만 보기'],['b','B 만 보기'],['ab','A 와 B 함께 보기']],P2,'v');
+  var mean2=function(a,b){return XO.cnt[a][b]>0?XO.sum[a][b]/XO.cnt[a][b]:0;},c=XO.cnt,s=XO.sum,t;
+  if(P2==='a'){var a0=(s[0][0]+s[0][1])/(c[0][0]+c[0][1]),a1=(s[1][0]+s[1][1])/(c[1][0]+c[1][1]);
+    H('tb2c',tbl(['A','건수','y 의 평균'],[{c:['A = 0',String(c[0][0]+c[0][1]),f3(a0)]},{c:['A = 1',String(c[1][0]+c[1][1]),f3(a1)]}]));
+    t='A 만 보면 두 집단의 y 평균이 '+f3(a0)+' 와 '+f3(a1)+' 로 거의 같고 상관은 '+sg(XO.corA)+' 입니다.';}
+  else if(P2==='b'){var b0=(s[0][0]+s[1][0])/(c[0][0]+c[1][0]),b1=(s[0][1]+s[1][1])/(c[0][1]+c[1][1]);
+    H('tb2c',tbl(['B','건수','y 의 평균'],[{c:['B = 0',String(c[0][0]+c[1][0]),f3(b0)]},{c:['B = 1',String(c[0][1]+c[1][1]),f3(b1)]}]));
+    t='B 만 보면 두 집단의 y 평균이 '+f3(b0)+' 와 '+f3(b1)+' 로 거의 같고 상관은 '+sg(XO.corB)+' 입니다.';}
+  else{var cell=function(a,b){return f3(mean2(a,b))+' ('+c[a][b]+'건)';};
+    H('tb2c',tbl(['y 의 평균 (건수)','B = 0','B = 1'],[{c:['A = 0',cell(0,0),cell(0,1)]},{c:['A = 1',cell(1,0),cell(1,1)]}]));
+    t='A 와 B 를 함께 보면 네 칸 가운데 두 칸은 평균이 '+f3(mean2(0,0))+', 두 칸은 '+f3(mean2(0,1))+' 로 완전히 갈립니다. 둘을 직선 모델로 합쳐도 R² 는 '+f3(XO.r2lin)+' 이고, A·B 의 곱 항을 더하면 '+f3(XO.r2prod)+' 가 됩니다.';}
+  H('ro2c',t);}
+function fill2c(){
+  H('p2b','이 방법에는 한계가 있습니다. 입력 하나씩 따로 보기 때문에 둘이 <b>함께일 때만</b> 나타나는 효과, 곧 <b>상호작용</b>(interaction)을 못 봅니다. 극단적인 예를 만들어 봅니다. A 는 x1 이 가운데 값보다 크면 1, B 는 x2 가 가운데 값보다 크면 1 이고, 결과 y 는 A 와 B 가 다르면 1, 같으면 0 입니다. 이 y 는 실행 시간이 아니라 A·B 로 따로 만든 0/1 값입니다. A=1 인 작업이 '+XO.n1+'건, A=0 인 작업이 '+(N0-XO.n1)+'건이라 반반이 아니어서 상관이 정확히 0 이 아닙니다.');
+  H('cn2','<b>이름을 붙입니다.</b> 입력 하나와 sec 사이만 재는 값(상관 r 과 r²·η² 를 합친 한 변수 몫)은 모델 없이 한 번에 구할 수 있는 첫 걸음입니다. 이 자료에서는 x2 가 '+f3(R2S[1])+', x4 가 '+f3(R2S[3])+', 프로토콜이 '+f3(ETA2)+' 로 앞섭니다. 그러나 이 방법은 직선 관계만 재고, A 와 B 를 합쳐 보면 완벽한 규칙인데 하나씩 보면 상관이 '+sg(XO.corA)+'·'+sg(XO.corB)+' 으로 보이는 일이 벌어집니다. 실행 시간 자료에서 x1 과 x2 의 곱 항(상호작용 항)을 더하면 훈련 R² 가 '+f3(F.R)+' 에서 '+f3(R2INT)+' 로 거의 그대로여서, 이 자료에서는 이 한계가 문제가 되지 않습니다.');
+  H('qa2a','상관 r 은 방향까지 가진 값이고, 그 열 하나로 직선을 맞췄을 때 sec 의 흩어짐 가운데 설명되는 몫은 r² 입니다. x2 는 r = '+sg(COR[1])+' 이므로 r² = '+f3(R2S[1])+', 곧 훈련 R² 로 '+f3(R2S[1])+' 만큼 설명합니다. r 의 크기를 그대로 몫으로 읽으면 과대평가합니다.');
+  var zs=[],ys=[],q;for(q=-6;q<=6;q++){zs.push(q/2);ys.push(q*q/4);}
+  H('qa2b','아닙니다. 상관은 직선으로 함께 움직이는 정도만 잽니다. 예를 들어 z 가 −3 부터 3 까지 0.5 간격(열세 점)이고 y = z² 이면 y 는 z 로 완벽하게 정해지는데 상관은 '+sg(corr(zs,ys))+' 입니다. 위 A·B 의 예도 같습니다. 그래서 상관이 작다고 입력을 버리면 곡선이나 상호작용으로 쓰이는 입력을 버릴 수 있습니다.');
+  H('ret2','<b>§2 의 매듭.</b> 처음 물음은 「입력마다 모델을 다시 맞추기가 번거로울 때 모델 없이 재면 안 되는가」였습니다. 됩니다. 이 자료에서 한 변수 몫이 큰 순서는 '+order(R2S).slice(0,3).map(function(k){return NM[k]+' '+f3(R2S[k]);}).join(', ')+' 입니다. 그런데 §1 과 어긋나는 곳이 있습니다. x4 의 한 변수 몫은 '+f3(R2S[3])+' 로 두 번째로 큰데 x4 를 빼면 손실이 '+sg(LOSS[3][0])+' 이었습니다. 단서는 위 표에 있습니다. x2 와 x4 의 상관이 '+sg(PC.x2x4)+' 로 거의 같은 정보를 담은 닮은 열입니다. §3 에서 모델 안의 계수가 이 닮은 열을 어떻게 다루는지 봅니다.');}
+function draw2(){var o=order(R2S),c0=C();
+  hbars($('cv2'),o.map(function(k){return {l:k<7?LNM[k]:'프로토콜 (η²)',v:R2S[k],t:f3(R2S[k]),col:k===7?c0.gC:c0.gA,hi:k===1||k===3};}),{max:1,ft:'sec 의 흩어짐 가운데 그 입력 하나로 설명되는 몫'});}
+
+/* ── §3 ── */
+var P3='x24';
+function coefs3(){
+  if(P3==='all'){var items=[],j;for(j=0;j<7;j++)items.push({l:LNM[j],v:F.b[1+j]});items.push({l:'프로토콜 B (A 와의 차)',v:F.b[8]});items.push({l:'프로토콜 C (A 와의 차)',v:F.b[9]});return {items:items,R:F.R};}
+  var sel=P3==='x2'?[1]:(P3==='x4'?[3]:[1,3]),ft=fitCols(sel);return {items:sel.map(function(k,i){return {l:LNM[k],v:ft.b[1+i]};}),R:ft.R};}
+function fill3(){var r=coefs3();btns('f3',[['x2','x2 만 넣기'],['x4','x4 만 넣기'],['x24','x2 와 x4 함께'],['all','여덟 입력 전부']],P3,'v');
+  H('tb3',tbl(['모델에 넣은 입력','표준화 계수 (초)'],r.items.map(function(it){return {c:[it.l,sg(it.v,2)]};})));
+  H('ro3','이 모델의 훈련 R² 는 '+f3(r.R)+' 입니다. '+(P3==='all'?'프로토콜 B·C 의 계수는 A 보다 평균 몇 초 느린지이고 표준편차 한 칸당 초가 아니므로 위 숫자 열의 계수와 크기를 직접 견주지 않습니다.':'절편과 나머지 입력은 넣지 않은 모델입니다.'));}
+function fill3c(){
+  H('p3a','모델 안으로 들어가면 §1 에서 맞춘 선형 모델의 <b>계수</b>가 있습니다. 계수는 그 열이 한 단위 늘 때 sec 가 몇 초 늘어나는지입니다. 열마다 단위가 다르면(반복 수 1~180, 메모리 GB) 계수의 크기를 견줄 수 없으므로 §1 처럼 눈금을 맞춘 열 z 로 맞춥니다. 그때의 계수를 <b>표준화 계수</b>라 부르고, 그 열이 평균보다 표준편차 하나만큼 크면 sec 가 몇 초 더 긴지를 뜻합니다(프로토콜 더미의 계수는 A 보다 몇 초 긴지라 눈금이 다릅니다). 그런데 §2 에서 x2 와 x4 의 상관이 '+sg(PC.x2x4)+' 로 나왔습니다. 이렇게 서로 닮은 열을 <b>짝 변수</b>라 부릅니다. 짝 변수가 있으면 계수는 어떻게 읽어야 할까요. 아래 단추로 모델에 넣는 입력을 바꿔 가며 x2 와 x4 의 계수를 봅니다.');
+  var alone2=fitCols([1]).b[1],alone4=fitCols([3]).b[1],both=fitCols([1,3]).b;
+  var x4when2out=coefAfterDrop([1],3),x2when4out=coefAfterDrop([3],1);
+  H('cn3','<b>이름을 붙입니다.</b> 닮은 열이 있을 때 계수가 둘로 <b>쪼개진다</b>고 말합니다. x2 만 넣으면 계수가 '+sg(alone2,2)+', x4 만 넣으면 '+sg(alone4,2)+' 로 둘 다 크고 비슷합니다. 둘을 함께 넣으면 '+sg(both[1],2)+' 와 '+sg(both[2],2)+' 로, x4 의 계수는 부호까지 바뀝니다. 여덟 입력 전부를 넣으면 x2 는 '+sg(F.b[2],2)+', x4 는 '+sg(F.b[4],2)+' 입니다. 같은 x4 의 계수가 넣는 열에 따라 크기와 부호가 움직이므로, 짝 변수가 있을 때 계수의 크기만으로 중요도를 말할 수 없습니다. §1 의 수수께끼의 답도 여기에 있습니다. 여덟 입력 모델에서 x2 를 빼고 다시 맞추면 x4 의 계수가 '+sg(F.b[4],2)+' 에서 '+sg(x4when2out,2)+' 로 커지고(x4 가 x2 의 일을 이어받음), x4 를 빼고 다시 맞추면 x2 의 계수가 '+sg(F.b[2],2)+' 에서 '+sg(x2when4out,2)+' 로 조금 줄 뿐입니다. 한쪽을 빼도 다른 쪽이 메워서 손실이 작고, 둘을 함께 빼면 메울 열이 없어 손실이 큽니다.');
+  H('ret3','<b>§3 의 매듭.</b> 처음 물음은 「계수를 읽으면 되지 않는가」였습니다. 눈금을 맞춘 계수는 닮은 열이 없을 때만 크기로 읽을 수 있습니다. 이 자료에서 x2 의 표준화 계수는 '+sg(F.b[2],2)+' 로 압도적이고 x4 는 '+sg(F.b[4],2)+' 입니다. 그러나 이 숫자는 x2 가 이미 모델에 있어서 x4 가 거의 일을 안 할 뿐이고, x4 가 sec 와 무관하다는 말은 아닙니다(x2 가 없으면 x4 가 이어받습니다). 계수는 직선 모델에만 있습니다. 트리에는 계수가 없는데 중요도를 어떻게 말하는지 §4 에서 봅니다.');}
+function draw3(){var r=coefs3(),c0=C();
+  sbars($('cv3'),r.items.map(function(it,k){return {l:it.l,v:it.v,t:sg(it.v,2),col:it.v>=0?c0.gA:c0.bad,hi:it.l.indexOf('x2')===0||it.l.indexOf('x4')===0};}),{ft:'표준화 계수 (초) — 프로토콜은 A 와의 차'});}
+
+/* ── §4 ── */
+var P4a=0,P4b=-1;
+function fill4(){btns('f4a',TSET.map(function(t,i){return [i,t.n];}),P4a,'v');
+  btns('f4b',[[-1,'없음'],[1,'x2 를 뺌'],[3,'x4 를 뺌']],P4b,'v');
+  var sh=treeAt(P4a,P4b),rows=[],j;
+  for(j=0;j<8;j++)rows.push({c:[LNM[j],P4b===j?'(트리에서 뺌)':pc3(sh[j])]});
+  H('tb4',tbl(['입력','트리 몫 (합 1)'],rows));
+  H('ro4','<b>'+TSET[P4a].n+(P4b<0?'':', '+NM[P4b]+' 를 뺀 트리')+'.</b> x2 의 몫은 '+(P4b===1?'(뺌)':pc3(sh[1]))+', x4 의 몫은 '+(P4b===3?'(뺌)':pc3(sh[3]))+' 이고, 몫이 가장 큰 입력은 '+NM[order(sh)[0]]+' 입니다.');}
+function fill4c(){
+  H('p4a','직선 모델이 아니면 계수가 없습니다. <b>회귀 트리</b>(19장)는 질문 「입력 ≤ 문턱」으로 작업 묶음을 두 묶음으로 가르는 일을 되풀이하고, 마지막 묶음의 평균 sec 로 예측하는 모델입니다. 질문은 묶음 안 sec 의 제곱합(평균에서 잰 편차의 제곱합)이 가장 많이 줄어드는 것을 고릅니다. 그러면 질문마다 줄어든 양이 생기고, 이것을 질문에 쓰인 입력별로 모아 전체로 나눈 것이 <b>트리 몫</b>(합이 1)입니다. 자주, 그리고 크게 제곱합을 줄이는 질문에 쓰인 입력일수록 몫이 큽니다. §2 의 한 변수 몫과는 다른 값이니 이름을 가려 씁니다. 트리의 설정 둘, 깊이(질문을 이어 붙이는 최대 횟수)와 최소 건수(그보다 작은 묶음은 가르지 않음)는 몫을 바꿀 수 있어서 단추로 세 가지를 둡니다.');
+  var a=treeAt(0,-1),b=treeAt(1,-1),c=treeAt(2,-1),n2=treeAt(0,1),n4=treeAt(0,3);
+  H('cn4','<b>이름을 붙입니다.</b> 기본 설정의 트리 몫은 x2 가 '+pc3(a[1])+', x4 가 '+pc3(a[3])+' 이고, 합이 1 이므로 두 변수가 몫의 '+pc3(a[1]+a[3])+' 를 가졌습니다. 설정을 바꾸면 큰 순서(x2, x4)는 같고(최소 건수를 줄이면 x2 '+pc3(b[1])+'·x4 '+pc3(b[3])+', 깊이를 2 로 줄이면 x2 '+pc3(c[1])+'·x4 '+pc3(c[3])+'), 작은 몫은 움직입니다(x1: '+pc3(a[0])+' → '+pc3(b[0])+' → '+pc3(c[0])+'). 닮은 열 하나를 트리에서 빼면 몫이 이동합니다. x2 를 빼면 x4 의 몫이 '+pc3(a[3])+' 에서 '+pc3(n2[3])+' 로, x4 를 빼면 x2 의 몫이 '+pc3(a[1])+' 에서 '+pc3(n4[1])+' 로 올라갑니다. 짝 변수가 있을 때 트리 몫도 계수처럼 둘로 쪼개지고, 한쪽이 빠지면 다른 쪽이 거의 이어받습니다.');
+  H('qa4a','같은 줄어든 양이 되는 질문이 둘 이상의 열에서 나오는 경우가 있습니다(예: 같은 두 묶음으로 가르는 질문이 우선순위 x3 에서도 메모리 요청 x4 에서도 나올 때). 직접 짠 트리는 앞 열이 이기게 정했고, <code>DecisionTreeRegressor</code> 는 같은 후보의 순서를 <code>random_state</code> 로 정합니다. 그래서 같은 자료에서도 시드에 따라 이런 열들의 몫이 조금 달라집니다. 큰 순서(x2 가 앞, x4 가 뒤)는 그대로이고 몫의 세 번째 자리가 흔들리는 정도입니다. 시드 0~19 에서 몫이 놓이는 범위는 코드 출력 4 줄에 있습니다.');
+  H('ret4','<b>§4 의 매듭.</b> 처음 물음은 「트리에는 계수가 없는데 중요도를 어떻게 말하는가」였습니다. 질문마다 줄어든 제곱합을 입력별로 모은 트리 몫으로 말합니다. 이 자료에서 x2 가 '+pc3(a[1])+' 로 가장 크고 x4 가 '+pc3(a[3])+' 로 뒤를 잇습니다. 이 순서가 이 자료에서만 이런지는 §6 의 새 자료 100벌에서 셉니다. 트리 몫과 계수는 모델 종류마다 따로 있는 잣대입니다. 모델 종류를 가리지 않고 이미 맞춘 모델 하나만으로 잴 방법을 §5 에서 봅니다.');}
+function draw4(){var sh=treeAt(P4a,P4b),c0=C(),o=order(sh);
+  hbars($('cv4'),o.map(function(k){return {l:NM[k]===('프로토콜')?'프로토콜':LNM[k],v:sh[k],t:P4b===k?'뺌':pc3(sh[k]),col:c0.gC,hi:k===1||k===3};}),{max:1,ft:'트리 몫 (모든 질문이 줄인 제곱합 가운데 그 입력이 줄인 비율)'});}
+
+/* ── §5 ── */
+var K5=30;
+function pmStats(j,k){var v=PM[j].slice(0,k),m=mean(v);return {m:m,sd:k>1?sdN1(v):null,se:k>1?sdN1(v)/Math.sqrt(k):null};}
+function fill5(){T('oK5',String(K5));var rows=[],j,st;
+  for(j=0;j<8;j++){st=pmStats(j,K5);rows.push({cls:j===1?'hi':'',c:[LNM[j],sg(st.m),st.sd===null?'—':f3(st.sd),st.sd===null?'—':(st.sd>0?sg(st.m/st.sd,1):'—'),st.se===null?'—':f3(st.se)]});}
+  H('tb5',tbl(['섞은 입력','처음 k 번의 평균','표준편차 (n−1 로 나눔)','평균 ÷ 표준편차','평균의 표준오차 (표준편차 ÷ √k)'],rows));
+  var x2=pmStats(1,K5);
+  H('ro5','처음 '+K5+'번을 평균하면 x2 를 섞을 때 R² 가 '+f3(F.R)+' 에서 '+mn(F.R-x2.m)+' 로 떨어집니다(하락 '+f3(x2.m)+'). '+(K5===1?'k = 1 이면 표준편차를 구할 수 없어 「—」로 표시합니다. ':'평균 ÷ 표준편차가 가장 큰 입력은 ')+(K5>1?NM[order(PM.map(function(r,jj){var s=pmStats(jj,K5);return s.sd>0?s.m/s.sd:-1e9;}))[0]]:'—')+' 입니다.');}
+function fill5c(){var s1=pmStats(0,5),s30=pmStats(0,30),s1x=pmStats(0,1);
+  H('p5a','입력마다 모델을 다시 맞추는 일(§1)은 번거롭고, 계수(§3)와 트리 몫(§4)은 모델 종류마다 따로 있는 잣대입니다. 어떤 모델이든 <b>이미 맞춘 모델 하나</b>만으로 잴 수는 없을까요. 모델은 그대로 두고 한 입력의 값을 140건 사이에서 <b>뒤섞으면</b>(그 열과 sec 의 짝은 깨지고 열의 값 분포는 그대로입니다) 모델이 그 열에 기댄 만큼 예측이 틀어지고, 그 R² 의 하락이 그 입력의 중요도입니다. 이것을 <b>순열 손실</b>(permutation loss)이라 부릅니다. 한 번의 섞기는 우연이라 값이 흔들리므로 30번 되풀이해 평균(과 표준편차)을 냅니다. <b>표준편차</b>는 30번의 값이 평균 둘레에 흩어진 정도, <b>표준오차</b>는 그 평균이 흔들리는 폭으로 표준편차 ÷ √(반복 수) 입니다. 이 편의 섞기는 모델을 맞춘 같은 140건에서 하므로 §1 의 훈련 손실처럼 낙관적일 수 있습니다.');
+  var x2=pmStats(1,30),x4=pmStats(3,30),x1=pmStats(0,30);
+  H('cn5','<b>이름을 붙입니다.</b> 순열 손실의 30번 평균은 x2 가 '+sg(x2.m)+'(표준편차 '+f3(x2.sd)+', 평균 ÷ 표준편차 '+sg(x2.m/x2.sd,1)+')로 다른 입력을 압도하고 x4 는 '+sg(x4.m)+' 입니다. x2 의 하락 '+f3(x2.m)+' 은 R² '+f3(F.R)+' 보다 큰데, 섞은 뒤 R² 가 '+mn(F.R-x2.m)+' 로 0 보다 아래, 곧 평균만 답하는 것보다 나쁜 예측이 되기 때문입니다. §1 의 x2 빼기 손실 '+sg(LOSS[1][0])+' 과 이렇게 크게 다른 까닭은 두 방법이 다른 질문에 답하기 때문입니다. 빼기 손실은 다시 맞추므로 x4 가 x2 를 대신하는 몫까지 반영하고(§3), 순열 손실은 모델을 그대로 두므로 「지금 모델이 이 열에 얼마나 기대는가」를 잽니다. x4 는 모델이 거의 기대지 않아 섞어도 하락이 '+f3(x4.m)+' 에 그칩니다. 한 번만 재면 흔들립니다. x1 은 첫 번째 섞기의 값이 '+sg(s1x.m)+', 처음 5번 평균이 '+sg(s1.m)+', 30번 평균이 '+sg(x1.m)+' 이고, 평균 ÷ 표준편차는 처음 5번 '+sg(s1.m/s1.sd,1)+', 30번 '+sg(x1.m/x1.sd,1)+' 로 반복을 늘려도 커지지 않고, 표준오차는 '+f3(s1.se)+' 에서 '+f3(x1.se)+' 로 줄어듭니다.');
+  H('qa5a','맞습니다. x2 와 x4 는 닮은 열이라 함께 큰 값이 나옵니다. x4 만 섞으면 x2 가 큰 작업에 x4 가 작은 값이 붙는 조합이 생기는데, 이런 작업은 현실에 거의 없습니다. 모델이 그런 조합을 본 적이 없어 예측이 엉뚱해질 수 있고, 그 엉뚱함이 중요도에 섞여 들어갑니다. 이 자료에서 모델은 x4 에 거의 기대지 않아(계수 '+sg(F.b[4],2)+') 영향이 작지만, 모델이 닮은 열 둘에 고루 기대는 경우에는 섞은 한 열의 하락이 실제 중요도와 달라질 수 있습니다.');
+  H('ret5','<b>§5 의 매듭.</b> 처음 물음은 「어떤 모델에도 똑같이 쓰는 잣대가 없는가」였습니다. 이미 맞춘 모델의 한 열을 섞어 R² 의 하락을 재는 순열 손실이 그 답이고, 이 자료에서 x2 가 '+sg(x2.m)+' 로 가장 큽니다. 반복할수록 평균이 안정되는 정도(표준오차)는 줄어듭니다. 이제 다섯 방법(한 변수 몫·빼기 손실·표준화 계수·트리 몫·순열 손실)이 다 나왔습니다. 이 자료에서 이 순위가 맞는지는 §6 에서 한 표에 모으고 새 자료로 확인합니다.');}
+function draw5(){var c0=C(),items=[],j;for(j=0;j<8;j++){var st=pmStats(j,K5);items.push({l:LNM[j],v:st.m,t:sg(st.m),col:j===1?c0.gB:c0.gA,hi:j===1});}
+  sbars($('cv5'),items,{ft:'순열 손실 (R² 의 하락, 처음 k 번 평균) — x2 막대가 길어 나머지는 표의 값으로 읽습니다'});}
+
+/* ── §6 ── */
+var NMQ=function(j){return j<7?LNM[j]:'프로토콜';};
+function fill6(){var cols=[R2S,LOSS.map(function(l){return l[0];}),LOSS.map(function(l){return l[1];}),treeAt(0,-1),PM.map(mean)],mxs=cols.map(function(c){return order(c)[0];}),rows=[],j;
+  for(j=0;j<8;j++){rows.push({c:[NMQ(j)].concat(cols.map(function(c,i){var t=(i===1||i===2)?sg(c[j]):(i===4?sg(c[j]):f3(c[j]));return j===mxs[i]?'<b>'+t+'</b>':t;}))});}
+  H('tb6a',tbl(['입력','한 변수 몫','빼기 손실 (훈련)','빼기 손실 (5겹)','트리 몫','순열 손실 (30번 평균)'],rows));
+  var lines=['한 변수 몫','빼기 손실(훈련)','빼기 손실(5겹)','트리 몫','순열 손실'].map(function(nm,i){return nm+': '+order(cols[i]).slice(0,3).map(function(k){return NMQ(k);}).join(' > ');});
+  var top1=cols.filter(function(c){return order(c)[0]===1;}).length;
+  H('p6b','위 표의 숫자는 모두 §1~§5 에서 이미 만든 값입니다(표준화 계수는 프로토콜 더미와 눈금이 달라 이 표에서 제외했습니다). 다섯 열 가운데 x2 가 1위인 것은 '+top1+'개이고, 각 열의 1~3위는 다음과 같습니다. '+lines.join('; ')+'. 1위는 같은데 2위·3위는 열마다 다릅니다. 순서가 이 자료만의 이야기인지 알려면 같은 규칙으로 새 자료를 여러 벌 만들어 같은 순서가 나오는지 세어 봐야 합니다. 이 편이 정한 기준은 위 「자료를 만든 규칙과 정의」에 있습니다. 100벌 중 90벌 이상 같은 쪽이면 <b>거의 되풀이됨</b>, 70~89벌이면 <b>자주 되풀이되나 뒤집히는 벌이 적지 않음</b>, 그보다 적으면 <b>되풀이된다고 말하지 않음</b>입니다. 벌마다 새 140건을 만들고 모든 계산을 처음부터 합니다.');
+  H('p6a','§1~§5 가 서로 다른 다섯 방법으로 같은 질문 「어떤 입력이 중요한가」에 답했습니다. 방법이 다르면 숫자의 뜻도 다르므로(§5 에서 본 빼기 손실 대 순열 손실) 숫자 크기는 견주지 않고 <b>입력의 순서</b>만 견줍니다. 먼저 이 140건의 값을 한 표에 모읍니다. 표는 표준화 계수를 뺀 네 방법의 다섯 열(빼기 손실은 훈련과 5겹 둘)이고, 굵은 글씨는 그 열의 1위입니다.');}
+function run6(){var rows=[],q=1,bx=$('pg6'),btn=$('run6');btn.disabled=true;bx.textContent='새 자료 100벌 계산 중 … (끝나면 아래에 나타납니다)';
+  function step(){var t0=Date.now();while(q<=NSETS&&Date.now()-t0<60){rows.push(runSet(290000+10007*q,500000+7*q));q++;}
+    if(q<=NSETS){bx.textContent='새 자료 100벌 계산 중 … '+(q-1)+'벌 끝 (끝나면 아래에 나타납니다)';setTimeout(step,0);}else{SETS=rows;bx.textContent='새 자료 100벌 계산이 끝났습니다.';btn.disabled=false;fill6b();}}
+  setTimeout(step,20);}
+function cnt(f){var c=0;SETS.forEach(function(q){if(f(q))c++;});return c;}
+function fill6b(){var S=SETS,tr=[];
+  var five=[['한 변수 몫 (상관 r²)',function(q){return q.cor[1]>q.cor[3];},function(q){return q.cor[3]>q.cor[1];}],
+    ['빼기 손실 (훈련)',function(q){return q.li[1]>q.li[3];},function(q){return q.li[3]>q.li[1];}],
+    ['빼기 손실 (5겹)',function(q){return q.lc[1]>q.lc[3];},function(q){return q.lc[3]>q.lc[1];}],
+    ['트리 몫',function(q){return q.ti[1]>q.ti[3];},function(q){return q.ti[3]>q.ti[1];}],
+    ['순열 손실',function(q){return q.pm[1]>q.pm[3];},function(q){return q.pm[3]>q.pm[1];}]],res={};
+  var rowsA=five.map(function(t){var a=cnt(t[1]),b=cnt(t[2]);res[t[0]]=a;return {c:[t[0],String(a),String(b),verdict(a)]};});
+  H('tb6b',tbl(['x2 와 x4 를 견주는 열','x2 가 앞선 벌','x4 가 앞선 벌','x2 가 앞선다는 말의 판정'],rowsA));
+  var other=[['둘 다 뺀 손실이 따로 뺀 두 손실의 합보다 큼',cnt(function(q){return q.both>q.li[1]+q.li[3];})],
+    ['x5 의 훈련 손실이 0 보다 큼',cnt(function(q){return q.li[4]>0;})],['x5 의 5겹 손실이 0 보다 작음',cnt(function(q){return q.lc[4]<0;})],
+    ['x6 의 훈련 손실이 0 보다 큼',cnt(function(q){return q.li[5]>0;})],['x6 의 5겹 손실이 0 보다 작음',cnt(function(q){return q.lc[5]<0;})],
+    ['x7 의 훈련 손실이 0 보다 큼',cnt(function(q){return q.li[6]>0;})],['x7 의 5겹 손실이 0 보다 작음',cnt(function(q){return q.lc[6]<0;})],
+    ['트리 몫에서 프로토콜이 0.05 보다 작음',cnt(function(q){return q.ti[7]<0.05;})],
+    ['순열 손실의 1위가 x2',cnt(function(q){return order(q.pm)[0]===1;})],['트리 몫의 1위가 x2',cnt(function(q){return order(q.ti)[0]===1;})],['트리 몫의 1위가 x4',cnt(function(q){return order(q.ti)[0]===3;})]];
+  H('tb6c',tbl(['세어 본 말','해당하는 벌 수 (100벌 중)','판정'],other.map(function(t){return {c:[t[0],String(t[1]),verdict(t[1])]};})));
+  var mR=mean(S.map(function(q){return q.R;})),mC=mean(S.map(function(q){return q.Rcv;}));
+  var a1=res['트리 몫'],a2=res['순열 손실'],a3=res['한 변수 몫 (상관 r²)'],a4=res['빼기 손실 (훈련)'],a5=res['빼기 손실 (5겹)'];
+  var nz=[other[2][1],other[4][1],other[6][1]];
+  H('cn6','<b>새 자료 100벌의 판정.</b> 1) <b>x2 가 x4 보다 앞서는 일</b>은 한 변수 몫에서 '+a3+'벌, 빼기 손실(훈련)에서 '+a4+'벌·(5겹)에서 '+a5+'벌, 순열 손실에서 '+a2+'벌, 트리 몫에서 '+a1+'벌입니다(열마다의 판정은 위 표). 트리 몫의 1위가 x4 인 벌이 '+other[10][1]+'벌이라 닮은 열 둘 사이의 순서는 자료마다 갈립니다. 2) <b>둘을 함께 빼면 더 나빠지는 일</b>은 '+other[0][1]+'벌에서 되풀이됩니다. 3) <b>잡음열 x5·x6·x7</b>은 훈련 손실이 '+other[1][1]+'·'+other[3][1]+'·'+other[5][1]+'벌에서 0 보다 크지만 5겹 손실이 0 보다 작은 벌은 '+nz[0]+'·'+nz[1]+'·'+nz[2]+'벌입니다. 훈련 손실이 양수라고 그 입력이 쓸모 있다고 읽으면 안 되고, 5겹 손실이 음수가 되는 일도 모든 벌에서 되풀이되지는 않습니다. 4) 이 자료의 훈련 R² '+f3(F.R)+', 5겹 R² '+f3(F.Rcv)+' 은 100벌 평균 '+f3(mR)+'·'+f3(mC)+' 보다 '+j2(F.R>mR&&F.Rcv>mC,'높은','낮은')+' 쪽입니다. 이 결론은 이 편의 자료 규칙(x4 와 프로토콜이 x2 에서 파생한 열) 안의 이야기입니다. 규칙이 다르면 순서도 다를 수 있습니다.');
+  H('ret6','<b>§6 의 매듭 — 믿기.</b> 처음 물음은 「다섯 잣대의 순위가 이 140건만의 이야기가 아니라고 어떻게 말하는가」였습니다. 새 자료 100벌에서 세어 본 대로 말합니다. x2 가 가장 중요하다는 말은 표의 다섯 열 모두에서 이 자료의 1위였고, x2 가 x4 보다 앞선다는 말은 트리 몫을 뺀 네 열에서 '+Math.min(a2,a3,a4,a5)+'~'+Math.max(a2,a3,a4,a5)+'벌에서 되풀이되었으며, 트리 몫에서는 '+a1+'벌입니다. 닮은 열 사이의 순서는 방법에 따라 갈리므로 한 방법의 순서만으로 둘 중 하나를 버리지 않고 나머지 열과 함께 봅니다. 참고로 위 「자료를 만든 규칙」에서 sec 를 실제로 움직이는 입력은 x1·x2 뿐입니다. 이 자료에서 빼기 손실과 순열 손실은 2위로 x1 을 올려 그 규칙과 맞았고, 한 변수 몫과 트리 몫은 2위로 x2 에서 파생한 x4 를 올렸습니다. 이 숫자들이 인과인지, 그리고 누수 열이 끼면 무엇이 일어나는지는 §7 입니다.');
+  $('cn6').parentNode.style.display='';$('ret6').style.display='';}
+
+/* ── §7 ── */
+var P7=0;
+function fill7(){var pr=PC.pr;
+  H('p7a','중요도 순위는 강력하지만 <b>인과가 아닙니다</b>. 인과는 입력을 바꿨을 때 sec 가 따라 바뀐다는 뜻이고, 중요도는 예측에 쓰이는 정도입니다. 프로토콜로 확인해 봅니다. 프로토콜 번호(A=0·B=1·C=2)와 x2 의 상관은 '+sg(PC.px2)+' 로 높고(§2), 프로토콜 하나만으로도 훈련 R² 가 '+f3(pr[1].R)+' 입니다. 프로토콜이 sec 를 늘리는 걸까요, 아니면 반복 수가 큰 작업이 C 쪽에 몰려서일까요. 숫자 하나로는 구분되지 않지만 단서는 있습니다. x2 가 이미 모델에 있을 때 프로토콜을 더하는 값을 봅니다.');
+  H('tb7a',tbl(['모델에 넣은 입력','훈련 R²','5겹 R²'],pr.map(function(p){return {c:[p.l,f3(p.R),f3(p.Rcv)]};})));
+  H('p7b','x2 만 넣은 모델에 프로토콜을 더하면 훈련 R² 는 '+f3(pr[0].R)+' 에서 '+f3(pr[2].R)+' 로, 5겹 R² 는 '+f3(pr[0].Rcv)+' 에서 '+f3(pr[2].Rcv)+' 로 달라집니다. 프로토콜만으로 내던 설명력이 x2 가 있으면 거의 더해지지 않는다는 뜻이고, 프로토콜의 효과가 x2 가 이미 가진 정보와 겹친다는 단서입니다. 그렇다고 프로토콜이 sec 의 원인이 아니라는 증명은 아닙니다(원인은 같은 작업을 프로토콜만 바꿔 돌려 보는 실험이나 기술적 이유로 가려야 합니다). 이번에는 더 극단적인 예를 봅니다. <b>누수 열</b>(leakage column)은 결과 sec 를 거의 그대로 베낀 열입니다(상관 '+sg(LK.cor)+'). 예측하는 순간에는 알 수 없는 값, 곧 결과가 기록된 뒤에야 생기는 값이 섞인 열이 이런 모양을 만듭니다. 이 열을 여덟 입력에 더해 봅니다.');
+  btns('f7',[[0,'누수 열 없음'],[1,'누수 열 넣기']],P7,'v');
+  var rows=[{cls:P7===0?'hi':'',c:['여덟 입력',f3(F.R),f3(F.Rcv),sg(F.b[2],2),'—','—']},{cls:P7===1?'hi':'',c:['여덟 입력 + 누수 열',f3(LK.R),f3(LK.Rcv),sg(LK.x2,2),sg(LK.coef,2),sg(LK.loss)]}];
+  H('tb7b',tbl(['모델','훈련 R²','5겹 R²','x2 의 표준화 계수 (초)','누수 열의 표준화 계수 (초)','누수 열의 빼기 손실 (훈련)'],rows));
+  H('ro7',P7===0?'<b>누수 열이 없는 모델.</b> 훈련 R² '+f3(F.R)+', 5겹 R² '+f3(F.Rcv)+', x2 의 계수 '+sg(F.b[2],2)+' 입니다.':'<b>누수 열을 넣은 모델.</b> 훈련 R² 는 '+f3(LK.R)+', 5겹 R² 는 '+f3(LK.Rcv)+' 로 둘 다 비현실적으로 높습니다. x2 의 계수는 '+sg(F.b[2],2)+' 에서 '+sg(LK.x2,2)+' 로 무너지고 누수 열의 계수가 '+sg(LK.coef,2)+' 입니다.');}
+function fill7c(){
+  H('cn7','<b>이름을 붙입니다.</b> 누수 열을 넣으면 훈련 R² 도 5겹 R² 도 '+f3(LK.R)+'·'+f3(LK.Rcv)+' 로 거의 1 이 되고, 누수 열 하나가 중요도를 독차지하며(빼기 손실 '+sg(LK.loss)+') x2 의 계수는 '+sg(F.b[2],2)+' 에서 '+sg(LK.x2,2)+' 로 사라집니다. 5겹 R² 까지 높게 나오는 까닭은 5겹으로 빼 둔 조에도 같은 누수 열이 들어 있기 때문입니다. 교차검증은 이 열을 잡아내지 못합니다. 이 모델을 그대로 운영하면 새 작업이 들어오는 순간에는 sec 를 모르므로(누수 열이 없으므로) 검증 때의 점수를 전혀 내지 못합니다.');
+  H('qa7a','1) <b>예측하는 순간에 그 값을 아는가</b>를 입력마다 묻습니다. 누수 열은 대개 결과와 함께 기록되는 값(결과의 요약·정산 값·사후 표시)입니다. 2) 한 입력이 압도적으로 중요하고 5겹 R² 까지 비현실적으로 높으면 먼저 의심합니다(이 자료에서 상관 '+f3(LK.cor)+', 5겹 R² '+f3(LK.Rcv)+'). 3) 의심되는 열을 빼고 다시 맞췄을 때 점수가 어디로 가는지를 봅니다. 위 표의 「누수 열 없음」 줄이 그 점수입니다. 통계만으로는 확정할 수 없고, 열이 만들어지는 과정을 아는 사람에게 확인해야 합니다.');
+  H('ret7','<b>§7 의 매듭, 그리고 이 편의 매듭.</b> 처음 물음은 「중요도가 높다는 것이 그 변수가 sec 를 움직인다는 뜻인가」였습니다. 아닙니다. 프로토콜은 단독으로 R² '+f3(PC.pr[1].R)+' 를 내지만 x2 가 있으면 거의 더하는 것이 없고, 누수 열은 R² 를 '+f3(LK.R)+' 까지 올리지만 예측에 쓸 수 없습니다. 이 편의 첫 물음 「어떤 변수가 얼마나 중요한지 어떻게 말하고 얼마나 믿을 수 있는가」에 답합니다. 중요하다는 말은 「그 입력이 없으면 예측이 얼마나 나빠지는가」입니다(§1). 이 자료의 표 다섯 열이 모두 x2 를 1위로 올렸고(§6), x2 가 가장 중요하다는 말은 믿어도 되는 쪽이었습니다. 반면 x4 와 프로토콜의 순위는 닮은 열 x2 에 딸려 방법마다 갈렸습니다. 순위는 「무엇을 더 들여다볼지」의 단서이고, 원인과 누수는 도메인 지식과 실험으로 가립니다. 변수를 이 순위로 걸러 모델을 줄이는 일은 30장 「특징 선택」에서 다룹니다.');}
+/* ── 파일 표·내려받기·답안 ── */
+function csvOf(){var s='id,x1,x2,x3,x4,x5,x6,x7,proto,sec\n',i;
+  for(i=0;i<N0;i++)s+=(i+1)+','+J.X[0][i]+','+J.X[1][i]+','+J.X[2][i]+','+J.X[3][i]+','+J.X[4][i]+','+J.X[5][i]+','+J.X[6][i]+','+'ABC'.charAt(J.proto[i])+','+J.sec[i]+'\n';return s;}
+function initData(){var th='<tr><th>id</th><th>x1</th><th>x2</th><th>x3</th><th>x4</th><th>x5</th><th>x6</th><th>x7</th><th>proto</th><th>sec</th></tr>',rows=[],i;
+  for(i=0;i<N0;i++)rows.push('<tr><td>'+(i+1)+'</td><td>'+J.X[0][i]+'</td><td>'+J.X[1][i]+'</td><td>'+J.X[2][i]+'</td><td>'+J.X[3][i]+'</td><td>'+J.X[4][i]+'</td><td>'+J.X[5][i]+'</td><td>'+J.X[6][i]+'</td><td>'+'ABC'.charAt(J.proto[i])+'</td><td>'+J.sec[i]+'</td></tr>');
+  H('dataTb',th+rows.join(''));
+  $('togTb').addEventListener('click',function(){var b=$('dtabBox'),on=b.style.display==='none';b.style.display=on?'':'none';$('togTb').textContent=on?'파일 접기':'파일 펼치기';});
+  $('dlCsv').addEventListener('click',function(){dl('jobs29.csv',[csvOf()]);});
+  T('pyCode',PY_CODE);T('pyOut',PY_OUT);T('pyEnv',PY_ENV);}
+function setQV(){qv('nrows',String(N0+1));}
+function drawAll(){draw1();draw2();draw3();draw4();draw5();}
+function init(){
+  onBtn('f1',function(b){P1=+b.getAttribute('data-v');fill1();draw1();});
+  onBtn('f2',function(b){P2=b.getAttribute('data-v');fill2();});
+  onBtn('f3',function(b){P3=b.getAttribute('data-v');fill3();draw3();});
+  onBtn('f4a',function(b){P4a=+b.getAttribute('data-v');fill4();draw4();});
+  onBtn('f4b',function(b){P4b=+b.getAttribute('data-v');fill4();draw4();});
+  $('sK5').addEventListener('input',function(e){K5=+e.target.value;fill5();draw5();});
+  $('rK5').addEventListener('click',function(){K5=30;$('sK5').value=30;fill5();draw5();});
+  onBtn('f7',function(b){P7=+b.getAttribute('data-v');fill7();});
+  $('run6').addEventListener('click',run6);
+  fill1();fill1c();fill2();fill2c();fill3();fill3c();fill4();fill4c();fill5();fill5c();fill6();fill7();fill7c();
+  $('cn6').parentNode.style.display='none';$('ret6').style.display='none';}
+window.addEventListener('resize',function(){drawAll();});
+try{boot();setQV();init();initData();drawAll();}catch(e){var m=document.createElement('pre');m.textContent='오류: '+e.message+'\n'+e.stack;document.body.insertBefore(m,document.body.firstChild);throw e;}
+</script>
+<script src="../tutor.js"></script>
+</body></html>
