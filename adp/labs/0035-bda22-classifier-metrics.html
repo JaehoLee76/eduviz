@@ -1,0 +1,849 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 22장 · 분류 모델 성능 측정 (카파·ROC·정밀도-재현율·리프트·보정·비용)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+
+td code,th code{overflow-wrap:anywhere}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#tb7 td:first-child{white-space:nowrap}
+.two>*{min-width:0}
+.fb[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dtab tr.tst td{color:var(--warn);font-weight:700}
+.rep b{color:var(--accent)}
+.mapt td{font-size:.8rem}
+.mapt td.l2{white-space:normal;min-width:11rem}
+.gt td.ok{color:var(--good);font-weight:700}
+
+.eq math[display="block"]{margin:1.1rem 0}
+
+.gt.click td.cell{cursor:pointer}
+.gt td.bst{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.cand{box-shadow:inset 0 0 0 2px var(--accent2)}
+.gt td.bst.cand{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.pick,.gt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+td.l2{text-align:left}
+.rowlab+.cmdrow{margin-top:.2rem}
+.ivrow{font-size:.84rem;margin:.2rem 0}
+.sub2{font-size:.84rem;color:var(--soft)}
+
+.treebox{max-height:240px;overflow:auto;font-size:.76rem}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.mapt td.l2{min-width:0;font-size:.78rem}
+.mapt th{font-size:.78rem}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+<body>
+
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 고급 파트 · 분류 모델 성능 측정</span></nav>
+
+<p class="eyebrow">빅데이터 분석 22장 · 문서형 실험실</p>
+<h1>분류기를 점수 하나로 말할 수 없는 까닭 — 정확도에서 곡선, 확률, 비용까지<small>9장(분류 준비)에서는 §7 의 혼동행렬·정밀도·재현율을, 10장(분류 알고리즘)에서는 §1 의 로지스틱 회귀와 §2 의 문턱·5겹으로 모은 확률을, 12장(예측 모델링의 세계)에서는 §6 의 문턱과 비용을, 15장(과적합과 교차검증)에서는 5겹을, 20장(회귀 모델 총정리)에서는 §6 의 새 자료 100벌을 보았습니다. 앞 장들은 분류기를 만들고 문턱 하나에서 맞고 틀린 수를 셌습니다. 이 편은 그 분류기를 <b>어떻게 채점하는가</b>를 다섯 걸음으로 넓힙니다. 문턱 하나의 한 점을 우연과 견주고(§1), 문턱을 모두 훑어 곡선으로 채점하고(§2·§3), 확률 숫자 자체가 정직한지 재고(§4), 마지막에는 비용으로 결정합니다(§5).</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 항상 정상이라 답하는 규칙의 정확도와 카파, 문턱에 따른 혼동행렬과 카파, ROC 곡선과 AUC, 정밀도-재현율 곡선과 리프트, 보정 곡선과 Brier 점수, 미탐 비용에 따른 모델 비교입니다.">
+  <b>[문제]</b> 한 공장이 설비 <b>300대</b>의 상태를 재고, 그 뒤 한 달 안에 고장이 났는지 기록했습니다. 300대는 이 공장이 앞으로 돌릴 설비 전체에서 뽑은 <b>표본</b>으로 읽습니다. 열은 넷입니다. <code>id</code> 는 1~300 번호, <code>vib</code> 는 <b>진동 이상치</b>(평소 진동과 얼마나 다른지를 나타낸 값, 클수록 이상하며 소수 첫째 자리), <code>hours</code> 는 <b>누적 가동 시간</b>(단위 천 시간, 소수 첫째 자리), <code>fail</code> 은 <b>한 달 안 고장</b>(고장 1, 아니면 0)입니다.
+  <b>모델 둘</b>은 모두 10장 §1 의 로지스틱 회귀(규제 없음)입니다. <b>모델 A</b> 는 <code>vib</code>·<code>hours</code> 두 열을, <b>모델 C</b> 는 <code>hours</code> 한 열만 씁니다. 점수는 모두 <b>5겹으로 모은 확률</b>입니다. 번호 j(id 에서 1 을 뺀 값, 0부터)를 5로 나눈 나머지가 같은 설비를 한 조로 묶어(조마다 60대) 한 조를 빼고 나머지 240대로 맞춘 모델이 빼 둔 60대의 고장 확률을 내고, 이것을 다섯 번 되풀이해 300대 모두의 확률을 얻습니다(10장 §2·15장 §3). 그러니 300대 모두 "그 설비가 빠진 모델이 처음 본 설비"로 채점됩니다. 판정 규칙은 10장 §2 와 같습니다. <b>확률 ≥ 문턱 t 이면 고장으로 판정</b>합니다.
+  <b>이 자료로 무엇을 묻는가</b> — <b>"점검 인력이 한정된 공장에서, 이 분류기를 어떤 숫자로 채점하고 어느 모델을 쓸 것인가."</b> 다섯 가지를 풉니다.
+  <ol>
+    <li>항상 정상이라고만 답하는 규칙과 모델 A 의 정확도·카파를 쓰고, 정확도 한 줄로 부족한 까닭을 쓰세요(§1).</li>
+    <li>문턱을 모두 훑은 ROC 곡선과 AUC 를 쓰고, AUC 가 무엇을 센 값인지 쓰세요(§2).</li>
+    <li>정밀도-재현율 곡선과 평균 정밀도, 위 K% 를 점검했을 때의 리프트를 쓰세요. 정상 설비가 훨씬 많아지면 ROC 와 정밀도 가운데 어느 쪽이 움직이는지 쓰세요(§3).</li>
+    <li>예측 확률이 정직한지 보정 곡선과 Brier 점수(§4 에서 정의합니다)로 쓰고, 순위가 같아도 확률이 틀어질 수 있음을 쓰세요(§4).</li>
+    <li>미탐(놓친 고장) 1건의 비용이 오탐(멀쩡한 설비 점검) 1건의 c 배일 때, 모델 A 와 C 를 비용으로 견줘 쓰세요(§5).</li>
+  </ol>
+  <details><summary>자료를 만든 규칙 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
+    <ul style="margin:.2rem 0;padding-left:1.1rem">
+      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 21장과 같은 규칙입니다.
+        <ul style="margin:.2rem 0;padding-left:1.1rem">
+          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다(32비트 정수 연산).</li>
+          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code>.</li>
+        </ul></li>
+      <li>종 모양 난수: 시드 s 의 난수 <code>a[0]</code>~<code>a[2n−1]</code> 에서 i 번째 값(i = 0, …, n−1)은 <code>z = √(−2·ln(1 − a[i]))·cos(2π·a[n+i])</code> 입니다(Box-Muller).</li>
+      <li><b>열</b>: 기준 시드 g 에서 진동의 종 모양 난수 <code>z0</code>(시드 g), 가동 시간의 종 모양 난수 <code>z1</code>(시드 g + 1009), 고장 뽑기용 난수 <code>u</code>(시드 g + 2018, n개)를 냅니다. i 번째 설비(i = 0, …, n−1)는 <code>vib = 5.0 + 1.6·z0[i]</code>, <code>hours = 7.0 + 2.2·z1[i]</code> 를 각각 소수 첫째 자리로 반올림(<code>f"{x:.1f}"</code>)한 값입니다.</li>
+      <li><b>고장</b>: 반올림한 값으로 <code>q = 1 ÷ (1 + exp(−(−1.9 + 0.75·(vib − 5) + 0.28·(hours − 7))))</code> 를 구하고, <code>u[i] &lt; q</code> 이면 <code>fail = 1</code>, 아니면 0 입니다. 이 q 는 현장에서는 알 수 없는 "참 고장 확률"이고 모델이 맞히려는 대상입니다.</li>
+      <li><b>이 자료</b>: n = 300, 기준 시드 g = 22000. <b>새 설비 3,000대</b>(§5 에서 문턱을 고른 뒤 채점하는 자료): n = 3000, g = 31000. <b>새 자료 100벌</b>: 벌 번호 q = 1~100 번째 자료는 n = 300, g = 24000 + 10007·q.</li>
+    </ul>
+  </details>
+  <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (plant22.csv)</button></div>
+  <div class="dtab" id="dtabBox" style="display:none">
+    <div class="rowlab">plant22.csv (<span class="qv-nrows"></span>줄)</div>
+    <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>위 <b>내려받기</b> 단추로 <code>plant22.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
+    <li>코드는 파일 하나 <code>classify22.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python classify22.py</code> 를 입력하면 몇 초 안에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
+  <ol>
+    <li>우연 일치 (chance agreement)·카파 (Cohen's kappa) — §1</li>
+    <li>거짓 양성 비율 (false positive rate)·특이도 (specificity)·ROC 곡선 (ROC curve)·AUC (area under the curve) — §2</li>
+    <li>유병률 (prevalence)·정밀도-재현율 곡선 (precision-recall curve)·평균 정밀도 (average precision)·리프트 (lift) — §3</li>
+    <li>보정 (calibration)·보정 곡선·Brier 점수 (Brier score)·로짓 배율 k — §4</li>
+    <li>미탐 비용비 c (cost ratio) — §5</li>
+  </ol>
+  <div class="note"><b>문자 약속</b>: <b>p</b> 는 이 편 내내 "고장일 확률"입니다(p값은 이 편에 나오지 않습니다). <b>t</b> 는 문턱, <b>s</b> 는 로지스틱 회귀의 직선 값(로짓, 10장 §2), <b>k</b> 는 §4 의 로짓 배율, <b>c</b> 는 §5 의 미탐 비용비, <b>q</b> 는 새 자료 100벌의 벌 번호입니다(20장 §6 과 같은 용도). 앞 장들의 TP·FP·FN·TN(10장 §2)과 정밀도·재현율·정확도(9장 §7)는 다시 풀지 않고 씁니다. 1~21장에서 정의한 낱말(표본·5겹·문턱·혼동행렬·로지스틱 회귀·로짓)은 쓰는 자리에서 한 구절로만 되짚습니다. 이 편의 숫자는 모두 이 300대의 값이고, 새 자료 100벌의 값에는 따로 표시합니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>한 점 → 곡선 → 확률 → 결정</b> 네 걸음입니다. 한 점은 문턱 하나를 정해 맞고 틀린 수로 채점하는 일(§1), 곡선은 문턱을 끝에서 끝까지 움직여 모든 점을 한 장에 그려 채점하는 일(§2·§3), 확률은 모델이 낸 숫자 자체가 그 뜻 그대로인지 채점하는 일(§4), 결정은 틀림의 값(비용)을 넣어 모델과 문턱을 고르는 일(§5)입니다. 어느 걸음에서나 점수는 5겹으로 모은 확률(처음 보는 설비의 값)로 재고, 새 설비 3,000대와 새 자료 100벌은 확인에만 씁니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th><th>앞 장에서 온 도구</th></tr>
+    <tr><td>§1 정확도를 넘어 — 카파</td><td class="l">항상 정상이라 답하는 규칙과 견줘, 우연으로 맞힐 몫을 덜어 낸 점수 만들기</td><td><b>한 점</b></td><td class="l">9장 §7 혼동행렬·정확도, 10장 §2 문턱</td></tr>
+    <tr><td>§2 문턱을 움직이면 — ROC 곡선</td><td class="l">모든 문턱의 (거짓 양성 비율, 재현율)을 이어 곡선 아래 넓이 AUC 읽기</td><td><b>곡선</b></td><td class="l">9장 §7 재현율, 10장 §2 문턱</td></tr>
+    <tr><td>§3 정밀도-재현율 곡선과 리프트</td><td class="l">정상이 많을수록 움직이는 지표와 안 움직이는 지표, 위 K% 점검의 이득</td><td><b>곡선</b></td><td class="l">9장 §7 정밀도, 12장 §6 문턱</td></tr>
+    <tr><td>§4 확률이 정직한가 — 보정</td><td class="l">순위가 같은데 확률은 틀어질 수 있음, 보정 곡선과 Brier 점수</td><td><b>확률</b></td><td class="l">10장 §1 로지스틱 회귀·§2 로짓, 15장 §3 5겹</td></tr>
+    <tr><td>§5 어떤 지표로 고를 것인가</td><td class="l">미탐 비용비에 따라 모델 A·C 비교, 지표 고르기 지도</td><td><b>결정</b>(착지)</td><td class="l">12장 §6 비용, 20장 §6 새 자료 100벌</td></tr>
+    <tr><td>§6 답안과 요점</td><td class="l">Python 코드와 출력, 외울 것</td><td>전 걸음</td><td class="l">20장·21장 답안</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§5 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 정확도가 높으면 좋은 분류기인가, 아무것도 안 배운 규칙은 몇 점을 받나</h2>
+<p class="where">뼈대 걸음 <b>한 점</b> — 문턱 하나를 정하고, 그 한 점에서 맞고 틀린 수로 채점하는 일입니다.</p>
+<p style="font-size:.94rem">앞 장들에서는 분류기가 낸 고장 확률에 문턱 t 를 대어(확률 ≥ t 이면 고장 판정) 혼동행렬 네 칸을 셌습니다(9장 §7·10장 §2). 네 칸은 <b>TP</b>(고장이라 판정했고 실제 고장)·<b>FP</b>(고장이라 판정했지만 멀쩡함)·<b>FN</b>(정상이라 판정했지만 실제 고장)·<b>TN</b>(정상이라 판정했고 멀쩡함)이고, <b>정확도</b>는 (TP + TN) ÷ n 입니다. 그런데 이 자료는 300대 가운데 고장이 <span class="qv-npos"></span>대(<span class="qv-prev"></span>)뿐입니다. 아무것도 배우지 않고 <b>항상 정상</b>이라고만 답하는 규칙은 몇 점일까요? 반대로 <b>항상 고장</b>이라고만 답하면요? 그리고 모델 A 는 문턱 0.5 에서 몇 점일까요? 아래에서 문턱을 움직이며 직접 확인합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 문턱 0.50 에서 모델 A 의 정확도와 「항상 정상」의 정확도가 얼마나 다른지 2) 문턱을 올리고 내릴 때 정확도 곡선과 카파 곡선이 어디서 가장 높은지 3) 「항상 정상」과 「항상 고장」의 카파가 얼마인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">문턱 t 를 움직이며 네 칸과 두 점수 읽기 — 모델 A (진동 + 가동 시간)</div>
+  <div class="ctrl"><label for="sT1">문턱 t (확률이 이 값 이상이면 고장 판정)</label><input type="range" id="sT1" min="5" max="95" step="5" value="50"><output id="oT1"></output></div>
+  <div class="fbrow"><button class="fb" id="btnT1a" type="button">정확도가 가장 높은 문턱으로</button><button class="fb" id="btnT1k" type="button">카파가 가장 큰 문턱으로</button><button class="fb" id="btnT1h" type="button">0.50 으로</button></div>
+  <div class="two">
+    <div><div class="rowlab">혼동행렬 (판정 대 실제) — 합계는 §1 의 우연 일치를 셀 때 씁니다</div><div class="tbwrap"><table class="gt" id="tb1a"></table></div></div>
+    <div><div class="rowlab">같은 300대를 세 규칙으로 채점</div><div class="tbwrap"><table class="gt" id="tb1b"></table></div></div>
+  </div>
+  <div class="readout" id="ro1"></div>
+  <canvas id="cv1"></canvas>
+  <div id="lg1"></div>
+</div>
+<p style="font-size:.94rem">「항상 정상」은 정확도 <span class="qv-dumAcc"></span> 를 받고, 문턱 0.50 의 모델 A 는 <span class="qv-acc05"></span> 를 받습니다. 모델이 배운 것의 값이 겨우 <span class="qv-accGap"></span> 포인트로 보입니다. 정확도는 "맞힌 비율"이어서 많은 쪽(정상)에 끌려가기 때문입니다. 필요한 것은 <b>"아무것도 모르고 찍어도 이 정도는 맞는다"는 몫을 먼저 덜어 낸 점수</b>입니다. 그 몫을 <b>우연 일치 비율</b> (chance agreement) <i>P</i><sub>e</sub> 라 부릅니다. 모델이 고장이라 판정한 설비가 실제 고장 여부와 상관없이 무작위로 흩어져 있다고 할 때 맞을 비율입니다. 고장이라 판정한 비율이 a, 실제 고장 비율이 b 라면 둘이 우연히 함께 고장일 비율은 a·b, 함께 정상일 비율은 (1−a)(1−b) 이므로 합이 <i>P</i><sub>e</sub> 입니다. 실제로 맞힌 비율은 정확도 <i>P</i><sub>o</sub> 이고, <i>P</i><sub>o</sub> 가 우연 일치를 넘은 만큼을 우연으로도 더 오를 수 있었던 최대치 1 − <i>P</i><sub>e</sub> 로 나눈 값이 <b>카파</b> κ (Cohen's kappa)입니다.</p>
+<div class="eq">
+  <span class="eqlab">카파 — 우연 일치를 덜어 낸 정확도</span>
+  <math display="block"><mrow><mi>κ</mi><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mi>o</mi></msub><mo>−</mo><msub><mi>P</mi><mi>e</mi></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>P</mi><mi>e</mi></msub></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>P</mi><mi>o</mi></msub><mo>=</mo><mfrac><mrow><mi>TP</mi><mo>+</mo><mi>TN</mi></mrow><mi>n</mi></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>P</mi><mi>e</mi></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>TP</mi><mo>+</mo><mi>FP</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>TP</mi><mo>+</mo><mi>FN</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mi>FN</mi><mo>+</mo><mi>TN</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>FP</mi><mo>+</mo><mi>TN</mi><mo stretchy="false">)</mo></mrow><msup><mi>n</mi><mn>2</mn></msup></mfrac></mrow></math>
+  <span class="note">분자의 (TP+FP)는 고장이라 판정한 수, (TP+FN)은 실제 고장 수, (FN+TN)은 정상이라 판정한 수, (FP+TN)은 실제 정상 수입니다. 위 표의 합계 칸이 바로 이 네 수입니다. 완전히 맞히면 κ = 1, 우연과 같으면 κ = 0 이고, 우연보다 못하면 음수입니다.</span>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<p style="font-size:.94rem"><b>한 가지를 먼저 짚어 둡니다.</b> 「항상 정상」의 κ 가 0 인 것은 이 자료에서 우연히 나온 값이 아니라 정의에서 곧바로 따라 나오는 값입니다. 판정이 전부 정상이면 (TP+FP) = 0 이고, <i>P</i><sub>e</sub> 의 분자에는 (FN+TN)(FP+TN) = n·(실제 정상 수)만 남아 <i>P</i><sub>e</sub> = 실제 정상 비율이 됩니다. 한편 <i>P</i><sub>o</sub> 도 전부 정상이라 맞힌 수 = 실제 정상 수 ÷ n 이므로 <i>P</i><sub>o</sub> = <i>P</i><sub>e</sub> 이고 분자가 0 입니다. 「항상 고장」도 같은 이유로 0 입니다. 한 가지 답만 하는 규칙은 어떤 자료에서도 κ = 0 입니다.</p>
+<div class="qna" data-label="카파가 몇이면 좋은 값인가요?" data-q="카파가 얼마 이상이면 쓸 만한 분류기인가요?">
+  <p>관례로는 κ 가 0.2 미만이면 「거의 없음」, 0.2~0.4 「약함」, 0.4~0.6 「보통」, 0.6~0.8 「상당함」, 0.8 이상 「거의 완벽」이라고 읽습니다. 다만 이 경계는 자료에서 나온 것이 아니라 읽기 편하게 정한 관례이고, 같은 모델도 문턱을 바꾸면 κ 가 달라집니다(위 곡선). 또 κ 는 고장 비율이 달라지면 같은 모델·같은 문턱에서도 값이 움직입니다(§3 표에서 직접 확인합니다). 그래서 κ 를 어느 값 이상이면 합격이라고 외우지 말고, 항상 정상(κ = 0)과 비교한 상대적인 값으로 읽으세요.</p>
+</div>
+<div class="qna" data-label="κ 가 음수일 수도 있나요?" data-q="카파가 음수가 되는 경우는 언제인가요?">
+  <p>판정이 실제와 우연보다 못하게 맞을 때, 곧 <i>P</i><sub>o</sub> 가 <i>P</i><sub>e</sub> 보다 작을 때입니다. 위 슬라이더 범위에서는 나오지 않지만, 고장이라 판정한 것만 골라 놓고 실제로는 대부분 멀쩡한 규칙(판정을 일부러 거꾸로 낸 경우)이면 음수가 됩니다. 이때 판정을 뒤집어 쓰면 κ 부호가 바뀝니다.</p>
+</div>
+<p style="font-size:.94rem">처음 물음으로 돌아가면, 문턱 0.50 의 정확도 <span class="qv-acc05"></span> 는 「항상 정상」의 정확도와 거의 같아 이 모델이 배운 것을 거의 말해 주지 못했습니다. κ 가 그 차이를 드러냅니다. 그러나 κ 는 <b>문턱 하나를 정한 점</b>의 점수입니다. 위 곡선이 보여 주듯 문턱에 따라 κ 가 크게 달라지고, 어느 문턱을 쓸지는 κ 가 정해 주지 않습니다. 문턱을 모두 훑어 한 장에 그리는 일이 다음 걸음입니다(§2).</p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 카파는 문턱 하나의 점수인데, 문턱을 모두 훑으면 한 장에 어떻게 그리나</h2>
+<p class="where">뼈대 걸음 <b>곡선</b> — 문턱을 끝에서 끝까지 움직여 모든 점을 한 장에 그립니다. §1 의 한 점이 이 곡선 위의 한 점입니다.</p>
+<p style="font-size:.94rem">모델이 내놓는 것은 확률이고, 판정은 문턱 t 를 대어 내립니다. 문턱을 높이면 고장이라 판정하는 설비가 줄고, 낮추면 늘어납니다. 그래서 점수 하나로 모델을 말하려면 문턱을 하나 골라야 하는데, 문턱을 고르는 일은 모델의 실력이 아니라 틀림의 값(비용)이 정합니다(12장 §6). 모델의 실력만 따로 보려면 문턱을 <b>고르지 않고 전부 쓰면</b> 됩니다. 두 수를 문턱마다 셉니다. 하나는 <b>재현율</b>(실제 고장 중 고장이라 판정한 비율 TP ÷ (TP+FN), 9장 §7)이고, 다른 하나는 <b>거짓 양성 비율</b> (false positive rate) FP ÷ (FP+TN) 입니다. 실제 멀쩡한 설비 중 잘못 고장이라 판정한 비율이고, 정상을 정상이라 맞힌 비율인 <b>특이도</b> (specificity) TN ÷ (TN+FP) 를 써서 1 − 특이도와 같습니다. 문턱을 1 에서 0 으로 내리며 (거짓 양성 비율, 재현율) 점을 찍어 이은 곡선이 <b>ROC 곡선</b> (ROC curve)입니다. 문턱 1 이면 아무도 고장이라 판정하지 않아 (0, 0), 문턱 0 이면 모두 고장이라 판정해 (1, 1) 입니다. 곡선 아래 넓이가 <b>AUC</b> (area under the curve)이고, 점 사이를 사다리꼴로 이어 넓이를 더합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 문턱을 올릴 때 점이 곡선 위에서 어느 방향으로 움직이는지 2) 대각선(찍기)과 모델 A·C 곡선이 어디서 벌어지는지 3) 대각선 위 거리가 가장 먼 점(재현율 − 거짓 양성 비율이 가장 큰 점)이 어느 문턱인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">ROC 곡선 위를 문턱이 지나간다</div>
+  <div class="ctrl"><label for="sT2">문턱 t</label><input type="range" id="sT2" min="5" max="95" step="5" value="30"><output id="oT2"></output></div>
+  <div class="rowlab">점을 읽을 모델 (다른 모델은 점선으로 나란히 보입니다)</div><div class="fbrow" id="mb2"></div>
+  <canvas id="cv2a"></canvas>
+  <div id="lg2"></div>
+  <div class="readout" id="ro2"></div>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+</div>
+<p style="font-size:.94rem">AUC 는 넓이이지만 무엇을 센 값일까요? 고장난 설비 하나와 멀쩡한 설비 하나를 <b>한 쌍</b> 뽑아 모델이 준 확률을 견줬을 때 <b>고장 쪽의 확률이 더 높은 비율</b>(같으면 반)과 같습니다. 문턱도 비용도 들어가지 않고 순위만 본 값이라는 뜻입니다. 아래에서 쌍을 뽑아 세어 보면 곡선 아래 넓이로 구한 AUC 와 같은 수에 모입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 쌍을 몇 개 뽑았을 때 고장이 위인 비율이 AUC 부근에 모이는지 2) 쌍을 하나씩 볼 때 점수가 같은 쌍이 있는지 3) 모든 쌍을 세면 AUC 와 어떻게 같은지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">고장 설비 하나와 멀쩡한 설비 하나 — 모델 A 의 확률은 고장 쪽이 높은가</div>
+  <div class="fbrow"><button class="fb" id="pr1" type="button">한 쌍 뽑기</button><button class="fb" id="pr100" type="button">100쌍 더 뽑기</button><button class="fb" id="prAll" type="button">모든 쌍 세기</button><button class="fb" id="prReset" type="button">처음으로</button></div>
+  <div class="readout" id="ro2b"></div>
+  <div class="tbwrap"><table class="gt" id="tb2b"></table></div>
+</div>
+<div class="concl"><p id="cn2"></p></div>
+<div class="qna" data-label="최적 문턱은 ROC 가 정해 주나요?" data-q="ROC 곡선에서 가장 좋은 문턱은 어디인가요?">
+  <p>ROC 곡선은 문턱을 고르는 기준을 주지 않습니다. 흔히 쓰는 한 가지는 위 표의 「재현율 − 거짓 양성 비율」 이 가장 큰 점(대각선에서 가장 먼 점, Youden 의 J)인데, 이는 놓친 고장과 헛점검의 값이 같다는 가정을 깔고 있습니다. 두 값이 다르면 최선의 문턱이 달라지고(§5), 12장 §6 에서 본 것과 같은 이야기입니다.</p>
+</div>
+<div class="qna" data-label="AUC 가 0.5 보다 작으면요?" data-q="AUC 가 0.5 미만이면 무슨 뜻인가요?">
+  <p>모델의 순위가 거꾸로라는 뜻입니다. 고장 설비에 더 낮은 확률을 주는 쪽이 더 많은 것입니다. 확률을 뒤집어(1 − p) 쓰면 AUC 가 1 − AUC 가 됩니다. 로지스틱 회귀를 정상적으로 맞추면 훈련 자료에서는 거의 나오지 않고, 5겹으로 모은 점수나 새 자료에서 잡음이 많을 때 0.5 근처가 됩니다.</p>
+</div>
+<p style="font-size:.94rem">처음 물음으로 돌아가면, 문턱을 모두 훑으면 한 장의 곡선과 한 숫자(AUC)로 모델의 <b>순위 능력</b>을 말할 수 있었습니다. 그러나 이 곡선은 정상이 압도적으로 많은 자료에서 한 가지를 가립니다. 거짓 양성 비율의 분모가 정상 설비 수라서, 헛점검이 실제로 몇 건이든 비율은 작게 보입니다. 다음 절에서 그 영향을 숫자로 봅니다(§3).</p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 정상 설비가 훨씬 많아지면 ROC 곡선은 변하나, 점검 인력이 위 K% 뿐이면 무엇을 봐야 하나</h2>
+<p class="where">뼈대 걸음 <b>곡선</b> — §2 와 다른 축으로 문턱을 훑는 곡선(정밀도-재현율)과, 순위 위쪽만 잘라 보는 곡선(리프트)입니다.</p>
+<p style="font-size:.94rem">§2 의 거짓 양성 비율은 분모가 <b>정상 설비 수</b>입니다. 정상 설비가 많아지면 같은 헛점검 수도 작은 비율로 보입니다. 반대로 점검 인력이 정해진 현장은 "점검하라고 한 것 중 진짜 고장이 몇이냐"가 중요합니다. 그 비율이 <b>정밀도</b>(TP ÷ (TP+FP), 9장 §7)이고, 분모가 점검하라고 한 수라서 정상이 늘면 곧바로 내려갑니다. 문턱을 끝에서 끝까지 움직이며 (재현율, 정밀도) 점을 이은 것이 <b>정밀도-재현율 곡선</b> (precision-recall curve, PR 곡선)입니다. 이 곡선 아래 넓이를 서로 다른 점수마다 (재현율이 늘어난 만큼 × 그 점의 정밀도)를 더해 구한 값이 <b>평균 정밀도</b> (average precision, AP)이고, 순위에 아무 정보도 없는 무작위 점수라면 그 값은 고장 비율 근처(조금 높게)에 놓입니다. 고장 설비의 비율을 <b>유병률</b> (prevalence)이라 부르며 이 자료에서는 <span class="qv-prev"></span> 입니다.</p>
+<p style="font-size:.94rem">확인하는 방법은 하나입니다. 모델의 점수(고장과 정상 각각의 분포)는 그대로 두고 <b>정상 설비를 같은 점수로 m 배 복사</b>해 정상만 많은 공장을 흉내 냅니다. 이것은 "정상 설비의 점수 분포는 같고 수만 m 배"라는 가정의 계산이며, 실제 공장에서 정상이 늘어나면 점수 분포가 같다는 보장은 없습니다. 아래 슬라이더로 m 을 바꿔 보세요. 문턱도 함께 움직입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) m 을 올릴 때 AUC 와 거짓 양성 비율이 변하는지 2) 같은 문턱에서 정밀도와 평균 정밀도가 어떻게 되는지 3) 정확도와 카파는 어떻게 되는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">정상 설비를 m 배로 늘리면 — 모델 A 의 PR 곡선과 표</div>
+  <div class="ctrl"><label for="sM3">정상 설비 배수 m (고장 설비는 그대로)</label><input type="range" id="sM3" min="0" max="4" step="1" value="0"><output id="oM3"></output></div>
+  <div class="ctrl"><label for="sT3">문턱 t</label><input type="range" id="sT3" min="5" max="95" step="5" value="30"><output id="oT3"></output></div>
+  <canvas id="cv3a"></canvas>
+  <div id="lg3a"></div>
+  <div class="readout" id="ro3a"></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<p style="font-size:.94rem">ROC 가 정상 수에 변하지 않는 것은 계산에서 곧바로 나옵니다. 정상 설비를 같은 점수로 m 배로 복사하면 문턱마다 FP 와 TN 이 모두 m 배가 되어 거짓 양성 비율 FP ÷ (FP+TN) 은 그대로이고, 재현율은 고장 설비만 쓰므로 그대로입니다. 반면 정밀도의 분모 TP+FP 는 FP 가 m 배 늘어 커집니다. 그래서 <b>순위만 보는 AUC 는 유병률을 모르고, 정밀도와 평균 정밀도는 유병률에 묶여 있습니다.</b> 다른 공장의 PR 곡선을 곧바로 견줄 수 없는 까닭도 이것입니다(기준선이 유병률이라 곡선의 바닥 높이가 다름).</p>
+<p style="font-size:.94rem">이제 점검 인력의 이야기입니다. 점검할 수 있는 설비가 위 K% 뿐이라면 모델이 준 확률이 높은 순으로 줄을 세워 위 K% 를 점검합니다. 그 위 K% 안의 고장 비율을 전체 고장 비율(유병률)로 나눈 값이 <b>리프트</b> (lift)입니다. 같은 수를 무작위로 점검할 때보다 몇 배의 고장을 잡는가입니다. 위 K% 를 점검하면 그 안의 정밀도가 곧 위 K% 의 고장 비율이므로 <b>리프트 = 그 점의 정밀도 ÷ 유병률</b> 이고, 잡은 고장이 전체 고장에서 차지하는 몫이 재현율입니다. 위 PR 곡선 위의 한 점과 같은 것을 다른 눈금으로 읽는 셈입니다. 점수가 같으면 번호가 작은 설비가 먼저 줄에 섭니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) K 를 100% 로 올리면 리프트가 몇이 되는지 2) K 가 작을수록 리프트가 어떻게 달라지는지 3) K 에서의 재현율·정밀도가 위 PR 곡선(m = 1)의 한 점인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">위 K% 점검 — 모델 A 의 확률 순위</div>
+  <div class="ctrl"><label for="sK3">점검 비율 K (%)</label><input type="range" id="sK3" min="5" max="100" step="5" value="20"><output id="oK3"></output></div>
+  <div class="two">
+    <div><canvas id="cv3b"></canvas></div>
+    <div><canvas id="cv3c"></canvas></div>
+  </div>
+  <div id="lg3b"></div>
+  <div class="readout" id="ro3b"></div>
+  <div class="tbwrap"><table class="gt" id="tb3b"></table></div>
+</div>
+<div class="concl"><p id="cn3b"></p></div>
+<div class="qna" data-label="PR 곡선과 ROC 중 무엇을 쓰나요?" data-q="PR 곡선과 ROC 곡선 중 어느 것을 써야 하나요?">
+  <p>묻는 것에 따라 다릅니다. 모델이 고장과 정상을 얼마나 잘 줄 세우는지(유병률과 무관)를 보려면 ROC·AUC 입니다. 점검 인력이 정해져 있어 점검한 것 중 진짜 비율이 중요하면 PR·평균 정밀도·리프트입니다. 정상이 압도적인 자료에서 ROC 가 낙관적으로 보이는 것은 모델이 좋아서가 아니라 분모가 커서입니다. 단 PR 곡선 값은 유병률에 묶여 있어서 유병률이 다른 두 자료의 평균 정밀도를 견주면 모델이 아니라 자료를 견주게 됩니다.</p>
+</div>
+<p style="font-size:.94rem">처음 물음으로 돌아가면, 정상 설비가 많아져도 ROC·AUC 는 그대로이고 정밀도·평균 정밀도·카파는 내려갔으며, 점검 인력이 한정되면 리프트로 위 K% 점검의 이득을 셀 수 있었습니다. 지금까지는 점수의 <b>순위</b>만 봤습니다. 그런데 확률 숫자 자체를 쓰는 계산(기대 손실·보험료)에는 순위로는 알 수 없는 것이 하나 남아 있습니다(§4).</p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 순위가 같으면 확률도 믿을 만한가, 예측 0.8 은 정말 10번 중 8번 고장인가</h2>
+<p class="where">뼈대 걸음 <b>확률</b> — 모델이 낸 숫자가 그 뜻 그대로인지 채점합니다. 순위만 보는 §2·§3 이 말하지 못하는 부분입니다.</p>
+<p style="font-size:.94rem">ROC 와 AUC 는 순위만 봅니다. 그래서 모든 확률에 순서를 바꾸지 않는 변환(확률을 모두 같은 규칙으로 키우거나 줄이는 것)을 가해도 AUC 는 바뀌지 않습니다. 하지만 확률을 기대 손실 같은 계산에 그대로 넣는다면 숫자가 뜻 그대로여야 합니다. "예측 확률이 0.3 인 설비를 모아 놓으면 그중 30% 가 실제로 고장난다"가 <b>보정</b> (calibration)이 맞은 상태입니다. 확인하는 법은 예측 확률 크기순으로 설비를 같은 수씩 10구간으로 나누고(구간마다 30대), 구간마다 평균 예측 확률과 실제 고장 비율을 나란히 놓는 것입니다. 이것을 한 장에 그린 것이 <b>보정 곡선</b> (calibration curve)이고, 점이 대각선 위에 있으면 정직한 확률입니다. 숫자 하나로 요약하는 방법이 둘입니다. <b>보정 어긋남</b>은 구간마다 |평균 예측 − 실제 비율| 을 구해 평균한 값이고(이 편이 정한 이름), <b>Brier 점수</b> (Brier score)는 각 설비의 (예측 확률 − 실제 0 또는 1)² 의 평균으로 작을수록 좋습니다(이것은 순위가 아니라 확률 숫자를 채점하는 값입니다).</p>
+<p style="font-size:.94rem">순위를 건드리지 않고 확률만 틀어 보는 방법은 10장 §2 의 로짓 s = ln(p ÷ (1−p)) 를 쓰는 것입니다. 모든 설비의 로짓에 같은 수 <b>k</b> 를 곱하고(<b>로짓 배율 k</b>) 다시 확률로 되돌리면 p' = 1 ÷ (1 + e^(−k·s)) 입니다. 로짓이 큰 설비일수록 p' 도 큰 것은 그대로이므로(k &gt; 0) 순위는 변하지 않고, k = 1 이면 원래 확률입니다. k &gt; 1 이면 확률을 0 과 1 쪽으로 몰고, k &lt; 1 이면 가운데로 모읍니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) k 를 바꿔도 AUC 가 변하는지 2) 점이 대각선에서 어느 방향으로 벗어나는지 3) 구간마다 "대각선에서 벗어난 양 ÷ 표준오차"가 k = 1 에서도 1~2 가 되는 구간이 있는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">확률의 모양만 바꾸면 — 모델 A 의 보정 곡선</div>
+  <div class="ctrl"><label for="sK4">로짓 배율 k</label><input type="range" id="sK4" min="0" max="7" step="1" value="2"><output id="oK4"></output></div>
+  <div class="fbrow"><button class="fb" id="btnPl4" type="button" aria-pressed="false">로지스틱 한 겹으로 다시 맞춰 보기</button></div>
+  <canvas id="cv4"></canvas>
+  <div id="lg4"></div>
+  <div class="readout" id="ro4"></div>
+  <div class="tbwrap"><table class="gt" id="tb4"></table></div>
+</div>
+<div class="concl"><p id="cn4"></p></div>
+<p style="font-size:.94rem">k = 1 에서도 점이 대각선과 딱 맞지 않는 것은 모델의 결함이 아니라 구간마다 30대뿐이라 실제 비율이 흔들리기 때문입니다. 표의 마지막 열이 그 흔들림(표준오차 √(p(1−p)÷30))을 잰 값입니다. 이 폭 안에서는 구별할 수 없으므로, 점 하나의 어긋남으로 모델의 잘잘못을 단정하지 말고 구간 전체에서 한쪽으로 쏠리는지를 봅니다. 한 겹 다시 맞추기는 위 점수에 로지스틱 회귀를 한 번 더 얹는 방법(플랫 스케일링)이고, 같은 300대로 고쳐 같은 300대로 재므로 점수가 실제보다 좋게 나온다는 점을 기억하세요. 한 겹으로도 안 펴지는 모양에는 순서를 지키며 계단으로 고르는 방법(등위 회귀)이 있습니다.</p>
+<div class="lab">
+  <div class="labtitle">같은 확인을 새 자료 100벌에서 — 이 자료만의 우연인지 보기</div>
+  <p class="note">벌마다 설비 300대를 같은 규칙으로 새로 만들어(벌 번호 q = 1~100) 모델 A 를 5겹으로 맞춘 뒤 k 마다 보정 어긋남과 Brier 점수를 잽니다. 새 자료 100벌을 도는 계산은 1초 안팎입니다.</p>
+  <div class="fbrow"><button class="fb" id="run4" type="button">새 자료 100벌 돌리기</button><span class="note" id="prog4"></span></div>
+  <div id="res4" style="display:none"><div class="tbwrap"><table class="gt" id="tb4c"></table></div><div class="concl"><p id="cn4c"></p></div></div>
+</div>
+<div class="qna" data-label="로지스틱 회귀는 보정이 맞는 모델인가요?" data-q="로지스틱 회귀의 확률은 왜 대체로 보정이 맞나요? 다른 모델은요?">
+  <p>규제 없는 로지스틱 회귀는 로그손실을 줄이도록 절편까지 맞추기 때문에, 훈련 자료에서 평균 예측이 평균 실제 비율과 같습니다(위 표 마지막 줄의 전체 평균). 이 성질은 처음 본 설비에서 구간마다 맞는다는 뜻은 아니지만, 위 100벌에서 k = 1 이 가장 좋은 점수를 낸 것과 일치합니다. 규제를 건 모델이나 나무·서포트 벡터 같은 다른 모델은 이 성질이 없어 확률을 그대로 믿기 전에 보정 곡선을 그려 봐야 합니다.</p>
+</div>
+<p style="font-size:.94rem">처음 물음으로 돌아가면, "예측 0.8 은 10번 중 8번 고장인가"는 순위를 보는 AUC 로는 답이 나오지 않았고 보정 곡선과 Brier 점수가 답했습니다. 확률 숫자를 쓰지 않고 순위만 쓰는 일(상위 K% 점검)이면 AUC 로 충분하고, 확률을 계산에 넣을 일이면 보정을 따로 확인해야 합니다. 마지막으로 비용이 들어간 결정에서 이 지표들이 서로 어떻게 맞서는지 봅니다(§5).</p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>착지 — 처음 물음으로 돌아와, AUC 가 높은 모델이 비용으로도 싼지 새 자료 100벌로 판정합니다</h2>
+<p class="where">뼈대 걸음 <b>결정</b>(착지) — 틀림의 값(비용)을 넣어 모델과 문턱을 고릅니다. 12장 §6 에서 한 모델의 문턱을 비용으로 고른 일을 모델 둘의 비교로 넓힙니다.</p>
+<p style="font-size:.94rem">처음 물음은 "점검 인력이 한정된 공장에서 이 분류기를 어떤 숫자로 채점하고 어느 모델을 쓰는가"였습니다. 모델 A(진동 + 가동 시간)는 모델 C(가동 시간만)보다 AUC 가 높습니다(§2 표). 그러면 A 가 비용으로도 늘 싼가요? 비용은 12장 §6 처럼 <b>오탐 1건(멀쩡한 설비를 점검) = 1, 미탐 1건(놓친 고장) = c</b> 입니다. c 를 <b>미탐 비용비</b> (cost ratio)라 부르고, 이 값은 자료에서 나오지 않고 현장이 정하는 가정입니다. 총비용은 FP + c × FN 입니다. 모델마다 문턱을 정해야 비용이 나오므로 <b>이 300대에서 총비용이 가장 낮은 문턱을 고르고</b>(같으면 점검하는 설비가 적은 쪽), 그 문턱을 <b>이 300대가 아닌 새 설비 3,000대</b>에 대어 100대당 비용을 잽니다. 같은 자료에서 고르고 같은 자료로 채점하면 값이 실제보다 낮게 나오기 때문입니다(10장 §2·12장 §6). 새 설비 3,000대는 같은 규칙으로 따로 만든 자료이고, 모델은 이 300대 전체로 다시 맞추었습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) c 를 올릴 때 두 모델의 최선 문턱이 어디로 가는지 2) 이 300대에서의 비용과 새 설비 3,000대에서의 비용이 얼마나 다른지 3) 두 모델의 비용 차이가 c 에 따라 커지는지 줄어드는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">미탐 비용비 c 를 움직이며 모델 A 와 C 의 비용 비교</div>
+  <div class="ctrl"><label for="sC5">미탐 비용비 c (미탐 1건 = 오탐 1건의 c 배)</label><input type="range" id="sC5" min="0" max="8" step="1" value="3"><output id="oC5"></output></div>
+  <canvas id="cv5"></canvas>
+  <div id="lg5"></div>
+  <div class="readout" id="ro5"></div>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+</div>
+<div class="concl"><p id="cn5"></p></div>
+<p style="font-size:.94rem">위 표는 이 자료 한 벌의 결과입니다. 한 벌에서 본 순서가 새 자료에서도 되풀이되는지는 따로 확인해야 합니다. 아래 단추는 설비 300대를 같은 규칙으로 100번 새로 만들어(벌 번호 q = 1~100), 벌마다 모델 A·C 를 5겹으로 맞추고, 그 벌의 300대에서 문턱을 고르고, 같은 새 설비 3,000대에서 100대당 비용을 잽니다. 모델은 벌마다 그 벌의 300대 전체로 다시 맞추고, 문턱은 벌마다 그 벌의 300대로 고르며, 새 설비 3,000대는 모든 벌이 같이 씁니다.</p>
+<div class="lab">
+  <div class="labtitle">새 자료 100벌 — 어느 모델이 더 싼가</div>
+  <div class="fbrow"><button class="fb" id="run5" type="button">새 자료 100벌 돌리기</button><span class="note" id="prog5"></span></div>
+  <div id="res5" style="display:none"><div class="tbwrap"><table class="gt" id="tb5c"></table></div><div class="concl"><p id="cn5c"></p></div></div>
+</div>
+<p style="font-size:.94rem">이제 지표를 고르는 지도를 한 장으로 모읍니다. 각 줄은 <b>어떤 질문에 쓰는가</b>와 <b>언제 틀리게 읽히는가</b>를 같이 적었습니다. 조건 없는 경험칙으로 외우지 마세요.</p>
+<div class="tbwrap"><table class="gt mapt">
+  <tr><th class="l">묻는 것</th><th class="l">쓰는 지표</th><th class="l">어떤 조건에서만 맞는가</th><th>이 편에서 본 곳</th></tr>
+  <tr><td class="l2">문턱 하나로 판정했을 때 우연보다 얼마나 나은가</td><td class="l2">카파 κ</td><td class="l2">문턱을 정한 뒤에만 의미가 있고, 같은 모델도 문턱·유병률에 따라 값이 달라짐. 관례 기준(0.4·0.6)은 자료에서 나온 것이 아님</td><td>§1·§3</td></tr>
+  <tr><td class="l2">모델이 고장과 정상을 얼마나 잘 줄 세우는가</td><td class="l2">ROC·AUC</td><td class="l2">정상·고장의 수 비를 보지 않으므로, 점검 인력이 정해진 상황의 정밀도는 말해 주지 못함</td><td>§2·§3</td></tr>
+  <tr><td class="l2">점검한 것 중 진짜 비율, 위 K% 점검의 이득</td><td class="l2">정밀도-재현율·평균 정밀도·리프트</td><td class="l2">유병률에 묶여 있어 유병률이 다른 자료끼리 견주면 모델이 아니라 자료를 견주게 됨</td><td>§3</td></tr>
+  <tr><td class="l2">확률 숫자를 계산에 그대로 넣어도 되는가</td><td class="l2">보정 곡선·Brier 점수</td><td class="l2">순위(AUC)가 같아도 달라질 수 있어 따로 봐야 함. 구간당 표본이 적으면 곡선은 흔들려서 구간 전체의 쏠림으로 읽음</td><td>§4</td></tr>
+  <tr><td class="l2">현장에서 쓸 모델과 문턱</td><td class="l2">비용비를 넣은 총비용</td><td class="l2">비용비 c 는 현장이 정하는 가정이고, 문턱은 채점 자료와 따로 골라야 함. 비용비가 크면 두 모델의 비용 차이가 줄고 한 벌에서의 우열은 뒤집히기도 함</td><td>§5</td></tr>
+</table></div>
+<p style="font-size:.94rem">처음 물음의 답은 위 비교가 말합니다. 문턱을 하나로 정해 채점하는 일은 카파로, 문턱을 모두 훑어 순위를 채점하는 일은 AUC 로, 점검 인력이 정해져 있으면 정밀도와 리프트로, 확률 숫자를 쓰면 보정으로 합니다. 그리고 <b>어느 모델을 쓸지는 이 지표들이 아니라 비용으로</b> 정합니다. 비용을 정하는 일, 드문 사건에서 문턱을 옮기거나 비용을 모델에 알려 주는 일은 27장 「클래스 불균형 처리」가, 비용을 최소로 하는 판정 규칙은 28장 「사례 연구: 작업 스케줄링」이 다룹니다.</p>
+<div class="qna" data-label="c 를 모르면 어떻게 하나요?" data-q="미탐 비용비 c 를 모르면 어떻게 모델을 고르나요?">
+  <p>c 는 자료에서 나오지 않으므로 업무 쪽이 금액으로 가늠해 주는 것이 가장 좋고, 못 정하면 위 표처럼 c 를 1·5·10·25 같은 몇 가지로 바꿔 가며 결론이 같은지를 함께 보고합니다. 위 100벌 표에서 보듯 c 가 클수록 두 모델의 비용이 가까워지고 한 벌의 결과로는 우열이 뒤집힐 수 있으므로, 결론이 갈리는 c 구간을 함께 적는 것이 정직한 보고입니다(12장 §6).</p>
+</div>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>classify22.py</code> 를 돌린 코드와 출력입니다. 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다. 시험장에서 쓰는 도구는 <code>LogisticRegression</code>, <code>cohen_kappa_score</code>, <code>confusion_matrix</code>, <code>roc_curve</code>, <code>roc_auc_score</code>, <code>precision_recall_curve</code>, <code>average_precision_score</code>, <code>calibration_curve</code>, <code>brier_score_loss</code> 입니다.</p>
+<div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
+  <ol>
+    <li><b>풀이 방법</b>: 화면은 뉴턴법(10장 §1)으로 로지스틱 회귀를 맞추고, 코드는 <code>LogisticRegression(C=np.inf)</code> 입니다. <code>C=np.inf</code> 는 규제를 끄는 설정이고 기본값 <code>C=1</code> 은 계수를 줄이는 규제를 겁니다. 두 풀이의 로짓은 모든 설비에서 10<sup>−7</sup> 이내로 같습니다. <code>penalty=None</code> 은 최신 scikit-learn 에서 경고가 나는 옛 표기라 쓰지 않았습니다.</li>
+    <li><b>곡선의 점</b>: 화면의 ROC·PR 점은 서로 다른 점수마다 하나씩이고 <code>roc_curve(..., drop_intermediate=False)</code> 와 같습니다. 기본값 <code>drop_intermediate=True</code> 는 곡선이 직선으로 이어지는 중간 점을 빼서 점의 수만 줄고 AUC 는 같습니다. 평균 정밀도의 합도 같은 점들로 셉니다.</li>
+    <li><b>리프트</b>는 scikit-learn 에 함수가 없어 직접 셉니다(코드의 <code>lift_at</code>). 점수가 같으면 번호가 작은 설비가 먼저입니다(<code>argsort(kind="stable")</code>).</li>
+    <li><b>보정 곡선</b>: <code>calibration_curve(..., n_bins=10, strategy="quantile")</code> 는 점수 크기순으로 같은 수씩 구간을 나눕니다(기본값 <code>strategy="uniform"</code> 은 구간 폭이 같아 구간마다 설비 수가 다릅니다). 보정 어긋남은 이 편이 정한 요약이라 함수가 없어 직접 평균합니다.</li>
+    <li><b>비용</b>의 문턱 고르기와 새 설비 3,000대는 교재가 정한 장치입니다. 시험장에서는 새 자료를 만들 수 없으므로 5겹으로 모은 확률에서 문턱을 고르는 일까지가 답안입니다.</li>
+  </ol>
+</div>
+<div class="labtitle">classify22.py</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>make_data(n, g)</dt><dd>[재현용] 문제의 규칙(mulberry32·종 모양 난수)으로 n대를 다시 만듭니다. 파일을 읽은 값과 같은지 확인하는 데만 씁니다.</dd>
+  <dt>oof_proba(X)</dt><dd>5겹의 조마다 한 조를 빼고 맞춘 모델이 빼 둔 조의 고장 확률을 <code>predict_proba(...)[:, 1]</code> 로 내, 300대 전부의 확률 배열을 만듭니다. 조는 <code>np.arange(n) % 5</code> 가 같은 설비입니다.</dd>
+  <dt>confusion_matrix(y, flag).ravel()</dt><dd>2×2 행렬을 TN, FP, FN, TP 순서로 한 줄로 폅니다(scikit-learn 은 행이 실제, 열이 판정이고 정상을 0 으로 먼저 둡니다).</dd>
+  <dt>cohen_kappa_score(y, flag)</dt><dd>판정 0/1 배열과 실제 0/1 배열로 κ 를 냅니다. 확률이 아니라 문턱을 댄 판정을 넣습니다.</dd>
+  <dt>roc_curve(y, p)</dt><dd>문턱마다 (거짓 양성 비율, 재현율, 문턱)을 돌려줍니다. <code>roc_auc_score(y, p)</code> 는 곡선 아래 넓이이고 점수가 확률이어도 순위만 씁니다.</dd>
+  <dt>average_precision_score(y, p)</dt><dd>서로 다른 점수마다 (재현율 증가분 × 그 점의 정밀도)를 더한 값입니다.</dd>
+  <dt>calibration_curve(y, p, n_bins=10, strategy="quantile")</dt><dd>구간마다 (실제 고장 비율, 평균 예측 확률)을 이 순서로 돌려줍니다. 순서가 (관측, 예측)임을 외우세요.</dd>
+  <dt>brier_score_loss(y, p)</dt><dd>(p − y)² 의 평균입니다. 판정이 아니라 확률을 넣습니다.</dd>
+  <dt>best_threshold(p, c)</dt><dd>서로 다른 점수 값을 문턱 후보로 하나씩 대어 총비용 FP + c·FN 이 가장 낮은 것을 고르고, 같으면 큰 문턱을 고릅니다. 후보 <code>2.0</code> 은 아무도 점검하지 않는 경우입니다.</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol>
+    <li><b>한 가지 답만 하는 규칙(항상 정상·항상 고장)은 어떤 자료에서도 κ = 0 입니다.</b> 정확도는 많은 쪽 비율에 끌려가므로 불균형한 자료에서는 항상 정상의 정확도(= 정상 비율)를 기준선으로 비교합니다(§1).</li>
+    <li><b>κ = (<i>P</i><sub>o</sub> − <i>P</i><sub>e</sub>) ÷ (1 − <i>P</i><sub>e</sub>)</b> 이고 <i>P</i><sub>e</sub> 는 (판정 고장 수 × 실제 고장 수 + 판정 정상 수 × 실제 정상 수) ÷ n² 입니다. 문턱을 정한 뒤의 값이며 문턱·유병률에 따라 변합니다. 0.4·0.6 같은 해석 기준은 관례입니다(§1·§3).</li>
+    <li><b>ROC 의 축은 (거짓 양성 비율 = FP÷(FP+TN), 재현율 = TP÷(TP+FN))</b> 이고 AUC 는 고장 하나와 정상 하나를 뽑았을 때 고장의 확률이 더 높은 비율(같으면 반)입니다. 정상 수에 영향을 받지 않아 점검 인력이 정해진 상황의 정밀도는 말하지 못합니다(§2·§3).</li>
+    <li><b>PR 곡선·평균 정밀도·리프트는 유병률에 묶여 있습니다.</b> 점수 분포가 같고 정상만 m 배가 되면 AUC 는 그대로이고 정밀도·평균 정밀도는 내려갑니다. 리프트 = 위 K% 의 정밀도 ÷ 유병률이고 K = 100% 면 1 입니다(§3).</li>
+    <li><b>AUC 가 같아도(순위가 같아도) 확률은 틀어질 수 있습니다.</b> 확률을 계산에 쓰면 보정 곡선(<code>strategy="quantile"</code>)과 Brier 점수를 봅니다. 구간당 표본이 적으면 곡선은 흔들리므로 구간 전체의 쏠림으로 읽습니다(§4).</li>
+    <li><b>모델 비교는 비용으로 끝냅니다.</b> 문턱은 채점 자료와 따로 고르고, 비용비 c 는 현장이 정하는 가정이라 몇 가지로 바꿔 보고하며, AUC 가 더 높은 모델이 비용으로도 늘 싼 것은 아닙니다. 비용비가 클수록 두 모델이 대부분의 설비를 점검하는 쪽으로 모여 차이가 줄어듭니다(§5 표의 점검 비율).</li>
+    <li>제출 답은 지표를 소수 셋째 자리(<code>f"{x:.3f}"</code>)로, 비용은 소수 첫째 자리로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>클래스가 셋 이상이면 혼동행렬·κ·ROC 는 어떻게 하나요? (28장 「사례 연구: 작업 스케줄링」)</li>
+    <li>가중 카파(순서가 있는 등급에서 먼 오답에 더 큰 벌점)는 언제 쓰나요?</li>
+    <li>PR 곡선 아래 넓이를 사다리꼴로 구하면 평균 정밀도와 어떻게 다른가요?</li>
+    <li>보정이 틀어진 확률을 등위 회귀로 고칠 때 훈련 자료와 고치는 자료를 왜 나눠야 하나요?</li>
+    <li>비용비 c 를 모르는 채로 보고서에 쓸 수 있는 가장 정직한 한 문장은 무엇인가요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0034-bda21-concrete-design.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+</nav>
+</div>
+<script>
+var PY_CODE="import math\n\nimport numpy as np\nimport pandas as pd\nfrom sklearn.calibration import calibration_curve\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import (average_precision_score, brier_score_loss, cohen_kappa_score,\n                             confusion_matrix, precision_recall_curve, roc_auc_score, roc_curve)\n\n\ndef f3(x):\n    return f\"{x + 0.0:.3f}\"  # 부호 없는 0 이 \"-0.000\" 으로 찍히는 것을 막음\n\n\n# ── [재현용] 문제의 규칙으로 자료를 다시 만든다 (시험장에서는 쓰지 않음) ──\nM32 = 0xFFFFFFFF\n\n\ndef imul(a, b):\n    return (a * b) & M32\n\n\ndef mix32(a, b):\n    h = (imul(a, 0x9E3779B1) ^ imul(b + 1, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef uniform(count, seed):\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), a | 1)\n        t = ((t + imul(t ^ (t >> 7), t | 61)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return out\n\n\ndef normals(n, seed):\n    a = uniform(2 * n, seed)\n    return [math.sqrt(-2 * math.log(1 - a[i])) * math.cos(2 * math.pi * a[n + i]) for i in range(n)]\n\n\ndef make_data(n, g):\n    z0, z1, u = normals(n, g), normals(n, g + 1009), uniform(n, g + 2018)\n    rows = []\n    for i in range(n):\n        vib = float(f\"{5.0 + 1.6 * z0[i]:.1f}\")\n        hours = float(f\"{7.0 + 2.2 * z1[i]:.1f}\")\n        q = 1 / (1 + math.exp(-(-1.9 + 0.75 * (vib - 5) + 0.28 * (hours - 7))))\n        rows.append((i + 1, vib, hours, 1 if u[i] < q else 0))\n    return pd.DataFrame(rows, columns=[\"id\", \"vib\", \"hours\", \"fail\"])\n\n\ndef to_csv_text(d):\n    return \"id,vib,hours,fail\\n\" + \"\".join(f\"{r.id},{r.vib:.1f},{r.hours:.1f},{r.fail}\\n\" for r in d.itertuples())\n\n\n# ── 0) 파일 읽기 ──\ndf = pd.read_csv(\"plant22.csv\")\nn = len(df)\ny = df[\"fail\"].to_numpy()\nsame = open(\"plant22.csv\", \"rb\").read() == to_csv_text(make_data(300, 22000)).encode()\nprint(f\"0) 설비 {n}대, 고장 {y.sum()}대({y.mean():.3f}), 규칙으로 다시 만든 파일이 내려받은 파일과 바이트까지 같은가: {same}\")\n\n# ── 1) 5겹으로 모은 확률: 번호 j(0부터)를 5로 나눈 나머지가 같은 설비가 한 조 ──\nfold = np.arange(n) % 5\n\n\ndef oof_proba(X):\n    p = np.zeros(n)\n    for f in range(5):\n        tr = fold != f\n        m = LogisticRegression(C=np.inf, tol=1e-10, max_iter=5000).fit(X[tr], y[tr])  # C=inf: 규제 없음\n        p[~tr] = m.predict_proba(X[~tr])[:, 1]\n    return p\n\n\npa = oof_proba(df[[\"vib\", \"hours\"]].to_numpy())  # 모델 A\npc = oof_proba(df[[\"hours\"]].to_numpy())         # 모델 C\n\n# ── 1) 정확도와 카파 ──\ndummy_acc = 1 - y.mean()\nflag = (pa >= 0.5).astype(int)\ntn, fp, fn, tp = confusion_matrix(y, flag).ravel()\nprint(f\"1) 항상 정상: 정확도 {f3(dummy_acc)}, 카파 {f3(cohen_kappa_score(y, np.zeros(n, int)))}\")\nprint(f\"1) 모델 A, 문턱 0.5: TP {tp} FP {fp} FN {fn} TN {tn}, 정확도 {f3((tp + tn) / n)}, 카파 {f3(cohen_kappa_score(y, flag))}\")\nts = [k / 100 for k in range(5, 100, 5)]\nkap = [cohen_kappa_score(y, (pa >= t).astype(int)) for t in ts]\nprint(f\"1) 카파가 가장 큰 문턱 {ts[int(np.argmax(kap))]:.2f}, 그때 카파 {f3(max(kap))}\")\n\n# ── 2) ROC 곡선과 AUC ──\nfpr, tpr, thr = roc_curve(y, pa, drop_intermediate=False)\nj = tpr - fpr\nprint(f\"2) AUC: 모델 A {f3(roc_auc_score(y, pa))}, 모델 C {f3(roc_auc_score(y, pc))}; \"\n      f\"민감도−거짓 양성 비율이 가장 큰 문턱 {f3(thr[int(np.argmax(j))])} (값 {f3(j.max())})\")\npos, neg = pa[y == 1], pa[y == 0]\npair_auc = np.mean(pos[:, None] > neg[None, :]) + 0.5 * np.mean(pos[:, None] == neg[None, :])\nprint(f\"2) 고장·정상 한 쌍씩 모두 비교했을 때 고장이 위인 비율 {f3(pair_auc)}\")\n\n# ── 3) 정밀도-재현율, 평균 정밀도, 리프트 ──\nprint(f\"3) 평균 정밀도: 모델 A {f3(average_precision_score(y, pa))}, 모델 C {f3(average_precision_score(y, pc))}, 기준선(고장 비율) {f3(y.mean())}\")\norder = np.argsort(-pa, kind=\"stable\")  # 점수 높은 순(같으면 번호 순)\n\n\ndef lift_at(kpct):\n    m = round(n * kpct / 100)\n    top = y[order[:m]].sum()\n    return m, top, (top / m) / y.mean()\n\n\nfor k in (10, 20, 30, 50):\n    m, top, lift = lift_at(k)\n    print(f\"3) 위 {k}% = {m}대: 고장 {top}대, 리프트 {f3(lift)}\")\nrep = np.concatenate([np.ones(int(y.sum()), int), np.zeros(int((y == 0).sum()) * 10, int)])\nrep_p = np.concatenate([pa[y == 1], np.tile(pa[y == 0], 10)])\nprint(f\"3) 정상 설비를 10배로 복사: AUC {f3(roc_auc_score(rep, rep_p))}, 평균 정밀도 {f3(average_precision_score(rep, rep_p))}\")\n\n# ── 4) 보정 ──\nfor k in (1.0, 2.0, 3.0):\n    pk = 1 / (1 + np.exp(-k * np.log(pa / (1 - pa))))\n    obs, pred = calibration_curve(y, pk, n_bins=10, strategy=\"quantile\")\n    print(f\"4) 로짓 배율 k={k:.1f}: AUC {f3(roc_auc_score(y, pk))}, Brier {f3(brier_score_loss(y, pk))}, 구간별 |평균 예측 − 관측 비율| 의 평균 {f3(np.mean(np.abs(pred - obs)))}\")\n\n# ── 5) 비용: 오탐 1건 = 1, 미탐 1건 = c ──\ndef best_threshold(p, c):\n    cand = sorted(set(p.tolist())) + [2.0]  # 2.0: 아무도 점검하지 않음\n    best = None\n    for t in cand:\n        f = p >= t\n        cost = int((f & (y == 0)).sum()) + c * int((~f & (y == 1)).sum())\n        if best is None or cost < best[0] - 1e-12 or (abs(cost - best[0]) <= 1e-12 and t > best[1]):\n            best = (cost, t)\n    return best\n\n\ntest = make_data(3000, 31000)  # [재현용] 새 설비 3,000대 (시험장에는 없는 정보)\nmA = LogisticRegression(C=np.inf, tol=1e-10, max_iter=5000).fit(df[[\"vib\", \"hours\"]].to_numpy(), y)\nmC = LogisticRegression(C=np.inf, tol=1e-10, max_iter=5000).fit(df[[\"hours\"]].to_numpy(), y)\ntA = mA.predict_proba(test[[\"vib\", \"hours\"]].to_numpy())[:, 1]\ntC = mC.predict_proba(test[[\"hours\"]].to_numpy())[:, 1]\nyt = test[\"fail\"].to_numpy()\n\n\ndef cost_per100(p, t, c):\n    f = p >= t\n    return (int((f & (yt == 0)).sum()) + c * int((~f & (yt == 1)).sum())) * 100 / len(yt)\n\n\nfor c in (1, 5, 10, 25):\n    ca, ta_ = best_threshold(pa, c)\n    cc, tc_ = best_threshold(pc, c)\n    name = lambda t: \"점검 안 함\" if t > 1 else f3(t)\n    print(f\"5) 미탐 비용 c={c}: A 문턱 {name(ta_)} → 새 설비 100대당 {cost_per100(tA, ta_, c):.1f}, \"\n          f\"C 문턱 {name(tc_)} → {cost_per100(tC, tc_, c):.1f}\")\n";
+var PY_OUT="0) 설비 300대, 고장 65대(0.217), 규칙으로 다시 만든 파일이 내려받은 파일과 바이트까지 같은가: True\n1) 항상 정상: 정확도 0.783, 카파 0.000\n1) 모델 A, 문턱 0.5: TP 19 FP 13 FN 46 TN 222, 정확도 0.803, 카파 0.290\n1) 카파가 가장 큰 문턱 0.40, 그때 카파 0.439\n2) AUC: 모델 A 0.767, 모델 C 0.646; 민감도−거짓 양성 비율이 가장 큰 문턱 0.392 (값 0.418)\n2) 고장·정상 한 쌍씩 모두 비교했을 때 고장이 위인 비율 0.767\n3) 평균 정밀도: 모델 A 0.508, 모델 C 0.314, 기준선(고장 비율) 0.217\n3) 위 10% = 30대: 고장 17대, 리프트 2.615\n3) 위 20% = 60대: 고장 33대, 리프트 2.538\n3) 위 30% = 90대: 고장 38대, 리프트 1.949\n3) 위 50% = 150대: 고장 49대, 리프트 1.508\n3) 정상 설비를 10배로 복사: AUC 0.767, 평균 정밀도 0.130\n4) 로짓 배율 k=1.0: AUC 0.767, Brier 0.140, 구간별 |평균 예측 − 관측 비율| 의 평균 0.074\n4) 로짓 배율 k=2.0: AUC 0.767, Brier 0.150, 구간별 |평균 예측 − 관측 비율| 의 평균 0.107\n4) 로짓 배율 k=3.0: AUC 0.767, Brier 0.158, 구간별 |평균 예측 − 관측 비율| 의 평균 0.139\n5) 미탐 비용 c=1: A 문턱 0.457 → 새 설비 100대당 17.7, C 문턱 점검 안 함 → 19.7\n5) 미탐 비용 c=5: A 문턱 0.099 → 새 설비 100대당 53.7, C 문턱 0.182 → 70.6\n5) 미탐 비용 c=10: A 문턱 0.099 → 새 설비 100대당 63.1, C 문턱 0.125 → 79.5\n5) 미탐 비용 c=25: A 문턱 0.045 → 새 설비 100대당 74.5, C 문턱 0.062 → 80.3";
+var PY_ENV="파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, scikit-learn 1.8.0";
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+/* 난수 발생기(mulberry32): 시드를 한 번 섞어서 시작하므로 시드가 이웃이어도 서로 닮지 않은 수열이 나옵니다. 0 이상 1 미만 */
+function mix32(a,b){var h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+1,0x85EBCA6B))|0;h^=h>>>16;h=Math.imul(h,0x7FEB352D);h^=h>>>15;h=Math.imul(h,0x846CA68B);h^=h>>>16;return h|0;}
+function lcgF(count,seed){var a=mix32(seed,0),o=[],i,t;for(i=0;i<count;i++){a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;o.push(((t^(t>>>14))>>>0)/4294967296);}return o;}
+function Rng(seed){var a=mix32(seed,0);return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function f(v,d){return pf(v,d===undefined?2:d);}
+function f3(v){return pf(v,3);}
+function mn(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):s;}
+function sg(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):'+'+s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+/* 숫자 뒤 조사: 숫자를 읽을 때 받침이 있는 끝자리(0·1·3·6·7·8)와 없는 끝자리(2·4·5·9)에 따라 고른다 */
+function jo(s,k){var m=String(s).match(/(\d)(?!.*\d)/);if(!m)return '';var d=m[1],b='013678'.indexOf(d)>=0;
+  if(k==='ro')return (b&&'036'.indexOf(d)>=0)?'으로':'로';var t={wa:['과','와'],eun:['은','는'],i:['이','가'],eul:['을','를']};return t[k][b?0:1];}
+function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.length;i++){var el=e.item(i),k=el.getAttribute('data-j');el.textContent=k?v+' '+jo(v,k):v;}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr){H(id,list.map(function(m){return '<button class="fb'+(String(m[0])===String(cur)?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fn(b);});}
+function tk(v){return String(+v.toFixed(4));}
+function dl(name,parts,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:type||'text/csv'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){return '<td'+(i===0?' class="l"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function niceTicks(lo,hi,target){var span=hi-lo,e=Math.pow(10,Math.floor(Math.log(span/target)/Math.LN10)),st=[1,2,2.5,5,10],i,step=e*10;
+  for(i=0;i<st.length;i++){if(span/(st[i]*e)<=target){step=st[i]*e;break;}}
+  var t=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)t.push(Math.round(v/step*1e6)/1e6*step);return {ticks:t,step:step};}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),
+  bad:css('--bad'),code:css('--code'),card:css('--card'),gA:css('--gA'),gB:css('--gB'),gC:css('--gC'),gD:css('--gD'),grand:css('--grand')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function ltxt(ctx,s,x,y,col,al,font,bg){ctx.font=font||'12px sans-serif';ctx.textAlign=al||'left';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function rot(ctx,s,x,y,col){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);txt(ctx,s,0,0,col,'center');ctx.restore();}
+function dotAt(ctx,x,y,rad,col,al){ctx.globalAlpha=al===undefined?1:al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.globalAlpha=1;}
+function frame(ctx,c0,r,xr,yr,xt,yt,xl,yl,xlab){
+  var X=function(v){return r.x+(v-xr[0])/(xr[1]-xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;};
+  yt.forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  xt.forEach(function(v){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,xlab?xlab(v):tk(v),X(v),r.y+r.h+17,c0.soft,'center');});
+  yt.forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,tk(v),r.x-7,Y(v)+4,c0.soft,'right');});
+  if(xl)txt(ctx,xl,r.x+r.w/2,r.y+r.h+34,c0.soft,'center');
+  if(yl)rot(ctx,yl,12,r.y+r.h/2,c0.soft);
+  return {X:X,Y:Y};}
+function plotBase(cv,h,xr,yr,xt,yt,xl,yl,xlab,px){var s=setup(cv,h);if(!s)return null;var c0=C(),x0=px||54,r={x:x0,y:14,w:s.w-x0-20,h:h-62};
+  return {ctx:s.x,c0:c0,r:r,g:frame(s.x,c0,r,xr,yr,xt,yt,xl,yl,xlab),w:s.w,h:h};}
+function clipPlot(P){P.ctx.save();P.ctx.beginPath();P.ctx.rect(P.r.x,P.r.y,P.r.w,P.r.h);P.ctx.clip();}
+function jitter(i){var h=Math.sin(i*12.9898+78.233)*43758.5453;return h-Math.floor(h);}
+
+
+
+
+
+function mkChart(cv,h,o){var s=setup(cv,h);if(!s)return null;var c0=C(),x0=o.px||54,r={x:x0,y:14,w:s.w-x0-18,h:h-(o.xl?58:44)},ctx=s.x;
+  var X=function(v){return r.x+(v-o.xr[0])/(o.xr[1]-o.xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.yr[0])/(o.yr[1]-o.yr[0])*r.h;};
+  (o.yt||[]).forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  (o.xt||[]).forEach(function(v,i){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,o.xlab?o.xlab[i]:tk(v),X(v),r.y+r.h+17,c0.soft,'center','12px sans-serif');});
+  (o.yt||[]).forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,o.yfmt?o.yfmt(v):tk(v),r.x-7,Y(v)+4,c0.soft,'right','12px sans-serif');});
+  if(o.xl)txt(ctx,o.xl,r.x+r.w/2,r.y+r.h+36,c0.soft,'center','12px sans-serif');
+  if(o.yl)rot(ctx,o.yl,13,r.y+r.h/2,c0.soft);
+  return {ctx:ctx,c0:c0,r:r,X:X,Y:Y,w:s.w,h:h};}
+function clipTo(P){P.ctx.save();P.ctx.beginPath();P.ctx.rect(P.r.x,P.r.y-2,P.r.w,P.r.h+4);P.ctx.clip();}
+function polyline(P,xs,ys,col,w,dash){var ctx=P.ctx,i,on=false;ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||2;ctx.setLineDash(dash||[]);
+  for(i=0;i<xs.length;i++){if(ys[i]===null||ys[i]===undefined){on=false;continue;}var px=P.X(xs[i]),py=P.Y(ys[i]);if(!on){ctx.moveTo(px,py);on=true;}else ctx.lineTo(px,py);}
+  ctx.stroke();ctx.setLineDash([]);}
+function legendRow(id,items){H(id,'<div class="legend">'+items.map(function(l){return '<span><span class="dot" style="background:'+l[0]+'"></span>'+l[1]+'</span>';}).join('')+'</div>');}
+
+
+function josaFix(s){var M={'으로':'ro','로':'ro','가':'i','이':'i','은':'eun','는':'eun','를':'eul','을':'eul','와':'wa','과':'wa'};
+  return String(s).replace(/(\d)((?:<\/[a-z]+>)*) (으로|로|가|이|은|는|를|을|라|와|과)(?=[\s,.)<]|$)/g,function(m,d,tg,p){if(p==='라')return d+tg+' '+('013678'.indexOf(d)>=0?'이라':'라');return d+tg+' '+jo(d,M[p]);});}
+/* ═══════════ 계산 코어 (화면과 무관) ═══════════ */
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function mean(a){return sum(a)/a.length;}
+function sdOf(a){var m=mean(a),v=0,i;for(i=0;i<a.length;i++)v+=(a[i]-m)*(a[i]-m);return Math.sqrt(v/(a.length-1));}
+function normals(n,seed){var a=lcgF(2*n,seed),z=[],i;for(i=0;i<n;i++)z.push(Math.sqrt(-2*Math.log(1-a[i]))*Math.cos(2*Math.PI*a[n+i]));return z;}
+function sigmoid(s){return 1/(1+Math.exp(-s));}
+/* 자료: 진동 vib · 가동 시간 hrs · 고장 y — 문제문의 규칙 그대로 */
+var BETA=[-1.9,0.75,0.28];
+function makeData(n,g){var z0=normals(n,g),z1=normals(n,g+1009),u=lcgF(n,g+2018),vib=[],hrs=[],y=[],i;
+  for(i=0;i<n;i++){var v=parseFloat(pf(5.0+1.6*z0[i],1)),h=parseFloat(pf(7.0+2.2*z1[i],1));
+    var q=sigmoid(BETA[0]+BETA[1]*(v-5)+BETA[2]*(h-7));vib.push(v);hrs.push(h);y.push(u[i]<q?1:0);}
+  return {n:n,vib:vib,hrs:hrs,y:y};}
+function csvOf(D){var s='id,vib,hours,fail\n',i;for(i=0;i<D.n;i++)s+=(i+1)+','+pf(D.vib[i],1)+','+pf(D.hrs[i],1)+','+D.y[i]+'\n';return s;}
+/* 로지스틱 회귀(규제 없음): 뉴턴법으로 로그손실을 최소화(10장 §1). X 는 열 목록의 배열(행마다 수 하나 이상), 절편은 맨 앞 */
+function solveLin(A,b){var n=b.length,i,j,k;A=A.map(function(r){return r.slice();});b=b.slice();
+  for(i=0;i<n;i++){var p=i;for(j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;
+    var t=A[i];A[i]=A[p];A[p]=t;var tb=b[i];b[i]=b[p];b[p]=tb;
+    for(j=i+1;j<n;j++){var f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i];}}
+  var x=[];for(i=n-1;i>=0;i--){var s=b[i];for(j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/A[i][i];}return x;}
+function fitLogit(X,y){var n=y.length,p=X[0].length+1,w=[],i,j,k,it;for(j=0;j<p;j++)w.push(0);
+  for(it=0;it<40;it++){var g=[],H=[];for(j=0;j<p;j++){g.push(0);var r=[];for(k=0;k<p;k++)r.push(0);H.push(r);}
+    for(i=0;i<n;i++){var s=w[0],xi=[1].concat(X[i]);for(j=1;j<p;j++)s+=w[j]*xi[j];var pr=sigmoid(s),e=pr-y[i],v=pr*(1-pr);
+      for(j=0;j<p;j++){g[j]+=e*xi[j];for(k=0;k<p;k++)H[j][k]+=v*xi[j]*xi[k];}}
+    var d=solveLin(H,g),mx=0;for(j=0;j<p;j++){w[j]-=d[j];if(Math.abs(d[j])>mx)mx=Math.abs(d[j]);}
+    if(mx<1e-13)break;}
+  return w;}
+function linScore(w,x){var s=w[0],j;for(j=0;j<x.length;j++)s+=w[j+1]*x[j];return s;}
+/* 5겹으로 모은 점수(로짓 s): 번호 j(0부터)를 5로 나눈 나머지가 같은 설비가 한 조 */
+function oofLogit(X,y){var n=y.length,s=new Array(n),f,i;
+  for(f=0;f<5;f++){var trX=[],trY=[],va=[];for(i=0;i<n;i++){if(i%5===f)va.push(i);else{trX.push(X[i]);trY.push(y[i]);}}
+    var w=fitLogit(trX,trY);va.forEach(function(j){s[j]=linScore(w,X[j]);});}
+  return s;}
+function colsA(D){return D.vib.map(function(v,i){return [v,D.hrs[i]];});}
+function colsC(D){return D.hrs.map(function(h){return [h];});}
+function sigAll(s){return s.map(sigmoid);}
+/* ── 혼동행렬·카파 ── */
+function confAt(P,y,t){var TP=0,FP=0,FN=0,TN=0,i;for(i=0;i<P.length;i++){var f=P[i]>=t;if(f&&y[i]===1)TP++;else if(f)FP++;else if(y[i]===1)FN++;else TN++;}return {TP:TP,FP:FP,FN:FN,TN:TN};}
+function kappaOf(c){var n=c.TP+c.FP+c.FN+c.TN,po=(c.TP+c.TN)/n,pe=((c.TP+c.FP)*(c.TP+c.FN)+(c.FN+c.TN)*(c.FP+c.TN))/(n*n);
+  return {n:n,po:po,pe:pe,kappa:pe>=1?NaN:(po-pe)/(1-pe)};}
+function ratio(a,b){return b>0?a/b:NaN;}
+/* ── ROC: 문턱을 높은 값에서 낮은 값으로 내리며 (거짓 양성 비율, 민감도) 점을 모은다(점마다 서로 다른 점수 하나) ── */
+function rocCurve(P,y){var idx=P.map(function(_,i){return i;}).sort(function(a,b){return P[b]-P[a]||a-b;}),np=sum(y),nn=y.length-np,
+    pts=[{fpr:0,tpr:0,thr:Infinity}],tp=0,fp=0,i=0;
+  while(i<idx.length){var t=P[idx[i]];while(i<idx.length&&P[idx[i]]===t){if(y[idx[i]]===1)tp++;else fp++;i++;}pts.push({fpr:fp/nn,tpr:tp/np,thr:t});}
+  return pts;}
+function aucTrap(pts){var a=0,i;for(i=1;i<pts.length;i++)a+=(pts[i].fpr-pts[i-1].fpr)*(pts[i].tpr+pts[i-1].tpr)/2;return a;}
+function aucPairs(P,y){var win=0,tie=0,np=0,nn=0,i,j;for(i=0;i<P.length;i++){if(y[i]!==1)continue;np++;for(j=0;j<P.length;j++){if(y[j]!==0)continue;if(P[i]>P[j])win++;else if(P[i]===P[j])tie++;}}
+  nn=y.length-np;return {win:win,tie:tie,pairs:np*nn,auc:(win+0.5*tie)/(np*nn)};}
+/* ── 정밀도-재현율: 서로 다른 점수마다 (재현율, 정밀도). 평균 정밀도 = Σ (재현율 증가분 × 그 점의 정밀도) ── */
+function prCurve(P,y){var idx=P.map(function(_,i){return i;}).sort(function(a,b){return P[b]-P[a]||a-b;}),np=sum(y),pts=[],tp=0,fp=0,i=0,ap=0,prev=0;
+  while(i<idx.length){var t=P[idx[i]];while(i<idx.length&&P[idx[i]]===t){if(y[idx[i]]===1)tp++;else fp++;i++;}
+    var pr=tp/(tp+fp),rc=tp/np;ap+=(rc-prev)*pr;prev=rc;pts.push({rec:rc,prec:pr,thr:t});}
+  return {pts:pts,ap:ap};}
+/* 정상 설비를 m 배로(같은 점수를 m 번 복사) */
+function repNeg(P,y,m){var P2=[],y2=[],i,k;for(i=0;i<P.length;i++){if(y[i]===1){P2.push(P[i]);y2.push(1);}else for(k=0;k<m;k++){P2.push(P[i]);y2.push(0);}}return {P:P2,y:y2};}
+/* ── 리프트: 점수 높은 순(같으면 번호 순)으로 위 K % ── */
+function rankOrder(P){return P.map(function(_,i){return i;}).sort(function(a,b){return P[b]-P[a]||a-b;});}
+function liftAt(order,y,kpct){var n=y.length,m=Math.round(n*kpct/100),i,tp=0,np=sum(y);for(i=0;i<m;i++)tp+=y[order[i]];
+  return {m:m,tp:tp,rate:tp/m,lift:(tp/m)/(np/n),gain:tp/np,prec:tp/m};}
+/* ── 보정: 점수 크기 순으로 같은 수씩 10구간(분위수 구간) ── */
+function pctile(sorted,q){var pos=q*(sorted.length-1),lo=Math.floor(pos),hi=Math.ceil(pos);return sorted[lo]+(sorted[hi]-sorted[lo])*(pos-lo);}
+function calibBins(P,y,nb){var s=P.slice().sort(function(a,b){return a-b;}),edges=[],b,i;
+  for(b=0;b<=nb;b++)edges.push(pctile(s,b/nb));edges[nb]+=1e-8;
+  var inner=edges.slice(1,nb),sp=[],sy=[],cnt=[];for(b=0;b<nb;b++){sp.push(0);sy.push(0);cnt.push(0);}
+  for(i=0;i<P.length;i++){var k=0;while(k<inner.length&&inner[k]<P[i])k++;sp[k]+=P[i];sy[k]+=y[i];cnt[k]++;}
+  var out=[];for(b=0;b<nb;b++)if(cnt[b]>0)out.push({n:cnt[b],pm:sp[b]/cnt[b],om:sy[b]/cnt[b]});
+  return out;}
+function calibGap(bins){return mean(bins.map(function(b){return Math.abs(b.pm-b.om);}));}
+function brier(P,y){var s=0,i;for(i=0;i<P.length;i++)s+=(P[i]-y[i])*(P[i]-y[i]);return s/P.length;}
+function scaleP(s,k){return s.map(function(v){return sigmoid(k*v);});}
+/* 한 겹 더: 점수 s 에 로지스틱 회귀 y ~ a + b·s 를 다시 맞춰 확률을 고친다 */
+function platt(s,y){var w=fitLogit(s.map(function(v){return [v];}),y);return {w:w,P:s.map(function(v){return sigmoid(w[0]+w[1]*v);})};}
+/* ── 비용: 점검한 설비 중 멀쩡한 것 1건 = 1, 놓친 고장 1건 = c ── */
+function costSorted(P,y){var idx=rankOrder(P),n=P.length,cumTP=[0],i;for(i=0;i<n;i++)cumTP.push(cumTP[i]+y[idx[i]]);
+  return {P:idx.map(function(i){return P[i];}),cumTP:cumTP,np:cumTP[n],n:n};}
+function costOfFlag(S,j,c){var tp=S.cumTP[j],fp=j-tp,fn=S.np-tp;return fp+c*fn;}
+function flagCount(S,t){var lo=0,hi=S.n;while(lo<hi){var mid=(lo+hi)>>1;if(S.P[mid]>=t)lo=mid+1;else hi=mid;}return lo;}
+/* 비용이 가장 낮은 문턱: 서로 다른 점수마다 시험해 보고, 같으면 점검하는 설비가 가장 적은(문턱이 가장 높은) 쪽 */
+function bestThr(S,c){var best=null,j=0;
+  /* j = 점검 수. 0(아무도 안 봄)과 서로 다른 점수 경계에서 끝나는 j 만 후보 */
+  var cands=[{j:0,t:Infinity}];while(j<S.n){var t=S.P[j];while(j<S.n&&S.P[j]===t)j++;cands.push({j:j,t:t});}
+  cands.forEach(function(q){var v=costOfFlag(S,q.j,c);if(best===null||v<best.cost-1e-12||(Math.abs(v-best.cost)<=1e-12&&q.t>best.t))best={cost:v,t:q.t,j:q.j};});
+  return best;}
+var CGRID=[1,2,3,5,8,10,15,20,25];
+var KGRID=[0.5,0.75,1,1.25,1.5,2,2.5,3];
+var MGRID=[1,2,5,10,20];
+var TEST=null;function testSet(){if(!TEST)TEST=makeData(3000,31000);return TEST;}
+/* 한 벌의 자료에서 모든 것을 계산(100벌 확인용) */
+function runSet(D,withTest){var sA=oofLogit(colsA(D),D.y),sC=oofLogit(colsC(D),D.y),PA=sigAll(sA),PC=sigAll(sC),y=D.y,o={};
+  o.prev=mean(y);o.aucA=aucTrap(rocCurve(PA,y));o.aucC=aucTrap(rocCurve(PC,y));o.apA=prCurve(PA,y).ap;o.apC=prCurve(PC,y).ap;
+  var ord=rankOrder(PA);o.lift20=liftAt(ord,y,20).lift;o.lift10=liftAt(ord,y,10).lift;
+  o.cal={};KGRID.forEach(function(k){var Pk=scaleP(sA,k);o.cal[k]={gap:calibGap(calibBins(Pk,y,10)),brier:brier(Pk,y),auc:aucTrap(rocCurve(Pk,y))};});
+  if(withTest){var T=testSet(),wA=fitLogit(colsA(D),y),wC=fitLogit(colsC(D),y),tA=colsA(T).map(function(x){return sigmoid(linScore(wA,x));}),tC=colsC(T).map(function(x){return sigmoid(linScore(wC,x));}),
+      SA=costSorted(PA,y),SC=costSorted(PC,y),TA=costSorted(tA,T.y),TC=costSorted(tC,T.y);
+    o.cost={};CGRID.forEach(function(c){var bA=bestThr(SA,c),bC=bestThr(SC,c);
+      o.cost[c]={A:{t:bA.t,app:bA.cost,test:costOfFlag(TA,flagCount(TA,bA.t),c)*100/T.n},C:{t:bC.t,app:bC.cost,test:costOfFlag(TC,flagCount(TC,bC.t),c)*100/T.n}};});}
+  return o;}
+/* ═══════════ 이 자료의 값 ═══════════ */
+var D0=makeData(300,22000),Y=D0.y,NTR=D0.n,NPOS=sum(Y),NNEG=NTR-NPOS,PREV=NPOS/NTR;
+var SA=oofLogit(colsA(D0),Y),SC=oofLogit(colsC(D0),Y),PA=sigAll(SA),PC=sigAll(SC);
+var ROCA=rocCurve(PA,Y),ROCC=rocCurve(PC,Y),AUCA=aucTrap(ROCA),AUCC=aucTrap(ROCC),PAIRA=aucPairs(PA,Y),PAIRC=aucPairs(PC,Y);
+var TG=[],tt;for(tt=5;tt<=95;tt+=5)TG.push(tt);
+var S={t1:50,t2:30,mod2:'A',t3:30,m3:0,k3:20,k4:2,pl4:false,c5:3};
+var SETS=null;
+function tv(p){return pf(p/100,2);}
+function nz(v,d){return (v===null||v!==v)?'없음':pf(v,d===undefined?3:d);}
+function dirW(a,b,eps){eps=eps||5e-4;var d=b-a;return Math.abs(d)<=eps?'그대로':(d>0?'오릅니다':'내려갑니다');}
+function thrW(t){return t===Infinity?'아무도 점검 안 함':pf(t,3);}
+var G1=TG.map(function(p){var c=confAt(PA,Y,p/100),k=kappaOf(c);return {p:p,c:c,acc:k.po,kap:k.kappa};});
+function argBest(a,key){var b=0,i;for(i=1;i<a.length;i++)if(a[i][key]>a[b][key]+1e-12)b=i;return b;}
+
+/* ═══════════ §1 정확도와 카파 ═══════════ */
+function matrixHtml(c){var n=c.TP+c.FP+c.FN+c.TN;
+  return tbl(['','실제 고장','실제 정상','합'],[{c:['고장이라 판정',c.TP+' (TP)',c.FP+' (FP)','<b>'+(c.TP+c.FP)+'</b>']},{c:['정상이라 판정',c.FN+' (FN)',c.TN+' (TN)','<b>'+(c.FN+c.TN)+'</b>']},{c:['합','<b>'+(c.TP+c.FN)+'</b>','<b>'+(c.FP+c.TN)+'</b>',n]}]);}
+function draw1(){var t=S.t1/100,c=confAt(PA,Y,t),k=kappaOf(c),n=NTR;
+  T('oT1','t = '+pf(t,2));H('tb1a',matrixHtml(c));
+  var dN={TP:0,FP:0,FN:NPOS,TN:NNEG},dP={TP:NPOS,FP:NNEG,FN:0,TN:0},kN=kappaOf(dN),kP=kappaOf(dP);
+  H('tb1b',tbl(['규칙','정확도 <i>P</i><sub>o</sub>','우연 일치 <i>P</i><sub>e</sub>','카파 κ'],[
+    {c:['항상 정상',pf(kN.po,3),pf(kN.pe,3),'<b>'+mn(kN.kappa,3)+'</b>']},
+    {c:['항상 고장',pf(kP.po,3),pf(kP.pe,3),'<b>'+mn(kP.kappa,3)+'</b>']},
+    {c:['모델 A, t = '+pf(t,2),pf(k.po,3),pf(k.pe,3),'<b>'+mn(k.kappa,3)+'</b>'],cls:'hi'}]));
+  H('ro1','문턱 t = <b>'+pf(t,2)+'</b> 이면 고장이라 판정한 설비가 <b>'+(c.TP+c.FP)+'</b>대이고 그중 실제 고장이 <b>'+c.TP+'</b>대입니다. 정확도 <i>P</i><sub>o</sub> = ('+c.TP+' + '+c.TN+') ÷ '+n+' = <b>'+pf(k.po,3)+'</b>. 우연 일치 <i>P</i><sub>e</sub> = ('+(c.TP+c.FP)+' × '+(c.TP+c.FN)+' + '+(c.FN+c.TN)+' × '+(c.FP+c.TN)+') ÷ '+n+'² = <b>'+pf(k.pe,3)+'</b>. 카파 κ = ('+pf(k.po,3)+' − '+pf(k.pe,3)+') ÷ (1 − '+pf(k.pe,3)+') = <b>'+mn(k.kappa,3)+'</b> ('+kapWord(k.kappa)+').');
+  plot1(t);
+  var ba=argBest(G1,'acc'),bk=argBest(G1,'kap'),dummy=kN.po,hi=k.po-dummy;
+  H('cn1','<b>이 문턱에서</b> 모델 A 의 정확도 '+pf(k.po,3)+' 은 「항상 정상」의 '+pf(dummy,3)+' 보다 '+(Math.abs(hi)<5e-4?'같고':(hi>0?pf(hi*100,1)+' 포인트 높고':pf(-hi*100,1)+' 포인트 낮고'))+', 카파는 <b>'+mn(k.kappa,3)+'</b> 입니다. 이 300대에서 문턱 0.05~0.95 사이 정확도가 가장 높은 문턱은 <b>'+pf(G1[ba].p/100,2)+'</b>(정확도 '+pf(G1[ba].acc,3)+', 카파 '+mn(G1[ba].kap,3)+')이고, 카파가 가장 큰 문턱은 <b>'+pf(G1[bk].p/100,2)+'</b>(정확도 '+pf(G1[bk].acc,3)+', 카파 '+mn(G1[bk].kap,3)+')로 '+(ba===bk?'같습니다':'다릅니다')+'. 「항상 정상」과 「항상 고장」의 카파는 둘 다 <b>'+mn(kN.kappa,3)+'</b> 입니다.');}
+function kapWord(k){return k<0.2?'거의 없음':(k<0.4?'약함':(k<0.6?'보통':(k<0.8?'상당함':'거의 완벽')));}
+function plot1(t){var cv=$('cv1'),h=300,P=plotBase(cv,h,[0,1],[0,1],[0.05,0.25,0.5,0.75,0.95],[0,0.25,0.5,0.75,1],'문턱 t','점수',function(v){return pf(v,2);},48);if(!P)return;
+  var ctx=P.ctx,c0=P.c0,g=P.g,dumAcc=NNEG/NTR,xs=G1.map(function(o){return o.p/100;});
+  line(ctx,g.X(0),g.Y(dumAcc),g.X(1),g.Y(dumAcc),c0.grand,1.5,[5,4]);
+  ltxt(ctx,'항상 정상의 정확도 '+pf(dumAcc,3),g.X(0.02),g.Y(dumAcc)-8,c0.soft,'left','12px sans-serif',c0.card);
+  var pa=[],pk=[];G1.forEach(function(o){pa.push(o.acc);pk.push(o.kap);});
+  var Pp={ctx:ctx,X:g.X,Y:g.Y};polyline(Pp,xs,pa,c0.gA,2.2);polyline(Pp,xs,pk,c0.gB,2.2);
+  var i;for(i=0;i<xs.length;i++){dotAt(ctx,g.X(xs[i]),g.Y(pa[i]),2.5,c0.gA);dotAt(ctx,g.X(xs[i]),g.Y(pk[i]),2.5,c0.gB);}
+  var o=G1[TG.indexOf(S.t1)];line(ctx,g.X(t),P.r.y+P.r.h,g.X(t),P.r.y,c0.warn,1.2,[3,3]);
+  dotAt(ctx,g.X(t),g.Y(o.acc),6,c0.gA);dotAt(ctx,g.X(t),g.Y(o.kap),6,c0.gB);
+  legendRow('lg1',[[c0.gA,'정확도 <i>P</i><sub>o</sub>'],[c0.gB,'카파 κ'],[c0.grand,'항상 정상의 정확도 (점선)'],[c0.warn,'지금 문턱']]);}
+
+/* ═══════════ §2 ROC ═══════════ */
+function rocOf(m){return m==='A'?ROCA:ROCC;}
+function draw2(){var t=S.t2/100,m=S.mod2,P=m==='A'?PA:PC,c=confAt(P,Y,t),tpr=c.TP/NPOS,fpr=c.FP/NNEG;
+  T('oT2','t = '+pf(t,2));
+  btns('mb2',[['A','모델 A (진동 + 가동 시간)'],['C','모델 C (가동 시간만)']],m,'m');
+  var cv=$('cv2a'),w=cv.clientWidth,h=Math.max(280,Math.min(420,Math.round(w*0.8))),PL=plotBase(cv,h,[0,1],[0,1],[0,0.2,0.4,0.6,0.8,1],[0,0.2,0.4,0.6,0.8,1],'거짓 양성 비율 FP ÷ (FP+TN)','재현율',function(v){return pf(v,1);},50);
+  var cc=null;
+  if(PL){var ctx=PL.ctx,c0=PL.c0,g=PL.g;line(ctx,g.X(0),g.Y(0),g.X(1),g.Y(1),c0.grand,1.4,[5,4]);
+    var oth=m==='A'?ROCC:ROCA,cur=rocOf(m),colC=m==='A'?c0.gA:c0.gB,colO=m==='A'?c0.gB:c0.gA,Pp={ctx:ctx,X:g.X,Y:g.Y};
+    polyline(Pp,oth.map(function(p){return p.fpr;}),oth.map(function(p){return p.tpr;}),colO,1.6,[4,3]);
+    polyline(Pp,cur.map(function(p){return p.fpr;}),cur.map(function(p){return p.tpr;}),colC,2.6);
+    var jb=0,i;for(i=1;i<cur.length;i++)if(cur[i].tpr-cur[i].fpr>cur[jb].tpr-cur[jb].fpr+1e-12)jb=i;
+    ctx.beginPath();ctx.strokeStyle=c0.good;ctx.lineWidth=2;ctx.arc(g.X(cur[jb].fpr),g.Y(cur[jb].tpr),9,0,7);ctx.stroke();
+    line(ctx,g.X(fpr),g.Y(fpr),g.X(fpr),g.Y(tpr),c0.warn,1.4,[3,3]);
+    dotAt(ctx,g.X(fpr),g.Y(tpr),6.5,c0.warn);
+    ltxt(ctx,'t = '+pf(t,2),g.X(fpr)+(fpr>0.7?-10:10),g.Y(tpr)+(tpr>0.85?20:-9),c0.ink,fpr>0.7?'right':'left','bold 12px sans-serif',c0.card);
+    ltxt(ctx,'AUC '+pf(aucTrap(cur),3),g.X(0.97),g.Y(0.07),colC,'right','bold 13px sans-serif',c0.card);
+    ltxt(ctx,'찍기(대각선) 0.500',g.X(0.52),g.Y(0.42)+14,c0.soft,'left','12px sans-serif',c0.card);
+    legendRow('lg2',[[colC,(m==='A'?'모델 A':'모델 C')+' (실선)'],[colO,(m==='A'?'모델 C':'모델 A')+' (점선)'],[c0.warn,'지금 문턱의 점'],[c0.good,'재현율 − 거짓 양성 비율이 가장 큰 점(고리)']]);
+    cc=cur[jb];}
+  var cur2=rocOf(m),jb2=0,i2;for(i2=1;i2<cur2.length;i2++)if(cur2[i2].tpr-cur2[i2].fpr>cur2[jb2].tpr-cur2[jb2].fpr+1e-12)jb2=i2;
+  H('ro2','모델 '+m+', 문턱 t = <b>'+pf(t,2)+'</b> — TP '+c.TP+' · FP '+c.FP+' · FN '+c.FN+' · TN '+c.TN+'. 재현율 = '+c.TP+' ÷ ('+c.TP+' + '+c.FN+') = <b>'+pf(tpr,3)+'</b>, 거짓 양성 비율 = '+c.FP+' ÷ ('+c.FP+' + '+c.TN+') = <b>'+pf(fpr,3)+'</b>, 둘의 차 = <b>'+pf(tpr-fpr,3)+'</b> (이 곡선에서 가장 큰 차는 <b>'+pf(cur2[jb2].tpr-cur2[jb2].fpr,3)+'</b>, 그때 문턱은 확률 '+pf(cur2[jb2].thr,3)+').');
+  function jmax(R){var b=0,i;for(i=1;i<R.length;i++)if(R[i].tpr-R[i].fpr>R[b].tpr-R[b].fpr+1e-12)b=i;return R[b];}
+  var ja=jmax(ROCA),jc=jmax(ROCC);
+  H('tb2',tbl(['모델','AUC (곡선 아래 넓이, 사다리꼴)','AUC (고장이 위인 쌍의 비율)','재현율 − 거짓 양성 비율 최대','그때 문턱(확률)'],[
+    {c:['모델 A (진동 + 가동 시간)',pf(AUCA,3),pf(PAIRA.auc,3),pf(ja.tpr-ja.fpr,3),pf(ja.thr,3)],cls:m==='A'?'hi':''},
+    {c:['모델 C (가동 시간만)',pf(AUCC,3),pf(PAIRC.auc,3),pf(jc.tpr-jc.fpr,3),pf(jc.thr,3)],cls:m==='C'?'hi':''}]));
+  H('cn2','모델 A 의 AUC 는 곡선 아래 넓이로 <b>'+pf(AUCA,3)+'</b>, 고장·정상 한 쌍씩 모두 견줘 고장이 위인 비율로 <b>'+pf(PAIRA.auc,3)+'</b> 로 같은 수입니다('+PAIRA.pairs+'쌍 가운데 고장이 위 '+PAIRA.win+'쌍, 점수가 같은 쌍 '+PAIRA.tie+'쌍). 모델 C 는 <b>'+pf(AUCC,3)+'</b> 이고, 이 300대에서는 '+(AUCA>AUCC?'모델 A':'모델 C')+' 의 순위가 더 좋습니다. 새 자료에서도 되풀이되는지는 §5 의 100벌 표가 세어 줍니다.');}
+/* 쌍 뽑기 */
+var POSI=[],NEGI=[];Y.forEach(function(v,i){(v===1?POSI:NEGI).push(i);});
+var PR={n:0,w:0,t:0,last:[],rng:null,all:false};
+function prInit(){PR.n=0;PR.w=0;PR.t=0;PR.last=[];PR.rng=Rng(5150);PR.all=false;}
+function prDraw(k){var i;for(i=0;i<k;i++){var a=POSI[Math.floor(PR.rng()*POSI.length)],b=NEGI[Math.floor(PR.rng()*NEGI.length)];
+  PR.n++;var r=PA[a]>PA[b]?'고장이 위':(PA[a]===PA[b]?'같음':'정상이 위');if(r==='고장이 위')PR.w++;else if(r==='같음')PR.t++;
+  PR.last.push({a:a,b:b,r:r});if(PR.last.length>6)PR.last.shift();}PR.all=false;drawPairs();}
+function drawPairs(){
+  if(PR.all){H('ro2b','모든 쌍 <b>'+PAIRA.pairs+'</b>(= '+NPOS+' × '+NNEG+')쌍을 하나도 빠짐없이 견줬습니다. 고장이 위 <b>'+PAIRA.win+'</b>쌍, 같은 쌍 <b>'+PAIRA.tie+'</b>쌍, 정상이 위 <b>'+(PAIRA.pairs-PAIRA.win-PAIRA.tie)+'</b>쌍. 고장이 위인 비율 = ('+PAIRA.win+' + '+PAIRA.tie+' ÷ 2) ÷ '+PAIRA.pairs+' = <b>'+pf(PAIRA.auc,3)+'</b> 이고 곡선 아래 넓이 AUC <b>'+pf(AUCA,3)+'</b> 와 같습니다.');H('tb2b','');return;}
+  if(PR.n===0){H('ro2b','쌍을 뽑아 보세요. 뽑을 때마다 고장 설비 하나와 정상 설비 하나가 무작위(고정된 순서)로 나오고, 모델 A 가 준 확률을 견줍니다. 지금까지 0쌍입니다.');H('tb2b','');return;}
+  var est=(PR.w+PR.t/2)/PR.n;
+  H('ro2b','지금까지 <b>'+PR.n+'</b>쌍: 고장이 위 '+PR.w+'쌍, 같은 쌍 '+PR.t+'쌍. 고장이 위인 비율 = ('+PR.w+' + '+PR.t+' ÷ 2) ÷ '+PR.n+' = <b>'+pf(est,3)+'</b>. 곡선 아래 넓이 AUC = '+pf(AUCA,3)+', 차 = '+pf(est-AUCA,3)+'. 같은 쌍은 한 쌍을 두 번(복원) 뽑을 수도 있습니다.');
+  H('tb2b',tbl(['고장 설비 (번호 · 확률)','정상 설비 (번호 · 확률)','어느 쪽이 위인가'],PR.last.map(function(o){return {c:['#'+(o.a+1)+' · '+pf(PA[o.a],3),'#'+(o.b+1)+' · '+pf(PA[o.b],3),o.r]};})));}
+
+/* ═══════════ §3 PR·리프트 ═══════════ */
+var REP={};function repOf(i){if(!REP[i]){var m=MGRID[i],r=repNeg(PA,Y,m),roc=rocCurve(r.P,r.y),pr=prCurve(r.P,r.y);REP[i]={m:m,P:r.P,y:r.y,auc:aucTrap(roc),ap:pr.ap,pr:pr.pts,nneg:NNEG*m,prev:NPOS/(NPOS+NNEG*m)};}return REP[i];}
+var ORD=rankOrder(PA),PRA=prCurve(PA,Y);
+function draw3a(){var t=S.t3/100,R=repOf(S.m3),R1=repOf(0),c=confAt(R.P,R.y,t),k=kappaOf(c),prec=ratio(c.TP,c.TP+c.FP),rec=c.TP/NPOS,fpr=c.FP/R.nneg,acc=k.po;
+  T('oM3','m = '+R.m);T('oT3','t = '+pf(t,2));
+  var cv=$('cv3a'),w=cv.clientWidth,h=Math.max(280,Math.min(400,Math.round(w*0.75))),P=plotBase(cv,h,[0,1],[0,1],[0,0.2,0.4,0.6,0.8,1],[0,0.2,0.4,0.6,0.8,1],'재현율 TP ÷ (TP+FN)','정밀도 TP ÷ (TP+FP)',function(v){return pf(v,1);},50);
+  if(P){var ctx=P.ctx,c0=P.c0,g=P.g,Pp={ctx:ctx,X:g.X,Y:g.Y};
+    line(ctx,g.X(0),g.Y(R.prev),g.X(1),g.Y(R.prev),c0.grand,1.4,[5,4]);
+    ltxt(ctx,'기준선 = 유병률 '+pf(R.prev,3),g.X(0.98),g.Y(R.prev)-8,c0.soft,'right','12px sans-serif',c0.card);
+    if(S.m3>0)polyline(Pp,R1.pr.map(function(p){return p.rec;}),R1.pr.map(function(p){return p.prec;}),c0.gB,1.6,[4,3]);
+    polyline(Pp,R.pr.map(function(p){return p.rec;}),R.pr.map(function(p){return p.prec;}),c0.gA,2.6);
+    if(prec===prec){dotAt(ctx,g.X(rec),g.Y(prec),6.5,c0.warn);ltxt(ctx,'t = '+pf(t,2),g.X(rec)+(rec>0.8?-10:10),g.Y(prec)+(prec>0.85?20:-9),c0.ink,rec>0.8?'right':'left','bold 12px sans-serif',c0.card);}
+    ltxt(ctx,'평균 정밀도 '+pf(R.ap,3),g.X(0.97),g.Y(0.95),c0.gA,'right','bold 13px sans-serif',c0.card);
+    legendRow('lg3a',[[c0.gA,'정상 '+R.m+'배의 PR 곡선'],[c0.gB,S.m3>0?'정상 1배(원래 자료)의 PR 곡선(점선)':'비교할 이전 곡선 없음'],[c0.warn,'지금 문턱의 점'],[c0.grand,'기준선(점선)']]);}
+  H('ro3a','정상 설비 <b>'+R.nneg+'</b>대(원래의 '+R.m+'배)·고장 '+NPOS+'대, 유병률 <b>'+pf(R.prev,3)+'</b>. 문턱 t = <b>'+pf(t,2)+'</b> — TP '+c.TP+' · FP '+c.FP+' · FN '+c.FN+' · TN '+c.TN+'. 재현율 = <b>'+pf(rec,3)+'</b>, 정밀도 = '+(prec===prec?c.TP+' ÷ ('+c.TP+' + '+c.FP+') = <b>'+pf(prec,3)+'</b>':'점검하라고 한 설비가 0대라 정의되지 않음')+', 거짓 양성 비율 = <b>'+pf(fpr,3)+'</b>, 정확도 = <b>'+pf(acc,3)+'</b>, 카파 = <b>'+mn(k.kappa,3)+'</b>.');
+  var rows=MGRID.map(function(m,i){var Ri=repOf(i),ci=confAt(Ri.P,Ri.y,t),ki=kappaOf(ci);return {c:[m+'배',Ri.nneg,pf(Ri.prev,3),pf(Ri.auc,3),pf(Ri.ap,3),nz(ratio(ci.TP,ci.TP+ci.FP)),pf(ci.FP/Ri.nneg,3),pf(ki.po,3),mn(ki.kappa,3)],cls:i===S.m3?'hi':''};});
+  H('tb3',tbl(['정상 설비 배수','정상 수','유병률','AUC','평균 정밀도','정밀도 (t)','거짓 양성 비율 (t)','정확도 (t)','카파 (t)'],rows));
+  var Ri1=repOf(0),c1=confAt(Ri1.P,Ri1.y,t),k1=kappaOf(c1),p1=ratio(c1.TP,c1.TP+c1.FP);
+  H('cn3',S.m3===0?'지금은 원래 자료(m = 1)입니다. 배수 m 을 키워 보세요.':'정상 설비를 1배에서 <b>'+R.m+'배</b>로 늘리면(문턱 t = '+pf(t,2)+'): AUC 는 '+pf(Ri1.auc,3)+' → <b>'+pf(R.auc,3)+'</b>('+dirW(Ri1.auc,R.auc)+'), 거짓 양성 비율은 '+pf(c1.FP/Ri1.nneg,3)+' → <b>'+pf(fpr,3)+'</b>('+dirW(c1.FP/Ri1.nneg,fpr)+'), 재현율은 '+pf(c1.TP/NPOS,3)+' → <b>'+pf(rec,3)+'</b>('+dirW(c1.TP/NPOS,rec)+'), 정밀도는 '+nz(p1)+' → <b>'+nz(prec)+'</b>, 평균 정밀도는 '+pf(Ri1.ap,3)+' → <b>'+pf(R.ap,3)+'</b>('+dirW(Ri1.ap,R.ap)+'), 정확도는 '+pf(k1.po,3)+' → <b>'+pf(acc,3)+'</b>('+dirW(k1.po,acc)+'), 카파는 '+mn(k1.kappa,3)+' → <b>'+mn(k.kappa,3)+'</b>('+dirW(k1.kappa,k.kappa)+') 입니다.');}
+var KG=[];for(tt=5;tt<=100;tt+=5)KG.push(tt);
+var LIFT=KG.map(function(k){return liftAt(ORD,Y,k);});
+function draw3b(){var K=S.k3,L=liftAt(ORD,Y,K),idx=KG.indexOf(K);T('oK3','K = '+K+'%');
+  var cv=$('cv3b'),w=cv.clientWidth,h=Math.max(250,Math.min(320,Math.round(w*0.8))),P=plotBase(cv,h,[0,100],[0,1],[0,20,40,60,80,100],[0,0.25,0.5,0.75,1],'위 K % 점검','잡은 고장의 비율(재현율)',function(v){return String(v);},50);
+  if(P){var ctx=P.ctx,c0=P.c0,g=P.g,Pp={ctx:ctx,X:g.X,Y:g.Y};line(ctx,g.X(0),g.Y(0),g.X(100),g.Y(1),c0.grand,1.4,[5,4]);
+    polyline(Pp,[0].concat(KG),[0].concat(LIFT.map(function(o){return o.gain;})),c0.gA,2.6);
+    line(ctx,g.X(K),P.r.y+P.r.h,g.X(K),g.Y(L.gain),c0.warn,1.2,[3,3]);dotAt(ctx,g.X(K),g.Y(L.gain),6.5,c0.warn);
+    ltxt(ctx,pf(L.gain,3),g.X(K)+(K>70?-10:10),g.Y(L.gain)+(K>70?16:-9),c0.ink,K>70?'right':'left','bold 12px sans-serif',c0.card);
+    ltxt(ctx,'무작위 점검(점선)',g.X(97),g.Y(0.9),c0.soft,'right','12px sans-serif',c0.card);}
+  var cv2=$('cv3c'),lmax=Math.max.apply(null,LIFT.map(function(o){return o.lift;})),ymax=Math.ceil(lmax)+1,yt=[],q;for(q=0;q<=ymax;q++)yt.push(q);
+  var P3=plotBase(cv2,h,[0,100],[0,ymax],[0,20,40,60,80,100],yt,'위 K % 점검','리프트 (배)',function(v){return String(v);},50);
+  if(P3){var ctx2=P3.ctx,c02=P3.c0,g2=P3.g,Pq={ctx:ctx2,X:g2.X,Y:g2.Y};line(ctx2,g2.X(0),g2.Y(1),g2.X(100),g2.Y(1),c02.grand,1.4,[5,4]);
+    polyline(Pq,KG,LIFT.map(function(o){return o.lift;}),c02.gB,2.6);
+    line(ctx2,g2.X(K),P3.r.y+P3.r.h,g2.X(K),g2.Y(L.lift),c02.warn,1.2,[3,3]);dotAt(ctx2,g2.X(K),g2.Y(L.lift),6.5,c02.warn);
+    ltxt(ctx2,pf(L.lift,2)+'배',g2.X(K)+(K>70?-10:10),g2.Y(L.lift)-9,c02.ink,K>70?'right':'left','bold 12px sans-serif',c02.card);
+    ltxt(ctx2,'1배 = 무작위 점검(점선)',g2.X(97),g2.Y(1)+16,c02.soft,'right','12px sans-serif',c02.card);
+    legendRow('lg3b',[[c02.gA,'잡은 고장의 비율(재현율)'],[c02.gB,'리프트'],[c02.warn,'지금 K']]);}
+  var rnd=L.m*PREV,onPR=PRA.pts.some(function(p){return Math.abs(p.rec-L.gain)<1e-12&&Math.abs(p.prec-L.prec)<1e-12;});
+  H('ro3b','위 <b>'+K+'%</b> = <b>'+L.m+'</b>대를 점검합니다. 그 안의 실제 고장 <b>'+L.tp+'</b>대, 고장 비율(정밀도) = '+L.tp+' ÷ '+L.m+' = <b>'+pf(L.prec,3)+'</b>. 전체 고장 '+NPOS+'대 중 잡은 비율(재현율) = <b>'+pf(L.gain,3)+'</b>. 리프트 = '+pf(L.prec,3)+' ÷ 유병률 '+pf(PREV,3)+' = <b>'+pf(L.lift,3)+'</b>. 무작위로 같은 '+L.m+'대를 점검하면 기대 고장은 '+L.m+' × '+pf(PREV,3)+' = '+pf(rnd,1)+'대입니다. (재현율, 정밀도) = ('+pf(L.gain,3)+', '+pf(L.prec,3)+') 는 위 PR 곡선(m = 1) 위에 '+(onPR?'있습니다.':'있지 않습니다(점수가 같은 설비가 걸쳐 있음).'));
+  var sel=[10,20,30,50,100];
+  H('tb3b',tbl(['위 K %','점검 수','그 안의 고장','정밀도','재현율','리프트'],sel.map(function(k){var o=liftAt(ORD,Y,k);return {c:[k+'%',o.m,o.tp,pf(o.prec,3),pf(o.gain,3),pf(o.lift,3)],cls:k===K?'hi':''};})));
+  var L100=liftAt(ORD,Y,100),gt=KG.filter(function(k,i){return LIFT[i].lift>1+1e-12;});
+  H('cn3b','위 '+K+'% 를 점검하면 무작위보다 <b>'+pf(L.lift,2)+'배</b>의 고장을 잡습니다. K 를 100% 로 올리면 같은 집합을 점검하는 것이라 리프트는 <b>'+pf(L100.lift,3)+'</b> 입니다. 이 300대에서 리프트가 1 보다 큰 K 는 '+(gt.length===KG.length?'5%~100% 중 100% 를 뺀 모든 칸':(gt.length?gt[0]+'%~'+gt[gt.length-1]+'%':'없음'))+'입니다.');}
+
+/* ═══════════ §4 보정 ═══════════ */
+function calcK4(){var k=KGRID[S.k4],s=SA.map(function(v){return k*v;}),P,pl=null;
+  if(S.pl4){pl=platt(s,Y);P=pl.P;}else P=sigAll(s);
+  var bins=calibBins(P,Y,10);return {k:k,P:P,bins:bins,gap:calibGap(bins),br:brier(P,Y),auc:aucTrap(rocCurve(P,Y)),pl:pl};}
+function draw4(){var o=calcK4(),k=o.k,base=calcBase4(),nb=NTR/10;
+  T('oK4','k = '+pf(k,2));$('btnPl4').setAttribute('aria-pressed',S.pl4?'true':'false');$('btnPl4').classList.toggle('on',S.pl4);$('btnPl4').textContent=S.pl4?'한 겹 다시 맞춘 확률 보는 중 (누르면 끔)':'로지스틱 한 겹으로 다시 맞춰 보기';
+  var cv=$('cv4'),w=cv.clientWidth,h=Math.max(280,Math.min(420,Math.round(w*0.8))),P=plotBase(cv,h,[0,1],[0,1],[0,0.2,0.4,0.6,0.8,1],[0,0.2,0.4,0.6,0.8,1],'구간의 평균 예측 확률','구간의 실제 고장 비율',function(v){return pf(v,1);},50);
+  var out=0;
+  if(P){var ctx=P.ctx,c0=P.c0,g=P.g,i,N=40,xs=[],lo=[],hi=[];
+    for(i=0;i<=N;i++){var p=i/N,se=1.96*Math.sqrt(p*(1-p)/nb);xs.push(p);lo.push(Math.max(0,p-se));hi.push(Math.min(1,p+se));}
+    ctx.beginPath();for(i=0;i<=N;i++)ctx[i?'lineTo':'moveTo'](g.X(xs[i]),g.Y(hi[i]));for(i=N;i>=0;i--)ctx.lineTo(g.X(xs[i]),g.Y(lo[i]));ctx.closePath();ctx.globalAlpha=0.16;ctx.fillStyle=c0.acc2;ctx.fill();ctx.globalAlpha=1;
+    line(ctx,g.X(0),g.Y(0),g.X(1),g.Y(1),c0.grand,1.4,[5,4]);
+    var Pp={ctx:ctx,X:g.X,Y:g.Y};polyline(Pp,o.bins.map(function(b){return b.pm;}),o.bins.map(function(b){return b.om;}),c0.gA,1.4,[2,2]);
+    o.bins.forEach(function(b){var se=1.96*Math.sqrt(b.pm*(1-b.pm)/b.n),inside=Math.abs(b.om-b.pm)<=se;if(!inside)out++;dotAt(ctx,g.X(b.pm),g.Y(b.om),6,inside?c0.good:c0.bad);});
+    legendRow('lg4',[[c0.good,'대각선 띠 안의 구간'],[c0.bad,'띠 밖의 구간'],[c0.acc2,'띠 = 구간 '+nb+'대만으로도 생기는 흔들림(예측 ± 1.96 × 표준오차)'],[c0.grand,'대각선 = 정직한 확률']]);}
+  var m=o.bins,pmAll=mean(o.P),lowD=mean(m.slice(0,3).map(function(b){return b.om-b.pm;})),hiD=mean(m.slice(-3).map(function(b){return b.om-b.pm;}));
+  H('ro4','로짓 배율 k = <b>'+pf(k,2)+'</b>'+(S.pl4?' (한 겹 다시 맞춘 확률: 절편 '+mn(o.pl.w[0],3)+', 기울기 '+mn(o.pl.w[1],3)+')':'')+'. AUC = <b>'+pf(o.auc,3)+'</b>(원래 확률 k = 1 의 AUC '+pf(AUCA,3)+'; 차 '+pf(Math.abs(o.auc-AUCA),3)+'), Brier 점수 = <b>'+pf(o.br,3)+'</b>, 보정 어긋남 = <b>'+pf(o.gap,3)+'</b>. 평균 예측 '+pf(pmAll,3)+', 실제 고장 비율 '+pf(PREV,3)+'. 유병률만 쓰는 모델(모든 설비에 '+pf(PREV,3)+')의 Brier 점수는 π(1 − π) = <b>'+pf(PREV*(1-PREV),3)+'</b> 입니다. 예측이 가장 낮은 3구간에서 (관측 − 예측)의 평균은 '+sg(lowD,3)+', 가장 높은 3구간은 '+sg(hiD,3)+' 입니다.');
+  H('tb4',tbl(['구간(낮은 쪽부터)','설비 수','평균 예측','실제 고장 비율','관측 − 예측','차 ÷ 표준오차'],m.map(function(b,i){var se=Math.sqrt(b.pm*(1-b.pm)/b.n);return {c:[i+1,b.n,pf(b.pm,3),pf(b.om,3),sg(b.om-b.pm,3),pf((b.om-b.pm)/se,2)]};}).concat([{c:['전체',NTR,pf(pmAll,3),pf(PREV,3),sg(PREV-pmAll,3),'']}])));
+  var diffK=(k===1&&!S.pl4);
+  H('cn4',diffK?'<b>k = 1(원래 확률)</b>: AUC '+pf(o.auc,3)+', Brier '+pf(o.br,3)+', 보정 어긋남 '+pf(o.gap,3)+'. 10구간 중 대각선 띠 밖의 구간은 <b>'+out+'</b>개입니다. 한 구간이 띠를 벗어났다는 것만으로 모델이 틀렸다고 말하지 않습니다.':'<b>k = '+pf(k,2)+'</b>'+(S.pl4?'(한 겹 다시 맞춘 확률)':'')+': AUC '+pf(o.auc,3)+' 는 k = 1 의 '+pf(AUCA,3)+' 과 '+(Math.abs(o.auc-AUCA)<1e-9?'<b>정확히 같고</b>':'다르고')+', Brier 점수는 k = 1 의 '+pf(base.br,3)+' 에서 <b>'+pf(o.br,3)+'</b> 로 '+dirW(base.br,o.br,5e-4)+', 보정 어긋남은 '+pf(base.gap,3)+' 에서 <b>'+pf(o.gap,3)+'</b> 로 '+dirW(base.gap,o.gap,5e-4)+'. 대각선 띠 밖의 구간은 '+out+'개입니다.');}
+var BASE4=null;function calcBase4(){if(!BASE4){var P=sigAll(SA),b=calibBins(P,Y,10);BASE4={br:brier(P,Y),gap:calibGap(b)};}return BASE4;}
+function render4c(){if(!SETS)return;var rows=KGRID.map(function(k){var gaps=SETS.map(function(o){return o.cal[k].gap;}),brs=SETS.map(function(o){return o.cal[k].brier;}),b1=SETS.map(function(o){return o.cal[1].brier;}),
+    lower=0,i,maxd=0;for(i=0;i<SETS.length;i++){if(brs[i]<b1[i]-1e-12)lower++;maxd=Math.max(maxd,Math.abs(SETS[i].cal[k].auc-SETS[i].cal[1].auc));}
+    return {k:k,gap:mean(gaps),br:mean(brs),lower:lower,maxd:maxd};});
+  H('tb4c',tbl(['로짓 배율 k','보정 어긋남 (100벌 평균)','Brier 점수 (100벌 평균)','k = 1 보다 Brier 가 낮은 벌 (100벌 중)','AUC 가 k = 1 과 달라진 최대 폭'],rows.map(function(r){return {c:[pf(r.k,2),pf(r.gap,3),pf(r.br,3),r.lower,pf(r.maxd,3)],cls:r.k===1?'hi':''};})));
+  var bi=0,i;for(i=1;i<rows.length;i++)if(rows[i].br<rows[bi].br)bi=i;
+  var mx=Math.max.apply(null,rows.map(function(r){return r.maxd;})),k1=rows.filter(function(r){return r.k===1;})[0];
+  var lowCnt=rows.filter(function(r){return r.k!==1;}).map(function(r){return r.lower;});
+  H('cn4c','새 자료 100벌에서 Brier 점수 평균이 가장 낮은 k 는 <b>'+pf(rows[bi].k,2)+'</b>(평균 '+pf(rows[bi].br,3)+')입니다. k = 1 이 아닌 각 k 에서 <b>그 k 의 Brier 가 k = 1 보다 낮은 벌</b>은 '+Math.min.apply(null,lowCnt)+'~'+Math.max.apply(null,lowCnt)+'벌(100벌 중)이며, 보정 어긋남 평균도 k = 1 이 '+pf(k1.gap,3)+' 로 '+(rows.every(function(r){return r.gap>=k1.gap-1e-12;})?'가장 낮습니다':'가장 낮지는 않습니다')+'. AUC 는 모든 벌·모든 k 에서 k = 1 과 최대 <b>'+pf(mx,3)+'</b> 밖에 다르지 않습니다(순위가 같기 때문입니다).');}
+
+/* ═══════════ §5 비용 ═══════════ */
+var SSA=costSorted(PA,Y),SSC=costSorted(PC,Y),TT=null;
+function testInit(){if(TT)return TT;var T0=testSet(),wA=fitLogit(colsA(D0),Y),wC=fitLogit(colsC(D0),Y);
+  var tA=colsA(T0).map(function(x){return sigmoid(linScore(wA,x));}),tC=colsC(T0).map(function(x){return sigmoid(linScore(wC,x));});
+  TT={n:T0.n,np:sum(T0.y),A:costSorted(tA,T0.y),C:costSorted(tC,T0.y),aucA:aucTrap(rocCurve(tA,T0.y)),aucC:aucTrap(rocCurve(tC,T0.y))};return TT;}
+function draw5(){var c=CGRID[S.c5],bA=bestThr(SSA,c),bC=bestThr(SSC,c),X=testInit();T('oC5','c = '+c);
+  var cv=$('cv5'),w=cv.clientWidth,h=Math.max(280,Math.min(380,Math.round(w*0.6))),N=100,xs=[],ya=[],yc=[],i;
+  for(i=0;i<=N;i++){var t=i/N;xs.push(t);ya.push(costOfFlag(SSA,flagCount(SSA,t),c)*100/NTR);yc.push(costOfFlag(SSC,flagCount(SSC,t),c)*100/NTR);}
+  var ymax=Math.ceil(Math.max(Math.max.apply(null,ya),Math.max.apply(null,yc))/10)*10,P=plotBase(cv,h,[0,1],[0,ymax],[0,0.2,0.4,0.6,0.8,1],niceTicks(0,ymax,5).ticks,'문턱 t (이 300대의 5겹 확률)','100대당 비용 (오탐 1건 = 1)',function(v){return pf(v,1);},54);
+  if(P){var ctx=P.ctx,c0=P.c0,g=P.g,Pp={ctx:ctx,X:g.X,Y:g.Y};polyline(Pp,xs,ya,c0.gA,2.4);polyline(Pp,xs,yc,c0.gB,2.4);
+    function mark(b,S0,col,lab,dy){var tx=b.t===Infinity?1:b.t,v=b.cost*100/NTR;dotAt(ctx,g.X(tx),g.Y(v),6.5,col);ltxt(ctx,lab,g.X(tx)+(tx>0.85?-10:10),g.Y(v)+dy,col,tx>0.85?'right':'left','bold 12px sans-serif',c0.card);}
+    mark(bA,SSA,c0.gA,'A 최선 '+(bA.t===Infinity?'(점검 안 함)':'t = '+pf(bA.t,2)),-10);mark(bC,SSC,c0.gB,'C 최선 '+(bC.t===Infinity?'(점검 안 함)':'t = '+pf(bC.t,2)),18);
+    legendRow('lg5',[[c0.gA,'모델 A 의 비용 곡선'],[c0.gB,'모델 C 의 비용 곡선']]);}
+  var tA=costOfFlag(X.A,flagCount(X.A,bA.t),c)*100/X.n,tC=costOfFlag(X.C,flagCount(X.C,bC.t),c)*100/X.n,allT=(X.n-X.np)*100/X.n,noneT=c*X.np*100/X.n,allA=NNEG*100/NTR,noneA=c*NPOS*100/NTR;
+  H('tb5',tbl(['점검 방식','고른 문턱 (이 300대에서)','점검하는 설비의 비율 (이 300대)','이 300대의 100대당 비용 (고른 자료)','새 설비 3,000대의 100대당 비용 (채점 자료)'],[
+    {c:['모델 A (진동 + 가동 시간)',thrW(bA.t),pf(bA.j/NTR*100,0)+'%',pf(bA.cost*100/NTR,1),'<b>'+pf(tA,1)+'</b>'],cls:tA<tC-1e-9?'hi':''},
+    {c:['모델 C (가동 시간만)',thrW(bC.t),pf(bC.j/NTR*100,0)+'%',pf(bC.cost*100/NTR,1),'<b>'+pf(tC,1)+'</b>'],cls:tC<tA-1e-9?'hi':''},
+    {c:['설비를 전부 점검','0','100%',pf(allA,1),pf(allT,1)]},{c:['아무도 점검하지 않음','1 초과','0%',pf(noneA,1),pf(noneT,1)]}]));
+  H('ro5','미탐 비용비 c = <b>'+c+'</b> — 오탐 1건 = 1, 미탐 1건 = '+c+'. 전부 점검하면 100대당 비용은 정상 수만큼, 아무도 점검하지 않으면 고장 수 × '+c+' 만큼입니다. 새 설비 3,000대(고장 '+X.np+'대)에서 모델 A 의 AUC 는 '+pf(X.aucA,3)+', 모델 C 는 '+pf(X.aucC,3)+' 입니다(이 300대로 맞춘 모델).');
+  var df=tC-tA,best=Math.min(tA,tC,allT,noneT);
+  H('cn5','c = <b>'+c+'</b> 에서 새 설비 3,000대의 100대당 비용은 모델 A <b>'+pf(tA,1)+'</b>, 모델 C <b>'+pf(tC,1)+'</b> 이라 '+(Math.abs(df)<=0.05?'둘이 같습니다':(df>0?'모델 A 가 '+pf(df,1)+' 쌉니다':'모델 C 가 '+pf(-df,1)+' 쌉니다'))+'. 전부 점검의 '+pf(allT,1)+' 와 견주면 모델 A 는 '+pf((allT-tA)/allT*100,1)+'%, 모델 C 는 '+pf((allT-tC)/allT*100,1)+'% 만큼 '+((allT-tA)<-0.05||(allT-tC)<-0.05?'(음수는 전부 점검보다 비싸다는 뜻) ':'')+'덜 듭니다. 한 벌에서의 이 차이가 새 자료에서도 되풀이되는지는 아래 100벌 표가 답합니다.');}
+function render5c(){if(!SETS)return;var rows=CGRID.map(function(c){var d=SETS.map(function(o){return o.cost[c].C.test-o.cost[c].A.test;}),aw=d.filter(function(v){return v>1e-9;}).length,cw=d.filter(function(v){return v<-1e-9;}).length,m=mean(d),se=sdOf(d)/Math.sqrt(d.length);return {c:c,aw:aw,cw:cw,tie:d.length-aw-cw,m:m,se:se,z:m/se};});
+  var aucWins=SETS.filter(function(o){return o.aucA>o.aucC;}).length;
+  H('tb5c',tbl(['미탐 비용비 c','A 가 더 싼 벌','C 가 더 싼 벌','같은 벌','100대당 비용 차 (C − A) 평균 ± 표준오차','차 ÷ 표준오차'],rows.map(function(r){return {c:[r.c,r.aw,r.cw,r.tie,sg(r.m,2)+' ± '+pf(r.se,2),pf(r.z,1)],cls:r.c===CGRID[S.c5]?'hi':''};})));
+  var mx=rows.reduce(function(a,b){return b.cw>a.cw?b:a;}),pos=rows.every(function(r){return r.m>0;}),weak=rows.filter(function(r){return r.z<2;}).map(function(r){return r.c;});
+  H('cn5c','AUC 는 100벌 중 <b>'+aucWins+'</b>벌에서 모델 A 가 더 높았습니다. 그런데 100대당 비용으로는 c = '+mx.c+' 에서 <b>C 가 더 싼 벌이 '+mx.cw+'벌</b>(A 가 더 싼 벌 '+mx.aw+'벌)이고, 100벌 평균 차이는 '+(pos?'모든 c 에서 모델 A 가 싼 쪽(양수)입니다':'c 에 따라 부호가 바뀝니다')+'. 이 편은 「평균 차 ÷ 표준오차가 2 이상이면 구별됨」으로 읽으므로 '+(weak.length?'c = '+weak.join('·')+' 에서는 구별하지 않습니다':'모든 c 에서 구별됩니다')+'. 즉 AUC 가 더 높은 모델이 평균적으로는 쌌지만, c 가 클수록 두 모델이 대부분의 설비를 점검하는 쪽(위 표의 점검 비율)으로 모여 차이가 줄고 한 벌에서는 우열이 뒤집히기도 합니다.');}
+
+/* ═══════════ 100벌 계산 ═══════════ */
+function ensureSets(progId,done){if(SETS){done();return;}var out=[],q=0;T(progId,'계산 중 … (끝나면 이 자리에 나타납니다)');
+  function step(){var end=Math.min(100,q+10);for(;q<end;q++)out.push(runSet(makeData(300,24000+10007*(q+1)),true));
+    if(q<100){T(progId,'계산 중 … '+q+' / 100 (끝나면 이 자리에 나타납니다)');setTimeout(step,0);}else{SETS=out;T(progId,'');done();}}
+  setTimeout(step,20);}
+var SH={};
+function renderSets(){if(SH[4])render4c();if(SH[5])render5c();}
+/* ═══════════ 값 채우기·이벤트 ═══════════ */
+function fillQv(){var dumAcc=NNEG/NTR,acc05=kappaOf(confAt(PA,Y,0.5)).po;
+  qv('nrows',String(NTR+1));qv('npos',String(NPOS));qv('prev',pf(PREV,3));qv('dumAcc',pf(dumAcc,3));qv('acc05',pf(acc05,3));qv('accGap',pf((acc05-dumAcc)*100,1));}
+function drawAll(){draw1();draw2();drawPairs();draw3a();draw3b();draw4();draw5();if(SETS)renderSets();}
+function init(){
+  T('pyCode',PY_CODE);T('pyOut',PY_OUT);H('pyEnv',esc(PY_ENV));
+  H('dataTb','<tr><th>id</th><th>vib</th><th>hours</th><th>fail</th></tr>'+D0.vib.map(function(v,i){return '<tr><td>'+(i+1)+'</td><td>'+pf(v,1)+'</td><td>'+pf(D0.hrs[i],1)+'</td><td>'+Y[i]+'</td></tr>';}).join(''));
+  prInit();fillQv();drawAll();}
+$('sT1').addEventListener('input',function(){S.t1=+this.value;draw1();});
+$('btnT1a').addEventListener('click',function(){S.t1=G1[argBest(G1,'acc')].p;$('sT1').value=S.t1;draw1();});
+$('btnT1k').addEventListener('click',function(){S.t1=G1[argBest(G1,'kap')].p;$('sT1').value=S.t1;draw1();});
+$('btnT1h').addEventListener('click',function(){S.t1=50;$('sT1').value=50;draw1();});
+$('sT2').addEventListener('input',function(){S.t2=+this.value;draw2();});
+onBtn('mb2',function(b){S.mod2=b.getAttribute('data-m');draw2();});
+$('pr1').addEventListener('click',function(){prDraw(1);});
+$('pr100').addEventListener('click',function(){prDraw(100);});
+$('prAll').addEventListener('click',function(){PR.all=true;drawPairs();});
+$('prReset').addEventListener('click',function(){prInit();drawPairs();});
+$('sM3').addEventListener('input',function(){S.m3=+this.value;draw3a();});
+$('sT3').addEventListener('input',function(){S.t3=+this.value;draw3a();});
+$('sK3').addEventListener('input',function(){S.k3=+this.value;draw3b();});
+$('sK4').addEventListener('input',function(){S.k4=+this.value;draw4();});
+$('btnPl4').addEventListener('click',function(){S.pl4=!S.pl4;draw4();});
+$('sC5').addEventListener('input',function(){S.c5=+this.value;draw5();if(SETS&&SH[5])render5c();});
+$('run4').addEventListener('click',function(){var b=$('run4');b.disabled=true;ensureSets('prog4',function(){b.disabled=false;SH[4]=1;$('res4').style.display='';renderSets();});});
+$('run5').addEventListener('click',function(){var b=$('run5');b.disabled=true;ensureSets('prog5',function(){b.disabled=false;SH[5]=1;$('res5').style.display='';renderSets();});});
+$('dlCsv').addEventListener('click',function(){dl('plant22.csv',[csvOf(D0)]);});
+$('togTb').addEventListener('click',function(){var b=$('dtabBox'),o=b.style.display==='none';b.style.display=o?'':'none';$('togTb').textContent=o?'파일 접기':'파일 펼치기';});
+window.addEventListener('resize',drawAll);
+init();
+</script>
+<script src="../tutor.js"></script>
+</body></html>

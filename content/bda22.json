@@ -12,6 +12,14 @@
   },
   "xref": [
    {
+    "href": "adp/labs/0035-bda22-classifier-metrics.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "22장 · 분류 모델 성능 측정",
+    "icon": "📖",
+    "track": "bda"
+   },
+   {
     "href": "ai.html",
     "scene": "ai4_01",
     "label": "혼동행렬",
@@ -33,6 +41,14 @@
   },
   "xref": [
    {
+    "href": "adp/labs/0035-bda22-classifier-metrics.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "22장 · 분류 모델 성능 측정",
+    "icon": "📖",
+    "track": "bda"
+   },
+   {
     "href": "calculus.html",
     "scene": "calc6_02",
     "label": "정적분 = 넓이",
@@ -51,7 +67,17 @@
   "problem": {
    "q": "상위 100%(전부 점검)를 선택하면 리프트는 얼마가 될까요? 그 이유는?",
    "solution": "정확히 1.0이 됩니다. 상위 100%를 고른다는 것은 전체 설비를 다 점검한다는 뜻이므로, 그 안의 고장 비율은 정확히 전체 고장률과 같아집니다(같은 집합이니까요). 리프트=1은 「모델의 순위를 전혀 활용하지 않은 것과 같다」는 뜻이며, 리프트가 1보다 커야만 모델이 무작위 선택보다 실제로 유용하다고 말할 수 있습니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "adp/labs/0035-bda22-classifier-metrics.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "22장 · 분류 모델 성능 측정",
+    "icon": "📖",
+    "track": "bda"
+   }
+  ]
  },
  "bda22_04": {
   "ch": "빅데이터 분석 제22장 · 분류 모델 성능 측정",
@@ -65,6 +91,14 @@
    "solution": "꼭 그런 것은 아닙니다. 이번 예제는 설비가 80대뿐이라 5구간으로 나누면 구간마다 표본이 16개 정도밖에 되지 않고, 그중 실제 고장은 훨씬 더 적습니다. 이렇게 표본이 적으면 「실제 관측 비율」 자체가 우연에 의해 크게 흔들립니다(동전을 16번 던져 나온 앞면 비율이 진짜 확률과 정확히 같지 않은 것과 같은 이유). 즉 이번 장면의 약간의 어긋남은 모델의 결함이라기보다 <b>작은 표본이 만드는 자연스러운 잡음</b>일 가능성이 큽니다 — 실전에서는 표본이 훨씬 클 때 보정곡선을 신뢰합니다."
   },
   "xref": [
+   {
+    "href": "adp/labs/0035-bda22-classifier-metrics.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "22장 · 분류 모델 성능 측정",
+    "icon": "📖",
+    "track": "bda"
+   },
    {
     "href": "math.html",
     "scene": "ch16_01",
@@ -80,12 +114,20 @@
   "title": "어떤 지표로 고를 것인가",
   "narr": "지금까지 카파·ROC·AUC·PR·리프트·보정까지 여러 지표를 만들었습니다. 이제 마지막 질문 — <b>어떤 지표로 최종 모델을 고를 것인가</b>입니다. 진동과 가동시간을 함께 쓰는 모델 A는 가동시간 하나만 쓰는 모델 C보다 AUC(순위 매기는 능력)가 높습니다. 하지만 실제 의사결정은 「미탐(고장을 놓침) 1건의 비용이 오탐(멀쩡한데 점검) 1건의 몇 배인가」로 갈립니다. 총비용은 이 80대에서 센 오탐 건수×1 + 미탐 건수×비용비입니다. 이 비용비를 슬라이더로 1부터 25까지 올리면서 두 모델 각각의 총비용이 가장 낮은 임계값을 실제로 찾아 보면, 비용비가 낮을 때는 A가 확실히 저렴하지만 비용비가 커지면 두 모델 모두 거의 모든 설비를 점검하게 되어 총비용 차이가 한두 건으로 줄어듭니다. 한두 건 차이는 우연과 구분되지 않으므로 C가 이긴다고 말할 수 없습니다.",
   "more": "<b>AUC가 「전체적으로 좋다」와 「이 결정에서 좋다」는 다르다</b>: AUC는 모든 가능한 임계값에 걸친 평균적인 순위 능력을 요약한 값입니다. 하지만 실제로는 단 하나의 임계값(그리고 단 하나의 비용 구조)에서만 모델을 운영합니다. 이번 장면에서 A는 비용비가 낮은 구간에서 확실히 이기지만, 미탐 비용이 극단적으로 커지면 최적 임계값이 거의 0으로 내려가 모든 설비를 점검하는 정책으로 수렴하고 두 모델의 차이가 사라집니다. 이 지점에서는 모델의 순위보다 「얼마나 많이 점검할 것인가」라는 운영 정책이 총비용을 정합니다. 22.4의 모델 B는 A의 확률을 극단으로 민 변형이라 순위가 같아 여기서는 따로 비교하지 않았습니다.\n\n<b>유병률도 같은 방식으로 결과를 바꾼다</b>: 이번 장면은 비용비를 슬라이더로 바꿨지만, 같은 원리가 「고장률이 21%가 아니라 2%인 다른 공장에 이 모델을 그대로 옮겨 쓴다면」이라는 질문에도 적용됩니다. 유병률이 달라지면 정밀도·리프트·총비용이 모두 다시 계산돼야 하며, 한 데이터셋에서 「최고」였던 모델이 다른 유병률에서는 그렇지 않을 수 있습니다. 그래서 모델을 실전에 배포하기 전에는 반드시 <b>배포 환경의 실제 비용·유병률</b>을 대입해 지표를 다시 계산해봐야 합니다.",
-  "more_en": "Model A's AUC (0.761) beats model C's (0.670) uniformly, but scanning actual expected cost (FP×1 + FN×cost_ratio) at each model's optimal threshold across cost ratios 1–25 reveals a genuine crossover: A is cheaper at low false-negative costs, but C becomes cheaper once the ratio passes roughly 16 — proof that a single rank-based metric can recommend the wrong model once real decision costs are considered.",
+  "more_en": "Model A's AUC (0.761) is higher than model C's (0.670), but at each cost ratio the total cost depends on the threshold chosen. As the miss-to-false-alarm cost ratio grows, both models end up inspecting almost every unit and the cost gap shrinks to a case or two on these 80 units, which cannot be told apart from chance; the document version checks the same question on 100 fresh datasets.",
   "problem": {
    "q": "만약 이 공장에서 고장 1건을 놓치면 생산 라인 전체가 멈춰 막대한 손실이 나는 상황(미탐 비용이 극단적으로 큼)이라면, AUC만 보고 모델을 고르는 것이 왜 위험할 수 있을까요?",
    "solution": "AUC는 모든 임계값에 걸친 평균적인 순위 능력이라, 미탐 비용이 극단적으로 큰 이 상황에서 실제로 쓰일 「매우 낮은 임계값(거의 다 고장으로 의심)」 구간에서 어느 모델이 더 나은지는 따로 보장해 주지 않습니다. 이번 장면에서 확인했듯 비용비가 커지면 AUC가 높은 A와 낮은 C의 총비용이 거의 같아집니다 — 두 모델 모두 순위가 거의 쓰이지 않는 「거의 전부 점검」 정책에 가까워지기 때문입니다. 그래서 AUC 차이만 보고 더 비싼 모델(센서·계산 비용이 더 드는 쪽)을 고르면 비용 대비 얻는 것이 없을 수 있고, 반대로 비용비가 낮은 환경에서는 A가 뚜렷이 이깁니다. 모델은 AUC 하나가 아니라 배포 환경의 비용 구조를 대입한 총비용으로 골라야 합니다."
   },
   "xref": [
+   {
+    "href": "adp/labs/0035-bda22-classifier-metrics.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "22장 · 분류 모델 성능 측정",
+    "icon": "📖",
+    "track": "bda"
+   },
    {
     "href": "ai.html",
     "scene": "ai4_04",
