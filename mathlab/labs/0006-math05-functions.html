@@ -185,7 +185,7 @@ tr.cur td{background:var(--tint);font-weight:800}
 
 <section id="sec2">
 <h2><span class="no">2</span>짝을 점으로 — 좌표평면과 그래프</h2>
-<p>수직선 둘을 직각으로 겹쳐 놓으면 평면에 눈금이 생깁니다. 가로 수직선을 <b>x 축</b>(가로축), 세로 수직선을 <b>y 축</b>(세로축), 둘이 만나는 점 0 을 <b>원점</b>이라 하고, 이렇게 눈금을 가진 평면을 <b>좌표평면</b>이라 합니다. 평면의 점은 수 둘의 짝으로 이름을 얻습니다. 원점에서 x 축 방향으로 x, y 축 방향으로 y 만큼 간 점이 <b>(x, y)</b> 이고, 이 짝을 점의 <b>좌표</b>라 합니다. 순서가 중요해서 (2, 5) 와 (5, 2) 는 서로 다른 점입니다.</p>
+<p>수직선 둘을 직각으로 겹쳐 놓으면 평면에 눈금이 생깁니다. 가로 수직선을 <b>x 축</b>(가로축), 세로 수직선을 <b>y 축</b>(세로축), 둘이 만나는 점 0 을 <b>원점</b>이라 하고, 이렇게 눈금을 가진 평면을 <b>좌표평면</b>이라 합니다. 두 축은 평면을 네 부분으로 나누고, 오른쪽 위에서 시계 반대 방향으로 차례로 <b>1 사분면, 2 사분면, 3 사분면, 4 사분면</b>이라 부릅니다. 평면의 점은 수 둘의 짝으로 이름을 얻습니다. 원점에서 x 축 방향으로 x, y 축 방향으로 y 만큼 간 점이 <b>(x, y)</b> 이고, 이 짝을 점의 <b>좌표</b>라 합니다. 순서가 중요해서 (2, 5) 와 (5, 2) 는 서로 다른 점입니다.</p>
 <p>3장 <a href="./0004-math03-equations.html#sec4">§4</a> 에서 식의 값을 높이로 점을 찍어 이은 선을 그래프라 불렀습니다. 이제 정확히 정합니다. 함수 f 의 <b>그래프</b>는 정의역의 모든 입력 x 에 대해 점 (x, f(x)) 를 찍은 점 전체입니다. 이 절에서는 §1 과 달리 입력으로 −3 부터 4 까지 <b>모든 실수</b>를 허락합니다. 점을 몇 개 찍느냐는 간격 h 로 정합니다. x = −3, −3 + h, −3 + 2h, … 처럼 h 씩 건너뛰며 찍으므로, h 가 작을수록 점이 촘촘해져 이어진 선처럼 보입니다.</p>
 <p>함수의 조건은 그림에서 어떻게 보일까요? 입력 t 에 대한 점들은 x 좌표가 t 인 점들, 곧 x = t 인 세로선 위의 점들입니다. 입력 t 의 출력이 정확히 하나이면 세로선과 그래프가 정확히 한 점에서 만납니다. 그래서 정의역 안의 <b>어떤 세로선도 그래프와 한 점에서만 만나면 함수의 그래프</b>입니다. 이것을 <b>세로선 시험</b>이라 부르겠습니다.</p>
 
@@ -611,7 +611,7 @@ function draw1(){
   var r=R1,x=sv('f1x'),i,g=G('cv1',function(W,mob){return mob?196:210;}),k=g.col,W=g.W,H=g.H,o=outs1(r,x);
   out('f1xo',sg(x));
   var cy=H/2+4,lx=40,rx=W-40,bw=Math.min(220,W*0.42),cx=W/2,c=g.x;
-  function node(X,Y,txt,col){c.beginPath();c.arc(X,Y,29,0,7);c.fillStyle=rgba(col,.2);c.fill();c.strokeStyle=col;c.lineWidth=2.2;c.stroke();g.F=12;T(g,txt,X,Y,k.ink,'center',true);}
+  function node(X,Y,txt,col){c.beginPath();c.arc(X,Y,29,0,7);c.fillStyle=rgba(col,.2);c.fill();c.strokeStyle=col;c.lineWidth=2.2;c.stroke();g.F=14;T(g,txt,X,Y,k.ink,'center',true);}
   c.fillStyle=rgba(k.f,.14);rrect(c,cx-bw/2,cy-26,bw,52,10);c.fill();c.strokeStyle=k.f;c.lineWidth=2.2;c.stroke();
   if(!fitT(g,RN1[r],cx,cy,bw,k.ink)){g.F=11;T(g,RN1[r],cx,cy,k.ink,'center',true);}
   arrow(g,lx+31,cy,cx-bw/2-3,cy,k.ax,2);
@@ -670,19 +670,19 @@ function draw3(){
   var a=val('f3a'),b=val('f3b'),x1=val('f3x'),w=val('f3w'),i,j;
   out('f3ao',sg(a));out('f3bo',sg(b));out('f3xo',sg(x1));out('f3wo',String(w));
   var x2=x1+w,y1=a*x1+b,y2=a*x2+b,dy=y2-y1;
-  var g=G('cv3',function(W,mob){return mob?330:400;}),k=g.col,P=EQP(g,0,-12,24),bx=[],c=g.x;P.axes();
+  var g=G('cv3',function(W,mob){return mob?330:400;}),k=g.col,P=EQP(g,0,-10,20),bx=[],c=g.x;P.axes();
   clipTo(g,P,function(){P.curve(function(x){return a*x+b;},k.f,2.8);
     c.save();c.setLineDash([5,4]);c.strokeStyle=k.p;c.lineWidth=1.8;c.beginPath();c.moveTo(P.X(x1),P.Y(y1));c.lineTo(P.X(x2),P.Y(y1));c.lineTo(P.X(x2),P.Y(y2));c.stroke();c.restore();});
   var xs=a!==0?fr(-b,a):null;
   var list=[[0,b,k.d]];if(xs&&b!==0)list.push([fval(xs),0,k.r]);
   list.push([x1,y1,k.p,6]);list.push([x2,y2,k.p,6]);
   dots(P,bx,list);
-  put(g,P,bx,'y절편 (0, '+sg(b)+')',0,b,k.d,[[12,-14,'left'],[12,14,'left'],[-12,-14,'right'],[-12,14,'right']]);
-  if(xs&&b!==0)put(g,P,bx,'x절편 ('+fstr(xs)+', 0)',fval(xs),0,k.r,[[0,18,'center'],[0,-18,'center'],[14,-14,'left'],[-14,14,'right']]);
-  put(g,P,bx,'A',x1,y1,k.ink,[[-12,0,'right'],[12,0,'left'],[0,-14,'center'],[0,14,'center']]);
-  put(g,P,bx,'B',x2,y2,k.ink,[[12,0,'left'],[-12,0,'right'],[0,-14,'center'],[0,14,'center']]);
-  if(P.inside((x1+x2)/2,y1))put(g,P,bx,'가로 '+w,(x1+x2)/2,y1,k.p,[[0,16,'center'],[0,-16,'center'],[0,30,'center']]);
-  if(P.inside(x2,(y1+y2)/2)&&dy!==0)put(g,P,bx,'세로 '+sg(dy),x2,(y1+y2)/2,k.p,[[12,0,'left'],[-12,0,'right']]);
+  put(g,P,bx,'y절편 (0, '+sg(b)+')',0,b,k.d,[[12,-14,'left'],[12,14,'left'],[-12,-14,'right'],[-12,14,'right'],[-18,-18,'right'],[18,-18,'left'],[-18,18,'right'],[18,18,'left'],[-32,0,'right'],[32,0,'left'],[0,-32,'center'],[0,32,'center']]);
+  if(xs&&b!==0)put(g,P,bx,'x절편 ('+fstr(xs)+', 0)',fval(xs),0,k.r,[[0,18,'center'],[0,-18,'center'],[14,-14,'left'],[-14,14,'right'],[-18,-18,'right'],[18,-18,'left'],[-18,18,'right'],[18,18,'left'],[-32,0,'right'],[32,0,'left'],[0,-32,'center'],[0,32,'center']]);
+  if(P.inside(x1,y1))put(g,P,bx,'A',x1,y1,k.ink,[[-12,0,'right'],[12,0,'left'],[0,-14,'center'],[0,14,'center'],[-18,-18,'right'],[18,-18,'left'],[-18,18,'right'],[18,18,'left'],[-32,0,'right'],[32,0,'left'],[0,-32,'center'],[0,32,'center']]);
+  if(P.inside(x2,y2))put(g,P,bx,'B',x2,y2,k.ink,[[12,0,'left'],[-12,0,'right'],[0,-14,'center'],[0,14,'center'],[-18,-18,'right'],[18,-18,'left'],[-18,18,'right'],[18,18,'left'],[-32,0,'right'],[32,0,'left'],[0,-32,'center'],[0,32,'center']]);
+  if(P.inside((x1+x2)/2,y1))put(g,P,bx,'가로 '+w,(x1+x2)/2,y1,k.p,[[0,16,'center'],[0,-16,'center'],[0,30,'center'],[-18,-18,'right'],[18,-18,'left'],[-18,18,'right'],[18,18,'left'],[-32,0,'right'],[32,0,'left'],[0,-32,'center'],[0,32,'center']]);
+  if(P.inside(x2,(y1+y2)/2)&&dy!==0)put(g,P,bx,'세로 '+sg(dy),x2,(y1+y2)/2,k.p,[[12,0,'left'],[-12,0,'right'],[-18,-18,'right'],[18,-18,'left'],[-18,18,'right'],[18,18,'left'],[-32,0,'right'],[32,0,'left'],[0,-32,'center'],[0,32,'center']]);
   var all=true,xx,ww;for(xx=-3;xx<=3;xx++)for(ww=1;ww<=3;ww++)if(((a*(xx+ww)+b)-(a*xx+b))/ww!==a)all=false;
   var items=[base2(a===1&&b===1&&x1===-2&&w===2,'a = 1, b = 1, x₁ = −2, w = 2'),
     '<span>함수 : <b>f(x) = '+polyStr([a,b])+'</b>'+(a===0?'. a 가 0 이어서 x 항이 없고 출력이 입력과 무관하게 '+sg(b)+' 입니다. 일차함수가 아니라 상수함수입니다.':'')+'</span>',
@@ -785,8 +785,8 @@ function draw6(){
     items.push('<span>입력 '+fm(x)+' : y = k / x = '+sg(k0)+' / '+pr(x)+' = <b>'+fstr(fy)+'</b>'+(fy.d===1?'':' ≈ '+fm(y,3))+(P.inside(x,y)?'':' (이 점은 그림 범위 밖입니다)')+'</span>');
     items.push('<span>입력과 출력의 곱 x × y = '+pr(x)+' × '+pr(fy.d===1?fy.n:y,3)+' = <b>'+fm(x*y,3)+'</b> = k '+ok(Math.abs(x*y-k0)<1e-9)+'. 원점에 대해 마주 보는 점 (−x, −y) = ('+fm(-x)+', '+fm(-y,3)+') 도 그래프 위에 있습니다 '+ok(Math.abs(k0/(-x)-(-y))<1e-9)+'</span>');}
   if(k0!==0){
-    items.push('<span>가까워지는 표 (0 쪽) : '+xs1.map(function(v){return 'x = '+v+' → y = '+sci(k0/v);}).join(', ')+' → 입력이 작아질수록 |y| 가 커집니다 '+ok(Math.abs(k0/xs1[2])>Math.abs(k0/xs1[1])&&Math.abs(k0/xs1[1])>Math.abs(k0/xs1[0]))+'</span>');
-    items.push('<span>가까워지는 표 (큰 쪽) : '+xs2.map(function(v){return 'x = '+v+' → y = '+sci(k0/v);}).join(', ')+' → |y| 는 0 에 가까워지지만 어느 줄도 0 이 아닙니다 '+ok(xs2.every(function(v){return k0/v!==0;})&&Math.abs(k0/xs2[2])<Math.abs(k0/xs2[0]))+'. 그래서 곡선이 점근선 y = 0 에 닿지 않습니다.</span>');
+    items.push('<span>가까워지는 표 (0 쪽) : '+xs1.map(function(v){return 'x = '+v+' → y = '+fm(k0/v,4);}).join(', ')+' → 입력이 작아질수록 |y| 가 커집니다 '+ok(Math.abs(k0/xs1[2])>Math.abs(k0/xs1[1])&&Math.abs(k0/xs1[1])>Math.abs(k0/xs1[0]))+'</span>');
+    items.push('<span>가까워지는 표 (큰 쪽) : '+xs2.map(function(v){return 'x = '+v+' → y = '+fm(k0/v,4);}).join(', ')+' → |y| 는 0 에 가까워지지만 어느 줄도 0 이 아닙니다 '+ok(xs2.every(function(v){return k0/v!==0;})&&Math.abs(k0/xs2[2])<Math.abs(k0/xs2[0]))+'. 그래서 곡선이 점근선 y = 0 에 닿지 않습니다.</span>');
     items.push('<span>그래프는 '+(k0>0?'1 사분면과 3 사분면(x, y 의 부호가 같은 곳)':'2 사분면과 4 사분면(x, y 의 부호가 다른 곳)')+'에 놓입니다. xy = k 가 '+(k0>0?'양수':'음수')+'이기 때문입니다.</span>');
   } else items.push('<span>k 가 0 이면 x ≠ 0 인 모든 입력에서 출력이 0 이어서 곡선이 아니라 x 축 위에서 입력 0 만 빠진 선입니다. 분수함수는 k ≠ 0 일 때만 말합니다.</span>');
   rd('r6',row(items));
@@ -831,7 +831,7 @@ function draw8(){
   out('f8mo',sg(m));out('f8no',sg(n));out('f8ro',sg(r));out('f8so',sg(s));out('f8xo',sg(x));
   var u=m*x+n,y=r*u+s,inv=(m!==0&&r!==0);
   var g=G('cv8',function(W,mob){return mob?236:250;}),k=g.col,W=g.W,H=g.H,c=g.x,X=[44,W/2,W-44],y1=H*0.30,y2=H*0.76;
-  function nd(cx,cy,txt,col){c.beginPath();c.arc(cx,cy,28,0,7);c.fillStyle=rgba(col,.2);c.fill();c.strokeStyle=col;c.lineWidth=2.2;c.stroke();g.F=12;T(g,txt,cx,cy,k.ink,'center',true);}
+  function nd(cx,cy,txt,col){c.beginPath();c.arc(cx,cy,28,0,7);c.fillStyle=rgba(col,.2);c.fill();c.strokeStyle=col;c.lineWidth=2.2;c.stroke();g.F=14;T(g,txt,cx,cy,k.ink,'center',true);}
   function lab(cx,cy,txt){if(!fitT(g,txt,cx,cy,W/2-48,k.ink)){g.F=11;T(g,txt,cx,cy,k.ink,'center',true);}}
   arrow(g,X[0]+31,y1,X[1]-31,y1,k.ax,2);arrow(g,X[1]+31,y1,X[2]-31,y1,k.ax,2);
   nd(X[0],y1,sg(x),k.b);nd(X[1],y1,sg(u),k.d);nd(X[2],y1,sg(y),k.r);
@@ -905,7 +905,8 @@ function tx(c){return (c===1?'':String(c))+'x';}
 /* ── 연습 ── */
 var EXI={},EXN=0;
 function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
-  if(/[×*·]/.test(s)||/\dx\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
   if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요. 대분수(1 1/4)는 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
   s=s.replace(/\s+/g,'').replace(/÷/g,'/');
   if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
