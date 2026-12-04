@@ -35,5 +35,9 @@ window.ADP_LABS = [
   { no:'0008', href:'labs/0008-calc06-integrals.html', part:'미적분학', type:'적분', order:'6장',
     title:'적분 — 쌓인 양을 한 번에 구하기', sub:'6장 · 리만합·정적분·기본정리·부정적분·치환',
     desc:'직사각형으로 넓이를 어림하고 극한으로 정적분을 세운 뒤, 기본정리 두 쪽을 증명하고 부정적분과 치환으로 넓이를 쌓지 않고 구합니다.',
+    done:true },
+  { no:'0009', href:'labs/0009-calc07-applications-of-integration.html', part:'미적분학', type:'적분의 응용', order:'7장',
+    title:'적분의 응용 — 자르고 더하고 극한', sub:'7장 · 두 곡선 사이 넓이·부피·호의 길이·일·평균값',
+    desc:'잘게 자르고·조각 하나를 어림하고·더하고·극한을 취하는 네 걸음으로 넓이·회전체 부피(원판·껍질)·호의 길이·일·평균값을 구합니다.',
     done:true }
 ];
