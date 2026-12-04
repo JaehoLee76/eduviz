@@ -2,13 +2,21 @@
    목적: 실험실 페이지에서도 EduViz의 AI 질문 기능(+구글 로그인)을 그대로 쓰게 한다.
    방식: 1) 이 페이지가 무엇을 보여 주고 있는지를 튜터가 읽을 수 있는 형태(숨은 요소)로 심고
         2) 온라인일 때만 공용 위젯 스크립트를 불러온다(오프라인이면 조용히 넘어감 — 자기완결 유지).
-   주의: adp/ 는 GitHub Pages 하위 폴더이므로 공용 스크립트 경로는 ../js/ 이다. */
+   주의: adp/ 는 GitHub Pages 하위 폴더이므로 공용 스크립트 경로는 ../js/ 이다.
+   빅데이터 트랙(bda/)도 이 파일 하나를 쓴다. 공용 자원(개념 사전·Q&A·검사기·주제 목차)은 이 스크립트가
+   놓인 폴더(ROOT)에서, 트랙 홈·실험실 목록·이전/다음·읽음 집계는 지금 페이지가 속한 트랙 폴더에서 찾는다. */
 (function(){
+  var SELF = (document.currentScript && document.currentScript.src) || '';
+  var ROOT = SELF ? SELF.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : '';   // 이 파일이 있는 폴더(끝에 /)
+  var TRACK = /\/bda\//.test(location.pathname) ? 'bda' : 'adp';
+  var TRACK_NAME = TRACK === 'bda' ? '빅데이터분석' : 'ADP Master';
   var BASE = (function(){
+    if(ROOT) return ROOT + '../js/';
     // labs/0002-....html 처럼 한 단계 더 들어간 경우를 자동 판별
     var p = location.pathname;
     return /\/labs\//.test(p) ? '../../js/' : '../js/';
   })();
+  function shared(){ return ROOT || (/\/labs\//.test(location.pathname) ? '../' : './'); }   // 공용 자원 폴더
 
   // ── 1) 페이지 맥락을 숨은 요소로 심기 ────────────────────────────────
   // 공용 위젯은 학습 엔진의 DOM(id: sceneTitle·crumb·conceptExtra)에서 맥락을 읽는다.
@@ -24,11 +32,11 @@
       e.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden';
       document.body.appendChild(e);
     }
-    var title = (document.title || 'ADP Master').replace(/\s*·.*$/, '');
+    var title = (document.title || TRACK_NAME).replace(/\s*·.*$/, '');
     var pos = (document.querySelector('.labnav .pos') || {}).textContent || '';
     var h1 = document.querySelector('h1');
     hidden('sceneTitle', (h1 ? h1.textContent : title).trim());
-    hidden('crumb', ('ADP 실기 · ' + (pos || title)).trim());
+    hidden('crumb', ((TRACK === 'bda' ? '빅데이터분석 · ' : 'ADP 실기 · ') + (pos || title)).trim());
     // 본문 전체(위젯이 알아서 잘라 쓴다) — 지금 화면에 보이는 설명·표·문제가 그대로 맥락이 된다.
     hidden('conceptExtra', (wrap.innerText || wrap.textContent || '').replace(/\s+/g, ' ').trim());
   }
@@ -117,11 +125,11 @@
 
     var pos = document.querySelector('.labnav .pos');
     var inLab = /\/labs\//.test(location.pathname);
-    var isHub = /(^|\/)index\.html$/.test(location.pathname) || /\/adp\/$/.test(location.pathname);
+    var isHub = /(^|\/)index\.html$/.test(location.pathname) || /\/(adp|bda)\/$/.test(location.pathname);
     var bar = document.createElement('header');
     bar.className = 'topbar';
     bar.innerHTML = (isHub
-        ? '<span class="tb-home" style="border:0;padding-left:0;font-size:1rem">ADP Master</span>'
+        ? '<span class="tb-home" style="border:0;padding-left:0;font-size:1rem">' + TRACK_NAME + '</span>'
         : '<a class="tb-home" href="' + (inLab ? '../index.html' : './index.html') + '">← 홈</a>') +
       '<span class="tb-pos">' + (isHub ? '' : ((pos && pos.textContent) || '')) + '</span>' +
       '<span class="tb-grow"></span>';
@@ -239,7 +247,7 @@
   var CUR_NO = (location.pathname.match(/\/labs\/(\d{4})-/) || [])[1] || '';
   var IS_TOPICS = /topics\.html$/.test(location.pathname);
   var HUB_URL = IN_LAB ? '../index.html' : 'index.html';
-  var TOP_URL = IN_LAB ? '../topics.html' : 'topics.html';
+  var TOP_URL = shared() + 'topics.html';                 // 개념 사전은 ADP 쪽 하나만 둔다
 
   function rd(k){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? null : v; }catch(e){ return null; } }
   function wr(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -449,7 +457,7 @@
     var home = bar.querySelector('.tb-home'), pos = bar.querySelector('.tb-pos');
     if(home) home.classList.add('al-hide');
     if(pos) pos.classList.add('al-hide');
-    var brand = el('a', 'al-brand', 'ADP Master'); brand.href = HUB_URL;
+    var brand = el('a', 'al-brand', TRACK_NAME); brand.href = HUB_URL;
     var dt = el('span', 'al-doctitle');
     if(cur) dt.appendChild(el('span', 'no', cur.no));
     dt.appendChild(document.createTextNode(pageName));
@@ -458,7 +466,7 @@
     bar.insertBefore(dt, bar.firstChild); bar.insertBefore(brand, dt);
 
     // 좌측 차례: 진도 → 트랙 홈 → 개념 사전 → 파트별 편 목록
-    var nav = el('nav', 'al-nav'); nav.id = 'alNav'; nav.setAttribute('aria-label', 'ADP 차례');
+    var nav = el('nav', 'al-nav'); nav.id = 'alNav'; nav.setAttribute('aria-label', TRACK === 'bda' ? '빅데이터분석 차례' : 'ADP 차례');
     var ov = el('div', 'al-ov'); ov.setAttribute('aria-hidden', 'true');
     var mq = window.matchMedia ? window.matchMedia('(min-width:1000px)') : { matches:true };
     var tg = el('button', 'al-tg'); tg.type = 'button';
@@ -633,19 +641,20 @@
   function start(){
     plant();
     topbar();                                            // 버튼들이 들어앉을 자리를 먼저 만든다
-    var up = /\/labs\//.test(location.pathname) ? '../' : './';
+    var up = /\/labs\//.test(location.pathname) ? '../' : './';   // 지금 트랙 폴더(실험실 목록)
+    var sh = shared();                                   // 공용 자원 폴더
     var labs = document.createElement('script');         // 실험실 목록(이동줄 생성용, 허브와 공유)
     labs.src = up + 'labs.js';
     labs.onload = labs.onerror = function(){ chain(); try{ collectHeads(); buildNav(window.ADP_LABS);
       if(location.hash.length > 1){ var tg = document.getElementById(decodeURIComponent(location.hash.slice(1))); if(tg) tg.scrollIntoView(); } }catch(e){} };
     document.head.appendChild(labs);
     var idx = document.createElement('script');          // 설명 주제 목차(버튼 글자·개념 사전용)
-    idx.src = up + 'topics/index.js';
+    idx.src = sh + 'topics/index.js';
     document.head.appendChild(idx);
     var drill = document.createElement('script');        // 훈련 장치(새 문제 뽑기·백지 훈련)
-    drill.src = up + 'drill.js';
+    drill.src = sh + 'drill.js';
     var qna = document.createElement('script');          // 장면별 Q&A 팝업(오프라인에서도 동작)
-    qna.src = up + 'qna.js';
+    qna.src = sh + 'qna.js';
     idx.onload = idx.onerror = function(){ document.head.appendChild(qna); document.head.appendChild(drill); };
     if(/\/labs\//.test(location.pathname)) load(['feedback.js']);   // 절마다 의견 남기기(실험실만, 오프라인에서도 동작)
     remember();                                          // 최근 본 실험실 기록(허브에서 다시 찾아가기 쉽게)
@@ -654,7 +663,7 @@
     setTimeout(thPull, 2500); setTimeout(thPull, 6000);   // 로그인·복원이 늦어도 한 번 더 확인
     if(location.search.indexOf('uicheck') >= 0){          // 겹침 자동 검사 모드(개발용)
       var u = document.createElement('script');
-      u.src = (/\/labs\//.test(location.pathname) ? '../uicheck.js' : './uicheck.js');
+      u.src = sh + 'uicheck.js';
       document.head.appendChild(u);
     }
     if(navigator.onLine === false) return;               // 오프라인: 질문 버튼 없이 학습만

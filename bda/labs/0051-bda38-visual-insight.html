@@ -1,0 +1,817 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 38장 · 시각화로 인사이트를 얻는 과정 (탐색·분석·활용 세 걸음)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../adp/apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fb:disabled{opacity:.45;cursor:default}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.gt td.l2{text-align:left}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.gt td.bad{color:var(--bad);font-weight:700}
+.gt td.ok{color:var(--good);font-weight:700}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+td.l2{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.eq math[display="block"]{margin:1.1rem 0}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+.rep b{color:var(--accent)}
+.cards5{display:grid;gap:.4rem}
+.cards5 .fb{text-align:left;font-weight:500;line-height:1.4;width:100%}
+.fb.ok{border-color:var(--good);border-width:2px}
+.fb.no{border-color:var(--bad);border-width:2px}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+code.re{overflow-wrap:anywhere;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;background:var(--code);padding:.1rem .3rem;border-radius:5px}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 이론 파트 · 시각화로 인사이트를 얻는 과정</span></nav>
+
+<p class="eyebrow">빅데이터 분석 38장 · 문서형 실험실</p>
+<h1>숫자만 보면 안 보이는 것은 어떻게 찾는가 — 탐색·분석·활용 세 걸음 (시각화로 인사이트를 얻는 과정)<small>이 편은 모델을 만드는 장이 아니라 그림을 분석의 도구로 쓰는 법을 다룹니다. 필기 시험의 데이터 시각화 쪽(시각화 인사이트 프로세스)에 해당합니다. 시험에는 「그림으로 인사이트를 얻는 단계」(탐색 → 분석 → 활용)와 「그림 한 장을 만드는 순서」(정보 구조화 → 정보 시각화 → 정보 시각 표현)라는 서로 다른 두 틀이 나오며, 아래 「이 편의 길」에서 둘을 갈라 세웁니다. 앞 편들이 예측 모델과 분석 기획을 다루었다면, 이 편은 한 걸음 물러나 <b>평균·분산·상관 같은 요약 숫자가 놓치는 것을 그림으로 어떻게 찾는가</b>를 봅니다. 요약 숫자가 같은데 그림은 전혀 다른 자료를 먼저 보고(§1), 한 자료를 탐색(§2)·분석(§3)·활용(§4) 세 걸음으로 걸어 본 뒤, 걸음을 건너뛰면 그림이 어떻게 달라지는지 확인합니다(§5).</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 네 지점의 평균·분산·상관·직선과 점 하나를 뺐을 때의 변화, 제품별 결측 수와 사분위수 울타리·이상값, 결측 처리별 7월 총합과 6월 증가분의 제품별 몫, 이상값 보정 전후의 평균·표준편차·성장률·기울기, 표·막대·선에 담긴 값의 수와 막대 시작점에 따른 부풀림, 결측·이상값을 처리하지 않았을 때 그림의 세로축과 변동폭 비율입니다.">
+  <b>[문제]</b> 한 회사가 광고비와 매출의 관계, 그리고 제품별 판매량을 그림으로 살펴 보고서를 만들려 합니다. 아래 지점 자료는 통계학자 앤스콤이 만든 유명한 예시 자료(앤스콤 사중주)를 그대로 쓴 것이고, 판매량 자료는 설명을 위해 만든 가상의 예입니다. 지점마다 11건·제품 3개의 12개월은 이 회사가 가진 것의 전부여서 표본으로 전체를 어림하는 문제가 아니라 값을 계산하고 그려 보는 문제입니다. 문제문 속 전문 용어는 각 절에서 처음 나올 때 풀어 줍니다.
+  <ol>
+    <li><b>지점 네 곳(A·B·C·D)</b> — 지점마다 광고비 x(백만 원)와 그 뒤의 매출증가 y(백만 원)를 11건씩 쟀습니다. A·B·C 는 광고비 열이 같고(4~14), D 는 한 건만 19 이고 나머지 열 건은 모두 8 입니다.</li>
+    <li><b>판매량 12개월 × 제품 3개</b> — P1(가전)·P2(의류)·P3(식품)의 월별 판매량(개)입니다. P1 의 7월 칸은 기록이 없습니다.</li>
+  </ol>
+  <b>이 자료로 무엇을 묻는가</b> — 다섯 가지를 풉니다.
+  <ol>
+    <li>네 지점의 평균·분산·상관·직선을 쓰고, 점 하나를 뺐을 때 상관이 가장 크게 바뀌는 점을 쓰세요(§1).</li>
+    <li>제품마다 결측 수·평균·중앙값·사분위수·울타리와 이상값을 쓰고, 울타리 계수를 바꾸면 어떻게 되는지 쓰세요(§2).</li>
+    <li>결측을 처리하는 세 방법별 7월 총합, 6월 증가분의 제품별 몫, 이상값을 보정하기 전과 후의 평균·표준편차·성장률·추세선 기울기를 쓰세요(§3).</li>
+    <li>같은 결론을 표·막대·선으로 전달할 때 그림에 담긴 값의 수와, 막대가 어디서 시작하느냐에 따른 부풀림을 쓰세요(§4).</li>
+    <li>결측·이상값을 처리하지 않고 그렸을 때 그림의 세로축 끝과, 변동폭(한 제품의 가장 큰 값 − 가장 작은 값)이 세로축 끝에서 차지하는 비율을 처리했을 때와 견주어 쓰세요(§5).</li>
+  </ol>
+  <div class="fbrow"><button class="fb" id="togD" type="button">자료 한 번에 보기 (펼치기)</button></div>
+  <div class="dtab" id="dtabAll" style="display:none">
+    <div class="rowlab">지점 네 곳 (광고비 x · 매출증가 y)</div>
+    <div class="tbwrap"><table class="gt" id="dtA"></table></div>
+    <div class="rowlab">판매량 12개월 × 제품 3개 (빈 칸 = 기록 없음)</div>
+    <div class="tbwrap"><table class="gt" id="dtB"></table></div>
+  </div>
+  <div class="src">지점 자료는 앤스콤 사중주, 판매량 자료는 연습용 가상 자료이며 둘 다 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>자료가 코드 안에 들어 있어서 따로 내려받을 파일이 없습니다. §6 의 코드를 <code>visual38.py</code> 라는 이름으로 저장하고, 그림 파일 두 장이 만들어질 폴더에 둡니다.</li>
+    <li>같은 폴더에서 터미널에 <code>python visual38.py</code> 를 입력하면 몇 초 안에 끝나고, 같은 폴더에 <code>fig_bar.png</code>·<code>fig_line.png</code> 가 생깁니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>NumPy·pandas·matplotlib 이 필요하므로 코드를 돌리기 전에 터미널에서 <code>pip install numpy pandas matplotlib</code> 을 한 번 실행합니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>요약 통계·평균·분산·상관계수·직선 맞춤·잔차·영향이 큰 점·앤스콤 사중주·시각화 인사이트 프로세스(탐색·분석·활용)·활용(인사이트를 의사결정에 반영하고 공유·전달) — §1</li>
+    <li>구조(데이터 명세화·차원·측정값)·분포·결측·이상값(이상치)·사분위수·IQR·울타리·울타리 계수 — §2</li>
+    <li>결측 채우기·분해·몫·보정·튀는 값·성장률·추세선 기울기·지렛대 — §3</li>
+    <li>빅데이터 시각화 프로세스(정보 구조화·정보 시각화·정보 시각 표현)·그림에 담긴 값·값 라벨·부풀림 — §4</li>
+    <li>단계 건너뛰기·순환(되돌아가기)·변동폭 — §5</li>
+  </ol>
+  <div class="note"><b>문자 약속</b>: <b>x</b> 는 광고비, <b>y</b> 는 매출증가이고 둘 다 백만 원 단위입니다(§1). <b>r</b> 은 상관계수이고 앞 장과 같은 뜻입니다. <b>k</b> 는 이상값을 가르는 울타리 계수(§2), <b>m</b> 은 튀는 값이 들어 있는 달의 번호(§3)입니다. 이 장에는 검정이 나오지 않으므로 p값은 나오지 않습니다. 수는 따로 밝히지 않으면 위 문제의 자료에서 센 값입니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 시험에는 이름이 비슷해 보이지만 서로 다른 두 틀이 나옵니다. 하나는 그림으로 인사이트를 얻는 일 전체의 단계인 <b>시각화 인사이트 프로세스</b>(탐색 → 분석 → 활용)이고, 다른 하나는 그림 한 장을 만드는 순서인 <b>빅데이터 시각화 프로세스</b>(정보 구조화 → 정보 시각화 → 정보 시각 표현)입니다. 이 편의 뼈대는 앞의 틀이고, 뒤의 틀은 §4 에서 활용에 쓸 그림을 만들 때 씁니다. 이 편은 앞 틀의 「단계」를 「걸음」이라고도 부릅니다. §1 은 세 걸음이 왜 필요한지를 만드는 절이라 어느 한 걸음에 넣지 않고 전 걸음으로 적고, §5 는 세 걸음을 이어서 건너뛰면 어떻게 되는지 확인하므로 역시 전 걸음입니다.
+  <div class="rowlab">시각화 인사이트 프로세스 — 그림으로 인사이트를 얻는 단계</div>
+  <div class="tbwrap"><table>
+    <tr><th>단계</th><th>시험 표준에서 하는 일</th><th>이 편에서 해 보는 일</th></tr>
+    <tr><td><b>1단계 탐색</b></td><td class="l">데이터 명세화(데이터를 구분 기준인 차원과 숫자로 재는 측정값으로 가르기), 데이터 사이의 연결 고리 찾기, 이상값 처리</td><td class="l">§2 구조(차원·측정값)·결측·이상값 찾기, §3 이웃 평균으로 보정. 연결 고리 찾기는 표 하나만 다루므로 조작하지 않습니다.</td></tr>
+    <tr><td><b>2단계 분석</b></td><td class="l">지표를 정해 데이터를 비교하고 분해하며 관계를 확인하고, 통계와 그림을 오가며 반복</td><td class="l">§1 상관으로 관계 확인, §3 총합을 제품별로 분해하고 평균·성장률·기울기 지표를 견주기</td></tr>
+    <tr><td><b>3단계 활용</b></td><td class="l">얻은 인사이트를 업무·의사결정에 반영하고, 관련자에게 그림과 함께 공유·전달함</td><td class="l">§4 공유에 쓸 그림의 모양 고르기, §5 처리 없이 공유하면 생기는 왜곡</td></tr>
+  </table></div>
+  <div class="rowlab">빅데이터 시각화 프로세스 — 그림 한 장을 만드는 순서</div>
+  <div class="tbwrap"><table>
+    <tr><th>과정</th><th>하는 일</th><th>이 편에서 해 보는 일</th></tr>
+    <tr><td><b>정보 구조화</b></td><td class="l">데이터 수집·탐색, 분류, 배열, 재배열</td><td class="l">§4 전하려는 메시지에 필요한 값(제품별 성장률)을 골라 놓기</td></tr>
+    <tr><td><b>정보 시각화</b></td><td class="l">목적(시간·분포·관계·비교·공간 등)에 맞는 시각화 유형 고르기</td><td class="l">§4 표·막대·선 가운데 고르기</td></tr>
+    <tr><td><b>정보 시각 표현</b></td><td class="l">그래픽 요소·디자인 원칙·인터랙션으로 다듬기</td><td class="l">§4 값 라벨, 막대가 시작하는 곳</td></tr>
+  </table></div>
+  <div class="note">단계 이름(탐색·분석·활용)과 활용의 세 낱말, 시각화 프로세스의 세 과정은 시험에서 쓰는 이름입니다. 단계마다 하는 세부 항목은 요지로 적었으므로 답안에는 낱말 그대로 쓰고, 이 편의 조작은 그 항목을 해 보는 예로 읽습니다.</div>
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th></tr>
+    <tr><td>§1 요약 숫자가 놓치는 것</td><td class="l">네 지점의 요약 통계와 그림을 견주고, 점을 하나씩 빼 보기</td><td><b>전 걸음</b>(왜 그림이 필요한가)</td></tr>
+    <tr><td>§2 자료를 훑어 질문 만들기</td><td class="l">결측을 세고 울타리 계수·6월 값을 바꾸며 이상값 판정 보기</td><td><b>탐색</b></td></tr>
+    <tr><td>§3 질문에 답하기</td><td class="l">결측 처리와 달 고르기로 총합을 분해하고, 튀는 값의 달·크기에 따라 지표가 어떻게 달라지는지 보기</td><td><b>분석</b></td></tr>
+    <tr><td>§4 결론을 전달하는 모양</td><td class="l">표·막대·선과 값 라벨·막대 시작점을 바꾸며 어떤 질문이 읽히는지 보기</td><td><b>활용</b>(공유)</td></tr>
+    <tr><td>§5 걸음을 건너뛰면</td><td class="l">결측·이상값을 처리하지 않고 그린 그림과 처리하고 그린 그림 견주기</td><td><b>전 걸음</b>(탐색 → 분석 → 활용 연결)</td></tr>
+    <tr><td>§6 답안과 요점</td><td class="l">Python 코드와 출력, 외울 것</td><td>전 걸음</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§5 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 두 지점의 평균·분산·상관이 같은데, 정말 같은 지점일까</h2>
+<p class="where">뼈대 걸음 <b>전 걸음</b> — 요약 숫자만으로는 보이지 않는 것이 있음을 보여, 그림을 분석 한가운데에 놓는 이유를 만듭니다.</p>
+<p style="font-size:.94rem">광고비를 쓰고 그 뒤 매출이 얼마나 늘었는지를 지점마다 11건씩 쟀습니다. 보고서에는 11건을 몇 개의 숫자로 접어 적습니다. <b>평균</b>은 값을 모두 더해 개수로 나눈 것으로 한가운데가 어디쯤인지를 말해 줍니다. <b>분산</b>은 각 값이 평균에서 벗어난 거리를 제곱해 더한 뒤 개수 − 1 로 나눈 것으로(표본에서 구하는 분산입니다) 값이 얼마나 퍼져 있는지를 말해 줍니다. <b>상관계수</b> r 은 <a href="./0019-bda06-figures-read-by-eye.html">6장</a> §3 에서 만든 것으로, 광고비가 클수록 매출증가도 큰 정도를 −1 에서 1 사이로 나타냅니다. 이 세 가지를 묶어 <b>요약 통계</b>라고 부르겠습니다. 요약 통계는 여러 값을 몇 개의 수로 접는 일입니다.</p>
+<p style="font-size:.94rem">여기에 <a href="./0019-bda06-figures-read-by-eye.html">6장</a> §3 의 <b>직선 맞춤</b>(점들에 가장 잘 맞는 직선 y = a + b·x 를 오차 제곱의 합이 가장 작도록 고르는 일)을 더합니다. 점이 직선에서 위아래로 벗어난 거리가 <b>잔차</b>입니다. 지점 A 와 B 의 이 숫자들을 모두 계산해 두면 거의 똑같아 보입니다. 여기서 막힙니다. 숫자가 같다면 두 지점을 같은 지점으로 보고해도 될까요? 접으면 버려지는 것이 있지 않은지, 아래 실험에서 지점을 번갈아 눌러 요약 통계 표를 본 뒤 그림을 보고 판단하세요.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 표에서 A·B 의 평균·분산·상관·직선이 소수 몇째 자리까지 같은지 2) A 와 B 의 그림이 어떻게 다른지, 직선에서 벗어난 부호의 줄이 어떻게 다른지 3) 지점 C 에서 3번 점을, 지점 D 에서 8번 점을 빼면 상관과 직선이 어떻게 바뀌는지(슬라이더) 보세요.</div>
+<div class="lab">
+  <div class="labtitle">네 지점의 요약 통계와 그림 — 점을 하나씩 빼 보기</div>
+  <div class="rowlab">지점 고르기</div>
+  <div class="fbrow" id="f1d"></div>
+  <div class="rowlab">그림에 함께 그릴 것</div>
+  <div class="fbrow" id="f1o"></div>
+  <div class="ctrl"><label for="s1x">뺄 점 번호 (0 = 모두 사용)</label><input type="range" id="s1x" min="0" max="11" step="1" value="0"><output id="o1x">0</output></div>
+  <div class="fbrow"><button class="fb" id="rs1" type="button">처음 상태로</button></div>
+  <div><canvas id="cv1"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>사용한 점</span><span><span class="dot" style="background:var(--bad)"></span>뺀 점(속이 빈 원)</span><span><span class="dot" style="background:var(--warn)"></span>겹쳐 그린 A 지점</span><span>세로 점선 = 잔차</span></div>
+  <div class="rowlab">네 지점의 요약 통계 (모든 점 사용 · 지금 고른 지점은 굵게)</div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <div class="rowlab">지금 고른 지점의 점 번호와 값</div>
+  <div class="tbwrap"><table class="gt" id="tb1p"></table></div>
+  <div class="readout" id="ro1"></div>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<div class="qna" data-label="C 지점은 3번 점을 빼면 왜 상관이 1.000 이 되나요?" data-q="C 지점은 3번 점을 빼면 왜 상관이 거의 1 이 되나요?">
+  <p id="qa1c"></p>
+</div>
+<div class="qna" data-label="D 지점의 직선은 왜 점 하나가 정하나요?" data-q="D 지점의 직선은 왜 한 점이 정한다고 하나요?">
+  <p id="qa1d"></p>
+</div>
+<p style="font-size:.94rem" id="ret1"></p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 36칸짜리 표를 눈으로 훑으면 「이상해 보이는 곳」이 사람마다 달라집니다</h2>
+<p class="where">뼈대 걸음 <b>탐색</b> — 구조·분포·결측·이상값을 훑어 답이 아니라 질문을 만듭니다.</p>
+<p style="font-size:.94rem">이제 판매량 표 하나를 세 걸음으로 걷습니다. 탐색 걸음의 첫 일은 정답을 찾는 것이 아니라 <b>질문을 만드는 것</b>이고, 이때 살펴보는 것은 네 가지입니다. <b>구조</b>는 어떤 열과 행이 있고 칸이 몇 개이며 단위가 무엇인지입니다(시험에서는 이 일을 <b>데이터 명세화</b>라 하고, 값을 가르는 기준인 <b>차원</b>과 숫자로 재는 <b>측정값</b>을 구분하는 일이 들어 있습니다. 이 표에서 차원은 월과 제품, 측정값은 판매량(개)입니다). <b>분포</b>는 값이 어디에 몰려 있고 어디까지 퍼져 있는지입니다. <b>결측</b>은 기록이 없어 비어 있는 칸으로, <a href="./0015-bda02-data-containers.html">2장</a> §2 에서 빈 칸이 든 열을 더할 때 도구마다 결과가 다른 것을 보았습니다. <b>이상값</b>은 나머지 값들과 뚝 떨어진 값입니다(<a href="./0019-bda06-figures-read-by-eye.html">6장</a> 에서는 이상치라고 불렀고 같은 말입니다).</p>
+<p style="font-size:.94rem">여기서 막힙니다. 표를 훑는 눈에는 6월의 의류 값이 커 보입니다. 그런데 「커 보인다」는 사람마다 다르고, 표가 커지면 눈으로 다 훑을 수도 없습니다. 기준이 필요합니다. <a href="./0019-bda06-figures-read-by-eye.html">6장</a> §2 의 상자그림 규칙을 가져옵니다. 값을 작은 순서로 세웠을 때 4분의 1 지점의 값이 <b>1사분위수</b> Q1, 4분의 3 지점의 값이 <b>3사분위수</b> Q3 이고(<b>사분위수</b>는 이 네 토막의 경계 값이며 칸 수가 맞아떨어지지 않으면 이웃한 두 값 사이를 비례로 나눕니다), 둘의 간격 Q3 − Q1 이 <b>IQR</b> 입니다. Q1 − k × IQR 보다 작거나 Q3 + k × IQR 보다 큰 값을 이상값으로 보고, 이 두 경계를 <b>울타리</b>, k 를 <b>울타리 계수</b>라 부릅니다. 관행으로 쓰는 k 는 1.5 입니다. 사분위수는 값을 줄 세운 위치로 정해지므로 한두 값이 극단적이어도 거의 움직이지 않습니다. 평균은 그렇지 않다는 점도 아래에서 직접 확인합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(P1)에서 결측이 몇 칸이고 이상값이 있는지 2) P2 를 누르고 울타리 계수 k 를 0.5·1.5·3.0 으로 옮기며 상한이 어떻게 달라지는지(270 은 계속 밖이라 k 를 꽤 내려야 개수가 달라집니다) 3) P1·P3 로 바꾸고 k 를 가장 작은 쪽까지 내리며 이상값이 걸리기 시작하는 k 가 어디인지 4) P2 의 6월 값을 낮춰 이상값 판정이 사라지는 경계가 어디인지, 그때 평균과 중앙값이 각각 얼마나 움직이는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">제품을 고르고 울타리를 옮기며 이상값 찾기</div>
+  <div class="rowlab">제품 고르기</div>
+  <div class="fbrow" id="f2p"></div>
+  <div class="ctrl"><label for="s2k">울타리 계수 k</label><input type="range" id="s2k" min="0.2" max="3" step="0.1" value="1.5"><output id="o2k">1.5</output></div>
+  <div class="ctrl"><label for="s2v">P2 의 6월 값 (P2 만)</label><input type="range" id="s2v" min="50" max="300" step="5" value="270"><output id="o2v">270</output></div>
+  <div class="fbrow"><button class="fb" id="rs2" type="button">처음 상태로</button></div>
+  <div><canvas id="cv2"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>울타리 안의 값</span><span><span class="dot" style="background:var(--bad)"></span>이상값</span><span><span class="dot" style="background:var(--warn)"></span>◆ 평균 · 굵은 가로선 = 중앙값</span><span>빨간 점선 = 울타리 · × = 결측</span></div>
+  <div class="readout" id="ro2"></div>
+</div>
+<div class="concl"><p id="cn2"></p></div>
+<div class="qna" data-label="이상값을 찾으면 바로 지워도 되나요?" data-q="이상값으로 판정된 값을 발견하면 곧바로 지워도 되나요?">
+  <p id="qa2a"></p>
+</div>
+<div class="qna" data-label="울타리 계수는 왜 1.5 인가요?" data-q="울타리 계수는 왜 1.5 를 쓰나요?">
+  <p id="qa2b"></p>
+</div>
+<p style="font-size:.94rem" id="ret2"></p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 6월 총합이 튑니다. 시장 전체가 좋아진 걸까요, 제품 하나 때문일까요</h2>
+<p class="where">뼈대 걸음 <b>분석</b> — 탐색이 남긴 질문에 답합니다. 빈 칸을 처리하고, 총합을 제품별로 쪼개고, 이상값이 지표마다 어떻게 다르게 영향을 주는지 견줍니다.</p>
+<p style="font-size:.94rem">탐색이 남긴 질문은 두 개입니다. 7월의 P1 칸은 왜 비었는가, 6월의 P2 는 왜 튀는가. 표만으로는 이유를 알 수 없으므로 분석 걸음이 이 질문에 답합니다. 먼저 월별 총합을 내려면 빈 칸을 어떻게 할지 정해야 합니다. 방법이 셋입니다. 그냥 두고 더하면 빈 칸은 건너뛰어지고(NumPy·pandas 의 합계 기본 동작), 0 으로 채우면 「팔리지 않았다」는 가정이 들어가며, 이웃한 달(6월과 8월)의 평균으로 <b>채우면</b> 「그 사이 값이었을 것」이라는 가정이 들어갑니다. 어느 쪽이든 가정이므로 총합을 낼 때마다 어느 가정인지 밝혀야 합니다. 이 편은 이웃 평균을 기본으로 씁니다.</p>
+<p style="font-size:.94rem">다음 막힘은 6월 총합입니다. 총합끼리 견주면 6월이 5월보다 훨씬 큽니다. 이것만 보고 「전체 시장이 좋아졌다」고 결론을 내려도 될까요? 총합은 세 제품의 합이므로, 그 합을 제품별로 쪼개 어디서 늘었는지 보아야 합니다. 이렇게 합을 구성 요소로 쪼개는 일이 <b>분해</b>입니다. 분해를 먼저 해야 「제품 하나의 일시적 사건」과 「전체 추세」를 가를 수 있습니다. 분해한 각 제품의 변화를 총 변화로 나눈 비율을 그 제품의 <b>몫</b>이라 부르겠습니다. 다른 제품이 반대 방향으로 움직이면 한 제품의 몫이 100% 를 넘을 수 있습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(이웃 평균으로 채움, 6월)에서 6월 총합과 5월 대비 증가분의 제품별 몫 2) 결측 처리를 바꾸며 7월 총합이 세 방법에서 어떻게 달라지는지(두 방법이 같은 값이면 왜 같은지) 3) 살펴볼 달을 7월·8월로 옮기며 증가분을 만드는 제품이 어떻게 바뀌는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">빈 칸 처리를 바꾸고 달을 골라 총합을 제품별로 쪼개기</div>
+  <div class="rowlab">7월 P1 빈 칸 처리</div>
+  <div class="fbrow" id="f3m"></div>
+  <div class="ctrl"><label for="s3m">살펴볼 달</label><input type="range" id="s3m" min="1" max="12" step="1" value="6"><output id="o3m">6월</output></div>
+  <div class="fbrow"><button class="fb" id="rs3" type="button">처음 상태로</button></div>
+  <div><canvas id="cv3"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>P1 가전</span><span><span class="dot" style="background:var(--bad)"></span>P2 의류</span><span><span class="dot" style="background:var(--good)"></span>P3 식품</span><span>굵은 테두리 = 살펴볼 달</span><span>속 빈 파란 원 = 7월 P1 이 막대에 더해지지 않은 자리(빈 칸이거나 0)</span></div>
+  <div class="readout" id="ro3"></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<p style="font-size:.94rem" id="b3"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(튀는 값 270 이 6월)에서 평균·표준편차·성장률·추세선 기울기가 보정 전후에 얼마나 달라지는지 2) 튀는 값이 있는 달 m 을 6월에서 1월·12월로 옮기면 성장률과 기울기가 어떻게 되는지(지렛대와 함께) 3) m 을 6월로 두고 크기를 낮추어, 화면이 「이상값이 아니다」라고 말하기 시작하는 크기가 어디인지, 그때 보정 전후의 차이가 어떻게 되는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">튀는 값의 달과 크기를 바꾸며 지표별 영향 견주기</div>
+  <div class="ctrl"><label for="s3p">튀는 값이 있는 달 m</label><input type="range" id="s3p" min="1" max="12" step="1" value="6"><output id="o3p">6월</output></div>
+  <div class="ctrl"><label for="s3z">튀는 값의 크기</label><input type="range" id="s3z" min="100" max="400" step="10" value="270"><output id="o3z">270</output></div>
+  <div class="fbrow"><button class="fb" id="rs3b" type="button">처음 상태로</button></div>
+  <div><canvas id="cv3b"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>튀는 값 포함</span><span><span class="dot" style="background:var(--good)"></span>보정 후</span><span>점선 = 추세선</span></div>
+  <div class="tbwrap"><table class="gt" id="tb3b"></table></div>
+  <div class="readout" id="ro3b"></div>
+</div>
+<div class="concl"><p id="cn3b"></p></div>
+<div class="qna" data-label="이상값이 양 끝에 있었다면 성장률은 어떻게 되나요?" data-q="이상값이 6월이 아니라 1월이나 12월에 있었다면 성장률은 어떻게 달라지나요?">
+  <p id="qa3a"></p>
+</div>
+<div class="qna" data-label="이웃 평균으로 보정해도 되는 이유가 있나요?" data-q="이상값을 이웃 달의 평균으로 보정하는 것은 어떤 가정을 깔고 있나요?">
+  <p id="qa3b"></p>
+</div>
+<p style="font-size:.94rem" id="ret3"></p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 결론은 하나인데, 어떤 모양으로 전달해야 하는가</h2>
+<p class="where">뼈대 걸음 <b>활용</b> — 얻은 결론을 사람들과 <b>공유</b>하려면 어떤 그림으로 옮길지 정합니다. 그림 한 장을 만드는 순서는 활용 단계와는 다른 틀인 빅데이터 시각화 프로세스(정보 구조화 → 정보 시각화 → 정보 시각 표현)이며, 이 절에서 씁니다.</p>
+<p style="font-size:.94rem" id="p4a"></p>
+<p style="font-size:.94rem">그림 한 장을 만드는 순서는 시험에서 <b>빅데이터 시각화 프로세스</b>라는 별도의 틀로 정리합니다(인사이트 프로세스의 활용 단계와는 다른 틀입니다). 세 과정입니다. <b>정보 구조화</b>는 시각화할 데이터를 수집·탐색하고 분류·배열(재배열)하는 과정이고, 이 편에서는 전하려는 메시지에 필요한 값(제품별 성장률)을 골라 놓는 일이 해당합니다. <b>정보 시각화</b>는 목적(시간·분포·관계·비교·공간 등)에 맞는 시각화 유형을 골라 값을 옮기는 과정이고, 이 편에서는 표·막대그래프·선그래프 가운데 고르는 일입니다. <b>정보 시각 표현</b>은 그래픽 요소·디자인 원칙·인터랙션으로 다듬는 과정이고, 이 편에서는 값 글자(<b>값 라벨</b>)를 붙일지, 막대가 어디서 시작하는지가 해당합니다. 이 세 과정을 건너뛰고 가진 자료를 다 넣은 그림을 그리면, 보는 사람이 스스로 결론을 찾아야 합니다.</p>
+<p style="font-size:.94rem">여기서 막힙니다. 같은 자료인데 모양마다 읽히는 것이 다릅니다. 먼저 <b>그림에 담긴 값</b>은 그림 안에 글자로 적히거나 점·막대로 그려진 값 하나하나입니다(표는 칸마다 하나로 셉니다). 이 편은 읽는 일을 이렇게 셉니다. 그림에 <b>답이 직접 있으면</b> 눈으로 바로 읽고, 값들을 <b>견줘야 하면</b> 둘씩 짝지어 비교하고, <b>계산이 필요하면</b> 그림의 점을 읽어 식을 한 번 풀고, 그림에 정확한 값이 없으면 눈금으로 <b>어림만</b> 하고, 아예 담기지 않은 정보는 <b>그림에 없음</b>입니다. 질문 세 개를 같은 그림에 던져 보세요. 1) 누가 가장 빨리 컸는가, 2) 언제 무슨 일이 있었는가, 3) 가장 빨리 큰 제품의 성장률은 정확히 얼마인가. 막대의 시작점은 <a href="./0019-bda06-figures-read-by-eye.html">6장</a> §4 에서 본 대로 비를 부풀립니다. 보이는 막대 길이의 비를 실제 비로 나눈 값을 <b>부풀림</b>이라 부르겠습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(표)에서 세 질문이 각각 어떻게 읽히는지 2) 막대로 바꾸면 질문 1 은 어떻게 되고, 질문 2 는 어떻게 되는지, 값 라벨을 켜면 질문 3 이 어떻게 달라지는지 3) 막대 시작점을 30% 로 옮기면 부풀림이 얼마가 되는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">같은 결론을 표·막대·선으로 옮기고, 세 질문이 읽히는지 보기</div>
+  <div class="rowlab">정보 시각화: 그림의 모양</div>
+  <div class="fbrow" id="f4s"></div>
+  <div class="rowlab">정보 시각 표현: 값 라벨</div>
+  <div class="fbrow" id="f4l"></div>
+  <div class="rowlab">정보 시각 표현: 막대가 시작하는 곳 (막대에서만)</div>
+  <div class="fbrow" id="f4a"></div>
+  <div class="fbrow"><button class="fb" id="rs4" type="button">처음 상태로</button></div>
+  <div id="v4t" class="tbwrap"><table class="gt" id="tbv4"></table></div>
+  <div id="v4c"><canvas id="cv4"></canvas></div>
+  <div class="rowlab">이 그림에 세 질문을 던지면</div>
+  <div class="tbwrap"><table class="gt" id="tb4"></table></div>
+  <div class="readout" id="ro4"></div>
+</div>
+<div class="rowlab">세 모양을 같은 조건(값 라벨 끔, 막대 0% 에서 시작)에서 견주면</div>
+<div class="tbwrap"><table class="gt" id="tb4all"></table></div>
+<div class="concl"><p id="cn4"></p></div>
+<div class="qna" data-label="6월의 이상값을 감사팀에 보고하려면 어떤 모양이 맞나요?" data-q="전하려는 메시지가 「6월에 이상값이 있었다」는 사실이라면 어떤 표현을 골라야 하나요?">
+  <p id="qa4a"></p>
+</div>
+<p style="font-size:.94rem" id="ret4"></p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>착지 — 앞 걸음을 건너뛰고 그림부터 그리면 그림이 어떻게 달라지는가</h2>
+<p class="where">뼈대 걸음 <b>탐색 → 분석 → 활용</b> 전체 — 앞 걸음의 결과가 다음 걸음의 재료가 됨을 확인합니다.</p>
+<p style="font-size:.94rem" id="p5a"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(빈 칸 그대로, 이상값 그대로)에서 세로축 끝과 7월 P1 이 어떻게 보이는지 2) 빈 칸을 0 으로 채우면 7월이 어떻게 보이고, 이웃 평균으로 채우면 어떻게 되는지 3) 이상값을 보정하면 세로축 끝과 P2 의 열한 달 변동폭 비율이 어떻게 달라지는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">처리를 건너뛴 그림과 처리한 그림 견주기</div>
+  <div class="rowlab">빈 칸(7월 P1) 처리</div>
+  <div class="fbrow" id="f5m"></div>
+  <div class="rowlab">이상값(6월 P2) 처리</div>
+  <div class="fbrow" id="f5o"></div>
+  <div class="fbrow"><button class="fb" id="rs5" type="button">처음 상태로</button></div>
+  <div><canvas id="cv5"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>P1 가전</span><span><span class="dot" style="background:var(--bad)"></span>P2 의류</span><span><span class="dot" style="background:var(--good)"></span>P3 식품</span><span>세로 괄호 = P2 의 6월을 뺀 열한 달이 차지하는 높이</span></div>
+  <div class="rowlab">네 가지 처리 조합의 결과 (지금 고른 조합은 굵게)</div>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <div class="readout" id="ro5"></div>
+</div>
+<div class="concl"><p id="cn5"></p></div>
+<div class="qna" data-label="활용에서 새 질문이 생기면 어떻게 하나요?" data-q="활용 걸음에서 그림을 그리다가 새로운 패턴을 발견하면 어떻게 하나요?">
+  <p id="qa5a"></p>
+</div>
+<p style="font-size:.94rem" id="ret5"></p>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">도입의 「직접 돌려 보려면」대로 <code>visual38.py</code> 를 돌린 코드와 출력입니다. 출력 줄 앞의 번호 1)~5) 가 §1~§5 에 해당하고, 화면 숫자는 기본 상태(슬라이더·단추를 처음 위치에 둔 상태)에서 이 출력과 같습니다. 출력에는 기본 상태 말고 몇 가지 바꾼 상태(울타리 계수 0.3·0.4·3.0, P2 6월 값 145·150, 튀는 값 140·150, 이상값이 1월·12월, 7월, 막대 시작 30%, 처리 조합 네 가지)의 값도 함께 적혀 있으며, 화면에서 같은 단추·슬라이더를 같은 값으로 두면 같은 숫자가 나옵니다.</p>
+<div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
+  <ol>
+    <li><b>이름</b>: 화면의 지점은 코드의 <code>SETS</code> 딕셔너리, 울타리 계수 k 는 <code>explore</code> 의 인수 <code>k</code>, 튀는 값이 있는 달 m 은 <code>spike(month, z)</code> 의 인수(z 는 튀는 값의 크기), 결측 처리 방법은 <code>drawn(miss_mode, fix_outlier)</code> 의 <code>"gap"</code>(그대로)·<code>"0"</code>·<code>"fill"</code>(이웃 평균)입니다.</li>
+    <li><b>계산 도구</b>: 화면은 정의대로 직접 더하고 나누어 계산하고, 코드는 pandas·NumPy 의 같은 일을 하는 함수(<code>var</code>·<code>corr</code>·<code>polyfit</code>·<code>quantile</code>·<code>interpolate</code>)를 씁니다. 같은 입력이면 같은 값이 나옵니다.</li>
+    <li><b>그림</b>: 화면의 그림은 이 페이지 캔버스에 그린 것이고, 코드는 matplotlib 으로 파일을 저장합니다. 글꼴 때문에 그림 안의 글자는 영어로 적었습니다. 출력에 적힌 것은 값과 파일 이름뿐이라 그림의 모양은 파일을 열어 직접 확인합니다.</li>
+  </ol>
+</div>
+<div class="labtitle">코드</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>import · as · matplotlib.use("Agg")</dt><dd><code>import 이름 as 별명</code> 은 도구 상자를 가져와 짧은 별명으로 부릅니다. <code>"Agg"</code> 는 화면 없이 그림을 파일로만 만드는 방식입니다.</dd>
+  <dt>pd.DataFrame · pd.Series · .index</dt><dd>표(DataFrame)와 한 열(Series)을 만듭니다. <code>None</code> 이 든 칸은 <code>NaN</code>(숫자가 아님 = 빈 칸)으로 들어가고, <code>.index</code> 는 행 이름(월)입니다.</dd>
+  <dt>.mean() · .var() · .std() · .corr()</dt><dd>평균, 분산(개수 − 1 로 나눔), 표준편차(분산의 제곱근), 두 열의 상관계수입니다. 빈 칸은 건너뛰고 계산합니다.</dd>
+  <dt>np.polyfit(x, y, 1)</dt><dd>점들에 가장 잘 맞는 직선을 구해 기울기와 절편 두 값을 돌려줍니다(<code>1</code> 은 직선이라는 뜻).</dd>
+  <dt>.quantile([0.25, 0.75]) · .dropna() · .isna()</dt><dd><code>quantile</code> 은 줄 세운 위치로 사분위수를 구하고(이웃 두 값 사이는 비례 배분), <code>dropna()</code> 는 빈 칸을 뺀 값만 남기고, <code>isna()</code> 는 칸마다 비었는지를 참·거짓으로 알려 줍니다.</dd>
+  <dt>.interpolate() · .fillna(0) · .sum(axis=1)</dt><dd><code>interpolate()</code> 는 빈 칸을 앞뒤 값의 평균(이웃 사이의 직선값)으로 채우고, <code>fillna(0)</code> 은 0 으로 채우고, <code>sum(axis=1)</code> 은 열 방향이 아니라 행(월)마다 제품을 더합니다.</dd>
+  <dt>.copy() · .iloc[i] · .loc["6월"]</dt><dd><code>copy()</code> 는 원본을 건드리지 않게 복사하고, <code>iloc[i]</code> 는 번호(0부터)로, <code>loc["6월"]</code> 은 이름으로 칸을 찾습니다.</dd>
+  <dt>[식 for … in …] · enumerate · range</dt><dd>목록의 원소마다 식을 계산해 새 목록을 만들고, <code>enumerate</code> 는 번호와 원소를 함께 주고, <code>range(n)</code> 은 0 부터 n − 1 까지의 수입니다.</dd>
+  <dt>float("inf") · math.erfc · math.comb</dt><dd><code>float("inf")</code> 는 무한대, <code>math.erfc</code> 는 정규분포의 꼬리 확률을 구하는 데 쓰는 함수, <code>math.comb(3, 2)</code> 는 3개 중 2개를 고르는 경우의 수입니다.</dd>
+  <dt>f"{값:.2f}" · {값:+.0f} · {값:.2g}</dt><dd>값을 소수 둘째 자리까지 쓴 글자로 바꿉니다. <code>+</code> 가 붙으면 양수에도 부호를 적고, <code>.2g</code> 는 유효숫자 두 자리로 씁니다(아주 작은 비율이 0 처럼 보이지 않게 하려는 것입니다).</dd>
+  <dt>plt.subplots · ax.bar · ax.plot · savefig</dt><dd>그림 한 장과 그래프 칸을 만들고, 막대·선을 그리고, <code>savefig</code> 로 파일에 저장합니다.</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol>
+    <li><b>요약 통계(평균·분산·상관)가 같아도 자료의 모양은 다를 수 있으므로, 그림은 분석이 끝난 뒤 포장이 아니라 분석 도중에 쓰는 도구입니다.</b> 상관계수는 직선 관계의 세기만 재고 이상값 한 점에 크게 흔들리며, 이 편의 네 지점(곡선·한 점의 이탈·한 점이 직선을 정함)이 그 예입니다. 이 편의 네 지점은 통계학자 앤스콤이 만든 앤스콤 사중주 자료 그대로입니다.</li>
+    <li><b>시각화 인사이트 프로세스는 탐색(1단계) → 분석(2단계) → 활용(3단계)입니다.</b> 탐색은 데이터 명세화(차원·측정값 구분)·데이터 사이의 연결 고리 찾기·이상값 처리로 데이터를 파악해 질문을 만들고, 분석은 지표를 정해 비교하고 분해하며 관계를 확인하는 일이고, 활용은 얻은 인사이트를 업무·의사결정에 반영하고 관련자에게 공유·전달하는 일입니다. 세 단계는 한 번에 끝나는 일방통행이 아니라 앞 단계로 되돌아가는 순환입니다(단계 안의 세부 항목은 요지이고 이 편의 조작은 그 예입니다).</li>
+    <li><b>빅데이터 시각화 프로세스(그림 한 장을 만드는 순서)는 정보 구조화 → 정보 시각화 → 정보 시각 표현입니다.</b> 구조화는 데이터를 수집·탐색하고 분류·배열(재배열)하는 일, 시각화는 목적(시간·분포·관계·비교·공간 등)에 맞는 시각화 유형을 고르는 일, 시각 표현은 그래픽 요소·디자인 원칙·인터랙션으로 다듬는 일입니다. 시각화 인사이트 프로세스와는 다른 틀이며, 그 활용 단계의 하위 단계도 아닙니다. 이 편의 §4 가 그 예입니다.</li>
+    <li><b>이상값은 사분위수 울타리(Q1 − k·IQR, Q3 + k·IQR, 관행 k = 1.5)로 판정하되, 판정은 드문 값을 찾을 뿐 오류인지 실제 사건인지는 알려 주지 않습니다.</b> 그래서 탐색에서는 지우지 않고 질문으로 남겨 분석에 넘깁니다. 사분위수는 줄 세운 위치로 정해져 극단값에 둔하고 평균은 극단값을 통째로 반영합니다.</li>
+    <li><b>결측을 채우거나 이상값을 보정하는 방법마다 가정이 들어 있으므로 어느 가정인지 밝힙니다.</b> 빈 칸은 0 으로 두면 「팔리지 않았다」, 이웃 평균으로 채우면 「이웃 사이 값이었을 것」이라는 가정입니다. 결측을 그냥 두고 더하면(건너뜀) 0 으로 채운 합과 같아집니다.</li>
+    <li><b>총합이 튀면 제품별로 쪼개는 분해를 먼저 하고, 지표마다 이상값에 민감한 정도가 다릅니다.</b> 평균·표준편차는 열두 값을 모두 쓰므로 이상값이 어느 달에 있든 크게 움직이고, 추세선 기울기는 열두 값을 쓰되 이상값이 가운데 달에서 먼 달(양 끝쪽)에 있을수록 크게 움직이며(변화 = 지렛대 × 값의 변화 ÷ 가운데에서 벗어난 거리의 제곱합), 성장률(처음 달 대비 끝 달의 증가 비율)은 처음과 끝 두 값만 쓰므로 이상값이 중간에 있으면 변하지 않지만 양 끝에 있으면 크게 틀어집니다.</li>
+    <li><b>표현은 정답이 아니라 전하려는 메시지에 맞춰 고릅니다.</b> 순위는 막대, 언제 무슨 일이 있었는지는 선, 정확한 값은 표나 값 라벨입니다(그림에 없는 정보는 라벨로도 만들 수 없음). 막대가 0 이 아닌 곳에서 시작하면 비가 부풀려지므로 시작점을 밝히거나 0 에서 시작합니다. 이 판정은 이 편이 세는 방식이며 시험 표준 목록이 아닙니다.</li>
+    <li><b>탐색에서 발견한 결측·이상값을 처리하지 않고 활용으로 건너뛰면 그림이 왜곡됩니다.</b> 빈 칸은 선이 끊기거나 0 으로 오독되고, 이상값 하나가 세로축을 늘려 나머지의 변화를 납작하게 만듭니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>요약 통계가 같은데 그림이 다른 자료가 실무에서 생기는 때는 언제이고, 그림을 그리기 전에 알아챌 방법은 없나요?</li>
+    <li>이상값을 이웃 달의 평균으로 보정하는 대신 중앙값으로 쓰거나 그대로 두고 로그를 씌우는 것은 어떤 상황에서 더 나은가요?</li>
+    <li>성장률이 양 끝 두 값만 쓴다는 약점을 줄이려면 추세선 기울기 말고 어떤 지표를 같이 보면 좋은가요?</li>
+    <li>활용 걸음에서 보는 사람이 여럿이고 목적이 다르면 그림을 하나로 만들어야 하나요, 여러 장으로 나누어야 하나요?</li>
+    <li>분석 서술형 문제에서 시각화 인사이트 프로세스를 쓰라고 하면 세 단계마다 어떤 질문을 던진다고 적어야 하나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0050-bda37-master-plan-governance.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+  <a href="./0052-bda39-what-how-to-draw.html">다음 →</a>
+</nav>
+</div>
+
+<script>
+var PY_CODE="# ── 문제의 자료는 전부 이 파일 안에 있습니다 (파일을 따로 내려받지 않습니다) ──\nimport math\nimport os\nimport numpy as np\nimport pandas as pd\nimport matplotlib\nmatplotlib.use(\"Agg\")                      # 화면 없이 파일로만 저장합니다\nimport matplotlib.pyplot as plt\n\n# 1) 지점 네 곳: 광고비 x(백만 원) 와 매출증가 y(백만 원), 지점마다 11건\nX = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5]\nX_D = [8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8]\nSETS = {\n    \"A\": (X, [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68]),\n    \"B\": (X, [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74]),\n    \"C\": (X, [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73]),\n    \"D\": (X_D, [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89]),\n}\n\n# 2) 12개월 × 제품 3개 판매량. None 은 기록이 없는 칸(결측)입니다.\nMONTHS = [f\"{m}월\" for m in range(1, 13)]\nSALES = {\n    \"P1\": [120, 125, 130, 128, 135, 140, None, 150, 155, 160, 165, 170],   # 가전\n    \"P2\": [80, 82, 85, 90, 95, 270, 105, 110, 108, 112, 115, 120],         # 의류\n    \"P3\": [60, 58, 62, 65, 63, 67, 70, 72, 75, 74, 78, 80],                # 식품\n}\ndf = pd.DataFrame(SALES, index=MONTHS)     # None 은 NaN(숫자가 아님 = 빈 칸)으로 들어갑니다\n\n\ndef fit_line(x, y):\n    \"\"\"평균·분산·상관·직선과, 직선에서 가장 멀리 벗어난 점을 한 번에 구합니다.\"\"\"\n    sx, sy = pd.Series(x, dtype=float), pd.Series(y, dtype=float)\n    if sx.var() == 0:                      # x 가 전부 같으면 직선이 정해지지 않습니다\n        return None\n    slope, icpt = np.polyfit(sx, sy, 1)\n    res = sy - (slope * sx + icpt)\n    return {\"mx\": sx.mean(), \"my\": sy.mean(), \"vx\": sx.var(), \"vy\": sy.var(),\n            \"r\": sx.corr(sy), \"b\": slope, \"a\": icpt,\n            \"far\": [i + 1 for i, v in enumerate(res.abs()) if v > res.abs().max() - 1e-9],\n            \"dist\": res.abs().max()}\n\n\ndef drop_point(x, y, k):\n    \"\"\"k 번째(1부터) 점을 빼고 다시 구합니다.\"\"\"\n    return fit_line([v for i, v in enumerate(x) if i != k - 1],\n                    [v for i, v in enumerate(y) if i != k - 1])\n\n\n# ── 1) 요약 숫자는 같은데 그림이 다릅니다 ──\nfor name, (x, y) in SETS.items():\n    f = fit_line(x, y)\n    print(f\"1) {name}지점: 평균 x {f['mx']:.2f} y {f['my']:.2f}, 분산 x {f['vx']:.2f} y {f['vy']:.2f}, \"\n          f\"상관 {f['r']:.3f}, 직선 y = {f['a']:.2f} + {f['b']:.2f}x, \"\n          f\"가장 먼 점 {'·'.join(f'{k}번' for k in f['far'])} (거리 {f['dist']:.2f})\")\nfor name, (x, y) in SETS.items():          # 점 하나를 빼면 상관이 얼마나 달라지나\n    best = None\n    for k in range(1, len(x) + 1):\n        g = drop_point(x, y, k)\n        gap = float(\"inf\") if g is None else abs(g[\"r\"] - fit_line(x, y)[\"r\"])\n        if best is None or gap > best[0]:\n            best = (gap, k, g)\n    g = best[2]\n    if g is None:\n        print(f\"1) {name}지점: {best[1]}번 점을 빼면 x 가 모두 같아 상관도 직선도 정해지지 않습니다\")\n    else:\n        print(f\"1) {name}지점: 빼면 상관이 가장 크게 바뀌는 점은 {best[1]}번, \"\n              f\"빼면 상관 {g['r']:.3f}, 기울기 {g['b']:.2f}\")\n\n\n# ── 2) 탐색: 결측을 세고, 사분위수 울타리 밖의 값을 찾습니다 ──\ndef explore(s, k=1.5):\n    v = s.dropna()                         # 값이 있는 칸만\n    q1, q3 = v.quantile([0.25, 0.75])      # 사분위수(선형 보간)\n    iqr = q3 - q1\n    lo, hi = q1 - k * iqr, q3 + k * iqr\n    out = v[(v < lo) | (v > hi)]\n    return {\"n\": len(v), \"miss\": int(s.isna().sum()), \"mean\": v.mean(), \"med\": v.median(),\n            \"q1\": q1, \"q3\": q3, \"iqr\": iqr, \"lo\": lo, \"hi\": hi, \"out\": out}\n\n\nfor col in df.columns:\n    e = explore(df[col])\n    out = \", \".join(f\"{m} {v:.0f}\" for m, v in e[\"out\"].items()) or \"없음\"\n    miss = \", \".join(df.index[df[col].isna()]) or \"없음\"\n    print(f\"2) {col}: n {e['n']}, 결측 {e['miss']}({miss}), 평균 {e['mean']:.2f}, 중앙값 {e['med']:.2f}, \"\n          f\"Q1 {e['q1']:.2f}, Q3 {e['q3']:.2f}, 울타리 {e['lo']:.2f} ~ {e['hi']:.2f}, 이상값 {out}\")\nfor k in (1.5, 3.0):                        # 울타리 계수를 바꾸면\n    e = explore(df[\"P2\"], k)\n    z = 0.6744897501960817 * (1 + 2 * k)   # 표준정규분포에서 Q3 + k·IQR 의 위치\n    pct = math.erfc(z / math.sqrt(2)) * 100\n    pct_txt = f\"{pct:.2f}\" if pct >= 0.1 else f\"{pct:.2g}\"   # 아주 작으면 유효숫자 두 자리로\n    print(f\"2) 계수 {k}: P2 상한 {e['hi']:.2f}, 정규분포라면 울타리 밖 {pct_txt}%\")\nfor k in (0.4, 0.3):                        # 계수를 작게 하면 이상값 개수가 달라집니다\n    cnt = \", \".join(f\"{c} {len(explore(df[c], k)['out'])}개\" for c in df.columns)\n    print(f\"2) 계수 {k}: 이상값 개수 {cnt}\")\nfor v6 in (145, 150):                       # 6월 값을 바꾸면 이상값 판정이 어디서 갈리나\n    t = df[\"P2\"].copy()\n    t[\"6월\"] = v6\n    e = explore(t)\n    print(f\"2) P2 의 6월이 {v6}: 이상값 {'있음' if len(e['out']) else '없음'} (상한 {e['hi']:.2f})\")\n\n# ── 3) 분석: 결측을 채우고, 월별 총합을 제품별로 쪼개고, 이상값이 지표에 주는 영향을 봅니다 ──\nfill = df.copy()\nfill[\"P1\"] = df[\"P1\"].interpolate()        # 7월 = 6월과 8월의 평균\ntot_skip = df.sum(axis=1)                  # 빈 칸은 건너뛰고 더합니다(기본 동작)\ntot_zero = df.fillna(0).sum(axis=1)        # 빈 칸을 0 으로 채우고 더합니다\ntot_fill = fill.sum(axis=1)                # 이웃 평균으로 채우고 더합니다\nprint(f\"3) 7월 총합: 건너뛰고 {tot_skip['7월']:.0f}, 0 으로 채우면 {tot_zero['7월']:.0f}, \"\n      f\"이웃 평균으로 채우면 {tot_fill['7월']:.0f}\")\nup = fill.loc[\"6월\"] - fill.loc[\"5월\"]     # 5월 → 6월 증가분을 제품별로\nprint(f\"3) 6월 총합 {tot_fill['6월']:.0f} (5월 {tot_fill['5월']:.0f}), 증가 {up.sum():.0f} = \"\n      + \" + \".join(f\"{c} {up[c]:+.0f}\" for c in up.index)\n      + f\", P2 몫 {up['P2'] / up.sum() * 100:.1f}%\")\n\n\nup7 = fill.loc[\"7월\"] - fill.loc[\"6월\"]    # 6월 → 7월 변화: 한 제품이 총 변화보다 더 크게 움직일 수 있습니다\nprint(f\"3) 7월 총 변화 {up7.sum():+.0f} = \" + \" + \".join(f\"{c} {up7[c]:+.0f}\" for c in up7.index)\n      + f\", P2 몫 {up7['P2'] / up7.sum() * 100:.1f}%\")\n\n\ndef slope(a):                               # 12개월 추세선 기울기(최소제곱, 개/월)\n    return np.polyfit(range(len(a)), a, 1)[0]\n\n\ndef growth(a):                              # 처음 값 대비 끝 값의 증가 비율\n    return (a.iloc[-1] - a.iloc[0]) / a.iloc[0]\n\n\ndef spike(month, z=270):\n    \"\"\"P2 에서 값 z(기본 270)가 month(1~12)월에 있었다면 — 나머지 달은 보정한 값 그대로.\"\"\"\n    base = fill[\"P2\"].copy()\n    base[\"6월\"] = (base[\"5월\"] + base[\"7월\"]) / 2    # 6월을 이웃 평균으로 되돌린 기본 줄\n    raw = base.copy()\n    raw.iloc[month - 1] = z\n    fixed = raw.copy()\n    i = month - 1\n    nb = [fixed.iloc[j] for j in (i - 1, i + 1) if 0 <= j < 12]\n    fixed.iloc[i] = sum(nb) / len(nb)       # 끝 달이면 이웃이 하나뿐입니다\n    return raw, fixed, base.iloc[month - 1]\n\n\nSXX = sum((i - 6.5) ** 2 for i in range(1, 13))   # 달 번호가 가운데(6.5)에서 벗어난 거리의 제곱합\nfor m in (6, 1, 12):\n    raw, fx, orig = spike(m)\n    print(f\"3) 270 이 {m}월: 보정값 {fx.iloc[m - 1]:.1f}(270 을 넣기 전 이 자리의 값 {orig:.0f}), 평균 {raw.mean():.2f} → {fx.mean():.2f}, 표준편차 {raw.std():.2f} → {fx.std():.2f}, \"\n          f\"성장률 {growth(raw) * 100:.1f}% → {growth(fx) * 100:.1f}%, 기울기 {slope(raw):.2f} → {slope(fx):.2f}\")\n    lev, dv = m - 6.5, fx.iloc[m - 1] - raw.iloc[m - 1]\n    print(f\"3) 기울기 변화 {m}월: 지렛대 {lev:+.1f} × 값 변화 {dv:+.0f} ÷ {SXX:.0f} = {lev * dv / SXX:+.2f}\")\nfor m in (6, 1, 12):                        # 같은 울타리(k = 1.5)로 판정하면 크기가 얼마부터 이상값인가\n    res = [f\"{z} → {'있음' if len(explore(spike(m, z)[0])['out']) else '없음'}\" for z in (140, 150)]\n    print(f\"3) 튀는 값이 {m}월일 때 이상값 판정: \" + \", \".join(res))\nfix = fill[\"P2\"].copy()\nfix[\"6월\"] = (fix[\"5월\"] + fix[\"7월\"]) / 2\ng = {\"P1\": growth(fill[\"P1\"]), \"P2\": growth(fix), \"P3\": growth(fill[\"P3\"])}\nprint(\"3) 성장률: \" + \", \".join(f\"{k} {v * 100:.1f}%\" for k, v in g.items()))\n\n# ── 4) 활용: 같은 결론을 세 가지 모양으로, 그리고 막대의 시작점 ──\nlabels = list(g)\nvals = [g[k] * 100 for k in labels]\nhi, lo = max(vals), min(vals)\nfor base in (0, 30):                        # 막대가 어디서 시작하느냐\n    ratio = (hi - base) / (lo - base)\n    print(f\"4) 막대 시작 {base}%: P2 막대 ÷ P3 막대 = {ratio:.2f}배 (실제 비 {hi / lo:.2f}배, 부풀림 {ratio / (hi / lo):.2f}배)\")\nrec = int(df.notna().sum().sum())          # 기록된 값\nprint(f\"4) 그림에 담긴 값: 표 {3 * len(vals)}개(제품 {len(vals)} × 1월·12월·성장률), 막대 {len(vals)}개, \\\n선 {fill.size}개(기록 {rec} + 채운 값 {fill.size - rec}); 표에서 서로 견줄 쌍 {math.comb(len(vals), 2)}개\")\n\nfig, ax = plt.subplots(figsize=(4.5, 3.2))\nbars = ax.bar(labels, vals, color=[\"#4c9fd8\", \"#e07a5f\", \"#6bbf8f\"])\nax.bar_label(bars, labels=[f\"{v:.1f}%\" for v in vals])\nax.set_title(\"Growth rate, Jan to Dec\")\nax.set_ylabel(\"%\")\nfig.savefig(\"fig_bar.png\", dpi=110, bbox_inches=\"tight\")\nplt.close(fig)\nfig, ax = plt.subplots(figsize=(6, 3.2))\nfor col, c in zip((\"P1\", \"P2\", \"P3\"), (\"#4c9fd8\", \"#e07a5f\", \"#6bbf8f\")):\n    ax.plot(range(1, 13), fill[col] if col != \"P2\" else df[\"P2\"], color=c, label=col)\nax.set_title(\"Monthly sales\")\nax.set_xlabel(\"month\")\nax.legend()\nfig.savefig(\"fig_line.png\", dpi=110, bbox_inches=\"tight\")\nplt.close(fig)\nprint(\"4) 그림 파일:\", \", \".join(f for f in (\"fig_bar.png\", \"fig_line.png\") if os.path.exists(f)))\n\n\n# ── 5) 단계를 건너뛰면: 결측·이상값을 처리하지 않은 채 그리면 ──\ndef drawn(miss_mode, fix_outlier):\n    d = {c: df[c].copy() for c in df.columns}\n    if miss_mode == \"0\":\n        d[\"P1\"] = d[\"P1\"].fillna(0)\n    elif miss_mode == \"fill\":\n        d[\"P1\"] = d[\"P1\"].interpolate()\n    if fix_outlier:\n        d[\"P2\"][\"6월\"] = (d[\"P2\"][\"5월\"] + d[\"P2\"][\"7월\"]) / 2\n    return d\n\n\nfor miss_mode, fx in ((\"gap\", False), (\"0\", False), (\"fill\", False), (\"fill\", True)):\n    d = drawn(miss_mode, fx)\n    top = max(s.max() for s in d.values())                 # 그림의 세로축 위쪽 끝\n    p2 = d[\"P2\"].drop(\"6월\")                                # 6월을 뺀 열한 달\n    jul = d[\"P1\"][\"7월\"]\n    jul_txt = \"빈 칸\" if math.isnan(jul) else f\"{jul:.0f}\"\n    print(f\"5) 결측 {miss_mode}, 이상값 {'보정' if fx else '그대로'}: 세로축 끝 {top:.0f}, \"\n          f\"P1 7월 {jul_txt}, P2 열한 달 변동폭 ÷ 축 {(p2.max() - p2.min()) / top * 100:.1f}%, \"\n          f\"P3 변동폭 ÷ 축 {(d['P3'].max() - d['P3'].min()) / top * 100:.1f}%\")";
+var PY_OUT="1) A지점: 평균 x 9.00 y 7.50, 분산 x 11.00 y 4.13, 상관 0.816, 직선 y = 3.00 + 0.50x, 가장 먼 점 3번 (거리 1.92)\n1) B지점: 평균 x 9.00 y 7.50, 분산 x 11.00 y 4.13, 상관 0.816, 직선 y = 3.00 + 0.50x, 가장 먼 점 6번·8번 (거리 1.90)\n1) C지점: 평균 x 9.00 y 7.50, 분산 x 11.00 y 4.12, 상관 0.816, 직선 y = 3.00 + 0.50x, 가장 먼 점 3번 (거리 3.24)\n1) D지점: 평균 x 9.00 y 7.50, 분산 x 11.00 y 4.12, 상관 0.817, 직선 y = 3.00 + 0.50x, 가장 먼 점 4번 (거리 1.84)\n1) A지점: 빼면 상관이 가장 크게 바뀌는 점은 3번, 빼면 상관 0.885, 기울기 0.59\n1) B지점: 빼면 상관이 가장 크게 바뀌는 점은 6번, 빼면 상관 0.890, 기울기 0.63\n1) C지점: 빼면 상관이 가장 크게 바뀌는 점은 3번, 빼면 상관 1.000, 기울기 0.35\n1) D지점: 8번 점을 빼면 x 가 모두 같아 상관도 직선도 정해지지 않습니다\n2) P1: n 11, 결측 1(7월), 평균 143.45, 중앙값 140.00, Q1 129.00, Q3 157.50, 울타리 86.25 ~ 200.25, 이상값 없음\n2) P2: n 12, 결측 0(없음), 평균 114.33, 중앙값 106.50, Q1 88.75, Q3 112.75, 울타리 52.75 ~ 148.75, 이상값 6월 270\n2) P3: n 12, 결측 0(없음), 평균 68.67, 중앙값 68.50, Q1 62.75, Q3 74.25, 울타리 45.50 ~ 91.50, 이상값 없음\n2) 계수 1.5: P2 상한 148.75, 정규분포라면 울타리 밖 0.70%\n2) 계수 3.0: P2 상한 184.75, 정규분포라면 울타리 밖 0.00023%\n2) 계수 0.4: 이상값 개수 P1 1개, P2 1개, P3 2개\n2) 계수 0.3: 이상값 개수 P1 2개, P2 3개, P3 3개\n2) P2 의 6월이 145: 이상값 없음 (상한 148.75)\n2) P2 의 6월이 150: 이상값 있음 (상한 148.75)\n3) 7월 총합: 건너뛰고 175, 0 으로 채우면 175, 이웃 평균으로 채우면 320\n3) 6월 총합 477 (5월 293), 증가 184 = P1 +5 + P2 +175 + P3 +4, P2 몫 95.1%\n3) 7월 총 변화 -157 = P1 +5 + P2 -165 + P3 +3, P2 몫 105.1%\n3) 270 이 6월: 보정값 100.0(270 을 넣기 전 이 자리의 값 100), 평균 114.33 → 100.17, 표준편차 50.87 → 13.59, 성장률 50.0% → 50.0%, 기울기 3.13 → 3.73\n3) 기울기 변화 6월: 지렛대 -0.5 × 값 변화 -170 ÷ 143 = +0.59\n3) 270 이 1월: 보정값 82.0(270 을 넣기 전 이 자리의 값 80), 평균 116.00 → 100.33, 표준편차 49.96 → 13.33, 성장률 -55.6% → 46.3%, 기울기 -3.58 → 3.65\n3) 기울기 변화 1월: 지렛대 -5.5 × 값 변화 -188 ÷ 143 = +7.23\n3) 270 이 12월: 보정값 115.0(270 을 넣기 전 이 자리의 값 120), 평균 112.67 → 99.75, 표준편차 51.00 → 12.99, 성장률 237.5% → 43.8%, 기울기 9.50 → 3.53\n3) 기울기 변화 12월: 지렛대 +5.5 × 값 변화 -155 ÷ 143 = -5.96\n3) 튀는 값이 6월일 때 이상값 판정: 140 → 없음, 150 → 있음\n3) 튀는 값이 1월일 때 이상값 판정: 140 → 없음, 150 → 있음\n3) 튀는 값이 12월일 때 이상값 판정: 140 → 없음, 150 → 있음\n3) 성장률: P1 41.7%, P2 50.0%, P3 33.3%\n4) 막대 시작 0%: P2 막대 ÷ P3 막대 = 1.50배 (실제 비 1.50배, 부풀림 1.00배)\n4) 막대 시작 30%: P2 막대 ÷ P3 막대 = 6.00배 (실제 비 1.50배, 부풀림 4.00배)\n4) 그림에 담긴 값: 표 9개(제품 3 × 1월·12월·성장률), 막대 3개, 선 36개(기록 35 + 채운 값 1); 표에서 서로 견줄 쌍 3개\n4) 그림 파일: fig_bar.png, fig_line.png\n5) 결측 gap, 이상값 그대로: 세로축 끝 270, P1 7월 빈 칸, P2 열한 달 변동폭 ÷ 축 14.8%, P3 변동폭 ÷ 축 8.1%\n5) 결측 0, 이상값 그대로: 세로축 끝 270, P1 7월 0, P2 열한 달 변동폭 ÷ 축 14.8%, P3 변동폭 ÷ 축 8.1%\n5) 결측 fill, 이상값 그대로: 세로축 끝 270, P1 7월 145, P2 열한 달 변동폭 ÷ 축 14.8%, P3 변동폭 ÷ 축 8.1%\n5) 결측 fill, 이상값 보정: 세로축 끝 170, P1 7월 145, P2 열한 달 변동폭 ÷ 축 23.5%, P3 변동폭 ÷ 축 12.9%";
+var PY_ENV="파이썬 3.11.9 · NumPy 2.4.4 · pandas 2.2.3 · matplotlib 3.10.8";
+/*PURE-START*/
+/* ═══ 자료 (파이썬 답안과 같은 값) ═══ */
+var XS=[10,8,13,9,11,14,6,4,12,7,5],XD=[8,8,8,8,8,8,8,19,8,8,8];
+var SETS=[['A',XS,[8.04,6.95,7.58,8.81,8.33,9.96,7.24,4.26,10.84,4.82,5.68]],
+ ['B',XS,[9.14,8.14,8.74,8.77,9.26,8.10,6.13,3.10,9.13,7.26,4.74]],
+ ['C',XS,[7.46,6.77,12.74,7.11,7.81,8.84,6.08,5.39,8.15,6.42,5.73]],
+ ['D',XD,[6.58,5.76,7.71,8.84,8.47,7.04,5.25,12.50,5.56,7.91,6.89]]];
+var MON=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+var SAL=[['P1','가전',[120,125,130,128,135,140,null,150,155,160,165,170]],
+ ['P2','의류',[80,82,85,90,95,270,105,110,108,112,115,120]],
+ ['P3','식품',[60,58,62,65,63,67,70,72,75,74,78,80]]];
+
+function meanA(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s/a.length;}
+function sdA(a){var m=meanA(a),s=0,i;for(i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/(a.length-1));}
+/* 평균·분산(n−1)·상관·직선 맞춤·가장 먼 점(처음 나온 최대) */
+function fit(x,y){var n=x.length,mx=meanA(x),my=meanA(y),sxx=0,sxy=0,syy=0,i;
+ for(i=0;i<n;i++){sxx+=(x[i]-mx)*(x[i]-mx);sxy+=(x[i]-mx)*(y[i]-my);syy+=(y[i]-my)*(y[i]-my);}
+ if(sxx<1e-9)return null;
+ var b=sxy/sxx,a=my-b*mx,res=[],far=[],dist=0;
+ for(i=0;i<n;i++){res.push(y[i]-(a+b*x[i]));if(Math.abs(res[i])>dist)dist=Math.abs(res[i]);}
+ for(i=0;i<n;i++)if(Math.abs(res[i])>dist-1e-9)far.push(i+1);
+ return {n:n,mx:mx,my:my,vx:sxx/(n-1),vy:syy/(n-1),r:sxy/Math.sqrt(sxx*syy),b:b,a:a,res:res,far:far,dist:dist};}
+function dropPt(x,y,k){return fit(x.filter(function(v,i){return i!==k-1;}),y.filter(function(v,i){return i!==k-1;}));}
+/* 빼면 상관이 가장 크게 바뀌는 점 (x 가 전부 같아지면 무한히 크게 바뀐 것으로 센다) */
+function influence(x,y){var f=fit(x,y),best=null,k,g,gap;
+ for(k=1;k<=x.length;k++){g=dropPt(x,y,k);gap=g?Math.abs(g.r-f.r):Infinity;if(best===null||gap>best.gap)best={k:k,g:g,gap:gap};}
+ return best;}
+/* x 가 작은 점부터 잔차의 부호를 적는다 (x 가 겹치면 순서를 정할 수 없어 null) */
+function signs(x,f){var n=x.length,idx=[],i,seen={};
+ for(i=0;i<n;i++){if(seen[x[i]])return null;seen[x[i]]=1;idx.push(i);}
+ idx.sort(function(p,q){return x[p]-x[q];});
+ var s=idx.map(function(j){return f.res[j]>0?'+':'−';}),ch=0;
+ for(i=1;i<s.length;i++)if(s[i]!==s[i-1])ch++;
+ return {str:s.join(''),ch:ch};}
+
+/* §2 — 사분위수(이웃 두 값 사이는 비례 배분)와 울타리 */
+function desc(arr,k){var v=arr.filter(function(a){return a!==null;}),s=v.slice().sort(function(a,b){return a-b;}),n=v.length;
+ function pct(p){var i=(n-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return lo===hi?s[lo]:s[lo]+(s[hi]-s[lo])*(i-lo);}
+ var q1=pct(0.25),q3=pct(0.75),iqr=q3-q1,lo=q1-k*iqr,hi=q3+k*iqr,out=[];
+ arr.forEach(function(a,i){if(a!==null&&(a<lo||a>hi))out.push(i);});
+ return {n:n,miss:arr.length-n,mean:meanA(v),med:pct(0.5),q1:q1,q3:q3,iqr:iqr,lo:lo,hi:hi,out:out,sorted:s,
+  wlo:s.filter(function(a){return a>=lo;})[0],whi:s.filter(function(a){return a<=hi;}).slice(-1)[0]};}
+function erfc(x){var z=Math.abs(x),t=1/(1+0.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+ return x>=0?r:2-r;}
+/* 정규분포의 Q1·Q3 는 평균에서 ±0.6745 표준편차, IQR 은 2×0.6745 표준편차 */
+var ZQ=0.6744897501960817;
+function pOut(k){return erfc(ZQ*(1+2*k)/Math.SQRT2);}
+/* 비율(%)을 표시용 글자로: 아주 작으면 유효숫자 두 자리 */
+function pOutStr(k){var p=pOut(k)*100;return p>=0.1?pf(p,2):Number(p).toPrecision(2);}
+/* 값 하나가 이상값이 되는 가장 큰 k 의 경계 — k 가 이보다 작으면 이상값이 하나 이상 나온다 */
+function kflip(arr){var d=desc(arr,0),best=0;d.sorted.forEach(function(v){var t=v>d.q3?(v-d.q3)/d.iqr:(v<d.q1?(d.q1-v)/d.iqr:0);if(t>best)best=t;});return best;}
+function p2arr(v6){var a=SAL[1][2].slice();a[5]=v6;return a;}
+
+/* §3 — 총합·보정·지표 */
+function p1mode(mode){var a=SAL[0][2].slice();if(mode==='zero')a[6]=0;if(mode==='fill')a[6]=(a[5]+a[7])/2;return a;}
+function totals(mode){var p1=p1mode(mode),out=[],i;for(i=0;i<12;i++)out.push((p1[i]===null?0:p1[i])+SAL[1][2][i]+SAL[2][2][i]);return out;}
+function slope12(a){var n=a.length,mx=(n-1)/2,my=meanA(a),sxy=0,sxx=0,i;for(i=0;i<n;i++){sxy+=(i-mx)*(a[i]-my);sxx+=(i-mx)*(i-mx);}return sxy/sxx;}
+function growth(a){return (a[a.length-1]-a[0])/a[0];}
+function medA(a){return desc(a,1.5).med;}
+/* 이상값(크기 z)이 m(1~12)월에 있을 때: 나머지 달은 6월을 이웃 평균으로 되돌린 줄 그대로 */
+function sxx12(){var s=0,i;for(i=1;i<=12;i++)s+=(i-6.5)*(i-6.5);return s;}
+function spike(m,z){var base=SAL[1][2].slice();base[5]=(base[4]+base[6])/2;
+ var raw=base.slice();raw[m-1]=z;var fx=raw.slice(),i=m-1,nb=[];
+ if(i>0)nb.push(raw[i-1]);if(i<11)nb.push(raw[i+1]);fx[i]=meanA(nb);
+ return {raw:raw,fix:fx,base:base,orig:base[m-1]};}
+function metrics(a){return {mean:meanA(a),sd:sdA(a),med:medA(a),gr:growth(a),sl:slope12(a)};}
+function P2fixed(){return spike(6,270).fix;}
+function GROW(){return [growth(p1mode('fill')),growth(P2fixed()),growth(SAL[2][2])];}
+
+/* §4 — 같은 그림에 세 질문 던지기 */
+function evalShape(shape,lab,base){
+ var n=SAL.length,pairs=n*(n-1)/2,cut=base>0?' 막대가 '+base+'% 에서 시작해 길이의 비가 실제 비와 다릅니다.':'';
+ var q1,q2,q3;
+ if(shape==='table'){
+  q1={k:'견줘야 함',t:'성장률 '+n+'개가 적혀 있고 서로 견줘야 합니다(짝 '+pairs+'개 비교).'};
+  q2={k:'그림에 없음',t:'월별 값이 표에 담겨 있지 않습니다.'};
+  q3={k:'직접',t:'성장률이 숫자로 적혀 있어 그대로 읽습니다.'};
+ }else if(shape==='bar'){
+  q1={k:'직접',t:'가장 긴 막대가 답입니다.'+cut};
+  q2={k:'그림에 없음',t:'막대는 제품별 성장률 하나씩만 담고 월별 값이 없습니다.'};
+  q3=lab?{k:'직접',t:'막대 위 값 라벨을 그대로 읽습니다.'}:{k:'어림만',t:'막대 끝을 눈금에 대어 어림으로만 읽습니다.'};
+ }else{
+  q1={k:'계산 필요',t:'선 '+n+'개의 처음·끝 점 '+(2*n)+'개를 읽어 성장률 '+n+'개를 구한 뒤 견줍니다.'+(lab?'':' 값 라벨이 없어 눈금으로 어림해 읽습니다.')};
+  q2={k:'직접',t:'선이 꼭대기에 닿는 달(6월)이 답입니다.'};
+  q3=lab?{k:'계산 필요',t:'양 끝 값 라벨 2개를 읽어 성장률을 한 번 계산합니다.'}:{k:'어림만',t:'눈금으로 어림해 읽은 두 값으로 계산하므로 어림입니다.'};
+ }
+ return [q1,q2,q3];}
+function barRatio(base){var g=GROW().map(function(v){return v*100;}),hi=Math.max.apply(null,g),lo=Math.min.apply(null,g),shown=(hi-base)/(lo-base);
+ return {shown:shown,real:hi/lo,puff:shown/(hi/lo)};}
+
+/* §5 — 처리하지 않고 그린 그림 */
+function drawn5(mode,fix){var p1=SAL[0][2].slice(),p2=SAL[1][2].slice(),p3=SAL[2][2].slice();
+ if(mode==='zero')p1[6]=0;if(mode==='fill')p1[6]=(p1[5]+p1[7])/2;
+ if(fix)p2[5]=(p2[4]+p2[6])/2;
+ var all=p1.concat(p2,p3).filter(function(v){return v!==null;}),top=Math.max.apply(null,all);
+ var p2r=p2.filter(function(v,i){return i!==5;}),rng2=Math.max.apply(null,p2r)-Math.min.apply(null,p2r),rng3=Math.max.apply(null,p3)-Math.min.apply(null,p3);
+ return {p1:p1,p2:p2,p3:p3,top:top,jul:p1[6],r2:rng2/top,r3:rng3/top,rng2:rng2,rng3:rng3};}
+/*PURE-END*/
+
+/* ═══ 화면 도우미 ═══ */
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr,dis){H(id,list.map(function(m){var d=dis&&dis(m[0]);var on=String(m[0])===String(cur);return '<button class="fb'+(on?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'"'+(d?' disabled':'')+'>'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;fn(b);});}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){var cl=(r.cc&&r.cc[i])||'';if(i===0)cl=('l '+cl).trim();return '<td'+(cl?' class="'+cl+'"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),bad:css('--bad'),card:css('--card'),code:css('--code')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function dotAt(ctx,x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();}
+function ring(ctx,x,y,rad,col,w){ctx.strokeStyle=col;ctx.lineWidth=w||1.8;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.stroke();}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function sg(v,d){return (v>=0?'+':'−')+pf(Math.abs(v),d);}
+function pcs(v){return pf(v*100,1)+'%';}
+function pcol(c,i){return i===0?c.acc:(i===1?c.bad:c.good);}
+function rangeStr(f,d){var a=FITS.map(f).map(function(v){return pf(v,d);}),lo=a[0],hi=a[0];a.forEach(function(s){if(s<lo)lo=s;if(s>hi)hi=s;});return lo===hi?lo:lo+'~'+hi;}
+function farStrK(g,k){return g.far.map(function(j){return (j<k?j:j+1)+'번';}).join('·');}
+function farStr(f){return f.far.map(function(k){return k+'번';}).join('·');}
+function lineStr(f){return 'y = '+pf(f.a,2)+' + '+pf(f.b,2)+'x';}
+
+/* ═══ 기본 상태 (처음 위치) ═══ */
+var DEF1={d:0,o:0,x:0},DEF2={p:0,k:1.5,v:270},DEF3={m:'fill',mo:6},DEF3B={m:6,z:270},DEF4={s:0,l:0,a:0},DEF5={m:'gap',o:0};
+var S1=clone(DEF1),S2=clone(DEF2),S3=clone(DEF3),S3B=clone(DEF3B),S4=clone(DEF4),S5=clone(DEF5);
+var FITS=SETS.map(function(s){return fit(s[1],s[2]);});
+var INFL=SETS.map(function(s){return influence(s[1],s[2]);});
+
+/* ═══ §1 ═══ */
+function fill1(){
+ var st=S1,set=SETS[st.d],x=set[1],y=set[2],k=st.x,f=FITS[st.d],g=k?dropPt(x,y,k):f;
+ T('o1x',String(k));
+ btns('f1d',SETS.map(function(s,i){return [i,s[0]+' 지점'];}),st.d,'d');
+ btns('f1o',[[0,'선택한 지점만'],[1,'A 지점도 겹쳐서']],st.d===0?0:st.o,'o',function(v){return v===1&&st.d===0;});
+ var rows=SETS.map(function(s,i){var q=FITS[i],on=i===st.d;function b(t){return on?'<b>'+t+'</b>':t;}
+  return {cls:on?'hi':'',c:[b(s[0]+' 지점'),b(pf(q.mx,2)),b(pf(q.my,2)),b(pf(q.vx,2)),b(pf(q.vy,2)),b(pf(q.r,3)),b(lineStr(q)),b(farStr(q)+' ('+pf(q.dist,2)+')')]};});
+ if(k){rows.push({cls:'',c:[set[0]+' 지점에서 '+k+'번 점을 뺀 뒤',g?pf(g.mx,2):'–',g?pf(g.my,2):'–',g?pf(g.vx,2):'0.00',g?pf(g.vy,2):'–',g?pf(g.r,3):'정해지지 않음',g?lineStr(g):'정해지지 않음',g?farStrK(g,k)+' ('+pf(g.dist,2)+')<small>점을 뺀 뒤에도 원래 번호로 적습니다</small>':'–'],cc:['l2']});}
+ H('tb1',tbl(['지점','평균 x','평균 y','분산 x','분산 y','상관 r','직선','가장 먼 점(거리)'],rows));
+ var prow=[];for(var i=1;i<=x.length;i++)prow.push({c:[String(i),String(x[i-1]),pf(y[i-1],2)],cc:['l',i===k?'chg':'',i===k?'chg':'']});
+ H('tb1p',tbl(['번호','x','y'],prow));
+ var inf=INFL[st.d],o='<b>지점 '+set[0]+'</b> — 점 '+x.length+'개를 모두 쓰면 평균 x '+pf(f.mx,2)+'·y '+pf(f.my,2)+', 상관 r '+pf(f.r,3)+', 직선 '+lineStr(f)+'입니다.';
+ if(k){o+=' <b>'+k+'번 점(x='+x[k-1]+', y='+pf(y[k-1],2)+')을 빼면</b> '+(g?'상관이 '+pf(f.r,3)+' → <b>'+pf(g.r,3)+'</b>, 기울기가 '+pf(f.b,2)+' → <b>'+pf(g.b,2)+'</b>가 됩니다.':'x 가 모두 '+x.filter(function(v,j){return j!==k-1;})[0]+' 로 같아져 <b>상관도 직선도 정해지지 않습니다</b>.');}
+ else o+=' 뺄 점을 고르면 이 자리에 바뀐 값이 나옵니다.';
+ o+=' 이 지점에서 빼면 상관이 가장 크게 바뀌는 점은 <b>'+inf.k+'번</b>입니다'+(inf.g?'(빼면 상관 '+pf(inf.g.r,3)+').':'(빼면 x 가 모두 같아집니다).');
+ if(same(st,DEF1))o+=' 지금은 처음 상태입니다.';
+ H('ro1',o);
+ var sa=signs(SETS[0][1],FITS[0]),sb=signs(SETS[1][1],FITS[1]),A=FITS[0],B=FITS[1],c3=dropPt(SETS[2][1],SETS[2][2],3);
+ H('cn1','<b>표의 숫자만 보면 네 지점은 같은 자료입니다.</b> 평균 x '+rangeStr(function(q){return q.mx;},2)+', 평균 y '+rangeStr(function(q){return q.my;},2)+', 분산 x '+rangeStr(function(q){return q.vx;},2)+', 분산 y '+rangeStr(function(q){return q.vy;},2)+', 상관 r '+rangeStr(function(q){return q.r;},3)+', 직선 y = '+rangeStr(function(q){return q.a;},2)+' + '+rangeStr(function(q){return q.b;},2)+'x 입니다(분산 y 와 r 만 끝자리가 조금 다릅니다). <b>그러나 그림은 네 가지로 다릅니다.</b> A 는 직선 주위에 흩어진 점이고, B 는 한가운데가 높고 양쪽이 낮은 곡선입니다. 직선에서 벗어난 점의 부호를 x 가 작은 쪽부터 적으면 A 는 「'+sa.str+'」로 +와 −가 섞이고(부호가 바뀐 횟수 '+sa.ch+'번), B 는 「'+sb.str+'」로 같은 부호가 길게 이어집니다(바뀐 횟수 '+sb.ch+'번). 이 부호 줄도 요약일 뿐이어서 그림을 대신하지 못하지만, 직선인 자료와 곡선인 자료를 가르는 단서가 평균·분산·상관 안에는 없다는 것을 보여 줍니다. C 는 점 하나(3번)가 나머지 점들의 직선에서 크게 벗어난 자료이고(빼면 r '+pf(c3.r,3)+'), D 는 점 하나(8번)가 직선을 혼자 정하는 자료입니다.');
+ var c3f=c3,xs3=SETS[2][1],ys3=SETS[2][2];
+ H('qa1c','C 지점의 3번 점(x='+xs3[2]+', y='+pf(ys3[2],2)+')을 빼면 남은 10개 점이 거의 정확히 한 직선 y = '+pf(c3f.a,2)+' + '+pf(c3f.b,3)+'x 위에 놓입니다(직선에서 가장 먼 점의 거리가 '+pf(c3f.dist,3)+'). 그래서 상관이 '+pf(c3f.r,3)+' 입니다. 점이 한 직선 위에 있으면 r 은 1 이 됩니다. 11개 점 전체의 r 이 '+pf(FITS[2].r,3)+' 로 낮고 기울기가 '+pf(FITS[2].b,2)+' 인 것은 이 점 하나가 직선을 끌어올렸기 때문입니다. 상관계수가 이렇게 한 점에 크게 흔들리므로, 요약 숫자만 믿지 않고 그림으로 점의 위치를 확인합니다.');
+ var nx8=SETS[3][1].filter(function(v){return v===SETS[3][1][0];}).length;
+ H('qa1d','D 지점은 광고비 x 가 '+SETS[3][1][0]+' 인 점이 '+nx8+'개이고 8번 점만 x 가 '+SETS[3][1][7]+' 입니다. x 가 같은 점들은 y 가 달라도 「x 가 변할 때 y 가 어떻게 따라 변하는지」를 알려 주지 못하므로, 기울기는 오직 8번 점이 정합니다. 그 점을 빼면 x 가 모두 같아 직선이 정해지지 않습니다. 이 지점의 r '+pf(FITS[3].r,3)+' 와 기울기 '+pf(FITS[3].b,2)+' 는 한 점에 걸려 있는 값이고, 이것이 영향이 큰 점(빼면 결과가 크게 바뀌는 점)의 극단적인 예입니다.');
+ H('ret1','<b>§1 의 매듭.</b> 처음 물음 — 평균·분산·상관이 같은 두 지점은 같은 지점인가 — 에 이렇게 답합니다. 아닙니다. A 와 B 는 평균 x '+pf(A.mx,2)+'·y '+pf(A.my,2)+', 분산 y '+pf(A.vy,2)+', 상관 r '+pf(A.r,3)+', 직선 '+lineStr(A)+' 까지 같지만 A 는 직선 주위에 흩어진 점, B 는 곡선이었고, 같은 숫자의 C·D 는 한 점이 결과를 좌우하는 자료였습니다. 요약 통계는 값을 몇 개의 수로 접는 일이라 접는 순간 모양이 버려집니다. 그래서 그림은 분석이 끝난 뒤 예쁘게 꾸미는 일이 아니라 <b>분석 도중에 숫자가 못 보는 구조를 찾는 도구</b>입니다. 그림으로 자료에서 인사이트(숨은 구조에 대한 이해)를 얻는 절차가 <b>시각화 인사이트 프로세스</b>이고 세 걸음으로 나뉩니다. <b>탐색</b>은 「무엇이 있는가」를 묻고 구조·분포·결측·이상값을 훑어 질문을 만듭니다. <b>분석</b>은 「왜 그런가」를 물어 비교와 분해로 질문에 답합니다. <b>활용</b>은 「얻은 것을 의사결정에 어떻게 쓰고 누구에게 어떻게 전할까」를 묻는 걸음이고, 이 편에서는 그중 결론을 전하는 모양(공유)을 정해 봅니다. 이 편은 지금 본 지점 자료가 아니라 12개월×제품 3개의 판매량 한 자료로 이 세 걸음을 차례로 걷습니다.');
+ draw1(st,set,g,f);
+}
+function draw1(st,set,g,f){
+ var cv=$('cv1'),sz=setup(cv,300);if(!sz)return;var ctx=sz.x,c=C(),W=sz.w,Hh=sz.h,i;ctx.clearRect(0,0,W,Hh);
+ var x=set[1],y=set[2],k=st.x,L=44,R=12,Tp=14,B=36,xmin=3,xmax=20,ymin=2,ymax=14;
+ function X(v){return L+(v-xmin)/(xmax-xmin)*(W-L-R);}function Y(v){return Hh-B-(v-ymin)/(ymax-ymin)*(Hh-B-Tp);}
+ line(ctx,L,Hh-B,W-R,Hh-B,c.soft,1);line(ctx,L,Tp,L,Hh-B,c.soft,1);
+ [4,8,12,16,20].forEach(function(v){line(ctx,X(v),Hh-B,X(v),Hh-B+4,c.soft,1);txt(ctx,String(v),X(v),Hh-B+17,c.soft,'center','11px sans-serif');});
+ [2,6,10,14].forEach(function(v){line(ctx,L-4,Y(v),L,Y(v),c.soft,1);txt(ctx,String(v),L-7,Y(v)+4,c.soft,'right','11px sans-serif');});
+ txt(ctx,'광고비 x (백만 원)',(L+W-R)/2,Hh-6,c.soft,'center','11px sans-serif');txt(ctx,'매출증가 y (백만 원)',L+4,Tp+8,c.soft,'left','11px sans-serif');
+ if(st.o===1&&st.d!==0){SETS[0][1].forEach(function(v,j){dotAt(ctx,X(v),Y(SETS[0][2][j]),3.4,c.warn);});}
+ if(g){var y0=g.a+g.b*xmin,y1=g.a+g.b*xmax;line(ctx,X(xmin),Y(y0),X(xmax),Y(y1),c.acc2,1.8);}
+ else txt(ctx,'x 가 모두 같아 직선이 정해지지 않습니다',(L+W-R)/2,Tp+30,c.bad,'center','12px sans-serif');
+ x.forEach(function(v,j){if(j===k-1)return;if(g)line(ctx,X(v),Y(y[j]),X(v),Y(g.a+g.b*v),c.rule,1.2,[3,3]);});
+ x.forEach(function(v,j){if(j===k-1){ring(ctx,X(v),Y(y[j]),5.5,c.bad,2);txt(ctx,k+'번',X(v)+9,Y(y[j])-6,c.bad,'left','bold 11px sans-serif');}else dotAt(ctx,X(v),Y(y[j]),4,c.acc);});
+}
+
+/* ═══ §2 ═══ */
+function fill2(){
+ var st=S2,arr=st.p===1?p2arr(st.v):SAL[st.p][2],de=desc(arr,st.k),pr=SAL[st.p];
+ T('o2k',pf(st.k,1));T('o2v',String(st.v));$('s2v').disabled=st.p!==1;
+ btns('f2p',SAL.map(function(p,i){return [i,p[0]+' '+p[1]];}),st.p,'p');
+ var miss=arr.map(function(v,i){return v===null?MON[i]:null;}).filter(Boolean).join(', ')||'없음';
+ var o='<b>'+pr[0]+' '+pr[1]+'</b> — 값이 있는 칸 <b>'+de.n+'</b>개, 결측 <b>'+de.miss+'</b>칸('+miss+'). 평균 <b>'+pf(de.mean,2)+'</b>, 중앙값 <b>'+pf(de.med,2)+'</b>(평균 − 중앙값 = '+sg(de.mean-de.med,2)+'), Q1 '+pf(de.q1,2)+', Q3 '+pf(de.q3,2)+', IQR '+pf(de.iqr,2)+'. 울타리 k = '+pf(st.k,1)+' 이면 <b>'+pf(de.lo,2)+' ~ '+pf(de.hi,2)+'</b>이고, 이 밖의 이상값은 <b>'+(de.out.length?de.out.map(function(i){return MON[i]+' '+pf(arr[i],0);}).join(', '):'없음')+'</b>입니다. 이 제품에서 이상값이 하나라도 나오는 것은 k 가 <b>'+pf(kflip(arr),2)+'</b> 보다 작을 때입니다. 참고로 정규분포를 따르는 자료라면 울타리 밖의 비율은 약 <b>'+pOutStr(st.k)+'%</b>입니다(이 판매량 자료의 비율이 아니라 k 를 고르는 기준점입니다).';
+ if(st.p!==1)o+=' 6월 값 슬라이더는 P2 에만 있어 지금은 멈춰 있습니다.';
+ else o+=' P2 의 6월 값은 '+st.v+(st.v>de.hi?' 로 상한 '+pf(de.hi,2)+' 을 넘습니다.':' 로 상한 '+pf(de.hi,2)+' 을 넘지 않습니다.');
+ if(same(st,DEF2))o+=' 지금은 처음 상태입니다.';
+ H('ro2',o);
+ var d0=desc(SAL[1][2],1.5),d1=desc(p2arr(P2fixed()[5]),1.5),all=SAL.map(function(p){return desc(p[2],1.5);}),cells=SAL.reduce(function(s,p){return s+p[2].length;},0),nout=all.reduce(function(s,e){return s+e.out.length;},0),nmiss=all.reduce(function(s,e){return s+e.miss;},0);
+ H('cn2','위 슬라이더와 상관없이 처음 상태(k = 1.5, P2 의 6월 '+pf(SAL[1][2][5],0)+')에서 센 결론입니다. <b>이 규칙으로 가르면 '+cells+'칸 가운데 이상한 칸이 둘로 좁혀집니다.</b> 결측은 P1 의 7월 하나이고, 이상값은 P2 의 6월 '+pf(SAL[1][2][5],0)+' 하나입니다(상한 '+pf(d0.hi,2)+' 을 넘음). P3 는 결측도 이상값도 없습니다. 정규분포를 따르는 자료라면 k = 1.5 울타리 밖의 값은 약 '+pOutStr(1.5)+'% 이므로(판매량이 정규분포라는 뜻은 아닙니다), 1.5 는 「아주 드문 값만 잡는」 관행적 기준입니다. 규칙의 장점은 사람마다 다른 「커 보인다」를 한 가지 기준으로 통일하는 것입니다. 또 6월 값을 이웃 달 평균 '+pf(P2fixed()[5],0)+' 으로 바꾸면 평균은 '+pf(d0.mean,2)+' → '+pf(d1.mean,2)+'('+sg(d1.mean-d0.mean,2)+')로 움직이지만 중앙값은 '+pf(d0.med,2)+' → '+pf(d1.med,2)+'('+sg(d1.med-d0.med,2)+'), IQR 은 '+pf(d0.iqr,2)+' → '+pf(d1.iqr,2)+' 로 덜 움직입니다. 평균은 모든 값을 통째로 쓰고 사분위수는 줄 세운 위치로 정해지기 때문입니다. 다만 이 규칙은 <b>드문 값을 찾을 뿐 잘못된 값인지는 알려 주지 않습니다.</b>');
+ H('qa2a','이상값 판정 규칙은 「통계적으로 드문 값」을 찾아낼 뿐, 그 값이 잘못 기록된 오류인지 실제로 일어난 특별한 사건인지는 알려 주지 않습니다. 6월의 급증이 대형 판촉 때문에 정말로 많이 팔린 것이라면 그 값을 지우는 것은 중요한 사실을 감추는 일입니다. 그래서 탐색에서는 발견만 하고, 원인을 확인하는 일은 분석 걸음으로 넘깁니다(§3). 처리 방법(그대로 둘지, 보정할지, 따로 표시할지)은 그 원인을 확인한 뒤에 정합니다.');
+ H('qa2b','1.5 는 상자그림을 그릴 때 널리 쓰는 관행적인 계수이고 이론으로 정해진 값이 아닙니다. 다만 비율을 어림하는 계산은 있습니다. 정규분포에서는 Q1 과 Q3 가 평균에서 표준편차의 '+pf(ZQ,4)+' 배만큼 떨어진 자리이므로 IQR 은 표준편차의 2 × '+pf(ZQ,4)+' 배이고, 울타리 상한 Q3 + k × IQR 은 평균에서 표준편차의 '+pf(ZQ,4)+' × (1 + 2k) 배 떨어진 자리입니다. 이 자리 밖(양쪽)에 놓이는 비율은 정규분포라면 k = 1.0 에서 약 '+pOutStr(1)+'%, k = 1.5 에서 약 '+pOutStr(1.5)+'%, k = 3.0 에서 약 '+pOutStr(3)+'% 입니다. 이 비율은 정규분포를 따를 때만 성립하므로 판매량처럼 분포를 모르는 자료에 그대로 붙일 수 없고, 어느 자료든 k 가 작을수록 더 많은 값이 걸리고 클수록 아주 극단적인 값만 걸린다는 방향만 같습니다. 위 실험에서 이상값이 하나라도 나오는 k 의 경계는 P1 이 '+pf(kflip(SAL[0][2]),2)+', P2 가 '+pf(kflip(SAL[1][2]),2)+', P3 가 '+pf(kflip(SAL[2][2]),2)+' 입니다(그보다 작은 k 에서 나옵니다). P2 의 270 은 슬라이더 끝(3.0)에서도 밖이라 k 를 옮겨도 판정이 안 바뀌고, P1·P3 에서 k 를 내려야 판정이 달라지는 것을 볼 수 있습니다.');
+ H('ret2','<b>§2 의 매듭.</b> 처음 물음 — 표를 눈으로 훑으면 「이상해 보이는 곳」이 사람마다 다른데, 어떻게 가를까 — 에 이렇게 답합니다. 칸 '+cells+'개를 사분위수 울타리(k = 1.5)라는 한 규칙으로 훑으니 결측 '+nmiss+'칸(P1 7월)과 이상값 '+nout+'칸(P2 6월 '+pf(SAL[1][2][5],0)+')이 걸렸습니다. 탐색의 결과물은 답이 아니라 <b>질문 두 개</b>입니다. 7월의 P1 은 왜 비었는가, 6월의 P2 는 왜 튀는가. 이 질문을 안고 분석 걸음으로 넘어갑니다.');
+ draw2(arr,de);
+}
+function draw2(arr,de){
+ var cv=$('cv2'),sz=setup(cv,290);if(!sz)return;var ctx=sz.x,c=C(),W=sz.w,Hh=sz.h,i,sp=W<460;
+ var L=36,T0=16,B=30,ymax=300,boxW=W*0.25;
+ function Y(v){return Hh-B-v/ymax*(Hh-B-T0);}
+ [0,100,200,300].forEach(function(v){line(ctx,L,Y(v),W-8,Y(v),c.rule,1);txt(ctx,String(v),L-6,Y(v)+4,c.soft,'right','11px sans-serif');});
+ var cx=L+boxW*0.5,x0=L+boxW+10,cw=(W-8-x0)/12;
+ /* 상자그림 */
+ line(ctx,cx,Y(de.whi),cx,Y(de.q3),c.ink,1.4);line(ctx,cx,Y(de.q1),cx,Y(de.wlo),c.ink,1.4);
+ line(ctx,cx-8,Y(de.whi),cx+8,Y(de.whi),c.ink,1.4);line(ctx,cx-8,Y(de.wlo),cx+8,Y(de.wlo),c.ink,1.4);
+ ctx.fillStyle=c.code;ctx.fillRect(cx-16,Y(de.q3),32,Y(de.q1)-Y(de.q3));ctx.strokeStyle=c.acc;ctx.lineWidth=1.8;ctx.strokeRect(cx-16,Y(de.q3),32,Y(de.q1)-Y(de.q3));
+ line(ctx,cx-16,Y(de.med),cx+16,Y(de.med),c.acc,2.6);
+ ctx.fillStyle=c.warn;ctx.beginPath();ctx.moveTo(cx,Y(de.mean)-6);ctx.lineTo(cx+6,Y(de.mean));ctx.lineTo(cx,Y(de.mean)+6);ctx.lineTo(cx-6,Y(de.mean));ctx.closePath();ctx.fill();
+ de.out.forEach(function(j){dotAt(ctx,cx,Y(arr[j]),4.5,c.bad);});
+ txt(ctx,'상자그림',cx,Hh-10,c.soft,'center','11px sans-serif');
+ /* 울타리 */
+ line(ctx,L,Y(de.hi),W-8,Y(de.hi),c.bad,1.3,[5,4]);line(ctx,L,Y(de.lo),W-8,Y(de.lo),c.bad,1.3,[5,4]);
+ txt(ctx,'상한 '+pf(de.hi,2),W-10,Y(de.hi)-5,c.bad,'right','11px sans-serif');
+ txt(ctx,'하한 '+pf(de.lo,2),L+4,Y(de.lo)+14,c.bad,'left','11px sans-serif');
+ /* 월별 막대 */
+ arr.forEach(function(v,j){var bx=x0+j*cw+cw*0.15,bw=cw*0.7;
+  if(v===null){ctx.strokeStyle=c.soft;ctx.lineWidth=1.4;ctx.setLineDash([3,3]);ctx.strokeRect(bx,Y(40),bw,Y(0)-Y(40));ctx.setLineDash([]);txt(ctx,'×',bx+bw/2,Y(20)+4,c.soft,'center','bold 12px sans-serif');}
+  else{var o=de.out.indexOf(j)>=0;ctx.fillStyle=o?c.bad:c.acc;ctx.globalAlpha=o?1:0.75;ctx.fillRect(bx,Y(v),bw,Y(0)-Y(v));ctx.globalAlpha=1;}
+  txt(ctx,String(j+1),bx+bw/2,Hh-B+14,c.soft,'center','11px sans-serif');});
+ txt(ctx,'월',x0-2,Hh-B+14,c.soft,'right','11px sans-serif');
+ de.out.forEach(function(j){var bx=x0+j*cw+cw*0.5,yy=Y(arr[j])-5;if(Math.abs(Y(arr[j])-Y(de.hi))<18)yy-=14;txt(ctx,pf(arr[j],0),bx,yy,c.bad,'center','bold 11px sans-serif');});
+}
+
+/* ═══ §3 ═══ */
+var MODES3=[['skip','그냥 두고 더함(빈 칸 건너뜀)'],['zero','0 으로 채움'],['fill','이웃 평균으로 채움']];
+function fill3(){
+ var st=S3,m=st.mo-1,tot=totals(st.m),p1=p1mode(st.m);
+ T('o3m',st.mo+'월');
+ btns('f3m',MODES3,st.m,'m');
+ var t0=totals('skip'),t1=totals('zero'),t2=totals('fill');
+ function cur(i){return [p1[i]===null?0:p1[i],SAL[1][2][i],SAL[2][2][i]];}
+ var v=cur(m),o='<b>'+st.mo+'월 총합 '+pf(tot[m],0)+'</b> = P1 '+pf(v[0],0)+' + P2 '+pf(v[1],0)+' + P3 '+pf(v[2],0)+'(총합 중 P2 의 비중 '+pf(v[1]/tot[m]*100,1)+'%).';
+ if(m>0){var pv=cur(m-1),d=[v[0]-pv[0],v[1]-pv[1],v[2]-pv[2]],ds=tot[m]-tot[m-1],mx=0;d.forEach(function(q,i){if(Math.abs(q)>Math.abs(d[mx]))mx=i;});
+  o+=' 앞 달('+(st.mo-1)+'월) 총합 '+pf(tot[m-1],0)+' 에서 <b>'+sg(ds,0)+'</b> 달라졌고, 제품별로는 P1 '+sg(d[0],0)+' · P2 '+sg(d[1],0)+' · P3 '+sg(d[2],0)+' 입니다. 가장 크게 움직인 제품은 <b>P'+(mx+1)+'</b>'+(ds!==0?'(이 제품의 몫: 총 변화의 '+pf(d[mx]/ds*100,1)+'%)':'')+'입니다.'+(ds!==0&&Math.abs(d[mx]/ds)>1?' 몫이 100% 를 넘는 것은 나머지 두 제품이 반대 방향으로 합쳐서 '+sg(ds-d[mx],0)+' 만큼 움직여, 총 변화가 이 제품의 변화보다 작기 때문입니다.':'');}
+ else o+=' 첫 달이라 견줄 앞 달이 없습니다.';
+ o+=' 7월 총합은 처리별로 건너뜀 '+pf(t0[6],0)+' · 0 채움 '+pf(t1[6],0)+' · 이웃 평균 '+pf(t2[6],0)+' 입니다.';
+ if(same(st,DEF3))o+=' 지금은 처음 상태입니다.';
+ H('ro3',o);
+ var f5=totals('fill'),u=[SAL[0][2][5]-SAL[0][2][4],SAL[1][2][5]-SAL[1][2][4],SAL[2][2][5]-SAL[2][2][4]],us=f5[5]-f5[4];
+ H('cn3','<b>6월 총합 '+pf(f5[5],0)+' 이 5월 '+pf(f5[4],0)+' 보다 '+pf(us,0)+' 많지만, 그 증가의 '+pf(u[1]/us*100,1)+'%(P2 의 몫)가 한 제품에서 왔습니다.</b> 제품별로 보면 P1 '+sg(u[0],0)+' · P2 '+sg(u[1],0)+' · P3 '+sg(u[2],0)+' 입니다. 전체 시장이 좋아진 것이 아니라 제품 하나의 6월 값 때문입니다. 총합끼리만 견주었다면 틀린 결론에 이르렀을 것이고, 분해를 해야 「제품 하나의 일시적 사건」과 「전체 추세」가 갈립니다. 또 7월 총합은 빈 칸을 건너뛰고 더하든 0 으로 채우든 '+pf(t0[6],0)+' 으로 같고(합계에서 빈 칸은 0 처럼 더해지지 않기 때문), 이웃 평균으로 채우면 '+pf(t2[6],0)+' 입니다. 같은 값이 나온다고 가정이 없는 것이 아니라, 건너뜀은 「그 칸은 없는 셈」이라는 가정이 0 으로 채움과 같은 결과를 낸다는 뜻입니다.');
+ var fx=P2fixed()[5];
+ H('b3','분해로 원인이 P2 의 6월 한 칸으로 좁혀졌습니다. 이제 이 값을 어떻게 다룰지 정해야 하는데, 그 전에 지표 둘을 정하겠습니다. <b>성장률</b>은 (끝 달 값 − 처음 달 값) ÷ 처음 달 값으로 처음과 끝 두 값만 쓰는 지표이고, <b>12개월 추세선 기울기</b>는 달 번호 1~12 에 직선을 맞췄을 때의 기울기(개/월)로 열두 값을 모두 씁니다. 이상값을 <b>보정</b>한다는 것은 그 값을 이웃한 달의 평균으로 바꾸는 일입니다(6월이면 5월 '+SAL[1][2][4]+' 과 7월 '+SAL[1][2][6]+' 의 평균 '+pf(fx,0)+'). 이 보정은 「이 달에도 이웃 달 사이의 값이었을 것」이라는 가정을 깔고 있습니다. 또 기울기가 값 하나에 얼마나 움직이는지는 그 달이 열두 달의 가운데(6.5)에서 얼마나 먼지에 달려 있어서, 달 번호 − 6.5 를 <b>지렛대</b>라 부르겠습니다(기울기의 변화 = 지렛대 × 값의 변화 ÷ '+pf(sxx12(),0)+', 이 나누는 수는 달 번호가 가운데에서 벗어난 거리의 제곱합입니다). 아래 실험에서는 같은 자리에 크기를 마음대로 넣는 값을 <b>튀는 값</b>이라 부르고, §2 의 울타리(k = 1.5) 안인지 밖인지를 화면이 판정해 이상값인지 알려 줍니다. 같은 값이 지표마다 다르게 영향을 주는지 확인합니다.');
+ draw3(tot,p1,st);
+}
+function draw3(tot,p1,st){
+ var cv=$('cv3'),sz=setup(cv,280);if(!sz)return;var ctx=sz.x,c=C(),W=sz.w,Hh=sz.h,i;ctx.clearRect(0,0,W,Hh);
+ var L=40,R=8,Tp=24,B=28,ymax=500;
+ function Y(v){return Hh-B-v/ymax*(Hh-B-Tp);}
+ [0,100,200,300,400,500].forEach(function(v){line(ctx,L,Y(v),W-R,Y(v),c.rule,1);txt(ctx,String(v),L-6,Y(v)+4,c.soft,'right','11px sans-serif');});
+ var cw=(W-L-R)/12;
+ for(i=0;i<12;i++){var bx=L+i*cw+cw*0.12,bw=cw*0.76,y0=0,vals=[p1[i]===null?0:p1[i],SAL[1][2][i],SAL[2][2][i]];
+  vals.forEach(function(v,q){ctx.fillStyle=pcol(c,q);ctx.fillRect(bx,Y(y0+v),bw,Y(y0)-Y(y0+v));y0+=v;});
+  if(p1[i]===null||p1[i]===0)ring(ctx,bx+bw/2,Y(0)-7,4.5,c.acc,2.2);
+  if(i===st.mo-1){ctx.strokeStyle=c.ink;ctx.lineWidth=3;ctx.strokeRect(bx-1.5,Y(tot[i])-1.5,bw+3,Y(0)-Y(tot[i])+3);txt(ctx,pf(tot[i],0),bx+bw/2,Y(tot[i])-7,c.ink,'center','bold 12px sans-serif');}
+  txt(ctx,String(i+1),bx+bw/2,Hh-B+15,c.soft,'center','11px sans-serif');}
+ txt(ctx,'월',L-4,Hh-B+15,c.soft,'right','11px sans-serif');
+}
+
+/* ═══ §3 두 번째 실험 ═══ */
+function fill3b(){
+ var st=S3B,sp=spike(st.m,st.z),a=metrics(sp.raw),b=metrics(sp.fix),i=st.m-1,de=desc(sp.raw,1.5),isOut=de.out.indexOf(i)>=0,lev=st.m-6.5,dv=sp.fix[i]-sp.raw[i],sx=sxx12();
+ T('o3p',st.m+'월');T('o3z',String(st.z));
+ var rows=[['평균',pf(a.mean,2),pf(b.mean,2),sg(b.mean-a.mean,2),'열두 값 모두'],['표준편차',pf(a.sd,2),pf(b.sd,2),sg(b.sd-a.sd,2),'열두 값 모두'],['중앙값',pf(a.med,2),pf(b.med,2),sg(b.med-a.med,2),'줄 세운 가운데 값'],
+  ['성장률(1월 → 12월)',pf(a.gr*100,1)+'%',pf(b.gr*100,1)+'%',sg((b.gr-a.gr)*100,1)+'%p','처음·끝 두 값'],['추세선 기울기(개/월)',pf(a.sl,2),pf(b.sl,2),sg(b.sl-a.sl,2),'열두 값 모두']];
+ H('tb3b',tbl(['지표','튀는 값 포함','보정 후','차이(보정 후 − 포함)','쓰는 값'],rows.map(function(r){return {c:r,cc:['','','','','l2']};})));
+var edge=(st.m===1||st.m===12),ni=st.m===1?1:10;
+ var o='튀는 값 <b>'+st.z+'</b> 이 <b>'+st.m+'월</b>에 있습니다. §2 의 울타리(k = 1.5)로 판정하면 '+(isOut?'상한 '+pf(de.hi,2)+' 을 넘어 <b>이상값입니다</b>.':'울타리 '+pf(de.lo,2)+' ~ '+pf(de.hi,2)+' 안이라 <b>이상값이 아니므로 보정할 대상이 아닙니다</b>(아래 보정 후 열은 보정했다면 어떻게 되는지 견주려는 계산입니다).');
+ o+=' 보정하면 이 자리가 이웃 평균 <b>'+pf(sp.fix[i],1)+'</b> 으로 바뀝니다.'+(edge?' 끝 달은 이웃이 하나뿐이라 그 하나('+(ni+1)+'월 값 '+pf(sp.raw[ni],0)+')를 그대로 쓰므로, 튀는 값을 넣기 전 이 자리의 값 '+pf(sp.orig,0)+' 과도 같지 않습니다. 보정은 원래 값을 되살리는 일이 아니라 이웃 값으로 가정해 바꾸는 일입니다.':'');
+ o+=' 성장률은 '+(Math.abs(b.gr-a.gr)<1e-12?'<b>같습니다</b>('+pf(a.gr*100,1)+'%). 튀는 값이 처음·끝 달이 아니라서 계산식에 들어가지 않았기 때문입니다.':'<b>'+pf(a.gr*100,1)+'% → '+pf(b.gr*100,1)+'%</b> 로 달라집니다. 튀는 값이 '+(st.m===1?'처음':'끝')+' 달에 있어 계산식에 직접 들어갔기 때문입니다(튀는 값을 넣기 전 줄의 성장률은 '+pcs(growth(sp.base))+' 입니다).')+' 평균은 '+sg(b.mean-a.mean,2)+', 표준편차는 '+pf(a.sd,2)+' → '+pf(b.sd,2)+', 추세선 기울기는 '+pf(a.sl,2)+' → '+pf(b.sl,2)+' 로 달라지고, 이 기울기 변화는 지렛대 '+sg(lev,1)+' × 값 변화 '+sg(dv,0)+' ÷ '+pf(sx,0)+' = '+sg(lev*dv/sx,2)+' 입니다.';
+ if(same(st,DEF3B))o+=' 지금은 처음 상태입니다.';
+ H('ro3b',o);
+ var r6=spike(6,270),r1=spike(1,270),r12=spike(12,270),m6=[metrics(r6.raw),metrics(r6.fix)],m1=[metrics(r1.raw),metrics(r1.fix)],m12=[metrics(r12.raw),metrics(r12.fix)];
+H('cn3b','<b>같은 튀는 값(270)도 지표와 달에 따라 영향이 다릅니다.</b> 270 이 6월에 있을 때 보정 전후로 평균은 '+pf(m6[0].mean,2)+' → '+pf(m6[1].mean,2)+', 표준편차는 '+pf(m6[0].sd,2)+' → '+pf(m6[1].sd,2)+' 로 크게 달라지지만, 성장률은 '+pf(m6[0].gr*100,1)+'% 로 그대로입니다. 평균과 표준편차는 열두 값을 모두 쓰므로 어느 달에 있든 극단값이 통째로 반영되고, 성장률은 처음과 끝 두 값만 쓰므로 중간의 값은 식에 들어가지도 않기 때문입니다. 추세선 기울기도 열두 값을 쓰지만 움직이는 정도가 달마다 다릅니다. 기울기의 변화는 지렛대 × 값의 변화 ÷ '+pf(sxx12(),0)+' 이므로, 6월(지렛대 '+sg(6-6.5,1)+')은 기울기가 '+sg(m6[1].sl-m6[0].sl,2)+' 만 움직이고 1월(지렛대 '+sg(1-6.5,1)+')은 '+sg(m1[1].sl-m1[0].sl,2)+', 12월(지렛대 '+sg(12-6.5,1)+')은 '+sg(m12[1].sl-m12[0].sl,2)+' 움직입니다. 6월에서 270 을 내렸는데 기울기가 커지는 것은, 6월이 가운데보다 왼쪽(지렛대가 음수)이라 그 값이 내려가면 오른쪽으로 갈수록 오르는 정도가 커지기 때문입니다. 중앙값은 줄 세운 위치로 정해져 값의 크기에는 둔하지만, 보정한 값이 순서의 어디에 끼어드느냐에 따라 달라집니다(6월 '+sg(m6[1].med-m6[0].med,2)+' · 1월 '+sg(m1[1].med-m1[0].med,2)+' · 12월 '+sg(m12[1].med-m12[0].med,2)+'). 성장률은 반대로 튀는 값이 1월에 있었다면 '+pf(m1[0].gr*100,1)+'% → '+pf(m1[1].gr*100,1)+'%, 12월에 있었다면 '+pf(m12[0].gr*100,1)+'% → '+pf(m12[1].gr*100,1)+'% 로 크게 틀어집니다. 그래서 「이 지표는 안 변했다」가 「이 값은 괜찮다」는 뜻이 아닙니다. 성장률이 처음과 끝 두 값만 쓴다는 약점 때문에, 그 두 값이 믿을 만한지 먼저 확인하고(이번 자료는 탐색에서 이상값 판정을 통과했습니다), 전 기간의 흐름은 추세선 기울기를 함께 봅니다.');
+ H('qa3a','성장률은 (끝 달 − 처음 달) ÷ 처음 달 이므로 이상값이 양 끝에 있으면 식에 그대로 들어갑니다. 270 이 1월에 있으면 처음 값이 커져 성장률이 '+pf(m1[0].gr*100,1)+'% 로 음수가 되고(보정하면 '+pf(m1[1].gr*100,1)+'%), 12월에 있으면 끝 값이 커져 '+pf(m12[0].gr*100,1)+'% 로 부풀려집니다(보정하면 '+pf(m12[1].gr*100,1)+'%). 이상값이 지표에 영향을 주는지는 값의 크기뿐 아니라 그 값이 계산식의 어디에 들어가는지에도 달려 있습니다. 그래서 이상값을 찾으면 쓰려는 지표가 그 자리를 쓰는지 따로 확인합니다.');
+ H('qa3b','이웃 평균으로 보정하면 「이 달의 원래 값은 앞뒤 달 사이였을 것」이라고 가정하는 셈입니다. 6월의 270 이 오류라면 맞는 가정일 수 있지만, 실제로 대형 판촉이 있었다면 보정이 사실을 감춥니다. 원인을 모를 때는 보정한 결과와 보정하지 않은 결과를 함께 적고, 줄 세운 위치로 정해져 극단값에 둔한 지표(중앙값 등)를 곁들이는 방법이 있습니다. 또 처음과 끝의 이상값은 이웃이 하나뿐이라 그 하나를 그대로 쓰므로, 끝 달의 보정값은 튀는 값을 넣기 전의 값과도 다를 수 있습니다.');
+ H('ret3','<b>§3 의 매듭.</b> 처음 물음 — 6월 총합이 튀는 것은 시장 전체 때문인가, 제품 하나 때문인가 — 에 이렇게 답합니다. 빈 칸은 이웃 평균으로 채우고(7월 P1 '+pf(p1mode('fill')[6],0)+'), 6월 총합의 증가를 제품별로 쪼개면 P2 한 제품이 대부분을 만들었고, 그 이상값을 보정하고 나서 처음 달 대비 끝 달의 증가 비율을 견주면 P1 '+pcs(GROW()[0])+', P2 '+pcs(GROW()[1])+', P3 '+pcs(GROW()[2])+' 로 <b>P2 가 가장 빨리 컸습니다</b>(이상값이 중간에 있어 보정 전후 성장률은 같습니다). 분석의 결과물은 이 결론과, 결측·이상값을 이렇게 처리했다는 기록입니다. 이제 이 결론을 사람들과 공유할 모양을 정하는 활용 걸음으로 넘어갑니다.');
+ draw3b(st,sp);
+}
+function draw3b(st,sp){
+ var cv=$('cv3b'),sz=setup(cv,280);if(!sz)return;var ctx=sz.x,c=C(),W=sz.w,Hh=sz.h,i;ctx.clearRect(0,0,W,Hh);
+ var L=40,R=14,Tp=18,B=28,ymax=400,ymin=0;
+ function X(j){return L+(j+0.5)/12*(W-L-R);}function Y(v){return Hh-B-(v-ymin)/(ymax-ymin)*(Hh-B-Tp);}
+ [0,100,200,300,400].forEach(function(v){line(ctx,L,Y(v),W-R,Y(v),c.rule,1);txt(ctx,String(v),L-6,Y(v)+4,c.soft,'right','11px sans-serif');});
+ for(i=0;i<12;i++)txt(ctx,String(i+1),X(i),Hh-B+15,c.soft,'center','11px sans-serif');
+ txt(ctx,'월',L-4,Hh-B+15,c.soft,'right','11px sans-serif');
+ var a=metrics(sp.raw),b=metrics(sp.fix),my=meanA(sp.raw),myf=meanA(sp.fix);
+ function trend(arr,col,s){var m=meanA(arr),my2=m,sl=slope12(arr);line(ctx,X(0),Y(my2+sl*(0-5.5)),X(11),Y(my2+sl*(11-5.5)),col,1.6,[5,4]);}
+ trend(sp.raw,c.acc);trend(sp.fix,c.good);
+ ctx.strokeStyle=c.acc;ctx.lineWidth=2;ctx.beginPath();sp.raw.forEach(function(v,j){if(j===0)ctx.moveTo(X(j),Y(v));else ctx.lineTo(X(j),Y(v));});ctx.stroke();
+ sp.raw.forEach(function(v,j){if(j!==st.m-1)dotAt(ctx,X(j),Y(v),3.4,c.acc);});
+ var j=st.m-1;dotAt(ctx,X(j),Y(sp.raw[j]),5.6,c.bad);txt(ctx,String(sp.raw[j]),X(j),Y(sp.raw[j])-9,c.bad,'center','bold 12px sans-serif');
+ ring(ctx,X(j),Y(sp.fix[j]),5.6,c.good,2);line(ctx,X(j),Y(sp.raw[j])+6,X(j),Y(sp.fix[j])-6,c.good,1.4,[3,3]);
+}
+
+/* ═══ §4 ═══ */
+var SH4=[['table','표'],['bar','막대그래프'],['line','선그래프']],QS4=['1) 누가 가장 빨리 컸는가','2) 언제 무슨 일이 있었는가','3) 가장 빨리 큰 제품의 성장률은 정확히 얼마인가'];
+function fill4(){
+ var st=S4,g=GROW(),names=SAL.map(function(p){return p[0];}),top=g.indexOf(Math.max.apply(null,g)),base=st.s===1?st.a:0;
+ btns('f4s',SH4,SH4[st.s][0],'s');
+ btns('f4l',[[0,'끔'],[1,'켬']],st.l,'l');
+ btns('f4a',[[0,'0% 에서 시작'],[30,'30% 에서 시작(잘림)']],st.a,'a',function(){return st.s!==1;});
+ $('v4t').style.display=st.s===0?'':'none';$('v4c').style.display=st.s===0?'none':'';
+ var p1=p1mode('fill');
+ H('tbv4',tbl(['제품','1월 값','12월 값','성장률'],SAL.map(function(p,i){var a=i===0?p1:(i===1?P2fixed():p[2]);return {c:[p[0]+' '+p[1],String(a[0]),String(a[11]),'<b>'+pcs(g[i])+'</b>']};})));
+ var ev=evalShape(SH4[st.s][0],st.l,base);
+ H('tb4',tbl(['질문','판정','어떻게 읽나'],ev.map(function(e,i){return {c:[QS4[i],'<b>'+e.k+'</b>',esc(e.t)],cc:['l2',e.k==='직접'?'ok':(e.k==='그림에 없음'?'bad':''),'l2']};})));
+ var pts=SAL.reduce(function(s,p){return s+p[2].length;},0),nfill=SAL.reduce(function(s,p){return s+p[2].filter(function(v){return v===null;}).length;},0),cnt=[names.length*3,names.length,pts],gSame=Math.abs(growth(SAL[1][2])-growth(P2fixed()))<1e-12;
+ var o='<b>정보 구조화로 정한 메시지</b>: 「세 제품 중 '+names[top]+' 의 성장률이 가장 높다('+pcs(g[top])+')」, 필요한 값은 제품별 성장률 '+names.length+'개입니다. <b>정보 시각화로 고른 모양</b>: '+SH4[st.s][1]+'(담긴 값 '+cnt[st.s]+'개'+(st.s===0?' = 제품 '+names.length+' × 1월 값·12월 값·성장률':'')+(st.s===2?' = 기록된 값 '+(pts-nfill)+'개 + 이웃 평균으로 채운 점 '+nfill+'개':'')+'). <b>정보 시각 표현</b>: 값 라벨 '+(st.l?'켬':'끔')+(st.s===1?', 막대 시작 '+base+'%':'')+'.';
+ if(st.s===1){var br=barRatio(base);o+=' 가장 큰 막대 ÷ 가장 작은 막대 = <b>'+pf(br.shown,2)+'배</b>(실제 비 '+pf(br.real,2)+'배, 부풀림 <b>'+pf(br.puff,2)+'배</b>).';}
+ else o+=' 막대 시작 설정은 막대그래프에서만 쓰여 지금은 멈춰 있습니다.';
+ o+=st.s===2?' 선은 월별 기록을 보정 없이 그리므로 P2 의 6월 '+SAL[1][2][5]+' 이 그대로 보입니다.':(gSame?' 이 성장률은 처음·끝 달 두 값만 쓰므로 P2 의 6월을 보정하기 전 줄로 세어도 보정한 줄로 세어도 같은 값입니다.':'');
+ if(same(st,DEF4))o+=' 지금은 처음 상태입니다.';
+ H('ro4',o);
+ var all=SH4.map(function(s){return evalShape(s[0],0,0);});
+ H('tb4all',tbl(['질문','표','막대그래프','선그래프'],QS4.map(function(q,i){return {c:[q,all[0][i].k,all[1][i].k,all[2][i].k],cc:['l2','','','']};})));
+ H('cn4','<b>표·막대·선은 각각 읽히는 질문이 다릅니다.</b> 값 라벨을 끄고 막대를 0% 에서 시작한 조건으로 견주면 질문 1(누가 가장 빨리 컸나)은 막대가 「'+all[1][0].k+'」, 표가 「'+all[0][0].k+'」, 선이 「'+all[2][0].k+'」입니다. 질문 2(언제 무슨 일이 있었나)는 선만 「'+all[2][1].k+'」이고 표와 막대는 「'+all[0][1].k+'」입니다. 질문 3(정확한 성장률)은 표가 「'+all[0][2].k+'」이고 막대·선은 값 라벨을 켜야 정확해집니다. 값 라벨은 그림이 이미 담은 값을 글자로 적어 줄 뿐 그림에 없는 값을 만들지는 못합니다. 막대는 값을 3개만 담아 순위를 한눈에 주지만 월별 정보는 버렸고, 선은 값을 '+pts+'개 담아 6월의 튐 같은 「언제」를 보여 주는 대신 순위는 계산해야 읽힙니다. 선은 월별 기록을 보정 없이 그리므로 6월 '+pf(SAL[1][2][5],0)+' 이 그대로 보이고, 표·막대의 성장률은 처음·끝 달만 쓰므로 6월 보정과 상관없이 같은 값입니다. 그래서 이 편의 결론 「P2 가 가장 빨리 컸다」를 전할 그림은 막대(또는 표)이고, 선은 「6월에 무슨 일이 있었나」를 따로 전할 때 쓰는 두 번째 그림입니다. 선에서 6월 값을 그대로 두는 것은 그 사건을 보이려는 선택이며, 사건을 전하려는 것이 아니라면 다음 절처럼 그 값이 세로축을 늘려 나머지 변동을 납작하게 만듭니다. 이 판정은 이 편이 읽는 일을 세는 방식에 따른 것이며 시험 표준 목록이 아닙니다.');
+ H('qa4a','이 경우 전하려는 것은 순위가 아니라 「특정 시점에 있었던 특정 사건」이므로 위 실험의 질문 2 에 답하는 모양, 곧 월별 기록(보정 전 6월 값 포함)을 담은 선그래프가 맞습니다. 정확한 값이 중요한 감사 목적이라면 그림에 값 라벨을 켜거나 원자료 표를 함께 붙입니다. 같은 자료라도 전하려는 메시지가 바뀌면 알맞은 모양도 바뀌므로, 모양을 고르기 전에 메시지부터 정하는 정보 구조화가 먼저입니다.');
+ H('ret4','<b>§4 의 매듭.</b> 처음 물음 — 결론은 하나인데 어떤 모양으로 전달하는가 — 에 이렇게 답합니다. 결론 「'+names[top]+' 가 가장 빨리 컸다」를 전하는 데는 순위가 한눈에 보이는 막대그래프가 알맞고, 「언제 무슨 일이 있었나」를 전하려면 선그래프가, 정확한 값을 보고하려면 표나 값 라벨이 알맞았습니다. 표현은 정답이 아니라 전하려는 메시지와 보는 사람에 맞추어 고르는 것이고, 막대의 시작점 같은 시각 표현의 선택도 읽는 사람이 받는 인상을 바꿉니다(30% 에서 시작하면 실제 '+pf(barRatio(0).real,2)+'배인 비가 '+pf(barRatio(30).shown,2)+'배로 보입니다). 이 결론은 결측과 이상값을 처리한 분석 결과 위에서 나온 것입니다. 그 처리를 건너뛰면 어떻게 되는지는 다음 절에서 확인합니다.');
+ draw4(st,g,base);
+}
+function draw4(st,g,base){
+ if(st.s===0)return;
+ var cv=$('cv4'),sz=setup(cv,270);if(!sz)return;var ctx=sz.x,c=C(),W=sz.w,Hh=sz.h,i;ctx.clearRect(0,0,W,Hh);
+ if(st.s===1){
+  var L=44,R=10,Tp=26,B=30,ymax=55,ymin=base;
+  function Y(v){return Hh-B-(v-ymin)/(ymax-ymin)*(Hh-B-Tp);}
+  var ticks=base===0?[0,10,20,30,40,50]:[30,35,40,45,50,55];
+  ticks.forEach(function(v){line(ctx,L,Y(v),W-R,Y(v),c.rule,1);txt(ctx,v+'%',L-6,Y(v)+4,c.soft,'right','11px sans-serif');});
+  var cw=(W-L-R)/3,bw=Math.min(cw*0.5,90);
+  g.forEach(function(v,q){var bx=L+q*cw+(cw-bw)/2,val=v*100,bar=Math.max(val,ymin);ctx.fillStyle=pcol(c,q);ctx.fillRect(bx,Y(bar),bw,Y(ymin)-Y(bar));
+   txt(ctx,SAL[q][0]+' '+SAL[q][1],bx+bw/2,Hh-B+16,c.ink,'center','11px sans-serif');
+   if(st.l)txt(ctx,pf(val,1)+'%',bx+bw/2,Y(bar)-6,c.ink,'center','bold 12px sans-serif');});
+  if(base>0){line(ctx,L-8,Hh-B-6,L+8,Hh-B-12,c.bad,2);line(ctx,L-8,Hh-B-12,L+8,Hh-B-18,c.bad,2);txt(ctx,'축이 '+base+'% 에서 시작',W-R,14,c.bad,'right','bold 11px sans-serif');}
+  txt(ctx,'성장률(1월 → 12월)',L,14,c.soft,'left','11px sans-serif');
+ }else{
+  var L2=40,R2=64,Tp2=14,B2=28,ymax2=300;
+  function X(j){return L2+(j+0.5)/12*(W-L2-R2);}function Y2(v){return Hh-B2-v/ymax2*(Hh-B2-Tp2);}
+  [0,100,200,300].forEach(function(v){line(ctx,L2,Y2(v),W-R2,Y2(v),c.rule,1);txt(ctx,String(v),L2-6,Y2(v)+4,c.soft,'right','11px sans-serif');});
+  for(i=0;i<12;i++)txt(ctx,String(i+1),X(i),Hh-B2+15,c.soft,'center','11px sans-serif');
+  txt(ctx,'월',L2-4,Hh-B2+15,c.soft,'right','11px sans-serif');
+  var series=[p1mode('fill'),SAL[1][2],SAL[2][2]];
+  series.forEach(function(a,q){ctx.strokeStyle=pcol(c,q);ctx.lineWidth=2;ctx.beginPath();a.forEach(function(v,j){if(j===0)ctx.moveTo(X(j),Y2(v));else ctx.lineTo(X(j),Y2(v));});ctx.stroke();
+   a.forEach(function(v,j){if(q===0&&j===6)ring(ctx,X(j),Y2(v),4,pcol(c,q),1.8);else dotAt(ctx,X(j),Y2(v),2.8,pcol(c,q));});
+   txt(ctx,SAL[q][0],W-R2+6,Y2(a[11])+4,pcol(c,q),'left','bold 11px sans-serif');
+   if(st.l){txt(ctx,String(a[0]),X(0)-2,Y2(a[0])+(q===2?17:-8),pcol(c,q),'left','11px sans-serif');txt(ctx,String(a[11]),X(11),Y2(a[11])-8,pcol(c,q),'center','11px sans-serif');}});
+ }
+}
+
+/* ═══ §5 ═══ */
+var M5=[['gap','그대로 둠(선이 끊김)'],['zero','0 으로 채움'],['fill','이웃 평균으로 채움']],COMBO5=[['gap',0],['zero',0],['fill',0],['fill',1]];
+function fill5(){
+ var st=S5,d=drawn5(st.m,st.o),p1j=p1mode('fill')[6];
+ btns('f5m',M5,st.m,'m');btns('f5o',[[0,'그대로 둠'],[1,'이웃 평균으로 보정']],st.o,'o');
+ var rows=COMBO5.map(function(cb){var q=drawn5(cb[0],cb[1]),on=(cb[0]===st.m&&cb[1]===st.o);function b(t){return on?'<b>'+t+'</b>':t;}
+  return {cls:on?'hi':'',c:[b(cb[0]==='gap'?'그대로 둠':(cb[0]==='zero'?'0 으로 채움':'이웃 평균')),b(cb[1]?'보정':'그대로'),b(pf(q.top,0)),b(q.jul===null?'빈 칸':pf(q.jul,0)),b(pcs(q.r2)),b(pcs(q.r3))]};});
+ H('tb5',tbl(['빈 칸 처리','이상값','세로축 끝','7월 P1','P2 열한 달 변동폭 ÷ 축','P3 변동폭 ÷ 축'],rows));
+ var o='<b>지금 그림</b> — 세로축은 0 에서 <b>'+pf(d.top,0)+'</b> 까지이고, 7월 P1 은 <b>'+(d.jul===null?'빈 칸(선이 끊김)':(st.m==='zero'?'0 으로 그려져 6월 '+pf(d.p1[5],0)+' 에서 8월 '+pf(d.p1[7],0)+' 로 가는 사이 바닥까지 꺼짐':pf(d.jul,0)+' (이웃 평균)'))+'</b>입니다. P2 의 6월을 뺀 열한 달은 높이 '+pf(d.rng2,0)+' 로 축의 <b>'+pcs(d.r2)+'</b>, P3 의 열두 달은 높이 '+pf(d.rng3,0)+' 로 축의 <b>'+pcs(d.r3)+'</b>를 차지합니다.';
+ if(same(st,DEF5))o+=' 지금은 처음 상태이고, 탐색에서 찾은 결측과 이상값을 아무것도 처리하지 않은 그림입니다.';
+ H('ro5',o);
+ var a=drawn5('gap',0),z=drawn5('zero',0),f=drawn5('fill',1);
+ H('cn5','<b>처리를 건너뛰면 그림이 두 가지로 왜곡됩니다.</b> 첫째는 빈 칸입니다. 그대로 두면 7월에서 선이 끊겨 「기록이 없다」가 「값이 사라졌다」처럼 보이고, 0 으로 채우면 7월이 '+pf(z.p1[5],0)+' 에서 0 으로 곤두박질했다가 '+pf(z.p1[7],0)+' 으로 되돌아오는, 실제로는 없었던 사건이 그려집니다. 둘째는 이상값입니다. P2 의 6월 '+pf(a.p2[5],0)+' 하나가 세로축 끝을 '+pf(a.top,0)+' 까지 늘려서 P2 의 나머지 열한 달 변동은 축의 '+pcs(a.r2)+'로 납작해졌고, 보정하면 축 끝이 '+pf(f.top,0)+' 으로 내려와 같은 변동이 '+pcs(f.r2)+'로 보입니다(P3 의 변동도 '+pcs(a.r3)+' → '+pcs(f.r3)+'). 처리를 한 뒤의 그림이 낫다는 것은 취향이 아니라 이 숫자가 보여 주는 읽을 수 있는 정도의 차이입니다.');
+ H('p5a','세 걸음은 앞 걸음의 결과를 다음 걸음의 재료로 씁니다. 탐색의 결과물은 결측 1칸(P1 7월)과 이상값 1칸(P2 6월 '+pf(SAL[1][2][5],0)+')이라는 질문이었고, 분석은 그 질문에 답해 7월을 '+pf(p1mode('fill')[6],0)+' 으로 채우고 6월을 '+pf(P2fixed()[5],0)+' 으로 보정했으며 성장률 P1 '+pcs(GROW()[0])+'·P2 '+pcs(GROW()[1])+'·P3 '+pcs(GROW()[2])+' 이라는 결론을 냈습니다. 활용은 이 결론을 공유할 그림에 담았습니다. 그림이 읽히는 정도는 <b>변동폭</b>, 곧 한 제품의 가장 큰 값에서 가장 작은 값을 뺀 높이가 세로축 전체 길이에서 차지하는 비율(변동폭 ÷ 축)로 잽니다. 이 비율이 작으면 그 제품의 오르내림이 납작하게 보입니다. 그런데 곧바로 그림부터 그리면 어떻게 될까요? 탐색에서 찾은 두 칸을 아무 처리 없이 그림에 넣은 경우와, 처리한 경우를 견주어 보세요.');
+ H('qa5a','활용 걸음에서 그림을 그리다가 이전에 몰랐던 패턴이 보이면 탐색이나 분석으로 되돌아갑니다. 예를 들어 선그래프를 그리다가 어떤 제품의 한 달 값이 앞뒤와 어긋나 보이면 「그 칸은 왜 그런가」라는 탐색 질문이 다시 생깁니다. 그래서 세 걸음은 한 번 거치면 끝나는 일방통행이 아니라 필요하면 되돌아가는 순환입니다. 다만 지금 내가 어느 걸음에 있는지, 그 걸음에 맞는 질문을 던지고 있는지를 스스로 점검해야 합니다. 탐색 단계에서 분석의 질문(비교하면 어떤가)을 앞질러 던지면 성급한 결론으로 가고, 활용 단계에서 탐색 질문을 계속 던지면 결론을 전하는 데 이르지 못합니다.');
+ H('ret5','<b>§5 의 매듭.</b> §1 의 처음 물음 — 숫자만 보면 안 보이는 것을 어떻게 찾는가 — 로 돌아갑니다. 그림은 탐색에서 숫자가 못 보는 구조(빈 칸, 튀는 값, 곡선)를 찾아 질문을 만들고, 분석에서 그 질문에 답하고(분해·보정·지표 비교), 활용에서 결론을 사람들과 공유할 그림으로 옮깁니다. 앞 걸음을 건너뛴 그림은 빈 칸을 0 으로 읽히게 하거나 이상값 하나로 나머지를 납작하게 만들었고, 처리하고 나서 그린 그림은 같은 자료에서 읽을 수 있는 변동이 '+pcs(a.r2)+' → '+pcs(f.r2)+' 로 커졌습니다. 이것이 시각화 인사이트 프로세스(탐색 → 분석 → 활용)이며 세 걸음은 필요하면 앞으로 되돌아가는 순환입니다.');
+ draw5(st,d);
+}
+function draw5(st,d){
+ var cv=$('cv5'),sz=setup(cv,290);if(!sz)return;var ctx=sz.x,c=C(),W=sz.w,Hh=sz.h,i;ctx.clearRect(0,0,W,Hh);
+ var L=40,R=44,Tp=24,B=28,top=d.top,step=top>200?50:20,tk=[];
+ for(i=0;i<=top+0.1;i+=step)tk.push(i);
+ function X(j){return L+(j+0.5)/12*(W-L-R);}function Y(v){return Hh-B-v/top*(Hh-B-Tp);}
+ tk.forEach(function(v){line(ctx,L,Y(v),W-R,Y(v),c.rule,1);txt(ctx,String(v),L-6,Y(v)+4,c.soft,'right','11px sans-serif');});
+ for(i=0;i<12;i++)txt(ctx,String(i+1),X(i),Hh-B+15,c.soft,'center','11px sans-serif');
+ txt(ctx,'월',L-4,Hh-B+15,c.soft,'right','11px sans-serif');
+ [d.p1,d.p2,d.p3].forEach(function(a,q){ctx.strokeStyle=pcol(c,q);ctx.lineWidth=2;ctx.beginPath();var on=false;
+  a.forEach(function(v,j){if(v===null){on=false;return;}if(!on){ctx.moveTo(X(j),Y(v));on=true;}else ctx.lineTo(X(j),Y(v));});ctx.stroke();
+  a.forEach(function(v,j){if(v===null)return;if(q===0&&j===6&&st.m==='fill')ring(ctx,X(j),Y(v),4.2,pcol(c,q),1.8);else dotAt(ctx,X(j),Y(v),2.8,pcol(c,q));});
+  var last=a[11];txt(ctx,SAL[q][0],W-R+6,Y(last)+4,pcol(c,q),'left','bold 11px sans-serif');});
+ if(d.p1[6]===null)txt(ctx,'7월 빈 칸',X(6),Y(d.p1[5])-12,c.soft,'center','11px sans-serif');
+ if(d.p2[5]>200)txt(ctx,String(d.p2[5]),X(5),Y(d.p2[5])-7,c.bad,'center','bold 12px sans-serif');
+ var p2r=d.p2.filter(function(v,j){return j!==5;}),lo=Math.min.apply(null,p2r),hi=Math.max.apply(null,p2r),bx=W-R+30;
+ line(ctx,bx,Y(hi),bx,Y(lo),c.bad,1.8);line(ctx,bx-4,Y(hi),bx+4,Y(hi),c.bad,1.8);line(ctx,bx-4,Y(lo),bx+4,Y(lo),c.bad,1.8);
+}
+
+/* ═══ 자료 한 번에 보기 ═══ */
+function initData(){
+ var hd=['번호','x (A·B·C)','A y','B y','C y','D x','D y'],rows=[],i;
+ for(i=0;i<11;i++)rows.push({c:[String(i+1),String(XS[i]),pf(SETS[0][2][i],2),pf(SETS[1][2][i],2),pf(SETS[2][2][i],2),String(XD[i]),pf(SETS[3][2][i],2)]});
+ H('dtA',tbl(hd,rows));
+ H('dtB',tbl(['월','P1 가전','P2 의류','P3 식품'],MON.map(function(m,j){return {c:[m,SAL[0][2][j]===null?'빈 칸':String(SAL[0][2][j]),String(SAL[1][2][j]),String(SAL[2][2][j])]};})));
+ T('pyCode',PY_CODE);T('pyOut',PY_OUT);T('pyEnv',PY_ENV);
+ var g=GROW();
+ H('p4a','분석에서 얻은 결론은 한 줄입니다. 결측을 채우고 이상값을 보정한 뒤 처음 달 대비 끝 달의 증가 비율(성장률)을 견주면 P1 '+pcs(g[0])+', P2 '+pcs(g[1])+', P3 '+pcs(g[2])+' 로 <b>P2 가 가장 빨리 컸습니다</b>(§3). 이 결론을 누구에게 어떤 모양으로 전할까요? 같은 결론이라도 표로 줄 수도, 막대로 그릴 수도, 월별 선으로 그릴 수도 있습니다. <a href="./0019-bda06-figures-read-by-eye.html">6장</a> §4 에서 막대의 시작점이 비를 부풀리는 것을 보았듯이, 모양과 다듬는 법에 따라 같은 숫자가 다르게 읽힙니다.');
+}
+function init(){
+ onBtn('f1d',function(b){S1.d=+b.getAttribute('data-d');if(S1.d===0)S1.o=0;fill1();});onBtn('f1o',function(b){S1.o=+b.getAttribute('data-o');fill1();});
+ $('s1x').addEventListener('input',function(e){S1.x=+e.target.value;fill1();});
+ $('rs1').addEventListener('click',function(){S1=clone(DEF1);$('s1x').value='0';fill1();});
+ onBtn('f2p',function(b){S2.p=+b.getAttribute('data-p');fill2();});
+ $('s2k').addEventListener('input',function(e){S2.k=+e.target.value;fill2();});$('s2v').addEventListener('input',function(e){S2.v=+e.target.value;fill2();});
+ $('rs2').addEventListener('click',function(){S2=clone(DEF2);$('s2k').value='1.5';$('s2v').value='270';fill2();});
+ onBtn('f3m',function(b){S3.m=b.getAttribute('data-m');fill3();});
+ $('s3m').addEventListener('input',function(e){S3.mo=+e.target.value;fill3();});
+ $('rs3').addEventListener('click',function(){S3=clone(DEF3);$('s3m').value='6';fill3();});
+ $('s3p').addEventListener('input',function(e){S3B.m=+e.target.value;fill3b();});$('s3z').addEventListener('input',function(e){S3B.z=+e.target.value;fill3b();});
+ $('rs3b').addEventListener('click',function(){S3B=clone(DEF3B);$('s3p').value='6';$('s3z').value='270';fill3b();});
+ onBtn('f4s',function(b){S4.s=['table','bar','line'].indexOf(b.getAttribute('data-s'));fill4();});onBtn('f4l',function(b){S4.l=+b.getAttribute('data-l');fill4();});onBtn('f4a',function(b){S4.a=+b.getAttribute('data-a');fill4();});
+ $('rs4').addEventListener('click',function(){S4=clone(DEF4);fill4();});
+ onBtn('f5m',function(b){S5.m=b.getAttribute('data-m');fill5();});onBtn('f5o',function(b){S5.o=+b.getAttribute('data-o');fill5();});
+ $('rs5').addEventListener('click',function(){S5=clone(DEF5);fill5();});
+ $('togD').addEventListener('click',function(){var b=$('dtabAll'),on=b.style.display==='none';b.style.display=on?'':'none';$('togD').textContent='자료 한 번에 보기 ('+(on?'접기':'펼치기')+')';});
+ fillAll();
+}
+function fillAll(){fill1();fill2();fill3();fill3b();fill4();fill5();}
+window.addEventListener('resize',fillAll);
+try{init();initData();}catch(e){var m=document.createElement('pre');m.textContent='오류: '+e.message+'\n'+e.stack;document.body.insertBefore(m,document.body.firstChild);throw e;}
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

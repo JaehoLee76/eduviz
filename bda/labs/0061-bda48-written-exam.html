@@ -1,0 +1,744 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 48장 · 필기 관문 — 과락을 피하고 서술형을 잡는 법 (과락의 산술·학습 배분·객관식 순서·서술형·자가진단)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../adp/apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;--link:#0a6fa8;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;--link:#8fdcf0;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;--link:#8fdcf0;}
+*{box-sizing:border-box}
+a{color:var(--link)}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.tbwrap[data-sc="1"]::before{content:"표가 넓습니다 — 옆으로 밀면 오른쪽 열이 보입니다";display:block;position:sticky;left:0;font-size:.78rem;color:var(--soft);margin-bottom:.2rem}
+.gt th,.gt td{word-break:keep-all;overflow-wrap:normal}
+.dtab table{margin:0}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fb:disabled{opacity:.45;cursor:default}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.gt td.l2{text-align:left}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.gt td.bad{color:var(--bad);font-weight:700}
+.gt td.ok{color:var(--good);font-weight:700}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+td.l2{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.eq math[display="block"]{margin:1.1rem 0}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+.rep b{color:var(--accent)}
+.fb.onA{background:var(--warn);color:var(--paper);border-color:var(--warn)}
+.fb.onB{background:var(--good);color:var(--paper);border-color:var(--good)}
+.fb.onS{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td.l2{text-align:left}
+.cards5{display:grid;gap:.4rem}
+.cards5 .fb{text-align:left;font-weight:500;line-height:1.4;width:100%}
+.fb.ok{border-color:var(--good);border-width:2px}
+.fb.no{border-color:var(--bad);border-width:2px}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+code{overflow-wrap:anywhere}
+.warnbox{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent);padding:.6rem .9rem;border-radius:8px;font-size:.9rem;margin:.6rem 0}
+.warnbox b{color:var(--bad)}
+code.re{overflow-wrap:anywhere;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;background:var(--code);padding:.1rem .3rem;border-radius:5px}
+.sc{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:9px;padding:.5rem .7rem;margin:.45rem 0;background:var(--card);font-size:.88rem;line-height:1.5}
+.sc.hit{border-left-color:var(--good)}.sc.miss{border-left-color:var(--bad)}.sc.neu{border-left-color:var(--warn)}
+.sc small{display:block;margin-top:.25rem;color:var(--soft);font-size:.82rem}
+.gt td.col,.gt th.col{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:800}
+.gt td.z{color:var(--soft);opacity:.55}
+.ctrl3{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.5rem 0}
+.ctrl3 label{font-size:.88rem;display:inline-flex;gap:.35rem;align-items:center;min-height:44px}
+.ctrl3 input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.ctrl3 select{min-height:44px;font-size:.95rem;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);padding:0 .4rem}
+code{overflow-wrap:anywhere}
+.tbscroll .tbwrap{overflow:visible}
+.tbscroll table{min-width:520px}
+.fb{font-size:.9rem}
+.bar{display:inline-block;width:56px;height:10px;border-radius:5px;vertical-align:middle;margin-right:.4rem;border:1px solid var(--rule)}
+.cells{display:flex;flex-wrap:wrap;gap:3px;margin:.3rem 0}
+.cell{width:26px;height:22px;border-radius:4px;font-size:11px;line-height:20px;text-align:center;border:1px solid var(--rule);font-variant-numeric:tabular-nums;color:var(--ink)}
+.cell.ok{background:color-mix(in srgb,var(--good) 35%,transparent);border-color:var(--good)}
+.cell.bad{background:color-mix(in srgb,var(--warn) 35%,transparent);border-color:var(--warn)}
+.cell.skip{background:var(--code);color:var(--soft)}
+.cell.out{background:transparent;border:1px dashed var(--bad);color:var(--bad)}
+.cards5 .fb:disabled{opacity:.5}
+.gt td .bar{margin-right:.25rem}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<body>
+<div class="wrap">
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">ADP 시험대비 · 필기 관문 — 과락을 피하고 서술형을 잡는 법</span></nav>
+
+<p class="eyebrow">빅데이터 분석 48장 · 문서형 실험실</p>
+<h1>총점이 합격선을 넘어도 한 과목이 40점 아래면 떨어집니다 — 과락의 산술·학습 시간 배분·객관식 푸는 순서·서술형 부분 점수·다섯 과목 자가진단 (필기 관문)<small>필기시험은 총점 하나만 넘기는 시험이 아니라 과목마다 따로 넘겨야 하는 선이 있는 시험입니다. 먼저 합격 조건 두 가지를 직접 계산해 한 과목 때문에 떨어지는 답안을 만들어 보고(§1), 남은 공부 시간을 어느 과목에 먼저 쓸지 견주고(§2), 180분 안에서 객관식 80문항을 푸는 순서를 견주고(§3), 채점 방식이 알려지지 않은 서술형 20점을 어떻게 쓸지 정하고(§4), 다섯 과목 가운데 어디가 약한지 찾아 다시 볼 장을 짚습니다(§5). 시험 안내에 적힌 값과 이 편이 가정한 값은 화면에서 구분해 표시합니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 직접 써 보세요 — 합격 조건 두 가지, 과목별 통과선(문항 수와 점수), 한 과목만 과락이어도 불합격이 되는 이유, 서술형 소속 과목을 모를 때의 판정 범위입니다.">
+  <b>[문제]</b> ADP 필기시험은 <span id="f1a"></span> 합격 조건은 두 가지가 <b>모두</b> 참일 때입니다. <b>조건 1</b> 총점이 <span id="f1b"></span>점 이상. <b>조건 2</b> 어느 과목도 <b>과목 점수를 그 과목 만점이 100점이 되도록 환산했을 때 <span id="f1c"></span>점 미만이 아님</b> — 한 과목이라도 그보다 낮으면 총점이 아무리 높아도 불합격이고, 이것을 <b>과락</b>이라 부릅니다. 객관식 문항 수는 과목마다 다릅니다.
+  <div class="tbwrap"><table class="gt" id="tbFacts"></table></div>
+  <b>이 자료로 무엇을 묻는가</b> — 다섯 가지이고 모두 시험장 안팎의 선택입니다.
+  <ol>
+    <li>총점이 합격선을 넘었는데도 불합격이 되는 답안은 어떤 모양이고, 과목마다 통과선은 몇 점입니까(§1).</li>
+    <li>공부할 시간이 한정되어 있을 때 총점을 가장 빨리 올리는 배분과 합격 조건을 채우는 배분은 같습니까(§2).</li>
+    <li>180분 안에서 객관식 80문항을 푸는 순서에 따라 맞히는 문항 수가 달라지는 조건은 무엇입니까(§3).</li>
+    <li>채점 기준이 알려지지 않은 서술형 20점은 시간이 모자랄 때 어떤 문구부터 씁니까(§4).</li>
+    <li>다섯 과목 가운데 어디가 약하고 이 트랙의 어느 장을 다시 봅니까(§5).</li>
+  </ol>
+  <div class="src">위 표의 값은 응시 안내에 실린 제도 수치입니다. 시행 기관이 제도를 바꿀 수 있으므로 응시 전에 최신 시험 공고로 이 숫자를 다시 확인합니다. 서술형 20점이 어느 과목에 속하는지, 틀린 문항을 감점하는지, 서술형의 항목별 배점은 안내에 적혀 있지 않아 <b>시험 공고로 확인할 값</b>이며, 이 편은 그 자리를 입력 칸으로 열어 둡니다.</div>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 묶음</b> — 나오는 자리에서 하나씩 설명합니다.
+  <ol>
+    <li>과목 점수·환산 점수·과락·통과선 — §1</li>
+    <li>가정 모형·기대 맞힌 문항·시간당 오르는 점수 — §2</li>
+    <li>순서대로 풀기·아는 것부터 풀기·훑는 시간 — §3</li>
+    <li>부분 점수·문구·채점 규칙·후회·덜 잃는 답안 — §4</li>
+    <li>달성률 — §5</li>
+  </ol>
+  <div class="note"><b>비슷해 보이는 낱말</b> — <b>총점</b>은 객관식과 서술형을 합친 100점 만점의 합계이고, <b>과목 점수</b>는 한 과목 안에서 얻은 점수입니다. 과목 점수를 그 과목 만점이 100점이 되게 바꾼 것이 <b>환산 점수</b>이며 과락은 총점이 아니라 환산 점수로 가립니다. <b>불합격</b>에는 이유가 둘 있습니다 — 총점이 70점 미만인 경우와 과락이 있는 경우이고 둘이 함께 일어날 수도 있습니다.</div>
+  <div class="note"><b>이 편의 약속</b> — 화면의 값은 세 종류입니다. <b>시험 안내의 값</b>(180분·80문항·20점·70점·40점·과목별 문항 수)은 그대로 쓰고, <b>시험 공고로 확인할 값</b>(서술형이 속하는 과목·감점 여부)은 학습자가 고르거나 입력하며, <b>이 편의 가정</b>(학습에 드는 시간·풀이 시간·서술형 문구의 점수)은 연습을 위한 모형이고 실제 채점이나 학습 속도를 뜻하지 않습니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 필기 준비를 <b>제도 읽기 → 학습 배분 → 객관식 풀기 → 서술형 쓰기 → 약점 점검</b> 다섯 걸음으로 봅니다. §5 의 단추로 점검 결과를 §1 의 답안으로 옮기면 §2 의 학습 배분이 그 답안에서 다시 계산되어, 점검에서 찾은 약한 과목이 학습 배분으로 돌아가는 고리가 이어집니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>걸음</th></tr>
+    <tr><td>§1 과락의 산술</td><td class="l">과목별 통과선과 총점의 관계, 서술형 소속 과목에 따른 판정</td><td><b>제도 읽기</b></td></tr>
+    <tr><td>§2 학습 시간 배분</td><td class="l">총점 효율 순 배분과 과락 먼저 배분의 견줌</td><td><b>학습 배분</b></td></tr>
+    <tr><td>§3 객관식 풀이 순서</td><td class="l">순서대로 풀기와 아는 것부터 풀기, 훑는 시간의 값</td><td><b>객관식 풀기</b></td></tr>
+    <tr><td>§4 서술형 부분 점수</td><td class="l">채점 규칙을 모를 때 쓸 문구를 고르는 법</td><td><b>서술형 쓰기</b></td></tr>
+    <tr><td>§5 다섯 과목 자가진단</td><td class="l">약한 과목과 다시 볼 장</td><td><b>약점 점검</b> (결과를 §1 답안으로 옮기면 학습 배분이 다시 계산됨)</td></tr>
+    <tr><td>§6 요점</td><td class="l">외울 것과 확인할 것</td><td>전 걸음</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 제도를 이용한 풀이입니다 (§1→§6)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 총점이 합격선을 넘었는데 왜 떨어지는가: 과목마다 따로 넘어야 하는 선을 계산합니다</h2>
+<p class="where">걸음 <b>제도 읽기</b> — 합격 조건 두 가지가 서로 다른 점수를 본다는 것을 확인합니다.</p>
+<div style="font-size:.94rem" id="p1a"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태에서 총점과 판정, 그리고 과락인 과목 2) 과락 과목의 맞힌 문항 수를 하나씩 올릴 때 판정이 바뀌는 바로 그 문항 수 3) 서술형이 어느 과목에 속하는지 바꿀 때 같은 답안의 판정이 달라지는가.</div>
+<div class="lab">
+  <div class="labtitle">내 답안 만들기 — 과목별로 맞힌 문항 수(문항당 1점)와 서술형 점수를 정합니다</div>
+  <div class="ctrl"><label for="s1c0">I 데이터 이해</label><input type="range" id="s1c0" min="0" max="10" step="1" value="8"><output id="s1c0o"></output></div>
+  <div class="ctrl"><label for="s1c1">II 데이터 처리 기술 이해</label><input type="range" id="s1c1" min="0" max="10" step="1" value="8"><output id="s1c1o"></output></div>
+  <div class="ctrl"><label for="s1c2">III 데이터 분석 기획</label><input type="range" id="s1c2" min="0" max="10" step="1" value="8"><output id="s1c2o"></output></div>
+  <div class="ctrl"><label for="s1c3">IV 데이터 분석</label><input type="range" id="s1c3" min="0" max="40" step="1" value="36"><output id="s1c3o"></output></div>
+  <div class="ctrl"><label for="s1c4">V 데이터 시각화</label><input type="range" id="s1c4" min="0" max="10" step="1" value="2"><output id="s1c4o"></output></div>
+  <div class="ctrl"><label for="s1e">서술형 점수</label><input type="range" id="s1e" min="0" max="20" step="1" value="10"><output id="s1eo"></output></div>
+  <div class="ctrl3"><label for="s1o">서술형이 속하는 과목 (시험 공고로 확인할 값)</label><select id="s1o"></select><button class="fb" id="b1r" type="button">처음 값으로</button></div>
+  <div class="readout" id="ro1"></div>
+  <div class="rowlab" id="rl1"></div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <div class="rowlab">과목 이름은 I 데이터 이해 · II 데이터 처리 기술 이해 · III 데이터 분석 기획 · IV 데이터 분석 · V 데이터 시각화입니다. 「+ 서술형」은 서술형 점수가 그 과목에 들어간 경우입니다.</div>
+  <div class="rowlab">같은 답안을 서술형 소속 과목만 바꿔 판정한 결과 (서술형 점수는 총점에는 항상 더해집니다)</div>
+  <div class="tbwrap"><table class="gt" id="tb1b"></table></div>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<div class="qna" data-label="정확히 40점이면 통과입니까?" data-q="정확히 40점이면 통과입니까?">
+  <p id="qa1a"></p>
+</div>
+<div class="qna" data-label="서술형 점수는 어느 과목에 들어갑니까?" data-q="서술형 점수는 어느 과목에 들어갑니까?">
+  <p id="qa1b"></p>
+</div>
+<p style="font-size:.94rem" id="ret1"></p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 공부할 시간이 한정되어 있다: 총점을 가장 빨리 올리는 배분과 합격 조건을 채우는 배분을 견줍니다</h2>
+<p class="where">걸음 <b>학습 배분</b> — §1 에서 만든 답안을 출발점으로, 남은 학습 시간을 과목에 나눕니다.</p>
+<div style="font-size:.94rem" id="p2a"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태에서 두 배분의 총점과 판정 2) 학습 시간을 늘릴 때 두 배분이 같아지는 시간 3) V 의 필요 시간 칸을 작게 바꿨을 때 두 배분이 같아지는가 4) §1 에서 약한 과목의 맞힌 문항 수를 올려 과락을 없애면 두 배분이 같아지는가.</div>
+<div class="lab">
+  <div class="labtitle">가정 모형 — 과목마다 「지금 상태에서 만점까지 걸리는 시간」을 입력하면 시간에 비례해 맞힌 문항이 늘어납니다</div>
+  <div class="ctrl"><label for="s2t">쓸 수 있는 학습 시간 (시간)</label><input type="range" id="s2t" min="0" max="80" step="1" value="14"><output id="s2to"></output></div>
+  <div class="tbwrap"><table class="gt" id="tb2in"></table></div>
+  <div class="fbrow"><button class="fb" id="b2r" type="button">필요 시간을 처음 값으로</button></div>
+  <div class="readout" id="ro2"></div>
+  <div class="rowlab">두 배분의 결과 — 시간은 시간 단위, 문항은 기대 맞힌 문항 / 문항 수, 환산은 환산 점수(통과선 40, 빨간 글씨는 과락)</div>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+</div>
+<div class="concl"><p id="cn2"></p></div>
+<div class="qna" data-label="시간당 오르는 점수는 어떻게 아나요?" data-q="시간당 오르는 점수는 어떻게 아나요?">
+  <p id="qa2a"></p>
+</div>
+<p style="font-size:.94rem" id="ret2"></p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 한 문항에 붙잡히면 뒤의 쉬운 문항을 못 푼다: 풀이 순서를 두 가지로 견줍니다</h2>
+<p class="where">걸음 <b>객관식 풀기</b> — 180분 중 서술형에 쓸 시간을 떼고 남은 시간으로 80문항을 풉니다.</p>
+<div style="font-size:.94rem" id="p3a"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태에서 두 순서가 맞히는 문항 수 2) 서술형에 쓸 시간을 바꿀 때 두 순서의 차이가 생기고 사라지는 범위 3) 훑는 시간을 모르는 문항의 풀이 시간 가까이까지 늘릴 때 아는 것부터 풀기의 이점이 사라지고 뒤집히는 지점.</div>
+<div class="lab">
+  <div class="labtitle">80문항 모의 — 문항마다 내가 아는지와 풀이에 드는 시간이 정해진 가정 문항 은행입니다</div>
+  <div class="ctrl"><label for="s3m">서술형에 쓸 시간 (분)</label><input type="range" id="s3m" min="10" max="90" step="5" value="55"><output id="s3mo"></output></div>
+  <div class="ctrl"><label for="s3s">모르는 문항을 훑고 넘기는 시간 (초)</label><input type="range" id="s3s" min="0" max="240" step="5" value="20"><output id="s3so"></output></div>
+  <div class="readout" id="ro3"></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="rowlab">순서대로 풀기 — 문항 번호 순</div>
+  <div class="cells" id="cA"></div>
+  <div class="rowlab">아는 것부터 풀기 — 문항 번호 순</div>
+  <div class="cells" id="cB"></div>
+  <div class="legend" id="lg3"></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<div class="qna" data-label="모르는 문항은 찍어도 됩니까?" data-q="모르는 문항은 찍어도 됩니까?">
+  <p id="qa3a"></p>
+</div>
+<p style="font-size:.94rem" id="ret3"></p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 서술형 20점의 채점 기준을 모른다: 시간 안에 쓸 수 있는 문구가 정해져 있을 때 무엇부터 씁니까</h2>
+<p class="where">걸음 <b>서술형 쓰기</b> — §3 에서 정한 서술형 시간으로 쓸 수 있는 문구 수를 계산합니다.</p>
+<div style="font-size:.94rem" id="p4a"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 채점 규칙을 「문구마다 같은 몫」에서 「앞쪽 문구일수록 몫이 큼」으로 바꿀 때 같은 답안의 점수 2) 두 규칙에서 각각 가장 높은 답안이 같은 답안인가 3) 서술형 시간을 줄이거나 문구 하나를 쓰는 시간을 늘려 쓸 수 있는 문구를 줄일 때 달라지는 것 4) 항목별 배점 선택을 바꿀 때 덜 잃는 답안이 바뀌는가.</div>
+<div class="lab">
+  <div class="labtitle">연습 문제: 「CRISP-DM 을 설명하시오」 — 항목 네 개에 문구 세 개씩, 쓸 문구를 고릅니다 (항목 구성과 배점은 이 편의 가정)</div>
+  <div class="ctrl"><label for="s4m">서술형에 쓸 시간 (분, §3 과 같음)</label><input type="range" id="s4m" min="10" max="90" step="5" value="55"><output id="s4mo"></output></div>
+  <div class="ctrl"><label for="s4p">문구 하나를 구상해 써내는 시간 (분)</label><input type="range" id="s4p" min="2" max="10" step="1" value="6"><output id="s4po"></output></div>
+  <div class="ctrl3"><label for="s4w">항목별 배점</label><select id="s4w"></select><label for="s4r">채점 규칙</label><select id="s4r"></select></div>
+  <div class="readout" id="ro4"></div>
+  <div id="cl4"></div>
+  <div class="fbrow" id="f4b"></div>
+  <div class="tbwrap"><table class="gt" id="tb4"></table></div>
+</div>
+<div class="concl"><p id="cn4"></p></div>
+<div class="qna" data-label="서술형 채점 기준은 공개됩니까?" data-q="서술형 채점 기준은 공개됩니까?">
+  <p id="qa4a"></p>
+</div>
+<p style="font-size:.94rem" id="ret4"></p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 어느 과목이 약한지 모르면 공부 시간을 어디에 쓸지 정할 수 없다: 다섯 과목의 대표 개념 항목으로 점검합니다</h2>
+<p class="where">걸음 <b>약점 점검</b> (제도 읽기의 판정식을 다시 씀) — 설명할 수 있는 항목을 체크하면 과목별 달성률이 나오고, 단추를 누르면 그 결과가 §1 의 답안이 되어 학습 배분(§2)이 다시 계산됩니다.</p>
+<div style="font-size:.94rem" id="p5a"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 체크 상태에서 가장 약한 과목 2) 한 과목의 항목을 모두 체크해도 판정이 합격이 되지 않는 이유 3) 약한 과목 순으로 나열된 다시 볼 장 4) 옮기기 단추를 누른 뒤 §1 의 슬라이더와 §2 의 배분이 바뀌는 모습.</div>
+<div class="lab">
+  <div class="labtitle">자가진단 — 아는 항목(그 내용을 자기 말로 설명할 수 있음)을 누릅니다. 처음 체크는 예시입니다</div>
+  <div id="cl5"></div>
+  <div class="readout" id="ro5"></div>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <div class="fbrow"><button class="fb" id="b5go" type="button">이 점검 결과를 §1 의 답안으로 옮기기</button></div>
+  <div class="note" id="n5go"></div>
+  <div id="rv5"></div>
+</div>
+<div class="concl"><p id="cn5"></p></div>
+<div class="qna" data-label="대표 항목만으로 약점을 알 수 있습니까?" data-q="대표 항목만으로 약점을 알 수 있습니까?">
+  <p id="qa5a"></p>
+</div>
+<p style="font-size:.94rem" id="ret5"></p>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>요점</h2>
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol id="mem6"></ol>
+</div>
+<div class="terms"><b>시험 공고로 확인할 것</b>
+  <ol>
+    <li>서술형 20점이 어느 과목의 점수로 들어가는지 (이 편은 §1 에서 모든 경우를 견줌).</li>
+    <li>틀린 문항을 감점하는지 (이 편의 모형은 감점이 없다고 두고, 모르는 문항은 비워 둠).</li>
+    <li>서술형의 항목별 배점과 부분 점수 방식 (이 편의 항목 구성은 연습용 가정).</li>
+    <li>제도 숫자 전체 (시행 기관이 바꿀 수 있어 응시 전 최신 공고로 확인).</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>서술형이 한 과목의 점수에 들어간다면 그 과목의 통과선은 어떻게 계산됩니까?</li>
+    <li>과락 과목을 하나 올리는 시간과 총점을 올리는 시간은 어떻게 견줍니까?</li>
+    <li>객관식을 두 번 훑는 방식은 문항 수가 80개일 때 정말 시간이 남습니까?</li>
+    <li>서술형 문구를 아는 만큼 다 쓰는 것과 항목마다 한 줄씩 쓰는 것은 채점 방식에 따라 어떻게 달라집니까?</li>
+    <li>자가진단 항목을 지금보다 더 늘리면 약점 찾기가 정확해집니까?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0060-bda47-exam-prep-modeling.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+  <a href="./0062-bda49-subject1-data-understanding.html">다음 →</a>
+</nav>
+</div>
+<script>
+/* ═══ 시험 안내의 값 ═══ */
+var SUBJ=['I 데이터 이해','II 데이터 처리 기술 이해','III 데이터 분석 기획','IV 데이터 분석','V 데이터 시각화'];
+var SH=['I','II','III','IV','V'];
+var NQ=[10,10,10,40,10];      /* 과목별 객관식 문항 수 (문항당 1점) */
+var ES=20,PASS=70,CUT=40,TOTMIN=180;
+var NOBJ=NQ.reduce(function(a,b){return a+b;},0),TOTMAX=NOBJ+ES;
+
+/* ═══ 화면 도우미 ═══ */
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;fn(b);});}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){var t=h,c='';if(h instanceof Array){t=h[0];c=h[1];}if(i===0)c=('l '+c).trim();return '<th'+(c?' class="'+c+'"':'')+'>'+t+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){var cl=(r.cc&&r.cc[i])||'';if(i===0||(r.left&&r.left[i]))cl=('l '+cl).trim();return '<td'+(cl?' class="'+cl+'"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function f1(v){return pf(v,1);}
+function f0(v){return pf(v,0);}
+function josa(s){
+ function has(d){return '013678'.indexOf(d)>=0;}
+ return String(s).replace(/([0-9])((?:<\/[a-z]+>)*)( ?)(으로|로|은|는|을|를|과|와|이|가)(?![가-힣])/g,function(m,d,tg,sp,j){var b=has(d),o;
+  if(j==='으로'||j==='로')o=('036'.indexOf(d)>=0)?'으로':'로';else if(j==='은'||j==='는')o=b?'은':'는';else if(j==='을'||j==='를')o=b?'을':'를';else if(j==='과'||j==='와')o=b?'과':'와';else o=b?'이':'가';
+  return d+tg+sp+o;});}
+(function(){var h0=H,t0=T;H=function(id,s){h0(id,josa(s));};T=function(id,s){t0(id,josa(s));};})();
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function bar(p,fail){var q=Math.max(0,Math.min(100,p)),col=fail?'var(--bad)':'var(--good)';
+ return '<span class="bar" style="background:linear-gradient(90deg,transparent calc('+CUT+'% - 1px),var(--ink) calc('+CUT+'% - 1px),var(--ink) calc('+CUT+'% + 1px),transparent calc('+CUT+'% + 1px)),linear-gradient(90deg,'+col+' '+q+'%,var(--code) '+q+'%)"></span>';}
+function nm(list){return list.map(function(i){return SH[i];}).join('·');}
+
+/* ═══ 합격 판정 (시험 안내의 두 조건) ═══ */
+/* c: 과목별 맞힌 문항 수(기대값이면 소수), e: 서술형 점수, o: 서술형이 속하는 과목(-1 이면 어느 과목에도 넣지 않음) */
+function evalState(c,e,o){
+ var pts=[],mx=[],pc=[],fail=[],tot=0,i;
+ for(i=0;i<5;i++){
+  var p=c[i]+(o===i?e:0),m=NQ[i]+(o===i?ES:0);
+  pts.push(p);mx.push(m);pc.push(p/m*100);fail.push(p*100<CUT*m-1e-9);tot+=c[i];
+ }
+ tot+=e;
+ var any=fail.some(function(x){return x;}),tok=tot>=PASS-1e-9;
+ return {pts:pts,mx:mx,pc:pc,fail:fail,tot:tot,tok:tok,any:any,ok:tok&&!any,
+  failIdx:[0,1,2,3,4].filter(function(i){return fail[i];})};
+}
+function needPts(i,o){var M=NQ[i]+(o===i?ES:0);return Math.ceil(CUT*M/100-1e-9);}   /* 통과선: 이 점수 이상이면 통과 */
+function maxFail(i,o){var M=NQ[i]+(o===i?ES:0);return TOTMAX-M+needPts(i,o)-1;}   /* i 과목만 통과선 바로 아래, 나머지는 만점일 때의 총점 */
+
+/* ═══ 상태 ═══ */
+var S1={c:[8,8,8,36,2],e:10,o:-1};
+var D1={c:S1.c.slice(),e:S1.e,o:S1.o};
+var H0=[6,8,6,30,40];
+var S2={H:H0.slice(),T:14};
+var S3={m:55,s:20};
+
+/* ═══ §1 ═══ */
+function fillFacts(){
+ H('f1a',TOTMIN+'분 동안 객관식 '+NOBJ+'문항(문항당 1점)과 서술형 1문항('+ES+'점)을 풀어 '+TOTMAX+'점 만점으로 채점합니다.');
+ T('f1b',String(PASS));T('f1c',String(CUT));
+ var rows=NQ.map(function(n,i){return {c:[SUBJ[i],n+'문항',n+'점']};});
+ rows.push({c:['서술형','1문항',ES+'점 (속하는 과목: 시험 공고로 확인할 값)'],left:{2:1}});
+ rows.push({c:['합계',NOBJ+'문항 + 서술형 1문항',TOTMAX+'점'],cls:'hi'});
+ H('tbFacts',tbl(['구분','문항 수','배점'],rows));
+}
+function fill1(){
+ var i,r=evalState(S1.c,S1.e,S1.o);
+ for(i=0;i<5;i++)T('s1c'+i+'o',S1.c[i]+' / '+NQ[i]);
+ T('s1eo',S1.e+' / '+ES);
+ var rows=[];
+ for(i=0;i<5;i++){
+  var own=S1.o===i,need=needPts(i,S1.o),M=r.mx[i];
+  rows.push({c:[SH[i]+(own?' + 서술형':''),S1.c[i]+'/'+NQ[i],r.pts[i]+'/'+M,bar(r.pc[i],r.fail[i])+f1(r.pc[i]),need+'점',r.fail[i]?'과락':'통과',maxFail(i,S1.o)+'점'],
+   cc:{5:r.fail[i]?'bad':'ok',0:own?'chg':''}});
+ }
+ H('tb1',tbl(['과목','맞힌 문항','과목 점수/만점','환산 점수','통과선','판정','과락일 때 최대 총점'],rows));
+ var failTxt=r.any?nm(r.failIdx):'없음';
+ H('ro1','총점 <b>'+r.tot+'</b> / '+TOTMAX+' (합격선 '+PASS+') — 조건 1 <b>'+(r.tok?'충족':'미충족')+'</b> · 조건 2 <b>'+(r.any?'미충족':'충족')+'</b> (과락 과목: '+failTxt+') → 판정 <b style="color:var(--'+(r.ok?'good':'bad')+')">'+(r.ok?'합격':'불합격')+'</b>');
+ /* 서술형 소속별 판정 */
+ var ov=[-1,0,1,2,3,4],rv=ov.map(function(o){return evalState(S1.c,S1.e,o);});
+ H('tb1b',tbl(['서술형 소속','판정','과락 과목'],ov.map(function(o,k){var x=rv[k];
+  return {c:[o<0?'어느 과목에도 넣지 않음':SUBJ[o],x.ok?'합격':'불합격',x.any?nm(x.failIdx):'없음'],cc:{1:x.ok?'ok':'bad'},cls:o===S1.o?'hi':''};})));
+ /* 마지막 열 읽는 법 */
+ var mf=[0,1,2,3,4].map(function(i){return maxFail(i,S1.o);}),hiS=[0,1,2,3,4].filter(function(i){return mf[i]>=PASS;}),rl;
+ rl='<b>마지막 열 「과락일 때 최대 총점」 읽는 법</b> — 그 과목 한 곳만 통과선 바로 아래로 떨어지고 나머지 네 과목이 모두 만점일 때 얻을 수 있는 가장 높은 총점입니다. 지금 답안의 점수가 아니라 가정 값이라 통과한 과목의 행에도 적혀 있습니다. ';
+ if(hiS.length===5)rl+='다섯 값이 모두 합격선 '+PASS+'점 이상이므로, 어느 한 과목이 과락이어도 나머지가 잘 나오면 총점은 합격선을 넘을 수 있습니다. 총점만 보면 과락을 걸러 낼 수 없어서 조건 2 가 따로 있습니다.';
+ else if(hiS.length===0)rl+='다섯 값이 모두 합격선 '+PASS+'점 미만이므로, 어느 과목이든 과락이면 총점으로도 합격선에 닿지 못합니다.';
+ else rl+='합격선 '+PASS+'점 이상인 과목은 '+nm(hiS)+'입니다. 이 과목들은 과락이어도 총점이 합격선을 넘을 수 있어 조건 2 가 따로 필요하고, 나머지 과목은 과락이면 총점으로도 합격선에 닿지 못합니다.';
+ H('rl1',rl);
+ /* 결론 */
+ var nOk=rv.filter(function(x){return x.ok;}).length,s='';
+ if(r.tok&&r.any){
+  s='총점 '+r.tot+'점은 합격선 '+PASS+'점 이상이지만 '+r.failIdx.map(function(i){var nd=needPts(i,S1.o);return SUBJ[i]+'는 통과선 '+nd+'점에 '+(nd-r.pts[i])+'점 모자라';}).join(', ')+' 과락이라 불합격입니다. 총점이 이미 선을 넘었으므로 다른 과목에서 점수를 더 얻어도 이 판정은 바뀌지 않고, 바꾸는 것은 과락 과목의 점수뿐입니다.'+(r.failIdx.every(function(i){return maxFail(i,S1.o)>=PASS;})?' 표의 마지막 열이 보이듯 한 과목이 과락이어도 나머지가 잘 나오면 총점은 합격선을 넘으므로, 총점만으로는 이 불합격을 막지 못합니다.':'');
+ }else if(!r.tok&&r.any){
+  s='총점이 합격선보다 '+(PASS-r.tot)+'점 모자라고 '+nm(r.failIdx)+' 과목이 과락이어서 두 조건이 모두 깨졌습니다.';
+ }else if(!r.tok){
+  s='과락 과목은 없지만 총점이 합격선보다 '+(PASS-r.tot)+'점 모자라 불합격입니다.';
+ }else{
+  var mn=Math.min.apply(null,r.pc),tie=[0,1,2,3,4].filter(function(i){return r.pc[i]-mn<1e-9;});
+  s='두 조건이 모두 충족되어 합격입니다. 총점은 합격선보다 '+(r.tot-PASS)+'점 높고, '+(tie.length===5?'다섯 과목의 환산 점수가 모두 '+f1(mn)+'점'+(mn>=100-1e-9?'(전부 만점)':'')+'입니다.':'환산 점수가 가장 낮아 통과선에 가장 가까운 과목은 '+tie.map(function(i){return SUBJ[i];}).join(', ')+'(환산 '+f1(mn)+'점)입니다.');
+ }
+ s+=' 같은 답안이라도 서술형이 속하는 과목에 따라 판정이 갈립니다 — 여섯 경우 중 합격 '+nOk+'가지, 불합격 '+(6-nOk)+'가지'+(nOk===0||nOk===6?'로 소속과 무관하게 판정이 같습니다.':'이며, 소속이 시험 공고로 확인할 값인 이유입니다.');
+ H('cn1',s);
+}
+function sync1(){var i;for(i=0;i<5;i++)$('s1c'+i).value=S1.c[i];$('s1e').value=S1.e;$('s1o').value=String(S1.o);}
+
+/* ═══ §2: 학습 시간 배분 (가정 모형) ═══ */
+function rate(i){return NQ[i]-S1.c[i]>0?(NQ[i]-S1.c[i])/S2.H[i]:0;}   /* 시간당 오르는 점수 */
+function plan(mode){
+ var c0=S1.c,e=S1.e,o=S1.o,c=c0.slice(),h=[0,0,0,0,0],left=S2.T,i,pri=[];
+ if(mode==='B'){
+  var r0=evalState(c0,e,o),ord=[];pri=ord;
+  for(i=0;i<5;i++)if(r0.fail[i]){
+   var needc=needPts(i,o)-(o===i?e:0);
+   if(needc<=NQ[i]&&rate(i)>0)ord.push({i:i,hrs:(needc-c0[i])/rate(i)});
+  }
+  ord.sort(function(a,b){return a.hrs-b.hrs||a.i-b.i;});
+  ord.forEach(function(x){var g=Math.min(left,x.hrs);h[x.i]+=g;c[x.i]=Math.min(NQ[x.i],c[x.i]+g*rate(x.i));left-=g;});
+ }
+ [0,1,2,3,4].filter(function(i){return rate(i)>0;}).sort(function(a,b){return rate(b)-rate(a)||a-b;}).forEach(function(i){
+  var full=(NQ[i]-c[i])/rate(i),g=Math.min(left,full);h[i]+=g;c[i]=Math.min(NQ[i],c[i]+g*rate(i));left-=g;});
+ return {c:c,h:h,left:left,r:evalState(c,e,o),pri:pri};
+}
+function fill2(){
+ var i,A=plan('A'),B=plan('B'),r0=evalState(S1.c,S1.e,S1.o);
+ T('s2to',S2.T+' 시간');
+ var rk=[0,1,2,3,4].sort(function(a,b){return rate(b)-rate(a)||a-b;});
+ for(i=0;i<5;i++){
+  T('c2_'+i,S1.c[i]+' / '+NQ[i]+(r0.fail[i]?' (과락)':''));
+  T('e2_'+i,rate(i)>0?pf(rate(i),2)+'점':'0 (이미 만점)');
+  T('k2_'+i,rate(i)>0?String(rk.indexOf(i)+1):'—');
+ }
+ var rows=[];
+ for(i=0;i<5;i++){
+  rows.push({c:[SH[i],f1(A.h[i]),f1(A.c[i])+'/'+NQ[i],f1(A.r.pc[i]),f1(B.h[i]),f1(B.c[i])+'/'+NQ[i],f1(B.r.pc[i])],cc:{3:A.r.fail[i]?'bad':'ok',6:B.r.fail[i]?'bad':'ok'}});
+ }
+ H('tb2',tbl(['과목','A 시간','A 문항','A 환산','B 시간','B 문항','B 환산'],rows));
+ function line(nmx,P){return '<b>'+nmx+'</b> 총점 '+f1(P.r.tot)+' · 과락 과목 '+(P.r.any?nm(P.r.failIdx):'없음')+' → <b style="color:var(--'+(P.r.ok?'good':'bad')+')">'+(P.r.ok?'합격':'불합격')+'</b>';}
+ H('ro2','지금 상태(§1)의 총점 '+r0.tot+' · 과락 과목 '+(r0.any?nm(r0.failIdx):'없음')+'<br>'+line('A 총점 효율 순',A)+'<br>'+line('B 과락 먼저',B));
+ var same=A.h.every(function(x,k){return Math.abs(x-B.h[k])<1e-9;}),s='',gain=[0,1,2,3,4].filter(function(i){return rate(i)>0;}),
+  used=[0,1,2,3,4].filter(function(i){return A.h[i]>1e-9;});
+ if(same){
+  s='두 배분이 같은 시간 배분입니다. 이유: ';
+  if(gain.length===0)s+='이미 모든 과목이 만점이라 시간을 쓸 곳이 없기 때문입니다.';
+  else if(S2.T===0)s+='쓸 수 있는 학습 시간이 0 이라 두 배분 모두 시간을 쓰지 않기 때문입니다.';
+  else if(A.left>1e-9)s+='쓸 수 있는 시간('+S2.T+'시간)이 모든 과목을 만점까지 채우는 데 드는 시간의 합('+f1(sum(gain.map(function(i){return S2.H[i];})))+'시간)보다 길어 두 배분 모두 전 과목을 만점까지 채우기 때문입니다.';
+  else if(!r0.any)s+='지금 과락 과목이 없어 B 가 먼저 챙길 과목이 없기 때문입니다.';
+  else if(A.pri.length===0&&B.pri.length===0&&B.r.any)s+='과락 과목('+nm(r0.failIdx)+')은 객관식을 모두 맞혀도 통과선에 닿지 못해 B 가 먼저 올릴 과목이 없고, B 도 A 와 같은 순서로 시간을 쓰기 때문입니다.';
+  else if(!A.r.any)s+='A 가 효율 순서대로 시간을 쓰다 보니 과락 과목('+nm(r0.failIdx)+', 효율 순위 '+r0.failIdx.map(function(i){return rk.indexOf(i)+1;}).join('·')+'위)이 통과선까지 채워졌고, 그 시간이 B 가 과락 과목에 먼저 쓰는 시간과 같아졌기 때문입니다.';
+  else s+='두 배분 모두 과락 과목('+nm(B.r.failIdx)+')을 통과선까지 올리지 못했고 시간을 쓰는 과목('+nm(used)+')과 쓰는 시간도 같기 때문입니다.';
+ }else{
+  s='총점은 A '+f1(A.r.tot)+', B '+f1(B.r.tot)+'이고 판정은 A '+(A.r.ok?'합격':'불합격')+', B '+(B.r.ok?'합격':'불합격')+'입니다.';
+  if(!A.r.ok&&B.r.ok)s+=' A 는 '+(A.r.any?nm(A.r.failIdx)+' 과목을 통과선 아래에 남겨':'총점이 합격선에 못 미쳐')+' 불합격이고, B 는 과락 과목을 통과선까지 먼저 올려 합격 조건을 채웁니다.';
+  else if(A.r.ok&&!B.r.ok)s+=' B 가 과락 과목에 먼저 쓴 시간 때문에 B 의 총점 '+f1(B.r.tot)+(B.r.tok?'은 합격선을 넘지만 과락 과목('+nm(B.r.failIdx)+')이 남았습니다.':'은 합격선 '+PASS+'점에 못 미칩니다.');
+  else if(!A.r.ok&&!B.r.ok)s+=' 둘 다 합격 조건을 채우지 못합니다 — A 는 '+(A.r.any?'과락 과목 '+nm(A.r.failIdx):'총점 부족')+', B 는 '+(B.r.any?'과락 과목 '+nm(B.r.failIdx):'총점 부족')+'입니다.';
+  else s+=' 두 배분 모두 합격 조건을 채웁니다.';
+  if(r0.any)s+=' B 에서 과락 과목이 통과선까지 올라가는 것은 B 를 그렇게 정의했기 때문입니다. 이 견줌이 보여 주는 것은 그 통과선까지 올리는 데 시간이 얼마나 들고, 그 대가로 총점이 A 보다 '+f1(A.r.tot-B.r.tot)+'점 낮아지는지입니다.';
+ }
+ s+=' 이 결과는 위 필요 시간 칸에 넣은 가정 값에서 나오는 연습용 계산이어서 시험장 전략의 근거가 아닙니다. 합격 조건이 과목마다 통과선을 요구하므로 과락 과목이 있으면 그 통과선에 필요한 시간부터 계산하게 된다는 점만 가져갑니다.';
+ H('cn2',s);
+}
+function buildIn2(){
+ var rows='',i;
+ for(i=0;i<5;i++)rows+='<tr><td class="l">'+SUBJ[i]+'</td><td id="c2_'+i+'"></td><td><input type="number" id="h2_'+i+'" min="1" max="200" step="1" value="'+S2.H[i]+'" style="width:5.2em;min-height:36px;font-size:.95rem;text-align:right;border:1px solid var(--rule);border-radius:7px;background:var(--card);color:var(--ink);padding:0 .3rem" aria-label="'+SUBJ[i]+' 만점까지 필요 시간"></td><td id="e2_'+i+'"></td><td id="k2_'+i+'"></td></tr>';
+ H('tb2in','<tr><th class="l">과목</th><th>지금 맞힌 문항</th><th>만점까지 필요 시간 (시간, 입력)</th><th>시간당 오르는 점수</th><th>효율 순위</th></tr>'+rows);
+}
+
+/* ═══ §3: 객관식 순서 ═══ */
+function LCG(seed){var s=seed>>>0;return function(){s=(1103515245*s+12345)>>>0;return s/4294967296;};}
+var Q80=(function(){var rng=LCG(583920),out=[],i;for(i=0;i<NOBJ;i++){var known=rng()>0.45,tc=known?(30+rng()*60):(60+rng()*150);out.push({known:known,tc:Math.round(tc*10)/10});}return out;})();
+var NKNOWN=Q80.filter(function(q){return q.known;}).length;
+function simA(b){var u=0,c=0,st=[],stop=false;Q80.forEach(function(q,i){if(stop||u+q.tc>b){stop=true;st[i]='out';return;}u+=q.tc;st[i]=q.known?'ok':'bad';if(q.known)c++;});return {c:c,u:u,st:st};}
+function simB(b,s){var u=0,c=0,st=[],stop=false;Q80.forEach(function(q,i){var cost=q.known?q.tc:s;if(stop||u+cost>b){stop=true;st[i]='out';return;}u+=cost;st[i]=q.known?'ok':'skip';if(q.known)c++;});return {c:c,u:u,st:st};}
+function budget(m){return (TOTMIN-m)*60;}
+function cellsHtml(st){return st.map(function(x,i){return '<span class="cell '+x+'">'+(i+1)+'</span>';}).join('');}
+function fill3(){
+ var b=budget(S3.m),A=simA(b),B=simB(b,S3.s);
+ T('s3mo',S3.m+' 분');T('s3so',S3.s+' 초');
+ function cnt(st,k){return st.filter(function(x){return x===k;}).length;}
+ H('ro3','객관식에 쓸 수 있는 시간 <b>'+(TOTMIN-S3.m)+'분</b> ('+b+'초) = 문항당 평균 <b>'+f1(b/NOBJ)+'초</b>. 가정 문항 은행의 '+NOBJ+'문항 가운데 내가 아는 문항은 <b>'+NKNOWN+'개</b>이고 아는 문항을 푸는 데 드는 시간의 합은 '+f1(sum(Q80.filter(function(q){return q.known;}).map(function(q){return q.tc;}))/60)+'분, 모든 문항을 번호순으로 붙잡을 때의 합은 '+f1(sum(Q80.map(function(q){return q.tc;}))/60)+'분입니다.');
+ H('tb3',tbl(['풀이 순서','맞힌 문항 (점)','쓴 시간','모르는데 붙잡은 문항','넘기고 간 문항','시간이 끝나 못 푼 문항'],[
+  {c:['순서대로 풀기',A.c+' 점',f1(A.u/60)+'분',cnt(A.st,'bad')+'개','0개',cnt(A.st,'out')+'개']},
+  {c:['아는 것부터 풀기',B.c+' 점',f1(B.u/60)+'분','0개',cnt(B.st,'skip')+'개',cnt(B.st,'out')+'개']}]));
+ H('cA',cellsHtml(A.st));H('cB',cellsHtml(B.st));
+ H('lg3','<span><span class="dot" style="background:var(--good)"></span>아는 문항을 풂 (1점)</span><span><span class="dot" style="background:var(--warn)"></span>모르는데 붙잡음 (0점)</span><span><span class="dot" style="background:var(--soft)"></span>훑고 넘김</span><span><span class="dot" style="border:1px dashed var(--bad)"></span>시간이 끝나 못 풂</span>');
+ /* 서술형 시간(10~90분, 5분 단위)과 훑는 시간(0~240초, 5초 단위)을 각각 바꿔 가며 두 순서의 맞힌 문항을 견준다 */
+ function cmp(bb,ss){var a=simA(bb).c,x=simB(bb,ss).c;return x>a?'B':(x<a?'A':'=');}
+ function runs(list,step,unit){if(!list.length)return '없음';var out=[],st=list[0],pv=list[0],k;
+  for(k=1;k<=list.length;k++){if(k===list.length||list[k]!==pv+step){out.push(st===pv?st+unit:st+'~'+pv+unit);if(k<list.length){st=list[k];pv=list[k];}}else pv=list[k];}
+  return out.join(', ');}
+ var mG=[],mE=[],mL=[],sG=[],sE=[],sL=[],mm,ss2,c;
+ for(mm=10;mm<=90;mm+=5){c=cmp(budget(mm),S3.s);(c==='B'?mG:c==='A'?mL:mE).push(mm);}
+ for(ss2=0;ss2<=240;ss2+=5){c=cmp(b,ss2);(c==='B'?sG:c==='A'?sL:sE).push(ss2);}
+ var unk=Q80.filter(function(q){return !q.known;}).map(function(q){return q.tc;}),umin=Math.min.apply(null,unk),umax=Math.max.apply(null,unk),uavg=sum(unk)/Math.max(1,unk.length);
+ var t='';
+ if(B.c>A.c){
+  t='이 시간에서는 아는 것부터 풀기가 '+(B.c-A.c)+'문항 더 맞힙니다. 순서대로 풀면 모르는 문항에 평균 '+f1(uavg)+'초씩 붙잡혀 뒤쪽에 있는 아는 문항까지 닿지 못합니다.';
+ }else if(B.c===A.c){
+  t='이 시간에서는 두 순서가 같은 '+A.c+'문항을 맞힙니다. '+(A.c===NKNOWN?'두 순서 모두 아는 문항 '+NKNOWN+'개를 끝까지 풀어서입니다.':'두 순서가 시간이 끝날 때까지 아는 문항을 같은 수만큼 풀어서입니다.');
+ }else{
+  t='이 훑는 시간에서는 아는 것부터 풀기가 순서대로 풀기보다 '+(A.c-B.c)+'문항 적게 맞힙니다. 모르는 문항을 넘기는 데 드는 시간이 아는 문항을 풀 시간을 밀어냈기 때문입니다.';
+ }
+ t+=' 같은 훑는 시간 '+S3.s+'초에서 서술형 시간을 10분부터 90분까지 5분씩 바꿔 보면 아는 것부터 풀기가 더 많이 맞히는 때는 '+runs(mG,5,'분')+', 두 순서가 같은 때는 '+runs(mE,5,'분')+', 순서대로 풀기가 더 많이 맞히는 때는 '+runs(mL,5,'분')+'입니다.';
+ if(mE.length&&simA(budget(mE[0])).c===NKNOWN)t+=' 서술형 시간이 '+mE[0]+'분이면 객관식 시간이 넉넉해 두 순서 모두 아는 문항 '+NKNOWN+'개를 끝까지 풀어 같아집니다.';
+ t+=' 서술형 시간 '+S3.m+'분 그대로 훑는 시간을 0초부터 240초까지 5초씩 바꿔 보면 아는 것부터 풀기가 더 많이 맞히는 때는 '+runs(sG,5,'초')+', 같은 때는 '+runs(sE,5,'초')+', 순서대로 풀기가 더 많이 맞히는 때는 '+runs(sL,5,'초')+'입니다.';
+ t+=' 이 경계는 모르는 문항의 풀이 시간을 '+f0(umin)+'~'+f0(umax)+'초(평균 '+f1(uavg)+'초)로 정한 이 문항 은행에서 나온 값이고, 훑는 시간이 모르는 문항의 풀이 시간 '+f0(umax)+'초 이상이면 아는 것부터 풀기는 어느 서술형 시간에서도 순서대로 풀기보다 더 많이 맞히지 못합니다.';
+ t+=' 시간이 모자랄 때 아는 것부터 풀기가 유리한 것은 이 모형이 모르는 문항을 풀어도 0점이고 훑는 시간이 풀이 시간보다 짧다고 정해 둔 데서 나오는 결과이며(틀린 문항 감점 없음, 문항마다 걸리는 시간 고정), 이 숫자들은 시험장 전략의 근거가 아닙니다. 가져갈 것은 모르는 문항에 오래 붙잡히지 않고 아는 문항에 시간을 쓴다는 방향뿐입니다.';
+ H('cn3',t);
+}
+
+/* ═══ §4: 서술형 부분 점수 ═══ */
+var RUB=[
+ ['정의',['데이터 마이닝 프로젝트를 표준화한 절차 모델이다','이름은 산업을 가리지 않는 표준 절차(Cross-Industry Standard Process for Data Mining)에서 왔다','분석을 개인의 감이 아니라 반복 가능한 절차로 만든다']],
+ ['절차',['업무 이해 → 데이터 이해','데이터 준비 → 모델링','평가 → 전개']],
+ ['장단점·비교',['폭포수처럼 한 방향이 아니라 단계 사이에 되돌아가는 피드백이 있다','평가에서 기준에 못 미치면 모델링으로 되돌아가 변수를 바꿔 반복한다','빅데이터 분석 방법론 5단계(분석기획 → 데이터준비 → 데이터분석 → 시스템구현 → 평가 및 전개)로 확장된다']],
+ ['실제 적용 예',['이탈 예측: 업무 이해에서 무엇을 이탈로 볼지 정한다','특성 하나짜리 모델이 떼어 둔 자료에서 합격선에 못 미쳐 모델링으로 돌아간다','합격선을 넘은 모델만 전개 단계로 넘긴다']]
+];
+var WSET=[[5,5,5,5],[4,8,4,4],[2,12,3,3]];
+var WNM=['항목 점수가 고름','절차 쪽이 큼','절차 하나가 과반'];
+var SHARE=[[1/3,1/3,1/3],[0.5,0.3,0.2]];
+var RNM=['문구마다 같은 몫','앞쪽 문구일수록 몫이 큼'];
+var LET=['가','나','다'];
+var S4={w:2,r:0,p:6,t:[0,0,0,0,0,0,0,0,0,0,0,0]};
+function pop(m){var n=0;while(m){n+=m&1;m>>=1;}return n;}
+function sc(mask,rule,W){var s=0,i,j;for(i=0;i<4;i++)for(j=0;j<3;j++)if((mask>>(i*3+j))&1)s+=W[i]*SHARE[rule][j];return s;}
+function maskTxt(mask){var out=[],i,j;for(i=0;i<4;i++){var l=[];for(j=0;j<3;j++)if((mask>>(i*3+j))&1)l.push(LET[j]);if(l.length)out.push(RUB[i][0]+' '+l.join('·'));}return out.length?out.join(' / '):'없음';}
+function tmask(){var m=0,k;for(k=0;k<12;k++)if(S4.t[k])m|=1<<k;return m;}
+function setMask(m){var k;for(k=0;k<12;k++)S4.t[k]=(m>>k)&1;}
+function best4(cap,W){
+ var sets=[],m,i;for(m=0;m<4096;m++)if(pop(m)<=cap)sets.push(m);
+ var s0={},s1={};sets.forEach(function(x){s0[x]=sc(x,0,W);s1[x]=sc(x,1,W);});
+ var b0=-1,b1=-1;sets.forEach(function(x){if(s0[x]>b0)b0=s0[x];if(s1[x]>b1)b1=s1[x];});
+ function pick(score,other,key){var bestM=-1,bv=-1,bo=-1;sets.forEach(function(x){var v=key(x);if(v>bv+1e-9||(Math.abs(v-bv)<=1e-9&&other(x)>bo+1e-9)){bv=v;bo=other(x);bestM=x;}});return bestM;}
+ var m0=pick(0,function(x){return s1[x];},function(x){return s0[x];});
+ var m1=pick(0,function(x){return s0[x];},function(x){return s1[x];});
+ var mr=-1,rv=1e9,rs=-1;sets.forEach(function(x){var g=Math.max(b0-s0[x],b1-s1[x]),t=s0[x]+s1[x];if(g<rv-1e-9||(Math.abs(g-rv)<=1e-9&&t>rs+1e-9)){rv=g;rs=t;mr=x;}});
+ return {b0:b0,b1:b1,m0:m0,m1:m1,mr:mr,regret:rv};
+}
+function fill4(){
+ var W=WSET[S4.w],cap=Math.min(12,Math.floor(S3.m/S4.p)),k,i,j;
+ for(k=11;k>=0&&sum(S4.t)>cap;k--)S4.t[k]=0;
+ T('s4mo',S3.m+' 분');T('s4po',S4.p+' 분');$('s4m').value=S3.m;
+ var mask=tmask(),n=pop(mask),B=best4(cap,W),R=S4.r;
+ var cl='';
+ for(i=0;i<4;i++){
+  cl+='<div class="sc neu"><b>'+RUB[i][0]+'</b> (항목 '+W[i]+'점)<div class="cards5">';
+  for(j=0;j<3;j++){var idx=i*3+j,on=S4.t[idx];
+   cl+='<button class="fb'+(on?' on':'')+'" type="button" data-k="'+idx+'"'+((!on&&n>=cap)?' disabled':'')+'>'+LET[j]+'. '+esc(RUB[i][1][j])+' (+'+f1(W[i]*SHARE[R][j])+'점)</button>';}
+  cl+='</div></div>';
+ }
+ H('cl4',cl);
+ H('ro4','서술형 '+S3.m+'분 ÷ 문구 하나 '+S4.p+'분 = 시간 안에 쓸 수 있는 문구 <b>'+cap+'개</b> (전체 12개). 지금 고른 문구 <b>'+n+'개</b> — 채점 규칙 「'+RNM[R]+'」에서 <b>'+f1(sc(mask,R,W))+'</b> / '+ES+'점');
+ var rows=[
+  {c:['내가 고른 답안',f1(sc(mask,0,W)),f1(sc(mask,1,W)),maskTxt(mask),f1(Math.max(B.b0-sc(mask,0,W),B.b1-sc(mask,1,W)))],cls:'hi'},
+  {c:['규칙 1 에서 가장 높은 답안',f1(sc(B.m0,0,W)),f1(sc(B.m0,1,W)),maskTxt(B.m0),f1(Math.max(B.b0-sc(B.m0,0,W),B.b1-sc(B.m0,1,W)))],left:{3:1}},
+  {c:['규칙 2 에서 가장 높은 답안',f1(sc(B.m1,0,W)),f1(sc(B.m1,1,W)),maskTxt(B.m1),f1(Math.max(B.b0-sc(B.m1,0,W),B.b1-sc(B.m1,1,W)))],left:{3:1}},
+  {c:['두 규칙에서 덜 잃는 답안',f1(sc(B.mr,0,W)),f1(sc(B.mr,1,W)),maskTxt(B.mr),f1(B.regret)],left:{3:1}}
+ ];
+ rows[0].left={3:1};
+ H('tb4',tbl(['답안','규칙 1 점수 (문구마다 같은 몫)','규칙 2 점수 (앞쪽 문구일수록 큼)','쓰는 문구','두 규칙의 최고 점수와의 차이 중 큰 쪽 (최대 후회)'],rows));
+ var fb='<button class="fb" type="button" data-a="m0">규칙 1 의 최고 답안 불러오기</button><button class="fb" type="button" data-a="m1">규칙 2 의 최고 답안 불러오기</button><button class="fb" type="button" data-a="mr">덜 잃는 답안 불러오기</button><button class="fb" type="button" data-a="clr">모두 지우기</button><button class="fb" type="button" data-a="put">이 답안의 점수(규칙 '+(R+1)+')를 §1 의 서술형 점수로</button>';
+ H('f4b',fb);
+ S4._B=B;
+ var s='';
+ if(cap<=0){
+  s='쓸 수 있는 문구가 0개라 고를 문구가 없습니다. 서술형 시간을 늘리거나 문구 하나를 써내는 시간을 줄이면 선택이 생깁니다.';
+ }else if(cap>=12){
+  s='시간이 문구 열두 개를 모두 쓰기에 넉넉해(쓸 수 있는 문구 '+cap+'개) 어떤 규칙에서도 다 쓴 답안이 최고이고 만점입니다. 서술형 시간을 줄이거나 문구 하나를 써내는 시간을 늘려 쓸 수 있는 문구를 줄이면 선택이 필요해집니다.';
+ }else{
+  s='문구를 '+cap+'개만 쓸 수 있을 때 규칙 1 의 최고는 '+f1(B.b0)+'점, 규칙 2 의 최고는 '+f1(B.b1)+'점입니다. 규칙 1 의 최고 답안을 규칙 2 로 채점하면 '+f1(sc(B.m0,1,W))+'점(최고보다 '+f1(B.b1-sc(B.m0,1,W))+'점 낮음), 규칙 2 의 최고 답안을 규칙 1 로 채점하면 '+f1(sc(B.m1,0,W))+'점(최고보다 '+f1(B.b0-sc(B.m1,0,W))+'점 낮음)입니다.';
+  var nz=[0,1,2].filter(function(k){return best4(cap,WSET[k]).regret>1e-9;});
+  if(B.regret<1e-9){
+   s+=' 두 규칙의 최고 점수를 동시에 받는 답안이 있어 덜 잃는 답안의 최대 후회가 0 입니다. 어느 규칙이 맞아도 그 답안을 쓰면 잃는 것이 없으므로 이 배점('+W.join('·')+')에서는 고민할 것이 없습니다. 쓸 수 있는 문구가 '+cap+'개일 때 세 가지 배점 가운데 최대 후회가 0 이 아닌 배점은 '+(nz.length?nz.map(function(k){return WSET[k].join('·');}).join(', '):'없습니다')+(nz.length?'입니다.':'.');
+  }else{
+   s+=' 두 규칙 어느 쪽이 맞아도 최고 점수와의 차이를 가장 작게 하는 덜 잃는 답안은 '+maskTxt(B.mr)+'이고 최대 '+f1(B.regret)+'점만 잃습니다.';
+   var om=[0,1,2,3].filter(function(i){return ((B.mr>>(i*3))&7)===0;});
+   if(om.length)s+=' 이 답안이 '+om.map(function(i){return RUB[i][0]+' 항목('+W[i]+'점)';}).join(', ')+'을 통째로 비우는 것은 이 편이 가정한 항목별 배점('+W.join('·')+')에서 그 항목의 점수가 작기 때문입니다. 실제 배점을 모르면 같은 계산이 다른 항목을 비우라고 할 수 있으므로, 이 결과는 어느 항목을 빼라는 권고가 아닙니다. 위 선택 칸에서 배점을 바꿔 덜 잃는 답안이 어떻게 달라지는지 확인합니다.';
+  }
+ }
+ s+=' 이 계산은 「두 규칙 중 하나가 실제 규칙」이라는 가정과 이 편의 배점 위에서만 성립하며, 실제 채점 방식은 알려져 있지 않습니다. 가져갈 것은 답안이 아니라 선택을 견주는 기준(최대 후회)입니다.';
+ H('cn4',s);
+}
+
+/* ═══ §5: 다섯 과목 자가진단 ═══ */
+var CHT={7:['0020-bda07-statistics-intro','표본으로 학년 전체를 말하려면'],8:['0021-bda08-linear-regression','선형 회귀'],22:['0035-bda22-classifier-metrics','분류 모델 성능 측정'],32:['0045-bda32-data-and-database','데이터와 데이터베이스'],33:['0046-bda33-bigdata-value-datascience','빅데이터의 가치와 데이터 사이언스'],34:['0047-bda34-data-pipeline','데이터가 흘러 모이는 길'],35:['0048-bda35-distributed-storage-compute','나누어 저장하고 나누어 계산한다'],36:['0049-bda36-analysis-planning','무엇을 분석할지 정하는 법'],37:['0050-bda37-master-plan-governance','분석 마스터 플랜과 거버넌스'],38:['0051-bda38-visual-insight','시각화로 인사이트를 얻는 과정'],39:['0052-bda39-what-how-to-draw','무엇을 어떻게 그릴 것인가'],40:['0053-bda40-clustering','군집 분석'],41:['0054-bda41-association-rules','연관 분석'],42:['0055-bda42-time-series','시계열 분석'],43:['0056-bda43-text-mining','텍스트 마이닝'],anova:['../../adp/labs/0002-anova-lab','실기 통계 1) 일원배치 분산분석']};
+var CHK=[
+ [['DIKW 피라미드',[32]],['OLTP 와 OLAP 의 차이',[32]],['빅데이터의 3V',[33]],['표본조사에서 전수조사로',[33]]],
+ [['ETL 과 CDC 의 차이',[34]],['CAP 정리',[35]],['맵리듀스의 원리',[35]],['해시 파티셔닝',[35]]],
+ [['KDD 와 CRISP-DM',[36]],['하향식과 상향식 접근',[36]],['시급성·난이도 포트폴리오',[37]],['분석 준비도와 성숙도 진단',[37]]],
+ [['표본으로 모집단 말하기와 가설검정',[7]],['일원배치 분산분석',['anova']],['회귀 분석과 잔차 진단',[8]],['정밀도와 재현율',[22]],['군집 분석(K-평균·DBSCAN)',[40]],['연관·시계열·텍스트 분석',[41,42,43]]],
+ [['시각화 세 단계(탐색·분석·활용)',[38]],['원과 막대의 판독 정확도',[39]],['왜곡된 축',[39]],['전주의적 속성',[39]]]
+];
+var OFF=[],NITEM=0;CHK.forEach(function(g){OFF.push(NITEM);NITEM+=g.length;});
+var SC=[['49장 과목 I 데이터 이해','bda49_01','./0062-bda49-subject1-data-understanding.html'],['50장 과목 II 데이터 처리 기술','bda50_01','./0063-bda50-subject2-data-processing.html'],['51장 과목 III 데이터 분석 기획','bda51_01','./0064-bda51-subject3-analysis-planning.html'],['52장 과목 IV 통계 추론','bda52_01','./0065-bda52-subject4-statistical-inference.html'],['53장 과목 V 데이터 시각화','bda53_01','./0066-bda53-subject5-data-visualization.html'],['54장 가설검정 다섯 유형','bda54_01','./0067-bda54-hypothesis-test-types.html'],['55장 생존분석·분위수 회귀·베이즈·선형계획','bda55_01','./0068-bda55-survival-quantile-bayes-lp.html']];
+var S5={t:[1,1,1,0, 1,1,0,0, 1,1,1,1, 1,0,1,1,0,0, 1,0,0,0]};
+function chLink(n){var c=CHT[n];return '<a href="./'+c[0]+'.html">'+(typeof n==='number'?n+'장 「'+c[1]+'」':'「'+c[1]+'」')+'</a>';}
+function nChk(i){var k=0,j;for(j=0;j<CHK[i].length;j++)k+=S5.t[OFF[i]+j];return k;}
+function rate5(){return CHK.map(function(g,i){return nChk(i)/g.length;});}
+function fill5(){
+ var i,j,rt=rate5(),cl='';
+ for(i=0;i<5;i++){
+  cl+='<div class="sc neu"><b>'+SUBJ[i]+'</b><div class="cards5">';
+  for(j=0;j<CHK[i].length;j++){var k=OFF[i]+j;cl+='<button class="fb'+(S5.t[k]?' on':'')+'" type="button" data-k="'+k+'">'+esc(CHK[i][j][0])+'</button>';}
+  cl+='</div></div>';
+ }
+ H('cl5',cl);
+ var c=rt.map(function(x,i){return x*NQ[i];}),r=evalState(c,S1.e,S1.o);
+ var low=Math.min.apply(null,r.pc),rows=[];
+ for(i=0;i<5;i++){
+  var k=nChk(i);
+  rows.push({c:[SH[i],k+'/'+CHK[i].length,f1(rt[i]*100)+'%',f1(c[i])+'/'+NQ[i],bar(r.pc[i],r.fail[i])+f1(r.pc[i]),r.fail[i]?'과락':'통과'],cls:r.pc[i]===low?'hi':'',cc:{5:r.fail[i]?'bad':'ok'}});
+ }
+ H('tb5',tbl(['과목','체크','달성률','기대 문항','환산 점수','판정'],rows));
+ H('ro5','서술형 점수는 §1 에서 정한 '+S1.e+'점('+(S1.o<0?'어느 과목에도 넣지 않음':SUBJ[S1.o]+'에 포함')+')을 씁니다. 예상 총점 <b>'+f1(r.tot)+'</b> / '+TOTMAX+' — 과락 과목 '+(r.any?nm(r.failIdx):'없음')+' → <b style="color:var(--'+(r.ok?'good':'bad')+')">'+(r.ok?'합격':'불합격')+'</b> 판정');
+ var order=[0,1,2,3,4].sort(function(a,b){return r.pc[a]-r.pc[b]||a-b;}),rv='<b>다시 볼 곳 — 약한 과목 순</b><ol>',any=false;
+ order.forEach(function(si){
+  var miss=[];for(j=0;j<CHK[si].length;j++)if(!S5.t[OFF[si]+j])miss.push(j);
+  if(!miss.length)return;any=true;
+  rv+='<li><b>'+SUBJ[si]+'</b> (환산 '+f1(r.pc[si])+'점) — '+miss.map(function(j){var it=CHK[si][j];return esc(it[0])+' → '+it[1].map(chLink).join(' · ');}).join('; ')+'</li>';
+ });
+ rv+='</ol>';
+ H('rv5',any?rv:'<b>항목을 모두 체크했습니다.</b> 이 점검만으로는 약한 과목이 드러나지 않으니 더 세밀한 항목으로 다시 점검하고, 시험장에서 쓰는 §3 의 풀이 순서와 §4 의 서술형을 다시 연습합니다.');
+ T('n5go','');
+ /* 결론: 아직 체크하지 않은 항목이 있는 과목 가운데 환산 점수가 가장 낮은 과목(동점이면 모두)을 채웠을 때 */
+ var cand=order.filter(function(i){return nChk(i)<CHK[i].length;}),s='';
+ if(!cand.length){
+  s='모든 항목을 체크했으니 점검으로는 약한 과목이 드러나지 않습니다. 예상 총점은 '+f1(r.tot)+'이고 과락 과목은 '+(r.any?nm(r.failIdx):'없음')+'이어서 판정은 <b>'+(r.ok?'합격':'불합격')+'</b>입니다. 이 점검은 항목 몇 개로 한 과목을 대표하므로 점수 예측이 아니라 다섯 과목 가운데 어디부터 다시 볼지 정하는 나침반입니다.';
+ }else{
+  var lowv=r.pc[cand[0]],ws=cand.filter(function(i){return r.pc[i]-lowv<1e-9;}),t2=S5.t.slice();
+  ws.forEach(function(w){for(j=0;j<CHK[w].length;j++)t2[OFF[w]+j]=1;});
+  var c2=CHK.map(function(g,i){var k=0,q;for(q=0;q<g.length;q++)k+=t2[OFF[i]+q];return k/g.length*NQ[i];}),r2=evalState(c2,S1.e,S1.o);
+  s=(ws.indexOf(order[0])<0?'체크하지 않은 항목이 남은 과목 가운데 ':'')+'가장 약한 과목은 <b>'+ws.map(function(i){return SUBJ[i];}).join(', ')+'</b>(환산 '+f1(lowv)+'점'+(ws.length>1?', 동점':'')+')입니다. '+(ws.length>1?'이 과목들의':'이 과목의')+' 항목을 모두 체크하면 총점 '+f1(r2.tot)+', 과락 과목 '+(r2.any?nm(r2.failIdx):'없음')+' — ';
+  if(r.ok&&r2.ok)s+='지금도 합격이고 체크한 뒤에도 합격이라 판정은 그대로입니다.';
+  else if(r2.ok)s+='판정은 <b>합격</b>이 됩니다.';
+  else s+='판정은 <b>불합격</b>입니다'+(r2.tok?' — 총점은 선을 넘지만 다른 과목이 과락으로 남습니다.':(r2.any?' — 총점이 '+f1(PASS-r2.tot)+'점 모자라고 과락도 남습니다.':' — 과락은 없지만 총점이 '+f1(PASS-r2.tot)+'점 모자랍니다.'));
+  s+=' 이 점검은 항목 몇 개로 한 과목을 대표하므로 점수 예측이 아니라 다섯 과목 가운데 어디부터 다시 볼지 정하는 나침반입니다.';
+ }
+ H('cn5',s);
+}
+
+/* ═══ 문장 ═══ */
+function fillText(){
+ H('p1a','합격 조건 두 가지는 서로 다른 점수를 봅니다. 조건 1 은 서술형까지 합친 <b>총점</b>이고, 조건 2 는 과목마다 그 과목 안의 점수를 <b>그 과목 만점이 100점이 되도록 바꾼 점수</b>(이것을 <b>환산 점수</b>라 부릅니다)입니다. 그래서 총점만 올려 두면 준비가 끝난 것 같은 답안이 과목 하나 때문에 떨어질 수 있습니다. 아래에서 과목별로 맞힌 문항 수를 정해 총점과 환산 점수가 따로 움직이는 것을 봅니다. 서술형 '+ES+'점이 어느 과목에 속하는지는 시험 안내에 적혀 있지 않아 <b>시험 공고로 확인할 값</b>이므로 선택 칸으로 두었고, 처음 상태는 어느 과목에도 넣지 않고 총점에만 더한 경우입니다. 이 경우 과목 점수는 객관식 문항 수만으로 정해지고 서술형이 속한 과목은 만점이 문항 수 + '+ES+'점으로 커집니다. 이 환산 점수가 '+CUT+'점 미만인 과목을 <b>과락</b>이라 하고, 환산 '+CUT+'점이 되는 과목 점수를 <b>통과선</b>이라 부릅니다.');
+ H('qa1a','안내는 과목별로 100점 만점 기준 '+CUT+'점 <b>미만</b>을 과락으로 정합니다. 그러므로 정확히 '+CUT+'점은 과락이 아니라 통과입니다. 문항 수가 10인 과목에서는 '+needPts(0,-1)+'문항을 맞히면 환산 '+CUT+'점이라 통과이고 '+(needPts(0,-1)-1)+'문항이면 환산 '+((needPts(0,-1)-1)/NQ[0]*100)+'점이라 과락입니다. 위 슬라이더로 경계를 직접 확인할 수 있습니다.');
+ H('qa1b','안내에는 서술형이 어느 과목에 속하는지가 적혀 있지 않습니다. 그래서 이 편은 어느 과목에도 넣지 않는 경우(총점에만 더함)와 다섯 과목 각각에 넣는 경우를 모두 견줍니다. 선택 칸에서 과목을 고르면 그 과목의 만점이 문항 수 + '+ES+'으로 늘고 통과선도 함께 바뀝니다. 응시 전에 시험 공고로 확인합니다.');
+ H('ret1','§1 이 보인 것은 총점과 과락이 서로 다른 점수를 본다는 것입니다. §2 에서는 지금 만든 답안을 출발점으로 삼아 남은 학습 시간을 어느 과목에 먼저 쓸지 정합니다.');
+ H('p2a','§1 의 답안(총점과 과락 과목)에서 시험까지 쓸 수 있는 시간이 정해져 있다고 합시다. 시간을 어느 과목에 쓰든 점수는 오르지만 <b>한 시간에 오르는 정도</b>는 과목마다 다릅니다. 그래서 두 가지 배분을 견줍니다. <b>A 총점 효율 순</b>은 한 시간에 맞힌 문항이 가장 많이 늘어나는 과목부터 채웁니다. <b>B 과락 먼저</b>는 과락 과목을 통과선까지 먼저 올린 뒤 남은 시간을 A 와 같은 순서로 씁니다. 학습에 드는 시간은 알 수 없는 값이라 <b>가정 모형</b>으로 둡니다 — 과목마다 「지금 상태에서 만점까지 걸리는 시간」을 입력하면 시간에 비례해 맞힌 문항이 늘어나다가 만점에서 멈춥니다. 입력한 시간에서 나오는 맞힌 문항 수는 소수가 되는데, 이것은 실제로 채점되는 개수가 아니라 모형이 내는 <b>기대 맞힌 문항</b>입니다. 한 시간에 오르는 점수는 (문항 수 − 지금 맞힌 문항) ÷ 필요 시간이며 <b>시간당 오르는 점수</b>라 부릅니다.');
+ H('qa2a','이 값은 시험 안내에 없는 것이고 학습자마다 다릅니다. 이 편은 입력 칸의 시간을 가정으로 두고, 과목마다 지금 상태에서 만점까지 걸리는 시간을 직접 써 넣게 합니다. 실제로는 한 시간에 오르는 정도가 일정하지 않고 만점에 가까울수록 느려지는 것이 보통이라, 이 모형의 숫자는 순서를 견주는 연습용이며 시간표를 짜는 계산으로 쓰지 않습니다.');
+ H('ret2','§2 가 보인 것은 총점을 빨리 올리는 일과 합격 조건을 채우는 일이 서로 다른 목표라는 것입니다. 시간을 배분했으면 시험장에서 시간을 어떻게 쓸지가 남는데, §3 에서는 객관식 순서를 견주고 그 시간 가운데 서술형에 떼어 둔 몫은 §4 에서 씁니다.');
+ H('p3a','시험은 180분 안에 객관식 '+NOBJ+'문항과 서술형 한 문항을 모두 끝내야 하므로, 서술형에 쓸 시간을 먼저 떼면 객관식에 쓸 수 있는 시간이 정해집니다. 객관식을 <b>번호 순서대로</b> 풀면 모르는 문항에서도 시간을 쓰다 지나가고, <b>아는 것부터</b> 풀면 모르는 문항은 읽어 보고 넘어가는 시간만 씁니다. 이때 모르는 문항을 읽고 넘기는 시간을 <b>훑는 시간</b>이라 부르고, 슬라이더로 정합니다. 아는 문항과 풀이 시간은 이 편이 정한 가정 문항 은행입니다(난수가 아니라 고정된 값). 모형은 모르는 문항을 찍지 않고 비워 두며, 시간이 끝나면 남은 문항은 못 푼 것으로 셉니다.');
+ H('qa3a','안내에는 틀린 문항을 감점하는지 적혀 있지 않습니다. 이 모형은 감점이 없다고 두고 모르는 문항을 비워 둡니다. 찍어서 맞힐 확률이나 감점은 시험 공고로 확인할 값이며, 감점이 있다면 찍는 일의 기대 점수가 달라지므로 이 편의 표를 그대로 쓰지 않습니다.');
+ H('ret3','§3 이 보인 것은 이 모형에서 풀이 순서가 점수를 가르는 때가 시간이 모자랄 때이고 그 크기가 훑는 시간에 달려 있다는 것입니다. 객관식에 쓰지 않고 떼어 둔 시간은 서술형 몫이라, §4 에서 그 시간으로 무엇을 쓸지 정합니다.');
+ H('p4a','서술형은 한 문항 '+ES+'점이고 채점 기준은 알려져 있지 않습니다. 그래서 어느 문구를 먼저 쓸지 정할 때 <b>어느 채점 방식이 실제인지 모른 채로</b> 고를 수밖에 없고, 이 절은 점수를 맞히는 대신 그런 선택을 견주는 기준을 만드는 연습입니다. 연습 문제 하나를 네 항목(정의·절차·장단점·적용 예)으로 나누고 항목마다 쓸 수 있는 <b>문구</b> 세 개를 두었습니다. 문구 하나는 항목 점수의 일부를 받는 한두 문장이며, 이처럼 항목 점수를 문구들이 나눠 받는 방식을 <b>부분 점수</b>라 부릅니다. 항목 구성과 항목별 배점은 이 편의 가정입니다. 채점 규칙도 두 가지로 가정합니다 — <b>규칙 1</b> 은 한 항목의 점수를 문구 세 개가 똑같이 나눠 갖고, <b>규칙 2</b> 는 앞쪽 문구가 항목 점수의 '+f0(SHARE[1][0]*100)+'%, '+f0(SHARE[1][1]*100)+'%, '+f0(SHARE[1][2]*100)+'% 를 가집니다. 실제 규칙은 이 둘 중 하나라고 가정합니다. 시간 때문에 모든 문구를 쓸 수 없으면 <b>쓸 수 있는 문구 수</b>는 (서술형 시간 ÷ 문구 하나를 구상해 써내는 시간)의 내림이며, 문구 하나를 써내는 시간도 이 편의 가정입니다. 같은 답안이라도 규칙에 따라 점수가 다르므로, 한 답안에 대해 <b>후회</b>를 이렇게 정의합니다 — 규칙 하나를 정해 그 규칙에서 가장 높은 답안의 점수에서 이 답안의 점수를 뺀 값이 그 규칙에서의 후회이고, 두 규칙의 후회 중 큰 쪽이 이 답안의 <b>최대 후회</b>입니다(표의 마지막 열). 최대 후회가 가장 작은 답안을 <b>덜 잃는 답안</b>이라 부릅니다. 이 선택 방식은 의사결정 이론에서 최소최대 후회(minimax regret)라고 하며, 어느 규칙이 맞아도 최고 점수와의 차이가 가장 작은 쪽을 고른다는 뜻입니다.');
+ H('qa4a','안내에는 서술형이 1문항 '+ES+'점이라는 것만 있고 항목별 배점이나 부분 점수 방식은 적혀 있지 않습니다. 그래서 이 편의 항목 구성과 두 규칙은 연습을 위한 가정이며, 실제 채점이 이 중 하나라는 뜻이 아닙니다. 답안은 문제가 묻는 내용에 맞게 쓰고, 시간이 모자랄 때 어떤 문장을 먼저 쓸지 판단하는 연습으로만 씁니다.');
+ H('ret4','§4 가 보인 것은 채점 방식을 모를 때 최고 점수를 찾는 대신 최대 후회가 가장 작은 덜 잃는 답안을 고르는 판단 기준이고, 어떤 답안이 나오는지는 가정한 배점에 따라 달라집니다. §5 에서는 이 시험 준비의 마지막으로 어느 과목이 약한지 찾습니다.');
+ H('p5a','지금까지는 점수가 주어진 답안에서 출발했습니다. 실제 공부는 <b>어느 과목이 약한지 아는 것</b>에서 시작합니다. 다섯 과목마다 대표 개념(과목 IV 는 시험의 절반이라 통계 두 개와 머신러닝 네 개로 여섯 개, 나머지 과목은 네 개)을 두고 자기 말로 설명할 수 있는 것만 체크하면, <b>달성률</b>(체크한 항목 수 ÷ 그 과목의 항목 수)이 나옵니다. 달성률을 그 과목 객관식 정답률로 보고 문항 수를 곱한 값이 기대 맞힌 문항이며, 서술형 점수와 소속은 §1 의 값을 그대로 씁니다. '+NITEM+'개 항목은 이 편이 고른 대표 개념일 뿐 시험이 정한 목록이 아닙니다. 처음 체크는 예시이니 자기 상태로 바꿔 보세요. 점검을 마치면 아래 단추로 기대 문항(소수는 반올림)을 §1 의 맞힌 문항 수로 옮길 수 있고, 그러면 §2 의 학습 배분이 그 답안에서 다시 계산됩니다.');
+ H('qa5a','아닙니다. 과목마다 네 개(과목 IV 는 여섯 개)는 그 과목 전체의 일부만 대표하므로 '+NITEM+'개를 모두 체크해도 실제 시험에서 모든 과목이 만점이라는 뜻은 아니고, 체크 하나가 그 과목 정답률을 항목 수분의 1 만큼(네 항목 과목은 '+f0(100/CHK[0].length)+'% 포인트) 올리는 것으로 환산되는 것도 거친 가정입니다. 이 점검은 점수를 예측하는 도구가 아니라 다섯 과목을 서로 견주어 약한 쪽부터 다시 볼 곳을 정하는 도구입니다.');
+ H('ret5','처음 물음으로 돌아갑니다. 총점이 아니라 과목마다 통과선을 넘겨야 합니다(§1). 그래서 가장 약한 과목을 먼저 확인하고(§5), 시간은 과락 과목부터 챙기되(§2), 시험장에서는 시간이 모자랄 때를 대비해 순서를 정하고(§3), 서술형은 규칙을 모르는 채로 최대 후회가 가장 작은 답안을 고릅니다(§4). 과목별 총정리는 아래에서 이어집니다(문서형이 아직 없는 장은 장면형 트랙으로 연결됩니다) — '+SC.map(function(x){return '<a href="'+(x[2]||('../../bda.html#scene='+x[1]))+'">'+x[0]+'</a>';}).join(' · ')+'.');
+ H('mem6',
+  '<li><b>합격은 두 조건이 모두 참일 때입니다.</b> 총점 '+PASS+'점 이상, 그리고 어느 과목도 그 과목 만점이 100점이 되도록 환산한 점수가 '+CUT+'점 미만이 아님(시험 안내 기준, 응시 전 최신 공고로 확인).</li>'+
+  '<li><b>객관식은 문항당 1점, 과목별 문항 수는 '+NQ.join('·')+'이고 서술형은 '+ES+'점입니다.</b> 서술형이 속하는 과목은 공고로 확인할 값이라 이 편은 모든 경우를 견줍니다.</li>'+
+  '<li><b>과락은 총점으로 덮이지 않습니다.</b> 통과선은 그 과목 만점의 '+CUT+'%입니다(문항 수 10인 과목은 '+needPts(0,-1)+'문항).</li>'+
+  '<li><b>총점을 빨리 올리는 배분과 합격 조건을 채우는 배분은 목표가 다릅니다.</b> 과락 과목이 있으면 그 통과선까지 필요한 시간을 먼저 계산합니다(이 편의 가정 모형에서 같은 결과가 나오는 때도 있음).</li>'+
+  '<li><b>이 편의 모형에서 객관식 풀이 순서가 점수를 가르는 때는 시간이 모자랄 때입니다.</b> 아는 것부터 풀기의 이점은 모르는 문항을 훑고 넘기는 시간이 길어지면 사라지고, 이 숫자는 시험장 전략의 근거가 아니라 모형 안의 계산입니다.</li>'+
+  '<li><b>서술형 채점 규칙을 모를 때는 최대 후회(어느 규칙이 맞아도 최고 점수와의 차이 중 큰 쪽)가 가장 작은 답안을 덜 잃는 답안으로 고릅니다.</b> 이 편의 두 규칙과 항목별 배점은 연습용 가정이고 고르는 답안이 배점 가정에 따라 달라지므로 답안 자체를 외우지 않습니다.</li>'+
+  '<li><b>자가진단은 점수 예측이 아니라 약한 과목을 찾는 나침반입니다.</b></li>');
+}
+
+/* ═══ 연결 ═══ */
+/* 가로로 밀어야 보이는 표에는 안내 한 줄을 붙인다 */
+function chkSc(){var w=document.querySelectorAll('.tbwrap'),k;for(k=0;k<w.length;k++){w[k].removeAttribute('data-sc');if(w[k].scrollWidth>w[k].clientWidth+1)w[k].setAttribute('data-sc','1');}}
+['fill1','fill2','fill3','fill4','fill5'].forEach(function(n){var f=window[n];window[n]=function(){f.apply(null,arguments);chkSc();};});
+window.addEventListener('resize',chkSc);
+function fillAll(){fill1();fill2();fill3();fill4();fill5();}
+function initUI(){
+ var i,sel='<option value="-1">어느 과목에도 넣지 않음 (총점에만 더함)</option>';
+ SUBJ.forEach(function(s,k){sel+='<option value="'+k+'">'+s+'</option>';});
+ H('s1o',sel);
+ H('s4w',WSET.map(function(w,k){return '<option value="'+k+'">'+WNM[k]+' ('+w.join('·')+')</option>';}).join(''));
+ H('s4r',RNM.map(function(r,k){return '<option value="'+k+'">'+r+'</option>';}).join(''));
+ for(i=0;i<5;i++){$('s1c'+i).max=NQ[i];}
+ $('s1e').max=ES;
+ $('s4w').value=String(S4.w);$('s4r').value=String(S4.r);
+ buildIn2();fillFacts();fillText();sync1();
+ for(i=0;i<5;i++)(function(i){$('s1c'+i).addEventListener('input',function(){S1.c[i]=+$('s1c'+i).value;fill1();fill2();fill5();});})(i);
+ $('s1e').addEventListener('input',function(){S1.e=+$('s1e').value;fill1();fill2();fill5();});
+ $('s1o').addEventListener('change',function(){S1.o=+$('s1o').value;fill1();fill2();fill5();});
+ $('b1r').addEventListener('click',function(){S1.c=D1.c.slice();S1.e=D1.e;S1.o=D1.o;sync1();fill1();fill2();fill5();});
+ $('s2t').addEventListener('input',function(){S2.T=+$('s2t').value;fill2();});
+ for(i=0;i<5;i++)(function(i){$('h2_'+i).addEventListener('input',function(){var v=parseFloat($('h2_'+i).value);if(v>=1&&v<=200){S2.H[i]=v;fill2();}});
+  $('h2_'+i).addEventListener('change',function(){var v=parseFloat($('h2_'+i).value);if(!(v>=1))v=1;if(v>200)v=200;S2.H[i]=v;$('h2_'+i).value=v;fill2();});})(i);
+ $('b2r').addEventListener('click',function(){S2.H=H0.slice();for(var k=0;k<5;k++)$('h2_'+k).value=S2.H[k];fill2();});
+ $('s3m').addEventListener('input',function(){S3.m=+$('s3m').value;fill3();fill4();});
+ $('s3s').addEventListener('input',function(){S3.s=+$('s3s').value;fill3();});
+ $('s4m').addEventListener('input',function(){S3.m=+$('s4m').value;$('s3m').value=S3.m;fill3();fill4();});
+ $('s4p').addEventListener('input',function(){S4.p=+$('s4p').value;fill4();});
+ $('s4w').addEventListener('change',function(){S4.w=+$('s4w').value;fill4();});
+ $('s4r').addEventListener('change',function(){S4.r=+$('s4r').value;fill4();});
+ onBtn('cl4',function(b){var k=+b.dataset.k;S4.t[k]=S4.t[k]?0:1;fill4();});
+ onBtn('f4b',function(b){var a=b.dataset.a;
+  if(a==='clr')setMask(0);else if(a==='put'){S1.e=Math.max(0,Math.min(ES,Math.round(sc(tmask(),S4.r,WSET[S4.w]))));sync1();fill1();fill2();fill5();}
+  else setMask(S4._B[a]);
+  fill4();});
+ onBtn('cl5',function(b){var k=+b.dataset.k;S5.t[k]=S5.t[k]?0:1;fill5();});
+ $('b5go').addEventListener('click',function(){
+  var cc=rate5().map(function(x,i){return x*NQ[i];}),ci=cc.map(function(x){return Math.round(x);}),frac=cc.some(function(x,i){return x!==ci[i];});
+  S1.c=ci;sync1();fill1();fill2();fill5();
+  T('n5go','§1 의 맞힌 문항 수가 '+SH.map(function(h,i){return h+' '+ci[i];}).join(' · ')+'이 되었습니다. §2 의 학습 배분은 이 답안에서 다시 계산됩니다.'+(frac?' 기대 문항의 소수는 반올림해서 §1 의 총점이 이 절의 예상 총점과 조금 다를 수 있습니다.':''));});
+ $('s3m').value=S3.m;$('s3s').value=S3.s;$('s2t').value=S2.T;$('s4p').value=S4.p;
+ fillAll();}
+try{initUI();}catch(e){var mm=document.createElement('pre');mm.textContent='초기화 오류: '+e.message;document.body.appendChild(mm);throw e;}
+</script>
+<script src="../../adp/tutor.js"></script>
+</body>
+</html>

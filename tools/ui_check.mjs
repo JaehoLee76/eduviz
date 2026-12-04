@@ -10,7 +10,7 @@
  *          스크린샷은 /tmp/uicheck/ 에 저장(눈으로도 확인 가능).
  */
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readdirSync, rmSync, readFileSync } from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -19,9 +19,13 @@ const SIZES = [
   { name: 'PC',     width: 1440, height: 900, dpr: 2, mobile: false },
   { name: '모바일', width: 390,  height: 844, dpr: 3, mobile: true  },
 ];
+/* 옛 주소 안내 페이지(새 주소로 넘기는 자리)는 검사 대상이 아니다. */
+const isStub = p => readFileSync(new URL('../' + p, import.meta.url).pathname, 'utf8').includes('http-equiv="refresh"');
 const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : [
   'adp/index.html', 'adp/topics.html',
-  ...readdirSync(new URL('../adp/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'adp/labs/' + f),
+  ...readdirSync(new URL('../adp/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().filter(f => !isStub('adp/labs/' + f)).map(f => 'adp/labs/' + f),
+  'bda/index.html',
+  ...readdirSync(new URL('../bda/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'bda/labs/' + f),
   'agentlab/index.html',
   ...readdirSync(new URL('../agentlab/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'agentlab/labs/' + f),
 ];

@@ -1,0 +1,818 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 32장 · 데이터와 데이터베이스 (데이터의 갈래·DIKW·데이터베이스·SQL·트랜잭션)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../adp/apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+
+td code,th code{overflow-wrap:anywhere}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#tb7 td:first-child{white-space:nowrap}
+.two>*{min-width:0}
+.fb[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dtab tr.tst td{color:var(--warn);font-weight:700}
+.rep b{color:var(--accent)}
+.mapt td{font-size:.8rem}
+.mapt td.l2{white-space:normal;min-width:11rem}
+.gt td.ok{color:var(--good);font-weight:700}
+
+.eq math[display="block"]{margin:1.1rem 0}
+
+.gt.click td.cell{cursor:pointer}
+.gt td.bst{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.cand{box-shadow:inset 0 0 0 2px var(--accent2)}
+.gt td.bst.cand{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.pick,.gt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+td.l2{text-align:left}
+.rowlab+.cmdrow{margin-top:.2rem}
+.ivrow{font-size:.84rem;margin:.2rem 0}
+.sub2{font-size:.84rem;color:var(--soft)}
+
+.treebox{max-height:240px;overflow:auto;font-size:.76rem}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.mapt td.l2{min-width:0;font-size:.78rem}
+.mapt th{font-size:.78rem}
+.evbox{margin-top:.4rem}
+.dsel .fb{min-height:44px}
+
+#tb1 td:nth-child(3),#tb1 td:nth-child(4){white-space:nowrap}
+#tb1 td:last-child{min-width:7.5rem}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 이론 파트 · 데이터와 데이터베이스</span></nav>
+
+<p class="eyebrow">빅데이터 분석 32장 · 문서형 실험실</p>
+<h1>데이터는 무엇이고, 어떻게 올려 쓰고, 어디에 담는가 — 성격·구조·DIKW·데이터베이스·SQL (데이터와 데이터베이스)<small>이 장부터는 모델을 만드는 장이 아니라 분석 바탕이 되는 이론을 다룹니다. 필기 시험의 데이터 이해 쪽에 해당하고, 말로만 외우면 금방 흐려지는 구분이 많아서 작은 표를 직접 조작해 구분이 갈리는 곳을 보면서 익힙니다. 먼저 데이터를 두 기준으로 나누고(§1), 지식이 어떤 모양으로 오가는지 보고(§2), 데이터가 정보·지식·지혜로 올라가는 길을 따라갑니다(§3). 그다음 그 데이터를 담는 그릇인 데이터베이스(§4)를 SQL로 쓰는 두 가지 방식(§5)과 한 묶음으로 처리하는 약속(§6), 그리고 사회 전체가 이 그릇을 바탕 시설로 쓰는 모습(§7)을 봅니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 값 13개를 두 기준으로 나눈 개수, 지식의 네 가지 변환 이름, 가격표를 정보·지식·지혜로 올린 결과, 부서별 파일의 겹친 줄 수와 옛 값이 남는 파일, 주문 원장의 UPDATE 와 상품별·월별 합계, 이체 중 장애가 났을 때의 잔액, 기록 간격별 거리와 속도를 쓰는 순서입니다.">
+  <b>[문제]</b> 한 쇼핑몰 회사의 자료로 한 가지를 묻습니다. <b>데이터를 어떻게 나누고, 어떻게 가치 있는 쪽으로 올리고, 어디에 담아 어떻게 쓰는가.</b> 아래 자료는 모두 설명을 위해 만든 가상의 예이고 숫자 전부가 문제의 전부입니다. 표본에서 모집단을 추정하는 문제가 아니라 주어진 값을 세고 계산하는 문제라서 표본·모집단의 구분은 필요하지 않습니다.
+  <ol>
+    <li><b>값 13개</b> — 회사가 모은 값 13개입니다. 각 값은 이름, <b>저장된 값</b>, 「수치로 다루는 뜻이 있는가」(크기를 비교하거나 더하고 평균 내는 일에 뜻이 있는가), <b>구조</b>(표의 정해진 칸에 담기는 정형인지, 칸의 이름이 값과 함께 들어 있는 반정형인지, 정해진 칸이 없는 비정형인지)를 갖습니다.</li>
+    <li><b>지식 6가지</b> — 조직이 가진 지식 여섯 가지입니다. 문서·DB에 적혀 있으면 형식지, 몸과 경험에 있으면 암묵지입니다. 처음에는 형식지인 지식에 문서가 한 건, 암묵지인 지식에 그것을 몸으로 아는 사람이 한 명 있다고 봅니다.</li>
+    <li><b>세 마트의 가격표</b> — A·B·C 세 마트가 파는 연필·지우개·노트·필통·샤프심의 가격(원)입니다.</li>
+    <li><b>세 부서의 직원 파일</b> — 영업부·인사부·회계부가 각자 만든 직원 명단입니다. 같은 사람이 여러 파일에 있습니다. 직원 번호와 이름, 연락처를 갖습니다.</li>
+    <li><b>주문 원장 24건</b> — 1~3월 석 달 동안 네 가지 상품의 주문입니다. 주문 번호(id)는 1부터 차례로 붙고, 월 m 은 1→2→3, 그 안에서 상품 p 는 노트북→마우스→키보드→모니터 순서이며, 월 m 과 상품 번호 p(0부터)마다 ((m + p) 를 3으로 나눈 나머지) + 1 건씩 입니다. 한 건의 금액은 상품마다 같아서 노트북 1,200,000원, 마우스 15,000원, 키보드 45,000원, 모니터 280,000원입니다.</li>
+    <li><b>계좌 이체</b> — 계좌 A 에 500,000원, 계좌 B 에 300,000원이 있고 A 에서 B 로 100,000원을 보냅니다.</li>
+    <li><b>차량의 위치 기록</b> — 물류 차량이 5분마다 보낸 위치입니다. 출발점에서 동쪽으로 몇 km, 북쪽으로 몇 km 떨어졌는지를 적었습니다.</li>
+  </ol>
+  <b>이 자료로 무엇을 묻는가</b> — 일곱 가지를 풉니다.
+  <ol>
+    <li>값 13개를 「저장된 값이 숫자인가」와 「수치로 다루는 뜻이 있는가」 두 기준으로 정량·정성으로 나눠 개수를 쓰고, 두 기준이 갈리는 값을 짚으세요. 정형·반정형·비정형까지 겹쳐 여섯 칸으로 세어 보세요(§1).</li>
+    <li>지식 6가지를 암묵지·형식지로 나누고, 지식이 사람과 사람 사이·사람과 문서 사이·문서와 문서 사이를 건너가는 네 가지 변환의 이름과 출발·도착 모양을 쓰세요. 변환할 때 몸으로 아는 사람 수와 문서 건수가 어떻게 달라지는지도 쓰세요(§2).</li>
+    <li>가격표에서 정보(품목별 최저가, 마트별 최저가 횟수와 한 곳에서 다 살 때의 합계), 지식(어디서 살지 정한 행동과 절약액), 지혜(보지 않은 대상까지 내다본 추론)를 차례로 만드세요(§3).</li>
+    <li>세 파일의 줄 수 합과 서로 다른 사람 수를 쓰고, 한 사람의 연락처를 한 파일에서만 고칠 때 옛 값이 남는 파일을 찾으세요. 통합한 데이터베이스는 어떻게 다른지 쓰세요(§4).</li>
+    <li>주문 5번을 반품해 절반을 돌려줄 때의 UPDATE 문과 영향받은 줄 수를 쓰고, 그 뒤 상품별·월별 합계를 SELECT 문으로 구해 서로 맞춰 보세요. 조건을 빼먹으면 어떻게 되는지도 쓰세요(§5).</li>
+    <li>이체 도중 입금 직전에 장애가 나면 잔액이 어떻게 되어야 하는지 쓰고, 장애가 없을 때와 견주세요(§6).</li>
+    <li>위치 기록을 5분·10분·20분마다 쓸 때의 총 이동 거리와 평균 속도를 구하세요(§7).</li>
+  </ol>
+  <div class="fbrow"><button class="fb" id="togD" type="button">자료 한 번에 보기 (펼치기)</button></div>
+  <div class="dtab" id="dtabAll" style="display:none">
+    <div class="rowlab">값 13개</div>
+    <div class="tbwrap"><table class="gt" id="dtA"></table></div>
+    <div class="rowlab">지식 6가지 (처음 모양)</div>
+    <div class="tbwrap"><table class="gt" id="dtB"></table></div>
+    <div class="rowlab">세 마트의 가격표 (원)</div>
+    <div class="tbwrap"><table class="gt" id="dtC"></table></div>
+    <div class="rowlab">세 부서의 직원 파일</div>
+    <div class="tbwrap"><table class="gt" id="dtD"></table></div>
+    <div class="rowlab">주문 원장 — 월과 상품마다 몇 건인지 (id 는 이 순서대로 1부터)</div>
+    <div class="tbwrap"><table class="gt" id="dtE"></table></div>
+    <div class="rowlab">차량의 위치 기록</div>
+    <div class="tbwrap"><table class="gt" id="dtF"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>자료가 코드 안에 들어 있어서 따로 내려받을 파일이 없습니다. §8 의 코드를 <code>data32.py</code> 라는 이름으로 저장합니다.</li>
+    <li>같은 폴더에서 터미널에 <code>python data32.py</code> 를 입력하면 1초 안에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>파이썬에 들어 있는 기본 도구(<code>math</code>, <code>sqlite3</code>)만 쓰므로 따로 설치할 것이 없습니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 — 일곱 묶음(절마다 한 묶음)</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>정량 데이터·정성 데이터·정형·반정형(칸의 이름이 값과 함께 들어 있는 형태)·비정형 — §1</li>
+    <li>암묵지·형식지·SECI 의 네 변환(공통화·표출화·연결화·내면화) — §2</li>
+    <li>데이터·정보·지식·지혜(DIKW) — §3</li>
+    <li>데이터베이스·통합·저장·공용·변화되는 데이터·DBMS·갱신 문제 — §4</li>
+    <li>SQL·표·행·UPDATE·SELECT·GROUP BY·SQL 의 네 갈래(DDL·DML·DCL·TCL)·OLTP·OLAP·잠금·데이터 웨어하우스(DW)와 그 네 특징(주제 중심·통합·시계열·비휘발성)·기업 정보 시스템(CRM·SCM·ERP·BI) — §5</li>
+    <li>트랜잭션·원자성·commit·rollback·ACID(원자성·일관성·격리성·지속성)·무결성 제약 — §6</li>
+    <li>사회기반구조·실시간 추적 — §7</li>
+  </ol>
+  <div class="note"><b>문자 약속</b>: <b>id</b> 는 줄을 구별하는 번호, <b>m</b> 은 월, <b>p</b> 는 상품 번호(0부터), <b>r</b> 은 환불 비율(%), <b>t</b> 는 위치를 잰 시각(분), <b>x</b>·<b>y</b> 는 출발점에서 동쪽·북쪽으로 떨어진 km 입니다. 이 장에는 검정이 나오지 않으므로 p값도 나오지 않고, 문자 p 는 상품 번호 한 가지 뜻으로만 씁니다. 수는 따로 밝히지 않으면 위 문제의 자료에서 센 값입니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>알아보기 → 끌어올리기 → 담기 → 쓰기</b> 네 걸음입니다. 알아보기는 데이터가 무엇이고 어떤 갈래가 있는지 가르는 일, 끌어올리기는 데이터를 정보·지식·지혜로 가치 있게 올리는 일, 담기는 그 데이터를 중복 없이 한 곳에 모아 두는 일, 쓰기는 담아 둔 데이터를 SQL로 읽고 고치는 일입니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th></tr>
+    <tr><td>§1 값을 나누는 두 기준</td><td class="l">값 13개를 성격(정량·정성)과 구조(정형·반정형·비정형)로 나누기</td><td><b>알아보기</b></td></tr>
+    <tr><td>§2 지식의 두 모양</td><td class="l">암묵지·형식지와 지식이 건너가는 네 가지 변환 이름 붙이기</td><td><b>알아보기</b></td></tr>
+    <tr><td>§3 데이터에서 지혜로</td><td class="l">가격표를 정보·지식·지혜로 올리기</td><td><b>끌어올리기</b></td></tr>
+    <tr><td>§4 데이터베이스</td><td class="l">부서별 파일의 중복과 갱신 문제, 통합한 한 곳</td><td><b>담기</b></td></tr>
+    <tr><td>§5 SQL 로 쓰는 두 방식</td><td class="l">주문 한 건 고치기(OLTP)와 전체 훑어 집계하기(OLAP), 둘을 따로 두는 이유와 DW</td><td><b>쓰기</b></td></tr>
+    <tr><td>§6 한 묶음으로 처리하기</td><td class="l">이체 도중 장애가 났을 때 되돌리는 약속(트랜잭션)</td><td><b>쓰기</b></td></tr>
+    <tr><td>§7 사회의 바탕 시설</td><td class="l">위치 기록이 쌓인 데이터베이스에서 거리·속도 계산</td><td><b>담기·쓰기</b>(걸침)</td></tr>
+    <tr><td>§8 답안과 요점</td><td class="l">Python 코드와 출력, 외울 것</td><td>전 걸음</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§7 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 「데이터」라는 한 낱말로는 무엇을 어떻게 저장하고 분석할지 정할 수 없다</h2>
+<p class="where">뼈대 걸음 <b>알아보기</b> — 값 하나를 두 가지 기준으로 갈라 이름을 붙입니다.</p>
+<p style="font-size:.94rem">고객 나이 34 와 후기 「아주 만족스럽다」는 둘 다 데이터이지만 다루는 법이 다릅니다. 나이는 평균을 낼 수 있고 후기는 낼 수 없습니다. 그런데 「다르다」는 말만으로는 어디에 저장하고 무슨 분석을 할지 정할 수 없으니, 갈라 놓은 이름이 필요합니다. 갈라 보면 기준이 둘입니다. 하나는 값의 <b>성격</b>입니다. 수치·도형·기호로 나타내고 크기를 비교하거나 연산할 수 있는 값이 <b>정량 데이터</b>, 언어·문자로 기술해 수치로 계산하기 어려운 값이 <b>정성 데이터</b>입니다. 다른 하나는 <b>구조</b>입니다. 행과 열처럼 정해진 칸에 담기는 값이 <b>정형 데이터</b>, 정해진 칸이 없는 글·이미지·음성이 <b>비정형 데이터</b>, 그 사이에 데이터 안에 칸의 이름이 같이 들어 있는 값(HTML·JSON·로그 파일)이 <b>반정형 데이터</b>입니다.</p>
+<p style="font-size:.94rem">시험 자료에서는 정성 데이터를 비정형과, 정량 데이터를 정형과 한 묶음으로 설명하는 일이 많습니다. 하지만 같은 말이 아닙니다. 설문에서 「네이비」를 고른 응답은 정성 데이터이지만 표의 한 칸에 들어가므로 정형입니다. 아래에서 두 기준을 따로 세어 이것이 맞는지 직접 확인합니다.</p>
+<p style="font-size:.94rem">먼저 정량인지 정성인지를 가르는 방법부터 두 가지로 나뉩니다. <b>1)</b> 저장된 값이 숫자 모양인가(파이썬에서 <code>isinstance(값, (int, float))</code> 이 참인가) <b>2)</b> 수치로 다루는 뜻이 있는가. 대부분의 값에서는 두 기준이 같은 답을 냅니다. 같은 답을 내지 않는 값이 있는지가 이 절의 물음입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 기준을 바꿀 때 정량·정성 개수가 어떻게 달라지는지 2) 표에서 색이 칠해진 줄이 어떤 값인지 3) 아래 여섯 칸 표에서 정성이면서 반정형인 값이 어느 것인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">값 13개 — 정량·정성을 가르는 기준 고르기</div>
+  <div class="fbrow" id="f1"></div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <div class="tbwrap"><table class="gt" id="tb1b"></table></div>
+  <div class="readout" id="ro1"></div>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<p style="font-size:.94rem">구조를 세 갈래로 나눈 까닭도 한 번 짚습니다. 정형은 표로 곧바로 저장·검색할 수 있어 비용이 가장 낮고, 비정형은 그대로는 표에 넣을 수 없어 글을 단어로 나누거나 이미지에서 특징을 뽑는 일 같은 처리를 거쳐야 하므로 비용과 기술이 더 듭니다. 반정형은 그 중간입니다. 아래 한 줄을 보면 칸의 이름이 값과 함께 들어 있다는 말이 무슨 뜻인지 알 수 있습니다. 이 한 줄이 위 표의 13번째 값(웹 접속 기록 한 줄)입니다. 줄 전체는 평균을 낼 수 없으니 성격은 정성이고, 값마다 이름표(user·page)가 붙어 있으니 구조는 반정형입니다.</p>
+<div class="codebox"><span class="ln w">{"user": 7, "page": "cart", "time": "10:42"}   ← 반정형(JSON): 값마다 이름(user·page·time)이 붙어 있지만 모든 줄이 같은 칸을 가질 필요는 없음</span></div>
+<div class="qna" data-label="우편번호처럼 숫자인데 정성이라는 건 왜 그런가요?" data-q="우편번호는 숫자로 적는데 왜 정성 데이터로 보나요?">
+  <p>우편번호 04524 를 평균 내면 어떤 의미가 있을까요? 아무 의미가 없습니다. 두 우편번호를 더하거나 크기를 비교해도 「더 먼 곳」이나 「더 큰 동네」가 되지 않습니다. 번호는 지역을 가리키는 이름표일 뿐이고, 이런 값은 숫자로 저장되어 있어도 범주를 나타내므로 정성 데이터로 봅니다. 표에서 이 값이 4524 로 보이는 것은 앞의 0이 떨어졌기 때문인데, 이것도 숫자로 읽혔다는 증거이자 그 값이 사실은 이름표라는 증거입니다. 상품 분류 코드(1 식품·2 의류·3 가전)도 같고, 3 이 1 보다 크다는 말에는 뜻이 없습니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret1"></p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 몸에 밴 요령은 어떻게 다른 사람에게 건네는가</h2>
+<p class="where">뼈대 걸음 <b>알아보기</b> — 지식이 어떤 모양으로 있고, 사람과 문서 사이를 어떻게 건너가는지 이름을 붙입니다.</p>
+<p style="font-size:.94rem">§1 은 값을 나눴고, 이제 값이 모여 만든 <b>지식</b>을 봅니다. 자전거를 타는 감각을 글로 써서 건네 줄 수 있을까요? 써도 읽는 사람이 곧바로 탈 수는 없습니다. 몸에 밴 채로 있고 말로 옮기기 어려운 지식을 <b>암묵지</b>, 문서·매뉴얼·DB 처럼 밖으로 꺼내 적어 두어서 전달하고 공유하기 쉬운 지식을 <b>형식지</b>라 부릅니다. 한 조직의 지식은 이 둘 사이를 오가며 늘어납니다. 출발이 어느 모양이고 도착이 어느 모양인지 짝지으면 길은 네 가지뿐이고, 각각 이름이 있습니다. 네 이름을 합쳐 SECI 모형이라 부르는데, 영어 이름(Socialization·Externalization·Combination·Internalization)의 첫 글자입니다.</p>
+<div class="tbwrap"><table class="gt" id="tb2s"></table></div>
+<p style="font-size:.94rem">데이터가 지식의 기초가 되는 까닭이 두 번째 줄(표출화)에 있습니다. 개인의 경험을 문서·DB 에 객관적인 데이터로 저장하는 일이 바로 암묵지를 형식지로 꺼내는 일이기 때문입니다.</p>
+<p style="font-size:.94rem">네 변환은 지식이 어디서 어디로 건너가는지의 이야기입니다. 공통화는 사람에서 사람으로, 표출화는 사람에서 문서로, 연결화는 문서에서 문서로, 내면화는 문서에서 사람으로 건너갑니다. 아래 화면은 이 흐름을 지식 하나마다 <b>몸으로 아는 사람이 몇 명인지</b>와 <b>문서가 몇 건인지</b> 두 수로 따라갑니다. 처음에는 암묵지인 지식에 사람 1명·문서 0건, 형식지인 지식에 사람 0명·문서 1건을 둡니다. 변환을 하면 <b>도착 쪽이 하나 늘고 출발 쪽은 그대로입니다</b> — 숙련공의 요령을 문서로 적어도 숙련공의 머릿속 요령은 남기 때문입니다. 사람이 잊거나 문서가 없어지는 일은 세지 않는 단순화입니다. 그러니 표출화는 암묵지를 형식지로 <b>꺼내는</b> 변환이지 암묵지를 없애는 일이 아닙니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 변환을 하나 할 때 몸으로 아는 사람과 문서 가운데 어느 쪽이 하나 늘고 출발 쪽은 어떻게 되는지 2) 같은 지식에 표출화 뒤 내면화를 이어서 하면 두 수가 어떻게 되는지 3) 회색으로 꺼진 변환이 어떤 경우인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">지식 6가지 — 하나를 고르고 어떤 변환을 할지 정하기</div>
+  <div class="rowlab">1) 지식을 하나 고릅니다</div>
+  <div class="fbrow" id="f2a"></div>
+  <div class="rowlab">2) 변환을 고릅니다 (회색은 출발 모양이 지금 없어서 쓸 수 없는 변환)</div>
+  <div class="fbrow" id="f2b"></div>
+  <div class="tbwrap"><table class="gt" id="tb2c"></table></div>
+  <div class="readout" id="ro2"></div>
+  <div class="note" id="lg2"></div>
+</div>
+<div class="concl"><p id="cn2"></p></div>
+<p style="font-size:.94rem" id="ret2"></p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 가격표만 쥐고 있으면 어느 마트에서 사야 할지 알 수 없다</h2>
+<p class="where">뼈대 걸음 <b>끌어올리기</b> — 같은 숫자를 비교하고, 행동을 정하고, 아직 보지 않은 대상까지 내다봅니다.</p>
+<p style="font-size:.94rem">세 마트의 가격표 15칸은 그 자체로는 아무것도 말해 주지 않습니다. 지금 가진 것은 비교하지 않은 순수한 수치, 곧 <b>데이터</b>입니다. 여기에 의미를 붙여 가는 네 걸음에 이름이 있습니다. 데이터를 가공해 관계 속에서 의미를 끌어내면 <b>정보</b>, 정보를 구조화하고 내 상황과 결합해 무엇을 할지까지 정하면 <b>지식</b>, 쌓인 지식에 아이디어를 더해 아직 보지 않은 대상까지 내다보면 <b>지혜</b>입니다. 이 네 단계를 합쳐 DIKW(Data·Information·Knowledge·Wisdom) 피라미드라 부릅니다. 시험 답안으로 쓸 때는 층마다 한 줄 기준이 있어야 하니 먼저 표준 예시로 정리합니다.</p>
+<div class="tbwrap"><table class="gt">
+  <tr><th class="l">층</th><th class="l">한 줄 기준</th><th class="l">시험 답안용 표준 예시</th></tr>
+  <tr><td class="l2"><b>데이터</b></td><td class="l2">가공하기 전의 사실(수치·기호)</td><td class="l2">A마트 연필 100원, B마트 연필 200원</td></tr>
+  <tr><td class="l2"><b>정보</b></td><td class="l2">데이터를 가공·처리해 관계 속에서 의미를 도출한 것</td><td class="l2">A마트 연필이 더 싸다</td></tr>
+  <tr><td class="l2"><b>지식</b></td><td class="l2">정보를 구조화하고 자신의 상황·경험과 결합해 무엇을 할지까지 정한 것(행동 결정)</td><td class="l2">상대적으로 저렴한 A마트에서 연필을 사야겠다</td></tr>
+  <tr><td class="l2"><b>지혜</b></td><td class="l2">축적된 지식에 아이디어를 결합해 아직 관찰하지 않은 대상까지 내다보는 창의적 판단(추론·일반화)</td><td class="l2">A마트의 다른 상품들도 B마트보다 쌀 것이라고 판단한다</td></tr>
+</table></div>
+<p style="font-size:.94rem">위 표의 두 마트 가격은 설명을 위한 예이고 이 편의 가격표와는 별개입니다. 이제 이 편의 가격표를 같은 기준으로 올려 봅니다. 정보는 품목마다 어느 마트가 가장 싼지, 마트별로 최저가를 몇 번 차지했는지, 한 곳에서 다 사면 합계가 얼마인지입니다. 지식은 그 정보를 놓고 정한 행동 — 「한 곳만 간다면 합계가 가장 싼 마트」, 「여러 곳을 돌면 품목마다 가장 싼 곳에서 산다」 — 이고, 아래에서 구하는 절약액은 그 행동의 이득을 따져 본 계산입니다. 지혜는 한 걸음 더 나아가 「최저가를 가장 자주 차지한 마트는 아직 비교하지 않은 다른 문구류도 쌀 것이다」처럼 보지 않은 대상으로 넓히는 판단입니다. 지식과 지혜를 가르는 것은 <b>지금 가진 정보로 무엇을 할지 정했는가(지식), 아직 확인하지 않은 대상까지 내다봤는가(지혜)</b>입니다. 지혜는 확인하지 않은 추론이라 틀릴 수 있습니다.</p>
+<p style="font-size:.94rem">층 사이에는 <b>아래층 없이는 위층이 없다</b>는 순서가 있습니다. 최저가(정보)는 가격표(데이터) 없이 나오지 않고, 행동 결정(지식)은 정보를 모아야 나옵니다. 지식의 절약액 계산에는 가정이 하나 들어갑니다 — 다섯 품목을 모두 사야 하고, 마트를 옮겨 다니는 시간과 교통비는 들지 않는다는 것입니다. 이 가정이 깨지면 절약액은 달라집니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 슬라이더가 가운데 눈금(변화 없음)일 때 「가장 자주 최저가를 차지한 마트」와 「합계가 가장 싼 마트」가 같은 마트인지 2) 한 마트의 가격을 올리거나 내릴 때 데이터·정보·지식 각 층에서 달라진 값이 몇 개씩인지, 지혜가 기대는 마트가 바뀌는지 3) 절약액(지식)이 0 이 되는 지점이 있는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">세 마트의 가격표 — 한 마트의 가격을 일제히 올리거나 내려 보기</div>
+  <div class="rowlab">가격을 바꿀 마트</div>
+  <div class="fbrow" id="f3"></div>
+  <div class="ctrl"><label for="s3">그 마트 가격의 변화(%)</label><input type="range" id="s3" min="-20" max="20" step="5" value="0"><output id="o3">0</output></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="two">
+    <div class="card2" id="d3a"></div>
+    <div class="card2" id="d3b"></div>
+    <div class="card2" id="d3c"></div>
+    <div class="card2" id="d3d"></div>
+  </div>
+  <div class="readout" id="ro3"></div>
+  <div class="readout" id="ro3b"></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<div class="qna" data-label="정보 층에서 두 답이 다를 수 있다는 게 무슨 뜻인가요?" data-q="가장 자주 최저가인 마트와 합계가 가장 싼 마트가 왜 다를 수 있나요?">
+  <p id="qa3"></p>
+</div>
+<p style="font-size:.94rem" id="ret3"></p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 부서마다 파일을 따로 두면 같은 사람이 여러 곳에 적히고 고칠 때 어긋난다</h2>
+<p class="where">뼈대 걸음 <b>담기</b> — 중복을 줄여 한 곳에 모아 두는 일입니다.</p>
+<p style="font-size:.94rem">§3 의 가격표는 열다섯 칸이라 눈으로 다룹니다. 하지만 회사의 데이터는 수만 줄이고, 부서마다 따로 파일을 두기 쉽습니다. 영업부·인사부·회계부가 각자 직원 명단을 가지면 같은 직원이 세 파일에 나란히 적힙니다. 파일 셋의 줄을 그냥 더하면 몇 줄일까요, 그리고 실제 사람은 몇 명일까요? 한 사람의 연락처가 바뀔 때 세 파일을 모두 고치지 않으면 무슨 일이 생길까요? 이 둘을 아래에서 직접 해 봅니다.</p>
+<p style="font-size:.94rem">이 문제를 풀려고 만든 것이 <b>데이터베이스</b>(DB)입니다. 여러 사람이 공동으로 이용하려고 모아 중복을 줄여 저장해 둔, 서로 이어진 데이터의 모임입니다. 네 가지 특징으로 정의합니다. <b>통합된 데이터</b> — 같은 내용이 중복되지 않게 합친 것(필요한 중복은 관리하며 둘 수 있으므로 「중복을 최소화」가 정확한 말입니다). <b>저장된 데이터</b> — 컴퓨터가 접근할 수 있는 저장 매체에 들어 있는 것. <b>공용 데이터</b> — 여러 사용자가 서로 다른 목적으로 함께 쓰는 것. <b>변화되는 데이터</b> — 삽입·삭제·갱신으로 계속 바뀌지만 항상 최신의 정확한 상태를 유지하는 것. 이 DB 를 만들고 관리하게 돕는 소프트웨어를 <b>DBMS</b>(Database Management System)라 하고, DB 자체와는 구별됩니다. 아래 조작은 이 중 통합과 변화가 얽히는 모습입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 파일 방식에서 줄 수 합과 서로 다른 사람 수가 각각 몇 인지 2) 한 파일에서만 연락처를 고쳤을 때 옛 값이 남는 파일이 몇 개인지 3) 통합 방식으로 바꾸면 같은 수정이 몇 번으로 끝나는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">직원 7명의 연락처 — 한 사람을 골라 고쳐 보기</div>
+  <div class="rowlab">저장 방식</div>
+  <div class="fbrow" id="f4m"></div>
+  <div class="rowlab">연락처를 바꿀 사람</div>
+  <div class="fbrow" id="f4p"></div>
+  <div class="rowlab" id="rl4f">고칠 파일 (그 사람이 들어 있는 파일만 고를 수 있습니다)</div>
+  <div class="fbrow" id="f4f"></div>
+  <div class="cmdrow"><button class="fb" id="ap4" type="button"></button><button class="fb" id="all4" type="button"></button><button class="fb" id="rs4" type="button">처음 상태로</button></div>
+  <div class="rowlab">선택한 사람의 연락처가 각 부서 화면에 보이는 값</div>
+  <div class="chips" id="ch4"></div>
+  <div class="two" id="tb4"></div>
+  <div class="readout" id="ro4"></div>
+</div>
+<div class="concl"><p id="cn4"></p></div>
+<div class="qna" data-label="이름만 통합 DB 라고 붙이면 통합이 되나요?" data-q="세 부서 파일을 그대로 두고 통합 DB 라고 이름만 붙이면 어떻게 되나요?">
+  <p>통합은 이름이 아니라 저장 구조의 문제입니다. 세 파일이 그대로 따로 있으면 한 사람의 사본이 여전히 세 곳에 있어서, 하나를 고쳐도 나머지는 자동으로 바뀌지 않습니다. 위 조작의 「파일 방식」과 같은 결과가 나옵니다. 통합은 같은 사람의 기록을 물리적으로 한 곳에만 두고, 여러 부서가 그 한 줄을 함께 읽고 고치게 만드는 것입니다. 부서별로 달라지는 항목(부서·직급)은 직원 번호(id)로 이어 붙여 둡니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret4"></p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 한 곳에 담아 두었다면 어떻게 꺼내고 고치는가, 그리고 쓰는 방식이 두 가지로 갈린다</h2>
+<p class="where">뼈대 걸음 <b>쓰기</b> — SQL 로 한 줄을 고치는 일과 전체를 훑어 모으는 일입니다.</p>
+<p style="font-size:.94rem">DB 에 담긴 데이터는 <b>SQL</b>(Structured Query Language, 구조화된 질의 언어)이라는 말로 읽고 고칩니다. DB 는 데이터를 <b>표</b>(table) 여러 개로 담고, 표의 한 줄이 <b>행</b>(row)입니다. 이 절의 표 <code>orders</code> 는 주문 한 건이 한 행이고 열은 id·prod(상품 번호)·month·amt(금액)입니다. 문장 두 가지를 먼저 익힙니다. <code>UPDATE 표 SET 열 = 값 WHERE 조건</code> 은 <b>조건에 맞는 행의 값을 고칩니다</b>. <code>SELECT … FROM 표 GROUP BY 열</code> 은 <b>같은 값끼리 묶어서 합계 같은 계산을 합니다</b>(<code>SUM(amt)</code> 는 묶음마다 amt 를 더한 값).</p>
+<p style="font-size:.94rem">SQL 문장은 하는 일에 따라 네 갈래로 나뉩니다. 방금 본 UPDATE·SELECT 는 읽고 고치는 <b>DML</b> 이고, 코드(§8)의 CREATE TABLE 은 표를 만드는 <b>DDL</b> 입니다. <b>TCL</b> 은 §6 에서 씁니다. 이 편의 코드에는 <b>DCL</b> 이 나오지 않으니 이름과 하는 일만 기억하면 됩니다.</p>
+<div class="tbwrap"><table class="gt">
+  <tr><th class="l">갈래</th><th class="l">하는 일</th><th class="l">문장 예</th></tr>
+  <tr><td class="l2"><b>DDL</b> (정의어)</td><td class="l2">데이터를 담을 그릇(표)을 만들고 바꾸고 지움</td><td class="l2">CREATE · ALTER · DROP</td></tr>
+  <tr><td class="l2"><b>DML</b> (조작어)</td><td class="l2">데이터를 읽고 넣고 고치고 지움</td><td class="l2">SELECT · INSERT · UPDATE · DELETE</td></tr>
+  <tr><td class="l2"><b>DCL</b> (제어어)</td><td class="l2">누가 무엇을 해도 되는지 권한을 줌·거둠</td><td class="l2">GRANT · REVOKE</td></tr>
+  <tr><td class="l2"><b>TCL</b> (트랜잭션 제어어)</td><td class="l2">여러 고침을 한 묶음으로 확정하거나 취소함(§6)</td><td class="l2">COMMIT · ROLLBACK</td></tr>
+</table></div>
+<p style="font-size:.94rem">같은 주문 원장을 놓고 두 가지로 씁니다. 반품이 들어와 주문 한 건의 금액을 고치는 일은 <b>지금 이 순간의 거래 하나</b>를 곧바로 반영해야 하는 일입니다. 이렇게 짧고 잦은 거래를 빠르고 정확하게 처리하는 방식이 <b>OLTP</b>(Online Transaction Processing, 온라인 거래 처리)입니다. 반면 쌓인 주문 전체를 훑어 상품별·월별 매출 경향을 보는 일은 한 줄을 바꾸지 않고 많은 줄을 읽어 요약합니다. 이것이 <b>OLAP</b>(Online Analytical Processing, 온라인 분석 처리)입니다. 아래에서 같은 원장에 이 두 방식을 모두 걸어 봅니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 환불 비율과 주문 번호를 바꿀 때 UPDATE 문과 영향받은 줄 수가 어떻게 바뀌는지 2) 같은 변화가 상품별·월별 합계에서 어느 묶음을 얼마나 바꾸는지 3) 「WHERE 를 빼고」 눌렀을 때 영향받은 줄 수가 몇 으로 변하는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">주문 원장 24건 — 원래 원장에 문장 하나를 실행한 결과</div>
+  <div class="ctrl"><label for="s5a">고칠 주문 번호 id</label><input type="range" id="s5a" min="1" max="24" step="1" value="5"><output id="o5a">5</output></div>
+  <div class="ctrl"><label for="s5b">돌려주는 비율 r (%)</label><input type="range" id="s5b" min="0" max="100" step="10" value="50"><output id="o5b">50</output></div>
+  <div class="fbrow"><button class="fb" id="w5" type="button" aria-pressed="false">WHERE 를 빼고 실행</button></div>
+  <div class="codebox" id="sql5"></div>
+  <div class="readout" id="ro5"></div>
+  <div class="two">
+    <div><div class="rowlab">OLAP — 상품별 합계 (SELECT … GROUP BY prod)</div><div id="bp5"></div></div>
+    <div><div class="rowlab">OLAP — 월별 합계 (SELECT … GROUP BY month)</div><div id="bm5"></div></div>
+  </div>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <div class="note" id="tn5"></div>
+</div>
+<div class="concl"><p id="cn5"></p></div>
+<p style="font-size:.94rem">여기서 의문이 하나 듭니다. 같은 DB 에서 두 방식을 함께 돌리면 안 되나요? 안 되는 것은 아니지만 서로 방해하기 쉽습니다. 이유가 둘입니다. 1) OLAP 집계는 아주 많은 줄을 오래 읽습니다. 그동안 디스크·메모리·계산 자원을 많이 써서 짧은 거래가 느려지고, 읽고 있는 줄을 고치려는 거래는 <b>잠금</b>(lock — 한 사람이 쓰는 동안 다른 사람이 같은 줄을 건드리지 못하게 걸어 두는 것)에 걸려 기다릴 수 있습니다(DBMS 와 설정에 따라 정도가 다릅니다). 2) 저장 방식을 맞추는 방향이 반대입니다. 거래 DB 는 한 줄을 통째로 빨리 찾고 고치도록 줄 단위로 모아 두는 쪽이 좋고, 분석 DB 는 몇 개 열만 전체 줄에 걸쳐 읽으므로 열 단위로 모아 두거나 미리 합쳐 두는 쪽이 좋습니다. 이 화면의 원장은 24건뿐이라 방해가 눈에 띄지 않습니다. 두 이유는 줄이 수백만으로 늘 때의 구조에 관한 설명이고, 이 화면에서 잰 값이 아닙니다.</p>
+<p style="font-size:.94rem">그래서 실무에서는 거래를 처리하는 DB 와 별도로, 분석용으로 따로 모아 둔 <b>데이터 웨어하우스</b>(DW)를 둡니다. DW 는 네 특징으로 정의합니다.</p>
+<div class="tbwrap"><table class="gt">
+  <tr><th class="l">특징</th><th class="l">뜻</th></tr>
+  <tr><td class="l2"><b>주제 중심</b></td><td class="l2">업무(주문 처리)가 아니라 분석할 주제(고객·상품·판매)별로 정리함</td></tr>
+  <tr><td class="l2"><b>통합</b></td><td class="l2">여러 시스템의 데이터를 같은 형식·기준으로 합침(§4 의 통합과 같은 뜻이고, 표기와 단위까지 맞춘다는 점이 더해집니다)</td></tr>
+  <tr><td class="l2"><b>시계열</b></td><td class="l2">시간 흐름에 따른 변화를 시점과 함께 쌓아 둠</td></tr>
+  <tr><td class="l2"><b>비휘발성</b></td><td class="l2">한번 넣은 데이터는 지우거나 고치지 않고 읽기 중심으로 씀</td></tr>
+</table></div>
+<p style="font-size:.94rem">이런 데이터를 쓰는 기업의 시스템도 이름이 있습니다. ERP·CRM·SCM 은 기업 내부의 일상 업무를 처리하며 거래 데이터를 만들고, BI 는 DW 에 모은 데이터를 읽어 분석합니다. 거래 DB 의 데이터가 DW 로 흘러 들어오는 길은 34장 「데이터가 흘러 모이는 길」에서 다룹니다.</p>
+<div class="tbwrap"><table class="gt">
+  <tr><th class="l">시스템</th><th class="l">하는 일</th></tr>
+  <tr><td class="l2"><b>CRM</b> (고객 관계 관리)</td><td class="l2">고객 정보와 접촉 기록을 관리해 고객별 응대·판매 전략을 세움</td></tr>
+  <tr><td class="l2"><b>SCM</b> (공급망 관리)</td><td class="l2">원재료 조달에서 판매까지 물건과 정보의 흐름을 관리함</td></tr>
+  <tr><td class="l2"><b>ERP</b> (전사적 자원 관리)</td><td class="l2">인사·회계·생산 같은 부서 업무를 한 시스템으로 통합해 관리함</td></tr>
+  <tr><td class="l2"><b>BI</b> (경영 분석)</td><td class="l2">데이터를 분석해 의사결정을 지원함(DW 에 모은 데이터를 읽어 보고서·대시보드로 보여 줌)</td></tr>
+</table></div>
+<div class="qna" data-label="결제 확인 화면과 베스트셀러 순위는 각각 어느 쪽인가요?" data-q="쇼핑몰의 결제 확인 화면과 이번 달 베스트셀러 순위는 OLTP 와 OLAP 중 어디에 가깝나요?">
+  <p>결제 확인은 방금 일어난 내 거래 한 건이 정확히 처리됐는지 곧바로 확인하는 것이라 OLTP 에 가깝습니다. 베스트셀러 순위는 한 달 동안 쌓인 주문 전체를 상품별로 합쳐 순서를 매기는 일이라 OLAP 에 가깝습니다. 실제 서비스에서는 결제 확인은 거래 DB 에서, 순위는 분석용 DW 나 일괄 집계에서 계산하는 경우가 많습니다. 다만 순위를 거래 DB 에서 바로 계산하는 작은 서비스도 있어서 이 구분은 일의 성격으로 나눈 것이지 반드시 시스템이 둘로 갈린다는 뜻은 아닙니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret5"></p>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>막힘 — 고치는 일이 두 단계인데 한 단계에서 멈추면 돈이 사라진다</h2>
+<p class="where">뼈대 걸음 <b>쓰기</b> — 여러 번의 고침을 한 묶음으로 묶는 약속입니다.</p>
+<p style="font-size:.94rem">§5 의 UPDATE 는 한 줄만 고쳤습니다. 그런데 계좌 이체는 A 의 잔액을 줄이는 일과 B 의 잔액을 늘리는 일, 두 번의 고침이 있어야 한 번의 이체가 됩니다. 첫 번째만 끝나고 연결이 끊기면 A 에서 돈이 빠졌는데 B 에는 들어오지 않아, 두 계좌의 합이 줄어듭니다. 그래서 이 두 단계를 <b>하나의 일</b>로 묶어 「모두 반영하거나, 전부 취소하거나」만 허용하는 약속을 둡니다. 이 묶음이 <b>트랜잭션</b>(transaction)입니다. 전부 반영하거나 전부 취소하는 이 성질이 <b>원자성</b>(atomicity)이고, 반영을 확정하는 명령이 <b>commit</b>, 취소하고 처음 상태로 되돌리는 명령이 <b>rollback</b>입니다. 어느 UPDATE 들을 한 묶음에 담을지는 코드를 쓰는 사람이 정합니다.</p>
+<p style="font-size:.94rem">트랜잭션이 지켜야 할 성질은 원자성 말고도 셋이 더 있어 합쳐 <b>ACID</b> 라 부릅니다(네 낱말의 첫 글자).</p>
+<div class="tbwrap"><table class="gt">
+  <tr><th class="l">성질</th><th class="l">뜻</th><th class="l">이 이체에서</th></tr>
+  <tr><td class="l2"><b>원자성</b> (Atomicity)</td><td class="l2">묶음 안의 고침은 전부 반영되거나 전부 취소됨</td><td class="l2">출금만 남고 입금이 없는 일은 없음</td></tr>
+  <tr><td class="l2"><b>일관성</b> (Consistency)</td><td class="l2">묶음의 앞뒤에 데이터가 정해 둔 규칙을 어기지 않음. 규칙에는 DB 에 선언해 DBMS 가 검사하는 <b>무결성 제약</b>(예: 계좌 번호는 중복될 수 없다)과, 프로그램이 지키는 업무 규칙(예: 이체 전후 두 계좌의 합계는 같다)이 있음</td><td class="l2">두 계좌의 합계가 이체 전후에 같음</td></tr>
+  <tr><td class="l2"><b>격리성</b> (Isolation)</td><td class="l2">진행 중인 묶음의 중간 상태를 다른 사용자가 보지 못함</td><td class="l2">출금만 된 중간 잔액이 commit 전에는 다른 사람에게 안 보임</td></tr>
+  <tr><td class="l2"><b>지속성</b> (Durability)</td><td class="l2">commit 한 결과는 장애가 나도 남음</td><td class="l2">commit 뒤에 서버가 꺼져도 이체 결과가 남음</td></tr>
+</table></div>
+<p style="font-size:.94rem">누가 무엇을 지켜 주는지도 갈립니다. 묶음이 끝나기 전에 장애가 나면 되돌리고 commit 한 것은 남기는 일(원자성·지속성)은 DBMS 가 묶음 단위로 보장합니다. 하지만 어느 고침들을 한 묶음에 담을지는 쓰는 사람의 몫입니다. 출금만 한 묶음을 commit 하면 DBMS 는 그 묶음을 정상으로 보고 확정합니다. 「입금이 빠졌다」는 사실을 알 길이 없기 때문입니다. 「두 계좌의 합계는 같다」 같은 업무 규칙은 DBMS 가 대신 알아주지 않으므로, 두 UPDATE 를 한 묶음으로 짜는 것으로 지킵니다. 아래 조작은 원자성과 일관성(두 계좌 합계 800,000원이 유지되는지)을 만져 보며 이 구분을 보여 줍니다. 장애·rollback 은 DBMS 가 되돌려 주고, 입금을 빠뜨린 채 commit 하면 그대로 확정됩니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 출금만 하고 멈췄을 때 「묶음 안에서 보이는 잔액」과 「commit 된 잔액」이 어떻게 다른지 2) 장애가 났을 때 두 잔액이 어디로 돌아가는지 3) 합계가 800,000원에서 벗어나는 순간이 어디인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">A 에서 B 로 100,000원 이체 — 단계를 하나씩 누르기</div>
+  <div class="cmdrow">
+    <button class="fb" id="b6a" type="button">1) 출금 UPDATE (A 에서 빼기)</button>
+    <button class="fb" id="b6b" type="button">2) 입금 UPDATE (B 에 더하기)</button>
+    <button class="fb" id="b6c" type="button">3) commit</button>
+  </div>
+  <div class="cmdrow">
+    <button class="fb" id="b6d" type="button">장애 발생(연결이 끊김)</button>
+    <button class="fb" id="b6e" type="button">rollback</button>
+    <button class="fb" id="b6f" type="button">처음 상태로</button>
+  </div>
+  <div class="tbwrap"><table class="gt" id="tb6"></table></div>
+  <div class="readout" id="ro6"></div>
+</div>
+<div class="concl"><p id="cn6"></p></div>
+<p style="font-size:.94rem" id="ret6"></p>
+
+<!-- ═══════════ §7 ═══════════ -->
+<h2><span class="step">7</span>막힘 — 기록이 쌓여 있어야 얼마나 멀리, 얼마나 빨리 갔는지 알 수 있다</h2>
+<p class="where">뼈대 걸음 <b>담기·쓰기</b>(걸침) — 담아 둔 기록으로 거리와 속도를 계산합니다.</p>
+<p style="font-size:.94rem">1990년대부터 정부 부처를 중심으로 물류·지리·교통·의료·교육처럼 사회 전체가 함께 쓰는 데이터베이스가 차례로 만들어졌습니다. 시작 연도는 자료마다 조금씩 달라서 외우지 않고, 이런 DB 가 사회의 <b>기반 시설</b>(사회기반구조)처럼 모두가 딛고 서는 바탕이 되었다는 것만 기억하면 됩니다. 물류 정보망 위에 택배사의 배송 조회가, 지리 정보 위에 내비게이션이 얹히는 식입니다. 물류 정보망의 대표 서비스인 <b>실시간 차량 추적</b>은 차량의 위치를 시각마다 DB 에 계속 기록하고, 여러 기관이 같은 순간에 최신 기록을 조회하는 것으로 가능해집니다. 이것이 §4 의 통합·공용·변화되는 데이터가 사회 규모로 커진 모습입니다. 기관마다 따로 파일을 두었다면 같은 화물이 기관마다 다른 위치로 적혀 §4 의 갱신 문제가 그대로 일어났을 것입니다.</p>
+<p style="font-size:.94rem">이 DB 에서 거리와 속도는 어떻게 나올까요? 기록된 위치 사이를 직선으로 이은 구간마다 길이를 재서 더합니다. 두 점의 동쪽 차이를 Δx, 북쪽 차이를 Δy 라 하면 구간 길이는 직각삼각형의 빗변입니다.</p>
+<div class="eq">
+  <span class="eqlab">한 구간의 길이</span>
+  <math display="block"><mi>d</mi><mo>=</mo><msqrt><msup><mrow><mo stretchy="false">(</mo><mi>Δx</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>Δy</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></msqrt></math>
+  <span class="note">총 거리 = 구간 길이의 합, 평균 속도 = 총 거리 ÷ (걸린 시간 ÷ 60) — 시간은 분이므로 60 으로 나눠 시간 단위로 바꿉니다.</span>
+</div>
+<p style="font-size:.94rem">이 계산은 DB 가 없어도 파이썬 목록만 있으면 똑같이 나옵니다. DB 가 맡는 일은 계산이 아니라 둘입니다. 하나는 <b>수많은 차량의 기록을 한 곳에 쌓아 두고 여러 사용자가 동시에 조회하게 하는 것</b>이고, 다른 하나는 어떤 기록을 읽을지 고르는 것입니다(아래 SELECT 의 WHERE). 그리고 기록을 얼마나 촘촘히 쌓아 두는지가 그 위의 모든 계산(거리, 도착 예정 시각)의 정확도를 정합니다. 점을 많이 쌓을수록 저장량이 늘고, 적게 쌓을수록 정확도가 떨어집니다. 같은 차량의 기록을 5분·10분·20분 간격으로 골라 읽어 이 균형을 아래에서 봅니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 기록 간격을 늘릴 때 쓰는 점의 수(저장량)와 총 거리가 어떻게 달라지는지 2) 간격이 클수록 거리가 길어지는지 짧아지는지 3) 평균 속도가 거리와 같은 방향으로 움직이는 이유가 무엇인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">차량의 위치 기록 — 몇 분마다 쓴 기록으로 계산할지 고르기</div>
+  <div class="ctrl"><label for="s7">기록 간격(분)</label><input type="range" id="s7" min="0" max="2" step="1" value="0"><output id="o7">5</output></div>
+  <div class="codebox" id="sql7"></div>
+  <div><canvas id="cv7"></canvas></div>
+  <div class="tbwrap"><table class="gt" id="tb7"></table></div>
+  <div class="readout" id="ro7"></div>
+</div>
+<div class="concl"><p id="cn7"></p></div>
+<div class="qna" data-label="위치 기록을 종이로 하면 무엇이 안 되나요?" data-q="실시간 차량 추적을 데이터베이스가 아니라 종이 기록으로 하면 무엇이 불가능해지나요?">
+  <p>종이는 그 순간 어디에 있는지 곧바로 조회할 수 없고(누가 찾아서 읽어야 합니다), 여러 사람이 동시에 같은 기록을 보거나 고칠 수 없으며(공용성 부족), 여러 지점을 모아 거리와 속도를 계산하려면 사람이 일일이 손으로 대조해야 합니다. 저장·통합·공용·변화라는 DB 의 네 특징이 모두 있어야 「지금 이 순간의 위치를 조회하고 곧바로 계산하는」 서비스가 가능합니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret7"></p>
+
+<!-- ═══════════ §8 ═══════════ -->
+<h2><span class="step">8</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">도입의 「직접 돌려 보려면」대로 <code>data32.py</code> 를 돌린 코드와 출력입니다. 출력 줄 앞의 번호 1)~7) 가 §1~§7 에 해당하고, 화면 숫자는 기본 상태(슬라이더·단추를 처음 위치에 둔 상태)에서 이 출력과 같습니다. 출력의 「3)」 둘째 묶음(대괄호 안에 C마트와 변화 비율이 적힌 줄)은 §3 에서 C마트를 고르고 슬라이더를 그 비율 칸에 두었을 때의 값과 같습니다.</p>
+<div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
+  <ol>
+    <li><b>화면의 한 문장 실행</b>: §5 의 화면은 슬라이더를 움직일 때마다 원래 원장에서 문장 하나를 실행한 결과를 보입니다. 코드는 같은 문장을 SQLite 에 실제로 실행하고, 화면은 같은 규칙으로 직접 계산합니다.</li>
+    <li><b>SQLite 의 정수 나눗셈</b>: 정수끼리 나누면 소수점 아래를 버립니다. 이 자료의 금액은 비율을 곱한 뒤 100 으로 나눠 떨어지므로 값이 같게 나옵니다. 100 으로 나눠 떨어지지 않는 금액이면 버림이 생깁니다.</li>
+    <li><b>트랜잭션의 시작</b>: 파이썬의 sqlite3 는 UPDATE 를 처음 실행할 때 트랜잭션을 자동으로 시작하고, <code>commit()</code> 이나 <code>rollback()</code> 을 부를 때까지 열어 둡니다. 다른 DBMS 는 시작 방식이 다를 수 있습니다.</li>
+  </ol>
+</div>
+<div class="labtitle">코드</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>isinstance(v, (int, float))</dt><dd>값 v 가 정수나 실수이면 참입니다. §1 의 「저장된 값이 숫자인가」 기준입니다. <code>zip(a, b)</code> 는 두 목록을 같은 순서로 짝지어 하나씩 꺼냅니다.</dd>
+  <dt>{이름: (출발, 도착)}</dt><dd>이름을 열쇠로 하고 (출발, 도착) 짝(튜플)을 값으로 하는 사전입니다. <code>SECI["표출화"]</code> 처럼 이름을 넣으면 출발·도착 모양이 나옵니다. <code>people[i] += 1</code> 은 목록 people 의 i 번째 값을 1 늘립니다.</dd>
+  <dt>col.index(min(col))</dt><dd>목록에서 가장 작은 값의 자리 번호(0부터)입니다. 같은 값이 여럿이면 앞의 것을 줍니다. <code>sum(1 for … if …)</code> 은 조건을 만족하는 것의 개수를 셉니다. <code>a + b</code> 로 두 목록을 이으면 이어 붙인 새 목록이 됩니다.</dd>
+  <dt>(p * 110 + 50) // 100</dt><dd><code>//</code> 는 나눈 몫만 남기는 정수 나눗셈입니다. 110% 를 곱하고 100 으로 나누되 +50 으로 반올림(.5 는 올림)합니다. 소수 오차를 피하려고 정수만 씁니다.</dd>
+  <dt>sqlite3.connect(":memory:")</dt><dd>메모리 위에 임시 DB 를 엽니다. <code>con.execute("SQL")</code> 은 SQL 문장 하나를 실행하고, <code>executemany("INSERT … VALUES (?,?)", 목록)</code> 은 목록의 줄마다 <code>?</code> 자리에 값을 넣어 여러 번 실행합니다. 값은 문장에 직접 이어 붙이지 않고 <code>?</code> 로 넘기는 것이 안전합니다.</dd>
+  <dt>CREATE TABLE · INSERT · SELECT · UPDATE</dt><dd>표 만들기, 줄 넣기, 읽기, 고치기입니다. <code>COUNT(*)</code> 는 줄 수, <code>SUM(amt)</code> 는 amt 의 합, <code>GROUP BY prod</code> 는 prod 가 같은 줄끼리 묶기, <code>JOIN … ON</code> 은 두 표의 줄을 id 가 같은 것끼리 이어 붙이기입니다. <code>fetchone()</code> 은 결과의 첫 줄, <code>fetchall()</code> 은 결과 전부를 목록으로 줍니다.</dd>
+  <dt>cur.rowcount</dt><dd>방금 실행한 UPDATE 가 바꾼 줄 수(영향받은 줄 수)입니다.</dd>
+  <dt>con.commit() · con.rollback()</dt><dd>지금까지의 고침을 확정하거나 취소합니다. <code>try … except</code> 는 <code>try</code> 안에서 오류가 나면 <code>except</code> 쪽으로 건너뛰어 처리하는 문장이고, <code>raise</code> 는 일부러 오류를 일으킵니다.</dd>
+  <dt>math.hypot(dx, dy)</dt><dd>√(dx² + dy²), 곧 직각삼각형의 빗변 길이입니다. <code>zip(pts, pts[1:])</code> 은 이웃한 두 점을 짝짓습니다. <code>f"{값:.2f}"</code> 은 소수 둘째 자리까지, <code>f"{값:,}"</code> 은 천 단위 쉼표를 붙여 문자로 바꿉니다.</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol>
+    <li><b>정량·정성은 값의 성격이고 정형·반정형·비정형은 구조입니다.</b> 반정형은 칸의 이름이 값과 함께 들어 있는 형태(JSON·HTML·로그)입니다. 둘은 다른 기준이라 짝이 어긋날 수 있습니다(네이비 선택지는 정성이면서 정형). 정량·정성은 저장 타입이 아니라 수치로 다루는 뜻으로 가릅니다(우편번호·분류 코드는 숫자라도 정성)(§1).</li>
+    <li><b>암묵지는 몸에 밴 말하기 어려운 지식, 형식지는 문서·DB 로 꺼낸 지식입니다.</b> SECI 변환은 공통화(암→암, 사람에서 사람)·표출화(암→형, 사람에서 문서)·연결화(형→형, 문서에서 문서)·내면화(형→암, 문서에서 사람) 네 가지입니다. 변환은 도착 쪽을 하나 늘릴 뿐 출발 쪽을 없애지 않습니다. 데이터를 저장하는 일이 표출화입니다(§2).</li>
+    <li><b>DIKW 는 데이터(가공 전 사실) → 정보(가공·처리해 관계 속에서 도출한 의미) → 지식(정보를 구조화하고 내 상황과 결합해 무엇을 할지까지 정한 것, 행동 결정) → 지혜(축적된 지식에 아이디어를 더해 아직 관찰하지 않은 대상까지 내다보는 창의적 판단, 추론·일반화) 순서로 의미가 붙는 모형이고 아래층 없이 위층이 없습니다.</b> 예: 연필 A 100원·B 200원(데이터) → A 연필이 더 싸다(정보) → A마트에서 사야겠다(지식) → A마트의 다른 상품도 쌀 것이다(지혜). 지혜는 확인하지 않은 추론이라 틀릴 수 있습니다. 이 예의 절약액은 「모든 품목을 사야 하고 이동 비용이 0」이라는 가정 아래서의 값입니다(§3).</li>
+    <li><b>데이터베이스는 통합·저장·공용·변화되는 데이터이고, 통합은 「중복을 최소화」입니다.</b> 파일을 따로 두면 같은 사람이 여러 곳에 있어 한 곳만 고치면 어긋납니다(갱신 문제). DBMS 는 DB 를 관리하는 소프트웨어로 DB 와 구별합니다(§4).</li>
+    <li><b>OLTP 는 거래 한 건을 곧바로 반영하는 짧고 잦은 처리이고, OLAP 는 쌓인 전체를 훑어 집계하는 분석 처리입니다.</b> 둘을 한 DB 에 함께 걸면 긴 집계가 자원을 쓰고 잠금으로 거래를 기다리게 하며 저장 방식의 최적화 방향도 반대라서, 분석용 DW 를 따로 둡니다. DW 는 주제 중심·통합·시계열·비휘발성입니다. ERP(전사적 자원 관리)·CRM(고객 관계 관리)·SCM(공급망 관리)은 기업 내부 업무 시스템이고 BI 는 데이터 기반 의사결정을 지원합니다. SQL 은 DDL(그릇)·DML(읽고 고치기)·DCL(권한)·TCL(트랜잭션)로 나뉩니다. UPDATE 에 WHERE 를 빼면 모든 줄이 바뀝니다(§5).</li>
+    <li><b>트랜잭션은 여러 고침을 한 묶음으로 묶어 전부 반영하거나 전부 취소하는 단위입니다.</b> commit 으로 확정, rollback 으로 취소하고, 성질은 ACID(원자성·일관성·격리성·지속성)입니다. 묶음 단위의 보장은 DBMS 가 하고 무엇을 한 묶음에 담을지는 쓰는 사람의 몫이라, 입금을 빠뜨린 채 commit 하면 그대로 확정됩니다(§6).</li>
+    <li><b>사회기반구조로서의 DB 는 여러 기관이 같은 최신 기록을 조회하게 하는 바탕입니다.</b> 거리·속도 계산은 DB 없이도 되고 DB 의 역할은 기록을 쌓고 나누는 것이며, 얼마나 촘촘히 쌓느냐가 계산의 정확도를 정합니다. 기록을 드문드문 쓰면 직선 구간이 길의 굽이를 놓쳐 거리가 짧게 나옵니다(§7).</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>정형·반정형·비정형 구분이 DB 의 종류(관계형·NoSQL)와는 어떻게 이어지나요?</li>
+    <li>DIKW 의 지혜는 확인하지 않은 추론이라 틀릴 수 있다고 했는데, 시험 서술형에서는 어떤 예로 쓰면 좋은가요?</li>
+    <li>통합 DB 에서도 일부러 중복을 두는 경우가 있다는 말은 어떤 경우인가요?</li>
+    <li>열 단위로 저장하면 집계가 왜 빠른가요? 거래 DB 의 데이터가 DW 로 옮겨 가는 길은 34장의 ETL 과 어떻게 이어지나요?</li>
+    <li>트랜잭션의 격리성이 깨지면 어떤 문제가 생기나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0044-bda31-performance-factors.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+  <a href="./0046-bda33-bigdata-value-datascience.html">다음 →</a>
+</nav>
+</div>
+<script>
+var PY_CODE="import math\nimport sqlite3\n\n# ── 문제의 자료는 전부 이 파일 안에 있습니다 (파일을 따로 내려받지 않습니다) ──\n\n# 1) 값 13개: (이름, 저장된 값, 수치로 다루는 뜻이 있는가, 구조)\nITEMS = [\n    (\"회의록 문구 '매출이 늘었다'\", \"매출이 늘었다\", False, \"비정형\"),\n    (\"고객 나이\", 34, True, \"정형\"),\n    (\"제품 무게(kg)\", 48.4, True, \"정형\"),\n    (\"후기 '아주 만족스럽다'\", \"아주 만족스럽다\", False, \"비정형\"),\n    (\"평균 기온(℃)\", 23.5, True, \"정형\"),\n    (\"설문 선택지 '선호도 높음'\", \"선호도 높음\", False, \"정형\"),\n    (\"월 방문자 수\", 120, True, \"정형\"),\n    (\"불만 접수 글 '배송이 느렸다'\", \"배송이 느렸다\", False, \"비정형\"),\n    (\"평점(5점 만점)\", 4.8, True, \"정형\"),\n    (\"색상 선택지 '네이비'\", \"네이비\", False, \"정형\"),\n    (\"우편번호(04524 가 4524 로 저장됨)\", 4524, False, \"정형\"),\n    (\"상품 분류 코드(1 식품·2 의류·3 가전)\", 3, False, \"정형\"),\n    (\"웹 접속 기록 한 줄\", '{\"user\": 7, \"page\": \"cart\"}', False, \"반정형\"),\n]\n\n\ndef is_number(v):\n    return isinstance(v, (int, float))\n\n\nby_type = [(\"정량\" if is_number(v) else \"정성\") for _, v, _, _ in ITEMS]\nby_meaning = [(\"정량\" if m else \"정성\") for _, _, m, _ in ITEMS]\nprint(\"1) 저장된 값이 숫자인가로 나누면: 정량\", by_type.count(\"정량\"), \"정성\", by_type.count(\"정성\"))\nprint(\"1) 수치로 다루는 뜻이 있는가로 나누면: 정량\", by_meaning.count(\"정량\"), \"정성\", by_meaning.count(\"정성\"))\nprint(\"1) 두 기준이 갈리는 값:\", [n for (n, _, _, _), a, b in zip(ITEMS, by_type, by_meaning) if a != b])\nfor 성격 in (\"정량\", \"정성\"):\n    for 구조 in (\"정형\", \"반정형\", \"비정형\"):\n        k = sum(1 for (_, _, _, s), b in zip(ITEMS, by_meaning) if b == 성격 and s == 구조)\n        print(f\"1) {성격}·{구조}: {k}개\")\n\n# 2) 지식 6가지: (이름, 처음부터 문서로 적혀 있는가)\nKNOW = [\n    (\"자전거를 타는 몸의 감각\", False),\n    (\"제품 사용 설명서\", True),\n    (\"숙련공의 손끝 요령\", False),\n    (\"사내 업무 매뉴얼 문서\", True),\n    (\"오랜 경력자의 직감적 판단\", False),\n    (\"DB에 저장된 규정집\", True),\n]\nSECI = {\"공통화\": (\"암묵지\", \"암묵지\"), \"표출화\": (\"암묵지\", \"형식지\"),\n        \"연결화\": (\"형식지\", \"형식지\"), \"내면화\": (\"형식지\", \"암묵지\")}\npeople = [0 if f else 1 for _, f in KNOW]      # 몸으로 아는 사람 수\ndocs = [1 if f else 0 for _, f in KNOW]        # 문서 건수\n\n\ndef convert(i, name):\n    frm, to = SECI[name]\n    if (people[i] if frm == \"암묵지\" else docs[i]) == 0:   # 출발 모양이 지금 없으면 할 수 없음\n        return False\n    if to == \"암묵지\":\n        people[i] += 1\n    else:\n        docs[i] += 1\n    return True\n\n\nprint(f\"2) 처음: 몸으로 아는 사람 합계 {sum(people)}명, 문서 합계 {sum(docs)}건\")\nfor idx, name in [(2, \"표출화\"), (2, \"내면화\"), (1, \"내면화\"), (0, \"공통화\"), (3, \"연결화\"), (3, \"공통화\")]:\n    frm, to = SECI[name]\n    if convert(idx, name):\n        print(f\"2) {KNOW[idx][0]}: {name}({frm} → {to}) → 사람 {people[idx]}명·문서 {docs[idx]}건 (합계 사람 {sum(people)}명, 문서 {sum(docs)}건)\")\n    else:\n        print(f\"2) {KNOW[idx][0]}: {name}({frm} → {to}) 할 수 없음 — {'몸으로 아는 사람이' if frm == '암묵지' else '문서가'} 지금 없음 (사람 {people[idx]}명·문서 {docs[idx]}건)\")\n\n\n# 3) 세 마트의 가격표 (원)\nITEMNAME = [\"연필\", \"지우개\", \"노트\", \"필통\", \"샤프심\"]\nSTORE = [\"A마트\", \"B마트\", \"C마트\"]\nPRICE = [[300, 500, 1200, 3500, 800],\n         [350, 450, 1100, 3700, 750],\n         [280, 480, 1300, 3600, 900]]\n\n\ndef dikw(price):\n    info = []                                   # 정보: 품목마다 최저가와 그 마트\n    for i in range(len(ITEMNAME)):\n        col = [row[i] for row in price]\n        s = col.index(min(col))                 # 같으면 앞 마트\n        info.append((ITEMNAME[i], col[s], s))\n    wins = [sum(1 for _, _, s in info if s == k) for k in range(3)]   # 정보: 마트별 최저가 횟수\n    totals = [sum(row) for row in price]                              # 정보: 한 곳에서 다 살 때의 합계\n    tops = [k for k in range(3) if wins[k] == max(wins)]              # 최저가를 가장 자주 차지한 마트(동률이면 여럿)\n    best_total = totals.index(min(totals))\n    opt = sum(p for _, p, _ in info)            # 지식(행동 결정): 품목마다 가장 싼 곳에서 살 때의 합계\n    return info, wins, totals, tops, best_total, opt\n\n\ndef show_dikw(tag, price):\n    info, wins, totals, tops, bt, opt = dikw(price)\n    tw = \"·\".join(STORE[k] for k in tops)\n    print(f\"3) [{tag}] 정보 — 품목별 최저가:\", \", \".join(f\"{n} {p:,}원({STORE[s]})\" for n, p, s in info))\n    print(f\"3) [{tag}] 정보 — 최저가 횟수:\", \", \".join(f\"{STORE[k]} {wins[k]}\" for k in range(3)),\n          \"/ 한 곳에서 다 살 때:\", \", \".join(f\"{STORE[k]} {totals[k]:,}원\" for k in range(3)))\n    print(f\"3) [{tag}] 정보 — 최저가를 가장 자주 차지한 마트 {tw}, 합계가 가장 싼 마트 {STORE[bt]}\")\n    print(f\"3) [{tag}] 지식 — 행동 결정: 한 곳만 간다면 {STORE[bt]}({totals[bt]:,}원), 여러 곳을 돌면 품목마다 가장 싼 곳에서 사서 {opt:,}원이고 {totals[bt] - opt:,}원 덜 든다\")\n    print(f\"3) [{tag}] 지혜 — 추론: 최저가를 가장 자주 차지한 {tw}는 아직 비교하지 않은 다른 문구류도 쌀 것이라고 내다봄(확인하지 않은 추론이라 틀릴 수 있음)\")\n\n\ndef changed(p0, p1):\n    i0, w0, t0, tp0, b0, o0 = dikw(p0)\n    i1, w1, t1, tp1, b1, o1 = dikw(p1)\n    cells = sum(1 for r0, r1 in zip(p0, p1) for a, b in zip(r0, r1) if a != b)\n    info = sum(1 for a, b in zip(i0, i1) if a != b) + sum(1 for a, b in zip(w0 + t0, w1 + t1) if a != b)\n    sv0, sv1 = t0[b0] - o0, t1[b1] - o1\n    know = (b0 != b1) + (o0 != o1) + (sv0 != sv1)\n    return cells, len(p0) * len(i0), info, len(i0) + len(w0 + t0), know, sv0, sv1, tp0 != tp1\n\n\nshow_dikw(\"가격 그대로\", PRICE)\nmoved = [row[:] for row in PRICE]\nmoved[2] = [(p * 110 + 50) // 100 for p in PRICE[2]]       # C마트 가격을 10% 올림(반올림은 .5 올림)\nshow_dikw(\"C마트 +10%\", moved)\nc, nc, f, nf, k, v0, v1, wc = changed(PRICE, moved)\nprint(f\"3) [C마트 +10%] 달라진 것: 데이터 {c}칸(전체 {nc}칸 중), 정보 {f}개(품목별 최저가 {len(ITEMNAME)}개·최저가 횟수 {len(PRICE)}개·합계 {len(PRICE)}개, 모두 {nf}개 중), 지식 {k}개(한 곳만 갈 마트·품목마다 싸게 살 때의 합계·절약액, 모두 3개 중, 절약액 {v0:,}원 → {v1:,}원), 지혜가 기대는 가장 자주 최저가인 마트는 {'바뀜' if wc else '그대로'}\")\n\n\n# 4) 세 부서 파일 (같은 사람이 여러 파일에 있다)\nPEOPLE = {1: \"김민준\", 2: \"이서연\", 3: \"정하은\", 5: \"박도윤\", 7: \"최지우\", 8: \"한지호\", 9: \"오채원\"}\nFILES = {\"영업부\": [1, 2, 5, 7], \"인사부\": [1, 3, 5, 8], \"회계부\": [2, 3, 5, 9]}\nphone = {i: f\"010-1111-000{i}\" for i in PEOPLE}\ncopies = {d: {i: phone[i] for i in ids} for d, ids in FILES.items()}\nrows = sum(len(ids) for ids in FILES.values())\nprint(\"4) 세 파일의 줄 수 합:\", rows, \"/ 서로 다른 사람:\", len(PEOPLE), \"/ 겹친 줄:\", rows - len(PEOPLE))\ncopies[\"영업부\"][5] = \"010-9999-0005\"                         # 영업부 파일에서만 고침\nstale = [d for d in copies if 5 in copies[d] and copies[d][5] != \"010-9999-0005\"]\nprint(\"4) 파일 방식: 박도윤 연락처를 영업부에서만 고치면 옛 값이 남는 파일:\", stale)\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, phone TEXT)\")\ncon.execute(\"CREATE TABLE member (dept TEXT, id INTEGER)\")\ncon.executemany(\"INSERT INTO people VALUES (?,?,?)\", [(i, PEOPLE[i], phone[i]) for i in PEOPLE])\ncon.executemany(\"INSERT INTO member VALUES (?,?)\", [(d, i) for d, ids in FILES.items() for i in ids])\ncur = con.execute(\"UPDATE people SET phone='010-9999-0005' WHERE id=5\")\nprint(\"4) 통합 방식: UPDATE 한 번, 바뀐 줄 수\", cur.rowcount)\nfor d in FILES:\n    r = con.execute(\"SELECT p.phone FROM member m JOIN people p ON p.id=m.id WHERE m.dept=? AND m.id=5\", (d,)).fetchone()\n    print(f\"4) 통합 방식: {d}에서 보는 박도윤 연락처\", r[0] if r else \"(이 부서에 없음)\")\nprint(\"4) 통합 방식: people 줄 수\", con.execute(\"SELECT COUNT(*) FROM people\").fetchone()[0])\n\n\n# 5) 주문 원장 24건: 월 m=1~3, 상품 p=0~3 마다 ((m+p)%3)+1 건, 단가는 상품마다 같다\nPRODUCT = [\"노트북\", \"마우스\", \"키보드\", \"모니터\"]\nUNIT = [1200000, 15000, 45000, 280000]\n\n\ndef make_orders():\n    c = sqlite3.connect(\":memory:\")\n    c.execute(\"CREATE TABLE orders (id INTEGER PRIMARY KEY, prod INTEGER, month INTEGER, amt INTEGER)\")\n    oid = 1\n    for m in (1, 2, 3):\n        for p in range(4):\n            for _ in range(((m + p) % 3) + 1):\n                c.execute(\"INSERT INTO orders VALUES (?,?,?,?)\", (oid, p, m, UNIT[p]))\n                oid += 1\n    c.commit()\n    return c\n\n\ndef olap(c, tag):\n    bp = c.execute(\"SELECT prod, SUM(amt) FROM orders GROUP BY prod ORDER BY prod\").fetchall()\n    bm = c.execute(\"SELECT month, SUM(amt) FROM orders GROUP BY month ORDER BY month\").fetchall()\n    n = c.execute(\"SELECT COUNT(*) FROM orders\").fetchone()[0]\n    sp, sm = sum(v for _, v in bp), sum(v for _, v in bm)\n    print(f\"5) [{tag}] 상품별 합계:\", \", \".join(f\"{PRODUCT[p]} {v:,}\" for p, v in bp))\n    print(f\"5) [{tag}] 월별 합계:\", \", \".join(f\"{m}월 {v:,}\" for m, v in bm))\n    print(f\"5) [{tag}] 검산: 상품별 합 {sp:,} = 월별 합 {sm:,} → {sp == sm} ({n}건)\")\n\n\ncon = make_orders()\nolap(con, \"갱신 전\")\ncur = con.execute(\"UPDATE orders SET amt = amt * (100 - 50) / 100 WHERE id = 5\")   # 반품 처리: 절반 환불\ncon.commit()\nprint(\"5) UPDATE orders SET amt = amt * (100 - 50) / 100 WHERE id = 5 → 바뀐 줄 수\", cur.rowcount,\n      \"/ 5번 주문\", con.execute(\"SELECT amt FROM orders WHERE id = 5\").fetchone()[0], \"원\")\nolap(con, \"갱신 후\")\ncon2 = make_orders()\ncur = con2.execute(\"UPDATE orders SET amt = amt * (100 - 50) / 100\")                # WHERE 를 빼먹음\nprint(\"5) WHERE 를 빼먹으면 → 바뀐 줄 수\", cur.rowcount)\nolap(con2, \"WHERE 없음\")\n\n\n# 6) 계좌 이체: A 500,000 → B 300,000 으로 100,000 보내기\ndef balances(c):\n    return dict(c.execute(\"SELECT name, bal FROM acct ORDER BY name\").fetchall())\n\n\ndef transfer(fail, skip=False):\n    c = sqlite3.connect(\":memory:\")\n    c.execute(\"CREATE TABLE acct (name TEXT PRIMARY KEY, bal INTEGER)\")\n    c.executemany(\"INSERT INTO acct VALUES (?,?)\", [(\"A\", 500000), (\"B\", 300000)])\n    c.commit()\n    try:\n        c.execute(\"UPDATE acct SET bal = bal - 100000 WHERE name = 'A'\")\n        mid = balances(c)\n        if fail:\n            raise RuntimeError(\"입금 직전에 연결이 끊김\")\n        if not skip:\n            c.execute(\"UPDATE acct SET bal = bal + 100000 WHERE name = 'B'\")\n        c.commit()\n        return mid, \"commit\", balances(c)\n    except RuntimeError:\n        c.rollback()\n        return mid, \"rollback\", balances(c)\n\n\nfor fail in (False, True):\n    mid, how, end = transfer(fail)\n    print(f\"6) 장애 {'있음' if fail else '없음'}: 출금 뒤 {mid} → {how} → 끝 {end} (합 {sum(end.values()):,})\")\nmid, how, end = transfer(False, True)\nprint(f\"6) 입금 UPDATE 를 빠뜨리고 commit: 출금 뒤 {mid} → {how} → 끝 {end} (합 {sum(end.values()):,}) — DBMS 는 이 묶음을 그대로 확정함\")\n\n\n# 7) 차량의 위치 기록 (분, 동쪽 km, 북쪽 km)\nGPS = [(0, 0.0, 0.0), (5, 1.2, 0.6), (10, 2.9, 0.4), (15, 3.6, 1.8), (20, 5.1, 2.0)]\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE gps (t INTEGER, x REAL, y REAL)\")\ncon.executemany(\"INSERT INTO gps VALUES (?,?,?)\", GPS)\nrec = []\nfor step in (5, 10, 20):\n    pts = con.execute(\"SELECT t, x, y FROM gps WHERE t % ? = 0 ORDER BY t\", (step,)).fetchall()\n    dist = sum(math.hypot(b[1] - a[1], b[2] - a[2]) for a, b in zip(pts, pts[1:]))\n    mins = pts[-1][0] - pts[0][0]\n    rec.append((len(pts), dist))\n    print(f\"7) {step}분마다 기록({len(pts)}개): 거리 {dist:.2f}km, 평균 속도 {dist / (mins / 60):.1f}km/h\")\nfor step, (n, d) in zip((10, 20), rec[1:]):\n    print(f\"7) 5분마다 기록과 견주면 {step}분마다 기록은 점 {rec[0][0] - n}개를 덜 쓰고 거리가 {rec[0][1] - d:.2f}km({(rec[0][1] - d) / rec[0][1] * 100:.1f}%) 짧습니다\")\n";
+var PY_OUT="1) 저장된 값이 숫자인가로 나누면: 정량 7 정성 6\n1) 수치로 다루는 뜻이 있는가로 나누면: 정량 5 정성 8\n1) 두 기준이 갈리는 값: ['우편번호(04524 가 4524 로 저장됨)', '상품 분류 코드(1 식품·2 의류·3 가전)']\n1) 정량·정형: 5개\n1) 정량·반정형: 0개\n1) 정량·비정형: 0개\n1) 정성·정형: 4개\n1) 정성·반정형: 1개\n1) 정성·비정형: 3개\n2) 처음: 몸으로 아는 사람 합계 3명, 문서 합계 3건\n2) 숙련공의 손끝 요령: 표출화(암묵지 → 형식지) → 사람 1명·문서 1건 (합계 사람 3명, 문서 4건)\n2) 숙련공의 손끝 요령: 내면화(형식지 → 암묵지) → 사람 2명·문서 1건 (합계 사람 4명, 문서 4건)\n2) 제품 사용 설명서: 내면화(형식지 → 암묵지) → 사람 1명·문서 1건 (합계 사람 5명, 문서 4건)\n2) 자전거를 타는 몸의 감각: 공통화(암묵지 → 암묵지) → 사람 2명·문서 0건 (합계 사람 6명, 문서 4건)\n2) 사내 업무 매뉴얼 문서: 연결화(형식지 → 형식지) → 사람 0명·문서 2건 (합계 사람 6명, 문서 5건)\n2) 사내 업무 매뉴얼 문서: 공통화(암묵지 → 암묵지) 할 수 없음 — 몸으로 아는 사람이 지금 없음 (사람 0명·문서 2건)\n3) [가격 그대로] 정보 — 품목별 최저가: 연필 280원(C마트), 지우개 450원(B마트), 노트 1,100원(B마트), 필통 3,500원(A마트), 샤프심 750원(B마트)\n3) [가격 그대로] 정보 — 최저가 횟수: A마트 1, B마트 3, C마트 1 / 한 곳에서 다 살 때: A마트 6,300원, B마트 6,350원, C마트 6,560원\n3) [가격 그대로] 정보 — 최저가를 가장 자주 차지한 마트 B마트, 합계가 가장 싼 마트 A마트\n3) [가격 그대로] 지식 — 행동 결정: 한 곳만 간다면 A마트(6,300원), 여러 곳을 돌면 품목마다 가장 싼 곳에서 사서 6,080원이고 220원 덜 든다\n3) [가격 그대로] 지혜 — 추론: 최저가를 가장 자주 차지한 B마트는 아직 비교하지 않은 다른 문구류도 쌀 것이라고 내다봄(확인하지 않은 추론이라 틀릴 수 있음)\n3) [C마트 +10%] 정보 — 품목별 최저가: 연필 300원(A마트), 지우개 450원(B마트), 노트 1,100원(B마트), 필통 3,500원(A마트), 샤프심 750원(B마트)\n3) [C마트 +10%] 정보 — 최저가 횟수: A마트 2, B마트 3, C마트 0 / 한 곳에서 다 살 때: A마트 6,300원, B마트 6,350원, C마트 7,216원\n3) [C마트 +10%] 정보 — 최저가를 가장 자주 차지한 마트 B마트, 합계가 가장 싼 마트 A마트\n3) [C마트 +10%] 지식 — 행동 결정: 한 곳만 간다면 A마트(6,300원), 여러 곳을 돌면 품목마다 가장 싼 곳에서 사서 6,100원이고 200원 덜 든다\n3) [C마트 +10%] 지혜 — 추론: 최저가를 가장 자주 차지한 B마트는 아직 비교하지 않은 다른 문구류도 쌀 것이라고 내다봄(확인하지 않은 추론이라 틀릴 수 있음)\n3) [C마트 +10%] 달라진 것: 데이터 5칸(전체 15칸 중), 정보 4개(품목별 최저가 5개·최저가 횟수 3개·합계 3개, 모두 11개 중), 지식 2개(한 곳만 갈 마트·품목마다 싸게 살 때의 합계·절약액, 모두 3개 중, 절약액 220원 → 200원), 지혜가 기대는 가장 자주 최저가인 마트는 그대로\n4) 세 파일의 줄 수 합: 12 / 서로 다른 사람: 7 / 겹친 줄: 5\n4) 파일 방식: 박도윤 연락처를 영업부에서만 고치면 옛 값이 남는 파일: ['인사부', '회계부']\n4) 통합 방식: UPDATE 한 번, 바뀐 줄 수 1\n4) 통합 방식: 영업부에서 보는 박도윤 연락처 010-9999-0005\n4) 통합 방식: 인사부에서 보는 박도윤 연락처 010-9999-0005\n4) 통합 방식: 회계부에서 보는 박도윤 연락처 010-9999-0005\n4) 통합 방식: people 줄 수 7\n5) [갱신 전] 상품별 합계: 노트북 7,200,000, 마우스 90,000, 키보드 270,000, 모니터 1,680,000\n5) [갱신 전] 월별 합계: 1월 3,050,000, 2월 4,545,000, 3월 1,645,000\n5) [갱신 전] 검산: 상품별 합 9,240,000 = 월별 합 9,240,000 → True (24건)\n5) UPDATE orders SET amt = amt * (100 - 50) / 100 WHERE id = 5 → 바뀐 줄 수 1 / 5번 주문 7500 원\n5) [갱신 후] 상품별 합계: 노트북 7,200,000, 마우스 82,500, 키보드 270,000, 모니터 1,680,000\n5) [갱신 후] 월별 합계: 1월 3,042,500, 2월 4,545,000, 3월 1,645,000\n5) [갱신 후] 검산: 상품별 합 9,232,500 = 월별 합 9,232,500 → True (24건)\n5) WHERE 를 빼먹으면 → 바뀐 줄 수 24\n5) [WHERE 없음] 상품별 합계: 노트북 3,600,000, 마우스 45,000, 키보드 135,000, 모니터 840,000\n5) [WHERE 없음] 월별 합계: 1월 1,525,000, 2월 2,272,500, 3월 822,500\n5) [WHERE 없음] 검산: 상품별 합 4,620,000 = 월별 합 4,620,000 → True (24건)\n6) 장애 없음: 출금 뒤 {'A': 400000, 'B': 300000} → commit → 끝 {'A': 400000, 'B': 400000} (합 800,000)\n6) 장애 있음: 출금 뒤 {'A': 400000, 'B': 300000} → rollback → 끝 {'A': 500000, 'B': 300000} (합 800,000)\n6) 입금 UPDATE 를 빠뜨리고 commit: 출금 뒤 {'A': 400000, 'B': 300000} → commit → 끝 {'A': 400000, 'B': 300000} (합 700,000) — DBMS 는 이 묶음을 그대로 확정함\n7) 5분마다 기록(5개): 거리 6.13km, 평균 속도 18.4km/h\n7) 10분마다 기록(3개): 거리 5.65km, 평균 속도 16.9km/h\n7) 20분마다 기록(2개): 거리 5.48km, 평균 속도 16.4km/h\n7) 5분마다 기록과 견주면 10분마다 기록은 점 2개를 덜 쓰고 거리가 0.48km(7.9%) 짧습니다\n7) 5분마다 기록과 견주면 20분마다 기록은 점 3개를 덜 쓰고 거리가 0.65km(10.7%) 짧습니다\n";
+var PY_ENV="파이썬 3.11.9, 내장 sqlite3 라이브러리 3.51.0";
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fm(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function btns(id,list,cur,attr,dis){H(id,list.map(function(m){var d=dis&&dis(m[0]);return '<button class="fb'+(String(m[0])===String(cur)?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'"'+(d?' disabled':'')+'>'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;fn(b);});}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){return '<td'+(i===0?' class="l"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),bad:css('--bad'),card:css('--card')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function dotAt(ctx,x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();}
+function trow(cells,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'>'+cells.map(function(c,i){return '<td'+(c.k?' class="'+c.k+'"':(i===0?' class="l"':''))+'>'+(c.h===undefined?c:c.h)+'</td>';}).join('')+'</tr>';}
+
+/* ═══ 자료 ═══ */
+var ITEMS=[
+ {n:"회의록 문구 '매출이 늘었다'",v:"매출이 늘었다",m:false,s:"비정형"},
+ {n:"고객 나이",v:34,m:true,s:"정형"},
+ {n:"제품 무게(kg)",v:48.4,m:true,s:"정형"},
+ {n:"후기 '아주 만족스럽다'",v:"아주 만족스럽다",m:false,s:"비정형"},
+ {n:"평균 기온(℃)",v:23.5,m:true,s:"정형"},
+ {n:"설문 선택지 '선호도 높음'",v:"선호도 높음",m:false,s:"정형"},
+ {n:"월 방문자 수",v:120,m:true,s:"정형"},
+ {n:"불만 접수 글 '배송이 느렸다'",v:"배송이 느렸다",m:false,s:"비정형"},
+ {n:"평점(5점 만점)",v:4.8,m:true,s:"정형"},
+ {n:"색상 선택지 '네이비'",v:"네이비",m:false,s:"정형"},
+ {n:"우편번호(04524 가 4524 로 저장됨)",v:4524,m:false,s:"정형"},
+ {n:"상품 분류 코드(1 식품·2 의류·3 가전)",v:3,m:false,s:"정형"},
+ {n:"웹 접속 기록 한 줄",v:'{"user": 7, "page": "cart"}',m:false,s:"반정형"}];
+var KNOW=[
+ {n:"자전거를 타는 몸의 감각",f:false},{n:"제품 사용 설명서",f:true},{n:"숙련공의 손끝 요령",f:false},
+ {n:"사내 업무 매뉴얼 문서",f:true},{n:"오랜 경력자의 직감적 판단",f:false},{n:"DB에 저장된 규정집",f:true}];
+var SECI_ROWS=[['공통화','socialization','암묵지','암묵지','사람 곁에서 함께 겪으며 몸으로 익힘(도제식). 모양은 같아도 <b>몸으로 아는 사람이 한 명 늘어납니다</b>'],
+ ['표출화','externalization','암묵지','형식지','말·글·그림·DB 로 꺼내 적음. <b>문서가 한 건 늘어납니다</b>(머릿속 지식은 그대로 남습니다)'],
+ ['연결화','combination','형식지','형식지','있는 문서를 합치고 정리해 새 문서를 만듦. <b>문서가 한 건 늘어납니다</b>'],
+ ['내면화','internalization','형식지','암묵지','문서를 따라 해 보며 몸에 붙임. <b>몸으로 아는 사람이 한 명 늘어납니다</b>']];
+var ITEMNAME=['연필','지우개','노트','필통','샤프심'],STORE=['A마트','B마트','C마트'];
+var PRICE=[[300,500,1200,3500,800],[350,450,1100,3700,750],[280,480,1300,3600,900]];
+var PEOPLE=[{id:1,n:'김민준'},{id:2,n:'이서연'},{id:3,n:'정하은'},{id:5,n:'박도윤'},{id:7,n:'최지우'},{id:8,n:'한지호'},{id:9,n:'오채원'}];
+var FILES=[{n:'영업부',ids:[1,2,5,7]},{n:'인사부',ids:[1,3,5,8]},{n:'회계부',ids:[2,3,5,9]}];
+function eun(n){var c=n.charCodeAt(n.length-1)-0xAC00;return (c>=0&&c<11172&&c%28!==0)?'은':'는';}
+function oldPh(i){return '010-1111-000'+i;}
+function newPh(i){return '010-9999-000'+i;}
+function pname(i){for(var k=0;k<PEOPLE.length;k++)if(PEOPLE[k].id===i)return PEOPLE[k].n;return '';}
+var PRODUCT=['노트북','마우스','키보드','모니터'],UNIT=[1200000,15000,45000,280000];
+var ORD=[];(function(){var id=1;for(var m=1;m<=3;m++)for(var p=0;p<4;p++){var q=((m+p)%3)+1;for(var k=0;k<q;k++)ORD.push({id:id++,p:p,m:m,amt:UNIT[p]});}})();
+var ACC0={A:500000,B:300000},XFER=100000;
+var GPS=[{t:0,x:0.0,y:0.0},{t:5,x:1.2,y:0.6},{t:10,x:2.9,y:0.4},{t:15,x:3.6,y:1.8},{t:20,x:5.1,y:2.0}];
+var STEPS7=[5,10,20];
+var NITEM=ITEMS.length;
+
+/* ═══ §1 ═══ */
+var R1='b';
+function isNum(v){return typeof v==='number';}
+function kind1(it,r){return (r==='a'?isNum(it.v):it.m)?'정량':'정성';}
+function showV(it){return (typeof it.v==='string'&&it.s!=='반정형')?'"'+esc(it.v)+'"':esc(String(it.v));}
+function cnt1(r,k,s){return ITEMS.filter(function(it){return kind1(it,r)===k&&(s===undefined||it.s===s);}).length;}
+function fill1(){
+ btns('f1',[['a','저장된 값이 숫자 모양인가'],['b','수치로 다루는 뜻이 있는가']],R1,'v');
+ var diff=[];
+ var rows=ITEMS.map(function(it){var ka=kind1(it,'a'),kb=kind1(it,'b'),k=R1==='a'?ka:kb;if(ka!==kb)diff.push(it.n);
+  return {cls:ka!==kb?'hi':'',c:[esc(it.n),showV(it),it.m?'있음':'없음',it.s,'<b>'+k+'</b>'+(ka!==kb?' ← 기준에 따라 다름':'')]};});
+ H('tb1',tbl(['값','저장된 값','수치로 다루는 뜻','구조','이 기준의 성격'],rows));
+ H('tb1b',tbl(['이 기준의 여섯 칸 (개수)','정형','반정형','비정형'],['정량','정성'].map(function(k){return {c:[k,cnt1(R1,k,'정형'),cnt1(R1,k,'반정형'),cnt1(R1,k,'비정형')]};})));
+ H('ro1','이 기준으로는 <b>정량 '+cnt1(R1,'정량')+'개·정성 '+cnt1(R1,'정성')+'개</b>입니다. 두 기준이 갈리는 값은 <b>'+diff.length+'개</b>입니다 — '+diff.map(esc).join(', ')+'.');
+}
+function fill1c(){
+ var a=cnt1('a','정량'),b=cnt1('b','정량'),qs=cnt1('b','정량','반정형')+cnt1('b','정량','비정형'),sn=cnt1('b','정성'),s0=cnt1('b','정성','정형'),sj=cnt1('b','정성','반정형'),sb=cnt1('b','정성','비정형');
+ H('cn1','<b>정량·정성은 값이 숫자 모양으로 저장됐는지가 아니라 수치로 다루는 뜻이 있는지로 가릅니다.</b> 저장된 모양으로 세면 정량 '+a+'개이지만 뜻으로 세면 '+b+'개이고, 그 차이 '+(a-b)+'개가 우편번호와 분류 코드입니다. 두 번째 기준은 구조와 따로입니다. 정성 '+sn+'개는 정형 '+s0+'개·반정형 '+sj+'개·비정형 '+sb+'개로 갈립니다. 이 목록에는 정량이면서 반정형·비정형인 값이 '+qs+'개이고, 정성이면 비정형이라는 말은 이 목록에서 맞지 않습니다(정성 가운데 정형이 '+s0+'개).');
+ H('ret1','<b>§1 의 매듭.</b> 처음 물음 — 「데이터」 한 낱말로는 무엇을 어떻게 저장하고 분석할지 정할 수 없다 — 에 이렇게 답합니다. 값은 <b>성격</b>(정량·정성)과 <b>구조</b>(정형·반정형·비정형) 두 기준으로 따로 이름 붙이고, 이름이 정해지면 저장 방법(표에 넣을지, 글에서 특징을 뽑을지)과 분석 방법(평균을 낼지, 단어를 셀지)이 정해집니다. 구조는 §4 에서 데이터를 한 곳에 담는 이야기로 이어집니다.');
+}
+/* ═══ §2 ═══ */
+var pe2,dc2,sel2,log2;
+function init2(){pe2=KNOW.map(function(k){return k.f?0:1;});dc2=KNOW.map(function(k){return k.f?1:0;});sel2=2;log2=[];}
+function sum2(a){return a.reduce(function(x,y){return x+y;},0);}
+function row2(name){for(var i=0;i<SECI_ROWS.length;i++)if(SECI_ROWS[i][0]===name)return SECI_ROWS[i];return null;}
+function can2(i,name){var r=row2(name);return (r[2]==='암묵지'?pe2[i]:dc2[i])>0;}
+function fill2(){
+ btns('f2a',KNOW.map(function(k,i){return [i,k.n];}),sel2,'i');
+ btns('f2b',SECI_ROWS.map(function(r){return [r[0],r[0]+' ('+r[2]+' → '+r[3]+')'];}).concat([['reset','처음 상태로']]),'','v',function(v){return v!=='reset'&&!can2(sel2,v);});
+ H('tb2s',tbl(['이름','출발 → 도착','무엇이 건너가는가'],SECI_ROWS.map(function(r){return {c:['<b>'+r[0]+'</b>('+r[1]+')',r[2]+' → '+r[3],r[4]]};})));
+ [].forEach.call($('tb2s').querySelectorAll('td'),function(e){e.classList.add('l2');});
+ H('tb2c',tbl(['지식','처음 모양','몸으로 아는 사람','문서'],KNOW.map(function(k,i){return {cls:i===sel2?'hi':'',c:[esc(k.n),k.f?'형식지':'암묵지',pe2[i]+'명',dc2[i]+'건']};}).concat([{c:['<b>합계</b>','','<b>'+sum2(pe2)+'명</b>','<b>'+sum2(dc2)+'건</b>']}])));
+ var last=log2.length?log2[log2.length-1]:null;
+ H('ro2','지금 <b>몸으로 아는 사람 합계 '+sum2(pe2)+'명 · 문서 합계 '+sum2(dc2)+'건</b>입니다. '+(last?'방금: '+esc(last.n)+' — <b>'+last.name+'</b>('+last.f+' → '+last.t+'), '+(last.t==='암묵지'?'몸으로 아는 사람이 한 명':'문서가 한 건')+' 늘었고 출발 쪽('+(last.f==='암묵지'?'몸으로 아는 사람':'문서')+')은 그대로입니다. 이 지식은 이제 사람 '+last.pe+'명·문서 '+last.dc+'건입니다.':'아직 변환하지 않았습니다. 지식을 하나 고르고 변환을 누르세요.'));
+ var off=SECI_ROWS.filter(function(r){return !can2(sel2,r[0]);}).map(function(r){return r[0];});
+ H('lg2',(log2.length?'<b>한 변환</b> (최근 5개): '+log2.slice(-5).map(function(e){return esc(e.n)+' '+e.name;}).join(' · ')+'<br>':'')+(off.length?'<b>회색 단추</b>('+off.join('·')+')는 선택한 지식에 출발 모양이 지금 없어서 쓸 수 없습니다 — '+(pe2[sel2]===0?'몸으로 아는 사람이 0명이라 암묵지에서 출발하는 변환':'문서가 0건이라 형식지에서 출발하는 변환')+'입니다.':'네 변환 모두 쓸 수 있습니다(몸으로 아는 사람도 문서도 있습니다).'));
+ var names={};log2.forEach(function(e){names[e.name]=1;});var nn=Object.keys(names).length;
+ H('cn2','<b>변환 이름은 출발 모양과 도착 모양의 짝으로 정해지고, 변환은 도착 쪽을 하나 늘릴 뿐 출발 쪽을 줄이지 않습니다.</b> 공통화(사람에서 사람)와 내면화(문서에서 사람)는 몸으로 아는 사람을, 표출화(사람에서 문서)와 연결화(문서에서 문서)는 문서를 하나 늘립니다. 같은 모양끼리 건네는 공통화·연결화도 늘어나는 것이 있습니다 — 아는 사람 수와 문서 건수입니다. '+(nn?'지금까지 '+nn+'가지 이름을 써 봤습니다.':'네 가지 이름을 모두 써 보세요.'));
+ H('ret2','<b>§2 의 매듭.</b> 처음 물음 — 몸에 밴 요령은 어떻게 다른 사람에게 건네는가 — 에는 두 길이 있습니다. 곁에서 함께 겪으며 몸으로 건네거나(공통화), 말·글·DB 로 꺼내 적어 두거나(표출화)입니다. 앞의 길은 느리고 사람에 묶이며 뒤의 길은 공유하기 쉽습니다. 꺼내 적은 문서는 다른 사람이 따라 해 보며 몸에 붙이면(내면화) 다시 암묵지가 됩니다. 다음 절은 이렇게 꺼낸 데이터가 가치 있는 쪽으로 올라가는 길입니다.');
+}
+function act2(f){var i=sel2;if(f==='reset'){init2();fill2();return;}if(!can2(i,f))return;var r=row2(f);if(r[3]==='암묵지')pe2[i]++;else dc2[i]++;log2.push({n:KNOW[i].n,f:r[2],t:r[3],name:f,pe:pe2[i],dc:dc2[i]});fill2();}
+/* ═══ §3 ═══ */
+var S3=2,P3=0;
+function shift3(s,p){return PRICE.map(function(row,k){return k===s?row.map(function(x){return Math.floor((x*(100+p)+50)/100);}):row.slice();});}
+function prices3(){return shift3(S3,P3);}
+function dikw(price){
+ var info=ITEMNAME.map(function(n,i){var col=price.map(function(r){return r[i];}),s=col.indexOf(Math.min.apply(null,col));return {n:n,p:col[s],s:s};});
+ var wins=[0,0,0];info.forEach(function(x){wins[x.s]++;});
+ var totals=price.map(function(r){return r.reduce(function(a,b){return a+b;},0);});
+ var mw=Math.max.apply(null,wins),topW=[0,1,2].filter(function(k){return wins[k]===mw;});
+ var bt=totals.indexOf(Math.min.apply(null,totals));
+ var opt=info.reduce(function(a,x){return a+x.p;},0);
+ return {info:info,wins:wins,totals:totals,topW:topW,bt:bt,opt:opt};
+}
+function chg3(p1){var d0=dikw(PRICE),d1=dikw(p1),cells=0,info=0,know=0,i0=d0.wins.concat(d0.totals),i1=d1.wins.concat(d1.totals);
+ PRICE.forEach(function(r,s){r.forEach(function(x,i){if(x!==p1[s][i])cells++;});});
+ d0.info.forEach(function(x,i){if(x.p!==d1.info[i].p||x.s!==d1.info[i].s)info++;});
+ i0.forEach(function(x,i){if(x!==i1[i])info++;});
+ var sv0=d0.totals[d0.bt]-d0.opt,sv1=d1.totals[d1.bt]-d1.opt;
+ if(d0.bt!==d1.bt)know++;if(d0.opt!==d1.opt)know++;if(sv0!==sv1)know++;
+ return {cells:cells,info:info,ni:d0.info.length+i0.length,know:know,nk:3,wis:d0.topW.join()!==d1.topW.join(),sv0:sv0,sv1:sv1};}
+function fill3(){
+ btns('f3',STORE.map(function(s,i){return [i,s];}),S3,'s');$('o3').textContent=(P3>0?'+':'')+P3;
+ var pr=prices3(),d=dikw(pr),ncell=pr.length*ITEMNAME.length;
+ var rows=pr.map(function(row,s){return trow([STORE[s]].concat(row.map(function(p,i){var k=d.info[i].s===s?'bst':'';if(s===S3&&P3!==0)k+=' chg';return {k:k.trim(),h:fm(p)};})).concat([fm(d.totals[s])]));});
+ H('tb3',tbl(['마트(원)'].concat(ITEMNAME).concat(['한 곳에서 다 사면']),[])+rows.join(''));
+ var tw=d.topW.map(function(k){return STORE[k];}).join('·');
+ H('d3a','<b>1층 데이터</b><br>가격표 '+ncell+'칸의 수치입니다. 아직 어떤 칸도 다른 칸과 비교하지 않았습니다.');
+ H('d3b','<b>2층 정보</b> (품목마다 비교)<br>'+d.info.map(function(x){return x.n+' '+fm(x.p)+'원('+STORE[x.s]+')';}).join(', ')+'<br>최저가 횟수: '+STORE.map(function(s,k){return s+' '+d.wins[k];}).join(', ')+'<br>한 곳에서 다 사면: '+STORE.map(function(s,k){return s+' '+fm(d.totals[k])+'원';}).join(', ')+'<br>초록 테두리 칸이 품목별 최저가입니다.');
+ var tw0=d.topW.map(function(k){return STORE[k];}).join('·');
+ H('d3c','<b>3층 지식</b> (행동 결정)<br>한 곳만 간다면 합계가 가장 싼 <b>'+STORE[d.bt]+'</b>('+fm(d.totals[d.bt])+'원)입니다. 여러 곳을 돌면 품목마다 가장 싼 곳에서 사서 <b>'+fm(d.opt)+'원</b>이고 '+(d.totals[d.bt]-d.opt>0?'<b>'+fm(d.totals[d.bt]-d.opt)+'원</b> 덜 듭니다.':'절약액이 <b>0원</b>입니다(그 한 마트가 모든 품목에서 가장 쌉니다).'));
+ var sv=d.totals[d.bt]-d.opt;
+ H('d3d','<b>4층 지혜</b> (추론)<br>최저가를 가장 자주 차지한 '+tw0+'는 아직 비교하지 않은 다른 문구류도 쌀 것이라고 내다봅니다. 확인하지 않은 추론이라 틀릴 수 있습니다'+(d.topW.length===1&&d.topW[0]!==d.bt?' — 이 가격표만 봐도 '+tw0+'의 합계는 '+STORE[d.bt]+'보다 비쌉니다.':'.'));
+ var same=d.topW.length===1&&d.topW[0]===d.bt;
+ H('ro3','최저가를 가장 자주 차지한 마트는 <b>'+tw+'</b>('+d.wins[d.topW[0]]+'번'+(d.topW.length>1?', 동률':'')+'), 한 곳에서 다 살 때 합계가 가장 싼 마트는 <b>'+STORE[d.bt]+'</b>입니다. 두 답은 <b>'+(same?'같은 마트':'다른 마트')+'</b>입니다.'+(P3===0?' 지금은 가격을 바꾸지 않은 원래 가격표입니다.':' 지금은 '+STORE[S3]+' 가격을 '+(P3>0?'+':'')+P3+'% 옮겨 놓은 가정입니다.'));
+ var ch=chg3(pr);
+ H('ro3b',P3===0?'가격을 바꾸지 않아 원래 가격표와 달라진 값이 없습니다.':'<b>이 가격 변화가 바꾼 값</b> — 데이터 <b>'+ch.cells+'칸</b>(전체 '+ncell+'칸 중), 정보 <b>'+ch.info+'개</b>(품목별 최저가 '+ITEMNAME.length+'개·최저가 횟수 '+PRICE.length+'개·합계 '+PRICE.length+'개, 모두 '+ch.ni+'개 중), 지식 <b>'+ch.know+'개</b>(한 곳만 갈 마트·품목마다 싸게 살 때의 합계·절약액, 모두 '+ch.nk+'개 중, 절약액 '+fm(ch.sv0)+'원 → '+fm(ch.sv1)+'원), 지혜가 기대는 가장 자주 최저가인 마트는 <b>'+(ch.wis?'바뀜':'그대로')+'</b>.');
+}
+function fill3c(){
+ var d=dikw(PRICE),tw=d.topW.map(function(k){return STORE[k];}).join('·'),sv=d.totals[d.bt]-d.opt;
+ var big=0;ITEMNAME.forEach(function(n,i){var a=PRICE.reduce(function(s,r){return s+r[i];},0);var b=PRICE.reduce(function(s,r){return s+r[big];},0);if(a>b)big=i;});
+ var ex={s:2,p:10},m=chg3(shift3(ex.s,ex.p));
+ var ex={s:2,p:10},m=chg3(shift3(ex.s,ex.p));
+ H('cn3','<b>같은 가격표가 층을 오를 때마다 다른 말을 합니다.</b> 데이터는 숫자 '+(PRICE.length*ITEMNAME.length)+'개, 정보는 품목별 최저가와 마트별 횟수·합계(「'+tw+'가 가장 자주 이기지만 합계는 '+STORE[d.bt]+'가 가장 싸다」), 지식은 그 정보를 놓고 정한 행동(한 곳만 간다면 '+STORE[d.bt]+', 여러 곳을 돌면 품목마다 싼 곳 — 절약액 '+fm(sv)+'원), 지혜는 그 너머를 내다보는 추론(「'+tw+'는 비교하지 않은 다른 문구류도 쌀 것이다」, 확인하지 않아 틀릴 수 있음)입니다. 가격을 바꾸면 먼저 바뀌는 것은 가격표의 칸(데이터)이고, 위층은 그 변화가 비교의 결과를 바꿀 때만 바뀝니다. 예를 들어 '+STORE[ex.s]+' 가격을 '+ex.p+'% 올리면 데이터는 '+m.cells+'칸이 바뀌지만 정보는 '+m.ni+'개 중 '+m.info+'개, 지식은 '+m.nk+'개 중 '+m.know+'개(절약액 '+fm(m.sv0)+'원에서 '+fm(m.sv1)+'원)이고, 지혜가 기대는 마트는 '+(m.wis?'바뀝니다':'그대로입니다')+'. 층이 바뀌는 순서가 아니라 <b>얼마나 많은 값이 함께 바뀌는지</b>가 층마다 다릅니다.');
+ H('qa3','원래 가격표에서 최저가 횟수는 <b>'+tw+'</b>가 가장 많지만 합계는 <b>'+STORE[d.bt]+'</b>가 가장 쌉니다. 횟수는 품목마다 한 번씩 이겼는지만 세므로 얼마나 싸게 이겼는지가 들어가지 않습니다. 합계는 값이 큰 품목('+ITEMNAME[big]+')의 가격 차이가 한 번에 크게 반영됩니다. 그래서 두 질문은 서로 다른 답을 낼 수 있습니다. 이 두 정보가 엇갈릴 때 어느 쪽을 따를지, 아니면 품목마다 싼 곳을 고를지를 정하는 것이 지식 층의 행동 결정이고, 결정하려는 일(여러 곳을 돌지, 한 곳만 갈지)에 달려 있습니다.');
+ H('ret3','<b>§3 의 매듭.</b> 처음 물음 — 가격표만 쥐고 있으면 어디서 사야 할지 알 수 없다 — 에 이 가격표는 이렇게 답합니다. 비교하면 품목별 최저가와 마트별 횟수·합계(정보)가 나오고, 그 정보를 놓고 「한 곳만 간다면 '+STORE[d.bt]+', 여러 곳을 돌면 품목마다 싼 곳」으로 정하면 한 곳만 쓸 때보다 '+fm(sv)+'원 덜 드는 길(지식)이 나옵니다. 그 너머 「'+tw+'는 비교하지 않은 다른 문구류도 쌀 것이다」는 확인하지 않은 추론(지혜)입니다. 다음 절은 이런 데이터를 한 곳에 안전하게 담는 그릇, 데이터베이스입니다.');
+}
+/* ═══ §4 ═══ */
+var M4='file',SEL4=5,F4=0,cp4,db4,last4;
+function init4(){cp4=FILES.map(function(f){var o={};f.ids.forEach(function(i){o[i]=oldPh(i);});return o;});db4={};PEOPLE.forEach(function(p){db4[p.id]=oldPh(p.id);});last4=null;}
+function inFile(fi,id){return FILES[fi].ids.indexOf(id)>=0;}
+function filesOf(id){return FILES.map(function(f,i){return i;}).filter(function(i){return inFile(i,id);});}
+function mism4(){var n=0;PEOPLE.forEach(function(p){var v={};filesOf(p.id).forEach(function(i){v[cp4[i][p.id]]=1;});if(Object.keys(v).length>1)n++;});return n;}
+function fill4(){
+ if(M4==='file'&&!inFile(F4,SEL4))F4=filesOf(SEL4)[0];
+ btns('f4m',[['file','부서별 파일 방식'],['db','통합 DB 방식']],M4,'m');
+ btns('f4p',PEOPLE.map(function(p){return [p.id,p.n];}),SEL4,'p');
+ btns('f4f',FILES.map(function(f,i){return [i,f.n];}),F4,'f',function(i){return M4==='db'||!inFile(+i,SEL4);});
+ var fo=filesOf(SEL4),nf=fo.length,nm=pname(SEL4);
+ $('ap4').textContent=M4==='file'?'선택한 파일의 사본만 고치기':'UPDATE 한 번으로 고치기';
+ $('all4').textContent=M4==='file'?'모든 파일의 사본 고치기 ('+nf+'번 수정)':'(고칠 사본이 하나뿐입니다)';$('all4').disabled=(M4==='db');
+ $('rl4f').style.display=M4==='file'?'':'none';$('f4f').style.display=M4==='file'?'':'none';
+ var nw=newPh(SEL4),anyNew=false,i;
+ if(M4==='file')fo.forEach(function(k){if(cp4[k][SEL4]===nw)anyNew=true;});
+ var chips=FILES.map(function(f,k){
+  if(!inFile(k,SEL4))return '<span class="cp">'+f.n+'<small>이 부서에 없음</small></span>';
+  var v=M4==='file'?cp4[k][SEL4]:db4[SEL4],cls=v===nw?'ok':((M4==='file'&&anyNew)?'bad':'');
+  return '<span class="cp '+cls+'">'+f.n+'<small>'+v+(cls==='bad'?' (옛 값)':'')+'</small></span>';}).join('');
+ H('ch4',chips);
+ function tb(h,rowsHtml){return '<div class="tbwrap"><table class="gt">'+h+rowsHtml+'</table></div>';}
+ if(M4==='file'){
+  H('tb4',FILES.map(function(f,k){return '<div><div class="rowlab">'+f.n+' 파일 ('+f.ids.length+'줄)</div>'+tb(tbl(['id','이름','연락처'],[]),f.ids.map(function(id){return trow([String(id),pname(id),{h:cp4[k][id],k:(id===SEL4?'sel':'')}]);}).join(''))+'</div>';}).join(''));
+ }else{
+  H('tb4','<div><div class="rowlab">사람 표 (people, '+PEOPLE.length+'줄)</div>'+tb(tbl(['id','이름','연락처'],[]),PEOPLE.map(function(p){return trow([String(p.id),p.n,{h:db4[p.id],k:(p.id===SEL4?'sel':'')}]);}).join(''))+'</div><div><div class="rowlab">부서 소속 표 (member, '+FILES.reduce(function(a,f){return a+f.ids.length;},0)+'줄)</div>'+tb(tbl(['부서','id'],[]),FILES.map(function(f){return f.ids.map(function(id){return trow([f.n,String(id)],id===SEL4?'hi':'');}).join('');}).join(''))+'</div>');
+ }
+ var rows=FILES.reduce(function(a,f){return a+f.ids.length;},0),mm=mism4();
+ if(M4==='file'){
+  var stale=fo.filter(function(k){return anyNew&&cp4[k][SEL4]!==nw;}).map(function(k){return FILES[k].n;});
+  H('ro4','세 파일의 줄을 더하면 <b>'+rows+'줄</b>이지만 서로 다른 사람은 <b>'+PEOPLE.length+'명</b>이라 <b>'+(rows-PEOPLE.length)+'줄</b>이 겹칩니다. '+nm+eun(nm)+' <b>'+nf+'개 파일</b>에 있습니다. '+(anyNew?'새 번호가 들어간 사본 '+(nf-stale.length)+'개, 옛 값이 남은 파일 <b>'+stale.length+'개</b>'+(stale.length?' ('+stale.join('·')+')':'')+'입니다.':'아직 고치지 않았습니다.')+' 연락처가 서로 어긋난 사람은 <b>'+mm+'명</b>입니다.');
+ }else{
+  H('ro4','통합 DB 는 사람 표에 <b>'+PEOPLE.length+'줄</b>만 있어서 같은 사람이 둘로 나뉘지 않습니다. '+nm+'의 연락처를 고치는 UPDATE 는 <b>한 번</b>이고(영향받은 줄 1개), 세 부서 화면이 같은 한 줄을 읽으므로 옛 값이 남는 사본이 <b>0개</b>입니다. 어긋날 수 있는 사본이 없으므로 어긋난 사람은 <b>0명</b>입니다.');
+ }
+ H('cn4','<b>같은 사람의 기록이 여러 곳에 있으면 고칠 곳도 여러 곳이고, 한 곳이라도 빠지면 어긋납니다.</b> '+nm+eun(nm)+' 파일 '+nf+'곳에 있어서 한 곳만 고치면 '+(nf-1)+'곳이 옛 값으로 남습니다. 통합 DB 는 기록이 한 줄이라 한 번으로 끝납니다. 이것이 통합(중복 최소화)과 변화되는 데이터(항상 최신 상태 유지)가 한꺼번에 얽히는 자리입니다.');
+ H('ret4','<b>§4 의 매듭.</b> 처음 물음 — 부서마다 파일을 따로 두면 같은 사람이 여러 곳에 적히고 고칠 때 어긋난다 — 는 줄 수 '+rows+'과 서로 다른 사람 '+PEOPLE.length+'명의 차이('+(rows-PEOPLE.length)+'줄)로 보였고, 해법은 그 줄을 한 곳으로 모아 id 로 부서와 이어 붙이는 통합이었습니다. 다음 절은 이렇게 모은 한 곳을 SQL 로 쓰는 방식입니다.');
+}
+function apply4(all){
+ var nw=newPh(SEL4);
+ if(M4==='db'){db4[SEL4]=nw;}
+ else if(all){filesOf(SEL4).forEach(function(k){cp4[k][SEL4]=nw;});}
+ else{cp4[F4][SEL4]=nw;}
+ fill4();}
+/* ═══ §5 ═══ */
+var P5={id:5,r:50,nw:false};
+function sum5(arr,key,n){var o=[];for(var k=0;k<n;k++)o.push(0);arr.forEach(function(x){o[key(x)]+=x.a;});return o;}
+function calc5(){var aff=0;var after=ORD.map(function(o){var a=o.amt;if(P5.nw||o.id===P5.id){a=Math.floor(a*(100-P5.r)/100);aff++;}return {id:o.id,p:o.p,m:o.m,a:a,a0:o.amt};});
+ var bp0=sum5(ORD.map(function(o){return {p:o.p,m:o.m,a:o.amt};}),function(x){return x.p;},4),bm0=sum5(ORD.map(function(o){return {p:o.p,m:o.m,a:o.amt};}),function(x){return x.m-1;},3);
+ return {aff:aff,after:after,bp0:bp0,bm0:bm0,bp1:sum5(after,function(x){return x.p;},4),bm1:sum5(after,function(x){return x.m-1;},3)};}
+function bars5(id,labels,v0,v1){var mx=Math.max.apply(null,v0);
+ H(id,labels.map(function(l,i){var w=Math.max(0,v1[i]/mx*100),ch=v1[i]!==v0[i];
+  return '<div style="display:grid;grid-template-columns:4.2rem 1fr;gap:.4rem;align-items:center;margin:.25rem 0;font-size:.84rem"><span>'+l+'</span><span><span style="display:block;height:.7rem;border-radius:4px;background:var('+(ch?'--warn':'--accent2')+');width:'+w.toFixed(1)+'%"></span><span style="font-variant-numeric:tabular-nums">'+fm(v1[i])+'원'+(ch?' <small style="color:var(--soft)">(원래 '+fm(v0[i])+')</small>':'')+'</span></span></div>';}).join(''));}
+function fill5(){
+ $('o5a').textContent=P5.id;$('o5b').textContent=P5.r;$('w5').setAttribute('aria-pressed',P5.nw?'true':'false');
+ var c=calc5();
+ H('sql5','<span class="ln">UPDATE orders</span><span class="ln">   SET amt = amt * (100 - '+P5.r+') / 100'+(P5.nw?';</span><span class="ln">-- WHERE 가 없습니다: 모든 행이 대상입니다</span>':'</span><span class="ln on">WHERE id = '+P5.id+';</span>'));
+ var s0=c.bp0.reduce(function(a,b){return a+b;},0),s1=c.bp1.reduce(function(a,b){return a+b;},0),m1=c.bm1.reduce(function(a,b){return a+b;},0);
+ H('ro5','<b>영향받은 줄 수 '+c.aff+'개</b>(24건 중). 전체 금액 '+fm(s0)+'원 → '+fm(s1)+'원('+(s1-s0>=0?'+':'−')+fm(Math.abs(s1-s0))+'원)입니다.'+(P5.r===0?' 환불 비율이 0% 라서 줄은 선택됐지만 값은 그대로입니다.':'')+' 검산: 상품별 합 '+fm(s1)+'원, 월별 합 '+fm(m1)+'원 — '+(s1===m1?'같습니다.':'다릅니다.'));
+ bars5('bp5',PRODUCT,c.bp0,c.bp1);bars5('bm5',['1월','2월','3월'],c.bm0,c.bm1);
+ var w0=Math.max(1,Math.min(ORD.length-8,P5.id-4)),win=c.after.slice(w0-1,w0+8);
+ H('tb5',tbl(['id','상품','월','원래 금액','고친 뒤 금액'],win.map(function(o){return {cls:o.a!==o.a0?'hi':'',c:[String(o.id),PRODUCT[o.p],o.m+'월',fm(o.a0),fm(o.a)]};})));
+ T('tn5','원장 24건 중 주문 번호 '+win[0].id+'~'+win[win.length-1].id+' 줄만 보입니다. 색이 칠해진 줄이 이 문장으로 바뀐 줄이고, 보이지 않는 줄은 영향받은 줄 수에 이미 세어져 있습니다.');
+ var tp=PRODUCT[ORD[P5.id-1].p],tm=ORD[P5.id-1].m;
+ H('cn5',P5.nw?'<b>WHERE 를 빼면 UPDATE 는 표의 모든 행을 고칩니다.</b> 영향받은 줄이 '+c.aff+'개이고 네 상품과 세 달의 합계가 모두 한꺼번에 변합니다. 한 건을 고치려던 문장이 전체를 바꾼 것입니다.':'<b>같은 원장을 두 방식으로 쓰면 읽는 단위가 다릅니다.</b> OLTP 는 id '+P5.id+'번 한 줄(영향받은 줄 '+c.aff+'개)만 바꿉니다. OLAP 는 그 한 줄이 속한 묶음 두 곳(상품 '+tp+'·'+tm+'월)의 합계에 반영된 것을 전체 '+ORD.length+'건을 다시 훑어 확인합니다. 주황색 막대가 바뀐 묶음입니다.');
+ H('ret5','<b>§5 의 매듭.</b> 처음 물음 — 한 곳에 담아 두었다면 어떻게 꺼내고 고치는가 — 에 SQL 의 두 문장이 답했습니다. 거래 한 건을 즉시 반영하는 UPDATE(OLTP)와, 쌓인 전체를 묶어 합하는 SELECT … GROUP BY(OLAP)입니다. 두 방식이 서로 방해하지 않도록 분석용 DW 를 따로 두는 것이 실무의 선택입니다. 다음 절은 한 번의 거래가 고치는 일이 둘 이상일 때입니다.');
+}
+/* ═══ §6 ═══ */
+var W6,D6,a6,b6,msg6,TOT6=ACC0.A+ACC0.B;
+function init6(){W6={A:ACC0.A,B:ACC0.B};D6={A:ACC0.A,B:ACC0.B};a6=false;b6=false;msg6='아직 아무것도 실행하지 않았습니다. 1)부터 눌러 보세요.';}
+function pend6(){return a6||b6;}
+function fill6(){
+ $('b6a').disabled=a6;$('b6b').disabled=b6;$('b6c').disabled=!pend6();$('b6d').disabled=!pend6();$('b6e').disabled=!pend6();
+ var sw=W6.A+W6.B,sd=D6.A+D6.B;
+ H('tb6',tbl(['계좌','commit 된 잔액 (다른 사용자에게 보임)','묶음 안에서 보이는 잔액'],[{c:['A',fm(D6.A)+'원',fm(W6.A)+'원']},{c:['B',fm(D6.B)+'원',fm(W6.B)+'원']},{c:['합계','<b'+(sd!==TOT6?' style="color:var(--bad)"':'')+'>'+fm(sd)+'원</b>','<b'+(sw!==TOT6?' style="color:var(--bad)"':'')+'>'+fm(sw)+'원</b>']}]));
+ H('ro6',msg6+' 처음 합계는 <b>'+fm(TOT6)+'원</b>이고, 지금 commit 된 합계는 <b>'+fm(sd)+'원</b>, 묶음 안의 합계는 <b>'+fm(sw)+'원</b>입니다.');
+ H('cn6','<b>이체의 두 단계는 둘 다 commit 되거나 둘 다 취소되어야 하고, 묶음 단위로 이를 지켜 주는 것이 DBMS 입니다.</b> 출금만 하고 장애가 나면 묶음 안의 합계는 '+fm(TOT6-XFER)+'원으로 줄지만, commit 하지 않았으므로 장애 때 모두 사라져 commit 된 합계는 '+fm(TOT6)+'원 그대로입니다. 반면 입금을 빠뜨린 채 commit 을 누르면(눌러 보세요) DBMS 는 그 묶음을 정상으로 보고 그대로 확정합니다. 어느 고침을 한 묶음에 담을지는 쓰는 사람의 몫이고, 이 화면에서 합계 '+fm(TOT6)+'원을 지키는 것은 두 UPDATE 를 한 묶음으로 짠다는 약속입니다.');
+ H('ret6','<b>§6 의 매듭.</b> 처음 물음 — 고치는 일이 둘인데 하나에서 멈추면 돈이 사라진다 — 에는 트랜잭션이 답합니다. 두 UPDATE 를 한 묶음으로 두고 commit 으로 함께 확정하거나 rollback 으로 함께 취소하면 합계 '+fm(TOT6)+'원이 지켜집니다(원자성·일관성). 다음 절은 이렇게 담아 둔 기록이 사회 전체의 바탕이 되는 모습입니다.');
+}
+function act6(k){
+ if(k==='a'){W6.A-=XFER;a6=true;msg6='출금 UPDATE 를 실행했습니다. 묶음 안에서만 A 가 줄었고 아직 commit 하지 않았습니다.';}
+ else if(k==='b'){W6.B+=XFER;b6=true;msg6='입금 UPDATE 를 실행했습니다. 묶음 안에서만 B 가 늘었고 아직 commit 하지 않았습니다.';}
+ else if(k==='c'){var ok=a6&&b6;D6={A:W6.A,B:W6.B};a6=false;b6=false;msg6=ok?'commit 했습니다. 두 단계가 함께 확정되었습니다.':'한 단계만 한 채 commit 했습니다. DBMS 는 이 묶음을 정상으로 보고 그대로 확정했고, 합계가 어긋난 상태가 남았습니다.';}
+ else if(k==='d'){W6={A:D6.A,B:D6.B};a6=false;b6=false;msg6='연결이 끊겼습니다. commit 하지 않은 고침은 모두 사라지고 commit 된 상태로 돌아갔습니다(rollback 과 같은 결과).';}
+ else if(k==='e'){W6={A:D6.A,B:D6.B};a6=false;b6=false;msg6='rollback 했습니다. commit 하지 않은 고침을 모두 취소했습니다.';}
+ else{init6();}
+ fill6();}
+/* ═══ §7 ═══ */
+var I7=0;
+function route7(step){var pts=GPS.filter(function(p){return p.t%step===0;}),d=0,i;for(i=1;i<pts.length;i++)d+=Math.sqrt(Math.pow(pts[i].x-pts[i-1].x,2)+Math.pow(pts[i].y-pts[i-1].y,2));
+ var mins=pts[pts.length-1].t-pts[0].t;return {pts:pts,d:d,mins:mins,v:d/(mins/60)};}
+function fill7(){
+ var st=STEPS7[I7],r=route7(st);$('o7').textContent=st;
+ H('sql7','<span class="ln on">SELECT t, x, y FROM gps WHERE t % '+st+' = 0 ORDER BY t;</span><span class="ln">-- t 가 '+st+'의 배수인 기록만 읽습니다: '+r.pts.length+'개</span>');
+ H('tb7',tbl(['기록 간격','쓰는 점','총 거리','걸린 시간','평균 속도'],STEPS7.map(function(s,k){var q=route7(s);return {cls:k===I7?'hi':'',c:[s+'분마다',q.pts.length+'개',pf(q.d,2)+'km',q.mins+'분',pf(q.v,1)+'km/h']};})));
+ H('ro7','<b>'+st+'분마다 기록</b>한 점 '+r.pts.length+'개로 총 거리는 <b>'+pf(r.d,2)+'km</b>, '+r.mins+'분 동안 이동했으므로 평균 속도는 <b>'+pf(r.v,1)+'km/h</b>입니다.');
+ var a=route7(STEPS7[0]),z=route7(STEPS7[2]);
+ H('cn7','<b>기록을 드문드문 쓰면 거리가 같거나 짧게 나옵니다.</b> 5분마다 쓰면 '+pf(a.d,2)+'km, 20분마다 쓰면 '+pf(z.d,2)+'km 로 '+pf(a.d-z.d,2)+'km 짧습니다. 중간 점을 건너뛰면 꺾인 길이 곧게 펴지는데 곧은 길은 꺾인 길보다 길 수 없기 때문입니다. 걸린 시간은 같으므로 평균 속도도 같은 비율로 달라집니다. 쓰는 점이 '+a.pts.length+'개에서 '+z.pts.length+'개로 줄면(저장하는 기록이 줄면) 거리는 '+pf(a.d-z.d,2)+'km('+pf((a.d-z.d)/a.d*100,1)+'%) 짧아집니다. 기록을 얼마나 촘촘히 쌓을지는 저장하는 양과 계산의 정확도 사이에서 정합니다.');
+ H('ret7','<b>§7 의 매듭.</b> 처음 물음 — 기록이 쌓여 있어야 얼마나 멀리, 얼마나 빨리 갔는지 알 수 있다 — 에 이 기록은 이렇게 답합니다. 5분마다 기록이 있으면 '+pf(a.d,2)+'km, 평균 '+pf(a.v,1)+'km/h 를 계산할 수 있고, 기록이 더 드물면 같은 이동이 더 느리고 짧은 것으로 읽힙니다. 이 DB 가 사회의 바탕 시설인 까닭은 계산이 아니라 이 기록을 한 곳에 모아 여러 기관이 같은 순간에 조회하게 하는 데 있습니다.');
+ draw7();
+}
+function draw7(){
+ var cv=$('cv7'),s=setup(cv,260);if(!s)return;var ctx=s.x,c=C(),W=s.w,Hh=s.h;
+ ctx.clearRect(0,0,W,Hh);
+ var L=48,R=16,Tp=18,B=40,xr=[0,5.5],yr=[0,2.4];
+ function X(v){return L+(v-xr[0])/(xr[1]-xr[0])*(W-L-R);}function Y(v){return Hh-B-(v-yr[0])/(yr[1]-yr[0])*(Hh-B-Tp);}
+ [0,1,2,3,4,5].forEach(function(v){line(ctx,X(v),Tp,X(v),Hh-B,c.rule,1);txt(ctx,v+'',X(v),Hh-B+16,c.soft,'center','12px sans-serif');});
+ [0,0.5,1,1.5,2].forEach(function(v){line(ctx,L,Y(v),W-R,Y(v),c.rule,1);txt(ctx,v+'',L-6,Y(v)+4,c.soft,'right','12px sans-serif');});
+ line(ctx,L,Hh-B,W-R,Hh-B,c.soft,1.2);line(ctx,L,Tp,L,Hh-B,c.soft,1.2);
+ txt(ctx,'동쪽으로 이동한 거리 (km)',(L+W-R)/2,Hh-8,c.soft,'center','12px sans-serif');
+ ctx.save();ctx.translate(13,(Tp+Hh-B)/2);ctx.rotate(-Math.PI/2);txt(ctx,'북쪽 (km)',0,0,c.soft,'center','12px sans-serif');ctx.restore();
+ var st=STEPS7[I7],r=route7(st),i;
+ for(i=1;i<GPS.length;i++)line(ctx,X(GPS[i-1].x),Y(GPS[i-1].y),X(GPS[i].x),Y(GPS[i].y),c.rule,2,[4,4]);
+ for(i=1;i<r.pts.length;i++)line(ctx,X(r.pts[i-1].x),Y(r.pts[i-1].y),X(r.pts[i].x),Y(r.pts[i].y),c.acc,2.6);
+ GPS.forEach(function(p){var used=p.t%st===0;dotAt(ctx,X(p.x),Y(p.y),used?5:3.5,used?c.acc:c.soft);txt(ctx,p.t+'분',X(p.x)+(p.t===0?18:0),p.t===10?Y(p.y)+20:Y(p.y)-(p.t===0?6:10),used?c.ink:c.soft,'center','12px sans-serif');});
+}
+/* ═══ 문제 자료 표 ═══ */
+function initData(){
+ H('dtA',tbl(['값','저장된 값','수치로 다루는 뜻','구조'],ITEMS.map(function(it){return {c:[esc(it.n),showV(it),it.m?'있음':'없음',it.s]};})));
+ H('dtB',tbl(['지식','처음 모양'],KNOW.map(function(k){return {c:[esc(k.n),k.f?'형식지':'암묵지']};})));
+ H('dtC',tbl(['마트(원)'].concat(ITEMNAME),PRICE.map(function(r,s){return {c:[STORE[s]].concat(r.map(fm))};})));
+ H('dtD',tbl(['id','이름','연락처','들어 있는 파일'],PEOPLE.map(function(p){return {c:[String(p.id),p.n,oldPh(p.id),filesOf(p.id).map(function(i){return FILES[i].n;}).join('·')]};})));
+ H('dtE',tbl(['월'].concat(PRODUCT.map(function(n,p){return n+'('+fm(UNIT[p])+'원)';})).concat(['합계']),[1,2,3].map(function(m){var q=[0,1,2,3].map(function(p){return ORD.filter(function(o){return o.m===m&&o.p===p;}).length;});return {c:[m+'월'].concat(q.map(function(v){return v+'건';})).concat([q.reduce(function(a,b){return a+b;},0)+'건'])};})));
+ H('dtF',tbl(['시각 t(분)','동쪽 x(km)','북쪽 y(km)'],GPS.map(function(p){return {c:[String(p.t),pf(p.x,1),pf(p.y,1)]};})));
+ T('pyCode',PY_CODE);T('pyOut',PY_OUT);T('pyEnv',PY_ENV);
+}
+function init(){
+ init2();init4();init6();
+ onBtn('f1',function(b){R1=b.getAttribute('data-v');fill1();});
+ onBtn('f2a',function(b){sel2=+b.getAttribute('data-i');fill2();});
+ onBtn('f2b',function(b){act2(b.getAttribute('data-v'));});
+ onBtn('f3',function(b){S3=+b.getAttribute('data-s');fill3();});
+ $('s3').addEventListener('input',function(e){P3=+e.target.value;fill3();});
+ onBtn('f4m',function(b){M4=b.getAttribute('data-m');fill4();});
+ onBtn('f4p',function(b){SEL4=+b.getAttribute('data-p');fill4();});
+ onBtn('f4f',function(b){F4=+b.getAttribute('data-f');fill4();});
+ $('ap4').addEventListener('click',function(){apply4(false);});
+ $('all4').addEventListener('click',function(){apply4(true);});
+ $('rs4').addEventListener('click',function(){init4();fill4();});
+ $('s5a').addEventListener('input',function(e){P5.id=+e.target.value;fill5();});
+ $('s5b').addEventListener('input',function(e){P5.r=+e.target.value;fill5();});
+ $('w5').addEventListener('click',function(){P5.nw=!P5.nw;fill5();});
+ ['a','b','c','d','e','f'].forEach(function(k){$('b6'+k).addEventListener('click',function(){act6(k);});});
+ $('togD').addEventListener('click',function(){var b=$('dtabAll'),on=b.style.display==='none';b.style.display=on?'':'none';$('togD').textContent='자료 한 번에 보기 ('+(on?'접기':'펼치기')+')';});
+ $('s7').addEventListener('input',function(e){I7=+e.target.value;fill7();});
+ fill1();fill1c();fill2();fill3();fill3c();fill4();fill5();fill6();fill7();
+}
+window.addEventListener('resize',function(){draw7();});
+try{init();initData();}catch(e){var m=document.createElement('pre');m.textContent='오류: '+e.message+'\n'+e.stack;document.body.insertBefore(m,document.body.firstChild);throw e;}
+
+</script>
+<script src="../../adp/tutor.js"></script>

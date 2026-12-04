@@ -14,6 +14,7 @@
  * 층 순서: 상단바 40 · 계정 메뉴 50 → 이 팝업은 60(항상 위).
  */
 (function(){
+  var QNA_ROOT = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : '';
   if(window.__adpQna) return; window.__adpQna = true;
 
   var css = document.createElement('style');
@@ -101,7 +102,7 @@
       if(TOPICS[slug]) return cb(TOPICS[slug]);
       if(loading[slug]) return loading[slug].push(cb);
       loading[slug] = [cb];
-      var base = /\/labs\//.test(location.pathname) ? '../topics/' : './topics/';
+      var base = QNA_ROOT ? QNA_ROOT + 'topics/' : (/\/labs\//.test(location.pathname) ? '../topics/' : './topics/');   // 이 파일 옆의 topics/ (다른 트랙 폴더에서 불러도 같은 곳)
       var s = document.createElement('script');
       s.src = base + slug + '.js';
       s.onload = s.onerror = function(){

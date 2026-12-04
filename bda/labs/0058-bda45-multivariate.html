@@ -1,0 +1,988 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 45장 · 다변량 분석 심화 (적합성·요인 수·회전·다차원척도법·정준상관)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../adp/apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fb:disabled{opacity:.45;cursor:default}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.gt td.l2{text-align:left}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.gt td.bad{color:var(--bad);font-weight:700}
+.gt td.ok{color:var(--good);font-weight:700}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+td.l2{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.eq math[display="block"]{margin:1.1rem 0}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+.rep b{color:var(--accent)}
+.fb.onA{background:var(--warn);color:var(--paper);border-color:var(--warn)}
+.fb.onB{background:var(--good);color:var(--paper);border-color:var(--good)}
+.fb.onS{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td.l2{text-align:left}
+.cards5{display:grid;gap:.4rem}
+.cards5 .fb{text-align:left;font-weight:500;line-height:1.4;width:100%}
+.fb.ok{border-color:var(--good);border-width:2px}
+.fb.no{border-color:var(--bad);border-width:2px}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+code{overflow-wrap:anywhere}
+.warnbox{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent);padding:.6rem .9rem;border-radius:8px;font-size:.9rem;margin:.6rem 0}
+.warnbox b{color:var(--bad)}
+code.re{overflow-wrap:anywhere;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;background:var(--code);padding:.1rem .3rem;border-radius:5px}
+.sc{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:9px;padding:.5rem .7rem;margin:.45rem 0;background:var(--card);font-size:.88rem;line-height:1.5}
+.sc.hit{border-left-color:var(--good)}.sc.miss{border-left-color:var(--bad)}.sc.neu{border-left-color:var(--warn)}
+.sc small{display:block;margin-top:.25rem;color:var(--soft);font-size:.82rem}
+.gt td.col,.gt th.col{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:800}
+.gt td.z{color:var(--soft);opacity:.55}
+.ctrl3{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.5rem 0}
+.ctrl3 label{font-size:.88rem;display:inline-flex;gap:.35rem;align-items:center;min-height:44px}
+.ctrl3 input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.ctrl3 select{min-height:44px;font-size:.95rem;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);padding:0 .4rem}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<body>
+<div class="wrap">
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 분석기법 보강 · 다변량 분석 심화</span></nav>
+
+<p class="eyebrow">빅데이터 분석 45장 · 문서형 실험실</p>
+<h1>변수들 뒤의 구조를 읽는 법 — 줄일 만한 자료인가·요인 수·적재량과 회전·거리 지도·두 변수 묶음의 관계 (다변량 분석 심화)<small>여러 변수가 한꺼번에 얽힌 표에서 「변수 뒤에 몇 가지 원인이 있는가」(요인분석, §1~§3), 「대상 사이의 거리만 알 때 어떻게 지도로 그리나」(다차원척도법, §4), 「변수 묶음 둘 사이에 관계가 있는가」(정준상관분석, §5)를 차례로 풀고, 마지막으로 상황마다 무엇을 쓸지 고릅니다(§6). 요인분석은 먼저 줄일 만한 자료인지 살피고(§1), 요인 수를 정하고(§2), 요인이 읽히도록 돌려 봅니다(§3). 화면의 숫자는 §7 의 Python 코드 출력과 같은 값입니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 상관행렬의 KMO 와 바틀렛 검정, 고유값과 요인 수, 주축 요인분석의 공통성·적재량, 배리맥스 회전 각도와 회전 후 적재량, 원두 8종의 고전 다차원척도법 스트레스와 2차원 좌표, 문항을 두 묶음으로 나눈 정준상관과 윌크스 검정입니다.">
+  <b>[문제]</b> 한 회사가 직원 30명에게 업무 설문 6문항(이해도·흥미·성과체감·몰입·신뢰·잔류의향)을 물었습니다. 점수는 1~10 점이고 소수 한 자리입니다. 이 30명은 전체 직원에서 뽑은 <b>표본</b>이고, 알고 싶은 것은 30명 각자가 아니라 <b>6문항 뒤의 구조</b>입니다. 자료는 가상의 예이고, 30×6 표는 아래 단추로 펼칠 수 있습니다. 또 다른 자료로 <b>원두 8종</b>(A~H)의 산미·단맛·바디·쓴맛을 0~10 점으로 매긴 표가 있습니다(아래 §4). 8종이 분석 대상 전부입니다.
+  <div class="fbrow"><button class="fb" id="togX" type="button">직원 30명 × 6문항 표 (펼치기)</button></div>
+  <div class="dtab" id="dtabX" style="display:none"><div class="tbwrap"><table class="gt" id="dtX"></table></div></div>
+  <b>이 자료로 무엇을 묻는가</b> — 여섯 가지이고 모두 답안의 길입니다.
+  <ol>
+    <li>6문항에 요인분석을 해도 되는지 KMO 와 바틀렛 구형성 검정으로 쓰세요(§1).</li>
+    <li>고유값으로 요인 수를 정하고, 그 수에서 공통성과 설명되는 비율을 쓰고 주성분분석(14장)과 견주세요(§2).</li>
+    <li>2요인의 적재량을 회전 전과 후로 쓰고, 각 요인이 어느 문항들인지 해석하세요(§3).</li>
+    <li>원두 8종의 거리 행렬에서 차원별 스트레스와 2차원 좌표를 쓰고 지도의 축이 무엇을 뜻하는지 쓰세요(§4).</li>
+    <li>문항을 두 묶음으로 나눠 정준상관과 윌크스 검정을 쓰고, 묶음 구성을 바꾸면 무엇이 달라지는지 쓰세요(§5).</li>
+    <li>같은 표를 두고 던지는 네 가지 질문에 어떤 기법을 쓸지 고르세요(§6).</li>
+  </ol>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다. 직원 표는 §7 코드의 규칙으로 만들고, 그 규칙은 문제를 푸는 데 쓰지 않습니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>자료는 §7 코드 안에 들어 있어 따로 내려받을 파일이 없습니다. §7 의 코드를 <code>mv45.py</code> 라는 이름으로 저장합니다.</li>
+    <li>같은 폴더에서 터미널에 <code>python mv45.py</code> 를 입력하면 몇 초 안에 끝나고 절 표시([§1]·[§2] 처럼 그 숫자를 쓰는 절의 번호)가 붙은 출력 줄이 나옵니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>필요한 도구는 코드를 돌리기 전에 터미널에서 <code>pip install numpy scipy scikit-learn</code> 을 한 번 실행합니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>상관행렬·편상관·KMO·바틀렛 구형성 검정·표본의 흔들림(한 명씩 빼기·붓스트랩) — §1</li>
+    <li>요인·적재량·공통성·고유분산·고유값·스크리 그림·주성분분석·자유도 — §2</li>
+    <li>회전·배리맥스·단순 구조·Kaiser 정규화·직교 회전과 사각 회전 — §3</li>
+    <li>거리 행렬·다차원척도법·이중중심화·스트레스 — §4</li>
+    <li>정준상관·정준변수·구조상관·윌크스 람다·순열 검정 — §5</li>
+  </ol>
+  <div class="note"><b>비슷해 보이는 낱말</b> — 이 편에서 헷갈리기 쉬운 짝입니다. <b>요인</b>(factor)은 문항 뒤에 있다고 보는 숨은 원인이고, <b>주성분</b>(component)은 변수들의 가중합으로 만든 새 변수입니다. 둘 다 상관행렬을 고유분해해서 나오지만 요인은 모형이 가정하는 원인이고 주성분은 압축한 결과입니다(§2). <b>적재량</b>은 문항이 요인에 실린 정도이고 상관계수와 비슷하게 −1~1 사이로 읽습니다. <b>정준상관</b>은 이름에 「상관」이 들어 있지만 변수 둘이 아니라 변수 <b>묶음</b> 둘 사이의 값입니다(§5). 이 편의 <b>거리</b>는 원두 속성 네 개의 차이로 잰 유클리드 거리이고, 40장의 군집 분석에서 쓴 거리와 같은 종류입니다. 14장 「데이터 전처리」의 <b>주성분</b>과 이 편의 주성분은 같은 것입니다.</div>
+  <div class="note"><b>문자 약속</b>: <b>n</b> 은 직원 수(30), <b>m</b> 은 문항 수(6), <b>R</b> 은 상관행렬, <b>L</b> 은 적재량 표, <b>k</b> 는 요인 수 또는 지도의 차원 수, <b>h²</b> 는 공통성, <b>u</b> 는 고유분산, <b>λ</b>(람다)는 고유값, <b>θ</b>(세타)는 회전 각도, <b>V</b> 는 배리맥스 기준값, <b>D</b> 는 거리 행렬, <b>s</b> 와 <b>t</b> 는 정준상관에서 묶음 X 와 묶음 Y 의 변수 수, <b>ρ</b>(로)는 정준상관, <b>Λ</b>(대문자 람다)는 윌크스 람다입니다. 이 편에서 「p 값」은 늘 <b>p 값</b>이라고 쓰고 글자 p 하나로 쓰지 않습니다. 수는 따로 밝히지 않으면 처음 상태(문항 6개 전부, 요인 2개, 처음 묶음)의 값입니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편은 변수들 뒤의 구조를 읽는 여섯 걸음을 따라갑니다. <b>살피기 → 줄이기 → 돌려 읽기 → 거리로 그리기 → 묶음 잇기 → 고르기</b>. 살피기는 줄일 만한 자료인지 보는 일, 줄이기는 요인 수를 정하고 적재량을 구하는 일, 돌려 읽기는 같은 정보를 해석하기 쉬운 각도로 다시 보는 일, 거리로 그리기는 대상 사이의 거리만으로 지도를 만드는 일, 묶음 잇기는 변수 묶음 둘 사이의 관계를 재는 일, 고르기는 질문에 맞는 기법을 가리는 일입니다. 실기 답안도 같은 순서(적합성 → 요인 수 → 적재량·회전 → 해석)로 씁니다. 이 편이 정한 약속 — 직원 30명·문항 6개, 시드 4502, 순열 300번 — 은 설명을 위한 값이고, 문제가 값을 주면 그대로 따릅니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th></tr>
+    <tr><td>§1 줄일 만한 자료인가</td><td class="l">상관행렬, KMO, 바틀렛 구형성 검정, 문항을 빼 보기</td><td><b>살피기</b></td></tr>
+    <tr><td>§2 요인은 몇 개인가</td><td class="l">고유값, 스크리 그림, 주축 요인분석, 공통성, 주성분분석과의 차이</td><td><b>줄이기</b></td></tr>
+    <tr><td>§3 적재량을 돌려 읽다</td><td class="l">회전 각도, 배리맥스 기준값, 단순 구조, 해석</td><td><b>돌려 읽기</b></td></tr>
+    <tr><td>§4 거리로 지도를 그리다</td><td class="l">거리 행렬, 이중중심화, 차원 수와 스트레스, 축의 해석</td><td><b>거리로 그리기</b></td></tr>
+    <tr><td>§5 두 변수 묶음의 관계</td><td class="l">정준상관, 윌크스 검정, 순열 검정, 묶음 구성 바꾸기</td><td><b>묶음 잇기</b></td></tr>
+    <tr><td>§6 언제 무엇을 쓸 것인가</td><td class="l">같은 표에 던지는 네 질문과 다른 장의 기법</td><td><b>고르기</b></td></tr>
+    <tr><td>§7 답안과 요점</td><td class="l">Python 코드와 출력, 시험 환경에서 쓰는 코드, 답안 문장 예, 외울 것</td><td>전 걸음</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§7 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 문항 6개가 얽혀 있다: 줄이기 전에 줄일 만한 자료인지 먼저 본다</h2>
+<p class="where">뼈대 걸음 <b>살피기</b> — 변수들이 서로 얼마나 얽혀 있는지 숫자로 잽니다.</p>
+<p style="font-size:.94rem">처음 물음은 이것입니다. <b>6문항은 서로 다른 여섯 가지를 재고 있나요, 아니면 몇 가지 마음을 여러 문장으로 묻고 있나요?</b> 30×6 표를 눈으로 훑어서는 알 수 없습니다. 먼저 문항 둘씩의 상관계수를 모두 모은 표가 필요합니다. 문항이 6개이면 쌍은 6×5÷2 = 15개이고, 이것을 6×6 칸에 채운 표가 <b>상관행렬</b>(correlation matrix, 기호 R)입니다. 대각선은 자기 자신과의 상관이라 늘 1 입니다.</p>
+<p style="font-size:.94rem">그런데 상관행렬이 있어도 바로 줄일 수는 없습니다. 줄이려면 두 가지가 맞아야 합니다. <b>첫째</b>, 문항들이 서로 상관이 있어야 합니다. 모든 쌍의 상관이 0 이면 묶을 것이 없습니다. 이것을 검정하는 것이 <b>바틀렛 구형성 검정</b>이고, 귀무가설은 「상관행렬이 단위행렬(대각선만 1 이고 나머지는 모두 0)이다」입니다. 통계량은 상관행렬의 행렬식(고유값의 곱)이 1 에서 얼마나 멀어지는지로 만듭니다.</p>
+<div class="eq">
+  <span class="eqlab">바틀렛 구형성 검정의 통계량 (자유도 m(m−1)/2 의 카이제곱 분포와 견줌)</span>
+  <math display="block"><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mn>2</mn><mi>m</mi><mo>+</mo><mn>5</mn></mrow><mn>6</mn></mfrac><mo stretchy="false">)</mo></mrow><mo>·</mo><mi>ln</mi><mo stretchy="false">|</mo><mi>R</mi><mo stretchy="false">|</mo></math>
+  <span class="note">|R| 은 상관행렬의 행렬식입니다. 모든 쌍의 상관이 0 이면 |R| = 1 이라 통계량이 0 이고, 상관이 클수록 |R| 이 작아져 통계량이 커집니다.</span>
+</div>
+<p style="font-size:.94rem"><b>둘째</b>, 쌍마다의 상관이 「다른 문항을 모두 고려한 뒤에도」 남아 있어야 합니다. 문항 A 와 B 가 상관이 높아도 둘 다 문항 C 와 닮아서 그런 것이라면, C 의 영향을 뺀 뒤 A 와 B 에는 남는 관계가 없습니다. 이렇게 나머지 문항의 영향을 뺀 상관을 <b>편상관</b>(partial correlation, q)이라 부릅니다. 요인분석은 「몇 개의 공통 원인이 상관을 만든다」는 모형이므로, 쌍 상관은 큰데 편상관도 크면(쌍끼리만 따로 얽혀 있으면) 공통 원인으로 설명이 안 됩니다. 이 비율을 재는 값이 <b>KMO</b>(Kaiser-Meyer-Olkin)이고, 문항 하나씩에 대해 구한 값은 <b>MSA</b>(표본 적절성 측도)입니다.</p>
+<div class="eq">
+  <span class="eqlab">KMO — 상관의 제곱이 (상관의 제곱 + 편상관의 제곱)에서 차지하는 몫</span>
+  <math display="block"><mtext>KMO</mtext><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></munder><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></munder><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></munder><msubsup><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mo>−</mo><mfrac><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msqrt><mrow><msub><mi>S</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><msub><mi>S</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub></mrow></msqrt></mfrac><mo>,</mo><mspace width="1em"/><mi>S</mi><mo>=</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></math>
+  <span class="note">편상관이 작을수록 KMO 는 1 에 가까워집니다. 읽는 눈금은 문헌에 흔히 인용되는 카이저의 구분을 씁니다: 0.9 이상 매우 훌륭(marvelous), 0.8 대 훌륭(meritorious), 0.7 대 보통(middling), 0.6 대 평범(mediocre), 0.5 대 나쁨(miserable), 0.5 미만 받아들일 수 없음(unacceptable). 요인분석을 해 볼 최소선은 교재에 따라 0.5 또는 0.6 으로 하나로 정해져 있지 않고, 이 편은 0.6 을 선으로 씁니다. 문제가 선을 주면 그것을 따르고, 주지 않으면 쓴 선을 답안에 적습니다. 통계 검정이 아니라 경험칙입니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 아래 표의 색 칸에서 앞 세 문항끼리, 뒤 세 문항끼리 상관이 큰 덩어리가 보이는지 2) 문항을 하나씩 빼 보면서 KMO 와 바틀렛 값이 함께 움직이는 모습 3) 가장 MSA 가 낮은 문항을 빼면 전체 KMO 가 정말 오르는지.</div>
+<div class="lab">
+  <div class="labtitle">문항 고르기 — 체크한 문항만으로 상관행렬·KMO·바틀렛 검정을 다시 계산</div>
+  <div class="fbrow" id="f1p"></div>
+  <div class="ctrl3" id="s1v"></div>
+  <div><canvas id="cv1h"></canvas></div>
+  <div class="legend" id="lg1"></div>
+  <div class="readout" id="ro1"></div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <p class="note" id="tb1n"></p>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<p style="font-size:.94rem" id="smp1"></p>
+<div class="qna" data-label="KMO 가 낮으면 요인분석을 못 하나요?" data-q="KMO 가 낮으면 요인분석을 못 하나요?">
+  <p id="qa1a"></p>
+</div>
+<div class="qna" data-label="바틀렛 검정에서 p 값이 작으면 충분한가요?" data-q="바틀렛 검정에서 p 값이 작으면 충분한가요?">
+  <p id="qa1b"></p>
+</div>
+<p style="font-size:.94rem" id="ret1"></p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 요인이 몇 개인지 모른다: 상관행렬의 고유값으로 정하고, 주성분과 무엇이 다른지 본다</h2>
+<p class="where">뼈대 걸음 <b>줄이기</b> — 6문항을 적은 수의 요인으로 줄이고 그 요인이 문항을 얼마나 설명하는지 잽니다.</p>
+<p style="font-size:.94rem">§1 에서 줄일 만하다는 것은 알았습니다. 그러면 몇 개로 줄일까요? 먼저 <b>요인분석이 무엇을 가정하는지</b>부터 정합니다. 표준화한 문항 하나는 <b>요인</b>(factor) 몇 개의 가중합에 그 문항만의 잡음이 더해진 것이라고 봅니다. 가중치가 <b>적재량</b>(loading)입니다. 따라서 문항의 분산 1 은 둘로 나뉩니다. 요인들이 설명하는 몫이 <b>공통성</b>(communality, h²)이고, 그 문항에만 있는 나머지가 <b>고유분산</b>(unique variance, u)입니다.</p>
+<div class="eq">
+  <span class="eqlab">요인분석 모형 — 표준화한 문항 j 의 분산 1 을 나눈다</span>
+  <math display="block"><msub><mi>z</mi><mi>j</mi></msub><mo>=</mo><msub><mi>L</mi><mrow><mi>j</mi><mn>1</mn></mrow></msub><msub><mi>F</mi><mn>1</mn></msub><mo>+</mo><msub><mi>L</mi><mrow><mi>j</mi><mn>2</mn></mrow></msub><msub><mi>F</mi><mn>2</mn></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><msub><mi>e</mi><mi>j</mi></msub><mo>,</mo><mspace width="1em"/><mn>1</mn><mo>=</mo><msubsup><mi>h</mi><mi>j</mi><mn>2</mn></msubsup><mo>+</mo><msub><mi>u</mi><mi>j</mi></msub><mo>,</mo><mspace width="1em"/><msubsup><mi>h</mi><mi>j</mi><mn>2</mn></msubsup><mo>=</mo><munder><mo>∑</mo><mi>f</mi></munder><msubsup><mi>L</mi><mrow><mi>j</mi><mi>f</mi></mrow><mn>2</mn></msubsup></math>
+  <span class="note">F 는 요인(숨은 원인), e 는 그 문항만의 잡음입니다. 공통성은 그 문항의 적재량을 제곱해 더한 값입니다.</span>
+</div>
+<p style="font-size:.94rem">이제 막힘이 드러납니다. <b>요인 수는 자료가 알려 주지 않습니다.</b> 분석하는 사람이 정해야 합니다. 길잡이는 상관행렬의 <b>고유값</b>(eigenvalue, λ)입니다. 고유값은 상관행렬을 가장 잘 설명하는 방향 하나가 가져가는 분산이고, 큰 것부터 나열하면 합이 문항 수 6 입니다. 표준화한 문항 하나의 분산이 1 이므로, 고유값이 1 보다 작은 방향은 문항 한 개만큼도 설명하지 못합니다. 그래서 <b>고유값이 1 보다 큰 방향의 수</b>를 요인 수로 삼는 규칙(카이저 기준)이 있습니다. 고유값을 큰 순서로 막대로 그린 <b>스크리 그림</b>(scree plot)에서 막대가 급히 꺾이는 곳 앞까지를 요인으로 읽는 방법도 함께 씁니다. 둘 다 약속이고 정답을 보장하지 않습니다.</p>
+<p style="font-size:.94rem">또 하나 헷갈리는 짝이 있습니다. 상관행렬을 고유분해해 새 변수를 만드는 방법은 14장 「데이터 전처리」에서 본 <b>주성분분석</b>(PCA)이 이미 있습니다. 여기서 쓰는 고유값도 같은 값입니다. 차이는 목적입니다. 주성분분석은 상관행렬의 대각선 1 을 그대로 두고 <b>전체 분산 6 을 최대한 적은 새 변수로 압축</b>합니다. 요인분석은 대각선을 공통성으로 바꾼 <b>축소 상관행렬</b>을 고유분해해 <b>문항들이 공유하는 분산만</b> 요인으로 설명하려 합니다. 이 편의 요인분석은 <b>주축 요인분석</b>입니다. 공통성의 시작값으로 문항 하나를 나머지 문항 전부로 설명한 결정계수(R²)를 쓰고, 축소 상관행렬을 고유분해해 적재량을 구한 뒤, 그 적재량의 제곱합으로 공통성을 다시 계산하는 일을 변하지 않을 때까지 되풀이합니다. 되풀이는 공통성의 변화가 1e-7 보다 작아지면 끝나고 최대 2000번입니다. 열마다 적재량의 합이 양수가 되게 부호를 맞춥니다(고유벡터의 부호는 임의이기 때문입니다).</p>
+<p style="font-size:.94rem">요인 수에는 <b>위쪽 한계</b>도 있습니다. 요인분석은 상관행렬의 값을 모형으로 다시 만들어 맞추는 일이라서, 맞출 값(방정식)의 수와 모형이 정할 값(모르는 수)의 수를 세어 봐야 합니다. 문항이 m 개이면 상관행렬에서 서로 다른 값은 대각선 m 개를 포함해 m(m+1)/2 개입니다(6문항이면 21개). 모르는 수는 적재량 m×k 개와 고유분산 m 개입니다. 다만 요인 축을 직각으로 돌려도 같은 모형이라 그 자유로운 몫 k(k−1)/2 개는 모르는 수에서 뺍니다. 방정식의 수에서 모르는 수를 뺀 값이 <b>자유도</b>(degrees of freedom, df)입니다.</p>
+<div class="eq">
+  <span class="eqlab">요인분석 모형의 자유도 — 맞출 값의 수 − 정할 값의 수</span>
+  <math display="block"><mtext>df</mtext><mo>=</mo><mfrac><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac><mo>−</mo><mrow><mo>[</mo><mi>m</mi><mi>k</mi><mo>+</mo><mi>m</mi><mo>−</mo><mfrac><mrow><mi>k</mi><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac><mo>]</mo></mrow><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac></math>
+  <span class="note">m 은 문항 수, k 는 요인 수입니다. 0 이면 방정식과 모르는 수가 같아 자료로 모형이 맞는지 따져 볼 여지가 없는 경계이고, 음수이면 모르는 수가 더 많아 해가 하나로 정해지지 않습니다.</span>
+</div>
+<div class="tbwrap"><table class="gt" id="tbDf"></table></div>
+<p class="note" id="pDf"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 고유값 막대에서 1 보다 큰 것이 몇 개이고 3번째부터 얼마나 낮아지는지 2) 요인 수를 늘릴 때 설명되는 비율(공통분산 비율)과 같은 수의 주성분분석 값이 각각 얼마나 움직이는지 3) 요인 수 3개로 올렸을 때 되풀이가 어떻게 되는지와 표 위에 붙는 경고.</div>
+<div class="lab">
+  <div class="labtitle">요인 수 고르기 — 주축 요인분석의 공통성과 설명 비율, 주성분분석과 나란히</div>
+  <div><canvas id="cv2s"></canvas></div>
+  <div class="legend" id="lg2"></div>
+  <div class="ctrl"><label for="s2k">요인 수 k</label><input type="range" id="s2k" min="1" max="3" step="1" value="2"><output id="o2k"></output></div>
+  <p class="warnbox" id="w2" style="display:none"></p>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+  <div class="readout" id="ro2"></div>
+  <p class="note" id="ro2b"></p>
+</div>
+<div class="concl"><p id="cn2"></p></div>
+<div class="qna" data-label="요인 수를 정하는 다른 방법은 없나요?" data-q="요인 수를 정하는 다른 방법은 없나요?">
+  <p id="qa2a"></p>
+</div>
+<div class="qna" data-label="최대가능도법은 무엇이 다른가요?" data-q="최대가능도법으로 요인분석을 하면 무엇이 다른가요?">
+  <p id="qa2b"></p>
+</div>
+<p style="font-size:.94rem" id="ret2"></p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 적재량이 비스듬히 걸쳐 읽히지 않는다: 같은 평면에서 축을 돌려 단순한 모양을 찾는다</h2>
+<p class="where">뼈대 걸음 <b>돌려 읽기</b> — 요인 수는 그대로 두고 좌표축의 방향만 바꿔 해석하기 쉬운 적재량을 찾습니다.</p>
+<p style="font-size:.94rem" id="p3a"></p>
+<p style="font-size:.94rem">다행히 같은 정보를 다른 눈으로 볼 길이 있습니다. 적재량 표의 한 줄(문항 하나)은 요인 평면 위의 한 점 (L<sub>1</sub>, L<sub>2</sub>)이고, 공통성은 그 점이 원점에서 떨어진 거리의 제곱입니다. 요인 축 두 개를 원점을 중심으로 <b>같이 돌리면</b> 점의 위치와 거리는 그대로이고 축에서 읽는 값만 바뀝니다. 이것이 <b>회전</b>(rotation)입니다. 회전해도 공통성은 변하지 않으니 설명하는 정보는 같고, 읽기만 쉬워집니다. 각도 θ 로 돌린 적재량은 아래 식으로 계산합니다.</p>
+<div class="eq">
+  <span class="eqlab">각도 θ 의 회전 — 새 적재량 = 옛 적재량 × 회전 행렬</span>
+  <math display="block"><mrow><mo stretchy="false">(</mo><msubsup><mi>L</mi><mrow><mi>j</mi><mn>1</mn></mrow><mo>′</mo></msubsup><mo>,</mo><msubsup><mi>L</mi><mrow><mi>j</mi><mn>2</mn></mrow><mo>′</mo></msubsup><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><mi>j</mi><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>L</mi><mrow><mi>j</mi><mn>2</mn></mrow></msub><mo stretchy="false">)</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><mi>cos</mi><mi>θ</mi></mtd><mtd><mo>−</mo><mi>sin</mi><mi>θ</mi></mtd></mtr><mtr><mtd><mi>sin</mi><mi>θ</mi></mtd><mtd><mi>cos</mi><mi>θ</mi></mtd></mtr></mtable><mo>]</mo></mrow></math>
+  <span class="note">θ = 0° 이면 회전 전 그대로입니다. 새 요인 1 의 적재량은 점을 방향 (cos θ, sin θ) 로 내린 그림자이고, 새 요인 2 는 그와 직각인 방향의 그림자입니다.</span>
+</div>
+<p style="font-size:.94rem">그러면 어느 각도가 좋은가요? 각 문항이 <b>한 요인에는 크게, 다른 요인에는 거의 0</b> 으로 실리는 모양을 <b>단순 구조</b>(simple structure)라 부르고, 위에서 정한 문턱(한 요인에 0.5 이상, 다른 요인에 0.3 이하)을 만족하는 문항의 수로 이 모양을 셉니다. 이 모양에 가까운 각도를 하나로 고르는 기준이 <b>배리맥스</b>(varimax, 분산 최대화)입니다. 요인 열마다 적재량의 <b>제곱</b>을 만들고 그 분산을 구해 열을 더한 값 V 를 최대로 만드는 각도를 고릅니다. 제곱의 분산이 크다는 것은 큰 적재량은 더 크고 작은 적재량은 더 작아 둘로 갈린다는 뜻입니다. 이 편은 0°~90° 를 0.1° 간격으로 훑어 V 가 가장 큰 각도를 고릅니다(V 는 90° 마다 같은 값이 되풀이되므로 이 범위면 충분합니다). 회전 행렬 하나만 쓰므로 두 축이 직각을 유지하는 <b>직교 회전</b>입니다.</p>
+<div class="eq">
+  <span class="eqlab">배리맥스 기준값 V — 열마다 「적재량 제곱의 분산」을 더한다</span>
+  <math display="block"><mi>V</mi><mo>=</mo><munder><mo>∑</mo><mi>f</mi></munder><mrow><mo>[</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>L</mi><mrow><mi>j</mi><mi>f</mi></mrow><mn>4</mn></msubsup><mo>−</mo><msup><mrow><mo>(</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>L</mi><mrow><mi>j</mi><mi>f</mi></mrow><mn>2</mn></msubsup><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></mrow></math>
+  <span class="note">이 편은 적재량을 그대로 넣은 식을 씁니다. 문항마다 적재량의 길이(공통성의 제곱근)로 나눠 넣는 방식(Kaiser 정규화)도 있고, 라이브러리·버전에 따라 기본이 다를 수 있습니다. 두 방식의 차이는 아래 질문과 §7 의 표에 계산해 두었습니다.</span>
+</div>
+<p style="font-size:.94rem" id="p3v"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 슬라이더로 θ 를 돌릴 때 점들은 그대로이고 축만 도는 모습과, 표의 적재량이 따라 움직이는 모습 2) 공통성 합이 어느 각도에서도 변하지 않는 것과 요인별 제곱합만 바뀌는 것 3) 단순 구조인 문항 수가 같게 나오는 각도의 범위와, 그 범위 안에서 기준값 V 가 가장 큰 각도.</div>
+<div class="lab">
+  <div class="labtitle">회전 각도 θ — 점(문항)은 그대로, 축만 돌린다</div>
+  <div class="fbrow" id="f3p"></div>
+  <div class="ctrl"><label for="s3t">회전 각도 θ</label><input type="range" id="s3t" min="0" max="90" step="0.1" value="0"><output id="o3t"></output></div>
+  <div><canvas id="cv3"></canvas></div>
+  <div class="legend" id="lg3"></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="readout" id="ro3"></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<div class="qna" data-label="직교 회전과 사각 회전은 어떻게 다른가요?" data-q="직교 회전과 사각 회전은 어떻게 다른가요?">
+  <p id="qa3a"></p>
+</div>
+<div class="qna" data-label="회전하면 요인이 정말 둘이라는 증거가 되나요?" data-q="회전해서 깔끔해졌으면 요인이 정말 둘이라는 증거인가요?">
+  <p id="qa3b"></p>
+</div>
+<div class="qna" data-label="Kaiser 정규화를 하면 무엇이 달라지나요?" data-q="문항마다 길이를 맞추는 정규화(Kaiser 정규화)를 하면 배리맥스 결과가 어떻게 달라지나요?">
+  <p id="qa3c"></p>
+</div>
+<p style="font-size:.94rem" id="ret3"></p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 알고 있는 것이 대상 사이의 거리뿐이다: 거리를 지키는 지도를 만든다</h2>
+<p class="where">뼈대 걸음 <b>거리로 그리기</b> — 대상들을 평면 위의 점으로 놓아 점 사이 거리가 원래 거리와 최대한 같게 합니다.</p>
+<p style="font-size:.94rem">여기서부터는 다른 자료입니다. 원두 8종(A~H)을 산미·단맛·바디·쓴맛 네 속성으로 매긴 표입니다. 처음 물음은 이것입니다. <b>속성이 네 개나 되는 8종을 한 장의 그림으로 보여 줄 수 있나요? 서로 닮은 원두는 가깝게, 다른 원두는 멀게요.</b> 속성이 둘이면 그냥 산점도를 그리면 되지만 넷은 그릴 수 없습니다. 속성 표를 직접 쓰지 않고 「원두 둘 사이가 얼마나 다른가」만 모은 표로도 같은 일을 할 수 있어야 하는 경우도 많습니다(설문에서 사람들이 「두 제품이 얼마나 닮았나」를 직접 매긴 표처럼 속성표가 없는 자료). 이 표가 <b>거리 행렬</b>(distance matrix, D)입니다. 원두 둘의 거리는 네 속성 차이의 제곱을 더해 제곱근을 한 값(유클리드 거리)으로 잽니다.</p>
+<div class="lab">
+  <div class="labtitle">원두 8종의 속성(0~10 점)과 거리 행렬 D</div>
+  <div class="tbwrap"><table class="gt" id="tbB"></table></div>
+  <div class="tbwrap"><table class="gt" id="tbD"></table></div>
+  <p class="note" id="tbDn"></p>
+</div>
+<p style="font-size:.94rem">원두 8종은 네 개의 속성으로 매겨져 있으므로 원래는 4차원 공간의 점 8개입니다. 이 점들을 2차원 평면에 옮기면서 거리를 지키려는 방법을 <b>다차원척도법</b>(multidimensional scaling, MDS)이라 부릅니다. 이 편은 고전적 방법(classical MDS)을 씁니다. 거리만 알아도 좌표를 되찾을 수 있다는 점이 놀랍습니다. 먼저 거리의 제곱표 D² 에서 행 평균·열 평균·전체 평균을 빼는 <b>이중중심화</b>를 하면, 점들의 무게중심을 원점으로 놓았을 때의 내적표 B 가 거리만으로 만들어집니다. 그 B 를 고유분해해 큰 고유값 k 개의 방향을 좌표축으로 삼고, 좌표는 고유벡터에 고유값의 제곱근을 곱해 구합니다.</p>
+<div class="eq">
+  <span class="eqlab">고전적 다차원척도법 — 거리에서 좌표까지</span>
+  <math display="block"><mi>B</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>J</mi><msup><mi>D</mi><mn>2</mn></msup><mi>J</mi><mo>,</mo><mspace width="1em"/><mi>J</mi><mo>=</mo><mi>I</mi><mo>−</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mn>1</mn><msup><mn>1</mn><mi>T</mi></msup><mo>,</mo><mspace width="1em"/><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="false">(</mo><msqrt><msub><mi>λ</mi><mn>1</mn></msub></msqrt><msub><mi>v</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>,</mo><mo>…</mo><mo>,</mo><msqrt><msub><mi>λ</mi><mi>k</mi></msub></msqrt><msub><mi>v</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">D² 는 거리를 칸마다 제곱한 표, J 는 평균을 빼 주는 행렬, n 은 대상 수(여기서는 8), λ 와 v 는 B 의 고유값과 고유벡터입니다. 축의 부호는 임의라서 절댓값이 가장 큰 좌표가 양수가 되게 맞춥니다.</span>
+</div>
+<p style="font-size:.94rem">그러면 지도가 거리를 얼마나 잘 지켰는지는 어떻게 잴까요? 지도 위 두 점의 거리 d̂ 와 원래 거리 d 의 차이를 모든 쌍에서 제곱해 더하고, 원래 거리의 제곱합으로 나눈 값의 제곱근이 <b>스트레스</b>(stress)입니다. 이 편은 크러스칼의 스트레스-1 꼴을 씁니다. 0 이면 거리를 완전히 지킨 것이고 클수록 많이 구겨진 것입니다. 흔한 관례는 0.2 근처는 나쁜 편, 0.1 근처는 보통, 0.05 근처는 좋은 편, 0.025 근처는 아주 좋은 편입니다. 경험칙이고 통계 검정이 아닙니다.</p>
+<div class="eq">
+  <span class="eqlab">스트레스 (크러스칼 스트레스-1)</span>
+  <math display="block"><mtext>스트레스</mtext><mo>=</mo><msqrt><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msup><mrow><mo>(</mo><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mover><mi>d</mi><mo>^</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msubsup><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></mfrac></msqrt></math>
+  <span class="note">d 는 원래 거리, d̂ 는 지도(k 차원 좌표)에서 다시 잰 거리이고, 합은 서로 다른 쌍마다 한 번씩 더합니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 차원 k 를 1 에서 4 로 올릴 때 스트레스가 어떻게 줄어드는지와 고유값이 어디서 0 에 닿는지 2) 두 원두를 골랐을 때 원래 거리와 지도 거리의 차이 3) 지도의 축이 네 속성 중 무엇과 같이 움직이는지.</div>
+<div class="lab">
+  <div class="labtitle">차원 k 와 지도 — 원래 거리를 얼마나 지키는가</div>
+  <div class="ctrl"><label for="s4k">지도의 차원 수 k</label><input type="range" id="s4k" min="1" max="4" step="1" value="2"><output id="o4k"></output></div>
+  <div class="ctrl3"><label>두 원두의 거리 견주기: <select id="s4a"></select></label><label><select id="s4b"></select></label></div>
+  <div><canvas id="cv4"></canvas></div>
+  <div class="legend" id="lg4"></div>
+  <div class="readout" id="ro4"></div>
+  <div class="tbwrap"><table class="gt" id="tb4"></table></div>
+  <div class="tbwrap"><table class="gt" id="tb4a"></table></div>
+  <p class="note" id="tb4n"></p>
+</div>
+<div class="concl"><p id="cn4"></p></div>
+<div class="qna" data-label="MDS 와 주성분분석은 같은 건가요?" data-q="다차원척도법과 주성분분석은 같은 건가요?">
+  <p id="qa4a"></p>
+</div>
+<div class="qna" data-label="scikit-learn 의 MDS 는 무엇이 다른가요?" data-q="scikit-learn 의 MDS 는 이 방법과 무엇이 다른가요?">
+  <p id="qa4b"></p>
+</div>
+<p style="font-size:.94rem" id="ret4"></p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 변수 둘이 아니라 변수 묶음 둘의 관계를 묻는다: 묶음마다 합쳐 만든 점수끼리 상관을 최대로</h2>
+<p class="where">뼈대 걸음 <b>묶음 잇기</b> — 직원 자료로 돌아가, 문항을 두 묶음으로 나눠 묶음 사이의 관계를 잽니다.</p>
+<p style="font-size:.94rem">다시 직원 30명의 6문항입니다. 이번 물음은 이것입니다. <b>앞 세 문항(이해도·흥미·성과체감)과 뒤 세 문항(몰입·신뢰·잔류의향)은 서로 관계가 있나요?</b> 문항 쌍 상관을 하나씩 보면 3×3 = 9개 숫자가 나오고, 어느 것을 대표로 말해야 할지 막힙니다. 한 숫자로 줄이는 방법은 이렇습니다. 묶음 X 의 세 문항을 가중합해서 점수 U 를 만들고, 묶음 Y 의 세 문항도 가중합해 점수 V 를 만든 뒤, U 와 V 의 상관이 <b>가장 커지도록 가중치를 고릅니다.</b> 그런데 가중치를 전부 2배로 키워도 상관은 그대로여서, 크기를 묶어 두는 규칙이 없으면 「가장 크게」가 정해지지 않습니다. 그래서 문항을 표준화한 값(평균 0, 표준편차 1)에 가중치를 곱해 더하고, U 와 V 의 분산이 각각 1 이 되도록 가중치의 크기를 정합니다. 이렇게 하면 U 와 V 의 눈금이 표준편차 1 짜리로 같아지고, 가중치는 「표준화한 문항이 1 만큼 오를 때 점수가 오르는 양」으로 읽힙니다. 이렇게 만든 U, V 가 <b>정준변수</b>이고 그 상관이 <b>정준상관</b>(canonical correlation, ρ)입니다. 첫 쌍을 정한 뒤 그와 무관한 방향에서 다시 상관이 가장 큰 쌍을 찾는 일을 되풀이하면 정준상관은 s 와 t 중 작은 수만큼 나옵니다. 계산은 세 상관행렬(묶음 X 안, 묶음 Y 안, 둘 사이)에서 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">정준상관의 제곱 = 아래 행렬의 큰 고유값부터</span>
+  <math display="block"><msubsup><mi>ρ</mi><mi>c</mi><mn>2</mn></msubsup><mo>=</mo><mi>c</mi><mtext> 번째 큰 고유값</mtext><mo stretchy="false">(</mo><msubsup><mi>R</mi><mrow><mi>x</mi><mi>x</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>R</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><msubsup><mi>R</mi><mrow><mi>y</mi><mi>y</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>R</mi><mrow><mi>y</mi><mi>x</mi></mrow></msub><mo stretchy="false">)</mo></math>
+  <span class="note">R<sub>xx</sub> 는 묶음 X 문항끼리의 상관행렬, R<sub>yy</sub> 는 묶음 Y 문항끼리, R<sub>xy</sub> 는 X 문항과 Y 문항 사이의 상관표이고 R<sub>yx</sub> 는 그 뒤집은 표입니다. 이 편의 계산은 같은 값을 대칭 행렬로 바꿔(콜레스키 분해) 구합니다.</span>
+</div>
+<div class="eq">
+  <span class="eqlab">가중치의 크기 규칙과 가중치를 구하는 길</span>
+  <math display="block"><mtext>분산</mtext><mo stretchy="false">(</mo><mi>U</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>a</mi><mi>T</mi></msup><msub><mi>R</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mi>a</mi><mo>=</mo><mn>1</mn><mo>,</mo></math>
+  <math display="block"><mtext>분산</mtext><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>b</mi><mi>T</mi></msup><msub><mi>R</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub><mi>b</mi><mo>=</mo><mn>1</mn></math>
+  <math display="block"><msubsup><mi>R</mi><mrow><mi>x</mi><mi>x</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>R</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><msubsup><mi>R</mi><mrow><mi>y</mi><mi>y</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>R</mi><mrow><mi>y</mi><mi>x</mi></mrow></msub><mi>a</mi><mo>=</mo><msup><mi>ρ</mi><mn>2</mn></msup><mi>a</mi><mo>,</mo></math>
+  <math display="block"><mi>b</mi><mo>=</mo><mfrac><mn>1</mn><mi>ρ</mi></mfrac><msubsup><mi>R</mi><mrow><mi>y</mi><mi>y</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>R</mi><mrow><mi>y</mi><mi>x</mi></mrow></msub><mi>a</mi></math>
+  <span class="note">a 는 묶음 X 문항에 곱하는 가중치(문항 수만큼의 숫자 열), b 는 묶음 Y 의 가중치이고 위첨자 T 는 행과 열을 뒤집는 전치입니다. 위의 두 식이 크기 규칙입니다. 셋째 식의 왼쪽은 위 정준상관 식의 행렬이고, 그 고유벡터(크기는 앞의 두 식으로 맞춘 것)가 묶음 X 의 가중치 a, 그 고유값이 ρ² 입니다. 묶음 Y 의 가중치 b 는 a 에서 넷째 식으로 구합니다. 큰 고유값부터 차례로 둘째·셋째 정준변수 쌍이 나오고, 코드의 <code>cca(R, xi, yi)</code> 함수가 이 계산을 합니다.</span>
+</div>
+<p style="font-size:.94rem">여기에 함정이 있습니다. 상관이 <b>가장 크도록 가중치를 고른</b> 값이라서, 문항 사이에 아무 관계가 없는 자료에서도 정준상관은 0 이 아니라 꽤 크게 나옵니다. 그래서 「이 값이 우연 이상인가」를 따로 검정합니다. 방법은 둘입니다. 하나는 <b>윌크스 람다</b>(Wilks' Λ)로 「c 번째 이후 정준상관이 모두 0」이라는 귀무가설을 카이제곱 근사로 검정하는 것이고, 다른 하나는 <b>순열 검정</b>입니다. 묶음 Y 의 줄(직원)을 무작위로 섞어 두 묶음의 짝을 끊은 자료를 300개 만들어 같은 정준상관 하나를 구하고, 우리 자료의 값이 그 분포에서 얼마나 바깥인지 봅니다. 순열 검정은 분포 가정이 적고, 300번이라 p 값이 1÷301 = 0.003 아래로는 내려가지 못합니다.</p>
+<div class="eq">
+  <span class="eqlab">윌크스 람다와 바틀렛의 카이제곱 근사 (c 번째 정준상관부터 끝까지가 모두 0 인가)</span>
+  <math display="block"><msub><mi>Λ</mi><mi>c</mi></msub><mo>=</mo><munder><mo>∏</mo><mrow><mi>i</mi><mo>≥</mo><mi>c</mi></mrow></munder><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>ρ</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow><mo>,</mo><mspace width="1em"/><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>s</mi><mo>+</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mo stretchy="false">)</mo></mrow><mi>ln</mi><msub><mi>Λ</mi><mi>c</mi></msub><mo>,</mo><mspace width="1em"/><mtext>자유도</mtext><mo>=</mo><mo stretchy="false">(</mo><mi>s</mi><mo>−</mo><mi>c</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>c</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></math>
+  <span class="note">c 는 정준상관의 번호(1, 2, …)입니다. Λ 가 1 에 가까우면 남은 정준상관이 모두 작다는 뜻이고, 이 근사는 자료가 정규분포에 가깝다고 가정합니다.</span>
+</div>
+<p style="font-size:.94rem">두 검정의 p 값은 숫자가 같지 않을 수 있습니다. 윌크스 검정은 정준상관을 모두 쓴 Λ 에 카이제곱 근사를 적용하고, 이 편의 순열 검정은 첫 정준상관 ρ1 하나로 p 값을 만들기 때문입니다. 두 검정이 같은 쪽(둘 다 우연 범위 안, 또는 둘 다 밖)이면 결론이 같습니다. 엇갈리면 답안에 p 값을 둘 다 적고, 판정은 분포 가정이 적은 순열 검정을 따릅니다(윌크스 근사는 정규분포 가정에 기대기 때문입니다).</p>
+<p style="font-size:.94rem">또 하나의 막힘은 가중치를 읽는 일입니다. 정준변수의 가중치는 묶음 안 문항들이 서로 닮으면 한쪽은 크게 올리고 다른 쪽은 내려 보정하는 일이 생겨, 가중치 하나만 보아서는 문항의 역할을 읽기 어렵고 부호가 음수로 나오기도 합니다. 문항이 정준변수와 <b>얼마나 같이 움직이는지</b>를 상관으로 잰 <b>구조상관</b>을 함께 보면 읽기 쉽습니다. 부호는 구현마다 통째로 뒤집혀 나올 수 있어, 구조상관의 절댓값이 가장 큰 문항이 양수가 되게 맞춥니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 묶음(앞 3 대 뒤 3)에서 첫 정준상관이 개별 문항 쌍의 가장 큰 상관보다 크더라도, 줄을 섞은 자료의 분포 안에 있는지 2) 묶음을 가로로 바꿔 요인이 양쪽에 걸치게 하면 정준상관과 두 검정이 어떻게 바뀌는지 3) 묶음 Y 에 문항을 하나만 두면 정준상관이 무엇과 같아지는지.</div>
+<div class="lab">
+  <div class="labtitle">문항을 묶음 X·묶음 Y·쓰지 않음으로 나누기</div>
+  <div class="fbrow" id="f5p"></div>
+  <div class="ctrl3" id="s5v"></div>
+  <div><canvas id="cv5r"></canvas></div>
+  <div class="legend" id="lg5"></div>
+  <div class="readout" id="ro5"></div>
+  <div class="tbwrap"><table class="gt" id="tb5w"></table></div>
+  <div class="tbwrap"><table class="gt" id="tb5c"></table></div>
+  <div><canvas id="cv5s"></canvas></div>
+  <p class="note" id="tb5n"></p>
+</div>
+<div class="concl"><p id="cn5"></p></div>
+<p style="font-size:.94rem" id="p5t"></p>
+<div class="qna" data-label="가중치가 음수로 나오는 것은 이상한가요?" data-q="가중치가 음수로 나오는 것은 이상한 것 아닌가요?">
+  <p id="qa5a"></p>
+</div>
+<div class="qna" data-label="묶음은 어떻게 정하나요?" data-q="두 묶음은 어떤 기준으로 나누나요?">
+  <p id="qa5b"></p>
+</div>
+<p style="font-size:.94rem" id="ret5"></p>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>막힘 — 기법이 여러 개이니 질문마다 무엇을 쓸지 가려야 한다: 같은 표에 네 가지 질문</h2>
+<p class="where">뼈대 걸음 <b>고르기</b> — 질문의 모양에서 기법을 정합니다.</p>
+<p style="font-size:.94rem">기법을 고르는 첫 기준은 <b>자료의 형태</b>이고 둘째 기준은 <b>질문</b>입니다. 같은 직원 표(30×6)도 질문이 달라지면 쓰는 기법이 달라집니다. 아래 네 질문을 눌러 보면 이 편의 각 절에서 만든 값이 그 질문의 답으로 돌아옵니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 압축이 목적일 때와 숨은 원인을 찾는 것이 목적일 때 같은 고유값에서 어떤 숫자를 읽는지 2) 질문마다 입력 자료의 모양이 다르다는 점 3) 시험 답안의 한 줄이 무엇인지.</div>
+<div class="lab">
+  <div class="labtitle">같은 표에 던지는 네 질문</div>
+  <div class="fbrow" id="f6"></div>
+  <div class="readout" id="ro6"></div>
+</div>
+<div class="tbwrap"><table class="gt" id="tb6"></table></div>
+<p style="font-size:.94rem" id="p6b"></p>
+<div class="concl"><p id="cn6"></p></div>
+<div class="qna" data-label="요인분석과 주성분분석 중 무엇을 쓰나요?" data-q="요인분석과 주성분분석 중 무엇을 써야 하나요?">
+  <p id="qa6a"></p>
+</div>
+<p style="font-size:.94rem" id="ret6"></p>
+
+<!-- ═══════════ §7 ═══════════ -->
+<h2><span class="step">7</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem" id="p7a"></p>
+<div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
+  <ol>
+    <li><b>이름</b>: 화면의 KMO·바틀렛·주축 요인분석·배리맥스·고전적 다차원척도법·정준상관은 코드의 <code>kmo</code>·<code>bartlett</code>·<code>paf</code>·<code>vcrit</code>(배리맥스 기준값)와 각도 훑기·<code>cmds</code>·<code>cca</code> 함수입니다. 모두 NumPy 로 직접 짠 함수여서 같은 코드를 돌리면 같은 값이 나옵니다. 바틀렛과 윌크스의 p 값만 <code>scipy.stats.chi2.sf</code>(카이제곱 분포의 위쪽 확률)로 구합니다.</li>
+    <li><b>요인분석의 추정 방법</b>: 이 편의 적재량은 주축 요인분석(공통성을 되풀이해 고침)의 값입니다. <code>sklearn.decomposition.FactorAnalysis</code> 는 최대가능도법으로 구해 회전 전 값이 다르고, 회전한 뒤에는 같은 문항 묶음이 나오며 값은 조금 다릅니다(두 번째 코드의 [시험] 첫 줄). 시험 환경에서 쓰는 <code>factor_analyzer</code> 의 <code>FactorAnalyzer</code> 도 추정 방법 인수(<code>method</code>)에 따라 값이 조금씩 달라집니다.</li>
+    <li><b>부호</b>: 고유벡터의 부호는 구현마다 통째로 뒤집혀 나올 수 있습니다. 적재량은 열의 합이 양수가 되게, 지도 좌표는 절댓값이 가장 큰 좌표가 양수가 되게, 정준변수 가중치는 묶음 X 에서 구조상관의 절댓값이 가장 큰 문항이 양수가 되게 맞췄습니다.</li>
+    <li><b>다차원척도법</b>: 화면의 고전적 방법은 거리 행렬의 고유분해이고, <code>sklearn.manifold.MDS</code> 는 스트레스를 직접 줄이는 반복 방법(SMACOF)이라 좌표와 스트레스가 다릅니다(두 번째 코드의 [시험] MDS 줄). 이 환경의 scikit-learn 1.8 은 거리 행렬을 줄 때 <code>metric="precomputed"</code> 로 씁니다.</li>
+    <li><b>난수</b>: 직원 표(시드 4502)와 순열 검정(시드 4600+번호)은 화면과 코드가 같은 발생기(<code>mix32</code>·<code>unif</code>)로 만들어 값이 같습니다.</li>
+  </ol>
+</div>
+<div class="labtitle">코드</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>import · from … import</dt><dd>도구 상자를 가져옵니다. <code>import numpy as np</code> 는 수치 계산 도구를 <code>np</code> 라는 짧은 이름으로 부르게 합니다. <code>from scipy import stats</code> 는 확률분포 도구를 가져옵니다.</dd>
+  <dt>f"{x:.3f}" · f"{p:.2e}"</dt><dd>숫자를 소수 셋째 자리까지 글자로 바꾸는 서식입니다. <code>.2e</code> 는 <code>3.27e-09</code> 처럼 지수 꼴로 적어 아주 작은 p 값을 읽게 합니다.</dd>
+  <dt>np.corrcoef(X, rowvar=False)</dt><dd>열끼리의 상관행렬을 줍니다. <code>rowvar=False</code> 는 「줄이 대상이고 열이 변수」라는 뜻입니다. <code>X.mean(axis=0)</code> 은 열마다 평균, <code>X.std(axis=0, ddof=1)</code> 은 표본 표준편차(n−1 로 나눔)입니다.</dd>
+  <dt>np.linalg.inv · det · cholesky · eigh</dt><dd>역행렬, 행렬식, 콜레스키 분해(대칭 행렬을 아래삼각행렬과 그 전치의 곱으로), 대칭 행렬의 고유값(오름차순)과 고유벡터(열)를 줍니다. <code>np.argsort(w)[::-1]</code> 은 큰 순서의 번호입니다.</dd>
+  <dt>np.fill_diagonal · R.copy() · @</dt><dd>대각선을 다른 값으로 채우고, 행렬을 복사하고, 행렬 곱을 합니다. 복사하지 않고 고치면 원래 상관행렬이 바뀝니다.</dd>
+  <dt>np.minimum · np.maximum · np.clip</dt><dd>칸마다 둘 중 작은(큰) 값을 고르거나 범위 안으로 자릅니다. 공통성이 0.995 를 넘지 않게 붙잡는 데 씁니다.</dd>
+  <dt>stats.chi2.sf(x, df)</dt><dd>자유도 df 인 카이제곱 분포에서 x 보다 클 확률(위쪽 확률)입니다. p 값을 구합니다.</dd>
+  <dt>np.delete · np.percentile · np.unravel_index</dt><dd><code>np.delete(X, i, axis=0)</code> 은 i 번째 줄을 뺀 표이고, <code>np.percentile(a, 5)</code> 는 값을 작은 순서로 세웠을 때 아래쪽 5% 지점의 값입니다. <code>np.unravel_index(k, shape)</code> 는 펼친 번호 k 를 (줄, 칸)으로 되돌립니다. <code>X[[3, 7, 3]]</code> 처럼 줄 번호의 목록으로 표를 뽑으면 그 줄들(같은 번호가 두 번 있어도 됨)로 새 표가 만들어지고, 붓스트랩이 이 방법을 씁니다.</dd>
+  <dt>lambda · key=</dt><dd><code>lambda t: …</code> 는 이름 없는 한 줄 함수이고, <code>max(목록, key=함수)</code> 는 함수 값이 가장 큰 항목을 고릅니다. 각도 훑기에서 기준값 V 가 가장 큰 각도를 고르는 데 씁니다.</dd>
+  <dt>unif · mix32 · imul</dt><dd>고정 시드 난수 발생기입니다. 32비트 정수를 섞는 연산이라 읽을 필요는 없습니다.</dd>
+  <dt>nonlocal · def · for … range</dt><dd><code>def</code> 는 함수를 정의하고, 함수 안에서 바깥 변수를 고칠 때 <code>nonlocal</code> 을 씁니다. <code>for i in range(n)</code> 은 0 부터 n−1 까지 되풀이합니다.</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="labtitle">시험 환경에서 쓰는 코드 — 위 코드에 이어 붙여 돌립니다</div>
+<p class="note">시험에서는 직접 짠 함수 대신 라이브러리 한 줄을 씁니다. 아래 코드는 scikit-learn 이 주는 같은 종류의 값(회전을 포함한 요인분석, 주성분분석, 다차원척도법, 정준상관)을 위에서 직접 구한 값과 견줍니다.</p>
+<pre id="pyCode2"></pre>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut2"></pre></div>
+
+<div class="labtitle">시험 환경에서 쓰는 코드 — 요인분석 전용 라이브러리 <code>factor_analyzer</code></div>
+<p class="note">시험 환경에 설치되어 있으면 쓰는 코드입니다. 이 라이브러리는 위 코드와 함께 돌리지 않으므로, 값을 견줄 때는 위에서 직접 구한 값과 scikit-learn 값을 씁니다.</p>
+<pre id="pyCode3"></pre>
+<div class="tbwrap"><table>
+  <tr><th>이 편의 낱말</th><th>시험에서 쓰는 이름</th><th>읽는 법</th></tr>
+  <tr><td>적합성(KMO·바틀렛)</td><td class="l"><code class="re">calculate_kmo(X)</code> · <code class="re">calculate_bartlett_sphericity(X)</code></td><td class="l">앞은 (문항별 MSA, 전체 KMO), 뒤는 (카이제곱, p 값). 인수 X 는 원자료 표</td></tr>
+  <tr><td>요인 수 · 고유값</td><td class="l"><code class="re">fa.get_eigenvalues()</code></td><td class="l" id="td7ev"></td></tr>
+  <tr><td>적재량 · 공통성</td><td class="l"><code class="re">fa.loadings_</code> · <code class="re">fa.get_communalities()</code></td><td class="l">문항 × 요인 표, 문항별 공통성</td></tr>
+  <tr><td>회전</td><td class="l"><code class="re">FactorAnalyzer(n_factors=2, rotation="varimax")</code></td><td class="l">회전이 없으면 <code>rotation=None</code>. 사각 회전은 <code>"promax"</code>·<code>"oblimin"</code></td></tr>
+  <tr><td>요인별 제곱합 · 설명 비율</td><td class="l"><code class="re">fa.get_factor_variance()</code></td><td class="l">제곱합, 비율, 누적 비율 세 줄</td></tr>
+  <tr><td>고전 MDS · 반복 MDS</td><td class="l"><code class="re">MDS(n_components=2, metric="precomputed")</code></td><td class="l">거리 행렬을 직접 줄 때. 반복 방법이라 고전 MDS 와 값이 다름</td></tr>
+  <tr><td>정준상관</td><td class="l"><code class="re">CCA(n_components=1).fit(X, Y)</code> 와 <code class="re">transform</code></td><td class="l">두 묶음의 점수를 얻어 상관을 구함. 윌크스 검정은 직접 계산</td></tr>
+</table></div>
+
+<div class="labtitle">방법이 다르면 값이 얼마나 달라지나 — 이 자료에서 잰 차이</div>
+<div class="tbwrap"><table class="gt" id="tb7d"></table></div>
+<p style="font-size:.94rem" id="p7e"></p>
+
+<div class="terms rep"><b>답안 문장 예</b> — 시험에서는 코드와 표, 그리고 이런 문장으로 결론을 씁니다.
+  <p id="ans7" style="font-size:.9rem"></p>
+</div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol>
+    <li><b>요인분석 전에 KMO 와 바틀렛 검정을 봅니다.</b> 바틀렛은 상관행렬이 단위행렬인지 검정하고(p 값이 작으면 묶을 상관이 있음), KMO 는 편상관이 작은 정도를 0~1 로 재며 카이저의 구분(0.5 미만은 받아들일 수 없음, 0.6 대 평범, 0.7 대 보통)으로 읽고, 최소선은 교재에 따라 0.5 또는 0.6 이어서 문제가 준 선을 따릅니다. 바틀렛의 p 값이 작은 것만으로는 요인분석에 충분하다는 증거가 못 되고, 표본이 작으면 KMO 와 바틀렛 값이 흔들리며, 문항을 빼도 KMO 가 오르지 않을 수 있습니다.</li>
+    <li><b>요인 수는 자료가 정해 주지 않고, 고유값 1 초과(카이저 기준)·스크리 그림 같은 약속으로 정합니다.</b> 주성분분석은 전체 분산을 압축하고(대각선 1), 요인분석은 공통분산만 설명합니다(대각선이 공통성). 요인 수에는 위쪽 한계가 있어 자유도 ((m−k)²−(m+k))/2 가 음수인 수는 뽑을 수 없고, 문항 6개에서 요인 3개는 자유도 0 인 경계라 되풀이가 끝나지 않을 수 있으며 그 표의 숫자는 해석에 쓰지 않습니다.</li>
+    <li><b>회전은 공통성을 바꾸지 않고 적재량을 읽기 쉽게 다시 나눕니다.</b> 배리맥스는 직교 회전이고 열마다 적재량 제곱의 분산 합 V 를 최대로 하며, 90° 마다 같은 값이 되풀이됩니다. 각도는 기준값 V 가 정하고(문턱으로 센 문항 수는 구간 안에서 구별되지 않음), 문항마다 길이를 맞추는 Kaiser 정규화 여부에 따라 각도와 적재량이 조금 달라집니다. 회전이 깔끔해진 것이 요인 수가 맞다는 증거는 아닙니다. 요인에 붙이는 이름은 해석입니다.</li>
+    <li><b>다차원척도법은 거리 행렬을 이중중심화해 고유분해한 좌표이고, 스트레스는 지도 거리와 원래 거리의 어긋남입니다.</b> 차원을 늘리면 스트레스가 줄고 속성 수까지 가면 0 이 됩니다. 유클리드 거리에서 출발한 고전 MDS 의 좌표는 주성분 점수와 같습니다. 지도의 축은 돌리거나 뒤집어도 같은 지도이고, 반복 방법(sklearn)은 좌표가 다릅니다.</li>
+    <li><b>정준상관은 두 변수 묶음의 가중합 사이 상관을 최대로 한 값이라 우연으로도 크게 나옵니다.</b> 윌크스 검정(카이제곱 근사)이나 순열 검정으로 우연 범위 밖인지 확인합니다. 가중치는 닮은 문항끼리 상쇄해 부호가 뒤집히기도 하므로 구조상관을 함께 읽고, 묶음 구성이 바뀌면 값이 크게 달라집니다. 가중치는 U 와 V 의 분산이 1 이 되는 크기이고 R<sub>xx</sub><sup>−1</sup>R<sub>xy</sub>R<sub>yy</sub><sup>−1</sup>R<sub>yx</sub> 의 고유벡터입니다. 두 검정의 p 값이 엇갈리면 둘 다 적고 순열 검정을 따릅니다. 묶음은 서로 다른 개념으로 미리 나누며, 같은 것을 재는 문항이 양쪽에 있으면 큰 정준상관은 같은 것을 두 번 잰 결과입니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>요인 점수(각 직원의 요인 값)는 어떻게 구하고 회귀의 입력으로 써도 되나요?</li>
+    <li>확인적 요인분석(문항이 어느 요인에 속하는지 미리 정해 놓고 맞는지 검정)은 무엇이 다른가요?</li>
+    <li>설문처럼 점수가 1~5 의 순서 값이면 상관 대신 무엇을 쓰나요?</li>
+    <li>비계량 다차원척도법(거리의 값이 아니라 순서만 쓰는 방법)은 어떻게 하나요?</li>
+    <li>정준상관에서 세 번째 이후 정준상관은 어떻게 해석하나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0057-bda44-social-network.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+  <a href="./0059-bda46-exam-prep-eda.html">다음 →</a>
+</nav>
+</div>
+
+<script>
+var PY_CODE="import math\nimport numpy as np\nfrom scipy import stats\n\nM32 = 0xFFFFFFFF\n\n\ndef f3(x):\n    return f\"{x:.3f}\".replace(\"-0.000\", \"0.000\")\n\n\ndef fp(p):                                   # p 값: 0.001 이상이면 소수 셋째 자리, 아니면 지수 꼴\n    return f\"{p:.3f}\" if p >= 0.001 else f\"{p:.2e}\"\n\n\n# ── 난수: 고정 시드 mulberry32 (시드를 섞는 mix32 포함) ──\ndef imul(a, b):\n    return (a * b) & M32\n\n\ndef mix32(a, b):\n    h = (imul(a & M32, 0x9E3779B1) ^ imul((b + 1) & M32, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef unif(count, seed):\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), 1 | a)\n        t = ((t + imul(t ^ (t >> 7), 61 | t)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return out\n\n\n# ── 자료 1: 직원 30명의 설문 6문항(1~10 점, 소수 한 자리). 가상의 예 ──\n# LOAD 는 가상 자료를 만드는 규칙이고, 문제를 푸는 데는 쓰지 않습니다(문항 j 의 점수 = 5.5 + 1.5 × (요인 두 개의 가중합 + 잡음), 1~10 으로 자르고 소수 한 자리로 반올림).\nNAMES = [\"이해도\", \"흥미\", \"성과체감\", \"몰입\", \"신뢰\", \"잔류의향\"]\nLOAD = [(0.80, 0.10), (0.75, 0.30), (0.70, 0.05), (0.10, 0.80), (0.30, 0.70), (0.05, 0.75)]\nN, P = 30, 6\n\n\ndef make_scores(seed):\n    u, k, rows = unif(16 * N, seed), 0, []\n\n    def nrm():\n        nonlocal k\n        u1, u2 = max(u[k], 1e-9), u[k + 1]\n        k += 2\n        return math.sqrt(-2 * math.log(u1)) * math.cos(2 * math.pi * u2)\n\n    for _ in range(N):\n        f = (nrm(), nrm())\n        row = []\n        for a, b in LOAD:\n            z = a * f[0] + b * f[1] + math.sqrt(max(1 - a * a - b * b, 0.05)) * nrm()\n            row.append(math.floor(min(10, max(1, 5.5 + 1.5 * z)) * 10 + 0.5) / 10)\n        rows.append(row)\n    return np.array(rows)\n\n\n\n\nX = make_scores(4502)\nZ = (X - X.mean(axis=0)) / X.std(axis=0, ddof=1)   # 표준화(표본 표준편차)\nR = np.corrcoef(X, rowvar=False)                  # 상관행렬 6×6 (열 = 문항)\nprint(f\"[자료] 직원 {N}명 × 문항 {P}개 · 평균 \" + \" \".join(f\"{nm}{X[:, j].mean():.2f}\" for j, nm in enumerate(NAMES)))\n\n\n# ── 1. 적합성: KMO 와 바틀렛 구형성 검정 ──\ndef kmo(R):\n    S = np.linalg.inv(R)\n    d = np.sqrt(np.diag(S))\n    Q = -S / np.outer(d, d)                        # 편상관(다른 문항의 영향을 뺀 상관)\n    np.fill_diagonal(Q, 0)\n    r2 = R ** 2\n    np.fill_diagonal(r2, 0)\n    msa = r2.sum(axis=1) / (r2.sum(axis=1) + (Q ** 2).sum(axis=1))\n    return r2.sum() / (r2.sum() + (Q ** 2).sum()), msa\n\n\ndef bartlett(R, n):\n    p = len(R)\n    chi = -(n - 1 - (2 * p + 5) / 6) * math.log(np.linalg.det(R))\n    df = p * (p - 1) // 2\n    return chi, df, stats.chi2.sf(chi, df)\n\n\ntot, msa = kmo(R)\nchi, df, pv = bartlett(R, N)\nprint(f\"[§1] KMO 전체 {f3(tot)} · 문항별 \" + \" \".join(f\"{nm}{f3(m)}\" for nm, m in zip(NAMES, msa)))\nprint(f\"[§1] 바틀렛 구형성: χ² {chi:.2f} 자유도 {df} p {fp(pv)}\")\nprint(\"[§1] 한 문항씩 빼면 KMO: \" + \" \".join(f\"{NAMES[j]}뺌{f3(kmo(np.delete(np.delete(R, j, 0), j, 1))[0])}\" for j in range(P)))\n\n# 표본이 30명이면 값이 얼마나 흔들리나: 직원을 한 명씩 빼 보고, 30명을 되돌려 놓고 다시 30번 뽑아(복원추출) 표를 300개 만든다\nloo = [kmo(np.corrcoef(np.delete(X, i, axis=0), rowvar=False))[0] for i in range(N)]\nboot = np.array([kmo(np.corrcoef(X[[int(v * N) for v in unif(N, 4700 + t)]], rowvar=False))[0] for t in range(300)])\nprint(f\"[§1] 직원을 한 명씩 빼고 다시 구한 KMO(30개): {f3(min(loo))} ~ {f3(max(loo))}\")\nprint(f\"[§1] 복원추출로 다시 뽑은 표 300개의 KMO: 5% {f3(np.percentile(boot, 5))} · 중앙값 {f3(np.median(boot))} · 95% {f3(np.percentile(boot, 95))} · 0.6 보다 낮은 것 {int((boot < 0.6).sum())}개 · 0.5 보다 낮은 것 {int((boot < 0.5).sum())}개\")\n\n# ── 2. 요인 수: 상관행렬의 고유값 ──\nev = np.sort(np.linalg.eigvalsh(R))[::-1]\nprint(\"[§2] 고유값: \" + \" \".join(f3(v) for v in ev) + f\" · 1 보다 큰 것 {int((ev > 1).sum())}개\")\nprint(\"[§2] 주성분 누적 설명 비율(고유값 ÷ 6): \" + \" \".join(f\"{k + 1}개 {f3(ev[:k + 1].sum() / P)}\" for k in range(3)))\n\n\n# ── 3. 주축 요인분석: 공통성을 되풀이해 고쳐 가며 축소 상관행렬을 고유분해 ──\ndef paf(R, k, maxit=2000):\n    h = 1 - 1 / np.diag(np.linalg.inv(R))          # 시작 공통성: 다른 문항 전부로 맞춘 R²\n    for it in range(1, maxit + 1):\n        Rr = R.copy()\n        np.fill_diagonal(Rr, h)\n        w, v = np.linalg.eigh(Rr)\n        idx = np.argsort(w)[::-1][:k]\n        L = v[:, idx] * np.sqrt(np.maximum(w[idx], 0))\n        hn = np.minimum((L ** 2).sum(axis=1), 0.995)   # 공통성이 1 을 넘으면 0.995 로 붙잡음\n        done = np.abs(hn - h).max() < 1e-7             # 공통성이 더는 안 변하면 끝\n        h = hn\n        if done:\n            break\n    for j in range(k):\n        if L[:, j].sum() < 0:                      # 부호 규칙: 열의 합이 양수가 되게\n            L[:, j] = -L[:, j]\n    return L, it, done\n\n\nfa = {}\nfor k in (1, 2, 3):\n    L, it, done = paf(R, k)\n    fa[k] = L\n    h = (L ** 2).sum(axis=1)\n    ss = (L ** 2).sum(axis=0)\n    print(f\"[§2] 요인 {k}개: 공통성 \" + \" \".join(f\"{NAMES[j]}{f3(h[j])}\" for j in range(P)) + f\" · 요인별 제곱합 \" + \" \".join(f3(s) for s in ss) + f\" · 공통분산 비율 {f3(h.sum() / P)} (되풀이 {it}번{'' if done else ' · 한도에서 멈춤'})\")\nL3b, it3b, done3b = paf(R, 3, 20000)\nprint(f\"[§2] 요인 3개를 되풀이 한도 20000번으로 늘리면: {it3b}번째에 {'수렴' if done3b else '한도에서 멈춤'} · 공통성이 상한 0.995 에 닿은 문항 \" + (\"·\".join(NAMES[j] for j in range(P) if (L3b[j] ** 2).sum() >= 0.995 - 1e-6) or \"없음\"))\nL2 = fa[2]\nprint(\"[§2] 요인 2개 적재량(회전 전): \" + \" \".join(f\"{NAMES[j]}({f3(L2[j, 0])},{f3(L2[j, 1])})\" for j in range(P)))\nh2 = (L2 ** 2).sum(axis=1)\nRred = R.copy()\nnp.fill_diagonal(Rred, h2)                         # 대각선을 공통성으로 바꾼 축소 상관행렬\nprint(\"[§2] 요인 2개의 공통성을 대각선에 둔 축소 상관행렬의 고유값: \" + \" \".join(f3(v) for v in np.sort(np.linalg.eigvalsh(Rred))[::-1]))\nprint(\"[§2] 요인분석의 자유도 ((m−k)²−(m+k))/2: \" + \" · \".join(f\"문항 {m}개 \" + \" \".join(f\"k={k}:{((m - k) ** 2 - (m + k)) // 2}\" for k in range(1, 6)) for m in (6, 8)))\n\n\n# ── 4. 회전: 배리맥스 기준(열마다 적재량 제곱의 분산을 더한 값)이 가장 커지는 각도 ──\ndef rot(L, deg):\n    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))\n    return L @ np.array([[c, -s], [s, c]])\n\n\ndef vcrit(L):\n    return ((L ** 4).mean(axis=0) - (L ** 2).mean(axis=0) ** 2).sum()\n\n\ndef flip(L):\n    L = L.copy()\n    for j in range(L.shape[1]):\n        if L[:, j].sum() < 0:\n            L[:, j] = -L[:, j]\n    return L\n\n\ndef clean(L):                                      # 한 문항이 한 요인에만 0.5 이상, 다른 요인에는 0.3 이하\n    a = np.abs(L)\n    return int(((a.max(axis=1) >= 0.5) & (a.min(axis=1) <= 0.3)).sum())\n\n\ngrid = [t / 10 for t in range(900)]\nbest = max(grid, key=lambda t: vcrit(rot(L2, t)))\nLr = flip(rot(L2, best))\nprint(f\"[§3] 배리맥스 기준값: 회전 전 {f3(vcrit(L2))} · 최적 각도 {best:.1f}° 에서 {f3(vcrit(Lr))} · 90° 에서 {f3(vcrit(rot(L2, 90)))}\")\nprint(\"[§3] 회전 후 적재량: \" + \" \".join(f\"{NAMES[j]}({f3(Lr[j, 0])},{f3(Lr[j, 1])})\" for j in range(P)))\nprint(f\"[§3] 공통성 합 회전 전 {f3((L2 ** 2).sum())} 회전 후 {f3((Lr ** 2).sum())} · 요인별 제곱합 회전 전 {f3((L2[:, 0] ** 2).sum())} {f3((L2[:, 1] ** 2).sum())} → 회전 후 {f3((Lr[:, 0] ** 2).sum())} {f3((Lr[:, 1] ** 2).sum())} · 단순 구조인 문항 {clean(L2)}개 → {clean(Lr)}개\")\n\n\ndef band(L, t0):                                   # t0 에서 단순 구조 문항 수가 같은 값으로 이어지는 각도 범위(0.1° 간격)\n    c0, lo, hi = clean(rot(L, t0)), round(t0 * 10), round(t0 * 10)\n    while lo > 0 and clean(rot(L, (lo - 1) / 10)) == c0:\n        lo -= 1\n    while hi < 899 and clean(rot(L, (hi + 1) / 10)) == c0:\n        hi += 1\n    return c0, lo / 10, hi / 10\n\n\nc0, lo0, hi0 = band(L2, best)\nprint(f\"[§3] 단순 구조 문항이 {c0}개로 같은 각도 범위 {lo0:.1f}° ~ {hi0:.1f}° · 기준값 V: {lo0:.1f}° 에서 {f3(vcrit(rot(L2, lo0)))} · {best:.1f}° 에서 {f3(vcrit(Lr))} · {hi0:.1f}° 에서 {f3(vcrit(rot(L2, hi0)))}\")\nhroot = np.sqrt((L2 ** 2).sum(axis=1))[:, None]    # 문항마다 적재량 벡터의 길이(공통성의 제곱근)\nbestK = max(grid, key=lambda t: vcrit(rot(L2 / hroot, t)))   # Kaiser 정규화: 길이로 나눈 적재량으로 기준값을 재 각도를 고름\nLrK = flip(rot(L2, bestK))                          # 같은 각도로 원래 적재량을 돌림\nprint(f\"[§3] Kaiser 정규화 배리맥스: 최적 각도 {bestK:.1f}° · 이 편 방식과 적재량 차이(절댓값 최대) {f3(np.abs(LrK - Lr).max())}\")\nprint(\"[§3] Kaiser 정규화 회전 후 적재량: \" + \" \".join(f\"{NAMES[j]}({f3(LrK[j, 0])},{f3(LrK[j, 1])})\" for j in range(P)))\n\n# ── 5. 다차원척도법: 원두 8종 × 속성 4개(0~10 점) ──\nBEAN_ATTR = [\"산미\", \"단맛\", \"바디\", \"쓴맛\"]\nBEANS = np.array([[4.9, 5.6, 5.3, 3.8], [4.0, 4.3, 5.5, 6.6], [6.9, 5.9, 5.4, 1.3], [3.5, 8.5, 2.6, 2.5],\n                  [5.6, 2.2, 6.9, 7.7], [4.5, 5.2, 6.1, 3.8], [8.0, 4.7, 5.8, 2.2], [6.5, 3.5, 5.2, 6.1]])\nnb = len(BEANS)\nD = np.sqrt(((BEANS[:, None, :] - BEANS[None, :, :]) ** 2).sum(axis=2))   # 유클리드 거리 행렬\n\n\ndef cmds(D, k):\n    n = len(D)\n    J = np.eye(n) - np.ones((n, n)) / n            # 중심화 행렬\n    B = -0.5 * J @ (D ** 2) @ J                    # 이중중심화: 거리 → 내적 행렬\n    w, v = np.linalg.eigh(B)\n    idx = np.argsort(w)[::-1]\n    w, v = w[idx], v[:, idx]\n    Y = v[:, :k] * np.sqrt(np.maximum(w[:k], 0))\n    for j in range(k):                             # 부호 규칙: 절댓값이 가장 큰 좌표가 양수\n        if Y[np.argmax(np.abs(Y[:, j])), j] < 0:\n            Y[:, j] = -Y[:, j]\n    return Y, w\n\n\ndef stress1(D, Y):\n    Dh = np.sqrt(((Y[:, None, :] - Y[None, :, :]) ** 2).sum(axis=2))\n    iu = np.triu_indices(len(D), 1)\n    return math.sqrt(((D[iu] - Dh[iu]) ** 2).sum() / (D[iu] ** 2).sum())\n\n\n_, wB = cmds(D, 4)\nprint(\"[§4] 거리 행렬을 이중중심화한 고유값: \" + \" \".join(f\"{v:.2f}\" for v in wB[:5]) + f\" · 합 {wB.sum():.2f}\")\nfor k in (1, 2, 3, 4):\n    Yk, _ = cmds(D, k)\n    print(f\"[§4] 차원 {k}: 스트레스 {f3(stress1(D, Yk))} · 고유값 몫 {f3(wB[:k].sum() / wB[wB > 0].sum())}\")\nY2, _ = cmds(D, 2)\nprint(\"[§4] 2차원 좌표: \" + \" \".join(f\"{chr(65 + i)}({Y2[i, 0]:.2f},{Y2[i, 1]:.2f})\" for i in range(nb)))\nBc = BEANS - BEANS.mean(axis=0)\nU, S, Vt = np.linalg.svd(Bc, full_matrices=False)\npcs = U * S\nprint(f\"[§4] 속성 표 주성분 점수와의 차이(부호 제외) 최대 {max(min(abs(Y2[i, j] - pcs[i, j]), abs(Y2[i, j] + pcs[i, j])) for i in range(nb) for j in range(2)):.3f}\")\nprint(\"[§4] 축과 속성의 상관: \" + \" · \".join(f\"축{j + 1} \" + \" \".join(f\"{BEAN_ATTR[m]}{np.corrcoef(Y2[:, j], BEANS[:, m])[0, 1]:+.2f}\" for m in range(4)) for j in range(2)))\niu = np.triu_indices(nb, 1)\nDh2 = np.sqrt(((Y2[:, None, :] - Y2[None, :, :]) ** 2).sum(axis=2))\ngap = sorted(range(len(iu[0])), key=lambda t: -abs(D[iu[0][t], iu[1][t]] - Dh2[iu[0][t], iu[1][t]]))[:3]\nprint(\"[§4] 2차원에서 거리가 가장 어긋난 쌍: \" + \" \".join(f\"{chr(65 + iu[0][t])}-{chr(65 + iu[1][t])}({D[iu[0][t], iu[1][t]]:.2f}→{Dh2[iu[0][t], iu[1][t]]:.2f})\" for t in gap))\n\n\n# ── 6. 정준상관분석: 문항을 두 묶음으로 나누어 묶음 사이의 관계 ──\ndef cca(R, xi, yi):\n    Rxx, Ryy, Rxy = R[np.ix_(xi, xi)], R[np.ix_(yi, yi)], R[np.ix_(xi, yi)]\n    Li = np.linalg.inv(np.linalg.cholesky(Rxx))\n    M = Li @ Rxy @ np.linalg.inv(Ryy) @ Rxy.T @ Li.T      # 대칭 행렬: 고유값 = 정준상관의 제곱\n    w, v = np.linalg.eigh(M)\n    idx = np.argsort(w)[::-1][:min(len(xi), len(yi))]\n    rho = np.sqrt(np.clip(w[idx], 0, 1))\n    A = Li.T @ v[:, idx]                                   # 묶음 X 의 가중치(표준화한 문항에 곱함): 점수 U 의 분산 = 1 이 되는 크기\n    Bw = np.linalg.inv(Ryy) @ Rxy.T @ A / np.maximum(rho, 1e-12)   # 묶음 Y 의 가중치: 점수 V 의 분산도 1\n    for j in range(len(rho)):\n        if (Rxx @ A[:, j])[np.argmax(np.abs(Rxx @ A[:, j]))] < 0:\n            A[:, j], Bw[:, j] = -A[:, j], -Bw[:, j]\n    return rho, A, Bw\n\n\ndef wilks(rho, n, p, q):\n    out = []\n    for k in range(len(rho)):\n        lam = np.prod(1 - rho[k:] ** 2)\n        c = -(n - 1 - (p + q + 1) / 2) * math.log(lam)\n        d = (p - k) * (q - k)\n        out.append((lam, c, d, stats.chi2.sf(c, d)))\n    return out\n\n\ndef perm_rho1(Z, xi, yi, B=300):\n    Rxx, Ryy = np.corrcoef(Z[:, xi], rowvar=False).reshape(len(xi), len(xi)), np.corrcoef(Z[:, yi], rowvar=False).reshape(len(yi), len(yi))\n    Li = np.linalg.inv(np.linalg.cholesky(Rxx))\n    Ri = np.linalg.inv(Ryy)\n    out, lams = [], []\n    for t in range(B):\n        u, idx = unif(N - 1, 4600 + t), list(range(N))\n        for i in range(N - 1, 0, -1):\n            j = int(u[N - 1 - i] * (i + 1))\n            idx[i], idx[j] = idx[j], idx[i]\n        Rxy = Z[:, xi].T @ Z[idx][:, yi] / (N - 1)\n        w = np.sort(np.linalg.eigvalsh(Li @ Rxy @ Ri @ Rxy.T @ Li.T))[::-1][:min(len(xi), len(yi))]\n        out.append(math.sqrt(max(w[0], 0)))\n        lams.append(float(np.prod(1 - np.clip(w, 0, 1))))   # 윌크스 람다(c=1)도 같은 섞은 자료로 잼\n    return np.array(out), np.array(lams)\n\n\ndef show_cca(tag, xi, yi):\n    rho, A, Bw = cca(R, xi, yi)\n    wk = wilks(rho, N, len(xi), len(yi))\n    Rb = np.abs(R[np.ix_(xi, yi)])\n    ia, ib = np.unravel_index(Rb.argmax(), Rb.shape)\n    mr = Rb.max()\n    print(f\"[§5] {tag}: 묶음 X {'·'.join(NAMES[i] for i in xi)} / 묶음 Y {'·'.join(NAMES[i] for i in yi)}\")\n    print(\"[§5]   정준상관 \" + \" \".join(f3(r) for r in rho) + f\" · 개별 문항 쌍 중 가장 큰 |r| {f3(mr)}({NAMES[xi[ia]]}–{NAMES[yi[ib]]})\")\n    print(\"[§5]   윌크스 검정(k번째부터 전부 0): \" + \" \".join(f\"k={i + 1} Λ{f3(w[0])} χ²{w[1]:.2f} df{w[2]} p{fp(w[3])}\" for i, w in enumerate(wk)))\n    pr, pl = perm_rho1(Z, xi, yi)\n    print(f\"[§5]   Y 의 줄을 섞어 만든 300개 자료의 정준상관 1 번: 중앙값 {f3(np.median(pr))} 상위 5% {f3(np.percentile(pr, 95))} · 이 자료 이상인 것 {int((pr >= rho[0] - 1e-12).sum())}개 → 순열 p {fp((int((pr >= rho[0] - 1e-12).sum()) + 1) / 301)}\")\n    nl = int((pl <= wk[0][0] + 1e-12).sum())\n    print(f\"[§5]   같은 300개 자료로 Λ(c=1)를 재면: 이 자료의 Λ 이하인 것 {nl}개 → 순열 p {fp((nl + 1) / 301)} · 윌크스 근사 p {fp(wk[0][3])}\")\n    Uc, Vc = Z[:, xi] @ A[:, 0], Z[:, yi] @ Bw[:, 0]\n    print(f\"[§5]   첫 정준변수 점수의 분산 U {f3(Uc.var(ddof=1))} V {f3(Vc.var(ddof=1))} · 상관 {f3(np.corrcoef(Uc, Vc)[0, 1])}\")\n    print(\"[§5]   첫 정준변수 가중치 X \" + \" \".join(f\"{NAMES[i]}{A[j, 0]:+.2f}\" for j, i in enumerate(xi)) + \" · Y \" + \" \".join(f\"{NAMES[i]}{Bw[j, 0]:+.2f}\" for j, i in enumerate(yi)))\n    Rxx, Ryy = R[np.ix_(xi, xi)], R[np.ix_(yi, yi)]\n    print(\"[§5]   구조상관 X \" + \" \".join(f\"{NAMES[i]}{(Rxx @ A[:, 0])[j]:+.2f}\" for j, i in enumerate(xi)) + \" · Y \" + \" \".join(f\"{NAMES[i]}{(Ryy @ Bw[:, 0])[j]:+.2f}\" for j, i in enumerate(yi)))\n    return rho\n\n\nshow_cca(\"처음 묶음\", [0, 1, 2], [3, 4, 5])\nshow_cca(\"요인을 가로지른 묶음\", [0, 1, 3], [2, 4, 5])";
+var PY_OUT="[자료] 직원 30명 × 문항 6개 · 평균 이해도5.90 흥미5.65 성과체감5.51 몰입5.68 신뢰5.77 잔류의향5.43\n[§1] KMO 전체 0.662 · 문항별 이해도0.730 흥미0.622 성과체감0.685 몰입0.727 신뢰0.608 잔류의향0.647\n[§1] 바틀렛 구형성: χ² 70.76 자유도 15 p 3.27e-09\n[§1] 한 문항씩 빼면 KMO: 이해도뺌0.598 흥미뺌0.601 성과체감뺌0.554 몰입뺌0.601 신뢰뺌0.640 잔류의향뺌0.606\n[§1] 직원을 한 명씩 빼고 다시 구한 KMO(30개): 0.640 ~ 0.680\n[§1] 복원추출로 다시 뽑은 표 300개의 KMO: 5% 0.507 · 중앙값 0.625 · 95% 0.706 · 0.6 보다 낮은 것 106개 · 0.5 보다 낮은 것 12개\n[§2] 고유값: 2.517 2.009 0.606 0.379 0.291 0.198 · 1 보다 큰 것 2개\n[§2] 주성분 누적 설명 비율(고유값 ÷ 6): 1개 0.419 2개 0.754 3개 0.855\n[§2] 요인 1개: 공통성 이해도0.371 흥미0.773 성과체감0.703 몰입0.041 신뢰0.115 잔류의향0.054 · 요인별 제곱합 2.057 · 공통분산 비율 0.343 (되풀이 34번)\n[§2] 요인 2개: 공통성 이해도0.459 흥미0.773 성과체감0.794 몰입0.464 신뢰0.591 잔류의향0.767 · 요인별 제곱합 2.198 1.649 · 공통분산 비율 0.641 (되풀이 48번)\n[§2] 요인 3개: 공통성 이해도0.579 흥미0.852 성과체감0.740 몰입0.544 신뢰0.829 잔류의향0.709 · 요인별 제곱합 2.259 1.708 0.287 · 공통분산 비율 0.709 (되풀이 2000번 · 한도에서 멈춤)\n[§2] 요인 3개를 되풀이 한도 20000번으로 늘리면: 18753번째에 수렴 · 공통성이 상한 0.995 에 닿은 문항 신뢰\n[§2] 요인 2개 적재량(회전 전): 이해도(0.539,-0.411) 흥미(0.791,-0.382) 성과체감(0.773,-0.444) 몰입(0.382,0.564) 신뢰(0.547,0.541) 잔류의향(0.489,0.726)\n[§2] 요인 2개의 공통성을 대각선에 둔 축소 상관행렬의 고유값: 2.198 1.649 0.156 -0.004 -0.016 -0.137\n[§2] 요인분석의 자유도 ((m−k)²−(m+k))/2: 문항 6개 k=1:9 k=2:4 k=3:0 k=4:-3 k=5:-5 · 문항 8개 k=1:20 k=2:13 k=3:7 k=4:2 k=5:-2\n[§3] 배리맥스 기준값: 회전 전 0.049 · 최적 각도 57.0° 에서 0.216 · 90° 에서 0.049\n[§3] 회전 후 적재량: 이해도(-0.051,0.675) 흥미(0.110,0.872) 성과체감(0.049,0.890) 몰입(0.681,0.014) 신뢰(0.751,0.164) 잔류의향(0.876,0.015)\n[§3] 공통성 합 회전 전 3.848 회전 후 3.848 · 요인별 제곱합 회전 전 2.198 1.649 → 회전 후 1.812 2.036 · 단순 구조인 문항 0개 → 6개\n[§3] 단순 구조 문항이 6개로 같은 각도 범위 44.3° ~ 67.6° · 기준값 V: 44.3° 에서 0.179 · 57.0° 에서 0.216 · 67.6° 에서 0.190\n[§3] Kaiser 정규화 배리맥스: 최적 각도 55.7° · 이 편 방식과 적재량 차이(절댓값 최대) 0.020\n[§3] Kaiser 정규화 회전 후 적재량: 이해도(-0.036,0.676) 흥미(0.130,0.869) 성과체감(0.069,0.889) 몰입(0.681,-0.002) 신뢰(0.755,0.147) 잔류의향(0.876,-0.005)\n[§4] 거리 행렬을 이중중심화한 고유값: 59.23 25.94 3.77 0.01 0.00 · 합 88.96\n[§4] 차원 1: 스트레스 0.318 · 고유값 몫 0.666\n[§4] 차원 2: 스트레스 0.053 · 고유값 몫 0.957\n[§4] 차원 3: 스트레스 0.000 · 고유값 몫 1.000\n[§4] 차원 4: 스트레스 0.000 · 고유값 몫 1.000\n[§4] 2차원 좌표: A(-0.74,-0.47) B(2.12,-1.93) C(-2.64,2.13) D(-4.34,-2.76) E(4.70,-0.06) F(-0.27,-0.39) G(-1.08,3.09) H(2.25,0.39)\n[§4] 속성 표 주성분 점수와의 차이(부호 제외) 최대 0.000\n[§4] 축과 속성의 상관: 축1 산미+0.08 단맛-0.95 바디+0.73 쓴맛+0.92 · 축2 산미+0.97 단맛-0.32 바디+0.50 쓴맛-0.37\n[§4] 2차원에서 거리가 가장 어긋난 쌍: F-H(3.60→2.64) A-F(0.98→0.48) A-H(3.50→3.11)\n[§5] 처음 묶음: 묶음 X 이해도·흥미·성과체감 / 묶음 Y 몰입·신뢰·잔류의향\n[§5]   정준상관 0.450 0.047 0.013 · 개별 문항 쌍 중 가장 큰 |r| 0.302(흥미–신뢰)\n[§5]   윌크스 검정(k번째부터 전부 0): k=1 Λ0.796 χ²5.82 df9 p0.758 k=2 Λ0.998 χ²0.06 df4 p1.000 k=3 Λ1.000 χ²0.00 df1 p0.946\n[§5]   Y 의 줄을 섞어 만든 300개 자료의 정준상관 1 번: 중앙값 0.459 상위 5% 0.640 · 이 자료 이상인 것 158개 → 순열 p 0.528\n[§5]   같은 300개 자료로 Λ(c=1)를 재면: 이 자료의 Λ 이하인 것 234개 → 순열 p 0.781 · 윌크스 근사 p 0.758\n[§5]   첫 정준변수 점수의 분산 U 1.000 V 1.000 · 상관 0.450\n[§5]   첫 정준변수 가중치 X 이해도-0.75 흥미+1.30 성과체감-0.13 · Y 몰입-0.35 신뢰+1.30 잔류의향-0.41\n[§5]   구조상관 X 이해도-0.07 흥미+0.77 성과체감+0.41 · Y 몰입+0.05 신뢰+0.85 잔류의향+0.22\n[§5] 요인을 가로지른 묶음: 묶음 X 이해도·흥미·몰입 / 묶음 Y 성과체감·신뢰·잔류의향\n[§5]   정준상관 0.811 0.640 0.305 · 개별 문항 쌍 중 가장 큰 |r| 0.770(흥미–성과체감)\n[§5]   윌크스 검정(k번째부터 전부 0): k=1 Λ0.183 χ²43.31 df9 p1.89e-06 k=2 Λ0.535 χ²15.95 df4 p0.003 k=3 Λ0.907 χ²2.50 df1 p0.114\n[§5]   Y 의 줄을 섞어 만든 300개 자료의 정준상관 1 번: 중앙값 0.472 상위 5% 0.636 · 이 자료 이상인 것 0개 → 순열 p 0.003\n[§5]   같은 300개 자료로 Λ(c=1)를 재면: 이 자료의 Λ 이하인 것 0개 → 순열 p 0.003 · 윌크스 근사 p 1.89e-06\n[§5]   첫 정준변수 점수의 분산 U 1.000 V 1.000 · 상관 0.811\n[§5]   첫 정준변수 가중치 X 이해도+0.19 흥미+0.86 몰입+0.18 · Y 성과체감+0.92 신뢰+0.27 잔류의향-0.01\n[§5]   구조상관 X 이해도+0.69 흥미+0.97 몰입+0.22 · Y 성과체감+0.96 신뢰+0.43 잔류의향+0.22";
+var PY_CODE2="# ══ 시험 환경에서 쓰는 코드: 위 코드(X·Z·R·BEANS·D·NAMES·f3·L2·Lr·cmds·stress1)에 이어 붙여 돌립니다 ══\nfrom sklearn.decomposition import FactorAnalysis, PCA\nfrom sklearn.manifold import MDS\nfrom sklearn.cross_decomposition import CCA\n\n# (1) 요인분석: 최대가능도법 + 배리맥스 회전(주축 요인분석과 추정 방법이 다릅니다)\nml = FactorAnalysis(n_components=2, rotation=\"varimax\", svd_method=\"lapack\").fit(Z)\nLml = ml.components_.T                              # 문항 × 요인\nif abs(np.corrcoef(Lml[:, 0], Lr[:, 1])[0, 1]) > abs(np.corrcoef(Lml[:, 0], Lr[:, 0])[0, 1]):\n    Lml = Lml[:, ::-1]                              # 열 순서를 위 회전 결과와 맞춤\nLml = flip(Lml)\nprint(\"[시험] FactorAnalysis(2, varimax) 적재량: \" + \" \".join(f\"{NAMES[j]}({f3(Lml[j, 0])},{f3(Lml[j, 1])})\" for j in range(P)))\nprint(f\"[시험] 위 주축 회전 결과와 다른 정도(절댓값 차이의 최대) {f3(np.abs(Lml - Lr).max())} · 공통성 합 {f3((Lml ** 2).sum())}\")\npc = PCA(n_components=3).fit(Z)\nprint(\"[시험] PCA 설명 비율 누적: \" + \" \".join(f\"{k + 1}개 {f3(pc.explained_variance_ratio_[:k + 1].sum())}\" for k in range(3)))\n\n# (2) 다차원척도법: 반복으로 스트레스를 줄이는 방식(SMACOF) — 고전 MDS 와 방법이 다릅니다\nsm = MDS(n_components=2, metric_mds=True, metric=\"precomputed\", n_init=8, init=\"random\", random_state=0, max_iter=1000, normalized_stress=\"auto\")\nYsm = sm.fit_transform(D)\nprint(f\"[시험] sklearn MDS(2차원) 스트레스: 크러스칼 꼴 {f3(stress1(D, Ysm))} · 고전 MDS {f3(stress1(D, cmds(D, 2)[0]))}\")\n\n# (3) 정준상관: 첫 정준변수의 상관\nxi, yi = [0, 1, 3], [2, 4, 5]\ncc = CCA(n_components=1, scale=True, max_iter=1000, tol=1e-10).fit(Z[:, xi], Z[:, yi])\nu, v = cc.transform(Z[:, xi], Z[:, yi])\nprint(f\"[시험] CCA(요인을 가로지른 묶음) 첫 정준상관 {f3(np.corrcoef(u[:, 0], v[:, 0])[0, 1])} · 위 직접 계산 {f3(cca(R, xi, yi)[0][0])}\")";
+var PY_OUT2="[시험] FactorAnalysis(2, varimax) 적재량: 이해도(-0.052,0.670) 흥미(0.110,0.859) 성과체감(0.049,0.863) 몰입(0.681,-0.001) 신뢰(0.753,0.180) 잔류의향(0.837,0.009)\n[시험] 위 주축 회전 결과와 다른 정도(절댓값 차이의 최대) 0.038 · 공통성 합 3.713\n[시험] PCA 설명 비율 누적: 1개 0.419 2개 0.754 3개 0.855\n[시험] sklearn MDS(2차원) 스트레스: 크러스칼 꼴 0.039 · 고전 MDS 0.053\n[시험] CCA(요인을 가로지른 묶음) 첫 정준상관 0.811 · 위 직접 계산 0.811";
+var PY_CODE3="# 시험 환경에서 쓰는 코드: factor_analyzer 가 설치된 환경 (위 직접 구한 코드와 따로 돌립니다)\nimport pandas as pd\nfrom factor_analyzer import FactorAnalyzer, calculate_kmo, calculate_bartlett_sphericity\n\ndf = pd.DataFrame(X, columns=NAMES)                       # 30행 × 6열 표\nchi, p = calculate_bartlett_sphericity(df)                # (카이제곱, p 값)\nmsa, kmo_all = calculate_kmo(df)                          # (문항별 MSA, 전체 KMO)\nfa = FactorAnalyzer(n_factors=2, rotation=\"varimax\", method=\"minres\")   # 추정법을 직접 적어 둡니다. 기본값과 회전의 세부(정규화 여부)는 버전마다 다를 수 있습니다\nfa.fit(df)\nev, ev_common = fa.get_eigenvalues()\nprint(ev)                                                 # 상관행렬의 고유값\nprint(ev_common)                                          # 공통요인 고유값(공통성을 대각선에 둔 축소 상관행렬의 고유값)\nprint(fa.loadings_)                                       # 회전 후 적재량\nprint(fa.get_communalities())                             # 공통성\nprint(fa.get_factor_variance())                           # 요인별 제곱합·비율·누적 비율";
+var PY_ENV="파이썬 3.11.9 · NumPy 2.4.4 · SciPy 1.17.1 · scikit-learn 1.8.0";
+/* ═══ 화면 도우미 ═══ */
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr,dis){H(id,list.map(function(m){var d=dis&&dis(m[0]);var on=String(m[0])===String(cur);return '<button class="fb'+(on?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'"'+(d?' disabled':'')+'>'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;fn(b);});}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){var t=h,c='';if(h instanceof Array){t=h[0];c=h[1];}if(i===0)c=('l '+c).trim();return '<th'+(c?' class="'+c+'"':'')+'>'+t+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){var cl=(r.cc&&r.cc[i])||'';if(i===0||(r.left&&r.left[i]))cl=('l '+cl).trim();return '<td'+(cl?' class="'+cl+'"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),bad:css('--bad'),card:css('--card'),code:css('--code'),paper:css('--paper')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function halo(ctx,s,x,y,col,bg,al,font){ctx.font=font||'11px sans-serif';ctx.textAlign=al||'center';ctx.lineWidth=3;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function dotAt(ctx,x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function alpha(hex,a){var h=hex.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');return 'rgba('+parseInt(h.substr(0,2),16)+','+parseInt(h.substr(2,2),16)+','+parseInt(h.substr(4,2),16)+','+a+')';}
+function py(re){var m=PY_OUT.match(re);return m?m[1]:'';}
+function py2(re){var m=PY_OUT2.match(re);return m?m[1]:'';}
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function f2(v){return pf(v,2);}function f3(v){return pf(v,3);}
+function darkMode(){var p=css('--paper').replace('#','');return parseInt(p.substr(0,2),16)<110;}
+
+/* 가로 막대 그림: items=[{l,v,c,t}] */
+function hbars(cvId,items,o){var rowH=o.rowH||22,h=o.top+items.length*rowH+8,g=setup($(cvId),h),k=C();if(!g)return;var ctx=g.x,lw=0,i;
+ ctx.font='12px sans-serif';items.forEach(function(it){lw=Math.max(lw,ctx.measureText(it.l).width);});lw=Math.min(lw+10,g.w*0.45);
+ var rw=o.rw||56,x0=lw+6,x1=g.w-rw;
+ if(o.title)txt(ctx,o.title,4,13,k.ink,'left','bold 11px sans-serif');
+ line(ctx,x0,o.top-4,x0,h-4,k.soft,1);
+ items.forEach(function(it,j){var y=o.top+j*rowH,bw=Math.max(it.v>0?2:0,(x1-x0)*it.v/o.max);
+  txt(ctx,it.l,lw,y+rowH*0.62,k.ink,'right','12px sans-serif');
+  ctx.fillStyle=it.c||k.acc;ctx.fillRect(x0,y+2,bw,rowH-6);
+  txt(ctx,it.t,x0+bw+5,y+rowH*0.62,k.soft,'left','11px sans-serif');});}
+
+/* 숫자 뒤 조사 보정: 읽는 소리(영·일·이·삼·사·오·육·칠·팔·구)의 받침에 맞춤 */
+function josa(s){var BT='0136780'.indexOf('x')>=0?'':'0136 78'; // 받침 있는 숫자: 0 1 3 6 7 8
+ function has(d){return '013678'.indexOf(d)>=0;}
+ return String(s).replace(/([0-9])((?:<\/[a-z]+>)*)( ?)(으로|로|은|는|을|를|과|와|이|가)(?![가-힣])/g,function(m,d,tg,sp,j){var b=has(d),o;
+  if(j==='으로'||j==='로')o=('036'.indexOf(d)>=0)?'으로':'로';else if(j==='은'||j==='는')o=b?'은':'는';else if(j==='을'||j==='를')o=b?'을':'를';else if(j==='과'||j==='와')o=b?'과':'와';else o=b?'이':'가';
+  return d+tg+sp+o;});}
+(function(){var h0=H,t0=T;H=function(id,s){h0(id,josa(s));};T=function(id,s){t0(id,josa(s));};})();
+
+/* ═══ 계산 엔진 (화면 없음) ═══ */
+function mix32(a,b){var h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+1,0x85EBCA6B))|0;h^=h>>>16;h=Math.imul(h,0x7FEB352D);h^=h>>>15;h=Math.imul(h,0x846CA68B);h^=h>>>16;return h|0;}
+function unif(count,seed){var a=mix32(seed,0),o=[],i,t;for(i=0;i<count;i++){a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;o.push(((t^(t>>>14))>>>0)/4294967296);}return o;}
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function range(n){var o=[],i;for(i=0;i<n;i++)o.push(i);return o;}
+function pfix(p){if(p>=0.001)return pf(p,3);var s=p.toExponential(2);return s.replace(/e([+-])(\d)$/,'e$10$2');}
+function fi(v,d){return (v>=0?'+':'-')+pf(Math.abs(v),d);}
+
+/* 자료 1: 직원 30명 × 문항 6개 */
+var NAMES=['이해도','흥미','성과체감','몰입','신뢰','잔류의향'],NS=30,PV=6;
+var LOADT=[[0.80,0.10],[0.75,0.30],[0.70,0.05],[0.10,0.80],[0.30,0.70],[0.05,0.75]];
+function makeScores(seed){var u=unif(16*NS,seed),k=0,rows=[],i,j;
+ function nrm(){var u1=Math.max(u[k],1e-9),u2=u[k+1];k+=2;return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);}
+ for(i=0;i<NS;i++){var f=[nrm(),nrm()],row=[];
+  for(j=0;j<PV;j++){var a=LOADT[j][0],b=LOADT[j][1],z=a*f[0]+b*f[1]+Math.sqrt(Math.max(1-a*a-b*b,0.05))*nrm();
+   row.push(Math.floor(Math.min(10,Math.max(1,5.5+1.5*z))*10+0.5)/10);}
+  rows.push(row);}
+ return rows;}
+var XD=makeScores(4502);
+function colMean(X,j){var s=0,i;for(i=0;i<X.length;i++)s+=X[i][j];return s/X.length;}
+function colSd(X,j){var m=colMean(X,j),s=0,i;for(i=0;i<X.length;i++)s+=(X[i][j]-m)*(X[i][j]-m);return Math.sqrt(s/(X.length-1));}
+var ZD=XD.map(function(r){return r.map(function(v,j){return (v-colMean(XD,j))/colSd(XD,j);});});
+function corrOf(Z){var p=Z[0].length,n=Z.length,R=[],i,j,t;for(i=0;i<p;i++){R.push([]);for(j=0;j<p;j++){var s=0;for(t=0;t<n;t++)s+=Z[t][i]*Z[t][j];R[i].push(s/(n-1));}}
+ for(i=0;i<p;i++)R[i][i]=1;return R;}
+var RD=corrOf(ZD);
+
+/* 선형대수 도우미 */
+function mmul(A,B){var n=A.length,m=B[0].length,k=B.length,C=[],i,j,t;for(i=0;i<n;i++){C.push([]);for(j=0;j<m;j++){var s=0;for(t=0;t<k;t++)s+=A[i][t]*B[t][j];C[i].push(s);}}return C;}
+function mT(A){var n=A.length,m=A[0].length,T=[],i,j;for(j=0;j<m;j++){T.push([]);for(i=0;i<n;i++)T[j].push(A[i][j]);}return T;}
+function minv(A){var n=A.length,a=A.map(function(r,i){return r.slice().concat(range(n).map(function(j){return i===j?1:0;}));}),i,j,k;
+ for(i=0;i<n;i++){var pv=i;for(j=i+1;j<n;j++)if(Math.abs(a[j][i])>Math.abs(a[pv][i]))pv=j;var tmp=a[i];a[i]=a[pv];a[pv]=tmp;
+  var d=a[i][i];for(j=0;j<2*n;j++)a[i][j]/=d;
+  for(k=0;k<n;k++)if(k!==i){var f=a[k][i];if(f!==0)for(j=0;j<2*n;j++)a[k][j]-=f*a[i][j];}}
+ return a.map(function(r){return r.slice(n);});}
+function chol(A){var n=A.length,L=[],i,j,k;for(i=0;i<n;i++){L.push([]);for(j=0;j<n;j++)L[i].push(0);}
+ for(i=0;i<n;i++)for(j=0;j<=i;j++){var s=A[i][j];for(k=0;k<j;k++)s-=L[i][k]*L[j][k];L[i][j]=(i===j)?Math.sqrt(s):s/L[j][j];}return L;}
+function eigh(A){var n=A.length,a=A.map(function(r){return r.slice();}),V=[],i,j,k,sweep;
+ for(i=0;i<n;i++){V.push([]);for(j=0;j<n;j++)V[i].push(i===j?1:0);}
+ for(sweep=0;sweep<100;sweep++){var off=0;for(i=0;i<n;i++)for(j=i+1;j<n;j++)off+=a[i][j]*a[i][j];if(off<1e-24)break;
+  for(var p=0;p<n;p++)for(var q=p+1;q<n;q++){if(Math.abs(a[p][q])<1e-300)continue;
+   var th=(a[q][q]-a[p][p])/(2*a[p][q]),t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+   for(k=0;k<n;k++){var akp=a[k][p],akq=a[k][q];a[k][p]=c*akp-s*akq;a[k][q]=s*akp+c*akq;}
+   for(k=0;k<n;k++){var apk=a[p][k],aqk=a[q][k];a[p][k]=c*apk-s*aqk;a[q][k]=s*apk+c*aqk;}
+   for(k=0;k<n;k++){var vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-s*vkq;V[k][q]=s*vkp+c*vkq;}}}
+ var ord=range(n).sort(function(x,y){return a[y][y]-a[x][x];});
+ return {w:ord.map(function(i){return a[i][i];}),v:V.map(function(r){return ord.map(function(j){return r[j];});})};}
+function sub(R,idx){return idx.map(function(i){return idx.map(function(j){return R[i][j];});});}
+
+/* 표본을 바꿔 가며 다시 구하는 상관행렬과 KMO 도우미 */
+function corrX(X){var n=X.length,p=X[0].length,mu=[],sd=[],R=[],i,j,t;
+ for(j=0;j<p;j++){mu.push(colMean(X,j));sd.push(colSd(X,j));}
+ for(i=0;i<p;i++){R.push([]);for(j=0;j<p;j++){var s=0;for(t=0;t<n;t++)s+=(X[t][i]-mu[i])*(X[t][j]-mu[j]);R[i].push(s/((n-1)*sd[i]*sd[j]));}}
+ for(i=0;i<p;i++)R[i][i]=1;return R;}
+function kmoWord(v){return v>=0.9?'매우 훌륭':v>=0.8?'훌륭':v>=0.7?'보통':v>=0.6?'평범':v>=0.5?'나쁨':'받아들일 수 없음';}
+function dfOf(m,k){return ((m-k)*(m-k)-(m+k))/2;}
+function maxK(m){var k=1;while(dfOf(m,k+1)>=0)k++;return k;}
+
+/* 카이제곱 위쪽 확률 (불완전 감마) */
+function lgam(z){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5],x=z,y=z,t=x+5.5,s=1.000000000190015,j;t-=(x+0.5)*Math.log(t);for(j=0;j<6;j++){y+=1;s+=c[j]/y;}return -t+Math.log(2.5066282746310005*s/x);}
+function gammaQ(a,x){if(x<=0)return 1;var gln=lgam(a),i;
+ if(x<a+1){var ap=a,del=1/a,s=del;for(i=0;i<1000;i++){ap+=1;del*=x/ap;s+=del;if(Math.abs(del)<Math.abs(s)*1e-16)break;}return 1-s*Math.exp(-x+a*Math.log(x)-gln);}
+ var b=x+1-a,c=1/1e-300,d=1/b,h=d;for(i=1;i<1000;i++){var an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;var del2=d*c;h*=del2;if(Math.abs(del2-1)<1e-16)break;}
+ return Math.exp(-x+a*Math.log(x)-gln)*h;}
+function chi2sf(x,df){return gammaQ(df/2,x/2);}
+
+/* 1) 적합성: KMO · 바틀렛 */
+function kmoOf(R){var p=R.length,S=minv(R),i,j,d=[],r2=0,q2=0,m=[];
+ for(i=0;i<p;i++)d.push(Math.sqrt(S[i][i]));
+ for(i=0;i<p;i++){var a=0,b=0;for(j=0;j<p;j++)if(i!==j){var q=-S[i][j]/(d[i]*d[j]);a+=R[i][j]*R[i][j];b+=q*q;}m.push(a/(a+b));r2+=a;q2+=b;}
+ return {tot:r2/(r2+q2),msa:m};}
+function bartlettOf(R,n){var p=R.length,e=eigh(R),ld=0,i;for(i=0;i<p;i++)ld+=Math.log(e.w[i]);
+ var chi=-(n-1-(2*p+5)/6)*ld,df=p*(p-1)/2;return {chi:chi,df:df,p:chi2sf(chi,df)};}
+
+/* 2~3) 주축 요인분석 */
+function flipCols(L){var k=L[0].length,j,i,s,o=L.map(function(r){return r.slice();});for(j=0;j<k;j++){s=0;for(i=0;i<o.length;i++)s+=o[i][j];if(s<0)for(i=0;i<o.length;i++)o[i][j]=-o[i][j];}return o;}
+function pafFit(R,k,maxit){maxit=maxit||2000;var p=R.length,Ri=minv(R),h=[],i,j,it,itr=0,done=false,L=null;
+ for(i=0;i<p;i++)h.push(1-1/Ri[i][i]);
+ for(it=1;it<=maxit;it++){var Rr=R.map(function(r){return r.slice();});for(i=0;i<p;i++)Rr[i][i]=h[i];var e=eigh(Rr);
+  L=[];for(i=0;i<p;i++){L.push([]);for(j=0;j<k;j++)L[i].push(e.v[i][j]*Math.sqrt(Math.max(e.w[j],0)));}
+  var hn=[],mx=0;for(i=0;i<p;i++){var s=0;for(j=0;j<k;j++)s+=L[i][j]*L[i][j];s=Math.min(s,0.995);hn.push(s);mx=Math.max(mx,Math.abs(s-h[i]));}
+  itr=it;done=mx<1e-7;h=hn;if(done)break;}
+ return {L:flipCols(L),it:itr,done:done};}
+function comm(L){return L.map(function(r){return sum(r.map(function(v){return v*v;}));});}
+function ssCol(L){var k=L[0].length,j;return range(k).map(function(j){return sum(L.map(function(r){return r[j]*r[j];}));});}
+/* 4) 회전 */
+function rotL(L,deg){var c=Math.cos(deg*Math.PI/180),s=Math.sin(deg*Math.PI/180);return L.map(function(r){return [r[0]*c+r[1]*s,-r[0]*s+r[1]*c];});}
+function vcrit(L){var p=L.length,j,t=0;for(j=0;j<2;j++){var a=0,b=0;L.forEach(function(r){a+=Math.pow(r[j],4);b+=r[j]*r[j];});a/=p;b/=p;t+=a-b*b;}return t;}
+function cleanN(L){var c=0;L.forEach(function(r){var a=Math.abs(r[0]),b=Math.abs(r[1]);if(Math.max(a,b)>=0.5&&Math.min(a,b)<=0.3)c++;});return c;}
+function bandOf(L,t0){var ti=Math.round(t0*10),c0=cleanN(rotL(L,ti/10)),lo=ti,hi=ti;
+ while(lo>0&&cleanN(rotL(L,(lo-1)/10))===c0)lo--;while(hi<899&&cleanN(rotL(L,(hi+1)/10))===c0)hi++;return {c:c0,lo:lo/10,hi:hi/10};}
+function bestAngleK(L){var Ln=L.map(function(r){var h=Math.sqrt(r[0]*r[0]+r[1]*r[1]);return [r[0]/h,r[1]/h];}),bt=0,bv=-1,t;for(t=0;t<900;t++){var v=vcrit(rotL(Ln,t/10));if(v>bv){bv=v;bt=t/10;}}return bt;}
+function redEig(L,R){var h=comm(L),Rr=R.map(function(r,i){return r.map(function(v,j){return i===j?h[i]:v;});});return eigh(Rr).w;}
+function bestAngle(L){var bt=0,bv=-1,t;for(t=0;t<900;t++){var v=vcrit(rotL(L,t/10));if(v>bv){bv=v;bt=t/10;}}return bt;}
+
+/* 5) 다차원척도법 */
+var BEAN_ATTR=['산미','단맛','바디','쓴맛'];
+var BEANS=[[4.9,5.6,5.3,3.8],[4.0,4.3,5.5,6.6],[6.9,5.9,5.4,1.3],[3.5,8.5,2.6,2.5],[5.6,2.2,6.9,7.7],[4.5,5.2,6.1,3.8],[8.0,4.7,5.8,2.2],[6.5,3.5,5.2,6.1]];
+var NB=BEANS.length;
+function distM(Y){return Y.map(function(a){return Y.map(function(b){var s=0,j;for(j=0;j<a.length;j++)s+=(a[j]-b[j])*(a[j]-b[j]);return Math.sqrt(s);});});}
+var DB=distM(BEANS);
+function cmds(D,k){var n=D.length,i,j,D2=D.map(function(r){return r.map(function(v){return v*v;});}),rm=D2.map(function(r){return sum(r)/n;}),gm=sum(rm)/n,B=[];
+ for(i=0;i<n;i++){B.push([]);for(j=0;j<n;j++)B[i].push(-0.5*(D2[i][j]-rm[i]-rm[j]+gm));}
+ var e=eigh(B),Y=[];for(i=0;i<n;i++){Y.push([]);for(j=0;j<k;j++)Y[i].push(e.v[i][j]*Math.sqrt(Math.max(e.w[j],0)));}
+ for(j=0;j<k;j++){var mi=0;for(i=1;i<n;i++)if(Math.abs(Y[i][j])>Math.abs(Y[mi][j]))mi=i;if(Y[mi][j]<0)for(i=0;i<n;i++)Y[i][j]=-Y[i][j];}
+ return {Y:Y,w:e.w};}
+function stress1(D,Y){var Dh=distM(Y),n=D.length,a=0,b=0,i,j;for(i=0;i<n;i++)for(j=i+1;j<n;j++){a+=(D[i][j]-Dh[i][j])*(D[i][j]-Dh[i][j]);b+=D[i][j]*D[i][j];}return Math.sqrt(a/b);}
+function corr2(x,y){var n=x.length,mx=sum(x)/n,my=sum(y)/n,a=0,b=0,c=0,i;for(i=0;i<n;i++){a+=(x[i]-mx)*(y[i]-my);b+=(x[i]-mx)*(x[i]-mx);c+=(y[i]-my)*(y[i]-my);}return a/Math.sqrt(b*c);}
+function pcaScores(X,k){var n=X.length,p=X[0].length,mu=range(p).map(function(j){return colMean(X,j);}),Bc=X.map(function(r){return r.map(function(v,j){return v-mu[j];});}),C=mmul(mT(Bc),Bc),e=eigh(C),i,j;
+ var S=[];for(i=0;i<n;i++){S.push([]);for(j=0;j<k;j++){var s=0,t;for(t=0;t<p;t++)s+=Bc[i][t]*e.v[t][j];S[i].push(s);}}return S;}
+
+/* 6) 정준상관 */
+function ccaFn(R,xi,yi){var Rxx=sub(R,xi),Ryy=sub(R,yi),Rxy=xi.map(function(i){return yi.map(function(j){return R[i][j];});}),
+ Li=minv(chol(Rxx)),Ri=minv(Ryy),M=mmul(mmul(mmul(Li,Rxy),mmul(Ri,mT(Rxy))),mT(Li)),e=eigh(M),m=Math.min(xi.length,yi.length),rho=[],j,i;
+ for(j=0;j<m;j++)rho.push(Math.sqrt(Math.min(Math.max(e.w[j],0),1)));
+ var U=e.v.map(function(r){return r.slice(0,m);}),A=mmul(mT(Li),U),Bw=mmul(mmul(Ri,mT(Rxy)),A);
+ for(j=0;j<m;j++)for(i=0;i<yi.length;i++)Bw[i][j]/=Math.max(rho[j],1e-12);
+ for(j=0;j<m;j++){var sx=mmul(Rxx,A.map(function(r){return [r[j]];})),mi=0;for(i=1;i<sx.length;i++)if(Math.abs(sx[i][0])>Math.abs(sx[mi][0]))mi=i;
+  if(sx[mi][0]<0){for(i=0;i<A.length;i++)A[i][j]=-A[i][j];for(i=0;i<Bw.length;i++)Bw[i][j]=-Bw[i][j];}}
+ return {rho:rho,A:A,B:Bw,Rxx:Rxx,Ryy:Ryy,Rxy:Rxy};}
+function wilksFn(rho,n,p,q){var out=[],k,i;for(k=0;k<rho.length;k++){var lam=1;for(i=k;i<rho.length;i++)lam*=1-rho[i]*rho[i];var c=-(n-1-(p+q+1)/2)*Math.log(lam),d=(p-k)*(q-k);out.push({lam:lam,chi:c,df:d,p:chi2sf(c,d)});}return out;}
+function permRho1(Z,R,xi,yi,B){var Rxx=sub(R,xi),Ryy=sub(R,yi),Li=minv(chol(Rxx)),Ri=minv(Ryy),out=[],lam=[],t,i,j,n=Z.length,m=Math.min(xi.length,yi.length);
+ for(t=0;t<B;t++){var u=unif(n-1,4600+t),idx=range(n);for(i=n-1;i>0;i--){j=Math.floor(u[n-1-i]*(i+1));var tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;}
+  var Rxy=xi.map(function(a){return yi.map(function(b){var s=0,r;for(r=0;r<n;r++)s+=Z[r][a]*Z[idx[r]][b];return s/(n-1);});});
+  var M=mmul(mmul(mmul(Li,Rxy),mmul(Ri,mT(Rxy))),mT(Li)),e=eigh(M),l=1,q;for(q=0;q<m;q++)l*=1-Math.min(Math.max(e.w[q],0),1);out.push(Math.sqrt(Math.max(e.w[0],0)));lam.push(l);}
+ return {rho:out,lam:lam};}
+function varOf(a){var n=a.length,m=sum(a)/n,s=0,i;for(i=0;i<n;i++)s+=(a[i]-m)*(a[i]-m);return s/(n-1);}
+function pctl(a,q){var s=a.slice().sort(function(x,y){return x-y;}),pos=(s.length-1)*q,lo=Math.floor(pos),hi=Math.min(lo+1,s.length-1);return s[lo]+(s[hi]-s[lo])*(pos-lo);}
+
+/* ═══ 공통 상태·도우미 ═══ */
+var FA={},FA3B=null,EV=eigh(RD).w,KM0=kmoOf(RD),BT0=bartlettOf(RD,NS),L2=null,BEST=0,LR=null,BESTK=0,LRK=null,BAND=null,EVR=null;
+function initCalc(){[1,2,3].forEach(function(k){FA[k]=pafFit(RD,k);});L2=FA[2].L;BEST=bestAngle(L2);LR=flipCols(rotL(L2,BEST));BESTK=bestAngleK(L2);LRK=flipCols(rotL(L2,BESTK));BAND=bandOf(L2,BEST);EVR=redEig(L2,RD);}
+function nm(i){return NAMES[i];}
+function nmList(a,sep){return a.map(nm).join(sep||'·');}
+function mean(a){return sum(a)/a.length;}
+function looKmo(idx){return idx.map(function(_,a){return kmoOf(sub(RD,idx.filter(function(x,b){return b!==a;}))).tot;});}
+function dmode(){return darkMode();}
+/* 점 라벨 자리 정하기: 이미 놓인 라벨·다른 점과 겹치지 않는 자리를 차례로 찾는다 */
+function placeLabels(ctx,items,W,Hh,font){ctx.font=font||'11px sans-serif';
+ var offs=[[9,-7,'left'],[-9,-7,'right'],[9,13,'left'],[-9,13,'right'],[0,-12,'center'],[0,22,'center'],[16,3,'left'],[-16,3,'right'],[14,-19,'left'],[-14,-19,'right'],[14,26,'left'],[-14,26,'right'],[22,-6,'left'],[-22,-6,'right']],boxes=[],out=[],ii;
+ var dots=items.map(function(it){return {x0:it.x-6,y0:it.y-6,x1:it.x+6,y1:it.y+6};});
+ function hit(b,q){return !(b.x1<q.x0||b.x0>q.x1||b.y1<q.y0||b.y0>q.y1);}
+ items.forEach(function(it,ii){var w=ctx.measureText(it.s).width,best=null,bi;
+  for(bi=0;bi<offs.length&&!best;bi++){var o=offs[bi],x=it.x+o[0],y=it.y+o[1],x0=o[2]==='left'?x:(o[2]==='right'?x-w:x-w/2),b={x0:x0-1,x1:x0+w+1,y0:y-11,y1:y+3},bad=false;
+   if(b.x0<2||b.x1>W-2||b.y0<2||b.y1>Hh-2)continue;
+   boxes.forEach(function(q){if(hit(b,q))bad=true;});dots.forEach(function(q,qi){if(qi!==ii&&hit(b,q))bad=true;});
+   if(!bad)best={x:x,y:y,al:o[2],b:b};}
+  if(!best){var o2=offs[0],x2=it.x+o2[0],y2=it.y+o2[1];best={x:x2,y:y2,al:o2[2],b:{x0:x2,x1:x2+w,y0:y2-11,y1:y2+3}};}
+  boxes.push(best.b);out.push(best);});
+ return out;}
+function fmtP(p){return pfix(p);}
+function gridRound(v,d){return pf(v,d);}
+
+/* ═══ §1 ═══ */
+var S1={on:[1,1,1,1,1,1]};
+function idx1(){return range(PV).filter(function(i){return S1.on[i];});}
+function buildChecks1(){H('s1v',range(PV).map(function(i){return '<label><input type="checkbox" data-v="'+i+'" id="c1_'+i+'" checked> '+nm(i)+'</label>';}).join(''));
+ $('s1v').addEventListener('change',function(e){var t=e.target;if(!t.dataset.v)return;var i=+t.dataset.v;S1.on[i]=t.checked?1:0;fill1();});}
+function fill1(){var idx=idx1(),m=idx.length,R=sub(RD,idx),km=kmoOf(R),bt=bartlettOf(R,NS),k=C(),loo=m>3?looKmo(idx):null;
+ range(PV).forEach(function(i){var e=$('c1_'+i);if(e){e.checked=!!S1.on[i];e.disabled=(S1.on[i]&&m<=3);}});
+ var low=0,i,j;km.msa.forEach(function(v,a){if(v<km.msa[low])low=a;});
+ btns('f1p',[['all','6문항 전부'],['front','앞 세 문항만'],['back','뒤 세 문항만'],['droplow','MSA 가 가장 낮은 문항 빼기']],'', 'p',function(id){return id==='droplow'&&m<=3;});
+ // 열 지도
+ var cv=$('cv1h'),w0=cv.clientWidth;if(w0>=10){var lab=64,cell=Math.min(66,(w0-lab-6)/m),top=36,h=top+cell*m+8,g=setup(cv,h);
+  if(g){var ctx=g.x,two=cell<56;
+   idx.forEach(function(v,a){var x=lab+a*cell+cell/2;txt(ctx,nm(v),x,(two&&a%2)?top-6:top-20+(two?0:8),k.ink,'center','bold 11px sans-serif');
+    txt(ctx,nm(v),lab-6,top+a*cell+cell/2+4,k.ink,'right','bold 11px sans-serif');});
+   for(i=0;i<m;i++)for(j=0;j<m;j++){var r=R[i][j],x=lab+j*cell,y=top+i*cell;
+    ctx.fillStyle=i===j?alpha(k.soft,0.18):alpha(r>=0?k.acc:k.warn,Math.min(0.55,Math.abs(r)*0.7));ctx.fillRect(x+1,y+1,cell-2,cell-2);
+    txt(ctx,i===j?'1':f2(r),x+cell/2,y+cell/2+4,k.ink,'center','12px sans-serif');}}}
+ H('lg1','<span><i class="dot" style="background:var(--accent)"></i>양의 상관(진할수록 큼)</span><span><i class="dot" style="background:var(--warn)"></i>음의 상관</span><span>칸 안 숫자는 상관계수 r</span>');
+ H('ro1','<b>KMO '+f3(km.tot)+'</b> — '+'카이저의 구분으로 「'+kmoWord(km.tot)+'」 · 이 편의 선 0.6 '+(km.tot>=0.6?'이상':'에 못 미침')+' · <b>바틀렛 구형성</b> χ² '+f2(bt.chi)+', 자유도 '+bt.df+', p 값 '+fmtP(bt.p)+' — '+(bt.p<0.05?'상관행렬이 단위행렬이라는 가정을 기각합니다(묶을 상관이 있음).':'상관행렬이 단위행렬이라는 가정을 기각하지 못합니다(문항 사이의 상관이 우연 수준).')+' <span class="note">현재 문항 '+m+'개 · 상관 쌍 '+(m*(m-1)/2)+'개</span>');
+ var rows=idx.map(function(v,a){var best=-1,bj=-1;idx.forEach(function(u,b){if(b!==a&&Math.abs(R[a][b])>best){best=Math.abs(R[a][b]);bj=b;}});
+  var rr=R[a][bj];return {c:[nm(v),f3(km.msa[a]),nm(idx[bj])+' ('+f2(rr)+')',loo?f3(loo[a]):'—'],cc:['',a===low?'bad':'','',loo&&loo[a]>km.tot+1e-12?'ok':'']};});
+ H('tb1',tbl(['문항','MSA','가장 큰 |r| 짝','이 문항을 빼면 전체 KMO'],rows));
+ T('tb1n',m>3?'초록색은 그 문항을 빼면 전체 KMO 가 지금보다 오르는 경우입니다. 빨간색은 MSA 가 가장 낮은 문항입니다. 문항을 빼면 짝 수와 편상관이 모두 바뀌어 KMO 가 오를 수도 내려갈 수도 있습니다.':'문항이 3개이면 더 뺄 수 없습니다. 상관행렬이 3×3 보다 작으면 편상관을 구할 수 없고 요인분석도 하지 않습니다.');}
+var SMP=null;
+function stab1(){if(SMP)return SMP;var loo=[],boot=[],i,t;
+ for(i=0;i<NS;i++)loo.push(kmoOf(corrX(XD.filter(function(_,r){return r!==i;}))).tot);
+ for(t=0;t<300;t++){var u=unif(NS,4700+t);boot.push(kmoOf(corrX(u.map(function(v){return XD[Math.floor(v*NS)];}))).tot);}
+ SMP={lo:Math.min.apply(null,loo),hi:Math.max.apply(null,loo),p5:pctl(boot,.05),p50:pctl(boot,.5),p95:pctl(boot,.95),n6:boot.filter(function(v){return v<0.6;}).length,n5:boot.filter(function(v){return v<0.5;}).length,B:boot.length};return SMP;}
+function fillSmp1(){var m=stab1();
+ H('smp1','<b>표본이 30명이면 이 숫자는 얼마나 흔들릴까요?</b> 문항이 6개이고 직원이 30명이면 문항 하나에 직원 5명꼴이라, 상관행렬의 값 하나하나가 직원 몇 명에 크게 좌우될 수 있습니다. 직접 재 봅니다. <b>한 명씩 빼기</b>는 직원을 한 명 빼고 KMO 를 다시 구하는 일을 30번 되풀이한 것이고, KMO 는 '+f3(m.lo)+' ~ '+f3(m.hi)+' 사이였습니다. <b>붓스트랩</b>(bootstrap)은 30명을 되돌려 놓고 같은 직원이 두 번 뽑힐 수 있게 30번 뽑아 새 표를 만드는 일이고, '+m.B+'번 되풀이한 표의 KMO 는 아래쪽 5% 지점 '+f3(m.p5)+', 중앙값 '+f3(m.p50)+', 위쪽 95% 지점 '+f3(m.p95)+' 입니다. 선 0.6 보다 낮게 나온 표가 '+m.n6+'개('+pf(100*m.n6/m.B,0)+'%), 0.5 보다 낮게 나온 표가 '+m.n5+'개입니다. 이 자료의 값 '+f3(KM0.tot)+' 은 '+(m.lo>=0.6?'직원 한 명을 빼는 정도로는 선 위에 남지만, ':'')+'표본을 통째로 다시 뽑으면 위 비율만큼 선 아래로 내려옵니다. 문항당 직원이 몇 명 필요한지는 문헌마다 권고가 달라 하나로 정하지 않습니다. 표본이 작을수록 KMO 와 바틀렛 값이 이렇게 흔들리므로, 답안에는 「표본이 작아(직원 30명) 값이 흔들릴 수 있다」는 한 줄을 함께 적습니다.');}
+function fillCn1(){var lo=looKmo(range(PV)),up=range(PV).filter(function(i){return lo[i]>KM0.tot+1e-12;}),low=0;KM0.msa.forEach(function(v,a){if(v<KM0.msa[low])low=a;});
+ var bt=BT0,fb=sub(RD,[0,1,2]),bb=sub(RD,[3,4,5]),wi=[],bw=[],i,j;
+ for(i=0;i<3;i++)for(j=0;j<3;j++)bw.push(Math.abs(RD[i][3+j]));for(i=0;i<3;i++)for(j=i+1;j<3;j++){wi.push(Math.abs(fb[i][j]));wi.push(Math.abs(bb[i][j]));}
+ H('cn1','<b>정리</b> — 6문항 전부의 상관행렬에서 전체 KMO 는 '+f3(KM0.tot)+'(카이저의 구분으로 「'+kmoWord(KM0.tot)+'」, 이 편의 선 0.6 이상), 바틀렛 구형성 검정은 χ² '+f2(bt.chi)+'·자유도 '+bt.df+'·p 값 '+fmtP(bt.p)+' 이라 「줄일 만한 자료」로 읽습니다. 상관표에는 앞 세 문항끼리, 뒤 세 문항끼리 묶인 모양이 보입니다(같은 묶음 안 |r| 평균 '+f2(mean(wi))+', 두 묶음 사이 |r| 평균 '+f2(mean(bw))+'). 가장 MSA 가 낮은 문항은 '+nm(low)+'('+f3(KM0.msa[low])+')이고, '+(up.length?'문항 하나를 빼서 전체 KMO 가 오르는 경우는 '+nmList(up)+' 입니다.':'그 문항을 빼도 전체 KMO 는 '+f3(KM0.tot)+' 에서 '+f3(lo[low])+' 로 바뀌어 오르지 않고, 여섯 문항 중 어느 것을 빼도 오르지 않습니다.'));
+ H('qa1a','KMO 가 이 편의 선 0.6 보다 낮다고 요인분석이 불가능해지는 것은 아닙니다. 선은 교재에 따라 0.5 로도 쓰고, 카이저의 구분으로 0.5 미만이 받아들일 수 없는 쪽입니다. 관례적인 처방은 MSA 가 특히 낮은 문항(흔히 0.5 아래)을 빼고 다시 보는 것입니다. 그러나 문항을 빼면 짝 수와 편상관이 모두 바뀌어서 이 자료에서는 가장 낮은 '+nm(low)+'('+f3(KM0.msa[low])+')을 빼도 전체 KMO 가 '+f3(KM0.tot)+' 에서 '+f3(lo[low])+' 로 바뀌어 '+(lo[low]>KM0.tot?'올랐습니다':'오르지 않습니다')+'(위 표의 마지막 열). 숫자만 보고 빼지 말고, 그 문항이 무엇을 재려던 것인지도 함께 봅니다.');
+ H('qa1b','아니요. 바틀렛 검정은 「상관이 전부 0 인가」만 묻습니다. 위의 식에서 통계량은 (n−1−…) 에 로그 행렬식을 곱하므로, 같은 상관행렬이라도 직원 수 n 이 커지면 통계량이 커져서 작은 상관도 기각하고 거의 늘 작은 p 값이 나옵니다. 이 자료의 p 값 '+fmtP(BT0.p)+' 는 「묶을 상관이 있다」까지의 증거이고, 그 상관이 몇 개의 공통 원인에서 나왔는지는 KMO 와 아래 §2·§3 이 말해 줍니다.');
+ H('ret1','<b>처음 물음으로 돌아갑니다.</b> 「6문항은 서로 다른 여섯 가지를 재고 있나요?」에는 이제 이렇게 답합니다. 상관행렬의 상관은 우연 수준이 아니고(바틀렛 p 값 '+fmtP(BT0.p)+') 쌍마다의 상관이 다른 문항을 고려해도 남아(전체 KMO '+f3(KM0.tot)+') 몇 가지 마음이 여러 문항에 나뉘어 담겼을 가능성을 따져 볼 만합니다. 몇 가지인지는 §2 에서 정합니다.');}
+
+/* ═══ §2 ═══ */
+var S2={k:2};
+function fill2(){var kk=S2.k,fit=FA[kk],L=fit.L,h=comm(L),ss=ssCol(L),k=C(),ncol=kk;
+ T('o2k',String(kk));
+ // 스크리 그림
+ var cv=$('cv2s'),hh=206,g=setup(cv,hh);
+ if(g){var ctx=g.x,w=g.w,Lm=40,Rm=10,Tp=26,B=40,mx=Math.ceil(EV[0]*2)/2,bw=(w-Lm-Rm)/PV;
+  function Y(v){return Tp+(1-v/mx)*(hh-Tp-B);}
+  txt(ctx,'상관행렬의 고유값 (큰 순서)',4,14,k.ink,'left','bold 12px sans-serif');
+  var t;for(t=0;t<=mx+1e-9;t+=0.5){line(ctx,Lm-4,Y(t),Lm,Y(t),k.soft,1);txt(ctx,String(t),Lm-7,Y(t)+4,k.soft,'right','11px sans-serif');}
+  line(ctx,Lm,Y(0),w-Rm,Y(0),k.soft,1);line(ctx,Lm,Tp,Lm,Y(0),k.soft,1);
+  line(ctx,Lm,Y(1),w-Rm,Y(1),k.warn,1.4,[5,4]);txt(ctx,'1',w-Rm-2,Y(1)-5,k.warn,'right','bold 12px sans-serif');
+  EV.forEach(function(v,i){var x=Lm+i*bw+bw*0.18,bh=Y(0)-Y(v);ctx.fillStyle=(i<kk)?k.acc:alpha(k.soft,0.5);ctx.fillRect(x,Y(v),bw*0.64,bh);
+   txt(ctx,f2(v),x+bw*0.32,Y(v)-5,k.ink,'center','bold 11px sans-serif');txt(ctx,String(i+1),x+bw*0.32,Y(0)+16,k.ink,'center','11px sans-serif');});
+  ctx.beginPath();ctx.strokeStyle=k.ink;ctx.lineWidth=1.2;EV.forEach(function(v,i){var x=Lm+i*bw+bw*0.5;if(i)ctx.lineTo(x,Y(v));else ctx.moveTo(x,Y(v));});ctx.stroke();
+  txt(ctx,'고유값 번호',w-Rm,hh-6,k.soft,'right','11px sans-serif');txt(ctx,'점선: 고유값 1 (문항 하나의 분산)',Lm+4,hh-6,k.warn,'left','11px sans-serif');}
+ H('lg2','<span><i class="dot" style="background:var(--accent)"></i>지금 고른 요인 수까지의 고유값</span><span><i class="dot" style="background:var(--soft);opacity:.5"></i>그 뒤의 고유값</span>');
+ var head=['문항'].concat(range(ncol).map(function(j){return '요인 '+(j+1)+' 적재량';})).concat(['공통성 h²','고유분산 u']);
+ var rows=range(PV).map(function(i){return {c:[nm(i)].concat(range(ncol).map(function(j){return f3(L[i][j]);})).concat([f3(h[i]),f3(1-h[i])]),cc:[''].concat(range(ncol).map(function(j){return Math.abs(L[i][j])>=0.5?'ok':'';})).concat(['','']) };});
+ rows.push({c:['요인별 제곱합'].concat(ss.map(f3)).concat([f3(sum(h)),f3(PV-sum(h))]),cls:'hi'});
+ rows.push({c:['제곱합 ÷ 6'].concat(ss.map(function(v){return f3(v/PV);})).concat([f3(sum(h)/PV),f3(1-sum(h)/PV)])});
+ H('tb2',tbl(head,rows));
+ var pc=sum(EV.slice(0,kk));
+ var w2=$('w2');if(w2){if(fit.done)w2.style.display='none';else{w2.style.display='';w2.innerHTML='<b>수렴하지 않은 값 — 해석에 쓰지 않음.</b> 되풀이 한도 2000번에서 멈춘 중간 값이라, 아래 표의 공통성·적재량·제곱합을 답안에 적지 않습니다.'+(FA3B&&!FA3B.done?'':(FA3B?' 한도를 늘려 수렴시킨 해도 '+nmList(range(PV).filter(function(j){return comm(FA3B.L)[j]>=0.995-1e-6;}))+'의 공통성이 상한에 닿아 있어(헤이우드 해) 쓰지 않습니다.':''));}}
+ H('ro2','요인 '+kk+'개(되풀이 '+fit.it+'번'+(fit.done?'':'에서 한도에 닿아 멈춤 · 수렴하지 않은 값이라 해석에 쓰지 않음')+'): <b>공통분산 비율 '+f3(sum(h)/PV)+'</b> = 공통성 합 '+f2(sum(h))+' ÷ 6. 같은 수의 주성분 누적 설명 비율은 <b>'+f3(pc/PV)+'</b> = 고유값 합 '+f2(pc)+' ÷ 6. 분모는 둘 다 6(표준화한 문항 6개의 분산 합)이고 분자만 다릅니다 — 주성분은 문항의 고유분산 일부까지 끌어안아 더 크게 나옵니다(차이 '+f3((pc-sum(h))/PV)+'). 적재량 0.5 이상은 초록색입니다.');
+ var msg='';
+ if(kk===1)msg='요인 1개로는 몰입·신뢰·잔류의향의 공통성이 0 에 가깝습니다('+f3(comm(FA[1].L)[3])+'·'+f3(comm(FA[1].L)[4])+'·'+f3(comm(FA[1].L)[5])+'). 앞 세 문항만 설명하고 뒤 세 문항은 거의 설명하지 못한다는 뜻이고, 고유값이 1 보다 큰 방향이 '+EV.filter(function(v){return v>1;}).length+'개이므로 1개로는 부족해 보입니다.';
+ else if(kk===2)msg='고유값 1 초과가 '+EV.filter(function(v){return v>1;}).length+'개이고 세 번째 고유값 '+f3(EV[2])+' 에서 막대가 크게 꺾이므로 요인 2개가 두 기준에 모두 맞습니다.';
+ else{var ledB=maxK(PV);msg='문항 '+PV+'개로 뽑을 수 있는 요인 수의 상한은 '+ledB+'개입니다. 위 식으로 세면 요인 '+kk+'개의 자유도는 '+dfOf(PV,kk)+' 이어서 자료로 모형을 검정할 여지가 없는 경계입니다. 이 경계에서는 공통성이 1 을 넘으려는 해(헤이우드 해)가 생기기 쉬워 되풀이가 2000번 한도에서도 끝나지 않았고, 값은 아직 움직이는 중입니다. '+(FA3B?'한도를 20000번으로 늘리면 '+FA3B.it+'번째에 '+(FA3B.done?'멈추는데':'도 멈추지 않는데')+', 이때 '+nmList(range(PV).filter(function(j){return comm(FA3B.L)[j]>=0.995-1e-6;}))+'의 공통성이 이 편이 정한 상한 0.995 에 닿아 있습니다.':'(20000번까지 돌려 보는 중입니다.)');}
+ H('ro2b',msg);}
+function buildDf(){var ms=[6,8],ks=[1,2,3,4,5];
+ H('tbDf',tbl(['문항 수 m'].concat(ks.map(function(k){return 'k = '+k;})),ms.map(function(m){return {c:['m = '+m].concat(ks.map(function(k){return String(dfOf(m,k));})),cc:[''].concat(ks.map(function(k){var d=dfOf(m,k);return d<0?'drop':(d===0?'bad':'');}))};})));
+ T('pDf','자유도가 0 이상인 가장 큰 요인 수는 문항 6개에서 '+maxK(6)+'개(자유도 '+dfOf(6,maxK(6))+'), 문항 8개에서 '+maxK(8)+'개(자유도 '+dfOf(8,maxK(8))+')입니다. 빨간 글씨는 자유도 0 인 경계이고 취소선은 뽑을 수 없는 요인 수입니다. 이 편의 6문항에서 요인 3개가 바로 그 경계입니다.');}
+function fillCn2(){var f1=FA[1],f2_=FA[2],h2=comm(f2_.L),n1=EV.filter(function(v){return v>1;}).length,pc2=sum(EV.slice(0,2));
+ H('cn2','<b>정리</b> — 상관행렬의 고유값은 '+EV.map(f3).join('·')+' 이고 1 보다 큰 것이 '+n1+'개, 세 번째부터는 급히 낮아 요인 '+n1+'개로 정합니다. 주축 요인분석으로 요인 2개를 뽑으면 공통성은 '+range(PV).map(function(i){return nm(i)+' '+f3(h2[i]);}).join(', ')+' 이고 공통분산 비율은 '+f3(sum(h2)/PV)+' 입니다. 같은 2개의 주성분은 '+f3(pc2/PV)+' 를 설명해 더 크게 나오지만, 그 차이는 문항의 고유분산을 일부 끌어안은 몫입니다. 요인 3개는 자유도가 '+dfOf(PV,3)+' 인 경계(위 표)라 풀이가 끝나지 않고, 그 표의 숫자는 해석에 쓰지 않습니다.');
+ H('qa2a','다른 약속도 쓰입니다. <b>병렬분석</b>은 같은 크기(직원 30명·문항 6개)의 무작위 자료로 고유값을 여러 번 구해 그 평균(또는 상위 5%)보다 큰 고유값만 요인으로 봅니다. 카이저 기준(고유값 1)은 표본 오차를 고려하지 않아 요인을 많이 뽑는 경향이 알려져 있습니다. 설명 비율이 일정 이상(예: 60%)이 되는 수까지로 정하는 약속도 있습니다. 어느 방법이든 마지막에는 요인이 해석되는지를 함께 보고 정합니다.');
+ H('qa2b','<b>최대가능도법</b>은 자료가 다변량 정규분포를 따른다고 가정하고 가능도를 최대로 하는 적재량을 구합니다. 가정이 하나 더 들어가는 대신 요인 수가 충분한지 검정하는 적합도 검정(카이제곱)이 가능하다는 것이 장점입니다. 주축 요인분석은 분포 가정이 없습니다. 같은 자료에 <code>FactorAnalysis(n_components=2, rotation="varimax")</code> 를 쓰면 회전 후 적재량이 이 편의 회전 결과와 절댓값 차이 최대 '+py2(/위 주축 회전 결과와 다른 정도\(절댓값 차이의 최대\) ([0-9.]+)/)+' 이내로 비슷하게 나옵니다(§7 두 번째 코드 출력의 [시험] 첫 줄).');
+ H('ret2','<b>처음 물음으로 돌아갑니다.</b> 「요인이 몇 개인가」는 자료가 알려 주지 않고, 고유값 1 초과와 스크리 그림이라는 약속으로 정합니다. 이 자료에서는 둘 다 2개를 가리킵니다. 그 2개가 문항 하나하나를 설명하는 정도는 공통성이 알려 주고, 요인 2개의 공통분산 비율은 '+f3(sum(h2)/PV)+' 입니다. 다음 절은 이 2개의 적재량이 읽히도록 돌려 봅니다.');}
+
+/* ═══ §3 ═══ */
+var S3={t:0};
+var FNAME={'0,1,2':'하는 일에 대한 느낌','3,4,5':'조직에 대한 마음'};
+function mainOf(L,i){var a=Math.abs(L[i][0]),b=Math.abs(L[i][1]);return a>=b?0:1;}
+function readOf(L,i){var a=Math.abs(L[i][0]),b=Math.abs(L[i][1]),mx=Math.max(a,b),mn=Math.min(a,b);
+ if(mx>=0.5&&mn<=0.3)return {t:'요인 '+(a>=b?1:2)+' 의 문항',c:'ok'};if(mx>=0.5)return {t:'두 요인에 걸침',c:'bad'};return {t:'둘 다 약함',c:''};}
+function fill3p(){var L=L2,pos1=range(PV).filter(function(i){return L[i][0]>0;}),neg2=range(PV).filter(function(i){return L[i][1]<0;}),pos2=range(PV).filter(function(i){return L[i][1]>0;}),
+ mix=range(PV).filter(function(i){return Math.min(Math.abs(L[i][0]),Math.abs(L[i][1]))>0.3;}),mxF=range(PV).reduce(function(a,i){return Math.abs(L[i][0])>Math.abs(L[a][0])?i:a;},0);
+ H('p3a','§2 에서 구한 요인 2개의 적재량(회전 전)을 다시 봅니다. 요인 1 은 '+(pos1.length===PV?'6문항 모두에서 양수':'양수가 '+pos1.length+'문항')+'이고 요인 2 는 '+nmList(neg2)+'에서 음수, '+nmList(pos2)+'에서 양수입니다. 한 문항이 두 요인 모두에 0.3 보다 크게 실려 있는 문항이 '+mix.length+'개('+nmList(mix)+')이고, 예를 들어 '+nm(1)+'의 적재량은 ('+f3(L[1][0])+', '+f3(L[1][1])+') 입니다. 요인 1 이 무엇이고 요인 2 가 무엇인지 말하려 해도 문항이 한 요인에 모이지 않아, 「한 요인에는 크게(적재량의 절댓값 0.5 이상), 다른 요인에는 거의 0(0.3 이하)」이라고 읽을 수 있는 문항이 '+cleanN(L)+'개입니다. 이 문턱 0.5 와 0.3 은 이 편의 약속이고, 교재마다 0.3·0.4·0.5 등 다르게 씁니다. 이것이 막힘입니다. <b>요인 수는 정했지만 요인이 무엇인지 읽을 수 없습니다.</b>');}
+function fill3(){var t=S3.t,rot=rotL(L2,t),Ld=flipCols(rot),k=C(),c=Math.cos(t*Math.PI/180),s=Math.sin(t*Math.PI/180),h=comm(L2),
+ s1=sum(rot.map(function(r){return r[0];}))<0?-1:1,s2=sum(rot.map(function(r){return r[1];}))<0?-1:1,V0=vcrit(L2),Vt=vcrit(Ld),Vb=vcrit(LR);
+ T('o3t',pf(t,1)+'°');
+ btns('f3p',[['0','회전 전 (0°)'],['best','배리맥스 최적 '+pf(BEST,1)+'°'],['45','45°'],['90','90°']],'','t');
+ var cv=$('cv3'),w0=cv.clientWidth;if(w0>=10){var hh=Math.round(Math.min(w0,360)),g=setup(cv,hh);
+  if(g){var ctx=g.x,w=g.w,cx=w/2,cy=hh/2,Rr=Math.min(w,hh)/2-40;
+   function X(v){return cx+v*Rr;}function Yy(v){return cy-v*Rr;}
+   ctx.beginPath();ctx.strokeStyle=k.rule;ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.arc(cx,cy,Rr,0,7);ctx.stroke();ctx.setLineDash([]);
+   line(ctx,cx-Rr-6,cy,cx+Rr+6,cy,k.rule,1);line(ctx,cx,cy-Rr-6,cx,cy+Rr+6,k.rule,1);
+   txt(ctx,'점선 원 안의 가로·세로 눈금선 = 회전 전 요인 1·2',6,hh-5,k.soft,'left','11px sans-serif');
+   function axis(dx,dy,col,lab){var L=Rr+16,x1=cx+dx*L,y1=cy-dy*L,x0=cx-dx*L,y0=cy+dy*L;line(ctx,x0,y0,x1,y1,col,2.4);
+    var an=Math.atan2(y1-y0,x1-x0);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-9*Math.cos(an-0.4),y1-9*Math.sin(an-0.4));ctx.lineTo(x1-9*Math.cos(an+0.4),y1-9*Math.sin(an+0.4));ctx.closePath();ctx.fill();
+    var lx=Math.min(w-4,Math.max(4,x1+dx*6)),al=dx>=0?'left':'right';if(lx>w-70)al='right';var ly=Math.min(hh-20,Math.max(14,y1+(dy>0?-8:16)));halo(ctx,lab,Math.min(w-4,Math.max(4,x1+(al==='left'?6:-6))),ly,col,k.card,al,'bold 12px sans-serif');}
+   axis(s1*c,s1*s,k.acc,'1′');axis(-s2*s,s2*c,k.warn,'2′');
+   var items=range(PV).map(function(i){return {x:X(L2[i][0]),y:Yy(L2[i][1]),s:nm(i)};}),pl=placeLabels(ctx,items,w,hh,'12px sans-serif');
+   range(PV).forEach(function(i){var rd=readOf(Ld,i),col=rd.c==='ok'?(mainOf(Ld,i)===0?k.acc:k.warn):k.soft;dotAt(ctx,items[i].x,items[i].y,5.5,col);
+    halo(ctx,items[i].s,pl[i].x,pl[i].y,k.ink,k.card,pl[i].al,'12px sans-serif');});}}
+ H('lg3','<span><b style="color:var(--accent)">1′</b> = 새 요인 1 의 축</span><span><b style="color:var(--warn)">2′</b> = 새 요인 2 의 축</span><span><i class="dot" style="background:var(--accent)"></i>새 요인 1 에만 실린 문항</span><span><i class="dot" style="background:var(--warn)"></i>새 요인 2 에만 실린 문항</span><span><i class="dot" style="background:var(--soft)"></i>두 요인에 걸친 문항</span><span>점선 원 = 적재량 길이 1</span>');
+ var rows=range(PV).map(function(i){var rd=readOf(Ld,i);return {c:[nm(i),f3(L2[i][0])+' , '+f3(L2[i][1]),f3(Ld[i][0])+' , '+f3(Ld[i][1]),f3(h[i]),rd.t],cc:['','','','',rd.c]};});
+ var ssa=ssCol(L2),ssb=ssCol(Ld);
+ rows.push({c:['요인별 제곱합',ssa.map(f3).join(' , '),ssb.map(f3).join(' , '),f3(sum(h)),''],cls:'hi'});
+ rows.push({c:['배리맥스 기준값 V',f3(V0),f3(Vt),'',''],cls:''});
+ H('tb3',tbl(['문항','회전 전 (요인 1 , 2)','지금 (요인 1′ , 2′)','공통성 h²','지금의 읽기'],rows));
+ var cn=cleanN(Ld);
+ H('ro3','θ = <b>'+pf(t,1)+'°</b> · 배리맥스 기준값 V = <b>'+f3(Vt)+'</b> (회전 전 '+f3(V0)+', 최적 각도 '+pf(BEST,1)+'° 에서 '+f3(Vb)+') · 공통성 합 회전 전 '+f3(sum(h))+' = 지금 '+f3(sum(comm(Ld)))+' · 요인별 제곱합은 '+(ssa.map(f3).join(', ')===ssb.map(f3).join(', ')?ssa.map(f3).join(', ')+' 그대로':ssa.map(f3).join(', ')+' 에서 '+ssb.map(f3).join(', ')+' 로 바뀜')+' · 「한 요인에만 0.5 이상, 다른 요인에는 0.3 이하」인 문항 <b>'+cn+'개</b>(6개 중). 새 적재량의 부호는 열의 합이 양수가 되게 맞췄습니다.'+(Math.abs(t-90)<1e-9?' θ = 90° 이면 두 축이 자리를 맞바꾸어 V 가 0° 일 때와 같습니다.':''));}
+function fillCn3(){var Lr=LR,g1=range(PV).filter(function(i){return Math.abs(Lr[i][0])>=0.5&&Math.abs(Lr[i][1])<=0.3;}),g2=range(PV).filter(function(i){return Math.abs(Lr[i][1])>=0.5&&Math.abs(Lr[i][0])<=0.3;}),
+ key=function(a){return a.join(',');},
+ mxcross=Math.max.apply(null,range(PV).map(function(i){return Math.min(Math.abs(Lr[i][0]),Math.abs(Lr[i][1]));}));
+ var f1=FNAME[key(g1)],f2_=FNAME[key(g2)];
+ H('cn3','<b>정리</b> — 배리맥스 기준값 V 가 가장 큰 각도는 <b>'+pf(BEST,1)+'°</b> 이고 V 는 회전 전 '+f3(vcrit(L2))+' 에서 '+f3(vcrit(Lr))+' 까지 올랐습니다(90° 에서는 '+f3(vcrit(rotL(L2,90)))+' 로 회전 전과 같습니다). 회전 후 요인 1 에 크게 실린 문항은 <b>'+nmList(g1)+'</b>, 요인 2 에는 <b>'+nmList(g2)+'</b> 이고 한 문항이 다른 요인에 걸친 가장 큰 적재량은 '+f3(mxcross)+' 입니다. 공통성 합은 회전 전 '+f3(sum(comm(L2)))+' 그대로 '+f3(sum(comm(Lr)))+' 입니다. 해석은 분석하는 사람의 몫입니다. 예를 들어 요인 1 을 「'+(f1||'문항 묶음 1')+'」, 요인 2 를 「'+(f2_||'문항 묶음 2')+'」처럼 이름 붙여 볼 수 있습니다. 같은 자료에 최대가능도법으로 회전한 값도 같은 문항 묶음을 줍니다(§7 두 번째 코드의 출력).');
+ H('p3v','<b>문항 수를 세어 각도를 고르면 안 될까요?</b> 이 자료에서는 안 됩니다. 단순 구조인 문항이 '+BAND.c+'개로 같은 각도가 '+pf(BAND.lo,1)+'° 부터 '+pf(BAND.hi,1)+'° 까지 이어져(폭 '+pf(BAND.hi-BAND.lo,1)+'°) 그 안의 각도는 문항 수로는 구별되지 않습니다. 같은 범위에서 기준값 V 는 '+pf(BAND.lo,1)+'° 에서 '+f3(vcrit(rotL(L2,BAND.lo)))+', '+pf(BEST,1)+'° 에서 '+f3(vcrit(LR))+', '+pf(BAND.hi,1)+'° 에서 '+f3(vcrit(rotL(L2,BAND.hi)))+' 로 달라지고, 각도를 하나로 정하는 것은 V 입니다. 문항 수는 「읽을 만한 모양인가」를 확인하는 눈금이고, 최적 각도를 고르는 기준이 아닙니다.');
+ var gk1=range(PV).map(function(i){return mainOf(LR,i);}).join(''),gk2=range(PV).map(function(i){return mainOf(LRK,i);}).join(''),dK=0;range(PV).forEach(function(i){dK=Math.max(dK,Math.abs(LR[i][0]-LRK[i][0]),Math.abs(LR[i][1]-LRK[i][1]));});
+ H('qa3c','<b>Kaiser 정규화</b>는 문항마다 적재량의 길이(공통성의 제곱근)로 나누어 길이를 1 로 맞춘 적재량으로 기준값 V 를 재서 각도를 고르고, 그 각도로 원래 적재량을 돌립니다. 공통성이 큰 문항이 기준값을 혼자 끌고 가는 것을 막으려는 방식이고, 라이브러리·버전에 따라 기본으로 쓰기도 하고 쓰지 않기도 합니다. 같은 요인 2개 적재량에 두 방식을 쓰면 최적 각도가 '+pf(BEST,1)+'° 대 '+pf(BESTK,1)+'° 이고, 회전 후 적재량의 절댓값 차이는 최대 '+f3(dK)+' 입니다. 단순 구조인 문항은 '+cleanN(LR)+'개 대 '+cleanN(LRK)+'개이고 '+(gk1===gk2?'각 문항이 실리는 요인도 같습니다.':'각 문항이 실리는 요인이 일부 다릅니다.')+' 그래서 시험에서 값이 조금 다르게 나와도 어느 문항이 어느 요인에 실리는지는 같게 읽히지만, 답안에는 어느 방식으로 구했는지를 함께 적습니다.<div class="tbwrap"><table class="gt">'+tbl(['문항','이 편 방식 (요인 1 , 2)','Kaiser 정규화 (요인 1 , 2)'],range(PV).map(function(i){return {c:[nm(i),f3(LR[i][0])+' , '+f3(LR[i][1]),f3(LRK[i][0])+' , '+f3(LRK[i][1])]};}))+'</table></div>');
+ var win=[],btw=[],i,j,R=RD;for(i=0;i<3;i++)for(j=i+1;j<3;j++){win.push(Math.abs(R[i][j]));win.push(Math.abs(R[3+i][3+j]));}for(i=0;i<3;i++)for(j=0;j<3;j++)btw.push(Math.abs(R[i][3+j]));
+ H('qa3a','<b>직교 회전</b>은 두 요인 축이 직각을 유지합니다(요인끼리 상관이 0 으로 유지). 배리맥스가 대표입니다. <b>사각 회전</b>(프로맥스·오블리민 등)은 축 사이의 각도를 직각이 아니게 허용해 요인끼리의 상관까지 추정합니다. 요인들이 서로 관련 있다고 믿을 때 씁니다. 이 편은 직교만 다룹니다. 사각 회전을 쓰면 적재량 표가 「패턴 행렬」과 「구조 행렬」 둘로 나뉘어 해석이 한 단계 더 듭니다.');
+ H('qa3b','아닙니다. 회전은 요인 수를 정해 둔 다음에 하는 일이라, 요인 수가 맞는지는 말해 주지 않습니다. 회전이 읽기 쉬운 모양을 줄 뿐입니다. 요인 수의 근거는 §2 의 고유값과 스크리 그림입니다. 이 자료는 상관표에서도 같은 방향이 보입니다. 앞 세 문항끼리·뒤 세 문항끼리의 |r| 평균은 '+f2(mean(win))+' 이고 두 묶음 사이 |r| 평균은 '+f2(mean(btw))+' 라서 문항이 두 덩어리로 갈리고, 고유값도 1 보다 큰 것이 둘입니다. 서로 다른 세 근거가 같은 방향이어서 요인 2개라는 해석에 무게가 실립니다.');
+ H('ret3','<b>처음 물음으로 돌아갑니다.</b> 「요인이 무엇인지 읽을 수 없다」는 막힘은 같은 정보를 '+pf(BEST,1)+'° 돌려 보는 것으로 풀렸습니다. 회전은 공통성을 하나도 바꾸지 않고 적재량을 「한 문항은 한 요인에」 가깝게 다시 나눕니다. 이것이 요인분석 답안의 마지막 단계입니다. 다음 절은 속성 표가 아니라 대상 사이의 거리에서 출발하는 다른 방법을 봅니다.');}
+
+/* ═══ §4 ═══ */
+var S4={k:2,a:0,b:1},CM={},ST={};
+function initMds(){[1,2,3,4].forEach(function(k){CM[k]=cmds(DB,k);ST[k]=stress1(DB,CM[k].Y);});}
+function letter(i){return String.fromCharCode(65+i);}
+function stressWord(s){if(s>=0.15)return '나쁜 편(0.2 근처)';if(s>=0.075)return '보통(0.1 근처)';if(s>=0.0375)return '좋은 편(0.05 근처)';if(s>=0.0125)return '아주 좋은 편(0.025 근처)';return '거의 완벽(0 근처)';}
+function posSum(w){return sum(w.filter(function(v){return v>0;}));}
+function buildBeanTables(){
+ H('tbB',tbl(['원두'].concat(BEAN_ATTR),BEANS.map(function(r,i){return {c:['원두 '+letter(i)].concat(r.map(function(v){return pf(v,1);}))};})));
+ H('s4a',range(NB).map(function(i){return '<option value="'+i+'">원두 '+letter(i)+'</option>';}).join(''));H('s4b',range(NB).map(function(i){return '<option value="'+i+'">원두 '+letter(i)+'</option>';}).join(''));
+ $('s4a').value=S4.a;$('s4b').value=S4.b;}
+function fill4D(){var a=S4.a,b=S4.b;
+ H('tbD',tbl([''].concat(range(NB).map(letter)),range(NB).map(function(i){return {c:[letter(i)].concat(range(NB).map(function(j){return i===j?'0':pf(DB[i][j],2);})),cc:[''].concat(range(NB).map(function(j){return i===j?'z':((i===a&&j===b)||(i===b&&j===a))?'chg':'';}))};})));
+ T('tbDn','거리 행렬은 대칭이고(A 와 C 의 거리 = C 와 A 의 거리) 대각선은 0 입니다. 서로 다른 쌍은 '+(NB*(NB-1)/2)+'개이고, 네모 테두리 칸은 아래에서 고른 두 원두입니다.');}
+function fill4(){var kk=S4.k,cm=CM[kk],Y=cm.Y,Dh=distM(Y),w=cm.w,k=C(),a=S4.a,b=S4.b,pp=posSum(w);
+ T('o4k',String(kk));fill4D();
+ var cv=$('cv4'),w0=cv.clientWidth;if(w0>=10){var hh=Math.round(Math.min(w0*0.82,330)),g=setup(cv,hh);
+  if(g){var ctx=g.x,wd=g.w,one=(kk===1),xs=Y.map(function(r){return r[0];}),ys=Y.map(function(r){return kk>1?r[1]:0;}),mnx=Math.min.apply(null,xs),mxx=Math.max.apply(null,xs),mny=Math.min.apply(null,ys),mxy=Math.max.apply(null,ys),
+   mg=28,rx=Math.max(mxx-mnx,1e-6),ry=Math.max(mxy-mny,1e-6),sc=one?(wd-2*mg)/rx:Math.min((wd-2*mg)/rx,(hh-2*mg-18)/ry),offx=(wd-sc*rx)/2,offy=(hh-18-sc*ry)/2;
+   function X(v){return offx+(v-mnx)*sc;}function Yy(v){return offy+(mxy-v)*sc;}
+   var ax=(hh-18)/2,lane=[];
+   if(one){var ord=range(NB).sort(function(p,q){return Y[p][0]-Y[q][0];}),lastx=[];
+    ord.forEach(function(i){var x=X(Y[i][0]),ln=0;while(lastx[ln]!==undefined&&x-lastx[ln]<26)ln++;lastx[ln]=x;lane[i]=ln;});}
+   function PY(i){if(!one)return Yy(Y[i][1]);var ln=lane[i];return ax+(ln===0?0:(ln%2?-1:1)*Math.ceil(ln/2)*26);}
+   var ox=X(0),oy=Yy(0);
+   if(one){line(ctx,6,ax,wd-6,ax,k.rule,1);if(ox>4&&ox<wd-4){line(ctx,ox,ax-6,ox,ax+6,k.soft,1.4);txt(ctx,'0',ox,ax+20,k.soft,'center','11px sans-serif');}
+    range(NB).forEach(function(i){line(ctx,X(Y[i][0]),ax,X(Y[i][0]),PY(i),k.rule,1);});}
+   else{if(ox>4&&ox<wd-4)line(ctx,ox,6,ox,hh-24,k.rule,1);if(oy>4&&oy<hh-24)line(ctx,6,oy,wd-6,oy,k.rule,1);}
+   if(a!==b){if(one)line(ctx,X(Y[a][0]),ax,X(Y[b][0]),ax,k.warn,3.2);else line(ctx,X(Y[a][0]),PY(a),X(Y[b][0]),PY(b),k.warn,2,[5,4]);}
+   var items=range(NB).map(function(i){return {x:X(Y[i][0]),y:PY(i)};});
+   range(NB).forEach(function(i){var on=(i===a||i===b);dotAt(ctx,items[i].x,items[i].y,11,on?k.warn:k.acc);txt(ctx,letter(i),items[i].x,items[i].y+4,dmode()?k.paper:'#fff','center','bold 12px sans-serif');});
+   var sbx=10,sby=hh-8,sl=2*sc;line(ctx,sbx,sby-12,sbx+sl,sby-12,k.ink,2);line(ctx,sbx,sby-16,sbx,sby-8,k.ink,2);line(ctx,sbx+sl,sby-16,sbx+sl,sby-8,k.ink,2);txt(ctx,'거리 2 의 길이',sbx+sl+6,sby-8,k.ink,'left','11px sans-serif');}}
+ H('lg4','<span><i class="dot" style="background:var(--accent)"></i>원두</span><span><i class="dot" style="background:var(--warn)"></i>아래에서 고른 두 원두</span>'+(kk===1?'<span>가로 = 축 1 (k=1 은 한 줄이라 세로 위치에는 뜻이 없고, 가까운 점이 겹치지 않게 칸을 나눠 놓았으며 점에서 내린 가는 선이 축 위 자리입니다)</span><span>굵은 선 = 고른 두 원두의 축 위 거리</span>':'<span>가로 = 축 1, 세로 = 축 2(0 은 가운데 선)</span><span>점선 = 고른 두 원두 사이'+(kk>=3?'(k≥3 에서는 숨은 축의 거리가 빠져 점 사이 길이가 지도 거리와 다름)':'')+'</span>'));
+ var pairs=[],i,j;for(i=0;i<NB;i++)for(j=i+1;j<NB;j++)pairs.push([i,j]);pairs.sort(function(p,q){return Math.abs(DB[q[0]][q[1]]-Dh[q[0]][q[1]])-Math.abs(DB[p[0]][p[1]]-Dh[p[0]][p[1]]);});
+ var st=ST[kk],allst=[1,2,3,4].map(function(q){return 'k='+q+' '+f3(ST[q]);}).join(' · ');
+ H('ro4','차원 k = <b>'+kk+'</b> · 스트레스 <b>'+f3(st)+'</b> — '+stressWord(st)+' · 고유값 몫(큰 고유값부터 k개의 합 ÷ 양의 고유값 합) '+f3(sum(w.slice(0,kk))/pp)+' · 모든 k: '+allst+'.<br>원두 '+letter(a)+'–'+letter(b)+(a===b?': 같은 원두를 골랐습니다.':': 원래 거리 <b>'+pf(DB[a][b],2)+'</b>, 지도('+kk+'차원) 거리 <b>'+pf(Dh[a][b],2)+'</b>, 차이 '+pf(DB[a][b]-Dh[a][b],2)+'.')+'<br>이 k 에서 거리가 가장 어긋난 쌍: '+pairs.slice(0,3).map(function(t){return letter(t[0])+'–'+letter(t[1])+'('+pf(DB[t[0]][t[1]],2)+'→'+pf(Dh[t[0]][t[1]],2)+')';}).join(' ')+'. 구분은 관례의 눈금(0.2·0.1·0.05·0.025) 사이의 가운데 값(0.15·0.075·0.0375·0.0125)으로 가른 이 편의 약속입니다.');
+ var rows=range(NB).map(function(i){return {c:['원두 '+letter(i)].concat(range(kk).map(function(q){return pf(Y[i][q],2);}))};});
+ rows.push({c:['고유값'].concat(range(kk).map(function(q){return pf(w[q],2);})),cls:'hi'});
+ rows.push({c:['누적 몫'].concat(range(kk).map(function(q){return f3(sum(w.slice(0,q+1))/pp);}))});
+ H('tb4',tbl(['원두'].concat(range(kk).map(function(q){return '축 '+(q+1);})),rows));
+ var nax=Math.min(kk,3),arows=range(nax).map(function(q){return {c:['축 '+(q+1)].concat(BEAN_ATTR.map(function(_,m){return fi(corr2(Y.map(function(r){return r[q];}),BEANS.map(function(r){return r[m];})),2);})),cc:['']. concat(BEAN_ATTR.map(function(_,m){return Math.abs(corr2(Y.map(function(r){return r[q];}),BEANS.map(function(r){return r[m];})))>=0.7?'ok':'';}))};});
+ H('tb4a',tbl(['지도의 축 ↔ 속성의 상관'].concat(BEAN_ATTR),arows));
+ var pcs=pcaScores(BEANS,kk),md=0;Y.forEach(function(r,i){range(kk).forEach(function(q){md=Math.max(md,Math.min(Math.abs(r[q]-pcs[i][q]),Math.abs(r[q]+pcs[i][q])));});});
+ T('tb4n','|상관| 0.7 이상은 초록색입니다. 축의 이름은 이 상관을 보고 사람이 붙입니다. 이 좌표를 속성 표(원두×속성)의 주성분분석 점수와 견주면 부호를 빼고 최대 '+pf(md,3)+' 차이입니다(차원 '+kk+'개까지).');}
+function fillCn4(){var st=ST,pp=posSum(CM[4].w),Y2=CM[2].Y,ax=[0,1].map(function(q){var best=0,bv=0;BEAN_ATTR.forEach(function(_,m){var c=corr2(Y2.map(function(r){return r[q];}),BEANS.map(function(r){return r[m];}));if(Math.abs(c)>Math.abs(bv)){bv=c;best=m;}});return [BEAN_ATTR[best],bv];});
+ var sm=PY_OUT2.match(/sklearn MDS\(2차원\) 스트레스: 크러스칼 꼴 ([0-9.]+) · 고전 MDS ([0-9.]+)/);
+ H('cn4','<b>정리</b> — 차원을 1, 2, 3, 4 로 늘리면 스트레스는 '+[1,2,3,4].map(function(q){return f3(st[q]);}).join(' → ')+' 순으로 줄고, 속성이 4개인 원두를 2차원 지도에 놓으면 스트레스 '+f3(st[2])+'(고유값 몫 '+f3(sum(CM[2].w.slice(0,2))/pp)+')로 '+stressWord(st[2])+'입니다. 지도의 축 1 은 '+ax[0][0]+'('+fi(ax[0][1],2)+'), 축 2 는 '+ax[1][0]+'('+fi(ax[1][1],2)+')와 가장 같이 움직입니다. 속성 표에서 출발한 유클리드 거리의 고전적 방법은 주성분분석 점수와 같은 좌표를 줍니다. 서로 닮은 원두가 가깝게 놓이는 것이 이 지도가 주는 정보입니다.');
+ var pcsum=pcaScores(BEANS,2),md=0;Y2.forEach(function(r,i){[0,1].forEach(function(q){md=Math.max(md,Math.min(Math.abs(r[q]-pcsum[i][q]),Math.abs(r[q]+pcsum[i][q])));});});
+ H('qa4a','<b>속성 표에서 유클리드 거리로 출발하면 같습니다.</b> 위의 좌표와 속성 표의 주성분분석(14장) 점수는 부호를 빼고 최대 '+pf(md,3)+' 차이입니다. 거리가 속성 표를 거치지 않고 직접 주어진 경우(설문에서 두 제품이 얼마나 다른지 매긴 점수 등)에는 속성 표가 없어 주성분분석을 할 수 없지만 다차원척도법은 쓸 수 있습니다. 또 맨해튼 거리처럼 유클리드가 아닌 거리를 쓰면 둘은 달라지고, 이중중심화한 표 B 에 음의 고유값이 생길 수 있어 그 방향은 좌표로 만들 수 없습니다.');
+ H('qa4b','<code>sklearn.manifold.MDS</code> 는 스트레스를 직접 줄이는 반복 방법(SMACOF)입니다. 같은 거리 행렬로 2차원 지도를 만들어 같은 크러스칼 꼴 스트레스로 재면 '+(sm?sm[1]:'')+' 로 고전적 방법의 '+(sm?sm[2]:'')+' 보다 낮게 나옵니다(§7 두 번째 코드 출력의 [시험] MDS 줄). 둘이 줄이려는 값이 달라 고전적 방법은 큰 고유값 방향부터 정하고 반복 방법은 처음 위치와 난수에 따라 값이 달라질 수 있어 <code>n_init</code> 과 <code>random_state</code> 를 정해 둡니다. 시험에서 값을 적을 때는 어느 방법인지 함께 적습니다. 반복 방법의 <code>stress_</code> 속성은 정규화하지 않은 값이라 크러스칼 꼴과 크기가 맞지 않습니다.');
+ H('ret4','<b>처음 물음으로 돌아갑니다.</b> 「속성이 네 개인 8종을 한 장으로 보여 줄 수 있나요?」에는 이렇게 답합니다. 2차원 지도로 스트레스 '+f3(st[2])+' 정도의 어긋남만 허용하고 거리를 지킨 채 보여 줄 수 있고, 어긋남이 큰 쌍은 위 표에서 찾을 수 있습니다. 숨은 세 번째 방향까지 쓰면 스트레스는 '+f3(st[3])+' 이 됩니다.');}
+
+/* ═══ §5 ═══ */
+var S5={g:[1,1,1,2,2,2],msg:''};
+var P5=[['orig','처음 묶음 (앞 3 / 뒤 3)',[1,1,1,2,2,2]],['cross','요인을 가로지른 묶음 (이해도·흥미·몰입 / 성과체감·신뢰·잔류의향)',[1,1,2,1,2,2]],['one','Y 에 문항 하나만 (흥미)',[1,2,0,1,1,0]],['four','문항 4개만 (이해도·흥미 / 성과체감·몰입)',[1,1,2,2,0,0]]];
+function grp5(){var x=[],y=[];S5.g.forEach(function(v,i){if(v===1)x.push(i);if(v===2)y.push(i);});return {x:x,y:y};}
+function buildSel5(){H('s5v',range(PV).map(function(i){return '<label>'+nm(i)+' <select data-v="'+i+'" id="g5_'+i+'"><option value="1">묶음 X</option><option value="2">묶음 Y</option><option value="0">쓰지 않음</option></select></label>';}).join(''));
+ $('s5v').addEventListener('change',function(e){var t=e.target;if(!t.dataset.v)return;var i=+t.dataset.v,old=S5.g.slice();S5.g[i]=+t.value;var gg=grp5();
+  if(!gg.x.length||!gg.y.length){S5.g=old;S5.msg='묶음 X 와 묶음 Y 에는 각각 문항이 하나 이상 있어야 해서 바꾸지 않았습니다.';}else S5.msg='';fill5();});}
+function ccaAll(xi,yi,B){var c=ccaFn(RD,xi,yi),wk=wilksFn(c.rho,NS,xi.length,yi.length),pm=permRho1(ZD,RD,xi,yi,B||300),pr=pm.rho,cnt=pr.filter(function(v){return v>=c.rho[0]-1e-12;}).length,cntL=pm.lam.filter(function(v){return v<=wk[0].lam+1e-12;}).length,mr=0,pa=0,pb=0;
+ c.Rxy.forEach(function(r,ra){r.forEach(function(v,rb){if(Math.abs(v)>mr){mr=Math.abs(v);pa=ra;pb=rb;}});});
+ var sx=mmul(c.Rxx,c.A.map(function(r){return [r[0]];})),sy=mmul(c.Ryy,c.B.map(function(r){return [r[0]];}));
+ return {c:c,wk:wk,pr:pr,cnt:cnt,pp:(cnt+1)/(pr.length+1),ppL:(cntL+1)/(pr.length+1),mr:mr,mrA:xi[pa],mrB:yi[pb],sx:sx,sy:sy,med:pctl(pr,.5),p95:pctl(pr,.95)};}
+function fill5(){var gg=grp5(),xi=gg.x,yi=gg.y,k=C(),r=ccaAll(xi,yi),c=r.c,m=c.rho.length;
+ range(PV).forEach(function(i){$('g5_'+i).value=String(S5.g[i]);});
+ btns('f5p',P5.map(function(p){return [p[0],p[1]];}),'','p');
+ // 정준상관 막대
+ var cv=$('cv5r'),w0=cv.clientWidth;if(w0>=10){var rowH=36,hh=44+m*rowH+14,g=setup(cv,hh);
+  if(g){var ctx=g.x,w=g.w,Lm=46,Rm=62,x0=Lm,x1=w-Rm;function X(v){return x0+(x1-x0)*v;}
+   txt(ctx,'정준상관 ρ (막대) · 점선: 개별 문항 쌍 중 가장 큰 |r|',4,14,k.ink,'left','bold 12px sans-serif');
+   var t;for(t=0;t<=1.0001;t+=0.25){line(ctx,X(t),30,X(t),hh-12,k.rule,1);txt(ctx,pf(t,2),X(t),hh-1,k.soft,'center','11px sans-serif');}
+   c.rho.forEach(function(v,a){var y=36+a*rowH;
+    if(a===0){ctx.fillStyle=alpha(k.warn,0.28);ctx.fillRect(X(r.med),y-2,X(r.p95)-X(r.med),rowH-8);}
+    ctx.fillStyle=k.acc;ctx.fillRect(x0,y+4,X(v)-x0,rowH-20);
+    txt(ctx,'ρ'+(a+1),Lm-8,y+rowH/2-2,k.ink,'right','bold 12px sans-serif');txt(ctx,f3(v),X(v)+5,y+rowH/2-2,k.ink,'left','bold 12px sans-serif');});
+   line(ctx,X(r.mr),30,X(r.mr),hh-12,k.bad,1.6,[5,4]);}}
+ H('lg5','<span><i class="dot" style="background:var(--accent)"></i>이 자료의 정준상관</span><span><i class="dot" style="background:var(--warn);opacity:.45"></i>줄을 섞은 자료 300개의 ρ1 (중앙값 '+f3(r.med)+' ~ 상위 5% '+f3(r.p95)+', 첫 막대 뒤)</span><span><i class="dot" style="background:var(--bad)"></i>개별 문항 쌍 최대 |r| '+f3(r.mr)+'('+nm(r.mrA)+'–'+nm(r.mrB)+')</span>');
+ var w1=r.wk[0],judge;
+ if(r.pp<0.05&&w1.p<0.05)judge='두 검정 모두 우연 범위 밖입니다. 우연이 아니라는 데까지만 말해 주고, 두 묶음이 서로 다른 개념의 문항으로 갈려 있는지는 따로 확인합니다(아래 「정준상관의 함정」).';
+ else if(r.pp>=0.05&&w1.p>=0.05)judge='두 검정 모두 우연 범위 안입니다. 첫 정준상관이 개별 문항 쌍 상관(최대 '+f3(r.mr)+')보다 크게 나와도 「관계가 있다」고 말할 근거는 못 됩니다.';
+ else judge='두 검정이 엇갈립니다. 답안에는 p 값을 둘 다 적고 판정은 분포 가정이 적은 순열 쪽을 따릅니다(윌크스 근사는 정규분포 가정에 기대고, 순열 검정은 300번이라 p 값이 0.003 보다 작아질 수 없습니다).';
+ var one='';if(Math.min(xi.length,yi.length)===1){var sg=xi.length===1?xi:yi,ot=xi.length===1?yi:xi,rv=ot.map(function(j){return [RD[sg[0]][j]];}),R2=mmul(mmul(mT(rv),minv(sub(RD,ot))),rv)[0][0];
+  one=' · 한쪽 묶음이 문항 하나('+nm(sg[0])+')이면 정준상관은 그 문항을 다른 묶음 문항들로 회귀했을 때의 다중상관계수 R 과 같습니다(직접 구한 R = '+f3(Math.sqrt(R2))+').';}
+ H('ro5','묶음 X: <b>'+nmList(xi)+'</b> (s='+xi.length+') / 묶음 Y: <b>'+nmList(yi)+'</b> (t='+yi.length+') · 첫 정준상관 <b>ρ1 = '+f3(c.rho[0])+'</b> · 줄을 섞은 300개 자료의 ρ1 중앙값 '+f3(r.med)+', 상위 5% '+f3(r.p95)+', 이 자료 이상은 '+r.cnt+'개 → <b>순열 p 값 '+fmtP(r.pp)+'</b> · 윌크스 검정(c=1) p 값 <b>'+fmtP(w1.p)+'</b>. '+judge+one+(S5.msg?' <b>'+S5.msg+'</b>':''));
+ H('tb5w',tbl(['c','정준상관 ρ','Λ','χ²','자유도','윌크스 p 값'],r.wk.map(function(w,a){return {c:[a+1,f3(c.rho[a]),f3(w.lam),f2(w.chi),w.df,fmtP(w.p)],cc:['','','','','',w.p<0.05?'ok':'']};})));
+ var rows=[];xi.forEach(function(i,j){rows.push({c:[nm(i),'X',fi(c.A[j][0],2),fi(r.sx[j][0],2)]});});yi.forEach(function(i,j){rows.push({c:[nm(i),'Y',fi(c.B[j][0],2),fi(r.sy[j][0],2)]});});
+ H('tb5c',tbl(['첫 정준변수','묶음','가중치','구조상관'],rows));
+ // U-V 산점도
+ var U=ZD.map(function(row){return sum(xi.map(function(i,j){return c.A[j][0]*row[i];}));}),V=ZD.map(function(row){return sum(yi.map(function(i,j){return c.B[j][0]*row[i];}));}),rUV=corr2(U,V);
+ var cv2=$('cv5s'),wq=cv2.clientWidth;if(wq>=10){var h2=Math.round(Math.min(wq*0.7,260)),g2=setup(cv2,h2);
+  if(g2){var cx=g2.x,W=g2.w,mxa=Math.ceil(Math.max.apply(null,U.concat(V).map(Math.abs))),Lm2=40,Bm=34,Tm=22;function XX(v){return Lm2+(v+mxa)/(2*mxa)*(W-Lm2-12);}function YY(v){return Tm+(1-(v+mxa)/(2*mxa))*(h2-Tm-Bm);}
+   txt(cx,'첫 정준변수 쌍 — 직원 30명의 (U, V)',4,14,k.ink,'left','bold 12px sans-serif');
+   var q;for(q=-mxa;q<=mxa;q++){line(cx,XX(q),YY(-mxa),XX(q),YY(-mxa)+4,k.soft,1);txt(cx,String(q),XX(q),YY(-mxa)+17,k.soft,'center','11px sans-serif');line(cx,XX(-mxa)-4,YY(q),XX(-mxa),YY(q),k.soft,1);txt(cx,String(q),XX(-mxa)-7,YY(q)+4,k.soft,'right','11px sans-serif');}
+   line(cx,XX(-mxa),YY(-mxa),XX(mxa),YY(-mxa),k.soft,1);line(cx,XX(-mxa),YY(mxa),XX(-mxa),YY(-mxa),k.soft,1);
+   line(cx,XX(-mxa),YY(c.rho[0]*-mxa),XX(mxa),YY(c.rho[0]*mxa),k.warn,1.6,[5,4]);
+   U.forEach(function(u,a){dotAt(cx,XX(u),YY(V[a]),3.6,alpha(k.acc,0.7));});
+   txt(cx,'U (묶음 X 의 점수)',W-8,h2-3,k.ink,'right','11px sans-serif');txt(cx,'V (묶음 Y 의 점수)',Lm2+4,Tm+12,k.ink,'left','11px sans-serif');}}
+ T('tb5n','점선은 V = ρ1 × U 입니다. U 와 V 의 점수로 다시 잰 상관은 '+f3(rUV)+' 이고 위 ρ1 과 같으며, 점수의 분산은 U '+f3(varOf(U))+'·V '+f3(varOf(V))+' 로 크기 규칙(분산 1)과 맞습니다(그림의 눈금은 표준편차 단위입니다). 가중치는 묶음 안 문항이 닮으면 서로 상쇄해 부호가 갈릴 수 있고, 구조상관(문항과 정준변수의 상관)이 문항의 역할을 더 잘 보여 줍니다. 정준상관은 s 와 t 중 작은 수('+m+'개)만큼 나옵니다.');}
+function fillCn5(){var a=ccaAll([0,1,2],[3,4,5]),b=ccaAll([0,1,3],[2,4,5]);
+ var same=mainOf(LR,b.mrA)===mainOf(LR,b.mrB),proper=[0,1,2].every(function(i){return mainOf(LR,i)===mainOf(LR,0);})&&[3,4,5].every(function(i){return mainOf(LR,i)===mainOf(LR,3);})&&mainOf(LR,0)!==mainOf(LR,3);
+ H('cn5','<b>정리</b> — 처음 묶음(앞 세 문항 대 뒤 세 문항)의 첫 정준상관은 <b>'+f3(a.c.rho[0])+'</b> 이고 개별 문항 쌍의 가장 큰 |r| '+f3(a.mr)+' 보다 크지만, 묶음 Y 의 줄을 섞어 짝을 끊은 자료 300개의 ρ1 은 중앙값 '+f3(a.med)+'·상위 5% '+f3(a.p95)+' 이라 이 값은 우연 범위 안입니다(순열 p 값 '+fmtP(a.pp)+', 윌크스 p 값 '+fmtP(a.wk[0].p)+'). 두 p 값의 숫자가 다른 것은 통계량이 다르기 때문입니다. 같은 300개 자료로 윌크스 Λ 를 재면 순열 p 값은 '+fmtP(a.ppL)+' 로 윌크스 p 값 '+fmtP(a.wk[0].p)+' 과 '+(Math.abs(a.ppL-a.wk[0].p)<0.05?'가깝습니다':'차이가 납니다')+'. 문항을 이렇게 나누면 두 묶음 사이에 관계가 있다고 말할 수 없습니다. 같은 문항을 이해도·흥미·몰입 대 성과체감·신뢰·잔류의향으로 나누면 ρ1 이 <b>'+f3(b.c.rho[0])+'</b>(순열 p 값 '+fmtP(b.pp)+', 윌크스 p 값 '+fmtP(b.wk[0].p)+', 둘째 정준상관 '+f3(b.c.rho[1])+' 의 윌크스 p 값 '+fmtP(b.wk[1].p)+')로 우연 범위 밖입니다. 묶음 구성이 결론을 바꾸고, 정준상관 값 하나만으로는 관계가 있다고 단정할 수 없습니다.');
+ H('p5t','<b>정준상관의 함정 — 두 묶음은 서로 다른 개념이어야 합니다.</b> 가로지른 묶음의 첫 정준상관 '+f3(b.c.rho[0])+' 은 우연 범위 밖이지만 새로운 관계를 말해 주는 값은 아닙니다. 개별 문항 쌍 중 가장 큰 상관이 이미 '+nm(b.mrA)+'–'+nm(b.mrB)+' 쌍의 '+f3(b.mr)+' 이고, 정준상관은 거기에 '+f2(b.c.rho[0]-b.mr)+' 정도만 더한 값입니다. '+(same?'이 두 문항은 §3 에서 같은 요인에 실린 문항입니다. ':'')+'같은 요인을 재는 문항이 두 묶음에 나뉘어 들어 있으면 정준상관이 큰 것은 같은 것을 두 번 잰 결과일 뿐입니다. 정준상관을 쓸 때는 묶음을 이론적으로 다른 개념(원인 후보와 결과 변수, 또는 서로 다른 요인에 속하는 문항)으로 미리 나누고 같은 것을 재는 문항이 양쪽에 걸치지 않게 합니다. '+(proper?'이 자료에서 처음 묶음은 §3 의 두 요인 문항 묶음과 같은 나눔이고, 그 정준상관 '+f3(a.c.rho[0])+' 은 우연 범위 안이라 두 요인 사이에는 관계가 보이지 않습니다.':''));
+ var rxy=RD[0][1];
+ H('qa5a','이상하지 않습니다. 가중치는 「다른 문항이 이미 설명한 부분을 보정하고 남은 몫」이어서, 닮은 문항이 한 묶음에 있으면 한쪽은 크게 올리고 다른 쪽은 내리는 일이 생깁니다. 처음 묶음의 첫 정준변수에서 가중치는 '+range(3).map(function(j){return nm(j)+' '+fi(a.c.A[j][0],2);}).join(', ')+' 이고, 이해도와 흥미는 상관이 '+f2(rxy)+' 로 닮았습니다. 그래서 가중치 부호만 보고 「이해도는 관계를 낮춘다」고 읽으면 안 되고, 문항과 정준변수의 상관(구조상관: '+range(3).map(function(j){return nm(j)+' '+fi(a.sx[j][0],2);}).join(', ')+')을 함께 봅니다. 부호는 구현마다 통째로 뒤집혀 나올 수 있습니다.');
+ H('qa5b','묶음은 분석하는 사람이 문제의 구조를 보고 미리 정합니다. 흔한 예는 한쪽이 원인 후보 변수 묶음, 다른 쪽이 결과 변수 묶음인 경우입니다. 같은 것을 재는 문항이 양쪽에 걸치지 않게 나누는 것이 첫째 조건이고(위의 「정준상관의 함정」), 자료를 본 뒤에 정준상관이 가장 크게 나오는 나눔을 골라 보고하면, 윌크스 검정과 순열 검정의 p 값은 그렇게 고른 사실을 모르는 값이라 믿을 수 없게 됩니다. 이 편의 두 묶음은 이 자리에서 나눔에 따라 값이 어떻게 달라지는지 보이려고 둔 것입니다.');
+ H('ret5','<b>처음 물음으로 돌아갑니다.</b> 「앞 세 문항과 뒤 세 문항은 서로 관계가 있나요?」에는 이렇게 답합니다. 첫 정준상관 '+f3(a.c.rho[0])+' 은 개별 문항 쌍의 최대 상관 '+f3(a.mr)+' 보다 크지만, 줄을 섞은 자료에서도 중앙값이 '+f3(a.med)+' 가 나오므로 관계가 있다는 증거가 못 됩니다(순열 p 값 '+fmtP(a.pp)+'). 묶음을 가로로 나누면 같은 계산이 정준상관 '+f3(b.c.rho[0])+', 순열 p 값 '+fmtP(b.pp)+' 을 줍니다.');}
+
+/* ═══ §6 ═══ */
+var S6={id:'pca'};
+function sit6(id){var pc=function(q){return f3(sum(EV.slice(0,q))/PV);},h2=comm(FA[2].L),a=ccaAll([0,1,2],[3,4,5]),sm=ST[2];
+ if(id==='pca')return '<b>「6문항을 새 변수 몇 개로 줄여, 다음 분석(회귀 등)의 입력으로 쓰고 싶다」 → 주성분분석</b> (14장). 입력은 변수 표(30×6)이고, 읽는 숫자는 누적 설명 비율입니다. 주성분 2개가 '+pc(2)+', 3개가 '+pc(3)+' 로, §2 에서 본 고유값 '+EV.slice(0,3).map(f3).join('·')+' 을 6 으로 나눈 값입니다. 점수를 새 변수로 저장해 쓰는 것이 목적이라 정보 손실을 최소로 하는 것이 기준입니다. 시험 답안의 한 줄: 「고유값 합이 6, 주성분 2개의 누적 설명 비율 '+pc(2)+'」.';
+ if(id==='fa')return '<b>「6문항이 재는 숨은 마음이 몇 가지이고 각각이 무엇인가」 → 요인분석</b> (§1~§3). 입력은 변수 표이고 읽는 숫자는 KMO '+f3(KM0.tot)+', 고유값 1 초과 '+EV.filter(function(v){return v>1;}).length+'개, 회전 후 적재량입니다. 숨은 원인이 공유하는 분산(공통분산 비율 '+f3(sum(h2)/PV)+')만 설명하려 하고, 요인에 이름을 붙이는 해석까지가 일입니다. 시험 답안의 한 줄: 「KMO '+f3(KM0.tot)+', 요인 2개, 배리맥스 회전 후 '+nmList(range(PV).filter(function(i){return Math.abs(LR[i][0])>=0.5;}))+' 가 요인 1」.';
+ if(id==='mds')return '<b>「8종이 서로 얼마나 다른지 한 장의 지도로 보고 싶다」 → 다차원척도법</b> (§4). 입력은 거리 행렬(또는 거리를 만들 수 있는 속성 표)이고, 읽는 숫자는 스트레스 '+f3(sm)+'(2차원)입니다. 변수가 아니라 대상 사이의 닮고 다름이 주인공입니다. 시험 답안의 한 줄: 「2차원 지도의 스트레스 '+f3(sm)+', 축 1 은 …와 상관이 크다」.';
+ return '<b>「앞 세 문항 묶음과 뒤 세 문항 묶음 사이에 관계가 있나」 → 정준상관분석</b> (§5). 입력은 같은 직원에게서 잰 변수 묶음 둘이고, 읽는 숫자는 정준상관 '+f3(a.c.rho[0])+'과 그 검정입니다. 이 묶음에서는 순열 p 값 '+fmtP(a.pp)+', 윌크스 p 값 '+fmtP(a.wk[0].p)+' 로 우연 범위 안입니다. 시험 답안의 한 줄: 「첫 정준상관 '+f3(a.c.rho[0])+', 윌크스 검정 p 값 '+fmtP(a.wk[0].p)+' → 관계가 있다고 말하기 어렵다」.';}
+function fill6(){btns('f6',[['pca','압축해서 회귀의 입력으로'],['fa','문항 뒤의 숨은 원인'],['mds','대상 사이 거리를 지도로'],['cca','두 변수 묶음의 관계']],S6.id,'p');H('ro6',sit6(S6.id));
+ H('tb6',tbl(['입력 자료·질문','쓰는 기법','어디서'],[
+  {c:['변수 표에서 문항 뒤의 숨은 원인','요인분석','45장 §1~§3'],left:{1:1,2:1}},{c:['변수 표를 적은 새 변수로 압축','주성분분석','14장'],left:{1:1,2:1}},
+  {c:['대상 사이의 거리·닮음만 있음','다차원척도법','45장 §4'],left:{1:1,2:1}},{c:['변수 묶음 둘 사이의 관계','정준상관분석','45장 §5'],left:{1:1,2:1}},
+  {c:['비슷한 대상끼리 묶기','군집 분석','40장'],left:{1:1,2:1}},{c:['함께 일어나는 항목 찾기','연관 분석','41장'],left:{1:1,2:1}},
+  {c:['시간 순서가 있는 값','시계열 분석','42장'],left:{1:1,2:1}},{c:['글','텍스트 마이닝','43장'],left:{1:1,2:1}},
+  {c:['관계(누가 누구와)','사회 연결망 분석','44장'],left:{1:1,2:1}},{c:['정답(라벨)이 있는 값을 맞히기','예측 모델링','8~31장'],left:{1:1,2:1}}]));}
+function fillCn6(){H('p6b','<b>기법을 엮어 쓰는 길.</b> 이 장의 기법과 40~44장의 기법은 대부분 정답 없이 자료의 구조를 살피고, 8~31장의 예측 모델링은 정답(라벨)을 맞힙니다. 둘은 대립하지 않습니다. 요인분석으로 줄인 변수나 군집으로 찾은 무리는 예측 모델의 새 입력 변수가 될 수 있습니다. 이 편은 요인을 구하고 읽는 데까지이고, 각 직원의 요인 점수를 구해 입력 변수로 쓰는 일은 다루지 않습니다.');
+ H('cn6','<b>정리</b> — 같은 직원 표라도 질문이 압축이면 주성분분석(14장), 숨은 원인이면 요인분석(§1~§3), 두 묶음의 관계이면 정준상관분석(§5)이고, 표가 아니라 거리만 있으면 다차원척도법(§4)입니다. 질문의 모양이 기법을 정합니다.');
+ H('qa6a','<b>목적으로 가립니다.</b> 「문항을 적은 수의 새 변수로 압축해 다음 분석의 입력으로 쓰고 싶다」면 주성분분석입니다. 정보 손실을 최소로 하는 것이 목적입니다. 「문항들이 실제로 몇 가지 마음을 재는지 확인하고 싶다」면 요인분석입니다. 관측되지 않는 공통 원인을 추정하는 것이 목적입니다. 이 자료에서 두 숫자는 같은 2개에서 '+f3(sum(EV.slice(0,2))/PV)+'(주성분 누적 설명 비율)과 '+f3(sum(comm(FA[2].L))/PV)+'(요인분석 공통분산 비율)로 갈렸고, 분모는 같고 분자의 뜻이 달랐습니다(§2).');
+ H('ret6','<b>처음 물음으로 돌아갑니다.</b> 「언제 무엇을 쓸 것인가」는 자료의 형태와 질문의 모양으로 정합니다. 이 편의 세 기법(요인분석·다차원척도법·정준상관)은 변수 표나 거리 행렬에서 구조를 읽는 도구이고, 위 표가 나머지 장의 기법과 이어 줍니다.');}
+
+/* ═══ §7 ═══ */
+function fill7(){var Y2=CM[2].Y,a=ccaAll([0,1,2],[3,4,5]),b=ccaAll([0,1,3],[2,4,5]),h2=comm(FA[2].L),g1=range(PV).filter(function(i){return Math.abs(LR[i][0])>=0.5;}),g2=range(PV).filter(function(i){return Math.abs(LR[i][1])>=0.5;}),
+ axTxt=[0,1].map(function(q){var nn=BEAN_ATTR.filter(function(_,m){return Math.abs(corr2(Y2.map(function(r){return r[q];}),BEANS.map(function(r){return r[m];})))>=0.7;});return '축 '+(q+1)+' 의 상관이 큰 속성은 '+nn.join('·');}).join(', ')+'(|r| 0.7 이상)입니다.',mn1=Math.min.apply(null,g1.map(function(i){return Math.abs(LR[i][0]);})),mn2=Math.min.apply(null,g2.map(function(i){return Math.abs(LR[i][1]);}));
+ H('p7a','§1~§6 의 답을 한 번에 내는 코드입니다. 순서는 실기 답안과 같고(적합성 → 요인 수 → 적재량 → 회전 → 다차원척도법 → 정준상관), 이 편의 약속(직원 표의 시드 4502, 원두 표, 순열 300번의 시드)은 코드 위쪽에 있어 문제가 값을 주면 그것으로 바꿉니다. 화면의 처음 상태 숫자는 아래 출력에서 같은 절의 줄과 같습니다. 출력 줄 머리의 [자료] 는 자료이고 [§1]~[§5] 는 그 숫자를 쓰는 절의 번호입니다(한 절에 줄이 여럿이면 줄의 내용으로 구분합니다). 아래 두 번째 코드의 [시험] 줄은 scikit-learn 이 주는 값입니다.');
+ H('ans7','<b>1)</b> 6문항의 상관행렬에서 전체 KMO 는 '+f3(KM0.tot)+' 로 이 편의 선 0.6 을 넘고(카이저의 구분으로 「'+kmoWord(KM0.tot)+'」), 바틀렛 구형성 검정은 χ² '+f2(BT0.chi)+'·자유도 '+BT0.df+'·p 값 '+fmtP(BT0.p)+' 로 상관행렬이 단위행렬이라는 가정을 기각하므로 요인분석을 해 볼 만합니다. 다만 직원이 30명으로 적어 값이 흔들릴 수 있습니다(직원을 한 명씩 빼면 KMO '+f3(stab1().lo)+' ~ '+f3(stab1().hi)+', 붓스트랩 300번의 5% ~ 95% 지점은 '+f3(stab1().p5)+' ~ '+f3(stab1().p95)+'). <b>2)</b> 상관행렬의 고유값은 '+EV.map(f3).join('·')+' 이고 1 보다 큰 것이 '+EV.filter(function(v){return v>1;}).length+'개, 스크리 그림도 세 번째부터 꺾여 요인 2개로 정했습니다. 주축 요인분석의 공통분산 비율은 '+f3(sum(h2)/PV)+' 이고 같은 수의 주성분 누적 설명 비율 '+f3(sum(EV.slice(0,2))/PV)+' 보다 작은데, 요인분석은 공유 분산만 설명하기 때문입니다. <b>3)</b> 배리맥스 회전(최적 각도 '+pf(BEST,1)+'°)으로 요인 1 에 '+nmList(g1)+'(적재량 '+f3(mn1)+' 이상), 요인 2 에 '+nmList(g2)+'(적재량 '+f3(mn2)+' 이상)이 크게 실려 문항이 한 요인에 모이는 단순 구조가 되었고, 공통성 합은 회전 전후 '+f3(sum(h2))+' 으로 같습니다. <b>4)</b> 원두 8종의 거리 행렬을 고전적 다차원척도법으로 2차원에 놓으면 스트레스가 '+f3(ST[2])+'(1차원 '+f3(ST[1])+', 3차원 '+f3(ST[3])+')입니다. 지도의 '+axTxt+' <b>5)</b> 앞 세 문항과 뒤 세 문항의 첫 정준상관은 '+f3(a.c.rho[0])+' 이고 윌크스 검정 p 값 '+fmtP(a.wk[0].p)+'·순열 p 값 '+fmtP(a.pp)+' 로 우연 범위 안이라 관계가 있다고 말하기 어렵습니다. 문항을 이해도·흥미·몰입 대 성과체감·신뢰·잔류의향으로 나누면 '+f3(b.c.rho[0])+'(윌크스 p 값 '+fmtP(b.wk[0].p)+')로 묶음 구성에 따라 결론이 달라집니다. 다만 이 값이 큰 것은 같은 요인의 문항('+nm(b.mrA)+'–'+nm(b.mrB)+', 상관 '+f3(b.mr)+')이 양쪽 묶음에 들어 있기 때문이라 두 개념 사이의 새 관계로 읽지 않습니다. 처음 묶음의 윌크스 p 값('+fmtP(a.wk[0].p)+')과 순열 p 값('+fmtP(a.pp)+')은 숫자가 달라 둘 다 적고, 두 검정 모두 우연 범위 안이라 결론은 같습니다.');
+ H('td7ev','두 줄을 돌려줍니다. 앞(원래 고유값)은 상관행렬의 고유값이고 이 편 §2 의 고유값 줄('+EV.map(f3).join(' ')+')과 같습니다. 뒤(공통요인 고유값)는 공통성을 대각선에 둔 축소 상관행렬의 고유값이고, 요인 2개일 때 이 편의 값은 '+EVR.map(f3).join(' ')+' 입니다. 그 가운데 앞의 두 개가 §2 표의 「요인별 제곱합」(회전 전 '+ssCol(L2).map(f3).join('·')+')입니다. 추정법에 따라 값이 조금 다를 수 있습니다.');
+ var fl2=PY_OUT2.match(/위 주축 회전 결과와 다른 정도\(절댓값 차이의 최대\) ([0-9.]+) · 공통성 합 ([0-9.]+)/),ms=PY_OUT2.match(/sklearn MDS\(2차원\) 스트레스: 크러스칼 꼴 ([0-9.]+) · 고전 MDS ([0-9.]+)/),cc=PY_OUT2.match(/첫 정준상관 ([0-9.]+) · 위 직접 계산 ([0-9.]+)/),dK=0;
+ range(PV).forEach(function(i){dK=Math.max(dK,Math.abs(LR[i][0]-LRK[i][0]),Math.abs(LR[i][1]-LRK[i][1]));});
+ H('tb7d',tbl(['달라지는 것','이 편','다른 방법','차이'],[
+  {c:['회전의 정규화 — 같은 주축 적재량 2개에서','최적 각도 '+pf(BEST,1)+'°','Kaiser 정규화 '+pf(BESTK,1)+'°','회전 후 적재량 절댓값 차이 최대 '+f3(dK)],left:{1:1,2:1,3:1}},
+  {c:['추정법 — 주축 대 최대가능도(scikit-learn <code>FactorAnalysis</code>, 배리맥스)','공통성 합 '+f3(sum(comm(LR))),'공통성 합 '+(fl2?fl2[2]:''),'회전 후 적재량 절댓값 차이 최대 '+(fl2?fl2[1]:'')],left:{1:1,2:1,3:1}},
+  {c:['다차원척도법 — 고전 대 반복(scikit-learn <code>MDS</code>)','스트레스 '+(ms?ms[2]:''),'스트레스 '+(ms?ms[1]:''),'차이 '+(ms?pf(Math.abs(ms[2]-ms[1]),3):'')],left:{1:1,2:1,3:1}},
+  {c:['정준상관 — 직접 계산 대 <code>CCA</code>','첫 정준상관 '+(cc?cc[2]:''),'첫 정준상관 '+(cc?cc[1]:''),'차이 '+(cc?pf(Math.abs(cc[2]-cc[1]),3):'')],left:{1:1,2:1,3:1}}]));
+ H('p7e','시험에서는 문제가 정한 방법과 라이브러리가 준 값을 그대로 적습니다. 방법을 정해 주지 않았으면 쓴 방법(추정법·회전·정규화 여부)을 답안에 한 줄 밝힙니다. 위 표처럼 방법이 바뀌어도 이 자료에서는 적재량이 큰 문항 묶음(요인 1 = '+nmList(g1)+', 요인 2 = '+nmList(g2)+')이 같게 읽히고, 달라지는 것은 소수 둘째 자리 안쪽의 값입니다. 라이브러리가 어느 방법을 기본으로 쓰는지는 버전마다 다를 수 있으므로, 시험 환경에서 쓴 인수(<code>method</code>·<code>rotation</code>)를 그대로 적습니다.');}
+
+/* ═══ 연결 ═══ */
+function fillAll(){fill1();fill2();fill3();fill4();fill5();fill6();}
+function initData(){
+ T('pyEnv',PY_ENV);T('pyCode',PY_CODE);T('pyOut',PY_OUT);T('pyCode2',PY_CODE2);T('pyOut2',PY_OUT2);T('pyCode3',PY_CODE3);
+ initCalc();initMds();
+ H('dtX',tbl(['직원'].concat(NAMES),XD.map(function(r,i){return {c:[i+1].concat(r.map(function(v){return pf(v,1);}))};})));
+ buildBeanTables();buildChecks1();buildSel5();buildDf();
+ fillCn1();fillSmp1();fillCn2();fill3p();fillCn3();fillCn4();fillCn5();fillCn6();fill7();}
+function init(){
+ onBtn('f1p',function(b){var id=b.dataset.p,m=idx1();
+  if(id==='all')S1.on=[1,1,1,1,1,1];else if(id==='front')S1.on=[1,1,1,0,0,0];else if(id==='back')S1.on=[0,0,0,1,1,1];
+  else if(id==='droplow'&&m.length>3){var km=kmoOf(sub(RD,m)),lo=0;km.msa.forEach(function(v,a){if(v<km.msa[lo])lo=a;});S1.on[m[lo]]=0;}
+  fill1();});
+ $('s2k').addEventListener('input',function(){S2.k=+$('s2k').value;fill2();});
+ $('s3t').addEventListener('input',function(){S3.t=parseFloat($('s3t').value);fill3();});
+ onBtn('f3p',function(b){var id=b.dataset.t;S3.t=id==='best'?BEST:parseFloat(id);$('s3t').value=String(S3.t);fill3();});
+ $('s4k').addEventListener('input',function(){S4.k=+$('s4k').value;fill4();});
+ ['s4a','s4b'].forEach(function(id){$(id).addEventListener('change',function(){S4[id==='s4a'?'a':'b']=+$(id).value;fill4();});});
+ onBtn('f5p',function(b){var p=P5.filter(function(x){return x[0]===b.dataset.p;})[0];S5.g=p[2].slice();S5.msg='';fill5();});
+ onBtn('f6',function(b){S6.id=b.dataset.p;fill6();});
+ $('togX').addEventListener('click',function(){var b=$('dtabX'),on=b.style.display==='none';b.style.display=on?'':'none';$('togX').textContent='직원 30명 × 6문항 표 ('+(on?'접기':'펼치기')+')';});
+ fillAll();
+ setTimeout(function(){FA3B=pafFit(RD,3,20000);fill2();},40);}
+try{initData();init();}catch(e){var mm=document.createElement('pre');mm.textContent='초기화 오류: '+e.message;document.body.appendChild(mm);throw e;}
+window.addEventListener('resize',fillAll);
+</script>
+<script src="../../adp/tutor.js"></script>
+</body>
+</html>

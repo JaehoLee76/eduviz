@@ -1,0 +1,907 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 41장 · 연관 분석 (지지도·신뢰도·향상도·Apriori·규칙 고르기)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../adp/apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fb:disabled{opacity:.45;cursor:default}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.gt td.l2{text-align:left}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.gt td.bad{color:var(--bad);font-weight:700}
+.gt td.ok{color:var(--good);font-weight:700}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+td.l2{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.eq math[display="block"]{margin:1.1rem 0}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+.rep b{color:var(--accent)}
+.fb.onA{background:var(--warn);color:var(--paper);border-color:var(--warn)}
+.fb.onB{background:var(--good);color:var(--paper);border-color:var(--good)}
+.fb.onS{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td.l2{text-align:left}
+.cards5{display:grid;gap:.4rem}
+.cards5 .fb{text-align:left;font-weight:500;line-height:1.4;width:100%}
+.fb.ok{border-color:var(--good);border-width:2px}
+.fb.no{border-color:var(--bad);border-width:2px}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+code.re{overflow-wrap:anywhere;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;background:var(--code);padding:.1rem .3rem;border-radius:5px}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 분석기법 보강 · 연관 분석</span></nav>
+
+<p class="eyebrow">빅데이터 분석 41장 · 문서형 실험실</p>
+<h1>같이 팔린 것의 규칙을 찾는다 — 표 만들기·빈발 찾기·규칙 만들기·골라 읽기 (연관 분석)<small>앞 편(40장)은 정답표 없이 비슷한 고객을 묶었습니다. 이 편도 정답표가 없는 분석이지만 묶는 것이 사람이 아니라 「함께 일어난 일」입니다. 장바구니에서 같이 담긴 품목의 규칙을 찾는 연관 분석을 다룹니다. 거래 목록을 참/거짓 표로 바꾸고 같이 팔린 정도를 세고(§1), 방향이 있는 말로 바꾸고(§2), 흔한 품목에 속지 않는 눈금을 세우고(§3), 후보를 모두 세지 않고 빈발한 것만 찾고(§4), 규칙을 만들어 고르고(§5), 남은 규칙을 얼마나 믿을지 읽습니다(§6). 화면의 숫자는 §7 의 Python 코드 출력과 같은 값입니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 거래 20건의 참/거짓 표와 품목별 지지도, 빵→버터와 버터→빵의 신뢰도, 세 규칙의 향상도와 우연 확률, 최소 지지도별 직접 센 항목집합 수, 최소 지지도 0.15·신뢰도 0.50·향상도 1.30 에서 남는 규칙과 신뢰도만 넘은 규칙, 남은 규칙의 건수·우연 확률·거래 한 건을 지울 때의 탈락 횟수입니다.">
+  <b>[문제]</b> 한 가게가 장바구니를 거래 한 건씩 적어 두었습니다. 아래 자료는 설명을 위해 만든 가상의 예입니다. 이 20건이 분석 대상 전부이고, 다른 날의 거래를 어림하는 문제가 아니라 이 기록 안에서 같이 팔린 품목의 규칙을 찾는 문제입니다. 문제문 속 전문 용어는 각 절에서 처음 나올 때 풀어 줍니다.
+  <ol>
+    <li><b>거래 20건</b> — 번호 1~20, 거래마다 산 품목의 목록(순서는 없음)입니다. 품목은 계란·과일·기저귀·맥주·버터·빵·설탕·우유·커피 9종입니다.</li>
+  </ol>
+  <b>이 자료로 무엇을 묻는가</b> — 여섯 가지를 풉니다.
+  <ol>
+    <li>거래 목록을 참/거짓 표로 바꾸고 품목별 지지도를 쓰세요(§1).</li>
+    <li>규칙 빵 → 버터와 버터 → 빵의 신뢰도를 쓰고 두 값이 왜 다른지 설명하세요(§2).</li>
+    <li>규칙 빵 → 버터·기저귀 → 맥주·설탕 → 우유의 향상도와 우연 확률을 쓰고 각각 어떻게 읽을지 쓰세요(§3).</li>
+    <li>최소 지지도 0.10 에서 빈발 항목집합을 찾을 때 직접 센 항목집합 수와 모두 세는 경우의 수를 쓰세요(§4).</li>
+    <li>최소 지지도 0.15·최소 신뢰도 0.50·최소 향상도 1.30 에서 남는 규칙과, 신뢰도만 넘고 향상도에서 탈락하는 규칙을 쓰세요(§5).</li>
+    <li>남은 규칙의 건수와 우연 확률을 쓰고, 보고서에 어떤 한계를 붙일지 쓰세요(§6).</li>
+  </ol>
+  <div class="fbrow"><button class="fb" id="togD" type="button">거래 20건 한 번에 보기 (펼치기)</button></div>
+  <div class="dtab" id="dtabAll" style="display:none">
+    <div class="tbwrap"><table class="gt" id="dtA"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>자료가 코드 안에 들어 있어서 따로 내려받을 파일이 없습니다. §7 의 코드를 <code>assoc41.py</code> 라는 이름으로 저장합니다.</li>
+    <li>같은 폴더에서 터미널에 <code>python assoc41.py</code> 를 입력하면 몇 초 안에 끝나고 출력 줄이 나옵니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>표를 다루는 pandas 가 필요하므로 코드를 돌리기 전에 터미널에서 <code>pip install pandas</code> 를 한 번 실행합니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
+    <li>빈발 항목집합과 규칙을 한 번에 찾아 주는 라이브러리(mlxtend 의 <code>apriori</code>·<code>association_rules</code>)는 따로 설치해야 합니다(<code>pip install mlxtend</code>). 시험 환경에서 쓸 수 있는지 안내문으로 알아 두고, 쓸 수 있으면 §7 의 「시험 환경에서 쓰는 코드」를, 쓸 수 없으면 이 문서처럼 pandas 로 직접 센 코드를 답안으로 씁니다. 두 코드의 열 이름 대응표도 §7 에 있습니다.</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 여섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>거래·품목·항목집합·참/거짓 표(원-핫 표)·건수·지지도 — §1</li>
+    <li>규칙·조건부·결과부·신뢰도 — §2</li>
+    <li>향상도·독립·양의 연관·음의 연관·우연 확률·초기하분포 — §3</li>
+    <li>후보·최소 지지도·빈발 항목집합·하향 폐쇄 성질·Apriori·조인(마지막 품목)·가지치기 — §4</li>
+    <li>최소 신뢰도·최소 향상도·후보 규칙 — §5</li>
+    <li>한 건에 흔들림·인과 관계·순차 패턴 — §6</li>
+  </ol>
+  <div class="note"><b>문자 약속</b>: <b>N</b> 은 전체 거래 수(20), <b>A</b> 는 규칙의 조건부(화살표 앞), <b>B</b> 는 결과부(화살표 뒤)이며 둘 다 품목 하나 이상의 집합입니다. <b>k</b> 는 §4 의 항목집합 크기(품목 수)입니다. 건수는 그 항목이 모두 든 거래 수입니다. 이 장은 가설검정을 하지 않습니다. §3 의 우연 확률은 검정의 p값으로 쓰지 않고 규칙을 읽을 때의 참고 수치로만 쓰며, 그 값이 검정의 어떤 값과 같은지도 §3 에서 풀어 줍니다. 수는 따로 밝히지 않으면 위 문제의 자료에서 센 값입니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 연관 분석을 한 번 치르는 네 걸음, <b>표 만들기 → 빈발 찾기 → 규칙 만들기 → 골라 읽기</b> 입니다. 표 만들기는 거래 목록을 참/거짓 표로 바꾸는 일, 빈발 찾기는 자주 같이 팔린 항목집합만 찾는 일, 규칙 만들기는 그 항목집합을 「A 를 사면 B 도 산다」 꼴로 바꾸는 일, 골라 읽기는 기준으로 거르고 사람의 말로 풀어 쓰는 일입니다. 실기 답안도 같은 순서(자료 형태 확인과 표 변환 → 최소 지지도로 빈발 항목집합 → 최소 신뢰도로 규칙 → 향상도로 고르고 해석)로 씁니다. §1~§3 은 뒤 걸음들이 쓰는 세 지표(지지도·신뢰도·향상도)를 하나씩 세우는 절이어서 뼈대 순서와 어긋나 보이고, 표에 걸침을 적었습니다. 최소 지지도·최소 신뢰도·최소 향상도의 값은 이 편이 설명을 위해 정한 약속입니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th></tr>
+    <tr><td>§1 같이 팔렸다를 어떻게 세나</td><td class="l">거래 목록을 참/거짓 표로 바꾸고 항목집합의 지지도 재기</td><td><b>표 만들기</b> (지지도는 빈발 찾기의 기준)</td></tr>
+    <tr><td>§2 방향이 있는 말</td><td class="l">A 를 산 거래 중 B 도 산 비율(신뢰도) 재기</td><td><b>규칙 만들기</b></td></tr>
+    <tr><td>§3 흔한 품목의 함정</td><td class="l">신뢰도를 B 의 평소 몫과 견주는 향상도와 우연 확률</td><td><b>골라 읽기</b></td></tr>
+    <tr><td>§4 후보를 모두 세지 않기</td><td class="l">Apriori 로 최소 지지도를 올리며 직접 세는 후보 수 줄이기</td><td><b>빈발 찾기</b></td></tr>
+    <tr><td>§5 규칙을 만들고 고르다</td><td class="l">최소 신뢰도·최소 향상도 두 기준으로 규칙 거르기</td><td><b>규칙 만들기 · 골라 읽기</b></td></tr>
+    <tr><td>§6 남은 규칙을 얼마나 믿나</td><td class="l">건수·우연 확률·거래 한 건 지우기, 인과가 아님</td><td><b>골라 읽기</b></td></tr>
+    <tr><td>§7 답안과 요점</td><td class="l">Python 코드와 출력, 답안 문장 예, 외울 것</td><td>전 걸음</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§6 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 「빵과 버터가 같이 팔린다」를 숫자로 어떻게 말하나</h2>
+<p class="where">뼈대 걸음 <b>표 만들기</b> — 거래 목록을 표로 바꾸고, 항목집합이 얼마나 자주 나오는지 잽니다(이 값이 §4 의 <b>빈발 찾기</b>의 기준입니다).</p>
+<p style="font-size:.94rem" id="p1a"></p>
+<p style="font-size:.94rem" id="p1b"></p>
+<p style="font-size:.94rem" id="p1c"></p>
+<div class="eq">
+  <span class="eqlab">지지도 — 항목집합이 모두 든 거래의 몫</span>
+  <math display="block"><mrow><mtext>지지도</mtext><mo stretchy="false">(</mo><mtext>항목집합</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mtext>그 항목집합이 모두 든 거래 수</mtext><mtext>전체 거래 수 N</mtext></mfrac></mrow></math>
+  <span class="note" id="eq1n"></span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태 {빵, 버터}에서 건수와 지지도, 그리고 품목 하나씩의 지지도 2) 품목을 하나 더 눌러 항목집합을 키울 때 지지도가 늘 수 있는지 3) 지지도가 가장 큰 품목과 그 값<span id="hint1"></span>.</div>
+<div class="lab">
+  <div class="labtitle">거래 20건 — 품목을 눌러 항목집합을 고르고 지지도 보기</div>
+  <div class="rowlab">항목집합에 넣을 품목 (눌러서 넣고 빼기)</div>
+  <div class="fbrow" id="f1i"></div>
+  <div class="fbrow"><button class="fb" id="rs1" type="button">처음 상태로</button></div>
+  <div><canvas id="cv1"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--good)"></span>고른 항목이 모두 든 거래(줄 전체 색칠)</span><span><span class="dot" style="background:var(--accent2)"></span>● 그 거래에 든 품목(참인 칸)</span></div>
+  <div class="rowlab">품목별 건수와 지지도 (한 품목짜리 항목집합)</div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <div class="readout" id="ro1"></div>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<div class="qna" data-label="거래 목록 그대로 세면 안 되나요? 왜 표로 바꾸나요?" data-q="거래 목록(리스트의 리스트) 그대로 세면 안 되나요? 왜 참/거짓 표로 바꾸나요?">
+  <p id="qa1a"></p>
+</div>
+<p style="font-size:.94rem" id="ret1"></p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 지지도는 방향이 없어서 「빵을 산 손님에게 버터를 권하면 맞나」에 답하지 못한다</h2>
+<p class="where">뼈대 걸음 <b>규칙 만들기</b> — 항목집합을 「A 를 사면 B 도 산다」 꼴로 바꾸고 방향이 있는 점수를 정합니다.</p>
+<p style="font-size:.94rem" id="p2a"></p>
+<p style="font-size:.94rem" id="p2b"></p>
+<div class="eq">
+  <span class="eqlab">신뢰도 — A 가 든 거래 중 B 도 든 거래의 몫</span>
+  <math display="block"><mrow><mtext>신뢰도</mtext><mo stretchy="false">(</mo><mtext>A</mtext><mo>→</mo><mtext>B</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mtext>A 와 B 가 모두 든 거래 수</mtext><mtext>A 가 든 거래 수</mtext></mfrac></mrow></math>
+  <span class="note">분모가 전체 거래 수가 아니라 A 가 든 거래 수입니다. 그래서 A → B 와 B → A 는 분자가 같아도 분모가 다릅니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태 빵 → 버터와 반대 방향 버터 → 빵의 신뢰도가 어떻게 다른지(함께 든 건수는 같습니다) 2) 조건과 결과 품목을 바꿔 신뢰도가 1.000 이 되는 방향 찾기<span id="hint2"></span> 3) 지지도(방향 없음)와 신뢰도(방향 있음)를 나란히 견주기</div>
+<div class="lab">
+  <div class="labtitle">규칙 A → B 만들기 — 조건 품목과 결과 품목을 골라 두 방향 신뢰도 보기</div>
+  <div class="rowlab">조건 A 에 넣을 품목 (주황 — 눌러서 넣고 빼기, 결과와 겹치면 결과에서 빠집니다)</div>
+  <div class="fbrow" id="f2a"></div>
+  <div class="rowlab">결과 B 에 넣을 품목 (초록)</div>
+  <div class="fbrow" id="f2b"></div>
+  <div class="fbrow"><button class="fb" id="rs2" type="button">처음 상태로</button></div>
+  <div><canvas id="cv2"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--warn)"></span>A 가 든 거래</span><span><span class="dot" style="background:var(--good)"></span>A 와 B 가 모두 든 거래</span></div>
+  <div class="rowlab">두 방향 비교</div>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+  <div class="readout" id="ro2"></div>
+</div>
+<div class="concl"><p id="cn2"></p></div>
+<div class="qna" data-label="신뢰도가 높으면 믿을 만한 규칙인가요?" data-q="신뢰도가 높으면 그 규칙은 믿을 만한 규칙이라고 해도 되나요?">
+  <p id="qa2a"></p>
+</div>
+<p style="font-size:.94rem" id="ret2"></p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 신뢰도가 같아도 같은 규칙이 아니다: 우유는 원래 어디에나 있다</h2>
+<p class="where">뼈대 걸음 <b>골라 읽기</b> — 신뢰도가 높아 보여도 B 가 원래 흔해서 생긴 값인지 가립니다.</p>
+<p style="font-size:.94rem" id="p3a"></p>
+<p style="font-size:.94rem" id="p3b"></p>
+<div class="eq">
+  <span class="eqlab">향상도 — 신뢰도를 B 의 평소 몫으로 나눈 값</span>
+  <math display="block"><mrow><mtext>향상도</mtext><mo stretchy="false">(</mo><mtext>A</mtext><mo>→</mo><mtext>B</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mtext>신뢰도</mtext><mo stretchy="false">(</mo><mtext>A</mtext><mo>→</mo><mtext>B</mtext><mo stretchy="false">)</mo></mrow><mrow><mtext>지지도</mtext><mo stretchy="false">(</mo><mtext>B</mtext><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  <span class="note">분모는 A 를 따지지 않은 전체 거래에서 B 가 든 몫(B 의 평소 몫)입니다. 분자는 A 가 든 거래 안에서 B 가 든 몫입니다.</span>
+</div>
+<p style="font-size:.94rem" id="p3c"></p>
+<p style="font-size:.94rem" id="p3d"></p>
+<div class="eq">
+  <span class="eqlab">우연 확률 — 향상도가 1 이상일 때: 겹침이 실제 이상일 확률의 합</span>
+  <math display="block"><mrow><munderover><mo>∑</mo><mrow><mi>x</mi><mo>=</mo><mtext>실제 겹침</mtext></mrow><mtext>min(na, nb)</mtext></munderover><mfrac><mrow><mi>C</mi><mo stretchy="false">(</mo><mtext>nb</mtext><mo>,</mo><mi>x</mi><mo stretchy="false">)</mo><mo>×</mo><mi>C</mi><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mtext>nb</mtext><mo>,</mo><mtext>na</mtext><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mtext>na</mtext><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  <span class="note" id="eq3n"></span>
+</div>
+<p style="font-size:.94rem" id="p3e"></p>
+<p style="font-size:.94rem" id="p3f"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태 설탕 → 우유에서 신뢰도(A 가 든 거래 안의 우유 몫)와 우유의 평소 몫이 얼마나 가까운지, 그리고 빵 → 버터와 견주기 2) 기저귀 → 맥주의 향상도와 우연 확률 3) 「우유를 모든 거래에 넣기」(극단 설정)를 누르면 우유로 가는 규칙의 신뢰도와 향상도가 어떻게 되는지 4) 표에서 신뢰도 0.50 이상인데 향상도가 1 근처이거나 1 보다 작은 규칙 찾기<span id="hint3"></span> 5) 읽기 칸에 「우연과 구별 안 됨」이 붙은 규칙의 우연 확률이 모두 0.05 이상인지(빨강)</div>
+<div class="lab">
+  <div class="labtitle">같은 신뢰도, 다른 향상도 — 규칙을 고르고 표의 칸을 눌러 바꿔 보기</div>
+  <div class="rowlab">조건 A (주황)</div>
+  <div class="fbrow" id="f3a"></div>
+  <div class="rowlab">결과 B (초록)</div>
+  <div class="fbrow" id="f3b"></div>
+  <div class="rowlab">거래표 바꾸기 — 그림의 칸을 누르면 그 거래에 그 품목이 들어가거나 빠집니다 (극단 설정: 우유를 모든 거래에 넣기)</div>
+  <div class="fbrow"><button class="fb" id="milk3" type="button">우유를 모든 거래에 넣기</button><button class="fb" id="rs3" type="button">처음 상태로</button></div>
+  <div><canvas id="cv3"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--warn)"></span>A 가 든 거래</span><span><span class="dot" style="background:var(--good)"></span>A 와 B 가 모두 든 거래</span></div>
+  <div class="rowlab" id="tb3t"></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="readout" id="ro3"></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<div class="qna" data-label="우연 확률은 검정의 p값과 같은가요?" data-q="우연 확률은 검정에서 말하는 p값과 같은 것인가요?">
+  <p id="qa3a"></p>
+</div>
+<div class="qna" data-label="향상도는 몇 이상이어야 연관이 있다고 쓰나요?" data-q="향상도가 몇 이상이면 연관이 있다고 써야 하나요?">
+  <p id="qa3b"></p>
+</div>
+<p style="font-size:.94rem" id="ret3"></p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 가능한 규칙은 만 팔천 개가 넘습니다. 모두 세어 볼 수 없다</h2>
+<p class="where">뼈대 걸음 <b>빈발 찾기</b> — 최소 지지도를 넘는 항목집합만 후보를 덜 세며 찾습니다.</p>
+<p style="font-size:.94rem" id="p4a"></p>
+<p style="font-size:.94rem" id="p4b"></p>
+<p style="font-size:.94rem" id="p4c"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태(최소 지지도 0.10 = 2건)에서 크기 3 항목집합이 모두 세면 84개인데 조인과 가지치기를 거쳐 몇 개를 직접 세는지 2) 최소 지지도를 올릴 때 직접 센 항목집합 수가 줄어드는 모양(어디서 크게 줄어드는지)<span id="hint4"></span> 3) 크기 3 후보 표에서 가지친 후보가 왜 가지쳐졌는지</div>
+<div class="lab">
+  <div class="labtitle">Apriori — 최소 지지도를 올리며 직접 세는 항목집합 수 보기</div>
+  <div class="ctrl"><label for="s4m">최소 지지도 (건수 ÷ 20)</label><input type="range" id="s4m" min="1" max="10" step="1" value="2"><output id="o4m">0.10</output></div>
+  <div class="rowlab">후보 표로 볼 크기</div>
+  <div class="fbrow" id="f4k"></div>
+  <div class="fbrow"><button class="fb" id="rs4" type="button">처음 상태로</button></div>
+  <div><canvas id="cv4"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--soft)"></span>모두 세면</span><span><span class="dot" style="background:var(--warn)"></span>조인·가지치기 뒤 직접 센</span><span><span class="dot" style="background:var(--good)"></span>빈발</span></div>
+  <div class="rowlab">크기별 후보 수</div>
+  <div class="tbwrap"><table class="gt" id="tb4"></table></div>
+  <div class="rowlab" id="tb4t"></div>
+  <div class="tbwrap"><table class="gt" id="tb4b"></table></div>
+  <div class="readout" id="ro4"></div>
+</div>
+<div class="concl"><p id="cn4"></p></div>
+<div class="qna" data-label="가지치기를 하면 빈발한 항목집합을 놓치지 않나요?" data-q="후보를 가지치기하면 빈발한 항목집합을 놓칠 수도 있지 않나요?">
+  <p id="qa4a"></p>
+</div>
+<p style="font-size:.94rem" id="ret4"></p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 빈발 항목집합 하나에서 규칙이 여럿 나오는데, 어느 것을 보고서에 쓰나</h2>
+<p class="where">뼈대 걸음 <b>규칙 만들기 · 골라 읽기</b> — 빈발 항목집합을 쪼개 규칙을 만들고 두 기준으로 거릅니다.</p>
+<p style="font-size:.94rem" id="p5a"></p>
+<p style="font-size:.94rem" id="p5b"></p>
+<p style="font-size:.94rem" id="p5c"></p>
+<p style="font-size:.94rem" id="p5d"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 기준(지지도 0.15·신뢰도 0.50·향상도 1.30)에서 후보 규칙 20개 중 신뢰도만 통과한 수·향상도만 통과한 수·둘 다 통과한 수 2) 신뢰도만 통과하고 향상도에서 떨어진 규칙이 어떤 품목으로 향하는지 3) 최소 지지도를 0.10 으로 낮출 때 후보 규칙 수와 향상도 1 미만 규칙이 어떻게 나타나는지<span id="hint5"></span> 4) 기준을 올려 남는 규칙이 몇 개가 되는지 5) 최소 향상도를 1.20 에서 1.50 까지 움직일 때 남는 규칙 수가 어디서 바뀌는지</div>
+<div class="lab">
+  <div class="labtitle">규칙 만들기와 거르기 — 세 기준을 슬라이더로 바꾸기</div>
+  <div class="ctrl"><label for="s5s">최소 지지도 (건수 ÷ 20)</label><input type="range" id="s5s" min="2" max="6" step="1" value="3"><output id="o5s">0.15</output></div>
+  <div class="ctrl"><label for="s5c">최소 신뢰도</label><input type="range" id="s5c" min="6" max="20" step="1" value="10"><output id="o5c">0.50</output></div>
+  <div class="ctrl"><label for="s5l">최소 향상도</label><input type="range" id="s5l" min="5" max="30" step="1" value="13"><output id="o5l">1.30</output></div>
+  <div class="fbrow"><button class="fb" id="rs5" type="button">처음 상태로</button></div>
+  <div><canvas id="cv5"></canvas></div>
+  <div class="legend"><span>● 둘 다 통과</span><span>■ 신뢰도만 통과</span><span>▲ 향상도만 통과</span><span>○ 둘 다 탈락</span></div>
+  <div class="rowlab">후보 규칙 — 통과한 규칙을 향상도 큰 순서(같으면 신뢰도 큰 순서)로 번호를 매기고, 탈락한 규칙은 그 뒤에 같은 순서로 둡니다</div>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <div class="readout" id="ro5"></div>
+</div>
+<div class="concl"><p id="cn5"></p></div>
+<div class="qna" data-label="기준값은 어떻게 정하나요? 정답이 있나요?" data-q="최소 지지도·신뢰도·향상도는 어떤 값으로 정해야 하나요? 정답이 있나요?">
+  <p id="qa5a"></p>
+</div>
+<p style="font-size:.94rem" id="ret5"></p>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>막힘 — 기준을 통과한 규칙을 그대로 매대에 옮겨도 되나</h2>
+<p class="where">뼈대 걸음 <b>골라 읽기</b> — 남은 규칙이 몇 건에 기댄 것인지 보고, 한계를 붙여 보고합니다.</p>
+<p style="font-size:.94rem" id="p6a"></p>
+<p style="font-size:.94rem" id="p6b"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 표에서 건수 4건인 규칙과 3건인 규칙의 우연 확률·탈락 횟수 2) 거래 번호를 4번으로 두면 12개 규칙 중 몇 개가 기준에서 떨어지는지<span id="hint6"></span> 3) 막대 그림에서 규칙을 가장 많이 흔드는 거래 4) <span id="hint6b"></span> 거래를 지울 때 탈락하는 규칙이 같은 거래에서 나온 것인지, 다른 거래를 지울 때 표 아래쪽에 「새로」 줄이 생기는지</div>
+<div class="lab">
+  <div class="labtitle">거래 한 건을 지워 보기 — 처음 기준(지지도 0.15·신뢰도 0.50·향상도 1.30)의 규칙 12개</div>
+  <div class="ctrl"><label for="s6t">지울 거래 번호 (0 = 지우지 않음)</label><input type="range" id="s6t" min="0" max="20" step="1" value="0"><output id="o6t">0</output></div>
+  <div class="fbrow"><button class="fb" id="rs6" type="button">처음 상태로</button></div>
+  <div><canvas id="cv6"></canvas></div>
+  <div class="rowlab" id="tb6t"></div>
+  <div class="tbwrap"><table class="gt" id="tb6"></table></div>
+  <div class="readout" id="ro6"></div>
+</div>
+<div class="concl"><p id="cn6"></p></div>
+<div class="qna" data-label="「기저귀를 사면 맥주도 산다」면 기저귀 값을 올려 맥주를 더 팔 수 있나요?" data-q="「기저귀를 사면 맥주도 산다」는 강한 규칙이 나왔으면, 기저귀 가격을 올려 맥주 판매를 늘릴 수 있나요?">
+  <p id="qa6a"></p>
+</div>
+<div class="qna" data-label="먼저 산 것과 나중에 산 것의 순서는 볼 수 없나요?" data-q="연관 분석은 어떤 것을 먼저 샀는지 순서는 못 보나요?">
+  <p id="qa6b"></p>
+</div>
+<p style="font-size:.94rem" id="ret6"></p>
+
+<!-- ═══════════ §7 ═══════════ -->
+<h2><span class="step">7</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem" id="p7a"></p>
+<div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
+  <ol>
+    <li><b>이름</b>: 화면의 「참/거짓 표」는 코드의 <code>df</code>(DataFrame), 「건수」는 <code>count</code>, 「조인으로 만든 후보」는 <code>joined</code>, 「가지친 뒤 직접 센」은 <code>counted</code> 입니다.</li>
+    <li><b>계산 도구</b>: 화면은 거래마다 품목이 들어 있는 칸을 비트(0 과 1) 하나로 두고 세고, 코드는 표의 열을 골라 <code>all(axis=1)</code> 로 세어 같은 건수가 나옵니다. 우연 확률은 화면이 조합 수를 곱해 더하고 코드는 <code>math.comb</code> 로 더합니다. 향상도가 1 이상인지는 두 쪽 모두 정수 곱(건수 AB × N ≥ 건수 A × 건수 B)으로 가르므로 독립일 때 값이 갈리지 않습니다.</li>
+    <li><b>정렬</b>: 규칙은 향상도 큰 순서, 같으면 신뢰도 큰 순서, 또 같으면 조건부 이름, 결과부 이름의 가나다 순서로 줄 세웁니다. 값은 소수 아홉째 자리까지 반올림해 견주므로 같은 값 두 개가 계산 오차로 순서가 바뀌지 않습니다.</li>
+    <li><b>번호</b>: 화면의 거래 번호는 1부터이고 코드의 표 줄 번호(<code>index</code>)는 0부터입니다.</li>
+    <li><b>mlxtend</b>: 아래 코드는 설치가 필요 없는 직접 구현입니다. 시험 환경에서 mlxtend 를 쓸 수 있을 때의 코드와 열 이름 대응표는 출력 블록 아래에 따로 둡니다.</li>
+  </ol>
+</div>
+<div class="labtitle">코드</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>import · from … import</dt><dd>도구 상자를 가져옵니다. <code>import pandas as pd</code> 는 pandas 를 <code>pd</code> 라는 짧은 이름으로 부르고, <code>from itertools import combinations</code> 는 도구 상자에서 <code>combinations</code>(원소 중 r 개를 고르는 모든 방법을 하나씩 내줌) 하나만 꺼냅니다. <code>math.comb(n, r)</code> 은 n 개에서 r 개를 고르는 방법의 수입니다.</dd>
+  <dt>[[x in t for x in items] for t in transactions]</dt><dd>거래 목록을 참/거짓 표의 줄로 바꾸는 한 줄입니다. 거래 t 마다 품목 x 가 t 안에 있으면 <code>True</code>, 없으면 <code>False</code> 를 줄로 만듭니다. <code>pd.DataFrame(줄들, columns=품목들)</code> 은 이 줄들을 열 이름이 붙은 표 한 장으로 만듭니다. <code>sorted({…})</code> 는 겹치지 않게 모은 품목을 가나다 순서로 줄 세웁니다.</dd>
+  <dt>table[list(s)].all(axis=1).sum()</dt><dd>표에서 항목집합 s 의 열만 고르고(<code>table[열 목록]</code>), 줄마다 모두 참인지(<code>all(axis=1)</code>) 가린 뒤 참인 줄 수를 더합니다(<code>sum()</code>). 이것이 건수입니다. <code>len(table)</code> 은 줄 수, <code>table.shape[1]</code> 은 열 수, <code>table.columns</code> 는 열 이름입니다.</dd>
+  <dt>def 이름(값, table=df): · return</dt><dd>함수를 정의합니다. <code>table=df</code> 는 값을 주지 않으면 <code>df</code> 를 쓴다는 기본값입니다. <code>return</code> 은 돌려줄 값입니다. <code>a + b</code> 는 목록 둘을 이어 붙이고 <code>"+".join(s)</code> 는 항목들을 + 로 이어 하나의 글자로 만듭니다.</dd>
+  <dt>f"{값:.3f}" · {{ }}</dt><dd>값을 소수 셋째 자리까지 쓴 글자로 바꿉니다. 글자 안에 중괄호 자체를 쓰려면 <code>{{</code> 와 <code>}}</code> 로 겹쳐 씁니다.</dd>
+  <dt>for … in … · if · while · all(…)</dt><dd>반복과 조건입니다. <code>while cand:</code> 는 후보 목록이 빌 때까지 되풀이하고, <code>all(식 for 항목 in 목록)</code> 은 목록의 모든 항목에서 식이 참이면 참입니다. <code>sum(1 for … if …)</code> 은 조건을 만족하는 항목의 수를 셉니다.</dd>
+  <dt>a + (b[-1],) · a[:-1] · set · in</dt><dd>항목집합을 순서가 정해진 묶음(튜플)으로 둡니다. <code>a[:-1]</code> 은 마지막을 뺀 앞부분, <code>b[-1]</code> 은 마지막 품목이고, <code>a + (b[-1],)</code> 은 a 뒤에 b 의 마지막 품목을 붙인 새 묶음입니다. 조건 <code>a[-1] &lt; b[-1]</code> 은 마지막 품목이 가나다 순서로 앞선 쪽에만 붙여 같은 후보가 두 번 만들어지지 않게 합니다. <code>set</code> 은 겹치지 않는 값의 모음이고, <code>x in 모음</code> 은 x 가 모음 안에 있는지 가립니다.</dd>
+  <dt>combinations(s, r)</dt><dd>항목집합 s 에서 r 개를 고르는 모든 부분집합을 차례로 냅니다. 크기 k 후보의 부분집합 가운데 크기 k−1 짜리가 모두 빈발인지 가리는 데 쓰고, 규칙을 만들 때 조건부를 고르는 데도 씁니다.</dd>
+  <dt>sort(key=lambda r: (…)) · round</dt><dd>줄 세울 기준을 <code>lambda</code>(이름 없는 짧은 함수)로 줍니다. 앞에 <code>-</code> 를 붙인 값은 큰 것이 앞, 붙이지 않은 값은 작은 것이 앞입니다. <code>round(값 * 1e9)</code> 는 소수 아홉째 자리에서 반올림한 정수입니다.</dd>
+  <dt>df.drop(index=r) · df.copy()</dt><dd><code>drop(index=r)</code> 은 r 번째 줄(거래)을 뺀 새 표를 돌려주고 원래 표는 그대로입니다. <code>copy()</code> 는 표를 복사해 따로 바꿀 수 있게 합니다. <code>df_milk["우유"] = True</code> 는 우유 열을 모두 참으로 바꿉니다.</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="labtitle">시험 환경에서 쓰는 코드 (mlxtend)</div>
+<p style="font-size:.94rem" id="p7b"></p>
+<pre id="pyMlx"></pre>
+<div class="rowlab">열 이름 대응표 — mlxtend 에서 보이는 이름, 이 편의 낱말, 위 직접 구현 코드의 이름</div>
+<div class="tbwrap"><table class="gt" id="tbMap"></table></div>
+<dl class="cr">
+  <dt>TransactionEncoder</dt><dd>거래 목록(리스트의 리스트)을 참/거짓 표로 바꾸는 도구입니다. <code>fit(목록)</code> 으로 품목을 모으고 <code>transform(목록)</code> 으로 표 값을 만들며, 열 이름은 <code>te.columns_</code> 에 가나다 순서로 들어 있습니다.</dd>
+  <dt>apriori(표, min_support, use_colnames)</dt><dd>최소 지지도 이상인 항목집합을 찾아 <code>support</code>(지지도)와 <code>itemsets</code>(항목집합) 두 열의 표로 돌려줍니다. <code>use_colnames=True</code> 를 주어야 항목집합에 열 번호가 아니라 품목 이름이 들어갑니다.</dd>
+  <dt>association_rules(표, metric, min_threshold)</dt><dd>빈발 항목집합 표에서 규칙을 만들고, <code>metric</code> 으로 정한 지표(여기서는 신뢰도)가 <code>min_threshold</code> 이상인 규칙만 남깁니다.</dd>
+  <dt>frozenset · "+".join(sorted(s))</dt><dd>조건부·결과부 열의 값은 바꿀 수 없는 집합(<code>frozenset</code>)이라 그대로 출력하면 <code>frozenset({...})</code> 꼴로 길게 나옵니다. <code>sorted(s)</code> 로 가나다 순서를 만들고 <code>"+".join(…)</code> 으로 이어 붙이면 이 편의 표기(계란+버터)가 됩니다.</dd>
+  <dt>hypergeom.sf · hypergeom.cdf</dt><dd>scipy 의 초기하분포입니다. <code>hypergeom.sf(k - 1, N, nb, na)</code> 는 겹침이 k 건 이상일 확률, <code>hypergeom.cdf(k, N, nb, na)</code> 는 k 건 이하일 확률입니다. 인자의 순서는 (겹침, 전체 거래 수, B 건수, A 건수)입니다.</dd>
+</dl>
+
+<div class="terms rep"><b>답안 문장 예</b> — 시험에서는 코드와 표, 그리고 이런 문장으로 결론을 씁니다.
+  <p id="ans7" style="font-size:.9rem"></p>
+</div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol>
+    <li><b>연관 분석은 정답표 없이 거래에서 함께 일어난 것을 찾는 분석이고, 거래 목록을 참/거짓 표(원-핫 표)로 바꾼 뒤 지지도(항목집합이 모두 든 거래 수 ÷ 전체 거래 수)로 셉니다.</b> 항목을 더하면 지지도는 같거나 줄어듭니다. 건수가 아니라 비율이라 거래 수가 다른 자료끼리 견줄 수 있습니다.</li>
+    <li><b>신뢰도(A → B) = A 와 B 가 모두 든 거래 수 ÷ A 가 든 거래 수이고 방향에 따라 값이 다릅니다.</b> A 와 B 를 합친 항목집합의 지지도는 방향이 없고, 신뢰도만 분모(A 의 건수)가 달라 비대칭입니다.</li>
+    <li><b>향상도 = 신뢰도 ÷ B 의 지지도. 1 이면 독립, 1 보다 크면 양의 연관, 1 보다 작으면 음의 연관이며 A 와 B 를 바꿔도 같다(대칭).</b> 신뢰도만 보면 우유처럼 흔한 B 에 속으므로 향상도를 함께 봅니다. 향상도가 1 근처이거나 건수가 적으면 우연 확률(초기하분포로 센 겹침이 실제 이상, 1 미만이면 이하일 확률)을 곁들이고, 「1 에서 얼마나 떨어져야 하는가」의 표준 수치는 없으므로 우연 확률 0.05 같은 기준과 함께 읽습니다.</li>
+    <li><b>Apriori 는 하향 폐쇄 성질(항목집합이 빈발이 아니면 그것을 포함하는 더 큰 항목집합도 빈발이 아님)을 써서, 크기 1 부터 올라가며 조인·가지치기·직접 세기로 빈발 항목집합만 찾습니다.</b> 최소 지지도를 올릴수록 직접 세는 수가 줄고 빈발을 놓치지 않습니다. 이 자료는 품목이 9종이라 모두 세어도 511개이므로 이득의 크기는 품목이 많을 때 커집니다.</li>
+    <li><b>규칙은 빈발 항목집합을 조건부와 결과부로 쪼개 만들고 최소 신뢰도와 최소 향상도로 거른다(최소 지지도는 빈발 단계에서 이미 적용).</b> 향상도는 B 가 드물수록 쉽게 커지므로 신뢰도(권했을 때 맞는 몫)도 함께 겁니다. 기준값은 사람이 정하며, 문제가 주면 그대로 따르고 없으면 근거와 함께 씁니다. 남은 규칙은 건수·우연 확률을 함께 적고, 한 건에 기댄 규칙(규칙 수가 아니라 근거 거래 수로 셉니다)과 인과·순서를 말하지 않는다는 한계를 붙여 보고합니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>시험에서 최소 지지도·신뢰도·향상도가 주어지지 않으면 답안에 어떻게 쓰나요?</li>
+    <li>거래가 수백만 건이고 품목이 수천 종이면 참/거짓 표를 어떻게 다루나요?</li>
+    <li>향상도가 1 보다 작은 규칙(음의 연관)은 어떻게 활용하나요?</li>
+    <li>품목에 가격·수량이 있을 때 건수 말고 금액으로 세는 법이 있나요?</li>
+    <li>한 건에 흔들리는 규칙을 보고서에서 어떻게 표시하나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0053-bda40-clustering.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+  <a href="./0055-bda42-time-series.html">다음 →</a>
+</nav>
+</div>
+<script>
+var PY_CODE="# ── 문제의 자료는 전부 이 파일 안에 있습니다 (파일을 따로 내려받지 않습니다) ──\nimport math\nfrom itertools import combinations\nimport pandas as pd\n\ntransactions = [\n    [\"빵\", \"버터\", \"우유\"], [\"빵\", \"버터\"], [\"우유\", \"계란\"], [\"빵\", \"버터\", \"계란\"],\n    [\"기저귀\", \"맥주\"], [\"우유\", \"과일\"], [\"빵\", \"버터\", \"커피\"], [\"기저귀\", \"맥주\", \"과일\"],\n    [\"빵\", \"우유\", \"설탕\"], [\"우유\", \"설탕\"], [\"빵\", \"버터\", \"우유\", \"계란\"], [\"기저귀\", \"맥주\"],\n    [\"우유\", \"과일\", \"계란\"], [\"빵\", \"우유\"], [\"우유\", \"커피\", \"설탕\"], [\"빵\", \"버터\", \"계란\", \"커피\"],\n    [\"빵\", \"우유\", \"계란\", \"설탕\"], [\"기저귀\", \"맥주\", \"우유\"], [\"설탕\", \"커피\"], [\"설탕\", \"과일\"],\n]\n\n# ── 1) 표 만들기: 거래 목록 → 참/거짓 표 (원-핫 표) ──\nitems = sorted({x for t in transactions for x in t})\ndf = pd.DataFrame([[x in t for x in items] for t in transactions], columns=items)\nN = len(df)\n\ndef count(s, table=df):                    # 항목집합 s 가 모두 든 거래 수\n    return int(table[list(s)].all(axis=1).sum())\n\ndef support(s, table=df):                  # 지지도 = 건수 ÷ 전체 거래 수\n    return count(s, table) / len(table)\n\ndef side(s):                               # 항목집합을 글자로: 빵+버터\n    return \"+\".join(s)\n\ndef conf(a, b, table=df):                  # 신뢰도 = (A 와 B 가 함께) ÷ (A 가 든)\n    return count(a + b, table) / count(a, table)\n\ndef lift(a, b, table=df):                  # 향상도 = 신뢰도 ÷ B 의 지지도\n    return conf(a, b, table) / support(b, table)\n\ndef chance(a, b, table=df):                # 우연 확률: 초기하분포로 센 겹침이 실제 이상(향상도 1 이상) 또는 이하(1 미만)일 확률\n    n_all = len(table)\n    na, nb, k = count(a, table), count(b, table), count(a + b, table)\n    if k * n_all >= na * nb:               # 향상도 ≥ 1 (정수로 비교)\n        xs = range(k, min(na, nb) + 1)\n    else:\n        xs = range(max(0, na + nb - n_all), k + 1)\n    return sum(math.comb(nb, x) * math.comb(n_all - nb, na - x) for x in xs) / math.comb(n_all, na)\n\ndef read_of(a, b, table=df):               # 읽기: 향상도가 1 초과/미만이어도 우연 확률 0.05 이상이면 방향을 말하지 않음 (이 문서의 약속)\n    gap = count(a + b, table) * len(table) - count(a, table) * count(b, table)   # 0 이면 향상도 1 (정수로 비교)\n    if gap == 0:\n        return \"독립\"\n    if chance(a, b, table) < 0.05:\n        return \"양의 연관\" if gap > 0 else \"음의 연관\"\n    return \"1 초과 — 우연과 구별 안 됨\" if gap > 0 else \"1 미만 — 우연과 구별 안 됨\"\n\nprint(f\"1) 거래 {N}건 × 품목 {len(items)}종, 참인 칸 {int(df.to_numpy().sum())}개 (한 거래에 평균 {df.to_numpy().sum() / N:.2f}개)\")\nfor x in sorted(items, key=lambda x: (-count([x]), x)):\n    print(f\"1) 품목 {x}: {count([x])}건, 지지도 {support([x]):.3f}\")\ns = [\"버터\", \"빵\"]\nprint(f\"1) 항목집합 {{{','.join(s)}}}: {count(s)}건, 지지도 {support(s):.3f} (품목 하나씩은 {', '.join(f'{x} {support([x]):.3f}' for x in s)})\")\n\n# ── 2) 신뢰도: 방향이 있는 규칙 A → B ──\nfor a, b in ((\"빵\", \"버터\"), (\"버터\", \"빵\")):\n    print(f\"2) {a} → {b}: 함께 {count([a, b])}건 ÷ {a} {count([a])}건 = 신뢰도 {conf([a], [b]):.3f}\")\n\n# ── 3) 향상도: 신뢰도를 B 의 원래 지지도와 견주기 ──\nfor a, b in ((\"빵\", \"버터\"), (\"기저귀\", \"맥주\"), (\"설탕\", \"우유\"), (\"빵\", \"우유\"), (\"과일\", \"우유\"), (\"커피\", \"버터\")):\n    print(f\"3) {a} → {b}: 지지도 {support([a, b]):.3f}, 신뢰도 {conf([a], [b]):.3f}, 향상도 {lift([a], [b]):.3f} (B 의 지지도 {support([b]):.3f}), 우연 확률 {chance([a], [b]):.4f}, 읽기 {read_of([a], [b])}\")\ndf_milk = df.copy()\ndf_milk[\"우유\"] = True\nfor a, b in ((\"설탕\", \"우유\"), (\"과일\", \"우유\")):\n    print(f\"3) 우유를 모든 거래에 넣으면 {a} → {b}: 신뢰도 {conf([a], [b], df_milk):.3f}, 향상도 {lift([a], [b], df_milk):.3f}\")\n\n# ── 4) 빈발 항목집합: Apriori ──\ndef apriori(table, min_count):\n    levels = []\n    cand = [(x,) for x in table.columns]       # 크기 1 후보 = 품목 전부\n    joined = len(cand)\n    k = 1\n    while cand:\n        freq = [s for s in cand if count(s, table) >= min_count]\n        levels.append({\"k\": k, \"all\": math.comb(table.shape[1], k), \"joined\": joined,\n                       \"counted\": len(cand), \"freq\": freq})\n        k += 1\n        fs = set(freq)\n        if k == 2:                             # 크기 2: 빈발한 품목끼리 모든 짝 (가지칠 것 없음)\n            cand = list(combinations([s[0] for s in freq], 2))\n            joined = len(cand)\n        else:                                  # 크기 3 이상: 앞 k-2 개가 같은 두 집합을 조인 → 가지치기\n            raw = [a + (b[-1],) for a in freq for b in freq if a[:-1] == b[:-1] and a[-1] < b[-1]]\n            joined = len(raw)\n            cand = [s for s in raw if all(sub in fs for sub in combinations(s, k - 1))]\n    return levels\n\nfor mc in range(1, 11):\n    lv = apriori(df, mc)\n    counted = sum(l[\"counted\"] for l in lv)\n    nfreq = sum(len(l[\"freq\"]) for l in lv)\n    brute = sum(1 for r in range(1, len(items) + 1) for s in combinations(items, r) if count(s) >= mc)\n    print(f\"4) 최소 지지도 {mc / N:.2f}({mc}건): 직접 센 항목집합 {counted}개 (모두 세면 {2 ** len(items) - 1}개), 빈발 항목집합 {nfreq}개, 모두 세어 찾은 빈발 항목집합 {brute}개\")\nfor mc in (2, 3):\n    for l in apriori(df, mc):\n        print(f\"4) 최소 지지도 {mc / N:.2f}: 크기 {l['k']} — 모두 세면 {l['all']}개, 조인으로 만든 후보 {l['joined']}개, 가지친 뒤 직접 센 {l['counted']}개, 빈발 {len(l['freq'])}개\")\n\n# ── 5) 규칙 만들기·고르기 ──\ndef all_rules(table, min_count):\n    out = []\n    for l in apriori(table, min_count):\n        if l[\"k\"] < 2:\n            continue\n        for s in l[\"freq\"]:\n            for r in range(1, len(s)):\n                for a in combinations(s, r):\n                    b = tuple(x for x in s if x not in a)\n                    out.append((list(a), list(b)))\n    return out\n\ndef table_of(table, min_count, min_conf, min_lift):\n    rs = all_rules(table, min_count)\n    rows = [(a, b, count(a + b, table), conf(a, b, table), lift(a, b, table)) for a, b in rs]\n    ok = [r for r in rows if r[3] >= min_conf - 1e-9 and r[4] >= min_lift - 1e-9]\n    ok.sort(key=lambda r: (-round(r[4] * 1e9), -round(r[3] * 1e9), side(r[0]), side(r[1])))\n    return rows, ok\n\nfor mc, mcf, mlf in ((3, 0.50, 1.30), (2, 0.50, 1.30), (3, 0.30, 1.00), (3, 0.70, 2.00)):\n    rows, ok = table_of(df, mc, mcf, mlf)\n    nc = sum(1 for r in rows if r[3] >= mcf - 1e-9)\n    nl = sum(1 for r in rows if r[4] >= mlf - 1e-9)\n    print(f\"5) 최소 지지도 {mc / N:.2f}·신뢰도 {mcf:.2f}·향상도 {mlf:.2f}: 후보 규칙 {len(rows)}개 중 신뢰도만 통과 {nc}개, 향상도만 통과 {nl}개, 둘 다 통과 {len(ok)}개\")\nfor ml in (1.00, 1.20, 1.30, 1.50):\n    print(f\"5) 최소 지지도 0.15·신뢰도 0.50 에서 최소 향상도 {ml:.2f}: 둘 다 통과 {len(table_of(df, 3, 0.50, ml)[1])}개\")\na, b = [\"빵\"], [\"계란\", \"버터\"]\nprint(f\"5) 향상도만 높은 예 {side(a)} → {side(b)}: {count(a + b)}건 ÷ {count(a)}건 = 신뢰도 {conf(a, b):.3f}, 향상도 {lift(a, b):.3f} (B 의 지지도 {support(b):.3f})\")\nrows, ok = table_of(df, 3, 0.50, 1.30)\nnfreq3 = sum(len(l[\"freq\"]) for l in apriori(df, 3) if l[\"k\"] >= 2)\nprint(f\"5) 최소 지지도 0.15 에서 크기 2 이상의 빈발 항목집합 {nfreq3}개\")\nfor i, (a, b, c, cf, lf) in enumerate(ok, 1):\n    print(f\"5) {i}위 {side(a)} → {side(b)}: {c}건, 지지도 {c / N:.3f}, 신뢰도 {cf:.3f}, 향상도 {lf:.3f}\")\nconf_only = [r for r in rows if r[3] >= 0.5 - 1e-9 and r[4] < 1.3 - 1e-9]\nfor a, b, c, cf, lf in sorted(conf_only, key=lambda r: (-round(r[3] * 1e9), side(r[0]), side(r[1]))):\n    print(f\"5) 신뢰도만 넘고 향상도에서 탈락 {side(a)} → {side(b)}: 신뢰도 {cf:.3f}, 향상도 {lf:.3f}\")\n\n# ── 6) 읽기: 건수가 얇은 규칙과 한 건에 흔들리는 규칙 ──\ndef survives(a, b, table, min_conf=0.5, min_lift=1.3, min_sup=0.15):\n    n_all = len(table)\n    c = count(a + b, table)\n    return (c >= math.ceil(min_sup * n_all - 1e-9) and conf(a, b, table) >= min_conf - 1e-9\n            and lift(a, b, table) >= min_lift - 1e-9)\n\nfor i, (a, b, c, cf, lf) in enumerate(ok, 1):\n    fragile = sum(1 for r in range(N) if not survives(a, b, df.drop(index=r)))\n    print(f\"6) {i}위 {side(a)} → {side(b)}: {c}건, 우연 확률 {chance(a, b):.4f}, 거래 한 건을 지우면 기준에서 탈락하는 경우 {fragile}/{N}\")\n\n# 한 건에 흔들리는 규칙은 같은 거래에서 나온 것인가, 지운 뒤 새로 생기는 규칙은 없는가\nthin = [(a, b) for a, b, c, cf, lf in ok if sum(1 for r in range(N) if not survives(a, b, df.drop(index=r))) > 0]\nbasis = {tuple(i + 1 for i in range(N) if all(df.loc[i, x] for x in a + b)) for a, b in thin}\nsets = sorted({side(sorted(a + b)) for a, b in thin})\nprint(f\"6) 한 건에 흔들리는 규칙 {len(thin)}개의 근거 거래: {len(basis)}묶음 {sorted(basis)}, 항목집합 {len(sets)}개 {sets}\")\nkeys = {(side(a), side(b)) for a, b, c, cf, lf in ok}\nfresh = []\nfor r in range(N):\n    tb = df.drop(index=r)\n    for a, b, c, cf, lf in table_of(tb, math.ceil(0.15 * len(tb) - 1e-9), 0.50, 1.30)[1]:\n        if (side(a), side(b)) not in keys:\n            fresh.append((r + 1, side(a), side(b)))\nprint(f\"6) 한 건씩 20번 지우는 동안 처음 12개 밖에서 새로 기준을 넘는 규칙: {len(fresh)}건 ({len({(x, y) for _, x, y in fresh})}종)\")\nfor r, x, y in fresh:\n    print(f\"6) 거래 {r}번을 지우면 새로 통과: {x} → {y}\")";
+var PY_OUT="1) 거래 20건 × 품목 9종, 참인 칸 54개 (한 거래에 평균 2.70개)\n1) 품목 우유: 11건, 지지도 0.550\n1) 품목 빵: 9건, 지지도 0.450\n1) 품목 계란: 6건, 지지도 0.300\n1) 품목 버터: 6건, 지지도 0.300\n1) 품목 설탕: 6건, 지지도 0.300\n1) 품목 과일: 4건, 지지도 0.200\n1) 품목 기저귀: 4건, 지지도 0.200\n1) 품목 맥주: 4건, 지지도 0.200\n1) 품목 커피: 4건, 지지도 0.200\n1) 항목집합 {버터,빵}: 6건, 지지도 0.300 (품목 하나씩은 버터 0.300, 빵 0.450)\n2) 빵 → 버터: 함께 6건 ÷ 빵 9건 = 신뢰도 0.667\n2) 버터 → 빵: 함께 6건 ÷ 버터 6건 = 신뢰도 1.000\n3) 빵 → 버터: 지지도 0.300, 신뢰도 0.667, 향상도 2.222 (B 의 지지도 0.300), 우연 확률 0.0022, 읽기 양의 연관\n3) 기저귀 → 맥주: 지지도 0.200, 신뢰도 1.000, 향상도 5.000 (B 의 지지도 0.200), 우연 확률 0.0002, 읽기 양의 연관\n3) 설탕 → 우유: 지지도 0.200, 신뢰도 0.667, 향상도 1.212 (B 의 지지도 0.550), 우연 확률 0.4257, 읽기 1 초과 — 우연과 구별 안 됨\n3) 빵 → 우유: 지지도 0.250, 신뢰도 0.556, 향상도 1.010 (B 의 지지도 0.550), 우연 확률 0.6575, 읽기 1 초과 — 우연과 구별 안 됨\n3) 과일 → 우유: 지지도 0.100, 신뢰도 0.500, 향상도 0.909 (B 의 지지도 0.550), 우연 확률 0.6254, 읽기 1 미만 — 우연과 구별 안 됨\n3) 커피 → 버터: 지지도 0.100, 신뢰도 0.500, 향상도 1.667 (B 의 지지도 0.300), 우연 확률 0.3426, 읽기 1 초과 — 우연과 구별 안 됨\n3) 우유를 모든 거래에 넣으면 설탕 → 우유: 신뢰도 1.000, 향상도 1.000\n3) 우유를 모든 거래에 넣으면 과일 → 우유: 신뢰도 1.000, 향상도 1.000\n4) 최소 지지도 0.05(1건): 직접 센 항목집합 71개 (모두 세면 511개), 빈발 항목집합 48개, 모두 세어 찾은 빈발 항목집합 48개\n4) 최소 지지도 0.10(2건): 직접 센 항목집합 52개 (모두 세면 511개), 빈발 항목집합 27개, 모두 세어 찾은 빈발 항목집합 27개\n4) 최소 지지도 0.15(3건): 직접 센 항목집합 47개 (모두 세면 511개), 빈발 항목집합 17개, 모두 세어 찾은 빈발 항목집합 17개\n4) 최소 지지도 0.20(4건): 직접 센 항목집합 46개 (모두 세면 511개), 빈발 항목집합 15개, 모두 세어 찾은 빈발 항목집합 15개\n4) 최소 지지도 0.25(5건): 직접 센 항목집합 19개 (모두 세면 511개), 빈발 항목집합 7개, 모두 세어 찾은 빈발 항목집합 7개\n4) 최소 지지도 0.30(6건): 직접 센 항목집합 19개 (모두 세면 511개), 빈발 항목집합 6개, 모두 세어 찾은 빈발 항목집합 6개\n4) 최소 지지도 0.35(7건): 직접 센 항목집합 10개 (모두 세면 511개), 빈발 항목집합 2개, 모두 세어 찾은 빈발 항목집합 2개\n4) 최소 지지도 0.40(8건): 직접 센 항목집합 10개 (모두 세면 511개), 빈발 항목집합 2개, 모두 세어 찾은 빈발 항목집합 2개\n4) 최소 지지도 0.45(9건): 직접 센 항목집합 10개 (모두 세면 511개), 빈발 항목집합 2개, 모두 세어 찾은 빈발 항목집합 2개\n4) 최소 지지도 0.50(10건): 직접 센 항목집합 9개 (모두 세면 511개), 빈발 항목집합 1개, 모두 세어 찾은 빈발 항목집합 1개\n4) 최소 지지도 0.10: 크기 1 — 모두 세면 9개, 조인으로 만든 후보 9개, 가지친 뒤 직접 센 9개, 빈발 9개\n4) 최소 지지도 0.10: 크기 2 — 모두 세면 36개, 조인으로 만든 후보 36개, 가지친 뒤 직접 센 36개, 빈발 13개\n4) 최소 지지도 0.10: 크기 3 — 모두 세면 84개, 조인으로 만든 후보 10개, 가지친 뒤 직접 센 7개, 빈발 5개\n4) 최소 지지도 0.15: 크기 1 — 모두 세면 9개, 조인으로 만든 후보 9개, 가지친 뒤 직접 센 9개, 빈발 9개\n4) 최소 지지도 0.15: 크기 2 — 모두 세면 36개, 조인으로 만든 후보 36개, 가지친 뒤 직접 센 36개, 빈발 7개\n4) 최소 지지도 0.15: 크기 3 — 모두 세면 84개, 조인으로 만든 후보 3개, 가지친 뒤 직접 센 2개, 빈발 1개\n5) 최소 지지도 0.15·신뢰도 0.50·향상도 1.30: 후보 규칙 20개 중 신뢰도만 통과 15개, 향상도만 통과 14개, 둘 다 통과 12개\n5) 최소 지지도 0.10·신뢰도 0.50·향상도 1.30: 후보 규칙 56개 중 신뢰도만 통과 27개, 향상도만 통과 34개, 둘 다 통과 19개\n5) 최소 지지도 0.15·신뢰도 0.30·향상도 1.00: 후보 규칙 20개 중 신뢰도만 통과 20개, 향상도만 통과 20개, 둘 다 통과 20개\n5) 최소 지지도 0.15·신뢰도 0.70·향상도 2.00: 후보 규칙 20개 중 신뢰도만 통과 5개, 향상도만 통과 8개, 둘 다 통과 5개\n5) 최소 지지도 0.15·신뢰도 0.50 에서 최소 향상도 1.00: 둘 다 통과 15개\n5) 최소 지지도 0.15·신뢰도 0.50 에서 최소 향상도 1.20: 둘 다 통과 14개\n5) 최소 지지도 0.15·신뢰도 0.50 에서 최소 향상도 1.30: 둘 다 통과 12개\n5) 최소 지지도 0.15·신뢰도 0.50 에서 최소 향상도 1.50: 둘 다 통과 11개\n5) 향상도만 높은 예 빵 → 계란+버터: 3건 ÷ 9건 = 신뢰도 0.333, 향상도 2.222 (B 의 지지도 0.150)\n5) 최소 지지도 0.15 에서 크기 2 이상의 빈발 항목집합 8개\n5) 1위 기저귀 → 맥주: 4건, 지지도 0.200, 신뢰도 1.000, 향상도 5.000\n5) 2위 맥주 → 기저귀: 4건, 지지도 0.200, 신뢰도 1.000, 향상도 5.000\n5) 3위 계란+빵 → 버터: 3건, 지지도 0.150, 신뢰도 0.750, 향상도 2.500\n5) 4위 버터 → 계란+빵: 3건, 지지도 0.150, 신뢰도 0.500, 향상도 2.500\n5) 5위 계란+버터 → 빵: 3건, 지지도 0.150, 신뢰도 1.000, 향상도 2.222\n5) 6위 버터 → 빵: 6건, 지지도 0.300, 신뢰도 1.000, 향상도 2.222\n5) 7위 빵 → 버터: 6건, 지지도 0.300, 신뢰도 0.667, 향상도 2.222\n5) 8위 계란 → 버터: 3건, 지지도 0.150, 신뢰도 0.500, 향상도 1.667\n5) 9위 계란 → 버터+빵: 3건, 지지도 0.150, 신뢰도 0.500, 향상도 1.667\n5) 10위 버터 → 계란: 3건, 지지도 0.150, 신뢰도 0.500, 향상도 1.667\n5) 11위 버터+빵 → 계란: 3건, 지지도 0.150, 신뢰도 0.500, 향상도 1.667\n5) 12위 계란 → 빵: 4건, 지지도 0.200, 신뢰도 0.667, 향상도 1.481\n5) 신뢰도만 넘고 향상도에서 탈락 계란 → 우유: 신뢰도 0.667, 향상도 1.212\n5) 신뢰도만 넘고 향상도에서 탈락 설탕 → 우유: 신뢰도 0.667, 향상도 1.212\n5) 신뢰도만 넘고 향상도에서 탈락 빵 → 우유: 신뢰도 0.556, 향상도 1.010\n6) 1위 기저귀 → 맥주: 4건, 우연 확률 0.0002, 거래 한 건을 지우면 기준에서 탈락하는 경우 0/20\n6) 2위 맥주 → 기저귀: 4건, 우연 확률 0.0002, 거래 한 건을 지우면 기준에서 탈락하는 경우 0/20\n6) 3위 계란+빵 → 버터: 3건, 우연 확률 0.0609, 거래 한 건을 지우면 기준에서 탈락하는 경우 3/20\n6) 4위 버터 → 계란+빵: 3건, 우연 확률 0.0609, 거래 한 건을 지우면 기준에서 탈락하는 경우 3/20\n6) 5위 계란+버터 → 빵: 3건, 우연 확률 0.0737, 거래 한 건을 지우면 기준에서 탈락하는 경우 3/20\n6) 6위 버터 → 빵: 6건, 우연 확률 0.0022, 거래 한 건을 지우면 기준에서 탈락하는 경우 0/20\n6) 7위 빵 → 버터: 6건, 우연 확률 0.0022, 거래 한 건을 지우면 기준에서 탈락하는 경우 0/20\n6) 8위 계란 → 버터: 3건, 우연 확률 0.2252, 거래 한 건을 지우면 기준에서 탈락하는 경우 3/20\n6) 9위 계란 → 버터+빵: 3건, 우연 확률 0.2252, 거래 한 건을 지우면 기준에서 탈락하는 경우 3/20\n6) 10위 버터 → 계란: 3건, 우연 확률 0.2252, 거래 한 건을 지우면 기준에서 탈락하는 경우 3/20\n6) 11위 버터+빵 → 계란: 3건, 우연 확률 0.2252, 거래 한 건을 지우면 기준에서 탈락하는 경우 3/20\n6) 12위 계란 → 빵: 4건, 우연 확률 0.2167, 거래 한 건을 지우면 기준에서 탈락하는 경우 0/20\n6) 한 건에 흔들리는 규칙 7개의 근거 거래: 1묶음 [(4, 11, 16)], 항목집합 2개 ['계란+버터', '계란+버터+빵']\n6) 한 건씩 20번 지우는 동안 처음 12개 밖에서 새로 기준을 넘는 규칙: 9건 (3종)\n6) 거래 1번을 지우면 새로 통과: 빵 → 계란\n6) 거래 2번을 지우면 새로 통과: 빵 → 계란\n6) 거래 4번을 지우면 새로 통과: 계란 → 우유\n6) 거래 7번을 지우면 새로 통과: 빵 → 계란\n6) 거래 9번을 지우면 새로 통과: 빵 → 계란\n6) 거래 14번을 지우면 새로 통과: 빵 → 계란\n6) 거래 16번을 지우면 새로 통과: 계란 → 우유\n6) 거래 19번을 지우면 새로 통과: 설탕 → 우유\n6) 거래 20번을 지우면 새로 통과: 설탕 → 우유";
+var MLX_CODE="# 시험 환경에서 mlxtend 를 쓸 수 있을 때 (거래 목록 transactions 와 pandas 는 위 코드와 같음)\nfrom mlxtend.preprocessing import TransactionEncoder\nfrom mlxtend.frequent_patterns import apriori, association_rules\nfrom scipy.stats import hypergeom\n\n# 1) 표 만들기: 거래 목록 → 참/거짓 표\nte = TransactionEncoder()\nonehot = pd.DataFrame(te.fit(transactions).transform(transactions), columns=te.columns_)\n\n# 2) 빈발 찾기: 최소 지지도 이상인 항목집합 (min_support 는 건수가 아니라 비율)\nfreq = apriori(onehot, min_support=0.15, use_colnames=True)\n\n# 3) 규칙 만들기: 신뢰도가 최소 신뢰도 이상인 규칙\nrules = association_rules(freq, metric=\"confidence\", min_threshold=0.50)\n\n# 4) 골라 읽기: 향상도로 거르고 줄 세우기\nrules = rules[rules[\"lift\"] >= 1.30].sort_values([\"lift\", \"confidence\"], ascending=False)\nrules[\"antecedents\"] = rules[\"antecedents\"].apply(lambda s: \"+\".join(sorted(s)))   # frozenset → 글자\nrules[\"consequents\"] = rules[\"consequents\"].apply(lambda s: \"+\".join(sorted(s)))\nprint(rules[[\"antecedents\", \"consequents\", \"support\", \"confidence\", \"lift\"]])\n\n# 우연 확률 (이 문서의 이름): 향상도가 1 이상이면 sf, 1 미만이면 cdf\n# N = 전체 거래 수, na = A 가 든 건수, nb = B 가 든 건수, k = A 와 B 가 함께 든 건수\np_up = hypergeom.sf(k - 1, N, nb, na)     # 겹침이 k 건 이상일 확률\np_low = hypergeom.cdf(k, N, nb, na)       # 겹침이 k 건 이하일 확률";
+var PY_ENV="파이썬 3.11.9 · pandas 2.2.3 · NumPy 2.4.4";
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+/* ═══ 자료 (파이썬 답안과 같은 값) ═══ */
+var TXN=[["빵","버터","우유"],["빵","버터"],["우유","계란"],["빵","버터","계란"],["기저귀","맥주"],["우유","과일"],["빵","버터","커피"],["기저귀","맥주","과일"],["빵","우유","설탕"],["우유","설탕"],["빵","버터","우유","계란"],["기저귀","맥주"],["우유","과일","계란"],["빵","우유"],["우유","커피","설탕"],["빵","버터","계란","커피"],["빵","우유","계란","설탕"],["기저귀","맥주","우유"],["설탕","커피"],["설탕","과일"]];
+var NT=TXN.length;
+var ITEMS=(function(){var s={},o;TXN.forEach(function(t){t.forEach(function(x){s[x]=true;});});o=Object.keys(s);o.sort();return o;})();
+var NI=ITEMS.length;
+function ix(name){return ITEMS.indexOf(name);}
+var TM0=TXN.map(function(t){var m=0;t.forEach(function(x){m|=1<<ix(x);});return m;});
+
+/* ═══ 계산 ═══ */
+function maskOf(a){var m=0;a.forEach(function(i){m|=1<<i;});return m;}
+function cnt(masks,m){var c=0,i;for(i=0;i<masks.length;i++)if((masks[i]&m)===m)c++;return c;}
+function cntS(masks,s){return cnt(masks,maskOf(s));}
+function nm(s){return s.map(function(i){return ITEMS[i];}).join('+');}
+function comb(n,k){if(k<0||k>n)return 0;var r=1,i;for(i=0;i<k;i++)r=r*(n-i)/(i+1);return r;}
+function sup(masks,s){return cntS(masks,s)/masks.length;}
+function confOf(masks,a,b){return cntS(masks,a.concat(b))/cntS(masks,a);}
+function liftOf(masks,a,b){return confOf(masks,a,b)/sup(masks,b);}
+/* 향상도가 1 이상인지는 정수로 가른다 (건수_AB × N ≥ 건수_A × 건수_B) */
+function liftGE1(masks,a,b){return cntS(masks,a.concat(b))*masks.length>=cntS(masks,a)*cntS(masks,b);}
+function chanceOf(masks,a,b){var N=masks.length,na=cntS(masks,a),nb=cntS(masks,b),k=cntS(masks,a.concat(b)),up=liftGE1(masks,a,b),lo,hi,x,s=0;
+ if(up){lo=k;hi=Math.min(na,nb);}else{lo=Math.max(0,na+nb-N);hi=k;}
+ for(x=lo;x<=hi;x++)s+=comb(nb,x)*comb(N-nb,na-x);return s/comb(N,na);}
+function totalRules(n){return Math.pow(3,n)-2*Math.pow(2,n)+1;}
+
+/* Apriori — 크기 1 후보는 품목 전부, 크기 2 는 빈발 품목끼리 모든 짝, 3 이상은 조인 뒤 가지치기 */
+function apriori(masks,minCount){
+ var levels=[],cand=[],i,k=1,joined,freq,fs,raw,fl,a,b,info,j,subs,bad,s2,key;
+ for(i=0;i<NI;i++)cand.push([i]);
+ joined=cand.length;info=cand.map(function(s){return {s:s,pr:false,why:null};});
+ while(cand.length){
+  freq=cand.filter(function(s){return cntS(masks,s)>=minCount;});
+  levels.push({k:k,all:comb(NI,k),joined:joined,counted:cand.length,freq:freq,info:info});
+  k++;fs={};freq.forEach(function(s){fs[s.join(',')]=true;});
+  cand=[];info=[];
+  if(k===2){
+   for(i=0;i<freq.length;i++)for(j=i+1;j<freq.length;j++){cand.push([freq[i][0],freq[j][0]]);info.push({s:[freq[i][0],freq[j][0]],pr:false,why:null});}
+   joined=cand.length;
+  }else{
+   raw=[];fl=freq.slice();
+   for(i=0;i<fl.length;i++)for(j=0;j<fl.length;j++){a=fl[i];b=fl[j];
+    if(a.slice(0,-1).join(',')===b.slice(0,-1).join(',')&&a[a.length-1]<b[b.length-1])raw.push(a.concat([b[b.length-1]]));}
+   joined=raw.length;
+   raw.forEach(function(s){subs=subsetsMinus1(s);bad=null;
+    for(i=0;i<subs.length;i++){if(!fs[subs[i].join(',')]){bad=subs[i];break;}}
+    if(bad){info.push({s:s,pr:true,why:bad});}else{cand.push(s);info.push({s:s,pr:false,why:null});}});
+  }
+ }
+ levels.tail=info.length?{k:k,joined:joined,info:info}:null;
+ return levels;}
+function subsetsMinus1(s){var o=[],i;for(i=0;i<s.length;i++)o.push(s.slice(0,i).concat(s.slice(i+1)));return o;}
+function bruteFreq(masks,minCount){var n=0,m;for(m=1;m<(1<<NI);m++){if(cnt(masks,m)>=minCount)n++;}return n;}
+function sumLv(lv,f){var t=0;lv.forEach(function(l){t+=f(l);});return t;}
+
+/* 규칙: 크기 2 이상의 빈발 항목집합을 조건부·결과부로 나눔 */
+function allRules(masks,minCount){
+ var out=[],lv=apriori(masks,minCount);
+ lv.forEach(function(l){if(l.k<2)return;
+  l.freq.forEach(function(s){var n=s.length,bits,a,b,t;
+   for(bits=1;bits<(1<<n)-1;bits++){a=[];b=[];for(t=0;t<n;t++){if(bits&(1<<t))a.push(s[t]);else b.push(s[t]);}
+    out.push({a:a,b:b,c:cntS(masks,s),conf:confOf(masks,a,b),lift:liftOf(masks,a,b)});}});});
+ return out;}
+function rKey(x){return Math.round(x*1e9);}
+function ruleSort(x,y){return rKey(y.lift)-rKey(x.lift)||rKey(y.conf)-rKey(x.conf)||(nm(x.a)<nm(y.a)?-1:nm(x.a)>nm(y.a)?1:0)||(nm(x.b)<nm(y.b)?-1:nm(x.b)>nm(y.b)?1:0);}
+function passC(r,mc){return r.conf>=mc-1e-9;}
+function passL(r,ml){return r.lift>=ml-1e-9;}
+function survives(masks,a,b,minConf,minLift,minSup){var N=masks.length,c=cntS(masks,a.concat(b));
+ return c>=Math.ceil(minSup*N-1e-9)&&confOf(masks,a,b)>=minConf-1e-9&&liftOf(masks,a,b)>=minLift-1e-9;}
+function without(masks,t){return masks.filter(function(m,i){return i!==t;});}
+
+/* ═══ 화면 도우미 ═══ */
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr,dis){H(id,list.map(function(m){var d=dis&&dis(m[0]);var on=String(m[0])===String(cur);return '<button class="fb'+(on?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'"'+(d?' disabled':'')+'>'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;fn(b);});}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){var cl=(r.cc&&r.cc[i])||'';if(i===0)cl=('l '+cl).trim();return '<td'+(cl?' class="'+cl+'"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),bad:css('--bad'),card:css('--card'),code:css('--code'),paper:css('--paper')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function halo(ctx,s,x,y,col,bg,al,font){ctx.font=font||'11px sans-serif';ctx.textAlign=al||'center';ctx.lineWidth=3;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function dotAt(ctx,x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();}
+function ring(ctx,x,y,rad,col,w){ctx.strokeStyle=col;ctx.lineWidth=w||1.8;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.stroke();}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function niceStep(range){var raw=range/4,p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),m=raw/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p;}
+function ticksOf(lo,hi){var st=niceStep(hi-lo),a=Math.ceil(lo/st-1e-9)*st,o=[];for(;a<=hi+1e-9;a+=st)o.push(Math.round(a*1000)/1000);return o;}
+function alpha(hex,a){var h=hex.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');return 'rgba('+parseInt(h.substr(0,2),16)+','+parseInt(h.substr(2,2),16)+','+parseInt(h.substr(4,2),16)+','+a+')';}
+function fitTxt(ctx,s,maxW,font){ctx.font=font;if(ctx.measureText(s).width<=maxW)return s;var t=s;while(t.length>1&&ctx.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…';}
+function bigFmt(b){return String(b).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function setTxt(s){return '{'+s.map(function(i){return ITEMS[i];}).join(', ')+'}';}
+function ruleTxt(a,b){return nm(a)+' → '+nm(b);}
+function toggleIn(arr,i){var p=arr.indexOf(i);if(p>=0)arr.splice(p,1);else{arr.push(i);arr.sort(function(x,y){return x-y;});}}
+function chips(id,roles){H(id,ITEMS.map(function(n,i){var r=roles[i]||'';return '<button class="fb'+(r?' on'+r:'')+'" type="button" data-i="'+i+'" aria-pressed="'+(r?'true':'false')+'">'+esc(n)+'</button>';}).join(''));}
+function roleMap(a,b,s){var m={};if(s)s.forEach(function(i){m[i]='S';});if(a)a.forEach(function(i){m[i]='A';});if(b)b.forEach(function(i){m[i]='B';});return m;}
+function popc(x){var c=0;while(x){c+=x&1;x>>>=1;}return c;}
+function vname(a){return a.length?setTxt(a):'(없음)';}
+
+/* 거래표 그림: 줄=거래, 열=품목, ● = 참인 칸. o.role[j] = 'A'|'B'|'S' 열 강조, o.rows(i,m) = 0|1|2 줄 강조 */
+function drawMatrix(ctx,k,x0,y0,w,masks,o){
+ var lw=24,cw=(w-lw)/NI,two=cw<38,hh=two?32:18,rh=o.rh||16,i,j,y,st,rl,col,yy,cx;
+ var G={x0:x0,y0:y0,lw:lw,cw:cw,hh:hh,rh:rh,w:w,h:hh+masks.length*rh};
+ var rc=function(r){return r==='A'?k.warn:r==='B'?k.good:r==='S'?k.acc:null;};
+ for(j=0;j<NI;j++){rl=o.role[j];if(rl){ctx.fillStyle=alpha(rc(rl),0.13);ctx.fillRect(x0+lw+j*cw,y0+hh-2,cw,masks.length*rh+2);}}
+ for(j=0;j<NI;j++){rl=o.role[j];col=rc(rl)||k.soft;yy=y0+12+((two&&j%2)?14:0);
+  txt(ctx,ITEMS[j],x0+lw+j*cw+cw/2,yy,col,'center',(rl?'bold ':'')+'11px sans-serif');}
+ for(i=0;i<masks.length;i++){y=y0+hh+i*rh;st=o.rows?o.rows(i,masks[i]):0;
+  if(st===1){ctx.fillStyle=alpha(k.warn,0.22);ctx.fillRect(x0+lw-2,y,w-lw+2,rh);}
+  else if(st===2){ctx.fillStyle=alpha(k.good,0.32);ctx.fillRect(x0+lw-2,y,w-lw+2,rh);}
+  else if(i%2===0){ctx.fillStyle=alpha(k.rule,0.35);ctx.fillRect(x0+lw-2,y,w-lw+2,rh);}
+  txt(ctx,String(i+1),x0+lw-5,y+rh*0.5+4,k.soft,'right','11px sans-serif');
+  for(j=0;j<NI;j++){if(masks[i]&(1<<j)){cx=x0+lw+j*cw+cw/2;dotAt(ctx,cx,y+rh/2,Math.min(cw,rh)*0.30,rc(o.role[j])||k.acc2);}}}
+ return G;}
+/* 가로 막대 목록 */
+function hbars(ctx,k,x0,y0,w,rows,vmax){var lw=58,rw=46,bw=Math.max(10,w-lw-rw),rh=22;
+ rows.forEach(function(r,i){var y=y0+i*rh,bl=Math.max(0,r.v/vmax*bw);
+  txt(ctx,r.lab,x0+lw-6,y+15,r.lc||k.ink,'right',(r.bold?'bold ':'')+'11px sans-serif');
+  ctx.fillStyle=alpha(r.col,0.88);ctx.fillRect(x0+lw,y+3,bl,rh-8);
+  txt(ctx,r.t,x0+lw+bl+4,y+15,k.ink,'left','11px sans-serif');});
+ return y0+rows.length*rh;}
+/* 두 칸 배치: 폭 640 이상이면 좌우, 아니면 위아래 */
+function twoPane(W0,fA,hA,hB){var two=W0>=640,wA=two?Math.round(W0*0.56):W0,wB=two?W0-wA-12:W0;return {two:two,wA:wA,wB:wB,oxB:two?wA+12:0,oyB:two?0:hA+12,H:two?Math.max(hA,hB):hA+12+hB};}
+
+/* ═══ 기본 상태 ═══ */
+var DEF1={sel:[ix('버터'),ix('빵')]},DEF2={a:[ix('빵')],b:[ix('버터')]},DEF3={a:[ix('설탕')],b:[ix('우유')]},DEF4={m:2,k:3},DEF5={s:3,c:10,l:13},DEF6={t:0};
+var S1=clone(DEF1),S2=clone(DEF2),S3=clone(DEF3),S4=clone(DEF4),S5=clone(DEF5),S6=clone(DEF6);
+var TM3=TM0.slice(),G3=null;
+var MILK=ix('우유');
+function dirOf(masks,a,b){var N=masks.length,c=cntS(masks,a.concat(b)),na=cntS(masks,a),nb=cntS(masks,b);
+ return c*N===na*nb?'독립':(c*N>na*nb?'양의 연관':'음의 연관');}
+/* 읽기 칸: 향상도의 방향에 우연 확률 0.05 기준을 더한다 (이 문서의 약속) */
+function readOf(masks,a,b){var d=dirOf(masks,a,b);if(d==='독립'||chanceOf(masks,a,b)<0.05)return d;return (d==='양의 연관'?'1 초과':'1 미만')+' — 우연과 구별 안 됨';}
+
+/* ═══ §1 ═══ */
+function fill1(){
+ var s=S1.sel,m=maskOf(s),c=s.length?cnt(TM0,m):0,order=ITEMS.map(function(n,i){return i;}).sort(function(a,b){return cntS(TM0,[b])-cntS(TM0,[a])||(ITEMS[a]<ITEMS[b]?-1:1);}),h;
+ chips('f1i',roleMap(null,null,s));
+ H('tb1',tbl(['품목','건수','지지도'],order.map(function(i){return {cls:s.indexOf(i)>=0?'hi':'',c:[ITEMS[i],cntS(TM0,[i])+'건',pf(sup(TM0,[i]),3)]};})));
+ if(!s.length){H('ro1','품목을 하나 이상 눌러 항목집합을 고르세요.');}
+ else{h='<b>지금</b>: 항목집합 <b>'+setTxt(s)+'</b> 가 모두 든 거래는 <b>'+c+'건</b>이고 전체 '+NT+'건 중 '+c+' ÷ '+NT+' = 지지도 <b>'+pf(c/NT,3)+'</b>입니다.';
+  if(c===0)h+=' 이 항목집합은 한 거래에도 없습니다.';
+  if(s.length>1){var subs=subsetsMinus1(s);h+=' 품목을 하나씩 뺀 항목집합의 지지도는 '+subs.map(function(x){return setTxt(x)+' '+pf(sup(TM0,x),3);}).join(', ')+' 이고, '+(subs.every(function(x){return sup(TM0,x)>=c/NT-1e-12;})?'모두 이 값 이상입니다. 항목을 더하면 지지도는 늘지 않습니다.':'');}
+  else h+=' 품목을 하나 더 눌러 지지도가 어떻게 달라지는지 보세요.';
+  H('ro1',h);}
+ draw1();}
+function draw1(){
+ var cv=$('cv1'),W0=cv.clientWidth;if(W0<10)return;
+ var hA=34+NT*16,hB=22*11+30,L=twoPane(W0,0,hA,hB),sz=setup(cv,L.H),ctx=sz.x,k=C(),s=S1.sel,M=maskOf(s),c=s.length?cnt(TM0,M):0,ox=L.oxB,oy=L.oyB;
+ ctx.clearRect(0,0,sz.w,sz.h);
+ drawMatrix(ctx,k,0,0,L.wA,TM0,{role:roleMap(null,null,s),rows:function(i,m){return s.length&&(m&M)===M?2:0;}});
+ txt(ctx,'품목별 지지도 — 줄 길이 = 전체 거래 중 몫',ox+4,oy+12,k.ink,'left','12px sans-serif');
+ var yb=hbars(ctx,k,ox,oy+20,L.wB,ITEMS.map(function(n,i){var on=s.indexOf(i)>=0;return {lab:n,v:sup(TM0,[i]),col:on?k.acc:k.acc2,t:pf(sup(TM0,[i]),3),bold:on};}),0.6);
+ if(s.length){line(ctx,ox+4,yb+3,ox+L.wB-4,yb+3,k.rule,1);
+  hbars(ctx,k,ox,yb+6,L.wB,[{lab:'고른 것',v:c/NT,col:k.good,t:pf(c/NT,3),bold:true}],0.6);}}
+
+/* ═══ §2 ═══ */
+function fill2(){
+ var a=S2.a,b=S2.b,ok=a.length&&b.length,na=ok?cntS(TM0,a):0,nb=ok?cntS(TM0,b):0,c=ok?cntS(TM0,a.concat(b)):0,rows=[];
+ chips('f2a',roleMap(a,null));chips('f2b',roleMap(null,b));
+ if(ok){rows.push({c:[ruleTxt(a,b),c+'건',na+'건',na?pf(c/na,3):'—',pf(c/NT,3)]});rows.push({c:[ruleTxt(b,a),c+'건',nb+'건',nb?pf(c/nb,3):'—',pf(c/NT,3)]});}
+ H('tb2',tbl(['규칙','함께 든 건수','분모(조건 쪽 건수)','신뢰도','지지도'],rows));
+ if(!ok)H('ro2','조건 A 와 결과 B 에 품목을 하나 이상씩 고르세요.');
+ else if(!na||!nb)H('ro2','조건 쪽 항목집합이 한 거래에도 없어 신뢰도를 잴 수 없습니다(분모가 0).');
+ else{var h='<b>지금</b>: 규칙 <b>'+ruleTxt(a,b)+'</b> 는 A '+setTxt(a)+' 가 든 거래 '+na+'건 가운데 B '+setTxt(b)+' 도 든 거래 '+c+'건이라 신뢰도 '+c+' ÷ '+na+' = <b>'+pf(c/na,3)+'</b>입니다. 반대 방향 <b>'+ruleTxt(b,a)+'</b> 는 B 가 든 '+nb+'건 가운데 '+c+'건이라 <b>'+pf(c/nb,3)+'</b>입니다. 함께 든 건수 '+c+'건과 지지도 '+pf(c/NT,3)+' 는 두 방향이 같고 분모만 다릅니다.';
+  if(na===nb)h+=' 두 쪽의 거래 수가 같아 신뢰도도 같습니다.';
+  if(c===na&&c!==nb)h+=' A 가 든 거래에는 모두 B 도 있어 '+ruleTxt(a,b)+' 의 신뢰도는 1.000 입니다.';
+  if(c===nb&&c!==na)h+=' B 가 든 거래에는 모두 A 도 있어 '+ruleTxt(b,a)+' 의 신뢰도는 1.000 입니다.';
+  H('ro2',h);}
+ draw2();}
+function draw2(){
+ var cv=$('cv2'),W0=cv.clientWidth;if(W0<10)return;
+ var a=S2.a,b=S2.b,ok=a.length&&b.length,MA=maskOf(a),MB=maskOf(b),hA=34+NT*16,hB=150,L=twoPane(W0,0,hA,hB),sz=setup(cv,L.H),ctx=sz.x,k=C(),ox=L.oxB,oy=L.oyB,mx;
+ ctx.clearRect(0,0,sz.w,sz.h);
+ drawMatrix(ctx,k,0,0,L.wA,TM0,{role:roleMap(a,b),rows:function(i,m){return a.length&&(m&MA)===MA?(b.length&&(m&MB)===MB?2:1):0;}});
+ txt(ctx,'두 방향 신뢰도 — 줄 길이 = 조건 쪽 거래 수',ox+4,oy+12,k.ink,'left','12px sans-serif');
+ if(!ok)return;
+ var na=cntS(TM0,a),nb=cntS(TM0,b),c=cntS(TM0,a.concat(b));mx=Math.max(na,nb,1);
+ [[a,b,na],[b,a,nb]].forEach(function(d,n){var y=oy+30+n*58,bw=L.wB-12,x=ox+4;
+  txt(ctx,fitTxt(ctx,ruleTxt(d[0],d[1]),L.wB-12,'bold 12px sans-serif'),x,y+4,k.ink,'left','bold 12px sans-serif');
+  ctx.fillStyle=alpha(k.warn,0.30);ctx.fillRect(x,y+10,d[2]/mx*bw,16);
+  ctx.fillStyle=alpha(k.good,0.85);ctx.fillRect(x,y+10,c/mx*bw,16);
+  ctx.strokeStyle=k.soft;ctx.lineWidth=1;ctx.strokeRect(x,y+10,Math.max(1,d[2]/mx*bw),16);
+  txt(ctx,d[2]?(c+' ÷ '+d[2]+' = '+pf(c/d[2],3)):'분모 0',x,y+42,k.ink,'left','12px sans-serif');});}
+
+/* ═══ §3 ═══ */
+function rules11(masks){var o=[],i,j,N=masks.length,na,c,r;
+ for(i=0;i<NI;i++)for(j=0;j<NI;j++){if(i===j)continue;na=cntS(masks,[i]);c=cntS(masks,[i,j]);if(!c)continue;
+  r={a:[i],b:[j],conf:c/na,lift:liftOf(masks,[i],[j])};if(r.conf>=0.5-1e-9)o.push(r);}
+ o.sort(function(x,y){return rKey(y.conf)-rKey(x.conf)||rKey(y.lift)-rKey(x.lift)||(nm(x.a)<nm(y.a)?-1:nm(x.a)>nm(y.a)?1:0)||(nm(x.b)<nm(y.b)?-1:nm(x.b)>nm(y.b)?1:0);});
+ return o;}
+function fill3(){
+ var a=S3.a,b=S3.b,ok=a.length&&b.length,m=TM3,na=ok?cntS(m,a):0,nb=ok?cntS(m,b):0,c=ok?cntS(m,a.concat(b)):0,chg=0,i,rl,rd,pc,rows;
+ for(i=0;i<NT;i++)chg+=popc((TM3[i]^TM0[i])>>>0);
+ chips('f3a',roleMap(a,null));chips('f3b',roleMap(null,b));
+ rows=rules11(m).map(function(r){var p=chanceOf(m,r.a,r.b),sel=ok&&a.length===1&&b.length===1&&a[0]===r.a[0]&&b[0]===r.b[0];
+  return {cls:sel?'hi':'',c:[ruleTxt(r.a,r.b)+'<small>'+cntS(m,r.a.concat(r.b))+'건</small>',pf(r.conf,3),pf(r.lift,3),readOf(m,r.a,r.b),pf(p,4)],cc:[null,null,null,null,p<0.05?'ok':'bad']};});
+ H('tb3',tbl(['규칙','신뢰도','향상도','읽기','우연 확률'],rows));
+ if(!ok)H('ro3','조건 A 와 결과 B 에 품목을 하나 이상씩 고르세요.');
+ else if(!na)H('ro3','조건 A 가 든 거래가 한 건도 없어 신뢰도를 잴 수 없습니다.');
+ else{rl=dirOf(m,a,b);rd=readOf(m,a,b);pc=chanceOf(m,a,b);
+  var h='<b>지금</b>: 규칙 <b>'+ruleTxt(a,b)+'</b> — A 가 든 거래 '+na+'건 가운데 B 도 든 거래 '+c+'건이라 신뢰도 '+c+' ÷ '+na+' = <b>'+pf(c/na,3)+'</b>. B '+setTxt(b)+' 는 전체 '+NT+'건 중 '+nb+'건에 들어 있어 평소 몫이 '+nb+' ÷ '+NT+' = <b>'+pf(nb/NT,3)+'</b>. 향상도 = '+pf(c/na,3)+' ÷ '+pf(nb/NT,3)+' = <b>'+pf(liftOf(m,a,b),3)+'</b>이므로 수치로는 <b>'+rl+'</b>입니다.';
+  h+=' 우연 확률(겹침이 실제 '+(rl==='음의 연관'?'이하':'이상')+'일 확률) = <b>'+pf(pc,4)+'</b>.';
+  if(rl!=='독립')h+=pc<0.05?' 0.05 미만이라 우연으로 보기 어려워 읽기 칸에 「'+rd+'」로 적습니다.':' 0.05 이상이라 이 거래 '+NT+'건으로는 우연과 구별되지 않고, 읽기 칸에는 「'+rd+'」로 적습니다.';
+  if(rl==='독립')h+=' 향상도가 정확히 1 이므로 A 를 알아도 B 가 나올 몫은 평소와 같습니다.';
+  if(chg>0)h+=' <span style="color:var(--warn)">거래표를 처음과 다르게 바꾼 상태입니다(바뀐 칸 '+chg+'개). 우유가 든 거래는 지금 '+cntS(m,[MILK])+'건입니다.</span>';
+  H('ro3',h);}
+ draw3();}
+function draw3(){
+ var cv=$('cv3'),W0=cv.clientWidth;if(W0<10)return;
+ var a=S3.a,b=S3.b,ok=a.length&&b.length,MA=maskOf(a),MB=maskOf(b),m=TM3,hA=34+NT*17,hB=170,L=twoPane(W0,0,hA,hB),sz=setup(cv,L.H),ctx=sz.x,k=C(),ox=L.oxB,oy=L.oyB;
+ ctx.clearRect(0,0,sz.w,sz.h);
+ G3=drawMatrix(ctx,k,0,0,L.wA,m,{rh:17,role:roleMap(a,b),rows:function(i,mm){return a.length&&(mm&MA)===MA?(b.length&&(mm&MB)===MB?2:1):0;}});
+ txt(ctx,'신뢰도 대 B 의 평소 몫 — 줄 길이 = 몫(0~1)',ox+4,oy+12,k.ink,'left','12px sans-serif');
+ if(!ok||!cntS(m,a))return;
+ var c=cntS(m,a.concat(b)),na=cntS(m,a),sb=sup(m,b),cf=c/na,yy;
+ yy=hbars(ctx,k,ox,oy+22,L.wB,[{lab:'평소 몫',v:sb,col:k.soft,t:pf(sb,3)},{lab:'A 안에서',v:cf,col:k.good,t:pf(cf,3),bold:true}],1);
+ txt(ctx,'향상도 = '+pf(cf,3)+' ÷ '+pf(sb,3)+' = '+pf(cf/sb,3),ox+4,yy+20,k.ink,'left','bold 12px sans-serif');
+ txt(ctx,'(B 의 평소 몫 = 전체 거래 중 B 가 든 몫)',ox+4,yy+38,k.soft,'left','11px sans-serif');}
+
+/* ═══ §4 ═══ */
+function levelInfo(lv,k){var l=lv[k-1];if(l&&l.info.length)return l;if(lv.tail&&lv.tail.k===k)return lv.tail;return null;}
+function fill4(){
+ var mc=S4.m,lv=apriori(TM0,mc),tl=lv.tail,rows=[],lastK,sumAll=0,sumC=0,sumF=0,li,br,k;
+ $('s4m').value=String(mc);T('o4m',pf(mc/NT,2)+' ('+mc+'건)');
+ btns('f4k',[[3,'크기 3 후보'],[4,'크기 4 후보']],S4.k,'k',function(kk){return !levelInfo(lv,kk);});
+ var all=lv.concat(tl?[{k:tl.k,all:comb(NI,tl.k),joined:tl.joined,counted:0,freq:[]}]:[]);
+ all.forEach(function(l){rows.push({c:['크기 '+l.k,String(l.all),String(l.joined),String(l.counted),String(l.freq.length)]});sumAll+=l.all;sumC+=l.counted;sumF+=l.freq.length;});
+ lastK=all[all.length-1].k;
+ if(lastK<NI){var rest=0;for(k=lastK+1;k<=NI;k++)rest+=comb(NI,k);sumAll+=rest;rows.push({c:['크기 '+(lastK+1)+(lastK+1<NI?'~'+NI:''),String(rest),'—','0','0']});}
+ rows.push({cls:'hi',c:['합계',String(sumAll),'—',String(sumC),String(sumF)]});
+ H('tb4',tbl(['크기 k','모두 세면','조인으로 만든 후보','가지친 뒤 직접 센','빈발'],rows));
+ li=levelInfo(lv,S4.k);
+ if(!li){T('tb4t','크기 '+S4.k+' 후보는 이 최소 지지도에서 만들어지지 않습니다(크기 '+(S4.k-1)+' 빈발 항목집합이 모자랍니다).');H('tb4b','');}
+ else{var np=li.info.filter(function(x){return x.pr;}).length;
+  T('tb4t','크기 '+S4.k+' 후보 — 조인으로 만든 '+li.info.length+'개 가운데 가지친 것 '+np+'개, 직접 센 것 '+(li.info.length-np)+'개');
+  H('tb4b',tbl(['후보','판정','건수'],li.info.map(function(x){var c,f;
+   if(x.pr)return {c:[esc(setTxt(x.s)),'가지침 — '+esc(setTxt(x.why))+'('+cntS(TM0,x.why)+'건)이 최소 지지도에 못 미침','세지 않음'],cc:[null,'bad',null]};
+   c=cntS(TM0,x.s);f=c>=mc;return {c:[esc(setTxt(x.s)),f?'직접 세어 빈발':'직접 세어 빈발 아님',c+'건 ('+pf(c/NT,3)+')'],cc:[null,f?'ok':null,null]};})));}
+ br=bruteFreq(TM0,mc);
+ H('ro4','<b>지금</b>: 최소 지지도 <b>'+pf(mc/NT,2)+'</b>('+mc+'건 이상). Apriori 는 항목집합 <b>'+sumC+'개</b>만 직접 세어 빈발 항목집합 <b>'+sumF+'개</b>를 찾았습니다. 모두 세면 '+(Math.pow(2,NI)-1)+'개이고, 511개를 모두 세어 찾은 빈발 항목집합은 '+br+'개로 '+(br===sumF?'같습니다(가지치기가 빈발을 놓치지 않았습니다).':'다릅니다.'));
+ draw4(lv);}
+function draw4(lv){
+ var cv=$('cv4'),W0=cv.clientWidth;if(W0<10)return;
+ var sz=setup(cv,236),ctx=sz.x,k=C(),L=34,R=sz.w-8,Tp=26,B=sz.h-34,ks=[1,2,3,4,5],mx=comb(NI,4)*1.12,ng=ks.length,gw=(R-L)/ng,bw=Math.min(22,gw/3.4),i,t,Y=function(v){return B-v/mx*(B-Tp);};
+ ctx.clearRect(0,0,sz.w,sz.h);
+ txt(ctx,'크기별 항목집합 수 (모두 세면 대 직접 센 대 빈발)',L,14,k.ink,'left','12px sans-serif');
+ ticksOf(0,mx).forEach(function(v){line(ctx,L,Y(v),R,Y(v),k.rule,1);txt(ctx,String(v),L-4,Y(v)+4,k.soft,'right','11px sans-serif');});
+ line(ctx,L,B,R,B,k.soft,1.2);
+ ks.forEach(function(kk,g){var l=lv[kk-1],vals=[comb(NI,kk),l?l.counted:0,l?l.freq.length:0],cols=[k.soft,k.warn,k.good],cx=L+gw*g+gw/2;
+  vals.forEach(function(v,n){var x=cx+(n-1)*(bw+2)-bw/2;ctx.fillStyle=alpha(cols[n],0.88);ctx.fillRect(x,Y(v),bw,B-Y(v));
+   if(v>0)txt(ctx,String(v),x+bw/2,Y(v)-4,k.ink,'center','11px sans-serif');else txt(ctx,'0',x+bw/2,B-4,k.ink,'center','11px sans-serif');});
+  txt(ctx,'크기 '+kk,cx,B+16,k.ink,'center','11px sans-serif');});
+ txt(ctx,'크기 6 이상은 모두 세면 '+(comb(NI,6)+comb(NI,7)+comb(NI,8)+comb(NI,9))+'개(그림 밖)',R,B+30,k.soft,'right','11px sans-serif');}
+
+/* ═══ §5 ═══ */
+function split5(rs,mc,ml){var ok=[],co=[],lo=[],no=[];rs.forEach(function(r){var c=passC(r,mc),l=passL(r,ml);(c&&l?ok:c?co:l?lo:no).push(r);});return {ok:ok.sort(ruleSort),co:co.sort(ruleSort),lo:lo.sort(ruleSort),no:no.sort(ruleSort)};}
+function fill5(){
+ var st=S5,mc=st.c*0.05,ml=st.l/10,rs=allRules(TM0,st.s),sp=split5(rs,mc,ml),rows=[],nf=0,lv=apriori(TM0,st.s),h;
+ $('s5s').value=String(st.s);$('s5c').value=String(st.c);$('s5l').value=String(st.l);
+ T('o5s',pf(st.s/NT,2)+' ('+st.s+'건)');T('o5c',pf(mc,2));T('o5l',pf(ml,2));
+ lv.forEach(function(l){if(l.k>=2)nf+=l.freq.length;});
+ function row(r,rank,why,okc){rows.push({cls:okc?'':'',c:[rank,esc(ruleTxt(r.a,r.b))+'<small>'+r.c+'건</small>',pf(r.conf,3),pf(r.lift,3),why],cc:[null,'l2',passC(r,mc)?null:'bad',passL(r,ml)?null:'bad',okc?'ok':'bad']});}
+ sp.ok.forEach(function(r,i){row(r,String(i+1),'통과',true);});
+ sp.co.forEach(function(r){row(r,'—','향상도 미달',false);});
+ sp.lo.forEach(function(r){row(r,'—','신뢰도 미달',false);});
+ sp.no.forEach(function(r){row(r,'—','둘 다 미달',false);});
+ H('tb5',tbl(['순위','규칙','신뢰도','향상도','판정'],rows));
+ h='<b>지금</b>: 최소 지지도 <b>'+pf(st.s/NT,2)+'</b>·최소 신뢰도 <b>'+pf(mc,2)+'</b>·최소 향상도 <b>'+pf(ml,2)+'</b> — 크기 2 이상의 빈발 항목집합 '+nf+'개에서 후보 규칙 <b>'+rs.length+'개</b>가 나오고, 신뢰도만 통과(향상도 기준 없이) '+(sp.ok.length+sp.co.length)+'개, 향상도만 통과(신뢰도 기준 없이) '+(sp.ok.length+sp.lo.length)+'개, 둘 다 통과한 규칙은 <b>'+sp.ok.length+'개</b>입니다. 신뢰도는 넘었지만 향상도에서 떨어진 규칙은 '+sp.co.length+'개입니다.';
+ if(sp.ok.length===0)h+=' 남는 규칙이 없으니 기준을 낮추어 보세요.';
+ if(ml<1-1e-9)h+=' 향상도 기준이 1 보다 작아서 음의 연관 규칙도 통과합니다.';
+ H('ro5',h);
+ draw5(rs,mc,ml);}
+function draw5(rs,mc,ml){
+ var cv=$('cv5'),W0=cv.clientWidth;if(W0<10)return;
+ var sz=setup(cv,310),ctx=sz.x,k=C(),L=40,R=sz.w-14,Tp=24,B=sz.h-36,mxl=1,i;
+ rs.forEach(function(r){if(r.lift>mxl)mxl=r.lift;});
+ var ymax=Math.max(2,Math.ceil(mxl*2)/2+0.5),X=function(v){return L+v*(R-L);},Y=function(v){return B-v/ymax*(B-Tp);};
+ ctx.clearRect(0,0,sz.w,sz.h);
+ txt(ctx,'후보 규칙 '+rs.length+'개 — 가로 = 신뢰도, 세로 = 향상도',L,13,k.ink,'left','12px sans-serif');
+ ticksOf(0,ymax).forEach(function(v){line(ctx,L,Y(v),R,Y(v),k.rule,1);txt(ctx,String(v),L-4,Y(v)+4,k.soft,'right','11px sans-serif');});
+ [0,0.2,0.4,0.6,0.8,1].forEach(function(v){line(ctx,X(v),Tp,X(v),B,k.rule,1);txt(ctx,pf(v,1),X(v),B+14,k.soft,'center','11px sans-serif');});
+ ctx.fillStyle=alpha(k.good,0.12);ctx.fillRect(X(Math.min(1,mc)),Y(Math.min(ymax,ml)),R-X(Math.min(1,mc)),B-Y(Math.min(ymax,ml)));
+ line(ctx,L,Y(1),R,Y(1),k.soft,1.2,[4,3]);txt(ctx,'향상도 1 (독립)',R-2,Y(1)+13,k.soft,'right','11px sans-serif');
+ line(ctx,X(mc),Tp,X(mc),B,k.warn,1.8,[6,4]);line(ctx,L,Y(ml),R,Y(ml),k.warn,1.8,[6,4]);
+ line(ctx,L,B,R,B,k.soft,1.2);line(ctx,L,B,L,Tp,k.soft,1.2);
+ txt(ctx,'신뢰도 →',R,B+30,k.soft,'right','11px sans-serif');
+ rs.forEach(function(r){var x=X(r.conf),y=Y(r.lift),c=passC(r,mc),l=passL(r,ml),sh=6;
+  ctx.lineWidth=1.8;ctx.strokeStyle=c&&l?k.good:c?k.warn:l?k.acc2:k.soft;ctx.fillStyle=c&&l?k.good:c?k.warn:l?k.acc2:'transparent';ctx.beginPath();
+  if(c&&l)ctx.arc(x,y,sh*0.8,0,7);
+  else if(c)ctx.rect(x-sh*0.7,y-sh*0.7,sh*1.4,sh*1.4);
+  else if(l){ctx.moveTo(x,y-sh);ctx.lineTo(x+sh,y+sh*0.8);ctx.lineTo(x-sh,y+sh*0.8);ctx.closePath();}
+  else ctx.arc(x,y,sh*0.7,0,7);
+  if(c||l)ctx.fill();ctx.stroke();});}
+
+/* ═══ §6 ═══ */
+var OK3=allRules(TM0,3).filter(function(r){return passC(r,0.5)&&passL(r,1.3);}).sort(ruleSort);
+var KILL=[],FR=[];
+(function(){var t,i,tm,n;for(t=0;t<NT;t++){tm=without(TM0,t);n=0;OK3.forEach(function(r){if(!survives(tm,r.a,r.b,0.5,1.3,0.15))n++;});KILL.push(n);}
+ OK3.forEach(function(r){var f=0;for(t=0;t<NT;t++)if(!survives(without(TM0,t),r.a,r.b,0.5,1.3,0.15))f++;FR.push(f);});})();
+var NEWR=[],BASIS=[],THIN=[];
+(function(){var okk={},t,tm,mcn=Math.ceil(0.15*(NT-1)-1e-9),seen={};
+ OK3.forEach(function(r){okk[nm(r.a)+'>'+nm(r.b)]=true;});
+ for(t=0;t<NT;t++){tm=without(TM0,t);NEWR.push(allRules(tm,mcn).filter(function(r){return passC(r,0.5)&&passL(r,1.3)&&!okk[nm(r.a)+'>'+nm(r.b)];}).sort(ruleSort));}
+ OK3.forEach(function(r,i){var tx=[],j,m,key,sn;if(FR[i]<=0)return;
+  m=maskOf(r.a.concat(r.b));for(j=0;j<NT;j++)if((TM0[j]&m)===m)tx.push(j+1);key=tx.join(',');
+  if(!seen[key]){seen[key]=true;BASIS.push(tx);}
+  sn=nm(r.a.concat(r.b).sort(function(x,y){return x-y;}));if(THIN.indexOf(sn)<0)THIN.push(sn);});})();
+function fill6(){
+ var t=S6.t,tm=t>0?without(TM0,t-1):null,rows=[],nk=0;
+ $('s6t').value=String(t);T('o6t',String(t));
+ OK3.forEach(function(r,i){var cell='—',cc=null;
+  if(tm){var c=cntS(tm,r.a.concat(r.b)),cf=confOf(tm,r.a,r.b),lf=liftOf(tm,r.a,r.b),need=Math.ceil(0.15*tm.length-1e-9);
+   if(c<need){cell='탈락 — 건수 '+c+'건('+need+'건 필요)';cc='bad';nk++;}
+   else if(cf<0.5-1e-9){cell='탈락 — 신뢰도 '+pf(cf,3);cc='bad';nk++;}
+   else if(lf<1.3-1e-9){cell='탈락 — 향상도 '+pf(lf,3);cc='bad';nk++;}
+   else{cell='통과 ('+c+'건)';cc='ok';}}
+  rows.push({c:[(i+1)+'위 '+esc(ruleTxt(r.a,r.b)),r.c+'건',pf(chanceOf(TM0,r.a,r.b),4),FR[i]+'/'+NT,cell],cc:[null,null,null,FR[i]>0?'bad':'ok',cc]});});
+ if(tm)NEWR[t-1].forEach(function(r){rows.push({cls:'hi',c:['새로 '+esc(ruleTxt(r.a,r.b)),cntS(tm,r.a.concat(r.b))+'건','—','—','새로 통과 (신뢰도 '+pf(r.conf,3)+', 향상도 '+pf(r.lift,3)+')'],cc:[null,null,null,null,'ok']});});
+ T('tb6t',t>0?'거래 '+t+'번('+TXN[t-1].join(', ')+')을 지운 뒤의 판정(거래 19건, 건수 하한 '+Math.ceil(0.15*19-1e-9)+'건)':'처음 기준의 규칙 12개 — 「한 건 지울 때 탈락」은 20건을 한 건씩 지워 본 결과입니다');
+ H('tb6',tbl(['규칙','건수','우연 확률','한 건 지울 때 탈락','지금'],rows));
+ H('ro6',t===0?'<b>지금</b>: 아무 거래도 지우지 않았습니다. 거래 번호를 골라 보세요.':'<b>지금</b>: 거래 <b>'+t+'번</b>('+TXN[t-1].join(', ')+')을 지우면 거래가 19건이 되고, 지지도 하한 0.15 는 19 × 0.15 = 2.85건이라 <b>3건 이상</b>이 필요합니다. 처음 기준의 규칙 '+OK3.length+'개 가운데 <b>'+nk+'개</b>가 기준을 넘지 못합니다(이 거래를 지울 때의 값이며 아래 막대의 '+t+'번 막대와 같습니다).'+(NEWR[t-1].length?' 처음 규칙 밖에서 <b>'+NEWR[t-1].length+'개</b>('+NEWR[t-1].map(function(r){return ruleTxt(r.a,r.b);}).join(', ')+')가 새로 기준을 넘어 표 아래쪽 「새로」 줄에 나옵니다.':' 처음 규칙 밖에서 새로 기준을 넘는 규칙은 없습니다.'));
+ draw6();}
+function draw6(){
+ var cv=$('cv6'),W0=cv.clientWidth;if(W0<10)return;
+ var sz=setup(cv,200),ctx=sz.x,k=C(),L=30,R=sz.w-8,Tp=34,B=sz.h-30,mx=Math.max.apply(null,KILL.concat([1])),pitch=(R-L)/NT,bw=Math.min(18,pitch*0.7),t;
+ var Y=function(v){return B-v/mx*(B-Tp);};
+ ctx.clearRect(0,0,sz.w,sz.h);
+ txt(ctx,'거래 한 건을 지우면 기준에서 떨어지는 규칙 수 (12개 중)',L-18,14,k.ink,'left','12px sans-serif');
+ for(t=0;t<=mx;t++){line(ctx,L,Y(t),R,Y(t),k.rule,1);txt(ctx,String(t),L-4,Y(t)+4,k.soft,'right','11px sans-serif');}
+ line(ctx,L,B,R,B,k.soft,1.2);
+ for(t=0;t<NT;t++){var x=L+pitch*t+pitch/2,sel=S6.t===t+1;ctx.fillStyle=alpha(sel?k.warn:k.acc2,sel?0.95:0.8);ctx.fillRect(x-bw/2,Y(KILL[t]),bw,B-Y(KILL[t]));
+  txt(ctx,String(KILL[t]),x,Y(KILL[t])-3,k.ink,'center','11px sans-serif');
+  txt(ctx,String(t+1),x,B+14,sel?k.warn:k.soft,'center',(sel?'bold ':'')+'11px sans-serif');}
+ txt(ctx,'거래 번호',R,B+27,k.soft,'right','11px sans-serif');}
+
+/* ═══ 본문 글 (계산 결과를 받아 씀) ═══ */
+function R1(a,b){var A=[ix(a)],B=[ix(b)],c=cntS(TM0,A.concat(B)),na=cntS(TM0,A),nb=cntS(TM0,B);return {A:A,B:B,c:c,na:na,nb:nb,conf:c/na,lift:liftOf(TM0,A,B),sb:nb/NT,ch:chanceOf(TM0,A,B),sup:c/NT};}
+function initData(){
+ var nTrue=0,i,bu=ix('버터'),bb=ix('빵'),mk=ix('우유'),bd=[bu,bb],cBB=cntS(TM0,bd),
+  rBU=R1('빵','버터'),rUB=R1('버터','빵'),rDB=R1('기저귀','맥주'),rSM=R1('설탕','우유'),rBM=R1('빵','우유'),rFM=R1('과일','우유'),
+  top=ITEMS.map(function(n,j){return j;}).sort(function(x,y){return cntS(TM0,[y])-cntS(TM0,[x])||(ITEMS[x]<ITEMS[y]?-1:1);}),
+  tri=[ix('계란'),bu,bb],rCB=R1('커피','버터'),rEBB=R1('계란','우유');
+ TM0.forEach(function(m){nTrue+=popc(m);});
+ T('pyEnv',PY_ENV);T('pyCode',PY_CODE);T('pyOut',PY_OUT);T('pyMlx',MLX_CODE);
+ H('tbMap',tbl(['mlxtend 에서 보이는 이름','이 편의 낱말','위 직접 구현 코드'],[
+  {c:['<code>onehot</code> (TransactionEncoder 로 만든 표)','참/거짓 표','<code>df</code>']},
+  {c:['<code>apriori(…, min_support=0.15)</code>','최소 지지도 0.15 (건수 '+Math.ceil(0.15*NT-1e-9)+'건 이상)','<code>apriori(df, 3)</code> — 코드는 비율이 아니라 건수를 받음']},
+  {c:['<code>freq["support"]</code>','항목집합의 지지도','<code>support(s)</code>']},
+  {c:['<code>freq["itemsets"]</code>','빈발 항목집합','<code>freq</code> 목록의 튜플']},
+  {c:['<code>antecedents</code> · <code>consequents</code>','조건부 A · 결과부 B','<code>a</code> · <code>b</code>']},
+  {c:['<code>antecedent support</code> · <code>consequent support</code>','A 의 지지도 · B 의 지지도','<code>support(a)</code> · <code>support(b)</code>']},
+  {c:['<code>support</code> (rules 표)','규칙의 지지도 = A·B 를 합친 항목집합의 지지도','<code>support(a + b)</code>']},
+  {c:['<code>confidence</code> · <code>metric="confidence"</code>, <code>min_threshold</code>','신뢰도 · 최소 신뢰도','<code>conf(a, b)</code> · <code>table_of</code> 의 <code>min_conf</code>']},
+  {c:['<code>lift</code> (최소 향상도 인자는 없음 — <code>rules["lift"] &gt;= 1.30</code> 으로 거름)','향상도 · 최소 향상도','<code>lift(a, b)</code> · <code>table_of</code> 의 <code>min_lift</code>']},
+  {c:['(없음 — 건수는 <code>support × 전체 거래 수</code>)','건수','<code>count(a + b)</code>']},
+  {c:['(없음 — scipy 의 <code>hypergeom</code>)','우연 확률','<code>chance(a, b)</code>']}]));
+ H('p7b','시험 환경에서 mlxtend 를 쓸 수 있으면 표 변환 → <code>apriori</code> → <code>association_rules</code> 세 줄이 답안의 뼈대이고, 쓸 수 없으면 위 직접 구현 코드가 답안입니다. 두 코드의 지표 정의가 같으므로 같은 기준(최소 지지도 0.15·최소 신뢰도 0.50·최소 향상도 1.30)을 넣으면 §5 의 표와 견줄 수 있습니다. 아래 코드는 시험 환경에서 쓰는 코드이고 위 출력 블록에는 들어 있지 않습니다. 알아 둘 점은 셋입니다. 1) mlxtend 는 최소 지지도를 건수가 아니라 비율(0.15)로 받습니다. 2) 최소 향상도를 넣는 인자가 없어 규칙 표를 직접 거릅니다. 3) 같은 향상도·신뢰도인 규칙끼리의 순서는 이 문서처럼 가나다 순으로 정해지지 않을 수 있습니다. 라이브러리 버전에 따라 <code>association_rules</code> 에 필요한 인자나 출력 열이 다를 수 있으니 시험 안내문의 예를 따릅니다.');
+ H('dtA',tbl(['번호','산 품목'],TXN.map(function(t,j){return {c:[String(j+1),esc(t.join(', '))],cc:[null,'l2']};})));
+ /* §1 */
+ H('p1a','처음 물음은 이것입니다. <b>거래 '+NT+'건에서 「버터와 빵이 같이 팔린다」를 숫자로 어떻게 말할까요?</b> 먼저 자료의 모양을 정합니다. 가게는 손님이 한 번 계산한 장바구니를 한 건씩 적어 두고, 이 한 건을 <b>거래</b>(transaction)라 합니다. 거래 안에는 산 <b>품목</b>(item, 상품 종류)이 순서 없이 들어 있고, 품목 몇 개를 묶은 것을 <b>항목집합</b>(itemset)이라 합니다. {버터, 빵} 처럼 중괄호로 쓰고, 품목 하나뿐인 것도 항목집합입니다. 항목집합에 든 품목 수를 그 집합의 <b>크기</b>라 부릅니다. 이 장의 자료는 거래 '+NT+'건, 품목 '+NI+'종입니다.');
+ H('p1b','분석하기 쉽도록 거래 목록을 <b>참/거짓 표</b>로 바꿉니다. 거래마다 한 줄, 품목마다 한 열을 두고, 그 거래에 그 품목이 있으면 참(그림의 ●), 없으면 거짓(빈칸)으로 적습니다. 이 표를 <b>원-핫 표</b>(one-hot table)라고도 부릅니다. 아래 그림의 왼쪽이 이 표이고, 줄 '+NT+'개 × 열 '+NI+'개에 참인 칸이 '+nTrue+'개입니다. 코드에서는 이 표가 pandas 의 표 한 장(DataFrame)이 됩니다.');
+ H('p1c','이제 「버터와 빵이 같이 팔린다」를 세어 봅시다. 두 품목이 모두 든 줄을 세면 '+cBB+'건입니다. 여기서 막힙니다. 건수만으로는 말이 되지 않습니다. 같은 '+cBB+'건이라도 거래가 '+NT+'건인 가게에서는 거래의 '+pf(cBB/NT*100,0)+'% 이고, 거래가 2,000건인 가게에서는 '+pf(cBB/2000*100,1)+'% 로 드문 일입니다. 거래 수가 다른 가게나 기간을 견주려면 건수를 거래 수로 나눈 <b>비율</b>이 필요합니다. 이 비율의 이름이 <b>지지도</b>(support)입니다. 항목집합이 모두 든 거래 수(<b>건수</b>)를 전체 거래 수 N 으로 나눈 값이며 0 에서 1 사이이고, 클수록 자주 같이 팔렸다는 뜻입니다.');
+ H('eq1n','예: {버터, 빵} 은 '+NT+'건 중 '+cBB+'건이므로 '+cBB+' ÷ '+NT+' = '+pf(cBB/NT,3)+' 입니다. 이 편은 지지도를 소수 셋째 자리까지 씁니다.');
+ T('hint1','(예: 지지도가 가장 큰 품목은 '+ITEMS[top[0]]+', '+cntS(TM0,[top[0]])+'건·'+pf(sup(TM0,[top[0]]),3)+')');
+ H('cn1','<b>이렇게 정리합니다.</b> 거래 목록을 '+NT+'줄 × '+NI+'열의 참/거짓 표로 바꾸면 항목집합의 건수를 줄 단위로 셀 수 있고, 건수를 거래 수로 나눈 지지도로 말하면 거래 수가 다른 자료끼리 견줄 수 있습니다. 지지도가 가장 큰 품목은 '+ITEMS[top[0]]+'('+pf(sup(TM0,[top[0]]),3)+')이고 그다음은 '+ITEMS[top[1]]+'('+pf(sup(TM0,[top[1]]),3)+')입니다. {버터, 빵} 의 지지도 '+pf(cBB/NT,3)+' 은 버터('+pf(sup(TM0,[bu]),3)+')나 빵('+pf(sup(TM0,[bb]),3)+')의 지지도보다 크지 않고, 세 품목 {계란, 버터, 빵}('+pf(sup(TM0,tri),3)+')도 {버터, 빵} 보다 크지 않습니다. 품목을 더하면 그 품목까지 모두 든 거래만 남으므로 지지도는 늘 수 없고 같거나 줄기만 합니다. §4 에서 이 성질로 후보를 덜 셉니다.');
+ H('qa1a','거래 목록 그대로도 셀 수 있습니다. 항목집합 s 가 든 거래를 세려면 거래마다 「s 의 품목이 모두 이 거래 안에 있는가」를 확인하면 됩니다. 참/거짓 표로 바꾸는 까닭은 이 확인을 표 하나로 한 번에 하려는 것입니다. 열을 고르고 줄마다 모두 참인지 가리면 됩니다. 이 편은 품목이 '+NI+'종뿐이라 표가 작지만, 품목이 수천 종이면 대부분의 칸이 거짓인 큰 표가 되어 참인 칸만 저장하는 형식을 쓰는 일이 많습니다. 이 편은 그 형식을 다루지 않습니다.');
+ H('ret1','<b>§1 의 매듭.</b> 처음 물음 — 「버터와 빵이 같이 팔린다」를 숫자로 어떻게 말하나 — 에 이렇게 답합니다. 거래 목록을 참/거짓 표로 바꾸고, 둘이 모두 든 거래 수를 거래 수로 나눈 지지도 '+pf(cBB/NT,3)+' 으로 말합니다. 그런데 지지도는 두 품목을 가리지 않습니다. 「빵을 산 손님에게 버터를 권하면 맞나」와 「버터를 산 손님에게 빵을 권하면 맞나」는 다른 질문인데 지지도는 둘 다 '+pf(cBB/NT,3)+' 입니다. 다음 절은 방향이 있는 말을 묻습니다.');
+ /* §2 */
+ H('p2a','{버터, 빵} 의 지지도 '+pf(cBB/NT,3)+' 은 두 품목이 같이 든 거래의 몫이라 버터에 대해서도 빵에 대해서도 같은 값을 줍니다. 그런데 가게 주인은 방향이 있는 질문을 합니다. <b>「빵을 산 손님에게 버터를 권하면 맞을까?」</b>와 <b>「버터를 산 손님에게 빵을 권하면 맞을까?」</b>는 다른 질문입니다. 빵을 산 거래는 '+rBU.na+'건, 버터를 산 거래는 '+rUB.na+'건으로 크기가 다르기 때문입니다.');
+ H('p2b','방향이 있는 말에는 <b>규칙</b>(rule)을 씁니다. 「A 를 산 거래에는 B 도 있다」를 A → B 로 쓰고, 화살표 앞의 A 를 <b>조건부</b>(antecedent), 뒤의 B 를 <b>결과부</b>(consequent)라 부릅니다. 둘 다 항목집합이고 서로 겹치지 않습니다. 이 규칙이 맞는지는 A 가 든 거래만 모아 놓고 그 가운데 B 도 든 거래가 몇 %인지로 봅니다. 이 비율이 <b>신뢰도</b>(confidence)입니다.');
+ T('hint2','(예: 기저귀 → 맥주와 맥주 → 기저귀)');
+ H('cn2','<b>이렇게 정리합니다.</b> 빵 → 버터는 빵이 든 '+rBU.na+'건 중 '+rBU.c+'건에 버터가 있어 신뢰도 '+pf(rBU.conf,3)+' 이고, 버터 → 빵은 버터가 든 '+rUB.na+'건 중 '+rUB.c+'건에 빵이 있어 신뢰도 '+pf(rUB.conf,3)+' 입니다. 함께 든 건수('+rBU.c+')와 지지도('+pf(rBU.sup,3)+')는 같고 분모(조건부가 든 거래 수)만 다릅니다. 읽는 법은 이렇습니다. 버터를 산 손님은 모두 빵도 샀습니다. 빵을 산 손님은 '+rBU.na+'명 가운데 '+rBU.c+'명만 버터를 샀습니다. 신뢰도는 방향을 바꾸면 값이 달라지고(비대칭), 지지도는 달라지지 않습니다.');
+ H('qa2a','아직 아닙니다. 신뢰도는 A 가 든 거래 안에서 B 의 몫을 잴 뿐 B 가 원래 얼마나 흔한 품목인지를 보지 않습니다. 우유처럼 거래의 절반 넘게 들어 있는 품목은 무엇을 산 손님이든 우유를 함께 샀을 가능성이 높아서 신뢰도가 저절로 높아집니다. 다음 절에서 이 경우를 만져 봅니다.');
+ H('ret2','<b>§2 의 매듭.</b> 처음 물음 — 지지도는 방향이 없어서 「빵을 산 손님에게 버터를 권하면 맞나」에 답하지 못한다 — 에 이렇게 답합니다. 방향이 있는 말은 규칙 A → B 로 쓰고, A 가 든 거래 안에서 B 도 든 몫인 신뢰도(빵 → 버터 '+pf(rBU.conf,3)+')로 답합니다. 그런데 신뢰도가 높으면 그 규칙을 믿어도 될까요? 다음 절은 B 가 원래 흔한 경우를 묻습니다.');
+ /* §3 */
+ H('p3a','다음 두 규칙은 신뢰도가 둘 다 '+pf(rBU.conf,3)+' 입니다. <b>빵 → 버터</b>와 <b>설탕 → 우유</b>입니다. 같은 점수이니 같은 정도로 믿을 규칙일까요? 여기서 막힙니다. 우유는 전체 거래 '+NT+'건 중 '+rSM.nb+'건('+pf(rSM.sb,3)+')에 들어 있는 흔한 품목입니다. 설탕을 산 거래를 가리지 않고 아무 거래나 하나 골라도 '+pf(rSM.sb*100,0)+'% 에 우유가 있습니다. 그러니 설탕을 산 거래에서 우유가 '+pf(rSM.conf*100,1)+'% 라는 말은 평소('+pf(rSM.sb*100,1)+'%)보다 조금 높을 뿐입니다. 반면 버터가 든 거래는 '+rBU.nb+'건('+pf(rBU.sb,3)+')뿐이라, 빵을 산 거래에서 버터가 '+pf(rBU.conf*100,1)+'% 라는 말은 평소('+pf(rBU.sb*100,1)+'%)의 두 배가 넘습니다. 신뢰도에는 「B 가 원래 얼마나 흔한가」가 빠져 있습니다.');
+ H('p3b','그래서 신뢰도를 B 의 평소 몫으로 나눕니다. 이 값이 <b>향상도</b>(lift)입니다. A 를 알았을 때 B 가 나올 몫이 B 의 평소 몫의 몇 배인지를 말합니다. 1 이면 A 를 알아도 B 가 나올 몫이 평소와 같고, 이 상태를 <b>독립</b>(independence)이라 합니다. 1 보다 크면 A 가 든 거래에서 B 가 평소보다 잘 나오는 <b>양의 연관</b>, 1 보다 작으면 평소보다 덜 나오는 <b>음의 연관</b>입니다.');
+ H('p3c','향상도의 식을 풀어 쓰면 「A 와 B 가 함께 든 몫 ÷ (A 의 몫 × B 의 몫)」 이라 A 와 B 의 자리를 바꿔도 같습니다. 그래서 신뢰도는 방향에 따라 달라도 향상도는 방향과 상관없이 같습니다(기저귀 → 맥주와 맥주 → 기저귀 모두 '+pf(rDB.lift,3)+').');
+ var ssm=[],xx,pp=0,loS=rSM.c;for(xx=rSM.c;xx<=Math.min(rSM.na,rSM.nb);xx++){ssm.push(comb(rSM.nb,xx)*comb(NT-rSM.nb,rSM.na-xx));}
+ ssm.forEach(function(v){pp+=v;});
+ H('p3d','한 가지가 더 남았습니다. '+NT+'건짜리 표에서 향상도 '+pf(rSM.lift,3)+' 가 진짜 연관인지 우연히 나오는 정도인지 어떻게 알까요? 거래가 적으면 아무 연관이 없는 두 품목도 우연히 겹쳐 향상도가 1 에서 벗어납니다. 그러니 「둘 사이에 아무 연관이 없다고 하고, 지금만큼 겹칠 확률」을 계산해 견주어야 합니다. 이 확률을 이 편은 <b>우연 확률</b>이라 부릅니다. 시험에서 쓰는 이름이 아니라 이 편이 붙인 이름입니다. 뜻은 이렇습니다. A 가 든 거래 수와 B 가 든 거래 수는 그대로 두고, A 가 든 거래를 전체 '+NT+'건 가운데 무작위로 고르면, 그 안에 B 가 든 거래가 몇 건 들어갈까요? 이렇게 「전체 N 건 가운데 B 가 든 거래가 nb 건 있을 때 거래를 na 건 뽑으면, 뽑힌 거래 가운데 B 가 든 것의 수」가 따르는 분포를 <b>초기하분포</b>(hypergeometric distribution)라 부릅니다. 식에서 na 는 A 가 든 거래 수, nb 는 B 가 든 거래 수, x 는 B 가 든 것의 수를 센 변수입니다. C(n, r) 은 n 개에서 r 개를 고르는 방법의 수이고(코드의 <code>math.comb</code>), 분모는 na 건을 뽑는 모든 방법, 분자는 그 가운데 B 거래가 정확히 x 건 들어가는 방법입니다. 우연 확률은 실제 겹침 이상인 x 의 확률을 모두 더한 것입니다(향상도가 1 보다 작으면 실제 겹침 이하의 확률을 더하는 반대쪽 꼬리입니다).');
+ H('eq3n','예: 설탕 → 우유는 N = '+NT+', na = '+rSM.na+'(설탕), nb = '+rSM.nb+'(우유), 실제 겹침 '+rSM.c+'건이라 x = '+rSM.c+'부터 '+Math.min(rSM.na,rSM.nb)+'까지 '+ssm.map(function(v){return bigFmt(v);}).join(' + ')+' = '+bigFmt(pp)+' 이고, 분모는 C('+NT+', '+rSM.na+') = '+bigFmt(comb(NT,rSM.na))+' 이므로 '+bigFmt(pp)+' ÷ '+bigFmt(comb(NT,rSM.na))+' = '+pf(pp/comb(NT,rSM.na),4)+' 입니다. 향상도가 1 보다 작을 때는 합의 범위가 max(0, na + nb − N) 부터 실제 겹침까지로 바뀝니다.');
+ H('p3e','이 값은 두 품목이 든 거래를 2 × 2 표로 만들어 한쪽 방향으로 센 <b>피셔 정확 검정</b>(Fisher exact test)의 p값과 같은 숫자입니다. 다만 이 편은 가설검정을 하지 않고, 규칙을 고르는 기준으로도 쓰지 않습니다. 건수가 적은 규칙을 읽을 때 우연히 나올 수 있는 값인지 보는 참고로만 씁니다. 시험 답안에 쓸 때는 이름보다 뜻을 적습니다. 「A 와 B 가 독립이라고 할 때 겹침이 이만큼 이상 나올 확률(초기하분포의 한쪽 꼬리 확률)」처럼 쓰고, 값은 scipy 의 <code>hypergeom.sf</code>·<code>hypergeom.cdf</code> 또는 <code>fisher_exact</code> 의 <code>alternative</code> 옵션으로 구합니다(§7).');
+ H('p3f','이제 향상도를 어떻게 읽을지 정합니다. 표준은 1 보다 크면 양의 연관, 1 이면 독립, 1 보다 작으면 음의 연관입니다. 그런데 거래가 적으면 1 에 가까운 값은 우연과 구별되지 않고, 「1 에서 얼마나 떨어져야 방향을 말하나」에는 정해진 수치가 없습니다. 그래서 이 편은 향상도와 우연 확률을 함께 읽습니다. 우연 확률이 0.05 미만이면 향상도의 방향대로 양의 연관·음의 연관이라 적고, 0.05 이상이면 「1 초과(또는 1 미만) — 우연과 구별 안 됨」이라 적어 방향을 말하지 않습니다. 0.05 는 이 편의 읽기 약속이며 아래 표의 우연 확률 색(미만 초록, 이상 빨강)도 같은 선입니다. 시험 답안에는 향상도 값, 건수, 우연 확률을 함께 씁니다.');
+ H('tb3t','지금 거래표에서 신뢰도 0.50 이상인 규칙(품목 하나 → 품목 하나, 함께 든 거래가 있는 것) — <b>최소 지지도는 적용하지 않은 표</b>라서 처음 표에서도 건수가 '+rCB.c+'건뿐인 커피 → 버터(신뢰도 '+pf(rCB.conf,3)+', 향상도 '+pf(rCB.lift,3)+')가 올라옵니다. §5 는 최소 지지도를 넘은 항목집합에서만 규칙을 만들므로 이런 규칙이 나오지 않습니다. 읽기 칸은 향상도의 방향에 우연 확률 0.05 기준을 더한 것이고, 우연 확률은 0.05 미만이면 초록, 이상이면 빨강입니다(이 편의 읽기 약속).');
+ T('hint3','(예: 과일 → 우유는 신뢰도 '+pf(rFM.conf,3)+' 이지만 향상도 '+pf(rFM.lift,3)+')');
+ H('cn3','<b>이렇게 정리합니다.</b> 신뢰도가 같은 '+pf(rBU.conf,3)+' 인 두 규칙의 향상도가 다릅니다. 빵 → 버터는 버터의 평소 몫 '+pf(rBU.sb,3)+' 의 '+pf(rBU.lift,3)+'배(우연 확률 '+pf(rBU.ch,4)+')이고, 설탕 → 우유는 우유의 평소 몫 '+pf(rSM.sb,3)+' 의 '+pf(rSM.lift,3)+'배(우연 확률 '+pf(rSM.ch,4)+')입니다. 기저귀 → 맥주는 '+pf(rDB.lift,3)+'배, 우연 확률 '+pf(rDB.ch,4)+' 입니다. 신뢰도 0.50 이상인데 향상도가 1 근처이거나 1 보다 작은 규칙도 있습니다. 빵 → 우유는 신뢰도 '+pf(rBM.conf,3)+' 인데 향상도가 '+pf(rBM.lift,3)+' 이라 1 에 매우 가깝고 우연 확률이 '+pf(rBM.ch,4)+' 라 우연과 구별되지 않으며(표의 읽기 칸도 방향을 말하지 않고 「1 초과 — 우연과 구별 안 됨」), 과일 → 우유는 신뢰도 '+pf(rFM.conf,3)+' 인데 향상도 '+pf(rFM.lift,3)+' 라 1 보다 작은 음의 연관이지만 우연 확률이 '+pf(rFM.ch,4)+' 라 이 '+NT+'건으로는 평소와 구별되지 않습니다. 극단 설정으로 우유를 모든 거래에 넣으면 우유로 가는 모든 규칙의 신뢰도가 1.000 이 되고 향상도는 1.000 입니다. 신뢰도가 가장 높은 값인데도 연관은 없습니다. 이 편은 쓸 만한 연관의 기준으로 향상도 1.30 이상을 정했습니다(§5 에서 그 근거를 밝힙니다. 설명을 위한 약속이며 문제가 값을 주면 따릅니다).');
+ H('qa3a','숫자는 같고 쓰임이 다릅니다. 우연 확률은 두 항목 사이에 영향이 없다고 둘 때 이만큼 이상(또는 이하) 겹칠 확률로, 한쪽 방향으로 센 피셔 정확 검정의 p값과 같은 식입니다. 검정이라면 기준(보통 0.05)을 정해 「연관이 있다 · 없다」를 판정하겠지만, 이 편은 판정하지 않습니다. 건수가 적은 규칙이 우연일 수 있는지 읽는 참고로만 씁니다. 규칙을 여러 개 한꺼번에 보면 우연히 작은 값이 몇 개는 나오므로 이 값이 작다고 곧바로 진짜 연관이라고 단정하지도 않습니다.');
+ H('qa3b','정해진 값이 없습니다. 1 보다 크면 양의 연관이라고 읽는 것이 표준이지만, 거래가 적으면 우연으로도 1 을 넘습니다. 위의 설탕 → 우유('+pf(rSM.lift,3)+')는 1 을 넘지만 우연 확률이 '+pf(rSM.ch,4)+' 입니다. 그래서 향상도 값과 우연 확률(또는 건수)을 함께 쓰는 것이 안전합니다. 시험에서 기준이 문제에 주어지면 그대로 쓰고, 주어지지 않으면 기준값과 그 근거(거래 수·우연 확률·검토할 규칙 수)를 함께 씁니다. 답안 문장 본보기: 「빵 → 우유는 향상도가 '+pf(rBM.lift,3)+' 이라 1 에 가깝고 우연 확률이 '+pf(rBM.ch,4)+' 라서 연관이 있다고 말하지 않았습니다. 기저귀 → 맥주는 향상도 '+pf(rDB.lift,3)+', 건수 '+rDB.c+'건, 우연 확률 '+pf(rDB.ch,4)+' 라 양의 연관이라고 썼습니다.」');
+ H('ret3','<b>§3 의 매듭.</b> 처음 물음 — 신뢰도가 같아도 같은 규칙이 아니다 — 에 이렇게 답합니다. 신뢰도를 B 의 평소 몫으로 나눈 향상도로 가르고(설탕 → 우유 '+pf(rSM.lift,3)+' 대 빵 → 버터 '+pf(rBU.lift,3)+'), 건수가 적을 때는 우연 확률을 곁들입니다. 이제 세 지표(지지도·신뢰도·향상도)가 모두 있습니다. 다음 절은 이 지표를 모든 규칙에 재려 할 때의 계산량을 묻습니다.');
+ /* §4 */
+ var n9=totalRules(NI),n10=totalRules(NI+1),l2=apriori(TM0,2),l3=apriori(TM0,3),l4=apriori(TM0,4),l5=apriori(TM0,5),
+  c2=sumLv(l2,function(l){return l.counted;}),f2=sumLv(l2,function(l){return l.freq.length;}),c4=sumLv(l4,function(l){return l.counted;}),c5=sumLv(l5,function(l){return l.counted;}),
+  k3=l2[2];
+ H('p4a','세 지표가 있으니 모든 규칙에 재 보면 될 것 같습니다. 그런데 규칙이 몇 개인지 먼저 셉니다. 품목 '+NI+'종 각각이 조건부에 들어갈지, 결과부에 들어갈지, 아예 빠질지 세 가지 가운데 하나이므로 3<sup>'+NI+'</sup> = '+bigFmt(Math.pow(3,NI))+' 가지입니다. 여기서 조건부가 빈 경우(2<sup>'+NI+'</sup> = '+Math.pow(2,NI)+'가지)와 결과부가 빈 경우('+Math.pow(2,NI)+'가지)를 빼면, 둘 다 빈 경우(1가지)를 두 번 뺀 셈이라 한 번 더해야 합니다. 그래서 3<sup>'+NI+'</sup> − 2 × 2<sup>'+NI+'</sup> + 1 = <b>'+bigFmt(n9)+'</b> 가지입니다. 품목이 하나 늘 때마다 약 3배('+(NI+1)+'종이면 '+bigFmt(n10)+'가지)가 됩니다. 실제 가게의 품목은 수천 종입니다.');
+ H('p4b','다행히 대부분은 볼 필요가 없습니다. 규칙 A → B 의 지지도는 A 와 B 를 합친 항목집합이 든 거래의 몫이고, §1 에서 보았듯 항목집합에 품목을 더하면 지지도는 늘지 않습니다. 그래서 지지도에 하한을 두고 그 하한에 못 미치는 항목집합은 버립니다. 이 하한이 <b>최소 지지도</b>(minimum support)이고, 하한 이상인 항목집합이 <b>빈발 항목집합</b>(frequent itemset)입니다. 한 걸음 더 나아갈 수 있습니다. 항목집합이 빈발이 아니면 그것을 포함하는 더 큰 항목집합도 반드시 빈발이 아닙니다. 큰 항목집합이 든 거래는 모두 그 부분집합도 든 거래이기 때문입니다. 이 성질을 <b>하향 폐쇄 성질</b>(downward closure)이라 합니다.');
+ var f2j=apriori(TM0,2)[1].freq,joinEx='',ji,jj;
+ for(ji=0;ji<f2j.length&&!joinEx;ji++)for(jj=ji+1;jj<f2j.length&&!joinEx;jj++){if(f2j[ji][0]===f2j[jj][0]){joinEx='예: 최소 지지도 0.10 에서 '+setTxt(f2j[ji])+' 와 '+setTxt(f2j[jj])+' 두 집합은 앞 품목이 같은 '+ITEMS[f2j[ji][0]]+' 이고 마지막 품목은 각각 '+ITEMS[f2j[ji][1]]+', '+ITEMS[f2j[jj][1]]+' 입니다. 마지막 품목이 가나다 순서로 앞선 쪽('+ITEMS[f2j[ji][1]]+')에 뒤쪽의 마지막 품목('+ITEMS[f2j[jj][1]]+')을 붙이므로, 만들어지는 후보는 '+setTxt(f2j[ji].concat([f2j[jj][1]]))+' 하나뿐입니다.';}}
+ H('p4c','이 성질로 후보를 줄이는 방법이 <b>Apriori</b> 알고리즘입니다. 「후보」는 아직 거래표에서 세어 보지 않은 항목집합입니다. 크기 1 부터 한 칸씩 키우며 되풀이합니다. 1) 크기 k 의 후보를 만듭니다. 항목집합은 품목 이름을 가나다 순서(코드에서는 사전순)로 줄 세워 적고, 그 순서의 맨 끝 품목을 <b>마지막 품목</b>이라 부릅니다. 크기 k−1 의 빈발 항목집합 두 개가 마지막 품목만 다르고 앞의 k−2 개 품목이 같으면 하나로 합칩니다. 이것이 <b>조인</b>(join)입니다. 이때 마지막 품목이 가나다 순서로 앞선 쪽에 뒤쪽의 마지막 품목을 붙입니다. 순서를 정해 두지 않으면 같은 후보가 앞뒤를 바꿔 두 번 만들어지고, 같은 품목을 다른 순서로 적은 것을 서로 다른 후보로 착각하게 됩니다. '+joinEx+' 크기 2 후보는 빈발한 품목끼리 모든 짝입니다(합칠 앞 품목이 없습니다). 2) 후보의 크기 k−1 부분집합 가운데 하나라도 빈발이 아니면 그 후보를 거래표에서 세어 보지도 않고 버립니다. 이것이 <b>가지치기</b>(pruning)입니다. 3) 남은 후보만 거래표에서 세어 최소 지지도 이상인 것을 빈발 항목집합으로 남깁니다. 더 키울 후보가 없으면 멈춥니다. 아래 표의 「모두 세면」은 크기 k 인 항목집합을 후보를 가리지 않고 전부 센다고 할 때의 개수 '+NI+'개 중 k 개를 고르는 방법의 수입니다.');
+ T('hint4','(예: 최소 지지도 0.20 에서 0.25 로 올리면 직접 센 항목집합이 '+c4+'개에서 '+c5+'개로 줄어듭니다)');
+ H('cn4','<b>이렇게 정리합니다.</b> 최소 지지도 0.10(2건)에서 Apriori 는 모두 세면 '+(Math.pow(2,NI)-1)+'개인 항목집합 가운데 <b>'+c2+'개</b>만 직접 세어 빈발 항목집합 '+f2+'개를 찾았습니다. 크기 3 에서는 모두 세면 '+k3.all+'개인데 조인으로 '+k3.joined+'개를 만들고 가지치기로 '+(k3.joined-k3.counted)+'개를 버려 '+k3.counted+'개만 세고 그중 '+k3.freq.length+'개가 빈발이었습니다. 최소 지지도를 0.20 에서 0.25 로 올리면 직접 센 수가 '+c4+'개에서 '+c5+'개로 크게 줄어드는데, 빈발 품목이 '+l4[0].freq.length+'개에서 '+l5[0].freq.length+'개로 줄어 크기 2 후보가 '+l4[1].counted+'개에서 '+l5[1].counted+'개가 되기 때문입니다. 이 자료는 품목이 '+NI+'종뿐이라 모두 세어도 '+(Math.pow(2,NI)-1)+'개라 부담이 없습니다. 품목이 많아질수록 모두 세는 수는 2의 거듭제곱으로 늘고 Apriori 가 세는 수는 빈발 항목집합 둘레로 한정되므로 이득이 커집니다.');
+ H('qa4a','놓치지 않습니다. 가지친 후보는 부분집합 가운데 하나가 빈발이 아닌 항목집합인데, 하향 폐쇄 성질에 따라 그런 후보는 빈발일 수 없기 때문입니다. 실제로 위 실험에서 최소 지지도마다 Apriori 로 찾은 빈발 항목집합 수와 항목집합 '+(Math.pow(2,NI)-1)+'개를 모두 세어 찾은 수가 같고, §7 코드 출력에도 같은 줄이 있습니다.');
+ H('ret4','<b>§4 의 매듭.</b> 처음 물음 — 가능한 규칙이 만 팔천 개가 넘는다 — 에 이렇게 답합니다. 규칙을 모두 재지 않고 항목집합 단계에서 최소 지지도로 가지를 쳐 빈발 항목집합만 찾습니다(0.10 에서 '+c2+'개만 세어 '+f2+'개를 찾음). 다음 절은 이 빈발 항목집합에서 규칙을 만들고 거르는 일을 묻습니다.');
+ /* §5 */
+ var rs3=allRules(TM0,3),sp3=split5(rs3,0.5,1.3),nf3=0,rs2=allRules(TM0,2),sp2=split5(rs2,0.5,1.3),sp7=split5(rs3,0.7,2.0),co3=sp3.co.map(function(r){return ruleTxt(r.a,r.b)+'(신뢰도 '+pf(r.conf,3)+'·향상도 '+pf(r.lift,3)+')';});
+ l3.forEach(function(l){if(l.k>=2)nf3+=l.freq.length;});
+ var n2=0,n3=0;l3.forEach(function(l){if(l.k===2)n2=l.freq.length;if(l.k===3)n3=l.freq.length;});
+ H('p5a','빈발 항목집합이 나왔다고 끝이 아닙니다. 최소 지지도 0.15 에서 크기 2 이상인 빈발 항목집합은 '+nf3+'개이고, 항목집합 하나에서도 규칙이 여럿 나옵니다. {계란, 버터, 빵} 하나에서만 {계란} → {버터, 빵}, {버터} → {계란, 빵}, {계란, 버터} → {빵} 처럼 조건부를 어떻게 나누느냐에 따라 '+(Math.pow(2,3)-2)+'개가 나옵니다(크기 s 인 항목집합에서는 2<sup>s</sup> − 2 개). '+nf3+'개 항목집합에서 나온 <b>후보 규칙</b>은 '+rs3.length+'개입니다(크기 2 가 '+n2+'개 × 2 = '+(n2*2)+'개, 크기 3 이 '+n3+'개 × 6 = '+(n3*6)+'개). 이 후보 규칙은 모두 최소 지지도를 넘은 빈발 항목집합에서만 나옵니다. §3 의 표는 최소 지지도를 적용하지 않은 표여서 그 표의 커피 → 버터('+rCB.c+'건, 향상도 '+pf(rCB.lift,3)+')는 건수가 '+Math.ceil(0.15*NT-1e-9)+'건 미만이라 여기 후보에 없습니다. 이 '+rs3.length+'개를 모두 보고서에 쓸 수는 없으니 기준이 필요합니다.');
+ H('p5b','두 기준을 함께 겁니다. <b>최소 신뢰도</b>는 신뢰도가 이 값 이상인 규칙만 남깁니다(A 를 산 거래에서 B 가 나오는 비율이 낮은 규칙을 버립니다). <b>최소 향상도</b>는 향상도가 이 값 이상인 규칙만 남깁니다(B 가 흔해서 신뢰도가 높아 보이는 규칙을 버립니다, §3). 두 기준을 모두 넘은 규칙만 남습니다. 이 편의 처음 기준은 최소 지지도 0.15·최소 신뢰도 0.50·최소 향상도 1.30 입니다. 이 값들은 이 편이 설명을 위해 정한 약속이며, 시험에서 기준이 주어지면 그대로 따르고 없으면 값과 근거를 함께 씁니다.');
+ var rBEB=(function(){var A=[ix('빵')],B=[ix('계란'),ix('버터')],Rv=[ix('계란'),ix('버터')],c=cntS(TM0,A.concat(B));return {A:A,B:B,c:c,na:cntS(TM0,A),conf:confOf(TM0,A,B),lift:liftOf(TM0,A,B),sb:sup(TM0,B),rev:confOf(TM0,Rv,A)};})();
+ H('p5c','세 지표의 역할을 한 줄씩 정리합니다. 지지도는 얼마나 자주 함께 팔렸는지, 신뢰도는 A 를 산 손님에게 B 를 권했을 때 맞는 몫, 향상도는 그 몫이 B 의 평소 몫의 몇 배인지입니다. 향상도가 있는데 신뢰도 기준을 또 거는 까닭은, 향상도는 B 가 드물수록 쉽게 커지기 때문입니다. 예를 들어 빵 → 계란+버터는 빵을 산 '+rBEB.na+'건 가운데 '+rBEB.c+'건에만 계란과 버터가 함께 있어 신뢰도가 '+pf(rBEB.conf,3)+' 이지만, 계란+버터의 평소 몫이 '+pf(rBEB.sb,3)+' 에 그쳐 향상도는 '+pf(rBEB.lift,3)+' 입니다. 연관의 세기로는 평소의 '+pf(rBEB.lift,1)+'배이지만, 빵을 산 손님에게 계란과 버터를 권하면 세 번에 한 번꼴로만 맞습니다. 같은 항목집합의 반대 방향 계란+버터 → 빵은 신뢰도가 '+pf(rBEB.rev,3)+' 이라 통과합니다. 어느 지표가 더 중요한지는 목적이 정합니다. 손님에게 권하는 일이면 신뢰도, 두 품목이 얼마나 강하게 묶이는지 보는 일이면 향상도이고, 이 편은 둘 다 넘은 규칙만 보고서에 올립니다.');
+ var cOK=function(ml){return split5(rs3,0.5,ml).ok.length;},coMax=0,coMin=1e9,coCh=1;
+ sp3.co.forEach(function(r){if(r.lift>coMax)coMax=r.lift;if(r.lift<coMin)coMin=r.lift;var q=chanceOf(TM0,r.a,r.b);if(q<coCh)coCh=q;});
+ var okMin=sp3.ok[sp3.ok.length-1].lift;
+ H('p5d','<b>최소 향상도 1.30 의 근거.</b> 이 값은 정답이 아니라 이 편의 연습 값이고, 이 자료의 모양을 보고 정했습니다. 신뢰도 0.50 을 넘은 '+(sp3.ok.length+sp3.co.length)+'개 규칙의 향상도는 '+pf(coMax,3)+' 와 '+pf(okMin,3)+' 사이가 비어 있어서, 기준을 이 사이 어디에 두어도 남는 규칙은 같은 '+cOK(1.3)+'개입니다. 그 아래에는 우유로 가는 규칙 '+sp3.co.length+'개(향상도 '+pf(coMin,3)+'~'+pf(coMax,3)+', 우연 확률 '+pf(coCh,4)+' 이상)가 모여 있습니다. 기준을 1.20 으로 낮추면 '+cOK(1.2)+'개(우유 규칙이 들어옴), 1.50 으로 올리면 '+cOK(1.5)+'개(향상도 '+pf(okMin,3)+' 인 규칙이 빠짐)가 남습니다. 다른 자료에는 이 값을 그대로 쓰지 않습니다. 근거 문장 본보기: 「최소 향상도를 1.30 으로 정했습니다. 신뢰도 0.50 을 넘은 '+(sp3.ok.length+sp3.co.length)+'개 가운데 향상도 '+pf(coMin,3)+'~'+pf(coMax,3)+' 인 '+sp3.co.length+'개는 모두 흔한 품목(우유)으로 가는 규칙이고 우연 확률이 '+pf(coCh,4)+' 이상이라 연관이 있다고 말할 수 없기 때문입니다.」');
+ T('hint5','(예: 최소 지지도 0.10 에서는 과일 → 우유가 후보에 들어옵니다)');
+ H('cn5','<b>이렇게 정리합니다.</b> 처음 기준에서 후보 '+rs3.length+'개 가운데 신뢰도만 통과한 것이 '+(sp3.ok.length+sp3.co.length)+'개, 향상도만 통과한 것이 '+(sp3.ok.length+sp3.lo.length)+'개, 둘 다 통과한 것이 <b>'+sp3.ok.length+'개</b>입니다. 신뢰도만 걸면 '+sp3.co.length+'개가 더 남는데 '+co3.join(', ')+' 로, 모두 우유로 가는 규칙입니다. 우유가 흔해서 신뢰도가 높아 보인 경우입니다. 1위는 '+ruleTxt(sp3.ok[0].a,sp3.ok[0].b)+'(향상도 '+pf(sp3.ok[0].lift,3)+'), 2위는 '+ruleTxt(sp3.ok[1].a,sp3.ok[1].b)+' 로 같은 두 품목의 반대 방향이라 향상도가 같습니다. 기준을 낮추면(최소 지지도 0.10) 후보가 '+rs2.length+'개로 늘고 우연한 규칙이 섞이며, 높이면(신뢰도 0.70·향상도 2.00) '+sp7.ok.length+'개만 남습니다. 정해진 정답이 있는 값이 아니라, 남는 규칙 수와 근거를 보고 사람이 정합니다.');
+ H('qa5a','정답이 있는 값이 아닙니다. 기준을 높이면 놓치는 규칙이 늘고, 낮추면 우연한 규칙이 섞이고 검토할 규칙이 많아집니다. 문제가 값을 주면 그대로 쓰고, 주어지지 않으면 값을 정한 근거(거래 수, 검토할 수 있는 규칙 수, §3 의 우연 확률)를 함께 씁니다. 최소 지지도는 거래 수와 함께 생각합니다. 거래가 '+NT+'건이면 0.10 은 2건이고, 2건만으로 규칙을 말하기는 얇아서 §6 에서 건수를 따로 보고합니다.');
+ H('ret5','<b>§5 의 매듭.</b> 처음 물음 — 빈발 항목집합 하나에서 규칙이 여럿 나오는데 어느 것을 보고서에 쓰나 — 에 이렇게 답합니다. 항목집합을 조건부와 결과부로 쪼개 후보 규칙을 모두 만들고, 최소 신뢰도와 최소 향상도를 모두 넘은 규칙만 남깁니다(처음 기준에서 '+sp3.ok.length+'개). 그런데 기준을 통과한 규칙을 그대로 믿어도 될까요? 다음 절은 규칙이 몇 건에 기댔는지를 묻습니다.');
+ /* §6 */
+ var NEWTXT=(function(){var f={},keys=[];NEWR.forEach(function(arr,t){arr.forEach(function(r){var k=ruleTxt(r.a,r.b);if(!f[k]){f[k]=[];keys.push(k);}f[k].push(t+1);});});return keys.map(function(k){return k+': 거래 '+f[k].join('·')+'번을 지울 때';}).join('; ');})();
+ var firstKill=0;KILL.forEach(function(v,j){if(v>KILL[firstKill])firstKill=j;});
+ T('hint6b',BASIS.map(function(tx){return tx.join('·')+'번';}).join(' / '));
+ T('hint6','(예: '+(firstKill+1)+'번 거래를 지우면 '+KILL[firstKill]+'개)');
+ H('p6a','기준을 통과한 규칙 '+OK3.length+'개가 나왔다고 곧바로 「이 규칙대로 매대를 바꾸자」가 될까요? 규칙의 숫자는 이 '+NT+'건에서 센 값이라 몇 건에 기댄 규칙은 한두 건에 흔들립니다. 두 가지를 봅니다. 하나는 규칙이 나온 건수와 §3 의 우연 확률입니다. 다른 하나는 <b>한 건에 흔들림</b>입니다. 거래를 한 건씩 지워 가며('+NT+'번) 같은 기준으로 다시 판정해, 규칙이 기준을 못 넘기게 되는 횟수를 셉니다.');
+ H('p6b','한 건을 지우면 거래가 '+(NT-1)+'건이므로 최소 지지도 0.15 는 '+(NT-1)+' × 0.15 = '+pf((NT-1)*0.15,2)+'건이고 소수 건수는 올려 3건 이상이 필요합니다. 3건에 기댄 규칙은 그 3건 가운데 어느 한 건만 지워도 건수가 2건이 되어 탈락합니다. 아래 막대는 거래마다 그 거래를 지우면 '+OK3.length+'개 규칙 가운데 몇 개가 떨어지는지 보여 줍니다.');
+ var thin=OK3.filter(function(r){return r.c<=3;}),thinI=[],solid=[],mid=[];
+ OK3.forEach(function(r,j){if(r.c<=3)thinI.push(j);else if(FR[j]===0&&chanceOf(TM0,r.a,r.b)<0.01)solid.push(j);else mid.push(j);});
+ var chs=function(js){return js.map(function(j){return chanceOf(TM0,OK3[j].a,OK3[j].b);});};
+ var tc=chs(thinI),minT=Math.min.apply(null,tc),maxT=Math.max.apply(null,tc),fr3=thinI.map(function(j){return FR[j];});
+ H('cn6','<b>이렇게 정리합니다.</b> '+OK3.length+'개 규칙은 세 갈래로 읽습니다. 첫째, '+solid.map(function(j){return ruleTxt(OK3[j].a,OK3[j].b);}).join('·')+'('+solid.map(function(j){return OK3[j].c+'건';}).join('·')+')은 우연 확률이 '+pf(Math.max.apply(null,chs(solid)),4)+' 이하이고 어느 거래 한 건을 지워도 기준을 넘습니다(0/'+NT+'). 둘째, '+mid.map(function(j){return ruleTxt(OK3[j].a,OK3[j].b);}).join('·')+'('+mid.map(function(j){return OK3[j].c+'건';}).join('·')+')은 한 건을 지워도 남지만 우연 확률이 '+pf(Math.max.apply(null,chs(mid)),4)+' 이라 평소와 구별되지 않습니다. 셋째, 나머지 '+thinI.length+'개는 건수가 '+thinI.map(function(j){return OK3[j].c;}).filter(function(v,x,a){return a.indexOf(v)===x;}).join('·')+'건이고 우연 확률이 '+pf(minT,4)+'~'+pf(maxT,4)+' 이며, 그 건수에 든 거래 중 한 건만 지워도 사라집니다(거래 '+NT+'건을 한 건씩 지운 '+NT+'번 가운데 '+fr3[0]+'번). 이 '+thinI.length+'개는 서로 다른 '+thinI.length+'번의 증거가 아닙니다. 모두 같은 거래 '+BASIS[0].length+'건('+BASIS[0].join('·')+'번)에서 나온 항목집합 '+THIN.length+'개('+THIN.map(function(s){return '{'+s.replace(/\+/g,', ')+'}';}).join(', ')+')의 규칙입니다. 그래서 흔들림은 규칙 수가 아니라 근거 거래 수로 세어 「거래 '+BASIS[0].length+'건에 기댄 항목집합 '+THIN.length+'개」라고 씁니다. 반대 방향도 있습니다. 한 건을 지우면 처음 규칙 밖의 규칙이 새로 기준을 넘기도 합니다('+NEWTXT+'). 경계에 걸친 규칙은 한 건에 따라 들어오기도 나가기도 합니다. 보고서에는 규칙마다 건수와 우연 확률을 함께 적고 건수가 3건인 규칙은 「얇은 근거」로 표시합니다. 이 '+OK3.length+'개는 '+NT+'건에서 센 값이므로 더 큰 자료에서 다시 확인해야 합니다. 연관 분석은 「함께 샀다」만 세므로 한쪽이 다른 쪽의 원인이라거나 어느 쪽을 먼저 샀는지는 말하지 않습니다.');
+ H('qa6a','그렇게 결론 내릴 수 없습니다. 연관 규칙은 함께 나타나는 패턴을 보여 줄 뿐, 한쪽을 바꿨을 때 다른 쪽이 어떻게 반응하는지는 말하지 않습니다(둘 사이에 한쪽이 다른 쪽의 원인인 관계, 곧 <b>인과 관계</b>를 말하지 않습니다). 기저귀와 맥주가 함께 팔린 까닭이 두 상품의 관계가 아니라 「어린 자녀가 있는 가정의 장보기」 같은 공통 배경일 수 있습니다. 그 경우 기저귀 값을 올리면 그 가정이 다른 가게로 옮겨 맥주도 함께 줄 수 있습니다. 가격 같은 개입의 효과를 알려면 실험(A/B 테스트)이나 인과 추론 방법이 필요합니다.');
+ H('qa6b','이 편의 규칙은 한 거래 안에 같이 든 것만 봅니다. 먼저 샀는지 나중에 샀는지는 보지 않습니다. 같은 손님의 여러 번 방문이 시간 순서로 기록되어 있으면, 「A 를 산 다음 방문에 B 를 산다」 같은 순서 있는 규칙을 찾는 방법을 쓸 수 있습니다. 이것을 <b>순차 패턴</b>(sequential pattern) 찾기라 합니다. 이 편은 다루지 않습니다.');
+ H('ret6','<b>§6 의 매듭.</b> 처음 물음 — 기준을 통과한 규칙을 그대로 매대에 옮겨도 되나 — 에 이렇게 답합니다. 기준을 통과했어도 규칙마다 건수와 우연 확률을 함께 적고, 3건에 기댄 규칙은 얇은 근거로 표시하며, 연관은 인과나 순서를 말하지 않는다는 한계를 붙여 보고합니다. 다음은 이 편 전체를 한 번에 짚는 답안과 요점입니다.');
+ H('p7a','도입의 「직접 돌려 보려면」대로 <code>assoc41.py</code> 를 돌린 코드와 출력입니다. 출력 줄 앞의 번호 1)~6) 이 §1~§6 에 해당하고, 화면 숫자는 기본 상태(슬라이더·단추를 처음 위치에 둔 상태)와 같은 입력에서 이 출력과 같습니다. 출력에는 기본 상태 말고 바꾼 상태(최소 지지도 0.05~0.50 열 가지, 지지도·신뢰도·향상도 기준 네 조합, 우유를 모든 거래에 넣은 표)의 값도 함께 적혀 있으며, 화면에서 같은 슬라이더·단추를 같은 값으로 두면 같은 숫자가 나옵니다.');
+ var top1=sp3.ok[0];
+ H('ans7','<b>[표·지지도]</b> 거래 '+NT+'건을 참/거짓 표('+NT+'줄 × '+NI+'열)로 바꾸고, 항목집합이 모두 든 거래 수를 거래 수로 나누어 지지도를 구했습니다. '+ITEMS[top[0]]+'('+pf(sup(TM0,[top[0]]),3)+')와 '+ITEMS[top[1]]+'('+pf(sup(TM0,[top[1]]),3)+')이 가장 많이 팔렸습니다. <b>[규칙·향상도]</b> 최소 지지도 0.15 의 빈발 항목집합(크기 2 이상 '+nf3+'개)에서 후보 규칙 '+rs3.length+'개를 만들고, 최소 신뢰도 0.50 과 최소 향상도 1.30 을 모두 넘는 '+sp3.ok.length+'개를 남겼습니다. 1위는 '+ruleTxt(top1.a,top1.b)+'(건수 '+top1.c+', 신뢰도 '+pf(top1.conf,3)+', 향상도 '+pf(top1.lift,3)+', 우연 확률 '+pf(chanceOf(TM0,top1.a,top1.b),4)+')로, 기저귀를 산 거래 '+top1.c+'건에 모두 맥주가 있고 맥주의 평소 몫('+pf(sup(TM0,top1.b),3)+')의 '+pf(top1.lift,0)+'배입니다. 설탕 → 우유는 신뢰도 '+pf(rSM.conf,3)+' 이지만 우유가 전체 거래의 '+pf(rSM.sb,3)+' 에 들어 있어 향상도 '+pf(rSM.lift,3)+'(우연 확률 '+pf(rSM.ch,4)+')이므로 규칙으로 삼지 않았습니다. <b>[해석·한계]</b> 설탕 → 우유처럼 향상도가 1 을 넘어도 우연 확률이 '+pf(rSM.ch,4)+' 로 큰 규칙은 연관이 있다고 말하지 않았습니다. '+OK3.length+'개 가운데 '+thinI.length+'개는 같은 거래 '+BASIS[0].length+'건('+BASIS[0].join('·')+'번)에 기댄 항목집합 '+THIN.length+'개의 규칙이라 그 가운데 한 건이 달라지면 기준을 넘지 못하므로 더 큰 자료로 다시 확인해야 합니다. 연관은 함께 샀다는 사실만 말하며 인과나 구매 순서를 말하지 않습니다.');
+}
+
+/* ═══ 연결 ═══ */
+function init(){
+ onBtn('f1i',function(b){toggleIn(S1.sel,+b.getAttribute('data-i'));fill1();});
+ $('rs1').addEventListener('click',function(){S1=clone(DEF1);fill1();});
+ onBtn('f2a',function(b){var i=+b.getAttribute('data-i');toggleIn(S2.a,i);S2.b=S2.b.filter(function(x){return x!==i;});fill2();});
+ onBtn('f2b',function(b){var i=+b.getAttribute('data-i');toggleIn(S2.b,i);S2.a=S2.a.filter(function(x){return x!==i;});fill2();});
+ $('rs2').addEventListener('click',function(){S2=clone(DEF2);fill2();});
+ onBtn('f3a',function(b){var i=+b.getAttribute('data-i');toggleIn(S3.a,i);S3.b=S3.b.filter(function(x){return x!==i;});fill3();});
+ onBtn('f3b',function(b){var i=+b.getAttribute('data-i');toggleIn(S3.b,i);S3.a=S3.a.filter(function(x){return x!==i;});fill3();});
+ $('cv3').addEventListener('pointerdown',function(e){var r=this.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,G=G3,j,i;if(!G)return;
+  j=Math.floor((x-G.lw)/G.cw);i=Math.floor((y-G.hh)/G.rh);if(j<0||j>=NI||i<0||i>=NT)return;TM3[i]^=(1<<j);fill3();});
+ $('milk3').addEventListener('click',function(){TM3=TM3.map(function(m){return m|(1<<MILK);});fill3();});
+ $('rs3').addEventListener('click',function(){S3=clone(DEF3);TM3=TM0.slice();fill3();});
+ $('s4m').addEventListener('input',function(e){S4.m=+e.target.value;fill4();});
+ onBtn('f4k',function(b){S4.k=+b.getAttribute('data-k');fill4();});
+ $('rs4').addEventListener('click',function(){S4=clone(DEF4);fill4();});
+ $('s5s').addEventListener('input',function(e){S5.s=+e.target.value;fill5();});
+ $('s5c').addEventListener('input',function(e){S5.c=+e.target.value;fill5();});
+ $('s5l').addEventListener('input',function(e){S5.l=+e.target.value;fill5();});
+ $('rs5').addEventListener('click',function(){S5=clone(DEF5);fill5();});
+ $('s6t').addEventListener('input',function(e){S6.t=+e.target.value;fill6();});
+ $('rs6').addEventListener('click',function(){S6=clone(DEF6);fill6();});
+ $('togD').addEventListener('click',function(){var b=$('dtabAll'),on=b.style.display==='none';b.style.display=on?'':'none';$('togD').textContent='거래 20건 한 번에 보기 ('+(on?'접기':'펼치기')+')';});
+ fillAll();}
+function fillAll(){fill1();fill2();fill3();fill4();fill5();fill6();}
+window.addEventListener('resize',fillAll);
+try{initData();init();}catch(e){var m=document.createElement('pre');m.textContent='오류: '+e.message+'\n'+e.stack;document.body.insertBefore(m,document.body.firstChild);throw e;}
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

@@ -1,0 +1,933 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 3장 · 점수표를 한 줄로 계산하면 (속도·모양·조건·원본·재사용)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../adp/apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body><div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 기초 · 파이썬다운 데이터 프로그래밍</span></nav>
+
+<p class="eyebrow">빅데이터 분석 3장 · 문서형 실험실</p>
+<h1>점수표를 한 줄로 계산하면 — 속도·모양·조건·원본·재사용<small>2장의 점수표를 이어 씁니다. 2장에서 본 <code>arr + bonus</code> 같은 한 줄 계산을 실제 일에서 쓸 때 만나는 다섯 지점을 따라갑니다. 칸이 많아져도 빠른가 → 모양이 다른 배열끼리도 되는가 → 조건에 맞는 칸만 다루려면 → 한 줄이 원본을 몰래 고치지는 않는가 → 같은 계산을 여러 번 쓰려면, 그리고 처음 물음으로 돌아옵니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 속도 재기(반복문 대 배열 한 줄)·모양 맞추기(브로드캐스팅)·조건 마스크·원본 지키기(뷰와 복사)·함수와 모듈, 다섯 물음의 코드와 보고할 숫자입니다.">
+  <b>[문제]</b> 2장에서 이어 씁니다. 학년 전체가 <b>모집단</b>, 뽑은 <span class="qv-n"></span>명이 <b>표본</b>이라는 점은 1·2장과 같고, 표는 이름·나이·점수·도시·등급 다섯 열입니다(2장에서 받은 <code>scores.csv</code> 와 같은 파일). 2장 §1 에서 <code>arr + bonus</code> 한 줄이 모든 점수에 가산점을 한 번에 더했습니다. 이 한 줄은 칸이 수백만 개가 되어도 쓸 만할까요? 가산점이 한 가지가 아니라 여러 가지라면 어떻게 쓸까요? 그리고 한 줄이 원본을 건드리지는 않을까요? 아래 다섯 물음에 답하며 알아봅니다.
+  <ol>
+    <li>점수가 적힌 학생 <span class="qv-nc"></span>명의 점수를 되풀이해 <span class="qv-big"></span>칸으로 늘린 자료에 가산점 5점을 더한 합을, 반복문과 배열 한 줄로 각각 구해 두 합이 같은지 확인하고 걸린 시간을 견주세요.</li>
+    <li>가산점 후보 0·3·5·10 네 가지를 학생마다 한 번에 적용한 표(<span class="qv-nc"></span>행 4열)를 만들고, 열마다 평균을 보고하세요.</li>
+    <li>80점 이상인 학생의 수와 비율, 80점 이상이거나 인천에 사는 학생의 수, 90점을 넘는 점수를 90점으로 누른 평균을 보고하세요.</li>
+    <li>점수 배열의 위치 2~4 세 칸을 0으로 고쳤더니 원본 배열도 바뀌었습니다. 왜 그런지 쓰고, 원본을 지키는 방법과 점수표 <code>df</code> 에서 80점 미만을 0으로 고치는 한 줄을 쓰세요.</li>
+    <li>도시별 평균·표준편차를 구하는 코드를 함수 <code>mean_sd</code> 로 묶고, 받은 배열을 바꾸지 않는 가산점 함수 <code>add_bonus_ok</code> 를 만들어 두 함수를 파일 <code>prep.py</code> 에 두세요. 같은 파일에 표를 받는 함수 넷(빈 점수 줄 지우기·가산점 더하기·상한으로 누르기·요약)도 두고, 표가 이 함수들을 차례로 통과하게 이어 가산점 10점을 더한 뒤 100점으로 누른 점수의 평균과 표준편차를 보고하세요.</li>
+  </ol>
+  <p style="font-size:.92rem">평균·표준편차는 앞 장과 같이 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다. 비율은 <span class="qv-nc"></span>로 나눈 값이라 <code>0.625</code> 처럼 소수 셋째 자리에서 끝나니 그대로 씁니다. 1장과 2장에서 정의한 낱말 — 결측값(NaN)·표준편차(n−1)·DataFrame·dtype·dropna·groupby·목록·참조·배열 (ndarray)·벡터화·Series — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다. 이 편에서 새로 나오는 낱말은 나오는 자리에서 한 줄씩 정의합니다.</p>
+  <div class="fbrow"><button class="fb" id="togTb" type="button">점수표 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (scores.csv)</button></div>
+  <div class="dtab" id="dtabBox" style="display:none"><div class="tbwrap"><table id="dataTb"></table></div></div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>위 <b>내려받기</b> 단추로 <code>scores.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다. 2장에서 받은 것과 같은 다섯 열짜리 파일이라 이미 있으면 그대로 써도 됩니다.</li>
+    <li>코드는 파일 두 개입니다. 함수를 모아 둔 <code>prep.py</code> 와 그것을 불러 쓰는 <code>analysis.py</code> 를 <b>같은 폴더</b>에 두고, 터미널에서 <code>python analysis.py</code> 로 돌립니다(§7). 주피터 노트북이면 <code>prep.py</code> 를 노트북과 같은 폴더에 두고 칸에서 <code>from prep import …</code> 를 실행합니다. <b>메모리 주의</b> — §1 의 800만 칸 실험은 반복문용 목록까지 합쳐 메모리를 약 0.3 GB 쓰니, 메모리가 작은 컴퓨터에서는 <code>8_000_000</code> 을 <code>1_000_000</code> 으로 줄여 돌리세요(비율의 큰 흐름은 같습니다).</li>
+    <li>라이브러리는 1·2장과 같습니다. <code>pip install pandas</code> 면 NumPy 도 함께 설치됩니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4 이고, 시간을 잰 컴퓨터는 macOS 의 Apple 칩(arm64)입니다. <b>시간은 컴퓨터와 버전마다, 같은 컴퓨터에서도 돌릴 때마다 다릅니다</b>(몇 할 차이가 납니다). 직접 돌린 값은 이 문서와 다를 수 있고, 같은 것은 시간의 비율이 큰 흐름입니다.</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>인터프리터 (interpreter)·반복문 한 바퀴 — §1</li>
+    <li>shape·축 (axis)·브로드캐스팅 (broadcasting) — §2</li>
+    <li>불리언 마스크 (boolean mask)·np.where·np.clip — §3</li>
+    <li>슬라이스 (slice)·뷰 (view)·복사 (copy)·연쇄 인덱싱 (chained indexing) — §4</li>
+    <li>함수 (function)·인자 (argument)·기본 인자 (default argument)·모듈 (module)·pipe — §5</li>
+  </ol>
+  <div class="note">이 장의 범위를 넘는 것은 그 자리에서 어느 장에서 다루는지 가리킵니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 각 절이 1장의 네 걸음(<b>수집·정제·분석·전달</b>) 중 어디에 드는지 표시했습니다. 이 편의 절들은 대부분 <b>분석</b>의 계산을 다루지만, 원본을 지키는 일(§4)과 같은 계산을 다시 쓰는 일(§5)은 어느 한 걸음에 가두기 어려워 걸침으로 적었습니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>걸음 (걸침)</th></tr>
+    <tr><td>§1 속도</td><td class="l">칸이 늘어도 같은 계산이 통하는지 재기</td><td><b>분석</b> — 계산의 크기</td></tr>
+    <tr><td>§2 모양</td><td class="l">모양이 다른 배열끼리 한 번에 계산해 표 만들기</td><td><b>분석</b> — 계산의 모양</td></tr>
+    <tr><td>§3 조건</td><td class="l">조건에 맞는 칸만 거르고 세고 바꾸기</td><td><b>정제</b>(거르기) · <b>분석</b>(세기·비율)</td></tr>
+    <tr><td>§4 원본</td><td class="l">한 줄 계산이 원본을 몰래 고치는 경우 가리기</td><td><b>전 걸음</b> — 특히 정제에서 조심</td></tr>
+    <tr><td>§5 재사용</td><td class="l">같은 계산을 함수와 모듈로 묶어 다시 쓰기</td><td><b>전 걸음</b> · 결과를 남에게 건넬 때는 <b>전달</b></td></tr>
+    <tr><td>§6 착지</td><td class="l">처음 물음으로 돌아와 상황마다 도구 고르기</td><td>네 걸음 전부</td></tr>
+    <tr><td>§7 답안</td><td class="l">코드와 출력, 요점</td><td>네 걸음 전부</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 점수표를 이용한 풀이입니다 (§1→§6 = 답안 흐름)</div>
+
+<h2><span class="step">1</span>막힘 — 칸이 800만 개가 되어도 같은 계산이 통할까요</h2>
+<p class="where">걸음 중 <b>분석</b> — 계산의 크기입니다. 읽어 들인 자료가 커질 때(1장의 수집) 생기는 문제를 다룹니다.</p>
+<p style="font-size:.94rem">2장 §1 에서 점수 <span class="qv-nc"></span>개에 가산점을 더할 때 목록은 반복문(<code>for</code>)을, 배열은 <code>arr + bonus</code> 한 줄을 썼습니다. 그때 "속도가 얼마나 빨라지는지는 3장에서 재어 본다"고 미뤄 두었습니다. 칸이 <span class="qv-nc"></span>개일 때는 어느 쪽이든 눈 깜짝할 새입니다. 그런데 실제 자료는 수만에서 수백만 행입니다. 같은 일을 하는 두 방법이 칸이 늘면 얼마나 벌어질까요?</p>
+<p style="font-size:.94rem">반복문의 속사정부터 봅니다. 파이썬 코드를 한 줄씩 읽어 실행하는 프로그램이 <b>인터프리터 (interpreter)</b>입니다. 반복문은 칸마다 한 바퀴씩 도는데, 한 바퀴마다 인터프리터가 해야 하는 일이 있습니다. 목록에서 칸 하나를 꺼내고, <code>v + bonus</code> 를 하기 전에 두 값의 종류(소수끼리인지)를 확인하고, 결과를 담을 새 소수 객체를 만들고, <code>total</code> 에 더합니다. 이 일이 칸 수만큼 되풀이됩니다. 반면 배열 한 줄은 인터프리터에게 "이 배열 전체에 더하라"고 <b>한 번</b> 시킬 뿐이고, 안쪽의 반복은 같은 종류의 값이 나란히 놓인 배열 위를 미리 기계어로 만들어 둔 코드가 돕니다. 2장에서 이름 붙인 <b>벡터화</b>가 바로 이 일입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 칸 수 슬라이더를 끝에서 끝까지 움직여 보세요. 1) 반복문의 시간은 칸 수에 따라 얼마나 늘고, 배열 한 줄의 시간은 어떻게 늘어나는지 2) 칸이 8개일 때는 어느 쪽이 빠른지 3) 2) 단계로 바꾸면 격차가 어디서 생기는지(반복을 파이썬이 도느냐, 값이 나란히 놓였느냐) 보세요. 두 합이 같은지는 1) 단계의 가산점 슬라이더를 움직여 확인합니다. 시간은 한 컴퓨터에서 잰 값입니다.</div>
+<div class="lab">
+  <div class="labtitle">같은 계산을 반복문으로 할 때와 배열로 할 때</div>
+  <div class="cmdrow" id="stepBtns1"></div>
+  <div class="codebox" id="codeBox1"></div>
+  <canvas id="cvT1" height="150"></canvas>
+  <div class="ctrl"><label for="sK1">칸 수 n</label><input id="sK1" type="range" min="0" max="6" step="1" value="6"><output id="oK1"></output></div>
+  <div class="ctrl" id="ctrlB1"><label for="sB1">가산점 bonus</label><input id="sB1" type="range" min="0" max="10" step="1" value="5"><output id="oB1"></output></div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <div class="readout" id="ro1"></div>
+</div>
+<p id="p1a" style="font-size:.94rem"></p>
+<dl class="cr">
+  <dt>big = np.resize(arr, n)</dt><dd><code>arr</code> 의 점수 8개를 되풀이해 <code>n</code> 칸짜리 배열을 만듭니다. <code>big.tolist()</code> 는 같은 값을 파이썬 목록으로 꺼냅니다.</dd>
+  <dt>total += v + bonus</dt><dd>2장에서 본 줄입니다. 목록의 칸 <code>v</code> 에 가산점을 더해 <code>total</code> 에 쌓습니다. 이 줄이 칸 수만큼 도는 것이 <b>반복문 한 바퀴</b>입니다.</dd>
+  <dt>(big + bonus).sum()</dt><dd>배열 전체에 가산점을 더한 배열의 합입니다. 인터프리터는 이 한 줄을 한 번 실행합니다.</dd>
+  <dt>sum(lst)</dt><dd>파이썬의 기본 <code>sum</code> 함수가 목록을 합칩니다. 반복은 기계어 코드가 돌지만, 칸이 흩어진 소수 객체를 가리키는 화살표라서 하나씩 따라가야 합니다.</dd>
+  <dt>arr.sum()</dt><dd>배열의 합입니다. 값이 나란히 놓여 있어 한 줄로 훑습니다.</dd>
+</dl>
+<p style="font-size:.94rem">실험실의 표로 경계를 읽을 수 있습니다. 8칸에서는 배열 쪽이 몇 배 느리고 80칸에서는 반대로 배열이 앞서니, 뒤집히는 자리는 그 사이(대략 수십 칸)입니다. 실무에서는 NumPy 배열 대신 표의 열에 곧바로 <code>df["score"] + 5</code> 를 쓰는 일이 많은데, 열 안쪽도 같은 배열이라 큰 자료에서 같은 이득이 있습니다(표를 감싸는 약간의 추가 비용만 붙습니다). 값이 서로 다른 800만 개로 바꿔도 비율은 거의 같습니다. 이 실험이 점수 8개를 되풀이한 것은 두 합을 정확히 맞춰 보기 쉽게 하려는 장치일 뿐입니다.</p>
+<div class="qna" data-label="칸이 8개일 때는 왜 배열이 더 느린가요?" data-q="칸이 8개일 때는 배열 한 줄이 오히려 더 느린 까닭이 무엇인가요?">
+  <p>배열 한 줄에는 칸 수와 상관없이 드는 고정 비용이 있습니다. 호출을 준비하고 결과 배열을 만드는 일입니다. 칸이 몇 개 안 될 때는 이 고정 비용이 반복문이 도는 시간보다 커서 배열 쪽이 느립니다. 칸이 늘수록 고정 비용은 묻히고 칸마다 드는 비용만 남는데, 이 비용이 반복문은 크고 배열은 아주 작습니다. 그래서 「칸이 많을 때만 배열이 이긴다」가 맞습니다. 점수 8개짜리 표에서는 배열이 몇 배 느려도 둘 다 눈 깜짝할 새라 읽기 쉬운 쪽을 쓰면 됩니다.</p>
+</div>
+<div class="qna" data-label="시간은 직접 어떻게 재나요?" data-q="걸린 시간을 직접 재려면 어떻게 하나요?">
+  <p>파이썬 표준 모듈 <code>timeit</code> 이 있습니다. §7 코드의 <code>timeit.repeat(함수, number=횟수, repeat=반복)</code> 에서 <code>number</code> 는 한 번 재는 동안 함수를 몇 번 돌리느냐이고, <code>repeat</code> 는 그렇게 재는 일을 몇 번 되풀이하느냐입니다. 반복문은 한 번 도는 데 0.1 초가 넘어 1번이면 충분하지만, 배열 한 줄은 몇 ms 라 너무 짧아 10번을 돌린 시간을 10 으로 나눕니다. 되풀이한 값 중 평균이 아니라 가장 빠른 값(<code>min</code>)을 고르는 까닭은, 컴퓨터가 다른 일을 하면 시간이 늘어나기만 하고 줄어들지는 않아서 가장 빠른 값이 방해를 가장 덜 받은 값이기 때문입니다. 한 번만 재면 같은 코드도 값이 꽤 다르게 나옵니다.</p>
+</div>
+<p style="font-size:.94rem">속도는 정했습니다. 그런데 2장의 <code>arr + bonus</code> 에서 <code>bonus</code> 는 숫자 하나였습니다. 가산점을 한 가지가 아니라 여러 후보로 두고 학생마다 한꺼번에 견주려면 어떻게 쓸까요? 다음 절의 물음입니다.</p>
+
+<h2><span class="step">2</span>막힘 — 개수가 다른 두 배열은 더할 수 없을까요</h2>
+<p class="where">걸음 중 <b>분석</b> — 계산의 모양입니다. 점수와 가산점 후보를 한 표로 맞추는 일입니다.</p>
+<p style="font-size:.94rem">가산점 후보 0·3·5·10 네 가지를 학생마다 적용해 보려고 합니다. 후보를 배열 <code>bonuses</code> 에 담고 <code>arr + bonuses</code> 라고 쓰면 어떻게 될까요? 점수는 <span class="qv-nc"></span>개, 후보는 4개입니다. 같은 자리끼리 더하려 해도 짝이 맞지 않습니다. 실제로 돌리면 파이썬이 오류를 냅니다.</p>
+<div class="errbox" id="err2"></div>
+<p style="font-size:.94rem">이 오류에는 배열의 <b>모양 (shape)</b>이 나옵니다. shape 는 배열의 칸이 줄마다 몇 개씩 놓였는지 적은 크기입니다. 먼저 <b>1차원 (8,)</b> 은 칸 8개가 줄 하나로 늘어선 묶음이고, 줄이 하나뿐이라 가로인지 세로인지 구분이 없습니다(쉼표 뒤가 비어 있는 것이 1차원의 표시). 2차원은 (행 수, 열 수) 순서로 적습니다. (8,1)은 8행 1열짜리 세로 줄, (1,4)는 1행 4열짜리 가로 줄입니다. 숫자 하나는 모양이 () 입니다. 점수(8,)와 후보(4,)는 끝 축의 길이가 8 과 4 라서 맞지 않았습니다.</p>
+<p style="font-size:.94rem">그러나 우리가 원한 표는 <code>점수 8개</code> × <code>후보 4개</code> 로 (8,4) 짜리, 곧 점수는 세로로 세우고 후보는 가로로 눕혀 모든 짝을 만드는 일입니다. 이것을 해 주는 규칙이 <b>브로드캐스팅 (broadcasting)</b>입니다. 규칙은 하나입니다. 두 모양을 <b>오른쪽 끝 축부터</b> 맞대어, 각 축에서 길이가 <b>같거나 한쪽이 1</b> 이면 통과하고, 1 인 축은 상대의 길이만큼 복제된 것처럼 계산합니다. 한쪽 모양이 더 짧으면 왼쪽에 1 이 있다고 봅니다(그래서 줄 하나짜리 (8,) 는 맞대는 순간 (1,8) 가로줄로 읽힙니다). 같지도 않고 1 도 아니면 위 오류가 납니다. 숫자 하나(모양 ())가 모든 칸에 더해진 2장의 <code>arr + bonus</code> 도 같은 규칙으로 읽힙니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 점수 쪽(A)과 가산점 쪽(B)의 모양을 단추로 바꿔 보세요. 1) 어느 조합이 통과하고 어느 조합이 거절되는지, 거절은 어느 축에서 나는지 2) 통과할 때 결과의 shape 가 두 모양 중 무엇에서 정해지는지 3) A 를 (8,1)로 세우고 B 를 (1,4)로 눕히면 8행 4열 표가 되는지 4) A 를 (8,) 로 두고 B 를 「점수를 세운 (8,1)」로 고르면 8행 8열 표가 되는지(오류 없이 통과해 모양을 안 찍으면 놓치기 쉬운 경우입니다) 보세요. 맨 아래 표의 숫자는 점수와 가산점을 실제로 더한 값입니다.</div>
+<div class="lab">
+  <div class="labtitle">점수 A 와 가산점 B 를 더하면 — 모양 맞대기</div>
+  <div class="rowlab">A — 점수 8개를 어떤 모양으로 둘까</div>
+  <div class="cmdrow" id="aBtns2"></div>
+  <div class="rowlab">B — 가산점을 어떤 모양으로 둘까</div>
+  <div class="cmdrow" id="bBtns2"></div>
+  <div class="codebox" id="codeBox2"></div>
+  <div class="tbwrap"><table class="gt" id="tb2a"></table></div>
+  <div id="res2"></div>
+  <div class="readout" id="ro2"></div>
+</div>
+<p id="p2a" style="font-size:.94rem"></p>
+<p style="font-size:.94rem">이렇게 만든 표로 한 가지를 더 해 봅니다. 열마다 평균이 서로 다른 표(예를 들어 과목마다 평균이 다른 성적표)는 칸 값만으로는 나란히 견주기 어렵습니다. 각 칸에서 <b>자기 열의 평균을 빼</b> 「자기 열 평균보다 몇 점 높은가」로 바꾸면 열끼리 같은 잣대로 견줄 수 있습니다. 문제 2번이 요구한 열 평균이 그 첫걸음입니다. 다만 이 표의 네 열은 같은 점수에 가산점만 다르게 더한 것이라 평균만 다르고 점수 사이의 차이는 같으니, 평균을 빼면 네 열이 똑같아져야 합니다. 이 표에서는 그것으로 「가산점은 평균만 옮길 뿐 점수 사이의 차이는 바꾸지 않는다」를 확인합니다. 열마다 평균을 구하려면 방향을 정해야 하는데, 그 방향을 <b>축 (axis)</b>이라 합니다. 모양에서 읽으면 쉽습니다. 표의 모양 (8,4)에서 <code>axis=0</code> 은 첫째 자리 8(행)을 한 칸으로 모아 없애 <b>열마다</b> 하나씩 (4,)가 남고, <code>axis=1</code> 은 둘째 자리 4(열)를 모아 없애 <b>행마다</b> 하나씩 (8,)이 남습니다. 열 평균은 (4,)짜리이고, <code>table - 열평균</code> 은 (8,4)와 (4,)의 브로드캐스팅이라 반복문 없이 열마다 평균이 빠집니다. 행 평균은 어떨까요?</p>
+<div class="read"><b>무엇을 볼지</b> — 1) <code>axis=1</code> 로 평균을 내 빼면 왜 거절되는지(모양 (8,)이 맞대는 축은 어느 쪽인지) 2) <code>keepdims</code>(모양 유지)를 켜면 통과하는 까닭 3) 통과했을 때 빼기 결과의 각 열(또는 각 행)의 평균이 0 이 되는지, 그리고 <code>axis=0</code> 에서 네 열의 값이 서로 같은 것이 무엇을 말해 주는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">표에서 평균을 빼기 — axis 와 모양</div>
+  <div class="cmdrow" id="axBtns2b"></div>
+  <div class="cmdrow"><label style="display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.88rem"><input id="cbKeep2b" type="checkbox"> <code>keepdims=True</code> 로 모양을 유지한다</label></div>
+  <div class="codebox" id="codeBox2b"></div>
+  <div class="tbwrap"><table class="gt" id="tb2b"></table></div>
+  <div class="readout" id="ro2b"></div>
+</div>
+<p id="p2c" style="font-size:.94rem"></p>
+<dl class="cr">
+  <dt>bonuses = np.array([0, 3, 5, 10])</dt><dd>가산점 후보 네 개를 배열로 담습니다. 모양은 (4,)입니다.</dd>
+  <dt>arr[:, None]</dt><dd>(8,)짜리 점수를 8행 1열 (8,1)로 세웁니다. <code>None</code> 이 자리에 길이 1 인 축을 끼워 넣습니다. <code>:</code> 는 그 축의 칸을 전부 쓴다는 뜻입니다.</dd>
+  <dt>bonuses[None, :]</dt><dd>(4,)를 1행 4열 (1,4)로 눕힙니다.</dd>
+  <dt>table.mean(axis=0)</dt><dd><code>table</code> 의 열마다 평균을 구해 (4,)짜리를 돌려줍니다. <code>axis=1</code> 이면 행마다 (8,)짜리입니다.</dd>
+  <dt>mean(axis=1, keepdims=True)</dt><dd>평균을 낸 축을 길이 1 로 남겨 (8,1)짜리로 돌려줍니다.</dd>
+  <dt>np.allclose(a, b)</dt><dd>두 배열의 모든 칸이 거의 같은지 묻습니다. 기본 허용은 차이가 상대 10만분의 1(<code>rtol=1e-5</code>) 이내이거나 절대 1억분의 1(<code>atol=1e-8</code>) 이내입니다. 소수 계산 결과끼리 견줄 때는 <code>==</code> 대신 이것을 씁니다.</dd>
+</dl>
+<div class="qna" data-label="(8,) 과 (8,1) 을 더하면 어떻게 되나요?" data-q="점수 (8,) 에 세운 점수 (8,1) 을 더하면 어떻게 되나요?">
+  <p>(8,) 은 (1,8) 로 읽히고 (8,1) 과 맞대면 오른쪽 끝 축은 8 대 1, 왼쪽 축은 1 대 8 이라 둘 다 통과해서 (8,8) 짜리 표가 나옵니다. 위 실험실에서 A 를 「(8,) 그대로」, B 를 「점수를 세운 (8,1)」로 고르면 직접 볼 수 있습니다. 오류가 나지 않으니 "같은 모양끼리 더했겠지" 하고 넘어가기 쉬운데, 결과는 점수끼리의 모든 짝을 더한 표입니다. 모양이 조금이라도 의심스러우면 결과의 <code>.shape</code> 를 먼저 찍어 봅니다. 의도하지 않은 (8,8) 이 나오면 한쪽을 <code>[:, None]</code> 이나 <code>reshape</code> 로 분명히 합니다.</p>
+</div>
+<p style="font-size:.94rem">모양을 맞춰 계산하는 법은 정했습니다. 이제 값이 아니라 <b>조건</b>으로 칸을 고르는 법으로 갑니다. 80점 이상만 세거나 바꾸려면 반복문과 <code>if</code> 를 칸마다 쓰지 않아도 됩니다.</p>
+
+<h2><span class="step">3</span>막힘 — 조건에 맞는 칸만 다루려면 칸마다 if 를 써야 할까요</h2>
+<p class="where">걸음 중 <b>정제</b>(조건에 맞는 칸을 거르기)와 <b>분석</b>(개수·비율 세기)에 걸칩니다.</p>
+<p style="font-size:.94rem">80점 이상인 학생만 세고 싶습니다. 반복문과 <code>if</code> 로 칸마다 물으면 §1 의 속도 문제를 다시 만납니다. 그런데 2장 §3 에서 이미 한 줄로 해 본 일이 있습니다. 등급 열에서 <code>(g >= "B").sum()</code> 으로 B 이상인 학생을 센 줄입니다. 그 줄의 안쪽 <code>g >= "B"</code> 가 칸마다 참·거짓을 한 번에 물은 것이고, 이 편에서 그 이름을 붙입니다.</p>
+<p style="font-size:.94rem">비교식 <code>arr >= 80</code> 은 점수마다 "80 이상인가"를 물어 참(<code>True</code>)과 거짓(<code>False</code>)만 늘어선 배열을 돌려줍니다. 이것이 <b>불리언 마스크 (boolean mask)</b>입니다. 마스크는 쓰임이 넷입니다. <code>arr[mask]</code> 처럼 대괄호에 넣으면 참인 칸의 값만 뽑습니다. <code>mask.sum()</code> 은 참을 1, 거짓을 0 으로 세어 <b>조건을 만족한 개수</b>를, <code>mask.mean()</code> 은 그 개수를 전체 칸 수로 나눈 <b>비율</b>을 줍니다. 조건 둘은 <code>&amp;</code>(그리고), <code>|</code>(또는), <code>~</code>(아님)으로 이어 붙입니다. 단 각 조건을 괄호로 감싸야 합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 합격선 슬라이더와 연산 단추를 움직여 보세요. 1) 합격선을 올릴수록 참인 칸이 줄고 개수·비율·평균이 함께 움직이는지 2) <code>&amp;</code> 와 <code>|</code> 에서 같은 두 마스크의 결과가 어떻게 다른지 3) <code>~</code> 는 마스크의 참거짓을 어떻게 뒤집는지 보세요. 세 번째 단추의 도시는 두 번째 조건에 쓰이고, <code>~</code> 에서는 쓰이지 않습니다.</div>
+<div class="lab">
+  <div class="labtitle">점수 <span class="qv-nc"></span>개에 조건을 걸기</div>
+  <div class="ctrl"><label for="sT3">합격선 t</label><input id="sT3" type="range" min="60" max="100" step="1" value="80"><output id="oT3"></output></div>
+  <div class="rowlab">두 번째 조건에 쓸 도시 — city == 도시</div>
+  <div class="cmdrow" id="cityBtns3"></div>
+  <div class="rowlab">두 마스크를 어떻게 이을까</div>
+  <div class="cmdrow" id="opBtns3"></div>
+  <div class="codebox" id="codeBox3"></div>
+  <div id="chips3"></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="readout" id="ro3"></div>
+</div>
+<p id="p3a" style="font-size:.94rem"></p>
+<p style="font-size:.94rem">마스크는 거르기만이 아니라 <b>고르기</b>와 <b>자르기</b>에도 씁니다. <code>np.where(조건, A, B)</code> 는 칸마다 조건이 참이면 A 를, 거짓이면 B 를 골라 새 배열을 만듭니다. <code>np.clip(arr, 최소, 최대)</code> 는 범위를 벗어난 칸을 경계값으로 눌러 줍니다. 극단적으로 크거나 작은 값 하나가 평균을 끌고 가는 것을 막을 때 씁니다. 여기서 합격선과 자르는 상한은 <b>서로 다른 값</b>입니다. 합격선은 일의 규칙으로 정하고, 상한은 극단값을 어디서 누를지의 기준으로 정합니다. 그래서 슬라이더를 따로 둡니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 합격선 t 를 바꾸면 <code>np.where</code> 의 라벨만 달라지고 점수는 그대로인지 2) 상한 u 를 낮출수록 어느 칸이 눌리고 평균이 얼마나 내려가는지 3) 상한을 최댓값 95 이상으로 올리면 평균이 원래 평균 <span class="qv-m0"></span> 과 같아지는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">np.where 로 라벨을 고르고, np.clip 으로 눌러 보기</div>
+  <div class="ctrl"><label for="sT3b">합격선 t (위 실험실과 같은 값)</label><input id="sT3b" type="range" min="60" max="100" step="1" value="80"><output id="oT3b"></output></div>
+  <div class="ctrl"><label for="sU3">자르는 상한 u</label><input id="sU3" type="range" min="70" max="100" step="1" value="90"><output id="oU3"></output></div>
+  <div class="codebox" id="codeBox3b"></div>
+  <div id="chips3b"></div>
+  <div class="readout" id="ro3b"></div>
+</div>
+<p id="p3c" style="font-size:.94rem"></p>
+<dl class="cr">
+  <dt>mask = arr >= 80</dt><dd>점수가 80 이상인 칸은 <code>True</code>, 아닌 칸은 <code>False</code> 인 배열을 만듭니다. 모양은 <code>arr</code> 와 같습니다.</dd>
+  <dt>arr[mask]</dt><dd>마스크가 참인 칸의 값만 모은 새 배열입니다(이 줄이 새 배열을 만든다는 점은 §4 에서 다시 봅니다).</dd>
+  <dt>(arr >= 80) &amp; (city == "인천")</dt><dd>두 마스크를 칸마다 "그리고"로 잇습니다. <code>city</code> 는 학생마다의 도시 배열입니다. <code>|</code> 는 "또는", <code>~</code> 는 참거짓을 뒤집습니다.</dd>
+  <dt>np.where(mask, "합격", "불합격")</dt><dd>참인 칸은 "합격", 거짓인 칸은 "불합격"을 담은 배열입니다.</dd>
+  <dt>np.clip(arr, 0, 90)</dt><dd>0 보다 작은 값은 0 으로, 90 보다 큰 값은 90 으로 눌러 새 배열을 만듭니다. 쓰임은 둘입니다. 점수 상한이 정해져 있을 때, 그리고 극단적으로 크거나 작은 값 하나가 평균을 끌고 가는 것을 막을 때입니다. 이 문제의 90점 상한은 첫째 쓰임의 연습입니다.</dd>
+</dl>
+<div class="qna" data-label="괄호를 빼면 어떻게 되나요?" data-q="조건을 이을 때 괄호를 빼면 왜 오류가 나나요?">
+  <p><code>&amp;</code> 는 <code>&gt;=</code> 나 <code>==</code> 보다 먼저 계산되는 연산입니다. 그래서 <code>arr &gt;= 80 &amp; city == "인천"</code> 은 의도와 달리 <code>80 &amp; city</code> 부터 계산하려 합니다. 숫자와 글자 배열은 <code>&amp;</code> 로 이을 수 없으니 이 자료에서는 <code>TypeError: unsupported operand type(s) for &amp;: 'int' and 'str'</code> 가 납니다(§7 출력에 있습니다). 같은 실수를 숫자 배열끼리 잇는 식(<code>arr &gt;= 80 &amp; arr &lt; 90</code>)으로 하면 메시지가 자료형에 따라 달라집니다. 점수가 정수형이면 <code>ValueError: The truth value of an array … is ambiguous</code>, 이 자료처럼 소수형이면 <code>TypeError: ufunc 'bitwise_and' not supported …</code> 입니다. 메시지는 달라도 원인은 같고, 조건마다 괄호로 감싸 <code>(arr &gt;= 80) &amp; (city == "인천")</code> 으로 쓰면 해결됩니다.</p>
+</div>
+<div class="qna" data-label="mask.mean() 이 왜 비율인가요?" data-q="mask.mean() 이 왜 곧 비율인가요?">
+  <p>평균은 값을 모두 더해 칸 수로 나눈 것입니다. 마스크는 참을 1, 거짓을 0 으로 세니 더한 값이 참의 개수이고, 이것을 전체 칸 수로 나누면 참인 칸의 비율이 됩니다. 위 실험실에서 개수를 <span class="qv-nc"></span>로 나눈 값이 비율 칸에 그대로 나옵니다. 분모는 마스크의 칸 수, 곧 점수가 적힌 <span class="qv-nc"></span>명입니다. 점수가 빈 두 줄까지 넣은 원본 표(10줄)에서 <code>df["score"] &gt;= 80</code> 의 평균을 내면 빈 칸이 거짓으로 세어져 5/10 = 0.5 로 달라지니, 빈 줄을 먼저 지운(<code>dropna</code>) 뒤의 <span class="qv-nc"></span>명을 분모로 삼습니다.</p>
+</div>
+<p style="font-size:.94rem">값을 읽어 오는 쪽의 <code>arr[mask]</code> 는 원본의 일부로 보이지만 새 배열입니다. 그렇다면 일부분을 뽑아 고치면 원본은 어떻게 될까요? 어떤 뽑기는 원본을 지키고, 어떤 뽑기는 원본을 몰래 바꿉니다. 같은 <code>arr[mask]</code> 라도 대입의 왼쪽에 쓰면(<code>arr[mask] = 0</code>) 원본에 직접 씁니다. 다음 절이 그 가르는 선입니다.</p>
+
+<h2><span class="step">4</span>막힘 — 일부만 고쳤는데 원본이 바뀌었습니다</h2>
+<p class="where">걸음 중 <b>전 걸음</b> — 원본을 지키는 일입니다. 정제에서 값을 고칠 때 가장 자주 만납니다.</p>
+<p style="font-size:.94rem">점수 배열의 가운데 세 칸(위치 2·3·4)만 따로 꺼내 0 으로 고치려고 합니다. <code>v = arr[2:5]</code> 로 그 세 칸을 꺼낸 뒤 <code>v[:] = 0</code> 으로 쓰면, 꺼낸 <code>v</code> 만 0 이 될 것 같습니다. 그런데 원본 <code>arr</code> 의 세 칸도 0 이 되어 있습니다. 데이터가 몰래 바뀌는 사고입니다.</p>
+<p style="font-size:.94rem">먼저 말을 세웁니다. <code>arr[a:b]</code> 처럼 시작과 끝을 콜론으로 적어 일부 구간을 꺼내는 것이 <b>슬라이스 (slice)</b>입니다. 위치는 0 부터 세고, 끝 위치 칸은 <b>포함하지 않습니다</b>(<code>arr[2:5]</code> 는 위치 2·3·4 의 세 칸). NumPy 는 슬라이스를 꺼낼 때 값을 복사하지 않고, 원본이 놓인 같은 메모리를 가리키는 <b>창</b>만 만듭니다. 이 창이 <b>뷰 (view)</b>입니다. 뷰에 값을 쓰면 같은 메모리라서 원본이 바뀝니다. 값을 독립된 새 메모리에 옮겨 담은 것이 <b>복사 (copy)</b>이고, <code>.copy()</code> 로 만듭니다. 복사에 쓰면 원본은 그대로입니다. 2장에서 목록은 값을 가리키는 화살표를 늘어놓은 것이라 했는데, 배열은 값이 그 자리에 있어서 "같은 자리를 가리키는 창"이 가능합니다.</p>
+<p style="font-size:.94rem">이 창은 슬라이스에서만 생기지 않습니다. §7 코드가 맨 처음 만드는 <code>arr = ok["score"].to_numpy()</code> 도 표의 점수 열을 같은 메모리로 가리키는 뷰입니다(<code>np.shares_memory</code> 가 <code>True</code>). 그래서 이 <code>arr</code> 의 칸을 고치면 표 <code>ok</code> 의 점수도 바뀝니다(§7 의 <code>col[0] = 999</code> 가 그것을 보입니다). 이는 이 문서의 환경(pandas 2.2.3, Copy-on-Write 꺼짐)에서의 동작입니다. Copy-on-Write 가 켜지면(더 새 버전의 기본) <code>to_numpy()</code> 배열이 읽기 전용이 되어 <code>col[0] = 999</code> 는 오류로 멈추고, 어느 쪽이든 표를 건드리지 않으려면 <code>.copy()</code> 를 먼저 합니다. 이 편의 실험이 모두 <code>arr.copy()</code> 로 사본을 만든 뒤에 쓰는 까닭입니다. 표에서 꺼낸 배열을 고칠 때는 먼저 <code>.copy()</code> 를 합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 시작과 끝 슬라이더로 구간을 정하고 쓰는 방식 다섯 가지를 눌러 보세요. 1) 뷰에 쓰면 원본의 같은 칸이 바뀌는지(바뀐 칸은 강조됩니다) 2) <code>.copy()</code>·마스크로 뽑은 것·목록 슬라이스에 쓰면 원본이 어떻게 되는지 3) 같은 마스크라도 값을 뽑아 쓰는 것(<code>v = arr[mask]</code>)과 대입의 왼쪽에 곧바로 쓰는 것(<code>arr[mask] = 0</code>)이 갈리는지 4) <code>np.shares_memory</code> 가 알려 주는 "같은 메모리를 보는가"가 방식마다 어떻게 갈리는지 보세요. 마스크를 쓰는 두 방식은 구간이 아니라 80 점 이상인 칸을 쓰므로 구간 슬라이더가 꺼집니다.</div>
+<div class="lab">
+  <div class="labtitle">구간을 꺼내 0 으로 고쳤을 때 원본은</div>
+  <div class="ctrl"><label for="sA4">구간 시작 a</label><input id="sA4" type="range" min="0" max="7" step="1" value="2"><output id="oA4"></output></div>
+  <div class="ctrl"><label for="sB4">구간 끝 b (포함 안 함)</label><input id="sB4" type="range" min="1" max="8" step="1" value="5"><output id="oB4"></output></div>
+  <div class="cmdrow" id="modeBtns4"></div>
+  <div class="codebox" id="codeBox4"></div>
+  <div class="rowlab">고치기 전 arr</div>
+  <div class="chips" id="chips4a"></div>
+  <div class="rowlab">고친 뒤 arr</div>
+  <div class="chips" id="chips4b"></div>
+  <div class="readout" id="ro4"></div>
+</div>
+<p id="p4a" style="font-size:.94rem"></p>
+<p style="font-size:.94rem">같은 함정이 표(DataFrame)에도 있습니다. 점수가 80 미만인 줄의 점수를 0 으로 고치려고 <code>df[df["score"] &lt; 80]["score"] = 0</code> 이라고 쓰면, 대괄호가 두 번 이어지는 <b>연쇄 인덱싱 (chained indexing)</b>이 됩니다. 앞의 대괄호 <code>df[df["score"] &lt; 80]</code> 가 80 미만 줄만 모은 <b>임시 복사본</b>을 만들고, 뒤의 대괄호가 그 복사본의 열에 0 을 씁니다. 복사본은 곧 버려지니 원본은 그대로입니다. 한 번의 지시로 줄 조건과 열 이름을 같이 주는 <code>df.loc[줄 조건, 열 이름] = 0</code> 이 원본을 고칩니다(<code>loc</code> 은 2장에서 본 이름표 찾기입니다). 0 으로 고치는 것은 이 함정을 보이려는 연습입니다. 실제 분석에서 점수를 0 점으로 바꾸면 평균과 표준편차가 달라지고 빈 칸(NaN)과 뜻도 달라지니, 무엇으로 바꿀지부터 정합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 두 방식의 결과에서 0 이 된 줄의 수가 어떻게 다른지 2) 기준 점수를 올리면 <code>loc</code> 쪽의 0 이 몇 줄로 늘어나는지 3) 점수가 처음부터 비어 있던 두 줄은 어느 쪽에서도 0 이 되지 않는 것을 확인하세요. 기준 점수는 슬라이더로 바꿀 수 있고, 문제의 답은 기준이 80 일 때입니다.</div>
+<div class="lab">
+  <div class="labtitle">점수표 df 의 점수 열을 고치기 — 연쇄 인덱싱과 loc</div>
+  <div class="ctrl"><label for="sT4">기준 점수 (미만을 0 으로)</label><input id="sT4" type="range" min="60" max="100" step="1" value="80"><output id="oT4"></output></div>
+  <div class="cmdrow" id="pdBtns4"></div>
+  <div class="codebox" id="codeBox4b"></div>
+  <div class="tbwrap"><table class="gt" id="tb4b"></table></div>
+  <div class="readout" id="ro4b"></div>
+</div>
+<p id="p4c" style="font-size:.94rem"></p>
+<dl class="cr">
+  <dt>v = arr[2:5]</dt><dd>위치 2·3·4 의 세 칸을 뷰로 꺼냅니다. <code>v[0]</code> 은 <code>arr[2]</code> 와 같은 칸입니다.</dd>
+  <dt>v[:] = 0</dt><dd><code>v</code> 의 모든 칸에 0 을 씁니다. <code>:</code> 는 칸 전체입니다.</dd>
+  <dt>arr[2:5].copy()</dt><dd>같은 구간의 독립된 복사본입니다. 복사본에 써도 <code>arr</code> 는 그대로입니다.</dd>
+  <dt>arr[arr &gt;= 80] = 0</dt><dd>대입의 왼쪽에 마스크를 쓰면 "그 칸들에 0 을 쓴다"는 지시라 원본 <code>arr</code> 의 80 이상인 칸이 0 이 됩니다. 값을 읽어 오는 <code>v = arr[arr &gt;= 80]</code> 은 새 배열을 만들어 <code>v</code> 에 붙이니 다릅니다.</dd>
+  <dt>np.shares_memory(arr, v)</dt><dd>두 배열이 같은 메모리를 보는지 <code>True</code>/<code>False</code> 로 알려 줍니다.</dd>
+  <dt>df.loc[df["score"] &lt; 80, "score"] = 0</dt><dd>줄 조건과 열 이름을 한 번에 주어 원본 <code>df</code> 의 칸에 0 을 씁니다.</dd>
+  <dt>warnings.catch_warnings(record=True)</dt><dd>파이썬이 내는 경고를 막지 않고 목록에 모아 둡니다. 경고는 오류와 달리 계산을 멈추지 않는 알림입니다. <code>warnings.simplefilter("always")</code> 는 같은 경고가 여러 번 나도 매번 기록하게 합니다(없으면 같은 자리의 경고가 두 번째부터 기록되지 않을 수 있습니다).</dd>
+</dl>
+<div class="qna" data-label="쓰는 pandas 버전에 따라 달라지나요?" data-q="연쇄 인덱싱의 결과는 pandas 버전에 따라 달라지나요?">
+  <p>원본이 바뀌지 않는다는 결과는 같지만, 알려 주는 방식은 버전마다 다릅니다. 이 문서의 환경(pandas 2.2.3)에서는 <code>SettingWithCopyWarning</code> 경고가 뜹니다. 더 새 버전에서는 복사와 원본을 더 엄격히 가르는 방식(Copy-on-Write)이 기본이 되어, 같은 줄에서 <code>SettingWithCopyWarning</code> 대신 <code>ChainedAssignmentError</code> 경고가 나고 원본이 안 바뀝니다(이 환경에서도 <code>pd.options.mode.copy_on_write = True</code> 로 켜면 그렇게 나옵니다. 같은 설정에서 <code>to_numpy()</code> 로 꺼낸 배열은 읽기 전용이 됩니다). 버전마다 경고가 없거나 문구가 다를 수 있으니, 경고를 읽어 내는 코드는 <b>경고가 하나도 안 났을 때</b>(기록 목록이 빈 경우)도 견디게 씁니다. 어느 버전이든 한 번의 <code>loc</code> 으로 쓰면 의도대로 원본이 고쳐집니다. 쓰는 환경의 버전은 <code>pd.__version__</code> 으로 확인합니다.</p>
+</div>
+<p style="font-size:.94rem">원본을 지키는 법은 둘입니다. 고치기 전에 <code>.copy()</code> 로 독립된 사본을 만들거나, 고칠 칸을 한 번의 <code>loc</code> 로 직접 가리키는 것입니다. 이 구분은 다음 절에서 직접 쓰입니다. 계산을 함수에 담아 다시 쓰려면, 함수가 받은 배열을 고쳐도 되는지부터 정해야 하기 때문입니다.</p>
+
+<h2><span class="step">5</span>막힘 — 같은 세 줄을 네 번 붙여 넣으면 고칠 때 한 곳을 놓칩니다</h2>
+<p class="where">걸음 중 <b>전 걸음</b> — 같은 계산을 다시 쓰는 일입니다. 결과를 남에게 건넬 때(1장의 전달) 특히 중요합니다.</p>
+<p style="font-size:.94rem">1장에서 도시별 평균을 <code>groupby</code> 한 줄로 구했습니다. 이번에는 도시마다 평균과 표준편차를 함께 구하는데, 도시별로 점수를 꺼내 평균과 표준편차를 내는 같은 세 줄을 서울·부산·대구·인천 네 도시에 붙여 넣었다고 해 봅니다. 12줄입니다(도시별 평균·표준편차만이라면 1장의 <code>groupby</code> 한 줄 <code>.agg(["mean", "std"])</code> 로도 됩니다. 여기서는 붙여 넣기가 낳는 위험을 보이려고 풀어 쓴 것이고, 함수가 정말 필요해지는 때는 <code>groupby</code> 한 줄로 안 되는 자기만의 계산이 생겼을 때입니다). 그런데 1장에서 본 대로 표준편차에는 n−1 과 n 두 방식이 있고, 표본이니 n−1 이 맞다고 정했는데 처음에 n 으로 적었다면 네 곳을 모두 고쳐야 합니다. 한 곳이라도 놓치면 도시마다 다른 방식으로 계산된 표를 보고하게 됩니다. 오류도 나지 않으니 아무도 모릅니다.</p>
+<p style="font-size:.94rem">이 막힘을 푸는 도구가 <b>함수 (function)</b>입니다. 이름을 붙여 둔 계산 묶음이고, <code>def 이름(받는 값):</code> 으로 만듭니다. 함수가 받는 값이 <b>인자 (argument)</b>이고, <code>return</code> 이 결과를 돌려줍니다. 같은 세 줄을 함수 하나로 묶으면 고칠 곳이 한 곳이 됩니다. 아래 실험실에서 이 함수의 이름은 <code>mean_sd</code> 입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 방식을 번갈아 눌러 보세요. 1) 복붙 버전에서 한 도시 줄만 n 으로 고치면 표가 어떻게 되는지(나머지는 n−1 인 채) 2) 함수 버전에서 한 번만 고치면 네 도시가 함께 바뀌는지 3) 같은 고침에 고쳐야 할 줄이 몇 곳인지 세어 보세요. 도시마다 학생이 둘뿐이라 두 방식의 차이가 크게 보입니다(학생 둘로 구한 표준편차는 도시끼리 견주기에 믿을 만한 값이 아니니, 이 표는 함수의 효과를 보려는 연습용입니다).</div>
+<div class="lab">
+  <div class="labtitle">도시별 평균·표준편차 — 복붙한 줄과 함수 하나</div>
+  <div class="cmdrow" id="fnBtns5"></div>
+  <div class="cmdrow" id="edBtns5"></div>
+  <div class="codebox" id="codeBox5"></div>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <div class="readout" id="ro5"></div>
+</div>
+<p id="p5a" style="font-size:.94rem"></p>
+<dl class="cr">
+  <dt>def mean_sd(x, ddof=1):</dt><dd><code>mean_sd</code> 라는 함수를 만듭니다. 인자 <code>x</code> 는 점수 배열이고, <code>ddof=1</code> 은 인자를 안 주면 1(n−1)을 쓰라는 기본값입니다.</dd>
+  <dt>return x.mean(), x.std(ddof=ddof)</dt><dd>평균과 표준편차 두 값을 돌려줍니다. <code>ddof=1</code> 은 1장에서 본 인자로, 나누는 수를 n−1 로 만듭니다(<code>ddof=0</code> 이면 n).</dd>
+</dl>
+<p style="font-size:.94rem">함수는 두 가지 함정이 있습니다. 첫째, 함수가 받은 배열을 <b>그 자리에서 고치면</b> 부른 쪽의 원본도 바뀝니다. 함수에 넘긴 배열은 복사가 아니라 같은 배열을 가리키는 이름이 하나 더 붙은 것이기 때문입니다. 이것은 2장에서 목록을 화살표(참조)로 본 것과 같은 종류의 일입니다. §4 의 뷰와는 다릅니다. 뷰 <code>arr[2:5]</code> 는 새 배열 객체이지만 같은 메모리를 보고, 함수 인자는 배열 객체 자체가 같아 이름만 하나 늘어납니다. 어느 쪽이든 쓰면 원본이 바뀝니다. 그래서 좋은 분석 함수는 받은 것을 고치지 않고 <b>새 배열을 만들어 돌려줍니다</b>. 아래에서 고치는 쪽은 <code>add_bonus_bad</code>, 새로 돌려주는 쪽은 <code>add_bonus_ok</code> 라 부릅니다(<code>_bad</code> 는 비교용 나쁜 예라 모듈에 넣지 않고, <code>add_bonus_ok</code> 만 <code>prep.py</code> 에 둡니다).</p>
+<div class="read"><b>무엇을 볼지</b> — 두 가산점 함수를 번갈아 불러 보세요. 1) 받은 배열을 그 자리에서 고치는 함수는 두 번 부르면 부른 쪽의 <code>arr</code> 에 가산점이 두 번 쌓이는지 2) 새 배열을 돌려주는 함수는 몇 번을 불러도 <code>arr</code> 가 그대로인지 3) 돌려준 값은 두 함수가 같은지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">가산점 함수가 받은 배열을 고치는가</div>
+  <div class="cmdrow" id="callBtns5b"></div>
+  <div class="codebox" id="codeBox5b"></div>
+  <div class="rowlab">부른 쪽의 arr (처음 세 칸과 합)</div>
+  <div class="chips" id="chips5b"></div>
+  <div class="rowlab">마지막으로 부른 함수가 돌려준 값 (처음 세 칸)</div>
+  <div class="chips" id="chips5bb"></div>
+  <div class="readout" id="ro5b"></div>
+</div>
+<dl class="cr">
+  <dt>x += bonus</dt><dd>배열 <code>x</code> 의 각 칸에 그 자리에서 <code>bonus</code> 를 더합니다. 부른 쪽의 원본이 바뀝니다.</dd>
+  <dt>return x + bonus</dt><dd>더한 결과를 새 배열로 만들어 돌려줍니다. 받은 <code>x</code> 는 그대로입니다. (<code>x = x + bonus</code> 도 새 배열을 이름 <code>x</code> 에 붙이는 것이라 원본이 안 바뀝니다.)</dd>
+</dl>
+<p style="font-size:.94rem">둘째 함정은 <b>기본 인자 (default argument)</b>입니다. 인자에 <code>seen=[]</code> 처럼 기본값을 적어 두면 인자를 안 줄 때 그 값이 쓰입니다. 그런데 이 빈 목록은 함수를 <b>부를 때마다</b> 새로 만들어지는 것이 아니라, 함수를 <b>정의할 때 딱 한 번</b> 만들어져 함수가 들고 있습니다. 목록은 고칠 수 있는 값이라, 호출들이 같은 목록을 나눠 쓰게 됩니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 도시 단추를 차례로 눌러 함수를 불러 보세요. 1) 기본값이 <code>[]</code> 인 함수에서 두 번째 호출의 결과에 첫 번째 호출의 도시가 남아 있는지 2) 함수가 들고 있는 기본 목록이 호출마다 어떻게 자라는지 3) 기본값을 <code>None</code> 으로 받는 함수는 호출마다 새 목록으로 시작하는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">도시 이름을 모아 돌려주는 함수 — 기본 인자 두 가지</div>
+  <div class="cmdrow" id="cityCall5c"></div>
+  <div class="codebox" id="codeBox5c"></div>
+  <div class="tbwrap"><table class="gt" id="tb5c"></table></div>
+  <div class="readout" id="ro5c"></div>
+</div>
+<dl class="cr">
+  <dt>def seen_bad(name, seen=[]):</dt><dd><code>seen</code> 의 기본값이 빈 목록입니다. 이 빈 목록은 함수를 정의할 때 한 번 만들어집니다. 실제 파이썬에서 이것을 비우려면 함수를 다시 정의(노트북이면 그 칸을 다시 실행)해야 하고, 위 단추는 그 일을 흉내 냅니다.</dd>
+  <dt>seen = [] if seen is None else seen</dt><dd><code>seen</code> 이 <code>None</code> 이면 이번 호출에서 새 빈 목록을 만들고, 아니면 받은 것을 씁니다(<code>None</code> 은 1장에서 본, 값이 없음을 나타내는 값).</dd>
+  <dt>seen.append(name)</dt><dd>목록 맨 끝에 이름을 하나 붙입니다.</dd>
+</dl>
+<p style="font-size:.94rem">함수가 쌓이면 파일 하나에 모아 둡니다. 그 파일이 <b>모듈 (module)</b>이고, 다른 파일에서 <code>from prep import mean_sd, clean</code> 처럼 이름을 불러 쓸 수 있습니다. 지금까지 만든 <code>mean_sd</code>·<code>add_bonus_ok</code> 는 배열을 받는 함수입니다. 여기에 <b>표(DataFrame)를 받아 표를 돌려주는</b> 함수 넷을 더해 <code>prep.py</code> 를 이렇게 꾸립니다. 배열용과 이름이 비슷하지 않게 갈랐습니다.</p>
+<pre id="pyPrep5"></pre>
+<dl class="cr">
+  <dt>clean(df)</dt><dd>점수 열이 빈 줄을 지운 표를 돌려줍니다. <code>dropna</code> 는 1장에서 본 이름이고, <code>subset=["score"]</code> 는 이 열만 보고 빈 줄을 고르라는 뜻입니다. 원본 <code>df</code> 는 그대로입니다.</dd>
+  <dt>out = df.copy()</dt><dd>표의 독립된 복사본을 만듭니다(§4). <code>with_bonus</code> 와 <code>capped</code> 는 받은 <code>df</code> 를 고치지 않고 이 복사본을 고쳐 돌려줍니다.</dd>
+  <dt>with_bonus(df, bonus=0)</dt><dd>복사본의 점수 열에 <code>bonus</code> 를 더해 돌려줍니다. 표를 받는 가산점 함수이고, 배열을 받는 <code>add_bonus_ok</code> 와는 다른 함수입니다.</dd>
+  <dt>.clip(upper=top)</dt><dd>열의 값이 <code>top</code> 보다 크면 <code>top</code> 으로 누릅니다(§3 의 <code>np.clip</code> 과 같은 일이고, 위쪽 경계만 줍니다). 이 일을 <code>capped</code> 가 합니다.</dd>
+  <dt>score_stats(df)</dt><dd>점수 열의 칸 수 <code>len(s)</code>, 평균 <code>s.mean()</code>, 표준편차 <code>s.std()</code>(pandas 의 기본은 n−1)를 세 값으로 돌려줍니다.</dd>
+  <dt>""" … """</dt><dd>함수 바로 아래 큰따옴표 세 개로 묶은 글은 그 함수의 설명문(docstring)입니다. 실행에는 영향이 없습니다.</dd>
+</dl>
+<p style="font-size:.94rem">표를 받아 표를 돌려주는 함수들은 줄줄이 이어 쓰기 좋습니다. pandas 의 <b>pipe</b> 가 그 이음입니다. <code>df.pipe(f).pipe(g, 인자)</code> 는 "표가 함수들을 차례로 통과한다"는 뜻으로, <code>g(f(df), 인자)</code> 와 같습니다. 같은 일을 pipe 없이 쓰면 <code>capped(with_bonus(clean(df), 10), 100)</code> 처럼 안쪽부터 읽어야 하지만, pipe 는 읽는 순서와 일하는 순서가 같아 줄을 끼워 넣거나 빼기 쉽습니다. 이어 쓸 때는 순서도 결과를 정합니다(이것은 pipe 의 성질이 아니라 함수를 잇는 일 자체의 성질이고, pipe 는 그 순서를 눈에 보이게 해 줍니다).</p>
+<div class="read"><b>무엇을 볼지</b> — 가산점과 상한을 움직이고 순서 단추를 눌러 보세요. 1) 가산점을 올리면 어느 점수부터 상한에 걸려 눌리는지 2) <b>상한을 먼저 두면</b> 가산점을 더한 값이 상한을 넘어도 그대로인지 3) 문제의 설정(가산점 10, 상한 100, 가산점을 먼저)에서 평균과 표준편차가 이 문서의 답과 같은지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">prep.py 의 함수를 pipe 로 이어 쓰기</div>
+  <div class="ctrl"><label for="sBo5">가산점 bonus</label><input id="sBo5" type="range" min="0" max="15" step="1" value="10"><output id="oBo5"></output></div>
+  <div class="ctrl"><label for="sTop5">상한 top</label><input id="sTop5" type="range" min="90" max="105" step="1" value="100"><output id="oTop5"></output></div>
+  <div class="cmdrow" id="ordBtns5"></div>
+  <div class="codebox" id="codeBox5d"></div>
+  <div class="rowlab">통과한 점수 (처음 상태 → 결과)</div>
+  <div class="chips" id="chips5d"></div>
+  <div class="readout" id="ro5d"></div>
+</div>
+<dl class="cr">
+  <dt>from prep import clean, with_bonus, capped, score_stats</dt><dd><code>prep.py</code> 파일에서 이 네 이름을 가져와 씁니다. <code>prep.py</code> 는 <code>analysis.py</code> 와 같은 폴더에 둡니다.</dd>
+  <dt>df.pipe(with_bonus, 10)</dt><dd><code>with_bonus(df, 10)</code> 과 같습니다. 표가 첫 인자로 들어가고 뒤의 값은 나머지 인자로 갑니다.</dd>
+  <dt>n, m, sd = score_stats(out)</dt><dd>함수가 돌려준 값 세 개를 한 번에 세 이름에 나눠 담습니다.</dd>
+</dl>
+<div class="qna" data-label="prep.py 를 고쳤는데 노트북에 반영이 안 돼요" data-q="prep.py 를 고쳤는데 주피터 노트북에서는 그대로예요. 왜 그런가요?">
+  <p>노트북은 한 번 불러온 모듈을 기억해 두고 <code>import</code> 를 다시 해도 새로 읽지 않습니다. 파일을 고친 뒤에는 노트북의 커널(코드를 돌리는 쪽)을 다시 시작하거나, <code>import importlib; importlib.reload(prep)</code> 로 다시 읽게 합니다. <code>python analysis.py</code> 로 터미널에서 돌릴 때는 매번 처음부터 읽으니 이런 일이 없습니다.</p>
+</div>
+<div class="qna" data-label="함수 안에서 원본을 일부러 고쳐도 되나요?" data-q="함수가 받은 배열을 일부러 고치는 것은 언제 괜찮은가요?">
+  <p>배열이 아주 커서 복사본을 만들 메모리가 없을 때처럼 이유가 분명하면 괜찮습니다. 그럴 때는 이름이나 설명에 "원본을 고친다"를 적어 부르는 사람이 알게 합니다. 이유가 없다면 기본은 새 값을 돌려주는 쪽입니다. 같은 함수를 두 번 불렀을 때 결과가 달라지는 일을 막기 때문입니다.</p>
+</div>
+<p style="font-size:.94rem">이것으로 다섯 지점을 모두 지났습니다. 처음 물음으로 돌아가 한 줄 계산을 어떤 상황에서 어떤 도구로 쓰는지 정리합니다.</p>
+
+<h2><span class="step">6</span>착지 — 처음 물음으로 돌아와 상황마다 도구를 고릅니다</h2>
+<p class="where">네 걸음 전부를 되짚는 절입니다.</p>
+<p style="font-size:.94rem">처음 물음은 "2장의 <code>arr + bonus</code> 같은 한 줄이 실제 일에서도 통할까"였습니다. 답은 통하지만 다섯 지점을 알아야 합니다. 칸이 늘면 반복문과 배열 한 줄의 시간이 벌어지고(§1), 모양이 다른 배열은 오른쪽 끝 축부터 맞대어 계산하며(§2), 조건은 마스크로 한 번에 걸고(§3), 일부를 꺼내 고칠 때는 뷰인지 복사인지 먼저 알아야 하고(§4), 같은 계산은 받은 것을 고치지 않는 함수로 묶어 모듈에 둡니다(§5). 아래 상황을 하나씩 눌러, 그 상황에서 쓸 도구와 이 점수표에서 나온 값을 확인합니다.</p>
+<div class="lab">
+  <div class="labtitle">상황을 고르면 도구와 값이 나옵니다</div>
+  <div class="cmdrow" id="sitBtns6"></div>
+  <div class="card2" id="card6"></div>
+</div>
+<p style="font-size:.94rem">이것이 처음 물음의 줄입니다. 한 줄 계산은 빠르고 짧지만, 결과의 <code>.shape</code> 와 원본이 그대로인지를 확인하는 습관이 있어야 안전합니다. 그래서 새 계산을 만들면 칸 수가 큰 자료에서 시간을 재어 보고, 결과의 shape 를 찍어 보고, 조건에는 괄호를 감싸고, 고치기 전에 원본을 지킬 방법(<code>copy</code> 나 <code>loc</code>)을 정하고, 두 번 이상 쓰면 함수로 묶습니다. 이 가운데 시험 답안에서 늘 쓰는 것은 shape 확인·괄호·원본 지키기·함수 묶기이고, 칸 수가 큰 자료의 시간 재기(<code>timeit</code>)는 이해와 현장 점검용이라 답안에 꼭 쓸 일은 드뭅니다.</p>
+<div class="concl" id="conclAll"></div>
+
+<h2><span class="step">7</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">위의 점수표를 <code>scores.csv</code> 로 두고(도입의 "직접 돌려 보려면"), 함수 파일 <code>prep.py</code> 와 실행 파일 <code>analysis.py</code> 를 같은 폴더에 두고 돌린 코드와 출력입니다. 시간 줄(출력의 둘째 줄)은 돌릴 때마다 다릅니다. §1 의 값(반복문 <span class="qv-tl"></span>, 배열 한 줄 <span class="qv-tv"></span>)과 이 출력의 값이 다른 것은 두 번을 따로 쟀기 때문이고, 큰 흐름(배열이 수십 배 빠름)은 같습니다. 나머지 줄은 이 문서의 값과 같습니다.</p>
+<div class="labtitle">prep.py</div>
+<pre id="pyPrep"></pre>
+<div class="labtitle">analysis.py</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>np.resize(arr, 8_000_000)</dt><dd>배열을 되풀이해 800만 칸으로 늘립니다. 숫자 사이의 밑줄은 읽기 쉽게 한 자리 구분일 뿐 값은 8000000 입니다.</dd>
+  <dt>timeit.repeat(loop, number=1, repeat=3)</dt><dd><code>loop</code> 함수를 1번 돌리는 일을 3번 되풀이해 걸린 초를 목록으로 줍니다. <code>min</code> 으로 가장 빠른 값을 고릅니다.</dd>
+  <dt>loop() == vec()</dt><dd>두 방법의 합이 같은지 묻습니다. 같으면 <code>True</code> 입니다.</dd>
+  <dt>for name in [...]:</dt><dd>도시 이름을 하나씩 꺼내 아래 들여쓴 줄을 도시 수만큼 되풀이합니다. <code>arr[city == name]</code> 은 §3 의 마스크로 그 도시의 점수만 뽑습니다.</dd>
+  <dt>try: … except TypeError as e:</dt><dd>오류가 날 수 있는 줄을 <code>try</code> 아래에 두고, 그 오류가 나면 멈추는 대신 <code>except</code> 아래를 실행합니다(2장에서 본 모양입니다). 오류 메시지는 <code>e</code> 에 담깁니다.</dd>
+  <dt>col = ok["score"].to_numpy()</dt><dd>표의 점수 열을 배열로 꺼냅니다. 이 환경(Copy-on-Write 꺼짐)에서는 표와 같은 메모리를 보는 뷰라, <code>col[0] = 999</code> 를 쓰면 표의 첫 점수도 999 가 됩니다(출력 <code>True 999.0</code>). Copy-on-Write 가 켜진 환경에서는 읽기 전용이라 이 줄이 오류로 멈춥니다.</dd>
+  <dt>warnings.simplefilter("always")</dt><dd>같은 경고가 여러 번 나도 매번 기록하게 합니다.</dd>
+  <dt>[w.category.__name__ for w in caught]</dt><dd>기록한 경고 각각의 종류 이름을 목록으로 만듭니다. 경고가 없으면 빈 목록이라 오류 없이 지나갑니다. 뒤의 <code>(d["score"] == 0).sum()</code> 은 연쇄 인덱싱 뒤 점수가 0 인 줄의 수이고, 원본이 안 바뀌어 0 입니다.</dd>
+  <dt>n, m, sd = score_stats(…)</dt><dd>함수가 돌려준 값 세 개를 한 번에 세 이름에 나눠 담습니다.</dd>
+</dl>
+<div class="labtitle">실행 출력</div>
+<pre id="pyOut"></pre>
+<div class="tbwrap"><table>
+  <tr><th>지점</th><th>이 자료에서 한 일</th><th>쓴 코드</th></tr>
+  <tr><td><b>속도</b></td><td>800만 칸에서 반복문과 배열 한 줄의 합이 같은지 확인하고 시간을 재었습니다.</td><td><code>np.resize · (big + 5).sum() · timeit</code></td></tr>
+  <tr><td><b>모양</b></td><td>점수를 세우고 가산점 후보를 눕혀 8행 4열 표를 만들고 열 평균을 뺐습니다.</td><td><code>arr[:, None] + bonuses[None, :] · mean(axis=0)</code></td></tr>
+  <tr><td><b>조건</b></td><td>80점 이상의 수·비율, 또는·그리고 조건, 상한으로 누른 평균을 구했습니다.</td><td><code>arr >= 80 · &amp; | · np.clip</code></td></tr>
+  <tr><td><b>원본</b></td><td>뷰에 쓰면 원본이 바뀌고 복사·마스크 추출·목록 조각에 쓰면 안 바뀌는 것을 가렸습니다.</td><td><code>arr[2:5] · .copy() · np.shares_memory · df.loc</code></td></tr>
+  <tr><td><b>재사용</b></td><td>도시별 요약을 함수로 묶고, 가산점·상한 함수를 모듈에 두어 pipe 로 이었습니다.</td><td><code>def · prep.py · df.pipe</code></td></tr>
+</table></div>
+<div class="lesson">
+  <b class="h">암기 요점</b>
+  <ol style="margin:.4rem 0 0;padding-left:1.2rem">
+    <li>반복문은 칸마다 인터프리터가 한 바퀴씩 돌고, 배열 한 줄은 한 번 시켜 안쪽 반복을 기계어 코드에 맡깁니다. 칸이 몇 개 안 되면 배열이 오히려 느릴 수 있고, 칸이 수백만이면 수십 배 차이가 납니다. 시간은 컴퓨터마다 다르니 직접 재어 봅니다.</li>
+    <li>브로드캐스팅은 모양을 오른쪽 끝 축부터 맞대어 같거나 한쪽이 1 이면 통과시킵니다. 점수 (8,1)과 가산점 (1,4)는 (8,4) 표가 됩니다. 평균을 빼려면 <code>axis</code> 와 <code>keepdims</code> 로 모양을 맞춥니다. 결과의 <code>.shape</code> 를 찍어 의도하지 않은 (8,8) 같은 표를 잡습니다.</li>
+    <li>마스크 <code>arr >= 80</code> 은 <code>True/False</code> 배열입니다. <code>arr[mask]</code> 는 뽑기, <code>mask.sum()</code> 은 개수, <code>mask.mean()</code> 은 비율, <code>np.where</code> 는 고르기, <code>np.clip</code> 은 누르기입니다. 조건을 이을 때는 <code>&amp; | ~</code> 와 조건마다 괄호입니다.</li>
+    <li>슬라이스와 표에서 꺼낸 <code>to_numpy()</code> 는 NumPy 에서 뷰(같은 메모리)이고, 목록·마스크로 뽑은 값(<code>v = arr[mask]</code>)·<code>.copy()</code> 는 복사입니다. 뷰에 쓰면 원본이 바뀝니다. 마스크도 대입의 왼쪽에 쓰는 <code>arr[mask] = 0</code> 은 원본을 고칩니다. 표에서는 연쇄 인덱싱 <code>df[조건][열] = 값</code> 이 임시 복사본에 써서 헛수고이니 <code>df.loc[조건, 열] = 값</code> 으로 한 번에 씁니다.</li>
+    <li>같은 계산은 함수로 묶어 고칠 곳을 한 곳으로 만듭니다. 함수는 받은 배열을 고치지 않고 새로 돌려주고, 기본 인자에는 목록을 두지 않고 <code>None</code> 을 받아 안에서 만듭니다. 함수들은 <code>prep.py</code> 같은 모듈에 두고 <code>pipe</code> 로 잇되 순서에 유의합니다.</li>
+    <li>제출 답은 평균·표준편차를 <code>f"{x:.2f}"</code> 로 둘째 자리에 고정해 씁니다(가산점 10점·상한 100점 뒤의 평균 <span class="qv-pm"></span>, 표준편차 <span class="qv-ps"></span>). 평균의 원래 값은 <span class="qv-pmraw"></span> 로 소수 셋째 자리에서 딱 가운데라 파이썬은 짝수 쪽인 둘째 자리로 씁니다. 채점이 어느 쪽을 기대하는지는 시험 안내를 따르고, 어느 쪽이든 원래 값을 괄호로 함께 적어 두면 근거가 남습니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>점수 8개가 아니라 파일에서 읽은 열이 800만 줄이라면, 한 번에 메모리에 못 올릴 때는 어떻게 나눠 계산하나요?</li>
+    <li>브로드캐스팅으로 (8,4) 표를 만들었는데 학생 수가 100만 명이면 메모리를 얼마나 쓰나요? 모양을 늘리지 않고 계산하는 길은 없나요?</li>
+    <li>마스크가 아니라 <code>query</code> 나 <code>isin</code> 으로 조건을 거는 방법은 언제 더 읽기 좋은가요?</li>
+    <li>함수가 받은 표를 고치지 않으려면 매번 <code>copy()</code> 를 해야 하나요? 메모리가 걱정되면 어떻게 하나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0015-bda02-data-containers.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+  <a href="./0017-bda04-tables-merge-group.html">다음 →</a>
+</nav>
+</div>
+<script>
+/*ENGINE_START*/
+/* 점수표 10행 고정: [이름, 나이, 점수, 도시] — 빈 칸은 null. 등급은 점수로 정한다(2장과 같은 표) */
+var RAW=[["민준",16,78,"서울"],["서연",17,85,"부산"],["도윤",16,null,"서울"],["하은",17,92,"대구"],["주원",17,67,"인천"],
+ ["지우",16,null,"서울"],["예린",17,88,"대구"],["현우",16,74,"서울"],["수아",17,95,"인천"],["건우",16,81,"부산"]];
+var COLS=["name","age","score","city","grade"];
+function gradeOf(v){return v===null?null:(v>=90?"A":(v>=80?"B":"C"));}
+var D=RAW.map(function(r){return {name:r[0],age:r[1],score:r[2],city:r[3],grade:gradeOf(r[2])};});
+var CLEAN=D.filter(function(r){return r.score!==null;}).map(function(r){return r.score;});
+var NAMES8=D.filter(function(r){return r.score!==null;}).map(function(r){return r.name;});
+var CITY8=D.filter(function(r){return r.score!==null;}).map(function(r){return r.city;});
+var N=D.length,NC=CLEAN.length;
+var CITIES=["서울","부산","대구","인천"];
+function sum(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s;}
+function mean(a){return a.length?sum(a)/a.length:NaN;}
+function sd(a,ddof){if(a.length-ddof<=0)return NaN;var m=mean(a),s=0;for(var i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/(a.length-ddof));}
+/* 파이썬 f"{x:.2f}" 와 같은 맞춤: 딱 가운데(이진수로 정확히 표현되는 .5)는 짝수 쪽 */
+function pf(v,d){if(v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+/* §1 속도: 한 컴퓨터(macOS arm64, Python 3.11.9, NumPy 2.4.4)에서 잰 시간(ms). n = 8·10^k */
+var NS=[8,80,800,8000,80000,800000,8000000];
+var T_LOOP=[0.0001607,0.00134,0.01253,0.1266,1.283,12.5,126.7];   /* for v in lst: total += v + 5 */
+var T_VEC =[0.0006988,0.0007031,0.0009136,0.003084,0.02126,0.2025,2.03];   /* (big + 5).sum() */
+var T_L0  =[9.377e-05,0.0006429,0.005855,0.06044,0.5858,5.895,58.05];   /* for v in lst: total += v */
+var T_S   =[5.53e-05,0.0001671,0.001233,0.01335,0.1392,1.446,14.43];   /* sum(lst) */
+var T_N   =[0.0003791,0.0003848,0.0004783,0.001205,0.009915,0.09198,0.9571];   /* big.sum() */
+var LT_CACHE={};
+function loopTotal(n,b){var key=n+'_'+b;if(LT_CACHE[key]!==undefined)return LT_CACHE[key];var t=0;for(var i=0;i<n;i++)t+=CLEAN[i%NC]+b;LT_CACHE[key]=t;return t;}
+function vecTotal(n,b){return (n/NC)*sum(CLEAN)+n*b;}
+/* §2 브로드캐스팅 */
+function shp(s){return s.length===0?'()':(s.length===1?'('+s[0]+',)':'('+s.join(',')+')');}
+function arrObj(shape,m){return {shape:shape,m:m};}
+function dims2(a){var s=a.shape;return s.length===0?[1,1]:(s.length===1?[1,s[0]]:[s[0],s[1]]);}
+function bcast(a,b){
+  var sa=a.shape.slice(),sb=b.shape.slice(),L=Math.max(sa.length,sb.length),pa=L-sa.length,pb=L-sb.length;
+  while(sa.length<L)sa.unshift(1);while(sb.length<L)sb.unshift(1);
+  var rows=[],ok=true,out=[];
+  for(var k=L-1;k>=0;k--){var x=sa[k],y=sb[k],v,vd;
+    if(x===y){v=x;vd='같음';}
+    else if(x===1){v=y;vd='A 쪽이 1 → 늘어남';}
+    else if(y===1){v=x;vd='B 쪽이 1 → 늘어남';}
+    else{v=null;vd='다르고 1 도 아님 → 거절';ok=false;}
+    rows.push({k:L-1-k,x:x,y:y,padA:k<pa,padB:k<pb,v:v,vd:vd,pass:v!==null});out.unshift(v);}
+  return {ok:ok,rows:rows,shape:ok?out:null,msg:'operands could not be broadcast together with shapes '+shp(a.shape)+' '+shp(b.shape)+' '};
+}
+function bop(a,b,op){var r=bcast(a,b);if(!r.ok)return r;
+  var A=dims2(a),B=dims2(b),R=Math.max(A[0],B[0]),C=Math.max(A[1],B[1]),m=[],i,j,row;
+  for(i=0;i<R;i++){row=[];for(j=0;j<C;j++){row.push(op(a.m[A[0]===1?0:i][A[1]===1?0:j],b.m[B[0]===1?0:i][B[1]===1?0:j]));}m.push(row);}
+  r.m=m;r.R=R;r.C=C;return r;}
+var BON=[0,3,5,10];
+var A_OPT={
+ a8:{lab:'(8,) 그대로',code:'arr',obj:arrObj([8],[CLEAN.slice()])},
+ a81:{lab:'(8,1) 세워서',code:'arr[:, None]',obj:arrObj([8,1],CLEAN.map(function(v){return [v];}))},
+ a18:{lab:'(1,8) 눕혀서',code:'arr[None, :]',obj:arrObj([1,8],[CLEAN.slice()])}};
+var B_OPT={
+ b0:{lab:'숫자 하나 () — 5',code:'5',obj:arrObj([],[[5]])},
+ b4:{lab:'(4,) 그대로',code:'bonuses',obj:arrObj([4],[BON.slice()])},
+ b14:{lab:'(1,4) 눕혀서',code:'bonuses[None, :]',obj:arrObj([1,4],[BON.slice()])},
+ b41:{lab:'(4,1) 세워서',code:'bonuses[:, None]',obj:arrObj([4,1],BON.map(function(v){return [v];}))},
+ bs81:{lab:'점수를 세운 (8,1)',code:'arr[:, None]',obj:arrObj([8,1],CLEAN.map(function(v){return [v];}))}};
+function addOp(x,y){return x+y;}
+function subOp(x,y){return x-y;}
+function tableX(){return bop(A_OPT.a81.obj,B_OPT.b14.obj,addOp);}
+function meanAx(X,axis,keep){var m=X.m,R=m.length,C=m[0].length,v=[],i,j,s;
+  if(axis===0){for(j=0;j<C;j++){s=0;for(i=0;i<R;i++)s+=m[i][j];v.push(s/R);}return arrObj(keep?[1,C]:[C],[v]);}
+  for(i=0;i<R;i++){s=0;for(j=0;j<C;j++)s+=m[i][j];v.push(s/C);}
+  return arrObj(keep?[R,1]:[R],keep?v.map(function(x){return [x];}):[v]);}
+/* §3 마스크 */
+function maskLab(t,pick,op){
+  var m1=CLEAN.map(function(v){return v>=t;}),c2=CITY8.map(function(c){return c===pick;}),fin;
+  fin=m1.map(function(a,i){return op==='and'?(a&&c2[i]):(op==='or'?(a||c2[i]):(op==='not'?!a:a));});
+  var sel=CLEAN.filter(function(v,i){return fin[i];});
+  return {m1:m1,c2:c2,fin:fin,sel:sel,cnt:sel.length,ratio:sel.length/NC,mean:mean(sel)};}
+function clipLab(u){var cl=CLEAN.map(function(v){return Math.min(Math.max(v,0),u);});return {cl:cl,sum:sum(cl),mean:mean(cl)};}
+/* §4 뷰와 복사 */
+function viewSim(mode,a,b,thr){
+  var base=CLEAN.slice(),i,vlen=0,shares=false;
+  if(mode==='view'){for(i=a;i<b;i++)base[i]=0;vlen=b-a;shares=true;}
+  else if(mode==='mask'){CLEAN.forEach(function(v){if(v>=thr)vlen++;});}
+  else if(mode==='maskset'){for(i=0;i<base.length;i++){if(base[i]>=thr){base[i]=0;vlen++;}}}
+  else{vlen=b-a;}
+  var changed=[];for(i=0;i<base.length;i++)if(base[i]!==CLEAN[i])changed.push(i);
+  return {after:base,changed:changed,vlen:vlen,shares:shares};}
+function pdSim(method,thr){var col=D.map(function(r){return r.score;});
+  var after=method==='loc'?col.map(function(v){return (v!==null&&v<thr)?0:v;}):col.slice();
+  return {before:col,after:after,zeros:after.filter(function(v){return v===0;}).length};}
+/* §5 함수 */
+function cityStats(ddofBy){return CITIES.map(function(c){var xs=CLEAN.filter(function(v,i){return CITY8[i]===c;});
+  return {c:c,n:xs.length,mean:mean(xs),sd:sd(xs,ddofBy[c]),dd:ddofBy[c]};});}
+function addBad(x,b){for(var i=0;i<x.length;i++)x[i]+=b;return x;}
+function addOk(x,b){return x.map(function(v){return v+b;});}
+function pipeSim(order,b,top){var x=CLEAN.slice();
+  function add(z){return z.map(function(v){return v+b;});}
+  function cap(z){return z.map(function(v){return Math.min(v,top);});}
+  var y=order==='bc'?cap(add(x)):add(cap(x));return {y:y,n:y.length,mean:mean(y),sd:sd(y,1)};}
+/*ENGINE_END*/
+
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function f(v,d){return pf(v,d===undefined?2:d);}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.length;i++)e.item(i).textContent=v;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtN(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function fmtMs(ms){if(ms>=1000)return (ms/1000).toFixed(2)+' 초';if(ms>=10)return ms.toFixed(0)+' ms';if(ms>=1)return ms.toFixed(1)+' ms';var us=ms*1000;return (us>=10?us.toFixed(0):us.toFixed(1))+' μs';}
+function codeBox(id,lines,on,wr){H(id,lines.map(function(l,i){return '<span class="ln'+(on.indexOf(i)>=0?' on':'')+((wr||[]).indexOf(i)>=0?' w':'')+'">'+esc(l)+'</span>';}).join(''));}
+function btns(id,list,cur,attr){H(id,list.map(function(m){return '<button class="fb'+(m[0]===cur?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function chipRow(vals,names,cls){return '<div class="chips">'+vals.map(function(x,i){return '<span class="cp'+(cls&&cls[i]?' '+cls[i]:'')+'">'+x+(names?'<small>'+names[i]+'</small>':'')+'</span>';}).join('')+'</div>';}
+var M0=mean(CLEAN);
+var SENT=pipeSim('bc',10,100);
+qv('n',N);qv('nc',NC);qv('big',fmtN(8000000));qv('m0',f(M0));qv('pm',f(SENT.mean));qv('pmraw',String(SENT.mean));qv('tl',fmtMs(T_LOOP[6]));qv('tv',fmtMs(T_VEC[6]));qv('ps',f(SENT.sd));
+
+/* ── 캔버스 ── */
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function bars(id,items){
+  var cv=$(id);if(!cv||cv.clientWidth<1)return;
+  var s=setup(cv,22+items.length*58),ctx=s.x,w=s.w,x0=8,x1=w-8,mx=Math.max.apply(null,items.map(function(it){return it.val;}));
+  items.forEach(function(it,i){
+    var y=18+i*58,bw=Math.max(3,(x1-x0)*it.val/mx);
+    ctx.fillStyle=css('--soft');ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText(it.lab,x0,y);
+    ctx.fillStyle=css(it.color);ctx.globalAlpha=0.35;ctx.fillRect(x0,y+6,bw,28);ctx.globalAlpha=1;
+    ctx.strokeStyle=css(it.color);ctx.lineWidth=1.5;ctx.strokeRect(x0,y+6,bw,28);
+    ctx.font='bold 13px sans-serif';ctx.fillStyle=css('--ink');
+    var tw=ctx.measureText(it.txt).width;
+    if(bw>tw+16){ctx.fillText(it.txt,x0+8,y+25);}
+    else{ctx.fillText(it.txt,Math.min(x0+bw+8,x1-tw),y+25);}
+  });
+}
+
+/* ── 점수표·내려받기 ── */
+function buildDataTable(){
+  var h='<tr>'+COLS.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
+  D.forEach(function(r){h+='<tr>'+COLS.map(function(c){var v=r[c];return '<td'+(v===null?' class="fixna"':'')+'>'+(v===null?'(빈 칸)':v)+'</td>';}).join('')+'</tr>';});
+  $('dataTb').innerHTML=h;
+}
+function downloadCsv(){
+  var t=COLS.join(',')+'\n'+D.map(function(r){return COLS.map(function(c){return r[c]===null?'':r[c];}).join(',');}).join('\n')+'\n';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='scores.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+/* ── §1 ── */
+var s1=0,k1=6,b1=5;
+function times(r){return '약 '+(r>=10?Math.round(r):r.toFixed(1))+'배';}
+function ratioTxt(a,b){return times(a/b);}
+function draw1(){
+  btns('stepBtns1',[['0','1) 반복문 대 배열 한 줄'],['1','2) 격차가 생기는 곳']],String(s1),'s');
+  var n=NS[k1];T('oK1',fmtN(n)+'칸');T('oB1',b1+'점');
+  $('ctrlB1').style.display=s1===0?'':'none';
+  if(s1===0){
+    codeBox('codeBox1',['big = np.resize(arr, '+fmtN(n)+')        # 점수 8개를 되풀이한 '+fmtN(n)+'칸','lst = big.tolist()','bonus = '+b1,'total = 0.0','for v in lst:                          # '+fmtN(n)+'바퀴','    total += v + bonus','(big + bonus).sum()                    # 한 줄, 호출 1번'],[3,4,5,6]);
+    var tL=T_LOOP[k1],tV=T_VEC[k1],lt=loopTotal(n,b1),vt=vecTotal(n,b1);
+    bars('cvT1',[{lab:'반복문 — '+fmtN(n)+'바퀴',val:tL,color:'--warn',txt:fmtMs(tL)},{lab:'배열 한 줄 — 호출 1번',val:tV,color:'--accent',txt:fmtMs(tV)}]);
+    H('tb1','<tr><th>방법</th><th>파이썬이 직접 도는 횟수</th><th>걸린 시간</th><th>합</th></tr>'+
+      '<tr><td class="l2">반복문</td><td>'+fmtN(n)+'</td><td>'+fmtMs(tL)+'</td><td>'+fmtN(lt)+'</td></tr>'+
+      '<tr><td class="l2">배열 한 줄</td><td>1</td><td>'+fmtMs(tV)+'</td><td>'+fmtN(vt)+'</td></tr>');
+    H('ro1','두 방법의 합은 '+(lt===vt?'<b>같습니다</b>':'<b>다릅니다</b>')+'(가산점 '+b1+'점). 시간은 '+(tL>=tV?'배열 한 줄이 반복문보다 <b>'+ratioTxt(tL,tV)+' 빠릅니다</b>.':'배열 한 줄이 오히려 <b>'+ratioTxt(tV,tL)+' 느립니다</b>. 칸이 적어 호출에 드는 고정 비용이 더 크기 때문입니다.')+' 시간은 이 컴퓨터에서 잰 값이라 다른 컴퓨터에서는 달라집니다.');
+  }else{
+    codeBox('codeBox1',['big = np.resize(arr, '+fmtN(n)+')','lst = big.tolist()','total = 0.0','for v in lst:                          # ㄱ 인터프리터가 한 바퀴씩','    total += v','sum(lst)                               # ㄴ 기계어 코드가 도는 반복, 값은 흩어진 객체','big.sum()                              # ㄷ 기계어 코드가 도는 반복, 값은 나란히'],[3,4,5,6]);
+    var a=T_L0[k1],b=T_S[k1],c=T_N[k1];
+    bars('cvT1',[{lab:'ㄱ 반복문 — 인터프리터가 '+fmtN(n)+'바퀴',val:a,color:'--warn',txt:fmtMs(a)},{lab:'ㄴ sum(lst) — 기계어 반복, 값이 흩어짐',val:b,color:'--gB',txt:fmtMs(b)},{lab:'ㄷ big.sum() — 기계어 반복, 값이 나란함',val:c,color:'--accent',txt:fmtMs(c)}]);
+    var cmp1=a>=b?'ㄱ 보다 '+ratioTxt(a,b)+' 빠름':'ㄱ 보다 '+ratioTxt(b,a)+' 느림',cmp2=b>=c?'ㄴ 보다 '+ratioTxt(b,c)+' 빠름':'ㄴ 보다 '+ratioTxt(c,b)+' 느림';
+    H('tb1','<tr><th>방법</th><th>걸린 시간</th><th>앞 줄과 견주면</th></tr>'+
+      '<tr><td class="l2">ㄱ 반복문</td><td>'+fmtMs(a)+'</td><td>—</td></tr>'+
+      '<tr><td class="l2">ㄴ sum(lst)</td><td>'+fmtMs(b)+'</td><td>'+cmp1+'</td></tr>'+
+      '<tr><td class="l2">ㄷ big.sum()</td><td>'+fmtMs(c)+'</td><td>'+cmp2+'</td></tr>');
+    H('ro1','ㄱ→ㄴ: 반복을 인터프리터에서 기계어 코드로 옮기면 <b>'+(a>=b?ratioTxt(a,b)+' 빨라집니다(첫째 이유)':ratioTxt(b,a)+' 느려집니다 — 이 칸 수에서는 이유가 아니라 칸 수와 상관없는 고정 비용이 앞선 결과입니다')+'</b>. ㄴ→ㄷ: 값을 흩어진 객체에서 나란한 배열로 바꾸면 <b>'+(b>=c?ratioTxt(b,c)+' 더 빨라집니다(둘째 이유)':ratioTxt(c,b)+' 더 느려집니다 — 이 칸 수에서는 이유가 아니라 고정 비용이 앞선 결과입니다')+'</b>. 칸이 적을 때는 칸 수와 상관없는 고정 비용에 두 효과가 묻힙니다.');
+  }
+}
+function text1(){
+  var n=NS[6];
+  H('p1a','문제 1번의 답: 점수 8개를 되풀이해 '+fmtN(n)+'칸으로 늘리고 가산점 5점을 더한 합은 반복문과 배열 한 줄이 모두 '+fmtN(loopTotal(n,5))+' 로 같습니다. 시간은 반복문 '+fmtMs(T_LOOP[6])+', 배열 한 줄 '+fmtMs(T_VEC[6])+' 로 배열 쪽이 '+ratioTxt(T_LOOP[6],T_VEC[6])+' 빠릅니다(이 컴퓨터의 값이고, 비율의 큰 흐름이 중요합니다). 2) 단계에서 보이듯 이 격차는 두 이유가 곱해진 결과입니다. 하나는 반복을 파이썬이 한 바퀴씩 도느냐 기계어 코드가 도느냐이고, 다른 하나는 값이 흩어진 객체냐 나란한 배열이냐입니다(나란히 놓인 값은 메모리를 차례로 읽으며 한꺼번에 합칠 수 있습니다). 두 합이 같다고 확인한 것은 점수와 가산점이 정수값이라 더하는 순서가 달라도 합이 어긋나지 않기 때문입니다. 87.3 같은 소수 점수였다면 두 방법의 합이 아주 작게 달라 == 가 False 일 수 있으니, 소수에서는 <code>np.isclose</code> 로 견줍니다.');
+}
+
+/* ── §2 ── */
+var ak2='a81',bk2='b14',ax2=0,keep2=false;
+function lab2name(k,k2){return k+k2;}
+function draw2(){
+  btns('aBtns2',Object.keys(A_OPT).map(function(k){return [k,A_OPT[k].lab+' — '+A_OPT[k].code];}),ak2,'k');
+  btns('bBtns2',Object.keys(B_OPT).map(function(k){return [k,B_OPT[k].lab+' — '+B_OPT[k].code];}),bk2,'k');
+  var A=A_OPT[ak2],B=B_OPT[bk2],r=bop(A.obj,B.obj,addOp);
+  codeBox('codeBox2',['A = '+A.code+'                   # 모양 '+shp(A.obj.shape),'B = '+B.code+'                   # 모양 '+shp(B.obj.shape),'A + B'],[2]);
+  var h='<tr><th>축 (오른쪽 끝부터)</th><th>A 의 길이</th><th>B 의 길이</th><th>판정</th></tr>';
+  r.rows.forEach(function(x){h+='<tr><td>'+(x.k===0?'오른쪽 끝 축':(x.k===1?'그 왼쪽 축':'왼쪽 '+x.k+'째 축'))+'</td><td>'+x.x+(x.padA?' <small>(없어서 1 로 봄)</small>':'')+'</td><td>'+x.y+(x.padB?' <small>(없어서 1 로 봄)</small>':'')+'</td><td class="l2"><b style="color:'+(x.pass?'var(--good)':'var(--bad)')+'">'+x.vd+'</b></td></tr>';});
+  $('tb2a').innerHTML=h;
+  if(r.ok){
+    var rl=function(i){return r.R===8?NAMES8[i]:(r.R===4?'가산점 '+BON[i]:(r.R===1?'':i));},cl=function(j){return r.C===8?NAMES8[j]:(r.C===4?'가산점 '+BON[j]:j);};
+    var t='<div class="okbox">통과 — 결과의 모양 <b>'+shp(r.shape)+'</b> ('+r.R*r.C+'칸)</div><div class="tbwrap"><table class="gt"><tr><th></th>'+r.m[0].map(function(_,j){return '<th>'+cl(j)+'</th>';}).join('')+'</tr>'+r.m.map(function(row,i){return '<tr><th>'+rl(i)+'</th>'+row.map(function(v){return '<td>'+f(v,1)+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>';
+    H('res2',t);
+    H('ro2','결과의 모양은 두 모양의 각 축에서 <b>더 큰 쪽</b>입니다: '+shp(A.obj.shape)+' 와 '+shp(B.obj.shape)+' → <b>'+shp(r.shape)+'</b>. '+(r.R*r.C>1?(bk2==='bs81'?(r.R*r.C===64?'표의 칸은 점수와 점수를 짝지어 모든 쌍의 합을 낸 값입니다(예: 첫 줄은 첫 학생의 점수에 각 학생의 점수를 더한 값).':'표의 칸은 점수와 점수를 같은 자리끼리 더한 값입니다.'):'표의 칸은 점수와 가산점을 짝지어 실제로 더한 값입니다.'):''));
+  }else{
+    H('res2','<div class="errbox">ValueError: '+esc(r.msg)+'</div>');
+    var bad=r.rows.filter(function(x){return !x.pass;})[0];
+    H('ro2','<b>거절</b>입니다. '+(bad.k===0?'오른쪽 끝 축':'그 왼쪽 축')+'에서 길이가 '+bad.x+' 대 '+bad.y+' 로 같지도 않고 어느 쪽도 1 이 아닙니다.');
+  }
+}
+function text2(){
+  var X=tableX(),mc=meanAx(X,0,false).m[0];
+  T('p2a','문제 2번의 답: 점수를 (8,1)로 세우고 가산점 후보를 (1,4)로 눕혀 더하면 모양 '+shp(X.shape)+' 표가 됩니다. 열 평균은 '+mc.map(function(v){return f(v);}).join('·')+' 입니다. 점수 평균 '+f(M0)+' 에 각 가산점이 그대로 더해진 값입니다.');
+  H('err2','ValueError: '+esc(bcast(A_OPT.a8.obj,B_OPT.b4.obj).msg));
+}
+function draw2b(){
+  btns('axBtns2b',[['0','axis=0 — 열마다 평균'],['1','axis=1 — 행마다 평균']],String(ax2),'a');
+  $('cbKeep2b').checked=keep2;
+  var X=tableX(),m=meanAx(X,ax2,keep2),r=bop(X,m,subOp);
+  codeBox('codeBox2b',['table = arr[:, None] + bonuses[None, :]          # 모양 '+shp(X.shape),'m = table.mean(axis='+ax2+(keep2?', keepdims=True':'')+')'+'                 # 모양 '+shp(m.shape),'dev = table - m                                     # '+shp(X.shape)+' - '+shp(m.shape)],[2]);
+  var hd='<tr><th></th>'+BON.map(function(b){return '<th>가산점 '+b+'</th>';}).join('')+'</tr>';
+  if(r.ok){
+    $('tb2b').innerHTML=hd+r.m.map(function(row,i){return '<tr><th>'+NAMES8[i]+'</th>'+row.map(function(v){return '<td>'+f(v,1)+'</td>';}).join('')+'</tr>';}).join('');
+    var cm=[],rm=[],i,j,s;
+    for(j=0;j<4;j++){s=0;for(i=0;i<8;i++)s+=r.m[i][j];cm.push(s/8);}
+    for(i=0;i<8;i++){s=0;for(j=0;j<4;j++)s+=r.m[i][j];rm.push(s/4);}
+    var same=true;for(i=0;i<8;i++)for(j=1;j<4;j++)if(Math.abs(r.m[i][j]-r.m[i][0])>1e-9)same=false;
+    var z=function(a){return a.every(function(v){return Math.abs(v)<1e-9;});};
+    H('ro2b','통과 — 결과 모양 <b>'+shp(r.shape)+'</b>. '+(ax2===0?'열마다 평균 '+(z(cm)?'<b>0</b>':'0 이 아님')+'(열 평균을 뺐으니 당연합니다). 네 열의 값이 서로 '+(same?'<b>같습니다</b>':'다릅니다')+' — 가산점을 더해도 평균에서 벗어난 정도는 바뀌지 않기 때문이고, 2장 §1 에서 표준편차가 가산점과 무관했던 이유와 같습니다.':'행마다 평균 '+(z(rm)?'<b>0</b>':'0 이 아님')+'(행 평균을 뺐으니 당연합니다). 모양을 유지(keepdims)했기에 (8,1)이 가로로 4번 복제되어 빠졌습니다.'));
+  }else{
+    $('tb2b').innerHTML='';
+    H('ro2b','<div class="errbox" style="margin:0 0 .4rem">ValueError: '+esc(r.msg)+'</div><b>거절</b>입니다. 행 평균은 (8,)짜리인데 끝 축을 맞대면 표의 열 수 4 와 8 이 부딪칩니다. <code>keepdims=True</code> 로 (8,1)을 만들면 통과합니다.');
+  }
+}
+function text2c(){
+  var X=tableX(),r0=bop(X,meanAx(X,0,false),subOp),r1=bop(X,meanAx(X,1,false),subOp),r2=bop(X,meanAx(X,1,true),subOp);
+  H('p2c','읽어 봅니다. 열 평균 (4,)은 모양이 맞아 곧바로 통과해 '+shp(r0.shape)+' 표가 되고, 행 평균 (8,)은 '+(r1.ok?'통과':'거절')+'되며, 모양을 (8,1)로 유지한 행 평균은 '+(r2.ok?'통과해 '+shp(r2.shape)+' 표가 됩니다':'거절됩니다')+'. 결과에서 눈여겨볼 곳은 값보다 먼저 <code>.shape</code> 입니다.');
+}
+
+/* ── §3 ── */
+var t3=80,pick3='인천',op3='one',u3=90;
+function exprOf(t,pick,op){var a='(arr >= '+t+')',b='(city == "'+pick+'")';return op==='and'?a+' & '+b:(op==='or'?a+' | '+b:(op==='not'?'~'+a:a));}
+function draw3(){
+  T('oT3',t3+'점');
+  btns('cityBtns3',CITIES.map(function(c){return [c,c];}),pick3,'c');
+  btns('opBtns3',[['one','조건 하나만'],['and','그리고 &'],['or','또는 |'],['not','아님 ~']],op3,'o');
+  var r=maskLab(t3,pick3,op3);
+  codeBox('codeBox3',['mask = '+exprOf(t3,pick3,op3),'arr[mask]','mask.sum(), mask.mean()'],[0]);
+  var cls=function(a){return a.map(function(x){return x?'ok':'';});};
+  var h=chipRow(CLEAN,NAMES8,null);
+  h='<div class="rowlab">arr — 점수 8개 (아래는 이름)</div>'+h+'<div class="rowlab">(arr >= '+t3+')</div>'+chipRow(r.m1.map(function(x){return x?'True':'False';}),null,cls(r.m1));
+  if(op3==='and'||op3==='or')h+='<div class="rowlab">(city == "'+pick3+'")</div>'+chipRow(r.c2.map(function(x){return x?'True':'False';}),null,cls(r.c2));
+  h+='<div class="rowlab">mask — '+(op3==='one'?'위와 같음':(op3==='and'?'두 줄이 모두 True 인 칸':(op3==='or'?'두 줄 중 하나라도 True 인 칸':'위 줄을 뒤집은 칸')))+'</div>'+chipRow(r.fin.map(function(x){return x?'True':'False';}),null,cls(r.fin));
+  $('chips3').innerHTML=h;
+  $('tb3').innerHTML='<tr><th>코드</th><th>결과</th></tr>'+
+   '<tr><td class="l2"><code>arr[mask]</code></td><td class="l2">'+(r.cnt?r.sel.map(function(v){return f(v,1);}).join(', '):'(빈 배열)')+'</td></tr>'+
+   '<tr><td class="l2"><code>mask.sum()</code></td><td class="l2"><b>'+r.cnt+'</b>명</td></tr>'+
+   '<tr><td class="l2"><code>mask.mean()</code></td><td class="l2"><b>'+r.ratio.toFixed(3)+'</b> ('+r.cnt+' / '+NC+')</td></tr>'+
+   '<tr><td class="l2"><code>arr[mask].mean()</code></td><td class="l2">'+(r.cnt?'<b>'+f(r.mean)+'</b>':'nan (뽑힌 칸이 없음)')+'</td></tr>';
+  H('ro3','합격선 <b>'+t3+'</b>점 · 마스크가 참인 칸 <b>'+r.cnt+'</b>개(비율 <b>'+r.ratio.toFixed(3)+'</b>)'+(op3==='not'?'. <code>~</code> 는 80 이상이 아닌 칸을 뽑으니 개수가 '+NC+' 에서 위 개수를 뺀 값입니다.':'.'));
+}
+function text3(){
+  var a=maskLab(80,'인천','one'),b=maskLab(80,'인천','and'),c=maskLab(80,'인천','or');
+  T('p3a','문제 3번의 앞 두 답: 80점 이상은 '+a.cnt+'명이고 비율은 '+a.ratio.toFixed(3)+'(= '+a.cnt+'/'+NC+')입니다. 80점 이상이거나 인천에 사는 학생은 '+c.cnt+'명이고, 둘을 모두 만족하는(그리고) 학생은 '+b.cnt+'명입니다. 인천 학생 두 명 중 한 명(주원, 67점)만 80점 미만이라서, 「또는」이 「그리고」보다 개수가 큽니다.');
+}
+function draw3b(){
+  T('oT3b',t3+'점');T('oU3',u3+'점');
+  var r=maskLab(t3,pick3,'one'),c=clipLab(u3);
+  codeBox('codeBox3b',['np.where(arr >= '+t3+', "합격", "불합격")','np.clip(arr, 0, '+u3+')','np.clip(arr, 0, '+u3+').mean()'],[0,1]);
+  var cc=CLEAN.map(function(v){return v>u3?'chg':'';});
+  $('chips3b').innerHTML='<div class="rowlab">np.where — 합격선 '+t3+' 으로 고른 라벨</div>'+chipRow(r.m1.map(function(x){return x?'합격':'불합격';}),NAMES8,r.m1.map(function(x){return x?'ok':'na';}))+
+    '<div class="rowlab">np.clip — 상한 '+u3+' 으로 누른 점수 (눌린 칸은 강조)</div>'+chipRow(c.cl.map(function(v){return f(v,1);}),NAMES8,cc);
+  var pressed=CLEAN.filter(function(v){return v>u3;}).length,tie=(c.sum%2!==0);
+  H('ro3b','합격 <b>'+r.cnt+'</b>명 · 눌린 칸 <b>'+pressed+'</b>개 · 누른 뒤 평균 <b>'+f(c.mean)+'</b>(원래 평균 '+f(M0)+')'+(tie?'. 누른 점수의 합 '+c.sum+' 을 '+NC+' 로 나눈 값이 '+(c.sum/NC)+' 로 소수 셋째 자리에서 딱 가운데라서, 파이썬은 둘째 자리를 짝수 쪽인 '+f(c.mean)+' 으로 씁니다(1장 §6 의 round 와 같은 규칙).':'.'));
+}
+function text3c(){
+  var c=clipLab(90);
+  T('p3c','문제 3번의 마지막 답: 90점을 넘는 점수(92·95)를 90 으로 눌러 구한 평균은 '+f(c.mean)+' 입니다. 원래 평균 '+f(M0)+' 보다 내려간 것은 큰 값 둘이 눌렸기 때문입니다.');
+}
+
+/* ── §4 ── */
+var a4=2,b4=5,m4='view',t4=80;
+var MODE4=[['view','뷰에 쓰기'],['copy','.copy() 에 쓰기'],['mask','마스크로 뽑은 것에 쓰기 v = arr[mask]'],['maskset','마스크로 곧바로 쓰기 arr[mask] = 0'],['list','목록 슬라이스에 쓰기']];
+function draw4(){
+  T('oA4',String(a4));T('oB4',String(b4));
+  btns('modeBtns4',MODE4,m4,'m');
+  var r=viewSim(m4,a4,b4,80),sl='['+a4+':'+b4+']';
+  var L={view:['v = arr'+sl+'                          # 뷰','v[:] = 0','print(arr)','np.shares_memory(arr, v)'],
+    copy:['v = arr'+sl+'.copy()                 # 복사','v[:] = 0','print(arr)','np.shares_memory(arr, v)'],
+    mask:['v = arr[arr >= 80]                    # 마스크로 뽑기 = 복사','v[:] = 0','print(arr)','np.shares_memory(arr, v)'],
+    maskset:['arr[arr >= 80] = 0                    # 대입의 왼쪽 = 원본에 씀','print(arr)'],
+    list:['lst = arr.tolist()','v = lst'+sl+'                          # 목록의 조각','v[:] = [0] * len(v)','print(lst)']};
+  codeBox('codeBox4',L[m4],[m4==='maskset'?0:1]);
+  var useRange=(m4!=='mask'&&m4!=='maskset');
+  ['sA4','sB4'].forEach(function(id){var e=$(id);e.disabled=!useRange;e.parentNode.style.opacity=useRange?'':'.45';});
+  H('chips4a',CLEAN.map(function(v,i){var inr=(m4==='mask'||m4==='maskset')?v>=80:(i>=a4&&i<b4);return '<span class="cp'+(inr?' hi':'')+'">'+f(v,1)+'<small>위치 '+i+'</small></span>';}).join(''));
+  H('chips4b',r.after.map(function(v,i){return '<span class="cp'+(r.changed.indexOf(i)>=0?' chg':'')+'">'+f(v,1)+'<small>위치 '+i+'</small></span>';}).join(''));
+  var why={view:'뷰는 원본과 같은 메모리를 보는 창이라 써진 0 이 원본에 닿았습니다.',copy:'복사는 값을 독립된 새 메모리에 옮긴 것이라 0 이 원본에 닿지 않았습니다.',mask:'마스크로 뽑은 배열은 새 메모리에 모은 복사본이라 0 이 원본에 닿지 않았습니다.',maskset:'대입의 왼쪽에 쓴 arr[mask] 는 "그 칸들에 쓴다"는 지시라 원본 arr 에 직접 닿았습니다. 같은 마스크라도 값을 뽑아 쓰는 앞의 방식과 다릅니다.',list:'목록의 슬라이스는 새 목록을 만드는 복사라 원본 배열도 목록도 그대로입니다.'};
+  H('ro4',(m4==='maskset'?'0 을 쓴 칸 <b>'+r.vlen+'</b>개':'<code>v</code> 의 칸 수 <b>'+r.vlen+'</b>')+' · 원본에서 바뀐 칸 <b>'+r.changed.length+'</b>개'+((m4==='list'||m4==='maskset')?'':' · <code>np.shares_memory(arr, v)</code> = <b>'+(r.shares?'True':'False')+'</b>')+'. '+why[m4]+(useRange?'':' 이 방식은 구간이 아니라 점수가 80 이상인 칸을 쓰므로 구간 슬라이더는 쓰지 않습니다.'));
+}
+function text4(){
+  var v=viewSim('view',2,5,80),c=viewSim('copy',2,5,80),m=viewSim('mask',2,5,80),ms=viewSim('maskset',2,5,80);
+  H('p4a','문제 4번의 앞부분 답: 위치 2~4 를 <code>arr[2:5]</code> 뷰로 꺼내 0 을 쓰면 원본이 ['+v.after.map(function(x){return f(x,1);}).join(', ')+'] 로 바뀝니다(바뀐 칸 '+v.changed.length+'개). 뷰가 원본과 같은 메모리를 보기 때문입니다. 원본을 지키려면 <code>arr[2:5].copy()</code> 로 복사한 것에 쓰면 되고 이때 바뀐 칸은 '+c.changed.length+'개입니다. 마스크로 뽑은 배열도 복사라서 바뀐 칸이 '+m.changed.length+'개입니다. 반면 마스크를 대입의 왼쪽에 곧바로 쓰면(<code>arr[arr >= 80] = 0</code>) 원본의 '+ms.changed.length+'칸이 바뀝니다.');
+}
+var pm4='chain';
+function draw4b(){
+  T('oT4',t4+'점');
+  btns('pdBtns4',[['chain','연쇄 인덱싱 df[조건]["score"] = 0'],['loc','loc 한 번 df.loc[조건, "score"] = 0']],pm4,'m');
+  var r=pdSim(pm4,t4);
+  codeBox('codeBox4b',[pm4==='chain'?'df[df["score"] < '+t4+']["score"] = 0          # 임시 복사본의 열에 씀':'df.loc[df["score"] < '+t4+', "score"] = 0      # 원본에 한 번에 씀','(df["score"] == 0).sum()'],[0]);
+  H('tb4b','<tr><th>이름</th><th>고치기 전</th><th>고친 뒤</th></tr>'+D.map(function(d,i){var b=r.before[i],a=r.after[i],ch=(a!==b);return '<tr><td>'+d.name+'</td><td'+(b===null?' class="fixna"':'')+'>'+(b===null?'NaN':f(b,1))+'</td><td'+(ch?' class="chg"':(a===null?' class="fixna"':''))+'>'+(a===null?'NaN':f(a,1))+'</td></tr>';}).join(''));
+  H('ro4b','점수가 0 인 줄 <b>'+r.zeros+'</b>개'+(pm4==='chain'?'. 임시 복사본에 쓴 0 은 사라지고 원본은 그대로입니다. 이 환경(pandas 2.2.3)에서는 <code>SettingWithCopyWarning</code> 경고가 함께 뜹니다.':'. 기준 '+t4+'점 미만인 줄이 원본에서 고쳐졌습니다(비어 있던 두 줄은 비교가 거짓이라 그대로).'));
+}
+function text4c(){
+  var r=pdSim('loc',80),c=pdSim('chain',80);
+  H('p4c','문제 4번의 뒷부분 답: 연쇄 인덱싱은 0 인 줄이 '+c.zeros+'개(원본 그대로)이고, <code>df.loc[df["score"] &lt; 80, "score"] = 0</code> 은 80점 미만 '+r.zeros+'줄을 0 으로 고칩니다.');
+}
+
+/* ── §5 ── */
+var fm5='copy',ed5={서울:false,부산:false,대구:false,인천:false},edFn=false;
+function draw5(){
+  btns('fnBtns5',[['copy','복붙 버전 (같은 세 줄 × 4)'],['fn','함수 버전 (mean_sd 하나)']],fm5,'m');
+  var ddby={},lines=[],on=[],edited=0;
+  if(fm5==='copy'){
+    btns('edBtns5',CITIES.map(function(c){return [c,c+' 줄을 n 으로 고침'+(ed5[c]?' (고침)':'')];}).concat([['reset','모두 n−1 로 되돌리기']]),'', 'c');
+    CITIES.forEach(function(c,k){ddby[c]=ed5[c]?0:1;if(ed5[c])edited++;
+      lines.push('x = arr[city == "'+c+'"]');lines.push('m = x.mean()');lines.push('sd = x.std(ddof='+ddby[c]+')');if(ed5[c])on.push(k*3+2);});
+  }else{
+    btns('edBtns5',[['fn',(edFn?'mean_sd 의 기본값을 ddof=0 으로 고침 (고침)':'mean_sd 의 기본값을 ddof=0 으로 고침')],['reset','n−1 로 되돌리기']],'', 'c');
+    CITIES.forEach(function(c){ddby[c]=edFn?0:1;});edited=edFn?1:0;
+    lines=['def mean_sd(x, ddof='+(edFn?0:1)+'):','    return x.mean(), x.std(ddof=ddof)','for name in ["서울", "부산", "대구", "인천"]:','    m, sd = mean_sd(arr[city == name])'];
+    if(edFn)on=[0];
+  }
+  codeBox('codeBox5',lines,on);
+  var st=cityStats(ddby);
+  H('tb5','<tr><th>도시</th><th>학생 수</th><th>평균</th><th>표준편차</th><th>나누는 수</th></tr>'+st.map(function(s){return '<tr><td>'+s.c+'</td><td>'+s.n+'</td><td>'+f(s.mean)+'</td><td'+(s.dd===0?' class="chg"':'')+'>'+f(s.sd)+'</td><td>'+(s.dd===0?'n':'n−1')+'</td></tr>';}).join(''));
+  var mixed=fm5==='copy'&&edited>0&&edited<4;
+  H('ro5',fm5==='copy'?'고쳐야 할 줄 <b>4</b>곳 중 고친 곳 <b>'+edited+'</b>곳. '+(mixed?'<b>n 과 n−1 이 섞인 표</b>입니다. 도시끼리 표준편차를 견줄 수 없는데 오류는 나지 않습니다.':(edited===4?'네 곳을 모두 고쳐 방식이 같아졌습니다.':'모든 도시가 n−1 입니다.')):'고쳐야 할 곳은 <b>1</b>곳('+(edFn?'고침':'아직 고치지 않음')+')이고, 네 도시가 함께 바뀝니다.');
+}
+function text5(){
+  var st=cityStats({서울:1,부산:1,대구:1,인천:1});
+  T('p5a','문제 5번의 앞부분 답: 함수 하나로 묶은 도시별 평균과 표준편차(n−1)는 '+st.map(function(s){return s.c+' '+f(s.mean)+'·'+f(s.sd);}).join(', ')+' 입니다. 고칠 곳이 한 곳이라 방식이 도시마다 달라질 일이 없습니다.');
+}
+var arr5=CLEAN.slice(),ret5=null,calls5={bad:0,ok:0};
+function draw5b(){
+  H('callBtns5b','<button class="fb" type="button" data-f="bad">add_bonus_bad(arr, 5) 부르기</button><button class="fb" type="button" data-f="ok">add_bonus_ok(arr, 5) 부르기</button><button class="fb" type="button" data-f="reset">처음 상태로</button>');
+  codeBox('codeBox5b',['def add_bonus_bad(x, bonus):','    x += bonus                    # 받은 배열을 그 자리에서 고침','    return x','def add_bonus_ok(x, bonus):','    return x + bonus              # 새 배열을 만들어 돌려줌'],[1,4]);
+  H('chips5b',arr5.slice(0,3).map(function(v,i){return '<span class="cp'+(v!==CLEAN[i]?' chg':'')+'">'+f(v,1)+'<small>arr['+i+']</small></span>';}).join('')+'<span class="cp'+(sum(arr5)!==sum(CLEAN)?' chg':'')+'">'+f(sum(arr5),1)+'<small>합</small></span>');
+  H('chips5bb',ret5?ret5.slice(0,3).map(function(v,i){return '<span class="cp">'+f(v,1)+'<small>돌려준 값['+i+']</small></span>';}).join(''):'<span class="note">아직 부르지 않았습니다.</span>');
+  H('ro5b','add_bonus_bad 를 <b>'+calls5.bad+'</b>번, add_bonus_ok 를 <b>'+calls5.ok+'</b>번 불렀습니다. 부른 쪽 <code>arr</code> 의 첫 칸은 원래 '+f(CLEAN[0],1)+' 인데 지금 <b>'+f(arr5[0],1)+'</b> 입니다'+(calls5.bad>0?'. 원본에 가산점이 '+calls5.bad+'번 쌓였습니다.':'. 원본이 그대로입니다.'));
+}
+var log5c=[],def5=[];
+function draw5c(){
+  H('cityCall5c',CITIES.map(function(c){return '<button class="fb" type="button" data-c="'+c+'">seen_*("'+c+'") 부르기</button>';}).join('')+'<button class="fb" type="button" data-c="reset">함수를 다시 정의하기 (처음 상태)</button>');
+  codeBox('codeBox5c',['def seen_bad(name, seen=[]):            # 빈 목록이 정의할 때 한 번 만들어짐','    seen.append(name)','    return seen','def seen_ok(name, seen=None):','    seen = [] if seen is None else seen   # 부를 때마다 새 목록','    seen.append(name)','    return seen'],[0,3,4]);
+  var h='<tr><th>호출</th><th>seen_bad 가 돌려준 목록</th><th>seen_ok 가 돌려준 목록</th></tr>';
+  if(!log5c.length)h+='<tr><td colspan="3" class="note">도시 단추를 눌러 두 함수를 부르세요.</td></tr>';
+  log5c.forEach(function(x,i){h+='<tr><td>'+(i+1)+'번째 — "'+x.n+'"</td><td class="l2">['+x.bad.map(function(s){return '"'+s+'"';}).join(', ')+']</td><td class="l2">['+x.ok.map(function(s){return '"'+s+'"';}).join(', ')+']</td></tr>';});
+  $('tb5c').innerHTML=h;
+  H('ro5c','seen_bad 가 들고 있는 기본 목록: <b>['+def5.map(function(s){return '"'+s+'"';}).join(', ')+']</b> — '+(def5.length>1?'호출이 쌓일수록 자랍니다. 매번 새 목록을 기대했다면 버그입니다.':'아직 한 번 이하로 불렀습니다.')+' seen_ok 는 호출마다 항상 한 칸짜리 새 목록으로 시작합니다.');
+}
+var ord5='bc',bo5=10,top5=100;
+function draw5d(){
+  T('oBo5',bo5+'점');T('oTop5',top5+'점');
+  btns('ordBtns5',[['bc','가산점을 먼저, 상한을 나중에'],['cb','상한을 먼저, 가산점을 나중에']],ord5,'o');
+  var r=pipeSim(ord5,bo5,top5),other=pipeSim(ord5==='bc'?'cb':'bc',bo5,top5);
+  codeBox('codeBox5d',['from prep import clean, with_bonus, capped, score_stats',ord5==='bc'?'out = df.pipe(clean).pipe(with_bonus, '+bo5+').pipe(capped, '+top5+')':'out = df.pipe(clean).pipe(capped, '+top5+').pipe(with_bonus, '+bo5+')','n, m, sd = score_stats(out)'],[1]);
+  H('chips5d','<div class="rowlab">처음 점수</div>'+chipRow(CLEAN.map(function(v){return f(v,1);}),NAMES8,null)+'<div class="rowlab">pipe 를 통과한 점수 (상한 '+top5+' 에 눌린 칸은 강조)</div>'+chipRow(r.y.map(function(v){return f(v,1);}),NAMES8,r.y.map(function(v,i){return (ord5==='bc'&&v===top5&&CLEAN[i]+bo5>top5)?'chg':'';})));
+  H('ro5d','칸 수 <b>'+r.n+'</b> · 평균 <b>'+f(r.mean)+'</b> · 표준편차 <b>'+f(r.sd)+'</b>. 순서를 바꾸면 평균 <b>'+f(other.mean)+'</b> · 표준편차 <b>'+f(other.sd)+'</b> 로 '+((Math.abs(r.mean-other.mean)<1e-9)?'같습니다(눌릴 점수가 없어서입니다).':'달라집니다.')+(ord5==='bc'&&bo5===10&&top5===100?' 지금은 문제 5번의 설정이고, 이 값이 문서의 답입니다.':''));
+}
+
+/* ── §6 ── */
+var c6=0;
+function sitCards(){
+  var X=tableX(),mc=meanAx(X,0,false).m[0],mk=maskLab(80,'인천','one'),P=SENT;
+  var r4=viewSim('view',2,5,80),pd=pdSim('loc',80);
+  return [
+   {b:'칸이 수백만 개, 모든 칸에 같은 계산',h:'<b>배열 한 줄 (벡터화).</b> <code>(big + 5).sum()</code> — 칸이 '+fmtN(NS[6])+'개일 때 반복문 '+fmtMs(T_LOOP[6])+' 대 배열 한 줄 '+fmtMs(T_VEC[6])+', 약 '+Math.round(T_LOOP[6]/T_VEC[6])+'배였습니다(이 컴퓨터의 값). 칸이 몇 개 안 되면 오히려 배열이 느립니다(§1 의 8칸에서 '+ratioTxt(T_VEC[0],T_LOOP[0])+' 느림).'},
+   {b:'점수와 가산점 후보를 모든 짝으로',h:'<b>브로드캐스팅.</b> <code>arr[:, None] + bonuses[None, :]</code> — 모양 '+shp(X.shape)+' 표, 열 평균 '+mc.map(function(v){return f(v);}).join('·')+'. 결과의 <code>.shape</code> 를 찍어 의도한 모양인지 확인합니다(§2).'},
+   {b:'조건에 맞는 칸을 세고 거르기',h:'<b>불리언 마스크.</b> <code>mask = arr >= 80</code> — <code>mask.sum()</code> = '+mk.cnt+'명, <code>mask.mean()</code> = '+mk.ratio.toFixed(3)+', <code>arr[mask]</code> 는 새 배열입니다. 조건을 이으면 <code>(…) &amp; (…)</code> 로 괄호를 감쌉니다(§3).'},
+   {b:'일부를 고치되 원본은 지키기',h:'<b>복사 또는 loc.</b> <code>arr[2:5]</code> 는 뷰라 쓰면 원본이 '+r4.changed.length+'칸 바뀌고, <code>.copy()</code> 로 복사하면 0칸입니다. 표는 <code>df.loc[조건, 열] = 값</code> 한 번으로 '+pd.zeros+'줄을 고칩니다. 마스크는 값을 뽑아 쓰면 복사이지만 <code>arr[mask] = 0</code> 처럼 대입의 왼쪽에 쓰면 원본에 직접 씁니다(§4).'},
+   {b:'같은 계산을 여러 번 쓰기',h:'<b>함수와 모듈, pipe.</b> <code>def</code> 로 묶어 <code>prep.py</code> 에 두고 <code>df.pipe(clean).pipe(with_bonus, 10).pipe(capped, 100)</code> 로 잇습니다. 결과는 칸 '+P.n+'개, 평균 '+f(P.mean)+', 표준편차 '+f(P.sd)+' 입니다. 함수는 받은 것을 고치지 않고 새로 돌려줍니다(§5).'}];
+}
+function draw6(){
+  var cs=sitCards();
+  H('sitBtns6',cs.map(function(c,i){return '<button class="fb'+(i===c6?' on':'')+'" type="button" data-c="'+i+'">'+c.b+'</button>';}).join(''));
+  H('card6',cs[c6].h);
+}
+function fillConcl(){
+  var X=tableX(),mc=meanAx(X,0,false).m[0],a=maskLab(80,'인천','one'),b=maskLab(80,'인천','and'),c=maskLab(80,'인천','or'),cl=clipLab(90),v=viewSim('view',2,5,80),P=SENT;
+  H('conclAll',
+   '<p><b>(1) 속도.</b> 점수 8개를 되풀이한 '+fmtN(NS[6])+'칸에 가산점 5점을 더한 합은 반복문과 배열 한 줄이 모두 '+fmtN(loopTotal(NS[6],5))+' 입니다. 시간은 반복문 '+fmtMs(T_LOOP[6])+', 배열 한 줄 '+fmtMs(T_VEC[6])+' 로 약 '+Math.round(T_LOOP[6]/T_VEC[6])+'배 차이가 났습니다(이 컴퓨터의 값).</p>'+
+   '<p><b>(2) 모양.</b> 가산점 후보 0·3·5·10 을 학생마다 적용한 표의 모양은 '+shp(X.shape)+' 이고 열 평균은 '+mc.map(function(m){return f(m);}).join('·')+' 입니다.</p>'+
+   '<p><b>(3) 조건.</b> 80점 이상 <b>'+a.cnt+'명</b>(비율 '+a.ratio.toFixed(3)+'), 80점 이상이거나 인천 <b>'+c.cnt+'명</b>(둘 다 만족하면 '+b.cnt+'명), 90점으로 누른 평균 <b>'+f(cl.mean)+'</b> 입니다.</p>'+
+   '<p><b>(4) 원본.</b> <code>arr[2:5]</code> 는 뷰라 0 을 쓰면 원본의 '+v.changed.length+'칸이 바뀝니다. 원본을 지키려면 <code>.copy()</code> 를 하고, 표는 <code>df.loc[df["score"] &lt; 80, "score"] = 0</code> 한 줄로 고칩니다.</p>'+
+   '<p><b>(5) 재사용.</b> 도시별 요약 함수 <code>mean_sd</code>·받은 배열을 고치지 않는 가산점 함수 <code>add_bonus_ok</code> 와 표를 받는 함수들을 <code>prep.py</code> 에 두어 가산점 10점·상한 100점을 pipe 로 이으면 칸 <b>'+P.n+'</b>개, 평균 <b>'+f(P.mean)+'</b>, 표준편차 <b>'+f(P.sd)+'</b> 입니다.</p>');
+}
+
+/* ── 실행 ── */
+var PY_PREP="import pandas as pd\n\n\ndef mean_sd(x, ddof=1):\n    \"\"\"배열 x 의 평균과 표준편차(기본은 n-1)를 돌려줍니다.\"\"\"\n    return x.mean(), x.std(ddof=ddof)\n\n\ndef add_bonus_ok(x, bonus):\n    \"\"\"받은 배열 x 는 그대로 두고, 가산점을 더한 새 배열을 돌려줍니다.\"\"\"\n    return x + bonus\n\n\ndef clean(df):\n    \"\"\"점수가 빈 줄을 지운 새 표를 돌려줍니다.\"\"\"\n    return df.dropna(subset=[\"score\"])\n\n\ndef with_bonus(df, bonus=0):\n    \"\"\"점수에 가산점을 더한 새 표를 돌려줍니다. 원본 df 는 그대로입니다.\"\"\"\n    out = df.copy()\n    out[\"score\"] = out[\"score\"] + bonus\n    return out\n\n\ndef capped(df, top=100):\n    \"\"\"top 을 넘는 점수를 top 으로 누른 새 표를 돌려줍니다.\"\"\"\n    out = df.copy()\n    out[\"score\"] = out[\"score\"].clip(upper=top)\n    return out\n\n\ndef score_stats(df):\n    \"\"\"점수의 칸 수·평균·표준편차(n-1)를 돌려줍니다.\"\"\"\n    s = df[\"score\"]\n    return len(s), s.mean(), s.std()\n";
+var PY_CODE="import timeit\nimport warnings\nimport numpy as np\nimport pandas as pd\nfrom prep import mean_sd, add_bonus_ok, clean, with_bonus, capped, score_stats\n\ndf = pd.read_csv(\"scores.csv\")\nok = clean(df)                                   # 점수가 있는 8명\narr = ok[\"score\"].to_numpy()\ncity = ok[\"city\"].to_numpy()\n\n# 1) 반복문과 배열 한 줄\nbig = np.resize(arr, 8_000_000)                  # 점수 8개를 되풀이해 800만 칸으로\nlst = big.tolist()\ndef loop():\n    total = 0.0\n    for v in lst:\n        total += v + 5\n    return total\ndef vec():\n    return (big + 5).sum()\nprint(loop() == vec(), vec())\nt_loop = min(timeit.repeat(loop, number=1, repeat=3))\nt_vec = min(timeit.repeat(vec, number=10, repeat=3)) / 10\nprint(f\"반복문 {t_loop * 1000:.0f} ms, 배열 한 줄 {t_vec * 1000:.1f} ms\")\n\n# 2) 모양이 다른 배열끼리\nbonuses = np.array([0, 3, 5, 10])\ntable = arr[:, None] + bonuses[None, :]          # (8,1) + (1,4) -> (8,4)\nprint(table.shape, table.mean(axis=0))\ndev = table - table.mean(axis=0)                 # (8,4) - (4,)\nprint(np.allclose(dev, dev[:, [0]]))\ntry:\n    table - table.mean(axis=1)                   # (8,4) - (8,)\nexcept ValueError as e:\n    print(\"ValueError:\", e)\nprint((table - table.mean(axis=1, keepdims=True)).shape)\n\n# 3) 조건을 거는 마스크\nmask = arr >= 80\nprint(mask.sum(), mask.mean())\nprint(arr[mask])\nprint(np.where(mask, \"합격\", \"불합격\"))\nprint(((arr >= 80) & (city == \"인천\")).sum(), ((arr >= 80) | (city == \"인천\")).sum())\nprint(f\"{np.clip(arr, 0, 90).mean():.2f}\")\ntry:\n    arr >= 80 & city == \"인천\"                   # 괄호를 빼면\nexcept TypeError as e:\n    print(\"TypeError:\", e)\n\n# 4) 뷰와 복사\nt = ok.copy()\ncol = t[\"score\"].to_numpy()                      # 표의 열에서 꺼낸 배열도 뷰\ncol[0] = 999\nprint(np.shares_memory(col, t[\"score\"].to_numpy()), t[\"score\"].iloc[0])\na1 = arr.copy()\nv = a1[2:5]\nv[:] = 0\nprint(a1)\na2 = arr.copy()\nc = a2[2:5].copy()\nc[:] = 0\nprint(a2)\na3 = arr.copy()\nw = a3[a3 >= 80]\nw[:] = 0\nprint(a3)\na5 = arr.copy()\na5[a5 >= 80] = 0                                 # 대입의 왼쪽에 쓰면 원본에 씀\nprint(a5)\nprint(np.shares_memory(arr, arr[2:5]), np.shares_memory(arr, arr[arr >= 80]))\nl1 = arr.tolist()\npart = l1[2:5]\npart[:] = [0, 0, 0]\nprint(l1)\nd = df.copy()\nwith warnings.catch_warnings(record=True) as caught:\n    warnings.simplefilter(\"always\")\n    d[d[\"score\"] < 80][\"score\"] = 0\nprint([w.category.__name__ for w in caught], (d[\"score\"] == 0).sum())\nd.loc[d[\"score\"] < 80, \"score\"] = 0\nprint((d[\"score\"] == 0).sum())\n\n# 5) 함수와 모듈\nfor name in [\"서울\", \"부산\", \"대구\", \"인천\"]:\n    m, sd = mean_sd(arr[city == name])\n    print(f\"{name} {m:.2f} {sd:.2f}\")\n\ndef add_bonus_bad(x, bonus):\n    x += bonus                                   # 받은 배열을 그 자리에서 고침\n    return x\na4 = arr.copy()\nadd_bonus_bad(a4, 5)\nadd_bonus_bad(a4, 5)\nprint(a4[:3])\na6 = arr.copy()\nout6 = add_bonus_ok(a6, 5)\nadd_bonus_ok(a6, 5)\nprint(a6[:3], out6[:3])\n\ndef seen_bad(name, seen=[]):\n    seen.append(name)\n    return seen\ndef seen_ok(name, seen=None):\n    seen = [] if seen is None else seen\n    seen.append(name)\n    return seen\nprint(seen_bad(\"서울\"))\nprint(seen_bad(\"부산\"))\nprint(seen_ok(\"서울\"))\nprint(seen_ok(\"부산\"))\n\nn, m, sd = score_stats(df.pipe(clean).pipe(with_bonus, 10).pipe(capped, 100))\nprint(n, f\"{m:.2f}\", f\"{sd:.2f}\")\n";
+var PY_OUT="True 700000000.0\n반복문 139 ms, 배열 한 줄 2.2 ms\n(8, 4) [82.5 85.5 87.5 92.5]\nTrue\nValueError: operands could not be broadcast together with shapes (8,4) (8,) \n(8, 4)\n5 0.625\n[85. 92. 88. 95. 81.]\n['불합격' '합격' '합격' '불합격' '합격' '불합격' '합격' '합격']\n1 6\n81.62\nTypeError: unsupported operand type(s) for &: 'int' and 'str'\nTrue 999.0\n[78. 85.  0.  0.  0. 74. 95. 81.]\n[78. 85. 92. 67. 88. 74. 95. 81.]\n[78. 85. 92. 67. 88. 74. 95. 81.]\n[78.  0.  0. 67.  0. 74.  0.  0.]\nTrue False\n[78.0, 85.0, 92.0, 67.0, 88.0, 74.0, 95.0, 81.0]\n['SettingWithCopyWarning'] 0\n3\n서울 76.00 2.83\n부산 83.00 2.83\n대구 90.00 2.83\n인천 81.00 19.80\n[ 88.  95. 102.]\n[78. 85. 92.] [83. 90. 97.]\n['서울']\n['서울', '부산']\n['서울']\n['부산']\n8 91.62 8.26\n";
+function drawAll(){draw1();draw2();draw2b();draw3();draw3b();draw4();draw4b();draw5();draw5b();draw5c();draw5d();draw6();}
+buildDataTable();text1();text2();text2c();text3();text3c();text4();text4c();text5();fillConcl();
+T('pyPrep',PY_PREP);T('pyPrep5',PY_PREP);T('pyCode',PY_CODE);T('pyOut',PY_OUT);
+drawAll();
+$('dlCsv').addEventListener('click',downloadCsv);
+$('togTb').addEventListener('click',function(){var b=$('dtabBox'),o=b.style.display==='none';b.style.display=o?'':'none';$('togTb').textContent=o?'점수표 접기':'점수표 펼치기';});
+$('stepBtns1').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;s1=+b.getAttribute('data-s');draw1();});
+$('sK1').addEventListener('input',function(){k1=+$('sK1').value;draw1();});
+$('sB1').addEventListener('input',function(){b1=+$('sB1').value;draw1();});
+$('aBtns2').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ak2=b.getAttribute('data-k');draw2();});
+$('bBtns2').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;bk2=b.getAttribute('data-k');draw2();});
+$('axBtns2b').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ax2=+b.getAttribute('data-a');draw2b();});
+$('cbKeep2b').addEventListener('change',function(){keep2=$('cbKeep2b').checked;draw2b();});
+function setT3(v){t3=v;$('sT3').value=v;$('sT3b').value=v;draw3();draw3b();}
+$('sT3').addEventListener('input',function(){setT3(+$('sT3').value);});
+$('sT3b').addEventListener('input',function(){setT3(+$('sT3b').value);});
+$('sU3').addEventListener('input',function(){u3=+$('sU3').value;draw3b();});
+$('cityBtns3').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;pick3=b.getAttribute('data-c');draw3();});
+$('opBtns3').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;op3=b.getAttribute('data-o');draw3();});
+$('sA4').addEventListener('input',function(){a4=+$('sA4').value;if(b4<=a4){b4=a4+1;$('sB4').value=b4;}draw4();});
+$('sB4').addEventListener('input',function(){b4=+$('sB4').value;if(b4<=a4){a4=b4-1;$('sA4').value=a4;}draw4();});
+$('modeBtns4').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;m4=b.getAttribute('data-m');draw4();});
+$('sT4').addEventListener('input',function(){t4=+$('sT4').value;draw4b();});
+$('pdBtns4').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;pm4=b.getAttribute('data-m');draw4b();});
+$('fnBtns5').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fm5=b.getAttribute('data-m');draw5();});
+$('edBtns5').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var c=b.getAttribute('data-c');
+  if(c==='reset'){CITIES.forEach(function(x){ed5[x]=false;});edFn=false;}
+  else if(fm5==='copy'){ed5[c]=!ed5[c];}
+  else{edFn=!edFn;}
+  draw5();});
+$('callBtns5b').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-f');
+  if(k==='reset'){arr5=CLEAN.slice();ret5=null;calls5={bad:0,ok:0};}
+  else if(k==='bad'){ret5=addBad(arr5,5);calls5.bad++;}
+  else{ret5=addOk(arr5,5);calls5.ok++;}
+  draw5b();});
+$('cityCall5c').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var c=b.getAttribute('data-c');
+  if(c==='reset'){log5c=[];def5=[];}
+  else{def5.push(c);log5c.push({n:c,bad:def5.slice(),ok:[c]});}
+  draw5c();});
+$('sBo5').addEventListener('input',function(){bo5=+$('sBo5').value;draw5d();});
+$('sTop5').addEventListener('input',function(){top5=+$('sTop5').value;draw5d();});
+$('ordBtns5').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ord5=b.getAttribute('data-o');draw5d();});
+$('sitBtns6').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;c6=+b.getAttribute('data-c');draw6();});
+window.addEventListener('resize',drawAll);
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

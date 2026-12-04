@@ -1,0 +1,1083 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 17장 · 선형 회귀와 규제 모델들 (닮은 열·주성분 회귀·PLS·능형·라쏘 — 분자 기술자로 활성 예측)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../adp/apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+
+td code,th code{overflow-wrap:anywhere}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#tb7 td:first-child{white-space:nowrap}
+.two>*{min-width:0}
+.fb[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dtab tr.tst td{color:var(--warn);font-weight:700}
+.rep b{color:var(--accent)}
+.mapt td{font-size:.8rem}
+.mapt td.l2{white-space:normal;min-width:11rem}
+.gt td.ok{color:var(--good);font-weight:700}
+
+.eq math[display="block"]{margin:1.1rem 0}
+
+.gt.click td.cell{cursor:pointer}
+.gt td.bst{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.cand{box-shadow:inset 0 0 0 2px var(--accent2)}
+.gt td.bst.cand{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.pick,.gt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+td.l2{text-align:left}
+.rowlab+.cmdrow{margin-top:.2rem}
+.ivrow{font-size:.84rem;margin:.2rem 0}
+.sub2{font-size:.84rem;color:var(--soft)}
+
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 고급 파트 · 선형 회귀와 규제 모델들</span></nav>
+
+<p class="eyebrow">빅데이터 분석 17장 · 문서형 실험실</p>
+<h1>닮은 열이 많으면 최소제곱이 흔들립니다 — 분자 기술자로 활성을 맞히는 방법 넷<small>8장(선형 회귀)에서는 닮은 두 열이 있으면 자료가 각자의 몫을 가르지 못한다는 것을 보았고, 14장(데이터 전처리)에서는 닮은 열을 새 축으로 바꾸는 주성분을, 15장(과적합과 교차검증)에서는 계수에 벌점을 매기는 능형이라는 이름을 만났습니다. 이 편은 그 세 갈래를 한 자료 위에서 이어 풉니다. 화합물 48건 가운데 훈련 조로 쓰는 앞 32건에서, 기술자 열이 12개이고 몇 열이 서로 닮은 자료의 최소제곱 계수가 왜 흔들리는지 보고, 그 흔들림을 방향을 줄여서(주성분 회귀·부분최소제곱, §2), 계수의 크기를 눌러서(능형, §3), 열을 아예 빼서(라쏘, §4) 다루는 법이 어떻게 다른지, 새 화합물의 활성을 맞히는 데 어느 쪽이 나은지, 그리고 그 말을 얼마나 믿을 수 있는지를 직접 만져 본 뒤 한 단락의 보고로 묶습니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 훈련 32건으로 눈금 맞춘 표의 VIF 12개와 XᵀX 의 고유값, 최소제곱 계수 12개와 24건씩 60번 뽑아 맞춘 계수의 흔들림, 성분 수 1~12 에서 주성분 회귀와 PLS 의 5겹 RMSE, 능형 α 11칸과 라쏘 λ 8칸의 5겹 RMSE 와 계수, 다섯 방법의 설정 고르기와 시험 조 16건·큰 시험 자료 채점을 쓰는 순서입니다.">
+  <b>[문제]</b> 신약 후보 물질인 화합물 48건을 합성해 <b>활성</b>(activity — 표적에 얼마나 강하게 듣는지 잰 수이고 클수록 강합니다)을 쟀습니다. 48건은 앞으로 합성할 같은 계열의 화합물에서 뽑은 <b>표본</b>으로 읽습니다. 열은 모두 열네 개입니다. <code>id</code> 번호, <code>x1</code>~<code>x12</code> 는 분자의 성질(질량·전하의 쏠림·부피 같은 것)을 숫자로 잰 <b>기술자</b> (descriptor) 열 12개(열 이름은 번호만 붙였고 몇 열이 어떤 성질인지는 문제가 알려 주지 않습니다), <code>activity</code> 는 맞힐 목표(target)입니다. 1~32번 32건을 <b>훈련 조</b>, 33~48번 16건을 처음부터 따로 떼어 둔 <b>시험 조</b>(채점용)로 둡니다. 계수는 절편까지 13개인데 훈련 건수는 32건이라, 건수가 계수 수의 세 배도 못 됩니다. 기술자는 모두 훈련 조의 평균과 표준편차(건수 n 으로 나눈 값)로 눈금을 맞춘 뒤 씁니다(9장 §4 의 눈금 맞추기이고, 14장 §1 에서는 표준화라 부른 것과 같은 일입니다. 열의 단위가 계수와 벌점의 크기를 좌우하지 않게 하려는 것입니다). 모델을 고르는 일은 훈련 조 안의 5겹에서만 하고, 시험 조는 §6 에서 한 번만 엽니다(15장 §5).<br>
+  <b>이 자료로 무엇을 묻는가</b> — <b>"열이 훈련 건수에 비해 많고 몇 열이 서로 닮은 자료에서 보통의 최소제곱은 왜 흔들리고, 방향을 줄이는 방법(주성분 회귀·PLS)·계수를 누르는 방법(능형)·열을 빼는 방법(라쏘)(이름은 §2~§4 에서 하나씩 정의합니다)은 그 흔들림을 어떻게 다르게 다루며, 새 화합물의 활성을 맞히는 데 어느 쪽이 나은가. 그리고 그 말을 얼마나 믿을 수 있는가."</b> 여섯 가지를 풉니다.
+  <ol>
+    <li>훈련 32건으로 눈금 맞춘 표의 VIF 12개와 XᵀX 의 고유값 12개, 최소제곱 계수 12개를 쓰고, 훈련 건에서 24건씩 60번 뽑아 다시 맞췄을 때 계수가 흔들리는 폭을 쓰세요(§1).</li>
+    <li>성분 수 k = 1~12 에서 주성분 회귀와 PLS 의 5겹 RMSE 를 쓰고, 두 방법의 첫 방향이 몇 도 벌어지는지 쓰세요(§2).</li>
+    <li>능형의 α 11칸(0.1~200)의 5겹 RMSE 와 α = 1·10 의 계수 12개를 쓰세요(§3).</li>
+    <li>라쏘의 λ 8칸(0.01~2)의 5겹 RMSE 와 살아남는 열 수, λ = 0.1·0.5 의 계수 12개를 쓰세요(§4).</li>
+    <li>다섯 방법(최소제곱·주성분 회귀·PLS·능형·라쏘)의 설정을 5겹으로 고르고, 시험 조 16건과 큰 시험 자료 2,000건으로 한 번씩 채점하세요(§5).</li>
+    <li>위의 결과를 한 단락으로 보고하세요(§6).</li>
+  </ol>
+  <details><summary>자료를 만든 규칙 (교재가 가상 자료를 만든 방법 — 현장에서는 알 수 없는 정보입니다)</summary>
+    <p style="font-size:.86rem;margin:.4rem 0">풀이는 이 규칙을 쓰지 않고 표만 보고 갑니다. 규칙은 "큰 시험 자료"와 "새로 만든 자료 100벌"을 같은 방식으로 따로 만들 때만 씁니다. 아래 규칙만으로 48줄을 만들면 내려받는 파일과 한 글자도 다르지 않은 같은 파일이 나옵니다. 파일의 첫 줄은 <code>id,x1,x2,…,x12,activity</code> 이고, 이어서 화합물마다 <code>번호,x1~x12 (소수 셋째 자리),activity (소수 둘째 자리)</code> 한 줄이며, 줄마다 끝에 줄바꿈이 하나씩 있습니다(소수점 아래 값이 0 에 가까워 −0.000 으로 나오면 0.000 으로 적습니다).</p>
+    <ul style="font-size:.86rem;margin:.3rem 0;padding-left:1.2rem">
+      <li>난수: 변수 번호 k = 0, 1, …, 15 마다 시드 <code>기준시드 + 17×k</code> 를 주고 아래 발생기에서 <code>2n</code> 개씩 차례로 뽑습니다(n 은 만들 건수, 이 48건의 기준시드는 3000). 발생기(mulberry32)는 시드를 한 번 섞고 시작하므로 이웃한 시드에서도 서로 닮지 않은 수열이 나옵니다. 모든 곱셈·덧셈은 32비트 정수로 하고 넘친 윗자리는 버립니다. <code>≫</code> 는 비트를 오른쪽으로 미는 것, <code>⊕</code> 는 비트별 배타적 논리합(XOR), <code>|</code> 는 비트별 논리합(OR)이고, 숫자 앞의 <code>0x</code> 는 16진수 표기입니다.
+        <ul style="margin:.2rem 0;padding-left:1.1rem">
+          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다.</li>
+          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code> (0 이상 1 미만).</li>
+        </ul></li>
+      <li>종 모양 난수: 변수 k 의 난수 <code>a[0]</code>~<code>a[2n−1]</code> 에서 i 번째 화합물(i = 0, …, n−1)의 값은 <code>z = √(−2·ln(1 − a[i]))·cos(2π·a[n+i])</code> 입니다. 균일한 난수 둘로 "평균 0, 표준편차 1 의 종 모양 난수"를 만드는 공식(Box-Muller)입니다.</li>
+      <li>변수 번호의 역할: k = 0, 1, 2 는 세 <b>요인</b> u(질량 계열)·v(전하 계열)·w(부피 계열), k = 3~9 는 열마다 따로 더하는 잡음 e1~e7, k = 10~14 는 요인 없이 독립인 열 x8~x12 자체, k = 15 는 활성의 잡음 ε 입니다.</li>
+      <li>기술자: <code>x1 = u + 0.25·e1</code>, <code>x2 = u + 0.25·e2</code> (같은 요인 u 에 잡음만 다른 두 열), <code>x3 = v + 0.25·e3</code>, <code>x4 = v + 0.25·e4</code>, <code>x5 = w + 0.3·e5</code>, <code>x6 = w + 0.3·e6</code>, <code>x7 = w + 0.3·e7</code>, <code>x8~x12</code> 는 k = 10~14 의 값 그대로. 열 값은 소수 셋째 자리로 반올림하고(<code>f"{x:.3f}"</code>) 이후 계산은 반올림한 값으로 합니다.</li>
+      <li><code>activity</code> = <code>50 + 5·u + 2.5·v + 2.5·ε</code> 를 소수 둘째 자리로 반올림. 활성은 질량 계열 u 와 전하 계열 v 에만 달려 있어서, 활성을 정말로 움직이는 것은 x1~x4 의 두 닮은 쌍이고 부피 계열 x5~x7 과 x8~x12 는 활성과 관계가 없습니다.</li>
+      <li><b>큰 시험 자료</b>: 같은 규칙에서 기준시드를 424242 로, 건수를 2,000 으로 바꿔 만든 것입니다. <b>새로 만든 자료 100벌</b>: r = 0~99 번째 자료는 기준시드 <code>9000 + 101×r</code> 로 같은 규칙을 32건만큼 만든 것입니다(훈련 조와 같은 건수). §5 슬라이더의 자료 번호 N = 1~100 은 r = N − 1 이고(번호 1 이 기준시드 9000), 번호 0 은 이 편의 48건 자료입니다. 이 100벌은 §1~§6 의 "100벌 확인"에만 쓰고 답안 코드(§7)에는 넣지 않았습니다. §6 끝의 마지막 실험은 활성만 <code>50 + 1.1·(x1 + x2 + … + x12) + 2.5·ε</code> 로 바꾼 같은 시드의 자료를 씁니다(기술자는 그대로).</li>
+    </ul>
+  </details>
+  <div class="two">
+    <div><div class="rowlab">연습에 쓰는 규칙 — 모두 고정되어 있습니다</div>
+      <p style="font-size:.86rem;margin:.3rem 0"><b>5겹</b>: 훈련 조 <span class="qv-ntr"></span>건에 시드 101 로 난수를 하나씩 붙이고, 작은 난수부터 순위 0, 1, 2, …를 매깁니다(같은 값이면 먼저 나온 것이 앞). 건 번호가 아니라 이 <b>순위를 5 로 나눈 나머지</b>가 그 건의 조 번호입니다(순위 0·5·10·… 은 0조, 순위 1·6·11·… 은 1조, …). 조마다 한 번씩 검증으로 씁니다. 눈금 맞추기와 모델 맞추기는 폴드마다 훈련 쪽으로만 합니다. 5겹 RMSE 는 조별 RMSE 의 평균, 표준오차는 조별 RMSE 의 표준편차 ÷ √5 입니다(13장·15장). <b>뽑아 맞추기 60번</b>(§1·§4): 시드 777 로 난수 60×32 개를 만들어 32개씩 끊고, 끊음마다 작은 값부터 번호를 매긴 순서의 앞 m건을 훈련 32건에서 뽑아 그 m건으로 눈금을 맞추고 모델을 맞춥니다. <b>설정 격자</b>: 능형 α = 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 라쏘 λ = 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 성분 수 k = 1~12. <b>설정 고르기</b>: 5겹 RMSE 가 가장 낮은 칸(같으면 앞 칸). 한 표준오차 규칙(15장 §4)은 §6 의 팝업에서 따로 봅니다. 라쏘의 좌표하강은 계수가 한 바퀴에 10<sup>−10</sup> 넘게 안 바뀌면 멈춥니다.</p></div>
+    <div><div class="rowlab">점수 표기와 앞 장에서 온 낱말</div>
+      <p style="font-size:.86rem;margin:.3rem 0">RMSE·계수·상관·비율은 소수 셋째 자리까지 <code>f"{x:.3f}"</code> 꼴로, VIF·고유값은 소수 첫째 자리까지, α·λ·k 는 격자의 값 그대로 씁니다. 1~16장에서 정의한 낱말(표본·시드·눈금 맞추기·VIF·주성분·5겹 교차검증·표준오차·시험 조와 훈련 조·RMSE·하이퍼파라미터·한 표준오차 규칙)은 다시 풀지 않고 쓰는 자리에서 한 구절로만 되짚습니다. 이 편의 숫자는 모두 이 자료의 값이며, 표시된 숫자를 한 곳에서 바꾸면 그 숫자를 쓰는 모든 곳이 함께 바뀝니다.</p></div>
+  </div>
+  <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (compounds17.csv)</button></div>
+  <div class="dtab" id="dtabBox" style="display:none">
+    <div class="rowlab">compounds17.csv (<span class="qv-nall"></span>줄, 마지막 열은 이 편이 붙인 표시로 파일에는 없습니다)</div>
+    <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>위 <b>내려받기</b> 단추로 <code>compounds17.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
+    <li>코드는 파일 하나 <code>project17.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python project17.py</code> 를 입력하면 몇 초 안에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다(<code>root_mean_squared_error</code> 는 scikit-learn 1.4 부터 있습니다). 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, scikit-learn 1.8.0 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="note"><b>이 편의 문자 약속</b> — 앞 장의 문자와 겹치는 것을 먼저 갈라 둡니다. <b>w</b>(w_j, ŵ)는 회귀 <b>계수</b>이고, PLS 의 <b>방향</b>은 <b>d</b> 로 따로 씁니다(§2). <b>λ</b> 는 이 편에서 라쏘의 벌점 세기이며 14장 Box-Cox 의 지수 λ, 16장의 예측을 미는 배수 λ 와 다릅니다. <b>s</b> 는 XᵀX 의 고유값(§1)이고 8장의 잔차 표준오차 s 와 다릅니다. <b>k</b> 는 남기는 성분의 수이고 10장 kNN 의 이웃 수 k 와 다릅니다. <b>V</b> 는 고유값마다의 방향(길이 1 인 벡터, 14장 §3 의 고유벡터)을 열로 모은 행렬입니다. <b>α</b>(능형의 벌점 세기)는 15장과 같은 뜻이고, <b>ρ</b>(§4)는 상관계수가 아니라 소프트 임계값에 들어가는 값입니다. n 은 건수, m 은 §1 에서 뽑는 건수입니다. 이 편에서는 따로 말하지 않으면 이 뜻입니다.</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>XᵀX 의 고유값 s·계수의 분산이 s 에 반비례한다는 것 — §1</li>
+    <li>주성분 회귀 (PCR)·부분최소제곱 (PLS)·성분 수 k·가중치 — §2</li>
+    <li>능형의 풀이 (XᵀX + αI)·방향별로 믿는 비율 s ÷ (s + α) — §3</li>
+    <li>라쏘 (lasso)·소프트 임계값·좌표하강·살아남은 열 — §4</li>
+    <li>다섯 방법의 겨루기·새 자료 100벌의 짝 차이 — §5, 보고 — §6</li>
+  </ol>
+  <div class="note">이 장의 범위를 넘는 것은 그 자리에서 어느 장에서 더 깊이 다루는지 가리킵니다. 선형이라는 가정 자체를 내려놓는 모델은 18장(비선형 회귀 모델)입니다. 이 시리즈 어느 장에서도 다루지 않는 것(엘라스틱넷·벌점이 있는 계수의 신뢰구간과 p 값·목표가 여럿인 PLS)은 맨 아래 「물으세요」에 질문으로만 남겨 두었습니다. 이 편의 벌점은 선형 회귀의 계수에 매기는 것만 다루며, 분류 모델의 규제 세기 C(10장)와 같은 생각이지만 이 편에서 이어 풀지 않습니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>진단 → 방향 줄이기 → 크기 누르기 → 열 빼기 → 겨루기</b> 다섯 걸음입니다. 앞 장의 다섯 걸음 흐름(13장의 만나기·잣대·단순·유연·선택)과 견주면 이 편은 그 가운데 <b>유연</b>한 모델과 <b>선택</b> 사이에서, 열이 많을 때 모델을 얌전하게 만드는 길 셋을 펼친 것입니다. 어느 걸음에서나 모델은 훈련 조 안에서만 맞추고 고르며, 시험 조는 §6 에서 한 번만 엽니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th><th>앞 장에서 온 도구</th></tr>
+    <tr><td>§1 닮은 열</td><td class="l">최소제곱의 계수가 흔들리는 모습과 그 까닭(고유값)을 재고, 손으로 열을 빼 보기</td><td><b>진단</b></td><td class="l">8장 §1 최소제곱·§6 VIF, 14장 §3 고유값</td></tr>
+    <tr><td>§2 방향 줄이기</td><td class="l">주성분 회귀와 PLS 로 쓸 방향 몇 개만 남기기</td><td><b>방향 줄이기</b></td><td class="l">14장 §3·§4 주성분, 15장 §3 5겹</td></tr>
+    <tr><td>§3 크기 누르기</td><td class="l">능형의 풀이와 방향별 믿는 비율</td><td><b>크기 누르기</b></td><td class="l">15장 §2 능형·벌점 세기 α</td></tr>
+    <tr><td>§4 열 빼기</td><td class="l">라쏘가 계수를 정확히 0 으로 만드는 원리와 변수 선택의 불안정</td><td><b>열 빼기</b></td><td class="l">15장 §2 가 미룬 라쏘</td></tr>
+    <tr><td>§5 겨루기</td><td class="l">다섯 방법의 설정을 5겹으로 고르고, 새 자료 100벌에서 누가 이기는지 재기</td><td><b>겨루기</b></td><td class="l">15장 §4 설정 고르기, 16장 §4 짝 차이</td></tr>
+    <tr><td>§6 보고</td><td class="l">시험 조 16건을 한 번 열어 처음 물음에 한 단락으로 답하기</td><td><b>겨루기</b>(착지)</td><td class="l">13장 §5 보고</td></tr>
+    <tr><td>§7 답안과 요점</td><td class="l">Python 코드와 출력, 외울 것</td><td>전 걸음</td><td class="l">13장 §6</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§6 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 열이 12개이고 몇 열이 서로 닮은 자료에서, 최소제곱이 내놓은 계수를 믿어도 되나</h2>
+<p class="where">뼈대 걸음 <b>진단</b> — 최소제곱이 어디서 어떻게 흔들리는지 잽니다. 8장 §1 의 최소제곱, §6 의 닮은 열과 VIF, 14장 §3 의 고유값을 씁니다.</p>
+<p style="font-size:.94rem">8장 §6 에서는 닮은 두 열이 있으면 자료가 각자의 몫을 가르지 못하고, 그 정도를 VIF (variance inflation factor, 한 열을 나머지 열들로 설명한 R² 로 1 ÷ (1 − R²) 을 구한 값이며 5 초과를 주의, 10 초과를 심각으로 봅니다)로 잰다고 했습니다. 이 자료에서는 그 일이 세 곳에서 일어납니다. 훈련 32건으로 눈금을 맞춘 표에서 열끼리의 상관을 재면 x1 과 x2 는 <span class="qv-c12"></span>, x3 와 x4 는 <span class="qv-c34"></span>, x5·x6·x7 은 서로 <span class="qv-ctrioLo"></span>~<span class="qv-ctrioHi"></span> 로 닮았고, x8~x12 는 어느 열과도 상관의 크기가 <span class="qv-cOth"></span> 이하라 닮은 열이 없습니다. VIF 는 한 열을 나머지 열로 설명한 R² 에서 1 ÷ (1 − R²) 로 구하는데, 12열을 한꺼번에 구할 때는 상관행렬의 역행렬의 대각선 원소가 바로 그 값이어서(알려진 성질입니다) 그렇게 계산했고, 아래 표에서 x1~x4 는 <span class="qv-vifPairLo"></span>~<span class="qv-vifPairHi"></span>, x5~x7 은 <span class="qv-vifTrioLo"></span>~<span class="qv-vifTrioHi"></span>, 나머지 다섯 열은 <span class="qv-vifOthLo"></span>~<span class="qv-vifOthHi"></span> 입니다.</p>
+<div class="tbwrap"><table class="gt" id="tb1v"></table></div>
+<p style="font-size:.94rem">표의 마지막 줄이 이 절의 물음입니다. 활성과 상관이 거의 없는 부피 계열 x5·x6·x7(상관의 크기 <span class="qv-trioYLo"></span>~<span class="qv-trioYHi"></span>)에 최소제곱은 <span class="qv-ols5"></span>·<span class="qv-ols6"></span>·<span class="qv-ols7"></span> 이라는 크고 서로 반대인 계수를 주었고, 세 계수의 합은 <span class="qv-olsTrioSum" data-j="ro"></span> 작아 이 세 열이 하는 일은 거의 서로 상쇄됩니다. 닮은 열 사이에서 몫을 어떻게 나누든 합이 같으면 훈련 자료의 오차는 거의 같습니다(열이 완전히 같으면 똑같고, 이 자료처럼 아주 닮았지만 같지는 않으면 몫을 옮긴 만큼 조금씩 늘어나는데, 그 정도를 아래에서 고유값으로 잽니다). 그래서 최소제곱은 몫을 나누는 방식을 자료의 잡음이 정하는 대로 따라갑니다. 그렇다면 이 계수를 믿어도 될까요? 믿을 만한 계수라면 자료가 조금 달라져도 크게 안 변해야 합니다. 이를 확인하려면 자료가 조금씩 달라질 때를 만들어 보면 됩니다. 훈련 32건에서 m건만 뽑아(한 건을 두 번 뽑지 않습니다. 32건을 되돌려 넣으며 다시 뽑는 16장의 부트스트랩과 다릅니다) 다시 맞추는 일을 60번 되풀이해 직접 확인합니다. m 을 32 로 두면 매번 같은 32건이라 흔들림이 0 이고, m 을 줄일수록 자료가 달라지는 폭이 커집니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 점들이 어떤 모양으로 놓이는지(한 계수가 크면 짝 열의 계수는 어떻게 되는지) 2) 슬라이더로 m 을 줄이면 퍼짐이 어떻게 달라지는지 3) 표에서 두 계수의 합의 표준편차가 각 계수의 표준편차보다 작은지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">훈련 32건에서 m건씩 60번 뽑아 최소제곱을 다시 맞춘 계수 (점 하나 = 한 번의 맞춤, 별 = 32건 전부로 맞춘 값)</div>
+  <div class="rowlab">닮은 묶음</div>
+  <div class="cmdrow" id="md1g"></div>
+  <div class="ctrl"><label for="sM1">뽑는 건수 m (32건 중)</label><input type="range" id="sM1" min="16" max="30" step="2" value="24"><output id="oM1"></output></div>
+  <canvas id="cv1a"></canvas>
+  <div class="tbwrap"><table class="gt" id="tb1a"></table></div>
+  <div class="readout" id="ro1a"></div>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> m = 24 로 60번 뽑아 맞췄을 때 x1 의 계수는 표준편차 <span class="qv-sd1"></span>, x2 는 <span class="qv-sd2" data-j="ro"></span> 흔들리는데 둘의 합은 <span class="qv-sdS" data-j="ro"></span> 훨씬 덜 흔들립니다. 점들은 한 계수가 크면 짝 열의 계수가 작아지는 오른쪽 아래로 내려가는 선을 따라 놓이고(상관 <span class="qv-r12"></span>), x3·x4 도 같습니다(합의 표준편차 <span class="qv-sdS34"></span>, 각각 <span class="qv-sd3"></span>·<span class="qv-sd4"></span>). m 을 16 에서 30 까지 어디로 옮겨도 세 묶음 모두 합의 표준편차가 묶음 안 각 계수의 표준편차보다 작았습니다. 자료가 조금 달라질 때마다 "몫을 x1 에 몰지 x2 에 몰지"가 바뀌므로 닮은 열의 개별 계수는 해석할 수 없고, 합만이 자료가 말해 주는 값입니다. 이 60번 뽑기는 같은 32건에서 겹치게 뽑은 것이라 새 화합물을 합성해 얻는 새 자료의 흔들림을 그대로 재는 값은 아닙니다. 대신 열이 닮았을 때 계수가 자료에 따라 어떤 모양으로 움직이는지(한 계수가 크면 짝 열의 계수가 작아지는 모양)를 보여 줍니다.</p></div>
+<div class="qna" data-label="VIF 가 큰 열은 빼야 하나요?" data-q="VIF 가 크면 그 열을 빼는 것이 맞나요?">
+  <p>VIF 는 열이 다른 열들을 닮은 정도만 재고 활성과의 관계는 보지 않습니다. 이 자료에서 VIF 가 가장 큰 열은 x5~x7(<span class="qv-vifTrioLo"></span>~<span class="qv-vifTrioHi"></span>)인데 활성과는 거의 무관한 열이라, 위 단추로 VIF 10 초과를 모두 빼 보면(남는 열 <span class="qv-pv10cols"></span>) 큰 시험 자료 RMSE 가 <span class="qv-pa_big"></span> 에서 <span class="qv-pv10_big"></span> 로 내려가고 5겹 RMSE 는 <span class="qv-pa_cv"></span> 에서 <span class="qv-pv10_cv"></span> 로 올라가지만 그 차이는 표준오차(<span class="qv-pa_se"></span>) 안쪽입니다. 이 자료에서는 그 문턱이 맞는 셈입니다. 그런데 문턱을 VIF 5 초과로 낮추면 활성을 정말로 움직이는 x1~x4(VIF <span class="qv-vifPairLo"></span>~<span class="qv-vifPairHi"></span>)까지 빠져(남는 열 <span class="qv-pv5cols"></span>) 큰 시험 자료 RMSE 가 <span class="qv-pv5_big"></span> 로 올라가 훈련 평균만 찍는 기준선(<span class="qv-base_big"></span>)<span class="qv-pv5_cmp"></span>. VIF 는 활성과의 관계를 모르는 잣대라서 문턱을 어디에 두든 어느 열이 필요한지는 알려 주지 못하고, 닮은 열 가운데 어느 열을 남길지는 활성과의 관계로 따로 정해야 합니다. 8장 §6 의 "점수와의 관련이 더 약한 쪽을 뺀다"는 기준도 같은 이야기입니다.</p>
+</div>
+
+<p style="font-size:.94rem"><b>왜 이렇게 되는가.</b> 열이 닮으면 32건이 12개 방향으로 고르게 퍼지지 못하고 몇 방향으로 쏠립니다. 쏠린 정도를 방향마다 재는 수가 눈금 맞춘 표 X(32건 × 12열)에서 만든 행렬 XᵀX(Xᵀ 는 X 의 가로세로를 바꾼 것)의 <b>고유값</b> (eigenvalue) s 입니다. 큰 순서로 s1 ≥ s2 ≥ … ≥ s12 라 하면, s 는 "그 방향으로 32건이 얼마나 퍼졌는가"입니다(14장 §3 의 고유값은 같은 일을 공분산행렬로 한 값이라 여기 s 를 n − 1 = 31 로 나눈 값과 같습니다. 이 편은 건수가 쌓인 XᵀX 로 씁니다). 많이 퍼진 방향에서는 자료가 계수를 잘 정하고, 거의 안 퍼진 방향에서는 못 정합니다. 오차로 옮겨 말하면, 계수를 그 방향으로 길이 1 만큼 옮길 때 훈련 오차 제곱합이 s 만큼 늘어납니다. s 가 작은 방향에서는 계수를 옮겨도 훈련 오차가 거의 안 변해 자료가 그 계수를 못 정합니다. 방향 하나는 12개 열에 실린 정도를 적은 길이 1 의 벡터이고, 12개 방향을 열로 모은 행렬을 V 라 씁니다(V 의 j행 c열 = c번째 방향에 j열이 실린 정도). 흔들림의 크기는 정확히 이렇습니다.</p>
+<div class="eq">
+  <span class="eqlab">최소제곱 계수의 분산 — σ² 은 활성의 잡음 분산, s 는 XᵀX 의 고유값</span>
+  <math display="block"><mrow><mtext>Var</mtext><mo stretchy="false">(</mo><mover><mi>w</mi><mo>^</mo></mover><mo stretchy="false">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><msup><mrow><mo stretchy="false">(</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>X</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="1em"/><mtext>c 번째 방향에서는</mtext><mspace width="0.5em"/><mfrac><msup><mi>σ</mi><mn>2</mn></msup><msub><mi>s</mi><mi>c</mi></msub></mfrac></mrow></math>
+  <span class="note">계수의 흔들림은 고유값에 <b>반비례</b>합니다. 행렬을 거꾸로 하면 방향은 그대로이고 고유값만 1 ÷ s 로 뒤집히기 때문입니다. 8장 §6 에서 표준오차가 √VIF 배로 늘어난다고 한 것을, 방향 하나가 아니라 12개 방향 전체로 쓴 것입니다.</span>
+</div>
+<div class="eq">
+  <span class="eqlab">열 하나(j열)의 계수 분산 — 방향마다 (그 열이 실린 정도)² ÷ s 를 더합니다</span>
+  <math display="block"><mrow><mtext>Var</mtext><mo stretchy="false">(</mo><msub><mover><mi>w</mi><mo>^</mo></mover><mi>j</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><munder><mo>∑</mo><mi>c</mi></munder><mfrac><msup><mrow><mo stretchy="false">(</mo><msub><mi>V</mi><mrow><mi>j</mi><mi>c</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msub><mi>s</mi><mi>c</mi></msub></mfrac></mrow></math>
+  <span class="note">열 하나의 계수는 12개 방향에 걸쳐 있어서 s 가 작은 방향에 크게 실린 열일수록 흔들립니다. 방향마다 잡음 σ² 이 같다고 두는 것이 이 식의 가정입니다.</span>
+</div>
+<div class="lab">
+  <div class="labtitle">훈련 32건의 XᵀX 의 고유값 12개 (막대 길이는 로그 눈금, 오른쪽 숫자는 s 와 1 ÷ s)</div>
+  <canvas id="cv1e"></canvas>
+  <div class="readout" id="ro1e"></div>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 가장 큰 고유값은 <span class="qv-eig1"></span>, 가장 작은 고유값은 <span class="qv-eig12"></span> 이고 두 값은 <span class="qv-eigRatio"></span>배 차이가 납니다. 계수 흔들림의 크기를 방향별로 더하면(1 ÷ s 의 합, 방향마다 잡음이 같다고 둔 것입니다) 가장 작은 네 방향이 <span class="qv-eig4share"></span>% 를 차지합니다. 네 방향에서 끊은 까닭은 막대가 s8(<span class="qv-eig8"></span>)에서 s9(<span class="qv-eig9"></span>)로 가며 크게 꺾이기 때문이고, 세 방향만 보면 <span class="qv-eig3share"></span>%, 다섯 방향이면 <span class="qv-eig5share"></span>% 입니다. 가장 작은 고유값의 방향에는 <span class="qv-vecMinTop" data-j="i"></span> 크게 실려 있어, 닮은 열끼리의 <b>차이</b>(한 열이 짝 열보다 큰 정도)가 이 자료에서 가장 안 퍼진 방향입니다. 닮은 열 하나하나의 차이 방향은 가장 작은 한 방향에만 있지 않고 작은 방향들에 나뉘어 실립니다. 예컨대 x1 을 올리고 x2 를 내리는 방향(x1 − x2)은 가장 작은 네 방향에 <span class="qv-dsh12"></span>% 가 실려 있고(<span class="qv-dtxt12"></span>), x3 − x4 는 <span class="qv-dsh34"></span>% 가 실려 있습니다. 그래서 닮은 열 사이에서 몫을 서로 옮기는 방향의 계수만 잡음에 휘둘립니다.</p></div>
+
+<p style="font-size:.94rem">가장 먼저 떠오르는 처방은 닮은 열을 손으로 빼는 것입니다. 아래에서 쓸 열을 직접 고르며 최소제곱의 점수가 어떻게 달라지는지 봅니다. 5겹 RMSE 는 훈련 32건 안에서 재고(폴드마다 훈련 쪽으로만 눈금을 맞추고 모델을 맞춥니다), 큰 시험 자료 RMSE 는 이 자료를 만든 규칙으로 따로 만든 2,000건으로 잰 값이라 현장에서는 없는 참값 어림입니다(5겹 점수가 맞는지 대조하려고 곁들입니다).</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 닮은 묶음마다 한 열만 남기면 두 점수가 어떻게 변하는지 2) 활성과 무관한 열 x8~x12 까지 빼면 어떻게 되는지 3) 5겹 RMSE 와 큰 시험 자료 RMSE 가 같은 방향으로 움직이는지, 그리고 5겹 점수의 차이가 표의 표준오차보다 큰지, 곧 그 점수가 어느 열을 남길지 정하는 기준이 되는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">최소제곱에 쓸 열을 직접 고르기 (처음 상태 = 열 12개 전부)</div>
+  <div class="rowlab">열 고르기 (누르면 켜고 끕니다)</div>
+  <div class="cmdrow" id="chips1"></div>
+  <div class="rowlab">한 번에 고르기</div>
+  <div class="cmdrow" id="pre1"></div>
+  <canvas id="cv1b"></canvas>
+  <div class="tbwrap"><table class="gt" id="tb1b"></table></div>
+  <div class="readout" id="ro1b"></div>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 열 12개 전부는 5겹 RMSE <span class="qv-pa_cv"></span>(표준오차 <span class="qv-pa_se"></span>), 큰 시험 자료 RMSE <span class="qv-pa_big"></span> 입니다. 닮은 묶음마다 한 열만 남긴 8열(x1·x3·x5·x8~x12)은 5겹 <span class="qv-po_cv"></span>, 큰 시험 자료 <span class="qv-po_big" data-j="ro"></span>, 큰 시험 자료 쪽은 확실히 나아지는데 5겹 점수는 오히려 <span class="qv-po_dir"></span>(차이가 표준오차 <span class="qv-pa_se"></span> 안쪽이라 5겹 점수 하나로는 어느 쪽이 낫다고 가리지 못합니다). 규칙을 아는 교재의 장치로 활성에 관계있는 x1~x4 만 쓰면 5겹 <span class="qv-pt_cv"></span>, 큰 시험 자료 <span class="qv-pt_big"></span> 까지 내려갑니다. 열을 손으로 줄이면 점수가 좋아질 수 있지만, 어느 열을 남길지 정할 근거가 5겹 점수에는 충분히 없습니다. 다음 세 절은 그 일을 자료가 정하게 하는 세 방법입니다.</p></div>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 흔들리는 방향을 버리려면 어느 방향을 남겨야 하나: 많이 퍼진 방향인가, 활성과 함께 움직이는 방향인가</h2>
+<p class="where">뼈대 걸음 <b>방향 줄이기</b> — 12개 열을 몇 개의 새 축으로 바꿔 그 축 위에서만 회귀합니다. 14장 §3·§4 의 주성분과 15장 §3 의 5겹을 씁니다.</p>
+<p style="font-size:.94rem">§1 에서 계수가 흔들린 곳은 s 가 작은 방향이었습니다. 그 방향을 아예 쓰지 않으면 흔들림이 사라질 것입니다. 14장 §3·§4 의 주성분이 바로 방향들을 큰 s 순서로 줄 세운 것이므로, 가장 직접적인 방법은 주성분 k 개의 점수만으로 회귀하는 것입니다. 이것을 <b>주성분 회귀</b> (PCR, principal component regression) 라 부릅니다. 남기는 성분의 수 k 는 설정값(하이퍼파라미터)이라 5겹으로 고릅니다. k 가 열 수 12 와 같으면 모든 방향을 남기므로 최소제곱과 같아집니다(아래 표에서 확인).</p>
+<p style="font-size:.94rem">그런데 주성분은 활성 y 를 보지 않고 X 만 보고 정합니다. "많이 퍼진 방향"이 "활성과 함께 움직이는 방향"이라는 보장은 어디에도 없습니다. 이 자료에서 확인합니다. 열 12개 그대로 만든 첫 주성분(s 가 가장 큰 방향)에는 <span class="qv-pc1top" data-j="i"></span> 가장 크게 실려 있고, 이 방향으로 내린 점수와 활성의 상관(크기)은 <span class="qv-r_pc1"></span> 에 그칩니다. 활성과 관계없는 부피 계열 x5~x7 이 서로 닮아 한 방향으로 크게 퍼져 있어서, 퍼짐이 가장 큰 방향이 그 쓸모없는 열들 쪽이 되기 때문입니다. 만약 x5~x7 이 활성과 무관하다는 것을 미리 알고 빼면, 나머지 9열의 첫 주성분(<span class="qv-pc1no" data-j="i"></span> 가장 크게 실림)이 활성과 만드는 상관은 <span class="qv-r_pc1no"></span> 로 올라가 활성을 보고 방향을 정하는 방법(아래 PLS)이 얻는 값에 거의 닿습니다(그 값은 이 절 끝에서 직접 봅니다). 그러나 현장에서는 어느 열이 활성과 무관한지 모릅니다. 12열을 그대로 쓰면 퍼짐이 큰 쓸모없는 열 쪽을 먼저 잡으므로, 어느 열이 필요한지 몰라도 되려면 활성을 보고 방향을 정하는 방법이 따로 필요합니다.</p>
+<p style="font-size:.94rem"><b>부분최소제곱</b> (PLS, partial least squares) 은 성분을 하나씩 만들 때 각 열이 활성과 함께 움직이는 정도를 방향으로 씁니다. 눈금 맞춘 열과 (평균을 뺀) 활성의 곱을 건마다 더한 Xᵀy 의 j번째 값은 j열과 활성이 함께 움직이는 정도(공분산)에 비례하므로, 활성과 함께 움직이는 열일수록 크게 실립니다.</p>
+<div class="eq">
+  <span class="eqlab">PLS 의 첫 성분 — y 는 평균을 뺀 활성, ‖ ‖ 는 벡터의 길이, d 는 방향</span>
+  <math display="block"><mrow><mi>d</mi><mo>=</mo><mfrac><mrow><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow><mrow><mo stretchy="false">‖</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi><mo stretchy="false">‖</mo></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>t</mi><mo>=</mo><mi>X</mi><mi>d</mi></mrow></math>
+  <span class="note">d 는 길이가 1 인 방향(가중치)이고 회귀 계수 w 와 다른 문자입니다. t 는 32건의 성분 점수입니다. 다음 성분은 t 로 설명되는 몫을 X 와 y 에서 덜어 낸 나머지(deflation)에서 같은 식으로 만듭니다.</span>
+</div>
+<div class="eq">
+  <span class="eqlab">덜어 내기와 열 12개의 계수로 되돌리기 — p 는 t 가 각 열을 설명한 몫, q 는 t 가 활성을 설명한 몫, D·P 는 성분마다의 d·p 를 열로 모은 행렬, 마지막 식의 q 는 성분마다의 q 를 모은 벡터</span>
+  <math display="block"><mrow><mi>X</mi><mo>←</mo><mi>X</mi><mo>−</mo><mi>t</mi><msup><mi>p</mi><mi mathvariant="normal">T</mi></msup><mo>,</mo><mspace width="0.6em"/><mi>y</mi><mo>←</mo><mi>y</mi><mo>−</mo><mi>q</mi><mi>t</mi><mo>,</mo><mspace width="0.6em"/><mi>p</mi><mo>=</mo><mfrac><mrow><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>t</mi></mrow><mrow><msup><mi>t</mi><mi mathvariant="normal">T</mi></msup><mi>t</mi></mrow></mfrac><mo>,</mo><mspace width="0.6em"/><mi>q</mi><mo>=</mo><mfrac><mrow><msup><mi>y</mi><mi mathvariant="normal">T</mi></msup><mi>t</mi></mrow><mrow><msup><mi>t</mi><mi mathvariant="normal">T</mi></msup><mi>t</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mover><mi>w</mi><mo>^</mo></mover><mo>=</mo><mi>D</mi><msup><mrow><mo stretchy="false">(</mo><msup><mi>P</mi><mi mathvariant="normal">T</mi></msup><mi>D</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>q</mi></mrow></math>
+  <span class="note">앞의 두 식이 덜어 내기이고, 마지막 식이 성분 k 개의 회귀를 원래 열 12개의 계수 ŵ 로 되돌리는 식입니다. 주성분 회귀는 더 간단해서, 점수 t = Xv 에 대한 회귀 계수 γ 를 방향 v 에 곱해 성분마다 더한 값(Σ γ·v)이 열 계수입니다.</span>
+</div>
+<p style="font-size:.94rem">PLS 는 활성을 보고 방향을 정하므로, 방향을 정하는 일도 눈금 맞추기와 같은 이유로(14장 §6) 5겹의 폴드 안에서 훈련 쪽으로만 해야 합니다. 주성분 회귀의 주성분은 활성을 보지 않지만 X 의 평균과 퍼짐을 쓰므로 같은 이유로 폴드의 훈련 쪽 X 로만 구합니다. 아래 5겹 점수는 두 방법 모두 그렇게 계산했습니다(§7 코드에서는 make_pipeline 이 그 일을 맡습니다). 두 방법의 성분 수를 1~12 로 올리며 점수와 방향을 비교합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 슬라이더를 k = 1 로 옮겨 두 방법이 고르는 방향(막대)이 어떻게 다른지 2) 훈련 32건의 활성을 설명하는 몫(훈련 R²)이 k = 1 에서 두 방법이 얼마나 다른지 3) 5겹 RMSE 가 가장 낮은 k 가 두 방법에서 어디인지, k = 12 에서 최소제곱의 값과 같아지는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">훈련 32건의 방향 고르기 — 성분 k 개를 쓴 모델 (처음 상태 = PLS, k = 2)</div>
+  <div class="rowlab">방법</div>
+  <div class="cmdrow" id="md2m"></div>
+  <div class="ctrl"><label for="sK2">성분 수 k</label><input type="range" id="sK2" min="1" max="12" step="1" value="2"><output id="oK2"></output></div>
+  <canvas id="cv2a"></canvas>
+  <canvas id="cv2b"></canvas>
+  <div class="legend"><span><i class="dot" style="background:var(--gA)"></i>주성분 회귀 5겹 RMSE</span><span><i class="dot" style="background:var(--gB)"></i>PLS 5겹 RMSE</span><span><i class="dot" style="background:var(--grand)"></i>최소제곱 5겹 RMSE</span></div>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+  <div class="readout" id="ro2"></div>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 두 방법의 첫 방향은 <span class="qv-ang"></span>도 벌어집니다(길이 1 인 두 방향 벡터의 내적의 절댓값에 arccos 를 씌워 잰 각이고, 0도면 같은 방향, 90도면 서로 무관한 방향입니다). 첫 주성분은 <span class="qv-pc1top"></span> 에, PLS 의 첫 방향은 <span class="qv-pls1top"></span> 에 가장 크게 실립니다(활성을 움직이는 요인이 든 열입니다). 두 첫 점수와 활성의 상관(크기)은 <span class="qv-r_pc1"></span> 대 <span class="qv-r_pls1"></span> 입니다. 성분을 하나만 쓰면 훈련 32건의 활성을 설명하는 몫이 주성분 회귀 <span class="qv-r2pc1"></span>, PLS <span class="qv-r2pl1"></span> 이고 5겹 RMSE 는 <span class="qv-pcr_cv1"></span> 대 <span class="qv-pls_cv1"></span> 입니다. 5겹 RMSE 가 가장 낮은 칸은 PLS 가 k = <span class="qv-pls_k"></span> 에서 <span class="qv-pls_cv"></span>, 주성분 회귀가 k = <span class="qv-pcr_k"></span> 에서 <span class="qv-pcr_cv"></span> 이고, 이 두 값의 차이 <span class="qv-pcpl_diff" data-j="eun"></span> 5겹 표준오차(PLS <span class="qv-pls_se"></span>)보다 작아 이 자료 한 벌로는 어느 쪽이 더 정확하다고 말하지 못합니다. PLS 에서도 표준오차 안에 드는 칸이 <span class="qv-pls_win_n"></span>칸(k = <span class="qv-pls_win_list"></span>)이므로 k = <span class="qv-pls_k"></span> 는 정답이 아니라 이 자료에서 5겹이 고른 값으로 읽고, 한 표준오차 규칙으로 고르면 어떻게 되는지는 §5 의 팝업에서 봅니다. k = 12 에서는 두 방법 모두 <span class="qv-cv12" data-j="ro"></span> §1 의 최소제곱 <span class="qv-pa_cv" data-j="wa"></span> 같습니다. <span class="simwait" style="display:none">새로 만든 자료 100벌에서 5겹으로 고른 성분 수의 중앙값은 주성분 회귀 <span class="qv-med_k_pcr">…</span>, PLS <span class="qv-med_k_pls">…</span> 개입니다.</span> 활성을 보고 방향을 정하는 PLS 가 더 적은 성분으로 같은 수준에 닿는 것이 두 방법의 차이이고, 정확도의 차이는 §5 에서 100벌로 따로 잽니다.</p></div>
+<div class="qna" data-label="PLS 는 활성을 보고 방향을 정하는데 과적합 아닌가요?" data-q="PLS 가 활성을 보고 방향을 정하면 훈련 점수가 거짓으로 좋아지지 않나요?">
+  <p>훈련 점수만 보면 그렇습니다. 활성을 본 방향이라 훈련 32건의 활성을 설명하는 몫은 이 자료에서 같은 성분 수의 주성분 회귀보다 높게 나옵니다(k = 1 에서 <span class="qv-r2pl1"></span> 대 <span class="qv-r2pc1"></span>). 그래서 PLS 를 평가할 때 방향을 정하는 일까지 폴드의 훈련 쪽에서만 하고 검증 쪽 활성은 방향 정하기에 쓰지 않습니다. 이 편의 5겹 RMSE 는 모두 그렇게 계산했습니다. 눈금 맞추기를 나누기 전에 하면 점수가 거짓이 된다는 14장의 이야기와 같은 이치입니다. 한 걸음 더 나가면, 설정값 k 도 5겹으로 고르므로 고른 칸의 5겹 점수는 낙관적입니다. 그 크기를 §5 에서 100벌로 잽니다.</p>
+</div>
+<div class="qna" data-label="PLS 의 두 번째 방향에 x5~x7 이 크게 실리는 것은 무슨 뜻인가요?" data-q="활성과 무관한 x5~x7 이 PLS 의 두 번째 방향에 크게 실려 있는데 그 열들을 쓴다는 뜻인가요?">
+  <p>아닙니다. PLS 의 두 번째 이후 방향은 앞 성분이 설명한 몫을 덜어 낸 나머지 표에서 만든 것이라, 그 방향에서 x5~x7 이 크게 실린다는 것이 곧 최종 모델이 이 열들을 크게 쓴다는 뜻은 아닙니다. 최종 모델의 쓰임새는 성분 k 개의 회귀를 원래 열 12개의 계수로 되돌린 값(앞의 마지막 식)에서 봅니다. k = 2 의 PLS 는 x5·x6·x7 에 <span class="qv-pls2_b5"></span>·<span class="qv-pls2_b6"></span>·<span class="qv-pls2_b7"></span> 로 작은 계수를 줍니다(§1 의 최소제곱은 <span class="qv-ols5"></span>·<span class="qv-ols6"></span>·<span class="qv-ols7"></span>).</p>
+</div>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 방향을 버리는 대신, 모든 방향을 쓰되 흔들리는 방향의 계수만 덜 믿게 할 수는 없나</h2>
+<p class="where">뼈대 걸음 <b>크기 누르기</b> — 15장 §2 에서 이름을 붙인 능형과 §1 의 고유값을 씁니다.</p>
+<p style="font-size:.94rem">주성분 회귀는 방향마다 "쓴다"와 "버린다" 둘 중 하나만 고르게 합니다. k 가 정수라 설정값이 뚝뚝 끊기고, 버린 방향에 활성의 정보가 조금이라도 있었으면 전부 잃습니다. 중간은 없을까요? 15장 §2 에서는 계수의 제곱합에 벌점을 매겨 곡선을 누르는 방법에 능형회귀 (ridge regression) 라는 이름을 붙이고, "계수가 왜 이런 식으로 눌리는지, 정확히 어떻게 푸는지, 벌점을 절댓값 합으로 바꾼 라쏘는 17장(능형회귀와 라쏘)에서 다룹니다"라고 미뤄 두었습니다. 그 약속을 이 절(푸는 법과 눌리는 방식)과 §4(라쏘)에서 지킵니다. 줄이려는 값은 15장과 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">능형회귀의 목적식 — 오차 제곱합 + 벌점 (절편은 벌점에서 뺍니다)</span>
+  <math display="block"><mrow><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>α</mi><munder><mo>∑</mo><mi>j</mi></munder><msup><msub><mi>w</mi><mi>j</mi></msub><mn>2</mn></msup></mrow></math>
+  <span class="note">α 는 15장의 벌점 세기이고 scikit-learn 의 <code>Ridge(alpha=α)</code> 와 같은 값입니다. 열에 눈금을 맞춘 뒤 쓰므로 어느 열도 단위 덕분에 벌을 덜 받지 않습니다. 절편을 벌점에서 빼는 까닭은, 눈금 맞춘 열은 평균이 0 이라 절편이 곧 활성의 평균으로 정해지는 값이고 이것에 벌점을 매기면 활성에 같은 수를 더하기만 해도 계수가 달라지기 때문입니다.</span>
+</div>
+<p style="font-size:.94rem">풀이는 이 식을 계수 w 로 미분해 0 으로 놓는 것입니다. 오차 제곱합의 미분은 −2Xᵀ(y − Xw), 벌점 α·Σw² 의 미분은 2αw 이므로 둘을 더해 0 으로 놓고 w 로 묶으면 결과는 한 줄입니다. 최소제곱의 정규방정식에서 XᵀX 의 대각선에 α 를 더한 것입니다.</p>
+<div class="eq">
+  <span class="eqlab">미분해 0 으로 놓기</span>
+  <math display="block"><mrow><mo>−</mo><mn>2</mn><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>w</mi><mo stretchy="false">)</mo><mo>+</mo><mn>2</mn><mi>α</mi><mi>w</mi><mo>=</mo><mn>0</mn><mspace width="0.8em"/><mo>⟹</mo><mspace width="0.8em"/><mo stretchy="false">(</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>X</mi><mo>+</mo><mi>α</mi><mi>I</mi><mo stretchy="false">)</mo><mi>w</mi><mo>=</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow></math>
+</div>
+<div class="eq">
+  <span class="eqlab">능형의 풀이 — I 는 대각선이 1 이고 나머지가 0 인 행렬(단위행렬)</span>
+  <math display="block"><mrow><mover><mi>w</mi><mo>^</mo></mover><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>X</mi><mo>+</mo><mi>α</mi><mi>I</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow></math>
+  <span class="note">α = 0 이면 최소제곱의 정규방정식과 같습니다. α 는 건수가 쌓인 제곱합 XᵀX 에 더하는 수라서, 건수가 많은 자료에서는 같은 α 가 상대적으로 약하게 작용합니다. 5겹에서 맞출 때의 훈련 쪽은 25~26건이고 마지막 모델은 32건이라 같은 α 라도 상대적 세기가 조금 다른데, 이 편은 5겹으로 고른 α 를 그대로 쓰는 근사를 하며 이 근사가 고른 칸을 바꿀 만큼 큰지는 이 편의 범위 밖입니다.</span>
+</div>
+<p style="font-size:.94rem">이것이 §1 의 문제를 푸는 까닭은 고유값에 있습니다. XᵀX + αI 의 고유값은 s 에 α 를 더한 s + α 입니다. §1 에서 계수의 흔들림이 1 ÷ s 에 비례했으므로, 가장 작은 s(<span class="qv-eig12"></span>)도 α 를 더하면 커져 1 ÷ s 가 폭발하지 않습니다. 방향 하나씩 따로 보면 더 분명합니다. 열 기준으로 적은 계수 12개를 방향 기준의 좌표로 바꾸면(Vᵀŵ, c번째 값 = c번째 방향 벡터와 계수의 내적), 능형 계수의 c번째 좌표는 최소제곱 계수의 같은 좌표에 아래 비율을 곱한 값입니다.</p>
+<div class="eq">
+  <span class="eqlab">능형이 방향 c 에서 믿는 비율</span>
+  <math display="block"><mrow><mfrac><msub><mi>s</mi><mi>c</mi></msub><mrow><msub><mi>s</mi><mi>c</mi></msub><mo>+</mo><mi>α</mi></mrow></mfrac></mrow></math>
+  <span class="note">s 가 α 보다 훨씬 크면 1 에 가까워 그대로 믿고, 훨씬 작으면 0 에 가까워 거의 버립니다. 주성분 회귀는 이 비율을 1 또는 0 으로만 둔 계단이고, 능형은 s 에 따라 부드럽게 줄인 곡선입니다. 두 방법은 "방향의 가치를 s 로 매긴다"는 같은 생각이고 계단이냐 곡선이냐만 다릅니다.</span>
+</div>
+<div class="eq">
+  <span class="eqlab">열 기준 계수로 되돌리기 — Vᵀ 로 방향 기준 좌표로 바꾸고, 방향별 비율을 곱하고, V 로 열 기준으로 되돌립니다</span>
+  <math display="block"><mrow><msub><mover><mi>w</mi><mo>^</mo></mover><mtext>능형</mtext></msub><mo>=</mo><mi>V</mi><mo>·</mo><mtext>diag</mtext><mo stretchy="false">(</mo><mfrac><msub><mi>s</mi><mn>1</mn></msub><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><mi>α</mi></mrow></mfrac><mo>,</mo><mo>…</mo><mo>,</mo><mfrac><msub><mi>s</mi><mn>12</mn></msub><mrow><msub><mi>s</mi><mn>12</mn></msub><mo>+</mo><mi>α</mi></mrow></mfrac><mo stretchy="false">)</mo><mo>·</mo><msup><mi>V</mi><mi mathvariant="normal">T</mi></msup><mo>·</mo><msub><mover><mi>w</mi><mo>^</mo></mover><mtext>최소제곱</mtext></msub></mrow></math>
+  <span class="note">diag 는 방향별 비율을 대각선에 놓고 나머지를 0 으로 채운 12×12 행렬입니다. 아래 결론의 「직접 푼 값과 방향별 비율을 곱해 더한 값의 차이」는 이 식의 오른쪽을 계산해 (XᵀX + αI)⁻¹Xᵀy 와 견준 것입니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) α 를 올릴 때 §1 에서 서로 반대로 크던 x5·x6 의 계수가 어떻게 되는지 2) 5겹 RMSE 가 α 에 따라 어떤 모양을 그리는지, 고른 칸에서 방향별 비율(아래 막대)이 얼마인지 3) 12개 계수 중 정확히 0 이 되는 것이 있는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">훈련 32건에 능형을 맞춘 계수 — 벌점 세기 α (처음 상태 = 5겹으로 고른 α)</div>
+  <div class="ctrl"><label for="sA3">벌점 세기 α</label><input type="range" id="sA3" min="0" max="10" step="1" value="5"><output id="oA3"></output></div>
+  <div class="fbrow"><button class="fb" id="rst3" type="button">5겹으로 고른 α 로</button></div>
+  <canvas id="cv3a"></canvas>
+  <div class="legend" id="lgG3"></div>
+  <canvas id="cv3b"></canvas>
+  <div class="legend"><span><i class="dot" style="background:var(--accent)"></i>5겹 RMSE (실선)</span><span><i class="dot" style="background:var(--gC)"></i>큰 시험 자료 RMSE (점선)</span><span><i class="dot" style="background:var(--grand)"></i>최소제곱의 5겹 RMSE (점선)</span></div>
+  <canvas id="cv3c"></canvas>
+  <div class="legend"><span><i class="dot" style="background:var(--accent)"></i>능형이 믿는 비율</span><span><i class="dot" style="background:var(--warn)"></i>주성분 회귀 (§2 에서 고른 k)의 계단</span></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="readout" id="ro3"></div>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 슬라이더의 11칸은 설정 격자 α = 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200 과 같습니다. α 를 키우면 5겹 RMSE 는 α = 0.1 의 <span class="qv-r_cv0"></span> 에서 내려가 α = <span class="qv-ridge_a"></span> 에서 가장 낮은 <span class="qv-ridge_cv" data-j="i"></span> 되고, α = 200 에서 <span class="qv-r_cv200" data-j="ro"></span> 다시 올라가는 U 자입니다(15장의 U 자가 이번에는 α 축에서 나타난 것). 5겹으로 고른 α 에서 방향별 비율은 가장 작은 s 방향에서 <span class="qv-fac_min"></span>, 가장 큰 s 방향에서 <span class="qv-fac_max"></span> 입니다. 믿을 만한 방향은 거의 그대로 두고 흔들리는 방향은 <span class="qv-fac_min"></span> 배만 믿는다는 뜻입니다. 계수로 보면 서로 반대로 크던 x5 의 계수는 <span class="qv-ols5"></span> 에서 <span class="qv-rb5"></span> 까지, x6 의 계수는 <span class="qv-ols6"></span> 에서 <span class="qv-rb6"></span> 까지 함께 0 쪽으로 눌렸고, x1·x2 의 계수는 <span class="qv-ols1"></span>·<span class="qv-ols2"></span> 에서 <span class="qv-rb1"></span>·<span class="qv-rb2"></span> 로 바뀌었습니다. 이 방법은 α 가 아무리 커도 12개 계수 중 정확히 0 이 되는 것이 없습니다(격자 전체에서 0 인 계수 <span class="qv-ridge_zero"></span>개). 직접 푼 값과 방향별 비율을 곱해 더한 값은 최대 <span class="qv-ident"></span> 의 차이로 같아서 위의 두 식이 한 식임을 확인합니다.</p>
+<p class="simwait" style="display:none"><b>새 자료 100벌에서의 확인.</b> 같은 규칙으로 새로 만든 자료 100벌에서 5겹으로 고른 α 의 능형이 최소제곱보다 큰 시험 자료 RMSE 가 낮은 벌은 <b><span class="qv-win_r_o">…</span></b>벌이고 평균 RMSE 는 <span class="qv-m_ridge">…</span> 대 <span class="qv-m_ols">…</span> 입니다. 닮은 쌍의 계수 차이 |x1 − x2| 가 최소제곱보다 작아진 벌은 <span class="qv-shr12">…</span>벌, |x3 − x4| 는 <span class="qv-shr34">…</span>벌이었습니다.</p>
+<p class="note simhold">새 자료 100벌 계산 중… (끝나면 이 자리에 100벌 확인 문장이 나타납니다)</p></div>
+<div class="qna" data-label="벌점이 편향을 만드는데 왜 시험에서 더 낫나요?" data-q="능형은 계수를 일부러 틀리게 누르는데 왜 새 화합물에서는 더 잘 맞나요?">
+  <p>계수를 0 쪽으로 누르면 훈련 자료에 맞춘 값에서 일부러 멀어지므로 훈련 오차는 오히려 조금 커집니다(편향이 생깁니다). 대신 §1 에서 본 방향별 흔들림이 크게 줄어듭니다. 새 화합물의 오차 제곱은 편향² + 분산 + 잡음² 의 합이라(12장 §3 의 편향·분산, 식은 16장 §3 에서 만들었습니다), 잡음² 은 어느 모델도 못 줄이고 앞의 둘만 모델마다 달라집니다. 분산(흔들림)이 큰 자료에서는 편향을 조금 받아들이고 분산을 크게 줄이는 쪽이 이깁니다. α 를 너무 키우면 편향이 분산 감소를 넘어 5겹 RMSE 가 다시 올라가는데 위의 U 자가 그 모습입니다. 이 자료에서 편향²과 분산을 따로 잰 값은 이 편에 없고, U 자는 둘의 합이 α 에 따라 어떻게 달라지는지만 보여 줍니다.</p>
+</div>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 능형은 계수를 줄일 뿐 0 으로 만들지 않습니다. 쓰지 않을 열을 아예 빼 줄 수는 없나</h2>
+<p class="where">뼈대 걸음 <b>열 빼기</b> — 15장 §2 가 미룬 라쏘를 다룹니다. §3 의 능형과 목적식을 견줍니다.</p>
+<p style="font-size:.94rem">§3 의 마지막 줄에서 보았듯 능형은 12개 계수를 모두 남깁니다. 닮은 열의 몫을 고르게 나눠 해석이 덜 흔들려도 "어느 기술자가 활성에 관계있는가"에는 답하지 못하고, 새 화합물마다 열 12개를 전부 재야 합니다. §1 에서 손으로 열을 뺄 때 근거가 없던 일을 자료가 정하게 할 수 있다면 좋겠습니다. 벌점을 계수의 제곱합에서 <b>절댓값의 합</b>으로 바꾼 방법이 <b>라쏘</b> (lasso, least absolute shrinkage and selection operator) 입니다.</p>
+<div class="eq">
+  <span class="eqlab">라쏘의 목적식 — n 은 건수</span>
+  <math display="block"><mrow><mfrac><mn>1</mn><mrow><mn>2</mn><mi>n</mi></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>λ</mi><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false">|</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false">|</mo></mrow></math>
+  <span class="note">λ 는 라쏘의 벌점 세기이고 scikit-learn 의 <code>Lasso(alpha=λ)</code> 와 같은 값입니다. 오차 제곱합을 2n 으로 나눈 꼴이라 §3 의 능형 α 와 눈금이 달라서, 두 값은 같은 숫자라도 같은 세기가 아닙니다. 그래서 능형은 α, 라쏘는 λ 로 글자를 갈라 쓰고 서로의 크기를 견주지 않습니다.</span>
+</div>
+<p style="font-size:.94rem"><b>왜 절댓값이면 0 이 나오는가.</b> 열 하나만 보고, 나머지 열의 계수는 지금 값에 고정한 채 이 열의 계수만 최선으로 고쳐 봅니다. 이 열을 뺀 나머지로 설명하고 남은 오차(부분 잔차)와 이 열이 건당 얼마나 함께 움직이는지를 ρ 라 하면(열마다 눈금을 맞춰 두었고 그 표준편차는 건수 n 으로 나눈 값이라 열 제곱의 평균이 1 입니다. ρ 는 부분 잔차와 열의 곱을 건수로 나눈 값입니다. 표준편차를 n − 1 로 나눠 눈금을 맞추면 열 제곱의 평균이 1 이 되지 않아 아래 한 줄에 분모가 붙습니다), 최선의 새 계수는 아래 <b>소프트 임계값</b> (soft thresholding) 한 줄로 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">소프트 임계값 — 열 하나의 최선의 계수</span>
+  <math display="block"><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo>,</mo><mi>λ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>sign</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo stretchy="false">)</mo><mo>·</mo><mi>max</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>ρ</mi><mo stretchy="false">|</mo><mo>−</mo><mi>λ</mi><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">|ρ| 가 λ 이하이면 0, 넘으면 λ 만큼 깎은 값입니다(sign 은 부호, max 는 둘 중 큰 값). 절댓값 벌점은 계수가 0 인 지점에서 꺾여 있어서, 오차를 줄이는 이득(기울기 ρ)이 벌점의 기울기 λ 를 못 넘으면 0 에 머무는 것이 이득입니다. 같은 갱신이 능형에서는 ρ ÷ (1 + α÷n) 이라 ρ 에 비례해 줄어들 뿐 0 이 되지 않습니다.</span>
+</div>
+<p style="font-size:.94rem">이 한 줄이 목적식의 최솟값인 까닭은 열 하나의 목적식을 직접 풀면 보입니다. 열 제곱의 평균이 1 이면 이 열의 계수 w 에 관한 목적식은 상수를 빼고 아래와 같습니다. w 가 양수이면 절댓값은 w 이므로 미분해 w − ρ + λ = 0, 곧 w = ρ − λ 이고 이것이 양수이려면 ρ &gt; λ 여야 합니다. w 가 음수이면 w = ρ + λ 이고 ρ &lt; −λ 여야 합니다. |ρ| 가 λ 이하이면 어느 쪽으로 움직여도 목적식이 늘어나므로 w = 0 이 최솟값입니다(0 에서는 미분이 안 되는 꺾임이 있어, 기울기 ρ 가 벌점의 기울기 λ 를 못 넘는 구간이 통째로 0 이 됩니다).</p>
+<div class="eq">
+  <span class="eqlab">열 하나의 목적식 (열 제곱의 평균이 1 일 때, 상수는 뺍니다)</span>
+  <math display="block"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><mi>ρ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>λ</mi><mo stretchy="false">|</mo><mi>w</mi><mo stretchy="false">|</mo></mrow></math>
+</div>
+<p style="font-size:.94rem">열 12개를 차례로 돌며 이 갱신을 하고, 한 바퀴에 계수가 거의 바뀌지 않을 때까지 되풀이하는 계산을 <b>좌표하강</b> (coordinate descent) 이라 부릅니다. 먼저 한 열의 갱신을 만져 보고, 그다음에 12열 전체를 봅니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) ρ 를 움직일 때 라쏘의 새 계수가 어느 구간에서 정확히 0 인지 2) 같은 값을 능형에 주면 새 계수가 0 이 되는 구간이 있는지 3) λ 를 올리면 0 인 구간이 어떻게 넓어지는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">열 하나의 갱신 — 부분 잔차와 열이 함께 움직이는 정도 ρ 를 받아 새 계수를 내는 모양</div>
+  <div class="ctrl"><label for="sR4">ρ</label><input type="range" id="sR4" min="-3" max="3" step="0.1" value="1.2"><output id="oR4"></output></div>
+  <div class="ctrl"><label for="sL4">벌점 세기 (라쏘의 λ, 능형은 α÷n 을 같은 값으로)</label><input type="range" id="sL4" min="0" max="2" step="0.1" value="0.5"><output id="oL4"></output></div>
+  <canvas id="cv4a"></canvas>
+  <div class="legend"><span><i class="dot" style="background:var(--grand)"></i>벌점 없음 (새 계수 = ρ)</span><span><i class="dot" style="background:var(--accent)"></i>라쏘 S(ρ, λ)</span><span><i class="dot" style="background:var(--warn)"></i>능형 ρ ÷ (1 + α÷n)</span></div>
+  <div class="readout" id="ro4a"></div>
+</div>
+<p style="font-size:.94rem">이제 12열 전체를 봅니다. 훈련 32건에 λ 를 바꿔 가며 라쏘를 맞추고(좌표하강), 계수가 0 이 되는 열이 어떤 순서로 늘어나는지, 5겹 RMSE 가 어디서 가장 낮은지 봅니다. 맨 아래 막대는 §1 에서와 같은 60번 뽑기(m = 24)를 같은 λ 로 라쏘에 해 보았을 때 열마다 살아남은(계수가 0 이 아닌) 횟수입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) λ 를 올릴 때 계수가 0 이 되는 순서(활성과 무관한 열이 먼저인지, 닮은 쌍 중 어느 쪽이 남는지) 2) 5겹 RMSE 가 가장 낮은 칸과 그때 살아남은 열 수 3) 아래 막대에서 닮은 쌍 x1·x2 와 x3·x4 가 같은 λ 인데도 남는 모습이 어떻게 다른지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">훈련 32건에 라쏘를 맞춘 계수 — 벌점 세기 λ (처음 상태 = 5겹으로 고른 λ)</div>
+  <div class="ctrl"><label for="sL4b">벌점 세기 λ</label><input type="range" id="sL4b" min="0" max="7" step="1" value="5"><output id="oL4b"></output></div>
+  <div class="fbrow"><button class="fb" id="rst4" type="button">5겹으로 고른 λ 로</button></div>
+  <canvas id="cv4b"></canvas>
+  <div class="legend" id="lgG4"></div>
+  <canvas id="cv4c"></canvas>
+  <div class="legend"><span><i class="dot" style="background:var(--accent)"></i>5겹 RMSE (실선)</span><span><i class="dot" style="background:var(--gC)"></i>큰 시험 자료 RMSE (점선)</span><span><i class="dot" style="background:var(--grand)"></i>최소제곱의 5겹 RMSE (점선)</span></div>
+  <canvas id="cv4d"></canvas>
+  <div class="tbwrap"><table class="gt" id="tb4"></table></div>
+  <div class="readout" id="ro4b"></div>
+</div>
+<div class="concl"><p><b>이 자료에서 보인 것.</b> 슬라이더의 8칸은 설정 격자 λ = 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2 와 같습니다. λ 가 커질수록 살아남는(계수가 0 이 아닌) 열 수는 이 격자에서 <span class="qv-nz_list" data-j="ro"></span> 줄고, 5겹 RMSE 는 λ = <span class="qv-lasso_l"></span> 에서 가장 낮은 <span class="qv-lasso_cv"></span> 입니다. 그때 계수가 0 이 아닌 열은 <span class="qv-lasso_nz"></span>개(<span class="qv-lasso_cols"></span>)이고, <span class="qv-lasso_tinysent"></span> 12열을 모두 쓰는 §3 의 능형(<span class="qv-ridge_cv"></span>)과 5겹 점수의 차이 <span class="qv-lr_diff" data-j="eun"></span> 표준오차(<span class="qv-lasso_se"></span>)보다 작아서 5겹 점수 하나로는 구별하지 못합니다. 활성과 무관한 x5~x12 는 이 λ 에서 거의 모두 0 이 되었고, 닮은 쌍 가운데 x3·x4 에서는 한쪽만 남았습니다(x3 는 0, x4 는 남음). 같은 λ = <span class="qv-lasso_l"></span> 에서 훈련 32건에서 24건씩 60번 뽑아 다시 맞추면 x1 은 <span class="qv-rs1"></span>번, x2 는 <span class="qv-rs2"></span>번, x3 는 <span class="qv-rs3"></span>번, x4 는 <span class="qv-rs4"></span>번 살아남고, x1 과 x2 중 정확히 하나만 남은 뽑기는 <span class="qv-rsOne12"></span>번, x3 와 x4 중 정확히 하나만 남은 뽑기는 <span class="qv-rsOne34"></span>번입니다(그 가운데 x3 가 빠지고 x4 가 남은 뽑기가 <span class="qv-rsOnly4"></span>번). 닮은 쌍이라고 모두 갈리는 것이 아니라 x3·x4 가 훨씬 잘 갈립니다. 이 60번은 같은 32건에서 뽑은 것이라 어느 쪽이 빠지는지는 대체로 이 자료가 정했고, 새 자료에서 어느 쪽이 남는지는 아래 100벌에서 봅니다.</p>
+<p class="note simhold">새 자료 100벌 계산 중… (끝나면 이 자리에 100벌 확인 문장이 나타납니다)</p>
+<p class="simwait" style="display:none"><b>새 자료 100벌에서의 확인.</b> 같은 규칙으로 새로 만든 자료 100벌에서 5겹으로 고른 λ 의 라쏘는 평균 <span class="qv-nz_mean">…</span>개 열을 남겼고, 활성과 관계없는 x5~x12 가 살아남은 비율은 열마다 <span class="qv-fp_lo">…</span>%~<span class="qv-fp_hi">…</span>% 였습니다. x1 과 x2 가 모두 남은 벌은 <span class="qv-both12">…</span>벌, 정확히 하나만 남은 벌은 <span class="qv-one12">…</span>벌이고, x3 와 x4 중 정확히 하나만 남은 벌은 <span class="qv-one34">…</span>벌이므로 어느 쪽이 남는지가 자료마다 달라집니다(x3·x4 쪽이 훨씬 심합니다). 라쏘가 남긴 열의 목록을 "진짜 중요한 열의 목록"으로 읽으면 안 됩니다. 그렇다고 라쏘가 쓸모없는 것은 아닙니다. 예측이 목적이면 쓰는 열이 줄어 새 화합물마다 재야 할 기술자가 줄어드는 이점은 그대로이고, 선택의 안정성이 필요하면 새 자료 여러 벌에서 얼마나 자주 남는지(아래 막대)로 읽거나 닮은 열을 묶어 함께 다루는 방법(엘라스틱넷 등, 이 시리즈에서는 다루지 않습니다)을 씁니다.</p>
+</div>
+<p style="font-size:.94rem"><b>닮은 쌍에서 한쪽만 남는 조건.</b> 두 열의 계수가 같은 부호이면 라쏘의 벌점 |w<sub>a</sub>| + |w<sub>b</sub>| 는 합 w<sub>a</sub> + w<sub>b</sub> 와 같습니다. 합이 같으면 벌점도 같으므로, 둘이 합을 어떻게 나눠 갖는지는 벌점이 가르지 못하고 자료가 정합니다. 나눠 갖는 몫(차이 w<sub>a</sub> − w<sub>b</sub>)은 §1 에서 본 대로 닮은 열이 가장 안 퍼진 방향이라 자료의 잡음이 정합니다. 한쪽이 정확히 0 이 되려면 차이의 크기가 합의 크기까지 벌어져야 합니다. 그러므로 1) 합이 클수록(두 열이 활성에 미치는 효과가 클수록) 차이가 합에 닿기 어렵고, 2) λ 가 클수록 합이 깎여 닿기 쉬우며, 3) 두 열이 더 닮을수록 차이가 더 크게 흔들려 닿기 쉽습니다. 아래 표는 같은 60번 뽑기에서 λ 를 바꿔 가며 두 쌍의 합과 한쪽만 남은 횟수를 센 것입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) λ 가 커질수록 두 쌍의 합이 어떻게 줄어드는지 2) 한쪽만 남은 횟수가 두 쌍에서 어떻게 다르고 합의 크기와 어떻게 이어지는지 보세요.</div>
+<div class="tbwrap"><table class="gt" id="tb4q"></table></div>
+<div class="readout" id="ro4q"></div>
+<div class="lab" id="sim4" style="display:none">
+  <div class="labtitle">새 자료 100벌 — 5겹으로 고른 λ 의 라쏘에서 열마다 살아남은 벌 수</div>
+  <canvas id="cv4e"></canvas>
+</div>
+<div class="qna" data-label="왜 마름모(L1)는 꼭짓점에서 만나고 원(L2)은 그렇지 않나요?" data-q="능형은 원, 라쏘는 마름모라는 그림은 위의 식과 어떻게 이어지나요?">
+  <p>같은 문제를 다르게 그린 것입니다. 계수 두 개만 있는 평면에서 오차 제곱합이 같은 점들은 타원이고, 벌점 합이 같은 점들은 능형에서는 원(계수 제곱합), 라쏘에서는 마름모(절댓값 합)입니다. 해는 타원이 그 도형에 처음 닿는 곳입니다. 마름모는 축 위에 뾰족한 꼭짓점이 있고, 타원이 그 꼭짓점 쪽으로 닿는 범위가 넓습니다. 타원이 기울지 않았을 때(두 열이 서로 무관할 때)도 최소제곱의 해가 그 꼭짓점 쪽 영역에 있으면, 곧 열 하나짜리 식에서 |ρ| ≤ λ 이면 해가 정확히 0 에 닿습니다. 위의 소프트 임계값이 바로 이 이야기입니다. 타원이 기울어지는 것(열이 닮은 것)은 0 이 되는지 자체가 아니라 두 꼭짓점 중 어느 쪽에 먼저 닿는지, 곧 닮은 쌍 중 어느 쪽이 남는지에 관여합니다. 원은 매끄러운 곡선이라 좌표가 0 인 점에서 만날 특별한 이유가 없습니다.</p>
+</div>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 다섯 방법 가운데 어느 쪽이 낫다는 말을, 한 자료에서 한 번 재서 믿어도 되나</h2>
+<p class="where">뼈대 걸음 <b>겨루기</b> — 설정 고르기와 새 자료 재현으로 판정합니다. 15장 §4 의 설정 고르기와 16장 §4 의 짝 차이를 씁니다.</p>
+<p style="font-size:.94rem">§1~§4 에서 방법마다 설정값(성분 수 k, 벌점 세기 α·λ)을 5겹으로 골랐습니다. 이제 다섯 방법(최소제곱·주성분 회귀·PLS·능형·라쏘)을 한 줄에 놓고 견줍니다. 규칙은 모든 방법에 같습니다. 훈련 32건 안의 같은 5겹으로 설정을 고르고(5겹 RMSE 가 가장 낮은 칸), 그 설정으로 훈련 32건 전부를 맞춰 채점합니다. 채점은 큰 시험 자료 2,000건(연습용 참값 어림)과 §6 에서 한 번만 여는 시험 조 16건으로 합니다. 5겹 RMSE 는 설정을 고르는 데 쓴 점수라 낙관적입니다(15장 §4 에서 본 1등 칸의 낙관). 그런데 한 자료에서 한 번 재서 "라쏘가 이겼다"고 말해도 될까요? 자료를 다시 만들면 순서가 바뀔 수 있습니다. 같은 규칙으로 새로 만든 자료 100벌에서 다시 확인합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 자료 번호를 0(이 자료)에서 1~100(새 자료)로 옮겨 가며 큰 시험 자료 RMSE 의 순서가 바뀌는지 2) 5겹 RMSE 가 큰 시험 자료 RMSE 보다 낮게 나오는지(낙관) 3) 아래 100벌 표에서 방법 사이의 차이가 표준오차의 2배를 넘는 쌍과 안 넘는 쌍이 어느 쪽인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">다섯 방법의 겨루기 — 자료 번호 0 = 이 자료, 1~100 = 같은 규칙으로 새로 만든 자료 (훈련 32건씩)</div>
+  <div class="ctrl"><label for="sR5">자료 번호</label><input type="range" id="sR5" min="0" max="100" step="1" value="0"><output id="oR5"></output></div>
+  <div class="fbrow"><button class="fb" id="rst5" type="button">이 자료(0 번)로</button></div>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <div class="readout" id="ro5"></div>
+</div>
+<p style="font-size:.94rem" id="simProg">새 자료 100벌 계산 중…</p>
+<div id="sim5" style="display:none">
+<p style="font-size:.94rem"><b>100벌 확인.</b> 위와 같은 일을 새 자료 100벌 모두에 해서 큰 시험 자료 RMSE 를 모았습니다. 두 방법의 <b>짝 차이</b>는 같은 벌에서 (앞 방법 RMSE − 뒤 방법 RMSE)를 구해 100벌의 평균과 표준오차(차이의 표준편차 ÷ √100)로 읽습니다. 평균 차이의 크기가 표준오차의 2배 이상이면 "구별됨", 그 안이면 "구별하지 못함"으로 쓰고(16장 §4 와 같은 기준), 표에는 반올림 전 값으로 계산한 "차이 ÷ 표준오차"를 둡니다. ± 뒤의 숫자는 표준오차입니다. 이 표준오차는 100벌이 서로 다르게 만들어진 흔들림만 담고, 채점에 쓰는 큰 시험 자료 2,000건은 100벌 모두에 같은 한 벌을 쓴다는 전제 위에 있습니다. 「앞이 더 낮은 벌」은 앞 방법의 RMSE 가 뒤보다 낮은 벌 수이고, 두 값이 같은 벌(동률)은 센 수에 넣지 않고 괄호에 따로 적습니다(주성분 회귀가 k = 12 를 골라 최소제곱과 같아진 벌 등).</p>
+<div class="tbwrap"><table class="gt" id="tb5s"></table></div>
+<div class="tbwrap"><table class="gt" id="tb5p"></table></div>
+<div class="readout" id="ro5s"></div>
+</div>
+<div class="concl" id="cn5" style="display:none"><p><b>이 자료에서 보인 것.</b> 새 자료 100벌의 큰 시험 자료 RMSE 평균은 최소제곱 <span class="qv-m_ols"></span>, 주성분 회귀 <span class="qv-m_pcr"></span>, PLS <span class="qv-m_pls"></span>, 능형 <span class="qv-m_ridge"></span>, 라쏘 <span class="qv-m_lasso"></span> 입니다. 네 방법 모두 최소제곱보다 낮고 그 차이는 모두 표준오차의 2배를 넘어 구별되며(능형 <span class="qv-win_r_o"></span>벌, 라쏘 <span class="qv-win_l_o"></span>벌, PLS <span class="qv-win_p_o"></span>벌, 주성분 회귀 <span class="qv-win_c_o"></span>벌이 최소제곱보다 낮음), 이 방향은 새로 만든 자료에서 되풀이됩니다. 9쌍을 한꺼번에 보면 우연히 2배를 넘는 쌍이 섞일 수 있으므로 기준을 약 2.8배(9쌍을 함께 본 보정)로 올려 보아도, 구별됨으로 판정된 쌍의 「차이 ÷ 표준오차」 크기의 최솟값은 <span class="qv-min_ok_z"></span> 로 <span class="qv-min_ok_cmp"></span>. 네 방법 사이의 차이는 훨씬 작습니다. 라쏘는 능형보다 평균 <span class="qv-d_l_r"></span> 낮고(<span class="qv-v_l_r"></span>, 라쏘가 낮은 벌 <span class="qv-w_l_r"></span>벌) PLS 보다 평균 <span class="qv-d_l_p"></span> 낮으며(<span class="qv-v_l_p"></span>), 능형과 PLS 는 서로 <span class="qv-v_p_r"></span>. 주성분 회귀는 능형보다 평균 <span class="qv-d_r_c"></span>, PLS 보다 평균 <span class="qv-d_p_c"></span> 높아(<span class="qv-v_r_c"></span>·<span class="qv-v_p_c"></span>) 네 방법 가운데 가장 뒤처집니다. 뒤처지는 까닭의 후보는 둘입니다. 하나는 방향을 1 또는 0 의 계단으로만 다루고 능형처럼 부드럽게 줄이지 못한다는 것(§3)이고, 다른 하나는 5겹으로 고르는 성분 수가 벌마다 흔들린다는 것입니다(고른 k 의 중앙값은 <span class="qv-med_k_pcr"></span> 이고 <span class="qv-k12_pcr"></span>벌은 k = 12 를 골라 최소제곱과 같아졌습니다). 두 몫을 나누어 재지는 않았으므로 후보로만 읽습니다. 이 자료 한 벌(0 번)에서는 큰 시험 자료 RMSE 가 <span class="qv-order0"></span> 순이었습니다. 한 벌의 순서가 100벌의 평균 순서와 달라도 이상하지 않을 만큼 벌마다 흔들립니다(벌마다 라쏘 RMSE 의 표준편차 <span class="qv-sd_big">…</span>). 5겹 RMSE 에서 큰 시험 자료 RMSE 를 뺀 100벌 평균은 <span class="qv-opt_sent">…</span> 입니다. 음수는 5겹 점수가 큰 시험 자료보다 낙관적이라는 뜻으로, 설정을 5겹으로 골라 그 최솟값을 점수로 삼은 방법들에서 나타납니다. 최소제곱은 고를 설정이 없는데도 <span class="qv-opt_ols"></span> 로 양수인데, 5겹이 훈련 쪽 25~26건으로 맞춘 모델을 재서 32건 전부로 맞춘 모델보다 조금 나쁘게 나오는 몫(비관)으로 읽습니다. 다른 방법의 음수에도 이 비관이 섞여 있을 수 있습니다. 비관의 몫이 방법마다 같다고 가정하면 설정을 골라서 생긴 순수한 낙관은 표의 음수보다 이 양수만큼 더 크지만, 그 가정은 확인하지 않았으므로 표의 음수는 비관이 섞인 값으로만 읽습니다.</p></div>
+<div id="dense5" style="display:none">
+<p style="font-size:.94rem"><b>조건을 바꿔 보면.</b> 지금까지의 결론은 활성이 소수의 열(x1~x4 의 두 요인)에만 달려 있다는 이 자료의 규칙 위에서 한 이야기입니다. 「소수」가 몇 개까지인지 보려고 활성에 기여하는 열의 수를 셋으로 바꾸어 같은 시드의 100벌을 다시 만들었습니다. 4개는 이 편의 규칙이고, 7개는 활성에 부피 요인 w 를 <code>2.5·w</code> 만큼 더해 x5~x7 도 기여하게 한 것이며(<code>50 + 5·u + 2.5·v + 2.5·w + 2.5·ε</code>), 12개는 <code>50 + 1.1·(x1 + x2 + … + x12) + 2.5·ε</code> 입니다.</p>
+<div class="tbwrap"><table class="gt" id="tb5q"></table></div>
+<div class="concl"><p><b>조건을 바꿔 보면 — 결론.</b> 라쏘 − 능형의 큰 시험 자료 RMSE 평균 차이는 활성에 기여하는 열이 4개이면 <span class="qv-q4_note"></span>, 7개이면 <span class="qv-q7_note"></span>, 12개이면 <span class="qv-q12_note"></span>. 따라서 라쏘가 앞서는 것은 활성에 기여하는 열이 4개쯤으로 적을 때의 이야기이고, 12개 중 7개만 되어도 이 100벌에서는 능형과 구별되지 않습니다. 12개 조건에서는 능형이 PLS·주성분 회귀보다도 낮아 가장 낮았습니다(큰 시험 자료 RMSE 평균: 능형 <span class="qv-dm_ridge">…</span>, PLS <span class="qv-dm_pls">…</span>, 주성분 회귀 <span class="qv-dm_pcr">…</span>, 라쏘 <span class="qv-dm_lasso">…</span>, 최소제곱 <span class="qv-dm_ols">…</span>). 어느 쪽인지는 새 자료를 교차검증으로 돌려 봐야 알 수 있습니다.</p></div>
+<div class="tbwrap"><table class="gt" id="tb5d"></table></div>
+<div class="tbwrap"><table class="gt" id="tb5dp"></table></div>
+</div>
+<div class="qna" data-label="한 표준오차 규칙을 쓰면 설정이 어떻게 바뀌나요?" data-q="15장의 한 표준오차 규칙으로 설정을 고르면 결과가 달라지나요?">
+  <p>규칙은 15장 §4 와 같습니다. 5겹 RMSE 가 가장 낮은 칸의 평균 + 표준오차(조별 RMSE 의 표준편차 ÷ √5)를 경계선으로 두고, 평균이 경계선 이하인 칸 중 가장 단순한 칸을 고릅니다(벌점은 센 쪽, 성분은 적은 쪽). 이 자료에서 이 규칙으로 고르면 능형 α = <span class="qv-se_a"></span>(큰 시험 자료 RMSE <span class="qv-se_a_big"></span>), 라쏘 λ = <span class="qv-se_l"></span>(<span class="qv-se_l_big"></span>), PLS k = <span class="qv-se_pls"></span>(<span class="qv-se_pls_big"></span>), 주성분 회귀 k = <span class="qv-se_pcr"></span>(<span class="qv-se_pcr_big"></span>)이고, 5겹 1등 칸의 값은 각각 <span class="qv-m1_a_big"></span>·<span class="qv-m1_l_big"></span>·<span class="qv-m1_pls_big"></span>·<span class="qv-m1_pcr_big"></span> 입니다. 이 한 벌만으로 규칙이 낫다고도 못하다고도 말할 수 없고, 15장에서처럼 새 자료 여러 벌로 따로 확인해야 합니다.</p>
+</div>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>착지 — 처음 물음으로 돌아와, 시험 조 16건을 한 번 열고 한 단락으로 보고합니다</h2>
+<p class="where">뼈대 걸음 <b>겨루기</b>(착지) — 13장 §5 의 보고를 이어서 씁니다. 시험 조는 이 절에서 한 번만 엽니다.</p>
+<p style="font-size:.94rem">처음 물음은 "열이 많고 닮은 자료에서 최소제곱은 왜 흔들리고, 세 가지 길은 그것을 어떻게 다르게 다루며, 새 화합물에서 어느 쪽이 나은가, 그리고 그 말을 얼마나 믿을 수 있는가"였습니다. 각 절이 한 줄씩 답했습니다. 왜 흔들리는가는 작은 고유값 방향에서 계수의 분산이 1 ÷ s 로 커지기 때문이고(§1), 방향을 줄이는 길은 쓸 방향을 k 개로 정하고 PLS 는 활성을 보고 방향을 고르며(§2), 크기를 누르는 길은 모든 방향을 쓰되 방향별로 s ÷ (s + α) 만큼만 믿고(§3), 열을 빼는 길은 소프트 임계값으로 일부 계수를 정확히 0 으로 만들되 어느 열이 남는지는 불안정하며(§4), 어느 쪽이 나은가는 새 자료 100벌의 짝 차이로 읽었습니다(§5). 이제 시험 조 16건을 한 번 열어 이 줄들을 한 단락으로 묶습니다. 연습용이라 화면을 새로 고치면 시험 조가 다시 닫히지만, 시험장에서는 한 번 연 뒤에 그 점수를 보고 모델이나 설정을 고쳐 다시 채점하지 않는 것이 규율입니다(15장 §5).</p>
+<div class="fbrow"><button class="fb" id="openTe" type="button">시험 조 16건 열기 (한 번만)</button></div>
+<div id="te6" style="display:none">
+<div class="tbwrap"><table class="gt" id="tb6"></table></div>
+<div class="concl rep"><p><b>보고 (예).</b> 화합물 <span class="qv-nall"></span>건의 기술자 12개로 활성을 맞히는 문제에서, 닮은 열(x1·x2, x3·x4, x5~x7)이 있어 훈련 <span class="qv-ntr"></span>건의 최소제곱은 계수가 크게 흔들렸습니다(24건씩 60번 뽑아 맞춘 x1 계수의 표준편차 <span class="qv-sd1"></span>, x1 + x2 는 <span class="qv-sdS"></span>). 설정을 훈련 조 5겹으로 고른 뒤 시험 조 <span class="qv-nte"></span>건으로 한 번 채점한 RMSE 는 최소제곱 <span class="qv-te_ols"></span>, 주성분 회귀(k = <span class="qv-pcr_k"></span>) <span class="qv-te_pcr"></span>, PLS(k = <span class="qv-pls_k"></span>) <span class="qv-te_pls"></span>, 능형(α = <span class="qv-ridge_a"></span>) <span class="qv-te_ridge"></span>, 라쏘(λ = <span class="qv-lasso_l"></span>, <span class="qv-lasso_nz"></span>개 열) <span class="qv-te_lasso"></span> 입니다. 시험 조는 <span class="qv-nte"></span>건뿐이라(큰 시험 자료를 앞에서부터 16건씩 자르면 능형의 RMSE 가 <span class="qv-chunk_lo"></span>~<span class="qv-chunk_hi"></span> 사이에서 움직입니다) 이 숫자 하나로 방법의 순서를 가리지 않고, 새 자료 100벌의 큰 시험 자료 평균(<span class="qv-m_ols"></span> 대 <span class="qv-m_ridge"></span>·<span class="qv-m_lasso"></span>·<span class="qv-m_pls"></span>·<span class="qv-m_pcr"></span>)에서 확인한 대로 <b>규제·축소 네 방법이 최소제곱보다 낮다</b>는 것만 확정으로 씁니다. 네 방법 사이는 라쏘가 가장 낮고(능형보다 평균 <span class="qv-d_l_r"></span>) 주성분 회귀가 가장 높았지만 이 자료의 규칙(신호가 소수의 열에 몰림) 위의 이야기이고, 활성에 기여하는 열이 4개에서 7개로 늘면 라쏘와 능형을 구별하지 못했고 12개에서는 순서가 뒤집혔습니다. 라쏘가 남긴 열(<span class="qv-lasso_cols"></span>)은 새 자료에서 어느 열이 남는지가 달라지므로 "중요한 열의 목록"으로 쓰지 않습니다. <b>한계</b>: 훈련 32건과 열 12개의 한 규칙 위의 결과이고, 설정을 고른 5겹 점수는 낙관적이며, 100벌 확인은 이 규칙을 알기에 가능한 교재의 장치입니다.</p></div>
+<div class="concl rep"><p><b>현장에서는 (100벌이 없을 때).</b> 위 보고의 「네 방법이 최소제곱보다 낮다」는 100벌로 확인한 말이라 시험장에서는 같은 강도로 쓸 수 없습니다. 그때 쓸 수 있는 근거는 5겹 점수와 표준오차뿐입니다. 이 자료 한 벌의 5겹 RMSE 는 최소제곱 <span class="qv-pa_cv"></span> 에 대해 능형 <span class="qv-ridge_cv"></span>·라쏘 <span class="qv-lasso_cv"></span>·PLS <span class="qv-pls_cv"></span>·주성분 회귀 <span class="qv-pcr_cv"></span> 로 모두 낮지만 그 차이가 표준오차(<span class="qv-pa_se"></span> 안팎)와 비슷한 크기라, 보고는 「이 자료 한 벌로는 방법 사이를 가리지 못했고 규제·축소 방법의 5겹 점수가 최소제곱보다 낮은 쪽으로 보였다」로 씁니다. 최종 모델은 설명하기 쉬운 쪽(한 표준오차 규칙, §5 팝업)으로 고르고 이유를 한 줄 적습니다. 시험 조 숫자는 16건짜리 한 번의 값이라 위에서처럼 다른 16건이면 움직이는 범위를 함께 적습니다.</p></div>
+</div>
+<p style="font-size:.94rem" id="te6hint">시험 조를 열면 위 표와 보고 단락이 채워집니다.</p>
+<div class="qna" data-label="시험 조 점수가 큰 시험 자료와 많이 다르면요?" data-q="시험 조 16건의 RMSE 가 큰 시험 자료의 RMSE 와 꽤 다른데 이상한 것인가요?">
+  <p>이상하지 않습니다. 16건으로 잰 RMSE 는 어떤 16건이 뽑혔는지에 크게 좌우됩니다. 큰 시험 자료 2,000건을 앞에서부터 차례로 16건씩 잘라 RMSE 를 재면 능형(§5 에서 고른 α)의 값이 <span class="qv-chunk_lo">…</span>~<span class="qv-chunk_hi">…</span> 사이에서 움직였습니다(125개 묶음 중 가장 낮은 값과 가장 높은 값). 그래서 시험 조 한 벌로는 방법 순서를 가리지 않고, 이 편은 큰 시험 자료와 새 자료 100벌로 판정했습니다.</p>
+</div>
+
+<!-- ═══════════ §7 ═══════════ -->
+<h2><span class="step">7</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>project17.py</code> 를 돌린 코드와 출력입니다. 출력의 숫자는 이 문서와 같은 값입니다(100벌 확인은 문제가 정한 규칙을 알아야 하는 교재의 장치라 코드에 넣지 않았습니다). 모델과 지표는 scikit-learn 으로, 난수 발생기·나누기는 화면과 같은 규칙으로 직접 짰습니다. 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료와 나누기를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다.</p>
+<p style="font-size:.94rem"><b>외울 것과 재현용을 가려 봅니다.</b> 시험장에서 쓰는 도구는 <code>StandardScaler</code>(눈금 맞추기), <code>LinearRegression</code>·<code>Ridge</code>·<code>Lasso</code>·<code>PLSRegression</code>·<code>PCA</code>(모델), <code>make_pipeline</code>(눈금 맞추기와 모델을 한 묶음으로), <code>root_mean_squared_error</code>(지표), <code>np.linalg.eigvalsh</code>·<code>np.corrcoef</code>·<code>np.linalg.inv</code>(고유값·상관·VIF)입니다.</p>
+<div class="terms"><b>시험장에서 달라질 것 — 숫자는 달라지고 뼈대는 같습니다</b>
+  <ol>
+    <li><b>설정 고르기</b>: 이 문서는 폴드를 직접 만들었지만 시험에서는 <code>GridSearchCV</code>·<code>RidgeCV</code>·<code>LassoCV</code>·<code>PLSRegression</code> 의 <code>n_components</code> 격자로 같은 일을 합니다. 예: <code>GridSearchCV(make_pipeline(StandardScaler(), Ridge()), {"ridge__alpha": [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200]}, cv=KFold(5, shuffle=True, random_state=1), scoring="neg_root_mean_squared_error")</code>. <code>scoring="neg_root_mean_squared_error"</code> 는 이 문서처럼 조별 RMSE 의 평균으로 고르므로(같은 폴드를 (훈련 번호, 검증 번호) 쌍의 목록으로 <code>cv=</code> 에 넘기면 이 문서와 같은 칸이 나옵니다), <code>RidgeCV</code>·<code>LassoCV</code> 의 기본인 폴드별 오차 제곱의 평균(MSE)과는 칸 하나가 달라질 수 있습니다. 폴드를 일반 <code>KFold(5, shuffle=True, random_state=s)</code> 로 바꾸면 고른 칸이 달라지는데, s = 1~20 으로 돌렸을 때 능형 α 는 0.1~10(0.5~2 가 13번), 라쏘 λ 는 0.5 가 15번(나머지는 0.01~1), PLS 의 k 는 1~11, 주성분 회귀의 k 는 3~12 였습니다. 그래서 시험장에서 고른 칸이 이 문서와 달라도 이 범위 안이면 정상으로 봅니다. <code>LassoCV</code> 의 기본 λ 격자는 자동으로 정해집니다.</li>
+    <li><b>격자의 범위</b>: 양쪽 끝에서 5겹 RMSE 가 다시 올라가는 U 자의 두 벽이 보이도록 잡고, 고른 칸이 끝에 걸리면 격자를 넓혀 다시 돌립니다. 이 문서의 능형 0.1~200 은 α = 0.1 에서 <span class="qv-r_cv0"></span>, α = 200 에서 <span class="qv-r_cv200"></span>(최소제곱 <span class="qv-pa_cv"></span>)이고, 라쏘 0.01~2 는 λ = 0.01 에서 <span class="qv-l_cv0"></span>, λ = 2 에서 <span class="qv-l_cv2"></span> 입니다.</li>
+    <li><b>PLS 의 눈금</b>: <code>PLSRegression</code> 의 기본값은 <code>scale=True</code> 로 안에서 열마다 표준편차로 나눕니다. 이 문서는 앞에서 <code>StandardScaler</code> 로 맞췄으므로 <code>scale=False</code> 로 두었는데, 눈금 맞춘 표는 열마다 표준편차가 같아서(n 으로 나눈 값이 모두 1) 안에서 나누는 표준편차(n − 1 로 나눈 값)도 모든 열에서 같은 배수이고, 모든 열을 같은 배수로 줄이는 일은 예측을 바꾸지 않아 기본값으로 두어도 예측은 같습니다. 눈금을 맞추지 않은 표에 쓸 때는 기본값 <code>scale=True</code> 가 열마다 눈금을 맞춥니다.</li>
+    <li><b>라쏘의 수렴</b>: <code>Lasso</code> 의 기본 <code>tol=1e-4</code> 에서는 이 자료의 계수가 소수 셋째 자리에서 달라질 수 있어(λ = 0.01 에서 최대 0.0055, λ = 0.1 에서 0.0032) 제출하는 숫자(소수 셋째 자리)에는 <code>tol=1e-10</code>·<code>max_iter=100000</code> 으로 촘촘히 맞춰 씁니다. 기본값으로 돌려도 이 자료에서는 <code>ConvergenceWarning</code> 이 뜨지 않았으니 경고가 없다는 것이 계수가 같다는 뜻은 아닙니다.</li>
+    <li><b>눈금 맞추기 위치</b>: 눈금 맞추기를 <code>make_pipeline</code> 안에 넣으면 5겹의 폴드마다 훈련 쪽으로만 계산되어 누수가 없습니다. 표 전체를 먼저 눈금 맞추고 나누면 점수가 거짓이 됩니다(9장).</li>
+    <li><b>숫자 찍기</b>: 이 문서의 코드는 <code>f3</code> 으로 찍는데, 부호 없는 0 이 "-0.000" 으로 찍히는 것을 막으려는 것이고 값은 <code>f"{x:.3f}"</code> 와 같습니다.</li>
+  </ol>
+</div>
+<div class="labtitle">project17.py</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>make_model(kind, par)</dt><dd>눈금 맞추기와 모델을 <code>make_pipeline</code> 으로 한 묶음으로 만듭니다. 묶음을 <code>fit</code> 하면 눈금(평균·표준편차)이 훈련 쪽으로만 정해지고 <code>predict</code> 가 같은 눈금을 새 자료에 씁니다. <code>kind</code> 가 <code>"pcr"</code> 이면 <code>PCA(n_components=k)</code> 로 성분 k 개의 점수를 만든 뒤 <code>LinearRegression</code> 을 붙입니다.</dd>
+  <dt>cv_rmse(kind, par, X, y, folds)</dt><dd><code>folds</code> 의 (훈련 번호, 검증 번호) 쌍마다 묶음을 맞추고 검증 쪽 RMSE 를 모아 평균과 표준오차(<code>np.std(r, ddof=1)</code> 은 n − 1 로 나눈 표준편차)를 돌려줍니다. <code>.ravel()</code> 은 PLS 가 돌려주는 2차원 예측을 한 줄 배열로 펴 줍니다.</dd>
+  <dt>np.linalg.eigvalsh(Z.T @ Z)</dt><dd><code>Z.T</code> 는 표의 가로세로를 바꾼 것, <code>@</code> 는 행렬 곱, <code>eigvalsh</code> 는 대칭행렬의 고유값을 작은 순으로 돌려주어 <code>[::-1]</code> 로 큰 순서로 뒤집었습니다.</dd>
+  <dt>np.diag(np.linalg.inv(R))</dt><dd>상관행렬 <code>R</code> 의 역행렬의 대각선이 VIF 입니다. <code>statsmodels</code> 의 <code>variance_inflation_factor(A, j)</code> 는 표 A 의 j번째 열(0번부터)을 나머지 열로 설명해 구하는데 절편이 있는 회귀를 기준으로 합니다. 열 평균이 0 인 눈금 맞춘 표 Z 에는 그대로 넣으면 같은 값이 나오고, 원자료 X 에는 <code>sm.add_constant(X)</code> 로 상수항 열을 앞에 붙여 j + 1 번째 열을 읽어야 같은 값이 나옵니다. 상수항 없이 X 를 그대로 넣으면 x1 이 9.1 이 아니라 8.7 처럼 달라집니다.</dd>
+  <dt>PCA(1).fit(Z).components_</dt><dd>첫 주성분의 방향(길이 1 인 벡터)입니다. <code>PLSRegression(1, scale=False).fit(Z, ytr).x_weights_</code> 는 PLS 의 첫 방향 d 이고 코드에서는 변수 <code>d1</code> 입니다. 두 방향의 내적의 절댓값에 <code>np.arccos</code>·<code>np.degrees</code> 를 씌우면 벌어진 각이 됩니다(부호는 방향을 어느 쪽으로 잡았느냐일 뿐이라 절댓값을 씁니다).</dd>
+  <dt>np.linalg.solve(Z.T @ Z + a * np.eye(12), Z.T @ (y − 평균))</dt><dd>능형의 풀이 (XᵀX + αI)w = Xᵀy 를 직접 푼 것입니다. <code>np.eye(12)</code> 는 12×12 단위행렬이고, 값은 <code>Ridge(alpha=a)</code> 와 소수점 열네 자리까지 같습니다.</dd>
+  <dt>order · reshape · np.argsort</dt><dd>시드 777 의 난수 60×32 개를 <code>reshape(60, 32)</code> 로 60줄 × 32칸으로 접고 줄마다 <code>np.argsort</code> 가 작은 값부터 번호를 매깁니다. 앞 24개 번호의 건으로 맞춘 계수의 표준편차가 §1 의 값입니다.</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩</b>
+  <ol>
+    <li><b>열이 닮으면 최소제곱의 개별 계수가 흔들리고 합만 안정합니다.</b> 계수 분산은 XᵀX 의 고유값 s 에 반비례(1 ÷ s)해서 가장 작은 s 방향이 흔들림을 만듭니다(이 자료에서 가장 작은 네 방향이 <span class="qv-eig4share"></span>%). VIF 는 닮음만 재고 활성과의 관계는 보지 않습니다.</li>
+    <li><b>주성분 회귀는 활성을 보지 않고 많이 퍼진 방향부터, PLS 는 활성과 함께 움직이는 방향부터</b> k 개를 씁니다. 이 자료에서 두 첫 방향은 <span class="qv-ang"></span>도 벌어지고 고른 k 는 PLS <span class="qv-pls_k"></span>, 주성분 회귀 <span class="qv-pcr_k"></span> 입니다. k = 열 수이면 최소제곱과 같습니다. 방향 정하기도 폴드 안에서 합니다.</li>
+    <li><b>능형은 (XᵀX + αI)⁻¹Xᵀy</b> 로 모든 방향을 쓰되 방향별로 s ÷ (s + α) 만큼만 믿습니다. 계수가 줄 뿐 정확히 0 이 되지 않고, 닮은 열의 몫이 함께 눌립니다.</li>
+    <li><b>라쏘는 소프트 임계값 S(ρ, λ)</b> 로 일부 계수를 정확히 0 으로 만들어 열을 뺍니다. 능형의 α 와 라쏘의 λ 는 눈금이 달라 견주지 않습니다. 어느 열이 남는지는 자료를 다시 뽑으면 달라지므로<span class="simwait" style="display:none">(이 자료의 100벌에서 활성과 무관한 열의 생존 <span class="qv-fp_lo">…</span>%~<span class="qv-fp_hi">…</span>%)</span> 중요한 열의 목록으로 읽지 않습니다.</li>
+    <li><b>어느 방법이 낫다는 말은 새 자료 여러 벌에서 되풀이되는지로 판정합니다.</b> 이 규칙의 100벌에서 규제·축소 네 방법은 최소제곱보다 확실히 낮고(구별됨), 네 방법 사이는 라쏘가 가장 낮고(능형보다 평균 <span class="qv-d_l_r"></span>) 능형과 PLS 는 구별하지 못했으며 주성분 회귀가 가장 높았고, 활성에 기여하는 열이 4개일 때 앞선 라쏘의 이점은 7개에서 구별되지 않았고 12개에서는 능형이 앞섰습니다. 설정을 고른 5겹 점수는 낙관적이라 시험 조를 한 번만 열어 따로 채점합니다.</li>
+    <li>제출 답은 RMSE·계수·상관·비율·차이를 <code>f"{x:.3f}"</code>, VIF·고유값을 소수 첫째 자리, α·λ·k 를 격자의 값 그대로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>능형의 α 를 건수에 맞춰 조정하려면 어떻게 하나요? 건수가 두 배인 자료에서 같은 효과를 내려면 α 를 얼마로 두나요?</li>
+    <li>라쏘의 변수 선택이 불안정할 때, 닮은 열끼리 묶어 함께 넣고 빼게 하는 방법(엘라스틱넷 등)이 있나요?</li>
+    <li>능형·라쏘의 신뢰구간이나 p 값은 어떻게 구하나요? 벌점이 있는 계수에 최소제곱의 표준오차 식을 그대로 써도 되나요?</li>
+    <li>PLS 와 주성분 회귀가 새 자료 100벌에서 구별되지 않는 것은 이 규칙 때문인가요, 항상 그런가요? 어떤 자료에서 갈라지나요?</li>
+    <li>목표가 여러 개이면(활성 둘을 함께 맞히면) PLS 는 어떻게 달라지나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0029-bda16-regression-metrics.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+  <a href="./0031-bda18-nonlinear-regression.html">다음 →</a>
+</nav>
+</div>
+<script>
+var PY_CODE="import numpy as np\nimport pandas as pd\nfrom sklearn.cross_decomposition import PLSRegression\nfrom sklearn.decomposition import PCA\nfrom sklearn.linear_model import Lasso, LinearRegression, Ridge\nfrom sklearn.metrics import root_mean_squared_error\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\n\ndef f3(x):                       # 소수 셋째 자리 (부호 없는 0 이 \"-0.000\" 으로 찍히지 않게)\n    return f\"{x:.3f}\".replace(\"-0.000\", \"0.000\")\n\n\ndef f1(x):\n    return f\"{x:.1f}\"\n\n\nM32 = 0xFFFFFFFF\n\n\ndef imul(a, b):                  # [재현용] 32비트 정수 곱(JavaScript 의 Math.imul 과 같은 결과)\n    return (a * b) & M32\n\n\ndef mix32(a, b):                 # [재현용] 시드 둘을 섞어 시작 상태 하나로 만든다\n    h = (imul(a & M32, 0x9E3779B1) ^ imul((b + 1) & M32, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef lcg_floats(count, seed):     # [재현용] 난수 발생기(mulberry32): 같은 시드에서 같은 수(0 이상 1 미만)를 낸다\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), 1 | a)\n        t = ((t + imul(t ^ (t >> 7), 61 | t)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return np.array(out)\n\n\ndef normals(n, seed):            # [재현용] 종 모양 난수 n개: 난수 2n개의 앞 n개와 뒤 n개로 Box-Muller\n    a = lcg_floats(2 * n, seed)\n    return np.sqrt(-2 * np.log(1 - a[:n])) * np.cos(2 * np.pi * a[n:])\n\n\ndef make_compounds(n, base):     # [재현용] 교재가 가상 자료를 만든 규칙(현장에서는 알 수 없는 정보)\n    z = [normals(n, base + 17 * k) for k in range(16)]\n    u, v, w = z[0], z[1], z[2]\n    x = np.array([u + 0.25 * z[3], u + 0.25 * z[4], v + 0.25 * z[5], v + 0.25 * z[6],\n                  w + 0.3 * z[7], w + 0.3 * z[8], w + 0.3 * z[9]] + z[10:15]).T\n    y = 50 + 5 * u + 2.5 * v + 2.5 * z[15]\n    return (np.array([[float(f\"{a:.3f}\") for a in row] for row in x]),\n            np.array([float(f\"{a:.2f}\") for a in y]))\n\n\ndef make_folds(n, seed, k=5):    # [재현용] 시드 순서로 0,1,…,k−1,0,1,… 조를 주고 (훈련 번호, 검증 번호) 쌍을 만든다\n    order = np.argsort(lcg_floats(n, seed), kind=\"stable\")\n    fold = np.zeros(n, dtype=int)\n    fold[order] = np.arange(n) % k\n    return [(np.where(fold != j)[0], np.where(fold == j)[0]) for j in range(k)]\n\n\ndef make_model(kind, par=None):  # 열마다 눈금 맞추기(StandardScaler)를 모델 앞에 붙인 한 묶음\n    if kind == \"ols\":\n        est = LinearRegression()\n    elif kind == \"ridge\":\n        est = Ridge(alpha=par)\n    elif kind == \"lasso\":\n        est = Lasso(alpha=par, max_iter=100000, tol=1e-10)\n    elif kind == \"pls\":\n        est = PLSRegression(n_components=par, scale=False)\n    else:                        # \"pcr\": 주성분 k 개로 줄인 뒤 최소제곱\n        return make_pipeline(StandardScaler(), PCA(n_components=par), LinearRegression())\n    return make_pipeline(StandardScaler(), est)\n\n\ndef cv_rmse(kind, par, X, y, folds):   # 5겹 RMSE = 조별 RMSE 의 평균(13장), 표준오차는 조별 RMSE 의 표준편차 ÷ √5\n    r = [root_mean_squared_error(y[va], make_model(kind, par).fit(X[tr], y[tr]).predict(X[va]).ravel()) for tr, va in folds]\n    return np.mean(r), np.std(r, ddof=1) / np.sqrt(len(r))\n\n\ndf = pd.read_csv(\"compounds17.csv\")\nX, y = df[[f\"x{j}\" for j in range(1, 13)]].to_numpy(), df[\"activity\"].to_numpy()\nXtr, ytr, Xte, yte = X[:32], y[:32], X[32:], y[32:]            # 1~32번 훈련 조, 33~48번 시험 조\nXbig, ybig = make_compounds(2000, 424242)                     # 큰 시험 자료(연습용 참값 어림)\nfolds = make_folds(32, 101, 5)\nsame = np.allclose(make_compounds(48, 3000)[0], X) and np.allclose(make_compounds(48, 3000)[1], y)\nprint(f\"0) 화합물 {len(df)}건 훈련 {len(Xtr)} 시험 {len(Xte)} 큰 시험 자료 {len(ybig)}건, 규칙으로 다시 만든 48건이 파일과 같은가: {same}\")\n\nsc = StandardScaler().fit(Xtr)\nZ = sc.transform(Xtr)                                         # 훈련 조로 눈금 맞춘 표\nR = np.corrcoef(Z.T)\nprint(\"1) VIF 12개: \" + \" \".join(f1(v) for v in np.diag(np.linalg.inv(R))))\ns = np.linalg.eigvalsh(Z.T @ Z)[::-1]\nprint(\"1) XᵀX 의 고유값 12개: \" + \" \".join(f1(v) for v in s) + f\", 가장 작은 네 방향이 Σ(1/고유값) 에서 차지하는 몫 {f1(100 * np.sum(1 / s[-4:]) / np.sum(1 / s))}%\")\nols = LinearRegression().fit(Z, ytr)\nprint(\"1) 최소제곱 계수 12개: \" + \" \".join(f3(v) for v in ols.coef_))\norder = [np.argsort(u, kind=\"stable\") for u in lcg_floats(60 * 32, 777).reshape(60, 32)]\nB = np.array([LinearRegression().fit(StandardScaler().fit_transform(Xtr[np.sort(o[:24])]), ytr[np.sort(o[:24])]).coef_ for o in order])\nprint(f\"1) 32건에서 24건씩 60번 뽑아 맞춘 계수의 표준편차 x1 {f3(B[:, 0].std(ddof=1))}, x2 {f3(B[:, 1].std(ddof=1))}, x1+x2 {f3((B[:, 0] + B[:, 1]).std(ddof=1))}\")\nm, se = cv_rmse(\"ols\", None, Xtr, ytr, folds)\nprint(f\"1) 최소제곱 5겹 RMSE {f3(m)} (표준오차 {f3(se)})\")\n\nfor kind in (\"pcr\", \"pls\"):\n    r = [cv_rmse(kind, k, Xtr, ytr, folds)[0] for k in range(1, 13)]\n    print(f\"2) {kind.upper()} 5겹 RMSE k=1~12: \" + \" \".join(f3(v) for v in r))\npc1 = PCA(1).fit(Z).components_[0]\nd1 = PLSRegression(1, scale=False).fit(Z, ytr).x_weights_[:, 0]\nang = np.degrees(np.arccos(abs(pc1 @ d1)))\nprint(f\"2) 첫 방향 사이의 각 {f1(ang)}도, 활성과의 상관: 첫 주성분 점수 {f3(abs(np.corrcoef(Z @ pc1, ytr)[0, 1]))}, PLS 첫 점수 {f3(abs(np.corrcoef(Z @ d1, ytr)[0, 1]))} (상관의 크기만 봅니다)\")\n\nAG = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200]\nLG = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2]\nridge_cv = [cv_rmse(\"ridge\", a, Xtr, ytr, folds)[0] for a in AG]\nprint(\"3) 능형 5겹 RMSE: \" + \", \".join(f\"α={a} {f3(v)}\" for a, v in zip(AG, ridge_cv)))\nfor a in (1, 10):\n    direct = np.linalg.solve(Z.T @ Z + a * np.eye(12), Z.T @ (ytr - ytr.mean()))\n    skl = Ridge(alpha=a).fit(Z, ytr).coef_\n    print(f\"3) α={a} 계수 12개: \" + \" \".join(f3(v) for v in skl) + f\" (직접 푼 값과 최대 차이 {np.abs(direct - skl).max():.1e})\")\nlasso_cv = [cv_rmse(\"lasso\", a, Xtr, ytr, folds)[0] for a in LG]\nprint(\"4) 라쏘 5겹 RMSE: \" + \", \".join(f\"λ={a} {f3(v)}\" for a, v in zip(LG, lasso_cv)))\nprint(\"4) 라쏘 살아남은 열 수: \" + \", \".join(f\"λ={a} {int(np.sum(Lasso(alpha=a, max_iter=100000, tol=1e-10).fit(Z, ytr).coef_ != 0))}\" for a in LG))\nfor a in (0.1, 0.5):\n    c = Lasso(alpha=a, max_iter=100000, tol=1e-10).fit(Z, ytr).coef_\n    print(f\"4) λ={a} 계수 12개: \" + \" \".join(f3(v) for v in c))\n\ngrids = {\"ridge\": AG, \"lasso\": LG, \"pls\": list(range(1, 13)), \"pcr\": list(range(1, 13))}\nprint(\"5) 방법  고른 설정  5겹 RMSE  시험 조 RMSE  큰 시험 자료 RMSE\")\nfor kind in (\"ols\", \"ridge\", \"lasso\", \"pls\", \"pcr\"):\n    if kind == \"ols\":\n        par, cvv = None, cv_rmse(\"ols\", None, Xtr, ytr, folds)[0]\n    else:\n        cvs = [cv_rmse(kind, g, Xtr, ytr, folds)[0] for g in grids[kind]]\n        par, cvv = grids[kind][int(np.argmin(cvs))], min(cvs)\n    mdl = make_model(kind, par).fit(Xtr, ytr)\n    print(f\"5) {kind:5s} {str(par):5s} {f3(cvv)}  {f3(root_mean_squared_error(yte, mdl.predict(Xte).ravel()))}  {f3(root_mean_squared_error(ybig, mdl.predict(Xbig).ravel()))}\")\n";
+var PY_OUT="0) 화합물 48건 훈련 32 시험 16 큰 시험 자료 2000건, 규칙으로 다시 만든 48건이 파일과 같은가: True\n1) VIF 12개: 9.1 7.4 9.7 8.5 17.9 13.2 15.8 2.1 1.8 2.1 1.3 1.5\n1) XᵀX 의 고유값 12개: 117.7 67.5 58.8 43.6 26.9 24.9 20.8 16.4 3.2 2.0 1.3 1.0, 가장 작은 네 방향이 Σ(1/고유값) 에서 차지하는 몫 91.2%\n1) 최소제곱 계수 12개: 2.766 2.428 2.222 0.431 -4.475 4.750 -0.405 -0.518 -0.118 -1.621 0.888 -0.491\n1) 32건에서 24건씩 60번 뽑아 맞춘 계수의 표준편차 x1 1.429, x2 1.285, x1+x2 0.712\n1) 최소제곱 5겹 RMSE 3.353 (표준오차 0.293)\n2) PCR 5겹 RMSE k=1~12: 5.248 4.295 3.208 3.168 3.229 2.959 3.104 3.157 3.205 3.393 3.190 3.353\n2) PLS 5겹 RMSE k=1~12: 3.324 2.974 3.131 3.153 3.398 3.337 3.144 3.160 3.355 3.315 3.356 3.353\n2) 첫 방향 사이의 각 44.7도, 활성과의 상관: 첫 주성분 점수 0.543, PLS 첫 점수 0.868 (상관의 크기만 봅니다)\n3) 능형 5겹 RMSE: α=0.1 3.248, α=0.2 3.177, α=0.5 3.057, α=1 2.980, α=2 2.936, α=5 2.930, α=10 2.991, α=20 3.193, α=50 3.817, α=100 4.478, α=200 5.101\n3) α=1 계수 12개: 2.456 2.468 1.286 1.175 -2.444 2.705 -0.321 -0.307 -0.070 -1.095 0.699 -0.383 (직접 푼 값과 최대 차이 5.8e-15)\n3) α=10 계수 12개: 1.954 2.133 0.812 1.267 -0.519 0.449 0.023 0.051 -0.032 -0.480 0.540 -0.193 (직접 푼 값과 최대 차이 1.3e-15)\n4) 라쏘 5겹 RMSE: λ=0.01 3.273, λ=0.02 3.206, λ=0.05 3.083, λ=0.1 3.036, λ=0.2 3.126, λ=0.5 2.923, λ=1 3.097, λ=2 3.832\n4) 라쏘 살아남은 열 수: λ=0.01 12, λ=0.02 12, λ=0.05 11, λ=0.1 10, λ=0.2 7, λ=0.5 4, λ=1 3, λ=2 3\n4) λ=0.1 계수 12개: 2.284 2.484 0.776 1.573 -1.724 1.778 0.000 -0.084 0.000 -0.735 0.504 -0.242\n4) λ=0.5 계수 12개: 1.937 2.371 0.000 1.947 0.000 0.000 0.000 0.000 0.000 0.000 0.010 0.000\n5) 방법  고른 설정  5겹 RMSE  시험 조 RMSE  큰 시험 자료 RMSE\n5) ols   None  3.353  3.464  4.139\n5) ridge 5     2.930  2.149  3.038\n5) lasso 0.5   2.923  2.035  2.840\n5) pls   2     2.974  1.923  3.052\n5) pcr   6     2.959  2.042  2.899";
+/*ENGINE_START*/
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function mean(a){return sum(a)/a.length;}
+function sdOf(a){var m=mean(a),v=0,i;for(i=0;i<a.length;i++)v+=(a[i]-m)*(a[i]-m);return Math.sqrt(v/(a.length-1));}
+/* 난수 발생기(mulberry32): 시드를 한 번 섞어서 시작하므로 시드가 이웃이어도 서로 닮지 않은 수열이 나옵니다. 0 이상 1 미만 */
+function mix32(a,b){var h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+1,0x85EBCA6B))|0;h^=h>>>16;h=Math.imul(h,0x7FEB352D);h^=h>>>15;h=Math.imul(h,0x846CA68B);h^=h>>>16;return h|0;}
+function lcgF(count,seed){var a=mix32(seed,0),o=[],i,t;for(i=0;i<count;i++){a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;o.push(((t^(t>>>14))>>>0)/4294967296);}return o;}
+function argsort(a){var idx=a.map(function(v,i){return i;});idx.sort(function(i,j){return a[i]-a[j]||i-j;});return idx;}
+function pick(arr,idx){return idx.map(function(i){return arr[i];});}
+/* 종 모양 난수 n개: 난수 2n개를 뽑아 앞 n개와 뒤 n개로 Box-Muller */
+function normals(n,seed){var a=lcgF(2*n,seed),z=[],i;for(i=0;i<n;i++)z.push(Math.sqrt(-2*Math.log(1-a[i]))*Math.cos(2*Math.PI*a[n+i]));return z;}
+function r3(v){return parseFloat(pf(v,3));}
+function r2(v){return parseFloat(pf(v,2));}
+/* ── 자료를 만든 규칙(교재 장치): 요인 u(질량)·v(전하)·w(부피)에서 기술자 12개와 활성을 만든다 ── */
+var DENSE=1.1,NP=12,SDP=0.25,SDT=0.3,BU=5,BV=2.5,BW=2.5,SIGY=2.5,Y0=50;
+function makeCompounds(n,base,mode){var z=[],k,i,rows=[];for(k=0;k<16;k++)z.push(normals(n,base+17*k));
+  for(i=0;i<n;i++){var u=z[0][i],v=z[1][i],w=z[2][i],
+    x=[u+SDP*z[3][i],u+SDP*z[4][i],v+SDP*z[5][i],v+SDP*z[6][i],w+SDT*z[7][i],w+SDT*z[8][i],w+SDT*z[9][i],z[10][i],z[11][i],z[12][i],z[13][i],z[14][i]];
+    var sig=mode==='dense'?DENSE*sum(x):BU*u+BV*v+(mode==='seven'?BW*w:0);rows.push({x:x.map(r3),y:r2(Y0+sig+SIGY*z[15][i])});}
+  return rows;}
+/* ── 선형대수 ── */
+function zeros(n){var a=[],i;for(i=0;i<n;i++)a.push(0);return a;}
+function solveLin(A,b){var n=A.length,M=A.map(function(row,i){return row.concat([b[i]]);}),col,r,c;
+  for(col=0;col<n;col++){var piv=col;for(r=col+1;r<n;r++)if(Math.abs(M[r][col])>Math.abs(M[piv][col]))piv=r;
+    var tmp=M[col];M[col]=M[piv];M[piv]=tmp;var pv=M[col][col];
+    for(c=col;c<=n;c++)M[col][c]/=pv;
+    for(r=0;r<n;r++){if(r!==col){var f=M[r][col];if(f!==0)for(c=col;c<=n;c++)M[r][c]-=f*M[col][c];}}}
+  return M.map(function(row){return row[n];});}
+function gram(Xs){var n=Xs.length,p=Xs[0].length,G=[],i,j,k;for(j=0;j<p;j++){G.push(zeros(p));}
+  for(i=0;i<n;i++){var r=Xs[i];for(j=0;j<p;j++){var a=r[j];for(k=j;k<p;k++)G[j][k]+=a*r[k];}}
+  for(j=0;j<p;j++)for(k=0;k<j;k++)G[j][k]=G[k][j];return G;}
+function xty(Xs,y){var p=Xs[0].length,s=zeros(p),i,j;for(i=0;i<Xs.length;i++)for(j=0;j<p;j++)s[j]+=Xs[i][j]*y[i];return s;}
+/* 대칭행렬의 고유값·고유벡터(야코비 회전). 큰 고유값부터, 벡터의 부호는 성분 합이 양수가 되게 */
+function eigSym(G){var n=G.length,A=G.map(function(r){return r.slice();}),V=[],i,j,sw,p,q;
+  for(i=0;i<n;i++){V.push(zeros(n));V[i][i]=1;}
+  for(sw=0;sw<100;sw++){var off=0;for(p=0;p<n;p++)for(q=p+1;q<n;q++)off+=A[p][q]*A[p][q];if(off<1e-26)break;
+    for(p=0;p<n;p++)for(q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-300)continue;
+      var th=(A[q][q]-A[p][p])/(2*A[p][q]),t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c,k;
+      for(k=0;k<n;k++){var akp=A[k][p],akq=A[k][q];A[k][p]=c*akp-s*akq;A[k][q]=s*akp+c*akq;}
+      for(k=0;k<n;k++){var apk=A[p][k],aqk=A[q][k];A[p][k]=c*apk-s*aqk;A[q][k]=s*apk+c*aqk;}
+      for(k=0;k<n;k++){var vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-s*vkq;V[k][q]=s*vkp+c*vkq;}}}
+  var ord=[];for(i=0;i<n;i++)ord.push(i);ord.sort(function(a,b){return A[b][b]-A[a][a];});
+  var vals=ord.map(function(i){return A[i][i];}),vecs=ord.map(function(i){var v=[],k,s=0;for(k=0;k<n;k++){v.push(V[k][i]);s+=V[k][i];}if(s<0)v=v.map(function(x){return -x;});return v;});
+  return {vals:vals,vecs:vecs};}
+/* ── 눈금 맞추기(훈련 쪽 평균·표준편차, n 으로 나눔) ── */
+function colStats(X){var n=X.length,p=X[0].length,m=[],s=[],j,i;for(j=0;j<p;j++){var a=0;for(i=0;i<n;i++)a+=X[i][j];a/=n;var v=0;for(i=0;i<n;i++)v+=(X[i][j]-a)*(X[i][j]-a);m.push(a);s.push(Math.sqrt(v/n));}return {m:m,s:s};}
+function stdz(X,st){return X.map(function(r){return r.map(function(v,j){return (v-st.m[j])/st.s[j];});});}
+/* ── 다섯 가지 맞추기: 반환 = {a: 절편(훈련 평균), b: 눈금 맞춘 열의 계수} ── */
+function fitOLS(Xs,y){var ym=mean(y),yc=y.map(function(v){return v-ym;});return {a:ym,b:solveLin(gram(Xs),xty(Xs,yc))};}
+function fitRidge(Xs,y,alpha){var ym=mean(y),yc=y.map(function(v){return v-ym;}),G=gram(Xs),j;for(j=0;j<G.length;j++)G[j][j]+=alpha;return {a:ym,b:solveLin(G,xty(Xs,yc))};}
+function soft(r,l){return r>l?r-l:(r<-l?r+l:0);}
+/* 라쏘: 좌표하강. 눈금 맞춘 열은 (1/n)Σx² = 1 이라 한 열의 갱신이 소프트 임계값 한 번입니다 */
+function fitLasso(Xs,y,lam,w0,tol){var n=Xs.length,p=Xs[0].length,ym=mean(y),r=y.map(function(v){return v-ym;}),w=w0?w0.slice():zeros(p),i,j,it,sweeps=0;
+  if(w0)for(i=0;i<n;i++){var s0=0;for(j=0;j<p;j++)s0+=Xs[i][j]*w[j];r[i]-=s0;}
+  for(it=0;it<100000;it++){var dmax=0;sweeps++;
+    for(j=0;j<p;j++){var rho=0;for(i=0;i<n;i++)rho+=Xs[i][j]*r[i];rho=rho/n+w[j];var nw=soft(rho,lam),d=nw-w[j];
+      if(d!==0){for(i=0;i<n;i++)r[i]-=Xs[i][j]*d;w[j]=nw;if(Math.abs(d)>dmax)dmax=Math.abs(d);}}
+    if(dmax<(tol||1e-10))break;}
+  return {a:ym,b:w,sweeps:sweeps};}
+/* 부분최소제곱(PLS1, NIPALS): 성분마다 방향 d ∝ Xᵀy, 점수 t = Xd, 남은 것에서 반복 */
+function fitPLS(Xs,y,k){var n=Xs.length,p=Xs[0].length,ym=mean(y),yw=y.map(function(v){return v-ym;}),Xw=Xs.map(function(r){return r.slice();}),W=[],Pl=[],Q=[],a,i,j;
+  for(a=0;a<k;a++){var w=xty(Xw,yw),nm=Math.sqrt(sum(w.map(function(v){return v*v;})));w=w.map(function(v){return v/nm;});
+    var t=Xw.map(function(r){var s=0;for(j=0;j<p;j++)s+=r[j]*w[j];return s;}),tt=sum(t.map(function(v){return v*v;})),pv=xty(Xw,t).map(function(v){return v/tt;}),q=0;
+    for(i=0;i<n;i++)q+=yw[i]*t[i];q/=tt;
+    for(i=0;i<n;i++){for(j=0;j<p;j++)Xw[i][j]-=t[i]*pv[j];yw[i]-=q*t[i];}
+    W.push(w);Pl.push(pv);Q.push(q);}
+  var PW=[],c,d;for(c=0;c<k;c++){PW.push([]);for(d=0;d<k;d++){var s=0;for(j=0;j<p;j++)s+=Pl[c][j]*W[d][j];PW[c].push(s);}}
+  var zz=solveLin(PW,Q),b=zeros(p);for(d=0;d<k;d++)for(j=0;j<p;j++)b[j]+=W[d][j]*zz[d];
+  return {a:ym,b:b,W:W};}
+/* 주성분 회귀: 눈금 맞춘 열의 XᵀX 에서 큰 고유값 k 개의 방향만 써서 회귀 */
+function fitPCR(Xs,y,k,eg){var ym=mean(y),yc=y.map(function(v){return v-ym;}),g=eg||eigSym(gram(Xs)),xy=xty(Xs,yc),p=Xs[0].length,b=zeros(p),c,j;
+  for(c=0;c<k;c++){var v=g.vecs[c],proj=0;for(j=0;j<p;j++)proj+=v[j]*xy[j];proj/=g.vals[c];for(j=0;j<p;j++)b[j]+=proj*v[j];}
+  return {a:ym,b:b};}
+function predict(m,Xs){return Xs.map(function(r){var s=m.a,j;for(j=0;j<r.length;j++)s+=r[j]*m.b[j];return s;});}
+function rmse(y,p){var s=0,i;for(i=0;i<y.length;i++)s+=(y[i]-p[i])*(y[i]-p[i]);return Math.sqrt(s/y.length);}
+function corrOf(a,b){var ma=mean(a),mb=mean(b),sab=0,sa=0,sb=0,i;for(i=0;i<a.length;i++){sab+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)*(a[i]-ma);sb+=(b[i]-mb)*(b[i]-mb);}return sab/Math.sqrt(sa*sb);}
+/* 5겹: 시드 순서로 0,1,…,k−1,0,1,… 조를 주고 (훈련 번호, 검증 번호) 쌍을 만든다 */
+function makeFolds(n,seed,k){var o=argsort(lcgF(n,seed)),fold=zeros(n),i,j,out=[];for(i=0;i<n;i++)fold[o[i]]=i%k;
+  for(j=0;j<k;j++){var tr=[],va=[];for(i=0;i<n;i++)(fold[i]===j?va:tr).push(i);out.push({tr:tr,va:va});}return out;}
+/* 한 방법을 번호 모음 idx 로 맞춘다: 눈금 맞추기는 그 번호의 훈련 쪽으로만 계산한다 */
+function fitOn(X,y,idx,kind,par){var Xt=pick(X,idx),yt=pick(y,idx),st=colStats(Xt),Xs=stdz(Xt,st),m;
+  if(kind==='ols')m=fitOLS(Xs,yt);else if(kind==='ridge')m=fitRidge(Xs,yt,par);else if(kind==='lasso')m=fitLasso(Xs,yt,par,null,1e-10);
+  else if(kind==='pls')m=fitPLS(Xs,yt,par);else m=fitPCR(Xs,yt,par);
+  m.st=st;return m;}
+function predOn(m,X){return predict(m,stdz(X,m.st));}
+function foldRmses(X,y,folds,kind,par){return folds.map(function(f){var m=fitOn(X,y,f.tr,kind,par);return rmse(pick(y,f.va),predOn(m,pick(X,f.va)));});}
+function cvMean(X,y,folds,kind,par){return mean(foldRmses(X,y,folds,kind,par));}
+/*ENGINE_END*/
+
+/*CALC_START*/
+/* ═══════════ 이 편의 계산 (화면 없음) ═══════════ */
+var AG=[0.1,0.2,0.5,1,2,5,10,20,50,100,200],LG=[0.01,0.02,0.05,0.1,0.2,0.5,1,2],KG=[1,2,3,4,5,6,7,8,9,10,11,12];
+var NTR=32,NTE=16,NALL=48;
+var ROWS=makeCompounds(NALL,3000),AX=ROWS.map(function(r){return r.x;}),AY=ROWS.map(function(r){return r.y;});
+var XT=AX.slice(0,NTR),YT=AY.slice(0,NTR),XS=AX.slice(NTR),YS=AY.slice(NTR);       /* 훈련 조 32건 · 시험 조 16건 */
+var BIGR=makeCompounds(2000,424242),BX=BIGR.map(function(r){return r.x;}),BY=BIGR.map(function(r){return r.y;});
+var IDX32=(function(){var a=[],i;for(i=0;i<NTR;i++)a.push(i);return a;})();
+var FOLDS=makeFolds(NTR,101,5);
+var ST=colStats(XT),XSD=stdz(XT,ST);                       /* 훈련 조 눈금 맞춘 표 */
+var CORR=(function(){var G=gram(XSD),p=NP,C=[],i,j;for(i=0;i<p;i++){C.push([]);for(j=0;j<p;j++)C[i].push(G[i][j]/NTR);}return C;})();
+var EIG=eigSym(gram(XSD));                                  /* XᵀX 의 고유값(s) · 고유벡터 */
+/* VIF: 상관행렬의 역행렬 대각 원소 */
+function invMat(A){var n=A.length,cols=[],j;for(j=0;j<n;j++){var e=zeros(n);e[j]=1;cols.push(solveLin(A,e));}
+  var R=[],i;for(i=0;i<n;i++){R.push([]);for(j=0;j<n;j++)R[i].push(cols[j][i]);}return R;}
+var CINV=invMat(CORR),VIF=CINV.map(function(r,i){return r[i];});
+function fitMain(kind,par){return fitOn(AX,AY,IDX32,kind,par);}
+/* 큰 시험 자료 RMSE · 시험 조 RMSE */
+function bigRmse(m){return rmse(BY,predOn(m,BX));}
+function teRmse(m){return rmse(YS,predOn(m,XS));}
+/* 폴드마다 눈금 맞춘 표·XᵀX 를 한 번만 만들어 두고 설정 격자를 훑는다(계산을 아끼려는 것이고 결과는 따로 맞춘 것과 같다) */
+function prepFold(X,y,f){var Xt=pick(X,f.tr),yt=pick(y,f.tr),st=colStats(Xt),Xs=stdz(Xt,st),ym=mean(yt),yc=yt.map(function(v){return v-ym;});
+  return {Xs:Xs,yt:yt,ym:ym,G:gram(Xs),xy:xty(Xs,yc),Xv:stdz(pick(X,f.va),st),yv:pick(y,f.va),eg:null};}
+function cvTable(kind,grid,X,y,folds,tol){var P=folds.map(function(f){return prepFold(X,y,f);}),res=grid.map(function(p){return {p:p,f:[]};}),fi,gi;
+  for(fi=0;fi<P.length;fi++){var q=P[fi],w=null,order=grid.map(function(p,i){return i;});
+    if(kind==='lasso')order.sort(function(a,b){return grid[b]-grid[a];});     /* 센 벌점부터 내려오며 앞 해에서 이어 계산 */
+    for(gi=0;gi<order.length;gi++){var i=order[gi],p=grid[i],m;
+      if(kind==='ridge'){var G=q.G.map(function(r,a){return r.map(function(v,b){return v+(a===b?p:0);});});m={a:q.ym,b:solveLin(G,q.xy)};}
+      else if(kind==='lasso'){m=fitLasso(q.Xs,q.yt,p,w,tol||1e-10);w=m.b;}
+      else if(kind==='pls')m=fitPLS(q.Xs,q.yt,p);
+      else{if(!q.eg)q.eg=eigSym(q.G);m=fitPCR(q.Xs,q.yt,p,q.eg);}
+      res[i].f.push(rmse(q.yv,predict(m,q.Xv)));}}
+  return res.map(function(r){return {p:r.p,cv:mean(r.f),se:sdOf(r.f)/Math.sqrt(r.f.length),f:r.f};});}
+function argminCv(tab){var b=0,i;for(i=1;i<tab.length;i++)if(tab[i].cv<tab[b].cv-1e-12)b=i;return b;}
+/* 한 표준오차 규칙: 가장 낮은 칸의 평균 + 표준오차 안에 드는 칸 중 가장 단순한 칸(규제는 센 쪽, 성분은 적은 쪽) */
+function oneSeIdx(tab,kind){var b=argminCv(tab),lim=tab[b].cv+tab[b].se,i,best=b;
+  if(kind==='pls'||kind==='pcr'){for(i=0;i<tab.length;i++)if(tab[i].cv<=lim){best=i;break;}}
+  else{for(i=tab.length-1;i>=0;i--)if(tab[i].cv<=lim){best=i;break;}}return best;}
+var CVT={ridge:cvTable('ridge',AG,XT,YT,FOLDS),lasso:cvTable('lasso',LG,XT,YT,FOLDS),pls:cvTable('pls',KG,XT,YT,FOLDS),pcr:cvTable('pcr',KG,XT,YT,FOLDS)};
+var CVOLS=foldRmses(XT,YT,FOLDS,'ols');
+var SEL={ridge:argminCv(CVT.ridge),lasso:argminCv(CVT.lasso),pls:argminCv(CVT.pls),pcr:argminCv(CVT.pcr)};
+/*CALC_END*/
+
+/*SIM_START*/
+/* 한 벌의 자료(훈련 32건)에서 다섯 방법의 설정을 5겹으로 고르고, 고른 설정으로 훈련 32건 전부를 맞춰 by·bx 로 채점 */
+function evalSet(X,y,tol,bx,by){var fo=FOLDS,o={},ols=fitOn(X,y,IDX32,'ols');
+  o.ols={par:null,cv:mean(foldRmses(X,y,fo,'ols')),se:sdOf(foldRmses(X,y,fo,'ols'))/Math.sqrt(5),big:rmse(by,predOn(ols,bx)),b:ols.b,nz:NP};
+  [['ridge',AG],['lasso',LG],['pls',KG],['pcr',KG]].forEach(function(a){var tab=cvTable(a[0],a[1],X,y,fo,tol),i=argminCv(tab),m=fitOn(X,y,IDX32,a[0],a[1][i]),nz=0,j;
+    for(j=0;j<NP;j++)if(m.b[j]!==0)nz++;
+    o[a[0]]={par:a[1][i],cv:tab[i].cv,se:tab[i].se,big:rmse(by,predOn(m,bx)),b:m.b,nz:nz,tab:tab};});
+  return o;}
+var BIGD={};
+function bigOf(mode){if(mode==='main')return {x:BX,y:BY};if(!BIGD[mode]){var rows=makeCompounds(2000,424242,mode);BIGD[mode]={x:rows.map(function(q){return q.x;}),y:rows.map(function(q){return q.y;})};}return BIGD[mode];}
+function runOne(r,mode){var rows=makeCompounds(NTR,9000+101*r,mode),b=bigOf(mode),o=evalSet(rows.map(function(q){return q.x;}),rows.map(function(q){return q.y;}),1e-7,b.x,b.y);
+  ['ridge','lasso','pls','pcr'].forEach(function(k){delete o[k].tab;});return o;}
+var NSET=100,SIMS={main:null,seven:null,dense:null};
+function runSimSync(mode){var out=[],r;for(r=0;r<NSET;r++)out.push(runOne(r,mode));SIMS[mode]=out;return out;}
+function runSimAsync(mode,onProg,onDone){var out=[],r=0;
+  function step(){var t0=Date.now();while(r<NSET&&Date.now()-t0<40){out.push(runOne(r,mode));r++;}onProg(r);
+    if(r<NSET)setTimeout(step,0);else{SIMS[mode]=out;onDone(out);}}
+  setTimeout(step,0);}
+/* 짝 차이: 방법 a 와 b 의 큰 시험 자료 RMSE 차이(a − b)의 100벌 평균·표준오차 */
+function pairStat(S,a,b){var d=S.map(function(o){return o[a].big-o[b].big;}),m=mean(d),se=sdOf(d)/Math.sqrt(d.length);
+  return {m:m,se:se,z:m/se,lower:d.filter(function(v){return v<-1e-9;}).length,higher:d.filter(function(v){return v>1e-9;}).length,tie:d.filter(function(v){return Math.abs(v)<=1e-9;}).length,ok:Math.abs(m)>=2*se};}
+/*SIM_END*/
+
+/* ── 화면 도우미 ── */
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function f(v,d){return pf(v,d===undefined?2:d);}
+function f3(v){return pf(v,3);}
+function mn(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):s;}
+function sg(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):'+'+s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+/* 숫자 뒤 조사: 숫자를 읽을 때 받침이 있는 끝자리(0·1·3·6·7·8)와 없는 끝자리(2·4·5·9)에 따라 고른다 */
+function jo(s,k){var m=String(s).match(/(\d)(?!.*\d)/);if(!m)return '';var d=m[1],b='013678'.indexOf(d)>=0;
+  if(k==='ro')return (b&&'036'.indexOf(d)>=0)?'으로':'로';var t={wa:['과','와'],eun:['은','는'],i:['이','가'],eul:['을','를']};return t[k][b?0:1];}
+function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.length;i++){var el=e.item(i),k=el.getAttribute('data-j');el.textContent=k?v+' '+jo(v,k):v;}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr){H(id,list.map(function(m){return '<button class="fb'+(String(m[0])===String(cur)?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fn(b);});}
+function tk(v){return String(+v.toFixed(4));}
+function dl(name,parts,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:type||'text/csv'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){return '<td'+(i===0?' class="l"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function niceTicks(lo,hi,target){var span=hi-lo,e=Math.pow(10,Math.floor(Math.log(span/target)/Math.LN10)),st=[1,2,2.5,5,10],i,step=e*10;
+  for(i=0;i<st.length;i++){if(span/(st[i]*e)<=target){step=st[i]*e;break;}}
+  var t=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)t.push(Math.round(v/step*1e6)/1e6*step);return {ticks:t,step:step};}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),
+  bad:css('--bad'),code:css('--code'),card:css('--card'),gA:css('--gA'),gB:css('--gB'),gC:css('--gC'),gD:css('--gD'),grand:css('--grand')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function ltxt(ctx,s,x,y,col,al,font,bg){ctx.font=font||'12px sans-serif';ctx.textAlign=al||'left';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function rot(ctx,s,x,y,col){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);txt(ctx,s,0,0,col,'center');ctx.restore();}
+function dotAt(ctx,x,y,rad,col,al){ctx.globalAlpha=al===undefined?1:al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.globalAlpha=1;}
+function frame(ctx,c0,r,xr,yr,xt,yt,xl,yl,xlab){
+  var X=function(v){return r.x+(v-xr[0])/(xr[1]-xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;};
+  yt.forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  xt.forEach(function(v){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,xlab?xlab(v):tk(v),X(v),r.y+r.h+17,c0.soft,'center');});
+  yt.forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,tk(v),r.x-7,Y(v)+4,c0.soft,'right');});
+  if(xl)txt(ctx,xl,r.x+r.w/2,r.y+r.h+34,c0.soft,'center');
+  if(yl)rot(ctx,yl,12,r.y+r.h/2,c0.soft);
+  return {X:X,Y:Y};}
+function plotBase(cv,h,xr,yr,xt,yt,xl,yl,xlab,px){var s=setup(cv,h);if(!s)return null;var c0=C(),x0=px||54,r={x:x0,y:14,w:s.w-x0-20,h:h-62};
+  return {ctx:s.x,c0:c0,r:r,g:frame(s.x,c0,r,xr,yr,xt,yt,xl,yl,xlab),w:s.w,h:h};}
+function clipPlot(P){P.ctx.save();P.ctx.beginPath();P.ctx.rect(P.r.x,P.r.y,P.r.w,P.r.h);P.ctx.clip();}
+function jitter(i){var h=Math.sin(i*12.9898+78.233)*43758.5453;return h-Math.floor(h);}
+
+
+
+/*EXTRA_START*/
+/* ═══════════ 화면에 쓰는 값 (화면 없음) ═══════════ */
+var NAMES=[],jn;for(jn=1;jn<=NP;jn++)NAMES.push('x'+jn);
+var GCOLK=['gA','gA','gC','gC','gB','gB','gB','grand','grand','grand','grand','grand'];
+var GROUPS=[[0,[1]],[2,[3]],[4,[5,6]]];
+var AFINE=AG.slice(),LFINE=LG.slice();      /* 슬라이더 칸 = 설정 격자(표·본문의 11칸·8칸과 같음) */
+var OLSM=fitOLS(XSD,YT),OLSB=OLSM.b;
+var YCORR=NAMES.map(function(n,j){return corrOf(XSD.map(function(r){return r[j];}),YT);});
+function absMax(a){var m=0;a.forEach(function(v){if(Math.abs(v)>m)m=Math.abs(v);});return m;}
+/* 닮은 상관 요약 */
+var OTHERMAX=(function(){var m=0,i,j;for(i=7;i<NP;i++)for(j=0;j<NP;j++)if(i!==j&&Math.abs(CORR[i][j])>m)m=Math.abs(CORR[i][j]);return m;})();
+/* 뽑아 맞추기 60번: 시드 777 의 난수 60×32개를 32개씩 끊어 작은 값부터 번호를 매긴 순서의 앞 m건 */
+var U60=lcgF(60*NTR,777),RESMEMO={};
+function drawIdx(d,m){return argsort(U60.slice(d*NTR,d*NTR+NTR)).slice(0,m).sort(function(a,b){return a-b;});}
+function resCoefs(m){var key='o'+m;if(RESMEMO[key])return RESMEMO[key];var o=[],d;for(d=0;d<60;d++)o.push(fitOn(AX,AY,drawIdx(d,m),'ols').b);return RESMEMO[key]=o;}
+function resLasso(lam){var key='l'+lam;if(RESMEMO[key])return RESMEMO[key];var o=[],d;for(d=0;d<60;d++)o.push(fitOn(AX,AY,drawIdx(d,24),'lasso',lam).b);return RESMEMO[key]=o;}
+function groupStat(gi,m){var g=GROUPS[gi],B=resCoefs(m),cols=[g[0]].concat(g[1]),res={cols:cols,sd:[],mean:[],full:[]},k;
+  cols.forEach(function(j){var a=B.map(function(b){return b[j];});res.sd.push(sdOf(a));res.mean.push(mean(a));res.full.push(OLSB[j]);});
+  var s=B.map(function(b){return sum(cols.map(function(j){return b[j];}));}),a0=B.map(function(b){return b[g[0]];}),rest=B.map(function(b){return sum(g[1].map(function(j){return b[j];}));});
+  res.sdSum=sdOf(s);res.meanSum=mean(s);res.fullSum=sum(cols.map(function(j){return OLSB[j];}));res.a=a0;res.rest=rest;res.r=corrOf(a0,rest);return res;}
+/* 열 고르기(§1): 고른 열만으로 최소제곱 */
+function colSubset(X,cols){return X.map(function(r){return cols.map(function(j){return r[j];});});}
+function meanFoldRmses(){return FOLDS.map(function(f){var m=mean(pick(YT,f.tr));return rmse(pick(YT,f.va),pick(YT,f.va).map(function(){return m;}));});}
+var BASE_CV=meanFoldRmses(),BASE_BIG=rmse(BY,BY.map(function(){return mean(YT);}));
+function colScore(cols){if(!cols.length)return {cv:mean(BASE_CV),se:sdOf(BASE_CV)/Math.sqrt(5),big:BASE_BIG,b:[]};
+  var X=colSubset(XT,cols),fo=foldRmses(X,YT,FOLDS,'ols'),m=fitOn(X,YT,IDX32,'ols');
+  return {cv:mean(fo),se:sdOf(fo)/Math.sqrt(fo.length),big:rmse(BY,predOn(m,colSubset(BX,cols))),b:m.b};}
+var PRESETS=[['all','열 12개 전부',[0,1,2,3,4,5,6,7,8,9,10,11]],['drop2','x2 만 빼기',[0,2,3,4,5,6,7,8,9,10,11]],['one','닮은 묶음마다 하나 (x1·x3·x5·x8~x12)',[0,2,4,7,8,9,10,11]],['true4','규칙을 아는 경우 — x1~x4 만',[0,1,2,3]]];
+/* 열 번호 모음을 x1~x4·x8~x12 꼴로 줄여 쓴다 */
+function rangeList(cols){var out=[],i=0;while(i<cols.length){var j=i;while(j+1<cols.length&&cols[j+1]===cols[j]+1)j++;out.push(j>i+1?'x'+(cols[i]+1)+'~x'+(cols[j]+1):cols.slice(i,j+1).map(function(c){return 'x'+(c+1);}).join('·'));i=j+1;}return out.join('·');}
+var VIFC10=NAMES.map(function(n,j){return j;}).filter(function(j){return VIF[j]<=10;}),VIFC5=NAMES.map(function(n,j){return j;}).filter(function(j){return VIF[j]<=5;});
+PRESETS.push(['vif10','VIF 10 초과를 모두 뺀 열 ('+rangeList(VIFC10)+')',VIFC10]);PRESETS.push(['vif5','VIF 5 초과를 모두 뺀 열 ('+rangeList(VIFC5)+')',VIFC5]);
+/* §2: 방향과 훈련 R² */
+function r2Of(kind,k){var m=fitMain(kind,k),p=predOn(m,XT),my=mean(YT),a=0,b=0,i;for(i=0;i<YT.length;i++){a+=(YT[i]-p[i])*(YT[i]-p[i]);b+=(YT[i]-my)*(YT[i]-my);}return 1-a/b;}
+var PLSW={};function plsDir(k){if(!PLSW[k])PLSW[k]=fitPLS(XSD,YT,k).W[k-1];return PLSW[k];}
+function dirOf(kind,k){return kind==='pcr'?EIG.vecs[k-1]:plsDir(k);}
+var R2PCR=KG.map(function(k){return r2Of('pcr',k);}),R2PLS=KG.map(function(k){return r2Of('pls',k);});
+function topCols(v,n){var o=v.map(function(x,i){return i;}).sort(function(a,b){return Math.abs(v[b])-Math.abs(v[a]);}).slice(0,n);return o;}
+/* §3·§4: 세밀한 격자에서의 계수·점수 */
+var RF=AFINE.map(function(a){var m=fitMain('ridge',a);return {a:a,b:m.b,big:bigRmse(m)};}),RCV=cvTable('ridge',AFINE,XT,YT,FOLDS);
+var LF=LFINE.map(function(l){var m=fitMain('lasso',l);return {l:l,b:m.b,big:bigRmse(m),nz:m.b.filter(function(v){return v!==0;}).length};}),LCV=cvTable('lasso',LFINE,XT,YT,FOLDS);
+function facOf(a){return EIG.vals.map(function(s){return s/(s+a);});}
+function dirSum(a){var fac=facOf(a),w=zeros(NP),j,c;for(c=0;c<NP;c++){var v=EIG.vecs[c],pr=0;for(j=0;j<NP;j++)pr+=v[j]*OLSB[j];for(j=0;j<NP;j++)w[j]+=fac[c]*pr*v[j];}return w;}
+function softS(r,l){return soft(r,l);}
+var MAINRES=evalSet(XT,YT,1e-10,BX,BY);
+var CHOSEN={ridge:AG[SEL.ridge],lasso:LG[SEL.lasso],pls:KG[SEL.pls],pcr:KG[SEL.pcr]};
+var FITS={ols:fitMain('ols'),ridge:fitMain('ridge',CHOSEN.ridge),lasso:fitMain('lasso',CHOSEN.lasso),pls:fitMain('pls',CHOSEN.pls),pcr:fitMain('pcr',CHOSEN.pcr)};
+var METHODS=[['ols','최소제곱'],['pcr','주성분 회귀'],['pls','PLS'],['ridge','능형'],['lasso','라쏘']];
+function parText(k,p){if(k==='ols')return '—';if(k==='ridge')return 'α = '+p;if(k==='lasso')return 'λ = '+p;return 'k = '+p;}
+/*EXTRA_END*/
+
+/* ═══════════ 이 편의 값과 상태 ═══════════ */
+var S={g1:0,m1:24,cols1:[1,1,1,1,1,1,1,1,1,1,1,1],m2:'pls',k2:2,a3:AFINE.indexOf(CHOSEN.ridge),r4:1.2,l4:0.5,l4b:LFINE.indexOf(CHOSEN.lasso),r5:0,teOpen:false};
+function f1(v){return pf(v,1);}
+function f2(v){return pf(v,2);}
+function gname(j){return NAMES[j];}
+function nlist(a){return a.map(gname).join('·');}
+var GCOL={gA:'gA',gB:'gB',gC:'gC',grand:'grand'};
+function legendG(id){H(id,'<span><i class="dot" style="background:var(--gA)"></i>x1·x2 (질량 계열)</span><span><i class="dot" style="background:var(--gC)"></i>x3·x4 (전하 계열)</span><span><i class="dot" style="background:var(--gB)"></i>x5~x7 (부피 계열)</span><span><i class="dot" style="background:var(--grand)"></i>x8~x12 (요인 없음)</span>');}
+function medianOf(a){var s=a.slice().sort(function(x,y){return x-y;}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;}
+/* ── 값 모으기(§1~§4: 이 자료 한 벌) ── */
+var V={};
+function gatherMain(){
+  V.ntr=NTR;V.nte=NTE;V.nall=NALL;
+  V.c12=f3(CORR[0][1]);V.c34=f3(CORR[2][3]);var tc=[CORR[4][5],CORR[4][6],CORR[5][6]];V.ctrioLo=f3(Math.min.apply(null,tc));V.ctrioHi=f3(Math.max.apply(null,tc));
+  V.cOth=f2(Math.ceil(OTHERMAX*100)/100);
+  function rng(a,idx){var v=idx.map(function(j){return a[j];});return [Math.min.apply(null,v),Math.max.apply(null,v)];}
+  var rp=rng(VIF,[0,1,2,3]),rt=rng(VIF,[4,5,6]),ro=rng(VIF,[7,8,9,10,11]);
+  V.vifPairLo=f1(rp[0]);V.vifPairHi=f1(rp[1]);V.vifTrioLo=f1(rt[0]);V.vifTrioHi=f1(rt[1]);V.vifOthLo=f1(ro[0]);V.vifOthHi=f1(ro[1]);
+  var ya=[4,5,6].map(function(j){return Math.abs(YCORR[j]);});V.trioYLo=f2(Math.min.apply(null,ya));V.trioYHi=f2(Math.max.apply(null,ya));
+  V.ols1=mn(OLSB[0]);V.ols2=mn(OLSB[1]);V.ols5=mn(OLSB[4]);V.ols6=mn(OLSB[5]);V.ols7=mn(OLSB[6]);V.olsTrioSum=mn(OLSB[4]+OLSB[5]+OLSB[6]);
+  var g=groupStat(0,24),g2=groupStat(1,24);
+  V.sd1=f3(g.sd[0]);V.sd2=f3(g.sd[1]);V.sdS=f3(g.sdSum);V.r12=mn(g.r);V.sd3=f3(g2.sd[0]);V.sd4=f3(g2.sd[1]);V.sdS34=f3(g2.sdSum);
+  V.eig1=f1(EIG.vals[0]);V.eig12=f1(EIG.vals[NP-1]);V.eigRatio=f1(EIG.vals[0]/EIG.vals[NP-1]);
+  var inv=EIG.vals.map(function(s){return 1/s;});V.eig4share=f1(100*sum(inv.slice(-4))/sum(inv));V.eig3share=f1(100*sum(inv.slice(-3))/sum(inv));V.eig5share=f1(100*sum(inv.slice(-5))/sum(inv));V.eig8=f1(EIG.vals[7]);V.eig9=f1(EIG.vals[8]);
+  function dshare(a,b,key){var sh=EIG.vecs.map(function(v){var t=(v[a]-v[b])/Math.SQRT2;return t*t;}),parts=[];V['dsh'+key]=f1(100*sum(sh.slice(-4)));
+    sh.forEach(function(q,c){if(c>=NP-4&&q>=0.05)parts.push('s'+(c+1)+' 에 '+f(100*q,0)+'%');});V['dtxt'+key]=parts.join(', ');}
+  dshare(0,1,'12');dshare(2,3,'34');
+  var tv=EIG.vecs[NP-1],tt=topCols(tv,4);V.vecMinTop=tt.map(function(j){return NAMES[j]+' ('+mn(tv[j],2)+')';}).join('·');
+  var pa=colScore(PRESETS[0][2]),po=colScore(PRESETS[2][2]),pt=colScore(PRESETS[3][2]);
+  V.pa_cv=f3(pa.cv);V.pa_se=f3(pa.se);V.pa_big=f3(pa.big);V.po_cv=f3(po.cv);V.po_big=f3(po.big);V.pt_cv=f3(pt.cv);V.pt_big=f3(pt.big);
+  V.po_dir=po.cv>pa.cv?'높아집니다':'낮아집니다';
+  /* §2 */
+  var pc1=EIG.vecs[0],w1=plsDir(1);
+  var keep=[0,1,2,3,7,8,9,10,11],Xk=XSD.map(function(r){return keep.map(function(j){return r[j];});}),ek=eigSym(gram(Xk)).vecs[0];V.pc1no=topCols(ek,3).map(function(i){return keep[i];}).sort(function(a,b){return a-b;}).map(gname).join('·');
+  V.pc1top=nlist(topCols(pc1,3).sort(function(a,b){return a-b;}));V.pls1top=nlist(topCols(w1,3).sort(function(a,b){return a-b;}));
+  V.r_pc1no=f3(Math.abs(corrOf(XSD.map(function(r){var q=0,i2;for(i2=0;i2<keep.length;i2++)q+=r[keep[i2]]*ek[i2];return q;}),YT)));
+  var dot=0,j;for(j=0;j<NP;j++)dot+=pc1[j]*w1[j];V.ang=f1(Math.acos(Math.min(1,Math.abs(dot)))*180/Math.PI);
+  var t1=XSD.map(function(r){var s=0,jj;for(jj=0;jj<NP;jj++)s+=r[jj]*pc1[jj];return s;}),t2=XSD.map(function(r){var s=0,jj;for(jj=0;jj<NP;jj++)s+=r[jj]*w1[jj];return s;});
+  V.r_pc1=f3(Math.abs(corrOf(t1,YT)));V.r_pls1=f3(Math.abs(corrOf(t2,YT)));
+  V.r2pc1=f3(R2PCR[0]);V.r2pl1=f3(R2PLS[0]);V.pcr_cv1=f3(CVT.pcr[0].cv);V.pls_cv1=f3(CVT.pls[0].cv);
+  V.pls_k=String(CHOSEN.pls);V.pcr_k=String(CHOSEN.pcr);V.pls_cv=f3(CVT.pls[SEL.pls].cv);V.pcr_cv=f3(CVT.pcr[SEL.pcr].cv);V.pls_se=f3(CVT.pls[SEL.pls].se);
+  V.pcpl_diff=f3(Math.abs(CVT.pcr[SEL.pcr].cv-CVT.pls[SEL.pls].cv));V.cv12=f3(CVT.pls[11].cv);
+  var pb=CVT.pls[SEL.pls],wl=[];CVT.pls.forEach(function(t,i){if(t.cv<=pb.cv+pb.se)wl.push(KG[i]);});V.pls_win_n=String(wl.length);V.pls_win_list=wl.join('·');
+  var p2=fitMain('pls',2).b;V.pls2_b5=mn(p2[4],2);V.pls2_b6=mn(p2[5],2);V.pls2_b7=mn(p2[6],2);
+  var pv10=colScore(PRESETS[4][2]),pv5=colScore(PRESETS[5][2]);V.pv10cols=rangeList(PRESETS[4][2]);V.pv10_cv=f3(pv10.cv);V.pv10_big=f3(pv10.big);V.pv5cols=rangeList(PRESETS[5][2]);V.pv5_big=f3(pv5.big);V.base_big=f3(BASE_BIG);V.pv5_cmp=pv5.big>BASE_BIG?'보다도 나빠집니다':'과 비슷해집니다';
+  /* §3 */
+  V.ridge_a=String(CHOSEN.ridge);V.ridge_cv=f3(CVT.ridge[SEL.ridge].cv);V.r_cv0=f3(CVT.ridge[0].cv);V.r_cv200=f3(CVT.ridge[CVT.ridge.length-1].cv);
+  var fm=facOf(CHOSEN.ridge);V.fac_min=f3(fm[NP-1]);V.fac_max=f3(fm[0]);
+  var rb=FITS.ridge.b;V.rb1=mn(rb[0]);V.rb2=mn(rb[1]);V.rb5=mn(rb[4]);V.rb6=mn(rb[5]);
+  var zr=0;RF.forEach(function(q){q.b.forEach(function(v){if(v===0)zr++;});});V.ridge_zero=String(zr);
+  var idm=0;AFINE.forEach(function(a,i){var w=dirSum(a),d=0;w.forEach(function(v,jj){d=Math.max(d,Math.abs(v-RF[i].b[jj]));});idm=Math.max(idm,d);});V.ident=idm.toExponential(0);
+  /* §4 */
+  V.lasso_l=String(CHOSEN.lasso);V.lasso_cv=f3(CVT.lasso[SEL.lasso].cv);V.lasso_se=f3(CVT.lasso[SEL.lasso].se);
+  V.nz_list=LG.map(function(l){return fitMain('lasso',l).b.filter(function(v){return v!==0;}).length;}).join(', ');
+  var lb=FITS.lasso.b;V.lasso_nz=String(lb.filter(function(v){return v!==0;}).length);
+  var tn=[];lb.forEach(function(v,i){if(v!==0&&Math.abs(v)<0.05)tn.push(NAMES[i]+' ('+f3(Math.abs(v))+')');});
+  V.lasso_tinysent=tn.length?'그중 계수의 크기가 0.05 미만으로 0 에 가까운 열은 '+tn.join('·')+' 이어서 뚜렷하게 쓰는 열은 '+(+V.lasso_nz-tn.length)+'개입니다.':'그 계수는 모두 크기가 0.05 이상입니다.';
+  V.l_cv0=f3(CVT.lasso[0].cv);V.l_cv2=f3(CVT.lasso[LG.length-1].cv);V.lasso_cols=nlist(lb.map(function(v,i){return i;}).filter(function(i){return lb[i]!==0;}));
+  V.lr_diff=f3(Math.abs(CVT.lasso[SEL.lasso].cv-CVT.ridge[SEL.ridge].cv));
+  var fr=resLasso(CHOSEN.lasso),cnt=zeros(NP),one12=0,one34=0,only4=0;fr.forEach(function(b){b.forEach(function(v,i){if(v!==0)cnt[i]++;});if((b[0]!==0)!==(b[1]!==0))one12++;if((b[2]!==0)!==(b[3]!==0))one34++;if(b[2]===0&&b[3]!==0)only4++;});
+  V.rs1=String(cnt[0]);V.rs2=String(cnt[1]);V.rs3=String(cnt[2]);V.rs4=String(cnt[3]);V.rsOne12=String(one12);V.rsOne34=String(one34);V.rsOnly4=String(only4);
+  /* §5·§6 의 이 자료 한 벌 값 */
+  var ord=METHODS.map(function(m){return [m[1],MAINRES[m[0]].big];}).sort(function(a,b){return a[1]-b[1];});V.order0=ord.map(function(a){return a[0];}).join(' < ');
+  METHODS.forEach(function(m){V['te_'+m[0]]='';});
+  /* 한 표준오차 규칙(팝업) */
+  [['ridge',AG,'se_a','se_a_big','m1_a_big'],['lasso',LG,'se_l','se_l_big','m1_l_big'],['pls',KG,'se_pls','se_pls_big','m1_pls_big'],['pcr',KG,'se_pcr','se_pcr_big','m1_pcr_big']].forEach(function(a){
+    var i=oneSeIdx(CVT[a[0]],a[0]);V[a[2]]=String(a[1][i]);V[a[3]]=f3(bigRmse(fitMain(a[0],a[1][i])));V[a[4]]=f3(bigRmse(FITS[a[0]]));});
+  /* 시험 조 점수와 16건 묶음의 흔들림 */
+  var pr=predOn(FITS.ridge,BX),ch=[],q;for(q=0;q<2000;q+=16)ch.push(rmse(BY.slice(q,q+16),pr.slice(q,q+16)));
+  V.chunk_lo=f3(Math.min.apply(null,ch));V.chunk_hi=f3(Math.max.apply(null,ch));
+}
+function fillQv(){Object.keys(V).forEach(function(k){qv(k,V[k]);});}
+/* ── 100벌 값 모으기 ── */
+function gatherSim(S1){
+  var ks=['ols','pcr','pls','ridge','lasso'],ab={ols:'o',pcr:'c',pls:'p',ridge:'r',lasso:'l'};
+  ks.forEach(function(k){V['m_'+k]=f3(mean(S1.map(function(o){return o[k].big;})));});
+  ['pcr','pls','ridge','lasso'].forEach(function(k){V['win_'+ab[k]+'_o']=String(pairStat(S1,k,'ols').lower);});
+  var pl=pairStat(S1,'lasso','ridge');V.d_l_r=f3(Math.abs(pl.m));V.v_l_r=pl.ok?'구별됨':'구별하지 못함';V.w_l_r=String(pl.lower);
+  function vv(a,b){var s=pairStat(S1,a,b);return s.ok?'구별됨':'구별하지 못함';}
+  V.d_l_p=f3(Math.abs(pairStat(S1,'lasso','pls').m));V.v_l_p=vv('lasso','pls');V.v_p_r=vv('pls','ridge');V.d_r_c=f3(Math.abs(pairStat(S1,'ridge','pcr').m));V.v_r_c='능형과 '+vv('ridge','pcr');V.d_p_c=f3(Math.abs(pairStat(S1,'pls','pcr').m));V.v_p_c='PLS 와 '+vv('pls','pcr');
+  V.sd_big=f3(sdOf(S1.map(function(o){return o.lasso.big;})));
+  V.opt_sent=ks.map(function(k){var d=mean(S1.map(function(o){return o[k].cv-o[k].big;}));return METHODS.filter(function(m){return m[0]===k;})[0][1]+' '+sg(d,3);}).join(', ');
+  V.med_k_pcr=String(medianOf(S1.map(function(o){return o.pcr.par;})));V.med_k_pls=String(medianOf(S1.map(function(o){return o.pls.par;})));
+  V.win_r_o=String(pairStat(S1,'ridge','ols').lower);V.shr12=String(S1.filter(function(o){return Math.abs(o.ridge.b[0]-o.ridge.b[1])<Math.abs(o.ols.b[0]-o.ols.b[1]);}).length);
+  V.shr34=String(S1.filter(function(o){return Math.abs(o.ridge.b[2]-o.ridge.b[3])<Math.abs(o.ols.b[2]-o.ols.b[3]);}).length);
+  V.nz_mean=f1(mean(S1.map(function(o){return o.lasso.nz;})));
+  V.one34=String(S1.filter(function(o){return (o.lasso.b[2]!==0)!==(o.lasso.b[3]!==0);}).length);
+  var pz=PAIRS.map(function(p){return pairStat(S1,p[0],p[1]);}).filter(function(q){return q.ok;}),mz=Math.min.apply(null,pz.map(function(q){return Math.abs(q.z);}));
+  V.min_ok_z=f1(mz);V.min_ok_cmp=mz>=2.8?'모두 2.8배를 넘어 보정 뒤에도 구별됨이 유지됩니다':'2.8배에 못 미치는 쌍이 있어 보정 뒤에는 구별하지 못하는 쌍이 있습니다';
+  V.k12_pcr=String(S1.filter(function(o){return o.pcr.par===12;}).length);
+  V.opt_ols=sg(mean(S1.map(function(o){return o.ols.cv-o.ols.big;})),3);
+  var fq=zeros(NP);S1.forEach(function(o){o.lasso.b.forEach(function(v,i){if(v!==0)fq[i]++;});});
+  var fp=fq.slice(4);V.fp_lo=String(Math.min.apply(null,fp));V.fp_hi=String(Math.max.apply(null,fp));
+  V.both12=String(S1.filter(function(o){return o.lasso.b[0]!==0&&o.lasso.b[1]!==0;}).length);V.one12=String(S1.filter(function(o){return (o.lasso.b[0]!==0)!==(o.lasso.b[1]!==0);}).length);
+  SIMFQ=fq;
+}
+var SIMFQ=null;
+function gatherDense(S2){
+  ['ols','pcr','pls','ridge','lasso'].forEach(function(k){V['dm_'+k]=f3(mean(S2.map(function(o){return o[k].big;})));});
+  var p=pairStat(S2,'lasso','ridge');V.dd_l_r=mn(p.m)+' (표준오차 '+f3(p.se)+')';V.dv_l_r=p.ok?(p.m>0?'능형이 낮다고 구별되며':'라쏘가 낮다고 구별되며'):'구별하지 못하며';V.dw_r_l=String(p.higher);
+}
+function gatherQ(S1,S3,S2){var sets=[[4,S1],[7,S3],[12,S2]],rows=[];
+  sets.forEach(function(a,i){var S=a[1],ps=pairStat(S,'lasso','ridge');function m(k){return f3(mean(S.map(function(o){return o[k].big;})));}
+    var last=i===2,d=mn(ps.m,3)+'(표준오차 '+f3(ps.se)+')로 ';
+    V['q'+a[0]+'_note']=ps.ok?d+(ps.m<0?'라쏘가':'능형이')+' 낮다고 구별'+(last?'됩니다':'되고'):d+'구별되지 않'+(last?'습니다':'으며');
+    rows.push({c:[a[0]+'개',m('ols'),m('pls'),m('ridge'),m('lasso'),mn(ps.m,3)+' ± '+f3(ps.se),(ps.ok?(ps.m<0?'라쏘가 낮다고 구별됨':'능형이 낮다고 구별됨'):'구별하지 못함')+' (능형이 낮은 벌 '+ps.higher+')'],cls:ps.ok?'hi':undefined});});
+  H('tb5q',tbl(['활성에 기여하는 열','최소제곱','PLS','능형','라쏘','라쏘 − 능형 (평균 ± 표준오차)','판정'],rows));}
+/* ── 표 그리기 도우미 ── */
+function cellsRow(label,arr,fmt,cls){return {c:[label].concat(arr.map(function(v,i){return fmt?fmt(v,i):String(v);})),cls:cls};}
+/* ═══════════ §0 자료 표 ═══════════ */
+function csvText(){var h='id,'+NAMES.join(',')+',activity\n',i;return h+ROWS.map(function(r,i){return (i+1)+','+r.x.map(function(v){return pf(v,3);}).join(',')+','+pf(r.y,2)+'\n';}).join('');}
+function buildData(){H('dataTb','<tr><th>id</th>'+NAMES.map(function(n){return '<th>'+n+'</th>';}).join('')+'<th>activity</th><th>조</th></tr>'+ROWS.map(function(r,i){var te=i>=NTR;return '<tr'+(te?' class="tst"':'')+'><td>'+(i+1)+'</td>'+r.x.map(function(v){return '<td>'+pf(v,3)+'</td>';}).join('')+'<td>'+pf(r.y,2)+'</td><td>'+(te?'시험':'훈련')+'</td></tr>';}).join(''));}
+/* ═══════════ §1 ═══════════ */
+function buildTb4q(){var rows=LG.map(function(l){var fr=resLasso(l),s12=[],s34=[],o12=0,o34=0;
+    fr.forEach(function(b){s12.push(b[0]+b[1]);s34.push(b[2]+b[3]);if((b[0]!==0)!==(b[1]!==0))o12++;if((b[2]!==0)!==(b[3]!==0))o34++;});
+    return {c:['λ = '+l,f2(mean(s12)),String(o12),f2(mean(s34)),String(o34)],cls:l===CHOSEN.lasso?'hi':undefined,m12:mean(s12),m34:mean(s34),o12:o12,o34:o34,l:l};});
+  H('tb4q',tbl(['벌점 세기','x1 + x2 합의 60번 평균','x1·x2 한쪽만 남은 횟수','x3 + x4 합의 60번 평균','x3·x4 한쪽만 남은 횟수'],rows));
+  var r=rows.filter(function(q){return q.l===CHOSEN.lasso;})[0];
+  H('ro4q','λ = '+r.l+' 에서 합의 60번 평균은 x1 + x2 가 <b>'+f2(r.m12)+'</b>, x3 + x4 가 <b>'+f2(r.m34)+'</b> 로 '+f1(r.m12/r.m34)+'배이고, 한쪽만 남은 횟수는 <b>'+r.o12+'</b> 대 <b>'+r.o34+'</b> 입니다. 두 쌍의 상관은 x1·x2 가 '+f3(CORR[0][1])+', x3·x4 가 '+f3(CORR[2][3])+' 로 비슷하므로, 이 자료에서 두 쌍이 갈리는 정도의 차이는 상관의 차이가 아니라 합(효과의 크기)의 차이와 맞물려 있습니다.');}
+function buildTb1v(){H('tb1v',tbl(['열','VIF','활성과의 상관','최소제곱 계수'],NAMES.map(function(n,j){return {c:[n,f1(VIF[j]),mn(YCORR[j],2),mn(OLSB[j],3)]};})));}
+function scat(cv,h,xs,ys,star,xl,yl,sumLine,col){
+  var xr=[Math.min.apply(null,xs.concat([star[0]])),Math.max.apply(null,xs.concat([star[0]]))],yr=[Math.min.apply(null,ys.concat([star[1]])),Math.max.apply(null,ys.concat([star[1]]))];
+  var px=(xr[1]-xr[0])*0.12+0.05,py=(yr[1]-yr[0])*0.12+0.05;xr=[xr[0]-px,xr[1]+px];yr=[yr[0]-py,yr[1]+py];
+  var xt=niceTicks(xr[0],xr[1],6).ticks,yt=niceTicks(yr[0],yr[1],5).ticks,P=plotBase(cv,h,xr,yr,xt,yt,xl,yl,function(v){return tk(v);},58);if(!P)return null;
+  var ctx=P.ctx,c0=P.c0,g=P.g;clipPlot(P);
+  var s0=mean(xs.map(function(v,i){return v+ys[i];}));line(ctx,g.X(xr[0]),g.Y(s0-xr[0]),g.X(xr[1]),g.Y(s0-xr[1]),c0.soft,1.2,[5,4]);
+  xs.forEach(function(v,i){dotAt(ctx,g.X(v),g.Y(ys[i]),4,c0[col],0.65);});ctx.restore();
+  ctx.save();ctx.translate(g.X(star[0]),g.Y(star[1]));ctx.fillStyle=c0.warn;ctx.beginPath();
+  var k;for(k=0;k<10;k++){var rr=k%2?4.5:10,an=-Math.PI/2+k*Math.PI/5;ctx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr);}ctx.closePath();ctx.fill();ctx.restore();
+  ltxt(ctx,sumLine,P.r.x+P.r.w-6,P.r.y+16,c0.soft,'right','12px sans-serif',c0.card);
+  return P;}
+function draw1a(){var gi=S.g1,m=S.m1,g=groupStat(gi,m),cols=g.cols,lab=cols.map(gname);
+  var P=scat($('cv1a'),300,g.a,g.rest,[OLSB[cols[0]],g.fullSum-OLSB[cols[0]]],lab[0]+' 의 계수',(cols.length===2?lab[1]:lab.slice(1).join(' + '))+' 의 계수','점선 = 합이 같은 직선','gA');
+  $('oM1').textContent=m+'건';
+  var rows=cols.map(function(j,i){return {c:[gname(j),mn(g.full[i],3),mn(g.mean[i],3),f3(g.sd[i])]};});
+  rows.push({c:[lab.join(' + ')+' (합)',mn(g.fullSum,3),mn(g.meanSum,3),f3(g.sdSum)],cls:'hi'});
+  H('tb1a',tbl(['계수','32건 전부로 맞춘 값','60번의 평균','60번의 표준편차'],rows));
+  var minsd=Math.min.apply(null,g.sd);
+  H('ro1a','m = '+m+' 건으로 60번 뽑아 맞춘 결과, <b>'+lab.join(' + ')+' 의 합</b>의 표준편차는 <b>'+f3(g.sdSum)+'</b> 이고 묶음 안 각 계수의 표준편차는 '+g.sd.map(f3).join('·')+' 입니다. 합의 표준편차가 각 계수의 표준편차보다 '+(g.sdSum<minsd?'모두 작습니다':'작지 않은 것이 있습니다')+'. '+lab[0]+' 의 계수와 '+(cols.length===2?lab[1]:lab.slice(1).join('+'))+' 의 계수의 상관은 '+mn(g.r,3)+' 입니다.');}
+function draw1e(){var s=setup($('cv1e'),12*26+30);if(!s)return;var ctx=s.x,c0=C(),w=s.w,x0=44,x1=w-170,lo=Math.log(0.5),hi=Math.log(150),j;
+  for(j=0;j<NP;j++){var y=14+j*26,v=EIG.vals[j],bw=(Math.log(v)-lo)/(hi-lo)*(x1-x0);txt(ctx,'s'+(j+1),x0-6,y+14,c0.soft,'right');
+    ctx.fillStyle=j>=NP-4?c0.warn:c0.acc;ctx.globalAlpha=0.85;ctx.fillRect(x0,y,Math.max(bw,2),18);ctx.globalAlpha=1;txt(ctx,'s = '+f1(v)+'   1÷s = '+f3(1/v),x1+10,y+14,c0.ink,'left');}
+  line(ctx,x0,6,x0,14+NP*26,c0.soft,1.2);txt(ctx,'막대 길이는 로그 눈금 (0.5 에서 150)',x0,14+NP*26+16,c0.soft,'left');
+  H('ro1e','가장 작은 네 방향(주황 막대)은 계수 흔들림의 합(1÷s 의 합) 가운데 <b>'+f1(100*sum(EIG.vals.slice(-4).map(function(s){return 1/s;}))/sum(EIG.vals.map(function(s){return 1/s;})))+'%</b> 를 차지합니다.');}
+function draw1b(){var cols=[],j;for(j=0;j<NP;j++)if(S.cols1[j])cols.push(j);var sc=colScore(cols),all=colScore(PRESETS[0][2]);
+  var s=setup($('cv1b'),190);
+  if(s){var ctx=s.x,c0=C(),r={x:46,y:16,w:s.w-60,h:132},vals=OLSB.map(function(v,i){return null;});cols.forEach(function(c,i){vals[c]=sc.b[i];});
+    var mx=Math.max(4,absMax(sc.b)*1.1),g=frame(ctx,c0,r,[0,NP],[-mx,mx],[],niceTicks(-mx,mx,4).ticks,null,'선택한 열의 최소제곱 계수',null);
+    line(ctx,r.x,g.Y(0),r.x+r.w,g.Y(0),c0.soft,1.2);var bw=r.w/NP;
+    for(j=0;j<NP;j++){var cx=r.x+bw*(j+0.5);txt(ctx,gname(j),cx,r.y+r.h+16,vals[j]===null?c0.rule:c0.ink,'center');if(vals[j]!==null){ctx.fillStyle=c0[GCOLK[j]];ctx.fillRect(cx-bw*0.3,Math.min(g.Y(0),g.Y(vals[j])),bw*0.6,Math.abs(g.Y(vals[j])-g.Y(0)));txt(ctx,mn(vals[j],2),cx,vals[j]>=0?g.Y(vals[j])-4:g.Y(vals[j])+13,c0.ink,'center','11px sans-serif');}}}
+  H('tb1b',tbl(['점수','열 수','5겹 RMSE (표준오차)','큰 시험 자료 RMSE'],[{c:['지금 고른 열',String(cols.length),f3(sc.cv)+' ('+f3(sc.se)+')',f3(sc.big)],cls:'hi'},{c:['열 12개 전부',String(NP),f3(all.cv)+' ('+f3(all.se)+')',f3(all.big)]},{c:['기준선 (훈련 평균 찍기)','0',f3(mean(BASE_CV))+' ('+f3(sdOf(BASE_CV)/Math.sqrt(5))+')',f3(BASE_BIG)]}]));
+  H('ro1b',cols.length===NP?'지금은 처음 상태(열 12개 전부)입니다.':(cols.length===0?'열을 하나도 고르지 않으면 훈련 평균을 찍는 기준선과 같습니다.':'고른 열 '+cols.length+'개('+nlist(cols)+')의 5겹 RMSE 는 열 12개 전부보다 <b>'+(sc.cv<all.cv?'낮고':'높고')+'</b>, 큰 시험 자료 RMSE 는 <b>'+(sc.big<all.big?'낮습니다':'높습니다')+'</b>.'));
+  $('chips1').querySelectorAll('button').forEach(function(b,i){b.setAttribute('aria-pressed',S.cols1[i]?'true':'false');});}
+function buildChips1(){H('chips1',NAMES.map(function(n,j){return '<button class="fb" type="button" data-j="'+j+'" aria-pressed="true">'+n+'</button>';}).join(''));
+  H('pre1',PRESETS.map(function(p,i){return '<button class="fb" type="button" data-p="'+i+'">'+p[1]+'</button>';}).join(''));}
+/* ═══════════ §2 ═══════════ */
+function bars(cv,h,vals,labels,cols,yr,ylab,fmtv){var s=setup(cv,h);if(!s)return null;var ctx=s.x,c0=C(),r={x:46,y:16,w:s.w-60,h:h-52},g=frame(ctx,c0,r,[0,vals.length],yr,[],niceTicks(yr[0],yr[1],4).ticks,null,ylab,null),bw=r.w/vals.length;
+  line(ctx,r.x,g.Y(0),r.x+r.w,g.Y(0),c0.soft,1.2);
+  vals.forEach(function(v,j){var cx=r.x+bw*(j+0.5);txt(ctx,labels[j],cx,r.y+r.h+16,c0.ink,'center');ctx.fillStyle=c0[cols[j]];ctx.fillRect(cx-bw*0.3,Math.min(g.Y(0),g.Y(v)),bw*0.6,Math.max(1,Math.abs(g.Y(v)-g.Y(0))));
+    txt(ctx,fmtv(v),cx,v>=0?g.Y(v)-4:g.Y(v)+13,c0.ink,'center','11px sans-serif');});
+  return {ctx:ctx,c0:c0,r:r,g:g,bw:bw};}
+function curves(cv,h,xs,series,yr,xlab,ylab,xfmt,marker){var P=plotBase(cv,h,[xs[0]-0.5,xs[xs.length-1]+0.5],yr,xs.filter(function(v,i){return xs.length<=12||i%2===0;}),niceTicks(yr[0],yr[1],5).ticks,xlab,ylab,xfmt,54);if(!P)return null;var ctx=P.ctx,g=P.g;
+  series.forEach(function(sr){ctx.beginPath();ctx.strokeStyle=P.c0[sr.col];ctx.lineWidth=sr.w||2;ctx.setLineDash(sr.dash||[]);sr.y.forEach(function(v,i){var X=g.X(xs[i]),Y=g.Y(Math.max(yr[0],Math.min(yr[1],v)));if(i)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);});ctx.stroke();ctx.setLineDash([]);
+    if(sr.dots)sr.y.forEach(function(v,i){dotAt(ctx,g.X(xs[i]),g.Y(Math.max(yr[0],Math.min(yr[1],v))),3,P.c0[sr.col]);});});
+  if(marker){var X=g.X(marker.x);line(ctx,X,P.r.y,X,P.r.y+P.r.h,P.c0.warn,1.2,[4,3]);if(marker.y!==undefined)dotAt(ctx,X,g.Y(Math.max(yr[0],Math.min(yr[1],marker.y))),6,P.c0.warn);}
+  return P;}
+function draw2(){var kind=S.m2,k=S.k2,kn=kind==='pcr'?'주성분 회귀':'PLS';$('oK2').textContent='k = '+k;
+  var v=dirOf(kind,k);bars($('cv2a'),210,v,NAMES,GCOLK,[-1,1],kn+' 의 '+k+'번째 방향 (가중치)',function(x){return mn(x,2);});
+  var xs=KG,ycv=CVT[kind].map(function(t){return t.cv;}),yo=KG.map(function(){return mean(CVOLS);});
+  var ser=[{y:CVT.pcr.map(function(t){return t.cv;}),col:'gA',dots:true},{y:CVT.pls.map(function(t){return t.cv;}),col:'gB',dots:true},{y:yo,col:'grand',dash:[5,4],w:1.5}];
+  curves($('cv2b'),240,xs,ser,[2.5,5.5],'성분 수 k','5겹 RMSE',function(x){return String(x);},{x:k,y:ycv[k-1]});
+  var bp=argminCv(CVT.pcr),bl=argminCv(CVT.pls);
+  function bd(t,on){return on?'<b>'+t+'</b>':t;}
+  H('tb2',tbl(['성분 수 k','주성분 회귀 5겹 RMSE','PLS 5겹 RMSE','주성분 회귀 훈련 R²','PLS 훈련 R²'],KG.map(function(kk,q){return {c:[String(kk),bd(f3(CVT.pcr[q].cv),q===bp),bd(f3(CVT.pls[q].cv),q===bl),f3(R2PCR[q]),f3(R2PLS[q])],cls:kk===k?'hi':undefined};})));
+  var m=fitMain(kind,k),big=bigRmse(m),tp=topCols(v,3).sort(function(a,b){return a-b;});
+  H('ro2','<b>'+kn+' k = '+k+'</b>: 5겹 RMSE '+f3(CVT[kind][k-1].cv)+' (표준오차 '+f3(CVT[kind][k-1].se)+'), 큰 시험 자료 RMSE '+f3(big)+', 이 성분 '+k+'개가 훈련 32건의 활성을 설명한 몫(훈련 R²) '+f3(kind==='pcr'?R2PCR[k-1]:R2PLS[k-1])+'. '+k+'번째 방향에 가장 크게 실린 열은 '+tp.map(function(j){return NAMES[j]+' ('+mn(v[j],2)+')';}).join('·')+' 입니다.'+(k===NP?' 성분 수가 열 수와 같아 최소제곱과 같은 모델입니다(5겹 RMSE '+f3(mean(CVOLS))+').':'')+(kind==='pls'&&k>=2?' PLS 의 2번째 이후 방향은 앞 성분이 설명한 몫을 덜어 낸 나머지 표에서 만든 것이라, 이 방향에 실린 정도가 원래 열의 계수와 같지는 않습니다.':''));}
+/* ═══════════ §3 ═══════════ */
+function pathCanvas(cv,h,xs,coefOf,mk,xlab,xfmt){var all=[];xs.forEach(function(x,i){coefOf(i).forEach(function(b){all.push(b);});});
+  var mx=Math.max(1,absMax(all)*1.05),P=plotBase(cv,h,[0,xs.length-1],[-mx,mx],xs.map(function(x,i){return i;}).filter(function(i){return i%2===0;}),niceTicks(-mx,mx,5).ticks,xlab,'계수',function(i){return xfmt(xs[i]);},54);if(!P)return null;
+  var ctx=P.ctx,g=P.g,j;line(ctx,P.r.x,g.Y(0),P.r.x+P.r.w,g.Y(0),P.c0.soft,1.2);
+  for(j=0;j<NP;j++){ctx.beginPath();ctx.strokeStyle=P.c0[GCOLK[j]];ctx.lineWidth=j<7?2.2:1.2;ctx.globalAlpha=j<7?1:0.8;xs.forEach(function(x,i){var X=g.X(i),Y=g.Y(coefOf(i)[j]);if(i)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);});ctx.stroke();ctx.globalAlpha=1;}
+  var X=g.X(mk);line(ctx,X,P.r.y,X,P.r.y+P.r.h,P.c0.warn,1.4,[4,3]);return P;}
+function draw3(){var i=S.a3,a=AFINE[i];$('oA3').textContent='α = '+a;
+  pathCanvas($('cv3a'),250,AFINE,function(q){return RF[q].b;},i,'벌점 세기 α (로그 눈금)',function(x){return String(x);});
+  var yr=[2.5,5.5],P=curves($('cv3b'),220,AFINE.map(function(x,q){return q;}),[{y:RCV.map(function(t){return t.cv;}),col:'accent',dots:true},{y:RF.map(function(q){return q.big;}),col:'gC',dash:[4,3],w:1.6},{y:AFINE.map(function(){return mean(CVOLS);}),col:'grand',dash:[5,4],w:1.4}],yr,'벌점 세기 α','RMSE',function(q){return String(AFINE[q]);},{x:i,y:RCV[i].cv});
+  var fac=facOf(a),kk=CHOSEN.pcr,wC=$('cv3c').clientWidth,rowsN=Math.max(1,Math.min(3,Math.ceil(60/Math.max(1,(wC-60)/NP)))),s3=setup($('cv3c'),210+(rowsN-1)*14);
+  if(s3){var ctx=s3.x,c0=C(),r={x:46,y:16,w:s3.w-60,h:158},g=frame(ctx,c0,r,[0,NP],[0,1.05],[],[0,0.25,0.5,0.75,1],null,'방향별로 믿는 비율',null),bw=r.w/NP,j;
+    for(j=0;j<NP;j++){var cx=r.x+bw*(j+0.5);txt(ctx,'s'+(j+1)+'='+(EIG.vals[j]>=10?f1(EIG.vals[j]):f2(EIG.vals[j])),cx,r.y+r.h+16+(j%rowsN)*14,c0.ink,'center','11px sans-serif');ctx.fillStyle=c0.acc;ctx.fillRect(cx-bw*0.3,g.Y(fac[j]),bw*0.6,g.Y(0)-g.Y(fac[j]));
+      var stp=j<kk?1:0;ctx.strokeStyle=c0.warn;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-bw*0.42,g.Y(stp));ctx.lineTo(cx+bw*0.42,g.Y(stp));ctx.stroke();}
+    for(j=0;j<NP;j++){var cx2=r.x+bw*(j+0.5);ltxt(ctx,f2(fac[j]),cx2,g.Y(fac[j])-4,c0.ink,'center','11px sans-serif',c0.card);}}
+  var w=RF[i].b,wd=dirSum(a),idd=0;w.forEach(function(v,j){idd=Math.max(idd,Math.abs(v-wd[j]));});
+  H('tb3',tbl(['열','α = '+a+' 의 능형 계수','최소제곱 계수 (α → 0)'],NAMES.map(function(n,j){return {c:[n,mn(w[j],3),mn(OLSB[j],3)]};})));
+  H('ro3','<b>α = '+a+'</b>: 5겹 RMSE '+f3(RCV[i].cv)+' (표준오차 '+f3(RCV[i].se)+'), 큰 시험 자료 RMSE '+f3(RF[i].big)+'. 계수 제곱합은 '+f2(sum(w.map(function(v){return v*v;})))+' (최소제곱 '+f2(sum(OLSB.map(function(v){return v*v;})))+'). 방향별 비율은 가장 큰 s 에서 '+f3(fac[0])+', 가장 작은 s 에서 '+f3(fac[NP-1])+' 이고, (XᵀX + αI) 를 직접 푼 계수와 방향별 비율을 곱해 더한 계수의 최대 차이는 '+idd.toExponential(0)+' 입니다. 12개 계수 중 정확히 0 인 것은 '+w.filter(function(v){return v===0;}).length+'개입니다.');}
+/* ═══════════ §4 ═══════════ */
+function draw4a(){var rho=S.r4,lam=S.l4;$('oR4').textContent=mn(rho,1);$('oL4').textContent=f1(lam);
+  var xs=[],q;for(q=-30;q<=30;q++)xs.push(q/10);var P=plotBase($('cv4a'),260,[-3,3],[-3,3],[-3,-2,-1,0,1,2,3],[-3,-2,-1,0,1,2,3],'ρ (부분 잔차와 열이 함께 움직이는 정도)','새 계수',function(v){return String(v);},46);if(!P)return;
+  var ctx=P.ctx,c0=P.c0,g=P.g;line(ctx,g.X(-3),g.Y(0),g.X(3),g.Y(0),c0.soft,1.2);line(ctx,g.X(0),g.Y(-3),g.X(0),g.Y(3),c0.soft,1.2);
+  function curve(fn,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash||[]);xs.forEach(function(x,i){var X=g.X(x),Y=g.Y(fn(x));if(i)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);});ctx.stroke();ctx.setLineDash([]);}
+  curve(function(x){return x;},c0.grand,1.4,[5,4]);curve(function(x){return x/(1+lam);},c0.warn,2.2);curve(function(x){return softS(x,lam);},c0.acc,2.6);
+  line(ctx,g.X(rho),g.Y(-3),g.X(rho),g.Y(3),c0.soft,1,[3,3]);dotAt(ctx,g.X(rho),g.Y(softS(rho,lam)),6,c0.acc);dotAt(ctx,g.X(rho),g.Y(rho/(1+lam)),6,c0.warn);
+  var ls=softS(rho,lam),rg=rho/(1+lam);
+  H('ro4a','ρ = '+mn(rho,1)+', 벌점 세기 '+f1(lam)+': <b>라쏘의 새 계수 '+mn(ls,2)+'</b>('+(ls===0?'|ρ| 가 '+f1(lam)+' 이하라 정확히 0':(Math.abs(rho)>lam?'|ρ| 가 벌점 세기보다 커서 '+f1(lam)+' 만큼 깎임':''))+'), <b>능형의 새 계수 '+mn(rg,2)+'</b>('+(rho===0?'ρ 가 0 이라 0':'ρ 를 '+f3(1/(1+lam))+' 배로 줄일 뿐 0 이 아님')+'). 라쏘가 정확히 0 이 되는 ρ 의 구간은 '+(lam===0?'없습니다(벌점이 없으면 새 계수가 ρ 그대로입니다).':'−'+f1(lam)+' ~ '+f1(lam)+' 입니다.'));}
+function draw4b(){var i=S.l4b,l=LFINE[i];$('oL4b').textContent='λ = '+l;
+  pathCanvas($('cv4b'),250,LFINE,function(q){return LF[q].b;},i,'벌점 세기 λ (로그 눈금)',function(x){return String(x);});
+  var yr=[2.5,5.5],P=curves($('cv4c'),220,LFINE.map(function(x,q){return q;}),[{y:LCV.map(function(t){return t.cv;}),col:'accent',dots:true},{y:LF.map(function(q){return q.big;}),col:'gC',dash:[4,3],w:1.6},{y:LFINE.map(function(){return mean(CVOLS);}),col:'grand',dash:[5,4],w:1.4}],yr,'벌점 세기 λ','RMSE',function(q){return String(LFINE[q]);},{x:i,y:LCV[i].cv});
+  var fr=resLasso(l),cnt=zeros(NP),one12=0,one34=0;fr.forEach(function(b){b.forEach(function(v,j){if(v!==0)cnt[j]++;});if((b[0]!==0)!==(b[1]!==0))one12++;if((b[2]!==0)!==(b[3]!==0))one34++;});
+  var vals=cnt.map(function(c){return c/60;}),B=bars($('cv4d'),200,vals,NAMES,GCOLK,[0,1],'60번 중 살아남은 비율',function(x){return f2(x);});
+  var b=LF[i].b;
+  H('tb4',tbl(['열','λ = '+l+' 의 라쏘 계수','60번 뽑기에서 살아남은 횟수 (m = 24)'],NAMES.map(function(n,j){return {c:[n,b[j]===0?'<span style="color:var(--bad);font-weight:700">0</span>':mn(b[j],3),String(cnt[j])]};})));
+  var cold=fitLasso(XSD,YT,l,null,1e-10);
+  H('ro4b','<b>λ = '+l+'</b>: 살아남은 열 <b>'+LF[i].nz+'개</b>('+(LF[i].nz?nlist(b.map(function(v,j){return j;}).filter(function(j){return b[j]!==0;})):'없음')+'), 5겹 RMSE '+f3(LCV[i].cv)+' (표준오차 '+f3(LCV[i].se)+'), 큰 시험 자료 RMSE '+f3(LF[i].big)+'. 좌표하강은 '+cold.sweeps+'바퀴에서 멈췄습니다. 60번 뽑기(m = 24)에서 x1 과 x2 중 정확히 하나만 남은 횟수는 '+one12+'번, x3 와 x4 중 정확히 하나만 남은 횟수는 '+one34+'번입니다.');}
+/* ═══════════ §5·§6 ═══════════ */
+var SETMEMO={};
+function setResult(r){if(r===0)return MAINRES;if(SIMS.main)return SIMS.main[r-1];if(!SETMEMO[r])SETMEMO[r]=runOne(r-1,'main');return SETMEMO[r];}
+function draw5(){var r=S.r5,o=setResult(r);$('oR5').textContent=r===0?'0 (이 자료)':String(r);
+  var best=METHODS.map(function(m){return o[m[0]].big;}),bi=best.indexOf(Math.min.apply(null,best));
+  var rows=METHODS.map(function(m,i){var q=o[m[0]];return {c:[m[1],parText(m[0],q.par),f3(q.cv),(i===bi?'<b>':'')+f3(q.big)+(i===bi?'</b>':''),mn(q.cv-q.big,3),String(q.nz)],cls:i===bi?'hi':undefined};});
+  H('tb5',tbl(['방법','고른 설정','5겹 RMSE (고른 칸)','큰 시험 자료 RMSE','5겹 − 큰 시험','0 이 아닌 계수'],rows));
+  var srt=METHODS.map(function(m){return [m[1],o[m[0]].big];}).sort(function(a,b){return a[1]-b[1];});
+  H('ro5',(r===0?'이 자료':'자료 '+r+' 번')+'에서 큰 시험 자료 RMSE 가 가장 낮은 방법은 <b>'+srt[0][0]+'</b>('+f3(srt[0][1])+'), 가장 높은 방법은 <b>'+srt[4][0]+'</b>('+f3(srt[4][1])+') 입니다. 순서: '+srt.map(function(a){return a[0];}).join(' < ')+'.');}
+function buildSimTables(S1){
+  var ks=METHODS.map(function(m){return m[0];});
+  var rows=METHODS.map(function(m){var k=m[0],big=S1.map(function(o){return o[k].big;}),cvs=S1.map(function(o){return o[k].cv;}),par=S1.map(function(o){return o[k].par;});
+    return {c:[m[1],f3(mean(big))+' ± '+f3(sdOf(big)/10),f3(sdOf(big)),mn(mean(cvs)-mean(big),3),k==='ols'?'—':(k==='ridge'||k==='lasso'?'중앙값 '+medianOf(par):'중앙값 '+medianOf(par)),f1(mean(S1.map(function(o){return o[k].nz;})))]};});
+  H('tb5s',tbl(['방법','큰 시험 자료 RMSE 100벌 평균 ± 표준오차','벌마다의 표준편차','5겹 − 큰 시험 (평균)','고른 설정','0 이 아닌 계수 (평균)'],rows));
+  H('tb5p',pairTable(S1));}
+var PAIRS=[['ridge','ols'],['lasso','ols'],['pls','ols'],['pcr','ols'],['lasso','ridge'],['pls','ridge'],['lasso','pls'],['pls','pcr'],['ridge','pcr']];
+function pairTable(S1){var pairs=PAIRS,nm={};METHODS.forEach(function(m){nm[m[0]]=m[1];});
+  return tbl(['짝 (앞 − 뒤)','평균 차이 ± 표준오차','차이 ÷ 표준오차','앞이 더 낮은 벌','판정'],pairs.map(function(p){var s=pairStat(S1,p[0],p[1]);return {c:[nm[p[0]]+' − '+nm[p[1]],mn(s.m,3)+' ± '+f3(s.se),mn(s.z,1),s.lower+' / '+S1.length+(s.tie?' (동률 '+s.tie+')':''),s.ok?(s.m<0?'구별됨 (앞이 낮음)':'구별됨 (뒤가 낮음)'):'구별하지 못함'],cls:s.ok?'hi':undefined};}));}
+function drawSim4e(){if(!SIMFQ)return;var vals=SIMFQ.map(function(c){return c/100;});$('sim4').style.display='';bars($('cv4e'),200,vals,NAMES,GCOLK,[0,1],'살아남은 벌의 비율 (100벌)',function(x){return f2(x);});}
+var TE_OPEN=false;
+function openTe(){if(TE_OPEN)return;TE_OPEN=true;var kv={};
+  METHODS.forEach(function(m){kv['te_'+m[0]]=f3(teRmse(FITS[m[0]]));});Object.keys(kv).forEach(function(k){qv(k,kv[k]);V[k]=kv[k];});
+  var best=METHODS.map(function(m){return teRmse(FITS[m[0]]);}),bi=best.indexOf(Math.min.apply(null,best));
+  H('tb6',tbl(['방법','고른 설정','5겹 RMSE (고른 칸)','시험 조 16건 RMSE','큰 시험 자료 RMSE'],METHODS.map(function(m,i){return {c:[m[1],parText(m[0],MAINRES[m[0]].par),f3(MAINRES[m[0]].cv),(i===bi?'<b>':'')+f3(best[i])+(i===bi?'</b>':''),f3(MAINRES[m[0]].big)],cls:i===bi?'hi':undefined};})));
+  $('te6').style.display='';$('te6hint').style.display='none';$('openTe').disabled=true;$('openTe').textContent='시험 조를 열었습니다 (다시 열지 않습니다)';}
+/* ═══════════ 그리기 모음 ═══════════ */
+function drawAll(){draw1a();draw1e();draw1b();draw2();draw3();draw4a();draw4b();drawSim4e();}
+var PY_SHOW=function(){T('pyCode',PY_CODE);T('pyOut',PY_OUT);};
+function dlCsv(){dl('compounds17.csv',[csvText()]);}
+/* ═══════════ 시작 ═══════════ */
+gatherMain();buildData();buildTb1v();buildTb4q();buildChips1();legendG('lgG3');legendG('lgG4');fillQv();PY_SHOW();
+btns('md1g',[[0,'x1·x2'],[1,'x3·x4'],[2,'x5·x6·x7']],S.g1,'v');btns('md2m',[['pcr','주성분 회귀'],['pls','PLS']],S.m2,'v');
+$('sM1').value=S.m1;$('sK2').value=S.k2;$('sA3').value=S.a3;$('sL4b').value=S.l4b;
+drawAll();draw5();
+$('dlCsv').addEventListener('click',dlCsv);
+$('togTb').addEventListener('click',function(){var b=$('dtabBox'),o=b.style.display==='none';b.style.display=o?'':'none';$('togTb').textContent=o?'파일 접기':'파일 펼치기';});
+onBtn('md1g',function(b){S.g1=+b.getAttribute('data-v');btns('md1g',[[0,'x1·x2'],[1,'x3·x4'],[2,'x5·x6·x7']],S.g1,'v');draw1a();});
+$('sM1').addEventListener('input',function(){S.m1=+this.value;draw1a();});
+$('chips1').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var j=+b.getAttribute('data-j');S.cols1[j]=S.cols1[j]?0:1;draw1b();});
+$('pre1').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=PRESETS[+b.getAttribute('data-p')][2];S.cols1=NAMES.map(function(n,j){return p.indexOf(j)>=0?1:0;});draw1b();});
+onBtn('md2m',function(b){S.m2=b.getAttribute('data-v');btns('md2m',[['pcr','주성분 회귀'],['pls','PLS']],S.m2,'v');draw2();});
+$('sK2').addEventListener('input',function(){S.k2=+this.value;draw2();});
+$('sA3').addEventListener('input',function(){S.a3=+this.value;draw3();});
+$('rst3').addEventListener('click',function(){S.a3=AFINE.indexOf(CHOSEN.ridge);$('sA3').value=S.a3;draw3();});
+$('sR4').addEventListener('input',function(){S.r4=+this.value;draw4a();});
+$('sL4').addEventListener('input',function(){S.l4=+this.value;draw4a();});
+$('sL4b').addEventListener('input',function(){S.l4b=+this.value;draw4b();});
+$('rst4').addEventListener('click',function(){S.l4b=LFINE.indexOf(CHOSEN.lasso);$('sL4b').value=S.l4b;draw4b();});
+$('sR5').addEventListener('input',function(){S.r5=+this.value;draw5();});
+$('rst5').addEventListener('click',function(){S.r5=0;$('sR5').value=0;draw5();});
+$('openTe').addEventListener('click',openTe);
+window.addEventListener('resize',drawAll);
+/* 새 자료 100벌: 처음 그린 뒤에 조금씩 나눠 계산(화면이 멈추지 않게) */
+function setProg(t){T('simProg',t);document.querySelectorAll('.simhold').forEach(function(e){e.textContent=t+' (끝나면 이 자리에 100벌 확인 문장이 나타납니다)';});}
+function showWait(){document.querySelectorAll('.simwait').forEach(function(e){e.style.display='';});document.querySelectorAll('.simhold').forEach(function(e){e.style.display='none';});}
+function simDone1(S1){gatherSim(S1);fillQv();buildSimTables(S1);$('sim5').style.display='';$('cn5').style.display='';drawSim4e();draw5();showWait();
+  $('simProg').textContent='활성에 기여하는 열을 7개로 바꾼 100벌 계산 중…';
+  runSimAsync('seven',function(r){$('simProg').textContent='활성에 기여하는 열이 7개인 자료 100벌 계산 중… '+r+' / '+NSET;},function(S3){
+    $('simProg').textContent='활성에 기여하는 열이 12개인 자료로 바꾼 100벌 계산 중…';
+    runSimAsync('dense',function(r){$('simProg').textContent='활성에 기여하는 열이 12개인 자료 100벌 계산 중… '+r+' / '+NSET;},function(S2){gatherDense(S2);gatherQ(S1,S3,S2);fillQv();
+      var rows=METHODS.map(function(m){var k=m[0],big=S2.map(function(o){return o[k].big;});return {c:[m[1],f3(mean(big))+' ± '+f3(sdOf(big)/10),f3(sdOf(big))]};});
+      H('tb5d',tbl(['방법 (활성에 기여하는 열이 12개인 자료)','큰 시험 자료 RMSE 100벌 평균 ± 표준오차','벌마다의 표준편차'],rows));H('tb5dp',pairTable(S2));
+      $('dense5').style.display='';$('simProg').style.display='none';});});}
+runSimAsync('main',function(r){setProg('새 자료 100벌 계산 중… '+r+' / '+NSET);},simDone1);
+
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

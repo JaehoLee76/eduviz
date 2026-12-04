@@ -1,0 +1,926 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 11장 · 처음부터 끝까지 한 번에 (문제·손질·비교·탐색·해석)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../adp/apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+
+td code,th code{overflow-wrap:anywhere}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#tb7 td:first-child{white-space:nowrap}
+.two>*{min-width:0}
+.fb[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dtab tr.tst td{color:var(--warn);font-weight:700}
+.rep b{color:var(--accent)}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 실전 입문 · 미니 프로젝트</span></nav>
+
+<p class="eyebrow">빅데이터 분석 11장 · 문서형 실험실</p>
+<h1>처음부터 끝까지 한 번에 — 합격 예측 미니 프로젝트<small>1~10장에서 하나씩 배운 도구를 한 줄로 이어, 학생 400명의 표에서 "70점 이상 합격"을 미리 가려내는 일을 문제 정의부터 결과 보고까지 직접 해 봅니다. 시험 조를 맨 앞에서 떼어 놓고, 손질·모델 비교·설정 탐색은 모두 훈련 조 안에서 하고, 시험 조는 마지막에 한 번만 엽니다. 훈련 조 안에서 떼어 낸 가짜 시험 조를 여러 번 들여다보며 설정을 고르면 점수가 얼마나 부풀려지는지도 실제 숫자로 만져 봅니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 시험 조를 먼저 떼어 놓기, 기준선과 규칙의 F1, 손질 순서 세 가지와 새 열의 5겹 F1, 네 모델 비교, 세 모델의 설정 탐색과 중첩 점수와 한 표준오차 규칙으로 최종 방법 고르기, 시험 조를 한 번만 열어 채점하고 열 섞기 중요도와 구간을 쓰는 순서입니다.">
+  <b>[문제]</b> 새로 연 수강반의 학생 400명을 기록한 파일 <code>grade11.csv</code> 입니다. 400명은 앞으로 올 학생이 속한 같은 학원에서 뽑은 <b>표본</b>으로 읽습니다. 열은 일곱 개입니다. <code>id</code> 학번, <code>city</code> 사는 도시, <code>hours</code> 하루 평균 공부 시간(시간, 소수 둘째 자리, 일부는 빈 칸), <code>sleep</code> 하루 평균 수면 시간(시간, 소수 첫째 자리), <code>quiz</code> 쪽지시험 점수(일부는 빈 칸), <code>absent</code> 결석 일수, <code>score</code> 모의고사 점수입니다. 맞힐 목표(target)는 9·10장처럼 <b>"score 가 70 이상이면 합격(1), 아니면 불합격(0)"</b> 이고, 맞히는 데 쓰는 열(feature)은 <code>hours</code>·<code>quiz</code>·<code>sleep</code>·<code>absent</code>·<code>city</code> 다섯 개입니다. <code>score</code> 는 목표를 만드는 열이라 쓰지 않습니다(9장 §6 의 목표 누수).<br>
+  <b>이 자료로 무엇을 묻는가</b> — <b>"모의고사 전에 학생의 다섯 열만 알 때 그 학생이 70점 이상을 받을지 미리 가려낼 수 있는가, 가려낸다면 새 학생에게 얼마나 믿고 쓸 수 있는가."</b> 쓰임새는 합격이 유력한 학생을 가려 특강반에 추천하는 일이라고 하겠습니다. 합격할 학생을 놓쳐도, 합격하지 못할 학생을 합격이라고 찍어도 둘 다 아프므로, 채점 잣대는 §1 에서 정합니다. 다섯 가지를 풉니다.
+  <ol>
+    <li>400명 가운데 시험 조(마지막에 한 번만 채점하려고 처음부터 따로 떼어 두는 학생들) 80명을 맨 앞에서 떼어 놓고, 훈련 조 320명에서 열마다 합격률을 보고, 기준선 둘과 "공부 시간 t 이상이면 합격" 규칙의 정확도·정밀도·재현율·F1 을 쓰세요.</li>
+    <li>로지스틱·kNN 에서 손질 순서 세 가지(폴드 안에서, 분할 전에, 정답 보고 채우기)의 5겹 F1 을 쓰고, 수면 시간에서 새 열을 만들기 전후의 5겹 F1 과 기준 시간별 5겹 F1 을 쓰세요.</li>
+    <li>기준선·로지스틱·kNN(k=5)·나무(깊이 2)를 같은 파이프라인·같은 5겹으로 채점해 5겹 F1·정확도·조별 F1·표준오차를 쓰세요.</li>
+    <li>kNN 의 설정 40가지(이웃 수 k × 거리 p)의 5겹 F1 과 같은 예산의 격자 대 무작위 탐색, 세 모델(로지스틱의 규제 세기 C 7가지·나무 깊이 1~8·kNN 40가지) 모두의 설정 탐색과 중첩 점수, 한 표준오차 규칙으로 고른 최종 방법, 훈련 조 안의 가짜 시험 조를 m번 들여다보며 고른 설정의 점수와 새 학생 1,000명에게서의 점수를 쓰세요.</li>
+    <li>정해 둔 방법으로 시험 조를 <b>한 번만</b> 채점하고(혼동행렬·지표·95% 구간), 열 섞기 중요도와 열 빼고 다시 맞춘 점수를 쓰고, 결과 보고 문장을 쓰세요.</li>
+  </ol>
+  <details><summary>자료를 만든 규칙 (교재가 가상 자료를 만든 방법 — 현장에서는 알 수 없는 정보입니다)</summary>
+    <p style="font-size:.86rem;margin:.4rem 0">풀이는 이 규칙을 쓰지 않고 표만 보고 갑니다. 규칙은 §4 에서 "새 학생 1,000명"을 같은 방식으로 따로 만들 때만 씁니다. 규칙을 먼저 펼치면 §2 에서 만나는 새 열의 이유를 미리 보게 되니, 막힘을 따라가려면 §4 까지 읽은 뒤에 펼쳐도 됩니다.</p>
+    <ul style="font-size:.86rem;margin:.3rem 0;padding-left:1.2rem">
+      <li>난수 <code>u0</code>~<code>u8</code>: 열마다 시드 <code>2025 + 17×번호</code> 를 주되, 시드를 한 번 섞은 뒤 난수 발생기(mulberry32)를 시작합니다. 그래서 이웃한 시드에서도 서로 닮지 않은 수열이 나오고 아홉 열은 서로 독립입니다. 학생 번호 i 마다 각 열의 i번째 수를 씁니다.</li>
+      <li><code>hours</code> = <code>floor(100·(0.5 + 8.5·u0) + 0.5) ÷ 100</code> (0.5~9.0), <code>city</code> = [서울, 부산, 대구, 인천] 의 <code>floor(4·u1)</code> 번째, <code>absent</code> = <code>floor(10·u2²)</code> (0~9), <code>sleep</code> = <code>floor(10·(4 + 6·u7) + 0.5) ÷ 10</code> (4.0~10.0).</li>
+      <li><code>quiz</code> = 0 과 100 으로 자른 <code>floor(35 + 7·hours + 30·(u3 − 0.5) + 0.5)</code>.</li>
+      <li><code>score</code> = 0 과 100 으로 자른 <code>floor(58 + 4·hours + 0.03·(quiz − 35) − 1.2·absent − 6·|sleep − 7| + 12·(u4 − 0.5) + 0.5)</code>.</li>
+      <li>빈 칸: <code>u5 &lt; 0.10</code> 이면 hours 를, <code>u6 &lt; 0.08</code> 이면 quiz 를 비웁니다(어느 학생이 비는지는 점수와 무관한 무작위). 위 <code>score</code> 는 비우기 전의 값으로 계산합니다.</li>
+    </ul>
+  </details>
+  <div class="two">
+    <div><div class="rowlab">연습에 쓰는 규칙 — 모두 고정되어 있습니다</div>
+      <p style="font-size:.86rem;margin:.3rem 0"><b>나누기</b>: 시드 7 의 난수 순서에서 앞의 <span class="qv-nte"></span>명을 <b>시험 조</b>(마지막에 한 번만 여는 조), 나머지 <span class="qv-ntr"></span>명을 <b>훈련 조</b>로 둡니다. <b>5겹</b>은 훈련 조 안에서 시드 101 로 줄 세워 다섯 조로 나눈 것이고, 폴드마다 훈련 <span class="qv-nfoldtr"></span>명·검증 <span class="qv-nfold"></span>명입니다.</p></div>
+    <div><div class="rowlab">점수 표기와 앞 장에서 온 낱말</div>
+      <p style="font-size:.86rem;margin:.3rem 0">정확도·정밀도·재현율·F1·5겹 점수는 소수 셋째 자리까지 <code>f"{x:.3f}"</code> 꼴로, 계수는 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다. 1~10장에서 정의한 낱말(표본·시드·표준화·기준선·혼동행렬·정밀도·재현율·F1·5겹 교차검증·폴드·누수·파이프라인·설정값·중첩 교차검증)은 다시 풀지 않습니다.</p></div>
+  </div>
+  <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (grade11.csv)</button></div>
+  <div class="dtab" id="dtabBox" style="display:none">
+    <div class="rowlab">grade11.csv (<span class="qv-n"></span>줄, 마지막 열은 이 편이 붙인 표시로 파일에는 없습니다)</div>
+    <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>위 <b>내려받기</b> 단추로 <code>grade11.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
+    <li>코드는 파일 하나 <code>project11.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python project11.py</code> 를 입력합니다. 새 학생 1,000명으로 20번 나눠 되풀이하는 부분 때문에 끝나기까지 수십 초가 걸립니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, scikit-learn 1.8.0 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 네 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>시험 조 (test set)·훈련 조 (training set)·문제 정의 (problem definition) — §1</li>
+    <li>파생 열 (derived feature)·피처 엔지니어링 (feature engineering) — §2</li>
+    <li>한 표준오차 규칙 (one-standard-error rule) — §3·§4, 격자 탐색 (grid search)·무작위 탐색 (random search)·예산 (budget)·가짜 시험 조 — §4</li>
+    <li>열 섞기 중요도 (permutation importance)·열 빼기 점수 (drop-column score) — §5</li>
+  </ol>
+  <div class="note">이 장의 범위를 넘는 것은 그 자리에서 어느 장에서 더 깊이 다루는지 가리킵니다. 고급 예측 모델링과 사례연구는 12장 이후에서 이 편의 뼈대 위에 쌓습니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>문제 → 손질 → 비교 → 탐색 → 해석</b> 다섯 걸음입니다. 1장의 네 걸음(수집·정제·분석·전달)에 견주면 <b>문제</b>는 수집(자료를 받아 손에 쥐고 나눔), <b>손질</b>은 정제, <b>비교·탐색</b>은 분석, <b>해석</b>은 전달입니다. 어느 걸음에서나 점수를 잴 때는 <b>시험 조를 건드리지 않습니다</b>.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th><th>앞 장에서 온 도구</th></tr>
+    <tr><td>§1 문제</td><td class="l">무엇을 맞히고 무엇으로 채점할지 정하고, 시험 조를 맨 앞에서 떼어 놓음</td><td><b>문제</b></td><td class="l">9장 §6 나누기·9장 §7 기준선과 F1, 6장 막대 그림</td></tr>
+    <tr><td>§2 손질</td><td class="l">빈 칸 채우기·도시 바꾸기의 순서와 수면 시간에서 새 열 만들기</td><td><b>손질</b></td><td class="l">9장 §2 대치·9장 §5 원-핫·9장 §6 누수</td></tr>
+    <tr><td>§3 비교</td><td class="l">손질과 모델을 파이프라인 하나로 묶어 같은 5겹에 여러 모델 세우기</td><td><b>비교</b></td><td class="l">9장 §6 파이프라인, 10장 모델 다섯</td></tr>
+    <tr><td>§4 탐색</td><td class="l">세 모델의 설정 탐색, 중첩 점수, 한 표준오차 규칙으로 최종 방법 고르기, 시험 조를 들여다보면 생기는 일(가짜 시험 조로)</td><td><b>탐색</b> · <b>비교</b>에 걸침</td><td class="l">10장 §7 설정값·중첩 교차검증, 7장 흔들림</td></tr>
+    <tr><td>§5 해석</td><td class="l">시험 조를 한 번 열고, 열 섞기 중요도와 구간으로 결과를 말하기</td><td><b>해석</b></td><td class="l">8장 다시 뽑기, 9장 혼동행렬</td></tr>
+    <tr><td>§6 답안</td><td class="l">코드와 출력, 요점</td><td>다섯 걸음 전부</td><td class="l">—</td></tr>
+  </table></div>
+  <div class="rowlab" style="margin-top:.8rem">ADP 실기의 머신러닝 6단계와 나란히 — <a href="../../adp/labs/0001-fuel-economy-workflow.html">실기 전체 지도</a> §4 의 연비 사례</div>
+  <div class="tbwrap"><table>
+    <tr><th>이 편의 절</th><th>연비 사례의 단계</th></tr>
+    <tr><td>§1 문제</td><td class="l">1) 문제 정의·데이터 이해, 2) 데이터 분할(테스트는 끝까지 봉인)</td></tr>
+    <tr><td>§2 손질</td><td class="l">3) 전처리</td></tr>
+    <tr><td>§3 비교</td><td class="l">4) 모델 적합, 5) 리샘플링 검증(교차검증으로 모델 고르기)</td></tr>
+    <tr><td>§4 탐색</td><td class="l">5) 리샘플링 검증 — 설정까지 포함해 고르기</td></tr>
+    <tr><td>§5 해석</td><td class="l">6) 성능 평가·결론 서술(봉인한 테스트로 최종 확인)</td></tr>
+  </table></div>
+  <div class="note">연비 사례는 수치를 맞히는 회귀라 RMSE 로 채점했고, 이 편은 합격을 맞히는 분류라 F1 로 채점합니다. 지표만 다르고 순서는 같습니다. 연비 사례의 코드 뼈대는 시험 조 비율을 <code>test_size=0.3</code>, 교차검증을 10겹으로 두었고 이 편은 20%·5겹입니다. 시험에서는 문제가 정해 준 비율을 따릅니다. 지표도 같습니다. 문제가 지표를 정해 주면(예: AUC 로 보고하라) 그 지표를 따르고, 이 편의 "잣대는 분석 전에 정한다"는 문제가 지표를 정해 주지 않았을 때의 원칙입니다. 코드에서는 <code>scoring</code> 인자만 바뀝니다.</div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§5 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 모델부터 돌리고 싶지만, 먼저 무엇을 맞히고 무엇으로 채점하며 어느 학생을 떼어 놓을지 정해야 합니다</h2>
+<p class="where">뼈대 걸음 <b>문제</b> — 1장의 수집에 해당(자료를 받아 손에 쥐고 나눔). 9장의 나누기(§6)와 기준선·F1(§7)을 씁니다.</p>
+<p style="font-size:.94rem">표 400줄을 받으면 곧바로 모델을 맞추고 싶어집니다. 그러나 모델 앞에 정해 둘 것이 셋 있고, 셋 모두 나중에 바꾸면 점수가 거짓이 됩니다. 1) <b>무엇을 맞히나</b> — 위 문제문대로 합격 여부이고, 쓸 열은 다섯입니다. 2) <b>무엇으로 채점하나</b> — 이 절의 둘째 조작에서 정합니다. 위 "이 자료로 무엇을 묻는가"를 글로 적어 두는 일을 <b>문제 정의 (problem definition)</b> 라 하고, 1)~3) 이 그 내용입니다. 3) <b>어느 학생으로 채점하나</b> — 9장 §6 의 원칙은 "먼저 나누고, 손질·선택·학습은 모두 훈련 조로만" 이었습니다. 그래서 400명 가운데 80명(20%)을 <b>시험 조 (test set)</b> 로 처음부터 떼어 놓고, 나머지 320명을 <b>훈련 조 (training set)</b> 라 부릅니다. 9·10장의 "떼어 둔 조"와 같은 뜻이지만, 이 편에서는 시험 조를 §5 까지 한 번도 열지 않으므로 이름을 따로 줍니다. 시험 조에 들어갈 학생은 시드 7 의 난수 순서가 정합니다(코드 <code>make_split</code>). 이제부터 §4 까지의 모든 표·그림·점수는 <b>훈련 조 <span class="qv-ntr"></span>명</b>만으로 계산합니다(§4 에서 점수가 부푸는 실험을 할 때도 시험 조가 아니라, 훈련 조를 다시 나눈 <b>가짜 시험 조</b>를 씁니다). 5겹 교차검증도 이 320명 안에서만 돌므로, "5겹 점수"는 훈련 조 안에서 잰 점수이고 시험 조 점수가 아닙니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 열마다 합격률이 어떤 모양으로 바뀌는지(오를수록 오름·가운데가 높음·평평함) 2) 빈 칸인 학생의 합격률이 전체와 어떻게 다른지 3) 도시 칸들이 서로 얼마나 다른지, 칸 안의 학생 수와 함께 보세요. 막대 그림을 읽는 법은 6장에서 익혔습니다.</div>
+<div class="lab">
+  <div class="labtitle">훈련 조의 열별 합격률 — 열 하나를 골라 보세요 (시험 조는 쓰지 않았습니다)</div>
+  <div class="rowlab">열</div>
+  <div class="cmdrow" id="md1c"></div>
+  <canvas id="cv1"></canvas>
+  <div class="readout" id="ro1a"></div>
+</div>
+<p style="font-size:.94rem">훈련 조에서 합격은 <span class="qv-ptrp"></span>% 입니다. 열마다 모양이 다릅니다. 공부 시간이 길수록 합격률이 오르고, 수면 시간은 가운데 칸이 높고 양쪽이 낮은 모양이며, 도시 칸들 사이는 칸마다 학생 수가 달라 어느 정도의 차이가 우연인지 이 그림만으로는 가를 수 없습니다. 이 모양들은 §2 의 새 열과 §5 의 중요도에서 다시 만납니다.</p>
+
+<p style="font-size:.94rem">이제 두 번째, <b>무엇으로 채점할지</b>입니다. 이 프로젝트에서 합격할 학생을 놓치는 실수(FN)와 합격하지 못할 학생을 합격이라 찍는 실수(FP)는 같은 무게라고 <b>가정</b>하겠습니다(가정이 깨지면 잣대가 바뀝니다 — 아래 질문 상자). 정확도는 이 둘을 구별하지 않고, 9장 §7 에서 본 대로 합격이 불합격보다 적으면 "전부 불합격"이 더 높은 정확도를 냅니다. 그래서 합격(1)을 맞히려는 쪽으로 정밀도와 재현율을 함께 보는 <b>F1</b>(둘의 조화평균)을 이 편의 채점 잣대로 <b>미리</b> 정합니다. 분석이 끝난 뒤 유리한 지표를 고르면 평가가 아니라 사후 합리화이기 때문입니다. 아래에서 세 예측기를 같은 훈련 조로 채점해 두 잣대를 견줍니다. 셋 중 둘은 모델이 아니라 <b>기준선</b>(전부 합격·전부 불합격)이고, 셋째는 "공부 시간이 t 시간 이상이면 합격"이라는 한 줄 규칙입니다(빈 칸은 손질 전이라 판단하지 못하므로 불합격으로 둠).</p>
+<div class="read"><b>무엇을 볼지</b> — 1) "항상 불합격"과 "항상 합격" 가운데 정확도가 높은 쪽이 어느 쪽인지, F1 은 어느 쪽이 높은지 2) 규칙의 t 를 움직일 때 정밀도와 재현율이 어떻게 움직이는지 3) 맨 아래 문장에서 정확도 1등과 F1 1등이 같은 예측기인지 보세요. 기본 위치(t=4.0)에서는 같은 예측기를 고르니, t 를 두 잣대가 갈리는 구간(<b><span class="qv-tdiff"></span></b>)으로 옮겨 보세요. 이 점수는 훈련 조 320명으로 잰 것이라, t 를 이 점수로 고르면 낙관적입니다(설정값을 고르는 일은 §4 에서 다룹니다).</div>
+<div class="lab">
+  <div class="labtitle">같은 훈련 조에서 예측기 셋을 정확도와 F1 로 견주기</div>
+  <div class="rowlab">예측기</div>
+  <div class="cmdrow" id="md1p"></div>
+  <div class="ctrl"><label for="sT1">규칙의 기준 t (공부 시간)</label><input type="range" id="sT1" min="0.5" max="9" step="0.5" value="4"><output id="oT1"></output></div>
+  <div id="cm1"></div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <div class="readout" id="ro1b"></div>
+</div>
+<div class="concl"><p><b>정해진 것.</b> 목표는 합격(70점 이상), 채점 잣대는 합격을 1 로 둔 F1, 시험 조 <span class="qv-nte"></span>명은 봉인입니다. 아무것도 배우지 않는 기준선 "항상 합격"의 F1 이 <b><span class="qv-f1all"></span></b> 이므로, 이 편의 어떤 모델도 이 값을 넘어야 의미가 있습니다. 정확도 기준선은 항상 불합격 <span class="qv-acc0"></span>·항상 합격 <span class="qv-acc1"></span> 입니다. 다음 걸음은 모델이 먹을 수 있게 표를 손질하는 일입니다.</p></div>
+<div class="qna" data-label="F1 말고 정확도를 쓰면 안 되나요?" data-q="합격률이 __P__% 쯤인데 정확도를 쓰면 안 되나요?">
+  <p>정확도를 써도 틀린 계산은 아닙니다. 다만 위 표처럼 "항상 불합격"이 합격자를 한 명도 못 찾으면서 정확도로는 "항상 합격"보다 높게 나옵니다. 합격자를 찾는 것이 목적이면 그 예측기는 쓸모가 없는데 정확도로는 이긴다는 뜻입니다. F1 은 합격이라 찍은 학생의 정확함(정밀도)과 실제 합격자를 찾아낸 비율(재현율)을 함께 봅니다. 쓰임새가 달라 놓치는 쪽이 훨씬 아프다면(예: 응급 구조) 재현율에 무게를 두는 잣대를 쓰면 됩니다. 이 편의 특강반 추천에서도 자리가 아주 적어 헛추천이 더 아프다면 정밀도에 무게를 두고, 한 명이라도 놓치기 싫다면 재현율에 무게를 둡니다. 둘의 무게를 달리 주는 점수(F-베타)가 따로 있지만 이 편은 같은 무게로 둔 F1 만 씁니다. 어느 쪽이든 <b>분석 전에</b> 정해야 합니다.</p>
+</div>
+<div class="qna" data-label="시험 조는 왜 20% 인가요?" data-q="시험 조를 더 크게 떼거나 작게 떼면 어떻게 되나요?">
+  <p>시험 조가 클수록 시험 점수의 흔들림(우연)은 줄지만 훈련에 쓸 학생이 줄어 모델이 덜 배웁니다. 작으면 반대입니다. 20% 는 널리 쓰는 값일 뿐 정답이 없고, 이 편의 80명은 §5 에서 보듯 점수의 구간이 꽤 넓을 만큼 작습니다. ADP 실기에서는 문제가 정해 준 비율을 따릅니다(0.2~0.3 이 흔합니다).</p>
+</div>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 빈 칸을 채우고 새 열을 만들 때, 어느 순서로 해야 점수가 거짓이 되지 않나</h2>
+<p class="where">뼈대 걸음 <b>손질</b> — 1장의 정제에 해당. 9장 §2 대치·9장 §5 원-핫·9장 §6 누수를 씁니다.</p>
+<p style="font-size:.94rem">훈련 조에는 공부 시간이 빈 학생이 <span class="qv-nhtr"></span>명, 쪽지시험이 빈 학생이 <span class="qv-nqtr"></span>명 있고, 도시는 글자입니다. 9장대로 빈 칸은 중앙값으로 채우고(훈련 조 중앙값: 공부 시간 <span class="qv-medh"></span>시간, 쪽지시험 <span class="qv-medq"></span>점), 도시는 원-핫으로 바꿉니다. 그런데 이 손질을 <b>어느 순서로</b> 하느냐에 따라 점수가 거짓이 될 수 있다는 것이 9장 §6 의 내용이었습니다. 두 갈래를 다시 적습니다. (a) <b>순서 누수</b> — 나누기 전에 전체로 중앙값·평균을 구해 검증 쪽 정보가 손질에 섞이는 것. 순서를 고치면 막힙니다. (b) <b>목표 누수</b> — 예측하는 순간에는 없는 정답으로 열을 만드는 것. 순서를 고쳐도 막히지 않고, 그 정보를 쓰지 않아야 합니다. 이 자료에서 세 가지 순서를 실제로 재 봅니다. 5겹의 폴드마다 훈련 쪽 <span class="qv-nfoldtr"></span>명으로 손질하고 검증 쪽 <span class="qv-nfold"></span>명에 적용하는 것이 "폴드 안에서"입니다.</p>
+<p style="font-size:.94rem">손질 순서를 보기 전에, 빈 칸을 중앙값으로 채우는 일 자체가 "빈 칸이 점수와 무관하게 무작위로 생겼다"는 가정 위에 서 있다는 점을 점검합니다. 빈 칸인 학생과 값이 있는 학생의 합격률을 견주고, 그 차이를 7장의 표준오차와 견줍니다(차이가 표준오차의 2배 안쪽이면 우연으로 설명되는 크기로 읽습니다).</p>
+<div class="readout" id="chk2"></div>
+<div class="read"><b>무엇을 볼지</b> — 1) "분할 전에" 손질한 점수가 "폴드 안에서"와 얼마나 다른지 2) "정답 보고 채우기"가 어느 방향으로 얼마나 다른지 3) 모델을 로지스틱과 kNN 으로 바꿔도 같은 모양인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">손질 순서 셋의 5겹 F1 (새 열 포함, 훈련 조 320명)</div>
+  <div class="rowlab">모델</div>
+  <div class="cmdrow" id="md2m"></div>
+  <div class="tbwrap"><table class="gt" id="tb2a"></table></div>
+  <div class="readout" id="ro2a"></div>
+</div>
+<p style="font-size:.94rem">읽는 법은 이렇습니다. 첫째 줄이 규칙대로 한 점수이고, 둘째·셋째 줄은 규칙을 어긴 점수를 일부러 재서 견준 것입니다. 점수의 차이는 조별로 짝을 지어 뺀 값의 평균과 그 표준오차로 읽습니다. 평균이 표준오차보다 작으면 이 다섯 조로는 점수가 어느 쪽으로 움직였다고 말할 수 없습니다. 그래도 순서를 지키는 이유는 남습니다. 어긴 점수가 거의 같더라도 그 점수는 검증 쪽 정보가 손질에 섞였거나 새 학생에게 없는 정답을 쓴 점수라, 무엇을 재는지 믿을 수 없기 때문입니다. 점수가 얼마나 움직이는지는 손질이 정답과 얼마나 가까이 있느냐에 달렸습니다. 중앙값·평균처럼 한 줄 요약값을 구하는 손질은 조금만 새고(위 표), 9장 §6 의 변수 선택처럼 정답과 잘 맞는 열이나 설정을 고르는 절차는 크게 샌다는 구분이 실무의 기준입니다. 정답으로 빈 칸을 채우는 목표 누수는 새 학생에게 정답이 없어서 같은 방식으로 채울 수 없습니다. 코드에서는 파이프라인(9장 §6, 다음 절에서 다시 정리합니다)에 손질을 넣으면 (a)가 저절로 막히고, (b)는 정답을 열 만들기에 쓰지 않는 것으로 막습니다. <b>답안에는 첫째 줄의 방법만 옮깁니다.</b> 둘째·셋째 줄은 어긴 방법의 점수를 재 본 학습용 대조입니다.</p>
+
+<p style="font-size:.94rem">다음은 새 열입니다. §1 의 수면 시간 그림을 다시 보면 합격률이 가운데 칸에서 높고 양쪽이 낮았습니다. 로지스틱은 열 하나에 가중치 하나를 주는 모델이라 그 열이 커질수록 합격 확률이 <b>한 방향으로만</b> 움직입니다. 그래서 "가운데가 좋다"는 모양을 수면 시간 열 하나로는 표현하지 못합니다. 이럴 때 기존 열에서 식으로 새 열을 만드는 일을 <b>파생 열 (derived feature) 만들기</b>, 또는 <b>피처 엔지니어링 (feature engineering)</b> 이라 합니다. 여기서는 수면 시간이 기준 c 시간에서 얼마나 벗어났는지 <code>|수면 − c|</code> 를 새 열로 붙입니다. 이 열은 가운데에서 0 이고 양쪽으로 갈수록 커지므로, 직선 가중치 하나로 "벗어날수록 불리하다"를 쓸 수 있습니다. c 는 사람의 권장 수면이 7시간 안팎이라는 상식으로 7 을 쓰겠습니다. 다만 §1 의 수면 그림을 이미 본 뒤라서 자료와 전혀 무관한 선택이라고는 말할 수 없습니다. 그래서 c 를 5겹 점수로 고르지는 않고, 7 이 우연히 좋은 점이 아닌지를 아래에서 c 를 움직여 확인합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 새 열을 껐다 켰을 때 5겹 F1 이 얼마나 바뀌는지 2) c 를 5 에서 9 로 움직일 때 5겹 F1 이 어떤 모양으로 변하는지, 7 근처는 어떤지 3) c 를 5·7·9 로 옮길 때 표의 수면 시간 계수와 새 열의 계수가 어떻게 달라지는지 보세요(읽는 법은 이 조작 바로 아래에 있습니다).</div>
+<div class="lab">
+  <div class="labtitle">수면 시간에서 새 열 만들기 — 로지스틱의 5겹 F1</div>
+  <div class="fbrow"><label style="display:flex;align-items:center;gap:.5rem;min-height:44px"><input type="checkbox" id="ck2" checked> 새 열 |수면 − c| 를 붙인다</label></div>
+  <div class="ctrl"><label for="sC2">기준 수면 시간 c</label><input type="range" id="sC2" min="5" max="9" step="0.5" value="7"><output id="oC2"></output></div>
+  <canvas id="cv2"></canvas>
+  <div class="tbwrap"><table class="gt" id="tb2b"></table></div>
+  <div class="readout" id="ro2b"></div>
+</div>
+<p style="font-size:.94rem"><b>계수는 열별 효과로 읽지 않습니다.</b> 수면 시간이 c 보다 긴 학생에게서는 새 열이 수면 시간에서 c 를 뺀 값이라, 수면 열과 새 열이 똑같이 움직입니다. 8장 §6 에서 본 대로 두 열이 닮으면 자료는 각자의 몫을 가르지 못합니다. 그래서 c 를 옮기면 수면 시간 계수는 크기가 크게 변하고 부호까지 바뀌는데(위 조작에서 직접 확인), 5겹 F1 은 c 가 7 에서 멀어질수록 낮아집니다. 이 표에서 읽을 것은 계수가 아니라 점수이고, 계수는 두 열이 합쳐서 만드는 모양(가운데가 높음)의 일부일 뿐입니다.</p>
+<div class="concl"><p><b>손질의 순서.</b> 중앙값으로 빈 칸 채우기 → 도시를 원-핫으로 → 새 열 붙이기 → 눈금 맞추기(9장 §4)를 이 차례로 하되, 통계(중앙값·평균·표준편차)는 <b>모두 훈련 쪽 줄에서만</b> 구하고 검증 쪽에는 적용만 합니다. 새 열은 c 가 우리가 정한 상수라 훈련 쪽에서 배울 통계가 없습니다. 위 곡선에서 c 를 점수로 고르면 그것도 설정값을 점수로 고르는 일(§4)이 되므로, 이 편은 c=7 을 상식으로 두고 곡선은 다른 선택이 얼마나 다른지 보는 용도로만 씁니다. 이 순서를 한 줄로 묶는 것이 다음 절의 파이프라인입니다.</p></div>
+<div class="qna" data-label="'빈 칸이었다'는 표시 열은 안 쓰나요?" data-q="빈 칸을 채우는 대신 '빈 칸이었다'는 표시를 열로 남기면 안 되나요?">
+  <p>됩니다. 9장 §2 의 지시열이 그 방법입니다. 빈 칸이라는 사실 자체가 정보일 때(예: 쪽지시험에 불참한 학생) 유용합니다. 이 편의 자료에서는 빈 칸이 점수와 무관하게 무작위로 생겼다고 가정하고 중앙값 채우기만 썼습니다. 지시열을 더하면 열이 하나 늘고, 효과는 같은 방식(5겹 F1)으로 재서 정하면 됩니다.</p>
+</div>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 모델 하나의 점수만으로는 좋은지 나쁜지 모릅니다. 같은 손질·같은 5겹에 여럿을 세우면</h2>
+<p class="where">뼈대 걸음 <b>비교</b> — 1장의 분석에 해당. 10장의 모델과 9장의 파이프라인·5겹을 씁니다.</p>
+<p style="font-size:.94rem">§2 에서 로지스틱의 5겹 F1 이 <span class="qv-lgf"></span> 로 나왔습니다. 이 값이 좋은 것일까요? 기준선(<span class="qv-f1all"></span>)보다는 높지만 다른 모델은 어떤지 모릅니다. 공정하게 견주려면 셋을 같게 해야 합니다. 1) <b>같은 손질</b> — 모델마다 손질을 따로 하면 점수 차이가 손질 때문인지 모델 때문인지 모릅니다. 2) <b>같은 5겹</b> — 같은 폴드로 나눠야 같은 학생들로 채점됩니다. 3) <b>같은 지표</b> — §1 에서 정한 F1. 1)을 지키는 도구가 9장 §6 의 <b>파이프라인 (Pipeline)</b> 입니다. 손질 단계들과 모델을 줄 세워 한 모델처럼 묶으면, <code>fit</code>(맞추기) 한 번이 모든 단계를 훈련 쪽 줄로만 맞추고 <code>predict</code>(판정) 한 번이 적용만 합니다. 폴드마다 이 과정이 되풀이되어 (a) 순서 누수가 구조적으로 막힙니다. 아래는 §6 코드의 <code>make_pipe</code> 를 단계별로 줄여 보인 것으로, 열 상자(<code>ColumnTransformer</code>)에 든 세 줄과 그 뒤의 세 단계를 모두 적었습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 단계를 하나씩 누르며 어느 줄이 어떤 일을 하는지 2) 각 단계가 훈련 쪽에서 <b>배우는 값</b>이 무엇인지(배울 것이 없는 단계도 있습니다) 3) 모델 단계만 바꾸면 나머지는 그대로라는 점을 보세요.</div>
+<div class="lab">
+  <div class="labtitle">파이프라인 한 줄 — 단계별로 훈련 쪽에서 배우는 것</div>
+  <div class="rowlab">단계</div>
+  <div class="cmdrow" id="md3s"></div>
+  <div class="codebox">
+    <span class="ln w" id="ln3_0">("num",   SimpleImputer(strategy="median"), ["hours", "quiz"]),      # 빈 칸 채우기</span>
+    <span class="ln w" id="ln3_1">("keep",  "passthrough", ["sleep", "absent"]),                       # 수면·결석은 그대로 통과</span>
+    <span class="ln w" id="ln3_2">("city",  OneHotEncoder(drop="first"), ["city"]),                    # 도시 → 열 셋</span>
+    <span class="ln w" id="ln3_3">("gap",   FunctionTransformer(add_gap)),                             # 새 열 |수면 − 7|</span>
+    <span class="ln w" id="ln3_4">("scale", StandardScaler()),                                         # 눈금 맞추기</span>
+    <span class="ln w" id="ln3_5">("model", 로지스틱 · kNN · 나무 · 기준선 중 하나)                    # 모델</span>
+  </div>
+  <div class="readout" id="ro3s"></div>
+</div>
+<p style="font-size:.94rem">이제 네 모델을 같은 파이프라인·같은 5겹에 세웁니다. 기준선은 "항상 합격"(F1 <span class="qv-f1all"></span>), 로지스틱은 §2 의 것, kNN 은 가장 가까운 5명의 다수결(10장 §4, 거리는 눈금을 맞춘 열의 직선 거리), 나무는 깊이 2 로 키운 지니 불순도 나무(10장 §3)입니다. k=5 와 깊이 2 는 우리가 임의로 둔 <b>설정값</b>입니다(10장 §7). 새 열을 켜고 끄며 순위가 바뀌는지, 새 열이 모델마다 점수를 어떻게 바꾸는지 봅니다. 새 열은 직선 가중치로는 표현하지 못하는 모양을 위한 도구라, 로지스틱에서 가장 크게 효과가 나는 것이 정상입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 네 모델이 모두 기준선을 넘는지 2) 새 열을 껐다 켰을 때 순위가 바뀌는지 3) 1등과 2등의 차이가 1등의 표준오차(다섯 조 F1 의 표준편차 ÷ √5, 7장에서 익힌 꼴)보다 큰지 작은지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">같은 파이프라인·같은 5겹으로 네 모델 견주기 (훈련 조 320명)</div>
+  <div class="rowlab">새 열</div>
+  <div class="cmdrow" id="md3d"></div>
+  <div class="rowlab">막대로 볼 지표</div>
+  <div class="cmdrow" id="md3m"></div>
+  <canvas id="cv3"></canvas>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="readout" id="ro3"></div>
+</div>
+<div class="concl"><p><b>비교의 읽는 법.</b> 점수의 차이가 표준오차보다 작으면 그 순위는 확정이 아니라 우연일 수 있습니다. 표준오차는 7장에서 본 것처럼 "같은 일을 다시 해도 점수가 이만큼은 흔들린다"는 폭이고, 여기서는 다섯 조 점수의 표준편차를 √5 로 나눈 값입니다. 다섯 조는 훈련 쪽 학생이 많이 겹쳐 완전히 독립이 아니라서 이 값은 대략의 잣대입니다. 또 kNN 의 k 와 나무의 깊이는 임의로 정한 설정값이라, 이 값이 나쁘면 모델이 억울하게 낮은 점수를 받을 수 있습니다. 설정값을 공정하게 고르는 일이 다음 절의 물음입니다.</p>
+<p><b>최종 방법을 고르는 규칙 (점수를 보기 전에 미리 정합니다).</b> 1) 비교에 쓸 점수는 설정까지 고른 뒤의 <b>중첩 점수</b>입니다(§4). 2) 중첩 점수 1등에서 1등의 표준오차를 뺀 값 이상인 모델은 1등과 구별되지 않는다고 봅니다. 3) 구별되지 않는 모델들 가운데 <b>가장 단순한 모델</b>을 고릅니다. 단순한 순서는 로지스틱(계수 몇 개로 읽힘) &lt; 나무(깊이를 제한한 질문 몇 개) &lt; kNN(훈련 학생 전부를 기억해 두고 비교)입니다. <b>같은 규칙을 한 모델 안에서 설정을 고를 때도 씁니다.</b> 설정마다 5겹 점수를 재고, 최고 점수에서 그 설정의 표준오차를 뺀 값 이상인 설정 가운데 가장 단순한 것을 고릅니다. 설정의 단순한 방향은 로지스틱은 C 가 작을수록(계수를 세게 눌러 규제가 셈), 나무는 깊이가 얕을수록, kNN 은 k 가 클수록(경계가 매끄러움, 같으면 p=2 먼저)입니다. 이 규칙을 <b>한 표준오차 규칙 (one-standard-error rule)</b> 이라 부릅니다. 점수 차이가 우연의 폭 안이면 더 단순한 모델이 새 학생에게서 덜 흔들리기 때문입니다. 5겹을 나누는 시드를 바꾸면 우연 안의 순위는 뒤바뀔 수 있으므로, 그런 순위에 따라 고르지 않으려는 규칙이기도 합니다.</p></div>
+<div class="qna" data-label="ColumnTransformer 와 Pipeline 의 차이는?" data-q="ColumnTransformer 와 Pipeline 은 무엇이 다른가요?">
+  <p><code>ColumnTransformer</code> 는 "열마다 다른 손질을 지정하는 상자"입니다. 위 코드에서 공부 시간·쪽지시험에는 빈 칸 채우기, 도시에는 원-핫, 수면·결석에는 손대지 않고 통과(<code>"passthrough"</code>)를 정했습니다. <code>Pipeline</code> 은 단계를 줄 세워 한 모델처럼 묶는 상자입니다. 둘은 쌓아서 씁니다. 파이프라인의 첫 단계가 열별 손질 상자이고, 그 뒤에 새 열·눈금 맞추기·모델이 이어집니다.</p>
+</div>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 설정값 후보 40가지를 모두 해 보기는 비싸고, 몇 가지만 해 보면 어디를 해 볼지가 점수를 좌우합니다</h2>
+<p class="where">뼈대 걸음 <b>탐색</b> · <b>비교</b>에 걸침 — 10장 §7 의 설정값과 중첩 교차검증, 9장의 나누기를 씁니다.</p>
+<p style="font-size:.94rem">kNN 에는 사람이 정해 주는 설정값이 둘 있습니다. 이웃 수 <b>k</b>(10장 §4)와 거리를 재는 방식 <b>p</b> 입니다. p=1 은 열마다 차이의 절댓값을 더한 값, p=2 는 차이를 제곱해 더한 값의 제곱근(10장에서 쓴 직선 거리)입니다. k 는 동점을 피하려 홀수 1~39(20가지)를 두므로 후보는 20×2=<b>40가지</b>입니다. 후보 하나를 5겹으로 채점하면 모델을 다섯 번 맞추는 일이라, 후보가 많아지면 전부 해 볼 수 없습니다. 해 볼 수 있는 후보의 수를 <b>예산 (budget)</b> 이라 하겠습니다. 이 편의 후보는 40가지뿐이라 전부 해 볼 수 있고, 그래서 "전부 해 봤을 때의 정답"과 예산이 모자란 탐색을 견줄 수 있습니다. 예산 B 가지로 후보를 고르는 두 방법이 있습니다. 이 절의 순서는 1) kNN 하나로 예산이 모자랄 때의 두 탐색 비교, 2) 세 모델 모두에 설정 탐색을 시키고 규칙으로 최종 방법 고르기, 3) 시험 조를 들여다보면 생기는 일입니다.</p>
+<ul style="font-size:.93rem;margin:.4rem 0;padding-left:1.2rem">
+<li><b>격자 탐색 (grid search)</b> — 후보를 일정한 간격으로 깔고 그 점만 해 봅니다. 여기서는 k 를 B÷2 개 같은 간격으로 고르고 p 둘과 짝지었습니다(코드 <code>grid_combos</code>). 시작 칸을 바꾸면 격자가 옆으로 밀립니다.</li>
+<li><b>무작위 탐색 (random search)</b> — 40가지에서 B 가지를 시드 난수 순서로 뽑습니다(코드 <code>random_combos</code>). scikit-learn 의 <code>RandomizedSearchCV</code> 와 같은 생각이지만 뽑는 난수가 달라 같은 시드라도 같은 후보가 뽑히지 않으므로, 이 편은 같은 난수 발생기로 직접 뽑았습니다.</li>
+</ul>
+<div class="read"><b>무엇을 볼지</b> — 1) 예산을 줄일 때 격자가 시험하는 서로 다른 k 의 수와 무작위가 시험하는 수 2) 격자의 시작 칸이나 무작위의 시드를 바꿀 때 찾아내는 최고점이 얼마나 흔들리는지 3) 아래 표의 평균·최저·최고에서 둘이 40가지 최고점에 얼마나 자주 닿는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">설정 40가지의 5겹 F1 곡면과 예산 안의 탐색 — 훈련 조 안에서만</div>
+  <div class="ctrl"><label for="sB4">예산 B (해 볼 후보 수)</label><input type="range" id="sB4" min="0" max="6" step="1" value="2"><output id="oB4"></output></div>
+  <div class="ctrl"><label for="sO4">격자의 시작 칸</label><input type="range" id="sO4" min="0" max="4" step="1" value="0"><output id="oO4"></output></div>
+  <div class="ctrl"><label for="sS4">무작위의 시드</label><input type="range" id="sS4" min="0" max="19" step="1" value="0"><output id="oS4"></output></div>
+  <canvas id="cv4a"></canvas>
+  <div class="tbwrap"><table class="gt" id="tb4a"></table></div>
+  <div class="tbwrap"><table class="gt" id="tb4d"></table></div>
+  <div class="readout" id="ro4a"></div>
+</div>
+<p style="font-size:.94rem"><b>이 비교에서 가져갈 한 문장.</b> 예산이 모자라면 격자는 칸의 위치에, 무작위는 시드에 따라 최고점을 놓칠 수 있고, 예산을 늘릴수록 위 표의 최저점이 올라가 흔들림이 줄어듭니다. 이 자료에서는 최고점이 k 축의 끝이 아니라 안쪽에 있고, 시작 칸이나 시드에 따른 최고점의 차이(표의 최저와 최고)가 크지 않습니다. 어느 쪽이 항상 낫다는 뜻은 아니고, 둘 다 평균·최저·최고로 읽어야 한다는 뜻입니다.</p>
+<p style="font-size:.94rem">여기서 하나를 더 짚어야 합니다. 위의 "40가지 최고점"은 <b>점수를 보고 고른 값</b>입니다. 40가지 중 가장 높은 것을 골랐으니 우연히 높게 나온 쪽이 뽑혀 부풀었을 수 있습니다. 그리고 지금까지 설정을 고른 모델은 kNN 뿐입니다. 로지스틱과 나무에도 사람이 정하는 설정이 있습니다. 로지스틱에는 계수가 지나치게 커지지 않게 누르는 정도의 역수 <b>C</b> 가 있고(작을수록 세게 누르며, 이 편은 0.001 부터 사실상 누르지 않는 1e12 까지 7가지를 둡니다), 나무에는 깊이 1~8 이 있습니다. 한 모델에만 탐색을 시키고 나머지는 임의로 정한 설정으로 견주면 불공평하므로, <b>세 모델 모두에 같은 방식으로 후보를 전부 5겹으로 채점해 설정을 고르게</b> 합니다. 이 점수를 믿을 수 있게 재는 방법이 10장 §7 에서 본 <b>중첩 교차검증</b>입니다. 바깥 5겹마다 그 바깥 훈련 쪽(<span class="qv-nfoldtr"></span>명) 안에서 후보를 전부 탐색해 설정을 고르고, 고른 설정으로 바깥 검증 쪽을 채점합니다. 바깥 검증 쪽은 설정을 고르는 데 쓰이지 않았으므로 "모델 + 설정 탐색"이라는 <b>절차 전체</b>의 점수가 됩니다. 끝으로 §3 에서 정한 한 표준오차 규칙을 적용합니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 모델마다 탐색 안의 최고점과 중첩 점수가 얼마나 차이 나는지 2) 중첩 점수 1등의 표준오차를 빼서 만든 기준선이 어디인지, 그 위에 어느 모델들이 드는지 3) 규칙이 그중 어느 모델을 고르는지, 바깥 폴드 다섯이 고른 설정이 같은지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">세 모델의 설정 탐색 — 탐색 안의 최고점 대 중첩 점수 (같은 훈련 조 <span class="qv-ntr"></span>명)</div>
+  <div class="tbwrap"><table class="gt" id="tb4b"></table></div>
+  <div class="readout" id="ro4b"></div>
+</div>
+<div class="concl"><p><b>방법 정하기.</b> §3 에서 미리 정한 한 표준오차 규칙을 위 표에 적용하면 최종 방법은 <b><span class="qv-finkind"></span></b>이고, 쓸 설정은 훈련 조 <span class="qv-ntr"></span>명 전체로 후보를 채점한 뒤 같은 규칙으로 고른 <b><span class="qv-fincfg"></span></b> 입니다. 모델도 설정도 점수가 가장 높은 쪽이 아니라, 최고와 구별되지 않는 쪽 가운데 가장 단순한 쪽을 고른 것입니다. 중첩 안쪽에서 설정을 고를 때도 같은 규칙을 썼습니다. (kNN 격자·무작위 비교와 아래 들여다보기 실험은 "최고점을 찾는 힘"을 재는 실험이라 최고점을 고릅니다.) 5겹을 나누는 시드가 달라지면 표준오차 안쪽 순위는 바뀔 수 있으니, 단순한 모델을 고르는 이 규칙이 그 우연에 덜 휘둘립니다. 점수는 설정을 고른 점수가 아니라 중첩 점수로 견주었습니다.</p></div>
+<div class="qna" data-label="RandomizedSearchCV 로는 어떻게 쓰나요?" data-q="scikit-learn 의 RandomizedSearchCV 로 무작위 탐색을 하려면?">
+  <p>같은 5겹 목록을 <code>cv</code> 에 주고 후보 분포와 횟수를 줍니다.<br><code>RandomizedSearchCV(make_pipe(knn()), {"model__n_neighbors": list(range(1, 40, 2)), "model__p": [1, 2]}, n_iter=8, cv=folds, scoring="f1", random_state=0, refit=False)</code><br>이 편의 §6 코드는 같은 일을 직접 뽑은 후보 목록과 <code>GridSearchCV</code>(목록의 각 항목을 한 후보로 채점)로 했습니다. 이 화면의 숫자를 파이썬으로 그대로 재현하려는 것이어서, 난수 발생기를 맞추어 화면과 같은 후보가 뽑히게 했습니다.</p>
+</div>
+
+<h3 class="sub">시험 조를 들여다보며 설정을 고르면 점수가 부풀려진다</h3>
+<p style="font-size:.94rem">마지막으로 막힘이 하나 남았습니다. 설정 후보를 시험 조로도 채점해 보면, 그중 점수가 가장 높은 설정을 고르고 싶어집니다. 그러나 시험 조로 설정을 골랐다면 시험 조는 이미 "처음 보는 학생"이 아닙니다. 얼마나 부풀까요? 이 편의 시험 조 <span class="qv-nte"></span>명은 §5 에서 한 번만 열기로 했으니 여기서 쓸 수 없습니다. 그래서 <b>훈련 조 <span class="qv-ntr"></span>명을 다시 <span class="qv-ntr2"></span>명(훈련 쪽)과 <span class="qv-nps"></span>명(<b>가짜 시험 조</b>, 이 실험에서만 시험 조 역할)으로 나누어</b> 같은 실험을 합니다. 부풀었는지 알려면 가짜 시험 조 <b>밖</b>의 진짜 새 학생이 필요한데, 현실에서는 없습니다. 교재는 만들 수 있습니다. 위 "자료를 만든 규칙"으로 <b>새 학생 <span class="qv-nnew"></span>명</b>을 시드 5555 로 열마다 독립인 난수를 써서 따로 만들었고(코드 <code>make_students</code>), 훈련 쪽 <span class="qv-ntr2"></span>명으로 맞춘 kNN 이 이 학생들을 판정한 F1 이 가짜 시험 조에서 본 값이 부풀었는지 알려 줍니다. 가짜 시험 조는 <span class="qv-nps"></span>명뿐이라 한 번 나눈 결과는 크게 흔들리므로(7장), 가짜 시험 조를 시드 1000~1019 로 20번 다르게 떼어 같은 실험을 되풀이한 평균도 함께 봅니다. "m번 들여다봄"은 kNN 후보 40가지를 시드 난수 순서로 줄 세워 앞의 m가지를 가짜 시험 조로 채점하고 가장 높은 것을 고른다는 뜻입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) m 을 키울 때 가짜 시험 조에서 본 F1(주황)과 새 학생 F1(파랑)이 각각 어떻게 움직이는지 2) 들여다보지 않고 훈련 쪽 안에서 한 번만 고른 줄(초록 점선)의 차이가 이미 0 이 아니라는 점 3) 결론은 <b>엿보기 효과</b>(20번 평균 줄의 차이에서 비교 줄의 차이를 뺀 값)로 읽는다는 점을 보세요. 한 번 나눈 줄은 흔들림이 커서 읽지 않습니다.</div>
+<div class="lab">
+  <div class="labtitle">가짜 시험 조를 들여다본 횟수와 점수의 부풀림 (kNN 설정 40가지)</div>
+  <div class="ctrl"><label for="sM4">들여다본 설정 수 m</label><input type="range" id="sM4" min="0" max="5" step="1" value="3"><output id="oM4"></output></div>
+  <canvas id="cv4c"></canvas>
+  <div class="tbwrap"><table class="gt" id="tb4c"></table></div>
+  <div class="readout" id="ro4c"></div>
+</div>
+<div class="concl"><p><b>규칙.</b> 시험 조는 설정 고르기·모델 고르기·손질 고르기 어디에도 쓰지 않고, 마지막에 <b>한 번만</b> 엽니다. 한 번이라도 점수를 보고 무언가를 바꾸면 그 순간 시험 조는 훈련에 쓴 자료가 됩니다. 탐색 안의 점수는 부풀 수 있으므로 모델을 견줄 때는 중첩처럼 선택을 바깥에 두는 점수를 씁니다.</p></div>
+<div class="qna" data-label="시험 조 결과가 마음에 안 들면 손봐도 되나요?" data-q="시험 조 점수가 실망스러우면 설정을 바꿔 다시 채점해도 되나요?">
+  <p>바꾸는 순간 시험 조는 설정을 고르는 데 쓰인 자료가 됩니다. 위 조작이 보여 준 대로 점수가 부풀 수 있으므로 새로 채점한 값은 더 이상 "처음 보는 학생"의 점수가 아닙니다. 정말 손봐야 한다면 훈련 조 안(5겹·중첩)에서 개선하고, 그래도 시험 조를 다시 써야 하면 그 사실과 횟수를 보고서에 함께 적습니다. 가능하다면 새 자료를 따로 받아 새 시험 조로 씁니다.</p>
+</div>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 점수 하나로는 보고가 안 됩니다. 시험 조를 한 번 열고, 무엇이 점수를 움직였는지와 얼마나 믿을지를 함께 말해야 합니다</h2>
+<p class="where">뼈대 걸음 <b>해석</b> — 1장의 전달에 해당. 8장의 다시 뽑기와 9장의 혼동행렬을 씁니다.</p>
+<p style="font-size:.94rem">방법이 정해졌습니다. §4 에서 정한 방법(<span class="qv-finname"></span>)을 훈련 조 320명 전체로 맞추었고, 이제 시험 조 80명을 <b>한 번</b> 판정합니다. 아래 단추를 누르면 열립니다. 이 페이지는 연습용이라 쪽을 새로 고치면 시험 조가 다시 닫히지만, 실무에서는 한 번 열면 끝입니다. 점수 하나를 말할 때는 얼마나 믿을지를 함께 말해야 하므로, 시험 조 80명을 복원추출로 1,000번 다시 뽑아 매번 F1 을 잰 뒤 가운데 95% 구간(2.5% 지점~97.5% 지점)을 함께 냅니다. 8장에서 쓴 다시 뽑기와 같은 방식입니다. 이 구간이 담는 것은 시험 조가 80명뿐이라는 우연이고, 모델을 맞추는 쪽의 우연(훈련 조가 다른 320명이었다면)은 담지 않습니다.</p>
+<div class="lab">
+  <div class="labtitle">시험 조 80명을 한 번 열어 채점하기</div>
+  <div class="fbrow"><button class="fb" id="open5" type="button">시험 조 80명을 한 번 열어 채점하기</button></div>
+  <div id="res5"></div>
+</div>
+<p style="font-size:.94rem">점수는 나왔지만 보고에는 두 가지가 더 필요합니다. 어떤 열이 점수를 움직였는지, 그 점수를 어디까지 믿을 수 있는지입니다. 첫째를 재는 방법이 <b>열 섞기 중요도 (permutation importance)</b> 입니다. 5겹 검증 쪽 줄에서 <b>한 열의 값만</b> 학생들 사이에서 섞어 놓고(다른 열은 그대로) 맞추어 5겹 F1 이 얼마나 떨어지는지 봅니다. 모델이 그 열을 많이 쓸수록 많이 떨어지고, 섞는 순서가 우연에 좌우되므로 시드를 바꿔 10번 되풀이합니다. 시험 조는 한 번만 쓰기로 했으므로 5겹의 검증 쪽 줄에서 잽니다. 이것과 짝으로, 그 열을 아예 빼고 처음부터 다시 맞춰 5겹 F1 을 재는 <b>열 빼기 점수 (drop-column score)</b> 도 함께 봅니다. 섞기는 "이 모델이 그 열을 얼마나 쓰나", 빼기는 "그 열이 없으면 점수가 얼마나 떨어지나"를 잽니다. 둘이 갈리는 열이 있는지가 핵심입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 섞었을 때 가장 크게 떨어지는 열과 가장 작게 떨어지는 열 2) 섞기와 빼기 결과가 크게 갈리는 열이 있는지 3) 섞는 횟수를 줄이면 값이 얼마나 흔들리는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">열 섞기 중요도와 열 빼기 점수 (<span class="qv-finname"></span>, 5겹 검증 쪽 줄)</div>
+  <div class="rowlab">열</div>
+  <div class="cmdrow" id="md5c"></div>
+  <div class="ctrl"><label for="sR5">섞는 횟수</label><input type="range" id="sR5" min="1" max="10" step="1" value="10"><output id="oR5"></output></div>
+  <canvas id="cv5"></canvas>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <div class="readout" id="ro5"></div>
+</div>
+<div class="rep" id="rep5" style="font-size:.93rem;background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;display:none"></div>
+<div class="concl" id="land5" style="display:none"><p><b>처음 물음으로.</b> "다섯 열만 알 때 합격을 미리 가려낼 수 있는가, 새 학생에게 얼마나 믿고 쓸 수 있는가." 답은 바로 위 <b>결과 보고 문장</b>의 2)번(점수와 구간)과 4)번(한계)입니다. 가려낼 수 있는지는 기준선과의 거리로, 얼마나 믿는지는 구간의 폭과 80명이라는 크기로 말합니다. 중요도는 이 모델이 쓴 열이지 합격의 원인이 아닙니다. 이 한 바퀴가 다음 장들의 모든 예측 문제에 그대로 반복됩니다 — 문제와 잣대를 정하고, 훈련 조로 손질하고, 같은 잣대로 모델을 견주고, 설정을 훈련 조 안에서 고르고, 시험 조는 한 번만 열고, 숫자를 사람의 말로 옮깁니다.</p></div>
+<div class="qna" data-label="중요도가 높으면 그 열이 원인인가요?" data-q="열 섞기 중요도가 큰 열이 합격의 원인이라고 말해도 되나요?">
+  <p>아닙니다. 중요도는 "이 모델이 그 열을 얼마나 쓰는가"입니다. 열이 서로 닮았거나(예: 쪽지시험과 공부 시간) 모델이 약한 신호를 따라가면 원인이 아니어도 중요도가 나옵니다. 위 열 빼기 점수가 섞기 결과와 갈리는 열이 그 예입니다. 원인을 말하려면 실험(한 열만 바꿔 보기)이 필요합니다. 반대로 쓸모없는 열의 섞기 하락은 0 근처에서 위아래로 흔들립니다. 그 폭이 어느 열의 하락이 "진짜"인지 가르는 눈금이 됩니다. 열 하나와 결과가 함께 움직인다는 것과 그 열이 결과를 만든다는 것은 다른 이야기입니다.</p>
+</div>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>project11.py</code> 를 돌린 코드와 출력입니다. 출력의 숫자는 이 문서와 같은 값이고(5) 줄은 §5 에서 시험 조를 연 뒤의 값입니다), 로지스틱·kNN·파이프라인·교차검증은 scikit-learn 으로, 난수 발생기·나누기·중요도의 섞기·다시 뽑기는 화면과 같은 규칙으로 직접 짰습니다. scikit-learn 의 <code>train_test_split</code> 은 ADP 실기에서 쓰는 도구이지만 여기서는 화면과 똑같이 나누려고 시드 난수 순서로 직접 나누었습니다(연비 사례의 코드 뼈대와 같은 일을 합니다).</p>
+<p style="font-size:.94rem"><b>외울 것과 재현용을 가려 봅니다.</b> 시험장에서 쓰는 도구는 <code>train_test_split</code>(나누기), <code>SimpleImputer</code>·<code>OneHotEncoder</code>·<code>StandardScaler</code>·<code>ColumnTransformer</code>·<code>Pipeline</code>(손질을 한 줄로), <code>cross_val_score</code>(5겹), <code>GridSearchCV</code>(설정 탐색), 모델 셋, 지표 함수, 마지막의 <code>fit</code>·<code>predict</code> 입니다. 코드 속 <code>mix32</code>·<code>lcg_floats</code>·<code>make_folds</code>·<code>make_split</code>·<code>make_students</code>·<code>random_combos</code>·섞기·다시 뽑기 반복문은 화면의 숫자를 똑같이 재현하려고 쓴 코드이니 외우지 않습니다. §5 의 열 섞기·열 빼기·구간은 시험에서 요구할 때만 같은 꼴로 쓰고, 실기 최소 답안은 위 도구들로 나누기 → 파이프라인 → 5겹 → 설정 탐색 → 한 번의 채점입니다.</p>
+<div class="labtitle">project11.py</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>make_split(n, seed, n_test) · make_folds(n, seed)</dt><dd>시드 난수 순서로 줄 세워 앞의 <code>n_test</code> 명을 시험 조로, 또는 0,1,2,3,4,0,… 조를 줍니다. <code>np.argsort(…, kind="stable")</code> 은 값이 같으면 번호 순으로 두라는 뜻입니다.</dd>
+  <dt>make_students(n, seed)</dt><dd>"자료를 만든 규칙"을 그대로 옮긴 함수입니다. 현장에서는 없는 함수이고, §4 의 새 학생 1,000명을 만들 때만 씁니다. 빈 칸은 <code>np.nan</code>(숫자 칸이 빈 상태)으로 들어갑니다. 열마다 <code>lcg_floats(n, seed + 17*k)</code> 를 따로 부르는데, <code>lcg_floats</code> 가 시드를 <code>mix32</code> 로 먼저 섞기 때문에 열끼리 독립입니다.</dd>
+  <dt>nested(kind) · cfg_list · make_model</dt><dd>바깥 5겹마다 그 훈련 쪽 안에서 후보를 전부 채점해(<code>scores_of</code>) 설정을 고르고, 고른 설정으로 바깥 검증 쪽을 채점합니다. 세 모델 모두 같은 함수로 합니다. 선택 규칙은 그 아래 몇 줄(중첩 1등의 점수에서 표준오차를 빼 기준선을 만들고, 단순한 순서 <code>ORDER</code> 에서 처음 기준선을 넘는 모델)입니다.</dd>
+  <dt>peek_split(seed)</dt><dd>훈련 조 320명을 다시 256 + 64 로 나누어 가짜 시험 조 64명과 새 학생 1,000명으로 점수 부풀림을 잽니다. 시험 조는 쓰지 않습니다.</dd>
+  <dt>ColumnTransformer · SimpleImputer · OneHotEncoder</dt><dd>열별 손질 상자, 빈 칸 채우기(<code>strategy="median"</code>), 글자 열을 0/1 열로(<code>drop="first"</code> 는 첫 범주를 기준으로 빼서 열이 하나 줄고, <code>sparse_output=False</code> 는 보통 표로 돌려줌)입니다.</dd>
+  <dt>FunctionTransformer(add_gap, kw_args=…)</dt><dd>내가 쓴 함수를 파이프라인 단계로 만듭니다. <code>add_gap</code> 은 표를 받아 수면 열(<code>j</code> 번째)과 기준 <code>c</code> 의 차이의 절댓값을 마지막 열로 붙입니다. <code>np.c_[…]</code> 는 열을 옆으로 이어 붙입니다.</dd>
+  <dt>make_pipe(model, derive, c, drop)</dt><dd>손질과 모델을 한 줄로 묶습니다. <code>drop="city"</code> 처럼 열 이름을 주면 그 열을 쓰지 않습니다(§5 의 열 빼기 점수). <code>make_pipe(model)[:-1]</code> 은 마지막 단계(모델)를 뺀 손질 부분만 떼어 냅니다.</dd>
+  <dt>cross_val_score(pipe, X, y, cv=folds, scoring="f1")</dt><dd>폴드마다 훈련 쪽으로 맞추고 검증 쪽에서 F1 을 재어 다섯 값을 돌려줍니다. <code>cv</code> 에 (훈련 번호, 검증 번호) 쌍의 목록을 주면 그 조각으로 돕니다. <code>.mean()</code> 이 "5겹 F1" 입니다.</dd>
+  <dt>GridSearchCV(pipe, 목록, cv=folds, refit=False)</dt><dd>목록의 각 항목(딕셔너리 하나)을 후보 하나로 보고 5겹으로 채점합니다. 로지스틱은 <code>{"model__C": CS}</code>, 나무는 <code>{"model__max_depth": DEPTHS}</code> 처럼 목록 하나만 주면 같은 일을 합니다. <code>model__n_neighbors</code> 처럼 밑줄 두 개는 "model 단계의 n_neighbors 설정"이라는 뜻이고, <code>refit=False</code> 는 가장 좋은 것으로 다시 맞추는 일을 하지 않는다는 뜻입니다. 채점표는 <code>cv_results_["mean_test_score"]</code> 입니다.</dd>
+  <dt>max(combos, key=lambda c: (…)) · dict(zip(a, b))</dt><dd><code>lambda c: …</code> 는 이름 없는 한 줄 함수입니다. <code>max</code> 가 이 값으로 가장 큰 후보를 고르고, 점수가 같으면 목록의 앞쪽이 이깁니다. <code>zip</code> 은 두 목록을 짝지어 <code>dict</code> 가 후보 → 점수 사전으로 만듭니다.</dd>
+  <dt>DummyClassifier(strategy="constant", constant=1)</dt><dd>입력을 보지 않고 항상 1(합격)이라 찍는 기준선 모델입니다.</dd>
+  <dt>np.percentile(bs, 2.5) · Xb[col].values[order]</dt><dd>값 목록의 2.5% 지점. <code>Xb[col].values[order]</code> 는 그 열의 값을 <code>order</code> 순서로 다시 늘어놓아(=섞어) 학생에게 되붙입니다.</dd>
+</dl>
+<div class="labtitle">실행 출력</div>
+<pre id="pyOut"></pre>
+<div class="tbwrap"><table>
+  <tr><th>걸음</th><th>이 자료에서 한 일</th><th>쓴 코드</th></tr>
+  <tr><td><b>문제</b></td><td id="sm1"></td><td><code>make_split · DummyClassifier</code></td></tr>
+  <tr><td><b>손질</b></td><td id="sm2"></td><td><code>make_pipe · add_gap · cv_prefilled</code></td></tr>
+  <tr><td><b>비교</b></td><td id="sm3"></td><td><code>cross_val_score · make_folds</code></td></tr>
+  <tr><td><b>탐색</b></td><td id="sm4"></td><td><code>GridSearchCV · nested · grid_combos · random_combos · peek_split</code></td></tr>
+  <tr><td><b>해석</b></td><td id="sm5"></td><td><code>fit · predict · 섞기 · np.percentile</code></td></tr>
+</table></div>
+<div class="lesson">
+  <b class="h">암기 요점</b>
+  <ol style="margin:.4rem 0 0;padding-left:1.2rem">
+    <li><b>순서</b>: 문제와 잣대를 정합니다 → <b>시험 조를 먼저 떼어 놓습니다</b> → 훈련 조로 손질(빈 칸 채우기·원-핫·새 열·눈금)합니다 → 같은 파이프라인·같은 5겹에 여러 모델을 세웁니다 → 설정을 훈련 조 안에서 고릅니다 → 시험 조는 <b>한 번만</b> 엽니다 → 중요도·구간·한계를 함께 보고합니다.</li>
+    <li><b>잣대는 분석 전에</b>: 합격을 양성으로 둔 F1 로 정했고, 기준선(항상 합격)의 F1 을 넘는지가 첫 점검입니다.</li>
+    <li><b>누수</b>: 순서 누수는 파이프라인에 손질을 넣어 막고, 목표 누수는 정답으로 열을 만들지 않아 막습니다. 순서 누수가 점수를 얼마나 바꾸는지는 자료마다 달라도 순서는 항상 지킵니다.</li>
+    <li><b>새 열</b>(파생 열): 모델이 한 열로 표현하지 못하는 모양(가운데가 높음 등)은 식으로 새 열을 만들어 줍니다. 새 열의 상수(c)를 점수로 고르면 그것도 설정 고르기입니다.</li>
+    <li><b>견주기와 고르기</b>: 점수 차이가 표준오차(조별 점수의 표준편차 ÷ √5)보다 작으면 순위는 확정이 아닙니다. 설정을 고른 점수(탐색 안의 최고점)는 부풀 수 있으므로 모델을 견줄 때는 <b>세 모델 모두 설정을 탐색한 뒤의 중첩 점수</b>를 쓰고, 중첩 1등과 표준오차 안에서 구별되지 않는 모델 가운데 가장 단순한 모델을 고릅니다(한 표준오차 규칙).</li>
+    <li><b>탐색</b>: 예산이 모자라면 격자는 칸의 위치에, 무작위는 시드에 결과가 좌우되므로 평균·범위로 읽습니다. 시험 조(또는 그 역할을 하는 조)로 설정을 고르면 점수가 부풀고, 많이 들여다볼수록 더 부풉니다.</li>
+    <li><b>보고</b>: 점수만 말하지 않고 구간(다시 뽑기 95%), 혼동행렬, 기준선, 열 섞기 중요도와 열 빼기 점수, 한계(표본 크기·표본이 나온 곳·인과 아님)를 함께 씁니다. 섞기와 빼기가 갈리는 열은 두 근거를 함께 씁니다. 중요도는 모델이 쓴 정도이지 원인이 아닙니다.</li>
+    <li>제출 답은 정확도·정밀도·재현율·F1 을 <code>f"{x:.3f}"</code>, 계수를 <code>f"{x:.2f}"</code> 로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>중첩 교차검증은 바깥 5겹 × 안쪽 5겹이라 모델을 몇 번 맞추나요? 후보가 수천이면 어떻게 하나요?</li>
+    <li>데이터가 시간 순서로 쌓인 것이라면 시험 조를 무작위로 떼어도 되나요?</li>
+    <li>열 섞기 중요도에서 닮은 열 둘이 있으면 왜 각자의 중요도가 작게 나올 수 있나요?</li>
+    <li>구간(다시 뽑기)은 훈련 조가 달랐을 때의 흔들림도 담나요?</li>
+    <li>이 한 바퀴를 열이 수백 개이고 학생이 수십만 명인 표에서 하려면 무엇이 달라지나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0023-bda10-classifiers.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+  <a href="./0025-bda12-prediction-world.html">다음 →</a>
+</nav>
+</div>
+<script>
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+var PY_CODE="import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import GridSearchCV, cross_val_score\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score\n\n\ndef f3(x):                       # 정확도·F1·비율: 소수 셋째 자리\n    return f\"{x:.3f}\".replace(\"-0.000\", \"0.000\")\n\n\ndef f2(x):                       # 계수: 소수 둘째 자리\n    return f\"{x:.2f}\".replace(\"-0.00\", \"0.00\")\n\n\nM32 = 0xFFFFFFFF\n\n\ndef imul(a, b):                  # [재현용] 32비트 정수 곱(JavaScript 의 Math.imul 과 같은 결과)\n    return (a * b) & M32\n\n\ndef mix32(a, b):                 # [재현용] 시드 둘을 섞어 시작 상태 하나로 만든다(이웃한 시드도 전혀 다른 수열이 되게)\n    h = (imul(a & M32, 0x9E3779B1) ^ imul((b + 1) & M32, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef lcg_floats(count, seed):     # [재현용] 난수 발생기(mulberry32): 같은 시드에서 같은 수(0 이상 1 미만)를 낸다\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), 1 | a)\n        t = ((t + imul(t ^ (t >> 7), 61 | t)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return np.array(out)\n\n\ndef make_folds(n, seed):         # [재현용] 시드가 정한 순서로 줄 세워 0,1,2,3,4,0,1,… 조를 준다\n    order = np.argsort(lcg_floats(n, seed), kind=\"stable\")\n    fold = np.zeros(n, dtype=int)\n    fold[order] = np.arange(n) % 5\n    return [(np.where(fold != k)[0], np.where(fold == k)[0]) for k in range(5)]\n\n\ndef make_split(n, seed, n_test):  # [재현용] 시드가 정한 순서에서 앞의 n_test 명을 시험 조로 떼어 놓는다\n    order = np.argsort(lcg_floats(n, seed), kind=\"stable\")\n    return np.sort(order[n_test:]), np.sort(order[:n_test])\n\n\ndef make_students(n, seed):      # [재현용] 교재가 가상 자료를 만든 규칙(실제 현장에서는 알 수 없는 정보)\n    u = [lcg_floats(n, seed + 17 * k) for k in range(9)]\n    hours = np.floor(100 * (0.5 + 8.5 * u[0]) + 0.5) / 100\n    city = np.array([\"서울\", \"부산\", \"대구\", \"인천\"])[np.floor(4 * u[1]).astype(int)]\n    absent = np.floor(10 * u[2] * u[2])\n    quiz = np.clip(np.floor(35 + 7 * hours + 30 * (u[3] - 0.5) + 0.5), 0, 100)\n    sleep = np.floor(10 * (4.0 + 6.0 * u[7]) + 0.5) / 10\n    score = np.clip(np.floor(58 + 4 * hours + 0.03 * (quiz - 35) - 1.2 * absent\n                             - 6 * np.abs(sleep - 7) + 12 * (u[4] - 0.5) + 0.5), 0, 100)\n    df = pd.DataFrame({\"id\": np.arange(1, n + 1), \"city\": city, \"hours\": hours,\n                       \"sleep\": sleep, \"quiz\": quiz, \"absent\": absent.astype(int), \"score\": score.astype(int)})\n    df.loc[u[5] < 0.10, \"hours\"] = np.nan       # 공부 시간 10% 빈 칸\n    df.loc[u[6] < 0.08, \"quiz\"] = np.nan        # 쪽지시험 8% 빈 칸\n    return df\n\n\ndef add_gap(Z, c, j):            # 수면 시간(j 번째 열)이 기준 c 시간에서 벗어난 정도를 새 열로 붙인다\n    return np.c_[Z, np.abs(Z[:, j] - c)]\n\n\ndef make_pipe(model, derive=True, c=7.0, drop=None):   # 손질(빈 칸 채우기·범주 바꾸기·새 열·눈금 맞추기)과 모델을 한 줄로 묶는다\n    num = [v for v in [\"hours\", \"quiz\"] if v != drop]    # drop: 이 열을 쓰지 않는다(§5 에서 열 하나씩 빼 볼 때)\n    keep = [v for v in [\"sleep\", \"absent\"] if v != drop]\n    parts = [(\"num\", SimpleImputer(strategy=\"median\"), num), (\"keep\", \"passthrough\", keep)]\n    if drop != \"city\":\n        parts.append((\"city\", OneHotEncoder(drop=\"first\", sparse_output=False), [\"city\"]))\n    steps = [(\"prep\", ColumnTransformer(parts))]\n    if derive and drop != \"sleep\":\n        steps.append((\"gap\", FunctionTransformer(add_gap, kw_args={\"c\": c, \"j\": len(num)})))\n    steps += [(\"scale\", StandardScaler()), (\"model\", model)]\n    return Pipeline(steps)\n\n\ndef logit(C=1e12):               # C 는 규제 세기의 역수: 작을수록 계수를 0 쪽으로 더 누른다(기본은 사실상 규제 없음)\n    return LogisticRegression(C=C, solver=\"newton-cg\", tol=1e-10, max_iter=200)\n\n\ndef knn(k=5, p=2):\n    return KNeighborsClassifier(n_neighbors=k, p=p, algorithm=\"brute\")\n\n\ndef se5(v):                      # 표준오차: 조별 점수의 표준편차(n-1 로 나눔) ÷ √(조 수)\n    return np.std(v, ddof=1) / np.sqrt(len(v))\n\n\ndef cv_f1(pipe, X, y, folds):    # 5겹 F1: 조마다 F1 을 재어 평균\n    return cross_val_score(pipe, X, y, cv=folds, scoring=\"f1\").mean()\n\n\n# ── 1) 자료 읽기·목표 만들기·시험 조 떼어 놓기 (맨 앞에서) ────────────────────\ndf = pd.read_csv(\"grade11.csv\")                  # id, city, hours, sleep, quiz, absent, score\ny = (df.score >= 70).astype(int).values          # 목표: 70점 이상이면 1(합격). score 열 자체는 특징에서 뺀다\nX = df[[\"hours\", \"quiz\", \"sleep\", \"absent\", \"city\"]]\nn = len(df)\ntr, te = make_split(n, 7, 80)                    # 시험 조 80명은 맨 마지막까지 열지 않는다\nX_tr, y_tr = X.iloc[tr].reset_index(drop=True), y[tr]\nfolds = make_folds(len(tr), 101)                 # 훈련 조 320명 안에서 5겹\nprint(f\"0) 학생 {n}명 합격 {y.sum()}명 빈 칸 hours {df.hours.isna().sum()}·quiz {df.quiz.isna().sum()} \"\n      f\"훈련 {len(tr)}명(합격 {f3(y_tr.mean())}) 시험 {len(te)}명은 봉인\")\nfor name, pred in [(\"항상 불합격\", np.zeros(len(tr), int)), (\"항상 합격\", np.ones(len(tr), int)),\n                   (\"공부 시간 4.0 이상이면 합격\", (X_tr.hours.fillna(-1).values >= 4.0).astype(int))]:\n    print(f\"1) {name}: 정확도 {f3(accuracy_score(y_tr, pred))} 정밀도 {f3(precision_score(y_tr, pred, zero_division=0))} \"\n          f\"재현율 {f3(recall_score(y_tr, pred))} F1 {f3(f1_score(y_tr, pred, zero_division=0))}\")\n\n# ── 2) 손질: 순서 누수·목표 누수, 파생 열 ───────────────────────────────────\ndef cv_prefilled(model, how):\n    # how=\"outside\": 5겹으로 나누기 전에 훈련 320명 전체로 손질을 끝낸다 (순서 누수)\n    # how=\"answer\" : 폴드 안에서 통계를 내지만, 빈 칸을 그 학생의 정답(합격 여부)을 보고 채운다 (목표 누수)\n    if how == \"outside\":\n        Z = make_pipe(model)[:-1].fit_transform(X_tr)\n        return cross_val_score(model, Z, y_tr, cv=folds, scoring=\"f1\").mean()\n    s = []\n    for a, b in folds:\n        Xa, Xb = X_tr.iloc[a].copy(), X_tr.iloc[b].copy()\n        for col in [\"hours\", \"quiz\"]:\n            for cl in (0, 1):\n                med = Xa.loc[(y_tr[a] == cl) & Xa[col].notna(), col].median()\n                Xa.loc[(y_tr[a] == cl) & Xa[col].isna(), col] = med\n                Xb.loc[(y_tr[b] == cl) & Xb[col].isna(), col] = med    # 검증 조 학생도 자기 정답으로 채운다\n        pipe = make_pipe(model).fit(Xa, y_tr[a])\n        s.append(f1_score(y_tr[b], pipe.predict(Xb)))\n    return np.mean(s)\n\n\nfor mname, mk in [(\"로지스틱\", logit), (\"kNN\", knn)]:\n    print(f\"2) {mname} 5겹 F1: 폴드 안에서 {f3(cv_f1(make_pipe(mk()), X_tr, y_tr, folds))} \"\n          f\"분할 전에 {f3(cv_prefilled(mk(), 'outside'))} 정답 보고 채우기 {f3(cv_prefilled(mk(), 'answer'))}\")\nprint(f\"2) 로지스틱 5겹 F1: 파생 열 없이 {f3(cv_f1(make_pipe(logit(), derive=False), X_tr, y_tr, folds))} \"\n      f\"기준 7시간 {f3(cv_f1(make_pipe(logit(), c=7.0), X_tr, y_tr, folds))}\")\nprint(\"2) 기준 시간별 5겹 F1: \" + \" \".join(f\"{c:g}시간 {f3(cv_f1(make_pipe(logit(), c=c), X_tr, y_tr, folds))}\"\n                                         for c in [5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0]))\nw = make_pipe(logit()).fit(X_tr, y_tr)\ncoef = w.named_steps[\"model\"]\nprint(\"2) 계수(눈금 맞춘 뒤) 공부 시간 %s 쪽지시험 %s 수면 %s 결석 %s 부산 %s 서울 %s 인천 %s 벗어난 정도 %s 절편 %s\" % tuple(\n    [f2(v) for v in coef.coef_[0]] + [f2(coef.intercept_[0])]))\n\n# ── 3) 모델 여럿을 같은 잣대로 ──────────────────────────────────────────────\nmodels = [(\"기준선(항상 합격)\", DummyClassifier(strategy=\"constant\", constant=1)),\n          (\"로지스틱\", logit()), (\"kNN(k=5)\", knn(5, 2)),\n          (\"나무(깊이 2)\", DecisionTreeClassifier(max_depth=2, random_state=0))]\nfor derive in (False, True):\n    for name, m in models:\n        sc = cross_val_score(make_pipe(m, derive=derive), X_tr, y_tr, cv=folds, scoring=\"f1\")\n        acc = cross_val_score(make_pipe(m, derive=derive), X_tr, y_tr, cv=folds, scoring=\"accuracy\")\n        print(f\"3) 파생 열 {'있음' if derive else '없음'} {name}: F1 {f3(sc.mean())} 정확도 {f3(acc.mean())} \"\n              f\"조별 F1 {' '.join(f3(v) for v in sc)} 표준오차 {f3(se5(sc))}\")\n\n# ── 4) 설정 탐색: 격자 대 무작위(같은 예산), 세 모델의 중첩, 선택 규칙, 시험 조 들여다보기 ───\nKS = list(range(1, 40, 2))\nCOMBOS = [(k, p) for p in (1, 2) for k in KS]    # kNN 40가지 (이웃 수 k, 거리 p)\nCS = [0.001, 0.01, 0.1, 1.0, 10.0, 100.0, 1e12]  # 로지스틱 규제 세기 C 의 후보(작을수록 규제가 강함)\nDEPTHS = list(range(1, 9))                       # 나무 깊이 후보\nORDER = [\"logit\", \"tree\", \"knn\"]                 # 단순한 순서: 로지스틱 < 나무 < kNN\nNAME = {\"logit\": \"로지스틱\", \"tree\": \"나무\", \"knn\": \"kNN\"}\n\n\ndef cfg_list(kind):\n    return {\"logit\": CS, \"tree\": DEPTHS, \"knn\": COMBOS}[kind]\n\n\ndef make_model(kind, par):\n    if kind == \"logit\":\n        return logit(par)\n    if kind == \"tree\":\n        return DecisionTreeClassifier(max_depth=par, random_state=0)\n    return knn(*par)\n\n\ndef scores_of(kind, Xa, ya, fl):  # 후보 전부를 5겹 F1 로 채점해 후보 순서대로 돌려준다\n    if kind == \"knn\":\n        grid = [{\"model__n_neighbors\": [k], \"model__p\": [p]} for k, p in COMBOS]\n        base = knn()\n    elif kind == \"logit\":\n        grid, base = {\"model__C\": CS}, logit()\n    else:\n        grid, base = {\"model__max_depth\": DEPTHS}, DecisionTreeClassifier(random_state=0)\n    gs = GridSearchCV(make_pipe(base), grid, scoring=\"f1\", cv=fl, refit=False).fit(Xa, ya)\n    r = gs.cv_results_\n    return np.array([[r[f\"split{i}_test_score\"][j] for i in range(5)] for j in range(len(r[\"mean_test_score\"]))])   # 후보 × 5조 F1\n\n\ndef simp_order(kind):            # 단순한 순서: 로지스틱은 C 가 작을수록, 나무는 얕을수록, kNN 은 k 가 클수록(같으면 p=2 먼저)\n    n = len(cfg_list(kind))\n    idx = list(range(n))\n    if kind == \"knn\":\n        idx.sort(key=lambda i: (-COMBOS[i][0], -COMBOS[i][1]))\n    return idx\n\n\ndef pick_cfg(M, kind):           # 설정에도 한 표준오차 규칙: 최고 평균 − 그 설정의 표준오차 이상 중 가장 단순한 것\n    mv = M.mean(axis=1)\n    bi = int(np.argmax(mv))\n    thr = mv[bi] - se5(M[bi])\n    return next(i for i in simp_order(kind) if mv[i] >= thr - 1e-12)\n\n\ndef grid_combos(B, o):           # 예산 B 칸의 격자: 이웃 수를 B/2 개 같은 간격으로, 거리 둘과 짝지음. o = 시작 칸\n    m = B // 2\n    s = len(KS) // m\n    return [(KS[o + s * j], p) for p in (1, 2) for j in range(m)]\n\n\ndef random_combos(B, seed):      # [재현용] 같은 예산의 무작위: 40가지를 시드 순서로 줄 세워 앞의 B 가지\n    return [COMBOS[i] for i in np.argsort(lcg_floats(40, seed), kind=\"stable\")[:B]]\n\n\ndef best_of(sc, combos):         # 점수가 가장 높은 설정(같으면 목록의 앞)\n    return max(combos, key=lambda c: (sc[c], -combos.index(c)))\n\n\nsc40 = dict(zip(COMBOS, scores_of(\"knn\", X_tr, y_tr, folds).mean(axis=1)))\ntop = best_of(sc40, COMBOS)\nprint(f\"4) kNN 40가지 전부: 가장 높은 설정 k={top[0]} p={top[1]} 5겹 F1 {f3(sc40[top])}\")\nfor B in (4, 8, 12):\n    s = len(KS) // (B // 2)\n    g = [max(sc40[c] for c in grid_combos(B, o)) for o in range(s)]\n    r = [max(sc40[c] for c in random_combos(B, sd)) for sd in range(20)]\n    print(f\"4) 예산 {B}: 격자 {s}가지 배치 평균 {f3(np.mean(g))} 최저 {f3(min(g))} 최고 {f3(max(g))} · \"\n          f\"무작위 20개 시드 평균 {f3(np.mean(r))} 최저 {f3(min(r))} 최고 {f3(max(r))}\")\ngc, rc = grid_combos(8, 0), random_combos(8, 0)\ngb, rb = best_of(sc40, gc), best_of(sc40, rc)\nprint(f\"4) 예산 8 격자(시작 0): 이웃 수 {' '.join(str(k) for k in sorted({c[0] for c in gc}))} 고른 설정 k={gb[0]} p={gb[1]} F1 {f3(sc40[gb])}\")\nprint(f\"4) 예산 8 무작위(시드 0): 이웃 수 {' '.join(str(k) for k in sorted({c[0] for c in rc}))} 고른 설정 k={rb[0]} p={rb[1]} F1 {f3(sc40[rb])}\")\n\n\ndef fmt(par):\n    return \"k%d/p%d\" % par if isinstance(par, tuple) else (\"C=%g\" % par if isinstance(par, float) else \"깊이%d\" % par)\n\n\n# 중첩: 바깥 5겹마다, 그 훈련 조 안에서 후보를 전부 채점해 설정을 고른다 → 고른 설정으로 바깥 검증 조를 채점\ndef nested(kind):\n    lst, outer, chosen = cfg_list(kind), [], []\n    for a, b in folds:\n        Xa, ya = X_tr.iloc[a].reset_index(drop=True), y_tr[a]\n        ci = pick_cfg(scores_of(kind, Xa, ya, make_folds(len(a), 101)), kind)\n        chosen.append(lst[ci])\n        outer.append(f1_score(y_tr[b], make_pipe(make_model(kind, lst[ci])).fit(Xa, ya).predict(X_tr.iloc[b])))\n    return outer, chosen\n\n\nnest = {}\nfor kind in ORDER:\n    sck = scores_of(kind, X_tr, y_tr, folds)\n    pk = cfg_list(kind)[int(np.argmax(sck.mean(axis=1)))]\n    pr = cfg_list(kind)[pick_cfg(sck, kind)]\n    nest[kind] = nested(kind)\n    o, ch = nest[kind]\n    print(f\"4) {NAME[kind]}: 탐색 안 최고 {f3(sck.mean(axis=1).max())}({fmt(pk)}) 규칙이 고른 설정 {fmt(pr)} 중첩 점수 {f3(np.mean(o))} 표준오차 {f3(se5(o))} \"\n          f\"바깥 조별 {' '.join(f3(v) for v in o)} 고른 설정 {' '.join(fmt(c) for c in ch)}\")\nmeans = {k: np.mean(nest[k][0]) for k in ORDER}\nses = {k: se5(nest[k][0]) for k in ORDER}\nbk = max(ORDER, key=lambda k: means[k])\nthr = means[bk] - ses[bk]\nkind = next(k for k in ORDER if means[k] >= thr - 1e-12)\ncfg = cfg_list(kind)[pick_cfg(scores_of(kind, X_tr, y_tr, folds), kind)]   # 설정도 같은 규칙으로 고른다\nprint(f\"4) 선택 규칙: 중첩 1등 {NAME[bk]} {f3(means[bk])} − 표준오차 {f3(ses[bk])} = {f3(thr)} 이상 중 가장 단순한 모델 → \"\n      f\"{NAME[kind]} 설정 {fmt(cfg)}\")\n\n# 시험 조를 들여다보며 설정을 고르면: 시험 조는 쓰지 않는다. 훈련 조 320명을 256 + 64 로 다시 나눈 가짜 시험 조와\n# 새 학생 1,000명(같은 규칙으로 따로 만든 자료)을 쓴다\nnew = make_students(1000, 5555)\nXn, yn = new[[\"hours\", \"quiz\", \"sleep\", \"absent\", \"city\"]], (new.score >= 70).astype(int).values\n\n\ndef peek_split(sd):\n    tr2, te2 = make_split(len(tr), sd, 64)\n    Xa, ya = X_tr.iloc[tr2].reset_index(drop=True), y_tr[tr2]\n    sc = dict(zip(COMBOS, scores_of(\"knn\", Xa, ya, make_folds(len(tr2), 101)).mean(axis=1)))\n    res = {}\n    for k, p in COMBOS:\n        pipe = make_pipe(knn(k, p)).fit(Xa, ya)\n        res[(k, p)] = (f1_score(y_tr[te2], pipe.predict(X_tr.iloc[te2])), f1_score(yn, pipe.predict(Xn)))\n    return sc, res\n\n\ndef peek_pick(res, r, m):        # 가짜 시험 조 점수가 가장 높은 설정을 m 가지 중에서 고른다\n    cs = [COMBOS[i] for i in np.argsort(lcg_floats(40, 3000 + r), kind=\"stable\")[:m]]\n    return max(cs, key=lambda c: (res[c][0], -COMBOS.index(c)))\n\n\nruns = [peek_split(1000 + r) for r in range(20)]\nfor m in (1, 5, 10, 40):\n    c = peek_pick(runs[0][1], 0, m)\n    print(f\"4) 나눔 하나(시드 1000)에서 {m}번 들여다봄: 고른 설정 k={c[0]} p={c[1]} 가짜 시험 조 F1 {f3(runs[0][1][c][0])} 새 학생 F1 {f3(runs[0][1][c][1])}\")\nfor m in (1, 2, 5, 10, 20, 40):\n    t = [runs[r][1][peek_pick(runs[r][1], r, m)] for r in range(20)]\n    print(f\"4) 20번 나눠 평균, {m}번 들여다봄: 가짜 시험 조 F1 {f3(np.mean([a for a, _ in t]))} 새 학생 F1 {f3(np.mean([b for _, b in t]))}\")\nht = [runs[r][1][best_of(runs[r][0], COMBOS)] for r in range(20)]\nprint(f\"4) 20번 나눠 평균, 훈련 쪽 안에서 고름: 가짜 시험 조 F1 {f3(np.mean([a for a, _ in ht]))} 새 학생 F1 {f3(np.mean([b for _, b in ht]))}\")\n\n# ── 5) 시험 조를 한 번 열기, 중요도, 구간 ─────────────────────────────────────\ndef final_pipe(**kw):\n    return make_pipe(make_model(kind, cfg), **kw)\n\n\nfinal = final_pipe().fit(X_tr, y_tr)             # 4)에서 정한 방법: 규칙이 고른 모델 + 훈련 320명 전체로 고른 설정\npt = final.predict(X.iloc[te])\nyt = y[te]\nprint(f\"5) 최종 {NAME[kind]} {fmt(cfg)} 시험 조 {len(te)}명: 정확도 {f3(accuracy_score(yt, pt))} 정밀도 {f3(precision_score(yt, pt))} \"\n      f\"재현율 {f3(recall_score(yt, pt))} F1 {f3(f1_score(yt, pt))} 혼동 TP {int(((pt == 1) & (yt == 1)).sum())} \"\n      f\"FP {int(((pt == 1) & (yt == 0)).sum())} FN {int(((pt == 0) & (yt == 1)).sum())} TN {int(((pt == 0) & (yt == 0)).sum())}\")\nprint(f\"5) 시험 조 합격률 {f3(yt.mean())} 기준선(항상 합격): 정확도 {f3(accuracy_score(yt, np.ones(len(te), int)))} F1 {f3(f1_score(yt, np.ones(len(te), int)))}\")\nfits = [final_pipe().fit(X_tr.iloc[a], y_tr[a]) for a, _ in folds]\nbase_f1 = np.mean([f1_score(y_tr[b], fits[i].predict(X_tr.iloc[b])) for i, (_, b) in enumerate(folds)])\nprint(f\"5) 중요도 기준 5겹 F1 {f3(base_f1)}\")\nfor col in [\"hours\", \"quiz\", \"sleep\", \"absent\", \"city\"]:\n    drops = []\n    for r in range(10):\n        s = []\n        for i, (_, b) in enumerate(folds):\n            Xb = X_tr.iloc[b].copy()\n            order = np.argsort(lcg_floats(len(b), 9000 + 100 * r + i), kind=\"stable\")\n            Xb[col] = Xb[col].values[order]                 # 그 열의 값만 학생들 사이에서 섞는다\n            s.append(f1_score(y_tr[b], fits[i].predict(Xb)))\n        drops.append(base_f1 - np.mean(s))\n    print(f\"5) 섞기 10번 {col}: F1 하락 평균 {f3(np.mean(drops))} 최소 {f3(min(drops))} 최대 {f3(max(drops))}\")\nfor col in [\"hours\", \"quiz\", \"sleep\", \"absent\", \"city\"]:\n    s = cv_f1(final_pipe(drop=col), X_tr, y_tr, folds)\n    print(f\"5) {col} 열을 빼고 다시 맞춤: 5겹 F1 {f3(s)} (기준보다 {f3(base_f1 - s)} 낮음)\")\nu = lcg_floats(1000 * len(te), 77).reshape(1000, len(te))\nbs = []\nfor row in u:\n    ix = np.floor(row * len(te)).astype(int)\n    bs.append(f1_score(yt[ix], pt[ix]))\nprint(f\"5) 시험 조 F1 의 95% 구간(다시 뽑기 1,000번): {f3(np.percentile(bs, 2.5))} ~ {f3(np.percentile(bs, 97.5))}\")\n";
+var PY_OUT="0) 학생 400명 합격 174명 빈 칸 hours 41·quiz 28 훈련 320명(합격 0.431) 시험 80명은 봉인\n1) 항상 불합격: 정확도 0.569 정밀도 0.000 재현율 0.000 F1 0.000\n1) 항상 합격: 정확도 0.431 정밀도 0.431 재현율 1.000 F1 0.603\n1) 공부 시간 4.0 이상이면 합격: 정확도 0.744 정밀도 0.667 재현율 0.812 F1 0.732\n2) 로지스틱 5겹 F1: 폴드 안에서 0.882 분할 전에 0.869 정답 보고 채우기 0.893\n2) kNN 5겹 F1: 폴드 안에서 0.838 분할 전에 0.830 정답 보고 채우기 0.863\n2) 로지스틱 5겹 F1: 파생 열 없이 0.813 기준 7시간 0.882\n2) 기준 시간별 5겹 F1: 5시간 0.812 5.5시간 0.826 6시간 0.846 6.5시간 0.870 7시간 0.882 7.5시간 0.871 8시간 0.836 8.5시간 0.820 9시간 0.830\n2) 계수(눈금 맞춘 뒤) 공부 시간 2.87 쪽지시험 1.50 수면 0.27 결석 -1.32 부산 0.18 서울 0.19 인천 0.52 벗어난 정도 -2.04 절편 -1.01\n3) 파생 열 없음 기준선(항상 합격): F1 0.597 정확도 0.431 조별 F1 0.667 0.545 0.680 0.439 0.653 표준오차 0.046\n3) 파생 열 없음 로지스틱: F1 0.813 정확도 0.838 조별 F1 0.800 0.863 0.767 0.833 0.800 표준오차 0.016\n3) 파생 열 없음 kNN(k=5): F1 0.819 정확도 0.834 조별 F1 0.758 0.815 0.839 0.919 0.767 표준오차 0.029\n3) 파생 열 없음 나무(깊이 2): F1 0.787 정확도 0.809 조별 F1 0.784 0.694 0.812 0.882 0.764 표준오차 0.031\n3) 파생 열 있음 기준선(항상 합격): F1 0.597 정확도 0.431 조별 F1 0.667 0.545 0.680 0.439 0.653 표준오차 0.046\n3) 파생 열 있음 로지스틱: F1 0.882 정확도 0.894 조별 F1 0.836 0.902 0.852 0.919 0.903 표준오차 0.016\n3) 파생 열 있음 kNN(k=5): F1 0.838 정확도 0.853 조별 F1 0.800 0.778 0.871 0.923 0.820 표준오차 0.026\n3) 파생 열 있음 나무(깊이 2): F1 0.782 정확도 0.806 조별 F1 0.784 0.694 0.812 0.857 0.764 표준오차 0.027\n4) kNN 40가지 전부: 가장 높은 설정 k=15 p=1 5겹 F1 0.874\n4) 예산 4: 격자 10가지 배치 평균 0.860 최저 0.850 최고 0.874 · 무작위 20개 시드 평균 0.861 최저 0.849 최고 0.874\n4) 예산 8: 격자 5가지 배치 평균 0.864 최저 0.859 최고 0.874 · 무작위 20개 시드 평균 0.864 최저 0.857 최고 0.874\n4) 예산 12: 격자 3가지 배치 평균 0.868 최저 0.865 최고 0.874 · 무작위 20개 시드 평균 0.865 최저 0.857 최고 0.874\n4) 예산 8 격자(시작 0): 이웃 수 1 11 21 31 고른 설정 k=21 p=1 F1 0.865\n4) 예산 8 무작위(시드 0): 이웃 수 1 5 7 15 23 29 37 고른 설정 k=23 p=1 F1 0.865\n4) 로지스틱: 탐색 안 최고 0.885(C=10) 규칙이 고른 설정 C=0.1 중첩 점수 0.863 표준오차 0.016 바깥 조별 0.812 0.885 0.839 0.889 0.889 고른 설정 C=0.1 C=1 C=1 C=0.01 C=0.1\n4) 나무: 탐색 안 최고 0.863(깊이6) 규칙이 고른 설정 깊이6 중첩 점수 0.817 표준오차 0.011 바깥 조별 0.829 0.800 0.795 0.857 0.807 고른 설정 깊이4 깊이5 깊이3 깊이2 깊이3\n4) kNN: 탐색 안 최고 0.874(k15/p1) 규칙이 고른 설정 k39/p2 중첩 점수 0.852 표준오차 0.014 바깥 조별 0.831 0.863 0.814 0.895 0.857 고른 설정 k39/p2 k39/p2 k35/p2 k39/p1 k39/p2\n4) 선택 규칙: 중첩 1등 로지스틱 0.863 − 표준오차 0.016 = 0.847 이상 중 가장 단순한 모델 → 로지스틱 설정 C=0.1\n4) 나눔 하나(시드 1000)에서 1번 들여다봄: 고른 설정 k=3 p=2 가짜 시험 조 F1 0.824 새 학생 F1 0.760\n4) 나눔 하나(시드 1000)에서 5번 들여다봄: 고른 설정 k=13 p=2 가짜 시험 조 F1 0.898 새 학생 F1 0.786\n4) 나눔 하나(시드 1000)에서 10번 들여다봄: 고른 설정 k=13 p=2 가짜 시험 조 F1 0.898 새 학생 F1 0.786\n4) 나눔 하나(시드 1000)에서 40번 들여다봄: 고른 설정 k=5 p=2 가짜 시험 조 F1 0.902 새 학생 F1 0.764\n4) 20번 나눠 평균, 1번 들여다봄: 가짜 시험 조 F1 0.837 새 학생 F1 0.783\n4) 20번 나눠 평균, 2번 들여다봄: 가짜 시험 조 F1 0.855 새 학생 F1 0.787\n4) 20번 나눠 평균, 5번 들여다봄: 가짜 시험 조 F1 0.869 새 학생 F1 0.789\n4) 20번 나눠 평균, 10번 들여다봄: 가짜 시험 조 F1 0.878 새 학생 F1 0.787\n4) 20번 나눠 평균, 20번 들여다봄: 가짜 시험 조 F1 0.885 새 학생 F1 0.787\n4) 20번 나눠 평균, 40번 들여다봄: 가짜 시험 조 F1 0.891 새 학생 F1 0.790\n4) 20번 나눠 평균, 훈련 쪽 안에서 고름: 가짜 시험 조 F1 0.849 새 학생 F1 0.793\n5) 최종 로지스틱 C=0.1 시험 조 80명: 정확도 0.900 정밀도 0.889 재현율 0.889 F1 0.889 혼동 TP 32 FP 4 FN 4 TN 40\n5) 시험 조 합격률 0.450 기준선(항상 합격): 정확도 0.450 F1 0.621\n5) 중요도 기준 5겹 F1 0.876\n5) 섞기 10번 hours: F1 하락 평균 0.203 최소 0.163 최대 0.253\n5) 섞기 10번 quiz: F1 하락 평균 0.137 최소 0.089 최대 0.167\n5) 섞기 10번 sleep: F1 하락 평균 0.106 최소 0.090 최대 0.144\n5) 섞기 10번 absent: F1 하락 평균 0.034 최소 0.015 최대 0.063\n5) 섞기 10번 city: F1 하락 평균 -0.001 최소 -0.016 최대 0.009\n5) hours 열을 빼고 다시 맞춤: 5겹 F1 0.831 (기준보다 0.045 낮음)\n5) quiz 열을 빼고 다시 맞춤: 5겹 F1 0.837 (기준보다 0.039 낮음)\n5) sleep 열을 빼고 다시 맞춤: 5겹 F1 0.814 (기준보다 0.062 낮음)\n5) absent 열을 빼고 다시 맞춤: 5겹 F1 0.843 (기준보다 0.033 낮음)\n5) city 열을 빼고 다시 맞춤: 5겹 F1 0.879 (기준보다 -0.003 낮음)\n5) 시험 조 F1 의 95% 구간(다시 뽑기 1,000번): 0.809 ~ 0.961";
+/*ENGINE_START*/
+/* ── 11장 계산 엔진(화면 없음): 파이썬 답안과 같은 규칙 ── */
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function mean(a){return sum(a)/a.length;}
+/* 난수 발생기(mulberry32): 시드를 한 번 섞어서 시작하므로 시드가 이웃이어도 서로 닮지 않은 수열이 나옵니다. 0 이상 1 미만 */
+function mix32(a,b){var h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+1,0x85EBCA6B))|0;h^=h>>>16;h=Math.imul(h,0x7FEB352D);h^=h>>>15;h=Math.imul(h,0x846CA68B);h^=h>>>16;return h|0;}
+function lcgF(count,seed){var a=mix32(seed,0),o=[],i,t;for(i=0;i<count;i++){a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;o.push(((t^(t>>>14))>>>0)/4294967296);}return o;}
+function argsort(a){var idx=a.map(function(v,i){return i;});idx.sort(function(i,j){return a[i]-a[j]||i-j;});return idx;}
+function makeFolds(n,seed){var o=argsort(lcgF(n,seed)),f=[],i,k;for(i=0;i<n;i++)f.push(0);for(i=0;i<n;i++)f[o[i]]=i%5;
+  var out=[];for(k=0;k<5;k++){var tr=[],te=[];for(i=0;i<n;i++){if(f[i]===k)te.push(i);else tr.push(i);}out.push({tr:tr,te:te});}return out;}
+function makeSplit(n,seed,nte){var o=argsort(lcgF(n,seed)),te=o.slice(0,nte).sort(function(a,b){return a-b;}),tr=o.slice(nte).sort(function(a,b){return a-b;});return {tr:tr,te:te};}
+/* ── 자료를 만든 규칙(교재 장치) ── */
+var CITIES=['서울','부산','대구','인천'],CN=['대구','부산','서울','인천'];
+function students(n,seed){var U=[],k,i,rows=[];for(k=0;k<9;k++)U.push(lcgF(n,seed+17*k));
+  for(i=0;i<n;i++){var hours=Math.floor(100*(0.5+8.5*U[0][i])+0.5)/100,city=CITIES[Math.floor(4*U[1][i])],absent=Math.floor(10*U[2][i]*U[2][i]),
+    quiz=Math.min(100,Math.max(0,Math.floor(35+7*hours+30*(U[3][i]-0.5)+0.5))),sleep=Math.floor(10*(4.0+6.0*U[7][i])+0.5)/10,
+    score=Math.min(100,Math.max(0,Math.floor(58+4*hours+0.03*(quiz-35)-1.2*absent-6*Math.abs(sleep-7)+12*(U[4][i]-0.5)+0.5)));
+    rows.push({id:i+1,city:city,hours:U[5][i]<0.10?null:hours,sleep:sleep,quiz:U[6][i]<0.08?null:quiz,absent:absent,score:score});}
+  return rows;}
+function npMedian(v){var s=v.slice().sort(function(a,b){return a-b;}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;}
+/* ── 손질: 빈 칸 채우기(중앙값) → 범주 바꾸기 → 새 열 → 눈금 맞추기. 통계는 훈련 쪽 줄에서만 ── */
+function rawMat(rows,med,opt){var dr=opt.drop||null;return rows.map(function(r){var h=r.hours===null?med.hours:r.hours,q=r.quiz===null?med.quiz:r.quiz,v=[],c=r.city;
+  if(dr!=='hours')v.push(h);if(dr!=='quiz')v.push(q);if(dr!=='sleep')v.push(r.sleep);if(dr!=='absent')v.push(r.absent);
+  if(dr!=='city'){v.push(c==='부산'?1:0);v.push(c==='서울'?1:0);v.push(c==='인천'?1:0);}
+  if(opt.derive&&dr!=='sleep')v.push(Math.abs(r.sleep-opt.c));return v;});}
+function prepFit(trRows,opt){opt=opt||{derive:true,c:7};var med={},nm,self={opt:opt};
+  ['hours','quiz'].forEach(function(nm){med[nm]=npMedian(trRows.filter(function(r){return r[nm]!==null;}).map(function(r){return r[nm];}));});
+  var X=rawMat(trRows,med,opt),d=X[0].length,mu=[],sd=[],j,t;
+  for(j=0;j<d;j++){var col=X.map(function(r){return r[j];}),m=mean(col),v=0;for(t=0;t<col.length;t++)v+=(col[t]-m)*(col[t]-m);var s=Math.sqrt(v/col.length);mu.push(m);sd.push(s===0?1:s);}
+  self.med=med;self.mu=mu;self.sd=sd;
+  self.tf=function(rows){return rawMat(rows,med,opt).map(function(r){return r.map(function(v,j){return (v-mu[j])/sd[j];});});};
+  return self;}
+/* ── 로지스틱 회귀(뉴턴법) ── */
+function sig(z){return 1/(1+Math.exp(-z));}
+function solveN(A,g){var n=g.length,M=A.map(function(r,i){return r.concat([g[i]]);}),i,j,k;
+  for(i=0;i<n;i++){var p=i;for(j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;var t=M[i];M[i]=M[p];M[p]=t;
+    for(j=i+1;j<n;j++){var f=M[j][i]/M[i][i];for(k=i;k<=n;k++)M[j][k]-=f*M[i][k];}}
+  var x=[];for(i=0;i<n;i++)x.push(0);for(i=n-1;i>=0;i--){var s=M[i][n];for(j=i+1;j<n;j++)s-=M[i][j]*x[j];x[i]=s/M[i][i];}return x;}
+function fitLogit(Z,y,C){var lam=1/(C||1e12),d=Z[0].length+1,w=[],it,i,a,c; /* 규제 세기 1/C: 절편은 규제하지 않습니다 */
+  for(a=0;a<d;a++)w.push(0);
+  for(it=0;it<200;it++){var g=[],H=[];for(a=0;a<d;a++){g.push(a<d-1?lam*w[a]:0);H.push([]);for(c=0;c<d;c++)H[a].push(a===c&&a<d-1?lam:0);}
+    for(i=0;i<Z.length;i++){var u=Z[i].concat([1]),z=0;for(a=0;a<d;a++)z+=w[a]*u[a];var p=sig(z),r=p-y[i],h=p*(1-p);
+      for(a=0;a<d;a++){g[a]+=r*u[a];for(c=0;c<d;c++)H[a][c]+=h*u[a]*u[c];}}
+    var dl=solveN(H,g),mx=0;for(a=0;a<d;a++){w[a]-=dl[a];mx=Math.max(mx,Math.abs(dl[a]));}
+    if(mx<1e-12)break;}
+  return w;}
+function logitPred(w,Z){return Z.map(function(r){var z=w[w.length-1],a;for(a=0;a<r.length;a++)z+=w[a]*r[a];return z>0?1:0;});}
+/* ── kNN: 이웃 순서는 거리, 같으면 훈련 줄 번호가 앞 ── */
+function knnVotes(Ztr,ytr,Zte,KS,PS){ /* → out[p][kIndex] = 예측 배열 */
+  var out={},n=Ztr.length,d=Ztr[0].length,kmax=KS[KS.length-1];
+  PS.forEach(function(p){var preds=KS.map(function(){return new Array(Zte.length);});
+    var bd=new Float64Array(kmax),bi=new Int32Array(kmax);
+    Zte.forEach(function(z,q){var cnt=0,j,c;
+      for(j=0;j<n;j++){var r=Ztr[j],s=0;if(p===1){for(c=0;c<d;c++)s+=Math.abs(r[c]-z[c]);}else{for(c=0;c<d;c++){var t=r[c]-z[c];s+=t*t;}}
+        if(cnt<kmax||s<bd[kmax-1]){var pos=cnt<kmax?cnt:kmax-1;while(pos>0&&bd[pos-1]>s)pos--;
+          var last=cnt<kmax?cnt:kmax-1,m;for(m=last;m>pos;m--){bd[m]=bd[m-1];bi[m]=bi[m-1];}bd[pos]=s;bi[pos]=j;if(cnt<kmax)cnt++;}}
+      var run=0,ki=0,m2;for(m2=0;m2<kmax;m2++){run+=ytr[bi[m2]];if(KS[ki]===m2+1){preds[ki][q]=run*2>KS[ki]?1:0;ki++;}}});
+    out[p]=preds;});
+  return out;}
+function knnPred(Ztr,ytr,Zte,k,p){return knnVotes(Ztr,ytr,Zte,[k],[p])[p][0];}
+/* ── 의사결정나무(지니, 깊이 제한): scikit-learn 의 DecisionTreeClassifier(random_state=0) 가 같은 점수 후보 가운데서
+   무엇을 고르는지까지 똑같이 따라 합니다(열을 훑는 순서가 시드로 정해지고, 값은 32비트 소수로 다룸) ── */
+var TREE_S0=209652396;
+function growSk(Z,y,maxD){var n=Z.length,d=Z[0].length,X=Z.map(function(r){return r.map(Math.fround);}),feats=[],cons=[],st=TREE_S0,j;
+  for(j=0;j<d;j++){feats.push(j);cons.push(0);}
+  function rnd(){st=(st^(st<<13))>>>0;st=(st^(st>>>17))>>>0;st=(st^(st<<5))>>>0;return st%2147483648;}
+  function rint(lo,hi){return lo+rnd()%(hi-lo);}
+  function node(idx,depth,nKnown){var n0=0,n1=0,i;for(i=0;i<idx.length;i++){if(y[idx[i]])n1++;else n0++;}
+    var nd={cls:n1>n0?1:0};if(depth>=maxD||idx.length<2||n0===0||n1===0)return nd;
+    var fi=d,nVis=0,nFound=0,nDrawn=0,nTot=nKnown,best=-Infinity,bf=-1,bt=0,fj,t;
+    while(fi>nTot&&(nVis<d||nVis<=nFound+nDrawn)){nVis++;fj=rint(nDrawn,fi-nFound);
+      if(fj<nKnown){t=feats[nDrawn];feats[nDrawn]=feats[fj];feats[fj]=t;nDrawn++;continue;}
+      fj+=nFound;var f=feats[fj],o=idx.slice().sort(function(a,b){return X[a][f]-X[b][f]||a-b;}),vals=o.map(function(q){return X[q][f];}),len=o.length;
+      if(vals[len-1]<=vals[0]+1e-7){feats[fj]=feats[nTot];feats[nTot]=f;nFound++;nTot++;continue;}
+      fi--;t=feats[fi];feats[fi]=feats[fj];feats[fj]=t;
+      var cum=[0],p=0,pp;for(i=0;i<len;i++)cum.push(cum[i]+(y[o[i]]?1:0));
+      for(;;){while(p+1<len&&vals[p+1]<=vals[p]+1e-7)p++;pp=p;p++;if(p>=len)break;
+        var l1=cum[p],l0=p-l1,r1=n1-l1,r0=n0-l0,prox=(l0*l0+l1*l1)/p+(r0*r0+r1*r1)/(len-p);
+        if(prox>best){best=prox;bf=f;bt=vals[pp]/2+vals[p]/2;if(bt===vals[p])bt=vals[pp];}}}
+    for(i=0;i<nKnown;i++)feats[i]=cons[i];for(i=0;i<nFound;i++)cons[nKnown+i]=feats[nKnown+i];
+    if(bf<0)return nd;
+    nd.f=bf;nd.t=bt;nd.l=node(idx.filter(function(q){return X[q][bf]<=bt;}),depth+1,nTot);nd.r=node(idx.filter(function(q){return X[q][bf]>bt;}),depth+1,nTot);return nd;}
+  return node(y.map(function(_,i){return i;}),0,0);}
+function treeClass(nd,x){while(nd.l)nd=Math.fround(x[nd.f])<=nd.t?nd.l:nd.r;return nd.cls;}
+/* ── 지표 ── */
+function conf(y,pr){var tp=0,fp=0,fn=0,tn=0,i;for(i=0;i<y.length;i++){if(pr[i]&&y[i])tp++;else if(pr[i])fp++;else if(y[i])fn++;else tn++;}
+  var n=y.length,acc=(tp+tn)/n,pre=(tp+fp)?tp/(tp+fp):0,rec=(tp+fn)?tp/(tp+fn):0,f1=(2*tp+fp+fn)?2*tp/(2*tp+fp+fn):0;return {tp:tp,fp:fp,fn:fn,tn:tn,acc:acc,pre:pre,rec:rec,f1:f1};}
+/* ── 자료·분할·5겹 ── */
+var ROWS=students(400,2025),NALL=ROWS.length,Y=ROWS.map(function(r){return r.score>=70?1:0;});
+var SPL=makeSplit(NALL,7,80),TR=SPL.tr,TE=SPL.te,FOLDS=makeFolds(TR.length,101);
+function pick(arr,idx){return idx.map(function(i){return arr[i];});}
+var YTR=pick(Y,TR),YTE=pick(Y,TE),RTR=pick(ROWS,TR),RTE=pick(ROWS,TE);
+/* ── 모델 이름 → 훈련 쪽 줄(rows, y)로 맞추고 rows 목록을 판정하는 함수 ── */
+function fitModel(kind,par,trRows,ytr,opt){
+  if(kind==='all1')return {predict:function(rs){return rs.map(function(){return 1;});}};
+  if(kind==='all0')return {predict:function(rs){return rs.map(function(){return 0;});}};
+  var P=prepFit(trRows,opt),Z=P.tf(trRows);
+  if(kind==='logit'){var w=fitLogit(Z,ytr,par&&par.C);return {w:w,P:P,predict:function(rs){return logitPred(w,P.tf(rs));}};}
+  if(kind==='knn'){return {P:P,predict:function(rs){return knnPred(Z,ytr,P.tf(rs),par.k,par.p);}};}
+  if(kind==='tree'){var t=growSk(Z,ytr,par.depth);return {P:P,tree:t,predict:function(rs){return P.tf(rs).map(function(x){return treeClass(t,x);});}};}}
+var DER={derive:true,c:7},RAWO={derive:false,c:7};
+function cvOf(kind,par,opt,rowsAll,yAll,folds,rowTf){ /* 폴드마다 훈련 쪽으로 맞추고 검증 쪽을 판정 → {f:[조별 F1], a:[조별 정확도]} */
+  var f=[],a=[],pr=new Array(rowsAll.length);
+  folds.forEach(function(fo,fi){var trR=pick(rowsAll,fo.tr),teR=pick(rowsAll,fo.te);if(rowTf){var r2=rowTf(trR,pick(yAll,fo.tr),teR,pick(yAll,fo.te));trR=r2.tr;teR=r2.te;}
+    var m=fitModel(kind,par,trR,pick(yAll,fo.tr),opt),p=m.predict(teR),c=conf(pick(yAll,fo.te),p);f.push(c.f1);a.push(c.acc);fo.te.forEach(function(i,q){pr[i]=p[q];});});
+  return {f:f,a:a,fm:mean(f),am:mean(a),pred:pr};}
+function cvTr(kind,par,opt,rowTf){return cvOf(kind,par,opt,RTR,YTR,FOLDS,rowTf);}
+/* 손질 순서 실험: outside = 5겹으로 나누기 전에 훈련 전체로 손질, answer = 정답을 보고 빈 칸 채우기 */
+function cvOutside(kind,par){var P=prepFit(RTR,DER),Z=P.tf(RTR),f=[];
+  FOLDS.forEach(function(fo){var trZ=pick(Z,fo.tr),teZ=pick(Z,fo.te),ytr=pick(YTR,fo.tr),p;
+    if(kind==='logit'){p=logitPred(fitLogit(trZ,ytr),teZ);}else{p=knnPred(trZ,ytr,teZ,par.k,par.p);}f.push(conf(pick(YTR,fo.te),p).f1);});return {f:f,fm:mean(f)};}
+function answerFill(trR,ytr,teR,yte){var med={};['hours','quiz'].forEach(function(nm){[0,1].forEach(function(cl){med[nm+cl]=npMedian(trR.filter(function(r,i){return ytr[i]===cl&&r[nm]!==null;}).map(function(r){return r[nm];}));});});
+  function fill(rs,ys){return rs.map(function(r,i){var o={id:r.id,city:r.city,hours:r.hours,sleep:r.sleep,quiz:r.quiz,absent:r.absent,score:r.score};['hours','quiz'].forEach(function(nm){if(o[nm]===null)o[nm]=med[nm+ys[i]];});return o;});}
+  return {tr:fill(trR,ytr),te:fill(teR,yte)};}
+/* ── 설정 탐색: kNN 의 이웃 수 k 와 거리 p ── */
+var KS=[],PS=[1,2],COMBOS=[];(function(){var k,p;for(k=1;k<40;k+=2)KS.push(k);PS.forEach(function(p){KS.forEach(function(k){COMBOS.push([k,p]);});});})();
+function comboIdx(c){return COMBOS.findIndex(function(x){return x[0]===c[0]&&x[1]===c[1];});}
+function surfaceM(rowsAll,yAll,folds){ /* 40가지 설정의 조별 F1 (설정 × 5조) */
+  var acc=COMBOS.map(function(){return [];});
+  folds.forEach(function(fo){var trR=pick(rowsAll,fo.tr),teR=pick(rowsAll,fo.te),ytr=pick(yAll,fo.tr),yte=pick(yAll,fo.te),P=prepFit(trR,DER),Zt=P.tf(trR),Zv=P.tf(teR),V=knnVotes(Zt,ytr,Zv,KS,PS);
+    COMBOS.forEach(function(c,ci){acc[ci].push(conf(yte,V[c[1]][KS.indexOf(c[0])]).f1);});});
+  return acc;}
+function surface(rowsAll,yAll,folds){return surfaceM(rowsAll,yAll,folds).map(mean);}
+var SURF=null;function surf40(){if(!SURF)SURF=surface(RTR,YTR,FOLDS);return SURF;}
+function gridCombos(B,o){var m=B>>1,s=Math.floor(KS.length/m),out=[];PS.forEach(function(p){for(var j=0;j<m;j++)out.push([KS[o+s*j],p]);});return out;}
+function randCombos(B,seed){return argsort(lcgF(40,seed)).slice(0,B).map(function(i){return COMBOS[i];});}
+function bestOf(sc,cs){var b=cs[0],bs=sc[comboIdx(cs[0])],i;for(i=1;i<cs.length;i++){var v=sc[comboIdx(cs[i])];if(v>bs){bs=v;b=cs[i];}}return b;}
+/* 세 모델의 설정 탐색(같은 예산 규칙: 후보를 전부 5겹으로 채점): 로지스틱 규제 C, 나무 깊이, kNN 의 k·p */
+var CS=[0.001,0.01,0.1,1,10,100,1e12],DEPTHS=[1,2,3,4,5,6,7,8],ORDER=['logit','tree','knn']; /* 단순한 순서 */
+var KNAME={logit:'로지스틱',tree:'의사결정나무',knn:'kNN'};
+function cfgList(kind){if(kind==='logit')return CS.map(function(c){return {C:c};});if(kind==='tree')return DEPTHS.map(function(d){return {depth:d};});return COMBOS.map(function(c){return {k:c[0],p:c[1]};});}
+function surfaceKind(kind,rowsAll,yAll,folds){if(kind==='knn')return surfaceM(rowsAll,yAll,folds);return cfgList(kind).map(function(par){return cvOf(kind,par,DER,rowsAll,yAll,folds).f;});}
+/* 설정을 고르는 규칙(모델을 고르는 규칙과 같은 한 표준오차 규칙): 최고 평균에서 그 설정의 표준오차를 뺀 값 이상인 설정 가운데 가장 단순한 것.
+   단순한 순서: 로지스틱은 C 가 작을수록(규제가 셀수록), 나무는 깊이가 얕을수록, kNN 은 k 가 클수록(경계가 매끄러울수록), 같으면 p=2 가 먼저 */
+function simpOrder(kind){var n=cfgList(kind).length,idx=[],i;for(i=0;i<n;i++)idx.push(i);
+  if(kind==='knn')idx.sort(function(a,b){return COMBOS[b][0]-COMBOS[a][0]||COMBOS[b][1]-COMBOS[a][1];});return idx;}
+function selIdx(M,kind){var mv=M.map(mean),bi=firstMax(mv),thr=mv[bi]-seOf(M[bi]),o=simpOrder(kind),i;for(i=0;i<o.length;i++)if(mv[o[i]]>=thr-1e-12)return o[i];return bi;}
+function firstMax(v){var b=0,i;for(i=1;i<v.length;i++)if(v[i]>v[b])b=i;return b;}
+var SURFK={};function surfMat(kind){if(!SURFK[kind])SURFK[kind]=surfaceKind(kind,RTR,YTR,FOLDS);return SURFK[kind];}
+function surfK(kind){return surfMat(kind).map(mean);}
+function seOf(f){var m=mean(f),v=0,i;for(i=0;i<f.length;i++)v+=(f[i]-m)*(f[i]-m);return Math.sqrt(v/(f.length-1))/Math.sqrt(f.length);}
+var NESTK={};function nestedKind(kind){if(!NESTK[kind]){var outer=[],chosen=[],list=cfgList(kind);FOLDS.forEach(function(fo){var A=pick(RTR,fo.tr),ya=pick(YTR,fo.tr),sc=surfaceKind(kind,A,ya,makeFolds(A.length,101)),ci=selIdx(sc,kind);chosen.push(list[ci]);
+  var m=fitModel(kind,list[ci],A,ya,DER);outer.push(conf(pick(YTR,fo.te),m.predict(pick(RTR,fo.te))).f1);});NESTK[kind]={f:outer,fm:mean(outer),se:seOf(outer),chosen:chosen};}return NESTK[kind];}
+/* 선택 규칙(한 표준오차 규칙): 중첩 점수 1등에서 1등의 표준오차를 뺀 값 이상인 모델 가운데 가장 단순한 모델 */
+function pickRule(){var best=0,i,ks=ORDER;for(i=1;i<ks.length;i++)if(nestedKind(ks[i]).fm>nestedKind(ks[best]).fm)best=i;
+  var thr=nestedKind(ks[best]).fm-nestedKind(ks[best]).se,sel=ks.filter(function(k){return nestedKind(k).fm>=thr-1e-12;})[0];
+  var list=cfgList(sel),ci=selIdx(surfMat(sel),sel);return {best:ks[best],thr:thr,kind:sel,par:list[ci],ci:ci};}
+/* 시험 조를 들여다보며 고르기 실험: 시험 조를 쓰지 않고, 훈련 조 320명 안에서 다시 나눈 가짜 시험 조 64명과 새 학생 1,000명을 씁니다 */
+var NEW=students(1000,5555),YN=NEW.map(function(r){return r.score>=70?1:0;}),NPS=64;
+function peekSplit(sd){var sp=makeSplit(TR.length,sd,NPS),trR=pick(RTR,sp.tr),ytr=pick(YTR,sp.tr),teR=pick(RTR,sp.te),yte=pick(YTR,sp.te),sc=surface(trR,ytr,makeFolds(trR.length,101)),
+  P=prepFit(trR,DER),Zt=P.tf(trR),Vt=knnVotes(Zt,ytr,P.tf(teR),KS,PS),Vn=knnVotes(Zt,ytr,P.tf(NEW),KS,PS),res=COMBOS.map(function(c){var ki=KS.indexOf(c[0]);return [conf(yte,Vt[c[1]][ki]).f1,conf(YN,Vn[c[1]][ki]).f1];});
+  return {sc:sc,res:res};}
+function peekPick(res,r,m){var cs=argsort(lcgF(40,3000+r)).slice(0,m),b=cs[0],i;for(i=1;i<cs.length;i++)if(res[cs[i]][0]>res[b][0]||(res[cs[i]][0]===res[b][0]&&cs[i]<b))b=cs[i];return b;}
+var PEEKR=null;function peekRuns(){if(!PEEKR){PEEKR=[];for(var r=0;r<20;r++)PEEKR.push(peekSplit(1000+r));}return PEEKR;}
+function honestIdx(pk){return comboIdx(bestOf(pk.sc,COMBOS));}
+/* ── 최종 모델, 중요도, 구간 ── */
+var NAMES=['hours','quiz','sleep','absent','city'];
+function impFits(kind,par){return FOLDS.map(function(fo){return fitModel(kind,par,pick(RTR,fo.tr),pick(YTR,fo.tr),DER);});}
+function permImp(fits,col,R){var base=mean(FOLDS.map(function(fo,i){return conf(pick(YTR,fo.te),fits[i].predict(pick(RTR,fo.te))).f1;})),drops=[],r;
+  for(r=0;r<R;r++){var s=FOLDS.map(function(fo,i){var B=pick(RTR,fo.te).map(function(x){return {id:x.id,city:x.city,hours:x.hours,sleep:x.sleep,quiz:x.quiz,absent:x.absent,score:x.score};}),
+      o=argsort(lcgF(B.length,9000+100*r+i)),vals=B.map(function(x){return x[col];});B.forEach(function(x,j){x[col]=vals[o[j]];});
+      return conf(pick(YTR,fo.te),fits[i].predict(B)).f1;});drops.push(base-mean(s));}
+  return {base:base,drops:drops};}
+function npPercentile(v,q){var s=v.slice().sort(function(a,b){return a-b;}),pos=(s.length-1)*q/100,lo=Math.floor(pos),hi=Math.ceil(pos);return s[lo]+(s[hi]-s[lo])*(pos-lo);}
+function bootF1(yt,pt,B,seed){var n=yt.length,u=lcgF(B*n,seed),out=[],b,j;for(b=0;b<B;b++){var tp=0,fp=0,fn=0;for(j=0;j<n;j++){var ix=Math.floor(u[b*n+j]*n);if(pt[ix]&&yt[ix])tp++;else if(pt[ix])fp++;else if(yt[ix])fn++;}out.push((2*tp+fp+fn)?2*tp/(2*tp+fp+fn):0);}return out;}
+
+/*ENGINE_END*/
+/* ═══════════ 화면 도우미 ═══════════ */
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function f(v,d){return pf(v,d===undefined?2:d);}
+function f3(v){return pf(v,3);}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.length;i++)e.item(i).textContent=v;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr){H(id,list.map(function(m){return '<button class="fb'+(m[0]===cur?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fn(b);});}
+function tk(v){return String(+v.toFixed(4));}
+function dl(name,parts,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:type||'text/csv'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function sv(v,d){d=d===undefined?3:d;var a=pf(Math.abs(v),d);return (+a===0?'':(v<0?'−':'+'))+a;}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){return '<td'+(i===0?' class="l"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function niceTicks(lo,hi,target){var span=hi-lo,e=Math.pow(10,Math.floor(Math.log(span/target)/Math.LN10)),st=[1,2,2.5,5,10],i,step=e*10;
+  for(i=0;i<st.length;i++){if(span/(st[i]*e)<=target){step=st[i]*e;break;}}
+  var t=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)t.push(Math.round(v/step*1e6)/1e6*step);return {ticks:t,step:step};}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),
+  bad:css('--bad'),code:css('--code'),card:css('--card'),gA:css('--gA'),gB:css('--gB'),gC:css('--gC'),gD:css('--gD'),grand:css('--grand')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function ltxt(ctx,s,x,y,col,al,font,bg){ctx.font=font||'12px sans-serif';ctx.textAlign=al||'left';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function rot(ctx,s,x,y,col){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);txt(ctx,s,0,0,col,'center');ctx.restore();}
+function dotAt(ctx,x,y,rad,col,al){ctx.globalAlpha=al===undefined?1:al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.globalAlpha=1;}
+function frame(ctx,c0,r,xr,yr,xt,yt,xl,yl,xlab){
+  var X=function(v){return r.x+(v-xr[0])/(xr[1]-xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;};
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  xt.forEach(function(v){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,xlab?xlab(v):tk(v),X(v),r.y+r.h+17,c0.soft,'center');});
+  yt.forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,tk(v),r.x-7,Y(v)+4,c0.soft,'right');});
+  if(xl)txt(ctx,xl,r.x+r.w/2,r.y+r.h+34,c0.soft,'center');
+  if(yl)rot(ctx,yl,12,r.y+r.h/2,c0.soft);
+  return {X:X,Y:Y};}
+var MEMO={};function memo(k,fn){if(!(k in MEMO))MEMO[k]=fn();return MEMO[k];}
+function fmtH(v){return v===null?'':(+v.toFixed(2)).toFixed(2);}
+function nanTxt(v){return v===null?'':String(v);}
+function pct(v,d){return f(v*100,d===undefined?0:d);}
+var KNN0={k:5,p:2};
+function surf40(){return surfK('knn');}
+function scOf(c){return surf40()[comboIdx(c)];}
+function FIN(){return memo('fin',pickRule);}
+function parTxt(kind,par){if(kind==='logit')return 'C='+(par.C>=1e6?'1e12':tk(par.C));if(kind==='tree')return '깊이 '+par.depth;return 'k='+par.k+', p='+par.p;}
+function finName(){var F=FIN();return KNAME[F.kind]+', '+parTxt(F.kind,F.par);}
+function modelSentence(kind,par){if(kind==='logit')return '로지스틱 회귀(규제 세기 C='+(par.C>=1e6?'1e12':tk(par.C))+')';if(kind==='tree')return '깊이 '+par.depth+' 의사결정나무';return '가장 닮은 학생 '+(par.k===1?'한 명':par.k+'명')+'을 따르는 kNN(거리 방식 p='+par.p+')';}
+function pairDiff(a,b){var d=a.map(function(v,i){return v-b[i];}),m=mean(d),se=seOf(d),up=d.filter(function(x){return x>1e-12;}).length,dn=d.filter(function(x){return x<-1e-12;}).length;return {m:m,se:se,up:up,dn:dn};}
+function corrOf(a,b){var ma=mean(a),mb=mean(b),sa=0,sb=0,sab=0,i;for(i=0;i<a.length;i++){sa+=(a[i]-ma)*(a[i]-ma);sb+=(b[i]-mb)*(b[i]-mb);sab+=(a[i]-ma)*(b[i]-mb);}return sab/Math.sqrt(sa*sb);}
+
+/* ═══════════ 표(파일 보기) ═══════════ */
+var IN_TE={};TE.forEach(function(i){IN_TE[i]=1;});
+function buildTables(){
+  H('dataTb','<tr><th>id</th><th>city</th><th>hours</th><th>sleep</th><th>quiz</th><th>absent</th><th>score</th><th>조</th></tr>'+ROWS.map(function(r,i){
+    return '<tr'+(IN_TE[i]?' class="tst"':'')+'><td>'+r.id+'</td><td>'+r.city+'</td><td>'+fmtH(r.hours)+'</td><td>'+r.sleep.toFixed(1)+'</td><td>'+nanTxt(r.quiz)+'</td><td>'+r.absent+'</td><td>'+r.score+'</td><td>'+(IN_TE[i]?'시험':'훈련')+'</td></tr>';}).join(''));}
+function csvText(){return 'id,city,hours,sleep,quiz,absent,score\n'+ROWS.map(function(r){return [r.id,r.city,fmtH(r.hours),r.sleep.toFixed(1),nanTxt(r.quiz),r.absent,r.score].join(',');}).join('\n')+'\n';}
+
+/* ═══════════ 그림: 막대·꺾은선 ═══════════ */
+function barChart(cv,groups,opt){var s=setup(cv,opt.h||250);if(!s)return;var ctx=s.x,c0=C(),r={x:46,y:22,w:s.w-62,h:(opt.h||250)-78},n=groups.length,bw=r.w/n,Y=function(v){return r.y+r.h-v*r.h;};
+  [0,0.25,0.5,0.75,1].forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);txt(ctx,pct(v),r.x-7,Y(v)+4,c0.soft,'right');});
+  rot(ctx,'합격률 (%)',12,r.y+r.h/2,c0.soft);
+  groups.forEach(function(g,i){var x=r.x+i*bw+bw*0.18,w=bw*0.64,h=g.n?g.r*r.h:0;ctx.fillStyle=g.miss?c0.warn:c0.acc;ctx.globalAlpha=0.82;ctx.fillRect(x,Y(0)-h,w,h);ctx.globalAlpha=1;
+    if(g.n)txt(ctx,pct(g.r),x+w/2,Y(0)-h-5,c0.ink,'center','12px sans-serif');
+    txt(ctx,g.l,r.x+i*bw+bw/2,r.y+r.h+16,c0.soft,'center');txt(ctx,g.n+'명',r.x+i*bw+bw/2,r.y+r.h+31,c0.soft,'center');});
+  line(ctx,r.x,Y(opt.base),r.x+r.w,Y(opt.base),c0.bad,1.4,[6,4]);ltxt(ctx,'전체 합격률 '+pct(opt.base,1)+'%',r.x+r.w-4,Y(opt.base)-6,c0.bad,'right','12px sans-serif',c0.card);
+  txt(ctx,opt.xl,r.x+r.w/2,r.y+r.h+46,c0.soft,'center');}
+function lineChart(cv,opt){var s=setup(cv,opt.h||240);if(!s)return null;var ctx=s.x,c0=C(),r={x:54,y:14,w:s.w-74,h:(opt.h||240)-70};
+  var g=frame(ctx,c0,r,opt.xr,opt.yr,opt.xt,opt.yt,opt.xl,opt.yl,opt.xlab);
+  if(opt.hline)opt.hline.forEach(function(h){line(ctx,r.x,g.Y(h.y),r.x+r.w,g.Y(h.y),c0[h.col]||h.col,1.4,[6,4]);if(h.lab)ltxt(ctx,h.lab,h.left?r.x+6:r.x+r.w-4,g.Y(h.y)+(h.dy||-6),c0[h.col]||h.col,h.left?'left':'right','12px sans-serif',c0.card);});
+  opt.series.forEach(function(se){ctx.beginPath();ctx.strokeStyle=c0[se.col]||se.col;ctx.lineWidth=se.w||2;ctx.setLineDash(se.dash||[]);ctx.globalAlpha=se.al||1;
+    se.pts.forEach(function(p,i){var x=g.X(p[0]),y=g.Y(p[1]);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    if(se.dots)se.pts.forEach(function(p){dotAt(ctx,g.X(p[0]),g.Y(p[1]),se.dr||3,c0[se.col]||se.col,se.al||1);});});
+  if(opt.vline!==undefined)line(ctx,g.X(opt.vline),r.y,g.X(opt.vline),r.y+r.h,c0.ink,1.4,[4,4]);
+  if(opt.labels)opt.labels.forEach(function(l){ltxt(ctx,l.t,g.X(l.x),g.Y(l.y)+(l.dy||0),c0[l.col]||l.col,l.al||'left','12px sans-serif',c0.card);});
+  return {g:g,r:r,c0:c0,ctx:ctx};}
+function hbars(cv,list,opt){ /* list=[{n,v,col,base}] */
+  var rowH=30,h=list.length*rowH+44,s=setup(cv,h);if(!s)return;var ctx=s.x,c0=C(),lm=132,rr={x:lm,y:8,w:s.w-lm-52,h:list.length*rowH},lo=opt.lo,hi=opt.hi,X=function(v){return rr.x+(v-lo)/(hi-lo)*rr.w;};
+  niceTicks(lo,hi,5).ticks.forEach(function(v){line(ctx,X(v),rr.y,X(v),rr.y+rr.h,c0.rule,1);txt(ctx,tk(v),X(v),rr.y+rr.h+16,c0.soft,'center');});
+  list.forEach(function(it,i){var y=rr.y+i*rowH+5,hh=rowH-10;ctx.fillStyle=it.base?c0.grand:(it.hl?c0.good:c0[it.col||'acc']);ctx.globalAlpha=it.base?0.5:0.82;ctx.fillRect(rr.x,y,Math.max(1,X(it.v)-rr.x),hh);ctx.globalAlpha=1;
+    txt(ctx,it.n,rr.x-8,y+hh/2+4,c0.ink,'right');txt(ctx,f3(it.v),X(it.v)+5,y+hh/2+4,c0.ink,'left');});
+  if(opt.xl)txt(ctx,opt.xl,rr.x+rr.w/2,rr.y+rr.h+34,c0.soft,'center');}
+
+/* ═══════════ §1 자료 만나기·예측기 고르기 ═══════════ */
+var S1={col:'hours',mode:'rule'};
+function groupsOf(col){var out=[];function mk(l,sel,miss){var ys=[];RTR.forEach(function(r,i){if(sel(r))ys.push(YTR[i]);});out.push({l:l,n:ys.length,r:ys.length?sum(ys)/ys.length:0,miss:!!miss});}
+  function binned(edges,labels,key){for(var j=0;j<labels.length;j++)(function(j){mk(labels[j],function(r){var v=r[key];return v!==null&&v>=edges[j]&&v<edges[j+1];});})(j);}
+  if(col==='hours'){binned([0.5,2,3.5,5,6.5,8,9.01],['0.5~2','2~3.5','3.5~5','5~6.5','6.5~8','8~9'],'hours');mk('빈 칸',function(r){return r.hours===null;},true);}
+  if(col==='quiz'){binned([0,40,50,60,70,80,90,101],['40 미만','40~49','50~59','60~69','70~79','80~89','90 이상'],'quiz');mk('빈 칸',function(r){return r.quiz===null;},true);}
+  if(col==='sleep')binned([4,5,6,7,8,9,10.01],['4~5','5~6','6~7','7~8','8~9','9~10'],'sleep');
+  if(col==='absent'){[['0',0,0],['1',1,1],['2',2,2],['3~4',3,4],['5~6',5,6],['7~9',7,9]].forEach(function(a){mk(a[0],function(r){return r.absent>=a[1]&&r.absent<=a[2];});});}
+  if(col==='city')['서울','부산','대구','인천'].forEach(function(c){mk(c,function(r){return r.city===c;});});
+  return out;}
+var COLNAME={hours:'공부 시간 (시간)',quiz:'쪽지시험 (점)',sleep:'수면 시간 (시간)',absent:'결석 일수 (일)',city:'도시'};
+function draw1a(){
+  btns('md1c',[['hours','공부 시간'],['quiz','쪽지시험'],['sleep','수면 시간'],['absent','결석'],['city','도시']],S1.col,'v');
+  var g=groupsOf(S1.col),base=mean(YTR);barChart($('cv1'),g,{base:base,xl:COLNAME[S1.col]+' 구간별 · 훈련 조 '+RTR.length+'명',h:260});
+  var ok=g.filter(function(x){return x.n>0;}),lo=ok.reduce(function(a,b){return b.r<a.r?b:a;}),hi=ok.reduce(function(a,b){return b.r>a.r?b:a;}),miss=g.filter(function(x){return x.miss;})[0];
+  H('ro1a','합격률은 <b>'+lo.l+'</b> 칸의 <b>'+pct(lo.r)+'%</b>('+lo.n+'명)에서 <b>'+hi.l+'</b> 칸의 <b>'+pct(hi.r)+'%</b>('+hi.n+'명)까지, 폭은 <b>'+pct(hi.r-lo.r)+'%p</b> 입니다.'+(miss?' 빈 칸인 학생 '+miss.n+'명의 합격률은 '+pct(miss.r)+'% 입니다.':'')+(S1.col==='city'||S1.col==='absent'?'':' 칸은 왼쪽 값 이상·오른쪽 값 미만이고 마지막 칸만 오른쪽 값까지 포함합니다.'));}
+function s1pred(mode,t){return RTR.map(function(r){if(mode==='none')return 0;if(mode==='all')return 1;return (r.hours===null?-1:r.hours)>=t?1:0;});}
+function draw1b(){
+  var t=+$('sT1').value;btns('md1p',[['none','항상 불합격'],['all','항상 합격'],['rule','공부 시간 규칙']],S1.mode,'v');$('sT1').disabled=S1.mode!=='rule';$('oT1').textContent=f(t,1)+' 시간';
+  var rows=[['none','항상 불합격'],['all','항상 합격'],['rule','공부 시간 '+f(t,1)+' 이상이면 합격']].map(function(m){var c=conf(YTR,s1pred(m[0],t));return {m:m,c:c,cls:m[0]===S1.mode?'hi':''};});
+  H('tb1',tbl(['예측기','정확도','정밀도','재현율','F1'],rows.map(function(r){return {cls:r.cls,c:[r.m[1],f3(r.c.acc),f3(r.c.pre),f3(r.c.rec),f3(r.c.f1)]};})));
+  var sel=rows.filter(function(r){return r.m[0]===S1.mode;})[0].c;
+  H('cm1','<table class="gt" style="max-width:22rem"><tr><th></th><th>합격이라 찍음</th><th>불합격이라 찍음</th></tr><tr><td class="l">실제 합격</td><td>'+sel.tp+'</td><td>'+sel.fn+'</td></tr><tr><td class="l">실제 불합격</td><td>'+sel.fp+'</td><td>'+sel.tn+'</td></tr></table>');
+  var ba=rows.reduce(function(a,b){return b.c.acc>a.c.acc?b:a;}),bf=rows.reduce(function(a,b){return b.c.f1>a.c.f1?b:a;});
+  var b0=rows[0].c,b1=rows[1].c;
+  H('ro1b','지금 고른 예측기: 합격이라 찍은 학생 <b>'+(sel.tp+sel.fp)+'명</b> 가운데 <b>'+sel.tp+'명</b>이 실제 합격, 실제 합격자 <b>'+(sel.tp+sel.fn)+'명</b> 가운데 <b>'+sel.tp+'명</b>을 찾아냈습니다.<br>정확도로 가장 좋은 것은 <b>'+ba.m[1]+'</b>('+f3(ba.c.acc)+'), F1 으로 가장 좋은 것은 <b>'+bf.m[1]+'</b>('+f3(bf.c.f1)+')입니다.'+(ba.m[0]!==bf.m[0]?' 두 잣대가 서로 다른 예측기를 고릅니다.':' 이 설정에서는 두 잣대가 같은 예측기를 고릅니다.')+'<br>기준선 둘만 견주면, 정확도는 <b>'+(b0.acc>b1.acc?'항상 불합격':'항상 합격')+'</b>('+f3(Math.max(b0.acc,b1.acc))+')이, F1 은 <b>'+(b0.f1>b1.f1?'항상 불합격':'항상 합격')+'</b>('+f3(Math.max(b0.f1,b1.f1))+')이 높습니다.'+((sel.tp+sel.fp)===0?'<br>합격이라 찍은 학생이 0명이면 정밀도는 0÷0 이라 값이 정해지지 않습니다. 이 편은 0 으로 적고(코드의 <code>zero_division=0</code>), 보고서에는 "정의되지 않음"이라고 씁니다.':''));}
+function tDiff(){var ts=[],t,r=[],a,b,c,rows;for(t=0.5;t<=9;t+=0.5){rows=['none','all','rule'].map(function(m){return conf(YTR,s1pred(m,t));});a=rows.reduce(function(x,y,i){return y.acc>rows[x].acc?i:x;},0);b=rows.reduce(function(x,y,i){return y.f1>rows[x].f1?i:x;},0);if(a!==b)ts.push(t);}
+  var out=[],i=0;while(i<ts.length){var j=i;while(j+1<ts.length&&ts[j+1]-ts[j]<0.51)j++;out.push(i===j?f(ts[i],1):f(ts[i],1)+' 부터 '+f(ts[j],1)+' 까지');i=j+1;}return out.length?out.join(', '):'(없음)';}
+
+/* ═══════════ §2 손질의 순서와 새 열 ═══════════ */
+var S2={m:'logit',derive:true,c:7};
+function cvKind(m){return m==='logit'?['logit',null]:['knn',KNN0];}
+function leakRows(m){return memo('leak'+m,function(){var k=cvKind(m);return {inner:cvTr(k[0],k[1],DER),outside:cvOutside(k[0],k[1]),answer:cvTr(k[0],k[1],DER,answerFill)};});}
+function draw2a(){
+  btns('md2m',[['logit','로지스틱'],['knn','kNN (k=5)']],S2.m,'v');var L=leakRows(S2.m),b=L.inner.fm;
+  function cmp(o){var d=pairDiff(o.f,L.inner.f),big=Math.abs(d.m)>d.se,w='조별로 보면 5개 조 중 '+d.up+'개 조는 높고 '+d.dn+'개 조는 낮습니다';
+    return (big?(d.m>0?'<b>높게</b> 나옴':'<b>낮게</b> 나옴'):'<b>차이를 확정 못 함</b>')+' ('+sv(d.m)+', 조별 차이의 표준오차 '+f3(d.se)+')<br>'+w;}
+  H('tb2a',tbl(['손질 순서','5겹 F1','폴드 안과 견주면','조별 F1 (0~4번 조)'],[
+    {cls:'hi',c:['폴드 안에서 (훈련 조로만 손질)',f3(L.inner.fm),'기준',L.inner.f.map(f3).join(' · ')]},
+    {c:['분할 전에 (훈련 320명 전체로 먼저 손질)',f3(L.outside.fm),cmp(L.outside),L.outside.f.map(f3).join(' · ')]},
+    {c:['정답 보고 채우기 (빈 칸을 그 학생의 합격 여부 쪽 중앙값으로)',f3(L.answer.fm),cmp(L.answer),L.answer.f.map(f3).join(' · ')]}]));
+  var d1=pairDiff(L.outside.f,L.inner.f),d2=pairDiff(L.answer.f,L.inner.f);
+  H('ro2a','<b>순서 누수</b>(분할 전에 손질): 평균 '+sv(d1.m)+', 조별 차이의 표준오차 '+f3(d1.se)+'. <b>목표 누수</b>(정답 보고 채우기): 평균 '+sv(d2.m)+', 표준오차 '+f3(d2.se)+'. 평균 차이가 표준오차보다 작으면 이 다섯 조로는 방향을 말할 수 없습니다. 어느 쪽이든 두 번째·세 번째 줄의 점수는 새 학생에게 쓸 수 없는 방법으로 잰 것이므로 믿지 않습니다.');}
+function lgCoef(o){return fitModel('logit',null,RTR,YTR,o).w;}
+function sweepC(){return memo('sweepC',function(){return [5,5.5,6,6.5,7,7.5,8,8.5,9].map(function(c){return [c,cvTr('logit',null,{derive:true,c:c}).fm];});});}
+function draw2b(){
+  var c=+$('sC2').value,on=$('ck2').checked;$('oC2').textContent=f(c,1)+' 시간';$('sC2').disabled=!on;S2.c=c;S2.derive=on;
+  var off=cvTr('logit',null,RAWO),cur=on?cvTr('logit',null,{derive:true,c:c}):off,sw=sweepC();
+  var o=on?{derive:true,c:c}:RAWO,w=lgCoef(o),names=['공부 시간','쪽지시험','수면 시간','결석 일수','부산','서울','인천'];if(on)names.push('|수면 − '+f(c,1)+'| (벗어난 정도)');
+  H('tb2b',tbl(['열 (눈금 맞춘 뒤)','로지스틱 계수'],names.map(function(n,i){return {cls:(i===2||i===7)?'hi':'',c:[n,sv(w[i],2)]};}).concat([{c:['절편',sv(w[names.length],2)]}])));
+  var pts=sw.map(function(p){return [p[0],p[1]];});
+  lineChart($('cv2'),{xr:[4.5,9.5],yr:[0.78,0.92],xt:[5,6,7,8,9],yt:[0.8,0.84,0.88,0.92],xl:'기준 수면 시간 c (시간)',yl:'5겹 F1',h:230,
+    series:[{pts:pts,col:'acc',dots:true,w:2}],hline:[{y:off.fm,col:'warn',lab:'파생 열 없이 '+f3(off.fm),dy:16,left:true}],vline:on?c:undefined,
+    labels:on?[{x:c,y:cur.fm,t:f3(cur.fm),dy:-10,col:'ink',al:'center'}]:[]});
+  H('ro2b',on?('기준 <b>'+f(c,1)+'시간</b>으로 벗어난 정도 열을 붙인 로지스틱의 5겹 F1 은 <b>'+f3(cur.fm)+'</b>, 파생 열이 없을 때는 <b>'+f3(off.fm)+'</b> 이라 <b>'+sv(cur.fm-off.fm)+'</b> 입니다. 그림의 아홉 지점 가운데 점선(파생 열 없이)보다 낮은 곳은 <b>'+sw.filter(function(p){return p[1]<off.fm-1e-12;}).length+'곳</b> 입니다. 표에서 수면 시간 계수는 '+sv(w[2],2)+', 새 열의 계수는 '+sv(w[7],2)+' 입니다.'):('파생 열을 뺀 로지스틱의 5겹 F1 은 <b>'+f3(off.fm)+'</b> 이고 수면 시간 계수는 <b>'+sv(w[2],2)+'</b> 입니다. 단추를 켜면 같은 로지스틱에 새 열 하나가 더해집니다.'));}
+
+/* ═══════════ §3 모델 여럿 같은 잣대 ═══════════ */
+var S3={derive:true,met:'f1',step:'impute'};
+var MODELS3=[['기준선 (항상 합격)','all1',null],['로지스틱','logit',null],['kNN (k=5)','knn',KNN0],['의사결정나무 (깊이 2)','tree',{depth:2}]];
+function cmp3(dv){return memo('cmp3'+dv,function(){return MODELS3.map(function(m){var c=cvTr(m[1],m[2],dv?DER:RAWO);return {n:m[0],c:c};});});}
+var STEPS3={
+  impute:{ln:[0],t:'<b>빈 칸 채우기</b> <code>SimpleImputer</code> — 공부 시간과 쪽지시험의 중앙값을 <b>훈련 쪽 줄</b>에서 구해 두고, 빈 칸에 그 값을 넣습니다. 검증 쪽 줄에는 구해 둔 값을 넣기만 합니다(9장 §6 의 맞추기와 적용).'},
+  keep:{ln:[1],t:'<b>수면·결석은 그대로 통과</b> <code>"passthrough"</code> — 이 두 열은 빈 칸도 글자도 아니라서 손대지 않고 다음 단계로 보냅니다. 위 코드의 <code>["sleep", "absent"]</code> 가 §6 코드에서 같은 열 상자(<code>ColumnTransformer</code>)에 들어 있는 줄입니다.'},
+  city:{ln:[2],t:'<b>도시 → 열 셋</b> <code>OneHotEncoder</code> — 도시 이름을 0/1 열로 바꿉니다(9장 §5). 네 도시 중 첫 도시(대구)를 기준으로 빼서 열이 셋입니다. 어떤 도시가 있는지는 훈련 쪽에서 배웁니다.'},
+  gap:{ln:[3],t:'<b>새 열 붙이기</b> <code>FunctionTransformer</code> — 수면 시간이 7시간에서 벗어난 정도를 마지막 열로 붙입니다(§2). 훈련 쪽에서 배울 통계가 없고 7 은 우리가 정한 상수입니다.'},
+  scale:{ln:[4],t:'<b>눈금 맞추기</b> <code>StandardScaler</code> — 열마다 평균과 표준편차를 <b>훈련 쪽 줄</b>에서 구해 둡니다(9장 §4). 새 열과 도시 열까지 포함해 모든 열이 같은 눈금이 됩니다.'},
+  model:{ln:[5],t:'<b>모델</b> — 로지스틱·kNN·나무 가운데 하나. 위 손질이 끝난 훈련 쪽 표와 정답으로 맞춥니다. <code>fit</code> 한 번이 위의 모든 단계를 순서대로 맞추고, <code>predict</code> 한 번이 적용만 합니다.'}};
+function draw3a(){
+  btns('md3s',[['impute','1) 빈 칸'],['keep','2) 통과'],['city','3) 도시'],['gap','4) 새 열'],['scale','5) 눈금'],['model','6) 모델']],S3.step,'v');
+  var st=STEPS3[S3.step];[0,1,2,3,4,5].forEach(function(i){var e=$('ln3_'+i);if(e)e.className='ln w'+(st.ln.indexOf(i)>=0?' on':'');});H('ro3s',st.t);}
+function draw3b(){
+  btns('md3d',[['0','새 열 없이'],['1','새 열 있음 (수면 7시간 기준)']],S3.derive?'1':'0','v');btns('md3m',[['f1','F1'],['acc','정확도']],S3.met,'v');
+  var M=cmp3(S3.derive),mk=S3.met==='f1'?'fm':'am',fk=S3.met==='f1'?'f':'a',base=M[0].c[mk];
+  H('tb3',tbl(['모델','5겹 F1','5겹 정확도','조별 F1 (0~4번 조)','F1 의 표준오차 (조별 F1 표준편차 ÷ √5)'],M.map(function(r,i){return {c:[r.n,f3(r.c.fm),f3(r.c.am),r.c.f.map(f3).join(' · '),f3(seOf(r.c.f))]};})));
+  var items=M.map(function(r,i){return {n:r.n,v:r.c[mk],base:i===0};}),bi=1;items.forEach(function(it,i){if(i>0&&it.v>items[bi].v)bi=i;});items[bi].hl=true;
+  hbars($('cv3'),items,{lo:0.4,hi:1,xl:'5겹 '+(S3.met==='f1'?'F1':'정확도')+' (막대 끝이 클수록 좋음)'});
+  var ord=M.slice(1).slice().sort(function(a,b){return b.c[mk]-a.c[mk];}),other=cmp3(!S3.derive).slice(1).slice().sort(function(a,b){return b.c[mk]-a.c[mk];});
+  H('ro3','5겹 '+(S3.met==='f1'?'F1':'정확도')+' 순위 ('+(S3.derive?'새 열 있음':'새 열 없이')+'): <b>'+ord.map(function(r){return r.n.split(' ')[0]+' '+f3(r.c[mk]);}).join(' &gt; ')+'</b>. 기준선 '+f3(base)+' 보다 '+(ord.every(function(r){return r.c[mk]>base;})?'모두 높습니다.':'낮은 모델이 있습니다.')+'<br>1등과 2등의 차이는 <b>'+f3(ord[0].c[mk]-ord[1].c[mk])+'</b> 이고, 1등의 '+(S3.met==='f1'?'F1':'정확도')+' 표준오차는 <b>'+f3(seOf(ord[0].c[fk]))+'</b> 입니다('+(ord[0].c[mk]-ord[1].c[mk]>seOf(ord[0].c[fk])?'차이가 더 큽니다':'차이가 더 작아 순위를 확정할 수 없습니다')+'). 새 열을 '+(S3.derive?'뺀':'넣은')+' 쪽의 순위는 '+other.map(function(r){return r.n.split(' ')[0];}).join(' &gt; ')+' 입니다.');}
+
+/* ═══════════ §4 설정 탐색 ═══════════ */
+var BUDS=[4,6,8,10,12,16,20],MS4=[1,2,5,10,20,40];
+var S4={bi:2,off:0,seed:0,mi:3};
+function sOfB(B){return Math.floor(KS.length/(B>>1));}
+function draw4a(){
+  var B=BUDS[S4.bi],s=sOfB(B);S4.off=Math.min(S4.off,s-1);var so=$('sO4');so.max=s-1;so.value=S4.off;so.disabled=s===1;
+  $('oB4').textContent=B+'가지';$('oO4').textContent=S4.off+' 칸';$('oS4').textContent='시드 '+S4.seed;
+  var sc=surf40(),gc=gridCombos(B,S4.off),rc=randCombos(B,S4.seed),gb=bestOf(sc,gc),rb=bestOf(sc,rc),tb=bestOf(sc,COMBOS);
+  var s2=setup($('cv4a'),($('cv4a').clientWidth<640?340:292));if(s2){var ctx=s2.x,c0=C(),r={x:54,y:14,w:s2.w-74,h:200};
+    var g=frame(ctx,c0,r,[0,40],[0.78,0.92],[1,10,20,30,39],[0.8,0.84,0.88,0.92],'이웃 수 k','5겹 F1');
+    [1,2].forEach(function(p,pi){ctx.beginPath();ctx.strokeStyle=pi?c0.gB:c0.gA;ctx.lineWidth=1.6;ctx.globalAlpha=0.6;KS.forEach(function(k,i){var x=g.X(k),y=g.Y(sc[comboIdx([k,p])]);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();ctx.globalAlpha=1;
+      KS.forEach(function(k){dotAt(ctx,g.X(k),g.Y(sc[comboIdx([k,p])]),2.2,pi?c0.gB:c0.gA,0.55);});});
+    gc.forEach(function(c){var x=g.X(c[0]),y=g.Y(sc[comboIdx(c)]);ctx.strokeStyle=c0.ink;ctx.lineWidth=2;ctx.strokeRect(x-6,y-6,12,12);});
+    rc.forEach(function(c){var x=g.X(c[0]),y=g.Y(sc[comboIdx(c)]);ctx.strokeStyle=c0.good;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+7,y);ctx.lineTo(x,y+7);ctx.lineTo(x-7,y);ctx.closePath();ctx.stroke();});
+    var nar=s2.w<640,ly=r.y+r.h+60;[['p=1 선',c0.gA],['p=2 선',c0.gB]].forEach(function(a,i){line(ctx,r.x+i*96,ly-4,r.x+i*96+18,ly-4,a[1],2);txt(ctx,a[0],r.x+i*96+22,ly,c0.soft);});
+    var gx=nar?r.x+3:r.x+200,gy=nar?ly+22:ly;ctx.strokeStyle=c0.ink;ctx.lineWidth=2;ctx.strokeRect(gx,gy-10,10,10);txt(ctx,'격자가 시험한 설정',gx+16,gy,c0.soft);
+    var dx=nar?r.x+6:r.x+350,ly2=nar?ly+44:ly;ctx.strokeStyle=c0.good;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(dx,ly2-11);ctx.lineTo(dx+6,ly2-5);ctx.lineTo(dx,ly2+1);ctx.lineTo(dx-6,ly2-5);ctx.closePath();ctx.stroke();txt(ctx,'무작위가 시험한 설정',dx+12,ly2,c0.soft);}
+  function kset(cs){var u=[];cs.forEach(function(c){if(u.indexOf(c[0])<0)u.push(c[0]);});return u.length;}
+  H('tb4a',tbl(['방식','시험한 설정','서로 다른 k','고른 설정','5겹 F1'],[
+    {c:['격자 (시작 '+S4.off+'칸)',gc.length+'가지',kset(gc),'k='+gb[0]+', p='+gb[1],f3(sc[comboIdx(gb)])]},
+    {c:['무작위 (시드 '+S4.seed+')',rc.length+'가지',kset(rc),'k='+rb[0]+', p='+rb[1],f3(sc[comboIdx(rb)])]},
+    {cls:'hi',c:['40가지 전부','40가지',20,'k='+tb[0]+', p='+tb[1],f3(sc[comboIdx(tb)])]}]));
+  var gs=[],rs=[],o,sd;for(o=0;o<s;o++)gs.push(sc[comboIdx(bestOf(sc,gridCombos(B,o)))]);for(sd=0;sd<20;sd++)rs.push(sc[comboIdx(bestOf(sc,randCombos(B,sd)))]);
+  var topv=sc[comboIdx(tb)];
+  H('tb4d',tbl(['예산 '+B+'가지','몇 번 해 봤나','찾은 5겹 F1 평균','최저','최고','40가지 최고에 닿은 횟수'],[
+    {c:['격자',s+'가지 배치',f3(mean(gs)),f3(Math.min.apply(null,gs)),f3(Math.max.apply(null,gs)),gs.filter(function(v){return v>=topv-1e-12;}).length+' / '+s]},
+    {c:['무작위',' 20개 시드',f3(mean(rs)),f3(Math.min.apply(null,rs)),f3(Math.max.apply(null,rs)),rs.filter(function(v){return v>=topv-1e-12;}).length+' / 20']}]));
+  H('ro4a','예산 <b>'+B+'가지</b>: 격자는 서로 다른 k <b>'+kset(gc)+'개</b>, 무작위(시드 '+S4.seed+')는 <b>'+kset(rc)+'개</b>를 시험했습니다. 지금 배치에서 격자가 찾은 최고점은 <b>'+f3(sc[comboIdx(gb)])+'</b>, 무작위는 <b>'+f3(sc[comboIdx(rb)])+'</b>, 40가지를 다 해 본 최고점은 <b>'+f3(topv)+'</b> 입니다. 배치·시드를 바꾸면 두 값 모두 흔들리므로 아래 표의 평균·범위로 견주어 읽습니다.');}
+function draw4b(){
+  var F=FIN(),rows=ORDER.map(function(k){var sc=surfK(k),ci=firstMax(sc),ri=selIdx(surfMat(k),k),ne=nestedKind(k),list=cfgList(k);
+    return {cls:k===F.kind?'hi':'',c:[KNAME[k]+(k==='logit'?' (규제 C 7가지)':(k==='tree'?' (깊이 1~8)':' (k·p 40가지)')),f3(sc[ci])+' ('+parTxt(k,list[ci])+')','<b>'+parTxt(k,list[ri])+'</b> ('+f3(sc[ri])+')','<b>'+f3(ne.fm)+'</b>',f3(ne.se),ne.f.map(f3).join(' · '),ne.chosen.map(function(c){return parTxt(k,c);}).join(' / ')]};});
+  H('tb4b',tbl(['모델 (탐색한 설정)','탐색 안의 최고점 (훈련 320명 전체로 채점)','한 표준오차 규칙이 고른 설정 (그 점수)','중첩 점수 (바깥 5겹 평균)','중첩 표준오차','바깥 조별 F1 (0~4번 조)','바깥 폴드 다섯이 고른 설정'],rows));
+  var bk=ORDER.reduce(function(a,k){return nestedKind(k).fm>nestedKind(a).fm?k:a;},ORDER[0]),nb=nestedKind(bk),within=ORDER.filter(function(k){return nestedKind(k).fm>=F.thr-1e-12;});
+  H('ro4b','중첩 점수 1등은 <b>'+KNAME[bk]+' '+f3(nb.fm)+'</b>, 그 표준오차는 <b>'+f3(nb.se)+'</b> 이므로 1등과 구별되지 않는 기준선은 <b>'+f3(F.thr)+'</b> 입니다. 이 기준선 이상인 모델은 <b>'+within.map(function(k){return KNAME[k]+' '+f3(nestedKind(k).fm);}).join(', ')+'</b> 이고, 그중 가장 단순한 모델은 <b>'+KNAME[F.kind]+'</b> 입니다. 탐색 안의 최고점은 설정을 고른 바로 그 점수라 중첩 점수보다 로지스틱 <b>'+sv(scOfK('logit')-nestedKind('logit').fm)+'</b>, 나무 <b>'+sv(scOfK('tree')-nestedKind('tree').fm)+'</b>, kNN <b>'+sv(scOfK('knn')-nestedKind('knn').fm)+'</b> 높습니다. 설정도 같은 규칙으로 고르므로, 최종 모델 '+KNAME[F.kind]+'의 설정은 탐색 안 최고점의 설정('+parTxt(F.kind,cfgList(F.kind)[firstMax(surfK(F.kind))])+')이 아니라 그 표준오차 안에서 가장 단순한 <b>'+parTxt(F.kind,F.par)+'</b> 입니다.');}
+function scOfK(k){return surfK(k)[firstMax(surfK(k))];}
+function draw4c(){
+  var m=MS4[S4.mi],runs=peekRuns(),p0=runs[0];$('oM4').textContent=m+'번';
+  var ci=peekPick(p0.res,0,m),c=COMBOS[ci],hi=honestIdx(p0),hc=COMBOS[hi];
+  var t=runs.map(function(rn,r){return rn.res[peekPick(rn.res,r,m)];}),tm=mean(t.map(function(x){return x[0];})),nm=mean(t.map(function(x){return x[1];}));
+  var ht=runs.map(function(rn){return rn.res[honestIdx(rn)];}),htm=mean(ht.map(function(x){return x[0];})),hnm=mean(ht.map(function(x){return x[1];}));
+  H('tb4c',tbl(['가짜 시험 조를 '+m+'번 들여다보고 고름','고른 설정','가짜 시험 조 '+NPS+'명 F1','새 학생 1,000명 F1','차이 (가짜 시험 조 − 새 학생)'],[
+    {c:['한 번 나눔 (시드 1000)','k='+c[0]+', p='+c[1],f3(p0.res[ci][0]),f3(p0.res[ci][1]),sv(p0.res[ci][0]-p0.res[ci][1])]},
+    {cls:'hi',c:['<b>20번 나눠 평균</b>','—',f3(tm),f3(nm),sv(tm-nm)]},
+    {c:['(비교) 훈련 쪽 256명 안에서 한 번 고름, 시드 1000','k='+hc[0]+', p='+hc[1],f3(p0.res[hi][0]),f3(p0.res[hi][1]),sv(p0.res[hi][0]-p0.res[hi][1])]},
+    {cls:'hi',c:['(비교) <b>훈련 쪽 안에서 한 번 고름, 20번 평균</b>','—',f3(htm),f3(hnm),sv(htm-hnm)]},
+    {cls:'hi',c:['<b>엿보기 효과</b> = 20번 평균 줄의 차이 − 비교 줄의 차이','—','','','<b>'+sv((tm-nm)-(htm-hnm))+'</b>']}]));
+  var pts1=MS4.map(function(mm,i){var tt=runs.map(function(rn,r){return rn.res[peekPick(rn.res,r,mm)];});return [i,mean(tt.map(function(x){return x[0];}))];}),
+      pts2=MS4.map(function(mm,i){var tt=runs.map(function(rn,r){return rn.res[peekPick(rn.res,r,mm)];});return [i,mean(tt.map(function(x){return x[1];}))];});
+  lineChart($('cv4c'),{xr:[-0.4,5.4],yr:[0.74,0.92],xt:[0,1,2,3,4,5],yt:[0.75,0.8,0.85,0.9],xl:'가짜 시험 조를 들여다본 설정 수 m',yl:'20번 나눈 평균 F1',h:230,xlab:function(v){return String(MS4[v]);},
+    series:[{pts:pts1,col:'warn',dots:true,w:2},{pts:pts2,col:'acc',dots:true,w:2}],vline:S4.mi,
+    hline:[{y:hnm,col:'good',lab:'훈련 쪽 안에서 고른 설정의 새 학생 F1 '+f3(hnm),dy:14}],
+    labels:[{x:5,y:pts1[5][1],t:'가짜 시험 조에서 본 F1',dy:-8,col:'warn',al:'right'},{x:5,y:pts2[5][1],t:'새 학생 F1',dy:16,col:'acc',al:'right'}]});
+  H('ro4c','가짜 시험 조에서 점수가 가장 높은 설정을 <b>'+m+'가지</b> 가운데 고르면, 20번 나눈 평균으로 가짜 시험 조 F1 은 <b>'+f3(tm)+'</b>, 같은 설정을 새 학생 1,000명에게 쓴 F1 은 <b>'+f3(nm)+'</b> 로 <b>'+sv(tm-nm)+'</b> 차이이고, 가짜 시험 조를 들여다보지 않고 훈련 쪽 안에서 한 번만 고르면 그 차이는 <b>'+sv(htm-hnm)+'</b> 입니다. 둘의 차이인 <b>엿보기 효과 '+sv((tm-nm)-(htm-hnm))+'</b> 가 들여다본 탓에 부푼 몫입니다. 한 번 나눈 줄은 '+NPS+'명이라 우연으로 위아래가 크게 흔들리므로, 부풀림은 20번 평균 줄로 읽습니다. 새 학생의 합격률('+pct(mean(YN),1)+'%)은 훈련 조('+pct(mean(YTR),1)+'%)와 달라 F1 수준이 처음부터 조금 다를 수 있으니, 엿보지 않은 줄의 차이('+sv(htm-hnm)+')가 어디서 오는지는 합격률 차이가 한 이유일 수 있으나 따로 가르는 실험을 하지 않았으므로 "다른 원인"으로 남깁니다.');}
+
+/* ═══════════ §5 시험 조를 한 번 열고 해석하기 ═══════════ */
+var S5={open:false,col:'hours',R:10};
+function finalFit(){return memo('final',function(){var F=FIN(),m=fitModel(F.kind,F.par,RTR,YTR,DER),pt=m.predict(RTE);return {kind:F.kind,par:F.par,pt:pt,c:conf(YTE,pt),all:conf(YTE,YTE.map(function(){return 1;})),bs:bootF1(YTE,pt,1000,77)};});}
+function impAll(){return memo('imp',function(){var F=FIN(),fits=impFits(F.kind,F.par),o={};NAMES.forEach(function(n){o[n]=permImp(fits,n,10);});
+  var drop={};NAMES.forEach(function(n){drop[n]=cvTr(F.kind,F.par,{derive:true,c:7,drop:n}).fm;});return {perm:o,drop:drop,base:o.hours.base};});}
+var CN5={hours:'공부 시간',quiz:'쪽지시험',sleep:'수면 시간',absent:'결석 일수',city:'도시'};
+function draw5a(){
+  var F=finalFit(),c=F.c;$('open5').disabled=S5.open;$('open5').textContent=S5.open?'시험 조 80명을 열었습니다':'시험 조 80명을 한 번 열어 채점하기';
+  $('land5').style.display=S5.open?'':'none';fillSm5();pyOutShow();
+  if(!S5.open){H('res5','<div class="note">아직 열지 않았습니다. 여는 순간 시험 조 80명을 한 번 판정하며, 쓰는 방법은 위에서 정한 <b>'+finName()+'</b> 입니다. 이 값은 바뀌지 않습니다. 이 쪽은 연습용이라 새로 고치면 다시 닫히지만, 실무에서는 한 번 열면 끝이고 다시 닫을 수 없습니다.</div>');H('rep5','');$('rep5').style.display='none';return;}
+  var lo=npPercentile(F.bs,2.5),hi=npPercentile(F.bs,97.5),I=impAll(),ne=nestedKind(F.kind),pte=mean(YTE),ptr=mean(YTR),se=Math.sqrt(pte*(1-pte)/YTE.length);
+  H('res5','<table class="gt" style="max-width:24rem"><tr><th></th><th>합격이라 찍음</th><th>불합격이라 찍음</th></tr><tr><td class="l">실제 합격</td><td>'+c.tp+'</td><td>'+c.fn+'</td></tr><tr><td class="l">실제 불합격</td><td>'+c.fp+'</td><td>'+c.tn+'</td></tr></table>'
+    +'<div class="tbwrap"><table class="gt"><tr><th class="l">시험 조 80명</th><th>정확도</th><th>정밀도</th><th>재현율</th><th>F1</th></tr><tr><td class="l">최종 모델</td><td>'+f3(c.acc)+'</td><td>'+f3(c.pre)+'</td><td>'+f3(c.rec)+'</td><td><b>'+f3(c.f1)+'</b></td></tr><tr><td class="l">기준선 (항상 합격)</td><td>'+f3(F.all.acc)+'</td><td>'+f3(F.all.pre)+'</td><td>'+f3(F.all.rec)+'</td><td>'+f3(F.all.f1)+'</td></tr></table></div>'
+    +'<div class="readout">시험 조 F1 <b>'+f3(c.f1)+'</b>, 80명을 1,000번 다시 뽑아 잰 95% 구간은 <b>'+f3(lo)+' ~ '+f3(hi)+'</b>(폭 '+f3(hi-lo)+'). 훈련 조 안에서 잰 값과 견주면 5겹 F1 <b>'+f3(I.base)+'</b>(구간 '+(I.base>=lo&&I.base<=hi?'안':'밖')+')·중첩 점수 <b>'+f3(ne.fm)+'</b>(구간 '+(ne.fm>=lo&&ne.fm<=hi?'안':'밖')+')입니다. 시험 조 값과의 차이는 각각 <b>'+sv(c.f1-I.base)+'</b>, <b>'+sv(c.f1-ne.fm)+'</b> 입니다. 시험 조 합격률은 <b>'+pct(pte,1)+'%</b> 로 훈련 조 '+pct(ptr,1)+'% 와 <b>'+f(Math.abs(pte-ptr)*100,1)+'%p</b> 다르고, 80명의 합격률은 표준오차만 해도 약 '+f(se*100,1)+'%p 흔들리므로 이 정도 차이는 우연으로 설명됩니다.</div>');
+  var order=NAMES.slice().sort(function(a,b){return mean(I.perm[b].drops)-mean(I.perm[a].drops);}),dorder=NAMES.slice().sort(function(a,b){return I.drop[a]-I.drop[b];}),
+      same=order.join()===dorder.join(),pairs=[],hq=[],qq=[];
+  RTR.forEach(function(r){if(r.hours!==null&&r.quiz!==null){hq.push(r.hours);qq.push(r.quiz);}});
+  var cityD=I.perm.city.drops;
+  $('rep5').style.display='block';
+  H('rep5','<b>결과 보고 문장</b> (숫자는 위 계산에서 가져옵니다)<br>1) 합격 여부(70점 이상)를 가려내기 위해 공부 시간·쪽지시험·수면 시간·결석 일수·도시 다섯 열로 '+modelSentence(F.kind,F.par)+' 모델을 썼고, 모델과 설정은 훈련 320명 안에서만 골랐습니다.<br>'
+    +'2) 시험 조 '+TE.length+'명에서 F1 은 <b>'+f3(c.f1)+'</b>(정밀도 '+f3(c.pre)+', 재현율 '+f3(c.rec)+', 정확도 '+f3(c.acc)+'), 항상 합격이라 찍는 기준선의 F1 은 '+f3(F.all.f1)+' 입니다. 95% 구간은 '+f3(lo)+' ~ '+f3(hi)+' 로 넓어서, 80명이라는 크기가 말할 수 있는 정밀도의 한계입니다.<br>'
+    +'3) 열 값을 섞었을 때 5겹 F1 이 많이 떨어진 순서는 '+order.map(function(n){return CN5[n]+'('+f3(mean(I.perm[n].drops))+')';}).join(', ')+' 이고, 그 열을 빼고 다시 맞추었을 때 떨어진 순서는 '+dorder.map(function(n){return CN5[n]+'('+f3(I.base-I.drop[n]).replace('-','−')+')';}).join(', ')+' 입니다. '
+    +(same?'두 순서가 같으므로 이 모델이 많이 쓰는 열이 곧 없으면 아픈 열입니다. ':'두 순서가 다른 열은 닮은 열이 대신해 주기 때문입니다. 예를 들어 공부 시간과 쪽지시험의 상관계수는 '+f(corrOf(hq,qq),2)+' 로 매우 닮아, 한 열을 빼면 다른 열이 몫을 이어받아 덜 떨어지지만 값만 섞으면 두 열이 어긋나 더 떨어집니다. ')
+    +'도시는 섞기 하락이 '+f3(mean(cityD))+'(최소 '+f3(Math.min.apply(null,cityD))+' ~ 최대 '+f3(Math.max.apply(null,cityD))+')로 0 근처이고, 빼고 다시 맞춘 점수의 변화도 '+sv(I.drop.city-I.base)+' 로 거의 없어 점수에 쓰이지 않는 열로 읽습니다. 이는 이 모델이 열을 얼마나 쓰는가이고, 그 열이 합격의 원인이라는 뜻이 아닙니다.<br>'
+    +'4) 한계: 400명 가운데 80명만이 시험 조라 구간이 넓고, 한 학원에서 뽑은 표본이라 다른 학원의 학생에게 같은 점수가 나온다고 말할 수 없으며, 시험 조 합격률('+pct(pte,1)+'%)이 훈련 조('+pct(ptr,1)+'%)와 조금 다릅니다. 열 하나를 바꾸어 합격이 바뀐다는 인과 주장은 하지 않습니다.<br><span style="font-size:.86rem">(실제 시험에서는 4)에 문제가 준 자료의 실제 한계를 이 틀로 씁니다.)</span>');}
+function draw5b(){
+  var I=impAll(),col=S5.col,R=S5.R;$('oR5').textContent=R+'번';btns('md5c',NAMES.map(function(n){return [n,CN5[n]];}),col,'v');
+  var dr=I.perm[col].drops.slice(0,R),s=setup($('cv5'),250);
+  if(s){var ctx=s.x,c0=C(),r={x:54,y:16,w:s.w-74,h:176},mx=Math.max(0.3,Math.max.apply(null,NAMES.map(function(n){return Math.max.apply(null,I.perm[n].drops);}))*1.15),
+      g=frame(ctx,c0,r,[0.5,10.5],[-0.05,mx],[1,2,3,4,5,6,7,8,9,10],niceTicks(0,mx,5).ticks,'섞은 차례 (번)','5겹 F1 하락');
+    line(ctx,r.x,g.Y(0),r.x+r.w,g.Y(0),c0.rule,1.2);
+    dr.forEach(function(d,i){dotAt(ctx,g.X(i+1),g.Y(d),5,c0.acc,0.9);});
+    var mu=mean(dr);line(ctx,r.x,g.Y(mu),r.x+r.w,g.Y(mu),c0.warn,1.6,[6,4]);ltxt(ctx,'점선 = '+CN5[col]+' 평균 하락 '+f3(mu),r.x+r.w-4,r.y+r.h-8,c0.warn,'right','12px sans-serif',c0.card);}
+  H('tb5',tbl(['열','섞기 10번 평균 하락','가장 작은 값 ~ 가장 큰 값','열을 빼고 다시 맞춘 5겹 F1','(기준 '+f3(I.base)+' 대비)'],NAMES.map(function(n){var d=I.perm[n].drops;return {cls:n===col?'hi':'',c:[CN5[n],f3(mean(d)),f3(Math.min.apply(null,d))+' ~ '+f3(Math.max.apply(null,d)),f3(I.drop[n]),sv(I.drop[n]-I.base)]};})));
+  var dv=I.drop[col]-I.base,mm=mean(dr);
+  H('ro5','<b>'+CN5[col]+'</b> 열을 '+R+'번 섞으면 5겹 F1 이 '+f3(Math.min.apply(null,dr))+' ~ '+f3(Math.max.apply(null,dr))+' 만큼 떨어졌고 평균은 <b>'+f3(mm)+'</b> 입니다. 이 열을 아예 빼고 다시 맞추면 5겹 F1 이 <b>'+f3(I.drop[col])+'</b> 로 기준(<b>'+f3(I.base)+'</b>)보다 <b>'+f3(Math.abs(dv))+'</b> '+(Math.abs(dv)<0.0005?'같습니다.':(dv<0?'낮습니다.':'높습니다.'))+(mm>0.03&&dv>-0.005?' 섞으면 크게 떨어지는데 빼도 점수가 그대로이거나 오르므로, 이 모델은 이 열을 쓰지만 없어도 같은 점수를 냅니다.':'')+(mm>0.03&&dv<-0.02?' 섞어도 빼도 떨어지므로 이 열은 점수에 실제로 보탬이 됩니다.':'')+(mm<0.02&&Math.abs(dv)<0.01?' 섞어도 빼도 거의 달라지지 않으므로 이 모델은 이 열을 쓰지 않습니다. 섞기 하락이 0 근처에서 흔들리는 모습이 "쓰이지 않는 열"의 기준입니다.':''));}
+
+/* ═══════════ 요약·값 채우기 ═══════════ */
+function setQna(){var p=pct(mean(YTR),0);document.querySelectorAll('.qna').forEach(function(e){var q=e.getAttribute('data-q');if(q&&q.indexOf('__P__')>=0)e.setAttribute('data-q',q.replace('__P__',p));});}
+function pyOutShow(){T('pyOut',PY_OUT.split('\n').map(function(l){return (!S5.open&&/^5\) (최종|시험 조)/.test(l))?'5) (시험 조를 열면 보입니다)':l;}).join('\n'));}
+function fillQv(){setQna();var F=FIN(),lg=cvTr('logit',null,DER),kn=cvTr('knn',KNN0,DER),ne=nestedKind(F.kind);
+  qv('tdiff',tDiff());qv('n',NALL);qv('ntr',TR.length);qv('nte',TE.length);qv('ptr',f3(mean(YTR)));qv('ptrp',pct(mean(YTR),1));qv('pall',pct(mean(Y),1));qv('npass',sum(Y));qv('nfail',NALL-sum(Y));
+  qv('nh',ROWS.filter(function(r){return r.hours===null;}).length);qv('nq',ROWS.filter(function(r){return r.quiz===null;}).length);
+  qv('nhtr',RTR.filter(function(r){return r.hours===null;}).length);qv('nqtr',RTR.filter(function(r){return r.quiz===null;}).length);
+  qv('finname',finName());qv('finkind',KNAME[F.kind]);qv('fincfg',parTxt(F.kind,F.par));qv('sc40',f3(scOfK('knn')));qv('nestf',f3(ne.fm));qv('lgf',f3(lg.fm));qv('knf',f3(kn.fm));qv('nnew',NEW.length);qv('nps',NPS);qv('ntr2',TR.length-NPS);
+  var b1=conf(YTR,s1pred('all',0)),b0=conf(YTR,s1pred('none',0));qv('acc0',f3(b0.acc));qv('acc1',f3(b1.acc));qv('f1all',f3(b1.f1));
+  qv('medh',f(prepFit(RTR,DER).med.hours,2));qv('medq',f(prepFit(RTR,DER).med.quiz,0));
+  var fo=FOLDS[0];qv('nfold',fo.te.length);qv('nfoldtr',fo.tr.length);
+  function chk(nm){var m=RTR.filter(function(r){return r[nm]===null;}),o=RTR.filter(function(r){return r[nm]!==null;}),ym=mean(m.map(function(r){return r.score>=70?1:0;})),yo=mean(o.map(function(r){return r.score>=70?1:0;})),
+      se=Math.sqrt(ym*(1-ym)/m.length+yo*(1-yo)/o.length);return {n:m.length,ym:ym,yo:yo,d:ym-yo,se:se,no:o.length,lab:nm==='hours'?'공부 시간':'쪽지시험'};}
+  var c1=chk('hours'),c2=chk('quiz');
+  H('chk2',[c1,c2].map(function(c){return c.lab+'이 빈 학생 '+c.n+'명의 합격률은 '+pct(c.ym,1)+'%, 값이 있는 '+c.no+'명은 '+pct(c.yo,1)+'% 로 차이는 '+f(c.d*100,1)+'%p 이고, 표준오차(7장)는 '+f(c.se*100,1)+'%p 입니다. 차이가 표준오차의 '+f(Math.abs(c.d)/c.se,1)+'배라 '+(Math.abs(c.d)/c.se<2?'우연으로 설명되는 크기입니다.':'우연으로 보기 어려운 크기입니다.');}).join('<br>'));}
+function fillSum(){var M0=cmp3(true),L=leakRows('logit');
+  H('sm1','훈련 '+TR.length+'명 · 시험 '+TE.length+'명(봉인). 기준선 정확도 항상 불합격 '+f3(conf(YTR,s1pred('none',0)).acc)+' · 항상 합격 '+f3(conf(YTR,s1pred('all',0)).acc)+', F1 '+f3(conf(YTR,s1pred('none',0)).f1)+' · '+f3(conf(YTR,s1pred('all',0)).f1));
+  H('sm2','로지스틱 5겹 F1 폴드 안 '+f3(L.inner.fm)+' · 분할 전 '+f3(L.outside.fm)+' · 정답 보고 채우기 '+f3(L.answer.fm)+'. 수면 새 열: '+f3(cvTr('logit',null,RAWO).fm)+' → '+f3(cvTr('logit',null,DER).fm));
+  H('sm3',M0.map(function(r){return r.n.split(' ')[0]+' '+f3(r.c.fm);}).join(' · ')+' (5겹 F1, 새 열 있음)');
+  var sc=surf40();H('sm4','세 모델 중첩 점수 '+ORDER.map(function(k){return KNAME[k]+' '+f3(nestedKind(k).fm);}).join(' · ')+', 규칙이 고른 방법 '+finName()+'. kNN 예산 8 격자·무작위 평균 '+f3(mean([0,1,2,3,4].map(function(o){return sc[comboIdx(bestOf(sc,gridCombos(8,o)))];})))+'·'+f3(mean([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19].map(function(s){return sc[comboIdx(bestOf(sc,randCombos(8,s)))];}))));
+  fillSm5();}
+function fillSm5(){if(!S5.open){H('sm5','시험 조를 §5 에서 연 뒤에 채워집니다.');return;}var F=finalFit(),I=impAll();
+  H('sm5','시험 조 F1 '+f3(F.c.f1)+' (구간 '+f3(npPercentile(F.bs,2.5))+' ~ '+f3(npPercentile(F.bs,97.5))+'), 정확도 '+f3(F.c.acc)+'. 섞기 하락 '+NAMES.map(function(n){return CN5[n]+' '+f3(mean(I.perm[n].drops));}).join(' · '));}
+function drawAll(){draw1a();draw1b();draw2a();draw2b();draw3b();draw4a();draw4c();draw5b();}
+buildTables();fillQv();fillSum();draw3a();drawAll();draw4b();draw5a();
+T('pyCode',PY_CODE);pyOutShow();
+$('dlCsv').addEventListener('click',function(){dl('grade11.csv',[csvText()]);});
+$('togTb').addEventListener('click',function(){var b=$('dtabBox'),o=b.style.display==='none';b.style.display=o?'':'none';$('togTb').textContent=o?'파일 접기':'파일 펼치기';});
+onBtn('md1c',function(b){S1.col=b.getAttribute('data-v');draw1a();});
+onBtn('md1p',function(b){S1.mode=b.getAttribute('data-v');draw1b();});$('sT1').addEventListener('input',draw1b);
+onBtn('md2m',function(b){S2.m=b.getAttribute('data-v');draw2a();});$('sC2').addEventListener('input',draw2b);$('ck2').addEventListener('change',draw2b);
+onBtn('md3s',function(b){S3.step=b.getAttribute('data-v');draw3a();});
+onBtn('md3d',function(b){S3.derive=b.getAttribute('data-v')==='1';draw3b();});onBtn('md3m',function(b){S3.met=b.getAttribute('data-v');draw3b();});
+$('sB4').addEventListener('input',function(){S4.bi=+this.value;draw4a();});$('sO4').addEventListener('input',function(){S4.off=+this.value;draw4a();});$('sS4').addEventListener('input',function(){S4.seed=+this.value;draw4a();});
+$('sM4').addEventListener('input',function(){S4.mi=+this.value;draw4c();});
+$('open5').addEventListener('click',function(){S5.open=true;draw5a();});
+onBtn('md5c',function(b){S5.col=b.getAttribute('data-v');draw5b();});$('sR5').addEventListener('input',function(){S5.R=+this.value;draw5b();});
+window.addEventListener('resize',drawAll);
+
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

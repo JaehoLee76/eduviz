@@ -1,0 +1,855 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 43장 · 텍스트 마이닝 (전처리·TF-IDF·코사인 유사도·토픽 모델링·감성 분석)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../adp/apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fb:disabled{opacity:.45;cursor:default}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.gt td.l2{text-align:left}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.gt td.bad{color:var(--bad);font-weight:700}
+.gt td.ok{color:var(--good);font-weight:700}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+td.l2{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.eq math[display="block"]{margin:1.1rem 0}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+.rep b{color:var(--accent)}
+.fb.onA{background:var(--warn);color:var(--paper);border-color:var(--warn)}
+.fb.onB{background:var(--good);color:var(--paper);border-color:var(--good)}
+.fb.onS{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td.l2{text-align:left}
+.cards5{display:grid;gap:.4rem}
+.cards5 .fb{text-align:left;font-weight:500;line-height:1.4;width:100%}
+.fb.ok{border-color:var(--good);border-width:2px}
+.fb.no{border-color:var(--bad);border-width:2px}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+code.re{overflow-wrap:anywhere;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;background:var(--code);padding:.1rem .3rem;border-radius:5px}
+.sc{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:9px;padding:.5rem .7rem;margin:.45rem 0;background:var(--card);font-size:.88rem;line-height:1.5}
+.sc.hit{border-left-color:var(--good)}.sc.miss{border-left-color:var(--bad)}.sc.neu{border-left-color:var(--warn)}
+.sc small{display:block;margin-top:.25rem;color:var(--soft);font-size:.82rem}
+.gt td.col,.gt th.col{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:800}
+.gt td.z{color:var(--soft);opacity:.55}
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<body>
+<div class="wrap">
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 분석기법 보강 · 텍스트 마이닝</span></nav>
+
+<p class="eyebrow">빅데이터 분석 43장 · 문서형 실험실</p>
+<h1>글을 숫자로 바꿔 읽는다 — 다듬기·낱말 세기·TF-IDF·코사인 유사도·토픽 찾기·감성 판정 (텍스트 마이닝)<small>앞 편(42장)은 값이 일어난 순서가 정보인 숫자를 다뤘고, 이 편은 숫자가 아닌 글을 다룹니다. 컴퓨터는 문장을 그대로 읽지 못하므로 글을 칸이 있는 표로 바꾸는 일에서 시작합니다. 낱말로 쪼개고 정리해 문서마다 낱말을 세고(§1), 흔한 낱말의 값을 깎아 문서를 대표하는 낱말을 가려내고(§2), 문서끼리 얼마나 닮았는지 재고(§3), 닮은 까닭을 숨은 주제로 설명해 보고(§4), 마지막으로 글이 좋은 뜻인지 나쁜 뜻인지 판정합니다(§5). 화면의 숫자는 §6 의 Python 코드 출력과 같은 값입니다.</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 전처리 네 단계마다의 토큰 수·서로 다른 낱말 수, 문서-단어 행렬의 크기와 많이 나온 낱말, 한 문서의 TF-IDF 상위 낱말, 문서 쌍 코사인 유사도에서 가장 닮은 쌍과 길이를 늘렸을 때의 코사인·유클리드 거리, 토픽 둘의 상위 낱말과 시드를 바꿨을 때의 차이, 사전 기반 감성 점수의 정확도와 나이브 베이즈 한 문서씩 빼기 정확도입니다.">
+  <b>[문제]</b> 한 영화 소개 사이트가 영화평 8편을 모았습니다. 한 편은 한 문장이고, 사람이 읽고 긍정(1) 또는 부정(0) 라벨을 붙여 두었습니다. 아래 글은 설명을 위해 만든 가상의 예입니다. 이 8편이 분석 대상 전부이고, 새 영화평을 맞히는 문제가 아니라 이 8편을 숫자로 바꿔 읽는 문제입니다. 문제문 속 전문 용어는 각 절에서 처음 나올 때 풀어 줍니다.
+  <ol>
+    <li><b>영화평 8편과 라벨</b> — 아래 단추로 표를 펼칠 수 있습니다. 문서 번호는 D1~D8 이라 부르고, 이 번호는 이 편 어디서나 같은 글을 가리킵니다.</li>
+  </ol>
+  <b>이 자료로 무엇을 묻는가</b> — 다섯 가지이고 모두 답안의 길입니다.
+  <ol>
+    <li>전처리 네 단계마다 토큰 수와 서로 다른 낱말 수를 쓰고, 문서-단어 행렬의 크기와 가장 많이 나온 낱말을 쓰세요(§1).</li>
+    <li>낱말별 문서 빈도와 IDF 를 구하고, 한 문서에서 빈도 순위와 TF-IDF 순위가 어떻게 다른지 쓰세요(§2).</li>
+    <li>문서 쌍의 코사인 유사도 행렬에서 가장 닮은 쌍을 쓰고, 한 문서를 길게 쓰면 코사인과 유클리드 거리가 어떻게 되는지 쓰세요(§3).</li>
+    <li>토픽 둘의 상위 낱말을 쓰고, 시작 시드를 바꾸면 무엇이 달라지는지 쓰세요(§4).</li>
+    <li>사전 기반 감성 점수의 정확도와 부정어 처리의 영향, 나이브 베이즈의 한 문서씩 빼기 정확도, 함정 문장의 판정을 쓰세요(§5).</li>
+  </ol>
+  <div class="fbrow"><button class="fb" id="togD" type="button">영화평 8편 한 번에 보기 (펼치기)</button></div>
+  <div class="dtab" id="dtabAll" style="display:none">
+    <div class="tbwrap"><table class="gt" id="dtA"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>글이 코드 안에 들어 있어 따로 내려받을 파일이 없습니다(실제 시험에서는 이 자리에 <code>pd.read_csv</code> 로 글이 든 열을 읽습니다). §6 의 코드를 <code>tm43.py</code> 라는 이름으로 저장합니다.</li>
+    <li>같은 폴더에서 터미널에 <code>python tm43.py</code> 를 입력하면 몇 초 안에 끝나고 출력 줄이 나옵니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>표·수치·낱말 세기 도구가 필요하므로 코드를 돌리기 전에 터미널에서 <code>pip install numpy scikit-learn</code> 을 한 번 실행합니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>말뭉치·문서·토큰·어휘·토큰화·소문자화·불용어·어간 추출·표제어 추출·문서-단어 행렬 — §1</li>
+    <li>빈도(tf)·문서 빈도(df)·IDF·TF-IDF·길이 정규화 — §2</li>
+    <li>벡터·내적·코사인 유사도·유클리드 거리 — §3</li>
+    <li>토픽·LDA·깁스 표집·반복·시드·로그 확률 — §4</li>
+    <li>극성·감성 사전·부정어 처리·나이브 베이즈·한 문서씩 빼기 — §5</li>
+  </ol>
+  <div class="note"><b>비슷해 보이는 낱말</b> — 이 편에서 헷갈리기 쉬운 짝입니다. <b>LDA</b> 는 이 편에서 <b>잠재 디리클레 할당</b>(latent Dirichlet allocation, 글에서 토픽을 찾는 방법)이고, 23장 판별 분석의 LDA(선형 판별 분석)과 이름의 약자만 같고 전혀 다른 방법입니다. <b>토큰</b>은 글을 잘라 얻은 낱말 하나하나(같은 낱말이 두 번 나오면 두 토큰)이고 <b>어휘</b>는 서로 다른 낱말의 모임입니다. 이 편은 토큰 수와 어휘의 크기(서로 다른 낱말 수)를 늘 따로 씁니다. <b>빈도</b>(tf)는 한 문서 안에서 낱말이 나온 횟수이고, <b>문서 빈도</b>(df)는 그 낱말이 들어 있는 문서의 수입니다. <b>정규화</b>는 이 편에서 벡터의 길이를 1로 맞추는 일만 가리키며, 14장의 표준화(평균을 빼고 표준편차로 나눔)와 다릅니다. <b>라벨</b>은 사람이 붙인 정답(긍정 1·부정 0)이고, 토픽의 이름은 라벨이 아니라 사람이 해석해서 붙이는 말입니다.</div>
+  <div class="note"><b>문자 약속</b>: <b>N</b> 은 문서 수(8), <b>V</b> 는 어휘의 크기(서로 다른 낱말 수), <b>w</b> 는 낱말 하나, <b>d</b> 는 문서 번호, <b>K</b> 는 토픽 수, <b>α</b>(알파)·<b>β</b>(베타)는 토픽 찾기에서 아직 아무것도 모를 때 두는 가벼운 가정의 크기(이 편은 α = <span class="kA"></span>, β = <span class="kB"></span> 로 고정), <b>k</b> 는 §3 에서 문서의 길이 배수(같은 글이 k번 들어 있는 문서, k = 1 은 원문), §4 의 식에서 토픽 번호로 쓰되 각 절에서 어느 뜻인지 밝힙니다. 수는 따로 밝히지 않으면 위 문제의 자료에서 센 값입니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 글을 읽는 여섯 걸음, <b>다듬기 → 세기 → 무게 달기 → 견주기 → 주제 찾기 → 감성 읽기</b> 입니다. 다듬기는 글을 낱말로 쪼개 같은 낱말끼리 모으는 일, 세기는 문서마다 낱말이 몇 번 나왔는지 표로 만드는 일, 무게 달기는 흔한 낱말의 값을 깎고 드문 낱말의 값을 올리는 일, 견주기는 문서끼리 얼마나 닮았는지 재는 일, 주제 찾기는 닮은 까닭을 낱말 묶음으로 설명해 보는 일, 감성 읽기는 글이 좋은 뜻인지 나쁜 뜻인지 판정하는 일입니다. 실기 답안도 같은 순서(전처리 → 문서-단어 행렬 → TF-IDF → 유사도 → 토픽 → 감성 → 해석 서술)로 씁니다. 이 편이 정한 약속 — 불용어 17개, 토픽 수 K = 2, α = <span class="kA"></span>, β = <span class="kB"></span>, 400번 반복 — 은 설명을 위한 값이고, 문제가 값을 주면 그대로 따릅니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th></tr>
+    <tr><td>§1 글을 표로</td><td class="l">토큰화·소문자화·불용어 제거·어간 추출, 문서-단어 행렬</td><td><b>다듬기</b> · <b>세기</b> (두 걸음에 걸침)</td></tr>
+    <tr><td>§2 흔한 낱말의 값을 깎기</td><td class="l">문서 빈도·IDF·TF-IDF</td><td><b>무게 달기</b></td></tr>
+    <tr><td>§3 문서끼리 닮은 정도</td><td class="l">코사인 유사도와 유클리드 거리, 문서 길이의 영향</td><td><b>견주기</b></td></tr>
+    <tr><td>§4 숨은 주제</td><td class="l">토픽 모델링(LDA)과 시드에 따른 흔들림</td><td><b>주제 찾기</b></td></tr>
+    <tr><td>§5 좋은 글인가 나쁜 글인가</td><td class="l">감성 사전·부정어 처리·나이브 베이즈</td><td><b>감성 읽기</b></td></tr>
+    <tr><td>§6 답안과 요점</td><td class="l">Python 코드와 출력, 시험 환경에서 쓰는 코드, 답안 문장 예, 외울 것</td><td>전 걸음</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§6 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 컴퓨터는 글을 읽지 못한다: 글을 칸이 있는 표로 바꾸려면 어디까지 다듬어야 하나</h2>
+<p class="where">뼈대 걸음 <b>다듬기 → 세기</b> — 글을 낱말로 쪼개 정리한 뒤, 문서마다 낱말을 셉니다.</p>
+<p style="font-size:.94rem" id="p1a"></p>
+<p style="font-size:.94rem" id="p1b"></p>
+<div class="read"><b>무엇을 볼지</b> — 1) 단계 단추를 차례로 눌러 토큰 수와 서로 다른 낱말 수가 어느 단계에서 줄어드는지 2) 막대 그림의 많이 나온 낱말이 단계마다 어떻게 바뀌는지(and·was 같은 말이 언제 사라지는지) 3) 고른 문서가 네 단계를 지나며 어떻게 줄어드는지<span id="hint1"></span>.</div>
+<div class="lab">
+  <div class="labtitle">같은 8편 — 어느 단계까지 다듬느냐에 따라 달라지는 낱말 세기</div>
+  <div class="rowlab">다듬는 단계 고르기 (앞 단계를 모두 거친 뒤 이 단계까지 적용합니다)</div>
+  <div class="fbrow" id="f1s"></div>
+  <div class="rowlab">살펴볼 문서</div>
+  <div class="fbrow" id="f1d"></div>
+  <div class="tbwrap"><table class="gt" id="tb1s"></table></div>
+  <div><canvas id="cv1"></canvas></div>
+  <div class="readout" id="ro1"></div>
+  <div class="rowlab" id="tl1"></div>
+  <div class="tbwrap"><table class="gt" id="tb1d"></table></div>
+  <p class="note" id="tb1n"></p>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<div class="qna" data-label="표제어 추출과 어간 추출은 어떻게 다른가요?" data-q="표제어 추출과 어간 추출은 어떻게 다른가요?">
+  <p id="qa1a"></p>
+</div>
+<div class="qna" data-label="불용어 목록은 누가 정하고 항상 빼도 되나요?" data-q="불용어 목록은 누가 정하나요? 항상 빼도 되나요?">
+  <p id="qa1b"></p>
+</div>
+<div class="qna" data-label="한국어 글은 어떻게 쪼개나요?" data-q="한국어 글은 낱말로 어떻게 쪼개나요?">
+  <p id="qa1c"></p>
+</div>
+<p style="font-size:.94rem" id="ret1"></p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 많이 나온 낱말이 중요한 낱말인가: 어느 문서에나 있는 낱말은 어느 문서도 대표하지 못한다</h2>
+<p class="where">뼈대 걸음 <b>무게 달기</b> — §1 의 어간 추출까지 마친 표에서 낱말마다 무게를 답니다.</p>
+<p style="font-size:.94rem" id="p2a"></p>
+<p style="font-size:.94rem" id="p2b"></p>
+<div class="eq">
+  <span class="eqlab">IDF — 문서 빈도가 클수록 작아지는 무게</span>
+  <math display="block"><mrow><mi>IDF</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mi>ln</mi><mfrac><mrow><mn>1</mn><mo>+</mo><mi>N</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>df</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>+</mo><mn>1</mn></mrow></math>
+  <span class="note" id="idfNote"></span>
+</div>
+<div class="eq">
+  <span class="eqlab">TF-IDF — 이 문서에서 얼마나 자주 나오는가 × 다른 문서에서는 얼마나 드문가</span>
+  <math display="block"><mrow><mi>TF-IDF</mi><mo stretchy="false">(</mo><mi>d</mi><mo>,</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mi>tf</mi><mo stretchy="false">(</mo><mi>d</mi><mo>,</mo><mi>w</mi><mo stretchy="false">)</mo><mo>×</mo><mi>IDF</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">tf(d, w) 는 문서 d 안에서 낱말 w 가 나온 횟수(§1 표의 칸 값)입니다. 이름의 I 는 역(inverse)이라는 뜻으로, 문서 빈도가 클수록 값이 거꾸로 작아지기 때문에 붙었습니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 문서를 바꿔 가며 「빈도 등수」와 「TF-IDF 등수」가 어떻게 달라지는지, 빈도로는 같은 등수인 낱말들이 TF-IDF 로는 갈리는지 2) 가상 낱말이 들어 있는 문서 수 df 를 1 에서 8 로 올릴 때 IDF 와 TF-IDF 가 어떻게 깎이는지 3) 길이 맞춤을 켰을 때 값과 등수가 바뀌는지<span id="hint2"></span>.</div>
+<div class="lab">
+  <div class="labtitle">고른 문서의 낱말마다 빈도·문서 빈도·IDF·TF-IDF 를 나란히 보기</div>
+  <div class="rowlab">살펴볼 문서</div>
+  <div class="fbrow" id="f2d"></div>
+  <div class="rowlab">값 매기기: 길이 맞춤(각 문서의 TF-IDF 줄을 길이 1 로 나눔)</div>
+  <div class="fbrow" id="f2n"></div>
+  <div class="ctrl"><label for="s2m">가상 낱말 w* 가 들어 있는 문서 수 df (이 문서에는 2번 나옴)</label><input type="range" id="s2m" min="1" max="8" step="1" value="4"><output id="o2m"></output></div>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+  <div><canvas id="cv2a"></canvas></div>
+  <div><canvas id="cv2b"></canvas></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>TF-IDF</span><span><span class="dot" style="background:var(--warn)"></span>가상 낱말 w* 의 IDF(df 는 슬라이더)</span><span><span class="dot" style="background:var(--good)"></span>§1 어휘의 낱말(같은 df 끼리 한 점)</span></div>
+  <div class="readout" id="ro2"></div>
+</div>
+<div class="concl"><p id="cn2"></p></div>
+<div class="qna" data-label="딱 한 문서에만 나오는 낱말은 어떻게 되나요?" data-q="딱 한 문서에만 한 번 나온 낱말의 TF-IDF 는 어떻게 되나요?">
+  <p id="qa2a"></p>
+</div>
+<div class="qna" data-label="tf 를 횟수가 아닌 다른 값으로 쓰기도 하나요?" data-q="tf 를 횟수가 아닌 다른 값으로 쓰기도 하나요?">
+  <p id="qa2b"></p>
+</div>
+<p style="font-size:.94rem" id="ret2"></p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 문서가 닮았다는 것을 어떻게 재나: 직선 거리는 같은 내용을 길게 쓰면 멀어진다</h2>
+<p class="where">뼈대 걸음 <b>견주기</b> — §2 의 TF-IDF 줄을 문서의 위치로 보고 문서 쌍 사이를 잽니다.</p>
+<p style="font-size:.94rem" id="p3a"></p>
+<p style="font-size:.94rem" id="p3b"></p>
+<div class="eq">
+  <span class="eqlab">코사인 유사도 — 두 줄이 가리키는 방향이 얼마나 같은가</span>
+  <math display="block"><mrow><mi>cos</mi><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>a</mi><mi>j</mi></msub><msub><mi>b</mi><mi>j</mi></msub></mrow><mrow><msqrt><mrow><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>a</mi><mi>j</mi><mn>2</mn></msubsup></mrow></msqrt><mo>·</mo><msqrt><mrow><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>b</mi><mi>j</mi><mn>2</mn></msubsup></mrow></msqrt></mrow></mfrac></mrow></math>
+  <span class="note">a, b 는 두 문서의 줄(벡터)이고 j 는 낱말 번호입니다. 위는 두 줄의 내적(같은 칸끼리 곱해 더함), 아래는 두 줄의 길이를 곱한 값입니다.</span>
+</div>
+<div class="eq">
+  <span class="eqlab">유클리드 거리 — 40장에서 쓴 직선 거리를 낱말 칸 전체로 넓힌 것</span>
+  <math display="block"><mrow><mi>d</mi><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>a</mi><mi>j</mi></msub><mo>−</mo><msub><mi>b</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태의 8×8 표에서 가장 진한 칸(가장 닮은 쌍)과 0 으로 나오는 칸들 2) 문서 A 를 몇 배 길게 쓰는지 슬라이더를 올릴 때 코사인과 유클리드 거리가 각각 어떻게 움직이는지 3) 낱말의 무게를 「빈도」로 바꾸면 가장 닮은 쌍이 바뀌는지<span id="hint3"></span>.</div>
+<div class="lab">
+  <div class="labtitle">8편의 문서 쌍마다 코사인 유사도를 재고, 한 문서를 길게 써서 거리와 견주기</div>
+  <div class="rowlab">낱말의 무게 (줄에 들어가는 값)</div>
+  <div class="fbrow" id="f3w"></div>
+  <div class="rowlab">문서 A</div>
+  <div class="fbrow" id="f3a"></div>
+  <div class="rowlab">문서 B</div>
+  <div class="fbrow" id="f3b"></div>
+  <div class="ctrl"><label for="s3k">문서 A 의 길이 배수 k — 같은 글이 k번 들어 있는 문서 (k = 1 은 원문)</label><input type="range" id="s3k" min="1" max="6" step="1" value="1"><output id="o3k"></output></div>
+  <div><canvas id="cv3"></canvas></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="readout" id="ro3"></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<div class="qna" data-label="코사인 유사도가 음수가 되기도 하나요?" data-q="코사인 유사도가 음수가 되기도 하나요?">
+  <p id="qa3a"></p>
+</div>
+<div class="qna" data-label="길이를 1로 맞추면 코사인과 거리는 어떤 관계인가요?" data-q="벡터 길이를 1로 맞추면 유클리드 거리와 코사인 유사도는 어떤 관계인가요?">
+  <p id="qa3b"></p>
+</div>
+<div class="qna" data-label="코사인 유사도는 어디에 쓰나요?" data-q="코사인 유사도는 실무에서 어디에 쓰나요?">
+  <p id="qa3c"></p>
+</div>
+<p style="font-size:.94rem" id="ret3"></p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 닮았다는 점수는 알았지만 왜 닮았는지는 모른다: 문서 묶음 뒤의 주제를 낱말 묶음으로 설명하고 싶다</h2>
+<p class="where">뼈대 걸음 <b>주제 찾기</b> — §1 의 어간 추출까지 마친 토큰 40개에서 숨은 주제를 찾습니다.</p>
+<p style="font-size:.94rem" id="p4a"></p>
+<p style="font-size:.94rem" id="p4b"></p>
+<div class="eq">
+  <span class="eqlab">깁스 표집의 한 걸음 — 토큰 하나의 토픽을 다시 뽑는 확률 (그 토큰은 빼고 나머지 배정은 고정)</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>z</mi><mo>=</mo><mi>k</mi><mo>∣</mo><mtext>나머지 배정</mtext><mo stretchy="false">)</mo><mo>∝</mo><mo stretchy="false">(</mo><msub><mi>n</mi><mrow><mi>d</mi><mi>k</mi></mrow></msub><mo>+</mo><mi>α</mi><mo stretchy="false">)</mo><mo>×</mo><mfrac><mrow><msub><mi>n</mi><mrow><mi>k</mi><mi>w</mi></mrow></msub><mo>+</mo><mi>β</mi></mrow><mrow><msub><mi>n</mi><mi>k</mi></msub><mo>+</mo><mi>V</mi><mi>β</mi></mrow></mfrac></mrow></math>
+  <span class="note">z 는 이 토큰의 토픽 번호, n<sub>dk</sub> 는 이 문서에서 토픽 k 로 배정된 토큰 수, n<sub>kw</sub> 는 낱말 w 가 토픽 k 로 배정된 횟수(모든 문서 합), n<sub>k</sub> 는 토픽 k 로 배정된 토큰 전체 수입니다(세 수 모두 지금 뽑는 토큰은 뺀 값). 앞 항은 이 문서가 그 토픽을 이미 많이 쓰는가, 뒤 항은 그 토픽이 이 낱말을 많이 쓰는가이고, 둘이 함께 클수록 그 토픽이 뽑힐 확률이 큽니다.</span>
+</div>
+<div class="eq">
+  <span class="eqlab">결과를 읽는 두 값 — 문서별 토픽 몫 θ 와 토픽별 낱말 확률 φ</span>
+  <math display="block"><mrow><msub><mi>θ</mi><mrow><mi>d</mi><mi>k</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mrow><mi>d</mi><mi>k</mi></mrow></msub><mo>+</mo><mi>α</mi></mrow><mrow><msub><mi>n</mi><mi>d</mi></msub><mo>+</mo><mi>K</mi><mi>α</mi></mrow></mfrac><mo>,</mo><mspace width="2em"/><msub><mi>φ</mi><mrow><mi>k</mi><mi>w</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mrow><mi>k</mi><mi>w</mi></mrow></msub><mo>+</mo><mi>β</mi></mrow><mrow><msub><mi>n</mi><mi>k</mi></msub><mo>+</mo><mi>V</mi><mi>β</mi></mrow></mfrac></mrow></math>
+  <span class="note">n<sub>d</sub> 는 문서 d 의 토큰 수입니다. θ 는 한 문서 안에서 토픽 k 가 차지하는 몫이고 문서마다 K 개 몫의 합이 1, φ 는 토픽 k 가 낱말 w 를 낼 확률이고 토픽마다 V 개 확률의 합이 1 입니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 반복 슬라이더를 0 에서 400 으로 올릴 때 로그 확률이 처음에는 오르다가 어디서부터 오르내리기만 하는지, 그 뒤에도 상위 낱말과 문서별 토픽 몫이 계속 바뀌는지 2) 시드 단추 1~6 을 눌러 같은 400번 반복 뒤에도 토픽이 달라지는지, 로그 확률이 가장 높은 시드를 믿어도 되는지 3) K 를 2 에서 8 로 올릴 때 토픽이 문서와 어떻게 맞물리는지<span id="hint4"></span>.</div>
+<div class="lab">
+  <div class="labtitle">토큰마다 토픽 번호를 반복해서 다시 뽑아 보기 (고정 시드 난수)</div>
+  <div class="rowlab">토픽 수 K</div>
+  <div class="fbrow" id="f4k"></div>
+  <div class="rowlab">시드 (난수 발생기의 시작값 — 같은 시드는 언제나 같은 결과)</div>
+  <div class="fbrow" id="f4s"></div>
+  <div class="ctrl"><label for="s4i">깁스 표집 반복 횟수 (한 번 = 토큰 40개를 한 바퀴)</label><input type="range" id="s4i" min="0" max="9" step="1" value="9"><output id="o4i"></output></div>
+  <div class="tbwrap"><table class="gt" id="tb4"></table></div>
+  <div><canvas id="cv4"></canvas></div>
+  <div class="readout" id="ro4"></div>
+  <div class="rowlab" id="tl4"></div>
+  <div class="tbwrap"><table class="gt" id="tb4s"></table></div>
+</div>
+<div class="concl"><p id="cn4"></p></div>
+<div class="qna" data-label="토픽 수 K 는 어떻게 정하나요?" data-q="토픽 수 K 는 어떻게 정하나요?">
+  <p id="qa4a"></p>
+</div>
+<div class="qna" data-label="깁스 표집은 몇 번 반복해야 하나요?" data-q="깁스 표집은 몇 번 반복해야 하고, 왜 시드마다 결과가 다른가요?">
+  <p id="qa4b"></p>
+</div>
+<p style="font-size:.94rem" id="ret4"></p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 토픽에는 이름이 붙을 뿐 호평인지 혹평인지는 말해 주지 않는다: 글 하나의 좋고 나쁨을 직접 판정하고 싶다</h2>
+<p class="where">뼈대 걸음 <b>감성 읽기</b> — 낱말을 센 표 대신 글 그대로의 낱말(불용어를 빼지 않음)로 판정합니다.</p>
+<p style="font-size:.94rem" id="p5a"></p>
+<p style="font-size:.94rem" id="p5b"></p>
+<div class="eq">
+  <span class="eqlab">나이브 베이즈의 점수 — 긍정·부정 두 라벨 중 점수가 큰 쪽으로 판정</span>
+  <math display="block"><mrow><mi>score</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><mi>ln</mi><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo>+</mo><munder><mo>∑</mo><mi>w</mi></munder><mi>ln</mi><mfrac><mrow><msub><mi>n</mi><mrow><mi>y</mi><mi>w</mi></mrow></msub><mo>+</mo><mn>1</mn></mrow><mrow><msub><mi>n</mi><mi>y</mi></msub><mo>+</mo><mi>V</mi></mrow></mfrac></mrow></math>
+  <span class="note">y 는 라벨(긍정 또는 부정), P(y) 는 훈련 문서 중 그 라벨의 비율, n<sub>yw</sub> 는 훈련 문서 중 라벨 y 의 글에서 낱말 w 가 나온 횟수, n<sub>y</sub> 는 라벨 y 의 글 전체 낱말 수, V 는 훈련 글의 어휘 크기입니다. 합은 판정할 문장에 든 낱말(훈련 글에 있던 것만)에 대해 더합니다. 분자의 +1 은 한 번도 못 본 쪽에서 확률이 0 이 되어 점수가 사라지는 일을 막습니다.</span>
+</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 처음 상태에서 사전이 틀리는 문서와 그 까닭(어느 낱말이 뒤집혔는지) 2) 부정어 처리를 껐을 때 정확도와 함정 문장 「not terrible」의 판정이 어떻게 바뀌는지 3) great 한 낱말의 점수를 −3 에서 +3 으로 움직일 때 세 문장(함정 2·같은 낱말 시험 1·2)을 모두 맞히는 점수가 있는지, 부정어 앞 단어 수를 바꿀 때 문장의 점수가 언제 갈리는지<span id="hint5"></span>.</div>
+<div class="lab">
+  <div class="labtitle">사전 점수와 나이브 베이즈로 같은 글을 판정해 정답과 견주기</div>
+  <div class="rowlab">부정어(not·never·no) 처리</div>
+  <div class="fbrow" id="f5n"></div>
+  <div class="ctrl"><label for="s5w">부정어 앞 몇 단어까지 뒤집나</label><input type="range" id="s5w" min="1" max="6" step="1" value="3"><output id="o5w"></output></div>
+  <p class="note" id="n5w"></p>
+  <div class="rowlab">사전의 낱말 점수 바꾸기 — 낱말을 고르고 점수를 움직입니다</div>
+  <div class="fbrow" id="f5w"></div>
+  <div class="ctrl"><label for="s5s" id="l5s">고른 낱말의 점수</label><input type="range" id="s5s" min="-3" max="3" step="1" value="0"><output id="o5s"></output></div>
+  <div class="fbrow"><button class="fb" id="rs5" type="button">처음 사전·설정으로</button></div>
+  <div class="readout" id="ro5"></div>
+  <div id="c5"></div>
+  <div class="rowlab" id="tl5g"></div>
+  <div class="tbwrap"><table class="gt" id="tb5g"></table></div>
+</div>
+<div class="concl"><p id="cn5"></p></div>
+<div class="qna" data-label="나이브 베이즈는 왜 「나이브(순진)」한가요?" data-q="나이브 베이즈는 왜 「나이브(순진)」하다고 하나요?">
+  <p id="qa5a"></p>
+</div>
+<div class="qna" data-label="긍정과 부정이 섞인 리뷰는 어떻게 판정하나요?" data-q="긍정과 부정이 한 문장에 섞인 리뷰는 어떻게 판정하나요?">
+  <p id="qa5b"></p>
+</div>
+<div class="qna" data-label="「한 문서씩 빼기」는 무엇이고 왜 쓰나요?" data-q="나이브 베이즈 정확도를 「한 문서씩 빼기」로 재는 이유는 무엇인가요?">
+  <p id="qa5c"></p>
+</div>
+<p style="font-size:.94rem" id="ret5"></p>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem" id="p6a"></p>
+<div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
+  <ol>
+    <li><b>이름</b>: 화면의 「문서-단어 행렬」은 코드의 <code>CountVectorizer</code> 가 만든 표, 「TF-IDF」는 <code>TfidfVectorizer(norm=None)</code> 이 만든 표, 「코사인 유사도」는 <code>cosine_similarity</code> 입니다. 코드의 <code>prep</code> 은 이 편의 전처리 네 단계를 한 함수로 묶은 것이고, <code>analyzer=</code> 에 넘기면 라이브러리가 이 함수로 글을 낱말로 바꿉니다.</li>
+    <li><b>같은 값이 나오는 조건</b>: <code>TfidfVectorizer</code> 의 기본값은 줄을 길이 1 로 맞추는 <code>norm="l2"</code> 이고 이때 값이 달라집니다(D2 에서 terrible 은 <span id="pyL2"></span>). 이 편의 값은 <code>norm=None</code> 일 때와 같습니다. 코사인 행렬은 길이를 맞춰도 같습니다(출력의 3) 마지막 줄). <code>smooth_idf</code> 의 기본값 <code>True</code> 가 이 편의 IDF 식(로그 안에 +1)이고 <code>False</code> 로 바꾸면 값이 달라집니다(출력의 6) 둘째 줄).</li>
+    <li><b>토픽 모델링</b>: 화면과 코드의 §4 는 같은 깁스 표집(같은 난수 규칙)이라 값이 같습니다. 시험에서 쓰는 <code>LatentDirichletAllocation</code> 은 깁스 표집이 아니라 변분 방식(확률을 직접 어림하는 방법)이라 같은 K·α·β 에서도 값이 다르고, 그 값은 6) 줄의 라이브러리 출력으로 인용합니다. <code>random_state</code> 에 따라 결과가 달라지므로 값을 정해 쓰고 답안에 그 값을 적습니다.</li>
+    <li><b>감성 판정</b>: 사전 점수는 이 편이 정한 9개 낱말이고, 나이브 베이즈는 <code>MultinomialNB(alpha=1.0)</code> 와 같은 값이 나옵니다(<code>alpha=1.0</code> 이 식의 분자 +1 입니다).</li>
+    <li><b>난수</b>: 코드의 <code>unif</code>(난수 발생기)는 토픽 찾기의 시드를 같은 값으로 다시 만들려는 재현용입니다. 시험에서는 <code>random_state</code> 하나만 주므로 외우지 않습니다.</li>
+    <li><b>번호</b>: 화면의 문서 번호는 D1 부터이고 코드의 배열 번호(<code>index</code>)는 0 부터라서, 코드의 <code>X[1]</code> 이 화면의 D2 입니다.</li>
+  </ol>
+</div>
+<div class="labtitle">코드</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>import · from … import</dt><dd>도구 상자를 가져옵니다. <code>import numpy as np</code> 는 수치 도구를 <code>np</code> 라는 짧은 이름으로 부르고, <code>from sklearn.metrics.pairwise import cosine_similarity</code> 는 도구 상자에서 함수 하나만 꺼냅니다.</dd>
+  <dt>def 이름(값): · return · lambda</dt><dd>함수를 정의합니다. <code>return</code> 은 돌려줄 값이고 <code>lambda d: 식</code> 은 이름 없는 짧은 함수입니다. <code>f"{x:.3f}"</code> 는 값을 소수 셋째 자리까지 쓴 글자로 바꿉니다.</dd>
+  <dt>re.findall(r"[A-Za-z]+", doc)</dt><dd>글에서 영문자가 이어진 덩어리를 전부 찾아 목록으로 돌려줍니다. 공백·쉼표는 버려지므로 토큰화입니다. <code>w.lower()</code> 는 소문자로 바꿉니다.</dd>
+  <dt>[식 for w in toks if 조건] · set · sorted</dt><dd>반복해서 목록을 만드는 한 줄입니다. <code>if</code> 가 붙으면 조건을 통과한 것만 담습니다. <code>set</code> 은 중복을 없앤 모임, <code>sorted(…, key=…)</code> 는 기준에 따라 줄 세웁니다.</dd>
+  <dt>s.endswith("ing") · s[:-3]</dt><dd>글자가 그 꼴로 끝나는지 묻고, <code>s[:-3]</code> 은 끝의 세 글자를 뺀 앞부분입니다. 간이 어간 추출이 이 두 가지로 어미를 깎습니다.</dd>
+  <dt>CountVectorizer(analyzer=…) · .fit_transform(DOCS)</dt><dd>글 목록을 문서-단어 행렬로 바꿉니다. <code>.toarray()</code> 로 보통 배열이 되고, <code>.get_feature_names_out()</code> 은 열 이름(어휘, 사전순)입니다. 열 번호가 곧 어휘의 번호입니다.</dd>
+  <dt>TfidfVectorizer(analyzer=…, norm=None) · .idf_</dt><dd>TF-IDF 표를 만들고 <code>.idf_</code> 에 낱말별 IDF 를 담습니다. <code>norm=None</code> 은 줄을 길이 1 로 맞추지 않는다는 뜻입니다.</dd>
+  <dt>cosine_similarity(A) · np.linalg.norm · np.fill_diagonal</dt><dd>줄 쌍마다의 코사인 행렬을 만듭니다. <code>np.linalg.norm</code> 은 줄의 길이(제곱합의 제곱근)이고, <code>np.fill_diagonal(m, -1)</code> 은 자기 자신과의 값(1)을 −1 로 덮어 가장 닮은 쌍 찾기에서 빼 줍니다.</dd>
+  <dt>np.argmax · np.unravel_index · np.allclose</dt><dd>행렬에서 가장 큰 칸의 위치를 (행, 열) 로 바꿉니다. <code>np.allclose</code> 는 두 배열이 부동소수점 오차 안에서 같은지 묻습니다.</dd>
+  <dt>math.lgamma · (x &gt;&gt; 16) &amp; M32</dt><dd><code>math.lgamma</code> 는 감마 함수의 로그(§4 의 로그 확률 계산에 씁니다)입니다. 시프트 연산 <code>&gt;&gt;</code> 와 <code>&amp;</code> 는 난수 발생기 <code>unif</code> 안에서 32비트 정수를 섞는 데만 쓰이므로 읽을 필요는 없습니다.</dd>
+  <dt>MultinomialNB(alpha=1.0) · .predict · .predict_joint_log_proba</dt><dd>나이브 베이즈입니다. <code>.fit(표, 라벨)</code> 로 배우고 <code>.predict</code> 가 라벨을, <code>.predict_joint_log_proba</code> 가 라벨별 로그 점수를 줍니다.</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="labtitle">시험 환경에서 쓰는 코드 — 위 코드에 이어 붙여 돌립니다</div>
+<p class="note">이 편은 토픽 찾기를 직접 짜서 보였지만 실기에서는 라이브러리 한 줄로 끝냅니다. 아래 코드는 그 한 줄과 내장 불용어 목록, 변형 IDF 를 보입니다. 맨 아래 주석 두 줄(<code>nltk</code>·<code>konlpy</code>)은 따로 설치한 환경에서만 돌아가므로 주석으로 두고 출력을 싣지 않습니다.</p>
+<pre id="pyCode2"></pre>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut2"></pre></div>
+<div class="tbwrap"><table>
+  <tr><th>이 편의 낱말</th><th>시험에서 쓰는 이름</th><th>읽는 법</th></tr>
+  <tr><td>문서-단어 행렬</td><td class="l"><code class="re">CountVectorizer().fit_transform(글목록)</code></td><td class="l">행 = 문서, 열 = 낱말. 열 이름은 <code>get_feature_names_out()</code></td></tr>
+  <tr><td>IDF</td><td class="l"><code class="re">TfidfVectorizer().idf_</code></td><td class="l">낱말마다 하나. 기본값이 이 편의 식과 같음</td></tr>
+  <tr><td>TF-IDF 표</td><td class="l"><code class="re">TfidfVectorizer().fit_transform(글목록)</code></td><td class="l">기본은 줄을 길이 1 로 맞춘 값, <code>norm=None</code> 이면 이 편의 값</td></tr>
+  <tr><td>코사인 유사도 행렬</td><td class="l"><code class="re">cosine_similarity(표)</code></td><td class="l">8×8, 대각선은 1</td></tr>
+  <tr><td>토픽별 낱말(φ 에 해당)</td><td class="l"><code class="re">lda.components_</code></td><td class="l">행 = 토픽, 열 = 낱말. 크기가 큰 낱말이 상위 낱말(값 자체는 확률이 아니라 가중치)</td></tr>
+  <tr><td>LDA 에 넣는 표</td><td class="l"><code class="re">CountVectorizer</code> 의 횟수 표(위 코드의 <code>X</code>)</td><td class="l">LDA 는 문서마다 낱말이 몇 번 나왔는지를 만들어 내는 확률 모형이라 정수 횟수를 넣습니다. TF-IDF 의 실수 값은 이 모형의 입력이 아닙니다</td></tr>
+  <tr><td>문서별 토픽 몫(θ 에 해당)</td><td class="l"><code class="re">lda.fit_transform(행렬)</code> 의 결과</td><td class="l">행 = 문서, 열 = 토픽, 한 행의 합이 1</td></tr>
+</table></div>
+<p style="font-size:.94rem" id="p6v"></p>
+<div class="tbwrap"><table class="gt" id="tb6v"></table></div>
+
+<div class="terms rep"><b>답안 문장 예</b> — 시험에서는 코드와 표, 그리고 이런 문장으로 결론을 씁니다.
+  <p id="ans6" style="font-size:.9rem"></p>
+</div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol>
+    <li><b>글은 토큰화 → 소문자화 → 불용어 제거 → 어간 추출을 거쳐 문서-단어 행렬(행 = 문서, 열 = 낱말, 칸 = 횟수)이 됩니다.</b> 불용어 목록과 어간 추출 규칙은 과제에 따라 정하는 선택이라 감성 판정에서는 not 같은 낱말을 지우면 안 되고, 간이 규칙은 bor 처럼 사전에 없는 줄기를 만들 수 있으며 표제어 추출은 사전을 써서 진짜 원형을 돌려줍니다. 행렬은 0 인 칸이 대부분입니다.</li>
+    <li><b>TF-IDF = tf × IDF, IDF = ln((1+N)/(1+df)) + 1 입니다.</b> df 가 클수록 IDF 가 작고, 모든 문서에 있는 낱말도 IDF 가 1 이라 0 이 되지 않습니다. 빈도가 같아 가를 수 없는 낱말을 TF-IDF 가 가르는 것은 문서 빈도가 다르기 때문이고, 한 문서에만 나오는 낱말(예: 오타)도 값이 크게 나오니 해석 때 확인합니다. <code>TfidfVectorizer</code> 의 기본값은 줄을 길이 1 로 맞추는 값이라 숫자가 다르고, 어간 추출을 하지 않고 내장 불용어를 쓰면 어휘와 코사인이 이 편과 달라지므로 답안에는 쓴 전처리를 함께 적습니다.</li>
+    <li><b>코사인 유사도 = 내적 ÷ 길이의 곱이고, 문서를 몇 배 길게 써도 값이 같습니다.</b> 줄의 값이 모두 0 이상일 때(빈도·TF-IDF) 값은 0~1 이고 겹치는 낱말이 없으면 0 입니다. 줄을 길이 1 로 맞추면 유클리드 거리의 제곱이 2×(1−코사인)이라 거리와 코사인이 같은 순서를 줍니다. 가장 닮은 쌍은 낱말의 무게(빈도·TF-IDF)에 따라 달라질 수 있습니다.</li>
+    <li><b>LDA 는 「문서는 토픽의 혼합, 토픽은 낱말의 확률분포」라는 가정으로 토큰마다 토픽 번호를 반복해서 뽑습니다(깁스 표집).</b> 깁스 표집은 확률분포에서 표본을 뽑는 방법이라 반복을 늘려도 한 점에서 멈추지 않고, 로그 확률이 비슷한 여러 배정 사이를 오갑니다. 이 편의 8편에서는 시드 1~6 모두 반복 0번에서 <span id="m4a"></span> 이던 로그 확률이 5번 이후 <span id="m4b"></span> 안에서 오르내리고, 라벨과 맞는 문서 수도 <span id="m4c"></span> 로 바뀝니다. 그래서 시드(시험에서는 <code>random_state</code>)를 고정하고 그 값을 답안에 적으며, 여러 시드에서 되풀이되는 토픽만 해석합니다. 토픽의 이름은 사람이 붙입니다. K 는 K 마다 perplexity(낱말 하나를 맞힐 때의 평균 헷갈림, 낮을수록 좋음)를 구해 견주고 상위 낱말이 읽히는지 봅니다. 이 편처럼 문서가 8편뿐이면 토픽이 특히 불안정합니다.</li>
+    <li><b>감성 분석은 사전 기반(낱말 점수 합)과 학습 기반(나이브 베이즈 등)이 있고, 사전은 문맥에, 나이브 베이즈는 낱말 사이의 관계에 약합니다.</b> 사전은 낱말마다 점수가 하나라서 같은 낱말이 칭찬으로도 비꼼으로도 쓰이면(great) 한 가지 점수로 둘을 다 맞히지 못합니다. 사전 점수를 정할 때 쓴 글로 잰 정확도는 새 글의 성능이 아니고, 나이브 베이즈는 한 문서씩 빼기처럼 학습에 쓰지 않은 글로 잰 값이어야 합니다. 부정어 처리는 not good 이 good 의 반대라는 뜻 때문에 켜는 것이고(정확도 때문이 아닙니다), 범위(앞 몇 단어)가 너무 넓으면 멀리 있는 낱말까지 뒤집습니다. 문서 8편에서는 한 문서가 틀리면 정확도가 8분의 1 만큼 움직이므로 두 방법이나 두 설정의 우열을 가르는 근거가 되지 못합니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>단어 하나가 아니라 두세 단어 묶음(바이그램)을 칸으로 쓰면 무엇이 달라지나요?</li>
+    <li>낱말을 숫자로 바꾸는 방법에는 횟수 말고 다른 것이 있나요(낱말 임베딩)?</li>
+    <li>토픽 모델링의 결과가 좋은지 숫자로 어떻게 재나요?</li>
+    <li>문서가 수백만 편이면 코사인 유사도를 모든 쌍에 대해 계산할 수 있나요?</li>
+    <li>한국어 글에서는 불용어와 어간 추출을 어떻게 하나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0055-bda42-time-series.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+  <a href="./0057-bda44-social-network.html">다음 →</a>
+</nav>
+</div>
+
+<script>
+var PY_CODE="import math\nimport re\nimport numpy as np\nfrom sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.naive_bayes import MultinomialNB\n\n\ndef f2(x):\n    return f\"{x:.2f}\".replace(\"-0.00\", \"0.00\")\n\n\ndef f3(x):\n    return f\"{x:.3f}\".replace(\"-0.000\", \"0.000\")\n\n\n# ── 자료: 영화평 8편(가상)과 사람이 붙인 라벨(1 = 긍정, 0 = 부정) ──\nDOCS = [\n    \"The movie was absolutely wonderful and the acting was great\",\n    \"The acting was terrible and the movie was boring\",\n    \"Wonderful actors and great acting made this movie exciting\",\n    \"The plot was boring and the ending was predictable\",\n    \"A great movie with wonderful music and exciting scenes\",\n    \"Terrible plot terrible acting and a boring ending overall\",\n    \"The music was not bad but the story felt predictable\",\n    \"An exciting and wonderful film with surprising endings\",\n]\nLABELS = [1, 0, 1, 0, 1, 0, 0, 1]\nSTOP = {\"the\", \"a\", \"an\", \"and\", \"was\", \"with\", \"but\", \"not\", \"this\", \"made\",\n        \"felt\", \"overall\", \"of\", \"is\", \"in\", \"on\", \"to\"}\n\n\n# ── 1. 전처리: 토큰화 → 소문자화 → 불용어 제거 → 어간 추출 ──\ndef stem(w):                          # 이 편의 간이 어간 추출(진짜 포터 규칙이 아니다)\n    s = w\n    if s.endswith(\"ies\") and len(s) > 5:\n        s = s[:-3] + \"y\"\n    elif s.endswith(\"es\") and len(s) > 4:\n        s = s[:-2]\n    elif s.endswith(\"s\") and not s.endswith(\"ss\") and len(s) > 3:\n        s = s[:-1]\n    if s.endswith(\"ing\") and len(s) > 5:\n        s = s[:-3]\n    elif s.endswith(\"ed\") and len(s) > 4:\n        s = s[:-2]\n    if s.endswith(\"ly\") and len(s) > 4:\n        s = s[:-2]\n    return s\n\n\ndef prep(doc, stage=3):               # stage 0 토큰화 · 1 소문자화 · 2 불용어 제거 · 3 어간 추출\n    toks = re.findall(r\"[A-Za-z]+\", doc)\n    if stage >= 1:\n        toks = [w.lower() for w in toks]\n    if stage >= 2:\n        toks = [w for w in toks if w not in STOP]\n    if stage >= 3:\n        toks = [stem(w) for w in toks]\n    return toks\n\n\nNAMES = [\"토큰화\", \"소문자화\", \"불용어 제거\", \"어간 추출\"]\nfor st in range(4):\n    lists = [prep(d, st) for d in DOCS]\n    voc = {w for t in lists for w in t}\n    print(f\"1) {NAMES[st]}: 토큰 {sum(len(t) for t in lists)}개 서로 다른 낱말 {len(voc)}개\")\n\n\ndef top_words(stage, n):              # 전체 합계가 큰 낱말(같으면 사전순)\n    cv = CountVectorizer(analyzer=lambda d: prep(d, stage))\n    X = cv.fit_transform(DOCS).toarray()\n    tot = X.sum(axis=0)\n    names = cv.get_feature_names_out()\n    order = sorted(range(len(names)), key=lambda i: (-tot[i], names[i]))[:n]\n    return \" \".join(f\"{names[i]}={tot[i]}\" for i in order), X.shape\n\n\ns0, sh0 = top_words(0, 5)\ns3, sh3 = top_words(3, 5)\nprint(f\"1) 토큰화만의 문서-단어 행렬 {sh0[0]}×{sh0[1]} 합계 상위: {s0}\")\nprint(f\"1) 어간 추출까지의 문서-단어 행렬 {sh3[0]}×{sh3[1]} 합계 상위: {s3}\")\nprint(\"1) D2 전개: \" + \" | \".join(\" \".join(prep(DOCS[1], st)) for st in range(4)))\n\n# ── 2. TF-IDF: 이후 절은 어간 추출까지 마친 낱말로 센다 ──\nP3 = lambda d: prep(d, 3)\ncv = CountVectorizer(analyzer=P3)\nX = cv.fit_transform(DOCS).toarray()\nV = list(cv.get_feature_names_out())\nN = len(DOCS)\nDF = (X > 0).sum(axis=0)\ntv = TfidfVectorizer(analyzer=P3, norm=None)          # smooth_idf=True 가 기본\nT = tv.fit_transform(DOCS).toarray()\nidf = tv.idf_\nprint(\"2) 낱말 하나가 df 곳에 있을 때 idf: \" + \" \".join(f\"df={k}:{f3(math.log((1 + N) / (1 + k)) + 1)}\" for k in range(1, N + 1)))\nprint(\"2) 라이브러리 idf 와 식의 최대 차이: \" + f\"{np.abs(idf - (np.log((1 + N) / (1 + DF)) + 1)).max():.1e}\")\nd2 = 1\nmx = X[d2].max()\ntie = [V[i] for i in range(len(V)) if X[d2][i] == mx]\nprint(f\"2) D2 빈도 최댓값 {mx}인 낱말: {' '.join(tie)}\")\no = sorted(range(len(V)), key=lambda i: (-T[d2][i], V[i]))[:3]\nprint(\"2) D2 TF-IDF 상위 3: \" + \" \".join(f\"{V[i]}={f3(T[d2][i])}(df {DF[i]})\" for i in o))\ntl = TfidfVectorizer(analyzer=P3)                     # 기본값: l2 정규화\nTL = tl.fit_transform(DOCS).toarray()\no = sorted(range(len(V)), key=lambda i: (-TL[d2][i], V[i]))[:3]\nprint(\"2) D2 TfidfVectorizer 기본(l2) 상위 3: \" + \" \".join(f\"{V[i]}={f3(TL[d2][i])}\" for i in o) + f\" · 벡터 길이 {f3(np.linalg.norm(TL[d2]))}\")\n\n# ── 3. 코사인 유사도와 유클리드 거리 ──\ndef best_pair(M):\n    m = M.copy()\n    np.fill_diagonal(m, -1)\n    i, j = np.unravel_index(np.argmax(m), m.shape)\n    return min(i, j), max(i, j), m[i, j]\n\n\nC = cosine_similarity(T)\nCc = cosine_similarity(X)\ni, j, v = best_pair(C)\nprint(f\"3) TF-IDF 코사인 가장 닮은 쌍: D{i + 1}·D{j + 1} {f3(v)}\")\ni, j, v = best_pair(Cc)\nprint(f\"3) 빈도 코사인 가장 닮은 쌍: D{i + 1}·D{j + 1} {f3(v)}\")\nzero = [(a + 1, b + 1) for a in range(N) for b in range(a + 1, N) if C[a][b] == 0]\nprint(f\"3) TF-IDF 코사인이 0 인 쌍(겹치는 낱말 없음): {len(zero)}쌍 \" + \" \".join(f\"D{a}·D{b}\" for a, b in zero))\nprint(\"3) D2 줄(TF-IDF 코사인): \" + \" \".join(f\"D{k + 1}={f3(C[1][k])}\" for k in range(N)))\nfor k in (1, 2, 3):\n    a = T[1] * k\n    print(f\"3) D2 의 {k}배 문서(같은 글이 {k}번): D6 사이 코사인 {f3(cosine_similarity([a], [T[5]])[0][0])} 유클리드 {f3(np.linalg.norm(a - T[5]))} · 원문 D2 사이 코사인 {f3(cosine_similarity([a], [T[1]])[0][0])} 유클리드 {f3(np.linalg.norm(a - T[1]))}\")\nu1 = TL[1] * 2 / np.linalg.norm(TL[1] * 2)\nprint(f\"3) 길이 1 로 맞춘 뒤 D2 와 2배 D2 의 유클리드: {f3(np.linalg.norm(u1 - TL[1]))}\")\nprint(f\"3) 길이 1 로 맞춘 D2·D6: 유클리드² {f3(np.linalg.norm(TL[1] - TL[5]) ** 2)} · 2×(1−코사인) {f3(2 * (1 - C[1][5]))}\")\nprint(\"3) 기본값(길이 1 로 맞춤)의 코사인 행렬 = norm=None 의 코사인 행렬: \" + str(bool(np.allclose(cosine_similarity(TL), C))))\n\n\n# ── 4. 토픽 모델링: 깁스 표집(고정 시드 난수) ──\nM32 = 0xFFFFFFFF\n\n\ndef imul(a, b):\n    return (a * b) & M32\n\n\ndef mix32(a, b):\n    h = (imul(a & M32, 0x9E3779B1) ^ imul((b + 1) & M32, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef unif(count, seed):\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), 1 | a)\n        t = ((t + imul(t ^ (t >> 7), 61 | t)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return out\n\n\nALPHA, BETA = 0.5, 0.1\nWIDS = [[V.index(w) for w in prep(d, 3)] for d in DOCS]\nNTOK = sum(len(w) for w in WIDS)\nVV = len(V)\n\n\ndef gibbs(K, seed, sweeps):\n    u = unif(NTOK * (1 + sweeps), seed)\n    pos = 0\n    ndk = [[0] * K for _ in range(N)]\n    nkw = [[0] * VV for _ in range(K)]\n    nk = [0] * K\n    z = []\n    for d, ws in enumerate(WIDS):\n        zd = []\n        for w in ws:\n            k = int(u[pos] * K)\n            pos += 1\n            zd.append(k)\n            ndk[d][k] += 1\n            nkw[k][w] += 1\n            nk[k] += 1\n        z.append(zd)\n    for _ in range(sweeps):\n        for d, ws in enumerate(WIDS):\n            for i, w in enumerate(ws):\n                k = z[d][i]\n                ndk[d][k] -= 1\n                nkw[k][w] -= 1\n                nk[k] -= 1\n                p = [(ndk[d][c] + ALPHA) * (nkw[c][w] + BETA) / (nk[c] + VV * BETA) for c in range(K)]\n                r = u[pos] * sum(p)\n                pos += 1\n                acc, new = 0.0, K - 1\n                for c in range(K):\n                    acc += p[c]\n                    if r <= acc:\n                        new = c\n                        break\n                z[d][i] = new\n                ndk[d][new] += 1\n                nkw[new][w] += 1\n                nk[new] += 1\n    return ndk, nkw, nk\n\n\ndef loglik(ndk, nkw, nk):             # 배정이 얼마나 그럴듯한가(붕괴 깁스의 결합 로그 확률)\n    K = len(nk)\n    ll = 0.0\n    for k in range(K):\n        ll += math.lgamma(VV * BETA) - math.lgamma(nk[k] + VV * BETA)\n        ll += sum(math.lgamma(c + BETA) - math.lgamma(BETA) for c in nkw[k])\n    for d in range(N):\n        nd = sum(ndk[d])\n        ll += math.lgamma(K * ALPHA) - math.lgamma(nd + K * ALPHA)\n        ll += sum(math.lgamma(c + ALPHA) - math.lgamma(ALPHA) for c in ndk[d])\n    return ll\n\n\ndef phi_of(nkw, nk):\n    return [[(c + BETA) / (nk[k] + VV * BETA) for c in nkw[k]] for k in range(len(nk))]\n\n\ndef topn(row, n):\n    order = sorted(range(VV), key=lambda i: (-row[i], i))[:n]\n    return order\n\n\ndef agree(ndk):                       # K=2 일 때 문서의 지배 토픽이 라벨과 맞는 문서 수(토픽 번호 뒤바뀜 허용)\n    dom = [0 if ndk[d][0] >= ndk[d][1] else 1 for d in range(N)]\n    m = sum(1 for d in range(N) if dom[d] == LABELS[d])\n    return max(m, N - m)\n\n\nprint(f\"4) 토큰 {NTOK}개 낱말 {VV}개 α={ALPHA} β={BETA} 반복 400번\")\nfor K, seed in [(2, s) for s in range(1, 7)]:\n    ndk, nkw, nk = gibbs(K, seed, 400)\n    ph = phi_of(nkw, nk)\n    tops = \" | \".join(\"·\".join(V[i] for i in topn(ph[k], 3)) for k in range(K))\n    print(f\"4) K={K} 시드 {seed}: {tops} · 로그 확률 {f2(loglik(ndk, nkw, nk))} · 라벨과 맞는 문서 {agree(ndk)}/{N}\")\nndk, nkw, nk = gibbs(2, 1, 400)\nph = phi_of(nkw, nk)\nfor k in range(2):\n    print(f\"4) 시드 1 토픽 {k + 1} 상위 5: \" + \" \".join(f\"{V[i]}={f3(ph[k][i])}\" for i in topn(ph[k], 5)))\nprint(\"4) 시드 1 문서별 토픽 1 몫: \" + \" \".join(f\"D{d + 1}={f3((ndk[d][0] + ALPHA) / (sum(ndk[d]) + 2 * ALPHA))}\" for d in range(N)))\n\n\ndef theta_cos(seed):                  # 문서별 토픽 몫 줄의 코사인 행렬(K=2, 400번 반복)\n    q = gibbs(2, seed, 400)[0]\n    return cosine_similarity([[(q[d][k] + ALPHA) / (sum(q[d]) + 2 * ALPHA) for k in range(2)] for d in range(N)])\n\n\ndef pair_rank(M, a, b):               # (a, b) 쌍의 값이 전체 쌍 중 몇 위인가(같은 값은 같은 위)\n    return 1 + sum(1 for x in range(N) for y in range(x + 1, N) if M[x][y] > M[a][b])\n\n\nNPAIR = N * (N - 1) // 2\nshared = sorted(set(prep(DOCS[1])) & set(prep(DOCS[5])))\nprint(\"4) 시드 1 D2·D6 이 함께 가진 낱말의 지배 토픽: \" + \" \".join(f\"{w}=토픽{max(range(2), key=lambda k: (nkw[k][V.index(w)], -k)) + 1}\" for w in shared))\nprint(f\"4) 시드 1 D2·D6 토픽 몫 코사인 {f3(theta_cos(1)[1][5])} ({NPAIR}쌍 중 {pair_rank(theta_cos(1), 1, 5)}위) · 시드 1~6 의 순위 \" + \"·\".join(str(pair_rank(theta_cos(sd), 1, 5)) for sd in range(1, 7)))\nbest = max(range(1, 41), key=lambda sd: (loglik(*gibbs(2, sd, 400)), -sd))\nprint(f\"4) K=2 시드 1~40 가운데 로그 확률이 가장 높은 시드: {best} ({f2(loglik(*gibbs(2, best, 400)))})\")\nfor K in (3, 4, 8):\n    ndk, nkw, nk = gibbs(K, 1, 400)\n    dom = {max(range(K), key=lambda c: (ndk[d][c], -c)) for d in range(N)}\n    print(f\"4) K={K} 시드 1: 문서 8편이 지배하는 서로 다른 토픽 {len(dom)}개\")\nSW = [0, 1, 2, 5, 10, 20, 50, 100, 200, 400]\nBURN = 5                              # 이 횟수 이후를 '오르내리는 구간'으로 본다\nstart = [loglik(*gibbs(2, sd, 0)) for sd in range(1, 7)]\nlater = [(loglik(*gibbs(2, sd, sw)), agree(gibbs(2, sd, sw)[0])) for sd in range(1, 7) for sw in SW if sw >= BURN]\ndef shape(sd, sw):                    # 토픽 번호 순서와 상관없이 상위 3 낱말 묶음의 모양\n    q = gibbs(2, sd, sw)\n    ph = phi_of(q[1], q[2])\n    return tuple(sorted(tuple(sorted(V[i] for i in topn(ph[k], 3))) for k in range(2)))\n\n\nshapes = {shape(sd, sw) for sd in range(1, 7) for sw in SW if sw >= BURN}\nprint(f\"4) 시드 1~6 로그 확률: 반복 0번 {f2(min(start))}~{f2(max(start))} · 반복 {BURN}번 이후 {f2(min(l for l, a in later))}~{f2(max(l for l, a in later))} · 라벨과 맞는 문서 {min(a for l, a in later)}~{max(a for l, a in later)}/{N} · 상위 낱말 모양 {len(shapes)}가지({len(later)}개 결과 중)\")\n\n# ── 5. 감성 분석: 사전 기반과 나이브 베이즈 ──\nLEX = {\"wonderful\": 3, \"great\": 3, \"exciting\": 2, \"terrible\": -3, \"boring\": -2,\n       \"predictable\": -1, \"bad\": -2, \"surprising\": 1, \"good\": 2}\nNEG = {\"not\", \"never\", \"no\"}\n\n\ndef simple_tokens(s):\n    return re.findall(r\"[a-z']+\", s.lower())\n\n\ndef lex_score(s, neg=True, win=3, lex=LEX):\n    toks = simple_tokens(s)\n    sc = 0\n    for i, w in enumerate(toks):\n        if w in lex:\n            v = lex[w]\n            if neg and any(toks[i - b] in NEG for b in range(1, win + 1) if i - b >= 0):\n                v = -v\n            sc += v\n    return sc\n\n\ndef lex_pred(sc):                     # 0점은 중립(판정 없음)이라 맞힌 것으로 세지 않는다\n    return 1 if sc > 0 else (0 if sc < 0 else None)\n\n\nTRAP = [\"This movie was not terrible\", \"Oh great, another boring predictable ending\"]\nTRUE = [1, 0]\nPAIR = [\"Oh great, another predictable ending\", \"It was a great movie\"]   # 같은 낱말 great 가 비꼼(시험 1)과 칭찬(시험 2)으로 쓰인 문장\nPAIR_TRUE = [0, 1]\nfor neg, win in [(True, 3), (False, 3), (True, 1)]:\n    sc = [lex_score(d, neg, win) for d in DOCS]\n    hit = sum(1 for s, y in zip(sc, LABELS) if lex_pred(s) == y)\n    ts = [lex_score(t, neg, win) for t in TRAP]\n    name = f\"부정어 처리 {'켬(앞 ' + str(win) + '단어)' if neg else '끔'}\"\n    print(f\"5) {name}: 점수 {sc} 맞힌 문서 {hit}/{N} · 함정 문장 점수 {ts}\")\n\n\ndef verdict(sc):\n    return \"긍정\" if sc > 0 else (\"부정\" if sc < 0 else \"중립\")\n\n\n# great 한 낱말의 점수를 바꿔 보기: 같은 낱말이 다른 문장에서도 맞는 값이 있는가\nok_all = 0\nfor gv in range(-3, 4):\n    lx = dict(LEX, great=gv)\n    hit = sum(1 for d, y in zip(DOCS, LABELS) if lex_pred(lex_score(d, True, 3, lx)) == y)\n    res = [lex_pred(lex_score(t, True, 3, lx)) == y for t, y in zip([TRAP[1]] + PAIR, [TRUE[1]] + PAIR_TRUE)]\n    ok_all += all(res)\n    vd = \" · \".join(f\"{nm} {verdict(lex_score(t, True, 3, lx))}({'맞음' if r else '틀림'})\" for nm, t, r in zip([\"함정 2\", \"시험 1\", \"시험 2\"], [TRAP[1]] + PAIR, res))\n    print(f\"5) great={gv:+d}: 8편 {hit}/{N} · {vd}\")\nprint(f\"5) 세 문장(함정 2·시험 1·시험 2)을 모두 맞히는 great 점수: {ok_all}개\")\n\n\ndef max_gap(texts):                   # 부정어와 그 뒤 사전 낱말 사이의 가장 먼 거리(단어 수)\n    far = 0\n    for t in texts:\n        toks = simple_tokens(t)\n        for i, w in enumerate(toks):\n            if w in LEX:\n                ds = [b for b in range(1, i + 1) if toks[i - b] in NEG]\n                if ds:\n                    far = max(far, min(ds))\n    return far\n\n\nWIN = \"It was not good but great\"        # 부정어 창이 너무 넓으면 멀리 있는 낱말까지 뒤집힌다\nMAXGAP = max_gap(DOCS + TRAP + PAIR + [WIN])\nprint(f\"5) 부정어와 그 뒤 사전 낱말 사이 가장 먼 거리: {MAXGAP}단어(창이 이보다 커도 점수가 달라지지 않음)\")\nALLT = DOCS + TRAP + PAIR + [WIN]\nsig = [tuple(lex_score(t, True, w) for t in ALLT) for w in range(1, MAXGAP + 1)]\nprint(\"5) 문장 점수가 앞 크기와 달라지는 창 크기: \" + \"·\".join(str(w + 1) for w in range(1, MAXGAP) if sig[w] != sig[w - 1]))\nprint(\"5) 부정어 창 시험 문장 점수: \" + \" \".join(f\"앞 {w}단어 {lex_score(WIN, True, w):+d}\" for w in range(1, MAXGAP + 1)) + f\" · 부정어 처리 끔 {lex_score(WIN, False):+d}\")\n\n\ndef nb_fit(idx):\n    cvn = CountVectorizer(analyzer=simple_tokens)\n    Xn = cvn.fit_transform([DOCS[i] for i in idx])\n    return cvn, MultinomialNB(alpha=1.0).fit(Xn, [LABELS[i] for i in idx])\n\n\nloo = []\nfor i in range(N):\n    cvn, nb = nb_fit([j for j in range(N) if j != i])\n    loo.append(int(nb.predict(cvn.transform([DOCS[i]]))[0]))\nprint(f\"5) 나이브 베이즈 한 문서씩 빼기: 예측 {loo} 맞힌 문서 {sum(1 for a, b in zip(loo, LABELS) if a == b)}/{N}\")\ncvn, nb = nb_fit(list(range(N)))\ntp = [int(nb.predict(cvn.transform([t]))[0]) for t in TRAP]\njl = nb.predict_joint_log_proba(cvn.transform(TRAP))\nprint(f\"5) 나이브 베이즈 함정 문장 예측 {tp} (정답 {TRUE}) · 긍정−부정 로그 점수 차 {f3(jl[0][1] - jl[0][0])} {f3(jl[1][1] - jl[1][0])}\")";
+var PY_OUT="1) 토큰화: 토큰 73개 서로 다른 낱말 35개\n1) 소문자화: 토큰 73개 서로 다른 낱말 31개\n1) 불용어 제거: 토큰 40개 서로 다른 낱말 19개\n1) 어간 추출: 토큰 40개 서로 다른 낱말 18개\n1) 토큰화만의 문서-단어 행렬 8×35 합계 상위: and=7 was=7 The=4 acting=4 movie=4\n1) 어간 추출까지의 문서-단어 행렬 8×18 합계 상위: act=4 movie=4 wonderful=4 bor=3 end=3\n1) D2 전개: The acting was terrible and the movie was boring | the acting was terrible and the movie was boring | acting terrible movie boring | act terrible movie bor\n2) 낱말 하나가 df 곳에 있을 때 idf: df=1:2.504 df=2:2.099 df=3:1.811 df=4:1.588 df=5:1.405 df=6:1.251 df=7:1.118 df=8:1.000\n2) 라이브러리 idf 와 식의 최대 차이: 0.0e+00\n2) D2 빈도 최댓값 1인 낱말: act bor movie terrible\n2) D2 TF-IDF 상위 3: terrible=2.099(df 2) bor=1.811(df 3) act=1.588(df 4)\n2) D2 TfidfVectorizer 기본(l2) 상위 3: terrible=0.588 bor=0.508 act=0.445 · 벡터 길이 1.000\n3) TF-IDF 코사인 가장 닮은 쌍: D2·D6 0.734\n3) 빈도 코사인 가장 닮은 쌍: D1·D3 0.730\n3) TF-IDF 코사인이 0 인 쌍(겹치는 낱말 없음): 10쌍 D1·D4 D1·D7 D2·D7 D2·D8 D3·D4 D3·D7 D4·D5 D5·D6 D6·D7 D7·D8\n3) D2 줄(TF-IDF 코사인): D1=0.342 D2=1.000 D3=0.313 D4=0.235 D5=0.150 D6=0.734 D7=0.000 D8=0.000\n3) D2 의 1배 문서(같은 글이 1번): D6 사이 코사인 0.734 유클리드 3.822 · 원문 D2 사이 코사인 1.000 유클리드 0.000\n3) D2 의 2배 문서(같은 글이 2번): D6 사이 코사인 0.734 유클리드 4.855 · 원문 D2 사이 코사인 1.000 유클리드 3.567\n3) D2 의 3배 문서(같은 글이 3번): D6 사이 코사인 0.734 유클리드 7.614 · 원문 D2 사이 코사인 1.000 유클리드 7.135\n3) 길이 1 로 맞춘 뒤 D2 와 2배 D2 의 유클리드: 0.000\n3) 길이 1 로 맞춘 D2·D6: 유클리드² 0.531 · 2×(1−코사인) 0.531\n3) 기본값(길이 1 로 맞춤)의 코사인 행렬 = norm=None 의 코사인 행렬: True\n4) 토큰 40개 낱말 18개 α=0.5 β=0.1 반복 400번\n4) K=2 시드 1: bor·end·terrible | act·movie·wonderful · 로그 확률 -150.32 · 라벨과 맞는 문서 6/8\n4) K=2 시드 2: music·predictable·bad | act·movie·wonderful · 로그 확률 -146.36 · 라벨과 맞는 문서 5/8\n4) K=2 시드 3: act·bor·terrible | movie·wonderful·excit · 로그 확률 -150.96 · 라벨과 맞는 문서 6/8\n4) K=2 시드 4: movie·wonderful·excit | act·bor·end · 로그 확률 -144.00 · 라벨과 맞는 문서 7/8\n4) K=2 시드 5: act·movie·wonderful | bor·terrible·end · 로그 확률 -145.16 · 라벨과 맞는 문서 7/8\n4) K=2 시드 6: end·terrible·act | excit·great·movie · 로그 확률 -155.28 · 라벨과 맞는 문서 7/8\n4) 시드 1 토픽 1 상위 5: bor=0.185 end=0.185 terrible=0.185 plot=0.125 excit=0.065\n4) 시드 1 토픽 2 상위 5: act=0.153 movie=0.153 wonderful=0.153 great=0.116 excit=0.078\n4) 시드 1 문서별 토픽 1 몫: D1=0.083 D2=0.500 D3=0.071 D4=0.700 D5=0.214 D6=0.786 D7=0.300 D8=0.583\n4) 시드 1 D2·D6 이 함께 가진 낱말의 지배 토픽: act=토픽2 bor=토픽1 terrible=토픽1\n4) 시드 1 D2·D6 토픽 몫 코사인 0.868 (28쌍 중 13위) · 시드 1~6 의 순위 13·5·9·8·11·5\n4) K=2 시드 1~40 가운데 로그 확률이 가장 높은 시드: 31 (-142.96)\n4) K=3 시드 1: 문서 8편이 지배하는 서로 다른 토픽 3개\n4) K=4 시드 1: 문서 8편이 지배하는 서로 다른 토픽 3개\n4) K=8 시드 1: 문서 8편이 지배하는 서로 다른 토픽 5개\n4) 시드 1~6 로그 확률: 반복 0번 -187.17~-172.69 · 반복 5번 이후 -156.65~-142.63 · 라벨과 맞는 문서 4~8/8 · 상위 낱말 모양 25가지(42개 결과 중)\n5) 부정어 처리 켬(앞 3단어): 점수 [6, -5, 8, -3, 8, -8, 1, 6] 맞힌 문서 7/8 · 함정 문장 점수 [3, 0]\n5) 부정어 처리 끔: 점수 [6, -5, 8, -3, 8, -8, -3, 6] 맞힌 문서 8/8 · 함정 문장 점수 [-3, 0]\n5) 부정어 처리 켬(앞 1단어): 점수 [6, -5, 8, -3, 8, -8, 1, 6] 맞힌 문서 7/8 · 함정 문장 점수 [3, 0]\n5) great=-3: 8편 6/8 · 함정 2 부정(맞음) · 시험 1 부정(맞음) · 시험 2 부정(틀림)\n5) great=-2: 8편 7/8 · 함정 2 부정(맞음) · 시험 1 부정(맞음) · 시험 2 부정(틀림)\n5) great=-1: 8편 7/8 · 함정 2 부정(맞음) · 시험 1 부정(맞음) · 시험 2 부정(틀림)\n5) great=+0: 8편 7/8 · 함정 2 부정(맞음) · 시험 1 부정(맞음) · 시험 2 중립(틀림)\n5) great=+1: 8편 7/8 · 함정 2 부정(맞음) · 시험 1 중립(틀림) · 시험 2 긍정(맞음)\n5) great=+2: 8편 7/8 · 함정 2 부정(맞음) · 시험 1 긍정(틀림) · 시험 2 긍정(맞음)\n5) great=+3: 8편 7/8 · 함정 2 중립(틀림) · 시험 1 긍정(틀림) · 시험 2 긍정(맞음)\n5) 세 문장(함정 2·시험 1·시험 2)을 모두 맞히는 great 점수: 0개\n5) 부정어와 그 뒤 사전 낱말 사이 가장 먼 거리: 6단어(창이 이보다 커도 점수가 달라지지 않음)\n5) 문장 점수가 앞 크기와 달라지는 창 크기: 3·6\n5) 부정어 창 시험 문장 점수: 앞 1단어 +1 앞 2단어 +1 앞 3단어 -5 앞 4단어 -5 앞 5단어 -5 앞 6단어 -5 · 부정어 처리 끔 +5\n5) 나이브 베이즈 한 문서씩 빼기: 예측 [0, 0, 1, 0, 1, 0, 0, 1] 맞힌 문서 7/8\n5) 나이브 베이즈 함정 문장 예측 [0, 0] (정답 [1, 0]) · 긍정−부정 로그 점수 차 -1.312 -2.138";
+var PY_CODE2="# ══ 시험 환경에서 쓰는 코드: 위 변수(DOCS·STOP·prep·P3·X·V·best_pair·f3)를 이어서 씁니다 ══\nfrom sklearn.decomposition import LatentDirichletAllocation\nfrom sklearn.feature_extraction.text import ENGLISH_STOP_WORDS\n\n# (1) 라이브러리 내장 영어 불용어 목록과, idf 를 ln(N/df)+1 로 바꾸는 smooth_idf=False\nprint(f\"6) 내장 영어 불용어 {len(ENGLISH_STOP_WORDS)}개 · not 포함 {'not' in ENGLISH_STOP_WORDS} · great 포함 {'great' in ENGLISH_STOP_WORDS}\")\ntv0 = TfidfVectorizer(analyzer=P3, norm=None, smooth_idf=False)\nT0 = tv0.fit_transform(DOCS).toarray()\nk = V.index(\"terrible\")\nprint(f\"6) D2 terrible TF-IDF: smooth_idf=True {f3(T[1][k])} · smooth_idf=False {f3(T0[1][k])}\")\n\n# (2) 전처리가 달라지면 숫자가 달라집니다: 이 편의 전처리 대 라이브러리 기본(어간 추출 없음)\nvariants = [(f\"이 편 전처리(불용어 {len(STOP)}개·간이 어간 추출)\", TfidfVectorizer(analyzer=P3)),\n            (f\"이 편 불용어 {len(STOP)}개만(어간 추출 없음)\", TfidfVectorizer(stop_words=sorted(STOP))),\n            (\"내장 불용어 stop_words=\\\"english\\\"(어간 추출 없음)\", TfidfVectorizer(stop_words=\"english\"))]\nfor name, vec in variants:\n    M = cosine_similarity(vec.fit_transform(DOCS))\n    i, j, v = best_pair(M)\n    print(f\"6) {name}: 어휘 {len(vec.get_feature_names_out())}개 · 가장 닮은 쌍 D{i + 1}·D{j + 1} {f3(v)}\")\nlib = list(vec.get_feature_names_out())               # 마지막 vec = 내장 불용어\nprint(f\"6) 내장 불용어에서 남는데 이 편 불용어 {len(STOP)}개에는 있던 낱말: \" + \" \".join(w for w in lib if w in STOP))\nprint(\"6) 어간 추출을 안 해서 같은 줄기가 따로 남는 낱말: \" + \" \".join(w for w in lib if stem(w) != w))\n\n# (3) 토픽 모델링: 깁스 표집이 아니라 변분 추론으로 푸는 라이브러리 구현(random_state 로 시작이 정해진다)\nfor rs in (0, 1, 2):\n    lda = LatentDirichletAllocation(n_components=2, doc_topic_prior=0.5, topic_word_prior=0.1,\n                                    learning_method=\"batch\", max_iter=100, random_state=rs)\n    share = lda.fit_transform(X)                       # 행 = 문서, 열 = 토픽, 한 행의 합은 1\n    tops = \" | \".join(\"·\".join(V[i] for i in np.argsort(-row, kind=\"stable\")[:3]) for row in lda.components_)\n    print(f\"6) LatentDirichletAllocation random_state={rs}: {tops} · D1 의 토픽 1 몫 {f3(share[0][0])}\")\n\n# (4) K 고르기: 토픽 수를 바꿔 가며 perplexity(낮을수록 좋음)를 견줍니다. LDA 는 낱말 횟수를 만들어 내는 모형이라 횟수 행렬 X 를 넣습니다.\nfor K in range(2, 6):\n    m = LatentDirichletAllocation(n_components=K, doc_topic_prior=0.5, topic_word_prior=0.1,\n                                  learning_method=\"batch\", max_iter=100, random_state=0).fit(X)\n    print(f\"6) K={K} random_state=0: perplexity {m.perplexity(X):.2f}\")\n\n# (5) 한국어·정밀한 어간 추출은 별도 라이브러리가 필요합니다(설치된 환경에서만 돌아가므로 출력은 싣지 않습니다).\n#   from nltk.stem import PorterStemmer ; PorterStemmer().stem(\"exciting\")     # 영어의 정교한 어간 추출\n#   from konlpy.tag import Okt          ; Okt().nouns(\"영화가 정말 훌륭했다\")  # 한국어 형태소 분석";
+var PY_OUT2="6) 내장 영어 불용어 318개 · not 포함 True · great 포함 False\n6) D2 terrible TF-IDF: smooth_idf=True 2.099 · smooth_idf=False 2.386\n6) 이 편 전처리(불용어 17개·간이 어간 추출): 어휘 18개 · 가장 닮은 쌍 D2·D6 0.734\n6) 이 편 불용어 17개만(어간 추출 없음): 어휘 19개 · 가장 닮은 쌍 D2·D6 0.721\n6) 내장 불용어 stop_words=\"english\"(어간 추출 없음): 어휘 21개 · 가장 닮은 쌍 D2·D6 0.660\n6) 내장 불용어에서 남는데 이 편 불용어 17개에는 있던 낱말: felt overall\n6) 어간 추출을 안 해서 같은 줄기가 따로 남는 낱말: absolutely acting actors boring ending endings exciting scenes surprising\n6) LatentDirichletAllocation random_state=0: wonderful·movie·act | bor·end·predictable · D1 의 토픽 1 몫 0.917\n6) LatentDirichletAllocation random_state=1: wonderful·movie·great | terrible·bor·end · D1 의 토픽 1 몫 0.914\n6) LatentDirichletAllocation random_state=2: wonderful·movie·great | terrible·bor·end · D1 의 토픽 1 몫 0.914\n6) K=2 random_state=0: perplexity 37.11\n6) K=3 random_state=0: perplexity 41.70\n6) K=4 random_state=0: perplexity 44.90\n6) K=5 random_state=0: perplexity 51.30";
+var PY_ENV="파이썬 3.11.9 · NumPy 2.4.4 · scikit-learn 1.8.0";
+/* ═══ 계산 엔진 (화면 없음): 파이썬 답안과 같은 규칙 ═══ */
+function sum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+var DOCS=["The movie was absolutely wonderful and the acting was great",
+ "The acting was terrible and the movie was boring",
+ "Wonderful actors and great acting made this movie exciting",
+ "The plot was boring and the ending was predictable",
+ "A great movie with wonderful music and exciting scenes",
+ "Terrible plot terrible acting and a boring ending overall",
+ "The music was not bad but the story felt predictable",
+ "An exciting and wonderful film with surprising endings"];
+var LABELS=[1,0,1,0,1,0,0,1],ND=DOCS.length;
+var STOP=["the","a","an","and","was","with","but","not","this","made","felt","overall","of","is","in","on","to"];
+var SNAMES=['토큰화','소문자화','불용어 제거','어간 추출'];
+function ends(s,t){return s.length>=t.length&&s.slice(s.length-t.length)===t;}
+function stem(w){var s=w;
+ if(ends(s,'ies')&&s.length>5)s=s.slice(0,-3)+'y';
+ else if(ends(s,'es')&&s.length>4)s=s.slice(0,-2);
+ else if(ends(s,'s')&&!ends(s,'ss')&&s.length>3)s=s.slice(0,-1);
+ if(ends(s,'ing')&&s.length>5)s=s.slice(0,-3);
+ else if(ends(s,'ed')&&s.length>4)s=s.slice(0,-2);
+ if(ends(s,'ly')&&s.length>4)s=s.slice(0,-2);
+ return s;}
+function prep(doc,st){var t=doc.match(/[A-Za-z]+/g)||[];
+ if(st>=1)t=t.map(function(w){return w.toLowerCase();});
+ if(st>=2)t=t.filter(function(w){return STOP.indexOf(w)<0;});
+ if(st>=3)t=t.map(stem);
+ return t;}
+var STG=[0,1,2,3].map(function(st){var lists=DOCS.map(function(d){return prep(d,st);}),set={},n=0;
+ lists.forEach(function(t){n+=t.length;t.forEach(function(w){set[w]=1;});});
+ var voc=Object.keys(set).sort();
+ var X=lists.map(function(t){var m={};t.forEach(function(w){m[w]=(m[w]||0)+1;});return voc.map(function(w){return m[w]||0;});});
+ var tot=voc.map(function(w,j){var s=0;X.forEach(function(r){s+=r[j];});return s;});
+ var nz=0;X.forEach(function(r){r.forEach(function(c){if(c>0)nz++;});});
+ var order=voc.map(function(w,j){return j;}).sort(function(a,b){return tot[b]-tot[a]||(voc[a]<voc[b]?-1:1);});
+ return {lists:lists,tokens:n,V:voc.length,voc:voc,X:X,tot:tot,nz:nz,order:order};});
+var FIN=STG[3],V=FIN.voc,X=FIN.X,NV=V.length;
+var DF=V.map(function(w,j){var c=0;X.forEach(function(r){if(r[j]>0)c++;});return c;});
+function idfOf(df){return Math.log((1+ND)/(1+df))+1;}
+var IDF=DF.map(idfOf);
+var TI=X.map(function(r){return r.map(function(c,j){return c*IDF[j];});});
+function norm(a){return Math.sqrt(sum(a.map(function(v){return v*v;})));}
+function unit(a){var n=norm(a);return n===0?a.slice():a.map(function(v){return v/n;});}
+var TL=TI.map(unit);
+function dot(a,b){var s=0,i;for(i=0;i<a.length;i++)s+=a[i]*b[i];return s;}
+function cosine(a,b){var na=norm(a),nb=norm(b);return (na===0||nb===0)?0:dot(a,b)/(na*nb);}
+function euclid(a,b){var s=0,i;for(i=0;i<a.length;i++)s+=(a[i]-b[i])*(a[i]-b[i]);return Math.sqrt(s);}
+function scale(a,k){return a.map(function(v){return v*k;});}
+function cosMat(M){return M.map(function(a){return M.map(function(b){return cosine(a,b);});});}
+var COS_T=cosMat(TI),COS_X=cosMat(X);
+function bestPair(M){var b={i:0,j:1,v:-1},i,j;for(i=0;i<ND;i++)for(j=i+1;j<ND;j++)if(M[i][j]>b.v)b={i:i,j:j,v:M[i][j]};return b;}
+function zeroPairs(M){var o=[],i,j;for(i=0;i<ND;i++)for(j=i+1;j<ND;j++)if(M[i][j]===0)o.push([i,j]);return o;}
+function topIdx(row,n,tie){var o=row.map(function(v,i){return i;}).sort(function(a,b){return (row[b]-row[a])||(a-b);});return o.slice(0,n);}
+
+/* ── 난수 발생기(mulberry32): 시드를 한 번 섞어서 시작합니다. 0 이상 1 미만 ── */
+function mix32(a,b){var h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+1,0x85EBCA6B))|0;h^=h>>>16;h=Math.imul(h,0x7FEB352D);h^=h>>>15;h=Math.imul(h,0x846CA68B);h^=h>>>16;return h|0;}
+function unif(count,seed){var a=mix32(seed,0),o=[],i,t;for(i=0;i<count;i++){a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;o.push(((t^(t>>>14))>>>0)/4294967296);}return o;}
+
+/* ── 토픽 모델링: 붕괴 깁스 표집 ── */
+var ALPHA=0.5,BETA=0.1;
+var WIDS=FIN.lists.map(function(t){return t.map(function(w){return V.indexOf(w);});});
+var NTOK=FIN.tokens;
+var GC={};
+function gibbs(K,seed,sweeps){var key=K+'|'+seed+'|'+sweeps;if(GC[key])return GC[key];
+ var u=unif(NTOK*(1+sweeps),seed),pos=0,ndk=[],nkw=[],nk=[],z=[],d,i,k,w,sw,c;
+ for(d=0;d<ND;d++){ndk.push(new Array(K).fill(0));}
+ for(k=0;k<K;k++){nkw.push(new Array(NV).fill(0));nk.push(0);}
+ for(d=0;d<ND;d++){var zd=[];for(i=0;i<WIDS[d].length;i++){w=WIDS[d][i];k=Math.floor(u[pos]*K);pos++;zd.push(k);ndk[d][k]++;nkw[k][w]++;nk[k]++;}z.push(zd);}
+ for(sw=0;sw<sweeps;sw++){for(d=0;d<ND;d++){for(i=0;i<WIDS[d].length;i++){w=WIDS[d][i];k=z[d][i];ndk[d][k]--;nkw[k][w]--;nk[k]--;
+  var p=[],tot=0;for(c=0;c<K;c++){var pc=(ndk[d][c]+ALPHA)*(nkw[c][w]+BETA)/(nk[c]+NV*BETA);p.push(pc);}
+  for(c=0;c<K;c++)tot+=p[c];
+  var r=u[pos]*tot,acc=0,nw=K-1;pos++;
+  for(c=0;c<K;c++){acc+=p[c];if(r<=acc){nw=c;break;}}
+  z[d][i]=nw;ndk[d][nw]++;nkw[nw][w]++;nk[nw]++;}}}
+ return GC[key]={K:K,ndk:ndk,nkw:nkw,nk:nk};}
+function lgam(x){var g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7],i,a,t;
+ if(x<0.5)return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*x)))-lgam(1-x);
+ x-=1;a=c[0];t=x+g+0.5;for(i=1;i<g+2;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+function loglik(S){var ll=0,k,d,w,K=S.K;
+ for(k=0;k<K;k++){ll+=lgam(NV*BETA)-lgam(S.nk[k]+NV*BETA);for(w=0;w<NV;w++)ll+=lgam(S.nkw[k][w]+BETA)-lgam(BETA);}
+ for(d=0;d<ND;d++){var nd=sum(S.ndk[d]);ll+=lgam(K*ALPHA)-lgam(nd+K*ALPHA);for(k=0;k<K;k++)ll+=lgam(S.ndk[d][k]+ALPHA)-lgam(ALPHA);}
+ return ll;}
+function phiOf(S){return S.nkw.map(function(row,k){return row.map(function(c){return (c+BETA)/(S.nk[k]+NV*BETA);});});}
+function thetaOf(S){return S.ndk.map(function(row){var n=sum(row)+S.K*ALPHA;return row.map(function(c){return (c+ALPHA)/n;});});}
+function agree(S){var m=0,d;for(d=0;d<ND;d++){var dom=S.ndk[d][0]>=S.ndk[d][1]?0:1;if(dom===LABELS[d])m++;}return Math.max(m,ND-m);}
+function distinctDom(S){var set={},d,k,best;for(d=0;d<ND;d++){best=0;for(k=1;k<S.K;k++)if(S.ndk[d][k]>S.ndk[d][best])best=k;set[best]=1;}return Object.keys(set).length;}
+
+/* ── 감성 분석 ── */
+var LEX0={wonderful:3,great:3,exciting:2,terrible:-3,boring:-2,predictable:-1,bad:-2,surprising:1,good:2};
+var LEXW=['wonderful','great','exciting','good','surprising','predictable','boring','bad','terrible'];
+var NEG=['not','never','no'];
+function simpleTok(s){return s.toLowerCase().match(/[a-z']+/g)||[];}
+function lexScore(s,neg,win,lex){var t=simpleTok(s),sc=0,i,b;
+ for(i=0;i<t.length;i++){var w=t[i];if(lex.hasOwnProperty(w)){var v=lex[w];
+  if(neg){for(b=1;b<=win;b++){if(i-b>=0&&NEG.indexOf(t[i-b])>=0){v=-v;break;}}}
+  sc+=v;}}
+ return sc;}
+function lexPred(sc){return sc>0?1:(sc<0?0:null);}
+var TRAP=['This movie was not terrible','Oh great, another boring predictable ending'],TRUE=[1,0];
+var PAIR=['Oh great, another predictable ending','It was a great movie'],PAIRTRUE=[0,1];
+function nbFit(idx){var set={},cnt=[{},{}],tot=[0,0],cc=[0,0];
+ idx.forEach(function(i){simpleTok(DOCS[i]).forEach(function(w){set[w]=1;});});
+ idx.forEach(function(i){var y=LABELS[i];cc[y]++;simpleTok(DOCS[i]).forEach(function(w){cnt[y][w]=(cnt[y][w]||0)+1;tot[y]++;});});
+ return {set:set,V:Object.keys(set).length,cnt:cnt,tot:tot,cc:cc,n:idx.length};}
+function nbScore(m,s){var sc=[0,1].map(function(c){var l=Math.log(m.cc[c]/m.n);simpleTok(s).forEach(function(w){if(m.set[w]!==1)return;l+=Math.log(((m.cnt[c][w]||0)+1)/(m.tot[c]+m.V));});return l;});return sc;}
+function nbPred(m,s){var sc=nbScore(m,s);return sc[1]>sc[0]?1:0;}
+var NB_LOO=DOCS.map(function(_,i){var idx=[],j;for(j=0;j<ND;j++)if(j!==i)idx.push(j);return nbPred(nbFit(idx),DOCS[i]);});
+var NB_ALL=nbFit([0,1,2,3,4,5,6,7]);
+var NB_TRAP=TRAP.map(function(t){return nbPred(NB_ALL,t);});
+var NB_TRAPD=TRAP.map(function(t){var s=nbScore(NB_ALL,t);return s[1]-s[0];});
+
+/* ═══ 화면 도우미 ═══ */
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr,dis){H(id,list.map(function(m){var d=dis&&dis(m[0]);var on=String(m[0])===String(cur);return '<button class="fb'+(on?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'"'+(d?' disabled':'')+'>'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;fn(b);});}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){var t=h,c='';if(h instanceof Array){t=h[0];c=h[1];}if(i===0)c=('l '+c).trim();return '<th'+(c?' class="'+c+'"':'')+'>'+t+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){var cl=(r.cc&&r.cc[i])||'';if(i===0||(r.left&&r.left[i]))cl=('l '+cl).trim();return '<td'+(cl?' class="'+cl+'"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),bad:css('--bad'),card:css('--card'),code:css('--code'),paper:css('--paper')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function halo(ctx,s,x,y,col,bg,al,font){ctx.font=font||'11px sans-serif';ctx.textAlign=al||'center';ctx.lineWidth=3;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function dotAt(ctx,x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function alpha(hex,a){var h=hex.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');return 'rgba('+parseInt(h.substr(0,2),16)+','+parseInt(h.substr(2,2),16)+','+parseInt(h.substr(4,2),16)+','+a+')';}
+function py(re){var m=PY_OUT.match(re);return m?m[1]:'';}
+function py2(re){var m=PY_OUT2.match(re);return m?m[1]:'';}
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function f2(v){return pf(v,2);}function f3(v){return pf(v,3);}
+function sg(v){return v>0?'+'+v:(v<0?'−'+Math.abs(v):'0');}
+function dn(i){return 'D'+(i+1);}
+function wl(a){return a.map(function(j){return V[j];}).join('·');}
+function lab(y){return y===1?'긍정':'부정';}
+function darkMode(){var p=css('--paper').replace('#','');return parseInt(p.substr(0,2),16)<110;}
+function tcol(i){return 'hsl('+((i*47+205)%360)+','+(darkMode()?'62%,64%':'58%,42%')+')';}
+
+/* 가로 막대 그림: items=[{l,v,c,t}] */
+function hbars(cvId,items,o){var rowH=o.rowH||22,h=o.top+items.length*rowH+8,g=setup($(cvId),h),k=C();if(!g)return;var ctx=g.x,lw=0,i;
+ ctx.font='12px sans-serif';items.forEach(function(it){lw=Math.max(lw,ctx.measureText(it.l).width);});lw=Math.min(lw+10,g.w*0.45);
+ var rw=o.rw||56,x0=lw+6,x1=g.w-rw;
+ if(o.title)txt(ctx,o.title,4,13,k.ink,'left','bold 11px sans-serif');
+ line(ctx,x0,o.top-4,x0,h-4,k.soft,1);
+ items.forEach(function(it,j){var y=o.top+j*rowH,bw=Math.max(it.v>0?2:0,(x1-x0)*it.v/o.max);
+  txt(ctx,it.l,lw,y+rowH*0.62,k.ink,'right','12px sans-serif');
+  ctx.fillStyle=it.c||k.acc;ctx.fillRect(x0,y+2,bw,rowH-6);
+  txt(ctx,it.t,x0+bw+5,y+rowH*0.62,k.soft,'left','11px sans-serif');});}
+
+/* ═══ 자료 표 ═══ */
+function ctxLab(y){return y===1?'긍정 (1)':'부정 (0)';}
+
+/* ═══ 상태 ═══ */
+var S1,S2,S3,S4,S5,LEX;
+var DEF1={st:0,d:1},DEF2={d:1,n:0,m:4},DEF3={w:'t',a:1,b:5,k:1},DEF4={K:2,s:1,i:9},DEF5={neg:1,win:3,w:'boring'};
+var SW=[0,1,2,5,10,20,50,100,200,400],BURN=5,MAXGAP=1;
+var WINS='It was not good but great';
+
+/* ═══ §1 ═══ */
+function stemChanges(){var o=[],voc=STG[2].voc;voc.forEach(function(w){var s=stem(w);if(s!==w)o.push(w+'→'+s);});return o;}
+function fill1(){var st=S1.st,d=S1.d,G=STG[st],k=C(),i;
+ btns('f1s',[[0,'1 토큰화'],[1,'2 소문자화'],[2,'3 불용어 제거'],[3,'4 어간 추출']],st,'s');
+ btns('f1d',DOCS.map(function(_,j){return [j,dn(j)];}),d,'d');
+ H('tb1s',tbl(['단계','토큰 수','서로 다른 낱말 수','앞 단계에서 줄어든 것'],STG.map(function(g,s){var prev=s?STG[s-1]:null;
+  var ch=prev?('토큰 '+(g.tokens===prev.tokens?'그대로':'−'+(prev.tokens-g.tokens)+'개')+' · 낱말 '+(g.V===prev.V?'그대로':'−'+(prev.V-g.V)+'개')):'—';
+  return {cls:s===st?'hi':'',c:[(s+1)+' '+SNAMES[s],g.tokens,g.V,ch],left:{3:1}};})));
+ var top=G.order.slice(0,8);
+ hbars('cv1',top.map(function(j){return {l:G.voc[j],v:G.tot[j],t:G.tot[j]+'번'};}),{top:20,max:Math.max.apply(null,top.map(function(j){return G.tot[j];})),title:'전체 8편에서 가장 많이 나온 낱말 (단계 '+(st+1)+')'});
+ var cells=ND*G.V;
+ var ro='<b>'+dn(d)+'</b> (정답 라벨: '+lab(LABELS[d])+') 원문: “'+esc(DOCS[d])+'”';
+ for(i=0;i<=st;i++)ro+='<br><b>'+(i+1)+' '+SNAMES[i]+'</b> ('+STG[i].lists[d].length+'개): '+esc(STG[i].lists[d].join(' · '));
+ ro+='<br>이 단계의 문서-단어 행렬은 <b>'+ND+'행 × '+G.V+'열 = '+cells+'칸</b>이고, 0 이 아닌 칸은 '+G.nz+'개(<b>'+f2(100*G.nz/cells)+'%</b>)라 나머지는 모두 0 입니다.';
+ if(st===3){var ch=stemChanges();ro+='<br>어간 추출이 줄기로 바꾼 낱말: '+esc(ch.join(', '))+'. 줄기가 사전에 없는 낱말(예: bor)이 되기도 하고, actors 는 actor 로만 줄어 act 와 합쳐지지 않습니다.';}
+ H('ro1',ro);
+ T('tl1','문서-단어 행렬 (이 단계, 가로 읽기 편하게 행 = 낱말, 열 = 문서 — 코드의 표를 뒤집은 모양, 많이 나온 낱말부터)');
+ H('tb1d',tbl([['낱말',''],].concat(DOCS.map(function(_,j){return [dn(j),j===d?'col':''];})).concat([['합','']]),G.order.slice(0,14).map(function(j){
+  return {c:[esc(G.voc[j])].concat(G.X.map(function(r){return r[j]===0?'·':r[j];})).concat([G.tot[j]]),cc:[''].concat(G.X.map(function(r,di){return (di===d?'col ':'')+(r[j]===0?'z':'');})).concat([''])};})));
+ T('tb1n','이 표는 많이 나온 낱말 위 '+Math.min(14,G.order.length)+'개만 보입니다(이 단계의 낱말은 모두 '+G.order.length+'개, 나머지는 합계가 더 작은 낱말).');
+ var t0=STG[0],t1=STG[1],t2=STG[2],t3=STG[3];
+ H('cn1','<b>정리</b> — 같은 8편이 단계마다 토큰 '+t0.tokens+'→'+t1.tokens+'→'+t2.tokens+'→'+t3.tokens+'개, 서로 다른 낱말 '+t0.V+'→'+t1.V+'→'+t2.V+'→'+t3.V+'개로 줄어듭니다. 소문자화는 토큰을 줄이지 않고 같은 낱말만 합쳐(The·the) 낱말 수를 줄이고, 불용어 제거는 토큰을 가장 많이 줄이며, 어간 추출은 낱말을 조금 합칩니다. 막대 그림의 맨 위 낱말도 '+t0.order.slice(0,3).map(function(j){return t0.voc[j];}).join('·')+'(합계 '+t0.order.slice(0,3).map(function(j){return t0.tot[j];}).join('·')+'번)에서 '+wl(t3.order.slice(0,3))+'(각 '+t3.tot[t3.order[0]]+'번)로 바뀝니다. 불용어를 빼지 않으면 뜻을 싣지 않는 낱말이 표의 윗자리를 채웁니다. 최종 표의 칸 대부분이 0 인 것('+f2(100*(1-t3.nz/(ND*t3.V)))+'%)도 글에서 만든 표의 특징입니다.');}
+function fillQa1(){
+ var ai=V.indexOf('act'),ar=V.indexOf('actor');
+ H('qa1a','<b>어간 추출</b>은 사전 없이 어미를 규칙으로 깎아 빠르지만, 이 편 규칙에서도 acting → act 처럼 잘 모이는 것이 있는 반면 actors → actor 처럼 act 와 합쳐지지 않는 것과 excit·surpris 처럼 진짜 단어가 아닌 줄기가 나옵니다. <b>표제어 추출</b>(lemmatization)은 사전을 찾아 낱말의 원형(better → good)을 돌려주므로 결과가 항상 진짜 단어이지만 느립니다. 같은 뜻의 낱말이 따로 세어지면 §2 의 문서 빈도가 쪼개져 작아집니다. 이 편 어휘에서 act 의 문서 빈도는 '+(ar>=0?DF[ai]:'—')+' 인데 actor 는 따로 '+(ar>=0?DF[ar]:'—')+' 입니다.');
+ H('qa1b','불용어 목록은 과제에 맞춰 사람이 정합니다. 주제를 분류할 때는 뜻의 중심이 되는 낱말만 남기려고 빼는 쪽이 유리하지만, 감성 분석에서는 not 처럼 겉보기에 기능어인 낱말이 뜻을 뒤집는 단서라 빼면 안 됩니다(§5). 이 편의 목록은 '+STOP.length+'개이고, 라이브러리에 내장된 영어 목록(<code>stop_words="english"</code>)은 '+py2(/내장 영어 불용어 (\d+)개/)+'개이며 그 안에도 not 이 들어 있습니다(§6 의 6) 첫 줄).');
+ H('qa1c','한국어는 낱말 뒤에 조사와 어미가 붙어(영화가·영화를·영화는) 공백으로만 자르면 같은 낱말이 여러 칸으로 흩어집니다. 그래서 글을 뜻을 가진 가장 작은 단위(형태소)로 나누는 <b>형태소 분석기</b>(예: <code>konlpy</code> 의 <code>Okt</code>)로 조사를 떼고 명사·동사의 원형을 뽑는 일이 이 절의 토큰화와 어간 추출 자리를 대신합니다. 이 문서의 숫자를 낸 환경에는 설치되어 있지 않아 영어 영화평으로 보였고, §6 의 시험 환경 코드에 부르는 모양만 적었습니다. 그 뒤의 문서-단어 행렬·TF-IDF·코사인·토픽 단계는 언어와 상관없이 같습니다.');
+ var tie=[],mx=Math.max.apply(null,X[1]);X[1].forEach(function(c,j){if(c===mx&&c>0)tie.push(j);});
+ H('ret1','<b>이 표가 이 편 나머지의 바탕입니다.</b> 이후 §2~§4 는 마지막 단계(어간 추출까지)의 '+ND+'×'+NV+' 표를 그대로 씁니다. 다만 표의 숫자는 횟수일 뿐입니다. D2 에서 '+wl(tie)+' 은 모두 '+mx+'번이라, 이 표만으로는 어느 낱말이 D2 를 더 잘 나타내는지 가를 수 없습니다. §2 가 이 물음에서 시작합니다.');}
+
+/* ═══ §2 ═══ */
+function rankOf(vals,i,tol){var r=1,j;for(j=0;j<vals.length;j++)if(vals[j]>vals[i]+tol)r++;return r;}
+function fill2(){var d=S2.d,l2=S2.n===1,M=l2?TL:TI,row=M[d],k=C(),m=S2.m,i;
+ btns('f2d',DOCS.map(function(_,j){return [j,dn(j)];}),d,'d');
+ btns('f2n',[[0,'끔 (이 편의 값)'],[1,'켬 (TfidfVectorizer 기본)']],S2.n,'n');
+ T('o2m','df = '+m);
+ var idx=[];X[d].forEach(function(c,j){if(c>0)idx.push(j);});
+ idx.sort(function(a,b){return (row[b]-row[a])||(a-b);});
+ var cnt=idx.map(function(j){return X[d][j];}),val=idx.map(function(j){return row[j];});
+ H('tb2',tbl(['낱말','빈도 tf','문서 빈도 df','IDF','TF-IDF'+(l2?' (길이 1)':''),'빈도 등수','TF-IDF 등수'],idx.map(function(j,n){
+  return {c:[esc(V[j]),cnt[n],DF[j],f3(IDF[j]),f3(row[j]),rankOf(cnt,n,0)+'위',rankOf(val,n,1e-9)+'위']};})));
+ var items=idx.map(function(j,n){return {l:V[j],v:val[n],t:f3(val[n])+' (tf '+cnt[n]+')',c:k.acc};});
+ if(!l2)items.push({l:'w* (가상)',v:2*idfOf(m),t:f3(2*idfOf(m))+' (tf 2)',c:k.warn});
+ var mxv=Math.max.apply(null,items.map(function(it){return it.v;}));
+ hbars('cv2a',items,{top:20,max:mxv*1.02,title:dn(d)+' 의 낱말별 TF-IDF'+(l2?' (길이 1 로 맞춘 값)':''),rw:112});
+ /* IDF 곡선 */
+ var g=setup($('cv2b'),190);if(g){var ctx=g.x,ml=44,mr=14,mt=20,mb=34,x=function(v){return ml+(v-1)/7*(g.w-ml-mr);},y=function(v){return g.h-mb-(v-0.8)/(2.8-0.8)*(g.h-mt-mb);};
+  txt(ctx,'문서 빈도 df 에 따른 IDF 곡선 (N = '+ND+')',4,13,k.ink,'left','bold 11px sans-serif');
+  [1,1.5,2,2.5].forEach(function(v){line(ctx,ml,y(v),g.w-mr,y(v),alpha(k.rule,0.9),1);txt(ctx,String(v),ml-6,y(v)+4,k.soft,'right','11px sans-serif');});
+  for(i=1;i<=8;i++){txt(ctx,String(i),x(i),g.h-mb+15,k.soft,'center','11px sans-serif');}
+  txt(ctx,'낱말이 들어 있는 문서 수 df',(ml+g.w-mr)/2,g.h-4,k.soft,'center','11px sans-serif');
+  ctx.beginPath();ctx.strokeStyle=k.acc;ctx.lineWidth=2;for(i=1;i<=8;i++){var px=x(i),py_=y(idfOf(i));if(i===1)ctx.moveTo(px,py_);else ctx.lineTo(px,py_);}ctx.stroke();
+  for(i=1;i<=8;i++){var nw=DF.filter(function(v){return v===i;}).length;if(nw>0){dotAt(ctx,x(i),y(idfOf(i)),5,k.good);halo(ctx,nw+'개',x(i),y(idfOf(i))-9,k.ink,k.card,'center','11px sans-serif');}}
+  ctx.strokeStyle=k.warn;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x(m),y(idfOf(m)),9,0,7);ctx.stroke();
+  halo(ctx,'w* '+f3(idfOf(m)),Math.min(x(m)+14,g.w-50),y(idfOf(m))+22,k.warn,k.card,m>6?'right':'left','11px sans-serif');}
+ var topF=[],topT=[],mf=Math.max.apply(null,cnt),mt2=Math.max.apply(null,val);
+ idx.forEach(function(j,n){if(cnt[n]===mf)topF.push(V[j]);if(val[n]>mt2-1e-9)topT.push(V[j]);});
+ H('ro2','고른 문서 <b>'+dn(d)+'</b>: 빈도가 가장 큰 낱말은 <b>'+esc(topF.join('·'))+'</b>('+mf+'번'+(topF.length>1?', 공동 1위 '+topF.length+'개':'')+'), TF-IDF 가 가장 큰 낱말은 <b>'+esc(topT.join('·'))+'</b>('+f3(mt2)+')입니다. 가상 낱말 w* 가 '+m+'편에 있으면 IDF 는 <b>'+f3(idfOf(m))+'</b>이고 이 문서에서 2번 나온 값은 tf × IDF = 2 × '+f3(idfOf(m))+' = <b>'+f3(2*idfOf(m))+'</b>입니다. 8편 모두에 있으면 '+f3(idfOf(8))+'(0 이 아님), 한 편에만 있으면 '+f3(idfOf(1))+'입니다.'+(l2?' 길이 맞춤을 켠 동안에는 w* 의 값이 줄 길이에 영향을 주므로 막대에 싣지 않았습니다.':''));
+ var tf=mf===1&&topF.length>1;
+ H('cn2','<b>정리</b> — '+dn(d)+' 에서 '+(tf?'빈도는 '+topF.length+'개 낱말('+esc(topF.join('·'))+')이 모두 '+mf+'번으로 같아 서로를 가르지 못하지만, TF-IDF 는 문서 빈도가 달라 한 낱말('+esc(topT.join('·'))+')을 위로 올립니다.':'빈도 1위는 '+esc(topF.join('·'))+', TF-IDF 1위는 '+esc(topT.join('·'))+' 입니다. 두 순위가 갈리는지는 문서를 바꿔 가며 보세요.')+' 가상 낱말 w* 가 들어 있는 문서가 1편에서 8편으로 늘면 IDF 는 '+f3(idfOf(1))+'에서 '+f3(idfOf(8))+'까지 단조롭게 줄어듭니다. 많이 나오는 것이 아니라 <b>다른 문서와 달라서</b> 눈에 띄는 낱말이 위로 올라오는 것이 TF-IDF 입니다.');}
+function fillQa2(){var one=[];DF.forEach(function(v,j){if(v===1)one.push(V[j]);});
+ H('qa2a','그 낱말의 IDF 는 이 8편에서 가능한 가장 큰 값('+f3(idfOf(1))+')이고, 낱말이 든 문서에서만 TF-IDF 가 크게 나옵니다(다른 문서는 횟수가 0 이라 0). 그 문서를 다른 문서와 구별하는 핵심 낱말일 수 있지만, 한 번 나온 오타나 고유명사도 똑같이 높은 값을 받으므로 값이 큰 낱말은 뜻을 확인해야 합니다. 이 어휘에서 문서 빈도가 1 인 낱말은 '+esc(one.join('·'))+' 입니다.');
+ H('qa2b','횟수 대신 <b>상대빈도</b>(횟수 ÷ 그 문서의 토큰 수)를 쓰면 긴 문서의 횟수가 크게 나오는 효과가 줄고, <b>로그 빈도</b>(1 + ln 횟수, 라이브러리의 <code>sublinear_tf=True</code>)를 쓰면 같은 낱말이 반복돼도 값이 완만하게 늘어납니다. 이 편은 횟수 그대로를 씁니다. 어느 쪽이든 「tf × IDF」 꼴은 같습니다.');
+ var tie=[],mx=Math.max.apply(null,X[1]);X[1].forEach(function(c,j){if(c===mx&&c>0)tie.push(j);});
+ H('ret2','<b>회수</b> — §1 표에서 D2 의 낱말 '+wl(tie)+' 은 모두 1 이었는데, 낱말마다 무게를 달자 값이 갈렸습니다. 무게를 곱한 이 TF-IDF 줄이 §3 에서 문서의 위치가 됩니다.');}
+function fillP2(){var lo=Math.log(ND/(1+ND));
+ H('idfNote','df(w) 는 낱말 w 가 들어 있는 문서의 수, N 은 전체 문서 수입니다. 로그 안의 두 +1 은 짝입니다. 분모의 +1(1 + df)은 어느 문서에도 없는 낱말(df = 0)에서 0 으로 나누는 일을 막고, 분자의 +1(1 + N)은 같은 눈금에서 재도록 맞춥니다. 모든 낱말이 한 번씩 들어 있는 가상의 문서 한 편을 더했다고 보면 문서 수 N 과 문서 빈도 df 가 함께 1 씩 늘기 때문입니다. 분모에만 더하면 모든 문서에 있는 낱말(df = N)의 로그가 ln(N/(1 + N)) = '+f3(lo)+' 로 음수가 되어 IDF 가 '+f3(lo+1)+' 로 1 아래로 내려갑니다. 이 편의 어휘는 8편에서 센 낱말이라 df 가 모두 1 이상이어서 0 으로 나눌 일은 없고, 라이브러리에 낱말 목록을 직접 줄 때(<code>vocabulary=</code>)만 df = 0 인 낱말이 생깁니다. 로그 바깥의 +1 은 모든 문서에 있는 낱말(df = N)의 무게가 0 이 되어 값이 통째로 사라지는 일을 막습니다.');
+ var tie=[],mx=Math.max.apply(null,X[1]);X[1].forEach(function(c,j){if(c===mx&&c>0)tie.push(j);});
+ H('p2a','§1 의 표에서 D2 의 줄을 읽어 봅시다. 0 이 아닌 칸은 '+tie.map(function(j){return V[j]+'('+X[1][j]+'번, 문서 빈도 '+DF[j]+')';}).join(' · ')+'뿐이고, 횟수는 모두 '+mx+' 로 같습니다. <b>빈도로 보면 이 낱말들은 D2 를 나타내는 정도가 똑같습니다.</b> 그런데 '+V[V.indexOf('movie')]+' 는 8편 중 '+DF[V.indexOf('movie')]+'편에 있고 '+V[V.indexOf('terrible')]+' 은 '+DF[V.indexOf('terrible')]+'편에만 있습니다. 어느 문서에나 있는 낱말은 그 문서를 다른 문서와 구별해 주지 못하고, 드문 낱말일수록 그 문서를 알아보는 단서입니다. 그러니 낱말에는 「얼마나 자주 나오나」뿐 아니라 「몇 편에 나오나」를 반영한 무게가 필요합니다.');
+ H('p2b','이름을 정합니다. <b>빈도</b>(tf, term frequency)는 한 문서 안에서 낱말이 나온 횟수이고 §1 표의 칸 값입니다. <b>문서 빈도</b>(df, document frequency)는 그 낱말이 들어 있는 문서의 수로, 몇 번 나왔는지가 아니라 몇 편에 있는지를 셉니다(한 문서에 열 번 나와도 df 는 1). df 가 클수록 작아지는 무게를 <b>IDF</b>(inverse document frequency, 역문서빈도)라 하고, 빈도에 이 무게를 곱한 것이 <b>TF-IDF</b> 입니다. 정의에는 변형이 여럿이라 이 편의 식을 못 박습니다. 라이브러리의 <code>TfidfVectorizer</code> 기본값은 이 식에 더해 각 문서의 줄을 길이 1 로 나누는 <b>길이 정규화</b>(l2 정규화)까지 하므로 값이 다릅니다. 이 편은 길이 정규화를 끈 곱 그대로를 기본으로 보이고, 아래 단추로 켤 수 있습니다.');}
+
+/* ═══ §3 ═══ */
+function fill3(){var M=S3.w==='t'?TI:X,CM=S3.w==='t'?COS_T:COS_X,a=S3.a,b=S3.b,kk=S3.k,k=C(),i,j;
+ btns('f3w',[['t','TF-IDF (§2)'],['c','빈도 (§1)']],S3.w,'w');
+ btns('f3a',DOCS.map(function(_,x){return [x,dn(x)];}),a,'a');
+ btns('f3b',DOCS.map(function(_,x){return [x,dn(x)];}),b,'b');
+ T('o3k',kk+'배');
+ var wpx=$('cv3').clientWidth||320,chh=Math.min((wpx-36)/ND*0.82,34),g=setup($('cv3'),Math.round(28+ND*chh+10));
+ if(g){var ctx=g.x,ml=30,mt=28,cw=(g.w-ml-6)/ND,ch=chh;
+  txt(ctx,'문서 쌍의 코사인 유사도 ('+(S3.w==='t'?'TF-IDF':'빈도')+' 줄) — 진할수록 닮음',4,13,k.ink,'left','bold 11px sans-serif');
+  for(i=0;i<ND;i++){txt(ctx,dn(i),ml+cw*(i+0.5),mt-4,i===b?k.warn:k.soft,'center','11px sans-serif');txt(ctx,dn(i),ml-4,mt+ch*(i+0.5)+4,i===a?k.warn:k.soft,'right','11px sans-serif');}
+  for(i=0;i<ND;i++)for(j=0;j<ND;j++){var v=CM[i][j];ctx.fillStyle=alpha(k.acc,0.08+0.72*v);ctx.fillRect(ml+cw*j+1,mt+ch*i+1,cw-2,ch-2);
+   halo(ctx,i===j?'1':f2(v),ml+cw*(j+0.5),mt+ch*(i+0.5)+4,k.ink,alpha(k.card,0.85),'center','11px sans-serif');}
+  ctx.strokeStyle=k.warn;ctx.lineWidth=2.5;ctx.strokeRect(ml+cw*b+1,mt+ch*a+1,cw-2,ch-2);}
+ var cA=scale(M[a],kk),c0=cosine(M[a],M[b]),ck=cosine(cA,M[b]),e0=euclid(M[a],M[b]),ek=euclid(cA,M[b]),cs=cosine(cA,M[a]),es=euclid(cA,M[a]);
+ H('tb3',tbl(['쌍','코사인 유사도','유클리드 거리'],[
+  {c:[dn(a)+'·'+dn(b)+' (원문끼리)',f3(c0),f3(e0)]},
+  {cls:kk>1?'hi':'',c:[dn(a)+' 의 '+kk+'배 문서·'+dn(b),f3(ck),f3(ek)]},
+  {c:[dn(a)+'·'+dn(a)+' 의 '+kk+'배 문서 (같은 내용)',f3(cs),f3(es)]}]));
+ var bp=bestPair(CM),zp=zeroPairs(CM);
+ H('ro3','이 무게에서 가장 닮은 쌍은 <b>'+dn(bp.i)+'·'+dn(bp.j)+'</b>(코사인 '+f3(bp.v)+')이고, 코사인이 0 인 쌍(겹치는 낱말이 하나도 없음)은 <b>'+zp.length+'쌍</b>('+zp.map(function(p){return dn(p[0])+'·'+dn(p[1]);}).join(', ')+')입니다.');
+ H('cn3','<b>정리</b> — '+(kk===1?'지금은 k = 1 이라 같은 문서끼리의 거리가 0 이고 코사인이 1 입니다. 슬라이더를 올려 '+dn(a)+' 의 글이 여러 번 들어 있는 문서를 만들어 보세요.':dn(a)+' 의 글이 '+kk+'번 들어 있는 문서(k = '+kk+')와 원문 사이의 코사인은 <b>'+f3(cs)+'</b>(방향이 같음), 유클리드 거리는 <b>'+f3(es)+'</b>입니다. 이 문서와 '+dn(b)+' 사이의 값은 코사인 '+f3(c0)+' → '+f3(ck)+'(길이를 늘려도 같음), 유클리드 거리 '+f3(e0)+' → '+f3(ek)+' 입니다.')+' 문서의 길이는 주제와 상관없이 다를 수 있으므로 유사도는 길이가 아니라 방향으로 잽니다. 낱말의 무게를 '+(S3.w==='t'?'TF-IDF 로 둘 때 가장 닮은 쌍은 '+dn(bp.i)+'·'+dn(bp.j)+' 입니다(빈도로 바꾸면 '+dn(bestPair(COS_X).i)+'·'+dn(bestPair(COS_X).j)+').':'빈도로 둘 때 가장 닮은 쌍은 '+dn(bp.i)+'·'+dn(bp.j)+' 입니다(TF-IDF 로 바꾸면 '+dn(bestPair(COS_T).i)+'·'+dn(bestPair(COS_T).j)+').'));}
+function fillP3(){var e=euclid(TI[1],scale(TI[1],2));
+ H('p3a','§2 로 문서마다 '+NV+'개 값의 줄(예: D2 의 줄)이 생겼습니다. 이제 <b>두 문서가 얼마나 닮았나</b>를 재고 싶습니다. 40장에서는 고객을 평면의 점으로 놓고 직선 거리로 비슷함을 쟀습니다. 문서도 줄의 값을 좌표 삼아 '+NV+'차원 공간의 점으로 놓고 같은 직선 거리, 곧 <b>유클리드 거리</b>를 쓰면 될까요? D2 의 글을 똑같이 두 번 이어 쓴 문서(같은 글이 2번 들어 있어 k = 2 라 부르겠습니다. k = 1 은 원문입니다)를 생각해 봅시다. 내용은 같은데 모든 칸의 횟수가 2배가 되어, 원래 D2 와의 직선 거리가 0 이 아니라 <b>'+f3(e)+'</b>로 멀어집니다. 직선 거리는 내용과 함께 글의 <b>길이</b>까지 재 버립니다. 어느 낱말을 어떤 비율로 썼는지, 곧 줄이 가리키는 <b>방향</b>만 견주고 싶습니다.');
+ H('p3b','<b>벡터</b>는 칸의 값을 늘어놓은 줄이고, 두 줄의 <b>내적</b>(dot product)은 같은 칸끼리 곱해 모두 더한 값입니다. 두 문서가 같은 낱말을 비슷한 비율로 쓰면 곱의 합이 크고, 겹치는 낱말이 하나도 없으면 곱이 모두 0 이라 내적이 0 입니다. 내적을 두 줄의 길이(칸 값을 제곱해 더한 뒤 제곱근)의 곱으로 나누면 길이가 사라지고 방향이 이루는 각의 코사인만 남습니다. 이것이 <b>코사인 유사도</b>(cosine similarity)이고 이름은 거기서 왔습니다. 값이 모두 0 이상인 줄(빈도·TF-IDF)에서는 0(겹치는 낱말 없음)에서 1(같은 방향) 사이입니다.');}
+function fillQa3(){var u=Math.pow(euclid(TL[1],TL[5]),2);
+ H('qa3a','빈도와 TF-IDF 줄은 모든 값이 0 이상이라 두 줄 사이의 각이 0도에서 90도 사이이고 코사인은 0 에서 1 입니다. 값에 음수가 들어가는 줄(예: 낱말을 실수 벡터로 바꾼 임베딩)에서는 −1 까지 내려갈 수 있습니다.');
+ H('qa3b','줄의 길이를 모두 1 로 맞추면 유클리드 거리의 제곱이 2 × (1 − 코사인) 이 되어, 코사인이 클수록 거리가 짧습니다. 이 편에서 D2·D6 을 길이 1 로 맞추면 거리의 제곱 <b>'+f3(u)+'</b> = 2 × (1 − '+f3(COS_T[1][5])+') = <b>'+f3(2*(1-COS_T[1][5]))+'</b>입니다. 길이를 1 로 맞춘 뒤에는 D2 를 몇 배로 늘려도 같은 줄이 되어 거리가 0 이 되므로, 라이브러리 기본값(길이 1 로 맞춤)에서는 두 방법이 같은 순서를 줍니다.');
+ H('qa3c','문서 사이의 코사인 행렬은 비슷한 글 추천, 거의 같은 글(중복·표절) 찾기, 검색어와 문서의 일치 정도 점수에 쓰입니다. 이 편의 8×8 표를 수백만 편으로 늘린 것이 검색·추천의 기초 계산이고, 그만큼 쌍이 많아져 모든 쌍을 계산하는 대신 비슷한 후보만 추려 쓰는 방법이 따로 필요합니다.');
+ var bx=bestPair(COS_X),bt=bestPair(COS_T);
+ H('ret3','<b>회수</b> — §2 의 TF-IDF 무게가 하는 일이 여기서 보입니다. 무게를 TF-IDF 에서 빈도로 바꾸면 가장 닮은 쌍이 <b>'+dn(bt.i)+'·'+dn(bt.j)+'</b>('+f3(bt.v)+')에서 <b>'+dn(bx.i)+'·'+dn(bx.j)+'</b>('+f3(bx.v)+')쪽으로 바뀝니다. 문서를 줄로 만들었으니 다음 물음은 「닮은 까닭」입니다.');}
+
+/* ═══ §4 ═══ */
+function sigSet(S){return topSig(S,3).map(function(t){return t.split('·').sort().join('·');}).sort().join('|');}
+var BAND=null;
+function band4(){if(BAND)return BAND;var sd,i,lo0=1e9,hi0=-1e9,loL=1e9,hiL=-1e9,aMin=99,aMax=0,shapes={},n=0;
+ for(sd=1;sd<=6;sd++){var l0=loglik(gibbs(2,sd,0));lo0=Math.min(lo0,l0);hi0=Math.max(hi0,l0);
+  for(i=0;i<SW.length;i++){if(SW[i]<BURN)continue;var Q=gibbs(2,sd,SW[i]),l=loglik(Q),a=agree(Q);loL=Math.min(loL,l);hiL=Math.max(hiL,l);aMin=Math.min(aMin,a);aMax=Math.max(aMax,a);shapes[sigSet(Q)]=1;n++;}}
+ return BAND={lo0:lo0,hi0:hi0,loL:loL,hiL:hiL,aMin:aMin,aMax:aMax,shapes:Object.keys(shapes).length,n:n};}
+function thetaRank(seed,a,b){var cm=cosMat(thetaOf(gibbs(2,seed,400))),mine=cm[a][b],r=1,i,j;for(i=0;i<ND;i++)for(j=i+1;j<ND;j++)if(cm[i][j]>mine)r++;return {cos:mine,rank:r};}
+function sharedTopics(){var S=gibbs(2,1,400),a=FIN.lists[1],b=FIN.lists[5],sh=[];a.forEach(function(w){if(b.indexOf(w)>=0&&sh.indexOf(w)<0)sh.push(w);});sh.sort();
+ return sh.map(function(w){var j=V.indexOf(w);return {w:w,t:(S.nkw[1][j]>S.nkw[0][j]?2:1)};});}
+function pxList(){var o=[];PY_OUT2.replace(/K=(\d+) random_state=0: perplexity ([\d.]+)/g,function(m,k,v){o.push([+k,v]);return m;});return o;}
+var BEST40={};
+function best40(K){if(BEST40[K])return BEST40[K];var b=-1,bl=-1e18,s;for(s=1;s<=40;s++){var l=loglik(gibbs(K,s,400));if(l>bl+1e-12){bl=l;b=s;}}return BEST40[K]={s:b,l:bl};}
+function topSig(S,n){return phiOf(S).map(function(r){return topIdx(r,n).map(function(i){return V[i];}).join('·');});}
+function fill4(){var K=S4.K,seed=S4.s,sw=SW[S4.i],S=gibbs(K,seed,sw),ph=phiOf(S),th=thetaOf(S),k=C(),i,kk;
+ btns('f4k',[[2,'K = 2'],[3,'K = 3'],[4,'K = 4'],[8,'K = 8']],K,'k');
+ btns('f4s',[1,2,3,4,5,6].map(function(s){return [s,'시드 '+s];}),seed,'s');
+ T('o4i',sw+'번');
+ H('tb4',tbl(['토픽','상위 5 낱말 (토픽별 낱말 확률 φ)'],ph.map(function(r,t){return {c:['<span class="dot" style="background:'+tcol(t)+'"></span>토픽 '+(t+1),topIdx(r,5).map(function(i){return esc(V[i])+' '+f3(r[i]);}).join(' · ')],left:{1:1}};})));
+ var rowH=24,g=setup($('cv4'),24+ND*rowH+6);
+ if(g){var ctx=g.x,ml=60,x0=ml,x1=g.w-8;txt(ctx,'문서별 토픽 몫 θ — 한 막대의 길이가 1 (색 = 토픽)',4,13,k.ink,'left','bold 11px sans-serif');
+  for(i=0;i<ND;i++){var y=22+i*rowH,xs=x0;txt(ctx,dn(i)+' ('+(LABELS[i]===1?'+':'−')+')',ml-6,y+rowH*0.62,k.ink,'right','12px sans-serif');
+   for(kk=0;kk<K;kk++){var wv=(x1-x0)*th[i][kk];ctx.fillStyle=tcol(kk);ctx.fillRect(xs,y+2,Math.max(0,wv-1),rowH-6);if(wv>22)halo(ctx,String(kk+1),xs+wv/2,y+rowH*0.62,'#fff',tcol(kk),'center','11px sans-serif');xs+=wv;}}}
+ var ll=loglik(S),extra='';
+ if(K===2)extra=' · 문서의 지배 토픽이 라벨과 맞는 문서 <b>'+agree(S)+'/'+ND+'</b>(토픽 번호가 뒤바뀌어도 되게 센 값)';
+ H('ro4','반복 <b>'+sw+'번</b>('+(sw===0?'시작 배정만 있는 상태, 낱말이 토픽에 무작위로 흩어져 있음':'토큰 '+NTOK+'개를 한 바퀴씩 '+sw+'번')+') 뒤 로그 확률 <b>'+f2(ll)+'</b>'+extra+' · 문서 '+ND+'편이 지배하는 서로 다른 토픽 <b>'+distinctDom(S)+'개</b>(문서마다 θ 가 가장 큰 토픽을 셈).');
+ T('tl4','같은 K = '+K+' 에서 시드만 바꿔 400번 반복한 결과 (시드 1~6) — 토픽별 상위 3 낱말');
+ var sd,rows=[],bestS=1,bestL=-1e18,info=[];
+ for(sd=1;sd<=6;sd++){var Q=gibbs(K,sd,400),l=loglik(Q);info.push({sd:sd,Q:Q,l:l});if(l>bestL+1e-12){bestL=l;bestS=sd;}}
+ H('tb4s',tbl(['시드','토픽별 상위 3 낱말'+(K>2?' (토픽 1 부터 순서대로)':' (토픽 1 | 토픽 2)'),'로그 확률'].concat(K===2?['라벨과 맞는 문서']:[]),info.map(function(r){return {cls:r.sd===seed?'hi':'',c:[r.sd+(r.sd===bestS?' (6개 중 최고)':''),topSig(r.Q,3).map(function(s,t){return (K>2?(t+1)+') ':'')+esc(s);}).join(K>2?' / ':' | '),f2(r.l)].concat(K===2?[agree(r.Q)+'/'+ND]:[]),left:{1:1}};})));
+ var sigs={};info.forEach(function(r){sigs[topSig(r.Q,3).join('|')]=1;});
+ var b40=best40(K),ag=info.map(function(r){return agree(r.Q);});
+ H('cn4','<b>정리</b> — K = '+K+' 에서 시드 1~6 의 400번 반복 뒤 토픽 모양은 <b>'+Object.keys(sigs).length+'가지</b>로 갈려, 반복을 늘려도 한 가지 답으로 멈추지 않습니다(깁스 표집은 확률분포에서 표본을 뽑는 방법이라 로그 확률이 비슷한 다른 배정이 계속 나옵니다). 6개 중 로그 확률이 가장 높은 시드는 '+bestS+'('+f2(bestL)+')이고, 시드를 1~40 으로 넓히면 시드 '+b40.s+'('+f2(b40.l)+')이 가장 높아 6개 안의 최고도 최고가 아님을 보입니다.'+(K===2?' 문서의 지배 토픽이 라벨과 맞는 수는 시드에 따라 '+Math.min.apply(null,ag)+'에서 '+Math.max.apply(null,ag)+'/'+ND+' 로 갈립니다.':'')+(K===2?(function(){var bd=band4();return ' 반복 횟수를 따라가 보면 시드 1~6 의 로그 확률은 반복 0번에서 '+f2(bd.lo0)+'~'+f2(bd.hi0)+' 이던 것이 5번 이후 '+f2(bd.loL)+'~'+f2(bd.hiL)+' 안에서 오르내리고, 상위 낱말 모양은 반복 5번 이후의 '+bd.n+'개 결과에서 '+bd.shapes+'가지입니다.';})():'')+' 토큰이 '+NTOK+'개뿐이라 토픽 하나에 배정된 토큰이 몇 개 안 되어 상위 낱말도 작은 변화에 흔들립니다. 알고리즘이 찾는 것은 「이 낱말들이 함께 나온다」는 묶음뿐이고, 그 묶음을 「혹평」·「호평」처럼 부르는 일은 사람의 몫입니다.');}
+function fillQa4(){var S8=gibbs(8,1,400),S2_=gibbs(2,1,400);
+ H('qa4a','K 는 알고리즘이 정해 주지 않는 선택입니다. 실전에서는 K 를 바꿔 가며 돌려 지표를 견주고 사람이 읽어 봅니다. <b>perplexity</b> 는 모형이 낱말 하나를 맞힐 때의 평균 헷갈림, 곧 exp(−낱말 하나당 평균 로그 확률)이고 낮을수록 글을 잘 설명합니다. §6 의 시험 코드(<code>random_state=0</code>)에서 K = '+pxList().map(function(p){return p[0];}).join('·')+' 의 perplexity 는 각각 '+pxList().map(function(p){return p[1];}).join('·')+' 이고, 이 8편에서는 K = '+pxList().slice().sort(function(a,b){return a[1]-b[1];})[0][0]+' 가 가장 낮습니다(같은 8편으로 맞추고 같은 8편으로 재어서 새 글로 재면 달라질 수 있습니다). <b>토픽 일관성</b>은 한 토픽의 상위 낱말들이 서로 어울려 읽히는지 보는 해석 지표인데 scikit-learn 이 계산해 주지 않으므로, 답안에서는 상위 낱말을 읽고 이름을 붙일 수 있는지로 설명합니다. K 가 너무 크면 토큰을 잘게 나눠 토픽 하나에 몇 개 안 남습니다(이 편에서 K = 8 이면 토큰 '+NTOK+'개를 8개 토픽에 나누어 토픽당 평균 '+(NTOK/8)+'개). 위 단추로 K = 8 을 눌러 보면, 시드 1 에서 문서 '+ND+'편이 지배하는 서로 다른 토픽이 '+distinctDom(S8)+'개여서 문서마다 토픽이 하나씩 대응하지는 않지만, K 가 클수록 토픽의 상위 낱말이 서너 개에 그쳐 해석하기 어렵습니다. 로그 확률은 K 가 다르면 견줄 수 없습니다(K = 2 시드 1 은 '+f2(loglik(S2_))+', K = 8 시드 1 은 '+f2(loglik(S8))+' 입니다. K 가 커지면 값이 내려가지만 더 나쁘다는 뜻이 아닙니다).');
+ var bd=band4();
+ H('qa4b','반복 횟수 400 은 이 편의 약속이고, 횟수의 뜻은 슬라이더에서 읽힙니다. 무작위로 시작한 배정(0번)은 로그 확률이 시드 1~6 에서 '+f2(bd.lo0)+'~'+f2(bd.hi0)+' 로 낮지만 5번 안에 크게 오르고, 그 뒤로는 '+f2(bd.loL)+'~'+f2(bd.hiL)+' 안에서 오르내리기만 합니다. 그때도 라벨과 맞는 문서 수는 '+bd.aMin+'~'+bd.aMax+'/'+ND+' 로 바뀌고 상위 낱말 모양은 5번 이후의 '+bd.n+'개 결과에서 '+bd.shapes+'가지입니다. 깁스 표집은 한 점을 찾아가는 계산이 아니라 확률분포에서 표본을 뽑는 방법이라, 반복은 「충분히 오른 뒤의 상태에서 표본을 하나 뽑는」 횟수로 읽고, 더 돌린다고 시드 차이가 사라지지 않습니다. 이 편은 토큰 '+NTOK+'개의 작은 말뭉치만 다룹니다. 그래서 실전에서는 시드를 바꿔 여러 번 돌려 되풀이해서 나오는 토픽만 해석하고, 로그 확률이 높은 배정을 고릅니다. 시험에서는 <code>random_state</code> 로 시작을 고정하고 그 값을 답안에 적습니다.');
+ var S1_=gibbs(2,1,400);
+ var ST=sharedTopics(),tr1=thetaRank(1,1,5),rks=[1,2,3,4,5,6].map(function(sd){return thetaRank(sd,1,5).rank;}),grp=[1,2].map(function(t){var w=ST.filter(function(x){return x.t===t;}).map(function(x){return x.w;});return w.length?'토픽 '+t+'('+w.join('·')+')':'';}).filter(Boolean).join(', ');
+ H('ret4','<b>회수</b> — §3 에서 가장 닮은 쌍이었던 D2·D6 에 토픽을 대 봅니다. 두 문서가 함께 가진 낱말은 '+ST.map(function(x){return x.w;}).join('·')+' 이고, 시드 1 에서 이 낱말들이 가장 많이 배정된 토픽은 '+grp+'이며, 닮은 까닭의 일부를 「같은 묶음의 낱말을 함께 가졌다」고 읽을 수 있습니다. 그러나 문서별 토픽 몫 줄(θ)끼리 코사인을 재면 D2·D6 은 '+f3(tr1.cos)+' 로 '+(ND*(ND-1)/2)+'쌍 중 '+tr1.rank+'위(시드 1~6 에서는 '+Math.min.apply(null,rks)+'~'+Math.max.apply(null,rks)+'위)이고, D2 는 토픽 1 몫이 '+f3(thetaOf(S1_)[1][0])+' 이어서 두 토픽이 반반입니다. 토픽 둘로는 D2·D6 이 가장 닮았다는 §3 의 결과를 되살리지 못하므로, 닮은 정도는 §3 의 코사인으로 재고 토픽은 그 까닭을 낱말 묶음으로 읽는 데 씁니다. 그 묶음이 좋은 뜻인지 나쁜 뜻인지는 아직 모릅니다. §5 가 그 판정을 직접 합니다.');}
+function fillP4(){var bp=bestPair(COS_T);
+ H('p4a','§3 이 준 것은 쌍마다의 점수입니다. D2 와 D6 은 코사인 '+f3(bp.v)+' 로 가장 닮았지만 <b>왜</b> 닮았는지는 숫자가 말해 주지 않습니다. 사람은 두 글을 읽고 「둘 다 혹평」이라고 설명할 것입니다. 이런 설명을 낱말 묶음으로 기계가 만들어 내게 할 수 있을까요? <b>토픽 모델링</b>(topic modeling)은 이렇게 가정합니다. 문서는 몇 개의 <b>토픽</b>(topic)이 섞인 것이고, 토픽 하나는 낱말들의 확률분포(어떤 낱말을 얼마나 자주 내는지의 배분)입니다. 예를 들어 한 토픽이 terrible·bor 를, 다른 토픽이 wonderful·great 를 높은 확률로 낸다면, 두 문서가 닮은 까닭의 일부를 「같은 토픽에서 나온 낱말을 함께 가졌다」고 말할 수 있습니다. 문제는 토큰 하나하나가 어느 토픽에서 왔는지 보이지 않는다는 점입니다. 그래서 토큰마다 토픽 번호 z 를 추측해 붙이는 것이 이 방법이 하는 일의 전부입니다. 이 방법의 이름 <b>LDA</b>(잠재 디리클레 할당)은 23장의 선형 판별 분석과 약자만 같습니다.');
+ H('p4b','추측하는 방법이 <b>깁스 표집</b>(Gibbs sampling)입니다. 1) 모든 토큰에 토픽 번호를 무작위로 붙입니다(시작 배정). 2) 토큰 하나를 골라 그 번호만 지우고, 나머지 토큰의 번호는 고정한 채 이 토큰이 각 토픽에 속할 확률을 아래 식으로 구해 그 확률대로 새 번호를 뽑습니다. 3) 토큰 '+NTOK+'개를 차례로 모두 하면 한 <b>반복</b>이고, 이를 400번 되풀이합니다. 무작위가 들어가므로 난수 발생기의 시작값인 <b>시드</b>(seed)를 고정해 같은 결과가 다시 나오게 합니다. 아래 식의 α·β 는 아직 아무것도 모를 때 모든 토픽·낱말에 조금씩 나눠 주는 가벼운 가정의 크기이고 이 편은 α = '+ALPHA+', β = '+BETA+' 입니다. 배정이 데이터에 얼마나 잘 맞는지는 <b>로그 확률</b>(낱말과 토픽 배정이 함께 나올 확률의 로그, 클수록 잘 맞음)로 재고, 같은 K 끼리만 견줄 수 있습니다.');}
+
+/* ═══ §5 ═══ */
+function lexDetail(s,neg,win,lex){var t=simpleTok(s),o=[],i,b;
+ for(i=0;i<t.length;i++){var w=t[i];if(lex.hasOwnProperty(w)){var v=lex[w],f=false;
+  if(neg){for(b=1;b<=win;b++){if(i-b>=0&&NEG.indexOf(t[i-b])>=0){v=-v;f=true;break;}}}
+  o.push({w:w,v:v,f:f,base:lex[w]});}}
+ return o;}
+function detailStr(det){return det.length?det.map(function(x){return esc(x.w)+' '+sg(x.v)+(x.f?' (부정어 때문에 '+sg(x.base)+'에서 뒤집힘)':'');}).join(' · '):'사전에 있는 낱말이 없음';}
+function verdict(sc){return sc>0?'긍정':(sc<0?'부정':'중립(판정 없음)');}
+function accLex(neg,win,lex){var h=0,miss=[],i;DOCS.forEach(function(d,i){var sc=lexScore(d,neg,win,lex);if(lexPred(sc)===LABELS[i])h++;else miss.push(i);});return {h:h,miss:miss};}
+function maxGap(texts){var far=0;texts.forEach(function(s){var t=simpleTok(s);t.forEach(function(w,i){if(LEX0.hasOwnProperty(w)){var b;for(b=1;b<=i;b++){if(NEG.indexOf(t[i-b])>=0){if(b>far)far=b;break;}}}});});return far;}
+function stepNote(){var names=DOCS.map(function(d,i){return dn(i);}).concat(['함정 1','함정 2','같은 낱말 시험 1','같은 낱말 시험 2','창 시험 문장']),ts=DOCS.concat(TRAP,PAIR,[WINS]),o=[],w;
+ for(w=2;w<=MAXGAP;w++){var who=[];ts.forEach(function(t,i){if(lexScore(t,true,w,LEX0)!==lexScore(t,true,w-1,LEX0))who.push(names[i]);});if(who.length)o.push('앞 '+w+'단어('+who.join('·')+')');}
+ return '창 크기를 올릴 때 점수가 달라지는 문장은 '+(o.join(', ')||'없음')+' 뿐이고, 그 밖의 크기는 바로 앞 크기와 같습니다. 부정어와 그 뒤 사전 낱말 사이가 가장 먼 문장이 '+MAXGAP+'단어라 이보다 크게 해도 달라지는 문장이 없어, 슬라이더는 '+MAXGAP+'까지입니다.';}
+function fill5(){var neg=S5.neg===1,win=S5.win,w=S5.w,k=C(),i;
+ T('n5w',stepNote());
+ btns('f5n',[[1,'켬'],[0,'끔']],S5.neg,'n');
+ T('o5w','앞 '+win+'단어');$('s5w').disabled=!neg;
+ btns('f5w',LEXW.map(function(x){return [x,x+' '+sg(LEX[x])];}),w,'w');
+ $('s5s').value=LEX[w];T('o5s',sg(LEX[w]));T('l5s','고른 낱말 「'+w+'」의 점수 (처음 '+sg(LEX0[w])+')');
+ var cards='',hit=0,nbHit=0,miss=[];
+ DOCS.forEach(function(d,i){var sc=lexScore(d,neg,win,LEX),pr=lexPred(sc),det=lexDetail(d,neg,win,LEX),ok=pr===LABELS[i],nb=NB_LOO[i],nok=nb===LABELS[i];if(ok)hit++;else miss.push(i);if(nok)nbHit++;
+  cards+='<div class="sc '+(ok?'hit':(pr===null?'neu':'miss'))+'"><b>'+dn(i)+'</b> · 정답 '+lab(LABELS[i])+'<br>“'+esc(d)+'”<br><small>사전: '+detailStr(det)+' → 합 <b>'+sg(sc)+'</b> → <b>'+verdict(sc)+'</b> ('+(ok?'맞음':'틀림')+')<br>나이브 베이즈(이 문서만 빼고 7편으로 학습): <b>'+lab(nb)+'</b> ('+(nok?'맞음':'틀림')+')</small></div>';});
+ TRAP.forEach(function(t,i){var sc=lexScore(t,neg,win,LEX),det=lexDetail(t,neg,win,LEX),pr=lexPred(sc),ok=pr===TRUE[i];
+  cards+='<div class="sc '+(ok?'hit':(pr===null?'neu':'miss'))+'"><b>함정 '+(i+1)+'</b> · 정답 '+lab(TRUE[i])+(i===0?' (부정어)':' (반어: 겉은 칭찬, 뜻은 비꼼)')+'<br>“'+esc(t)+'”<br><small>사전: '+detailStr(det)+' → 합 <b>'+sg(sc)+'</b> → <b>'+verdict(sc)+'</b> ('+(ok?'맞음':'틀림')+')<br>나이브 베이즈(8편 전부로 학습): <b>'+lab(NB_TRAP[i])+'</b> ('+(NB_TRAP[i]===TRUE[i]?'맞음':'틀림')+') · 긍정−부정 로그 점수 차 '+f3(NB_TRAPD[i])+'</small></div>';});
+ PAIR.forEach(function(t,i){var sc=lexScore(t,neg,win,LEX),det=lexDetail(t,neg,win,LEX),pr=lexPred(sc),ok=pr===PAIRTRUE[i];
+  cards+='<div class="sc '+(ok?'hit':(pr===null?'neu':'miss'))+'"><b>같은 낱말 시험 '+(i+1)+'</b> · 정답 '+lab(PAIRTRUE[i])+(i===0?' (반어: great 가 비꼼으로 쓰임)':' (great 가 칭찬으로 쓰임)')+'<br>“'+esc(t)+'”<br><small>사전: '+detailStr(det)+' → 합 <b>'+sg(sc)+'</b> → <b>'+verdict(sc)+'</b> ('+(ok?'맞음':'틀림')+')</small></div>';});
+ var wsc=lexScore(WINS,neg,win,LEX),wd=lexDetail(WINS,neg,win,LEX);
+ cards+='<div class="sc"><b>창 시험 문장</b> (정답 라벨 없음 — 앞 몇 단어까지 뒤집는지만 보는 문장)<br>“'+esc(WINS)+'”<br><small>사전: '+detailStr(wd)+' → 합 <b>'+sg(wsc)+'</b>. 부정어 not 에서 good 은 한 단어, great 는 세 단어 떨어져 있어, 창이 2 이하면 not 이 good 만 뒤집고 3 이상이면 great 까지 뒤집습니다.</small></div>';
+ H('c5',cards);
+ var neu=0;DOCS.forEach(function(d){if(lexPred(lexScore(d,neg,win,LEX))===null)neu++;});
+ H('ro5','사전 기반으로 맞힌 문서 <b>'+hit+'/'+ND+'</b>'+(neu?'(틀린 '+(ND-hit)+'편 중 '+neu+'편은 합이 0 이라 판정하지 못한 문서)':'')+' · 나이브 베이즈(한 문서씩 빼기)로 맞힌 문서 <b>'+nbHit+'/'+ND+'</b> · 함정 문장 2개 중 사전이 맞힌 것 '+TRAP.filter(function(t,i){return lexPred(lexScore(t,neg,win,LEX))===TRUE[i];}).length+'개, 나이브 베이즈가 맞힌 것 '+NB_TRAP.filter(function(p,i){return p===TRUE[i];}).length+'개. 사전의 점수는 이 8편을 보고 정한 값이라 사전의 정확도는 새 글에서의 성능이 아닙니다.');
+ var on=accLex(true,win,LEX),off=accLex(false,win,LEX);
+ var why=on.miss.map(function(i){var det=lexDetail(DOCS[i],true,win,LEX).filter(function(x){return x.f;});return dn(i)+(det.length?'(부정어 때문에 뒤집힌 낱말 '+det.map(function(x){return x.w;}).join('·')+')':'');}).join(', ');
+ var gmin=+$('s5s').min,gmax=+$('s5s').max,grows=[],gall=0,gv,TR=[TRAP[1]].concat(PAIR),TT=[TRUE[1]].concat(PAIRTRUE);
+ for(gv=gmin;gv<=gmax;gv++){var lx=clone(LEX);lx.great=gv;var h8=accLex(neg,win,lx).h,rs=TR.map(function(t,j){var sc2=lexScore(t,neg,win,lx);return {v:verdict(sc2),ok:lexPred(sc2)===TT[j]};});
+  if(rs.every(function(r){return r.ok;}))gall++;
+  grows.push({cls:gv===LEX.great?'hi':'',c:['great '+sg(gv),h8+'/'+ND].concat(rs.map(function(r){return r.v+' ('+(r.ok?'맞음':'틀림')+')';}))});}
+ T('tl5g','great 의 점수만 '+sg(gmin)+' 에서 '+sg(gmax)+' 까지 바꿔 본 결과 (부정어 처리·창 크기·다른 낱말 점수는 지금 상태 그대로, 색칠한 줄 = 지금 great 점수)');
+ H('tb5g',tbl(['great 점수','8편 맞힘','함정 2 (정답 부정)','시험 1 (정답 부정)','시험 2 (정답 긍정)'],grows));
+ var d7=(on.miss.indexOf(6)>=0)?(' '+dn(6)+' 에서는 not bad 의 bad 가 '+sg(LEX.bad)+' 에서 '+sg(-LEX.bad)+' 로 뒤집혀 합이 '+sg(lexScore(DOCS[6],true,win,LEX))+' 이 되는데, 정답 라벨 부정은 사람이 읽고 붙인 값이고 「not bad but predictable」은 칭찬과 흠이 섞인 문장입니다.'):'';
+ var nbMiss=NB_LOO.map(function(p,i){return p===LABELS[i]?null:dn(i);}).filter(Boolean);
+ H('cn5','<b>정리</b> — 부정어 처리를 켜면(앞 '+win+'단어) 사전의 정확도는 '+on.h+'/'+ND+'이고 끄면 '+off.h+'/'+ND+' 입니다. 켠 쪽이 틀리는 문서는 '+(why||'없음')+'.'+d7+' 부정어 처리를 켜는 이유는 이 8편의 정확도가 아니라 뜻입니다. 「not terrible」은 terrible 을 부정하는 말이므로 앞 낱말의 점수를 뒤집는 것이 부정어 처리의 원리입니다(함정 1: 켬 '+sg(lexScore(TRAP[0],true,win,LEX))+' → '+verdict(lexScore(TRAP[0],true,win,LEX))+', 끔 '+sg(lexScore(TRAP[0],false,win,LEX))+' → '+verdict(lexScore(TRAP[0],false,win,LEX))+'). 반어 문장(함정 2)은 great 가 '+sg(LEX.great)+'점으로 더해져 합이 '+sg(lexScore(TRAP[1],neg,win,LEX))+'입니다. great 의 점수를 낮추면 이 문장은 맞지만, 같은 낱말이 칭찬으로 쓰인 문장이 틀립니다(위 표: 세 문장을 모두 맞히는 great 점수는 '+gall+'개). 낱말 점수의 합은 그 낱말이 놓인 문맥을 보지 못해서, 같은 낱말이 칭찬으로도 비꼼으로도 쓰이면 한 가지 점수로는 둘을 다 맞힐 수 없습니다. 나이브 베이즈(한 문서씩 빼기)가 틀린 문서는 '+(nbMiss.join('·')||'없음')+' 입니다. 함정 2 는 '+lab(NB_TRAP[1])+'으로 판정했는데(점수 차 '+f3(NB_TRAPD[1])+'), 맞힌 것은 학습 글에서 boring·predictable·ending 이 부정 쪽에 더 많이 나온 낱말 구성 덕분이지 반어를 이해해서가 아닙니다. 두 방법과 두 설정(켬·끔) 모두 문서가 8편뿐이라 한 문서가 틀리면 정확도가 '+pf(100/ND,1)+'%p 움직이므로, 이 숫자는 우열을 가르는 근거가 되지 못합니다.');}
+function fillQa5(){
+ H('qa5a','나이브 베이즈는 문장 안의 낱말들이 라벨이 주어지면 서로 독립이라고 보고 낱말마다의 확률을 곱(로그로는 합)합니다. 낱말의 순서·문맥을 전혀 쓰지 않는 이 가정은 사실과 다르지만 계산이 간단하고 실제로 잘 맞는 경우가 많아 널리 쓰입니다. 같은 이유로 「not terrible」처럼 낱말 사이의 관계로 뜻이 정해지는 문장에는 약하고, 이 편의 함정 1 을 나이브 베이즈가 '+lab(NB_TRAP[0])+'으로 판정한 것이 그 예입니다.');
+ H('qa5b','한 문장에 서로 다른 대상의 평가가 섞이면(「서비스는 형편없지만 음식은 훌륭했다」) 낱말 점수가 서로 상쇄돼 중립이거나 한쪽으로 쏠립니다. 문장 전체에 점수 하나를 매기는 방식이 아니라 문장을 대상(서비스·음식)별로 나눠 각각의 감성을 매기는 <b>속성 기반 감성 분석</b>(aspect-based sentiment analysis)이 이 경우를 다룹니다.');
+ H('qa5c','같은 8편으로 배우고 같은 8편으로 재면 외운 글을 다시 맞히는 셈이라 점수가 부풀려집니다. 그래서 문서 하나를 빼고 나머지 7편으로 배워 빠진 문서를 맞히기를 8번 되풀이한 정확도(<b>한 문서씩 빼기</b>, leave-one-out)를 씁니다. 문서가 적을수록 학습에 쓸 글이 줄어 각 회차의 모형이 흔들리므로 이 값도 어림일 뿐입니다.');
+ H('ret5','<b>착지</b> — 이 편의 처음 물음은 컴퓨터가 글을 어떻게 읽느냐였습니다. 답은 다섯 걸음이었습니다. 글을 낱말로 다듬어 표로 만들고(§1), 흔한 낱말의 값을 깎아 문서를 대표하는 낱말을 올리고(§2), 문서를 줄로 보아 방향이 닮은 정도를 재고(§3), 토큰마다 토픽을 추측해 닮은 까닭을 낱말 묶음으로 보고(§4), 낱말에 점수를 매기거나 라벨에서 배워 좋고 나쁨을 판정했습니다(§5). 모든 걸음의 입력은 §1 에서 처음 만든 낱말 표이고, 걸음마다 한계(작은 말뭉치에서 토픽이 흔들리는 것, 같은 낱말이 문맥에 따라 칭찬도 비꼼도 되는 반어를 낱말 점수로는 가르지 못하는 것)도 숫자로 보았습니다.');}
+function fillP5(){
+ H('p5a','§4 는 토픽에 이름을 붙일 뿐 그 글이 호평인지 혹평인지는 말해 주지 않았습니다. 영화평에서 가장 쓸모 있는 물음은 <b>이 글이 좋은 뜻인가 나쁜 뜻인가</b>(감성 분석, sentiment analysis)입니다. 길은 둘입니다. <b>사전 기반</b>은 낱말마다 사람이 미리 점수(<b>극성</b> polarity — 좋은 쪽은 +, 나쁜 쪽은 −)를 매긴 <b>감성 사전</b>을 만들고 문장 안 낱말의 점수를 더합니다. 합이 0 보다 크면 긍정, 작으면 부정, 0 이면 판정하지 않습니다(이 편은 0점을 맞힌 것으로 세지 않습니다). 이 편의 사전은 '+LEXW.length+'개 낱말이고 아래 단추에서 점수를 바꿀 수 있으며, 사전에 없는 낱말은 0점입니다. <b>학습 기반</b>은 라벨이 붙은 글에서 컴퓨터가 낱말마다 긍정 글·부정 글에서 얼마나 자주 나오는지 배웁니다. 이 편은 그중 <b>나이브 베이즈</b>(naive Bayes)를 씁니다(24장의 나이브 베이즈는 숫자 열에 정규분포를 썼고, 이 편은 낱말 횟수에 맞춘 꼴입니다).');
+ H('p5b','정확도를 읽는 법을 먼저 정합니다. 이 사전의 점수는 이 8편을 보고 정한 값이라 사전의 정확도는 사전을 정한 글로 잰 값이고 새 글에서의 성능이 아닙니다. 나이브 베이즈는 같은 8편으로 배우고 같은 8편으로 재면 외운 글을 맞히는 셈이므로 <b>한 문서씩 빼기</b>로 잽니다. 문서 하나를 빼고 나머지 7편으로 배워 빠진 문서를 맞히고, 이를 8번 되풀이합니다. 또 §1 의 불용어 '+STOP.length+'개에는 not 이 들어 있어서, 감성 판정에서는 불용어를 빼지 않고 글 그대로의 낱말을 씁니다. <b>부정어 처리</b>는 not·never·no 가 나오면 그 앞쪽 몇 단어 안의 사전 낱말 점수를 반대로 뒤집습니다(not bad 의 bad 는 '+sg(-LEX0.bad)+').');}
+
+/* ═══ §6 ═══ */
+function fill6(){
+ var bd=band4();T('m4a',f2(bd.lo0)+'~'+f2(bd.hi0));T('m4b',f2(bd.loL)+'~'+f2(bd.hiL));T('m4c',bd.aMin+'~'+bd.aMax+'/'+ND);
+ var vr=[];PY_OUT2.split('\n').forEach(function(l){var m=l.match(/^6\) (.+): 어휘 (\d+)개 · 가장 닮은 쌍 (D\d·D\d) ([\d.]+)$/);if(m)vr.push(m);});
+ H('tb6v',tbl(['전처리','어휘 크기','가장 닮은 쌍','코사인'],vr.map(function(m,i){return {cls:i===0?'hi':'',c:[esc(m[1]),m[2],m[3],m[4]],left:{0:1}};})));
+ var kept=py2(/이 편 불용어 \d+개에는 있던 낱말: (.+)/).replace(/ /g,'·'),stemmed=py2(/같은 줄기가 따로 남는 낱말: (.+)/).replace(/ /g,'·'),c1=vr[0][4],c3=vr[2][4];
+ H('p6v','시험에서 흔히 쓰는 <code>TfidfVectorizer(stop_words="english")</code> 를 그대로 돌리면 어휘가 '+vr[2][2]+'개이고 가장 닮은 쌍도 '+vr[2][3]+' 이지만 코사인이 '+c3+' 이어서 이 편의 '+c1+' 와 다릅니다. 줄 길이를 맞추는 옵션은 코사인을 바꾸지 않으므로 까닭은 전처리입니다. 1) 이 편의 어간 추출은 acting 을 act 로 줄이는 식으로 합치지만, 라이브러리 기본은 어간 추출을 하지 않아 합쳐지지 않고 따로 남는 낱말은 '+esc(stemmed)+' 입니다. 2) 내장 불용어 목록에는 이 편 목록의 낱말 중 다음이 없어 낱말로 남습니다: '+esc(kept)+'. 3) 기본 토큰 규칙은 한 글자 낱말을 버리지만, 이 자료의 한 글자 낱말 a 는 두 목록 모두 불용어라 결과가 달라지지 않습니다. 아래 표는 한 가지씩 바꿔 숫자가 어떻게 이어지는지 보입니다. 시험에서 어간 추출 없이 내장 불용어로 돌린 숫자를 답에 써도 되고, 문제가 전처리를 정해 주지 않으면 자기 코드가 낸 숫자를 쓰되 어떤 전처리로 낸 값인지 함께 적습니다.');
+ H('p6a','§1~§5 의 답을 한 번에 내는 코드입니다. 순서는 실기 답안과 같고(전처리 → 문서-단어 행렬 → TF-IDF → 유사도 → 토픽 → 감성), 이 편의 약속(불용어 목록·α·β·반복 횟수·사전 점수)은 코드 위쪽 변수에 있어 문제가 값을 주면 그것으로 바꿉니다. 화면의 처음 상태 숫자는 아래 출력의 같은 번호 줄과 같습니다.');
+ var m=py(/2\) D2 TfidfVectorizer 기본\(l2\) 상위 3: terrible=([\d.]+)/);
+ H('pyL2',m+' 이고 norm=None 이면 '+f3(TI[1][V.indexOf('terrible')]));
+ var t0=STG[0],t1=STG[1],t2=STG[2],t3=STG[3],bp=bestPair(COS_T),S=gibbs(2,1,400),ph=topSig(S,3),on=accLex(true,3,LEX0),off=accLex(false,3,LEX0);
+ var tie2=[],mx2=Math.max.apply(null,X[1]);X[1].forEach(function(c,j){if(c===mx2&&c>0)tie2.push(j);});var tt=topIdx(TI[1],3).map(function(j){return V[j]+' '+f2(TI[1][j]);});
+ var s1=[];for(var sd=1;sd<=6;sd++)s1.push(topSig(gibbs(2,sd,400),3).join(' | '));
+ H('ans6','<b>1)</b> 영화평 8편을 토큰화(토큰 '+t0.tokens+'개, 낱말 '+t0.V+'개)·소문자화(낱말 '+t1.V+'개)·불용어 제거(토큰 '+t2.tokens+'개, 낱말 '+t2.V+'개)·어간 추출(낱말 '+t3.V+'개)하니 문서-단어 행렬은 '+ND+'×'+NV+' 이고 가장 많이 나온 낱말은 '+wl(t3.order.slice(0,3))+'(각 '+t3.tot[t3.order[0]]+'회)입니다. 0 이 아닌 칸은 '+f2(100*t3.nz/(ND*NV))+'% 뿐입니다. <b>2)</b> D2 에서 '+wl(tie2)+' 은 빈도가 모두 '+mx2+' 로 같지만 TF-IDF 는 '+tt.join(' > ')+' 순으로 갈려(문서 빈도가 각각 달라서) '+V[topIdx(TI[1],1)[0]]+' 이 가장 큽니다. <b>3)</b> TF-IDF 코사인으로 가장 닮은 쌍은 '+dn(bp.i)+'·'+dn(bp.j)+'('+f3(bp.v)+')이고, D2 를 2배 길게 쓰면 D2 와의 코사인은 '+f3(cosine(scale(TI[1],2),TI[1]))+'(그대로), 유클리드 거리는 '+f3(euclid(scale(TI[1],2),TI[1]))+'(커짐)이므로 문서 유사도는 코사인으로 잽니다. <b>4)</b> K = 2, 시드 1 에서 토픽 1 의 상위 낱말은 '+ph[0]+', 토픽 2 는 '+ph[1]+' 이고, 시드 1~6 에서 상위 낱말이 모두 같지는 않으므로(시드 2: '+topSig(gibbs(2,2,400),3).join(' | ')+') 한 번의 결과로 토픽을 확정하지 않고 되풀이되는 토픽만 해석합니다. 이름을 붙이는 일은 사람의 몫입니다. 시험에서 쓰는 라이브러리에 <code>random_state=0</code> 을 주면 상위 낱말은 '+py2(/random_state=0: (.+?) · D1/)+' 이고 random_state 를 바꾸면 달라지므로, 답안에 random_state 값을 적고 그 값의 출력을 인용하며, K 는 K 마다 perplexity 를 구해 가장 낮은 값(이 코드에서 K = '+pxList().slice().sort(function(a,b){return a[1]-b[1];})[0][0]+')과 상위 낱말이 읽히는지로 정당화합니다. <b>5)</b> 사전 기반 정확도는 부정어 처리를 켜면 '+on.h+'/'+ND+', 끄면 '+off.h+'/'+ND+' 이고(사전은 이 8편에 맞춘 값), 나이브 베이즈 한 문서씩 빼기 정확도는 '+NB_LOO.filter(function(p,i){return p===LABELS[i];}).length+'/'+ND+' 입니다. 「not terrible」은 부정어 처리를 켜야 긍정으로 맞고(not 이 뜻을 뒤집기 때문입니다), 반어 문장은 great 의 점수를 낮추면 같은 낱말이 칭찬으로 쓰인 문장이 틀려 낱말 점수만으로는 가르지 못하며, 8편은 너무 적어 두 방법의 우열을 말하지 않습니다. <b>6)</b> 라이브러리 기본(<code>stop_words="english"</code>, 어간 추출 없음)으로 돌리면 어휘 '+vr[2][2]+'개, 가장 닮은 쌍 '+vr[2][3]+'('+c3+')으로 이 편의 값('+c1+')과 달라지므로, 답에는 어떤 전처리를 썼는지 함께 적습니다.');}
+
+/* ═══ 연결 ═══ */
+function initData(){
+ T('pyEnv',PY_ENV);Array.prototype.forEach.call(document.querySelectorAll('.kA'),function(e){e.textContent=ALPHA;});Array.prototype.forEach.call(document.querySelectorAll('.kB'),function(e){e.textContent=BETA;});T('pyCode',PY_CODE);T('pyOut',PY_OUT);T('pyCode2',PY_CODE2);T('pyOut2',PY_OUT2);
+ H('dtA',tbl(['번호','영화평 (영어 원문)','라벨'],DOCS.map(function(d,i){return {c:[dn(i),esc(d),ctxLab(LABELS[i])],left:{1:1}};})));
+ fillP2();fillP3();fillP4();fillP5();fill6();fillQa1();fillQa2();fillQa3();fillQa4();fillQa5();
+ H('p1a','처음 물음은 이것입니다. <b>앞 장들의 분석은 모두 숫자가 든 표를 전제했는데, 영화평 같은 글을 어떻게 표로 바꿀까요?</b> 41장에서는 거래 한 건을 품목 칸의 참/거짓 표로 바꿨습니다. 글도 같은 길을 가려면 낱말 하나를 칸 하나로 보고, 문서마다 그 낱말이 몇 번 나왔는지 칸을 채우면 됩니다. 이렇게 행이 문서, 열이 낱말, 칸이 횟수인 표를 <b>문서-단어 행렬</b>(document-term matrix)이라 부릅니다. 그런데 칸을 만들려면 먼저 「같은 낱말」이 무엇인지 정해야 합니다. 「The」와 「the」는 같은 낱말입니까? 「acting」과 「actors」는요? 뜻을 거의 싣지 않는 「was」·「and」에도 칸을 줄까요? 정하지 않고 세면 같은 뜻의 낱말이 여러 칸으로 흩어지고, 어느 글에나 있는 낱말이 표의 윗자리를 채웁니다.');
+ H('p1b','이 편의 용어를 정합니다. 글 8편의 모음을 <b>말뭉치</b>(corpus), 글 한 편을 <b>문서</b>(document)라 부르고, 글을 잘라 얻은 낱말 하나하나를 <b>토큰</b>(token)이라 합니다. 서로 다른 낱말의 모임이 <b>어휘</b>(vocabulary)이고 그 크기가 V 입니다. 다듬는 일은 네 걸음입니다. 1) <b>토큰화</b>(tokenization): 영문자가 이어진 덩어리를 낱말 하나로 자르고 공백·쉼표는 버립니다. 2) <b>소문자화</b>: 모든 글자를 소문자로 바꿔 The 와 the 를 하나로 합칩니다. 3) <b>불용어 제거</b>(stop word removal): 뜻을 거의 싣지 않고 어느 글에나 나오는 낱말의 목록(이 편은 the·a·and·was·not 등 '+STOP.length+'개)에 든 낱말을 뺍니다. 4) <b>어간 추출</b>(stemming): 어미를 규칙으로 잘라 같은 뿌리의 낱말을 하나로 모읍니다(acting → act). 이 편의 어간 추출은 어미 몇 가지(-s·-es·-ies·-ing·-ed·-ly)만 깎는 간이 규칙이라 사전에 없는 줄기도 만듭니다. 목록과 규칙은 사람이 정하는 선택입니다. 사전을 찾아 원형을 돌려주는 <b>표제어 추출</b>(lemmatization)은 아래 질문 버튼에서 비교합니다.');
+}
+function fillAll(){fill1();fill2();fill3();fill4();fill5();}
+function rd(id){return parseFloat($(id).value);}
+function init(){
+ MAXGAP=maxGap(DOCS.concat(TRAP,PAIR,[WINS]));$('s5w').max=MAXGAP;
+ LEX=clone(LEX0);S1=clone(DEF1);S2=clone(DEF2);S3=clone(DEF3);S4=clone(DEF4);S5=clone(DEF5);
+ onBtn('f1s',function(b){S1.st=+b.dataset.s;fill1();});onBtn('f1d',function(b){S1.d=+b.dataset.d;fill1();});
+ onBtn('f2d',function(b){S2.d=+b.dataset.d;fill2();});onBtn('f2n',function(b){S2.n=+b.dataset.n;fill2();});
+ $('s2m').addEventListener('input',function(){S2.m=rd('s2m');fill2();});
+ onBtn('f3w',function(b){S3.w=b.dataset.w;fill3();});onBtn('f3a',function(b){S3.a=+b.dataset.a;fill3();});onBtn('f3b',function(b){S3.b=+b.dataset.b;fill3();});
+ $('s3k').addEventListener('input',function(){S3.k=rd('s3k');fill3();});
+ onBtn('f4k',function(b){S4.K=+b.dataset.k;fill4();});onBtn('f4s',function(b){S4.s=+b.dataset.s;fill4();});
+ $('s4i').addEventListener('input',function(){S4.i=rd('s4i');fill4();});
+ onBtn('f5n',function(b){S5.neg=+b.dataset.n;fill5();});
+ $('s5w').addEventListener('input',function(){S5.win=rd('s5w');fill5();});
+ onBtn('f5w',function(b){S5.w=b.dataset.w;fill5();});
+ $('s5s').addEventListener('input',function(){LEX[S5.w]=rd('s5s');fill5();});
+ $('rs5').addEventListener('click',function(){LEX=clone(LEX0);S5=clone(DEF5);$('s5w').value=3;fill5();});
+ $('togD').addEventListener('click',function(){var b=$('dtabAll'),on=b.style.display==='none';b.style.display=on?'':'none';$('togD').textContent='영화평 8편 한 번에 보기 ('+(on?'접기':'펼치기')+')';});
+ fillAll();}
+try{initData();init();}catch(e){var m=document.createElement('pre');m.textContent='초기화 오류: '+e.message;document.body.appendChild(m);throw e;}
+window.addEventListener('resize',fillAll);
+</script>
+<script src="../../adp/tutor.js"></script>
+</body>
+</html>

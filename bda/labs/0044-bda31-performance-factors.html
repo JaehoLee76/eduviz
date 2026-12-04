@@ -1,0 +1,865 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><title>빅데이터 31장 · 모델 성능에 영향을 주는 요인 (오차 가르기·잡음 하한·틀린 질문·등급화·학습 곡선)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a6fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../adp/apple-touch-icon.png">
+<style>
+:root{--accent:#0a6fa8;--accent2:#1497c4;--ink:#22303a;--soft:#5a6a76;--paper:#f5fbfd;--card:#fff;
+ --rule:#d5e6ee;--code:#eef7fb;--good:#1f9d6b;--warn:#c9772a;--bad:#c2453f;
+ --gA:#4a86e8;--gB:#e0952b;--gC:#3aa76d;--gD:#9b6ae0;--grand:#7a7580;}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}}
+:root[data-theme="dark"]{--accent:#2fa8d8;--accent2:#6fcfe8;--ink:#e6f0f4;--soft:#a3b4bd;
+ --paper:#0f1a20;--card:#182831;--rule:#2b4451;--code:#152632;--good:#5fd6a8;--warn:#e0a35a;--bad:#e8837d;
+ --gA:#6fa8ff;--gB:#f0b45a;--gC:#5fd6a8;--gD:#b48bf0;--grand:#9b93a2;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);padding:1.6rem 1.1rem 4rem;
+ font-family:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.93rem;color:var(--soft);font-weight:400;margin-top:.3rem}
+h2{font-size:1.08rem;margin:1.7rem 0 .5rem;border-bottom:2px solid var(--rule);padding-bottom:.25rem}
+h3.sub{font-size:.92rem;margin:1.1rem 0 .4rem;color:var(--accent);font-weight:800}
+p{margin:.55rem 0}
+.step{font-size:.7rem;font-weight:800;color:#fff;background:var(--accent);border-radius:20px;padding:.1rem .6rem;margin-right:.4rem}
+.prob{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.prob b{color:var(--accent)}.prob .src{font-size:.78rem;color:var(--soft);margin-top:.5rem}
+.prob ol{margin:.4rem 0 .2rem;padding-left:1.2rem}.prob li{margin:.2rem 0}
+.solban{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .4rem;font-weight:800;color:var(--good)}
+.solban::before{content:"[풀이]";background:var(--good);color:#fff;border-radius:20px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;flex:none}
+.solban::after{content:"";flex:1;height:2px;background:var(--good);opacity:.4;border-radius:2px}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+.dtab table{margin:0}
+.dtab td.tst{color:var(--warn);font-weight:700}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32px}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.86rem;color:var(--accent);margin:.1rem 0 .5rem}
+canvas{width:100%;display:block;border-radius:8px}
+.note{font-size:.87rem;color:var(--soft);margin:.4rem 0}
+.concl{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid var(--accent2);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}
+.concl p{margin:.4rem 0}
+.lesson{background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.lesson b.h{color:var(--warn)}
+.read{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.9rem}
+.read b{color:var(--accent)}
+.readout{margin:.6rem 0 .2rem;padding:.6rem .8rem;border-radius:9px;background:var(--code);font-size:.9rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.terms{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.terms ol{margin:.3rem 0 0;padding-left:1.2rem}.terms li{margin:.15rem 0}
+.ctrl{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:.6rem;font-size:.87rem;margin-top:.5rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.85rem;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.5;margin:.7rem 0}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.ask ul{margin:.4rem 0 0;padding-left:1.1rem}.ask li{margin:.25rem 0;font-size:.91rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.25em}
+.fbrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.fb{min-height:44px;padding:.4rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+ color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.fb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gt td,.gt th{padding:.3rem .25rem;font-size:.78rem;line-height:1.25}
+.gt td small,.gt th small{display:block;color:var(--soft);font-size:.72rem;font-weight:400}
+.gt td.l,.gt th.l{text-align:left}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.7rem 0;
+ overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;color:var(--soft);margin-bottom:.15rem;text-align:left}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin:.5rem 0 .1rem;text-align:left}
+math{font-size:1.25rem;color:var(--ink)}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 1.2rem}
+.labnav.bot{margin:2.6rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;
+  border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--accent);text-decoration:none;font-weight:700}
+.labnav a.ghost{color:var(--soft);font-weight:500}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.ctrl{grid-template-columns:1fr 80px;}.ctrl label{grid-column:1/-1}}
+
+.cmdrow{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.codebox{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .5rem;margin:.6rem 0;overflow-x:auto;
+ font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.55}
+.codebox .ln{display:block;padding:.05rem .5rem;border-left:3px solid transparent;white-space:pre}
+.codebox .ln.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .ln.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left-color:var(--accent);font-weight:700}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
+.cp{min-width:2.6rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;background:var(--card);text-align:center;font-size:.84rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp small{display:block;font-size:.72rem;color:var(--soft)}
+.cp.na{border-color:var(--bad);color:var(--bad);font-weight:700}
+.cp.ok{border-color:var(--good);color:var(--good)}
+.cp.gA{border-color:var(--gA)}.cp.gB{border-color:var(--gB)}.cp.gC{border-color:var(--gC)}
+.cp.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);font-weight:700}
+.cp.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+button.cp{font:inherit;font-size:.84rem;min-height:44px;cursor:pointer}
+button.cp:disabled{cursor:default;opacity:1}
+.rowlab{font-size:.8rem;color:var(--soft);margin:.5rem 0 0}
+.out{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.82rem;overflow-x:auto}
+.out pre{margin:0;border:0;padding:0;background:transparent}
+.dt td.cell{cursor:pointer}.dt td.cell.blank{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:700}
+.dt td.fixna{color:var(--bad);font-weight:700}
+.dt td.hi,.dt th.hi{box-shadow:inset 0 0 0 2px var(--accent2)}
+.dt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+.dt th.pick{cursor:pointer}
+.card2{background:var(--code);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;font-size:.92rem}
+.where{font-size:.86rem;color:var(--accent);font-weight:700;margin:.2rem 0 .5rem}
+.smap{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-size:.9rem}
+.smap table{margin:.5rem 0 .2rem;font-size:.82rem}.smap td:first-child{white-space:nowrap}
+.smap td.l{text-align:left}
+dl.cr{margin:.5rem 0;font-size:.88rem}dl.cr dt{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:.4rem}
+dl.cr dd{margin:.1rem 0 0 1rem}
+
+.cp.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:700}
+.cp.sm{min-width:2.2rem;padding:.2rem .3rem;font-size:.8rem}
+.errbox{background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid var(--bad);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.84rem;font-family:"SF Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.okbox{background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid var(--good);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.88rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.gt td.chg{box-shadow:inset 0 0 0 2px var(--warn);font-weight:800}
+.gt td.l2{text-align:left}
+
+td code,th code{overflow-wrap:anywhere}
+.gt td.drop{color:var(--bad);text-decoration:line-through}
+.tbscroll{max-height:260px;overflow:auto}
+.tbscroll th{position:sticky;top:0}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#tb7 td:first-child{white-space:nowrap}
+.two>*{min-width:0}
+.fb[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dtab tr.tst td{color:var(--warn);font-weight:700}
+.rep b{color:var(--accent)}
+.mapt td{font-size:.8rem}
+.mapt td.l2{white-space:normal;min-width:11rem}
+.gt td.ok{color:var(--good);font-weight:700}
+
+.eq math[display="block"]{margin:1.1rem 0}
+
+.gt.click td.cell{cursor:pointer}
+.gt td.bst{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.cand{box-shadow:inset 0 0 0 2px var(--accent2)}
+.gt td.bst.cand{box-shadow:inset 0 0 0 2px var(--good)}
+.gt td.pick,.gt td.sel{box-shadow:inset 0 0 0 3px var(--warn);font-weight:800}
+td.l2{text-align:left}
+.rowlab+.cmdrow{margin-top:.2rem}
+.ivrow{font-size:.84rem;margin:.2rem 0}
+.sub2{font-size:.84rem;color:var(--soft)}
+
+.treebox{max-height:240px;overflow:auto;font-size:.76rem}
+.gt tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.mapt td.l2{min-width:0;font-size:.78rem}
+.mapt th{font-size:.78rem}
+.evbox{margin-top:.4rem}
+.dsel .fb{min-height:44px}
+
+</style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
+try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 고급 파트 · 모델 성능에 영향을 주는 요인</span></nav>
+
+<p class="eyebrow">빅데이터 분석 31장 · 문서형 실험실</p>
+<h1>점수가 기대에 못 미칠 때 무엇부터 고치는가 — 질문·잡음·표현·자료 양 (모델 성능에 영향을 주는 요인)<small>10장(분류 알고리즘)의 kNN, 15장(과적합과 교차검증)의 5겹, 16장(회귀 모델 성능 측정)의 RMSE와 오차의 구성, 26장 이후의 새 자료 100벌 판정, 30장(특징 선택)의 정직한 점수를 이어 씁니다. 이 편은 모델 점수가 기대에 못 미칠 때 원인이 모델인지, 잡음인지, 질문인지, 점수를 매기는 표현인지, 자료의 양인지를 가려내는 법을 다룹니다. 먼저 오차를 줄일 수 있는 몫(모델 몫)과 줄일 수 없는 몫(잡음)으로 가르고(§1), 잡음이 커질 때 RMSE 의 하한이 올라가는 모양(§2)과 실제 실험에서 잡음이 어디서 오는지(§3)를 봅니다. 이어서 틀린 질문에 정확한 답을 내는 실수(§4), 연속값을 등급으로 나눌 때 잃는 것(§5), 자료를 더 모을 때의 이득(§6)을 재고, 진단 순서로 묶습니다(§7).</small></h1>
+
+<div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 직선과 kNN 의 5겹 RMSE 와 두 번 잰 값으로 잰 잡음 하한, 잡음 배율을 키울 때의 RMSE, 변동을 화합물·배치·잡음으로 나눈 몫, 접촉군 응답률과 증분, 등급으로 나눈 뒤의 RMSE, 훈련 표본 수별 시험 RMSE, 새 자료 100벌의 되풀이를 쓰는 순서입니다.">
+  <b>[문제]</b> 한 연구소와 한 마케팅팀의 자료 세 가지로 한 가지를 묻습니다. <b>모델의 점수가 기대에 못 미칠 때 무엇을 고쳐야 하는가.</b> 점수는 <b>RMSE</b>(예측과 실제의 차이를 제곱해 평균한 뒤 제곱근을 씌운 값이고 단위는 맞히려는 값과 같습니다. 낮을수록 좋습니다)로 잽니다.
+  <ol>
+    <li><b>화합물 자료</b> <code>compounds31.csv</code> — 연구소가 부작용 위험을 재는 화합물 후보 <b>80개</b>입니다. 80개는 앞으로 이 연구소가 검사할 화합물 전체에서 뽑은 <b>표본</b>으로 읽습니다. 열은 네 개입니다. <code>id</code> 는 1~80 번호, <code>x</code> 는 화합물의 구조에서 계산한 점수(0~10, 소수 셋째 자리), <code>y1</code> 은 부작용 위험 점수를 한 번 잰 값, <code>y2</code> 는 <b>같은 화합물을 같은 검사로, 같은 날 이어서 한 번 더 잰 값</b>입니다(소수 둘째 자리). 두 번의 측정 잡음은 서로 독립이고 크기가 같다고 둡니다(하한 어림의 전제, §1). 모델은 <code>x</code> 로 <code>y1</code> 을 맞힙니다. <code>y2</code> 는 잡음의 크기를 재는 데만 씁니다(§1).</li>
+    <li><b>고객 자료</b> <code>campaign31.csv</code> — 마케팅팀이 전체 고객에서 뽑은 <b>표본 200명</b>에게 할인 안내를 보낼지 정하고 응답을 적었습니다. 열은 <code>id</code>, <code>contacted</code>(1 안내를 보냄·0 보내지 않음), <code>responded</code>(1 응답·0 무응답)입니다. 안내를 보낼 고객은 고객의 특징과 상관없이 <b>무작위로</b> 정했습니다.</li>
+    <li><b>배치 측정 자료</b> <code>batches31.csv</code> — 위와 별개의 실험입니다. 화합물 <b>46개</b>를 서로 다른 <b>배치</b>(측정한 날) 3번에 걸쳐, 배치마다 두 번씩 재서 모은 <b>276개</b>의 값입니다. 열은 <code>compound</code>(1~46), <code>batch</code>(1~3), <code>rep</code>(그 배치의 첫째·둘째 측정, 1~2), <code>value</code> 입니다.</li>
+  </ol>
+  <b>이 자료로 무엇을 묻는가</b> — <b>"점수가 낮을 때 모델을 더 고치면 얼마나 좋아지는가, 모델이 아니라면 어디를 고쳐야 하는가."</b> 여섯 가지를 풉니다. 모델은 두 가지입니다. 직선(최소제곱 직선)과 <b>kNN</b>(10장 — 새 화합물과 <code>x</code> 가 가장 가까운 훈련 화합물 k개의 값을 평균하는 모델)이고, 별말이 없으면 k = 5 입니다.
+  <ol>
+    <li>직선과 kNN 의 5겹 RMSE 를 쓰고, 두 번 잰 값으로 잡음의 크기(하한 어림)를 재서 줄일 수 있는 오차의 크기인 <b>모델 몫</b> √(RMSE²−하한²)과 RMSE 숫자가 내려갈 수 있는 <b>폭</b> RMSE−하한을 각각 쓰세요(§1).</li>
+    <li>측정 잡음을 키울 때 두 모델의 RMSE 와 잡음의 하한이 어떻게 움직이는지 쓰세요(§2).</li>
+    <li>배치 자료의 변동을 화합물·배치·잡음으로 나눈 몫을 쓰고, 배치 차이를 걷어 내면 어떻게 달라지는지 쓰세요(§3).</li>
+    <li>고객 자료에서 접촉군 응답률과 접촉의 증분을 쓰고, 안내 대상을 무작위로 정하지 않았을 때 어떻게 되는지 쓰세요(§4).</li>
+    <li>위험 점수를 등급으로 나누어 맞히면 연속값으로 맞힐 때보다 RMSE 가 어떻게 되는지 쓰세요(§5).</li>
+    <li>훈련 표본 수별 시험 RMSE 를 쓰고 자료를 더 모아야 하는지 모델을 바꿔야 하는지 판단한 뒤, 위 결론이 새 자료 100벌에서 되풀이되는지 쓰세요(§6).</li>
+  </ol>
+  <details><summary>자료를 만든 규칙과 정의 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
+    <ul style="margin:.2rem 0;padding-left:1.1rem">
+      <li><b>난수 발생기</b>(mulberry32): 시드 S 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 22장~30장과 같은 규칙입니다.
+        <ul style="margin:.2rem 0;padding-left:1.1rem">
+          <li>시작 상태: <code>h = (S × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다(32비트 정수 연산).</li>
+          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code>.</li>
+        </ul></li>
+      <li><b>화합물 자료</b>: 기준 시드 S 에서 균일 난수 열 <code>u0</code>~<code>u4</code> 를 시드 S + 1009·m (m = 0~4)로 각각 n개씩 냅니다. i 번째(0부터) 화합물의 <code>x</code> 는 <code>10 × (i + 0.5 + (u4 − 0.5) × 0.8) ÷ n</code> 을 소수 셋째 자리로 반올림한 값입니다(0~10 을 n칸으로 나누어 칸마다 하나, 칸 안의 자리는 난수). 참 곡선은 <code>h(x) = 5 + 3·sin(0.8x) + 0.15x</code> 이고 파일에 없습니다. <code>y1 = h(x) + (u0 − 0.5) × 2 × 0.6 × √3</code>, <code>y2 = h(x) + (u1 − 0.5) × 2 × 0.6 × √3</code> 을 소수 둘째 자리로 반올림합니다(잡음은 −0.6√3 ~ +0.6√3 에서 고르게 뽑아 표준편차가 0.6). §2 의 추가 잡음 재료는 <code>d1 = (u2 − 0.5) × 2 × √3</code>, <code>d2 = (u3 − 0.5) × 2 × √3</code> 입니다(평균 0, 표준편차 1). <b>이 자료</b>: n = 80, S = 31001. <b>새 자료 100벌</b>: 벌 번호 q = 1~100 번째 자료는 n = 80, S = 310000 + 10007·q 입니다.</li>
+      <li><b>고객 자료</b>: 난수 열 <code>u0</code>, <code>u1</code>, <code>u2</code> 를 시드 S, S + 1009, S + 2018 로 n개씩 냅니다. <code>contacted = (u0 &lt; 0.6)</code>, 고객의 숨은 성향 <code>a = (u1 &lt; 0.15)</code>(안내를 받지 않아도 응답할 고객), <code>b = (u2 &lt; 0.30)</code>(안내를 받으면 응답할 고객)이고, <code>responded = a 이거나 (contacted 이고 b)</code> 입니다. 파일에는 <code>contacted</code> 와 <code>responded</code> 만 있고 성향 a·b 는 현장에서 알 수 없습니다. <b>이 자료</b>: n = 200, S = 31202. <b>새 자료 100벌</b>: n = 200, S = 320000 + 10007·q.</li>
+      <li><b>배치 자료</b>: 화합물 효과 <code>ce</code>(46개, 시드 S), 배치 효과 <code>be</code>(3개, 시드 S + 1009), 측정 오차 <code>er</code>(276개, 시드 S + 2018)를 냅니다. 화합물 c = 1~46, 그 안에서 배치 j = 1~3, 그 안에서 반복 r = 1~2 의 차례로 t = 0, 1, 2, … 를 매겨 <code>value = (ce[c] − 0.5) × 4 + (be[j] − 0.5) × 3.2 + (er[t] − 0.5) × 2.2</code> 를 소수 둘째 자리로 반올림합니다. S = 31305.</li>
+      <li><b>5겹과 RMSE</b>: 번호(0부터)를 5로 나눈 나머지가 같은 화합물을 한 조로 묶고, 한 조를 빼 두고 나머지 4개 조(훈련 조)로 맞힌 모델이 빼 둔 조(시험 조)를 맞히는 일을 다섯 번 되풀이합니다. 80개 전체의 예측을 모아 <code>√(제곱오차의 합 ÷ 80)</code> 을 낸 값이 <b>5겹 RMSE</b> 이고(이하 모은 5겹 RMSE 를 뜻합니다), 별말이 없으면 이 값입니다. 조별 RMSE 의 평균은 §8 에서만 따로 부릅니다.</li>
+      <li><b>kNN 과 직선</b>: 시험 조 화합물의 예측은 훈련 조에서 <code>x</code> 의 차이가 가장 작은 k개 화합물의 <code>y1</code> 평균입니다(차이가 같으면 번호가 앞선 쪽이 먼저). 직선은 훈련 조의 최소제곱 직선입니다.</li>
+      <li><b>잡음 하한 어림</b>: 같은 화합물을 두 번 잰 값의 차이 <code>y1 − y2</code> 의 표준편차(n−1 로 나눔)를 √2 로 나눈 값입니다.</li>
+      <li><b>추가 잡음</b>(§2): 배율 f 에서 <code>y1 + f × 0.6 × d1</code>, <code>y2 + f × 0.6 × d2</code> 를 새 측정값으로 씁니다. <b>이론 하한</b>은 <code>0.6 × √(1 + f²)</code> 입니다.</li>
+      <li><b>등급</b>(§5): 등급 수 g 에서 훈련 조의 <code>y1</code> 을 작은 것부터 줄 세워 g 등분하는 경계(이웃한 두 값의 가운데)를 정하고, 값이 경계보다 큰 경계의 개수가 등급 번호(0부터)입니다. 경계는 조마다 훈련 조 안에서 다시 정합니다.</li>
+      <li><b>학습 곡선</b>(§6): 한 조를 시험 조로 빼 두고, 훈련 조 64개를 번호 순서로 늘어놓은 뒤 그 자리를 8로 나눈 나머지 0, 1, …, 7 의 차례로 모은 순서(<code>x</code> 를 고르게 덮는 순서)의 앞 n개로 맞춰 시험 조의 제곱오차 평균을 냅니다. 5조의 평균에 √ 를 씌운 값입니다.</li>
+      <li><b>변동 나누기</b>(§3): 전체 평균에서 각 값까지의 거리²를 모두 더한 값이 <b>전체 제곱합</b>이고, 화합물마다 (그 화합물 평균 − 전체 평균)² × 6 을 더한 것이 <b>화합물 몫</b>, 배치마다 (그 배치 평균 − 전체 평균)² × 92 를 더한 것이 <b>배치 몫</b>, 나머지가 <b>나머지 몫</b>입니다. 같은 칸(화합물·배치)의 두 반복값의 차이²를 2로 나누어 모두 더한 값은 <b>반복 사이 몫</b>이고, 나머지 몫에서 반복 사이 몫을 뺀 것이 <b>조합 몫</b>(화합물·배치 칸마다 남는 어긋남)입니다.</li>
+      <li><b>몰아 접촉</b>(§4): 접촉군과 같은 인원을, 성향 a 인 고객부터(같으면 번호 순으로) 정해 안내를 보냈다고 가정하고 응답을 위 규칙으로 다시 계산합니다. 현장에서는 성향 a 를 알 수 없어 실제로 이렇게 고를 수는 없고, 안내 대상을 응답 성향에 가장 가깝게 고른 극단에서 증분이 얼마나 부풀려지는지를 보이려는 교재 장치입니다.</li>
+      <li><b>새 자료 100벌 판정</b>: 벌마다 같은 일을 처음부터 되풀이해 평균을 냅니다. 이 편은 판정 기준을 따로 쓰지 않고 몇 벌 중 몇 벌에서 되풀이되는지를 그대로 셉니다.</li>
+    </ul>
+  </details>
+  <div class="fbrow"><button class="fb" id="togA" type="button">compounds31.csv 펼치기</button><button class="fb" id="dlA" type="button">내려받기 (compounds31.csv)</button><button class="fb" id="dlC" type="button">내려받기 (campaign31.csv)</button><button class="fb" id="dlB" type="button">내려받기 (batches31.csv)</button></div>
+  <div class="dtab" id="dtabA" style="display:none">
+    <div class="rowlab">compounds31.csv (81줄: 첫 줄은 열 이름)</div>
+    <div class="tbwrap tbscroll"><table id="dataTbA"></table></div>
+  </div>
+  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+</div>
+
+<div class="terms"><b>직접 돌려 보려면</b>
+  <ol>
+    <li>위 <b>내려받기</b> 단추 셋으로 <code>compounds31.csv</code>, <code>campaign31.csv</code>, <code>batches31.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
+    <li>코드는 파일 하나 <code>factors31.py</code> 입니다(§8). 같은 폴더에서 터미널에 <code>python factors31.py</code> 를 입력하면 몇 초 안에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
+  </ol>
+</div>
+
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 일곱 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+  <ol>
+    <li>모델 몫·내릴 수 있는 폭·잡음·잡음 하한·두 번 잰 값·하한 어림 — §1</li>
+    <li>추가 잡음 배율 f·이론 하한 — §2</li>
+    <li>제곱합 몫·배치·반복 사이 몫·조합 몫 — §3</li>
+    <li>3종 오류·증분·무작위 접촉·몰아 접촉 — §4</li>
+    <li>등급·경계·정보 손실 — §5</li>
+    <li>학습 곡선·평평해지는 지점 — §6</li>
+    <li>진단 순서 — §7</li>
+  </ol>
+  <div class="note"><b>문자 약속</b>: <b>x</b> 는 화합물의 구조 점수, <b>y1</b>·<b>y2</b> 는 같은 화합물을 한 번·두 번째 잰 위험 점수, <b>h(x)</b> 는 참 곡선(현장에서는 알 수 없음), <b>k</b> 는 kNN 의 이웃 수, <b>f</b> 는 추가 잡음 배율, <b>g</b> 는 등급 수, <b>n</b> 은 개수, <b>q</b> 는 새 자료 100벌의 벌 번호, <b>S</b> 는 난수 시드, <b>j</b> 는 배치 번호입니다. 「RMSE」는 모은 5겹 RMSE 하나만 뜻하고(별말이 없으면), 「하한」은 RMSE 가 내려갈 수 없는 바닥, 곧 잡음의 크기를 뜻하고(「하한 어림」은 두 번 잰 값으로 잰 추정값, 「모델 몫」은 √(RMSE²−하한²), 「내릴 수 있는 폭」은 RMSE−하한 어림), 위쪽 한계를 뜻하는 낱말은 이 편에 나오지 않습니다. 이 편에는 검정이 나오지 않으므로 p값은 나오지 않습니다. 이 편의 숫자는 따로 표시하지 않으면 이 자료 한 벌의 값이고, 새 자료는 「새 자료 100벌」이라고 밝힙니다.</div>
+</div>
+
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>가르기 → 점검하기 → 줄이기 → 판정하기</b> 네 걸음입니다. 가르기는 오차를 줄일 수 있는 몫과 줄일 수 없는 몫(잡음)으로 가르고 잡음의 크기와 출처를 재는 일, 점검하기는 질문과 점수를 매기는 표현이 맞는지 살피는 일, 줄이기는 줄일 수 있는 몫을 자료나 모델로 줄이는 일, 판정하기는 위를 묶어 어디부터 손댈지 정하는 일입니다.
+  <div class="tbwrap"><table>
+    <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th><th>앞 장에서 온 도구</th></tr>
+    <tr><td>§1 오차 가르기</td><td class="l">오차를 모델 몫과 잡음으로 가르고, 잡음을 두 번 잰 값으로 재기</td><td><b>가르기</b></td><td class="l">10장 kNN, 15장 5겹, 16장 오차의 구성</td></tr>
+    <tr><td>§2 잡음이 커지면</td><td class="l">측정 잡음을 키워 가며 RMSE 의 하한이 오르는 모양 보기</td><td><b>가르기</b></td><td class="l">16장 RMSE</td></tr>
+    <tr><td>§3 잡음의 출처</td><td class="l">46개 화합물의 반복 측정을 화합물·배치·잡음으로 나누기</td><td><b>가르기</b></td><td class="l">7장 평균·표준편차</td></tr>
+    <tr><td>§4 틀린 질문</td><td class="l">접촉군 응답률과 접촉의 증분 가르기, 대상을 무작위로 정하지 않을 때</td><td><b>점검하기</b></td><td class="l">7장 표본과 모집단</td></tr>
+    <tr><td>§5 등급으로 나누면</td><td class="l">연속값을 등급으로 나눠 맞힐 때 잃는 것</td><td><b>점검하기</b></td><td class="l">10장 분류, 22장 정확도</td></tr>
+    <tr><td>§6 자료 양 대 모델</td><td class="l">학습 곡선으로 더 모을지 모델을 바꿀지 판단, 새 자료 100벌 확인</td><td><b>줄이기</b></td><td class="l">15장 5겹, 26장 이후 새 자료 100벌</td></tr>
+    <tr><td>§7 진단 순서</td><td class="l">위 결과를 한 표로 묶고 이 장이 닫는 고급 파트 돌아보기</td><td><b>판정하기</b></td><td class="l">12장~30장</td></tr>
+    <tr><td>§8 답안과 요점</td><td class="l">Python 코드와 출력, 외울 것</td><td>전 걸음</td><td class="l">30장 답안</td></tr>
+  </table></div>
+</div>
+
+<div class="solban">여기서부터 위 자료를 이용한 풀이입니다 (§1→§7 = 답안 흐름)</div>
+
+<!-- ═══════════ §1 ═══════════ -->
+<h2><span class="step">1</span>막힘 — 오차가 크다고 느껴질 때, 모델을 더 고치면 얼마나 줄어드는가</h2>
+<p class="where">뼈대 걸음 <b>가르기</b> — 오차를 줄일 수 있는 몫과 줄일 수 없는 몫으로 가릅니다.</p>
+<p style="font-size:.94rem">모델의 점수가 기대에 못 미치면 보통 모델부터 바꿉니다. 그런데 바꾸기 전에 물어야 할 것이 있습니다. <b>바꾸면 얼마나 줄어들 수 있는가.</b> 같은 화합물을 같은 검사로 두 번 재도 값이 똑같지 않다면, 어떤 모델도 그 어긋남까지는 맞힐 수 없습니다. 16장에서 오차의 제곱 평균이 <b>편향², 분산, 잡음²</b>의 합으로 나뉜다는 것을 보았습니다. 이 편은 앞의 둘(모델이 곡선을 못 따라가는 몫과 훈련 자료에 따라 흔들리는 몫)을 묶어 <b>모델 몫</b>, 마지막을 <b>잡음</b>이라 부릅니다. 모델 몫은 더 나은 모델이나 자료로 줄일 수 있고, 잡음은 같은 화합물을 같은 방법으로 다시 재도 달라지는 값이라 줄일 수 없습니다. 둘은 이렇게 이어집니다. <b>RMSE² ≈ 모델 몫² + 잡음².</b></p>
+<p style="font-size:.94rem">잡음의 크기는 <b>같은 대상을 두 번 재면</b> 알 수 있습니다. 한 화합물의 두 측정값 y1·y2 는 같은 값에 서로 독립인 잡음이 하나씩 더해진 것이므로, 차이 y1 − y2 에서 화합물 자체의 값은 지워지고 잡음 둘의 차이만 남습니다. 독립인 두 잡음의 차이는 분산이 잡음 분산의 두 배라서(표준편차는 √2 배), <b>(y1 − y2)의 표준편차 ÷ √2</b> 가 잡음의 크기가 됩니다(표준편차는 n−1 로 나눕니다). 이 값을 <b>잡음 하한 어림</b>이라 부릅니다 — 어떤 모델의 RMSE 도 평균적으로는 이 값 아래로 내려가기 어렵기 때문입니다. 이 어림이 성립하려면 1) 두 측정의 잡음이 서로 독립이고 2) 크기가 같고 3) 같은 날 같은 조건에서 잰 것이어야 합니다(문제의 y2 가 그렇습니다). 다른 날 잰 값이면 날 사이 차이가 y1 − y2 에 들어가 어림이 잡음보다 커지고(§3), 두 크기가 다르면 어림은 두 크기의 제곱평균 제곱근이 됩니다. 어림인 까닭은 80개 화합물의 두 측정으로 잰 값이라 그 자체가 조금 흔들리기 때문입니다.</p>
+<p style="font-size:.94rem">하한 어림이 있으면 오차를 두 가지로 읽을 수 있습니다. <b>모델 몫</b> = √(RMSE² − 하한²) 은 더 나은 모델이나 자료로 줄일 수 있는 <b>오차의 크기</b>입니다. <b>내릴 수 있는 폭</b> = RMSE − 하한 은 그 모델 몫을 완전히 없앴을 때 RMSE <b>숫자</b>가 내려가는 거리입니다. RMSE 는 오차를 제곱해 더한 뒤 제곱근을 씌운 값이라, 모델 몫을 없애도 RMSE 는 0 이 아니라 하한까지만 내려갑니다. 그래서 둘은 같은 값이 아닙니다. 아래 표에 둘 다 나옵니다.</p>
+<p style="font-size:.94rem">두 모델을 5겹으로 잽니다(15장: 번호를 5로 나눈 나머지가 같은 화합물을 한 조로 묶고, 한 조씩 빼 두고 나머지로 맞혀 80개 전체의 예측을 모아 RMSE 를 냅니다). 직선은 <b>모양이 정해진</b> 모델이고, kNN 은 가까운 k개의 평균이라 곡선을 따라가는 모델입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 직선과 kNN 의 RMSE 가 하한 어림에서 각각 얼마나 떨어져 있는지 2) 이웃 수 k 를 바꿔도 막대가 하한 어림 아래로 내려가는지 3) 하한 어림 위에 남은 모델 몫이 얼마인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">화합물 80개 — 첫 측정 y1 (채운 점)과 다시 잰 y2 (속 빈 점), 그림용 곡선은 80개 전체로 맞춘 것</div>
+  <div class="ctrl"><label for="s1">kNN 이웃 수 k</label><input type="range" id="s1" min="0" max="6" step="1" value="3"><output id="o1">5</output></div>
+  <div><canvas id="cv1"></canvas></div>
+  <div id="lg1"></div>
+  <div><canvas id="cv1b"></canvas></div>
+  <div class="tbwrap"><table class="gt" id="tb1"></table></div>
+  <div class="readout" id="ro1"></div>
+</div>
+<div class="concl"><p id="cn1"></p></div>
+<p style="font-size:.94rem" id="nm1"></p>
+<p style="font-size:.94rem">이 분해를 믿어도 되는지, 하한 어림이 실제 잡음과 얼마나 다른지는 아래 질문에서 확인합니다. 한 자료의 값이라는 점도 남습니다. 새 자료 100벌에서 되풀이되는지 세어 봅니다.</p>
+<div class="qna" data-label="모델 몫을 √(RMSE²−하한²)로 구해도 되나요?" data-q="RMSE² ≈ 모델 몫² + 잡음² 이라는 분해가 실제로 맞나요?">
+  <p id="qa1a"></p>
+</div>
+<div class="fbrow"><button class="fb" id="run1" type="button">새 자료 100벌로 재기</button></div>
+<div class="note" id="pg1"></div>
+<div id="blk1" style="display:none">
+  <div class="tbwrap"><table class="gt" id="tb1r"></table></div>
+  <div class="concl"><p id="cn1r"></p></div>
+</div>
+<p style="font-size:.94rem" id="ret1"></p>
+
+<!-- ═══════════ §2 ═══════════ -->
+<h2><span class="step">2</span>막힘 — 측정이 더 거칠어지면 RMSE 의 하한은 어디까지 올라가는가</h2>
+<p class="where">뼈대 걸음 <b>가르기</b> — 잡음의 크기가 커질 때 줄일 수 없는 오차가 어떻게 올라가는지 봅니다.</p>
+<p style="font-size:.94rem">§1 은 잡음의 크기를 두 번 잰 값으로 재서(하한 어림 <span class="qv-fl"></span>) 그대로 받아들였습니다. 그런데 검사 장비가 더 거칠어지면 어떻게 될까요? 맞히려는 값 자체에 잡음이 더 섞이면 모델이 무엇을 배우든 그 잡음까지 함께 배우게 되므로, 모델이 참 곡선을 완벽하게 알아냈더라도 관측값과의 차이는 남습니다. 이 가정을 직접 만들어 봅니다. 두 측정값 y1·y2 에 <b>추가 잡음</b> f × <span class="qv-s0"></span> × d (d 는 평균 0, 표준편차 1 인 난수)를 더하고, 배율 <b>f</b> 를 0 에서 3 까지 올립니다. f = 0 은 잡음이 없는 상태가 아니라 §1 그대로(기본 잡음만 있는 상태)입니다. 독립인 두 잡음의 분산은 더해지므로 전체 잡음의 표준편차는 <b>기본 잡음 표준편차(<span class="qv-s0"></span>) × √(1 + f²)</b> 이고 이것이 <b>이론 하한</b>입니다. 이론 하한은 이 자료를 만든 규칙에서 나온 값이라 현장에서는 알 수 없습니다. 현장에서는 §1 처럼 두 번 잰 값으로 재야 하므로, 표에 <b>두 번 잰 값으로 잰 하한</b>도 함께 둡니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) f 를 올릴 때 직선과 kNN 의 RMSE 가 하한에서 얼마나 떨어져 있는지 2) kNN 이 하한 바로 위에서 따라가는지 3) 이론 하한과 두 번 잰 값으로 잰 하한이 얼마나 가까운지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">추가 잡음 배율 f — 5겹 RMSE 를 매번 다시 잽니다</div>
+  <div class="ctrl"><label for="s2">추가 잡음 배율 f</label><input type="range" id="s2" min="0" max="6" step="1" value="2"><output id="o2">1.0</output></div>
+  <div><canvas id="cv2"></canvas></div>
+  <div id="lg2"></div>
+  <div class="tbwrap"><table class="gt" id="tb2"></table></div>
+  <div class="readout" id="ro2"></div>
+</div>
+<div class="concl"><p id="cn2"></p></div>
+<div class="qna" data-label="맞히려는 값이 아니라 입력에 잡음이 섞이면요?" data-q="목표값은 정확한데 입력 변수 쪽에 잡음이 섞이면 같은 하한이 생기나요?">
+  <p id="qa2a"></p>
+</div>
+<div class="fbrow"><button class="fb" id="run2" type="button">새 자료 100벌로 재기</button></div>
+<div class="note" id="pg2"></div>
+<div id="blk2" style="display:none">
+  <div class="tbwrap"><table class="gt" id="tb2r"></table></div>
+  <div class="concl"><p id="cn2r"></p></div>
+</div>
+<p style="font-size:.94rem" id="ret2"></p>
+
+<!-- ═══════════ §3 ═══════════ -->
+<h2><span class="step">3</span>막힘 — 두 번 재면 잡음이 보이는데, 실제 실험에서 잡음은 어디서 생기는가</h2>
+<p class="where">뼈대 걸음 <b>가르기</b> — 값이 흔들리는 원인을 화합물·배치·잡음으로 나눕니다.</p>
+<p style="font-size:.94rem">§1~§2 는 잡음을 하나의 덩어리로 보았습니다. 그러나 실험 현장에서 잡음은 한 곳에서만 오지 않습니다. 같은 화합물을 다른 날(<b>배치</b>)에 재면 장비의 상태나 시약의 상태가 달라 값이 통째로 밀리고, 같은 날 같은 화합물을 두 번 재도 값이 조금 다릅니다. 배치 자료는 화합물 46개를 배치 3번에 걸쳐 배치마다 두 번씩 잰 276개의 값입니다. 질문은 <b>값이 흔들리는 몫 가운데 얼마가 화합물 때문이고, 얼마가 배치 때문이고, 얼마가 나머지인가</b> 입니다.</p>
+<p style="font-size:.94rem">먼저 <b>제곱합</b>을 정의합니다. 각 값에서 전체 평균을 뺀 차이를 제곱해 모두 더한 값이 <b>전체 제곱합</b>이고, 흔들림의 총량입니다. 이 총량을 둘로 쪼갭니다. 1) <b>화합물 몫</b>: 화합물마다 그 화합물의 평균과 전체 평균이 얼마나 다른지를 (그 차이² × 6개 측정) 더한 값 2) <b>배치 몫</b>: 배치마다 그 배치의 평균과 전체 평균이 얼마나 다른지를 (차이² × 92개 측정) 더한 값. 총량에서 이 둘을 뺀 것이 <b>나머지 몫</b>입니다. 나머지 몫은 다시 둘로 갈립니다. <b>반복 사이 몫</b>은 같은 날 같은 화합물을 두 번 잰 값의 차이²÷2 를 모두 더한 것이고(§1 의 하한 어림과 같은 차이로 재는 값), 나머지 몫에서 반복 사이 몫을 뺀 <b>조합 몫</b>은 화합물과 배치의 조합(칸)마다 남는 어긋남입니다. 화합물에 따라 배치의 영향이 달랐을 수도 있고, 두 번 잰 평균에 잡음이 남은 것일 수도 있습니다. 각 몫을 전체 제곱합으로 나눈 비율이 <b>제곱합 몫</b>입니다.</p>
+<p style="font-size:.94rem">조작은 하나입니다. <b>배치 차이를 얼마나 남길지</b> 정합니다. 1 은 배치마다 평균이 다른 그대로이고, 0 은 배치마다 그 배치의 평균을 맞춰(배치 평균과 전체 평균의 차이를 모든 값에서 빼서) 배치 차이를 완전히 걷어 낸 상태입니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 배치 차이를 그대로 둘 때 배치 몫이 얼마나 되는지 2) 걷어 내면 어느 몫이 올라가는지 3) 반복 사이 몫은 걷어 내도 같은 크기인지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">46개 화합물 × 3 배치 × 2 반복 — 배치 차이를 남기는 정도</div>
+  <div class="fbrow"><button class="fb" id="togB" type="button">batches31.csv 펼치기</button></div>
+  <div class="dtab" id="dtabB" style="display:none"><div class="rowlab">batches31.csv (277줄: 첫 줄은 열 이름)</div><div class="tbwrap tbscroll"><table id="dataTbB"></table></div></div>
+  <div class="ctrl"><label for="s3">배치 차이를 남기는 정도</label><input type="range" id="s3" min="0" max="4" step="1" value="0"><output id="o3">1</output></div>
+  <div><canvas id="cv3"></canvas></div>
+  <div id="lg3"></div>
+  <div class="tbwrap"><table class="gt" id="tb3"></table></div>
+  <div class="readout" id="ro3"></div>
+</div>
+<div class="concl"><p id="cn3"></p></div>
+<div class="qna" data-label="제곱합 몫은 분산 성분 추정치와 같은가요?" data-q="제곱합 몫을 분산 성분이라고 불러도 되나요?">
+  <p>아닙니다. 제곱합 몫은 <b>이 276개 값에서 실제로 센 흔들림이 어디에 속하는지</b>의 비율일 뿐입니다. 분산 성분은 같은 실험을 되풀이할 때의 <b>모집단 쪽 분산</b>을 추정하는 것이어서, 제곱합을 자유도(독립인 정보의 개수)로 나눈 평균제곱에서 따로 구합니다. 이 편은 제곱합 몫만 씁니다.</p>
+</div>
+<p style="font-size:.94rem" id="ret3"></p>
+
+<!-- ═══════════ §4 ═══════════ -->
+<h2><span class="step">4</span>막힘 — 모델도 잡음도 문제가 아닌데 결과가 쓸모없다면</h2>
+<p class="where">뼈대 걸음 <b>점검하기</b> — 점수를 올리기 전에 지금 재는 것이 정말 알고 싶은 것인지 봅니다.</p>
+<p style="font-size:.94rem">§1~§3 은 같은 질문에 대한 답의 오차를 다루었습니다. 그런데 질문 자체가 틀렸다면 오차를 아무리 줄여도 소용이 없습니다. 통계 검정에서 말하는 1종 오류(실제로 차이가 없는데 있다고 하는 실수)와 2종 오류(차이가 있는데 없다고 하는 실수)는 <b>올바른 문제에 틀린 답</b>을 내는 실수입니다. 통계학자 킴볼이 1957년에 붙인 <b>3종 오류</b>는 그보다 근본적인 실수, <b>틀린 문제에 정확한 답</b>을 내는 것입니다.</p>
+<p style="font-size:.94rem">고객 자료로 봅니다. 마케팅팀은 할인 안내를 보내고 응답을 셌습니다. 접촉군의 응답률이 높으면 캠페인이 성공일까요? 회사가 알고 싶은 것은 「접촉한 고객이 응답한 비율」이 아니라 <b>「접촉했기 때문에 늘어난 응답」</b>입니다. 안내를 받지 않았어도 응답했을 고객이 접촉군에 섞여 있으면 접촉군 응답률은 접촉의 효과보다 커 보이기 때문입니다. 접촉의 효과를 재려면 안내를 받지 않은 고객의 응답률(<b>비접촉군 응답률</b>)을 빼야 하고, 그 차이를 <b>증분</b>(접촉군 응답률 − 비접촉군 응답률)이라 부릅니다. 단, 이 뺄셈이 접촉의 효과로 읽히려면 누구에게 안내를 보낼지를 <b>무작위로</b> 정했어야 합니다. 이 파일이 그렇게 모은 자료입니다. 무작위가 아니라 응답할 만한 고객에게 몰아서 보냈다면 어떻게 되는지를 단추로 확인합니다. 단, 현장에서는 고객의 숨은 성향을 볼 수 없어 구매 이력처럼 눈에 보이는 특징으로 고르게 되고, 그 특징이 응답 성향과 맞는 만큼만 부풀려집니다. 단추의 「몰아서 안내」는 성향을 아는 것처럼 고른 극단 설정이라, 실제 부풀림은 무작위(부풀림 없음)와 이 극단 사이의 어딘가라고 읽습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 접촉군 응답률과 증분이 얼마나 다른지 2) 몰아 접촉했을 때 접촉군 응답률·증분이 어떻게 달라지는지 3) 표의 마지막 줄(교재 확인)인 「접촉으로 늘어난 응답」과 증분이 가까운지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">고객 200명 — 안내를 보낸 방식을 고릅니다</div>
+  <div class="fbrow" id="f4"></div>
+  <div class="fbrow"><button class="fb" id="togC" type="button">campaign31.csv 펼치기</button></div>
+  <div class="dtab" id="dtabC" style="display:none"><div class="rowlab">campaign31.csv (201줄: 첫 줄은 열 이름)</div><div class="tbwrap tbscroll"><table id="dataTbC"></table></div></div>
+  <div><canvas id="cv4"></canvas></div>
+  <div id="lg4"></div>
+  <div class="tbwrap"><table class="gt" id="tb4"></table></div>
+  <div class="readout" id="ro4"></div>
+</div>
+<div class="concl"><p id="cn4"></p></div>
+<div class="qna" data-label="왜 접촉 대상을 무작위로 정해야 하나요?" data-q="접촉군과 비접촉군의 응답률 차이를 그대로 접촉의 효과로 읽으면 안 되는 이유는 무엇인가요?">
+  <p id="qa4a"></p>
+</div>
+<div class="fbrow"><button class="fb" id="run4" type="button">새 자료 100벌로 재기</button></div>
+<div class="note" id="pg4"></div>
+<div id="blk4" style="display:none">
+  <div class="tbwrap"><table class="gt" id="tb4r"></table></div>
+  <div class="concl"><p id="cn4r"></p></div>
+</div>
+<p style="font-size:.94rem" id="ret4"></p>
+
+<!-- ═══════════ §5 ═══════════ -->
+<h2><span class="step">5</span>막힘 — 연속값을 몇 개의 등급으로 나눠 맞히면 쉬워지는가</h2>
+<p class="where">뼈대 걸음 <b>점검하기</b> — 점수를 매기는 표현(연속값 대 등급)이 정보를 버리지 않는지 봅니다.</p>
+<p style="font-size:.94rem">부작용 위험 점수는 연속값입니다. 현장에서는 「고위험·저위험」처럼 등급으로 말하는 일이 많고, 등급으로 나누면 맞히기가 쉬워 보입니다. 쉬워지는 만큼 무엇을 잃는지를 재 봅니다. y1 을 <b>등급</b> g개로 나눕니다. 훈련 조의 y1 을 작은 것부터 줄 세워 g 등분하는 <b>경계</b>를 정하고(조마다 훈련 조 안에서 다시 정합니다 — 전체로 정한 경계를 쓰면 시험 조의 정보가 새어 들어갑니다, 9장), 경계를 기준으로 각 화합물의 등급이 정해집니다. 등급을 맞히는 방법은 kNN 분류(가까운 5개 화합물의 등급 다수결, 같으면 낮은 등급)이고, <b>등급으로 예측한 값</b>은 맞힌 등급에 속한 훈련 화합물의 평균입니다. 비교 대상은 같은 kNN 으로 y1 을 연속값으로 맞힌 <b>회귀 RMSE</b> 입니다. 단위가 같은 RMSE 끼리 견주고, 등급을 맞힌 비율(정확도)은 따로 봅니다.</p>
+<p style="font-size:.94rem">등급 방식에는 한 가지 이상한 하한이 있습니다. <b>등급을 정답으로 알려 준다면</b>(실제로는 알 수 없습니다. 맞히려는 값 y1 이 어느 등급인지를 모델이 먼저 안다는 뜻이라 반칙입니다), 예측값은 그 등급의 평균이고 RMSE 는 <b>등급 안에서 남는 흩어짐</b>입니다. 완벽하게 등급을 맞힌다 해도 이 값 아래로는 못 내려가므로 등급 방식의 하한입니다.</p>
+<p style="font-size:.94rem"><b>두 가지 평가 지표.</b> 등급으로 예측하면 값이 계단 모양이라, 값의 크기를 따지는 RMSE 로 재는 것은 등급 방식에 불리합니다. 그래서 이 절은 평가 지표를 둘로 나눕니다. 값의 크기가 필요한 질문이라면 RMSE 로, 결정이 등급 자체(다음 단계로 보낼지 말지)라면 등급을 맞힌 비율로 견줍니다. 표에 둘 다 있습니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) 등급 수 g = 2 에서 등급 방식의 RMSE 와 회귀 RMSE 의 크기 2) g 를 늘려 가면 등급 안에서 남는 흩어짐이 줄지만 등급을 맞힌 비율은 어떻게 되는지 3) 등급 방식의 RMSE 가 회귀를 따라잡는 g 가 있는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">등급 수 g — 위험 점수 y1 을 g개 등급으로 나눕니다</div>
+  <div class="ctrl"><label for="s5">등급 수 g</label><input type="range" id="s5" min="0" max="5" step="1" value="0"><output id="o5">2</output></div>
+  <div><canvas id="cv5"></canvas></div>
+  <div id="lg5"></div>
+  <div><canvas id="cv5b"></canvas></div>
+  <div class="tbwrap"><table class="gt" id="tb5"></table></div>
+  <div class="readout" id="ro5"></div>
+</div>
+<div class="concl"><p id="cn5"></p></div>
+<div class="qna" data-label="그래도 등급으로 나누는 것이 맞는 경우는?" data-q="점수가 뚜렷한 두 무리로 갈려 있거나 결정이 본래 이분법이면 등급으로 나눠도 괜찮은가요?">
+  <p id="qa5a"></p>
+</div>
+<div class="fbrow"><button class="fb" id="run5" type="button">새 자료 100벌로 재기</button></div>
+<div class="note" id="pg5"></div>
+<div id="blk5" style="display:none">
+  <div class="tbwrap"><table class="gt" id="tb5r"></table></div>
+  <div class="concl"><p id="cn5r"></p></div>
+</div>
+<p style="font-size:.94rem" id="ret5"></p>
+
+<!-- ═══════════ §6 ═══════════ -->
+<h2><span class="step">6</span>막힘 — 자료를 더 모아야 하는가, 모델을 바꿔야 하는가</h2>
+<p class="where">뼈대 걸음 <b>줄이기</b> — 줄일 수 있는 몫이 남아 있을 때 어디에 투자할지 정합니다.</p>
+<p style="font-size:.94rem">표본을 더 모으는 데는 시간과 비용이 듭니다. 모아서 얼마나 좋아지는지를 모으기 전에 알 방법이 <b>학습 곡선</b>입니다. 훈련에 쓰는 화합물 수 n 을 8개에서 64개까지 늘려 가며 모델을 다시 맞추고, 한 번도 쓰지 않은 시험 조의 RMSE 를 매번 잽니다(시험 조를 5가지로 바꿔 평균). 곡선이 아직 내려가는 중이면 자료를 더 모을 값어치가 있고, <b>평평해졌으면</b> 같은 종류의 자료를 더 모아도 소용이 적습니다. 이 편에서는 <b>8개 더할 때 내려가는 폭이 0.05 보다 작아지는 첫 지점부터 그 뒤로 계속 작을 때</b> 평평해졌다고 말합니다(이 편이 정한 약속입니다).</p>
+<p style="font-size:.94rem">평평해졌다고 해서 곧바로 「자료는 더 필요 없다」가 되지는 않습니다. 평평한 높이가 <b>잡음 하한(§1)에 가까운지 멀리 있는지</b>가 갈림길입니다. 하한에 가까우면 RMSE 를 내릴 수 있는 폭이 이미 거의 없으니 자료도 모델도 소용이 적고, 하한보다 한참 위에서 평평하다면 지금 모델이 못 잡는 몫이 남은 것이라 <b>다른 모델이나 새로운 종류의 정보</b>가 필요합니다. 비교를 위해 kNN 곡선과 직선 곡선을 함께 그립니다.</p>
+<div class="read"><b>무엇을 볼지</b> — 1) kNN 곡선이 n = 몇 개부터 평평해지는지 2) 평평한 높이가 하한 어림에서 얼마나 떨어져 있는지 3) 직선 곡선은 n 을 늘려도 얼마나 내려가는지 보세요.</div>
+<div class="lab">
+  <div class="labtitle">훈련 표본 수 n — 시험 조 RMSE 의 학습 곡선</div>
+  <div class="ctrl"><label for="s6">훈련 표본 수 n</label><input type="range" id="s6" min="0" max="7" step="1" value="3"><output id="o6">32</output></div>
+  <div><canvas id="cv6"></canvas></div>
+  <div id="lg6"></div>
+  <div class="tbwrap"><table class="gt" id="tb6"></table></div>
+  <div class="readout" id="ro6"></div>
+</div>
+<div class="concl"><p id="cn6"></p></div>
+<div class="qna" data-label="새로운 종류의 정보를 더하는 것이 더 쉽다는 말은요?" data-q="변수의 개수를 늘리는 것이 표본 수를 늘리는 것보다 낫다는 경험칙은 이 곡선으로 확인되나요?">
+  <p id="qa6a"></p>
+</div>
+<div class="fbrow"><button class="fb" id="run6" type="button">새 자료 100벌로 재기</button></div>
+<div class="note" id="pg6"></div>
+<div id="blk6" style="display:none">
+  <div class="tbwrap"><table class="gt" id="tb6r"></table></div>
+  <div class="concl"><p id="cn6r"></p></div>
+</div>
+<p style="font-size:.94rem" id="ret6"></p>
+
+<!-- ═══════════ §7 ═══════════ -->
+<h2><span class="step">7</span>진단 순서와 고급 파트의 끝</h2>
+<p class="where">뼈대 걸음 <b>판정하기</b> — §1~§6 의 결과를 한 표로 묶어 어디부터 손댈지 정합니다.</p>
+<p style="font-size:.94rem">점수가 기대에 못 미칠 때 모델부터 바꾸는 습관은 위험합니다. 이 편의 순서는 다섯 물음입니다. 위에서부터 차례로 던지면 손댈 곳이 정해집니다. 아래 표의 값은 이 편에서 잰 값이고, 세 자료(고객·화합물·배치)는 서로 다른 실험이라 줄마다 어느 자료의 값인지 앞에 적었습니다.</p>
+<div class="tbwrap"><table class="gt mapt" id="tb7"></table></div>
+<div class="concl"><p id="cn7"></p></div>
+<h3 class="sub">1장부터 31장까지 — 하나의 길</h3>
+<p style="font-size:.94rem">이 장은 고급 파트(12~31장)의 마지막이므로 지금까지의 길을 돌아봅니다. 빅데이터 분석 트랙은 네 묶음으로 이어졌습니다. <b>A 데이터 다루기</b>(1~4장), <b>B 정리·시각화·통계</b>(5~7장), <b>C 모델링 입문</b>(8~11장), <b>D 예측 모델링</b>(12~31장). 32장부터는 데이터와 데이터베이스, 빅데이터 이론, 분석 기법 보강, 시험 대비가 이어집니다. D 묶음에서 계속 쓴 네 가지 태도를 이 장의 결과로 다시 읽으면 이렇습니다.</p>
+<div class="tbwrap"><table class="gt mapt" id="tb7b"></table></div>
+<p style="font-size:.94rem" id="ret7"></p>
+
+<!-- ═══════════ §8 ═══════════ -->
+<h2><span class="step">8</span>Python 답안과 요점</h2>
+<p style="font-size:.94rem">위의 파일 셋을 도입의 「직접 돌려 보려면」대로 한 폴더에 두고 <code>factors31.py</code> 를 돌린 코드와 출력입니다. 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다. 시험장에서 쓰는 도구는 <code>LinearRegression</code>, <code>KNeighborsRegressor</code>, <code>cross_val_predict</code>, <code>cross_val_score</code> 이고, 출력의 「8)」 줄이 그 도구로 돌린 결과입니다.</p>
+<div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
+  <ol>
+    <li><b>5겹 RMSE 의 두 가지 이름</b>: 이 편은 80개 전체의 예측을 모은 뒤 한 번 구한 값(모은 5겹 RMSE)을 씁니다. <code>cross_val_score(…, scoring="neg_root_mean_squared_error")</code> 는 조마다 RMSE 를 내고 평균한 값(조별 RMSE 평균)이라 소수 셋째 자리에서 조금 다를 수 있습니다. 출력 8 이 둘을 나란히 보입니다.</li>
+    <li><b>kNN 의 동점</b>: 이 편의 계산은 거리가 같을 때 번호가 앞선 화합물을 먼저 고릅니다. <code>KNeighborsRegressor</code> 의 동점 처리는 알고리즘 설정(<code>algorithm</code>)에 따라 다를 수 있습니다. 이 자료는 <code>x</code> 의 값이 흩어져 있어 이 값에서는 같은 결과가 나왔습니다.</li>
+    <li>새 자료 100벌, 추가 잡음, 몰아 접촉, 정답 등급을 알려 주는 계산은 교재가 정한 장치입니다. 시험장에서는 같은 자료를 두 번 재거나 새 자료를 만들 수 없는 경우가 많으므로 그 자리에서는 두 번 잰 값이 있는지부터 확인합니다.</li>
+  </ol>
+</div>
+<div class="labtitle">코드</div>
+<pre id="pyCode"></pre>
+<dl class="cr">
+  <dt>make_compounds · make_campaign · make_batches</dt><dd>[재현용] 문제의 규칙(mulberry32)으로 세 자료를 다시 만듭니다. <code>np.sin</code> 은 사인 함수, <code>np.sqrt(3)</code> 은 √3 입니다. 출력의 「0)」 줄은 이렇게 만든 표가 파일과 같은지 비교한 결과입니다.</dd>
+  <dt>seq_sum · sd1</dt><dd><code>np.cumsum(a)[-1]</code> 은 앞에서부터 차례로 더한 합이라 더하는 순서가 고정됩니다. <code>sd1</code> 은 n−1 로 나눈 표준편차(<code>ddof=1</code>)입니다.</dd>
+  <dt>fold_ids · cv_pred</dt><dd><code>np.arange(n) % 5</code> 는 번호를 5로 나눈 나머지이고, 같은 나머지를 한 조로 묶습니다. <code>cv_pred</code> 는 조마다 훈련 조로 맞춰 시험 조를 예측하고 번호 순서로 모읍니다.</dd>
+  <dt>line_fit_pred · knn_fit_pred</dt><dd>직선은 최소제곱 직선입니다. <code>np.argsort(…, axis=1, kind="stable")</code> 는 행마다 거리가 작은 순서로 번호를 줄 세우고(같으면 앞 번호가 먼저), 앞의 k개의 값을 더해 k로 나눕니다. <code>xs[:, None]</code> 은 벡터를 세로로 세우는 모양 바꾸기입니다.</dd>
+  <dt>rmse_of · floor_est</dt><dd><code>rmse_of</code> 는 모은 예측의 RMSE, <code>floor_est</code> 는 두 번 잰 값의 차이의 표준편차를 √2 로 나눈 잡음 하한 어림입니다.</dd>
+  <dt>cut_points · grade_of · grade_run</dt><dd>훈련 조의 y1 을 줄 세워 g 등분하는 경계를 만들고, 경계보다 큰 경계의 수로 등급을 정합니다. <code>np.bincount</code> 는 등급별 이웃 수를 세고 <code>np.argmax</code> 는 가장 많은 등급(같으면 낮은 번호)을 고릅니다.</dd>
+  <dt>learning_curve</dt><dd>훈련 조 64개를 8로 나눈 나머지 순서로 모은 앞 n개로 맞춰 시험 조의 제곱오차 평균을 5조로 평균해 √ 를 씌웁니다. 맞추는 방법(<code>fit_pred</code>)을 인수로 받아 kNN 과 직선에 같이 씁니다.</dd>
+  <dt>ss_shares</dt><dd><code>groupby("batch")["value"].mean()</code> 은 배치마다 평균을 냅니다. <code>keep</code> 이 1 이면 배치 평균 차이를 그대로, 0 이면 모두 걷어 내고 제곱합 몫을 셉니다.</dd>
+  <dt>rates · 몰아 접촉</dt><dd>접촉군·비접촉군의 응답률을 냅니다. <code>np.argsort(-a_hid, kind="stable")[:nc]</code> 는 성향 a 인 고객부터 접촉군 인원만큼 고릅니다.</dd>
+  <dt>cross_val_predict · cross_val_score</dt><dd>시험장 도구입니다. <code>cv=folds</code> 는 위의 5겹 조(번호 % 5)를 그대로 넘기는 인수입니다.</dd>
+</dl>
+<div class="labtitle">출력</div>
+<div class="out"><pre id="pyOut"></pre></div>
+
+<div class="terms rep"><b>외울 것 — 한 줄씩 (조건과 함께)</b>
+  <ol>
+    <li><b>점수가 낮을 때 모델을 바꾸기 전에 오차를 모델 몫과 잡음으로 가릅니다.</b> 잡음은 같은 대상을 두 번 재어 (차이의 표준편차 ÷ √2)로 어림하고, 이 어림은 80개 화합물 한 벌에서 흔들립니다. 한 벌에서는 모델의 RMSE 가 하한 어림 아래로 내려가기도 합니다(§1, §2).</li>
+    <li><b>목표값의 잡음이 커지면 어떤 모델도 내려가지 못하는 하한(RMSE 의 바닥)이 함께 올라갑니다.</b> 독립인 잡음의 분산은 더해지므로 하한은 기본 표준편차 × √(1+f²) 입니다. 이 편의 설계(잡음이 목표값에만 섞임)에서 재었고, 입력 쪽 잡음은 재지 않았습니다(§2).</li>
+    <li><b>값이 흔들리는 몫은 제곱합으로 화합물·배치·잡음에 나눕니다.</b> 배치 차이를 걷어 내면 배치 몫이 사라지고 나머지 몫의 비율은 올라갑니다. 나머지 몫은 반복 사이 몫과 조합 몫으로 갈리고 두 몫은 제곱합이 아니라 제곱합을 자유도로 나눈 값으로 견줍니다. 비율은 합이 100% 라서 한 몫이 줄면 남은 몫의 비율이 올라가는 것이고 반복 사이 잡음의 크기가 커진 것은 아닙니다(§3).</li>
+    <li><b>접촉군 응답률은 접촉의 효과가 아닙니다.</b> 증분(접촉군 − 비접촉군)은 접촉 대상을 무작위로 정했을 때만 효과로 읽을 수 있고, 응답할 만한 고객에게 몰아 보내면 증분이 부풀려집니다(이 편은 성향을 아는 극단 설정에서 재었고, 실제 부풀림은 고르는 기준이 응답 성향과 맞는 만큼입니다). 틀린 질문에는 정확한 답이 소용없습니다(§4).</li>
+    <li><b>연속값을 등급으로 나누면 정보를 버립니다.</b> 이 설계에서 등급 방식의 RMSE 는 모든 등급 수(2~10)에서, 새 자료 100벌의 평균에서도 회귀보다 높았습니다(RMSE 는 계단식 예측에 불리한 평가 지표라 값의 크기가 필요할 때의 비교입니다). 등급을 많이 쪼갤수록 등급 안 흩어짐은 줄지만 등급을 맞히기 어려워집니다. 결정이 본래 이분법이면 연속값으로 맞힌 뒤 마지막에 경계를 씌워도 등급을 맞힌 비율은 분류보다 낮지 않았습니다(100벌 평균, 벌마다로는 분류 이상인 벌이 대부분). 점수가 두 무리로 갈린 자료에는 해당하지 않습니다(§5).</li>
+    <li><b>학습 곡선이 평평해진 높이가 하한 가까이면 자료도 모델도 소용이 적고, 하한보다 한참 위면 모델이나 새로운 종류의 정보가 필요합니다.</b> 이 편의 단일 변수 자료로는 새 정보의 효과는 보이지 않습니다(§6).</li>
+    <li>제출 답은 RMSE·하한·비율을 소수 셋째 자리 <code>f"{x:.3f}"</code>, 제곱합 몫은 소수 첫째 자리 퍼센트로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <b>물으세요 — 근본까지.</b>
+  <ul>
+    <li>잡음 하한을 두 번 잰 값 없이 어림하려면 어떤 방법이 있나요? (16장)</li>
+    <li>입력 변수 쪽 잡음도 같은 식으로 하한을 만드나요? 여러 변수가 있을 때는요?</li>
+    <li>변수를 늘려 줄이는 오차와 표본을 늘려 줄이는 오차는 어떻게 갈라 재나요? (30장)</li>
+    <li>증분을 모델로 직접 맞히려면 어떻게 하나요? 무작위로 정하지 못한 자료에서는 무엇을 할 수 있나요?</li>
+    <li>배치 차이를 분석 단계에서 걷어 내는 대신 실험 설계에서 막으려면 무엇을 바꾸나요?</li>
+  </ul>
+</div>
+
+<nav class="labnav bot">
+  <a href="./0043-bda30-feature-selection.html">← 이전</a>
+  <a class="ghost" href="../index.html">홈</a>
+  <a href="./0045-bda32-data-and-database.html">다음 →</a>
+</nav>
+</div>
+<script>
+var PY_CODE="import numpy as np\nimport pandas as pd\n\n# ── [재현용] 문제의 규칙(난수 발생기 mulberry32)으로 세 파일의 내용을 다시 만든다 (시험장에서는 쓰지 않음) ──\nM32 = 0xFFFFFFFF\n\n\ndef imul(a, b):\n    return (a * b) & M32\n\n\ndef mix32(a, b):\n    h = (imul(a, 0x9E3779B1) ^ imul(b + 1, 0x85EBCA6B)) & M32\n    h ^= h >> 16\n    h = imul(h, 0x7FEB352D)\n    h ^= h >> 15\n    h = imul(h, 0x846CA68B)\n    h ^= h >> 16\n    return h\n\n\ndef uniform(count, seed):                               # 0 이상 1 미만의 수 count 개\n    a, out = mix32(seed, 0), []\n    for _ in range(count):\n        a = (a + 0x6D2B79F5) & M32\n        t = imul(a ^ (a >> 15), a | 1)\n        t = ((t + imul(t ^ (t >> 7), t | 61)) & M32) ^ t\n        out.append(((t ^ (t >> 14)) & M32) / 4294967296)\n    return np.array(out)\n\n\ndef r2d(x):\n    return float(f\"{x:.2f}\") + 0.0                      # 소수 둘째 자리 반올림, −0.00 은 0\n\n\ndef r3d(x):\n    return float(f\"{x:.3f}\") + 0.0                      # 소수 셋째 자리 반올림\n\n\nSIG0 = 0.6                                              # 기본 측정 잡음의 표준편차\n\n\ndef make_compounds(n, seed):                            # 화합물 n개: x(구조 점수), 같은 화합물을 두 번 잰 y1·y2, 추가 잡음의 재료 d1·d2\n    u = [uniform(n, seed + 1009 * k) for k in range(5)]\n    x = np.array([r3d(10 * (i + 0.5 + (u[4][i] - 0.5) * 0.8) / n) for i in range(n)])      # 구조 점수: 0~10 을 80칸으로 나눈 칸마다 하나씩, 칸 안 위치는 난수\n    f = 5 + 3 * np.sin(0.8 * x) + 0.15 * x              # 참 곡선 (현장에서는 알 수 없음)\n    y1 = np.array([r2d(v) for v in f + (u[0] - 0.5) * 2 * SIG0 * np.sqrt(3)])\n    y2 = np.array([r2d(v) for v in f + (u[1] - 0.5) * 2 * SIG0 * np.sqrt(3)])\n    d1 = (u[2] - 0.5) * 2 * np.sqrt(3)                  # 평균 0, 표준편차 1 인 추가 잡음의 재료\n    d2 = (u[3] - 0.5) * 2 * np.sqrt(3)\n    return x, y1, y2, d1, d2, f\n\n\ndef make_campaign(n, seed):                             # 고객 n명: 접촉 여부, 응답 여부, (숨은 성향 a·b)\n    u = [uniform(n, seed + 1009 * k) for k in range(3)]\n    contacted = (u[0] < 0.6) * 1\n    a = (u[1] < 0.15) * 1                               # a=1: 접촉하지 않아도 응답할 고객\n    b = (u[2] < 0.30) * 1                               # b=1: 접촉하면 응답할 고객\n    responded = ((a == 1) | ((contacted == 1) & (b == 1))) * 1\n    return contacted, responded, a, b\n\n\ndef make_batches(seed, C=46, B=3, R=2):                 # 화합물 C × 배치 B × 반복 R 개의 측정값\n    ce = (uniform(C, seed) - 0.5) * 4\n    be = (uniform(B, seed + 1009) - 0.5) * 3.2\n    er = (uniform(C * B * R, seed + 2018) - 0.5) * 2.2\n    rows, t = [], 0\n    for c in range(C):\n        for j in range(B):\n            for r in range(R):\n                rows.append((c + 1, j + 1, r + 1, r2d(ce[c] + be[j] + er[t])))\n                t += 1\n    return rows\n\n# ── 분석 도구 (시험장에서도 쓰는 것) ──\ndef seq_sum(a):                                         # 앞에서부터 차례로 더한 합 (더하는 순서를 고정)\n    return float(np.cumsum(np.asarray(a, dtype=float))[-1])\n\n\ndef sd1(a):                                             # n−1 로 나눈 표준편차 (ddof=1)\n    a = np.asarray(a, dtype=float)\n    m = seq_sum(a) / len(a)\n    return float(np.sqrt(seq_sum((a - m) * (a - m)) / (len(a) - 1)))\n\n\ndef fold_ids(n):                                        # 5겹: 번호(0부터)를 5로 나눈 나머지가 같은 화합물이 한 조\n    return [(np.where(np.arange(n) % 5 != f)[0], np.where(np.arange(n) % 5 == f)[0]) for f in range(5)]\n\n\ndef line_fit_pred(trx, try_, xs):                       # 최소제곱 직선\n    mx, my = seq_sum(trx) / len(trx), seq_sum(try_) / len(try_)\n    b = seq_sum((trx - mx) * (try_ - my)) / seq_sum((trx - mx) * (trx - mx))\n    return my + b * (xs - mx)\n\n\ndef knn_fit_pred(trx, try_, xs, k):                     # 가까운 k개의 평균, 거리가 같으면 앞 번호가 먼저\n    near = np.argsort(np.abs(xs[:, None] - trx[None, :]), axis=1, kind=\"stable\")[:, :k]\n    return np.cumsum(try_[near], axis=1)[:, -1] / k\n\n\ndef cv_pred(x, y, fit_pred):                            # 5겹으로 모은 예측 (번호 순서)\n    p = np.zeros(len(y))\n    for tr, te in fold_ids(len(y)):\n        p[te] = fit_pred(x[tr], y[tr], x[te])\n    return p\n\n\ndef rmse_of(y, p):\n    return float(np.sqrt(seq_sum((y - p) * (y - p)) / len(y)))\n\n\ndef floor_est(y1, y2):                                  # 같은 대상을 두 번 잰 값의 차이로 잰 잡음 크기(= 하한 어림)\n    return sd1(y1 - y2) / np.sqrt(2)\n\n# ── 1) 오차를 셋으로 가르기 ──\nLEVEL_K = [1, 2, 3, 5, 8, 16, 32]\nK0 = 5                                                  # 이 편의 기본 kNN 이웃 수 (미리 정한 값)\n\n\ndef knn_k(k):\n    return lambda a, b, c: knn_fit_pred(a, b, c, k)\n\n\n# ── 3) 연속값을 등급으로 쪼개기 ──\ndef cut_points(ys, g):                                  # 훈련 조의 y 를 줄 세워 g 등분하는 경계 (이웃한 두 값의 가운데)\n    s = np.sort(ys)\n    m = len(s)\n    return [(s[(j * m) // g - 1] + s[(j * m) // g]) / 2 for j in range(1, g)]\n\n\ndef grade_of(v, cuts):                                  # 경계보다 큰 경계의 개수 = 등급 번호(0부터)\n    return sum(1 for c in cuts if v > c)\n\n\ndef grade_run(x, y, g, k=K0):\n    n = len(y)\n    pred_g, true_g, p_class, p_orac, p_reg, reg_g = (np.zeros(n, dtype=int), np.zeros(n, dtype=int), np.zeros(n),\n                                                      np.zeros(n), np.zeros(n), np.zeros(n, dtype=int))\n    for tr, te in fold_ids(n):\n        cuts = cut_points(y[tr], g)                     # 경계도 훈련 조 안에서 다시 정한다\n        gt = np.array([grade_of(v, cuts) for v in y[tr]])\n        cmean = np.array([seq_sum(y[tr][gt == c]) / (gt == c).sum() for c in range(g)])\n        near = np.argsort(np.abs(x[te][:, None] - x[tr][None, :]), axis=1, kind=\"stable\")[:, :k]\n        p_reg[te] = knn_fit_pred(x[tr], y[tr], x[te], k)\n        for a, i in enumerate(te):\n            pred_g[i] = int(np.argmax(np.bincount(gt[near[a]], minlength=g)))      # 이웃 등급의 다수결(같으면 낮은 등급)\n            true_g[i] = grade_of(y[i], cuts)\n            reg_g[i] = grade_of(p_reg[i], cuts)\n            p_class[i] = cmean[pred_g[i]]               # 예측한 등급의 훈련 평균\n            p_orac[i] = cmean[true_g[i]]                # 등급을 정답으로 알려 준다면(실제로는 불가능)\n    return {\"acc\": float((pred_g == true_g).mean()), \"acc_reg\": float((reg_g == true_g).mean()),\n            \"rmse_class\": rmse_of(y, p_class), \"rmse_orac\": rmse_of(y, p_orac), \"rmse_reg\": rmse_of(y, p_reg)}\n\n\n# ── 4) 학습 곡선 ──\nSIZES = [8, 16, 24, 32, 40, 48, 56, 64]\n\n\ndef learning_curve(x, y, fit_pred):                     # 훈련 조 64개에서 x 를 고르게 덮는 순서로 n 개를 쓰고, 시험 조의 RMSE 를 5조 평균\n    sq = np.zeros(len(SIZES))\n    for tr, te in fold_ids(len(y)):\n        order = [i for ph in range(8) for kk, i in enumerate(tr) if kk % 8 == ph]\n        for j, sz in enumerate(SIZES):\n            t = np.array(order[:sz])\n            p = fit_pred(x[t], y[t], x[te])\n            sq[j] += seq_sum((y[te] - p) * (y[te] - p)) / len(te)\n    return np.sqrt(sq / 5)\n\n\ndef plateau_of(c, thr=0.05):                             # 8개 더할 때 내려가는 폭이 thr 미만인 첫 지점부터 끝까지 계속 작으면 그 지점의 크기, 아니면 −1\n    i = len(c) - 2\n    if c[i] - c[i + 1] >= thr:\n        return -1\n    while i > 0 and c[i - 1] - c[i] < thr:\n        i -= 1\n    return SIZES[i]\n\n\n# ── 5) 변동 나누기 ──\ndef ss_shares(tab, keep=1.0):                           # keep=1: 배치 차이를 그대로, 0: 배치 평균 차이를 모두 걷어 냄\n    v = tab[\"value\"].to_numpy(float)\n    bmean = tab.groupby(\"batch\")[\"value\"].mean().to_numpy()\n    grand0 = seq_sum(v) / len(v)\n    adj = v - (1 - keep) * (bmean[tab[\"batch\"].to_numpy() - 1] - grand0)\n    grand = seq_sum(adj) / len(adj)\n    cm = pd.Series(adj).groupby(tab[\"compound\"].to_numpy()).mean().to_numpy()\n    bm = pd.Series(adj).groupby(tab[\"batch\"].to_numpy()).mean().to_numpy()\n    n_c = len(v) / len(cm)\n    n_b = len(v) / len(bm)\n    ss_c = n_c * seq_sum((cm - grand) * (cm - grand))\n    ss_b = n_b * seq_sum((bm - grand) * (bm - grand))\n    ss_t = seq_sum((adj - grand) * (adj - grand))\n    return ss_c / ss_t * 100, ss_b / ss_t * 100, (ss_t - ss_c - ss_b) / ss_t * 100, adj\n\n\n# ── 6) 증분 ──\ndef rates(contacted, responded):\n    c = contacted == 1\n    return responded[c].mean(), responded[~c].mean(), int(c.sum()), int((~c).sum())\n\n\n# ══════════ 실행 ══════════\nSEED_C, SEED_M, SEED_B = 31001, 31202, 31305            # 세 자료의 기준 시드\ncmp_ = pd.read_csv(\"compounds31.csv\")\ncam = pd.read_csv(\"campaign31.csv\")\nbat = pd.read_csv(\"batches31.csv\")\nx, y1, y2 = (cmp_[c].to_numpy(float) for c in (\"x\", \"y1\", \"y2\"))\n_, _, _, d1, d2, f_true = make_compounds(80, SEED_C)\ncon, res = cam[\"contacted\"].to_numpy(), cam[\"responded\"].to_numpy()\ncon_r, res_r, a_hid, b_hid = make_campaign(200, SEED_M)\nrule_bat = pd.DataFrame(make_batches(SEED_B), columns=[\"compound\", \"batch\", \"rep\", \"value\"])\nsame = (np.array_equal(x, make_compounds(80, SEED_C)[0]) and np.array_equal(y1, make_compounds(80, SEED_C)[1])\n        and np.array_equal(y2, make_compounds(80, SEED_C)[2]) and np.array_equal(con, con_r) and np.array_equal(res, res_r)\n        and np.array_equal(bat[\"value\"].to_numpy(), rule_bat[\"value\"].to_numpy()))\nprint(f\"0) 세 파일이 규칙으로 다시 만든 표와 같은가: {same}\")\nprint(f\"0) 화합물 {len(x)}개, 고객 {len(con)}명, 배치 측정 {len(bat)}개\")\n\n# 1) 오차를 셋으로 가르기\np_line = cv_pred(x, y1, line_fit_pred)\np_knn = cv_pred(x, y1, knn_k(K0))\nr_line, r_knn, fl = rmse_of(y1, p_line), rmse_of(y1, p_knn), floor_est(y1, y2)\nprint(f\"1) 직선 5겹 RMSE {r_line:.3f}, kNN(k={K0}) {r_knn:.3f}, 잡음 하한 어림(두 번 잰 값의 차이) {fl:.3f}\")\nprint(\"1) kNN 이웃 수별 5겹 RMSE: \" + \" \".join(f\"k={k} {rmse_of(y1, cv_pred(x, y1, knn_k(k))):.3f}\" for k in LEVEL_K))\nprint(f\"1) 모델 몫 어림 √(RMSE²−하한²): 직선 {np.sqrt(r_line**2 - fl**2):.3f}, kNN {np.sqrt(max(r_knn**2 - fl**2, 0)):.3f}\")\nprint(f\"1) RMSE 를 내릴 수 있는 폭 (RMSE − 하한 어림): 직선 {r_line - fl:.3f}, kNN {r_knn - fl:.3f}; kNN 모델 몫² 이 RMSE² 에서 차지하는 비율 {(r_knn**2 - fl**2) / r_knn**2 * 100:.0f}%\")\ns_1, s_2 = (np.sqrt(seq_sum((v - f_true) ** 2) / 80) for v in (y1, y2))\nprint(f\"1) [교재 확인] 참 곡선과의 RMSE: 직선 {rmse_of(f_true, p_line):.3f}, kNN {rmse_of(f_true, p_knn):.3f}; \"\n      f\"y1 의 실제 잡음 표준편차 {s_1:.3f}, y2 의 {s_2:.3f}, 두 값의 제곱평균 제곱근 {np.sqrt((s_1 ** 2 + s_2 ** 2) / 2):.3f}\")\n\n# 2) 측정 잡음을 키우면\nprint(\"2) 추가 잡음 배율 f: 직선 / kNN / 이론 하한 0.6√(1+f²) / 두 번 잰 값으로 잰 하한\")\nfor fa in [0, 0.5, 1, 1.5, 2, 2.5, 3]:\n    a1, a2 = y1 + fa * SIG0 * d1, y2 + fa * SIG0 * d2\n    print(f\"2) f={fa:.1f}: {rmse_of(a1, cv_pred(x, a1, line_fit_pred)):.3f} / {rmse_of(a1, cv_pred(x, a1, knn_k(K0))):.3f}\"\n          f\" / {SIG0 * np.sqrt(1 + fa * fa):.3f} / {floor_est(a1, a2):.3f}\")\n\n# 3) 등급으로 쪼개기\nprint(\"3) 등급 수 g: 등급 맞힌 비율 / 예측한 등급 평균의 RMSE / 정답 등급 평균의 RMSE(불가능한 하한) / 회귀 RMSE / 회귀 예측을 등급으로 옮긴 맞힌 비율\")\nfor g in [2, 3, 4, 6, 8, 10]:\n    r = grade_run(x, y1, g)\n    print(f\"3) g={g:2d}: {r['acc']:.3f} / {r['rmse_class']:.3f} / {r['rmse_orac']:.3f} / {r['rmse_reg']:.3f} / {r['acc_reg']:.3f}\")\n\n# 4) 학습 곡선\nlc_k = learning_curve(x, y1, knn_k(K0))\nlc_l = learning_curve(x, y1, line_fit_pred)\nprint(\"4) 훈련 표본 수별 시험 RMSE, kNN: \" + \" \".join(f\"{n}개 {v:.3f}\" for n, v in zip(SIZES, lc_k)))\nprint(\"4) 훈련 표본 수별 시험 RMSE, 직선: \" + \" \".join(f\"{n}개 {v:.3f}\" for n, v in zip(SIZES, lc_l)))\nprint(f\"4) 평평해지는 지점(8개 더할 때 내려가는 폭 0.05 미만): kNN {plateau_of(lc_k)}개, 직선 {plateau_of(lc_l)}개; 64개에서 하한 어림과의 차이: kNN {lc_k[-1] - fl:.3f}, 직선 {lc_l[-1] - fl:.3f}\")\n\n# 5) 변동 나누기\nprint(\"5) 배치 차이를 남기는 정도 → 화합물 / 배치 / 나머지 몫(%)\")\nfor keep in [1.0, 0.5, 0.0]:\n    sc, sb, sw, _ = ss_shares(bat, keep)\n    print(f\"5) 남김 {keep:.1f}: {sc:.1f} / {sb:.1f} / {sw:.1f}\")\nfor keep in [1.0, 0.0]:\n    sc, sb, sw, adj = ss_shares(bat, keep)\n    ca = pd.DataFrame({\"c\": bat[\"compound\"], \"b\": bat[\"batch\"], \"v\": adj}).groupby([\"c\", \"b\"])[\"v\"]\n    rep = seq_sum(((ca.max() - ca.min()) ** 2 / 2).to_numpy())          # 같은 칸을 두 번 잰 값의 차이로 센 제곱합\n    tot = seq_sum((adj - seq_sum(adj) / len(adj)) ** 2)\n    print(f\"5) 남김 {keep:.1f}: 나머지 {sw:.1f}% = 같은 칸 반복 사이 {rep / tot * 100:.1f}% + 조합 {sw - rep / tot * 100:.1f}% (반복 사이 제곱합 {rep:.3f}, 전체 제곱합 {tot:.3f})\")\n    if keep == 1.0:                                     # 제곱합을 자유도로 나눠 견준다\n        df_rep, df_rest = len(bat) - ca.ngroups, (bat[\"compound\"].nunique() - 1) * (bat[\"batch\"].nunique() - 1)\n        rest = sw / 100 * tot - rep\n        print(f\"5) 남김 1.0: 제곱합 ÷ 자유도 — 반복 사이 {rep / df_rep:.3f} (자유도 {df_rep}), 조합 {rest / df_rest:.3f} (자유도 {df_rest}), 비 {rest / df_rest / (rep / df_rep):.2f}\")\n\n# 6) 증분\nrc, rn, nc, nn = rates(con, res)\nprint(f\"6) 접촉군 {nc}명 응답률 {rc:.3f}, 비접촉군 {nn}명 응답률 {rn:.3f}, 증분 {rc - rn:.3f}\")\nc_ = con == 1\nprint(f\"6) [교재 확인] 접촉군 중 접촉해야 응답할 고객 {(b_hid & (1 - a_hid))[c_].mean():.3f}, 어차피 응답할 고객 {a_hid[c_].mean():.3f}\")\norder = np.argsort(-a_hid, kind=\"stable\")[:nc]          # 어차피 응답할 고객부터 nc 명을 접촉한다면\ncon_t = np.zeros(200, dtype=int)\ncon_t[order] = 1\nres_t = ((a_hid == 1) | ((con_t == 1) & (b_hid == 1))) * 1\ntc, tn, _, _ = rates(con_t, res_t)\nprint(f\"6) 몰아 접촉하면: 접촉군 응답률 {tc:.3f}, 비접촉군 {tn:.3f}, 차이 {tc - tn:.3f}, \"\n      f\"접촉으로 늘어난 응답 {(b_hid & (1 - a_hid))[con_t == 1].mean():.3f}, 어차피 응답할 고객 {a_hid[con_t == 1].mean():.3f} (전체 {a_hid.sum()}명 중 접촉군 {a_hid[con_t == 1].sum()}명)\")\n\n# 7) 새 자료 100벌 (벌 q = 1~100: 화합물 시드 = 310000 + 10007q, 고객 시드 = 320000 + 10007q)\nrows = []\nfor q in range(1, 101):\n    xq, a1, a2, e1, e2, fq = make_compounds(80, 310000 + 10007 * q)\n    row = {\"lin\": rmse_of(a1, cv_pred(xq, a1, line_fit_pred)), \"knn\": rmse_of(a1, cv_pred(xq, a1, knn_k(K0))), \"fl\": floor_est(a1, a2)}\n    for fa in (1, 2, 3):\n        b1, b2 = a1 + fa * SIG0 * e1, a2 + fa * SIG0 * e2\n        row[f\"k{fa}\"] = rmse_of(b1, cv_pred(xq, b1, knn_k(K0)))\n        row[f\"t{fa}\"] = SIG0 * np.sqrt(1 + fa * fa)\n    for g in (2, 3, 4, 6, 8, 10):\n        r_ = grade_run(xq, a1, g)\n        row[f\"gc{g}\"], row[f\"gr{g}\"], row[f\"ga{g}\"], row[f\"gg{g}\"] = r_[\"rmse_class\"], r_[\"rmse_reg\"], r_[\"acc\"], r_[\"acc_reg\"]\n    row[\"lc\"] = learning_curve(xq, a1, knn_k(K0))\n    row[\"lcl\"] = learning_curve(xq, a1, line_fit_pred)\n    cq, rq, aq, bq = make_campaign(200, 320000 + 10007 * q)\n    row[\"rc\"], row[\"rn\"], _, _ = rates(cq, rq)\n    row[\"tr\"] = (bq & (1 - aq))[cq == 1].mean()\n    ordq = np.argsort(-aq, kind=\"stable\")[:int(cq.sum())]\n    ct = np.zeros(200, dtype=int)\n    ct[ordq] = 1\n    rt = ((aq == 1) | ((ct == 1) & (bq == 1))) * 1\n    row[\"tc\"], row[\"tn\"], _, _ = rates(ct, rt)\n    row[\"ttr\"] = (bq & (1 - aq))[ct == 1].mean()\n    rows.append(row)\nR = pd.DataFrame(rows)\n\n\ndef mean_sd(v):\n    v = np.asarray(v, float)\n    return seq_sum(v) / len(v), sd1(v)\n\n\nprint(f\"7) 100벌 직선 평균 {mean_sd(R['lin'])[0]:.3f}, kNN 평균 {mean_sd(R['knn'])[0]:.3f}, 하한 어림 평균 {mean_sd(R['fl'])[0]:.3f}; \"\n      f\"kNN 이 직선보다 낮은 벌 {(R['knn'] < R['lin']).sum()}, kNN 이 하한 어림보다 낮은 벌 {(R['knn'] < R['fl']).sum()}\")\nfor fa in (1, 2, 3):\n    print(f\"7) f={fa}: kNN 평균 {mean_sd(R[f'k{fa}'])[0]:.3f}, 이론 하한 {R[f't{fa}'].iloc[0]:.3f}, kNN 이 하한보다 낮은 벌 {(R[f'k{fa}'] < R[f't{fa}']).sum()}\")\nfor g in (2, 3, 4, 6, 8, 10):\n    print(f\"7) g={g}: 등급 평균 RMSE {mean_sd(R[f'gc{g}'])[0]:.3f}, 회귀 RMSE {mean_sd(R[f'gr{g}'])[0]:.3f}, 회귀가 낮은 벌 {(R[f'gr{g}'] < R[f'gc{g}']).sum()}, \"\n          f\"등급 맞힌 비율 {mean_sd(R[f'ga{g}'])[0]:.3f} (회귀 쪽 {mean_sd(R[f'gg{g}'])[0]:.3f}), 회귀 쪽이 분류 이상인 벌 {(R[f'gg{g}'] >= R[f'ga{g}'] - 1e-9).sum()}\")\nfor nm, col in ((\"kNN\", \"lc\"), (\"직선\", \"lcl\")):\n    lcm = np.mean(np.stack(R[col].to_list()), axis=0)\n    print(f\"7) 학습 곡선 100벌 평균, {nm}: \" + \" \".join(f\"{n}개 {v:.3f}\" for n, v in zip(SIZES, lcm)) + f\" / 평균 곡선의 평평해지는 지점 {plateau_of(lcm)}개\")\npl = [plateau_of(c) for c in R[\"lc\"]]\nprint(\"7) kNN 곡선이 평평해지는 지점별 벌 수: \" + \", \".join(f\"{n}개 {pl.count(n)}벌\" for n in [-1] + SIZES[:-1] if pl.count(n)))\nlcm_k = np.mean(np.stack(R[\"lc\"].to_list()), axis=0)\nlate = sum(1 for v in pl if v < 0 or v > plateau_of(lcm_k))\ngap = np.array([c[-1] for c in R[\"lc\"]]) - R[\"fl\"].to_numpy()\nprint(f\"7) 평균 곡선의 지점({plateau_of(lcm_k)}개)보다 늦게 평평해진 벌 {late}벌; 64개에서 kNN − 하한 어림(벌마다): 평균 {seq_sum(gap) / 100:.3f}, 가장 낮은 벌 {gap.min():.3f} ~ 가장 높은 벌 {gap.max():.3f}\")\nprint(f\"7) 증분(무작위): 접촉군 응답률 평균 {mean_sd(R['rc'])[0]:.3f}, 증분 평균 {mean_sd(R['rc'] - R['rn'])[0]:.3f} (표준편차 {mean_sd(R['rc'] - R['rn'])[1]:.3f}), \"\n      f\"접촉으로 늘어난 응답 평균 {mean_sd(R['tr'])[0]:.3f}\")\nprint(f\"7) 증분(몰아 접촉): 접촉군 응답률 평균 {mean_sd(R['tc'])[0]:.3f}, 차이 평균 {mean_sd(R['tc'] - R['tn'])[0]:.3f}, 접촉으로 늘어난 응답 평균 {mean_sd(R['ttr'])[0]:.3f}\")\nprint(f\"7) 증분이 접촉으로 늘어난 응답보다 큰 벌: 무작위 {((R['rc'] - R['rn']) > R['tr']).sum()}벌, 몰아 접촉 {((R['tc'] - R['tn']) > R['ttr']).sum()}벌; 이 자료의 증분 {rc - rn:.3f} 보다 큰 무작위 벌 {((R['rc'] - R['rn']) > rc - rn).sum()}벌\")\n\n# 8) 시험장 도구 — 같은 5겹 조(번호 % 5)를 넘긴다\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_predict, cross_val_score\nfrom sklearn.neighbors import KNeighborsRegressor\n\nfolds = fold_ids(80)\nX1 = x.reshape(-1, 1)\nfor name, model in [(\"직선\", LinearRegression()), (f\"kNN(k={K0})\", KNeighborsRegressor(n_neighbors=K0))]:\n    pooled = rmse_of(y1, cross_val_predict(model, X1, y1, cv=folds))\n    per = -cross_val_score(model, X1, y1, cv=folds, scoring=\"neg_root_mean_squared_error\")\n    print(f\"8) {name}: 모은 5겹 RMSE {pooled:.3f}, 조별 RMSE 평균 {per.mean():.3f}\")\n";
+var PY_OUT="0) 세 파일이 규칙으로 다시 만든 표와 같은가: True\n0) 화합물 80개, 고객 200명, 배치 측정 276개\n1) 직선 5겹 RMSE 2.129, kNN(k=5) 0.680, 잡음 하한 어림(두 번 잰 값의 차이) 0.635\n1) kNN 이웃 수별 5겹 RMSE: k=1 0.892 k=2 0.734 k=3 0.736 k=5 0.680 k=8 0.664 k=16 0.871 k=32 1.727\n1) 모델 몫 어림 √(RMSE²−하한²): 직선 2.032, kNN 0.244\n1) RMSE 를 내릴 수 있는 폭 (RMSE − 하한 어림): 직선 1.494, kNN 0.045; kNN 모델 몫² 이 RMSE² 에서 차지하는 비율 13%\n1) [교재 확인] 참 곡선과의 RMSE: 직선 2.069, kNN 0.334; y1 의 실제 잡음 표준편차 0.599, y2 의 0.676, 두 값의 제곱평균 제곱근 0.639\n2) 추가 잡음 배율 f: 직선 / kNN / 이론 하한 0.6√(1+f²) / 두 번 잰 값으로 잰 하한\n2) f=0.0: 2.129 / 0.680 / 0.600 / 0.635\n2) f=0.5: 2.179 / 0.750 / 0.671 / 0.703\n2) f=1.0: 2.269 / 0.927 / 0.849 / 0.884\n2) f=1.5: 2.395 / 1.162 / 1.082 / 1.125\n2) f=2.0: 2.551 / 1.428 / 1.342 / 1.395\n2) f=2.5: 2.733 / 1.710 / 1.616 / 1.681\n2) f=3.0: 2.935 / 2.001 / 1.897 / 1.975\n3) 등급 수 g: 등급 맞힌 비율 / 예측한 등급 평균의 RMSE / 정답 등급 평균의 RMSE(불가능한 하한) / 회귀 RMSE / 회귀 예측을 등급으로 옮긴 맞힌 비율\n3) g= 2: 0.887 / 1.216 / 1.067 / 0.680 / 0.887\n3) g= 3: 0.812 / 0.949 / 0.751 / 0.680 / 0.838\n3) g= 4: 0.700 / 0.945 / 0.604 / 0.680 / 0.688\n3) g= 6: 0.500 / 0.816 / 0.436 / 0.680 / 0.562\n3) g= 8: 0.425 / 0.852 / 0.346 / 0.680 / 0.412\n3) g=10: 0.312 / 0.854 / 0.274 / 0.680 / 0.400\n4) 훈련 표본 수별 시험 RMSE, kNN: 8개 2.103 16개 1.340 24개 0.857 32개 0.727 40개 0.704 48개 0.666 56개 0.661 64개 0.680\n4) 훈련 표본 수별 시험 RMSE, 직선: 8개 2.192 16개 2.163 24개 2.152 32개 2.145 40개 2.133 48개 2.132 56개 2.130 64개 2.129\n4) 평평해지는 지점(8개 더할 때 내려가는 폭 0.05 미만): kNN 32개, 직선 8개; 64개에서 하한 어림과의 차이: kNN 0.045, 직선 1.494\n5) 배치 차이를 남기는 정도 → 화합물 / 배치 / 나머지 몫(%)\n5) 남김 1.0: 63.2 / 20.5 / 16.3\n5) 남김 0.5: 74.7 / 6.1 / 19.2\n5) 남김 0.0: 79.5 / 0.0 / 20.5\n5) 남김 1.0: 나머지 16.3% = 같은 칸 반복 사이 8.1% + 조합 8.2% (반복 사이 제곱합 46.092, 전체 제곱합 570.582)\n5) 남김 1.0: 제곱합 ÷ 자유도 — 반복 사이 0.334 (자유도 138), 조합 0.519 (자유도 90), 비 1.55\n5) 남김 0.0: 나머지 20.5% = 같은 칸 반복 사이 10.2% + 조합 10.3% (반복 사이 제곱합 46.092, 전체 제곱합 453.369)\n6) 접촉군 121명 응답률 0.413, 비접촉군 79명 응답률 0.139, 증분 0.274\n6) [교재 확인] 접촉군 중 접촉해야 응답할 고객 0.298, 어차피 응답할 고객 0.116\n6) 몰아 접촉하면: 접촉군 응답률 0.446, 비접촉군 0.000, 차이 0.446, 접촉으로 늘어난 응답 0.240, 어차피 응답할 고객 0.207 (전체 25명 중 접촉군 25명)\n7) 100벌 직선 평균 2.156, kNN 평균 0.681, 하한 어림 평균 0.599; kNN 이 직선보다 낮은 벌 100, kNN 이 하한 어림보다 낮은 벌 3\n7) f=1: kNN 평균 0.945, 이론 하한 0.849, kNN 이 하한보다 낮은 벌 7\n7) f=2: kNN 평균 1.474, 이론 하한 1.342, kNN 이 하한보다 낮은 벌 8\n7) f=3: kNN 평균 2.075, 이론 하한 1.897, kNN 이 하한보다 낮은 벌 10\n7) g=2: 등급 평균 RMSE 1.235, 회귀 RMSE 0.681, 회귀가 낮은 벌 100, 등급 맞힌 비율 0.912 (회귀 쪽 0.921), 회귀 쪽이 분류 이상인 벌 81\n7) g=3: 등급 평균 RMSE 0.953, 회귀 RMSE 0.681, 회귀가 낮은 벌 100, 등급 맞힌 비율 0.826 (회귀 쪽 0.841), 회귀 쪽이 분류 이상인 벌 83\n7) g=4: 등급 평균 RMSE 0.904, 회귀 RMSE 0.681, 회귀가 낮은 벌 100, 등급 맞힌 비율 0.719 (회귀 쪽 0.748), 회귀 쪽이 분류 이상인 벌 85\n7) g=6: 등급 평균 RMSE 0.875, 회귀 RMSE 0.681, 회귀가 낮은 벌 100, 등급 맞힌 비율 0.534 (회귀 쪽 0.594), 회귀 쪽이 분류 이상인 벌 90\n7) g=8: 등급 평균 RMSE 0.866, 회귀 RMSE 0.681, 회귀가 낮은 벌 100, 등급 맞힌 비율 0.426 (회귀 쪽 0.475), 회귀 쪽이 분류 이상인 벌 84\n7) g=10: 등급 평균 RMSE 0.876, 회귀 RMSE 0.681, 회귀가 낮은 벌 100, 등급 맞힌 비율 0.351 (회귀 쪽 0.404), 회귀 쪽이 분류 이상인 벌 84\n7) 학습 곡선 100벌 평균, kNN: 8개 2.142 16개 1.354 24개 0.935 32개 0.774 40개 0.731 48개 0.699 56개 0.680 64개 0.681 / 평균 곡선의 평평해지는 지점 32개\n7) 학습 곡선 100벌 평균, 직선: 8개 2.200 16개 2.185 24개 2.176 32개 2.169 40개 2.163 48개 2.159 56개 2.157 64개 2.156 / 평균 곡선의 평평해지는 지점 8개\n7) kNN 곡선이 평평해지는 지점별 벌 수: 32개 32벌, 40개 32벌, 48개 30벌, 56개 6벌\n7) 평균 곡선의 지점(32개)보다 늦게 평평해진 벌 68벌; 64개에서 kNN − 하한 어림(벌마다): 평균 0.082, 가장 낮은 벌 -0.044 ~ 가장 높은 벌 0.184\n7) 증분(무작위): 접촉군 응답률 평균 0.406, 증분 평균 0.256 (표준편차 0.057), 접촉으로 늘어난 응답 평균 0.255\n7) 증분(몰아 접촉): 접촉군 응답률 평균 0.478, 차이 평균 0.478, 접촉으로 늘어난 응답 평균 0.229\n7) 증분이 접촉으로 늘어난 응답보다 큰 벌: 무작위 53벌, 몰아 접촉 100벌; 이 자료의 증분 0.274 보다 큰 무작위 벌 40벌\n8) 직선: 모은 5겹 RMSE 2.129, 조별 RMSE 평균 2.124\n8) kNN(k=5): 모은 5겹 RMSE 0.680, 조별 RMSE 평균 0.680";
+var PY_ENV="파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, scikit-learn 1.8.0";
+function pf(v,d){if(v===null||v!==v)return 'nan';var a=Math.abs(v),s=a.toFixed(d),u=a.toFixed(Math.min(100,d+30)),cut=u.length-30,tail=u.slice(cut);
+  if(tail.charAt(0)==='5'&&/^50*$/.test(tail)){var tr=u.slice(0,cut);if(d===0)tr=tr.replace(/\.$/,'');if(+tr.charAt(tr.length-1)%2===0)s=tr;}
+  return (v<0&&Number(s)!==0)?'-'+s:s;}
+function $(id){return document.getElementById(id);}
+function T(id,s){var e=$(id);if(e)e.textContent=s;}
+function H(id,s){var e=$(id);if(e)e.innerHTML=s;}
+function f(v,d){return pf(v,d===undefined?2:d);}
+function f3(v){return pf(v,3);}
+function mn(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):s;}
+function sg(v,d){var s=pf(v,d===undefined?3:d);return s.charAt(0)==='-'?'−'+s.slice(1):'+'+s;}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+/* 숫자 뒤 조사: 숫자를 읽을 때 받침이 있는 끝자리(0·1·3·6·7·8)와 없는 끝자리(2·4·5·9)에 따라 고른다 */
+function jo(s,k){var m=String(s).match(/(\d)(?!.*\d)/);if(!m)return '';var d=m[1],b='013678'.indexOf(d)>=0;
+  if(k==='ro')return (b&&'036'.indexOf(d)>=0)?'으로':'로';var t={wa:['과','와'],eun:['은','는'],i:['이','가'],eul:['을','를']};return t[k][b?0:1];}
+function qv(c,v){var e=document.querySelectorAll('.qv-'+c);for(var i=0;i<e.length;i++){var el=e.item(i),k=el.getAttribute('data-j');el.textContent=k?v+' '+jo(v,k):v;}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function btns(id,list,cur,attr){H(id,list.map(function(m){return '<button class="fb'+(String(m[0])===String(cur)?' on':'')+'" type="button" data-'+attr+'="'+m[0]+'">'+esc(m[1])+'</button>';}).join(''));}
+function onBtn(id,fn){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fn(b);});}
+function tk(v){return String(+v.toFixed(4));}
+function dl(name,parts,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:type||'text/csv'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function tbl(head,rows){return '<tr>'+head.map(function(h,i){return '<th'+(i===0?' class="l"':'')+'>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.c.map(function(c,i){return '<td'+(i===0?' class="l"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('');}
+function niceTicks(lo,hi,target){var span=hi-lo,e=Math.pow(10,Math.floor(Math.log(span/target)/Math.LN10)),st=[1,2,2.5,5,10],i,step=e*10;
+  for(i=0;i<st.length;i++){if(span/(st[i]*e)<=target){step=st[i]*e;break;}}
+  var t=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)t.push(Math.round(v/step*1e6)/1e6*step);return {ticks:t,step:step};}
+function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;if(w<10)return null;
+  cv.width=Math.max(1,w*dpr);cv.height=h*dpr;cv.style.height=h+'px';var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function C(){return {ink:css('--ink'),soft:css('--soft'),rule:css('--rule'),acc:css('--accent'),acc2:css('--accent2'),good:css('--good'),warn:css('--warn'),
+  bad:css('--bad'),code:css('--code'),card:css('--card'),gA:css('--gA'),gB:css('--gB'),gC:css('--gC'),gD:css('--gD'),grand:css('--grand')};}
+function txt(ctx,s,x,y,col,al,font){ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.font=font||'12px sans-serif';ctx.fillText(s,x,y);}
+function ltxt(ctx,s,x,y,col,al,font,bg){ctx.font=font||'12px sans-serif';ctx.textAlign=al||'left';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function line(ctx,x1,y1,x2,y2,col,w,dash){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function rot(ctx,s,x,y,col){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);txt(ctx,s,0,0,col,'center');ctx.restore();}
+function dotAt(ctx,x,y,rad,col,al){ctx.globalAlpha=al===undefined?1:al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.globalAlpha=1;}
+function frame(ctx,c0,r,xr,yr,xt,yt,xl,yl,xlab){
+  var X=function(v){return r.x+(v-xr[0])/(xr[1]-xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;};
+  yt.forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  xt.forEach(function(v){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,xlab?xlab(v):tk(v),X(v),r.y+r.h+17,c0.soft,'center');});
+  yt.forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,tk(v),r.x-7,Y(v)+4,c0.soft,'right');});
+  if(xl)txt(ctx,xl,r.x+r.w/2,r.y+r.h+34,c0.soft,'center');
+  if(yl)rot(ctx,yl,12,r.y+r.h/2,c0.soft);
+  return {X:X,Y:Y};}
+function mkChart(cv,h,o){var s=setup(cv,h);if(!s)return null;var c0=C(),x0=o.px||54,r={x:x0,y:14,w:s.w-x0-18,h:h-(o.xl?58:44)},ctx=s.x;
+  var X=function(v){return r.x+(v-o.xr[0])/(o.xr[1]-o.xr[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.yr[0])/(o.yr[1]-o.yr[0])*r.h;};
+  (o.yt||[]).forEach(function(v){line(ctx,r.x,Y(v),r.x+r.w,Y(v),c0.rule,1);});
+  line(ctx,r.x,r.y+r.h,r.x+r.w,r.y+r.h,c0.soft,1.2);line(ctx,r.x,r.y,r.x,r.y+r.h,c0.soft,1.2);
+  (o.xt||[]).forEach(function(v,i){line(ctx,X(v),r.y+r.h,X(v),r.y+r.h+4,c0.soft,1);txt(ctx,o.xlab?o.xlab[i]:tk(v),X(v),r.y+r.h+17,c0.soft,'center','12px sans-serif');});
+  (o.yt||[]).forEach(function(v){line(ctx,r.x-4,Y(v),r.x,Y(v),c0.soft,1);txt(ctx,o.yfmt?o.yfmt(v):tk(v),r.x-7,Y(v)+4,c0.soft,'right','12px sans-serif');});
+  if(o.xl)txt(ctx,o.xl,r.x+r.w/2,r.y+r.h+36,c0.soft,'center','12px sans-serif');
+  if(o.yl)rot(ctx,o.yl,13,r.y+r.h/2,c0.soft);
+  return {ctx:ctx,c0:c0,r:r,X:X,Y:Y,w:s.w,h:h};}
+function clipTo(P){P.ctx.save();P.ctx.beginPath();P.ctx.rect(P.r.x,P.r.y-2,P.r.w,P.r.h+4);P.ctx.clip();}
+function polyline(P,xs,ys,col,w,dash){var ctx=P.ctx,i,on=false;ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=w||2;ctx.setLineDash(dash||[]);
+  for(i=0;i<xs.length;i++){if(ys[i]===null||ys[i]===undefined){on=false;continue;}var px=P.X(xs[i]),py=P.Y(ys[i]);if(!on){ctx.moveTo(px,py);on=true;}else ctx.lineTo(px,py);}
+  ctx.stroke();ctx.setLineDash([]);}
+function legendRow(id,items){H(id,'<div class="legend">'+items.map(function(l){return '<span><span class="dot" style="background:'+l[0]+'"></span>'+l[1]+'</span>';}).join('')+'</div>');}
+
+
+function josaFix(s){var M={'으로':'ro','로':'ro','가':'i','이':'i','은':'eun','는':'eun','를':'eul','을':'eul','와':'wa','과':'wa'};
+  return String(s).replace(/(\d)((?:<\/[a-z]+>)*)( ?)(으로|로|가|이|은|는|를|을|라|와|과)(?=[\s,.)<]|$)/g,function(m,d,tg,sp,p){if(p==='라')return d+tg+sp+('013678'.indexOf(d)>=0?'이라':'라');return d+tg+sp+jo(d,M[p]);});}
+var _H0=H;H=function(id,s){_H0(id,josaFix(s));};
+
+/* 숫자 뒤 「였·이었」: 받침이 있는 끝자리(0·1·3·6·7·8)면 이었, 없으면 였 */
+function ieoFix(s){return String(s).replace(/(\d)((?:<\/[a-z]+>)*) 였(?=[습고다])/g,function(m,d,tg){return d+tg+('013678'.indexOf(d)>=0?'이었':'였');});}
+var _H1=H;H=function(id,s){_H1(id,ieoFix(s));};
+
+
+
+
+/* ═══════════ 계산 코어 31 begin ═══════════ */
+var N0=80,G_C=31001,G_M=31202,G_B=31305,NSETS=100,SIG0=0.6,K0=5,NCAM=200;
+var NCMP=46,NBAT=3,NREP=2;
+var KLIST=[1,2,3,5,8,16,32],FLIST=[0,0.5,1,1.5,2,2.5,3],GLIST=[2,3,4,6,8,10],SIZES=[8,16,24,32,40,48,56,64],KEEPL=[1,0.75,0.5,0.25,0];
+function mix32(a,b){var h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+1,0x85EBCA6B))|0;h^=h>>>16;h=Math.imul(h,0x7FEB352D);h^=h>>>15;h=Math.imul(h,0x846CA68B);h^=h>>>16;return h|0;}
+function uni(count,seed){var a=mix32(seed,0),o=[],i,t;for(i=0;i<count;i++){a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;o.push(((t^(t>>>14))>>>0)/4294967296);}return o;}
+function r2d(x){return +pf(x,2)+0;}
+function r3d(x){return +pf(x,3)+0;}
+/* 화합물 n개: x(구조 점수), 같은 화합물을 두 번 잰 y1·y2, 추가 잡음의 재료 d1·d2, 참 곡선 ft(현장에서는 알 수 없음) */
+function makeCompounds(n,g){var u=[],k,i;for(k=0;k<5;k++)u.push(uni(n,g+1009*k));var s3=Math.sqrt(3),x=[],ft=[],y1=[],y2=[],d1=[],d2=[];
+  for(i=0;i<n;i++){var xi=r3d(10*(i+0.5+(u[4][i]-0.5)*0.8)/n),fi=5+3*Math.sin(0.8*xi)+0.15*xi;x.push(xi);ft.push(fi);
+    y1.push(r2d(fi+(u[0][i]-0.5)*2*SIG0*s3));y2.push(r2d(fi+(u[1][i]-0.5)*2*SIG0*s3));d1.push((u[2][i]-0.5)*2*s3);d2.push((u[3][i]-0.5)*2*s3);}
+  return {n:n,x:x,y1:y1,y2:y2,d1:d1,d2:d2,ft:ft};}
+/* 고객 n명: 접촉 여부, 응답 여부, 숨은 성향 a(어차피 응답)·b(접촉하면 응답) */
+function makeCampaign(n,g){var u=[uni(n,g),uni(n,g+1009),uni(n,g+2018)],con=[],a=[],b=[],res=[],i;
+  for(i=0;i<n;i++){var c=u[0][i]<0.6?1:0,aa=u[1][i]<0.15?1:0,bb=u[2][i]<0.30?1:0;con.push(c);a.push(aa);b.push(bb);res.push((aa===1||(c===1&&bb===1))?1:0);}
+  return {n:n,con:con,res:res,a:a,b:b};}
+/* 화합물 46 × 배치 3 × 반복 2 */
+function makeBatches(g){var C=46,B=3,R=2,ce=uni(C,g),be=uni(B,g+1009),er=uni(C*B*R,g+2018),rows=[],t=0,c,b,r;
+  for(c=0;c<C;c++)for(b=0;b<B;b++)for(r=0;r<R;r++){rows.push({c:c+1,b:b+1,r:r+1,v:r2d((ce[c]-0.5)*4+(be[b]-0.5)*3.2+(er[t]-0.5)*2.2)});t++;}
+  return rows;}
+function seqSum(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i];return s;}
+function mean0(a){return seqSum(a)/a.length;}
+function sd1(a){var m=mean0(a),s=0,i;for(i=0;i<a.length;i++){var d=a[i]-m;s+=d*d;}return Math.sqrt(s/(a.length-1));}
+function pick(a,idx){return idx.map(function(i){return a[i];});}
+function foldIds(n){var o=[],f,i;for(f=0;f<5;f++){var tr=[],te=[];for(i=0;i<n;i++){if(i%5===f)te.push(i);else tr.push(i);}o.push({tr:tr,te:te});}return o;}
+function linePred(trx,try_,xs){var mx=mean0(trx),my=mean0(try_),a=[],b=[],i;for(i=0;i<trx.length;i++){a.push((trx[i]-mx)*(try_[i]-my));b.push((trx[i]-mx)*(trx[i]-mx));}
+  var sl=seqSum(a)/seqSum(b);return xs.map(function(v){return my+sl*(v-mx);});}
+function nearOf(trx,xv,k){var idx=[],i;for(i=0;i<trx.length;i++)idx.push(i);var dd=trx.map(function(t){return Math.abs(xv-t);});idx.sort(function(p,q){return dd[p]-dd[q]||p-q;});return idx.slice(0,k);}
+function knnPred(trx,try_,xs,k){return xs.map(function(v){var nn=nearOf(trx,v,k),s=0,i;for(i=0;i<k;i++)s+=try_[nn[i]];return s/k;});}
+function cvPred(x,y,fp){var n=y.length,p=new Array(n);foldIds(n).forEach(function(F){var q=fp(pick(x,F.tr),pick(y,F.tr),pick(x,F.te));F.te.forEach(function(i,a){p[i]=q[a];});});return p;}
+function rmseOf(y,p){var s=0,i;for(i=0;i<y.length;i++){var d=y[i]-p[i];s+=d*d;}return Math.sqrt(s/y.length);}
+function floorEst(a,b){return sd1(a.map(function(v,i){return v-b[i];}))/Math.sqrt(2);}
+function knnK(k){return function(a,b,c){return knnPred(a,b,c,k);};}
+/* 1) 오차를 셋으로 가르기 */
+function modelRun(D,y){var o={pl:cvPred(D.x,y,linePred),pk:{}};KLIST.forEach(function(k){o.pk[k]=cvPred(D.x,y,knnK(k));});
+  o.rl=rmseOf(y,o.pl);o.rk={};KLIST.forEach(function(k){o.rk[k]=rmseOf(y,o.pk[k]);});return o;}
+/* 3) 등급 */
+function cutPoints(ys,g){var s=ys.slice().sort(function(a,b){return a-b;}),m=s.length,o=[],j;for(j=1;j<g;j++){var p=Math.floor(j*m/g);o.push((s[p-1]+s[p])/2);}return o;}
+function gradeOf(v,cuts){var c=0,i;for(i=0;i<cuts.length;i++)if(v>cuts[i])c++;return c;}
+function gradeRun(x,y,g){var n=y.length,predG=[],trueG=[],pC=[],pO=[],pR=[],regG=[];
+  foldIds(n).forEach(function(F){var trx=pick(x,F.tr),try_=pick(y,F.tr),cuts=cutPoints(try_,g),gt=try_.map(function(v){return gradeOf(v,cuts);}),cm=[],c;
+    for(c=0;c<g;c++){var vs=[];gt.forEach(function(q,i){if(q===c)vs.push(try_[i]);});cm.push(seqSum(vs)/vs.length);}
+    var regp=knnPred(trx,try_,pick(x,F.te),K0);
+    F.te.forEach(function(i,a){var nn=nearOf(trx,x[i],K0),cnt=[],b;for(b=0;b<g;b++)cnt.push(0);nn.forEach(function(t){cnt[gt[t]]++;});
+      var bi=0;for(b=1;b<g;b++)if(cnt[b]>cnt[bi])bi=b;predG[i]=bi;trueG[i]=gradeOf(y[i],cuts);pR[i]=regp[a];regG[i]=gradeOf(regp[a],cuts);pC[i]=cm[bi];pO[i]=cm[trueG[i]];});});
+  var ac=0,ar=0,i;for(i=0;i<n;i++){if(predG[i]===trueG[i])ac++;if(regG[i]===trueG[i])ar++;}
+  return {acc:ac/n,accReg:ar/n,rmseClass:rmseOf(y,pC),rmseOrac:rmseOf(y,pO),rmseReg:rmseOf(y,pR)};}
+/* 4) 학습 곡선 */
+function learnCurve(x,y,fp){var sq=SIZES.map(function(){return 0;});
+  foldIds(y.length).forEach(function(F){var order=[],ph;for(ph=0;ph<8;ph++)F.tr.forEach(function(i,kk){if(kk%8===ph)order.push(i);});
+    SIZES.forEach(function(sz,j){var t=order.slice(0,sz),p=fp(pick(x,t),pick(y,t),pick(x,F.te)),s=0;F.te.forEach(function(i,a){var d=y[i]-p[a];s+=d*d;});sq[j]+=s/F.te.length;});});
+  return sq.map(function(v){return Math.sqrt(v/5);});}
+/* 5) 변동 나누기: keep=1 이면 배치 차이를 그대로, 0 이면 배치 평균의 차이를 모두 걷어 냄 */
+function ssShares(rows,keep){var v=rows.map(function(r){return r.v;}),n=v.length,bs=[0,0,0],bc=[0,0,0],i;
+  rows.forEach(function(r){bs[r.b-1]+=r.v;bc[r.b-1]++;});var bmean=bs.map(function(s,j){return s/bc[j];}),grand0=seqSum(v)/n;
+  var adj=rows.map(function(r){return r.v-(1-keep)*(bmean[r.b-1]-grand0);}),grand=seqSum(adj)/n,cs=[],cc=[],bs2=[0,0,0],bc2=[0,0,0];
+  for(i=0;i<46;i++){cs.push(0);cc.push(0);}
+  rows.forEach(function(r,j){cs[r.c-1]+=adj[j];cc[r.c-1]++;bs2[r.b-1]+=adj[j];bc2[r.b-1]++;});
+  var ssC=0,ssB=0,ssT=0,rep=0;
+  cs.forEach(function(s,j){var d=s/cc[j]-grand;ssC+=cc[j]*d*d;});bs2.forEach(function(s,j){var d=s/bc2[j]-grand;ssB+=bc2[j]*d*d;});
+  adj.forEach(function(a){ssT+=(a-grand)*(a-grand);});
+  for(i=0;i<n;i+=2){var d2=adj[i]-adj[i+1];rep+=d2*d2/2;}
+  return {pc:ssC/ssT*100,pb:ssB/ssT*100,pw:(ssT-ssC-ssB)/ssT*100,prep:rep/ssT*100,sst:ssT,srep:rep,srest:ssT-ssC-ssB-rep};}
+/* 평평해지는 지점: 8개 더할 때 내려가는 폭이 문턱 미만인 첫 지점부터 끝까지 계속 작으면 그 지점의 크기, 끝 걸음에서도 문턱 이상이면 -1 */
+function plateauOf(c,thr){var i=c.length-2;if(c[i]-c[i+1]>=thr)return -1;while(i>0&&c[i-1]-c[i]<thr)i--;return SIZES[i];}
+/* 6) 증분 */
+function rates(con,res){var rc=0,nc=0,rn=0,nn=0,i;for(i=0;i<con.length;i++){if(con[i]===1){nc++;rc+=res[i];}else{nn++;rn+=res[i];}}return {rc:rc/nc,rn:rn/nn,nc:nc,nn:nn};}
+function campaignRun(C){var r=rates(C.con,C.res),i,add=0,ad=0;
+  for(i=0;i<C.n;i++)if(C.con[i]===1){add+=(C.b[i]===1&&C.a[i]===0)?1:0;ad+=C.a[i];}
+  var idx=[];for(i=0;i<C.n;i++)idx.push(i);idx.sort(function(p,q){return (C.a[q]-C.a[p])||(p-q);});
+  var ct=[];for(i=0;i<C.n;i++)ct.push(0);idx.slice(0,r.nc).forEach(function(j){ct[j]=1;});
+  var rt=C.a.map(function(a,i){return (a===1||(ct[i]===1&&C.b[i]===1))?1:0;}),t=rates(ct,rt),ta=0,tal=0,na=0;
+  for(i=0;i<C.n;i++){if(ct[i]===1){ta+=(C.b[i]===1&&C.a[i]===0)?1:0;tal+=C.a[i];}na+=C.a[i];}
+  return {rand:{rc:r.rc,rn:r.rn,nc:r.nc,nn:r.nn,diff:r.rc-r.rn,add:add/r.nc,always:ad/r.nc},tgt:{rc:t.rc,rn:t.rn,nc:t.nc,nn:t.nn,diff:t.rc-t.rn,add:ta/t.nc,always:tal/t.nc},nalways:na,ct:ct};}
+/* 100벌 한 벌 */
+function runSet(q){var D=makeCompounds(80,310000+10007*q),M=modelRun(D,D.y1),o={lin:M.rl,knn:M.rk[K0],fl:floorEst(D.y1,D.y2)},fi;
+  [1,2,3].forEach(function(fa){var b1=D.y1.map(function(v,i){return v+fa*SIG0*D.d1[i];}),b2=D.y2.map(function(v,i){return v+fa*SIG0*D.d2[i];});
+    o['k'+fa]=rmseOf(b1,cvPred(D.x,b1,knnK(K0)));o['t'+fa]=SIG0*Math.sqrt(1+fa*fa);});
+  GLIST.forEach(function(g){var r=gradeRun(D.x,D.y1,g);o['gc'+g]=r.rmseClass;o['gr'+g]=r.rmseReg;o['ga'+g]=r.acc;o['gg'+g]=r.accReg;});
+  o.lc=learnCurve(D.x,D.y1,knnK(K0));o.lcl=learnCurve(D.x,D.y1,linePred);var C=makeCampaign(NCAM,320000+10007*q),R=campaignRun(C);
+  o.rc=R.rand.rc;o.rn=R.rand.rn;o.tr=R.rand.add;o.tc=R.tgt.rc;o.tn=R.tgt.rn;o.ttr=R.tgt.add;return o;}
+/* ═══════════ 계산 코어 31 end ═══════════ */
+/* ═══════════ 화면 31 ═══════════ */
+var D,CAMP,BAT,M,FE,SW,GR,LCK,LCL,SS,CR,RM,RN,RN2,SETS=null,SHOW6=false;
+var P1=3,P2=2,P3=0,P4='rand',P5=0,P6=3;
+function fmNum(v,d){var s=pf(v,d||2);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return (s==='-0'||s==='')?'0':s;}
+function pct(v,d){return pf(v,d===undefined?1:d)+'%';}
+function meanOf(a){return mean0(a);}
+function col(k){return SETS.map(function(q){return q[k];});}
+function cnt(fn){var c=0;SETS.forEach(function(q){if(fn(q))c++;});return c;}
+function modelShare(r){return Math.sqrt(Math.max(r*r-FE*FE,0));}
+function argmin(a){var b=0,i;for(i=1;i<a.length;i++)if(a[i]<a[b])b=i;return b;}
+function boot(){
+  D=makeCompounds(N0,G_C);CAMP=makeCampaign(NCAM,G_M);BAT=makeBatches(G_B);
+  M=modelRun(D,D.y1);FE=floorEst(D.y1,D.y2);
+  var pk0=M.pk[K0],m0=0,n0=0,n1=0,i0;for(i0=0;i0<N0;i0++){m0+=Math.pow(pk0[i0]-D.ft[i0],2);n0+=Math.pow(D.y1[i0]-D.ft[i0],2);n1+=Math.pow(D.y2[i0]-D.ft[i0],2);}
+  RM=Math.sqrt(m0/N0);RN=Math.sqrt(n0/N0);RN2=Math.sqrt(n1/N0);
+  SW=FLIST.map(function(fa){var a1=D.y1.map(function(v,i){return v+fa*SIG0*D.d1[i];}),a2=D.y2.map(function(v,i){return v+fa*SIG0*D.d2[i];});
+    return {f:fa,rl:rmseOf(a1,cvPred(D.x,a1,linePred)),rk:rmseOf(a1,cvPred(D.x,a1,knnK(K0))),th:SIG0*Math.sqrt(1+fa*fa),rep:floorEst(a1,a2)};});
+  GR=GLIST.map(function(g){var r=gradeRun(D.x,D.y1,g);r.g=g;return r;});
+  LCK=learnCurve(D.x,D.y1,knnK(K0));LCL=learnCurve(D.x,D.y1,linePred);
+  SS=KEEPL.map(function(k){return ssShares(BAT,k);});CR=campaignRun(CAMP);
+  qv('fl',f3(FE));qv('s0',pf(SIG0,1));}
+/* 100벌 한꺼번에: 어느 절의 단추를 눌러도 같은 100벌을 쓴다 */
+function ensureSets(btn,pg,cb){if(SETS){cb();return;}btn.disabled=true;var rows=[],q=1;
+  function step(){var t0=Date.now();while(q<=NSETS&&Date.now()-t0<120){rows.push(runSet(q));q++;}
+    if(q<=NSETS){T(pg,'새 자료 100벌 계산 중 … '+(q-1)+'벌 끝 (끝나면 아래에 나타납니다)');setTimeout(step,0);}
+    else{SETS=rows;btn.disabled=false;cb();}}
+  T(pg,'새 자료 100벌 계산 중 … (끝나면 아래에 나타납니다)');setTimeout(step,20);}
+function runBlock(btnId,pgId,blkId,fill){var b=$(btnId);ensureSets(b,pgId,function(){T(pgId,'새 자료 100벌 계산이 끝났습니다.');fill();$(blkId).style.display='';});}
+
+/* ── §1 ── */
+function fill1(){var k=KLIST[P1],rows=[];T('o1',String(k));
+  rows.push({c:['직선 (최소제곱)',f3(M.rl),f3(modelShare(M.rl)),sg(M.rl-FE)]});
+  KLIST.forEach(function(kk,i){rows.push({cls:i===P1?'hi':'',c:['kNN k = '+kk+(kk===K0?' (미리 정한 값)':''),f3(M.rk[kk]),f3(modelShare(M.rk[kk])),sg(M.rk[kk]-FE)]});});
+  rows.push({c:['잡음 하한 어림 (두 번 잰 값)',f3(FE),'—','—']});
+  H('tb1',tbl(['모델','5겹 RMSE','모델 몫 √(RMSE²−하한²)','RMSE − 하한 어림 (내릴 수 있는 폭)'],rows));
+  var r=M.rk[k];
+  H('ro1','<b>kNN k = '+k+'</b> 의 5겹 RMSE <b>'+f3(r)+'</b> 는 하한 어림 '+f3(FE)+' 보다 '+(r>=FE?'높고':'낮고')+'(차이 '+sg(r-FE)+'), 직선은 <b>'+f3(M.rl)+'</b> 입니다. '+(k===K0?'지금 칸은 이 편이 미리 정한 k = '+K0+' 입니다.':'지금 칸은 미리 정한 k = '+K0+' 이 아닌 칸입니다.'));
+  var rk=M.rk[K0],km=argmin(KLIST.map(function(q){return M.rk[q];})),kbest=KLIST[km],nl=KLIST.filter(function(q){return M.rk[q]<FE;}).length;
+  H('cn1','<b>이 자료에서 읽히는 것.</b> 직선의 5겹 RMSE 는 <b>'+f3(M.rl)+'</b> 로 하한 어림 '+f3(FE)+' 에서 멀리 떨어져 있고(모델 몫 '+f3(modelShare(M.rl))+'), kNN(k = '+K0+')은 <b>'+f3(rk)+'</b> 로 하한 어림 바로 위입니다(모델 몫 '+f3(modelShare(rk))+'). kNN 의 RMSE² 가운데 하한²이 차지하는 몫은 '+pf(FE*FE/(rk*rk)*100,0)+'% 입니다. 하한 어림이 참이라면 kNN 보다 더 좋은 모델을 찾아도 RMSE 를 '+f3(rk)+' 에서 '+f3(FE)+' 까지 낮추는 것('+pct((1-FE/rk)*100)+' 감소, 내릴 수 있는 폭 '+f3(rk-FE)+')이 최대 여지이고, 직선에서 kNN 으로 바꿔 이미 얻은 감소('+f3(M.rl)+' → '+f3(rk)+', '+pct((1-rk/M.rl)*100)+')에 비하면 작습니다. 이웃 수를 바꾼 7칸 가운데 가장 낮은 칸은 k = '+kbest+' 의 '+f3(M.rk[kbest])+' 이고, '+(nl===0?'어느 칸도 하한 어림 아래로 내려가지 않습니다.':'하한 어림 아래로 내려간 칸이 '+nl+'칸 있습니다.')+' 가장 낮은 칸을 골라 보고하면 낙관적이므로(15장) 이 편은 k = '+K0+' 을 미리 정해 둡니다.');
+  var rm=RM,rn=RN;
+  H('nm1','<b>kNN(k = '+K0+')의 두 숫자.</b> 모델 몫은 <b>'+f3(modelShare(rk))+'</b>(RMSE² 의 '+pf(modelShare(rk)*modelShare(rk)/(rk*rk)*100,0)+'%), 내릴 수 있는 폭은 <b>'+f3(rk-FE)+'</b>(RMSE '+f3(rk)+' → 하한 어림 '+f3(FE)+')입니다. 같은 「줄일 수 있는 몫」이라도 앞은 오차의 크기, 뒤는 RMSE 숫자가 내려갈 거리라서 값이 다릅니다. 이 편은 어느 쪽인지 밝히며 쓰고, 오차를 고칠 수 있는지는 모델 몫으로, 손봐서 점수가 얼마나 좋아질지는 내릴 수 있는 폭으로 읽습니다. 교재가 참 곡선을 알아서 따로 재는 「실제 모델 몫」('+f3(RM)+')은 이 어림 '+f3(modelShare(rk))+' 과 다릅니다. 이유는 아래 질문 칸에 있습니다.');
+  H('qa1a','맞습니다. 다만 하한을 잴 때 생기는 오차만큼 어긋납니다. 이 자료는 규칙으로 만들어서 현장에서 알 수 없는 참 곡선 h(x) 를 알고 있으므로 확인할 수 있습니다(교재 확인). kNN(k = '+K0+')의 예측과 참 곡선 사이의 RMSE(실제 모델 몫)는 <b>'+f3(rm)+'</b>, y1 에 섞인 실제 잡음의 표준편차는 <b>'+f3(rn)+'</b> 이고, 둘을 제곱해 더하면 '+f3(rm*rm+rn*rn)+' 로 5겹 RMSE 의 제곱 '+f3(rk*rk)+' 와 가깝습니다. 현장에서 쓰는 어림 √(RMSE²−하한 어림²) = '+f3(modelShare(rk))+' 가 실제 모델 몫 '+f3(rm)+' 과 다른 것은 하한 어림('+f3(FE)+')이 실제 잡음('+f3(rn)+')과 다르기 때문입니다. 실제 잡음 표준편차로 같은 계산을 하면 '+f3(Math.sqrt(Math.max(rk*rk-rn*rn,0)))+' 가 됩니다. 하한 어림은 80개 화합물의 두 측정으로 잰 값이라 이만큼 흔들리므로, 모델 몫은 「약 얼마」로 읽습니다. 같은 까닭으로 y1 과 y2 의 실제 잡음 표준편차도 똑같지 않습니다('+f3(RN)+' 과 '+f3(RN2)+'). 자료를 만든 규칙에서는 두 크기가 같고('+pf(SIG0,1)+'), 80개씩 뽑은 한 벌의 표준편차가 이만큼 어긋난 것입니다. 두 값의 제곱평균 제곱근 '+f3(Math.sqrt((RN*RN+RN2*RN2)/2))+' 이 하한 어림 '+f3(FE)+' 과 가까우므로, 어림은 두 크기의 중간쯤을 잰 값으로 읽습니다.');}
+function draw1(){var cv=$('cv1');if(!cv)return;var ys=D.y1.concat(D.y2),lo=Math.floor(Math.min.apply(null,ys)-0.3),hi=Math.ceil(Math.max.apply(null,ys)+0.3);
+  var nt=niceTicks(lo,hi,6),P_=mkChart(cv,300,{xr:[0,10],yr:[lo,hi],xt:[0,2,4,6,8,10],yt:nt.ticks,xl:'구조 점수 x',yl:'위험 점수'});if(!P_)return;var ctx=P_.ctx,c0=P_.c0,i;
+  clipTo(P_);for(i=0;i<N0;i++)line(ctx,P_.X(D.x[i]),P_.Y(D.y1[i]),P_.X(D.x[i]),P_.Y(D.y2[i]),c0.rule,1);
+  for(i=0;i<N0;i++){dotAt(ctx,P_.X(D.x[i]),P_.Y(D.y1[i]),3.2,c0.gA,0.85);ctx.beginPath();ctx.strokeStyle=c0.gB;ctx.lineWidth=1.4;ctx.arc(P_.X(D.x[i]),P_.Y(D.y2[i]),3.2,0,7);ctx.stroke();}
+  var ln=linePred(D.x,D.y1,[0,10]);line(ctx,P_.X(0),P_.Y(ln[0]),P_.X(10),P_.Y(ln[1]),c0.bad,2);
+  var xs=[],v;for(v=0;v<=10.0001;v+=0.05)xs.push(v);var kp=knnPred(D.x,D.y1,xs,KLIST[P1]);polyline(P_,xs,kp,c0.acc,2.2);ctx.restore();
+  legendRow('lg1',[[c0.gA,'y1 첫 측정'],[c0.gB,'y2 다시 잰 값 (같은 화합물을 잇는 가는 선)'],[c0.bad,'직선'],[c0.acc,'kNN k = '+KLIST[P1]]]);
+  var cb=$('cv1b'),s=setup(cb,150);if(!s)return;var cx=s.x,lw=Math.min(150,s.w*0.34),xr=[0,2.4],X_=function(a){return lw+(a-xr[0])/(xr[1]-xr[0])*(s.w-lw-16);};
+  [0,0.5,1,1.5,2].forEach(function(a){line(cx,X_(a),6,X_(a),112,c0.rule,1);txt(cx,pf(a,1),X_(a),128,c0.soft,'center','12px sans-serif');});
+  [['직선',M.rl,c0.bad],['kNN k = '+KLIST[P1],M.rk[KLIST[P1]],c0.acc],['하한 어림',FE,c0.good]].forEach(function(b,k){var y0=10+k*34;txt(cx,b[0],lw-8,y0+17,c0.ink,'right','bold 12px sans-serif');cx.fillStyle=b[2];cx.fillRect(lw,y0,Math.max(1,X_(b[1])-lw),24);ltxt(cx,f3(b[1]),X_(b[1])+6,y0+17,c0.ink,'left','12px sans-serif',c0.card);});
+  txt(cx,'5겹 RMSE (막대)',s.w-16,144,c0.soft,'right','12px sans-serif');}
+function fill1r(){var lin=col('lin'),kn=col('knn'),fl=col('fl'),nk=cnt(function(q){return q.knn<q.lin;}),nf=cnt(function(q){return q.knn<q.fl;});
+  H('tb1r',tbl(['값','100벌 평균 (표준편차)','가장 낮은 벌 ~ 가장 높은 벌'],[
+    {c:['직선 5겹 RMSE',f3(meanOf(lin))+' ('+f3(sd1(lin))+')',f3(Math.min.apply(null,lin))+' ~ '+f3(Math.max.apply(null,lin))]},
+    {c:['kNN(k = '+K0+') 5겹 RMSE',f3(meanOf(kn))+' ('+f3(sd1(kn))+')',f3(Math.min.apply(null,kn))+' ~ '+f3(Math.max.apply(null,kn))]},
+    {c:['잡음 하한 어림 (두 번 잰 값)',f3(meanOf(fl))+' ('+f3(sd1(fl))+')',f3(Math.min.apply(null,fl))+' ~ '+f3(Math.max.apply(null,fl))]}]));
+  H('cn1r','<b>새 자료 100벌의 판정.</b> kNN 의 RMSE 가 직선보다 낮은 벌은 <b>'+nk+'벌 / 100벌</b> 입니다. 하한 어림의 평균 '+f3(meanOf(fl))+' 은 자료를 만든 규칙의 잡음 표준편차(<span class="qv-s0b"></span>)에 가깝고, 한 벌의 하한 어림은 '+f3(Math.min.apply(null,fl))+' ~ '+f3(Math.max.apply(null,fl))+' 로 흔들립니다. kNN 의 RMSE 평균 '+f3(meanOf(kn))+' 는 하한 어림 평균보다 '+f3(meanOf(kn)-meanOf(fl))+' 높고, kNN 이 그 벌의 하한 어림보다 <b>낮은 벌이 '+nf+'벌</b> 있습니다. 하한은 평균 수준의 값이라 한 벌에서 잡음이 우연히 작으면 RMSE 가 그 아래로 내려갈 수 있습니다. 이 자료 한 벌의 kNN('+f3(M.rk[K0])+')과 하한 어림('+f3(FE)+')의 차이 '+sg(M.rk[K0]-FE)+' 는 100벌 평균 차이 '+sg(meanOf(kn)-meanOf(fl))+' 와 같은 방향입니다.');qv('s0b',pf(SIG0,1));}
+
+/* ── §2 ── */
+function fill2(){var w=SW[P2],rows=[];T('o2',pf(w.f,1));
+  SW.forEach(function(q,i){rows.push({cls:i===P2?'hi':'',c:[pf(q.f,1),f3(q.rl),f3(q.rk),f3(q.th),f3(q.rep),sg(q.rk-q.th)]});});
+  H('tb2',tbl(['f','직선 RMSE','kNN RMSE','이론 하한','두 번 잰 값으로 잰 하한','kNN − 이론 하한'],rows));
+  H('ro2','<b>f = '+pf(w.f,1)+'</b> — 전체 잡음의 이론 하한 <b>'+f3(w.th)+'</b>, 두 번 잰 값으로 잰 하한 '+f3(w.rep)+'. kNN 의 RMSE 는 <b>'+f3(w.rk)+'</b>(이론 하한보다 '+sg(w.rk-w.th)+'), 직선은 '+f3(w.rl)+' 입니다.');
+  var a=SW[0],b=SW[SW.length-1],dmin=Infinity,dmax=-Infinity,emax=0,i;
+  SW.forEach(function(q){var d=q.rk-q.rep;dmin=Math.min(dmin,d);dmax=Math.max(dmax,d);emax=Math.max(emax,Math.abs(q.th-q.rep));});
+  var tmin=Infinity,tmax=-Infinity;SW.forEach(function(q){var d=q.rk-q.th;tmin=Math.min(tmin,d);tmax=Math.max(tmax,d);});
+  H('cn2','<b>이 자료에서 읽히는 것.</b> f 를 0 에서 '+pf(b.f,0)+' 까지 올리면 이론 하한은 <b>'+f3(a.th)+' → '+f3(b.th)+'</b>, kNN 의 RMSE 는 <b>'+f3(a.rk)+' → '+f3(b.rk)+'</b> 로 하한을 따라 올라갑니다. kNN − 이론 하한은 f 마다 '+f3(tmin)+' ~ '+f3(tmax)+' 이고, 두 번 잰 값으로 잰 하한과의 차이는 '+f3(dmin)+' ~ '+f3(dmax)+' 입니다. 두 번 잰 값으로 잰 하한은 이론 하한과 f 마다 최대 '+f3(emax)+' 어긋납니다. 모델을 손봐서 이 하한 아래로 줄이기는 어렵습니다. 반면 직선은 모델 몫이 커서 RMSE 가 <b>'+f3(a.rl)+' → '+f3(b.rl)+'</b> 로 덜 올라가고(+'+f3(b.rl-a.rl)+', kNN 은 +'+f3(b.rk-a.rk)+'), 두 모델의 차이는 f = 0 에서 '+f3(a.rl-a.rk)+' 인데 f = '+pf(b.f,0)+' 에서는 '+f3(b.rl-b.rk)+' 입니다. 잡음이 커질수록 모델을 바꿔 얻는 이득이 줄어듭니다. '+(SW.every(function(q){return q.rk>q.th;})?'이 자료 한 벌에서는 kNN 이 모든 f 에서 이론 하한보다 높았지만, ':'이 자료 한 벌에서는 kNN 이 이론 하한 아래로 내려간 f 가 있고, ')+'하한은 평균 수준의 값이라 한 벌에서는 아래로 내려갈 수 있습니다(아래 100벌).');
+  H('qa2a','이 편은 목표값(y)에만 잡음을 섞었고 입력 x 쪽의 잡음은 만들지 않았으므로 이 질문의 답은 이 편의 계산으로 확인되지 않습니다. 입력의 잡음도 모델이 참고할 정보를 흐려 성능을 떨어뜨립니다. 다만 목표값의 잡음처럼 「어떤 모델도 못 넘는 하한」으로 한 값에 정해지지는 않고, 어떤 입력에 얼마나 섞였는지와 다른 입력이 얼마나 정보를 보완하는지에 따라 달라집니다. 같은 방식(잡음을 키우며 RMSE 를 다시 재기)으로 직접 재 볼 수 있습니다.');}
+function draw2(){var cv=$('cv2');if(!cv)return;var P_=mkChart(cv,300,{xr:[0,3],yr:[0,3.2],xt:FLIST,yt:[0,0.5,1,1.5,2,2.5,3],xl:'추가 잡음 배율 f',yl:'RMSE · 하한',yfmt:function(v){return pf(v,1);},xlab:FLIST.map(function(v){return pf(v,1);})});if(!P_)return;
+  var ctx=P_.ctx,c0=P_.c0,xs=SW.map(function(q){return q.f;});
+  polyline(P_,xs,SW.map(function(q){return q.rl;}),c0.bad,2);polyline(P_,xs,SW.map(function(q){return q.rk;}),c0.acc,2.4);
+  polyline(P_,xs,SW.map(function(q){return q.th;}),c0.soft,2,[6,4]);polyline(P_,xs,SW.map(function(q){return q.rep;}),c0.good,2,[2,3]);
+  SW.forEach(function(q){dotAt(ctx,P_.X(q.f),P_.Y(q.rk),3,c0.acc);});
+  var w=SW[P2];line(ctx,P_.X(w.f),P_.r.y,P_.X(w.f),P_.r.y+P_.r.h,c0.warn,1.4,[3,3]);dotAt(ctx,P_.X(w.f),P_.Y(w.rk),5.5,c0.warn);dotAt(ctx,P_.X(w.f),P_.Y(w.th),5,c0.soft);
+  legendRow('lg2',[[c0.bad,'직선 RMSE'],[c0.acc,'kNN RMSE'],[c0.soft,'이론 하한 (점선)'],[c0.good,'두 번 잰 값으로 잰 하한 (가는 점선)'],[c0.warn,'지금 고른 f']]);}
+function fill2r(){var rows=[],i;[1,2,3].forEach(function(fa){var k=col('k'+fa),th=SETS[0]['t'+fa],d=k.map(function(v){return v-th;});
+  rows.push({c:['f = '+fa,f3(th),f3(meanOf(k))+' ('+f3(sd1(k))+')',sg(meanOf(d)),cnt(function(q){return q['k'+fa]<q['t'+fa];})+'벌']});});
+  H('tb2r',tbl(['배율','이론 하한','kNN RMSE 100벌 평균 (표준편차)','kNN − 이론 하한 평균','kNN 이 이론 하한보다 낮은 벌'],rows));
+  var n1=cnt(function(q){return q.k1<q.t1;}),n3=cnt(function(q){return q.k3<q.t3;}),m1=meanOf(col('k1'))-SETS[0].t1,m3=meanOf(col('k3'))-SETS[0].t3;
+  H('cn2r','<b>새 자료 100벌의 판정.</b> 100벌 평균으로는 kNN 이 이론 하한보다 늘 높습니다(f = 1 에서 '+sg(m1)+', f = 3 에서 '+sg(m3)+'). 그러나 <b>벌마다로는 kNN 이 이론 하한보다 낮은 벌이 f = 1 에서 '+n1+'벌, f = 3 에서 '+n3+'벌</b> 있습니다. 하한은 「평균적으로 이 아래로 내려가기 어렵다」는 값이지 한 벌의 벽이 아닙니다. 한 벌의 잡음이 우연히 작게 뽑히면 모델의 RMSE 가 그 아래로 내려갑니다. 그래서 하한은 「모델이 이 값에 가까우면 더 좋은 모델을 찾아도 얻을 것이 거의 없다」는 판단 기준으로 쓰고, 하한 아래로 내려갔다고 모델이 하한을 깼다고 읽지 않습니다.');}
+function ret2(){var a=SW[0],b=SW[SW.length-1];H('ret2','<b>§2 의 매듭.</b> §1 이 던진 의문 — 모델을 어떻게 고쳐도 못 줄이는 몫은 얼마나 큰가 — 에 이렇게 답합니다. 잡음이 만드는 하한은 측정이 거칠어지면(f = '+pf(b.f,0)+') 함께 올라가므로 같은 모델도 RMSE 가 '+f3(a.rk)+' 에서 '+f3(b.rk)+' 로 올라가고 이 상승은 모델을 바꿔 줄일 수 없습니다. 잡음을 줄이는 길은 측정 방법을 고치는 것이고, 그 잡음이 실제 실험에서 어디서 생기는지가 §3 입니다.');}
+
+/* ── §3 ── */
+function fill3(){var s=SS[P3],k=KEEPL[P3],rows=[];T('o3',pf(k,2));
+  SS.forEach(function(q,i){rows.push({cls:i===P3?'hi':'',c:[pf(KEEPL[i],2),pct(q.pc),pct(q.pb),pct(q.prep),pct(q.pw-q.prep),pct(q.pc+q.pb+q.pw)]});});
+  H('tb3',tbl(['배치 차이를 남기는 정도','화합물 몫','배치 몫','반복 사이 몫','조합 몫','합'],rows));
+  H('ro3','<b>남기는 정도 '+pf(k,2)+'</b> — 화합물 몫 <b>'+pct(s.pc)+'</b>, 배치 몫 <b>'+pct(s.pb)+'</b>, 반복 사이 몫 <b>'+pct(s.prep)+'</b>, 조합 몫 <b>'+pct(s.pw-s.prep)+'</b>. 전체 제곱합은 '+pf(s.sst,1)+', 반복 사이 제곱합은 '+pf(s.srep,1)+' 입니다.');
+  var a=SS[0],b=SS[SS.length-1],dfRep=NCMP*NBAT*(NREP-1),dfRest=(NCMP-1)*(NBAT-1);
+  H('cn3','<b>이 자료에서 읽히는 것.</b> 배치 차이를 그대로 둘 때(남김 1) 값의 흔들림은 <b>화합물 '+pct(a.pc)+'</b>, <b>배치 '+pct(a.pb)+'</b>, 반복 사이 '+pct(a.prep)+', 조합 '+pct(a.pw-a.prep)+' 로 나뉩니다. 배치 몫 '+pct(a.pb)+' 는 반복 사이 몫 '+pct(a.prep)+' 의 '+pf(a.pb/a.prep,1)+'배입니다. 배치 차이를 모두 걷어 내면(남김 0) 배치 몫이 '+pct(b.pb)+' 가 되고, 화합물 몫은 '+pct(b.pc)+', 반복 사이 몫은 '+pct(b.prep)+' 로 <b>올라갑니다</b>. 그러나 반복 사이 제곱합은 두 경우 모두 '+pf(a.srep,1)+' 로 <b>같고</b>, 전체 제곱합이 '+pf(a.sst,1)+' 에서 '+pf(b.sst,1)+' 로 줄어든 만큼 비율이 올라간 것입니다. §1 의 하한 어림은 같은 날 같은 화합물을 두 번 잰 값의 차이로 재므로 <b>반복 사이 몫만</b> 담고 배치 몫은 담지 못합니다. 이 배치 자료는 §1 의 화합물 자료와 별개의 실험이라 이 몫을 화합물 자료에 옮길 수는 없습니다. 다만 날(배치)이 바뀌는 측정에서는 새 자료를 다른 날 재면 날 사이 차이가 더해져 모델이 마주하는 흔들림이 하한 어림보다 클 수 있습니다. 배치는 통제하거나(같은 날 같은 장비로 재기) 배치마다 화합물이 고르게 섞이도록 무작위로 배정해야 하는 이유입니다. <b>나머지 몫 읽기.</b> 남김 1 에서 나머지 몫 '+pct(a.pw)+' 는 반복 사이 '+pct(a.prep)+' 와 조합 '+pct(a.pw-a.prep)+' 로 갈립니다. 두 몫이 비슷해 보여도 제곱합을 센 자리(자유도)가 달라 그대로 견주지 않고, 제곱합을 자유도로 나눠 견줍니다. 반복 사이는 '+f3(a.srep/dfRep)+'(자유도 '+dfRep+'), 조합은 '+f3(a.srest/dfRest)+'(자유도 '+dfRest+')이고 비는 '+pf((a.srest/dfRest)/(a.srep/dfRep),2)+' 입니다. 이 자료를 만든 규칙에서는 화합물과 배치의 영향이 더해지기만 하고 조합마다 다른 영향이 없어(교재 확인) 두 값이 같은 잡음을 재야 하는데, 이 한 벌에서는 조합 쪽이 더 큽니다. 현장에서 이만큼 어긋나면 「화합물마다 배치의 영향이 다른가」를 의심해 볼 신호입니다. 하한 어림은 같은 날 두 번 잰 차이로 잡음 분산을 한 번 추정한 값이고, 반복 사이 몫 '+pct(a.prep)+' 가 작다고 잡음의 일부만 잰다는 뜻은 아닙니다.');}
+function draw3(){var cv=$('cv3');if(!cv)return;var s=setup(cv,150);if(!s)return;var ctx=s.x,c0=C(),lw=Math.min(130,s.w*0.28),X_=function(p){return lw+p/100*(s.w-lw-16);};
+  [0,25,50,75,100].forEach(function(p){line(ctx,X_(p),4,X_(p),110,c0.rule,1);txt(ctx,p+'%',X_(p),126,c0.soft,'center','12px sans-serif');});
+  var cols=[c0.gA,c0.gB,c0.bad,c0.gD];
+  [[SS[0],'남김 1 (그대로)',8],[SS[P3],'남김 '+pf(KEEPL[P3],2)+' (고른 값)',58]].forEach(function(r){var q=r[0],parts=[q.pc,q.pb,q.prep,q.pw-q.prep],x0=0;txt(ctx,r[1],lw-8,r[2]+26,c0.ink,'right','bold 12px sans-serif');
+    parts.forEach(function(v,i){var w=v/100*(s.w-lw-16);ctx.fillStyle=cols[i];ctx.fillRect(lw+x0,r[2],Math.max(0,w),38);if(w>34)ltxt(ctx,pf(v,0)+'%',lw+x0+w/2,r[2]+24,c0.ink,'center','12px sans-serif',c0.card);x0+=w;});});
+  legendRow('lg3',[[c0.gA,'화합물 몫'],[c0.gB,'배치 몫'],[c0.bad,'반복 사이 몫 (같은 날 두 번 잰 값의 차이)'],[c0.gD,'조합 몫 (화합물·배치 조합마다 남는 어긋남)']]);}
+function ret3(){var a=SS[0];H('ret3','<b>§3 의 매듭.</b> 「값이 흔들리는 몫 가운데 얼마가 화합물, 배치, 나머지인가」에 이 자료는 <b>'+pct(a.pc)+' · '+pct(a.pb)+' · '+pct(a.pw)+'</b> 로 답합니다(나머지 '+pct(a.pw)+' 중 반복 사이가 '+pct(a.prep)+', 조합이 '+pct(a.pw-a.prep)+'). 모델이 아니라 측정 방법이 흔들림의 큰 몫을 만들 수 있고, 하한 어림은 같은 날 두 번 잰 반복 사이 차이로만 잰다는 점을 기억해 두고, 다음 절은 잡음이 아닌 다른 원인으로 넘어갑니다. 같은 모델로 정확히 답을 구해도 쓸모없는 경우, 즉 질문 자체가 틀린 경우입니다.');}
+
+/* ── §4 ── */
+function fill4(){var R=CR[P4],other=P4==='rand'?'tgt':'rand',nA=CR.nalways;
+  btns('f4',[['rand','무작위로 안내 (이 파일)'],['tgt','응답할 만한 고객부터 몰아서 안내']],P4,'v');
+  var rows=[{c:['고객 수',R.nc+'명',R.nn+'명','—']},{c:['응답률',f3(R.rc),f3(R.rn),sg(R.diff)+' (증분)']},
+    {c:['[교재 확인] 접촉군 중 접촉해야 응답할 고객 비율 = 접촉으로 늘어난 응답',f3(R.add),'—','—']},
+    {c:['[교재 확인] 접촉군 중 어차피 응답할 고객 비율',f3(R.always),'—','—']}];
+  H('tb4',tbl(['','접촉군','비접촉군','차이'],rows));
+  H('ro4',P4==='rand'?'<b>이 파일(무작위로 안내)</b> — 접촉군 응답률 <b>'+f3(R.rc)+'</b>, 비접촉군 응답률 '+f3(R.rn)+', 증분 <b>'+sg(R.diff)+'</b>. 접촉군 응답률의 '+f3(R.rn)+' 만큼은 안내를 받지 않아도 응답했을 사람의 몫으로 보입니다.':'<b>몰아서 안내(극단 가정)</b> — 접촉군 응답률 <b>'+f3(R.rc)+'</b>, 비접촉군 응답률 '+f3(R.rn)+', 차이 <b>'+sg(R.diff)+'</b>. 이 응답은 자료를 만든 규칙으로 다시 계산한 가상의 값이고, 현장에서는 어느 고객이 어차피 응답할지 알 수 없습니다.');
+  var r1=CR.rand,r2=CR.tgt;
+  H('cn4','<b>이 자료에서 읽히는 것.</b> 무작위로 안내한 이 파일에서 접촉군 응답률은 <b>'+f3(r1.rc)+'</b> 이지만 비접촉군도 '+f3(r1.rn)+' 가 응답했으므로 접촉의 증분은 <b>'+f3(r1.diff)+'</b> 입니다. 응답률만 보면 접촉의 효과를 '+pf(r1.rc/r1.diff,1)+'배로 부풀려 읽게 됩니다. 증분 '+f3(r1.diff)+' 은 자료를 만든 규칙으로 센 「접촉해서 응답하게 된 고객 비율」 '+f3(r1.add)+' 에 가깝습니다(접촉군 '+r1.nc+'명의 한 번 뽑기라서 '+f3(Math.abs(r1.diff-r1.add))+' 어긋남). <b>같은 안내 인원('+r2.nc+'명)을 어차피 응답할 고객부터 골라 몰아서 보냈다면</b> 접촉군 응답률은 '+f3(r2.rc)+', 비접촉군은 '+f3(r2.rn)+' 이라 차이가 <b>'+f3(r2.diff)+'</b> 로 보이지만, 실제로 접촉 때문에 늘어난 응답은 '+f3(r2.add)+' 뿐이라 차이가 효과의 '+pf(r2.diff/r2.add,1)+'배로 부풀려집니다. 비접촉군 응답률이 '+f3(r2.rn)+' 인 것은 어차피 응답할 고객을 모두 접촉군에 넣은 극단 설정이라 나오는 값이고, 현실의 몰아 접촉은 이 값과 무작위 사이 어딘가입니다. 어느 쪽 숫자가 맞는 질문에 답하는지는 모델의 정확도가 아니라 질문이 정합니다.');
+  H('qa4a','어차피 응답할 고객은 안내를 받든 말든 응답하므로, 접촉군에 몰려 있으면 접촉군 응답률이 높아지고 비접촉군 응답률은 낮아져 <b>안내의 효과가 아닌 고객의 성향이 차이를 만듭니다</b>. 이 자료에서 어차피 응답할 고객은 전체 '+nA+'명이고, 몰아 안내하면 안내 대상 '+CR.tgt.nc+'명 안에 '+pf(CR.tgt.always*CR.tgt.nc,0)+'명이 들어가 비접촉군에는 어차피 응답할 고객이 한 명도 남지 않습니다(비접촉군 응답률 '+f3(CR.tgt.rn)+'). 무작위로 정하면 어차피 응답할 고객이 두 군에 같은 비율로 섞이므로 응답률의 차이가 접촉의 효과만 남깁니다. 구매 이력 같은 관찰한 특징으로 보정할 수는 있지만, 관찰하지 못한 성향까지는 걷어 낼 수 없으므로 무작위 배정이 가장 확실합니다.');}
+function draw4(){var cv=$('cv4');if(!cv)return;var R=CR[P4],s=setup(cv,190);if(!s)return;var ctx=s.x,c0=C(),lw=Math.min(190,s.w*0.40),xr=[0,0.6],X_=function(a){return lw+a/xr[1]*(s.w-lw-16);};
+  [0,0.1,0.2,0.3,0.4,0.5,0.6].forEach(function(a){line(ctx,X_(a),6,X_(a),150,c0.rule,1);txt(ctx,pf(a,1),X_(a),168,c0.soft,'center','12px sans-serif');});
+  [['접촉군 응답률',R.rc,c0.gA],['비접촉군 응답률',R.rn,c0.gB],['증분 (차이)',R.diff,c0.acc],['[교재 확인] 접촉으로 늘어난 응답',R.add,c0.good]].forEach(function(b,k){var y0=8+k*35;
+    txt(ctx,b[0],lw-8,y0+18,c0.ink,'right','bold 12px sans-serif');ctx.fillStyle=b[2];ctx.fillRect(lw,y0,Math.max(1,X_(b[1])-lw),26);ltxt(ctx,f3(b[1]),X_(b[1])+6,y0+18,c0.ink,'left','12px sans-serif',c0.card);});
+  legendRow('lg4',[[c0.gA,'접촉군'],[c0.gB,'비접촉군'],[c0.acc,'증분 = 접촉군 − 비접촉군'],[c0.good,'자료를 만든 규칙으로 센 접촉의 효과']]);}
+function fill4r(){var rc=col('rc'),rn=col('rn'),tr=col('tr'),tc=col('tc'),tn=col('tn'),ttr=col('ttr'),dr=rc.map(function(v,i){return v-rn[i];}),dt=tc.map(function(v,i){return v-tn[i];});
+  var nR=cnt(function(q){return (q.rc-q.rn)>q.tr;}),nT=cnt(function(q){return (q.tc-q.tn)>q.ttr;}),nbig=cnt(function(q){return (q.rc-q.rn)>CR.rand.diff;});
+  H('tb4r',tbl(['안내 방식','접촉군 응답률 평균','증분(차이) 평균 (표준편차)','접촉으로 늘어난 응답 평균','증분이 늘어난 응답보다 큰 벌'],[
+    {c:['무작위',f3(meanOf(rc)),f3(meanOf(dr))+' ('+f3(sd1(dr))+')',f3(meanOf(tr)),nR+'벌']},
+    {c:['몰아서(극단 가정)',f3(meanOf(tc)),f3(meanOf(dt))+' ('+f3(sd1(dt))+')',f3(meanOf(ttr)),nT+'벌']}]));
+  H('cn4r','<b>새 자료 100벌의 판정.</b> 무작위로 안내하면 증분의 평균 '+f3(meanOf(dr))+' 이 접촉으로 늘어난 응답의 평균 '+f3(meanOf(tr))+' 과 가깝고(증분이 늘어난 응답보다 큰 벌 '+nR+'벌, 작은 벌 '+(NSETS-nR)+'벌), 한 벌의 증분은 표준편차 '+f3(sd1(dr))+' 만큼 흔들립니다. 몰아서 안내하면 증분이 평균 '+f3(meanOf(dt))+' 로 접촉으로 늘어난 응답의 평균 '+f3(meanOf(ttr))+' 보다 <b>'+nT+'벌 / 100벌</b> 에서 큽니다(성향 a 를 아는 극단 설정에서 센 것이라 현실의 몰아 접촉에는 그대로 옮기지 않습니다). 이 자료의 증분 '+f3(CR.rand.diff)+' 보다 큰 무작위 벌이 '+nbig+'벌이라 이 자료는 100벌 가운데 흔한 쪽의 한 벌입니다.');}
+function ret4(){H('ret4','<b>§4 의 매듭.</b> 모델의 RMSE 도 잡음 하한도 아닌 곳, 즉 <b>무엇을 재는가</b>를 점검했습니다. 접촉군 응답률 '+f3(CR.rand.rc)+' 대신 증분 '+f3(CR.rand.diff)+' 이 질문에 맞는 숫자이고, 이 뺄셈이 효과로 읽히려면 안내 대상을 무작위로 정해야 합니다. 질문을 맞춘 뒤에야 §1~§3 의 오차 분해가 의미를 가집니다.');}
+
+/* ── §5 ── */
+function fill5(){var r=GR[P5],rows=[];T('o5',String(r.g));
+  GR.forEach(function(q,i){rows.push({cls:i===P5?'hi':'',c:[q.g,f3(q.acc),f3(q.rmseClass),f3(q.rmseOrac),f3(q.rmseReg),f3(q.accReg)]});});
+  H('tb5',tbl(['등급 수 g','등급을 맞힌 비율 (분류)','등급으로 예측한 RMSE','정답 등급을 알려 줄 때 RMSE (반칙 하한)','회귀 RMSE','회귀 예측을 등급으로 옮겨 맞힌 비율'],rows));
+  H('ro5','<b>g = '+r.g+'</b> — 등급을 맞힌 비율 <b>'+f3(r.acc)+'</b>, 등급으로 예측한 RMSE <b>'+f3(r.rmseClass)+'</b>, 같은 kNN 으로 연속값을 맞힌 회귀 RMSE <b>'+f3(r.rmseReg)+'</b>('+pf(r.rmseClass/r.rmseReg,1)+'배). 정답 등급을 알려 준다는 반칙 하한은 '+f3(r.rmseOrac)+' 입니다.');
+  var g2=GR[0],g10=GR[GR.length-1],minC=Math.min.apply(null,GR.map(function(q){return q.rmseClass;})),gmin=GR[argmin(GR.map(function(q){return q.rmseClass;}))].g;
+  var cross=null;GR.forEach(function(q){if(cross===null&&q.rmseOrac<q.rmseReg)cross=q.g;});
+  var up=0,eq=0,dn=0;GR.forEach(function(q){if(q.accReg>q.acc+1e-9)up++;else if(Math.abs(q.accReg-q.acc)<=1e-9)eq++;else dn++;});
+  H('cn5','<b>이 자료에서 읽히는 것.</b> 두 등급(g = 2)으로 나누면 등급을 맞힌 비율이 <b>'+f3(g2.acc)+'</b> 로 높아 보이지만 등급으로 예측한 RMSE 는 <b>'+f3(g2.rmseClass)+'</b> 로 회귀 RMSE '+f3(g2.rmseReg)+' 의 '+pf(g2.rmseClass/g2.rmseReg,1)+'배입니다. 같은 등급 안의 화합물이 모두 같은 값(그 등급의 평균)으로 예측되어, 등급 안의 흩어짐이 그대로 오차로 남기 때문입니다(정보 손실). 등급을 잘게 나누면(g = '+g10.g+') 정답 등급을 알려 줄 때의 RMSE 는 '+f3(g2.rmseOrac)+' → '+f3(g10.rmseOrac)+' 로 내려가지만, 등급을 맞힌 비율은 '+f3(g2.acc)+' → '+f3(g10.acc)+' 로 떨어져 <b>등급으로 예측한 RMSE 는 어느 g 에서도 회귀 RMSE 아래로 내려가지 않습니다</b>(가장 낮은 칸 g = '+gmin+' 의 '+f3(minC)+' 도 회귀 '+f3(g2.rmseReg)+' 보다 높음). 정답 등급 하한은 '+(cross===null?'회귀보다 낮아지지 않지만':'g = '+cross+' 부터 회귀 RMSE 보다 낮아지지만')+' 이 값은 y 자체를 보고 등급을 정하는 반칙이라 비교 대상이 아닙니다. 회귀로 연속값을 맞힌 뒤 같은 경계를 씌워 등급을 옮겨도 등급을 맞힌 비율은 분류와 비슷합니다(6칸 중 회귀 쪽이 높은 칸 '+up+', 같은 칸 '+eq+', 낮은 칸 '+dn+'). 이 한 벌만으로는 「잃는 것이 없다」고 말할 수 없고, 등급 수 여섯 가지를 새 자료 100벌로 센 결과는 아래 100벌 판정에 있습니다.');
+  H('qa5a','이 자료의 y1 은 한 봉우리로 매끈하게 퍼져 있어서 등급 안 흩어짐이 큽니다(g = 2 일 때 정답 등급을 알려 줘도 RMSE '+f3(g2.rmseOrac)+', 잡음 하한 어림 '+f3(FE)+' 의 '+pf(g2.rmseOrac/FE,1)+'배). 점수가 뚜렷한 두 무리로 갈려 각 무리 안이 좁게 모여 있다면 그 값이 작아져 등급 방식의 손실도 작아집니다. 이 편의 자료는 그런 분포가 아니므로, 그 경우 손실이 얼마나 작아지는지는 이 자료로 말할 수 없습니다. 결정이 본래 「이 화합물을 다음 단계로 보낼 것인가 말 것인가」 같은 이분법이라면 이 자료에서는 연속값으로 맞힌 뒤 마지막에 경계를 씌운 쪽이 등급을 맞힌 비율에서 분류보다 낮지 않았으므로(100벌 판정), 같은 결정을 내리면서 정보를 버리지 않습니다.');}
+function draw5(){var cv=$('cv5');if(!cv)return;var r=GR[P5],ys=D.y1,lo=Math.floor(Math.min.apply(null,ys)-0.3),hi=Math.ceil(Math.max.apply(null,ys)+0.3),nt=niceTicks(lo,hi,6);
+  var P_=mkChart(cv,280,{xr:[0,10],yr:[lo,hi],xt:[0,2,4,6,8,10],yt:nt.ticks,xl:'구조 점수 x',yl:'위험 점수 y1'});if(!P_)return;var ctx=P_.ctx,c0=P_.c0,cuts=cutPoints(D.y1,r.g),i;
+  clipTo(P_);cuts.forEach(function(c){line(ctx,P_.r.x,P_.Y(c),P_.r.x+P_.r.w,P_.Y(c),c0.warn,1.3,[5,4]);});
+  for(i=0;i<N0;i++)dotAt(ctx,P_.X(D.x[i]),P_.Y(D.y1[i]),3.4,gradeOf(D.y1[i],cuts)%2===0?c0.gA:c0.gB,0.9);ctx.restore();
+  legendRow('lg5',[[c0.gA,'짝수 번호 등급'],[c0.gB,'홀수 번호 등급'],[c0.warn,'등급 경계 (그림용: 80개 전체로 정함, 계산에서는 조마다 훈련 조로 정함)']]);
+  var cb=$('cv5b'),s=setup(cb,150);if(!s)return;var cx=s.x,lw=Math.min(210,s.w*0.42),xr=[0,1.4],X_=function(a){return lw+a/xr[1]*(s.w-lw-16);};
+  [0,0.5,1].forEach(function(a){line(cx,X_(a),6,X_(a),112,c0.rule,1);txt(cx,pf(a,1),X_(a),128,c0.soft,'center','12px sans-serif');});
+  [['등급으로 예측한 RMSE',r.rmseClass,c0.gB],['회귀 RMSE (연속값)',r.rmseReg,c0.acc],['정답 등급을 알려 줄 때 (반칙 하한)',r.rmseOrac,c0.soft]].forEach(function(b,k){var y0=10+k*34;txt(cx,b[0],lw-8,y0+17,c0.ink,'right','bold 12px sans-serif');cx.fillStyle=b[2];cx.fillRect(lw,y0,Math.max(1,X_(b[1])-lw),24);ltxt(cx,f3(b[1]),X_(b[1])+6,y0+17,c0.ink,'left','12px sans-serif',c0.card);});
+  txt(cx,'RMSE (막대)',s.w-16,144,c0.soft,'right','12px sans-serif');}
+function fill5r(){var rows=[];GLIST.forEach(function(g){var c=col('gc'+g),r=col('gr'+g),a=col('ga'+g),b=col('gg'+g);
+  rows.push({c:['g = '+g,f3(meanOf(c))+' ('+f3(sd1(c))+')',f3(meanOf(r)),cnt(function(q){return q['gr'+g]<q['gc'+g];})+'벌',f3(meanOf(a)),f3(meanOf(b)),cnt(function(q){return q['gg'+g]>=q['ga'+g]-1e-9;})+'벌']});});
+  H('tb5r',tbl(['등급 수','등급으로 예측한 RMSE 평균 (표준편차)','회귀 RMSE 평균','회귀가 더 낮은 벌','등급을 맞힌 비율 (분류)','회귀 예측을 옮겨 맞힌 비율','옮겨 맞힌 비율이 분류 이상인 벌'],rows));
+  var nr=GLIST.map(function(g){return cnt(function(q){return q['gr'+g]<q['gc'+g];});}),na=GLIST.map(function(g){return cnt(function(q){return q['gg'+g]>=q['ga'+g]-1e-9;});}),hi=0,lo=0,eq=0,gl=GLIST[GLIST.length-1];
+  GLIST.forEach(function(g){var d=meanOf(col('gg'+g))-meanOf(col('ga'+g));if(d>1e-9)hi++;else if(d<-1e-9)lo++;else eq++;});
+  H('cn5r','<b>새 자료 100벌의 판정.</b> 등급 수 '+GLIST.join('·')+' 에서 회귀 RMSE 가 등급으로 예측한 RMSE 보다 낮은 벌은 각각 <b>'+nr.join('·')+'벌 / 100벌</b> 입니다. 두 등급 방식의 평균 '+f3(meanOf(col('gc2')))+' 는 회귀 평균 '+f3(meanOf(col('gr2')))+' 의 '+pf(meanOf(col('gc2'))/meanOf(col('gr2')),1)+'배이고, 등급을 잘게 나눠도(g = '+gl+') '+f3(meanOf(col('gc'+gl)))+' 로 회귀보다 낮아지지 않습니다. 등급을 맞힌 비율은 g 가 커질수록 '+GLIST.map(function(g){return f3(meanOf(col('ga'+g)));}).join(' → ')+' 로 떨어집니다. 회귀 예측을 같은 경계로 옮겨 맞힌 비율의 100벌 평균은 등급 수 여섯 가지 가운데 분류보다 높은 쪽 '+hi+'개, 같은 쪽 '+eq+'개, 낮은 쪽 '+lo+'개이고, 벌마다로는 분류 이상인 벌이 등급 수별로 '+na.join('·')+'벌 입니다. 한 벌에서는 어느 쪽이 높은지 뒤집히기도 하지만, 이 설계에서는 연속값으로 맞힌 뒤 경계를 씌워도 등급 맞힌 비율을 잃지 않았습니다. RMSE 는 계단식 예측에 불리한 평가 지표라 값의 크기가 필요한 질문의 비교이고, 결정이 등급 자체라면 이 맞힌 비율이 맞는 평가 지표입니다. 이 결론은 한 곡선 모양(구조 점수에 대해 매끈하게 변하는 값)에서 재었고 점수가 두 무리로 갈린 자료에는 해당하지 않습니다.');}
+function ret5(){var g2=GR[0];H('ret5','<b>§5 의 매듭.</b> 두 번째 점검, 즉 <b>어떻게 재는가</b>에 답합니다. 점수를 등급으로 바꾸면 맞히기는 쉬워 보이지만(맞힌 비율 '+f3(g2.acc)+') 같은 RMSE 로 견주면 회귀보다 '+pf(g2.rmseClass/g2.rmseReg,1)+'배 큰 오차가 남습니다. 질문(§4)과 표현(§5)을 점검했으면 남은 것은 줄일 수 있는 몫을 자료로 줄일지 모델로 줄일지이고, 그것이 §6 입니다.');}
+
+/* ── §6 ── */
+function plateauText(p){return p<0?'끝까지 내려가는 중':p+'개';}
+function fill6(){var n=SIZES[P6],i=P6,rows=[];T('o6',String(n));
+  SIZES.forEach(function(sz,j){rows.push({cls:j===P6?'hi':'',c:[sz+'개',f3(LCK[j]),j>0?sg(LCK[j]-LCK[j-1]):'—',f3(LCL[j]),sg(LCK[j]-FE)]});});
+  H('tb6',tbl(['훈련 표본 수 n','kNN 시험 RMSE','kNN 이전 지점 대비 변화','직선 시험 RMSE','kNN − 하한 어림'],rows));
+  H('ro6','<b>n = '+n+'</b> — kNN 시험 RMSE <b>'+f3(LCK[i])+'</b>'+(i>0?'(8개 더하기 전보다 '+sg(LCK[i]-LCK[i-1])+')':'')+', 직선 '+f3(LCL[i])+', 하한 어림 '+f3(FE)+' 입니다. 8개에서 '+n+'개까지 kNN 이 내려간 폭은 '+f3(LCK[0]-LCK[i])+', 64개까지의 전체 폭 '+f3(LCK[0]-LCK[7])+' 가운데 '+pct((LCK[0]-LCK[i])/(LCK[0]-LCK[7])*100,0)+' 입니다.');
+  var pk=plateauOf(LCK,0.05),pl=plateauOf(LCL,0.05),gk=LCK[7]-FE,gl=LCL[7]-FE;
+  H('cn6','<b>이 자료에서 읽히는 것.</b> kNN 곡선은 8개에서 16개로 '+f3(LCK[0]-LCK[1])+', 16개에서 24개로 '+f3(LCK[1]-LCK[2])+' 내려가다가 <b>'+plateauText(pk)+'부터 평평해집니다</b>(그 뒤 8개씩 더할 때의 변화 '+sg(LCK[4]-LCK[3])+', '+sg(LCK[5]-LCK[4])+', '+sg(LCK[6]-LCK[5])+', '+sg(LCK[7]-LCK[6])+'). 64개에서의 kNN 은 하한 어림보다 <b>'+f3(gk)+'</b> 위('+pct(gk/FE*100)+')라 RMSE 를 더 내릴 폭이 거의 남지 않았습니다. 이 곡선은 이웃 수를 k = '+K0+' 로 고정한 채 훈련 표본 수만 바꾼 것이라, 「자료를 더 모아도 소용이 적다」는 말은 이 k = '+K0+' 모델에서의 말입니다. 이웃 수를 바꾸는 것은 모델을 바꾸는 쪽이고(§1 표의 k = 8 은 '+f3(M.rk[8])+', 하한 어림 '+f3(FE)+' 위), 그 이득도 하한 어림 위 폭 안에 있습니다. 직선 곡선은 '+plateauText(pl)+'부터 평평해서(8개에서 64개까지 겨우 '+f3(LCL[0]-LCL[7])+' 내려감) 자료를 더 모아도 소용이 없지만, 평평한 높이가 하한 어림보다 <b>'+f3(gl)+'</b> 위입니다. 이 경우 필요한 것은 자료가 아니라 <b>다른 모델</b>입니다. 곡선 한 점의 작은 오르내림(kNN 의 56개 → 64개 '+sg(LCK[7]-LCK[6])+')은 시험 조가 5가지뿐이라 생기는 흔들림이므로 개별 점이 아니라 전체 추세를 봅니다. 이 자료는 x 를 고르게 덮는 순서로 표본을 더했으므로 현장에서 무작위로 모은 표본과는 다릅니다. 64개의 값 '+f3(LCK[7])+' 은 §1 의 5겹 RMSE '+f3(M.rk[K0])+' 와 같은 값입니다. 훈련 조 64개를 모두 쓰고 시험 조를 다섯 번 도는 같은 계산이기 때문이고(조마다 16개라 조별 제곱오차 평균의 제곱근이 모은 RMSE 와 같음), 직선의 64개 값 '+f3(LCL[7])+' 도 §1 의 직선 값과 같습니다.');
+  H('qa6a','이 자료는 변수가 x 하나뿐이어서 그 경험칙을 곡선이 직접 보여 주지는 않습니다. 이 편의 곡선이 보여 주는 것은 「같은 종류의 자료를 더 모으는 일은 평평해진 뒤에는 이득이 작다」는 데까지입니다. 새로운 종류의 정보(변수)를 더하면 지금 모델이 못 설명하던 몫이 줄어들 수 있고, 같은 정보를 반복해 모으는 것보다 쉬운 경우가 많다는 것이 경험칙입니다. 이것을 확인하려면 변수를 더한 모델의 학습 곡선을 같은 방식으로 그려 비교해야 하고, 이 편은 그 곡선을 만들지 않았습니다.');}
+function draw6(){var cv=$('cv6');if(!cv)return;var P_=mkChart(cv,300,{xr:[8,64],yr:[0,2.4],xt:SIZES,yt:[0,0.5,1,1.5,2],xl:'훈련 표본 수 n',yl:'시험 RMSE',yfmt:function(v){return pf(v,1);}});if(!P_)return;
+  var ctx=P_.ctx,c0=P_.c0;line(ctx,P_.r.x,P_.Y(FE),P_.r.x+P_.r.w,P_.Y(FE),c0.good,1.6,[6,4]);txt(ctx,'하한 어림 '+f3(FE),P_.r.x+P_.r.w-4,P_.Y(FE)-6,c0.good,'right','12px sans-serif');
+  if(SHOW6&&SETS){polyline(P_,SIZES,SIZES.map(function(s,j){return meanOf(SETS.map(function(q){return q.lc[j];}));}),c0.acc,1.4,[3,3]);polyline(P_,SIZES,SIZES.map(function(s,j){return meanOf(SETS.map(function(q){return q.lcl[j];}));}),c0.bad,1.4,[3,3]);}
+  polyline(P_,SIZES,LCL,c0.bad,2.2);polyline(P_,SIZES,LCK,c0.acc,2.4);
+  SIZES.forEach(function(s,j){dotAt(ctx,P_.X(s),P_.Y(LCK[j]),j===P6?5.5:3,j===P6?c0.warn:c0.acc);dotAt(ctx,P_.X(s),P_.Y(LCL[j]),j===P6?5.5:3,j===P6?c0.warn:c0.bad);});
+  var lg=[[c0.acc,'kNN 시험 RMSE'],[c0.bad,'직선 시험 RMSE'],[c0.good,'하한 어림 (점선)'],[c0.warn,'지금 고른 n']];if(SHOW6&&SETS)lg.push([c0.soft,'가는 점선: 새 자료 100벌의 평균 곡선']);legendRow('lg6',lg);}
+function fill6r(){var rows=[],mk=[],ml=[];SIZES.forEach(function(s,j){mk.push(meanOf(SETS.map(function(q){return q.lc[j];})));ml.push(meanOf(SETS.map(function(q){return q.lcl[j];})));});
+  SIZES.forEach(function(s,j){rows.push({c:[s+'개',f3(mk[j]),j>0?sg(mk[j]-mk[j-1]):'—',f3(ml[j]),f3(meanOf(col('fl'))+0)]});});
+  H('tb6r',tbl(['훈련 표본 수 n','kNN 100벌 평균','이전 지점 대비 변화','직선 100벌 평균','하한 어림 100벌 평균'],rows));
+  var pm=plateauOf(mk,0.05),pml=plateauOf(ml,0.05),pls=SETS.map(function(q){return plateauOf(q.lc,0.05);}),dist=[],keys=[-1].concat(SIZES.slice(0,-1)),fl=meanOf(col('fl'));
+  var late=pls.filter(function(v){return v<0||v>pm;}).length,gp=SETS.map(function(q){return q.lc[7]-q.fl;}),gm=meanOf(gp),gmin=Math.min.apply(null,gp),gmax=Math.max.apply(null,gp);
+  keys.forEach(function(k){var c=pls.filter(function(v){return v===k;}).length;if(c)dist.push((k<0?'끝까지 내려가는 중':k+'개')+' '+c+'벌');});
+  H('cn6r','<b>새 자료 100벌의 판정.</b> 100벌 평균 곡선에서 kNN 은 <b>'+plateauText(pm)+'부터 평평해지고</b>, 64개에서 하한 어림 평균보다 '+f3(mk[7]-fl)+' 위입니다. 직선의 평균 곡선은 '+plateauText(pml)+'부터 평평하고 64개에서 하한 어림 평균보다 '+f3(ml[7]-fl)+' 위입니다. 벌마다 kNN 곡선이 평평해지는 지점은 '+dist.join(', ')+' 로 갈립니다. 평균 곡선의 지점('+plateauText(pm)+')보다 늦게 평평해진 벌이 <b>'+late+'벌 / 100벌</b> 이라, 「'+plateauText(pm)+'부터 평평하다」는 평균 곡선의 말이고 한 벌마다로는 더 늦은 쪽이 많습니다(0.05 라는 문턱도 이 편의 약속이라 문턱을 바꾸면 지점이 옮겨 갑니다). 이 자료 한 벌의 지점('+plateauText(pk6())+')은 그 가운데 하나입니다. 평평해진 높이가 하한 어림 가까이라는 말은 벌마다 센 64개에서의 kNN − 하한 어림으로 확인합니다. 평균 '+f3(gm)+', 가장 낮은 벌 '+f3(gmin)+' ~ 가장 높은 벌 '+f3(gmax)+' 이고, 평균은 하한 어림 평균의 '+pct(gm/fl*100,0)+' 입니다.');SHOW6=true;draw6();}
+function pk6(){return plateauOf(LCK,0.05);}
+function ret6(){H('ret6','<b>§6 의 매듭.</b> 처음 물음 — 자료를 더 모아야 하는가, 모델을 바꿔야 하는가 — 에 이 자료는 이렇게 답합니다. 이 자료 한 벌에서 kNN 은 '+plateauText(pk6())+'부터 평평하고(새 자료 100벌에서는 지점이 벌마다 갈립니다) 높이가 하한 어림 가까이라, k = '+K0+' 로 고정한 kNN 에서는 자료를 더 모으는 것도 모델을 바꾸는 것도 얻을 것이 적습니다. 직선은 자료를 더 모아도 소용이 없고 모델을 바꿔야 합니다. 곡선의 모양과 하한의 위치를 함께 봐야 판단이 서고, 곡선만 보면 평평하다는 사실만 알 뿐 그 높이가 충분한지는 알 수 없습니다.');}
+
+/* ── §7 ── */
+function fill7(){var g2=GR[0],rk=M.rk[K0],pk=plateauOf(LCK,0.05),a=SS[0];
+  var rows=[
+   {c:['1) 지금 재는 것이 알고 싶은 것인가 (질문)','알고 싶은 양을 말로 쓰고, 지금 숫자가 그 양인지 견줌 — 접촉군 응답률 대 증분 (§4)','고객 자료: 접촉군 응답률 '+f3(CR.rand.rc)+' 대 증분 '+f3(CR.rand.diff),'다르면 모델을 만지기 전에 질문과 자료 모으는 방식(무작위 배정)부터 고칩니다.']},
+   {c:['2) 오차 가운데 줄일 수 없는 몫은 얼마인가 (하한)','같은 대상을 두 번 재어 차이의 표준편차 ÷ √2 (§1), 잡음이 커질 때의 하한(§2)','화합물 자료: 하한 어림 '+f3(FE)+', kNN RMSE '+f3(rk)+' → 모델 몫 '+f3(modelShare(rk))+', 내릴 수 있는 폭 '+f3(rk-FE),'RMSE 가 하한 가까이면 튜닝을 멈춥니다. 한참 위면 내릴 수 있는 폭이 남아 있습니다.']},
+   {c:['3) 잡음의 출처를 통제할 수 있는가','제곱합 몫으로 화합물·배치·잡음을 나눔 (§3)','배치 자료(별개의 실험): 배치 몫 '+pct(a.pb)+', 반복 사이 몫 '+pct(a.prep),'배치가 크면 모델이 아니라 측정 설계(같은 날 측정·무작위 배정)를 고칩니다.']},
+   {c:['4) 점수를 매기는 표현이 정보를 버리는가','같은 RMSE 로 등급 방식과 회귀를 견줌 (§5)','화합물 자료: g = 2 등급 방식 '+f3(g2.rmseClass)+' 대 회귀 '+f3(g2.rmseReg),'버린다면 연속값으로 맞히고 마지막에 경계를 씌웁니다.']},
+   {c:['5) 자료를 더 모을까, 모델을 바꿀까','학습 곡선의 모양과 평평한 높이 (§6)','화합물 자료: kNN 이 이 한 벌에서 '+plateauText(pk)+'부터 평평(100벌에서는 벌마다 갈림), 하한 위 '+f3(LCK[7]-FE)+'. 직선은 하한 위 '+f3(LCL[7]-FE),'평평하고 하한 가까이면 그만합니다. 평평한데 하한 위면 다른 모델이나 새로운 종류의 정보를 찾습니다.']}];
+  H('tb7',tbl(['물음','재는 법','이 편에서 잰 값','결과에 따른 다음 걸음'],rows));
+  H('cn7','<b>자료마다 따로 읽는 진단.</b> 표의 값은 세 자료(고객·화합물·배치)에서 나왔고 서로 다른 실험이라 한 현장의 한 줄로 합치지 않습니다. <b>고객 자료</b>는 무작위로 모았으니 질문이 맞게 재어졌습니다(1). <b>화합물 자료</b>에서는 kNN 의 RMSE '+f3(rk)+' 가 하한 어림 '+f3(FE)+' 에 가까워 RMSE 를 내릴 수 있는 폭이 '+f3(rk-FE)+' 뿐이고(모델 몫 '+f3(modelShare(rk))+', 2), 곡선도 이 한 벌에서는 '+plateauText(pk)+'부터 평평합니다(5, 100벌에서는 지점이 벌마다 갈림). 이 화합물 자료에서는 k = '+K0+' 인 kNN 이 더 고칠 곳이 거의 없고, 점수를 더 올리려면 측정을 정밀하게 하는 길뿐입니다. 반대로 직선으로 시작했다면 RMSE '+f3(M.rl)+' 이 하한 어림에서 '+f3(M.rl-FE)+' 위에 있어(2) 모델을 바꿔야 한다는 진단이 나옵니다. <b>배치 자료</b>는 화합물 자료와 별개의 실험이라 위 진단에 더하지 않고, 화합물 자료의 두 번 잰 값이 같은 날 잰 것이라는 전제(§1)를 현장에서 확인하라는 점검 항목(3)으로만 옮겨 씁니다.');
+  var r2=[{c:['정직한 평가','15장 5겹, 30장 고르는 일까지 훈련 조 안에 넣기','이 편의 모든 RMSE 는 5겹이고, 등급 경계도 조마다 훈련 조 안에서 정합니다.']},
+   {c:['단순함','가장 단순한 모델부터 시작','직선(RMSE '+f3(M.rl)+')이 하한에서 먼 것을 확인한 뒤에 kNN 으로 옮겼습니다. 단순한 모델은 시작점이고, 부족한지는 하한과 견줘 판단합니다.']},
+   {c:['해석','29장 입력의 중요도, 16장 오차의 구성','점수를 모델 몫과 잡음으로 가르면 낮은 점수의 의미(고칠 수 있는 오차인지)를 설명할 수 있습니다.']},
+   {c:['재현성','고정 시드, 파일과 코드','이 편의 세 파일은 규칙에서 바이트 단위로 다시 만들어지고, 새 자료 100벌도 시드로 정해져 같은 결과를 냅니다.']}];
+  H('tb7b',tbl(['태도','앞 장에서','이 편에서'],r2));
+  ['tb7','tb7b'].forEach(function(id){[].forEach.call($(id).querySelectorAll('td,th'),function(e){e.classList.add('l2');});});
+  H('ret7','<b>§7 의 매듭.</b> 처음 물음 「점수가 기대에 못 미칠 때 무엇을 고쳐야 하는가」는 위 다섯 물음의 순서가 답입니다. 질문 → 하한 → 출처 → 표현 → 자료·모델 순으로 묻고, 각 물음에는 이 편이 재어 둔 도구(증분, 두 번 잰 값, 제곱합 몫, 같은 RMSE 비교, 학습 곡선)가 있습니다. 32장부터는 데이터와 데이터베이스가 이어집니다.');}
+function ret1(){var rk=M.rk[K0];H('ret1','<b>§1 의 매듭.</b> 처음 물음 — 모델을 더 고치면 얼마나 줄어드는가 — 에 이 자료는 이렇게 답합니다. 직선을 kNN 으로 바꾸어 RMSE 가 '+f3(M.rl)+' 에서 '+f3(rk)+' 로 줄었고, RMSE 를 더 내릴 수 있는 폭(하한 어림 '+f3(FE)+' 까지)은 '+f3(rk-FE)+' 이고 모델 몫은 '+f3(modelShare(rk))+' 입니다. 오차를 「모델 몫」과 「줄일 수 없는 잡음」으로 가르면 어디까지 손볼지를 정할 수 있고, 그 하한이 측정이 거칠어지면 어떻게 올라가는지가 §2 입니다.');}
+
+/* ── 초기화 ── */
+function csvA(){var s='id,x,y1,y2\n',i;for(i=0;i<N0;i++)s+=(i+1)+','+fmNum(D.x[i],3)+','+fmNum(D.y1[i])+','+fmNum(D.y2[i])+'\n';return s;}
+function csvC(){var s='id,contacted,responded\n',i;for(i=0;i<NCAM;i++)s+=(i+1)+','+CAMP.con[i]+','+CAMP.res[i]+'\n';return s;}
+function csvB(){var s='compound,batch,rep,value\n';BAT.forEach(function(r){s+=r.c+','+r.b+','+r.r+','+fmNum(r.v)+'\n';});return s;}
+function initData(){var i,rows=[];
+  for(i=0;i<N0;i++)rows.push('<tr><td>'+(i+1)+'</td><td>'+fmNum(D.x[i],3)+'</td><td>'+fmNum(D.y1[i])+'</td><td>'+fmNum(D.y2[i])+'</td></tr>');
+  H('dataTbA','<tr><th>id</th><th>x</th><th>y1</th><th>y2</th></tr>'+rows.join(''));
+  H('dataTbB','<tr><th>compound</th><th>batch</th><th>rep</th><th>value</th></tr>'+BAT.map(function(r){return '<tr><td>'+r.c+'</td><td>'+r.b+'</td><td>'+r.r+'</td><td>'+fmNum(r.v)+'</td></tr>';}).join(''));
+  rows=[];for(i=0;i<NCAM;i++)rows.push('<tr><td>'+(i+1)+'</td><td>'+CAMP.con[i]+'</td><td>'+CAMP.res[i]+'</td></tr>');
+  H('dataTbC','<tr><th>id</th><th>contacted</th><th>responded</th></tr>'+rows.join(''));
+  function tog(btn,box,name){$(btn).addEventListener('click',function(){var b=$(box),on=b.style.display==='none';b.style.display=on?'':'none';$(btn).textContent=name+(on?' 접기':' 펼치기');});}
+  tog('togA','dtabA','compounds31.csv');tog('togB','dtabB','batches31.csv');tog('togC','dtabC','campaign31.csv');
+  $('dlA').addEventListener('click',function(){dl('compounds31.csv',[csvA()]);});$('dlC').addEventListener('click',function(){dl('campaign31.csv',[csvC()]);});$('dlB').addEventListener('click',function(){dl('batches31.csv',[csvB()]);});
+  T('pyCode',PY_CODE);T('pyOut',PY_OUT);T('pyEnv',PY_ENV);}
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();}
+function init(){
+  $('s1').addEventListener('input',function(e){P1=+e.target.value;fill1();draw1();});
+  $('s2').addEventListener('input',function(e){P2=+e.target.value;fill2();draw2();});
+  $('s3').addEventListener('input',function(e){P3=+e.target.value;fill3();draw3();});
+  onBtn('f4',function(b){P4=b.getAttribute('data-v');fill4();draw4();});
+  $('s5').addEventListener('input',function(e){P5=+e.target.value;fill5();draw5();});
+  $('s6').addEventListener('input',function(e){P6=+e.target.value;fill6();draw6();});
+  $('run1').addEventListener('click',function(){runBlock('run1','pg1','blk1',fill1r);});
+  $('run2').addEventListener('click',function(){runBlock('run2','pg2','blk2',fill2r);});
+  $('run4').addEventListener('click',function(){runBlock('run4','pg4','blk4',fill4r);});
+  $('run5').addEventListener('click',function(){runBlock('run5','pg5','blk5',fill5r);});
+  $('run6').addEventListener('click',function(){runBlock('run6','pg6','blk6',fill6r);});
+  fill1();fill2();fill3();fill4();fill5();fill6();ret1();ret2();ret3();ret4();ret5();ret6();fill7();}
+window.addEventListener('resize',function(){drawAll();});
+try{boot();init();initData();drawAll();}catch(e){var m=document.createElement('pre');m.textContent='오류: '+e.message+'\n'+e.stack;document.body.insertBefore(m,document.body.firstChild);throw e;}
+
+</script>
+<script src="../../adp/tutor.js"></script>
