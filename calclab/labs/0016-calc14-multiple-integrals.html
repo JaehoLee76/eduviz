@@ -1,0 +1,1228 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8">
+<title>14장 다중적분 · 미적분 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="이중적분과 반복적분, 푸비니 정리, 극좌표 이중적분, 무게중심, 삼중적분, 원통·구면좌표, 야코비안을 직접 만지며 익히는 미적분 14장">
+<meta name="theme-color" content="#6b4fd8">
+<style>
+:root{
+  --accent:#6b4fd8; --accent2:#8f78e8; --accent-ink:#ffffff;
+  --ink:#2a2535; --soft:#5f586d; --paper:#faf8ff; --card:#ffffff;
+  --rule:#e2dcf3; --code:#f3f0fb; --tint:#efeafd;
+  --good:#1f8f62; --warn:#b8681f; --bad:#c4415a;
+  --f:#6b4fd8; --d:#b7800f; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a84a0; --gr:#ece8f6;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  --accent:#b99cff; --accent2:#d3c2ff; --accent-ink:#1a1230;
+  --ink:#ece8f6; --soft:#aaa3bc; --paper:#14111c; --card:#1d1928;
+  --rule:#352e48; --code:#1a1625; --tint:#241e34;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#b99cff; --d:#ffd27a; --r:#7ee0b0; --b:#7ab8ff; --p:#f4a0c0; --ax:#8c86a0; --gr:#2a2438;
+}}
+:root[data-theme="dark"]{
+  --accent:#b99cff; --accent2:#d3c2ff; --accent-ink:#1a1230;
+  --ink:#ece8f6; --soft:#aaa3bc; --paper:#14111c; --card:#1d1928;
+  --rule:#352e48; --code:#1a1625; --tint:#241e34;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#b99cff; --d:#ffd27a; --r:#7ee0b0; --b:#7ab8ff; --p:#f4a0c0; --ax:#8c86a0; --gr:#2a2438;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:2.1rem 0 1.8rem;margin-bottom:1.4rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.part{margin:3rem 0 .4rem;font-size:.82rem;font-weight:800;letter-spacing:.14em;color:var(--accent)}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq math[display=block]{margin:.45rem 0}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button,.seg button{min-height:40px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:.4rem;margin:.1rem 0 .6rem}
+.seg button.on,.btns button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.8rem 1rem;margin:1.1rem 0}
+.ask ul{margin:.3rem 0 0;padding-left:1.1rem}.ask li{margin:.2rem 0}
+details.toc{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.6rem 1rem;margin:0 0 1rem}
+details.toc summary{font-weight:800;color:var(--accent);cursor:pointer;min-height:30px}
+details.toc ol{margin:.4rem 0;padding-left:1.4rem;columns:2;column-gap:1.6rem;font-size:.9rem}
+details.toc li{break-inside:avoid;margin:.15rem 0}
+details.toc a{color:var(--ink);text-decoration:none}
+details.toc .tp{font-weight:800;color:var(--accent);list-style:none;margin-left:-1.4rem;margin-top:.5rem}
+.labnav{display:flex;gap:.6rem;flex-wrap:wrap;margin:2.4rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule)}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav .sp{flex:1}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  details.toc ol{columns:1}.hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}
+  math{font-size:1.12rem}.lab{padding:.75rem}
+  table.mini th,table.mini td{padding:.3rem .2rem}}
+
+code{overflow-wrap:anywhere}
+.ctrl[hidden]{display:none}
+table.mini td{min-width:2.2em}
+td.on{background:color-mix(in srgb,var(--accent) 22%,transparent);font-weight:800}
+td.mir{background:color-mix(in srgb,var(--p) 18%,transparent)}
+.read table{margin:.5rem 0}
+.exwrap{margin-top:.4rem}
+.exq{border-top:1px dashed var(--rule);padding:.6rem 0 .3rem}
+.exq:first-child{border-top:0}
+.exq p{margin:.3rem 0}
+.exin{display:flex;gap:.5rem;flex-wrap:wrap;margin:.3rem 0}
+.exin input{min-height:44px;width:9rem;max-width:100%;padding:.3rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:1rem}
+.exin button,.opts .fb{min-height:44px;padding:.35rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.3rem 0}
+.opts .fb{text-align:left;font-weight:500;line-height:1.45;color:var(--ink)}
+.opts .fb.okm{background:color-mix(in srgb,var(--good) 20%,transparent);border-color:var(--good)}
+.opts .fb.nom{background:color-mix(in srgb,var(--bad) 16%,transparent);border-color:var(--bad)}
+.fdb{min-height:1.2em;font-size:.93rem}
+.fdb .ok{color:var(--good)}.fdb .no{color:var(--bad)}
+details.sol{margin:.3rem 0}details.sol summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:36px;display:flex;align-items:center}
+details.sol>div{background:var(--code);border-radius:8px;padding:.5rem .8rem;margin-top:.2rem;font-size:.93rem}
+.labnav.bot{margin-top:2rem}
+table{font-size:.86rem}
+th,td{padding:.3rem .35rem}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.9rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace}
+h3 .no{margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.tolnote{font-size:.86rem;color:var(--soft)}
+main a{color:var(--accent)}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 118px}}
+
+math .v,math mi.v{font-weight:800}
+math:not([display=block]){font-size:1.05em}
+.note math{font-size:1.3em}
+.exwrap{margin-top:.4rem}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);else document.documentElement.removeAttribute("data-theme");}catch(e){}</script>
+</head><body>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">CALCULUS LAB · 14장 다중적분</p>
+  <h1>다중적분 — 곡면 아래 부피를 칸으로 쌓고, 한 변수씩 풀고, 좌표를 바꾸기</h1>
+  <p class="goal">이 장은 두 물음에서 시작합니다. <b>1)</b> 6장에서는 곡선 아래 넓이를 직사각형 띠로 채웠습니다. 입력이 둘인 함수의 곡면 아래 부피는 무엇으로 채워야 할까요? 그리고 칸이 수백 개가 되는 합을 어떻게 계산할까요? <b>2)</b> 바닥이 원이거나 입체가 공 모양이면 직사각형 칸이 잘 맞지 않습니다. 칸의 모양을 바꾸면 합의 식에 어떤 값이 새로 곱해져야 하고, 그 값은 왜 생길까요?</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 그림과, 실험 상자 맨 아래의 숫자 상자(이 문서에서는 <b>결과 칸</b>이라 부릅니다)의 값이 모두 함께 바뀝니다. 3차원 실험 상자의 그림은 <b>마우스로 끌면 돌아갑니다</b>(터치에서는 좌우로 끌면 돌아가고, 위아래 각도는 「시점」 막대로 바꿉니다). 시점을 바꿔도 값은 바뀌지 않고, 보는 쪽만 달라집니다. 결과 칸의 <b>✓</b> 는 두 값이 같다는 표시입니다. 컴퓨터는 소수를 이진수로 바꿔 계산하기 때문에 이론으로는 정확히 같거나 0 인 값에서도 10⁻¹⁶ 쯤의 어긋남이 생길 수 있습니다(10⁻⁹ 는 0.000000001 로, 소수점 아래 아홉째 자리입니다). 그래서 같은 양을 정확히 구하는 두 길(예: 반복적분의 두 순서)은 어긋남이 10⁻⁹ 이하이면 같다고 보고, 칸을 세어 어림한 값끼리 견줄 때는 그 줄에 적힌 오차를 씁니다. 0 이어야 하는 값이 정확히 0 이면 「0」, 10⁻¹³ 보다 작으면 「10⁻¹³ 보다 작음」이라 적습니다. 절 끝의 <b>연습</b>은 답을 쓰거나 고른 뒤에 <b>풀이 보기</b>를 열어 확인하시면 됩니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요.<br>
+  <b>아는 것으로 보는 것</b>: 13장까지의 내용입니다. 특히 띠를 더해 곡선 아래 넓이를 만드는 리만합과 정적분(<a href="./0008-calc06-integrals.html#s1">6장 1절</a>, <a href="./0008-calc06-integrals.html#s2">2절</a>), 원시함수로 한 번에 구하는 기본정리(<a href="./0008-calc06-integrals.html#s4">6장 4절</a>), 단면의 넓이를 쌓아 부피를 얻는 방법(<a href="./0009-calc07-applications-of-integration.html#s2">7장 2절</a>), 치환적분(<a href="./0010-calc08-techniques-of-integration.html#s1">8장 1절</a>), 극좌표와 부채꼴 넓이(<a href="./0012-calc10-parametric-polar.html#s4">10장 4절</a>, <a href="./0012-calc10-parametric-polar.html#s6">6절</a>), 두 화살표가 만드는 평행사변형의 넓이인 외적(<a href="./0014-calc12-vectors-space.html#s5">12장 5절</a>), 한 변수만 움직이는 편미분과 연쇄법칙(<a href="./0015-calc13-partial-derivatives.html#s3">13장 3절</a>, <a href="./0015-calc13-partial-derivatives.html#s7">7절</a>)을 다시 만납니다.
+</div>
+
+<details class="toc"><summary>이 장의 순서 보기 (본문 7절 + 심화 2절)</summary>
+<ol>
+  <li class="tp">본문</li>
+  <li><a href="#s1">부피를 기둥으로 쌓기 — 이중적분</a></li>
+  <li><a href="#s2">한 변수씩 — 반복적분과 푸비니 정리</a></li>
+  <li><a href="#s3">바닥이 직사각형이 아닐 때 — 일반 영역과 순서 바꾸기</a></li>
+  <li><a href="#s4">둥근 바닥에는 극좌표 — dA = r dr dθ</a></li>
+  <li><a href="#s5">판을 한 점으로 받치기 — 무게중심</a></li>
+  <li><a href="#s6">공간을 채우는 적분 — 삼중적분</a></li>
+  <li><a href="#s7">공간의 좌표 — 원통좌표와 구면좌표의 부피 요소</a></li>
+  <li class="tp">심화</li>
+  <li><a href="#sA">좌표를 바꾸면 넓이가 변한다 — 야코비안</a></li>
+  <li><a href="#sB">극좌표로 푸는 가우스 적분</a></li>
+  <li class="tp">마무리</li>
+  <li><a href="#sEnd">처음 두 물음으로 돌아오기</a></li>
+</ol></details>
+
+<p class="part">본문 · 부피를 칸으로 쌓고, 한 변수씩 풀고, 둥근 모양은 좌표를 바꿔서</p>
+<section id="s1">
+<h2><span class="no">1</span>부피를 기둥으로 쌓기 — 이중적분</h2>
+<div class="bridge">6장에서는 곡선 아래 넓이를 폭 Δx 인 띠로 채웠습니다(<a href="./0008-calc06-integrals.html#s1">6장 1절</a>). 이 절은 같은 생각을 곡면 아래 부피로 옮깁니다. 곡면은 13장 1절에서 만난 z = f(x, y) 입니다(<a href="./0015-calc13-partial-derivatives.html#s1">13장 1절</a>).</div>
+<p>먼저 막히는 곳을 봅니다. 6장의 방법은 곡선 아래를 띠로 잘랐고, 띠의 바닥은 x 축 위의 선분이었습니다. 곡면 아래라면 바닥이 선분이 아니라 평면의 한 조각입니다. 선분 하나 위에 선 부분은 두께가 0 인 얇은 벽이라 부피가 없습니다. 그러므로 바닥을 선분이 아니라 <b>넓이를 가진 조각</b>으로 잘라야 합니다.</p>
+<p>가장 단순한 조각은 직사각형입니다. 곡면 밑에 깔린 바닥의 영역을 <b>바닥 영역 B</b> 라 부르겠습니다(이 장에서 B 는 늘 바닥 영역을 가리킵니다). B 를 가로로 n 칸, 세로로 n 칸의 <b>격자 (grid)</b> 로 나누면 칸이 n² 개이고, 칸 하나의 가로를 Δx, 세로를 Δy 라 할 때 칸 하나의 넓이는 아래와 같습니다.</p>
+<div class="eq"><span class="eqlab">칸의 넓이</span>
+<math display="block"><mrow><mrow><mo>Δ</mo><mi>A</mi></mrow><mo>=</mo><mrow><mo>Δ</mo><mi>x</mi></mrow><mrow><mo>Δ</mo><mi>y</mi></mrow></mrow></math></div>
+<p>칸 하나 위에 높이가 그 칸 한가운데의 f 값인 기둥을 세우면 기둥의 부피는 (높이) × (밑넓이) = f · ΔA 입니다. 기둥을 모두 더한 합을 <b>이중합 (double sum)</b> 이라 합니다. 합이 가로 방향 한 번, 세로 방향 한 번, 두 겹이어서 붙은 이름입니다.</p>
+<div class="eq"><span class="eqlab">이중합 (double sum)</span>
+<math display="block"><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><mrow><mo>Δ</mo><mi>A</mi></mrow></mrow></math>
+<span class="note">바닥 영역을 가로 n 칸, 세로 n 칸으로 나눴을 때의 이중합입니다. 가로로 i 번째, 세로로 j 번째 칸의 한가운데 점이 (<math><msub><mi>x</mi><mi>i</mi></msub></math>, <math><msub><mi>y</mi><mi>j</mi></msub></math>) 이고, ΔA 는 칸 하나의 넓이입니다. 기둥 하나의 부피는 높이 f(<math><msub><mi>x</mi><mi>i</mi></msub></math>, <math><msub><mi>y</mi><mi>j</mi></msub></math>) 에 밑넓이 ΔA 를 곱한 값입니다.</span></div>
+<p>6장의 정적분이 "띠의 합의 극한"이었듯이, 칸을 한없이 잘게 할 때 이중합이 모이는 수를 <b>이중적분 (double integral)</b> 이라 합니다. 기호 ∬ 는 적분 기호를 두 개 겹쳐 쓴 것으로, 합이 두 겹이라는 표시입니다.</p>
+<div class="eq"><span class="eqlab">이중적분 (double integral)</span>
+<math display="block"><mrow><msub><mo>∬</mo><mi>B</mi></msub><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>A</mi></mrow></mrow></math><math display="block"><mrow><mo>=</mo><munder><mi>lim</mi><mrow><mi>n</mi><mo>→</mo><mo>∞</mo></mrow></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><mrow><mo>Δ</mo><mi>A</mi></mrow></mrow></math>
+<span class="note">칸을 한없이 잘게(n → ∞) 나눌 때 이중합이 모이는 수입니다. dA 는 한없이 작아진 칸의 넓이 ΔA 를 뜻합니다. 바닥 영역에서 f 가 이어져 있으면 이 수가 있습니다(증명은 하지 않습니다).</span></div>
+<p>이 절의 곡면은 돔 모양 f(x, y) = 2 − (x² + y²) ÷ 4 이고, 바닥 영역 B 는 −2 ≤ x ≤ 2, −2 ≤ y ≤ 2 인 한 변 4 의 정사각형입니다. 가운데에서 높이가 2 이고 바깥으로 갈수록 낮아져 모서리 (2, 2) 에서 0 이 되므로, 곡면은 B 위에서 늘 0 이상입니다. 6장 1절에서 띠의 높이를 띠 안의 가장 낮은 곳과 가장 높은 곳에서 읽어 아래합과 위합으로 끼웠듯이, 기둥도 같은 방법으로 셉니다. 칸 안에서 가장 낮은 높이로 세우면 <b>아래합</b>, 가장 높은 높이로 세우면 <b>위합</b>, 한가운데 높이로 세우면 <b>중점합</b>입니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 칸을 잘게 할수록 기둥의 합은 한 수로 모인다</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 칸 수 n 막대를 늘리며 기둥이 가늘어지고 결과 칸의 이중합이 어떻게 변하는지 보세요. 2) 「칸 안의 가장 낮은 곳」과 「가장 높은 곳」 단추로 기둥을 바꿔 보며 아래합이 늘 위합보다 작은지, n 이 커지면 둘이 가까워지는지 보세요. 3) 금색 테두리 칸의 기둥 부피 f · ΔA 가 결과 칸에서 어떻게 계산되는지 보세요. 4) 그림을 끌어 돌려 기둥 윗면의 높이(색)가 가운데 쪽이 가장 높은지 보세요. 5) 맨 아래 표에서 n 이 2 배가 될 때마다 위합과 아래합의 차이가 얼마씩 줄어드는지 보세요.</p>
+  <div class="seg" id="m1"><button type="button" data-v="c" class="on">칸 한가운데의 높이</button><button type="button" data-v="lo">칸 안의 가장 낮은 곳</button><button type="button" data-v="hi">칸 안의 가장 높은 곳</button></div>
+  <canvas id="cv1"></canvas>
+  <div class="legend"><span><i class="sw" style="background:linear-gradient(90deg,var(--b),var(--f),var(--d));width:3em;height:.5em"></i>기둥 높이: 낮음 → 높음</span><span><i class="sw" style="background:var(--d)"></i>값을 살펴보는 칸 (점 (1, 1) 이 든 칸)</span></div>
+  <div class="ctrl"><label for="n1">가로·세로 칸 수 n</label><input type="range" id="n1" min="1" max="24" step="1" value="4"><output id="n1o"></output></div>
+  <div class="ctrl"><label for="ya1">시점 좌우 돌리기</label><input type="range" id="ya1" min="0" max="360" step="1" value="35"><output id="ya1o"></output></div>
+  <div class="ctrl"><label for="pa1">시점 위아래 각</label><input type="range" id="pa1" min="0" max="85" step="1" value="35"><output id="pa1o"></output></div>
+  <div class="btns"><button type="button" id="v1a">사선</button><button type="button" id="v1b">정면</button><button type="button" id="v1c">위에서</button><button type="button" id="z1">처음 값으로</button></div>
+  <div class="read" id="r1"></div>
+  <div class="tbwrap"><table class="mini" id="t1"></table></div>
+</div>
+
+<p>실험에서 본 것이 셋입니다. 첫째, n 을 늘리면 기둥이 가늘어지고 이중합이 한 수로 모입니다. 칸이 하나뿐일 때는 기둥 하나가 곡면을 크게 어긋나게 덮어 합이 <b id="c1a">…</b> 이지만, 촘촘하게 나눈 합은 <b id="c1b">…</b> 입니다. 둘째, 아래합은 아래에서, 위합은 위에서 다가와 둘 사이에 촘촘한 합이 끼어 있고, 아래 표에서 n 이 2 이상일 때 n 이 2 배가 될 때마다 위합과 아래합의 차이가 절반이 됩니다. 셋째, 기둥을 어디서 읽어도(아래·가운데·위) n 이 크면 같은 수로 모입니다. 이중적분은 6장의 정적분처럼 읽는 자리와 상관없이 정해지는 수입니다.</p>
+<p>다만 문제가 남습니다. 칸이 n² 개여서 n 을 2 배로 하면 계산이 4 배로 늘고, 손으로는 n = 4 도 벅찹니다. 6장의 정적분은 원시함수로 한 번에 구했는데(<a href="./0008-calc06-integrals.html#s4">6장 4절</a>), 이중합에도 그런 길이 있을까요? 다음 절이 그 길입니다.</p>
+<div class="qna" data-label="기둥의 윗면이 곡면과 어긋나는데 괜찮은가요?" data-q="기둥의 윗면이 곡면과 어긋나는데 괜찮은가요?">어긋나는 몫은 칸이 작아질수록 줄어듭니다. 칸 안에서 곡면의 높이가 달라지는 폭이 작아지기 때문입니다. 실험 1 의 아래합과 위합이 그 폭을 직접 보여 줍니다. 아래합은 칸 안의 가장 낮은 높이로, 위합은 가장 높은 높이로 세운 기둥의 합이어서 진짜 부피가 둘 사이에 있고, 둘의 차이가 n 을 늘릴 때 0 으로 가므로 어긋남도 0 으로 갑니다. 곡면이 이어져 있다는 가정이 이 일을 보장합니다.</div>
+<div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요. 숫자 칸에는 계산이 끝난 수 하나를 쓰세요. 소수로 쓰되 분수(1/3)나 쉼표 소수점(0,5)도 되고, 마이너스는 − 나 - 모두 됩니다. 쉼표는 소수점으로 읽으므로 1,000 처럼 천 단위 쉼표는 쓰지 마세요. 곱셈(2×3)이나 대분수(1 1/4)는 읽지 않으니 계산해서 6 이나 5/4 로 쓰시고, π 나 √ 가 든 답은 소수로 써 주세요. 문항에 적힌 오차 안이면 정답입니다.</div>
+  <div class="exwrap" id="ex1"></div>
+</section>
+
+<section id="s2">
+<h2><span class="no">2</span>한 변수씩 — 반복적분과 푸비니 정리</h2>
+<div class="bridge">앞 절에서 칸이 n² 개인 이중합을 만들었습니다. 이 절은 그 합을 6장의 정적분 두 번으로 바꿉니다. 쓰는 도구는 세 가지입니다. <a href="./0008-calc06-integrals.html#s4">6장 4절</a>의 원시함수, 단면의 넓이를 쌓아 부피를 얻는 <a href="./0009-calc07-applications-of-integration.html#s2">7장 2절</a>의 방법, 한 변수를 붙잡고 다른 변수만 움직이는 <a href="./0015-calc13-partial-derivatives.html#s3">13장 3절</a>의 생각입니다.</div>
+<p>먼저 막히는 곳을 봅니다. 정의대로 하면 기둥 n² 개를 모두 더해야 합니다. 그런데 기둥들은 가로줄(y 가 같은 칸들)로 묶을 수 있습니다. 가로줄 하나의 기둥들을 먼저 더하고 그 줄들의 합을 세로로 더해도 총합은 같습니다. 유한한 합은 더하는 순서를 바꿔도 같기 때문입니다.</p>
+<p>가로줄 하나의 부피를 봅니다. y 를 한 값 y₀ 로 붙잡으면 곡면을 평면 y = y₀ 로 자른 단면이 곡선 z = f(x, y₀) 이고, 13장 3절에서 y 를 붙잡아 만든 바로 그 곡선입니다. 이 곡선 아래 넓이는 6장의 정적분이어서 x 에 대한 정적분으로 구합니다. 이것을 y 의 함수로 보아 <b>g(y)</b> 라 쓰겠습니다. 두께 Δy 인 가로줄 하나의 부피는 g(y) × Δy 로 어림되고, 줄들을 모두 더해 Δy → 0 으로 가져가면 단면의 넓이를 쌓은 것이 되어(<a href="./0009-calc07-applications-of-integration.html#s2">7장 2절</a>) y 에 대한 정적분이 됩니다.</p>
+<div class="eq"><span class="eqlab">돔의 가로줄 단면의 넓이 (y 를 붙잡고 x 로 적분)</span>
+<math display="block"><mrow><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mo>−</mo><mn>2</mn><mn>2</mn></msubsup><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>−</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>4</mn></mfrac><mo>−</mo><mfrac><msup><mi>y</mi><mn>2</mn></msup><mn>4</mn></mfrac><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>x</mi></mrow></mrow></mrow></math>
+<span class="note">이 절의 바닥 영역은 −2 ≤ x ≤ 2, 0 ≤ y ≤ 2 인 직사각형이고 곡면은 앞 절의 돔입니다. 안쪽 적분에서 y 는 상수로 보고 x 에 대한 원시함수(<a href="./0008-calc06-integrals.html#s4">6장 4절</a>)를 씁니다.</span></div>
+<p>한 번에 한 변수씩 적분하는 것을 <b>반복적분 (iterated integral)</b> 이라 합니다. 안쪽 적분을 먼저 하고, 그 결과를 바깥 적분으로 다시 적분합니다. 안쪽을 x 로 할지 y 로 할지는 고를 수 있어서 반복적분은 두 가지가 있습니다(y 로 먼저 적분할 때의 단면 넓이는 같은 방식으로 x 의 함수 h(x) 입니다).</p>
+<div class="eq"><span class="eqlab">안쪽을 x 로 먼저, 바깥을 y 로 (반복적분)</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mi>c</mi><mi>d</mi></msubsup><mo stretchy="false">(</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>x</mi></mrow><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>y</mi></mrow></mrow></math>
+<span class="note">안쪽 적분은 y 를 붙잡고 x 만 움직여 단면의 넓이를 구하고, 바깥 적분은 그 넓이를 y 로 쌓습니다. 바닥 영역 B 는 a ≤ x ≤ b, c ≤ y ≤ d 인 직사각형입니다.</span></div>
+<div class="eq"><span class="eqlab">안쪽을 y 로 먼저, 바깥을 x 로</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mo stretchy="false">(</mo><msubsup><mo>∫</mo><mi>c</mi><mi>d</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>y</mi></mrow><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>x</mi></mrow></mrow></math></div>
+<p>두 반복적분이 이중적분과 같다는 것이 <b>푸비니 정리</b>입니다. 가로줄로 묶든 세로줄로 묶든 이중합이 같다는 사실을, 칸을 한없이 잘게 한 극한까지 가져가도 된다는 말입니다. 증명은 하지 않고, 실험으로 두 순서의 값을 견줍니다. 가정(f 가 이어져 있음)이 왜 필요한지는 다음 절에서 반례로 봅니다.</p>
+<div class="eq"><span class="eqlab">푸비니 정리 (Fubini's theorem)</span>
+<math display="block"><mrow><msub><mo>∬</mo><mi>B</mi></msub><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>A</mi></mrow></mrow></math><math display="block"><mrow><mo>=</mo><msubsup><mo>∫</mo><mi>c</mi><mi>d</mi></msubsup><mo stretchy="false">(</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>x</mi></mrow><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>y</mi></mrow></mrow></math><math display="block"><mrow><mo>=</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mo stretchy="false">(</mo><msubsup><mo>∫</mo><mi>c</mi><mi>d</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>y</mi></mrow><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>x</mi></mrow></mrow></math>
+<span class="note">f 가 직사각형 B 에서 이어져 있으면 세 값이 모두 같습니다. 증명은 하지 않습니다.</span></div>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 단면의 넓이를 쌓아 부피 만들기 (직사각형 바닥)</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「x 먼저」에서 자르는 자리 c 를 0 에서 2 까지 움직이며 단면 넓이 g(c) 가 c 에 따라 어떻게 달라지는지(오른쪽 그림의 곡선 높이)와, 쌓인 부피(곡선 아래 칠한 넓이)가 어떻게 늘어나는지 보세요. 2) 결과 칸에서 안쪽 적분을 수로 계산한 값과 원시함수로 쓴 닫힌 식의 값이 같은지(✓) 보세요. 3) 「y 먼저」로 바꿔 단면이 세로줄이 되는 것과 곡선 모양이 달라지는 것을 보세요. 4) 끝(c 가 최댓값)까지 쌓았을 때 두 순서의 전체 부피가 같은지 보세요.</p>
+  <div class="seg" id="m2"><button type="button" data-v="x" class="on">x 먼저 (가로줄)</button><button type="button" data-v="y">y 먼저 (세로줄)</button></div>
+  <div class="pair"><canvas id="cv2a"></canvas><canvas id="cv2b"></canvas></div>
+  <div class="legend"><span><i class="sw" style="background:var(--ink)"></i>지금 단면을 자르는 줄</span><span><i class="sw" style="background:var(--r)"></i>지금까지 쌓은 부분</span><span><i class="sw" style="background:linear-gradient(90deg,var(--b),var(--f),var(--d));width:3em;height:.5em"></i>곡면의 높이</span></div>
+  <div class="ctrl"><label for="c2">자르는 자리 c</label><input type="range" id="c2" min="0" max="2" step="0.1" value="0.6"><output id="c2o"></output></div>
+  <div class="btns"><button type="button" id="e2">끝까지 쌓기</button><button type="button" id="z2">처음 값으로</button></div>
+  <div class="read" id="r2"></div>
+</div>
+
+<p>실험에서 본 것이 셋입니다. 첫째, 단면의 넓이는 줄마다 다른 수입니다. 가로줄 단면은 돔의 꼭대기를 지나는 y = 0 에서 가장 넓고 가장자리로 갈수록 좁아집니다. 둘째, 단면의 넓이 곡선 아래를 c 까지 칠한 부분이 c 까지 쌓인 부피이고, 끝까지 쌓으면 입체 전체의 부피입니다. 셋째, 두 순서는 곡선 모양도 줄도 다르지만 끝까지 쌓은 전체 부피가 같습니다. 정의대로 기둥을 세던 이중합이 6장의 정적분 두 번으로 바뀌었고, 안쪽 적분 값이 원시함수로 쓴 닫힌 식과 같아서 손으로도 풀 수 있습니다.</p>
+<div class="qna" data-label="안쪽 적분에서 y 는 왜 상수로 보나요?" data-q="안쪽 적분에서 y 는 왜 상수로 보나요?">안쪽 적분은 가로줄 하나, 곧 y 를 한 값으로 붙잡은 단면의 넓이를 구하는 일이기 때문입니다. 줄 위에서는 x 만 움직이고 y 는 줄마다 정해진 값입니다. 13장 3절에서 한 변수를 붙잡고 다른 변수만 움직였던 것과 같은 생각입니다. 바깥 적분에서 비로소 y 를 움직입니다.</div>
+<div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요.</div>
+  <div class="exwrap" id="ex2"></div>
+</section>
+
+<section id="s3">
+<h2><span class="no">3</span>바닥이 직사각형이 아닐 때 — 일반 영역과 순서 바꾸기</h2>
+<div class="bridge">앞 절의 반복적분은 바닥이 직사각형이어서 안쪽 적분의 한계가 숫자였습니다. 이 절은 바닥이 삼각형처럼 비스듬한 변을 가질 때를 다룹니다. 두 순서가 정말 같은지, 순서를 고를 자유가 왜 값진지, 같다는 보장이 어디서 무너지는지도 봅니다.</div>
+<p>먼저 막히는 곳을 봅니다. 바닥이 삼각형 0 ≤ y ≤ x ≤ 2 라면 가로줄의 길이가 줄마다 다릅니다. y = 0 인 줄은 x 가 0 에서 2 까지이지만, y = 1 인 줄은 x 가 1 에서 2 까지입니다. 그러니 안쪽 적분의 한계를 숫자 하나로 쓸 수 없고, <b>바깥 변수에 따라 달라지는 식</b>으로 써야 합니다. 세로줄로 자르면 x 를 정했을 때 줄이 y = 0 에서 y = x 까지입니다.</p>
+<div class="eq"><span class="eqlab">삼각형 바닥 (0 ≤ y ≤ x ≤ 2), x 를 안쪽으로</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>2</mn></msubsup><mo stretchy="false">(</mo><msubsup><mo>∫</mo><mi>y</mi><mn>2</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>x</mi></mrow><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>y</mi></mrow></mrow></math>
+<span class="note">가로줄의 높이 y 를 정하면 줄은 x = y 에서 x = 2 까지입니다. 안쪽 적분의 한계가 y 에 따라 달라집니다.</span></div>
+<div class="eq"><span class="eqlab">같은 바닥, y 를 안쪽으로</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>2</mn></msubsup><mo stretchy="false">(</mo><msubsup><mo>∫</mo><mn>0</mn><mi>x</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>y</mi></mrow><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>x</mi></mrow></mrow></math>
+<span class="note">세로줄의 자리 x 를 정하면 줄은 y = 0 에서 y = x 까지입니다.</span></div>
+<p>이렇게 한계가 변수인 반복적분도 6장의 정적분 두 번입니다. 안쪽 적분이 끝나면 바깥 변수만 남아 6장의 정적분이 됩니다. 바닥 영역이 어떤 모양이든 줄을 하나 정했을 때 줄이 어디서 시작해 어디서 끝나는지만 쓸 수 있으면 같은 방법이 통합니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 삼각형 바닥을 두 순서로 쌓기</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「x 먼저」에서 c 를 올리며 안쪽 한계가 어떻게 바뀌는지(한계 줄), 쌓인 부분이 아래쪽 띠(가로줄들)가 되는지 보세요. 2) 「y 먼저」로 바꾸면 쌓인 부분이 왼쪽 띠(세로줄들)가 되는지, 같은 c 에서도 쌓인 부피가 두 순서에서 다른지 보세요. 3) 끝(c = 2)까지 쌓으면 두 순서의 전체 값이 같은지(✓), 닫힌 식의 값과도 같은지 보세요. 4) 안쪽 적분의 값이 닫힌 식과 같은지 보세요.</p>
+  <div class="seg" id="m3"><button type="button" data-v="x" class="on">x 먼저 (가로줄)</button><button type="button" data-v="y">y 먼저 (세로줄)</button></div>
+  <div class="pair"><canvas id="cv3a"></canvas><canvas id="cv3b"></canvas></div>
+  <div class="legend"><span><i class="sw" style="background:var(--ink)"></i>지금 단면을 자르는 줄</span><span><i class="sw" style="background:var(--r)"></i>지금까지 쌓은 부분</span><span><i class="sw" style="background:linear-gradient(90deg,var(--b),var(--f),var(--d));width:3em;height:.5em"></i>곡면의 높이</span></div>
+  <div class="ctrl"><label for="c3">자르는 자리 c</label><input type="range" id="c3" min="0" max="2" step="0.05" value="0.8"><output id="c3o"></output></div>
+  <div class="btns"><button type="button" id="e3">끝까지 쌓기</button><button type="button" id="z3">처음 값으로</button></div>
+  <div class="read" id="r3"></div>
+</div>
+
+<p>실험에서 본 것이 셋입니다. 첫째, 같은 c 에서 두 순서가 쌓은 조각이 다릅니다. x 먼저는 아래쪽 띠, y 먼저는 왼쪽 띠를 쌓아서 중간 값이 서로 다릅니다. 둘째, 끝까지 쌓으면 둘 다 삼각형 전체를 채워서 같은 값이 됩니다. 셋째, 한계는 줄에 따라 달라지고, 안쪽 적분을 먼저 끝낸 뒤에야 바깥 변수만 남습니다.</p>
+<p><b>순서를 고르는 자유는 값집니다.</b> 한쪽 순서로는 안쪽 적분이 식으로 풀리지 않는데 다른 쪽 순서로는 바로 풀리는 함수가 있습니다. 바닥 0 ≤ y ≤ x ≤ 1 위에서 e^(x²) 꼴을 적분하는 경우가 그렇습니다.</p>
+<div class="eq"><span class="eqlab">안쪽을 x 로 하면 막히는 예</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mo stretchy="false">(</mo><msubsup><mo>∫</mo><mi>y</mi><mn>1</mn></msubsup><msup><mi>e</mi><msup><mi>x</mi><mn>2</mn></msup></msup><mrow><mi>d</mi><mi>x</mi></mrow><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>y</mi></mrow></mrow></math>
+<span class="note">바닥은 0 ≤ y ≤ x ≤ 1 입니다. e^(x²) 꼴에는 식으로 쓸 수 있는 원시함수가 없습니다(<a href="./0010-calc08-techniques-of-integration.html#sB">8장 심화 B</a>의 종 모양 곡선도 같았습니다).</span></div>
+<div class="eq"><span class="eqlab">순서를 바꾼 같은 적분</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mo stretchy="false">(</mo><msubsup><mo>∫</mo><mn>0</mn><mi>x</mi></msubsup><msup><mi>e</mi><msup><mi>x</mi><mn>2</mn></msup></msup><mrow><mi>d</mi><mi>y</mi></mrow><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>x</mi></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>x</mi><msup><mi>e</mi><msup><mi>x</mi><mn>2</mn></msup></msup><mrow><mi>d</mi><mi>x</mi></mrow></mrow></math>
+<span class="note">안쪽에서 x 는 상수여서 e^(x²) 꼴이 밖으로 나오고 y 로 적분하면 x 가 곱해집니다. 남은 적분은 <a href="./0010-calc08-techniques-of-integration.html#s1">8장 1절</a>의 치환 u = x² 으로 풀립니다.</span></div>
+<div class="read" id="r3e"></div>
+<p><b>순서를 바꿔도 된다는 보장에는 조건이 있습니다.</b> 푸비니 정리는 f 가 바닥에서 이어져 있다고 가정했습니다. 이 가정이 무너진 함수에서는 두 순서의 값이 달라질 수 있습니다.</p>
+<div class="eq"><span class="eqlab">반례의 함수</span>
+<math display="block"><mrow><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><msup><mi>y</mi><mn>2</mn></msup></mrow><msup><mrow><mo stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mfrac></mrow></math>
+<span class="note">바닥은 0 ≤ x ≤ 1, 0 ≤ y ≤ 1 인 정사각형입니다. 점 (0, 0) 에서는 분모가 0 이어서 f 가 정해지지 않고, 그 근처에서는 값이 한없이 커집니다.</span></div>
+<div class="read" id="r3c"></div>
+<p>같은 함수인데 안쪽을 x 로 하면 음수가, y 로 하면 양수가 나옵니다. 까닭은 이렇습니다. 점 (0, 0) 근처에서 f 의 값이 한없이 커져서, 기둥을 세운 합 자체가 정해지지 않습니다. 양쪽의 값이 모두 크기가 한없이 커져 서로 지우는 방식에 따라 달라지는 것입니다(이 설명도 증명은 생략합니다). 그래서 푸비니 정리를 쓸 때는 f 가 바닥 영역에서 이어져 있는지부터 확인해야 합니다. 이 장의 나머지에서 쓰는 함수는 모두 이어져 있습니다.</p>
+<div class="qna" data-label="어느 순서로 계산하는 것이 좋은지 어떻게 정하나요?" data-q="어느 순서로 계산하는 것이 좋은지 어떻게 정하나요?">두 가지를 봅니다. 하나는 안쪽 적분이 원시함수로 풀리는가입니다. 위의 예처럼 한쪽은 막히고 다른 쪽은 풀리는 함수가 있습니다. 다른 하나는 바닥 영역의 한계가 쉽게 쓰이는가입니다. 줄 하나가 시작하고 끝나는 자리가 한 식으로 깔끔하게 쓰이는 방향이 계산이 쉽습니다. 둘 다 막히면 이 장 4절부터 나오는 좌표 바꾸기를 씁니다.</div>
+<div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요.</div>
+  <div class="exwrap" id="ex3"></div>
+</section>
+
+<section id="s4">
+<h2><span class="no">4</span>둥근 바닥에는 극좌표 — dA = r dr dθ</h2>
+<div class="bridge">앞 절까지의 바닥은 직선으로 둘러싸인 모양이었습니다. 이 절은 바닥이 원판일 때를 다룹니다. 쓰는 도구는 10장의 극좌표(<a href="./0012-calc10-parametric-polar.html#s4">10장 4절</a>)와 부채꼴의 넓이 ½r²Δθ(<a href="./0012-calc10-parametric-polar.html#s6">10장 6절</a>)입니다.</div>
+<p>먼저 막히는 곳을 봅니다. 반지름 R 인 원판을 가로줄로 자르면 줄 하나가 x = −√(R² − y²) 에서 x = √(R² − y²) 까지이고 한계에 제곱근이 들어갑니다. 직사각형 칸은 원의 둥근 가장자리에도 맞지 않아 가장자리 칸이 어긋납니다. 원판에 잘 맞는 칸은 중심에서 거리 r 을, 각 θ 를 기준으로 자른 칸입니다. 10장에서 점의 자리를 (r, θ) 로 적었고, 이 좌표에서는 원판이 0 ≤ r ≤ R, 0 ≤ θ ≤ 2π 라는 <b>직사각형</b>이 됩니다.</p>
+<p>그래서 (r, θ) 격자로 원판을 자릅니다. 반지름을 Δr 간격의 동심원으로, 각을 Δθ 간격의 반직선으로 자르면 칸 하나는 고리 한 조각입니다. 이 칸 하나의 넓이는 얼마일까요? 칸은 반지름 r₂ 인 부채꼴에서 반지름 r₁ 인 부채꼴을 뺀 것이고, 부채꼴의 넓이는 ½r²Δθ 입니다(<a href="./0012-calc10-parametric-polar.html#s6">10장 6절</a>).</p>
+<div class="eq"><span class="eqlab">극좌표 칸의 넓이 (안쪽 반지름 r₁, 바깥 반지름 r₂)</span>
+<math display="block"><mrow><mrow><mo>Δ</mo><mi>A</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><msub><mi>r</mi><mn>2</mn></msub><mn>2</mn></msup><mrow><mo>Δ</mo><mi>θ</mi></mrow><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><msub><mi>r</mi><mn>1</mn></msub><mn>2</mn></msup><mrow><mo>Δ</mo><mi>θ</mi></mrow></mrow></math><math display="block"><mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="false">(</mo><msub><mi>r</mi><mn>2</mn></msub><mo>+</mo><msub><mi>r</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><msub><mi>r</mi><mn>2</mn></msub><mo>−</mo><msub><mi>r</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><mrow><mo>Δ</mo><mi>θ</mi></mrow></mrow></math><math display="block"><mrow><mo>=</mo><mover><mi>r</mi><mo>¯</mo></mover><mrow><mo>Δ</mo><mi>r</mi></mrow><mrow><mo>Δ</mo><mi>θ</mi></mrow></mrow></math>
+<span class="note">위의 두 부채꼴은 반지름 <math><msub><mi>r</mi><mn>2</mn></msub></math> 와 <math><msub><mi>r</mi><mn>1</mn></msub></math> 인 부채꼴(<a href="./0012-calc10-parametric-polar.html#s6">10장 6절</a>)의 넓이이고, 칸은 큰 부채꼴에서 작은 부채꼴을 뺀 것입니다. <math><mover><mi>r</mi><mo>¯</mo></mover></math> 는 안쪽·바깥쪽 반지름의 평균 (<math><msub><mi>r</mi><mn>1</mn></msub></math> + <math><msub><mi>r</mi><mn>2</mn></msub></math>) ÷ 2 이고, Δr = <math><msub><mi>r</mi><mn>2</mn></msub></math> − <math><msub><mi>r</mi><mn>1</mn></msub></math> 입니다.</span></div>
+<p>결과가 ΔrΔθ 가 아니라 <b>r̄ΔrΔθ</b> 입니다. 같은 Δr 과 Δθ 에서도 칸의 넓이는 중심에서 멀수록 큽니다. 까닭은 호의 길이 rΔθ 가 r 에 비례하기 때문입니다. 반지름이 2 배인 곳에서는 각 Δθ 만큼 벌어진 호가 2 배 길고, 두께 Δr 은 같으니 칸의 넓이가 2 배입니다. 직사각형 칸에서는 칸의 모양이 어디서나 같았기 때문에 ΔA = ΔxΔy 였지만, 극좌표 칸은 자리마다 크기가 달라서 <b>r 이 곱해집니다</b>. 칸을 한없이 잘게 하면 이름이 정해집니다.</p>
+<div class="eq"><span class="eqlab">극좌표의 넓이 조각</span>
+<math display="block"><mrow><mrow><mi>d</mi><mi>A</mi></mrow><mo>=</mo><mi>r</mi><mrow><mi>d</mi><mi>r</mi></mrow><mrow><mi>d</mi><mi>θ</mi></mrow></mrow></math>
+<span class="note">직사각형 칸의 dA = dx dy 에 대응하는 극좌표 쪽 식입니다. 이중적분에서 x, y 를 r cos θ, r sin θ 로 바꿀 때 이 r 을 반드시 붙입니다.</span></div>
+<div class="eq"><span class="eqlab">극좌표 이중적분 (바닥이 원판일 때)</span>
+<math display="block"><mrow><msub><mo>∬</mo><mi>B</mi></msub><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>A</mi></mrow></mrow></math><math display="block"><mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mrow><mn>2</mn><mi>π</mi></mrow></msubsup><msubsup><mo>∫</mo><mn>0</mn><mi>R</mi></msubsup><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>r</mi><mi>cos</mi><mi>θ</mi><mo>,</mo><mi>r</mi><mi>sin</mi><mi>θ</mi><mo stretchy="false">)</mo></mrow><mi>r</mi><mrow><mi>d</mi><mi>r</mi></mrow><mrow><mi>d</mi><mi>θ</mi></mrow></mrow></math>
+<span class="note">반지름 R 인 원판입니다. 안쪽 f 의 자리에 x = r cos θ, y = r sin θ 를 넣고, <b>r</b> 이 한 번 더 곱해집니다.</span></div>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 극좌표 칸의 넓이와, r 을 빼면 틀리는 합</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 파란 칸(안쪽)과 금색 칸(바깥)은 같은 Δr, 같은 Δθ 인데 넓이가 다릅니다. 결과 칸에서 두 넓이의 차이를 보세요. 2) 금색 칸의 정확한 넓이 ½Δθ(r₂² − r₁²) 와 r̄ΔrΔθ 가 같은지(✓) 보세요. 3) 분할 수 n 을 늘리며 안쪽 가장자리 r 로 읽은 합은 원판 넓이 πR² 에 아래에서, 바깥 가장자리 r 로 읽은 합은 위에서 다가가는지 보세요. 4) r 을 곱하지 않고 ΔrΔθ 만 더한 합이 πR² 로 모이는지 보세요. R 을 2 로 둔 자리에서 무슨 일이 생기는지도 보세요. 5) 돔 곡면 아래 부피를 극좌표 칸 합, 직교 칸 합, 닫힌 식으로 견주세요.</p>
+  <canvas id="cv4"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--b)"></i>가장 안쪽 칸</span><span><i class="sw" style="background:var(--d)"></i>가장 바깥 칸 (같은 각)</span></div>
+  <div class="ctrl"><label for="n4">반지름 쪽 분할 n (각 쪽은 2n)</label><input type="range" id="n4" min="2" max="14" step="1" value="5"><output id="n4o"></output></div>
+  <div class="ctrl"><label for="R4">원판의 반지름 R</label><input type="range" id="R4" min="0.8" max="2.2" step="0.1" value="1.5"><output id="R4o"></output></div>
+  <div class="btns"><button type="button" id="z4">처음 값으로</button></div>
+  <div class="read" id="r4"></div>
+  <div class="tbwrap"><table class="mini" id="t4"></table></div>
+</div>
+
+<p>실험에서 본 것이 셋입니다. 첫째, 같은 Δr 과 Δθ 인 칸도 바깥 칸이 안쪽 칸보다 넓고, 그 비가 r̄ 의 비와 같습니다. 둘째, 칸의 넓이를 r̄ΔrΔθ 로 쓰면 합이 πR² 로 모입니다. 칸의 한가운데 r̄ 로 읽은 합이 안쪽 가장자리 r₁ 로 읽은 합(아래합)과 바깥 가장자리 r₂ 로 읽은 합(위합) 사이에 끼고, n 이 커지면 모두 πR² 로 갑니다. 셋째, r 을 빼고 ΔrΔθ 만 더하면 πR² 가 아니라 <b>2πR</b> 로 모입니다(반지름 쪽 길이 R 과 각 쪽 길이 2π 의 곱입니다. R 막대를 바꾸며 결과 칸의 값을 확인해 보세요). 이 값이 πR² 와 같아 보이는 R 이 하나 있는데(R = 2), 이는 두 식이 한 점에서 만나는 우연일 뿐입니다. R 을 바꾸면 곧 어긋납니다.</p>
+<p>이제 극좌표 이중적분의 쓸모를 봅니다. 앞 절의 돔 곡면 f = 2 − (x² + y²) ÷ 4 에서 x² + y² 은 r² 입니다. 원판 위의 부피는 극좌표에서 식이 단순해지고 한계가 숫자가 됩니다. 결과 칸의 마지막 줄이 극좌표 칸의 합, 직교 칸의 합, 닫힌 식을 견주어 줍니다.</p>
+<div class="qna" data-label="r 은 칸의 어느 지점에서 읽어야 하나요?" data-q="r 은 칸의 어느 지점에서 읽어야 하나요?">칸 안 어느 지점에서 읽어도 칸을 잘게 하면 같은 수로 모입니다. 안쪽 가장자리(r₁)로 읽은 합과 바깥 가장자리(r₂)로 읽은 합이 서로 다른 쪽에서 다가와 사이에 끼기 때문입니다. 한가운데 r̄ 로 읽으면 안쪽·바깥쪽의 어긋남이 앞뒤로 지워져 같은 n 에서 더 정확한 값이 나옵니다. 부채꼴 넓이를 끼우던 10장 6절의 방법과 같습니다.</div>
+<div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요.</div>
+  <div class="exwrap" id="ex4"></div>
+</section>
+
+<section id="s5">
+<h2><span class="no">5</span>판을 한 점으로 받치기 — 무게중심</h2>
+<div class="bridge">앞 절에서 극좌표 이중적분을 만들었습니다. 이 절은 이중적분을 쓰는 첫 쓸모로, 얇은 판을 한 점으로 받쳐 균형을 잡는 자리를 구합니다.</div>
+<p>먼저 막히는 곳을 봅니다. 길쭉한 막대 양끝에 질량이 하나씩 달려 있으면 받치는 자리는 두 질량의 위치를 질량으로 가중해 평균한 곳입니다. 질량이 큰 쪽으로 받침이 쏠립니다. 질량 점이 여럿이면 (위치 × 질량) 의 합을 질량의 합으로 나눕니다. 그런데 판은 질량이 연속으로 퍼져 있습니다. 판을 작은 칸으로 자르면 칸 하나가 질량 점 하나로 보이고, 합이 이중합이 됩니다. 밀도가 어디서나 같은 판이면 칸의 질량은 넓이에 비례하므로 넓이가 곧 가중치입니다.</p>
+<p>이 가중평균을 <b>무게중심 (center of mass)</b> 이라 합니다. 이 장에서는 밀도가 같은 판만 다룹니다. 칸 하나의 위치가 (x, y), 넓이가 ΔA 일 때 합 Σ x ΔA 를 합 Σ ΔA 로 나눈 것이고, 칸을 한없이 잘게 하면 분자와 분모가 이중적분이 됩니다.</p>
+<div class="eq"><span class="eqlab">무게중심 (넓이를 가중치로 한 평균)</span>
+<math display="block"><mrow><mover><mi>x</mi><mo>¯</mo></mover><mo>=</mo><mfrac><mrow><msub><mo>∬</mo><mi>B</mi></msub><mi>x</mi><mrow><mi>d</mi><mi>A</mi></mrow></mrow><mrow><msub><mo>∬</mo><mi>B</mi></msub><mrow><mi>d</mi><mi>A</mi></mrow></mrow></mfrac></mrow></math><math display="block"><mrow><mover><mi>y</mi><mo>¯</mo></mover><mo>=</mo><mfrac><mrow><msub><mo>∬</mo><mi>B</mi></msub><mi>y</mi><mrow><mi>d</mi><mi>A</mi></mrow></mrow><mrow><msub><mo>∬</mo><mi>B</mi></msub><mrow><mi>d</mi><mi>A</mi></mrow></mrow></mfrac></mrow></math>
+<span class="note">분모 ∬ dA 는 판의 넓이이고, 분자 ∬ x dA 는 칸마다 (칸의 x 좌표) × (칸의 넓이) 를 더한 값입니다. 판의 밀도가 어디서나 같다고 보고 쓰는 식입니다.</span></div>
+<p>반원판 (반지름 R 인 원의 위쪽 절반)으로 해 봅니다. 극좌표에서는 y = r sin θ 이고 dA = r dr dθ 입니다. 분자와 분모를 극좌표로 쓰면 아래와 같습니다.</p>
+<div class="eq"><span class="eqlab">반원판 (0 ≤ r ≤ R, 0 ≤ θ ≤ π) 에서 분자와 분모</span>
+<math display="block"><mrow><msub><mo>∬</mo><mi>B</mi></msub><mi>y</mi><mrow><mi>d</mi><mi>A</mi></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>π</mi></msubsup><msubsup><mo>∫</mo><mn>0</mn><mi>R</mi></msubsup><mrow><mi>r</mi><mi>sin</mi><mi>θ</mi></mrow><mi>r</mi><mrow><mi>d</mi><mi>r</mi></mrow><mrow><mi>d</mi><mi>θ</mi></mrow><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><msup><mi>R</mi><mn>3</mn></msup></mrow></math><math display="block"><mrow><msub><mo>∬</mo><mi>B</mi></msub><mrow><mi>d</mi><mi>A</mi></mrow><mo>=</mo><mfrac><mi>π</mi><mn>2</mn></mfrac><msup><mi>R</mi><mn>2</mn></msup></mrow></math>
+<span class="note">앞 절의 극좌표 이중적분입니다. r 을 곱하는 것을 잊지 않아야 합니다.</span></div>
+<div class="eq"><span class="eqlab">반원판의 무게중심</span>
+<math display="block"><mrow><mover><mi>y</mi><mo>¯</mo></mover><mo>=</mo><mfrac><mrow><mfrac><mn>2</mn><mn>3</mn></mfrac><msup><mi>R</mi><mn>3</mn></msup></mrow><mrow><mfrac><mi>π</mi><mn>2</mn></mfrac><msup><mi>R</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>4</mn><mi>R</mi></mrow><mrow><mn>3</mn><mi>π</mi></mrow></mfrac></mrow></math>
+<span class="note">반원판의 x̄ 는 좌우 대칭이어서 0 입니다.</span></div>
+<p>반원판의 무게중심은 직관처럼 높이 R ÷ 2 가 아니라 4R ÷ 3π 입니다. 반지름이 넓은 아래쪽(평평한 변 가까이)에 넓이가 더 몰려 있어서 무게중심이 평평한 변 쪽으로 치우칩니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 칸의 합으로 무게중심 찾기</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「반원판」에서 R 을 바꾸며 넓이(분모)와 ∬ y dA (분자)가 어떻게 변하고, 비율 ȳ 가 R 에 비례해 변하는지 보세요. 2) 금색 점이 반원판 한가운데(R ÷ 2) 보다 평평한 변 쪽에 있는지 보세요. 3) 「삼각형」으로 바꿔 x̄ 와 ȳ 가 각각 2a ÷ 3, a ÷ 3 이 되는지, 직교 칸 합과 같은지 보세요. 4) 결과 칸의 x̄ 가 반원판에서 0 인지 보세요.</p>
+  <div class="seg" id="m5"><button type="button" data-v="h" class="on">반원판 (반지름 R)</button><button type="button" data-v="t">삼각형 (0 ≤ y ≤ x ≤ a)</button></div>
+  <canvas id="cv5"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>판</span><span><i class="sw" style="background:var(--d)"></i>무게중심</span></div>
+  <div class="ctrl"><label for="a5">크기 (R 또는 a)</label><input type="range" id="a5" min="0.8" max="2" step="0.05" value="1.6"><output id="a5o"></output></div>
+  <div class="btns"><button type="button" id="z5">처음 값으로</button></div>
+  <div class="read" id="r5"></div>
+</div>
+
+<p>실험에서 본 것이 셋입니다. 첫째, 반원판에서 분모(넓이)는 R² 에, 분자 ∬ y dA 는 R³ 에 비례하고, 그 비 ȳ 는 R 에 비례합니다. 둘째, 받침 자리 ȳ 는 R ÷ 2 보다 작아서 평평한 변 쪽에 있습니다. 셋째, 삼각형처럼 한계가 변수인 반복적분(3절)으로도 같은 일이 되고, 직교 칸으로 센 값과 극좌표·반복적분으로 구한 값이 같습니다.</p>
+<div class="qna" data-label="x̄ 가 0 인 것은 계산하지 않아도 알 수 있나요?" data-q="x̄ 가 0 인 것은 계산하지 않아도 알 수 있나요?">알 수 있습니다. 반원판은 y 축을 기준으로 좌우가 똑같습니다. 점 (x, y) 에 있는 칸마다 (−x, y) 에 같은 크기의 칸이 있어서 x ΔA 의 합에서 서로 지워집니다. 대칭이 있으면 그 방향의 무게중심은 대칭축 위에 있습니다. 결과 칸의 x̄ 는 계산해도 이 값이 나옵니다.</div>
+<div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요.</div>
+  <div class="exwrap" id="ex5"></div>
+</section>
+
+<section id="s6">
+<h2><span class="no">6</span>공간을 채우는 적분 — 삼중적분</h2>
+<div class="bridge">지금까지는 바닥 영역 위의 곡면 아래 부피였습니다. 이 절은 평면의 칸을 공간의 상자로 한 차원 올립니다. 층을 쌓는 생각은 <a href="./0009-calc07-applications-of-integration.html#s2">7장 2절</a>의 원판 쌓기와 2절의 반복적분을 합친 것입니다.</div>
+<p>먼저 막히는 곳을 봅니다. 곡면 아래 부피는 바닥 영역과 높이 함수 f 로 정해졌습니다. 그런데 공 모양 입체는 지붕이 하나의 곡면이 아니고, 입체 안에서 위치마다 밀도가 다르면 부피만이 아니라 <b>총질량</b>이나 총전하 같은 양을 더해야 합니다. 이런 양은 평면의 칸으로는 더할 수 없고, 입체 자체를 작은 상자로 쪼개야 합니다.</p>
+<p>입체를 가로 Δx, 세로 Δy, 높이 Δz 인 작은 상자로 채우면 상자 하나의 부피는 ΔV = ΔxΔyΔz 입니다. 상자마다 (f 의 값) × ΔV 를 모두 더한 합이 <b>삼중합</b>이고, 상자를 한없이 잘게 할 때 모이는 수가 <b>삼중적분 (triple integral)</b> 입니다. 기호 ∭ 는 적분 기호 세 개로, 합이 세 겹이라는 표시입니다. 입체의 이름은 이 장에서 <b>E</b> 라 쓰겠습니다(앞 절의 바닥 영역 B 가 공간으로 올라온 것입니다).</p>
+<div class="eq"><span class="eqlab">삼중합과 삼중적분</span>
+<math display="block"><mrow><mrow><mo>Δ</mo><mi>V</mi></mrow><mo>=</mo><mrow><mo>Δ</mo><mi>x</mi></mrow><mrow><mo>Δ</mo><mi>y</mi></mrow><mrow><mo>Δ</mo><mi>z</mi></mrow></mrow></math><math display="block"><mrow><msub><mo>∭</mo><mi>E</mi></msub><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false">)</mo></mrow><mrow><mi>d</mi><mi>V</mi></mrow><mo>=</mo><munder><mi>lim</mi><mrow><mo>Σ</mo><mo>Σ</mo><mo>Σ</mo></mrow></munder><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false">)</mo></mrow><mrow><mo>Δ</mo><mi>V</mi></mrow></mrow></math>
+<span class="note">입체 E 를 상자로 채우고 상자마다 (f 의 값) × (상자의 부피) 를 더한 합이 세 겹이어서 삼중합, 상자를 한없이 잘게 한 극한이 삼중적분입니다. f = 1 이면 합은 입체의 부피이고, f 가 밀도이면 질량입니다.</span></div>
+<p>삼중합도 한 변수씩 쌓으면 한 겹이 줄어듭니다. 높이 z 를 정하면 입체를 수평으로 자른 얇은 층이 하나 있고, 그 층 위의 합은 2 절의 이중합입니다. 층의 두께 Δz 를 곱해 쌓으면 아래 식이 됩니다.</p>
+<div class="eq"><span class="eqlab">층을 쌓는 반복적분</span>
+<math display="block"><mrow><msub><mo>∭</mo><mi>E</mi></msub><mi>f</mi><mrow><mi>d</mi><mi>V</mi></mrow><mo>=</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mo stretchy="false">(</mo><msub><mo>∬</mo><mi>층</mi></msub><mi>f</mi><mrow><mi>d</mi><mi>A</mi></mrow><mo stretchy="false">)</mo><mrow><mi>d</mi><mi>z</mi></mrow></mrow></math>
+<span class="note">높이 z 를 정하면 입체를 자른 얇은 층이 하나 정해지고, 괄호 안은 그 층 위의 이중적분입니다.</span></div>
+<p>공 (반지름 R = 2) 의 부피를 이 방법으로 구합니다. 층 하나의 단면 넓이를 닫힌 식 π(R² − z²) 가 아니라 xy 평면의 칸을 세어 얻은 <b>이중합</b>으로 구하고, 두께를 곱해 쌓습니다.</p>
+<div class="eq"><span class="eqlab">반지름 R 인 공의 부피 (원판 쌓기와 같은 값)</span>
+<math display="block"><mrow><msub><mi>V</mi><mi>공</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mo>−</mo><mi>R</mi><mi>R</mi></msubsup><mrow><mi>π</mi><mo stretchy="false">(</mo><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><mi>d</mi><mi>z</mi></mrow><mo>=</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup></mrow></math>
+<span class="note">높이 z 의 층은 반지름 √(R² − z²) 인 원판이고 넓이는 π(R² − z²) 입니다(<a href="./0009-calc07-applications-of-integration.html#s2">7장 2절</a>의 원판 쌓기). 이 절에서는 이 넓이도 칸의 합(이중합)으로 직접 센 값을 씁니다.</span></div>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 공을 층으로 쌓아 부피 세기</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 층 수 n 을 늘리며 쌓은 원판들이 공의 모양에 가까워지고, 결과 칸의 삼중합이 어느 값으로 모이는지 보세요. 2) 「살펴볼 층의 높이」 막대로 금색 층을 옮기며 단면 넓이(칸을 세어 구한 이중합)가 닫힌 식 π(R² − z²) 와 비슷한지, 가운데에서 가장 넓고 위아래 끝으로 갈수록 좁아지는지 보세요. 3) 그림을 끌어 돌려 층이 위아래로 대칭인지 보세요. 4) 삼중합, 원판 쌓기 식의 합, (4/3)πR³ 세 값을 견주세요.</p>
+  <canvas id="cv6"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>층 (원판)</span><span><i class="sw" style="background:var(--d)"></i>살펴보는 층</span></div>
+  <div class="ctrl"><label for="n6">층 수 n</label><input type="range" id="n6" min="2" max="30" step="1" value="6"><output id="n6o"></output></div>
+  <div class="ctrl"><label for="h6">살펴볼 층의 높이 z</label><input type="range" id="h6" min="-1.9" max="1.9" step="0.1" value="0.8"><output id="h6o"></output></div>
+  <div class="ctrl"><label for="ya6">시점 좌우 돌리기</label><input type="range" id="ya6" min="0" max="360" step="1" value="35"><output id="ya6o"></output></div>
+  <div class="ctrl"><label for="pa6">시점 위아래 각</label><input type="range" id="pa6" min="0" max="85" step="1" value="28"><output id="pa6o"></output></div>
+  <div class="btns"><button type="button" id="v6a">사선</button><button type="button" id="v6b">정면</button><button type="button" id="v6c">위에서</button><button type="button" id="z6">처음 값으로</button></div>
+  <div class="read" id="r6"></div>
+</div>
+
+<p>실험에서 본 것이 셋입니다. 첫째, 층 수가 늘수록 원판 쌓기가 공에 가까워지고 삼중합이 (4/3)πR³ 로 모입니다. 층이 두꺼울수록 계단 모양의 어긋남이 큽니다. 둘째, 층 하나의 단면 넓이는 xy 평면 칸의 합(이중합)이고 그 값이 π(R² − z²) 와 가깝습니다. 셋째, 삼중적분은 새 종류의 계산이 아니라 이중적분 위에 층을 한 겹 더 쌓은 것입니다. 질량이 공간에 퍼져 있으면 칸마다 밀도 f 를 곱해 같은 방법으로 더합니다.</p>
+<div class="qna" data-label="삼중적분은 왜 항상 층으로 쌓아야 하나요?" data-q="삼중적분은 왜 항상 층으로 쌓아야 하나요?">꼭 그래야 하는 것은 아닙니다. 층으로 쌓는 것은 반복적분의 한 방법이고, 안쪽부터 x, y, z 를 어떤 순서로 적분해도 됩니다(푸비니 정리가 세 겹에서도 이어져 있는 함수에는 같은 값을 보장합니다). 이 절에서는 7장의 원판 쌓기와 이어지도록 z 를 바깥에 두었습니다.</div>
+<div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요.</div>
+  <div class="exwrap" id="ex6"></div>
+</section>
+
+<section id="s7">
+<h2><span class="no">7</span>공간의 좌표 — 원통좌표와 구면좌표의 부피 요소</h2>
+<div class="bridge">4절에서 평면의 칸을 극좌표로 바꾸자 r 이 곱해졌습니다. 이 절은 같은 일이 공간에서 어떻게 되는지 봅니다. 6절에서 층으로 쌓아 얻은 공의 부피 (4/3)πR³ 가 구면좌표의 합으로도 나옵니다.</div>
+<p>먼저 막히는 곳을 봅니다. 질량이 공이나 원기둥 안에서 중심으로부터의 거리에만 달라지면, 직육면체 상자는 모양이 안 맞아 한계가 지저분해집니다. 평면에서 원판에 극좌표가 맞았듯이, 공간에서는 두 가지 좌표가 맞습니다. 하나는 극좌표에 높이를 붙인 <b>원통좌표 (cylindrical coordinates)</b>, 다른 하나는 원점에서의 거리와 두 각으로 적는 <b>구면좌표 (spherical coordinates)</b> 입니다.</p>
+<p>원통좌표의 칸은 4절의 극좌표 칸 위에 높이 Δz 의 기둥을 세운 것입니다. 밑넓이가 r̄ΔrΔθ 이므로 부피는 r̄ΔrΔθΔz 이고, 4절의 r 이 그대로 곱해집니다.</p>
+<div class="eq"><span class="eqlab">원통좌표 (r, θ, z)</span>
+<math display="block"><mrow><mi>x</mi><mo>=</mo><mi>r</mi><mi>cos</mi><mi>θ</mi><mo>,</mo><mo> </mo><mi>y</mi><mo>=</mo><mi>r</mi><mi>sin</mi><mi>θ</mi><mo>,</mo><mo> </mo><mi>z</mi><mo>=</mo><mi>z</mi></mrow></math><math display="block"><mrow><mrow><mi>d</mi><mi>V</mi></mrow><mo>=</mo><mi>r</mi><mrow><mi>d</mi><mi>r</mi></mrow><mrow><mi>d</mi><mi>θ</mi></mrow><mrow><mi>d</mi><mi>z</mi></mrow></mrow></math>
+<span class="note">4절의 극좌표에 높이 z 를 그대로 붙인 좌표입니다. 칸의 밑면이 4절의 극좌표 칸 r̄ΔrΔθ 이고 높이가 Δz 입니다.</span></div>
+<p>구면좌표의 칸은 세 방향으로 자른 조각입니다. 칸의 세 변의 길이를 따져 봅니다. 반지름 방향의 변은 Δρ 입니다. φ 가 Δφ 변하면 반지름 ρ 인 구 위의 점이 ρΔφ 의 호만큼 움직입니다. θ 가 Δθ 변하면 점은 z 축 둘레의 원 위를 도는데 그 원의 반지름은 z 축까지의 거리 ρ sin φ 이므로 호의 길이가 ρ sin φ Δθ 입니다. 세 변이 서로 직각이므로 칸의 부피는 세 길이의 곱입니다. 곧 Δρ × ρΔφ × ρ sin φ Δθ = ρ² sin φ ΔρΔφΔθ 입니다. <b>ρ² 와 sin φ 가 곱해지는 까닭이 변의 길이에 있습니다.</b></p>
+<div class="eq"><span class="eqlab">구면좌표 (ρ, φ, θ)</span>
+<math display="block"><mrow><mi>x</mi><mo>=</mo><mi>ρ</mi><mi>sin</mi><mi>φ</mi><mi>cos</mi><mi>θ</mi><mo>,</mo><mo> </mo><mi>y</mi><mo>=</mo><mi>ρ</mi><mi>sin</mi><mi>φ</mi><mi>sin</mi><mi>θ</mi><mo>,</mo><mo> </mo><mi>z</mi><mo>=</mo><mi>ρ</mi><mi>cos</mi><mi>φ</mi></mrow></math><math display="block"><mrow><mrow><mi>d</mi><mi>V</mi></mrow><mo>=</mo><msup><mi>ρ</mi><mn>2</mn></msup><mi>sin</mi><mi>φ</mi><mrow><mi>d</mi><mi>ρ</mi></mrow><mrow><mi>d</mi><mi>φ</mi></mrow><mrow><mi>d</mi><mi>θ</mi></mrow></mrow></math>
+<span class="note">ρ 는 원점까지의 거리, φ 는 z 축 양의 방향에서 잰 각(0 이상 π 이하), θ 는 4절의 θ 와 같은 xy 평면에서 잰 각입니다.</span></div>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 원통과 구면의 칸 하나의 부피</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「원통좌표」에서 칸의 위치와 크기 막대를 움직이며 칸의 부피 요소 r̄ΔrΔθΔz 와 작은 정육면체로 센 부피가 가까운지 보세요. 2) 「구면좌표」로 바꿔 ρ 를 키울 때 같은 크기의 칸이 점점 커지는지, φ 를 90°(적도) 근처로 가져갈 때 칸이 가장 큰지 보세요. 3) 표에서 ρ² 나 sin φ 를 빼고 더한 합이 (4/3)πR³ 로 모이지 않는 것과 완전한 요소의 합이 모이는 것을 견주세요. 4) 그림을 끌어 돌려 칸의 여섯 면을 살펴보세요.</p>
+  <div class="seg" id="m7"><button type="button" data-v="c" class="on">원통좌표 (r, θ, z)</button><button type="button" data-v="s">구면좌표 (ρ, φ, θ)</button></div>
+  <canvas id="cv7"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--d)"></i>바깥 면</span><span><i class="sw" style="background:var(--b)"></i>안쪽 면</span><span><i class="sw" style="background:var(--f)"></i>옆면</span></div>
+  <div class="ctrl"><label for="p7" id="p7l">칸의 안쪽 반지름 r</label><input type="range" id="p7" min="0.2" max="1.4" step="0.1" value="1"><output id="p7o"></output></div>
+  <div class="ctrl"><label for="f7" id="f7l">칸의 아래 높이 z</label><input type="range" id="f7" min="0" max="1.4" step="0.1" value="0.4"><output id="f7o"></output></div>
+  <div class="ctrl"><label for="q7">칸의 옆 각 θ</label><input type="range" id="q7" min="0" max="350" step="10" value="30"><output id="q7o"></output></div>
+  <div class="ctrl"><label for="sz7">칸의 크기 (반지름 쪽 두께와 각의 폭)</label><input type="range" id="sz7" min="0.1" max="0.6" step="0.05" value="0.4"><output id="sz7o"></output></div>
+  <div class="ctrl"><label for="ya7">시점 좌우 돌리기</label><input type="range" id="ya7" min="0" max="360" step="1" value="35"><output id="ya7o"></output></div>
+  <div class="ctrl"><label for="pa7">시점 위아래 각</label><input type="range" id="pa7" min="0" max="85" step="1" value="28"><output id="pa7o"></output></div>
+  <div class="btns"><button type="button" id="v7a">사선</button><button type="button" id="v7b">정면</button><button type="button" id="v7c">위에서</button><button type="button" id="z7">처음 값으로</button></div>
+  <div class="read" id="r7"></div>
+  <div class="tbwrap"><table class="mini" id="t7"></table></div>
+</div>
+
+<p>실험에서 본 것이 셋입니다. 첫째, 칸의 크기를 줄이면 부피 요소와 정육면체로 센 부피의 차이가 줄어듭니다. 둘째, 구면좌표에서는 같은 폭의 칸이 ρ 가 클수록, 그리고 φ 가 90° 에 가까울수록(z 축에서 멀수록) 커집니다. 셋째, 표에서 요소의 곱 일부를 빼면 합이 틀린 값으로 모이고, 완전한 요소의 합만 구와 원기둥의 부피로 모입니다. 4절의 r 이 이 곱셈들의 첫 사례였습니다.</p>
+<div class="qna" data-label="φ 와 θ 는 어떻게 구별하나요?" data-q="φ 와 θ 는 어떻게 구별하나요?">φ 는 z 축에서 잰 각으로 0 에서 π 까지만 움직입니다(북극이 0, 적도가 π ÷ 2, 남극이 π). θ 는 z 축을 중심으로 한 바퀴 도는 각으로 0 에서 2π 까지입니다. 지구에서 φ 는 위도에 해당하는 각(다만 북극에서 잰 것), θ 는 경도에 해당합니다.</div>
+<div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요.</div>
+  <div class="exwrap" id="ex7"></div>
+</section>
+
+<section id="sA">
+<h2><span class="no">심</span>좌표를 바꾸면 넓이가 변한다 — 야코비안</h2>
+<div class="bridge">4절에서는 극좌표 칸의 넓이를 부채꼴 두 개의 차로 따져서 r̄ΔrΔθ 를 얻었고, 7절에서는 세 변의 길이를 곱했습니다. 새 좌표를 쓸 때마다 이렇게 칸의 모양을 따져야 할까요? 이 절은 어떤 좌표 바꾸기에든 쓰이는 한 가지 규칙을 만듭니다. 쓰는 도구는 13장의 편미분과 연쇄법칙(<a href="./0015-calc13-partial-derivatives.html#s3">13장 3절</a>, <a href="./0015-calc13-partial-derivatives.html#s7">7절</a>), <a href="./0014-calc12-vectors-space.html#s5">12장 5절</a>의 외적입니다.</div>
+<p>좌표를 바꾸는 규칙(변환)을 아래처럼 씁니다. (u, v) 의 작은 직사각형 칸이 (x, y) 평면에서 어떤 모양과 넓이가 되는지가 물음입니다.</p>
+<div class="eq"><span class="eqlab">좌표 바꾸기 (변환)</span>
+<math display="block"><mrow><mi>x</mi><mo>=</mo><mrow><mi>x</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><mo>,</mo><mo> </mo><mi>y</mi><mo>=</mo><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></mrow></math>
+<span class="note">(u, v) 평면의 한 점에 (x, y) 평면의 한 점을 짝짓는 규칙입니다. 4절의 극좌표에서는 (u, v) 가 (r, θ) 이고 x = r cos θ, y = r sin θ 입니다.</span></div>
+<p>칸의 한 점에서 u 만 Δu 움직이면 (x, y) 에서의 점은 13장의 연쇄법칙대로 (∂x/∂u · Δu, ∂y/∂u · Δu) 만큼 움직이고, v 만 Δv 움직이면 (∂x/∂v · Δv, ∂y/∂v · Δv) 만큼 움직입니다. 칸이 작으면 모서리가 거의 곧아서 이 두 화살표가 칸의 두 변입니다. 칸은 거의 평행사변형이고, 넓이는 12장 5절에서 본 대로 두 화살표의 외적의 크기입니다. 평면의 두 화살표 (p, q) 와 (s, t) 를 z 성분이 0 인 공간 벡터로 보면 외적은 (0, 0, pt − qs) 이어서 평행사변형의 넓이가 |pt − qs| 입니다. 여기서 p, q 는 u 쪽 화살표의 성분 ∂x/∂u, ∂y/∂u 이고 s, t 는 v 쪽 화살표의 성분 ∂x/∂v, ∂y/∂v 입니다. 이 값이 <b>야코비안</b>입니다.</p>
+<div class="eq"><span class="eqlab">야코비안 (Jacobian)</span>
+<math display="block"><mrow><mi>J</mi><mo>=</mo><mfrac><mrow><mo>∂</mo><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mrow><mo>∂</mo><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mo>∂</mo><mi>x</mi></mrow><mrow><mo>∂</mo><mi>u</mi></mrow></mfrac><mfrac><mrow><mo>∂</mo><mi>y</mi></mrow><mrow><mo>∂</mo><mi>v</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mo>∂</mo><mi>x</mi></mrow><mrow><mo>∂</mo><mi>v</mi></mrow></mfrac><mfrac><mrow><mo>∂</mo><mi>y</mi></mrow><mrow><mo>∂</mo><mi>u</mi></mrow></mfrac></mrow></math>
+<span class="note">두 곱의 차 (첫째 곱은 ∂x/∂u 와 ∂y/∂v, 둘째 곱은 ∂x/∂v 와 ∂y/∂u) 입니다. 12장 5절에서 두 화살표의 외적의 크기가 평행사변형의 넓이였던 것과 같은 식입니다.</span></div>
+<p>칸의 넓이는 |J| Δu Δv 로 어림되어, 극한에서 dA = |J| du dv 입니다. 그래서 이중적분에서 변수를 바꿀 때는 f 의 x, y 에 변환을 넣고 |J| 를 곱합니다. 극좌표 x = r cos θ, y = r sin θ 에서는 J = r 입니다(4절에서 부채꼴로 구한 r̄ 와 같은 것이 나옵니다).</p>
+<div class="eq"><span class="eqlab">변수 바꾸기 (이중적분)</span>
+<math display="block"><mrow><msub><mo>∬</mo><mi>B</mi></msub><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mrow><mi>d</mi><mi>A</mi></mrow><mo>=</mo><msub><mo>∬</mo><mi>B*</mi></msub><mrow><mi>f</mi><mo stretchy="false">(</mo><mrow><mi>x</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><mo>,</mo><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><mo stretchy="false">)</mo></mrow><mo>|</mo><mi>J</mi><mo>|</mo><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>v</mi></mrow></mrow></math>
+<span class="note">B* 는 변환하기 전 (u, v) 평면의 바닥 영역입니다. 4절의 dA = r dr dθ 는 J = r 인 경우입니다.</span></div>
+<p>선형 변환 x = au + bv, y = cu + dv 에서는 편미분이 ∂x/∂u = a, ∂x/∂v = b, ∂y/∂u = c, ∂y/∂v = d 이어서 J = ad − bc (행렬 [[a, b], [c, d]] 의 행렬식)이고 어느 칸에서나 같습니다. 극좌표나 다른 변환에서는 J 가 칸의 자리마다 달라집니다.</p>
+
+<div class="lab" id="LA">
+  <p class="labtitle">실험 A · 작은 칸이 옮겨진 실제 넓이와 |J|ΔuΔv</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「선형」에서 a, b, c, d 막대를 움직이며 보라색 평행사변형의 실제 넓이(꼭짓점 좌표로 잰 값)와 |ad − bc| 가 같은지(✓), ad − bc 가 음수가 될 때 도형이 뒤집히는지 보세요. 2) 「극좌표」에서 칸의 중심을 옮기며 칸이 바깥일수록 커지고 J 가 r 과 같은지 보세요. 3) 「(u² − v², 2uv)」에서 칸의 크기 δ 를 줄일 때 실제 넓이와 |J|δ² 의 비가 1 로 가는지, 표의 δ 가 작을수록 어긋남이 줄어드는지 보세요. 4) 점선 평행사변형이 두 화살표(편미분)로 만든 근사이고 실제 칸과 얼마나 겹치는지 보세요. 5) 「선형」의 마지막 줄에서 변수를 바꾼 적분과 바꾸지 않은 적분이 같은지 보세요.</p>
+  <div class="seg" id="mA"><button type="button" data-v="L" class="on">선형 (행렬)</button><button type="button" data-v="P">극좌표 (r, θ)</button><button type="button" data-v="Q">(u² − v², 2uv)</button></div>
+  <div class="pair"><canvas id="cvAa"></canvas><canvas id="cvAb"></canvas></div>
+  <div class="legend"><span><i class="sw" style="background:var(--d)"></i>칸과 그 이미지</span><span><i class="sw" style="background:var(--b)"></i>u 쪽 변 (편미분 화살표)</span><span><i class="sw" style="background:var(--r)"></i>v 쪽 변 (편미분 화살표)</span></div>
+  <div class="ctrl" id="gL1"><label for="ja">a (첫 행 첫 열)</label><input type="range" id="ja" min="0.5" max="2.5" step="0.1" value="1.5"><output id="jao"></output></div>
+  <div class="ctrl" id="gL2"><label for="jb">b (첫 행 둘째 열)</label><input type="range" id="jb" min="-1" max="1" step="0.1" value="0.4"><output id="jbo"></output></div>
+  <div class="ctrl" id="gL3"><label for="jc">c (둘째 행 첫 열)</label><input type="range" id="jc" min="-1" max="1" step="0.1" value="0"><output id="jco"></output></div>
+  <div class="ctrl" id="gL4"><label for="jd">d (둘째 행 둘째 열)</label><input type="range" id="jd" min="0.5" max="2.5" step="0.1" value="1.5"><output id="jdo"></output></div>
+  <div class="ctrl" id="gN1" hidden><label for="uc" id="ucl">칸 중심의 u</label><input type="range" id="uc" min="0.5" max="2.5" step="0.1" value="1.5"><output id="uco"></output></div>
+  <div class="ctrl" id="gN2" hidden><label for="vc" id="vcl">칸 중심의 v</label><input type="range" id="vc" min="-1.5" max="1.5" step="0.1" value="0.5"><output id="vco"></output></div>
+  <div class="ctrl" id="gN3" hidden><label for="dl">칸의 한 변 δ</label><input type="range" id="dl" min="0.05" max="0.5" step="0.05" value="0.3"><output id="dlo"></output></div>
+  <div class="btns"><button type="button" id="zA">처음 값으로</button></div>
+  <div class="read" id="rA"></div>
+  <div class="tbwrap"><table class="mini" id="tA"></table></div>
+</div>
+
+<p>실험에서 본 것이 셋입니다. 첫째, 선형 변환에서는 어느 칸이든 넓이가 |ad − bc| 배가 됩니다. ad − bc 가 음수면 도형은 뒤집히고 넓이는 절댓값입니다. 둘째, 극좌표에서는 같은 크기의 칸이 r 이 클수록 큰 칸이 되고 배율이 r 입니다. 4절의 r 은 이 야코비안이었습니다. 셋째, 비선형 변환에서는 칸마다 배율이 달라서 칸이 작을수록 실제 넓이와 |J|δ² 의 비가 1 에 가까워집니다.</p>
+<p>이것으로 공간의 구면좌표도 설명됩니다. 3×3 야코비안(편미분 아홉 개로 이루어진 행렬식)은 세 변이 만드는 평행육면체의 부피이고(<a href="./0014-calc12-vectors-space.html#sB">12장 심화 B</a>), 구면좌표에서는 그 값이 ρ² sin φ 입니다.</p>
+<div class="qna" data-label="야코비안이 0 이 되는 곳은 어떻게 되나요?" data-q="야코비안이 0 이 되는 곳은 어떻게 되나요?">그 점에서는 작은 칸이 선분이나 점으로 눌려 넓이가 0 이 됩니다. 선형 변환에서 ad − bc = 0 이면 평면 전체가 한 직선 위로 눌려, 실험 A 의 마지막 줄이 바뀐 적분을 계산할 수 없다고 알려 줍니다. 극좌표에서 J = r 이 0 이 되는 곳은 원점 하나뿐이어서 이중적분의 값에는 영향을 주지 않습니다.</div>
+<div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요.</div>
+  <div class="exwrap" id="exA"></div>
+</section>
+
+<section id="sB">
+<h2><span class="no">심</span>극좌표로 푸는 가우스 적분</h2>
+<div class="bridge">8장 심화 B 에서 종 모양 곡선 e^(−x²)의 전체 넓이가 √π 로 모이는 것을 원판 두 개로 끼워 보였습니다(<a href="./0010-calc08-techniques-of-integration.html#sB">8장 심화 B</a>). 이 절은 4절의 극좌표 이중적분으로 같은 결과를 직접 계산합니다.</div>
+<p>먼저 막히는 곳을 봅니다. 1변수의 e^(−x²)에는 원시함수가 식으로 없어서 한 번의 적분으로는 풀 수 없었습니다. 차원을 하나 올립니다. 구하려는 값을 I 라 하면 I² 은 같은 적분 둘의 곱입니다.</p>
+<div class="eq"><span class="eqlab">가우스 적분 (8장 심화 B)</span>
+<math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><msubsup><mo>∫</mo><mrow><mo>−</mo><mn>∞</mn></mrow><mn>∞</mn></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mrow><mi>d</mi><mi>x</mi></mrow><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><msubsup><mo>∫</mo><mrow><mo>−</mo><mn>∞</mn></mrow><mn>∞</mn></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mrow><mi>d</mi><mi>x</mi></mrow><msubsup><mo>∫</mo><mrow><mo>−</mo><mn>∞</mn></mrow><mn>∞</mn></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>y</mi><mn>2</mn></msup></mrow></msup><mrow><mi>d</mi><mi>y</mi></mrow></mrow></math>
+<span class="note">곱하는 두 적분의 변수 이름은 달라도 같은 수입니다.</span></div>
+<div class="eq"><span class="eqlab">두 적분의 곱은 이중적분</span>
+<math display="block"><mrow><mo>=</mo><msub><mo>∬</mo><mrow><mi>평면 전체</mi></mrow></msub><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></msup><mrow><mi>d</mi><mi>A</mi></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mrow><mn>2</mn><mi>π</mi></mrow></msubsup><msubsup><mo>∫</mo><mn>0</mn><mo>∞</mo></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow></msup><mi>r</mi><mrow><mi>d</mi><mi>r</mi></mrow><mrow><mi>d</mi><mi>θ</mi></mrow></mrow></math>
+<span class="note">푸비니 정리로 두 적분의 곱이 한 이중적분이 되고, 4절의 극좌표로 바꿉니다. x² + y² = r² 이어서 지수가 r 만의 함수가 되고 r 이 곱해집니다. 평면 전체를 바닥으로 쓰는 적분은 큰 원판의 극한으로 이해합니다.</span></div>
+<div class="eq"><span class="eqlab">r 이 있어서 치환이 통한다</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mn>0</mn><mo>∞</mo></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow></msup><mi>r</mi><mrow><mi>d</mi><mi>r</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>,</mo><mo> </mo><mo> </mo><mrow><mi>따라서 </mi><msup><mi>I</mi><mn>2</mn></msup><mo>=</mo><mn>2</mn><mi>π</mi><mo>·</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>=</mo><mi>π</mi></mrow></mrow></math>
+<span class="note">u = r² 로 치환하면 r dr = du ÷ 2 이고(<a href="./0010-calc08-techniques-of-integration.html#s1">8장 1절</a>), 0 에서 ∞ 까지의 적분이 1 ÷ 2 입니다. I 는 −∞ 에서 ∞ 까지의 e^(−x²) 적분입니다.</span></div>
+<p>한 변수로는 막혔던 적분이, 두 변수의 이중적분으로 올려 극좌표로 바꾸자 r 이 곱해져서 풀렸습니다. 4절의 r 이 없었다면 이 치환이 통하지 않았을 것입니다. 증명에서 생략한 부분은 평면 전체를 원판의 극한으로 보는 단계입니다(8장 심화 B 에서는 원판 두 개로 끼워서 이 단계를 확인했습니다).</p>
+
+<div class="lab" id="LB">
+  <p class="labtitle">실험 B · 정사각형, 원판, 극좌표의 닫힌 식이 π 로 모인다</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) R 을 키우며 (−R 에서 R 까지 적분)² 과 정사각형 위 이중합이 같은지(✓), 그 값이 π 로 모이는지 보세요. 2) 금색 원판 위의 극좌표 값 π(1 − e^(−R²)) 이 정사각형 값의 아래쪽 경계인지, 반지름 R√2 의 원판 값이 위쪽 경계인지(✓) 보세요. 3) 극좌표 칸의 합이 닫힌 식과 같은지 보세요. 4) 결과 칸의 I 가 √π 에 가까워지는지 보세요.</p>
+  <canvas id="cvB"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--ink)"></i>정사각형 −R ≤ x, y ≤ R</span><span><i class="sw" style="background:var(--d)"></i>원판 r ≤ R</span><span><i class="sw" style="background:linear-gradient(90deg,var(--b),var(--f),var(--d));width:3em;height:.5em"></i>e^(−(x²+y²)) 의 높이</span></div>
+  <div class="ctrl"><label for="RB">반지름·반변 R</label><input type="range" id="RB" min="0.2" max="3" step="0.05" value="1"><output id="RBo"></output></div>
+  <div class="btns"><button type="button" id="zB">처음 값으로</button></div>
+  <div class="read" id="rB"></div>
+</div>
+
+<p>실험에서 본 것이 셋입니다. 첫째, (−R 에서 R 까지의 적분)² 이 정사각형 위 이중합과 같고, 둘째, 이 값이 원판 두 개의 극좌표 닫힌 식 사이에 끼며, 셋째, R 이 커지면 모두 π 로 모여 I 가 √π 에 다가갑니다. 종 모양 곡선 e^(−x²) 아래 전체 넓이가 √π 인 까닭입니다.</p>
+<div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요.</div>
+  <div class="exwrap" id="exB"></div>
+</section>
+
+<section id="sEnd">
+<h2><span class="no">✓</span>처음 두 물음으로 돌아오기</h2>
+<p>처음의 두 물음으로 돌아가겠습니다.</p>
+<p><b>1) 곡면 아래 부피는 무엇으로 채우고, 칸이 수백 개가 되는 합은 어떻게 계산하나요?</b> 바닥 영역을 직사각형 칸으로 나누고 칸 위에 기둥을 세워 더합니다. 이것이 이중합이고, 칸을 한없이 잘게 한 극한이 이중적분입니다. 돔의 부피는 칸 수가 하나뿐이면 <span id="e1a">…</span> 로 크게 어긋났지만 촘촘하면 <span id="e1b">…</span> 에 모였습니다. 계산은 한 변수씩 하는 반복적분으로 바뀌고, 안쪽 적분은 단면의 넓이입니다. 2절의 직사각형 바닥(−2 ≤ x ≤ 2, 0 ≤ y ≤ 2)에서 두 순서의 값은 <span id="e1c">…</span> 로 같았고, 삼각형 바닥에서는 한계가 변수가 되어도 같은 일이 되었습니다. 단, f 가 바닥에서 이어져 있다는 가정이 필요하고, 3절의 반례에서는 순서에 따라 <span id="e1d">…</span> 와 <span id="e1e">…</span> 로 갈라졌습니다.</p>
+<p><b>2) 칸의 모양을 바꾸면 합의 식에 어떤 값이 곱해지고 그 값은 왜 생기나요?</b> 칸의 크기가 자리마다 달라지기 때문에 곱해집니다. 극좌표 칸은 호의 길이가 r 에 비례해서 dA = r dr dθ 이고, 원통좌표는 dV = r dr dθ dz, 구면좌표는 세 변의 길이 Δρ, ρΔφ, ρ sin φ Δθ 의 곱으로 dV = ρ² sin φ dρ dφ dθ 입니다. 반지름 <span id="e2a">…</span> 인 원판 위에서 돔의 부피는 극좌표 닫힌 식으로 <span id="e2b">…</span> 이고, 반원판의 무게중심 높이는 4R ÷ 3π 로 R = <span id="e2c">…</span> 에서 <span id="e2d">…</span> 입니다. 임의의 좌표 바꾸기에서는 두 변의 외적의 크기인 야코비안 |J| 가 곱해지며, 극좌표에서 J = r 입니다.</p>
+<div class="key"><b class="h">이 장에서 가져갈 것</b>
+<ul>
+  <li><b>이중적분</b> — 바닥 영역을 칸으로 나눠 (높이) × ΔA 를 더한 합의 극한. 부피를 셉니다. 칸에서 읽는 자리(아래·가운데·위)는 극한에서 상관없습니다.</li>
+  <li><b>반복적분과 푸비니 정리</b> — 한 변수씩 정적분 두 번. 직사각형 바닥에서는 한계가 숫자이고, 안쪽 적분은 단면의 넓이입니다. f 가 바닥에서 이어져 있으면 두 순서의 값이 같습니다.</li>
+  <li><b>일반 영역</b> — 안쪽 적분의 한계가 바깥 변수의 식이 됩니다. 순서를 바꾸면 한계도 새로 써야 하고, 한쪽은 막히고 다른 쪽은 풀리는 함수가 있어 순서를 고르는 자유가 값집니다. f 가 이어져 있지 않으면 두 순서의 값이 다를 수 있습니다.</li>
+  <li><b>극좌표</b> — dA = r dr dθ. 칸의 넓이 r̄ΔrΔθ 에서 r 이 나옵니다. r 을 빼면 합이 틀린 값으로 모입니다.</li>
+  <li><b>무게중심</b> — x̄ = ∬ x dA ÷ ∬ dA, ȳ = ∬ y dA ÷ ∬ dA. 반원판 ȳ = 4R ÷ 3π.</li>
+  <li><b>삼중적분</b> — 상자의 부피 ΔV = ΔxΔyΔz, 층을 쌓으면 이중적분 위에 한 겹을 더한 것입니다. 부피(f = 1)와 질량(f = 밀도)을 셉니다.</li>
+  <li><b>원통·구면좌표</b> — dV = r dr dθ dz, dV = ρ² sin φ dρ dφ dθ. 곱해지는 값은 칸의 세 변의 길이에서 옵니다.</li>
+  <li><b>심화</b> — 야코비안 J = ∂(x, y)/∂(u, v) 가 좌표를 바꿀 때 칸의 넓이 배율이고, 극좌표에서 J = r. 극좌표 이중적분으로 ∫e^(−x²) = √π 를 직접 계산합니다.</li>
+</ul></div>
+<div class="ask"><b>스스로 점검해 보세요</b>
+<ul>
+  <li>곡선 아래 넓이의 띠가 곡면 아래 부피의 기둥으로 바뀌는 까닭과, 이중합이 왜 합이 두 겹인지 말할 수 있나요? (1절)</li>
+  <li>이중적분이 반복적분 두 번으로 바뀌는 과정을, 단면의 넓이를 쌓는 말로 설명할 수 있나요? (2절)</li>
+  <li>삼각형 바닥에서 두 순서의 안쪽 한계를 쓰고, 순서를 바꾸는 쓸모와 푸비니 정리가 깨지는 경우를 말할 수 있나요? (3절)</li>
+  <li>극좌표 칸의 넓이에 r 이 곱해지는 까닭을 10장의 부채꼴로 설명할 수 있나요? (4절)</li>
+  <li>무게중심이 가중평균인 까닭과, 반원판에서 평평한 변 쪽으로 치우치는 까닭을 말할 수 있나요? (5절)</li>
+  <li>삼중적분이 이중적분 위에 층을 한 겹 쌓은 것임을 공의 부피로 설명할 수 있나요? (6절)</li>
+  <li>구면좌표의 부피 요소에 ρ² sin φ 가 곱해지는 까닭을 세 변의 길이로 설명할 수 있나요? (7절)</li>
+  <li>야코비안이 작은 칸의 넓이 배율인 까닭을 두 편미분 화살표의 외적으로 설명할 수 있나요? (심화 A)</li>
+</ul></div>
+<div class="bridge"><b>다음 장으로.</b> 지금까지 적분하는 대상은 곡면이나 입체 위에 퍼진 양(높이, 질량)이었고, 값은 수 하나였습니다. 15장 <a href="../../calculus.html#scene=calc15_01"><b>벡터미적분</b></a>에서는 각 점마다 화살표가 하나씩 붙은 벡터장을 곡선 위에서 또는 곡면 위에서 적분합니다. 이 장에서 만든 칸의 합, 한 변수씩 풀기, 좌표를 바꿀 때 곱해지는 배율이 그대로 쓰이고, 곡선 위의 일과 곡면을 통과하는 흐름을 다룹니다.</div>
+
+<div class="labnav bot"><a href="./0015-calc13-partial-derivatives.html">← 이전</a><a href="../index.html">미적분 홈으로</a></div>
+</section>
+
+</main>
+
+<script src="../../adp/qna.js"></script>
+<script>
+/* 미적분 14장 — 화면의 모든 숫자는 아래 함수들이 그 자리에서 계산한다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+/* 숫자 표기: 뒤의 0 정리, 음수는 진짜 빼기표 */
+function fm(v,d){if(v==null||!isFinite(v))return '—';if(d==null)d=3;var s=(Math.abs(v)<5e-13?0:v).toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');if(s==='-0')s='0';return s.replace(/^-/,'−');}
+function fx(v,d){if(v==null||!isFinite(v))return '—';var s=(Math.abs(v)<5e-13?0:v).toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace(/^-/,'−');}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function ok(b){return '\u00a0'+(b?'<span class="ok">✓</span>':'<span class="no">✗</span>');}
+
+/* ── 그리기 바탕 ── */
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function P(g,l,t,w,h,x0,x1,y0,y1){var p={g:g,x:g.x,l:l,t:t,w:w,h:h,x0:x0,x1:x1,y0:y0,y1:y1};
+  p.X=function(v){return l+(v-x0)/(x1-x0)*w;};p.Y=function(v){return t+(y1-v)/(y1-y0)*h;};
+  p.wx=function(X){return x0+(X-l)/w*(x1-x0);};return p;}
+/* 여백을 둔 그래프 영역. box=[left,top,width,height] */
+function PA(g,x0,x1,y0,y1,box,m){box=box||[0,0,g.W,g.H];m=m||[40,12,12,26];return P(g,box[0]+m[0],box[1]+m[1],box[2]-m[0]-m[2],box[3]-m[1]-m[3],x0,x1,y0,y1);}
+/* 같은 축척(가로 1 = 세로 1)으로 영역 안에 맞춘다 */
+function PE(g,x0,x1,y0,y1,box,pad){pad=pad==null?10:pad;var bw=box[2]-2*pad,bh=box[3]-2*pad;var s=Math.min(bw/(x1-x0),bh/(y1-y0));var w=s*(x1-x0),h=s*(y1-y0);
+  return P(g,box[0]+pad+(bw-w)/2,box[1]+pad+(bh-h)/2,w,h,x0,x1,y0,y1);}
+function nice(r,px){var raw=r/Math.max(1,px/48);var e=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10));var m=raw/e;return (m<=1?1:m<=2?2:m<=5?5:10)*e;}
+function dec(step){return Math.max(0,-Math.floor(Math.log(step)/Math.LN10+1e-9));}
+function axes(p,o){o=o||{};var x=p.x,g=p.g,k=g.col,i,v;x.save();x.setLineDash([]);
+  var sx=o.sx||nice(p.x1-p.x0,p.w),sy=o.sy||nice(p.y1-p.y0,p.h);
+  var ya=(p.y0<=0&&p.y1>=0)?p.Y(0):p.t+p.h,xa=(p.x0<=0&&p.x1>=0)?p.X(0):p.l;
+  x.lineWidth=1;x.strokeStyle=k.gr;
+  if(!o.nogrid){for(i=Math.ceil(p.x0/sx-1e-9);i*sx<=p.x1+1e-9;i++){v=i*sx;x.beginPath();x.moveTo(p.X(v),p.t);x.lineTo(p.X(v),p.t+p.h);x.stroke();}
+    for(i=Math.ceil(p.y0/sy-1e-9);i*sy<=p.y1+1e-9;i++){v=i*sy;x.beginPath();x.moveTo(p.l,p.Y(v));x.lineTo(p.l+p.w,p.Y(v));x.stroke();}}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.beginPath();x.moveTo(p.l,ya);x.lineTo(p.l+p.w,ya);if(!o.noyaxis){x.moveTo(xa,p.t);x.lineTo(xa,p.t+p.h);}x.stroke();
+  x.fillStyle=k.soft;x.font=(g.F-1)+'px '+FONT;
+  var xt=o.xt;if(!xt){xt=[];var dx=dec(sx);for(i=Math.ceil(p.x0/sx-1e-9);i*sx<=p.x1+1e-9;i++){v=i*sx;if(Math.abs(v)<1e-12&&xa>p.l+2&&!o.zero)continue;xt.push([v,fx(v,dx)]);}}
+  x.textAlign='center';x.textBaseline='top';var ly=Math.min(ya+4,p.t+p.h+4);
+  xt.forEach(function(q){var X=p.X(q[0]);if(X<p.l-2||X>p.l+p.w+2)return;x.fillText(q[1],X,ly);});
+  if(!o.noy){x.textAlign='right';x.textBaseline='middle';var dy=dec(sy);var lx=Math.max(xa-5,p.l-5);
+    for(i=Math.ceil(p.y0/sy-1e-9);i*sy<=p.y1+1e-9;i++){v=i*sy;if(Math.abs(v)<1e-12&&ya<p.t+p.h-2)continue;var Y=p.Y(v);if(Y<p.t+5||Y>p.t+p.h-2&&Math.abs(v)>1e-12)continue;x.fillText(fx(v,dy),lx,Y);}}
+  x.fillStyle=k.soft;x.font='600 '+(g.F-1)+'px '+FONT;
+  if(o.xl){x.textAlign='right';x.textBaseline='bottom';x.fillText(o.xl,p.l+p.w-2,ya-4);}
+  if(o.yl){x.textAlign='left';x.textBaseline='top';x.fillText(o.yl,xa+6,p.t+1);}
+  x.restore();}
+function clip(p){p.x.save();p.x.beginPath();p.x.rect(p.l-1,p.t-1,p.w+2,p.h+2);p.x.clip();}
+function curve(p,f,col,lw,a,b,dash){a=(a==null)?p.x0:a;b=(b==null)?p.x1:b;if(b<a){var tt=a;a=b;b=tt;}var x=p.x;clip(p);x.strokeStyle=col;x.lineWidth=lw||2.4;x.setLineDash(dash||[]);x.lineJoin='round';x.beginPath();
+  var n=Math.max(60,Math.round(Math.abs(p.X(b)-p.X(a))*2)),pen=false;
+  for(var i=0;i<=n;i++){var xv=a+(b-a)*i/n,yv=f(xv);if(!isFinite(yv)){pen=false;continue;}var Y=p.Y(yv);if(Math.abs(Y)>1e5){pen=false;continue;}var X=p.X(xv);if(pen)x.lineTo(X,Y);else x.moveTo(X,Y);pen=true;}
+  x.stroke();x.restore();}
+function pcurve(p,fx_,fy_,a,b,col,lw){var x=p.x;clip(p);x.strokeStyle=col;x.lineWidth=lw||2.4;x.setLineDash([]);x.beginPath();for(var i=0;i<=400;i++){var t=a+(b-a)*i/400;var X=p.X(fx_(t)),Y=p.Y(fy_(t));if(i)x.lineTo(X,Y);else x.moveTo(X,Y);}x.stroke();x.restore();}
+function seg(p,a,b,c,d,col,lw,dash){var x=p.x;clip(p);x.strokeStyle=col;x.lineWidth=lw||2;x.setLineDash(dash||[]);x.beginPath();x.moveTo(p.X(a),p.Y(b));x.lineTo(p.X(c),p.Y(d));x.stroke();x.restore();}
+function dot(p,a,b,col,r,hollow){var x=p.x;x.save();x.setLineDash([]);x.beginPath();x.arc(p.X(a),p.Y(b),r||5,0,7);if(hollow){x.fillStyle=p.g.col.card;x.fill();x.lineWidth=2;x.strokeStyle=col;x.stroke();}else{x.fillStyle=col;x.fill();}x.restore();}
+function tx(p,a,b,s,col,al,dx,dy,bold,base){var x=p.x;x.save();x.font=(bold?'700 ':'')+p.g.F+'px '+FONT;x.fillStyle=col;x.textAlign=al||'left';x.textBaseline=base||'middle';x.fillText(s,p.X(a)+(dx||0),p.Y(b)+(dy||0));x.restore();}
+function T(g,s,X,Y,col,al,bold,base,size){var x=g.x,sz=size||g.F;x.save();x.fillStyle=col;x.textBaseline=base||'middle';
+  if(String(s).indexOf('^{')<0){x.font=(bold?'700 ':'')+sz+'px '+FONT;x.textAlign=al||'left';x.fillText(s,X,Y);}
+  else{var parts=[],re=/\^\{([^}]*)\}/g,last=0,m,w=0,ws=[];
+    while((m=re.exec(s))){if(m.index>last)parts.push([s.slice(last,m.index),0]);parts.push([m[1],1]);last=re.lastIndex;}
+    if(last<s.length)parts.push([s.slice(last),0]);
+    var fn=(bold?'700 ':'')+sz+'px '+FONT,fs=(bold?'700 ':'')+Math.max(11,Math.round(sz*0.85))+'px '+FONT;
+    parts.forEach(function(q){x.font=q[1]?fs:fn;var ww=x.measureText(q[0]).width;ws.push(ww);w+=ww;});
+    var cx=al==='right'?X-w:(al==='center'?X-w/2:X);x.textAlign='left';
+    parts.forEach(function(q,i){x.font=q[1]?fs:fn;x.fillText(q[0],cx,Y-(q[1]?sz*0.42:0));cx+=ws[i];});}
+  x.restore();}
+function poly(p,pts,fill,stroke,lw,dash){var x=p.x;clip(p);x.beginPath();pts.forEach(function(q,i){var X=p.X(q[0]),Y=p.Y(q[1]);if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.closePath();
+  if(fill){x.fillStyle=fill;x.fill();}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||1.5;x.setLineDash(dash||[]);x.stroke();}x.restore();}
+function rect(p,a,b,c,d,fill,stroke,lw){poly(p,[[a,c],[b,c],[b,d],[a,d]],fill,stroke,lw);}
+function area(p,f,a,b,fill,base){base=base||0;var pts=[[a,base]];for(var i=0;i<=240;i++){var xv=a+(b-a)*i/240;pts.push([xv,f(xv)]);}pts.push([b,base]);poly(p,pts,fill);}
+function arrowH(p,a,b,y,col,lab,below){seg(p,a,y,b,y,col,2);var x=p.x,X1=p.X(a),X2=p.X(b),Y=p.Y(y),s=X2>X1?1:-1;x.save();x.fillStyle=col;
+  [[X2,s],[X1,-s]].forEach(function(q){x.beginPath();x.moveTo(q[0],Y);x.lineTo(q[0]-q[1]*7,Y-4);x.lineTo(q[0]-q[1]*7,Y+4);x.fill();});x.restore();
+  if(lab)tx(p,(a+b)/2,y,lab,col,'center',0,below?13:-11,true);}
+function frame(g,box,title){var x=g.x,k=g.col;x.save();x.strokeStyle=k.gr;x.lineWidth=1;x.strokeRect(box[0]+.5,box[1]+.5,box[2]-1,box[3]-1);x.restore();if(title)T(g,title,box[0]+8,box[1]+13,k.soft,'left',true);}
+
+/* ── 수치 계산(미분·적분·근) ── */
+function D(f,x){var h=1e-5;return (f(x+h)-f(x-h))/(2*h);}
+function D2(f,x){var h=1e-3;return (f(x+h)-2*f(x)+f(x-h))/(h*h);}
+function S(f,a,b,n){n=n||2000;if(a===b)return 0;if(n%2)n++;var h=(b-a)/n,s=f(a)+f(b);for(var i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3;}
+function bis(g,a,b){var fa=g(a);for(var i=0;i<90;i++){var m=(a+b)/2,fmv=g(m);if(fmv===0)return m;if((fmv>0)===(fa>0)){a=m;fa=fmv;}else b=m;}return (a+b)/2;}
+function roots(g,a,b,n){n=n||1200;var out=[],xp=a,vp=g(a);for(var i=1;i<=n;i++){var xv=a+(b-a)*i/n,v=g(xv);if(vp===0){out.push(xp);}else if(vp*v<0){out.push(bis(g,xp,xv));}xp=xv;vp=v;}if(vp===0)out.push(xp);return out;}
+
+/* ── 조작 장치 ── */
+var ALL=[];
+function lab(fn){ALL.push(fn);}
+function drawAll(){ALL.forEach(function(f){try{f();}catch(e){if(window.console)console.error(e);}});}
+function bind(ids,fn,fmts){ids.forEach(function(id,i){var el=$(id),o=$(id+'o');function u(){if(o)o.textContent=(fmts&&fmts[i]?fmts[i]:fm)(parseFloat(el.value));}
+  el.addEventListener('input',function(){u();fn();});u();});}
+function setv(id,v){var el=$(id);el.value=v;el.dispatchEvent(new Event('input'));}
+function modes(id,fn){var box=$(id),cur=(box.querySelector('.on')||box.querySelector('button')).getAttribute('data-v');
+  box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;box.querySelectorAll('button').forEach(function(q){q.classList.toggle('on',q===b);});cur=b.getAttribute('data-v');fn();});
+  return function(){return cur;};}
+var RAF={};
+function sweep(id,from,to,ms,key){cancelAnimationFrame(RAF[key||id]);var t0=performance.now();(function st(now){var k=Math.min(1,(now-t0)/ms);setv(id,from+(to-from)*k);if(k<1)RAF[key||id]=requestAnimationFrame(st);})(t0);}
+function sup(s){return s;}
+
+/* ── 보조 ── */
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function clickMode(box,v){var b=$(box).querySelector('button[data-v="'+v+'"]');if(b)b.click();}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function JR(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return s+' '+('036'.indexOf(d)>=0?'으로':'로');}
+function ex(n,d){return fm(n,d==null?2:d);}
+
+/* 위첨자 10의 거듭제곱 표기 */
+function p10(k){var m='⁰¹²³⁴⁵⁶⁷⁸⁹';return '10⁻'+String(k).split('').map(function(c){return m.charAt(+c);}).join('');}
+function f4(v){return fm(v,4);}
+
+
+/* 큰 수·작은 수 표기 */
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v),k=d==null?3:d;if(a>=1e6||a<0.01){var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e);var sg=e<0?'⁻':'';var ds=String(Math.abs(e)).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+c);}).join('');return fm(m,k)+' × 10'+sg+ds;}return fm(v,a<1?k+1:k);}
+function binom(n,j){var r=1;for(var i=1;i<=j;i++)r=r*(n-j+i)/i;return Math.round(r);}
+function sgn(m,eps){return m>eps?1:(m<-eps?-1:0);}
+
+
+/* ── 이 문서 공통 보조 ── */
+var PI=Math.PI,R2D=180/PI,D2R=PI/180;
+function okv(a,b,tol){return isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=(tol||1e-5)*Math.max(1,Math.abs(b));}
+function setv2(id,mn,mx,st,v){var el=$(id);el.min=mn;el.max=mx;if(st)el.step=st;setv(id,v);}
+function es2(v){if(v==null||!isFinite(v))return '—';if(v===0)return '0';if(Math.abs(v)<1e-13)return p10(13)+' 보다 작음';var a=Math.abs(v);if(a>=0.01)return fm(v,5);var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),ds=String(Math.abs(e)).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+c);}).join('');return fm(m,3)+' × 10'+(e<0?'⁻':'')+ds;}
+function dgf(v){return fm(v,0)+'°';}
+function dot3(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function cross3(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function len3(a){return Math.sqrt(dot3(a,a));}
+function add3(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function sub3(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function sc3(k,a){return [k*a[0],k*a[1],k*a[2]];}
+function unit3(a){var m=len3(a)||1;return [a[0]/m,a[1]/m,a[2]/m];}
+function tup(a,d){return '('+a.map(function(x){return fm(x,d==null?3:d);}).join(', ')+')';}
+/* 0 으로 보는 허용 오차: 10⁻⁹ (비교하는 크기가 1 보다 크면 그 크기의 10⁻⁹ 배) */
+function Zr(v,scale){return Math.abs(v)<=1e-9*Math.max(1,scale||1);}
+/* 두 벡터 사이의 각 (길이가 같게 맞춘 두 화살표 끝 사이의 거리로 재서, 0° 와 180° 근처에서도 정확하다) */
+function angle3(a,b){var u=unit3(a),w=unit3(b);return 2*Math.atan2(len3(sub3(u,w)),len3(add3(u,w)));}
+function clampc(c){return Math.max(-1,Math.min(1,c));}
+/* 황금분할 탐색으로 f 가 가장 작은 자리를 찾는다 */
+function gold(f,lo,hi){var g=0.6180339887498949,a=lo,b=hi,c=b-g*(b-a),d=a+g*(b-a),fc=f(c),fd=f(d),i;
+  for(i=0;i<100;i++){if(fc<fd){b=d;d=c;fd=fc;c=b-g*(b-a);fc=f(c);}else{a=c;c=d;fc=fd;d=a+g*(b-a);fd=f(d);}}return (a+b)/2;}
+function sg(v,d){return (v<0?'− ':'+ ')+fm(Math.abs(v),d==null?3:d);}
+/* 식 속 음수는 괄호로 묶어 (−3)² · × (−1) 처럼 읽히게 한다 */
+function pr(v,d){var q=fm(v,d==null?3:d);return q.charAt(0)==='−'?'('+q+')':q;}
+/* 성분 곱의 합을 식으로: 2 × 3 + 1 × 3 + (−1) × 3 */
+function psum(a,b,d){return a.map(function(x,i){return pr(x,d)+' × '+pr(b[i],d);}).join(' + ');}
+/* 평면의 식 2x + y − z = 4 (계수가 0 인 항은 적지 않는다) */
+function plane(n,c){var out='',nm=['x','y','z'];n.forEach(function(v,i){if(fm(v,3)==='0')return;var neg=v<0,m=Math.abs(v)===1?'':fm(Math.abs(v),3);out+=(out?(neg?' − ':' + '):(neg?'−':''))+m+nm[i];});return (out||'0')+' = '+fm(c,3);}
+function ck(id,fn){var el=$(id);if(el)el.addEventListener('click',fn);}
+
+/* 그림 위 띠: 제목 한 줄과 식 두 줄 이내(폭이 모자라면 줄을 바꾼다) */
+var TOP=64;
+function nmline(g,k,nm,eq,col){var x=g.x,maxw=g.W-16,lines=[],cur='',words=String(eq||'').split(' '),i;
+  x.save();x.font=g.F+'px '+FONT;
+  for(i=0;i<words.length;i++){var t=cur?cur+' '+words[i]:words[i];if(x.measureText(t).width>maxw&&cur){lines.push(cur);cur=words[i];}else cur=t;}
+  if(cur)lines.push(cur);x.restore();
+  T(g,nm,8,13,col||k.f,'left',true);lines.slice(0,2).forEach(function(l,j){T(g,l,8,32+j*17,k.soft,'left',false);});}
+
+/* 글자: 선·점에 가로질려도 읽히게 바탕색 테두리를 두르고, 그림 밖으로 나가지 않게 한다 */
+function H(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(8,Math.min(g.H-8,Y));
+  x.textAlign='left';x.lineWidth=4;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();}
+function arrow2(x,X0,Y0,X1,Y1,col,lw){var L=Math.hypot(X1-X0,Y1-Y0);x.save();x.setLineDash([]);x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2.4;x.lineCap='round';
+  if(L<2){x.beginPath();x.arc(X0,Y0,2,0,7);x.fill();x.restore();return;}
+  var ux=(X1-X0)/L,uy=(Y1-Y0)/L,h=Math.min(11,L*0.55);x.beginPath();x.moveTo(X0,Y0);x.lineTo(X1-ux*h*0.6,Y1-uy*h*0.6);x.stroke();
+  x.beginPath();x.moveTo(X1,Y1);x.lineTo(X1-ux*h+uy*h*0.45,Y1-uy*h-ux*h*0.45);x.lineTo(X1-ux*h-uy*h*0.45,Y1-uy*h+ux*h*0.45);x.closePath();x.fill();x.restore();}
+function arr(p,a,b,c,d,col,lw){arrow2(p.x,p.X(a),p.Y(b),p.X(c),p.Y(d),col,lw);}
+/* 화살표 가운데 옆에 이름표 (화살표에 수직인 쪽으로 off 픽셀) */
+function midlab(p,x0,y0,x1,y1,s,col,off){var X0=p.X(x0),Y0=p.Y(y0),X1=p.X(x1),Y1=p.Y(y1),dx=X1-X0,dy=Y1-Y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;if(ny>0){nx=-nx;ny=-ny;}
+  var o=off==null?14:off;H(p.g,s,(X0+X1)/2+nx*o,(Y0+Y1)/2+ny*o,col,'center',true);}
+function tail(p,x1,y1,x0,y0,s,col,o){var X1=p.X(x1),Y1=p.Y(y1),X0=p.X(x0),Y0=p.Y(y0),dx=X1-X0,dy=Y1-Y0,L=Math.hypot(dx,dy)||1,q=o==null?13:o;H(p.g,s,X1+dx/L*q,Y1+dy/L*q,col,'center',true);}
+function modeOf(box){return modes(box,function(){});}
+
+/* ── 3차원: 회전 가능한 직교 투영 (원근 없이 축 이름표로 방향을 읽는다) ── */
+function V3(g,box,yawDeg,pitDeg,R,c0){
+  var ya=yawDeg*D2R,pa=pitDeg*D2R,cy=Math.cos(ya),sy=Math.sin(ya),cp=Math.cos(pa),sp=Math.sin(pa);
+  var sc=Math.min(box[2],box[3])/(2*R),ox=box[0]+box[2]/2,oy=box[1]+box[3]/2;c0=c0||[0,0,0];
+  var o={g:g,sc:sc};
+  o.P=function(a){var x=a[0]-c0[0],y=a[1]-c0[1],z=a[2]-c0[2],x1=x*cy-y*sy,y1=x*sy+y*cy;return [ox+x1*sc,oy-(y1*sp+z*cp)*sc];};
+  o.line=function(a,b,col,lw,dash){var p=o.P(a),q=o.P(b),x=g.x;x.save();x.strokeStyle=col;x.lineWidth=lw||1.5;x.setLineDash(dash||[]);x.lineCap='round';x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke();x.restore();};
+  o.arrow=function(a,b,col,lw){var p=o.P(a),q=o.P(b);arrow2(g.x,p[0],p[1],q[0],q[1],col,lw);};
+  o.poly=function(pts,fill,stroke,lw,dash){var x=g.x;x.save();x.beginPath();pts.forEach(function(a,i){var p=o.P(a);if(i)x.lineTo(p[0],p[1]);else x.moveTo(p[0],p[1]);});x.closePath();
+    if(fill){x.fillStyle=fill;x.fill();}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||1.4;x.setLineDash(dash||[]);x.stroke();}x.restore();};
+  o.path=function(pts,col,lw){var x=g.x;x.save();x.strokeStyle=col;x.lineWidth=lw||2;x.setLineDash([]);x.beginPath();pts.forEach(function(a,i){var p=o.P(a);if(i)x.lineTo(p[0],p[1]);else x.moveTo(p[0],p[1]);});x.stroke();x.restore();};
+  o.dot=function(a,col,r,hollow){var p=o.P(a),x=g.x;x.save();x.setLineDash([]);x.beginPath();x.arc(p[0],p[1],r||5,0,7);if(hollow){x.fillStyle=g.col.card;x.fill();x.lineWidth=2;x.strokeStyle=col;x.stroke();}else{x.fillStyle=col;x.fill();}x.restore();};
+  /* 이름표: 기준점(없으면 원점)에서 먼 쪽으로 off 픽셀 밀어 놓는다 */
+  o.out=function(a,s,col,off,from){var p=o.P(a),q=o.P(from||[0,0,0]),dx=p[0]-q[0],dy=p[1]-q[1],L=Math.hypot(dx,dy)||1,f=off==null?13:off;H(g,s,p[0]+dx/L*f,p[1]+dy/L*f,col,'center',true);};
+  o.at=function(a,s,col,dx,dy,al){var p=o.P(a);H(g,s,p[0]+(dx||0),p[1]+(dy||0),col,al||'center',true);};
+  return o;}
+/* 바닥 격자(한 칸 = 1)와 세 축. 축 끝에 x, y, z 이름표 */
+function axes3(v,L,GX){var k=v.g.col,i,gx=GX||4;
+  for(i=-gx;i<=gx;i++){v.line([i,-gx,0],[i,gx,0],k.gr,1);v.line([-gx,i,0],[gx,i,0],k.gr,1);}
+  [[1,0,0,'x'],[0,1,0,'y'],[0,0,1,'z']].forEach(function(q){var e=[q[0]*L,q[1]*L,q[2]*L],n=[-q[0]*L,-q[1]*L,-q[2]*L];
+    v.line(n,[0,0,0],k.ax,1,[4,4]);v.arrow([0,0,0],e,k.ax,1.5);v.out(e,q[3],k.soft,12);
+    for(i=1;i<L;i++){v.dot([q[0]*i,q[1]*i,q[2]*i],k.ax,1.8);}});}
+/* 그림 위를 끌면 좌우·위아래 시점 막대가 함께 돌아간다 */
+function drag3(cvId,yId,pId){var c=$(cvId),st=null;
+  c.addEventListener('pointerdown',function(e){st={x:e.clientX,y:e.clientY,yw:parseFloat($(yId).value),pt:parseFloat($(pId).value)};try{c.setPointerCapture(e.pointerId);}catch(_e){}});
+  c.addEventListener('pointermove',function(e){if(!st)return;st.yw+=(e.clientX-st.x)*0.6;st.pt-=(e.clientY-st.y)*0.4;st.x=e.clientX;st.y=e.clientY;
+    st.pt=Math.max(-85,Math.min(85,st.pt));var y=((Math.round(st.yw)%360)+360)%360,ye=$(yId),pe=$(pId);ye.value=y;pe.value=Math.round(st.pt);
+    ye.dispatchEvent(new Event('input'));pe.dispatchEvent(new Event('input'));});
+  function end(){st=null;}c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);}
+function presets3(yId,pId,ids){[[ids[0],35,28],[ids[1],0,8],[ids[2],0,85]].forEach(function(q){ck(q[0],function(){setv(yId,q[1]);setv(pId,q[2]);});});}
+function view3(g,id,R,c0){var b=[0,TOP,g.W,g.H-TOP-4];return V3(g,b,sv('ya'+id),sv('pa'+id),R,c0);}
+function G3(id){return G(id,0.72,1.0);}
+
+
+/* ── 이 장 공통 ── */
+var TAU=2*PI;
+function DOME(x,y){return 2-(x*x+y*y)/4;}
+function hexRgb(h){h=(h||'#888888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255];}
+function ramp(k,t){t=Math.max(0,Math.min(1,t));var a=hexRgb(k.b),b=hexRgb(k.f),c=hexRgb(k.d),s,e,u;if(t<0.5){s=a;e=b;u=t*2;}else{s=b;e=c;u=t*2-1;}return [0,1,2].map(function(i){return Math.round(s[i]+(e[i]-s[i])*u);});}
+function rgbS(a,f,al){f=f==null?1:f;return 'rgba('+a.map(function(v){return Math.round(v*f);}).join(',')+','+(al==null?1:al)+')';}
+/* 적응형 심프슨: 값이 한곳에서 급히 변하는 함수의 적분 */
+function AS(f,a,b,tol){
+  function simp(fa,fm_,fb,a_,b_){return (b_-a_)/6*(fa+4*fm_+fb);}
+  function rec(a_,b_,fa,fm_,fb,whole,tl,dep){var m=(a_+b_)/2,lm=(a_+m)/2,rm=(m+b_)/2,flm=f(lm),frm=f(rm),L=simp(fa,flm,fm_,a_,m),Rr=simp(fm_,frm,fb,m,b_),dl=L+Rr-whole;
+    if(dep<=0||Math.abs(dl)<=15*tl)return L+Rr+dl/15;return rec(a_,m,fa,flm,fm_,L,tl/2,dep-1)+rec(m,b_,fm_,frm,fb,Rr,tl/2,dep-1);}
+  var fa=f(a),fb=f(b),m=(a+b)/2,fmid=f(m);return rec(a,b,fa,fmid,fb,simp(fa,fmid,fb,a,b),tol,40);}
+/* 3차원 보조: 시점 각을 함께 들고 다니는 보기 */
+function view3x(g,id,R,c0){var v=view3(g,id,R,c0);var ya=sv('ya'+id)*D2R,pa=sv('pa'+id)*D2R;v.c0=c0||[0,0,0];
+  v.w=[-Math.cos(pa)*Math.sin(ya),-Math.cos(pa)*Math.cos(ya),Math.sin(pa)];
+  v.far=function(a){return (a[0]-v.c0[0])*Math.sin(ya)+(a[1]-v.c0[1])*Math.cos(ya);};
+  v.depth=function(a){return a[0]*v.w[0]+a[1]*v.w[1]+a[2]*v.w[2];};return v;}
+/* 바닥에 놓인 직육면체: 보이는 면만 그린다 */
+function drawBox(v,x0,x1,y0,y1,z0,z1,top,side,edge,lw){
+  var F_=[[[0,0,1],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],top],
+    [[1,0,0],[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],side],
+    [[-1,0,0],[[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]],side],
+    [[0,1,0],[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],side],
+    [[0,-1,0],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],side]];
+  F_.forEach(function(q){var n=q[0],dd=n[0]*v.w[0]+n[1]*v.w[1]+n[2]*v.w[2];if(dd>1e-9)v.poly(q[1],q[2],edge,lw||0.8);});}
+/* 평면 그래프 영역을 높이에 따라 색으로 칠한다(다각형으로 자를 수 있다) */
+function heat2(p,fn,lo,hi,nx,ny,clipPts){var x=p.x,k=p.g.col,cw=p.w/nx,ch=p.h/ny,i,j;x.save();
+  if(clipPts){x.beginPath();clipPts.forEach(function(q,ii){var X=p.X(q[0]),Y=p.Y(q[1]);if(ii)x.lineTo(X,Y);else x.moveTo(X,Y);});x.closePath();x.clip();}
+  for(i=0;i<nx;i++)for(j=0;j<ny;j++){var wx=p.x0+(i+0.5)/nx*(p.x1-p.x0),wy=p.y1-(j+0.5)/ny*(p.y1-p.y0);x.fillStyle=rgbS(ramp(k,(fn(wx,wy)-lo)/(hi-lo)));x.fillRect(p.l+i*cw,p.t+j*ch,cw+1,ch+1);}
+  x.restore();}
+function nfar(a,b){return [(a<=0&&b>=0)?0:Math.min(Math.abs(a),Math.abs(b)),Math.max(Math.abs(a),Math.abs(b))];}
+/* 돔 f 의 이중합: 바닥 −2 ≤ x, y ≤ 2 를 n×n 칸으로 */
+function domeStats(n){var h=4/n,lo=0,mid=0,hi=0,i,j;
+  for(i=0;i<n;i++){var xa=-2+i*h,xr=nfar(xa,xa+h);for(j=0;j<n;j++){var ya_=-2+j*h,yr=nfar(ya_,ya_+h);lo+=DOME(xr[1],yr[1]);hi+=DOME(xr[0],yr[0]);mid+=DOME(xa+h/2,ya_+h/2);}}
+  return {lo:lo*h*h,mid:mid*h*h,hi:hi*h*h};}
+var FINE=(function(){var m=400,h=4/m,t=0,i,j;for(i=0;i<m;i++)for(j=0;j<m;j++)t+=DOME(-2+(i+0.5)*h,-2+(j+0.5)*h);return t*h*h;})();
+/* 3절 반례: (x²−y²)/(x²+y²)² 를 두 순서로 */
+var CEX=(function(){function f0(x,y){var q=x*x+y*y;return (x*x-y*y)/(q*q);}var m=200,ox=0,oy=0,i;
+  for(i=0;i<m;i++){var t=(i+0.5)/m;ox+=AS(function(x){return f0(x,t);},0,1,1e-10)/m;oy+=AS(function(y){return f0(t,y);},0,1,1e-10)/m;}
+  return {ox:ox,oy:oy};})();
+
+/* ── 실험 1 · 이중합 ── */
+(function(){
+  var cur=modes('m1',function(){d();});
+  function d(){
+    var n=Math.round(sv('n1')),mode=cur(),g=G3('cv1'),k=g.col,v=view3x(g,'1',3.6,[0,0,0.9]),h=4/n,st=domeStats(n),i,j;
+    var V=mode==='lo'?st.lo:(mode==='hi'?st.hi:st.mid),nm=mode==='lo'?'아래합':(mode==='hi'?'위합':'중점합');
+    axes3(v,3,2);
+    nmline(g,k,nm+' = '+fm(V,3),'가로 '+n+' 칸 × 세로 '+n+' 칸 = 기둥 '+(n*n)+'개, 칸 하나의 넓이 ΔA = '+fm(h*h,4),k.f);
+    var cells=[];for(i=0;i<n;i++)for(j=0;j<n;j++)cells.push([i,j,v.far([-2+(i+0.5)*h,-2+(j+0.5)*h,0])]);
+    cells.sort(function(a,b){return b[2]-a[2];});
+    function ht(i_,j_){var xr=nfar(-2+i_*h,-2+(i_+1)*h),yr=nfar(-2+j_*h,-2+(j_+1)*h);return mode==='lo'?DOME(xr[1],yr[1]):(mode==='hi'?DOME(xr[0],yr[0]):DOME(-2+(i_+0.5)*h,-2+(j_+0.5)*h));}
+    var ec=rgbS(hexRgb(k.ink),1,n>12?0.2:0.4);
+    cells.forEach(function(c){var hh=ht(c[0],c[1]);if(hh<=1e-12)return;var col=ramp(k,hh/2);
+      drawBox(v,-2+c[0]*h,-2+(c[0]+1)*h,-2+c[1]*h,-2+(c[1]+1)*h,0,hh,rgbS(col,1,0.97),rgbS(col,0.6,0.97),ec,0.8);});
+    var hi0=Math.min(n-1,Math.floor((1+2)/h+1e-9)),h0=ht(hi0,hi0),X0=-2+hi0*h,X1=X0+h;
+    v.poly([[X0,X0,h0],[X1,X0,h0],[X1,X1,h0],[X0,X1,h0]],null,k.d,3);
+    rd('r1','<div class="row"><span>칸 수 n × n = <b>'+n+' × '+n+' = '+(n*n)+'</b> 칸</span><span>칸 하나의 넓이 ΔA = '+fm(h,4)+' × '+fm(h,4)+' = <b>'+fm(h*h,5)+'</b></span></div>'+
+      '<div class="row"><span>금색 칸(점 (1, 1) 이 든 칸)에서 읽은 높이 = <b>'+fm(h0,4)+'</b> → 기둥 부피 f · ΔA = '+fm(h0,4)+' × '+fm(h*h,5)+' = <b>'+fm(h0*h*h,5)+'</b></span></div>'+
+      '<div class="row"><span>지금 읽는 자리('+nm+')의 이중합 = <b>'+fm(V,4)+'</b></span></div>'+
+      '<div class="row"><span>아래합 '+fm(st.lo,4)+' ≤ 중점합 '+fm(st.mid,4)+' ≤ 위합 '+fm(st.hi,4)+ok(st.lo<=st.mid+1e-12&&st.mid<=st.hi+1e-12)+'</span></div>'+
+      '<div class="row"><span>촘촘하게(400 × 400 칸, 가운데 높이) 나눈 합 = <b>'+fm(FINE,4)+'</b> → 아래합과 위합 사이에 있는가'+ok(st.lo<=FINE+1e-9&&FINE<=st.hi+1e-9)+'</span></div>');
+    var ns=[1,2,4,8,16,32,64];if(ns.indexOf(n)<0){ns.push(n);ns.sort(function(a,b){return a-b;});}
+    var html='<tr><th>n</th><th>칸 수</th><th>아래합</th><th>중점합</th><th>위합</th><th>위합 − 아래합</th></tr>';
+    ns.forEach(function(nn){var s2=domeStats(nn),on=nn===n,c=on?' class="on"':'';html+='<tr><td'+c+'>'+nn+'</td><td'+c+'>'+(nn*nn)+'</td><td'+c+'>'+fm(s2.lo,4)+'</td><td'+c+'>'+fm(s2.mid,4)+'</td><td'+c+'>'+fm(s2.hi,4)+'</td><td'+c+'>'+fm(s2.hi-s2.lo,4)+'</td></tr>';});
+    rd('t1',html);}
+  bind(['n1','ya1','pa1'],d,[function(q){return fm(q,0);},dgf,dgf]);
+  drag3('cv1','ya1','pa1');presets3('ya1','pa1',['v1a','v1b','v1c']);
+  ck('z1',function(){clickMode('m1','c');setv('n1',4);setv('ya1',35);setv('pa1',35);});
+  lab(d);
+})();
+
+/* ── 실험 2·3 · 반복적분 ── */
+function iterLab(sfx,REG){
+  var cur=modes('m'+sfx,function(){range();d();});
+  function lim(o,t){return REG.lim(o,t);}
+  function inner(o,t){var l=lim(o,t);return S(function(s){return o==='x'?DOME(s,t):DOME(t,s);},l[0],l[1],100);}
+  function range(){var o=REG.out(cur());setv2('c'+sfx,o[0],o[1],REG.step,REG.c0(cur()));}
+  var tot={x:S(function(t){return inner('x',t);},REG.out('x')[0],REG.out('x')[1],400),y:S(function(t){return inner('y',t);},REG.out('y')[0],REG.out('y')[1],400)};
+  function accPoly(ord,c,o){if(c<=o[0]+1e-12)return null;var m=40,L=[],Rr=[],i;for(i=0;i<=m;i++){var t=o[0]+(c-o[0])*i/m,l=lim(ord,t);if(ord==='x'){L.push([l[0],t]);Rr.push([l[1],t]);}else{L.push([t,l[0]]);Rr.push([t,l[1]]);}}return L.concat(Rr.reverse());}
+  function d(){
+    var ord=cur(),c=sv('c'+sfx),o=REG.out(ord),g=G('cv'+sfx+'a',0.78,1.0),k=g.col,vw=REG.view,p=PE(g,vw[0],vw[1],vw[2],vw[3],[0,TOP,g.W,g.H-TOP-4],6);
+    var inV=ord==='x'?'x':'y',outV=ord==='x'?'y':'x',l=lim(ord,c);
+    heat2(p,DOME,0,2,64,64,REG.poly);
+    p.x.save();p.x.beginPath();REG.poly.forEach(function(q,ii){var X=p.X(q[0]),Y=p.Y(q[1]);if(ii)p.x.lineTo(X,Y);else p.x.moveTo(X,Y);});p.x.closePath();p.x.clip();
+    p.x.fillStyle=rgbS(hexRgb(k.card),1,0.62);p.x.fillRect(p.l,p.t,p.w,p.h);p.x.restore();
+    var ap=accPoly(ord,c,o);if(ap)heat2(p,DOME,0,2,64,64,ap);
+    poly(p,REG.poly,null,k.ink,2);
+    axes(p,{nogrid:true,xl:'x',yl:'y',sx:1,sy:1});
+    var sg0=ord==='x'?[l[0],c,l[1],c]:[c,l[0],c,l[1]];seg(p,sg0[0],sg0[1],sg0[2],sg0[3],k.ink,4);dot(p,sg0[0],sg0[1],k.ink,4);dot(p,sg0[2],sg0[3],k.ink,4);
+    nmline(g,k,'자르는 줄: '+outV+' = '+fm(c,2),inV+' 를 '+fm(l[0],2)+' 에서 '+fm(l[1],2)+' 까지 적분 ('+(ord==='x'?'가로줄':'세로줄')+')',k.f);
+    var g2=G('cv'+sfx+'b',0.78,0.9),k2=g2.col,N=60,ymax=0,i,tt;
+    for(i=0;i<=N;i++){tt=o[0]+(o[1]-o[0])*i/N;ymax=Math.max(ymax,inner(ord,tt));}
+    var q=PA(g2,o[0],o[1],0,ymax*1.15,[0,TOP,g2.W,g2.H-TOP-4],[44,10,12,28]);
+    axes(q,{xl:outV});
+    area(q,function(t){return inner(ord,t);},o[0],c,rgba(k2.r,0.38));
+    curve(q,function(t){return inner(ord,t);},k2.p,3);
+    dot(q,c,inner(ord,c),k2.ink,5);
+    nmline(g2,k2,'단면의 넓이 '+(ord==='x'?'g(y)':'h(x)'),'칠한 넓이 = '+outV+' 가 '+fm(o[0],1)+' 에서 '+fm(c,2)+' 까지 쌓은 부피',k2.p);
+    var Ic=inner(ord,c),Cc=REG.cl(ord,c),acc=S(function(t){return inner(ord,t);},o[0],c,200),df=Math.abs(tot.x-tot.y);
+    rd('r'+sfx,'<div class="row"><span>안쪽 적분: '+inV+' 를 <b>'+fm(l[0],2)+'</b> 에서 <b>'+fm(l[1],2)+'</b> 까지 ('+outV+' = '+fm(c,2)+' 로 붙잡음)</span></div>'+
+      '<div class="row"><span>단면의 넓이(수로 계산) = <b>'+fm(Ic,6)+'</b></span><span>원시함수로 쓴 닫힌 식 = '+fm(Cc,6)+ok(Math.abs(Ic-Cc)<=1e-9)+'</span></div>'+
+      '<div class="row"><span>'+outV+' = '+fm(c,2)+' 까지 쌓인 부피 = <b>'+fm(acc,5)+'</b></span></div>'+
+      '<div class="row"><span>끝까지 쌓은 전체 부피: x 먼저 <b>'+fm(tot.x,6)+'</b> · y 먼저 <b>'+fm(tot.y,6)+'</b> · 차이 '+es2(df)+ok(df<=1e-9)+'</span><span>닫힌 식 '+fm(REG.ctot,6)+ok(Math.abs(tot.x-REG.ctot)<=1e-9&&Math.abs(tot.y-REG.ctot)<=1e-9)+'</span></div>');}
+  bind(['c'+sfx],d,[function(q){return fm(q,2);}]);
+  ck('e'+sfx,function(){setv('c'+sfx,REG.out(cur())[1]);});
+  ck('z'+sfx,function(){clickMode('m'+sfx,'x');});
+  lab(d);
+  return tot;}
+var TOT2=iterLab('2',{poly:[[-2,0],[2,0],[2,2],[-2,2]],view:[-2.7,2.7,-0.5,2.6],step:0.1,
+  lim:function(o,t){return o==='x'?[-2,2]:[0,2];},out:function(o){return o==='x'?[0,2]:[-2,2];},c0:function(o){return o==='x'?0.6:-0.4;},
+  cl:function(o,t){return o==='x'?8-t*t-4/3:4-2/3-t*t/2;},ctot:16-2*(8/3)});
+var TOT3=iterLab('3',{poly:[[0,0],[2,0],[2,2]],view:[-0.4,2.6,-0.4,2.6],step:0.05,
+  lim:function(o,t){return o==='x'?[t,2]:[0,t];},out:function(){return [0,2];},c0:function(){return 0.8;},
+  cl:function(o,t){return o==='x'?(2-t*t/4)*(2-t)-(8-t*t*t)/12:(2-t*t/4)*t-t*t*t/12;},ctot:4-16/12});
+
+/* 3절 아래 계산 결과: e^(x²) 와 반례 */
+(function(){
+  var fex=function(x){return Math.exp(x*x);};
+  var xf=S(function(y){return S(fex,y,1,200);},0,1,200),yf=S(function(x){return S(function(){return fex(x);},0,x,2);},0,1,200),cl=(Math.E-1)/2;
+  rd('r3e','<div class="row"><span>안쪽을 x 로 (원시함수가 없어 안쪽 적분도 수로 계산) = <b>'+fm(xf,8)+'</b></span><span>안쪽을 y 로 = <b>'+fm(yf,8)+'</b></span></div>'+
+    '<div class="row"><span>닫힌 식 (e − 1) ÷ 2 = <b>'+fm(cl,8)+'</b></span><span>두 순서의 차이 '+es2(Math.abs(xf-yf))+ok(Math.abs(xf-yf)<=1e-8)+'</span><span>닫힌 식과의 차이 '+es2(Math.abs(yf-cl))+ok(Math.abs(yf-cl)<=1e-8)+'</span></div>');
+  rd('r3c','<div class="row"><span>안쪽을 x 로: <b>'+fm(CEX.ox,5)+'</b></span><span>안쪽을 y 로: <b>'+fm(CEX.oy,5)+'</b></span><span>두 값이 같은가'+ok(Math.abs(CEX.ox-CEX.oy)<=1e-4)+'</span></div>'+
+    '<div class="row"><span>−π ÷ 4 = '+fm(-PI/4,5)+', π ÷ 4 = '+fm(PI/4,5)+' 와의 차이는 각각 '+es2(Math.abs(CEX.ox+PI/4))+', '+es2(Math.abs(CEX.oy-PI/4))+' (바깥 적분을 200 점으로 어림하여 10⁻⁴ 안에서 같음)'+ok(Math.abs(CEX.ox+PI/4)<=1e-4&&Math.abs(CEX.oy-PI/4)<=1e-4)+'</span></div>');
+})();
+
+/* ── 실험 4 · 극좌표 칸 ── */
+(function(){
+  function sums(n,Rr){var nt=2*n,dr=Rr/n,dt=TAU/nt,lo=0,hi=0,mid=0,no=0,dome=0,i,j;
+    for(i=0;i<n;i++){var r1=i*dr,r2=r1+dr,rm=(r1+r2)/2;for(j=0;j<nt;j++){lo+=r1*dr*dt;hi+=r2*dr*dt;mid+=rm*dr*dt;no+=dr*dt;dome+=DOME(rm,0)*rm*dr*dt;}}
+    return {lo:lo,hi:hi,mid:mid,no:no,dome:dome};}
+  function d(){
+    var n=Math.round(sv('n4')),Rr=sv('R4'),nt=2*n,dr=Rr/n,dt=TAU/nt,g=G('cv4',0.8,1.0),k=g.col,p=PE(g,-2.5,2.5,-2.5,2.5,[0,TOP,g.W,g.H-TOP-4],4),i,j;
+    var jw=Math.floor(nt/8);
+    function cellPts(i1,j1){var r1=i1*dr,r2=r1+dr,a1=j1*dt,a2=a1+dt,pts=[],m=10,s;for(s=0;s<=m;s++){var a=a1+(a2-a1)*s/m;pts.push([r2*Math.cos(a),r2*Math.sin(a)]);}for(s=m;s>=0;s--){var b=a1+(a2-a1)*s/m;pts.push([r1*Math.cos(b),r1*Math.sin(b)]);}return pts;}
+    axes(p,{nogrid:true,xl:'x',yl:'y',sx:1,sy:1});
+    poly(p,cellPts(0,jw),rgba(k.b,0.55),k.b,2);poly(p,cellPts(n-1,jw),rgba(k.d,0.55),k.d,2);
+    for(i=1;i<=n;i++){(function(rr){pcurve(p,function(t){return rr*Math.cos(t);},function(t){return rr*Math.sin(t);},0,TAU,rgba(k.f,0.55),1.1);})(dr*i);}
+    for(j=0;j<nt;j++){seg(p,0,0,Rr*Math.cos(j*dt),Rr*Math.sin(j*dt),rgba(k.f,0.55),1.1);}
+    pcurve(p,function(t){return Rr*Math.cos(t);},function(t){return Rr*Math.sin(t);},0,TAU,k.f,2.6);
+    nmline(g,k,'원판 반지름 R = '+fm(Rr,1),'반지름 쪽 '+n+' 칸(Δr = '+fm(dr,3)+'), 각 쪽 '+nt+' 칸(Δθ = '+fm(dt*R2D,1)+'°)',k.f);
+    var s=sums(n,Rr),ex_=PI*Rr*Rr;
+    function areaX(i_){var r1=i_*dr,r2=r1+dr;return 0.5*dt*(r2*r2-r1*r1);}function areaE(i_){return (i_+0.5)*dr*dr*dt;}
+    var a1=areaX(0),e1=areaE(0),a2=areaX(n-1),e2=areaE(n-1),rm1=0.5*dr,rm2=(n-0.5)*dr;
+    var N=500,hh=2*Rr/N,cs=0,x_,y_;for(i=0;i<N;i++){x_=-Rr+(i+0.5)*hh;for(j=0;j<N;j++){y_=-Rr+(j+0.5)*hh;if(x_*x_+y_*y_<=Rr*Rr)cs+=DOME(x_,y_);}}cs*=hh*hh;
+    var cl=TAU*(Rr*Rr-Rr*Rr*Rr*Rr/16),same=Math.abs(s.no-ex_)<=1e-9;
+    rd('r4','<div class="row"><span>가장 안쪽(파란) 칸의 넓이 ½Δθ(r₂² − r₁²) = <b>'+fm(a1,5)+'</b> · r̄ΔrΔθ = '+fm(e1,5)+ok(Math.abs(a1-e1)<=1e-9)+'</span></div>'+
+      '<div class="row"><span>가장 바깥(금색) 칸의 넓이 ½Δθ(r₂² − r₁²) = <b>'+fm(a2,5)+'</b> · r̄ΔrΔθ = '+fm(e2,5)+ok(Math.abs(a2-e2)<=1e-9)+'</span></div>'+
+      '<div class="row"><span>금색 칸 ÷ 파란 칸 = <b>'+fm(a2/a1,3)+'</b> · r̄ 의 비 '+fm(rm2,3)+' ÷ '+fm(rm1,3)+' = '+fm(rm2/rm1,3)+ok(Math.abs(a2/a1-rm2/rm1)<=1e-9)+'</span></div>'+
+      '<div class="row"><span>원판 넓이 πR² = <b>'+fm(ex_,5)+'</b></span></div>'+
+      '<div class="row"><span>안쪽 가장자리 r₁ 로 읽은 합(아래합) = '+fm(s.lo,5)+'</span><span>바깥 가장자리 r₂ 로 읽은 합(위합) = '+fm(s.hi,5)+'</span><span>가운데 r̄ 로 읽은 합 = <b>'+fm(s.mid,5)+'</b></span></div>'+
+      '<div class="row"><span>아래합 ≤ πR² ≤ 위합'+ok(s.lo<=ex_+1e-9&&ex_<=s.hi+1e-9)+'</span><span>가운데 합과 πR² 의 차이 '+es2(Math.abs(s.mid-ex_))+'</span></div>'+
+      '<div class="row"><span>r 을 곱하지 않고 ΔrΔθ 만 더한 합 = <b>'+fm(s.no,5)+'</b> = 2πR = '+fm(TAU*Rr,5)+ok(Math.abs(s.no-TAU*Rr)<=1e-9)+'</span><span>'+(same?'이 R 에서는 우연히 πR² 와 같습니다. R 막대를 바꿔 보세요.':'πR² 와 다릅니다(차이 '+fm(Math.abs(s.no-ex_),4)+').')+'</span></div>'+
+      '<div class="row"><span>돔 f = 2 − (x² + y²) ÷ 4 아래, 이 원판 위의 부피: 극좌표 칸 합 <b>'+fm(s.dome,4)+'</b> · 직교 칸 합(500 × 500 칸, 중심이 원판 안인 칸) <b>'+fm(cs,4)+'</b> · 닫힌 식 2π(R² − R⁴ ÷ 16) = <b>'+fm(cl,4)+'</b></span></div>'+
+      '<div class="row"><span>극좌표 합과 닫힌 식의 차이 '+es2(Math.abs(s.dome-cl))+' · 직교 합과 닫힌 식의 차이 '+es2(Math.abs(cs-cl))+'</span></div>');
+    var ns=[2,4,8,16,32,64];if(ns.indexOf(n)<0){ns.push(n);ns.sort(function(a,b){return a-b;});}
+    var html='<tr><th>n</th><th>아래합 (r₁)</th><th>위합 (r₂)</th><th>가운데 합 (r̄)</th><th>ΔrΔθ 만 더한 합</th><th>πR²</th></tr>';
+    ns.forEach(function(nn){var q=sums(nn,Rr),on=nn===n,c=on?' class="on"':'';html+='<tr><td'+c+'>'+nn+'</td><td'+c+'>'+fm(q.lo,4)+'</td><td'+c+'>'+fm(q.hi,4)+'</td><td'+c+'>'+fm(q.mid,4)+'</td><td'+c+'>'+fm(q.no,4)+'</td><td'+c+'>'+fm(ex_,4)+'</td></tr>';});
+    rd('t4',html);}
+  bind(['n4','R4'],d,[function(q){return fm(q,0);},function(q){return fm(q,1);}]);
+  ck('z4',function(){setv('n4',5);setv('R4',1.5);});
+  lab(d);
+})();
+
+/* ── 실험 5 · 무게중심 ── */
+(function(){
+  var cur=modes('m5',function(){d();});
+  function d(){
+    var mode=cur(),a=sv('a5'),g=G('cv5',0.62,0.8),k=g.col,p=PE(g,-2.3,2.3,-0.5,2.3,[0,TOP,g.W,g.H-TOP-4],4),A,Mx,My,cA,cMx,cMy,i,j,ca=0,cmx=0,cmy=0,poly_,nm,tolS,tolV;
+    if(mode==='h'){
+      var nr=300,nt=600,dr=a/nr,dt=PI/nt;A=Mx=My=0;
+      for(i=0;i<nr;i++){var rm=(i+0.5)*dr;for(j=0;j<nt;j++){var th_=(j+0.5)*dt,w=rm*dr*dt;A+=w;Mx+=rm*Math.cos(th_)*w;My+=rm*Math.sin(th_)*w;}}
+      cA=PI*a*a/2;cMx=0;cMy=2*a*a*a/3;
+      var N=300,hx=2*a/N,hy=a/N;for(i=0;i<N;i++){var x_=-a+(i+0.5)*hx;for(j=0;j<N;j++){var y_=(j+0.5)*hy;if(x_*x_+y_*y_<=a*a){ca+=hx*hy;cmx+=x_*hx*hy;cmy+=y_*hx*hy;}}}
+      poly_=[];for(i=0;i<=60;i++){var t=PI*i/60;poly_.push([a*Math.cos(t),a*Math.sin(t)]);}
+      nm='반원판 (R = '+fm(a,2)+')';tolS='극좌표 칸 600 × 300 의 합이어서 10⁻⁴';tolV=1e-4;
+    }else{
+      A=S(function(x){return S(function(){return 1;},0,x,2);},0,a,200);Mx=S(function(x){return S(function(){return x;},0,x,2);},0,a,200);My=S(function(x){return S(function(y){return y;},0,x,2);},0,a,200);
+      cA=a*a/2;cMx=a*a*a/3;cMy=a*a*a/6;
+      var N2=300,h2=a/N2;for(i=0;i<N2;i++){var xx=(i+0.5)*h2;for(j=0;j<N2;j++){var yy=(j+0.5)*h2;if(yy<=xx){ca+=h2*h2;cmx+=xx*h2*h2;cmy+=yy*h2*h2;}}}
+      poly_=[[0,0],[a,0],[a,a]];nm='삼각형 (a = '+fm(a,2)+')';tolS='반복적분이어서 10⁻⁹';tolV=1e-9;
+    }
+    var xb=Mx/A,yb=My/A,cxb=cMx/cA,cyb=cMy/cA,xbC=ca>0?cmx/ca:0,ybC=ca>0?cmy/ca:0;
+    axes(p,{nogrid:true,xl:'x',yl:'y',sx:1,sy:1});
+    poly(p,poly_,rgba(k.f,0.3),k.f,2.6);
+    seg(p,xb,yb,xb,0,k.d,1.6,[5,4]);seg(p,xb,yb,0,yb,k.d,1.6,[5,4]);
+    if(mode==='h'){dot(p,0,a/2,k.ax,5,true);H(g,'R ÷ 2',p.X(0)-10,p.Y(a/2),k.soft,'right',false);}
+    dot(p,xb,yb,k.d,7);
+    H(g,'무게중심 ('+fm(Math.abs(xb)<1e-9?0:xb,3)+', '+fm(yb,3)+')',p.X(xb)+12,p.Y(yb)-12,k.d,'left',true);
+    nmline(g,k,nm,'밀도가 어디서나 같은 판의 무게중심 = 칸의 (좌표 × 넓이) 의 합 ÷ 칸의 넓이의 합',k.f);
+    var xs=(Math.abs(Mx)<1e-9?'<b>'+es2(Math.abs(Mx))+'</b>':'<b>'+fm(Mx,5)+'</b>');
+    rd('r5','<div class="row"><span>넓이 ∬ dA = <b>'+fm(A,5)+'</b></span><span>닫힌 식 '+fm(cA,5)+ok(Math.abs(A-cA)<=tolV)+'</span></div>'+
+      '<div class="row"><span>∬ x dA = '+xs+'</span><span>닫힌 식 '+(mode==='h'?'0':fm(cMx,5))+ok(Math.abs(Mx-cMx)<=tolV)+'</span></div>'+
+      '<div class="row"><span>∬ y dA = <b>'+fm(My,5)+'</b></span><span>닫힌 식 '+fm(cMy,5)+ok(Math.abs(My-cMy)<=tolV)+'</span></div>'+
+      '<div class="row"><span>x̄ = ∬ x dA ÷ ∬ dA = <b>'+(Math.abs(xb)<1e-9?es2(Math.abs(xb)):fm(xb,5))+'</b></span><span>ȳ = ∬ y dA ÷ ∬ dA = <b>'+fm(yb,5)+'</b></span></div>'+
+      '<div class="row"><span>'+(mode==='h'?'공식 4R ÷ 3π = '+fm(4*a/(3*PI),5)+' · 지름 쪽 R ÷ 2 = '+fm(a/2,5)+' 보다 작아서 평평한 변 쪽':'공식 x̄ = 2a ÷ 3 = '+fm(2*a/3,5)+', ȳ = a ÷ 3 = '+fm(a/3,5))+ok(Math.abs(yb-cyb)<=tolV)+'</span></div>'+
+      '<div class="row"><span>직교 칸(300 × 300)으로 센 ȳ = '+fm(ybC,4)+' · 차이 '+es2(Math.abs(ybC-yb))+ok(Math.abs(ybC-yb)<=5e-3)+' (허용 오차 5 × 10⁻³, 가장자리 칸의 어긋남)</span></div>'+
+      '<div class="row"><span>(이 줄 위 ✓ 의 허용 오차: '+tolS+'.)</span></div>');}
+  bind(['a5'],d,[function(q){return fm(q,2);}]);
+  ck('z5',function(){clickMode('m5','h');setv('a5',1.6);});
+  lab(d);
+})();
+
+/* ── 실험 6 · 공을 층으로 ── */
+(function(){
+  var cache={},R0=2;
+  function layers(n){if(cache[n])return cache[n];var h=2*R0/n,NG=120,dxy=2*R0/NG,A=[],Z=[],kk,i,j;
+    for(kk=0;kk<n;kk++){var z=-R0+(kk+0.5)*h,cnt=0;for(i=0;i<NG;i++){var xx=-R0+(i+0.5)*dxy;for(j=0;j<NG;j++){var yy=-R0+(j+0.5)*dxy;if(xx*xx+yy*yy+z*z<=R0*R0)cnt++;}}A.push(cnt*dxy*dxy);Z.push(z);}
+    return cache[n]={A:A,Z:Z,h:h};}
+  function cyl(v,r,z0,z1,fillTop,fillSide,edge){var m=48,i,pts=[];
+    for(i=0;i<m;i++){var a0=TAU*i/m,a1=TAU*(i+1)/m,am=(a0+a1)/2;
+      if(Math.cos(am)*v.w[0]+Math.sin(am)*v.w[1]>1e-9)v.poly([[r*Math.cos(a0),r*Math.sin(a0),z0],[r*Math.cos(a1),r*Math.sin(a1),z0],[r*Math.cos(a1),r*Math.sin(a1),z1],[r*Math.cos(a0),r*Math.sin(a0),z1]],fillSide,fillSide,0.6);}
+    for(i=0;i<m;i++)pts.push([r*Math.cos(TAU*i/m),r*Math.sin(TAU*i/m),z1]);
+    if(v.w[2]>1e-9)v.poly(pts,fillTop,edge,1);}
+  function d(){
+    var n=Math.round(sv('n6')),zs=sv('h6'),g=G3('cv6'),k=g.col,v=view3x(g,'6',3.2,[0,0,0]),L=layers(n),i;
+    var kk=Math.max(0,Math.min(n-1,Math.floor((zs+R0)/L.h)));
+    axes3(v,2.8,2);
+    var ec=rgbS(hexRgb(k.ink),1,0.4);
+    for(i=0;i<n;i++){var rr=Math.sqrt(L.A[i]/PI),on=i===kk,c=on?hexRgb(k.d):hexRgb(k.f);if(rr<=1e-9)continue;cyl(v,rr,L.Z[i]-L.h/2,L.Z[i]+L.h/2,rgbS(c,1,on?0.95:0.8),rgbS(c,on?0.8:0.62,on?0.95:0.8),ec);}
+    var m=80,e1=[],e2=[],e3=[];for(i=0;i<=m;i++){var t=TAU*i/m;e1.push([R0*Math.cos(t),R0*Math.sin(t),0]);e2.push([R0*Math.cos(t),0,R0*Math.sin(t)]);e3.push([0,R0*Math.cos(t),R0*Math.sin(t)]);}
+    [e1,e2,e3].forEach(function(pp){v.path(pp,rgbS(hexRgb(k.ax),1,0.6),1.2);});
+    var V=0,Vd=0,zk=L.Z[kk],Ak=L.A[kk],Ad=PI*(R0*R0-zk*zk);for(i=0;i<n;i++){V+=L.A[i]*L.h;Vd+=PI*(R0*R0-L.Z[i]*L.Z[i])*L.h;}
+    var cl=4/3*PI*R0*R0*R0;
+    nmline(g,k,'삼중합 = '+fm(V,3),'층 '+n+'개, 층 하나의 두께 Δz = '+fm(L.h,3)+' · 층마다 xy 평면의 칸 합(이중합)에 두께를 곱해 쌓음',k.f);
+    rd('r6','<div class="row"><span>층 수 n = <b>'+n+'</b></span><span>두께 Δz = 2R ÷ n = <b>'+fm(L.h,4)+'</b></span></div>'+
+      '<div class="row"><span>금색 층(번호 '+(kk+1)+')의 한가운데 높이 z = <b>'+fm(zk,3)+'</b></span><span>단면 넓이(120 × 120 칸의 이중합) = <b>'+fm(Ak,4)+'</b></span><span>π(R² − z²) = '+fm(Ad,4)+' · 차이 '+es2(Math.abs(Ak-Ad))+'</span></div>'+
+      '<div class="row"><span>삼중합 Σ(단면 넓이 × Δz) = <b>'+fm(V,4)+'</b></span><span>원판 쌓기 Σπ(R² − z²)Δz = '+fm(Vd,4)+'</span><span>(4 ÷ 3)πR³ = <b>'+fm(cl,4)+'</b></span></div>'+
+      '<div class="row"><span>삼중합과 (4 ÷ 3)πR³ 의 차이 '+es2(Math.abs(V-cl))+' · 원판 쌓기와의 차이 '+es2(Math.abs(Vd-cl))+' (층이 두꺼워서 생기는 계단 어긋남)</span></div>');}
+  bind(['n6','h6','ya6','pa6'],d,[function(q){return fm(q,0);},function(q){return fm(q,1);},dgf,dgf]);
+  drag3('cv6','ya6','pa6');presets3('ya6','pa6',['v6a','v6b','v6c']);
+  ck('z6',function(){setv('n6',6);setv('h6',0.8);setv('ya6',35);setv('pa6',28);});
+  lab(d);
+})();
+
+/* ── 실험 7 · 원통·구면 칸 ── */
+(function(){
+  var MEMO={key:null,cnt:0},TMEMO={};
+  var cur=modes('m7',function(){setup();d();});
+  function setup(){var c=cur()==='c';$('p7l').textContent=c?'칸의 안쪽 반지름 r':'칸의 안쪽 반지름 ρ';$('f7l').textContent=c?'칸의 아래 높이 z':'칸의 위쪽 각 φ (z 축에서 잰 각)';
+    setv2('f7',c?0:10,c?1.4:140,c?0.1:5,c?0.4:60);}
+  function PC(r,t,z){return [r*Math.cos(t),r*Math.sin(t),z];}
+  function PS(rho,ph,t){return [rho*Math.sin(ph)*Math.cos(t),rho*Math.sin(ph)*Math.sin(t),rho*Math.cos(ph)];}
+  function face(P,lo,hi,fi,fv){var a=(fi+1)%3,b=(fi+2)%3,m=8,pts=[],i;
+    function pt(ua,ub){var q=[0,0,0];q[fi]=fv;q[a]=ua;q[b]=ub;return P(q[0],q[1],q[2]);}
+    for(i=0;i<=m;i++)pts.push(pt(lo[a]+(hi[a]-lo[a])*i/m,lo[b]));
+    for(i=1;i<=m;i++)pts.push(pt(hi[a],lo[b]+(hi[b]-lo[b])*i/m));
+    for(i=1;i<=m;i++)pts.push(pt(hi[a]-(hi[a]-lo[a])*i/m,hi[b]));
+    for(i=1;i<m;i++)pts.push(pt(lo[a],hi[b]-(hi[b]-lo[b])*i/m));
+    return pts;}
+  function cubes(P,lo,hi,test){var mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],i,j,l,c;
+    for(i=0;i<=6;i++)for(j=0;j<=6;j++)for(l=0;l<=6;l++){var q=P(lo[0]+(hi[0]-lo[0])*i/6,lo[1]+(hi[1]-lo[1])*j/6,lo[2]+(hi[2]-lo[2])*l/6);for(c=0;c<3;c++){mn[c]=Math.min(mn[c],q[c]);mx[c]=Math.max(mx[c],q[c]);}}
+    for(c=0;c<3;c++){var pd=0.02*(mx[c]-mn[c]);mn[c]-=pd;mx[c]+=pd;}
+    var N=64,hx=(mx[0]-mn[0])/N,hy=(mx[1]-mn[1])/N,hz=(mx[2]-mn[2])/N,cnt=0;
+    for(i=0;i<N;i++){var X=mn[0]+(i+0.5)*hx;for(j=0;j<N;j++){var Y=mn[1]+(j+0.5)*hy;for(l=0;l<N;l++){if(test(X,Y,mn[2]+(l+0.5)*hz))cnt++;}}}
+    return cnt*hx*hy*hz;}
+  function angIn(x,y,t1,dt){var a=Math.atan2(y,x)-t1;a=((a%TAU)+TAU)%TAU;return a<=dt;}
+  function totS(n){var R0=2,dr=R0/n,dp=PI/n,nt=2*n,dt=TAU/nt,full=0,n2=0,ns=0,a,b,c;
+    for(a=0;a<n;a++){var rm=(a+0.5)*dr;for(b=0;b<n;b++){var pm=(b+0.5)*dp,sn=Math.sin(pm);for(c=0;c<nt;c++){full+=rm*rm*sn*dr*dp*dt;n2+=sn*dr*dp*dt;ns+=rm*rm*dr*dp*dt;}}}
+    return {full:full,n2:n2,ns:ns};}
+  function totC(n){var R0=2,H=2,dr=R0/n,dz=H/n,nt=2*n,dt=TAU/nt,full=0,no=0,a,b,c;
+    for(a=0;a<n;a++){var rm=(a+0.5)*dr;for(b=0;b<nt;b++){for(c=0;c<n;c++){full+=rm*dr*dt*dz;no+=dr*dt*dz;}}}
+    return {full:full,no:no};}
+  function d(){
+    var mode=cur(),c=mode==='c',r1=sv('p7'),f1=sv('f7'),t1=sv('q7')*D2R,s=sv('sz7'),g=G3('cv7'),k=g.col,v=view3x(g,'7',3.2,[0,0,0.8]),i;
+    var P,lo,hi,names;
+    if(c){P=PC;lo=[r1,t1,f1];hi=[r1+s,t1+s,f1+s];}else{P=PS;lo=[r1,f1*D2R,t1];hi=[r1+s,f1*D2R+s,t1+s];}
+    axes3(v,2.6,2);
+    var wire=rgbS(hexRgb(k.ax),1,0.65),m=80,e,t;
+    if(c){var cc=[[],[]];for(i=0;i<=m;i++){t=TAU*i/m;cc[0].push([2*Math.cos(t),2*Math.sin(t),0]);cc[1].push([2*Math.cos(t),2*Math.sin(t),2]);}v.path(cc[0],wire,1.2);v.path(cc[1],wire,1.2);
+      [0,PI/2,PI,3*PI/2].forEach(function(a){v.line([2*Math.cos(a),2*Math.sin(a),0],[2*Math.cos(a),2*Math.sin(a),2],wire,1.2);});}
+    else{var e1=[],e2=[],e3=[];for(i=0;i<=m;i++){t=TAU*i/m;e1.push([2*Math.cos(t),2*Math.sin(t),0]);e2.push([2*Math.cos(t),0,2*Math.sin(t)]);e3.push([0,2*Math.cos(t),2*Math.sin(t)]);}v.path(e1,wire,1.2);v.path(e2,wire,1.2);v.path(e3,wire,1.2);}
+    var faces=[];[0,1,2].forEach(function(fi){[lo[fi],hi[fi]].forEach(function(fv,sd){var pts=face(P,lo,hi,fi,fv),cx=0,cy=0,cz=0;pts.forEach(function(q){cx+=q[0];cy+=q[1];cz+=q[2];});cx/=pts.length;cy/=pts.length;cz/=pts.length;
+      var col=fi===0?(sd?hexRgb(k.d):hexRgb(k.b)):hexRgb(k.f);faces.push({pts:pts,key:v.depth([cx,cy,cz]),col:col});});});
+    faces.sort(function(a,b){return a.key-b.key;});
+    faces.forEach(function(q){v.poly(q.pts,rgbS(q.col,1,0.42),rgbS(hexRgb(k.ink),1,0.7),1.2);});
+    var elem,exact=null,cnt,txt,mk=mode+'|'+r1+'|'+f1+'|'+t1+'|'+s;
+    if(c){var rm=r1+s/2;elem=rm*s*s*s;exact=0.5*s*((r1+s)*(r1+s)-r1*r1)*s;
+      cnt=(MEMO.key===mk)?MEMO.cnt:cubes(P,lo,hi,function(X,Y,Z){var r=Math.sqrt(X*X+Y*Y);return r>=r1&&r<=r1+s&&Z>=f1&&Z<=f1+s&&angIn(X,Y,t1,s);});
+      txt='<div class="row"><span>칸: r 가 '+fm(r1,2)+' 에서 '+fm(r1+s,2)+' 까지(Δr = '+fm(s,2)+'), θ 가 '+fm(t1*R2D,0)+'° 에서 '+fm((t1+s)*R2D,1)+'° 까지(Δθ = '+fm(s,2)+' 라디안), z 가 '+fm(f1,2)+' 에서 '+fm(f1+s,2)+' 까지(Δz = '+fm(s,2)+')</span></div>'+
+        '<div class="row"><span>부피 요소 r̄ΔrΔθΔz = '+fm(rm,3)+' × '+fm(s,2)+' × '+fm(s,2)+' × '+fm(s,2)+' = <b>'+fm(elem,5)+'</b></span><span>부채꼴 두 개의 차 × Δz = <b>'+fm(exact,5)+'</b>'+ok(Math.abs(elem-exact)<=1e-9)+'</span></div>'+
+        '<div class="row"><span>작은 정육면체로 센 부피(64 × 64 × 64 칸) = <b>'+fm(cnt,5)+'</b> · 요소와의 차이 <b>'+fm(100*(cnt-elem)/elem,1)+'%</b> (정육면체가 칸의 경계에서 어긋나므로 몇 % 안팎입니다)</span></div>'+
+        '<div class="row"><span>r 을 빼고 ΔrΔθΔz 만 쓰면 '+fm(s*s*s,5)+' 로 칸의 위치와 무관해져 부피 '+fm(cnt,5)+' 와 맞지 않습니다.</span></div>';
+    }else{var rm2=r1+s/2,pm=f1*D2R+s/2;elem=rm2*rm2*Math.sin(pm)*s*s*s;
+      cnt=(MEMO.key===mk)?MEMO.cnt:cubes(P,lo,hi,function(X,Y,Z){var rho=Math.sqrt(X*X+Y*Y+Z*Z);if(rho<r1||rho>r1+s)return false;var ph=Math.acos(Z/rho);return ph>=f1*D2R&&ph<=f1*D2R+s&&angIn(X,Y,t1,s);});
+      txt='<div class="row"><span>칸: ρ 가 '+fm(r1,2)+' 에서 '+fm(r1+s,2)+' 까지(Δρ = '+fm(s,2)+'), φ 가 '+fm(f1,0)+'° 에서 '+fm(f1+s*R2D,1)+'° 까지(Δφ = '+fm(s,2)+' 라디안), θ 가 '+fm(t1*R2D,0)+'° 에서 '+fm((t1+s)*R2D,1)+'° 까지(Δθ = '+fm(s,2)+' 라디안)</span></div>'+
+        '<div class="row"><span>세 변의 길이: Δρ = <b>'+fm(s,3)+'</b> · ρ̄Δφ = '+fm(rm2,3)+' × '+fm(s,2)+' = <b>'+fm(rm2*s,3)+'</b> · ρ̄ sin φ̄ Δθ = '+fm(rm2,3)+' × '+fm(Math.sin(pm),3)+' × '+fm(s,2)+' = <b>'+fm(rm2*Math.sin(pm)*s,3)+'</b></span></div>'+
+        '<div class="row"><span>부피 요소 ρ̄² sin φ̄ ΔρΔφΔθ = <b>'+fm(elem,5)+'</b> (세 길이의 곱 '+fm(s*rm2*s*rm2*Math.sin(pm)*s,5)+')</span></div>'+
+        '<div class="row"><span>작은 정육면체로 센 부피(64 × 64 × 64 칸) = <b>'+fm(cnt,5)+'</b> · 요소와의 차이 <b>'+fm(100*(cnt-elem)/elem,1)+'%</b> (정육면체가 칸의 경계에서 어긋나므로 몇 % 안팎입니다)</span></div>'+
+        '<div class="row"><span>ρ² 를 빼면 '+fm(Math.sin(pm)*s*s*s,5)+', sin φ 를 빼면 '+fm(rm2*rm2*s*s*s,5)+' 이어서 센 부피 '+fm(cnt,5)+' 와 맞지 않습니다.</span></div>';}
+    MEMO.key=mk;MEMO.cnt=cnt;
+    nmline(g,k,c?'원통좌표의 칸':'구면좌표의 칸',c?'바깥 면(금색) · 안쪽 면(파랑) · 옆면(보라). 칸의 부피 = 밑넓이 r̄ΔrΔθ × 높이 Δz':'바깥 면(금색) · 안쪽 면(파랑) · 옆면(보라). 칸의 부피 = 세 변의 길이의 곱',k.f);
+    rd('r7',txt);
+    var html=TMEMO[mode];
+    if(html){rd('t7',html);return;}
+    if(c){html='<tr><th>n</th><th>완전한 요소 r̄ΔrΔθΔz 의 합</th><th>r 을 뺀 합</th><th>πR²H</th></tr>';[4,8,16,32].forEach(function(n){var q=totC(n);html+='<tr><td>'+n+'</td><td>'+fm(q.full,4)+'</td><td>'+fm(q.no,4)+'</td><td>'+fm(PI*4*2,4)+'</td></tr>';});}
+    else{html='<tr><th>n</th><th>완전한 요소 ρ̄² sin φ̄ ΔρΔφΔθ 의 합</th><th>ρ² 를 뺀 합</th><th>sin φ 를 뺀 합</th><th>(4/3)πR³</th></tr>';[4,8,16,32].forEach(function(n){var q=totS(n);html+='<tr><td>'+n+'</td><td>'+fm(q.full,4)+'</td><td>'+fm(q.n2,4)+'</td><td>'+fm(q.ns,4)+'</td><td>'+fm(4/3*PI*8,4)+'</td></tr>';});}
+    TMEMO[mode]=html;rd('t7',html);}
+  bind(['p7','f7','q7','sz7','ya7','pa7'],d,[function(q){return fm(q,1);},function(q){return cur()==='c'?fm(q,1):fm(q,0)+'°';},function(q){return fm(q,0)+'°';},function(q){return fm(q,2);},dgf,dgf]);
+  drag3('cv7','ya7','pa7');presets3('ya7','pa7',['v7a','v7b','v7c']);
+  ck('z7',function(){clickMode('m7','c');setv('p7',1);setv('q7',30);setv('sz7',0.4);setv('ya7',35);setv('pa7',28);});
+  lab(d);
+})();
+
+/* ── 실험 A · 야코비안 ── */
+(function(){
+  var cur=modes('mA',function(){setup();d();});
+  function setup(){var m=cur(),L=m==='L';[1,2,3,4].forEach(function(i){$('gL'+i).hidden=!L;});[1,2,3].forEach(function(i){$('gN'+i).hidden=L;});
+    if(m==='P'){$('ucl').textContent='칸 중심의 r';$('vcl').textContent='칸 중심의 θ';setv2('uc',0.5,2.5,0.1,1.5);setv2('vc',0,350,10,40);}
+    if(m==='Q'){$('ucl').textContent='칸 중심의 u';$('vcl').textContent='칸 중심의 v';setv2('uc',-1.5,1.5,0.1,0.8);setv2('vc',-1.5,1.5,0.1,0.6);}}
+  function TFn(m){if(m==='L'){var a=sv('ja'),b=sv('jb'),c=sv('jc'),dd=sv('jd');return function(u,v){return [a*u+b*v,c*u+dd*v];};}
+    if(m==='P')return function(u,v){return [u*Math.cos(v),u*Math.sin(v)];};
+    return function(u,v){return [u*u-v*v,2*u*v];};}
+  function jac(T,u,v){var h=1e-5,a=T(u+h,v),b=T(u-h,v),c=T(u,v+h),dd=T(u,v-h),xu=(a[0]-b[0])/(2*h),yu=(a[1]-b[1])/(2*h),xv=(c[0]-dd[0])/(2*h),yv=(c[1]-dd[1])/(2*h);return {xu:xu,xv:xv,yu:yu,yv:yv,J:xu*yv-xv*yu};}
+  function cellImg(T,uc,vc,dl){var m=40,pts=[],i,u0=uc-dl/2,u1=uc+dl/2,v0=vc-dl/2,v1=vc+dl/2;
+    for(i=0;i<m;i++)pts.push(T(u0+dl*i/m,v0));for(i=0;i<m;i++)pts.push(T(u1,v0+dl*i/m));for(i=0;i<m;i++)pts.push(T(u1-dl*i/m,v1));for(i=0;i<m;i++)pts.push(T(u0,v1-dl*i/m));return pts;}
+  function shoe(pts){var t=0,i;for(i=0;i<pts.length;i++){var a=pts[i],b=pts[(i+1)%pts.length];t+=a[0]*b[1]-b[0]*a[1];}return t/2;}
+  function Jclosed(m,u,v){if(m==='L')return sv('ja')*sv('jd')-sv('jb')*sv('jc');if(m==='P')return u;return 4*(u*u+v*v);}
+  function d(){
+    var m=cur(),T=TFn(m),L=m==='L',uc,vc,dl;
+    if(L){uc=0.5;vc=0.5;dl=1;}else{uc=sv('uc');vc=m==='P'?sv('vc')*D2R:sv('vc');dl=sv('dl');}
+    var jq=jac(T,uc,vc),Jc=Jclosed(m,uc,vc),img=cellImg(T,uc,vc,dl),ar=Math.abs(shoe(img)),pred=Math.abs(jq.J)*dl*dl;
+    var g=G('cvAa',0.8,0.9),k=g.col,pa,vw;
+    if(L)pa=PE(g,-0.3,1.5,-0.3,1.5,[0,TOP,g.W,g.H-TOP-4],6);else if(m==='P')pa=PA(g,0,3,0,6.6,[0,TOP,g.W,g.H-TOP-4],[40,10,12,28]);else pa=PE(g,-2,2,-2,2,[0,TOP,g.W,g.H-TOP-4],6);
+    axes(pa,{xl:m==='P'?'r':'u',yl:m==='P'?'θ':'v',nogrid:false});
+    var cu=[[uc-dl/2,vc-dl/2],[uc+dl/2,vc-dl/2],[uc+dl/2,vc+dl/2],[uc-dl/2,vc+dl/2]];poly(pa,cu,rgba(k.d,0.4),k.d,2.4);
+    nmline(g,k,'(u, v) 평면의 칸','칸의 한 변 δ = '+fm(dl,2)+(m==='P'?' (u = r, v = θ 는 라디안)':''),k.f);
+    var g2=G('cvAb',0.8,0.9),k2=g2.col,pb;
+    if(L)pb=PE(g2,-1.6,3.8,-1.6,3.8,[0,TOP,g2.W,g2.H-TOP-4],6);else if(m==='P')pb=PE(g2,-3.2,3.2,-3.2,3.2,[0,TOP,g2.W,g2.H-TOP-4],6);else pb=PE(g2,-3.2,3.2,-5.4,5.4,[0,TOP,g2.W,g2.H-TOP-4],6);
+    axes(pb,{xl:'x',yl:'y'});
+    var Tc=T(uc,vc),av=[jq.xu*dl,jq.yu*dl],bv=[jq.xv*dl,jq.yv*dl],V0=[Tc[0]-av[0]/2-bv[0]/2,Tc[1]-av[1]/2-bv[1]/2];
+    poly(pb,img,rgba(k2.d,0.4),k2.d,2.4);
+    poly(pb,[V0,[V0[0]+av[0],V0[1]+av[1]],[V0[0]+av[0]+bv[0],V0[1]+av[1]+bv[1]],[V0[0]+bv[0],V0[1]+bv[1]]],null,k2.ink,1.6,[5,4]);
+    arr(pb,V0[0],V0[1],V0[0]+av[0],V0[1]+av[1],k2.b,3);arr(pb,V0[0],V0[1],V0[0]+bv[0],V0[1]+bv[1],k2.r,3);
+    nmline(g2,k2,'(x, y) 평면으로 옮겨진 칸','칸의 넓이 = '+fm(ar,5)+' · 점선 평행사변형(두 편미분 화살표)의 넓이 = '+fm(pred,5),k2.f);
+    var rows='';
+    if(L){var a=sv('ja'),b=sv('jb'),c=sv('jc'),dd=sv('jd');
+      rows='<div class="row"><span>변환 x = '+fm(a,1)+'u + '+pr(b,1)+'v, y = '+pr(c,1)+'u + '+fm(dd,1)+'v</span><span>u 쪽 화살표 (∂x/∂u, ∂y/∂u) = ('+fm(jq.xu,3)+', '+fm(jq.yu,3)+') · v 쪽 화살표 (∂x/∂v, ∂y/∂v) = ('+fm(jq.xv,3)+', '+fm(jq.yv,3)+')</span></div>'+
+        '<div class="row"><span>ad − bc = '+fm(a,1)+' × '+fm(dd,1)+' − '+pr(b,1)+' × '+pr(c,1)+' = <b>'+fm(a*dd-b*c,4)+'</b>'+(a*dd-b*c<-1e-12?' (음수 → 도형이 뒤집힘)':'')+'</span><span>편미분으로 계산한 J = '+fm(jq.J,4)+ok(Math.abs(jq.J-(a*dd-b*c))<=1e-6)+'</span></div>'+
+        '<div class="row"><span>옮겨진 도형의 실제 넓이(꼭짓점 좌표로 잼) = <b>'+fm(ar,5)+'</b> · |ad − bc| = '+fm(Math.abs(a*dd-b*c),5)+ok(Math.abs(ar-Math.abs(a*dd-b*c))<=1e-9)+'</span></div>';
+      var det=a*dd-b*c,lhs=0,rhs=0,N=500,i,j;
+      if(Math.abs(det)<1e-9)rows+='<div class="row"><span>ad − bc 가 0 이어서 평행사변형이 선으로 눌려 넓이가 0 입니다. 변수를 바꾼 적분의 식을 세울 수 없습니다.</span></div>';
+      else{var cs=[T(0,0),T(1,0),T(1,1),T(0,1)],mnx=Math.min.apply(null,cs.map(function(q){return q[0];})),mxx=Math.max.apply(null,cs.map(function(q){return q[0];})),mny=Math.min.apply(null,cs.map(function(q){return q[1];})),mxy=Math.max.apply(null,cs.map(function(q){return q[1];})),hx=(mxx-mnx)/N,hy=(mxy-mny)/N;
+        for(i=0;i<N;i++){var X=mnx+(i+0.5)*hx;for(j=0;j<N;j++){var Y=mny+(j+0.5)*hy,uu=(dd*X-b*Y)/det,vv=(-c*X+a*Y)/det;if(uu>=0&&uu<=1&&vv>=0&&vv<=1)lhs+=X*Y*hx*hy;}}
+        var M=200;for(i=0;i<M;i++)for(j=0;j<M;j++){var u_=(i+0.5)/M,v_=(j+0.5)/M,q=T(u_,v_);rhs+=q[0]*q[1]*Math.abs(det)/(M*M);}
+        rows+='<div class="row"><span>f(x, y) = xy 의 이중적분: 평행사변형 안의 칸(500 × 500)을 센 값 <b>'+fm(lhs,4)+'</b> · 변수를 바꾼 적분 ∬ f(x(u, v), y(u, v)) |J| du dv = <b>'+fm(rhs,4)+'</b> · 차이 '+fm(100*Math.abs(lhs-rhs)/Math.abs(rhs),2)+'% (칸을 센 쪽이 경계에서 어긋남)'+ok(Math.abs(lhs-rhs)<=0.01*Math.abs(rhs))+'</span></div>';}
+      rd('tA','');
+    }else{
+      rows='<div class="row"><span>칸 중심 ('+(m==='P'?'r':'u')+', '+(m==='P'?'θ':'v')+') = ('+fm(uc,2)+', '+fm(vc,3)+')</span><span>u 쪽 화살표 (∂x/∂u, ∂y/∂u) = ('+fm(jq.xu,4)+', '+fm(jq.yu,4)+')</span><span>v 쪽 화살표 (∂x/∂v, ∂y/∂v) = ('+fm(jq.xv,4)+', '+fm(jq.yv,4)+')</span></div>'+
+        '<div class="row"><span>J = ∂x/∂u · ∂y/∂v − ∂x/∂v · ∂y/∂u = <b>'+fm(jq.J,5)+'</b> (편미분을 h = 10⁻⁵ 로 계산)</span><span>'+(m==='P'?'극좌표의 J = r = ':'계산해 둔 식 4(u² + v²) = ')+fm(Jc,5)+ok(Math.abs(jq.J-Jc)<=1e-6)+'</span></div>'+
+        '<div class="row"><span>옮겨진 칸의 실제 넓이(경계를 따라 꼭짓점 좌표로 잼) = <b>'+fm(ar,6)+'</b></span><span>|J| δ² = '+fm(pred,6)+'</span><span>실제 ÷ |J|δ² = <b>'+fm(ar/pred,5)+'</b></span></div>';
+      var html='<tr><th>칸의 한 변 δ</th><th>실제 넓이</th><th>|J|δ²</th><th>실제 ÷ |J|δ²</th></tr>';
+      [0.5,0.2,0.1,0.05,0.02,0.01].forEach(function(q){var im=cellImg(T,uc,vc,q),a2=Math.abs(shoe(im)),p2=Math.abs(jq.J)*q*q,on=Math.abs(q-dl)<1e-9,cl=on?' class="on"':'';html+='<tr><td'+cl+'>'+fm(q,2)+'</td><td'+cl+'>'+fm(a2,7)+'</td><td'+cl+'>'+fm(p2,7)+'</td><td'+cl+'>'+fm(a2/p2,5)+'</td></tr>';});
+      rd('tA',html);}
+    rd('rA',rows);}
+  var fm1=function(q){return fm(q,1);};
+  bind(['ja','jb','jc','jd'],d,[fm1,fm1,fm1,fm1]);
+  bind(['uc','vc','dl'],d,[function(q){return fm(q,1);},function(q){return cur()==='P'?fm(q,0)+'°':fm(q,1);},function(q){return fm(q,2);}]);
+  ck('zA',function(){setv('ja',1.5);setv('jb',0.4);setv('jc',0);setv('jd',1.5);setv('dl',0.3);clickMode('mA','L');});
+  lab(d);
+})();
+
+/* ── 실험 B · 가우스 적분 ── */
+(function(){
+  function d(){
+    var Rr=sv('RB'),g=G('cvB',0.72,0.95),k=g.col,p=PE(g,-3.2,3.2,-3.2,3.2,[0,TOP,g.W,g.H-TOP-4],4),i,j;
+    function ef(x,y){return Math.exp(-(x*x+y*y));}
+    heat2(p,ef,0,1,64,64);
+    axes(p,{nogrid:true,xl:'x',yl:'y',sx:1,sy:1});
+    poly(p,[[-Rr,-Rr],[Rr,-Rr],[Rr,Rr],[-Rr,Rr]],null,k.ink,2.2,[6,4]);
+    pcurve(p,function(t){return Rr*Math.cos(t);},function(t){return Rr*Math.sin(t);},0,TAU,k.d,3);
+    pcurve(p,function(t){return Rr*Math.SQRT2*Math.cos(t);},function(t){return Rr*Math.SQRT2*Math.sin(t);},0,TAU,rgba(k.ax,0.9),1.6);
+    var I=S(function(x){return Math.exp(-x*x);},-Rr,Rr,2000),N=160,dx=2*Rr/N,sq=0,x_,y_;
+    for(i=0;i<N;i++){x_=-Rr+(i+0.5)*dx;for(j=0;j<N;j++){y_=-Rr+(j+0.5)*dx;sq+=ef(x_,y_)*dx*dx;}}
+    var nr=200,nt=400,dr=Rr/nr,dt=TAU/nt,po_=0;for(i=0;i<nr;i++){var rm=(i+0.5)*dr;po_+=Math.exp(-rm*rm)*rm*dr*dt*nt;}
+    var c1=PI*(1-Math.exp(-Rr*Rr)),c2=PI*(1-Math.exp(-2*Rr*Rr));
+    nmline(g,k,'e^(−(x² + y²)) 의 높이','점선 정사각형 −R ≤ x, y ≤ R · 금색 원판 r ≤ R · 회색 원판 r ≤ R√2',k.f);
+    rd('rB','<div class="row"><span>I = −R 에서 R 까지 ∫e^(−x²)dx = <b>'+fm(I,6)+'</b></span><span>I² = <b>'+fm(I*I,6)+'</b></span><span>√π = '+fm(Math.sqrt(PI),6)+' 와의 차이 '+es2(Math.sqrt(PI)-I)+'</span></div>'+
+      '<div class="row"><span>정사각형 위 이중합(160 × 160 칸) = <b>'+fm(sq,6)+'</b> · I² 와의 차이 '+es2(Math.abs(sq-I*I))+ok(Math.abs(sq-I*I)<=1e-3)+' (칸 합이어서 허용 오차 10⁻³)</span></div>'+
+      '<div class="row"><span>금색 원판(r ≤ R) 극좌표 닫힌 식 π(1 − e^(−R²)) = <b>'+fm(c1,6)+'</b> · 극좌표 칸 합(200 × 400 칸) = '+fm(po_,6)+' · 차이 '+es2(Math.abs(po_-c1))+ok(Math.abs(po_-c1)<=1e-4)+' (허용 오차 10⁻⁴)</span></div>'+
+      '<div class="row"><span>아래 경계 π(1 − e^(−R²)) = '+fm(c1,6)+' ≤ I² = '+fm(I*I,6)+' ≤ 위 경계 π(1 − e^(−2R²)) = '+fm(c2,6)+ok(c1<=I*I+1e-9&&I*I<=c2+1e-9)+'</span></div>'+
+      '<div class="row"><span>π = '+fm(PI,6)+' 와 I² 의 차이 '+es2(PI-I*I)+' (R 이 커질수록 0 으로 갑니다)</span></div>');}
+  bind(['RB'],d,[function(q){return fm(q,2);}]);
+  ck('zB',function(){setv('RB',1);});
+  lab(d);
+})();
+/* ── 연습 ── */
+(function(){
+    var NO=0,ALLIT={};
+  function tolText(tol){return '(소수·분수·쉼표 소수점 모두 됩니다. 오차 ±'+fm(tol,3)+' 안이면 정답)';}
+  function numItem(it,id){
+    return '<div class="exq"><p><b>문항 '+NO+'.</b> '+it.q+' <span class="tolnote">'+tolText(it.tol)+'</span></p><div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" aria-label="답 쓰는 칸"><button type="button" class="chk" data-id="'+id+'">확인</button></div><p class="fdb" id="'+id+'f"></p><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';}
+  function mcItem(it,id){var opts=it.wrong.slice();opts.splice(it.pos,0,it.right);
+    return '<div class="exq"><p><b>문항 '+NO+'.</b> '+it.q+'</p><div class="opts" id="'+id+'">'+opts.map(function(o,j){return '<button type="button" class="fb" data-j="'+j+'">'+o+'</button>';}).join('')+'</div><p class="fdb" id="'+id+'f"></p><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';}
+  function build(box,items){var h='';items.forEach(function(it){NO++;var id=(it.k==='num'?'qn':'qm')+NO;ALLIT[id]=it;h+=it.k==='num'?numItem(it,id):mcItem(it,id);});$(box).innerHTML=h;}
+  function num(s){return parseFloat(s.replace(',','.'));}
+  function thousands(raw){return /^-?[1-9][0-9]{0,2}(,[0-9]{3})+$/.test(String(raw).replace(/\s/g,''));}
+  function parseAns(raw){raw=String(raw).replace(/[−–—]/g,'-').replace(/\s/g,'').replace(/÷/g,'/');if(!raw)return NaN;
+    var N='(?:[0-9]+[.,]?[0-9]*|[.,][0-9]+)',m=raw.match(new RegExp('^(-?)('+N+')(?:/('+N+'))?$'));
+    if(!m)return NaN;
+    var v=num(m[2]);
+    if(m[3]!==undefined){var d=num(m[3]);if(!d)return NaN;v/=d;}
+    return m[1]?-v:v;}
+  document.addEventListener('click',function(e){var b=e.target.closest('.chk');
+    if(b){var id=b.getAttribute('data-id'),it=ALLIT[id],v=parseAns($(id).value),f=$(id+'f');
+      if(/[×*·]/.test($(id).value)){f.innerHTML='<b class="no">곱셈 기호(×, *)는 읽지 않습니다. 계산을 끝낸 수 하나로 써 주세요(예: 2×9 대신 18).</b>';return;}
+      if(/[0-9]\s+[0-9]/.test($(id).value)){f.innerHTML='<b class="no">숫자 사이에 띄어쓰기가 있으면 읽지 못합니다. 대분수(1 1/4)는 분수 5/4 나 소수 1.25 로 바꿔 써 주세요.</b>';return;}
+      if(thousands($(id).value)){f.innerHTML='<b class="no">쉼표는 소수점으로 읽습니다. 쉼표 없이 써 주세요(예: 1000).</b>';return;}
+      if(!isFinite(v)){f.innerHTML='<b class="no">숫자(소수나 분수)로 써 주세요. √ 가 든 답은 소수로 써 주세요.</b>';return;}
+      f.innerHTML=Math.abs(v-it.ans)<=it.tol+1e-9?'<b class="ok">정답입니다.</b> 풀이에서 과정을 확인해 보세요.':'<b class="no">아직 아닙니다.</b> 다시 계산해 보시고, 막히면 풀이를 열어 보세요.';return;}
+    var o=e.target.closest('.opts .fb');
+    if(o){var box=o.parentNode,id2=box.id,it2=ALLIT[id2],j=+o.getAttribute('data-j'),f2=$(id2+'f');
+      box.querySelectorAll('.fb').forEach(function(q,i){q.classList.remove('okm','nom');if(i===j)q.classList.add(j===it2.pos?'okm':'nom');if(j!==it2.pos&&i===it2.pos)q.classList.add('okm');});
+      f2.innerHTML=j===it2.pos?'<b class="ok">정답입니다.</b>':'<b class="no">정답은 「'+it2.right+'」입니다.</b> 풀이에서 까닭을 확인해 보세요.';}});
+
+
+  /* 1절 */
+  (function(){var h=1,sum=0,rows=[],i,j;for(i=0;i<2;i++)for(j=0;j<2;j++){var cx=(i+0.5)*h,cy=(j+0.5)*h,fv=cx*cx+cy*cy;sum+=fv*h*h;rows.push('('+fm(cx,1)+', '+fm(cy,1)+') 에서 '+fm(fv,2));}
+    build('ex1',[{k:'num',q:'바닥 영역 0 ≤ x ≤ 2, 0 ≤ y ≤ 2 위에서 f(x, y) = x² + y² 의 이중합을 만듭니다. 바닥을 가로 2 칸, 세로 2 칸(칸 하나의 가로·세로는 각각 1)으로 나누고, 각 칸 한가운데의 높이로 기둥을 세울 때 이중합은 얼마입니까?',ans:sum,tol:0.01,
+      why:'칸의 한가운데는 '+rows.join(', ')+' 입니다. 높이를 모두 더하면 '+fm(sum,2)+' 이고, 칸의 넓이 ΔA = '+fm(h*h,0)+' 를 곱하면 이중합 '+fm(sum,2)+' 입니다.'}]);})();
+  /* 2절 */
+  (function(){var inner=function(y){return S(function(x){return x*y*y;},0,2,2);},tot=S(inner,0,3,200),y2=3;
+    build('ex2',[{k:'num',q:'반복적분을 계산하세요. 안쪽 적분은 x 를 0 에서 2 까지, 바깥 적분은 y 를 0 에서 3 까지이고, 적분하는 함수는 x · y² 입니다. 값은 얼마입니까?',ans:tot,tol:0.01,
+      why:'안쪽은 y 를 상수로 보고 x 로 적분합니다. ∫(x · y²)dx = y² · x² ÷ 2 이므로 x 가 0 에서 2 까지이면 y² × '+fm(2*2/2,0)+' = 2y² 입니다. 바깥은 ∫(2y²)dy = 2 · y³ ÷ 3 이므로 y 가 0 에서 3 까지이면 2 × '+fm(27/3,0)+' = '+fm(tot,0)+' 입니다. 안쪽 값(단면의 넓이) '+fm(inner(y2),0)+' 이 y = 3 에서의 값입니다.'},
+      {k:'mc',q:'f 가 직사각형 바닥에서 이어져 있을 때, 푸비니 정리가 보장하는 것은 어느 것입니까?',right:'안쪽을 x 로 해도 y 로 해도 반복적분이 이중적분과 같습니다',wrong:['안쪽 적분의 결과는 바깥 변수와 무관한 상수입니다','f 가 이어져 있지 않아도 두 순서의 값이 같습니다','바닥이 직사각형이 아니어도 한계를 그대로 두고 순서를 바꿀 수 있습니다'],pos:2,
+        why:'푸비니 정리는 이어진 f 와 직사각형 바닥에서 두 반복적분이 이중적분과 같다는 말입니다. 안쪽 적분의 결과는 바깥 변수의 함수이고(이 연습에서 2y²), f 가 이어져 있지 않으면 3절의 반례처럼 두 값이 달라질 수 있습니다. 바닥이 직사각형이 아니면 한계가 바깥 변수에 따라 달라져 순서를 바꿀 때 한계를 새로 써야 합니다.'}]);})();
+  /* 3절 */
+  (function(){var tot=S(function(x){return S(function(){return x;},0,x,2);},0,2,200);
+    build('ex3',[{k:'num',q:'삼각형 바닥 0 ≤ y ≤ x ≤ 2 위에서 f(x, y) = x 의 이중적분을 반복적분으로 구하세요. 값은 얼마입니까?',ans:tot,tol:0.01,
+      why:'세로줄(x 를 고정)로 자르면 y 는 0 에서 x 까지입니다. 안쪽 ∫(x)dy = x · x = x² 이고, 바깥 ∫(x²)dx 를 x 가 0 에서 2 까지 하면 2³ ÷ 3 = '+fm(8/3,3)+' 입니다. 가로줄로 자르면 안쪽이 ∫(x)dx 를 x 가 y 에서 2 까지 하여 (4 − y²) ÷ 2, 바깥이 이를 y 로 0 에서 2 까지 적분하여 같은 '+fm(tot,3)+' 이 됩니다.'},
+      {k:'mc',q:'반복적분 ∫(x: 0 → 1) [ ∫(y: x → 1) g(x, y) dy ] dx 의 바닥 영역에서, 안쪽을 x 로 바꾸어 쓰면 한계는 어떻게 됩니까?',right:'바깥 y 를 0 에서 1 까지, 안쪽 x 를 0 에서 y 까지',wrong:['바깥 y 를 0 에서 1 까지, 안쪽 x 를 y 에서 1 까지','바깥 y 를 0 에서 1 까지, 안쪽 x 를 0 에서 1 까지','바깥 y 를 0 에서 x 까지, 안쪽 x 를 0 에서 1 까지'],pos:0,
+        why:'바닥은 0 ≤ x ≤ 1 이고 x ≤ y ≤ 1 인 영역, 곧 삼각형 0 ≤ x ≤ y ≤ 1 입니다. y 를 먼저 정하면 y 는 0 에서 1 까지 움직일 수 있고, 그 높이에서 x 는 0 에서 y 까지입니다. 안쪽 한계가 바깥 변수 y 에 따라 달라지는 것이 일반 영역의 특징입니다.'}]);})();
+  /* 4절 */
+  (function(){var R2=2,tot=TAU*Math.pow(R2,4)/4;
+    build('ex4',[{k:'num',q:'반지름 2 인 원판 위에서 f(x, y) = x² + y² 의 이중적분을 극좌표로 구하세요. 값은 얼마입니까?',ans:tot,tol:0.01,
+      why:'극좌표에서 x² + y² = r² 이고 dA = r dr dθ 이므로 ∫(θ: 0 → 2π)∫(r: 0 → 2) r² · r dr dθ 입니다. 안쪽은 r⁴ ÷ 4 에서 '+fm(Math.pow(R2,4)/4,0)+' 이고, 바깥은 2π 를 곱해 2π × '+fm(Math.pow(R2,4)/4,0)+' = '+fm(tot,3)+' 입니다. (π 가 든 답은 소수로 씁니다.)'},
+      {k:'mc',q:'극좌표 칸의 넓이가 ΔrΔθ 가 아니라 r̄ΔrΔθ 인 까닭은 어느 것입니까?',right:'같은 Δθ 에서도 중심에서 멀수록 호가 길어서 칸이 넓기 때문입니다',wrong:['중심에서 멀수록 칸의 두께 Δr 이 커지기 때문입니다','모든 칸의 넓이가 같지만 식을 간단히 하려고 붙이는 값입니다','x = r cos θ 로 바꾸면 r 이 저절로 곱해져 나오기 때문입니다'],pos:3,
+        why:'칸의 두께 Δr 은 어디서나 같지만 호의 길이 rΔθ 는 r 에 비례합니다. 그래서 같은 Δr, Δθ 의 칸도 바깥에 있을수록 넓습니다. 이 비례 때문에 칸의 넓이가 부채꼴 두 개의 차 ½Δθ(r₂² − r₁²) = r̄ΔrΔθ 가 됩니다. 어디서나 같은 넓이가 아니고, x 와 y 를 바꿔 넣을 때 r 은 저절로 생기지 않아 직접 곱해야 합니다.'}]);})();
+  /* 5절 */
+  (function(){var R3=3,yb=4*R3/(3*PI);
+    build('ex5',[{k:'num',q:'밀도가 어디서나 같은 반지름 3 인 반원판의 무게중심은 평평한 변(지름)에서 얼마나 떨어져 있습니까? 소수로 쓰세요.',ans:yb,tol:0.01,
+      why:'ȳ = (∬ y dA) ÷ (∬ dA) = ((2 ÷ 3)R³) ÷ ((π ÷ 2)R²) = 4R ÷ 3π 입니다. R = '+fm(R3,0)+' 이면 4 × '+fm(R3,0)+' ÷ (3π) = '+fm(4*R3,0)+' ÷ '+fm(3*PI,4)+' = '+fm(yb,4)+' 입니다. 지름과 가장 먼 점까지의 절반 '+fm(R3/2,1)+' 보다 작아서 평평한 변 쪽에 있습니다.'}]);})();
+  /* 6절 */
+  (function(){var tot=S(function(x){return x;},0,1,2)*S(function(y){return y;},0,2,2)*S(function(z){return z;},0,3,2);
+    build('ex6',[{k:'num',q:'직육면체 0 ≤ x ≤ 1, 0 ≤ y ≤ 2, 0 ≤ z ≤ 3 에서 f(x, y, z) = xyz 의 삼중적분은 얼마입니까?',ans:tot,tol:0.01,
+      why:'f = x · y · z 이고 바닥이 직육면체여서 세 변수를 따로 적분해 곱할 수 있습니다. ∫(x)dx 를 0 에서 1 까지 하면 '+fm(0.5,1)+', ∫(y)dy 를 0 에서 2 까지 하면 '+fm(2,0)+', ∫(z)dz 를 0 에서 3 까지 하면 '+fm(4.5,1)+' 입니다. 곱하면 '+fm(0.5,1)+' × '+fm(2,0)+' × '+fm(4.5,1)+' = '+fm(tot,1)+' 입니다.'}]);})();
+  /* 7절 */
+  (function(){var R2=2,H=3,mass=TAU*(R2*R2/2)*(H*H/2);
+    build('ex7',[{k:'num',q:'반지름 2, 높이 3 인 원기둥(0 ≤ z ≤ 3)의 밀도가 높이 z 와 같은 값(밀도 = z)일 때 총질량은 얼마입니까? 원통좌표로 구하고 소수로 쓰세요.',ans:mass,tol:0.02,
+      why:'질량 = ∭ z dV 이고 원통좌표에서 dV = r dr dθ dz 입니다. ∫(θ: 0 → 2π) dθ = 2π, ∫(r: 0 → 2) r dr = '+fm(R2*R2/2,0)+', ∫(z: 0 → 3) z dz = '+fm(H*H/2,1)+' 이므로 질량은 2π × '+fm(R2*R2/2,0)+' × '+fm(H*H/2,1)+' = '+fm(mass,3)+' 입니다.'},
+      {k:'mc',q:'구면좌표의 부피 요소 ρ² sin φ ΔρΔφΔθ 에서 ρ² 가 곱해지는 까닭은 칸의 세 변 중 어느 것 때문입니까?',right:'φ 쪽 변 ρΔφ 와 θ 쪽 변 ρ sin φ Δθ 가 ρ 에 비례합니다',wrong:['반지름 쪽 변 Δρ 와 θ 쪽 변이 모두 ρ 에 비례해 길어집니다','반지름 쪽 변 Δρ 와 φ 쪽 변이 모두 ρ 에 비례해 길어집니다','세 변이 ρ 와 무관하고 ρ² 는 공식의 관례로 붙는 값입니다'],pos:1,
+        why:'반지름 방향의 변은 Δρ 로 ρ 와 무관합니다. φ 가 Δφ 변하면 반지름 ρ 인 구 위에서 호의 길이가 ρΔφ 이고, θ 가 Δθ 변하면 z 축에서 ρ sin φ 만큼 떨어진 원 위의 호가 ρ sin φ Δθ 입니다. 이 두 변이 ρ 에 비례하므로 곱에 ρ² 가 나옵니다. sin φ 는 θ 방향 호의 반지름에서 옵니다.'}]);})();
+  /* 심화 A */
+  (function(){var u0=1,v0=2,xu=2*u0,xv=-2*v0,yu=2*v0,yv=2*u0,Jv=xu*yv-xv*yu;
+    build('exA',[{k:'num',q:'변환 x = u² − v², y = 2uv 의 점 (u, v) = (1, 2) 에서 야코비안 J 는 얼마입니까?',ans:Jv,tol:0.01,
+      why:'편미분은 ∂x/∂u = 2u = '+fm(xu,0)+', ∂x/∂v = −2v = '+fm(xv,0)+', ∂y/∂u = 2v = '+fm(yu,0)+', ∂y/∂v = 2u = '+fm(yv,0)+' 입니다. J = ∂x/∂u · ∂y/∂v − ∂x/∂v · ∂y/∂u = '+fm(xu,0)+' × '+fm(yv,0)+' − '+pr(xv,0)+' × '+fm(yu,0)+' = '+fm(xu*yv,0)+' + '+fm(-xv*yu,0)+' = '+fm(Jv,0)+' 입니다. 이 점 근처의 작은 칸은 넓이가 약 '+fm(Jv,0)+' 배가 됩니다.'},
+      {k:'mc',q:'선형 변환에서 ad − bc = −3 일 때 작은 칸의 넓이 배율과 방향은 어떻게 됩니까?',right:'넓이가 3 배가 되고 도형이 뒤집힙니다',wrong:['넓이가 −3 배가 되어 음의 넓이가 생깁니다','넓이가 3 배가 되고 방향은 그대로입니다','넓이가 1 ÷ 3 배가 되고 도형이 뒤집힙니다'],pos:2,
+        why:'넓이 배율은 야코비안의 절댓값 |J| = |ad − bc| = 3 이고, 넓이는 음수가 될 수 없습니다. ad − bc 의 부호는 도형이 뒤집혔는지를 알려 줍니다. 음수이면 뒤집히고 양수이면 방향이 그대로입니다. 그래서 변수 바꾸기에서는 J 가 아니라 |J| 를 곱합니다.'}]);})();
+  /* 심화 B */
+  (function(){var R2=2,v=TAU*(1-Math.exp(-R2*R2/2));
+    build('exB',[{k:'num',q:'반지름 2 인 원판 위에서 f(x, y) = e^(−(x² + y²) ÷ 2) 의 이중적분을 극좌표로 구하세요. 값은 얼마입니까? (소수로 쓰세요.)',ans:v,tol:0.01,
+      why:'극좌표에서 e^(−r² ÷ 2) · r 이므로 ∫(θ: 0 → 2π) dθ × ∫(r: 0 → 2) e^(−r² ÷ 2) r dr 입니다. u = r² ÷ 2 로 치환하면 r dr = du 이어서 안쪽은 ∫(u: 0 → '+fm(R2*R2/2,0)+') e^(−u) du = 1 − e^(−'+fm(R2*R2/2,0)+') = '+fm(1-Math.exp(-R2*R2/2),4)+' 이고, 2π 를 곱해 '+fm(v,4)+' 입니다. 평면 전체의 값 2π = '+fm(TAU,4)+' 보다 작은 것은 원판이 평면의 일부이기 때문입니다.'}]);})();
+
+  /* 본문 속 숫자 */
+  (function(){var s1=domeStats(1);
+    rd('c1a',fm(s1.mid,3));rd('c1b',fm(FINE,3));
+    rd('e1a',fm(s1.mid,3));rd('e1b',fm(FINE,3));rd('e1c',fm(TOT2.x,4)+' (x 먼저)와 '+fm(TOT2.y,4)+' (y 먼저)');rd('e1d',fm(CEX.ox,4));rd('e1e',fm(CEX.oy,4));
+    var Rq=2;rd('e2a',fm(Rq,0));rd('e2b',fm(TAU*(Rq*Rq-Math.pow(Rq,4)/16),4));rd('e2c',fm(Rq,0));rd('e2d',fm(4*Rq/(3*PI),4));
+  })();
+})();
+
+/* ── 테마 바꿈·화면 크기 바뀜에 캔버스 다시 그리기(테마 단추·상단바는 공용 tutor.js 가 만든다) ── */
+(function(){
+  var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+  if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+})();
+drawAll();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
