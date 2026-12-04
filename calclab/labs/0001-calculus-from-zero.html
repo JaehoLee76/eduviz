@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-theme="light"><head>
+<!doctype html><html lang="ko"><head>
 <meta charset="utf-8">
 <title>미적분, 처음부터 한 번에 · 미적분 실험실</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -31,15 +31,6 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
   font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
 .wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
-/* 상단바(고정) */
-.topbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;
-  padding:.45rem 1rem;padding-top:max(.45rem,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--rule)}
-.topbar .tb-home,.topbar .tb-theme{display:inline-flex;align-items:center;min-height:38px;padding:.25rem .75rem;
-  border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--accent);font-weight:700;
-  font-size:.85rem;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap}
-.topbar .tb-title{font-size:.84rem;color:var(--soft);font-weight:600}
-.topbar .tb-grow{flex:1 1 12px}
-.topbar .acct-bar,.topbar .cw-wrap{position:static!important;margin:0!important}
 /* 머리 */
 .hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:2.1rem 0 1.8rem;margin-bottom:1.4rem}
 .hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
@@ -101,21 +92,17 @@ details.toc li{break-inside:avoid;margin:.15rem 0}
 details.toc a{color:var(--ink);text-decoration:none}
 details.toc .tp{font-weight:800;color:var(--accent);list-style:none;margin-left:-1.4rem;margin-top:.5rem}
 .labnav{display:flex;gap:.6rem;flex-wrap:wrap;margin:2.4rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule)}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav .sp{flex:1}
 .labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:10px;
   color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
 @media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
   details.toc ol{columns:1}.hero h1{font-size:1.55rem}}
-@media(max-width:520px){.topbar{padding:.4rem .6rem}.wrap{padding:0 1rem}.topbar .tb-title{display:none}
+@media(max-width:520px){.wrap{padding:0 1rem}
   math{font-size:1.12rem}.lab{padding:.75rem}}
 </style>
-<script>try{var _t=localStorage.getItem("calclab_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);else document.documentElement.removeAttribute("data-theme");}catch(e){}</script>
 </head><body>
-<header class="topbar" id="topbar">
-  <a class="tb-home" href="../../calculus.html">← 미적분 트랙</a>
-  <span class="tb-title">미적분 실험실 1</span>
-  <span class="tb-grow"></span>
-  <button class="tb-theme" id="themeBtn" type="button" aria-label="테마 바꾸기" title="누를 때마다 라이트 → 다크 → 기기 설정 순서로 바뀝니다">☀ 라이트</button>
-</header>
 
 <header class="hero"><div class="wrap">
   <p class="eyebrow">CALCULUS LAB · 1장 들어가기</p>
@@ -879,7 +866,7 @@ details.toc .tp{font-weight:800;color:var(--accent);list-style:none;margin-left:
   <li>m·h ≤ ΔA ≤ M·h 에서 A′(x) = f(x) 까지 가는 데 '연속'은 어디에 쓰였나요? (29절)</li>
   <li>정적분의 답에 적분 상수 C 가 남지 않는 이유는 무엇인가요? (30절)</li>
 </ul></div>
-<div class="labnav"><a href="../../calculus.html">← 미적분 트랙으로 돌아가기</a></div>
+<div class="labnav bot"><a href="../index.html">← 미적분 허브로</a></div>
 </section>
 
 </main>
@@ -1643,23 +1630,15 @@ function sectorPts(h,N){var a=[[0,0]];for(var i=0;i<=N;i++){var t=h*i/N;a.push([
   lab(d);
 })();
 
-/* ── 테마(라이트·다크·기기) + 상단바 자리 ── */
+/* ── 테마 바꿈·화면 크기 바뀜에 캔버스 다시 그리기(테마 단추·상단바는 공용 tutor.js 가 만든다) ── */
 (function(){
-  var btn=$('themeBtn'),NAMES={light:'☀ 라이트',dark:'🌙 다크',auto:'🖥 기기'},ORDER=['light','dark','auto'];
-  function getT(){return ROOT.getAttribute('data-theme')||'light';}
-  function apply(v){ROOT.setAttribute('data-theme',v);btn.textContent=NAMES[v];var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',cv('--accent')||'#6b4fd8');drawAll();}
-  btn.addEventListener('click',function(){var nv=ORDER[(ORDER.indexOf(getT())+1)%3];try{localStorage.setItem('calclab_theme',nv);}catch(e){}apply(nv);});
-  btn.textContent=NAMES[getT()];
-  if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(getT()==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
-  var bar=$('topbar');function reserve(){document.body.style.paddingTop=(bar.offsetHeight)+'px';}
-  reserve();if(window.ResizeObserver)new ResizeObserver(reserve).observe(bar);
-  var tid=0,lastW=window.innerWidth;window.addEventListener('resize',function(){reserve();if(window.innerWidth===lastW&&!document.hidden){}lastW=window.innerWidth;clearTimeout(tid);tid=setTimeout(drawAll,80);});
+  var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+  if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
 })();
 drawAll();
-if(location.search.indexOf('uicheck')>=0){var u=document.createElement('script');u.src='../../adp/uicheck.js';document.head.appendChild(u);}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
 window.CALCLAB={drawAll:drawAll};
 })();
 </script>
-<script src="../tutor.js"></script>
+<script src="../../adp/tutor.js"></script>
 </body></html>

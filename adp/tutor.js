@@ -8,8 +8,17 @@
 (function(){
   var SELF = (document.currentScript && document.currentScript.src) || '';
   var ROOT = SELF ? SELF.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : '';   // 이 파일이 있는 폴더(끝에 /)
-  var TRACK = /\/bda\//.test(location.pathname) ? 'bda' : 'adp';
-  var TRACK_NAME = TRACK === 'bda' ? '빅데이터분석' : 'ADP Master';
+  // 트랙은 페이지 위치로 판정한다(adp/ · bda/ · calclab/). 트랙마다 달라지는 것만 이 표에 둔다.
+  var TRACKS = {
+    adp:     { name:'ADP Master',   crumb:'ADP 실기 · ',      navLabel:'ADP 차례',    topics:true,  ctxSection:false, seenKey:'adp_seen',   doneKey:'adp_done' },
+    bda:     { name:'빅데이터분석', crumb:'빅데이터분석 · ',  navLabel:'빅데이터분석 차례', topics:true,  ctxSection:false, seenKey:'adp_seen',   doneKey:'adp_done' },
+    // 미적분: 개념 사전(ADP 통계 주제)은 관련이 없어 숨기고, 읽음 기록은 ADP 와 번호(0001)가 겹치므로 따로 둔다.
+    // ctxSection = AI 튜터가 읽는 맥락을 화면 위쪽 1/3 에 걸친 절로 갈아 끼움, widgetColors = 공용 위젯 색을 트랙 색에 잇기.
+    calclab: { name:'미적분학',     crumb:'미적분 실험실 · ', navLabel:'미적분학 차례', topics:false, ctxSection:true,  seenKey:'calc_seen',  doneKey:'calc_done', widgetColors:true }
+  };
+  var TRACK = /\/calclab\//.test(location.pathname) ? 'calclab' : (/\/bda\//.test(location.pathname) ? 'bda' : 'adp');
+  var TK = TRACKS[TRACK];
+  var TRACK_NAME = TK.name;
   var BASE = (function(){
     if(ROOT) return ROOT + '../js/';
     // labs/0002-....html 처럼 한 단계 더 들어간 경우를 자동 판별
@@ -36,9 +45,43 @@
     var pos = (document.querySelector('.labnav .pos') || {}).textContent || '';
     var h1 = document.querySelector('h1');
     hidden('sceneTitle', (h1 ? h1.textContent : title).trim());
-    hidden('crumb', ((TRACK === 'bda' ? '빅데이터분석 · ' : 'ADP 실기 · ') + (pos || title)).trim());
+    hidden('crumb', (TK.crumb + (pos || title)).trim());
     // 본문 전체(위젯이 알아서 잘라 쓴다) — 지금 화면에 보이는 설명·표·문제가 그대로 맥락이 된다.
     hidden('conceptExtra', (wrap.innerText || wrap.textContent || '').replace(/\s+/g, ' ').trim());
+  }
+
+  // 화면 위쪽 1/3 지점에 걸친 절을 AI 튜터 맥락으로 쓴다(ctxSection 트랙만). 스크롤할 때마다 갈아 끼운다.
+  function plantSection(){
+    var secs = document.querySelectorAll('main section, .wrap section'), y = window.innerHeight * 0.33, pick = null;
+    for(var i = 0; i < secs.length; i++){
+      var r = secs[i].getBoundingClientRect();
+      if(r.top <= y && r.bottom > y){ pick = secs[i]; break; }
+      if(r.top > y && !pick){ pick = secs[i]; break; }
+    }
+    var c = function(t){ return (t || '').replace(/\s+/g, ' ').trim(); };
+    var h1 = document.querySelector('h1'), title = c(h1 ? h1.textContent : document.title);
+    var head = pick ? pick.querySelector('h2, h3') : null;
+    var set = function(id, t){ var e = document.getElementById(id); if(e) e.textContent = t; };
+    set('sceneTitle', title);
+    set('crumb', TK.crumb + title + (head ? ' · ' + c(head.textContent) : ''));
+    var src = pick || document.querySelector('main') || document.querySelector('.wrap') || document.body;
+    set('conceptExtra', c(src.innerText || src.textContent));
+  }
+  function ctxSectionInit(){
+    plantSection();
+    var tid = 0;
+    window.addEventListener('scroll', function(){ clearTimeout(tid); tid = setTimeout(plantSection, 200); }, { passive:true });
+    document.addEventListener('pointerdown', function(e){      // AI 질문 버튼을 누르는 순간 맥락을 최신으로
+      if(e.target && e.target.closest && e.target.closest('.cw-fab')) plantSection();
+    }, true);
+  }
+  // 공용 위젯이 쓰는 색 이름을 트랙 색에 잇는다(라이트·다크 모두 따라감)
+  function widgetColors(){
+    var s = document.createElement('style');
+    s.textContent = ':root{--text-1:var(--ink);--text-2:var(--ink);--text-3:var(--soft);--border:var(--rule);' +
+      '--panel-bg:var(--card);--accent-light:var(--accent2);--accent-soft:var(--tint)}' +
+      '.topbar .acct-btn{background:var(--card);border:1px solid var(--rule)}';
+    document.head.appendChild(s);
   }
 
   // ── 1) -1.5 테마(라이트 · 다크 · 기기 설정) ──────────────────────────
@@ -125,7 +168,7 @@
 
     var pos = document.querySelector('.labnav .pos');
     var inLab = /\/labs\//.test(location.pathname);
-    var isHub = /(^|\/)index\.html$/.test(location.pathname) || /\/(adp|bda)\/$/.test(location.pathname);
+    var isHub = /(^|\/)index\.html$/.test(location.pathname) || /\/(adp|bda|calclab)\/$/.test(location.pathname);
     var bar = document.createElement('header');
     bar.className = 'topbar';
     bar.innerHTML = (isHub
@@ -466,7 +509,7 @@
     bar.insertBefore(dt, bar.firstChild); bar.insertBefore(brand, dt);
 
     // 좌측 차례: 진도 → 트랙 홈 → 개념 사전 → 파트별 편 목록
-    var nav = el('nav', 'al-nav'); nav.id = 'alNav'; nav.setAttribute('aria-label', TRACK === 'bda' ? '빅데이터분석 차례' : 'ADP 차례');
+    var nav = el('nav', 'al-nav'); nav.id = 'alNav'; nav.setAttribute('aria-label', TK.navLabel);
     var ov = el('div', 'al-ov'); ov.setAttribute('aria-hidden', 'true');
     var mq = window.matchMedia ? window.matchMedia('(min-width:1000px)') : { matches:true };
     var tg = el('button', 'al-tg'); tg.type = 'button';
@@ -521,8 +564,8 @@
     nav.appendChild(prog);
     var isHub = !cur && !IS_TOPICS;
     var top1 = el('a', 'al-top' + (isHub ? ' cur' : ''), '트랙 홈'); top1.href = HUB_URL;
-    var top2 = el('a', 'al-top' + (IS_TOPICS ? ' cur' : ''), '개념 사전'); top2.href = TOP_URL;
-    nav.appendChild(top1); nav.appendChild(top2);
+    nav.appendChild(top1);
+    if(TK.topics){ var top2 = el('a', 'al-top' + (IS_TOPICS ? ' cur' : ''), '개념 사전'); top2.href = TOP_URL; nav.appendChild(top2); }
     var items = {}, lastPart = null;
     for(var j = 0; j < LABS.length; j++){
       var L = LABS[j];
@@ -584,9 +627,10 @@
     follow();
 
     function refresh(){
-      var seen = arr('adp_seen'), done = arr('adp_done'), rec = arr('adp_recent'), nd = 0;
+      var seen = arr(TK.seenKey), done = arr(TK.doneKey), rec = arr('adp_recent'), nd = 0, hrefNo = {};
+      for(var q = 0; q < LABS.length; q++) hrefNo[LABS[q].href] = LABS[q].no;
       var recNo = {};                                   // 기존 최근 본 기록(adp_recent)도 '연 적 있음'으로 친다
-      for(var r = 0; r < rec.length; r++){ var m = rec[r] && rec[r].href && rec[r].href.match(/labs\/(\d{4})-/); if(m) recNo[m[1]] = 1; }
+      for(var r = 0; r < rec.length; r++){ var rn = rec[r] && rec[r].href && hrefNo[rec[r].href]; if(rn) recNo[rn] = 1; }   // 번호가 아니라 이 트랙 목록의 주소로 대조(트랙끼리 0001 이 겹쳐도 섞이지 않게)
       for(var id in items){
         var isDone = done.indexOf(id) >= 0, isSeen = isDone || seen.indexOf(id) >= 0 || !!recNo[id];
         if(isDone) nd++;
@@ -599,10 +643,10 @@
       pfill.style.width = (100 * nd / LABS.length) + '%';
     }
     if(cur){
-      addTo('adp_seen', cur.no);
+      addTo(TK.seenKey, cur.no);
       var check = function(){
         if(window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 200){
-          if(arr('adp_done').indexOf(cur.no) < 0){ addTo('adp_done', cur.no); refresh(); }
+          if(arr(TK.doneKey).indexOf(cur.no) < 0){ addTo(TK.doneKey, cur.no); refresh(); }
         }
       };
       window.addEventListener('scroll', check, { passive:true });
@@ -640,6 +684,8 @@
 
   function start(){
     plant();
+    if(TK.widgetColors) widgetColors();
+    if(TK.ctxSection) ctxSectionInit();
     topbar();                                            // 버튼들이 들어앉을 자리를 먼저 만든다
     var up = /\/labs\//.test(location.pathname) ? '../' : './';   // 지금 트랙 폴더(실험실 목록)
     var sh = shared();                                   // 공용 자원 폴더
