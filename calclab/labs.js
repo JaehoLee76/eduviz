@@ -19,5 +19,9 @@ window.ADP_LABS = [
   { no:'0004', href:'labs/0004-calc02-limits-continuity.html', part:'미적분학', type:'극한과 연속', order:'2장',
     title:'극한과 연속 — 얼마나 가까워야 가까운가', sub:'2장 · 극한·좌우극한·ε–δ·연속·사이값 정리',
     desc:'구멍 난 식의 향하는 값, 점프의 좌·우극한, 할선→도함수 정의, ε 에 δ 로 답하기, 세 조건의 연속과 사이값 정리를 직접 만져 봅니다.',
+    done:true },
+  { no:'0005', href:'labs/0005-calc03-derivatives.html', part:'미적분학', type:'도함수', order:'3장',
+    title:'도함수 — 기울기를 모은 함수', sub:'3장 · 거듭제곱 규칙·속도와 가속도·sin·e',
+    desc:'접선 기울기를 함수로 모으고, 거듭제곱·sin·지수의 도함수를 실험으로 확인하며 e 의 두 정의가 같은 수임을 봅니다.',
     done:true }
 ];
