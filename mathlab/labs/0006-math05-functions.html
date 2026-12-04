@@ -1,0 +1,1017 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>함수 — 입력 하나에 출력 하나를 짝짓는 규칙 · 5장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="표가 끝없이 길어지는 자리에서 시작해 함수, 좌표평면과 그래프, 일차함수, 이차함수, 꼭짓점 꼴, 분수함수, 무리함수, 합성함수와 역함수까지 직접 만지며 읽는 수학 5장">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:1em;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent);scroll-margin-top:70px}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;font-size:.88rem;line-height:1.55;margin:.6rem 0;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq math[display="block"]{margin:.6rem 0}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.blk{border-top:2px solid var(--accent);padding-top:1px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+tr.cur td{background:var(--tint);font-weight:800}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 5장 · 함수</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 5장 함수</p>
+  <h1>함수 — 입력 하나에 출력 하나를 짝짓는 규칙</h1>
+  <p class="goal">4장 끝에서 x 에 수를 넣을 때마다 y 가 하나씩 정해지는 것을 보았습니다. 이 장은 그 규칙에 이름을 붙이고, 점으로 찍어 그래프로 읽는 법을 만듭니다. 직선, 포물선, 두 갈래 곡선, 반쪽 곡선을 막힐 때마다 도구를 하나씩 더하며 만나고, 마지막에는 함수를 이어 붙이고 거꾸로 돌리는 일까지 갑니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 4장까지 읽으셨다면 준비는 충분합니다. 필요한 낱말은 쓰기 전에 그 자리에서 풉니다.<br>
+  <b>읽기 전 약속.</b> <b>f, g</b> 는 규칙의 이름이고, <b>x</b> 는 넣는 수(입력), <b>y</b> 는 나오는 수(출력)의 이름표입니다. <b>x₁, x₂</b> 는 이 장에서 서로 다른 두 입력이고, <b>t</b> 는 위치를 옮겨 보는 수, <b>h</b> 는 점 사이의 간격, <b>w</b> 는 입력이 늘어난 양입니다. <b>a, b, c</b> 는 식의 계수와 상수항이고 식이 바뀌면 맡는 자리가 바뀝니다(일차식 ax + b 에서는 a, b 둘, 이차식 ax² + bx + c 에서는 a, b, c 셋). <b>k</b> 는 분수함수의 정해진 수, <b>p, q</b> 는 그래프를 옮기는 양, <b>x₀</b> 은 그래프 위에서 고른 입력, <b>m, n, r, s</b> 는 §9 의 두 규칙에 든 수입니다. 이 장의 수는 모두 실수(1장 §5)이고, 3장 §5 의 허수는 쓰지 않습니다.<br>
+  <b>학습 동선.</b> <a href="./0005-math04-inequalities.html">4장 「부등식」</a> 다음이 이 장이고, 이 장 다음은 6장 「도형과 식」입니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">입력마다 출력을 짝짓는 규칙에 함수라는 이름을 붙입니다</td><td class="l">규칙 단추, 입력 x</td></tr>
+<tr><td>§2</td><td class="l">짝을 점으로 찍어 그래프를 만들고, 함수인지를 세로선으로 가립니다</td><td class="l">규칙 단추, 간격 h, 세로선 t</td></tr>
+<tr><td>§3</td><td class="l">일차함수의 기울기와 절편을 읽습니다</td><td class="l">a, b, x₁, w</td></tr>
+<tr><td>§4</td><td class="l">이차함수의 포물선, 꼭짓점, 가로축과 만나는 점을 읽습니다</td><td class="l">a, b, c</td></tr>
+<tr><td>§5</td><td class="l">꼭짓점이 보이는 꼴로 쓰고, 그래프를 옮깁니다</td><td class="l">a, p, q</td></tr>
+<tr><td>§6</td><td class="l">입력 0 이 빠지는 분수함수와 점근선을 읽습니다</td><td class="l">k, x</td></tr>
+<tr><td>§7</td><td class="l">입력이 제한되는 무리함수를 읽고, 거울에 비춘 모양을 봅니다</td><td class="l">p, 거울 단추</td></tr>
+<tr><td>§8</td><td class="l">연습 문제 1~12 를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+<tr><td>§9</td><td class="l">심화 · 함수를 이어 붙이는 합성과 거꾸로 돌리는 역함수(심화 문제 13·14 포함)</td><td class="l">m, n, r, s, x, 함수 단추, x₀</td></tr>
+<tr><td>§10</td><td class="l">이 장을 정리하고 6장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>규칙을 하나로 묶기 — 함수</h2>
+<p>4장 끝에서 식 x² − x − 6 에 수를 넣을 때마다 값이 하나씩 정해졌습니다. x = <span id="t1a"></span> 이면 <span id="t1b"></span>, x = 0 이면 <span id="t1c"></span>, x = 4 이면 <span id="t1d"></span> 이었습니다. 넣는 수마다 나오는 수를 이렇게 표로 적으면 곧 막힙니다.</p>
+<div class="tbwrap" id="t1tab"></div>
+<p>표는 넣어 본 수만 알려 줍니다. 정수만 해도 끝이 없고, 표에 없는 수는 알 수 없습니다. 예를 들어 위 표만 보고 x = 0.5 에서 얼마가 나오는지 알 수 있습니까? 표에는 없지만 식 x² − x − 6 에 0.5 를 넣으면 <span id="t1h"></span> 입니다. 표 대신 <b>규칙 하나</b>로 묶으면 어떤 수를 넣어도 답할 수 있습니다.</p>
+<p>이름을 정합니다. 넣는 수를 <b>입력</b>, 나오는 수를 <b>출력</b>이라 하고, 입력마다 출력을 짝지어 주는 규칙을 <b>함수</b>라 부릅니다. 규칙 하나에 f 라는 이름을 붙이면 입력 x 에 대한 출력을 <b>f(x)</b> 라 쓰고 「에프 엑스」라 읽습니다. f(x) 는 f 곱하기 x 가 아니라 「규칙 f 에 x 를 넣어 나온 수」입니다. 4장의 규칙은 f(x) = x² − x − 6 이라 쓰고, 출력을 y 라 부르면 y = f(x) 입니다.</p>
+<p>함수에는 조건이 하나 있습니다. 입력 하나마다 출력이 <b>정확히 하나</b> 있어야 합니다. 출력이 둘이거나 하나도 없는 입력이 있으면 그 규칙은 함수가 아닙니다. 서로 다른 입력이 같은 출력을 내는 것은 괜찮습니다. 입력으로 허락하는 수 전체를 <b>정의역</b>, 출력이 놓일 자리로 미리 정해 둔 수 전체를 <b>공역</b>, 정의역의 입력마다 실제로 나온 출력 전체를 <b>치역</b>이라 합니다. 모두 4장 <a href="./0005-math04-inequalities.html#sec4">§4</a> 의 집합이고, 치역은 공역의 부분집합입니다. 이 절에서는 정의역을 정수 −3, −2, …, 4 여덟 개로 정하고 공역은 실수 전체로 둡니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 규칙에 수를 넣어 함수인지 가리기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 규칙 f(x) = 2x + 1 에서 입력 x 막대를 −3 부터 4 까지 움직이며 입력마다 출력이 몇 개인지 보세요. 아래 표의 모든 줄이 「하나」입니까?</li>
+      <li>규칙을 x² − x − 6 으로 바꾸어 보세요. 서로 다른 입력이 같은 출력을 내는 줄이 생깁니다. 그래도 함수인지, 읽기 칸의 판정을 보세요.</li>
+      <li>규칙을 y² = x 로 바꾸어 보세요. 입력이 음수일 때와 양수일 때 출력이 몇 개로 바뀌는지 보고, 함수가 되는지 판정을 읽으세요.</li>
+    </ol></div>
+  <canvas id="cv1" aria-label="규칙 상자 그림. 왼쪽 원에 입력 x, 가운데 상자에 규칙, 오른쪽 원에 출력이 적혀 있고 출력이 둘이거나 없으면 그렇게 표시된 그림"></canvas>
+  <div class="btns" id="p1"></div>
+  <div class="ctrl"><label for="f1x">입력 x</label><input type="range" id="f1x" min="-3" max="4" step="1" value="1"><output id="f1xo"></output></div>
+  <div class="btns"><button type="button" id="b1a">처음 값으로 (규칙 2x + 1, x = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>입력</span>
+    <span><span class="sw" style="background:var(--f)"></span>규칙 상자</span>
+    <span><span class="sw" style="background:var(--r)"></span>출력</span>
+  </div>
+  <div class="tbwrap" id="tb1"></div>
+  <div class="read" id="r1"></div>
+</div>
+
+<div class="qna" data-q="f(x) 는 f 와 x 를 곱한 것인가요?">아닙니다. f(x) 에서 f 는 곱해지는 수가 아니라 규칙의 이름이고, 괄호는 곱셈이 아니라 「이 규칙에 x 를 넣는다」는 표시입니다. f(x) = x² − x − 6 이면 f(3) 은 f 에 3 을 곱한 것이 아니라 x 자리에 3 을 넣어 얻은 출력 3² − 3 − 6 입니다.</div>
+<div class="qna" data-q="방정식과 함수는 무엇이 다른가요?">방정식은 「식의 값이 정해진 수가 되는 x 가 무엇인가」를 묻고(3장), 함수는 「입력 x 마다 출력이 무엇인가」를 규칙으로 정해 둔 것입니다. 둘은 이어져 있습니다. 방정식 f(x) = 0 의 해는 출력이 0 이 되는 입력입니다.</div>
+<div class="bridge">표 여덟 줄로 함수의 조건을 가렸지만, 입력이 정수 여덟 개뿐이었습니다. 그 사이의 실수까지 모두 입력으로 허락하면 짝이 끝없이 많아집니다. 이 짝들을 한눈에 보이게 만들 방법이 필요합니다. 짝은 수 둘이니 평면 위의 점 하나로 바꾸면 됩니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>짝을 점으로 — 좌표평면과 그래프</h2>
+<p>수직선 둘을 직각으로 겹쳐 놓으면 평면에 눈금이 생깁니다. 가로 수직선을 <b>x 축</b>(가로축), 세로 수직선을 <b>y 축</b>(세로축), 둘이 만나는 점 0 을 <b>원점</b>이라 하고, 이렇게 눈금을 가진 평면을 <b>좌표평면</b>이라 합니다. 평면의 점은 수 둘의 짝으로 이름을 얻습니다. 원점에서 x 축 방향으로 x, y 축 방향으로 y 만큼 간 점이 <b>(x, y)</b> 이고, 이 짝을 점의 <b>좌표</b>라 합니다. 순서가 중요해서 (2, 5) 와 (5, 2) 는 서로 다른 점입니다.</p>
+<p>3장 <a href="./0004-math03-equations.html#sec4">§4</a> 에서 식의 값을 높이로 점을 찍어 이은 선을 그래프라 불렀습니다. 이제 정확히 정합니다. 함수 f 의 <b>그래프</b>는 정의역의 모든 입력 x 에 대해 점 (x, f(x)) 를 찍은 점 전체입니다. 이 절에서는 §1 과 달리 입력으로 −3 부터 4 까지 <b>모든 실수</b>를 허락합니다. 점을 몇 개 찍느냐는 간격 h 로 정합니다. x = −3, −3 + h, −3 + 2h, … 처럼 h 씩 건너뛰며 찍으므로, h 가 작을수록 점이 촘촘해져 이어진 선처럼 보입니다.</p>
+<p>함수의 조건은 그림에서 어떻게 보일까요? 입력 t 에 대한 점들은 x 좌표가 t 인 점들, 곧 x = t 인 세로선 위의 점들입니다. 입력 t 의 출력이 정확히 하나이면 세로선과 그래프가 정확히 한 점에서 만납니다. 그래서 정의역 안의 <b>어떤 세로선도 그래프와 한 점에서만 만나면 함수의 그래프</b>입니다. 이것을 <b>세로선 시험</b>이라 부르겠습니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 점을 찍어 그래프를 만들고 세로선을 긋기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>간격 h 막대를 가장 큰 쪽에서 작은 쪽으로 옮기며 점이 몇 개로 늘고 모양이 어떻게 이어지는지 보세요.</li>
+      <li>세로선 t 를 −3 부터 4 까지 움직이며 세로선과 그래프가 만나는 점의 수를 읽기 칸에서 보세요. 규칙 x² − x − 6 에서는 어느 t 에서도 한 점입니까?</li>
+      <li>규칙 y² = x 로 바꾸고 t 를 음수에서 양수로 옮겨 보세요. 만나는 점이 몇 개로 바뀌는지, 읽기 칸의 세로선 시험이 어떻게 판정하는지 보세요.</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="좌표평면 위에 규칙에 따라 찍은 점들과 세로선 x = t. 세로선과 그래프가 만나는 점이 강조된 그림"></canvas>
+  <div class="btns" id="p2"></div>
+  <div class="ctrl"><label for="f2h">점 사이 간격 h</label><input type="range" id="f2h" min="0" max="3" step="1" value="1"><output id="f2ho"></output></div>
+  <div class="ctrl"><label for="f2t">세로선의 위치 t</label><input type="range" id="f2t" min="-3" max="4" step="0.5" value="1"><output id="f2to"></output></div>
+  <div class="btns"><button type="button" id="b2a">처음 값으로 (규칙 x² − x − 6, h = 0.5, t = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>찍은 점</span>
+    <span><span class="sw" style="background:var(--d)"></span>세로선 x = t</span>
+    <span><span class="sw" style="background:var(--r)"></span>세로선과 만나는 점</span>
+  </div>
+  <div class="read" id="r2"></div>
+</div>
+
+<div class="qna" data-q="그래프에서 입력과 출력 중 어느 것이 가로축입니까?">입력이 가로축(x 축), 출력이 세로축(y 축)입니다. 점 (x, f(x)) 의 앞 수가 입력이어서 가로 방향으로, 뒤 수가 출력이어서 세로 방향으로 갑니다. 그래서 세로선 하나는 입력 하나에 해당합니다.</div>
+<div class="bridge">세로선 시험은 어떤 그래프가 함수인지를 가려 줍니다. 그러면 함수 중에서 가장 단순한 것은 무엇일까요? 점들을 찍었을 때 가장 먼저 곧은 선이 되는 규칙부터 읽어 봅니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>일차함수 — 입력이 1 늘 때 출력이 늘 같은 만큼</h2>
+<p>식이 ax + b 꼴이면 입력이 1 늘 때마다 출력은 늘 같은 양 a 만큼 변합니다. 변화가 늘 같으니 점들이 곧은 선 위에 놓입니다. 이 규칙 f(x) = ax + b 를 <b>일차함수</b>라 하고(a ≠ 0), 그래프는 <b>직선</b>입니다. a 가 0 이면 입력이 무엇이든 출력이 b 로 같은 <b>상수함수</b>입니다. 이 장에서 따로 정의역을 말하지 않는 함수는 식이 계산되는 모든 실수를 정의역으로 합니다.</p>
+<p>두 수에 이름을 붙입니다. 입력이 늘어난 양 w 에 대해 출력이 변한 양을 w 로 나눈 비가 <b>기울기</b>이고, 일차함수에서는 그 비가 a 와 같습니다. 입력 x₂ = x₁ + w 일 때 다음이 성립합니다.</p>
+<div class="eq">
+  <span class="eqlab">기울기 = 출력의 변화량 ÷ 입력의 변화량</span>
+  <math display="block"><mrow><mi>a</mi><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub></mrow></mfrac></mrow></math>
+  <span class="note">ax₂ + b − (ax₁ + b) = a(x₂ − x₁) 이므로 어느 두 입력으로 재어도 같은 수 a 가 나옵니다.</span>
+</div>
+<p><b>b</b> 는 입력 0 의 출력 f(0) = b 이고, 그래프가 y 축과 만나는 높이여서 <b>y절편</b>이라 합니다. 그래프가 x 축과 만나는 점의 x 좌표는 출력이 0 이 되는 입력이어서 방정식 ax + b = 0 의 해(3장 <a href="./0004-math03-equations.html#sec1">§1</a>)이고, 이것을 <b>x절편</b>이라 합니다. 3장 <a href="./0004-math03-equations.html#sec7">§7</a> 의 연립방정식에서 직선 둘의 교점을 읽은 것도 이 그래프였습니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 직선의 기울기와 절편 읽기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>a 를 양수에서 0 을 지나 음수로 옮기며 직선이 오른쪽으로 갈수록 올라가는지 내려가는지, a 가 0 일 때 어떻게 되는지 보세요.</li>
+      <li>b 만 바꾸면 직선이 어떻게 움직이는지, 읽기 칸의 y절편이 함께 바뀌는지 확인하세요.</li>
+      <li>첫 입력 x₁ 과 늘어난 양 w 를 바꾸어도 「변화량 ÷ w」가 늘 a 인지 읽기 칸에서 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="좌표평면 위의 직선 y = ax + b. 두 점 A, B 와 가로 w, 세로 변화량을 나타낸 직각삼각형, y절편과 x절편이 표시된 그림"></canvas>
+  <div class="ctrl"><label for="f3a">x 의 계수 a</label><input type="range" id="f3a" min="-3" max="3" step="1" value="1"><output id="f3ao"></output></div>
+  <div class="ctrl"><label for="f3b">상수항 b</label><input type="range" id="f3b" min="-4" max="4" step="1" value="1"><output id="f3bo"></output></div>
+  <div class="ctrl"><label for="f3x">첫 입력 x₁</label><input type="range" id="f3x" min="-3" max="3" step="1" value="-2"><output id="f3xo"></output></div>
+  <div class="ctrl"><label for="f3w">입력이 늘어난 양 w</label><input type="range" id="f3w" min="1" max="3" step="1" value="2"><output id="f3wo"></output></div>
+  <div class="btns"><button type="button" id="b3a">처음 값으로 (a = 1, b = 1, x₁ = −2, w = 2)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>직선 y = ax + b</span>
+    <span><span class="sw" style="background:var(--p)"></span>점 A, B 와 가로·세로 변화량</span>
+    <span><span class="sw" style="background:var(--d)"></span>y절편</span>
+    <span><span class="sw" style="background:var(--r)"></span>x절편</span>
+  </div>
+  <div class="read" id="r3"></div>
+</div>
+
+<div class="qna" data-q="기울기가 0 이면 일차함수인가요?">아닙니다. a 가 0 이면 식이 b 하나만 남아 입력이 무엇이든 출력이 같은 상수함수입니다. 그래프는 가로선이고 올라가지도 내려가지도 않습니다. 일차함수는 x 항이 남은 a ≠ 0 인 경우만 부릅니다.</div>
+<div class="bridge">일차함수는 변화가 늘 같아서 직선이었습니다. 그러면 입력이 1 늘 때마다 출력의 변화가 달라지는 규칙은 어떤 모양일까요? 식에 x² 이 들어가면 그런 일이 생깁니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>이차함수 — 변화량이 변하는 포물선</h2>
+<p>ax² + bx + c 꼴의 규칙 f(x) = ax² + bx + c 를 <b>이차함수</b>라 하고(a ≠ 0), 그래프를 <b>포물선</b>이라 합니다. 일차함수와 다른 점은 입력이 1 늘 때 출력의 늘어난 양이 일정하지 않다는 것입니다. 아래 실험의 읽기 칸에서 그 늘어난 양을 직접 적어 봅니다.</p>
+<p>3장 <a href="./0004-math03-equations.html#sec4">§4</a> 에서 포물선에 대해 이미 알아낸 것이 세 가지 있습니다. 포물선에서 가장 낮은 점(아래로 열린 모양이면 가장 높은 점)이 <b>꼭짓점</b>이고, 그 좌표는 (−b/2a, −D/4a) 입니다(D 는 판별식 b² − 4ac). 이 꼭짓점을 지나는 세로선 x = −b/2a 로 접으면 좌우가 똑같이 포개지고, 이 세로선을 <b>대칭축</b>이라 합니다. 그래프가 x 축과 만나는 점의 수는 D 의 부호가 정합니다. 이 절에서는 이 사실들을 그래프로 확인하고, a, b, c 가 각각 무엇을 하는지 봅니다.</p>
+<div class="eq">
+  <span class="eqlab">이차함수와 꼭짓점(3장 §4)</span>
+  <math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>b</mi><mi>x</mi><mo>+</mo><mi>c</mi></mrow></math>
+  <math display="block"><mrow><mtext>꼭짓점</mtext><mo>=</mo><mo stretchy="false">(</mo><mo>−</mo><mfrac><mi>b</mi><mrow><mn>2</mn><mi>a</mi></mrow></mfrac><mo>,</mo><mo>−</mo><mfrac><mi>D</mi><mrow><mn>4</mn><mi>a</mi></mrow></mfrac><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">a ≠ 0 입니다. a 가 0 이면 x² 항이 사라져 §3 의 일차함수(또는 상수함수)가 됩니다.</span>
+</div>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 이차함수 ax² + bx + c 의 그래프</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>a 를 양수에서 음수로 옮기며 열리는 방향과 꼭짓점이 가장 낮은 점에서 가장 높은 점으로 바뀌는지 보세요. a 가 0 이 되면 어떻게 되는지도 보세요.</li>
+      <li>c 만 바꾸면 모양은 그대로 위아래로만 움직이는지, y절편이 c 와 같은지 확인하세요.</li>
+      <li>b 를 바꾸면 꼭짓점이 옆으로도 위아래로도 움직입니다. 읽기 칸의 꼭짓점 좌표와 대칭축이 어떻게 따라가는지 보세요.</li>
+      <li>읽기 칸의 「늘어난 양」 줄에서 입력이 1 늘 때 출력의 늘어난 양이 같은지, 그 늘어난 양끼리의 차는 어떤지 보세요.</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="좌표평면 위의 포물선 y = ax² + bx + c. 꼭짓점, 대칭축, x 축과 만나는 점이 표시된 그림"></canvas>
+  <div class="ctrl"><label for="f4a">x² 의 계수 a</label><input type="range" id="f4a" min="-2" max="2" step="0.5" value="1"><output id="f4ao"></output></div>
+  <div class="ctrl"><label for="f4b">x 의 계수 b</label><input type="range" id="f4b" min="-6" max="6" step="1" value="-2"><output id="f4bo"></output></div>
+  <div class="ctrl"><label for="f4c">상수항 c</label><input type="range" id="f4c" min="-6" max="6" step="1" value="-3"><output id="f4co"></output></div>
+  <div class="btns"><button type="button" id="b4a">처음 값으로 (a = 1, b = −2, c = −3)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>y = ax² + bx + c</span>
+    <span><span class="sw" style="background:var(--r)"></span>꼭짓점</span>
+    <span><span class="sw" style="background:var(--f)"></span>x 축과 만나는 점</span>
+    <span><span class="sw" style="background:var(--d)"></span>대칭축</span>
+  </div>
+  <div class="read" id="r4"></div>
+</div>
+
+<div class="qna" data-q="a 의 절댓값이 클수록 왜 폭이 좁아지나요?">같은 입력 x 에서 x² 항의 높이가 |a| 배가 되기 때문입니다. |a| 가 2 이면 x 가 1 만큼 떨어진 곳에서 이미 높이가 2 이고, 기본 모양 x² 은 그 높이에 이르려면 x 가 1.41 만큼 떨어져야 합니다. 같은 높이에 더 가까운 입력에서 닿으니 곡선이 좁게 서 있습니다.</div>
+<div class="bridge">b 막대는 꼭짓점을 옆으로도 위아래로도 한꺼번에 움직였습니다. 막대 하나로 한 가지만 바꾸는 꼴이 아니어서, 그래프가 어디로 움직였는지 읽기가 어렵습니다. 꼭짓점이 식에 그대로 적혀 있는 꼴이 있으면 좋겠습니다. 3장의 정사각형 완성이 그 일을 합니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>꼭짓점 꼴 — 그래프를 옮기는 식</h2>
+<p>3장 <a href="./0004-math03-equations.html#sec4">§4</a> 의 정사각형 완성을 f 에 적용하면 일반형이 꼭짓점이 보이는 꼴로 바뀝니다. 이 일을 하는 이유는 하나입니다. 식에서 제곱되는 괄호 속이 0 이 될 때 출력이 가장 낮거나 높아지는데, 그 자리가 곧 꼭짓점이기 때문입니다.</p>
+<div class="eq">
+  <span class="eqlab">꼭짓점 꼴 (꼭짓점 (p, q), 대칭축 x = p)</span>
+  <math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>q</mi></mrow></math>
+  <span class="note">괄호 속이 0 인 x = p 에서 첫 항이 0 이 되어 출력이 q 입니다. 3장 §4 와 견주면 p = −b/2a, q = −D/4a 입니다.</span>
+</div>
+<p>이 꼴은 그래프를 어떻게 옮겼는지도 알려 줍니다. 기본 모양 y = ax² 의 그래프 위에서 입력 x₀ 을 하나 골라 점 (x₀, ax₀²) 을 잡습니다. 이 점을 오른쪽으로 p, 위로 q 만큼 옮기면 (x₀ + p, ax₀² + q) 입니다. 새 점의 입력을 x 라 하면 x = x₀ + p 이므로 x₀ = x − p 이고, 출력은 a(x − p)² + q 입니다. 오른쪽으로 p 가 갔는데 식에는 x − p 로 적히는 까닭이 여기 있습니다. 새 입력에서 p 를 빼야 옛 입력으로 돌아가기 때문입니다.</p>
+<p>이 식을 펼치면 b = −2ap, c = ap² + q 가 되어 §4 의 일반형이 됩니다. 아래 실험에서 두 꼴이 같은 그래프임을 직접 확인합니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 기본 모양 ax² 을 옮기기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>p 막대를 움직이면 점선(기본 모양 ax²)과 파란 곡선이 가로로 얼마나 벌어지는지, 읽기 칸의 점 이동 줄과 맞는지 보세요. p 가 음수이면 식이 (x + 수) 로 적힙니다.</li>
+      <li>q 막대를 움직이면 세로로만 움직이는지, 꼭짓점과 대칭축이 어디로 가는지 보세요.</li>
+      <li>읽기 칸에서 펼친 일반형의 b, c 가 §4 의 실험에서 같은 그래프를 만드는 값인지 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv5" aria-label="점선의 기본 포물선 y = ax² 과 오른쪽 p, 위쪽 q 만큼 옮긴 포물선. 기본 포물선 위의 세 점이 옮긴 포물선 위의 점으로 이동하는 화살표와 꼭짓점, 대칭축이 있는 그림"></canvas>
+  <div class="ctrl"><label for="f5a">폭과 방향 a</label><input type="range" id="f5a" min="-1.5" max="1.5" step="0.5" value="1"><output id="f5ao"></output></div>
+  <div class="ctrl"><label for="f5p">가로로 옮기는 양 p</label><input type="range" id="f5p" min="-4" max="4" step="1" value="1"><output id="f5po"></output></div>
+  <div class="ctrl"><label for="f5q">세로로 옮기는 양 q</label><input type="range" id="f5q" min="-4" max="4" step="1" value="-2"><output id="f5qo"></output></div>
+  <div class="btns"><button type="button" id="b5a">처음 값으로 (a = 1, p = 1, q = −2)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--ax)"></span>기본 모양 y = ax²</span>
+    <span><span class="sw" style="background:var(--b)"></span>옮긴 곡선</span>
+    <span><span class="sw" style="background:var(--d)"></span>이동 화살표</span>
+    <span><span class="sw" style="background:var(--r)"></span>꼭짓점·대칭축</span>
+  </div>
+  <div class="read" id="r5"></div>
+</div>
+
+<div class="qna" data-q="오른쪽으로 옮기는데 왜 더하기가 아니라 빼기인가요?">새 그래프 위의 점에서 옛 그래프의 점으로 돌아가는 방향으로 읽으면 됩니다. 새 입력이 x 이면 p 만큼 오른쪽으로 갔으니, 옛 입력은 x 에서 p 를 뺀 x − p 입니다. 식은 옛 입력을 제곱하므로 (x − p)² 이 됩니다. 실험 5 의 점 이동 줄에서 x₀ + p − p 가 x₀ 로 돌아오는 계산이 이것입니다.</div>
+<div class="bridge">지금까지 함수는 어떤 실수를 넣어도 출력이 있었습니다. 분모에 입력이 들어가면 이 사정이 바뀝니다. 2장에서 분수식을 다룰 때 막혔던 자리, 0 으로 나누는 일이 함수에서는 입력 하나가 정의역에서 빠지는 일이 됩니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>분수함수 — 입력 0 이 빠지는 규칙</h2>
+<p>f(x) = k / x 에 x = 0 을 넣으면 0 으로 나누게 되어 출력이 정해지지 않습니다(2장 <a href="./0003-math02-algebraic-expressions.html#sec7">§7</a>). §1 의 조건대로 입력마다 출력이 정확히 하나여야 하므로 입력 0 은 정의역에서 뺍니다. 이 규칙을 <b>분수함수</b>라 하고 정의역은 x ≠ 0 인 모든 실수입니다. k 는 정해진 수(k ≠ 0)입니다.</p>
+<div class="eq">
+  <span class="eqlab">분수함수와 반비례</span>
+  <math display="block"><mrow><mi>y</mi><mo>=</mo><mfrac><mi>k</mi><mi>x</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mi>x</mi><mi>y</mi><mo>=</mo><mi>k</mi></mrow></math>
+  <span class="note">입력과 출력의 곱이 늘 k 입니다. 한쪽이 몇 배가 되면 다른 쪽이 그만큼 줄어듭니다.</span>
+</div>
+<p>입력이 0 에 가까워지거나 아주 커지면 출력은 어떻게 될까요? 아래 읽기 칸에서 같은 k 로 입력을 줄이거나 키워 직접 셉니다. 입력의 절댓값이 작아질수록 출력의 절댓값이 한없이 커지고, 입력의 절댓값이 커질수록 출력은 0 에 한없이 가까워지되 k ≠ 0 이면 0 이 되지는 않습니다. 곡선이 한없이 가까워지기만 하고 닿지 않는 선을 <b>점근선</b>이라 합니다. 이 그래프의 점근선은 y 축(x = 0)과 x 축(y = 0)이고, 곡선은 두 갈래로 나뉩니다. 이런 두 갈래 곡선을 <b>쌍곡선</b>이라 부릅니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · y = k / x 와 점근선</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>x 막대를 0 쪽으로 끌고 가 보세요. 출력의 절댓값이 어떻게 변하는지, 막대가 정확히 0 에 놓이면 무엇이 보이는지 읽으세요.</li>
+      <li>x 를 양쪽 끝으로 옮겨 곡선이 점근선에 가까워지는 모습을 보세요. 읽기 칸의 「가까워지는 표」에서 출력이 0 이 되는 줄이 있는지 보세요.</li>
+      <li>k 를 음수로 바꾸면 두 갈래가 어느 사분면으로 옮겨 가는지 보세요. 점 (x, y) 와 (−x, −y) 가 원점을 사이에 두고 마주 보는지도 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv6" aria-label="좌표평면 위의 두 갈래 곡선 y = k/x 와 y 축, x 축을 따라 그은 점근선. 입력 x 에 해당하는 점과 원점에 대해 마주 보는 점이 표시된 그림"></canvas>
+  <div class="ctrl"><label for="f6k">정해진 수 k</label><input type="range" id="f6k" min="-4" max="4" step="1" value="2"><output id="f6ko"></output></div>
+  <div class="ctrl"><label for="f6x">입력 x</label><input type="range" id="f6x" min="-5" max="5" step="0.25" value="2"><output id="f6xo"></output></div>
+  <div class="btns"><button type="button" id="b6a">처음 값으로 (k = 2, x = 2)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>y = k / x</span>
+    <span><span class="sw" style="background:var(--p)"></span>점근선(두 축)</span>
+    <span><span class="sw" style="background:var(--r)"></span>입력 x 의 점</span>
+    <span><span class="sw" style="background:var(--d)"></span>원점에 대해 마주 보는 점</span>
+  </div>
+  <div class="read" id="r6"></div>
+</div>
+
+<div class="qna" data-q="곡선은 왜 점근선에 닿지 않나요?">닿으려면 출력이 0 이어야 하는데, k ≠ 0 이면 k 를 어떤 입력으로 나누어도 0 이 되지 않기 때문입니다. 입력 x 가 아무리 커져도 xy = k 이므로 y = k / x 는 0 이 아닙니다. 또 x = 0 은 정의역에 없으니 y 축에 닿는 점도 없습니다.</div>
+<div class="bridge">분수함수는 입력 0 하나가 빠졌습니다. 이번에는 입력이 훨씬 많이 빠지는 규칙을 봅니다. 1장에서 넓이에서 변으로 가는 길에 만난 제곱근을 함수로 쓰면 어떻게 될까요?</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>무리함수 — 입력이 제한되는 반쪽 곡선</h2>
+<p>§1 의 규칙 y² = x 는 입력이 양수이면 출력이 둘(제곱해서 x 가 되는 수 둘)이어서 함수가 아니었습니다. 1장 <a href="./0002-math01-real-numbers.html#sec10">§10</a> 의 근호 √x 는 그 둘 중 양수인 쪽 하나만 가리키기로 한 약속입니다. 그래서 f(x) = √x 는 입력마다 출력이 하나로 정해져 함수가 됩니다. 근호 안에 입력이 들어간 이런 규칙을 <b>무리함수</b>라 합니다. 이 장의 수는 실수이므로 근호 안이 음수이면 출력이 없고, 정의역은 근호 안이 0 이상인 입력으로 제한됩니다.</p>
+<div class="eq">
+  <span class="eqlab">무리함수와 정의역</span>
+  <math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><mi>x</mi><mo>−</mo><mi>p</mi></mrow></msqrt></mrow></math>
+  <math display="block"><mrow><mtext>정의역</mtext><mo>:</mo><mi>x</mi><mo>≥</mo><mi>p</mi></mrow></math>
+  <span class="note">근호 안 x − p 가 0 이상이어야 하므로 그래프는 (p, 0) 에서 시작해 오른쪽으로만 뻗습니다.</span>
+</div>
+<p>그래프의 모양은 §5 의 포물선과 닮았습니다. 점 (x₀, y) 가 y = √(x − p) 위에 있으면 y² = x₀ − p, 곧 x₀ = y² + p 입니다. 점의 두 좌표를 맞바꾼 (y, x₀) 은 입력 y 에 출력 y² + p 가 짝지어진 점이어서 포물선 f(x) = x² + p 의 오른쪽 반쪽 위에 있습니다. 두 좌표를 맞바꾸면 점이 직선 y = x 를 거울로 삼아 맞은편으로 옮겨집니다. 아래 실험의 「거울로 보기」 단추로 확인합니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · y = √(x − p) 의 시작점과 거울에 비춘 모양</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>p 막대를 움직이면 곡선의 시작점이 가로로 움직이는지 보세요. 시작점 왼쪽에는 곡선이 있습니까? 읽기 칸이 그 입력에서 어떤 말을 하는지 읽으세요.</li>
+      <li>읽기 칸의 「늘어난 양」 줄에서 입력이 1 씩 늘 때 출력의 늘어난 양이 점점 어떻게 되는지 보세요.</li>
+      <li>「거울로 보기」를 눌러 곡선 위의 세 점과 그 맞은편 점이 포물선 반쪽 위에 있는지, 두 곡선이 직선 y = x 를 사이에 두고 마주 보는지 보세요.</li>
+    </ol></div>
+  <canvas id="cv7" aria-label="좌표평면 위의 무리함수 곡선과 시작점. 거울로 보기 상태에서는 직선 y = x 와 포물선 반쪽, 서로 맞은편에 놓인 점들이 있는 그림"></canvas>
+  <div class="btns" id="p7"></div>
+  <div class="ctrl"><label for="f7p">가로로 옮기는 양 p</label><input type="range" id="f7p" min="-2" max="3" step="1" value="1"><output id="f7po"></output></div>
+  <div class="btns"><button type="button" id="b7a">처음 값으로 (p = 1, 곡선만 보기)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>y = √(x − p)</span>
+    <span><span class="sw" style="background:var(--f)"></span>y = x² + p 의 오른쪽 반쪽</span>
+    <span><span class="sw" style="background:var(--ax)"></span>직선 y = x</span>
+    <span><span class="sw" style="background:var(--r)"></span>곡선 위의 세 점</span>
+  </div>
+  <div class="read" id="r7"></div>
+</div>
+
+<div class="qna" data-q="√4 는 왜 2 와 −2 둘이 아니라 2 하나인가요?">제곱해서 4 가 되는 수는 2 와 −2 둘이지만, 근호 √ 는 그중 양수인 쪽만 가리키기로 약속했기 때문입니다. 약속이 없으면 입력 4 에 출력이 둘이 되어 함수가 못 됩니다. −2 를 쓰고 싶으면 −√4 처럼 앞에 마이너스를 따로 붙입니다.</div>
+<div class="bridge">직선, 포물선, 분수함수, 무리함수까지 만났습니다. 규칙마다 입력이 허락되는 범위와 그래프의 모양이 달랐고, 그것을 식 하나로 읽는 법을 만들었습니다. 이제 배운 것으로 직접 풀어 봅니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 정답은 수 하나이거나 보기 하나입니다. 수는 계산이 끝난 수 하나만 적어 주세요. 분수(3/2)나 소수(1.5)로 적어도 되고, 소수점은 점이나 쉼표(1,5)로 적어도 됩니다. 쉼표 뒤가 세 자리인 수(1,830)는 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다. 문제 1~12 가 이 장의 본문에 해당하고, 13·14 는 §9 를 읽은 분을 위한 심화 문제로 §9 아래에 있습니다. 문제의 수와 식은 모두 실수 범위이고, 함수의 정의역은 따로 말하지 않으면 식이 계산되는 모든 실수입니다.</p>
+<div id="exA"></div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>심화 — 함수를 이어 붙이고 거꾸로 돌리기</h2>
+<p>함수는 한 번 쓰고 끝나는 것이 아닙니다. 규칙 g 의 출력을 다시 규칙 f 의 입력으로 넣으면 두 규칙을 이은 새 함수가 생깁니다. 이것을 <b>합성함수</b>라 하고 (f∘g)(x) = f(g(x)) 로 씁니다. 읽는 순서가 안쪽 g 가 먼저, 바깥쪽 f 가 나중이어서 f∘g 와 g∘f 는 일반적으로 다릅니다. 이 절에서는 g(x) = mx + n, f(u) = ru + s 처럼 일차함수 둘을 이으며, u 는 g 가 내놓은 출력을 받는 입력입니다.</p>
+<div class="eq">
+  <span class="eqlab">합성함수</span>
+  <math display="block"><mrow><mo stretchy="false">(</mo><mi>f</mi><mo>∘</mo><mi>g</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">g 가 내놓은 출력이 f 의 정의역에 들어 있어야 정의됩니다.</span>
+</div>
+
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 두 규칙을 이어 붙이고 되돌리기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>입력 x 를 바꾸며 x 가 g 를 지나 u 가 되고 f 를 지나 출력이 되는 윗줄을 따라가세요. 아랫줄 화살표는 거꾸로 돌려 처음 x 로 돌아오는 길입니다.</li>
+      <li>읽기 칸에서 f∘g 와 g∘f 가 같은 함수인지 보세요. m, n, r, s 를 바꾸어 같아지는 경우를 찾아보세요.</li>
+      <li>m 이나 r 을 0 으로 놓으면 아랫줄이 막힙니다. 읽기 칸이 어떤 이유를 대는지 읽으세요.</li>
+    </ol></div>
+  <canvas id="cv8" aria-label="윗줄은 입력 x 에서 규칙 g 를 지나 u, 규칙 f 를 지나 출력으로 가는 그림, 아랫줄은 출력에서 거꾸로 규칙 f 와 g 를 되돌려 x 로 돌아오는 그림"></canvas>
+  <div class="ctrl"><label for="f8m">g 의 x 계수 m</label><input type="range" id="f8m" min="-3" max="3" step="1" value="2"><output id="f8mo"></output></div>
+  <div class="ctrl"><label for="f8n">g 의 상수항 n</label><input type="range" id="f8n" min="-4" max="4" step="1" value="0"><output id="f8no"></output></div>
+  <div class="ctrl"><label for="f8r">f 의 u 계수 r</label><input type="range" id="f8r" min="-3" max="3" step="1" value="1"><output id="f8ro"></output></div>
+  <div class="ctrl"><label for="f8s">f 의 상수항 s</label><input type="range" id="f8s" min="-4" max="4" step="1" value="1"><output id="f8so"></output></div>
+  <div class="ctrl"><label for="f8x">입력 x</label><input type="range" id="f8x" min="-5" max="5" step="1" value="2"><output id="f8xo"></output></div>
+  <div class="btns"><button type="button" id="b8a">처음 값으로 (g(x) = 2x, f(u) = u + 1, x = 2)</button></div>
+  <div class="read" id="r8"></div>
+</div>
+
+<p>되돌리는 규칙이 <b>역함수</b>입니다. f 가 입력 x 를 출력 y 로 보냈다면 y 를 다시 x 로 보내는 함수를 f⁻¹ 라 쓰고, f(x) = y 일 때 f⁻¹(y) = x 입니다. 아무 함수나 되돌릴 수 있지는 않습니다. 서로 다른 두 입력이 같은 출력을 내면(§1 의 x² − x − 6 에서 입력 −2 와 3 이 모두 0) 출력 0 을 받았을 때 처음 입력이 −2 였는지 3 이었는지 알 수 없습니다. 그래서 역함수는 <b>서로 다른 입력이 서로 다른 출력을 낼 때만</b> 있습니다. 그래프로는 가로선이 그래프와 두 곳 이상에서 만나지 않는 것입니다(§2 의 세로선 시험을 옆으로 눕힌 시험입니다).</p>
+<p>점 (x₀, f(x₀)) 의 두 좌표를 맞바꾼 (f(x₀), x₀) 는 f⁻¹ 의 그래프 위의 점입니다. §7 에서 본 대로 맞바꾼 점은 직선 y = x 의 맞은편에 놓이므로, <b>f⁻¹ 의 그래프는 f 의 그래프를 직선 y = x 에 대해 뒤집은 모양</b>이고 정의역과 치역이 맞바뀝니다. 7장에서 로그함수가 지수함수의 역함수로 다시 나옵니다.</p>
+
+<div class="lab" id="L9">
+  <p class="labtitle">실험 9 · 역함수의 그래프는 y = x 의 맞은편</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>첫 함수 2x + 1 에서 입력 x₀ 을 바꾸며 점 A 와 그 맞은편 점 B 가 직선 y = x 를 사이에 두고 마주 보는지 보세요. B 가 f⁻¹ 의 곡선 위에 있는지 읽기 칸이 확인합니다.</li>
+      <li>둘째 함수(x² − 1, x 가 0 이상일 때만)로 바꾸고 정의역과 치역이 어떻게 맞바뀌는지 읽으세요. x₀ 이 음수이면 점이 어떻게 되는지도 보세요.</li>
+      <li>셋째 함수(x² − 1, 모든 실수)에서는 가로선이 몇 곳에서 그래프와 만나는지 보고, 역함수가 왜 없는지 읽으세요. 입력 x₀ 과 −x₀ 의 출력도 견주어 보세요.</li>
+    </ol></div>
+  <canvas id="cv9" aria-label="좌표평면 위의 함수 f 의 그래프와 직선 y = x, 맞은편에 뒤집은 그래프. 점 A 와 그 맞은편 점 B, 또는 가로선이 표시된 그림"></canvas>
+  <div class="btns" id="p9"></div>
+  <div class="ctrl"><label for="f9x">그래프 위에서 고른 입력 x₀</label><input type="range" id="f9x" min="-2" max="2" step="1" value="1"><output id="f9xo"></output></div>
+  <div class="btns"><button type="button" id="b9a">처음 값으로 (함수 2x + 1, x₀ = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>f 의 그래프(점 A)</span>
+    <span><span class="sw" style="background:var(--b)"></span>뒤집은 그래프(점 B)</span>
+    <span><span class="sw" style="background:var(--ax)"></span>직선 y = x</span>
+    <span><span class="sw" style="background:var(--d)"></span>가로선</span>
+  </div>
+  <div class="read" id="r9"></div>
+</div>
+
+<div class="qna" data-q="f⁻¹ 의 −1 은 지수인가요? 1/f 와 같은가요?">같지 않습니다. f⁻¹ 의 −1 은 「거꾸로 돌리는 함수」를 뜻하는 기호이고 지수가 아닙니다. f(x) = 2x + 1 이면 f⁻¹(y) = (y − 1)/2 이지만 1/f(y) 는 1/(2y + 1) 입니다. 두 식에 y = 3 을 넣으면 f⁻¹(3) = 1 이고 1/f(3) = 1/7 이어서 다릅니다.</div>
+<p>이 절의 심화 문제는 아래에 있습니다.</p>
+<div id="exB"></div>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>이 장의 착지 — 막힐 때마다 도구가 하나씩 생겼다</h2>
+<p class="where">4장 끝의 물음 「x 가 정해지면 y 가 하나로 정해지는 규칙에 이름이 있는가」로 돌아갑니다.</p>
+<div class="bridge">이 장이 그 물음의 답입니다. 표가 끝없이 길어지는 자리에서 규칙 하나로 묶은 것이 함수이고, 입력마다 출력이 정확히 하나라는 조건이 그 이름의 뜻이었습니다(§1). 짝을 좌표평면의 점으로 바꾸어 그래프를 만들고, 세로선이 한 번만 만나는지로 함수를 가렸습니다(§2). 변화가 늘 같으면 직선이어서 기울기와 절편으로 읽었고(§3), 변화가 변하면 포물선이어서 꼭짓점과 가로축과 만나는 점으로 읽었습니다(§4). 꼭짓점이 식에 보이는 꼴은 그래프를 옮긴 양을 그대로 알려 주었고(§5), 분모에 입력이 들어가면 0 이 빠지며 점근선이 생겼고(§6), 근호 안이 음수이면 출력이 없어 정의역이 반쪽으로 제한되었습니다(§7). 심화에서는 함수를 이어 붙이는 순서가 결과를 바꾸고, 서로 다른 입력이 서로 다른 출력을 낼 때만 거꾸로 돌릴 수 있음을 보았습니다(§9).</div>
+<p>그 길에서 쓴 도구도 정리해 둡니다. 3장의 정사각형 완성과 판별식이 꼭짓점과 가로축과 만나는 점의 재료였고, 3장의 방정식 풀이가 x절편을 구하는 길이었으며, 2장 분수식의 분모 0 금지와 1장 제곱근의 약속이 분수함수와 무리함수의 정의역을 정했습니다. 4장의 집합이 정의역과 치역을 말하는 언어였습니다.</p>
+<h3>6장으로 건너가는 다리</h3>
+<p>이 장에서 일차함수의 그래프 위 두 점을 잡고 기울기를 재었습니다. 예를 들어 f(x) = <span id="t10f"></span> 의 그래프 위에서 입력 <span id="t10x1"></span> 과 <span id="t10x2"></span> 의 점은 (<span id="t10x1b"></span>, <span id="t10y1"></span>) 과 (<span id="t10x2b"></span>, <span id="t10y2"></span>) 이고, 가로로 <span id="t10dx"></span>, 세로로 <span id="t10dy"></span> 만큼 떨어져 있습니다. 그렇다면 이 두 점을 곧게 이은 선분의 길이는 얼마일까요? 좌표평면 위의 두 점 사이의 거리, 그 가운데 점, 두 점으로 정해지는 직선의 식은 6장 「도형과 식」의 주제입니다.</p>
+<p><a href="../../math.html#scene=ch6_01"><b>▶ 6장 「도형과 식」으로 가기</b></a></p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0005-math04-inequalities.html">← 이전 (4장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script>
+/* 수학 실험실 · 5장 함수 */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),code:cv('--code')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=typeof r==='function'?Math.round(r(W,mob)):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
+function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return fm(v,a<1?(d||3)+1:(d||3));
+  var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),sg=e<0?'⁻':'',ds=String(Math.abs(e)).split('').map(function(c){return SUP.charAt(+c);}).join('');return fm(m,d||2)+' × 10'+sg+ds;}
+function sg(v){return v<0?'−'+(-v):String(v);}
+function pg(v){return v<0?'(−'+(-v)+')':String(v);}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function PJ(s,p){return J(s,p).slice(String(s).length+1);}
+function RO(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '036'.indexOf(d)>=0?'으로':'로';}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function isqrt(n){var s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)*(s+1)<=n)s++;return s;}
+function T(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  s=fj(s);var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));
+  x.textAlign='left';x.lineWidth=4;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();return {l:l,r:l+w,y:Y};}
+function arrow(g,x1,y1,x2,y2,col,w){var x=g.x;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();}
+function dot(g,X,Y,r,col,ring){var x=g.x;x.beginPath();x.arc(X,Y,r,0,7);if(ring){x.strokeStyle=col;x.lineWidth=3;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-r);x.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);x.lineTo(X+r,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath();}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function btnRow(id,names,fn,sel){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel?'true':'false')+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});fn(i);});}
+function pj(tail){var ch=tail.charAt(tail.length-1),b=false,r=false;
+  if(ch>='0'&&ch<='9'){b='013678'.indexOf(ch)>=0;r='178'.indexOf(ch)>=0;}
+  else if('₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)>=0){var q='₀₁₂₃₄₅₆₇₈₉'.indexOf(ch);b='013678'.indexOf(String(q))>=0;r='178'.indexOf(String(q))>=0;}
+  else if(/[lmnrLMNR]/.test(ch)){b=true;r=/[lrLR]/.test(ch);}
+  return {b:b,r:r};}
+function fj(s){return String(s).replace(/((?:\([^()]*\)|[0-9A-Za-z₀-₉])(?:<\/b>)?) (으로|로|을|를|은|는|이|가|와|과)(?=[\s,.)\]:<]|$)/g,function(m,d,p){var dd=d.replace('</b>',''),inner=dd.charAt(0)==='('?dd.slice(1,-1).replace(/[^0-9A-Za-z₀-₉]/g,''):dd;if(!inner)return m;var z=pj(inner),b=z.b,r=z.r;
+  var k={'을':b?'을':'를','를':b?'을':'를','은':b?'은':'는','는':b?'은':'는','이':b?'이':'가','가':b?'이':'가','와':b?'과':'와','과':b?'과':'와','로':(r||!b)?'로':'으로','으로':(r||!b)?'로':'으로'}[p];return d+' '+k;});}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=fj(html);}
+function out(id,t){var e=$(id);if(e)e.textContent=fj(t);}
+function row(a){return a.map(function(r){return '<div class="row">'+r+'</div>';}).join('');}
+function xp(d){return d===0?'':d===1?'x':'x'+SUP.charAt(d);}
+function polyStr(co){var n=co.length-1,s='',first=true,i;
+  for(i=0;i<co.length;i++){var c=co[i],d=n-i;if(c===0)continue;var a=Math.abs(c),body=(a===1&&d>0)?'':String(a);body+=xp(d);
+    if(first){s=(c<0?'−':'')+body;first=false;}else s+=(c<0?' − ':' + ')+body;}
+  return s||'0';}
+function fr(n,d){if(d<0){n=-n;d=-d;}var g0=gcd(n,d)||1;return {n:n/g0,d:d/g0};}
+function fadd(p,q){return fr(p.n*q.d+q.n*p.d,p.d*q.d);}
+function fstr(f){return f.d===1?sg(f.n):sg(f.n)+'/'+f.d;}
+function fi(n){return {n:n,d:1};}
+function fmul(p,q){return fr(p.n*q.n,p.d*q.d);}
+function fsub(p,q){return fadd(p,{n:-q.n,d:q.d});}
+function fval(p){return p.n/p.d;}
+function fp(p){return p.n<0?'('+fstr(p)+')':fstr(p);}
+function feq(p,q){return p.n===q.n&&p.d===q.d;}
+function lblBox(g,s0,X,Y,al,sz,bold){var x=g.x,w;x.save();x.font=(bold?'700 ':'')+sz+'px '+FONT;w=x.measureText(fj(s0)).width;x.restore();
+  var l=al==='left'?X:(al==='right'?X-w:X-w/2);if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));return {l:l,r:l+w,t:Y-8,b:Y+8};}
+function dbox(P,vx,vy){return {l:P.X(vx)-8,r:P.X(vx)+8,t:P.Y(vy)-8,b:P.Y(vy)+8};}
+function hit2(A,B){return !(A.r<B.l||A.l>B.r||A.b<B.t||A.t>B.b);}
+function put(g,P,bx,s0,vx,vy,col,cands){var i,c,X,Y,B,pick=null;
+  for(i=0;i<cands.length&&!pick;i++){c=cands[i];X=P.X(vx)+c[0];Y=P.Y(vy)+c[1];if(Y<P.T+8||Y>P.T+P.ph-8)continue;
+    B=lblBox(g,s0,X,Y,c[2]||'center',12,true);if(B.l<P.L||B.r>P.L+P.pw)continue;
+    if(bx.some(function(o){return hit2(o,B);}))continue;pick=[X,Y,c[2]||'center'];}
+  if(!pick){c=cands[0];X=P.X(vx)+c[0];Y=Math.max(P.T+8,Math.min(P.T+P.ph-8,P.Y(vy)+c[1]));pick=[X,Y,c[2]||'center'];}
+  g.F=12;T(g,s0,pick[0],pick[1],col,pick[2],true);bx.push(lblBox(g,s0,pick[0],pick[1],pick[2],12,true));}
+function niceStep(span,maxn){var raw=span/maxn,e=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),f=raw/e,s=f<=1?1:f<=2?2:f<=5?5:10;return s*e;}
+function PLT(g,xl,xh,yl,yh,o){o=o||{};var x=g.x,k=g.col,L=o.l||42,Rm=16,Tm=14,Bm=26,pw=g.W-L-Rm,ph=g.H-Tm-Bm;
+  var P={L:L,T:Tm,pw:pw,ph:ph};
+  P.X=function(v){return L+(v-xl)/(xh-xl)*pw;};P.Y=function(v){return Tm+(yh-v)/(yh-yl)*ph;};
+  P.inside=function(vx,vy){return vx>=xl&&vx<=xh&&vy>=yl&&vy<=yh;};
+  P.axes=function(){var sx=niceStep(xh-xl,Math.max(2,Math.floor(pw/46))),sy=niceStep(yh-yl,Math.max(2,Math.floor(ph/30))),v;
+    x.save();x.lineWidth=1;x.strokeStyle=k.gr;
+    for(v=Math.ceil(xl/sx)*sx;v<=xh+1e-9;v+=sx){x.beginPath();x.moveTo(P.X(v),Tm);x.lineTo(P.X(v),Tm+ph);x.stroke();}
+    for(v=Math.ceil(yl/sy)*sy;v<=yh+1e-9;v+=sy){x.beginPath();x.moveTo(L,P.Y(v));x.lineTo(L+pw,P.Y(v));x.stroke();}
+    x.strokeStyle=k.ax;x.lineWidth=1.8;
+    if(xl<0&&xh>0){x.beginPath();x.moveTo(P.X(0),Tm);x.lineTo(P.X(0),Tm+ph);x.stroke();}
+    if(yl<0&&yh>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+pw,P.Y(0));x.stroke();}
+    x.lineWidth=1;x.strokeRect(L,Tm,pw,ph);
+    x.font='12px '+FONT;x.fillStyle=k.soft;x.textBaseline='middle';
+    x.textAlign='center';for(v=Math.ceil(xl/sx)*sx;v<=xh+1e-9;v+=sx)x.fillText(o.fx?o.fx(ri(v)):sg(ri(v)),P.X(v),Tm+ph+14);
+    x.textAlign='right';for(v=Math.ceil(yl/sy)*sy;v<=yh+1e-9;v+=sy)x.fillText(o.fy?o.fy(ri(v)):sg(ri(v)),L-6,P.Y(v));
+    x.restore();};
+  P.curve=function(f,col,w){var N=360,i,px,py,go=false;x.save();x.beginPath();x.rect(L,Tm,pw,ph);x.clip();x.strokeStyle=col;x.lineWidth=w||2.4;x.lineJoin='round';x.beginPath();
+    for(i=0;i<=N;i++){px=xl+(xh-xl)*i/N;py=f(px);if(!isFinite(py)){go=false;continue;}py=Math.max(yl-(yh-yl)*3,Math.min(yh+(yh-yl)*3,py));if(!go){x.moveTo(P.X(px),P.Y(py));go=true;}else x.lineTo(P.X(px),P.Y(py));}
+    x.stroke();x.restore();};
+  P.dot=function(vx,vy,col,r,ring){if(!P.inside(vx,vy))return false;var c=g.x;c.beginPath();c.arc(P.X(vx),P.Y(vy),r||5.5,0,7);if(ring){c.fillStyle=g.col.card;c.fill();c.strokeStyle=col;c.lineWidth=2.4;c.stroke();}else{c.fillStyle=col;c.fill();c.strokeStyle=g.col.card;c.lineWidth=1.5;c.stroke();}return true;};
+  P.say=function(s,vx,vy,col,dx,dy,al){g.F=12;return T(g,s,P.X(vx)+(dx||0),P.Y(vy)+(dy||0),col,al||'center',true);};
+  return P;}
+function ri(v){return Math.round(v*1e9)/1e9;}
+function dec(v,d){return fm(v,d==null?3:d);}
+function fitT(g,s,cx,cy,w,col){var x=g.x,f=13,fit=false;x.save();while(f>=11){x.font='700 '+f+'px '+FONT;if(x.measureText(s).width<=w-6){fit=true;break;}f--;}x.restore();
+  if(!fit)return false;var o=g.F;g.F=f;T(g,s,cx,cy,col,'center',true);g.F=o;return true;}
+function dashV(g,X,Y1,Y2,col){var x=g.x;x.save();x.setLineDash([5,4]);x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(X,Y1);x.lineTo(X,Y2);x.stroke();x.restore();}
+function dashH(g,Y,X1,X2,col){var x=g.x;x.save();x.setLineDash([5,4]);x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(X1,Y);x.lineTo(X2,Y);x.stroke();x.restore();}
+function cell(g,X,Y,w,h,col,al,dash){var x=g.x;x.fillStyle=rgba(col,al==null?0.22:al);x.fillRect(X,Y,w,h);x.strokeStyle=col;x.lineWidth=1.6;if(dash)x.setLineDash([5,4]);x.strokeRect(X,Y,w,h);x.setLineDash([]);}
+function zer(v){return Math.abs(v)<1e-9?'0':sci(v);}
+function base(ids,vs,txt){var same=ids.every(function(id,i){return val(id)===vs[i];});
+  return '<div class="row"><span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span></div>';}
+
+/* ── 이 장의 도구 ── */
+function EQP(g,xc,yl,yspan,o){var L=42,Rm=16,Tm=14,Bm=26,pw=g.W-L-Rm,ph=g.H-Tm-Bm,unit=ph/yspan,half=pw/unit/2;return PLT(g,xc-half,xc+half,yl,yl+yspan,o);}
+function clipTo(g,P,fn){var c=g.x;c.save();c.beginPath();c.rect(P.L,P.T,P.pw,P.ph);c.clip();fn();c.restore();}
+function base2(same,txt){return '<div class="row"><span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span></div>';}
+function cof(a){return a===1?'':a===-1?'−':fm(a);}
+function vshift(p){return p===0?'x':(p>0?'(x − '+p+')':'(x + '+(-p)+')');}
+function qadd(q){return q===0?'':(q>0?' + '+q:' − '+(-q));}
+function vform(a,p,q){if(a===0)return sg(q);return cof(a)+(p===0?'x²':vshift(p)+'²')+qadd(q);}
+function pv(co,v){return polyStr(co).replace(/x/g,v);}
+function dots(P,bx,list){list.forEach(function(d){if(P.dot(d[0],d[1],d[2],d[3]||5.5,d[4]))bx.push(dbox(P,d[0],d[1]));});}
+function uniq(a){var r=[];a.forEach(function(v){if(r.indexOf(v)<0)r.push(v);});return r;}
+
+/* ── 실험 1 · 규칙 상자 ── */
+var R1=0,D1=[-3,-2,-1,0,1,2,3,4];
+var RN1=['f(x) = 2x + 1','f(x) = x² − x − 6','y² = x'];
+function outs1(r,x){if(r===0)return [2*x+1];if(r===1)return [x*x-x-6];if(x<0)return [];if(x===0)return [0];var s=ri(Math.sqrt(x));return [s,-s];}
+function sub1(r,x){
+  if(r===0)return '2 × '+pr(x)+' + 1 = '+sg(2*x+1);
+  if(r===1)return pr(x)+'² − '+pr(x)+' − 6 = '+sg(x*x)+' − '+pr(x)+' − 6 = '+sg(x*x-x-6);
+  if(x<0)return 'y² = '+sg(x)+' 인 실수 y 는 없습니다(제곱은 0 이상). 출력이 없습니다.';
+  if(x===0)return 'y² = 0 인 y 는 0 하나뿐입니다.';
+  return 'y² = '+x+' 인 y 는 √'+x+' 와 −√'+x+' 둘입니다. 약 '+fm(Math.sqrt(x),3)+' 와 '+fm(-Math.sqrt(x),3)+'.';}
+function draw1(){
+  var r=R1,x=sv('f1x'),i,g=G('cv1',function(W,mob){return mob?196:210;}),k=g.col,W=g.W,H=g.H,o=outs1(r,x);
+  out('f1xo',sg(x));
+  var cy=H/2+4,lx=40,rx=W-40,bw=Math.min(220,W*0.42),cx=W/2,c=g.x;
+  function node(X,Y,txt,col){c.beginPath();c.arc(X,Y,29,0,7);c.fillStyle=rgba(col,.2);c.fill();c.strokeStyle=col;c.lineWidth=2.2;c.stroke();g.F=12;T(g,txt,X,Y,k.ink,'center',true);}
+  c.fillStyle=rgba(k.f,.14);rrect(c,cx-bw/2,cy-26,bw,52,10);c.fill();c.strokeStyle=k.f;c.lineWidth=2.2;c.stroke();
+  if(!fitT(g,RN1[r],cx,cy,bw,k.ink)){g.F=11;T(g,RN1[r],cx,cy,k.ink,'center',true);}
+  arrow(g,lx+31,cy,cx-bw/2-3,cy,k.ax,2);
+  node(lx,cy,sg(x),k.b);
+  var oy=o.length===2?[cy-42,cy+42]:[cy];
+  for(i=0;i<o.length;i++){arrow(g,cx+bw/2+3,cy,rx-33,oy[i],k.ax,2);node(rx,oy[i],fm(o[i],3),k.r);}
+  if(!o.length){g.F=12;T(g,'출력 없음',rx,cy,k.p,'center',true);}
+  g.F=12;T(g,'입력',lx,cy+44,k.soft,'center');T(g,'출력',rx,o.length===2?cy+42+42:cy+44,k.soft,'center');
+  g.F=13;T(g,o.length===1?'입력 '+sg(x)+' 에 출력이 정확히 하나':(o.length===2?'입력 '+sg(x)+' 에 출력이 둘':'입력 '+sg(x)+' 에 출력이 하나도 없음'),cx,14,o.length===1?k.ink:k.p,'center',true);
+  var h='<table><tr><th>입력 x</th><th>출력</th><th>출력의 수</th></tr>',cnt=[];
+  D1.forEach(function(v){var oo=outs1(r,v);cnt.push(oo.length);h+='<tr'+(v===x?' class="cur"':'')+'><td>'+sg(v)+'</td><td>'+(oo.length?oo.map(function(z){return fm(z,3);}).join(', '):'없음')+'</td><td>'+(oo.length===1?'하나':oo.length===2?'둘':'없음')+'</td></tr>';});
+  rd('tb1',h+'</table>');
+  var n1=cnt.filter(function(z){return z===1;}).length,n2=cnt.filter(function(z){return z===2;}).length,n0=cnt.filter(function(z){return z===0;}).length,isF=(n1===D1.length);
+  var items=[base2(r===0&&x===1,'규칙 2x + 1, x = 1'),
+    '<span>규칙 : <b>'+RN1[r]+'</b>, 정의역 : 정수 −3 부터 4 까지 '+D1.length+' 개</span>',
+    '<span>입력 '+sg(x)+' : '+sub1(r,x)+'</span>',
+    '<span>정의역 '+D1.length+' 개 중 출력이 하나인 입력 <b>'+n1+'</b> 개, 둘인 입력 <b>'+n2+'</b> 개, 없는 입력 <b>'+n0+'</b> 개 → <b>'+(isF?'모든 입력의 출력이 정확히 하나이므로 함수입니다':'출력이 하나가 아닌 입력이 있어 함수가 아닙니다')+'</b></span>'];
+  if(isF){
+    var ys=D1.map(function(v){return outs1(r,v)[0];}),rg=uniq(ys).sort(function(p,q){return p-q;});
+    items.push('<span>치역 : <b>{'+rg.map(sg).join(', ')+'}</b> ('+rg.length+' 개, 정의역은 '+D1.length+' 개)</span>');
+    var grp=rg.filter(function(y){return ys.filter(function(z){return z===y;}).length>1;});
+    items.push(grp.length?'<span>같은 출력을 내는 서로 다른 입력 : '+grp.map(function(y){return '출력 '+sg(y)+' ← 입력 '+D1.filter(function(v,j){return ys[j]===y;}).map(sg).join(', ');}).join(' / ')+'. 이런 일은 함수에서 허락됩니다.</span>':'<span>모든 입력의 출력이 서로 다릅니다. 치역의 개수가 정의역의 개수와 같습니다.</span>');
+  } else items.push('<span>함수가 아니므로 치역은 말하지 않습니다.</span>');
+  rd('r1',row(items));
+  var bs=$('p1').querySelectorAll('button');for(i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',i===R1?'true':'false');
+}
+btnRow('p1',['2x + 1','x² − x − 6','y² = x'],function(i){R1=i;draw1();},0);
+bind(['f1x'],draw1);$('b1a').addEventListener('click',function(){R1=0;setv('f1x',1);draw1();});
+
+/* ── 실험 2 · 점과 세로선 ── */
+var R2=1,H2=[1,0.5,0.25,0.1];
+function pts2(r,h){var n=Math.round(7/h),res=[],i,j,x,o;for(i=0;i<=n;i++){x=ri(-3+i*h);o=outs1(r,x);for(j=0;j<o.length;j++)res.push([x,o[j]]);}return res;}
+function draw2(){
+  var r=R2,hi=val('f2h'),h=H2[hi],t=sv('f2t'),i;out('f2ho',String(h));out('f2to',sg(t));
+  var g=G('cv2',function(W,mob){return mob?300:340;}),k=g.col,P=PLT(g,-4,5,-8,10),bx=[],c=g.x;P.axes();
+  var pt=pts2(r,h);
+  clipTo(g,P,function(){pt.forEach(function(q){c.beginPath();c.arc(P.X(q[0]),P.Y(q[1]),h<=0.25?3:4.2,0,7);c.fillStyle=k.f;c.fill();});
+    c.save();c.setLineDash([6,4]);c.strokeStyle=k.d;c.lineWidth=1.8;c.beginPath();c.moveTo(P.X(t),P.T);c.lineTo(P.X(t),P.T+P.ph);c.stroke();c.restore();});
+  var hit=outs1(r,t);
+  hit.forEach(function(y){if(P.dot(t,y,k.r,6.5))bx.push(dbox(P,t,y));});
+  hit.forEach(function(y){put(g,P,bx,'('+fm(t)+', '+fm(y,2)+')',t,y,k.ink,[[10,-14,'left'],[10,14,'left'],[-10,-14,'right'],[-10,14,'right'],[0,-26,'center'],[0,26,'center']]);});
+  var okc=0,tot=0,tt;for(tt=-3;tt<=4+1e-9;tt+=0.5){tot++;if(outs1(r,ri(tt)).length===1)okc++;}
+  var items=[base2(r===1&&hi===1&&t===1,'규칙 x² − x − 6, h = 0.5, t = 1'),
+    '<span>규칙 : <b>'+RN1[r]+'</b>, 입력은 −3 부터 4 까지 모든 실수</span>',
+    '<span>간격 h = <b>'+h+'</b> 로 x = −3, '+fm(-3+h)+', '+fm(-3+2*h)+', … 에서 찍은 점 <b>'+pt.length+'</b> 개'+(hi<3?'. h 를 줄이면 점이 늘어 이어진 선처럼 보입니다.':'. 점이 촘촘해 이어진 선처럼 보입니다.')+'</span>',
+    '<span>세로선 x = '+fm(t)+' 과 그래프가 만나는 점 <b>'+hit.length+'</b> 개'+(hit.length?' : '+hit.map(function(y){return '('+fm(t)+', '+fm(y,3)+')';}).join(', '):'')+' → '+(hit.length===1?'입력 '+fm(t)+' 의 출력이 하나입니다.':(hit.length===2?'입력 '+fm(t)+' 의 출력이 둘이어서 함수의 조건이 깨집니다.':'정의역 안의 입력 '+fm(t)+' 에 출력이 없습니다.'))+'</span>',
+    '<span>세로선 시험 : −3 부터 4 까지 0.5 간격 '+tot+' 곳 중 정확히 한 점에서 만나는 곳 <b>'+okc+'</b> 곳 → '+(okc===tot?'어느 세로선도 한 점에서만 만나므로 함수의 그래프입니다':'한 점이 아닌 세로선이 있어 함수의 그래프가 아닙니다')+' '+ok(okc===tot===(r!==2))+'</span>'];
+  rd('r2',row(items));
+  var bs=$('p2').querySelectorAll('button');for(i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',i===R2?'true':'false');
+}
+btnRow('p2',['2x + 1','x² − x − 6','y² = x'],function(i){R2=i;draw2();},1);
+bind(['f2h','f2t'],draw2);$('b2a').addEventListener('click',function(){R2=1;setv('f2h',1);setv('f2t',1);draw2();});
+
+/* ── 실험 3 · 일차함수 ── */
+function draw3(){
+  var a=val('f3a'),b=val('f3b'),x1=val('f3x'),w=val('f3w'),i,j;
+  out('f3ao',sg(a));out('f3bo',sg(b));out('f3xo',sg(x1));out('f3wo',String(w));
+  var x2=x1+w,y1=a*x1+b,y2=a*x2+b,dy=y2-y1;
+  var g=G('cv3',function(W,mob){return mob?330:400;}),k=g.col,P=EQP(g,0,-12,24),bx=[],c=g.x;P.axes();
+  clipTo(g,P,function(){P.curve(function(x){return a*x+b;},k.f,2.8);
+    c.save();c.setLineDash([5,4]);c.strokeStyle=k.p;c.lineWidth=1.8;c.beginPath();c.moveTo(P.X(x1),P.Y(y1));c.lineTo(P.X(x2),P.Y(y1));c.lineTo(P.X(x2),P.Y(y2));c.stroke();c.restore();});
+  var xs=a!==0?fr(-b,a):null;
+  var list=[[0,b,k.d]];if(xs&&b!==0)list.push([fval(xs),0,k.r]);
+  list.push([x1,y1,k.p,6]);list.push([x2,y2,k.p,6]);
+  dots(P,bx,list);
+  put(g,P,bx,'y절편 (0, '+sg(b)+')',0,b,k.d,[[12,-14,'left'],[12,14,'left'],[-12,-14,'right'],[-12,14,'right']]);
+  if(xs&&b!==0)put(g,P,bx,'x절편 ('+fstr(xs)+', 0)',fval(xs),0,k.r,[[0,18,'center'],[0,-18,'center'],[14,-14,'left'],[-14,14,'right']]);
+  put(g,P,bx,'A',x1,y1,k.ink,[[-12,0,'right'],[12,0,'left'],[0,-14,'center'],[0,14,'center']]);
+  put(g,P,bx,'B',x2,y2,k.ink,[[12,0,'left'],[-12,0,'right'],[0,-14,'center'],[0,14,'center']]);
+  if(P.inside((x1+x2)/2,y1))put(g,P,bx,'가로 '+w,(x1+x2)/2,y1,k.p,[[0,16,'center'],[0,-16,'center'],[0,30,'center']]);
+  if(P.inside(x2,(y1+y2)/2)&&dy!==0)put(g,P,bx,'세로 '+sg(dy),x2,(y1+y2)/2,k.p,[[12,0,'left'],[-12,0,'right']]);
+  var all=true,xx,ww;for(xx=-3;xx<=3;xx++)for(ww=1;ww<=3;ww++)if(((a*(xx+ww)+b)-(a*xx+b))/ww!==a)all=false;
+  var items=[base2(a===1&&b===1&&x1===-2&&w===2,'a = 1, b = 1, x₁ = −2, w = 2'),
+    '<span>함수 : <b>f(x) = '+polyStr([a,b])+'</b>'+(a===0?'. a 가 0 이어서 x 항이 없고 출력이 입력과 무관하게 '+sg(b)+' 입니다. 일차함수가 아니라 상수함수입니다.':'')+'</span>',
+    '<span>'+(a>0?'a = '+a+' 은 0 보다 커서 입력이 늘면 출력도 늘어 오른쪽으로 갈수록 올라갑니다.':(a<0?'a = '+sg(a)+' 은 0 보다 작아서 입력이 늘면 출력이 줄어 오른쪽으로 갈수록 내려갑니다.':'기울기가 0 이어서 그래프는 올라가지도 내려가지도 않는 가로선입니다.'))+(a!==0?' |a| = '+Math.abs(a)+(Math.abs(a)>1?' 이 1 보다 커서 입력 1 에 출력이 1 보다 많이 변해 가파릅니다.':' 이어서 입력 1 에 출력이 1 만큼 변합니다.'):'')+'</span>',
+    '<span>점 A = (x₁, f(x₁)) = (<b>'+sg(x1)+', '+sg(y1)+'</b>), 점 B = (x₂, f(x₂)) = (<b>'+sg(x2)+', '+sg(y2)+'</b>) 이고 x₂ = x₁ + w = '+sg(x1)+' + '+w+' 입니다.'+(P.inside(x1,y1)&&P.inside(x2,y2)?'':' 이 중 그림 범위 밖에 있는 점은 그려지지 않습니다.')+'</span>',
+    '<span>출력의 변화량 f(x₂) − f(x₁) = '+pr(y2)+' − '+pr(y1)+' = <b>'+sg(dy)+'</b>, 입력의 변화량 w = '+w+' → 기울기 = '+sg(dy)+' ÷ '+w+' = <b>'+fm(dy/w)+'</b> = a '+ok(dy/w===a)+'</span>',
+    '<span>x₁ 을 −3 부터 3 까지, w 를 1 부터 3 까지 모두 바꾸어 같은 비를 재어도 늘 a 입니다 '+ok(all)+'</span>',
+    '<span>y절편 : f(0) = '+sg(b)+' → 점 (0, <b>'+sg(b)+'</b>)</span>'];
+  if(a!==0){items.push('<span>x절편 : ax + b = 0 의 해 x = −b / a = '+sg(-b)+' / '+pr(a)+' = <b>'+fstr(xs)+'</b>. 대입하면 f('+fstr(xs)+') = '+fstr(fadd(fmul(fi(a),xs),fi(b)))+' '+ok(feq(fadd(fmul(fi(a),xs),fi(b)),fi(0)))+(b===0?' (절편이 원점과 같습니다)':'')+'</span>');}
+  else items.push('<span>'+(b===0?'x절편 : f(x) = 0 이 모든 입력에서 성립해 그래프가 x 축과 겹칩니다.':'x절편 : 출력이 늘 '+sg(b)+' 이어서 0 이 되는 입력이 없고 그래프는 x 축과 만나지 않습니다.')+'</span>');
+  rd('r3',row(items));
+}
+bind(['f3a','f3b','f3x','f3w'],draw3);$('b3a').addEventListener('click',function(){setv('f3a',1);setv('f3b',1);setv('f3x',-2);setv('f3w',2);draw3();});
+
+/* ── 실험 4 · 이차함수 ── */
+function draw4(){
+  var a=sv('f4a'),b=val('f4b'),c0=val('f4c'),i;
+  out('f4ao',fm(a));out('f4bo',sg(b));out('f4co',sg(c0));
+  var F=function(x){return a*x*x+b*x+c0;};
+  var g=G('cv4',function(W,mob){return mob?310:360;}),k=g.col,P=PLT(g,-6,6,-12,12),bx=[],c=g.x;P.axes();
+  var Dv=b*b-4*a*c0,xv=a!==0?-b/(2*a):0,yv=a!==0?-Dv/(4*a):0,rs=[];
+  if(a!==0&&Dv>=0){var s=Math.sqrt(Dv);rs=uniq([ri((-b-s)/(2*a)),ri((-b+s)/(2*a))]).sort(function(p,q){return p-q;});}
+  clipTo(g,P,function(){if(a!==0){c.save();c.setLineDash([5,4]);c.strokeStyle=k.d;c.lineWidth=1.6;c.beginPath();c.moveTo(P.X(xv),P.T);c.lineTo(P.X(xv),P.T+P.ph);c.stroke();c.restore();}
+    P.curve(F,k.b,2.6);});
+  var list=[];if(a!==0)list.push([xv,yv,k.r]);rs.forEach(function(v){list.push([v,0,k.f]);});if(a===0&&b!==0)list.push([-c0/b,0,k.f]);
+  dots(P,bx,list);var sd=a>0?1:-1;
+  if(a!==0&&P.inside(xv,yv)&&Dv!==0)put(g,P,bx,'꼭짓점',xv,yv,k.r,[[0,18*sd,'center'],[0,-18*sd,'center'],[0,34*sd,'center'],[0,-34*sd,'center']]);
+  rs.forEach(function(v,j){if(P.inside(v,0))put(g,P,bx,'x = '+fm(v,2)+(rs.length===1?' (꼭짓점)':''),v,0,k.f,[[rs.length===2?(j===0?-10:10):0,16*sd,rs.length===2?(j===0?'right':'left'):'center'],[0,-16*sd,'center'],[0,32*sd,'center'],[0,-32*sd,'center']]);});
+  var d=[],j;for(j=-2;j<=1;j++)d.push(F(j+1)-F(j));
+  var cross=0,prev=null,xs;for(xs=-40;xs<=40;xs+=0.01){var yy=F(xs);if(prev!==null&&prev*yy<0)cross++;if(yy!==0)prev=yy;}
+  var touch=(a!==0&&Dv===0)?1:0;
+  var items=[base2(a===1&&b===-2&&c0===-3,'a = 1, b = −2, c = −3'),
+    '<span>함수 : <b>f(x) = '+polyStr([a,b,c0])+'</b>'+(a===0?'. a 가 0 이어서 x² 항이 없으니 이차함수가 아니라 §3 의 직선(또는 상수함수)입니다.':'')+'</span>'];
+  if(a!==0){
+    items.push('<span>a = '+fm(a)+(a>0?' 은 0 보다 커서 위로 열린 모양(∪)이고 꼭짓점이 가장 낮은 점입니다.':' 은 0 보다 작아서 아래로 열린 모양(∩)이고 꼭짓점이 가장 높은 점입니다.')+' |a| = '+fm(Math.abs(a))+(Math.abs(a)>1?' 이 1 보다 커서 기본 모양 x² 보다 좁습니다.':(Math.abs(a)===1?' 이어서 기본 모양 x² 과 폭이 같습니다.':' 이 1 보다 작아서 기본 모양 x² 보다 넓습니다.'))+'</span>');
+    items.push('<span>c = '+sg(c0)+' → f(0) = <b>'+sg(F(0))+'</b>, 그래프가 y 축과 만나는 높이(y절편)와 같습니다 '+ok(F(0)===c0)+'</span>');
+    items.push('<span>입력이 1 늘 때 출력의 늘어난 양 : '+[-2,-1,0,1].map(function(v,q){return 'f('+sg(v+1)+') − f('+sg(v)+') = '+fm(d[q]);}).join(', ')+' → 늘어난 양이 같지 않습니다. 이웃한 늘어난 양끼리의 차는 '+[1,2,3].map(function(q){return fm(d[q]-d[q-1]);}).join(', ')+' 로 모두 2a = <b>'+fm(2*a)+'</b> 입니다 '+ok([1,2,3].every(function(q){return Math.abs(d[q]-d[q-1]-2*a)<1e-9;}))+'</span>');
+    items.push('<span>꼭짓점 : x = −b / 2a = '+sg(-b)+' / '+pr(2*a)+' = <b>'+fm(xv)+'</b>, 높이 −D / 4a = '+sg(-Dv)+' / '+pr(4*a)+' = <b>'+fm(yv)+'</b> → 대입한 f('+fm(xv)+') = '+fm(F(xv))+' '+ok(Math.abs(F(xv)-yv)<1e-9)+(P.inside(xv,yv)?'':' (이 점은 그림 범위 밖입니다)')+', 대칭축 x = '+fm(xv)+'</span>');
+    items.push('<span>판별식 D = '+pr(b)+'² − 4 × '+pr(a)+' × '+pr(c0)+' = <b>'+sg(Dv)+'</b> → '+(Dv>0?'0 보다 커서 x 축과 서로 다른 두 점에서 만납니다(x = '+rs.map(function(v){return fm(v,3);}).join(', ')+').':(Dv===0?'정확히 0 이어서 x 축에 닿기만 합니다(꼭짓점이 x 축 위).':'0 보다 작아서 x 축과 만나지 않습니다.')));
+    items[items.length-1]+=' 그림에서 센 만나는 점 '+(cross+touch)+' 개 '+ok(cross+touch===(Dv>0?2:(Dv===0?1:0)))+'</span>';
+  } else {
+    items.push('<span>'+(b!==0?'x절편 : bx + c = 0 에서 x = '+fm(-c0/b,3)+'. 직선이어서 꼭짓점과 대칭축이 없습니다.':'직선이 아니라 가로선 y = '+sg(c0)+' 입니다.')+'</span>');
+  }
+  rd('r4',row(items));
+}
+bind(['f4a','f4b','f4c'],draw4);$('b4a').addEventListener('click',function(){setv('f4a',1);setv('f4b',-2);setv('f4c',-3);draw4();});
+
+/* ── 실험 5 · 꼭짓점 꼴 ── */
+function draw5(){
+  var a=sv('f5a'),p=val('f5p'),q=val('f5q'),i;out('f5ao',fm(a));out('f5po',sg(p));out('f5qo',sg(q));
+  var g=G('cv5',function(W,mob){return mob?310:360;}),k=g.col,P=PLT(g,-8,8,-11,11),bx=[],c=g.x;P.axes();
+  var X0=[-2,1,2],B=-2*a*p,C=a*p*p+q;
+  clipTo(g,P,function(){
+    c.save();c.setLineDash([5,4]);P.curve(function(x){return a*x*x;},k.ax,2);c.restore();
+    c.save();c.setLineDash([6,4]);c.strokeStyle=rgba(k.r,.8);c.lineWidth=1.6;c.beginPath();c.moveTo(P.X(p),P.T);c.lineTo(P.X(p),P.T+P.ph);c.stroke();c.restore();
+    P.curve(function(x){return a*(x-p)*(x-p)+q;},k.b,2.8);
+    if(p!==0||q!==0)X0.forEach(function(x0){arrow(g,P.X(x0),P.Y(a*x0*x0),P.X(x0+p),P.Y(a*x0*x0+q),k.d,1.6);});});
+  X0.forEach(function(x0){P.dot(x0,a*x0*x0,k.ax,4.5,true);});
+  var list=[[p,q,k.r,6]];X0.forEach(function(x0){list.push([x0+p,a*x0*x0+q,k.d,4.5]);});
+  dots(P,bx,list);
+  put(g,P,bx,'x = '+sg(p),p,10,k.r,[[8,0,'left'],[-8,0,'right']]);
+  if(a!==0)put(g,P,bx,'꼭짓점 ('+sg(p)+', '+sg(q)+')',p,q,k.r,[[0,a>0?20:-20,'center'],[0,a>0?-20:20,'center'],[14,0,'left'],[-14,0,'right']]);
+  var fv=function(x){return a*(x-p)*(x-p)+q;},ge=function(x){return a*x*x+B*x+C;},eqAll=true,xx;
+  for(xx=-8;xx<=8;xx++)if(Math.abs(fv(xx)-ge(xx))>1e-9)eqAll=false;
+  var items=[base2(a===1&&p===1&&q===-2,'a = 1, p = 1, q = −2'),
+    '<span>꼭짓점 꼴 : <b>f(x) = '+vform(a,p,q)+'</b>'+(a===0?'. a 가 0 이어서 이차함수가 아니라 가로선 y = '+sg(q)+' 입니다.':'')+'</span>',
+    '<span>기본 모양 y = '+(a===0?'0':cof(a)+'x²')+' 을 '+(p>0?'오른쪽으로 '+p:(p<0?'왼쪽으로 '+(-p):'가로로는 옮기지 않고'))+', '+(q>0?'위로 '+q:(q<0?'아래로 '+(-q):'세로로는 옮기지 않고'))+(p===0&&q===0?' 그대로 둔 것입니다.':' 옮긴 것입니다.')+'</span>'];
+  X0.forEach(function(x0){items.push('<span>점 이동 : 입력 x₀ = '+sg(x0)+' 의 점 ('+sg(x0)+', '+fm(a*x0*x0)+') → 오른쪽 '+sg(p)+', 위 '+sg(q)+' → (<b>'+sg(x0+p)+', '+fm(a*x0*x0+q)+'</b>). 이 점의 입력에서 p 를 빼면 '+sg(x0+p)+' − '+pr(p)+' = '+sg(x0)+' = x₀ 이고 f('+sg(x0+p)+') = '+fm(fv(x0+p))+' '+ok(Math.abs(fv(x0+p)-(a*x0*x0+q))<1e-9)+'</span>');});
+  if(a!==0){
+    items.push('<span>꼭짓점 (p, q) = (<b>'+sg(p)+', '+sg(q)+'</b>), 대칭축 x = '+sg(p)+'. 축에서 같은 거리의 두 입력 '+sg(p-1)+' 과 '+sg(p+1)+' 의 출력은 '+fm(fv(p-1))+' 과 '+fm(fv(p+1))+' 로 같습니다 '+ok(Math.abs(fv(p-1)-fv(p+1))<1e-9)+'</span>');
+    items.push('<span>펼치면 b = −2ap = −2 × '+pr(a)+' × '+pr(p)+' = <b>'+fm(B)+'</b>, c = ap² + q = '+fm(a*p*p)+qadd(q)+' = <b>'+fm(C)+'</b> → <b>f(x) = '+polyStr([a,B,C])+'</b>. 입력 −8 부터 8 까지 모든 정수에서 두 꼴의 출력이 같습니다 '+ok(eqAll)+'</span>');
+    var Dv=B*B-4*a*C,pp=-B/(2*a),qq=-Dv/(4*a);
+    items.push('<span>거꾸로 일반형에서 : p = −b / 2a = '+sg(-B)+' / '+pr(2*a)+' = <b>'+fm(pp)+'</b>, q = −D / 4a = '+fm(-Dv)+' / '+pr(4*a)+' = <b>'+fm(qq)+'</b> → 처음 값과 같습니다 '+ok(Math.abs(pp-p)<1e-9&&Math.abs(qq-q)<1e-9)+'</span>');
+  }
+  rd('r5',row(items));
+}
+bind(['f5a','f5p','f5q'],draw5);$('b5a').addEventListener('click',function(){setv('f5a',1);setv('f5p',1);setv('f5q',-2);draw5();});
+
+/* ── 실험 6 · 분수함수 ── */
+function draw6(){
+  var k0=val('f6k'),x=sv('f6x');out('f6ko',sg(k0));out('f6xo',fm(x));
+  var g=G('cv6',function(W,mob){return mob?330:400;}),k=g.col,P=EQP(g,0,-6,12),bx=[],c=g.x;P.axes();
+  clipTo(g,P,function(){
+    c.save();c.setLineDash([6,5]);c.strokeStyle=rgba(k.p,.9);c.lineWidth=2;c.beginPath();c.moveTo(P.X(0),P.T);c.lineTo(P.X(0),P.T+P.ph);c.moveTo(P.L,P.Y(0));c.lineTo(P.L+P.pw,P.Y(0));c.stroke();c.restore();
+    if(k0!==0)P.curve(function(xx){return Math.abs(xx)<1e-9?NaN:k0/xx;},k.b,2.8);
+    else{c.strokeStyle=k.b;c.lineWidth=2.8;c.beginPath();c.moveTo(P.L,P.Y(0));c.lineTo(P.X(0)-4,P.Y(0));c.moveTo(P.X(0)+4,P.Y(0));c.lineTo(P.L+P.pw,P.Y(0));c.stroke();}});
+  g.F=12;
+  var pos=k0>0;
+  bx.push(T(g,'점근선 x = 0',P.X(0)+(pos?-6:6),P.T+12,k.p,pos?'right':'left',true));bx[0]={l:bx[0].l,r:bx[0].r,t:bx[0].y-8,b:bx[0].y+8};
+  var t2=T(g,'점근선 y = 0',P.L+P.pw-4,P.Y(0)+(pos?14:-14),k.p,'right',true);bx.push({l:t2.l,r:t2.r,t:t2.y-8,b:t2.y+8});
+  var y=x===0?null:k0/x,items,fy=x===0?null:fr(k0*4,Math.round(x*4));
+  if(x!==0){P.dot(x,y,k.r,6.5);P.dot(-x,-y,k.d,5.5,true);
+    if(P.inside(x,y)||P.inside(-x,-y)){clipTo(g,P,function(){c.save();c.setLineDash([2,4]);c.strokeStyle=k.ax;c.lineWidth=1.4;c.beginPath();c.moveTo(P.X(x),P.Y(y));c.lineTo(P.X(-x),P.Y(-y));c.stroke();c.restore();});}
+    if(P.inside(x,y)){bx.push(dbox(P,x,y));put(g,P,bx,'('+fm(x)+', '+fm(y,2)+')',x,y,k.ink,[[12,-14,'left'],[12,14,'left'],[-12,-14,'right'],[-12,14,'right'],[0,-26,'center'],[0,26,'center']]);}}
+  var xs1=[1,0.1,0.01],xs2=[10,100,1000];
+  items=[base2(k0===2&&x===2,'k = 2, x = 2'),
+    '<span>함수 : <b>f(x) = '+(k0===0?'0 / x':sg(k0)+' / x')+'</b>, 정의역 : x ≠ 0 인 모든 실수</span>'];
+  if(x===0)items.push('<span>입력 <b>0</b> : '+(k0===0?'0':sg(k0))+' / 0 은 0 으로 나누는 일이어서 출력이 정해지지 않습니다. 정의역에 없는 입력이라 그래프에 점이 없습니다.</span>');
+  else{
+    items.push('<span>입력 '+fm(x)+' : y = k / x = '+sg(k0)+' / '+pr(x)+' = <b>'+fstr(fy)+'</b>'+(fy.d===1?'':' ≈ '+fm(y,3))+(P.inside(x,y)?'':' (이 점은 그림 범위 밖입니다)')+'</span>');
+    items.push('<span>입력과 출력의 곱 x × y = '+pr(x)+' × '+pr(fy.d===1?fy.n:y,3)+' = <b>'+fm(x*y,3)+'</b> = k '+ok(Math.abs(x*y-k0)<1e-9)+'. 원점에 대해 마주 보는 점 (−x, −y) = ('+fm(-x)+', '+fm(-y,3)+') 도 그래프 위에 있습니다 '+ok(Math.abs(k0/(-x)-(-y))<1e-9)+'</span>');}
+  if(k0!==0){
+    items.push('<span>가까워지는 표 (0 쪽) : '+xs1.map(function(v){return 'x = '+v+' → y = '+sci(k0/v);}).join(', ')+' → 입력이 작아질수록 |y| 가 커집니다 '+ok(Math.abs(k0/xs1[2])>Math.abs(k0/xs1[1])&&Math.abs(k0/xs1[1])>Math.abs(k0/xs1[0]))+'</span>');
+    items.push('<span>가까워지는 표 (큰 쪽) : '+xs2.map(function(v){return 'x = '+v+' → y = '+sci(k0/v);}).join(', ')+' → |y| 는 0 에 가까워지지만 어느 줄도 0 이 아닙니다 '+ok(xs2.every(function(v){return k0/v!==0;})&&Math.abs(k0/xs2[2])<Math.abs(k0/xs2[0]))+'. 그래서 곡선이 점근선 y = 0 에 닿지 않습니다.</span>');
+    items.push('<span>그래프는 '+(k0>0?'1 사분면과 3 사분면(x, y 의 부호가 같은 곳)':'2 사분면과 4 사분면(x, y 의 부호가 다른 곳)')+'에 놓입니다. xy = k 가 '+(k0>0?'양수':'음수')+'이기 때문입니다.</span>');
+  } else items.push('<span>k 가 0 이면 x ≠ 0 인 모든 입력에서 출력이 0 이어서 곡선이 아니라 x 축 위에서 입력 0 만 빠진 선입니다. 분수함수는 k ≠ 0 일 때만 말합니다.</span>');
+  rd('r6',row(items));
+}
+bind(['f6k','f6x'],draw6);$('b6a').addEventListener('click',function(){setv('f6k',2);setv('f6x',2);draw6();});
+
+/* ── 실험 7 · 무리함수와 거울 ── */
+var M7=0;
+function draw7(){
+  var p=val('f7p'),i;out('f7po',sg(p));
+  var g=G('cv7',function(W,mob){return mob?340:420;}),k=g.col,P=EQP(g,2,-3,12),bx=[],c=g.x;P.axes();
+  var S=function(x){return x>=p?Math.sqrt(x-p):NaN;},pts=[p,p+1,p+4];
+  clipTo(g,P,function(){
+    if(M7===1){c.save();c.setLineDash([6,4]);c.strokeStyle=k.ax;c.lineWidth=1.8;c.beginPath();c.moveTo(P.X(-20),P.Y(-20));c.lineTo(P.X(40),P.Y(40));c.stroke();c.restore();
+      P.curve(function(x){return x>=0?x*x+p:NaN;},k.f,2.6);
+      pts.forEach(function(u){var y=Math.sqrt(u-p);c.save();c.setLineDash([3,3]);c.strokeStyle=k.ax;c.lineWidth=1.2;c.beginPath();c.moveTo(P.X(u),P.Y(y));c.lineTo(P.X(y),P.Y(u));c.stroke();c.restore();});}
+    P.curve(S,k.b,2.8);});
+  var list=[[p,0,k.d,6.5]];pts.slice(1).forEach(function(u){list.push([u,Math.sqrt(u-p),k.r,5.5]);});
+  if(M7===1)pts.forEach(function(u){list.push([Math.sqrt(u-p),u,k.f,5.5,true]);});
+  dots(P,bx,list);
+  put(g,P,bx,'시작 ('+sg(p)+', 0)',p,0,k.d,[[0,-18,'center'],[0,18,'center'],[-12,-14,'right'],[12,16,'left']]);
+  put(g,P,bx,'y = '+(p===0?'√x':'√'+(p>0?'(x − '+p+')':'(x + '+(-p)+')')),p+3.5,Math.sqrt(3.5),k.b,[[8,14,'left'],[8,-14,'left'],[-8,-14,'right']]);
+  if(M7===1)put(g,P,bx,'y = x² '+(p===0?'':(p>0?'+ '+p:'− '+(-p))),1.2,1.44+p,k.f,[[-10,0,'right'],[10,0,'left']]);
+  var dd=[p,p+1,p+2,p+3,p+4].map(function(v){return Math.sqrt(v-p);}),inc=[1,2,3,4].map(function(j){return dd[j]-dd[j-1];});
+  var items=[base2(p===1&&M7===0,'p = 1, 곡선만 보기'),
+    '<span>함수 : <b>f(x) = '+(p===0?'√x':'√'+(p>0?'(x − '+p+')':'(x + '+(-p)+')'))+'</b>, 근호 안 x '+(p===0?'':(p>0?'− '+p:'+ '+(-p)))+' 가 0 이상이어야 하므로 정의역 : <b>x ≥ '+sg(p)+'</b>, 시작점 ('+sg(p)+', 0)</span>',
+    '<span>정의역 바로 왼쪽의 입력 '+sg(p-1)+' : 근호 안 '+sg(p-1)+' − '+pr(p)+' = <b>'+sg(-1)+'</b> 이 음수여서 실수 출력이 없고 그 자리에는 곡선이 없습니다.</span>',
+    '<span>세 점 : 입력 '+pts.map(sg).join(', ')+' → 출력 '+pts.map(function(u){return fm(Math.sqrt(u-p),3);}).join(', ')+' (근호 안이 '+pts.map(function(u){return sg(u-p);}).join(', ')+')</span>',
+    '<span>입력이 1 씩 늘 때 출력의 늘어난 양 : '+inc.map(function(v){return fm(v,3);}).join(', ')+' → 점점 '+(inc.every(function(v,j){return j===0||v<inc[j-1];})?'작아져서':'(작아지지 않아서)')+' 곡선이 처음에 가파르다가 완만해집니다 '+ok(inc.every(function(v,j){return j===0||v<inc[j-1];}))+'</span>'];
+  if(M7===1){
+    items.push('<span>거울에 비추기 : '+pts.map(function(u){var y=Math.sqrt(u-p);return '('+sg(u)+', '+fm(y,3)+') → ('+fm(y,3)+', '+sg(u)+')';}).join(' / ')+'</span>');
+    items.push('<span>맞은편 점이 포물선 f(x) = x² '+(p===0?'':(p>0?'+ '+p:'− '+(-p)))+' 위에 있는지 : '+pts.map(function(u){var y=Math.sqrt(u-p);return '('+fm(y,3)+')²'+(p===0?'':(p>0?' + '+p:' − '+(-p)))+' = '+fm(y*y+p,3)+' = '+sg(u);}).join(', ')+' '+ok(pts.every(function(u){var y=Math.sqrt(u-p);return Math.abs(y*y+p-u)<1e-9;}))+'. 점 하나하나가 직선 y = x 의 맞은편에 놓이므로 두 곡선이 y = x 를 사이에 두고 마주 봅니다.</span>');}
+  rd('r7',row(items));
+  var bs=$('p7').querySelectorAll('button');for(i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',i===M7?'true':'false');
+}
+btnRow('p7',['곡선만 보기','거울로 보기'],function(i){M7=i;draw7();},0);
+bind(['f7p'],draw7);$('b7a').addEventListener('click',function(){M7=0;setv('f7p',1);draw7();});
+
+/* ── 실험 8 · 합성 ── */
+function draw8(){
+  var m=val('f8m'),n=val('f8n'),r=val('f8r'),s=val('f8s'),x=val('f8x'),i,xx;
+  out('f8mo',sg(m));out('f8no',sg(n));out('f8ro',sg(r));out('f8so',sg(s));out('f8xo',sg(x));
+  var u=m*x+n,y=r*u+s,inv=(m!==0&&r!==0);
+  var g=G('cv8',function(W,mob){return mob?236:250;}),k=g.col,W=g.W,H=g.H,c=g.x,X=[44,W/2,W-44],y1=H*0.30,y2=H*0.76;
+  function nd(cx,cy,txt,col){c.beginPath();c.arc(cx,cy,28,0,7);c.fillStyle=rgba(col,.2);c.fill();c.strokeStyle=col;c.lineWidth=2.2;c.stroke();g.F=12;T(g,txt,cx,cy,k.ink,'center',true);}
+  function lab(cx,cy,txt){if(!fitT(g,txt,cx,cy,W/2-48,k.ink)){g.F=11;T(g,txt,cx,cy,k.ink,'center',true);}}
+  arrow(g,X[0]+31,y1,X[1]-31,y1,k.ax,2);arrow(g,X[1]+31,y1,X[2]-31,y1,k.ax,2);
+  nd(X[0],y1,sg(x),k.b);nd(X[1],y1,sg(u),k.d);nd(X[2],y1,sg(y),k.r);
+  lab((X[0]+X[1])/2,y1-40,'g(x) = '+polyStr([m,n]));lab((X[1]+X[2])/2,y1-40,'f(u) = '+pv([r,s],'u'));
+  if(inv){var uu=fr(y-s,r),xr=fmul(fsub(uu,fi(n)),fr(1,m));
+    arrow(g,X[2]-31,y2,X[1]+31,y2,k.ax,2);arrow(g,X[1]-31,y2,X[0]+31,y2,k.ax,2);
+    nd(X[2],y2,sg(y),k.r);nd(X[1],y2,fstr(uu),k.d);nd(X[0],y2,fstr(xr),k.b);
+    lab((X[1]+X[2])/2,y2-40,'f 를 되돌림 (f⁻¹)');lab((X[0]+X[1])/2,y2-40,'g 를 되돌림 (g⁻¹)');}
+  else{g.F=12;T(g,'m 또는 r 이 0 이어서 되돌릴 수 없습니다',W/2,y2,k.p,'center',true);}
+  var comp=[r*m,r*n+s],rev=[m*r,m*s+n],same=true;
+  for(xx=-5;xx<=5;xx++)if(r*(m*xx+n)+s!==m*(r*xx+s)+n)same=false;
+  var yg=m*(r*x+s)+n;
+  var items=[base2(m===2&&n===0&&r===1&&s===1&&x===2,'g(x) = 2x, f(u) = u + 1, x = 2'),
+    '<span>안쪽 규칙 <b>g(x) = '+polyStr([m,n])+'</b>, 바깥쪽 규칙 <b>f(u) = '+pv([r,s],'u')+'</b></span>',
+    '<span>x = '+sg(x)+' → u = g(x) = '+(m===0?'':(m===1?'':sg(m)+' × ')+pr(x))+(n===0?(m===0?'0':''):(m===0?'':' + ')+pr(n))+' = <b>'+sg(u)+'</b> → f(u) = '+(r===0?'':(r===1?'':sg(r)+' × ')+pr(u))+(s===0?(r===0?'0':''):(r===0?'':' + ')+pr(s))+' = <b>'+sg(y)+'</b>, 곧 (f∘g)('+sg(x)+') = '+sg(y)+'</span>',
+    '<span>식으로 : (f∘g)(x) = f(g(x)) = <b>'+polyStr(comp)+'</b>, x = '+sg(x)+' 를 넣으면 '+sg(r*m*x+r*n+s)+' '+ok(r*m*x+r*n+s===y)+'. 순서를 바꾼 (g∘f)(x) = g(f(x)) = <b>'+polyStr(rev)+'</b>, x = '+sg(x)+' 를 넣으면 '+sg(yg)+'</span>',
+    '<span>'+(same?'두 식의 x 계수가 같고(m × r = '+sg(m*r)+') 상수항도 같아서(r × n + s = '+sg(r*n+s)+', m × s + n = '+sg(m*s+n)+') x = −5 부터 5 까지 모든 정수에서 f∘g 와 g∘f 가 같은 함수입니다.':'x 계수는 둘 다 m × r = '+sg(m*r)+' 로 같지만 상수항이 r × n + s = '+sg(r*n+s)+' 과 m × s + n = '+sg(m*s+n)+' 로 달라서 같은 함수가 아닙니다. 예를 들어 x = '+sg(x)+' 에서 '+sg(y)+' 와 '+sg(yg)+' 입니다. 합성은 순서에 따라 다릅니다.')+'</span>'];
+  if(inv){
+    var back=fmul(fsub(fr(y-s,r),fi(n)),fr(1,m)),wrongO=fsub(fmul(fadd(fi(y),fi(-n)),fr(1,m)),fi(s)),wr=fmul(wrongO,fr(1,r));
+    items.push('<span>되돌리기 : f⁻¹(y) = (y − s) / r = ('+sg(y)+' − '+pr(s)+') / '+pr(r)+' = <b>'+fstr(fr(y-s,r))+'</b>, g⁻¹(u) = (u − n) / m = ('+fstr(fr(y-s,r))+' − '+pr(n)+') / '+pr(m)+' = <b>'+fstr(back)+'</b> → 처음 x = '+sg(x)+' 로 돌아옵니다 '+ok(feq(back,fi(x)))+'</span>');
+    items.push('<span>이어 붙인 함수 f∘g 를 되돌리려면 나중에 한 일(f)을 먼저 되돌려야 하므로 g⁻¹ 를 f⁻¹ 뒤에 씁니다. 순서를 지켜 g⁻¹(f⁻¹('+sg(y)+')) = '+fstr(back)+' '+ok(feq(back,fi(x)))+', 순서를 바꾼 f⁻¹(g⁻¹('+sg(y)+')) = '+fstr(wr)+' '+(feq(wr,fi(x))?'(이 값에서는 우연히 같습니다)':'로 처음 x 가 아닙니다')+'</span>');
+  } else items.push('<span>'+(m===0?'m = 0 이면 g(x) = '+sg(n)+' 로 입력이 무엇이든 출력이 같습니다. 출력 '+sg(n)+' 를 받아도 처음 입력을 알 수 없어(§1 에서 본 「서로 다른 입력이 같은 출력」) g 에는 역함수가 없습니다.':'r = 0 이면 f(u) = '+sg(s)+' 로 입력이 무엇이든 출력이 같아 f 에는 역함수가 없습니다.')+' 그래서 이어 붙인 f∘g 도 되돌릴 수 없습니다.</span>');
+  rd('r8',row(items));
+}
+bind(['f8m','f8n','f8r','f8s','f8x'],draw8);$('b8a').addEventListener('click',function(){setv('f8m',2);setv('f8n',0);setv('f8r',1);setv('f8s',1);setv('f8x',2);draw8();});
+
+/* ── 실험 9 · 역함수 ── */
+var M9=0;
+var FN9=[
+ {nm:'2x + 1',f:function(x){return 2*x+1;},iv:function(y){return (y-1)/2;},ivn:'(x − 1) / 2'},
+ {nm:'x² − 1 (x ≥ 0 일 때만)',f:function(x){return x*x-1;},iv:function(y){return y>=-1?Math.sqrt(y+1):NaN;},ivn:'√(x + 1)',dom:true},
+ {nm:'x² − 1 (모든 실수)',f:function(x){return x*x-1;},iv:null}];
+function draw9(){
+  var x0=val('f9x'),F=FN9[M9],i;out('f9xo',sg(x0));
+  var g=G('cv9',function(W,mob){return mob?330:400;}),k=g.col,P=EQP(g,0,-6,12),bx=[],c=g.x;P.axes();
+  var inD=!(F.dom&&x0<0),fy=F.f(x0);
+  clipTo(g,P,function(){
+    c.save();c.setLineDash([6,4]);c.strokeStyle=k.ax;c.lineWidth=1.8;c.beginPath();c.moveTo(P.X(-20),P.Y(-20));c.lineTo(P.X(40),P.Y(40));c.stroke();c.restore();
+    P.curve(function(x){return (F.dom&&x<0)?NaN:F.f(x);},k.f,2.8);
+    if(F.iv)P.curve(F.iv,k.b,2.8);
+    else{c.save();c.setLineDash([5,4]);c.strokeStyle=k.p;c.lineWidth=2;c.beginPath();var t;for(t=-4;t<=4.001;t+=0.05){var px=P.X(t*t-1),py=P.Y(t);if(t===-4)c.moveTo(px,py);else c.lineTo(px,py);}c.stroke();c.restore();
+      c.save();c.strokeStyle=k.d;c.lineWidth=1.8;c.setLineDash([6,4]);c.beginPath();c.moveTo(P.L,P.Y(fy));c.lineTo(P.L+P.pw,P.Y(fy));c.stroke();c.restore();}});
+  var list=[];
+  if(inD){list.push([x0,fy,k.f,6.5]);list.push([fy,x0,k.b,6.5]);}
+  if(!F.iv&&x0!==0){list.push([-x0,fy,k.f,6.5]);}
+  dots(P,bx,list);
+  if(inD){put(g,P,bx,'A',x0,fy,k.ink,[[-12,-12,'right'],[12,-12,'left'],[0,16,'center']]);put(g,P,bx,'B',fy,x0,k.ink,[[12,-12,'left'],[-12,-12,'right'],[0,16,'center']]);}
+  var items=[base2(M9===0&&x0===1,'함수 2x + 1, x₀ = 1'),
+    '<span>함수 : <b>f(x) = '+F.nm+'</b>'+(F.iv?', 역함수 <b>f⁻¹(x) = '+F.ivn+'</b>':'')+'</span>'];
+  if(!inD)items.push('<span>x₀ = '+sg(x0)+' 은 정의역 x ≥ 0 밖이어서 점 A 가 없습니다. x₀ 를 0 이상으로 옮겨 보세요.</span>');
+  else if(F.iv){
+    var bk=F.iv(fy);
+    items.push('<span>점 A = (x₀, f(x₀)) = (<b>'+sg(x0)+', '+sg(fy)+'</b>), 두 좌표를 맞바꾼 점 B = (f(x₀), x₀) = (<b>'+sg(fy)+', '+sg(x0)+'</b>)</span>');
+    items.push('<span>B 가 f⁻¹ 의 그래프 위에 있는지 : f⁻¹('+sg(fy)+') = '+fm(bk,3)+' = x₀ '+ok(Math.abs(bk-x0)<1e-9)+'. A 와 B 는 직선 y = x 에서 같은 거리, 반대쪽에 놓입니다.</span>');
+  } else {
+    items.push('<span>점 A = (x₀, f(x₀)) = (<b>'+sg(x0)+', '+sg(fy)+'</b>), 두 좌표를 맞바꾼 점 B = (<b>'+sg(fy)+', '+sg(x0)+'</b>) 는 점선 곡선 위에 있습니다. 그런데 이 점선은 세로선이 두 곳에서 만나는 곳이 있어 함수의 그래프가 아닙니다.</span>');
+  }
+  if(M9===0)items.push('<span>정의역과 치역 : f 도 f⁻¹ 도 입력과 출력이 모두 실수 전체여서 맞바뀌어도 같은 집합입니다. 가로선 y = h 는 어느 높이에서든 그래프와 정확히 한 번 만나므로 역함수가 있습니다.</span>');
+  if(M9===1){var inc=[0,1,2,3].map(function(v){return F.f(v);}),mono=inc.every(function(v,j){return j===0||v>inc[j-1];});
+    items.push('<span>정의역 : x ≥ 0, 치역 : y ≥ f(0) = <b>'+sg(F.f(0))+'</b> (f(0), f(1), f(2), f(3) = '+inc.map(sg).join(', ')+' 로 커지기만 해서 f(0) 이 가장 작습니다 '+ok(mono)+'). 역함수 f⁻¹ 의 정의역은 x ≥ '+sg(F.f(0))+', 치역은 y ≥ 0 으로 <b>맞바뀝니다</b>. 가로선은 그래프와 한 번만 만납니다.</span>');}
+  if(M9===2){var two=x0!==0;
+    items.push('<span>높이 '+sg(fy)+' 의 가로선과 그래프가 만나는 점 <b>'+(two?2:1)+'</b> 개 : 입력 '+(two?sg(x0)+' 와 '+sg(-x0):'0')+', f('+sg(x0)+') = '+sg(fy)+(two?', f('+sg(-x0)+') = '+sg(F.f(-x0))+' '+ok(F.f(-x0)===fy):'')+'</span>');
+    items.push('<span>'+(two?'서로 다른 두 입력이 같은 출력을 내므로 출력 '+sg(fy)+' 를 받아도 처음 입력이 '+sg(x0)+' 인지 '+sg(-x0)+' 인지 알 수 없어 역함수가 없습니다.':'x₀ = 0 에서는 두 입력이 한 점으로 겹칩니다. x₀ 를 0 이 아닌 값으로 놓으면 가로선이 두 곳에서 만납니다.')+' 정의역을 x ≥ 0 으로 좁힌 둘째 함수에서는 가로선이 한 번만 만나 역함수가 생깁니다.</span>');}
+  rd('r9',row(items));
+  var bs=$('p9').querySelectorAll('button');for(i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',i===M9?'true':'false');
+}
+btnRow('p9',['2x + 1','x² − 1 (x ≥ 0 만)','x² − 1 (모든 실수)'],function(i){M9=i;draw9();},0);
+bind(['f9x'],draw9);$('b9a').addEventListener('click',function(){M9=0;setv('f9x',1);draw9();});
+
+function tx(c){return (c===1?'':String(c))+'x';}
+/* ── 연습 ── */
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\dx\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요. 대분수(1 1/4)는 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>'+(it.adv?'심화 문제 ':'문제 ')+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=fj(h);}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function buildAllEx(){
+  var A=[],B=[];
+  /* 1 */
+  (function(){var a=3,b=-5,x=-2,v=a*x+b;
+    A.push({k:'num',ref:'§1',q:'실수 전체를 정의역으로 하는 함수 f 가 f(x) = '+polyStr([a,b])+' 일 때 f('+sg(x)+') 는 얼마입니까?',ans:v,
+      why:'x 자리에 '+pr(x)+' 를 넣으면 '+a+' × '+pr(x)+' − '+(-b)+' = '+sg(a*x)+' − '+(-b)+' = <b>'+sg(v)+'</b> 입니다. f 를 x 에 곱하는 것이 아니라 규칙 f 에 x 를 넣는 것입니다.',okm:'실험 1 에서 같은 모양의 규칙(2x + 1)에 수를 넣어 볼 수 있습니다.'});})();
+  /* 2 */
+  (function(){
+    A.push({k:'mc',ref:'§1',q:'정의역이 −3 부터 4 까지의 정수일 때, 다음 규칙 중 함수가 아닌 것은 어느 것입니까? (y 는 실수)',right:'y² = x + 4',wrong:['y = x + 5','y = (x − 1)²','y = x² + 2'],pos:2,
+      why:'규칙 y² = x + 4 에서 입력 0 을 넣으면 y² = 4 이고 y 는 <b>2 와 −2</b> 둘이 되어 입력 하나에 출력이 둘입니다. 나머지 셋은 입력마다 출력이 정확히 하나로 정해지므로 함수입니다. (x² 이 들어 있어도 서로 다른 입력이 같은 출력을 내는 것은 괜찮습니다.)'});})();
+  /* 3 */
+  (function(){var D=[-2,0,3],ys=D.map(function(x){return x*x-x-6;}),rg=uniq(ys);
+    A.push({k:'num',ref:'§1',q:'실수 전체를 공역으로 하는 함수 f(x) = x² − x − 6 의 정의역이 세 수 −2, 0, 3 뿐일 때 치역의 원소는 몇 개입니까?',ans:rg.length,
+      why:'출력은 f(−2) = '+ys[0]+', f(0) = '+sg(ys[1])+', f(3) = '+ys[2]+' 입니다. 치역은 실제로 나온 출력 전체이고 같은 출력은 한 번만 세므로 {'+rg.map(sg).sort().join(', ')+'} 의 <b>'+rg.length+'</b> 개입니다.',okm:'입력이 세 개여도 출력이 겹치면 치역의 원소는 더 적습니다.'});})();
+  /* 4 */
+  (function(){
+    A.push({k:'mc',ref:'§2',q:'실수 y 에 대한 관계 y² = x 의 그래프에 세로선 x = 9 를 그으면 그래프와 만나는 점은 어떻습니까?',right:'두 점에서 만납니다',wrong:['한 점에서 만납니다','만나지 않습니다','세 점 이상에서 만납니다'],pos:1,
+      why:'x = 9 이면 y² = 9 이고 y 는 <b>3 과 −3</b> 둘이므로 세로선이 점 (9, 3) 과 (9, −3) 두 점에서 그래프와 만납니다. 세로선 하나가 두 점에서 만나는 곳이 있으니 이 그래프는 함수의 그래프가 아닙니다.'});})();
+  /* 5 */
+  (function(){var a=-2,b=7,x1=1,x2=4,y1=a*x1+b,y2=a*x2+b;
+    A.push({k:'num',ref:'§3',q:'일차함수의 그래프가 두 점 ('+x1+', '+y1+') 과 ('+x2+', '+sg(y2)+') 를 지날 때 기울기는 얼마입니까?',ans:a,
+      why:'출력의 변화량은 '+pr(y2)+' − '+y1+' = '+sg(y2-y1)+', 입력의 변화량은 '+x2+' − '+x1+' = '+(x2-x1)+' 이므로 기울기는 '+sg(y2-y1)+' ÷ '+(x2-x1)+' = <b>'+sg(a)+'</b> 입니다. 0 보다 작아서 오른쪽으로 갈수록 내려갑니다.',okm:'실험 3 에서 두 점 A, B 로 같은 방식의 비를 읽을 수 있습니다.'});})();
+  /* 6 */
+  (function(){var a=3,b=-2,xs=fr(-b,a);
+    A.push({k:'num',ref:'§3',q:'일차함수 f(x) = '+polyStr([a,b])+' 의 그래프가 x 축과 만나는 점의 x 좌표(x절편)는 얼마입니까?',ans:fval(xs),tol:0.005,
+      why:'x절편은 출력이 0 이 되는 입력입니다. '+polyStr([a,b])+' = 0 에서 '+tx(a)+' = '+(-b)+' 이고 x = <b>'+fstr(xs)+'</b> 입니다. 소수로는 약 '+dec(fval(xs),3)+' 입니다.',okm:'분수 2/3 으로 적으면 정확하고, 소수는 0.667 처럼 어림해도 받습니다.'});})();
+  /* 7 */
+  (function(){var a=1,b=-6,c=10,Dv=b*b-4*a*c,yv=-Dv/(4*a);
+    A.push({k:'num',ref:'§4',q:'이차함수 f(x) = '+polyStr([a,b,c])+' 의 꼭짓점의 y 좌표는 얼마입니까?',ans:yv,
+      why:'판별식 D = '+pr(b)+'² − 4 × '+a+' × '+c+' = '+(b*b)+' − '+(4*a*c)+' = '+sg(Dv)+' 이고 꼭짓점의 높이는 −D / 4a = '+sg(-Dv)+' / '+(4*a)+' = <b>'+sg(yv)+'</b> 입니다. 꼭짓점의 x 좌표는 −b / 2a = '+(-b/(2*a))+' 이고 f('+(-b/(2*a))+') = '+sg(yv)+' 로 확인됩니다. D 가 음수이므로 이 그래프는 x 축과 만나지 않습니다.',okm:'실험 4 에서 a = 1 로 두고 b, c 를 바꾸어 같은 읽기를 해 볼 수 있습니다.'});})();
+  /* 8 */
+  (function(){var b=-4,k=4;
+    A.push({k:'num',ref:'§4',q:'이차함수 f(x) = x² − 4x + k 의 그래프가 x 축에 닿기만 하도록 하는 k 는 얼마입니까?',ans:k,
+      why:'x 축에 닿기만 한다는 것은 서로 다른 실근이 하나(중근)라는 뜻이어서 판별식 D 가 0 입니다. D = '+pr(b)+'² − 4 × 1 × k = '+(b*b)+' − 4k = 0 에서 4k = '+(b*b)+' 이므로 k = <b>'+k+'</b> 입니다. 이때 꼭짓점은 x = 2 에서 x 축 위에 놓입니다.',okm:'k = 4 이면 f(x) = (x − 2)² 이어서 꼭짓점 (2, 0) 이 x 축 위입니다.'});})();
+  /* 9 */
+  (function(){var a=2,p=-3,q=-5;
+    A.push({k:'num',ref:'§5',q:'이차함수 f(x) = '+a+'(x + '+(-p)+')² − '+(-q)+' 의 그래프의 대칭축은 x = □ 입니다. □ 에 들어갈 수는 얼마입니까?',ans:p,
+      why:'꼭짓점 꼴 a(x − p)² + q 와 견주면 x + '+(-p)+' = x − '+pr(p)+' 이어서 p = <b>'+sg(p)+'</b> 입니다. 대칭축은 x = p 이므로 x = '+sg(p)+' 입니다. 괄호 속이 0 이 되는 x 를 찾아도 같습니다.',okm:'꼭짓점은 ('+sg(p)+', '+sg(q)+') 입니다.'});})();
+  /* 10 */
+  (function(){var b=-4,c=7,p=2,q=c-p*p;
+    A.push({k:'mc',ref:'§5',q:'이차함수 f(x) = '+polyStr([1,b,c])+' 을 꼭짓점 꼴로 바꾼 것은 어느 것입니까?',right:'f(x) = (x − '+p+')² + '+q,wrong:['f(x) = (x − '+p+')²','f(x) = (x + '+p+')² + '+q,'f(x) = 2(x − '+p+')² − 1'],pos:3,
+      why:'p = −b / 2a = '+(-b)+' / 2 = '+p+' 이고 q = c − p² = '+c+' − '+(p*p)+' = '+q+' 이므로 <b>f(x) = (x − '+p+')² + '+q+'</b> 입니다. 펼치면 x² − '+(2*p)+'x + '+(p*p+q)+' 로 처음 식과 같습니다. 다른 보기를 펼치면 상수항이나 x 의 계수가 처음 식과 다릅니다.'});})();
+  /* 11 */
+  (function(){var kk=-6,x=-4,pt=[2,-3],y=kk/x;
+    A.push({k:'num',ref:'§6',q:'분수함수 y = k / x (k 는 0 이 아닌 실수)의 그래프가 점 ('+pt[0]+', '+sg(pt[1])+') 을 지납니다. 이 그래프에서 x = '+sg(x)+' 일 때 y 는 얼마입니까?',ans:y,
+      why:'점 ('+pt[0]+', '+sg(pt[1])+') 에서 k = x × y = '+pt[0]+' × '+pr(pt[1])+' = '+sg(kk)+' 입니다. 그러므로 x = '+sg(x)+' 일 때 y = '+sg(kk)+' / '+pr(x)+' = <b>'+fm(y)+'</b> 입니다. 분수 3/2 로 적어도 같습니다.',okm:'k 가 음수이어서 그래프는 2 사분면과 4 사분면에 놓이고, x 가 음수인 곳에서 y 가 양수입니다.'});})();
+  /* 12 */
+  (function(){var p=3,pt=[7,2];
+    A.push({k:'num',ref:'§7',q:'무리함수 f(x) = √(x − p) 의 그래프가 점 ('+pt[0]+', '+pt[1]+') 을 지납니다. 실수 p 는 얼마입니까?',ans:p,
+      why:'점을 넣으면 '+pt[1]+' = √('+pt[0]+' − p) 이고 양변을 제곱하면 '+(pt[1]*pt[1])+' = '+pt[0]+' − p 이므로 p = '+pt[0]+' − '+(pt[1]*pt[1])+' = <b>'+p+'</b> 입니다. 확인하면 √('+pt[0]+' − '+p+') = √'+(pt[0]-p)+' = '+pt[1]+' 이고 정의역은 x ≥ '+p+' 입니다.',okm:'그래프의 시작점은 ('+p+', 0) 입니다.'});})();
+  buildEx('exA',A);
+  /* 13 */
+  (function(){var gm=3,gn=-1,x=2,u=gm*x+gn,v=u*u+1;
+    B.push({k:'num',adv:true,ref:'§9',q:'실수 전체를 정의역으로 하는 g(x) = '+polyStr([gm,gn])+' 과 f(x) = x² + 1 에 대해 (f∘g)('+x+') 는 얼마입니까?',ans:v,
+      why:'합성은 안쪽 g 를 먼저 씁니다. g('+x+') = '+gm+' × '+x+' − '+(-gn)+' = '+u+' 이고, 이 출력을 f 에 넣으면 f('+u+') = '+u+'² + 1 = <b>'+v+'</b> 입니다. 순서를 바꾼 (g∘f)('+x+') = g('+(x*x+1)+') = '+(gm*(x*x+1)+gn)+' 로 다릅니다.',okm:'f∘g 와 g∘f 가 다른 값을 낸다는 것도 확인해 보세요.'});})();
+  /* 14 */
+  (function(){var a=3,b=-2,y=10,x=(y-b)/a;
+    B.push({k:'num',adv:true,ref:'§9',q:'실수 전체를 정의역으로 하는 f(x) = '+polyStr([a,b])+' 의 역함수를 f⁻¹ 라 할 때 f⁻¹('+y+') 은 얼마입니까?',ans:x,
+      why:'f⁻¹('+y+') 는 f(x) = '+y+' 가 되는 입력 x 입니다. '+polyStr([a,b])+' = '+y+' 에서 '+tx(a)+' = '+(y-b)+' 이므로 x = <b>'+x+'</b> 입니다. 확인하면 f('+x+') = '+(a*x+b)+' 입니다. 식으로 f⁻¹(y) = (y + '+(-b)+') / '+a+' 입니다.',okm:'f⁻¹ 의 −1 은 지수가 아니라 되돌린다는 기호입니다.'});})();
+  buildEx('exB',B);
+}
+buildAllEx();
+
+/* ── 본문 속 수치 채우기 ── */
+function fillText(){
+  var f1=function(x){return x*x-x-6;},xs=[-2,0,4],i,h='<table><tr><th class="l">x</th>';
+  out('t1a',sg(xs[0]));out('t1b',sg(f1(xs[0])));out('t1c',sg(f1(0)));out('t1d',sg(f1(4)));
+  for(i=-2;i<=4;i++)h+='<th>'+sg(i)+'</th>';
+  h+='</tr><tr><th class="l">x² − x − 6</th>';
+  for(i=-2;i<=4;i++)h+='<td>'+sg(f1(i))+'</td>';
+  rd('t1tab',h+'</tr></table>');
+  out('t1h','0.5² − 0.5 − 6 = '+fm(0.5*0.5-0.5-6,3));
+  var a=2,b=1,x1=0,x2=3,y1=a*x1+b,y2=a*x2+b;
+  out('t10f',polyStr([a,b]));out('t10x1',sg(x1));out('t10x2',sg(x2));out('t10x1b',sg(x1));out('t10x2b',sg(x2));out('t10y1',sg(y1));out('t10y2',sg(y2));out('t10dx',sg(x2-x1));out('t10dy',sg(y2-y1));
+}
+fillText();
+
+/* ── 그리기 모음 · 테마·크기 변화에 다시 그림 ── */
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();draw9();}
+drawAll();
+var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
