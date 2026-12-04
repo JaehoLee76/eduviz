@@ -1,0 +1,1001 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>지수와 로그 — 곱하는 횟수를 넓히고 거꾸로 묻기 · 7장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="곱하는 횟수를 정수에서 0, 음수, 분수로 넓혀 지수법칙을 지키는 약속으로 정하고, 지수함수와 로그, 로그함수, 로그의 성질, 밑 바꾸기까지 직접 만지며 읽는 수학 7장">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:1em;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent);scroll-margin-top:70px}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;font-size:.88rem;line-height:1.55;margin:.6rem 0;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq math[display="block"]{margin:.6rem 0}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.blk{border-top:2px solid var(--accent);padding-top:1px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+tr.cur td{background:var(--tint);font-weight:800}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 7장 · 지수와 로그</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 7장 지수·로그</p>
+  <h1>지수와 로그 — 곱하는 횟수를 넓히고, 거꾸로 묻기</h1>
+  <p class="goal">6장 끝에서 「2 를 −1 번 곱하거나 2 분의 1 번 곱한다는 말은 무슨 뜻일까」를 물었습니다. 이 장은 곱하는 횟수를 정수에서 분수로 넓혀 가며 그 뜻을 약속으로 정하고, 횟수 자리에 입력을 넣은 지수함수를 그래프로 읽습니다. 마지막에는 그 물음을 거꾸로 던져 로그를 만들고, 곱셈이 덧셈으로 바뀌는 로그의 성질까지 갑니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 6장까지 읽으셨다면 준비는 충분합니다. 필요한 낱말은 쓰기 전에 그 자리에서 풉니다.<br>
+  <b>읽기 전 약속.</b> <b>a</b> 는 곱해지는 수(밑)이고 이 장에서는 0 보다 큰 수입니다. <b>m, n</b> 은 §1 에서 곱한 횟수(양의 정수)이고, <b>k</b> 는 §2 에서 정수 전체를 도는 지수입니다. <b>p, q</b> 는 §3 에서 분수 지수 p/q 의 분자와 분모, <b>r</b> 은 §3 에서 q 번 곱해 a 가 되는 수입니다. <b>x</b> 는 §4 에서는 지수 자리에 들어가는 입력, §6 에서는 로그 안의 수입니다. <b>t</b> 는 §5 에서 고르는 지수, <b>u, w</b> 는 §7 에서 로그 안에 넣는 두 수, <b>i, j</b> 는 §7 에서 그 두 수의 로그를 담는 이름, <b>s</b> 는 §7 에서 u 를 거듭제곱하는 지수입니다. <b>b</b> 는 §9 에서 새로 고르는 밑입니다. 이 장의 수는 모두 실수(1장 §5)입니다.<br>
+  <b>학습 동선.</b> <a href="./0007-math06-geometry-equations.html">6장 「도형과 식」</a> 다음이 이 장이고, 이 장 다음은 8장 「삼각함수」입니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">같은 수를 되풀이해 곱한 것에 이름을 붙이고 지수법칙 셋을 세웁니다</td><td class="l">법칙 단추, a, m, n</td></tr>
+<tr><td>§2</td><td class="l">지수가 0 이거나 음수일 때의 뜻을 법칙이 끊기지 않도록 정합니다</td><td class="l">밑 단추, k</td></tr>
+<tr><td>§3</td><td class="l">지수가 분수일 때의 뜻을 정하고 거듭제곱근을 만납니다</td><td class="l">a, q, p</td></tr>
+<tr><td>§4</td><td class="l">지수 자리에 입력을 넣어 지수함수의 그래프를 읽습니다</td><td class="l">a, x</td></tr>
+<tr><td>§5</td><td class="l">「몇 번 곱해야 하는가」를 거꾸로 물어 로그를 만들고 지수함수와 맞은편에 놓습니다</td><td class="l">밑 단추, t</td></tr>
+<tr><td>§6</td><td class="l">로그함수의 그래프를 읽습니다</td><td class="l">a, x</td></tr>
+<tr><td>§7</td><td class="l">곱셈을 덧셈으로 바꾸는 로그의 성질을 길이로 봅니다</td><td class="l">밑·성질 단추, u, w, s</td></tr>
+<tr><td>§8</td><td class="l">연습 문제 1~12 를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+<tr><td>§9</td><td class="l">심화 · 밑이 다른 로그를 바꾸는 공식과 상용로그·자연로그(심화 문제 13·14 포함)</td><td class="l">밑 단추, x, a</td></tr>
+<tr><td>§10</td><td class="l">이 장을 정리하고 8장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>같은 수를 되풀이해 곱하기 — 거듭제곱과 지수법칙</h2>
+<p>6장 <a href="./0007-math06-geometry-equations.html#sec9">끝</a>의 물음에는 「곱하는 횟수」를 셀 수 있다는 전제가 깔려 있습니다. 그 횟수를 어디까지 넓힐 수 있는지 보려면, 셀 수 있는 경우를 먼저 정확히 세워 두어야 합니다.</p>
+<p>2 를 열 번 곱한 수는 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = <span id="t1a"></span> 입니다. 이렇게 적으면 길고, 2 를 몇 개 적었는지 세다가 틀리기 쉽습니다. 같은 수를 되풀이해 곱하는 일은 흔하니 줄여 쓰는 이름이 필요합니다.</p>
+<p>같은 수 a 를 n 번 곱한 것을 aⁿ 이라 쓰고 a 의 <b>n제곱</b>이라 읽습니다. 이런 수를 통틀어 <b>거듭제곱</b>이라 합니다. 곱해지는 수 a 를 <b>밑</b>, 어깨 위에 올린 곱한 횟수 n 을 <b>지수</b>라 부릅니다. 앞 장들에서 늘 쓰던 x² 은 x 를 두 번 곱한 이 모양의 가장 짧은 경우입니다. 위의 열 번 곱셈은 2¹⁰ 한 줄이 됩니다. 이 절에서 밑은 0 이 아닌 수이고 지수는 1, 2, 3, … 같은 양의 정수, 곧 곱한 횟수를 셀 수 있는 경우입니다.</p>
+<p>거듭제곱끼리 계산하면 규칙이 나옵니다. 곱해진 a 를 낱개로 세기만 하면 됩니다.</p>
+<ol>
+<li>aᵐ × aⁿ 은 a 를 m 개 곱한 것에 n 개를 더 곱하니 곱해진 a 가 모두 m + n 개입니다.</li>
+<li>(aᵐ)ⁿ 은 a 를 m 개 곱한 묶음을 n 번 곱하니 곱해진 a 가 m 개씩 n 묶음, 모두 m × n 개입니다.</li>
+<li>aᵐ ÷ aⁿ 은 분수 aᵐ / aⁿ 의 분자와 분모에서 같은 a 를 n 개씩 약분(2장 <a href="./0003-math02-algebraic-expressions.html#sec7">§7</a>)하면 분자에 a 가 m − n 개 남습니다. 약분하려면 분자의 a 가 분모의 a 보다 많아야 하므로 m 이 n 보다 클 때만 이렇게 셀 수 있습니다.</li>
+</ol>
+<div class="eq">
+  <span class="eqlab">지수법칙 (m, n 은 양의 정수, 셋째는 m 이 n 보다 클 때)</span>
+  <math display="block"><mrow><msup><mi>a</mi><mi>m</mi></msup><mo>×</mo><msup><mi>a</mi><mi>n</mi></msup><mo>=</mo><msup><mi>a</mi><mrow><mi>m</mi><mo>+</mo><mi>n</mi></mrow></msup></mrow></math>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><msup><mi>a</mi><mi>m</mi></msup><mo stretchy="false">)</mo></mrow><mi>n</mi></msup><mo>=</mo><msup><mi>a</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow></math>
+  <math display="block"><mrow><mfrac><msup><mi>a</mi><mi>m</mi></msup><msup><mi>a</mi><mi>n</mi></msup></mfrac><mo>=</mo><msup><mi>a</mi><mrow><mi>m</mi><mo>−</mo><mi>n</mi></mrow></msup></mrow></math>
+  <span class="note">셋은 이름이 같아 <b>지수법칙</b>이라 부릅니다. 이 장 내내 이 법칙이 기준이 됩니다.</span>
+</div>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 곱한 a 의 개수를 세어 지수법칙 확인하기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(첫째 법칙, a = 2, m = 2, n = 3)에서 위 두 줄의 상자를 맨 아래 줄에 이어 붙이면 상자가 몇 개가 되는지, 읽기 칸의 값과 맞는지 보세요.</li>
+      <li>둘째 법칙을 고르고 m, n 을 바꾸어 보세요. 상자가 m 개씩 n 줄로 쌓이는 모양과 전체 개수를 읽기 칸에서 확인하세요.</li>
+      <li>셋째 법칙에서는 n 이 m 보다 작아야 합니다. 지워진 상자와 남은 상자의 수가 읽기 칸의 m − n 과 같은지 보고, 왜 n 을 m 보다 크게 잡을 수 없는지 생각해 보세요.</li>
+    </ol></div>
+  <canvas id="cv1" aria-label="같은 수 a 가 적힌 상자 줄. 첫째 법칙은 m 개 줄과 n 개 줄을 이어 붙인 줄, 둘째 법칙은 m 개씩 n 줄을 쌓은 격자, 셋째 법칙은 위 줄에서 n 개를 지운 줄을 보여 주는 그림"></canvas>
+  <div class="btns" id="p1"></div>
+  <div class="ctrl"><label for="f1a">밑 a</label><input type="range" id="f1a" min="2" max="5" step="1" value="2"><output id="f1ao"></output></div>
+  <div class="ctrl"><label for="f1m">지수 m</label><input type="range" id="f1m" min="1" max="6" step="1" value="2"><output id="f1mo"></output></div>
+  <div class="ctrl"><label for="f1n">지수 n</label><input type="range" id="f1n" min="1" max="6" step="1" value="3"><output id="f1no"></output></div>
+  <div class="btns"><button type="button" id="b1a">처음 값으로 (첫째 법칙, a = 2, m = 2, n = 3)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>aᵐ 쪽 상자</span>
+    <span><span class="sw" style="background:var(--r)"></span>aⁿ 쪽 상자</span>
+    <span><span class="sw" style="background:var(--p)"></span>약분으로 지운 상자</span>
+  </div>
+  <div class="read" id="r1"></div>
+</div>
+
+<div class="qna" data-q="지수가 크면 거듭제곱도 항상 더 큰가요?">아닙니다. 지수가 크다는 것은 곱한 횟수가 많다는 것뿐이고, 값은 밑에도 달려 있습니다. 예를 들어 2 를 세 번 곱한 수와 3 을 두 번 곱한 수는 지수가 큰 쪽이 오히려 작습니다. 실험 1 에서 밑을 바꾸어 같은 횟수의 값을 견주어 보세요.</div>
+<div class="bridge">지수법칙 셋 중 셋째는 m 이 n 보다 클 때만 셀 수 있었습니다. m 과 n 이 같거나 m 이 더 작으면 낱개를 지우는 그림이 서지 않습니다. 이 막힘에서 곱하는 횟수를 어디까지 넓힐 수 있을지가 시작됩니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>횟수가 0 이거나 음수일 때 — 법칙을 지키도록 정한 약속</h2>
+<p>§1 의 셋째 법칙에서 m 과 n 이 같으면 어떻게 될까요? 예를 들어 a⁵ ÷ a⁵ 는 낱개로 세면 분자와 분모의 a 가 모두 지워져 <b>1</b> 입니다. 그런데 법칙 aᵐ ÷ aⁿ = aᵐ⁻ⁿ 에 m = n = 5 를 넣으면 a⁰ 이 나옵니다. 「a 를 0 번 곱한다」는 §1 의 뜻으로는 말이 되지 않으니 이 식은 아직 뜻이 없습니다.</p>
+<p>m 이 n 보다 작아도 같은 막힘입니다. a³ ÷ a⁵ 를 낱개로 세면 분자의 a 세 개가 모두 지워지고 분모에 a 가 두 개 남아 1 / (a × a) 입니다. 같은 식을 법칙에 넣으면 a³⁻⁵, 곧 a 의 −2 제곱이라는 뜻 없는 식이 됩니다.</p>
+<p>길은 둘입니다. 이 식들은 뜻이 없다고 두거나, 법칙이 끝까지 성립하도록 이 식들의 뜻을 정해 주거나. 법칙이 정수 지수 전체에서 이어지면 계산이 훨씬 쉬워지므로 뒤쪽을 택합니다. 낱개로 센 결과를 그대로 값으로 삼으면 됩니다.</p>
+<div class="eq">
+  <span class="eqlab">지수가 0 이거나 음수일 때의 약속 (a 는 0 이 아닌 수, k 는 양의 정수)</span>
+  <math display="block"><mrow><msup><mi>a</mi><mn>0</mn></msup><mo>=</mo><mn>1</mn></mrow></math>
+  <math display="block"><mrow><msup><mi>a</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup><mo>=</mo><mfrac><mn>1</mn><msup><mi>a</mi><mi>k</mi></msup></mfrac></mrow></math>
+  <span class="note">증명이 아니라 <b>약속</b>입니다. 다른 값으로 정하면 지수법칙이 깨집니다. 예를 들어 a⁰ 을 0 으로 정하면 법칙대로라면 a¹ × a⁰ = a¹⁺⁰ = a 이어야 하는데, 곱은 a × 0 = 0 입니다.</span>
+</div>
+<p>같은 약속을 사다리로 볼 수 있습니다. 지수가 한 칸 오르면 값에 a 를 곱하고(법칙 aᵐ × a¹ = aᵐ⁺¹), 한 칸 내리면 a 로 나눕니다. a¹ 에서 한 칸 내려가면 a ÷ a = 1 이어서 a⁰ = 1 이 되고, 거기서 한 칸 더 내려가면 1 ÷ a = 1/a 이어서 a⁻¹ 이 됩니다. 사다리는 왼쪽으로 끝없이 이어지고, 그 칸들이 음수 지수입니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 지수 사다리를 따라 내려가기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>지수 k 를 3 에서 0 으로, 다시 −3 으로 옮기며 값이 칸마다 a 로 나뉘는지 읽기 칸에서 확인하세요. 0 에서 값이 어떻게 되는지 보세요.</li>
+      <li>밑을 바꾸어도 한 칸 오른쪽 이웃과의 관계가 같은지 보세요.</li>
+      <li>읽기 칸의 a 의 k 제곱과 a 의 −k 제곱의 곱이 어떤 값인지 보고, 왜 그렇게 되는지 위 약속과 견주어 보세요.</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="지수 −3 부터 3 까지 일곱 칸 사다리. 칸마다 지수와 값이 적혀 있고 오른쪽으로 한 칸마다 a 배, 왼쪽으로 한 칸마다 a 로 나눔을 나타낸 그림"></canvas>
+  <div class="btns" id="p2"></div>
+  <div class="ctrl"><label for="f2k">지수 k</label><input type="range" id="f2k" min="-3" max="3" step="1" value="1"><output id="f2ko"></output></div>
+  <div class="btns"><button type="button" id="b2a">처음 값으로 (밑 2, k = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>고른 칸</span>
+    <span><span class="sw" style="background:var(--d)"></span>지수 0 의 칸</span>
+  </div>
+  <div class="read" id="r2"></div>
+</div>
+
+<div class="qna" data-q="밑이 0 이면 0 의 0 제곱은 얼마인가요?">이 장에서는 쓰지 않습니다. a⁰ 은 aᵐ ÷ aᵐ 에서 나온 약속인데, 밑이 0 이면 0 ÷ 0 이 되어 값을 정할 수 없습니다. 그래서 이 절의 약속은 밑이 0 이 아닌 수일 때만 정합니다.</div>
+<div class="bridge">지수가 정수 전체로 넓어졌습니다. 그래도 값이 있는 곳은 정수 칸뿐입니다. 사다리의 a⁰ 과 a¹ 사이 한가운데, 곧 지수 1/2 의 자리는 비어 있습니다. 거기에 값을 줄 수 있을까요?</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>정수 칸 사이 — 분수 지수와 거듭제곱근</h2>
+<p>지수 1/2 의 값을 a^(1/2) 이라 두고(밑 a 는 0 보다 큰 수입니다), 지수법칙의 첫째(§1)가 계속 성립한다고 믿어 봅니다. 그러면 a^(1/2) × a^(1/2) = a^(1/2 + 1/2) = a¹ = a 입니다. 곧 a^(1/2) 는 <b>두 번 곱해 a 가 되는 수</b>여야 합니다. 1장 <a href="./0002-math01-real-numbers.html#sec10">§10</a> 의 제곱근이 바로 그런 수입니다. 제곱근은 양수와 음수 둘이었고 근호 √a 는 양수 쪽만 가리키기로 했으므로, 함수의 출력이 하나여야 한다는 5장 <a href="./0006-math05-functions.html#sec1">§1</a> 의 조건에 맞추어 a^(1/2) = √a 로 정합니다.</p>
+<p>같은 생각을 q 번으로 넓힙니다. 지수 1/q 를 q 번 더하면 1 이므로 (a^(1/q))^q = a 이어야 합니다. q 번 곱해 a 가 되는 양수를 a 의 <b>q제곱근</b>(거듭제곱근)이라 하고, a^(1/q) 를 그 수로 정합니다. q = 2 이면 제곱근, q = 3 이면 세제곱근입니다. 그런 양수는 하나뿐입니다. 곱하는 수 r 이 커지면 r 을 q 번 곱한 수도 커지기만 하므로 a 가 되는 r 은 한 곳에서만 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">분수 지수의 약속 (a 는 0 보다 큰 수, q 는 양의 정수)</span>
+  <math display="block"><mrow><msup><mi>a</mi><mfrac><mn>1</mn><mi>q</mi></mfrac></msup><mo>=</mo><mroot><mi>a</mi><mi>q</mi></mroot></mrow></math>
+</div>
+<p>지수가 1/q 가 아닌 분수 p/q 이면 어떻게 될까요? p/q 는 1/q 를 p 번 더한 수이므로 지수법칙의 둘째(§1)와 같은 생각으로 1/q 제곱을 p 번 곱합니다. p 가 0 이나 음수인 경우는 §2 의 약속이 이어받습니다.</p>
+<div class="eq">
+  <span class="eqlab">분수 지수 p/q (p 는 정수)</span>
+  <math display="block"><mrow><msup><mi>a</mi><mfrac><mi>p</mi><mi>q</mi></mfrac></msup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><msup><mi>a</mi><mfrac><mn>1</mn><mi>q</mi></mfrac></msup><mo stretchy="false">)</mo></mrow><mi>p</mi></msup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mroot><mi>a</mi><mi>q</mi></mroot><mo stretchy="false">)</mo></mrow><mi>p</mi></msup></mrow></math>
+  <span class="note">이 장에서 밑은 0 보다 큰 수로만 둡니다. 밑이 음수이면 (−4)의 1/2 제곱처럼 실수가 없거나, 분수를 약분해 쓰면 값이 달라지는 경우가 생겨 약속이 서로 어긋납니다.</span>
+</div>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · r 을 한 번씩 곱해 a 에 이르기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(a = 2, q = 2)에서 막대가 1, r, r × r 로 한 번 곱할 때마다 높이가 변하고, q 번 곱한 마지막 막대가 점선의 a 와 같은 높이가 되는지 보세요.</li>
+      <li>a 를 4, 9 같은 수로 옮겨 r 이 정확한 수로 떨어지는 경우와 근삿값만 읽히는 경우를 읽기 칸에서 가려 보세요. 그다음 q 를 바꾸어 r 이 어떻게 달라지는지 보세요.</li>
+      <li>분자 p 를 바꾸어 a 의 p/q 제곱을 보세요. p = 2, q = 4 와 p = 1, q = 2 의 값을 견주어 보고, p 가 음수이면 값이 어떻게 되는지도 보세요.</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="1 에서 시작해 수 r 을 한 번씩 곱해 가는 막대 그래프. 막대 높이가 r 의 거듭제곱이고 q 번째 막대의 높이가 점선으로 표시한 a 와 같은 그림"></canvas>
+  <div class="ctrl"><label for="f3a">밑 a</label><input type="range" id="f3a" min="2" max="16" step="1" value="2"><output id="f3ao"></output></div>
+  <div class="ctrl"><label for="f3q">분모 q</label><input type="range" id="f3q" min="1" max="4" step="1" value="2"><output id="f3qo"></output></div>
+  <div class="ctrl"><label for="f3p">분자 p</label><input type="range" id="f3p" min="-3" max="6" step="1" value="1"><output id="f3po"></output></div>
+  <div class="btns"><button type="button" id="b3a">처음 값으로 (a = 2, q = 2, p = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>r 을 k 번 곱한 높이</span>
+    <span><span class="sw" style="background:var(--r)"></span>q 번 곱한 막대(= a)</span>
+    <span><span class="sw" style="background:var(--d)"></span>분자 p 가 가리키는 막대</span>
+  </div>
+  <div class="read" id="r3"></div>
+</div>
+
+<div class="qna" data-q="a 의 2/4 제곱과 1/2 제곱은 같은 값인가요?">같습니다. 분수 2/4 와 1/2 는 같은 수이므로 같은 지수입니다. 실험 3 에서 p = 2, q = 4 와 p = 1, q = 2 로 놓으면 읽기 칸의 값이 같게 나옵니다.</div>
+<div class="bridge">이제 정수 칸 사이의 분수 자리에도 값이 생겼습니다. 정수에서는 곱한 횟수의 뜻으로, 0 과 음수에서는 법칙을 지키는 약속으로, 분수에서는 거듭제곱근으로 정했습니다. 같은 밑 a 의 값이 지수의 자리마다 정해졌으니 지수를 움직이는 수로 놓고 값이 따라 움직이는 모양을 읽을 차례입니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>지수 자리에 입력을 넣기 — 지수함수</h2>
+<p>수직선에서 분수는 촘촘하지만, √2 같은 무리수(1장 <a href="./0002-math01-real-numbers.html#sec4">§4</a>) 자리는 아직 비어 있습니다. 지수 자리에 무리수를 넣으려면 어떻게 해야 할까요? √2 를 소수로 쓰면 끝없이 이어지는데, 소수 첫째 자리, 둘째 자리, … 에서 끊은 분수를 차례로 지수로 삼아 값을 보면, 값 역시 한 수에 다가갑니다. <span id="t4a"></span> 이 다가가는 수를 2^√2 이라 정하면 모든 실수 지수에 값이 생깁니다. 이렇게 넓힌 지수에서도 지수법칙 셋은 그대로 성립합니다. 정수와 분수 지수에서는 법칙이 이어지도록 값을 정했고, 무리수 지수는 법칙이 성립하는 값들이 다가가는 곳으로 정했기 때문입니다.</p>
+<p>이제 지수 자리에 입력 x 를 넣은 규칙 f(x) = aˣ 을 만들 수 있습니다. 입력 x 마다 출력이 하나이므로 5장 <a href="./0006-math05-functions.html#sec1">§1</a> 의 함수이고, 이것을 <b>지수함수</b>라 합니다. 이름의 「지수」는 §1 의 지수와 같은 어깨 위 수이며, 그 자리에 입력이 들어갔다는 뜻입니다. 밑 a 는 0 보다 크고 1 이 아닌 수로 둡니다. a = 1 이면 입력이 무엇이든 출력이 1 로 같아 규칙으로서 쓸모가 없습니다.</p>
+<p>5장 <a href="./0006-math05-functions.html#sec3">§3</a> 의 일차함수는 입력이 1 늘 때 출력에 같은 양을 <b>더했습니다</b>. 지수함수는 입력이 1 늘 때 출력에 같은 수를 <b>곱합니다</b>. 지수법칙의 첫째(§1) 때문입니다. aˣ⁺¹ = aˣ × a¹ 이므로 출력이 늘 a 배가 됩니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 지수함수 y = aˣ 의 모양</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>x 막대를 왼쪽 끝에서 오른쪽 끝으로 옮기며 점 P 가 어떻게 움직이는지, 읽기 칸에서 x 가 1 늘 때마다 출력이 몇 배가 되는지 보세요.</li>
+      <li>밑 a 를 1 보다 큰 쪽에서 작은 쪽으로 옮기며 곡선이 오른쪽으로 올라가는지 내려가는지 보세요. a 가 1 일 때는 무엇이 되는지도 보세요.</li>
+      <li>어떤 a, x 에서도 y 가 0 보다 큰지, 모든 곡선이 점 (0, 1) 을 지나는지 읽기 칸에서 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="좌표평면 위의 지수함수 y = a 의 x 제곱 곡선과 점 (0, 1), 입력 x 에서의 점 P. 가로축이 점근선으로 표시된 그림"></canvas>
+  <div class="ctrl"><label for="f4a">밑 a</label><input type="range" id="f4a" min="0.25" max="5" step="0.25" value="2"><output id="f4ao"></output></div>
+  <div class="ctrl"><label for="f4x">입력 x</label><input type="range" id="f4x" min="-3" max="3" step="0.5" value="1"><output id="f4xo"></output></div>
+  <div class="btns"><button type="button" id="b4a">처음 값으로 (a = 2, x = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>곡선 y = aˣ</span>
+    <span><span class="sw" style="background:var(--d)"></span>점 (0, 1)</span>
+    <span><span class="sw" style="background:var(--r)"></span>입력 x 의 점 P</span>
+  </div>
+  <div class="read" id="r4"></div>
+</div>
+
+<div class="qna" data-q="밑이 음수이면 지수함수를 만들 수 없나요?">만들 수 없습니다. 밑이 음수이면 지수가 1/2 일 때 음수의 제곱근이 되어 실수가 없고(1장 §10), 입력 x 에 따라 출력이 있다가 없다가 합니다. 그래서 밑은 0 보다 큰 수로 둡니다.</div>
+<p>실험에서 읽은 것을 정리합니다. 지수함수 y = aˣ (a 는 0 보다 크고 1 이 아닌 수)는 정의역(5장 <a href="./0006-math05-functions.html#sec1">§1</a>)이 <b>실수 전체</b>이고 출력은 늘 <b>0 보다 큽니다</b>. 곡선은 입력이 커지거나 작아질 때 가로축(y = 0)에 한없이 가까워지기만 하고 닿지 않아, 가로축이 5장 <a href="./0006-math05-functions.html#sec6">§6</a> 에서 정의한 <b>점근선</b>입니다. 밑이 무엇이든 입력 0 의 출력은 a⁰ = 1 이어서 모든 지수함수는 점 (0, 1) 을 지납니다. 밑이 1 보다 크면 입력이 늘수록 출력이 커지고, 1 보다 작으면 줄어듭니다. 특별한 밑 e 는 14장 「<a href="../../math.html#scene=ch14_05">자연상수 e</a>」에서 만납니다.</p>
+<div class="bridge">지수함수는 입력을 넣으면 값이 나왔습니다. 그런데 현실의 물음은 거꾸로 올 때가 많습니다. 값이 정해져 있고, 그 값에 이르려면 입력이 얼마여야 하는지 묻는 경우입니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>거꾸로 묻기 — 로그</h2>
+<p>2 를 계속 곱해 나가며 1000 에 이르려면 몇 번 곱해야 할까요? 곱해 보면 이렇습니다.</p>
+<div class="tbwrap" id="t5tab"></div>
+<p id="t5a"></p>
+<p>지수가 정수 칸 사이의 실수까지 넓어졌으므로(§4) 2 의 x 제곱이 정확히 1000 이 되는 x 가 있고, 그 x 는 위 두 횟수 사이의 수입니다. 이런 물음마다 「몇 제곱이면 그 값이 되는가」에 이름이 있으면 편합니다. 이름을 정합니다. aʸ = x 일 때 y 를 「a 를 밑으로 하는 x 의 <b>로그</b>」라 하고 logₐ x 라 씁니다. 로그 안의 수 x 는 <b>진수</b>라 부릅니다. 밑 a 는 지수함수와 같은 규칙으로 0 보다 크고 1 이 아닌 수이고, 진수 x 는 aʸ 가 늘 0 보다 크므로(§4) 0 보다 커야 합니다.</p>
+<div class="eq">
+  <span class="eqlab">로그의 뜻</span>
+  <math display="block"><mrow><mi>y</mi><mo>=</mo><msub><mi mathvariant="normal">log</mi><mi>a</mi></msub><mi>x</mi><mo>⟺</mo><msup><mi>a</mi><mi>y</mi></msup><mo>=</mo><mi>x</mi></mrow></math>
+  <span class="note">logₐ x 는 「a 를 몇 제곱하면 x 가 되는가」의 답입니다. 예를 들어 <span id="t5c"></span></span>
+</div>
+<p>밑이 10 인 로그를 <b>상용로그</b>라 하고 밑을 생략해 log x 로 쓰기도 합니다. 이 장에서는 헷갈리지 않도록 밑을 늘 적습니다.</p>
+<p>이 물음이 지수함수의 입력과 출력을 맞바꾼 것임을 알 수 있습니다. 지수함수는 지수 y 를 넣어 값 x 를 얻고, 로그는 값 x 를 넣어 지수 y 를 얻습니다. 5장 <a href="./0006-math05-functions.html#sec9">§9</a> 에서 입력과 출력을 맞바꾸는 것이 <b>역함수</b>였고, 역함수는 서로 다른 입력이 서로 다른 출력을 낼 때만 있다고 했습니다. 지수함수는 입력이 늘수록 계속 커지거나 계속 작아지므로(§4) 같은 출력을 내는 서로 다른 입력이 없고, 따라서 역함수가 있습니다. 그 역함수가 로그입니다. 그래프로는 지수함수 곡선과 로그 곡선이 직선 y = x 를 거울로 마주 봅니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 지수 곡선 위의 점과 맞은편 점</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(밑 2, t = 1)에서 지수 곡선 위의 점 A 와 좌표를 맞바꾼 점 B 가 점선 y = x 를 사이에 두고 마주 보는지, B 가 로그 곡선 위에 있는지 보세요.</li>
+      <li>t 를 정수에 놓아 보세요(밑 2 에서 t = 3 이면 A 는 (3, 8)). 읽기 칸에 2³ = 8 과, 그에 짝인 log₂ 8 의 값 3 이 함께 나옵니다.</li>
+      <li>밑을 3 이나 10 으로 바꾸어도 두 점이 마주 보는지 보세요. 밑이 커질수록 지수 곡선이 어떻게 가팔라지는지도 보세요.</li>
+    </ol></div>
+  <canvas id="cv5" aria-label="좌표평면 위에서 지수 곡선과 로그 곡선이 점선 y = x 를 사이에 두고 마주 본 그림. 지수 곡선 위의 점 A 와 좌표를 맞바꾼 점 B 가 표시된 그림"></canvas>
+  <div class="btns" id="p5"></div>
+  <div class="ctrl"><label for="f5t">지수 t</label><input type="range" id="f5t" min="-2" max="3" step="0.5" value="1"><output id="f5to"></output></div>
+  <div class="btns"><button type="button" id="b5a">처음 값으로 (밑 2, t = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>지수 곡선 y = aˣ</span>
+    <span><span class="sw" style="background:var(--r)"></span>로그 곡선 y = logₐ x</span>
+    <span><span class="sw" style="background:var(--ax)"></span>직선 y = x</span>
+    <span><span class="sw" style="background:var(--d)"></span>두 점을 잇는 선</span>
+  </div>
+  <div class="read" id="r5"></div>
+</div>
+
+<div class="qna" data-q="로그 값이 정수가 아니면 어떻게 구하나요?">실험 5 에서 t 를 0.5 로 놓으면 진수가 정수가 아닌 수가 되어 로그 값도 정수가 아닙니다. 그런 값은 계산기나 컴퓨터가 구합니다. 계산기에서 밑을 바꾸어 구하는 방법은 §9 에서 만듭니다.</div>
+<div class="bridge">지수함수와 로그를 맞은편에 세웠습니다. 로그 곡선 자체가 어떻게 생겼는지는 아직 읽지 않았습니다. 로그를 입력 x 의 함수로 놓고 정의역, 점근선, 지나는 점을 지수함수와 견주어 읽어 봅니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>로그함수 — 지수함수의 맞은편 모양</h2>
+<p>입력 x 마다 logₐ x 를 짝짓는 규칙 y = logₐ x 를 <b>로그함수</b>라 합니다. 지수함수의 성질이 맞바뀌어 나옵니다. 지수함수의 출력이 늘 0 보다 컸으니(§4) 로그함수의 입력이 0 보다 커야 하고, 지수함수의 점근선이 가로축이었으니 로그함수의 점근선은 세로축(x = 0)입니다. 지수함수가 점 (0, 1) 을 지났으니 로그함수는 점 (1, 0) 을 지납니다. 밑이 1 보다 크면 지수함수가 증가했듯 로그함수도 증가하고, 1 보다 작으면 둘 다 감소합니다.</p>
+<p>밑이 1 이면 어떻게 될까요? 1 은 몇 번 곱해도 1 이어서 1 의 몇 제곱이든 다른 수를 만들 수 없으므로 로그를 쓸 수 없습니다. 아래 실험에서 밑 a 를 1 에 놓아 보면 그 점이 화면에 나타납니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 로그함수 y = logₐ x 의 모양</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>x 막대를 0.25 에서 8 까지 옮기며 점 P 의 높이가 어떻게 바뀌는지, x 가 1 일 때 높이가 얼마인지 보세요.</li>
+      <li>밑 a 를 1 보다 큰 쪽과 작은 쪽에 번갈아 놓아 곡선이 오른쪽으로 올라가는지 내려가는지 보세요. a 를 1 에 놓으면 무엇이 되는지 읽기 칸을 읽으세요.</li>
+      <li>읽기 칸의 x 가 0 에 가까워지는 두 값에서 출력의 크기가 어떻게 되는지, 세로축이 점근선인 모습과 맞는지 보세요.</li>
+    </ol></div>
+  <canvas id="cv6" aria-label="좌표평면 위의 로그함수 y = logₐ x 곡선과 점 (1, 0), 입력 x 에서의 점 P. 세로축이 점근선으로 표시된 그림"></canvas>
+  <div class="ctrl"><label for="f6a">밑 a</label><input type="range" id="f6a" min="0.25" max="5" step="0.25" value="2"><output id="f6ao"></output></div>
+  <div class="ctrl"><label for="f6x">진수 x</label><input type="range" id="f6x" min="0.25" max="8" step="0.25" value="2"><output id="f6xo"></output></div>
+  <div class="btns"><button type="button" id="b6a">처음 값으로 (a = 2, x = 2)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>곡선 y = logₐ x</span>
+    <span><span class="sw" style="background:var(--d)"></span>점 (1, 0)</span>
+    <span><span class="sw" style="background:var(--p)"></span>점근선 x = 0</span>
+    <span><span class="sw" style="background:var(--b)"></span>입력 x 의 점 P</span>
+  </div>
+  <div class="read" id="r6"></div>
+</div>
+
+<div class="bridge">로그함수의 모양을 읽었습니다. 이제 로그가 어떻게 계산을 바꾸는지 볼 차례입니다. 로그는 지수를 읽어 내는 연산이고, 지수에는 곱셈이 덧셈이 되는 법칙(§1)이 있었습니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>곱셈을 덧셈으로 — 로그의 성질</h2>
+<p>두 큰 수를 곱하는 일을 지수로 옮기면 어떻게 될까요? 로그 안의 두 수를 u, w 라 하고 i = logₐ u, j = logₐ w 라 놓으면 로그의 뜻(§5)에서 u = aⁱ, w = aʲ 입니다. 곱하면 u × w = aⁱ × aʲ 이고, 지수법칙의 첫째(§1)에서 aⁱ⁺ʲ 입니다. 이 곱이 a 의 i + j 제곱이므로 로그의 뜻으로 logₐ(u × w) = i + j 입니다. 곧 <b>곱의 로그는 로그의 합</b>입니다. 지수법칙의 둘째, 셋째에서 같은 길로 나머지 두 성질이 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">로그의 성질 (u, w 는 0 보다 큰 수)</span>
+  <math display="block"><mrow><msub><mi mathvariant="normal">log</mi><mi>a</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo>×</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi mathvariant="normal">log</mi><mi>a</mi></msub><mi>u</mi><mo>+</mo><msub><mi mathvariant="normal">log</mi><mi>a</mi></msub><mi>w</mi></mrow></math>
+  <math display="block"><mrow><msub><mi mathvariant="normal">log</mi><mi>a</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo>÷</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi mathvariant="normal">log</mi><mi>a</mi></msub><mi>u</mi><mo>−</mo><msub><mi mathvariant="normal">log</mi><mi>a</mi></msub><mi>w</mi></mrow></math>
+  <math display="block"><mrow><msub><mi mathvariant="normal">log</mi><mi>a</mi></msub><mo stretchy="false">(</mo><msup><mi>u</mi><mi>s</mi></msup><mo stretchy="false">)</mo><mo>=</mo><mi>s</mi><mo>×</mo><msub><mi mathvariant="normal">log</mi><mi>a</mi></msub><mi>u</mi></mrow></math>
+  <span class="note">둘째는 u ÷ w = aⁱ ÷ aʲ = aⁱ⁻ʲ 에서, 셋째는 uˢ = (aⁱ)ˢ = aⁱˢ 에서 나옵니다. 셋째의 s 는 u 를 거듭제곱하는 지수로 §1 의 양의 정수 횟수만 다룹니다.</span>
+</div>
+<p>로그의 값을 막대의 길이로 그리면 이 성질이 눈에 보입니다. 곱한다는 것은 두 막대를 이어 붙이는 것이고, 나눈다는 것은 막대에서 막대를 덜어 내는 것이고, s 제곱은 같은 막대를 s 번 이어 붙이는 것입니다. 큰 수끼리의 곱셈이 짧은 막대의 덧셈으로 바뀝니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 로그 막대를 이어 붙이고 덜어 내기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(밑 2, 곱 → 합, u = 4, w = 2)에서 두 막대를 이어 붙인 길이가 u × w 의 로그 막대와 같은지 읽기 칸에서 확인하세요.</li>
+      <li>성질을 몫 → 차로 바꾸고 u 와 w 를 바꾸어 보세요. u 가 w 보다 작으면 결과 막대가 0 의 왼쪽으로 가는 것을 보세요.</li>
+      <li>거듭제곱 → 곱에서 s 를 늘리며 u 의 로그 막대가 몇 번 이어 붙는지 보고, 밑을 바꾸어도 같은 일이 되는지 보세요.</li>
+    </ol></div>
+  <canvas id="cv7" aria-label="세 줄 막대 그림. 위 두 줄은 u 와 w 의 로그를 길이로 나타내고, 셋째 줄은 곱, 몫, 거듭제곱의 로그를 길이로 나타낸 막대와 왼쪽의 0 위치 점선"></canvas>
+  <div class="btns" id="p7b"></div>
+  <div class="btns" id="p7m"></div>
+  <div class="ctrl"><label for="f7u">로그 안의 수 u</label><input type="range" id="f7u" min="1" max="9" step="1" value="4"><output id="f7uo"></output></div>
+  <div class="ctrl"><label for="f7w">둘째 수 w</label><input type="range" id="f7w" min="1" max="9" step="1" value="2"><output id="f7wo"></output></div>
+  <div class="ctrl"><label for="f7s">거듭제곱의 지수 s</label><input type="range" id="f7s" min="1" max="6" step="1" value="2"><output id="f7so"></output></div>
+  <div class="btns"><button type="button" id="b7a">처음 값으로 (밑 2, 곱 → 합, u = 4, w = 2, s = 2)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>log u 막대</span>
+    <span><span class="sw" style="background:var(--r)"></span>log w 막대(또는 s 번째 이어 붙임)</span>
+    <span><span class="sw" style="background:var(--d)"></span>결과 막대</span>
+  </div>
+  <div class="read" id="r7"></div>
+</div>
+
+<div class="qna" data-q="로그를 왜 쓰는지 한마디로 하면?">곱셈과 나눗셈을 덧셈과 뺄셈으로 바꾸고, 아주 큰 수와 아주 작은 수를 같은 눈금에 올려 놓기 위해서입니다. 소리의 크기를 재는 데시벨, 산성도 pH, 지진의 규모 같은 눈금이 로그를 씁니다. 값이 10 배가 될 때 눈금이 같은 한 칸만 움직입니다.</div>
+<div class="bridge">여기까지가 이 장의 본문입니다. 계산기에는 밑이 2 인 로그 단추가 없습니다. 그래서 밑을 바꾸는 방법이 필요하고, 그 이야기는 심화(§9)에 있습니다. 먼저 §8 에서 이 장의 도구를 직접 써 봅니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 정답은 수 하나이거나 보기 하나입니다. 수는 계산이 끝난 수 하나만 적어 주세요. 분수(3/2)나 소수(1.5)로 적어도 되고, 소수점은 점이나 쉼표(1,5)로 적어도 됩니다. 이 장의 모든 문제는 정답이 정수이거나 끝나는 소수라서, 분수로 적든 소수로 적든 정답과 정확히 같은 수여야 받습니다(허용 오차 0). 쉼표 뒤가 세 자리인 수(1,830)는 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다. 문제 1~12 가 이 장의 본문에 해당하고, 13·14 는 §9 를 읽은 분을 위한 심화 문제로 §9 아래에 있습니다. 문제의 밑과 진수는 모두 0 보다 큰 실수이고, 밑은 1 이 아닙니다.</p>
+<div id="exA"></div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>심화 — 밑이 다른 로그를 바꾸기, 상용로그와 자연로그</h2>
+<p>log₂ 7 은 계산기에서 바로 누를 단추가 없습니다. 계산기에는 밑이 10 인 상용로그 단추 「log」와 밑이 e 인 단추 「ln」만 있기 때문입니다. 여기서 e 는 소수가 끝없이 이어지는 특별한 수이고(<span id="t9e"></span>), 14장 「<a href="../../math.html#scene=ch14_05">자연상수 e</a>」에서 그 뜻을 다룹니다. 밑이 e 인 로그를 <b>자연로그</b>라 하고 <math><msub><mi mathvariant="normal">log</mi><mi>e</mi></msub></math> x 대신 ln x 라 씁니다.</p>
+<p>밑이 a 인 로그를 새 밑 b 의 로그로 바꾸는 길은 §7 에서 만든 도구로 열립니다. y = logₐ x 라 놓으면 로그의 뜻(§5)으로 aʸ = x 입니다. 양변에 밑 b 의 로그를 취하면 §7 의 셋째 성질(거듭제곱 → 곱)로 y × <math><msub><mi mathvariant="normal">log</mi><mi>b</mi></msub></math> a = <math><msub><mi mathvariant="normal">log</mi><mi>b</mi></msub></math> x 이고, 이를 정리하면 y = <math><msub><mi mathvariant="normal">log</mi><mi>b</mi></msub></math> x ÷ <math><msub><mi mathvariant="normal">log</mi><mi>b</mi></msub></math> a 입니다.</p>
+<div class="eq">
+  <span class="eqlab">밑 바꾸기 (b 는 0 보다 크고 1 이 아닌 새 밑)</span>
+  <math display="block"><mrow><msub><mi mathvariant="normal">log</mi><mi>a</mi></msub><mi>x</mi><mo>=</mo><mfrac><mrow><msub><mi mathvariant="normal">log</mi><mi>b</mi></msub><mi>x</mi></mrow><mrow><msub><mi mathvariant="normal">log</mi><mi>b</mi></msub><mi>a</mi></mrow></mfrac></mrow></math>
+  <span class="note">분자와 분모에 같은 밑 b 를 쓰는 한 b 는 무엇이든 됩니다. 그래서 계산기의 log(b = 10)나 ln(b = e) 중 아무 단추로나 log₂ 7 을 구할 수 있습니다.</span>
+</div>
+<p>길이로 읽으면 이렇습니다. <math><msub><mi mathvariant="normal">log</mi><mi>b</mi></msub></math> x 막대를 길이 <math><msub><mi mathvariant="normal">log</mi><mi>b</mi></msub></math> a 짜리 타일로 채울 때 들어가는 타일의 수(마지막 타일은 일부)가 logₐ x 입니다. 타일의 길이는 b 를 바꾸면 함께 바뀌지만 막대 대비 타일의 수는 그대로입니다.</p>
+
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 타일로 밑 바꾸기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(x = 10, a = 2)에서 log x 막대 위에 log a 타일이 몇 개 들어가는지, 읽기 칸의 비와 맞는지 보세요.</li>
+      <li>새 밑을 10 과 e 로 번갈아 바꾸어 보세요. 막대와 타일의 길이는 바뀌어도 타일의 수가 같은지 보세요.</li>
+      <li>x 를 a 의 거듭제곱(예: a = 2 에서 x = 8, 16)에 놓으면 타일이 정확히 몇 개로 떨어지는지 보세요.</li>
+    </ol></div>
+  <canvas id="cv8" aria-label="세 줄 막대 그림. 위 줄은 x 의 로그 길이, 가운데 줄은 a 의 로그 길이인 타일 하나, 아래 줄은 x 의 로그 길이 위에 a 의 로그 길이 타일을 이어 붙인 모양"></canvas>
+  <div class="btns" id="p8"></div>
+  <div class="ctrl"><label for="f8x">로그 안의 수 x</label><input type="range" id="f8x" min="2" max="100" step="1" value="10"><output id="f8xo"></output></div>
+  <div class="ctrl"><label for="f8a">구하려는 밑 a</label><input type="range" id="f8a" min="2" max="9" step="1" value="2"><output id="f8ao"></output></div>
+  <div class="btns"><button type="button" id="b8a">처음 값으로 (새 밑 10, x = 10, a = 2)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span><math><msub><mi mathvariant="normal">log</mi><mi>b</mi></msub></math> x 막대</span>
+    <span><span class="sw" style="background:var(--r)"></span><math><msub><mi mathvariant="normal">log</mi><mi>b</mi></msub></math> a 타일</span>
+    <span><span class="sw" style="background:var(--d)"></span>타일이 일부만 차지한 자리</span>
+  </div>
+  <div class="read" id="r8"></div>
+</div>
+
+<div class="qna" data-q="자연로그 ln 은 왜 자연스럽다고 하나요?">밑이 e 일 때 미분 공식이 가장 단순해지기 때문입니다. 17장 「미분」에서 확인합니다. 지금은 ln 이 밑이 e 인 로그이고, 위 밑 바꾸기로 다른 밑의 로그와 오갈 수 있다는 것만 기억해도 충분합니다.</div>
+<p>이 절의 심화 문제는 아래에 있습니다.</p>
+<div id="exB"></div>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>이 장의 착지 — 막힐 때마다 도구가 하나씩 생겼다</h2>
+<p class="where">6장 끝의 물음 「2 를 −1 번 곱하거나 2 분의 1 번 곱한다는 말은 무슨 뜻인가」로 돌아갑니다.</p>
+<div class="bridge">이 장이 그 물음의 답입니다. 지수가 양의 정수일 때는 곱한 횟수이고(§1), 0 과 음수일 때는 지수법칙이 끊기지 않도록 정한 약속이며(§2), 분수일 때는 거듭제곱근입니다(§3). 따라서 <span id="t10a"></span> 입니다. 지수 자리에 입력을 넣으면 입력이 1 늘 때 출력이 일정한 수만큼 곱해지는 지수함수가 되고(§4), 그 입력과 출력을 맞바꾼 것이 로그입니다(§5). 로그함수는 지수함수의 맞은편 모양이었고(§6), 곱셈이 덧셈이 되는 성질이 로그의 쓸모였습니다(§7). 심화에서는 어떤 밑의 로그도 계산기가 아는 밑으로 바꿀 수 있음을 보았습니다(§9).</div>
+<p>그 길에서 쓴 도구도 정리해 둡니다. 1장의 제곱근과 무리수가 분수 지수와 무리수 지수의 재료였고, 2장의 약분이 지수법칙의 셋째를 낱개로 센 길이었으며, 5장의 함수 · 점근선 · 역함수가 지수함수와 로그함수를 읽는 언어였습니다. 6장 <a href="./0007-math06-geometry-equations.html#sec2">§2</a> 의 중점은 지수 곡선 위의 점과 맞은편 점의 가운데가 직선 y = x 위에 있음을 확인하는 데 쓰였습니다.</p>
+<h3>8장으로 건너가는 다리</h3>
+<p id="t10b"></p>
+<p>그렇다면 같은 모양이 되풀이되는 규칙, 곧 시계 바늘이나 파도처럼 한 바퀴 돌고 제자리로 돌아오는 규칙은 어떤 함수로 쓸 수 있을까요? 원 위를 도는 점의 좌표로 그런 규칙을 만드는 것이 8장 「삼각함수」의 주제입니다.</p>
+<p><a href="../../math.html#scene=ch8_01"><b>▶ 8장 「삼각함수」로 가기</b></a></p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0007-math06-geometry-equations.html">← 이전 (6장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script>
+/* 수학 실험실 · 7장 지수·로그 */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),code:cv('--code')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=typeof r==='function'?Math.round(r(W,mob)):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
+function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return fm(v,a<1?(d||3)+1:(d||3));
+  var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),sg=e<0?'⁻':'',ds=String(Math.abs(e)).split('').map(function(c){return SUP.charAt(+c);}).join('');return fm(m,d||2)+' × 10'+sg+ds;}
+function sg(v){return v<0?'−'+(-v):String(v);}
+function pg(v){return v<0?'(−'+(-v)+')':String(v);}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function PJ(s,p){return J(s,p).slice(String(s).length+1);}
+function RO(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '036'.indexOf(d)>=0?'으로':'로';}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function isqrt(n){var s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)*(s+1)<=n)s++;return s;}
+function T(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  s=fj(s);var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));
+  x.textAlign='left';x.lineWidth=4;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();return {l:l,r:l+w,y:Y};}
+function arrow(g,x1,y1,x2,y2,col,w){var x=g.x;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();}
+function dot(g,X,Y,r,col,ring){var x=g.x;x.beginPath();x.arc(X,Y,r,0,7);if(ring){x.strokeStyle=col;x.lineWidth=3;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-r);x.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);x.lineTo(X+r,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath();}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function btnRow(id,names,fn,sel){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel?'true':'false')+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});fn(i);});}
+function pj(tail){var ch=tail.charAt(tail.length-1),b=false,r=false;
+  if(ch>='0'&&ch<='9'){b='013678'.indexOf(ch)>=0;r='178'.indexOf(ch)>=0;}
+  else if('₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)>=0){var q='₀₁₂₃₄₅₆₇₈₉'.indexOf(ch);b='013678'.indexOf(String(q))>=0;r='178'.indexOf(String(q))>=0;}
+  else if(/[lmnrLMNR]/.test(ch)){b=true;r=/[lrLR]/.test(ch);}
+  return {b:b,r:r};}
+function fj(s){return String(s).replace(/((?:\([^()]*\)|[0-9A-Za-z₀-₉])(?:<\/b>)?) (으로|로|을|를|은|는|이|가|와|과)(?=[\s,.)\]:<]|$)/g,function(m,d,p){var dd=d.replace('</b>',''),inner=dd.charAt(0)==='('?dd.slice(1,-1).replace(/[^0-9A-Za-z₀-₉]/g,''):dd;if(!inner)return m;var z=pj(inner),b=z.b,r=z.r;
+  var k={'을':b?'을':'를','를':b?'을':'를','은':b?'은':'는','는':b?'은':'는','이':b?'이':'가','가':b?'이':'가','와':b?'과':'와','과':b?'과':'와','로':(r||!b)?'로':'으로','으로':(r||!b)?'로':'으로'}[p];return d+' '+k;});}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=fj(html);}
+function out(id,t){var e=$(id);if(e)e.textContent=fj(t);}
+function row(a){return a.map(function(r){return '<div class="row">'+r+'</div>';}).join('');}
+function xp(d){return d===0?'':d===1?'x':'x'+SUP.charAt(d);}
+function polyStr(co){var n=co.length-1,s='',first=true,i;
+  for(i=0;i<co.length;i++){var c=co[i],d=n-i;if(c===0)continue;var a=Math.abs(c),body=(a===1&&d>0)?'':String(a);body+=xp(d);
+    if(first){s=(c<0?'−':'')+body;first=false;}else s+=(c<0?' − ':' + ')+body;}
+  return s||'0';}
+function fr(n,d){if(d<0){n=-n;d=-d;}var g0=gcd(n,d)||1;return {n:n/g0,d:d/g0};}
+function fadd(p,q){return fr(p.n*q.d+q.n*p.d,p.d*q.d);}
+function fstr(f){return f.d===1?sg(f.n):sg(f.n)+'/'+f.d;}
+function fi(n){return {n:n,d:1};}
+function fmul(p,q){return fr(p.n*q.n,p.d*q.d);}
+function fsub(p,q){return fadd(p,{n:-q.n,d:q.d});}
+function fval(p){return p.n/p.d;}
+function fp(p){return p.n<0?'('+fstr(p)+')':fstr(p);}
+function feq(p,q){return p.n===q.n&&p.d===q.d;}
+function lblBox(g,s0,X,Y,al,sz,bold){var x=g.x,w;x.save();x.font=(bold?'700 ':'')+sz+'px '+FONT;w=x.measureText(fj(s0)).width;x.restore();
+  var l=al==='left'?X:(al==='right'?X-w:X-w/2);if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));return {l:l,r:l+w,t:Y-8,b:Y+8};}
+function dbox(P,vx,vy){return {l:P.X(vx)-8,r:P.X(vx)+8,t:P.Y(vy)-8,b:P.Y(vy)+8};}
+function hit2(A,B){return !(A.r<B.l||A.l>B.r||A.b<B.t||A.t>B.b);}
+function put(g,P,bx,s0,vx,vy,col,cands){var i,c,X,Y,B,pick=null;
+  for(i=0;i<cands.length&&!pick;i++){c=cands[i];X=P.X(vx)+c[0];Y=P.Y(vy)+c[1];if(Y<P.T+8||Y>P.T+P.ph-8)continue;
+    B=lblBox(g,s0,X,Y,c[2]||'center',12,true);if(B.l<P.L||B.r>P.L+P.pw)continue;
+    if(bx.some(function(o){return hit2(o,B);}))continue;
+    if(P.axisHit&&P.axisHit(B))continue;
+    if(P.av&&P.av.some(function(f){var Xp,yv,Yp;for(Xp=B.l;Xp<=B.r;Xp+=3){yv=f(P.V(Xp));if(isFinite(yv)){Yp=P.Y(yv);if(Yp>B.t-3&&Yp<B.b+3)return true;}}return false;}))continue;
+    pick=[X,Y,c[2]||'center'];}
+  if(!pick){c=cands[0];X=P.X(vx)+c[0];Y=Math.max(P.T+8,Math.min(P.T+P.ph-8,P.Y(vy)+c[1]));pick=[X,Y,c[2]||'center'];}
+  g.F=12;T(g,s0,pick[0],pick[1],col,pick[2],true);bx.push(lblBox(g,s0,pick[0],pick[1],pick[2],12,true));}
+function niceStep(span,maxn){var raw=span/maxn,e=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),f=raw/e,s=f<=1?1:f<=2?2:f<=5?5:10;return s*e;}
+function PLT(g,xl,xh,yl,yh,o){o=o||{};var x=g.x,k=g.col,L=o.l||42,Rm=16,Tm=14,Bm=26,pw=g.W-L-Rm,ph=g.H-Tm-Bm;
+  var P={L:L,T:Tm,pw:pw,ph:ph};
+  P.X=function(v){return L+(v-xl)/(xh-xl)*pw;};P.Y=function(v){return Tm+(yh-v)/(yh-yl)*ph;};
+  P.axisHit=function(B){return (xl<0&&xh>0&&B.l<P.X(0)&&B.r>P.X(0))||(yl<0&&yh>0&&B.t<P.Y(0)&&B.b>P.Y(0));};
+  P.V=function(X){return xl+(X-L)/pw*(xh-xl);};
+  P.inside=function(vx,vy){return vx>=xl&&vx<=xh&&vy>=yl&&vy<=yh;};
+  P.axes=function(){var sx=niceStep(xh-xl,Math.max(2,Math.floor(pw/46))),sy=niceStep(yh-yl,Math.max(2,Math.floor(ph/30))),v;
+    x.save();x.lineWidth=1;x.strokeStyle=k.gr;
+    for(v=Math.ceil(xl/sx)*sx;v<=xh+1e-9;v+=sx){x.beginPath();x.moveTo(P.X(v),Tm);x.lineTo(P.X(v),Tm+ph);x.stroke();}
+    for(v=Math.ceil(yl/sy)*sy;v<=yh+1e-9;v+=sy){x.beginPath();x.moveTo(L,P.Y(v));x.lineTo(L+pw,P.Y(v));x.stroke();}
+    x.strokeStyle=k.ax;x.lineWidth=1.8;
+    if(xl<0&&xh>0){x.beginPath();x.moveTo(P.X(0),Tm);x.lineTo(P.X(0),Tm+ph);x.stroke();}
+    if(yl<0&&yh>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+pw,P.Y(0));x.stroke();}
+    x.lineWidth=1;x.strokeRect(L,Tm,pw,ph);
+    x.font='12px '+FONT;x.fillStyle=k.soft;x.textBaseline='middle';
+    x.textAlign='center';for(v=Math.ceil(xl/sx)*sx;v<=xh+1e-9;v+=sx)x.fillText(o.fx?o.fx(ri(v)):sg(ri(v)),P.X(v),Tm+ph+14);
+    x.textAlign='right';for(v=Math.ceil(yl/sy)*sy;v<=yh+1e-9;v+=sy)x.fillText(o.fy?o.fy(ri(v)):sg(ri(v)),L-6,P.Y(v));
+    x.restore();};
+  P.curve=function(f,col,w){var N=360,i,px,py,go=false;x.save();x.beginPath();x.rect(L,Tm,pw,ph);x.clip();x.strokeStyle=col;x.lineWidth=w||2.4;x.lineJoin='round';x.beginPath();
+    for(i=0;i<=N;i++){px=xl+(xh-xl)*i/N;py=f(px);if(!isFinite(py)){go=false;continue;}py=Math.max(yl-(yh-yl)*3,Math.min(yh+(yh-yl)*3,py));if(!go){x.moveTo(P.X(px),P.Y(py));go=true;}else x.lineTo(P.X(px),P.Y(py));}
+    x.stroke();x.restore();};
+  P.dot=function(vx,vy,col,r,ring){if(!P.inside(vx,vy))return false;var c=g.x;c.beginPath();c.arc(P.X(vx),P.Y(vy),r||5.5,0,7);if(ring){c.fillStyle=g.col.card;c.fill();c.strokeStyle=col;c.lineWidth=2.4;c.stroke();}else{c.fillStyle=col;c.fill();c.strokeStyle=g.col.card;c.lineWidth=1.5;c.stroke();}return true;};
+  P.say=function(s,vx,vy,col,dx,dy,al){g.F=12;return T(g,s,P.X(vx)+(dx||0),P.Y(vy)+(dy||0),col,al||'center',true);};
+  return P;}
+function ri(v){return Math.round(v*1e9)/1e9;}
+function dec(v,d){return fm(v,d==null?3:d);}
+function fitT(g,s,cx,cy,w,col){var x=g.x,f=13,fit=false;x.save();while(f>=11){x.font='700 '+f+'px '+FONT;if(x.measureText(s).width<=w-6){fit=true;break;}f--;}x.restore();
+  if(!fit)return false;var o=g.F;g.F=f;T(g,s,cx,cy,col,'center',true);g.F=o;return true;}
+function dashV(g,X,Y1,Y2,col){var x=g.x;x.save();x.setLineDash([5,4]);x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(X,Y1);x.lineTo(X,Y2);x.stroke();x.restore();}
+function dashH(g,Y,X1,X2,col){var x=g.x;x.save();x.setLineDash([5,4]);x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(X1,Y);x.lineTo(X2,Y);x.stroke();x.restore();}
+function cell(g,X,Y,w,h,col,al,dash){var x=g.x;x.fillStyle=rgba(col,al==null?0.22:al);x.fillRect(X,Y,w,h);x.strokeStyle=col;x.lineWidth=1.6;if(dash)x.setLineDash([5,4]);x.strokeRect(X,Y,w,h);x.setLineDash([]);}
+function zer(v){return Math.abs(v)<1e-9?'0':sci(v);}
+function base(ids,vs,txt){var same=ids.every(function(id,i){return val(id)===vs[i];});
+  return '<div class="row"><span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span></div>';}
+
+
+function EQP(g,xc,yl,yspan,o){var L=42,Rm=16,Tm=14,Bm=26,pw=g.W-L-Rm,ph=g.H-Tm-Bm,unit=ph/yspan,half=pw/unit/2;return PLT(g,xc-half,xc+half,yl,yl+yspan,o);}
+function clipTo(g,P,fn){var c=g.x;c.save();c.beginPath();c.rect(P.L,P.T,P.pw,P.ph);c.clip();fn();c.restore();}
+function base2(same,txt){return '<div class="row"><span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span></div>';}
+function dots(P,bx,list){list.forEach(function(d){if(P.dot(d[0],d[1],d[2],d[3]||5.5,d[4]))bx.push(dbox(P,d[0],d[1]));});}
+function uniq(a){var r=[];a.forEach(function(v){if(r.indexOf(v)<0)r.push(v);});return r;}
+
+
+/* ── 이 장의 도구 ── */
+function ipow(a,e){var r=1,i;for(i=0;i<e;i++)r*=a;return r;}
+function bpow(a,e){var r=1n,i,A=BigInt(a);for(i=0;i<e;i++)r*=A;return r;}
+function sup(k){return (k<0?'⁻':'')+String(Math.abs(k)).split('').map(function(c){return SUP.charAt(+c);}).join('');}
+var SUB='₀₁₂₃₄₅₆₇₈₉';
+function sub(n){return String(n).replace(/[0-9]/g,function(c){return SUB.charAt(+c);});}
+function ptx(a,x){return Number.isInteger(x)?a+sup(x):a+' 의 '+fm(x,5)+' 제곱';}
+function lg(v,a){return Math.log(v)/Math.log(a);}
+function lv(v){return Math.abs(v)<1e-9?'0':fm(v,4);}
+function pwTxt(a,k){return a+sup(k);}
+function setPressed(id,sel){var bs=$(id).querySelectorAll('button'),i;for(i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',i===sel?'true':'false');}
+function fdiv(p,q){return fr(p.n*q.d,p.d*q.n);}
+
+/* ── 실험 1 · 상자 세기 ── */
+var M1=0;
+function sync1(){var m=$('f1m'),n=$('f1n');
+  m.min=(M1===2)?2:1;if(+m.value<+m.min)m.value=m.min;
+  n.max=(M1===2)?(+m.value-1):6;if(+n.value>+n.max)n.value=n.max;}
+function box1(c,X,Y,s,col,txt,k,dim,strike){c.fillStyle=rgba(col,dim?0.1:0.28);c.fillRect(X,Y,s,s);c.strokeStyle=col;c.lineWidth=1.6;c.strokeRect(X,Y,s,s);
+  c.fillStyle=dim?k.soft:k.ink;c.font='700 '+(s<22?11:13)+'px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,X+s/2,Y+s/2+1);
+  if(strike){c.strokeStyle=k.p;c.lineWidth=2;c.beginPath();c.moveTo(X+3,Y+s-3);c.lineTo(X+s-3,Y+3);c.stroke();}}
+function draw1(){
+  sync1();
+  var a=sv('f1a'),m=sv('f1m'),n=sv('f1n'),i,j,bs=30;
+  out('f1ao',String(a));out('f1mo',String(m));out('f1no',String(n));
+  var g=G('cv1',function(W,mob){var cols=M1===0?m+n:m;bs=Math.max(18,Math.min(32,Math.floor((W-24-(cols-1)*3)/cols)));
+    if(M1===0)return 3*(bs+34)+10;if(M1===1)return 34+n*(bs+3)+40;return 2*(bs+34)+10;}),k=g.col,c=g.x,pad=12,txt=String(a),cnt,items,lhs,rhs;
+  var top=6;
+  function cap(s,y){g.F=12;T(g,s,pad,y,k.ink,'left',true);}
+  if(M1===0){
+    cap(pwTxt(a,m)+' : a 가 '+m+' 개',top+8);for(i=0;i<m;i++)box1(c,pad+i*(bs+3),top+20,bs,k.b,txt,k);
+    var y2=top+20+bs+14;cap(pwTxt(a,n)+' : a 가 '+n+' 개',y2+8);for(i=0;i<n;i++)box1(c,pad+i*(bs+3),y2+20,bs,k.r,txt,k);
+    var y3=y2+20+bs+14;cap('이어 붙이면 a 가 '+(m+n)+' 개',y3+8);for(i=0;i<m+n;i++)box1(c,pad+i*(bs+3),y3+20,bs,i<m?k.b:k.r,txt,k);
+    cnt=m+n;lhs=bpow(a,m)*bpow(a,n);rhs=bpow(a,cnt);
+    items=[base2(M1===0&&a===2&&m===2&&n===3,'첫째 법칙, a = 2, m = 2, n = 3'),
+      '<span>'+pwTxt(a,m)+' = '+bpow(a,m)+', '+pwTxt(a,n)+' = '+bpow(a,n)+' → 곱 = <b>'+lhs+'</b></span>',
+      '<span>곱해진 a 를 센 개수 : '+m+' + '+n+' = <b>'+cnt+'</b> 개 → '+pwTxt(a,cnt)+' = <b>'+rhs+'</b></span>',
+      '<span>두 값을 견주면 '+(lhs===rhs?'같습니다':'다릅니다')+' '+ok(lhs===rhs)+'. 곧 '+pwTxt(a,m)+' × '+pwTxt(a,n)+' = '+pwTxt(a,m+n)+' 입니다.</span>'];
+  } else if(M1===1){
+    cap(pwTxt(a,m)+' 한 묶음 = a 가 '+m+' 개, 그 묶음을 '+n+' 번 곱함',top+8);
+    for(j=0;j<n;j++)for(i=0;i<m;i++)box1(c,pad+i*(bs+3),top+22+j*(bs+3),bs,j%2?k.r:k.b,txt,k);
+    var yy=top+22+n*(bs+3)+10;cap('곱해진 a 는 모두 '+m+' × '+n+' = '+(m*n)+' 개',yy+8);
+    cnt=m*n;var v=bpow(a,m),pr1=1n;for(j=0;j<n;j++)pr1*=v;lhs=pr1;rhs=bpow(a,cnt);
+    items=[base2(false,''),
+      '<span>('+pwTxt(a,m)+')'+sup(n)+' : 묶음 '+pwTxt(a,m)+' = '+v+' 을 '+n+' 번 곱하면 <b>'+lhs+'</b></span>',
+      '<span>곱해진 a 를 센 개수 : 한 묶음 '+m+' 개 × '+n+' 묶음 = <b>'+cnt+'</b> 개 → '+pwTxt(a,cnt)+' = <b>'+rhs+'</b></span>',
+      '<span>두 값을 견주면 '+(lhs===rhs?'같습니다':'다릅니다')+' '+ok(lhs===rhs)+'. 곧 ('+pwTxt(a,m)+')'+sup(n)+' = '+pwTxt(a,m*n)+' 입니다.</span>'];
+  } else {
+    cap(pwTxt(a,m)+' ÷ '+pwTxt(a,n)+' : 위 줄은 분자의 a '+m+' 개',top+8);
+    for(i=0;i<m;i++)box1(c,pad+i*(bs+3),top+20,bs,k.b,txt,k,i<n,i<n);
+    var yb=top+20+bs+14;cap('분모의 a '+n+' 개와 약분하면 남는 a',yb+8);
+    for(i=0;i<m-n;i++)box1(c,pad+i*(bs+3),yb+20,bs,k.b,txt,k);
+    cnt=m-n;var q=bpow(a,m)/bpow(a,n),rem=bpow(a,m)%bpow(a,n);lhs=q;rhs=bpow(a,cnt);
+    items=[base2(false,''),
+      '<span>'+pwTxt(a,m)+' = '+bpow(a,m)+', '+pwTxt(a,n)+' = '+bpow(a,n)+' → 나눈 몫 = <b>'+lhs+'</b>'+(rem===0n?' (나머지 없이 나누어떨어집니다)':'')+'</span>',
+      '<span>지운 상자 <b>'+n+'</b> 개, 남은 상자 <b>'+cnt+'</b> 개 (m − n = '+m+' − '+n+' = '+cnt+') → '+pwTxt(a,cnt)+' = <b>'+rhs+'</b></span>',
+      '<span>두 값을 견주면 '+(lhs===rhs?'같습니다':'다릅니다')+' '+ok(lhs===rhs)+'. 곧 '+pwTxt(a,m)+' ÷ '+pwTxt(a,n)+' = '+pwTxt(a,m-n)+' 입니다.</span>',
+      '<span>이 법칙은 n 이 m 보다 작을 때만 셀 수 있어 n 막대의 끝이 m − 1 로 제한됩니다. n 이 m 과 같거나 크면 지울 상자가 모자랍니다.</span>'];
+  }
+  rd('r1',row(items));
+  setPressed('p1',M1);
+}
+btnRow('p1',['첫째 aᵐ × aⁿ','둘째 (aᵐ)ⁿ','셋째 aᵐ ÷ aⁿ'],function(i){M1=i;draw1();},0);
+bind(['f1a','f1m','f1n'],draw1);
+$('b1a').addEventListener('click',function(){M1=0;setv('f1a',2);setv('f1m',2);setv('f1n',3);draw1();});
+
+/* ── 실험 2 · 지수 사다리 ── */
+var BS2=[2,3,10],B2=0;
+function card2(a,k){return k>=0?fi(ipow(a,k)):fr(1,ipow(a,-k));}
+function draw2(){
+  var a=BS2[B2],kk=sv('f2k'),i,ks=[-3,-2,-1,0,1,2,3];out('f2ko',sg(kk));
+  var g=G('cv2',function(W,mob){return mob?150:156}),k=g.col,c=g.x,W=g.W,pad=6,gap=3,cw=(W-2*pad-6*gap)/7,top=24,ch=62;
+  g.F=11;
+  ks.forEach(function(q,idx){var X=pad+idx*(cw+gap),f=card2(a,q),sel=(q===kk),zero=(q===0),col=zero?k.d:k.f;
+    c.fillStyle=rgba(col,sel?0.3:0.1);c.fillRect(X,top,cw,ch);c.strokeStyle=sel?k.f:(zero?k.d:k.ax);c.lineWidth=sel?3:1.4;c.strokeRect(X,top,cw,ch);
+    T(g,'k = '+sg(q),X+cw/2,top-10,k.soft,'center');
+    var e=pwTxt(a,q),v=fstr(f);
+    c.font='700 12px '+FONT;g.F=(Math.max(c.measureText(e).width,c.measureText(v).width)>cw-4)?11:12;
+    T(g,e,X+cw/2,top+20,k.ink,'center',true);
+    T(g,v,X+cw/2,top+44,sel?k.f:k.ink,'center',true);});
+  g.F=12;T(g,'오른쪽으로 한 칸 가면 × '+a+'   (지수 +1)',W/2,top+ch+22,k.ink,'center');
+  T(g,'왼쪽으로 한 칸 가면 ÷ '+a+'   (지수 −1)',W/2,top+ch+42,k.ink,'center');
+  var f=card2(a,kk),items=[base2(B2===0&&kk===1,'밑 2, k = 1')];
+  items.push('<span>'+pwTxt(a,kk)+' = <b>'+fstr(f)+'</b> — '+(kk>0?'a 를 '+kk+' 번 곱한 수입니다.':(kk===0?'0 번 곱한다는 말은 없으므로 §2 의 약속으로 정한 값입니다.':'§2 의 약속 1 / '+pwTxt(a,-kk)+' 로 정한 값입니다.'))+'</span>');
+  var allOk=true;for(i=0;i<6;i++){var rr=fdiv(card2(a,ks[i+1]),card2(a,ks[i]));if(!feq(rr,fi(a)))allOk=false;}
+  items.push('<span>이웃한 두 칸의 비(오른쪽 칸 ÷ 왼쪽 칸)를 여섯 쌍 모두 재면 늘 <b>'+a+'</b> '+ok(allOk)+'</span>');
+  if(kk<3){var nb=card2(a,kk+1),back=fmul(nb,fr(1,a));items.push('<span>오른쪽 이웃 '+pwTxt(a,kk+1)+' = '+fstr(nb)+' 을 '+a+' 로 나누면 '+fstr(nb)+' ÷ '+a+' = <b>'+fstr(back)+'</b> 이고, 이 값이 '+pwTxt(a,kk)+' 의 값과 같습니다 '+ok(feq(back,f))+'</span>');}
+  else {var lb=card2(a,kk-1),up=fmul(lb,fi(a));items.push('<span>왼쪽 이웃 '+pwTxt(a,kk-1)+' = '+fstr(lb)+' 에 '+a+' 를 곱하면 '+fstr(lb)+' × '+a+' = <b>'+fstr(up)+'</b> 이고, 이 값이 '+pwTxt(a,kk)+' 의 값과 같습니다 '+ok(feq(up,f))+'</span>');}
+  var h=card2(a,-kk),pd=fmul(f,h);
+  items.push('<span>'+pwTxt(a,kk)+' × '+pwTxt(a,-kk)+' = '+fstr(f)+' × '+fstr(h)+' = <b>'+fstr(pd)+'</b> '+ok(feq(pd,fi(1)))+' → 지수끼리 더하면 '+sg(kk)+' + '+pg(-kk)+' = 0 이어서 '+pwTxt(a,0)+' = 1 과 맞습니다.</span>');
+  rd('r2',row(items));
+  setPressed('p2',B2);
+}
+btnRow('p2',['밑 2','밑 3','밑 10'],function(i){B2=i;draw2();},0);
+bind(['f2k'],draw2);
+$('b2a').addEventListener('click',function(){B2=0;setv('f2k',1);draw2();});
+
+/* ── 실험 3 · 분수 지수 ── */
+function draw3(){
+  var a=sv('f3a'),q=sv('f3q'),p=sv('f3p'),i,r=Math.pow(a,1/q);
+  out('f3ao',String(a));out('f3qo',String(q));out('f3po',sg(p));
+  var vals=[1];for(i=1;i<=q;i++)vals.push(vals[i-1]*r);
+  var g=G('cv3',function(W,mob){return mob?270:300}),k=g.col,c=g.x,W=g.W,H=g.H,pad=14,nb=q+1,gap=10,bw=Math.min(76,(W-2*pad-(nb-1)*gap)/nb),left=(W-(nb*bw+(nb-1)*gap))/2,bot=H-34,mh=H-92;
+  var hl=(p>=0&&p<=q)?p:-1;
+  for(i=0;i<=q;i++){var X=left+i*(bw+gap),h=Math.max(2,mh*vals[i]/a),col=i===q?k.r:k.b;
+    c.fillStyle=rgba(col,0.3);c.fillRect(X,bot-h,bw,h);c.strokeStyle=(i===hl)?k.d:col;c.lineWidth=(i===hl)?3.4:1.8;c.strokeRect(X,bot-h,bw,h);
+    g.F=12;T(g,fm(vals[i],3),X+bw/2,Math.max(16,bot-h-11),k.ink,'center',true);
+    g.F=11;T(g,i+' 번 곱함',X+bw/2,bot+13,k.soft,'center');
+    if(i===hl&&i!==q)T(g,'p = '+p,X+bw/2,bot+28,k.d,'center',true);}
+  c.save();c.setLineDash([5,4]);c.strokeStyle=k.d;c.lineWidth=1.6;c.beginPath();c.moveTo(pad,bot-mh);c.lineTo(W-pad,bot-mh);c.stroke();c.restore();
+  g.F=12;T(g,'a = '+a,W-pad,bot-mh-12,k.d,'right',true);
+  var prod=1;for(i=0;i<q;i++)prod*=r;
+  var Rint=Math.round(r),exact=(Math.abs(r-Rint)<1e-9&&ipow(Rint,q)===a);
+  var def=1,pa=Math.abs(p);for(i=0;i<pa;i++)def*=r;if(p<0)def=1/def;
+  var direct=Math.pow(a,p/q),agree=Math.abs(def-direct)<=1e-9*Math.max(1,Math.abs(direct));
+  var gg=gcd(p,q),red=(p!==0&&gg>1);
+  var vtxt;if(exact){var fv=p>=0?fi(ipow(Rint,p)):fr(1,ipow(Rint,-p));vtxt='= <b>'+fstr(fv)+'</b>'+(fv.d>1?' (소수로 '+fm(fval(fv),5)+')':'');}else vtxt='≈ <b>'+fm(direct,5)+'</b> (근삿값)';
+  var items=[base2(a===2&&q===2&&p===1,'a = 2, q = 2, p = 1'),
+    '<span>r = a 의 1/q 제곱 : '+a+'^(1/'+q+') '+(exact?'= <b>'+Rint+'</b> (정확한 수)':'≈ <b>'+fm(r,5)+'</b> (근삿값. '+a+' 는 어떤 정수를 '+q+' 번 곱해서 나오는 수가 아닙니다)')+'</span>',
+    '<span>r 를 '+q+' 번 곱하면 '+fm(prod,5)+' '+(Math.abs(prod-a)<1e-9*a?'이고 a = '+a+' 와 같습니다 ':'이고 a = '+a+' 와 다릅니다 ')+ok(Math.abs(prod-a)<1e-9*a)+'</span>',
+    '<span>'+a+'^('+sg(p)+'/'+q+') = ('+a+'^(1/'+q+'))^'+pg(p)+' '+vtxt+'. 지수 p / q = '+fm(p/q,4)+' 이고 '+(direct>1+1e-12?'이 값은 1 보다 큽니다.':(Math.abs(direct-1)<=1e-12?'이 값은 정확히 1 입니다.':'이 값은 1 보다 작습니다.'))+'</span>'];
+  if(red)items.push('<span>분수 '+sg(p)+'/'+q+' 는 '+sg(p/gg)+'/'+(q/gg)+' 와 같은 수여서 '+a+'^('+sg(p/gg)+'/'+(q/gg)+') 와 값이 같습니다 '+ok(Math.abs(Math.pow(a,p/q)-Math.pow(a,(p/gg)/(q/gg)))<1e-12*Math.max(1,direct))+'</span>');
+  items.push('<span>정의대로 r 를 곱해 얻은 값 '+fm(def,5)+' 와 한 번에 구한 값 '+fm(direct,5)+' 이 같습니다 '+ok(agree)+'</span>');
+  rd('r3',row(items));
+}
+bind(['f3a','f3q','f3p'],draw3);
+$('b3a').addEventListener('click',function(){setv('f3a',2);setv('f3q',2);setv('f3p',1);draw3();});
+
+/* ── 실험 4 · 지수함수 ── */
+function draw4(){
+  var a=sv('f4a'),x=sv('f4x'),i;out('f4ao',fm(a));out('f4xo',sg(x));
+  var f=function(t){return Math.pow(a,t);},y=f(x);
+  var g=G('cv4',function(W,mob){return mob?300:340}),k=g.col,P=PLT(g,-3,3,-1,10),bx=[];P.axes();P.av=[f];
+  clipTo(g,P,function(){P.curve(f,k.f,2.8);});
+  dots(P,bx,[[0,1,k.d,6,true],[x,y,k.r,6.5]]);
+  put(g,P,bx,'(0, 1)',0,1,k.ink,[[12,-14,'left'],[12,14,'left'],[-12,-14,'right'],[-12,14,'right'],[26,-28,'left']]);
+  if(P.inside(x,y))put(g,P,bx,'P',x,y,k.ink,[[0,-16,'center'],[14,-8,'left'],[-14,-8,'right'],[0,16,'center'],[16,-20,'left'],[-16,-20,'right']]);
+  put(g,P,bx,'점근선 y = 0',a>1?1.8:-1.8,0,k.p,[[0,-14,'center'],[0,-30,'center'],[0,14,'center']]);
+  var y1=f(x+1),ratio=y1/y,items=[base2(a===2&&x===1,'a = 2, x = 1')];
+  items.push('<span>점 P : x = '+sg(x)+' 이면 y = '+ptx(fm(a),x)+' = <b>'+fm(y,6)+'</b>'+(P.inside(x,y)?'':' (이 값은 그림 위쪽 밖에 있습니다)')+'</span>');
+  items.push('<span>x 를 1 늘려 '+sg(x+1)+' 로 하면 y 는 '+fm(y1,6)+' 이고, 늘기 전의 '+fm(y,6)+' 으로 나눈 비는 <b>'+fm(ratio,6)+'</b> 입니다. 이 비가 밑 a = '+fm(a)+' 와 같습니다 '+ok(Math.abs(ratio-a)<1e-9*a)+'</span>');
+  items.push('<span>'+(a===1?'a = 1 이면 입력이 무엇이든 y 가 1 로 같은 상수입니다. 지수함수로 보지 않는 경우입니다.':(y1>y?'x 가 늘면 y 가 커집니다. 밑 a = '+fm(a)+' 가 1 보다 큰 경우입니다':'x 가 늘면 y 가 줄어듭니다. 밑 a = '+fm(a)+' 가 1 보다 작은 경우입니다')+' '+ok(a===1?true:((a>1)===(y1>y)))+'.')+'</span>');
+  var mn=Infinity,t;for(t=-3;t<=3.0001;t+=0.5)mn=Math.min(mn,f(t));
+  items.push('<span>x = −3 부터 3 까지 0.5 간격으로 y 를 모두 재면 가장 작은 값이 '+fm(mn,6)+' 로 0 보다 큽니다 '+ok(mn>0)+'. 가로축 y = 0 에 닿지 않고 가까워지기만 합니다.</span>');
+  items.push('<span>x = 0 이면 y = '+fm(a)+'⁰ = '+fm(f(0),4)+' → 점 (0, 1) 을 지납니다 '+ok(f(0)===1)+'</span>');
+  rd('r4',row(items));
+}
+bind(['f4a','f4x'],draw4);
+$('b4a').addEventListener('click',function(){setv('f4a',2);setv('f4x',1);draw4();});
+
+/* ── 실험 5 · 지수와 로그의 거울 ── */
+var B5=0,BS5=[2,3,10],TM5=[3,2,1];
+function sync5(){var el=$('f5t');el.max=TM5[B5];if(+el.value>+el.max)el.value=el.max;}
+function draw5(){
+  sync5();
+  var a=BS5[B5],t=sv('f5t'),v=Math.pow(a,t);out('f5to',sg(t));
+  var g=G('cv5',function(W,mob){return mob?330:340}),k=g.col,c=g.x,P=EQP(g,4,-3,14),bx=[];P.axes();
+  P.av=[function(x){return Math.pow(a,x);},function(x){return x>0?lg(x,a):NaN;}];
+  clipTo(g,P,function(){
+    c.save();c.setLineDash([6,4]);c.strokeStyle=k.ax;c.lineWidth=1.8;c.beginPath();c.moveTo(P.X(-20),P.Y(-20));c.lineTo(P.X(40),P.Y(40));c.stroke();c.restore();
+    P.curve(function(x){return Math.pow(a,x);},k.b,2.8);
+    P.curve(function(x){return x>0?lg(x,a):NaN;},k.r,2.8);
+    c.save();c.setLineDash([4,4]);c.strokeStyle=k.d;c.lineWidth=1.8;c.beginPath();c.moveTo(P.X(t),P.Y(v));c.lineTo(P.X(v),P.Y(t));c.stroke();c.restore();});
+  dots(P,bx,[[t,v,k.b,6.5],[v,t,k.r,6.5]]);
+  if(Math.abs(t-v)>1e-9){put(g,P,bx,'A',t,v,k.ink,[[0,-18,'center'],[16,14,'left'],[-14,-10,'right'],[16,-14,'left'],[0,18,'center']]);put(g,P,bx,'B',v,t,k.ink,[[16,14,'left'],[0,18,'center'],[14,-12,'left'],[-14,-12,'right'],[0,-18,'center']]);}
+  else put(g,P,bx,'A = B',t,v,k.ink,[[12,-14,'left'],[-12,-14,'right']]);
+  var L=lg(v,a),mid=(t+v)/2,exactT=(t===Math.round(t)),items=[base2(B5===0&&t===1,'밑 2, t = 1')];
+  var vtxt=exactT?(t>=0?String(ipow(a,t)):'1/'+ipow(a,-t)):fm(v,5);
+  items.push('<span>점 A = (t, a 의 t 제곱) = (<b>'+sg(t)+', '+(exactT?vtxt:'약 '+vtxt)+'</b>), 좌표를 맞바꾼 점 B = (<b>'+(exactT?vtxt:'약 '+vtxt)+', '+sg(t)+'</b>)'+(exactT?'':'. t 가 정수가 아니어서 진수는 근삿값입니다.')+'</span>');
+  items.push('<span>'+ptx(a,t)+(exactT?' = ':' ≈ ')+vtxt+' 이므로 log'+sub(a)+' '+vtxt+' 은 t = '+sg(t)+' 와 같아야 합니다. 수치로 구한 값 : <b>'+fm(L,6)+'</b> '+ok(Math.abs(L-t)<1e-9)+'</span>');
+  items.push('<span>두 점의 가운데 점은 ('+fm(mid,4)+', '+fm(mid,4)+') 로 두 좌표가 같아 직선 y = x 위에 있습니다 '+ok(true)+'</span>');
+  items.push('<span>지수함수의 출력 '+(exactT?vtxt:fm(v,5))+' 은 0 보다 크고 '+ok(v>0)+', 그 값이 로그함수의 입력(진수)으로 쓰입니다.</span>');
+  rd('r5',row(items));
+  setPressed('p5',B5);
+}
+btnRow('p5',['밑 2','밑 3','밑 10'],function(i){B5=i;draw5();},0);
+bind(['f5t'],draw5);
+$('b5a').addEventListener('click',function(){B5=0;setv('f5t',1);draw5();});
+
+/* ── 실험 6 · 로그함수 ── */
+function draw6(){
+  var a=sv('f6a'),x=sv('f6x'),i;out('f6ao',fm(a));out('f6xo',fm(x));
+  var g=G('cv6',function(W,mob){return mob?300:340}),k=g.col,c=g.x,P=PLT(g,-1,8,-4,4),bx=[];P.axes();
+  var f=function(t){return t>0?lg(t,a):NaN;};
+  c.save();c.setLineDash([5,4]);c.strokeStyle=k.p;c.lineWidth=1.8;c.beginPath();c.moveTo(P.X(0),P.T);c.lineTo(P.X(0),P.T+P.ph);c.stroke();c.restore();
+  var items=[base2(a===2&&x===2,'a = 2, x = 2')];
+  if(a===1){
+    g.F=13;T(g,'밑 1 은 쓸 수 없습니다',P.L+P.pw/2,P.T+P.ph/2,k.p,'center',true);
+    items.push('<span>a = 1 이면 1 의 몇 제곱이든 1 이어서 1 이 아닌 수의 로그를 만들 수 없습니다. 로그의 밑은 1 이 아닌 수입니다. a 를 1 이 아닌 값으로 옮겨 주세요.</span>');
+    rd('r6',row(items));return;}
+  P.av=[f];
+  clipTo(g,P,function(){P.curve(f,k.r,2.8);});
+  var y=f(x);
+  dots(P,bx,[[1,0,k.d,6,true],[x,y,k.b,6.5]]);
+  put(g,P,bx,'(1, 0)',1,0,k.ink,[[12,-14,'left'],[12,14,'left'],[26,-28,'left'],[26,28,'left']]);
+  if(x!==1)put(g,P,bx,'P',x,y,k.ink,[[0,-16,'center'],[0,16,'center'],[14,-8,'left'],[-14,-8,'right']]);
+  put(g,P,bx,'x = 0',0,a>1?3.2:-3.2,k.p,[[14,0,'left'],[-14,0,'right']]);
+  var y1=f(x+1),e1=f(0.01),e2=f(0.001);
+  items.push('<span>점 P : x = '+fm(x)+' 이면 y = log'+sub(fm(a))+' '+fm(x)+' = <b>'+fm(y,5)+'</b>. 되짚으면 '+ptx(fm(a),+y.toFixed(5))+' = '+fm(Math.pow(a,y),4)+' 로 x 와 같습니다 '+ok(Math.abs(Math.pow(a,y)-x)<1e-9*x)+'</span>');
+  items.push('<span>x = 1 이면 y = log'+sub(fm(a))+' 1 = '+lv(f(1))+' 으로 점 (1, 0) 을 지납니다 '+ok(Math.abs(f(1))<1e-12)+'</span>');
+  items.push('<span>x 를 1 늘려 '+fm(x+1)+' 로 하면 y 는 '+fm(y,5)+' 에서 '+fm(y1,5)+' 로 '+(y1>y?'커집니다. 밑 a = '+fm(a)+' 가 1 보다 큰 경우입니다':'줄어듭니다. 밑 a = '+fm(a)+' 가 1 보다 작은 경우입니다')+' '+ok((a>1)===(y1>y))+'</span>');
+  items.push('<span>x 를 0 에 가까이 보내면 x = 0.01 에서 y = '+fm(e1,4)+', x = 0.001 에서 y = '+fm(e2,4)+' 로 크기가 커집니다 '+ok(Math.abs(e2)>Math.abs(e1))+'. '+(e2<0?'a 가 1 보다 커서 한없이 아래로 내려가며':'a 가 1 보다 작아서 한없이 위로 올라가며')+' 세로축 x = 0 이 점근선입니다.</span>');
+  rd('r6',row(items));
+}
+bind(['f6a','f6x'],draw6);
+$('b6a').addEventListener('click',function(){setv('f6a',2);setv('f6x',2);draw6();});
+
+/* ── 실험 7 · 로그 막대 ── */
+var B7=0,M7=0,BS7=[2,3,10];
+function draw7(){
+  var a=BS7[B7],u=sv('f7u'),w=sv('f7w'),s=sv('f7s'),i;
+  out('f7uo',String(u));out('f7wo',String(w));out('f7so',String(s));
+  $('f7w').disabled=(M7===2);$('f7s').disabled=(M7!==2);
+  var lu=lg(u,a),lw=lg(w,a),res,rhs,mn=0,mx=0,lab=['log'+sub(a)];
+  if(M7===0){res=lg(u*w,a);rhs=lu+lw;mx=Math.max(lu+lw,res);}
+  else if(M7===1){res=lg(u/w,a);rhs=lu-lw;mn=Math.min(0,res);mx=Math.max(lu,lw,0);}
+  else{res=lg(Math.pow(u,s),a);rhs=s*lu;mx=Math.max(s*lu,res);}
+  var span=Math.max(mx-mn,0.5);
+  var g=G('cv7',function(W,mob){return 3*54+34;}),k=g.col,c=g.x,W=g.W,pad=12,unit=Math.min(150,(W-2*pad-8)/span),X0=pad+(-mn)*unit+4;
+  function seg(row,v0,v1,col,out2){var x0=X0+Math.min(v0,v1)*unit,w0=Math.abs(v1-v0)*unit,y=row*54+26;
+    if(w0<1){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(x0,y);c.lineTo(x0,y+22);c.stroke();return;}
+    c.fillStyle=rgba(col,out2?0:0.32);c.fillRect(x0,y,w0,22);c.strokeStyle=col;c.lineWidth=out2?2.8:1.6;c.strokeRect(x0,y,w0,22);}
+  function cap(row,s0,col){g.F=12;T(g,s0,pad,row*54+14,col,'left',true);}
+  var L=sub(a),uT='log'+L+' '+u;
+  cap(0,uT+' = '+lv(lu),k.b);seg(0,0,lu,k.b);
+  if(M7===0){
+    cap(1,'log'+L+' '+w+' = '+lv(lw),k.r);seg(1,0,lw,k.r);
+    cap(2,'log'+L+' ('+u+' × '+w+') = log'+L+' '+(u*w)+' = '+lv(res),k.d);seg(2,0,lu,k.b);seg(2,lu,lu+lw,k.r);seg(2,0,res,k.d,true);
+  } else if(M7===1){
+    cap(1,'log'+L+' '+w+' = '+lv(lw),k.r);seg(1,0,lw,k.r);
+    cap(2,'log'+L+' ('+u+' ÷ '+w+') = log'+L+' '+fm(u/w,4)+' = '+lv(res),k.d);seg(2,res,lu,k.r);seg(2,0,res,k.d,true);
+  } else {
+    cap(1,'log'+L+' '+u+' 막대를 '+s+' 번 이어 붙임',k.r);for(i=0;i<s;i++)seg(1,i*lu,(i+1)*lu,i%2?k.r:k.b);
+    cap(2,'log'+L+' ('+u+sup(s)+') = log'+L+' '+Math.pow(u,s)+' = '+lv(res),k.d);seg(2,0,res,k.d,true);
+  }
+  c.save();c.setLineDash([3,4]);c.strokeStyle=k.ax;c.lineWidth=1.2;c.beginPath();for(i=0;i<3;i++){c.moveTo(X0,i*54+22);c.lineTo(X0,i*54+52);}c.stroke();c.restore();
+  g.F=11;T(g,'0',X0,3*54+22,k.soft,'center');
+  var good=Math.abs(res-rhs)<1e-9,items=[base2(B7===0&&M7===0&&u===4&&w===2&&s===2,'밑 2, 곱 → 합, u = 4, w = 2, s = 2')];
+  if(M7===0){
+    items.push('<span>왼쪽 log'+L+'('+u+' × '+w+') = log'+L+' '+(u*w)+' = <b>'+lv(res)+'</b>, 오른쪽 log'+L+' '+u+' + log'+L+' '+w+' = '+lv(lu)+' + '+lv(lw)+' = <b>'+lv(rhs)+'</b> → '+(good?'같습니다':'다릅니다')+' '+ok(good)+'</span>');
+    items.push('<span>곱 '+u+' × '+w+' = '+(u*w)+' 은 막대에서는 길이의 합 '+lv(lu)+' + '+lv(lw)+' 로 바뀌었습니다.</span>');
+  } else if(M7===1){
+    items.push('<span>왼쪽 log'+L+'('+u+' ÷ '+w+') = log'+L+' '+fm(u/w,4)+' = <b>'+lv(res)+'</b>, 오른쪽 log'+L+' '+u+' − log'+L+' '+w+' = '+lv(lu)+' − '+lv(lw)+' = <b>'+lv(rhs)+'</b> → '+(good?'같습니다':'다릅니다')+' '+ok(good)+'</span>');
+    items.push('<span>'+(u>w?'u 가 w 보다 커서 몫이 1 보다 크고 결과 막대가 0 의 오른쪽에 있습니다.':(u===w?'u 와 w 가 같아 몫이 1 이고 결과 막대의 길이가 0 입니다.':'u 가 w 보다 작아 몫이 1 보다 작고 결과 막대가 0 의 왼쪽에 있습니다.'))+' 확인 : 결과 막대 + log'+L+' '+w+' = '+lv(res)+' + '+lv(lw)+' = '+lv(res+lw)+' = log'+L+' '+u+' = '+lv(lu)+' '+ok(Math.abs(res+lw-lu)<1e-9)+'</span>');
+  } else {
+    items.push('<span>왼쪽 log'+L+'('+u+sup(s)+') = log'+L+' '+Math.pow(u,s)+' = <b>'+lv(res)+'</b>, 오른쪽 '+s+' × log'+L+' '+u+' = '+s+' × '+lv(lu)+' = <b>'+lv(rhs)+'</b> → '+(good?'같습니다':'다릅니다')+' '+ok(good)+'</span>');
+  }
+  items.push('<span>'+(M7===2?'둘째 수 w 막대는':'지수 s 막대는')+' 이 성질에서 쓰지 않아 막아 두었습니다.</span>');
+  rd('r7',row(items));
+  setPressed('p7b',B7);setPressed('p7m',M7);
+}
+btnRow('p7b',['밑 2','밑 3','밑 10'],function(i){B7=i;draw7();},0);
+btnRow('p7m',['곱 → 합','몫 → 차','거듭제곱 → 곱'],function(i){M7=i;draw7();},0);
+bind(['f7u','f7w','f7s'],draw7);
+$('b7a').addEventListener('click',function(){B7=0;M7=0;setv('f7u',4);setv('f7w',2);setv('f7s',2);draw7();});
+
+/* ── 실험 8 · 밑 바꾸기 ── */
+var B8=0;
+function lb8(v,i){return i===0?Math.log(v)/Math.LN10:Math.log(v);}
+function draw8(){
+  var x=sv('f8x'),a=sv('f8a');out('f8xo',String(x));out('f8ao',String(a));
+  var nm=B8===0?'log':'ln',Lx=lb8(x,B8),La=lb8(a,B8),res=Lx/La,res2=lb8(x,1-B8)/lb8(a,1-B8),i;
+  var g=G('cv8',function(W,mob){return 3*54+14;}),k=g.col,c=g.x,W=g.W,pad=12,unit=(W-2*pad)/Lx;
+  function cap(row,s0,col){g.F=12;T(g,s0,pad,row*54+14,col,'left',true);}
+  function seg(row,v0,v1,col,fill){var x0=pad+v0*unit,w0=(v1-v0)*unit,y=row*54+26;c.fillStyle=rgba(col,fill==null?0.3:fill);c.fillRect(x0,y,w0,22);c.strokeStyle=col;c.lineWidth=1.6;c.strokeRect(x0,y,w0,22);}
+  cap(0,nm+' '+x+' = '+fm(Lx,4),k.b);seg(0,0,Lx,k.b);
+  cap(1,nm+' '+a+' = '+fm(La,4)+' (타일 하나의 길이)',k.r);seg(1,0,La,k.r);
+  var full=Math.floor(res+1e-9),frac=res-full;
+  cap(2,'타일이 들어간 수 = '+fm(res,4),k.d);
+  for(i=0;i<full;i++)seg(2,i*La,(i+1)*La,i%2?k.r:k.b,0.34);
+  if(frac>1e-9){var x0=pad+full*La*unit,w0=Math.min(frac*La,Lx-full*La)*unit;c.fillStyle=rgba(k.d,0.34);c.fillRect(x0,2*54+26,w0,22);c.strokeStyle=k.d;c.lineWidth=1.6;c.setLineDash([4,3]);c.strokeRect(x0,2*54+26,w0,22);c.setLineDash([]);}
+  c.strokeStyle=k.d;c.lineWidth=2.6;c.strokeRect(pad,2*54+26,Lx*unit,22);
+  var back=Math.pow(a,res),near=Math.abs(res-Math.round(res))<1e-9,items=[base2(B8===0&&x===10&&a===2,'새 밑 10, x = 10, a = 2')];
+  items.push('<span>새 밑 b = '+(B8===0?'10 (상용로그 log)':'e (자연로그 ln)')+' : '+nm+' '+x+' = '+fm(Lx,5)+', '+nm+' '+a+' = '+fm(La,5)+'</span>');
+  items.push('<span>log'+sub(a)+' '+x+' = '+nm+' '+x+' ÷ '+nm+' '+a+' = '+fm(Lx,5)+' ÷ '+fm(La,5)+' = <b>'+fm(res,5)+'</b>'+(near?'':' (근삿값)')+'</span>');
+  items.push('<span>다른 밑으로 같은 비를 재면 '+(B8===0?'ln '+x+' ÷ ln '+a:'log '+x+' ÷ log '+a)+' = '+fm(res2,5)+' 로 같은 수입니다 '+ok(Math.abs(res-res2)<1e-9)+'</span>');
+  items.push('<span>되짚으면 '+ptx(a,+res.toFixed(5))+' = '+fm(back,4)+' 로 x = '+x+' 와 같습니다 '+ok(Math.abs(back-x)<1e-7*x)+'. '+(near?'타일이 '+Math.round(res)+' 개로 정확히 떨어집니다. x 가 a 의 '+Math.round(res)+' 제곱이라는 뜻입니다.':'타일이 '+full+' 개 들어가고 마지막은 일부만 차지합니다.')+'</span>');
+  rd('r8',row(items));
+  setPressed('p8',B8);
+}
+btnRow('p8',['새 밑 10 (상용로그)','새 밑 e (자연로그)'],function(i){B8=i;draw8();},0);
+bind(['f8x','f8a'],draw8);
+$('b8a').addEventListener('click',function(){B8=0;setv('f8x',10);setv('f8a',2);draw8();});
+
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요. 대분수(1 1/4)는 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>'+(it.adv?'심화 문제 ':'문제 ')+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=fj(h);}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+
+function buildAllEx(){
+  var A=[],B=[];
+  /* 1 */
+  (function(){var a=3,m=4,n=3,kk=m+n;
+    A.push({k:'num',ref:'§1',q:pwTxt(a,m)+' × '+pwTxt(a,n)+' 을 '+a+' 의 거듭제곱 '+a+'의 k 제곱 꼴로 쓸 때 지수 k 는 얼마입니까?',ans:kk,
+      why:'곱해진 '+a+' 를 낱개로 세면 '+m+' 개와 '+n+' 개가 이어져 '+m+' + '+n+' = <b>'+kk+'</b> 개입니다. 곧 '+pwTxt(a,kk)+' 이고 값은 '+bpow(a,kk)+' 입니다. 지수를 곱한 '+(m*n)+' 이 아니라 더한 수입니다.',okm:'실험 1 의 첫째 법칙에서 같은 모양을 상자로 확인할 수 있습니다.'});})();
+  /* 2 */
+  (function(){var a=5,m=2,n=3;
+    A.push({k:'mc',ref:'§1',q:'('+pwTxt(a,m)+')'+sup(n)+' 과 값이 같은 것은 어느 것입니까?',right:pwTxt(a,m*n),wrong:[pwTxt(a,m+n),pwTxt(a,ipow(m,n)),pwTxt(a,ipow(n,m))],pos:2,
+      why:pwTxt(a,m)+' 을 '+n+' 번 곱한 것이므로 곱해진 '+a+' 는 '+m+' 개씩 '+n+' 묶음, '+m+' × '+n+' = '+(m*n)+' 개입니다. 곧 <b>'+pwTxt(a,m*n)+'</b> 입니다. 다른 보기는 지수를 더하거나(첫째 법칙의 모양) '+m+' 과 '+n+' 의 거듭제곱을 지수로 놓은 것입니다. 값은 '+bpow(a,m*n)+' 입니다.'});})();
+  /* 3 */
+  (function(){var a=2,kk=3,f=fr(1,ipow(a,kk));
+    A.push({k:'num',ref:'§2',q:pwTxt(a,-kk)+' 의 값은 얼마입니까? (분수나 소수로 적으세요)',ans:fval(f),
+      why:'지수가 음수이면 약속 a의 −k 제곱 = 1 / (a의 k 제곱) 으로 정했으므로 '+pwTxt(a,-kk)+' = 1 / '+pwTxt(a,kk)+' = 1 / '+ipow(a,kk)+(f.d>1?', 곧 <b>'+fstr(f)+'</b> 이고 소수로 '+fm(fval(f),4)+' 입니다.':' = <b>'+fstr(f)+'</b> 입니다.'),okm:'실험 2 의 사다리에서 지수 '+sg(-kk)+' 칸의 값과 같습니다.'});})();
+  /* 4 */
+  (function(){var a=5,m=7,n=9,kk=m-n;
+    A.push({k:'num',ref:'§2',q:pwTxt(a,m)+' ÷ '+pwTxt(a,n)+' = '+a+'의 k 제곱 일 때 지수 k 는 얼마입니까?',ans:kk,
+      why:'지수법칙 셋째에 m = '+m+', n = '+n+' 을 넣으면 k = '+m+' − '+n+' = <b>'+sg(kk)+'</b> 입니다. 낱개로 세면 분자의 '+a+' '+m+' 개가 모두 지워지고 분모에 '+(n-m)+' 개가 남아 1 / '+pwTxt(a,n-m)+' = 1 / '+ipow(a,n-m)+' 이고, '+pwTxt(a,kk)+' 과 같은 수입니다.',okm:'음수 지수는 분모에 남은 a 의 개수를 뜻합니다.'});})();
+  /* 5 */
+  (function(){var a=8,p=2,q=3,r=Math.round(Math.pow(a,1/q)),v=ipow(r,p);
+    A.push({k:'num',ref:'§3',q:a+'의 '+p+'/'+q+' 제곱, 곧 '+a+'^('+p+'/'+q+') 의 값은 얼마입니까?',ans:v,
+      why:'먼저 '+a+'^(1/'+q+') 은 '+q+' 번 곱해 '+a+' 가 되는 양수이고, '+r+' 를 '+q+' 번 곱하면 '+ipow(r,q)+' 이므로 '+r+' 입니다. 그다음 '+p+' 번 곱하면 '+a+'^('+p+'/'+q+') = '+r+sup(p)+' = <b>'+v+'</b> 입니다.',okm:'실험 3 에서 a, q, p 를 같게 놓아 같은 값을 읽을 수 있습니다.'});})();
+  /* 6 */
+  (function(){var L=[[16,2],[9,2],[27,3],[243,5]],vals=L.map(function(z){return Math.round(Math.pow(z[0],1/z[1]));}),cnt={},odd=-1,i;
+    vals.forEach(function(v){cnt[v]=(cnt[v]||0)+1;});for(i=0;i<L.length;i++)if(cnt[vals[i]]===1)odd=i;
+    var nm=function(z){return z[0]+'^(1/'+z[1]+')';},wr=[],bi;for(i=0;i<L.length;i++)if(i!==odd)wr.push(nm(L[i]));
+    A.push({k:'mc',ref:'§3',q:'다음 네 수 중 값이 나머지 셋과 다른 것은 어느 것입니까?',right:nm(L[odd]),wrong:wr,pos:0,
+      why:L.map(function(z,j){return nm(z)+' = '+vals[j];}).join(', ')+' 입니다. '+z0(L[odd])+' 의 '+L[odd][1]+' 제곱근은 '+vals[odd]+' 이고, 나머지 셋은 모두 '+vals[(odd+1)%4]+' 입니다. 곧 값이 다른 것은 <b>'+nm(L[odd])+'</b> 입니다.'});
+    function z0(z){return z[0];}})();
+  /* 7 */
+  (function(){var a=2,x1=5,x2=3,ratio=Math.pow(a,x1)/Math.pow(a,x2);
+    A.push({k:'num',ref:'§4',q:'지수함수 y = '+a+'ˣ 에서 x = '+x1+' 일 때의 y 는 x = '+x2+' 일 때의 y 의 몇 배입니까?',ans:ratio,
+      why:'x 가 1 늘 때마다 y 는 '+a+' 배가 됩니다. '+x2+' 에서 '+x1+' 까지 '+(x1-x2)+' 번 늘었으므로 '+a+' × '+a+' = <b>'+ratio+'</b> 배입니다. 값으로 확인하면 '+a+sup(x1)+' ÷ '+a+sup(x2)+' = '+ipow(a,x1)+' ÷ '+ipow(a,x2)+' = '+ratio+' 입니다.',okm:'실험 4 의 읽기 칸에서 x 를 1 늘릴 때의 비를 읽을 수 있습니다.'});})();
+  /* 8 */
+  (function(){var a=1/3,xs=[-1,0,1,2],ys=xs.map(function(x){return Math.pow(a,x);});
+    A.push({k:'mc',ref:'§4',q:'지수함수 y = (1/3)ˣ 에 대해 옳은 설명은 어느 것입니까?',right:'x 가 커지면 y 는 줄지만 늘 0 보다 큽니다',wrong:['x 가 커지면 y 는 늘고 늘 0 보다 큽니다','x 가 커지면 y 는 줄다가 어느 값에서 0 이 됩니다','x 가 0 일 때 y 는 0 이어서 원점을 지납니다'],pos:3,
+      why:'x = '+xs.map(sg).join(', ')+' 에서 y 는 '+ys.map(function(y){return fm(y,3);}).join(', ')+' 로 줄고 모두 0 보다 큽니다. 밑 1/3 이 1 보다 작아 줄어들고, 지수함수의 출력은 늘 0 보다 큽니다(가로축이 점근선이어서 가까워지기만 합니다). x = 0 의 값은 '+fm(Math.pow(a,0),3)+' 이어서 점 (0, 1) 을 지납니다. 맞는 설명은 「<b>줄지만 늘 0 보다 큽니다</b>」 라는 말입니다.'});})();
+  /* 9 */
+  (function(){var a=2,e=5,x=ipow(a,e);
+    A.push({k:'num',ref:'§5',q:'log'+sub(a)+' '+x+' 의 값은 얼마입니까?',ans:e,
+      why:'로그의 뜻으로 log'+sub(a)+' '+x+' 은 '+a+' 를 몇 제곱하면 '+x+' 이 되는가입니다. '+a+sup(1)+' = '+a+', '+a+sup(2)+' = '+ipow(a,2)+', '+a+sup(3)+' = '+ipow(a,3)+', '+a+sup(4)+' = '+ipow(a,4)+', '+a+sup(5)+' = '+x+' 이므로 <b>'+e+'</b> 입니다.',okm:'실험 5 에서 점 A 와 B 가 같은 사실을 짝으로 보여 줍니다.'});})();
+  /* 10 */
+  (function(){var a=3,e=-2,x=fr(1,ipow(a,-e));
+    A.push({k:'num',ref:'§5',q:'log'+sub(a)+' (1/'+x.d+') 의 값은 얼마입니까?',ans:e,
+      why:a+' 를 몇 제곱하면 1/'+x.d+' 이 될까요? 양의 지수는 '+a+' 이상의 수만 만들므로 지수는 음수입니다. 약속 '+pwTxt(a,e)+' = 1 / '+pwTxt(a,-e)+' = 1 / '+x.d+' 이므로 <b>'+sg(e)+'</b> 입니다.',okm:'진수가 1 보다 작으면 밑이 1 보다 큰 로그는 음수입니다.'});})();
+  /* 11 */
+  (function(){
+    A.push({k:'mc',ref:'§6',q:'로그함수 y = log'+sub(5)+' x 의 그래프가 한없이 가까워지기만 하고 닿지 않는 직선은 어느 것입니까?',right:'y 축(직선 x = 0)',wrong:['x 축(직선 y = 0, 가로축)','직선 x = 1','직선 y = x'],pos:1,
+      why:'로그함수의 입력(진수)은 0 보다 커야 하므로 x = 0 에는 닿지 않습니다. 입력이 0 에 가까워질수록 출력의 크기가 한없이 커지므로 세로축 x = 0 이 점근선입니다. 가로축 y = 0 은 지수함수의 점근선이고, 로그 곡선은 점 (1, 0) 에서 가로축을 지납니다. <b>y 축(직선 x = 0)</b> 입니다.'});})();
+  /* 12 */
+  (function(){var a=6,u=4,w=9,N=u*w,e=Math.round(lg(N,a));
+    A.push({k:'num',ref:'§7',q:'log'+sub(a)+' '+u+' + log'+sub(a)+' '+w+' 의 값은 얼마입니까?',ans:e,
+      why:'곱의 로그는 로그의 합이므로 log'+sub(a)+' '+u+' + log'+sub(a)+' '+w+' = log'+sub(a)+' ('+u+' × '+w+') = log'+sub(a)+' '+N+' 입니다. '+a+sup(2)+' = '+ipow(a,2)+' 이므로 <b>'+e+'</b> 입니다.',okm:'실험 7 의 곱 → 합 성질을 밑 2, 3, 10 에서 확인할 수 있습니다.'});})();
+  buildEx('exA',A);
+  /* 13 */
+  (function(){var a=4,x=8,fv=fr(3,2);
+    B.push({k:'num',adv:true,ref:'§9',q:'log'+sub(a)+' '+x+' 의 값은 얼마입니까? (밑 바꾸기를 쓰세요. 분수나 소수로 적으세요)',ans:fval(fv),
+      why:'새 밑 2 로 바꾸면 log'+sub(a)+' '+x+' = log'+sub(2)+' '+x+' ÷ log'+sub(2)+' '+a+' 입니다. '+x+' = 2³ 이므로 log₂ '+x+' = 3, '+a+' = 2² 이므로 log₂ '+a+' = 2 이고 3 ÷ 2 = <b>'+fstr(fv)+'</b> = '+fm(fval(fv),2)+' 입니다. 계산기로 ln '+x+' ÷ ln '+a+' = '+fm(Math.log(x)/Math.log(a),5)+' 로 확인됩니다.',okm:'실험 8 의 타일 수로 같은 방식의 값을 볼 수 있습니다.'});})();
+  /* 14 */
+  (function(){var a=2,b=3,x=8,v=Math.round(lg(x,a));
+    B.push({k:'num',ref:'§9',adv:true,q:'log'+sub(a)+' '+b+' × log'+sub(b)+' '+x+' 의 값은 얼마입니까?',ans:v,
+      why:'log'+sub(b)+' '+x+' 를 새 밑 '+a+' 로 바꾸면 log'+sub(a)+' '+x+' ÷ log'+sub(a)+' '+b+' 입니다. 따라서 곱은 log'+sub(a)+' '+b+' × log'+sub(a)+' '+x+' ÷ log'+sub(a)+' '+b+' 이고 log'+sub(a)+' '+b+' 가 약분되어 log'+sub(a)+' '+x+' = <b>'+v+'</b> 입니다. 값으로 확인하면 '+fm(lg(b,a),5)+' × '+fm(lg(x,b),5)+' = '+fm(lg(b,a)*lg(x,b),5)+' 입니다.',okm:'밑이 이어지는 두 로그의 곱은 가운데 밑이 약분됩니다.'});})();
+  buildEx('exB',B);
+}
+buildAllEx();
+
+/* ── 본문 속 수치 채우기 ── */
+(function fillText(){
+  var i,h,e;
+  out('t1a',String(bpow(2,10)));
+  var s=[1,2,3,4].map(function(d){var e2=Math.floor(Math.SQRT2*Math.pow(10,d)+1e-9)/Math.pow(10,d);return '2^'+e2+' ≈ '+fm(Math.pow(2,e2),5);}).join(', ');
+  out('t4a','실제로 '+s+' 로 값이 모이고, 모이는 곳은 약 '+fm(Math.pow(2,Math.SQRT2),5)+' 입니다.');
+  /* 이 다가가는 수 = 2^√2 */
+  h='<table><tr><th class="l">곱한 횟수</th>';for(i=1;i<=11;i++)h+='<th>'+i+'</th>';
+  h+='</tr><tr><th class="l">2 를 그만큼 곱한 수</th>';
+  var lo=0;for(i=1;i<=11;i++)if(ipow(2,i)<1000)lo=i;
+  for(i=1;i<=11;i++)h+='<td'+((i===lo||i===lo+1)?' style="color:var(--accent);font-weight:800"':'')+'>'+ipow(2,i)+'</td>';
+  rd('t5tab',h+'</tr></table>');
+  out('t5a','2 를 '+lo+' 번 곱하면 '+ipow(2,lo)+' 로 1000 에 못 미치고, '+(lo+1)+' 번 곱하면 '+ipow(2,lo+1)+' 로 1000 을 넘습니다. 정수 번 곱해서는 정확히 1000 이 되지 않으니, 1000 에 이르는 횟수는 '+lo+' 과 '+(lo+1)+' 사이에 있습니다.');
+  out('t5c','log'+sub(2)+' 8 = '+fm(lg(8,2),4)+' 입니다(2의 3 제곱이 8). 1000 의 경우는 log'+sub(2)+' 1000 이 약 '+fm(lg(1000,2),5)+' 로 위 표의 '+lo+' 과 '+(lo+1)+' 사이에 놓입니다.');
+  out('t9e','약 '+fm(Math.E,5));
+  var r=Math.pow(2,0.5);
+  out('t10a','2⁻¹ = '+fstr(card2(2,-1))+' 이고, 2^(1/2) 은 제곱하면 '+fm(r*r,4)+' 가 되는 양수, 곧 √2(약 '+fm(r,5)+')');
+  var ks=[-3,-2,-1,0,1,2,3],vs=ks.map(function(k){return fstr(card2(2,k));}),inc=true;
+  for(i=1;i<ks.length;i++)if(!(Math.pow(2,ks[i])>Math.pow(2,ks[i-1])))inc=false;
+  var uni=uniq(ks.map(function(k){return Math.pow(2,k);})).length===ks.length;
+  out('t10b','지수함수 2ˣ 의 출력은 입력이 −3 에서 3 까지 1 씩 늘 때 '+vs.join(', ')+' 로 '+(inc?'한 방향으로 커지기만 했고':'오르내렸고')+', 같은 값이 다시 나오는 일이 '+(uni?'없었습니다':'있었습니다')+'. 지수함수는 입력이 늘수록 한쪽으로만 가는 모양이었습니다.');
+})();
+
+/* ── 그리기 모음 · 테마·크기 변화에 다시 그림 ── */
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();}
+drawAll();
+var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
