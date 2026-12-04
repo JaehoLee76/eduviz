@@ -51,5 +51,9 @@ window.ADP_LABS = [
   { no:'0012', href:'labs/0012-calc10-parametric-polar.html', part:'미적분학', type:'매개변수 곡선과 극좌표', order:'10장',
     title:'매개변수 곡선과 극좌표 — y=f(x) 로 못 쓰는 곡선', sub:'10장 · 매개변수 기울기·길이·극좌표 곡선·넓이',
     desc:'y=f(x) 로 쓸 수 없는 곡선을 매개변수와 극좌표로 적고, 연쇄법칙으로 기울기를, 꺾은선·부채꼴 조각으로 길이와 넓이를 구합니다.',
+    done:true },
+  { no:'0013', href:'labs/0013-calc11-sequences-series.html', part:'미적분학', type:'수열과 급수', order:'11장',
+    title:'수열과 급수 — 끝없이 더하면 값이 정해지는가', sub:'11장 · 수열의 극한·등비급수·조화급수·판정법·테일러 급수',
+    desc:'끝없이 더하는 합이 언제 값을 갖는지 묻고, 등비급수·조화급수·적분 판정을 거쳐 e^x·sin x 를 다항식 급수로 적고 항별 적분까지 갑니다.',
     done:true }
 ];
