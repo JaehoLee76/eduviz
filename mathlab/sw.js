@@ -2,7 +2,7 @@
    목적: 홈 화면에 추가한 뒤 오프라인에서도 허브·문서가 열리게 한다.
    범위: 이 파일이 있는 mathlab/ 아래만 덮는다. 공용 스크립트(../adp/…)는 범위 밖이지만 캐시 목록에는 넣을 수 있다.
    전략: 문서는 network-first(최신 우선·오프라인이면 캐시), 그 밖은 cache-first. */
-const CACHE_NAME = 'mathlab-v3';
+const CACHE_NAME = 'mathlab-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,8 @@ const CORE_ASSETS = [
   '../adp/apple-touch-icon.png',
   './labs/0001-math00-intro.html',
   './labs/0002-math01-real-numbers.html',
-  './labs/0003-math02-algebraic-expressions.html'
+  './labs/0003-math02-algebraic-expressions.html',
+  './labs/0004-math03-equations.html'
 ];
 
 self.addEventListener('install', function(evt){
