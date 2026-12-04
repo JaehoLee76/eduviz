@@ -1,0 +1,949 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8">
+<title>8장 적분 기법 · 미적분 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="치환, 부분적분, 부분분수, 이상적분, 수치적분과 심프슨 규칙, 삼각치환, 가우스 적분을 직접 만지며 익히는 미적분 8장">
+<meta name="theme-color" content="#6b4fd8">
+<style>
+:root{
+  --accent:#6b4fd8; --accent2:#8f78e8; --accent-ink:#ffffff;
+  --ink:#2a2535; --soft:#5f586d; --paper:#faf8ff; --card:#ffffff;
+  --rule:#e2dcf3; --code:#f3f0fb; --tint:#efeafd;
+  --good:#1f8f62; --warn:#b8681f; --bad:#c4415a;
+  --f:#6b4fd8; --d:#b7800f; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a84a0; --gr:#ece8f6;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  --accent:#b99cff; --accent2:#d3c2ff; --accent-ink:#1a1230;
+  --ink:#ece8f6; --soft:#aaa3bc; --paper:#14111c; --card:#1d1928;
+  --rule:#352e48; --code:#1a1625; --tint:#241e34;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#b99cff; --d:#ffd27a; --r:#7ee0b0; --b:#7ab8ff; --p:#f4a0c0; --ax:#8c86a0; --gr:#2a2438;
+}}
+:root[data-theme="dark"]{
+  --accent:#b99cff; --accent2:#d3c2ff; --accent-ink:#1a1230;
+  --ink:#ece8f6; --soft:#aaa3bc; --paper:#14111c; --card:#1d1928;
+  --rule:#352e48; --code:#1a1625; --tint:#241e34;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#b99cff; --d:#ffd27a; --r:#7ee0b0; --b:#7ab8ff; --p:#f4a0c0; --ax:#8c86a0; --gr:#2a2438;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:2.1rem 0 1.8rem;margin-bottom:1.4rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.part{margin:3rem 0 .4rem;font-size:.82rem;font-weight:800;letter-spacing:.14em;color:var(--accent)}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+.tbwrap{overflow-x:auto}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq math[display=block]{margin:.45rem 0}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button,.seg button{min-height:40px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:.4rem;margin:.1rem 0 .6rem}
+.seg button.on,.btns button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ask{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--good);border-radius:10px;padding:.8rem 1rem;margin:1.1rem 0}
+.ask ul{margin:.3rem 0 0;padding-left:1.1rem}.ask li{margin:.2rem 0}
+details.toc{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.6rem 1rem;margin:0 0 1rem}
+details.toc summary{font-weight:800;color:var(--accent);cursor:pointer;min-height:30px}
+details.toc ol{margin:.4rem 0;padding-left:1.4rem;columns:2;column-gap:1.6rem;font-size:.9rem}
+details.toc li{break-inside:avoid;margin:.15rem 0}
+details.toc a{color:var(--ink);text-decoration:none}
+details.toc .tp{font-weight:800;color:var(--accent);list-style:none;margin-left:-1.4rem;margin-top:.5rem}
+.labnav{display:flex;gap:.6rem;flex-wrap:wrap;margin:2.4rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule)}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav .sp{flex:1}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  details.toc ol{columns:1}.hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}
+  math{font-size:1.12rem}.lab{padding:.75rem}}
+
+code{overflow-wrap:anywhere}
+.ctrl[hidden]{display:none}
+table.mini td{min-width:2.2em}
+td.on{background:color-mix(in srgb,var(--accent) 22%,transparent);font-weight:800}
+td.mir{background:color-mix(in srgb,var(--p) 18%,transparent)}
+.read table{margin:.5rem 0}
+.exwrap{margin-top:.4rem}
+.exq{border-top:1px dashed var(--rule);padding:.6rem 0 .3rem}
+.exq:first-child{border-top:0}
+.exq p{margin:.3rem 0}
+.exin{display:flex;gap:.5rem;flex-wrap:wrap;margin:.3rem 0}
+.exin input{min-height:44px;width:9rem;max-width:100%;padding:.3rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:1rem}
+.exin button,.opts .fb{min-height:44px;padding:.35rem .9rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.3rem 0}
+.opts .fb{text-align:left;font-weight:500;line-height:1.45;color:var(--ink)}
+.opts .fb.okm{background:color-mix(in srgb,var(--good) 20%,transparent);border-color:var(--good)}
+.opts .fb.nom{background:color-mix(in srgb,var(--bad) 16%,transparent);border-color:var(--bad)}
+.fdb{min-height:1.2em;font-size:.93rem}
+.fdb .ok{color:var(--good)}.fdb .no{color:var(--bad)}
+details.sol{margin:.3rem 0}details.sol summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:36px;display:flex;align-items:center}
+details.sol>div{background:var(--code);border-radius:8px;padding:.5rem .8rem;margin-top:.2rem;font-size:.93rem}
+.labnav.bot{margin-top:2rem}
+table{font-size:.86rem}
+th,td{padding:.3rem .35rem}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.6rem .8rem;margin:.6rem 0;font-size:.9rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace}
+h3 .no{margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.tolnote{font-size:.86rem;color:var(--soft)}
+main a{color:var(--accent)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);else document.documentElement.removeAttribute("data-theme");}catch(e){}</script>
+</head><body>
+
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">CALCULUS LAB · 8장 적분 기법</p>
+  <h1>적분 기법 — 식의 생김새를 읽고 알맞은 도구를 고르기</h1>
+  <p class="goal">이 장은 두 물음에서 시작합니다. <b>1)</b> 6장의 원시함수 표와 치환만으로는 풀리지 않는 적분이 있습니다. 곱(x·eˣ), 분수(1 ÷ ((x − 3)(x + 1))), 뿌리(√(1 + x²))가 그렇습니다. 식의 생김새에서 어떤 도구를 고를 수 있고, 잘못 고르면 정확히 무슨 일이 생길까요? 구한 원시함수가 맞는지는 무엇으로 확인할까요? <b>2)</b> 원시함수가 식으로 아예 없는 적분(e<sup>−x²</sup>)이나, 구간이 끝없이 뻗거나 높이가 솟는 적분에도 값이 있을까요? 있다면 얼마이고, 어림은 칸을 두 배로 늘릴 때 얼마나 빨리 정확해질까요?</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 화면의 관련된 숫자가 모두 함께 바뀝니다. 절 끝의 <b>연습</b>은 답을 쓰거나 고른 뒤에 <b>풀이 보기</b>를 열어 확인하시면 됩니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요.<br>
+  <b>아는 것으로 보는 것</b>: 7장까지의 내용입니다. 특히 이 장은 앞 장의 도구를 하나씩 거꾸로 읽습니다. 연쇄법칙과 곱의 미분(<a href="./0006-calc04-differentiation-rules.html#s3">4장 3절</a>, <a href="./0006-calc04-differentiation-rules.html#s1">4장 1절</a>), 거듭제곱·sin·e<sup>x</sup> 의 도함수(<a href="./0005-calc03-derivatives.html#s2">3장 2절</a>, <a href="./0005-calc03-derivatives.html#s4">4절</a>, <a href="./0005-calc03-derivatives.html#s5">5절</a>), 원시함수와 기본정리 둘째, 치환의 첫걸음, 리만합의 네 규칙과 틀림이 줄어드는 속도(<a href="./0008-calc06-integrals.html#s4">6장 4절</a>, <a href="./0008-calc06-integrals.html#s8">8절</a>, <a href="./0008-calc06-integrals.html#s1">1절</a>, <a href="./0008-calc06-integrals.html#s5">5절</a>)입니다. 곡선의 길이는 <a href="./0009-calc07-applications-of-integration.html#s4">7장 4절</a>에서 보았습니다. <b>미분으로 검산한다</b>는 말은 이 장 내내 같은 뜻입니다. 구한 원시함수 F 의 기울기를 재어 원래 함수 f 와 같은지 보는 일입니다.
+</div>
+
+<details class="toc"><summary>이 장의 순서 보기 (본문 6절 + 심화 2절)</summary>
+<ol>
+  <li class="tp">본문</li>
+  <li><a href="#s1">치환 한 번 더 — 짝이 있으면 풀리고, 없으면 멈춥니다</a></li>
+  <li><a href="#s2">부분적분 — 곱의 미분을 거꾸로</a></li>
+  <li><a href="#s3">부분분수 — 분수를 조각으로 쪼개기</a></li>
+  <li><a href="#s4">끝없이 뻗은 넓이 — 이상적분</a></li>
+  <li><a href="#s5">공식이 없을 때 — 수치적분과 심프슨 규칙</a></li>
+  <li><a href="#s6">어떤 도구를 쓸까 — 식의 생김새로 고르기</a></li>
+  <li class="tp">심화</li>
+  <li><a href="#sA">뿌리를 삼각함수로 풀기 — 삼각치환</a></li>
+  <li><a href="#sB">부정적분이 없는데 넓이는 √π</a></li>
+  <li class="tp">마무리</li>
+  <li><a href="#sEnd">처음 두 물음으로 돌아오기</a></li>
+</ol></details>
+
+<p class="part">본문 · 원시함수를 찾는 도구들과 그 한계</p>
+
+<section id="s1">
+<h2><span class="no">1</span>치환 한 번 더 — 짝이 있으면 풀리고, 없으면 멈춥니다</h2>
+<div class="bridge">6장 8절은 연쇄법칙을 거꾸로 읽어 치환의 뼈대를 세우고, 안쪽을 고르는 요령은 이 장으로 넘겼습니다. 이 절이 그 요령입니다.</div>
+<p>6장의 예는 2x · cos(x²) 였습니다. 안쪽 함수 x² 의 도함수 2x 가 정확히 곱해져 있어서, u = x² 로 두면 cos u 만 남았습니다. 그런데 식을 조금만 바꿔 <b>x · cos(x²)</b> 로 쓰면 어떻게 될까요? 곡선은 앞의 것의 절반 높이일 뿐인데, 짝으로 곱해진 것이 2x 가 아니라 x 이니 6장의 식과는 어긋나 있습니다. 6장 4절의 원시함수 표에도 이런 곱은 없습니다. x · √(x² + 1) 도 마찬가지로 표에 없습니다(거듭제곱 규칙은 x 한 가지의 거듭제곱에만 닿습니다).</p>
+<p>어긋난 것이 <b>상수배</b>뿐이라면 고칠 수 있습니다. x = ½ · 2x 이므로 ½ 은 적분 밖으로 나오고, 나머지는 6장의 짝 그대로입니다.</p>
+<div class="eq"><span class="eqlab">상수배를 맞춘 치환 (u = x²)</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>x</mi><mspace width="0.2em"/><mi>cos</mi><mo stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mspace width="0.3em"/><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mn>2</mn><mi>x</mi><mspace width="0.2em"/><mi>cos</mi><mo stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mspace width="0.3em"/><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mo>∫</mo><mrow><msup><mi>a</mi><mn>2</mn></msup></mrow><mrow><msup><mi>b</mi><mn>2</mn></msup></mrow></msubsup><mi>cos</mi><mspace width="0.2em"/><mi>u</mi><mspace width="0.3em"/><mi>d</mi><mi>u</mi></mrow></math>
+<span class="note">6장 8절의 치환 그대로이고, 앞에 ½ 이 붙었을 뿐입니다. 구간의 끝도 u = x² 로 바꿉니다(a 에서 b 까지가 a² 에서 b² 까지로).</span></div>
+<p>반대로 어긋난 것이 상수가 아니라 <b>x 의 식</b>이면 이 길은 막힙니다. cos(x²) 에는 짝이 되는 x 가 아예 없습니다. x 를 억지로 곱하고 나누어 짝을 만들면, 나눈 x 가 u 쪽에 그대로 남아 u 만의 식이 되지 못합니다. 아래 실험의 넷째 곡선이 그 경우입니다. 요령을 한 줄로 쓰면 이렇습니다. <b>피적분함수에서 "안쪽 함수 g(x) 의 도함수의 상수배"가 곱해져 있는 자리를 찾고, 찾으면 그 안쪽을 u 로 둡니다.</b></p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 짝이 있는 곡선과 없는 곡선 (위는 x 의 세계, 아래는 u 의 세계)</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 앞의 세 곡선에서 a 와 b 를 옮기며 「x 의 세계의 촘촘한 합」, 「u 의 세계의 촘촘한 합」, 「원시함수의 끝 차이」가 같은지(✓) 보세요. 2) 「F 의 기울기」가 곡선의 높이 f 와 같은지, 곧 구한 F 가 정말 원시함수인지 보세요. 3) 넷째 곡선 cos(x²) 으로 바꿔 보세요. u 쪽에서 센 넓이와 F 후보의 기울기가 어떻게 되는지 보세요. 4) a 를 b 와 같게 두면 무슨 일이 생기는지 보세요.</p>
+  <div class="seg" id="m1"><button type="button" data-v="A" class="on">2x · cos(x²), u = x²</button><button type="button" data-v="B">x · cos(x²), u = x²</button><button type="button" data-v="C">x · √(x² + 1), u = x² + 1</button><button type="button" data-v="D">cos(x²), 짝이 없는 경우</button></div>
+  <p class="tolnote">단추를 바꾸면 a·b 막대는 그 곡선의 처음 값으로 돌아가고 범위도 바뀝니다.</p>
+  <canvas id="cv1"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>그려진 함수</span><span><i class="sw" style="background:var(--r)"></i>f ≥ 0 인 쪽</span><span><i class="sw" style="background:var(--p)"></i>f &lt; 0 인 쪽</span></div>
+  <div class="ctrl"><label for="a1">아랫끝 a</label><input type="range" id="a1" min="0" max="1.8" step="0.05" value="0.4"><output id="a1o"></output></div>
+  <div class="ctrl"><label for="b1">윗끝 b</label><input type="range" id="b1" min="0" max="1.8" step="0.05" value="1.6"><output id="b1o"></output></div>
+  <div class="btns"><button type="button" id="z1">처음 값으로</button></div>
+  <div class="read" id="r1"></div>
+</div>
+
+<p>앞의 세 곡선에서는 두 세계의 넓이가 같았고 F 를 미분하면 원래 곡선이 돌아왔습니다. 넷째 곡선에서는 u 쪽에서 센 넓이가 x 쪽과 달랐고, 같은 모양의 후보 sin(x²) 을 미분하면 2x · cos(x²) 가 나와 f 와 <b>x 의 식 배</b>만큼 어긋났습니다. 상수배는 앞으로 빼서 맞출 수 있지만 x 의 식 배는 맞출 수 없습니다. 짝이 없다고 해서 이 적분의 값이 없는 것은 아닙니다. 곡선이 이어져 있으니 6장 3절의 넓이 함수가 원시함수로 존재합니다. 다만 그것을 지금 아는 함수의 식으로 쓸 수 없을 뿐이고, 값은 5절과 심화 B 가 어림하거나 구합니다.</p>
+<p>이 절에서 얻은 습관이 하나 더 있습니다. 위 읽기 칸의 「F 의 기울기」 줄처럼, <b>구한 F 를 미분해서 원래 함수가 돌아오는지 보는 것</b>입니다. 이 장의 기법들은 모두 식을 바꾸는 일이라 실수하기 쉽고, 이 검산이 맞고 틀림을 곧바로 알려 줍니다.</p>
+<div class="qna" data-label="u 로 무엇을 둘지 어떻게 정하나요?" data-q="u 로 무엇을 둘지 어떻게 정하나요?">먼저 식에서 "무엇 안에 들어 있는 것"을 찾습니다. cos(<b>x²</b>), (<b>x² + 1</b>)<sup>1/2</sup>, e<sup><b>x³</b></sup> 처럼 함수 안쪽에 들어 있는 식이 후보입니다. 그다음 그 후보를 미분한 것(2x, 2x, 3x²)이 식의 다른 자리에 곱해져 있는지, 상수배 차이만 나는지 확인합니다. 둘 다 맞으면 그 후보가 u 입니다. 후보를 미분한 것이 어디에도 없으면 치환으로는 풀리지 않을 가능성이 큽니다. 그때는 2절 이하의 다른 도구를 살펴봅니다.</div>
+<div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요. 숫자 칸은 소수로 쓰시되 분수(1/3)나 쉼표 소수점(0,5)도 되고, 마이너스는 − 나 - 모두 됩니다. 문항에 적힌 오차 안이면 정답입니다.
+  <div class="exwrap" id="ex1"></div>
+</div>
+</section>
+
+<section id="s2">
+<h2><span class="no">2</span>부분적분 — 곱의 미분을 거꾸로</h2>
+<div class="bridge">치환은 곱의 한 조각이 다른 조각 안쪽 함수의 도함수일 때 통했습니다. 그런 짝이 없는 곱을 만나면 어떻게 합니까?</div>
+<p><b>x · eˣ</b> 를 봅니다. 안쪽 함수가 없으니 치환할 곳이 없고, 두 조각 x 와 eˣ 는 각각 원시함수(x² ÷ 2 와 eˣ)를 압니다. 그렇다면 "각각의 원시함수를 곱하면 되지 않을까"하는 생각이 듭니다. 확인해 보겠습니다. (x² ÷ 2 · eˣ)′ = x · eˣ + x² ÷ 2 · eˣ 이어서 x · eˣ 와 다릅니다. 4장 1절이 "각각 미분해서 곱하면 되지 않을까"를 틀렸다고 보인 것과 같은 이야기입니다. 곱의 도함수는 두 조각이 서로를 한 번씩 미분한 항의 <b>합</b>이었습니다.</p>
+<p>그 합을 거꾸로 쓰는 것이 길입니다. 4장 1절의 곱의 미분 (f g)′ = f′ g + f g′ 의 양변을 a 에서 b 까지 적분합니다.</p>
+<pre>(f g)′ = f′ g + f g′                        (4장 1절 곱의 미분)
+양변을 a 에서 b 까지 적분 → ∫(f g)′ dx = ∫ f′ g dx + ∫ f g′ dx
+왼쪽은 기본정리 둘째(6장 4절)로 끝 차이 [f g] 가 된다 → [f g] = ∫ f′ g dx + ∫ f g′ dx
+항을 옮기면 → ∫ f g′ dx = [f g] − ∫ f′ g dx</pre>
+<div class="eq"><span class="eqlab">부분적분 (integration by parts)</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><msup><mi>g</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.3em"/><mi>d</mi><mi>x</mi><mo>=</mo><msubsup><mrow><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mi>a</mi><mi>b</mi></msubsup><mo>−</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.3em"/><mi>d</mi><mi>x</mi></mrow></math>
+<span class="note">곱 f · g′ 를 적분하는 일을, 끝 차이 [f g] 와 <b>다른 적분</b> ∫ f′ g 로 바꿔 놓은 것입니다. 책에 따라 f 를 u, g 를 v 라 쓰고 ∫u dv = uv − ∫v du 라고 줄여 쓰는데, 이 문서의 u 는 1절의 치환 변수와 뜻이 다르므로 f, g 로 씁니다. 가정은 f 와 g 가 미분 가능하고 f′ g 와 f g′ 가 이어져 있는 것입니다.</span></div>
+<p>이 식은 적분 하나를 다른 적분 하나로 바꿀 뿐이라서, <b>바뀐 적분이 처음 것보다 쉬워야</b> 쓸모가 있습니다. 곱의 두 조각 중 어느 쪽을 f(미분하는 쪽)로 두느냐가 전부이고, 기준은 두 가지입니다. 미분하면 단순해지는 쪽을 f 로 두고(x 는 1 이 되고, ln x 는 1 ÷ x 가 됩니다), 원시함수를 아는 쪽을 g′ 로 둡니다(그래야 g 를 쓸 수 있습니다). 아래 실험에서 두 방법을 모두 시험합니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 곱의 두 조각 중 어느 쪽을 미분할까 (위: 처음 적분, 아래: 부분적분 뒤 남는 적분)</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 곡선을 고르고 두 방법을 번갈아 눌러 보세요. 읽기 칸의 「[f g] − 남는 적분」이 어느 쪽을 골라도 처음 적분과 같은지(✓), 아래 곡선(남는 적분의 피적분함수)이 어느 쪽에서 더 단순한지 보세요. 2) b 를 옮기며 원시함수 F 의 끝 차이와 F 의 기울기가 맞는지 보세요. 3) x² · eˣ 에서 첫째 방법을 고르면 남는 적분이 어떤 모양인지 보세요. 4) ln x 에서 둘째 방법을 눌러 보세요.</p>
+  <div class="seg" id="m2"><button type="button" data-v="XE" class="on">x · eˣ</button><button type="button" data-v="XC">x · cos x</button><button type="button" data-v="X2E">x² · eˣ</button><button type="button" data-v="LN">ln x</button></div>
+  <div class="seg" id="k2"><button type="button" data-v="1" class="on"></button><button type="button" data-v="2"></button></div>
+  <p class="tolnote">곡선을 바꾸면 b 막대는 그 곡선의 처음 값으로 돌아가고 범위도 바뀝니다. 아랫끝 a 는 x · eˣ, x · cos x, x² · eˣ 에서 0, ln x 에서 1 로 고정입니다(ln x 는 0 에서 정의되지 않기 때문입니다).</p>
+  <canvas id="cv2"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>그려진 함수</span><span><i class="sw" style="background:var(--r)"></i>f ≥ 0 인 쪽</span><span><i class="sw" style="background:var(--p)"></i>f &lt; 0 인 쪽</span></div>
+  <div class="ctrl"><label for="b2">윗끝 b</label><input type="range" id="b2" min="0.2" max="2" step="0.02" value="1.5"><output id="b2o"></output></div>
+  <div class="btns"><button type="button" id="z2">처음 값으로</button></div>
+  <div class="read" id="r2"></div>
+</div>
+
+<p>어느 쪽을 골라도 합은 처음 적분과 같았습니다. 부분적분은 식의 항등변형이라 틀린 값이 나오지는 않습니다. 갈리는 것은 <b>남는 적분이 쉬워지느냐 어려워지느냐</b>입니다. x · eˣ 에서 x 를 미분하면 남는 적분이 eˣ 하나로 줄었고, 반대로 eˣ 를 미분하는 쪽은 ½x² · eˣ 처럼 x 의 거듭제곱이 한 단계 올라가 더 어려워졌습니다. x² · eˣ 처럼 x 의 거듭제곱이 높으면 한 번으로 끝나지 않고, 남는 적분 2x · eˣ 에 부분적분을 한 번 더 써야 합니다. 마지막으로 ln x 는 곱처럼 보이지 않지만 ln x · 1 로 쓰면 f = ln x, g′ = 1 로 한 번에 풀립니다. 둘째 방법은 g′ = ln x 의 원시함수를 먼저 알아야 하는데, 그것이 바로 구하려는 값이어서 막힙니다.</p>
+<div class="qna" data-label="부분적분이 자기 자신으로 돌아오는 경우도 있나요?" data-q="부분적분이 자기 자신으로 돌아오는 경우도 있나요?">있습니다. I = ∫ eˣ sin x dx 에 f = sin x, g′ = eˣ 로 한 번 쓰면 I = eˣ sin x − ∫ eˣ cos x dx 이고, 남는 적분에 한 번 더 쓰면 ∫ eˣ cos x dx = eˣ cos x + ∫ eˣ sin x dx = eˣ cos x + I 가 됩니다. 합치면 I = eˣ sin x − eˣ cos x − I 이므로 2I = eˣ(sin x − cos x), 곧 I = ½ eˣ(sin x − cos x) 입니다. 이 F 를 미분하면 ½eˣ(sin x − cos x) + ½eˣ(cos x + sin x) = eˣ sin x 로 원래 함수가 돌아옵니다.</div>
+<div class="ask"><b>연습</b>
+  <div class="exwrap" id="ex2"></div>
+</div>
+</section>
+
+<section id="s3">
+<h2><span class="no">3</span>부분분수 — 분수를 조각으로 쪼개기</h2>
+<div class="bridge">곱도 합성도 아닌 모양, 분수입니다. 분모가 인수분해되는 분수는 더하기 쉬운 작은 분수들로 쪼갤 수 있습니다.</div>
+<p><b>1 ÷ ((x − 3)(x + 1))</b> 의 원시함수를 구하려 합니다. 치환을 시험해 보면, 분모를 u = (x − 3)(x + 1) = x² − 2x − 3 으로 둘 때 du = (2x − 2) dx 인데 분자에는 그런 것이 없습니다. 부분적분은 곱이 아니니 맞지 않습니다. 그런데 1 ÷ (x − 3) 이나 1 ÷ (x + 1) 하나만 있으면 쉽습니다. 안쪽 x − 3 을 u 로 두면 du = dx 라서 원시함수가 ln|x − 3| 입니다(6장 4절 표의 1 ÷ x 와 같은 모양입니다. 절댓값은 x &lt; 3 에서도 로그가 정의되게 하는 장치입니다).</p>
+<p>그렇다면 큰 분수를 이 두 쉬운 분수의 합으로 쓸 수 있을까요? 분수의 덧셈을 거꾸로 하는 일입니다. 두 조각의 분자를 모르는 수 A 와 B 로 두고 통분해 봅니다.</p>
+<pre>1 ÷ ((x − 3)(x + 1)) = A ÷ (x − 3) + B ÷ (x + 1)
+양변에 (x − 3)(x + 1) 을 곱하면 → 1 = A(x + 1) + B(x − 3)      (모든 x 에서 성립해야 합니다)
+x = 3 을 넣으면 B 항이 사라져 1 = 4A → A = 1 ÷ 4
+x = −1 을 넣으면 A 항이 사라져 1 = −4B → B = −1 ÷ 4</pre>
+<p>x = 3 과 x = −1 은 분모를 0 으로 만드는 자리여서 고른 것이고, 등식 자체는 모든 x 에서 성립해야 하므로 아무 x 나 넣어도 됩니다. 이 두 자리를 고르면 한 번에 하나씩 사라져 계산이 쉽습니다. 이렇게 큰 분수를 쪼갠 조각들을 <b>부분분수</b>(partial fractions)라 부르고, 각 조각은 로그로 바로 적분됩니다.</p>
+<div class="eq"><span class="eqlab">부분분수 분해 (서로 다른 일차식 두 개의 곱)</span>
+<math display="block"><mrow><mfrac><mrow><mi>N</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>r</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>r</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mfrac><msub><mi>c</mi><mn>1</mn></msub><mrow><mi>x</mi><mo>−</mo><msub><mi>r</mi><mn>1</mn></msub></mrow></mfrac><mo>+</mo><mfrac><msub><mi>c</mi><mn>2</mn></msub><mrow><mi>x</mi><mo>−</mo><msub><mi>r</mi><mn>2</mn></msub></mrow></mfrac></mrow></math>
+<math display="block"><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>r</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><msub><mi>r</mi><mn>2</mn></msub></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>c</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>r</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mi>r</mi><mn>2</mn></msub><mo>−</mo><msub><mi>r</mi><mn>1</mn></msub></mrow></mfrac></mrow></math>
+<span class="note"><b>가정</b>: 분자 N 은 분모보다 차수가 낮고(1 차 이하), r1 ≠ r2 입니다. 분자의 차수가 분모 이상이면 먼저 나눗셈으로 다항식과 나머지 분수로 가릅니다. c1 은 위 계산에서 x = r1 을 넣고 (x − r1) 을 지운 것, c2 는 x = r2 에서 같은 일을 한 것입니다. 각 조각의 원시함수는 c ln|x − r| 입니다.</span></div>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 큰 분수와 두 조각 (조각의 계수는 위 식으로 계산합니다)</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「조각까지 보기」에서 금색과 파랑 두 조각 곡선을 더하면 보라 곡선이 되는지, 점검할 x 를 옮기며 읽기 칸의 「조각의 합」과 「원본」이 같은지(✓) 보세요. 2) a 와 b 를 옮기며 「조각마다 로그로 적분한 끝 차이」가 촘촘한 합과 같은지, F 의 기울기가 원본과 같은지 보세요. 3) 곡선을 바꿔 계수 c1, c2 가 달라지는 것과, 분자가 x 의 식일 때 계수가 어떻게 달라지는지 보세요. 4) 막대는 분모가 0 이 되는 자리(세로 점선)를 건너지 못하도록 점선으로 나뉜 한 간격 안에서만 움직입니다.</p>
+  <div class="seg" id="m3"><button type="button" data-v="A" class="on">1 ÷ ((x − 3)(x + 1))</button><button type="button" data-v="B">1 ÷ (x² − 4)</button><button type="button" data-v="C">(3x + 5) ÷ ((x − 1)(x + 3))</button></div>
+  <div class="seg" id="v3"><button type="button" data-v="1" class="on">조각까지 보기</button><button type="button" data-v="0">원본만 보기</button></div>
+  <p class="tolnote">곡선을 바꾸면 세 막대는 그 곡선의 처음 값으로 돌아가고 범위도 바뀝니다.</p>
+  <canvas id="cv3"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>원본 f</span><span><i class="sw" style="background:var(--d)"></i>조각 c1 ÷ (x − r1)</span><span><i class="sw" style="background:var(--b)"></i>조각 c2 ÷ (x − r2)</span></div>
+  <div class="ctrl"><label for="x3">점검할 x</label><input type="range" id="x3" min="-0.8" max="2.8" step="0.1" value="1"><output id="x3o"></output></div>
+  <div class="ctrl"><label for="a3">아랫끝 a</label><input type="range" id="a3" min="-0.8" max="2.8" step="0.1" value="0"><output id="a3o"></output></div>
+  <div class="ctrl"><label for="b3">윗끝 b</label><input type="range" id="b3" min="-0.8" max="2.8" step="0.1" value="2"><output id="b3o"></output></div>
+  <div class="btns"><button type="button" id="z3">처음 값으로</button></div>
+  <div class="read" id="r3"></div>
+</div>
+
+<p>두 조각을 더하면 원본이 되었고, 조각마다 로그로 적분해 끝 차이를 읽으면 촘촘한 합과 같았습니다. 큰 분수가 로그 두 개의 합으로 풀린 것입니다. 곡선을 바꿔 보면 분자가 상수가 아닐 때도 같은 두 줄(x = r1, x = r2 를 넣기)로 계수가 나옵니다. 세로 점선은 분모가 0 이 되는 자리이고 곡선이 거기서 끊어지므로, 정적분은 한 간격 안에서만 셉니다(6장 2절에서 높이가 솟는 곡선을 구간에 넣지 않은 까닭과 같습니다. 구간의 끝이 점선에 닿는 경우는 4절이 다룹니다).</p>
+<div class="qna" data-label="분모에 (x − 1)² 처럼 같은 인수가 겹치면 어떻게 하나요?" data-q="분모에 (x − 1)² 처럼 같은 인수가 겹치거나 x² + 1 처럼 인수분해가 안 되면 어떻게 하나요?">겹친 인수는 조각을 c1 ÷ (x − 1) + c2 ÷ (x − 1)² 로 하나 더 둡니다. 둘째 조각은 거듭제곱 규칙으로 바로 적분됩니다. x² + 1 처럼 실수 범위에서 인수분해되지 않는 이차식은 조각의 분자를 (Ax + B) 로 두는데, 그 조각의 원시함수는 이 문서가 다루지 않는 함수(arctan)로 이어집니다. 이 절은 서로 다른 일차식 두 개의 경우만 다룹니다.</div>
+<div class="ask"><b>연습</b>
+  <div class="exwrap" id="ex3"></div>
+</div>
+</section>
+
+<section id="s4">
+<h2><span class="no">4</span>끝없이 뻗은 넓이 — 이상적분</h2>
+<div class="bridge">지금까지의 정적분은 닫힌 구간과 유한한 높이를 전제했습니다. 6장 2절은 1 ÷ x 를 0 에서 1 까지 채우면 합이 모이지 않는 것을 보였습니다. 구간이 끝없이 뻗는 경우와 함께 이 절이 그 자리를 다룹니다.</div>
+<p>끝없이 뻗는 영역의 넓이가 <b>유한</b>할 수 있을까요? 먼저 ∫₁^∞ 가 무슨 뜻인지부터 정해야 합니다. 원시함수의 끝 차이 F(b) − F(a) 는 b 에 수를 넣어야 하는데 ∞ 는 수가 아니라서, 윗끝에 ∞ 를 그대로 넣을 수 없습니다. 그래서 윗끝을 <b>수 b 로 두고 b 를 한없이 키우며</b> 넓이 ∫₁ᵇ 가 어디로 가는지 봅니다. 이것이 <b>이상적분</b>(improper integral)이고, 극한이 있으면 <b>수렴</b>, 없으면 <b>발산</b>이라 합니다. 높이가 솟는 끝도 같은 방법으로, 그 끝에 다가가는 작은 수 ε(0 에 오른쪽에서 다가갑니다)를 둡니다.</p>
+<div class="eq"><span class="eqlab">이상적분 (improper integral)</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mn>1</mn><mi>∞</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.3em"/><mi>d</mi><mi>x</mi><mo>=</mo><munder><mo movablelimits="true">lim</mo><mrow><mi>b</mi><mo>→</mo><mi>∞</mi></mrow></munder><msubsup><mo>∫</mo><mn>1</mn><mi>b</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.3em"/><mi>d</mi><mi>x</mi></mrow></math>
+<math display="block"><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.3em"/><mi>d</mi><mi>x</mi><mo>=</mo><munder><mo movablelimits="true">lim</mo><mrow><mi>ε</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></munder><msubsup><mo>∫</mo><mi>ε</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.3em"/><mi>d</mi><mi>x</mi></mrow></math>
+<span class="note">오른쪽의 적분은 모두 닫힌 구간의 보통 정적분이라 6장 4절의 끝 차이로 계산됩니다. 그 값이 b(또는 ε)에 따라 어디로 가는지가 이상적분의 값입니다. 극한이 하나의 수로 모이지 않으면 발산입니다.</span></div>
+<p>가장 깔끔한 시험대는 <b>x<sup>−p</sup></b> 입니다. 6장 4절의 거듭제곱 원시함수(지수를 하나 올리고 새 지수로 나눔)에서 r = −p 로 두면, p ≠ 1 일 때 ∫₁ᵇ x<sup>−p</sup> dx = (b<sup>1−p</sup> − 1) ÷ (1 − p) 입니다. p = 1 은 그 규칙이 닿지 않는 자리이고, 원시함수가 ln x 이므로 ln b 입니다. b 가 커질 때 b<sup>1−p</sup> 이 0 으로 가는지 끝없이 커지는지가 갈림길이고, 그 갈림이 지수 1 − p 의 부호에서 나옵니다. 아래 실험에서 p 와 끝점을 함께 움직여 확인합니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · x<sup>−p</sup> 의 이상적분 (끝점을 늘려 가며 값이 모이는지 보기)</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「윗끝이 무한」에서 p 를 1 보다 크게 두고 끝점을 키워 보세요. 값이 어디로 모이는지, 끝점 너머에 남은 넓이가 얼마인지 보세요. 2) p 를 1 이하로 낮춰 같은 일을 해 보세요. 표에서 끝점을 10 배로 늘릴 때마다 값이 얼마씩 늘어나는지 보세요. 3) p = 1 에 정확히 맞춰 보세요. 4) 「높이가 솟는 끝」으로 바꾸면 수렴과 발산이 갈리는 p 가 어디인지 보세요. 5) 읽기 칸의 「잘게 더한 값」은 x = eᵗ 로 바꾼 적분을 촘촘한 합으로 센 것으로, 원시함수와 다른 길로 같은 수가 나오는지 보세요.</p>
+  <div class="seg" id="m4"><button type="button" data-v="A" class="on">윗끝이 무한 (1 에서 b 까지)</button><button type="button" data-v="B">높이가 솟는 끝 (ε 에서 1 까지)</button></div>
+  <canvas id="cv4"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>y = x<sup>−p</sup></span><span><i class="sw" style="background:var(--p)"></i>지금까지 쌓인 넓이(화면 안 부분)</span></div>
+  <div class="ctrl"><label for="p4">지수 p</label><input type="range" id="p4" min="0.5" max="2.5" step="0.1" value="2"><output id="p4o"></output></div>
+  <div class="ctrl"><label for="t4">끝점 (b = 10<sup>s</sup> 또는 ε = 10<sup>−s</sup>) 의 s</label><input type="range" id="t4" min="0.3" max="4" step="0.1" value="3"><output id="t4o"></output></div>
+  <div class="btns"><button type="button" id="o4">p = 1 로</button><button type="button" id="z4">처음 값으로</button></div>
+  <div class="read" id="r4"></div>
+</div>
+
+<p>경계는 정확히 p = 1 이었습니다. 윗끝이 무한인 쪽에서는 p &gt; 1 이면 값이 1 ÷ (p − 1) 로 모이고 p ≤ 1 이면 끝없이 커졌으며, 높이가 솟는 쪽에서는 갈림이 거꾸로여서 p &lt; 1 이면 1 ÷ (1 − p) 로 모이고 p ≥ 1 이면 발산했습니다. 6장 2절의 1 ÷ x(p = 1)가 0 에서 1 까지 합이 모이지 않은 까닭이 이것입니다. 1 ÷ x² 과 1 ÷ x 는 그래프의 모양이 비슷해 보여도, 끝점을 10 배씩 늘리면 한쪽은 한 수에 붙고 다른 쪽은 매번 같은 양씩 계속 자랍니다. '무한한 영역이면 무한한 넓이'라는 직관은 이 경계 안쪽에서 깨집니다.</p>
+<div class="qna" data-label="발산하는 것과 수렴하는 것을 p 말고 어떻게 가려내나요?" data-q="x<sup>−p</sup> 가 아닌 다른 곡선은 수렴하는지 어떻게 가려내나요?">원시함수를 알면 이 절처럼 끝 차이의 극한을 봅니다. 모를 때는 이미 아는 곡선과 크기를 견줍니다. 구간 전체에서 0 ≤ f ≤ g 이고 g 의 넓이가 모이면 f 의 넓이도 모입니다(f 의 넓이가 g 의 것보다 클 수 없기 때문입니다). 거꾸로 f 의 넓이가 발산하면 g 도 발산합니다. 이 절의 x<sup>−p</sup> 가 그 견줌의 기준 곡선 구실을 합니다.</div>
+<div class="ask"><b>연습</b>
+  <div class="exwrap" id="ex4"></div>
+</div>
+</section>
+
+<section id="s5">
+<h2><span class="no">5</span>공식이 없을 때 — 수치적분과 심프슨 규칙</h2>
+<div class="bridge">치환·부분적분·부분분수는 원시함수를 식으로 찾는 길이었고, 1절 끝에서 보았듯 그 식이 없는 적분이 있습니다. 이때 값은 어림으로 얻습니다. 6장 5절에서 이미 사다리꼴의 틀림이 칸 수를 두 배로 할 때 대략 4 분의 1 이 되는 것을 보았고, 이 절은 그보다 빠른 어림을 만듭니다.</div>
+<p>e<sup>−x²</sup> 처럼 원시함수를 식으로 쓸 수 없는 함수도 곡선이 이어져 있으면 정적분이라는 수는 있습니다(6장 3절·4절). 값은 리만합으로 얼마든지 정확히 어림할 수 있고, 문제는 <b>얼마나 적은 칸으로 정확해지는가</b>입니다. 사다리꼴은 칸마다 곡선 조각을 <b>직선</b>으로 바꿨습니다. 곡선이 휘어 있으면 직선보다 <b>포물선</b>이 곡선에 더 바짝 붙을 것 같습니다. 포물선 하나는 세 점이 정하므로, 이웃한 <b>두 칸</b>의 양 끝과 가운데(세 점)를 지나는 포물선으로 곡선을 바꾸고 그 아래 넓이를 더하면 됩니다. 이 방법이 <b>심프슨 규칙</b>(Simpson&#39;s rule)이고, <a href="./0002-calc00-intro.html#s4">0장 4절</a> 실험의 기준값을 구한 방법이 이것입니다.</p>
+<p>포물선 아래 넓이를 구해 보겠습니다. 가운데를 x = 0 으로 옮기고 칸 폭을 h 라 하면 세 점은 (−h, y0), (0, y1), (h, y2) 입니다.</p>
+<pre>세 점을 지나는 포물선   p(x) = y1 + (y2 − y0) ÷ (2h) · x + (y2 − 2·y1 + y0) ÷ (2h²) · x²
+(x = −h, 0, h 를 넣으면 y0, y1, y2 가 나옵니다)
+넓이 = −h 에서 h 까지 p(x) 의 적분
+     x 의 홀수 거듭제곱 항은 −h 에서 h 로 가면 서로 지워진다 (6장 심화 A 의 대칭)
+     = y1 · 2h + (y2 − 2·y1 + y0) ÷ (2h²) · (2h³ ÷ 3)
+     = 2h · y1 + (h ÷ 3)(y2 − 2·y1 + y0) = (h ÷ 3)(y0 + 4·y1 + y2)</pre>
+<p>이웃한 두 칸마다 이 값을 더하면, 두 포물선이 맞닿는 점은 양쪽에서 한 번씩 쓰여 계수가 1 + 1 = 2 가 되고, 가운데 점은 한 포물선에만 쓰여 4 가 됩니다. 처음과 끝은 한 번뿐이라 1 입니다. 칸을 두 칸씩 묶어야 하므로 <b>칸 수 n 은 짝수</b>입니다.</p>
+<div class="eq"><span class="eqlab">심프슨 규칙 (n 은 짝수, h = (b − a) ÷ n)</span>
+<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mfrac><mi>h</mi><mn>3</mn></mfrac><mo stretchy="false">[</mo><msub><mi>f</mi><mn>0</mn></msub><mo>+</mo><mn>4</mn><msub><mi>f</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>f</mi><mn>2</mn></msub><mo>+</mo><mn>4</mn><msub><mi>f</mi><mn>3</mn></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><mn>2</mn><msub><mi>f</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msub><mo>+</mo><mn>4</mn><msub><mi>f</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>f</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math>
+<span class="note">f0, f1, …, fn 은 구간을 n 칸으로 나눈 점들 x = a, a + h, …, b 에서 읽은 높이입니다. 사다리꼴 합은 같은 높이를 1, 2, 2, …, 2, 1 의 계수와 h ÷ 2 로 씁니다. 가정은 f 가 이어져 있는 것이고, 틀림의 크기는 아래 실험에서 곡선마다 재어 읽습니다.</span></div>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 직선(사다리꼴)과 포물선(심프슨)</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 칸 수 n 을 키우며 초록 포물선이 곡선을 어떻게 따라가는지, 같은 n 에서 두 어림의 틀림이 어느 쪽이 작은지 보세요. 2) 곡선을 바꿔 e<sup>−x²</sup>(원시함수가 식으로 없는 곡선)에서도 두 어림이 같은 수로 모이는지 보세요. 3) 읽기 칸의 「사다리꼴과 가운데 높이 합으로 만든 값」이 심프슨 값과 같은지 보세요. 같은 구간을 칸 수의 절반으로 나눈 사다리꼴 합과 가운데 높이 합의 틀림이 서로 반대쪽인지도 보세요.</p>
+  <div class="seg" id="m5"><button type="button" data-v="S" class="on">sin x (0 에서 π)</button><button type="button" data-v="G">e<sup>−x²</sup> (0 에서 2)</button><button type="button" data-v="R">√x (0 에서 1)</button></div>
+  <canvas id="cv5"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>곡선</span><span><i class="sw" style="background:var(--d)"></i>사다리꼴의 윗변</span><span><i class="sw" style="background:var(--r)"></i>두 칸마다 세 점을 지나는 포물선</span></div>
+  <div class="ctrl"><label for="n5">칸 수 n (짝수)</label><input type="range" id="n5" min="2" max="20" step="2" value="4"><output id="n5o"></output></div>
+  <div class="btns"><button type="button" id="z5">처음 값으로</button></div>
+  <div class="read" id="r5"></div>
+</div>
+
+<p>포물선은 곡선을 두 칸마다 거의 겹쳐 따라갔고, 대부분의 칸 수에서 심프슨의 틀림이 같은 칸 수의 사다리꼴보다 작았습니다. 칸이 아주 적은 자리(e<sup>−x²</sup> 의 n = 2)에서는 반대로 되기도 하니 읽기 칸의 문장으로 확인하세요. 읽기 칸의 마지막 줄은 이유의 한쪽을 보여 줍니다. 곡선이 한쪽으로만 휘어 있으면 가운데 높이 합과 사다리꼴 합은 틀림이 서로 반대쪽으로 나옵니다(위로 볼록하면 사다리꼴은 모자라고 가운데 높이는 넘칩니다). 심프슨 합은 두 값의 가중평균 (사다리꼴 합 + 2 · 가운데 높이 합) ÷ 3 과 같아서, 반대쪽으로 나온 틀림이 상당 부분 서로 지워집니다.</p>
+<p>그러면 칸을 두 배로 늘릴 때 틀림은 얼마나 줄까요? 6장 5절의 표와 같은 방법으로, 곡선마다 직접 재어 보겠습니다. 한 줄 앞 틀림을 이번 줄 틀림으로 나눈 수를 <b>비</b>라 부릅니다(비가 4 이면 틀림이 1 ÷ n² 에 비례, 16 이면 1 ÷ n⁴ 에 비례합니다).</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 칸을 두 배씩 늘릴 때 틀림이 줄어드는 비</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) sin x 에서 두 규칙의 틀림 그래프(가로 · 세로 모두 로그 눈금)가 어떤 기울기로 내려가는지, 표의 비가 얼마로 모이는지 보세요. 2) e<sup>−x²</sup> 로 바꿔 같은 비가 나오는지 보세요. 3) √x 로 바꾸면 두 비가 어떻게 되는지 보세요. 이 곡선은 0 에서 기울기가 한없이 큽니다.</p>
+  <div class="seg" id="m6"><button type="button" data-v="S" class="on">sin x (0 에서 π)</button><button type="button" data-v="G">e<sup>−x²</sup> (0 에서 2)</button><button type="button" data-v="R">√x (0 에서 1)</button></div>
+  <canvas id="cv6"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--b)"></i>사다리꼴</span><span><i class="sw" style="background:var(--r)"></i>심프슨</span><span><i class="sw" style="background:var(--ax)"></i>점선 = 1 ÷ n² 과 1 ÷ n⁴ 의 기울기</span></div>
+  <div class="btns"><button type="button" id="z6">처음 값으로</button></div>
+  <div class="read" id="r6"></div>
+</div>
+
+<p id="p6a">…</p>
+<div class="qna" data-label="심프슨 규칙은 어떤 곡선에서 정확한가요?" data-q="심프슨 규칙은 어떤 곡선에서 정확한가요?">포물선 하나로 곡선을 바꾸는 규칙이므로, 곡선이 2 차 이하의 다항식이면 바꾼 것이 곡선과 같아 틀림이 0 입니다. 더 놀랍게도 3 차 다항식에서도 0 입니다. 3 차 항 x³ 은 −h 에서 h 사이에서 지워지기 때문입니다(위의 계산에서 홀수 거듭제곱이 지워진 것과 같은 이유). 그래서 3 차 이하의 다항식은 칸 수와 상관없이 참값이 나옵니다.</div>
+<div class="ask"><b>연습</b>
+  <div class="exwrap" id="ex5"></div>
+</div>
+</section>
+
+<section id="s6">
+<h2><span class="no">6</span>어떤 도구를 쓸까 — 식의 생김새로 고르기</h2>
+<div class="bridge">앞의 다섯 절은 각각 한 가지 도구였고, 실전에서는 식을 보고 도구를 먼저 골라야 합니다. 이 절은 그 고르는 기준을 한 표로 모읍니다.</div>
+<p>도구마다 "그 도구가 통하는 식의 모양"이 있었고, 그 모양은 도구가 거꾸로 읽는 도함수 규칙에서 나왔습니다. 표의 마지막 칸은 고른 도구가 맞았는지 가리는 방법입니다.</p>
+<div class="tbwrap"><table class="mini"><tr><th>식의 생김새</th><th>도구</th><th>거꾸로 읽는 규칙</th><th>맞았는지 가리기</th></tr>
+<tr><td>안쪽 함수와 그 도함수(상수배)가 곱해져 있다 (x · cos(x²))</td><td>치환 (1절)</td><td>연쇄법칙</td><td>u 쪽에서 센 넓이가 x 쪽과 같다</td></tr>
+<tr><td>두 조각의 곱이고, 한쪽을 미분하면 단순해진다 (x · eˣ, ln x)</td><td>부분적분 (2절)</td><td>곱의 미분</td><td>남는 적분이 처음보다 쉬워졌다</td></tr>
+<tr><td>분모가 서로 다른 일차식의 곱인 분수</td><td>부분분수 (3절)</td><td>분수의 덧셈</td><td>조각의 합이 원본이다</td></tr>
+<tr><td>뿌리 속에 x² 이 들어 있다 (√(1 − x²), √(1 + x²))</td><td>삼각치환 (심화 A)</td><td>연쇄법칙과 삼각함수의 항등식</td><td>θ 쪽에서 센 넓이가 x 쪽과 같다</td></tr>
+<tr><td>구간이 끝없이 뻗거나 높이가 솟는다</td><td>이상적분 (4절)</td><td>끝 차이와 극한</td><td>끝점을 키울 때 값이 모인다</td></tr>
+<tr><td>원시함수가 식으로 없다 (e<sup>−x²</sup>)</td><td>수치적분 (5절)</td><td>—</td><td>칸을 늘릴 때 값이 안정된다</td></tr></table></div>
+<p>어느 도구든 원시함수 F 를 얻었다면 마지막 확인은 같습니다. <b>F 를 미분해서 원래 함수가 돌아오는지</b> 봅니다. 한 식에 도구가 둘 필요한 경우도 있습니다. 6장의 치환으로 정리한 뒤 부분적분을 쓰거나, 부분분수로 쪼갠 조각을 치환으로 적분하는 식입니다. 그리고 어느 도구도 닿지 않으면 5절의 수치적분이 남아 있습니다.</p>
+<div class="ask"><b>연습</b>
+  <div class="exwrap" id="ex6"></div>
+</div>
+</section>
+
+<p class="part">심화 · 뿌리와 종 모양 곡선</p>
+
+<section id="sA">
+<h2><span class="no">심</span>뿌리를 삼각함수로 풀기 — 삼각치환</h2>
+<div class="bridge">7장 4절은 곡선의 길이 ∫√(1 + x²) dx 의 원시함수를 바로 읽을 수 없어서 합으로 어림만 했고, 이 식은 8장으로 넘겼습니다. 이 절이 그 값을 끝까지 구합니다.</div>
+<p>√(1 − x²) 처럼 <b>제곱근 속에 x² 이 든 식</b>은 1절의 치환으로 닫히지 않습니다. 1절에서는 안쪽 식을 새 변수로 두었는데(u = g(x)), 이번에는 반대로 <b>옛 변수 x 를 새 변수 θ 의 함수로 둡니다.</b> x = sin θ 로 두면 √(1 − x²) = √(1 − sin²θ) = cos θ 로 뿌리가 사라집니다(피타고라스 항등식 sin²θ + cos²θ = 1). dx = cos θ dθ 도 따라옵니다. 둘 다 연쇄법칙을 쓰는 치환이고 방향만 다릅니다. 구간 0 ≤ θ ≤ π/2 에서는 cos θ ≥ 0 이라 √(cos²θ) = cos θ 로 절댓값 없이 쓸 수 있습니다.</p>
+<div class="eq"><span class="eqlab">삼각치환의 세 모양 (a &gt; 0)</span>
+<div class="tbwrap"><table class="mini"><tr><th>식 속의 뿌리</th><th>치환</th><th>뿌리가 바뀐 모양</th><th>쓰는 항등식</th></tr>
+<tr><td>√(a² − x²)</td><td>x = a sin θ</td><td>a cos θ</td><td>1 − sin²θ = cos²θ</td></tr>
+<tr><td>√(a² + x²)</td><td>x = a tan θ</td><td>a sec θ</td><td>1 + tan²θ = sec²θ</td></tr>
+<tr><td>√(x² − a²)</td><td>x = a sec θ</td><td>a tan θ</td><td>sec²θ − 1 = tan²θ</td></tr></table></div>
+<span class="note">sec θ = 1 ÷ cos θ 입니다. 이 문서는 첫째와 둘째 모양을 실험합니다.</span></div>
+<p>7장의 곡선은 둘째 모양입니다. x = tan θ 를 곧바로 쓰면 dx = sec²θ dθ 이고 √(1 + x²) = sec θ 이므로 피적분함수가 sec³θ 가 되는데(실험 7 의 아래 곡선이 이 모양입니다), 이 sec³θ 의 원시함수를 얻으려면 부분적분이 한 번 더 필요합니다. 그래서 여기서는 먼저 x 에서 부분적분(2절)을 한 번 써서 문제를 더 쉬운 ∫1 ÷ √(1 + x²) 로 줄이고, 그 조각에만 삼각치환을 씁니다.</p>
+<pre>I = ∫ √(1 + x²) dx 에 부분적분 (f = √(1 + x²), g′ = 1)
+I = x√(1 + x²) − ∫ x² ÷ √(1 + x²) dx
+  = x√(1 + x²) − ∫ (√(1 + x²) − 1 ÷ √(1 + x²)) dx     (x² = (1 + x²) − 1 로 나눔)
+  = x√(1 + x²) − I + ∫ 1 ÷ √(1 + x²) dx
+그러므로   2I = x√(1 + x²) + ∫ 1 ÷ √(1 + x²) dx
+
+∫ 1 ÷ √(1 + x²) dx 는 x = tan θ 로 ∫ sec θ dθ 가 되고,
+(ln(sec θ + tan θ))′ = (sec θ tan θ + sec²θ) ÷ (sec θ + tan θ) = sec θ 이므로
+원시함수는 ln(sec θ + tan θ) = ln(√(1 + x²) + x)   (sec θ = √(1 + x²), tan θ = x)</pre>
+<div class="eq"><span class="eqlab">√(1 + x²) 의 원시함수</span>
+<math display="block"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="false">(</mo><mi>x</mi><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msqrt><mo>+</mo><mi>ln</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msqrt><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></mrow></math>
+<span class="note">x = 0 에서 x = 2 까지의 끝 차이는 ½(2√5 + ln(2 + √5)) 이고, 7장 4절이 어림만 했던 곡선 y = ½x² 의 길이입니다.</span></div>
+<p>첫째 모양 √(1 − x²) 도 같은 방법입니다. x = sin θ 이면 ∫√(1 − x²) dx = ∫cos²θ dθ 이고, cos²θ = (1 + cos 2θ) ÷ 2 로 풀면 원시함수 ½(θ + sin θ cos θ) 가 나옵니다. 이 값을 x 로 되돌리면 ½(arcsin x + x√(1 − x²)) 입니다(θ = arcsin x 는 sin θ = x 인 각).</p>
+
+<div class="lab" id="LA">
+  <p class="labtitle">실험 7 · x 의 세계와 θ 의 세계에서 센 같은 넓이</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 윗끝 b 를 옮기며 위(x 의 세계)와 아래(θ 의 세계)에서 촘촘한 합이 같은지, 원시함수의 끝 차이와도 같은지 보세요. 2) 「b = 1」 단추를 눌러 사분원의 넓이가 나오는지 보세요. 3) 곡선을 √(1 + x²) 로 바꾸고 「b = 2」 단추를 눌러 7장의 곡선 길이가 나오는지 보세요. 4) F 의 기울기가 원래 곡선과 같은지 보세요.</p>
+  <div class="seg" id="mA"><button type="button" data-v="S" class="on">√(1 − x²), x = sin θ</button><button type="button" data-v="T">√(1 + x²), x = tan θ</button></div>
+  <p class="tolnote">곡선을 바꾸면 b 막대는 그 곡선의 처음 값으로 돌아가고 범위도 바뀝니다.</p>
+  <canvas id="cvA"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>그려진 함수</span><span><i class="sw" style="background:var(--r)"></i>쌓인 넓이</span></div>
+  <div class="ctrl"><label for="bA">윗끝 b</label><input type="range" id="bA" min="0.05" max="1" step="0.01" value="0.6"><output id="bAo"></output></div>
+  <div class="btns"><button type="button" id="uA"></button><button type="button" id="zA">처음 값으로</button></div>
+  <div class="read" id="rA"></div>
+</div>
+
+<p>두 세계의 넓이가 같았고, 끝 차이도 같았고, F 를 미분하면 원래 곡선이 돌아왔습니다. √(1 + x²) 에서 b = 2 의 값 <span id="tA1">…</span> 은 7장 4절에서 꺾은선으로 어림했던 곡선의 길이가 모이던 바로 그 수입니다. 그곳에서 원시함수를 읽지 못하던 식이 부분적분과 삼각치환의 두 도구로 닫혔습니다.</p>
+<div class="ask"><b>연습</b>
+  <div class="exwrap" id="exA"></div>
+</div>
+</section>
+
+<section id="sB">
+<h2><span class="no">심</span>부정적분이 없는데 넓이는 √π</h2>
+<div class="bridge">1절 끝과 5절에서, 원시함수가 식으로 없는 곡선의 정적분도 수로는 있다고 했습니다. 어떤 경우에는 그 수가 정확한 값으로 나옵니다.</div>
+<p>종 모양 곡선 <b>e<sup>−x²</sup></b> 는 통계의 정규분포에 쓰이는 곡선이지만 깔끔한 원시함수가 없습니다. 그래도 −∞ 에서 ∞ 까지의 전체 넓이(4절의 이상적분)는 정확히 √π 입니다. 이 값을 얻는 길은, −b 에서 b 까지의 넓이를 A 라 두고 A 의 <b>제곱</b>을 입체의 부피로 보는 것입니다. 밑면이 한 변 2b 인 정사각형이고 (x, y) 에서의 높이가 e<sup>−(x² + y²)</sup> = e<sup>−x²</sup> · e<sup>−y²</sup> 인 입체를 생각합니다. 7장 2절처럼 단면의 넓이를 쌓으면, x 에서의 단면 넓이는 e<sup>−x²</sup> · (y 방향으로 e<sup>−y²</sup> 의 넓이 A) 이므로 부피는 A 에 e<sup>−x²</sup> 의 넓이 A 를 다시 곱한 A² 입니다. 이 부피는 두 원판 위의 부피 사이에 끼입니다. 정사각형은 반지름 b 의 원판을 품고, 반지름 b√2 의 원판 안에 들어갑니다(정사각형의 모서리까지의 거리가 b√2 입니다). 원판 위의 부피는 반지름 r 의 얇은 고리(둘레 2πr, 높이 e<sup>−r²</sup>)를 쌓은 것이어서 7장 3절의 껍질과 같은 생각으로 셉니다.</p>
+<div class="eq"><span class="eqlab">원판 위의 부피 (고리 쌓기, u = r² 로 치환)</span>
+<math display="block"><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>R</mi></msubsup><mn>2</mn><mi>π</mi><mi>r</mi><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow></msup><mspace width="0.3em"/><mi>d</mi><mi>r</mi><mo>=</mo><mi>π</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>R</mi><mn>2</mn></msup></mrow></msup><mo stretchy="false">)</mo></mrow></math>
+<span class="note">r dr = du ÷ 2 이므로 1절의 치환 한 번으로 닫힙니다. R 이 커지면 이 값은 π 로 모입니다.</span></div>
+<p>따라서 π(1 − e<sup>−b²</sup>) ≤ A² ≤ π(1 − e<sup>−2b²</sup>) 이고, b 를 키우면 양쪽이 모두 π 로 모이므로 A² 도 π 로, 곧 A 가 √π 로 모입니다. 아래 실험이 이 끼움을 수로 확인합니다.</p>
+
+<div class="lab" id="LB">
+  <p class="labtitle">실험 8 · −b 에서 b 까지 쌓은 종 모양 곡선의 넓이</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) b 를 키우며 넓이 A 가 √π 로 모이는 모습과 A 와 √π 의 차를 보세요. 2) 읽기 칸의 A² 이 「원판의 부피 π(1 − e<sup>−b²</sup>)」와 「큰 원판의 부피 π(1 − e<sup>−2b²</sup>)」 사이에 끼는지(✓) 보세요. 3) b 가 작을 때와 클 때 이 두 값의 간격이 어떻게 변하는지 보세요.</p>
+  <canvas id="cvB"></canvas>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>y = e<sup>−x²</sup></span><span><i class="sw" style="background:var(--r)"></i>−b 에서 b 까지의 넓이</span></div>
+  <div class="ctrl"><label for="bB">구간의 반 b (−b 에서 b 까지)</label><input type="range" id="bB" min="0.2" max="4" step="0.1" value="1"><output id="bBo"></output></div>
+  <div class="btns"><button type="button" id="zB">처음 값으로</button></div>
+  <div class="read" id="rB"></div>
+</div>
+
+<p>b 를 키울수록 넓이는 √π 에 붙었고, A² 은 두 원판의 부피 사이에서 그 간격이 줄었습니다. 한 점마다의 원시함수는 식으로 쓸 수 없어도 전체 넓이는 정확히 압니다. 정규분포의 곡선 아래 전체 넓이를 1 로 맞추려고 1 ÷ √(2π) 를 곱하는 것도 이 값 때문입니다.</p>
+<div class="ask"><b>연습</b>
+  <div class="exwrap" id="exB"></div>
+</div>
+</section>
+
+<section id="sEnd">
+<h2><span class="no">✓</span>처음 두 물음으로 돌아오기</h2>
+<p>처음의 두 물음으로 돌아가겠습니다.</p>
+<p><b>1) 식의 생김새에서 어떤 도구를 고르고, 잘못 고르면 무슨 일이 생기며, 구한 원시함수는 무엇으로 확인하나요?</b> 안쪽 함수와 그 도함수(상수배)가 곱해져 있으면 치환입니다. 1절의 x · cos(x²) 를 0 에서 1 까지 적분하면 <span id="e1a">…</span> 이고, 짝이 없는 cos(x²) 에서는 후보 sin(x²) 의 기울기가 f 와 어긋났습니다. 두 조각의 곱이면 부분적분이고, x · eˣ 를 0 에서 1.5 까지 적분한 값 <span id="e1b">…</span> 은 어느 쪽을 미분하든 같았고, 다만 eˣ 쪽을 미분하면 남는 적분이 더 어려워졌습니다. 분모가 일차식의 곱이면 부분분수이고, 1 ÷ ((x − 3)(x + 1)) 은 계수 <span id="e1c">…</span> 와 <span id="e1d">…</span> 의 두 로그 조각으로 풀렸습니다. 뿌리는 삼각치환입니다. 어느 경우든 확인은 같아서, F 를 미분해 원래 함수가 돌아오는지 봅니다.</p>
+<p><b>2) 원시함수가 식으로 없거나 구간이 끝없이 뻗거나 높이가 솟는 적분에도 값이 있고, 어림은 얼마나 빨리 정확해지나요?</b> 값은 있습니다. 4절에서 ∫₁^∞ x<sup>−2</sup> dx 는 <span id="e2a">…</span> 로 모였고 ∫₁ᵇ x<sup>−1</sup> dx 는 b = 10⁶ 에서 <span id="e2b">…</span> 까지 자라 계속 커집니다. 경계는 지수 1 이었습니다. 식이 없는 e<sup>−x²</sup> 는 심화 B 에서 전체 넓이가 √π 로 모였고, 5절의 어림은 sin x 에서 칸을 두 배로 할 때 틀림이 사다리꼴은 약 <span id="e2c">…</span> 배, 심프슨은 약 <span id="e2d">…</span> 배로 줄었습니다. 이 비는 곡선마다 달라서(√x 에서는 사다리꼴 <span id="e2e">…</span> 배, 심프슨 <span id="e2f">…</span> 배) 표를 직접 재어 읽어야 합니다.</p>
+<div class="key"><b class="h">이 장에서 가져갈 것</b>
+<ul>
+  <li><b>치환</b> — 안쪽 함수의 도함수(상수배)가 곱해져 있을 때. 상수배는 앞으로 빼서 맞추고, x 의 식 배는 맞출 수 없습니다. 정적분에서는 구간의 끝도 u 로 바꿉니다.</li>
+  <li><b>부분적분</b> — ∫ f g′ = [f g] − ∫ f′ g. 곱의 미분을 적분한 것이고, 미분하면 단순해지는 쪽을 f 로 두어 남는 적분을 쉽게 만드는 것이 요령입니다(어느 쪽을 골라도 값은 같습니다).</li>
+  <li><b>부분분수</b> — 분모가 서로 다른 일차식의 곱인 분수를 c ÷ (x − r) 꼴 조각으로 쪼갭니다. 계수는 분모를 0 으로 만드는 자리를 넣어 얻습니다. 분자의 차수가 분모 이상이면 먼저 나눕니다.</li>
+  <li><b>삼각치환</b> — 뿌리 속의 x² 을 삼각함수의 항등식으로 없앱니다(x = a sin θ, a tan θ, a sec θ).</li>
+  <li><b>이상적분</b> — 끝없는 끝이나 솟는 끝은 끝점을 수로 두고 극한으로 셉니다. x<sup>−p</sup> 는 윗끝이 무한이면 p &gt; 1 일 때, 높이가 솟는 끝이면 p &lt; 1 일 때 수렴합니다.</li>
+  <li><b>수치적분</b> — 원시함수가 식으로 없어도 값은 있습니다. 심프슨 규칙은 두 칸마다 포물선을 쓰고 계수가 1, 4, 2, 4, …, 4, 1 입니다. 틀림이 줄어드는 비는 곡선마다 재어 읽습니다.</li>
+  <li><b>검산</b> — 어느 기법이든 F 를 미분해 원래 함수가 돌아오는지, 촘촘한 합과 끝 차이가 같은지 봅니다.</li>
+</ul></div>
+<div class="ask"><b>스스로 점검해 보세요</b>
+<ul>
+  <li>x · cos(x²) 와 cos(x²) 중 치환이 통하는 것이 어느 쪽이고, 그 까닭을 "짝"이라는 말로 설명할 수 있나요? (1절)</li>
+  <li>부분적분이 곱의 미분에서 나오는 과정을 한 줄씩 쓸 수 있나요? 어느 쪽을 f 로 둘지 고르는 기준은 무엇인가요? (2절)</li>
+  <li>1 ÷ ((x − 3)(x + 1)) 의 계수를 x = 3, x = −1 을 넣어 직접 얻을 수 있나요? (3절)</li>
+  <li>∫₁^∞ x<sup>−p</sup> dx 가 p = 1 을 경계로 갈리는 까닭을 원시함수로 설명할 수 있나요? (4절)</li>
+  <li>심프슨 계수 1, 4, 2, 4, …, 1 이 어디서 나오고 n 이 왜 짝수인지 말할 수 있나요? (5절)</li>
+  <li>왜 틀림이 줄어드는 비는 곡선마다 재어 읽어야 하나요? (5절)</li>
+  <li>√(1 + x²) 의 원시함수를 얻는 데 부분적분과 삼각치환이 각각 어디에 쓰였나요? (심화 A)</li>
+</ul></div>
+<div class="bridge"><b>다음 장으로.</b> 이 장까지로 적분의 도구가 모였습니다. 9장 <a href="../../calculus.html#scene=calc9_01"><b>미분방정식</b></a>은 도함수가 들어 있는 식에서 함수 자체를 찾는 문제입니다. 가장 간단한 경우 y′ = f(x) 의 답이 y = ∫ f dx + C 로 6장의 원시함수이고(6장 7절의 +C), 변수를 나눠 양변을 따로 적분하는 풀이에서는 이 장의 치환·부분분수·부분적분이 그대로 도구가 됩니다.</div>
+<div class="labnav bot"><a href="./0009-calc07-applications-of-integration.html">← 이전</a><a href="../index.html">미적분 홈으로</a></div>
+</section>
+
+</main>
+
+<script src="../../adp/qna.js"></script>
+<script>
+/* 미적분 8장 — 화면의 모든 숫자는 아래 함수들이 그 자리에서 계산한다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+/* 숫자 표기: 뒤의 0 정리, 음수는 진짜 빼기표 */
+function fm(v,d){if(v==null||!isFinite(v))return '—';if(d==null)d=3;var s=(Math.abs(v)<5e-13?0:v).toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');if(s==='-0')s='0';return s.replace(/^-/,'−');}
+function fx(v,d){if(v==null||!isFinite(v))return '—';var s=(Math.abs(v)<5e-13?0:v).toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace(/^-/,'−');}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+
+/* ── 그리기 바탕 ── */
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function P(g,l,t,w,h,x0,x1,y0,y1){var p={g:g,x:g.x,l:l,t:t,w:w,h:h,x0:x0,x1:x1,y0:y0,y1:y1};
+  p.X=function(v){return l+(v-x0)/(x1-x0)*w;};p.Y=function(v){return t+(y1-v)/(y1-y0)*h;};
+  p.wx=function(X){return x0+(X-l)/w*(x1-x0);};return p;}
+/* 여백을 둔 그래프 영역. box=[left,top,width,height] */
+function PA(g,x0,x1,y0,y1,box,m){box=box||[0,0,g.W,g.H];m=m||[40,12,12,26];return P(g,box[0]+m[0],box[1]+m[1],box[2]-m[0]-m[2],box[3]-m[1]-m[3],x0,x1,y0,y1);}
+/* 같은 축척(가로 1 = 세로 1)으로 영역 안에 맞춘다 */
+function PE(g,x0,x1,y0,y1,box,pad){pad=pad==null?10:pad;var bw=box[2]-2*pad,bh=box[3]-2*pad;var s=Math.min(bw/(x1-x0),bh/(y1-y0));var w=s*(x1-x0),h=s*(y1-y0);
+  return P(g,box[0]+pad+(bw-w)/2,box[1]+pad+(bh-h)/2,w,h,x0,x1,y0,y1);}
+function nice(r,px){var raw=r/Math.max(1,px/48);var e=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10));var m=raw/e;return (m<=1?1:m<=2?2:m<=5?5:10)*e;}
+function dec(step){return Math.max(0,-Math.floor(Math.log(step)/Math.LN10+1e-9));}
+function axes(p,o){o=o||{};var x=p.x,g=p.g,k=g.col,i,v;x.save();x.setLineDash([]);
+  var sx=o.sx||nice(p.x1-p.x0,p.w),sy=o.sy||nice(p.y1-p.y0,p.h);
+  var ya=(p.y0<=0&&p.y1>=0)?p.Y(0):p.t+p.h,xa=(p.x0<=0&&p.x1>=0)?p.X(0):p.l;
+  x.lineWidth=1;x.strokeStyle=k.gr;
+  if(!o.nogrid){for(i=Math.ceil(p.x0/sx-1e-9);i*sx<=p.x1+1e-9;i++){v=i*sx;x.beginPath();x.moveTo(p.X(v),p.t);x.lineTo(p.X(v),p.t+p.h);x.stroke();}
+    for(i=Math.ceil(p.y0/sy-1e-9);i*sy<=p.y1+1e-9;i++){v=i*sy;x.beginPath();x.moveTo(p.l,p.Y(v));x.lineTo(p.l+p.w,p.Y(v));x.stroke();}}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.beginPath();x.moveTo(p.l,ya);x.lineTo(p.l+p.w,ya);if(!o.noyaxis){x.moveTo(xa,p.t);x.lineTo(xa,p.t+p.h);}x.stroke();
+  x.fillStyle=k.soft;x.font=(g.F-1)+'px '+FONT;
+  var xt=o.xt;if(!xt){xt=[];var dx=dec(sx);for(i=Math.ceil(p.x0/sx-1e-9);i*sx<=p.x1+1e-9;i++){v=i*sx;if(Math.abs(v)<1e-12&&xa>p.l+2&&!o.zero)continue;xt.push([v,fx(v,dx)]);}}
+  x.textAlign='center';x.textBaseline='top';var ly=Math.min(ya+4,p.t+p.h+4);
+  xt.forEach(function(q){var X=p.X(q[0]);if(X<p.l-2||X>p.l+p.w+2)return;x.fillText(q[1],X,ly);});
+  if(!o.noy){x.textAlign='right';x.textBaseline='middle';var dy=dec(sy);var lx=Math.max(xa-5,p.l-5);
+    for(i=Math.ceil(p.y0/sy-1e-9);i*sy<=p.y1+1e-9;i++){v=i*sy;if(Math.abs(v)<1e-12&&ya<p.t+p.h-2)continue;var Y=p.Y(v);if(Y<p.t+5||Y>p.t+p.h-2&&Math.abs(v)>1e-12)continue;x.fillText(fx(v,dy),lx,Y);}}
+  x.fillStyle=k.soft;x.font='600 '+(g.F-1)+'px '+FONT;
+  if(o.xl){x.textAlign='right';x.textBaseline='bottom';x.fillText(o.xl,p.l+p.w-2,ya-4);}
+  if(o.yl){x.textAlign='left';x.textBaseline='top';x.fillText(o.yl,xa+6,p.t+1);}
+  x.restore();}
+function clip(p){p.x.save();p.x.beginPath();p.x.rect(p.l-1,p.t-1,p.w+2,p.h+2);p.x.clip();}
+function curve(p,f,col,lw,a,b,dash){a=(a==null)?p.x0:a;b=(b==null)?p.x1:b;if(b<a){var tt=a;a=b;b=tt;}var x=p.x;clip(p);x.strokeStyle=col;x.lineWidth=lw||2.4;x.setLineDash(dash||[]);x.lineJoin='round';x.beginPath();
+  var n=Math.max(60,Math.round(Math.abs(p.X(b)-p.X(a))*2)),pen=false;
+  for(var i=0;i<=n;i++){var xv=a+(b-a)*i/n,yv=f(xv);if(!isFinite(yv)){pen=false;continue;}var Y=p.Y(yv);if(Math.abs(Y)>1e5){pen=false;continue;}var X=p.X(xv);if(pen)x.lineTo(X,Y);else x.moveTo(X,Y);pen=true;}
+  x.stroke();x.restore();}
+function pcurve(p,fx_,fy_,a,b,col,lw){var x=p.x;clip(p);x.strokeStyle=col;x.lineWidth=lw||2.4;x.setLineDash([]);x.beginPath();for(var i=0;i<=400;i++){var t=a+(b-a)*i/400;var X=p.X(fx_(t)),Y=p.Y(fy_(t));if(i)x.lineTo(X,Y);else x.moveTo(X,Y);}x.stroke();x.restore();}
+function seg(p,a,b,c,d,col,lw,dash){var x=p.x;clip(p);x.strokeStyle=col;x.lineWidth=lw||2;x.setLineDash(dash||[]);x.beginPath();x.moveTo(p.X(a),p.Y(b));x.lineTo(p.X(c),p.Y(d));x.stroke();x.restore();}
+function dot(p,a,b,col,r,hollow){var x=p.x;x.save();x.setLineDash([]);x.beginPath();x.arc(p.X(a),p.Y(b),r||5,0,7);if(hollow){x.fillStyle=p.g.col.card;x.fill();x.lineWidth=2;x.strokeStyle=col;x.stroke();}else{x.fillStyle=col;x.fill();}x.restore();}
+function tx(p,a,b,s,col,al,dx,dy,bold,base){var x=p.x;x.save();x.font=(bold?'700 ':'')+p.g.F+'px '+FONT;x.fillStyle=col;x.textAlign=al||'left';x.textBaseline=base||'middle';x.fillText(s,p.X(a)+(dx||0),p.Y(b)+(dy||0));x.restore();}
+function T(g,s,X,Y,col,al,bold,base,size){var x=g.x,sz=size||g.F;x.save();x.fillStyle=col;x.textBaseline=base||'middle';
+  if(String(s).indexOf('^{')<0){x.font=(bold?'700 ':'')+sz+'px '+FONT;x.textAlign=al||'left';x.fillText(s,X,Y);}
+  else{var parts=[],re=/\^\{([^}]*)\}/g,last=0,m,w=0,ws=[];
+    while((m=re.exec(s))){if(m.index>last)parts.push([s.slice(last,m.index),0]);parts.push([m[1],1]);last=re.lastIndex;}
+    if(last<s.length)parts.push([s.slice(last),0]);
+    var fn=(bold?'700 ':'')+sz+'px '+FONT,fs=(bold?'700 ':'')+Math.max(11,Math.round(sz*0.85))+'px '+FONT;
+    parts.forEach(function(q){x.font=q[1]?fs:fn;var ww=x.measureText(q[0]).width;ws.push(ww);w+=ww;});
+    var cx=al==='right'?X-w:(al==='center'?X-w/2:X);x.textAlign='left';
+    parts.forEach(function(q,i){x.font=q[1]?fs:fn;x.fillText(q[0],cx,Y-(q[1]?sz*0.42:0));cx+=ws[i];});}
+  x.restore();}
+function poly(p,pts,fill,stroke,lw,dash){var x=p.x;clip(p);x.beginPath();pts.forEach(function(q,i){var X=p.X(q[0]),Y=p.Y(q[1]);if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.closePath();
+  if(fill){x.fillStyle=fill;x.fill();}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||1.5;x.setLineDash(dash||[]);x.stroke();}x.restore();}
+function rect(p,a,b,c,d,fill,stroke,lw){poly(p,[[a,c],[b,c],[b,d],[a,d]],fill,stroke,lw);}
+function area(p,f,a,b,fill,base){base=base||0;var pts=[[a,base]];for(var i=0;i<=240;i++){var xv=a+(b-a)*i/240;pts.push([xv,f(xv)]);}pts.push([b,base]);poly(p,pts,fill);}
+function arrowH(p,a,b,y,col,lab,below){seg(p,a,y,b,y,col,2);var x=p.x,X1=p.X(a),X2=p.X(b),Y=p.Y(y),s=X2>X1?1:-1;x.save();x.fillStyle=col;
+  [[X2,s],[X1,-s]].forEach(function(q){x.beginPath();x.moveTo(q[0],Y);x.lineTo(q[0]-q[1]*7,Y-4);x.lineTo(q[0]-q[1]*7,Y+4);x.fill();});x.restore();
+  if(lab)tx(p,(a+b)/2,y,lab,col,'center',0,below?13:-11,true);}
+function frame(g,box,title){var x=g.x,k=g.col;x.save();x.strokeStyle=k.gr;x.lineWidth=1;x.strokeRect(box[0]+.5,box[1]+.5,box[2]-1,box[3]-1);x.restore();if(title)T(g,title,box[0]+8,box[1]+13,k.soft,'left',true);}
+
+/* ── 수치 계산(미분·적분·근) ── */
+function D(f,x){var h=1e-5;return (f(x+h)-f(x-h))/(2*h);}
+function D2(f,x){var h=1e-3;return (f(x+h)-2*f(x)+f(x-h))/(h*h);}
+function S(f,a,b,n){n=n||2000;if(a===b)return 0;if(n%2)n++;var h=(b-a)/n,s=f(a)+f(b);for(var i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3;}
+function bis(g,a,b){var fa=g(a);for(var i=0;i<90;i++){var m=(a+b)/2,fmv=g(m);if(fmv===0)return m;if((fmv>0)===(fa>0)){a=m;fa=fmv;}else b=m;}return (a+b)/2;}
+function roots(g,a,b,n){n=n||1200;var out=[],xp=a,vp=g(a);for(var i=1;i<=n;i++){var xv=a+(b-a)*i/n,v=g(xv);if(vp===0){out.push(xp);}else if(vp*v<0){out.push(bis(g,xp,xv));}xp=xv;vp=v;}if(vp===0)out.push(xp);return out;}
+
+/* ── 조작 장치 ── */
+var ALL=[];
+function lab(fn){ALL.push(fn);}
+function drawAll(){ALL.forEach(function(f){try{f();}catch(e){if(window.console)console.error(e);}});}
+function bind(ids,fn,fmts){ids.forEach(function(id,i){var el=$(id),o=$(id+'o');function u(){if(o)o.textContent=(fmts&&fmts[i]?fmts[i]:fm)(parseFloat(el.value));}
+  el.addEventListener('input',function(){u();fn();});u();});}
+function setv(id,v){var el=$(id);el.value=v;el.dispatchEvent(new Event('input'));}
+function modes(id,fn){var box=$(id),cur=(box.querySelector('.on')||box.querySelector('button')).getAttribute('data-v');
+  box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;box.querySelectorAll('button').forEach(function(q){q.classList.toggle('on',q===b);});cur=b.getAttribute('data-v');fn();});
+  return function(){return cur;};}
+var RAF={};
+function sweep(id,from,to,ms,key){cancelAnimationFrame(RAF[key||id]);var t0=performance.now();(function st(now){var k=Math.min(1,(now-t0)/ms);setv(id,from+(to-from)*k);if(k<1)RAF[key||id]=requestAnimationFrame(st);})(t0);}
+function sup(s){return s;}
+
+/* ── 보조 ── */
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function clickMode(box,v){var b=$(box).querySelector('button[data-v="'+v+'"]');if(b)b.click();}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function JR(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return s+' '+('036'.indexOf(d)>=0?'으로':'로');}
+function ex(n,d){return fm(n,d==null?2:d);}
+
+/* 위첨자 10의 거듭제곱 표기 */
+function p10(k){var m='⁰¹²³⁴⁵⁶⁷⁸⁹';return '10⁻'+String(k).split('').map(function(c){return m.charAt(+c);}).join('');}
+function f4(v){return fm(v,4);}
+
+
+/* 큰 수·작은 수 표기 */
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=1e6||a<1e-4){var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e);var sg=e<0?'⁻':'';var ds=String(Math.abs(e)).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+c);}).join('');return fm(m,d==null?3:d)+' × 10'+sg+ds;}return fm(v,d==null?4:d);}
+function binom(n,j){var r=1;for(var i=1;i<=j;i++)r=r*(n-j+i)/i;return Math.round(r);}
+function sgn(m,eps){return m>eps?1:(m<-eps?-1:0);}
+
+/* ── 4장 공통 보조 ── */
+function tline(p,xv,yv,m,col,lw,dash){seg(p,p.x0,yv+m*(p.x0-xv),p.x1,yv+m*(p.x1-xv),col,lw||2.2,dash);}
+function coin(b,t){return b?'<div class="row"><span>'+(t||'이 점에서는 우연히 같아졌습니다. 점을 옮기면 다시 어긋납니다.')+'</span></div>':'';}
+function okv(a,b,tol){return isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=(tol||1e-5)*Math.max(1,Math.abs(b));}
+function setv2(id,mn,mx,st,v){var el=$(id);el.min=mn;el.max=mx;if(st)el.step=st;setv(id,v);}
+function DR(f,x,r){var h=Math.max(1e-9,(r||1e-3)*Math.abs(x));return (f(x+h)-f(x-h))/(2*h);}
+function es(v){if(v==null||!isFinite(v))return '—';if(v===0)return '0';if(Math.abs(v)<1e-9)return '0 (계산 오차 수준)';if(Math.abs(v)>=0.01)return fm(v,5);var e=Math.floor(Math.log(Math.abs(v))/Math.LN10+1e-12),m=v/Math.pow(10,e),ds=String(Math.abs(e)).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+c);}).join('');return fm(m,3)+' × 10'+(e<0?'⁻':'')+ds;}
+var HS=[1,0.5,0.2,0.1,0.05,0.01,0.001];
+function hfmt(v){return fm(HS[Math.round(v)],3);}
+
+/* ── 6장 공통 보조 ── */
+var W0=0.0005;
+/* 칸 폭 w 의 가운데 높이 합(리만합). 끊어진 곳(pts)에서는 구간을 나누어 칸이 뛰는 곳을 걸치지 않게 하고, 방향이 거꾸로이면 부호가 바뀐다. */
+function RS(f,a,b,w,pts){if(a===b)return 0;if(a>b)return -RS(f,b,a,w,pts);
+  var cuts=[a];(pts||[]).forEach(function(c){if(c>a+1e-12&&c<b-1e-12)cuts.push(c);});cuts.push(b);cuts.sort(function(x,y){return x-y;});
+  var s=0;for(var i=0;i<cuts.length-1;i++){var u=cuts[i],v=cuts[i+1],len=v-u,k=Math.floor(len/w+1e-9),j;
+    for(j=0;j<k;j++)s+=f(u+(j+0.5)*w)*w;var r=len-k*w;if(r>1e-13)s+=f(u+k*w+r/2)*r;}
+  return s;}
+/* 같은 폭 n 칸의 네 가지 규칙. L 왼쪽 끝, M 가운데, R 오른쪽 끝, T 사다리꼴 */
+function RULE(f,a,b,n,t){var h=(b-a)/n,s=0,i,x0;for(i=0;i<n;i++){x0=a+i*h;s+=t==='L'?f(x0):t==='M'?f(x0+h/2):t==='R'?f(x0+h):(f(x0)+f(x0+h))/2;}return s*h;}
+/* 곡선 아래를 칸으로 색칠(부호에 따라 색이 갈림) */
+function shade(p,f,a,b,cells,pos,neg){if(a===b)return;var lo=Math.min(a,b),hi=Math.max(a,b),h=(hi-lo)/cells,i,x0,v;
+  for(i=0;i<cells;i++){x0=lo+i*h;v=f(x0+h/2);rect(p,x0,x0+h,0,v,v>=0?pos:neg);}}
+function tseg(p,x,y,m,half,col,lw,dash){seg(p,x-half,y-m*half,x+half,y+m*half,col,lw,dash);}
+function sup2(k){return String(k).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+c);}).join('');}
+function dcl(e){return e===0?'1':(e>0?'10'+sup2(e):'10⁻'+sup2(-e));}
+function fadd(v,d){var s=fm(v,d);return s;}
+
+/* ── 8장 공통 보조 ── */
+function INT(f,a,b){return RS(f,a,b,W0);}
+function SIMP(f,a,b,n){var h=(b-a)/n,s=f(a)+f(b),i;for(i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3;}
+function frac(v){var q,p;for(q=1;q<=12;q++){p=Math.round(v*q);if(Math.abs(v-p/q)<1e-9)return p===0?'0':(q===1?String(p):p+'/'+q).replace('-','−');}return fm(v,4);}
+function yr2(f,a,b){var lo=0,hi=0,i,v;for(i=0;i<=200;i++){v=f(a+(b-a)*i/200);if(isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v;}}var sp=(hi-lo)||1;return [lo<0?lo-0.12*sp:-0.1*sp,hi+0.15*sp];}
+function es2(v){if(v==null||!isFinite(v))return '—';if(v===0||Math.abs(v)<1e-13)return '0 (계산 오차 수준)';var a=Math.abs(v);if(a>=0.01)return fm(v,5);var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),ds=String(Math.abs(e)).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+c);}).join('');return fm(m,3)+' × 10'+(e<0?'⁻':'')+ds;}
+function lg(v){return Math.log(Math.max(Math.abs(v),1e-17))/Math.LN10;}
+
+/* ── 실험 1 · 짝이 있는 곡선과 없는 곡선 ── */
+var M1={
+ A:{f:function(x){return 2*x*Math.cos(x*x);},g:function(x){return x*x;},k:1,o:Math.cos,Fu:Math.sin,ok:true,lo:0,hi:1.8,a:0.4,b:1.6,xr:[-0.15,1.95,-4.2,2.4],ur:[-0.3,3.5,-1.4,1.6],fl:'f(x) = 2x·cos(x²)',ul:'u = x²',ol:'cos u',pair:'2x dx = du'},
+ B:{f:function(x){return x*Math.cos(x*x);},g:function(x){return x*x;},k:0.5,o:Math.cos,Fu:function(u){return 0.5*Math.sin(u);},ok:true,lo:0,hi:1.8,a:0.4,b:1.6,xr:[-0.15,1.95,-2.2,1.2],ur:[-0.3,3.5,-0.9,0.9],fl:'f(x) = x·cos(x²)',ul:'u = x²',ol:'½·cos u',pair:'x dx = ½ du'},
+ C:{f:function(x){return x*Math.sqrt(x*x+1);},g:function(x){return x*x+1;},k:0.5,o:Math.sqrt,Fu:function(u){return Math.pow(u,1.5)/3;},ok:true,lo:0,hi:2.2,a:0.5,b:2,xr:[-0.15,2.35,-0.8,6.2],ur:[0.5,6.3,-0.3,1.5],fl:'f(x) = x·√(x² + 1)',ul:'u = x² + 1',ol:'½·√u',pair:'x dx = ½ du'},
+ D:{f:function(x){return Math.cos(x*x);},g:function(x){return x*x;},k:1,o:Math.cos,Fu:Math.sin,ok:false,lo:0,hi:1.8,a:0.4,b:1.6,xr:[-0.15,1.95,-1.4,1.4],ur:[-0.3,3.5,-1.4,1.6],fl:'f(x) = cos(x²)',ul:'u = x²',ol:'cos u (짝이 없어 만든 식)',pair:'곱해진 2x 가 없습니다'}};
+(function(){
+  var getm=modes('m1',function(){var M=M1[getm()];setv2('a1',M.lo,M.hi,0.05,M.a);setv2('b1',M.lo,M.hi,0.05,M.b);});
+  function d(){var key=getm(),M=M1[key],g=G('cv1',0.72,1.2),k=g.col,a=sv('a1'),b=sv('b1'),ga=M.g(a),gb=M.g(b),H2=g.H/2;
+    var uf=function(u){return M.k*M.o(u);},F=function(x){return M.Fu(M.g(x));};
+    var p1=PA(g,M.xr[0],M.xr[1],M.xr[2],M.xr[3],[0,0,g.W,H2],[40,24,12,22]),p2=PA(g,M.ur[0],M.ur[1],M.ur[2],M.ur[3],[0,H2,g.W,H2],[40,24,12,22]);
+    frame(g,[0,0,g.W,H2]);frame(g,[0,H2,g.W,H2]);
+    shade(p1,M.f,a,b,200,rgba(k.r,0.34),rgba(k.p,0.4));axes(p1,{xl:'x'});curve(p1,M.f,k.f,2.4,0,M.hi+0.1);
+    shade(p2,uf,ga,gb,200,rgba(k.r,0.34),rgba(k.p,0.4));axes(p2,{xl:'u'});curve(p2,uf,k.f,2.4,Math.max(0,M.ur[0]),M.ur[1]);
+    T(g,'x 의 세계 · '+M.fl,10,12,k.f,'left',true);T(g,'u 의 세계 · y = '+M.ol+'  ('+M.ul+')',10,H2+12,k.f,'left',true);
+    var left=INT(M.f,a,b),right=INT(uf,ga,gb),end=M.Fu(gb)-M.Fu(ga),Da=D(F,a),Db=D(F,b),fa=M.f(a),fb=M.f(b),same=okv(left,right,1e-5);
+    var st;
+    if(a===b)st='a 와 b 가 같아 폭이 0 이므로 모든 넓이가 0 입니다.';
+    else if(M.ok)st='안쪽 함수의 도함수의 상수배('+M.pair+')가 곱해져 있어서 두 세계의 넓이가 같고, F 의 기울기가 곡선의 높이와 같습니다.';
+    else if(same)st='이 자리에서는 두 넓이가 우연히 같아졌습니다. a 나 b 를 옮기면 다시 어긋납니다. F 후보의 기울기는 곡선의 높이와 다릅니다.';
+    else st='곱해진 2x 가 없어서 u 쪽에서 센 넓이 '+J(fm(right,5),'이')+' x 쪽 넓이 '+J(fm(left,5),'와')+' 다릅니다. F 후보 sin(x²) 의 기울기는 2x · f(x) 라서 곡선의 높이와 2x 배만큼 어긋납니다.';
+    var tail=M.ok?'':'<div class="row"><span>F 후보의 기울기가 2a · f(a) 인가: F′(a) = <b>'+fm(Da,5)+'</b>, 2a · f(a) = <b>'+fm(2*a*fa,5)+'</b> '+ok(okv(Da,2*a*fa,1e-4))+'</span></div>';
+    rd('r1','<div class="row"><span>a = <b>'+fm(a,2)+'</b></span><span>b = <b>'+fm(b,2)+'</b></span><span>u 의 구간 = g(a) 에서 g(b) = <b>'+fm(ga,3)+'</b> 에서 <b>'+fm(gb,3)+'</b></span></div>'+
+      '<div class="row"><span>x 의 세계의 촘촘한 합 = <b>'+fm(left,5)+'</b></span><span>u 의 세계의 촘촘한 합 = <b>'+fm(right,5)+'</b> '+ok(same)+'</span></div>'+
+      '<div class="row"><span>F(b) − F(a) = <b>'+fm(end,5)+'</b> '+ok(okv(left,end,1e-5))+' (촘촘한 합과 같은가)</span></div>'+
+      '<div class="row"><span>F 의 기울기를 재면 a 에서 <b>'+fm(Da,5)+'</b>, f(a) = <b>'+fm(fa,5)+'</b> '+ok(okv(Da,fa,1e-4))+'</span><span>b 에서 <b>'+fm(Db,5)+'</b>, f(b) = <b>'+fm(fb,5)+'</b> '+ok(okv(Db,fb,1e-4))+'</span></div>'+tail+
+      '<div class="row"><span>'+st+'</span></div>');}
+  bind(['a1','b1'],d,[function(v){return fm(v,2);},function(v){return fm(v,2);}]);
+  $('z1').addEventListener('click',function(){clickMode('m1','A');var M=M1.A;setv2('a1',M.lo,M.hi,0.05,M.a);setv2('b1',M.lo,M.hi,0.05,M.b);});
+  lab(d);
+})();
+
+/* ── 실험 2 · 부분적분 ── */
+var M2={
+ XE:{h:function(x){return x*Math.exp(x);},F:function(x){return (x-1)*Math.exp(x);},Fl:'(x − 1)·eˣ',a:0,lo:0.2,hi:2,b:1.5,xr:[-0.2,2.3],cs:0,
+  o:[{fl:'f = x ,  g′ = eˣ',f:function(x){return x;},fp:function(){return 1;},g:Math.exp,rl:'f′·g = eˣ',easy:true,why:'x 를 미분하면 1 이 되어 남는 적분이 eˣ 하나로 줄었습니다.'},
+     {fl:'f = eˣ ,  g′ = x',f:Math.exp,fp:Math.exp,g:function(x){return x*x/2;},rl:'f′·g = ½x²·eˣ',easy:false,why:'x 의 거듭제곱이 1 에서 2 로 올라가 남는 적분이 처음보다 어려워졌습니다.'}]},
+ XC:{h:function(x){return x*Math.cos(x);},F:function(x){return x*Math.sin(x)+Math.cos(x);},Fl:'x·sin x + cos x',a:0,lo:0.2,hi:6.2,b:3,xr:[-0.3,6.6],cs:0,
+  o:[{fl:'f = x ,  g′ = cos x',f:function(x){return x;},fp:function(){return 1;},g:Math.sin,rl:'f′·g = sin x',easy:true,why:'x 를 미분하면 1 이 되어 남는 적분이 sin x 하나로 줄었습니다.'},
+     {fl:'f = cos x ,  g′ = x',f:Math.cos,fp:function(x){return -Math.sin(x);},g:function(x){return x*x/2;},rl:'f′·g = −½x²·sin x',easy:false,why:'x 의 거듭제곱이 1 에서 2 로 올라가 남는 적분이 처음보다 어려워졌습니다.'}]},
+ X2E:{h:function(x){return x*x*Math.exp(x);},F:function(x){return (x*x-2*x+2)*Math.exp(x);},Fl:'(x² − 2x + 2)·eˣ',a:0,lo:0.2,hi:2,b:1.5,xr:[-0.2,2.3],cs:0,
+  o:[{fl:'f = x² ,  g′ = eˣ',f:function(x){return x*x;},fp:function(x){return 2*x;},g:Math.exp,rl:'f′·g = 2x·eˣ',easy:true,why:'x 의 거듭제곱이 2 에서 1 로 내려갔습니다. 남는 적분 2x·eˣ 에는 부분적분을 한 번 더 쓰면 됩니다.'},
+     {fl:'f = eˣ ,  g′ = x²',f:Math.exp,fp:Math.exp,g:function(x){return x*x*x/3;},rl:'f′·g = ⅓x³·eˣ',easy:false,why:'x 의 거듭제곱이 2 에서 3 으로 올라가 남는 적분이 처음보다 어려워졌습니다.'}]},
+ LN:{h:Math.log,F:function(x){return x*Math.log(x)-x;},Fl:'x·ln x − x',a:1,lo:1.2,hi:5,b:3,xr:[0,5.4],cs:0.05,
+  o:[{fl:'f = ln x ,  g′ = 1',f:Math.log,fp:function(x){return 1/x;},g:function(x){return x;},rl:'f′·g = 1',easy:true,why:'(1 ÷ x) · x = 1 이 되어 남는 적분이 상수 1 이 되었습니다.'},
+     {fl:'f = 1 ,  g′ = ln x',blocked:true,why:'g 는 ln x 의 원시함수여야 하는데, 그것이 바로 지금 구하려는 값이라 쓸 수 없습니다.'}]}};
+(function(){
+  var getm=modes('m2',function(){var M=M2[getm()];setv2('b2',M.lo,M.hi,0.02,M.b);}),getk=modes('k2',function(){d();});
+  function d(){var key=getm(),M=M2[key],g=G('cv2',0.72,1.25),k=g.col,a=M.a,b=sv('b2'),H2=g.H/2,W=g.W,idx=+getk()-1,sel=M.o[idx];
+    var kb=$('k2').querySelectorAll('button');kb[0].textContent=M.o[0].fl;kb[1].textContent=M.o[1].fl;
+    var I=INT(M.h,a,b),end=M.F(b)-M.F(a),Db=D(M.F,b);
+    function rem(o){return function(x){return o.fp(x)*o.g(x);};}
+    function fg(o){return o.f(b)*o.g(b)-o.f(a)*o.g(a);}
+    var y1=yr2(M.h,a,M.hi),p1=PA(g,M.xr[0],M.xr[1],y1[0],y1[1],[0,0,W,H2],[44,24,12,22]);
+    frame(g,[0,0,W,H2]);frame(g,[0,H2,W,H2]);
+    shade(p1,M.h,a,b,200,rgba(k.r,0.34),rgba(k.p,0.4));axes(p1,{xl:'x'});curve(p1,M.h,k.f,2.4,Math.max(M.cs,M.xr[0]),M.xr[1]);
+    T(g,'처음 적분 · y = '+({XE:'x·eˣ',XC:'x·cos x',X2E:'x²·eˣ',LN:'ln x'})[key],10,12,k.f,'left',true);
+    var Rv=null,y2;
+    if(!sel.blocked){var r=rem(sel);y2=yr2(r,a,M.hi);var p2=PA(g,M.xr[0],M.xr[1],y2[0],y2[1],[0,H2,W,H2],[44,24,12,22]);
+      shade(p2,r,a,b,200,rgba(k.r,0.34),rgba(k.p,0.4));axes(p2,{xl:'x'});curve(p2,r,k.f,2.4,Math.max(M.cs,M.xr[0]),M.xr[1]);
+      T(g,'남는 적분 · y = '+sel.rl.replace('f′·g = ',''),10,H2+12,k.f,'left',true);Rv=INT(r,a,b);}
+    else{T(g,'이 방법은 쓸 수 없습니다 — g 를 모릅니다',10,H2+H2/2,k.p,'left',true);}
+    var tb='<div class="tbwrap"><table class="mini"><tr><th>방법</th><th>[f g]</th><th>남는 적분</th><th>[f g] − 남는 적분</th></tr>',allok=true;
+    M.o.forEach(function(o,j){var on=j===idx?' class="on"':'';
+      if(o.blocked){tb+='<tr><td'+on+'>'+o.fl+'</td><td'+on+'>—</td><td'+on+'>—</td><td'+on+'>g 를 알 수 없음</td></tr>';return;}
+      var fgv=fg(o),rv=INT(rem(o),a,b),df=fgv-rv,good=okv(df,I,1e-5);if(!good)allok=false;
+      tb+='<tr><td'+on+'>'+o.fl+'</td><td'+on+'>'+fm(fgv,5)+'</td><td'+on+'>'+fm(rv,5)+'</td><td'+on+'>'+fm(df,5)+' '+ok(good)+'</td></tr>';});
+    tb+='</table></div>';
+    var st=sel.blocked?sel.why:'고른 방법의 남는 적분은 '+sel.rl.replace('f′·g = ','')+' 입니다. '+sel.why;
+    var both=M.o.every(function(o){return !o.blocked;})&&allok;
+    rd('r2','<div class="row"><span>윗끝 b = <b>'+fm(b,2)+'</b></span><span>아랫끝 a = <b>'+fm(a,0)+'</b></span><span>처음 적분의 촘촘한 합 = <b>'+fm(I,5)+'</b></span></div>'+tb+
+      '<div class="row"><span>'+st+'</span></div>'+(both?'<div class="row"><span>어느 쪽을 골라도 「[f g] − 남는 적분」이 처음 적분과 같습니다.</span></div>':'')+
+      '<div class="row"><span>원시함수 F(x) = '+M.Fl+'</span><span>F(b) − F(a) = <b>'+fm(end,5)+'</b> '+ok(okv(end,I,1e-5))+'</span></div>'+
+      '<div class="row"><span>F 의 기울기를 b 에서 재면 <b>'+fm(Db,5)+'</b>, 처음 함수의 높이 h(b) = <b>'+fm(M.h(b),5)+'</b> '+ok(okv(Db,M.h(b),1e-4))+'</span></div>');}
+  bind(['b2'],d,[function(v){return fm(v,2);}]);
+  $('z2').addEventListener('click',function(){clickMode('m2','XE');clickMode('k2','1');});
+  lab(d);
+})();
+
+/* ── 실험 3 · 부분분수 ── */
+var M3={
+ A:{N:function(){return 1;},r1:3,r2:-1,lo:-0.8,hi:2.8,a:0,b:2,x:1,xr:[-4,5,-1.6,1.6]},
+ B:{N:function(){return 1;},r1:2,r2:-2,lo:-1.8,hi:1.8,a:-1,b:1,x:0.5,xr:[-4,4,-1.1,1.1]},
+ C:{N:function(x){return 3*x+5;},r1:1,r2:-3,lo:1.2,hi:5,a:1.5,b:4,x:2,xr:[-5,6.5,-4,7]}};
+function xm(r){return r<0?'x + '+fm(-r,0):'x − '+fm(r,0);}
+function c3(M){return {c1:M.N(M.r1)/(M.r1-M.r2),c2:M.N(M.r2)/(M.r2-M.r1)};}
+(function(){
+  var getm=modes('m3',function(){var M=M3[getm()];setv2('x3',M.lo,M.hi,0.1,M.x);setv2('a3',M.lo,M.hi,0.1,M.a);setv2('b3',M.lo,M.hi,0.1,M.b);}),getv=modes('v3',function(){d();});
+  var NM={A:'1 ÷ ((x − 3)(x + 1))',B:'1 ÷ (x² − 4) = 1 ÷ ((x − 2)(x + 2))',C:'(3x + 5) ÷ ((x − 1)(x + 3))'};
+  function d(){var key=getm(),M=M3[key],g=G('cv3',0.55,0.85),k=g.col,cc=c3(M),c1=cc.c1,c2=cc.c2,x0=sv('x3'),a=sv('a3'),b=sv('b3');
+    var f=function(x){return M.N(x)/((x-M.r1)*(x-M.r2));},A=function(x){return c1/(x-M.r1);},B=function(x){return c2/(x-M.r2);};
+    var F=function(x){return c1*Math.log(Math.abs(x-M.r1))+c2*Math.log(Math.abs(x-M.r2));};
+    var p=PA(g,M.xr[0],M.xr[1],M.xr[2],M.xr[3],null,[40,30,12,26]);
+    shade(p,f,a,b,200,rgba(k.f,0.2),rgba(k.f,0.2));
+    axes(p,{xl:'x',yl:'y'});
+    seg(p,M.r1,M.xr[2],M.r1,M.xr[3],k.ax,1.2,[4,5]);seg(p,M.r2,M.xr[2],M.r2,M.xr[3],k.ax,1.2,[4,5]);
+    if(getv()==='1'){curve(p,A,k.d,2.2);curve(p,B,k.b,2.2);}
+    curve(p,f,k.f,2.8);
+    dot(p,x0,Math.max(M.xr[2]+0.05,Math.min(M.xr[3]-0.05,f(x0))),k.f,6);
+    T(g,NM[key],p.l+10,p.t-14,k.f,'left',true);
+    var fx=f(x0),s1=A(x0),s2=B(x0),I=INT(f,a,b),end=F(b)-F(a),Da=D(F,a),Db=D(F,b);
+    rd('r3','<div class="row"><span>분모가 0 이 되는 자리 x = <b>'+fm(M.r1,0)+'</b>, <b>'+fm(M.r2,0)+'</b></span></div>'+
+      '<div class="row"><span>c1 = N('+fm(M.r1,0)+') ÷ ('+fm(M.r1,0)+' − ('+fm(M.r2,0)+')) = <b>'+frac(c1)+'</b> (= '+fm(c1,4)+')</span><span>c2 = N('+fm(M.r2,0)+') ÷ ('+fm(M.r2,0)+' − ('+fm(M.r1,0)+')) = <b>'+frac(c2)+'</b> (= '+fm(c2,4)+')</span></div>'+
+      '<div class="row"><span>x = <b>'+fm(x0,1)+'</b> 에서 첫째 조각 = <b>'+fm(s1,5)+'</b>, 둘째 조각 = <b>'+fm(s2,5)+'</b>, 조각의 합 = <b>'+fm(s1+s2,5)+'</b></span><span>원본 f(x) = <b>'+fm(fx,5)+'</b> '+ok(okv(s1+s2,fx,1e-9))+'</span></div>'+
+      '<div class="row"><span>a = <b>'+fm(a,1)+'</b></span><span>b = <b>'+fm(b,1)+'</b></span><span>촘촘한 합 = <b>'+fm(I,5)+'</b></span></div>'+
+      '<div class="row"><span>원시함수 F(x) = '+(c1<0?'− ':'')+frac(Math.abs(c1))+' · ln|'+xm(M.r1)+'|'+(c2<0?' − ':' + ')+frac(Math.abs(c2))+' · ln|'+xm(M.r2)+'|</span></div>'+
+      '<div class="row"><span>F(b) − F(a) = <b>'+fm(end,5)+'</b> '+ok(okv(end,I,1e-5))+' (촘촘한 합과 같은가)</span></div>'+
+      '<div class="row"><span>F 의 기울기를 재면 a 에서 <b>'+fm(Da,5)+'</b>, f(a) = <b>'+fm(f(a),5)+'</b> '+ok(okv(Da,f(a),1e-4))+'</span><span>b 에서 <b>'+fm(Db,5)+'</b>, f(b) = <b>'+fm(f(b),5)+'</b> '+ok(okv(Db,f(b),1e-4))+'</span></div>');}
+  bind(['x3','a3','b3'],d,[function(v){return fm(v,1);},function(v){return fm(v,1);},function(v){return fm(v,1);}]);
+  $('z3').addEventListener('click',function(){clickMode('m3','A');clickMode('v3','1');});
+  lab(d);
+})();
+
+/* ── 실험 4 · 이상적분 ── */
+function valA(p,b){return Math.abs(p-1)<1e-9?Math.log(b):(Math.pow(b,1-p)-1)/(1-p);}
+function valB(p,e){return Math.abs(p-1)<1e-9?-Math.log(e):(1-Math.pow(e,1-p))/(1-p);}
+function denseI(p,L,sgn){var m=4000,h=L/m,s=0,i;for(i=0;i<m;i++)s+=Math.exp(sgn*(1-p)*(i+0.5)*h)*h;return s;}
+(function(){
+  var getm=modes('m4',function(){d();});
+  function d(){var key=getm(),A=key==='A',p=sv('p4'),s=sv('t4'),end=Math.pow(10,A?s:-s),g=G('cv4',0.5,0.78),k=g.col,one=Math.abs(p-1)<1e-9;
+    var f=function(x){return Math.pow(x,-p);};
+    var p0=A?PA(g,0,9,-0.15,1.6,null,[40,30,12,26]):PA(g,0,2,-0.5,5,null,[40,30,12,26]);
+    if(A){var bv=Math.min(end,9);shade(p0,f,1,bv,200,rgba(k.p,0.3),rgba(k.p,0.3));}else shade(p0,f,Math.min(end,1),1,200,rgba(k.p,0.3),rgba(k.p,0.3));
+    axes(p0,{xl:'x',yl:'y'});curve(p0,f,k.f,2.6,0.02,A?9:2);
+    T(g,'y = x^{−'+fm(p,1)+'}',p0.X(A?3.5:1.2),p0.Y(A?1.45:4.6),k.f,'left',true);
+    var exact=A?valA(p,end):valB(p,end),L=Math.log(end>1?end:1/end),num=denseI(p,L,A?1:-1);
+    var conv=A?p>1+1e-9:p<1-1e-9,limit=conv?1/Math.abs(p-1):Infinity;
+    var rows=[],prev=null,tb='<div class="tbwrap"><table class="mini"><tr><th>'+(A?'윗끝 b':'아랫끝 ε')+'</th><th>'+(A?'1 에서 b 까지':'ε 에서 1 까지')+'의 값</th><th>앞 줄보다 늘어난 양</th></tr>',kk,inc=[];
+    for(kk=1;kk<=6;kk++){var e2=Math.pow(10,A?kk:-kk),v=A?valA(p,e2):valB(p,e2),dd=prev===null?null:v-prev;if(dd!==null)inc.push(dd);
+      tb+='<tr><td>'+(A?'10'+sup2(kk):'10⁻'+sup2(kk))+'</td><td>'+fm(v,4)+'</td><td style="white-space:nowrap">'+(dd===null?'—':es2(dd))+'</td></tr>';prev=v;}
+    tb+='</table></div>';
+    var st,li=inc[inc.length-1],lj=inc[inc.length-2];
+    if(conv)st='끝점을 10 배로 늘릴 때마다 늘어나는 양이 앞 줄의 '+fm(li/lj,3)+' 배로 줄어들어(마지막 줄에서 늘어난 양 '+es2(li)+') 값이 극한 '+fm(limit,4)+' 에 다가갑니다. 표의 끝에서도 극한까지 '+es2(limit-prev)+' 이 남아 있습니다.';
+    else if(one)st='끝점을 10 배로 늘릴 때마다 값이 같은 양 ln 10 = '+fm(Math.log(10),4)+' 씩 늘어납니다(마지막 줄에서 늘어난 양 '+fm(li,4)+'). 끝이 없어 발산합니다.';
+    else st='끝점을 10 배로 늘릴 때마다 늘어나는 양이 앞 줄의 '+fm(li/lj,2)+' 배씩 커집니다. 끝이 없어 발산합니다.';
+    rd('r4','<div class="row"><span>지수 p = <b>'+fm(p,1)+'</b></span><span>'+(A?'윗끝 b':'아랫끝 ε')+' = <b>'+sci(end,3)+'</b></span></div>'+
+      '<div class="row"><span>'+(A?'∫ 1 에서 b':'∫ ε 에서 1')+' = <b>'+fm(exact,5)+'</b> ('+(A?(one?'ln b':'(b<sup>1−p</sup> − 1) ÷ (1 − p)'):(one?'−ln ε':'(1 − ε<sup>1−p</sup>) ÷ (1 − p)'))+' 로 계산)</span><span>잘게 더한 값 = <b>'+fm(num,5)+'</b> '+ok(okv(exact,num,1e-5))+'</span></div>'+
+      '<div class="row"><span>'+(conv?'극한 = <b>'+fm(limit,4)+'</b> · 지금까지 모인 값 <b>'+fm(exact,4)+'</b> · 아직 남은 넓이 <b>'+fm(limit-exact,4)+'</b>':'이 지수에서는 값이 모이지 않습니다(발산).')+'</span></div>'+tb+
+      '<div class="row"><span>'+st+'</span></div>');}
+  bind(['p4','t4'],d,[function(v){return fm(v,1);},function(v){return fm(v,1);}]);
+  $('o4').addEventListener('click',function(){setv('p4',1);});
+  $('z4').addEventListener('click',function(){clickMode('m4','A');setv('p4',2);setv('t4',3);});
+  lab(d);
+})();
+
+/* ── 실험 5 · 사다리꼴과 심프슨 ── */
+var M5={S:{f:Math.sin,a:0,b:Math.PI,ref:-Math.cos(Math.PI)+Math.cos(0),nm:'sin x',x:[-0.3,3.5],y:[-0.25,1.3]},
+ G:{f:function(x){return Math.exp(-x*x);},a:0,b:2,ref:SIMP(function(x){return Math.exp(-x*x);},0,2,20000),nm:'e^{−x²}',x:[-0.2,2.2],y:[-0.15,1.2]},
+ R:{f:Math.sqrt,a:0,b:1,ref:2/3*(Math.pow(1,1.5)-Math.pow(0,1.5)),nm:'√x',x:[-0.1,1.1],y:[-0.15,1.2]}};
+(function(){
+  var getm=modes('m5',function(){d();});
+  function d(){var key=getm(),M=M5[key],f=M.f,n=sv('n5'),a=M.a,b=M.b,h=(b-a)/n,g=G('cv5',0.52,0.8),k=g.col,i,q;
+    var p=PA(g,M.x[0],M.x[1],M.y[0],M.y[1],null,[40,30,12,26]);
+    for(i=0;i<n;i++){var x0=a+i*h,x1=x0+h;poly(p,[[x0,0],[x1,0],[x1,f(x1)],[x0,f(x0)]],rgba(k.d,0.14),rgba(k.d,0.9),1.4);}
+    axes(p,{xl:'x',yl:'y'});curve(p,f,k.f,2.6,Math.max(M.x[0],0),M.x[1]);
+    for(q=0;q<n;q+=2){var xa=a+q*h,xb=xa+h,xc=xa+2*h,fa=f(xa),fb=f(xb),fc=f(xc);
+      var pf=function(xx){return fa*(xx-xb)*(xx-xc)/((xa-xb)*(xa-xc))+fb*(xx-xa)*(xx-xc)/((xb-xa)*(xb-xc))+fc*(xx-xa)*(xx-xb)/((xc-xa)*(xc-xb));};
+      curve(p,pf,k.r,2.2,xa,xc);}
+    T(g,'y = '+M.nm,p.l+14,p.t-14,k.f,'left',true);
+    var Tn=RULE(f,a,b,n,'T'),Sn=SIMP(f,a,b,n),nh=n/2,Th=RULE(f,a,b,nh,'T'),Mh=RULE(f,a,b,nh,'M'),comb=(Th+2*Mh)/3,eT=Tn-M.ref,eS=Sn-M.ref,eTh=Th-M.ref,eMh=Mh-M.ref;
+    var co=['1'];for(i=1;i<n;i++)co.push(i%2?'4':'2');co.push('1');
+    var cmp=Math.abs(eS)<Math.abs(eT)?'심프슨의 틀림 '+fm(Math.abs(eS),6)+' 이 사다리꼴의 틀림 '+fm(Math.abs(eT),6)+' 보다 작습니다.':'이 자리에서는 심프슨의 틀림이 사다리꼴보다 작지 않습니다.';
+    var opp=(eTh>0)!==(eMh>0)&&Math.abs(eTh)>1e-12&&Math.abs(eMh)>1e-12?'사다리꼴 합의 틀림과 가운데 높이 합의 틀림은 서로 반대쪽입니다.':'사다리꼴 합의 틀림과 가운데 높이 합의 틀림이 같은 쪽이거나 거의 0 입니다.';
+    rd('r5','<div class="row"><span>곡선 <b>'+M.nm.replace('e^{−x²}','e<sup>−x²</sup>')+'</b>, 구간 '+fm(a,0)+' 에서 '+fm(b,4)+'</span><span>칸 수 n = <b>'+n+'</b>, 칸 폭 h = <b>'+fm(h,4)+'</b></span></div>'+
+      '<div class="row"><span>'+(key==='G'?'참값 = 칸 20000 의 심프슨 값':'참값 = F(b) − F(a)')+' = <b>'+fm(M.ref,6)+'</b></span></div>'+
+      '<div class="row"><span>사다리꼴 = <b>'+fm(Tn,6)+'</b> (틀림 '+fm(eT,6)+')</span><span>심프슨 = <b>'+fm(Sn,6)+'</b> (틀림 '+fm(eS,6)+')</span></div>'+
+      '<div class="row"><span>심프슨 계수 × h ÷ 3 : '+(co.length<=11?co.join(' '):co.slice(0,6).join(' ')+' … '+co.slice(-2).join(' '))+'</span></div>'+
+      '<div class="row"><span>'+cmp+'</span></div>'+
+      '<div class="row"><span>같은 구간을 n ÷ 2 = '+nh+' 칸으로 센 사다리꼴 합 <b>'+fm(Th,6)+'</b> (틀림 '+fm(eTh,6)+'), 가운데 높이 합 <b>'+fm(Mh,6)+'</b> (틀림 '+fm(eMh,6)+')</span></div>'+
+      '<div class="row"><span>(사다리꼴 합 + 2 · 가운데 높이 합) ÷ 3 = <b>'+fm(comb,6)+'</b> '+ok(okv(comb,Sn,1e-9))+' (심프슨 값과 같은가)</span></div>'+
+      '<div class="row"><span>'+opp+'</span></div>');}
+  bind(['n5'],d,[function(v){return fm(v,0);}]);
+  $('z5').addEventListener('click',function(){clickMode('m5','S');setv('n5',4);});
+  lab(d);
+})();
+
+/* ── 실험 6 · 틀림이 줄어드는 비 ── */
+var NS6=[2,4,8,16,32,64,128,256];
+function rows6(M,rule){var out=[],prev=null;NS6.forEach(function(n){var v=rule==='T'?RULE(M.f,M.a,M.b,n,'T'):SIMP(M.f,M.a,M.b,n),e=v-M.ref;out.push({n:n,e:e,r:prev===null?null:Math.abs(prev)/Math.max(Math.abs(e),1e-300)});prev=e;});return out;}
+(function(){
+  var getm=modes('m6',function(){d();});
+  function d(){var key=getm(),M=M5[key],g=G('cv6',0.62,0.9),k=g.col,RT=rows6(M,'T'),RS_=rows6(M,'S'),lo=1e9,hi=-1e9,i,e;
+    [RT,RS_].forEach(function(R){R.forEach(function(r){var v=lg(r.e);if(v<lo)lo=v;if(v>hi)hi=v;});});
+    var y0=Math.floor(lo-0.6),y1=Math.ceil(hi+0.4),p=PA(g,0.5,8.5,y0,y1,null,[62,22,16,34]),x=p.x;
+    x.save();x.strokeStyle=k.gr;x.lineWidth=1;x.font=(g.F-1)+'px '+FONT;x.fillStyle=k.soft;
+    for(i=1;i<=8;i++){x.beginPath();x.moveTo(p.X(i),p.t);x.lineTo(p.X(i),p.t+p.h);x.stroke();x.textAlign='center';x.textBaseline='top';x.fillText(String(Math.pow(2,i)),p.X(i),p.t+p.h+5);}
+    for(e=y0;e<=y1;e++){x.beginPath();x.moveTo(p.l,p.Y(e));x.lineTo(p.l+p.w,p.Y(e));x.stroke();x.textAlign='right';x.textBaseline='middle';x.fillText(dcl(e),p.l-6,p.Y(e));}
+    x.strokeStyle=k.ax;x.lineWidth=1.3;x.strokeRect(p.l,p.t,p.w,p.h);
+    x.textAlign='right';x.textBaseline='bottom';x.fillText('칸 수 n (두 배씩)',p.l+p.w,g.H-2);
+    x.textAlign='left';x.textBaseline='top';x.fillText('틀림의 크기 |어림 − 참값|',p.l+4,2);x.restore();
+    var t0=lg(RT[0].e),s0=lg(RS_[0].e),sl2=-2*Math.log(2)/Math.LN10,sl4=-4*Math.log(2)/Math.LN10;
+    clip(p);x.save();x.setLineDash([4,5]);x.strokeStyle=k.ax;x.lineWidth=1.4;
+    x.beginPath();x.moveTo(p.X(1),p.Y(t0-0.5));x.lineTo(p.X(8),p.Y(t0-0.5+7*sl2));x.stroke();
+    x.beginPath();x.moveTo(p.X(1),p.Y(s0-0.5));x.lineTo(p.X(8),p.Y(s0-0.5+7*sl4));x.stroke();x.restore();x.restore();
+    [[RT,k.b],[RS_,k.r]].forEach(function(q){var pts=q[0].map(function(r,j){return [j+1,lg(r.e)];});
+      clip(p);x.save();x.strokeStyle=q[1];x.lineWidth=2.6;x.setLineDash([]);x.beginPath();pts.forEach(function(c,j){if(j)x.lineTo(p.X(c[0]),p.Y(c[1]));else x.moveTo(p.X(c[0]),p.Y(c[1]));});x.stroke();x.restore();x.restore();
+      pts.forEach(function(c){dot(p,c[0],c[1],q[1],4);});});
+    var tb='<div class="tbwrap"><table class="mini"><tr><th>칸 수 n</th><th>사다리꼴의 틀림</th><th>비</th><th>심프슨의 틀림</th><th>비</th></tr>';
+    for(i=0;i<NS6.length;i++)tb+='<tr><td>'+NS6[i]+'</td><td style="white-space:nowrap">'+es2(RT[i].e)+'</td><td>'+(RT[i].r===null?'—':fm(RT[i].r,3))+'</td><td style="white-space:nowrap">'+es2(RS_[i].e)+'</td><td>'+(RS_[i].r===null?'—':fm(RS_[i].r,3))+'</td></tr>';
+    tb+='</table></div>';
+    var lt=RT[RT.length-1].r,ls=RS_[RS_.length-1].r;
+    rd('r6','<div class="row"><span>곡선 <b>'+M.nm.replace('e^{−x²}','e<sup>−x²</sup>')+'</b>, 구간 '+fm(M.a,0)+' 에서 '+fm(M.b,4)+'</span><span>'+(key==='G'?'참값 = 칸 20000 의 심프슨 값':'참값 = F(b) − F(a)')+' = <b>'+fm(M.ref,6)+'</b></span></div>'+tb+
+      '<div class="row"><span>마지막 줄의 비 : 사다리꼴 <b>'+fm(lt,3)+'</b> (1 ÷ n² 이면 4), 심프슨 <b>'+fm(ls,3)+'</b> (1 ÷ n⁴ 이면 16)</span></div>');}
+  $('z6').addEventListener('click',function(){clickMode('m6','S');});
+  lab(d);
+})();
+
+/* ── 심화 실험 · 삼각치환 ── */
+var MA={S:{f:function(x){return Math.sqrt(Math.max(0,1-x*x));},th:Math.asin,c:function(t){return Math.cos(t)*Math.cos(t);},Fx:function(x){return 0.5*(Math.asin(x)+x*Math.sqrt(1-x*x));},lo:0.05,hi:1,b:0.6,step:0.01,xr:[-0.1,1.15,-0.1,1.2],tr:[-0.1,1.7,-0.1,1.2],fl:'√(1 − x²)',cl:'cos²θ  (x = sin θ)',ub:'b = 1',ubv:1},
+ T:{f:function(x){return Math.sqrt(1+x*x);},th:Math.atan,c:function(t){return 1/Math.pow(Math.cos(t),3);},Fx:function(x){return 0.5*(x*Math.sqrt(1+x*x)+Math.log(x+Math.sqrt(1+x*x)));},lo:0.1,hi:3,b:1,step:0.05,xr:[-0.2,3.3,-0.4,3.7],tr:[-0.1,1.4,-3,34],fl:'√(1 + x²)',cl:'sec³θ  (x = tan θ)',ub:'b = 2',ubv:2}};
+(function(){
+  var getm=modes('mA',function(){var M=MA[getm()];setv2('bA',M.lo,M.hi,M.step,M.b);});
+  function d(){var key=getm(),M=MA[key],g=G('cvA',0.72,1.25),k=g.col,b=sv('bA'),H2=g.H/2,tb=M.th(b);
+    $('uA').textContent=M.ub;
+    var p1=PA(g,M.xr[0],M.xr[1],M.xr[2],M.xr[3],[0,0,g.W,H2],[40,24,12,22]),p2=PA(g,M.tr[0],M.tr[1],M.tr[2],M.tr[3],[0,H2,g.W,H2],[40,24,12,22]);
+    frame(g,[0,0,g.W,H2]);frame(g,[0,H2,g.W,H2]);
+    shade(p1,M.f,0,b,200,rgba(k.r,0.34),rgba(k.r,0.34));axes(p1,{xl:'x'});curve(p1,M.f,k.f,2.4,0,key==='S'?1:M.xr[1]);
+    shade(p2,M.c,0,tb,200,rgba(k.r,0.34),rgba(k.r,0.34));axes(p2,{xl:'θ'});curve(p2,M.c,k.f,2.4,0,key==='S'?Math.PI/2:1.3);
+    T(g,'x 의 세계 · y = '+M.fl,10,12,k.f,'left',true);T(g,'θ 의 세계 · y = '+M.cl,10,H2+12,k.f,'left',true);
+    var left=INT(M.f,0,b),right=INT(M.c,0,tb),end=M.Fx(b)-M.Fx(0),xm=b/2,sl=D(M.Fx,xm),tol=key==='S'?1e-4:1e-5;
+    var extra=key==='S'?'<div class="row"><span>b = 1 의 끝 차이 F(1) − F(0) = <b>'+fm(M.Fx(1)-M.Fx(0),5)+'</b>, π ÷ 4 = <b>'+fm(Math.PI/4,5)+'</b> '+ok(okv(M.Fx(1)-M.Fx(0),Math.PI/4,1e-9))+' (사분원의 넓이)</span></div>':
+      '<div class="row"><span>7장의 곡선 y = ½x² 의 0 에서 2 까지의 길이 = ∫ √(1 + x²) dx : 촘촘한 합 <b>'+fm(INT(M.f,0,2),5)+'</b>, ½(2√5 + ln(2 + √5)) = <b>'+fm(0.5*(2*Math.sqrt(5)+Math.log(2+Math.sqrt(5))),5)+'</b> '+ok(okv(INT(M.f,0,2),0.5*(2*Math.sqrt(5)+Math.log(2+Math.sqrt(5))),1e-5))+'</span></div>';
+    rd('rA','<div class="row"><span>윗끝 b = <b>'+fm(b,2)+'</b></span><span>θ 의 윗끝 = '+(key==='S'?'arcsin b':'arctan b')+' = <b>'+fm(tb,4)+'</b></span></div>'+
+      '<div class="row"><span>x 의 세계의 촘촘한 합 = <b>'+fm(left,5)+'</b></span><span>θ 의 세계의 촘촘한 합 = <b>'+fm(right,5)+'</b> '+ok(okv(left,right,tol))+'</span></div>'+
+      '<div class="row"><span>원시함수의 끝 차이 F(b) − F(0) = <b>'+fm(end,5)+'</b> '+ok(okv(left,end,tol))+'</span></div>'+
+      '<div class="row"><span>F 의 기울기를 x = b ÷ 2 = '+fm(xm,3)+' 에서 재면 <b>'+fm(sl,5)+'</b>, f 의 높이 = <b>'+fm(M.f(xm),5)+'</b> '+ok(okv(sl,M.f(xm),1e-4))+'</span></div>'+extra);}
+  bind(['bA'],d,[function(v){return fm(v,2);}]);
+  $('uA').addEventListener('click',function(){setv('bA',MA[getm()].ubv);});
+  $('zA').addEventListener('click',function(){clickMode('mA','S');var M=MA.S;setv2('bA',M.lo,M.hi,M.step,M.b);});
+  lab(d);
+})();
+
+/* ── 심화 실험 · 종 모양 곡선 ── */
+(function(){
+  var f=function(x){return Math.exp(-x*x);},SQ=Math.sqrt(Math.PI);
+  function d(){var b=sv('bB'),g=G('cvB',0.42,0.7),k=g.col;
+    var p=PA(g,-4.4,4.4,-0.15,1.2,null,[40,30,12,26]);
+    shade(p,f,-b,b,300,rgba(k.r,0.36),rgba(k.r,0.36));axes(p,{xl:'x',yl:'y',sx:1});curve(p,f,k.f,2.6);
+    seg(p,-b,-0.15,-b,1.2,k.d,1.3,[4,4]);seg(p,b,-0.15,b,1.2,k.d,1.3,[4,4]);
+    var A=INT(f,-b,b),A2=A*A,lo=Math.PI*(1-Math.exp(-b*b)),hi=Math.PI*(1-Math.exp(-2*b*b)),good=A2>=lo-1e-9&&A2<=hi+1e-9;
+    T(g,'y = e^{−x²}',p.l+10,p.t-14,k.f,'left',true);
+    var st=SQ-A<5e-4?'넓이 A 와 √π 의 차가 0.0005 보다 작아, 이 자리에서 이미 √π 에 거의 붙었습니다.':'넓이 A 가 아직 √π 에 '+fm(SQ-A,4)+' 만큼 못 미칩니다. b 를 키우면 이 차가 줄어듭니다.';
+    rd('rB','<div class="row"><span>b = <b>'+fm(b,1)+'</b></span><span>넓이 A = −b 에서 b 까지의 촘촘한 합 = <b>'+fm(A,6)+'</b></span></div>'+
+      '<div class="row"><span>√π = <b>'+fm(SQ,6)+'</b></span><span>√π − A = <b>'+es2(SQ-A)+'</b></span></div>'+
+      '<div class="row"><span>A² = <b>'+fm(A2,6)+'</b></span></div>'+
+      '<div class="row"><span>반지름 b 의 원판 위의 부피 π(1 − e<sup>−b²</sup>) = <b>'+fm(lo,6)+'</b></span><span>반지름 b√2 의 원판 위의 부피 π(1 − e<sup>−2b²</sup>) = <b>'+fm(hi,6)+'</b></span></div>'+
+      '<div class="row"><span>원판 값 ≤ A² ≤ 큰 원판 값 인가 '+ok(good)+'</span><span>두 원판 값의 간격 = <b>'+es2(hi-lo)+'</b></span></div>'+
+      '<div class="row"><span>'+st+'</span></div>');}
+  bind(['bB'],d,[function(v){return fm(v,1);}]);
+  $('zB').addEventListener('click',function(){setv('bB',1);});
+  lab(d);
+})();
+
+/* ── 연습 ── */
+(function(){
+  var NO=0,ALLIT={};
+  function tolText(tol){return '(소수·분수·쉼표 소수점 모두 됩니다. 오차 ±'+fm(tol,3)+' 안이면 정답)';}
+  function numItem(it,id){
+    return '<div class="exq"><p><b>문항 '+NO+'.</b> '+it.q+' <span class="tolnote">'+tolText(it.tol)+'</span></p><div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" aria-label="답 쓰는 칸"><button type="button" class="chk" data-id="'+id+'">확인</button></div><p class="fdb" id="'+id+'f"></p><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';}
+  function mcItem(it,id){var opts=it.wrong.slice();opts.splice(it.pos,0,it.right);
+    return '<div class="exq"><p><b>문항 '+NO+'.</b> '+it.q+'</p><div class="opts" id="'+id+'">'+opts.map(function(o,j){return '<button type="button" class="fb" data-j="'+j+'">'+o+'</button>';}).join('')+'</div><p class="fdb" id="'+id+'f"></p><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';}
+  function build(box,items){var h='';items.forEach(function(it){NO++;var id=(it.k==='num'?'qn':'qm')+NO;ALLIT[id]=it;h+=it.k==='num'?numItem(it,id):mcItem(it,id);});$(box).innerHTML=h;}
+  function num(s){return parseFloat(s.replace(',','.'));}
+  function parseAns(raw){raw=String(raw).replace(/[−–—]/g,'-').replace(/\s/g,'');if(!raw)return NaN;
+    var m=raw.match(/^(-?[0-9]*[.,]?[0-9]+)\/([0-9]*[.,]?[0-9]+)$/);if(m){var a=num(m[1]),b=num(m[2]);return b?a/b:NaN;}
+    return /^-?[0-9]*[.,]?[0-9]+$/.test(raw)?num(raw):NaN;}
+  document.addEventListener('click',function(e){var b=e.target.closest('.chk');
+    if(b){var id=b.getAttribute('data-id'),it=ALLIT[id],v=parseAns($(id).value),f=$(id+'f');
+      if(!isFinite(v)){f.innerHTML='<b class="no">숫자로 써 주세요.</b>';return;}
+      f.innerHTML=Math.abs(v-it.ans)<=it.tol?'<b class="ok">정답입니다.</b> 풀이에서 과정을 확인해 보세요.':'<b class="no">아직 아닙니다.</b> 다시 계산해 보시고, 막히면 풀이를 열어 보세요.';return;}
+    var o=e.target.closest('.opts .fb');
+    if(o){var box=o.parentNode,id2=box.id,it2=ALLIT[id2],j=+o.getAttribute('data-j'),f2=$(id2+'f');
+      box.querySelectorAll('.fb').forEach(function(q,i){q.classList.remove('okm','nom');if(i===j)q.classList.add(j===it2.pos?'okm':'nom');if(j!==it2.pos&&i===it2.pos)q.classList.add('okm');});
+      f2.innerHTML=j===it2.pos?'<b class="ok">정답입니다.</b>':'<b class="no">정답은 「'+it2.right+'」입니다.</b> 풀이에서 까닭을 확인해 보세요.';}});
+
+  /* 1절 */
+  var a11=Math.log(2)/2;
+  build('ex1',[{k:'num',q:'치환으로 x ÷ (x² + 1) 을 0 부터 1 까지 정적분하면 얼마입니까?',ans:a11,tol:0.01,why:'u = x² + 1 로 두면 du = 2x dx 이므로 x dx = du ÷ 2 입니다. 구간의 끝도 바뀌어 x 가 0 에서 1 로 갈 때 u 는 1 에서 2 로 갑니다. ½ ∫ (1 ÷ u) du = ½ [ln u] = ½ (ln 2 − ln 1) = '+fm(a11,3)+' 입니다. F(x) = ½ ln(x² + 1) 을 미분하면 ½ · 2x ÷ (x² + 1) = x ÷ (x² + 1) 로 원래 함수가 돌아옵니다.'},
+    {k:'mc',q:'안쪽 함수 x³ 의 도함수 3x² 가 상수배로 곱해져 있는 식은 어느 것입니까?',right:'x² · cos(x³)',wrong:['cos(x³)','x · cos(x³)','x⁴ · cos(x³)'],pos:2,why:'u = x³ 이면 du = 3x² dx 이므로 x² dx = du ÷ 3 이고, x² · cos(x³) 는 ⅓ cos u du 로 바뀝니다. 나머지는 곱해진 것이 x 의 식(x⁰, x, x⁴)이라 짝인 3x² 와 상수배 차이가 아닙니다.'}]);
+  /* 2절 */
+  build('ex2',[{k:'num',q:'부분적분으로 x · sin x 를 0 부터 π 까지 정적분하면 얼마입니까?',ans:Math.PI,tol:0.01,why:'f = x, g′ = sin x 로 두면 f′ = 1, g = −cos x 입니다. [f g] = [−x cos x] 는 0 부터 π 까지 −π · (−1) − 0 = π 이고, 남는 적분 ∫ f′ g = ∫ (−cos x) dx = [−sin x] = 0 이어서, 값은 π − 0 = '+fm(Math.PI,3)+' 입니다. F(x) = −x cos x + sin x 를 미분하면 −cos x + x sin x + cos x = x sin x 로 돌아옵니다.'},
+    {k:'mc',q:'f = x², g′ = eˣ 로 x² · eˣ 에 부분적분을 한 번 쓰면, 남는 적분은 어느 것의 적분입니까?',right:'2x · eˣ',wrong:['⅓x³ · eˣ','x² · eˣ 그대로','2 · eˣ'],pos:0,why:'f′ = 2x, g = eˣ 이므로 남는 적분은 ∫ f′ g = ∫ 2x · eˣ dx 입니다. x 의 거듭제곱이 하나 내려갔고, 이 적분에는 부분적분을 한 번 더 쓰면 됩니다.'}]);
+  /* 3절 */
+  var a31=0.5*Math.log(9/5);
+  build('ex3',[{k:'num',q:'1 ÷ ((x − 1)(x + 1)) 을 2 부터 4 까지 정적분하면 얼마입니까?',ans:a31,tol:0.01,why:'x = 1 을 넣으면 A = 1 ÷ (1 − (−1)) = ½, x = −1 을 넣으면 B = 1 ÷ (−1 − 1) = −½ 입니다. 원시함수 ½ ln|x − 1| − ½ ln|x + 1| 의 2 부터 4 까지 끝 차이는 ½(ln 3 − ln 5) − ½(ln 1 − ln 3) = ½ ln(9 ÷ 5) = '+fm(a31,3)+' 입니다.'},
+    {k:'mc',q:'1 ÷ ((x − 1)(x + 2)) = A ÷ (x − 1) + B ÷ (x + 2) 로 쪼갤 때 A 는 얼마입니까?',right:'1 ÷ 3',wrong:['−1 ÷ 3','1','3'],pos:3,why:'양변에 (x − 1)(x + 2) 를 곱하면 1 = A(x + 2) + B(x − 1) 입니다. x = 1 을 넣으면 B 항이 사라져 1 = 3A 이므로 A = 1 ÷ 3 입니다. (x = −2 를 넣으면 B = −1 ÷ 3 입니다.)'}]);
+  /* 4절 */
+  var a41=1/(1-1/3);
+  build('ex4',[{k:'num',q:'x<sup>−1/3</sup> 을 0 부터 1 까지 이상적분하면 얼마입니까? (0 에서 높이가 솟는 끝입니다.)',ans:a41,tol:0.01,why:'ε 에서 1 까지의 적분은 (1 − ε<sup>2/3</sup>) ÷ (2/3) 이고, ε → 0 일 때 ε<sup>2/3</sup> → 0 이므로 극한은 1 ÷ (2/3) = '+fm(a41,3)+' 입니다. 지수 1/3 이 1 보다 작아 수렴합니다.'},
+    {k:'mc',q:'x<sup>−1/3</sup> 을 1 부터 ∞ 까지 이상적분하면 어떻게 됩니까?',right:'발산합니다 (지수 1/3 이 1 이하입니다)',wrong:['1.5 로 수렴합니다 (앞 문항과 같은 곡선입니다)','3 으로 수렴합니다 (1 ÷ (1/3) 입니다)','0 으로 수렴합니다 (곡선이 0 에 가까워집니다)'],pos:1,why:'∫₁ᵇ x<sup>−1/3</sup> dx = (b<sup>2/3</sup> − 1) ÷ (2/3) 이고 b → ∞ 일 때 b<sup>2/3</sup> 이 끝없이 커집니다. 곡선이 0 에 가까워진다고 넓이가 모이는 것은 아닙니다. 윗끝이 무한이면 지수가 1 보다 커야 수렴합니다. 앞 문항은 구간이 0 에서 1 까지라 조건이 반대입니다.'}]);
+  /* 5절 */
+  var a51=SIMP(function(x){return x*x;},0,2,4);
+  build('ex5',[{k:'num',q:'x² 을 0 부터 2 까지, 칸 수 n = 4 로 심프슨 규칙을 써서 어림하면 얼마입니까?',ans:a51,tol:0.01,why:'h = 2 ÷ 4 = 0.5 이고 높이는 f(0) = 0, f(0.5) = 0.25, f(1) = 1, f(1.5) = 2.25, f(2) = 4 입니다. 계수 1, 4, 2, 4, 1 을 곱해 더하면 0 + 1 + 2 + 9 + 4 = 16 이고 h ÷ 3 = 1 ÷ 6 을 곱해 '+fm(a51,3)+' 입니다. 참값 8 ÷ 3 과 같습니다(2 차 곡선에서는 포물선이 곡선과 같기 때문입니다).'},
+    {k:'mc',q:'심프슨 규칙에서 칸 수 n 이 짝수여야 하는 까닭은 무엇입니까?',right:'포물선 하나가 이웃한 두 칸을 함께 쓰기 때문입니다',wrong:['칸 폭 h 가 정수가 되어야 하기 때문입니다','양 끝의 높이가 서로 같아야 하기 때문입니다','가운데 점의 높이를 두 번 세어야 하기 때문입니다'],pos:3,why:'포물선 하나는 세 점이 정하고, 그 세 점은 이웃한 두 칸의 양 끝과 가운데입니다. 칸을 두 개씩 묶어야 하므로 n 이 짝수입니다. h 가 정수일 필요도, 양 끝 높이가 같을 필요도 없습니다.'}]);
+  /* 6절 */
+  build('ex6',[{k:'mc',q:'1 ÷ (x² − 9) 의 원시함수를 구하려 합니다. 가장 알맞은 도구는 무엇입니까?',right:'부분분수 — 분모가 (x − 3)(x + 3) 으로 나뉩니다',wrong:['치환 — u = x² − 9 로 두면 됩니다','부분적분 — 1 과 1 ÷ (x² − 9) 의 곱으로 봅니다','수치적분 — 원시함수가 식으로 없습니다'],pos:0,why:'분모 x² − 9 = (x − 3)(x + 3) 은 서로 다른 일차식의 곱이므로 부분분수로 (1 ÷ 6)(1 ÷ (x − 3)) − (1 ÷ 6)(1 ÷ (x + 3)) 로 쪼개 로그로 적분합니다. u = x² − 9 로 두면 du = 2x dx 인데 분자에 x 가 없어 치환이 맞지 않습니다.'},
+    {k:'mc',q:'eˣ ÷ (1 + eˣ) 의 원시함수를 구하려 합니다. 가장 알맞은 도구는 무엇입니까?',right:'치환 — u = 1 + eˣ 로 두면 du = eˣ dx 가 곱해져 있습니다',wrong:['부분적분 — eˣ 를 미분하는 쪽으로 둡니다','부분분수 — 분모를 두 일차식으로 나눕니다','삼각치환 — 뿌리 속의 식을 바꿉니다'],pos:2,why:'분모의 안쪽 1 + eˣ 의 도함수 eˣ 가 분자에 정확히 곱해져 있습니다. u = 1 + eˣ 로 두면 ∫ du ÷ u = ln(1 + eˣ) 가 되고, 미분하면 eˣ ÷ (1 + eˣ) 로 돌아옵니다.'}]);
+  /* 심화 A */
+  var aA=Math.PI/3+Math.sqrt(3)/2;
+  build('exA',[{k:'num',q:'삼각치환으로 √(4 − x²) 을 0 부터 1 까지 정적분하면 얼마입니까?',ans:aA,tol:0.01,why:'x = 2 sin θ 로 두면 dx = 2 cos θ dθ 이고 √(4 − x²) = 2 cos θ 입니다. x 가 0 에서 1 로 갈 때 θ 는 0 에서 π ÷ 6 으로 갑니다. 피적분함수는 4 cos²θ 이고 원시함수 2(θ + sin θ cos θ) 의 끝 차이는 2(π ÷ 6 + ½ · √3 ÷ 2) = π ÷ 3 + √3 ÷ 2 = '+fm(aA,3)+' 입니다.'}]);
+  /* 심화 B */
+  var aB=Math.sqrt(Math.PI)/2;
+  build('exB',[{k:'num',q:'e<sup>−4x²</sup> 을 −∞ 부터 ∞ 까지 적분하면 얼마입니까? (e<sup>−x²</sup> 의 전체 넓이를 이용하세요.)',ans:aB,tol:0.01,why:'u = 2x 로 두면 du = 2 dx 이므로 dx = du ÷ 2 이고 구간은 그대로 −∞ 에서 ∞ 입니다. ½ ∫ e<sup>−u²</sup> du = ½ √π = '+fm(aB,3)+' 입니다.'}]);
+
+  /* 본문 속 숫자 */
+  rd('e1a',fm(INT(M1.B.f,0,1),4));
+  rd('e1b',fm(M2.XE.F(1.5)-M2.XE.F(0),4));
+  var cA=c3(M3.A);rd('e1c',frac(cA.c1));rd('e1d',frac(cA.c2));
+  rd('e2a',fm(1/(2-1),0));rd('e2b',fm(valA(1,1e6),4));
+  var rS=rows6(M5.S,'T'),rS2=rows6(M5.S,'S'),rR=rows6(M5.R,'T'),rR2=rows6(M5.R,'S'),rG=rows6(M5.G,'T'),rG2=rows6(M5.G,'S');
+  rd('e2c',fm(rS[rS.length-1].r,1));rd('e2d',fm(rS2[rS2.length-1].r,1));rd('e2e',fm(rR[rR.length-1].r,1));rd('e2f',fm(rR2[rR2.length-1].r,1));
+  rd('tA1',fm(0.5*(2*Math.sqrt(5)+Math.log(2+Math.sqrt(5))),4));
+  var cl=function(r){return r[r.length-1].r;},bad=[],badLate=false,nmz=['sin x','e<sup>−x²</sup>','√x'];
+  [[rS,rS2],[rG,rG2],[rR,rR2]].forEach(function(q,qi){q[0].forEach(function(r,j){if(!(Math.abs(q[1][j].e)<Math.abs(r.e))){bad.push(nmz[qi]+' 의 n = '+r.n);if(j>0)badLate=true;}});});
+  var near=Math.abs(cl(rS)-4)<0.2&&Math.abs(cl(rS2)-16)<0.5&&Math.abs(cl(rG)-4)<0.3&&Math.abs(cl(rG2)-16)<1,far=cl(rR)<3.5&&cl(rR2)<8;
+  rd('p6a','세 곡선의 마지막 줄을 비교하면 이렇습니다. sin x 에서 비는 사다리꼴 <b>'+fm(cl(rS),2)+'</b>, 심프슨 <b>'+fm(cl(rS2),2)+'</b> 이고, e<sup>−x²</sup> 에서는 사다리꼴 <b>'+fm(cl(rG),2)+'</b>, 심프슨 <b>'+fm(cl(rG2),2)+'</b> 이며, √x 에서는 사다리꼴 <b>'+fm(cl(rR),2)+'</b>, 심프슨 <b>'+fm(cl(rR2),2)+'</b> 입니다.'+
+    (near&&far?' 앞의 두 곡선에서는 비가 4 와 16 에 붙었지만 √x 에서는 둘 다 한참 못 미쳤습니다. 이 곡선은 0 에서 기울기가 한없이 커서(<a href="./0008-calc06-integrals.html#s5">6장 5절</a>에서도 같은 현상을 보았습니다) 그 끝에서 어림이 느려집니다. 그래서 "심프슨은 16 배"라는 규칙을 외울 수는 없고, 표의 비는 곡선마다 직접 재어 읽어야 합니다.':' 표의 비는 곡선마다 직접 재어 읽어야 합니다.')+
+    (bad.length===0?' 같은 칸 수에서 심프슨의 틀림이 사다리꼴보다 작다는 것은 표의 모든 줄, 세 곡선 모두에서 같았습니다.':(badLate?'':' 표의 모든 줄 가운데 '+bad.join(', ')+' 만 심프슨의 틀림이 사다리꼴보다 크고(칸이 아주 적은 자리), 그 밖의 모든 줄에서는 심프슨의 틀림이 더 작았습니다.')));
+})();
+
+
+/* ── 테마 바꿈·화면 크기 바뀜에 캔버스 다시 그리기(테마 단추·상단바는 공용 tutor.js 가 만든다) ── */
+(function(){
+  var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+  if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+})();
+drawAll();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+})();
+</script>
+<script src="../../adp/tutor.js"></script>

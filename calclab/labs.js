@@ -39,5 +39,9 @@ window.ADP_LABS = [
   { no:'0009', href:'labs/0009-calc07-applications-of-integration.html', part:'미적분학', type:'적분의 응용', order:'7장',
     title:'적분의 응용 — 자르고 더하고 극한', sub:'7장 · 두 곡선 사이 넓이·부피·호의 길이·일·평균값',
     desc:'잘게 자르고·조각 하나를 어림하고·더하고·극한을 취하는 네 걸음으로 넓이·회전체 부피(원판·껍질)·호의 길이·일·평균값을 구합니다.',
+    done:true },
+  { no:'0010', href:'labs/0010-calc08-techniques-of-integration.html', part:'미적분학', type:'적분 기법', order:'8장',
+    title:'적분 기법 — 풀리지 않는 적분을 여는 도구', sub:'8장 · 치환·부분적분·부분분수·이상적분·수치적분',
+    desc:'지금 도구로 막히는 적분에서 출발해 부분적분·부분분수·삼각치환·이상적분·심프슨 규칙을 세우고, 원시함수는 늘 미분해 검산합니다.',
     done:true }
 ];
