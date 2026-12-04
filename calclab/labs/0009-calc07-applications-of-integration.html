@@ -837,9 +837,10 @@ function wex7(c){return Math.PI*(6.4-16*c/3);}
     return m[1]?-v:v;}
   document.addEventListener('click',function(e){var b=e.target.closest('.chk');
     if(b){var id=b.getAttribute('data-id'),it=ALLIT[id],v=parseAns($(id).value),f=$(id+'f');
+      if(/[×*·]/.test(String($(id).value).replace(/pi|PI|Pi/g,'π').replace(/[×*·]\s*π|π\s*[×*·]/g,''))){f.innerHTML='<b class="no">곱셈 기호(×, *)는 π 와 붙은 것만 읽습니다. 계산을 끝낸 수 하나로 써 주세요(예: 2×9 대신 18).</b>';return;}if(/[0-9]\s+[0-9]/.test($(id).value)){f.innerHTML='<b class="no">숫자 사이에 띄어쓰기가 있으면 읽지 못합니다. 대분수(1 1/4)는 분수 5/4 나 소수 1.25 로 바꿔 써 주세요.</b>';return;}
       if(thousands($(id).value)){f.innerHTML='<b class="no">쉼표는 소수점으로 읽습니다. 쉼표 없이 써 주세요(예: 1000).</b>';return;}
       if(!isFinite(v)){f.innerHTML='<b class="no">숫자(소수·분수·π 가 든 식)로 써 주세요.</b>';return;}
-      f.innerHTML=Math.abs(v-it.ans)<=it.tol?'<b class="ok">정답입니다.</b> 풀이에서 과정을 확인해 보세요.':'<b class="no">아직 아닙니다.</b> 다시 계산해 보시고, 막히면 풀이를 열어 보세요.';return;}
+      f.innerHTML=Math.abs(v-it.ans)<=it.tol+1e-9?'<b class="ok">정답입니다.</b> 풀이에서 과정을 확인해 보세요.':'<b class="no">아직 아닙니다.</b> 다시 계산해 보시고, 막히면 풀이를 열어 보세요.';return;}
     var o=e.target.closest('.opts .fb');
     if(o){var box=o.parentNode,id2=box.id,it2=ALLIT[id2],j=+o.getAttribute('data-j'),f2=$(id2+'f');
       box.querySelectorAll('.fb').forEach(function(q,i){q.classList.remove('okm','nom');if(i===j)q.classList.add(j===it2.pos?'okm':'nom');if(j!==it2.pos&&i===it2.pos)q.classList.add('okm');});
