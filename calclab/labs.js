@@ -10,7 +10,7 @@ window.ADP_LABS = [
     done:true },
   { no:'0001', href:'labs/0001-calculus-from-zero.html', part:'미적분학', type:'들어가기', order:'들어가기',
     title:'미적분, 처음부터 한 번에', sub:'한 번에 훑기',
-    desc:'중학교 수학만으로 출발해 극한·미분·적분·미적분학의 기본 정리까지 한 줄기로 잇는 조작 실험실.',
+    desc:'좌표와 함수에서 출발해 극한·미분·적분·미적분학의 기본 정리까지 한 줄기로 잇는 조작 실험실.',
     done:true },
   { no:'0003', href:'labs/0003-calc01-functions-models.html', part:'미적분학', type:'함수와 모델', order:'1장',
     title:'함수와 모델 — 누가 모두를 앞지르나', sub:'1장 · 함수·변환·지수·역함수와 로그',
