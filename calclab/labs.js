@@ -55,5 +55,9 @@ window.ADP_LABS = [
   { no:'0013', href:'labs/0013-calc11-sequences-series.html', part:'미적분학', type:'수열과 급수', order:'11장',
     title:'수열과 급수 — 끝없이 더하면 값이 정해지는가', sub:'11장 · 수열의 극한·등비급수·조화급수·판정법·테일러 급수',
     desc:'끝없이 더하는 합이 언제 값을 갖는지 묻고, 등비급수·조화급수·적분 판정을 거쳐 e^x·sin x 를 다항식 급수로 적고 항별 적분까지 갑니다.',
+    done:true },
+  { no:'0014', href:'labs/0014-calc12-vectors-space.html', part:'미적분학', type:'공간 벡터', order:'12장',
+    title:'공간 벡터 — 크기와 방향을 함께 적는 양', sub:'12장 · 벡터·내적·외적·직선과 평면',
+    desc:'크기와 방향을 함께 가진 양을 성분으로 적고, 내적으로 각과 일을, 외적으로 수직 방향과 넓이를, 직선과 평면을 벡터 식으로 다룹니다.',
     done:true }
 ];
