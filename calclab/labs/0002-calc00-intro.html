@@ -1,0 +1,724 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>미적분 — 변화를 길들이는 언어 · 0장 여는 장 · 미적분 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="한순간의 변화(미분)와 쪼개어 더한 넓이(적분)라는 두 질문에서 출발해, 둘이 하나로 이어진다는 데까지 직접 만져 보는 미적분의 첫 장">
+<meta name="theme-color" content="#6b4fd8">
+<style>
+:root{
+  --accent:#6b4fd8; --accent2:#8f78e8; --accent-ink:#ffffff;
+  --ink:#2a2535; --soft:#5f586d; --paper:#faf8ff; --card:#ffffff;
+  --rule:#e2dcf3; --code:#f3f0fb; --tint:#efeafd;
+  --good:#1f8f62; --warn:#b8681f; --bad:#c4415a;
+  --f:#6b4fd8; --d:#b7800f; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a84a0; --gr:#ece8f6;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  --accent:#b99cff; --accent2:#d3c2ff; --accent-ink:#1a1230;
+  --ink:#ece8f6; --soft:#aaa3bc; --paper:#14111c; --card:#1d1928;
+  --rule:#352e48; --code:#1a1625; --tint:#241e34;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#b99cff; --d:#ffd27a; --r:#7ee0b0; --b:#7ab8ff; --p:#f4a0c0; --ax:#8c86a0; --gr:#2a2438;
+}}
+:root[data-theme="dark"]{
+  --accent:#b99cff; --accent2:#d3c2ff; --accent-ink:#1a1230;
+  --ink:#ece8f6; --soft:#aaa3bc; --paper:#14111c; --card:#1d1928;
+  --rule:#352e48; --code:#1a1625; --tint:#241e34;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#b99cff; --d:#ffd27a; --r:#7ee0b0; --b:#7ab8ff; --p:#f4a0c0; --ax:#8c86a0; --gr:#2a2438;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem}
+.wrap .person .go{color:var(--accent-ink)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#14111c;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">미적분 0장 · 여는 장</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">CALCULUS LAB · 0장 여는 장</p>
+  <h1>미적분 — 변화를 길들이는 언어</h1>
+  <p class="goal">세상은 한순간도 멈추지 않습니다. 미적분은 변화에 대한 두 가지 물음에 답하는 언어입니다. <b>바로 이 순간, 얼마나 빠르게 변하고 있는가</b>, 그리고 <b>변하는 것을 모두 더하면 얼마가 되는가</b>. 이 편에서는 두 물음을 직접 만져 보고, 둘이 하나로 이어진다는 데까지 갑니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="lab" id="LH">
+  <p class="labtitle">여는 영상 · 변화에서 쌓임으로, 그리고 하나로</p>
+  <canvas id="cH" aria-label="곡선이 그려지고 접선이 미끄러지며 기울기를 읽고, 직사각형이 잘게 쪼개지며 넓이를 채우는 영상"></canvas>
+  <div class="ctrl"><label for="sH">영상 위치</label><input type="range" id="sH" min="0" max="1000" step="1" value="0"><output id="sHo"></output></div>
+  <div class="btns">
+    <button type="button" id="bH1">⏸ 멈춤</button>
+    <button type="button" id="bH2">⏭ 건너뛰기</button>
+    <button type="button" id="bH3">↻ 다시 보기</button>
+  </div>
+  <div class="read" id="rH"></div>
+  <p class="where">화면의 <b>dy/dx</b> 는 곡선의 기울기를, <b>∫f dx</b> 는 곡선 아래 넓이를 읽는 기호입니다. 두 기호는 §2 와 §4 에서 하나씩 정의합니다. 영상은 한 번 재생되고 멈춥니다. 화면을 누르면 끝으로 건너뜁니다.</p>
+</div>
+
+<div class="person">
+  <img src="../../assets/newton.jpg" alt="아이작 뉴턴의 초상" width="104" height="146">
+  <div class="pb">
+    <p class="nm">아이작 뉴턴</p>
+    <p class="sb">Isaac Newton · 1643–1727<br>미적분의 창시자 (라이프니츠와 함께)</p>
+    <a class="go" href="#s1">학습 시작 →</a>
+  </div>
+</div>
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 편은 중학교 수학(좌표, 제곱, 넓이)만 알면 읽을 수 있습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">변화를 두 물음으로 나눕니다</td><td class="l">읽기</td></tr>
+<tr><td>§2</td><td class="l">한순간의 변화를 접선의 기울기로 잽니다</td><td class="l">접점 위치, 두 점의 간격</td></tr>
+<tr><td>§3</td><td class="l">점마다의 기울기를 모아 새 곡선을 만듭니다</td><td class="l">접점 위치, 따라가기 단추</td></tr>
+<tr><td>§4</td><td class="l">휘어진 도형의 넓이를 쪼개어 더합니다</td><td class="l">칸 수</td></tr>
+<tr><td>§5</td><td class="l">쌓인 넓이와 높이가 짝임을 봅니다</td><td class="l">끝 위치, 띠의 너비</td></tr>
+<tr><td>§6</td><td class="l">열다섯 정거장 지도를 봅니다</td><td class="l">장 링크</td></tr>
+<tr><td>§7</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력</td></tr>
+</table></div>
+
+<section id="s1">
+<h2><span class="no">1</span>세상은 멈추지 않습니다 — 두 개의 물음</h2>
+<p>떨어지는 물방울, 퍼지는 소문, 식어 가는 커피, 휘어지는 행성의 궤도는 모두 <b>변화</b>입니다. 사람들은 오랫동안 변화에 대해 두 가지를 묻고 싶어 했습니다.</p>
+<div class="key"><b class="h">물음 1.</b> 바로 이 순간, 얼마나 빠르게 변하고 있을까?<br><b class="h">물음 2.</b> 끊임없이 변하는 것을 모두 더하면 전체는 얼마가 될까?</div>
+<p>미적분은 이 두 물음에 답하는 언어입니다. 물음 1 의 답이 <b>미분 (differentiation)</b>, 물음 2 의 답이 <b>적분 (integration)</b> 입니다. 그리고 놀랍게도 두 도구는 서로를 되찾아 주는 짝입니다. 이 편의 §5 에서 그 짝을 손으로 확인하고, 엄밀한 증명은 6장에서 만납니다.</p>
+<p>이 언어를 만든 사람들의 이야기를 잠깐 들어 보겠습니다. 1665년, 흑사병으로 케임브리지가 문을 닫자 스물세 살의 뉴턴은 고향의 농가로 돌아가 홀로 지냈습니다. 약 18개월 동안의 이 시기를 ‘기적의 해 (annus mirabilis)’라고 부릅니다. 뉴턴은 이때 미적분(그는 ‘유율법 (method of fluxions)’이라 불렀습니다)과 만유인력, 빛의 이론을 한꺼번에 길어 올렸습니다. 독일의 라이프니츠는 1670년대에 독립적으로 미적분을 발전시켜 1684년에 먼저 출판했고, 오늘날 쓰는 기호 ∫ 와 dy/dx, 그리고 ‘calculus’ 라는 이름을 남겼습니다.</p>
+<div class="qna" data-q="뉴턴과 라이프니츠 중 누가 먼저 만들었나요?">뉴턴이 먼저 생각을 정리했고(1665~1666년), 라이프니츠가 먼저 출판했습니다(1684년). 두 사람은 서로 독립적으로 같은 결론에 도달했으므로 <b>공동 창시자</b>로 봅니다. 누가 먼저인지를 두고 역사상 가장 유명한 우선권 논쟁이 벌어졌지만, 오늘날 교과서의 기호는 라이프니츠의 것(∫, dy/dx)이고 뉴턴의 이름은 물리 법칙 곳곳에 남아 있습니다.</div>
+<p>변화의 세계를 하나씩 탐험하겠습니다. 첫 물음부터 시작합니다.</p>
+</section>
+
+<section id="s2">
+<h2><span class="no">2</span>한순간의 변화 — 접선의 기울기</h2>
+<p class="where">물음 1 의 답을 만드는 절입니다.</p>
+<div class="bridge">§1 의 물음 1 은 ‘바로 이 순간’의 빠르기를 묻습니다. 그런데 이 물음은 바로 재려고 하면 막힙니다.</div>
+<h3>막힘 — 한순간에는 시간이 흐르지 않습니다</h3>
+<p>그림 속 곡선은 언덕 모양으로, 가로는 <b>x</b>, 세로는 <b>y</b> 입니다. 곡선 위 한 점에서 곡선이 얼마나 가파른지가 궁금합니다. 가파르기는 <b>기울기</b> 로 잽니다. 기울기는 <b>세로로 변한 양 ÷ 가로로 변한 양</b> 입니다. 그런데 ‘한 점’ 하나만 잡으면 세로로 변한 양도 0, 가로로 변한 양도 0 이어서 <b>0 ÷ 0</b> 이 되고, 이 계산은 뜻을 가지지 못합니다.</p>
+<h3>길 — 점을 하나 더 잡고 간격을 줄입니다</h3>
+<p>그래서 점을 하나 더 잡습니다. 접점 P 에서 오른쪽으로 <b>h</b> 만큼 떨어진 곡선 위의 점을 Q 라 하겠습니다. 두 점 P, Q 를 지나는 직선을 <b>할선 (secant line)</b> 이라 하고, 그 기울기를 <b>평균 변화율 (average rate of change)</b> 이라 부릅니다. 기호 <b>Δy</b> (델타 와이)는 ‘y 가 변한 양’을 뜻합니다.</p>
+<div class="eq">
+  <span class="eqlab">평균 변화율 = 할선의 기울기</span>
+  <math display="block"><mrow><mfrac><mrow><mi>Δy</mi></mrow><mi>h</mi></mfrac><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac></mrow></math>
+  <span class="note">f(x) 는 x 에서의 곡선 높이입니다.</span>
+</div>
+<p>이제 간격 h 를 점점 줄입니다. Q 가 P 에 다가가면 할선은 곡선에 살짝 닿기만 하는 한 직선에 다가갑니다. 이 직선이 <b>접선 (tangent line)</b> 이고, 접선의 기울기가 바로 <b>한순간의 변화율</b>, 곧 <b>순간 변화율</b> 입니다. h 를 0 으로 ‘만들지’ 않고 한없이 가깝게 보내는 이 생각이 미분의 출발점이며, 정확한 이름(극한)은 2장에서 붙입니다.</p>
+
+<div class="lab" id="LA">
+  <p class="labtitle">실험 1 · 할선이 접선으로 다가간다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「간격 h」 막대를 왼쪽 끝까지 줄여 보세요. 초록 할선이 금색 접선에 겹쳐지고, 맨 왼쪽 끝(h = 0.01)에서는 두 기울기 숫자의 차이가 0.01 보다 작아집니다.</li>
+      <li>「접점 x」 막대로 점을 언덕 꼭대기(x = 2.15)를 지나게 옮겨 보세요. 접선의 기울기가 + 에서 0 을 거쳐 − 로 바뀝니다.</li>
+      <li>맨 아래 검산 줄에서, 접선 기울기를 두 가지 다른 길로 얻은 값이 같은지 보세요.</li>
+    </ol></div>
+  <canvas id="cA" aria-label="언덕 모양 곡선과 할선, 접선"></canvas>
+  <div class="ctrl"><label for="xA">접점 x</label><input type="range" id="xA" min="0.4" max="3.6" step="0.01" value="1.2"><output id="xAo"></output></div>
+  <div class="ctrl"><label for="hA">간격 h</label><input type="range" id="hA" min="0.01" max="1.5" step="0.01" value="1.2"><output id="hAo"></output></div>
+  <div class="btns"><button type="button" id="bA1">h 를 절반으로</button><button type="button" id="bA0">처음 값으로</button></div>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>곡선</span><span><i class="sw" style="background:var(--r)"></i>할선</span><span><i class="sw" style="background:var(--d)"></i>접선</span><span><i class="sw" style="background:var(--b)"></i>세로·가로 변화(점선)</span></div>
+  <div class="read" id="rA"></div>
+</div>
+<p>접선의 기울기를 어떻게 읽었는지 밝혀 두겠습니다. 접점의 양쪽으로 0.00001 만큼씩 떨어진 두 점을 잇는 기울기를 접선의 기울기로 삼았습니다. 간격을 이렇게까지 줄이면 값이 더는 눈에 띄게 변하지 않기 때문입니다. 위 검산 줄의 다른 길은 미분 규칙(3~4장)으로 얻은 식이며, 곡선의 식은 아래 질문 단추에 있습니다.</p>
+<div class="qna" data-q="이 곡선의 식이 궁금합니다">이 곡선은 언덕 모양 곡선으로 다음 식을 따릅니다. 이 편의 모든 실험이 이 곡선 하나를 씁니다.
+  <math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0.55</mn><mo>+</mo><mn>1.45</mn><mo>·</mo><msup><mi>e</mi><mrow><mo>−</mo><mfrac><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>2.15</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mn>1.65</mn></mfrac></mrow></msup></mrow></math>
+  e 는 2.718… 인 자연상수이고, 1장에서 다시 만납니다. 지금은 ‘x = 2.15 에서 가장 높은 부드러운 언덕’이라는 것만 아시면 됩니다.</div>
+<div class="qna" data-q="왜 h 를 0 으로 만들지 않고 ‘가깝게’만 보내나요?">h = 0 이면 점 Q 가 P 와 겹쳐 두 점이 하나가 되고, 기울기의 분모가 0 이 되어 계산이 뜻을 잃습니다. 하지만 h 가 0.1, 0.01, 0.001 로 줄어드는 동안의 기울기는 모두 계산할 수 있고, 그 값들이 한 수로 모여 갑니다. 그 수를 접선의 기울기로 삼는 것입니다. 실험 1 에서 h 를 줄이면 두 기울기의 차이가 줄어드는 것을 직접 볼 수 있습니다.</div>
+</section>
+
+<section id="s3">
+<h2><span class="no">3</span>기울기를 따라가면 새 곡선이 태어납니다</h2>
+<p class="where">물음 1 의 답을 모든 점으로 넓히는 절입니다.</p>
+<div class="bridge">§2 에서는 점 하나의 기울기를 쟀습니다. 그런데 접점을 옮기면 기울기가 매번 바뀝니다.</div>
+<h3>막힘 — 점 하나의 값으로는 모자랍니다</h3>
+<p>언덕의 오르막에서는 기울기가 양수이고, 꼭대기에서는 0, 내리막에서는 음수입니다. 점을 하나 잡을 때마다 숫자 하나가 나오니, 곡선 전체의 모습을 알려면 점마다의 숫자를 한꺼번에 보고 싶어집니다.</p>
+<h3>이름 — 도함수</h3>
+<p>그래서 각 x 에 그 점의 기울기를 짝지어 놓은 <b>새로운 함수</b>를 생각합니다. 이것의 이름이 <b>도함수 (derivative)</b> 이고, 기호는 <b>f′(x)</b> (에프 프라임 엑스)입니다. 곡선 f 의 기울기를 읽어서 새 곡선 f′ 을 만드는 일이 곧 <b>미분</b> 입니다.</p>
+
+<div class="lab" id="LB">
+  <p class="labtitle">실험 2 · 기울기를 따라가면 새 곡선이 그려진다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>위쪽 곡선 f 위의 점을 오른쪽으로 옮겨 보세요. 아래쪽 금색 곡선은 그 점까지 지나온 기울기를 그대로 세로 높이로 옮긴 것입니다.</li>
+      <li>f 가 가장 가파른 곳에서 f′ 은 가장 높고, f 의 꼭대기에서 f′ 은 0 선을 지납니다.</li>
+      <li>실험 1 에서 같은 x 에 놓았을 때 읽은 접선 기울기와 아래 숫자를 견주어 보세요. 같은 곡선이므로 같은 값입니다.</li>
+    </ol></div>
+  <canvas id="cB" aria-label="위에는 곡선과 접선, 아래에는 기울기를 모아 그린 도함수 곡선"></canvas>
+  <div class="ctrl"><label for="xB">점의 위치 x</label><input type="range" id="xB" min="0.2" max="4.2" step="0.01" value="0.9"><output id="xBo"></output></div>
+  <div class="btns"><button type="button" id="bB1">▶ 따라가기</button><button type="button" id="bB0">처음 값으로</button></div>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>f(x) 곡선</span><span><i class="sw" style="background:var(--d)"></i>접선, 그리고 f′(x)</span></div>
+  <div class="read" id="rB"></div>
+</div>
+<p>이 장면의 요점은 ‘기울기를 읽는 일’이 새 함수를 낳는다는 것입니다. 위쪽 곡선의 기울기를 모은 아래쪽 곡선이 곧 도함수이고, 도함수의 높이가 양수인 구간에서 원래 곡선은 오르고 음수인 구간에서 내려갑니다. 도함수를 정의하고 계산하는 방법은 3장에서 본격적으로 다룹니다.</p>
+</section>
+
+<section id="s4">
+<h2><span class="no">4</span>넓이 — 잘게 쪼개어 다시 더합니다</h2>
+<p class="where">물음 2 의 답을 만드는 절입니다.</p>
+<div class="bridge">§2 와 §3 은 물음 1 이었습니다. 이제 물음 2, ‘변하는 것을 모두 더하면 얼마인가’로 옮겨 갑니다. 그림으로는 곡선 아래 넓이가 됩니다.</div>
+<h3>막힘 — 휘어진 도형의 넓이 공식이 없습니다</h3>
+<p>우리가 아는 넓이는 직사각형의 <b>가로 × 세로</b> 입니다. 위가 곡선으로 휘어진 도형에는 그대로 쓸 수 있는 공식이 없습니다.</p>
+<h3>길 — 직사각형으로 덮고, 칸을 잘게 합니다</h3>
+<p>구간 [a, b] 를 n 칸으로 똑같이 나눕니다. 칸 하나의 너비는 <b>Δx</b> 입니다. 칸마다 ‘칸 가운데에서의 곡선 높이’를 높이로 하는 직사각형을 세우면, 직사각형들의 넓이를 모두 더해 도형의 넓이를 어림할 수 있습니다.</p>
+<div class="eq">
+  <span class="eqlab">칸의 너비와 직사각형 넓이의 합</span>
+  <math display="block"><mrow><mi>Δx</mi><mo>=</mo><mfrac><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mi>n</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mtext>합계</mtext><mo>=</mo><munder><mo>∑</mo><mtext>모든 칸</mtext></munder><mo stretchy="false">(</mo><mtext>칸 가운데의 높이</mtext><mo>×</mo><mi>Δx</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">∑ 는 ‘모두 더한다’는 기호입니다.</span>
+</div>
+<p>이 합계를 <b>리만합 (Riemann sum)</b> 이라 부릅니다. 칸을 잘게 하면 직사각형의 윗변이 곡선에 점점 달라붙어 합계가 도형의 넓이에 다가갑니다. 칸을 한없이 잘게 했을 때 합계가 다가가는 수를 <b>정적분 (definite integral)</b> 이라 하고 다음처럼 씁니다. ∫ 는 ‘합 (Sum)’의 S 를 길게 늘인 모양이고, f(x) dx 는 ‘높이 × 아주 얇은 너비’를 뜻합니다.</p>
+<div class="eq">
+  <span class="eqlab">곡선 f 아래, a 부터 b 까지의 넓이</span>
+  <math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.2em"></mspace><mi>d</mi><mi>x</mi></mrow></math>
+</div>
+
+<div class="lab" id="LC">
+  <p class="labtitle">실험 3 · 칸을 잘게 하면 넓이가 모인다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>칸 수를 1 에서 늘려 가며 직사각형의 윗변이 곡선에 붙는 모습을 보세요.</li>
+      <li>「직사각형 합계」가 「기준값」에 다가가고 「차이」가 줄어드는지 보세요. 기준값은 같은 방식으로 4000칸까지 쪼갠 합계입니다.</li>
+      <li>아래 표에서 칸이 두 배가 될 때마다 차이가 몇 분의 1 로 줄어드는지 마지막 열을 보세요.</li>
+    </ol></div>
+  <canvas id="cC" aria-label="곡선 아래를 직사각형으로 나눈 그림"></canvas>
+  <div class="ctrl"><label for="nC">칸 수 n</label><input type="range" id="nC" min="1" max="120" step="1" value="5"><output id="nCo"></output></div>
+  <div class="btns"><button type="button" id="bC1">칸 수 두 배</button><button type="button" id="bC0">처음 값으로</button></div>
+  <div class="read" id="rC"></div>
+  <div class="tbwrap"><table id="tC"></table></div>
+</div>
+<div class="qna" data-q="왜 칸의 왼쪽이나 오른쪽이 아니라 가운데 높이를 쓰나요?">칸의 왼쪽 높이를 쓰면 오르막에서는 모자라고 내리막에서는 넘치며, 오른쪽 높이를 쓰면 반대가 됩니다. 가운데 높이를 쓰면 한 칸 안에서 모자란 쪽과 넘친 쪽이 서로 지워지는 경향이 있어 같은 칸 수로도 오차가 작습니다. 어느 쪽을 써도 칸을 한없이 잘게 하면 같은 수에 다가갑니다.</div>
+</section>
+
+<section id="s5">
+<h2><span class="no">5</span>미분과 적분은 짝입니다</h2>
+<p class="where">물음 1 과 물음 2 를 잇는 절입니다.</p>
+<div class="bridge">§2~§3 은 기울기를, §4 는 넓이를 다뤘습니다. 두 도구가 따로인 줄 알았는데, 사실은 한 쌍입니다.</div>
+<h3>막힘 — 넓이는 어떻게 ‘자라는’가</h3>
+<p>곡선 아래 넓이를 왼쪽 끝 a 에서부터 x 까지 쌓아 가며 <b>A(x)</b> 라 부르겠습니다(실험 4 에서는 a = 0.2 입니다). x 를 오른쪽으로 옮길수록 A 는 커지는데, <b>얼마나 빠르게 커질까요?</b> 이것은 §2 가 다룬 ‘변화의 빠르기’ 물음, 곧 A 를 곡선으로 그렸을 때의 기울기입니다.</p>
+<h3>이름 — 기본정리</h3>
+<p>x 에서 오른쪽으로 아주 얇은 띠(너비 w)를 붙이면 넓이가 ΔA 만큼 늘어납니다. 이 띠는 높이가 거의 f(x) 인 직사각형이므로 ΔA ≈ f(x) × w 입니다. 양변을 w 로 나누면 ΔA ÷ w ≈ f(x). 그러니 <b>넓이가 자라는 빠르기는 바로 그 자리의 높이</b> 입니다. 이것이 <b>미적분학의 기본정리 (Fundamental Theorem of Calculus)</b> 의 첫 절반입니다.</p>
+<div class="eq">
+  <span class="eqlab">쌓인 넓이 A 의 기울기는 높이</span>
+  <math display="block"><mrow><msup><mi>A</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math>
+</div>
+
+<div class="lab" id="LD">
+  <p class="labtitle">실험 4 · 쌓인 넓이의 기울기는 높이입니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「끝 위치 x」 막대를 옮겨 보세요. 위쪽 보라색 넓이가 늘어나고, 아래쪽 곡선 A 의 점이 따라 올라갑니다.</li>
+      <li>A 곡선 위 점에서 잰 기울기가 위쪽 곡선의 그 자리 높이와 같은 숫자인지 보세요.</li>
+      <li>「띠의 너비 w」 를 줄여 보세요. ΔA ÷ w 가 높이 f(x) 에 붙어 갑니다. 이 값은 띠 안의 가장 낮은 높이와 가장 높은 높이 사이에 있습니다.</li>
+    </ol></div>
+  <canvas id="cD" aria-label="위에는 곡선과 쌓인 넓이, 아래에는 쌓인 넓이 곡선과 접선"></canvas>
+  <div class="ctrl"><label for="xD">끝 위치 x</label><input type="range" id="xD" min="0.4" max="4.0" step="0.01" value="1.6"><output id="xDo"></output></div>
+  <div class="ctrl"><label for="wD">띠의 너비 w</label><input type="range" id="wD" min="0.02" max="1" step="0.01" value="0.4"><output id="wDo"></output></div>
+  <div class="btns"><button type="button" id="bD1">w 를 절반으로</button><button type="button" id="bD0">처음 값으로</button></div>
+  <div class="legend"><span><i class="sw" style="background:var(--f)"></i>곡선 f 와 쌓인 넓이 A</span><span><i class="sw" style="background:var(--d)"></i>새로 붙인 띠 ΔA</span><span><i class="sw" style="background:var(--r)"></i>높이 f(x) × w</span></div>
+  <div class="read" id="rD"></div>
+</div>
+<p>나머지 절반은 반대 방향입니다. 기울기가 f 인 곡선 A 를 알면, 두 지점에서의 A 의 차이로 그 사이의 넓이를 되찾을 수 있습니다. 이 두 방향이 서로를 되찾아 주는 짝이고, 증명은 <a href="../../calculus.html#scene=calc6_03">6장의 「미분과 적분은 서로의 역이다」</a> 에서 만납니다.</p>
+<div class="qna" data-q="ΔA ≈ f(x) × w 라는 근거가 뭔가요?">띠 안에서 곡선의 높이는 가장 낮은 값과 가장 높은 값 사이에 있습니다. 띠의 넓이는 그 두 높이로 만든 작은 직사각형과 큰 직사각형 사이에 끼므로, 낮은 높이 × w ≤ ΔA ≤ 높이가 가장 큰 곳의 높이 × w 입니다. w 를 줄이면 가장 낮은 높이와 가장 높은 높이가 f(x) 로 모이므로 ΔA ÷ w 도 f(x) 로 모입니다. 실험 4 의 마지막 줄이 이 부등식을 매번 직접 확인합니다.</div>
+</section>
+
+<section id="s6">
+<h2><span class="no">6</span>미적분의 여정 — 열다섯 정거장</h2>
+<p class="where">이 편 이후의 길입니다.</p>
+<div class="bridge">§1 에서 던진 두 물음으로 돌아가겠습니다. 물음 1 의 답이 §2~§3 의 접선과 도함수(미분)였고, 물음 2 의 답이 §4 의 쪼개어 더한 넓이(적분)였습니다. §5 의 실험이 그 둘이 한 쌍임을 보였습니다. 이것이 미적분의 뼈대입니다. 나머지 정거장은 이 두 도구를 더 단단하게 만들고, 더 넓은 곳에 씁니다.</div>
+<p>미적분은 <b>다섯 묶음, 열다섯 정거장</b> 으로 펼쳐집니다. 기초에서 언어를 익히고, 미분으로 변화율을, 적분으로 누적을 다룹니다. 이어 변화와 급수에서 변화의 법칙을 풀고 무한을 더하며, 마지막으로 다변수·벡터로 차원을 넓혀 곡면과 벡터장까지 갑니다. 각 장은 다음 장의 열쇠입니다. 장 이름을 누르면 그 장의 첫 장면으로 바로 이동합니다.</p>
+<div class="tbwrap"><table class="stops" id="tS"></table></div>
+<p>1장을 시작하기 전에 중학교 수학에서 출발해 극한·미분·적분·기본정리까지 서른네 절로 한 번에 훑어 보는 실험실 <a href="./0001-calculus-from-zero.html">「미적분, 처음부터 한 번에」</a> 가 있습니다. 이 편의 개념을 더 천천히, 더 많은 조작과 함께 따라가 보고 싶을 때 이어서 읽으시면 됩니다.</p>
+</section>
+
+<section id="s7">
+<h2><span class="no">7</span>연습</h2>
+<p class="where">이 편에서 만든 도구로 직접 계산해 봅니다.</p>
+<div class="ex" id="ex1">
+  <p><b>문제 1.</b> 한 점이 직선 위를 달립니다. 1초일 때 출발점에서 <span id="q1a"></span> m, 3초일 때 <span id="q1b"></span> m 떨어진 곳에 있습니다. 1초부터 3초까지의 평균 속도(평균 변화율)는 몇 m/s 입니까? 위치가 변한 양을 걸린 시간으로 나눕니다.</p>
+  <div class="exin"><input type="text" inputmode="decimal" id="a1" aria-label="문제 1 답"><span>m/s</span><button type="button" id="k1">확인</button></div>
+  <div class="fdb" id="f1"></div>
+  <details class="sol"><summary>풀이 보기</summary><div id="s1x"></div></details>
+</div>
+<div class="ex" id="ex2">
+  <p><b>문제 2.</b> 곡선 아래를 너비가 같은 직사각형 4개로 덮었습니다. 직사각형 하나의 너비는 <span id="q2w"></span>, 높이는 차례로 <span id="q2h"></span> 입니다. 직사각형 넓이의 합(리만합)은 얼마입니까?</p>
+  <div class="exin"><input type="text" inputmode="decimal" id="a2" aria-label="문제 2 답"><button type="button" id="k2">확인</button></div>
+  <div class="fdb" id="f2"></div>
+  <details class="sol"><summary>풀이 보기</summary><div id="s2x"></div></details>
+</div>
+<div class="ex" id="ex3">
+  <p><b>문제 3.</b> 곡선 f 아래에서 왼쪽 끝부터 x 까지 쌓인 넓이를 A(x) 라 하겠습니다. A 를 곡선으로 그렸을 때, 점 x 에서의 기울기와 같은 것은 무엇입니까?</p>
+  <div class="opts" id="o3">
+    <label><input type="radio" name="q3" value="1"><span>f 곡선의 점 x 에서의 기울기</span></label>
+    <label><input type="radio" name="q3" value="2"><span>f 곡선의 점 x 에서의 높이 f(x)</span></label>
+    <label><input type="radio" name="q3" value="3"><span>A(x) 자신의 값</span></label>
+  </div>
+  <div class="exin"><button type="button" id="k3">확인</button></div>
+  <div class="fdb" id="f3"></div>
+  <details class="sol"><summary>풀이 보기</summary><div id="s3x"></div></details>
+</div>
+</section>
+
+<nav class="labnav bot"><a href="./0001-calculus-from-zero.html">다음 → 미적분, 처음부터 한 번에</a><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script>
+/* 미적분 실험실 0 — 화면의 모든 숫자는 아래 함수들이 그 자리에서 계산한다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function fx(v,d){if(v==null||!isFinite(v))return '—';var s=(Math.abs(v)<5e-13?0:v).toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace(/^-/,'−');}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+
+/* ── 곡선과 수치 도구 ── */
+function f(x){return 0.55+1.45*Math.exp(-(x-2.15)*(x-2.15)/1.65);}
+function fp(x){return -2*(x-2.15)/1.65*(f(x)-0.55);}
+function D(g,x){var h=1e-5;return (g(x+h)-g(x-h))/(2*h);}
+function S(g,a,b,n){n=n||2000;if(a===b)return 0;if(n%2)n++;var h=(b-a)/n,s=g(a)+g(b);for(var i=1;i<n;i++)s+=(i%2?4:2)*g(a+i*h);return s*h/3;}
+function mid(a,b,n){var dx=(b-a)/n,s=0;for(var i=0;i<n;i++)s+=f(a+(i+0.5)*dx);return s*dx;}
+
+/* ── 그리기 바탕 ── */
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function P(g,l,t,w,h,x0,x1,y0,y1){var p={g:g,x:g.x,l:l,t:t,w:w,h:h,x0:x0,x1:x1,y0:y0,y1:y1};
+  p.X=function(v){return l+(v-x0)/(x1-x0)*w;};p.Y=function(v){return t+(y1-v)/(y1-y0)*h;};return p;}
+function PA(g,x0,x1,y0,y1,box,m){box=box||[0,0,g.W,g.H];m=m||[40,12,12,26];return P(g,box[0]+m[0],box[1]+m[1],box[2]-m[0]-m[2],box[3]-m[1]-m[3],x0,x1,y0,y1);}
+function dec(step){return Math.max(0,-Math.floor(Math.log(step)/Math.LN10+1e-9));}
+function axes(p,o){o=o||{};var x=p.x,g=p.g,k=g.col,i,v;x.save();x.setLineDash([]);
+  var sx=o.sx||1,sy=o.sy||1;
+  var ya=(p.y0<=0&&p.y1>=0)?p.Y(0):p.t+p.h,xa=(p.x0<=0&&p.x1>=0)?p.X(0):p.l;
+  x.lineWidth=1;x.strokeStyle=k.gr;
+  for(i=Math.ceil(p.x0/sx-1e-9);i*sx<=p.x1+1e-9;i++){v=i*sx;x.beginPath();x.moveTo(p.X(v),p.t);x.lineTo(p.X(v),p.t+p.h);x.stroke();}
+  for(i=Math.ceil(p.y0/sy-1e-9);i*sy<=p.y1+1e-9;i++){v=i*sy;x.beginPath();x.moveTo(p.l,p.Y(v));x.lineTo(p.l+p.w,p.Y(v));x.stroke();}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.beginPath();x.moveTo(p.l,ya);x.lineTo(p.l+p.w,ya);x.moveTo(xa,p.t);x.lineTo(xa,p.t+p.h);x.stroke();
+  x.fillStyle=k.soft;x.font=(g.F-1)+'px '+FONT;
+  var xt=o.xt;if(!xt){xt=[];var dx=dec(sx);for(i=Math.ceil(p.x0/sx-1e-9);i*sx<=p.x1+1e-9;i++){v=i*sx;if(Math.abs(v)<1e-12&&xa>p.l+2)continue;xt.push([v,fx(v,dx)]);}}
+  x.textAlign='center';x.textBaseline='top';var ly=Math.min(ya+4,p.t+p.h+4);
+  xt.forEach(function(q){var X=p.X(q[0]);if(X<p.l-2||X>p.l+p.w+2)return;x.fillText(q[1],X,ly);});
+  x.textAlign='right';x.textBaseline='middle';var dy=dec(sy);var lx=Math.max(xa-5,p.l-5);
+  for(i=Math.ceil(p.y0/sy-1e-9);i*sy<=p.y1+1e-9;i++){v=i*sy;if(Math.abs(v)<1e-12&&ya<p.t+p.h-2)continue;var Y=p.Y(v);if(Y<p.t+5)continue;x.fillText(fx(v,dy),lx,Y);}
+  x.fillStyle=k.soft;x.font='600 '+(g.F-1)+'px '+FONT;
+  if(o.xl){x.textAlign='right';x.textBaseline='bottom';x.fillText(o.xl,p.l+p.w-2,ya-4);}
+  if(o.yl){x.textAlign='left';x.textBaseline='top';x.fillText(o.yl,xa+6,p.t+1);}
+  x.restore();}
+function clip(p){p.x.save();p.x.beginPath();p.x.rect(p.l-1,p.t-1,p.w+2,p.h+2);p.x.clip();}
+function curve(p,fn,col,lw,a,b,dash){a=(a==null)?p.x0:a;b=(b==null)?p.x1:b;if(b<a){var tt=a;a=b;b=tt;}var x=p.x;clip(p);x.strokeStyle=col;x.lineWidth=lw||2.4;x.setLineDash(dash||[]);x.lineJoin='round';x.beginPath();
+  var n=Math.max(60,Math.round(Math.abs(p.X(b)-p.X(a))*1.5));
+  for(var i=0;i<=n;i++){var xv=a+(b-a)*i/n,yv=fn(xv);var Y=p.Y(yv),X=p.X(xv);if(i)x.lineTo(X,Y);else x.moveTo(X,Y);}
+  x.stroke();x.restore();}
+function seg(p,a,b,c,d,col,lw,dash){var x=p.x;clip(p);x.strokeStyle=col;x.lineWidth=lw||2;x.setLineDash(dash||[]);x.beginPath();x.moveTo(p.X(a),p.Y(b));x.lineTo(p.X(c),p.Y(d));x.stroke();x.restore();}
+function dot(p,a,b,col,r,hollow){var x=p.x;x.save();x.setLineDash([]);x.beginPath();x.arc(p.X(a),p.Y(b),r||5,0,7);if(hollow){x.fillStyle=p.g.col.card;x.fill();x.lineWidth=2;x.strokeStyle=col;x.stroke();}else{x.fillStyle=col;x.fill();}x.restore();}
+function tx(p,a,b,s,col,al,dx,dy,bold,base){var x=p.x;x.save();x.font=(bold?'700 ':'')+p.g.F+'px '+FONT;x.fillStyle=col;x.textAlign=al||'left';x.textBaseline=base||'middle';x.fillText(s,p.X(a)+(dx||0),p.Y(b)+(dy||0));x.restore();}
+function poly(p,pts,fill,stroke,lw,dash){var x=p.x;clip(p);x.beginPath();pts.forEach(function(q,i){var X=p.X(q[0]),Y=p.Y(q[1]);if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.closePath();
+  if(fill){x.fillStyle=fill;x.fill();}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||1.5;x.setLineDash(dash||[]);x.stroke();}x.restore();}
+function rect(p,a,b,c,d,fill,stroke,lw,dash){poly(p,[[a,c],[b,c],[b,d],[a,d]],fill,stroke,lw,dash);}
+function area(p,fn,a,b,fill){var pts=[[a,0]];for(var i=0;i<=200;i++){var xv=a+(b-a)*i/200;pts.push([xv,fn(xv)]);}pts.push([b,0]);poly(p,pts,fill);}
+function signWord(m){return m>0.005?'오르는 중 (기울기 +)':m<-0.005?'내려가는 중 (기울기 −)':'꼭대기 근처 (기울기 0)';}
+
+/* ── 여는 영상(히어로) ── */
+var CAPS=[
+  ['미적분의 세계로 초대합니다'],
+  ['1665년, 흑사병이 케임브리지를 닫았을 때 —','스물세 살 뉴턴은 고향 농가에 홀로 칩거합니다.'],
+  ['그 ‘기적의 해’에 그가 빚어낸 것이 바로 이 변화의 수학.','(라이프니츠도 곧 독립적으로, ∫ 기호와 함께.)'],
+  ['세상은 끊임없이 변합니다.','그 ‘변화’를 어떻게 한순간에 붙잡을 수 있을까요?'],
+  ['곡선에 살짝 닿는 직선의 기울기 —','그 한순간의 변화율이 바로 ‘미분’입니다.'],
+  ['휘어진 도형의 넓이는 또 어떻게 잴까요?','무수히 잘게 쪼개어, 다시 더합니다.'],
+  ['그 무한한 합이 ‘적분’ —','조각들을 쌓아 전체를 되찾는 마법이죠.'],
+  ['놀랍게도 미분과 적분은 하나로 이어집니다.','쌓인 넓이가 자라는 빠르기는 바로 그 자리의 높이 — 변화율과 쌓인 양은 서로를 되찾아 주는 짝입니다. 함께 가볼까요?']
+];
+var NEWTON=new Image(),NOK=false;NEWTON.onload=function(){NOK=true;drawHero();};NEWTON.src='../../assets/newton.jpg';
+var ANIM=1215,FADE=18,KMS=0.036;
+var HS={acc:0,playing:true,ended:false,last:0,raf:0};
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function drawHero(){
+  var g=G('cH',0.56,1.22),x=g.x,W=g.W,H=g.H,mob=g.mob,acc=HS.acc;
+  var ph=Math.min(acc,ANIM)/ANIM;if(ph>0.9999)ph=0.9999;
+  var seam=acc<FADE?acc/FADE:1;
+  x.fillStyle='#14111c';x.fillRect(0,0,W,H);
+  if(NOK){var ar=NEWTON.width/NEWTON.height,dh=H*(mob?0.9:0.84),dw=dh*ar;
+    x.save();x.globalAlpha=(0.40+0.03*Math.sin(acc*0.02))*seam;if('filter' in x)x.filter='blur(3px)';x.drawImage(NEWTON,W/2-dw/2,H*0.5-dh/2,dw,dh);x.restore();}
+  var X0=0.2,X1=4.2,FMAX=2.2;
+  var ox=W*(mob?0.10:0.12),pw=W*(mob?0.80:0.76),oy=H*(mob?0.82:0.80),pv=H*(mob?0.42:0.50);
+  function SX(v){return ox+(v-X0)/(X1-X0)*pw;}
+  function SY(v){return oy-v/FMAX*pv;}
+  for(var i=0;i<54;i++){var hx=((Math.sin(i*12.9898)*43758.5453)%1+1)%1,hy=((Math.sin(i*78.233)*43758.5453)%1+1)%1,tw=0.25+0.55*Math.abs(Math.sin(acc*0.027+i));
+    x.fillStyle='rgba(200,190,255,'+(tw*0.4*seam).toFixed(3)+')';x.fillRect(hx*W,hy*H*0.9,1.6,1.6);}
+  x.globalAlpha=seam;x.strokeStyle='rgba(185,156,255,0.22)';x.lineWidth=1;
+  x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+pw,oy);x.moveTo(ox,oy);x.lineTo(ox,oy-pv);x.stroke();
+  var reveal=ph<0.3?ss(0,1,ph/0.3):1,xEnd=X0+reveal*(X1-X0);
+  x.strokeStyle='rgba(185,156,255,'+(0.95*seam)+')';x.lineWidth=2.4;x.beginPath();
+  for(var xv=X0;xv<=xEnd+1e-9;xv+=0.02){var px=SX(xv),py=SY(f(xv));if(xv===X0)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();
+  var LF=mob?13:15;
+  function lab(s,px,py,col,al){x.font='600 '+LF+'px '+FONT;var w=x.measureText(s).width;x.fillStyle=col;
+    if(al==='center'){x.textAlign='center';x.fillText(s,Math.max(w/2+4,Math.min(W-w/2-4,px)),py);}
+    else if(px+w+4>W){x.textAlign='right';x.fillText(s,px-28,py);}else{x.textAlign='left';x.fillText(s,px,py);}}
+  var T0=0.375,I0=0.625,F0=0.875;
+  if(ph>=T0&&ph<I0){var dp=(ph-T0)/(I0-T0);
+    var xp=0.9+dp*2.5,yp=f(xp),m=D(f,xp);
+    if(dp<0.45){var h=1.6*(1-ss(0,1,dp/0.45));if(h>0.04){var xs=xp+h,ms=(f(xs)-yp)/h;
+      x.strokeStyle='rgba(126,224,176,'+(0.7*seam)+')';x.lineWidth=1.6;x.beginPath();
+      x.moveTo(SX(X0),SY(yp+ms*(X0-xp)));x.lineTo(SX(X1),SY(yp+ms*(X1-xp)));x.stroke();
+      x.fillStyle='rgba(126,224,176,'+(0.9*seam)+')';x.beginPath();x.arc(SX(xs),SY(f(xs)),5,0,7);x.fill();}}
+    x.strokeStyle='rgba(255,210,122,'+(0.95*seam)+')';x.lineWidth=2.2;x.beginPath();
+    x.moveTo(SX(X0),SY(yp+m*(X0-xp)));x.lineTo(SX(X1),SY(yp+m*(X1-xp)));x.stroke();
+    x.fillStyle='rgba(255,210,122,'+seam+')';x.beginPath();x.arc(SX(xp),SY(yp),6.5,0,7);x.fill();
+    x.fillStyle='rgba(255,210,122,0.25)';x.beginPath();x.arc(SX(xp),SY(yp),12,0,7);x.fill();
+    x.globalAlpha=seam;lab('기울기 dy/dx = '+fx(m,2),SX(xp)+16,SY(yp)-14,'#ffd27a','left');
+  }
+  if(ph>=I0&&ph<F0){var ip=(ph-I0)/(F0-I0);
+    var n=Math.round(5+ss(0,1,ip)*55),a=0.6,b=3.7,dxw=(b-a)/n,ar2=0;
+    for(var k=0;k<n;k++){var xm=a+(k+0.5)*dxw,fm=f(xm);ar2+=fm*dxw;
+      var rx=SX(a+k*dxw),rw=SX(a+(k+1)*dxw)-rx,ry=SY(fm),rh=oy-ry;
+      x.fillStyle='rgba(185,156,255,'+(0.16*seam)+')';x.fillRect(rx,ry,rw,rh);
+      x.strokeStyle='rgba(185,156,255,'+(0.5*seam)+')';x.lineWidth=0.7;x.strokeRect(rx,ry,rw,rh);}
+    x.globalAlpha=seam;lab('넓이 ∫f dx ≈ '+fx(ar2,3)+'   ('+n+'칸)',SX((a+b)/2),oy+24,'#b99cff','center');
+  }
+  if(ph>=F0){var q=(ph-F0)/(1-F0),a2=0.6,xt=1.0+2.4*q,yt=f(xt);
+    function Ar(t){return mid(a2,t,Math.max(2,Math.ceil((t-a2)/0.002)));}
+    var Av=Ar(xt),rate=(Ar(xt+0.01)-Ar(xt-0.01))/0.02;
+    var pts=[[a2,0]];for(var j=0;j<=120;j++){var tv=a2+(xt-a2)*j/120;pts.push([tv,f(tv)]);}pts.push([xt,0]);
+    x.fillStyle='rgba(185,156,255,'+(0.2*seam)+')';x.beginPath();pts.forEach(function(pq,ix){var X=SX(pq[0]),Y=pq[1]===0&&(ix===0||ix===pts.length-1)?oy:SY(pq[1]);if(ix)x.lineTo(X,Y);else x.moveTo(X,Y);});x.closePath();x.fill();
+    x.strokeStyle='rgba(255,210,122,'+(0.95*seam)+')';x.lineWidth=2.2;x.beginPath();x.moveTo(SX(xt),oy);x.lineTo(SX(xt),SY(yt));x.stroke();
+    x.fillStyle='rgba(255,210,122,'+seam+')';x.beginPath();x.arc(SX(xt),SY(yt),6,0,7);x.fill();
+    x.globalAlpha=seam;lab('높이 f = '+fx(yt,2),SX(xt)+14,SY(yt)-16,'#ffd27a','left');
+    lab('쌓인 넓이 = '+fx(Av,3),SX(2.4),oy+22,'#b99cff','center');
+    lab('넓이가 자라는 빠르기 = '+fx(rate,2),SX(2.4),oy+22+LF+7,'#ffd27a','center');
+    x.globalAlpha=1;
+  }
+  x.globalAlpha=1;x.lineWidth=1;
+  /* 상단 문구 */
+  var slot=1/CAPS.length,ci=Math.min(CAPS.length-1,Math.floor(ph/slot)),lp=(ph-ci*slot)/slot;
+  var aa=(lp<0.2?lp/0.2:(lp>0.8&&ci<CAPS.length-1)?(1-lp)/0.2:1)*seam;
+  var lines=CAPS[ci],mainF=Math.max(16,Math.min(33,W*(mob?0.047:0.039))),subF=Math.max(13,Math.min(21,W*(mob?0.036:0.024)));
+  x.textAlign='center';x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,0.65)';x.shadowBlur=14;
+  var yy=H*(mob?0.04:0.07)+mainF;
+  for(var li=0;li<lines.length;li++){var big=(li===0),fs=big?mainF:subF;
+    x.font=(big?'600 ':'400 ')+fs+'px '+FONT;
+    x.fillStyle=big?'rgba(206,184,255,'+aa.toFixed(3)+')':'rgba(224,224,245,'+(aa*0.92).toFixed(3)+')';
+    var ws=wrap(x,lines[li],W-24);
+    ws.forEach(function(w1){x.fillText(w1,W/2,yy);yy+=fs*1.3;});
+    yy+=4;}
+  x.shadowBlur=0;
+  syncHero(ci);
+}
+var lastCi=-1;
+function syncHero(ci){
+  $('sH').value=Math.round(Math.min(HS.acc,ANIM)/ANIM*1000);
+  out('sHo',Math.round(Math.min(HS.acc,ANIM)/ANIM*100)+'%');
+  $('bH1').textContent=HS.playing?'⏸ 멈춤':'▶ 계속';
+  $('bH1').disabled=HS.ended;
+  $('bH2').disabled=HS.ended;
+  var names=['초대','기적의 해','기적의 해','변화','미분','넓이 쪼개기','적분','하나로 이어짐'];
+  rd('rH','<div class="row"><span>장면 <b>'+(ci+1)+' / '+CAPS.length+'</b> · '+names[ci]+'</span><span>'+(HS.ended?'영상이 끝났습니다. ↻ 로 다시 볼 수 있습니다.':(HS.playing?'재생 중':'멈춤'))+'</span></div>');
+}
+function tickHero(now){HS.raf=0;if(!HS.playing)return;var dt=HS.last?now-HS.last:16.7;if(dt<0||dt>200)dt=16.7;HS.last=now;HS.acc+=dt*KMS;
+  if(HS.acc>=ANIM){HS.acc=ANIM;HS.playing=false;HS.ended=true;}
+  drawHero();if(HS.playing)HS.raf=requestAnimationFrame(tickHero);}
+function playHero(){if(HS.raf)return;HS.playing=true;HS.last=0;HS.raf=requestAnimationFrame(tickHero);}
+function pauseHero(){HS.playing=false;if(HS.raf){cancelAnimationFrame(HS.raf);HS.raf=0;}HS.last=0;}
+function skipHero(){pauseHero();HS.acc=ANIM;HS.ended=true;drawHero();}
+$('bH1').addEventListener('click',function(){if(HS.ended)return;if(HS.playing){pauseHero();drawHero();}else{playHero();}});
+$('bH2').addEventListener('click',skipHero);
+$('bH3').addEventListener('click',function(){pauseHero();HS.acc=0;HS.ended=false;playHero();});
+$('cH').addEventListener('click',function(){if(!HS.ended)skipHero();});
+$('sH').addEventListener('input',function(){pauseHero();HS.acc=val('sH')/1000*ANIM;HS.ended=HS.acc>=ANIM;drawHero();});
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){HS.acc=ANIM;HS.ended=true;HS.playing=false;}
+
+/* ── 실험 1 · 할선 → 접선 ── */
+var A0={x:1.2,h:1.2};
+function drawA(){
+  var g=G('cA',0.5,0.95),k=g.col,x0=val('xA'),h=val('hA');
+  var y0=f(x0),x1=x0+h,y1=f(x1),dy=y1-y0,ms=dy/h,m=D(f,x0),cf=fp(x0);
+  out('xAo',fx(x0,2));out('hAo',fx(h,2));
+  var p=PA(g,0,5.2,0,2.4,null,[40,12,14,28]);
+  axes(p,{xl:'x',yl:'y',sx:1,sy:0.5});
+  curve(p,f,k.f,2.8);
+  curve(p,function(x){return y0+m*(x-x0);},k.d,3.4);
+  curve(p,function(x){return y0+ms*(x-x0);},k.r,1.8);
+  seg(p,x0,y0,x1,y0,k.b,1.8,[5,4]);seg(p,x1,y0,x1,y1,k.b,1.8,[5,4]);
+  tx(p,(x0+x1)/2,y0,'h',k.b,'center',0,dy>=0?14:-12,true);
+  tx(p,x1,(y0+y1)/2,'Δy',k.b,'left',7,0,true);
+  dot(p,x0,y0,k.p,6);dot(p,x1,y1,k.r,5.5);
+  tx(p,x0,y0,'P',k.ink,'right',-9,-9,true);tx(p,x1,y1,'Q',k.ink,'left',8,-10,true);
+  var dd=Math.abs(ms-m);
+  var verdict=dd<0.02?'할선이 접선과 거의 겹칩니다 — 기울기 차이 '+fx(dd,4):dd<0.2?'할선이 접선에서 조금 벗어나 있습니다 — 기울기 차이 '+fx(dd,3):'할선이 접선과 뚜렷이 다릅니다 — 기울기 차이 '+fx(dd,3);
+  rd('rA',
+    '<div class="row"><span>P(x, f(x)) = ('+fx(x0,2)+', '+fx(y0,3)+')</span><span>Q = ('+fx(x1,2)+', '+fx(y1,3)+')</span></div>'+
+    '<div class="row"><span>Δy = f(x+h) − f(x) = '+fx(y1,3)+' − '+fx(y0,3)+' = '+fx(dy,3)+'</span></div>'+
+    '<div class="row"><span>할선 기울기 (평균 변화율) Δy ÷ h = <b>'+fx(ms,3)+'</b></span></div>'+
+    '<div class="row"><span>접선 기울기 (순간 변화율) = <b>'+fx(m,3)+'</b></span><span>이 점에서 곡선은 '+signWord(m)+'</span></div>'+
+    '<div class="row"><span>'+verdict+'</span></div>'+
+    '<div class="row"><span>검산 · 미분 규칙으로 얻은 식의 값 '+fx(cf,6)+' · 접선 기울기와의 차이 '+fx(Math.abs(cf-m),6)+' '+ok(Math.abs(cf-m)<1e-6)+'</span></div>');
+}
+$('xA').addEventListener('input',drawA);$('hA').addEventListener('input',drawA);
+$('bA1').addEventListener('click',function(){var h=val('hA');$('hA').value=Math.max(0.01,Math.round(h/2*100)/100);drawA();});
+$('bA0').addEventListener('click',function(){$('xA').value=A0.x;$('hA').value=A0.h;drawA();});
+
+/* ── 실험 2 · 도함수 곡선 ── */
+var BX0=0.2,BX1=4.2,bmaxX=0,bminX=0,bmaxV=-9,bminV=9,bTimer=0;
+(function(){for(var xv=BX0;xv<=BX1+1e-9;xv+=0.001){var d=fp(xv);if(d>bmaxV){bmaxV=d;bmaxX=xv;}if(d<bminV){bminV=d;bminX=xv;}}})();
+function drawB(){
+  var g=G('cB',0.72,1.25),k=g.col,xv=val('xB'),W=g.W,H=g.H;
+  var yv=f(xv),m=D(f,xv),cf=fp(xv);
+  out('xBo',fx(xv,2));
+  var hh=Math.round(H/2);
+  var p1=PA(g,0,4.6,0,2.4,[0,0,W,hh],[40,10,12,24]);
+  var p2=PA(g,0,4.6,-1.2,1.2,[0,hh,W,H-hh],[40,10,12,22]);
+  axes(p1,{xl:'x',yl:'f(x)',sx:1,sy:1});
+  axes(p2,{xl:'x',yl:'f′(x)  기울기',sx:1,sy:0.5,xt:[]});
+  curve(p1,f,k.f,2.8,0.2,4.2);
+  curve(p1,function(x){return yv+m*(x-xv);},k.d,2.2,xv-0.9,xv+0.9);
+  dot(p1,xv,yv,k.d,6);
+  if(xv>BX0+0.005)curve(p2,function(x){return D(f,x);},k.d,2.8,BX0,xv);
+  dot(p2,xv,m,k.d,6);
+  var c=g.x;c.save();c.setLineDash([3,4]);c.strokeStyle=k.ax;c.lineWidth=1;c.beginPath();c.moveTo(p1.X(xv),p1.Y(yv));c.lineTo(p2.X(xv),p2.Y(m));c.stroke();c.restore();
+  tx(p2,4.2,0,'0 선',k.soft,'right',-2,-9,false);
+  var msg;
+  if(Math.abs(xv-bmaxX)<0.015)msg='지금이 오르막 중 가장 가파른 곳 바로 옆입니다 — 금색 곡선의 가장 높은 곳입니다.';
+  else if(Math.abs(xv-bminX)<0.015)msg='지금이 내리막 중 가장 가파른 곳 바로 옆입니다 — 금색 곡선의 가장 낮은 곳입니다.';
+  else if(Math.abs(m)<=0.005)msg='꼭대기 근처입니다 — 금색 점이 0 선에 닿았습니다.';
+  else if(m>0)msg='오르막이므로 금색 점은 0 선 위에 있습니다.';
+  else msg='내리막이므로 금색 점은 0 선 아래에 있습니다.';
+  rd('rB',
+    '<div class="row"><span>x = '+fx(xv,2)+'</span><span>높이 f(x) = '+fx(yv,3)+'</span><span>기울기 f′(x) = <b>'+fx(m,3)+'</b></span></div>'+
+    '<div class="row"><span>'+msg+'</span></div>'+
+    '<div class="row"><span>가장 가파른 오르막은 x ≈ '+fx(bmaxX,2)+' (기울기 '+fx(bmaxV,3)+'), 가장 가파른 내리막은 x ≈ '+fx(bminX,2)+' (기울기 '+fx(bminV,3)+')</span></div>'+
+    '<div class="row"><span>검산 · 미분 규칙으로 얻은 식의 값 '+fx(cf,6)+' · 차이 '+fx(Math.abs(cf-m),6)+' '+ok(Math.abs(cf-m)<1e-6)+'</span></div>');
+}
+function stopB(){if(bTimer){clearInterval(bTimer);bTimer=0;}$('bB1').textContent='▶ 따라가기';}
+$('xB').addEventListener('input',function(){stopB();drawB();});
+$('bB1').addEventListener('click',function(){
+  if(bTimer){stopB();return;}
+  if(val('xB')>=BX1-0.005)$('xB').value=BX0;
+  $('bB1').textContent='⏸ 멈춤';
+  bTimer=setInterval(function(){var v=val('xB')+0.02;if(v>=BX1){v=BX1;stopB();}$('xB').value=Math.round(v*100)/100;drawB();},30);
+});
+$('bB0').addEventListener('click',function(){stopB();$('xB').value=0.9;drawB();});
+
+/* ── 실험 3 · 리만합 ── */
+var CA=0.6,CB=3.7,REF=mid(CA,CB,4000);
+function drawC(){
+  var g=G('cC',0.5,0.85),k=g.col,n=Math.round(val('nC'));
+  out('nCo',n+'칸');
+  var p=PA(g,0,4.6,0,2.4,null,[40,12,14,28]);
+  axes(p,{xl:'x',yl:'y',sx:1,sy:0.5});
+  var dx=(CB-CA)/n,sum=0;
+  for(var i=0;i<n;i++){var xl=CA+i*dx,xm=xl+dx/2,fm=f(xm);sum+=fm*dx;
+    rect(p,xl,xl+dx,0,fm,rgba(k.f,0.2),n<=60?rgba(k.f,0.75):null,1);}
+  curve(p,f,k.f,2.8);
+  seg(p,CA,0,CA,f(CA),k.ax,1.3,[4,3]);seg(p,CB,0,CB,f(CB),k.ax,1.3,[4,3]);
+  tx(p,CA,0,'a = '+fx(CA,1),k.soft,'center',0,-12,true);tx(p,CB,0,'b = '+fx(CB,1),k.soft,'center',0,-12,true);
+  var err=Math.abs(sum-REF);
+  rd('rC',
+    '<div class="row"><span>칸 수 n = '+n+'</span><span>칸 너비 Δx = (b − a) ÷ n = '+fx(dx,4)+'</span></div>'+
+    '<div class="row"><span>직사각형 합계 = <b>'+fx(sum,4)+'</b></span><span>기준값 = '+fx(REF,4)+'</span><span>차이 = '+fx(err,4)+'</span></div>'+
+    '<div class="row"><span>'+(n===1?'칸이 하나뿐이면 곡선의 한가운데 높이 하나로 도형 전체를 덮은 셈입니다.':err<0.01?'합계가 기준값과 0.01 이내로 모였습니다.':err<0.1?'합계가 기준값에 가까워지는 중입니다.':'아직 합계와 기준값이 꽤 떨어져 있습니다.')+'</span></div>');
+}
+function buildTableC(){
+  var ns=[5,10,20,40,80,160],h='<tr><th>칸 수 n</th><th>직사각형 합계</th><th>기준값과의 차이</th><th>직전 차이 ÷ 이번 차이</th></tr>',prev=null;
+  ns.forEach(function(n){var s=mid(CA,CB,n),e=Math.abs(s-REF);
+    h+='<tr><td>'+n+'</td><td>'+fx(s,5)+'</td><td>'+fx(e,6)+'</td><td>'+(prev==null?'—':fx(prev/e,2))+'</td></tr>';prev=e;});
+  $('tC').innerHTML=h;
+}
+$('nC').addEventListener('input',drawC);
+$('bC1').addEventListener('click',function(){$('nC').value=Math.min(120,Math.round(val('nC'))*2);drawC();});
+$('bC0').addEventListener('click',function(){$('nC').value=5;drawC();});
+
+/* ── 실험 4 · 쌓인 넓이의 기울기는 높이 ── */
+var DA=0.2,ATAB=[];
+(function(){var st=0.001,c=0;ATAB.push(0);for(var i=0;i<4400;i++){var a=DA+i*st;c+=S(f,a,a+st,2);ATAB.push(c);}})();
+function Atab(t){var u=(t-DA)/0.001,i=Math.floor(u);if(i<0)return 0;if(i>=ATAB.length-1)return ATAB[ATAB.length-1];return ATAB[i]+(ATAB[i+1]-ATAB[i])*(u-i);}
+function drawD(){
+  var g=G('cD',0.8,1.3),k=g.col,xv=val('xD'),w=val('wD'),W=g.W,H=g.H;
+  out('xDo',fx(xv,2));out('wDo',fx(w,2));
+  var hh=Math.round(H/2);
+  var p1=PA(g,0,4.8,0,2.4,[0,0,W,hh],[40,10,12,24]);
+  var p2=PA(g,0,4.8,0,6,[0,hh,W,H-hh],[40,10,12,24]);
+  axes(p1,{xl:'x',yl:'f(x)',sx:1,sy:1});
+  axes(p2,{xl:'x',yl:'A(x)  쌓인 넓이',sx:1,sy:2});
+  var yv=f(xv),Ax=S(f,DA,xv,2000),dl=1e-4;
+  var slope=(S(f,DA,xv+dl,2000)-S(f,DA,xv-dl,2000))/(2*dl);
+  var dA=S(f,xv,xv+w,2000),ratio=dA/w,lo=1e9,hi=-1e9;
+  for(var i=0;i<=2000;i++){var tv=xv+w*i/2000,fv=f(tv);if(fv<lo)lo=fv;if(fv>hi)hi=fv;}
+  area(p1,f,DA,xv,rgba(k.f,0.22));
+  area(p1,f,xv,xv+w,rgba(k.d,0.45));
+  rect(p1,xv,xv+w,0,yv,null,k.r,2,[5,3]);
+  curve(p1,f,k.f,2.8,0,4.8);
+  dot(p1,xv,yv,k.d,6);
+  if(p1.X(xv)-p1.X(DA)>80)tx(p1,(DA+xv)/2,0.3,'쌓인 넓이 A',k.f,'center',0,0,true);
+  curve(p2,function(t){return Atab(t);},k.f,2.8,DA,4.8);
+  curve(p2,function(t){return Ax+slope*(t-xv);},k.d,2.2,xv-0.9,xv+0.9);
+  dot(p2,xv,Ax,k.d,6);
+  var c=g.x;c.save();c.setLineDash([3,4]);c.strokeStyle=k.ax;c.lineWidth=1;c.beginPath();c.moveTo(p1.X(xv),p1.Y(yv));c.lineTo(p2.X(xv),p2.Y(Ax));c.stroke();c.restore();
+  rd('rD',
+    '<div class="row"><span>쌓인 넓이 A(x) = '+fx(Ax,4)+'</span><span>그 자리 높이 f(x) = <b>'+fx(yv,4)+'</b></span></div>'+
+    '<div class="row"><span>A 곡선의 기울기 = <b>'+fx(slope,4)+'</b> · 높이와의 차이 '+fx(Math.abs(slope-yv),6)+' '+ok(Math.abs(slope-yv)<1e-4)+'</span></div>'+
+    '<div class="row"><span>새로 붙인 띠의 넓이 ΔA = '+fx(dA,4)+' · ΔA ÷ w = '+fx(ratio,4)+' · f(x) 와의 차이 '+fx(Math.abs(ratio-yv),4)+'</span></div>'+
+    '<div class="row"><span>띠 안의 가장 낮은 높이 '+fx(lo,4)+' ≤ ΔA ÷ w '+fx(ratio,4)+' ≤ 가장 높은 높이 '+fx(hi,4)+' '+ok(lo-1e-9<=ratio&&ratio<=hi+1e-9)+'</span></div>'+
+    '');
+}
+$('xD').addEventListener('input',drawD);$('wD').addEventListener('input',drawD);
+$('bD1').addEventListener('click',function(){var w=val('wD');$('wD').value=Math.max(0.02,Math.round(w/2*100)/100);drawD();});
+$('bD0').addEventListener('click',function(){$('xD').value=1.6;$('wD').value=0.4;drawD();});
+
+/* ── 정거장 표 ── */
+(function(){
+  var G5=[
+    ['기초',[[1,'함수와 모델','입력 하나에 출력 하나인 규칙을 익히고, 선형·거듭제곱·지수 함수와 함수의 변환, 역함수를 다룹니다.'],[2,'극한과 연속','‘다가간다’는 말을 정확히 하는 극한, 할선이 접선이 되는 과정, 끊김 없는 함수(연속)를 다룹니다.']]],
+    ['미분',[[3,'도함수','기울기를 모은 새 곡선, 거듭제곱의 기울기 규칙, 속도와 가속도, 삼각함수와 지수함수의 기울기를 다룹니다.'],[4,'미분법','곱·몫·연쇄법칙, y 를 풀지 않고 구하는 기울기, 가까이서 보면 곡선이 직선이라는 선형 근사를 다룹니다.'],[5,'미분의 응용','극대·극소, 평균 속도와 같은 순간, 최적화, 접선으로 해를 찾는 방법, 미끄러지는 사다리를 다룹니다.']]],
+    ['적분',[[6,'적분','쪼개어 더한 넓이, 음의 넓이, 미분과 적분이 서로의 역이라는 기본정리, 변위와 거리를 다룹니다.'],[7,'적분의 응용','두 곡선 사이의 넓이, 원판을 쌓은 부피, 평균값, 변하는 힘이 한 일, 곡선의 길이를 다룹니다.'],[8,'적분기법','치환, 부분적분, 부분분수, 끝없이 뻗은 넓이(이상적분), 공식이 없을 때의 수치적분을 다룹니다.']]],
+    ['변화·급수',[[9,'미분방정식','변화의 법칙에서 미래를 복원합니다. 오일러법, 지수 성장, S자 성장, 식어 가는 커피를 다룹니다.'],[10,'매개변수와 극좌표','시간으로 그리는 곡선, 거리와 각으로 적는 위치, 장미곡선, 부채꼴 넓이를 다룹니다.'],[11,'수열과 급수','수열의 극한, 무한히 더해도 유한한 합, 수렴 판정, 다항식으로 지은 e^x 와 sin x 를 다룹니다.']]],
+    ['다변수·벡터',[[12,'공간벡터','3차원 좌표, 벡터의 합, 내적과 외적, 평면을 정하는 법선을 다룹니다.'],[13,'다변수 미분','입력이 둘인 풍경 함수, 한 방향 미분, 가장 가파른 방향(기울기 벡터), 봉우리·안장점, 제약 아래의 최적을 다룹니다.'],[14,'다중적분','곡면 아래 부피, 반복적분, 극좌표 이중적분, 무게중심, 삼중적분을 다룹니다.'],[15,'벡터미적분','벡터장, 선적분, 보존장, 발산과 회전, 그린 정리를 다룹니다.']]]
+  ];
+  var h='<tr><th class="l">장 (묶음)</th><th class="l">무엇을 다루나</th></tr>';
+  G5.forEach(function(gp){gp[1].forEach(function(c){
+    h+='<tr><td class="l"><a href="../../calculus.html#scene=calc'+c[0]+'_01">'+c[0]+'장 '+c[1]+'</a><br><small>'+gp[0]+'</small></td><td class="l">'+c[2]+'</td></tr>';});});
+  $('tS').innerHTML=h;
+})();
+
+/* ── 연습 ── */
+(function(){
+  var t1=1,t2=3,pos1=1,pos2=9,ans1v=(pos2-pos1)/(t2-t1);
+  out('q1a',String(pos1));out('q1b',String(pos2));
+  rd('s1x','평균 변화율 = (위치가 변한 양) ÷ (걸린 시간) = ('+pos2+' − '+pos1+') ÷ ('+t2+' − '+t1+') = '+(pos2-pos1)+' ÷ '+(t2-t1)+' = <b>'+fx(ans1v,0)+'</b> m/s 입니다.');
+  var wd=0.5,hs=[1,3,4,2],ans2=wd*hs.reduce(function(a,b){return a+b;},0);
+  out('q2w',fx(wd,1));out('q2h',hs.join(', '));
+  rd('s2x','직사각형 하나의 넓이는 높이 × 너비입니다. '+hs.map(function(h){return h+' × '+fx(wd,1)+' = '+fx(h*wd,1);}).join(', ')+'. 모두 더하면 <b>'+fx(ans2,1)+'</b> 입니다.');
+  function num(s){s=(s||'').replace(/−/g,'-').replace(/,/g,'').trim();return s===''?NaN:parseFloat(s);}
+  function chk(inp,fd,ans,ok1){var v=num($(inp).value);
+    if(isNaN(v)){rd(fd,'답을 숫자로 적어 주세요.');return;}
+    rd(fd,Math.abs(v-ans)<1e-9?'<span class="ok">✓ 맞습니다.</span> '+ok1:'<span class="no">✗ 다시 해 보세요.</span> 풀이를 열어 단계를 견주어 보세요.');}
+  $('k1').addEventListener('click',function(){chk('a1','f1',ans1v,'평균 변화율은 §2 의 Δy ÷ h 와 같은 꼴입니다.');});
+  $('k2').addEventListener('click',function(){chk('a2','f2',ans2,'§4 의 리만합을 직접 계산하셨습니다.');});
+  rd('s3x','§5 의 결론입니다. 쌓인 넓이 A 를 곡선으로 그렸을 때 점 x 에서의 기울기는 <b>그 자리의 높이 f(x)</b> 입니다. 새로 붙는 얇은 띠의 넓이가 높이 × 너비와 거의 같기 때문입니다. f 의 기울기는 §3 의 도함수이고, 별개의 양입니다.');
+  $('k3').addEventListener('click',function(){var r=document.querySelector('input[name=q3]:checked');
+    if(!r){rd('f3','보기를 하나 고르세요.');return;}
+    rd('f3',r.value==='2'?'<span class="ok">✓ 맞습니다.</span> 실험 4 에서 두 숫자가 같았습니다.':'<span class="no">✗ 다시 해 보세요.</span> 실험 4 의 기울기 숫자와 견주어 보세요.');});
+})();
+
+/* ── 그리기 모음 · 테마·크기 변화에 다시 그림 ── */
+function drawAll(){drawHero();drawA();drawB();drawC();drawD();}
+buildTableC();
+drawAll();
+playHero();
+var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+window.CALCLAB={drawAll:drawAll};
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
