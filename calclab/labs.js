@@ -43,5 +43,9 @@ window.ADP_LABS = [
   { no:'0010', href:'labs/0010-calc08-techniques-of-integration.html', part:'미적분학', type:'적분 기법', order:'8장',
     title:'적분 기법 — 풀리지 않는 적분을 여는 도구', sub:'8장 · 치환·부분적분·부분분수·이상적분·수치적분',
     desc:'지금 도구로 막히는 적분에서 출발해 부분적분·부분분수·삼각치환·이상적분·심프슨 규칙을 세우고, 원시함수는 늘 미분해 검산합니다.',
+    done:true },
+  { no:'0011', href:'labs/0011-calc09-differential-equations.html', part:'미적분학', type:'미분방정식', order:'9장',
+    title:'미분방정식 — 규칙만 알고 함수를 찾기', sub:'9장 · 기울기장·오일러법·지수 성장·분리형·로지스틱·냉각',
+    desc:'변화율의 규칙만 아는 상황에서 기울기장·오일러법으로 해를 그리고, 분리형으로 지수 성장·로지스틱·뉴턴 냉각을 풀며 심화에서 진동을 봅니다.',
     done:true }
 ];
