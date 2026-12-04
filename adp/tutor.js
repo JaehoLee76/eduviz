@@ -494,7 +494,10 @@
     'body{overflow-wrap:break-word}' +
     '.tblw,.ovx{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}' +
     '.tblw{margin:.6rem 0}.tblw>table{margin:0}' +
-    'img,svg,canvas,video{max-width:100%}';
+    'img,svg,canvas,video{max-width:100%}' +
+    '.hs-r{box-shadow:inset -12px 0 10px -10px rgba(0,0,0,.45)}' +
+    '.hs-l{box-shadow:inset 12px 0 10px -10px rgba(0,0,0,.45)}' +
+    '.hs-l.hs-r{box-shadow:inset -12px 0 10px -10px rgba(0,0,0,.45),inset 12px 0 10px -10px rgba(0,0,0,.45)}';
   function wrapTables(){
     var ts = document.querySelectorAll('table');
     for(var i = 0; i < ts.length; i++){
@@ -531,6 +534,21 @@
       var deepest = true;
       for(var j = 0; j < hits.length; j++) if(i !== j && hits[i].contains(hits[j])){ deepest = false; break; }
       if(deepest) hits[i].classList.add('ovx');
+    }
+    markScrollers();
+  }
+  /* 옆으로 밀어 볼 수 있는 상자(넓은 수식·표)에는 가려진 쪽 가장자리에 그림자를 띄워 '더 있다'를 알린다. */
+  function hsUpdate(e){
+    var more = e.scrollWidth > e.clientWidth + 2;
+    e.classList.toggle('hs-r', more && e.scrollLeft + e.clientWidth < e.scrollWidth - 2);
+    e.classList.toggle('hs-l', more && e.scrollLeft > 2);
+  }
+  function markScrollers(){
+    var els = document.querySelectorAll('math[display="block"],.ovx,.tblw,.tbwrap,.eq,pre');
+    for(var i = 0; i < els.length; i++){
+      var e = els[i];
+      if(!e._hs){ e._hs = 1; e.addEventListener('scroll', function(){ hsUpdate(this); }, {passive:true}); }
+      hsUpdate(e);
     }
   }
   function startOverflowGuard(){
