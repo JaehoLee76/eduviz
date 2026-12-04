@@ -27,5 +27,9 @@ window.ADP_LABS = [
   { no:'0006', href:'labs/0006-calc04-differentiation-rules.html', part:'미적분학', type:'미분법', order:'4장',
     title:'미분법 — 곱·몫·합성을 푸는 규칙', sub:'4장 · 곱·몫·연쇄법칙·음함수·선형근사',
     desc:'잘못 쓴 규칙이 틀리는 것을 먼저 보고, 곱·몫·연쇄법칙·음함수 미분·선형근사를 실험으로 세우며 거듭제곱 규칙을 모든 지수로 넓힙니다.',
+    done:true },
+  { no:'0007', href:'labs/0007-calc05-applications-of-derivatives.html', part:'미적분학', type:'미분의 응용', order:'5장',
+    title:'미분의 응용 — 극값·평균값 정리·최적화·뉴턴 방법', sub:'5장 · 극값·평균값 정리·최적화·뉴턴 방법·관련 변화율',
+    desc:'기울기가 0 이 되는 곳에서 극값을 찾고, 평균값 정리·최적화·뉴턴 방법·관련 변화율을 실험으로 세우며 심화에서 로피탈과 2계 판정을 봅니다.',
     done:true }
 ];
