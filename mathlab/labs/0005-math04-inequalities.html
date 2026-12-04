@@ -1,0 +1,1134 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>부등식 — 같지 않고 크고 작음을 묻는 길 · 4장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="양변에 음수를 곱하면 부등호가 뒤집히는 막힘에서 시작해 일차부등식, 포물선으로 읽는 이차부등식, 집합과 명제, 충분조건과 필요조건, 평균 사이의 부등식과 드모르간 법칙까지 직접 만지며 익히는 수학 4장">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:1em;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent);scroll-margin-top:70px}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;font-size:.88rem;line-height:1.55;margin:.6rem 0;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq math[display="block"]{margin:.5rem 0}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.blk{border-top:2px solid var(--accent);padding-top:1px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+tr.cur td{background:var(--tint);font-weight:800}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 4장 · 부등식</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 4장 부등식</p>
+  <h1>부등식 — 같은 수가 아니라 어느 쪽이 큰지를 묻는 길</h1>
+  <p class="goal">3장에서는 식의 값이 정확히 같은 수가 되는 x 를 찾았습니다. 이 장은 값이 더 크거나 더 작은 x 를 묻습니다. 양변에 음수를 곱하는 순간 부호의 방향이 뒤집히는 막힘에서 출발해, 답이 한 점이 아니라 수직선 위의 범위가 되는 일차부등식, 포물선의 아래와 위로 읽는 이차부등식, 그 범위를 정확히 말하는 도구인 집합과 명제, 마지막으로 평균 사이의 부등식까지 막힐 때마다 도구를 하나씩 만들며 걸어갑니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 3장을 읽으셨다면 준비는 충분합니다. 필요한 낱말은 쓰기 전에 그 자리에서 풉니다.<br>
+  <b>읽기 전 약속.</b> 이 장에서 <b>x</b> 는 구하려는 수의 이름표이고, <b>t</b> 는 시험 삼아 넣어 보는 수의 이름표입니다. <b>a, b, c, d, k, m, n, r, s, w</b> 는 미리 정해 둔 수의 이름표이며 값은 막대로 바꿀 수 있습니다. 대문자 <b>A, B, U, P, Q</b> 는 수가 아니라 수들의 모임에 붙인 이름이고, 소문자 <b>p, q</b> 는 §6 에서 문장에 붙이는 이름입니다. 이차방정식의 해를 가리키는 이름표는 3장과 같이 <b>x₁, x₂</b> 입니다.<br>
+  <b>학습 동선.</b> <a href="./0004-math03-equations.html">3장 「방정식」</a> 다음이 이 장이고, 이 장 다음은 5장 「함수」입니다. 5장은 장면형(애니메이션과 안내자 도형이)으로 열립니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">부등호와 부등식을 정하고, 양변에 같은 일을 할 때 방향이 어떻게 되는지 봅니다</td><td class="l">a, b, 연산 단추, k, c</td></tr>
+<tr><td>§2</td><td class="l">일차부등식을 풀어 해를 수직선의 범위로 읽습니다</td><td class="l">a, b, c, 부등호, t, 단계 단추</td></tr>
+<tr><td>§3</td><td class="l">이차부등식을 포물선이 가로축 위인지 아래인지로 읽습니다</td><td class="l">a, b, c, 부등호, t</td></tr>
+<tr><td>§4</td><td class="l">범위를 정확히 말하는 도구, 집합과 벤다이어그램을 만듭니다</td><td class="l">원소 단추, 연산 단추</td></tr>
+<tr><td>§5</td><td class="l">두 범위를 겹치거나 합쳐 해를 읽습니다</td><td class="l">r, s, 범위 단추, 연산 단추</td></tr>
+<tr><td>§6</td><td class="l">명제와 조건, 충분조건과 필요조건을 집합으로 읽습니다</td><td class="l">m, n, 조건 단추</td></tr>
+<tr><td>§7</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+<tr><td>§8</td><td class="l">심화 · 산술평균과 기하평균, 곱이 같을 때 합의 최솟값, 드모르간 법칙</td><td class="l">a, b, w, 원소 단추</td></tr>
+<tr><td>§9</td><td class="l">이 장을 정리하고 5장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>부등식 — 같지 않고 크거나 작은 x, 그리고 음수를 곱하는 순간</h2>
+<p>3장 끝에서 이런 물음을 남겼습니다. 3x − 4 의 값이 <span id="t1c"></span> 보다 작은 x 는 어느 범위일까요? 3장의 방법대로 x 에 수를 넣어 보면 이렇습니다.</p>
+<div class="tbwrap" id="t1tab"></div>
+<p id="t1say"></p>
+<p>답이 수 하나가 아니라 <b>범위</b>입니다. 하나씩 넣어 보는 방법으로는 범위의 끝이 어디인지 알 수 없고, 넣어 볼 수가 어디까지인지도 정해지지 않습니다. 3장에서 방정식을 풀 때처럼 양변을 정리해 x 를 홀로 남기고 싶어집니다. 그 전에 이름부터 정합니다.</p>
+<p>두 수의 크기를 견주는 기호를 <b>부등호</b>라 하고 네 가지를 씁니다. a &lt; b 는 a 가 b 보다 작다(수직선에서 a 가 왼쪽), a &gt; b 는 a 가 b 보다 크다, a ≤ b 는 a 가 b 보다 작거나 같다, a ≥ b 는 a 가 b 보다 크거나 같다는 뜻입니다. 부등호로 두 식을 이은 것을 <b>부등식</b>이라 하고, 부등식을 성립시키는 수를 3장과 같이 <b>해</b>라 부릅니다. 부등식의 해를 모두 찾는 일을 부등식을 <b>푼다</b>고 합니다.</p>
+<p>이제 양변에 같은 일을 해도 되는지 확인합니다. 3장의 저울에서는 양변에 같은 일을 해도 수평이 유지되었습니다. 부등식에서는 어느 쪽이 무거운지가 유지되어야 합니다. 작은 수 <span id="t1a"></span> 과 큰 수 <span id="t1b"></span> 로 시험합니다. 양변에 <span id="t1p"></span> 를 더하면 <span id="t1pr"></span> 이어서 방향이 그대로입니다. 그런데 양변에 <span id="t1m"></span> 을 곱하면 <span id="t1mr"></span> 참이던 부등식이 거짓이 되었습니다. 처음 막힘입니다. 아래 실험에서 연산과 수를 바꾸어 어느 연산이 방향을 지키고 어느 연산이 뒤집는지 확인합니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 두 수에 같은 일을 했을 때 크고 작음</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(a = 1, b = 3, 곱하기 k = −1)에서 위 수직선의 두 점과 아래 수직선의 두 점을 견주세요. 어느 점이 더 오른쪽입니까?</li>
+      <li>「곱하기」에서 k 를 −4 부터 4 까지 옮기며 방향이 바뀌는 자리를 찾으세요. k = 0 에서는 무슨 일이 생깁니까?</li>
+      <li>「더하기」로 바꾸어 c 를 음수와 양수로 옮겨 보세요. 어느 연산에서는 방향이 한 번도 바뀌지 않습니까? 읽기 칸의 「차」 줄이 이유를 알려 줍니다.</li>
+    </ol></div>
+  <canvas id="cv1" aria-label="수직선 두 개. 위쪽에는 처음 두 수 a 와 b, 아래쪽에는 같은 일을 한 뒤의 두 수가 놓인 그림"></canvas>
+  <p class="where" style="margin:.5rem 0 .1rem">연산</p>
+  <div class="btns" id="p1"></div>
+  <div class="ctrl"><label for="s1a">수 a</label><input type="range" id="s1a" min="-6" max="6" step="1" value="1"><output id="s1ao"></output></div>
+  <div class="ctrl"><label for="s1b">수 b</label><input type="range" id="s1b" min="-6" max="6" step="1" value="3"><output id="s1bo"></output></div>
+  <div class="ctrl"><label for="s1k" id="s1kl">곱하는 수 k</label><input type="range" id="s1k" min="-4" max="4" step="1" value="-1"><output id="s1ko"></output></div>
+  <div class="btns"><button type="button" id="b1a">처음 값으로 (a = 1, b = 3, 곱하기 k = −1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>수 a</span>
+    <span><span class="sw" style="background:var(--f)"></span>수 b</span>
+  </div>
+  <div class="read" id="r1"></div>
+</div>
+
+<div class="qna" data-q="양변에 0 을 곱하거나 0 으로 나누면 안 되나요?">0 으로 나누는 것은 값이 정해지지 않아서 안 됩니다. 0 을 곱하는 것은 계산은 되지만 양변이 모두 0 이 되어 크고 작음이 사라집니다. 실험 1 에서 곱하기 k = 0 으로 놓으면 아래 두 점이 겹치는 것을 볼 수 있습니다. 그래서 곱하거나 나누는 수는 0 이 아닌 수만 씁니다.</div>
+
+<p>이제 이유를 계산으로 따라갑니다. a &lt; b 라면 차 b − a 는 양수입니다. 두 수에 k 를 곱한 뒤의 차는 다음과 같이 k 와 처음 차의 곱이 됩니다.</p>
+<div class="eq">
+  <span class="eqlab">곱한 뒤의 차</span>
+  <math display="block"><mrow><mi>k</mi><mi>b</mi><mo>−</mo><mi>k</mi><mi>a</mi><mo>=</mo><mi>k</mi><mo stretchy="false">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">분배법칙(2장 §3)으로 묶은 것입니다. b − a 는 양수이므로 오른쪽 곱의 부호는 k 의 부호가 정합니다. 곱의 부호 규칙은 1장 <a href="./0002-math01-real-numbers.html#sec2">§2</a>에서 정했습니다.</span>
+</div>
+<p>k 가 양수이면 곱도 양수여서 kb − ka &gt; 0, 곧 ka &lt; kb 로 방향이 그대로이고, k 가 음수이면 곱이 음수여서 kb − ka &lt; 0, 곧 ka &gt; kb 로 방향이 뒤집힙니다. 더할 때는 (b + c) − (a + c) = b − a 로 차가 변하지 않아 방향이 그대로입니다. 수직선으로 말하면, 음수를 곱하는 일은 모든 점을 0 의 반대편으로 건너가게 하고 0 에서 먼 점일수록 반대편에서도 더 멀리 가게 하므로 오른쪽에 있던 점이 왼쪽으로 가는 것입니다. 나누기는 역수를 곱하는 일이고 역수는 원래 수와 부호가 같으므로 나눌 때도 같은 규칙입니다. 이것을 <b>부등식의 성질</b>이라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">부등식의 성질</span>
+  <math display="block"><mrow><mi>a</mi><mo>&lt;</mo><mi>b</mi><mo>⇒</mo><mi>a</mi><mo>+</mo><mi>c</mi><mo>&lt;</mo><mi>b</mi><mo>+</mo><mi>c</mi></mrow></math><math display="block"><mrow><mi>a</mi><mo>&lt;</mo><mi>b</mi><mo>⇒</mo><mi>a</mi><mo>−</mo><mi>c</mi><mo>&lt;</mo><mi>b</mi><mo>−</mo><mi>c</mi></mrow></math>
+  <math display="block"><mrow><mtext>c &gt; 0 일 때</mtext><mspace width=".8em"/><mi>a</mi><mo>&lt;</mo><mi>b</mi><mo>⇒</mo><mi>a</mi><mi>c</mi><mo>&lt;</mo><mi>b</mi><mi>c</mi></mrow></math><math display="block"><mrow><mtext>c &gt; 0 일 때</mtext><mspace width=".8em"/><mi>a</mi><mo>&lt;</mo><mi>b</mi><mo>⇒</mo><mfrac><mrow><mi>a</mi></mrow><mrow><mi>c</mi></mrow></mfrac><mo>&lt;</mo><mfrac><mrow><mi>b</mi></mrow><mrow><mi>c</mi></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><mtext>c &lt; 0 일 때</mtext><mspace width=".8em"/><mi>a</mi><mo>&lt;</mo><mi>b</mi><mo>⇒</mo><mi>a</mi><mi>c</mi><mo>&gt;</mo><mi>b</mi><mi>c</mi></mrow></math><math display="block"><mrow><mtext>c &lt; 0 일 때</mtext><mspace width=".8em"/><mi>a</mi><mo>&lt;</mo><mi>b</mi><mo>⇒</mo><mfrac><mrow><mi>a</mi></mrow><mrow><mi>c</mi></mrow></mfrac><mo>&gt;</mo><mfrac><mrow><mi>b</mi></mrow><mrow><mi>c</mi></mrow></mfrac></mrow></math>
+  <span class="note">a, b, c 는 수이고 나눌 때는 c 가 0 이 아닙니다. 부등호가 ≤ 나 ≥ 일 때도 같습니다. 다만 곱하거나 나누는 수가 음수이면 ≤ 는 ≥ 로, ≥ 는 ≤ 로 바뀝니다.</span>
+</div>
+<div class="bridge">정리하면 더하기·빼기·양수 곱하기·양수 나누기는 방향을 지키고, 음수를 곱하거나 나누는 때에만 방향을 뒤집습니다. 이제 3x − 4 &lt; <span id="t1c2"></span> 처럼 x 가 한 번만 나오는 부등식은 3장과 똑같이 풀 수 있습니다. 풀면 답이 어떤 모양이 되는지가 다음 물음입니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>일차부등식 — 해는 수직선 위의 범위</h2>
+<p>한 번 정리하면 ax + b ▷ c 꼴(▷ 는 &lt;, ≤, &gt;, ≥ 중 하나이고 a 는 0 이 아닙니다)이 되는 부등식을 <b>일차부등식</b>이라 합니다. §1 의 물음을 풉니다. 3x − 4 &lt; <span id="t2c"></span> 에서 양변에 <span id="t2p"></span> 를 더하면 <span id="t2s1"></span> 이고, 양변을 3 으로 나누면 3 이 양수라 방향이 그대로여서 <b id="t2s2"></b> 입니다.</p>
+<p>방정식의 해는 수직선 위의 한 점이었지만 부등식의 해는 한쪽으로 뻗은 <b>범위</b>입니다. 수직선에 칠할 때는 끝점이 해에 들어가는지를 표시합니다. &lt; 와 &gt; 는 끝점이 해가 아니므로 속이 빈 원(○), ≤ 와 ≥ 는 끝점이 해이므로 속이 찬 원(●)으로 그립니다. 음수로 나누는 부등식은 §1 의 규칙대로 방향이 뒤집힙니다. 예를 들어 <span id="t2n1"></span> 에서 양변을 <span id="t2n2"></span> 로 나누면 <b id="t2n3"></b> 입니다.</p>
+<p>아래 실험은 풀이를 세 단계로 나누어 보여 줍니다. 각 단계의 식에 같은 수 t 를 넣어 참인지 거짓인지 견주면, 세 식이 같은 답을 내는지 직접 확인할 수 있습니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · ax + b ▷ c 를 풀어 수직선에 칠하기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「다음 단계」를 눌러 식이 세 번 바뀌는 동안 t 를 넣은 참·거짓이 달라지는지 보세요. 한 번도 바뀌지 않아야 정상입니다.</li>
+      <li>a 를 음수(예: −2)로 옮기고 마지막 단계까지 가 보세요. 방향이 뒤집힌 식과 뒤집지 않은 식에 같은 t 를 넣으면 답이 갈리는 t 를 찾아보세요.</li>
+      <li>부등호를 &gt; 에서 ≥ 로 바꾸어 끝점의 모양이 어떻게 바뀌는지 보세요. a 를 0 으로 놓으면 x 가 사라집니다. 그때 해는 어떻게 됩니까?</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="수직선 위에 부등식의 해가 한쪽으로 뻗은 범위로 칠해지고 끝점이 속이 빈 원이나 찬 원으로 표시된 그림"></canvas>
+  <p class="where" style="margin:.5rem 0 .1rem">부등호 ▷</p>
+  <div class="btns" id="p2"></div>
+  <div class="ctrl"><label for="s2a">x 의 계수 a</label><input type="range" id="s2a" min="-4" max="4" step="1" value="2"><output id="s2ao"></output></div>
+  <div class="ctrl"><label for="s2b">상수 b</label><input type="range" id="s2b" min="-6" max="6" step="1" value="1"><output id="s2bo"></output></div>
+  <div class="ctrl"><label for="s2c">오른쪽 수 c</label><input type="range" id="s2c" min="-6" max="6" step="1" value="5"><output id="s2co"></output></div>
+  <div class="ctrl"><label for="s2t">넣어 보는 수 t</label><input type="range" id="s2t" min="-14" max="14" step="1" value="0"><output id="s2to"></output></div>
+  <div class="btns"><button type="button" id="b2p">← 이전 단계</button><button type="button" id="b2n">다음 단계 →</button><button type="button" id="b2r">처음으로</button><button type="button" id="b2a">처음 값으로 (2x + 1 &gt; 5, t = 0)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--d)"></span>해의 범위</span>
+    <span><span class="sw" style="background:var(--b)"></span>넣어 보는 수 t</span>
+  </div>
+  <div class="read" id="r2"></div>
+</div>
+
+<div class="qna" data-q="x ≥ 2 와 x &gt; 2 는 정확히 무엇이 다른가요?">x = 2 가 해에 들어가는지만 다릅니다. x ≥ 2 에서는 2 도 해이고 x &gt; 2 에서는 2 는 해가 아닙니다. 그래서 수직선에 칠할 때 끝점을 속이 찬 원과 빈 원으로 구별합니다. 실험 2 에서 부등호를 바꾸고 t 를 끝점으로 옮기면 참·거짓이 바뀌는 것을 볼 수 있습니다.</div>
+<div class="bridge">일차부등식은 양변을 정리해 x 를 홀로 남기면 풀립니다. 그런데 x² 이 섞인 부등식, 예를 들어 x² − x − 6 &lt; 0 은 양변에서 같은 일을 해도 x² 과 x 가 한 덩어리로 모이지 않습니다. 3장에서 이 식을 풀 때는 인수분해와 근의 공식을 썼는데, 부등식에서는 근만으로는 부족합니다. 식의 값이 0 이 아니라 0 보다 작아야 하기 때문입니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>이차부등식 — 포물선이 가로축의 아래인 곳, 위인 곳</h2>
+<p>ax² + bx + c ▷ 0 꼴(a 는 0 이 아닙니다)의 부등식을 <b>이차부등식</b>이라 합니다. 예를 들어 <span id="t3e"></span> 를 봅니다. 3장의 인수분해로 <span id="t3f"></span> 이고 근은 <span id="t3r"></span> 입니다. 곱이 0 보다 작으려면 두 인수의 부호가 달라야 합니다. 인수의 부호를 구간마다 적으면 아래 표가 됩니다.</p>
+<div class="tbwrap" id="t3tab"></div>
+<p id="t3say"></p>
+<p>이 표를 구간마다 만드는 일은 번거롭습니다. 같은 일을 그래프로 한 번에 읽을 수 있습니다. 3장에서 이차식의 그래프를 포물선이라 불렀고 식의 값이 0 인 곳이 가로축과 만나는 점이라고 했습니다. 마찬가지로 식의 값이 0 보다 작은 곳은 포물선이 가로축 <b>아래</b>에 있는 곳이고, 0 보다 큰 곳은 가로축 <b>위</b>에 있는 곳입니다. 그러니 두 근을 찾고 포물선이 위로 열렸는지 아래로 열렸는지만 보면 됩니다. a &gt; 0 이면 위로 열려 두 근 바깥이 가로축 위, 두 근 사이가 가로축 아래이고 a &lt; 0 이면 반대입니다. 근의 개수는 3장의 판별식이 정합니다.</p>
+<div class="eq">
+  <span class="eqlab">이차부등식의 일반형과 판별식</span>
+  <math display="block"><mrow><mi>a</mi><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>+</mo><mi>b</mi><mi>x</mi><mo>+</mo><mi>c</mi><mspace width=".6em"/><mtext>▷</mtext><mspace width=".6em"/><mn>0</mn></mrow></math>
+  <math display="block"><mrow><mi>D</mi><mo>=</mo><msup><mrow><mi>b</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></math>
+  <span class="note">▷ 는 &lt;, ≤, &gt;, ≥ 중 하나이고 a ≠ 0 입니다. D 의 부호는 근의 개수를 정합니다(3장 <a href="./0004-math03-equations.html#sec4">§4</a>). D &gt; 0 이면 서로 다른 두 근, D = 0 이면 중근 하나, D &lt; 0 이면 실수인 근이 없습니다.</span>
+</div>
+<p>아래 실험에서 a, b, c 와 부등호를 바꾸며 포물선과 해의 범위가 함께 움직이는 것을 봅니다. a 를 음수로 놓으면 §1 의 규칙이 다시 쓰입니다. 양변에 −1 을 곱해 x² 의 계수를 양수로 만들면 부등호가 뒤집힙니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · ax² + bx + c ▷ 0 의 해</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(x² − x − 6 &lt; 0)에서 해의 범위가 포물선의 어느 부분과 겹치는지 보세요. 가로축 아래인 곳입니까?</li>
+      <li>c 를 올려 포물선을 위로 밀면서 두 근이 가까워지다 하나가 되고 사라지는 자리를 읽기 칸의 D 로 찾으세요. 그때 해의 범위는 어떻게 바뀝니까?</li>
+      <li>x² 의 계수 a 를 −1 로 바꾸고 부등호를 그대로 둔 채 해의 범위가 어떻게 바뀌는지 보세요. 읽기 칸에서 −1 을 곱해 계수를 양수로 만든 식과 같은 해를 가지는지 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="이차식의 그래프인 포물선과 가로축, 부등식을 성립시키는 가로축 위의 범위가 칠해진 그림"></canvas>
+  <p class="where" style="margin:.5rem 0 .1rem">x² 의 계수 a</p>
+  <div class="btns" id="p3a"></div>
+  <p class="where" style="margin:.5rem 0 .1rem">부등호 ▷</p>
+  <div class="btns" id="p3"></div>
+  <div class="ctrl"><label for="s3b">x 의 계수 b</label><input type="range" id="s3b" min="-6" max="6" step="1" value="-1"><output id="s3bo"></output></div>
+  <div class="ctrl"><label for="s3c">상수항 c</label><input type="range" id="s3c" min="-12" max="12" step="1" value="-6"><output id="s3co"></output></div>
+  <div class="ctrl"><label for="s3t">넣어 보는 수 t</label><input type="range" id="s3t" min="-8" max="8" step="1" value="1"><output id="s3to"></output></div>
+  <div class="btns"><button type="button" id="b3a">처음 값으로 (x² − x − 6 &lt; 0, t = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>포물선 y = ax² + bx + c</span>
+    <span><span class="sw" style="background:var(--d)"></span>부등식을 성립시키는 x</span>
+    <span><span class="sw" style="background:var(--p)"></span>넣어 보는 수 t 의 점</span>
+  </div>
+  <div class="read" id="r3"></div>
+</div>
+
+<div class="qna" data-q="x² &gt; 4 의 해를 x &gt; 2 라고 쓰면 왜 틀리나요?">x = −3 을 넣으면 (−3)² = 9 이고 9 &gt; 4 이므로 해인데, x &gt; 2 에는 −3 이 들어 있지 않습니다. 이차부등식은 근 −2 와 2 를 경계로 가로축 위인 곳이 두 군데여서 x &lt; −2 또는 x &gt; 2 가 답입니다. 실험 3 에서 b = 0, c = −4, 부등호 &gt; 로 놓으면 같은 모양을 볼 수 있습니다.</div>
+<div class="bridge">이차부등식의 해는 x &lt; −2 또는 x &gt; 3 처럼 두 조각이 되기도 하고, 해가 없거나 모든 수이기도 했습니다. 지금까지는 이런 범위를 그때그때 말로 설명했습니다. 범위를 정확하게 말하고 겹치거나 합치는 일을 하려면 수들의 모임을 다루는 도구가 필요합니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>수들의 모임을 다루는 도구 — 집합과 벤다이어그램</h2>
+<p>앞에서 부등식의 해를 「수 전체」「범위」라고 불렀습니다. 어떤 조건에 맞는 것을 빠짐없이 모은 묶음을 <b>집합</b>이라 하고, 묶음에 든 하나하나를 <b>원소</b>라 합니다. 예를 들어 x &gt; 2 를 만족하는 수 전체가 하나의 집합입니다. 원소가 하나도 없는 집합은 <b>공집합</b>이라 하고 ∅ 로 씁니다. 해가 없는 부등식의 해 전체가 바로 공집합입니다.</p>
+<p>어떤 집합을 말하려면 먼저 「무엇들 중에서」를 정해야 합니다. 지금 다루는 모든 것의 모임을 <b>전체집합</b>이라 하고 U 로 씁니다. 이 절에서는 U = {1, 2, 3, 4, 5, 6} 으로 하고, 그 안의 두 집합을 A, B 라 하겠습니다. 중괄호 속에 원소를 늘어놓아 집합을 적습니다. 두 집합을 겹친 원 두 개와 전체집합을 나타내는 사각형으로 그린 그림을 <b>벤다이어그램</b>이라 합니다.</p>
+<p>집합을 다루는 기본 연산은 세 가지이고, 말로는 「또는」「그리고」「아닌」에 해당합니다. A 또는 B 에 속한 원소를 모두 모은 것이 <b>합집합</b> A ∪ B, A 와 B 에 모두 속한 원소를 모은 것이 <b>교집합</b> A ∩ B, U 에서 A 에 속하지 않은 원소를 모은 것이 A 의 <b>여집합</b> Aᶜ 입니다. A 의 원소가 모두 B 에도 들어 있으면 A 는 B 의 <b>부분집합</b>이라 하고 A ⊂ B 로 씁니다. 예를 들어 A = {<span id="t4a"></span>}, B = {<span id="t4b"></span>} 이면 A ∪ B = {<span id="t4u"></span>}, A ∩ B = {<span id="t4i"></span>}, Aᶜ = {<span id="t4c"></span>} 입니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 원소를 넣고 빼며 연산 결과 읽기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(A = {1, 2, 3}, B = {2, 3, 4})에서 연산 단추를 차례로 눌러 칠해지는 영역과 결과 집합을 견주세요. 칠해진 영역에 든 숫자가 결과입니다.</li>
+      <li>원소 단추를 눌러 1 부터 6 까지의 숫자를 A 나 B 에 넣고 빼 보세요. 숫자가 네 영역(A 에만, 둘 다, B 에만, 둘 다 아님) 사이를 옮겨 다닙니다.</li>
+      <li>A 에 아무것도 넣지 않거나 B 를 A 와 같게 만들어 보세요. 읽기 칸의 공집합과 부분집합 줄이 어떻게 바뀝니까?</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="전체집합 사각형 안에 두 원 A, B 가 겹쳐 그려지고 1 부터 6 까지의 숫자가 소속에 따라 영역에 놓인 벤다이어그램"></canvas>
+  <p class="where" style="margin:.5rem 0 .1rem">집합 A 의 원소 (누르면 넣고 빼기)</p>
+  <div class="btns" id="m4a"></div>
+  <p class="where" style="margin:.5rem 0 .1rem">집합 B 의 원소</p>
+  <div class="btns" id="m4b"></div>
+  <p class="where" style="margin:.5rem 0 .1rem">연산</p>
+  <div class="btns" id="p4"></div>
+  <div class="btns"><button type="button" id="b4a">처음 값으로 (A = {1, 2, 3}, B = {2, 3, 4})</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>집합 A</span>
+    <span><span class="sw" style="background:var(--r)"></span>집합 B</span>
+    <span><span class="sw" style="background:var(--d)"></span>칠해진 결과 영역</span>
+  </div>
+  <div class="read" id="r4"></div>
+</div>
+
+<div class="qna" data-q="벤다이어그램에서 어느 쪽 원이 A 인지는 정해져 있나요?">정해져 있지 않습니다. 이 장에서는 왼쪽 원을 A, 오른쪽 원을 B 로 놓았을 뿐입니다. 중요한 것은 각 원소가 A 에만, B 에만, 둘 다, 둘 다 아님 중 어느 영역에 놓이는지입니다. 그 소속이 연산 결과를 정합니다.</div>
+<div class="bridge">집합이라는 말로 부등식의 해를 정확히 적을 수 있게 되었습니다. 이제 앞에서 본 두 조각짜리 해와 한 조각짜리 해가 어떻게 집합 연산에서 나오는지 확인합니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>두 범위를 겹치거나 합치기 — 연립부등식과 두 조각의 해</h2>
+<p>두 부등식을 <b>동시에</b> 만족하는 x 를 찾는 문제를 연립부등식이라 합니다. 각 부등식의 해를 집합 A, B 라 하면 동시에 만족하는 수는 A 와 B 에 모두 속한 수, 곧 교집합 A ∩ B 입니다. 반대로 둘 중 하나라도 만족하면 되는 문제의 답은 합집합 A ∪ B 입니다. 이 장 앞에서 본 해가 바로 이 모양입니다. §3 의 x² − x − 6 &lt; 0 의 해는 두 근 사이이므로 「x &gt; <span id="t5l"></span>」 과 「x &lt; <span id="t5r"></span>」 의 교집합이고, x² − x − 6 &gt; 0 의 해는 「x &lt; <span id="t5l2"></span>」 과 「x &gt; <span id="t5r2"></span>」 의 합집합입니다. 아래 실험에서 직접 겹치고 합칩니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 수직선 위의 두 범위를 겹치거나 합치기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(A: x &gt; r, B: x &lt; s, 교집합)에서 아래 줄이 위 두 줄의 겹친 부분인지 보세요. 읽기 칸의 결과가 §3 의 해와 같습니까?</li>
+      <li>범위 A 를 x &lt; r, 범위 B 를 x &gt; s 로 바꾸고 「합집합」을 눌러 두 조각이 되는 해를 만들어 보세요.</li>
+      <li>r 과 s 를 같은 수로 놓고 부등호를 ≥ 와 ≤ 로 바꾸어 교집합이 한 점이 되는 경우, ○ 와 ● 로 끝점이 빠지거나 들어가는 경우를 찾아보세요.</li>
+    </ol></div>
+  <canvas id="cv5" aria-label="수직선 세 줄. 위 두 줄에는 범위 A 와 B 가 칠해지고, 맨 아래 줄에는 두 범위를 겹치거나 합친 결과가 칠해진 그림"></canvas>
+  <p class="where" style="margin:.5rem 0 .1rem">범위 A (경계 r)</p>
+  <div class="btns" id="p5a"></div>
+  <p class="where" style="margin:.5rem 0 .1rem">범위 B (경계 s)</p>
+  <div class="btns" id="p5b"></div>
+  <p class="where" style="margin:.5rem 0 .1rem">연산</p>
+  <div class="btns" id="p5c"></div>
+  <div class="ctrl"><label for="s5r">경계 r</label><input type="range" id="s5r" min="-6" max="6" step="1" value="-2"><output id="s5ro"></output></div>
+  <div class="ctrl"><label for="s5s">경계 s</label><input type="range" id="s5s" min="-6" max="6" step="1" value="3"><output id="s5so"></output></div>
+  <div class="btns"><button type="button" id="b5a">처음 값으로 (A: x &gt; −2, B: x &lt; 3, 교집합)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>범위 A</span>
+    <span><span class="sw" style="background:var(--r)"></span>범위 B</span>
+    <span><span class="sw" style="background:var(--d)"></span>결과</span>
+  </div>
+  <div class="read" id="r5"></div>
+</div>
+
+<div class="bridge">범위를 집합으로 말하게 되었으니, 집합은 부등식 밖에서도 쓸 수 있습니다. 「정사각형이면 직사각형이다」처럼 참과 거짓을 가리는 문장을 집합 사이의 관계로 읽어 봅니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>명제와 조건 — 「p 이면 q」는 P ⊂ Q 입니다</h2>
+<p>참인지 거짓인지 분명하게 가릴 수 있는 문장을 <b>명제</b>라 합니다. 「2 는 3 보다 크다」는 거짓인 명제입니다. 한편 「x &gt; 2」는 x 에 어떤 수를 넣느냐에 따라 참이기도 하고 거짓이기도 합니다. 이처럼 문자를 포함해서 문자 값에 따라 참과 거짓이 갈리는 문장을 <b>조건</b>이라 합니다. 조건을 p, q 로 적고, 그 조건을 참으로 만드는 수 전체를 각각 P, Q 라 부릅니다. P, Q 는 집합입니다(<b>진리집합</b>이라 부릅니다).</p>
+<p>「p 이면 q 이다」를 p → q 로 쓰고, 이 문장이 참이라는 말은 p 를 참으로 만드는 수가 모두 q 도 참으로 만든다는 뜻입니다. 곧 P 의 원소가 모두 Q 에 들어 있다는 뜻이므로 <b>p → q 가 참이다 ⟺ P ⊂ Q</b> 입니다. 반대로 P 에는 있는데 Q 에는 없는 원소가 하나라도 있으면 그 원소를 <b>반례</b>(p 는 참이지만 q 는 거짓인 경우)라 하고, 반례가 하나라도 있으면 명제는 거짓입니다. 예를 들어 p 를 「정사각형이다」, q 를 「직사각형이다」로 하면 정사각형은 모두 직사각형이므로 p → q 는 참입니다. 거꾸로 q → p 는 거짓입니다. 정사각형이 아닌 직사각형이 반례입니다. 이름도 이 방향에서 나옵니다. p → q 가 참이면 p 만 알아도 q 가 보장되므로 p 를 q 이기 위한 <b>충분조건</b>, q 가 아니면 p 일 수 없으므로 q 를 p 이기 위한 <b>필요조건</b>이라 합니다. p → q 와 q → p 가 모두 참이면 <b>필요충분조건</b>이라 합니다.</p>
+<p>정사각형 같은 도형은 원소를 하나씩 셀 수 없으니, 원소를 셀 수 있는 조건으로 직접 확인합니다. 아래 실험에서 두 가지 조건을 다룹니다. 하나는 「x &gt; m」과 「x &gt; n」(정수 x), 다른 하나는 「x 는 m 의 배수」와 「x 는 n 의 배수」(1 이상 24 이하의 자연수)입니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 반례를 찾아 p → q 의 참과 거짓 가리기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(조건 p: x &gt; 3, 조건 q: x &gt; 1)에서 분홍색 반례가 있는지 세어 보세요. p → q 는 참입니까?</li>
+      <li>m 을 n 보다 작게 옮겨 보세요. 반례가 생기는 순간 p → q 가 거짓이 되고, 이때는 충분조건이 아니라 필요조건인지 읽기 칸에서 보세요.</li>
+      <li>「배수 조건」으로 바꾸고 m = 6, n = 3 과 m = 3, n = 6 을 견주세요. 어느 쪽이 참이고 반례는 무엇입니까?</li>
+    </ol></div>
+  <canvas id="cv6" aria-label="정수들이 칸으로 나열되고, p 와 q 를 모두 만족하는 수는 초록, p 만 만족하는 반례는 분홍, q 만 만족하는 수는 파랑 테두리로 구분된 그림"></canvas>
+  <p class="where" style="margin:.5rem 0 .1rem">어떤 조건으로 할까요</p>
+  <div class="btns" id="p6"></div>
+  <div class="ctrl"><label for="s6m" id="s6ml">p 의 수 m</label><input type="range" id="s6m" min="-6" max="6" step="1" value="3"><output id="s6mo"></output></div>
+  <div class="ctrl"><label for="s6n" id="s6nl">q 의 수 n</label><input type="range" id="s6n" min="-6" max="6" step="1" value="1"><output id="s6no"></output></div>
+  <div class="btns"><button type="button" id="b6a">처음 값으로 (p: x &gt; 3, q: x &gt; 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>p 도 q 도 참</span>
+    <span><span class="sw" style="background:var(--p)"></span>p 만 참(반례)</span>
+    <span><span class="sw" style="background:var(--b)"></span>q 만 참</span>
+  </div>
+  <div class="read" id="r6"></div>
+</div>
+
+<div class="qna" data-q="p → q 가 참이면 q → p 도 참인가요?">그렇지 않습니다. q → p 는 Q 의 원소가 모두 P 에 들어 있어야 참인데, P ⊂ Q 라고 해서 Q ⊂ P 가 되지는 않습니다. 실험 6 의 처음 값에서 x &gt; 3 이면 x &gt; 1 이지만 x = 2 는 x &gt; 1 이면서 x &gt; 3 은 아닙니다. 두 방향이 모두 참이 되는 때가 필요충분조건입니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 정답은 수 하나이거나 보기 하나입니다. 부등식의 해는 「가장 큰 정수 해」「정수 해의 개수」처럼 수 하나로 묻습니다. 수는 계산이 끝난 수 하나만 적어 주세요. 소수점은 점(0.5)이나 쉼표(0,5)로 적어도 되지만, 쉼표 뒤가 세 자리인 수(1,830)는 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다.</p>
+<div id="exA"></div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>심화 — 평균 사이의 부등식, 드모르간 법칙</h2>
+<p class="where">본문의 흐름과 별개로 읽어도 됩니다. 8.1 과 8.2 는 §1 의 부등식 성질과 제곱이 0 이상이라는 사실만 씁니다. 8.3 은 §4 의 집합을 씁니다.</p>
+
+<h3 id="sec8a">8.1 산술평균은 기하평균보다 작을 수 없다</h3>
+<p>양수 a, b 의 <b>산술평균</b>은 우리가 아는 평균 (a + b) / 2 이고 <b>기하평균</b>은 곱의 제곱근 √(ab) 입니다. 이름의 뜻은 넓이에 있습니다. 가로 a, 세로 b 인 직사각형과 넓이가 같은 정사각형의 한 변이 √(ab) 입니다. 둘 중 어느 쪽이 클까요? 이 물음의 답을 <b>산술평균과 기하평균의 부등식</b>이라 합니다.</p>
+<div class="eq">
+  <span class="eqlab">산술평균 ≥ 기하평균</span>
+  <math display="block"><mrow><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>≥</mo><msqrt><mrow><mi>a</mi><mi>b</mi></mrow></msqrt></mrow></math>
+  <span class="note">a, b 는 양수이고 등호는 a = b 일 때만 성립합니다. 음수를 넣으면 성립하지 않습니다(아래 질문 참고).</span>
+</div>
+<p>증명은 제곱이 음수가 아니라는 사실에서 출발합니다. 어떤 수를 제곱해도 0 이상입니다. 두 양수의 제곱근 차를 제곱한 것도 그렇습니다. 전개해서 정리하기만 하면 부등식이 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">증명</span>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><msqrt><mrow><mi>a</mi></mrow></msqrt><mo>−</mo><msqrt><mrow><mi>b</mi></mrow></msqrt><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mo>≥</mo><mn>0</mn></mrow></math>
+  <math display="block"><mrow><mi>a</mi><mo>−</mo><mn>2</mn><msqrt><mrow><mi>a</mi><mi>b</mi></mrow></msqrt><mo>+</mo><mi>b</mi><mo>≥</mo><mn>0</mn></mrow></math>
+  <math display="block"><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>≥</mo><mn>2</mn><msqrt><mrow><mi>a</mi><mi>b</mi></mrow></msqrt></mrow></math>
+  <math display="block"><mrow><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>−</mo><msqrt><mrow><mi>a</mi><mi>b</mi></mrow></msqrt><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false">(</mo><msqrt><mrow><mi>a</mi></mrow></msqrt><mo>−</mo><msqrt><mrow><mi>b</mi></mrow></msqrt><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>
+  <span class="note">마지막 식은 두 평균의 차가 (√a − √b)² 의 절반이라는 뜻입니다. 이 값이 0 이 되는 것은 √a = √b, 곧 a = b 일 때뿐이어서 등호가 a = b 일 때만 성립합니다.</span>
+</div>
+<p>그림으로 보면 지름이 a + b 인 반원에서 반지름이 (a + b) / 2 이고, 지름을 a 와 b 로 나눈 점에서 세운 수선의 길이가 √(ab) 입니다. 수선은 반지름을 넘을 수 없습니다. 아래 실험의 반원에서는 수선의 길이를 원의 식으로 직접 구해 √(ab) 와 견줍니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 반원의 반지름과 수선</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(a = 1, b = 4)에서 반지름과 수선 중 어느 쪽이 더 깁니까? 읽기 칸에서 원의 식으로 구한 수선 길이와 √(ab) 가 같은지 확인하세요.</li>
+      <li>a 와 b 를 같은 수로 맞추어 보세요. 수선과 반지름이 어떻게 됩니까?</li>
+      <li>a 와 b 의 차를 벌릴수록 두 평균의 차가 어떻게 되는지 읽기 칸에서 보세요.</li>
+    </ol></div>
+  <canvas id="cv7" aria-label="지름이 a 더하기 b 인 반원, 중심에서 위로 올린 반지름과 지름을 a 와 b 로 나눈 점에서 올린 수선이 그려진 그림"></canvas>
+  <div class="ctrl"><label for="s7a">수 a</label><input type="range" id="s7a" min="0.5" max="9" step="0.5" value="1"><output id="s7ao"></output></div>
+  <div class="ctrl"><label for="s7b">수 b</label><input type="range" id="s7b" min="0.5" max="9" step="0.5" value="4"><output id="s7bo"></output></div>
+  <div class="btns"><button type="button" id="b7a">처음 값으로 (a = 1, b = 4)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>반지름 (a + b) / 2</span>
+    <span><span class="sw" style="background:var(--r)"></span>수선 √(ab)</span>
+  </div>
+  <div class="read" id="r7"></div>
+</div>
+
+<div class="qna" data-q="a, b 가 음수이면 산술평균 ≥ 기하평균 이 성립하지 않나요?">성립하지 않습니다. a = −1, b = −4 를 넣으면 (a + b) / 2 = −2.5 이고 √(ab) = √4 = 2 이므로 −2.5 ≥ 2 는 거짓입니다. 증명에 쓴 √a 와 √b 가 양수(0 이상)일 때만 정의되기 때문에 부등식도 a, b 가 양수일 때만 씁니다.</div>
+
+<h3 id="sec8b">8.2 곱이 정해져 있을 때 합이 가장 작은 경우</h3>
+<p>이 부등식이 쓰이는 가장 흔한 자리는 <b>최솟값 찾기</b>입니다. 두 양수의 곱이 w 로 고정되어 있으면 합 a + b 에서 √(ab) = √w 가 상수가 되어 합은 2√w 보다 작을 수 없고, a = b 일 때 정확히 2√w 가 됩니다. 반대로 합이 정해져 있으면 곱의 최댓값을 구할 수 있습니다. (a + b) / 2 ≥ √(ab) 의 양변을 제곱하면 곱은 두 수의 평균의 제곱 이하입니다.</p>
+<div class="eq">
+  <span class="eqlab">합이 정해져 있을 때 곱의 상한</span>
+  <math display="block"><mrow><mi>a</mi><mi>b</mi><mo>≤</mo><msup><mrow><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mn>2</mn></mrow></mfrac></mrow><mrow><mn>2</mn></mrow></msup></mrow></math>
+  <span class="note">a, b 가 양수일 때입니다. 등호는 a = b 일 때입니다.</span>
+</div>
+<p>아래 실험은 곱 ab = w 로 고정하고 a 를 옮기며 합 a + b = a + w / a 가 어떻게 움직이는지 그립니다. 곡선의 가장 낮은 점이 어디인지, 그 높이가 2√w 인지 눈으로 확인합니다.</p>
+
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 곱이 w 일 때 a + w / a 의 가장 낮은 점</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(w = 4)에서 a 를 옮기며 점이 곡선을 따라 움직이는 모양과 점선(합의 하한)의 위치를 보세요.</li>
+      <li>점이 곡선의 가장 낮은 곳에 앉는 a 를 찾으세요. 그때 b 는 얼마입니까?</li>
+      <li>w 를 바꾸어도 가장 낮은 점의 가로 위치가 √w 이고 높이가 2√w 인지 읽기 칸에서 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv8" aria-label="곱이 일정할 때 두 수의 합을 a 의 함수로 그린 곡선과 점선으로 그린 하한, 곡선 위의 점이 놓인 그림"></canvas>
+  <div class="ctrl"><label for="s8w">고정할 곱 w</label><input type="range" id="s8w" min="1" max="9" step="1" value="4"><output id="s8wo"></output></div>
+  <div class="ctrl"><label for="s8a">수 a</label><input type="range" id="s8a" min="0.5" max="9" step="0.5" value="1"><output id="s8ao"></output></div>
+  <div class="btns"><button type="button" id="b8a">처음 값으로 (w = 4, a = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>합 a + w / a</span>
+    <span><span class="sw" style="background:var(--r)"></span>하한 2√w</span>
+    <span><span class="sw" style="background:var(--p)"></span>지금의 a</span>
+  </div>
+  <div class="read" id="r8"></div>
+</div>
+
+<h3 id="sec8c">8.3 드모르간 법칙 — 부정은 안으로 들어가며 또는과 그리고를 맞바꾼다</h3>
+<p>일상의 말로 시작합니다. 「비가 오거나 바람이 분다」가 거짓이라면 무슨 일이 일어난 걸까요? 비도 오지 않고 바람도 불지 않은 것입니다. 「둘 중 하나」의 부정은 「둘 다 아님」입니다. 이것을 집합으로 옮긴 것이 <b>드모르간 법칙</b>입니다.</p>
+<div class="eq">
+  <span class="eqlab">드모르간 법칙</span>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><mrow><mi>c</mi></mrow></msup><mo>=</mo><msup><mrow><mi>A</mi></mrow><mrow><mi>c</mi></mrow></msup><mo>∩</mo><msup><mrow><mi>B</mi></mrow><mrow><mi>c</mi></mrow></msup></mrow></math>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><mrow><mi>c</mi></mrow></msup><mo>=</mo><msup><mrow><mi>A</mi></mrow><mrow><mi>c</mi></mrow></msup><mo>∪</mo><msup><mrow><mi>B</mi></mrow><mrow><mi>c</mi></mrow></msup></mrow></math>
+  <span class="note">여집합 ᶜ 를 괄호 안으로 나누어 넣으면 합집합 ∪ 와 교집합 ∩ 이 서로 바뀝니다.</span>
+</div>
+<p>원소 하나를 들고 따져 봅니다. x 가 (A ∪ B)ᶜ 에 있다는 것은 x 가 합집합에 없다는 것이고, 그것은 A 에도 없고 B 에도 없다는 뜻이므로 x 는 Aᶜ 에도 있고 Bᶜ 에도 있습니다. 거꾸로도 똑같이 읽어 두 집합의 원소가 같으니 두 집합은 같습니다. 아래 실험에서 A, B 를 마음대로 정해 네 집합이 실제로 같은지 확인하고, 가능한 모든 경우를 한꺼번에 세어 봅니다.</p>
+
+<div class="lab" id="L9">
+  <p class="labtitle">실험 9 · 네 집합이 같은지 원소로 확인하기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(A = {1, 2, 3}, B = {2, 3, 4})에서 첫째·둘째 줄의 칠한 원이 같은 자리에 있는지, 셋째·넷째 줄이 같은지 보세요.</li>
+      <li>원소 단추로 A, B 를 바꾸어도 두 쌍이 계속 같은 줄을 이루는지 확인하세요. 가능한 모든 A, B 를 센 결과도 읽기 칸에 있습니다.</li>
+      <li>읽기 칸의 참거짓 표에서 p, q 를 문장으로 놓아도 같은 일이 일어나는지 보세요.</li>
+    </ol></div>
+  <canvas id="cv9" aria-label="네 줄에 걸쳐 1 부터 6 까지의 원소가 있고 각 집합에 속하는 원소는 칠한 원으로 표시된 그림"></canvas>
+  <p class="where" style="margin:.5rem 0 .1rem">집합 A 의 원소 (누르면 넣고 빼기)</p>
+  <div class="btns" id="m9a"></div>
+  <p class="where" style="margin:.5rem 0 .1rem">집합 B 의 원소</p>
+  <div class="btns" id="m9b"></div>
+  <div class="btns"><button type="button" id="b9a">처음 값으로 (A = {1, 2, 3}, B = {2, 3, 4})</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--d)"></span>그 집합에 든 원소</span>
+  </div>
+  <div class="read" id="r9"></div>
+</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>이 장의 착지 — 막힐 때마다 도구가 하나씩 생겼다</h2>
+<p class="where">§1 의 물음 「값이 11 보다 작은 x 는 어느 범위인가」로 돌아갑니다.</p>
+<div class="bridge">이 장이 그 물음의 답입니다. 하나씩 넣어 보는 방법이 범위를 알려 주지 못해 양변에 같은 일을 하는 방법을 찾았고, 음수를 곱하는 순간 방향이 뒤집힌다는 규칙을 얻었습니다(§1). 그 규칙으로 일차부등식을 풀어 해가 수직선 위의 범위임을 보았고(§2), x² 이 섞이면 포물선이 가로축의 아래인지 위인지로 읽었습니다(§3). 두 조각짜리 해를 정확히 적고 겹치고 합치려고 집합이라는 말을 만들었고(§4, §5), 같은 말로 「p 이면 q」가 참이라는 것이 P ⊂ Q 라는 뜻이고 그때 p 가 충분조건이라는 것을 읽었습니다(§6).</div>
+<p>그 길에서 쓴 도구도 정리해 둡니다. 3장의 인수분해와 판별식은 이차부등식의 경계(근)를 찾는 재료였고, 1장의 곱의 부호 규칙이 음수를 곱할 때 방향이 뒤집히는 이유였습니다. 심화의 평균 부등식은 제곱이 0 이상이라는 사실 하나에서 나왔고, 드모르간 법칙은 부정이 또는과 그리고를 맞바꾼다는 규칙이었습니다.</p>
+<h3>5장으로 건너가는 다리</h3>
+<p>이 장에서 포물선 y = <span id="t9e"></span> 을 그릴 때 x 에 수를 넣으면 y 가 하나씩 정해졌습니다. x = <span id="t9x1"></span> 이면 y = <span id="t9y1"></span>, x = <span id="t9x2"></span> 이면 y = <span id="t9y2"></span>, x = <span id="t9x3"></span> 이면 y = <span id="t9y3"></span> 이었습니다. 이렇게 x 가 정해지면 y 가 하나로 정해지는 규칙에는 이름이 있습니다. 그 이름과, 규칙을 그래프로 읽는 방법이 5장 「함수」의 주제입니다.</p>
+<p><a href="../../math.html#scene=ch5_01"><b>▶ 5장 「함수」로 가기</b></a></p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0004-math03-equations.html">← 이전 (3장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script>
+/* 수학 실험실 · 4장 부등식 */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),code:cv('--code')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=fj(html);}
+function out(id,t){var e=$(id);if(e)e.textContent=fj(t);}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=typeof r==='function'?Math.round(r(W,mob)):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
+function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
+function sg(v){return v<0?'−'+(-v):String(v);}
+function pg(v){return v<0?'(−'+(-v)+')':String(v);}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function PJ(s,p){return J(s,p).slice(String(s).length+1);}
+function RO(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '036'.indexOf(d)>=0?'으로':'로';}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function isqrt(n){var s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)*(s+1)<=n)s++;return s;}
+function divisors(n){var d=[];for(var i=1;i<=n;i++)if(n%i===0)d.push(i);return d;}
+function T(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  s=fj(s);var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));
+  x.textAlign='left';x.lineWidth=4;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();return {l:l,r:l+w,y:Y};}
+function NLN(g,lo,hi,y,o){o=o||{};var x=g.x,k=g.col,pad=20,ppu=(g.W-2*pad)/(hi-lo);function X(v){return pad+(v-lo)*ppu;}
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(pad-6,y);x.lineTo(g.W-pad+6,y);x.stroke();
+  var st=Math.max(1,Math.ceil(30/ppu)),i;
+  for(i=Math.ceil(lo);i<=hi;i++){var big=(i===0);x.strokeStyle=k.ax;x.lineWidth=big?2:1;x.beginPath();x.moveTo(X(i),y-(big?7:4));x.lineTo(X(i),y+(big?7:4));x.stroke();
+    var lmin=o.labMin==null?lo:o.labMin,lmax=o.labMax==null?hi:o.labMax;
+    if(o.labels!==false&&i>=lmin&&i<=lmax&&(i%st===0||i===lmin||i===lmax)){if(i!==lmin&&i!==lmax&&(X(i)-X(lmin)<st*ppu*0.9||X(lmax)-X(i)<st*ppu*0.9)&&i%st!==0)continue;
+      T(g,sg(i),X(i),y+(o.dy||17),i===0?k.ink:k.soft,'center',i===0);}}
+  return X;}
+function arrow(g,x1,y1,x2,y2,col,w){var x=g.x;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();}
+function dot(g,X,Y,r,col,ring){var x=g.x;x.beginPath();x.arc(X,Y,r,0,7);if(ring){x.strokeStyle=col;x.lineWidth=3;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-r);x.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);x.lineTo(X+r,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath();}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function btnRow(id,names,fn,sel){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel?'true':'false')+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});fn(i);});}
+function row(a){return a.map(function(r){return '<div class="row">'+r+'</div>';}).join('');}
+function pj(tail){var ch=tail.charAt(tail.length-1),b=false,r=false;
+  if(ch>='0'&&ch<='9'){b='013678'.indexOf(ch)>=0;r='178'.indexOf(ch)>=0;}
+  else if('₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)>=0){var q='₀₁₂₃₄₅₆₇₈₉'.indexOf(ch);b='013678'.indexOf(String(q))>=0;r='178'.indexOf(String(q))>=0;}
+  else if(/[lmnrLMNR]/.test(ch)){b=true;r=/[lrLR]/.test(ch);}
+  return {b:b,r:r};}
+function fj(s){return String(s).replace(/((?:\([^()]*\)|[0-9A-Za-z₀-₉])(?:<\/b>)?) (으로|로|을|를|은|는|이|가|와|과)(?=[\s,.)\]:<]|$)/g,function(m,d,p){var dd=d.replace('</b>',''),inner=dd.charAt(0)==='('?dd.slice(1,-1).replace(/[^0-9A-Za-z₀-₉]/g,''):dd;if(!inner)return m;var z=pj(inner),b=z.b,r=z.r;
+  var k={'을':b?'을':'를','를':b?'을':'를','은':b?'은':'는','는':b?'은':'는','이':b?'이':'가','가':b?'이':'가','와':b?'과':'와','과':b?'과':'와','로':(r||!b)?'로':'으로','으로':(r||!b)?'로':'으로'}[p];return d+' '+k;});}
+function xp(d){return d===0?'':d===1?'x':'x'+SUP.charAt(d);}
+function polyStr(co){var n=co.length-1,s='',first=true,i;
+  for(i=0;i<co.length;i++){var c=co[i],d=n-i;if(c===0)continue;var a=Math.abs(c),body=(a===1&&d>0)?'':String(a);body+=xp(d);
+    if(first){s=(c<0?'−':'')+body;first=false;}else s+=(c<0?' − ':' + ')+body;}
+  return s||'0';}
+function lin(c){return polyStr([1,c]);}
+function facStr(cs){var s=cs.slice().sort(function(p,q){return p-q;}),out2='',i=0;
+  while(i<s.length){var j=i;while(j<s.length&&s[j]===s[i])j++;var m=j-i,f=s[i]===0?'x':'('+lin(s[i])+')';out2+=(m>1?(s[i]===0?'x'+SUP.charAt(m):f+SUP.charAt(m)):f);i=j;}
+  return out2;}
+function evalP(co,x){var n=co.length-1,s=0,i;for(i=0;i<co.length;i++)s+=co[i]*Math.pow(x,n-i);return s;}
+function mulP(p,q){var r=[],i,j;for(i=0;i<p.length+q.length-1;i++)r.push(0);for(i=0;i<p.length;i++)for(j=0;j<q.length;j++)r[i+j]+=p[i]*q[j];return r;}
+function tx(c){return (c===1?'':String(c))+'x';}
+function fr(n,d){if(d<0){n=-n;d=-d;}var g0=gcd(n,d)||1;return {n:n/g0,d:d/g0};}
+function fadd(p,q){return fr(p.n*q.d+q.n*p.d,p.d*q.d);}
+function fstr(f){return f.d===1?sg(f.n):sg(f.n)+'/'+f.d;}
+function cell(g,X,Y,w,h,col,al,dash){var x=g.x;x.fillStyle=rgba(col,al==null?0.22:al);x.fillRect(X,Y,w,h);x.strokeStyle=col;x.lineWidth=1.6;if(dash)x.setLineDash([5,4]);x.strokeRect(X,Y,w,h);x.setLineDash([]);}
+function dashV(g,X,Y1,Y2,col){var x=g.x;x.save();x.setLineDash([5,4]);x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(X,Y1);x.lineTo(X,Y2);x.stroke();x.restore();}
+function dashH(g,Y,X1,X2,col){var x=g.x;x.save();x.setLineDash([5,4]);x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(X1,Y);x.lineTo(X2,Y);x.stroke();x.restore();}
+function setBtns(prev,next,st,max){var p=$(prev),n=$(next);p.disabled=(st<=0);n.disabled=(st>=max);}
+function fi(n){return {n:n,d:1};}
+function fmul(p,q){return fr(p.n*q.n,p.d*q.d);}
+function fsub(p,q){return fadd(p,{n:-q.n,d:q.d});}
+function fval(p){return p.n/p.d;}
+function fp(p){return p.n<0?'('+fstr(p)+')':fstr(p);}
+function isSq(n){return n>=0&&isqrt(n)*isqrt(n)===n;}
+function zer(v){return Math.abs(v)<1e-9?'0':sci(v);}
+function dec(v,d){return fm(v,d==null?3:d);}
+function ri(v){return Math.round(v*1e9)/1e9;}
+function niceStep(span,maxn){var raw=span/maxn,e=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),f=raw/e,s=f<=1?1:f<=2?2:f<=5?5:10;return s*e;}
+function PLT(g,xl,xh,yl,yh,o){o=o||{};var x=g.x,k=g.col,L=o.l||42,Rm=16,Tm=14,Bm=26,pw=g.W-L-Rm,ph=g.H-Tm-Bm;
+  var P={L:L,T:Tm,pw:pw,ph:ph};
+  P.X=function(v){return L+(v-xl)/(xh-xl)*pw;};P.Y=function(v){return Tm+(yh-v)/(yh-yl)*ph;};
+  P.inside=function(vx,vy){return vx>=xl&&vx<=xh&&vy>=yl&&vy<=yh;};
+  P.axes=function(){var sx=niceStep(xh-xl,Math.max(2,Math.floor(pw/46))),sy=niceStep(yh-yl,Math.max(2,Math.floor(ph/30))),v;
+    x.save();x.lineWidth=1;x.strokeStyle=k.gr;
+    for(v=Math.ceil(xl/sx)*sx;v<=xh+1e-9;v+=sx){x.beginPath();x.moveTo(P.X(v),Tm);x.lineTo(P.X(v),Tm+ph);x.stroke();}
+    for(v=Math.ceil(yl/sy)*sy;v<=yh+1e-9;v+=sy){x.beginPath();x.moveTo(L,P.Y(v));x.lineTo(L+pw,P.Y(v));x.stroke();}
+    x.strokeStyle=k.ax;x.lineWidth=1.8;
+    if(xl<0&&xh>0){x.beginPath();x.moveTo(P.X(0),Tm);x.lineTo(P.X(0),Tm+ph);x.stroke();}
+    if(yl<0&&yh>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+pw,P.Y(0));x.stroke();}
+    x.lineWidth=1;x.strokeRect(L,Tm,pw,ph);
+    x.font='12px '+FONT;x.fillStyle=k.soft;x.textBaseline='middle';
+    x.textAlign='center';for(v=Math.ceil(xl/sx)*sx;v<=xh+1e-9;v+=sx)x.fillText(o.fx?o.fx(ri(v)):sg(ri(v)),P.X(v),Tm+ph+14);
+    x.textAlign='right';for(v=Math.ceil(yl/sy)*sy;v<=yh+1e-9;v+=sy)x.fillText(o.fy?o.fy(ri(v)):sg(ri(v)),L-6,P.Y(v));
+    x.restore();};
+  P.curve=function(f,col,w){var N=360,i,px,py,go=false;x.save();x.beginPath();x.rect(L,Tm,pw,ph);x.clip();x.strokeStyle=col;x.lineWidth=w||2.4;x.lineJoin='round';x.beginPath();
+    for(i=0;i<=N;i++){px=xl+(xh-xl)*i/N;py=f(px);if(!isFinite(py)){go=false;continue;}py=Math.max(yl-(yh-yl)*3,Math.min(yh+(yh-yl)*3,py));if(!go){x.moveTo(P.X(px),P.Y(py));go=true;}else x.lineTo(P.X(px),P.Y(py));}
+    x.stroke();x.restore();};
+  P.dot=function(vx,vy,col,r,ring){if(!P.inside(vx,vy))return false;var c=g.x;c.beginPath();c.arc(P.X(vx),P.Y(vy),r||5.5,0,7);if(ring){c.fillStyle=g.col.card;c.fill();c.strokeStyle=col;c.lineWidth=2.4;c.stroke();}else{c.fillStyle=col;c.fill();c.strokeStyle=g.col.card;c.lineWidth=1.5;c.stroke();}return true;};
+  P.say=function(s,vx,vy,col,dx,dy,al){g.F=12;return T(g,s,P.X(vx)+(dx||0),P.Y(vy)+(dy||0),col,al||'center',true);};
+  return P;}
+function qroots(a,b,c){var Dv=b*b-4*a*c,res={D:Dv,n:0,rs:[],ex:true,chk:[]};
+  if(Dv<0)return res;
+  if(isSq(Dv)){var s=isqrt(Dv),r1=fr(-b-s,2*a),r2=fr(-b+s,2*a),rs=[r1,r2].sort(function(p,q){return fval(p)-fval(q);});
+    res.rs=Dv===0?[rs[0]]:rs;res.ex=true;res.chk=res.rs.map(function(r){return fr(a*r.n*r.n+b*r.n*r.d+c*r.d*r.d,r.d*r.d);});}
+  else{var sq=Math.sqrt(Dv),vs=[(-b-sq)/(2*a),(-b+sq)/(2*a)].sort(function(p,q){return p-q;});res.rs=vs;res.ex=false;res.chk=vs.map(function(r){return a*r*r+b*r+c;});}
+  res.n=res.rs.length;return res;}
+function rstr(Q,i){return Q.ex?fstr(Q.rs[i]):dec(Q.rs[i],3);}
+function cstr(Q,i){return Q.ex?(Q.chk[i].n===0?'0':fstr(Q.chk[i])):zer(Q.chk[i]);}
+function rval(Q,i){return Q.ex?fval(Q.rs[i]):Q.rs[i];}
+function pairsAll(t){var r=[],u,m=Math.abs(t);if(t===0)return r;for(u=-m;u<=m;u++){if(u===0||t%u!==0)continue;var v=t/u;if(u<=v)r.push([u,v]);}return r;}
+
+/* ── 이 장의 도구 ── */
+var SYM={gt:'>',ge:'≥',lt:'<',le:'≤'};
+function flipOp(o){return {gt:'lt',ge:'le',lt:'gt',le:'ge'}[o];}
+function nonstrict(o){return o==='ge'||o==='le';}
+function holds(o,l,r){return o==='gt'?l>r:(o==='ge'?l>=r:(o==='lt'?l<r:l<=r));}
+function hF(o,p,q){return holds(o,p.n*q.d,q.n*p.d);}
+function rel3(x,y){return x<y?'<':(x>y?'>':'=');}
+function feq(p,q){return p.n===q.n&&p.d===q.d;}
+function cnt(fn,lo,hi){var n=0,i;for(i=lo;i<=hi;i++)if(fn(i))n++;return n;}
+function setStr(arr){return arr.length?arr.join(', '):'';}
+function sgnWord(v){return v>0?'양수':(v<0?'음수':'0');}
+function yw(v){return v===0?'0 이어서':sgnWord(v)+'여서';}
+function btnSel(id,i){[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+/* 임계점 crit(작은 것부터)으로 나뉜 조각의 참·거짓(ot: 열린 조각, pt: 한 점)에서 해의 모양을 글로 만든다 */
+function describe(crit,ot,pt){
+  var n=crit.length,pieces=[],i,ivs=[],cur=null;
+  for(i=0;i<=n;i++){var lo=i===0?-Infinity:crit[i-1].v,hi=i===n?Infinity:crit[i].v;
+    var rep=(i===0&&i===n)?0:(i===0?hi-1:(i===n?lo+1:(lo+hi)/2));
+    pieces.push({k:'o',i:i,t:ot(i,rep)});if(i<n)pieces.push({k:'p',i:i,t:pt(i)});}
+  pieces.forEach(function(pc){if(pc.t){if(!cur)cur={f:pc,l:pc};else cur.l=pc;}else if(cur){ivs.push(cur);cur=null;}});
+  if(cur)ivs.push(cur);
+  if(!ivs.length)return '없음(공집합)';
+  return ivs.map(function(v){var f=v.f,l=v.l,loS=f.k==='p'?crit[f.i].s:(f.i===0?null:crit[f.i-1].s),loI=f.k==='p',
+      hiS=l.k==='p'?crit[l.i].s:(l.i===n?null:crit[l.i].s),hiI=l.k==='p';
+    if(f===l&&f.k==='p')return 'x = '+crit[f.i].s;
+    if(loS===null&&hiS===null)return '모든 실수';
+    if(loS===null)return 'x '+(hiI?'≤':'<')+' '+hiS;
+    if(hiS===null)return 'x '+(loI?'≥':'>')+' '+loS;
+    return loS+' '+(loI?'≤':'<')+' x '+(hiI?'≤':'<')+' '+hiS;}).join(' 또는 ');}
+function okRow(b){return ok(b);}
+function baseS(same,txt){return '<div class="row"><span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span></div>';}
+function allSet(arr){return arr.length?'{'+arr.join(', ')+'}':'∅ (공집합)';}
+/* 칠한 띠 : 가로 픽셀마다 참·거짓을 물어 이어 칠한다 */
+function band(g,X,lo,hi,y,pred,col,h){var x=g.x,px,run=false,st=0,xv;h=h||9;
+  x.fillStyle=rgba(col,0.55);
+  for(px=Math.floor(X(lo));px<=Math.ceil(X(hi));px+=2){xv=lo+(px-X(lo))/(X(hi)-X(lo))*(hi-lo);
+    var t=pred(xv);if(t&&!run){run=true;st=px;}if(!t&&run){run=false;x.fillRect(st,y-h/2,px-st,h);}}
+  if(run)x.fillRect(st,y-h/2,Math.ceil(X(hi))-st,h);}
+function endMark(g,X,v,y,filled,col){var x=g.x;x.beginPath();x.arc(X(v),y,7,0,7);if(filled){x.fillStyle=col;x.fill();x.strokeStyle=g.col.card;x.lineWidth=2;x.stroke();}else{x.fillStyle=g.col.card;x.fill();x.strokeStyle=col;x.lineWidth=3;x.stroke();}}
+
+/* ── 실험 1 · 같은 일을 한 뒤의 크고 작음 ── */
+var M1='mul';
+function draw1(){
+  var a=val('s1a'),b=val('s1b'),kk=val('s1k'),mul=(M1==='mul'),nm=mul?'k':'c',opc=mul?'×':'+';
+  out('s1ao',sg(a));out('s1bo',sg(b));out('s1ko',sg(kk));out('s1kl',mul?'곱하는 수 k':'더하는 수 c');
+  var a2=mul?a*kk:a+kk,b2=mul?b*kk:b+kk,r0=rel3(a,b),r1=rel3(a2,b2);
+  var m=Math.max(Math.abs(a),Math.abs(b),Math.abs(a2),Math.abs(b2)),lim=Math.max(8,Math.ceil(m/2)*2+2);
+  var g=G('cv1',function(W,mob){return mob?268:288;}),cl=g.col,x=g.x;g.F=13;
+  function row1(y,va,vb,la,lb,cap){var X=NLN(g,-lim,lim,y,{dy:17});
+    dot(g,X(vb),y,8,cl.f);dot(g,X(va),y,8,cl.b);
+    T(g,la+' = '+sg(va),X(va),y-20,cl.b,'center',true);T(g,lb+' = '+sg(vb),X(vb),y-42,cl.f,'center',true);
+    T(g,cap,g.W/2,y+42,cl.ink,'center',true);return X;}
+  row1(66,a,b,'a','b','처음 : '+sg(a)+' '+r0+' '+sg(b));
+  var cy=134;x.strokeStyle=cl.ax;x.fillStyle=cl.ax;x.lineWidth=2;arrow(g,g.W/2,cy-8,g.W/2,cy+10,cl.ax,2);
+  T(g,'두 수에 각각 '+(mul?'k 를 곱하기':'c 를 더하기')+'  ('+nm+' = '+sg(kk)+')',g.W/2,cy+22,cl.soft,'center',false);
+  row1(212,a2,b2,'a '+opc+' '+nm,'b '+opc+' '+nm,'연산 뒤 : '+sg(a2)+' '+r1+' '+sg(b2));
+  var d0=b-a,d1=b2-a2,exp=mul?kk*d0:d0,same=(a===1&&b===3&&kk===-1&&mul);
+  var verdict=r0==='='?'처음부터 두 수가 같아서 연산 뒤에도 같습니다.':(r1===r0?'부등호의 방향이 <b>그대로</b>입니다.':(r1==='='?'두 수가 같아져 크고 작음이 <b>사라졌습니다</b>. 0 을 곱하면 안 되는 까닭입니다.':'부등호의 방향이 <b>뒤집혔습니다</b>.'));
+  var items=[baseS(same,'a = 1, b = 3, 곱하기 k = −1'),
+    '<span>처음 두 수 : a = <b>'+sg(a)+'</b>, b = <b>'+sg(b)+'</b> → <b>'+sg(a)+' '+r0+' '+sg(b)+'</b></span>',
+    '<span>연산 뒤 : a '+opc+' '+nm+' = '+pg(a)+' '+opc+' '+pg(kk)+' = <b>'+sg(a2)+'</b>, b '+opc+' '+nm+' = '+pg(b)+' '+opc+' '+pg(kk)+' = <b>'+sg(b2)+'</b> → <b>'+sg(a2)+' '+r1+' '+sg(b2)+'</b></span>',
+    '<span>차 b − a : 처음 '+pg(b)+' − '+pg(a)+' = <b>'+sg(d0)+'</b>, 연산 뒤 '+pg(b2)+' − '+pg(a2)+' = <b>'+sg(d1)+'</b>'+(mul?', 그리고 k × (b − a) = '+pg(kk)+' × '+pg(d0)+' = <b>'+sg(exp)+'</b> '+ok(exp===d1):', 처음 차와 '+(d1===d0?'같습니다':'다릅니다')+' '+ok(exp===d1))+'</span>',
+    '<span>'+(d0===0?'':(mul?'처음 차는 '+sgnWord(d0)+', k 는 '+yw(kk)+' 곱한 차는 '+sgnWord(d1)+'입니다. ':'더해도 차가 변하지 않아 '+sgnWord(d1)+' 그대로입니다. '))+verdict+'</span>'];
+  rd('r1',row(items));
+}
+btnRow('p1',['더하기 c','곱하기 k'],function(i){M1=i===0?'add':'mul';draw1();},1);
+bind(['s1a','s1b','s1k'],draw1);
+$('b1a').addEventListener('click',function(){setv('s1a',1);setv('s1b',3);setv('s1k',-1);M1='mul';btnSel('p1',1);draw1();});
+
+/* ── 실험 2 · 일차부등식 ── */
+var ST2=0,OP2='gt';
+function st2(){var a=val('s2a'),b=val('s2b'),c=val('s2c'),t=val('s2t'),op=OP2,fl=a<0,mx=a===0?0:2;
+  if(ST2>mx)ST2=mx;
+  var e=a===0?null:fr(c-b,a),fop=fl?flipOp(op):op;
+  return {a:a,b:b,c:c,t:t,op:op,fl:fl,mx:mx,e:e,fop:fop};}
+function draw2(){
+  var S=st2(),a=S.a,b=S.b,c=S.c,t=S.t,op=S.op,e=S.e,fop=S.fop;
+  out('s2ao',sg(a));out('s2bo',sg(b));out('s2co',sg(c));out('s2to',sg(t));
+  var ex0=polyStr([a,b])+' '+SYM[op]+' '+sg(c),ex1=a===0?'':polyStr([a,0])+' '+SYM[op]+' '+sg(c-b),ex2=a===0?'':'x '+SYM[fop]+' '+fstr(e);
+  var exs=[ex0,ex1,ex2],T0=holds(op,a*t+b,c),T1=a===0?null:holds(op,a*t,c-b),T2=a===0?null:hF(fop,fi(t),e),Tw=a===0?null:hF(op,fi(t),e),Ts=[T0,T1,T2];
+  var lo=-14,hi=14,g=G('cv2',function(W,mob){return mob?190:200;}),cl=g.col,x=g.x;g.F=13;
+  var y=122,X=NLN(g,lo,hi,y,{dy:17});
+  T(g,'단계 '+(ST2+1)+' / '+(S.mx+1)+' :  '+exs[ST2],g.W/2,22,cl.ink,'center',true);
+  /* t 의 위치 */
+  dot(g,X(t),y,6,cl.b);T(g,'t = '+sg(t),X(t),y+44,cl.b,'center',true);
+  if(ST2===S.mx){
+    if(a===0){var allT=holds(op,b,c);if(allT){x.fillStyle=rgba(cl.d,0.5);x.fillRect(X(lo),y-5,X(hi)-X(lo),10);}
+      T(g,allT?'x 가 없는 식이 참이어서 모든 수가 해입니다':'x 가 없는 식이 거짓이어서 해가 없습니다',g.W/2,60,allT?cl.r:cl.p,'center',true);}
+    else{var right=(fop==='gt'||fop==='ge'),ev=fval(e),endX=right?X(hi):X(lo);
+      x.fillStyle=rgba(cl.d,0.55);x.fillRect(Math.min(X(ev),endX),y-5,Math.abs(endX-X(ev)),10);
+      arrow(g,endX-(right?20:-20),y,endX,y,cl.d,3);
+      endMark(g,X,ev,y,nonstrict(fop),cl.d);
+      T(g,ex2,(X(ev)+endX)/2,60,cl.d,'center',true);
+      T(g,'끝점 x = '+fstr(e)+(e.d===1?'':' (약 '+dec(ev,2)+')'),X(ev),y-24,cl.ink,'center',true);}}
+  /* 읽기 칸 */
+  var opsTxt=['처음 부등식입니다.',
+    b===0?'x 와 떨어진 상수항이 없어서 바꿀 것이 없습니다.':(b>0?'양변에서 '+b+' 를 뺍니다. 방향은 그대로입니다.':'양변에 '+(-b)+' 를 더합니다. 방향은 그대로입니다.'),
+    a===1?'x 의 계수가 이미 1 이어서 나눌 것이 없습니다.':(a>0?'양변을 '+a+' 로 나눕니다. '+a+' 가 양수이므로 부등호의 방향이 그대로입니다.':'양변을 '+pr(a)+' 로 나눕니다. '+pr(a)+' 가 음수이므로 부등호의 방향이 뒤집힙니다(§1).')];
+  var items=[baseS(a===2&&b===1&&c===5&&op==='gt'&&t===0,'2x + 1 > 5, t = 0'),
+    '<span>고른 부등식 : <b>'+ex0+'</b></span>'];
+  if(a===0){
+    items.push('<span>x 의 계수 a 가 0 이어서 x 가 사라졌습니다. 남은 식 <b>'+sg(b)+' '+SYM[op]+' '+sg(c)+'</b> 은 x 와 관계없이 '+(holds(op,b,c)?'참':'거짓')+'입니다.</span>');
+    items.push('<span>그래서 해는 <b>'+(holds(op,b,c)?'모든 수':'없음')+'</b> 입니다. t = '+sg(t)+' 를 넣어도 '+(T0?'참':'거짓')+'입니다 '+ok(T0===holds(op,b,c))+'</span>');
+  }else{
+    items.push('<span>단계 '+(ST2+1)+' / '+(S.mx+1)+' : <b>'+exs[ST2]+'</b> — '+opsTxt[ST2]+'</span>');
+    var agree=true,k;for(k=0;k<=ST2;k++)if(Ts[k]!==T0)agree=false;
+    items.push('<span>t = '+sg(t)+' 를 '+(ST2===0?'이 식':'지금까지의 식 '+(ST2+1)+' 개')+'에 넣으면 '+(ST2===0?(T0?'참':'거짓'):Ts.slice(0,ST2+1).map(function(v){return v?'참':'거짓';}).join(', '))+' '+(ST2===0?'':'→ 모두 같은 답입니다 '+ok(agree))+'</span>');
+    if(ST2===2){
+      var ints=function(f){return cnt(f,lo,hi);},c0=ints(function(i){return holds(op,a*i+b,c);}),c2=ints(function(i){return hF(fop,fi(i),e);});
+      var desc=describe([{v:fval(e),s:fstr(e)}],function(i,rep){return holds(op,a*rep+b,c);},function(){return nonstrict(op);});
+      items.push('<span>해 : <b>'+desc+'</b> '+(nonstrict(fop)?'(끝점 '+fstr(e)+' 는 해입니다. 속이 찬 원)':'(끝점 '+fstr(e)+' 는 해가 아닙니다. 속이 빈 원)')+'</span>');
+      items.push('<span>'+sg(lo)+' 부터 '+hi+' 까지 정수 중 처음 부등식을 만족하는 것은 '+c0+' 개, 마지막 식으로 센 것은 '+c2+' 개 '+ok(c0===c2)+'</span>');
+      if(S.fl)items.push('<span>뒤집지 않고 <b>x '+SYM[op]+' '+fstr(e)+'</b> 로 두면 t = '+sg(t)+' 에서 '+(Tw?'참':'거짓')+'이어서 처음 식('+(T0?'참':'거짓')+')과 '+(Tw===T0?'우연히 같습니다. t 를 끝점 가까이에서 옮겨 보세요.':'<b>다릅니다</b>. 그래서 음수로 나눌 때는 방향을 뒤집어야 합니다.')+'</span>');}
+    else items.push('<span>아직 마지막 단계가 아니어서 해의 범위는 그리지 않았습니다. 「다음 단계」를 누르세요.</span>');
+  }
+  rd('r2',row(items));setBtns('b2p','b2n',ST2,S.mx);
+}
+btnRow('p2',['&gt;','≥','&lt;','≤'],function(i){OP2=['gt','ge','lt','le'][i];draw2();},0);
+bind(['s2a','s2b','s2c','s2t'],function(){ST2=0;draw2();});
+$('b2n').addEventListener('click',function(){ST2++;draw2();});$('b2p').addEventListener('click',function(){ST2--;if(ST2<0)ST2=0;draw2();});
+$('b2r').addEventListener('click',function(){ST2=0;draw2();});
+$('b2a').addEventListener('click',function(){setv('s2a',2);setv('s2b',1);setv('s2c',5);setv('s2t',0);OP2='gt';btnSel('p2',0);ST2=0;draw2();});
+
+/* ── 실험 3 · 이차부등식 ── */
+var OP3='lt',A3=1;
+function y3(a,b,c,xv){return a*xv*xv+b*xv+c;}
+function lim3(a,b,c){var vy=c-b*b/(4*a),m=Math.max(Math.abs(c),Math.abs(vy),6)*1.15,L=[8,12,16,24],i;for(i=0;i<L.length;i++)if(m<=L[i])return L[i];return 32;}
+function sol3(a,b,c,op){var Q=qroots(a,b,c),crit=[],i;
+  for(i=0;i<Q.n;i++)crit.push({v:rval(Q,i),s:Q.ex?rstr(Q,i):dec(rval(Q,i),3),f:Q.ex?Q.rs[i]:null});
+  var ns=nonstrict(op);
+  function ot(i,rep){var xv=Q.n===0?(-b/(2*a)):rep;return holds(op,y3(a,b,c,xv),0);}
+  function pt(){return ns;}
+  return {Q:Q,crit:crit,ot:ot,pt:pt,txt:describe(crit,ot,pt)};}
+function mem3(S,t){var i,idx=0,n=S.crit.length;
+  for(i=0;i<n;i++){var cm;if(S.Q.ex){var r=S.crit[i].f;cm=t*r.d-r.n;cm=cm>0?1:(cm<0?-1:0);}else cm=t>S.crit[i].v?1:-1;
+    if(cm===0)return S.pt(i);if(cm>0)idx++;}
+  var rep=n===0?0:(idx===0?S.crit[0].v-1:(idx===n?S.crit[n-1].v+1:(S.crit[idx-1].v+S.crit[idx].v)/2));
+  return S.ot(idx,rep);}
+function draw3(){
+  var a=A3,b=val('s3b'),c=val('s3c'),t=val('s3t'),op=OP3;out('s3bo',sg(b));out('s3co',sg(c));out('s3to',sg(t));
+  var S=sol3(a,b,c,op),Q=S.Q,D=Q.D,Y=lim3(a,b,c),xl=-8,xh=8;
+  var g=G('cv3',function(W,mob){return mob?300:320;}),cl=g.col,x=g.x;g.F=12;
+  var P=PLT(g,xl,xh,-Y,Y,{});P.axes();
+  P.curve(function(xv){return y3(a,b,c,xv);},cl.b,2.6);
+  var y0=P.Y(0);
+  band(g,P.X,xl,xh,y0,function(xv){return holds(op,y3(a,b,c,xv),0);},cl.d,10);
+  var i;for(i=0;i<S.crit.length;i++){var r=S.crit[i].v,sideL=holds(op,y3(a,b,c,r-1e-3),0),sideR=holds(op,y3(a,b,c,r+1e-3),0);
+    if(nonstrict(op)||sideL||sideR)endMark(g,P.X,r,y0,nonstrict(op),cl.d);}
+  var yt=y3(a,b,c,t);dot(g,P.X(t),y0,5,cl.p);
+  if(P.inside(t,yt)){P.dot(t,yt,cl.p,6);}
+  g.F=12;T(g,'D = '+sg(D),P.L+10,P.T+14,cl.ink,'left',true);
+  /* 읽기 칸 */
+  var polyS=polyStr([a,b,c]),ineq=polyS+' '+SYM[op]+' 0',wantPos=(op==='gt'||op==='ge'),open=a>0?'위로':'아래로';
+  var items=[baseS(a===1&&b===-1&&c===-6&&op==='lt'&&t===1,'x² − x − 6 < 0, t = 1'),
+    '<span>고른 부등식 : <b>'+ineq+'</b> (그래프는 '+open+' 열린 포물선)</span>',
+    '<span>판별식 D = b² − 4ac = '+pr(b)+'² − 4 × '+pr(a)+' × '+pr(c)+' = '+(b*b)+' − '+pr(4*a*c)+' = <b>'+sg(D)+'</b></span>'];
+  if(Q.n===2)items.push('<span>두 근 : <b>x₁ = '+(Q.ex?rstr(Q,0):'≈ '+dec(Q.rs[0],3))+', x₂ = '+(Q.ex?rstr(Q,1):'≈ '+dec(Q.rs[1],3))+'</b>'+(Q.ex?'':' (제곱근이 딱 떨어지지 않아 근삿값입니다)')+'</span>');
+  else if(Q.n===1)items.push('<span>근이 하나(중근) : <b>x = '+rstr(Q,0)+'</b>. 포물선이 가로축에 닿기만 합니다.</span>');
+  else items.push('<span>실수인 근이 없습니다. 포물선이 가로축에 닿지 않아 '+(a>0?'모든 x 에서 가로축 위':'모든 x 에서 가로축 아래')+'에 있습니다.</span>');
+  var why;
+  if(Q.n===2){var between=(a>0)!==wantPos;why='식의 값이 '+(wantPos?'0 보다 큰':'0 보다 작은')+' 곳은 포물선이 가로축 '+(wantPos?'위':'아래')+'인 곳이고, '+open+' 열린 포물선에서 그곳은 두 근 <b>'+(between?'사이':'바깥')+'</b>입니다.';}
+  else if(Q.n===1)why='중근에서는 식의 값이 0 이고 그 밖의 곳에서는 모두 '+(a>0?'양수':'음수')+'입니다.';
+  else why='모든 x 에서 식의 값이 '+(a>0?'양수':'음수')+'여서 '+(holds(op,a>0?1:-1,0)?'모든 수가 해입니다.':'해가 없습니다.');
+  items.push('<span>'+why+' 해는 <b>'+S.txt+'</b></span>');
+  if(a<0){var np=polyStr([-a,-b,-c]),op2=flipOp(op),S2=sol3(-a,-b,-c,op2),n1=cnt(function(i){return holds(op,y3(a,b,c,i),0);},xl,xh),n2=cnt(function(i){return holds(op2,y3(-a,-b,-c,i),0);},xl,xh);
+    items.push('<span>x² 의 계수가 음수여서 양변에 −1 을 곱하면 부등호가 뒤집혀 <b>'+np+' '+SYM[op2]+' 0</b> 이 되고, 해는 <b>'+S2.txt+'</b> 입니다. '+sg(xl)+' 부터 '+xh+' 까지 정수 중 해의 개수는 두 식에서 각각 '+n1+' 개와 '+n2+' 개 '+ok(n1===n2)+'</span>');}
+  var yv=y3(a,b,c,t),direct=holds(op,yv,0),rd2=mem3(S,t);
+  items.push('<span>t = '+sg(t)+' 를 넣으면 '+pr(a)+' × '+pr(t)+'² + '+pr(b)+' × '+pr(t)+' + '+pr(c)+' = <b>'+sg(yv)+'</b> 이고 '+sg(yv)+' '+SYM[op]+' 0 은 <b>'+(direct?'참':'거짓')+'</b>입니다. 해의 범위에서 읽은 판정('+(rd2?'범위 안':'범위 밖')+')과 '+(rd2===direct?'같습니다':'다릅니다')+' '+ok(rd2===direct)+'</span>');
+  var nd=cnt(function(i){return holds(op,y3(a,b,c,i),0);},xl,xh),nr=cnt(function(i){return mem3(S,i);},xl,xh);
+  items.push('<span>'+sg(xl)+' 부터 '+xh+' 까지 정수 중 직접 계산해 해인 것은 '+nd+' 개, 해의 범위로 읽은 것은 '+nr+' 개 '+ok(nd===nr)+'</span>');
+  rd('r3',row(items));
+}
+btnRow('p3a',['a = 1','a = 2','a = −1','a = −2'],function(i){A3=[1,2,-1,-2][i];draw3();},0);
+btnRow('p3',['&gt;','≥','&lt;','≤'],function(i){OP3=['gt','ge','lt','le'][i];draw3();},2);
+bind(['s3b','s3c','s3t'],draw3);
+$('b3a').addEventListener('click',function(){setv('s3b',-1);setv('s3c',-6);setv('s3t',1);A3=1;OP3='lt';btnSel('p3a',0);btnSel('p3',2);draw3();});
+
+/* ── 집합 도구 ── */
+var U6=[1,2,3,4,5,6];
+function mkSet(l){var s=[false];U6.forEach(function(v){s[v]=l.indexOf(v)>=0;});return s;}
+function memBtns(id,arr,cb){var h='';U6.forEach(function(v){h+='<button type="button" data-v="'+v+'" aria-pressed="'+(arr[v]?'true':'false')+'">'+v+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=+b.getAttribute('data-v');arr[v]=!arr[v];b.setAttribute('aria-pressed',arr[v]?'true':'false');cb();});}
+function syncBtns(id,arr){[].forEach.call($(id).children,function(b){b.setAttribute('aria-pressed',arr[+b.getAttribute('data-v')]?'true':'false');});}
+function elems(arr){return U6.filter(function(v){return arr[v];});}
+function isSub(p,q){return U6.every(function(v){return !p[v]||q[v];});}
+
+/* ── 실험 4 · 벤다이어그램 ── */
+var SA4=mkSet([1,2,3]),SB4=mkSet([2,3,4]),OP4=0;
+var OPN4=['A ∪ B','A ∩ B','Aᶜ','Bᶜ'];
+function res4(op,v){return op===0?(SA4[v]||SB4[v]):(op===1?(SA4[v]&&SB4[v]):(op===2?!SA4[v]:!SB4[v]));}
+function draw4(){
+  var op=OP4,g=G('cv4',function(W,mob){return mob?304:330;}),cl=g.col,x=g.x,W=g.W,H=g.H;g.F=13;
+  var r=Math.min(100,(W-24)/4.6,(H-64)/3.0),cx=W/2,cy=H/2+10,d=r*0.85,ax=cx-d/2,bx=cx+d/2,rw=r*4.6,rh=r*3.0,rx=cx-rw/2,ry=cy-rh/2;
+  function cir(X){x.beginPath();x.arc(X,cy,r,0,7);}
+  x.save();x.fillStyle=rgba(cl.d,0.4);
+  if(op===0){cir(ax);x.fill();cir(bx);x.fill();}
+  else if(op===1){cir(ax);x.clip();cir(bx);x.fill();}
+  else{var qx=op===2?ax:bx;x.beginPath();x.rect(rx,ry,rw,rh);x.moveTo(qx+r,cy);x.arc(qx,cy,r,0,7);x.fill('evenodd');}
+  x.restore();
+  x.strokeStyle=cl.ax;x.lineWidth=1.6;x.strokeRect(rx,ry,rw,rh);
+  g.F=12;T(g,'U (전체집합)',rx+8,ry+14,cl.soft,'left',true);
+  x.lineWidth=2.6;x.strokeStyle=cl.b;cir(ax);x.stroke();x.strokeStyle=cl.r;cir(bx);x.stroke();
+  g.F=15;T(g,'A',ax-r*0.62,cy-r*0.74,cl.b,'center',true);T(g,'B',bx+r*0.62,cy-r*0.74,cl.r,'center',true);
+  var regs={1:[],3:[],2:[],0:[]};U6.forEach(function(v){regs[(SA4[v]?1:0)+(SB4[v]?2:0)].push(v);});
+  function el(v,X,Y){var on=res4(op,v);x.beginPath();x.arc(X,Y,11,0,7);
+    if(on){x.fillStyle=cl.d;x.fill();}else{x.strokeStyle=cl.soft;x.lineWidth=1.4;x.stroke();}
+    g.F=13;T(g,String(v),X,Y,on?cl.card:cl.ink,'center',true);}
+  function place(list,mx,my){var n=list.length,cols=n<=3?1:2,rows=Math.ceil(n/cols);
+    list.forEach(function(v,i){var c=i%cols,rr=Math.floor(i/cols);el(v,mx+(c-(cols-1)/2)*27,my+(rr-(rows-1)/2)*27);});}
+  place(regs[1],ax-r+d/2,cy+6);place(regs[3],cx,cy+6);place(regs[2],bx+r-d/2,cy+6);
+  regs[0].forEach(function(v,i){el(v,cx+(i-(regs[0].length-1)/2)*29,cy+r*1.25);});
+  /* 읽기 칸 */
+  var A=elems(SA4),B=elems(SB4),Rr=U6.filter(function(v){return res4(op,v);}),nA=A.length,nB=B.length,nI=U6.filter(function(v){return SA4[v]&&SB4[v];}).length,nU=U6.filter(function(v){return SA4[v]||SB4[v];}).length;
+  var ab=isSub(SA4,SB4),ba=isSub(SB4,SA4);
+  var items=[baseS(A.join()==='1,2,3'&&B.join()==='2,3,4'&&op===0,'A = {1, 2, 3}, B = {2, 3, 4}, 합집합'),
+    '<span>A = <b>'+allSet(A)+'</b>, B = <b>'+allSet(B)+'</b></span>',
+    '<span>소속에 따라 : A 에만 '+allSet(regs[1])+', 둘 다 '+allSet(regs[3])+', B 에만 '+allSet(regs[2])+', 둘 다 아님 '+allSet(regs[0])+'</span>',
+    '<span>고른 연산 <b>'+OPN4[op]+'</b> = <b>'+allSet(Rr)+'</b> (칠한 영역에 든 숫자 '+Rr.length+' 개)</span>',
+    '<span>원소의 개수 : A '+nA+' 개, B '+nB+' 개, A ∩ B '+nI+' 개, A ∪ B '+nU+' 개 → '+nA+' + '+nB+' − '+nI+' = <b>'+(nA+nB-nI)+'</b> '+ok(nA+nB-nI===nU)+', Aᶜ '+(6-nA)+' 개 = 6 − '+nA+' '+ok(U6.filter(function(v){return !SA4[v];}).length===6-nA)+'</span>',
+    '<span>'+(nA===0?'A 에 원소가 없어서 A 는 공집합입니다. 공집합은 모든 집합의 부분집합입니다.':(ab&&ba?'A 와 B 는 같은 집합입니다.':(ab?'A 의 원소가 모두 B 에 들어 있어 A ⊂ B 입니다.':(ba?'B 의 원소가 모두 A 에 들어 있어 B ⊂ A 입니다.':'A ⊂ B 도 B ⊂ A 도 아닙니다.'))))+'</span>'];
+  rd('r4',row(items));
+}
+memBtns('m4a',SA4,draw4);memBtns('m4b',SB4,draw4);
+btnRow('p4',OPN4,function(i){OP4=i;draw4();},0);
+$('b4a').addEventListener('click',function(){var a=mkSet([1,2,3]),b=mkSet([2,3,4]),i;for(i=1;i<=6;i++){SA4[i]=a[i];SB4[i]=b[i];}syncBtns('m4a',SA4);syncBtns('m4b',SB4);OP4=0;btnSel('p4',0);draw4();});
+
+/* ── 실험 5 · 수직선 위의 두 범위 ── */
+var OP5A='gt',OP5B='lt',J5='and',OPS5=['gt','ge','lt','le'];
+function draw5(){
+  var r=val('s5r'),s=val('s5s');out('s5ro',sg(r));out('s5so',sg(s));
+  var lo=-10,hi=10,g=G('cv5',function(W,mob){return mob?236:250;}),cl=g.col,x=g.x;g.F=13;
+  function pa(xv){return holds(OP5A,xv,r);}function pb(xv){return holds(OP5B,xv,s);}
+  function pres(xv){return J5==='and'?(pa(xv)&&pb(xv)):(pa(xv)||pb(xv));}
+  var ya=46,yb=112,yr=190;
+  var X=NLN(g,lo,hi,ya,{labels:false});NLN(g,lo,hi,yb,{labels:false});NLN(g,lo,hi,yr,{dy:17});
+  T(g,'A : x '+SYM[OP5A]+' '+sg(r),6,ya-20,cl.b,'left',true);T(g,'B : x '+SYM[OP5B]+' '+sg(s),6,yb-20,cl.r,'left',true);
+  T(g,'결과 : '+(J5==='and'?'A ∩ B':'A ∪ B'),6,yr-30,cl.d,'left',true);
+  band(g,X,lo,hi,ya,pa,cl.b,9);band(g,X,lo,hi,yb,pb,cl.r,9);band(g,X,lo,hi,yr,pres,cl.d,9);
+  endMark(g,X,r,ya,nonstrict(OP5A),cl.b);endMark(g,X,s,yb,nonstrict(OP5B),cl.r);
+  [r,s].filter(function(v,i,arr){return arr.indexOf(v)===i;}).forEach(function(v){var l=pres(v-1e-6),rt=pres(v+1e-6),at=pres(v);if((l||rt||at)&&(l!==rt||at!==l))endMark(g,X,v,yr,at,cl.d);});
+  var crit=(r===s?[r]:[Math.min(r,s),Math.max(r,s)]).map(function(v){return {v:v,s:sg(v)};});
+  var desc=describe(crit,function(i,rep){return pres(rep);},function(i){return pres(crit[i].v);});
+  var ints=function(f){return cnt(f,lo,hi);},nA=ints(pa),nB=ints(pb),nI=ints(function(i){return pa(i)&&pb(i);}),nU=ints(function(i){return pa(i)||pb(i);}),nR=ints(pres);
+  var items=[baseS(r===-2&&s===3&&OP5A==='gt'&&OP5B==='lt'&&J5==='and','A: x > −2, B: x < 3, 교집합'),
+    '<span>범위 A : <b>x '+SYM[OP5A]+' '+sg(r)+'</b>, 범위 B : <b>x '+SYM[OP5B]+' '+sg(s)+'</b></span>',
+    '<span>'+(J5==='and'?'두 범위에 모두 속하는 수(교집합)':'둘 중 하나에라도 속하는 수(합집합)')+' : <b>'+desc+'</b></span>',
+    '<span>'+sg(lo)+' 부터 '+hi+' 까지 정수 중 A 는 '+nA+' 개, B 는 '+nB+' 개, 교집합 '+nI+' 개, 합집합 '+nU+' 개 → '+nA+' + '+nB+' = '+nI+' + '+nU+' '+ok(nA+nB===nI+nU)+'. 고른 연산의 결과로 센 정수는 '+nR+' 개 '+ok(nR===(J5==='and'?nI:nU))+'</span>'];
+  rd('r5',row(items));
+}
+btnRow('p5a',['x &gt; r','x ≥ r','x &lt; r','x ≤ r'],function(i){OP5A=OPS5[i];draw5();},0);
+btnRow('p5b',['x &gt; s','x ≥ s','x &lt; s','x ≤ s'],function(i){OP5B=OPS5[i];draw5();},2);
+btnRow('p5c',['교집합 A ∩ B','합집합 A ∪ B'],function(i){J5=i===0?'and':'or';draw5();},0);
+bind(['s5r','s5s'],draw5);
+$('b5a').addEventListener('click',function(){setv('s5r',-2);setv('s5s',3);OP5A='gt';OP5B='lt';J5='and';btnSel('p5a',0);btnSel('p5b',2);btnSel('p5c',0);draw5();});
+
+/* ── 실험 6 · 명제와 조건 ── */
+var T6=0;
+var CFG6=[{lo:-8,hi:8,mn:-6,mx:6,m:3,n:1},{lo:1,hi:24,mn:1,mx:8,m:6,n:3}];
+function pq6(m,n){return T6===0?[function(v){return v>m;},function(v){return v>n;}]:[function(v){return v%m===0;},function(v){return v%n===0;}];}
+function ctext(m){return T6===0?'x > '+sg(m):'x 는 '+m+' 의 배수';}
+function draw6(){
+  var m=val('s6m'),n=val('s6n'),C=CFG6[T6];out('s6mo',sg(m));out('s6no',sg(n));
+  out('s6ml',T6===0?'p 의 수 m (조건 x > m)':'p 의 수 m (조건 x 는 m 의 배수)');out('s6nl',T6===0?'q 의 수 n (조건 x > n)':'q 의 수 n (조건 x 는 n 의 배수)');
+  var fn=pq6(m,n),P=fn[0],Qf=fn[1],list=[],v;for(v=C.lo;v<=C.hi;v++)list.push(v);
+  var g=G('cv6',function(W,mob){var cols=Math.max(1,Math.floor((W-12)/34));return Math.ceil(list.length/cols)*38+20;}),cl=g.col,x=g.x;g.F=13;
+  var cols=Math.max(1,Math.floor((g.W-12)/34)),sx=(g.W-12)/cols;
+  list.forEach(function(v,i){var X=6+sx*(i%cols)+sx/2,Y=28+Math.floor(i/cols)*38,p=P(v),q=Qf(v);x.beginPath();x.arc(X,Y,13,0,7);
+    if(p&&q){x.fillStyle=cl.r;x.fill();g.F=13;T(g,sg(v),X,Y,cl.card,'center',true);}
+    else if(p){x.fillStyle=cl.p;x.fill();g.F=13;T(g,sg(v),X,Y,cl.card,'center',true);x.strokeStyle=cl.ink;x.lineWidth=1.6;x.beginPath();x.arc(X,Y,16,0,7);x.stroke();}
+    else if(q){x.strokeStyle=cl.b;x.lineWidth=3;x.stroke();g.F=13;T(g,sg(v),X,Y,cl.ink,'center',true);}
+    else{x.strokeStyle=cl.ax;x.lineWidth=1;x.stroke();g.F=13;T(g,sg(v),X,Y,cl.soft,'center',false);}});
+  var Pl=list.filter(P),Ql=list.filter(Qf),po=list.filter(function(v){return P(v)&&!Qf(v);}),qo=list.filter(function(v){return Qf(v)&&!P(v);});
+  var pq=po.length===0,qp=qo.length===0,formula=T6===0?(m>=n):(m%n===0),formula2=T6===0?(n>=m):(n%m===0);
+  var cond=pq&&qp?'p → q 도 q → p 도 참이므로 p 는 q 이기 위한 <b>필요충분조건</b>입니다.':(pq?'p → q 가 참이므로 p 는 q 이기 위한 <b>충분조건</b>이고(q 는 p 이기 위한 필요조건), q → p 는 거짓이므로 필요충분조건은 아닙니다.':(qp?'q → p 가 참이므로 p 는 q 이기 위한 <b>필요조건</b>이고(q 는 p 이기 위한 충분조건), p → q 는 거짓이므로 필요충분조건은 아닙니다.':'p → q 도 q → p 도 거짓이므로 p 는 q 이기 위한 충분조건도 필요조건도 아닙니다.'));
+  var items=[baseS(T6===0&&m===3&&n===1,'p: x > 3, q: x > 1'),
+    '<span>조건 p : <b>'+ctext(m)+'</b>, 조건 q : <b>'+ctext(n)+'</b> (전체집합 : '+sg(C.lo)+' 이상 '+C.hi+' 이하의 '+(T6===0?'정수':'자연수')+')</span>',
+    '<span>P = '+allSet(Pl.map(sg))+'<br>Q = '+allSet(Ql.map(sg))+'</span>',
+    '<span>p → q : P 에는 있고 Q 에는 없는 원소(반례) '+allSet(po.map(sg))+' → 반례 '+po.length+' 개이므로 <b>'+(pq?'참 (P ⊂ Q)':'거짓 (P ⊄ Q)')+'</b>'+(pq?'':', 가장 작은 반례 '+sg(po[0]))+'</span>',
+    '<span>q → p : Q 에는 있고 P 에는 없는 원소 '+allSet(qo.map(sg))+' → 반례 '+qo.length+' 개이므로 <b>'+(qp?'참 (Q ⊂ P)':'거짓 (Q ⊄ P)')+'</b></span>',
+    '<span>'+cond+'</span>',
+    '<span>식으로 확인 : '+(T6===0?'p → q 가 참일 조건은 m ≥ n 이고, 지금 '+sg(m)+' ≥ '+sg(n)+' 는 '+(formula?'참':'거짓')+'입니다':'p → q 가 참일 조건은 m 이 n 의 배수인 것이고, 지금 '+m+' 은 '+n+' 의 배수 '+(formula?'입니다':'가 아닙니다'))+' '+ok(formula===pq)+(T6===0?', q → p 가 참일 조건 n ≥ m 은 '+(formula2?'참':'거짓')+' '+ok(formula2===qp):', q → p 에서도 '+n+' 은 '+m+' 의 배수 '+(formula2?'입니다':'가 아닙니다')+' '+ok(formula2===qp))+'</span>'];
+  rd('r6',row(items));
+}
+btnRow('p6',['부등식 조건 (x &gt; m)','배수 조건'],function(i){T6=i;var C=CFG6[i];$('s6m').min=$('s6n').min=C.mn;$('s6m').max=$('s6n').max=C.mx;setv('s6m',C.m);setv('s6n',C.n);$('b6a').textContent=i===0?'처음 값으로 (p: x > 3, q: x > 1)':'처음 값으로 (p: 6 의 배수, q: 3 의 배수)';draw6();},0);
+bind(['s6m','s6n'],draw6);
+$('b6a').addEventListener('click',function(){var C=CFG6[T6];setv('s6m',C.m);setv('s6n',C.n);draw6();});
+
+/* ── 실험 7 · 반원 속의 두 평균 ── */
+function draw7(){
+  var a=val('s7a'),b=val('s7b');out('s7ao',fm(a,1));out('s7bo',fm(b,1));
+  var AM=(a+b)/2,GM=Math.sqrt(a*b),rr=AM,h=Math.sqrt(Math.max(0,rr*rr-(a-rr)*(a-rr)));
+  var g=G('cv7',function(W,mob){return (W-40)/2+66;}),cl=g.col,x=g.x,pad=20,unit=(g.W-2*pad)/(a+b),y0=g.H-34,cxm=pad+rr*unit,Fx=pad+a*unit;g.F=13;
+  x.strokeStyle=cl.ax;x.lineWidth=1.6;x.beginPath();x.moveTo(pad,y0);x.lineTo(g.W-pad,y0);x.stroke();
+  x.strokeStyle=cl.ax;x.lineWidth=2;x.beginPath();x.arc(cxm,y0,rr*unit,Math.PI,2*Math.PI);x.stroke();
+  x.strokeStyle=cl.f;x.lineWidth=3.4;x.beginPath();x.moveTo(cxm,y0);x.lineTo(cxm,y0-rr*unit);x.stroke();
+  x.strokeStyle=cl.r;x.lineWidth=3.4;x.beginPath();x.moveTo(Fx,y0);x.lineTo(Fx,y0-h*unit);x.stroke();
+  dot(g,cxm,y0-rr*unit,5,cl.f);dot(g,Fx,y0-h*unit,5,cl.r);dot(g,Fx,y0,4,cl.ink);
+  var left=Fx<=cxm;
+  T(g,'반지름 '+fm(AM,3),left?cxm+8:cxm-8,y0-rr*unit*0.72,cl.f,left?'left':'right',true);
+  T(g,'수선 '+fm(h,3),left?Fx-8:Fx+8,y0-h*unit*0.35,cl.r,left?'right':'left',true);
+  T(g,'a = '+fm(a,1),pad,y0+20,cl.ink,'left',true);T(g,'b = '+fm(b,1),g.W-pad,y0+20,cl.ink,'right',true);
+  var diff=AM-GM,half=Math.pow(Math.sqrt(a)-Math.sqrt(b),2)/2,s=a+b,pd=a*b;
+  var items=[baseS(a===1&&b===4,'a = 1, b = 4'),
+    '<span>산술평균 (a + b) / 2 = ('+fm(a,1)+' + '+fm(b,1)+') / 2 = <b>'+fm(AM,4)+'</b>, 기하평균 √(ab) = √('+fm(a,1)+' × '+fm(b,1)+') = √'+fm(pd,2)+' = <b>'+fm(GM,4)+'</b></span>',
+    '<span>반원에서 잰 수선 : 원의 식으로 높이를 구하면 √(r² − (a − r)²) = <b>'+fm(h,4)+'</b>, √(ab) 와 '+(Math.abs(h-GM)<1e-9?'같습니다':'다릅니다')+' '+ok(Math.abs(h-GM)<1e-9)+'</span>',
+    '<span>'+(a===b?'a = b 입니다. 두 평균이 같고(차 0) 수선이 반지름과 같아, 수선이 정확히 중심 위에 섭니다.':'a ≠ b 입니다. 산술평균이 기하평균보다 <b>'+fm(diff,4)+'</b> 큽니다. 수선이 반지름보다 짧습니다.')+'</span>',
+    '<span>두 평균의 차 '+fm(diff,4)+' 와 (√a − √b)² / 2 = '+fm(half,4)+' 는 '+(Math.abs(diff-half)<1e-9?'같습니다':'다릅니다')+' '+ok(Math.abs(diff-half)<1e-9)+'</span>',
+    '<span>합이 같은 두 수(a + b = '+fm(s,1)+')의 곱 ab = '+fm(pd,2)+' 은 ((a + b) / 2)² = '+fm(AM*AM,4)+' 이하입니다 '+ok(pd<=AM*AM+1e-12)+(a===b?' (같습니다)':'')+'</span>'];
+  rd('r7',row(items));
+}
+bind(['s7a','s7b'],draw7);$('b7a').addEventListener('click',function(){setv('s7a',1);setv('s7b',4);draw7();});
+
+/* ── 실험 8 · 곱이 w 일 때 합 ── */
+function draw8(){
+  var w=val('s8w'),a=val('s8a');out('s8wo',String(w));out('s8ao',fm(a,1));
+  var b=w/a,sm=a+b,lo2=2*Math.sqrt(w),f=function(xv){return xv>0?xv+w/xv:NaN;};
+  var g=G('cv8',function(W,mob){return mob?270:300;}),cl=g.col,x=g.x;g.F=12;
+  var P=PLT(g,0,10,0,20,{});P.axes();P.curve(f,cl.b,2.6);
+  x.save();x.setLineDash([6,4]);x.strokeStyle=cl.r;x.lineWidth=2;x.beginPath();x.moveTo(P.X(0),P.Y(lo2));x.lineTo(P.X(10),P.Y(lo2));x.stroke();x.restore();
+  T(g,'하한 2√w = '+fm(lo2,3),P.X(10)-6,P.Y(lo2)-12,cl.r,'right',true);
+  P.dot(Math.sqrt(w),lo2,cl.r,6,true);P.dot(a,sm,cl.p,6);
+  T(g,'a + b = '+fm(sm,3),Math.min(P.X(a)+10,g.W-6),P.Y(Math.min(sm,19))+(sm>17?18:-14),cl.p,'left',true);
+  var best=1e9,bx=0,i;for(i=1;i<=10000;i++){var xv=i*0.001,fv=xv+w/xv;if(fv<best){best=fv;bx=xv;}}
+  var items=[baseS(w===4&&a===1,'w = 4, a = 1'),
+    '<span>곱 ab = <b>'+w+'</b> 로 고정했으므로 b = w / a = '+w+' / '+fm(a,1)+' = <b>'+fm(b,4)+'</b>, 확인하면 a × b = '+fm(a*b,4)+' '+ok(Math.abs(a*b-w)<1e-9)+'</span>',
+    '<span>합 a + b = '+fm(a,1)+' + '+fm(b,4)+' = <b>'+fm(sm,4)+'</b>, 하한 2√w = 2 × √'+w+' = <b>'+fm(lo2,4)+'</b>, 합이 하한 이상입니다 '+ok(sm>=lo2-1e-12)+'</span>',
+    '<span>'+(Math.abs(a-b)<1e-9?'지금 a = b = '+fm(a,1)+' 이어서 합이 하한과 같습니다.':'a ≠ b 여서 합이 하한보다 <b>'+fm(sm-lo2,4)+'</b> 큽니다. 가장 낮은 점은 a = b = √'+w+' = '+fm(Math.sqrt(w),3)+' 일 때입니다.')+'</span>',
+    '<span>0.001 칸으로 a 를 훑어 찾은 가장 작은 합은 <b>'+fm(best,4)+'</b> (a = '+fm(bx,3)+') 이고 2√w = '+fm(lo2,4)+' 와 '+(Math.abs(best-lo2)<1e-4?'같습니다':'다릅니다')+' '+ok(Math.abs(best-lo2)<1e-4&&Math.abs(bx-Math.sqrt(w))<2e-3)+'</span>'];
+  rd('r8',row(items));
+}
+bind(['s8w','s8a'],draw8);$('b8a').addEventListener('click',function(){setv('s8w',4);setv('s8a',1);draw8();});
+
+/* ── 실험 9 · 드모르간 ── */
+var SA9=mkSet([1,2,3]),SB9=mkSet([2,3,4]);
+function draw9(){
+  var A=SA9,B=SB9,g=G('cv9',function(W,mob){return 4*42+30;}),cl=g.col,x=g.x;g.F=13;
+  var rows=[['(A ∪ B)ᶜ',function(v){return !(A[v]||B[v]);}],['Aᶜ ∩ Bᶜ',function(v){return !A[v]&&!B[v];}],['(A ∩ B)ᶜ',function(v){return !(A[v]&&B[v]);}],['Aᶜ ∪ Bᶜ',function(v){return !A[v]||!B[v];}]];
+  var labW=Math.min(112,g.W*0.34),sp2=(g.W-labW-14)/6;
+  rows.forEach(function(rw,ri){var y=26+ri*42+(ri>=2?10:0);T(g,rw[0],6,y,cl.ink,'left',true);
+    U6.forEach(function(v,i){var X=labW+sp2*i+sp2/2,on=rw[1](v);x.beginPath();x.arc(X,y,12,0,7);if(on){x.fillStyle=cl.d;x.fill();g.F=13;T(g,String(v),X,y,cl.card,'center',true);}else{x.strokeStyle=cl.soft;x.lineWidth=1.4;x.stroke();g.F=13;T(g,String(v),X,y,cl.soft,'center',false);}});});
+  var l1=U6.filter(rows[0][1]),l2=U6.filter(rows[1][1]),l3=U6.filter(rows[2][1]),l4=U6.filter(rows[3][1]);
+  var cm=function(m){return 63^m;},mk=function(arr){var m=0;U6.forEach(function(v,i){if(arr[v])m|=1<<i;});return m;};
+  var n1=0,n2=0,a,b;for(a=0;a<64;a++)for(b=0;b<64;b++){if(cm(a|b)===(cm(a)&cm(b)))n1++;if(cm(a&b)===(cm(a)|cm(b)))n2++;}
+  var tf=[[true,true],[true,false],[false,true],[false,false]],tt='<div class="tbwrap"><table><tr><th>p</th><th>q</th><th>¬(p ∨ q)</th><th>¬p ∧ ¬q</th><th>¬(p ∧ q)</th><th>¬p ∨ ¬q</th></tr>',alleq=true;
+  function tv(b){return b?'참':'거짓';}
+  tf.forEach(function(r){var p=r[0],q=r[1],c1=!(p||q),c2=!p&&!q,c3=!(p&&q),c4=!p||!q;if(c1!==c2||c3!==c4)alleq=false;tt+='<tr><td>'+tv(p)+'</td><td>'+tv(q)+'</td><td>'+tv(c1)+'</td><td>'+tv(c2)+'</td><td>'+tv(c3)+'</td><td>'+tv(c4)+'</td></tr>';});
+  tt+='</table></div>';
+  var items=[baseS(elems(A).join()==='1,2,3'&&elems(B).join()==='2,3,4','A = {1, 2, 3}, B = {2, 3, 4}'),
+    '<span>A = <b>'+allSet(elems(A))+'</b>, B = <b>'+allSet(elems(B))+'</b></span>',
+    '<span>(A ∪ B)ᶜ = <b>'+allSet(l1)+'</b>, Aᶜ ∩ Bᶜ = <b>'+allSet(l2)+'</b> → '+(l1.join()===l2.join()?'같습니다':'다릅니다')+' '+ok(l1.join()===l2.join())+'</span>',
+    '<span>(A ∩ B)ᶜ = <b>'+allSet(l3)+'</b>, Aᶜ ∪ Bᶜ = <b>'+allSet(l4)+'</b> → '+(l3.join()===l4.join()?'같습니다':'다릅니다')+' '+ok(l3.join()===l4.join())+'</span>',
+    '<span>전체집합 U 의 부분집합 A, B 를 가능한 모든 방법(64 × 64 = 4096 가지)으로 놓아 세면 첫째 법칙이 성립하는 경우는 <b>'+n1+'</b> 가지, 둘째 법칙은 <b>'+n2+'</b> 가지입니다 '+ok(n1===4096&&n2===4096)+'</span>',
+    '<span>같은 일을 문장으로 한 표입니다. p 가 「비가 온다」, q 가 「바람이 분다」일 때 네 가지 경우의 참·거짓입니다.'+tt+'세 번째와 네 번째 열이 모든 줄에서 같고, 다섯 번째와 여섯 번째 열도 같습니다 '+ok(alleq)+'</span>'];
+  rd('r9',row(items));
+}
+memBtns('m9a',SA9,draw9);memBtns('m9b',SB9,draw9);
+$('b9a').addEventListener('click',function(){var a=mkSet([1,2,3]),b=mkSet([2,3,4]),i;for(i=1;i<=6;i++){SA9[i]=a[i];SB9[i]=b[i];}syncBtns('m9a',SA9);syncBtns('m9b',SB9);draw9();});
+
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\dx\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요. 대분수(1 1/4)는 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>'+(it.adv?'심화 문제 ':'문제 ')+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=fj(h);}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+
+
+/* ── 연습 ── */
+var HS={gt:'&gt;',ge:'≥',lt:'&lt;',le:'≤'};
+function scan(f){var r=[],i;for(i=-60;i<=60;i++)if(f(i))r.push(i);return r;}
+function setOf(fn,lo,hi){var r=[],i;for(i=lo;i<=hi;i++)if(fn(i))r.push(i);return r;}
+function buildAllEx(){
+  var A=[];
+  /* 1 · 일차부등식 가장 큰 정수 해 (음수로 나눔) */
+  (function(){var a=-3,b=5,c=-7,op='gt',e=fr(c-b,a),fop=flipOp(op),ans=Math.max.apply(null,scan(function(i){return holds(op,a*i+b,c);}));
+    A.push({k:'num',ref:'§2',q:'부등식 '+polyStr([a,b])+' '+HS[op]+' '+sg(c)+' 을 만족하는 정수 중 가장 큰 수는 얼마입니까?',ans:ans,
+      why:'양변에서 '+b+' 를 빼면 '+polyStr([a,0])+' '+HS[op]+' '+sg(c-b)+' 입니다. 양변을 '+pr(a)+' 로 나누는데 '+pr(a)+' 가 음수여서 부등호가 뒤집혀 <b>x '+HS[fop]+' '+fstr(e)+'</b> 입니다. 끝점 '+fstr(e)+' 는 해가 아니므로 해인 가장 큰 정수는 <b>'+ans+'</b> 입니다.',okm:'실험 2 에서 a 를 음수로 놓고 마지막 단계까지 가 보면 같은 과정을 볼 수 있습니다.'});})();
+  /* 2 · 방향 고르기 */
+  (function(){var a=-4,c=12,op='ge',e=fr(c,a),tt=fval(e)-2,fop=flipOp(op),right='x '+HS[fop]+' '+fstr(e),e2=fstr({n:-e.n,d:e.d});
+    A.push({k:'mc',ref:'§1 · §2',q:'부등식 '+polyStr([a,0])+' '+HS[op]+' '+c+' 의 해는 어느 것입니까?',right:right,wrong:['x '+HS[op]+' '+fstr(e),'x '+HS[fop]+' '+e2,'x '+HS[op]+' '+e2],pos:1,
+      why:'양변을 '+pr(a)+' 로 나눕니다. '+pr(a)+' 가 음수이므로 ≥ 가 ≤ 로 뒤집혀 <b>'+right+'</b> 입니다. 시험 삼아 x = '+sg(tt)+' 를 넣으면 처음 식은 '+pr(a)+' × '+pr(tt)+' = '+(a*tt)+' ≥ '+c+' 로 '+(a*tt>=c?'참':'거짓')+'이고, 뒤집은 식 '+right+' 에서도 '+sg(tt)+' '+HS[fop]+' '+fstr(e)+' 는 '+(holds(fop,tt,fval(e))?'참':'거짓')+'입니다. 뒤집지 않은 x '+HS[op]+' '+fstr(e)+' 에서는 '+(holds(op,tt,fval(e))?'참':'거짓')+'이어서 어긋납니다.'});})();
+  /* 3 · 자연수 해의 개수 */
+  (function(){var a=2,b=-3,c=9,op='le',n=setOf(function(i){return holds(op,a*i+b,c);},1,100).length,e=fr(c-b,a);
+    A.push({k:'num',ref:'§2',q:'부등식 '+polyStr([a,b])+' '+HS[op]+' '+c+' 을 만족하는 자연수(1, 2, 3, …)는 모두 몇 개입니까?',ans:n,
+      why:'양변에 '+(-b)+' 를 더하면 '+polyStr([a,0])+' '+HS[op]+' '+(c-b)+' 이고 양변을 '+a+' 로 나누면 <b>x '+HS[op]+' '+fstr(e)+'</b> 입니다. 끝점 '+fstr(e)+' 도 해이므로 해인 자연수는 1 부터 '+fstr(e)+' 까지 <b>'+n+'</b> 개입니다.',okm:'실험 2 에서 ≤ 로 놓으면 끝점이 속이 찬 원으로 칠해집니다.'});})();
+  /* 4 · 끝점 표시 */
+  (function(){var op='lt',r=2,hollow=!nonstrict(op),left=(op==='lt'||op==='le');
+    function nm(h,l){return (h?'속이 빈 원':'속이 찬 원')+' · '+(l?'왼쪽':'오른쪽')+' 방향';}
+    A.push({k:'mc',ref:'§2',q:'부등식 x '+HS[op]+' '+r+' 을 수직선에 나타낼 때 끝점 '+r+' 의 모양과 칠하는 방향은 어느 것입니까?',right:nm(hollow,left),wrong:[nm(!hollow,left),nm(hollow,!left),nm(!hollow,!left)],pos:3,
+      why:'&lt; 는 끝점이 해에 들어가지 않으므로 속이 빈 원입니다. x 가 '+r+' 보다 작은 수 전체이므로 '+r+' 의 왼쪽을 칠합니다. 정답은 <b>'+nm(hollow,left)+'</b> 입니다.'});})();
+  /* 5 · 이차부등식 정수 해의 개수 */
+  (function(){var a=1,b=-2,c=-8,op='lt',Q=qroots(a,b,c),sol=setOf(function(i){return holds(op,a*i*i+b*i+c,0);},-60,60);
+    A.push({k:'num',ref:'§3',q:'부등식 '+polyStr([a,b,c])+' '+HS[op]+' 0 을 만족하는 정수는 모두 몇 개입니까?',ans:sol.length,
+      why:'좌변을 인수분해하면 '+facStr([-Q.rs[0].n,-Q.rs[1].n])+' 이고 근은 '+fstr(Q.rs[0])+' 과 '+fstr(Q.rs[1])+' 입니다. 포물선이 위로 열려 있으므로 가로축 아래인 곳은 두 근 사이, 곧 <b>'+fstr(Q.rs[0])+' &lt; x &lt; '+fstr(Q.rs[1])+'</b> 입니다. 두 근은 해가 아니므로 정수는 '+sol.join(', ')+' 로 <b>'+sol.length+'</b> 개입니다.',okm:'실험 3 에서 b = '+sg(b)+', c = '+sg(c)+' 로 놓으면 같은 그래프입니다.'});})();
+  /* 6 · 해가 아닌 정수의 개수 */
+  (function(){var a=1,b=-5,c=4,op='gt',Q=qroots(a,b,c),non=scan(function(i){return !holds(op,a*i*i+b*i+c,0);});
+    A.push({k:'num',ref:'§3',q:'부등식 '+polyStr([a,b,c])+' '+HS[op]+' 0 을 만족하지 않는 정수는 모두 몇 개입니까?',ans:non.length,
+      why:'근은 '+fstr(Q.rs[0])+' 과 '+fstr(Q.rs[1])+' 이고 포물선이 위로 열려 있으므로 가로축 위인 곳은 두 근 바깥, 곧 <b>x &lt; '+fstr(Q.rs[0])+' 또는 x &gt; '+fstr(Q.rs[1])+'</b> 입니다. 해가 아닌 정수는 두 근과 그 사이의 '+non.join(', ')+' 로 <b>'+non.length+'</b> 개입니다. 근은 &gt; 에서 해가 아니라는 점에 주의하세요.',okm:'실험 3 에서 부등호를 ≥ 로 바꾸면 두 근도 해에 들어갑니다.'});})();
+  /* 7 · 판별식이 음수 */
+  (function(){var a=1,b=0,c=4,op='gt',Dv=b*b-4*a*c;
+    A.push({k:'mc',ref:'§3',q:'부등식 '+polyStr([a,b,c])+' '+HS[op]+' 0 의 해는 어느 것입니까?',right:'모든 실수',wrong:['x &lt; −2 또는 x &gt; 2','해가 없습니다','x ≠ 0 인 모든 수'],pos:0,
+      why:'판별식 D = '+pr(b)+'² − 4 × '+a+' × '+c+' = <b>'+sg(Dv)+'</b> 로 음수이므로 포물선이 가로축에 닿지 않습니다. 포물선이 위로 열려 있어 모든 x 에서 가로축 위이므로 '+polyStr([a,b,c])+' &gt; 0 은 늘 참이고 해는 <b>모든 실수</b> 입니다. x = 0 을 넣어도 '+c+' &gt; 0 으로 참이어서 다른 보기는 틀립니다.'});})();
+  /* 8 · 중근 */
+  (function(){var a=1,b=-6,c=9,op='le',Dv=b*b-4*a*c;
+    A.push({k:'mc',ref:'§3',q:'부등식 '+polyStr([a,b,c])+' '+HS[op]+' 0 의 해는 어느 것입니까?',right:'x = 3 하나만',wrong:['x ≥ 3 인 모든 수','해가 없습니다','x ≠ 3 인 모든 수'],pos:2,
+      why:'판별식 D = '+pr(b)+'² − 4 × '+a+' × '+c+' = <b>'+Dv+'</b> 이므로 중근 x = 3 하나입니다. 좌변은 (x − 3)² 이어서 0 이상이고, 0 이하이려면 0 이어야 하므로 <b>x = 3 하나</b> 뿐입니다. 예를 들어 x = 4 를 넣으면 '+y3(a,b,c,4)+' ≤ 0 이 거짓입니다.'});})();
+  /* 9 · 집합 */
+  (function(){var Uu=[1,2,3,4,5,6,7,8],Aa=[1,2,3,5],Bb=[2,3,6,7],Bc=Uu.filter(function(v){return Bb.indexOf(v)<0;}),r=Aa.filter(function(v){return Bc.indexOf(v)>=0;});
+    A.push({k:'num',ref:'§4',q:'U = {1, 2, 3, 4, 5, 6, 7, 8}, A = {'+Aa.join(', ')+'}, B = {'+Bb.join(', ')+'} 일 때 A ∩ Bᶜ 의 원소는 모두 몇 개입니까?',ans:r.length,
+      why:'Bᶜ 은 U 에서 B 의 원소를 뺀 {'+Bc.join(', ')+'} 입니다. A 의 원소 중 Bᶜ 에도 있는 것은 {'+r.join(', ')+'} 이므로 A ∩ Bᶜ 의 원소는 <b>'+r.length+'</b> 개입니다.',okm:'실험 4 에서 A 와 B 를 이렇게 놓고 연산을 눌러 확인할 수 있습니다.'});})();
+  /* 10 · 충분조건 */
+  (function(){var m=5,n=2,P=setOf(function(v){return v>m;},-8,8),Q=setOf(function(v){return v>n;},-8,8),pq=P.every(function(v){return Q.indexOf(v)>=0;}),qp=Q.every(function(v){return P.indexOf(v)>=0;});
+    var right=pq&&qp?'필요충분조건':(pq?'충분조건':(qp?'필요조건':'충분조건도 필요조건도 아님'));
+    A.push({k:'mc',ref:'§6',q:'「x &gt; '+m+' 이면 x &gt; '+n+' 이다」에서 x &gt; '+m+' 은 x &gt; '+n+' 이기 위한 어떤 조건입니까?',right:right,wrong:['충분조건','필요조건','필요충분조건','충분조건도 필요조건도 아님'].filter(function(z){return z!==right;}),pos:1,
+      why:'p 를 x &gt; '+m+', q 를 x &gt; '+n+' 이라 하면 P = {'+P.join(', ')+'} 이 Q = {'+Q.join(', ')+'} 안에 모두 들어 있으므로 p → q 가 참입니다. 거꾸로 Q 에는 '+Q.filter(function(v){return P.indexOf(v)<0;})[0]+' 처럼 P 에 없는 원소가 있어 q → p 는 거짓입니다. p → q 만 참이므로 p 는 q 이기 위한 <b>'+right+'</b> 입니다.',okm:'실험 6 에서 m = '+m+', n = '+n+' 으로 놓으면 같은 모양입니다.'});})();
+  /* 11 · 부정 */
+  (function(){function orig(v){return v>2||v<=-1;}
+    var right='x ≤ 2 이고 x &gt; −1',wrong=['x ≤ 2 또는 x &gt; −1','x &gt; 2 이고 x ≤ −1','x ≤ 2 이고 x ≤ −1'],
+      tests=[function(v){return v<=2&&v>-1;},function(v){return v<=2||v>-1;},function(v){return v>2&&v<=-1;},function(v){return v<=2&&v<=-1;}],
+      okIdx=tests.map(function(f){return scan(function(v){return f(v)===!orig(v);}).length===121;});
+    A.push({k:'mc',ref:'§8.3',q:'조건 「x &gt; 2 또는 x ≤ −1」의 부정은 어느 것입니까?',right:right,wrong:wrong,pos:3,
+      why:'드모르간 법칙에 따라 「또는」의 부정은 두 부정의 「이고」입니다. x &gt; 2 의 부정은 x ≤ 2, x ≤ −1 의 부정은 x &gt; −1 이므로 <b>'+right+'</b> 입니다. 정수 −60 부터 60 까지 직접 견주면 이 보기만 원래 조건과 늘 반대로 참·거짓이 갈립니다'+(okIdx[0]&&!okIdx[1]&&!okIdx[2]&&!okIdx[3]?'.':' (확인 필요).')});})();
+  /* 12 · 산술평균 ≥ 기하평균 로 최솟값 */
+  (function(){var w=16,mn=2*Math.sqrt(w),xx=Math.sqrt(w);
+    A.push({k:'num',ref:'§8.2',q:'x &gt; 0 일 때 x + '+w+' / x 의 최솟값은 얼마입니까?',ans:mn,
+      why:'두 항 x 와 '+w+' / x 의 곱은 x × '+w+' / x = '+w+' 로 일정합니다. 그러므로 x + '+w+' / x ≥ 2√('+w+') = 2 × '+xx+' = <b>'+mn+'</b> 이고, 등호는 x = '+w+' / x, 곧 x = '+xx+' 일 때입니다.',okm:'실험 8 에서 w = 9 로 놓으면 같은 모양의 곡선이 그려집니다.'});})();
+  /* 13 · 합이 정해진 두 양수의 곱의 최댓값 */
+  (function(){var s=10,mxv=(s/2)*(s/2);
+    A.push({k:'num',ref:'§8.2',q:'양수 a, b 가 a + b = '+s+' 를 만족할 때 곱 ab 의 최댓값은 얼마입니까?',ans:mxv,
+      why:'(a + b) / 2 ≥ √(ab) 의 양변을 제곱하면 ab ≤ ((a + b) / 2)² = ('+s+' / 2)² = <b>'+mxv+'</b> 입니다. 등호는 a = b = '+(s/2)+' 일 때이고, 예를 들어 a = '+(s/2-1)+', b = '+(s/2+1)+' 이면 곱이 '+((s/2-1)*(s/2+1))+' 으로 더 작습니다.',okm:'실험 7 의 읽기 칸 마지막 줄에서 같은 부등식을 볼 수 있습니다.'});})();
+  A.forEach(function(it){it.why=it.why.replace(/(^|[^0-9A-Za-z])-(?=\d)/g,'$1−');});
+  buildEx('exA',A);
+}
+buildAllEx();
+
+/* ── 본문 속 수치 채우기 ── */
+function fillText(){
+  var i,E1={a:3,b:-4,c:11},h='<table><tr><th class="l">x</th>';
+  for(i=1;i<=7;i++)h+='<th>'+i+'</th>';
+  h+='</tr><tr><th class="l">'+polyStr([E1.a,E1.b])+' 의 값</th>';
+  var below=[];
+  for(i=1;i<=7;i++){var v=E1.a*i+E1.b;if(v<E1.c)below.push(i);h+='<td'+(v<E1.c?' class="cur"':'')+'>'+sg(v)+'</td>';}
+  h+='</tr><tr><th class="l">'+E1.c+' 과 견주면</th>';
+  for(i=1;i<=7;i++){var v2=E1.a*i+E1.b;h+='<td>'+rel3(v2,E1.c)+'</td>';}
+  rd('t1tab',h+'</tr></table>');
+  out('t1c',String(E1.c));out('t1c2',String(E1.c));
+  var eq5=[1,2,3,4,5,6,7].filter(function(i){return E1.a*i+E1.b===E1.c;})[0],half=eq5-0.5;
+  out('t1say','3x − 4 가 '+E1.c+' 보다 작은 x 는 '+below.join(', ')+' 이고, x = '+eq5+' 에서는 값이 '+E1.c+' 로 같아지며, 그보다 큰 x 에서는 '+E1.c+' 보다 큽니다. 정수 사이의 수도 있습니다. x = '+fm(half,1)+' 을 넣으면 '+E1.a+' × '+fm(half,1)+' − '+(-E1.b)+' = '+fm(E1.a*half+E1.b,1)+' 이어서 '+E1.c+' 보다 작으니 이것도 해입니다.');
+  var p0=1,q0=3,add=2,mu=-1;
+  out('t1a',String(p0));out('t1b',String(q0));out('t1p',String(add));
+  out('t1pr',sg(p0+add)+' '+rel3(p0+add,q0+add)+' '+sg(q0+add));
+  out('t1m',sg(mu));
+  out('t1mr','두 수가 '+sg(p0*mu)+' 과 '+sg(q0*mu)+' 이 되는데, 처음 방향대로 '+sg(p0*mu)+' < '+sg(q0*mu)+' 이라고 쓰면 '+(p0*mu<q0*mu?'참':'거짓')+'입니다(실제로는 '+sg(p0*mu)+' '+rel3(p0*mu,q0*mu)+' '+sg(q0*mu)+').');
+  /* §2 */
+  var e2=fr(E1.c-E1.b,E1.a);
+  out('t2c',String(E1.c));out('t2p',String(-E1.b));out('t2s1',polyStr([E1.a,0])+' < '+(E1.c-E1.b));out('t2s2','x < '+fstr(e2));
+  var na=-2,nc=6,ne=fr(nc,na);
+  out('t2n1',polyStr([na,0])+' < '+nc);out('t2n2',sg(na));out('t2n3','x > '+fstr(ne));
+  /* §3 */
+  var Q3=qroots(1,-1,-6),r1=fval(Q3.rs[0]),r2=fval(Q3.rs[1]);
+  out('t3e',polyStr([1,-1,-6])+' < 0');out('t3f',facStr([-r1,-r2]));out('t3r',sg(r1)+' 와 '+sg(r2));
+  var reps=[r1-1,(r1+r2)/2,r2+1],f1=function(xv){return xv-r1;},f2=function(xv){return xv-r2;};
+  var t='<table><tr><th class="l">구간</th><th>x &lt; '+sg(r1)+'</th><th>'+sg(r1)+' &lt; x &lt; '+sg(r2)+'</th><th>x &gt; '+sg(r2)+'</th></tr>';
+  function sw(v){return v>0?'양수':(v<0?'음수':'0');}
+  t+='<tr><th class="l">대표로 고른 x</th>'+reps.map(function(v){return '<td>'+fm(v,1)+'</td>';}).join('')+'</tr>';
+  t+='<tr><th class="l">'+lin(-r1)+'</th>'+reps.map(function(v){return '<td>'+fm(f1(v),2)+' ('+sw(f1(v))+')</td>';}).join('')+'</tr>';
+  t+='<tr><th class="l">'+lin(-r2)+'</th>'+reps.map(function(v){return '<td>'+fm(f2(v),2)+' ('+sw(f2(v))+')</td>';}).join('')+'</tr>';
+  t+='<tr><th class="l">곱</th>'+reps.map(function(v){var p=f1(v)*f2(v);return '<td>'+fm(p,3)+' ('+sw(p)+')</td>';}).join('')+'</tr>';
+  t+='<tr><th class="l">'+polyStr([1,-1,-6])+' 의 값</th>'+reps.map(function(v){var p=y3(1,-1,-6,v);return '<td>'+fm(p,3)+'</td>';}).join('')+'</tr></table>';
+  rd('t3tab',t);
+  var neg=reps.map(function(v,k){return {k:k,p:f1(v)*f2(v)};}).filter(function(o){return o.p<0;})[0];
+  out('t3say','곱이 0 보다 작은 구간은 '+(neg.k===1?sg(r1)+' < x < '+sg(r2):'?')+' 하나입니다. 두 근 '+sg(r1)+' 와 '+sg(r2)+' 에서는 곱이 0 이어서 < 0 에는 들어가지 않습니다. 곱의 값과 이차식의 값은 구간마다 같습니다.');
+  /* §4 */
+  var a4=[1,2,3],b4=[2,3,4],U4=[1,2,3,4,5,6];
+  out('t4a',a4.join(', '));out('t4b',b4.join(', '));
+  out('t4u',U4.filter(function(v){return a4.indexOf(v)>=0||b4.indexOf(v)>=0;}).join(', '));
+  out('t4i',U4.filter(function(v){return a4.indexOf(v)>=0&&b4.indexOf(v)>=0;}).join(', '));
+  out('t4c',U4.filter(function(v){return a4.indexOf(v)<0;}).join(', '));
+  /* §5 */
+  out('t5l',sg(r1));out('t5r',sg(r2));out('t5l2',sg(r1));out('t5r2',sg(r2));
+  /* §9 */
+  var xs=[r1,0,r2+1];
+  out('t9e',polyStr([1,-1,-6]));
+  out('t9x1',sg(xs[0]));out('t9y1',sg(y3(1,-1,-6,xs[0])));out('t9x2',sg(xs[1]));out('t9y2',sg(y3(1,-1,-6,xs[1])));out('t9x3',sg(xs[2]));out('t9y3',sg(y3(1,-1,-6,xs[2])));
+}
+fillText();
+
+/* ── 그리기 모음 · 테마·크기 변화에 다시 그림 ── */
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();draw9();}
+drawAll();
+var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+
+})();
+
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
