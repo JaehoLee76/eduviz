@@ -228,7 +228,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem">맞히는 일의 잣대에는 이름이 필요합니다. 집마다 (실제 가격 − 예측 가격) 을 구해 제곱하고, 평균을 낸 뒤 제곱근을 씌운 수가 <b>RMSE (root mean squared error, 평균 제곱 오차의 제곱근)</b> 입니다. 제곱해서 평균 낸 것을 제곱근으로 되돌렸으니 가격과 같은 단위(억원)이고, 작을수록 정확합니다. 큰 빗나감일수록 제곱에서 더 무겁게 셉니다.</p>
 <div class="eq">
   <span class="eqlab">RMSE (n 은 채점하는 집 수, y 는 실제 가격, ŷ 은 예측 가격)</span>
-  <math display="block"><mi>RMSE</mi><mo>=</mo><msqrt><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>ŷ</mi><mi>i</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></msqrt></math>
+  <math display="block"><mi>RMSE</mi><mo>=</mo><msqrt><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>ŷ</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></msqrt></math>
 </div>
 <p style="font-size:.94rem">8장의 <b>잔차 표준오차 s</b> 와는 나누는 수만 다릅니다. RMSE 는 제곱 오차의 합을 채점하는 집 수 n 으로 나누고, s 는 훈련 집 수에서 계수의 수(절편 포함)를 뺀 수로 나눕니다(계수를 맞추는 데 쓴 몫을 보정). 평수+연식 직선에서 훈련 RMSE 는 <b><span class="qv-tr1"></span></b>, s 는 <b><span class="qv-s1"></span></b>입니다. 8장의 R² 는 훈련 자료 위의 값이라 열을 더하면 오르기만 할 뿐 새 집의 점수가 아니므로, 예측에서는 R² 대신 떼어 둔 시험 조의 RMSE 를 봅니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 평수만 넣었을 때와 연식을 함께 넣었을 때 <b>평수 계수</b>가 어떻게 달라지는지 2) 가격과 아무 관계가 없는 우편번호 끝자리를 넣으면 그 계수의 t 와 시험 RMSE 가 어떻게 되는지 3) 훈련 RMSE 와 시험 RMSE 의 차이를 보세요. 이 절의 숫자는 모두 시험 50채 한 번의 값입니다. 아래 그림의 점은 시험 50채이고, 점이 대각선에서 떨어진 거리가 그 집의 빗나감입니다. 모델은 훈련 조 150채로만 맞춘 것입니다.</div>

@@ -215,6 +215,7 @@ git push origin main && gh api -X POST repos/JaehoLee76/eduviz/pages/builds
 - **계산 결과 숫자는 그대로 JS 가 넣는다**(골든룰): `<mn id="m_phi0">` 처럼 자리를 만들고 값을 주입한다. 수식 모양은 MathML, 숫자는 실계산.
 - **무엇을 MathML 로 쓰나**: 정의식·공식(정규분포 밀도, χ²·t·F 정의, 분산 공식 등). **계산 과정·표 형태 출력**(제곱합 계산 내역, 분산분석표)은 `<pre>` 모노스페이스가 더 읽기 쉬우므로 그대로 둔다.
 - **일반형 → 표준형 순서**: 교재에 나오는 모양(상수를 앞에)으로 쓰고, 일반형을 먼저 보인 뒤 변환으로 표준형이 나오게 한다. `1/(σ√(2π))·e^(−(x−μ)²/(2σ²))` 를 건너뛰고 표준형만 주면 시험장에서 본 식과 이어지지 않는다.
+- **구조 검사(2026-12-04)**: `python3 tools/mathml_check.py` — msub·msup·mfrac 등은 자식 2개, msubsup·munderover 는 3개여야 한다. 닫는 태그가 빠지면 괄호가 첨자 안으로 들어가 극한이 「−22」처럼 붙는다(빅데이터·Agent Lab 7편에서 실제 발생). 수식을 넣거나 고친 뒤 커밋 전에 돌려 위반 0.
 - **검증은 눈으로**: MathML 은 텍스트 추출이 뒤엉켜 나오므로 **요소만 잘라 스크린샷**해 **라이트·다크 둘 다** 확인한다(크롬 디버깅 프로토콜 `Page.captureScreenshot` + `clip`; 좌표는 `rect + scrollX/scrollY`, `captureBeyondViewport:true`). 그다음 `node tools/ui_check.mjs`.
 - 터미널 답변은 이 규칙과 무관하다 — 거기서는 LaTeX 금지·유니코드 평문(전역 `/math-notation`)을 그대로 지킨다. **매체가 다르면 표기도 다르다.**
 
