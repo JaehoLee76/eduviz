@@ -23,5 +23,9 @@ window.ADP_LABS = [
   { no:'0005', href:'labs/0005-calc03-derivatives.html', part:'미적분학', type:'도함수', order:'3장',
     title:'도함수 — 기울기를 모은 함수', sub:'3장 · 거듭제곱 규칙·속도와 가속도·sin·e',
     desc:'접선 기울기를 함수로 모으고, 거듭제곱·sin·지수의 도함수를 실험으로 확인하며 e 의 두 정의가 같은 수임을 봅니다.',
+    done:true },
+  { no:'0006', href:'labs/0006-calc04-differentiation-rules.html', part:'미적분학', type:'미분법', order:'4장',
+    title:'미분법 — 곱·몫·합성을 푸는 규칙', sub:'4장 · 곱·몫·연쇄법칙·음함수·선형근사',
+    desc:'잘못 쓴 규칙이 틀리는 것을 먼저 보고, 곱·몫·연쇄법칙·음함수 미분·선형근사를 실험으로 세우며 거듭제곱 규칙을 모든 지수로 넓힙니다.',
     done:true }
 ];

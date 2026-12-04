@@ -2,7 +2,7 @@
    목적: 홈 화면에 추가한 뒤 오프라인에서도 허브·문서가 열리게 한다.
    범위: 이 파일이 있는 calclab/ 아래만 덮는다. 공용 스크립트(../adp/…)는 범위 밖이지만 캐시 목록에는 넣을 수 있다.
    전략: 문서는 network-first(최신 우선·오프라인이면 캐시), 그 밖은 cache-first. */
-const CACHE_NAME = 'calclab-v5';
+const CACHE_NAME = 'calclab-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,8 @@ const CORE_ASSETS = [
   './labs/0001-calculus-from-zero.html',
   './labs/0003-calc01-functions-models.html',
   './labs/0004-calc02-limits-continuity.html',
-  './labs/0005-calc03-derivatives.html'
+  './labs/0005-calc03-derivatives.html',
+  './labs/0006-calc04-differentiation-rules.html'
 ];
 
 self.addEventListener('install', function(evt){
