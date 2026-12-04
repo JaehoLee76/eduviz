@@ -1,0 +1,1247 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>실수 — 막힐 때마다 넓어진 수 · 1장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="자연수에서 정수, 유리수, 무리수, 실수까지 계산이 막힐 때마다 수가 넓어진 길을 직접 만져 보고, 약수·소수(素數)·제곱근까지 다루는 수학 1장">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:1em;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent);scroll-margin-top:70px}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;font-size:.88rem;line-height:1.55;margin:.6rem 0;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.blk{border-top:2px solid var(--accent);padding-top:1px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 1장 · 실수</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 1장 실수</p>
+  <h1>실수 — 막힐 때마다 넓어진 수</h1>
+  <p class="goal">수는 한꺼번에 생기지 않았습니다. 세는 수에서 시작해, 계산이 막힐 때마다 그 막힌 자리를 메우는 새 수가 하나씩 더해졌습니다. 이 장에서는 막히는 순간을 직접 만나고, 새 수에 이름을 붙이고, 계산으로 확인합니다. 그다음 수의 속(약수와 소수(素數))과 제곱근을 다룹니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 0장을 읽으셨다면 준비는 충분합니다. 필요한 낱말은 쓰기 전에 그 자리에서 풉니다.<br>
+  <b>읽기 전 약속.</b> 이 문서에서 <b>소수</b>는 언제나 소수(素數), 곧 1 과 자기 자신으로만 나누어떨어지는 수를 뜻합니다. 소수점이 찍힌 수는 <b>소수점 수</b>라고 부릅니다.<br>
+  <b>학습 동선.</b> 0장 다음이 이 장이고, 이 장 다음은 2장 「식」입니다. 2장부터는 장면형(애니메이션과 안내자 도형이)으로 열립니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">세는 수에서 뺄셈이 막히는 자리를 만납니다</td><td class="l">센 수, 빼는 수</td></tr>
+<tr><td>§2</td><td class="l">0 과 음수를 만들어 정수로 넓힙니다</td><td class="l">수직선 위 점 끌기</td></tr>
+<tr><td>§3</td><td class="l">나눗셈이 막히는 자리에 분수를 놓고, 소수점 수로 바꿔 봅니다</td><td class="l">분모 한도, 분자·분모</td></tr>
+<tr><td>§4</td><td class="l">분수로 쓸 수 없는 수 √2 를 만납니다</td><td class="l">자릿수, 분모</td></tr>
+<tr><td>§5</td><td class="l">수 체계를 실수로 모으고 분류합니다</td><td class="l">수 고르기</td></tr>
+<tr><td>§6</td><td class="l">덧셈·뺄셈을 수직선 위의 걷기로 읽습니다</td><td class="l">연산, a, b</td></tr>
+<tr><td>§7</td><td class="l">두 수의 크기를 견주고 절댓값과 구별합니다</td><td class="l">a, b</td></tr>
+<tr><td>§8</td><td class="l">약수와 배수를 곱셈의 짝으로 봅니다</td><td class="l">자연수 n</td></tr>
+<tr><td>§9</td><td class="l">소수(素數)를 체로 가려냅니다</td><td class="l">체의 단계</td></tr>
+<tr><td>§10</td><td class="l">넓이에서 변으로, 제곱근을 만듭니다</td><td class="l">넓이 a</td></tr>
+<tr><td>§11</td><td class="l">근호를 간단히 하는 법과 그 한계를 봅니다</td><td class="l">자연수 n, a, b</td></tr>
+<tr><td>§12</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+<tr><td>§13</td><td class="l">심화 · √2 가 무리수인 이유, 순환소수와 분수, 소수(素數)의 무한함</td><td class="l">짝홀, 순환마디, 소수의 개수</td></tr>
+<tr><td>§14</td><td class="l">이 장을 정리하고 2장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>세는 수 — 그리고 뺄셈이 막히는 자리</h2>
+<p>수는 셈에서 시작했습니다. 양을 한 마리, 두 마리, 세 마리 하며 셀 때 쓰는 수 1, 2, 3, … 을 <b>자연수</b>라고 부릅니다. 자연수는 끝이 없습니다. 어떤 자연수에 1 을 더하면 늘 다음 자연수가 나오기 때문입니다. 이 문서에서 자연수는 1 부터 시작합니다.</p>
+<p>수를 점으로 놓은 곧은 선을 <b>수직선</b>이라 합니다. 오른쪽으로 갈수록 큰 수이고, 한 칸은 1 입니다. 자연수끼리는 더해도 곱해도 자연수가 나옵니다. 그러면 빼기는 어떨까요? 센 수 n 에서 m 을 빼는 일을 수직선 위에서 해 봅니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 세고, 빼 보기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「다음 수 세기」를 누르면 센 수 n 이 하나씩 늘고, 수직선에 점이 하나씩 켜집니다.</li>
+      <li>「빼는 수 m」을 키우면 고리 모양의 결과가 왼쪽으로 걸어갑니다. 결과가 자연수가 놓인 자리(주황 띠)를 벗어나는 순간을 찾아보세요.</li>
+      <li>n 을 바꾸면 벗어나는 순간(m 의 값)이 어떻게 달라지는지 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv1" aria-label="수직선 위에 1부터 n까지 점이 켜져 있고, n에서 m칸 왼쪽으로 간 자리에 고리가 놓인 그림"></canvas>
+  <div class="ctrl"><label for="s1n">센 수 n (1 부터 n 까지)</label><input type="range" id="s1n" min="1" max="10" step="1" value="7"><output id="s1no"></output></div>
+  <div class="ctrl"><label for="s1m">빼는 수 m (왼쪽으로 가는 칸 수)</label><input type="range" id="s1m" min="0" max="12" step="1" value="3"><output id="s1mo"></output></div>
+  <div class="btns"><button type="button" id="b1a">다음 수 세기</button><button type="button" id="b1b">처음 값으로 (n = 7, m = 3)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>센 수</span>
+    <span><span class="sw" style="background:var(--d)"></span>n 의 자리(금색 테두리)</span>
+    <span><span class="sw" style="background:var(--r)"></span>결과가 자연수인 경우</span>
+    <span><span class="sw" style="background:var(--p)"></span>결과가 자연수가 아닌 경우</span>
+  </div>
+  <div class="read" id="r1"></div>
+</div>
+
+<div class="qna" data-q="왜 0 은 자연수가 아닌가요?">이 문서는 셈에서 출발해 자연수를 1 부터로 약속했습니다. 아무것도 세지 않은 상태를 나타내는 0 은 §2 에서 따로 만들어 붙입니다. 책에 따라서는 0 을 자연수에 넣기도 하는데, 어느 쪽으로 약속해도 뒤에 나오는 정수·유리수 이야기는 달라지지 않습니다.</div>
+<div class="bridge">빼는 수 m 이 n 보다 작을 때만 결과가 자연수로 남습니다. m 이 n 과 같으면 0 칸의 자리가 되고, m 이 더 크면 0 보다 왼쪽에 닿는데, 자연수에는 그 자리가 없습니다. 계산이 막힌 것입니다. 이 장의 이야기는 막힐 때마다 수를 새로 만드는 것입니다. 다음 절에서 이 막힌 자리에 이름을 붙입니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>0 과 음수 — 정수</h2>
+<p>3 에서 5 를 빼면 얼마일까요? 자연수만으로는 답이 없습니다. 그래서 두 가지를 새로 만듭니다. 하나는 '아무것도 없음'을 나타내는 <b>0</b>입니다. 다른 하나는 기준보다 모자란 쪽을 나타내는 <b>음수</b>입니다. 빚, 영하의 기온, 해수면 아래의 깊이가 음수가 쓰이는 예입니다. 음수는 자연수 앞에 − 를 붙여 −1, −2, −3, … 으로 씁니다.</p>
+<p>자연수(양의 정수), 0, 음수(음의 정수)를 모두 모은 수를 <b>정수</b>라고 합니다. 수직선에서 0 은 가운데이고, v 와 −v 는 0 을 가운데에 두고 서로 반대편의 같은 거리에 있습니다. 이 둘을 서로의 <b>반대수</b>라고 부르겠습니다. 점을 끌어 확인해 보세요.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 수직선 위 정수 점 끌기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>금색 점을 마우스나 손가락으로 끌어 0 을 지나가 보세요. 읽기 칸의 분류가 어디서 바뀝니다.</li>
+      <li>점의 반대수는 0 의 반대편 어디에 놓이는지, 둘을 더하면 얼마인지 읽어 보세요.</li>
+      <li>§1 에서 막혔던 계산을 이 점으로 다시 해 보세요. 점에서 왼쪽으로 5 칸 가면 어디에 닿습니까?</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="−7부터 7까지의 수직선 위에 끌 수 있는 점이 하나 있고, 점의 반대수 자리가 점선 호로 이어진 그림"></canvas>
+  <div class="ctrl"><label for="s2v">점의 위치 v (끌기 대신 막대로도 됩니다)</label><input type="range" id="s2v" min="-6" max="6" step="1" value="3"><output id="s2vo"></output></div>
+  <div class="btns"><button type="button" id="b2a">처음 값으로 (v = 3)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--d)"></span>끄는 점 v</span>
+    <span><span class="sw" style="background:var(--b)"></span>반대수 −v</span>
+  </div>
+  <div class="read" id="r2"></div>
+</div>
+
+<div class="bridge">정수끼리는 더하기, 빼기, 곱하기를 해도 늘 정수가 나옵니다. §1 에서 막혔던 3 − 5 도 이제 정수 −2 로 답이 있습니다. 그런데 나누기는 어떨까요? 1 ÷ 2 는 정수 어느 자리에도 놓이지 않습니다. 다시 막혔습니다. 다음 절에서 이 빈자리에 분수를 놓습니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>정수 사이의 빈자리 — 분수와 유리수</h2>
+<p>정수는 수직선 위에 한 칸씩 띄엄띄엄 놓여 있습니다. 0 과 1 사이에 있는 양은 정수로 나타낼 수 없습니다. 이 빈자리를 메우는 수가 <b>분수</b>입니다. 두 정수 a, b (b 는 0 이 아님)로 a ÷ b 를 a/b 라고 쓴 것이 분수이고, a 를 분자, b 를 분모라고 부릅니다. 정수와 분수를 모두 모은 수, 곧 두 정수의 비 a/b 로 쓸 수 있는 수를 <b>유리수</b>라고 합니다. 정수 a 도 a/1 로 쓸 수 있으니 유리수입니다.</p>
+<p>1/2 과 2/4 는 같은 점을 가리킵니다. 분자와 분모를 공통으로 나눌 수 있는 수(공약수)가 1 뿐이 되도록 약분한 모양을 <b>기약분수</b>라 합니다. 아래 실험은 같은 점을 한 번만 세려고 기약분수만 셉니다. 분모를 키워 가며, 0 과 1 사이에 서로 다른 점이 얼마나 빽빽해지는지 봅니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 분모를 키우면 점이 얼마나 생기나</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>분모 한도가 2 일 때 점이 몇 개입니까? 한도를 하나씩 올려 보세요.</li>
+      <li>한도를 올릴 때마다 새로 생기는 점의 수가 같습니까? 읽기 칸의 분모별 개수를 보세요.</li>
+      <li>가장 가까운 두 점의 간격이 어떻게 줄어드는지 읽어 보세요.</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="0과 1 사이 수직선에 분모가 한도 이하인 기약분수의 점이 찍힌 그림"></canvas>
+  <div class="ctrl"><label for="s3d">분모 한도 D (분모가 D 이하인 분수)</label><input type="range" id="s3d" min="2" max="20" step="1" value="2"><output id="s3do"></output></div>
+  <div class="btns"><button type="button" id="b3a">처음 값으로 (D = 2)</button></div>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>분모가 D 이하인 기약분수 a/b (0 &lt; a/b &lt; 1)</span></div>
+  <div class="read" id="r3"></div>
+</div>
+
+<p>점의 간격은 0 이 되지 않고, 두 점 사이에는 늘 또 다른 점이 끼어 들어옵니다. 까닭은 두 유리수의 평균도 유리수이기 때문입니다.</p>
+<div class="eq">
+  <span class="eqlab">두 분수의 평균</span>
+  <math display="block"><mrow><mfrac><mrow><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>+</mo><mfrac><mi>c</mi><mi>d</mi></mfrac></mrow><mn>2</mn></mfrac><mo>=</mo><mfrac><mrow><mi>a</mi><mi>d</mi><mo>+</mo><mi>b</mi><mi>c</mi></mrow><mrow><mn>2</mn><mi>b</mi><mi>d</mi></mrow></mfrac></mrow></math>
+  <span class="note">a, b, c, d 는 정수이고 b, d 는 0 이 아닙니다. 오른쪽의 분자와 분모도 정수이므로 평균은 분수, 곧 유리수입니다.</span>
+</div>
+<p>예를 들어 <span id="t3a"></span> 과 <span id="t3b"></span> 의 평균은 <span id="t3c"></span> 이고, 이 값은 두 수 사이에 놓입니다. 이 평균을 되풀이하면 두 점 사이에 점을 몇 개든 끼울 수 있습니다. 이렇게 어느 두 유리수 사이에도 또 다른 유리수가 있는 성질을 <b>조밀하다</b>고 말합니다.</p>
+<div class="qna" data-q="1/2 과 2/4 는 같은 수인가요?">같은 점을 가리키므로 같은 수입니다. 분자와 분모를 둘 다 2 로 나누면 1/2 이 되고, 더 나눌 공약수가 없는 이 모양이 기약분수입니다. 실험 3 은 같은 점을 두 번 세지 않으려고 기약분수만 셉니다.</div>
+
+<h3>분수를 소수점 수로 바꾸면</h3>
+<p>분수 a/b 는 a ÷ b 이므로, 긴 나눗셈으로 소수점 수로 바꿀 수 있습니다. 소수점 아래에서 나눗셈이 나머지 0 으로 끝나면 <b>유한소수</b>이고, 같은 숫자 묶음이 끝없이 되풀이되면 <b>순환소수</b>입니다. 되풀이되는 묶음을 <b>순환마디</b>라고 합니다. 이 두 경우밖에 없는지, 나머지를 따라가며 확인해 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 긴 나눗셈과 나머지의 행로</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(1/7)에서 나머지가 어떤 순서로 방문되는지, 어느 나머지에서 되돌아오는지 보세요.</li>
+      <li>분모 b 를 바꿔 가며 나머지가 0 으로 끝나는 경우와 되돌아오는 경우를 찾아보세요.</li>
+      <li>나온 서로 다른 나머지의 개수가 늘 b 이하인지 읽기 칸에서 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="나머지 0부터 b−1까지가 원 둘레에 놓이고, 긴 나눗셈에서 나머지가 이어지는 순서가 화살표로 그려진 그림"></canvas>
+  <div class="ctrl"><label for="s4a">분자 a</label><input type="range" id="s4a" min="1" max="40" step="1" value="1"><output id="s4ao"></output></div>
+  <div class="ctrl"><label for="s4b">분모 b</label><input type="range" id="s4b" min="2" max="24" step="1" value="7"><output id="s4bo"></output></div>
+  <div class="btns"><button type="button" id="b4a">처음 값으로 (1/7)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>방문한 나머지</span>
+    <span><span class="sw" style="background:var(--r)"></span>나머지 0 (나눗셈이 끝남)</span>
+    <span><span class="sw" style="background:var(--p)"></span>되돌아오는 화살표</span>
+  </div>
+  <div class="read" id="r4"></div>
+  <div class="tbwrap" id="r4t"></div>
+</div>
+
+<p>나머지가 될 수 있는 값은 0 부터 b − 1 까지 b 가지뿐입니다. 그래서 b 번 안에 나머지가 0 이 되든가, 이미 나온 나머지가 다시 나오든가 둘 중 하나가 일어납니다. 이미 나온 나머지가 다시 나오면 그 뒤의 숫자는 처음부터 같은 순서로 되풀이됩니다. 따라서 <b>분수의 소수점 수는 언제나 유한소수이거나 순환소수</b>입니다.</p>
+<div class="bridge">이 결론을 거꾸로 읽으면 이런 질문이 생깁니다. 끝나지도 않고 되풀이되지도 않는 소수점 수가 있다면, 그 수는 어떤 분수로도 쓸 수 없습니다. 그런 수가 정말 있을까요? 다음 절에서 하나를 만납니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>분수로 쓸 수 없는 수 — 무리수 √2</h2>
+<p>한 변이 1 인 정사각형을 그리고 대각선을 긋습니다. 대각선의 길이를 d 라고 하겠습니다. 직각삼각형에서는 빗변의 제곱이 나머지 두 변의 제곱의 합과 같습니다(피타고라스 정리). 여기서 어떤 수의 <b>제곱</b>은 그 수를 두 번 곱한 값입니다.</p>
+<div class="eq">
+  <span class="eqlab">정사각형의 대각선</span>
+  <math display="block"><mrow><msup><mi>d</mi><mn>2</mn></msup><mo>=</mo><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo>=</mo><mn>2</mn></mrow></math>
+  <span class="note">제곱하면 2 가 되는 양수가 대각선의 길이입니다. 이 수를 √2 라고 씁니다. 근호 √ 의 일반적인 뜻은 §10 에서 다룹니다. 여기서는 √2 가 제곱하면 2 가 되는 양수라는 것만 씁니다.</span>
+</div>
+<p>√2 는 수직선 위에 놓이는 분명한 길이입니다. 그런데 이 길이를 분수로 쓸 수 있을까요? 먼저 소수점 수로 얼마인지 자릿수를 늘려 가며 봅니다. 아래 실험은 소수점 아래 k 자리까지의 수 중 제곱이 2 를 넘지 않는 가장 큰 수를 정수 계산만으로 찾습니다. 읽기 칸에서는 이 수를 r 로 적습니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · √2 를 자릿수로 조여 가기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「다음 자리」를 누르면 소수점 아래 자릿수 k 가 하나 늘고, 아래 선의 구간이 열 배로 좁아지며 √2 가 그 안에 머뭅니다.</li>
+      <li>읽기 칸의 두 제곱 사이에 2 가 끼어 있는데, 어느 자리에서도 2 와 딱 맞는 값은 나오지 않는지 보세요.</li>
+      <li>자릿수를 12 까지 올려 앞 자리 숫자가 되풀이되는 모양이 보이는지 살펴보세요.</li>
+    </ol></div>
+  <canvas id="cv5" aria-label="한 변이 1인 정사각형과 대각선 그림, 그 아래에 √2 를 감싸는 구간이 자릿수마다 좁아지는 수직선 그림"></canvas>
+  <div class="ctrl"><label for="s5k">소수점 아래 자릿수 k</label><input type="range" id="s5k" min="0" max="12" step="1" value="0"><output id="s5ko"></output></div>
+  <div class="btns"><button type="button" id="b5a">다음 자리</button><button type="button" id="b5b">처음 값으로 (k = 0)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>대각선과 √2 의 위치</span>
+    <span><span class="sw" style="background:var(--b)"></span>√2 를 감싸는 구간</span>
+  </div>
+  <div class="read" id="r5"></div>
+</div>
+
+<p>자릿수를 늘려도 끝이 없고, 눈에 보이는 자릿수만으로는 되풀이되는지 알 수 없습니다. 이번에는 분수로 √2 에 다가가 봅니다. 분모 b 를 정하면 √2 에 가장 가까운 분수 a/b 가 하나 정해집니다. a/b 가 정확히 √2 라면 제곱해서 a² = 2b² 가 되어야 합니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 분수로 √2 에 다가가기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>분모 b 를 키우면 가장 가까운 분수의 오차(√2 와의 차이)가 어떻게 달라지는지 그래프의 점을 보세요.</li>
+      <li>a² 과 2b² 의 차이가 0 이 되는 b 가 있는지 읽기 칸에서 확인하세요.</li>
+      <li>오차가 유난히 작은 b 에서 읽기 칸의 「가장 가까운 분수」가 바뀝니다.</li>
+    </ol></div>
+  <canvas id="cv6" aria-label="분모 b 가 1부터 60까지일 때, b마다 √2 에 가장 가까운 분수의 오차를 로그 눈금으로 찍은 그림"></canvas>
+  <div class="ctrl"><label for="s6q">분모 b</label><input type="range" id="s6q" min="1" max="60" step="1" value="5"><output id="s6qo"></output></div>
+  <div class="btns"><button type="button" id="b6a">처음 값으로 (b = 5)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>분모 b 마다 가장 가까운 분수의 오차</span>
+    <span><span class="sw" style="background:var(--d)"></span>지금 고른 b</span>
+  </div>
+  <div class="read" id="r6"></div>
+</div>
+
+<div class="qna" data-q="√2 가 분수가 아니라는 말은 계산기로 확인하면 안 되나요?">계산기는 √2 의 앞부분 몇 자리만 보여 줍니다. 앞 자리가 되풀이되지 않는다고 해서 끝까지 그렇다는 보장은 없습니다. 실험 6 도 분모를 60 까지만 확인한 것입니다. 분모가 아무리 커도 분수가 될 수 없다는 것은 계산이 아니라 증명으로 보입니다(§13.1).</div>
+<p>분수로 쓸 수 없는 수를 <b>무리수</b>라고 부릅니다. √2 가 그 첫 번째 예이고, 증명은 §13.1 에서 따라갑니다. §3 의 결론을 거꾸로 읽으면, 무리수를 소수점 수로 쓰면 유한하게 끝나지도 않고 되풀이되지도 않습니다. 분수의 소수점 수는 그 둘 중 하나여야 했기 때문입니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>수의 지도 — 실수와 분류</h2>
+<p>유리수와 무리수를 모두 모은 수를 <b>실수</b>라고 합니다. 실수는 수직선 위의 모든 점에 하나씩 짝지어지므로 빈자리가 없습니다. 빈자리가 없다는 말을 엄밀하게 다루는 일은 이 장 밖의 일이고, 수 체계 전체는 26장 「수 체계 — 확장의 여정」에서 한 번 더 정리합니다. 지금까지 만든 수를 한 줄로 분류하면 다음과 같습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>수 체계</th><th class="l">막혔던 계산</th><th class="l">새로 만든 것</th></tr>
+<tr><td>자연수</td><td class="l">3 − 5</td><td class="l">0 과 음수, 정수가 됩니다</td></tr>
+<tr><td>정수</td><td class="l">1 ÷ 2</td><td class="l">분수, 유리수가 됩니다</td></tr>
+<tr><td>유리수</td><td class="l">제곱해서 2 가 되는 수</td><td class="l">무리수, 실수가 됩니다</td></tr>
+<tr><td>실수</td><td class="l">제곱해서 −1 이 되는 수</td><td class="l">3장 「방정식」의 복소수</td></tr>
+</table></div>
+<p>실수의 분류는 이렇게 포개져 있습니다. 실수는 유리수와 무리수로 나뉘고, 유리수는 정수와 정수가 아닌 분수로 나뉘며, 정수는 자연수와 0 과 음의 정수로 나뉩니다. 수를 하나 골라 어느 칸에 놓이는지 확인해 보세요.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 수를 골라 분류하기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「3/4」와 「−6/3」을 차례로 골라 보세요. 둘 다 분수 모양인데 놓이는 칸이 다릅니다.</li>
+      <li>「√9」와 「√12」를 골라 보세요. 근호가 있어도 정수가 될 수 있습니다.</li>
+      <li>「0」을 골라 자연수 칸에 들어가는지 확인하세요.</li>
+    </ol></div>
+  <div class="btns" id="p7"></div>
+  <canvas id="cv7" aria-label="실수 안에 유리수, 그 안에 정수, 그 안에 자연수가 포개져 있고 고른 수가 놓인 칸이 표시된 그림"></canvas>
+  <div class="read" id="r7"></div>
+</div>
+
+<p>같은 수를 여러 모양으로 쓸 수 있으므로, 분류는 모양이 아니라 값으로 합니다. −6/3 은 약분하면 −2 이므로 정수이고, 0.25 는 25/100 = 1/4 이므로 유리수입니다. 정수의 제곱근이 정수가 아니면 그 수는 무리수입니다. 이 장에서는 √2 가 무리수임만 증명합니다(§13.1).</p>
+<p>π(원의 둘레를 지름으로 나눈 값 3.14159…)와 e(2.71828…, 14장 「극한」의 자연상수)도 무리수로 알려져 있지만 그 증명은 이 장 밖에 있습니다.</p>
+<div class="bridge">수를 모두 갖추었으니 이제 이 수들로 계산하고 크기를 견주는 일을 수직선 위에서 해 봅니다. 아직 막히는 계산이 하나 남아 있습니다. 제곱해서 −1 이 되는 수는 실수 중에 없습니다. 이 막힘은 3장 「방정식」에서 풉니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>덧셈과 뺄셈 — 수직선 위의 걷기</h2>
+<p>덧셈과 뺄셈을 수직선 위의 걷기로 읽으면 음수까지 한 번에 설명됩니다. a 에서 출발해 b 를 <b>더하면 오른쪽으로 b 칸</b>, <b>빼면 왼쪽으로 b 칸</b> 갑니다. 그런데 b 가 음수이면 '오른쪽으로 음수 칸'은 무슨 뜻일까요? 음수 칸은 같은 칸 수만큼 반대 방향으로 가는 것으로 읽기로 약속합니다. 그러면 음수를 더하면 왼쪽으로, 음수를 빼면 오른쪽으로 갑니다.</p>
+
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 더하기와 빼기의 걷기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>b 를 양수로 두고 「더하기」와 「빼기」를 번갈아 눌러, 걷는 방향이 어떻게 바뀌는지 보세요.</li>
+      <li>b 를 음수로 바꾸고 다시 번갈아 눌러 보세요. 방향이 뒤집힙니다.</li>
+      <li>「빼기」에서 읽기 칸의 a − b 와 a + (−b) 가 같은 자리인지 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv8" aria-label="수직선 위에서 a 에서 출발해 b 칸 걸어간 자리까지 호 모양 화살표가 그려진 그림"></canvas>
+  <div class="btns"><button type="button" id="b8p" aria-pressed="true">+ 더하기</button><button type="button" id="b8m" aria-pressed="false">− 빼기</button></div>
+  <div class="ctrl"><label for="s8a">출발점 a</label><input type="range" id="s8a" min="-6" max="6" step="1" value="2"><output id="s8ao"></output></div>
+  <div class="ctrl"><label for="s8b">걷는 양 b</label><input type="range" id="s8b" min="-6" max="6" step="1" value="3"><output id="s8bo"></output></div>
+  <div class="btns"><button type="button" id="b8a">처음 값으로 (더하기, a = 2, b = 3)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>오른쪽으로 걷기</span>
+    <span><span class="sw" style="background:var(--p)"></span>왼쪽으로 걷기</span>
+    <span><span class="sw" style="background:var(--d)"></span>도착점</span>
+  </div>
+  <div class="read" id="r8"></div>
+</div>
+
+<div class="eq">
+  <span class="eqlab">뺄셈은 반대수를 더하는 것</span>
+  <math display="block"><mrow><mi>a</mi><mo>−</mo><mi>b</mi><mo>=</mo><mi>a</mi><mo>+</mo><mo stretchy="false">(</mo><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">b 가 양수이면 왼쪽으로 b 칸, b 가 음수이면 오른쪽으로 −b 칸입니다. 어느 쪽이든 두 식은 같은 자리에 닿습니다.</span>
+</div>
+<div class="qna" data-q="왜 음수를 빼면 더하는 것과 같아지나요?">a − b 를 a 에서 왼쪽으로 b 칸 가는 것으로 읽는데, b 가 음수이면 음수 칸의 왼쪽 걷기는 같은 칸 수의 오른쪽 걷기로 읽기로 약속했기 때문입니다. 예를 들어 3 − (−2) 는 3 에서 오른쪽으로 2 칸이어서 5 입니다. 이것은 증명이 아니라 약속이고, 이렇게 약속해야 a − b + b = a 같은 규칙이 음수에서도 그대로 성립합니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>크기를 견주기 — 오른쪽이 더 큽니다</h2>
+<p>크기 비교도 같은 수직선에서 위치만 보면 끝납니다. 규칙은 하나입니다. <b>오른쪽에 있을수록 큰 수</b>입니다. 그래서 양수는 0 보다 크고, 0 은 음수보다 큽니다. 음수끼리는 0 에 가까운 쪽이 오른쪽에 있으므로 더 큽니다.</p>
+<p>여기서 헷갈리기 쉬운 것이 <b>절댓값</b>입니다. 수 a 의 절댓값 |a| 는 수직선에서 0 으로부터 떨어진 칸 수입니다. a 가 0 이상이면 |a| = a 이고, 음수이면 |a| = −a 입니다. 절댓값이 크다는 말은 0 에서 멀다는 뜻일 뿐, 수로 크다는 뜻이 아닙니다.</p>
+
+<div class="lab" id="L9">
+  <p class="labtitle">실험 9 · 두 점의 크기와 절댓값</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(a = −5, b = −3)에서 어느 수가 더 큰지, 절댓값은 어느 쪽이 더 큰지 읽어 보세요.</li>
+      <li>두 수를 모두 양수로 옮기면 크기와 절댓값의 순서가 어떻게 되는지 보세요.</li>
+      <li>한쪽을 음수, 다른 쪽을 양수로 두면 어느 쪽이 큽니까?</li>
+    </ol></div>
+  <canvas id="cv9" aria-label="−7부터 7까지의 수직선 위에 두 점 a 와 b 가 놓이고 0 에서의 거리가 선으로 표시된 그림"></canvas>
+  <div class="ctrl"><label for="s9a">수 a</label><input type="range" id="s9a" min="-7" max="7" step="1" value="-5"><output id="s9ao"></output></div>
+  <div class="ctrl"><label for="s9b">수 b</label><input type="range" id="s9b" min="-7" max="7" step="1" value="-3"><output id="s9bo"></output></div>
+  <div class="btns"><button type="button" id="b9a">처음 값으로 (a = −5, b = −3)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>수 a</span>
+    <span><span class="sw" style="background:var(--b)"></span>수 b</span>
+    <span><span class="sw" style="background:var(--ax)"></span>0 에서의 거리</span>
+  </div>
+  <div class="read" id="r9"></div>
+</div>
+
+<div class="bridge">지금까지는 수를 놓고 견주었습니다. 이제 정수 하나를 파고들어, 그 수를 나누어떨어지게 하는 수들을 찾습니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>약수와 배수 — 곱셈의 짝</h2>
+<p>정수 b 를 정수 a 로 나눈 나머지가 0 이면 b 는 a 로 <b>나누어떨어진다</b>고 합니다. 이때 a 를 b 의 <b>약수</b>, b 를 a 의 <b>배수</b>라고 부릅니다. 12 를 1, 2, 3, 4, 6, 12 로 나누면 나머지가 0 이므로 이 여섯 수가 12 의 약수입니다.</p>
+<p>약수는 곱셈으로 짝을 이룹니다. 12 = 1 × 12 = 2 × 6 = 3 × 4 이므로 1 과 12, 2 와 6, 3 과 4 가 각각 한 짝입니다. 짝이 자기 자신이 되는 경우(9 = 3 × 3)는 한 점으로 표시됩니다. 자연수 n 의 약수를 직접 찾아봅니다.</p>
+
+<div class="lab" id="L10">
+  <p class="labtitle">실험 10 · 약수를 짝으로 묶기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>n = 12 에서 켜진 점(약수)과 호로 이어진 짝을 확인하세요.</li>
+      <li>n 을 9, 16, 25 로 옮기면 짝이 자기 자신인 약수가 생깁니다. 이때 약수의 개수가 어떻게 되는지 보세요.</li>
+      <li>약수가 두 개뿐인 n 을 찾아보세요. 읽기 칸에 이름이 붙습니다.</li>
+    </ol></div>
+  <canvas id="cv10" aria-label="1부터 n까지의 수직선에서 n 의 약수가 켜져 있고, 곱이 n 이 되는 짝이 호로 이어진 그림"></canvas>
+  <div class="ctrl"><label for="s10n">자연수 n</label><input type="range" id="s10n" min="1" max="30" step="1" value="12"><output id="s10no"></output></div>
+  <div class="btns"><button type="button" id="b10a">처음 값으로 (n = 12)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>약수</span>
+    <span><span class="sw" style="background:var(--r)"></span>곱이 n 이 되는 짝</span>
+  </div>
+  <div class="read" id="r10"></div>
+</div>
+
+<p>약수가 1 과 자기 자신 두 개뿐인 수를 소수(素數)라 하고, 약수가 세 개 이상인 수를 <b>합성수</b>라고 합니다. 1 은 약수가 1 하나뿐이어서 둘 어디에도 속하지 않습니다. 소수(素數)는 다음 절에서 가려냅니다.</p>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>소수(素數) — 에라토스테네스의 체</h2>
+<p>소수(素數)는 2, 3, 5, 7 처럼 약수가 1 과 자기 자신뿐인 수입니다. 더 작은 수의 곱으로 쪼갤 수 없다는 뜻입니다. 모든 자연수는 소수들의 곱으로 쪼개지고(6 = 2 × 3, 12 = 2 × 2 × 3), 곱의 순서를 빼면 쪼개는 방법은 하나뿐입니다. 소수가 자연수의 재료인 셈입니다. 이 쪼갬은 23장 「수론」에서 자세히 다룹니다.</p>
+<p>소수를 가려내는 고대의 방법이 <b>에라토스테네스의 체</b>입니다. 남아 있는 가장 작은 수 p 는 소수이므로 그대로 두고, p 의 배수들을 지웁니다. 다시 남은 가장 작은 수로 같은 일을 되풀이합니다. 끝까지 지워지지 않고 남은 수가 소수입니다. 지울 때는 p × p 부터 지우면 충분합니다. p × 2, p × 3, … 은 더 작은 소수의 배수여서 앞 단계에서 이미 지워졌기 때문입니다.</p>
+<p>어디까지 지워야 할까요? 어떤 수 n 이 합성수라면 n = x × y (x ≤ y) 로 쓸 수 있고, x × x ≤ x × y = n 이므로 x 는 √n 이하입니다. 그래서 n 이하의 수를 걸러 낼 때는 p × p 가 n 을 넘기 전까지만 지우면 됩니다. 2 부터 49 까지에서 이 일을 한 단계씩 해 봅니다.</p>
+
+<div class="lab" id="L11">
+  <p class="labtitle">실험 11 · 2 부터 49 까지 체로 거르기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「다음 단계」를 누를 때마다 가장 작은 남은 수 p 가 금색으로 켜지고, p × p 부터의 배수가 지워집니다.</li>
+      <li>어느 단계에서 멈추는지, 그 까닭이 p × p 와 49 의 크기 비교로 설명되는지 읽기 칸을 보세요.</li>
+      <li>마지막 단계에서 초록으로 남은 수의 개수를 세어 보세요.</li>
+    </ol></div>
+  <canvas id="cv11" aria-label="2부터 49까지의 수가 여덟 줄 격자로 놓이고 단계마다 배수가 지워지는 에라토스테네스의 체 그림"></canvas>
+  <div class="btns"><button type="button" id="b11p">◂ 이전 단계</button><button type="button" id="b11n">다음 단계 ▸</button><button type="button" id="b11z">처음으로</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--d)"></span>이번 단계의 p</span>
+    <span><span class="sw" style="background:var(--p)"></span>이번 단계에 지워진 수</span>
+    <span><span class="sw" style="background:var(--r)"></span>끝까지 남은 수(소수)</span>
+  </div>
+  <div class="read" id="r11"></div>
+</div>
+
+<div class="qna" data-q="1 은 왜 소수(素數)가 아닌가요?">소수는 약수가 정확히 두 개인 수로 약속합니다. 1 의 약수는 1 하나뿐이어서 두 개가 못 됩니다. 이렇게 약속해야 모든 자연수가 소수들의 곱 한 가지로만 쪼개집니다. 1 을 소수에 넣으면 6 = 2 × 3 = 1 × 2 × 3 처럼 쪼개는 방법이 여러 가지가 됩니다.</div>
+<div class="bridge">소수(素數)가 어디선가 끝날지는 아직 모릅니다. 이 질문은 §13.3 에서 풉니다. 이제 방향을 돌려, 자연수의 제곱을 거꾸로 되짚는 일, 곧 제곱근을 다룹니다.</div>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>넓이에서 변으로 — 제곱근</h2>
+<p>§4 에서 √2 를 잠깐 만났습니다. 이제 제곱근 자체를 살펴봅니다. 넓이가 a 인 정사각형을 떠올려 보세요. 한 변의 길이를 s 라 하면 s × s = a 입니다. 이 s 를 <b>√a</b> 라고 씁니다. 곧 √a 는 제곱하면 a 가 되는 양수입니다. 기호 √ 를 <b>근호</b>라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">제곱근의 뜻</span>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><msqrt><mi>a</mi></msqrt><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>a</mi><mo>,</mo><mspace width="1em"/><msqrt><mi>a</mi></msqrt><mo>≥</mo><mn>0</mn></mrow></math>
+  <span class="note">a 는 0 이상인 수입니다. 제곱해서 a 가 되는 수를 a 의 제곱근이라 하는데, a 가 양수이면 +√a 와 −√a 두 개가 있고 근호 √a 는 그중 양수만 가리킵니다.</span>
+</div>
+
+<div class="lab" id="L12">
+  <p class="labtitle">실험 12 · 넓이를 바꾸면 변이 어떻게 자라나</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>넓이 a 를 1, 4, 9 로 맞춰 보세요. 한 변이 정수가 되고 칸이 딱 들어맞습니다.</li>
+      <li>그 사이의 값(2, 3, 5 …)에서 한 변은 어느 두 정수 사이에 놓이는지 읽어 보세요.</li>
+      <li>넓이가 4 배가 되면 한 변은 몇 배가 되는지 비교해 보세요.</li>
+    </ol></div>
+  <canvas id="cv12" aria-label="넓이가 a 인 정사각형과 그 한 변의 길이 √a 가 눈금자에 표시된 그림"></canvas>
+  <div class="ctrl"><label for="s12a">정사각형의 넓이 a</label><input type="range" id="s12a" min="1" max="30" step="1" value="9"><output id="s12ao"></output></div>
+  <div class="btns"><button type="button" id="b12a">처음 값으로 (a = 9)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>정사각형(넓이 a)</span>
+    <span><span class="sw" style="background:var(--r)"></span>한 변 √a</span>
+  </div>
+  <div class="read" id="r12"></div>
+</div>
+
+<div class="qna" data-q="9 의 제곱근은 3 인가요, ±3 인가요?">제곱해서 9 가 되는 수는 +3 과 −3 두 개이므로 9 의 제곱근은 +3 과 −3, 곧 ±3 입니다. 그중 양수만 가리키는 기호가 √9 이고 그 값은 3 입니다. 그래서 x² = 9 의 해는 x = ±3 이고, √9 = 3 입니다. 음수 a 는 제곱해서 될 수 없으므로(제곱은 0 이상) 실수 범위에서는 a 의 제곱근이 없습니다. 이 막힘은 3장의 복소수에서 풉니다.</div>
+</section>
+
+<section id="sec11">
+<h2><span class="no">11</span>근호를 간단히 — 곱은 되고 합은 안 됩니다</h2>
+<p>근호가 든 식은 곱셈에서만 근호 안팎을 자유롭게 오갈 수 있습니다. a, b 가 0 이상일 때 √(ab) = √a × √b 입니다. 이유는 두 쪽을 제곱해 보면 알 수 있습니다.</p>
+<div class="eq">
+  <span class="eqlab">곱의 제곱근</span>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><msqrt><mi>a</mi></msqrt><mo>×</mo><msqrt><mi>b</mi></msqrt><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><msqrt><mi>a</mi></msqrt><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>×</mo><msup><mrow><mo stretchy="false">(</mo><msqrt><mi>b</mi></msqrt><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>a</mi><mi>b</mi></mrow></math>
+  <span class="note">√a × √b 는 0 이상이고 제곱하면 ab 가 되므로, ab 의 양의 제곱근 √(ab) 와 같습니다.</span>
+</div>
+<p>이 성질을 쓰면 근호 안에 숨은 완전제곱수(어떤 자연수를 제곱한 수 1, 4, 9, 16, …)를 밖으로 꺼낼 수 있습니다. 예를 들어 √8 은 8 = 4 × 2 이므로 √4 × √2 = 2√2 가 됩니다. 자연수 n 에서 이렇게 꺼낼 수 있는 가장 큰 완전제곱수 s² 를 찾는 일을 해 봅니다.</p>
+
+<div class="lab" id="L13">
+  <p class="labtitle">실험 13 · 완전제곱수를 밖으로 꺼내기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값 n = 8 에서 주황 막대(√8)와 초록 막대 두 개(√2 + √2)의 길이가 같은지 보세요.</li>
+      <li>n = 12, 18, 50 을 옮겨 가며 꺼내지는 완전제곱수와 남는 수를 읽어 보세요.</li>
+      <li>n = 30 처럼 꺼낼 것이 없는 수와, n = 36 처럼 모두 꺼내지는 수를 찾아 보세요.</li>
+    </ol></div>
+  <canvas id="cv13" aria-label="√n 을 나타내는 막대와, 꺼낸 정수 s 개의 √r 막대를 이어 붙인 막대가 길이로 견주어진 그림"></canvas>
+  <div class="ctrl"><label for="s13n">자연수 n (2 ~ 100)</label><input type="range" id="s13n" min="2" max="100" step="1" value="8"><output id="s13no"></output></div>
+  <div class="btns"><button type="button" id="b13a">처음 값으로 (n = 8)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>√n</span>
+    <span><span class="sw" style="background:var(--r)"></span>√r 를 s 개 이은 길이 s√r</span>
+  </div>
+  <div class="read" id="r13"></div>
+</div>
+
+<p>곱은 이렇게 되는데 합은 어떨까요? √a + √b 가 √(a + b) 와 같다면 편하겠지만, 두 수를 직접 넣어 보면 다릅니다.</p>
+
+<div class="lab" id="L14">
+  <p class="labtitle">실험 14 · 합의 제곱근과 제곱근의 합</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(a = 9, b = 16)에서 두 막대 √a + √b 와 √(a + b) 중 어느 쪽이 더 깁니까?</li>
+      <li>a 나 b 를 0 으로 옮기면 두 막대가 어떻게 됩니까?</li>
+      <li>두 수가 모두 양수일 때 두 막대가 같아지는 경우가 있는지 찾아보세요.</li>
+    </ol></div>
+  <canvas id="cv14" aria-label="√a 와 √b 를 이어 붙인 막대와 √(a+b) 막대의 길이를 견준 그림"></canvas>
+  <div class="ctrl"><label for="s14a">수 a</label><input type="range" id="s14a" min="0" max="50" step="1" value="9"><output id="s14ao"></output></div>
+  <div class="ctrl"><label for="s14b">수 b</label><input type="range" id="s14b" min="0" max="50" step="1" value="16"><output id="s14bo"></output></div>
+  <div class="btns"><button type="button" id="b14a">처음 값으로 (a = 9, b = 16)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>√a</span>
+    <span><span class="sw" style="background:var(--b)"></span>√b</span>
+    <span><span class="sw" style="background:var(--p)"></span>√(a + b)</span>
+  </div>
+  <div class="read" id="r14"></div>
+</div>
+
+<div class="eq">
+  <span class="eqlab">합은 왜 안 되나</span>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><msqrt><mi>a</mi></msqrt><mo>+</mo><msqrt><mi>b</mi></msqrt><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mn>2</mn><msqrt><mrow><mi>a</mi><mi>b</mi></mrow></msqrt></mrow></math>
+  <span class="note">오른쪽은 a + b 보다 2√(ab) 만큼 큽니다. 이 크기가 0 이 되려면 a 나 b 가 0 이어야 하므로, √a + √b = √(a + b) 는 a 나 b 가 0 일 때만 성립합니다.</span>
+</div>
+</section>
+
+<section id="sec12">
+<h2><span class="no">12</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 정답은 모두 정수 하나입니다. 계산이 끝난 수 하나만 적어 주세요. 천 단위 쉼표(1,830)는 써도 됩니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다.</p>
+<div id="exA"></div>
+</section>
+
+<section id="sec13">
+<h2><span class="no">13</span>심화 — 증명 셋</h2>
+<p class="where">앞에서 결과만 받아 쓴 세 가지 사실을 증명으로 따라가 봅니다. 읽지 않고 §14 로 넘어가도 이 장의 이야기가 끊기지 않습니다.</p>
+
+<h3 id="sec13a">13.1 √2 는 왜 분수가 될 수 없나</h3>
+<p>어떤 분수도 √2 가 아님을 하나하나 확인하는 일은 끝이 없습니다. 그래서 정반대로 가는 증명을 씁니다. 먼저 <b>√2 가 분수라고 가정</b>하고, 그 가정을 따라가면 도저히 받아들일 수 없는 결론이 나오는 것을 보입니다. 이 논법을 <b>귀류법</b>이라 부릅니다. 가정이 모순을 낳았으므로 가정이 틀린 것입니다.</p>
+<ol>
+  <li><b>가정.</b> √2 = a/b 라고 둡니다. a, b 는 자연수이고, 이 분수는 약분이 끝난 기약분수입니다. 어떤 분수든 약분하면 기약분수가 되므로 이렇게 두어도 일반성을 잃지 않습니다.</li>
+  <li><b>제곱.</b> 양변을 제곱하면 2 = a²/b², 곧 아래 식이 됩니다. 오른쪽이 2 의 배수이므로 a² 은 짝수(2 로 나누어떨어지는 수)입니다.</li>
+  <li><b>a 가 짝수.</b> a² 이 짝수이면 a 도 짝수입니다. 이유는 아래 실험에서 확인합니다. 그래서 a = 2m 으로 쓸 수 있습니다.</li>
+  <li><b>대입.</b> a = 2m 을 식에 넣으면 4m² = 2b², 곧 b² = 2m² 입니다. 같은 논리로 b 도 짝수입니다.</li>
+  <li><b>모순.</b> a 와 b 가 둘 다 짝수이면 2 로 약분할 수 있습니다. 처음에 기약분수라고 두었으니 모순입니다.</li>
+</ol>
+<div class="eq">
+  <span class="eqlab">증명의 출발 식</span>
+  <math display="block"><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>=</mo><mn>2</mn><msup><mi>b</mi><mn>2</mn></msup></mrow></math>
+  <span class="note">√2 = a/b 의 양변을 제곱해서 분모를 없앤 식입니다.</span>
+</div>
+<p>3 단계의 '제곱이 짝수이면 그 수도 짝수'를 확인합니다. 증명은 대우(명제의 결론을 부정한 것이 가정을 부정한 것을 이끈다는 같은 뜻의 꼴)로 합니다. a 가 홀수(2m + 1 꼴)이면 제곱도 홀수입니다.</p>
+<div class="eq">
+  <span class="eqlab">홀수의 제곱은 홀수</span>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>m</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>4</mn><msup><mi>m</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><mi>m</mi><mo>+</mo><mn>1</mn><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><mn>2</mn><msup><mi>m</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>m</mi><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn></mrow></math>
+  <span class="note">오른쪽은 2 의 배수에 1 을 더한 수여서 홀수입니다.</span>
+</div>
+
+<div class="lab" id="L17">
+  <p class="labtitle">실험 15 · 제곱의 짝홀</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>a 를 홀수로 옮기면 a² 이 어떻게 되는지, 짝수로 옮기면 어떻게 되는지 보세요.</li>
+      <li>읽기 칸 맨 아래에서, 1 부터 40 까지 a² 이 짝수가 되는 a 가 모두 짝수인지 확인하세요.</li>
+      <li>a 가 짝수일 때 a = 2m 을 대입한 식이 맞는지 확인하세요.</li>
+    </ol></div>
+  <div class="ctrl"><label for="s17p">자연수 a</label><input type="range" id="s17p" min="1" max="40" step="1" value="7"><output id="s17po"></output></div>
+  <div class="btns"><button type="button" id="b17a">처음 값으로 (a = 7)</button></div>
+  <div class="read" id="r17"></div>
+</div>
+
+<p>이 증명에서 계산으로 확인한 것은 하나도 없습니다. 모순은 오직 논리에서 나왔고, 그래서 분모가 아무리 커도 같은 결론이 보장됩니다. 실험 6 의 분모 60 까지의 확인과 이 점이 다릅니다. 같은 논법으로 √3, √5 도 무리수임을 보일 수 있지만, 이 장에서는 √2 만 다룹니다. 이 증명은 분수만으로는 수직선이 빈틈없이 채워지지 않음을 보여 준 첫 사례입니다.</p>
+<div id="exB"></div>
+
+<h3 id="sec13b">13.2 순환소수는 반드시 분수로 쓸 수 있다</h3>
+<p>§3 에서는 분수가 소수점 수로 바뀔 때 유한하거나 순환한다고 했습니다. 이번에는 거꾸로, 끝없이 이어지는 순환소수가 어떻게 분수가 되는지 봅니다. 비결은 되풀이되는 꼬리를 서로 빼서 없애는 것입니다. 예를 들어 x = 0.444… 이면 10x = 4.444… 이고, 두 수의 소수점 아래는 똑같이 444… 이므로 빼면 꼬리가 사라집니다.</p>
+<div class="eq">
+  <span class="eqlab">0.444… 를 분수로</span>
+  <math display="block"><mrow><mn>10</mn><mi>x</mi><mo>−</mo><mi>x</mi><mo>=</mo><mn>9</mn><mi>x</mi><mo>=</mo><mn>4</mn><mo>,</mo><mspace width="1em"/><mi>x</mi><mo>=</mo><mfrac><mn>4</mn><mn>9</mn></mfrac></mrow></math>
+  <span class="note">되풀이되는 숫자 묶음의 길이가 n 이면 10ⁿ 배를 해서 뺍니다. 되풀이 앞에 비순환 부분이 있으면 그 자리 수만큼 먼저 10 의 거듭제곱을 곱해 소수점을 옮깁니다.</span>
+</div>
+
+<div class="lab" id="L15">
+  <p class="labtitle">실험 16 · 꼬리를 빼서 분수로</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>수를 고르면 읽기 칸에 곱하는 수, 뺀 결과, 약분한 분수가 차례로 나옵니다.</li>
+      <li>비순환 부분이 있는 수(0.1666…, 0.8333…)에서는 곱하는 수가 둘로 늘어납니다.</li>
+      <li>마지막 줄의 긴 나눗셈이 처음 소수점 수와 같은 숫자를 만드는지 확인하세요.</li>
+    </ol></div>
+  <div class="btns" id="p15"></div>
+  <div class="read" id="r15"></div>
+</div>
+
+<p>거꾸로, 분수를 긴 나눗셈으로 소수점 수로 바꾸면 §3 의 결론대로 유한소수이거나 순환소수입니다. 두 방향을 합치면 다음이 성립합니다.</p>
+<div class="eq">
+  <span class="eqlab">유리수와 소수점 수</span>
+  <math display="block"><mrow><mtext>유리수</mtext><mo>⟺</mo><mtext>유한소수 또는 순환소수</mtext></mrow></math>
+  <span class="note">분수로 쓸 수 있는 수와, 소수점 수가 끝나거나 되풀이되는 수는 정확히 같은 수들입니다.</span>
+</div>
+<div id="exC"></div>
+
+<h3 id="sec13c">13.3 소수(素數)는 끝없이 있다</h3>
+<p>소수(素數)는 수가 커질수록 점점 드물어집니다. 그러면 어디선가 끝날까요? 유클리드는 이번에도 귀류법으로 답했습니다. 소수가 p₁, p₂, …, pₙ 으로 이게 전부라고 가정합니다. 그리고 이 모두를 곱한 뒤 1 을 더한 수 N 을 만듭니다.</p>
+<div class="eq">
+  <span class="eqlab">유클리드의 수</span>
+  <math display="block"><mrow><mi>N</mi><mo>=</mo><msub><mi>p</mi><mn>1</mn></msub><mo>×</mo><msub><mi>p</mi><mn>2</mn></msub><mo>×</mo><mo>⋯</mo><mo>×</mo><msub><mi>p</mi><mi>n</mi></msub><mo>+</mo><mn>1</mn></mrow></math>
+  <span class="note">N 을 목록의 어떤 소수로 나눠도 나머지는 1 입니다. 곱한 부분은 그 소수로 나누어떨어지고 남는 것은 더한 1 뿐이기 때문입니다.</span>
+</div>
+<p>1 보다 큰 모든 자연수에는 소수인 약수가 적어도 하나 있습니다(§9 의 쪼갬). N 도 마찬가지이므로 N 의 소수 약수가 있어야 하는데, 목록의 어느 소수로도 N 이 나누어떨어지지 않습니다. 그러면 그 약수는 목록에 없는 새 소수입니다. 이는 "목록이 전부"라는 가정과 모순이고, 따라서 소수(素數)는 무한히 많습니다.</p>
+
+<div class="lab" id="L16">
+  <p class="labtitle">실험 17 · 소수를 곱하고 1 을 더하기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>목록의 소수 개수 n 을 늘리면 N 이 어떻게 커지는지, 소수 p 마다 나머지가 몇인지 보세요.</li>
+      <li>n = 6 에서 N 이 소수가 아닙니다. 그래도 증명은 무너지지 않는지, 가장 작은 약수가 목록 안에 있는지 확인하세요.</li>
+      <li>n 을 바꿔 N 이 소수인 경우와 합성수인 경우를 찾아보세요.</li>
+    </ol></div>
+  <div class="ctrl"><label for="s16n">목록의 소수 개수 n (앞에서부터 n 개)</label><input type="range" id="s16n" min="1" max="10" step="1" value="6"><output id="s16no"></output></div>
+  <div class="btns"><button type="button" id="b16a">처음 값으로 (n = 6)</button></div>
+  <div class="read" id="r16"></div>
+  <div class="tbwrap" id="r16t"></div>
+</div>
+
+<p>N 이 늘 소수는 아닙니다. 증명이 말하는 것은 "N 이 소수다"가 아니라 "N 의 소수 약수는 목록 밖에 있다"입니다. 소수 자체가 무한하다는 것과, 3 과 5, 11 과 13 처럼 차가 2 인 소수 쌍이 무한한지는 전혀 다른 문제이고, 후자는 아직 풀리지 않았습니다.</p>
+<div id="exD"></div>
+</section>
+
+<section id="sec14">
+<h2><span class="no">14</span>이 장의 착지 — 막힐 때마다 수가 넓어졌다</h2>
+<p class="where">0장에서 던진 첫 물음 「계산이 막힐 때마다 수는 어떻게 넓어졌나」로 돌아갑니다.</p>
+<div class="bridge">이 장이 그 물음의 첫 답입니다. 자연수에서 3 − 5 가 막혀 0 과 음수가 생기고, 정수에서 1 ÷ 2 가 막혀 분수가 생기고, 유리수에서 제곱해서 2 가 되는 수가 막혀 무리수가 생겼습니다. §5 의 표가 바로 그 줄입니다.</div>
+<p>그 길에서 쓴 도구도 정리해 둡니다. 두 수 사이의 평균은 조밀함을 만들었고, 나머지의 되풀이는 분수가 유한하거나 순환하는 까닭을 주었고, 귀류법은 √2 가 분수가 아님을 보였습니다. 약수와 소수(素數), 제곱근과 근호의 곱셈 규칙은 뒤의 모든 장에서 다시 쓰입니다.</p>
+<h3>2장으로 건너가는 다리</h3>
+<p>이 장에서 수는 갖추어졌고, 수끼리의 계산 규칙도 몇 가지 알았습니다. 그런데 계산의 결과를 모를 때, 예를 들어 어떤 넓이를 아직 모르는 채로 다음 계산으로 이어 가고 싶을 때는 수 대신 문자를 써야 합니다. 2장 「식」은 문자가 들어간 식의 곱셈과 인수분해를 넓이로 눈에 보이게 다룹니다.</p>
+<p><a href="../../math.html#scene=ch2_01"><b>▶ 2장 「식」으로 가기</b></a></p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0001-math00-intro.html">← 이전 (0장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script>
+/* 수학 실험실 1 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),code:cv('--code')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=typeof r==='function'?Math.round(r(W,mob)):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+
+/* ── 표시·수 도구 ── */
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
+function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return fm(v,a<1?(d||3)+1:(d||3));
+  var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),sg=e<0?'⁻':'',ds=String(Math.abs(e)).split('').map(function(c){return SUP.charAt(+c);}).join('');return fm(m,d||2)+' × 10'+sg+ds;}
+function sg(v){return v<0?'−'+(-v):String(v);}
+function pg(v){return v<0?'(−'+(-v)+')':String(v);}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function PJ(s,p){return J(s,p).slice(String(s).length+1);}
+function RO(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '036'.indexOf(d)>=0?'으로':'로';}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function isqrt(n){var s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)*(s+1)<=n)s++;return s;}
+function divisors(n){var d=[];for(var i=1;i<=n;i++)if(n%i===0)d.push(i);return d;}
+function isPrime(n){return n>1&&divisors(n).length===2;}
+function T(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));
+  x.textAlign='left';x.lineWidth=4;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();return {l:l,r:l+w,y:Y};}
+/* 수직선: 정수마다 눈금, 라벨은 간격이 30px 이상 되도록 */
+function NLN(g,lo,hi,y,o){o=o||{};var x=g.x,k=g.col,pad=20,ppu=(g.W-2*pad)/(hi-lo);function X(v){return pad+(v-lo)*ppu;}
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(pad-6,y);x.lineTo(g.W-pad+6,y);x.stroke();
+  var st=Math.max(1,Math.ceil(30/ppu)),i;
+  for(i=Math.ceil(lo);i<=hi;i++){var big=(i===0);x.strokeStyle=k.ax;x.lineWidth=big?2:1;x.beginPath();x.moveTo(X(i),y-(big?7:4));x.lineTo(X(i),y+(big?7:4));x.stroke();
+    var lmin=o.labMin==null?lo:o.labMin,lmax=o.labMax==null?hi:o.labMax;
+    if(o.labels!==false&&i>=lmin&&i<=lmax&&(i%st===0||i===lmin||i===lmax)){if(i!==lmin&&i!==lmax&&(X(i)-X(lmin)<st*ppu*0.9||X(lmax)-X(i)<st*ppu*0.9)&&i%st!==0)continue;
+      T(g,sg(i),X(i),y+(o.dy||17),i===0?k.ink:k.soft,'center',i===0);}}
+  return X;}
+function arrow(g,x1,y1,x2,y2,col,w){var x=g.x;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();}
+function dot(g,X,Y,r,col,ring){var x=g.x;x.beginPath();x.arc(X,Y,r,0,7);if(ring){x.strokeStyle=col;x.lineWidth=3;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-r);x.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);x.lineTo(X+r,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath();}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function btnRow(id,names,fn,sel){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel?'true':'false')+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});fn(i);});}
+
+/* ── 수 계산 도구 ── */
+function phi(n){var c=0;for(var i=1;i<=n;i++)if(gcd(i,n)===1)c++;return c;}
+function fracPoints(D){var pts=[];for(var b=2;b<=D;b++)for(var a=1;a<b;a++)if(gcd(a,b)===1)pts.push({v:a/b,a:a,b:b});pts.sort(function(p,q){return p.v-q.v;});return pts;}
+function longdiv(a,b){var ip=Math.floor(a/b),r=a%b,seen={},digs=[],rems=[r],steps=[],start=-1,i=0;
+  while(r!==0){if(seen[r]!==undefined){start=seen[r];break;}seen[r]=i;var r10=r*10,d=Math.floor(r10/b),nr=r10%b;steps.push({r:r,r10:r10,d:d,nr:nr});digs.push(d);r=nr;rems.push(r);i++;}
+  return {ip:ip,digs:digs,rems:rems,steps:steps,start:start,len:start<0?0:digs.length-start,end:start<0};}
+function sieveSteps(N){var cs={},st=[],p,m;for(p=2;p*p<=N;p++){if(cs[p])continue;var cr=[];for(m=p*p;m<=N;m+=p){if(!cs[m]){cs[m]=st.length+1;cr.push(m);}}st.push({p:p,cr:cr});}return {steps:st,cs:cs};}
+function primesTo(N){var r=[];for(var i=2;i<=N;i++)if(isPrime(i))r.push(i);return r;}
+function bigIsqrt(n){var x=BigInt(Math.pow(10,Math.ceil(String(n).length/2)+1)),y;for(;;){y=(x+n/x)/2n;if(y>=x)return x;x=y;}}
+function decStr(big,k){var s=big.toString();while(s.length<=k)s='0'+s;if(k===0)return s;var fr=s.slice(s.length-k),ip=s.slice(0,s.length-k);return ip+'.'+fr;}
+function trimz(s){return s.indexOf('.')<0?s:s.replace(/0+$/,'').replace(/\.$/,'');}
+function srf(n){var s=1,i;for(i=isqrt(n);i>=1;i--)if(n%(i*i)===0){s=i;break;}return {s:s,r:n/(s*s)};}
+function spf(n){if(n%2===0)return 2;for(var i=3;i*i<=n;i+=2)if(n%i===0)return i;return n;}
+
+/* ── 실험 1 · 세고 빼기 ── */
+function draw1(){
+  var g=G('cv1',0.27,0.58),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var n=val('s1n'),m=val('s1m'),res=n-m;out('s1no',String(n));out('s1mo',String(m));
+  var y=Hh*0.58,X=NLN(g,-12,11,y,{labMin:0,labMax:10});
+  x.fillStyle=rgba(k.f,0.12);x.fillRect(X(0.5),y-16,X(10.5)-X(0.5),32);
+  x.fillStyle=rgba(k.p,0.07);x.fillRect(X(-12.4),y-16,X(0.5)-X(-12.4),32);
+  T(g,'자연수의 자리 (1 ~ 10)',(X(0.5)+X(10.5))/2,y-44,k.f,'center',true);
+  T(g,'자연수가 없는 자리',(X(-12)+X(0.5))/2,y-44,k.p,'center',false);
+  var i;for(i=1;i<=10;i++){if(i<=n)dot(g,X(i),y,5.5,k.f);else dot(g,X(i),y,2.5,k.ax);}
+  dot(g,X(n),y,9,k.d,true);
+  var col=res>=1?k.r:k.p;
+  if(m>0)arrow(g,X(n),y+34,X(res),y+34,k.soft,2);
+  dot(g,X(res),y,11,col,true);
+  var lab=res>=1?String(res):(res===0?'0 칸':'0 의 왼쪽 '+(-res)+' 칸');
+  T(g,lab,X(res),y-24,col,'center',true);
+  if(m>0)T(g,'n 에서 왼쪽으로 '+m+' 칸',(X(n)+X(res))/2,y+54,k.soft,'center',false);
+  /* 읽기 칸 */
+  var head=(n===7&&m===3)?'지금은 처음 값(n = 7, m = 3)입니다.':'지금은 n = '+n+', m = '+m+' 로 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.';
+  var okc=0,mm;for(mm=0;mm<=12;mm++)if(n-mm>=1)okc++;
+  var verdict;
+  if(m===0)verdict='아무것도 빼지 않았으니 n = '+n+' 그대로이고 자연수입니다 '+ok(true);
+  else if(res>=1)verdict=n+' − '+m+' = <b>'+res+'</b> : 주황 띠 안에 있으므로 자연수입니다 '+ok(true);
+  else if(res===0)verdict=n+' − '+m+' 은 0 칸의 자리에 닿습니다. 이 문서의 자연수는 1 부터라서 0 은 자연수가 아닙니다 '+ok(false);
+  else verdict=n+' 에서 왼쪽으로 '+m+' 칸을 가면 0 보다 '+(-res)+' 칸 더 왼쪽에 닿습니다. 자연수에는 이 자리가 없습니다 '+ok(false);
+  rd('r1','<div class="row"><span>'+head+'</span></div>'+
+    '<div class="row"><span>센 수 : '+Array.apply(null,Array(n)).map(function(_,q){return q+1;}).join(', ')+' ('+n+'개)</span></div>'+
+    '<div class="row"><span>'+verdict+'</span></div>'+
+    '<div class="row"><span>n = '+n+' 에서는 m 이 0 부터 '+(n-1)+' 까지('+n+'가지)일 때만 결과가 자연수로 남습니다. 막대 범위 0 ~ 12 중 막히는 m 은 '+(13-okc)+'가지입니다.</span></div>');
+}
+bind(['s1n','s1m'],draw1);
+$('b1a').addEventListener('click',function(){setv('s1n',Math.min(10,val('s1n')+1));draw1();});
+$('b1b').addEventListener('click',function(){setv('s1n',7);setv('s1m',3);draw1();});
+
+/* ── 실험 2 · 정수 점 끌기 ── */
+function temp(v){return v<0?'영하 '+(-v)+' 도':(v===0?'0 도':'영상 '+v+' 도');}
+function draw2(){
+  var g=G('cv2',0.22,0.5),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var v=val('s2v');out('s2vo',sg(v));
+  var y=Hh*0.62,X=NLN(g,-7,7,y,{});
+  if(v!==0){var mx=(X(v)+X(-v))/2,rr=Math.abs(X(v)-X(-v))/2;x.strokeStyle=k.b;x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.ellipse(mx,y-8,rr,Math.min(rr,Hh*0.3),0,Math.PI,0,false);x.stroke();x.setLineDash([]);
+    dot(g,X(-v),y,7,k.b);T(g,'−v = '+sg(-v),X(-v),y-Math.min(rr,Hh*0.3)-24,k.b,'center',true);}
+  dot(g,X(v),y,10,k.d);
+  T(g,'v = '+sg(v),X(v),v===0?y-30:y+40,k.d,'center',true);
+  T(g,'끌어 보세요 ↔',W/2,Hh*0.1,k.soft,'center',false);
+  var cls=v>0?'양의 정수 — §1 의 자연수와 같은 자리':(v===0?'0 — 양수도 음수도 아닌 기준':'음의 정수 — 0 의 왼쪽');
+  var res=v-5,prev=(v===3?'':'');
+  rd('r2','<div class="row"><span>점의 위치 v = <b>'+sg(v)+'</b></span><span>분류 : '+cls+'</span></div>'+
+    '<div class="row"><span>반대수 −v = <b>'+sg(-v)+'</b></span><span>v + (−v) = '+sg(v)+' + '+pg(-v)+' = <b>'+(v+(-v))+'</b> '+ok(v+(-v)===0)+'</span></div>'+
+    '<div class="row"><span>기온으로 읽으면 '+temp(v)+', 거기서 5 도 오르면 '+temp(v+5)+' (v + 5 = '+sg(v+5)+')</span></div>'+
+    '<div class="row"><span>§1 에서 막혔던 꼴 : v 에서 왼쪽으로 5 칸 → v − 5 = '+sg(v)+' − 5 = <b>'+sg(res)+'</b>'+(res<1&&v>=1?' (자연수로는 답이 없었던 자리가 이제 정수입니다)':'')+'</span></div>');
+}
+(function(){var c=$('cv2'),drag=false;
+  function setFrom(e){var r=c.getBoundingClientRect(),pad=20,v=Math.round(-7+(e.clientX-r.left-pad)/(r.width-2*pad)*14);v=clamp(v,-6,6);if(v!==val('s2v')){setv('s2v',v);draw2();}}
+  c.addEventListener('pointerdown',function(e){drag=true;try{c.setPointerCapture(e.pointerId);}catch(_){}setFrom(e);});
+  c.addEventListener('pointermove',function(e){if(drag)setFrom(e);});
+  function up(){drag=false;}c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);})();
+bind(['s2v'],draw2);
+$('b2a').addEventListener('click',function(){setv('s2v',3);draw2();});
+
+/* ── 실험 3 · 분모 한도와 점의 수 ── */
+function draw3(){
+  var g=G('cv3',0.2,0.42),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var D=val('s3d');out('s3do',String(D));
+  var y=Hh*0.48,X=NLN(g,0,1,y,{labels:false});
+  var pts=fracPoints(D),i;
+  for(i=0;i<pts.length;i++)dot(g,X(pts[i].v),y,g.mob?2.6:3.4,k.b);
+  dot(g,X(0),y,6,k.f);dot(g,X(1),y,6,k.f);
+  T(g,'0',X(0),y+24,k.ink,'center',true);T(g,'1',X(1),y+24,k.ink,'center',true);
+  T(g,'0 과 1 사이 점 '+pts.length+'개',W/2,Hh*0.14,k.ink,'center',true);
+  var all=[0].concat(pts.map(function(p){return p.v;})).concat([1]),mg=1,j;for(j=1;j<all.length;j++)mg=Math.min(mg,all[j]-all[j-1]);
+  var formula=1/(D*(D-1));
+  var per=[];for(i=2;i<=D;i++)per.push(i+':'+phi(i));
+  var sumPer=0;for(i=2;i<=D;i++)sumPer+=phi(i);
+  rd('r3','<div class="row"><span>'+(D===2?'지금은 처음 값(D = 2)입니다.':'지금은 D = '+D+' 로 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>분모가 '+D+' 이하인 기약분수 a/b (0 &lt; a/b &lt; 1) : <b>'+pts.length+'개</b></span></div>'+
+    '<div class="row"><span>분모마다 새로 생기는 점의 수 (분모:개수) '+per.join(' · ')+' → 합 '+sumPer+' '+ok(sumPer===pts.length)+'</span></div>'+
+    '<div class="row"><span>가장 가까운 두 점의 간격 = <b>'+sci(mg,3)+'</b></span><span>1 ÷ ('+D+' × '+(D-1)+') = '+sci(formula,3)+' '+ok(Math.abs(mg-formula)<1e-12)+'</span></div>');
+}
+bind(['s3d'],draw3);
+$('b3a').addEventListener('click',function(){setv('s3d',2);draw3();});
+(function(){var a=1,b=2,c=1,d=3,n=a*d+b*c,m=2*b*d,gg=gcd(n,m);
+  out('t3a',a+'/'+b);out('t3b',c+'/'+d);out('t3c','('+a+'×'+d+' + '+b+'×'+c+') ÷ (2×'+b+'×'+d+') = '+n+'/'+m+(gg>1?' = '+(n/gg)+'/'+(m/gg):'')+' ('+fm(n/m,4)+')');})();
+
+/* ── 실험 4 · 긴 나눗셈과 나머지 ── */
+function draw4(){
+  var g=G('cv4',0.5,0.9),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var a=val('s4a'),b=val('s4b');out('s4ao',String(a));out('s4bo',String(b));
+  var ld=longdiv(a,b),cx=W/2,cy=Hh/2+4,R=Math.min(W,Hh*1.05)*0.34,visited={},i;
+  function P(r){var t=2*Math.PI*r/b-Math.PI/2;return [cx+R*Math.cos(t),cy+R*Math.sin(t)];}
+  for(i=0;i<ld.rems.length;i++)visited[ld.rems[i]]=true;
+  for(i=0;i<b;i++){var p=P(i);dot(g,p[0],p[1],visited[i]?6.5:3,i===0&&ld.end?k.r:(visited[i]?k.f:k.ax));}
+  var maxArrows=ld.rems.length-1;
+  for(i=0;i<maxArrows;i++){var p1=P(ld.rems[i]),p2=P(ld.rems[i+1]);if(p1[0]===p2[0]&&p1[1]===p2[1])continue;
+    var dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.hypot(dx,dy)||1;arrow(g,p1[0]+dx/L*8,p1[1]+dy/L*8,p2[0]-dx/L*9,p2[1]-dy/L*9,rgba(k.f,0.7),1.6);}
+  if(!ld.end){var last=ld.rems[ld.rems.length-1],st=P(last),bk=P(ld.rems[ld.start]);
+    if(last!==ld.rems[ld.start]||true){var ddx=bk[0]-st[0],ddy=bk[1]-st[1],LL=Math.hypot(ddx,ddy)||1;if(LL>1)arrow(g,st[0]+ddx/LL*8,st[1]+ddy/LL*8,bk[0]-ddx/LL*9,bk[1]-ddy/LL*9,k.p,2.6);}}
+  var ls={};for(i=0;i<ld.rems.length;i++){var r=ld.rems[i];if(ls[r])continue;ls[r]=1;var pp=P(r),ox=(pp[0]-cx)/R*16,oy=(pp[1]-cy)/R*16;T(g,String(r),pp[0]+ox,pp[1]+oy,r===0&&ld.end?k.r:k.ink,'center',true);}
+  T(g,a+' ÷ '+b,cx,cy-8,k.ink,'center',true);T(g,ld.end?'나머지 0 에서 끝':'나머지가 되풀이됨',cx,cy+12,ld.end?k.r:k.p,'center',false);
+  /* 읽기 칸 */
+  var digsTxt='',s=ld.start;
+  if(ld.end){digsTxt=ld.ip+(ld.digs.length?'.'+ld.digs.join(''):'');}
+  else{digsTxt=ld.ip+'.'+ld.digs.slice(0,s).join('')+'<span class="blk">'+ld.digs.slice(s).join('')+'</span>'+ld.digs.slice(s).join('')+'…';}
+  var distinct=0,seenR={};for(i=0;i<ld.rems.length;i++)if(!seenR[ld.rems[i]]){seenR[ld.rems[i]]=1;distinct++;}
+  var steps=ld.digs.length;
+  rd('r4','<div class="row"><span>'+(a===1&&b===7?'지금은 처음 값(1/7)입니다.':'지금은 '+a+'/'+b+' 로 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>'+a+' ÷ '+b+' = <b>'+digsTxt+'</b></span></div>'+
+    '<div class="row"><span>'+(ld.end?'나머지가 0 이 되어 <b>유한소수</b>입니다 (소수점 아래 '+steps+'자리).':'나머지 '+ld.rems[ld.start]+' '+PJ(ld.rems[ld.start],'이')+' 다시 나와 되풀이됩니다. <b>순환소수</b>이고 순환마디의 길이는 <b>'+ld.len+'</b> 입니다'+(ld.start>0?' (소수점 아래 '+ld.start+'자리 뒤부터)':'')+'.')+'</span></div>'+
+    '<div class="row"><span>나온 서로 다른 나머지 '+distinct+'개 ≤ 분모 b = '+b+' '+ok(distinct<=b)+'</span><span>나눗셈을 이어 간 횟수 '+steps+' ≤ b = '+b+' '+ok(steps<=b)+'</span></div>');
+  var rows='<table><tr><th>번째</th><th>나머지</th><th>× 10</th><th>몫의 숫자</th><th>새 나머지</th></tr>',cap=Math.min(ld.steps.length,10);
+  for(i=0;i<cap;i++){var q=ld.steps[i];rows+='<tr><td>'+(i+1)+'</td><td>'+q.r+'</td><td>'+q.r10+'</td><td>'+q.d+'</td><td>'+q.nr+'</td></tr>';}
+  rows+='</table>'+(ld.steps.length>cap?'<p class="where">나머지 계산 '+ld.steps.length+'번 중 앞의 '+cap+'번만 보입니다.</p>':'');
+  rd('r4t',ld.steps.length?rows:'');
+}
+bind(['s4a','s4b'],draw4);
+$('b4a').addEventListener('click',function(){setv('s4a',1);setv('s4b',7);draw4();});
+
+/* ── 실험 5 · √2 자릿수 ── */
+var R2=[],K2=12;(function(){var k;for(k=0;k<=K2;k++){var n=2n*(10n**BigInt(2*k)),s=bigIsqrt(n);R2.push({k:k,s:s,n:n,lo:s*s,hi:(s+1n)*(s+1n),frac:Number(n-s*s)/Number(2n*s+1n)});}})();
+var R2d=(function(){var n=2n*(10n**40n),s=bigIsqrt(n);return decStr(s,20);})();
+function draw5(){
+  var g=G('cv5',0.5,0.85),x=g.x,k=g.col,W=g.W,Hh=g.H,mob=g.mob;
+  var kk=val('s5k');out('s5ko',String(kk));var e=R2[kk],i;
+  var side=Math.min(Hh*0.34,W*0.22,120),ox=mob?W*0.3-side/2:W*0.2-side/2,oy=14;
+  x.strokeStyle=k.ax;x.lineWidth=2;x.strokeRect(ox,oy,side,side);x.strokeStyle=k.f;x.lineWidth=3;x.beginPath();x.moveTo(ox,oy+side);x.lineTo(ox+side,oy);x.stroke();
+  T(g,'1',ox+side/2,oy+side+12,k.soft,'center',false);T(g,'1',ox-10,oy+side/2,k.soft,'center',false);T(g,'√2',ox+side*0.62,oy+side*0.34,k.f,'center',true);
+  var tx=ox+side+24;T(g,'소수점 아래 '+kk+'자리까지',tx,oy+side*0.30,k.ink,'left',true);
+  T(g,'r = '+trimz(decStr(e.s,kk)),tx,oy+side*0.62,k.b,'left',true);
+  var y=Hh*0.82,x0=30,x1=W-30;x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(x0,y);x.lineTo(x1,y);x.stroke();
+  dot(g,x0,y,5,k.b);dot(g,x1,y,5,k.b);
+  var lowS=decStr(e.s,kk),hiS=decStr(e.s+1n,kk);
+  T(g,lowS,x0,y+22,k.b,'left',true);T(g,hiS,x1,y+22,k.b,'right',true);
+  var px=x0+(x1-x0)*e.frac;dot(g,px,y,8,k.f,true);T(g,'√2',px,y-22,k.f,'center',true);
+  T(g,'√2 가 놓인 구간 (길이 '+(kk===0?'1':'10'+(String(-kk).split('').map(function(c){return c==='-'?'⁻':SUP.charAt(+c);}).join('')))+')',W/2,y-48,k.soft,'center',false);
+  /* 읽기 칸 */
+  var rS=trimz(decStr(e.s,kk)),uS=trimz(decStr(e.s+1n,kk));
+  var lowSq=trimz(decStr(e.lo,2*kk)),hiSq=trimz(decStr(e.hi,2*kk));
+  var digs=R2d.slice(0,kk+3)+'…';
+  var exact=(e.lo===e.n);
+  rd('r5','<div class="row"><span>'+(kk===0?'지금은 처음 값(k = 0)입니다.':'지금은 k = '+kk+' 입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>'+rS+' × '+rS+' = <b>'+lowSq+'</b> &lt; 2 &lt; <b>'+hiSq+'</b> = '+uS+' × '+uS+'</span></div>'+
+    '<div class="row"><span>r × r 이 2 와 같은가 : '+(exact?'같습니다 '+ok(false):'같지 않습니다 '+ok(true))+'</span></div>'+
+    '<div class="row"><span>√2 = '+digs+'</span></div>');
+}
+bind(['s5k'],draw5);
+$('b5a').addEventListener('click',function(){setv('s5k',Math.min(K2,val('s5k')+1));draw5();});
+$('b5b').addEventListener('click',function(){setv('s5k',0);draw5();});
+
+/* ── 실험 6 · 분수로 √2 에 다가가기 ── */
+var BEST6=(function(){var r=[],q,a;for(q=1;q<=60;q++){var p0=Math.round(q*Math.SQRT2),bp=p0,bd=Infinity;for(a=Math.max(1,p0-1);a<=p0+1;a++){var df=Math.abs(a*a-2*q*q);if(df<bd){bd=df;bp=a;}}
+  r.push({q:q,a:bp,d:bp*bp-2*q*q,e:Math.abs(bp/q-Math.SQRT2)});}return r;})();
+function draw6(){
+  var g=G('cv6',0.4,0.7),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var q=val('s6q');out('s6qo',String(q));
+  var L=46,Rr=W-14,Tp=16,Bt=Hh-30,YL=4.6;
+  function PX(v){return L+(v-1)/59*(Rr-L);}function PY(e){return Tp+(-Math.log(e)/Math.LN10)/YL*(Bt-Tp);}
+  x.strokeStyle=k.gr;x.lineWidth=1;var t;
+  for(t=0;t<=4;t++){var yy=Tp+t/YL*(Bt-Tp);x.beginPath();x.moveTo(L,yy);x.lineTo(Rr,yy);x.stroke();T(g,t===0?'1':'10'+(t===0?'':'⁻'+SUP.charAt(t)),L-6,yy,k.soft,'right',false);}
+  x.strokeStyle=k.ax;x.lineWidth=1.5;x.beginPath();x.moveTo(L,Tp);x.lineTo(L,Bt);x.lineTo(Rr,Bt);x.stroke();
+  [1,20,40,60].forEach(function(v){T(g,String(v),PX(v),Bt+14,k.soft,'center',false);});
+  T(g,'분모 b',Rr-4,Bt-12,k.soft,'right',false);T(g,'오차',L+4,Tp-6,k.soft,'left',false);
+  var i;for(i=0;i<60;i++){var d=BEST6[i];dot(g,PX(d.q),PY(d.e),i+1===q?0:2.8,k.b);}
+  var cur=BEST6[q-1];dot(g,PX(cur.q),PY(cur.e),8,k.d,true);
+  T(g,cur.a+'/'+cur.q,PX(cur.q)+(cur.q>40?-12:12),PY(cur.e)-16,k.d,cur.q>40?'right':'left',true);
+  /* 읽기 칸 */
+  var zero=0,bestQ=1,bestE=Infinity;for(i=0;i<q;i++){if(BEST6[i].d===0)zero++;if(BEST6[i].e<bestE){bestE=BEST6[i].e;bestQ=BEST6[i].q;}}
+  var bb=BEST6[bestQ-1],dd=cur.a*cur.a-2*cur.q*cur.q;
+  rd('r6','<div class="row"><span>'+(q===5?'지금은 처음 값(b = 5)입니다.':'지금은 b = '+q+' 로 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>분모 '+q+' 에서 √2 에 가장 가까운 분수 <b>'+cur.a+'/'+cur.q+'</b> = '+fm(cur.a/cur.q,6)+'</span><span>오차 '+sci(cur.e,2)+'</span></div>'+
+    '<div class="row"><span>a² = '+cur.a+'² = '+cur.a*cur.a+' , 2b² = 2 × '+cur.q+'² = '+2*cur.q*cur.q+' → a² − 2b² = <b>'+sg(dd)+'</b> '+ok(dd!==0)+' (0 이 아님)</span></div>'+
+    '<div class="row"><span>분모 1 ~ '+q+' 중 a² = 2b² 가 되는 경우는 <b>'+zero+'개</b> '+ok(zero===0)+'</span><span>지금까지 가장 가까운 분수 '+bb.a+'/'+bb.q+' (오차 '+sci(bb.e,2)+')</span></div>');
+}
+bind(['s6q'],draw6);
+$('b6a').addEventListener('click',function(){setv('s6q',5);draw6();});
+
+/* ── 실험 7 · 수 분류 ── */
+var ITEMS=[
+  {t:'7',k:'int',v:7},{t:'0',k:'int',v:0},{t:'−3',k:'int',v:-3},
+  {t:'3/4',k:'frac',p:3,q:4},{t:'0.25',k:'frac',p:1,q:4,note:'0.25 = 25/100 = 1/4'},{t:'0.333…',k:'frac',p:1,q:3,note:'0.333… 는 되풀이되는 소수점 수이고 1/3 과 같습니다(§13.2)'},
+  {t:'−6/3',k:'frac',p:-6,q:3},{t:'√2',k:'sqrt',n:2},{t:'√9',k:'sqrt',n:9},{t:'√12',k:'sqrt',n:12},{t:'π',k:'pi'}];
+var SEL7=7;
+function classify(it){var r={};
+  if(it.k==='int'){r.val=it.v;r.isInt=true;r.isRat=true;r.why='정수입니다';}
+  else if(it.k==='frac'){var g0=gcd(it.p,it.q),pp=it.p/g0,qq=it.q/g0;r.val=it.p/it.q;r.isRat=true;r.isInt=(qq===1);r.why=(g0>1?'약분하면 '+sg(pp)+'/'+qq+' ':'기약분수 '+sg(pp)+'/'+qq+' ')+(r.isInt?'= '+sg(pp/qq)+' 이므로 정수입니다':'이고 분모가 1 이 아니므로 정수가 아닌 분수입니다')+(it.note?' ('+it.note+')':'');}
+  else if(it.k==='sqrt'){var s=isqrt(it.n);r.val=Math.sqrt(it.n);if(s*s===it.n){r.isInt=true;r.isRat=true;r.why=it.n+' = '+s+' × '+s+' 이므로 √'+it.n+' = '+s+' 입니다';}
+    else{r.isInt=false;r.isRat=false;r.why=s+'² = '+s*s+' &lt; '+it.n+' &lt; '+(s+1)*(s+1)+' = '+(s+1)+'² 이어서 제곱해서 '+J(it.n,'이')+' 되는 정수가 없고, 이런 수는 무리수입니다(§5)';}}
+  else{r.val=Math.PI;r.isInt=false;r.isRat=false;r.why='원의 둘레를 지름으로 나눈 값이며 무리수로 알려져 있습니다';}
+  r.isNat=r.isInt&&Math.round(r.val)>=1;r.isIrr=!r.isRat;return r;}
+function draw7(){
+  var g=G('cv7',0.34,0.74),x=g.x,k=g.col,W=g.W,Hh=g.H,it=ITEMS[SEL7],c=classify(it);
+  var bx=function(f){return 8+f*(W-16);},top=8,bh=Hh-16;
+  function box(x0,x1,ins,col,label,fillA){var X0=bx(x0),X1=bx(x1),Y0=top+ins,Y1=top+bh-ins;x.fillStyle=rgba(col,fillA);rrect(x,X0,Y0,X1-X0,Y1-Y0,10);x.fill();x.strokeStyle=col;x.lineWidth=2;rrect(x,X0,Y0,X1-X0,Y1-Y0,10);x.stroke();T(g,label,X0+8,Y0+12,col,'left',true);}
+  box(0,1,0,k.ax,'실수',0.07);box(0.02,0.70,bh*0.09,k.b,'유리수',0.08);box(0.04,0.46,bh*0.18,k.f,'정수',0.10);box(0.25,0.44,bh*0.27,k.r,'자연수',0.12);
+  var ir=bx(0.855),cxm=c.isNat?bx(0.345):(c.isInt?bx(0.135):(c.isRat?bx(0.58):ir)),cy=top+bh*0.62;
+  T(g,'무리수',bx(0.72),top+12,k.p,'left',true);
+  dot(g,cxm,cy,9,c.isIrr?k.p:k.d);T(g,it.t,cxm,cy+22,k.ink,'center',true);
+  var yes=function(b){return b?'<span class="ok">✓ 예</span>':'<span class="no">✗ 아니오</span>';};
+  rd('r7','<div class="row"><span>고른 수 <b>'+it.t+'</b>'+(it.k==='int'?'':' ≈ '+fm(c.val,6)+(c.isIrr?'…':''))+'</span></div>'+
+    '<div class="row"><span>자연수 '+yes(c.isNat)+'</span><span>정수 '+yes(c.isInt)+'</span><span>유리수 '+yes(c.isRat)+'</span><span>무리수 '+yes(c.isIrr)+'</span><span>실수 '+yes(true)+'</span></div>'+
+    '<div class="row"><span>근거 : '+c.why+'</span></div>');
+}
+btnRow('p7',ITEMS.map(function(i){return i.t;}),function(i){SEL7=i;draw7();},SEL7);
+
+/* ── 실험 8 · 더하기와 빼기의 걷기 ── */
+var OP8=1;
+function draw8(){
+  var g=G('cv8',0.3,0.62),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var a=val('s8a'),b=val('s8b'),d=OP8*b,end=a+d;out('s8ao',sg(a));out('s8bo',sg(b));
+  var y=Hh*0.66,X=NLN(g,-13,13,y,{});
+  var x1=X(a),x2=X(end),mid=(x1+x2)/2,rr=Math.abs(x2-x1)/2,ry=Math.min(rr,Hh*0.34);
+  dot(g,x1,y,7,k.ax);
+  if(rr>2){var col=d>=0?k.b:k.p;x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.ellipse(mid,y,rr,ry,0,Math.PI,0,false);x.stroke();
+    var dir=d>=0?1:-1;x.fillStyle=col;x.beginPath();x.moveTo(x2,y);x.lineTo(x2-9*dir,y-7);x.lineTo(x2-9*dir,y+7);x.fill();
+    T(g,(d>=0?'오른쪽 ':'왼쪽 ')+Math.abs(d)+' 칸',mid,y-ry-12,col,'center',true);}
+  dot(g,x2,y,9,k.d);
+  var near=Math.abs(x2-x1)<70;
+  T(g,'a = '+sg(a),x1,y+40,k.ink,'center',true);T(g,sg(end),x2,y+(near?60:40),k.d,'center',true);
+  var sym=OP8>0?'+':'−',alt=sg(a)+' + '+pg(-b);
+  var dirT=b===0?'걷는 양이 0 이어서 제자리입니다.':(OP8>0?(b>0?'더하기이고 b 가 양수이므로 오른쪽으로 걷습니다.':'더하기이지만 b 가 음수이므로 방향이 뒤집혀 왼쪽으로 걷습니다.'):(b>0?'빼기이고 b 가 양수이므로 왼쪽으로 걷습니다.':'빼기이지만 b 가 음수이므로 방향이 뒤집혀 오른쪽으로 걷습니다.'));
+  rd('r8','<div class="row"><span>'+(OP8>0&&a===2&&b===3?'지금은 처음 값입니다.':'지금은 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>a '+sym+' b = '+sg(a)+' '+sym+' '+pg(b)+' = <b>'+sg(end)+'</b></span></div>'+
+    '<div class="row"><span>'+dirT+'</span></div>'+
+    (OP8<0?'<div class="row"><span>빼기를 더하기로 바꾸면 a + (−b) = '+alt+' = <b>'+sg(a+(-b))+'</b> '+ok(a+(-b)===end)+' (a − b 와 같은 자리)</span></div>':''));
+}
+function setOp(v){OP8=v;$('b8p').setAttribute('aria-pressed',v>0?'true':'false');$('b8m').setAttribute('aria-pressed',v<0?'true':'false');draw8();}
+bind(['s8a','s8b'],draw8);$('b8p').addEventListener('click',function(){setOp(1);});$('b8m').addEventListener('click',function(){setOp(-1);});
+$('b8a').addEventListener('click',function(){setv('s8a',2);setv('s8b',3);setOp(1);});
+
+/* ── 실험 9 · 크기와 절댓값 ── */
+function draw9(){
+  var g=G('cv9',0.26,0.5),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var a=val('s9a'),b=val('s9b');out('s9ao',sg(a));out('s9bo',sg(b));
+  var y=Hh*0.5,X=NLN(g,-7,7,y,{});
+  var X0=X(0);
+  [[a,k.f,-1],[b,k.b,1]].forEach(function(o){var v=o[0];if(v!==0){x.strokeStyle=o[1];x.globalAlpha=0.55;x.lineWidth=3;x.beginPath();x.moveTo(X0,y+o[2]*14);x.lineTo(X(v),y+o[2]*14);x.stroke();x.globalAlpha=1;}});
+  dot(g,X(a),y,8,k.f);dot(g,X(b),y,8,k.b);
+  var nr=Math.abs(X(a)-X(b))<70;T(g,'a = '+sg(a),X(a),y-30,k.f,'center',true);T(g,'b = '+sg(b),X(b),nr?y+40:y-30,k.b,'center',true);
+  var big=a>b?'a':(a<b?'b':'같음'),abs_a=Math.abs(a),abs_b=Math.abs(b);
+  var cmp=a>b?'a &gt; b':(a<b?'a &lt; b':'a = b'),acmp=abs_a>abs_b?'|a| &gt; |b|':(abs_a<abs_b?'|a| &lt; |b|':'|a| = |b|');
+  var diff=(a>b)!==(abs_a>abs_b)&&a!==b&&abs_a!==abs_b;
+  rd('r9','<div class="row"><span>'+(a===-5&&b===-3?'지금은 처음 값입니다.':'지금은 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>수로 견주면 '+J(sg(a),'와')+' '+sg(b)+' 중 <b>'+(a===b?'두 수가 같습니다':(a>b?'a':'b')+' 가 더 큽니다 (오른쪽)')+'</b> ('+cmp+')</span></div>'+
+    '<div class="row"><span>절댓값은 |a| = '+abs_a+', |b| = '+abs_b+' → '+acmp+' (0 에서 '+(abs_a===abs_b?'같은 거리':(abs_a>abs_b?'a':'b')+' 가 더 멉니다')+')</span></div>'+
+    '<div class="row"><span>'+(a===b?'두 수가 같아서 비교할 것이 없습니다.':(abs_a===abs_b?'두 수의 절댓값이 같아서 절댓값으로는 큰 쪽이 없습니다. 수로는 오른쪽에 있는 쪽이 큽니다.':(diff?'이 경우 수로 큰 쪽과 절댓값이 큰 쪽이 서로 다릅니다.':'이 경우 수로 큰 쪽과 절댓값이 큰 쪽이 서로 같습니다.')))+'</span></div>');
+}
+bind(['s9a','s9b'],draw9);
+$('b9a').addEventListener('click',function(){setv('s9a',-5);setv('s9b',-3);draw9();});
+
+/* ── 실험 10 · 약수와 짝 ── */
+function draw10(){
+  var g=G('cv10',0.3,0.62),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var n=val('s10n');out('s10no',String(n));
+  var y=Hh*0.78,X=NLN(g,0.5,n+0.5,y,{labels:false}),ppu=(W-40)/n,i;
+  var divs=divisors(n);
+  var lastLab=[];function free(l,r,yy){for(var q=0;q<lastLab.length;q++){var o=lastLab[q];if(Math.abs(o.y-yy)<16&&l<o.r+6&&r>o.l-6)return false;}return true;}
+  var pairs=[];for(i=0;i<divs.length;i++){var A=divs[i],B=n/A;if(A>B)break;pairs.push([A,B]);}
+  var maxr=(n-1)/2*ppu;
+  for(i=0;i<pairs.length;i++){var A2=pairs[i][0],B2=pairs[i][1];if(A2===B2)continue;var xa=X(A2),xb=X(B2),r=(xb-xa)/2,ry=Hh*(0.12+0.5*(maxr>0?r/maxr:0));
+    x.strokeStyle=k.r;x.lineWidth=2;x.beginPath();x.ellipse((xa+xb)/2,y-8,r,ry,0,Math.PI,0,false);x.stroke();
+    var s=A2+'×'+B2,w=s.length*8+10,l=(xa+xb)/2-w/2,rr2=l+w,yy=y-8-ry-10;if(yy<10)yy=10;
+    if(free(l,rr2,yy)){var bb=T(g,s,(xa+xb)/2,yy,k.r,'center',true);lastLab.push({l:bb.l,r:bb.r,y:yy});}}
+  for(i=1;i<=n;i++){var isd=(n%i===0);dot(g,X(i),y,isd?7:3,isd?k.f:k.ax);
+    if(isd){var lb=T(g,String(i),X(i),y+19,k.ink,'center',true);}}
+  var self=0;pairs.forEach(function(p){if(p[0]===p[1])self=p[0];});
+  if(self){T(g,self+'×'+self,X(self),y-24,k.f,'center',true);}
+  var cnt=divs.length,kind=cnt===1?'1 : 약수가 하나뿐이라 소수(素數)도 합성수도 아닙니다':(cnt===2?'소수(素數) : 약수가 1 과 자기 자신 두 개뿐입니다':'합성수 : 약수가 세 개 이상입니다');
+  rd('r10','<div class="row"><span>'+(n===12?'지금은 처음 값(n = 12)입니다.':'지금은 n = '+n+' 으로 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>'+n+' 의 약수 : <b>'+divs.join(', ')+'</b> ('+cnt+'개)</span></div>'+
+    '<div class="row"><span>곱이 '+n+' 인 짝 : '+pairs.map(function(p){return p[0]+' × '+p[1];}).join(' , ')+'</span></div>'+
+    '<div class="row"><span>'+kind+'</span></div>'+
+    '<div class="row"><span>짝이 자기 자신인 약수 '+(self?self+' (있음)':'없음')+' → 약수의 개수 '+J(cnt,'은')+' '+(cnt%2?'홀수':'짝수')+' '+ok((cnt%2===1)===(self>0))+'</span><span>'+n+' 의 배수 : '+[1,2,3,4].map(function(q){return n*q;}).join(', ')+', …</span></div>');
+}
+bind(['s10n'],draw10);
+$('b10a').addEventListener('click',function(){setv('s10n',12);draw10();});
+
+/* ── 실험 11 · 체 ── */
+var SV=sieveSteps(49),ST11=0;
+function draw11(){
+  var g=G('cv11',function(W){return 6*((W-16)/8)+16;}),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var K=SV.steps.length+1,s=ST11,cell=(W-16)/8,ox=8,oy=8,v;
+  var cur=(s>=1&&s<=SV.steps.length)?SV.steps[s-1]:null,fin=(s===K);
+  for(v=2;v<=49;v++){var i2=v-2,r=Math.floor(i2/8),c=i2%8,X0=ox+c*cell,Y0=oy+r*cell;
+    var cs=SV.cs[v]||0,crossed=cs>0&&cs<=s&&!fin||(fin&&cs>0),now=cur&&cs===s,isP=cur&&v===cur.p,prime=cs===0,fprime=fin&&prime;
+    var col=fprime?k.r:(isP?k.d:(now?k.p:(crossed?k.ax:k.f)));
+    x.fillStyle=rgba(col,fprime?0.35:(isP?0.35:(now?0.25:(crossed?0.07:0.14))));rrect(x,X0+3,Y0+3,cell-6,cell-6,6);x.fill();
+    x.strokeStyle=col;x.globalAlpha=crossed&&!now?0.5:1;x.lineWidth=isP||fprime?3:1.5;rrect(x,X0+3,Y0+3,cell-6,cell-6,6);x.stroke();x.globalAlpha=1;
+    x.font=(isP||fprime?'800 ':'600 ')+Math.max(13,Math.min(17,cell*0.36))+'px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=crossed&&!now?k.soft:col;x.globalAlpha=crossed&&!now?0.7:1;x.fillText(String(v),X0+cell/2,Y0+cell/2);x.globalAlpha=1;
+    if(crossed){x.strokeStyle=now?k.p:k.soft;x.globalAlpha=now?0.9:0.45;x.lineWidth=2;x.beginPath();x.moveTo(X0+9,Y0+9);x.lineTo(X0+cell-9,Y0+cell-9);x.stroke();x.globalAlpha=1;}}
+  x.textBaseline='alphabetic';
+  var left=0,i;for(v=2;v<=49;v++){var cs2=SV.cs[v]||0;if(!(cs2>0&&cs2<=Math.min(s,SV.steps.length)))left++;}
+  var msg;
+  if(s===0)msg='처음에는 2 부터 49 까지 '+left+'개가 모두 켜져 있습니다. 「다음 단계」를 누르세요.';
+  else if(cur)msg='<b>'+cur.p+'</b> '+PJ(cur.p,'은')+' 남은 가장 작은 수이므로 소수입니다. '+cur.p+' × '+cur.p+' = '+cur.p*cur.p+' ('+(cur.p*cur.p<=49?'≤':'&gt;')+' 49) 부터 '+cur.p+' 의 배수를 지웁니다 → 이번에 지운 수 '+cur.cr.length+'개 : '+cur.cr.join(', ');
+  else{var q=SV.steps[SV.steps.length-1].p+1;while(SV.cs[q])q++;
+    msg='마지막 단계입니다. 다음으로 남은 수 '+q+' '+PJ(q,'은')+' '+q+' × '+q+' = '+q*q+' '+PJ(q*q,'이')+' 49 보다 커서 새로 지울 수가 없습니다. 지워지지 않고 남은 수가 모두 소수입니다.';}
+  rd('r11','<div class="row"><span>단계 '+s+' / '+K+'</span><span>남은 수 '+(fin?primesTo(49).length:left)+'개</span></div>'+
+    '<div class="row"><span>'+msg+'</span></div>'+
+    (fin?'<div class="row"><span>남은 수 : '+primesTo(49).join(', ')+' ('+primesTo(49).length+'개) — 각각의 약수 개수를 세어 소수가 맞는지 대조 '+ok(primesTo(49).every(isPrime)&&primesTo(49).length===(function(){var c=0,q;for(q=2;q<=49;q++)if(!SV.cs[q])c++;return c;})())+'</span></div>':''));
+  $('b11p').disabled=s===0;$('b11n').disabled=s===K;
+}
+$('b11n').addEventListener('click',function(){if(ST11<SV.steps.length+1)ST11++;draw11();});
+$('b11p').addEventListener('click',function(){if(ST11>0)ST11--;draw11();});
+$('b11z').addEventListener('click',function(){ST11=0;draw11();});
+
+/* ── 실험 12 · 제곱근 ── */
+function draw12(){
+  var g=G('cv12',0.34,0.74),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var a=val('s12a');out('s12ao',String(a));var s=Math.sqrt(a);
+  var unit=Math.min((Hh-70)/5.6,(W*0.4)/5.6),px=s*unit,ox=W*0.3-px/2+(g.mob?W*0.05:0),oy=Hh*0.5-px/2-6;
+  x.fillStyle=rgba(k.f,0.16);x.fillRect(ox,oy,px,px);x.strokeStyle=k.f;x.lineWidth=2.5;x.strokeRect(ox,oy,px,px);
+  T(g,'넓이 a = '+a,ox+px/2,oy-14,k.f,'center',true);
+  x.strokeStyle=k.r;x.lineWidth=3;x.beginPath();x.moveTo(ox,oy+px+16);x.lineTo(ox+px,oy+px+16);x.stroke();
+  T(g,'√'+a+' ≈ '+fm(s,3),ox+px/2,oy+px+32,k.r,'center',true);
+  var rx=W*0.62,rw=W*0.34,ry=Hh*0.5,ru=rw/6;if(g.mob){rx=W*0.58;rw=W*0.38;ru=rw/6;}
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(rx,ry);x.lineTo(rx+6*ru,ry);x.stroke();
+  var i;for(i=0;i<=6;i++){x.beginPath();x.moveTo(rx+i*ru,ry-4);x.lineTo(rx+i*ru,ry+4);x.stroke();T(g,String(i),rx+i*ru,ry+17,k.soft,'center',false);}
+  dot(g,rx+s*ru,ry,7,k.r);T(g,'√a',rx+s*ru,ry-18,k.r,'center',true);
+  var fl=Math.floor(s+1e-12),sq=s*s,exact=(fl*fl===a);
+  rd('r12','<div class="row"><span>'+(a===9?'지금은 처음 값(a = 9)입니다.':'지금은 a = '+a+' 로 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>한 변 √'+a+' = <b>'+fm(s,4)+(exact?'':'…')+'</b></span><span>한 변 × 한 변 = '+fm(s,4)+' × '+fm(s,4)+' ≈ '+fm(sq,3)+' '+ok(Math.abs(sq-a)<1e-9)+' (a = '+a+')</span></div>'+
+    '<div class="row"><span>'+(exact?'a = '+a+' = '+fl+' × '+fl+' 이어서 한 변이 정수 <b>'+fl+'</b> 입니다.':'한 변은 '+fl+' 과 '+(fl+1)+' 사이에 놓입니다 ('+fl+'² = '+fl*fl+' &lt; '+a+' &lt; '+(fl+1)*(fl+1)+' = '+(fl+1)+'²). 정수가 아니므로 무리수입니다.')+'</span></div>'+
+    '<div class="row"><span>제곱해서 '+J(a,'이')+' 되는 수는 '+J('+'+fm(s,4),'과')+' −'+fm(s,4)+' 두 개이고, √'+a+' 는 그중 양수입니다.</span></div>'+
+    '<div class="row"><span>넓이가 4 배인 '+(4*a)+' 일 때 한 변은 '+fm(Math.sqrt(4*a),4)+' '+RO(fm(Math.sqrt(4*a),4))+' 지금의 '+fm(Math.sqrt(4*a)/s,3)+' 배입니다.</span></div>');
+}
+bind(['s12a'],draw12);
+$('b12a').addEventListener('click',function(){setv('s12a',9);draw12();});
+
+/* ── 실험 13 · 완전제곱수 꺼내기 ── */
+function draw13(){
+  var g=G('cv13',0.3,0.62),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var n=val('s13n');out('s13no',String(n));var o=srf(n),s=o.s,r=o.r;
+  var U=(W-40)/10.3,h=g.mob?24:28,x0=20,y1=Hh*0.26,y2=Hh*0.6;
+  var L=Math.sqrt(n)*U;
+  x.fillStyle=rgba(k.f,0.2);x.fillRect(x0,y1,L,h);x.strokeStyle=k.f;x.lineWidth=2;x.strokeRect(x0,y1,L,h);
+  T(g,'√'+n+' ≈ '+fm(Math.sqrt(n),3),x0,y1-14,k.f,'left',true);
+  var i,rl=Math.sqrt(r)*U;
+  for(i=0;i<s;i++){x.fillStyle=rgba(k.r,0.2);x.fillRect(x0+i*rl,y2,rl,h);x.strokeStyle=k.r;x.lineWidth=2;x.strokeRect(x0+i*rl,y2,rl,h);
+    if(rl>=22)T(g,'√'+r,x0+i*rl+rl/2,y2+h/2,k.r,'center',true);}
+  T(g,s+'개 × √'+r+' = '+fm(s*Math.sqrt(r),3),x0,y2+h+16,k.r,'left',true);
+  rd('r13','<div class="row"><span>'+(n===8?'지금은 처음 값(n = 8)입니다.':'지금은 n = '+n+' 으로 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>'+n+' 에서 꺼낼 수 있는 가장 큰 완전제곱수 : <b>'+s*s+'</b> ('+s+' × '+s+') → '+n+' = '+s*s+' × '+r+'</span></div>'+
+    '<div class="row"><span>'+(s===1?'꺼낼 완전제곱수가 1 뿐이어서 √'+n+' 은 더 간단해지지 않습니다.':(r===1?'√'+n+' = √('+s*s+' × 1) = '+s+' (근호가 완전히 사라집니다)':'√'+n+' = √('+s*s+' × '+r+') = √'+s*s+' × √'+r+' = <b>'+s+'√'+r+'</b>'))+'</span></div>'+
+    '<div class="row"><span>√'+n+' = '+fm(Math.sqrt(n),6)+' , '+s+' × √'+r+' = '+fm(s*Math.sqrt(r),6)+' → 같습니다 '+ok(Math.abs(Math.sqrt(n)-s*Math.sqrt(r))<1e-12)+'</span></div>');
+}
+bind(['s13n'],draw13);
+$('b13a').addEventListener('click',function(){setv('s13n',8);draw13();});
+
+/* ── 실험 14 · 합의 제곱근 ── */
+function draw14(){
+  var g=G('cv14',0.28,0.52),x=g.x,k=g.col,W=g.W,Hh=g.H;
+  var a=val('s14a'),b=val('s14b');out('s14ao',String(a));out('s14bo',String(b));
+  var ra=Math.sqrt(a),rb=Math.sqrt(b),rs=Math.sqrt(a+b),U=(W-40)/(Math.sqrt(100)*1.05),x0=20,h=g.mob?24:28,y1=Hh*0.26,y2=Hh*0.62;
+  x.fillStyle=rgba(k.f,0.25);x.fillRect(x0,y1,ra*U,h);x.strokeStyle=k.f;x.lineWidth=2;x.strokeRect(x0,y1,ra*U,h);
+  x.fillStyle=rgba(k.b,0.25);x.fillRect(x0+ra*U,y1,rb*U,h);x.strokeStyle=k.b;x.strokeRect(x0+ra*U,y1,rb*U,h);
+  T(g,'√a + √b = '+fm(ra+rb,3),x0,y1-14,k.ink,'left',true);
+  x.fillStyle=rgba(k.p,0.25);x.fillRect(x0,y2,rs*U,h);x.strokeStyle=k.p;x.strokeRect(x0,y2,rs*U,h);
+  T(g,'√(a + b) = '+fm(rs,3),x0,y2-14,k.p,'left',true);
+  var lenA=ra+rb,eq=Math.abs(lenA-rs)<1e-9,prod=Math.sqrt(a)*Math.sqrt(b),pq=Math.sqrt(a*b);
+  rd('r14','<div class="row"><span>'+(a===9&&b===16?'지금은 처음 값입니다.':'지금은 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>√'+a+' + √'+b+' = '+fm(ra,4)+' + '+fm(rb,4)+' = <b>'+fm(lenA,4)+'</b></span><span>√('+a+' + '+b+') = √'+(a+b)+' = <b>'+fm(rs,4)+'</b></span></div>'+
+    '<div class="row"><span>'+(eq?(a*b===0?'두 값이 같습니다. a 나 b 가 0 이기 때문입니다.':'두 값이 같습니다.'):'두 값이 다릅니다. 합의 제곱근보다 제곱근의 합이 '+fm(lenA-rs,4)+' 더 깁니다.')+' (식의 오른쪽 2√(ab) = '+fm(2*pq,4)+')</span></div>'+
+    '<div class="row"><span>곱은 됩니다 : √'+a+' × √'+b+' = '+fm(prod,4)+' , √('+a+' × '+b+') = √'+(a*b)+' = '+fm(pq,4)+' → 같습니다 '+ok(Math.abs(prod-pq)<1e-9)+'</span></div>');
+}
+bind(['s14a','s14b'],draw14);
+$('b14a').addEventListener('click',function(){setv('s14a',9);setv('s14b',16);draw14();});
+
+/* ── 실험 15 · 제곱의 짝홀 ── */
+function draw17(){
+  var p=val('s17p');out('s17po',String(p));var sq=p*p,even=p%2===0,allEven=true,cnt=0,i;
+  for(i=1;i<=40;i++){if((i*i)%2===0){cnt++;if(i%2!==0)allEven=false;}}
+  var m=p/2;
+  rd('r17','<div class="row"><span>'+(p===7?'지금은 처음 값(a = 7)입니다.':'지금은 a = '+p+' 로 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>a = '+p+' ('+(even?'짝수':'홀수')+') → a² = '+p+' × '+p+' = <b>'+sq+'</b> ('+(sq%2===0?'짝수':'홀수')+')</span></div>'+
+    '<div class="row"><span>'+(even?'a = 2m 으로 쓰면 m = '+m+' 이고 a² = 4m² = 4 × '+m+'² = '+4*m*m+' '+ok(4*m*m===sq):'a = 2m + 1 로 쓰면 m = '+(p-1)/2+' 이고 a² = 2(2m² + 2m) + 1 = 2 × '+(2*((p-1)/2)*((p-1)/2)+2*(p-1)/2)+' + 1 = '+sq+' '+ok(2*(2*((p-1)/2)*((p-1)/2)+2*(p-1)/2)+1===sq))+'</span></div>'+
+    '<div class="row"><span>1 부터 40 까지 중 a² 이 짝수인 a 는 '+cnt+'개이고, 그 a 가 모두 짝수인가 '+ok(allEven)+'</span></div>');
+}
+bind(['s17p'],draw17);
+$('b17a').addEventListener('click',function(){setv('s17p',7);draw17();});
+
+/* ── 실험 15 · 순환소수를 분수로 ── */
+var REP=[{pre:'',blk:'4'},{pre:'',blk:'27'},{pre:'1',blk:'6'},{pre:'8',blk:'3'},{pre:'',blk:'142857'},{pre:'0',blk:'09'}],SEL15=0;
+function repFrac(o){var m=o.pre.length,n=o.blk.length,P=m?parseInt(o.pre,10):0,PB=parseInt(o.pre+o.blk,10),num=PB-P,den=Math.pow(10,m)*(Math.pow(10,n)-1),g0=gcd(num,den);return {num:num,den:den,rn:num/g0,rd:den/g0,m:m,n:n,PB:PB,P:P,g:g0};}
+function repStr(o,len){var s='0.'+o.pre;while(s.length<len)s+=o.blk;return s.slice(0,len);}
+function expand(ld,len){var d=ld.digs.slice(0,ld.start),cyc=ld.digs.slice(ld.start);while(d.length<len)d=d.concat(cyc);return d.slice(0,len).join('');}
+function repName(o){var c=o.blk.length===1?3:(o.blk.length===2?2:1),q=o.pre,i;for(i=0;i<c;i++)q+=o.blk;return '0.'+q+'…';}
+function draw15(){
+  var o=REP[SEL15],f=repFrac(o),m=f.m,n=f.n,name='0.'+o.pre+'<span class="blk">'+o.blk+'</span>'+o.blk+(n<=2?o.blk:'')+'…';
+  var ld=longdiv(f.rn,f.rd),orig=(o.pre+o.blk.repeat(16)).slice(0,12),dec=expand(ld,12),match=(dec===orig);
+  var t1=Math.pow(10,m),t2=Math.pow(10,m+n),r3=o.blk+o.blk+o.blk;
+  var l1=String(f.P)+'.'+r3,l2=String(f.PB)+'.'+r3;
+  rd('r15','<div class="row"><span>고른 수 x = <b>'+name+'</b> (되풀이 앞의 비순환 부분 '+(m?m+'자리 '+o.pre:'없음')+', 순환마디 '+n+'자리 '+o.blk+')</span></div>'+
+    (m?'<div class="row"><span>순환마디가 소수점 바로 뒤에 오도록 '+t1+' 배 : '+t1+'x = '+l1+'…</span></div>':'<div class="row"><span>x = 0.'+r3+'…</span></div>')+
+    '<div class="row"><span>꼬리가 같아지도록 '+t2+' 배 : '+t2+'x = '+l2+'…</span></div>'+
+    '<div class="row"><span>두 식을 빼면 꼬리가 사라집니다 : '+t2+'x − '+(m?t1+'x':'x')+' = '+f.PB+' − '+f.P+' → <b>'+(t2-t1)+'x = '+f.num+'</b></span></div>'+
+    '<div class="row"><span>x = '+(f.g>1?f.num+'/'+(t2-t1)+' = <b>'+f.rn+'/'+f.rd+'</b> (공약수 '+f.g+' 로 약분)':'<b>'+f.num+'/'+(t2-t1)+'</b> (더 약분되지 않는 기약분수)')+'</span></div>'+
+    '<div class="row"><span>확인 : '+f.rn+' ÷ '+f.rd+' 의 긴 나눗셈은 0.'+dec+'… , 처음 수는 0.'+orig+'… → 같습니다 '+ok(match)+'</span></div>');
+}
+btnRow('p15',REP.map(repName),function(i){SEL15=i;draw15();},SEL15);
+
+/* ── 실험 16 · 유클리드의 수 ── */
+function draw16(){
+  var n=val('s16n');out('s16no',String(n));var ps=primesTo(60).slice(0,n),N=1,i;ps.forEach(function(p){N*=p;});N+=1;
+  var rows='<table><tr><th>소수 p</th><th>N ÷ p 의 나머지</th></tr>',allOne=true;
+  ps.forEach(function(p){var r=N%p;if(r!==1)allOne=false;rows+='<tr><td>'+p+'</td><td>'+r+'</td></tr>';});rows+='</table>';
+  var f=spf(N),isP=(f===N),inList=ps.indexOf(f)>=0;
+  rd('r16','<div class="row"><span>'+(n===6?'지금은 처음 값(n = 6)입니다.':'지금은 n = '+n+' 으로 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.')+'</span></div>'+
+    '<div class="row"><span>목록 : '+ps.join(', ')+'</span></div>'+
+    '<div class="row"><span>N = '+ps.join(' × ')+' + 1 = <b>'+N+'</b></span></div>'+
+    '<div class="row"><span>모든 소수로 나눈 나머지가 1 인가 '+ok(allOne)+'</span><span>'+(isP?'N 자체가 소수입니다.':'N 은 합성수입니다. 가장 작은 소수 약수는 '+f+' 이고 N = '+f+' × '+(N/f)+' 입니다.')+'</span></div>'+
+    '<div class="row"><span>N 의 가장 작은 소수 약수 '+f+' '+PJ(f,'은')+' 목록 안에 있는가 → '+(inList?'있습니다':'없습니다. 목록 밖의 새 소수입니다 '+ok(true))+'</span></div>');
+  rd('r16t',rows);
+}
+bind(['s16n'],draw16);
+$('b16a').addEventListener('click',function(){setv('s16n',6);draw16();});
+
+/* ── 연습 ── */
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/−/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/[×*·x]/.test(s)&&!/^[-0-9.,\/ ]+$/.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요. 대분수(1 1/4)는 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
+  s=s.replace(/\s+/g,'');
+  if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');
+  else if(s.indexOf(',')>=0)return {err:'쉼표는 천 단위(1,830)로만 쓸 수 있습니다. 소수점은 점(.)으로 적어 주세요.'};
+  var m=s.match(/^(-?)(\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function buildAllEx(){
+  var A=[];
+  /* 1 · 걷기 */
+  (function(){var s0=-9,u=14,w=8,mid=s0+u,res=mid-w;
+    A.push({k:'num',ref:'§6',q:'수직선 위에서 '+sg(s0)+' 에서 출발해 오른쪽으로 '+u+' 칸, 이어서 왼쪽으로 '+w+' 칸 걸었습니다. 도착한 자리의 수는 얼마입니까?',ans:res,
+      why:sg(s0)+' 에서 오른쪽으로 '+u+' 칸 가면 '+sg(mid)+' 이고, 거기서 왼쪽으로 '+w+' 칸 가면 <b>'+sg(res)+'</b> 입니다. 한 식으로는 '+sg(s0)+' + '+u+' − '+w+' = '+sg(res)+' 입니다.',okm:'걷기를 순서대로 따라가면 됩니다.'});})();
+  /* 2 · 가장 큰 수 */
+  (function(){var o=[-8,-2,-5,-11],right=-2;
+    A.push({k:'mc',ref:'§7',q:'다음 중 가장 큰 수는 어느 것입니까?',right:sg(right),wrong:[-8,-5,-11].map(sg),pos:1,
+      why:'수직선에서 가장 오른쪽에 있는 수가 가장 큽니다. 음수끼리는 0 에 가까운 쪽이 오른쪽이므로 '+sg(right)+' 입니다. 절댓값이 가장 큰 '+J(sg(-11),'은')+' 0 에서 가장 먼, 가장 왼쪽의 수입니다.'});})();
+  /* 3 · 분수의 점 개수 */
+  (function(){var D=7,pts=fracPoints(D),per=[],i;for(i=2;i<=D;i++)per.push(i+' → '+phi(i)+'개');
+    A.push({k:'num',ref:'§3',q:'분모가 '+D+' 이하인 기약분수 중 0 과 1 사이(0 과 1 은 제외)에 있는 수는 모두 몇 개입니까? 같은 값은 한 번만 셉니다.',ans:pts.length,
+      why:'분모마다 새로 생기는 기약분수를 세면 '+per.join(', ')+' 이고, 합은 '+pts.length+' 입니다. 예를 들어 분모 4 에서는 1/4, 3/4 만 새 점이고 2/4 는 1/2 과 같아 세지 않습니다.',okm:'실험 3 에서 D = '+D+' 로 놓으면 같은 수가 나옵니다.'});})();
+  /* 4 · 순환마디 길이 */
+  (function(){var a=5,b=13,ld=longdiv(a,b);
+    A.push({k:'num',ref:'§3',q:J(a+'/'+b,'을')+' 긴 나눗셈으로 소수점 수로 쓰면 같은 숫자 묶음이 되풀이됩니다. 순환마디의 길이는 몇 자리입니까?',ans:ld.len,
+      why:a+' ÷ '+b+' 의 소수점 아래 숫자는 '+ld.digs.join('')+'… 이고, 나머지가 '+ld.rems.slice(0,ld.digs.length+1).join(', ')+' 로 이어지다 '+ld.rems[ld.start]+' '+PJ(ld.rems[ld.start],'이')+' 다시 나옵니다. 되풀이되는 묶음 '+ld.digs.slice(ld.start).join('')+' 의 길이가 <b>'+ld.len+'</b> 입니다.',okm:'실험 4 에서 분자 '+a+', 분모 '+b+' 로 놓으면 같은 길이가 나옵니다.'});})();
+  /* 5 · 무리수 */
+  (function(){var right='√50',w=['0.125','√49','−4/9'];
+    A.push({k:'mc',ref:'§4·§5',q:'다음 중 무리수는 어느 것입니까?',right:right,wrong:w,pos:3,
+      why:'7² = 49 &lt; 50 &lt; 64 = 8² 이어서 제곱해서 50 이 되는 정수가 없으므로 √50 은 무리수입니다. 0.125 = 1/8 과 −4/9 는 분수이고, √49 = 7 은 정수여서 모두 유리수입니다.'});})();
+  /* 6 · 약수의 개수 */
+  (function(){var n=60,d=divisors(n),pr2=[],i;for(i=0;i<d.length;i++){if(d[i]<=n/d[i])pr2.push(d[i]+' × '+(n/d[i]));}
+    A.push({k:'num',ref:'§8',q:n+' 의 약수는 모두 몇 개입니까?',ans:d.length,why:n+' = '+pr2.join(' = ')+' 이므로 약수는 '+d.join(', ')+' 로 모두 <b>'+d.length+'개</b> 입니다.',okm:'약수를 짝으로 묶는 방법은 실험 10 과 같습니다.'});})();
+  /* 7 · 소수 개수 */
+  (function(){var pl=primesTo(49);
+    A.push({k:'num',ref:'§9',q:'2 부터 49 까지의 자연수 중 소수(素數)는 모두 몇 개입니까?',ans:pl.length,why:'체에서 지워지지 않고 남는 수는 '+pl.join(', ')+' 로 모두 <b>'+pl.length+'개</b> 입니다.',okm:'실험 11 의 마지막 단계에서 남는 초록 칸의 수입니다.'});})();
+  /* 8 · 체의 마지막 소수 */
+  (function(){var N=100,lim=isqrt(N),big=0,i;for(i=2;i<=lim;i++)if(isPrime(i))big=i;
+    A.push({k:'mc',ref:'§9',q:'2 부터 '+N+' 까지에서 소수를 가려낼 때, 배수를 지워야 하는 가장 큰 소수는 얼마입니까?',right:String(big),wrong:['5','11','97'],pos:0,
+      why:'p × p 가 '+N+' 이하인 소수 p 까지만 지우면 됩니다. √'+N+' = '+lim+' 이므로 '+lim+' 이하의 소수 '+primesTo(lim).join(', ')+' 중 가장 큰 <b>'+big+'</b> 입니다. 11 × 11 = 121 은 '+N+' '+PJ(N,'을')+' 넘습니다.'});})();
+  /* 9 · 제곱근 */
+  (function(){var s=15,a=s*s;
+    A.push({k:'num',ref:'§10',q:'넓이가 '+a+' 인 정사각형의 한 변의 길이는 얼마입니까?',ans:Math.sqrt(a),why:'한 변을 s 라 하면 s × s = '+a+' 이고 길이는 양수이므로 s = √'+a+' = <b>'+Math.sqrt(a)+'</b> 입니다. '+Math.sqrt(a)+' × '+Math.sqrt(a)+' = '+a+' 로 확인됩니다.',okm:'한 변 × 한 변 = 넓이의 관계는 실험 12 와 같습니다.'});})();
+  /* 10 · 합 */
+  (function(){var a=49,b=36,v=Math.sqrt(a)+Math.sqrt(b);
+    A.push({k:'num',ref:'§11',q:'√'+a+' + √'+b+' 의 값은 얼마입니까?',ans:v,why:'√'+a+' = '+Math.sqrt(a)+', √'+b+' = '+Math.sqrt(b)+' 이므로 합은 <b>'+v+'</b> 입니다. 근호 안에서 먼저 더한 √('+a+' + '+b+') = √'+(a+b)+' ≈ '+fm(Math.sqrt(a+b),3)+' 와는 다릅니다.',okm:'실험 14 에서 확인한 대로 합은 근호 안으로 들어가지 않습니다.'});})();
+  /* 11 · 간단히 */
+  (function(){var n=72,o=srf(n),right=o.s+'√'+o.r,w=['4√3','12√2','2√6'],vals=[4*Math.sqrt(3),12*Math.sqrt(2),2*Math.sqrt(6)];
+    A.push({k:'mc',ref:'§11',q:'√'+n+' '+PJ(n,'을')+' a√b 꼴로 가장 간단히 나타내면 어느 것입니까?',right:right,wrong:w,pos:2,vals:vals,rv:o.s*Math.sqrt(o.r),n:n,
+      why:n+' = '+o.s*o.s+' × '+o.r+' 이고 '+o.s*o.s+' = '+o.s+'² 이므로 √'+n+' = √'+o.s*o.s+' × √'+o.r+' = <b>'+right+'</b> 입니다. 다른 보기는 제곱해 보면 '+w.map(function(t,i){return t+' → '+fm(vals[i]*vals[i],0);}).join(', ')+' 로 '+n+' 이 되지 않습니다.'});})();
+  buildEx('exA',A);
+
+  var B=[];
+  (function(){
+    B.push({k:'mc',ref:'§13.1',q:'자연수 a 의 제곱 a² 이 짝수라고 합니다. a 에 대해 반드시 말할 수 있는 것은 어느 것입니까?',right:'a 를 2 로 나눈 나머지가 0 입니다',wrong:['a 를 2 로 나눈 나머지가 1 입니다','a 는 2 의 배수가 아닌 소수입니다','a 를 2 로 나눈 나머지는 알 수 없습니다'],pos:1,
+      why:'a 가 홀수이면 (2m + 1)² = 2(2m² + 2m) + 1 이어서 a² 도 홀수입니다. 그러므로 a² 이 짝수이면 a 는 홀수일 수 없고, 2 로 나눈 나머지가 0 입니다. 실험 15 의 마지막 줄이 1 부터 40 에서 이를 확인합니다.'});
+  })();
+  buildEx('exB',B);
+  var C=[];
+  (function(){var o={pre:'',blk:'27'},f=repFrac(o);
+    C.push({k:'num',ref:'§13.2',q:'순환소수 0.2727… 를 기약분수로 나타내면 분모는 얼마입니까?',ans:f.rd,
+      why:'x = 0.2727… 이면 100x = 27.2727… 이고 두 식을 빼면 99x = 27 입니다. x = 27/99 이고 공약수 '+f.g+' 로 약분하면 '+f.rn+'/'+f.rd+' 이므로 분모는 <b>'+f.rd+'</b> 입니다.',okm:'실험 16 의 둘째 수에서 같은 계산이 나옵니다.'});})();
+  buildEx('exC',C);
+  var D=[];
+  (function(){var ps=primesTo(13),N=ps.reduce(function(a,b){return a*b;},1)+1,f=spf(N);
+    D.push({k:'num',ref:'§13.3',q:ps.join(' × ')+' + 1 = '+N+' 의 약수 중 1 보다 큰 가장 작은 수는 얼마입니까?',ans:f,
+      why:J(N,'을')+' 2, 3, 5, 7, … 로 차례로 나누어 보면 처음으로 나누어떨어지는 수가 <b>'+f+'</b> 이고 '+N+' = '+f+' × '+(N/f)+' 입니다. '+f+' '+PJ(f,'은')+' 목록 '+ps.join(', ')+' 에 없는 새 소수입니다.',okm:'실험 17 에서 n = '+ps.length+' 로 놓으면 같은 수가 나옵니다.'});})();
+  buildEx('exD',D);
+}
+buildAllEx();
+
+/* ── 그리기 모음 · 테마·크기 변화에 다시 그림 ── */
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();draw9();draw10();draw11();draw12();draw13();draw14();draw15();draw16();draw17();}
+drawAll();
+var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+window.MATHLAB={drawAll:drawAll,EXI:EXI,num:num,ITEMS:ITEMS,classify:classify,fm:fm};
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
