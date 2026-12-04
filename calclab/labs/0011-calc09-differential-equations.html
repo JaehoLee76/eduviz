@@ -104,6 +104,7 @@ details.toc .tp{font-weight:800;color:var(--accent);list-style:none;margin-left:
 
 code{overflow-wrap:anywhere}
 @media(max-width:520px){table{font-size:.8rem}th,td{padding:.25rem .2rem}}
+@media(max-width:520px){.read table.mini{font-size:.76rem}.read table.mini th,.read table.mini td{padding:.25rem .1rem;min-width:0}}
 .ctrl[hidden]{display:none}
 table.mini td{min-width:2.2em}
 td.on{background:color-mix(in srgb,var(--accent) 22%,transparent);font-weight:800}
@@ -147,7 +148,8 @@ main a{color:var(--accent)}
 
 <div class="card">
   <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 화면의 관련된 숫자가 모두 함께 바뀝니다. 절 끝의 <b>연습</b>은 답을 쓰거나 고른 뒤에 <b>풀이 보기</b>를 열어 확인하시면 됩니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요.<br>
-  <b>아는 것으로 보는 것</b>: 8장까지의 내용입니다. 도함수와 e 의 기울기는 <a href="./0005-calc03-derivatives.html#s5">3장 5절</a>, 곱의 미분과 연쇄법칙은 <a href="./0006-calc04-differentiation-rules.html#s1">4장 1절</a>·<a href="./0006-calc04-differentiation-rules.html#s3">3절</a>, 접선으로 값을 읽는 선형근사는 <a href="./0006-calc04-differentiation-rules.html#s5">4장 5절</a>에서 얻었습니다. "도함수가 어디서나 0 이면 상수"는 <a href="./0007-calc05-applications-of-derivatives.html#s2">5장 2절</a>의 평균값 정리에서, 원시함수와 +C 는 <a href="./0008-calc06-integrals.html#s7">6장 7절</a>에서, 치환은 <a href="./0008-calc06-integrals.html#s8">6장 8절</a>에서, 부분분수는 <a href="./0010-calc08-techniques-of-integration.html#s3">8장 3절</a>에서 얻었습니다. 이자를 잘게 쪼갠 값이 e 로 모이는 것은 <a href="./0003-calc01-functions-models.html#sB">1장 심화</a>에서 보았습니다. 두 번 미분한 값이 가속도인 것은 <a href="./0005-calc03-derivatives.html#s3">3장 3절</a>에 있습니다. 새로 쓰는 낱말은 쓰는 자리에서 한 줄로 정의합니다.
+  <b>아는 것으로 보는 것</b>: 8장까지의 내용입니다. 도함수와 e 의 기울기는 <a href="./0005-calc03-derivatives.html#s5">3장 5절</a>, 곱의 미분과 연쇄법칙은 <a href="./0006-calc04-differentiation-rules.html#s1">4장 1절</a>·<a href="./0006-calc04-differentiation-rules.html#s3">3절</a>, 접선으로 값을 읽는 선형근사는 <a href="./0006-calc04-differentiation-rules.html#s5">4장 5절</a>에서 얻었습니다. "도함수가 어디서나 0 이면 상수"는 <a href="./0007-calc05-applications-of-derivatives.html#s2">5장 2절</a>의 평균값 정리에서, 원시함수와 +C 는 <a href="./0008-calc06-integrals.html#s7">6장 7절</a>에서, 치환은 <a href="./0008-calc06-integrals.html#s8">6장 8절</a>에서, 부분분수는 <a href="./0010-calc08-techniques-of-integration.html#s3">8장 3절</a>에서 얻었습니다. 이자를 잘게 쪼갠 값이 e 로 모이는 것은 <a href="./0003-calc01-functions-models.html#sB">1장 심화</a>에서 보았습니다. 두 번 미분한 값이 가속도인 것은 <a href="./0005-calc03-derivatives.html#s3">3장 3절</a>에 있습니다. 새로 쓰는 낱말은 쓰는 자리에서 한 줄로 정의합니다.<br>
+  <b>같은 글자가 절마다 다른 뜻으로 쓰입니다</b>(해당 절 첫머리에서 다시 알립니다). <b>k</b>: 3절은 y′ = ky 의 비례 상수, 5절은 크기가 0 에 가까울 때의 성장 비율, 6절은 식는 빠르기(모두 단위가 1 ÷ 시간)이고, 심화에서는 용수철의 단단함입니다. <b>c</b>: 4절은 적분 상수, 심화의 감쇠진동은 마찰의 세기입니다. <b>T</b>: 6절은 온도, 심화의 단진동은 주기입니다. <b>A</b>: 심화의 단진동은 처음 위치(진폭)입니다. 5절 로지스틱 해의 상수는 R 로 씁니다.
 </div>
 
 <details class="toc"><summary>이 장의 순서 보기 (본문 6절 + 심화 2절)</summary>
@@ -191,14 +193,14 @@ main a{color:var(--accent)}
   <div class="read" id="r1"></div>
 </div>
 
-<p>선분은 방정식에서 곧바로 그렸고(점마다 x − y 를 계산했습니다), 곡선은 출발점에서 선분의 방향을 따라 아주 잘게 걸으며 이어 그린 것입니다. 곡선은 어느 점에서나 선분에 접했습니다. 이 걸음을 한 단계씩 적는 방법이 2절의 주제입니다.</p>
+<p>선분은 방정식에서 곧바로 그렸고(점마다 x − y 를 계산했습니다), 곡선은 출발점에서 선분의 방향을 따라 걸으며 이어 그린 것입니다. 곡선은 어느 점에서나 선분에 접했습니다. 이 장의 모든 실험에서 「걸어서 얻은 값」은 걸음 폭이 0.002~0.005 로 아주 작은 룽게–쿠타 방법의 값입니다. 걸음마다 선분 하나만 읽지 않고 한 걸음 안에서 기울기를 네 번 읽어 섞는 정교한 방법이라서(2절 끝에서 소개합니다), 걸음이 이렇게 작으면 틀림이 거의 없습니다. 이 방법이 믿을 만한지는 식을 아는 방정식에서 식의 값과 견주어 확인합니다. 읽기 칸의 ✓ 가 그 견줌입니다. 선분 하나만 읽고 가는 가장 단순한 걷기와 그 틀림은 2절의 주제입니다.</p>
 <p>이 방정식은 해를 <b>식</b>으로도 쓸 수 있습니다. y = x − 1 + C·e<sup>−x</sup> (C 는 상수)를 미분하면 y′ = 1 − C·e<sup>−x</sup> 이고, 이것은 x − y = x − (x − 1 + C·e<sup>−x</sup>) = 1 − C·e<sup>−x</sup> 와 같으므로, C 가 무엇이든 방정식을 만족합니다. 출발점 (x₀, y₀) 를 지나게 하는 C 는 y₀ = x₀ − 1 + C·e<sup>−x₀</sup> 에서 얻는 한 수입니다. 읽기 칸에서 식으로 얻은 높이와 걸어서 얻은 높이가 같은 것이 이 식이 맞다는 확인이고, 이 식을 찾는 요령은 6절에서 같은 방법으로 다시 만납니다. 점선 y = x − 1 은 C = 0 인 해 자신이어서, 모든 곡선은 이 점선을 기준선으로 삼고 그 위아래로 얼마나 떨어져 있는지로 읽을 수 있습니다. 곡선과 점선 사이의 거리 C·e<sup>−x</sup> 는 x 가 커질수록 0 으로 줄어서 곡선이 점선으로 모여 들고, x 가 작아질수록 한없이 커져서 출발점보다 왼쪽에서는 곡선들이 서로 멀어집니다.</p>
 <h3>한 점이 곡선을 하나로 정해 주는가</h3>
 <p>실험의 곡선은 출발점마다 딱 하나였습니다. 그러나 "초기값 문제는 언제나 답이 하나"라는 보장은 이 장에 없습니다. 일반 조건과 증명은 이 장의 범위 밖이고, 하나가 아닐 수 있다는 것만 반례 하나로 확인해 두겠습니다. 방정식 y′ = √y (y ≥ 0) 에서 출발점이 y(0) = 0 일 때, 아래 두 함수는 모두 방정식을 만족하고 모두 (0, 0) 에서 출발합니다. 표는 두 함수를 미분한 값(두 점의 높이 차로 잰 기울기)과 우변 √y 의 값을 직접 견줍니다.</p>
 <div class="warn"><b class="h">반례 — 한 점에서 출발하는 해가 둘 이상인 경우: y′ = √y, y(0) = 0</b>
   <div class="tbwrap"><table class="mini"><tr><th>x</th><th>y = 0 의 기울기</th><th>√y</th><th>y = x² ÷ 4 의 기울기</th><th>√y</th></tr><tbody id="tb1"></tbody></table></div>
   <p id="tb1s" style="margin:.3rem 0 0"></p></div>
-<p>y 가 0 인 자리에서 √y 는 기울기가 한없이 가파르게 변하는 함수여서 이런 일이 생깁니다. 이 장의 방정식들은 모두 이런 자리를 피해서 다루고, 어떤 조건이면 해가 하나인지는 다루지 않습니다.</p>
+<p>y 가 0 인 자리에서 √y 는 기울기가 한없이 가파르게 변하는 함수여서 이런 일이 생깁니다. 이 장에서 곡선이 하나로 정해진다고 말하는 것은 우변이 출발점 근처에서 이렇게 가파르게 변하지 않는 경우뿐입니다. 이 반례는 4절에서 「나눌 수 없는 자리를 따로 본다」와 이어서 다시 만나고, 우변의 분모가 0 이 되어 기울기가 정해지지 않는 자리(4절 반원의 두 끝)에서는 곡선이 거기서 끝납니다. 어떤 조건이면 해가 하나인지는 이 장의 범위 밖입니다.</p>
 <div class="qna" data-label="y′ = x − y 의 오른쪽에 y 가 있는데 왜 그냥 적분하면 안 되나요?" data-q="y′ = x − y 의 오른쪽에 y 가 있는데 왜 그냥 적분하면 안 되나요?">양변을 x 로 적분하면 왼쪽은 y 가 되지만 오른쪽은 ∫ (x − y) dx 이고, 이 적분은 y 가 x 의 어떤 함수인지 알아야 계산됩니다. 그런데 y 는 우리가 구하려는 함수라서 아직 모릅니다. 그래서 y 를 포함한 채로도 풀 수 있는 방법(4절의 분리형, 3절의 요령)이나, 값만 얻는 방법(2절의 오일러법)이 따로 필요합니다.</div>
 <div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요.
   <div class="exwrap" id="ex1"></div>
@@ -207,7 +209,7 @@ main a{color:var(--accent)}
 
 <section id="s2">
 <h2><span class="no">2</span>기울기를 따라 한 걸음씩 — 오일러법</h2>
-<div class="bridge">1절의 곡선은 "선분의 방향을 따라 아주 잘게 걸어서" 그렸습니다. 이 절은 그 걷기를 한 줄로 적고, 걸음을 키우면 얼마나 틀리는지 잽니다.</div>
+<div class="bridge">1절의 곡선은 선분의 방향을 따라 걸으며 그렸습니다. 그 걷기를 가장 단순하게 적으면 한 걸음에 선분 하나만 읽고 가는 방법이 됩니다. 이 절은 그 걷기를 한 줄로 적고, 걸음을 키우면 얼마나 틀리는지 잽니다.</div>
 <p>식으로 답을 얻을 수 없는 방정식이라도 곡선 위의 값, 예컨대 y(2) 를 알고 싶을 때가 있습니다. 막힌 곳은 하나입니다. 곡선의 기울기는 알지만 곡선이 어디로 가는지는 모릅니다. 그런데 4장 5절에서 이미 비슷한 일을 했습니다. 한 점 a 에서의 접선으로 곡선의 값을 읽는 선형근사 f(a + h) ≈ f(a) + f′(a)·h 입니다. 미분방정식에서는 f′(a) 를 방정식이 이미 알려 줍니다. 지금 서 있는 점 (x, y) 를 우변에 넣으면 그 점의 기울기 f(x, y) 가 나오기 때문입니다. 곡선을 모르는 채로도 접선은 그을 수 있습니다.</p>
 <p>그래서 한 걸음의 폭 h 를 정하고, 접선을 따라 한 걸음 가서 y 가 (기울기 × h) 만큼 변했다고 읽습니다. 도착한 새 점에서 다시 기울기를 읽고 또 한 걸음 갑니다. 이렇게 접선으로 이어 붙인 꺾은선으로 곡선을 대신하는 방법이 <b>오일러법</b>(Euler's method)이고, h 를 <b>걸음 폭</b>이라 부릅니다. 시작 x₀ 에서 끝 b 까지 n 걸음에 가면 h = (b − x₀) ÷ n 입니다.</p>
 <div class="eq"><span class="eqlab">오일러법의 점화식</span>
@@ -215,6 +217,7 @@ main a{color:var(--accent)}
 <math display="block"><mrow><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi></mrow></math>
 <span class="note">아래 첨자 n 은 몇 번째 걸음인지를 가리키는 번호이고, 처음 점 (x₀, y₀) 는 초기조건입니다. 이 식 하나를 n 번 되풀이하면 끝 점의 높이가 나옵니다. 가정은 걸음 안에서 기울기가 거의 변하지 않는 것입니다.</span></div>
 <p>가장 쉬운 방정식 y′ = y, y(0) = 1 에서는 우변이 현재 높이 그대로여서 (새 높이) = (옛 높이) + h·(옛 높이) = (1 + h)·(옛 높이) 가 되고, 한 걸음마다 (1 + h) 배가 됩니다. [0, 2] 를 n 걸음으로 가면 h = 2 ÷ n 이고 y(2) 의 어림값은 (1 + 2 ÷ n)<sup>n</sup> 입니다. 1장 심화에서 이자를 잘게 쪼갠 값 (1 + 1 ÷ n)<sup>n</sup> 이 e 로 모여 가던 바로 그 계산입니다. 오일러법은 곧 "한 걸음에 이자가 붙는" 계산이고, 걸음이 잘게 쪼개질수록 e<sup>2</sup> 에 가까워져야 합니다. 실험에서 이것을 재 보겠습니다.</p>
+<p>실험의 읽기 칸에는 같은 y(2) 를 n = 2, 4, 8, … , 256 걸음으로 어림한 표가 있습니다. 열은 여섯입니다. <b>n</b> 은 걸음 수, <b>h</b> = 2 ÷ n 은 걸음 폭, <b>오일러 y(2)</b> 는 점화식을 n 번 되풀이한 값, <b>틀림</b>은 참값 − 오일러 값입니다. <b>틀림 ÷ h</b> 는 걸음 폭 1 당 틀림이 얼마인지 보는 수입니다. 틀림이 h 에 비례하면(틀림 = 상수 × h) 이 수가 줄마다 같은 값으로 모여야 하므로, 이 열이 「틀림은 h 에 비례한다」는 주장을 확인하는 열입니다. 마지막 열 <b>비</b>는 앞 줄의 틀림 ÷ 이 줄의 틀림이고, 걸음 폭이 절반이 되는 줄마다 틀림이 절반이 되면 2 가 나옵니다. 이 표는 막대가 어디 있든 같은 n 목록(비교용으로 고정)이고, 막대가 이 목록의 n 에 있으면 그 줄을 강조합니다. 막대의 지금 n 에 대한 값은 표 위의 줄들에 따로 나옵니다.</p>
 
 <div class="lab" id="L2">
   <p class="labtitle">실험 2 · 걸음 수 n 과 틀림 (오일러법)</p>
@@ -227,9 +230,12 @@ main a{color:var(--accent)}
   <div class="read" id="r2"></div>
 </div>
 
-<p>세 방정식 모두 시작은 y(0) = 1 이고 끝은 x = 2 입니다. 참 곡선은 y′ = y 에서 e<sup>x</sup>, y′ = x − y 에서 1절의 식에 y(0) = 1 을 넣은 x − 1 + 2e<sup>−x</sup>, y′ = −3y 에서 e<sup>−3x</sup> 입니다(y′ = x − y 의 식은 1절에서 해임을 확인했고, e<sup>−3x</sup> 은 3절의 해에서 k = −3 인 경우입니다). 표에서 n 은 걸음 수, h 는 걸음 폭, 「틀림」은 참값 − 오일러 값이고, 마지막 칸 「비」는 앞 줄의 틀림 ÷ 이 줄의 틀림입니다. h 를 절반으로 줄였을 때 틀림이 절반이 되면 2 가 나옵니다. 이 표는 세 방정식에서 잰 값이므로 모든 방정식에서 같다는 증명은 아닙니다. 정확히 말하려면 우변이 매끈해야 하는데, 그 증명은 이 장의 범위 밖입니다.</p>
-<p>세 번째 방정식은 한계를 보여 줍니다. y′ = −3y 의 점화식은 (새 높이) = (1 − 3h)·(옛 높이) 이어서, 걸음 폭이 h &gt; 1 ÷ 3 이면 한 걸음마다 곱해지는 수가 <b>음수</b>가 됩니다. 참 곡선은 늘 양수로 0 에 다가가는데 꺾은선은 위아래로 번갈아 뛰며 부호까지 틀립니다. 걸음이 접선 하나로 너무 멀리 가서 기울기가 변하는 것을 놓치기 때문입니다. 걸음을 충분히 잘게 하면 이 문제는 사라집니다.</p>
-<div class="qna" data-label="더 정확하게 계산하는 방법은 없나요?" data-q="더 정확하게 계산하는 방법은 없나요?">있습니다. 한 걸음 안에서 기울기를 한 번만 읽지 않고 걸음의 시작·가운데·끝에서 여러 번 읽어 가중 평균하는 방법들이 있고, 그중 널리 쓰이는 것이 룽게–쿠타(Runge–Kutta) 방법입니다. 같은 걸음 폭에서 틀림이 훨씬 빨리 줄어듭니다. 이 장의 곡선들 중 식 없이 이어 그린 것들은 이 방법으로 아주 촘촘하게 걸었습니다. 원리는 오일러법과 같고, 접선 하나 대신 걸음 안의 여러 기울기를 쓰는 점만 다릅니다.</div>
+<p>세 방정식 모두 시작은 y(0) = 1 이고 끝은 x = 2 입니다. 참 곡선은 y′ = y 에서 e<sup>x</sup>, y′ = x − y 에서 1절의 식에 y(0) = 1 을 넣은 x − 1 + 2e<sup>−x</sup>, y′ = −3y 에서 e<sup>−3x</sup> 입니다(y′ = x − y 의 식은 1절에서 해임을 확인했고, e<sup>−3x</sup> 은 3절의 해에서 k = −3 인 경우입니다). 이 표는 세 방정식에서 잰 값이므로 모든 방정식에서 같다는 증명은 아닙니다. 정확히 말하려면 우변 f(x, y) 가 꺾이거나 끊기지 않고 부드럽게 변해야 하는데, 그 증명은 이 장의 범위 밖입니다.</p>
+<p>y′ = y 에서는 틀림 ÷ h 가 줄마다 늘어 <span id="eh1">…</span> (e<sup>2</sup> = <span id="eh2">…</span>) 쪽으로 모입니다. 점화식의 결과 (1 + h)<sup>n</sup> 에 로그를 취하면 (2 ÷ h)·ln(1 + h) = 2 − h + … 이므로 오일러 값은 e<sup>2</sup>·e<sup>−h</sup> 쯤이어서 틀림이 e<sup>2</sup>·h 쯤이기 때문입니다.</p>
+<p>1절의 걸어서 얻은 값은 이 오일러법과 어떻게 다른지도 재 보겠습니다. y′ = y, y(0) = 1 에서 걸음 폭 0.002(n = 1000)로 오일러법을 쓰면 y(2) 의 틀림이 <span id="eu1">…</span> 이지만, 같은 걸음 폭의 룽게–쿠타는 틀림이 <span id="rk1">…</span>. 1절의 값이 식과 5자리까지 맞는 까닭입니다. 위 표에서 틀림이 h 에 비례한다고 한 것은 오일러법의 이야기입니다.</p>
+<p>세 번째 방정식 y′ = −3y 는 오일러법의 한계를 보여 줍니다. 점화식은 (새 높이) = (1 − 3h)·(옛 높이) 이어서 한 걸음마다 (1 − 3h) 배가 되고, 이 곱하는 수가 h 에 따라 세 가지로 움직입니다. h &lt; 1 ÷ 3 이면 양수이고 1 보다 작아서 참 곡선처럼 한쪽 부호로 0 에 다가갑니다. 1 ÷ 3 &lt; h &lt; 2 ÷ 3 이면 <b>음수</b>라서 꺾은선이 위아래로 번갈아 뛰며 부호까지 틀리지만, 크기 |1 − 3h| 가 1 보다 작아 점점 줄어듭니다. h &gt; 2 ÷ 3 이면 |1 − 3h| 가 1 보다 커서 걸을수록 크기가 오히려 <b>늘어납니다</b>(n = 2, h = 1 에서 1 → −2 → 4). 부호가 틀리는 문제와 크기가 커지는 문제는 따로 있고, 뒤의 것이 더 심각합니다. 걸음이 접선 하나로 너무 멀리 가서 기울기가 변하는 것을 놓치기 때문입니다.</p>
+<p>같은 까닭으로 이 방정식의 표는 맨 위 줄들에서 비가 2 와 멀리 떨어져 나오고 음수도 나옵니다. 처음 줄들은 틀림이 커졌다가 부호를 바꾸며 줄어드는 구간이고, 틀림의 부호가 바뀌면 앞 줄 ÷ 이 줄인 비도 음수가 됩니다. 「걸음 폭을 절반으로 줄이면 틀림이 절반」은 h 가 충분히 작아진 뒤에야 성립하고, 비가 2 에서 0.1 안으로 들어오는 첫 줄이 어디인지는 읽기 칸이 알려 줍니다. 걸음을 충분히 잘게 하면(h &lt; 1 ÷ 3 이고 그보다 훨씬 작게) 이 문제는 사라집니다.</p>
+<div class="qna" data-label="더 정확하게 계산하는 방법은 없나요?" data-q="더 정확하게 계산하는 방법은 없나요?">있습니다. 한 걸음 안에서 기울기를 한 번만 읽지 않고 걸음의 시작·가운데·끝에서 여러 번 읽어 가중 평균하는 방법들이 있고, 그중 널리 쓰이는 것이 룽게–쿠타(Runge–Kutta) 방법입니다. 같은 걸음 폭에서 틀림이 훨씬 빨리 줄어듭니다. 널리 쓰는 꼴은 한 걸음에 기울기를 네 번 읽습니다. 이 장의 모든 「걸어서 얻은 값」은 이 방법으로 걸음 폭을 아주 작게(0.002~0.005) 잡아 얻은 값입니다. 원리는 오일러법과 같고, 접선 하나 대신 걸음 안의 여러 기울기를 쓰는 점만 다릅니다.</div>
 <div class="ask"><b>연습</b> — 풀이는 접어 두었습니다. 먼저 직접 풀어 보세요.
   <div class="exwrap" id="ex2"></div>
 </div>
@@ -238,7 +244,7 @@ main a{color:var(--accent)}
 <section id="s3">
 <h2><span class="no">3</span>자기 크기에 비례해 변하면 — 지수 성장과 감쇠</h2>
 <div class="bridge">2절의 첫 방정식 y′ = y 가 e<sup>x</sup> 로 이어졌습니다. 이 절은 그 꼴을 상수 k 로 일반화한 y′ = ky 를 다루고, 3장이 남긴 물음 하나를 닫습니다.</div>
-<p>세균은 많을수록 더 빨리 늘고, 복리 통장은 쌓인 돈이 클수록 이자가 크고, 방사성 원소는 남은 양이 많을수록 더 많이 부서집니다. 모두 <b>변하는 속도가 지금 크기에 비례</b>합니다. 비례 상수를 k 라 하면 규칙은 y′ = ky 입니다. k &gt; 0 이면 늘어나고(속도가 크기와 같은 방향), k &lt; 0 이면 줄어듭니다.</p>
+<p>세균은 많을수록 더 빨리 늘고, 복리 통장은 쌓인 돈이 클수록 이자가 크고, 방사성 원소는 남은 양이 많을수록 더 많이 부서집니다. 모두 <b>변하는 속도가 지금 크기에 비례</b>합니다. 비례 상수를 k 라 하면(이 절의 k 는 단위가 1 ÷ 시간인 비율입니다) 규칙은 y′ = ky 입니다. k &gt; 0 이면 늘어나고(속도가 크기와 같은 방향), k &lt; 0 이면 줄어듭니다.</p>
 <div class="eq"><span class="eqlab">자기 크기에 비례해 변하는 규칙과 그 해</span>
 <math display="block"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>k</mi><mi>y</mi></mrow></math>
 <math display="block"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mi>k</mi><mi>t</mi></mrow></msup></mrow></math>
@@ -275,7 +281,7 @@ main a{color:var(--accent)}
 <math display="block"><mrow><mo>∫</mo><mfrac><mn>1</mn><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mfrac><mspace width="0.3em"/><mi>d</mi><mi>y</mi></mrow></math>
 <math display="block"><mrow><mo>=</mo><mo>∫</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.3em"/><mi>d</mi><mi>x</mi></mrow></math>
 <span class="note">흔히 "dy ÷ h(y) = g(x) dx 로 옮기고 양쪽에 적분 기호를 붙인다"고 줄여 씁니다. dy ÷ dx 를 분수처럼 나눠 옮기는 것처럼 보이지만, 위에서 본 대로 실제로 한 일은 치환(연쇄법칙을 거꾸로 읽기)입니다. 가정은 h(y) ≠ 0 입니다. 적분 상수는 한쪽에만 써도 충분합니다.</span></div>
-<p>h(y) = 0 인 상수 y 는 나눌 수 없으니 따로 봅니다. 예컨대 y′ = x·y 에서 y 가 늘 0 인 함수는 0 = x·0 이라 그 자체로 해이고, 아래 풀이의 C = 0 에 해당합니다.</p>
+<p>h(y) = 0 인 상수 y 는 나눌 수 없으니 따로 봅니다. 예컨대 y′ = x·y 에서 y 가 늘 0 인 함수는 0 = x·0 이라 그 자체로 해이고, 아래 풀이의 C = 0 에 해당합니다. 그런데 늘 그렇게 합쳐지는 것은 아닙니다. 1절의 반례 y′ = √y 도 g = 1, h(y) = √y 인 분리형이고, 해가 갈리는 자리가 바로 이 「나눌 수 없는 자리」입니다. y = 0 은 따로 얻은 상수 해이고, 나눠서 풀면 ∫ dy ÷ √y = ∫ dx 에서 2√y = x + c, 곧 y = (x + c)² ÷ 4 (x + c ≥ 0)입니다. 이 가족에는 y = 0 이 들어 있지 않습니다(c 를 어떻게 잡아도 모든 x 에서 0 이 되지는 않습니다). 1절의 두 해 y = 0 과 y = x² ÷ 4 (c = 0)가 (0, 0) 에서 만나는 것이 이 자리입니다. 그러니 분리형이라고 상수 해가 늘 가족 속에 들어온다고 믿지 말고, h(y) = 0 인 y 는 언제나 따로 확인해야 합니다.</p>
 <pre>y′ = k·y
   ∫ dy ÷ y = ∫ k dt
   ln|y| = kt + c
@@ -288,7 +294,8 @@ y′ = x·y
   ∫ dy ÷ y = ∫ x dx
   ln|y| = x² ÷ 2 + c
   y = C·e<sup>x² ÷ 2</sup></pre>
-<p>첫 줄은 3절과 같은 답입니다. 이번에는 곱해 줄 함수를 짐작하지 않고 풀었습니다. 둘째 줄은 처음 풀어 본 방정식입니다. 아래 실험에서 분리형으로 얻은 식과 기울기장을 따라 잘게 걸어 얻은 곡선을 견주고, 방정식을 바꿔 가며 해가 어디까지 이어지는지도 봅니다.</p>
+<p>이 풀이에서 가장 조심할 곳은 |y| = e<sup>c</sup>·e<sup>kt</sup> 에서 다섯째 줄로 가는 자리입니다(이 절의 c 는 적분 상수이고, 심화의 마찰 c 와 다른 양입니다). 절댓값을 벗기면 y = +e<sup>c</sup>e<sup>kt</sup> 이거나 y = −e<sup>c</sup>e<sup>kt</sup> 인데, 해가 어느 때는 +이고 어느 때는 −로 바뀌면 안 될까요. 바뀔 수 없습니다. 해 y 는 미분되는 함수라 연속이고, 부호가 바뀌려면 그 사이 어디선가 y = 0 을 지나야 합니다(<a href="./0004-calc02-limits-continuity.html#sB">2장 심화의 사이값 정리</a>). 그런데 |y| = e<sup>c</sup>e<sup>kt</sup> 는 어디서도 0 이 아니므로 y 는 한 부호로 머뭅니다. 그래서 ± 를 상수 하나 C 로 묶어도 됩니다. 5절의 y ÷ (M − y) = C·e<sup>kt</sup> 도 같습니다. y 가 0 도 M 도 지나지 않는 구간에서 푼 것이므로 그 구간에서 y ÷ (M − y) 는 연속이고 절댓값이 0 이 아니라 부호가 일정합니다.</p>
+<p>위 첫 줄은 3절과 같은 답입니다. 이번에는 곱해 줄 함수를 짐작하지 않고 풀었습니다. 둘째 줄은 처음 풀어 본 방정식입니다. 아래 실험에서 분리형으로 얻은 식과 기울기장을 따라 잘게 걸어 얻은 곡선을 견주고, 방정식을 바꿔 가며 해가 어디까지 이어지는지도 봅니다.</p>
 
 <div class="lab" id="L4">
   <p class="labtitle">실험 4 · 분리해서 얻은 식과 기울기장을 따라 걸은 곡선</p>
@@ -311,7 +318,7 @@ y′ = x·y
 <section id="s5">
 <h2><span class="no">5</span>한계가 있는 성장 — 로지스틱 방정식</h2>
 <div class="bridge">3절의 y′ = ky 는 크기가 커질수록 속도도 한없이 커집니다. 먹이와 공간에는 끝이 있으니 현실의 성장은 어딘가에서 꺾여야 합니다. 4절의 분리형이 그 꺾임을 풉니다.</div>
-<p>y′ = ky 에서는 크기 y 하나당 늘어나는 비율(y′ ÷ y)이 늘 k 입니다. 한계가 있다면 이 비율이 y 가 커질수록 <b>줄어들어야</b> 합니다. 가장 단순한 선택은 비율을 직선으로 줄여서, 크기가 0 일 때 k 이고 한계 M 에 닿으면 0 이 되게 하는 것입니다. 곧 y′ ÷ y = k·(1 − y ÷ M) 입니다. 이 방정식을 <b>로지스틱 방정식</b>(logistic equation)이라 하고, M 을 <b>수용한계</b>라 부릅니다.</p>
+<p>y′ = ky 에서는 크기 y 하나당 늘어나는 비율(y′ ÷ y)이 늘 k 입니다. 한계가 있다면 이 비율이 y 가 커질수록 <b>줄어들어야</b> 합니다. 가장 단순한 선택은 비율을 직선으로 줄여서, 크기가 0 일 때 k(3절의 k 와 같은 역할의 성장 비율)이고 한계 M 에 닿으면 0 이 되게 하는 것입니다. 곧 y′ ÷ y = k·(1 − y ÷ M) 입니다. 이 방정식을 <b>로지스틱 방정식</b>(logistic equation)이라 하고, M 을 <b>수용한계</b>라 부릅니다.</p>
 <div class="eq"><span class="eqlab">로지스틱 방정식</span>
 <math display="block"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>k</mi><mi>y</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mfrac><mi>y</mi><mi>M</mi></mfrac><mo stretchy="false">)</mo></mrow></math>
 <span class="note">y 가 M 보다 훨씬 작으면 괄호가 거의 1 이어서 y′ ≈ ky, 곧 3절의 지수 성장입니다. y 가 M 에 가까워지면 괄호가 0 에 가까워져 성장이 멎습니다. 가정은 "비율이 y 에 대해 직선으로 줄고, k 와 M 이 변하지 않는다"입니다. 어떤 개체수든 이 곡선을 정확히 따른다는 뜻은 아닙니다.</span></div>
@@ -332,8 +339,8 @@ y ÷ (M − y) = C·e<sup>kt</sup>
 t = 0 에서 C = y₀ ÷ (M − y₀)
 (y₀ ≠ M)</pre>
 <div class="eq"><span class="eqlab">로지스틱 방정식의 해</span>
-<math display="block"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mi>M</mi><mrow><mn>1</mn><mo>+</mo><mi>A</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>k</mi><mi>t</mi></mrow></msup></mrow></mfrac></mrow></math>
-<math display="block"><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><mi>M</mi><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub></mrow><msub><mi>y</mi><mn>0</mn></msub></mfrac></mrow></math>
+<math display="block"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mi>M</mi><mrow><mn>1</mn><mo>+</mo><mi>R</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>k</mi><mi>t</mi></mrow></msup></mrow></mfrac></mrow></math>
+<math display="block"><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><mi>M</mi><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub></mrow><msub><mi>y</mi><mn>0</mn></msub></mfrac></mrow></math>
 <span class="note">y₀ ≠ M, y₀ &gt; 0 일 때입니다. y₀ = M 이면 평형이라 늘 M 입니다.</span></div>
 <p>아래 실험에서 한계를 M = 6 으로 고정한 까닭이 있습니다. y 를 M 으로 나눈 z = y ÷ M 은 z′ = kz(1 − z) 를 만족하므로, M 을 바꾸면 곡선의 세로 눈금만 M 배로 늘어날 뿐 모양은 같습니다. 모양을 정하는 것은 k 와 「처음 크기가 M 의 몇 분의 몇인가」입니다.</p>
 
@@ -394,7 +401,7 @@ t = 0 에서 C = y₀ ÷ (M − y₀)
 <section id="sA">
 <h2><span class="no">심</span>마찰이 없는 용수철 — 단진동</h2>
 <div class="bridge">지금까지의 방정식에는 y′ 만 있었습니다(이런 방정식을 <b>1계</b>라 부릅니다. 계는 들어 있는 가장 높은 도함수가 몇 번 미분한 것인지를 말합니다). 용수철은 가속도, 곧 두 번 미분한 값이 들어 있는 <b>2계</b> 방정식으로 쓰입니다.</div>
-<p>질량 m 의 물체가 용수철에 매달려 있고, 늘어난 길이(평형에서 벗어난 위치) x 에 대해 용수철이 당기는 힘은 −kx 입니다(<a href="./0009-calc07-applications-of-integration.html#s5">7장 5절</a>에서 다룬 F = kx 의 반대 방향이고, k 는 용수철의 단단함입니다). 뉴턴의 F = ma 에서 가속도는 위치를 두 번 미분한 x″ 이므로 m·x″ = −k·x 가 됩니다. 이 식은 3절의 y′ = ky 와 다릅니다. 두 번 미분했고, 부호가 반대여서 위치가 클수록 반대쪽으로 세게 되돌립니다.</p>
+<p>질량 m 의 물체가 용수철에 매달려 있고, 늘어난 길이(평형에서 벗어난 위치) x 에 대해 용수철이 당기는 힘은 −kx 입니다(<a href="./0009-calc07-applications-of-integration.html#s5">7장 5절</a>에서 다룬 F = kx 의 반대 방향이고, k 는 용수철의 단단함입니다). 뉴턴의 F = ma 에서 가속도는 위치를 두 번 미분한 x″ 이므로 m·x″ = −k·x 가 됩니다(이 절의 k 는 용수철의 단단함이며, 앞 절들의 비율 k 와 다른 양입니다). 이 식은 3절의 y′ = ky 와 다릅니다. 두 번 미분했고, 부호가 반대여서 위치가 클수록 반대쪽으로 세게 되돌립니다.</p>
 <div class="eq"><span class="eqlab">마찰 없는 용수철의 방정식</span>
 <math display="block"><mrow><mi>m</mi><msup><mi>x</mi><mo>″</mo></msup><mo>=</mo><mo>−</mo><mi>k</mi><mi>x</mi></mrow></math>
 <span class="note">m 은 질량, k 는 용수철 상수입니다. 마찰이 없다는 것이 가정입니다. 초기조건은 위치와 속도 두 개가 필요하고, 이 심화는 x(0) = A 에서 가만히 놓는 경우(x′(0) = 0)만 다룹니다.</span></div>
@@ -403,7 +410,7 @@ t = 0 에서 C = y₀ ÷ (M − y₀)
 <math display="block"><mrow><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>A</mi><mi>cos</mi><mo stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo stretchy="false">)</mo></mrow></math>
 <math display="block"><mrow><mi>ω</mi><mo>=</mo><msqrt><mfrac><mi>k</mi><mi>m</mi></mfrac></msqrt></mrow></math>
 <math display="block"><mrow><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>ω</mi></mfrac></mrow></math>
-<span class="note">ω 는 한 단위 시간에 코사인의 각이 얼마나 도는지(라디안 단위), T 는 한 번 오가는 데 걸리는 시간(주기)입니다. 이렇게 사인·코사인 모양으로 오가는 운동을 <b>단진동</b>(simple harmonic motion)이라 부릅니다. 이 해가 유일한 해인지는 이 장의 범위 밖이고, 아래 실험은 방정식에서 곧바로 이어 그린 곡선이 이 식과 같은지 재어 봅니다.</span></div>
+<span class="note">ω 는 한 단위 시간에 코사인의 각이 얼마나 도는지(라디안 단위), T 는 한 번 오가는 데 걸리는 시간(주기)으로, 6절의 온도 T 와 다릅니다. 이렇게 사인·코사인 모양으로 오가는 운동을 <b>단진동</b>(simple harmonic motion)이라 부릅니다. 이 해가 유일한 해인지는 이 장의 범위 밖이고, 아래 실험은 방정식에서 곧바로 이어 그린 곡선이 이 식과 같은지 재어 봅니다.</span></div>
 
 <div class="lab" id="L7">
   <p class="labtitle">실험 7 · 용수철의 위치 x(t) (질량 m = 1)</p>
@@ -426,13 +433,18 @@ t = 0 에서 C = y₀ ÷ (M − y₀)
 <section id="sB">
 <h2><span class="no">심</span>마찰이 있는 용수철 — 감쇠진동</h2>
 <div class="bridge">앞 절의 용수철은 영원히 흔들렸습니다. 실제 용수철에는 공기와 내부의 마찰이 있어서 흔들림이 잦아듭니다. 마찰을 한 항 더하면 방정식이 어떻게 되고, 마찰의 세기에 따라 해의 모양이 어떻게 갈리는지가 이 절의 물음입니다.</div>
-<p>마찰이 속도에 비례해 운동을 막는다고 가정하면 그 힘은 −c·x′ 입니다(c 는 마찰의 세기, <b>감쇠</b>). 뉴턴의 법칙은 m·x″ = −k·x − c·x′, 곧 m·x″ + c·x′ + k·x = 0 입니다. 이 방정식도 지수함수에 기댈 수 있습니다. 3절에서 e<sup>λt</sup> 는 미분할 때마다 λ 가 곱해지는 함수였으므로 x = e<sup>λt</sup> 를 넣으면 x′ = λe<sup>λt</sup>, x″ = λ²e<sup>λt</sup> 이고 방정식은 (mλ² + cλ + k)·e<sup>λt</sup> = 0 이 됩니다. e<sup>λt</sup> 는 0 이 아니므로 괄호 안이 0 이어야 합니다.</p>
+<p>마찰이 속도에 비례해 운동을 막는다고 가정하면 그 힘은 −c·x′ 입니다(c 는 마찰의 세기, <b>감쇠</b>이며 4절의 적분 상수 c 와 다른 양입니다. 이 절의 k 는 용수철 상수입니다). 뉴턴의 법칙은 m·x″ = −k·x − c·x′, 곧 m·x″ + c·x′ + k·x = 0 입니다. 앞 절은 사인·코사인을 짐작해 넣었지만 이번에는 짐작할 곳이 없으니, 3절에서 본 지수함수에 기대 보겠습니다. e<sup>λt</sup> 는 미분할 때마다 λ 가 곱해지는 함수이므로 x = e<sup>λt</sup> 를 넣으면 x′ = λe<sup>λt</sup>, x″ = λ²e<sup>λt</sup> 이고 방정식은 (mλ² + cλ + k)·e<sup>λt</sup> = 0 이 됩니다. e<sup>λt</sup> 는 0 이 아니므로 괄호 안이 0 이어야 합니다. 이 이차방정식을 <b>특성 방정식</b>이라 부르는 것은, 근 λ 가 해의 성격(출렁이는가, 그냥 줄어드는가)을 정해 주는 식이기 때문입니다.</p>
 <div class="eq"><span class="eqlab">감쇠진동의 방정식과 특성 방정식</span>
 <math display="block"><mrow><mi>m</mi><msup><mi>x</mi><mo>″</mo></msup><mo>+</mo><mi>c</mi><msup><mi>x</mi><mo>′</mo></msup><mo>+</mo><mi>k</mi><mi>x</mi><mo>=</mo><mn>0</mn></mrow></math>
 <math display="block"><mrow><mi>m</mi><msup><mi>λ</mi><mn>2</mn></msup><mo>+</mo><mi>c</mi><mi>λ</mi><mo>+</mo><mi>k</mi><mo>=</mo><mn>0</mn></mrow></math>
 <math display="block"><mrow><mi>λ</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>c</mi><mo>±</mo><msqrt><mrow><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>m</mi><mi>k</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>m</mi></mrow></mfrac></mrow></math>
 <span class="note">근호 안의 c² − 4mk 가 <b>판별식</b>입니다. 음수이면 근이 복소수(진동), 0 이면 겹근(경계), 양수이면 서로 다른 실수 근 둘(진동 없음)입니다. 이 심화는 m = 1, k = 4 로 고정하고 c 만 움직입니다.</span></div>
-<p>세 경우의 해는 x(0) = A, x′(0) = 0 에서 다음 모양입니다(m = 1, k = 4 에서 c² − 16 이 판별식입니다).</p>
+<p>m = 1, k = 4 로 두고 처음 위치 x(0) = A 에서 가만히 놓는 경우(x′(0) = 0)를 풉니다. 근호 안의 c² − 16 의 부호로 세 경우가 갈립니다. 이 방정식은 x, x′, x″ 에 대해 일차식이라서 해 둘을 더하거나 상수배한 것도 해입니다(미분이 합과 상수배를 그대로 따라가기 때문입니다).</p>
+<p><b>1) c &gt; 4 (과감쇠) — 근이 서로 다른 실수 λ₁, λ₂.</b> e<sup>λ₁t</sup> 와 e<sup>λ₂t</sup> 가 각각 해이니 a·e<sup>λ₁t</sup> + b·e<sup>λ₂t</sup> 도 해입니다. 초기조건 둘로 a, b 를 정합니다. x(0) = a + b = A, x′(0) = aλ₁ + bλ₂ = 0 을 풀면 a = A·λ₂ ÷ (λ₂ − λ₁), b = −A·λ₁ ÷ (λ₂ − λ₁) 입니다. 지수함수의 합이라 0 을 넘나들지 않습니다. 이름은 마찰이 진동을 없애고도 남아(과도해서) 느려진다는 뜻입니다.</p>
+<p><b>2) c = 4 (임계감쇠) — 근이 겹쳐 λ = −2 하나.</b> e<sup>−2t</sup> 하나로는 초기조건 둘을 맞출 수 없습니다. 이럴 때 t·e<sup>−2t</sup> 도 해라는 것을 직접 넣어 확인합니다. x = t·e<sup>−2t</sup> 이면 x′ = (1 − 2t)e<sup>−2t</sup>, x″ = (−4 + 4t)e<sup>−2t</sup> 이고 x″ + 4x′ + 4x = [(−4 + 4t) + (4 − 8t) + 4t]·e<sup>−2t</sup> = 0 입니다. 그래서 x = a·e<sup>−2t</sup> + b·t·e<sup>−2t</sup> 로 놓으면 x(0) = a = A, x′(0) = −2a + b = 0 에서 b = 2A 이고 x = A·e<sup>−2t</sup>(1 + 2t) 입니다. 이름은 진동이 생기느냐 마느냐의 경계(임계)에 놓였다는 뜻입니다.</p>
+<p><b>3) c &lt; 4 (미흡감쇠) — 근이 복소수.</b> 복소수 지수는 이 장의 범위 밖이므로 다른 길로 갑니다. 마찰로 줄어드는 몫 e<sup>−ct/2</sup> 를 먼저 떼어 x = e<sup>−ct/2</sup>·u 로 놓으면 x′ = e<sup>−ct/2</sup>(u′ − (c ÷ 2)·u), x″ = e<sup>−ct/2</sup>(u″ − c·u′ + (c² ÷ 4)·u) 이므로 x″ + c·x′ + 4x = e<sup>−ct/2</sup>·[u″ + (4 − c² ÷ 4)·u] 입니다. 남은 식 u″ + Ω²u = 0 (Ω² = 4 − c² ÷ 4)은 앞 절의 마찰 없는 용수철과 같은 꼴이어서 u = cos Ωt 와 sin Ωt 가 해입니다. 그래서 x = e<sup>−ct/2</sup>(a·cos Ωt + b·sin Ωt) 로 놓으면 x(0) = a = A, x′(0) = −(c ÷ 2)·a + Ω·b = 0 에서 b = A·c ÷ 2Ω 이고 아래 식이 나옵니다. 이름은 마찰이 진동을 없애기에 모자라서(미흡·부족) 아직 출렁인다는 뜻입니다.</p>
+<p>이 세 풀이는 방정식과 초기조건을 모두 만족하는 해를 하나씩 만들어 보인 것입니다. 이 해가 <b>유일한 해</b>인지는 2계 방정식의 해를 다루는 이론이 필요해서 이 장의 범위 밖이고, 3절은 1계 방정식이라 닫을 수 있었습니다.</p>
+<p>세 경우의 해를 한곳에 모으면 다음과 같습니다(m = 1, k = 4 에서 c² − 16 이 판별식입니다).</p>
 <pre>c &lt; 4 (미흡감쇠)
   x = A·e<sup>−ct/2</sup>·(cos Ωt + (c ÷ 2Ω)·sin Ωt)
   Ω = √(4 − c² ÷ 4)
@@ -441,7 +453,7 @@ c = 4 (임계감쇠)
 c &gt; 4 (과감쇠)
   x = A·(λ₂·e<sup>λ₁t</sup> − λ₁·e<sup>λ₂t</sup>) ÷ (λ₂ − λ₁)
   λ₁, λ₂ 는 위 근 (λ₁ 이 0 에 가까운 쪽)</pre>
-<p>여기서 Ω 는 마찰이 있을 때의 진동 빠르기(각진동수)입니다. 이 식들이 방정식과 초기조건을 만족한다는 것을 아래 읽기 칸이 곡선과 직접 견줍니다. 한 시각의 일치가 아니라 0 부터 12 까지 0.5 간격 25 곳에서 견주며, 이것은 확인이지 증명이 아닙니다. 또 하나의 수를 정의해 두겠습니다. 해가 0 에 다가가는 마지막 속도를 <b>γ</b> 라 부릅니다. 근 λ 의 실수 부분 중 0 에 더 가까운 쪽을 −γ 로 적은 값이고, 해가 결국 e<sup>−γt</sup> 처럼 줄어드는 정도를 말합니다. 미흡감쇠에서는 γ = c ÷ 2, 임계에서는 γ = 2, 과감쇠에서는 γ = (c − √(c² − 16)) ÷ 2 입니다.</p>
+<p>여기서 Ω 는 마찰이 있을 때의 진동 빠르기(각진동수)입니다. 아래 읽기 칸은 이 식을 방정식에서 곧바로 이어 그린 곡선과 0 부터 12 까지 0.5 간격 25 곳에서 견줍니다. 또 하나의 수를 정의해 두겠습니다. 해가 0 에 다가가는 마지막 속도를 <b>γ</b> 라 부릅니다. 근 λ 의 실수 부분 중 0 에 더 가까운 쪽을 −γ 로 적은 값이고, 해가 결국 e<sup>−γt</sup> 처럼 줄어드는 정도를 말합니다. 미흡감쇠에서는 γ = c ÷ 2, 임계에서는 γ = 2, 과감쇠에서는 γ = (c − √(c² − 16)) ÷ 2 입니다.</p>
 
 <div class="lab" id="L8">
   <p class="labtitle">실험 8 · 마찰 c 를 바꾸며 보는 흔들림 (m = 1, k = 4)</p>
@@ -453,7 +465,8 @@ c &gt; 4 (과감쇠)
   <div class="read" id="r8"></div>
 </div>
 
-<p>"가장 빨리 0 에 다가간다"는 말은 무엇으로 재느냐에 따라 달라집니다. γ 는 먼 훗날의 줄어드는 속도이고, 「흔들림이 들어간 시각」은 처음 위치의 5% 안으로 들어가 그 뒤로 나오지 않는 첫 시각이라는 가까운 잣대입니다. 읽기 칸의 표는 두 잣대가 가리키는 줄을 지금 계산으로 보여 줍니다. 자동차 현가장치나 문 닫힘 장치는 흔들림이 남지 않으면서 빨리 가라앉아야 하므로 이런 비교로 마찰을 정합니다.</p>
+<p>"가장 빨리 0 에 다가간다"는 말은 무엇으로 재느냐에 따라 달라집니다. γ 는 먼 훗날의 줄어드는 속도이고, 「흔들림이 들어간 시각」은 <b>|x| 가 처음 위치의 5%(= 0.08) 이하가 되어 그 뒤로 다시는 0.08 을 넘지 않는 첫 시각</b>이라는 가까운 잣대입니다. 이 시각은 그래프의 오른쪽 끝(t = 12)을 넘어도 구합니다. 미흡감쇠에서는 x′ = −(4A ÷ Ω)·e<sup>−ct/2</sup>·sin Ωt 이므로(위 식을 미분하면 나옵니다) 봉우리와 골짜기가 Ωt = π, 2π, 3π, … 에서 오고, n 번째 극값의 크기는 A·e<sup>−nπc/(2Ω)</sup> 입니다. 마지막으로 0.08 밖에 있는 것은 이 크기가 0.08 보다 큰 마지막 극값이고, 그 극값 뒤에 곡선이 0.08 선 안으로 들어오는 때가 그 시각입니다. 읽기 칸의 표는 두 잣대가 가리키는 줄을 지금 계산으로 보여 줍니다.</p>
+<p>이 시각은 c 가 커질 때 한 곳에서 갑자기 떨어집니다. 첫 골짜기(n = 1)의 크기 A·e<sup>−πc/(2Ω)</sup> 가 0.08 선 안으로 막 들어가는 순간, 곧 πc ÷ (2Ω) = ln 20 이 되는 c ≈ <b><span id="j1c">…</span></b> 에서 마지막 넘침 한 번이 사라지기 때문입니다. 이 c 를 막 못 미치면 첫 골짜기가 0.08 선을 살짝 넘었다가 다시 올라와야 들어오므로 시각이 <span id="j1a">…</span> 이고, 막 넘으면 곡선이 처음 내려오는 길에 0.08 선 안으로 들어와 다시 나오지 않아 <span id="j1b">…</span> 로 떨어집니다. c 를 더 키우면 시각은 다시 천천히 늘어납니다. 그래서 흔들림이 가장 일찍 들어가는 마찰은 표의 칸 c = 3 이 아니라 c ≈ <span id="j1d">…</span> 이고, γ 가 가장 큰 c = 4 와도 다릅니다. 자동차 현가장치나 문 닫힘 장치는 흔들림이 남지 않으면서 빨리 가라앉아야 하므로 이런 비교로 마찰을 정합니다.</p>
 <div class="ask"><b>연습</b>
   <div class="exwrap" id="exB"></div>
 </div>
@@ -462,18 +475,18 @@ c &gt; 4 (과감쇠)
 <section id="sEnd">
 <h2><span class="no">✓</span>처음 두 물음으로 돌아오기</h2>
 <p>처음의 두 물음으로 돌아가겠습니다.</p>
-<p><b>1) 기울기의 규칙만으로 곡선이 하나로 정해지나요? 규칙을 따라 한 걸음씩 걸으면 얼마나 믿을 만하고, 식으로 답을 얻는 길은 어디서 통하나요?</b> 이 장의 방정식에서는 출발점을 정하면 곡선이 하나씩 나왔습니다(1절). 그러나 이것이 언제나 그런 것은 아닙니다. y′ = √y, y(0) = 0 은 y = 0 과 y = x² ÷ 4 두 곡선이 모두 해였고, 어떤 조건에서 해가 하나인지는 이 장의 범위 밖입니다. 오일러법은 기울기를 따라 한 걸음씩 걷는 방법이며(2절), 마지막 줄(n = 256)의 「비」는 y′ = y 에서 <span id="e1a">…</span>, y′ = x − y 에서 <span id="e1b">…</span> 이었습니다. 걸음 폭을 절반으로 줄이면 틀림이 대략 절반이 된다는 뜻이고, y′ = −3y 에서는 걸음이 크면 부호까지 틀렸습니다. 식으로 얻는 길은 y′ = g(x)·h(y) 꼴(분리형)에서 통했습니다. 예컨대 y′ = y², y(0) = 2 의 해 y₀ ÷ (1 − y₀x) 는 걸어서 얻은 곡선과 같았고, 그 해는 x = <span id="e1c">…</span> 에서 끝없이 솟아 더는 이어지지 않았습니다(4절).</p>
-<p><b>2) 같은 한 줄의 규칙이 자연의 여러 현상을 어떻게 쓰고, 어떤 가정이 깨지면 달라지나요?</b> 자기 크기에 비례해 변하는 규칙 y′ = ky 의 해는 y₀·e<sup>kt</sup> 뿐이고(3절), k = −0.5 이면 반감기가 <span id="e2a">…</span> 입니다. 한계를 넣은 로지스틱 방정식은 한계 6, k = 1, 처음 크기 0.4 에서 가장 빠른 속도가 <span id="e2b">…</span> 이었습니다(5절). 식는 커피는 온도 차에 비례해 식는다는 가정이고, k = 0.6 에서 온도 차가 절반이 되는 시간이 <span id="e2c">…</span> 분이었습니다(6절). 마찰 없는 용수철은 k = 4 에서 주기가 <span id="e2d">…</span> 이었고(심화), 마찰을 더하면 c = 4 를 경계로 흔들림이 갈렸습니다. 가정이 깨지면 이 식들은 맞지 않습니다. k 가 변하거나(3절), 한계가 직선으로 줄어들지 않거나(5절), 주변 온도가 변하거나(6절), 마찰이 속도에 비례하지 않으면(심화) 다른 방정식을 세워야 합니다.</p>
+<p><b>1) 기울기의 규칙만으로 곡선이 하나로 정해지나요? 규칙을 따라 한 걸음씩 걸으면 얼마나 믿을 만하고, 식으로 답을 얻는 길은 어디서 통하나요?</b> 이 장의 방정식에서는 출발점을 정하면 곡선이 하나씩 나왔습니다(1절). 그러나 이것이 언제나 그런 것은 아닙니다. y′ = √y, y(0) = 0 은 y = 0 과 y = x² ÷ 4 두 곡선이 모두 해였고, 어떤 조건에서 해가 하나인지는 이 장의 범위 밖입니다. 오일러법은 기울기를 따라 한 걸음씩 걷는 방법이며(2절), 마지막 줄(n = 256)의 「비」는 y′ = y 에서 <span id="e1a">…</span>, y′ = x − y 에서 <span id="e1b">…</span> 이었습니다. 걸음 폭을 절반으로 줄이면 틀림이 대략 절반이 된다는 뜻이고, y′ = −3y 에서는 걸음이 크면 부호까지 틀렸습니다. 식으로 얻는 길은 y′ = g(x)·h(y) 꼴(분리형)에서 통했고, h(y) = 0 인 상수 해는 따로 확인해야 했습니다. 예컨대 y′ = y², y(0) = 2 의 해 y₀ ÷ (1 − y₀x) 는 걸어서 얻은 곡선과 같았고, 그 해는 x = <span id="e1c">…</span> 에서 끝없이 솟아 더는 이어지지 않았습니다(4절).</p>
+<p><b>2) 같은 한 줄의 규칙이 자연의 여러 현상을 어떻게 쓰고, 어떤 가정이 깨지면 달라지나요?</b> 자기 크기에 비례해 변하는 규칙 y′ = ky 의 해는 y₀·e<sup>kt</sup> 뿐이고(3절), k = −0.5 이면 반감기가 <span id="e2a">…</span> 입니다. 한계를 넣은 로지스틱 방정식은 한계 6, k = 1, 처음 크기 0.4 에서 가장 빠른 속도가 <span id="e2b">…</span> 이었습니다(5절). 식는 커피는 온도 차에 비례해 식는다는 가정이고, k = 0.6 에서 온도 차가 절반이 되는 시간이 <span id="e2c">…</span> 분이었습니다(6절). 마찰 없는 용수철은 k = 4 에서 주기가 <span id="e2d">…</span> 이었고(심화), 마찰을 더하면 c = 4 를 경계로 흔들림이 갈렸습니다. 가정이 깨지면 이 식들은 맞지 않습니다. 비례 상수 k 가 변하거나(3절), 한계가 직선으로 줄어들지 않거나(5절), 주변 온도가 변하거나(6절), 마찰이 속도에 비례하지 않으면(심화) 다른 방정식을 세워야 합니다.</p>
 <div class="key"><b class="h">이 장에서 가져갈 것</b>
 <ul>
   <li><b>미분방정식·해·초기값 문제</b> — 모르는 함수와 그 도함수가 얽힌 식 / 모든 x 에서 식을 만족하는 함수 / 방정식에 한 점을 정한 것. 해가 함수라는 것, 한 점이 정해지면 +C 가 정해지는 6장 7절과 같은 모양이라는 것.</li>
   <li><b>기울기장</b> — 점마다 규칙이 말하는 기울기를 선분으로 그은 것. 해는 선분에 접하며 흐릅니다. 해가 하나라는 보장은 이 장에 없습니다.</li>
   <li><b>오일러법</b> — (새 높이) = (옛 높이) + h·f(옛 x, 옛 y). 4장의 선형근사를 되풀이한 것. 매끈한 방정식에서 틀림은 대체로 h 에 비례했고, 걸음이 크면 부호까지 틀릴 수 있습니다.</li>
   <li><b>y′ = ky</b> — 해는 y₀·e<sup>kt</sup> 뿐(g = y·e<sup>−kt</sup> 가 상수). 기울기 ÷ 높이가 k 로 일정. 배가시간·반감기 = ln 2 ÷ |k|.</li>
-  <li><b>분리형</b> — y′ = g(x)·h(y) 는 ∫ dy ÷ h(y) = ∫ g(x) dx. 나눠 옮기는 줄임 표현의 실체는 치환입니다. h(y) = 0 인 상수 해를 따로 봐야 하고, 해가 끝없이 솟거나 막다른 길에서 끊길 수 있습니다.</li>
+  <li><b>분리형</b> — y′ = g(x)·h(y) 는 ∫ dy ÷ h(y) = ∫ g(x) dx. 나눠 옮기는 줄임 표현의 실체는 치환입니다. h(y) = 0 인 상수 해를 따로 봐야 하고(1절의 y′ = √y 는 바로 그 자리에서 해가 갈렸습니다), 해가 끝없이 솟거나 막다른 길에서 끊길 수 있습니다.</li>
   <li><b>로지스틱</b> — y′ = ky(1 − y÷M). 분리형과 부분분수로 풉니다. 평형 0 과 M, 속도는 y = M÷2 에서 최대 kM÷4.</li>
   <li><b>냉각 법칙</b> — T′ = −k(T − Ta). 온도 차 u = T − Ta 가 y′ = −ky 를 따릅니다. 기준이 되는 해를 알면 그 해와의 거리를 새 함수로 삼는 같은 요령이 통합니다.</li>
-  <li><b>2계 방정식(심화)</b> — m·x″ = −k·x 는 사인·코사인, 마찰을 더하면 특성 방정식의 근 (판별식 c² − 4mk) 이 진동·경계·과감쇠를 가릅니다. 가장 빨리 가라앉는다는 말은 잣대에 따라 가리키는 마찰이 달라질 수 있습니다.</li>
+  <li><b>2계 방정식(심화)</b> — m·x″ = −k·x 는 사인·코사인, 마찰을 더하면 특성 방정식의 근 (판별식 c² − 4mk) 이 진동·경계·과감쇠를 가릅니다. 가장 빨리 가라앉는다는 말은 잣대에 따라 가리키는 마찰이 달라집니다(γ 는 c = 4, 5% 안에 들어가는 시각은 c ≈ <span id="j1e">…</span>).</li>
 </ul></div>
 <div class="ask"><b>스스로 점검해 보세요</b>
 <ul>
@@ -485,7 +498,7 @@ c &gt; 4 (과감쇠)
   <li>냉각 법칙에서 u = T − Ta 라 두면 왜 3절의 꼴이 되나요? (6절)</li>
   <li>판별식 c² − 4mk 의 부호가 진동의 모양을 어떻게 가르나요? (심화, 감쇠진동)</li>
 </ul></div>
-<div class="bridge"><b>다음 장으로.</b> 이 장의 곡선은 모두 y 를 x(또는 시간 t)의 함수로 적었습니다. 그런데 4절 실험의 반원은 두 끝에서 기울기가 세로가 되어 y = f(x) 꼴로는 더 이을 수 없었고, 한 바퀴 도는 원은 처음부터 한 x 에 두 높이가 있어 y = f(x) 로 쓸 수 없습니다. 10장 <a href="../../calculus.html#scene=calc10_01"><b>매개변수 곡선과 극좌표</b></a>는 시간 같은 한 변수 t 로 x 와 y 를 따로 적어 이런 곡선을 다룹니다.</div>
+<div class="bridge"><b>다음 장으로.</b> 이 장의 곡선은 모두 y 를 x(또는 시간 t)의 함수로 적었습니다. 그런데 4절 실험의 반원은 두 끝에서 기울기가 세로가 되어 y = f(x) 꼴로는 더 이을 수 없었고, 한 바퀴 도는 원은 처음부터 한 x 에 두 높이가 있어 y = f(x) 로 쓸 수 없습니다. 10장 <a href="./0012-calc10-parametric-polar.html"><b>매개변수 곡선과 극좌표</b></a>는 시간 같은 한 변수 t 로 x 와 y 를 따로 적어 이런 곡선을 다룹니다.</div>
 <div class="labnav bot"><a href="./0010-calc08-techniques-of-integration.html">← 이전</a><a href="../index.html">미적분 홈으로</a></div>
 </section>
 
@@ -507,7 +520,7 @@ function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').m
 function fm(v,d){if(v==null||!isFinite(v))return '—';if(d==null)d=3;var s=(Math.abs(v)<5e-13?0:v).toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');if(s==='-0')s='0';return s.replace(/^-/,'−');}
 function fx(v,d){if(v==null||!isFinite(v))return '—';var s=(Math.abs(v)<5e-13?0:v).toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace(/^-/,'−');}
 function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
-function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function ok(b){return '\u00a0'+(b?'<span class="ok">✓</span>':'<span class="no">✗</span>');}
 
 /* ── 그리기 바탕 ── */
 function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
@@ -600,10 +613,11 @@ function ex(n,d){return fm(n,d==null?2:d);}
 /* 위첨자 10의 거듭제곱 표기 */
 function p10(k){var m='⁰¹²³⁴⁵⁶⁷⁸⁹';return '10⁻'+String(k).split('').map(function(c){return m.charAt(+c);}).join('');}
 function f4(v){return fm(v,4);}
+function fv(v,d){return (v!==0&&isFinite(v)&&Math.abs(v)<0.01)?sci(v,3):fm(v,d);}
 
 
 /* 큰 수·작은 수 표기 */
-function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=1e6||a<1e-4){var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e);var sg=e<0?'⁻':'';var ds=String(Math.abs(e)).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+c);}).join('');return fm(m,d==null?3:d)+' × 10'+sg+ds;}return fm(v,d==null?4:d);}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v),k=d==null?3:d;if(a>=1e6||a<0.01){var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e);var sg=e<0?'⁻':'';var ds=String(Math.abs(e)).split('').map(function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+c);}).join('');return fm(m,k)+' × 10'+sg+ds;}return fm(v,a<1?k+1:k);}
 function binom(n,j){var r=1;for(var i=1;i<=j;i++)r=r*(n-j+i)/i;return Math.round(r);}
 function sgn(m,eps){return m>eps?1:(m<-eps?-1:0);}
 
@@ -663,6 +677,7 @@ var F1=function(x,y){return x-y;};
       '<div class="row"><span>곡선의 높이 — 걸어서 얻은 값 y(x*) = <b>'+fm(ys,5)+'</b></span><span>식 x* − 1 + C·e<sup>−x*</sup> (C = <b>'+fm(C,4)+'</b>) = <b>'+fm(yf,5)+'</b> '+ok(okv(ys,yf,1e-6))+'</span></div>'+
       '<div class="row"><span>선분이 가리키는 기울기 x* − y(x*) = <b>'+fm(m,5)+'</b></span><span>곡선 위 두 점의 높이 차로 잰 기울기 = <b>'+fm(sl,5)+'</b> '+ok(okv(sl,m,1e-4))+'</span></div>'+
       '<div class="row"><span>점선과의 거리(곡선 − 점선) = <b>'+fm(d1,5)+'</b></span><span>C·e<sup>−x*</sup> = <b>'+fm(C*Math.exp(-xs),5)+'</b> '+ok(okv(d1,C*Math.exp(-xs),1e-6))+'</span></div>'+
+      (Math.abs(ys)>4?'<div class="row"><span>살펴볼 곳의 점 (x*, y(x*)) 는 높이가 <b>'+fm(ys,1)+'</b> 라서 그림의 세로 범위(−4 ~ 4) 밖에 있어 화면에는 그려지지 않습니다. 위 값은 계산한 값 그대로입니다.</span></div>':'')+
       '<div class="row"><span>'+(Math.abs(d0)<1e-9?'출발점이 점선 위에 있어서 곡선이 점선과 겹칩니다.':'점선과의 거리는 출발점에서 <b>'+fm(Math.abs(d0),4)+'</b>, x* 에서 <b>'+fm(Math.abs(d1),4)+'</b> 로 '+cmp+'.')+'</span></div>');}
   bind(['x1','y1','xs1'],d,[function(v){return fm(v,1);},function(v){return fm(v,1);},function(v){return fm(v,1);}]);
   $('z1').addEventListener('click',function(){setv('x1',-2);setv('y1',2);setv('xs1',1);});
@@ -696,14 +711,15 @@ function rows2(m){var q=EQ2[m],prev=null,out=[];NS2.forEach(function(n){var y=EU
     T(g,'n = '+n+',  h = '+fm(h,4),p.l+p.w,p.t-18,k.d,'right',true);
     var yE=pts[n][1],yT=q.ex(2),err=yT-yE,rows=rows2(m);
     var cf='',sg='';
-    if(q.kk!=null){var cl=Math.pow(1+q.kk*h,n);cf='<div class="row"><span>점화식을 n 번 되풀이한 값 <b>'+fm(yE,5)+'</b> = (1 + '+(q.kk===1?'':'('+fm(q.kk,0)+')·')+'h)<sup>n</sup> = <b>'+fm(cl,5)+'</b> '+ok(okv(yE,cl,1e-9))+'</span></div>';
-      if(q.kk<0){var fc=1+q.kk*h;sg='<div class="row"><span>한 걸음마다 곱해지는 수 1 − 3h = <b>'+fm(fc,4)+'</b>'+(Math.abs(fc)<1e-9?' 은 0 이라 첫 걸음에서 값이 0 이 되어 그 뒤로 0 에 머뭅니다.':fc<0?' 는 <b>음수</b>라 꺾은선이 위아래로 번갈아 뛰고 부호가 참 곡선과 어긋납니다.':' 는 양수라 꺾은선은 참 곡선처럼 한쪽 부호로 0 에 다가갑니다.')+'</span></div>';}}
+    if(q.kk!=null){var cl=Math.pow(1+q.kk*h,n);cf='<div class="row"><span>점화식을 n 번 되풀이한 값 <b>'+es(yE)+'</b> = (1 + '+(q.kk===1?'':'('+fm(q.kk,0)+')·')+'h)<sup>n</sup> = <b>'+es(cl)+'</b> '+ok(okv(yE,cl,1e-9))+'</span></div>';
+      if(q.kk<0){var fc=1+q.kk*h;sg='<div class="row"><span>한 걸음마다 곱해지는 수 1 − 3h = <b>'+fm(fc,4)+'</b>'+(Math.abs(fc)<1e-9?' 은 0 이라 첫 걸음에서 값이 0 이 되어 그 뒤로 0 에 머뭅니다.':fc<0?(Math.abs(fc)>1?' 는 음수이고 크기 |1 − 3h| = <b>'+fm(Math.abs(fc),4)+'</b> 가 1 보다 커서, 꺾은선이 위아래로 번갈아 뛰며 크기가 걸음마다 <b>늘어납니다</b>.':' 는 <b>음수</b>라 꺾은선이 위아래로 번갈아 뛰고 부호가 참 곡선과 어긋나지만, 크기 |1 − 3h| = <b>'+fm(Math.abs(fc),4)+'</b> 는 1 보다 작아 줄어듭니다.'):' 는 양수이고 1 보다 작아 꺾은선은 참 곡선처럼 한쪽 부호로 0 에 다가갑니다.')+'</span></div>';}}
     var first=null;rows.forEach(function(r){if(first==null&&r.r!=null&&Math.abs(r.r-2)<0.1)first=r.n;});
     var tb='<div class="tbwrap"><table class="mini"><tr><th>n</th><th>h</th><th>오일러 y(2)</th><th>틀림</th><th>틀림 ÷ h</th><th>비</th></tr>';
-    rows.forEach(function(r){tb+='<tr><td>'+r.n+'</td><td>'+fm(r.h,4)+'</td><td>'+fm(r.y,4)+'</td><td>'+fm(r.e,4)+'</td><td>'+fm(r.eh,3)+'</td><td>'+(r.r==null?'—':fm(r.r,3))+'</td></tr>';});tb+='</table></div>';
+    rows.forEach(function(r){var on=r.n===n?' class="on"':'';tb+='<tr><td'+on+'>'+r.n+'</td><td'+on+'>'+fm(r.h,4)+'</td><td'+on+'>'+fv(r.y,4)+'</td><td'+on+'>'+fv(r.e,4)+'</td><td'+on+'>'+fm(r.eh,3)+'</td><td'+on+'>'+(r.r==null?'—':fm(r.r,3))+'</td></tr>';});tb+='</table></div>';
     var last=rows[rows.length-1];
     rd('r2','<div class="row"><span>걸음 수 n = <b>'+n+'</b></span><span>걸음 폭 h = 2 ÷ n = <b>'+fm(h,4)+'</b></span></div>'+
-      '<div class="row"><span>오일러 y(2) = <b>'+fm(yE,5)+'</b></span><span>참값 = <b>'+fm(yT,5)+'</b></span><span>틀림 = <b>'+fm(err,5)+'</b></span><span>틀림 ÷ h = <b>'+fm(err/h,4)+'</b></span></div>'+cf+sg+tb+
+      '<div class="row"><span>오일러 y(2) = <b>'+es(yE)+'</b></span><span>참값 = <b>'+es(yT)+'</b></span><span>틀림 = <b>'+es(err)+'</b></span><span>틀림 ÷ h = <b>'+fm(err/h,4)+'</b></span></div>'+cf+sg+
+      '<div class="row"><span>아래 표는 막대와 상관없이 같은 n 목록입니다.'+(NS2.indexOf(n)>=0?' 지금 n = <b>'+n+'</b> 의 줄을 강조했습니다.':' 지금 '+J('n = <b>'+n+'</b>','은')+' 이 목록에 없어서 강조할 줄이 없고, 위의 값이 지금 n 의 결과입니다.')+'</span></div>'+tb+
       '<div class="row"><span>표 맨 아래 줄(n = 256)의 비 = <b>'+fm(last.r,3)+'</b>.'+(first==null?' 비가 2 에서 0.1 안으로 들어오는 줄은 이 표 안에 없습니다.':' 비가 2 에서 0.1 안으로 들어오는 첫 줄은 n = <b>'+first+'</b> 입니다. 비가 2 이면 걸음 폭을 절반으로 줄일 때 틀림이 절반이 됩니다.')+'</span></div>');}
   bind(['n2'],d,[function(v){return fm(v,0);}]);
   $('z2').addEventListener('click',function(){clickMode('m2','A');setv('n2',4);});
@@ -726,7 +742,7 @@ function timeTo(k,y0,target){var t=0,y=y0,h=0.005,prev;if(Math.abs(k)<1e-12)retu
     T(g,'y₀ = '+fm(y0,1),p.l+p.w,p.t-18,c.r,'right',true);
     var yf=y0*Math.exp(k*ts),dl=1e-3,sl=(ode(function(t,y){return k*y;},0,y0,ts+dl)-ode(function(t,y){return k*y;},0,y0,ts-dl))/(2*dl);
     var tb='<div class="tbwrap"><table class="mini"><tr><th>t</th>',r1='<tr><td>y</td>',r2='<tr><td>y·e<sup>−kt</sup></td>',dev=0;
-    for(i=0;i<=5;i++){var y=S3.ys[i*200],gg=y*Math.exp(-k*i);tb+='<th>'+i+'</th>';r1+='<td>'+fm(y,3)+'</td>';r2+='<td>'+fm(gg,3)+'</td>';dev=Math.max(dev,Math.abs(gg-y0));}
+    for(i=0;i<=5;i++){var y=S3.ys[i*200],gg=y*Math.exp(-k*i);tb+='<th>'+i+'</th>';r1+='<td>'+fv(y,3)+'</td>';r2+='<td>'+fv(gg,3)+'</td>';dev=Math.max(dev,Math.abs(gg-y0));}
     tb+='</tr>'+r1+'</tr>'+r2+'</tr></table></div>';
     var db;
     if(Math.abs(k)<1e-9)db='k = 0 이면 y′ = 0 이라 곡선이 변하지 않고, 배가시간도 반감기도 없습니다.';
@@ -800,7 +816,7 @@ function logi(y0,k){var n=6000,ts=[],ys=[];RK(function(t,s){return [k*s[0]*(1-s[
     T(g,'dy/dt = '+fm(k,1)+'·y·(1 − y÷6)',p.l,p.t-18,c.f,'left',true);
     T(g,'한계 M = 6',p.l+p.w,p.t-18,c.r,'right',true);
     var rmx=1.25*k*M5/4,rmn=Math.min(-0.25*rmx,1.1*k*ymax*(1-ymax/M5)),q=PA(g2,0,ymax,rmn,rmx,null,[40,34,12,26]),R=function(y){return k*y*(1-y/M5);};
-    axes(q,{xl:'y',yl:'dy/dt',xbot:true});
+    axes(q,{xl:'y',yl:'dy/dt',xbot:true,sy:nice(rmx-rmn,q.h*1.8)});
     curve(q,R,c.b,2.6,0,ymax);
     dot(q,M5/2,k*M5/4,c.p,6,true);dot(q,y0,R(y0),c.r,5);dot(q,yt,rt,c.d,6);
     T(g2,'속도 = k·y·(1 − y÷6)',q.l,q.t-18,c.b,'left',true);
@@ -817,8 +833,8 @@ function logi(y0,k){var n=6000,ts=[],ys=[];RK(function(t,s){return [k*s[0]*(1-s[
     else cs='처음 크기가 한계 M = <b>'+fm(M5,0)+'</b> 보다 커서 속도가 음수(처음 속도 <b>'+fm(r0,4)+'</b>)이고, 곡선이 줄어들며 M 으로 내려옵니다. 가장 가파르게 줄어드는 때는 처음입니다.';
     var yE=L.ys[L.ys.length-1];
     rd('r5','<div class="row"><span>y₀ = <b>'+fm(y0,1)+'</b></span><span>k = <b>'+fm(k,1)+'</b></span><span>t* = <b>'+fm(ts,1)+'</b></span></div>'+
-      '<div class="row"><span>걸어서 얻은 y(t*) = <b>'+fm(yt,5)+'</b></span><span>식 M ÷ (1 + A·e<sup>−kt*</sup>) (A = <b>'+fm(A,4)+'</b>) = <b>'+fm(F(ts),5)+'</b> '+ok(okv(yt,F(ts),1e-6))+'</span></div>'+
-      '<div class="row"><span>그 시각의 속도 k·y·(1 − y÷M) = <b>'+fm(rt,5)+'</b></span><span>y(12) = <b>'+fm(yE,5)+'</b>, M − y(12) = <b>'+es(M5-yE)+'</b></span></div>'+
+      '<div class="row"><span>걸어서 얻은 y(t*) = <b>'+fm(yt,5)+'</b></span><span>식 M ÷ (1 + R·e<sup>−kt*</sup>) (R = <b>'+fm(A,4)+'</b>) = <b>'+fm(F(ts),5)+'</b> '+ok(okv(yt,F(ts),1e-6))+'</span></div>'+
+      '<div class="row"><span>그 시각의 속도 k·y·(1 − y÷M) = <b>'+es(rt)+'</b></span><span>y(12) = <b>'+fm(yE,5)+'</b>, M − y(12) = <b>'+es(M5-yE)+'</b></span></div>'+
       '<div class="row"><span>'+cs+'</span></div>');}
   bind(['y5','k5','t5'],d,[function(v){return fm(v,1);},function(v){return fm(v,1);},function(v){return fm(v,1);}]);
   $('z5').addEventListener('click',function(){setv('y5',0.4);setv('k5',1.4);setv('t5',3);});
@@ -848,7 +864,7 @@ function diffTimes(Ta,k,T0){var D0=T0-Ta,t=0,T1=T0,h=0.005,out=[],tg=[D0/2,D0/4]
       '<div class="row"><span>걸어서 얻은 T(t*) = <b>'+fm(Tt,4)+'</b></span><span>식 Ta + (T₀ − Ta)·e<sup>−kt*</sup> = <b>'+fm(Tf,4)+'</b> '+ok(okv(Tt,Tf,1e-6))+'</span></div>'+
       '<div class="row"><span>기울기(두 점으로 잰 값) = <b>'+fm(sl,4)+'</b></span><span>−k·(T − Ta) = <b>'+fm(ms,4)+'</b> '+ok(okv(sl,ms,1e-4))+'</span><span>기울기 ÷ 온도 차 = <b>'+fm(sl/(Tt-Ta),4)+'</b> (−k = <b>'+fm(-k,1)+'</b>)</span></div>'+
       '<div class="row"><span>처음 온도 차 D₀ = <b>'+fm(T0-Ta,0)+'</b>. 차가 D₀ ÷ 2 = <b>'+fm((T0-Ta)/2,1)+'</b> 가 되는 시각 = <b>'+fm(dt[0],4)+'</b></span><span>거기서 D₀ ÷ 4 = <b>'+fm((T0-Ta)/4,2)+'</b> 가 되기까지 걸린 시간 = <b>'+fm(dt[1]-dt[0],4)+'</b></span><span>ln 2 ÷ k = <b>'+fm(hl,4)+'</b> '+ok(okv(dt[0],hl,1e-4)&&okv(dt[1]-dt[0],hl,1e-4))+'</span></div>'+
-      '<div class="row"><span>t = 8 에서 T = <b>'+fm(T8,3)+'</b> 로 주변 온도보다 아직 <b>'+fm(T8-Ta,4)+'</b> 도 높습니다. 식 (T₀ − Ta)·e<sup>−8k</sup> = <b>'+fm((T0-Ta)*Math.exp(-8*k),4)+'</b> '+ok(okv(T8-Ta,(T0-Ta)*Math.exp(-8*k),1e-6))+'</span></div>');}
+      '<div class="row"><span>t = 8 에서 T = <b>'+fm(T8,3)+'</b> 로 주변 온도보다 아직 <b>'+es(T8-Ta)+'</b> 도 높습니다. 식 (T₀ − Ta)·e<sup>−8k</sup> = <b>'+es((T0-Ta)*Math.exp(-8*k))+'</b> '+ok(okv(T8-Ta,(T0-Ta)*Math.exp(-8*k),1e-6))+'</span></div>');}
   bind(['a6','k6','u6','t6'],d,[function(v){return fm(v,0);},function(v){return fm(v,1);},function(v){return fm(v,0);},function(v){return fm(v,1);}]);
   $('z6').addEventListener('click',function(){setv('a6',20);setv('k6',0.6);setv('u6',90);setv('t6',2);});
   lab(d);
@@ -880,7 +896,7 @@ function measT(S7){var xs=S7.xs,ts=S7.ts,td=null,i,f;for(i=1;i<xs.length;i++){
       '<div class="row"><span>식의 주기 2π ÷ ω = <b>'+fm(Tf,4)+'</b></span><span>걸어서 얻은 곡선에서 잰 주기 = <b>'+fm(Tm,4)+'</b> '+ok(rl(Tm,Tf,1e-4))+'</span></div>'+
       '<div class="row"><span>같은 k 에서 진폭 0.4 로 잰 주기 = <b>'+fm(lo,4)+'</b></span><span>진폭 1.8 로 잰 주기 = <b>'+fm(hi,4)+'</b> '+ok(rl(lo,hi,1e-4))+'</span></div>'+tb+
       '<div class="row"><span>처음 에너지에서 벗어난 가장 큰 비율 '+es(dev)+' '+ok(dev<1e-6)+'</span></div>'+
-      '<div class="row"><span>t* = <b>'+fm(ts,1)+'</b> 에서 걸어서 얻은 x = <b>'+fm(xt,5)+'</b>, 식 A·cos(ωt*) = <b>'+fm(xf,5)+'</b> '+ok(okv(xt,xf,1e-6))+'</span></div>'+
+      '<div class="row"><span>t* = <b>'+fm(ts,1)+'</b> 에서 걸어서 얻은 x = <b>'+es(xt)+'</b>, 식 A·cos(ωt*) = <b>'+es(xf)+'</b> '+ok(okv(xt,xf,1e-6))+'</span></div>'+
       '<div class="row"><span>세 시각의 높이로 잰 가속도 x″ = <b>'+fm(acc,4)+'</b></span><span>−k·x = <b>'+fm(-k*xt,4)+'</b> '+ok(okv(acc,-k*xt,1e-3))+'</span></div>');}
   bind(['k7','a7','t7'],d,[function(v){return fm(v,1);},function(v){return fm(v,1);},function(v){return fm(v,1);}]);
   $('z7').addEventListener('click',function(){setv('k7',4);setv('a7',1.6);setv('t7',2.5);});
@@ -896,8 +912,18 @@ function form8(c,t){var k=kind8(c),Om,s,l1,l2;
   if(k==='U'){Om=Math.sqrt(4-c*c/4);return A8*Math.exp(-c*t/2)*(Math.cos(Om*t)+c/(2*Om)*Math.sin(Om*t));}
   if(k==='C')return A8*Math.exp(-2*t)*(1+2*t);
   s=Math.sqrt(c*c-16);l1=(-c+s)/2;l2=(-c-s)/2;return A8*(l2*Math.exp(l1*t)-l1*Math.exp(l2*t))/(l2-l1);}
-function settle8(S8){var thr=0.05*A8,i;for(i=S8.xs.length-1;i>=0;i--)if(Math.abs(S8.xs[i])>thr)break;return i>=S8.xs.length-1?null:S8.ts[i+1];}
-var CT8=[0.4,1,2,3,3.5,4,4.5,5,6];
+/* |x| 가 처음 위치의 5% 이하가 되어 그 뒤로 다시 넘지 않는 첫 시각. 식으로 구하므로 t = 12 너머도 센다.
+   미흡감쇠: 극값이 Ωt = nπ 에서 오고 크기가 A·e^(−nπc/(2Ω)). 0.05A 보다 큰 마지막 극값(번호 N) 뒤의 구간에서 0.05A 선과 만나는 때. */
+function bis8(g,a,b){var fa=g(a),i,m,fmv;for(i=0;i<200;i++){m=(a+b)/2;fmv=g(m);if((fmv>0)===(fa>0)){a=m;fa=fmv;}else b=m;}return (a+b)/2;}
+function lastN8(c){var Om=Math.sqrt(4-c*c/4);return Math.max(0,Math.ceil(2*Om*Math.log(20)/(Math.PI*c)-1e-12)-1);}
+function settle8(c){if(c<1e-9)return null;var thr=0.05*A8,g=function(t){return Math.abs(form8(c,t))-thr;},a,b;
+  if(kind8(c)==='U'){var Om=Math.sqrt(4-c*c/4),N=lastN8(c);a=N*Math.PI/Om;b=(N+1)*Math.PI/Om;}
+  else{a=0;b=1;while(g(b)>0)b*=2;}
+  return bis8(g,a,b);}
+/* πc ÷ (2Ω) = ln 20 이 되는 c: 첫 골짜기가 5% 선 안으로 막 들어가는 마찰 */
+function cstar8(){var f=function(c){return Math.PI*c/(2*Math.sqrt(4-c*c/4))-Math.log(20);},a=2,b=3.99,i,m;for(i=0;i<200;i++){m=(a+b)/2;if(f(m)>0)b=m;else a=m;}return (a+b)/2;}
+var CS8=cstar8();
+var CT8=[0.4,1,2,3,3.5,4,4.5,5,6,CS8];CT8.sort(function(p,q){return p-q;});
 (function(){
   function d(){var c=sv('c8'),g=G('cv8',0.5,0.78),col=g.col,i,kd=kind8(c),disc=c*c-16;
     var S8=damped(c,12,6000),p=PA(g,-0.2,12.2,-2,2,null,[40,34,12,26]);
@@ -918,14 +944,18 @@ var CT8=[0.4,1,2,3,3.5,4,4.5,5,6];
       if(tp==null)meas='<div class="row"><span>한 주기(처음 봉우리에서 다음 봉우리까지)가 길어 이 계산 범위 안에 들어오지 않아 측정하지 않습니다. 식의 주기 2π ÷ Ω = <b>'+fm(Td,3)+'</b>.</span></div>';
       else meas='<div class="row"><span>식의 주기 2π ÷ Ω (Ω = √(4 − c² ÷ 4) = <b>'+fm(Math.sqrt(4-c*c/4),4)+'</b>) = <b>'+fm(Td,4)+'</b></span><span>걸어서 얻은 곡선의 다음 봉우리까지 시간 = <b>'+fm(tp,4)+'</b> '+ok(rl(tp,Td,1e-3))+'</span></div>'+
         '<div class="row"><span>다음 봉우리의 높이 ÷ 처음 높이 = <b>'+(Math.abs(xp/A8)<1e-4?sci(xp/A8,3):fm(xp/A8,5))+'</b></span><span>e<sup>−γ·주기</sup> = <b>'+(Math.abs(Math.exp(-ga*Td))<1e-4?sci(Math.exp(-ga*Td),3):fm(Math.exp(-ga*Td),5))+'</b> '+ok(rl(xp/A8,Math.exp(-ga*Td),1e-3))+'</span></div>';}
-    var st=settle8(S8),rows=[],bg=-1,bs=-1,tb='<div class="tbwrap"><table class="mini"><tr><th>마찰 c</th><th>종류</th><th>γ</th><th>흔들림이 들어간 시각</th></tr>';
-    CT8.forEach(function(cc,q){var s2=settle8(damped(cc,12,3000)),g2=gam8(cc);rows.push([cc,s2,g2]);if(bg<0||g2>rows[bg][2]+1e-12)bg=q;if(s2!=null&&(bs<0||s2<rows[bs][1]-1e-12))bs=q;});
-    rows.forEach(function(r,q){var on=Math.abs(r[0]-c)<1e-9?' class="on"':'';tb+='<tr><td'+on+'>'+fm(r[0],2)+'</td><td'+on+'>'+({U:'미흡',C:'임계',O:'과감쇠'})[kind8(r[0])]+'</td><td'+on+'>'+fm(r[2],3)+'</td><td'+on+'>'+(r[1]==null?'12 안에 못 들어감':fm(r[1],2))+'</td></tr>';});tb+='</table></div>';
-    var cmp=bg===bs?'두 잣대가 같은 줄(c = '+fm(rows[bg][0],2)+')을 가리킵니다.':'γ 가 가장 큰 줄은 c = <b>'+fm(rows[bg][0],2)+'</b>, 흔들림이 가장 일찍 들어간 줄은 c = <b>'+fm(rows[bs][0],2)+'</b> 로 서로 다른 줄입니다.';
+    var st=settle8(c),rows=[],bg=-1,bs=-1,tb='<div class="tbwrap"><table class="mini"><tr><th>마찰 c</th><th>종류</th><th>γ</th><th>들어간 시각</th></tr>';
+    CT8.forEach(function(cc,q){var s2=(Math.abs(cc-CS8)<1e-12)?settle8(CS8+1e-9):settle8(cc),g2=gam8(cc);rows.push([cc,s2,g2]);if(bg<0||g2>rows[bg][2]+1e-12)bg=q;if(s2!=null&&(bs<0||s2<rows[bs][1]-1e-12))bs=q;});
+    rows.forEach(function(r,q){var on=Math.abs(r[0]-c)<1e-9?' class="on"':'';tb+='<tr><td'+on+'>'+fm(r[0],3)+'</td><td'+on+'>'+({U:'미흡',C:'임계',O:'과감쇠'})[kind8(r[0])]+(q===bg?' · γ 최대':'')+(q===bs?' · 시각 최단':'')+'</td><td'+on+'>'+fm(r[2],3)+'</td><td'+on+'>'+fm(r[1],2)+'</td></tr>';});tb+='</table></div>';
+    var cmp=bg===bs?'두 잣대가 같은 줄(c = '+fm(rows[bg][0],3)+')을 가리킵니다.':'γ 가 가장 큰 줄은 c = <b>'+fm(rows[bg][0],3)+'</b>, 흔들림이 가장 일찍 들어간 줄은 c = <b>'+fm(rows[bs][0],3)+'</b> 로 서로 다른 줄입니다.';
+    var pk='';
+    if(kd==='U'&&c>1e-9){var Om2=Math.sqrt(4-c*c/4),N2=lastN8(c),v1=A8*Math.exp(-(N2+1)*Math.PI*c/(2*Om2));
+      pk='<div class="row"><span>'+(N2===0?'첫 극값(Ωt = π)의 크기 A·e<sup>−πc/(2Ω)</sup> = <b>'+es(v1)+'</b> 이 이미 0.08 이하라, 곡선이 처음 내려오는 길에 0.08 선으로 들어오면 다시 나오지 않습니다.':'0.08 보다 큰 마지막 극값은 n = <b>'+N2+'</b> 번째(크기 <b>'+es(A8*Math.exp(-N2*Math.PI*c/(2*Om2)))+'</b>)이고, 다음 극값(n = '+(N2+1)+')의 크기는 <b>'+es(v1)+'</b> 로 0.08 이하입니다.')+'</span></div>';}
     rd('r8','<div class="row"><span>판별식 c² − 4mk = c² − 16 = <b>'+fm(disc,3)+'</b></span><span><b>'+kn+'</b></span><span>γ = <b>'+fm(ga,4)+'</b></span></div>'+
       '<div class="row"><span>t = 0 부터 12 까지 0.5 간격 25 곳에서 걸어서 얻은 곡선과 위 식의 가장 큰 차 = <b>'+es(md)+'</b> '+ok(md<1e-5)+'</span></div>'+meas+
-      '<div class="row"><span>t = 0 부터 12 사이에 x 가 0 을 지나는 횟수 = <b>'+nz+'</b>, 가장 낮은 값 = <b>'+fm(mn,4)+'</b>'+(nz===0?'. 한 번도 0 을 넘어가 반대쪽으로 가지 않습니다.':'.')+'</span></div>'+
-      '<div class="row"><span>처음 위치의 5%(= <b>'+fm(0.05*A8,2)+'</b>) 안으로 들어가 그 뒤로 나오지 않는 첫 시각 = <b>'+(st==null?'12 안에 들어가지 못했습니다':fm(st,3))+'</b></span></div>'+tb+
+      '<div class="row"><span>t = 0 부터 12 사이에 x 가 0 을 지나는 횟수 = <b>'+nz+'</b>, 가장 낮은 값 = <b>'+es(mn)+'</b>'+(nz===0?'. 한 번도 0 을 넘어가 반대쪽으로 가지 않습니다.':'.')+'</span></div>'+
+      '<div class="row"><span>|x| 가 처음 위치의 5%(= <b>'+fm(0.05*A8,2)+'</b>) 이하가 되어 그 뒤로 다시 넘지 않는 첫 시각 = <b>'+(st==null?'없음(마찰이 없어 진폭이 줄지 않습니다)':fm(st,3)+(st>12?' (그래프의 오른쪽 끝 t = 12 보다 뒤입니다)':''))+'</b></span></div>'+pk+
+      '<div class="row"><span>아래 표는 막대와 상관없이 같은 c 목록(c = '+fm(CS8,3)+' 줄은 시각이 가장 짧아지는 c 를 막 넘은 곳입니다)이고, 지금 c 가 목록에 있으면 그 줄을 강조합니다. 시각은 식으로 풀어 구한 값입니다.</span></div>'+tb+
       '<div class="row"><span>표에서 '+cmp+'</span></div>');}
   bind(['c8'],d,[function(v){return fm(v,2);}]);
   $('z8').addEventListener('click',function(){setv('c8',0.4);});
@@ -936,19 +966,24 @@ var CT8=[0.4,1,2,3,3.5,4,4.5,5,6];
 /* ── 연습 ── */
 (function(){
   var NO=0,ALLIT={};
-  function tolText(tol){return '(소수나 분수로 적으세요. 쉼표는 소수점으로 읽습니다(0,5 는 0.5). 마이너스는 − 나 - 모두 됩니다. 오차 ±'+fm(tol,3)+' 안이면 정답)';}
+  function tolText(tol,pi){return '(소수·분수'+(pi?'·π 가 든 식 (2π/15 처럼)':'')+'·쉼표 소수점 모두 됩니다. 오차 ±'+fm(tol,3)+' 안이면 정답)';}
   function numItem(it,id){
-    return '<div class="exq"><p><b>문항 '+NO+'.</b> '+it.q+' <span class="tolnote">'+tolText(it.tol)+'</span></p><div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" aria-label="답 쓰는 칸"><button type="button" class="chk" data-id="'+id+'">확인</button></div><p class="fdb" id="'+id+'f"></p><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';}
+    return '<div class="exq"><p><b>문항 '+NO+'.</b> '+it.q+' <span class="tolnote">'+tolText(it.tol,it.pi)+'</span></p><div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" aria-label="답 쓰는 칸"><button type="button" class="chk" data-id="'+id+'">확인</button></div><p class="fdb" id="'+id+'f"></p><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';}
   function mcItem(it,id){var opts=it.wrong.slice();opts.splice(it.pos,0,it.right);
     return '<div class="exq"><p><b>문항 '+NO+'.</b> '+it.q+'</p><div class="opts" id="'+id+'">'+opts.map(function(o,j){return '<button type="button" class="fb" data-j="'+j+'">'+o+'</button>';}).join('')+'</div><p class="fdb" id="'+id+'f"></p><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';}
   function build(box,items){var h='';items.forEach(function(it){NO++;var id=(it.k==='num'?'qn':'qm')+NO;ALLIT[id]=it;h+=it.k==='num'?numItem(it,id):mcItem(it,id);});$(box).innerHTML=h;}
   function num(s){return parseFloat(s.replace(',','.'));}
-  function parseAns(raw){raw=String(raw).replace(/[−–—]/g,'-').replace(/\s/g,'');if(!raw)return NaN;
-    var m=raw.match(/^(-?[0-9]*[.,]?[0-9]+)\/([0-9]*[.,]?[0-9]+)$/);if(m){var a=num(m[1]),b=num(m[2]);return b?a/b:NaN;}
-    return /^-?[0-9]*[.,]?[0-9]+$/.test(raw)?num(raw):NaN;}
+  function thousands(raw){return /^-?[1-9][0-9]{0,2}(,[0-9]{3})+$/.test(String(raw).replace(/\s/g,''));}
+  function parseAns(raw){raw=String(raw).replace(/[−–—]/g,'-').replace(/\s/g,'').replace(/pi|PI|Pi/g,'π').replace(/[×*·]/g,'').replace(/÷/g,'/');if(!raw)return NaN;
+    var N='(?:[0-9]+[.,]?[0-9]*|[.,][0-9]+)',m=raw.match(new RegExp('^(-?)('+N+')?(π)?(?:/('+N+')(π)?)?$'));
+    if(!m||(m[2]===undefined&&!m[3])||(m[3]&&m[5]))return NaN;
+    var v=(m[2]!==undefined?num(m[2]):1)*((m[3]||m[5])?Math.PI:1);
+    if(m[4]!==undefined){var d=num(m[4]);if(!d)return NaN;v/=d;}
+    return m[1]?-v:v;}
   document.addEventListener('click',function(e){var b=e.target.closest('.chk');
     if(b){var id=b.getAttribute('data-id'),it=ALLIT[id],v=parseAns($(id).value),f=$(id+'f');
-      if(!isFinite(v)){f.innerHTML='<b class="no">숫자로 써 주세요.</b>';return;}
+      if(thousands($(id).value)){f.innerHTML='<b class="no">쉼표는 소수점으로 읽습니다. 쉼표 없이 써 주세요(예: 1000).</b>';return;}
+      if(!isFinite(v)){f.innerHTML='<b class="no">숫자(소수·분수·π 가 든 식)로 써 주세요. √ 가 든 답은 소수로 써 주세요.</b>';return;}
       f.innerHTML=Math.abs(v-it.ans)<=it.tol?'<b class="ok">정답입니다.</b> 풀이에서 과정을 확인해 보세요.':'<b class="no">아직 아닙니다.</b> 다시 계산해 보시고, 막히면 풀이를 열어 보세요.';return;}
     var o=e.target.closest('.opts .fb');
     if(o){var box=o.parentNode,id2=box.id,it2=ALLIT[id2],j=+o.getAttribute('data-j'),f2=$(id2+'f');
@@ -962,15 +997,15 @@ var CT8=[0.4,1,2,3,3.5,4,4.5,5,6];
   /* 2절 */
   var a3=EUL(function(x,y){return 2*y;},0,1,0.5,2);
   build('ex2',[{k:'num',q:'y′ = 2y, y(0) = 1 을 걸음 폭 h = 0.25 인 오일러법으로 두 걸음 걸으면 y(0.5) 의 어림값은 얼마입니까?',ans:a3,tol:0.005,why:'한 걸음은 (새 높이) = (옛 높이) + h × (기울기) 입니다. 첫 걸음: 기울기 2·1 = 2 이므로 y = 1 + 0.25·2 = 1.5. 둘째 걸음: 기울기 2·1.5 = 3 이므로 y = 1.5 + 0.25·3 = '+fm(a3,3)+' 입니다. 참값 e 는 약 '+fm(Math.E,3)+' 이어서 걸음이 크면 이만큼 모자랍니다.'},
-    {k:'mc',q:'우변이 매끈한 방정식을 같은 구간에서 오일러법으로 걸을 때, 걸음 폭 h 를 절반으로 줄이면 틀림은 대체로 어떻게 됩니까?',right:'절반쯤으로 줄어듭니다',wrong:['4분의 1쯤으로 줄어듭니다','거의 변하지 않습니다','두 배쯤으로 늘어납니다'],pos:0,why:'실험 2 의 표에서 걸음 수를 두 배로 늘릴 때(h 를 절반으로 줄일 때)의 비를 읽었습니다. y′ = y 와 y′ = x − y 에서 마지막 줄의 비는 각각 '+fm(rows2('A')[7].r,2)+' 와 '+fm(rows2('B')[7].r,2)+' 였습니다. 비가 2 이면 틀림이 절반이 된다는 뜻입니다.'}]);
+    {k:'mc',q:'우변이 y′ = y 나 y′ = x − y 처럼 꺾이거나 끊기지 않는 부드러운 식인 방정식을 같은 구간에서 오일러법으로 걸을 때, 걸음 폭 h 를 절반으로 줄이면 틀림은 대체로 어떻게 됩니까?',right:'절반쯤으로 줄어듭니다',wrong:['4분의 1쯤으로 줄어듭니다','거의 변하지 않습니다','두 배쯤으로 늘어납니다'],pos:0,why:'실험 2 의 표에서 걸음 수를 두 배로 늘릴 때(h 를 절반으로 줄일 때)의 비를 읽었습니다. y′ = y 와 y′ = x − y 에서 마지막 줄의 비는 각각 '+fm(rows2('A')[7].r,2)+' 와 '+fm(rows2('B')[7].r,2)+' 였습니다. 비가 2 이면 틀림이 절반이 된다는 뜻입니다.'}]);
   /* 3절 */
   var a5=Math.LN2/0.2;
   build('ex3',[{k:'num',q:'방사성 물질의 양 y 가 y′ = −0.2y (t 의 단위는 일)를 따릅니다. 양이 처음의 절반이 되는 데 며칠이 걸립니까?',ans:a5,tol:0.02,why:'해는 y₀·e<sup>−0.2t</sup> 이고, 절반이 되는 시각은 e<sup>−0.2t</sup> = ½ 에서 t = ln 2 ÷ 0.2 = '+fm(a5,3)+' 일입니다. 처음 양이 얼마든 같습니다.'},
-    {k:'mc',q:'y′ = ky 의 해가 하나뿐임을 보이려고 g = y·e<sup>−kt</sup> 를 미분했더니 g′ 가 어디서나 0 이었습니다. 이것으로 무엇을 알 수 있습니까?',right:'g 는 상수이므로 y 는 y₀·e<sup>kt</sup> 꼴입니다',wrong:['g 는 늘 0 이므로 y 도 늘 0 입니다','g 는 일차식이므로 y 도 직선입니다','y′ 가 0 이므로 y 는 상수입니다'],pos:3,why:'도함수가 어디서나 0 이면 그 함수는 상수입니다(5장 2절). g 의 상수는 t = 0 에서의 값 y₀ 이므로 y·e<sup>−kt</sup> = y₀, 곧 y = y₀·e<sup>kt</sup> 입니다. g′ = 0 이라고 g 가 0 인 것도, y′ 가 0 인 것도 아닙니다.'}]);
+    {k:'mc',q:'y′ = ky 의 해가 하나뿐임을 보이려고 g = y·e<sup>−kt</sup> 를 미분했더니 g′ 가 어디서나 0 이었습니다. 이것으로 무엇을 알 수 있습니까?',right:'g 는 상수이므로 y 는 y₀·e<sup>kt</sup> 꼴입니다',wrong:['g 는 늘 0 이므로 y 도 늘 0 이고 해가 없습니다','g 는 일차식이므로 y 도 직선이고 기울기가 일정합니다','y′ 가 0 이므로 y 는 상수이고 지수함수가 아닙니다'],pos:3,why:'도함수가 어디서나 0 이면 그 함수는 상수입니다(5장 2절). g 의 상수는 t = 0 에서의 값 y₀ 이므로 y·e<sup>−kt</sup> = y₀, 곧 y = y₀·e<sup>kt</sup> 입니다. g′ = 0 이라고 g 가 0 인 것도, y′ 가 0 인 것도 아닙니다.'}]);
   /* 4절 */
-  var a7=3*Math.E;
+  var a7=3*Math.E,y4b=2,a8=1/y4b;
   build('ex4',[{k:'num',q:'y′ = 2xy, y(0) = 3 일 때 y(1) 은 얼마입니까?',ans:a7,tol:0.01,why:'분리하면 ∫ dy ÷ y = ∫ 2x dx 이므로 ln|y| = x² + c, y = C·e<sup>x²</sup> 이고 y(0) = 3 에서 C = 3 입니다. y(1) = 3e = '+fm(a7,3)+' 입니다.'},
-    {k:'num',q:'y′ = y², y(0) = 2 의 해는 x 가 얼마일 때 끝없이 솟아오릅니까?',ans:0.5,tol:0.005,why:'분리하면 ∫ dy ÷ y² = ∫ dx, −1 ÷ y = x + c 이고 y(0) = 2 에서 c = −1 ÷ 2 입니다. y = 1 ÷ (½ − x) = 2 ÷ (1 − 2x) 이고 분모가 0 이 되는 x = ½ 에서 솟습니다. 일반식 1 ÷ y₀ 와 같습니다.'}]);
+    {k:'num',q:'y′ = y², y(0) = '+y4b+' 의 해는 x 가 얼마일 때 끝없이 솟아오릅니까?',ans:a8,tol:0.005,why:'분리하면 ∫ dy ÷ y² = ∫ dx, −1 ÷ y = x + c 이고 y(0) = '+y4b+' 에서 c = −1 ÷ '+y4b+' 입니다. y = '+y4b+' ÷ (1 − '+y4b+'x) 이고 분모가 0 이 되는 x = 1 ÷ '+y4b+' = '+fm(a8,3)+' 에서 솟습니다. 일반식 1 ÷ y₀ 와 같습니다.'}]);
   /* 5절 */
   var a9=0.3*(20/2)*(1-0.5);
   build('ex5',[{k:'num',q:'한계 M = 20, 비율 k = 0.3 인 로지스틱 방정식에서 개체수가 한계의 절반일 때 증가 속도 dy/dt 는 얼마입니까?',ans:a9,tol:0.01,why:'속도는 k·y·(1 − y ÷ M) 이고 y = M ÷ 2 = 10 을 넣으면 0.3 × 10 × (1 − ½) = '+fm(a9,2)+' 입니다. 이 값 k·M ÷ 4 가 이 방정식의 가장 큰 속도입니다.'},
@@ -978,21 +1013,25 @@ var CT8=[0.4,1,2,3,3.5,4,4.5,5,6];
   /* 6절 */
   var a11=20+70*Math.exp(-0.9);
   build('ex6',[{k:'num',q:'T′ = −0.3(T − 20), T(0) = 90 (T 는 °C, t 는 분)일 때 3 분 뒤의 온도 T(3) 은 몇 도입니까?',ans:a11,tol:0.05,why:'온도 차 u = T − 20 은 u′ = −0.3u 를 따르고 u(0) = 70 이므로 u(3) = 70e<sup>−0.9</sup> = '+fm(70*Math.exp(-0.9),3)+' 입니다. T(3) = 20 + '+fm(70*Math.exp(-0.9),3)+' = '+fm(a11,3)+' 도입니다.'},
-    {k:'mc',q:'뉴턴의 냉각 법칙에서 커피와 주변의 온도 차가 절반으로 줄어드는 데 걸리는 시간은 무엇에 따라 달라집니까?',right:'k 에만 따르고 처음 온도와는 무관합니다',wrong:['처음 온도가 높을수록 오래 걸립니다','처음 온도가 높을수록 빨리 끝납니다','주변 온도에만 따르고 k 와는 무관합니다'],pos:2,why:'온도 차는 u′ = −ku 를 따르므로 절반이 되는 시간은 ln 2 ÷ k 로 k 하나로 정해집니다. 실험 6 에서 처음 온도를 바꿔도 이 시간이 그대로였습니다.'}]);
+    {k:'mc',q:'뉴턴의 냉각 법칙에서 커피와 주변의 온도 차가 절반으로 줄어드는 데 걸리는 시간은 무엇에 따라 달라집니까?',right:'k 에만 따르고 처음 온도나 주변 온도와는 무관합니다',wrong:['처음 온도가 높을수록 더 오래 걸리고 k 와는 무관합니다','처음 온도가 높을수록 더 빨리 끝나고 k 와는 무관합니다','주변 온도에만 따르고 k 와 처음 온도와는 무관합니다'],pos:2,why:'온도 차는 u′ = −ku 를 따르므로 절반이 되는 시간은 ln 2 ÷ k 로 k 하나로 정해집니다. 실험 6 에서 처음 온도를 바꿔도 이 시간이 그대로였습니다.'}]);
   /* 심화 A */
   var aA=2*Math.PI/3;
-  build('exA',[{k:'num',q:'질량 m = 1, 용수철 상수 k = 9 인 용수철이 마찰 없이 진동합니다. 진동의 주기는 얼마입니까? (π 는 3.14159 로 보고 계산하세요)',ans:aA,tol:0.01,why:'ω = √(k ÷ m) = 3 이고 주기 T = 2π ÷ ω = 2π ÷ 3 = '+fm(aA,3)+' 입니다. 진폭은 주기에 영향을 주지 않습니다.'}]);
+  build('exA',[{k:'num',q:'질량 m = 1, 용수철 상수 k = 9 인 용수철이 마찰 없이 진동합니다. 진동의 주기는 얼마입니까?',pi:true,ans:aA,tol:0.01,why:'ω = √(k ÷ m) = 3 이고 주기 T = 2π ÷ ω = 2π ÷ 3 = '+fm(aA,3)+' 입니다. 진폭은 주기에 영향을 주지 않습니다.'}]);
   /* 심화 B */
-  build('exB',[{k:'mc',q:'m = 1, k = 4 인 용수철에 마찰 c = 5 가 있습니다. 가만히 놓은 뒤 흔들림은 어떻게 됩니까?',right:'출렁이지 않고 천천히 0 으로 돌아옵니다',wrong:['0 을 넘나들며 점점 작아집니다','0 을 넘나들며 크기가 변하지 않습니다','한 번 크게 넘어갔다가 곧바로 멈춥니다'],pos:1,why:'판별식 c² − 4mk = 25 − 16 = '+fm(25-16,0)+' 이 양수이므로 특성 방정식의 근이 서로 다른 실수 둘이고, 해는 지수함수의 합이라 0 을 넘나들지 않습니다(과감쇠). 실험 8 에서 c = 5 로 두면 보입니다.'}]);
+  build('exB',[{k:'mc',q:'m = 1, k = 4 인 용수철에 마찰 c = 5 가 있습니다. 가만히 놓은 뒤 흔들림은 어떻게 됩니까?',right:'출렁이지 않고 천천히 0 으로 돌아옵니다',wrong:['0 을 여러 번 넘나들며 점점 작아집니다','0 을 넘나들며 크기가 거의 변하지 않습니다','한 번 크게 넘어갔다가 곧바로 멈춥니다'],pos:1,why:'판별식 c² − 4mk = 25 − 16 = '+fm(25-16,0)+' 이 양수이므로 특성 방정식의 근이 서로 다른 실수 둘이고, 해는 지수함수의 합이라 0 을 넘나들지 않습니다(과감쇠). 실험 8 에서 c = 5 로 두면 보입니다.'}]);
 
   /* 본문 속 숫자 */
   var rA=rows2('A'),rB=rows2('B');
   rd('e1a',fm(rA[rA.length-1].r,2));rd('e1b',fm(rB[rB.length-1].r,2));
-  rd('e1c',fm(1/2,1));
+  rd('e1c',fm(1/y4b,1));
   rd('e2a',fm(timeTo(-0.5,1,0.5),3));
   var Lg=logi(0.4,1),mxr=-1e9;Lg.ys.forEach(function(y){mxr=Math.max(mxr,1*y*(1-y/M5));});rd('e2b',fm(mxr,3));
   rd('e2c',fm(diffTimes(20,0.6,90)[0],3));
   rd('e2d',fm(measT(spring(4,1.6,12,6000)),3));
+  rd('eh1',fm(rA[rA.length-1].eh,3));rd('eh2',fm(Math.exp(2),3));
+  var eEu=Math.exp(2)-EUL(EQ2.A.f,0,1,2,1000),eRk=Math.exp(2)-ode(EQ2.A.f,0,1,2);
+  rd('eu1',es(eEu));rd('rk1',eRk<1e-9?'10⁻⁹ 보다 작습니다':es(eRk));
+  rd('j1c',fm(CS8,4));rd('j1d',fm(CS8,3));rd('j1e',fm(CS8,2));rd('j1a',fm(settle8(CS8-1e-9),3));rd('j1b',fm(settle8(CS8+1e-9),3));
 })();
 
 /* ── 테마 바꿈·화면 크기 바뀜에 캔버스 다시 그리기(테마 단추·상단바는 공용 tutor.js 가 만든다) ── */
