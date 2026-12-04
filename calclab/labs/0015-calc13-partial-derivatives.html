@@ -1251,7 +1251,7 @@ var FIN9={};
 /* ── 연습 ── */
 (function(){
     var NO=0,ALLIT={};
-  function tolText(tol,pi){return '(소수·분수'+(pi?'·π 가 든 식 (2π/15 처럼)':'')+'·쉼표 소수점 모두 됩니다. 오차 ±'+fm(tol,3)+' 안이면 정답)';}
+  function tolText(tol,pi){return '(소수·분수'+(pi?'·π 가 든 식 (2π/15 처럼)':'')+' 모두 됩니다(쉼표 소수점은 쉼표 뒤가 세 자리가 아닐 때만). 오차 ±'+fm(tol,3)+' 안이면 정답)';}
   function numItem(it,id){
     return '<div class="exq"><p><b>문항 '+NO+'.</b> '+it.q+' <span class="tolnote">'+tolText(it.tol,it.pi)+'</span></p><div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" aria-label="답 쓰는 칸"><button type="button" class="chk" data-id="'+id+'">확인</button></div><p class="fdb" id="'+id+'f"></p><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';}
   function mcItem(it,id){var opts=it.wrong.slice();opts.splice(it.pos,0,it.right);
@@ -1267,7 +1267,7 @@ var FIN9={};
     return m[1]?-v:v;}
   document.addEventListener('click',function(e){var b=e.target.closest('.chk');
     if(b){var id=b.getAttribute('data-id'),it=ALLIT[id],v=parseAns($(id).value),f=$(id+'f');
-      if(thousands($(id).value)){f.innerHTML='<b class="no">쉼표는 소수점으로 읽습니다. 쉼표 없이 써 주세요(예: 1000).</b>';return;}
+      if(thousands($(id).value)){f.innerHTML='<b class="no">쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 소수점은 점(.)으로 써 주세요(예: 2.236).</b>';return;}
       if(/[×*·]/.test($(id).value)||/[0-9][ \u00a0]+[0-9]/.test($(id).value)){f.innerHTML='<b class="no">곱셈 기호나 대분수는 읽지 않습니다. 계산을 끝낸 수 하나(예: 6 또는 5/4)로 써 주세요.</b>';return;}
       if(!isFinite(v)){f.innerHTML='<b class="no">숫자(소수·분수·π 가 든 식)로 써 주세요. √ 가 든 답은 소수로 써 주세요.</b>';return;}
       f.innerHTML=Math.abs(v-it.ans)<=it.tol+1e-12?'<b class="ok">정답입니다.</b> 풀이에서 과정을 확인해 보세요.':'<b class="no">아직 아닙니다.</b> 다시 계산해 보시고, 막히면 풀이를 열어 보세요.';return;}
