@@ -86,7 +86,7 @@ for(const page of PAGES){
     await tab.send('Page.enable');
     await tab.send('Runtime.enable');
     await tab.send('Emulation.setDeviceMetricsOverride', {
-      width: s.width, height: s.height, deviceScaleFactor: s.dpr, mobile: s.mobile,
+      width: s.width, height: s.height, screenWidth: s.width, screenHeight: s.height, deviceScaleFactor: s.dpr, mobile: s.mobile,
     });
     await tab.send('Page.navigate', { url });
     // 검사 시간은 페이지마다 다르다(Q&A 팝업이 많을수록 길어진다) → 결과가 나올 때까지 기다린다.
@@ -137,6 +137,7 @@ for(const page of PAGES){
         console.log(`   [${st.state}]`);
         for(const o of st.overlaps.slice(0, 10)) console.log(`     겹침 ${o.area}px²: ${o.a}  ↔  ${o.b}`);
         if(st.overflowX) console.log(`     가로 넘침: 내용 ${st.overflowX.scrollWidth}px > 폭 ${st.overflowX.viewport}px`);
+        if(st.overflowX) for(const c of (st.overflowX.culprits || [])) console.log(`        주범: ${c.el} (right ${c.right})`);
         for(const t of st.tinyFont.slice(0, 8)) console.log(`     작은 글자 ${t.px}px: ${t.el}`);
         for(const o of st.offscreen.slice(0, 8)) console.log(`     화면 밖: ${o.el} (left ${o.left}, right ${o.right})`);
       }

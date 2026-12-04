@@ -485,11 +485,68 @@
     sync();
   }
 
+  /* 문서 페이지 안전망: 긴 낱말·표·수식이 좁은 화면(모바일)에서 페이지 폭을 밀어 내지 않게 한다.
+     레이아웃 폭이 늘면 고정 상단바도 따라 늘어나므로, 본문이 안 밀리는 것이 상단바 수리의 근본이다. */
+  var SAFETY_CSS =
+    'code,kbd,samp{overflow-wrap:anywhere}' +
+    'pre{max-width:100%;overflow-x:auto}' +
+    'math[display="block"]{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden}' +
+    'body{overflow-wrap:break-word}' +
+    '.tblw,.ovx{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}' +
+    '.tblw{margin:.6rem 0}.tblw>table{margin:0}' +
+    'img,svg,canvas,video{max-width:100%}';
+  function wrapTables(){
+    var ts = document.querySelectorAll('table');
+    for(var i = 0; i < ts.length; i++){
+      var t = ts[i], p = t.parentNode;
+      if(!p || p.classList.contains('tblw') || p.closest('.tblw,.tbwrap,.qna,.qna-ov')) continue;
+      if(t.offsetWidth <= p.clientWidth + 2) continue;           // 폭 안에 들어오는 표는 그대로 둔다
+      var cs = getComputedStyle(p).overflowX;
+      if(cs === 'auto' || cs === 'scroll') continue;
+      var w = document.createElement('div'); w.className = 'tblw';
+      p.insertBefore(w, t); w.appendChild(t);
+    }
+  }
+
+  /* 그래도 폭을 넘는 블록(긴 인라인 수식 등)은 그 블록만 가로로 밀어 보게 한다 — 가장 안쪽 것만. 쪽 전체가 밀리지 않게. */
+  var MATHNS = 'http://www.w3.org/1998/Math/MathML';
+  function fixOverflow(){
+    wrapTables();
+    var all = document.body.querySelectorAll('p,li,dt,dd,div,blockquote,figure,figcaption,h1,h2,h3,h4,summary,span,label');
+    var hits = [], i, e, p;
+    for(i = 0; i < all.length; i++){
+      e = all[i];
+      if(e.namespaceURI === MATHNS || e.classList.contains('ovx') || e.closest('.topbar,.al-nav,.mb-menu,.qna-ov,.cw-wrap,.acct-bar')) continue;
+      if(e.clientWidth < 2 || e.scrollWidth <= e.clientWidth + 2) continue;
+      var cs = getComputedStyle(e);
+      if(cs.overflowX !== 'visible' || cs.position === 'fixed') continue;
+      var inScroll = false;
+      for(p = e.parentElement; p && p !== document.body; p = p.parentElement){
+        var ox = getComputedStyle(p).overflowX;
+        if(ox === 'auto' || ox === 'scroll' || ox === 'hidden'){ inScroll = true; break; }
+      }
+      if(!inScroll) hits.push(e);
+    }
+    for(i = 0; i < hits.length; i++){
+      var deepest = true;
+      for(var j = 0; j < hits.length; j++) if(i !== j && hits[i].contains(hits[j])){ deepest = false; break; }
+      if(deepest) hits[i].classList.add('ovx');
+    }
+  }
+  function startOverflowGuard(){
+    var t = null;
+    function go(){ clearTimeout(t); t = setTimeout(fixOverflow, 250); }
+    window.addEventListener('resize', go); window.addEventListener('orientationchange', go);
+    window.addEventListener('load', function(){ go(); setTimeout(fixOverflow, 1500); });
+    if(document.readyState === 'complete') go();
+  }
+
   var dtSec = null, dt0 = null, dtBase = '';
   function buildNav(LABS){
     var bar = document.querySelector('.topbar');
     if(!bar || !LABS || !LABS.length) return;
-    var st = document.createElement('style'); st.textContent = FRAME_CSS; document.head.appendChild(st);
+    var st = document.createElement('style'); st.textContent = FRAME_CSS + SAFETY_CSS; document.head.appendChild(st);
+    startOverflowGuard();
 
     var cur = null, i;
     for(i = 0; i < LABS.length; i++) if(LABS[i].no === CUR_NO) cur = LABS[i];

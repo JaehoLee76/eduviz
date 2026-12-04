@@ -25,6 +25,14 @@
     var t = (e.textContent || '').replace(/\s+/g,' ').trim().slice(0, 22);
     return e.tagName.toLowerCase() + id + cls + (t ? ' "' + t + '"' : '');
   }
+  /* 가로로 밀어 볼 수 있는 상자(overflow-x auto/scroll) 안에 있으면 '화면 밖'이 아니라 스크롤 영역이다. */
+  function clippedByScroller(e){
+    for(var p = e.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement){
+      var ox = getComputedStyle(p).overflowX;
+      if(ox === 'auto' || ox === 'scroll') return true;
+    }
+    return false;
+  }
   function overlapArea(a, b){
     var w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
     var h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -56,8 +64,20 @@
         out.overflowX = { scrollWidth: scope.scrollWidth, viewport: scope.clientWidth };
     } else {
       var doc = document.documentElement;
-      if(doc.scrollWidth > innerWidth + 2)
-        out.overflowX = { scrollWidth: doc.scrollWidth, viewport: innerWidth };
+      // 기기 폭 기준: 모바일은 내용이 넓으면 레이아웃 뷰포트(innerWidth)가 따라 늘어나므로 screen.width 와 견준다.
+      var devW = Math.min(screen.width || innerWidth, innerWidth);
+      var wide = Math.max(doc.scrollWidth, innerWidth);
+      if(wide > devW + 2){
+        var culprits = [];
+        Array.prototype.forEach.call(document.body.querySelectorAll('*'), function(e){
+          var cs = getComputedStyle(e); if(cs.display === 'none') return;
+          if(clippedByScroller(e)) return;                  // 가로 스크롤 상자 안은 페이지 폭을 밀지 못한다
+          var r = e.getBoundingClientRect();
+          if(r.right > devW + 2) culprits.push({ el: name(e), right: Math.round(r.right) });
+        });
+        culprits.sort(function(a, b){ return b.right - a.right; });
+        out.overflowX = { scrollWidth: wide, viewport: devW, culprits: culprits.slice(0, 6) };
+      }
     }
 
     els.forEach(function(e, k){
@@ -65,7 +85,8 @@
       var own = Array.prototype.some.call(e.childNodes, function(n){ return n.nodeType === 3 && n.textContent.trim(); });
       if(own && fs && fs < 11) out.tinyFont.push({ el: name(e), px: fs });
       var r = rects[k];
-      if(r.right > innerWidth + 2 || r.left < -2) out.offscreen.push({ el: name(e), left: Math.round(r.left), right: Math.round(r.right) });
+      if(clippedByScroller(e)) return;
+      if(r.right > Math.min(screen.width || innerWidth, innerWidth) + 2 || r.left < -2) out.offscreen.push({ el: name(e), left: Math.round(r.left), right: Math.round(r.right) });
     });
     return out;
   }
