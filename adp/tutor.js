@@ -8,15 +8,17 @@
 (function(){
   var SELF = (document.currentScript && document.currentScript.src) || '';
   var ROOT = SELF ? SELF.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : '';   // 이 파일이 있는 폴더(끝에 /)
-  // 트랙은 페이지 위치로 판정한다(adp/ · bda/ · calclab/). 트랙마다 달라지는 것만 이 표에 둔다.
+  // 트랙은 페이지 위치로 판정한다(adp/ · bda/ · calclab/ · mathlab/). 트랙마다 달라지는 것만 이 표에 둔다.
   var TRACKS = {
     adp:     { name:'ADP Master',   crumb:'ADP 실기 · ',      navLabel:'ADP 차례',    topics:true,  ctxSection:false, seenKey:'adp_seen',   doneKey:'adp_done' },
     bda:     { name:'빅데이터분석', crumb:'빅데이터분석 · ',  navLabel:'빅데이터분석 차례', topics:true,  ctxSection:false, seenKey:'adp_seen',   doneKey:'adp_done' },
     // 미적분: 개념 사전(ADP 통계 주제)은 관련이 없어 숨기고, 읽음 기록은 ADP 와 번호(0001)가 겹치므로 따로 둔다.
     // ctxSection = AI 튜터가 읽는 맥락을 화면 위쪽 1/3 에 걸친 절로 갈아 끼움, widgetColors = 공용 위젯 색을 트랙 색에 잇기.
-    calclab: { name:'미적분학',     crumb:'미적분 실험실 · ', navLabel:'미적분학 차례', topics:false, ctxSection:true,  seenKey:'calc_seen',  doneKey:'calc_done', widgetColors:true }
+    calclab: { name:'미적분학',     crumb:'미적분 실험실 · ', navLabel:'미적분학 차례', topics:false, ctxSection:true,  seenKey:'calc_seen',  doneKey:'calc_done', widgetColors:true },
+    // 수학: 미적분과 같은 방식(개념 사전 숨김, 읽음 기록 따로).
+    mathlab: { name:'수학',         crumb:'수학 실험실 · ',   navLabel:'수학 차례',     topics:false, ctxSection:true,  seenKey:'math_seen',  doneKey:'math_done', widgetColors:true }
   };
-  var TRACK = /\/calclab\//.test(location.pathname) ? 'calclab' : (/\/bda\//.test(location.pathname) ? 'bda' : 'adp');
+  var TRACK = /\/mathlab\//.test(location.pathname) ? 'mathlab' : /\/calclab\//.test(location.pathname) ? 'calclab' : (/\/bda\//.test(location.pathname) ? 'bda' : 'adp');
   var TK = TRACKS[TRACK];
   var TRACK_NAME = TK.name;
   var BASE = (function(){
@@ -168,7 +170,7 @@
 
     var pos = document.querySelector('.labnav .pos');
     var inLab = /\/labs\//.test(location.pathname);
-    var isHub = /(^|\/)index\.html$/.test(location.pathname) || /\/(adp|bda|calclab)\/$/.test(location.pathname);
+    var isHub = /(^|\/)index\.html$/.test(location.pathname) || /\/(adp|bda|calclab|mathlab)\/$/.test(location.pathname);
     var bar = document.createElement('header');
     bar.className = 'topbar';
     bar.innerHTML = (isHub

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 사용법: python3 tools/mathml_check.py [파일...]  (인자 없으면 calclab·adp·bda·agentlab 의 labs/*.html 과 adp/topics/*.js 전수) — msub/msup/mfrac/mroot/munder/mover 는 자식 2개, msubsup/munderover 는 3개여야 하며 위반이 있으면 종료코드 1.
+# 사용법: python3 tools/mathml_check.py [파일...]  (인자 없으면 calclab·mathlab·adp·bda·agentlab 의 labs/*.html 과 adp/topics/*.js 전수) — msub/msup/mfrac/mroot/munder/mover 는 자식 2개, msubsup/munderover 는 3개여야 하며 위반이 있으면 종료코드 1.
 import sys, re, glob
 from html.parser import HTMLParser
 TWO = {'msub','msup','mfrac','mroot','munder','mover'}
@@ -41,7 +41,7 @@ def scan(path):
             out.append((path,line,tag,n,seg.strip()))
     return out
 
-files=sys.argv[1:] or sorted(sum([glob.glob(f'{d}/labs/*.html') for d in ('calclab','adp','bda','agentlab')],[])+glob.glob('adp/topics/*.js'))
+files=sys.argv[1:] or sorted(sum([glob.glob(f'{d}/labs/*.html') for d in ('calclab','mathlab','adp','bda','agentlab')],[])+glob.glob('adp/topics/*.js'))
 bad=[]
 for f in files: bad+=scan(f)
 for b in bad: print(f'{b[0]}:{b[1]} <{b[2]}> 자식 {b[3]}개 | {b[4]}')

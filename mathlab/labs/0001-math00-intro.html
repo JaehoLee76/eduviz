@@ -1,0 +1,562 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>수학 — 패턴을 보는 눈 · 0장 여는 장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="열 살 가우스의 1부터 100까지 더하기에서 출발해, 짝을 짓고 층으로 쌓으며 패턴을 보는 눈을 기르는 수학의 첫 장">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#17130f;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 0장 · 여는 장</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 0장 여는 장</p>
+  <h1>수학 — 패턴을 보는 눈</h1>
+  <p class="goal">수학은 외우는 과목이 아니라 <b>패턴을 보는 눈</b>입니다. 열 살 가우스가 1부터 100까지의 합을 단숨에 답한 비결을 직접 만져 보고, 같은 눈으로 다른 합도 읽어 봅니다. 그다음 스물여섯 장의 길과 이 트랙이 답할 물음을 한눈에 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="lab" id="LH">
+  <p class="labtitle">여는 영상 · 가우스의 짝짓기</p>
+  <canvas id="cH" aria-label="1부터 100까지의 점 위에 양 끝부터 짝을 짓는 호가 차례로 그려지고 합이 101인 쌍이 50개 모이는 영상"></canvas>
+  <div class="ctrl"><label for="sH">영상 위치</label><input type="range" id="sH" min="0" max="1000" step="1" value="0"><output id="sHo"></output></div>
+  <div class="btns">
+    <button type="button" id="bH1">⏸ 멈춤</button>
+    <button type="button" id="bH2">⏭ 건너뛰기</button>
+    <button type="button" id="bH3">↻ 다시 보기</button>
+  </div>
+  <div class="read" id="rH"></div>
+  <p class="where">영상은 한 번 재생되고 멈춥니다. 화면을 누르면 끝으로 건너뜁니다. 영상에 나온 짝짓기는 §1 에서 직접 해 봅니다.</p>
+</div>
+
+<div class="person">
+  <img src="../../assets/gauss.jpg" alt="카를 프리드리히 가우스의 초상" width="104" height="133">
+  <div class="pb">
+    <p class="nm">카를 프리드리히 가우스</p>
+    <p class="sb">Carl Friedrich Gauss · 1777–1855<br>수학의 왕자</p>
+    <div class="acts">
+      <a class="go" href="../../math.html#scene=ch1_01">▶ 학습 시작 → 1장</a>
+      <button type="button" class="go alt" id="bRe">↻ 다시 보기</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 편은 덧셈과 곱셈만 알면 읽을 수 있습니다.<br><b>학습 동선.</b> 이 편을 읽고 1장부터 차례로 이어 가시면 됩니다. 1장 이후는 장면형(애니메이션과 안내자 도형이)으로 열립니다. 문서형이 있는 장은 장면형 화면의 「문서형으로 읽기」 단추로 옮겨 갈 수 있습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">1부터 100까지를 짝을 지어 한 번에 더합니다</td><td class="l">수의 개수, 짝 번호</td></tr>
+<tr><td>§2</td><td class="l">홀수만 더하면 어떤 모양이 되는지 층으로 쌓아 봅니다</td><td class="l">층 수, 층 번호</td></tr>
+<tr><td>§3</td><td class="l">이 트랙이 답할 물음과 스물여섯 정거장을 봅니다</td><td class="l">장 링크</td></tr>
+<tr><td>§4</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>1부터 100까지 — 짝을 지으면 한 번에</h2>
+<p>1 + 2 + 3 + … + 100 을 구하라는 숙제가 있다고 하겠습니다. 가진 도구는 덧셈뿐입니다. 하나씩 더하면 덧셈을 99번 해야 하고, 중간에 한 번만 틀려도 끝까지 어긋납니다. 열 살의 가우스는 이 숙제를 몇 초 만에 풀었다고 전해집니다. 그가 본 것은 덧셈이 아니라 <b>수들이 늘어선 모양</b>이었습니다.</p>
+<p>앞에서 첫 번째 수 1 과 뒤에서 첫 번째 수 100 을 한 <b>짝</b>(맞은편에 있는 두 수)으로 묶어 봅니다. 그다음 앞에서 둘째 수 2 와 뒤에서 둘째 수 99 를 묶습니다. 이렇게 묶인 짝의 합을 적어 보면 모두 같은 수가 나옵니다. 왜 같은 수가 나올까요? 앞에서 k 번째 수는 k 이고, 뒤에서 k 번째 수는 (끝 수 + 1 − k) 이기 때문입니다. 둘을 더하면 k 가 서로 지워져서 늘 (끝 수 + 1) 만 남습니다.</p>
+<div class="eq">
+  <span class="eqlab">짝의 합</span>
+  <math display="block"><mrow><mi>k</mi><mo>+</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow></math>
+  <span class="note">n 은 가장 큰 수(끝 수)이고, k 는 앞에서 몇 번째 짝인지를 가리킵니다. 어느 k 에서도 짝의 합은 n + 1 로 같습니다.</span>
+</div>
+<p>짝의 합이 모두 같으면 계산은 곱셈 한 번으로 줄어듭니다. 짝이 몇 쌍인지만 세면 되기 때문입니다. 1 부터 100 은 수가 100개라서 짝이 꼭 50쌍 나오고, 한 쌍의 합은 101 이므로 101 × 50 입니다. 이 값이 맞는지는 아래 실험에서 직접 하나씩 더한 값과 견줘 확인합니다.</p>
+
+<div class="lab" id="LA">
+  <p class="labtitle">실험 1 · 짝짓기로 합 구하기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(n = 100)에서 짝이 몇 쌍인지, 한 쌍의 합이 얼마인지 읽어 보세요.</li>
+      <li>「짝 번호」 막대를 움직이면 금색 호가 옮겨 가고, 두 수는 한쪽이 커질 때 다른 쪽이 작아지지만 합은 그대로입니다.</li>
+      <li>「수의 개수」를 99 처럼 홀수로 바꾸면 짝을 지을 수 없는 수가 하나 남습니다. 어디에 남는지 보세요.</li>
+    </ol></div>
+  <canvas id="cA" aria-label="1부터 n까지의 수가 점으로 늘어서 있고, 양 끝부터 짝을 잇는 호가 겹겹이 그려진 그림"></canvas>
+  <div class="ctrl"><label for="nA">수의 개수 (1부터 n까지)</label><input type="range" id="nA" min="2" max="100" step="1" value="100"><output id="nAo"></output></div>
+  <div class="ctrl"><label for="kA">보는 짝 번호 k</label><input type="range" id="kA" min="1" max="50" step="1" value="1"><output id="kAo"></output></div>
+  <div class="btns"><button type="button" id="bA1">처음 값으로 (n = 100, k = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>짝을 잇는 호</span>
+    <span><span class="sw" style="background:var(--d)"></span>보고 있는 짝</span>
+    <span><span class="sw" style="background:var(--b)"></span>짝 없이 남은 수(수의 개수가 홀수일 때)</span>
+  </div>
+  <div class="read" id="rA"></div>
+</div>
+
+<p>수의 개수가 짝수일 때는 모든 수가 짝을 찾습니다. 홀수일 때는 한가운데 수 하나가 짝 없이 남습니다. 남은 수는 가운데에 있으므로 (n + 1) ÷ 2 입니다. 이 한 개를 따로 더해도 결과는 같은 식 하나로 모입니다. 짝 수와 남은 수를 합쳐 쓴 결과를 식으로 쓰면 다음과 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">1부터 n까지의 합</span>
+  <math display="block"><mrow><mi>S</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mo>⋯</mo><mo>+</mo><mi>n</mi><mo>=</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac></mrow></math>
+  <span class="note">짝의 합 (n + 1) 에 짝의 수 n ÷ 2 를 곱한 것입니다. 실험 1 의 마지막 줄이 이 식의 값과 하나씩 더한 값을 견줍니다.</span>
+</div>
+<div class="qna" data-q="수의 개수가 홀수이면 왜 식이 그대로 맞나요?">수의 개수 n 이 홀수이면 짝은 (n − 1) ÷ 2 쌍이고 한 쌍의 합은 n + 1 입니다. 가운데에 남는 수는 (n + 1) ÷ 2 입니다. 합치면 (n − 1) ÷ 2 × (n + 1) + (n + 1) ÷ 2 = (n + 1) × ((n − 1) ÷ 2 + 1 ÷ 2) = (n + 1) × n ÷ 2 가 되어 짝수일 때와 같은 식이 나옵니다. 실험 1 에서 n 을 99 로 놓으면 49쌍 × 100 + 가운데 수 50 = 4950 이 나옵니다.</div>
+<div class="bridge">짝을 짓는 눈이 이 합에서는 통했습니다. 그러면 다른 합에서도 통할까요? 다음 절에서는 홀수만 더하는 합을 봅니다. 여기서는 짝 대신 층으로 쌓는 방법이 나옵니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>홀수만 더하면 — 층으로 쌓은 정사각형</h2>
+<p>이번에는 <b>홀수</b>(2 로 나누면 1 이 남는 수 1, 3, 5, 7, …)만 앞에서부터 차례로 더해 봅니다. 1 이라는 합은 1, 1 + 3 은 4, 1 + 3 + 5 는 9 입니다. 1, 4, 9 라는 값이 눈에 익지 않으신가요? 모두 같은 수를 두 번 곱한 값(제곱)입니다. 1 = 1 × 1, 4 = 2 × 2, 9 = 3 × 3 입니다. 홀수를 k 개 더하면 항상 k × k 가 나오는지, 그렇다면 왜 그런지를 보겠습니다.</p>
+<p>설명하는 방법은 짝짓기가 아니라 <b>층 쌓기</b>입니다. 한 칸짜리 정사각형에서 시작합니다. 그 둘레에 ㄱ 자 모양으로 칸을 둘러 붙이면 2 × 2 가 되는데, 붙은 칸은 3개입니다. 다시 그 둘레에 ㄱ 자를 붙이면 3 × 3 이 되고 붙은 칸은 5개입니다. 층을 하나 더할 때마다 붙는 칸은 1, 3, 5, … 로 홀수가 늘어납니다. 이때 정사각형의 칸 수는 한 변의 칸 수끼리 곱한 값(한 변 × 한 변)입니다.</p>
+
+<div class="lab" id="LB">
+  <p class="labtitle">실험 2 · 홀수를 층으로 쌓기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「층 수」를 늘리면 정사각형이 한 겹씩 커지고, 오른쪽 막대에는 새로 붙은 층의 칸 수가 하나씩 늘어납니다.</li>
+      <li>「보는 층」을 옮기면 그 층의 칸 수와, 한 변이 한 칸 더 길어질 때 늘어난 칸 수가 같은 값으로 나옵니다.</li>
+      <li>맨 아래 줄에서 더한 값과 한 변 × 한 변이 같은지 확인하세요.</li>
+    </ol></div>
+  <canvas id="cB" aria-label="한 변이 k칸인 정사각형이 ㄱ자 모양 층으로 나뉘어 있고, 옆에는 층마다 칸 수를 길이로 나타낸 막대가 있는 그림"></canvas>
+  <div class="ctrl"><label for="kB">층 수 k (정사각형 한 변)</label><input type="range" id="kB" min="1" max="12" step="1" value="5"><output id="kBo"></output></div>
+  <div class="ctrl"><label for="jB">보는 층 j</label><input type="range" id="jB" min="1" max="12" step="1" value="5"><output id="jBo"></output></div>
+  <div class="btns"><button type="button" id="bB1">처음 값으로 (k = 5, j = 5)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>홀수 번째 층</span>
+    <span><span class="sw" style="background:var(--b)"></span>짝수 번째 층</span>
+    <span><span class="sw" style="background:var(--d)"></span>보고 있는 층(굵은 테두리)</span>
+  </div>
+  <div class="read" id="rB"></div>
+</div>
+
+<p>j 번째 층은 한 변이 j − 1 칸인 정사각형(칸 수 (j − 1) × (j − 1))을 j × j 로 키울 때 새로 붙는 칸이므로 j × j − (j − 1) × (j − 1) = 2j − 1 칸입니다. j = 1 이면 1, j = 2 면 3, j = 3 이면 5 가 되어 홀수가 차례로 나옵니다. 이 층들을 k 층까지 모두 더하면 한 변이 k 칸인 정사각형 전체입니다.</p>
+<div class="eq">
+  <span class="eqlab">처음 k 개의 홀수의 합</span>
+  <math display="block"><mrow><mn>1</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>+</mo><mo>⋯</mo><mo>+</mo><mo stretchy="false">(</mo><mn>2</mn><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><msup><mi>k</mi><mn>2</mn></msup></mrow></math>
+  <span class="note">k² 은 k 를 두 번 곱한 값 k × k 입니다.</span>
+</div>
+<p>§1 에서는 짝을 지어 합을 구했고, §2 에서는 같은 합을 모양으로 읽었습니다. 풀이는 다르지만 둘 다 <b>눈에 보이는 규칙을 찾아 덧셈을 곱셈으로 바꾼</b> 것입니다. 수학이 이 눈으로 쌓아 가는 학문이라는 말이 이 뜻입니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>이 트랙이 답할 물음 — 스물여섯 정거장</h2>
+<p class="where">§1, §2 에서 쓴 눈이 앞으로 어디에 쓰이는지를 봅니다.</p>
+<div class="bridge">두 절에서 한 일은 같았습니다. 덧셈이 길게 이어지는 문제를 만나면, 규칙을 찾아 다루기 쉬운 모양으로 바꿨습니다. 앞으로의 장도 대부분 같은 질문에서 출발합니다. 막힌 곳을 찾고, 거기에 이름을 붙이고, 계산으로 넘어갑니다.</div>
+<h3>이 트랙이 답할 물음</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>물음</th><th class="l">어디에서 답하나</th></tr>
+<tr><td class="l">계산이 막힐 때마다 수는 어떻게 넓어졌나</td><td class="l">1장 실수 · 3장 방정식 · 10장 복소평면 · 26장 종합</td></tr>
+<tr><td class="l">식의 모양과 그래프의 모양은 어떻게 맞물리나</td><td class="l">2~7장 · 12장 이차곡선</td></tr>
+<tr><td class="l">각과 방향은 수로 어떻게 다루나</td><td class="l">8장 삼각함수 · 9장 평면벡터 · 11장 공간도형</td></tr>
+<tr><td class="l">끝없이 이어지는 것을 어떻게 다루나</td><td class="l">13장 수열(가우스의 짝짓기가 다시 나옵니다) · 14장 극한 · 24장 집합론 · 25장 엄밀한 극한</td></tr>
+<tr><td class="l">변하는 것의 한순간과 쌓인 양을 어떻게 재나</td><td class="l">17~20장 미분과 적분</td></tr>
+<tr><td class="l">우연을 어떻게 수로 말하나</td><td class="l">15장 순열·조합 · 16장 확률</td></tr>
+<tr><td class="l">모양을 바꾸는 일을 어떻게 수로 적나</td><td class="l">21장 행렬 · 22장 일차변환</td></tr>
+</table></div>
+<h3>스물여섯 정거장</h3>
+<div class="tbwrap"><table class="stops" id="tS"></table></div>
+<p>표의 링크는 장면형의 첫 장면으로 갑니다. 1장에서 26장까지 차례로 읽으시는 것을 권합니다. 문서가 만들어진 장은 장면형 화면에서 「문서형으로 읽기」 단추로 옮겨 갈 수 있습니다.</p>
+<div class="bridge">맨 앞에서 던진 물음으로 돌아가겠습니다. 가우스가 본 것은 덧셈이 아니라 수들이 늘어선 모양이었습니다. §1 에서 그 모양이 짝이었고, §2 에서는 층이었습니다. 이 눈으로 1장 「수의 세계」부터 시작합니다.</div>
+<p><a href="../../math.html#scene=ch1_01"><b>▶ 1장 「실수」로 가기</b></a></p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>연습</h2>
+<p class="where">이 편에서 만든 도구로 직접 계산해 봅니다. 답은 숫자만 적어 주세요. 천 단위 쉼표(1,830)는 써도 됩니다.</p>
+<div class="ex" id="ex1">
+  <p><b>문제 1.</b> 1 부터 <span id="q1n"></span> 까지의 자연수를 모두 더하면 얼마입니까? 짝을 지어 보세요.</p>
+  <div class="exin"><input type="text" inputmode="numeric" id="a1" aria-label="문제 1 답"><button type="button" id="k1">확인</button></div>
+  <div class="fdb" id="f1"></div>
+  <details class="sol"><summary>풀이 보기</summary><div id="s1x"></div></details>
+</div>
+<div class="ex" id="ex2">
+  <p><b>문제 2.</b> 처음 <span id="q2k"></span> 개의 홀수 1, 3, 5, … 를 모두 더하면 얼마입니까?</p>
+  <div class="exin"><input type="text" inputmode="numeric" id="a2" aria-label="문제 2 답"><button type="button" id="k2">확인</button></div>
+  <div class="fdb" id="f2"></div>
+  <details class="sol"><summary>풀이 보기</summary><div id="s2x"></div></details>
+</div>
+<div class="ex" id="ex3">
+  <p><b>문제 3.</b> 1 부터 <span id="q3n"></span> 까지의 수를 양 끝에서부터 짝을 지으면 짝이 없이 남는 수가 하나 있습니다. 그 수는 무엇입니까?</p>
+  <div class="opts" id="o3"></div>
+  <div class="exin"><button type="button" id="k3">확인</button></div>
+  <div class="fdb" id="f3"></div>
+  <details class="sol"><summary>풀이 보기</summary><div id="s3x"></div></details>
+</div>
+<div class="ex" id="ex4">
+  <p><b>문제 4.</b> 홀수를 층으로 쌓아 한 변이 <span id="q4k"></span> 칸인 정사각형을 만들었습니다. 맨 바깥층에 붙은 칸은 몇 개입니까?</p>
+  <div class="opts" id="o4"></div>
+  <div class="exin"><button type="button" id="k4">확인</button></div>
+  <div class="fdb" id="f4"></div>
+  <details class="sol"><summary>풀이 보기</summary><div id="s4x"></div></details>
+</div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script>
+/* 수학 실험실 0 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+
+/* ── 수 계산 도구 ── */
+function sumTo(n){var s=0;for(var i=1;i<=n;i++)s+=i;return s;}                    // 하나씩 더한 값
+function oddSum(k){var s=0;for(var i=1;i<=k;i++)s+=2*i-1;return s;}               // 처음 k 개 홀수의 합
+
+/* ── 여는 영상 ── */
+var CAPS=[
+  ['수학의 세계로 초대합니다'],
+  ['열 살의 가우스 — 선생님이 1부터 100까지 더하라 하자,','소년은 몇 초 만에 답했습니다.'],
+  ['비결은 양 끝을 짝짓는 것: 1 + 100, 2 + 99 …','짝마다 합이 늘 101 입니다. k 와 (101 − k) 를 더하면 k 가 사라지기 때문입니다.'],
+  ['수는 외우는 게 아니라 ‘패턴을 보는’ 것 —','그것이 수학의 눈입니다.'],
+  ['수에서 도형으로, 도형에서 무한으로.','이 세계로, 함께 들어가 볼까요?']
+];
+var GAUSS=new Image(),GOK=false;GAUSS.onload=function(){GOK=true;drawHero();};GAUSS.src='../../assets/gauss.jpg';
+var ANIM=1080,FADE=18,KMS=0.036;
+var HS={acc:0,playing:true,ended:false,last:0,raf:0};
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function drawHero(){
+  var g=G('cH',0.56,1.22),x=g.x,W=g.W,H=g.H,mob=g.mob,acc=HS.acc;
+  var ph=Math.min(acc,ANIM)/ANIM;if(ph>0.9999)ph=0.9999;
+  var seam=acc<FADE?acc/FADE:1;
+  x.fillStyle='#17130f';x.fillRect(0,0,W,H);
+  if(GOK){var ar=GAUSS.width/GAUSS.height,dh=H*(mob?0.9:0.84),dw=dh*ar;
+    x.save();x.globalAlpha=(0.40+0.03*Math.sin(acc*0.02))*seam;if('filter' in x)x.filter='blur(3px)';x.drawImage(GAUSS,W/2-dw/2,H*0.5-dh/2,dw,dh);x.restore();}
+  var n=100,half=n/2,psum=n+1;
+  var x0=W*0.10,x1=W*0.90,yb=H*(mob?0.70:0.66),hmax=H*(mob?0.22:0.27);
+  function NX(i){return x0+(x1-x0)*(i-1)/(n-1);}
+  x.globalAlpha=seam;
+  for(var i=1;i<=n;i++){x.fillStyle='rgba(255,178,122,0.92)';x.beginPath();x.arc(NX(i),yb,mob?1.7:2.6,0,7);x.fill();}
+  x.fillStyle='#ffe0c6';x.font='600 13px '+FONT;x.textAlign='center';x.textBaseline='top';
+  [1,50,100].forEach(function(v){x.fillText(String(v),NX(v),yb+9);});
+  x.textBaseline='alphabetic';
+  var pairs=Math.floor(ss(0.2,0.85,ph)*half+1e-6);
+  for(var k=0;k<pairs&&k<half;k++){var L=NX(k+1),R=NX(n-k),mx=(L+R)/2,h=16+(k/(half-1))*(hmax-16);
+    x.strokeStyle='rgba(143,227,181,'+((0.25+0.55*(k/half))*seam)+')';x.lineWidth=1.2;x.beginPath();
+    x.moveTo(L,yb-4);x.quadraticCurveTo(mx,yb-4-h*2,R,yb-4);x.stroke();}
+  if(pairs>0){var topH=16+((Math.min(pairs,half)-1)/(half-1))*(hmax-16);
+    x.fillStyle='#8fe3b5';x.font='600 14px '+FONT;x.textAlign='center';
+    x.fillText('각 짝의 합 = '+psum+'  ·  '+pairs+'쌍',W/2,yb-4-topH-10);}
+  /* 합은 짝 수 × 쌍의 합, 그리고 하나씩 더한 값으로 구해 둘을 견준다 */
+  var total=sumTo(n),viaPairs=psum*half;
+  x.fillStyle='#ffb27a';x.font='600 '+Math.max(17,Math.min(26,W*0.03))+'px '+FONT;
+  x.globalAlpha=ss(0.2,0.4,ph)*seam;x.fillText(psum+' × '+half+' = '+viaPairs,W/2,H*(mob?0.84:0.84));
+  x.globalAlpha=ss(0.35,0.5,ph)*seam;x.font='600 '+Math.max(14,Math.min(21,W*0.025))+'px '+FONT;x.fillStyle='#b8aa9b';
+  x.fillText('1 + 2 + 3 + … + 100 = '+total,W/2,H*(mob?0.91:0.91));
+  x.globalAlpha=1;
+  /* 상단 문구 */
+  var slot=1/CAPS.length,ci=Math.min(CAPS.length-1,Math.floor(ph/slot)),lp=(ph-ci*slot)/slot;
+  var aa=(lp<0.2?lp/0.2:(lp>0.8&&ci<CAPS.length-1)?(1-lp)/0.2:1)*seam;
+  var lines=CAPS[ci],mainF=Math.max(16,Math.min(33,W*(mob?0.047:0.039))),subF=Math.max(13,Math.min(21,W*(mob?0.036:0.024)));
+  x.textAlign='center';x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,0.65)';x.shadowBlur=14;
+  var yy=H*(mob?0.04:0.07)+mainF;
+  for(var li=0;li<lines.length;li++){var big=(li===0),fs=big?mainF:subF;
+    x.font=(big?'600 ':'400 ')+fs+'px '+FONT;
+    x.fillStyle=big?'rgba(255,210,160,'+aa.toFixed(3)+')':'rgba(232,228,220,'+(aa*0.92).toFixed(3)+')';
+    var ws=wrap(x,lines[li],W-24);
+    ws.forEach(function(w1){x.fillText(w1,W/2,yy);yy+=fs*1.3;});
+    yy+=4;}
+  x.shadowBlur=0;
+  syncHero(ci);
+}
+function syncHero(ci){
+  $('sH').value=Math.round(Math.min(HS.acc,ANIM)/ANIM*1000);
+  out('sHo',Math.round(Math.min(HS.acc,ANIM)/ANIM*100)+'%');
+  $('bH1').textContent=HS.playing?'⏸ 멈춤':'▶ 계속';
+  $('bH1').disabled=HS.ended;
+  $('bH2').disabled=HS.ended;
+  var names=['초대','가우스의 5050','짝짓기','패턴을 보는 눈','함께 들어가기'];
+  rd('rH','<div class="row"><span>장면 <b>'+(ci+1)+' / '+CAPS.length+'</b> · '+names[ci]+'</span><span>'+(HS.ended?'영상이 끝났습니다. ↻ 로 다시 볼 수 있습니다.':(HS.playing?'재생 중':'멈춤'))+'</span></div>');
+}
+function tickHero(now){HS.raf=0;if(!HS.playing)return;var dt=HS.last?now-HS.last:16.7;if(dt<0||dt>200)dt=16.7;HS.last=now;HS.acc+=dt*KMS;
+  if(HS.acc>=ANIM){HS.acc=ANIM;HS.playing=false;HS.ended=true;}
+  drawHero();if(HS.playing)HS.raf=requestAnimationFrame(tickHero);}
+function playHero(){if(HS.raf)return;HS.playing=true;HS.last=0;HS.raf=requestAnimationFrame(tickHero);}
+function pauseHero(){HS.playing=false;if(HS.raf){cancelAnimationFrame(HS.raf);HS.raf=0;}HS.last=0;}
+function skipHero(){pauseHero();HS.acc=ANIM;HS.ended=true;drawHero();}
+function replayHero(){pauseHero();HS.acc=0;HS.ended=false;playHero();}
+$('bH1').addEventListener('click',function(){if(HS.ended)return;if(HS.playing){pauseHero();drawHero();}else{playHero();}});
+$('bH2').addEventListener('click',skipHero);
+$('bH3').addEventListener('click',replayHero);
+$('bRe').addEventListener('click',function(){replayHero();$('LH').scrollIntoView({behavior:'smooth',block:'start'});});
+$('cH').addEventListener('click',function(){if(!HS.ended)skipHero();});
+$('sH').addEventListener('input',function(){pauseHero();HS.acc=val('sH')/1000*ANIM;HS.ended=HS.acc>=ANIM;drawHero();});
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){HS.acc=ANIM;HS.ended=true;HS.playing=false;}
+
+/* ── 실험 1 · 짝짓기 ── */
+function drawA(){
+  var g=G('cA',0.36,0.66),x=g.x,k=g.col,W=g.W,H=g.H;
+  var n=val('nA'),half=Math.floor(n/2),odd=n%2===1;
+  var kEl=$('kA');kEl.max=String(Math.max(1,half));if(+kEl.value>half)kEl.value=String(half);
+  var kk=val('kA');
+  out('nAo',String(n));out('kAo',String(kk));
+  var x0=26,x1=W-26,yb=H*0.80,sp=(x1-x0)/(n-1),r=clamp(sp*0.32,1.8,6),hmax=H*0.5;
+  function NX(i){return x0+sp*(i-1);}
+  function arcH(j){return 8+(half-j)/Math.max(1,half-1)*(hmax-8);}   // 바깥 짝일수록 높은 호
+  x.lineCap='round';
+  for(var j=1;j<=half;j++){var L=NX(j),R=NX(n+1-j),hh=arcH(j);if(j===kk)continue;
+    x.strokeStyle=rgba(k.r,half>30?0.28:0.5);x.lineWidth=1.2;x.beginPath();x.moveTo(L,yb-r-2);x.quadraticCurveTo((L+R)/2,yb-r-2-hh*2,R,yb-r-2);x.stroke();}
+  var L2=NX(kk),R2=NX(n+1-kk),h2=arcH(kk);
+  x.strokeStyle=k.d;x.lineWidth=3;x.beginPath();x.moveTo(L2,yb-r-2);x.quadraticCurveTo((L2+R2)/2,yb-r-2-h2*2,R2,yb-r-2);x.stroke();
+  for(var i=1;i<=n;i++){var col=k.f;if(i===kk||i===n+1-kk)col=k.d;else if(odd&&i===(n+1)/2)col=k.b;
+    x.fillStyle=col;x.beginPath();x.arc(NX(i),yb,(i===kk||i===n+1-kk||(odd&&i===(n+1)/2))?r+1.4:r,0,7);x.fill();}
+  x.font='600 '+g.F+'px '+FONT;x.fillStyle=k.ink;x.textBaseline='top';x.textAlign='center';
+  var lab={};lab[1]=1;lab[n]=1;lab[kk]=1;lab[n+1-kk]=1;if(odd)lab[(n+1)/2]=1;
+  var keys=Object.keys(lab).map(Number).sort(function(a,b){return a-b;}),lastX=-99;
+  keys.forEach(function(v){var px=NX(v);if(px-lastX<20&&v!==kk&&v!==n+1-kk)return;
+    x.fillStyle=(v===kk||v===n+1-kk)?k.d:(odd&&v===(n+1)/2?k.b:k.ink);x.fillText(String(v),px,yb+r+6);lastX=px;});
+  x.textBaseline='alphabetic';x.fillStyle=k.d;x.font='700 '+g.F+'px '+FONT;
+  x.fillText(kk+' + '+(n+1-kk)+' = '+(kk+n+1-kk),(L2+R2)/2,Math.max(g.F+4,yb-r-2-h2-8));
+  /* 읽기 칸 */
+  var pairsN=half,ps=n+1,viaPairs=pairsN*ps,mid=odd?(n+1)/2:0,viaTotal=viaPairs+mid;
+  var brute=sumTo(n),closed=n*(n+1)/2,a=kk,b=n+1-kk;
+  var head=n===100?'지금 n = 100, 가우스가 받은 문제 그대로입니다.':'지금은 n = '+n+' 으로 바꾼 문제입니다. 「처음 값으로」를 누르면 n = 100 으로 돌아옵니다.';
+  rd('rA',
+    '<div class="row"><span>'+head+'</span></div>'+
+    '<div class="row"><span>보고 있는 짝 k = '+kk+' : '+a+' + '+b+' = <b>'+(a+b)+'</b> '+ok(a+b===ps)+' (n + 1 = '+ps+')</span></div>'+
+    '<div class="row"><span>짝 <b>'+pairsN+'쌍</b> × 짝의 합 '+ps+' = '+viaPairs+(odd?' , 남은 가운데 수 '+mid+' 를 더하면 '+viaTotal:'')+'</span></div>'+
+    '<div class="row"><span>하나씩 더한 값 '+brute+' · n(n+1) ÷ 2 = '+closed+' · 짝으로 구한 값 '+viaTotal+' '+ok(brute===closed&&closed===viaTotal)+'</span></div>');
+}
+$('nA').addEventListener('input',drawA);$('kA').addEventListener('input',drawA);
+$('bA1').addEventListener('click',function(){$('nA').value='100';$('kA').value='1';drawA();});
+
+/* ── 실험 2 · 홀수를 층으로 ── */
+function drawB(){
+  var g=G('cB',0.5,0.9),x=g.x,k=g.col,W=g.W,H=g.H;
+  var kk=val('kB');var jEl=$('jB');jEl.max=String(kk);if(+jEl.value>kk)jEl.value=String(kk);
+  var jj=val('jB');out('kBo',String(kk));out('jBo',String(jj));
+  var mob=g.mob,gs=Math.min(H-24,mob?W*0.55:W*0.42),cell=gs/kk,gx=12,gy=(H-gs)/2;
+  var counts=[];for(var j=1;j<=kk;j++)counts.push(0);
+  for(var r=0;r<kk;r++)for(var c=0;c<kk;c++){var L=Math.max(r,c)+1;counts[L-1]++;
+    var base=(L%2===1)?k.f:k.b,sel=(L===jj);
+    x.fillStyle=rgba(base,sel?0.95:0.38);x.fillRect(gx+c*cell,gy+r*cell,cell,cell);
+    x.strokeStyle=k.card;x.lineWidth=1;x.strokeRect(gx+c*cell,gy+r*cell,cell,cell);}
+  x.strokeStyle=k.d;x.lineWidth=3;
+  var Lj=jj*cell;           // 보는 층은 ㄱ 자 모양 — 바깥 두 변을 굵게
+  x.beginPath();x.moveTo(gx,gy+Lj);x.lineTo(gx+Lj,gy+Lj);x.lineTo(gx+Lj,gy);x.stroke();
+  /* 오른쪽 막대 : 층마다 칸 수 */
+  var bx=gx+gs+24,bw=W-bx-14,rowH=Math.min(26,(H-16)/kk),maxC=2*kk-1;
+  x.font='600 '+g.F+'px '+FONT;x.textBaseline='middle';
+  for(var j2=1;j2<=kk;j2++){var y=(H-rowH*kk)/2+(j2-1)*rowH,len=bw*counts[j2-1]/maxC;
+    x.fillStyle=rgba((j2%2===1)?k.f:k.b,j2===jj?0.95:0.45);x.fillRect(bx,y+2,len,rowH-4);
+    if(j2===jj){x.strokeStyle=k.d;x.lineWidth=2.4;x.strokeRect(bx,y+2,len,rowH-4);}
+    x.fillStyle=k.ink;x.textAlign='left';
+    if(rowH>=15)x.fillText(j2+'층 · '+counts[j2-1],bx+len+6>W-60?bx+4:bx+len+6,y+rowH/2);}
+  x.textBaseline='alphabetic';
+  var terms=[];for(var t=1;t<=kk;t++)terms.push(2*t-1);
+  var tot=oddSum(kk),sq=kk*kk,cnt=counts.reduce(function(a,b){return a+b;},0);
+  var cj=counts[jj-1],diff=jj*jj-(jj-1)*(jj-1);
+  var head=(kk===5&&jj===5)?'지금은 처음 값(k = 5, j = 5)입니다.':'지금은 k = '+kk+', j = '+jj+' 로 옮겨 놓은 값입니다. 「처음 값으로」로 돌아갑니다.';
+  rd('rB',
+    '<div class="row"><span>'+head+'</span></div>'+
+    '<div class="row"><span>'+terms.join(' + ')+' = <b>'+tot+'</b></span><span>한 변 × 한 변 = '+kk+' × '+kk+' = '+sq+' '+ok(tot===sq&&cnt===sq)+'</span></div>'+
+    '<div class="row"><span>'+jj+'번째 층의 칸 수 <b>'+cj+'</b></span><span>'+jj+' × '+jj+' − '+(jj-1)+' × '+(jj-1)+' = '+diff+' · 2×'+jj+'−1 = '+(2*jj-1)+' '+ok(cj===diff&&cj===2*jj-1)+'</span></div>');
+}
+$('kB').addEventListener('input',drawB);$('jB').addEventListener('input',drawB);
+$('bB1').addEventListener('click',function(){$('kB').value='5';$('jB').value='5';drawB();});
+
+/* ── 정거장 표 ── */
+(function(){
+  var G7=[
+    ['수와 식',[[1,'실수','자연수에서 실수까지 수가 어떻게 넓어졌는지, 약수·소수·제곱근을 다룹니다.'],[2,'식','다항식의 곱셈과 인수분해를 넓이로 봅니다.'],[3,'방정식','저울, 완전제곱, 판별식, 복소수, 고차방정식과 연립방정식을 다룹니다.'],[4,'부등식','부등호의 방향, 이차부등식, 집합과 명제를 다룹니다.']]],
+    ['함수와 도형',[[5,'함수','일차·이차·분수·무리함수의 그래프를 다룹니다.'],[6,'도형과 식','거리, 내분점, 직선·원의 방정식을 다룹니다.'],[7,'지수·로그','지수의 확장과 지수·로그함수를 다룹니다.'],[8,'삼각함수','단위원, 라디안, 덧셈정리, 사인법칙을 다룹니다.']]],
+    ['벡터와 곡선',[[9,'평면벡터','크기와 방향, 덧셈, 실수배, 내적을 다룹니다.'],[10,'복소평면','복소수를 평면의 점으로 보고 곱셈을 회전으로 읽습니다.'],[11,'공간도형','공간좌표, 구와 평면의 방정식을 다룹니다.'],[12,'이차곡선','포물선·타원·쌍곡선과 이심률을 다룹니다.']]],
+    ['수열·셈·확률',[[13,'수열','등차·등비수열, 수열의 합, 무한등비급수, 귀납법을 다룹니다.'],[14,'극한','수렴과 발산, 함수의 극한, 자연상수 e 를 다룹니다.'],[15,'순열·조합','경우의 수, 순열, 조합, 이항정리를 다룹니다.'],[16,'확률','확률의 정의, 큰수의 법칙, 조건부확률을 다룹니다.']]],
+    ['미분과 적분',[[17,'미분','순간의 기울기, 도함수, 멱법칙, 접선을 다룹니다.'],[18,'미분의 응용','평균값 정리, 곡선의 개형, 최적화, 테일러 근사를 다룹니다.'],[19,'적분','정적분, 부정적분, 미적분의 기본정리를 다룹니다.'],[20,'적분의 응용','넓이, 부피, 곡선의 길이, 미분방정식을 다룹니다.']]],
+    ['행렬과 변환',[[21,'행렬','행렬의 곱, 행렬식, 역행렬을 다룹니다.'],[22,'일차변환','회전·대칭·확대, 합성, 고유벡터를 다룹니다.']]],
+    ['수론·무한·종합',[[23,'수론','소인수분해, 유클리드 호제법, 합동식을 다룹니다.'],[24,'집합론','일대일 대응, 가산무한, 더 큰 무한을 다룹니다.'],[25,'엄밀한 극한','ε-N, ε-δ 논법으로 극한과 연속을 정의합니다.'],[26,'종합','삼차방정식, 수 체계, 정규분포, 논리, 수학의 여정을 다룹니다.']]]
+  ];
+  var h='<tr><th class="l">장 (묶음)</th><th class="l">무엇을 다루나</th></tr>';
+  G7.forEach(function(gp){gp[1].forEach(function(c){
+    h+='<tr><td class="l"><a href="../../math.html#scene=ch'+c[0]+'_01">'+c[0]+'장 '+c[1]+'</a><br><small>'+gp[0]+'</small></td><td class="l">'+c[2]+'</td></tr>';});});
+  $('tS').innerHTML=h;
+})();
+
+/* ── 연습 ── */
+(function(){
+  /* 입력 판정: 숫자만, 천 단위 쉼표는 세 자리마다일 때만 허용 */
+  function num(s){s=(s||'').replace(/−/g,'-').trim();if(s==='')return {err:'답을 숫자로 적어 주세요.'};if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};s=s.replace(/\s+/g,'');
+    if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');
+    else if(s.indexOf(',')>=0)return {err:'쉼표는 천 단위(1,830)로만 쓸 수 있습니다.'};
+    if(!/^-?\d+(\.\d+)?$/.test(s))return {err:'숫자만 적어 주세요.'};
+    return {v:parseFloat(s)};}
+  function chk(inp,fd,ans,ok1){var r=num($(inp).value);
+    if(r.err){rd(fd,r.err);return;}
+    rd(fd,Math.abs(r.v-ans)<1e-9?'<span class="ok">✓ 맞습니다.</span> '+ok1:'<span class="no">✗ 다시 해 보세요.</span> 풀이를 열어 단계를 견주어 보세요.');}
+  function opts(id,name,list){$(id).innerHTML=list.map(function(v,i){return '<label><input type="radio" name="'+name+'" value="'+v+'"><span>'+v+'</span></label>';}).join('');}
+  function pick(name){var r=document.querySelector('input[name='+name+']:checked');return r?parseFloat(r.value):null;}
+
+  var n1=60,a1=n1*(n1+1)/2,chk1=sumTo(n1);
+  out('q1n',String(n1));
+  rd('s1x','수가 '+n1+'개라서 짝이 '+n1/2+'쌍이고, 한 쌍의 합은 '+n1+' + 1 = '+(n1+1)+' 입니다. '+(n1/2)+' × '+(n1+1)+' = <b>'+a1+'</b> 입니다. (하나씩 더한 값 '+chk1+' 과 같습니다.)');
+  $('k1').addEventListener('click',function(){chk('a1','f1',a1,'§1 의 짝짓기와 같은 방법입니다.');});
+
+  var k2=15,a2=k2*k2;
+  out('q2k',String(k2));
+  rd('s2x','처음 '+k2+'개의 홀수의 합은 한 변이 '+k2+'칸인 정사각형의 칸 수입니다. '+k2+' × '+k2+' = <b>'+a2+'</b> 입니다. (홀수를 하나씩 더한 값 '+oddSum(k2)+' 과 같습니다.)');
+  $('k2').addEventListener('click',function(){chk('a2','f2',a2,'§2 의 층 쌓기와 같은 방법입니다.');});
+
+  var n3=49,mid3=(n3+1)/2;
+  out('q3n',String(n3));
+  opts('o3','q3',[mid3-1,mid3,mid3+1,n3+1]);
+  rd('s3x','수가 '+n3+'개로 홀수라서 한가운데 수가 남습니다. 남는 수는 ('+n3+' + 1) ÷ 2 = <b>'+mid3+'</b> 입니다. '+(n3+1)+' 은 짝의 합이어서 남는 수가 아닙니다.');
+  $('k3').addEventListener('click',function(){var v=pick('q3');if(v===null){rd('f3','보기를 하나 고르세요.');return;}
+    rd('f3',v===mid3?'<span class="ok">✓ 맞습니다.</span> 실험 1 에서 n 을 홀수로 놓았을 때 파란 점이 이 수입니다.':'<span class="no">✗ 다시 해 보세요.</span> 가운데에 있는 수가 몇 번째 수인지 세어 보세요.');});
+
+  var k4=7,a4=2*k4-1;
+  out('q4k',String(k4));
+  opts('o4','q4',[k4*k4,a4+1,a4,a4+2]);
+  rd('s4x','맨 바깥층은 '+k4+'번째 층입니다. 그 층의 칸 수는 '+k4+' × '+k4+' − '+(k4-1)+' × '+(k4-1)+' = '+k4*k4+' − '+(k4-1)*(k4-1)+' = <b>'+a4+'</b> 개입니다. 정사각형 전체의 칸 수 '+k4*k4+' 와 구별하세요.');
+  $('k4').addEventListener('click',function(){var v=pick('q4');if(v===null){rd('f4','보기를 하나 고르세요.');return;}
+    rd('f4',v===a4?'<span class="ok">✓ 맞습니다.</span> 실험 2 의 막대 길이가 이 값입니다.':'<span class="no">✗ 다시 해 보세요.</span> 실험 2 에서 k 를 '+k4+' 로 놓고 맨 아래 막대의 칸 수를 읽어 보세요.');});
+})();
+
+/* ── 그리기 모음 · 테마·크기 변화에 다시 그림 ── */
+function drawAll(){drawHero();drawA();drawB();}
+drawAll();
+playHero();
+var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+window.MATHLAB={drawAll:drawAll};
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
