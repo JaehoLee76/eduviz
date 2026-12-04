@@ -47,5 +47,9 @@ window.ADP_LABS = [
   { no:'0011', href:'labs/0011-calc09-differential-equations.html', part:'미적분학', type:'미분방정식', order:'9장',
     title:'미분방정식 — 규칙만 알고 함수를 찾기', sub:'9장 · 기울기장·오일러법·지수 성장·분리형·로지스틱·냉각',
     desc:'변화율의 규칙만 아는 상황에서 기울기장·오일러법으로 해를 그리고, 분리형으로 지수 성장·로지스틱·뉴턴 냉각을 풀며 심화에서 진동을 봅니다.',
+    done:true },
+  { no:'0012', href:'labs/0012-calc10-parametric-polar.html', part:'미적분학', type:'매개변수 곡선과 극좌표', order:'10장',
+    title:'매개변수 곡선과 극좌표 — y=f(x) 로 못 쓰는 곡선', sub:'10장 · 매개변수 기울기·길이·극좌표 곡선·넓이',
+    desc:'y=f(x) 로 쓸 수 없는 곡선을 매개변수와 극좌표로 적고, 연쇄법칙으로 기울기를, 꺾은선·부채꼴 조각으로 길이와 넓이를 구합니다.',
     done:true }
 ];
