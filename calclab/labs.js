@@ -15,5 +15,9 @@ window.ADP_LABS = [
   { no:'0003', href:'labs/0003-calc01-functions-models.html', part:'미적분학', type:'함수와 모델', order:'1장',
     title:'함수와 모델 — 누가 모두를 앞지르나', sub:'1장 · 함수·변환·지수·역함수와 로그',
     desc:'성장 경주(5t·t²·2^t), 함수 변환, 배가시간, 역함수와 로그를 슬라이더로 만지고, 심화로 합성과 e 의 탄생까지.',
+    done:true },
+  { no:'0004', href:'labs/0004-calc02-limits-continuity.html', part:'미적분학', type:'극한과 연속', order:'2장',
+    title:'극한과 연속 — 얼마나 가까워야 가까운가', sub:'2장 · 극한·좌우극한·ε–δ·연속·사이값 정리',
+    desc:'구멍 난 식의 향하는 값, 점프의 좌·우극한, 할선→도함수 정의, ε 에 δ 로 답하기, 세 조건의 연속과 사이값 정리를 직접 만져 봅니다.',
     done:true }
 ];
