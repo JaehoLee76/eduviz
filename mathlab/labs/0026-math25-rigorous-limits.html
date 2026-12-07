@@ -1,0 +1,1071 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>엄밀한 극한 — 수렴의 정의, 합·곱의 규칙, ε-δ, 연속, 사잇값 정리, 심화 코시 수열 · 25장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="한없이 가까워진다는 말을 허용 폭 ε 와 번호 n₀, 반경 δ 로 정확히 쓰고, 합과 곱의 극한 규칙·2의 x 제곱의 연속·사잇값 정리를 직접 만지며 증명해 보는 수학 25장. 심화로 코시 수열과 유리수의 구멍을 다룹니다">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:1em;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent);scroll-margin-top:70px}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+.where ul,.card ul{margin:.3rem 0 .3rem;padding-left:1.2rem}
+.where li,.card li{margin:.2rem 0}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;font-size:.88rem;line-height:1.55;margin:.6rem 0;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq math[display="block"]{margin:.6rem 0}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+.xp{margin:.4rem 0 .7rem;padding-left:1.2rem}.xp li{margin:.35rem 0;line-height:1.75;overflow-wrap:anywhere}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.blk{border-top:2px solid var(--accent);padding-top:1px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.28em}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}.look{font-size:.86rem;padding:.4rem .6rem}.look ol{padding-left:1.05rem}.look li{margin:.1rem 0}.tbwrap th,.tbwrap td{padding:.3rem .3rem;font-size:.84rem}}
+
+
+b.vb{color:inherit}
+.read b.vb,.look b.vb,.eq b.vb{color:inherit}
+canvas{margin-left:auto;margin-right:auto}
+canvas{max-width:600px}
+canvas+canvas{margin-top:.5rem}
+.ctrl[hidden]{display:none}
+.tg{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .1rem}
+.tg button{min-width:44px;min-height:44px;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tglab{font-size:.86rem;font-weight:800;color:var(--accent);margin:.5rem 0 0}
+.tbwrap td:first-child{white-space:nowrap}
+.tbwrap.nw td,.tbwrap.nw th{white-space:nowrap}
+.tbwrap td,.tbwrap th{word-break:keep-all}
+
+.tg button{padding:.3rem .75rem}
+math mtd.hl{color:var(--accent);background:var(--tint)}
+sup{font-size:.75em}
+
+.hl{color:var(--accent)}
+.tbwrap table.pair td{white-space:normal}
+.read table{margin:.5rem 0}
+.read .tbwrap{margin:.2rem 0}
+
+.dg{overflow-x:auto;max-width:100%;margin:.2rem 0 .5rem}
+.dg table{width:auto;border-collapse:separate;border-spacing:2px;font-size:.88rem;margin:0 auto}
+.dg th,.dg td{border:0;padding:0 1px;text-align:center;background:none;color:var(--ink);font-weight:700}
+.dg th{color:var(--accent);padding-right:4px;white-space:nowrap}
+.dg td{white-space:nowrap}
+.dc{width:30px;min-width:30px;height:36px;padding:0;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+.dc.dgl{background:var(--tint);border-color:var(--accent)}
+.dc[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.yc{display:inline-block;width:30px;height:36px;line-height:36px;border:1px dashed var(--accent);border-radius:6px;font-weight:800;color:var(--accent)}
+</style>
+
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+
+
+<body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 25장 · 엄밀한 극한</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 25장 엄밀한 극한</p>
+  <h1>엄밀한 극한 — 「가까워진다」를 허용 폭으로 쓰고, 그 위에서 합·곱의 규칙, 연속, 사잇값 정리를 증명하기</h1>
+  <p class="goal">수열이 한 수에 가까워진다는 말은 어디까지가 약속이고 어디부터가 증명일까요? 14장이 받아 쓴 합과 곱의 극한 규칙, 7장이 미룬 「2의 x 제곱은 끊기지 않는다」, 그리고 사잇값 정리를 이 장에서 증명으로 갚습니다. 갚지 못하고 받아들이는 것은 끝에 목록으로 밝힙니다. 심화에서는 극한값을 모르고도 수렴을 말할 수 있는지(코시 수열)와 유리수에 구멍이 있다는 것을 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+<div class="where">
+  <b>학습 동선.</b> <a href="./0025-math24-set-theory.html">24장 「집합론」</a> 다음이 이 장이고, 이 장 다음은 26장 <a href="../../math.html#scene=ch26_01">「수학의 여정」</a>(아직 이 문서 모양이 아닌 장면 화면으로 열립니다)입니다. 24장은 끝없이 많은 것들의 크기를 견주었고, 이 장은 끝없이 이어지는 줄이 한 수에 모인다는 말을 정확히 씁니다. 14장 <a href="./0015-math14-limits.html#sec1">§1</a> 에서 말로 약속한 수렴을 기호로 옮기는 일에서 시작합니다.
+</div>
+<div class="card">
+  <b>읽기 전 약속</b>
+  <ul>
+    <li>이 장은 앞 장의 도구를 다시 정의하지 않고 씁니다. 14장 <a href="./0015-math14-limits.html#sec1">§1</a> 의 수렴·극한값·허용 폭 ε·번호 n₀·거리 |aₙ − L| 과 「그 뒤의 모든 항」, 14장 <a href="./0015-math14-limits.html#sec3">§3</a> 의 함수의 극한과 반경 d, 14장 <a href="./0015-math14-limits.html#sec8">§8</a> 의 연속의 세 조건·사잇값 정리·이분법, 1장 <a href="./0002-math01-real-numbers.html#sec5">§5</a> 의 「실수에는 빈자리가 없다」는 받아들인 성질, 1장 <a href="./0002-math01-real-numbers.html#sec13a">§13.1</a> 의 귀류법(가정을 세운 뒤 모순을 끌어내 가정이 틀렸음을 보이는 논법)과 <a href="./0002-math01-real-numbers.html#sec13b">§13.2</a> 의 0.999… = 1, 7장 <a href="./0008-math07-exponents-logarithms.html#sec1">§1</a> 의 지수법칙과 <a href="./0008-math07-exponents-logarithms.html#sec3">§3</a> 의 거듭제곱근, <a href="./0008-math07-exponents-logarithms.html#sec4">§4</a> 의 지수함수, 13장 <a href="./0014-math13-sequences.html#sec6">§6</a> 의 수학적 귀납법(첫 번째에서 성립하고 「n 번째에서 성립하면 n + 1 번째에서도 성립한다」를 보여 모든 자연수에서 성립함을 보이는 방법)을 가져옵니다.</li>
+    <li>글자는 한 가지 뜻으로만 씁니다. <b>n</b> 은 자연수이고 항의 번호입니다. <b>n₀</b> 은 §1 에서 정하는 「그 뒤가 모두 폭 안」인 번호이고, n₁ n₂ n₃ 는 §2 와 §3 의 증명에서 서로 다른 번호의 이름표입니다. <b>aₙ, bₙ</b> 은 수열의 n 번째 항이고 <b>L</b> 은 aₙ 의 극한값, <b>M</b> 은 bₙ 의 극한값입니다. <b>ε</b> 은 허용 폭, <b>m</b> 은 실험에서 ε = 1/m 로 놓을 때의 자연수, <b>δ</b> 는 입력 쪽 폭(14장의 반경 d 와 같은 것을 그리스 문자로 적은 것), <b>p</b> 는 함수의 극한과 연속을 보는 점(14장에서 점 a 였던 것을, 수열의 aₙ 과 겹치지 않게 p 로 바꿔 씁니다), <b>x</b> 는 입력, <b>h</b> 는 x − p, <b>f</b> 는 함수, <b>q</b> 는 상수, <b>u</b> 는 §6 의 부등식에 들어가는 0 이상의 수입니다. <b>s, t</b> 는 처음 구간 [s, t] 의 양 끝, <b>αₖ, βₖ</b> 는 이분법으로 k 번 나눈 구간의 양 끝, <b>c</b> 는 사잇값 정리가 찾는 점, <b>i, j</b> 는 심화의 두 번호입니다. 숫자 아래첨자(n₀ n₁ n₂)는 서로 다른 수의 이름표일 뿐입니다.</li>
+    <li>쓰기 직전에 뜻을 정하는 새 낱말은 삼각부등식, 단조증가, 상계, 최소 상계, 완비성, 코시 수열 여섯 개입니다. 기호 ∀ ∃ ⟹ ⌊x⌋ min(a, b) 도 처음 쓰는 자리에서 뜻을 정합니다. 정리에 붙은 이름(베르누이 부등식)은 낱말이 아니라 이름표입니다.</li>
+    <li>이 장이 <b>증명하지 않고 받아들이는 사실</b>은 그 자리에서 밝히고 §11 에 목록으로 모읍니다. 실험의 ✓ 는 계산해 본 숫자 몇 개의 시험이지 증명이 아닙니다.</li>
+    <li>이 장의 수는 모두 정확한 분수나 정수로 비교하고, 다섯 자리가 넘는 수는 세 자리마다 얇은 공백으로 끊어 적습니다(답을 입력할 때는 붙여서 적습니다).</li>
+  </ul>
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">14장의 수렴 약속을 ∀ 와 ∃ 로 기호화하고, 순서가 뜻을 정함을 봅니다</td><td class="l">수열, ε, 극한값 후보</td></tr>
+<tr><td>§2</td><td class="l">번호를 식으로 찾아 수렴을 증명하고, 극한값이 하나뿐임과 수렴하지 않음을 증명합니다</td><td class="l">(§1 의 실험을 이어서 씁니다)</td></tr>
+<tr><td>§3</td><td class="l">합과 곱의 극한 규칙을 허용 폭을 쪼개 증명합니다</td><td class="l">합·곱 선택, ε</td></tr>
+<tr><td>§4</td><td class="l">함수의 극한을 ε 과 δ 로 쓰고 δ 를 직접 찾습니다</td><td class="l">함수, ε, δ</td></tr>
+<tr><td>§5</td><td class="l">연속을 ε 과 δ 로 쓰고 구멍·점프가 어디서 깨지는지 봅니다</td><td class="l">함수 모양, ε, δ</td></tr>
+<tr><td>§6</td><td class="l">7장이 미룬 「2의 x 제곱은 끊기지 않는다」를 증명합니다</td><td class="l">점 p, ε</td></tr>
+<tr><td>§7</td><td class="l">위로 막힌 증가 수열은 한 수에 모인다는 사실을 세웁니다(조작 없이 읽는 절입니다)</td><td class="l">—</td></tr>
+<tr><td>§8</td><td class="l">사잇값 정리를 이분법으로 증명하고 2의 c 제곱 = 1000 인 c 를 가둡니다</td><td class="l">함수, 나눈 횟수 k</td></tr>
+<tr><td>§9</td><td class="l">연습 문제를 풉니다(본문 <span id="nA"></span>문항. 심화 문제는 §10 끝에 있습니다)</td><td class="l">답 입력, 보기 고르기</td></tr>
+<tr><td>§10</td><td class="l">심화 · 코시 수열과 유리수의 구멍(끝에 심화 문제 <span id="nB"></span>문항)</td><td class="l">단계 k, ε</td></tr>
+<tr><td>§11</td><td class="l">이 장을 정리하고 26장으로 건너갑니다</td><td class="l"><a href="../../math.html#scene=ch26_01">26장 링크</a></td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>「가까워진다」를 기호로 — 수렴의 정의, 그리고 ∀ 와 ∃</h2>
+<p>14장 §1 은 수렴을 말로 약속했습니다. 「어떤 허용 폭 ε &gt; 0 을 정해도, 어떤 번호 n₀ 이 있어서 n ≥ n₀ 이면 |aₙ − L| &lt; ε」. 이 문장을 천천히 다시 읽으면 「어떤」이 두 번 나오는데 뜻이 다릅니다. 앞의 「어떤 ε 을 정해도」는 <b>모든</b> ε 에 대한 말이고, 뒤의 「어떤 번호 n₀ 이 있어서」는 조건에 맞는 번호가 <b>적어도 하나 있다</b>는 말입니다. 말로 쓰면 이 둘을 섞거나 순서를 놓치기 쉬워서, 수학은 두 말에 기호를 붙입니다. 이 장에서 처음 쓰는 기호입니다.</p>
+<ul class="xp">
+  <li><b>∀</b> — 「모든」. 영어 All 의 A 를 뒤집은 모양입니다. 「∀ε &gt; 0」은 「0 보다 큰 모든 ε 에 대해」라고 읽습니다.</li>
+  <li><b>∃</b> — 「…인 것이 적어도 하나 있다」. 영어 Exists 의 E 를 뒤집은 모양입니다. 「∃n₀」은 「조건에 맞는 번호 n₀ 이 하나 있다」입니다.</li>
+  <li><b>⟹</b> — 「이면 반드시」. 앞이 참이면 뒤도 참이라는 뜻입니다(24장의 ⟺ 는 양쪽이 같은 말이라는 기호였습니다).</li>
+</ul>
+<p>이 기호로 14장 §1 의 약속을 한 줄에 씁니다.</p>
+<div class="eq">
+  <span class="eqlab">수렴의 정의 — 수열 aₙ 이 L 에 수렴한다</span>
+  <math display="block"><mo>∀</mo><mi>ε</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mo>∃</mo><msub><mi>n</mi><mn>0</mn></msub><mo>,</mo><mo stretchy="false">(</mo><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub><mo>⟹</mo><mo stretchy="false">|</mo><msub><mi>a</mi><mi>n</mi></msub><mo>−</mo><mi>L</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mi>ε</mi><mo stretchy="false">)</mo></math>
+  <span class="note">말로는 「모든 허용 폭 ε 에 대해, 번호 n₀ 이 하나 있어서, n 이 n₀ 이상이면 항이 L 에서 ε 보다 가깝다」입니다. 극한값 L 을 적을 때는 <math><munder><mi>lim</mi><mrow><mi>n</mi><mo>→</mo><mo>∞</mo></mrow></munder><msub><mi>a</mi><mi>n</mi></msub><mo>=</mo><mi>L</mi></math> 이라 씁니다. 14장의 실험과 말이 같은 내용이고, 이 한 줄을 흔히 <b>ε-N 논법</b>이라 부릅니다. 번호를 N 이라 적는 책이 많은데 이 문서는 14장의 n₀ 을 그대로 씁니다.</span>
+</div>
+<p>정의를 게임으로 읽으면 쉽습니다. 상대가 허용 폭 ε 을 아무리 작게 부르든, 나는 그 ε 를 듣고 나서 번호 n₀ 을 대답하고, 그 뒤의 모든 항이 폭 안에 들어 있어야 합니다. 14장에서 말한 「n₀ 은 ε 마다 따로 찾는 번호」가 바로 이 순서, 곧 ∀ε 가 먼저이고 ∃n₀ 이 나중인 순서입니다. 순서가 정말 뜻을 정하는지 봅니다. 순서를 바꿔 「∃n₀ , ∀ε &gt; 0 , (n ≥ n₀ ⟹ |aₙ − L| &lt; ε)」라 쓰면 <b>번호 하나가 모든 ε 에 통해야</b> 합니다. aₙ = 1 + 1/n 에서 어떤 n₀ 을 골라도 ε = 1/(2n₀) 로 부르면 n = n₀ 인 항의 오차 1/n₀ 이 ε 보다 크므로 통하지 않습니다. 같은 수열이 앞의 순서로는 수렴이고 바뀐 순서로는 아닙니다. 순서가 뜻을 정합니다.</p>
+<p>아래 실험은 ε 를 1/m 꼴(m 은 자연수)로 정하고, n₀ 이 실제로 어떻게 따라오는지를 <b>항을 하나씩 확인해</b> 찾습니다. ε 를 1/m 꼴로만 고르는 것은 계산을 정확한 분수로 하려는 선택일 뿐이고, 정의가 요구하는 것은 모든 ε 입니다.</p>
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 허용 폭 ε 를 줄이면 번호 n₀ 이 따라온다 (수렴하지 않는 줄도 하나)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(수열 1 + 1/n, ε = 1/10)에서 가장 작은 n₀ 은 얼마이고, 그 바로 앞 번호의 항은 폭 안입니까 밖입니까?</li>
+      <li>ε 를 1/1000 까지 줄여 보세요. 세 수열에서 n₀ 은 어떻게 커집니까? ε 가 10 배 작아질 때 첫째·둘째 수열의 n₀ 은 대략 몇 배이고, 셋째(0.99…9) 수열은 어떻습니까?</li>
+      <li>네 번째 줄 (−1)ⁿ 으로 바꿔 극한값 후보 L 을 셋 모두 눌러 보세요. ε 를 얼마로 줄이든 「그 뒤의 모든 항이 폭 안」인 번호가 생깁니까?</li>
+    </ol></div>
+  <div class="tglab">수열 고르기</div>
+  <div class="tg" id="bt1"></div>
+  <div class="tglab" id="lc1lab" hidden>극한값 후보 L (네 번째 줄에서만 씁니다)</div>
+  <div class="tg" id="lc1" hidden></div>
+  <canvas id="cv1" aria-label="가로축은 항의 번호 n 을 로그 눈금으로, 세로축은 항의 값으로 그린 점들과 극한값 L 둘레의 허용 폭 띠"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>L 둘레의 폭 ε 띠</span><span><span class="sw" style="background:var(--f)"></span>주황 = 번호 n₀ 앞의 항, 띠 밖일 수 있음</span><span><span class="sw" style="background:var(--r)"></span>초록 = n₀ 부터의 항(모두 띠 안)</span><span><span class="sw" style="background:var(--d)"></span>세로선 = n₀</span></div>
+  <div class="ctrl"><label for="s1e">허용 폭 ε = 1/m (m 은 아래 막대가 정하는 자연수)</label><input type="range" id="s1e" min="0" max="9" step="1" value="3"><output id="s1eo"></output></div>
+  <div class="btns"><button type="button" id="ba1">처음 값으로 되돌리기 (1 + 1/n, ε = 1/10)</button></div>
+  <div class="read" id="rd1"></div>
+</div>
+<div class="qna" data-q="그림의 가로축이 왜 로그 눈금인가요?">번호가 1, 10, 100, 1000 처럼 자릿수가 달라지는 범위에서 n₀ 을 한 그림에 담으려는 선택입니다. 한 칸이 10 배를 뜻하므로 가로선 위의 거리는 번호의 크기가 아닙니다. 점의 높이(항의 값)는 보통 눈금입니다.</div>
+<div class="qna" data-q="n ≥ n₀ 이 아니라 n &gt; N 이라고 쓴 책은 다른 정의인가요?">같은 약속입니다. N 을 n₀ − 1 로 놓으면 「n &gt; N」과 「n ≥ n₀」이 같은 말이 되기 때문입니다. 어느 쪽으로 적어도 「그 번호 뒤의 모든 항」이라는 내용이 같습니다.</div>
+<div class="bridge">정의를 기호로 썼으니 이제 증명할 수 있습니다. 실험에서 본 「식으로 푼 번호」가 바로 증명의 핵심입니다. 증명은 어떻게 쓰고, 수렴하지 않는다는 것은 어떻게 증명할까요?</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>정의로 증명하기 — 번호를 식으로 찾고, 수렴하지 않음은 반례 하나로</h2>
+<p>실험 1 의 「식으로 푼 번호」를 모든 ε 에서 쓸 수 있게 한 것이 수렴의 증명입니다. 모양은 늘 같습니다. 1) ε &gt; 0 이 주어졌다고 합니다. 2) 오차 |aₙ − L| 을 n 의 식으로 씁니다. 3) 오차 &lt; ε 을 n 에 대해 풉니다. 4) 푼 결과를 만족하는 번호 하나를 n₀ 으로 잡습니다. 풀 때 쓰는 사실이 하나 있습니다. <b>어떤 실수가 주어져도 그보다 큰 자연수가 있다</b>(자연수에는 끝이 없다). 이 장은 이 사실을 증명 없이 받아들이고 §11 에 올립니다. 아래에서 내림 기호 ⌊x⌋ 는 「x 를 넘지 않는 가장 큰 정수」입니다(⌊3.7⌋ = 3, ⌊5⌋ = 5).</p>
+<div class="key"><b>증명 1.</b> aₙ = 1 + 1/n 은 1 에 수렴합니다. ε &gt; 0 이 주어졌다고 합니다. 오차는 |aₙ − 1| = 1/n 이고, 1/n &lt; ε ⟺ n &gt; 1/ε 입니다. n₀ = ⌊1/ε⌋ + 1 로 잡으면 n₀ &gt; 1/ε 이고, n ≥ n₀ 이면 n &gt; 1/ε 이므로 1/n &lt; ε 입니다. ∎<br>
+<b>증명 2.</b> aₙ = (2n + 1)/(n + 3) 은 2 에 수렴합니다. |aₙ − 2| = |(2n + 1 − 2n − 6)/(n + 3)| = 5/(n + 3) 이고, 5/(n + 3) &lt; ε ⟺ n &gt; 5/ε − 3 입니다. n₀ 을 5/ε − 3 보다 큰 자연수 하나(예: ⌊5/ε⌋ + 1)로 잡으면 n ≥ n₀ 일 때 오차가 ε 보다 작습니다. ∎<br>
+<b>증명 3.</b> sₙ = 0.99…9(9 가 n 개) 는 1 에 수렴합니다. |sₙ − 1| = 10⁻ⁿ 이고 10⁻ⁿ &lt; ε ⟺ 10ⁿ &gt; 1/ε 입니다. 10ⁿ &gt; n 이므로(n = 1 에서 10 &gt; 1 이고, 10ⁿ &gt; n 이면 10ⁿ⁺¹ &gt; 10n ≥ n + 1 입니다) 1/ε 보다 큰 자연수 n₀ 을 잡으면 n ≥ n₀ 일 때 10ⁿ &gt; n ≥ n₀ &gt; 1/ε 입니다. ∎</div>
+<p>실험 1 에서 ε = 1/m 일 때 「식으로 푼 번호」가 첫째 수열은 n &gt; m, 둘째 수열은 n &gt; 5m − 3 이었고, 한 항씩 확인한 가장 작은 번호와 같았습니다. 오차가 n 의 식으로 단조롭게 줄어드는 줄에서는 식이 곧 가장 작은 n₀ 이기 때문입니다.</p>
+<p>증명 3 에서 얻는 것이 하나 더 있습니다. 1장 §13.2 는 x = 0.999… 로 놓고 10x − x = 9 로 꼬리를 지워 x = 1 을 얻었습니다. 그때는 「0.999… 라는 수」가 있다고 보고 한 계산이었습니다. 이제 뜻이 정확해집니다. <b>0.999… 는 수열 0.9, 0.99, 0.999, … 의 극한값을 적은 기호</b>이고, 증명 3 이 그 극한값이 1 임을 보입니다. 극한값이 하나뿐이어야 「그 수」라 부를 수 있는데, 이것도 증명이 필요합니다. 그 증명에 쓸 도구를 먼저 세웁니다.</p>
+<p>도구는 <b>삼각부등식</b>입니다. 9장 §8 에서 벡터로 만난 이름과 같은 것을 수 하나짜리로 다시 적습니다. 어떤 두 수 x, y 에 대해 |x + y| ≤ |x| + |y| 입니다(합의 크기는 크기의 합을 넘지 않는다). 이유: −|x| ≤ x ≤ |x| 이고 −|y| ≤ y ≤ |y| 이므로 더하면 −(|x| + |y|) ≤ x + y ≤ |x| + |y| 이고, |x + y| 는 x + y 와 −(x + y) 중 큰 쪽이라 둘 다 |x| + |y| 이하입니다. 이 장은 이 식을 「거리 꼴」로 씁니다. 세 수 u, v, w 에 대해 u 에서 w 까지의 거리는 u 에서 v 를 거쳐 w 에 가는 두 거리의 합을 넘지 않습니다.</p>
+<div class="eq">
+  <span class="eqlab">삼각부등식 — 거리 꼴</span>
+  <math display="block"><mo stretchy="false">|</mo><mi>u</mi><mo>−</mo><mi>w</mi><mo stretchy="false">|</mo><mo>≤</mo><mo stretchy="false">|</mo><mi>u</mi><mo>−</mo><mi>v</mi><mo stretchy="false">|</mo><mo>+</mo><mo stretchy="false">|</mo><mi>v</mi><mo>−</mo><mi>w</mi><mo stretchy="false">|</mo></math>
+  <span class="note">x = u − v, y = v − w 를 위의 식에 넣으면 x + y = u − w 입니다.</span>
+</div>
+<div class="key"><b>정리 (극한값은 하나뿐이다).</b> aₙ 이 L 에 수렴하고 L′ 에도 수렴하면 L = L′ 입니다.<br>
+<b>증명.</b> 귀류법(1장 §13.1)으로 L ≠ L′ 이라 가정하고 ε = |L − L′|/2 &gt; 0 으로 놓습니다. L 로의 수렴에서 번호 n₁, L′ 로의 수렴에서 번호 n₂ 가 나오고, n ≥ n₁ 과 n ≥ n₂ 를 모두 채우는 n(예: n₁ 과 n₂ 중 큰 수)에서 삼각부등식으로 |L − L′| ≤ |L − aₙ| + |aₙ − L′| &lt; ε + ε = |L − L′| 이 됩니다. 어떤 수가 자기 자신보다 작다는 모순이므로 L = L′ 입니다. ∎</div>
+<p>이제 「0.999… = 1」은 정확한 문장입니다. 수열 sₙ 이 1 에 수렴하고(증명 3), 극한값은 하나뿐이므로(위 정리) 이 수열이 가리키는 수는 1 입니다.</p>
+<p>수렴한다는 증명은 모든 ε 에서 번호를 찾는 일이었습니다. <b>수렴하지 않는다</b>는 증명은 어떻게 쓸까요? 정의를 부정해야 합니다. 「모든 ε 에서 번호가 있다」의 반대는 「번호가 없는 ε 가 <b>하나</b> 있다」, 곧 반례 하나입니다. 기호의 부정은 이렇습니다. ∀ 는 ∃ 로, ∃ 는 ∀ 로 바뀌고 마지막 부등식은 뒤집힙니다(&lt; 가 ≥ 로).</p>
+<div class="eq">
+  <span class="eqlab">「aₙ 이 L 에 수렴하지 않는다」를 기호로</span>
+  <math display="block"><mo>∃</mo><mi>ε</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mo>∀</mo><msub><mi>n</mi><mn>0</mn></msub><mo>,</mo><mo>∃</mo><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub><mo>:</mo><mo stretchy="false">|</mo><msub><mi>a</mi><mi>n</mi></msub><mo>−</mo><mi>L</mi><mo stretchy="false">|</mo><mo>≥</mo><mi>ε</mi></math>
+  <span class="note">말로는 「폭 ε 하나가 있어서, 어떤 번호 n₀ 을 골라도 그 뒤에 폭 밖의 항이 또 있다」입니다. 어떤 L 에도 이것이 성립하면 aₙ 은 <b>발산</b>(수렴하지 않음)합니다.</span>
+</div>
+<div class="key"><b>정리 ((−1)ⁿ 은 수렴하지 않는다).</b> aₙ = (−1)ⁿ(홀수 번째 −1, 짝수 번째 1)은 어떤 L 에도 수렴하지 않습니다.<br>
+<b>증명.</b> 어떤 L 에 수렴한다고 가정하고 ε = 1 로 놓으면, 번호 n₀ 이 있어서 n ≥ n₀ 인 모든 항이 |aₙ − L| &lt; 1 입니다. 연속한 두 항 aₙ 과 aₙ₊₁(n ≥ n₀)은 하나가 −1, 하나가 1 이어서 서로의 거리가 2 인데, 삼각부등식으로 2 = |aₙ − aₙ₊₁| ≤ |aₙ − L| + |L − aₙ₊₁| &lt; 1 + 1 = 2 입니다. 2 &lt; 2 라는 모순이므로 수렴하지 않습니다. ∎</div>
+<p>실험 1 의 네 번째 줄이 이것을 눈으로 보여 줍니다. 어떤 L 후보를 눌러도 폭 밖의 항이 끝까지 남습니다. 후보 셋을 눌러 본 것은 시험이고, 모든 L 에서 안 된다는 것은 위 증명이 보입니다. (한 가지 더: 정의의 부정에서 ε 하나만 있으면 된다는 점이 이 증명의 ε = 1 입니다. 14장 §2 의 발산 실험이 보인 것을 이제 한 문장으로 증명했습니다.)</p>
+<div class="qna" data-q="증명 1 에서 왜 1/ε 보다 큰 자연수가 있다고 해도 되나요?">이 문서가 증명 없이 받아들이는 사실입니다. 「자연수에는 끝이 없다」는 것이고, 1장 §1 에서 1, 2, 3, … 이 끝없이 이어진다고 한 것과 같은 말입니다. 실수 하나가 주어져도 그보다 큰 자연수가 있다는 형태로 쓸 때만 증명이 필요한 문장이 되는데, 이 장은 그 증명을 하지 않고 §11 의 받아들인 사실에 올립니다.</div>
+<div class="bridge">수렴과 발산을 정의로 다룰 수 있게 되었습니다. 14장은 수렴하는 두 수열의 합과 곱의 극한을 극한값끼리의 합과 곱으로 계산하는 규칙을 받아 썼는데, 그 증명이 허용 폭을 쪼개 쓰는 일이라고만 했습니다. 이제 그것을 합니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>합과 곱의 규칙 — 허용 폭을 쪼개 쓰기</h2>
+<p>aₙ → L, bₙ → M 일 때 aₙ + bₙ 이 L + M 에 가까워진다는 것은 그럴듯합니다. 그런데 정의에 따라 보이려면 막힙니다. 합의 오차 |(aₙ + bₙ) − (L + M)| 을 ε 보다 작게 하고 싶은데, 내가 아는 것은 aₙ 의 오차와 bₙ 의 오차를 <b>따로</b> 작게 만드는 번호뿐입니다. 두 오차를 더하면 합의 오차 이상이 되니(삼각부등식), 각각을 ε 의 절반으로 누르면 합이 ε 안에 듭니다. 이것이 「허용 폭을 쪼갠다」의 뜻입니다.</p>
+<div class="key"><b>정리 (합의 규칙).</b> aₙ → L, bₙ → M 이면 aₙ + bₙ → L + M 입니다.<br>
+<b>증명.</b> ε &gt; 0 이 주어졌다고 합니다. 허용 폭 ε/2 에 대해 aₙ → L 에서 번호 n₁ 이, bₙ → M 에서 번호 n₂ 가 나옵니다(n ≥ n₁ 이면 |aₙ − L| &lt; ε/2, n ≥ n₂ 이면 |bₙ − M| &lt; ε/2). n₀ 을 n₁ 과 n₂ 중 큰 수로 놓으면 n ≥ n₀ 일 때 두 조건이 함께 성립하므로, 삼각부등식으로 |(aₙ + bₙ) − (L + M)| ≤ |aₙ − L| + |bₙ − M| &lt; ε/2 + ε/2 = ε 입니다. ∎</div>
+<p>곱은 한 걸음이 더 듭니다. aₙbₙ − LM 을 두 오차로 나누면 aₙbₙ − LM = (aₙ − L)bₙ + L(bₙ − M) 이고, 첫 항에 bₙ 이 곱해져 있어서 bₙ 이 너무 커지지 않는다는 것을 먼저 막아야 합니다. bₙ → M 이므로 허용 폭 1 로 놓으면 번호 n₃ 뒤에서 |bₙ − M| &lt; 1 이고, 삼각부등식으로 |bₙ| ≤ |bₙ − M| + |M| &lt; |M| + 1 입니다.</p>
+<div class="key"><b>정리 (곱의 규칙).</b> aₙ → L, bₙ → M 이면 aₙbₙ → LM 입니다.<br>
+<b>증명.</b> ε &gt; 0 이 주어졌다고 합니다. n₃ 은 위에서 정한 번호(n ≥ n₃ 이면 |bₙ| &lt; |M| + 1)이고, n₁ 은 aₙ → L 에서 허용 폭 ε/(2(|M| + 1)) 에 대한 번호, n₂ 는 bₙ → M 에서 허용 폭 ε/(2(|L| + 1)) 에 대한 번호입니다. n₀ 을 n₁ n₂ n₃ 중 가장 큰 수로 놓으면 n ≥ n₀ 일 때 |aₙbₙ − LM| ≤ |aₙ − L||bₙ| + |L||bₙ − M| &lt; ε/(2(|M| + 1)) · (|M| + 1) + |L| · ε/(2(|L| + 1)) &lt; ε/2 + ε/2 = ε 입니다(마지막 줄에서 |L|/(|L| + 1) &lt; 1). ∎</div>
+<p>상수배는 곱의 특별한 경우입니다. 모든 항이 상수 q 인 수열은 q 에 수렴하고(오차가 늘 0 이어서 n₀ = 1 이면 됩니다) 따라서 q·aₙ → qL 입니다. 이 장이 증명하지 않고 받아들이는 것은 두 가지입니다. 하나는 <b>몫의 규칙</b>(M ≠ 0 일 때 aₙ/bₙ → L/M)으로, 곱의 규칙과 같은 방식으로 |bₙ| 를 |M|/2 보다 크게 눌러 1/bₙ → 1/M 을 보이면 곱으로 이어집니다. 다른 하나는 14장이 쓴 <b>함수의 규칙</b>(x → p 와 x → ∞ 의 극한)으로, 위의 증명에서 「n ≥ n₀」를 「0 &lt; |x − p| &lt; δ」(또는 「x &gt; 어떤 수」)로 바꾸고 번호 n₀ 이 큰 쪽을 따르듯 δ 는 작은 쪽을 따르는 것만 다릅니다. 두 가지 모두 §11 의 받아들인 사실에 올립니다.</p>
+<p>아래 실험에서 증명 속 번호들이 실제로 어떻게 정해지는지 봅니다. aₙ = 1 + 1/n (L = 1), bₙ = 3 + 2/n (M = 3) 입니다.</p>
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 허용 폭을 쪼개 합과 곱의 번호 n₀ 을 만들기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>합에서 ε = 1/10 일 때 쪼갠 폭 ε/2 로 구한 n₁ 과 n₂ 가 얼마이고, n₀ = 둘 중 큰 수인가요? 그림에서 합의 오차 곡선(주황)이 ε 선(점선)을 n₀ 보다 먼저 뚫고 내려옵니까 늦게 내려옵니까?</li>
+      <li>곱으로 바꿔 ε/8 과 ε/4 가 어디서 나오는지 읽기 칸에서 찾아보세요. n₃ 은 왜 ε 와 상관없이 같은 값입니까?</li>
+      <li>ε 를 줄여 가며 「쪼개서 구한 n₀」과 「합(곱) 수열의 항을 직접 하나씩 확인해 찾은 가장 작은 번호」를 견주세요. 쪼갠 n₀ 은 항상 크거나 같습니까? 어느 쪽이 정의에 필요한 번호입니까?</li>
+    </ol></div>
+  <div class="tglab">무엇의 극한을 볼까요</div>
+  <div class="tg" id="bt2"></div>
+  <canvas id="cv2" aria-label="가로축은 번호 n, 세로축은 오차를 모두 로그 눈금으로 그린 그림. aₙ 의 오차, bₙ 의 오차, 합 또는 곱의 오차와 쪼갠 허용 폭 선"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>aₙ 의 오차 |aₙ − L|</span><span><span class="sw" style="background:var(--d)"></span>bₙ 의 오차 |bₙ − M|</span><span><span class="sw" style="background:var(--f)"></span>합(곱)의 오차</span><span><span class="sw" style="background:var(--ax)"></span>점선 = 쪼갠 허용 폭과 ε</span></div>
+  <div class="ctrl"><label for="s2e">허용 폭 ε = 1/m</label><input type="range" id="s2e" min="0" max="9" step="1" value="3"><output id="s2eo"></output></div>
+  <div class="btns"><button type="button" id="ba2">처음 값으로 되돌리기 (합, ε = 1/10)</button></div>
+  <div class="read" id="rd2"></div>
+</div>
+<div class="bridge">수열에서는 번호가 자연수라 한 칸씩 늘어났습니다. 함수에서는 x 가 p 에 연속으로 다가갑니다. 번호 n₀ 이 맡던 일을 폭 δ 가 맡습니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>함수의 극한 — ε 를 정하면 δ 가 따라온다</h2>
+<p>14장 §3 은 함수의 극한을 「허용 폭 ε 을 정하면, p 에 충분히 가까운 x(x ≠ p)에서 |f(x) − L| &lt; ε」이라 말했고, 「충분히 가까운」을 숫자로 만든 것이 반경 d 였습니다. 이 장은 그 d 를 δ 로 적습니다. 수열의 「n ≥ n₀」이 함수에서는 「0 &lt; |x − p| &lt; δ」가 됩니다. 앞의 0 &lt; 은 x ≠ p, 곧 p 자신을 보지 않겠다는 약속입니다.</p>
+<div class="eq">
+  <span class="eqlab">함수의 극한의 정의 — x 가 p 로 갈 때 f(x) 의 극한은 L</span>
+  <math display="block"><mo>∀</mo><mi>ε</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mo>∃</mo><mi>δ</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mo>∀</mo><mi>x</mi><mo>:</mo><mo stretchy="false">(</mo><mn>0</mn><mo>&lt;</mo><mo stretchy="false">|</mo><mi>x</mi><mo>−</mo><mi>p</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mi>δ</mi><mo>⟹</mo><mo stretchy="false">|</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>L</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mi>ε</mi><mo stretchy="false">)</mo></math>
+  <span class="note">수열의 정의에서 n₀ 이 맡던 자리에 δ 가 들어갔고, 「그 뒤의 모든 항」이 「p 에서 δ 안의 모든 x」가 되었을 뿐 모양은 같습니다. 이 한 줄을 <b>ε-δ 논법</b>이라 부릅니다.</span>
+</div>
+<p>같은 ε 에 통하는 δ 가 하나 있으면 그보다 작은 δ 도 모두 통합니다(14장 §3 에서 본 대로). 그러니 증명할 때는 가장 큰 δ 를 찾을 필요 없이 통하는 δ 하나만 대면 됩니다. 실험에서 직접 δ 를 골라 통하는지 확인합니다. 통하는지는 p 의 양쪽 폭 δ 안에서 (p 자신을 뺀) 2000 개의 x 를 골라 최대 오차를 재서 정합니다(시험입니다).</p>
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · ε 를 정하고 δ 를 찾아 그 폭 안의 x 가 모두 ε 띠에 드는지 확인하기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(f(x) = 2x + 1, ε = 1, δ = 0.2)에서 δ 안의 점이 모두 ε 띠 안에 있습니까? δ 를 키워 가며 처음 실패하는 값을 찾아 읽기 칸의 「가장 큰 δ」와 견주세요.</li>
+      <li>ε 를 줄이면 통하던 δ 가 어떻게 됩니까? 통하는 δ 보다 작은 δ 도 통합니까?</li>
+      <li>두 번째 함수 x² 에서 ε 를 키워 6 까지 올리고 「식의 δ」(min 꼴)와 「가장 큰 δ」를 견주세요. 왜 식의 δ 가 가장 큰 δ 보다 작거나 같습니까? 세 번째 함수에서 구멍(빈 동그라미)을 지나는 점이 시험에 포함됩니까?</li>
+    </ol></div>
+  <div class="tglab">함수 고르기</div>
+  <div class="tg" id="bt3"></div>
+  <canvas id="cv3" aria-label="함수의 그래프와 L 둘레의 가로 ε 띠, p 둘레의 세로 δ 띠, δ 띠 안에서 고른 점들"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>가로 띠 = L ± ε</span><span><span class="sw" style="background:var(--d)"></span>세로 띠 = p ± δ</span><span><span class="sw" style="background:var(--r)"></span>초록 점 = ε 띠 안</span><span><span class="sw" style="background:var(--bad)"></span>빨강 점 = ε 띠 밖</span></div>
+  <div class="ctrl"><label for="s3e">허용 폭 ε</label><input type="range" id="s3e" min="0.05" max="6" step="0.05" value="1"><output id="s3eo"></output></div>
+  <div class="ctrl"><label for="s3d">입력 쪽 폭 δ</label><input type="range" id="s3d" min="0.01" max="3" step="0.01" value="0.2"><output id="s3do"></output></div>
+  <div class="btns"><button type="button" id="bd3a">δ 를 식의 값으로</button><button type="button" id="bd3b">δ 를 가장 큰 값으로</button><button type="button" id="ba3">처음 값으로 되돌리기 (2x + 1, ε = 1, δ = 0.2)</button></div>
+  <div class="read" id="rd3"></div>
+</div>
+<p>실험에서 본 δ 가 어디서 나오는지 증명으로 씁니다. 모양은 수열과 같습니다. 오차 |f(x) − L| 을 |x − p| 의 식으로 쓰고 ε 보다 작게 하는 |x − p| 의 범위를 찾습니다. 아래에서 min(a, b) 는 두 수 중 작은 쪽입니다.</p>
+<div class="key"><b>증명 4.</b> f(x) = 2x + 1 에서 x → 1 일 때 극한은 3 입니다. |f(x) − 3| = |2x − 2| = 2|x − 1| &lt; ε ⟺ |x − 1| &lt; ε/2 이므로 δ = ε/2 면 됩니다. ∎<br>
+<b>증명 5.</b> f(x) = x² 에서 x → 2 일 때 극한은 4 입니다. 오차는 |x² − 4| = |x − 2||x + 2| 이고, 문제는 |x + 2| 가 x 에 따라 변한다는 점입니다. 그래서 먼저 δ 를 1 이하로 눌러 x 를 1 과 3 사이에 가둡니다. |x − 2| &lt; δ ≤ 1 이면 1 &lt; x &lt; 3 이어서 |x + 2| &lt; 5 이고, |x² − 4| &lt; 5|x − 2| &lt; 5δ 입니다. δ 를 min(1, ε/5) 로 잡으면 5δ ≤ ε 이므로 |x² − 4| &lt; ε 입니다. ∎<br>
+<b>증명 6.</b> f(x) = (x² − 1)/(x − 1) 에서 x → 1 일 때 극한은 2 입니다. x ≠ 1 에서는 f(x) = x + 1 이므로(14장 §3) |f(x) − 2| = |x − 1| &lt; ε 이고 δ = ε 면 됩니다. f(1) 이 없어도, 그 점을 보지 않는 약속(0 &lt; |x − 1|) 덕에 상관없습니다. ∎</div>
+<p>증명 5 에서 δ 를 1 이하로 누른 것은 편의가 아니라 필요입니다. 실험 3 의 두 번째 함수에서 ε 를 키우면 식의 δ 는 1 에서 멈추지만 실제로 통하는 가장 큰 δ 는 계속 커지는 것을 볼 수 있습니다. 식의 δ 는 「통하는 δ 하나」를 대는 것이고 가장 큰 값일 필요가 없습니다.</p>
+<div class="qna" data-q="실험에서 x 몇 천 개를 확인했는데 그게 증명이 아닌 이유는 무엇입니까?">p 둘레의 x 는 끝없이 많은데, 실험은 그중 2000 개만 봅니다. 시험은 반례를 찾는 데는 힘이 있지만 모든 x 를 덮지는 못합니다. 증명 4~6 은 오차를 |x − p| 의 식으로 바꾼 부등식이어서 모든 x 에 한꺼번에 통합니다. 실험의 ✓ 는 그 부등식이 맞다는 것을 몇 점에서 다시 본 것입니다.</div>
+<div class="bridge">함수의 극한을 ε 과 δ 로 썼습니다. 14장 §8 의 연속은 그 극한이 함숫값과 같다는 말이었고, 구멍·점프·따로 놓인 값이 각각 어느 조건을 깨는지 말로만 보았습니다. 이제 ε 과 δ 로 그 모양들을 판정합니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>연속의 엄밀한 정의 — 구멍과 점프가 어디서 깨지는지</h2>
+<p>14장 §8 은 점 p 에서 연속인 것을 세 조건으로 말했습니다. 1) f(p) 가 있다, 2) x → p 의 극한이 있다, 3) 그 극한값이 f(p) 와 같다. §4 에서 극한을 ε 과 δ 로 썼으니 이 세 조건도 한 줄로 쓸 수 있습니다. 극한값 L 자리에 f(p) 를 넣으면 됩니다. 이때 f(p) 가 있어야 하니 조건 1) 이 먼저이고, 조건 2)와 3)은 「극한이 있고 그 값이 f(p) 다」라는 한 문장으로 합쳐집니다.</p>
+<div class="eq">
+  <span class="eqlab">연속의 정의 — 함수 f 가 점 p 에서 연속이다 (f(p) 가 있다고 하고)</span>
+  <math display="block"><mo>∀</mo><mi>ε</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mo>∃</mo><mi>δ</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mo>∀</mo><mi>x</mi><mo>:</mo><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>x</mi><mo>−</mo><mi>p</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mi>δ</mi><mo>⟹</mo><mo stretchy="false">|</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>&lt;</mo><mi>ε</mi><mo stretchy="false">)</mo></math>
+  <span class="note">극한의 정의(§4)와 다른 점은 둘입니다. 극한값 L 이 함숫값 f(p) 로 바뀌었고, 「0 &lt;」이 빠졌습니다. x = p 에서는 |f(p) − f(p)| = 0 &lt; ε 이어서 늘 통하므로 p 를 빼든 넣든 같기 때문입니다.</span>
+</div>
+<p>모든 점에서 연속인 함수를 <b>연속함수</b>라 합니다. 구간 [s, t] 에서 연속이라는 것은 구간의 모든 점에서 위 약속이 성립한다는 뜻이고, 양 끝점에서는 구간 안의 x 만 봅니다(§8 에서 씁니다). 아래 실험은 한 점 p = 1 에서 네 가지 모양을 견줍니다. 극한이 있는지는 p 의 왼쪽과 오른쪽 가까운 점에서의 값을 직접 계산해 정하고, ε-δ 는 δ 를 1, 1/2, 1/4, … 로 줄여 가며 통하는 첫 δ 를 찾는 시험입니다.</p>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 네 가지 모양에서 세 조건과 ε-δ 약속이 어디서 깨지는가</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>첫째 모양(연속)에서 ε 를 3 부터 0.001 까지 줄여 보세요. 줄여도 통하는 δ 를 늘 찾습니까? 세 조건은 모두 ✓ 입니까?</li>
+      <li>구멍·따로 놓인 값·점프로 바꿔 세 조건 가운데 어느 줄이 ✗ 로 바뀌는지 읽으세요. 각각 ε 를 3 에서 1 로 줄이면 통하는 δ 를 찾는 일이 어떻게 달라집니까?</li>
+      <li>점프에서 ε = 3 일 때는 통하는 δ 가 있고 ε = 1 에서는 없습니다. 정의는 「모든 ε」을 요구하는데, 이 사실이 정의에 어떻게 쓰이는지 생각해 보세요.</li>
+    </ol></div>
+  <div class="tglab">모양 고르기</div>
+  <div class="tg" id="bt4"></div>
+  <canvas id="cv4" aria-label="점 p = 1 둘레의 그래프, f(p) 둘레의 가로 ε 띠와 p 둘레의 세로 δ 띠"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>가로 띠 = f(p) ± ε (f(p) 가 없으면 극한값 둘레)</span><span><span class="sw" style="background:var(--d)"></span>세로 띠 = p ± δ</span><span><span class="sw" style="background:var(--r)"></span>초록 점 = 띠 안</span><span><span class="sw" style="background:var(--bad)"></span>빨강 점 = 띠 밖</span></div>
+  <div class="ctrl"><label for="s4e">허용 폭 ε</label><input type="range" id="s4e" min="0" max="6" step="1" value="0"><output id="s4eo"></output></div>
+  <div class="ctrl"><label for="s4d">입력 쪽 폭 δ</label><input type="range" id="s4d" min="0.01" max="1" step="0.01" value="0.5"><output id="s4do"></output></div>
+  <div class="btns"><button type="button" id="ba4">처음 값으로 되돌리기 (연속, ε = 3, δ = 0.5)</button></div>
+  <div class="read" id="rd4"></div>
+</div>
+<p>연속은 곧바로 쓸모 있는 사실 하나를 줍니다. <b>연속은 부호를 지킵니다.</b> f 가 p 에서 연속이고 f(p) &gt; 0 이면, p 둘레 어떤 폭 안의 모든 x 에서 f(x) &gt; 0 입니다. 이유는 ε = f(p) 로 놓는 것입니다. 연속의 약속에서 δ 가 나오고, |x − p| &lt; δ 이면 |f(x) − f(p)| &lt; f(p) 이므로 f(x) &gt; f(p) − f(p) = 0 입니다. f(p) &lt; 0 이면 ε = −f(p) 로 놓아 f(x) &lt; 0 이 나옵니다. 이 문장은 §8 의 증명에서 핵심으로 쓰입니다.</p>
+<div class="qna" data-q="연속함수의 합이나 곱도 연속인가요?">그렇습니다. §3 의 합과 곱의 규칙을 함수 꼴로 쓰면 되는데, 이 장은 함수 꼴 증명을 하지 않고 받아들입니다(§11 의 목록). 이 장이 직접 연속을 보이는 것은 §6 의 2의 x 제곱뿐이고, §8 에서 x³ − 2 의 연속은 이 받아들인 규칙에서 옵니다.</div>
+<div class="bridge">연속의 정의가 섰으니 14장과 7장이 미룬 빚을 갚을 수 있습니다. 가장 먼저 「2의 x 제곱은 끊기지 않는다」를 증명합니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>2의 x 제곱은 끊기지 않는다 — 7장이 미룬 증명</h2>
+<p>7장 <a href="./0008-math07-exponents-logarithms.html#sec5">§5</a> 는 「2의 x 제곱이 정확히 1000 인 x 가 있다」고 받아들이면서 이유로 「곡선 y = 2ˣ 이 끊기지 않는다」를 들었고, 그 엄밀한 확인을 25장으로 미루었습니다. 14장 <a href="./0015-math14-limits.html#sec8">§8</a> 은 사잇값 정리로 그 절반을 갚고 「2ˣ 는 연속이다」를 남겼으며, 17장 <a href="./0018-math17-derivatives.html#sec8">§8</a> 도 같은 말을 되풀이했습니다. 이 절이 그 증명입니다. 보일 것은 모든 점 p 에서 2ˣ 가 연속, 곧 ε 마다 δ 가 있다는 것입니다.</p>
+<p>쓰는 사실은 7장에서 이미 읽은 것 셋입니다. 이 절은 이 셋을 증명하지 않고 받아 쓰고 §11 에 올립니다. 가) 실수 지수에서도 지수법칙 2^(a+b) = 2^a · 2^b 가 성립합니다(7장 §4). 나) 2ˣ 는 입력이 늘면 출력도 늘어납니다(밑 2 가 1 보다 크므로, 7장 §4). 다) 2^(1/n) 은 n 번 곱해 2 가 되는 양수입니다(7장 §3).</p>
+<p>길을 먼저 봅니다. 지수법칙 가)로 |2ˣ − 2ᵖ| = 2ᵖ|2^(x−p) − 1| 이어서, x − p = h 라 두면 2ʰ 이 h 가 작을 때 1 에 가까움을 보이면 됩니다. h 가 ±1/n 보다 가까우면 2ʰ − 1 이 1/n 보다 작다는 것을 두 단계로 보입니다. 첫 단계는 2^(1/n) ≤ 1 + 1/n 이고, 이것은 아래 베르누이 부등식에서 나옵니다.</p>
+<div class="key"><b>보조정리 1 (베르누이 부등식).</b> u ≥ 0 이고 n 이 자연수이면 (1 + u)ⁿ ≥ 1 + nu 입니다.<br>
+<b>증명.</b> 수학적 귀납법(13장 §6)으로 합니다. n = 1 에서는 양쪽이 같습니다. n 에서 성립한다고 하면 (1 + u)ⁿ⁺¹ = (1 + u)ⁿ(1 + u) ≥ (1 + nu)(1 + u) = 1 + (n + 1)u + nu² ≥ 1 + (n + 1)u 이므로 n + 1 에서도 성립합니다(첫 부등식은 1 + u &gt; 0 을 곱한 것). ∎<br><br>
+<b>보조정리 2.</b> 모든 자연수 n 에서 1 &lt; 2^(1/n) ≤ 1 + 1/n 입니다.<br>
+<b>증명.</b> 다) 에서 2^(1/n) 은 n 번 곱해 2 가 되는 양수입니다. 1 이하라면 n 번 곱해도 1 이하이므로 2 가 될 수 없고, 따라서 1 보다 큽니다. 오른쪽 부등식은 귀류법(1장 §13.1)으로 보입니다. 2^(1/n) &gt; 1 + 1/n 이라 가정하면 양수의 n 제곱은 크기 순서를 지키므로 2 = (2^(1/n))ⁿ &gt; (1 + 1/n)ⁿ 이고, 보조정리 1 에서 u = 1/n 으로 놓으면 (1 + 1/n)ⁿ ≥ 1 + n · (1/n) = 2 이므로 2 &gt; 2 라는 모순입니다. ∎<br><br>
+<b>보조정리 3.</b> 자연수 n 에서 |h| &lt; 1/n 이면 |2ʰ − 1| &lt; 1/n 입니다.<br>
+<b>증명.</b> h = 0 이면 2⁰ − 1 = 0 이어서 성립합니다. 0 &lt; h &lt; 1/n 이면 나)와 보조정리 2 에서 1 &lt; 2ʰ &lt; 2^(1/n) ≤ 1 + 1/n, 곧 0 &lt; 2ʰ − 1 &lt; 1/n 입니다. −1/n &lt; h &lt; 0 이면 0 &lt; −h &lt; 1/n 이어서 같은 부등식으로 1 &lt; 2^(−h) &lt; 1 + 1/n 이고, 가)에서 2ʰ · 2^(−h) = 2⁰ = 1 이므로 2ʰ = 1/2^(−h) 이고 1/(1 + 1/n) &lt; 2ʰ &lt; 1 입니다. 1 − 1/(1 + 1/n) = 1/(n + 1) &lt; 1/n 이므로 0 &lt; 1 − 2ʰ &lt; 1/n 입니다. ∎</div>
+<div class="key"><b>정리 (2ˣ 는 모든 점에서 연속이다).</b><br>
+<b>증명.</b> 점 p 와 ε &gt; 0 이 주어졌다고 합니다. 2ᵖ/ε 보다 큰 자연수 n 을 하나 잡고(자연수에는 끝이 없다는 §2 의 받아들인 사실, 예: n = ⌊2ᵖ/ε⌋ + 1) δ = 1/n 로 놓습니다. |x − p| &lt; δ 이면 h = x − p 가 |h| &lt; 1/n 이므로 가)와 보조정리 3 에서 |2ˣ − 2ᵖ| = 2ᵖ|2ʰ − 1| &lt; 2ᵖ/n &lt; ε 입니다(마지막 부등식은 n &gt; 2ᵖ/ε 에서). ∎</div>
+<p>이 증명은 연속의 정의가 요구한 그대로 <b>ε 가 정해진 뒤 δ 를 대는</b> 글입니다. 아래 실험은 같은 계산을 숫자로 합니다. 점 p 와 ε = 1/m 를 고르면 n 과 δ = 1/n 이 나오고, δ 안의 x 2000 개에서 2ˣ 가 2ᵖ 에서 얼마나 벗어나는지를 잽니다.</p>
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 점 p 와 ε 를 정하면 2의 x 제곱이 통하는 δ 가 따라온다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(p = 3, ε = 1/10)에서 n 과 δ 가 얼마이고, δ 안의 최대 벗어남이 ε 보다 작습니까? 읽기 칸의 (1 + 1/n)ⁿ 이 2 이상이고 2^(1/n) 이 1 + 1/n 이하입니까?</li>
+      <li>p 를 8 로 올려 보세요. 같은 ε 에서 δ 가 어떻게 달라집니까? 2ˣ 가 가팔라질수록 δ 가 작아야 하는 까닭이 증명의 어느 식에 있습니까(2ᵖ/n)?</li>
+      <li>ε 를 1/1000 까지 줄여 보세요. 최대 벗어남과 증명이 낸 경계 2ᵖ/n 을 견주세요. 실제 벗어남은 경계보다 항상 작습니까?</li>
+    </ol></div>
+  <canvas id="cv5" aria-label="점 p 둘레를 δ 와 ε 에 맞춰 확대한 2의 x 제곱의 그래프와 ε 띠, δ 띠"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>곡선 y = 2ˣ (확대한 조각)</span><span><span class="sw" style="background:var(--b)"></span>가로 띠 = 2ᵖ ± ε</span><span><span class="sw" style="background:var(--d)"></span>세로 띠 = p ± δ</span></div>
+  <div class="ctrl"><label for="s5p">점 p</label><input type="range" id="s5p" min="-3" max="8" step="0.5" value="3"><output id="s5po"></output></div>
+  <div class="ctrl"><label for="s5e">허용 폭 ε = 1/m</label><input type="range" id="s5e" min="0" max="9" step="1" value="3"><output id="s5eo"></output></div>
+  <div class="btns"><button type="button" id="ba5">처음 값으로 되돌리기 (p = 3, ε = 1/10)</button></div>
+  <div class="read" id="rd5"></div>
+</div>
+<div class="qna" data-q="이 증명에서 2 대신 다른 밑이면 어떻게 되나요?">같은 방식으로 됩니다. 밑 b 가 1 보다 크면 b^(1/n) ≤ 1 + (b − 1)/n 을 베르누이 부등식에서 얻고, 경계가 (b − 1)/n 으로 바뀔 뿐입니다. 이 장은 밑 2 만 증명합니다.</div>
+<div class="bridge">2ˣ 가 연속임을 보았으니, 14장의 사잇값 정리가 2의 c 제곱 = 1000 인 c 의 존재를 말해 줄 수 있습니다. 그런데 그 정리 자신은 「실수에 빈자리가 없다」에 기대어 받아 썼습니다. 그 성질이 정확히 무엇인지를 먼저 세웁니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>실수의 빈자리 — 위로 막힌 증가 수열은 한 수에 모인다</h2>
+<p>아래 §8 의 이분법에서 구간의 왼쪽 끝 α₀ ≤ α₁ ≤ α₂ ≤ … 는 커지기만 하고 t 를 넘지 못합니다. 이런 줄은 한 수에 모일 것 같습니다. 이 직관은 실수에서만 맞습니다. 1, 1.4, 1.41, 1.414, … 는 커지기만 하고 2 를 넘지 않는데, 모일 곳 √2 가 분수가 아니라서 분수만의 세계에는 모일 곳이 없습니다(1장 §4). 그러니 「모인다」는 실수가 무엇인지를 정하는 성질에서 나와야 합니다. 먼저 말을 정합니다.</p>
+<ul class="xp">
+  <li><b>단조증가</b> — 모든 n 에서 aₙ ≤ aₙ₊₁ 인 수열(항이 줄지 않습니다).</li>
+  <li><b>상계</b> — 모든 항이 B 이하일 때 B 를 그 수열의 상계라 부릅니다(예: 1 − 1/n 의 상계는 1, 1.5, 7 모두). 상계가 있으면 「위로 막혔다」고 합니다.</li>
+  <li><b>최소 상계</b> — 상계 가운데 가장 작은 것(1 − 1/n 의 최소 상계는 1).</li>
+</ul>
+<p>1장 §5 에서 받아들인 「실수에는 빈자리가 없다」의 정확한 모양이 다음입니다.</p>
+<div class="key"><b>완비성 (받아들이는 사실).</b> 위로 막힌 실수의 모임에는 최소 상계가 (실수 안에) 있습니다.<br>
+<b>이름의 뜻.</b> 「완비」는 빈자리 없이 채워졌다는 뜻입니다. 분수만의 모임 {q : q² &lt; 2} 는 위로 막혀 있지만 분수 중에는 최소 상계가 없습니다(최소 상계는 √2 일 것입니다). 실수는 그 빈자리를 메운 수 체계라 이 성질이 성립합니다.</div>
+<div class="key"><b>정리 (단조수렴).</b> 단조증가이고 위로 막힌 수열 aₙ 은 수렴합니다.<br>
+<b>증명.</b> 항들의 모임에 완비성을 쓰면 최소 상계 L 이 있습니다. L 은 상계이므로 모든 n 에서 aₙ ≤ L 입니다. ε &gt; 0 이 주어졌다고 합니다. L − ε 은 L 보다 작아서 상계가 아니므로(L 이 최소 상계라서) L − ε 보다 큰 항 aₙ₀ 이 있습니다. n ≥ n₀ 이면 단조증가에서 aₙ₀ ≤ aₙ 이고 aₙ ≤ L 이므로 L − ε &lt; aₙ ≤ L, 곧 |aₙ − L| &lt; ε 입니다. 따라서 aₙ → L 입니다. ∎</div>
+<p>예를 들어 aₙ = 1 − 1/n 은 단조증가이고 1 이 상계이므로 수렴하며, 극한값은 최소 상계 1 입니다(§2 의 방식으로도 보입니다). 이 정리가 모르는 극한값을 <b>존재한다</b>고 말해 주는 도구라는 점이 쓸모입니다. 다음 절에서는 α₀ ≤ α₁ ≤ … 가 어디로 모이는지 미리 알지 못하지만 이 정리 덕에 어딘가로 모인다고 말할 수 있습니다.</p>
+<div class="qna" data-q="왜 완비성은 증명하지 않고 받아들이나요?">완비성은 실수가 무엇인지를 정하는 약속에 가까운 성질입니다. 실수를 소수점 수나 수직선의 빈틈없는 점으로 세우는 방식에 따라 증명이 되기도 하고 약속이 되기도 하는데, 이 문서는 실수를 1장에서 수직선의 점으로 받아들였으므로 그 약속의 정확한 꼴을 여기서 받아들입니다. §11 의 받아들인 사실에 올립니다.</div>
+<div class="bridge">이제 사잇값 정리를 증명할 재료가 모였습니다. 연속의 정의(§5), 합의 규칙(§3), 위로 막힌 증가 수열이 모인다는 사실(§7), 그리고 베르누이 부등식(§6)입니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>사잇값 정리 — 구간을 반으로 나눠 가두며 증명하기</h2>
+<p>14장 §8 의 이분법은 근이 든 구간을 반으로 나눠 가며 좁히는 방법이었고, 사잇값 정리는 근이 있다는 것을 알려 주었지만 그 증명은 받아 썼습니다. 이분법 자체가 증명입니다. 가운데 점에서 부호를 보고 반을 고르는 일을 끝없이 되풀이하면 구간이 한 점으로 모입니다. 그 점이 근임을 §5 의 부호 지킴과 §7 의 단조수렴으로 보입니다.</p>
+<div class="key"><b>정리 (사잇값 정리, 한 가지 꼴).</b> f 가 [s, t] 에서 연속이고 f(s) &lt; 0 &lt; f(t) 이면, s 와 t 사이에 f(c) = 0 인 c 가 있습니다.<br>
+<b>증명.</b> 1) <u>구간 만들기.</u> α₀ = s, β₀ = t 로 시작합니다. k 번째 구간 [αₖ, βₖ] 의 가운데 점 mₖ = (αₖ + βₖ)/2 에서 f(mₖ) = 0 이면 c = mₖ 로 끝입니다. f(mₖ) &lt; 0 이면 αₖ₊₁ = mₖ, βₖ₊₁ = βₖ 로, f(mₖ) &gt; 0 이면 αₖ₊₁ = αₖ, βₖ₊₁ = mₖ 로 놓습니다. 끝나지 않는다고 하면 귀납법으로 모든 k 에서 f(αₖ) &lt; 0 &lt; f(βₖ) 이고(k = 0 에서 참이고, 새 구간의 두 끝 중 하나는 mₖ 인데 f(mₖ) 의 부호가 정확히 그쪽을 채웁니다) 구간 길이는 βₖ − αₖ = (t − s)/2ᵏ 입니다.<br>
+2) <u>한 점으로 모이기.</u> αₖ 는 단조증가이고 t 가 상계이므로 §7 에서 어떤 c 에 수렴합니다. 또 s ≤ αₖ ≤ c ≤ t 입니다. 베르누이 부등식에서 u = 1 로 놓으면 2ᵏ ≥ 1 + k 이므로 (t − s)/2ᵏ ≤ (t − s)/(1 + k) 이고, 이는 k 가 크면 어떤 ε 보다도 작아집니다. 따라서 (t − s)/2ᵏ → 0 이고, βₖ = αₖ + (t − s)/2ᵏ 에 §3 의 합의 규칙을 쓰면 βₖ → c + 0 = c 입니다.<br>
+3) <u>f(c) = 0.</u> 귀류법으로 f(c) &gt; 0 이라 가정합니다. §5 의 부호 지킴(ε = f(c))에서 δ 가 나오고 |x − c| &lt; δ 인 구간 안의 x 는 모두 f(x) &gt; 0 입니다. 그런데 αₖ → c 이므로 k 가 크면 |αₖ − c| &lt; δ 이고, 그러면 f(αₖ) &gt; 0 인데 1) 에서 f(αₖ) &lt; 0 이었으니 모순입니다. f(c) &lt; 0 이라 가정하면 βₖ 로 같은 일을 해(f(βₖ) &gt; 0 이었으므로) 모순을 얻습니다. 따라서 f(c) = 0 입니다. ∎</div>
+<p>0 이 아닌 값 y 에서도 같습니다. f(s) &gt; 0 &gt; f(t) 이면 −f 에, 0 대신 y 이면 f − y 에 이 정리를 쓰면 됩니다. f − y 도 연속이기 때문입니다(|(f − y)(x) − (f − y)(p)| = |f(x) − f(p)|). 이렇게 f(s) 와 f(t) 사이의 모든 값 y 를 f 가 지납니다.</p>
+<p>이제 7장 §5 의 약속을 갚습니다. f(x) = 2ˣ − 1000 은 §6 에서 모든 점에서 연속이고 f(9) = 512 − 1000 &lt; 0 &lt; f(10) = 1024 − 1000 입니다. 그러므로 9 와 10 사이에 2ᶜ = 1000 인 c 가 있습니다. 2ˣ 는 늘어나기만 하므로(나) c 는 하나뿐이고, 이것이 log₂ 1000 입니다. 7장 §5 가 「있다고 받아들입니다」라고 한 것이 이제 §5·§6·§7 과 (자연수에 끝이 없다는 사실, 실수 지수의 지수법칙, 2ˣ 의 증가)에 기대어 증명되었습니다.</p>
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 구간을 반으로 나눠 근을 가두기 (연속이 아닌 함수에서는 무엇이 깨지는가)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>첫 함수(2ˣ − 1000, [9, 10])에서 나눈 횟수 k 를 0 부터 올려 보세요. 구간 길이가 한 번마다 절반이 되고 f(αₖ) &lt; 0 &lt; f(βₖ) 가 끝까지 유지됩니까? 구간 길이가 1/1000 보다 작아지는 첫 k 는 얼마입니까?</li>
+      <li>k 가 커질수록 αₖ 가 오른쪽으로만 움직이는지(단조증가), 그리고 로그로 따로 계산한 c 가 늘 [αₖ, βₖ] 안에 있는지 읽기 칸에서 확인하세요.</li>
+      <li>세 번째 함수(0.6 에서 −1 이 1 로 뛰는 점프)로 바꿔 k 를 올려 보세요. 두 끝은 한 점으로 모이는데 그 점에서 f 의 값이 0 입니까? 증명의 어느 단계(3)에서 연속이 필요했는지 읽기 칸에서 찾으세요.</li>
+    </ol></div>
+  <div class="tglab">함수 고르기</div>
+  <div class="tg" id="bt6"></div>
+  <canvas id="cv6" aria-label="수직선 위에 k 번째 구간을 차례로 쌓아 그린 그림. 위쪽은 함수의 그래프"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>함수의 그래프</span><span><span class="sw" style="background:var(--b)"></span>구간 [αₖ, βₖ]</span><span><span class="sw" style="background:var(--r)"></span>초록 선 = 근의 위치 c</span></div>
+  <div class="ctrl"><label for="s6k">나눈 횟수 k</label><input type="range" id="s6k" min="0" max="30" step="1" value="3"><output id="s6ko"></output></div>
+  <div class="btns"><button type="button" id="ba6">처음 값으로 되돌리기 (2ˣ − 1000, k = 3)</button></div>
+  <div class="read" id="rd6"></div>
+</div>
+<div class="qna" data-q="이분법이 한 번 나눌 때마다 소수 몇 자리씩 정확해지나요?">구간 길이가 매번 절반이 되므로 10 배 정확해지려면 평균 3.3 번(2ᵏ = 10 에서 k ≈ 3.32) 나눕니다. 소수 한 자리마다 3~4 번이 듭니다. 실험 6 에서 k 가 10 일 때 길이 1/1024 가 1/1000 아래로 내려오는 것을 볼 수 있습니다.</div>
+<div class="bridge">사잇값 정리의 증명은 §3·§5·§6·§7 을 모두 썼습니다. 다음은 연습으로 손을 풉니다. 연습 뒤에 심화로, 이 장에서 계속 모르는 극한값을 다루지 않고 수렴을 말하게 해 주는 코시 수열을 봅니다.</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>연습</h2>
+<p class="where">문제마다 전제를 적었습니다. <span id="tolrule"></span> 곱셈이나 계산식은 읽지 않으니 계산을 끝낸 수 하나로 적어 주세요. 소수점 자리에 쉼표를 쓴 1,571 처럼 쉼표 뒤가 세 자리인 수는 천 단위 쉼표와 헷갈려 받지 않으니 1571 처럼 붙여 적습니다. 음수는 −1012 처럼 앞에 부호를 붙입니다. 답을 쓴 뒤에 「풀이 보기」로 단계를 견주어 보세요.</p>
+<div id="exA"></div>
+<p class="where" id="advline"></p>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>심화 — 극한값을 모르고도 수렴을 말할 수 있을까, 코시 수열과 유리수의 구멍</h2>
+<p>수렴의 정의에는 극한값 L 이 들어 있어서, L 을 모르면 정의를 쓸 수 없습니다. 그런데 §7 의 단조수렴은 L 을 모르고도 수렴을 말해 주었습니다. 더 일반적으로, 항들 <b>끼리</b>의 거리만으로 수렴을 말할 수 있을까요? 뒤로 갈수록 항들이 서로 한없이 가까워지는 수열을 <b>코시 수열</b>이라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">코시 수열의 정의</span>
+  <math display="block"><mo>∀</mo><mi>ε</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mo>∃</mo><msub><mi>n</mi><mn>0</mn></msub><mo>,</mo><mo>∀</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>:</mo><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub><mo>⟹</mo><mo stretchy="false">|</mo><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false">|</mo><mo>&lt;</mo><mi>ε</mi><mo stretchy="false">)</mo></math>
+  <span class="note">i, j ≥ n₀ 는 i ≥ n₀ 이고 j ≥ n₀ 라는 뜻입니다. 수렴의 정의(§1)와 달리 극한값 L 이 어디에도 없습니다.</span>
+</div>
+<div class="key"><b>정리.</b> 수렴하는 수열은 코시 수열입니다.<br>
+<b>증명.</b> aₙ → L 이고 ε &gt; 0 이라 합니다. 허용 폭 ε/2 에 대한 번호를 n₀ 으로 잡으면 i, j ≥ n₀ 일 때 삼각부등식(§2)으로 |aᵢ − aⱼ| ≤ |aᵢ − L| + |L − aⱼ| &lt; ε/2 + ε/2 = ε 입니다. ∎</div>
+<p>거꾸로 <b>실수에서는 코시 수열이 반드시 수렴합니다.</b> 이 문서는 이 사실을 증명 없이 받아들입니다(완비성에서 따라 나오는 사실입니다, §11). 이것이 무엇을 주는지는 분수만의 세계와 견주면 드러납니다. 18장 <a href="./0019-math18-applications-of-derivatives.html#sec7">§7</a> 의 뉴턴법을 x² = 2 에 쓴 점화식 x₀ = 1, xₖ₊₁ = (xₖ + 2/xₖ)/2 로 항을 만들면 모두 분수입니다. 이 분수들이 서로 한없이 가까워지는데, 모일 곳은 √2 이고 √2 는 분수가 아닙니다(1장 §13.1). <b>분수의 세계에는 코시 수열이 모일 곳이 없는 구멍이 있고, 실수는 그 구멍을 메운 세계입니다.</b></p>
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 분수만으로 만든 줄이 √2 의 자리로 끝없이 모여드는 모습</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(k = 4)에서 xₖ 가 분수 몇 분의 몇이고, 소수점 아래 몇 자리까지 √2 와 같습니까? k 를 올릴 때마다 맞는 자리 수가 어떻게 변합니까?</li>
+      <li>읽기 칸의 xₖ² − 2 가 1/(분모)² 꼴로 나오는지 보세요. 이 값이 k 가 커질수록 얼마나 빨리 작아집니까?</li>
+      <li>ε 를 1/1000000 까지 줄여 보세요. 8 개의 항(x₀ ~ x₇)에서 「그 뒤의 모든 항끼리의 거리가 ε 보다 작은」 가장 이른 번호를 찾아 코시 조건이 몇 번째에서 시작되는지 읽으세요.</li>
+    </ol></div>
+  <div class="ctrl"><label for="s7k">항의 번호 k (xₖ 를 봅니다)</label><input type="range" id="s7k" min="0" max="7" step="1" value="4"><output id="s7ko"></output></div>
+  <div class="ctrl"><label for="s7e">허용 폭 ε = 1/m</label><input type="range" id="s7e" min="0" max="9" step="1" value="3"><output id="s7eo"></output></div>
+  <div class="btns"><button type="button" id="ba7">처음 값으로 되돌리기 (k = 4, ε = 1/10)</button></div>
+  <div class="read" id="rd7"></div>
+</div>
+<p>이 시험은 8 개 항만 본 것이어서, 이 줄이 코시 수열이라는 증명은 아닙니다. 이 줄이 코시 수열임은 xₖ 가 줄어드는 수열이고 √2 보다 큰 채로 아래로 막혀 있다는 데서 §7 의 단조수렴으로 나옵니다. 이 장은 그 계산을 하지 않고 시험에서 멈춥니다. 읽을 것은 모양입니다. 항은 모두 분수인데 거리가 줄어드는 곳은 분수가 아닙니다.</p>
+<div class="qna" data-q="코시 수열이 수렴한다는 것과 단조수렴 정리는 어떤 관계인가요?">둘 다 실수에 빈자리가 없다는 같은 성질에서 나옵니다. 단조수렴은 항이 한쪽으로만 움직일 때, 코시 조건은 방향과 상관없이 항들이 서로 모여들 때입니다. 코시 조건이 더 넓게 쓰이는 대신 증명에 한 단계가 더 듭니다. 이 장은 단조수렴만 증명하고 코시의 수렴은 받아들입니다.</div>
+<div id="exB"></div>
+</section>
+
+<section id="sec11">
+<h2><span class="no">11</span>이 장의 착지 — 「가까워진다」를 허용 폭으로 쓴 뒤 갚은 것들</h2>
+<p class="where">처음의 물음으로 돌아갑니다. 「가까워진다」는 어디까지가 약속이고 어디부터가 증명인가, 14장이 받아 쓴 합과 곱의 규칙·2의 x 제곱의 연속·사잇값 정리는 증명되는가.</p>
+<div class="bridge">14장은 수렴을 말로 약속했고(§1) 이 장이 그 약속을 ∀ 와 ∃ 로 썼습니다. 정의 한 줄에서 수렴과 발산의 증명(§2), 합과 곱의 규칙(§3), 함수의 극한(§4), 연속(§5)이 같은 모양으로 이어졌고, 그 위에서 2ˣ 가 끊기지 않음을 보였으며(§6), 완비성(§7)을 받아들여 사잇값 정리를 증명했습니다(§8). 앞 장이 미룬 것들을 이 장이 갚은 자리를 표로 모읍니다.</div>
+<div class="tbwrap"><table>
+<tr><th>앞 장이 미룬 것</th><th class="l">이 장에서 갚은 자리</th><th class="l">절</th></tr>
+<tr><td>14장 §1 「ε 를 정하면 n₀ 이 따라온다」</td><td class="l">∀ε ∃n₀ 로 기호화하고 증명 틀을 세웠다</td><td class="l">§1 §2</td></tr>
+<tr><td>14장 §3 반경 d</td><td class="l">δ 로 적고 ε-δ 증명 셋을 썼다</td><td class="l">§4</td></tr>
+<tr><td>14장 §4 합·곱·상수배의 극한</td><td class="l">허용 폭 쪼개기로 수열에서 증명했다(몫·함수 꼴은 받아들임)</td><td class="l">§3</td></tr>
+<tr><td>14장 §8 연속의 세 조건</td><td class="l">ε-δ 한 줄로 썼다</td><td class="l">§5</td></tr>
+<tr><td>7장 §5, 14장 §8, 17장 §8 「2ˣ 는 끊기지 않는다」</td><td class="l">모든 점에서 연속임을 증명했다</td><td class="l">§6</td></tr>
+<tr><td>14장 §8 사잇값 정리, 7장 §5 「2의 x 제곱 = 1000 인 x 가 있다」</td><td class="l">이분법과 단조수렴으로 증명하고 c 가 9 와 10 사이에 있음을 보였다</td><td class="l">§8</td></tr>
+<tr><td>24장 「가까워진다」의 직관</td><td class="l">0.999… 가 가리키는 극한값이 1 임을 정의로 증명했다</td><td class="l">§2</td></tr>
+</table></div>
+<p>이 장이 <b>받아들인 것</b>을 적어 둡니다. 첫째, 어떤 실수가 주어져도 그보다 큰 자연수가 있다는 것(§2, §6, §8). 둘째, 실수 지수에서도 지수법칙이 성립하고 2ˣ 는 입력이 늘면 출력도 늘며 n 번 곱해 2 가 되는 양수가 있다는 것(7장 §3·§4에서 받은 것, §6). 셋째, 위로 막힌 실수의 모임에는 최소 상계가 있다는 완비성(§7, 1장 §5 의 정확한 꼴). 넷째, 몫의 규칙과 함수 꼴의 합·곱·몫 규칙, 그리고 이에서 따라 나오는 「연속함수의 합·곱은 연속」(§3, §5, 실험 6 의 x³ − 2 가 연속이라는 것). 다섯째, 실수에서는 코시 수열이 수렴한다는 것(§10). 이 장은 닫힌 구간에서 연속인 함수가 최댓값과 최솟값을 갖는다는 정리(18장이 받아들인 것)를 증명하지 않습니다. 이 장이 <b>증명한 것</b>은 수렴과 발산의 증명 틀과 극한값이 하나뿐이라는 것, (−1)ⁿ 의 발산, 0.999… = 1(§2), 수열의 합·곱·상수배의 규칙(§3), 세 함수의 ε-δ 극한(§4), 연속의 부호 지킴(§5), 베르누이 부등식과 2ˣ 의 연속(§6), 단조수렴(§7), 사잇값 정리와 2ᶜ = 1000 인 c 의 존재(§8), 수렴하는 수열은 코시 수열이라는 것(§10)입니다. 실험의 ✓ 는 증명이 아니라 숫자 몇 개의 시험입니다.</p>
+<div class="tbwrap"><table>
+<tr><th>주제</th><th class="l">핵심 문장</th><th class="l">절</th></tr>
+<tr><td>수렴</td><td class="l">∀ε &gt; 0 ∃n₀ : n ≥ n₀ ⟹ |aₙ − L| &lt; ε. ε 가 정해진 뒤 n₀ 이 따라온다</td><td class="l">§1 §2</td></tr>
+<tr><td>극한 규칙</td><td class="l">허용 폭을 쪼개 두 약속을 함께 채우면 합과 곱의 극한은 극한값의 합과 곱이다</td><td class="l">§3</td></tr>
+<tr><td>함수의 극한</td><td class="l">∀ε ∃δ : 0 &lt; |x − p| &lt; δ ⟹ |f(x) − L| &lt; ε</td><td class="l">§4</td></tr>
+<tr><td>연속</td><td class="l">극한의 L 자리에 f(p) 를 넣은 것. 연속은 부호를 지킨다</td><td class="l">§5</td></tr>
+<tr><td>2ˣ 의 연속</td><td class="l">2^(1/n) ≤ 1 + 1/n 에서 |2ˣ − 2ᵖ| &lt; 2ᵖ/n, 곧 δ = 1/n</td><td class="l">§6</td></tr>
+<tr><td>완비성과 사잇값</td><td class="l">위로 막힌 증가 수열은 모인다. 이분법의 구간은 한 점으로 모이고 그 점이 근이다</td><td class="l">§7 §8</td></tr>
+<tr><td>코시 수열</td><td class="l">서로 가까워지는 수열. 분수의 세계에는 모일 곳이 없는 구멍이 있다</td><td class="l">§10</td></tr>
+</table></div>
+<h3>26장으로 건너가는 다리</h3>
+<p>이 장은 ∀ 와 ∃ 를 쓰는 법을 정의 속에서 익혔습니다. 같은 기호가 증명의 문장을 만들고 부정하는 법(§2 의 「수렴하지 않는다」)까지 보았습니다. 26장 <a href="../../math.html#scene=ch26_01">「수학의 여정」</a>(아직 이 문서 모양이 아닌 장면 화면으로 열립니다)은 1장에서 시작한 수 체계의 여정과 이 장까지 만든 도구를 한 번에 돌아봅니다. 1장이 「실수에는 빈자리가 없다」고 받아들이고 출발한 자리를, 이 장이 완비성(§7)이라는 이름으로 다시 만났습니다.</p>
+<p><a href="../../math.html#scene=ch26_01"><b>▶ 26장 「수학의 여정」으로 가기</b></a>(아직 이 문서 모양이 아닌 장면 화면으로 열립니다)</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0025-math24-set-theory.html">← 이전 (24장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* 수학 실험실 · 24장 집합론 */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),code:cv('--code')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=typeof r==='function'?Math.round(r(W,mob)):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
+function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
+function th(t){var m=String(t).match(/^([−-]?)(\d+)(\.\d+)?$/);if(!m||m[2].length<5)return t;return m[1]+m[2].replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+(m[3]||'');}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return th(fm(v,a<1?(d||3)+1:(d||3)));
+  var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e);if(Math.abs(+m.toFixed(d||2))>=10){e+=1;m=v/Math.pow(10,e);}
+  var sg=e<0?'⁻':'',ds=String(Math.abs(e)).split('').map(function(c){return SUP.charAt(+c);}).join('');return fm(m,d||2)+' × 10'+sg+ds;}
+function sg(v){return v<0?'−'+(-v):String(v);}
+function pg(v){return v<0?'(−'+(-v)+')':String(v);}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function PJ(s,p){return J(s,p).slice(String(s).length+1);}
+function RO(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '036'.indexOf(d)>=0?'으로':'로';}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function isqrt(n){var s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)*(s+1)<=n)s++;return s;}
+function T(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  s=fj(s);var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));
+  x.textAlign='left';x.lineWidth=5;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();return {l:l,r:l+w,y:Y};}
+function arrow(g,x1,y1,x2,y2,col,w){var x=g.x;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();}
+function dot(g,X,Y,r,col,ring){var x=g.x;x.beginPath();x.arc(X,Y,r,0,7);if(ring){x.strokeStyle=col;x.lineWidth=3;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-r);x.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);x.lineTo(X+r,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath();}
+function unpress(id){[].forEach.call($(id).children,function(c){c.setAttribute('aria-pressed','false');});}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function btnRow(id,names,fn,sel){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel?'true':'false')+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});fn(i);});}
+function pj(tail){var ch=tail.charAt(tail.length-1),b=false,r=false;
+  if(ch>='0'&&ch<='9'){b='013678'.indexOf(ch)>=0;r='178'.indexOf(ch)>=0;}
+  else if('₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)>=0){var q='₀₁₂₃₄₅₆₇₈₉'.indexOf(ch);b='013678'.indexOf(String(q))>=0;r='178'.indexOf(String(q))>=0;}
+  else if('²³'.indexOf(ch)>=0){b=true;r=false;}
+  else if(/[lmnrLMNR]/.test(ch)){b=true;r=/[lrLR]/.test(ch);}
+  return {b:b,r:r};}
+function fj(s){return String(s).replace(/((?:\([^()]*\)|[0-9A-Za-zψπ₀-₉θαβφ°′²³])(?:<\/b>)?) (으로|로|을|를|은|는|이|가|와|과)(?=[\s,.)\]:<]|$)/g,function(m,d,p,off,str){var dd=d.replace('</b>',''),inner=dd.charAt(0)==='('?dd.slice(1,-1).replace(/[^0-9A-Za-z₀-₉²³]/g,''):dd;if(!inner)return m;var z=/′\)?$/.test(dd)?{b:true,r:false}:pj(inner),fq=str.slice(0,off+dd.length).match(/(\d+)\/\d+$/),b,r;if(fq)z=pj(fq[1].slice(-1));b=z.b;r=z.r;
+  var k={'을':b?'을':'를','를':b?'을':'를','은':b?'은':'는','는':b?'은':'는','이':b?'이':'가','가':b?'이':'가','와':b?'과':'와','과':b?'과':'와','로':(r||!b)?'로':'으로','으로':(r||!b)?'로':'으로'}[p];return d+' '+k;});}
+function out(id,t){var e=$(id);if(e)e.textContent=fj(t);}
+function row(a){return a.map(function(r){return '<div class="row">'+r+'</div>';}).join('');}
+function fr(n,d){if(d<0){n=-n;d=-d;}var g0=gcd(n,d)||1;return {n:n/g0,d:d/g0};}
+function fadd(p,q){return fr(p.n*q.d+q.n*p.d,p.d*q.d);}
+function fstr(f){return f.d===1?sg(f.n):sg(f.n)+'/'+f.d;}
+function fi(n){return {n:n,d:1};}
+function fmul(p,q){return fr(p.n*q.n,p.d*q.d);}
+function fsub(p,q){return fadd(p,{n:-q.n,d:q.d});}
+function fval(p){return p.n/p.d;}
+function fp(p){return p.n<0?'('+fstr(p)+')':fstr(p);}
+function feq(p,q){return p.n===q.n&&p.d===q.d;}
+function ri(v){return Math.round(v*1e9)/1e9;}
+function base2(same,txt){return '<span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값('+txt+')에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span>';}
+function exq(v,d){var t=fm(v,d);if(t==='—')return false;return Math.abs(parseFloat(t.replace('−','-'))-v)<=1e-12*Math.max(1,Math.abs(v));}
+function Ed(v,d){return (exq(v,d)?'= ':'≈ ')+fm(v,d);}
+function Pt(x,y,d){d=d==null?3:d;return (exq(x,d)&&exq(y,d)?'= ':'≈ ')+'('+fm(x,d)+', '+fm(y,d)+')';}
+function actBtns(id,names,fns){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fns[+b.getAttribute('data-i')]();});}
+function setAB(ids,vals){ids.forEach(function(id,i){var el=$(id);setv(id,clamp(vals[i],parseFloat(el.min),parseFloat(el.max)));});}
+function nb(t){return String(t).replace(/ /g,'\u00a0');}
+function setS(id,v){var el=$(id),mn=parseFloat(el.min),mx=parseFloat(el.max),st=parseFloat(el.step)||1;el.value=String(clamp(Math.round(v/st)*st,mn,mx));}
+var PI=Math.PI;
+function rad(t){return t*PI/180;}
+function sqs(n){if(n===0)return '0';var r=isqrt(n);return r*r===n?'√'+n+' = '+r:'√'+n+' ≈ '+fm(Math.sqrt(n),3);}
+function sq2(v){return pg(v)+'²';}
+function z0(v){return Math.abs(v)<1e-12?0:v;}
+function lbox(g,s0,X,Y,al,sz,bold){var x=g.x,w;x.save();x.font=(bold?'700 ':'')+sz+'px '+FONT;w=x.measureText(fj(s0)).width;x.restore();
+  var l=al==='left'?X:(al==='right'?X-w:X-w/2);if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));return {l:l,r:l+w,t:Y-8,b:Y+8};}
+function hit2(A,B){return !(A.r<B.l||A.l>B.r||A.b<B.t||A.t>B.b);}
+function sup(n){return String(n).split('').map(function(c){return c==='-'?'⁻':SUP.charAt(+c);}).join('');}
+function gp(v){var a=Math.abs(Math.round(v)),s=String(a);if(a>=10000)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');return (v<0?'−':'')+s;}
+function dx(v){var a=Math.abs(v),d;if(a<1e-12)return 0;for(d=0;d<=6;d++){if(Math.abs(+(a.toFixed(d))-a)<=2e-14*Math.max(1,a))return d;}return -1;}
+function fv(v){var a=Math.abs(v),d;if(a<1e-12)return '0';if(a>=1e7||a<0.001)return sci(v,3);if(a>=10000&&Math.abs(v-Math.round(v))<1e-9*a)return gp(v);d=dx(v);return fm(v,d>=0?d:6);}
+function exv(v){var a=Math.abs(v);if(a<1e-12)return true;return a>=0.001&&a<1e7&&dx(v)>=0;}
+function ap(v){return (exv(v)?'':'약 ')+fv(v);}
+function lst(arr){return arr.map(fv).join(', ')+(arr.every(exv)?'':' (소수 여섯 자리에서 반올림한 값)');}
+function N6(v){return (exv(v)?'= ':'≈ ')+fv(v);}
+function fa(v){var a=Math.abs(v);if(a<1e-12)return '0';if(a>=1e7||a<0.001)return sci(v,3);return th(fm(v,6));}
+function NA(v,irr){return irr===false?N6(v):(Math.abs(v)<1e-12?'= 0':'≈ '+fa(v));}
+function wd(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '013678'.indexOf(d)>=0?'과':'와';}
+function f5(v){return (Math.abs(v-Math.round(v*1e5)/1e5)<=1e-12*Math.max(1,Math.abs(v))?'= ':'≈ ')+fm(v,5);}
+function MI(lo,hi){return '<math><msubsup><mo>∫</mo><mi>'+lo+'</mi><mi>'+hi+'</mi></msubsup></math>';}
+function N6z(v){return Math.abs(v)<1e-12?'= 0':N6(v);}
+function cmp2(a,b){var d=6,sa=fm(a,d),sb2=fm(b,d);while(sa===sb2&&a!==b&&d<14){d++;sa=fm(a,d);sb2=fm(b,d);}
+  var ex2=function(v,q){return Math.abs(parseFloat(q.replace('−','-'))-v)<=1e-15*Math.max(1,Math.abs(v));};
+  return [(ex2(a,sa)?'= ':'≈ ')+sa,(ex2(b,sb2)?'= ':'≈ ')+sb2];}
+function cmpP(a,b){return (Math.abs(a)>=0.001&&Math.abs(b)>=0.001)?cmp2(a,b):[N6(a),N6(b)];}
+function near(a,b){return Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));}
+function ticks(lo,hi,cnt){var span=(hi-lo)||1,raw=span/cnt,mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),q=raw/mag,st=(q<1.5?1:q<3.5?2:q<7.5?5:10)*mag,o=[],v=Math.ceil(lo/st-1e-9)*st;
+  for(;v<=hi+st*1e-6;v+=st)o.push(Math.round(v/st)*st);return {st:st,v:o};}
+function tt(v){if(Math.abs(v)<1e-12)return '0';return Math.abs(v)>=1e5?sci(v,2):fv(v);}
+function sb(n){return String(n).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'.charAt(+c);}).join('');}
+function padB(b,q){return {l:b.l-q,r:b.r+q,t:b.t-q,b:b.b+q};}
+function zz(v){return Math.abs(v)<1e-12?0:v;}
+function pwr(b,e){var r=Math.round(e);if(Math.abs(e-r)<1e-12)return b+sup(r);return b+'<sup>'+fm(e,1)+'</sup>';}
+function nl(n){if(n>=1e7)return '10'+sup(Math.round(Math.log(n)/Math.LN10));return gp(n);}
+function lab(g,pl,s,X,Y,cands,col,bold,F){g.F=F||12;var all=cands.slice(),i,c,al,bx,best=null,bs=1e9,sc,fn=function(q){if(hit2(bx,q))sc+=(q.lbl?50:(q.w||1));};
+  [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]].forEach(function(d){[14,22,32,44,62].forEach(function(r){all.push([d[0]*r,d[1]*r*0.7,d[0]<0?'right':(d[0]>0?'left':'center')]);});});
+  for(i=0;i<all.length;i++){c=all[i];al=c[2]||'left';bx=padB(lbox(g,s,X+c[0],Y+c[1],al,g.F,bold),4);sc=0;pl.forEach(fn);
+    sc+=Math.sqrt(c[0]*c[0]+c[1]*c[1])*0.03;if(sc<bs){bs=sc;best=c;}}
+  al=best[2]||'left';bx=padB(lbox(g,s,X+best[0],Y+best[1],al,g.F,bold),4);bx.lbl=true;pl.push(bx);
+  var ub=lbox(g,s,X+best[0],Y+best[1],al,g.F,bold),qx=clamp(X,ub.l,ub.r),qy=clamp(Y,ub.t,ub.b);
+  if(Math.hypot(qx-X,qy-Y)>16){var cx=g.x;cx.save();cx.strokeStyle=col;cx.globalAlpha=0.75;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(qx,qy);cx.stroke();cx.restore();}
+  T(g,s,X+best[0],Y+best[1],col,al,bold);}
+
+function pressed(id,i){[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+function snapTo(id,v){var el=$(id),mn=parseFloat(el.min),mx=parseFloat(el.max),st=parseFloat(el.step)||1;el.value=String(+(clamp(Math.round(v/st)*st,mn,mx)).toFixed(8));}
+function z9(v){return Math.abs(v)<1e-9?0:v;}
+function dotBox(X,Y,r){return {l:X-r,r:X+r,t:Y-r,b:Y+r};}
+
+
+/* ── 이 장의 도구 ── */
+function rd(id,html){var e=$(id);if(e)e.innerHTML=fj(html);}
+function gb(v){return th(String(v).replace('-','−'));}
+function sgn(v){return v<0?'−'+gb(-v):gb(v);}
+function pgn(v){return v<0?'(−'+gb(-v)+')':gb(v);}
+function yn(b){return b?'있습니다':'없습니다';}
+function inSet(arr,v){return arr.indexOf(v)>=0;}
+
+
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/%/.test(s))return {err:'% 기호는 읽지 않습니다. 20 % 는 0.2 처럼 소수나 분수로 바꿔 적어 주세요.'};
+  if(/[°도]\s*$/.test(s))return {err:'단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 5 × 2 대신 10).'};
+  if(/\d\s+\d+\s*\/\s*\d/.test(s))return {err:'대분수(1 1/4)는 읽지 않습니다. 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이에 띄어쓰기가 있어 하나의 수로 읽을 수 없습니다. 띄어쓰기를 빼고 적어 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. π 를 3.14159… 로 계산한 소수로 적어 주세요(예: π/2 는 1.571).'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1,125 가 아니라 1125 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>'+(it.adv?'심화 문제 ':'문제 ')+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);it.list=list;h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=fj(h);}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+
+/* ═════ 25장 도구 ═════ */
+var MS=[1,2,5,10,20,50,100,200,500,1000];
+function mAt(id){return MS[Math.round(val(id))];}
+function epsT(m){return '1/'+gb(m);}
+function lg(v){return Math.log(v)/Math.LN10;}
+function fabs(f){return {n:Math.abs(f.n),d:f.d};}
+function lessInv(f,m){return Math.abs(f.n)*m<f.d;}          /* |f| < 1/m 인가 (정수끼리 비교) */
+function fdec(f,dg){var v=Math.abs(f.n)/f.d;return v===0?'0':(v<0.001?sci(v,3):fm(v,dg||6));}
+function firstN(test,cap){var n,c=cap||400000;for(n=1;n<=c;n++){if(test(n))return n;}return -1;}
+/* 로그 눈금 번호 배열(정수만, 중복 없음) */
+function logPts(nmax,cnt){var a=[],seen={},i,n;for(i=0;i<=cnt;i++){n=Math.max(1,Math.round(Math.pow(nmax,i/cnt)));if(!seen[n]){seen[n]=1;a.push(n);}}return a;}
+function frame(g,ml,mr,mt,mb){return {l:ml,r:g.W-mr,t:mt,b:g.H-mb,w:g.W-mr-ml,h:g.H-mb-mt};}
+function axisBox(g,f){var x=g.x,k=g.col;x.save();x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(f.l,f.t);x.lineTo(f.l,f.b);x.lineTo(f.r,f.b);x.stroke();x.restore();}
+
+/* ═════ 실험 1 · 수렴의 정의 ═════ */
+var SQ=[
+ {nm:'1 + 1/n',L:1,Lt:'1',a:function(n){return fr(n+1,n);},yv:[0.5,2.2],cap:1e9,
+  form:function(m,n0){return '|aₙ − 1| = 1/n &lt; 1/'+gb(m)+' ⟺ n &gt; '+gb(m)+' → n₀ = '+gb(m)+' + 1 = '+gb(n0);},fn0:function(m){return m+1;}},
+ {nm:'(2n + 1)/(n + 3)',L:2,Lt:'2',a:function(n){return fr(2*n+1,n+3);},yv:[0.5,2.3],cap:1e9,
+  form:function(m,n0){return '|aₙ − 2| = 5/(n + 3) &lt; 1/'+gb(m)+' ⟺ n &gt; 5 × '+gb(m)+' − 3 = '+gb(5*m-3)+' → n₀ = '+gb(n0);},fn0:function(m){return Math.max(1,5*m-2);}},
+ {nm:'0.99…9 (9 가 n 개)',L:1,Lt:'1',a:function(n){var q=Math.pow(10,n);return fr(q-1,q);},yv:[0.55,1.1],cap:14,
+  form:function(m,n0){return '|sₙ − 1| = 10⁻ⁿ &lt; 1/'+gb(m)+' ⟺ 10ⁿ &gt; '+gb(m)+' → n₀ = '+gb(n0);},fn0:function(m){var n=1;while(Math.pow(10,n)<=m)n++;return n;}},
+ {nm:'(−1)ⁿ',L:0,Lt:'',a:function(n){return fi(n%2?-1:1);},yv:[-1.7,1.7],cap:60,form:null,fn0:null}
+];
+var LCAND=[0,1,-1];
+var K1=0,C1=0;
+function n0of(S,m){var n=firstN(function(nn){return lessInv(fabs(fsub(S.a(nn),fi(S.L))),m);},400000);return n;}
+function draw1(){
+  var m=mAt('s1e'),S=SQ[K1],Lc=K1===3?LCAND[C1]:S.L,g,x,k,f,n0=null,nmax,pts,i,n,ymap,xmap,eps=1/m,rows=[],err,nout=0,nin=0,lastOut=0,ok0,seqN;
+  out('s1eo',epsT(m));
+  $('lc1lab').hidden=K1!==3;$('lc1').hidden=K1!==3;
+  if(K1<3)n0=n0of(S,m);
+  g=G('cv1',0.5,0.78);x=g.x;k=g.col;g.F=12;f=frame(g,50,14,16,34);
+  nmax=K1===3?60:Math.pow(10,Math.ceil(lg(Math.max(100,n0*1.5))));
+  pts=nmax<=400?(function(){var a=[];for(i=1;i<=nmax;i++)a.push(i);return a;})():logPts(nmax,300);
+  if(n0&&pts.indexOf(n0)<0){pts.push(n0);pts.sort(function(a,b){return a-b;});}
+  if(n0&&n0>1&&pts.indexOf(n0-1)<0){pts.push(n0-1);pts.sort(function(a,b){return a-b;});}
+  xmap=function(nn){return f.l+lg(nn)/lg(nmax)*f.w;};
+  ymap=function(v){return f.b-(v-S.yv[0])/(S.yv[1]-S.yv[0])*f.h;};
+  axisBox(g,f);
+  /* 허용 폭 띠 */
+  var yt=ymap(Lc+eps),yb=ymap(Lc-eps),hh=Math.max(3,yb-yt),yc=(yt+yb)/2;
+  x.fillStyle=rgba(k.b,0.18);x.fillRect(f.l,yc-hh/2,f.w,hh);
+  x.strokeStyle=k.b;x.lineWidth=1.2;x.beginPath();x.moveTo(f.l,yc-hh/2);x.lineTo(f.r,yc-hh/2);x.moveTo(f.l,yc+hh/2);x.lineTo(f.r,yc+hh/2);x.stroke();
+  x.save();x.setLineDash([5,4]);x.strokeStyle=k.d;x.lineWidth=1;x.beginPath();x.moveTo(f.l,ymap(Lc));x.lineTo(f.r,ymap(Lc));x.stroke();x.restore();
+  if(n0){x.save();x.setLineDash([6,4]);x.strokeStyle=k.d;x.lineWidth=2;x.beginPath();x.moveTo(xmap(n0),f.t);x.lineTo(xmap(n0),f.b);x.stroke();x.restore();}
+  for(i=0;i<pts.length;i++){n=pts[i];err=lessInv(fabs(fsub(S.a(n),fi(Lc))),m);
+    dot(g,xmap(n),ymap(fval(S.a(n))),3.2,K1===3?(err?k.r:k.f):(n0&&n>=n0?k.r:k.f),false);}
+  /* 눈금 글자 */
+  for(i=0;i<=Math.round(lg(nmax));i++){var nn=Math.pow(10,i);T(g,i===0?'1':(i===1?'10':'10'+sup(i)),xmap(nn),f.b+14,k.soft,'center',false);}
+  T(g,'번호 n (로그 눈금)',f.r,f.b+27,k.soft,'right',false);
+  T(g,'L = '+fm(Lc,0),f.l+4,ymap(Lc)-9,k.d,'left',true);
+  if(n0)T(g,'n₀ = '+gb(n0),xmap(n0)+5,f.t+9,k.d,'left',true);
+  T(g,fm(S.yv[1],1),f.l-4,f.t+4,k.soft,'right',false);T(g,fm(S.yv[0],1),f.l-4,f.b,k.soft,'right',false);
+  /* 읽기 칸 */
+  if(K1<3){
+    var n0f=S.fn0(m),prev=n0>1?fabs(fsub(S.a(n0-1),fi(S.L))):null,cur=fabs(fsub(S.a(n0),fi(S.L))),cap=Math.min(n0+3000,S.cap),allOk=true;
+    for(n=n0;n<=cap;n++){if(!lessInv(fabs(fsub(S.a(n),fi(S.L))),m)){allOk=false;break;}}
+    rows.push('<span>수열 aₙ = '+S.nm+' , 극한값 L = '+S.Lt+' , 허용 폭 ε = '+epsT(m)+' = '+fm(eps,4)+'</span>');
+    rows.push('<span>식으로 푼 번호 : '+S.form(m,n0f)+'</span>');
+    rows.push('<span>항을 하나씩 확인해 찾은 가장 작은 번호 n₀ = '+gb(n0)+' → 식의 번호와 '+(n0===n0f?'같습니다 '+ok(true):'다릅니다 '+ok(false))+'</span>');
+    rows.push('<span>'+(prev?(gb(n0-1)+' 번째 항의 오차 '+fdec(prev,7)+' 은 ε 이상(폭 밖) '+ok(!lessInv(prev,m))+' , '):'')+gb(n0)+' 번째 항의 오차 '+fdec(cur,7)+' 는 ε 보다 작음(폭 안) '+ok(lessInv(cur,m))+'</span>');
+    rows.push('<span>n = '+gb(n0)+' ~ '+gb(cap)+' 의 항이 모두 폭 안 '+ok(allOk)+' (항 '+gb(cap-n0+1)+' 개를 확인한 시험입니다)</span>');
+  }else{
+    for(n=1;n<=60;n++){if(lessInv(fabs(fsub(S.a(n),fi(Lc))),m))nin++;else{nout++;lastOut=n;}}
+    rows.push('<span>수열 (−1)ⁿ : 홀수 번째 항 −1, 짝수 번째 항 1 , 극한값 후보 L = '+fm(Lc,0)+' , 허용 폭 ε = '+epsT(m)+' = '+fm(eps,4)+'</span>');
+    rows.push('<span>n = 1 ~ 60 의 항 가운데 폭 안 '+nin+' 개 , 폭 밖 '+nout+' 개 , 마지막으로 폭 밖에 있는 항은 '+lastOut+' 번째</span>');
+    rows.push('<span>항이 홀수 번째와 짝수 번째로 번갈아 나오므로 60 번 뒤에도 폭 밖의 항이 계속 나옵니다 → 「그 뒤의 모든 항이 폭 안」인 번호 n₀ 이 없습니다 '+ok(false)+' (L = '+fm(Lc,0)+' 은 극한값이 아닙니다. §2 가 어떤 L 도 안 된다고 증명합니다)</span>');
+  }
+  rd('rd1',row(rows)+base2(K1===0&&m===10,'수열 1 + 1/n , ε = 1/10'));
+}
+
+/* ═════ 실험 2 · 합과 곱의 규칙 ═════ */
+var K2=0;
+function aF(n){return fr(n+1,n);}   /* 1 + 1/n */
+function bF(n){return fr(3*n+2,n);} /* 3 + 2/n */
+function eA(n){return fabs(fsub(aF(n),fi(1)));}
+function eB(n){return fabs(fsub(bF(n),fi(3)));}
+function eS(n){return fabs(fsub(fadd(aF(n),bF(n)),fi(4)));}
+function eP(n){return fabs(fsub(fmul(aF(n),bF(n)),fi(3)));}
+function calc2(m,kind){
+  var n1,n2,n3=null,n0,etr,esm,sm,bad,okAll=true,n,cap;
+  if(kind===0){n1=firstN(function(n){return lessInv(eA(n),2*m);});n2=firstN(function(n){return lessInv(eB(n),2*m);});n0=Math.max(n1,n2);etr=eS;sm=firstN(function(n){return lessInv(eS(n),m);});}
+  else{n1=firstN(function(n){return lessInv(eA(n),8*m);});n2=firstN(function(n){return lessInv(eB(n),4*m);});n3=firstN(function(n){return lessInv(eB(n),1);});n0=Math.max(n1,n2,n3);etr=eP;sm=firstN(function(n){return lessInv(eP(n),m);});}
+  cap=n0+3000;for(n=n0;n<=cap;n++){if(!lessInv(etr(n),m)){okAll=false;break;}}
+  return {n1:n1,n2:n2,n3:n3,n0:n0,sm:sm,okAll:okAll,cap:cap,etr:etr};
+}
+function draw2(){
+  var m=mAt('s2e'),R=calc2(m,K2),g,x,k,f,xs,ys,i,nn,eps=1/m,rows=[],xm,ym;
+  out('s2eo',epsT(m));
+  g=G('cv2',0.5,0.78);x=g.x;k=g.col;g.F=12;f=frame(g,52,14,16,34);
+  var NM=Math.pow(10,4),YL=-5,YH=1;
+  xm=function(n){return f.l+lg(n)/lg(NM)*f.w;};ym=function(v){return f.b-(lg(v)-YL)/(YH-YL)*f.h;};
+  axisBox(g,f);
+  var i2;
+  for(i2=0;i2<=4;i2++){T(g,i2===0?'1':(i2===1?'10':'10'+sup(i2)),xm(Math.pow(10,i2)),f.b+14,k.soft,'center',false);}
+  for(i2=YL+1;i2<=0;i2++){T(g,i2===0?'1':'10'+sup(i2),f.l-4,ym(Math.pow(10,i2)),k.soft,'right',false);
+    x.save();x.strokeStyle=rgba(k.ax,0.25);x.lineWidth=1;x.beginPath();x.moveTo(f.l,ym(Math.pow(10,i2)));x.lineTo(f.r,ym(Math.pow(10,i2)));x.stroke();x.restore();}
+  T(g,'번호 n',f.r,f.b+27,k.soft,'right',false);T(g,'오차',f.l+2,f.t+2,k.soft,'left',false);
+  function curve(fn,col,w){x.strokeStyle=col;x.lineWidth=w||2;x.beginPath();var j,n,v,first=true;for(j=0;j<=160;j++){n=Math.pow(NM,j/160);v=fn(n);if(v<Math.pow(10,YL))continue;var X=xm(n),Y=ym(v);if(first){x.moveTo(X,Y);first=false;}else x.lineTo(X,Y);}x.stroke();}
+  curve(function(n){return 1/n;},k.b,2);curve(function(n){return 2/n;},k.d,2);
+  curve(K2===0?function(n){return 3/n;}:function(n){return (5*n+2)/(n*n);},k.f,3);
+  function hline(v,col,txt,dy){var Y=ym(v);x.save();x.setLineDash([5,4]);x.strokeStyle=col;x.lineWidth=1.3;x.beginPath();x.moveTo(f.l,Y);x.lineTo(f.r,Y);x.stroke();x.restore();T(g,txt,f.r-2,Y+dy,col,'right',true);}
+  hline(eps,k.f,'ε = '+epsT(m),-8);
+  if(K2===0){hline(eps/2,k.ax,'ε/2',9);}else{hline(eps/4,k.ax,'ε/4',9);hline(eps/8,k.ax,'ε/8',-8);}
+  function vline(n,col,txt,row,w){var X=xm(n);x.save();x.setLineDash([6,4]);x.strokeStyle=col;x.lineWidth=w||1.6;x.beginPath();x.moveTo(X,f.t);x.lineTo(X,f.b);x.stroke();x.restore();T(g,txt+' = '+gb(n),X+4,f.t+10+row*16,col,'left',true);}
+  vline(R.n1,k.b,'n₁',0);vline(R.n2,k.d,'n₂',1);if(R.n3)vline(R.n3,k.ax,'n₃',3,1.2);vline(R.n0,k.f,'n₀',2,2.4);
+  /* 읽기 칸 */
+  var nm0=K2===0?'합 aₙ + bₙ':'곱 aₙbₙ',lim=K2===0?'L + M = 4':'LM = 3';
+  rows.push('<span>aₙ = 1 + 1/n → L = 1 , bₙ = 3 + 2/n → M = 3 , ε = '+epsT(m)+' → 보려는 수열 : '+nm0+' (극한값 '+lim+')</span>');
+  if(K2===0){
+    rows.push('<span>쪼갠 폭 ε/2 = 1/'+gb(2*m)+' : aₙ 의 번호 n₁ = '+gb(R.n1)+' (1/n &lt; 1/'+gb(2*m)+' ⟺ n &gt; '+gb(2*m)+') , bₙ 의 번호 n₂ = '+gb(R.n2)+' (2/n &lt; 1/'+gb(2*m)+' ⟺ n &gt; '+gb(4*m)+')</span>');
+    rows.push('<span>n₀ = n₁ 과 n₂ 중 큰 수 = '+gb(R.n0)+' → n₀ 에서 합의 오차 = '+fdec(eS(R.n0),7)+' = '+fdec(eA(R.n0),7)+' + '+fdec(eB(R.n0),7)+' (두 오차의 합) , 두 오차가 각각 ε/2 = '+fm(eps/2,5)+' 보다 작으니 합의 오차는 ε 보다 작습니다 '+ok(lessInv(eS(R.n0),m)&&lessInv(eA(R.n0),2*m)&&lessInv(eB(R.n0),2*m))+'</span>');
+  }else{
+    rows.push('<span>쪼갠 폭 : aₙ 에 ε/(2(|M| + 1)) = ε/8 = 1/'+gb(8*m)+' → 번호 n₁ = '+gb(R.n1)+' , bₙ 에 ε/(2(|L| + 1)) = ε/4 = 1/'+gb(4*m)+' → 번호 n₂ = '+gb(R.n2)+' , 「|bₙ − M| &lt; 1」을 채우는 번호 n₃ = '+gb(R.n3)+' (ε 와 무관)</span>');
+    var t1=fmul(eA(R.n0),bF(R.n0)),t2=eB(R.n0);
+    rows.push('<span>n₀ = n₁ n₂ n₃ 중 가장 큰 수 = '+gb(R.n0)+' → n₀ 에서 |aₙ − L||bₙ| = '+fdec(t1,7)+' (ε/2 = '+fm(eps/2,5)+' 보다 작음 '+ok(lessInv(fmul(t1,fi(2)),m))+') , |L||bₙ − M| = '+fdec(t2,7)+' (ε/2 보다 작음 '+ok(lessInv(fmul(t2,fi(2)),m))+') , 곱의 오차 = '+fdec(eP(R.n0),7)+' &lt; ε '+ok(lessInv(eP(R.n0),m))+'</span>');
+  }
+  rows.push('<span>n = '+gb(R.n0)+' ~ '+gb(R.cap)+' 에서 오차가 모두 ε 보다 작음 '+ok(R.okAll)+' (항 '+gb(R.cap-R.n0+1)+' 개를 확인한 시험입니다)</span>');
+  rows.push('<span>'+nm0+' 의 항을 하나씩 확인해 찾은 가장 작은 번호 = '+gb(R.sm)+' , 쪼개서 만든 n₀ = '+gb(R.n0)+' → 쪼갠 번호가 '+(R.n0>=R.sm?'크거나 같습니다 '+ok(true):'더 작습니다 '+ok(false))+'. 정의가 요구하는 것은 「번호가 하나 있다」이므로 쪼갠 번호로 충분합니다.</span>');
+  rd('rd2',row(rows)+base2(K2===0&&m===10,'합 , ε = 1/10'));
+}
+
+/* ═════ 실험 3 · ε-δ ═════ */
+var FD=[
+ {nm:'f(x) = 2x + 1',p:1,L:3,f:function(x){return 2*x+1;},hole:false,box:[-2,4,-3,9],
+  dstar:function(e){return e/2;},dform:function(e){return e/2;},dtx:'ε/2',dsx:'ε/2'},
+ {nm:'f(x) = x²',p:2,L:4,f:function(x){return x*x;},hole:false,box:[-1,5,-2,24],
+  dstar:function(e){return Math.sqrt(4+e)-2;},dform:function(e){return Math.min(1,e/5);},dtx:'min(1, ε/5)',dsx:'√(4 + ε) − 2'},
+ {nm:'f(x) = (x² − 1)/(x − 1)',p:1,L:2,f:function(x){return (x*x-1)/(x-1);},hole:true,box:[-2,4,-2,6],
+  dstar:function(e){return e;},dform:function(e){return e;},dtx:'ε',dsx:'ε'}
+];
+var K3=0;
+function test3(F,eps,del){var i,t,mx=0,v,bad=0;for(i=0;i<=2000;i++){if(i===1000)continue;t=(i/1000-1)*del*0.99999;v=Math.abs(F.f(F.p+t)-F.L);if(v>mx)mx=v;if(!(v<eps))bad++;}return {mx:mx,bad:bad,pass:bad===0};}
+function draw3(){
+  var F=FD[K3],eps=sv('s3e'),del=sv('s3d'),g=G('cv3',0.55,0.8),x=g.x,k=g.col,f,xm,ym,R,i,t,X,Y,rows=[],ds,df;
+  out('s3eo',fm(eps,2));out('s3do',fm(del,2));
+  g.F=12;f=frame(g,40,12,12,26);var bx=F.box;
+  xm=function(v){return f.l+(v-bx[0])/(bx[1]-bx[0])*f.w;};ym=function(v){return f.b-(v-bx[2])/(bx[3]-bx[2])*f.h;};
+  x.fillStyle=rgba(k.b,0.15);x.fillRect(f.l,ym(F.L+eps),f.w,Math.max(2,ym(F.L-eps)-ym(F.L+eps)));
+  x.fillStyle=rgba(k.d,0.14);x.fillRect(xm(F.p-del),f.t,Math.max(2,xm(F.p+del)-xm(F.p-del)),f.h);
+  axisBox(g,f);
+  var tk=ticks(bx[0],bx[1],6),tk2=ticks(bx[2],bx[3],6);
+  tk.v.forEach(function(v){T(g,fm(v,0),xm(v),f.b+13,k.soft,'center',false);});
+  tk2.v.forEach(function(v){T(g,fm(v,0),f.l-4,ym(v),k.soft,'right',false);});
+  x.save();x.beginPath();x.rect(f.l,f.t,f.w,f.h);x.clip();
+  x.strokeStyle=k.f;x.lineWidth=2.4;x.beginPath();var first=true,j,xv,yv;
+  for(j=0;j<=240;j++){xv=bx[0]+(bx[1]-bx[0])*j/240;yv=F.f(xv);if(!isFinite(yv)||isNaN(yv)){first=true;continue;}if(first){x.moveTo(xm(xv),ym(yv));first=false;}else x.lineTo(xm(xv),ym(yv));}
+  x.stroke();
+  x.save();x.setLineDash([5,4]);x.strokeStyle=k.d;x.lineWidth=1;x.beginPath();x.moveTo(xm(F.p),f.t);x.lineTo(xm(F.p),f.b);x.moveTo(f.l,ym(F.L));x.lineTo(f.r,ym(F.L));x.stroke();x.restore();
+  for(i=0;i<=40;i++){if(i===20)continue;t=(i/20-1)*del*0.98;xv=F.p+t;yv=F.f(xv);
+    dot(g,xm(xv),ym(yv),3.2,Math.abs(yv-F.L)<eps?k.r:k.bad,false);}
+  if(F.hole){x.beginPath();x.arc(xm(F.p),ym(F.L),5,0,7);x.fillStyle=k.card;x.fill();x.strokeStyle=k.ink;x.lineWidth=2;x.stroke();}
+  else dot(g,xm(F.p),ym(F.L),4.5,k.ink,false);
+  x.restore();
+  T(g,'p = '+fm(F.p,0),xm(F.p)+4,f.t+9,k.d,'left',true);T(g,'L = '+fm(F.L,0),f.r-4,ym(F.L)-9,k.d,'right',true);
+  R=test3(F,eps,del);ds=F.dstar(eps);df=F.dform(eps);
+  rows.push('<span>함수 '+F.nm+' , p = '+fm(F.p,0)+' , 극한값 L = '+fm(F.L,0)+' , ε = '+fm(eps,2)+' , δ = '+fm(del,2)+'</span>');
+  rows.push('<span>p 둘레 p ± δ 의 x 2000 개(p 자신은 뺌) 중 ε 띠 밖 '+R.bad+' 개 , 가장 크게 벗어난 값 |f(x) − L| '+Ed(R.mx,4)+' → 이 δ 는 ε 에 '+(R.pass?'통합니다 '+ok(true):'통하지 않습니다 '+ok(false))+'</span>');
+  rows.push('<span>증명의 식 δ = '+F.dtx+' '+Ed(df,4)+' → '+(df<=ds+1e-12?'가장 큰 δ 이하라서 통합니다 '+ok(true):'가장 큰 δ 를 넘습니다 '+ok(false))+' , 실제로 통하는 가장 큰 δ* = '+F.dsx+' '+Ed(ds,4)+'</span>');
+  rows.push('<span>지금 δ '+fm(del,2)+' 와 δ* 의 관계 : '+(del<=ds+1e-12?'δ ≤ δ* 이므로 통하는 쪽':'δ &gt; δ* 이므로 통하지 않는 쪽')+' , 시험 결과와 '+((del<=ds+1e-12)===R.pass?'일치합니다 ':'다릅니다 ')+ok((del<=ds+1e-12)===R.pass)+(F.hole?' (이 함수는 p 에서 값이 없지만 시험은 p 를 뺀 점만 봅니다)':'')+'</span>');
+  rd('rd3',row(rows)+base2(K3===0&&Math.abs(eps-1)<1e-9&&Math.abs(del-0.2)<1e-9,'f(x) = 2x + 1 , ε = 1 , δ = 0.2'));
+}
+
+/* ═════ 실험 4 · 연속 ═════ */
+var SH=[
+ {nm:'연속 (2x + 1)',f:function(x){return 2*x+1;},def:true,fp:3,Lh:3},
+ {nm:'구멍 ((x² − 1)/(x − 1))',f:function(x){return x===1?NaN:(x*x-1)/(x-1);},def:false,fp:null,Lh:2},
+ {nm:'값이 따로 (f(1) = 4)',f:function(x){return x===1?4:(x*x-1)/(x-1);},def:true,fp:4,Lh:2},
+ {nm:'점프 (x &lt; 1 이면 x , x ≥ 1 이면 x + 1)',f:function(x){return x<1?x:x+1;},def:true,fp:2,Lh:null}
+];
+var EPS4=[3,2,1,0.5,0.1,0.01,0.001];
+var K4=0;
+function sides4(S){var a=S.f(1-1e-6),b=S.f(1+1e-6);return {l:a,r:b,ex:Math.abs(a-b)<1e-4,L:(a+b)/2};}
+function test4(S,eps,del){var i,t,v,mx=0,bad=0;if(!S.def)return {pass:false,mx:NaN,bad:-1};for(i=0;i<=2000;i++){t=(i/1000-1)*del*0.99999;v=Math.abs(S.f(1+t)-S.fp);if(v>mx)mx=v;if(!(v<eps))bad++;}return {pass:bad===0,mx:mx,bad:bad};}
+function draw4(){
+  var S=SH[K4],ei=Math.round(val('s4e')),eps=EPS4[ei],del=sv('s4d'),sd=sides4(S),c1=S.def,c2=sd.ex,c3=c1&&c2&&Math.abs(sd.L-S.fp)<1e-4,g=G('cv4',0.5,0.78),x=g.x,k=g.col,f,xm,ym,R,rows=[],j,dd,found=null,i,t,xv,yv,ctr;
+  out('s4eo',fm(eps,3));out('s4do',fm(del,2));
+  g.F=12;f=frame(g,40,12,12,26);var bx=[0,2,0,5];
+  xm=function(v){return f.l+(v-bx[0])/(bx[1]-bx[0])*f.w;};ym=function(v){return f.b-(v-bx[2])/(bx[3]-bx[2])*f.h;};
+  ctr=c1?S.fp:sd.L;
+  x.fillStyle=rgba(k.b,0.15);x.fillRect(f.l,ym(ctr+eps),f.w,Math.max(2,ym(ctr-eps)-ym(ctr+eps)));
+  x.fillStyle=rgba(k.d,0.14);x.fillRect(xm(1-del),f.t,Math.max(2,xm(1+del)-xm(1-del)),f.h);
+  axisBox(g,f);
+  [0,0.5,1,1.5,2].forEach(function(v){T(g,fm(v,1),xm(v),f.b+13,k.soft,'center',false);});[0,1,2,3,4,5].forEach(function(v){T(g,fm(v,0),f.l-4,ym(v),k.soft,'right',false);});
+  x.save();x.beginPath();x.rect(f.l,f.t,f.w,f.h);x.clip();
+  x.strokeStyle=k.f;x.lineWidth=2.4;
+  [[0,1-1e-9],[1+1e-9,2]].forEach(function(seg){x.beginPath();var first=true;for(j=0;j<=100;j++){xv=seg[0]+(seg[1]-seg[0])*j/100;yv=K4===3?(xv<1?xv:xv+1):(K4===0?2*xv+1:xv+1);if(first){x.moveTo(xm(xv),ym(yv));first=false;}else x.lineTo(xm(xv),ym(yv));}x.stroke();});
+  x.save();x.setLineDash([5,4]);x.strokeStyle=k.d;x.lineWidth=1;x.beginPath();x.moveTo(xm(1),f.t);x.lineTo(xm(1),f.b);x.stroke();x.restore();
+  for(i=0;i<=40;i++){t=(i/20-1)*del*0.98;xv=1+t;yv=S.f(xv);if(!isFinite(yv)||isNaN(yv))continue;dot(g,xm(xv),ym(yv),3.2,c1&&Math.abs(yv-S.fp)<eps?k.r:k.bad,false);}
+  var hole=function(X,Y){x.beginPath();x.arc(xm(X),ym(Y),5,0,7);x.fillStyle=k.card;x.fill();x.strokeStyle=k.ink;x.lineWidth=2;x.stroke();};
+  if(K4===1)hole(1,2);if(K4===2){hole(1,2);dot(g,xm(1),ym(4),4.5,k.ink,false);}if(K4===3){hole(1,1);dot(g,xm(1),ym(2),4.5,k.ink,false);}if(K4===0)dot(g,xm(1),ym(3),4.5,k.ink,false);
+  x.restore();
+  R=test4(S,eps,del);
+  if(c1){for(j=0;j<=24;j++){dd=Math.pow(0.5,j);if(test4(S,eps,dd).pass){found=j;break;}}}
+  rows.push('<span>모양 : '+S.nm+' , p = 1 , ε = '+fm(eps,3)+' , δ = '+fm(del,2)+'</span>');
+  rows.push('<span>조건 1) f(1) 이 있다 '+ok(c1)+(c1?' (f(1) = '+fm(S.fp,0)+')':' (0 ÷ 0 이라 값이 없음)')+' , 조건 2) 극한이 있다 '+ok(c2)+' (p 왼쪽 가까운 점의 값 '+fm(sd.l,5)+' , 오른쪽 가까운 점의 값 '+fm(sd.r,5)+(c2?' → 같음':' → 다름')+') , 조건 3) 극한값과 f(1) 이 같다 '+ok(c3)+'</span>');
+  rows.push('<span>'+(c1?('δ 안의 점 2001 개(p 포함)의 |f(x) − f(1)| 중 ε 이상인 점 '+R.bad+' 개 , 가장 크게 벗어난 값 '+fm(R.mx,4)+' → 지금 δ 는 '+(R.pass?'통합니다 '+ok(true):'통하지 않습니다 '+ok(false))):('f(1) 이 없으므로 |f(x) − f(1)| 을 쓸 수 없고 연속의 약속을 말할 수 없습니다 '+ok(false)))+'</span>');
+  rows.push('<span>'+(c1?(found===null?'δ 를 1, 1/2, 1/4, … 로 25 번 줄여 시험해도 ε = '+fm(eps,3)+' 에 통하는 δ 가 없습니다 '+ok(false)+' → 이 ε 에서 연속의 약속이 깨집니다':'δ 를 1, 1/2, 1/4, … 로 줄여 가며 시험하면 처음 통하는 δ = 1/'+gb(Math.pow(2,found))+' '+ok(true)):'(통하는 δ 를 찾을 수 없습니다 '+ok(false)+')')+' → 모든 ε 에서 통해야 연속입니다. 이 줄은 지금 고른 ε 하나에서만 본 결과입니다.</span>');
+  rd('rd4',row(rows)+base2(K4===0&&ei===0&&Math.abs(del-0.5)<1e-9,'연속 , ε = 3 , δ = 0.5'));
+}
+
+/* ═════ 실험 5 · 2ˣ 의 연속 ═════ */
+var P5=3;
+function draw5(){
+  var p=sv('s5p'),m=mAt('s5e'),eps=1/m,v=Math.pow(2,p),n=Math.floor(v*m)+1,del=1/n,g=G('cv5',0.5,0.78),x=g.x,k=g.col,f,xm,ym,i,t,mx=0,bd=0,rows=[],xv,j;
+  out('s5po',fm(p,1));out('s5eo',epsT(m));
+  g.F=12;f=frame(g,16,14,14,16);
+  var x0=p-2*del,x1=p+2*del,y0=v-2*eps,y1=v+2*eps;
+  xm=function(a){return f.l+(a-x0)/(x1-x0)*f.w;};ym=function(a){return f.b-(a-y0)/(y1-y0)*f.h;};
+  x.fillStyle=rgba(k.b,0.16);x.fillRect(f.l,ym(v+eps),f.w,ym(v-eps)-ym(v+eps));
+  x.fillStyle=rgba(k.d,0.15);x.fillRect(xm(p-del),f.t,xm(p+del)-xm(p-del),f.h);
+  axisBox(g,f);
+  x.save();x.beginPath();x.rect(f.l,f.t,f.w,f.h);x.clip();
+  x.strokeStyle=k.f;x.lineWidth=2.6;x.beginPath();for(j=0;j<=160;j++){xv=x0+(x1-x0)*j/160;if(j===0)x.moveTo(xm(xv),ym(Math.pow(2,xv)));else x.lineTo(xm(xv),ym(Math.pow(2,xv)));}x.stroke();
+  dot(g,xm(p),ym(v),4.5,k.ink,false);x.restore();
+  T(g,'확대한 조각 (가로 폭 4δ , 세로 폭 4ε)',f.l+4,f.t+10,k.soft,'left',false);
+  for(i=0;i<=2000;i++){if(i===1000)continue;t=(i/1000-1)*del*0.99999;var dv=Math.abs(Math.pow(2,p+t)-v);if(dv>mx)mx=dv;}
+  bd=v/n;
+  var e1=Math.pow(1+1/n,n),r2=n*(Math.pow(2,1/n)-1),ineg=1/(1+1/n);
+  rows.push('<span>점 p = '+fm(p,1)+' , 2ᵖ = '+fv(v)+' , ε = '+epsT(m)+'</span>');
+  rows.push('<span>n 은 2ᵖ/ε = '+fv(v*m)+' 보다 큰 자연수 → n = ⌊2ᵖ/ε⌋ + 1 = '+gb(n)+' , δ = 1/n = '+fv(del)+'</span>');
+  rows.push('<span>베르누이 : (1 + 1/n)ⁿ = '+fm(e1,5)+' ≥ 2 '+ok(e1>=2)+' , 보조정리 2 : n(2^(1/n) − 1) = '+fm(r2,5)+' ≤ 1 이므로 2^(1/n) ≤ 1 + 1/n '+ok(r2<=1)+' , 2^(−1/n) = '+fm(Math.pow(2,-1/n),9)+' &gt; 1/(1 + 1/n) = '+fm(ineg,9)+' '+ok(Math.pow(2,-1/n)>ineg)+'</span>');
+  rows.push('<span>p ± δ 의 x 2000 개에서 |2ˣ − 2ᵖ| 의 최대 '+sci(mx,3)+' &lt; 증명이 낸 경계 2ᵖ/n = '+sci(bd,3)+' '+ok(mx<bd)+' &lt; ε = '+fm(eps,4)+' '+ok(bd<eps)+' (이 시험은 2000 개의 x 에서만 확인합니다)</span>');
+  rd('rd5',row(rows)+base2(Math.abs(p-3)<1e-9&&m===10,'p = 3 , ε = 1/10'));
+}
+
+/* ═════ 실험 6 · 이분법 ═════ */
+var FX=[
+ {nm:'2ˣ − 1000',s:9,t:10,f:function(x){return Math.pow(2,x)-1000;},c:Math.log(1000)/Math.LN2,cont:true,ys:[-1000,100]},
+ {nm:'x³ − 2',s:1,t:2,f:function(x){return x*x*x-2;},c:Math.cbrt(2),cont:true,ys:[-3,7]},
+ {nm:'점프 함수 (0.6 앞에서 −1 , 0.6 부터 1)',s:0,t:1,f:function(x){return x<0.6?-1:1;},c:0.6,cont:false,ys:[-1.6,1.6]}
+];
+var K6=0;
+function bis(F,K){var al=[F.s],be=[F.t],i,mid;for(i=0;i<K;i++){mid=(al[i]+be[i])/2;if(F.f(mid)<0){al.push(mid);be.push(be[i]);}else{al.push(al[i]);be.push(mid);}}return {al:al,be:be};}
+function draw6(){
+  var F=FX[K6],K=Math.round(val('s6k')),B=bis(F,K),g=G('cv6',0.62,0.85),x=g.x,k=g.col,f,rows=[],i,xm,ym,dg=Math.min(12,Math.max(4,Math.ceil(K*0.30103)+3)),len=B.be[K]-B.al[K];
+  out('s6ko',gb(K));
+  g.F=12;
+  var topH=g.H*0.42,f1={l:44,r:g.W-14,t:12,b:topH},f2={l:44,r:g.W-14,t:topH+22,b:g.H-14};
+  f1.w=f1.r-f1.l;f1.h=f1.b-f1.t;f2.w=f2.r-f2.l;f2.h=f2.b-f2.t;
+  /* 위: 함수 그래프 */
+  var X1=function(v){return f1.l+(v-F.s)/(F.t-F.s)*f1.w;},Y1=function(v){return f1.b-(v-F.ys[0])/(F.ys[1]-F.ys[0])*f1.h;};
+  x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(f1.l,f1.t);x.lineTo(f1.l,f1.b);x.lineTo(f1.r,f1.b);x.stroke();
+  x.save();x.setLineDash([4,4]);x.strokeStyle=k.ax;x.beginPath();x.moveTo(f1.l,Y1(0));x.lineTo(f1.r,Y1(0));x.stroke();x.restore();
+  x.strokeStyle=k.f;x.lineWidth=2.4;
+  [[F.s,F.cont?F.t:F.c-1e-9],[F.cont?F.t:F.c,F.t]].forEach(function(sg,si){if(F.cont&&si===1)return;x.beginPath();var j,xv;for(j=0;j<=120;j++){xv=sg[0]+(sg[1]-sg[0])*j/120;if(j===0)x.moveTo(X1(xv),Y1(F.f(xv)));else x.lineTo(X1(xv),Y1(F.f(xv)));}x.stroke();});
+  x.strokeStyle=k.b;x.lineWidth=1.6;x.beginPath();x.moveTo(X1(B.al[K]),f1.t);x.lineTo(X1(B.al[K]),f1.b);x.moveTo(X1(B.be[K]),f1.t);x.lineTo(X1(B.be[K]),f1.b);x.stroke();
+  x.save();x.setLineDash([5,4]);x.strokeStyle=k.r;x.lineWidth=2;x.beginPath();x.moveTo(X1(F.c),f1.t);x.lineTo(X1(F.c),f1.b);x.stroke();x.restore();
+  T(g,'f = 0',f1.l+4,Y1(0)-8,k.soft,'left',false);T(g,F.nm+' ([ '+fm(F.s,0)+' , '+fm(F.t,0)+' ])',f1.l+6,f1.t+8,k.soft,'left',false);
+  /* 아래: 구간 쌓기, 마지막 11 줄을 확대 */
+  var k0=Math.max(0,K-10),w0=(B.be[k0]-B.al[k0])*1.3,cx=(B.al[k0]+B.be[k0])/2,wa=cx-w0/2,wb=cx+w0/2;
+  var X2=function(v){return f2.l+(v-wa)/(wb-wa)*f2.w;},rh=f2.h/12;
+  x.strokeStyle=k.ax;x.beginPath();x.moveTo(f2.l,f2.t-4);x.lineTo(f2.r,f2.t-4);x.stroke();
+  T(g,'아래 그림은 k = '+k0+' 부터 k = '+K+' 까지의 구간을 확대한 것입니다 (가로 폭 '+sci(wb-wa,2)+')',f2.l,f2.t-12,k.soft,'left',false);
+  for(i=k0;i<=K;i++){var yy=f2.t+(i-k0+0.5)*rh,xa=X2(B.al[i]),xb=Math.max(X2(B.be[i]),xa+3);
+    x.fillStyle=rgba(k.b,i===K?0.55:0.3);x.fillRect(xa,yy-4,xb-xa,8);
+    T(g,'k = '+i,f2.l-4,yy,k.soft,'right',false);}
+  x.save();x.setLineDash([5,4]);x.strokeStyle=k.r;x.lineWidth=2;x.beginPath();x.moveTo(X2(F.c),f2.t-2);x.lineTo(X2(F.c),f2.b);x.stroke();x.restore();
+  /* 읽기 칸 */
+  var fa=F.f(B.al[K]),fb=F.f(B.be[K]),lenExp=(F.t-F.s)/Math.pow(2,K),inside=B.al[K]<=F.c&&F.c<=B.be[K],mono=true,k1=0;
+  for(i=1;i<=K;i++){if(B.al[i]<B.al[i-1])mono=false;}
+  while((F.t-F.s)/Math.pow(2,k1)>=0.001)k1++;
+  rows.push('<span>함수 '+F.nm+' , 처음 구간 [ '+fm(F.s,0)+' , '+fm(F.t,0)+' ] , f(s) = '+sci(F.f(F.s),3)+' &lt; 0 '+ok(F.f(F.s)<0)+' , f(t) = '+sci(F.f(F.t),3)+' &gt; 0 '+ok(F.f(F.t)>0)+'</span>');
+  rows.push('<span>k = '+K+' : 구간 [αₖ , βₖ] = [ '+fm(B.al[K],dg)+' , '+fm(B.be[K],dg)+' ] , 길이 = '+sci(len,3)+' , (t − s)/2ᵏ = '+sci(lenExp,3)+' → 같음 '+ok(near(len,lenExp))+'</span>');
+  rows.push('<span>f(αₖ) = '+sci(fa,2)+' &lt; 0 '+ok(fa<0)+' , f(βₖ) = '+sci(fb,2)+' &gt; 0 '+ok(fb>0)+' , αₖ 는 k 를 올려도 줄지 않음 '+ok(mono)+' (단조증가)</span>');
+  rows.push('<span>구간의 길이가 1/1000 보다 작아지는 첫 k = '+k1+' (2ᵏ &gt; '+gb((F.t-F.s)*1000)+')</span>');
+  if(F.cont){
+    rows.push('<span>c 의 값을 이분법과 따로 구한 값(로그 또는 세제곱근으로 계산) '+Ed(F.c,10)+' → αₖ ≤ c ≤ βₖ '+ok(inside)+' , c − αₖ = '+sci(F.c-B.al[K],2)+' &lt; 길이 '+ok(F.c-B.al[K]<=len)+(K6===1?' (이 함수의 연속은 §3 의 곱·합 규칙의 함수 꼴, 곧 받아들인 사실에서 옵니다)':' (이 함수의 연속은 §6 의 증명입니다)')+'</span>');
+  }else{
+    rows.push('<span>두 끝 αₖ 와 βₖ 는 한 점 c = 0.6 으로 모이지만 f(c) = f(0.6) = '+fm(F.f(0.6),0)+' 이고, f(αₖ) = '+fm(fa,0)+' 은 k 를 키워도 f(c) 와 같아지지 않습니다 → 증명 3) 의 「연속(ε = |f(c)|)」이 점프에서 깨져 f(c) = 0 이 나오지 않습니다 '+ok(false)+'</span>');
+  }
+  rd('rd6',row(rows)+base2(K6===0&&K===3,'2ˣ − 1000 , k = 3'));
+}
+
+/* ═════ 실험 7 · 코시 수열, 분수만으로 √2 에 다가가기 ═════ */
+var NP=[1n],NQ=[1n];
+(function(){var i,p,q,a,b,g2;function gcdB(a,b){while(b){var t=b;b=a%b;a=t;}return a;}
+  for(i=0;i<7;i++){p=NP[i];q=NQ[i];a=p*p+2n*q*q;b=2n*p*q;g2=gcdB(a,b);NP.push(a/g2);NQ.push(b/g2);}})();
+function isqrtB(n){if(n<2n)return n;var x=n,y=(x+1n)/2n;while(y<x){x=y;y=(x+n/x)/2n;}return x;}
+var SQ2=isqrtB(2n*(10n**60n)).toString();           /* 1414213562… (소수점 아래 30 자리까지의 √2) */
+function decB(p,q,dg){var w=p/q,r=p%q,s=(r*(10n**BigInt(dg))/q).toString();while(s.length<dg)s='0'+s;return w.toString()+'.'+s;}
+function bigT(b){var s=b.toString();if(s.length<=12)return th(s);return s.slice(0,6)+'…'+s.slice(-3)+' ('+s.length+' 자리)';}
+function absB(v){return v<0n?-v:v;}
+function draw7(){
+  var K=Math.round(val('s7k')),m=mAt('s7e'),p=NP[K],q=NQ[K],dg=30,ds=decB(p,q,dg),fr0=ds.split('.')[1],ref=SQ2.slice(1),mt=0,i,j,rows=[],e2=p*p-2n*q*q,k0=-1,bm=BigInt(m),okw;
+  out('s7ko',gb(K));out('s7eo',epsT(m));
+  while(mt<dg&&fr0.charAt(mt)===ref.charAt(mt))mt++;
+  rows.push('<span>x'+sb(K)+' = '+bigT(p)+' / '+bigT(q)+' (분수입니다)</span>');
+  rows.push('<span>소수로 쓰면 '+ds+'… , √2 = 1.'+ref+'… → 소수점 아래 '+(mt>=dg?dg+' 자리 이상':mt+' 자리')+'까지 √2 와 같습니다</span>');
+  rows.push('<span>p² − 2q² = '+e2.toString()+' → x'+sb(K)+'² − 2 = '+(e2>0n?'':'−')+'1/q² '+(K<=6?'= '+sci(1/(Number(q)*Number(q)),3):'= 1/(분모의 제곱)')+' ('+(e2>0n?'2 보다 아주 조금 큽니다':'2 보다 조금 작습니다')+')</span>');
+  if(K<7){var gn=absB(NP[K]*NQ[K+1]-NP[K+1]*NQ[K]),gd=NQ[K]*NQ[K+1];rows.push('<span>다음 항과의 거리 |x'+sb(K)+' − x'+sb(K+1)+'| = '+sci(Number(gn)/Number(gd),3)+'</span>');}
+  for(i=0;i<=7&&k0<0;i++){okw=true;for(j=i;j<=7&&okw;j++){var jj;for(jj=j+1;jj<=7;jj++){if(absB(NP[j]*NQ[jj]-NP[jj]*NQ[j])*bm>=NQ[j]*NQ[jj]){okw=false;break;}}}if(okw)k0=i;}
+  rows.push('<span>항 x₀ ~ x₇ 에서 「번호가 k₀ 이상인 두 항의 거리가 모두 ε = '+epsT(m)+' 보다 작은」 가장 이른 k₀ = '+(k0<0?'없음':k0)+' (정수끼리 정확히 비교한 시험으로, 여덟 개 항만 본 것입니다)</span>');
+  rd('rd7',row(rows)+base2(K===4&&m===10,'k = 4 , ε = 1/10'));
+}
+
+/* ═════ 연습 ═════ */
+function buildAllEx(){
+  var A=[],B=[];
+  /* 1 · §1 순서 */
+  (function(){var right='n₀ 하나가 모든 ε 에 통해야 하므로, n₀ 뒤의 항이 모두 L 과 같아야 하는 훨씬 강한 약속이 됩니다',w=['달라지는 것이 없습니다. 두 순서는 같은 약속을 다르게 적은 것입니다','ε 를 모두 부른 뒤에 n₀ 을 고르게 되어 더 약한 약속이 되고, 발산하는 수열도 수렴으로 받아들입니다','극한값 L 이 번호마다 따로 정해지는 약속이 됩니다'];
+    A.push({k:'mc',ref:'§1',q:'정의의 두 말의 순서를 바꿔 「∃n₀ , ∀ε &gt; 0 , (n ≥ n₀ ⟹ |aₙ − L| &lt; ε)」라 쓰면 무엇이 달라집니까?',right:right,wrong:w,pos:1,
+      why:'<b>'+right+'</b>. 어떤 ε 에도 n ≥ n₀ 인 모든 n 에서 |aₙ − L| &lt; ε 이려면 오차가 0 이어야 하기 때문입니다. 나머지는 반례가 있습니다. 첫째 보기: aₙ = 1 + 1/n 은 원래 정의로는 1 에 수렴하지만 바뀐 약속은 어떤 n₀ 에서도 ε = 1/(2n₀) 로 깨집니다(n = n₀ 에서 오차 1/n₀ 이 ε 이상). 둘째 보기: 바뀐 약속은 더 강해서 1 + 1/n 마저 받아들이지 못합니다. 셋째 보기: L 은 두 쓰임 모두 수열 밖에서 정한 수 하나이고 순서와 상관없습니다.',okm:'순서가 뜻을 정합니다.'});})();
+  /* 2 · §2 가장 작은 n0 */
+  (function(){var m=40,ans=firstN(function(n){return lessInv(fabs(fsub(fr(3*n+1,n+2),fi(3))),m);});
+    A.push({k:'num',ref:'§2',tol:0,q:'aₙ = (3n + 1)/(n + 2) 는 3 에 수렴합니다. ε = 1/'+m+' 일 때 n ≥ n₀ 이면 |aₙ − 3| &lt; ε 이 되는 가장 작은 자연수 n₀ 은 얼마입니까?',ans:ans,
+      why:'|aₙ − 3| = |3n + 1 − 3n − 6|/(n + 2) = 5/(n + 2) 이고 5/(n + 2) &lt; 1/'+m+' ⟺ n + 2 &gt; '+(5*m)+' ⟺ n &gt; '+(5*m-2)+' 입니다. 가장 작은 자연수는 <b>'+ans+'</b> 입니다. 확인 : n = '+(ans-1)+' 의 오차 5/'+(ans+1)+' = '+fm(5/(ans+1),6)+' 은 1/'+m+' = '+fm(1/m,6)+' 이상이고, n = '+ans+' 의 오차 5/'+(ans+2)+' = '+fm(5/(ans+2),6)+' 은 1/'+m+' 보다 작습니다.',okm:'오차를 n 의 식으로 쓰고 풀었습니다.'});})();
+  /* 3 · §2 0.99..9 */
+  (function(){var m=20000,ans=firstN(function(n){return lessInv(fr(1,Math.pow(10,n)),m);});
+    A.push({k:'num',ref:'§2',tol:0,q:'sₙ = 0.99…9 (9 가 n 개) 는 1 에 수렴합니다. ε = 1/'+m+' 일 때 n ≥ n₀ 이면 |sₙ − 1| &lt; ε 이 되는 가장 작은 n₀ 은 얼마입니까?',ans:ans,
+      why:'|sₙ − 1| = 10⁻ⁿ 이고 10⁻ⁿ &lt; 1/'+m+' ⟺ 10ⁿ &gt; '+m+' 입니다. 10⁴ = 10 000 은 '+m+' 이하이고 10⁵ = 100 000 은 '+m+' 보다 크므로 가장 작은 n 은 <b>'+ans+'</b> 입니다. 4 번째 항 0.9999 의 오차 0.0001 은 ε = '+fm(1/m,5)+' 이상이고, 5 번째 항의 오차 0.00001 은 ε 보다 작습니다.',okm:'10 의 거듭제곱이 ε 의 역수를 넘는 첫 번호입니다.'});})();
+  /* 4 · §2 발산 */
+  (function(){var right='aₙ = 3 + (−1)ⁿ, 곧 2, 4, 2, 4, …',w=['aₙ = 3 + (−1)ⁿ/n','aₙ = (n + 1)/n','aₙ = 5 − 2/(n + 1)'];
+    A.push({k:'mc',ref:'§2',q:'다음 가운데 어떤 L 에도 수렴하지 않는 수열은 어느 것입니까?',right:right,wrong:w,pos:3,
+      why:'<b>'+right+'</b> 은 ε = 1 로 놓으면 연속한 두 항(2 와 4)의 거리가 2 인데 삼각부등식으로 2 ≤ |aₙ − L| + |L − aₙ₊₁| &lt; 1 + 1 = 2 가 되어 모순입니다. 나머지는 수렴합니다. 첫째 보기: |aₙ − 3| = 1/n 이 0 으로 가므로 3 에 수렴합니다. 둘째 보기: |aₙ − 1| = 1/n 이므로 1 에 수렴합니다. 셋째 보기: |aₙ − 5| = 2/(n + 1) 이 0 으로 가므로 5 에 수렴합니다.',okm:'한 쌍의 항이 서로 2 만큼 떨어져 있는 줄입니다.'});})();
+  /* 5 · §3 합 */
+  (function(){var m=30,n1=firstN(function(n){return lessInv(fr(4,n),2*m);}),n2=firstN(function(n){return lessInv(fr(6,n),2*m);}),ans=Math.max(n1,n2);
+    A.push({k:'num',ref:'§3',tol:0,q:'aₙ = 2 + 4/n 은 2 에, bₙ = 5 − 6/n 은 5 에 수렴합니다. 합의 규칙의 증명처럼 ε = 1/'+m+' 를 절반 ε/2 = 1/'+(2*m)+' 로 쪼개 aₙ 의 가장 작은 번호 n₁ 과 bₙ 의 가장 작은 번호 n₂ 를 구하고, 둘 중 큰 수 n₀ 을 적으세요.',ans:ans,
+      why:'|aₙ − 2| = 4/n &lt; 1/'+(2*m)+' ⟺ n &gt; '+(4*2*m)+' 이므로 n₁ = '+n1+' 이고, |bₙ − 5| = 6/n &lt; 1/'+(2*m)+' ⟺ n &gt; '+(6*2*m)+' 이므로 n₂ = '+n2+' 입니다. 둘 중 큰 수는 <b>'+ans+'</b> 입니다. 이 n₀ 부터는 두 오차가 모두 ε/2 보다 작아 합의 오차가 ε 보다 작습니다.',okm:'두 번호 중 큰 쪽을 따릅니다.'});})();
+  /* 6 · §3 n3 의 역할 */
+  (function(){var right='bₙ 이 M 에서 1 이상 멀어지지 않게 가두어, 곱의 오차 속 |aₙ − L||bₙ| 에서 |bₙ| 가 |M| + 1 을 넘지 않게 하려는 것입니다',w=['aₙ 이 L 에서 1 이상 멀어지지 않게 가두어, 오차 속 |aₙ − L| 이 1 을 넘지 않게 하려는 것입니다','ε 가 1 보다 작다는 것을 보증해, 쪼갠 폭 ε/(2(|M| + 1)) 이 양수가 되게 하려는 것입니다','bₙ 이 0 에서 멀어지게 해서 나눗셈을 할 수 있게 하려는 것입니다'];
+    A.push({k:'mc',ref:'§3',q:'곱의 규칙의 증명에서 「n ≥ n₃ 이면 |bₙ − M| &lt; 1」인 번호 n₃ 을 따로 잡는 까닭은 무엇입니까?',right:right,wrong:w,pos:0,
+      why:'<b>'+right+'</b>. aₙbₙ − LM = (aₙ − L)bₙ + L(bₙ − M) 의 첫 항에 bₙ 이 곱해져 있고, |bₙ| &lt; |M| + 1 이어야 허용 폭 ε/(2(|M| + 1)) 을 곱해 ε/2 보다 작게 만들 수 있습니다. 나머지는 증명의 구조와 어긋납니다. 첫째 보기: 첫 항에서 가두어야 하는 것은 aₙ 이 아니라 곱해진 bₙ 이고, aₙ − L 은 허용 폭으로 눌러 이미 작아집니다. 둘째 보기: ε 는 어떤 양수여도 되고 ε/(2(|M| + 1)) 은 ε &gt; 0 이면 늘 양수입니다. 셋째 보기: 곱에는 나눗셈이 없습니다(나눗셈은 몫의 규칙에서 따로 다룹니다).',okm:'곱해진 항이 너무 크지 않게 막은 것입니다.'});})();
+  /* 7 · §4 δ */
+  (function(){var m=7,ans=35;var del=5;
+    A.push({k:'num',ref:'§4',tol:0,q:'f(x) = 5x + 1 에서 x → 2 일 때 극한은 11 입니다. ε = 1/'+m+' 에 통하는 가장 큰 δ 를 δ = 1/n 꼴의 분수로 적을 때 자연수 n 은 얼마입니까?',ans:ans,
+      why:'|f(x) − 11| = |5x − 10| = 5|x − 2| &lt; 1/'+m+' ⟺ |x − 2| &lt; 1/'+(5*m)+' 이므로 가장 큰 δ 는 1/'+(5*m)+' 이고 n = <b>'+(5*m)+'</b> 입니다. 확인 : x = 2 ± 1/'+(5*m)+' 에서 오차가 정확히 5 × 1/'+(5*m)+' = 1/'+m+' = ε 이어서 그 바로 안쪽까지만 통합니다.',okm:'오차를 5|x − 2| 로 쓰고 풀었습니다.'});})();
+  /* 8 · §5 어느 조건이 깨졌나 */
+  (function(){var right='점프 : x &lt; 1 이면 f(x) = x , x ≥ 1 이면 f(x) = x + 1',w=['구멍 : f(x) = (x² − 1)/(x − 1) 이고 f(1) 은 없음','값이 따로 : 같은 식에 f(1) = 4 를 따로 정함','연속 : f(x) = 2x + 1'];
+    A.push({k:'mc',ref:'§5',q:'점 p = 1 에서 14장의 세 조건 가운데 「극한이 있다」(조건 2)가 깨진 모양은 어느 것입니까?',right:right,wrong:w,pos:2,
+      why:'<b>점프</b> 는 왼쪽에서 다가간 값이 1, 오른쪽에서 다가간 값이 2 로 달라 극한이 없습니다(조건 2 가 깨짐). 나머지는 반례가 있습니다. 구멍은 극한이 2 로 있어 조건 2 는 지켜지고 f(1) 이 없어 조건 1 이 깨집니다. 값이 따로인 모양도 극한 2 가 있어 조건 2 는 지켜지고 극한값 2 와 f(1) = 4 가 달라 조건 3 이 깨집니다. 연속인 f(x) = 2x + 1 은 세 조건이 모두 성립합니다.',okm:'양쪽에서 다가간 값이 다른 모양입니다.'});})();
+  /* 9 · §6 n */
+  (function(){var p=4,m=50,ans=Math.floor(Math.pow(2,p)*m)+1;
+    A.push({k:'num',ref:'§6',tol:0,q:'§6 의 방법으로 2ˣ 가 점 p = '+p+' 에서 연속임을 보입니다. ε = 1/'+m+' 일 때 2ᵖ/ε 보다 큰 자연수 가운데 가장 작은 n(곧 n = ⌊2ᵖ/ε⌋ + 1)은 얼마입니까?',ans:ans,
+      why:'2ᵖ = 2'+sup(p)+' = '+Math.pow(2,p)+' 이고 2ᵖ/ε = '+Math.pow(2,p)+' × '+m+' = '+(Math.pow(2,p)*m)+' 입니다. 이 수는 정수이므로 그보다 <b>큰</b> 가장 작은 자연수는 '+(Math.pow(2,p)*m)+' 이 아니라 '+ans+' 입니다(「보다 큰」이라서 같은 수는 안 됩니다). 이때 δ = 1/'+ans+' 이고 |x − p| &lt; δ 이면 |2ˣ − 2ᵖ| &lt; 2ᵖ/n = '+Math.pow(2,p)+'/'+ans+' = '+fm(Math.pow(2,p)/ans,6)+' &lt; ε = '+fm(1/m,4)+' 입니다.',okm:'2ᵖ/ε 를 정수로 넘는 첫 번호입니다.'});})();
+  /* 10 · §8 이분법 */
+  (function(){var F={s:1,t:2,f:function(x){return x*x-3;}},Bb=bis(F,3),ans=Math.round(Bb.al[3]*1000);
+    A.push({k:'num',ref:'§8',tol:0,q:'f(x) = x² − 3 은 [1, 2] 에서 f(1) &lt; 0 &lt; f(2) 입니다. 이분법으로 세 번 나눈 구간 [α₃ , β₃] 의 왼쪽 끝 α₃ 에 1000 을 곱한 정수는 얼마입니까? (α₀ = 1, β₀ = 2 에서 가운데 점의 f 부호가 음수이면 왼쪽 끝을 옮깁니다)',ans:ans,
+      why:'1 번째 가운데 점 1.5 에서 f = '+fm(F.f(1.5),4)+' &lt; 0 이므로 α₁ = 1.5 입니다. 2 번째 가운데 점 1.75 에서 f = '+fm(F.f(1.75),4)+' &gt; 0 이므로 β₂ = 1.75 이고 α₂ = 1.5 입니다. 3 번째 가운데 점 1.625 에서 f = '+fm(F.f(1.625),6)+' &lt; 0 이므로 α₃ = 1.625 이고 β₃ = 1.75 입니다. 1000 을 곱하면 <b>'+ans+'</b> 입니다.',okm:'세 번째 구간의 왼쪽 끝입니다.'});})();
+  /* 11 · §8 길이 */
+  (function(){var ans=firstN(function(k){return 2/Math.pow(2,k)<0.001;},60);
+    A.push({k:'num',ref:'§8',tol:0,q:'이분법으로 구간 [1, 3] 을 k 번 나눈 구간의 길이가 1/1000 보다 작아지는 가장 작은 자연수 k 는 얼마입니까?',ans:ans,
+      why:'길이는 (3 − 1)/2ᵏ = 2/2ᵏ 이고 2/2ᵏ &lt; 1/1000 ⟺ 2ᵏ &gt; 2000 입니다. 2¹⁰ = 1024 는 2000 이하이고 2¹¹ = 2048 은 2000 보다 크므로 k = <b>'+ans+'</b> 입니다. 확인 : k = '+(ans-1)+' 의 길이 2/1024 = '+fm(2/1024,6)+' 은 1/1000 이상이고, k = '+ans+' 의 길이 2/2048 = '+fm(2/2048,6)+' 은 1/1000 보다 작습니다.',okm:'길이가 절반씩 줄어드는 횟수입니다.'});})();
+  /* 심화 12 · 코시 */
+  (function(){var right='aₙ = 1 + 1/n',w=['aₙ = (−1)ⁿ','aₙ = n','aₙ = 2ⁿ'];
+    B.push({k:'mc',adv:true,ref:'§10',q:'다음 가운데 코시 수열인 것은 어느 것입니까?',right:right,wrong:w,pos:1,
+      why:'<b>'+right+'</b> 은 1 에 수렴하고 수렴하는 수열은 코시 수열입니다(§10 의 정리). 나머지는 ε = 1/2 로 놓으면 깨집니다. 첫째 보기: 연속한 두 항의 거리가 늘 2 입니다. 둘째 보기: 연속한 두 항 n 과 n + 1 의 거리가 늘 1 이어서 1/2 보다 큽니다. 셋째 보기: 연속한 두 항 2ⁿ 과 2ⁿ⁺¹ 의 거리 2ⁿ 이 2 이상이라 1/2 보다 큽니다.',okm:'수렴하므로 코시 수열입니다.'});})();
+  /* 심화 13 · 뉴턴 분모 */
+  (function(){var p=577,q=408,np=p*p+2*q*q,nq=2*p*q,g2=gcd(np,nq),ans=nq/g2;
+    B.push({k:'num',adv:true,ref:'§10',tol:0,q:'§10 의 점화식 xₖ₊₁ = (xₖ + 2/xₖ)/2 를 분수로 쓰면 p/q 에서 (p² + 2q²)/(2pq) 입니다(약분하면 가장 간단한 분수가 됩니다). x₃ = 577/408 일 때 x₄ 의 분모는 얼마입니까?',ans:ans,
+      why:'분자 p² + 2q² = '+(p*p)+' + '+(2*q*q)+' = '+np+' , 분모 2pq = 2 × '+p+' × '+q+' = '+nq+' 입니다. 최대공약수가 '+g2+' 이므로 약분하면 '+(np/g2)+'/<b>'+ans+'</b> 이고 분모는 '+ans+' 입니다. 확인 : '+(np/g2)+'² − 2 × '+ans+'² = '+((np/g2)*(np/g2)-2*ans*ans)+' 입니다.',okm:'분수를 한 번 더 이었습니다.'});})();
+  buildEx('exA',A);buildEx('exB',B);
+  out('advline','심화 문제 '+B[0].no+'~'+B[B.length-1].no+' 는 §10 의 끝에 있습니다. 그 절을 읽은 뒤에 푸는 문제입니다.');out('nA',String(A.length));out('nB',String(B.length));
+  var all=A.concat(B),ints=[];all.forEach(function(it){if(it.k==='num')ints.push(it.no);});
+  out('tolrule','숫자로 답하는 문제('+ints.join(', ')+'번)의 정답은 모두 정수여서 그 정수와 똑같이 적어야 맞습니다(정답이 14 일 때 14.004 는 틀립니다). 보기를 고르는 문제는 하나를 고릅니다.');
+}
+
+/* ── 연결 ── */
+btnRow('bt1',SQ.map(function(s){return s.nm;}),function(i){K1=i;draw1();},0);
+btnRow('lc1',['L = 0','L = 1','L = −1'],function(i){C1=i;draw1();},0);
+bind(['s1e'],draw1);
+$('ba1').addEventListener('click',function(){setAB(['s1e'],[3]);K1=0;C1=0;pressed('bt1',0);pressed('lc1',0);draw1();});
+btnRow('bt2',['합 aₙ + bₙ','곱 aₙbₙ'],function(i){K2=i;draw2();},0);
+bind(['s2e'],draw2);
+$('ba2').addEventListener('click',function(){setAB(['s2e'],[3]);K2=0;pressed('bt2',0);draw2();});
+btnRow('bt3',FD.map(function(f){return f.nm;}),function(i){K3=i;draw3();},0);
+bind(['s3e','s3d'],draw3);
+$('bd3a').addEventListener('click',function(){var F=FD[K3],e=sv('s3e'),d=F.dform(e);snapTo('s3d',Math.floor(d/0.01+1e-9)*0.01);draw3();});
+$('bd3b').addEventListener('click',function(){var F=FD[K3],e=sv('s3e'),d=F.dstar(e);snapTo('s3d',Math.floor(d/0.01+1e-9)*0.01);draw3();});
+$('ba3').addEventListener('click',function(){setAB(['s3e','s3d'],[1,0.2]);K3=0;pressed('bt3',0);draw3();});
+btnRow('bt4',SH.map(function(s){return s.nm;}),function(i){K4=i;draw4();},0);
+bind(['s4e','s4d'],draw4);
+$('ba4').addEventListener('click',function(){setAB(['s4e','s4d'],[0,0.5]);K4=0;pressed('bt4',0);draw4();});
+bind(['s5p','s5e'],draw5);
+$('ba5').addEventListener('click',function(){setAB(['s5p','s5e'],[3,3]);draw5();});
+btnRow('bt6',FX.map(function(f){return f.nm;}),function(i){K6=i;draw6();},0);
+bind(['s6k'],draw6);
+$('ba6').addEventListener('click',function(){setAB(['s6k'],[3]);K6=0;pressed('bt6',0);draw6();});
+bind(['s7k','s7e'],draw7);
+$('ba7').addEventListener('click',function(){setAB(['s7k','s7e'],[4,3]);draw7();});
+
+var tid=0;
+buildAllEx();
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();}
+drawAll();
+window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+})();
+
+</script>
+
+<script src="../../adp/tutor.js"></script>
+</body></html>
