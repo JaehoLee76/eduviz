@@ -1,0 +1,957 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>순열·조합 — 곱의 법칙·순열·조합·파스칼의 삼각형·이항정리 · 15장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="단계마다 가짓수를 곱하는 곱의 법칙과 합의 법칙, 순서가 있는 순열과 계승, 순서가 없는 조합, 이웃한 두 수의 합으로 만드는 파스칼의 삼각형, 전개의 계수가 조합이 되는 이항정리를 나열해 세며 직접 만져 읽고, 비둘기집 원리와 스털링 근사를 심화로 보는 수학 15장">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:1em;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent);scroll-margin-top:70px}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+.where ul,.card ul{margin:.3rem 0 .3rem;padding-left:1.2rem}
+.where li,.card li{margin:.2rem 0}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;font-size:.88rem;line-height:1.55;margin:.6rem 0;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq math[display="block"]{margin:.6rem 0}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+.xp{margin:.4rem 0 .7rem;padding-left:1.2rem}.xp li{margin:.35rem 0;line-height:1.75;overflow-wrap:anywhere}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.blk{border-top:2px solid var(--accent);padding-top:1px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}.tbwrap th,.tbwrap td{padding:.3rem .3rem;font-size:.84rem}}
+
+
+b.vb{color:inherit}
+.read b.vb,.look b.vb,.eq b.vb{color:inherit}
+canvas{margin-left:auto;margin-right:auto}
+#cv1,#cv2,#cv3,#cv4,#cv5,#cv7,#cv8{max-width:560px}
+#cv4{cursor:pointer}
+#cv7{cursor:pointer}
+.tbwrap td:first-child{white-space:nowrap}
+.tbwrap td,.tbwrap th{word-break:keep-all}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+
+<body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 15장 · 순열·조합</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 15장 순열·조합</p>
+  <h1>순열·조합 — 빠짐없이, 겹치지 않게 세는 법</h1>
+  <p class="goal">윗옷 5벌, 바지 4벌, 신발 3켤레가 있으면 옷차림은 몇 가지일까요? 하나씩 적지 않고 알 수 있을까요? 같은 사람들을 뽑는데 줄을 세울 때와 팀을 짤 때의 경우의 수는 왜 다를까요? 조합의 수를 늘어놓으면 어떤 규칙이 보일까요? (a + b)ⁿ 을 전개하면 앞에 붙는 계수는 어디서 올까요? 「단계마다 곱한다」는 하나의 생각이 이 물음에 차례로 답합니다. 심화에서는 세어 보지 않고도 「반드시 있다」를 말하는 비둘기집 원리와, 너무 커서 곱해 볼 수 없는 n! 의 크기를 가늠하는 스털링 근사를 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+<div class="where">
+  <b>학습 동선.</b> <a href="./0015-math14-limits.html">14장 「극한」</a> 다음이 이 장이고, 이 장 다음은 16장 「확률」입니다.
+</div>
+<div class="card">
+  <b>읽기 전 약속</b>
+  <ul>
+    <li><b>n</b> 은 이 장에서 <b>전체 개수</b>(사람·물건의 수)이고, <b>r</b> 은 그 가운데 <b>뽑거나 세우는 개수</b>입니다. 13·14장에서 n 이 몇 번째인지 알려 주는 번호였고 r 이 등비수열의 공비였던 것과는 다른 뜻입니다. §1 의 <b>p, q</b> 는 §1 에서만 쓰는 가짓수이고, §5 의 <b>a, b</b> 는 두 항, §7 의 <b>B, M, k</b> 는 상자와 물건의 수, 상자 하나에 든 개수의 기준입니다.</li>
+    <li>문제의 사람과 물건은 따로 적지 않으면 <b>서로 구별</b>됩니다. 순서가 상관있는지, 같은 것을 두 번 고를 수 있는지도 문제마다 적습니다.</li>
+    <li>실험은 세는 방법 둘 이상을 나란히 놓습니다. 하나는 <b>실제로 모두 나열해 세기</b>이고 다른 하나는 이 장에서 만드는 <b>식</b>입니다. 두 값이 같을 때 ✓ 가 켜집니다.</li>
+    <li>음수는 −(마이너스) 기호로 적습니다. 읽기 칸의 값은 끝까지 적을 수 있으면 =, 반올림한 값이면 ≈ 나 「약」으로 적습니다. 다섯 자리 이상의 큰 수는 읽기 쉽게 세 자리마다 얇은 공백을 둡니다(연습의 답은 공백 없이 붙여 적습니다).</li>
+    <li>새 낱말(경우의 수, 곱의 법칙, 합의 법칙, 순열, 계승, 조합, 부분집합, 이항계수, 이항정리, 비둘기집 원리)은 쓰기 직전에 정의합니다.</li>
+  </ul>
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">경우의 수를 곱의 법칙과 합의 법칙으로 셉니다</td><td class="l">가짓수 p, q, 곱과 합 단추</td></tr>
+<tr><td>§2</td><td class="l">순서가 있게 세우는 순열과 계승 n! 을 만듭니다</td><td class="l">사람 수 n, 자리 수 r</td></tr>
+<tr><td>§3</td><td class="l">순서가 상관없을 때의 조합을 만듭니다</td><td class="l">n, r, 묶음 번호</td></tr>
+<tr><td>§4</td><td class="l">조합의 수를 늘어놓아 파스칼의 삼각형을 읽습니다</td><td class="l">줄 n, 칸 r, 삼각형의 칸 누르기</td></tr>
+<tr><td>§5</td><td class="l">(a + b)ⁿ 의 전개 계수가 조합임을 보이고, 14장 §9 에서 미룬 (1 + 1/n)ⁿ 의 전개를 따라갑니다</td><td class="l">n, r, 거듭제곱 n</td></tr>
+<tr><td>§6</td><td class="l">연습 문제 1~12 를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+<tr><td>§7</td><td class="l">심화 · 비둘기집 원리</td><td class="l">상자 수, 물건 수, 물건 누르기</td></tr>
+<tr><td>§8</td><td class="l">심화 · n! 의 크기를 가늠하는 스털링 근사(심화 문제 13~14 가 §7·§8 아래에 있습니다)</td><td class="l">n</td></tr>
+<tr><td>§9</td><td class="l">이 장을 정리하고 16장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>하나씩 적다 보면 빠뜨립니다 — 곱의 법칙과 합의 법칙</h2>
+<p>윗옷 2벌과 바지 3벌이 있으면 옷차림은 몇 가지일까요? 이 정도는 하나씩 적어도 되지만, 윗옷 5벌·바지 4벌·신발 3켤레가 되면 적다가 빠뜨리거나 같은 것을 두 번 적기 쉽습니다. 이 장이 하는 일은 이렇게 <b>일어날 수 있는 서로 다른 경우를 빠뜨리지도 겹치지도 않게 센 수</b>를 구하는 것입니다. 이 수를 <b>경우의 수</b>라 부릅니다.</p>
+<p>아래 나무 그림은 모든 옷차림을 실제로 펼친 것입니다. 시작에서 윗옷을 고르면 가지가 윗옷의 수만큼 갈리고, 그 각각에서 바지를 고르면 다시 갈립니다. 끝의 잎 하나가 옷차림 하나(예: 윗옷 A 와 바지 2 를 입은 모습 「A2」)입니다. 잎을 세면 경우의 수가 나옵니다. 잎을 일일이 세지 않고 아는 길이 있을까요?</p>
+<p>윗옷을 하나 정한 뒤에는 바지가 늘 같은 수만큼 남습니다. 그러면 윗옷 하나마다 같은 모양의 가지 묶음이 달리므로 같은 수를 윗옷의 수만큼 더하는 것, 곧 곱하는 것입니다.</p>
+<div class="eq">
+  <span class="eqlab">곱의 법칙</span>
+  <span class="note" style="margin:0 0 .2rem">어떤 일을 두 단계로 이어서 하는데, 첫 단계를 하는 방법이 p 가지이고 첫 단계에서 무엇을 골랐든 둘째 단계를 하는 방법이 늘 q 가지이면, 두 단계를 모두 하는 방법의 수는 다음과 같습니다.</span>
+  <math display="block"><mrow><mi>p</mi><mo>×</mo><mi>q</mi></mrow></math>
+  <span class="note">「늘 q 가지」라는 전제가 중요합니다. 윗옷 A 에는 바지 4 가지가 어울리고 윗옷 B 에는 2 가지만 어울린다면 곱할 수 없고, 윗옷별로 따로 세어 4 + 2 로 더해야 합니다. 단계가 셋 이상이어도 앞 단계들을 한 덩어리로 보고 같은 방법을 되풀이합니다. 윗옷 2 가지, 바지 3 가지, 신발 2 가지이면 2 × 3 × 2 = <span id="c1x"></span> 가지입니다.</span>
+</div>
+<p>이와 다른 상황이 있습니다. 점심으로 빵 중 하나 <b>또는</b> 죽 중 하나를 고르는 경우입니다. 이때는 두 일을 이어서 하는 것이 아니라 둘 가운데 하나만 합니다.</p>
+<div class="eq">
+  <span class="eqlab">합의 법칙</span>
+  <span class="note" style="margin:0 0 .2rem">두 일 가운데 하나만 하는데, 첫째 일을 하는 방법이 p 가지, 둘째 일을 하는 방법이 q 가지이고 두 무더기에 겹치는 방법이 없으면 방법의 수는 다음과 같습니다.</span>
+  <math display="block"><mrow><mi>p</mi><mo>+</mo><mi>q</mi></mrow></math>
+  <span class="note">겹치는 방법이 있으면 한 번씩만 세어야 해서 그대로 더하면 안 됩니다. 겹침을 다루는 길은 16장 <a href="../../math.html#scene=ch16_03">「확률의 덧셈정리」</a>에서 나옵니다. 「그리고」(이어서 한다)는 곱하고 「또는」(하나만 한다)은 더합니다.</span>
+</div>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 옷차림을 모두 펼쳐 세고 곱과 견주기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「그리고 — 곱의 법칙」에서 윗옷의 수 p 를 1 부터 5 까지 늘려 보세요. 잎이 몇 개씩 늘어납니까? 바지의 수 q 는 늘 같습니까?</li>
+      <li>p = 1 로 두고 q 를 늘리면 잎의 수는 어떻게 됩니까?</li>
+      <li>「또는 — 합의 법칙」으로 바꾸어 같은 p, q 를 놓고, 읽기 칸에서 곱과 합이 같아지는 값을 찾아 보세요. p = q = 1 일 때와 p = q = 5 일 때는 곱과 합 가운데 어느 쪽이 큽니까?</li>
+    </ol></div>
+  <canvas id="cv1" aria-label="윗옷과 바지를 차례로 고르는 나무 그림, 또는 빵과 죽 가운데 하나를 고르는 칸 그림"></canvas>
+  <div class="btns" id="bt1"></div>
+  <div class="ctrl"><label for="p1">윗옷(빵)의 수 p</label><input type="range" id="p1" min="1" max="5" step="1" value="2"><output id="p1o"></output></div>
+  <div class="ctrl"><label for="q1">바지(죽)의 수 q</label><input type="range" id="q1" min="1" max="5" step="1" value="3"><output id="q1o"></output></div>
+  <div class="btns"><button type="button" id="ba1">처음 값으로 (곱의 법칙, p = 2, q = 3)</button></div>
+  <div class="read" id="rd1"></div>
+</div>
+<div class="qna" data-q="윗옷을 먼저 고르든 바지를 먼저 고르든 결과가 같나요?">같습니다. 곱셈은 순서를 바꿔도 값이 같아서 p × q 와 q × p 가 같고, 실험 1 의 읽기 칸이 두 곱을 나란히 적어 보입니다. 다만 앞 단계에서 정한 것이 뒤 단계의 가짓수를 바꾸는 상황에서는 어느 쪽부터 세느냐에 따라 계산이 쉬워지거나 어려워질 수 있습니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>순서가 있으면 — 줄 세우기와 순열</h2>
+<p>달리기 결승에 A, B, C, D 네 명이 올랐고 금메달과 은메달을 줍니다. A 가 금이고 B 가 은인 결과와 B 가 금이고 A 가 은인 결과는 다릅니다. 두 자리를 차례로 채우는 일이니 §1 의 곱의 법칙이 쓰입니다. 금메달은 4 명 누구나 받을 수 있고, 금을 받은 사람이 정해지면 은은 나머지 3 명 가운데서 정합니다. 받은 사람에 따라 은 후보의 <b>얼굴</b>은 달라지지만 후보의 <b>수</b>는 늘 3 이므로 곱의 법칙의 전제는 지켜집니다. 그래서 4 × 3 = 12 가지입니다.</p>
+<p>이렇게 서로 다른 n 개 가운데 r 개를 <b>순서 있게</b> 세우는(자리마다 다른 사람이 서는) 방법의 수를 <b>순열</b>이라 하고 <b>ₙPᵣ</b> 로 적습니다. P 는 영어 permutation(순열)의 첫 글자이고, 「n 개 중 r 개의 순열」이라 읽습니다. 첫 자리는 n 가지, 다음 자리는 하나 줄어 (n − 1) 가지이고, 이렇게 r 자리를 채웁니다.</p>
+<div class="eq">
+  <span class="eqlab">순열의 수</span>
+  <math display="block"><mrow><mmultiscripts><mi>P</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><mo>=</mo><mi>n</mi><mo>×</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>×</mo><mo>⋯</mo><mo>×</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">오른쪽은 r 개의 수를 곱한 것입니다. 4 명 가운데 2 자리이면 ₄P₂ = 4 × 3 = 12 입니다.</span>
+</div>
+<p>n 명을 모두 세우면 n × (n − 1) × ⋯ × 2 × 1 처럼 n 부터 1 까지 모두 곱합니다. 이 곱은 자주 나오므로 이름이 있습니다. n 의 <b>계승</b>이라 부르고 <b>n!</b> 로 적습니다(4! = 4 × 3 × 2 × 1 = <span id="c2a"></span>, 10! = <span id="c2b"></span>). 계승을 쓰면 위 곱을 한 식으로 쓸 수 있습니다. n! 은 (n − r) 개의 곱까지 더 곱해져 있으므로, 그 남는 곱 (n − r)! 로 나누면 앞의 r 개만 남습니다.</p>
+<div class="eq">
+  <span class="eqlab">순열의 수, 계승으로 쓰기</span>
+  <math display="block"><mrow><mmultiscripts><mi>P</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><mo>=</mo><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo stretchy="false">)</mo><mo>!</mo></mrow></mfrac></mrow></math>
+  <span class="note">4 명 가운데 2 자리이면 4!/(4 − 2)! = 24 ÷ 2 = 12 입니다.</span>
+</div>
+<p>r 이 n 과 같으면 분모가 0! 이 됩니다. 이것은 <b>증명하는 사실이 아니라 약속</b>입니다. 0! = 1 로 정합니다. 마음대로 정한 것은 아닙니다. n! = n × (n − 1)! 이라는 규칙이 n = 1 에서도 맞아야 하므로 1! = 1 × 0! 이고, 1! = 1 이니 0! 은 1 이어야 합니다. 「아무도 세우지 않는 방법도 1 가지」로 센다는 뜻과도 맞습니다. 14장 <a href="./0015-math14-limits.html#sec9">§9</a> 가 e 의 두 번째 줄을 쓰며 같은 약속을 먼저 가져다 썼는데, 그 약속의 이유가 여기입니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 줄 세우기를 모두 나열해 센 값과 곱·식 견주기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>n = 4 로 두고 r 을 0 부터 4 까지 올려 보세요. 칸마다 적힌 후보의 수가 어떻게 달라지고, 나열해 센 값은 곱과 같습니까?</li>
+      <li>n 을 1 부터 7 까지 올리며 r = n 으로 맞춰 보세요. 전원을 세우는 방법의 수가 얼마나 빨리 커집니까?</li>
+      <li>n = 7 에서 r = 6 과 r = 7 의 값을 견주어 보세요. 값이 같다면 같은 까닭을 읽기 칸이 어떻게 말합니까?</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="사람 n 명을 위에 놓고 r 개의 자리마다 남은 후보의 수를 적은 상자와 곱셈 기호를 그린 그림"></canvas>
+  <div class="ctrl"><label for="n2">전체 사람 수 n</label><input type="range" id="n2" min="1" max="7" step="1" value="4"><output id="n2o"></output></div>
+  <div class="ctrl"><label for="r2">세우는 자리 수 r</label><input type="range" id="r2" min="0" max="4" step="1" value="2"><output id="r2o"></output></div>
+  <div class="btns"><button type="button" id="ba2">처음 값으로 (n = 4, r = 2)</button></div>
+  <div class="read" id="rd2"></div>
+</div>
+<div class="qna" data-q="0! 은 0 을 곱한 것이니 0 아닌가요?">아닙니다. 0! 은 0 을 곱한 수가 아니라 곱할 수가 하나도 없는 곱입니다. 곱할 수가 없을 때의 값을 1 로 두어야 n! = n × (n − 1)! 이 n = 1 에서도 성립하고 ₙPₙ = n!/0! 이 n! 과 맞습니다. 이 때문에 0! = 1 은 약속이지만 그럴듯한 이유가 있는 약속입니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>순서가 상관없을 때 — 같은 묶음을 여러 번 셌습니다</h2>
+<p>이번에는 같은 4 명 가운데 1 등과 2 등이 아니라 <b>대표 2 명</b>을 뽑습니다. 대표에는 등수가 없으니 A, B 를 뽑든 B, A 를 뽑든 같은 팀입니다. 이때 §2 의 순열 12 가지를 그대로 쓰면 어떻게 될까요? A, B 와 B, A 가 따로 세어져 같은 팀이 두 번 들어 있습니다. 다른 팀 (A, C), (B, C) 등도 같은 모습입니다.</p>
+<p>얼마나 중복되었는지는 이렇게 알 수 있습니다. 어떤 두 사람을 골라도 그 둘을 줄 세우는 방법은 똑같이 2! = 2 가지이므로, 모든 팀이 정확히 2 번씩 세어졌습니다. 그렇다면 12 를 2 로 나누면 중복 없는 팀의 수 6 이 나옵니다. 뽑은 사람들의 <b>묶음</b>만 보고(순서는 무시하고) 세는 방법의 수를 <b>조합</b>이라 하고 <b>ₙCᵣ</b> 로 적습니다. C 는 영어 combination(조합)의 첫 글자이고, 「n 개 중 r 개의 조합」이라 읽습니다. 일반의 경우도 같습니다. 모든 묶음은 r 개를 줄 세우는 r! 가지 순서로 중복되었으므로 순열의 수를 r! 로 나눕니다.</p>
+<div class="eq">
+  <span class="eqlab">조합의 수</span>
+  <math display="block"><mrow><mmultiscripts><mi>C</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><mo>=</mo><mfrac><mrow><mmultiscripts><mi>P</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts></mrow><mrow><mi>r</mi><mo>!</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><mi>r</mi><mo>!</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo stretchy="false">)</mo><mo>!</mo></mrow></mfrac></mrow></math>
+  <span class="note">4 명 가운데 대표 2 명이면 ₄C₂ = ₄P₂ ÷ 2! = 12 ÷ 2 = 6 입니다. 전제는 「모든 묶음이 같은 횟수 r! 번 중복된다」는 것이고, 아래 실험이 이것을 묶음마다 직접 셉니다.</span>
+</div>
+<p>식 하나를 더 얻을 수 있습니다. n 명 가운데 r 명을 뽑으면 뽑히지 않은 n − r 명이 저절로 정해지고, 거꾸로 뽑히지 않을 n − r 명을 정하면 뽑힌 r 명도 정해집니다. 두 방법이 하나씩 짝을 이루므로 ₙCᵣ = ₙC₍ₙ₋ᵣ₎ 입니다. 앞 식으로도 확인됩니다. r 과 n − r 을 바꿔 넣어도 분모의 두 계승이 자리만 바뀝니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 같은 묶음이 몇 번씩 세어졌는지 직접 모으기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>묶음 번호 g 를 처음부터 끝까지 움직여 보세요. 어느 묶음이든 그림 아래쪽에 늘어놓은 줄 세우기의 수가 같은 값입니까?</li>
+      <li>n = 4, r = 2 에서 r = 0 과 r = 4 로 바꿔 보세요. 읽기 칸이 말하는 값은 얼마입니까?</li>
+      <li>n = 7 에서 r = 2 와 r = 5 의 값을 견주어 보세요. 읽기 칸의 「뽑히지 않은 사람」이 두 경우에 어떻게 짝을 이룹니까?</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="사람 n 명 가운데 뽑힌 묶음을 칠한 원들과 그 묶음을 줄 세운 모든 나열을 칸으로 보인 그림"></canvas>
+  <div class="ctrl"><label for="n3">전체 사람 수 n</label><input type="range" id="n3" min="1" max="7" step="1" value="4"><output id="n3o"></output></div>
+  <div class="ctrl"><label for="r3">뽑는 사람 수 r</label><input type="range" id="r3" min="0" max="4" step="1" value="2"><output id="r3o"></output></div>
+  <div class="ctrl"><label for="g3">묶음 번호 g</label><input type="range" id="g3" min="1" max="6" step="1" value="1"><output id="g3o"></output></div>
+  <div class="btns"><button type="button" id="ba3">처음 값으로 (n = 4, r = 2, 첫째 묶음)</button></div>
+  <div class="read" id="rd3"></div>
+</div>
+<div class="qna" data-q="순열인지 조합인지 어떻게 가르나요?">같은 사람들을 다른 순서로 불렀을 때 결과가 달라지는지 먼저 물으세요. 달라지면(등수, 직책, 줄의 자리) 순열이고, 달라지지 않으면(팀, 위원회, 악수할 짝) 조합입니다. 조합의 수는 같은 상황의 순열의 수를 r! 로 나눈 것이므로 둘 가운데 어느 쪽으로 세든 이 관계로 이어집니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>값을 늘어놓으면 — 파스칼의 삼각형</h2>
+<p>₁₀C₅ 같은 값을 계산하려면 계승 식에 큰 수를 넣어 곱하고 나누어야 합니다. 조합의 수를 하나씩 따로 계산하지 않고, 한 줄을 알면 다음 줄을 만들 길은 없을까요? ₙCᵣ 를 n 이 같은 것끼리 한 줄로 늘어놓아 보겠습니다. 맨 위가 0 번째 줄(₀C₀ = 1)이고, n 번째 줄의 왼쪽 끝이 r = 0 입니다. 아래 실험의 삼각형이 이 모양이고, 블레즈 파스칼이 이 배열을 널리 연구해 <b>파스칼의 삼각형</b>이라 부릅니다.</p>
+<p>눈에 띄는 규칙이 있습니다. 어느 칸이든 <b>바로 위의 두 수를 더한 값</b>입니다(4 + 6 = 10). 양 끝은 위에 이웃이 하나뿐이어서 늘 1 입니다. 우연일까요? 이유는 이렇습니다. n 명 가운데 r 명을 뽑는 묶음을 모두 모아 놓고, <b>마지막 한 사람이 들어 있느냐</b>로 둘로 가릅니다. 들어 있으면 나머지 n − 1 명에서 r − 1 명을 더 뽑는 경우이고, 들어 있지 않으면 나머지 n − 1 명에서 r 명을 뽑는 경우입니다. 두 무더기는 겹치지 않고 모든 묶음을 덮으므로 §1 의 합의 법칙으로 더합니다.</p>
+<div class="eq">
+  <span class="eqlab">파스칼의 규칙</span>
+  <math display="block"><mrow><mmultiscripts><mi>C</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><mo>=</mo><mmultiscripts><mi>C</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow><none/><mprescripts/><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><none/></mmultiscripts><mo>+</mo><mmultiscripts><mi>C</mi><mi>r</mi><none/><mprescripts/><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><none/></mmultiscripts></mrow></math>
+  <span class="note">n 명 가운데 r 명을 뽑는 묶음 = (마지막 사람을 넣는 묶음) + (마지막 사람을 빼는 묶음). 줄의 양 끝(r = 0, r = n)에서는 없는 쪽을 0 으로 칩니다.</span>
+</div>
+<p>또 하나의 규칙은 줄의 합입니다. n 명 각각을 뽑을지 말지는 두 가지이고 이 선택이 이어지므로 §1 의 곱의 법칙으로 2 × 2 × ⋯ × 2 = 2ⁿ 가지입니다. 이렇게 일부(아무도 안 뽑거나 모두 뽑는 것도 포함)를 뽑아 만든 모든 묶음을 <b>부분집합</b>이라 부릅니다. 부분집합을 뽑힌 사람 수 r 별로 모으면 ₙCᵣ 개씩이므로 n 번째 줄의 수를 모두 더하면 2ⁿ 입니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 위 두 수의 합과 직접 센 값 견주기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>삼각형의 칸을 눌러 보세요. 선택한 칸과 위 두 칸이 색으로 표시되고, 읽기 칸에서 더한 값이 칸의 수와 같습니까?</li>
+      <li>줄의 양 끝 칸(r = 0, r = n)을 골라 보세요. 위 두 수 가운데 한쪽이 왜 0 입니까?</li>
+      <li>n = 8 이나 9 에서 r 을 움직이며 읽기 칸의 「마지막 사람이 들어 있는 묶음」과 「들어 있지 않은 묶음」의 수가 위 두 수와 같은지 보세요. 삼각형의 왼쪽과 오른쪽은 서로 어떤 관계입니까?</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="맨 위가 0 번째 줄인 파스칼의 삼각형 열한 줄과 선택한 칸, 그 위 두 칸을 표시한 그림"></canvas>
+  <div class="ctrl"><label for="n4">줄 n</label><input type="range" id="n4" min="0" max="10" step="1" value="4"><output id="n4o"></output></div>
+  <div class="ctrl"><label for="r4">칸 r</label><input type="range" id="r4" min="0" max="4" step="1" value="2"><output id="r4o"></output></div>
+  <div class="btns"><button type="button" id="ba4">처음 값으로 (4 번째 줄, r = 2)</button></div>
+  <div class="read" id="rd4"></div>
+  <div class="tbwrap" id="tb4"></div>
+</div>
+<div class="qna" data-q="계승 식이 있는데 왜 삼각형으로 따로 만드나요?">두 길은 같은 값을 줍니다. 계승 식은 한 칸만 따로 구할 때 편하고, 삼각형은 작은 줄에서 큰 줄로 덧셈만으로 한꺼번에 이어 가므로 여러 줄의 값이 필요할 때 편합니다. 또 삼각형은 왼쪽과 오른쪽이 거울 모양인 것(ₙCᵣ = ₙC₍ₙ₋ᵣ₎)과 줄의 합이 2ⁿ 인 것을 눈으로 보게 해 줍니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>전개했더니 계수가 조합 — 이항정리</h2>
+<p>2장 <a href="./0003-math02-algebraic-expressions.html#sec3">§3</a> 에서 괄호를 풀어 쓰는 일을 <b>전개</b>라 불렀고, 분배법칙으로 (x + a)(x + b) = x² + (a + b)x + ab 를 얻었습니다(a = b 이면 (x + a)² 이고, 3장 <a href="./0004-math03-equations.html#sec3">§3</a> 의 완전제곱식입니다). 그런데 (a + b)⁵ 를 괄호 하나씩 곱해 나가며 전개하면 항이 많아 앞에 붙는 수가 어디서 오는지 보이지 않습니다. (a + b)² 의 가운데 항 앞의 2 도 처음에는 신기합니다. 계수의 정체를 알 수 있을까요?</p>
+<p>전개의 모습부터 다시 봅니다. 분배법칙은 (a + b)ⁿ 의 괄호 n 개에서 <b>각각 a 나 b 를 하나씩 골라 곱한 것을 모두 더한 것</b>이 전개식이라고 말합니다. (a + b)² 이면 aa, ab, ba, bb 네 개를 더합니다. ab 와 ba 는 곱의 순서만 다를 뿐 같은 ab 이므로 합치면 2ab 가 됩니다. 이것이 가운데 계수 2 의 정체입니다. 일반의 경우도 같습니다. 곱 가운데 b 가 정확히 r 번 들어간 것은 모두 aⁿ⁻ʳbʳ 이라는 같은 항이므로, 그 항 앞에 붙는 계수는 b 를 r 번 고르는 곱의 개수입니다. 그 개수는 n 개의 괄호 가운데 <b>b 를 고를 r 개의 괄호를 정하는 방법</b>의 수, 곧 §3 의 ₙCᵣ 입니다.</p>
+<p>(a + b) 처럼 항이 둘인 식을 <b>이항식</b>이라 하고, 그 거듭제곱의 전개 계수 ₙCᵣ 를 <b>이항계수</b>라 부릅니다. 아래 식의 Σ(시그마)는 「r 에 0 부터 n 까지 하나씩 넣어 만든 항을 모두 더한다」는 표시입니다.</p>
+<div class="eq">
+  <span class="eqlab">이항정리</span>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><mi>n</mi></msup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><mmultiscripts><mi>C</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><msup><mi>a</mi><mrow><mi>n</mi><mo>−</mo><mi>r</mi></mrow></msup><msup><mi>b</mi><mi>r</mi></msup></mrow></math>
+  <span class="note">풀어 쓰면 ₙC₀aⁿ + ₙC₁aⁿ⁻¹b + ⋯ + ₙCₙbⁿ 입니다. n = 2 이면 a² + 2ab + b² 이고 가운데 계수 2 = ₂C₁ 입니다(3장 <a href="./0004-math03-equations.html#sec3">§3</a> 의 완전제곱식).</span>
+</div>
+<p>a = 1, b = 1 을 넣으면 왼쪽은 (1 + 1)ⁿ = 2ⁿ 이고 오른쪽은 계수의 합이어서, §4 에서 센 줄의 합 2ⁿ 이 같은 곳에서 다시 나옵니다. 그러니 계수들은 파스칼의 삼각형 n 번째 줄과 같습니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 괄호에서 a 나 b 를 골라 모두 나열하고 계수를 세기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>n 을 1 부터 8 까지 올리며 막대의 높이가 파스칼의 삼각형 줄과 같은지 보세요. 막대의 모양이 가운데를 중심으로 좌우가 같습니까?</li>
+      <li>n = 4 에서 r 을 움직이며 「b 가 정확히 r 번 들어간 곱」의 목록을 보세요. r = 2 일 때 읽기 칸이 센 값은 얼마이고 전개식의 가운데 계수와 같습니까?</li>
+      <li>읽기 칸의 마지막 줄에서 a = b = 1 을 넣은 계수의 합이 2ⁿ 과 같은지 n 마다 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv5" aria-label="b 를 r 번 고른 곱의 개수를 r 마다 막대로 그린 그림"></canvas>
+  <div class="ctrl"><label for="n5">거듭제곱 n</label><input type="range" id="n5" min="1" max="8" step="1" value="4"><output id="n5o"></output></div>
+  <div class="ctrl"><label for="r5">b 를 고른 횟수 r</label><input type="range" id="r5" min="0" max="4" step="1" value="2"><output id="r5o"></output></div>
+  <div class="btns"><button type="button" id="ba5">처음 값으로 (n = 4, r = 2)</button></div>
+  <div class="read" id="rd5"></div>
+</div>
+<div class="qna" data-q="수학적 귀납법으로도 이항정리를 보일 수 있나요?">보일 수 있습니다. (a + b)ⁿ⁺¹ = (a + b)(a + b)ⁿ 로 쓰고 (a + b)ⁿ 에 이항정리를 가정해 곱하면 같은 aⁿ⁺¹⁻ʳbʳ 항이 두 군데서 나오고 그 계수가 ₙCᵣ₋₁ 과 ₙCᵣ 의 합이 됩니다. 파스칼의 규칙이 이것을 ₙ₊₁Cᵣ 로 묶어 주므로 13장 <a href="./0014-math13-sequences.html#sec6">§6</a> 의 귀납 단계가 완성됩니다. 이 장은 다른 길인 「고르는 방법을 세는」 설명을 택했습니다.</div>
+
+<h3>14장 §9 에서 미룬 것 — (1 + 1/n)ⁿ 을 이항정리로 펼치기</h3>
+<p>14장 <a href="./0015-math14-limits.html#sec9">§9</a> 는 e 를 만드는 두 번째 줄 1 + 1 + 1/2! + 1/3! + ⋯ 을 소개하며 이렇게 말했습니다. (1 + 1/n)ⁿ 을 이항정리로 펼치면 한 항이 (1/j!)(1 − 1/n)(1 − 2/n)⋯ 꼴이 되고 n 이 커지면 괄호들이 모두 1 로 가서 1/j! 이 남는다고. 그때는 이항정리를 몰라 줄거리만 읽었고, 이 장을 마친 뒤 돌아와 펼친 모양을 따라가 보라고 했습니다. 이제 따라갈 수 있습니다. 14장의 j 는 이 장의 r(b 를 고른 횟수)과 같은 자리입니다.</p>
+<p>a = 1, b = 1/n 을 이항정리에 넣으면 (1 + 1/n)ⁿ 에서 1/n 을 r 번 고른 항은 ₙCᵣ · (1/n)ʳ 입니다. 여기서 ₙCᵣ = ₙPᵣ ÷ r! = n(n − 1)⋯(n − r + 1)/r! 이므로, 분모의 nʳ 을 r 개의 n 으로 나눠 분자의 n, n − 1, … 에 하나씩 나누어 주면 항은 다음과 같아집니다.</p>
+<div class="eq">
+  <span class="eqlab">(1 + 1/n)ⁿ 에서 b 를 r 번 고른 항</span>
+  <math display="block"><mrow><mmultiscripts><mi>C</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><msup><mrow><mo stretchy="false">(</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo stretchy="false">)</mo></mrow><mi>r</mi></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mi>r</mi><mo>!</mo></mrow></mfrac><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mfrac><mn>2</mn><mi>n</mi></mfrac><mo stretchy="false">)</mo><mo>⋯</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow><mi>n</mi></mfrac><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">괄호는 r − 1 개입니다. n 이 커지면 각 괄호가 1 에 가까워지므로 항은 1/r! 에 가까워집니다.</span>
+</div>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · n 을 키우며 항이 1/r! 에 다가가는 모습</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>막대로 n 을 1 에서 100 까지 올려 보세요. 표의 셋째 열(ₙCᵣ ÷ nʳ)이 마지막 열(1/r!)에 다가갑니까? 어느 r 줄이 더 늦게 다가갑니까?</li>
+      <li>셋째 열과 넷째 열(괄호를 곱한 꼴)이 줄마다 같은지, 읽기 칸의 ✓ 가 켜져 있는지 확인하세요.</li>
+      <li>n = 3 으로 놓고 r = 4 이상의 줄을 보세요. 항이 왜 0 입니까?</li>
+    </ol></div>
+  <div class="ctrl"><label for="n6">거듭제곱 n(1, 2, 3, 4, 5, 6, 8, 10, 20, 50, 100)</label><input type="range" id="n6" min="0" max="10" step="1" value="7"><output id="n6o"></output></div>
+  <div class="btns"><button type="button" id="ba6">처음 값으로 (n = 10)</button></div>
+  <div class="read" id="rd6"></div>
+  <div class="tbwrap" id="tb6"></div>
+</div>
+<p>이 항들이 1/r! 로 가는 모습을 합쳐 보면 (1 + 1/n)ⁿ 의 합이 1 + 1 + 1/2! + 1/3! + ⋯ 로 가는 이유가 됩니다. 다만 끝없이 많은 항의 합과 극한의 순서를 바꾸는 일이라 엄밀한 증명은 이 장 밖이고, 표는 그 줄거리가 맞는지 숫자로 보는 시험입니다. 두 줄이 같은 수 e 로 간다는 14장 <a href="./0015-math14-limits.html#sec9">§9</a> 의 결론은 그 장에서 받아들인 사실로 남습니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>연습</h2>
+<p class="where">문제마다 사람이나 물건이 서로 구별되는지, 순서가 상관있는지를 적었습니다. 답은 자연수 하나이고 정확히 맞아야 합니다(허용 오차 0). 답을 쓴 뒤에 「풀이 보기」로 단계를 견주어 보세요.</p>
+<div id="exA"></div>
+<p class="where">심화 문제 13 과 14 는 §7 과 §8 의 각 절 아래에 있습니다.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 — 세지 않고도 「반드시」를 말하는 비둘기집 원리</h2>
+<p>지금까지는 「몇 가지인가」를 물었습니다. 이번 물음은 다릅니다. 양말이 흰색·검정·회색 세 색뿐인 서랍에서 눈을 감고 꺼낼 때, 몇 짝을 꺼내야 같은 색 두 짝이 <b>반드시</b> 나올까요? 경우를 하나하나 나열하지 않고도 답할 수 있습니다. 세 색을 <b>상자</b>, 꺼낸 양말을 <b>물건</b>이라 하면 물건을 색 상자에 하나씩 넣는 일입니다.</p>
+<div class="eq">
+  <span class="eqlab">비둘기집 원리</span>
+  <span class="note" style="margin:0 0 .2rem">물건 M 개를 상자 B 개에 나누어 넣을 때, M 이 B 보다 크면 어느 한 상자에는 물건이 2 개 이상 들어 있습니다.</span>
+  <math display="block"><mrow><mi>M</mi><mo>&gt;</mo><mi>B</mi><mo>⇒</mo><mtext> 어떤 상자에는 2 개 이상</mtext></mrow></math>
+  <span class="note">증명은 한 줄입니다. 모든 상자에 1 개 이하라고 가정하면 전체는 많아야 B 개인데 물건은 B 보다 많아서 모순입니다(2장 <a href="./0002-math01-real-numbers.html#sec13">§13</a> 의 귀류법과 같은 방식입니다). 그래서 가정이 틀리고 2 개 이상 든 상자가 있습니다. 양말 서랍은 상자가 세 개(색 세 가지)이므로 <span id="c7s"></span> 짝을 꺼내면 같은 색 두 짝이 반드시 나옵니다. 세 짝까지는 색이 모두 다를 수 있어서 보장되지 않습니다.</span>
+</div>
+<p>같은 방식으로 더 센 결론을 얻습니다. 모든 상자에 k 개 이하라고 하면 전체는 많아야 B × k 개입니다. 그러니 M 이 B × k 보다 크면(M ≥ Bk + 1) 어느 상자엔 k + 1 개 이상 들어 있습니다. 수 M ÷ B 를 올림한 수 c 를 쓰면, 어느 상자에는 <b>c 개 이상</b>이 들어 있다고 한 번에 말할 수 있습니다. 올림은 나눈 몫에 소수가 남으면 1 의 자리를 하나 올린 수입니다(10 ÷ 3 = 3.33… 의 올림은 4).</p>
+<p>생일은 윤년의 2 월 29 일까지 달마다 날짜를 세면 <span id="c7b"></span> 가지이므로, <span id="c7a"></span> 명이 모이면 생일이 같은 두 사람이 반드시 있습니다. 사람의 수가 상자(날짜)의 수보다 하나 많기 때문입니다. 이 원리는 <b>어느 상자인지는 알려 주지 않고 있다는 것만</b> 보장합니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 물건을 어떻게 나눠도 많이 든 상자가 생기는가</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>상자 3 개, 물건 4 개로 두고 원 하나를 눌러 상자를 옮겨 보세요. 가장 많이 든 상자의 개수가 2 보다 작아지는 모양이 있습니까?</li>
+      <li>「한 상자에 몰기」를 눌러 보고, 다시 「고르게 나누기」로 가장 적게 몰리는 모양을 만들어 보세요. 이 둘의 가장 많이 든 상자의 개수를 읽기 칸에서 견주어 보세요.</li>
+      <li>물건의 수를 상자의 수 이하로 줄여 보세요. 읽기 칸의 결론이 어떻게 달라집니까?</li>
+    </ol></div>
+  <canvas id="cv7" aria-label="상자 B 개와 번호가 붙은 물건 M 개를 그린 그림. 물건을 누르면 다음 상자로 옮겨 갑니다"></canvas>
+  <div class="btns" id="bt7"></div>
+  <div class="ctrl"><label for="bx7">상자의 수 B</label><input type="range" id="bx7" min="1" max="4" step="1" value="3"><output id="bx7o"></output></div>
+  <div class="ctrl"><label for="mx7">물건의 수 M</label><input type="range" id="mx7" min="1" max="10" step="1" value="4"><output id="mx7o"></output></div>
+  <div class="read" id="rd7"></div>
+</div>
+<div class="qna" data-q="비둘기집 원리는 어느 상자에 많이 들었는지도 알려 주나요?">알려 주지 않습니다. 이 원리는 어떤 상자가 있다는 사실만 보장하고, 그 상자가 어느 것인지는 나누는 방법에 달려 있습니다. 그래서 「존재」를 보이는 도구라고 부릅니다.</div>
+<div id="exB1"></div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>심화 — 너무 커서 곱해 볼 수 없는 n! 의 크기, 스털링 근사</h2>
+<p>계승은 빠르게 큽니다. 10! 은 <span id="c8a"></span> 이고, 100! 은 <span id="c8b"></span> 자리 수입니다. ₁₀₀C₅₀ 처럼 계승이 든 식을 큰 n 에서 다루려면 n! 이 대략 얼마인지 간단한 식으로 알고 싶습니다. 그 식이 <b>스털링 근사</b>입니다. 여기서 e 는 14장 <a href="./0015-math14-limits.html#sec5">§5</a> 에서 만든 자연상수이고 π 는 원주율입니다.</p>
+<div class="eq">
+  <span class="eqlab">스털링 근사</span>
+  <math display="block"><mrow><mi>n</mi><mo>!</mo><mo>≈</mo><msqrt><mrow><mn>2</mn><mi>π</mi><mi>n</mi></mrow></msqrt><msup><mrow><mo stretchy="false">(</mo><mfrac><mi>n</mi><mi>e</mi></mfrac><mo stretchy="false">)</mo></mrow><mi>n</mi></msup></mrow></math>
+  <span class="note">≈ 는 「같지는 않지만 가깝다」는 뜻입니다. 얼마나 가까운지는 <b>비</b>, 곧 n! 을 오른쪽 값(근삿값)으로 나눈 수로 잽니다. n 이 커지면 이 비가 1 에 가까워진다는 것이 이 식의 뜻입니다.</span>
+</div>
+<p>이 식이 왜 맞는지의 줄거리는 이렇습니다. 곱을 합으로 바꾸려고 양변에 로그를 씌우면(7장 <a href="./0008-math07-exponents-logarithms.html">「지수와 로그」</a>) ln(n!) = ln 1 + ln 2 + ⋯ + ln n 이 되고, 이 합을 곡선 y = ln x 아래의 넓이로 바꿔 어림하면 주된 크기 (n/e)ⁿ 이 나옵니다. 넓이를 다루는 도구는 19장 <a href="../../math.html#scene=ch19_01">「정적분」</a>에서 만들고, 앞에 붙는 √(2πn) 은 더 정밀한 분석에서 나오므로 이 장은 줄거리만 말하고 증명하지 않습니다. 대신 아래 실험이 식이 맞는지 숫자로 시험합니다.</p>
+
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · n 을 키울 때 n! 과 근삿값의 비</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>n 을 1 부터 60 까지 올려 보세요. 비가 1 에 가까워지는 모습이 곡선에서 보입니까? 곡선이 1 아래로 내려가는 일이 있습니까?</li>
+      <li>읽기 칸의 「차」가 n 이 커질수록 커지는지 확인하세요. 비는 1 에 가까워지는데 차가 커져도 좋은 근삿값이라 할 수 있는 까닭을 표 아래 문장에서 찾아 보세요.</li>
+      <li>n = 1 일 때의 비는 얼마이고, n = 60 일 때는 얼마입니까?</li>
+    </ol></div>
+  <canvas id="cv8" aria-label="n 이 1 부터 60 일 때 n! 을 근삿값으로 나눈 비를 이은 곡선과 비 1 의 선"></canvas>
+  <div class="ctrl"><label for="n8">n</label><input type="range" id="n8" min="1" max="60" step="1" value="10"><output id="n8o"></output></div>
+  <div class="btns"><button type="button" id="ba8">처음 값으로 (n = 10)</button></div>
+  <div class="read" id="rd8"></div>
+  <div class="tbwrap" id="tb8"></div>
+</div>
+<div class="qna" data-q="차가 커지는데 왜 좋은 근삿값이라고 하나요?">n! 자체가 너무 빨리 커져서 작은 비율의 오차도 큰 수의 뺄셈으로는 크게 보이기 때문입니다. 비가 1 에 가까워진다는 것은 근삿값이 n! 의 거의 전부를 맞힌다는 뜻이고, 이 장에서 쓰는 크기 어림에는 이 비가 맞는 기준입니다.</div>
+<div id="exB2"></div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>이 장의 착지 — 단계마다 곱한다는 생각 하나</h2>
+<p class="where">처음의 네 물음으로 돌아갑니다. 옷차림은 하나씩 세지 않고 알 수 있나, 줄 세울 때와 팀 짤 때의 경우의 수는 왜 다른가, 조합의 수를 늘어놓으면 어떤 규칙이 보이나, (a + b)ⁿ 의 계수는 어디서 오나.</p>
+<div class="bridge">단계마다 가짓수를 곱하는 것이 출발점이었습니다(§1, 단계마다 후보의 수가 같다는 전제와 함께). 자리를 하나씩 채우면 후보가 줄어드는 순열이 되었고(§2), 순서를 무시하면 같은 묶음이 r! 번씩 중복되어 나눠 주는 조합이 되었습니다(§3). 조합의 수를 늘어놓으니 이웃한 두 수의 합이 아래 수라는 규칙, 곧 「마지막 사람을 넣느냐 빼느냐」로 가르는 합의 법칙이 보였고 줄의 합은 2ⁿ 이었습니다(§4). (a + b)ⁿ 을 전개하면 b 를 고른 횟수가 같은 곱끼리 한 항이 되므로 계수는 그 곱의 개수, 곧 조합이었습니다(§5). 심화에서는 나열하지 않고 「반드시 있다」를 말하는 비둘기집 원리(§7)와 큰 계승을 비로 어림하는 스털링 근사(§8)를 보았습니다.</div>
+<p>정리하면 다음 표와 같습니다.</p>
+<div class="tbwrap"><table>
+<tr><th>상황</th><th class="l">경우의 수</th><th class="l">이 장의 절</th></tr>
+<tr><td>이어서 한다(그리고)</td><td class="l">p × q (뒤 단계의 가짓수가 늘 같을 때)</td><td class="l">§1</td></tr>
+<tr><td>하나만 한다(또는)</td><td class="l">p + q (겹침이 없을 때)</td><td class="l">§1</td></tr>
+<tr><td>n 개 중 r 개를 순서 있게</td><td class="l">ₙPᵣ = n!/(n − r)!</td><td class="l">§2</td></tr>
+<tr><td>n 개 중 r 개를 순서 없이</td><td class="l">ₙCᵣ = ₙPᵣ ÷ r! = n!/(r!(n − r)!)</td><td class="l">§3</td></tr>
+<tr><td>조합의 수의 규칙</td><td class="l">ₙCᵣ = ₙ₋₁Cᵣ₋₁ + ₙ₋₁Cᵣ, 줄의 합 2ⁿ</td><td class="l">§4</td></tr>
+<tr><td>(a + b)ⁿ 의 전개</td><td class="l">계수가 ₙCᵣ (r = 0 부터 n)</td><td class="l">§5</td></tr>
+</table></div>
+<h3>16장으로 건너가는 다리</h3>
+<p>이 장은 일어날 수 있는 경우를 빠짐없이 세는 법을 만들었습니다. 16장 <a href="../../math.html#scene=ch16_01">「확률」</a>은 이 세는 법을 비율로 바꿉니다. 어떤 일이 일어나는 경우의 수를 일어날 수 있는 모든 경우의 수로 나눈 것이 확률이니, 이 장에서 센 경우의 수가 그대로 분자와 분모에 들어갑니다.</p>
+<p><a href="../../math.html#scene=ch16_01"><b>▶ 16장 「확률」로 가기</b></a></p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0015-math14-limits.html">← 이전 (14장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* 수학 실험실 · 15장 순열·조합 */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),code:cv('--code')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=typeof r==='function'?Math.round(r(W,mob)):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
+function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return fm(v,a<1?(d||3)+1:(d||3));
+  var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),sg=e<0?'⁻':'',ds=String(Math.abs(e)).split('').map(function(c){return SUP.charAt(+c);}).join('');return fm(m,d||2)+' × 10'+sg+ds;}
+function sg(v){return v<0?'−'+(-v):String(v);}
+function pg(v){return v<0?'(−'+(-v)+')':String(v);}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function PJ(s,p){return J(s,p).slice(String(s).length+1);}
+function RO(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '036'.indexOf(d)>=0?'으로':'로';}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function isqrt(n){var s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)*(s+1)<=n)s++;return s;}
+function T(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  s=fj(s);var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));
+  x.textAlign='left';x.lineWidth=5;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();return {l:l,r:l+w,y:Y};}
+function arrow(g,x1,y1,x2,y2,col,w){var x=g.x;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();}
+function dot(g,X,Y,r,col,ring){var x=g.x;x.beginPath();x.arc(X,Y,r,0,7);if(ring){x.strokeStyle=col;x.lineWidth=3;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-r);x.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);x.lineTo(X+r,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath();}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function btnRow(id,names,fn,sel){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel?'true':'false')+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});fn(i);});}
+function pj(tail){var ch=tail.charAt(tail.length-1),b=false,r=false;
+  if(ch>='0'&&ch<='9'){b='013678'.indexOf(ch)>=0;r='178'.indexOf(ch)>=0;}
+  else if('₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)>=0){var q='₀₁₂₃₄₅₆₇₈₉'.indexOf(ch);b='013678'.indexOf(String(q))>=0;r='178'.indexOf(String(q))>=0;}
+  else if('²³'.indexOf(ch)>=0){b=true;r=false;}
+  else if(/[lmnrLMNR]/.test(ch)){b=true;r=/[lrLR]/.test(ch);}
+  return {b:b,r:r};}
+function fj(s){return String(s).replace(/((?:\([^()]*\)|[0-9A-Za-zψπ₀-₉θαβφ°′²³])(?:<\/b>)?) (으로|로|을|를|은|는|이|가|와|과)(?=[\s,.)\]:<]|$)/g,function(m,d,p){var dd=d.replace('</b>',''),inner=dd.charAt(0)==='('?dd.slice(1,-1).replace(/[^0-9A-Za-z₀-₉²³]/g,''):dd;if(!inner)return m;var z=/′\)?$/.test(dd)?{b:true,r:false}:pj(inner),b=z.b,r=z.r;
+  var k={'을':b?'을':'를','를':b?'을':'를','은':b?'은':'는','는':b?'은':'는','이':b?'이':'가','가':b?'이':'가','와':b?'과':'와','과':b?'과':'와','로':(r||!b)?'로':'으로','으로':(r||!b)?'로':'으로'}[p];return d+' '+k;});}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=fj(html);}
+function out(id,t){var e=$(id);if(e)e.textContent=fj(t);}
+function row(a){return a.map(function(r){return '<div class="row">'+r+'</div>';}).join('');}
+function fr(n,d){if(d<0){n=-n;d=-d;}var g0=gcd(n,d)||1;return {n:n/g0,d:d/g0};}
+function fadd(p,q){return fr(p.n*q.d+q.n*p.d,p.d*q.d);}
+function fstr(f){return f.d===1?sg(f.n):sg(f.n)+'/'+f.d;}
+function fi(n){return {n:n,d:1};}
+function fmul(p,q){return fr(p.n*q.n,p.d*q.d);}
+function fsub(p,q){return fadd(p,{n:-q.n,d:q.d});}
+function fval(p){return p.n/p.d;}
+function fp(p){return p.n<0?'('+fstr(p)+')':fstr(p);}
+function feq(p,q){return p.n===q.n&&p.d===q.d;}
+function ri(v){return Math.round(v*1e9)/1e9;}
+function base2(same,txt){return '<div class="row"><span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span></div>';}
+function exq(v,d){var t=fm(v,d);if(t==='—')return false;return Math.abs(parseFloat(t.replace('−','-'))-v)<=1e-12*Math.max(1,Math.abs(v));}
+function Ed(v,d){return (exq(v,d)?'= ':'≈ ')+fm(v,d);}
+function Pt(x,y,d){d=d==null?3:d;return (exq(x,d)&&exq(y,d)?'= ':'≈ ')+'('+fm(x,d)+', '+fm(y,d)+')';}
+function actBtns(id,names,fns){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fns[+b.getAttribute('data-i')]();});}
+function setAB(ids,vals){ids.forEach(function(id,i){var el=$(id);setv(id,clamp(vals[i],parseFloat(el.min),parseFloat(el.max)));});}
+function nb(t){return String(t).replace(/ /g,'\u00a0');}
+function setS(id,v){var el=$(id),mn=parseFloat(el.min),mx=parseFloat(el.max),st=parseFloat(el.step)||1;el.value=String(clamp(Math.round(v/st)*st,mn,mx));}
+var PI=Math.PI;
+function rad(t){return t*PI/180;}
+function sqs(n){if(n===0)return '0';var r=isqrt(n);return r*r===n?'√'+n+' = '+r:'√'+n+' ≈ '+fm(Math.sqrt(n),3);}
+function sq2(v){return pg(v)+'²';}
+function z0(v){return Math.abs(v)<1e-12?0:v;}
+function lbox(g,s0,X,Y,al,sz,bold){var x=g.x,w;x.save();x.font=(bold?'700 ':'')+sz+'px '+FONT;w=x.measureText(fj(s0)).width;x.restore();
+  var l=al==='left'?X:(al==='right'?X-w:X-w/2);if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));return {l:l,r:l+w,t:Y-8,b:Y+8};}
+function hit2(A,B){return !(A.r<B.l||A.l>B.r||A.b<B.t||A.t>B.b);}
+function sup(n){return String(n).split('').map(function(c){return c==='-'?'⁻':SUP.charAt(+c);}).join('');}
+function gp(v){var a=Math.abs(Math.round(v)),s=String(a);if(a>=10000)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');return (v<0?'−':'')+s;}
+function dx(v){var a=Math.abs(v),d;for(d=0;d<=9;d++){if(Math.abs(+(a.toFixed(d))-a)<=(d<=6?2e-14*Math.max(1,a):6e-15*a)&&(d<=6||(a<1?0:Math.floor(Math.log(a)/Math.LN10)+1)+d<=12))return d;}return -1;}
+function fv(v){var a=Math.abs(v),d;if(a>=1e7||(a>0&&a<0.001))return sci(v,3);if(a>=10000&&Math.abs(v-Math.round(v))<1e-9*a)return gp(v);d=dx(v);return fm(v,d>=0?d:6);}
+function exv(v){var a=Math.abs(v);if(a===0)return true;return a>=0.001&&a<1e7&&dx(v)>=0;}
+function ap(v){return (exv(v)?'':'약 ')+fv(v);}
+function lst(arr){return arr.map(fv).join(', ')+(arr.every(exv)?'':' (소수 여섯 자리에서 반올림한 값)');}
+function N6(v){return (exv(v)?'= ':'≈ ')+fv(v);}
+function near(a,b){return Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));}
+function ticks(lo,hi,cnt){var span=(hi-lo)||1,raw=span/cnt,mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),q=raw/mag,st=(q<1.5?1:q<3.5?2:q<7.5?5:10)*mag,o=[],v=Math.ceil(lo/st-1e-9)*st;
+  for(;v<=hi+st*1e-6;v+=st)o.push(Math.round(v/st)*st);return {st:st,v:o};}
+function tt(v){if(Math.abs(v)<1e-12)return '0';return Math.abs(v)>=1e5?sci(v,2):fv(v);}
+function sb(n){return String(n).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'.charAt(+c);}).join('');}
+function padB(b,q){return {l:b.l-q,r:b.r+q,t:b.t-q,b:b.b+q};}
+function nl(n){if(n>=1e7)return '10'+sup(Math.round(Math.log(n)/Math.LN10));return gp(n);}
+function lab(g,pl,s,X,Y,cands,col,bold,F){g.F=F||12;var all=cands.slice(),i,c,al,bx,best=null,bs=1e9,sc,fn=function(q){if(hit2(bx,q))sc++;};
+  [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]].forEach(function(d){[14,28,44,62].forEach(function(r){all.push([d[0]*r,d[1]*r*0.7,d[0]<0?'right':(d[0]>0?'left':'center')]);});});
+  for(i=0;i<all.length;i++){c=all[i];al=c[2]||'left';bx=padB(lbox(g,s,X+c[0],Y+c[1],al,g.F,bold),2);sc=0;pl.forEach(fn);
+    if(sc<bs){bs=sc;best=c;if(sc===0)break;}}
+  al=best[2]||'left';bx=padB(lbox(g,s,X+best[0],Y+best[1],al,g.F,bold),2);pl.push(bx);
+  T(g,s,X+best[0],Y+best[1],col,al,bold);}
+function oh(P,pl,y){pl.push({l:P.L,r:P.L+P.pw,t:y-1,b:y+1});}
+function ov(P,pl,X){pl.push({l:X-1,r:X+1,t:P.Tp,b:P.Tp+P.ph});}
+function obsPoly(P,pl,pts){var i,a,b,t0=P.Tp,t1=P.Tp+P.ph,x1,y1,x2,y2,n,j,X,Y;for(i=1;i<pts.length;i++){a=pts[i-1];b=pts[i];if(!a||!b||!isFinite(a[1])||!isFinite(b[1]))continue;
+  x1=P.X(a[0]);y1=P.Y(a[1]);x2=P.X(b[0]);y2=P.Y(b[1]);if((y1<t0&&y2<t0)||(y1>t1&&y2>t1))continue;
+  n=Math.max(1,Math.ceil(Math.max(Math.abs(x2-x1),Math.abs(y2-y1))/4));
+  for(j=0;j<=n;j++){X=x1+(x2-x1)*j/n;Y=y1+(y2-y1)*j/n;if(Y<t0||Y>t1)continue;pl.push({l:X-2,r:X+2,t:Y-2,b:Y+2});}}}
+function obsG(P,pl,X,Y){var y0=(P.ymin<0&&P.ymax>0)?P.Y(0):P.Tp+P.ph;pl.push({l:X-1,r:X+1,t:Math.min(y0,Y),b:Math.max(y0,Y)});pl.push({l:P.L,r:X,t:Y-1,b:Y+1});}
+function sciv(t){t=String(t).replace('−','-');var m=t.match(/^(-?[0-9.]+) × 10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/);if(!m)return parseFloat(t);
+  var e=m[3].split('').map(function(c){return SUP.indexOf(c);}).join('');return parseFloat(m[1])*Math.pow(10,(m[2]?-1:1)*(+e));}
+function exz(v){var t=fz(v);if(t==='—')return false;v=z0(v);return Math.abs(sciv(t)-v)<=2e-14*Math.abs(v)+1e-300;}
+function E9(v){return (exz(v)?'= ':'≈ ')+fz(v);}
+function E12(v){return (exz(v)?'= ':'≈ ')+f12(v);}
+function ap9(v){return (exz(v)?'':'약 ')+fz(v);}
+function sameDig(a,b){var A=a.toFixed(12),B=b.toFixed(12),x,y,i=0;if(A.split('.')[0]!==B.split('.')[0])return '정수 부분부터 다릅니다';x=A.split('.')[1];y=B.split('.')[1];
+  while(i<12&&x.charAt(i)===y.charAt(i))i++;return i===0?'소수 첫째 자리부터 다릅니다':'소수 '+i+' 자리까지는 같고 그다음부터 다릅니다';}
+function dotBox(X,Y,r){return {l:X-r,r:X+r,t:Y-r,b:Y+r};}
+function AX(cid,ar,xmin,xmax,ymin,ymax,xt,xtitle,Lm){
+  var g=G(cid,function(W){return Math.max(240,W*ar);}),x=g.x,k=g.col,L=Lm||58,R=14,Tp=14,Bm=44,pw=g.W-L-R,ph=g.H-Tp-Bm;
+  var P={g:g,x:x,k:k,L:L,pw:pw,ph:ph,Tp:Tp,xmin:xmin,xmax:xmax,ymin:ymin,ymax:ymax,pl0:[{l:0,r:L-1,t:0,b:g.H},{l:0,r:L-1,t:0,b:g.H},{l:0,r:L-1,t:0,b:g.H},{l:0,r:g.W,t:Tp+ph+1,b:g.H},{l:0,r:g.W,t:Tp+ph+1,b:g.H},{l:0,r:g.W,t:Tp+ph+1,b:g.H}],
+    X:function(v){return L+(v-xmin)/(xmax-xmin)*pw;},Y:function(v){return Tp+ph-(v-ymin)/(ymax-ymin)*ph;}};
+  var t=ticks(ymin,ymax,4),lastR=-1e9;
+  x.save();x.strokeStyle=k.gr;x.lineWidth=1;x.font='12px '+FONT;x.fillStyle=k.soft;x.textAlign='right';x.textBaseline='middle';
+  t.v.forEach(function(v){var Y=P.Y(v);x.beginPath();x.moveTo(L,Y);x.lineTo(L+pw,Y);x.stroke();x.fillText(tt(v),L-5,Y);});
+  x.textAlign='center';x.textBaseline='top';
+  xt.forEach(function(q){var X=P.X(q.v),w=x.measureText(q.l).width;x.beginPath();x.moveTo(X,Tp);x.lineTo(X,Tp+ph);x.stroke();
+    if(X-w/2>lastR+6&&X+w/2<g.W-2){x.fillText(q.l,X,Tp+ph+5);lastR=X+w/2;}});
+  x.strokeStyle=k.ax;x.lineWidth=1.5;
+  if(ymin<0&&ymax>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+pw,P.Y(0));x.stroke();}
+  if(xmin<0&&xmax>0){x.beginPath();x.moveTo(P.X(0),Tp);x.lineTo(P.X(0),Tp+ph);x.stroke();}
+  if(ymin<0&&ymax>0)P.pl0.push({l:L,r:L+pw,t:P.Y(0)-1,b:P.Y(0)+1});if(xmin<0&&xmax>0)P.pl0.push({l:P.X(0)-1,r:P.X(0)+1,t:Tp,b:Tp+ph});
+  x.restore();g.F=12;T(g,xtitle,L+pw/2,g.H-10,k.soft,'center',false);return P;}
+function clipP(P){P.x.save();P.x.beginPath();P.x.rect(P.L,P.Tp,P.pw,P.ph);P.x.clip();}
+function unclip(P){P.x.restore();}
+function pdot(P,X,Y,r,col){var x=P.x;x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=col;x.fill();x.strokeStyle=P.k.card;x.lineWidth=1.5;x.stroke();}
+function ring(P,X,Y,r,col,fill){var x=P.x;x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=fill||P.k.card;x.fill();x.strokeStyle=col;x.lineWidth=2.2;x.stroke();}
+function hl(P,v,col,dash,w){var x=P.x,Y=P.Y(v);x.save();x.strokeStyle=col;x.lineWidth=w||2;if(dash)x.setLineDash([6,5]);x.beginPath();x.moveTo(P.L,Y);x.lineTo(P.L+P.pw,Y);x.stroke();x.restore();}
+function vl(P,v,col,dash,w){var x=P.x,X=P.X(v);x.save();x.strokeStyle=col;x.lineWidth=w||2;if(dash)x.setLineDash([6,5]);x.beginPath();x.moveTo(X,P.Tp);x.lineTo(X,P.Tp+P.ph);x.stroke();x.restore();}
+function poly(P,pts,col,w){var x=P.x,i,pen=false;x.save();x.strokeStyle=col;x.lineWidth=w||2.4;x.lineJoin='round';x.beginPath();
+  for(i=0;i<pts.length;i++){var p=pts[i];if(p===null||!isFinite(p[1])){pen=false;continue;}if(!pen){x.moveTo(P.X(p[0]),P.Y(p[1]));pen=true;}else x.lineTo(P.X(p[0]),P.Y(p[1]));}x.stroke();x.restore();}
+function guide(P,X,Y,col){var x=P.x,y0=(P.ymin<0&&P.ymax>0)?P.Y(0):P.Tp+P.ph;x.save();x.strokeStyle=rgba(col,0.6);x.lineWidth=1.2;x.setLineDash([3,4]);
+  x.beginPath();x.moveTo(X,y0);x.lineTo(X,Y);x.lineTo(P.L,Y);x.stroke();x.restore();}
+function tbl(head,rows,hi){var h='<table><tr>'+head.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
+  rows.forEach(function(r,i){h+='<tr>'+r.map(function(c){return '<td>'+(i===hi?'<b>'+c+'</b>':c)+'</td>';}).join('')+'</tr>';});return h+'</table>';}
+
+
+/* ── 이 장의 도구 ── */
+var NM='ABCDEFGHIJ';
+var FB=[1n],bi;for(bi=1;bi<=170;bi++)FB[bi]=FB[bi-1]*BigInt(bi);
+function CB(n,r){if(r<0||r>n)return 0n;return FB[n]/(FB[r]*FB[n-r]);}
+function PB(n,r){if(r<0||r>n)return 0n;return FB[n]/FB[n-r];}
+function gb(b){var s=(b<0n?-b:b).toString();if(s.length>=5)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (b<0n?'−':'')+s;}
+function bigAp(b){var s=b.toString(),L=s.length,m;if(L<=20)return gb(b);m=parseFloat(s.charAt(0)+'.'+s.slice(1,12));return '약 '+m.toFixed(6)+' × 10'+sup(L-1)+' (정확한 값은 '+L+' 자리 수)';}
+function pw2(n){var v=1n,i;for(i=0;i<n;i++)v*=2n;return v;}
+function enumP(n,r,keep){var cnt=0,first=[],used=[],cur=[];
+  (function rec(d){if(d===r){cnt++;if(first.length<keep)first.push(cur.join(''));return;}
+    for(var i=0;i<n;i++){if(used[i])continue;used[i]=1;cur.push(NM.charAt(i));rec(d+1);cur.pop();used[i]=0;}})(0);
+  return {cnt:cnt,first:first};}
+function combosList(n,r){var o=[],cur=[];(function rec(s){if(cur.length===r){o.push(cur.slice());return;}for(var i=s;i<n;i++){cur.push(i);rec(i+1);cur.pop();}})(0);return o;}
+function permsOf(arr){var o=[];(function rec(a,pre){if(!a.length){o.push(pre);return;}for(var i=0;i<a.length;i++)rec(a.slice(0,i).concat(a.slice(i+1)),pre+a[i]);})(arr,'');return o;}
+function popc(m){var c=0;while(m){c+=m&1;m>>=1;}return c;}
+function setMax(id,mx){var el=$(id);el.max=String(mx);if(+el.value>mx)el.value=String(mx);}
+function names(arr){return arr.map(function(i){return NM.charAt(i);}).join(', ');}
+function supN(n){return n===1?'':sup(n);}
+function termStr(n,r){var c=CB(n,r),a=n-r,s='';if(c!==1n||(a===0&&r===0))s+=c.toString();if(a>0)s+='a'+supN(a);if(r>0)s+='b'+supN(r);return s;}
+function mono(n,r){var a=n-r,s='';if(a>0)s+='a'+supN(a);if(r>0)s+='b'+supN(r);return s||'1';}
+function hitCanvas(id,fn){var c=$(id);c.addEventListener('click',function(e){var b=c.getBoundingClientRect();fn(e.clientX-b.left,e.clientY-b.top);});}
+
+/* ── 실험 1 · 곱의 법칙과 합의 법칙 ── */
+var MD1=0;
+function draw1(){
+  var p=sv('p1'),q=sv('q1'),items=[],i,j,cnt=0,leaves=p*q;out('p1o',String(p));out('q1o',String(q));
+  var g=G('cv1',function(){return MD1===0?Math.max(170,34+leaves*19):150;}),x=g.x,k=g.col,W=g.W,H=g.H;
+  if(MD1===0){
+    var x0=22,x1=Math.round(W*0.36),x2=Math.round(W*0.68),ry=32+(leaves-1)*19/2;
+    g.F=12;T(g,'시작',x0,12,k.soft,'center',true);T(g,'윗옷 고르기',x1,12,k.soft,'center',true);T(g,'바지 고르기',x2,12,k.soft,'center',true);
+    x.lineWidth=1.6;
+    for(i=0;i<p;i++){var ty=32+(i*q+(q-1)/2)*19;
+      x.strokeStyle=rgba(k.b,0.7);x.beginPath();x.moveTo(x0,ry);x.lineTo(x1,ty);x.stroke();
+      for(j=0;j<q;j++){var ly=32+(i*q+j)*19;x.strokeStyle=rgba(k.r,0.7);x.beginPath();x.moveTo(x1,ty);x.lineTo(x2,ly);x.stroke();
+        dot(g,x2,ly,4.5,k.r);g.F=12;T(g,'ABCDE'.charAt(i)+(j+1),x2+9,ly,k.ink,'left',false);cnt++;}}
+    dot(g,x0,ry,7,k.f);
+    for(i=0;i<p;i++){var ty2=32+(i*q+(q-1)/2)*19;dot(g,x1,ty2,10,k.b);g.F=12;x.save();x.font='700 12px '+FONT;x.fillStyle=k.card;x.textAlign='center';x.textBaseline='middle';x.fillText('ABCDE'.charAt(i),x1,ty2+0.5);x.restore();}
+    items.push(base2(p===2&&q===3,'윗옷 2 가지, 바지 3 가지'));
+    items.push('<span>잎 하나가 옷차림 하나입니다. 가지를 따라 잎을 하나씩 세면 '+cnt+' 개이고, 곱 '+p+' × '+q+' '+(p*q===cnt?'':'')+'= '+(p*q)+' 입니다 '+ok(cnt===p*q)+'</span>');
+    items.push('<span>윗옷 '+p+' 가지 어느 쪽을 골라도 바지는 늘 '+q+' 가지입니다. 이 전제가 있어야 곱이 됩니다(바지의 수가 윗옷마다 다르면 윗옷별로 따로 세어 더해야 합니다).</span>');
+    items.push('<span>순서를 바꿔 바지를 먼저 고르면 '+q+' × '+p+' = '+(q*p)+' 이어서 같은 수입니다 '+ok(q*p===cnt)+'</span>');
+    var sum=p+q;items.push('<span>같은 '+p+' 와 '+q+' 로 합의 법칙을 쓰면 '+p+' + '+q+' = '+sum+' 입니다. 곱 '+(p*q)+' 은 합 '+sum+' 보다 '+(p*q>sum?'큽니다':(p*q===sum?'같습니다':'작습니다'))+'.</span>');
+  }else{
+    g.F=12;var y1=44,y2=92,cx0=56,cw=34,gap=4;
+    T(g,'빵',22,y1,k.soft,'center',true);T(g,'죽',22,y2,k.soft,'center',true);
+    for(i=0;i<p;i++){x.fillStyle=rgba(k.b,0.18);x.strokeStyle=k.b;x.lineWidth=1.6;rrect(x,cx0+i*(cw+gap),y1-14,cw,28,6);x.fill();x.stroke();T(g,'빵'+(i+1),cx0+i*(cw+gap)+cw/2,y1,k.ink,'center',false);cnt++;}
+    for(j=0;j<q;j++){x.fillStyle=rgba(k.r,0.18);x.strokeStyle=k.r;x.lineWidth=1.6;rrect(x,cx0+j*(cw+gap),y2-14,cw,28,6);x.fill();x.stroke();T(g,'죽'+(j+1),cx0+j*(cw+gap)+cw/2,y2,k.ink,'center',false);cnt++;}
+    T(g,'한 번에 하나만 고릅니다',W/2,128,k.soft,'center',false);
+    items.push(base2(p===2&&q===3,'빵 2 가지, 죽 3 가지'));
+    items.push('<span>그림의 칸을 하나씩 세면 '+cnt+' 칸이고, 합 '+p+' + '+q+' = '+(p+q)+' 입니다 '+ok(cnt===p+q)+'</span>');
+    items.push('<span>빵 '+p+' 가지와 죽 '+q+' 가지는 겹치는 메뉴가 없고 한 번에 하나만 고르므로 더합니다. 겹치는 메뉴가 있으면 한 번씩만 세어야 해서 그대로 더하면 안 됩니다.</span>');
+    items.push('<span>같은 수로 곱의 법칙을 쓰면 '+p+' × '+q+' = '+(p*q)+' 입니다. 합 '+(p+q)+' 은 곱 '+(p*q)+' 보다 '+(p+q>p*q?'큽니다':(p+q===p*q?'같습니다':'작습니다'))+'.</span>');
+  }
+  rd('rd1',row(items));}
+btnRow('bt1',['그리고 — 곱의 법칙','또는 — 합의 법칙'],function(i){MD1=i;draw1();},0);
+bind(['p1','q1'],draw1);
+$('ba1').addEventListener('click',function(){setAB(['p1','q1'],[2,3]);MD1=0;[].forEach.call($('bt1').children,function(c,j){c.setAttribute('aria-pressed',j===0?'true':'false');});draw1();});
+
+/* ── 실험 2 · 순열 ── */
+function sync2(){var n=sv('n2');setMax('r2',n);draw2();}
+function draw2(){
+  var n=sv('n2'),r=sv('r2'),items=[],i;out('n2o',String(n));out('r2o',String(r));
+  var e=enumP(n,r,8),pv=PB(n,r);
+  var g=G('cv2',function(){return 200;}),x=g.x,k=g.col,W=g.W,H=g.H,first=e.first[0]||'';
+  var sp=Math.min(38,(W-20)/n);
+  for(i=0;i<n;i++){var cx=W/2-(n-1)*sp/2+i*sp,used=first.indexOf(NM.charAt(i))>=0;
+    x.beginPath();x.arc(cx,24,12,0,7);if(used){x.fillStyle=k.f;x.fill();}else{x.strokeStyle=k.ax;x.lineWidth=1.5;x.stroke();}
+    x.save();x.font='700 12px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=used?k.card:k.soft;x.fillText(NM.charAt(i),cx,24.5);x.restore();}
+  g.F=12;
+  if(r===0){T(g,'세울 자리가 없습니다',W/2,100,k.soft,'center',true);T(g,'아무도 세우지 않는 방법 1 가지',W/2,124,k.ink,'center',false);}
+  else{
+    var gap=18,bw=Math.min(56,(W-16-(r-1)*gap)/r),tot=r*bw+(r-1)*gap,bx0=W/2-tot/2;
+    for(i=0;i<r;i++){var bx=bx0+i*(bw+gap);x.fillStyle=rgba(k.b,0.16);x.strokeStyle=k.b;x.lineWidth=2;rrect(x,bx,66,bw,48,8);x.fill();x.stroke();
+      x.save();x.font='700 20px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=k.ink;x.fillText(String(n-i),bx+bw/2,91);x.restore();
+      g.F=12;T(g,(i+1)+'번 자리',bx+bw/2,128,k.soft,'center',false);
+      if(i<r-1){x.save();x.font='700 18px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=k.f;x.fillText('×',bx+bw+gap/2,91);x.restore();}}
+    g.F=12;T(g,'한 가지 나열 : '+first,W/2,158,k.r,'center',true);}
+  var prod=1n,ch=[];for(i=0;i<r;i++){ch.push(n-i);prod*=BigInt(n-i);}
+  items.push(base2(n===4&&r===2,'4 명 중 2 자리'));
+  items.push('<span>서로 다른 '+n+' 명 가운데 '+r+' 명을 순서 있게 세우는 방법을 실제로 모두 나열해 세면 '+gb(BigInt(e.cnt))+' 가지입니다.'+(r===0?' 아무도 세우지 않는 방법 하나뿐입니다.':(e.cnt>8?' 맨 앞의 여덟 가지 : ':' 모두 적으면 : ')+e.first.join(', ')+(e.cnt>8?', …':''))+'</span>');
+  items.push(r===0?'<span>곱할 자리가 하나도 없으면 곱은 1 로 약속합니다 '+ok(prod===BigInt(e.cnt))+'</span>':'<span>자리마다 후보의 수는 '+ch.join(' × ')+' 이고 곱은 '+gb(prod)+' 입니다 '+ok(prod===BigInt(e.cnt))+'</span>');
+  items.push('<span>계승 식 '+n+'!/('+n+' − '+r+')! 에서 '+n+'! = '+gb(FB[n])+', ('+n+' − '+r+')! = '+(n-r)+'! = '+gb(FB[n-r])+' 이어서 '+gb(FB[n])+' ÷ '+gb(FB[n-r])+' = '+gb(pv)+' 입니다 '+ok(pv===BigInt(e.cnt))+'</span>');
+  if(r===0)items.push('<span>r = 0 이면 식의 분모 (n − 0)! 이 분자 n! 과 같아 ₙP₀ = 1 입니다. 아무것도 하지 않는 방법을 1 가지로 세는 약속과 맞습니다.</span>');
+  else if(r===n&&n>=2)items.push('<span>r = n 이어서 모두 세운 경우이고 ₙPₙ = n! = '+gb(pv)+' 입니다. 분모는 0! = 1 이고, 값은 한 명 적게 세운 ₙPₙ₋₁ = '+gb(PB(n,n-1))+' 과 같습니다 '+ok(PB(n,n-1)===pv)+' (마지막 자리의 후보가 한 명이라 곱하는 수가 1 이기 때문입니다).</span>');
+  else if(r===n)items.push('<span>한 명을 한 자리에 세우는 방법은 1 가지이고 1! = 1 입니다.</span>');
+  else if(r===1)items.push('<span>자리가 하나뿐이면 후보의 수 '+n+' 이 그대로 경우의 수입니다.</span>');
+  rd('rd2',row(items));}
+bind(['n2'],sync2);bind(['r2'],draw2);
+$('ba2').addEventListener('click',function(){setv('n2',4);setMax('r2',4);setv('r2',2);draw2();});
+
+/* ── 실험 3 · 조합 ── */
+function sync3(){var n=sv('n3');setMax('r3',n);var r=sv('r3');setMax('g3',Number(CB(n,r)));$('g3').min='1';if(+$('g3').value<1)$('g3').value='1';draw3();}
+function draw3(){
+  var n=sv('n3'),r=sv('r3'),cl=combosList(n,r),gmax=cl.length;setMax('g3',gmax);var gi=sv('g3');if(gi<1)gi=1;out('n3o',String(n));out('r3o',String(r));out('g3o',gi+' / '+gmax);
+  var sel=cl[gi-1],items=[],i,j;
+  var all=enumP(n,r,1e9).first,map={},kc=0,sizes=[];
+  all.forEach(function(s){var key=s.split('').sort().join('');if(map[key]===undefined){map[key]=0;kc++;}map[key]++;});
+  var allEq=true,rf=FB[r];Object.keys(map).forEach(function(key){sizes.push(map[key]);if(BigInt(map[key])!==rf)allEq=false;});
+  var bits=0,m;for(m=0;m<(1<<n);m++)if(popc(m)===r)bits++;
+  var ord=permsOf(sel.map(function(t){return NM.charAt(t);})),shown=Math.min(12,ord.length);
+  var perRow,cw0=Math.max(36,r*10+18),g;
+  var W0=Math.max(260,Math.round($('cv3').getBoundingClientRect().width||600));perRow=Math.max(1,Math.floor((W0-12)/(cw0+6)));
+  var rows=Math.ceil(shown/perRow);
+  g=G('cv3',function(){return 96+rows*32+16;});var x=g.x,k=g.col,W=g.W;
+  var sp=Math.min(40,(W-20)/n);
+  for(i=0;i<n;i++){var cx=W/2-(n-1)*sp/2+i*sp,on=sel.indexOf(i)>=0;
+    x.beginPath();x.arc(cx,24,13,0,7);if(on){x.fillStyle=k.f;x.fill();}else{x.strokeStyle=k.ax;x.lineWidth=1.5;x.stroke();}
+    x.save();x.font='700 12px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=on?k.card:k.soft;x.fillText(NM.charAt(i),cx,24.5);x.restore();}
+  g.F=12;T(g,'순서만 다른 '+gb(rf)+' 가지'+(ord.length>shown?' (앞 '+shown+' 개만 그림)':''),W/2,64,k.soft,'center',true);
+  var tw=perRow*(cw0+6)-6;
+  for(i=0;i<shown;i++){var cr=Math.floor(i/perRow),cc=i%perRow,cnt0=Math.min(perRow,shown-cr*perRow),tw2=cnt0*(cw0+6)-6,bx=W/2-tw2/2+cc*(cw0+6),by=80+cr*32;
+    x.fillStyle=rgba(k.b,0.16);x.strokeStyle=k.b;x.lineWidth=1.6;rrect(x,bx,by,cw0,26,7);x.fill();x.stroke();g.F=13;T(g,r===0?'빈 묶음':ord[i],bx+cw0/2,by+13,k.ink,'center',true);}
+  items.push(base2(n===4&&r===2&&gi===1,'4 명 중 2 명, 첫째 묶음'));
+  items.push('<span>서로 다른 '+n+' 명 가운데 '+r+' 명을 순서 있게 세운 방법을 모두 나열하면 '+gb(BigInt(all.length))+' 가지이고, 뽑힌 사람이 같은 것끼리 모으면 '+kc+' 개의 묶음이 됩니다.</span>');
+  items.push('<span>묶음마다 순서만 다른 나열의 수는 '+(allEq?'모두 똑같이 ':'')+gb(rf)+' 가지(r! = '+r+'! 입니다) '+ok(allEq)+'. 그래서 ₙPᵣ ÷ r! = '+gb(PB(n,r))+' ÷ '+gb(rf)+' = '+gb(PB(n,r)/rf)+' 입니다 '+ok(PB(n,r)/rf===BigInt(kc))+'</span>');
+  items.push('<span>다른 길로 세어 봅니다. '+n+' 명 각각을 뽑거나 뽑지 않는 모든 경우 가운데 정확히 '+r+' 명이 뽑힌 경우를 세면 '+bits+' 가지입니다 '+ok(bits===kc)+'</span>');
+  items.push('<span>지금 보는 '+gi+' 번째 묶음은 { '+(r?names(sel):'아무도 없음')+' } 이고 뽑히지 않은 사람은 { '+(n-r?names(Array.apply(null,{length:n}).map(function(_,t){return t;}).filter(function(t){return sel.indexOf(t)<0;})):'아무도 없음')+' } 입니다. '+r+' 명을 뽑는 방법과 남을 '+(n-r)+' 명을 고르는 방법이 하나씩 짝을 이루어 ₙC'+'ᵣ = ₙC'+'₍ₙ₋ᵣ₎ 입니다. 두 값은 '+(CB(n,r)===CB(n,n-r)?'모두 ':'각각 ')+gb(CB(n,r))+(CB(n,r)===CB(n,n-r)?'':', '+gb(CB(n,n-r)))+' 입니다 '+ok(CB(n,r)===CB(n,n-r))+'</span>');
+  rd('rd3',row(items));}
+bind(['n3'],sync3);bind(['r3'],function(){var n=sv('n3'),r=sv('r3');$('g3').value='1';draw3();});bind(['g3'],draw3);
+$('ba3').addEventListener('click',function(){setv('n3',4);setMax('r3',4);setv('r3',2);$('g3').value='1';draw3();});
+
+/* ── 실험 4 · 파스칼의 삼각형 ── */
+var TRI=[[1]],tr_i,tr_j;for(tr_i=1;tr_i<=10;tr_i++){TRI.push([]);for(tr_j=0;tr_j<=tr_i;tr_j++)TRI[tr_i].push((tr_j>0?TRI[tr_i-1][tr_j-1]:0)+(tr_j<tr_i?TRI[tr_i-1][tr_j]:0));}
+var P4={};
+function sync4(){var n=sv('n4');setMax('r4',n);draw4();}
+function draw4(){
+  var n=sv('n4'),r=sv('r4'),items=[],i,j;out('n4o',String(n));out('r4o',String(r));
+  var g=G('cv4',function(){return 11*30+36;}),x=g.x,k=g.col,W=g.W,cw=Math.min(40,(W-16)/11),rh=30,rad=Math.min(13,cw*0.46);P4={cw:cw,rh:rh,W:W,rad:rad};
+  var fs=cw<27?11:12;
+  for(i=0;i<=10;i++){for(j=0;j<=i;j++){var cx=W/2+(j-i/2)*cw,cy=30+i*rh;
+    var isSel=(i===n&&j===r),isPar=(i===n-1&&(j===r-1||j===r));
+    if(isSel||isPar){x.strokeStyle=rgba(isSel?k.f:k.b,0.8);x.lineWidth=1.5;}
+    x.beginPath();x.arc(cx,cy,rad,0,7);x.fillStyle=isSel?k.f:(isPar?rgba(k.b,0.55):rgba(k.b,0.12));x.fill();
+    x.save();x.font='700 '+fs+'px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=isSel?k.card:k.ink;x.fillText(String(TRI[i][j]),cx,cy+0.5);x.restore();}}
+  g.F=12;T(g,'선택한 줄 n = '+n+', 칸 r = '+r,4,11,k.soft,'left',true);
+  // 위 두 수에서 선택 칸으로 잇는 선
+  if(n>0){var cxs=W/2+(r-n/2)*cw,cys=30+n*rh;x.strokeStyle=rgba(k.f,0.85);x.lineWidth=1.6;
+    [r-1,r].forEach(function(pj0){if(pj0<0||pj0>n-1)return;var px=W/2+(pj0-(n-1)/2)*cw,py=30+(n-1)*rh;x.beginPath();x.moveTo(px,py+rad*0.9);x.lineTo(cxs,cys-rad*0.9);x.stroke();});}
+  var val=TRI[n][r],L=(n>0&&r>0)?TRI[n-1][r-1]:0,R=(n>0&&r<n)?TRI[n-1][r]:0;
+  var subsIn=0,subsOut=0,tot=0,m;for(m=0;m<(1<<n);m++){if(popc(m)===r){tot++;if(n>0&&(m>>(n-1))&1)subsIn++;else subsOut++;}}
+  items.push(base2(n===4&&r===2,'4 번째 줄, r = 2 칸'));
+  items.push('<span>이 칸의 수는 더하기만으로 만든 값 '+val+' 입니다. 계승 식으로 계산한 ₙCᵣ = '+gb(CB(n,r))+' 과 '+(BigInt(val)===CB(n,r)?'같습니다 ':'다릅니다 ')+ok(BigInt(val)===CB(n,r))+'</span>');
+  if(n===0)items.push('<span>맨 위 칸은 0 명 가운데 0 명을 뽑는 방법, 아무것도 하지 않는 1 가지입니다.</span>');
+  else if(r===0||r===n)items.push('<span>줄의 끝 칸이어서 위에 이웃이 하나뿐입니다(없는 쪽은 0 으로 칩니다). '+L+' + '+R+' = '+(L+R)+' 이고, '+(r===0?'아무도 뽑지 않는':'모두 뽑는')+' 방법은 1 가지뿐이어서 항상 1 입니다.</span>');
+  else items.push('<span>위 두 수 '+L+' 과 '+R+' 을 더하면 '+(L+R)+' 입니다 '+ok(L+R===val)+'</span>');
+  if(n>0)items.push('<span>왜 그런지 직접 세어 봅니다. '+n+' 명 가운데 '+r+' 명을 뽑는 묶음 '+tot+' 개를 마지막 한 사람(' + NM.charAt(n-1) + ')이 들어 있느냐로 가르면, 들어 있는 묶음은 '+subsIn+' 개이고 위 왼쪽 수 '+L+' 과 '+(subsIn===L?'같으며 ':'다르며 ')+ok(subsIn===L)+', 들어 있지 않은 묶음은 '+subsOut+' 개이고 위 오른쪽 수 '+R+' 과 '+(subsOut===R?'같습니다 ':'다릅니다 ')+ok(subsOut===R)+'</span>');
+  var rs=0;TRI[n].forEach(function(v){rs+=v;});var cntAll=1<<n;
+  items.push('<span>'+n+' 번째 줄의 수를 모두 더하면 '+rs+' 이고, '+n+' 명 각각을 넣거나 빼는 모든 경우를 세면 '+cntAll+' 가지입니다 '+ok(rs===cntAll)+'</span>');
+  rd('rd4',row(items));}
+bind(['n4'],sync4);bind(['r4'],draw4);
+hitCanvas('cv4',function(px,py){var best=null,bd=1e9,i,j;for(i=0;i<=10;i++)for(j=0;j<=i;j++){var cx=P4.W/2+(j-i/2)*P4.cw,cy=30+i*P4.rh,d=Math.hypot(px-cx,py-cy);if(d<bd){bd=d;best=[i,j];}}
+  if(best&&bd<=P4.rad+8){setv('n4',best[0]);setMax('r4',best[0]);setv('r4',best[1]);draw4();}});
+$('ba4').addEventListener('click',function(){setv('n4',4);setMax('r4',4);setv('r4',2);draw4();});
+
+/* ── 실험 5 · 이항정리 ── */
+function sync5(){var n=sv('n5');setMax('r5',n);draw5();}
+function draw5(){
+  var n=sv('n5'),r=sv('r5'),items=[],i,m;out('n5o',String(n));out('r5o',String(r));
+  var bins=[],lists=[];for(i=0;i<=n;i++){bins.push(0);lists.push([]);}
+  for(m=0;m<(1<<n);m++){var s='',bc=0;for(i=n-1;i>=0;i--){var bit=(m>>i)&1;s+=bit?'b':'a';bc+=bit;}bins[bc]++;if(lists[bc].length<12)lists[bc].push(s);}
+  var g=G('cv5',function(){return 230;}),x=g.x,k=g.col,W=g.W,H=g.H,mx=0;
+  for(i=0;i<=n;i++)mx=Math.max(mx,bins[i]);
+  var bw=(W-24)/(n+1),base=H-40,top=34;
+  for(i=0;i<=n;i++){var h=(base-top)*bins[i]/mx,bx=12+i*bw;
+    x.fillStyle=i===r?k.f:rgba(k.b,0.55);x.fillRect(bx+3,base-h,bw-6,h);
+    g.F=12;T(g,String(bins[i]),bx+bw/2,base-h-9,i===r?k.f:k.ink,'center',true);T(g,String(i),bx+bw/2,base+12,k.soft,'center',i===r);}
+  x.strokeStyle=k.ax;x.lineWidth=1.5;x.beginPath();x.moveTo(8,base);x.lineTo(W-8,base);x.stroke();
+  g.F=12;T(g,'가로 : b 를 고른 횟수 r',W/2,H-10,k.soft,'center',false);
+  var ok5=true,ex=[];for(i=0;i<=n;i++){if(BigInt(bins[i])!==CB(n,i))ok5=false;ex.push(termStr(n,i));}
+  items.push(base2(n===4&&r===2,'(a + b)⁴, r = 2'));
+  items.push('<span>(a + b)'+sup(n)+' 은 괄호 '+n+' 개이고, 괄호마다 a 나 b 를 하나씩 골라 곱하는 방법은 '+(1<<n)+' 가지입니다. 이 곱을 모두 더한 것이 전개식입니다.</span>');
+  items.push('<span>그 곱 가운데 b 가 정확히 '+r+' 번 들어간 것은 '+bins[r]+' 개이고 '+(lists[r].length?lists[r].join(', ')+(bins[r]>12?', …':''):'(없음)')+' 입니다(글자는 괄호 순서대로 적었습니다). 모두 같은 항 '+mono(n,r)+' 꼴이 되므로 이 항 앞에는 '+bins[r]+' 이 붙습니다.</span>');
+  items.push('<span>괄호 '+n+' 개 가운데 b 를 고를 '+r+' 개를 정하는 방법은 ₙC'+'ᵣ = '+gb(CB(n,r))+' 가지이고 위에서 센 '+bins[r]+' 개와 '+(BigInt(bins[r])===CB(n,r)?'같습니다 ':'다릅니다 ')+ok(BigInt(bins[r])===CB(n,r))+'. r 이 0 부터 '+n+' 까지 어느 값이든 센 개수와 ₙC'+'ᵣ 가 '+(ok5?'같습니다 ':'어긋납니다 ')+ok(ok5)+'</span>');
+  items.push('<span>전개식 : (a + b)'+sup(n)+' = '+ex.join(' + ')+'</span>');
+  items.push('<span>a = 1, b = 1 을 넣으면 왼쪽은 2'+sup(n)+' = '+gb(pw2(n))+' 이고 오른쪽은 계수의 합 '+bins.reduce(function(a,b){return a+b;},0)+' 입니다 '+ok(BigInt(bins.reduce(function(a,b){return a+b;},0))===pw2(n))+'</span>');
+  rd('rd5',row(items));}
+bind(['n5'],sync5);bind(['r5'],draw5);
+$('ba5').addEventListener('click',function(){setv('n5',4);setMax('r5',4);setv('r5',2);draw5();});
+
+/* ── 실험 6 · (1 + 1/n)ⁿ 을 이항정리로 펼치기 ── */
+var NS6=[1,2,3,4,5,6,8,10,20,50,100];
+function draw6(){
+  var N=NS6[sv('n6')],items=[],r,rows=[],eq=true,tsum=0,fct=1;out('n6o',String(N));
+  for(r=0;r<=N;r++){tsum+=Number(CB(N,r))/Math.pow(N,r);}
+  for(r=0;r<=6;r++){
+    if(r>0)fct*=r;
+    var c=CB(N,r),t1=Number(c)/Math.pow(N,r),t2=1/fct,i;for(i=1;i<r;i++)t2*=(1-i/N);
+    if(r>N)t2=0;
+    if(Math.abs(t1-t2)>1e-12*Math.max(1,Math.abs(t1)))eq=false;
+    rows.push([String(r),gb(c),fm(t1,9),fm(t2,9),fm(1/fct,9)]);}
+  items.push(base2(N===10,'n = 10'));
+  items.push('<span>n = '+N+' 일 때 (1 + 1/'+N+')'+sup(N)+' 의 전개식에는 항이 '+(N+1)+' 개 있고, 모두 더하면 약 '+fm(tsum,9)+' 입니다. 같은 수를 곧바로 거듭제곱해 구한 값은 약 '+fm(Math.pow(1+1/N,N),9)+' 입니다 '+ok(Math.abs(tsum-Math.pow(1+1/N,N))<1e-12*tsum)+'</span>');
+  items.push('<span>표의 셋째 열과 넷째 열은 줄마다 같습니다 '+ok(eq)+'. 넷째 열은 (1/r!) 에 괄호 (1 − 1/n)(1 − 2/n)⋯ 를 r − 1 개 곱한 값이고, 다섯째 열의 1/r! 은 괄호가 모두 1 일 때의 값입니다.</span>');
+  var gap=1/720-Number(CB(N,6))/Math.pow(N,6);if(N<6)gap=NaN;
+  if(N>=6)items.push('<span>r = 6 줄에서 다섯째 열 1/6! 은 약 '+fm(1/720,9)+' 이고 셋째 열과의 차는 약 '+fm(gap,9)+' 입니다. n 을 키우며 이 차가 어떻게 되는지 보세요.</span>');
+  else items.push('<span>n = '+N+' 이면 전개식의 항은 r = '+N+' 까지뿐이어서, 그 뒤의 r 에서는 ₙCᵣ = 0 이고 항이 없습니다.</span>');
+  rd('rd6',row(items));
+  $('tb6').innerHTML=tbl(['r','ₙCᵣ','ₙCᵣ ÷ nʳ','(1/r!)(1 − 1/n)⋯','1/r!'],rows,-1)+'<p class="where" style="margin-top:.4rem">소수는 아홉째 자리에서 반올림한 값입니다.</p>';}
+bind(['n6'],draw6);
+$('ba6').addEventListener('click',function(){setv('n6',7);draw6();});
+
+/* ── 실험 7 · 비둘기집 ── */
+var A7=[],H7=[];
+function minMax7(B,M){var best=1e9,cntv=0;(function rec(d,left,mx){if(d===B-1){var m2=Math.max(mx,left);cntv++;if(m2<best)best=m2;return;}for(var v=0;v<=left;v++)rec(d+1,left-v,Math.max(mx,v));})(0,M,0);return {best:best,cnt:cntv};}
+function fit7(B,M){var i;while(A7.length<M)A7.push(A7.length%B);A7.length=M;for(i=0;i<M;i++)if(A7[i]>=B)A7[i]=A7[i]%B;}
+function draw7(){
+  var B=sv('bx7'),M=sv('mx7'),items=[],i;out('bx7o',String(B));out('mx7o',String(M));fit7(B,M);
+  var loads=[];for(i=0;i<B;i++)loads.push(0);A7.forEach(function(b){loads[b]++;});
+  var gW=Math.max(260,Math.round($('cv7').getBoundingClientRect().width||600)),bwid=(gW-16-(B-1)*8)/B,per=Math.max(1,Math.floor((bwid-8)/26)),mxl=Math.max.apply(null,loads),rowsN=Math.max(1,Math.ceil(mxl/per));
+  var g=G('cv7',function(){return 50+rowsN*26+40;}),x=g.x,k=g.col,W=g.W;H7=[];
+  var seen=[];for(i=0;i<B;i++)seen.push(0);
+  for(i=0;i<B;i++){var bx=8+i*(bwid+8);x.strokeStyle=k.b;x.lineWidth=2;x.fillStyle=rgba(k.b,0.08);rrect(x,bx,30,bwid,rowsN*26+14,8);x.fill();x.stroke();
+    g.F=12;T(g,'상자 '+(i+1)+' · '+loads[i]+' 개',bx+bwid/2,16,loads[i]===mxl&&mxl>=2?k.f:k.soft,'center',true);}
+  A7.forEach(function(b,idx){var bx=8+b*(bwid+8),s=seen[b]++,cx=bx+8+(s%per)*26+12,cy=30+10+Math.floor(s/per)*26+13;
+    x.beginPath();x.arc(cx,cy,11,0,7);x.fillStyle=loads[b]===mxl&&mxl>=2?k.f:k.r;x.fill();
+    x.save();x.font='700 11px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=k.card;x.fillText(String(idx+1),cx,cy+0.5);x.restore();H7.push({x:cx,y:cy,i:idx});});
+  var c=Math.ceil(M/B),mm=minMax7(B,M),bigcap=B*(c-1);
+  items.push(base2(B===3&&M===4,'상자 3 개, 물건 4 개, 고르게 나눈 모양'));
+  items.push('<span>지금 상자별 개수는 '+loads.join(', ')+' 이고, 가장 많이 든 상자의 개수는 '+mxl+' 입니다.</span>');
+  items.push('<span>물건 '+M+' 개를 상자 '+B+' 개에 나누는 어떤 방법이든 가장 많이 든 상자는 올림('+M+'/'+B+') = '+c+' 개 이상입니다. 개수만 보고 나누는 모든 모양('+mm.cnt+' 가지)을 하나씩 확인했을 때 가장 많이 든 상자의 개수가 가장 작은 모양도 '+mm.best+' 입니다 '+ok(mm.best===c)+'</span>');
+  if(c>=2)items.push('<span>왜 그런지 따져 봅니다. 모든 상자가 '+(c-1)+' 개 이하라고 하면 전체는 많아야 '+B+' × '+(c-1)+' = '+bigcap+' 개인데, 물건은 '+M+' 개로 더 많습니다('+M+' &gt; '+bigcap+'). 모순이므로 어느 상자엔 '+c+' 개 이상 들어 있습니다. 어느 상자인지는 알려 주지 않습니다.</span>');
+  else items.push('<span>물건의 수 '+M+' 이 상자의 수 '+B+' 이하이면 한 상자에 하나씩 나눌 수 있어서, 어느 상자에 2 개 이상 있다고 보장할 수 없습니다.</span>');
+  items.push('<span>물건 번호('+M+' 개는 서로 구별됩니다)까지 따지면 나누는 방법은 '+gb(pwb(B,M))+' 가지이지만, 위 결론은 그 모두에서 같습니다.</span>');
+  rd('rd7',row(items));}
+function pwb(b,m){var v=1n,i;for(i=0;i<m;i++)v*=BigInt(b);return v;}
+bind(['bx7','mx7'],draw7);
+hitCanvas('cv7',function(px,py){var i;for(i=0;i<H7.length;i++){if(Math.hypot(px-H7[i].x,py-H7[i].y)<=12){A7[H7[i].i]=(A7[H7[i].i]+1)%sv('bx7');draw7();return;}}});
+actBtns('bt7',['고르게 나누기','한 상자에 몰기','양말 서랍 (색 3 가지, 4 짝)'],[function(){var B=sv('bx7'),i;for(i=0;i<A7.length;i++)A7[i]=i%B;draw7();},function(){var i;for(i=0;i<A7.length;i++)A7[i]=0;draw7();},function(){setv('bx7',3);setv('mx7',4);A7=[];fit7(3,4);draw7();}]);
+
+/* ── 실험 8 · 스털링 근사 ── */
+function lnf(n){var s=0,i;for(i=2;i<=n;i++)s+=Math.log(i);return s;}
+function lnAp(n){return 0.5*Math.log(2*Math.PI*n)+n*Math.log(n)-n;}
+function rat(n){return Math.exp(lnf(n)-lnAp(n));}
+function numAp(v){var a=Math.abs(v);if(a<1e4)return fm(v,2);return sci(v,6);}
+function draw8(){
+  var n=sv('n8'),items=[],i;out('n8o',String(n));
+  var P=AX('cv8',0.6,0,61,0.995,1.09,[{v:1,l:'1'},{v:10,l:'10'},{v:20,l:'20'},{v:30,l:'30'},{v:40,l:'40'},{v:50,l:'50'},{v:60,l:'60'}],'n'),x=P.x,k=P.k,g=P.g,pl=P.pl0.slice(),pts=[],dec=true,prev=1e9;
+  for(i=1;i<=60;i++){var rv=rat(i);pts.push([i,rv]);if(rv>=prev)dec=false;prev=rv;}
+  hl(P,1,k.r,true,1.8);oh(P,pl,P.Y(1));poly(P,pts,k.b,2.4);obsPoly(P,pl,pts);
+  var rn=rat(n);pl.push(dotBox(P.X(n),P.Y(rn),9));pdot(P,P.X(n),P.Y(rn),5.5,k.f);
+  lab(g,pl,'비 = 1',P.L+P.pw-4,P.Y(1),[[0,12,'right'],[0,-12,'right']],k.r,true);
+  lab(g,pl,'n = '+n+', 비 '+(n===1?'약 ':'약 ')+fm(rn,4),P.X(n),P.Y(rn),[[10,-12,'left'],[-10,-12,'right'],[10,14,'left'],[-10,14,'right']],k.f,true);
+  var exact=FB[n],ap=Math.exp(lnAp(n)),ex=Number(exact),diff=ex*(1-1/rn);
+  items.push(base2(n===10,'n = 10'));
+  items.push('<span>n! = '+bigAp(exact)+'</span>');
+  items.push('<span>근삿값 √(2πn)(n/e)ⁿ ≈ '+numAp(ap)+'</span>');
+  items.push('<span>비 n! ÷ 근삿값 ≈ '+fm(rn,6)+' 이고, 차 n! − 근삿값 ≈ '+(Math.abs(diff)<1e4?fm(diff,3):sci(diff,3))+' 입니다.</span>');
+  items.push('<span>n = 1 에서 60 까지 눈금마다 비를 구해 앞 눈금과 견주면, 비는 눈금이 오를 때마다 '+(dec?'줄어듭니다':'줄어들기만 하지는 않습니다')+' '+ok(dec)+' (시험이며 증명은 아닙니다). 모든 눈금에서 1 보다 큽니다 '+ok(pts.every(function(p){return p[1]>1;}))+'</span>');
+  rd('rd8',row(items));}
+bind(['n8'],draw8);
+$('ba8').addEventListener('click',function(){setv('n8',10);draw8();});
+
+/* ── 글 속 값과 표 ── */
+function initCalc(){
+  out('c1x',String(2*3*2));
+  out('c2a',gb(FB[4]));out('c2b',gb(FB[10]));
+  var dm=[31,29,31,30,31,30,31,31,30,31,30,31],dtot=0;dm.forEach(function(v){dtot+=v;});out('c7b',String(dtot));out('c7a',String(dtot+1));
+  out('c7s',String(['흰색','검정','회색'].length+1));
+  out('c8a',gb(FB[10]));out('c8b',String(FB[100].toString().length));
+  var rows=[],n,s;
+  for(n=0;n<=10;n++){s=0;TRI[n].forEach(function(v){s+=v;});var q=1,i;for(i=0;i<n;i++)q*=2;rows.push([String(n),s+'',q+'',ok(s===q)]);}
+  P4.rows=rows;
+  var r8=[],ns=[1,2,5,10,20,50,100];
+  ns.forEach(function(m){var rt=rat(m),ex=Number(FB[m]);r8.push([String(m),m<=20?gb(FB[m]):sci(ex,6),numAp(Math.exp(lnAp(m))),fm(rt,6),Math.abs(ex*(1-1/rt))<1e4?fm(ex*(1-1/rt),2):sci(ex*(1-1/rt),3)]);});
+  $('tb8').innerHTML=tbl(['n','n!','근삿값','비','차'],r8,-1)+'<p class="where" style="margin-top:.4rem">비는 줄마다 1 에 가까워지는데, 차는 줄마다 오히려 커집니다. 큰 수끼리 견줄 때는 뺄셈이 아니라 나눗셈(비)으로 얼마나 가까운지를 봅니다. 큰 수는 앞부분만 적은 값이고, 소수는 반올림한 값입니다.</p>';
+  $('tb4').innerHTML=tbl(['줄 n','줄의 수를 모두 더한 값','2 를 n 번 곱한 수','같은가'],rows,-1);}
+initCalc();
+
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[°도]\s*$/.test(s))return {err:'단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d+\s*\/\s*\d/.test(s))return {err:'대분수(1 1/4)는 읽지 않습니다. 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이에 띄어쓰기가 있어 하나의 수로 읽을 수 없습니다. 띄어쓰기를 빼고 적어 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. π 를 3.14159… 로 계산한 소수로 적어 주세요(예: π/2 는 1.571).'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>'+(it.adv?'심화 문제 ':'문제 ')+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=fj(h);}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function buildAllEx(){
+  var A=[],B=[];
+  /* 1 */
+  (function(){var p=5,q=4,s=3,v=p*q*s;
+    A.push({k:'num',ref:'§1',q:'윗옷 '+p+' 가지, 바지 '+q+' 가지, 신발 '+s+' 가지가 있습니다. 윗옷·바지·신발을 하나씩 골라 입는 옷차림은 모두 몇 가지입니까? (같은 종류끼리는 서로 구별되고, 무엇을 골라도 나머지 선택에 제한이 없습니다.)',ans:v,
+      why:'세 단계를 이어서 하고 어느 단계에서 무엇을 골라도 다음 단계의 수가 같으므로 곱의 법칙입니다. 윗옷과 바지를 고르는 방법이 '+p+' × '+q+' = '+(p*q)+' 가지이고, 그 각각에 신발 '+s+' 가지가 이어지므로 '+(p*q)+' × '+s+' = <b>'+v+'</b> 가지입니다.',okm:'실험 1 은 두 단계를 그렸지만 단계가 셋이어도 앞 단계를 한 덩어리로 보고 같은 방법을 씁니다.'});})();
+  /* 2 */
+  (function(){var a=4,b=3,d=5,v=(a+b)*d;
+    A.push({k:'num',ref:'§1',q:'아침 상차림은 먼저 빵 '+a+' 가지와 죽 '+b+' 가지 가운데 하나를 고르고(겹치는 메뉴는 없습니다), 이어서 음료 '+d+' 가지 가운데 하나를 고릅니다. 상차림은 모두 몇 가지입니까?',ans:v,
+      why:'빵 또는 죽 하나를 고르는 방법은 겹치지 않는 두 무더기에서 하나를 고르므로 합의 법칙으로 '+a+' + '+b+' = '+(a+b)+' 가지입니다. 그 각각에 음료를 고르는 일이 이어지므로 곱의 법칙으로 '+(a+b)+' × '+d+' = <b>'+v+'</b> 가지입니다.',okm:'「또는」은 더하고 「그리고」는 곱합니다.'});})();
+  /* 3 */
+  (function(){var n=7,r=3,v=Number(PB(n,r));
+    A.push({k:'num',ref:'§2',q:'달리기 결승에 서로 다른 '+n+' 명이 올랐습니다. 금·은·동메달을 각각 한 명에게 줄 때(메달은 서로 구별되고 한 사람이 둘 이상 받을 수 없습니다), 메달을 나누어 주는 방법은 모두 몇 가지입니까?',ans:v,
+      why:'금메달은 '+n+' 명 누구나 받을 수 있고, 은메달은 금메달을 받은 사람을 뺀 '+(n-1)+' 명 가운데서, 동메달은 남은 '+(n-2)+' 명 가운데서 정하므로 ₇P₃ = '+n+' × '+(n-1)+' × '+(n-2)+' = <b>'+v+'</b> 가지입니다. 식으로는 '+n+'!/('+n+' − '+r+')! = '+gb(FB[n])+' ÷ '+gb(FB[n-r])+' 입니다.',okm:'메달이 구별되므로 순서가 있는 순열입니다.'});})();
+  /* 4 */
+  (function(){var good='8 명 중 1 등과 2 등을 한 명씩 뽑는다',w=['8 명 중 같은 조가 될 2 명을 뽑는다','8 명 중 한 팀에서 뛸 2 명을 뽑는다','8 명 중 연주회에 함께 갈 사람 2 명을 뽑는다'];
+    A.push({k:'mc',ref:'§2~§3',q:'다음 가운데 순열로 세어야 하는, 곧 같은 두 사람이라도 뽑힌 역할이 바뀌면 다른 경우로 세어야 하는 것은 어느 것입니까? (모든 사람은 서로 다릅니다.)',right:good,wrong:w,pos:1,
+      why:'<b>「'+good+'」</b> 에서는 같은 두 사람이라도 누가 1 등이고 누가 2 등인지가 다르면 다른 결과입니다. 나머지 셋은 뽑힌 두 사람이 어떤 순서로 불려도 같은 묶음이므로 조합으로 셉니다. 이렇게 순서(역할)가 결과를 바꾸는지 먼저 묻는 것이 둘을 가르는 기준입니다.',okm:'순서나 역할이 구별되면 순열이고, 뽑힌 사람의 묶음만 보면 조합입니다.'});})();
+  /* 5 */
+  (function(){var n=9,r=3,v=Number(CB(n,r));
+    A.push({k:'num',ref:'§3',q:'서로 다른 '+n+' 명 가운데 역할 구분 없이 위원 '+r+' 명을 뽑는 방법은 모두 몇 가지입니까?',ans:v,
+      why:'역할 구분이 없으니 뽑힌 사람의 묶음만 셉니다. 순서 있게 뽑는 ₉P₃ = '+n+' × '+(n-1)+' × '+(n-2)+' = '+Number(PB(n,r))+' 에서 한 묶음이 '+r+'! = '+Number(FB[r])+' 번씩 중복되므로 '+Number(PB(n,r))+' ÷ '+Number(FB[r])+' = <b>'+v+'</b> 가지입니다.',okm:'₉C₃ = 9!/(3! × 6!) 로 계산해도 같습니다.'});})();
+  /* 6 */
+  (function(){var n=10,r=7,v=Number(CB(n,r));
+    A.push({k:'num',ref:'§3',q:'서로 다른 '+n+' 명 가운데 '+r+' 명을 뽑는 방법은 모두 몇 가지입니까? (뽑는 순서는 상관없습니다.)',ans:v,
+      why:'바로 ₁₀C₇ 을 계산해도 되지만, '+r+' 명을 뽑는 것은 뽑히지 않을 '+(n-r)+' 명을 고르는 것과 짝이 맞으므로 ₁₀C₇ = ₁₀C₃ = '+n+' × '+(n-1)+' × '+(n-2)+' ÷ (3 × 2 × 1) = '+Number(PB(n,3))+' ÷ 6 = <b>'+v+'</b> 입니다.',okm:'뽑는 쪽이 많을 때는 남는 쪽을 세는 것이 빠릅니다.'});})();
+  /* 7 */
+  (function(){var n=6,r=4,pv=Number(PB(n,r)),v=pv/Number(FB[r]);
+    A.push({k:'num',ref:'§3',q:'서로 다른 '+n+' 개 가운데 '+r+' 개를 순서 있게 늘어놓는 방법이 '+pv+' 가지입니다. 같은 '+n+' 개 가운데 '+r+' 개를 순서 없이 고르는 방법은 몇 가지입니까?',ans:v,
+      why:'순서 있게 늘어놓은 '+pv+' 가지는 같은 '+r+' 개 묶음을 '+r+'! = '+Number(FB[r])+' 가지 순서로 중복해 센 것입니다. 중복을 나누면 '+pv+' ÷ '+Number(FB[r])+' = <b>'+v+'</b> 가지입니다.',okm:'ₙCᵣ = ₙPᵣ ÷ r! 를 그대로 쓰는 문제입니다.'});})();
+  /* 8 */
+  (function(){var a=Number(CB(10,4)),b=Number(CB(10,5)),v=a+b;
+    A.push({k:'num',ref:'§4',q:'₁₀C₄ = '+a+', ₁₀C₅ = '+b+' 입니다. 파스칼의 삼각형의 규칙(이웃한 두 수의 합이 바로 아래 수)을 써서 ₁₁C₅ 를 구하세요.',ans:v,
+      why:'₁₁C₅ 의 바로 위 두 수가 ₁₀C₄ 와 ₁₀C₅ 입니다. 11 명 가운데 5 명을 뽑는 묶음을 마지막 한 사람이 들어 있느냐로 가르면 들어 있는 묶음이 ₁₀C₄ 개, 들어 있지 않은 묶음이 ₁₀C₅ 개이므로 '+a+' + '+b+' = <b>'+v+'</b> 입니다. 계승 식으로 구한 ₁₁C₅ = '+gb(CB(11,5))+' 과 같습니다.',okm:'실험 4 의 읽기 칸이 같은 가르기를 직접 세어 보입니다.'});})();
+  /* 9 */
+  (function(){var n=11,v=Number(pw2(n));
+    A.push({k:'num',ref:'§4',q:'원소가 '+n+' 개인 집합의 부분집합은 모두 몇 개입니까? (아무것도 고르지 않은 것과 전부 고른 것도 포함합니다.)',ans:v,
+      why:'원소마다 넣거나 빼는 두 가지가 있고 이 선택이 이어지므로 곱의 법칙으로 2 를 '+n+' 번 곱한 2'+sup(n)+' = <b>'+v+'</b> 개입니다. 크기별로 모으면 ₁₁C₀ + ₁₁C₁ + … + ₁₁C₁₁ 이어서 파스칼의 삼각형 '+n+' 번째 줄의 합과 같습니다.',okm:'실험 4 의 표가 줄의 합이 2 의 거듭제곱인 것을 n = 10 까지 보입니다.'});})();
+  /* 10 */
+  (function(){var v=Number(CB(7,3))*16;
+    A.push({k:'num',ref:'§5',q:'(x + 2)⁷ 을 전개했을 때 x³ 항의 계수는 얼마입니까?',ans:v,
+      why:'이항정리에서 a = x, b = 2 로 보면 x³ 이 나오려면 x 를 3 번, 2 를 4 번 골라야 합니다. 이 항은 ₇C₄ · x³ · 2⁴ 이고 ₇C₄ = '+Number(CB(7,4))+', 2⁴ = 16 이므로 계수는 '+Number(CB(7,4))+' × 16 = <b>'+v+'</b> 입니다.',okm:'계수에는 이항계수에 b 의 거듭제곱까지 곱해진다는 점이 핵심입니다.'});})();
+  /* 11 */
+  (function(){var n=10,v=n;
+    A.push({k:'num',ref:'§5',q:'(1 + x)ⁿ 을 전개했을 때 x² 항의 계수가 '+Number(CB(n,2))+' 입니다. 자연수 n 은 얼마입니까?',ans:v,
+      why:'a = 1, b = x 로 보면 x² 항의 계수는 ₙC₂ = n(n − 1)/2 입니다. n(n − 1)/2 = '+Number(CB(n,2))+' 에서 n(n − 1) = '+(Number(CB(n,2))*2)+' 이고 이웃한 두 자연수의 곱이 '+(Number(CB(n,2))*2)+' 인 경우는 '+n+' × '+(n-1)+' 뿐이므로 n = <b>'+v+'</b> 입니다.',okm:'n 이 커질수록 ₙC₂ 도 계속 커지므로 답은 하나뿐입니다.'});})();
+  /* 12 */
+  (function(){var row=[],i;for(i=0;i<=5;i++)row.push(Number(CB(5,i)));var good=row.join(', ');
+    var w=[[1,4,6,4,1].join(', '),[1,5,9,9,5,1].join(', '),[1,6,15,20,15,6,1].join(', ')];
+    A.push({k:'mc',ref:'§5',q:'(a + b)⁵ 를 전개했을 때, a 의 차수가 높은 항부터 차례로 늘어놓은 계수는 어느 것입니까?',right:good,wrong:w,pos:3,
+      why:'<b>'+good+'</b> 는 파스칼의 삼각형 5 번째 줄 ₅C₀ ~ ₅C₅ 입니다. 항이 a⁵, a⁴b, …, b⁵ 의 6 개이므로 계수도 6 개이어야 하고, 첫째 보기는 4 번째 줄(5 개), 넷째 보기는 6 번째 줄(7 개)입니다. 둘째 보기는 6 개이지만 합이 '+(1+5+9+9+5+1)+' 이어서, a = b = 1 을 넣어 얻는 2⁵ = '+Number(pw2(5))+' 과 맞지 않습니다.',okm:'실험 5 에서 n = 5 로 놓으면 막대의 높이가 이 계수입니다.'});})();
+  buildEx('exA',A);
+  /* 13 */
+  (function(){var B_=5,k_=2,v=B_*(k_)+1;
+    B.push({k:'num',adv:true,ref:'§7',q:'봉지에 맛이 서로 다른 사탕이 '+B_+' 가지 맛으로 섞여 있고, 맛마다 충분히 많습니다. 눈을 감고 꺼냈을 때 같은 맛이 반드시 '+(k_+1)+' 개 나오게 하려면 적어도 몇 개를 꺼내야 합니까?',ans:v,
+      why:'맛 '+B_+' 가지를 상자로 보면 '+(B_*k_)+' 개를 꺼냈을 때는 맛마다 '+k_+' 개씩일 수 있어 '+(k_+1)+' 개가 보장되지 않습니다. 하나 더 꺼낸 '+(B_*k_)+' + 1 = <b>'+v+'</b> 개이면 모든 상자가 '+k_+' 개 이하일 때의 최대 '+(B_*k_)+' 개를 넘으므로, 어느 맛은 '+(k_+1)+' 개 이상입니다.',okm:'물건이 kn + 1 개이면 어느 상자에 k + 1 개 이상 들어갑니다.'});})();
+  /* 14 */
+  (function(){var good='비는 1 에 가까워지나 차(뺄셈)는 오히려 커진다',w=['비와 차(뺄셈)가 모두 0 에 가까워지고 계속 줄어든다','비는 n 에 비례해 점점 커지고 차도 커진다','비는 1 보다 작아지고 차는 0 에 가까워진다'];
+    B.push({k:'mc',adv:true,ref:'§8',q:'n 을 키울 때 스털링 근삿값 √(2πn)(n/e)ⁿ 에 대해 옳은 설명은 어느 것입니까? (비는 n! ÷ 근삿값, 차는 n! − 근삿값입니다.)',right:good,wrong:w,pos:0,
+      why:'<b>'+good+'</b>. 실험 8 의 표에서 비는 n = 1 의 약 '+fm(rat(1),3)+' 에서 n = 100 의 약 '+fm(rat(100),4)+' 로 1 에 가까워지지만, 차는 n = 10 의 약 '+sci(Number(FB[10])*(1-1/rat(10)),2)+' 에서 n = 100 의 약 '+sci(Number(FB[100])*(1-1/rat(100)),2)+' 까지 계속 커집니다. n! 자체가 너무 빨리 커서 뺄셈으로는 가까워지지 않아도, 나눈 비로는 가까워집니다.',okm:'큰 수를 견줄 때는 비로 가까운 정도를 봅니다.'});})();
+  buildEx('exB1',[B[0]]);buildEx('exB2',[B[1]]);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();}
+drawAll();
+var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+
+})();
+
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
