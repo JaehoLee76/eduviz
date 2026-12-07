@@ -113,6 +113,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
 details.sol{margin-top:.4rem;font-size:.92rem}
 details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
 code{overflow-wrap:anywhere}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.28em}
 @media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
   .hero h1{font-size:1.55rem}}
 @media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}.tbwrap th,.tbwrap td{padding:.3rem .3rem;font-size:.84rem}}
@@ -125,6 +126,7 @@ canvas{margin-left:auto;margin-right:auto}
 #cv4{cursor:pointer}
 #cv7{cursor:pointer}
 .tbwrap td:first-child{white-space:nowrap}
+#tb6 td,#tb8 td,#tb6 th,#tb8 th{white-space:nowrap}
 .tbwrap td,.tbwrap th{word-break:keep-all}
 </style>
 <script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
@@ -146,11 +148,11 @@ canvas{margin-left:auto;margin-right:auto}
 <div class="card">
   <b>읽기 전 약속</b>
   <ul>
-    <li><b>n</b> 은 이 장에서 <b>전체 개수</b>(사람·물건의 수)이고, <b>r</b> 은 그 가운데 <b>뽑거나 세우는 개수</b>입니다. 13·14장에서 n 이 몇 번째인지 알려 주는 번호였고 r 이 등비수열의 공비였던 것과는 다른 뜻입니다. §1 의 <b>p, q</b> 는 §1 에서만 쓰는 가짓수이고, §5 의 <b>a, b</b> 는 두 항, §7 의 <b>B, M, k</b> 는 상자와 물건의 수, 상자 하나에 든 개수의 기준입니다.</li>
+    <li><b>n</b> 은 이 장에서 <b>전체 개수</b>(사람·물건의 수)이고, <b>r</b> 은 그 가운데 <b>뽑거나 세우는 개수</b>입니다. 13·14장에서 n 이 몇 번째인지 알려 주는 번호였고 r 이 등비수열의 공비였던 것과는 다른 뜻입니다. §1 의 <b>p, q</b> 는 §1 에서만 쓰는 가짓수이고, §5 의 <b>a, b</b> 는 두 항, §7 의 <b>B, M, k</b> 는 상자와 물건의 수, 상자 하나에 든 개수의 기준입니다. §3 의 <b>g</b> 는 묶음에 붙인 번호이고, §7 의 <b>c</b> 는 M ÷ B 를 올림한 수입니다.</li>
     <li>문제의 사람과 물건은 따로 적지 않으면 <b>서로 구별</b>됩니다. 순서가 상관있는지, 같은 것을 두 번 고를 수 있는지도 문제마다 적습니다.</li>
-    <li>실험은 세는 방법 둘 이상을 나란히 놓습니다. 하나는 <b>실제로 모두 나열해 세기</b>이고 다른 하나는 이 장에서 만드는 <b>식</b>입니다. 두 값이 같을 때 ✓ 가 켜집니다.</li>
+    <li>실험은 세는 방법 둘 이상을 나란히 놓습니다. 하나는 <b>실제로 모두 나열해 세기</b>이고 다른 하나는 이 장에서 만드는 <b>식</b>입니다. 두 값이 같을 때 ✓ 가 켜집니다. 약속으로 정한 값에는 ✓ 대신 「약속」 표시가 붙습니다.</li>
     <li>음수는 −(마이너스) 기호로 적습니다. 읽기 칸의 값은 끝까지 적을 수 있으면 =, 반올림한 값이면 ≈ 나 「약」으로 적습니다. 다섯 자리 이상의 큰 수는 읽기 쉽게 세 자리마다 얇은 공백을 둡니다(연습의 답은 공백 없이 붙여 적습니다).</li>
-    <li>새 낱말(경우의 수, 곱의 법칙, 합의 법칙, 순열, 계승, 조합, 부분집합, 이항계수, 이항정리, 비둘기집 원리)은 쓰기 직전에 정의합니다.</li>
+    <li>새 낱말(경우의 수, 곱의 법칙, 합의 법칙, 순열, 계승, 조합, 부분집합, 이항식, 이항계수, 이항정리, 비둘기집 원리, 올림, 비)은 쓰기 직전에 정의합니다.</li>
   </ul>
 </div>
 
@@ -177,14 +179,14 @@ canvas{margin-left:auto;margin-right:auto}
   <span class="eqlab">곱의 법칙</span>
   <span class="note" style="margin:0 0 .2rem">어떤 일을 두 단계로 이어서 하는데, 첫 단계를 하는 방법이 p 가지이고 첫 단계에서 무엇을 골랐든 둘째 단계를 하는 방법이 늘 q 가지이면, 두 단계를 모두 하는 방법의 수는 다음과 같습니다.</span>
   <math display="block"><mrow><mi>p</mi><mo>×</mo><mi>q</mi></mrow></math>
-  <span class="note">「늘 q 가지」라는 전제가 중요합니다. 윗옷 A 에는 바지 4 가지가 어울리고 윗옷 B 에는 2 가지만 어울린다면 곱할 수 없고, 윗옷별로 따로 세어 4 + 2 로 더해야 합니다. 단계가 셋 이상이어도 앞 단계들을 한 덩어리로 보고 같은 방법을 되풀이합니다. 윗옷 2 가지, 바지 3 가지, 신발 2 가지이면 2 × 3 × 2 = <span id="c1x"></span> 가지입니다.</span>
+  <span class="note">「늘 q 가지」라는 전제가 중요합니다. 윗옷 A 에는 바지 4 가지가 어울리고 윗옷 B 에는 2 가지만 어울린다면 곱할 수 없습니다. 그런 경우를 세는 길은 바로 아래 합의 법칙입니다. 단계가 셋 이상이어도 앞 단계들을 한 덩어리로 보고 같은 방법을 되풀이합니다. 윗옷 2 가지, 바지 3 가지, 신발 2 가지이면 2 × 3 × 2 = <span id="c1x"></span> 가지입니다.</span>
 </div>
-<p>이와 다른 상황이 있습니다. 점심으로 빵 중 하나 <b>또는</b> 죽 중 하나를 고르는 경우입니다. 이때는 두 일을 이어서 하는 것이 아니라 둘 가운데 하나만 합니다.</p>
+<p>바로 위 상황, 곧 윗옷 A 에는 바지 4 가지가 어울리고 윗옷 B 에는 2 가지만 어울리는 경우를 세어 보겠습니다. 이때는 어울리는 옷차림을 <b>윗옷별로 무더기를 나누어</b> 셉니다. A 를 입은 옷차림 4 가지와 B 를 입은 옷차림 2 가지는 윗옷이 달라 한 벌도 겹치지 않는 두 무더기이므로, 두 무더기를 더해 4 + 2 = <span id="c1h"></span> 가지입니다. 점심으로 빵 중 하나 <b>또는</b> 죽 중 하나를 고르는 경우도 같습니다. 두 일을 이어서 하는 것이 아니라 둘 가운데 한 무더기에서 하나만 고릅니다.</p>
 <div class="eq">
   <span class="eqlab">합의 법칙</span>
   <span class="note" style="margin:0 0 .2rem">두 일 가운데 하나만 하는데, 첫째 일을 하는 방법이 p 가지, 둘째 일을 하는 방법이 q 가지이고 두 무더기에 겹치는 방법이 없으면 방법의 수는 다음과 같습니다.</span>
   <math display="block"><mrow><mi>p</mi><mo>+</mo><mi>q</mi></mrow></math>
-  <span class="note">겹치는 방법이 있으면 한 번씩만 세어야 해서 그대로 더하면 안 됩니다. 겹침을 다루는 길은 16장 <a href="../../math.html#scene=ch16_03">「확률의 덧셈정리」</a>에서 나옵니다. 「그리고」(이어서 한다)는 곱하고 「또는」(하나만 한다)은 더합니다.</span>
+  <span class="note">「겹치지 않는다」가 전제입니다. 겹치는 방법이 있으면 그 방법이 두 무더기에서 두 번 세어지므로 그대로 더하면 안 됩니다. 예를 들어 축구부 5 명과 농구부 4 명 가운데 대표 한 명을 뽑는데 두 부에 모두 든 사람이 2 명이면, 5 + 4 = <span id="c1s9"></span> 에는 그 2 명이 두 번 들어 있어서 실제로는 <span id="c1s7"></span> 명입니다. 겹침을 덜어 내는 길은 16장 <a href="../../math.html#scene=ch16_03">「확률의 덧셈정리」</a>에서 나옵니다. 어느 법칙을 쓸지는 「그리고」(이어서 한다)는 곱하고 「또는」(하나만 한다)은 더하는 것으로 가르고, 둘이 섞여 있으면 겹치지 않는 무더기를 먼저 더해 한 단계의 가짓수로 만든 뒤 곱합니다(연습 2).</span>
 </div>
 
 <div class="lab" id="L1">
@@ -208,11 +210,11 @@ canvas{margin-left:auto;margin-right:auto}
 <section id="sec2">
 <h2><span class="no">2</span>순서가 있으면 — 줄 세우기와 순열</h2>
 <p>달리기 결승에 A, B, C, D 네 명이 올랐고 금메달과 은메달을 줍니다. A 가 금이고 B 가 은인 결과와 B 가 금이고 A 가 은인 결과는 다릅니다. 두 자리를 차례로 채우는 일이니 §1 의 곱의 법칙이 쓰입니다. 금메달은 4 명 누구나 받을 수 있고, 금을 받은 사람이 정해지면 은은 나머지 3 명 가운데서 정합니다. 받은 사람에 따라 은 후보의 <b>얼굴</b>은 달라지지만 후보의 <b>수</b>는 늘 3 이므로 곱의 법칙의 전제는 지켜집니다. 그래서 4 × 3 = 12 가지입니다.</p>
-<p>이렇게 서로 다른 n 개 가운데 r 개를 <b>순서 있게</b> 세우는(자리마다 다른 사람이 서는) 방법의 수를 <b>순열</b>이라 하고 <b>ₙPᵣ</b> 로 적습니다. P 는 영어 permutation(순열)의 첫 글자이고, 「n 개 중 r 개의 순열」이라 읽습니다. 첫 자리는 n 가지, 다음 자리는 하나 줄어 (n − 1) 가지이고, 이렇게 r 자리를 채웁니다.</p>
+<p>이렇게 서로 다른 n 개 가운데 r 개를 <b>순서 있게</b> 세우는(자리마다 다른 사람이 서는) 방법의 수를 <b>순열</b>이라 하고 <b><math><mmultiscripts><mi>P</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math></b> 로 적습니다. P 는 영어 permutation(순열)의 첫 글자이고, 「n 개 중 r 개의 순열」이라 읽습니다. 첫 자리는 n 가지, 다음 자리는 하나 줄어 (n − 1) 가지이고, 이렇게 r 자리를 채웁니다.</p>
 <div class="eq">
   <span class="eqlab">순열의 수</span>
   <math display="block"><mrow><mmultiscripts><mi>P</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><mo>=</mo><mi>n</mi><mo>×</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>×</mo><mo>⋯</mo><mo>×</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>
-  <span class="note">오른쪽은 r 개의 수를 곱한 것입니다. 4 명 가운데 2 자리이면 ₄P₂ = 4 × 3 = 12 입니다.</span>
+  <span class="note">오른쪽은 r 개의 수를 곱한 것입니다. 4 명 가운데 2 자리이면 <math><mmultiscripts><mi>P</mi><mrow><mn>2</mn></mrow><none/><mprescripts/><mrow><mn>4</mn></mrow><none/></mmultiscripts></math> = 4 × 3 = 12 입니다.</span>
 </div>
 <p>n 명을 모두 세우면 n × (n − 1) × ⋯ × 2 × 1 처럼 n 부터 1 까지 모두 곱합니다. 이 곱은 자주 나오므로 이름이 있습니다. n 의 <b>계승</b>이라 부르고 <b>n!</b> 로 적습니다(4! = 4 × 3 × 2 × 1 = <span id="c2a"></span>, 10! = <span id="c2b"></span>). 계승을 쓰면 위 곱을 한 식으로 쓸 수 있습니다. n! 은 (n − r) 개의 곱까지 더 곱해져 있으므로, 그 남는 곱 (n − r)! 로 나누면 앞의 r 개만 남습니다.</p>
 <div class="eq">
@@ -220,7 +222,7 @@ canvas{margin-left:auto;margin-right:auto}
   <math display="block"><mrow><mmultiscripts><mi>P</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><mo>=</mo><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo stretchy="false">)</mo><mo>!</mo></mrow></mfrac></mrow></math>
   <span class="note">4 명 가운데 2 자리이면 4!/(4 − 2)! = 24 ÷ 2 = 12 입니다.</span>
 </div>
-<p>r 이 n 과 같으면 분모가 0! 이 됩니다. 이것은 <b>증명하는 사실이 아니라 약속</b>입니다. 0! = 1 로 정합니다. 마음대로 정한 것은 아닙니다. n! = n × (n − 1)! 이라는 규칙이 n = 1 에서도 맞아야 하므로 1! = 1 × 0! 이고, 1! = 1 이니 0! 은 1 이어야 합니다. 「아무도 세우지 않는 방법도 1 가지」로 센다는 뜻과도 맞습니다. 14장 <a href="./0015-math14-limits.html#sec9">§9</a> 가 e 의 두 번째 줄을 쓰며 같은 약속을 먼저 가져다 썼는데, 그 약속의 이유가 여기입니다.</p>
+<p>r 이 n 과 같으면 분모가 0! 이 됩니다. 이것은 <b>증명하는 사실이 아니라 약속</b>입니다. 0! = 1 로 정하는데, 근거는 두 가지입니다. 첫째, n 명을 모두 세우는 방법은 n × (n − 1) × ⋯ × 1 = n! 가지라는 것을 곱으로 이미 알고 있습니다. 식 n!/(n − r)! 가 r = n 에서도 이 값을 주려면 n!/0! = n! 이어야 하고, 그러려면 0! = 1 이어야 합니다. 둘째, 계승의 규칙 n! = n × (n − 1)! 에 n = 1 을 넣으면 1! = 1 × 0! 이고 1! = 1 이니 0! = 1 입니다. 같은 약속이 r = 0 에서도 맞습니다. 아무도 세우지 않는 방법은 「빈 줄 하나」뿐이어서 1 가지이고(0 가지가 아닙니다), 식으로는 n!/n! = 1 입니다. 14장 <a href="./0015-math14-limits.html#sec9">§9</a> 가 e 의 두 번째 줄을 쓰며 같은 약속을 먼저 가져다 썼는데, 그 약속의 이유가 여기입니다.</p>
 
 <div class="lab" id="L2">
   <p class="labtitle">실험 2 · 줄 세우기를 모두 나열해 센 값과 곱·식 견주기</p>
@@ -228,7 +230,7 @@ canvas{margin-left:auto;margin-right:auto}
     <ol>
       <li>n = 4 로 두고 r 을 0 부터 4 까지 올려 보세요. 칸마다 적힌 후보의 수가 어떻게 달라지고, 나열해 센 값은 곱과 같습니까?</li>
       <li>n 을 1 부터 7 까지 올리며 r = n 으로 맞춰 보세요. 전원을 세우는 방법의 수가 얼마나 빨리 커집니까?</li>
-      <li>n = 7 에서 r = 6 과 r = 7 의 값을 견주어 보세요. 값이 같다면 같은 까닭을 읽기 칸이 어떻게 말합니까?</li>
+      <li>n = 7 에서 r = 6 과 r = 7 의 값을 견주어 보세요. 두 값이 같다면, r = 7 로 맞춘 읽기 칸이 그 까닭을 어떻게 말합니까?</li>
     </ol></div>
   <canvas id="cv2" aria-label="사람 n 명을 위에 놓고 r 개의 자리마다 남은 후보의 수를 적은 상자와 곱셈 기호를 그린 그림"></canvas>
   <div class="ctrl"><label for="n2">전체 사람 수 n</label><input type="range" id="n2" min="1" max="7" step="1" value="4"><output id="n2o"></output></div>
@@ -236,19 +238,20 @@ canvas{margin-left:auto;margin-right:auto}
   <div class="btns"><button type="button" id="ba2">처음 값으로 (n = 4, r = 2)</button></div>
   <div class="read" id="rd2"></div>
 </div>
-<div class="qna" data-q="0! 은 0 을 곱한 것이니 0 아닌가요?">아닙니다. 0! 은 0 을 곱한 수가 아니라 곱할 수가 하나도 없는 곱입니다. 곱할 수가 없을 때의 값을 1 로 두어야 n! = n × (n − 1)! 이 n = 1 에서도 성립하고 ₙPₙ = n!/0! 이 n! 과 맞습니다. 이 때문에 0! = 1 은 약속이지만 그럴듯한 이유가 있는 약속입니다.</div>
+<div class="qna" data-q="0! 은 0 을 곱한 것이니 0 아닌가요?">아닙니다. 0! 은 0 을 곱한 수가 아니라 곱할 수가 하나도 없는 곱입니다. 아무것도 곱하지 않았다는 것은 어떤 수에 1 을 곱한 것과 같아서 값이 바뀌지 않는 상태이므로, 곱할 수가 없는 곱은 1 로 둡니다(아무것도 더하지 않은 합을 0 으로 두는 것과 짝입니다). 이렇게 두어야 n 명을 모두 세우는 방법의 수 n! 이 식 <math><mmultiscripts><mi>P</mi><mrow><mi>n</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> = n!/0! 에서도 그대로 나옵니다.</div>
 </section>
 
 <section id="sec3">
 <h2><span class="no">3</span>순서가 상관없을 때 — 같은 묶음을 여러 번 셌습니다</h2>
 <p>이번에는 같은 4 명 가운데 1 등과 2 등이 아니라 <b>대표 2 명</b>을 뽑습니다. 대표에는 등수가 없으니 A, B 를 뽑든 B, A 를 뽑든 같은 팀입니다. 이때 §2 의 순열 12 가지를 그대로 쓰면 어떻게 될까요? A, B 와 B, A 가 따로 세어져 같은 팀이 두 번 들어 있습니다. 다른 팀 (A, C), (B, C) 등도 같은 모습입니다.</p>
-<p>얼마나 중복되었는지는 이렇게 알 수 있습니다. 어떤 두 사람을 골라도 그 둘을 줄 세우는 방법은 똑같이 2! = 2 가지이므로, 모든 팀이 정확히 2 번씩 세어졌습니다. 그렇다면 12 를 2 로 나누면 중복 없는 팀의 수 6 이 나옵니다. 뽑은 사람들의 <b>묶음</b>만 보고(순서는 무시하고) 세는 방법의 수를 <b>조합</b>이라 하고 <b>ₙCᵣ</b> 로 적습니다. C 는 영어 combination(조합)의 첫 글자이고, 「n 개 중 r 개의 조합」이라 읽습니다. 일반의 경우도 같습니다. 모든 묶음은 r 개를 줄 세우는 r! 가지 순서로 중복되었으므로 순열의 수를 r! 로 나눕니다.</p>
+<p>얼마나 중복되었는지는 이렇게 알 수 있습니다. 어떤 두 사람을 골라도 그 둘을 줄 세우는 방법은 똑같이 2! = 2 가지이므로, 모든 팀이 정확히 2 번씩 세어졌습니다. 그렇다면 12 를 2 로 나누면 중복 없는 팀의 수 6 이 나옵니다. 뽑은 사람들의 <b>묶음</b>만 보고(순서는 무시하고) 세는 방법의 수를 <b>조합</b>이라 하고 <b><math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math></b> 로 적습니다. C 는 영어 combination(조합)의 첫 글자이고, 「n 개 중 r 개의 조합」이라 읽습니다. 일반의 경우도 같습니다. 모든 묶음은 r 개를 줄 세우는 r! 가지 순서로 중복되었으므로 순열의 수를 r! 로 나눕니다.</p>
 <div class="eq">
   <span class="eqlab">조합의 수</span>
   <math display="block"><mrow><mmultiscripts><mi>C</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><mo>=</mo><mfrac><mrow><mmultiscripts><mi>P</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts></mrow><mrow><mi>r</mi><mo>!</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><mi>r</mi><mo>!</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo stretchy="false">)</mo><mo>!</mo></mrow></mfrac></mrow></math>
-  <span class="note">4 명 가운데 대표 2 명이면 ₄C₂ = ₄P₂ ÷ 2! = 12 ÷ 2 = 6 입니다. 전제는 「모든 묶음이 같은 횟수 r! 번 중복된다」는 것이고, 아래 실험이 이것을 묶음마다 직접 셉니다.</span>
+  <span class="note">4 명 가운데 대표 2 명이면 <math><mmultiscripts><mi>C</mi><mrow><mn>2</mn></mrow><none/><mprescripts/><mrow><mn>4</mn></mrow><none/></mmultiscripts></math> = <math><mmultiscripts><mi>P</mi><mrow><mn>2</mn></mrow><none/><mprescripts/><mrow><mn>4</mn></mrow><none/></mmultiscripts></math> ÷ 2! = 12 ÷ 2 = 6 입니다. 전제는 「모든 묶음이 같은 횟수 r! 번 중복된다」는 것이고, 아래 실험이 이것을 묶음마다 직접 셉니다.</span>
 </div>
-<p>식 하나를 더 얻을 수 있습니다. n 명 가운데 r 명을 뽑으면 뽑히지 않은 n − r 명이 저절로 정해지고, 거꾸로 뽑히지 않을 n − r 명을 정하면 뽑힌 r 명도 정해집니다. 두 방법이 하나씩 짝을 이루므로 ₙCᵣ = ₙC₍ₙ₋ᵣ₎ 입니다. 앞 식으로도 확인됩니다. r 과 n − r 을 바꿔 넣어도 분모의 두 계승이 자리만 바뀝니다.</p>
+<p>식 하나를 더 얻을 수 있습니다. n 명 가운데 r 명을 뽑으면 뽑히지 않은 n − r 명이 저절로 정해지고, 거꾸로 뽑히지 않을 n − r 명을 정하면 뽑힌 r 명도 정해집니다. 두 방법이 하나씩 짝을 이루므로 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> = <math><mmultiscripts><mi>C</mi><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> 입니다. 앞 식으로도 확인됩니다. r 과 n − r 을 바꿔 넣어도 분모의 두 계승이 자리만 바뀝니다.</p>
+<p>마지막으로 한 가지를 약속해 둡니다. n 명 가운데 n 보다 많은 r 명을 뽑을 방법은 없습니다. 그래서 r 이 n 보다 크거나 0 보다 작을 때는 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> = 0 (뽑을 방법이 0 가지)으로 셉니다. 이 값은 식으로 구한 것이 아닙니다. 계승 식에 넣으면 (n − r)! 가 음수의 계승이 되어 쓸 수 없고, 「방법이 없다」는 뜻에서 정한 약속입니다. 아래 §4 파스칼의 규칙의 줄 끝과 실험 6 의 표에서 쓰입니다.</p>
 
 <div class="lab" id="L3">
   <p class="labtitle">실험 3 · 같은 묶음이 몇 번씩 세어졌는지 직접 모으기</p>
@@ -270,14 +273,14 @@ canvas{margin-left:auto;margin-right:auto}
 
 <section id="sec4">
 <h2><span class="no">4</span>값을 늘어놓으면 — 파스칼의 삼각형</h2>
-<p>₁₀C₅ 같은 값을 계산하려면 계승 식에 큰 수를 넣어 곱하고 나누어야 합니다. 조합의 수를 하나씩 따로 계산하지 않고, 한 줄을 알면 다음 줄을 만들 길은 없을까요? ₙCᵣ 를 n 이 같은 것끼리 한 줄로 늘어놓아 보겠습니다. 맨 위가 0 번째 줄(₀C₀ = 1)이고, n 번째 줄의 왼쪽 끝이 r = 0 입니다. 아래 실험의 삼각형이 이 모양이고, 블레즈 파스칼이 이 배열을 널리 연구해 <b>파스칼의 삼각형</b>이라 부릅니다.</p>
+<p><math><mmultiscripts><mi>C</mi><mrow><mn>5</mn></mrow><none/><mprescripts/><mrow><mn>10</mn></mrow><none/></mmultiscripts></math> 같은 값을 계산하려면 계승 식에 큰 수를 넣어 곱하고 나누어야 합니다. 조합의 수를 하나씩 따로 계산하지 않고, 한 줄을 알면 다음 줄을 만들 길은 없을까요? <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> 를 n 이 같은 것끼리 한 줄로 늘어놓아 보겠습니다. 맨 위가 0 번째 줄(<math><mmultiscripts><mi>C</mi><mrow><mn>0</mn></mrow><none/><mprescripts/><mrow><mn>0</mn></mrow><none/></mmultiscripts></math> = 1)이고, n 번째 줄의 왼쪽 끝이 r = 0 입니다. 아래 실험의 삼각형이 이 모양이고, 블레즈 파스칼이 이 배열을 널리 연구해 <b>파스칼의 삼각형</b>이라 부릅니다.</p>
 <p>눈에 띄는 규칙이 있습니다. 어느 칸이든 <b>바로 위의 두 수를 더한 값</b>입니다(4 + 6 = 10). 양 끝은 위에 이웃이 하나뿐이어서 늘 1 입니다. 우연일까요? 이유는 이렇습니다. n 명 가운데 r 명을 뽑는 묶음을 모두 모아 놓고, <b>마지막 한 사람이 들어 있느냐</b>로 둘로 가릅니다. 들어 있으면 나머지 n − 1 명에서 r − 1 명을 더 뽑는 경우이고, 들어 있지 않으면 나머지 n − 1 명에서 r 명을 뽑는 경우입니다. 두 무더기는 겹치지 않고 모든 묶음을 덮으므로 §1 의 합의 법칙으로 더합니다.</p>
 <div class="eq">
   <span class="eqlab">파스칼의 규칙</span>
   <math display="block"><mrow><mmultiscripts><mi>C</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><mo>=</mo><mmultiscripts><mi>C</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow><none/><mprescripts/><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><none/></mmultiscripts><mo>+</mo><mmultiscripts><mi>C</mi><mi>r</mi><none/><mprescripts/><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><none/></mmultiscripts></mrow></math>
-  <span class="note">n 명 가운데 r 명을 뽑는 묶음 = (마지막 사람을 넣는 묶음) + (마지막 사람을 빼는 묶음). 줄의 양 끝(r = 0, r = n)에서는 없는 쪽을 0 으로 칩니다.</span>
+  <span class="note">n 명 가운데 r 명을 뽑는 묶음 = (마지막 사람을 넣는 묶음) + (마지막 사람을 빼는 묶음). 줄의 양 끝(r = 0, r = n)에서는 위에 이웃이 하나뿐이어서, 없는 쪽을 §3 에서 약속한 대로 0 으로 칩니다.</span>
 </div>
-<p>또 하나의 규칙은 줄의 합입니다. n 명 각각을 뽑을지 말지는 두 가지이고 이 선택이 이어지므로 §1 의 곱의 법칙으로 2 × 2 × ⋯ × 2 = 2ⁿ 가지입니다. 이렇게 일부(아무도 안 뽑거나 모두 뽑는 것도 포함)를 뽑아 만든 모든 묶음을 <b>부분집합</b>이라 부릅니다. 부분집합을 뽑힌 사람 수 r 별로 모으면 ₙCᵣ 개씩이므로 n 번째 줄의 수를 모두 더하면 2ⁿ 입니다.</p>
+<p>또 하나의 규칙은 줄의 합입니다. n 명 각각을 뽑을지 말지는 두 가지이고 이 선택이 이어지므로 §1 의 곱의 법칙으로 2 × 2 × ⋯ × 2 = 2ⁿ 가지입니다. 이렇게 일부(아무도 안 뽑거나 모두 뽑는 것도 포함)를 뽑아 만든 모든 묶음을 <b>부분집합</b>이라 부릅니다. 부분집합을 뽑힌 사람 수 r 별로 모으면 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> 개씩이므로 n 번째 줄의 수를 모두 더하면 2ⁿ 입니다.</p>
 
 <div class="lab" id="L4">
   <p class="labtitle">실험 4 · 위 두 수의 합과 직접 센 값 견주기</p>
@@ -294,18 +297,25 @@ canvas{margin-left:auto;margin-right:auto}
   <div class="read" id="rd4"></div>
   <div class="tbwrap" id="tb4"></div>
 </div>
-<div class="qna" data-q="계승 식이 있는데 왜 삼각형으로 따로 만드나요?">두 길은 같은 값을 줍니다. 계승 식은 한 칸만 따로 구할 때 편하고, 삼각형은 작은 줄에서 큰 줄로 덧셈만으로 한꺼번에 이어 가므로 여러 줄의 값이 필요할 때 편합니다. 또 삼각형은 왼쪽과 오른쪽이 거울 모양인 것(ₙCᵣ = ₙC₍ₙ₋ᵣ₎)과 줄의 합이 2ⁿ 인 것을 눈으로 보게 해 줍니다.</div>
+<div class="qna" data-q="계승 식이 있는데 왜 삼각형으로 따로 만드나요?">두 길은 같은 값을 줍니다. 계승 식은 한 칸만 따로 구할 때 편하고, 삼각형은 작은 줄에서 큰 줄로 덧셈만으로 한꺼번에 이어 가므로 여러 줄의 값이 필요할 때 편합니다. 또 삼각형은 왼쪽과 오른쪽이 거울 모양인 것(<math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> = <math><mmultiscripts><mi>C</mi><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math>)과 줄의 합이 2ⁿ 인 것을 눈으로 보게 해 줍니다.</div>
 </section>
 
 <section id="sec5">
 <h2><span class="no">5</span>전개했더니 계수가 조합 — 이항정리</h2>
 <p>2장 <a href="./0003-math02-algebraic-expressions.html#sec3">§3</a> 에서 괄호를 풀어 쓰는 일을 <b>전개</b>라 불렀고, 분배법칙으로 (x + a)(x + b) = x² + (a + b)x + ab 를 얻었습니다(a = b 이면 (x + a)² 이고, 3장 <a href="./0004-math03-equations.html#sec3">§3</a> 의 완전제곱식입니다). 그런데 (a + b)⁵ 를 괄호 하나씩 곱해 나가며 전개하면 항이 많아 앞에 붙는 수가 어디서 오는지 보이지 않습니다. (a + b)² 의 가운데 항 앞의 2 도 처음에는 신기합니다. 계수의 정체를 알 수 있을까요?</p>
-<p>전개의 모습부터 다시 봅니다. 분배법칙은 (a + b)ⁿ 의 괄호 n 개에서 <b>각각 a 나 b 를 하나씩 골라 곱한 것을 모두 더한 것</b>이 전개식이라고 말합니다. (a + b)² 이면 aa, ab, ba, bb 네 개를 더합니다. ab 와 ba 는 곱의 순서만 다를 뿐 같은 ab 이므로 합치면 2ab 가 됩니다. 이것이 가운데 계수 2 의 정체입니다. 일반의 경우도 같습니다. 곱 가운데 b 가 정확히 r 번 들어간 것은 모두 aⁿ⁻ʳbʳ 이라는 같은 항이므로, 그 항 앞에 붙는 계수는 b 를 r 번 고르는 곱의 개수입니다. 그 개수는 n 개의 괄호 가운데 <b>b 를 고를 r 개의 괄호를 정하는 방법</b>의 수, 곧 §3 의 ₙCᵣ 입니다.</p>
-<p>(a + b) 처럼 항이 둘인 식을 <b>이항식</b>이라 하고, 그 거듭제곱의 전개 계수 ₙCᵣ 를 <b>이항계수</b>라 부릅니다. 아래 식의 Σ(시그마)는 「r 에 0 부터 n 까지 하나씩 넣어 만든 항을 모두 더한다」는 표시입니다.</p>
+<p>전개의 모습부터 다시 봅니다. 가장 작은 (a + b)² 을 분배법칙으로 풀어 보겠습니다. 한 괄호의 a 와 b 를 다른 괄호 전체에 하나씩 곱해 더합니다.</p>
+<div class="eq">
+  <span class="eqlab">분배법칙으로 (a + b)² 풀기</span>
+  <math display="block"><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo>+</mo><mi>b</mi><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mo>=</mo><mi>a</mi><mi>a</mi><mo>+</mo><mi>a</mi><mi>b</mi><mo>+</mo><mi>b</mi><mi>a</mi><mo>+</mo><mi>b</mi><mi>b</mi></mrow></math>
+  <span class="note">마지막 줄의 네 항은 첫째 괄호와 둘째 괄호에서 하나씩 골라 곱한 것의 전부입니다. aa 는 두 괄호에서 모두 a 를 고른 것이고, ab 는 첫째 괄호에서 a 둘째 괄호에서 b 를, ba 는 첫째 괄호에서 b 둘째 괄호에서 a 를 고른 것이며, bb 는 모두 b 를 고른 것입니다. ab 와 ba 는 곱하면 같은 값이지만 <b>고른 괄호가 서로 다르니 다른 고름</b>이어서 따로 세어 네 항이 됩니다. 값이 같은 ab 끼리 모으면 2ab 가 되고, 이것이 가운데 계수 2 의 정체입니다.</span>
+</div>
+<p>일반의 경우도 같습니다. 분배법칙은 (a + b)ⁿ 의 괄호 n 개에서 <b>각각 a 나 b 를 하나씩 골라 곱한 것을 모두 더한 것</b>이 전개식이라고 말합니다. 곱 가운데 b 가 정확히 r 번 들어간 것은 모두 aⁿ⁻ʳbʳ 이라는 같은 항이 되므로, 그 항 앞에 붙는 계수는 b 를 r 번 고른 곱의 개수입니다. 그 개수는 n 개의 괄호 가운데 <b>b 를 고를 r 개의 괄호를 정하는 방법</b>의 수, 곧 §3 의 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> 입니다.</p>
+<p>(a + b) 처럼 항이 둘인 식을 <b>이항식</b>이라 하고, 그 거듭제곱의 전개 계수 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> 를 <b>이항계수</b>라 부릅니다. 아래 식의 Σ(시그마)는 「r 에 0 부터 n 까지 하나씩 넣어 만든 항을 모두 더한다」는 표시입니다.</p>
 <div class="eq">
   <span class="eqlab">이항정리</span>
   <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><mi>n</mi></msup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><mmultiscripts><mi>C</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><msup><mi>a</mi><mrow><mi>n</mi><mo>−</mo><mi>r</mi></mrow></msup><msup><mi>b</mi><mi>r</mi></msup></mrow></math>
-  <span class="note">풀어 쓰면 ₙC₀aⁿ + ₙC₁aⁿ⁻¹b + ⋯ + ₙCₙbⁿ 입니다. n = 2 이면 a² + 2ab + b² 이고 가운데 계수 2 = ₂C₁ 입니다(3장 <a href="./0004-math03-equations.html#sec3">§3</a> 의 완전제곱식).</span>
+  <span class="note">풀어 쓰면 <math><mrow><mmultiscripts><mi>C</mi><mn>0</mn><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><msup><mi>a</mi><mi>n</mi></msup><mo>+</mo><mmultiscripts><mi>C</mi><mn>1</mn><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><msup><mi>a</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>b</mi><mo>+</mo><mo>⋯</mo><mo>+</mo><mmultiscripts><mi>C</mi><mi>n</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><msup><mi>b</mi><mi>n</mi></msup></mrow></math> 입니다. n = 2 이면 a² + 2ab + b² 이고 가운데 계수 2 = <math><mmultiscripts><mi>C</mi><mrow><mn>1</mn></mrow><none/><mprescripts/><mrow><mn>2</mn></mrow><none/></mmultiscripts></math> 입니다(3장 <a href="./0004-math03-equations.html#sec3">§3</a> 의 완전제곱식).</span>
 </div>
 <p>a = 1, b = 1 을 넣으면 왼쪽은 (1 + 1)ⁿ = 2ⁿ 이고 오른쪽은 계수의 합이어서, §4 에서 센 줄의 합 2ⁿ 이 같은 곳에서 다시 나옵니다. 그러니 계수들은 파스칼의 삼각형 n 번째 줄과 같습니다.</p>
 
@@ -323,36 +333,36 @@ canvas{margin-left:auto;margin-right:auto}
   <div class="btns"><button type="button" id="ba5">처음 값으로 (n = 4, r = 2)</button></div>
   <div class="read" id="rd5"></div>
 </div>
-<div class="qna" data-q="수학적 귀납법으로도 이항정리를 보일 수 있나요?">보일 수 있습니다. (a + b)ⁿ⁺¹ = (a + b)(a + b)ⁿ 로 쓰고 (a + b)ⁿ 에 이항정리를 가정해 곱하면 같은 aⁿ⁺¹⁻ʳbʳ 항이 두 군데서 나오고 그 계수가 ₙCᵣ₋₁ 과 ₙCᵣ 의 합이 됩니다. 파스칼의 규칙이 이것을 ₙ₊₁Cᵣ 로 묶어 주므로 13장 <a href="./0014-math13-sequences.html#sec6">§6</a> 의 귀납 단계가 완성됩니다. 이 장은 다른 길인 「고르는 방법을 세는」 설명을 택했습니다.</div>
+<div class="qna" data-q="수학적 귀납법으로도 이항정리를 보일 수 있나요?">보일 수 있습니다. (a + b)ⁿ⁺¹ = (a + b)(a + b)ⁿ 로 쓰고 (a + b)ⁿ 에 이항정리를 가정해 곱하면 같은 aⁿ⁺¹⁻ʳbʳ 항이 두 군데서 나오고 그 계수가 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> 과 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> 의 합이 됩니다. 파스칼의 규칙이 이것을 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><none/></mmultiscripts></math> 로 묶어 주므로 13장 <a href="./0014-math13-sequences.html#sec6">§6</a> 의 귀납 단계가 완성됩니다. 이 장은 다른 길인 「고르는 방법을 세는」 설명을 택했습니다.</div>
 
 <h3>14장 §9 에서 미룬 것 — (1 + 1/n)ⁿ 을 이항정리로 펼치기</h3>
-<p>14장 <a href="./0015-math14-limits.html#sec9">§9</a> 는 e 를 만드는 두 번째 줄 1 + 1 + 1/2! + 1/3! + ⋯ 을 소개하며 이렇게 말했습니다. (1 + 1/n)ⁿ 을 이항정리로 펼치면 한 항이 (1/j!)(1 − 1/n)(1 − 2/n)⋯ 꼴이 되고 n 이 커지면 괄호들이 모두 1 로 가서 1/j! 이 남는다고. 그때는 이항정리를 몰라 줄거리만 읽었고, 이 장을 마친 뒤 돌아와 펼친 모양을 따라가 보라고 했습니다. 이제 따라갈 수 있습니다. 14장의 j 는 이 장의 r(b 를 고른 횟수)과 같은 자리입니다.</p>
-<p>a = 1, b = 1/n 을 이항정리에 넣으면 (1 + 1/n)ⁿ 에서 1/n 을 r 번 고른 항은 ₙCᵣ · (1/n)ʳ 입니다. 여기서 ₙCᵣ = ₙPᵣ ÷ r! = n(n − 1)⋯(n − r + 1)/r! 이므로, 분모의 nʳ 을 r 개의 n 으로 나눠 분자의 n, n − 1, … 에 하나씩 나누어 주면 항은 다음과 같아집니다.</p>
+<p>14장 <a href="./0015-math14-limits.html#sec9">§9</a> 는 e 를 만드는 두 번째 줄 1 + 1 + 1/2! + 1/3! + ⋯ 을 소개하며 이렇게 말했습니다. (1 + 1/n)ⁿ 을 이항정리로 펼치면 한 항이 (1/j!)(1 − 1/n)(1 − 2/n)⋯ 꼴이 되고 n 이 커지면 괄호들이 모두 1 로 가서 1/j! 이 남는다고. 그때는 이항정리를 몰라 줄거리만 읽었고, 이 장을 마친 뒤 돌아와 펼친 모양을 따라가 보라고 했습니다. 이제 따라갈 수 있습니다. 먼저 글자를 맞춥니다. 14장이 j 번째 항 1/j! 이라 부른 항은 1/n 을 j 번 고른 항이므로, 이 장에서 b = 1/n 을 고른 횟수 r 이 곧 14장의 j 입니다(r = j).</p>
+<p>a = 1, b = 1/n 을 이항정리에 넣으면 (1 + 1/n)ⁿ 에서 1/n 을 r 번 고른 항은 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> · (1/n)ʳ 입니다. 여기서 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> = <math><mmultiscripts><mi>P</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> ÷ r! = n(n − 1)⋯(n − r + 1)/r! 이어서 항은 n(n − 1)⋯(n − r + 1)/(r! · nʳ) 입니다. 분모의 nʳ 은 r 개의 n 이니, 분자의 r 개 인수 n, n − 1, …, n − r + 1 에 n 을 하나씩 나누어 줍니다. 첫 인수는 n ÷ n = 1 이 되어 곱해도 그대로이므로 괄호로 남지 않습니다. 나머지 인수는 (n − 1)/n = 1 − 1/n, (n − 2)/n = 1 − 2/n, …, (n − r + 1)/n = 1 − (r − 1)/n 이 되어 r − 1 개의 괄호가 됩니다. 그래서 항은 다음과 같습니다.</p>
 <div class="eq">
   <span class="eqlab">(1 + 1/n)ⁿ 에서 b 를 r 번 고른 항</span>
   <math display="block"><mrow><mmultiscripts><mi>C</mi><mi>r</mi><none/><mprescripts/><mi>n</mi><none/></mmultiscripts><msup><mrow><mo stretchy="false">(</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo stretchy="false">)</mo></mrow><mi>r</mi></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mi>r</mi><mo>!</mo></mrow></mfrac><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mfrac><mn>2</mn><mi>n</mi></mfrac><mo stretchy="false">)</mo><mo>⋯</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow><mi>n</mi></mfrac><mo stretchy="false">)</mo></mrow></math>
-  <span class="note">괄호는 r − 1 개입니다. n 이 커지면 각 괄호가 1 에 가까워지므로 항은 1/r! 에 가까워집니다.</span>
+  <span class="note">괄호는 r − 1 개입니다(첫 인수 n 은 n ÷ n = 1 이 되어 사라졌습니다). n 이 커지면 각 괄호가 1 에 가까워지므로 항은 1/r! 에 가까워집니다.</span>
 </div>
 
 <div class="lab" id="L6">
   <p class="labtitle">실험 6 · n 을 키우며 항이 1/r! 에 다가가는 모습</p>
   <div class="look"><b>무엇을 볼까요</b>
     <ol>
-      <li>막대로 n 을 1 에서 100 까지 올려 보세요. 표의 셋째 열(ₙCᵣ ÷ nʳ)이 마지막 열(1/r!)에 다가갑니까? 어느 r 줄이 더 늦게 다가갑니까?</li>
-      <li>셋째 열과 넷째 열(괄호를 곱한 꼴)이 줄마다 같은지, 읽기 칸의 ✓ 가 켜져 있는지 확인하세요.</li>
-      <li>n = 3 으로 놓고 r = 4 이상의 줄을 보세요. 항이 왜 0 입니까?</li>
+      <li>막대로 n 을 1 에서 100 까지 올려 보세요. 표의 둘째 열(<math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> ÷ nʳ)이 셋째 열(1/r!)에 다가갑니까? 어느 r 줄이 더 늦게 다가갑니까?</li>
+      <li>둘째 열과 넷째 열(괄호를 곱한 꼴)이 줄마다 같은지, 읽기 칸의 ✓ 가 켜져 있는지 확인하세요. 마지막 열은 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> 그 자체입니다.</li>
+      <li>n = 3 으로 놓고 r = 4 이상의 줄을 보세요. 항이 왜 0 입니까? (§3 의 약속 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> = 0 이 쓰입니다.)</li>
     </ol></div>
   <div class="ctrl"><label for="n6">거듭제곱 n(1, 2, 3, 4, 5, 6, 8, 10, 20, 50, 100)</label><input type="range" id="n6" min="0" max="10" step="1" value="7"><output id="n6o"></output></div>
   <div class="btns"><button type="button" id="ba6">처음 값으로 (n = 10)</button></div>
   <div class="read" id="rd6"></div>
   <div class="tbwrap" id="tb6"></div>
 </div>
-<p>이 항들이 1/r! 로 가는 모습을 합쳐 보면 (1 + 1/n)ⁿ 의 합이 1 + 1 + 1/2! + 1/3! + ⋯ 로 가는 이유가 됩니다. 다만 끝없이 많은 항의 합과 극한의 순서를 바꾸는 일이라 엄밀한 증명은 이 장 밖이고, 표는 그 줄거리가 맞는지 숫자로 보는 시험입니다. 두 줄이 같은 수 e 로 간다는 14장 <a href="./0015-math14-limits.html#sec9">§9</a> 의 결론은 그 장에서 받아들인 사실로 남습니다.</p>
+<p>여기까지 확인한 것은 <b>항 하나하나가 1/r! 에 가까워진다</b>는 것입니다. 14장의 두 번째 줄 1 + 1 + 1/2! + 1/3! + ⋯ 이 (1 + 1/n)ⁿ 의 극한과 같은 수 e 라는 것은 이와 별개의 주장입니다. 항마다 가까워져도 n 이 커지면 항의 개수도 함께 늘어나서, 작은 차이가 쌓이지 않는다는 것을 따로 보여야 하기 때문입니다. 끝없이 많은 항의 합과 극한의 순서를 바꾸는 이 일의 엄밀한 증명은 이 장 밖이고, 두 줄이 같은 수 e 로 간다는 14장 <a href="./0015-math14-limits.html#sec9">§9</a> 의 결론은 그 장에서 받아들인 사실 그대로 남습니다. 위 실험 6 의 읽기 칸이 보이는 전개식의 합이 n 이 커지며 e 에 다가가는 모습은 그 결론이 맞는지 숫자로 보는 시험입니다.</p>
 </section>
 
 <section id="sec6">
 <h2><span class="no">6</span>연습</h2>
-<p class="where">문제마다 사람이나 물건이 서로 구별되는지, 순서가 상관있는지를 적었습니다. 답은 자연수 하나이고 정확히 맞아야 합니다(허용 오차 0). 답을 쓴 뒤에 「풀이 보기」로 단계를 견주어 보세요.</p>
+<p class="where">문제마다 사람이나 물건이 서로 구별되는지, 순서가 상관있는지를 적었습니다. 답은 자연수 하나이고 정확히 맞아야 합니다(허용 오차 0). 값이 같은 꼴(12.0, +12, 24/2)은 같은 답으로 읽고, 곱셈이나 계산식은 읽지 않으니 계산을 끝낸 수로 적어 주세요. 답을 쓴 뒤에 「풀이 보기」로 단계를 견주어 보세요.</p>
 <div id="exA"></div>
 <p class="where">심화 문제 13 과 14 는 §7 과 §8 의 각 절 아래에 있습니다.</p>
 </section>
@@ -364,7 +374,7 @@ canvas{margin-left:auto;margin-right:auto}
   <span class="eqlab">비둘기집 원리</span>
   <span class="note" style="margin:0 0 .2rem">물건 M 개를 상자 B 개에 나누어 넣을 때, M 이 B 보다 크면 어느 한 상자에는 물건이 2 개 이상 들어 있습니다.</span>
   <math display="block"><mrow><mi>M</mi><mo>&gt;</mo><mi>B</mi><mo>⇒</mo><mtext> 어떤 상자에는 2 개 이상</mtext></mrow></math>
-  <span class="note">증명은 한 줄입니다. 모든 상자에 1 개 이하라고 가정하면 전체는 많아야 B 개인데 물건은 B 보다 많아서 모순입니다(2장 <a href="./0002-math01-real-numbers.html#sec13">§13</a> 의 귀류법과 같은 방식입니다). 그래서 가정이 틀리고 2 개 이상 든 상자가 있습니다. 양말 서랍은 상자가 세 개(색 세 가지)이므로 <span id="c7s"></span> 짝을 꺼내면 같은 색 두 짝이 반드시 나옵니다. 세 짝까지는 색이 모두 다를 수 있어서 보장되지 않습니다.</span>
+  <span class="note">증명은 한 줄입니다. 모든 상자에 1 개 이하라고 가정하면 전체는 많아야 B 개인데 물건은 B 보다 많아서 모순입니다(1장 <a href="./0002-math01-real-numbers.html#sec13">§13</a> 「심화 — 증명 셋」의 귀류법과 같은 방식입니다). 그래서 가정이 틀리고 2 개 이상 든 상자가 있습니다. 양말 서랍은 상자가 세 개(색 세 가지)이므로 <span id="c7s"></span> 짝을 꺼내면 같은 색 두 짝이 반드시 나옵니다. 세 짝까지는 색이 모두 다를 수 있어서 보장되지 않습니다.</span>
 </div>
 <p>같은 방식으로 더 센 결론을 얻습니다. 모든 상자에 k 개 이하라고 하면 전체는 많아야 B × k 개입니다. 그러니 M 이 B × k 보다 크면(M ≥ Bk + 1) 어느 상자엔 k + 1 개 이상 들어 있습니다. 수 M ÷ B 를 올림한 수 c 를 쓰면, 어느 상자에는 <b>c 개 이상</b>이 들어 있다고 한 번에 말할 수 있습니다. 올림은 나눈 몫에 소수가 남으면 1 의 자리를 하나 올린 수입니다(10 ÷ 3 = 3.33… 의 올림은 4).</p>
 <p>생일은 윤년의 2 월 29 일까지 달마다 날짜를 세면 <span id="c7b"></span> 가지이므로, <span id="c7a"></span> 명이 모이면 생일이 같은 두 사람이 반드시 있습니다. 사람의 수가 상자(날짜)의 수보다 하나 많기 때문입니다. 이 원리는 <b>어느 상자인지는 알려 주지 않고 있다는 것만</b> 보장합니다.</p>
@@ -383,13 +393,14 @@ canvas{margin-left:auto;margin-right:auto}
   <div class="ctrl"><label for="mx7">물건의 수 M</label><input type="range" id="mx7" min="1" max="10" step="1" value="4"><output id="mx7o"></output></div>
   <div class="read" id="rd7"></div>
 </div>
+<div class="qna" data-q="상자별 개수만 적은 짝은 어떻게 세나요?">상자별 개수만 적은 짝이란 상자 1, 상자 2, … 에 든 개수를 차례로 적은 것입니다(상자 3 개에 물건 4 개이면 (2, 1, 1) 이나 (4, 0, 0) 이 그런 짝입니다). 물건 M 개를 한 줄로 늘어놓고 사이사이에 칸막이 B − 1 개를 끼우면, 칸막이가 가른 B 개의 구간 길이가 곧 상자별 개수입니다. 한 줄은 M + B − 1 자리이고 그 가운데 칸막이가 설 B − 1 자리를 고르면 짝이 하나 정해지므로 짝의 수는 조합 <math><mmultiscripts><mi>C</mi><mrow><mi>B</mi><mo>−</mo><mn>1</mn></mrow><none/><mprescripts/><mrow><mi>M</mi><mo>+</mo><mi>B</mi><mo>−</mo><mn>1</mn></mrow><none/></mmultiscripts></math> 입니다. 실험 7 의 읽기 칸이 지금 놓은 B, M 에서 이 수를 나열해 센 값과 견줍니다.</div>
 <div class="qna" data-q="비둘기집 원리는 어느 상자에 많이 들었는지도 알려 주나요?">알려 주지 않습니다. 이 원리는 어떤 상자가 있다는 사실만 보장하고, 그 상자가 어느 것인지는 나누는 방법에 달려 있습니다. 그래서 「존재」를 보이는 도구라고 부릅니다.</div>
 <div id="exB1"></div>
 </section>
 
 <section id="sec8">
 <h2><span class="no">8</span>심화 — 너무 커서 곱해 볼 수 없는 n! 의 크기, 스털링 근사</h2>
-<p>계승은 빠르게 큽니다. 10! 은 <span id="c8a"></span> 이고, 100! 은 <span id="c8b"></span> 자리 수입니다. ₁₀₀C₅₀ 처럼 계승이 든 식을 큰 n 에서 다루려면 n! 이 대략 얼마인지 간단한 식으로 알고 싶습니다. 그 식이 <b>스털링 근사</b>입니다. 여기서 e 는 14장 <a href="./0015-math14-limits.html#sec5">§5</a> 에서 만든 자연상수이고 π 는 원주율입니다.</p>
+<p>계승은 빠르게 큽니다. 10! 은 <span id="c8a"></span> 이고, 100! 은 <span id="c8b"></span> 자리 수입니다. <math><mmultiscripts><mi>C</mi><mrow><mn>50</mn></mrow><none/><mprescripts/><mrow><mn>100</mn></mrow><none/></mmultiscripts></math> 처럼 계승이 든 식을 큰 n 에서 다루려면 n! 이 대략 얼마인지 간단한 식으로 알고 싶습니다. 그 식이 <b>스털링 근사</b>입니다. 여기서 e 는 14장 <a href="./0015-math14-limits.html#sec5">§5</a> 에서 만든 자연상수이고 π 는 원주율입니다.</p>
 <div class="eq">
   <span class="eqlab">스털링 근사</span>
   <math display="block"><mrow><mi>n</mi><mo>!</mo><mo>≈</mo><msqrt><mrow><mn>2</mn><mi>π</mi><mi>n</mi></mrow></msqrt><msup><mrow><mo stretchy="false">(</mo><mfrac><mi>n</mi><mi>e</mi></mfrac><mo stretchy="false">)</mo></mrow><mi>n</mi></msup></mrow></math>
@@ -401,12 +412,12 @@ canvas{margin-left:auto;margin-right:auto}
   <p class="labtitle">실험 8 · n 을 키울 때 n! 과 근삿값의 비</p>
   <div class="look"><b>무엇을 볼까요</b>
     <ol>
-      <li>n 을 1 부터 60 까지 올려 보세요. 비가 1 에 가까워지는 모습이 곡선에서 보입니까? 곡선이 1 아래로 내려가는 일이 있습니까?</li>
+      <li>n 을 1 부터 100 까지 올려 보세요. 비가 1 에 가까워지는 모습이 곡선에서 보입니까? 곡선이 1 아래로 내려가는 일이 있습니까?</li>
       <li>읽기 칸의 「차」가 n 이 커질수록 커지는지 확인하세요. 비는 1 에 가까워지는데 차가 커져도 좋은 근삿값이라 할 수 있는 까닭을 표 아래 문장에서 찾아 보세요.</li>
-      <li>n = 1 일 때의 비는 얼마이고, n = 60 일 때는 얼마입니까?</li>
+      <li>n = 1 일 때의 비는 얼마이고, n = 100 일 때는 얼마입니까? 표의 n = 100 줄과 견주어 보세요.</li>
     </ol></div>
-  <canvas id="cv8" aria-label="n 이 1 부터 60 일 때 n! 을 근삿값으로 나눈 비를 이은 곡선과 비 1 의 선"></canvas>
-  <div class="ctrl"><label for="n8">n</label><input type="range" id="n8" min="1" max="60" step="1" value="10"><output id="n8o"></output></div>
+  <canvas id="cv8" aria-label="n 이 1 부터 100 일 때 n! 을 근삿값으로 나눈 비를 이은 곡선과 비 1 의 선"></canvas>
+  <div class="ctrl"><label for="n8">n</label><input type="range" id="n8" min="1" max="100" step="1" value="10"><output id="n8o"></output></div>
   <div class="btns"><button type="button" id="ba8">처음 값으로 (n = 10)</button></div>
   <div class="read" id="rd8"></div>
   <div class="tbwrap" id="tb8"></div>
@@ -424,10 +435,10 @@ canvas{margin-left:auto;margin-right:auto}
 <tr><th>상황</th><th class="l">경우의 수</th><th class="l">이 장의 절</th></tr>
 <tr><td>이어서 한다(그리고)</td><td class="l">p × q (뒤 단계의 가짓수가 늘 같을 때)</td><td class="l">§1</td></tr>
 <tr><td>하나만 한다(또는)</td><td class="l">p + q (겹침이 없을 때)</td><td class="l">§1</td></tr>
-<tr><td>n 개 중 r 개를 순서 있게</td><td class="l">ₙPᵣ = n!/(n − r)!</td><td class="l">§2</td></tr>
-<tr><td>n 개 중 r 개를 순서 없이</td><td class="l">ₙCᵣ = ₙPᵣ ÷ r! = n!/(r!(n − r)!)</td><td class="l">§3</td></tr>
-<tr><td>조합의 수의 규칙</td><td class="l">ₙCᵣ = ₙ₋₁Cᵣ₋₁ + ₙ₋₁Cᵣ, 줄의 합 2ⁿ</td><td class="l">§4</td></tr>
-<tr><td>(a + b)ⁿ 의 전개</td><td class="l">계수가 ₙCᵣ (r = 0 부터 n)</td><td class="l">§5</td></tr>
+<tr><td>n 개 중 r 개를 순서 있게</td><td class="l"><math><mmultiscripts><mi>P</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> = n!/(n − r)!</td><td class="l">§2</td></tr>
+<tr><td>n 개 중 r 개를 순서 없이</td><td class="l"><math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> = <math><mmultiscripts><mi>P</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> ÷ r! = n!/(r!(n − r)!)</td><td class="l">§3</td></tr>
+<tr><td>조합의 수의 규칙</td><td class="l"><math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> = <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow><none/><mprescripts/><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><none/></mmultiscripts></math> + <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><none/></mmultiscripts></math>, 줄의 합 2ⁿ</td><td class="l">§4</td></tr>
+<tr><td>(a + b)ⁿ 의 전개</td><td class="l">계수가 <math><mmultiscripts><mi>C</mi><mrow><mi>r</mi></mrow><none/><mprescripts/><mrow><mi>n</mi></mrow><none/></mmultiscripts></math> (r = 0 부터 n)</td><td class="l">§5</td></tr>
 </table></div>
 <h3>16장으로 건너가는 다리</h3>
 <p>이 장은 일어날 수 있는 경우를 빠짐없이 세는 법을 만들었습니다. 16장 <a href="../../math.html#scene=ch16_01">「확률」</a>은 이 세는 법을 비율로 바꿉니다. 어떤 일이 일어나는 경우의 수를 일어날 수 있는 모든 경우의 수로 나눈 것이 확률이니, 이 장에서 센 경우의 수가 그대로 분자와 분모에 들어갑니다.</p>
@@ -457,7 +468,8 @@ function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClien
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
 function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
-function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return fm(v,a<1?(d||3)+1:(d||3));
+function th(t){var m=String(t).match(/^([−-]?)(\d+)(\.\d+)?$/);if(!m||m[2].length<5)return t;return m[1]+m[2].replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+(m[3]||'');}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return th(fm(v,a<1?(d||3)+1:(d||3)));
   var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),sg=e<0?'⁻':'',ds=String(Math.abs(e)).split('').map(function(c){return SUP.charAt(+c);}).join('');return fm(m,d||2)+' × 10'+sg+ds;}
 function sg(v){return v<0?'−'+(-v):String(v);}
 function pg(v){return v<0?'(−'+(-v)+')':String(v);}
@@ -487,7 +499,12 @@ function pj(tail){var ch=tail.charAt(tail.length-1),b=false,r=false;
   return {b:b,r:r};}
 function fj(s){return String(s).replace(/((?:\([^()]*\)|[0-9A-Za-zψπ₀-₉θαβφ°′²³])(?:<\/b>)?) (으로|로|을|를|은|는|이|가|와|과)(?=[\s,.)\]:<]|$)/g,function(m,d,p){var dd=d.replace('</b>',''),inner=dd.charAt(0)==='('?dd.slice(1,-1).replace(/[^0-9A-Za-z₀-₉²³]/g,''):dd;if(!inner)return m;var z=/′\)?$/.test(dd)?{b:true,r:false}:pj(inner),b=z.b,r=z.r;
   var k={'을':b?'을':'를','를':b?'을':'를','은':b?'은':'는','는':b?'은':'는','이':b?'이':'가','가':b?'이':'가','와':b?'과':'와','과':b?'과':'와','로':(r||!b)?'로':'으로','으로':(r||!b)?'로':'으로'}[p];return d+' '+k;});}
-function rd(id,html){var e=$(id);if(e)e.innerHTML=fj(html);}
+var SBMAP={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'−','₍':'(','₎':')','ₙ':'n','ᵣ':'r','ₘ':'m'};
+function sbTok(t){var o='',i,ch,run;for(i=0;i<t.length;i++){ch=t.charAt(i);if(ch>='0'&&ch<='9'){run=ch;while(i+1<t.length&&t.charAt(i+1)>='0'&&t.charAt(i+1)<='9'){i++;run+=t.charAt(i);}o+='<mn>'+run+'</mn>';}
+  else if(ch==='('||ch===')')o+='<mo stretchy="false">'+ch+'</mo>';else if(ch==='+'||ch==='−')o+='<mo>'+ch+'</mo>';else o+='<mi>'+ch+'</mi>';}return o;}
+function sbm(h){return String(h).replace(/([ₙₘ₀-₉₊₋₍₎ᵣ]+)([PC])([ₙₘ₀-₉₊₋₍₎ᵣ]+)/g,function(m,l,c,r){var L=l.split('').map(function(q){return SBMAP[q];}).join(''),R=r.split('').map(function(q){return SBMAP[q];}).join('');
+  return '<math><mmultiscripts><mi>'+c+'</mi><mrow>'+sbTok(R)+'</mrow><none/><mprescripts/><mrow>'+sbTok(L)+'</mrow><none/></mmultiscripts></math>';});}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=sbm(fj(html));}
 function out(id,t){var e=$(id);if(e)e.textContent=fj(t);}
 function row(a){return a.map(function(r){return '<div class="row">'+r+'</div>';}).join('');}
 function fr(n,d){if(d<0){n=-n;d=-d;}var g0=gcd(n,d)||1;return {n:n/g0,d:d/g0};}
@@ -580,7 +597,7 @@ function poly(P,pts,col,w){var x=P.x,i,pen=false;x.save();x.strokeStyle=col;x.li
 function guide(P,X,Y,col){var x=P.x,y0=(P.ymin<0&&P.ymax>0)?P.Y(0):P.Tp+P.ph;x.save();x.strokeStyle=rgba(col,0.6);x.lineWidth=1.2;x.setLineDash([3,4]);
   x.beginPath();x.moveTo(X,y0);x.lineTo(X,Y);x.lineTo(P.L,Y);x.stroke();x.restore();}
 function tbl(head,rows,hi){var h='<table><tr>'+head.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
-  rows.forEach(function(r,i){h+='<tr>'+r.map(function(c){return '<td>'+(i===hi?'<b>'+c+'</b>':c)+'</td>';}).join('')+'</tr>';});return h+'</table>';}
+  rows.forEach(function(r,i){h+='<tr>'+r.map(function(c){return '<td>'+(i===hi?'<b>'+c+'</b>':c)+'</td>';}).join('')+'</tr>';});return sbm(h+'</table>');}
 
 
 /* ── 이 장의 도구 ── */
@@ -622,7 +639,7 @@ function draw1(){
     for(i=0;i<p;i++){var ty2=32+(i*q+(q-1)/2)*19;dot(g,x1,ty2,10,k.b);g.F=12;x.save();x.font='700 12px '+FONT;x.fillStyle=k.card;x.textAlign='center';x.textBaseline='middle';x.fillText('ABCDE'.charAt(i),x1,ty2+0.5);x.restore();}
     items.push(base2(p===2&&q===3,'윗옷 2 가지, 바지 3 가지'));
     items.push('<span>잎 하나가 옷차림 하나입니다. 가지를 따라 잎을 하나씩 세면 '+cnt+' 개이고, 곱 '+p+' × '+q+' '+(p*q===cnt?'':'')+'= '+(p*q)+' 입니다 '+ok(cnt===p*q)+'</span>');
-    items.push('<span>윗옷 '+p+' 가지 어느 쪽을 골라도 바지는 늘 '+q+' 가지입니다. 이 전제가 있어야 곱이 됩니다(바지의 수가 윗옷마다 다르면 윗옷별로 따로 세어 더해야 합니다).</span>');
+    items.push('<span>'+(p===1?'윗옷은 1 가지뿐이어서 윗옷을 고르는 방법은 하나이고, 바지는 '+q+' 가지입니다.':'윗옷 '+p+' 가지 가운데 무엇을 골라도 바지는 늘 '+q+' 가지입니다.')+' 이 전제가 있어야 곱이 됩니다(바지의 수가 윗옷마다 다르면 윗옷별로 무더기를 나누어 더해야 합니다).</span>');
     items.push('<span>순서를 바꿔 바지를 먼저 고르면 '+q+' × '+p+' = '+(q*p)+' 이어서 같은 수입니다 '+ok(q*p===cnt)+'</span>');
     var sum=p+q;items.push('<span>같은 '+p+' 와 '+q+' 로 합의 법칙을 쓰면 '+p+' + '+q+' = '+sum+' 입니다. 곱 '+(p*q)+' 은 합 '+sum+' 보다 '+(p*q>sum?'큽니다':(p*q===sum?'같습니다':'작습니다'))+'.</span>');
   }else{
@@ -631,7 +648,7 @@ function draw1(){
     for(i=0;i<p;i++){x.fillStyle=rgba(k.b,0.18);x.strokeStyle=k.b;x.lineWidth=1.6;rrect(x,cx0+i*(cw+gap),y1-14,cw,28,6);x.fill();x.stroke();T(g,'빵'+(i+1),cx0+i*(cw+gap)+cw/2,y1,k.ink,'center',false);cnt++;}
     for(j=0;j<q;j++){x.fillStyle=rgba(k.r,0.18);x.strokeStyle=k.r;x.lineWidth=1.6;rrect(x,cx0+j*(cw+gap),y2-14,cw,28,6);x.fill();x.stroke();T(g,'죽'+(j+1),cx0+j*(cw+gap)+cw/2,y2,k.ink,'center',false);cnt++;}
     T(g,'한 번에 하나만 고릅니다',W/2,128,k.soft,'center',false);
-    items.push(base2(p===2&&q===3,'빵 2 가지, 죽 3 가지'));
+    items.push(p===2&&q===3?'<div class="row"><span>수는 처음 값(빵 2 가지, 죽 3 가지)이고 방법만 합의 법칙으로 바꾼 상태입니다. 「처음 값으로」 단추는 곱의 법칙으로 되돌립니다.</span></div>':base2(false,''));
     items.push('<span>그림의 칸을 하나씩 세면 '+cnt+' 칸이고, 합 '+p+' + '+q+' = '+(p+q)+' 입니다 '+ok(cnt===p+q)+'</span>');
     items.push('<span>빵 '+p+' 가지와 죽 '+q+' 가지는 겹치는 메뉴가 없고 한 번에 하나만 고르므로 더합니다. 겹치는 메뉴가 있으면 한 번씩만 세어야 해서 그대로 더하면 안 됩니다.</span>');
     items.push('<span>같은 수로 곱의 법칙을 쓰면 '+p+' × '+q+' = '+(p*q)+' 입니다. 합 '+(p+q)+' 은 곱 '+(p*q)+' 보다 '+(p+q>p*q?'큽니다':(p+q===p*q?'같습니다':'작습니다'))+'.</span>');
@@ -663,7 +680,7 @@ function draw2(){
   var prod=1n,ch=[];for(i=0;i<r;i++){ch.push(n-i);prod*=BigInt(n-i);}
   items.push(base2(n===4&&r===2,'4 명 중 2 자리'));
   items.push('<span>서로 다른 '+n+' 명 가운데 '+r+' 명을 순서 있게 세우는 방법을 실제로 모두 나열해 세면 '+gb(BigInt(e.cnt))+' 가지입니다.'+(r===0?' 아무도 세우지 않는 방법 하나뿐입니다.':(e.cnt>8?' 맨 앞의 여덟 가지 : ':' 모두 적으면 : ')+e.first.join(', ')+(e.cnt>8?', …':''))+'</span>');
-  items.push(r===0?'<span>곱할 자리가 하나도 없으면 곱은 1 로 약속합니다 '+ok(prod===BigInt(e.cnt))+'</span>':'<span>자리마다 후보의 수는 '+ch.join(' × ')+' 이고 곱은 '+gb(prod)+' 입니다 '+ok(prod===BigInt(e.cnt))+'</span>');
+  items.push(r===0?'<span><span class="ok">약속</span> 곱할 자리가 하나도 없으면 곱은 1 입니다. 나열해 센 값 1 과 맞게 정한 약속이어서, 이 줄은 맞고 틀림을 가리지 않습니다.</span>':'<span>자리마다 후보의 수는 '+ch.join(' × ')+' 이고 곱은 '+gb(prod)+' 입니다 '+ok(prod===BigInt(e.cnt))+'</span>');
   items.push('<span>계승 식 '+n+'!/('+n+' − '+r+')! 에서 '+n+'! = '+gb(FB[n])+', ('+n+' − '+r+')! = '+(n-r)+'! = '+gb(FB[n-r])+' 이어서 '+gb(FB[n])+' ÷ '+gb(FB[n-r])+' = '+gb(pv)+' 입니다 '+ok(pv===BigInt(e.cnt))+'</span>');
   if(r===0)items.push('<span>r = 0 이면 식의 분모 (n − 0)! 이 분자 n! 과 같아 ₙP₀ = 1 입니다. 아무것도 하지 않는 방법을 1 가지로 세는 약속과 맞습니다.</span>');
   else if(r===n&&n>=2)items.push('<span>r = n 이어서 모두 세운 경우이고 ₙPₙ = n! = '+gb(pv)+' 입니다. 분모는 0! = 1 이고, 값은 한 명 적게 세운 ₙPₙ₋₁ = '+gb(PB(n,n-1))+' 과 같습니다 '+ok(PB(n,n-1)===pv)+' (마지막 자리의 후보가 한 명이라 곱하는 수가 1 이기 때문입니다).</span>');
@@ -698,7 +715,8 @@ function draw3(){
   items.push(base2(n===4&&r===2&&gi===1,'4 명 중 2 명, 첫째 묶음'));
   items.push('<span>서로 다른 '+n+' 명 가운데 '+r+' 명을 순서 있게 세운 방법을 모두 나열하면 '+gb(BigInt(all.length))+' 가지이고, 뽑힌 사람이 같은 것끼리 모으면 '+kc+' 개의 묶음이 됩니다.</span>');
   items.push('<span>묶음마다 순서만 다른 나열의 수는 '+(allEq?'모두 똑같이 ':'')+gb(rf)+' 가지(r! = '+r+'! 입니다) '+ok(allEq)+'. 그래서 ₙPᵣ ÷ r! = '+gb(PB(n,r))+' ÷ '+gb(rf)+' = '+gb(PB(n,r)/rf)+' 입니다 '+ok(PB(n,r)/rf===BigInt(kc))+'</span>');
-  items.push('<span>다른 길로 세어 봅니다. '+n+' 명 각각을 뽑거나 뽑지 않는 모든 경우 가운데 정확히 '+r+' 명이 뽑힌 경우를 세면 '+bits+' 가지입니다 '+ok(bits===kc)+'</span>');
+  var exm=Array.apply(null,{length:n}).map(function(_,t){return sel.indexOf(t)>=0?'●':'○';}).join(' ');
+  items.push('<span>다른 길로 세어 봅니다. 사람마다 「뽑음」(●)과 「안 뽑음」(○)을 하나씩 적으면 '+n+' 칸의 표시줄이 하나 생기고, 표시줄 하나가 묶음 하나를 가리킵니다(지금 묶음의 표시줄은 '+exm+'). 모든 표시줄 가운데 ●가 정확히 '+r+' 개인 것을 세면 '+bits+' 가지입니다 '+ok(bits===kc)+' (표시줄 전체를 세는 법은 §4 에서 다시 씁니다).</span>');
   items.push('<span>지금 보는 '+gi+' 번째 묶음은 { '+(r?names(sel):'아무도 없음')+' } 이고 뽑히지 않은 사람은 { '+(n-r?names(Array.apply(null,{length:n}).map(function(_,t){return t;}).filter(function(t){return sel.indexOf(t)<0;})):'아무도 없음')+' } 입니다. '+r+' 명을 뽑는 방법과 남을 '+(n-r)+' 명을 고르는 방법이 하나씩 짝을 이루어 ₙC'+'ᵣ = ₙC'+'₍ₙ₋ᵣ₎ 입니다. 두 값은 '+(CB(n,r)===CB(n,n-r)?'모두 ':'각각 ')+gb(CB(n,r))+(CB(n,r)===CB(n,n-r)?'':', '+gb(CB(n,n-r)))+' 입니다 '+ok(CB(n,r)===CB(n,n-r))+'</span>');
   rd('rd3',row(items));}
 bind(['n3'],sync3);bind(['r3'],function(){var n=sv('n3'),r=sv('r3');$('g3').value='1';draw3();});bind(['g3'],draw3);
@@ -764,6 +782,7 @@ $('ba5').addEventListener('click',function(){setv('n5',4);setMax('r5',4);setv('r
 
 /* ── 실험 6 · (1 + 1/n)ⁿ 을 이항정리로 펼치기 ── */
 var NS6=[1,2,3,4,5,6,8,10,20,50,100];
+function ap6(v){return (exq(v,9)?'':'약 ')+fm(v,9);}
 function draw6(){
   var N=NS6[sv('n6')],items=[],r,rows=[],eq=true,tsum=0,fct=1;out('n6o',String(N));
   for(r=0;r<=N;r++){tsum+=Number(CB(N,r))/Math.pow(N,r);}
@@ -772,15 +791,15 @@ function draw6(){
     var c=CB(N,r),t1=Number(c)/Math.pow(N,r),t2=1/fct,i;for(i=1;i<r;i++)t2*=(1-i/N);
     if(r>N)t2=0;
     if(Math.abs(t1-t2)>1e-12*Math.max(1,Math.abs(t1)))eq=false;
-    rows.push([String(r),gb(c),fm(t1,9),fm(t2,9),fm(1/fct,9)]);}
+    rows.push([String(r),fm(t1,9),fm(1/fct,9),fm(t2,9),gb(c)]);}
   items.push(base2(N===10,'n = 10'));
-  items.push('<span>n = '+N+' 일 때 (1 + 1/'+N+')'+sup(N)+' 의 전개식에는 항이 '+(N+1)+' 개 있고, 모두 더하면 약 '+fm(tsum,9)+' 입니다. 같은 수를 곧바로 거듭제곱해 구한 값은 약 '+fm(Math.pow(1+1/N,N),9)+' 입니다 '+ok(Math.abs(tsum-Math.pow(1+1/N,N))<1e-12*tsum)+'</span>');
-  items.push('<span>표의 셋째 열과 넷째 열은 줄마다 같습니다 '+ok(eq)+'. 넷째 열은 (1/r!) 에 괄호 (1 − 1/n)(1 − 2/n)⋯ 를 r − 1 개 곱한 값이고, 다섯째 열의 1/r! 은 괄호가 모두 1 일 때의 값입니다.</span>');
+  items.push('<span>n = '+N+' 일 때 (1 + 1/'+N+')'+sup(N)+' 의 전개식에는 항이 '+(N+1)+' 개 있고, 모두 더하면 '+ap6(tsum)+' 입니다. 같은 수를 곧바로 거듭제곱해 구한 값은 '+ap6(Math.pow(1+1/N,N))+' 입니다 '+ok(Math.abs(tsum-Math.pow(1+1/N,N))<1e-12*tsum)+'</span>');
+  items.push('<span>표의 둘째 열과 넷째 열은 줄마다 같습니다 '+ok(eq)+'. 넷째 열은 (1/r!) 에 괄호 (1 − 1/n)(1 − 2/n)⋯ 를 r − 1 개 곱한 값이고, 셋째 열의 1/r! 은 괄호가 모두 1 일 때의 값입니다.</span>');
   var gap=1/720-Number(CB(N,6))/Math.pow(N,6);if(N<6)gap=NaN;
-  if(N>=6)items.push('<span>r = 6 줄에서 다섯째 열 1/6! 은 약 '+fm(1/720,9)+' 이고 셋째 열과의 차는 약 '+fm(gap,9)+' 입니다. n 을 키우며 이 차가 어떻게 되는지 보세요.</span>');
-  else items.push('<span>n = '+N+' 이면 전개식의 항은 r = '+N+' 까지뿐이어서, 그 뒤의 r 에서는 ₙCᵣ = 0 이고 항이 없습니다.</span>');
+  if(N>=6)items.push('<span>r = 6 줄에서 셋째 열의 1/6! 은 '+ap6(1/720)+' 이고 둘째 열과의 차는 '+ap6(gap)+' 입니다. n 을 키우며 이 차가 어떻게 되는지 보세요.</span>');
+  else items.push('<span>n = '+N+' 이면 전개식의 항은 r = '+N+' 까지뿐입니다. 그 뒤의 r 에서는 §3 의 약속대로 ₙCᵣ = 0 이어서 항이 없습니다.</span>');
   rd('rd6',row(items));
-  $('tb6').innerHTML=tbl(['r','ₙCᵣ','ₙCᵣ ÷ nʳ','(1/r!)(1 − 1/n)⋯','1/r!'],rows,-1)+'<p class="where" style="margin-top:.4rem">소수는 아홉째 자리에서 반올림한 값입니다.</p>';}
+  $('tb6').innerHTML=tbl(['r','ₙCᵣ ÷ nʳ','1/r!','(1/r!)(1 − 1/n)⋯','ₙCᵣ'],rows,-1)+'<p class="where" style="margin-top:.4rem">소수는 아홉째 자리에서 반올림한 값입니다.</p>';}
 bind(['n6'],draw6);
 $('ba6').addEventListener('click',function(){setv('n6',7);draw6();});
 
@@ -789,27 +808,27 @@ var A7=[],H7=[];
 function minMax7(B,M){var best=1e9,cntv=0;(function rec(d,left,mx){if(d===B-1){var m2=Math.max(mx,left);cntv++;if(m2<best)best=m2;return;}for(var v=0;v<=left;v++)rec(d+1,left-v,Math.max(mx,v));})(0,M,0);return {best:best,cnt:cntv};}
 function fit7(B,M){var i;while(A7.length<M)A7.push(A7.length%B);A7.length=M;for(i=0;i<M;i++)if(A7[i]>=B)A7[i]=A7[i]%B;}
 function draw7(){
-  var B=sv('bx7'),M=sv('mx7'),items=[],i;out('bx7o',String(B));out('mx7o',String(M));fit7(B,M);
+  var B=sv('bx7'),M=sv('mx7'),items=[],i,ST=36;out('bx7o',String(B));out('mx7o',String(M));fit7(B,M);
   var loads=[];for(i=0;i<B;i++)loads.push(0);A7.forEach(function(b){loads[b]++;});
-  var gW=Math.max(260,Math.round($('cv7').getBoundingClientRect().width||600)),bwid=(gW-16-(B-1)*8)/B,per=Math.max(1,Math.floor((bwid-8)/26)),mxl=Math.max.apply(null,loads),rowsN=Math.max(1,Math.ceil(mxl/per));
-  var g=G('cv7',function(){return 50+rowsN*26+40;}),x=g.x,k=g.col,W=g.W;H7=[];
+  var gW=Math.max(260,Math.round($('cv7').getBoundingClientRect().width||600)),bwid=(gW-16-(B-1)*8)/B,per=Math.max(1,Math.floor(bwid/ST)),mxl=Math.max.apply(null,loads),rowsN=Math.max(1,Math.ceil(mxl/per));
+  var g=G('cv7',function(){return 60+rowsN*ST;}),x=g.x,k=g.col,W=g.W;H7=[];
   var seen=[];for(i=0;i<B;i++)seen.push(0);
-  for(i=0;i<B;i++){var bx=8+i*(bwid+8);x.strokeStyle=k.b;x.lineWidth=2;x.fillStyle=rgba(k.b,0.08);rrect(x,bx,30,bwid,rowsN*26+14,8);x.fill();x.stroke();
+  for(i=0;i<B;i++){var bx=8+i*(bwid+8);x.strokeStyle=k.b;x.lineWidth=2;x.fillStyle=rgba(k.b,0.08);rrect(x,bx,30,bwid,rowsN*ST+10,8);x.fill();x.stroke();
     g.F=12;T(g,'상자 '+(i+1)+' · '+loads[i]+' 개',bx+bwid/2,16,loads[i]===mxl&&mxl>=2?k.f:k.soft,'center',true);}
-  A7.forEach(function(b,idx){var bx=8+b*(bwid+8),s=seen[b]++,cx=bx+8+(s%per)*26+12,cy=30+10+Math.floor(s/per)*26+13;
-    x.beginPath();x.arc(cx,cy,11,0,7);x.fillStyle=loads[b]===mxl&&mxl>=2?k.f:k.r;x.fill();
-    x.save();x.font='700 11px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=k.card;x.fillText(String(idx+1),cx,cy+0.5);x.restore();H7.push({x:cx,y:cy,i:idx});});
-  var c=Math.ceil(M/B),mm=minMax7(B,M),bigcap=B*(c-1);
+  A7.forEach(function(b,idx){var bx=8+b*(bwid+8),s=seen[b]++,l0=bx+(bwid-per*ST)/2,cx=l0+(s%per)*ST+ST/2,cy=30+5+Math.floor(s/per)*ST+ST/2;
+    x.beginPath();x.arc(cx,cy,16,0,7);x.fillStyle=loads[b]===mxl&&mxl>=2?k.f:k.r;x.fill();
+    x.save();x.font='700 12px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=k.card;x.fillText(String(idx+1),cx,cy+0.5);x.restore();H7.push({x:cx,y:cy,i:idx});});
+  var c=Math.ceil(M/B),mm=minMax7(B,M),bigcap=B*(c-1),pairs=CB(M+B-1,B-1);
   items.push(base2(B===3&&M===4,'상자 3 개, 물건 4 개, 고르게 나눈 모양'));
   items.push('<span>지금 상자별 개수는 '+loads.join(', ')+' 이고, 가장 많이 든 상자의 개수는 '+mxl+' 입니다.</span>');
-  items.push('<span>물건 '+M+' 개를 상자 '+B+' 개에 나누는 어떤 방법이든 가장 많이 든 상자는 올림('+M+'/'+B+') = '+c+' 개 이상입니다. 개수만 보고 나누는 모든 모양('+mm.cnt+' 가지)을 하나씩 확인했을 때 가장 많이 든 상자의 개수가 가장 작은 모양도 '+mm.best+' 입니다 '+ok(mm.best===c)+'</span>');
+  items.push('<span>물건 '+M+' 개를 상자 '+B+' 개에 나누는 어떤 방법이든 가장 많이 든 상자는 올림('+M+'/'+B+') = '+c+' 개 이상입니다. 이 결론을 시험해 봅니다. 물건 번호는 잊고 상자별 개수만 차례로 적은 짝(지금은 ('+loads.join(', ')+'))을 모두 나열하면 '+mm.cnt+' 가지이고, 이 수는 물건 '+M+' 개와 칸막이 '+(B-1)+' 개를 한 줄에 놓는 방법의 수 '+sb(M+B-1)+'C'+sb(B-1)+' = '+gb(pairs)+' 과 같습니다 '+ok(BigInt(mm.cnt)===pairs)+'. 그 모두에서 가장 많이 든 상자의 개수가 가장 작은 짝도 '+mm.best+' 입니다 '+ok(mm.best===c)+' (원리 자체는 이 나열 없이 한 줄로 보이는 것이고, 나열은 그 결론을 확인하는 시험입니다).</span>');
   if(c>=2)items.push('<span>왜 그런지 따져 봅니다. 모든 상자가 '+(c-1)+' 개 이하라고 하면 전체는 많아야 '+B+' × '+(c-1)+' = '+bigcap+' 개인데, 물건은 '+M+' 개로 더 많습니다('+M+' &gt; '+bigcap+'). 모순이므로 어느 상자엔 '+c+' 개 이상 들어 있습니다. 어느 상자인지는 알려 주지 않습니다.</span>');
   else items.push('<span>물건의 수 '+M+' 이 상자의 수 '+B+' 이하이면 한 상자에 하나씩 나눌 수 있어서, 어느 상자에 2 개 이상 있다고 보장할 수 없습니다.</span>');
   items.push('<span>물건 번호('+M+' 개는 서로 구별됩니다)까지 따지면 나누는 방법은 '+gb(pwb(B,M))+' 가지이지만, 위 결론은 그 모두에서 같습니다.</span>');
   rd('rd7',row(items));}
 function pwb(b,m){var v=1n,i;for(i=0;i<m;i++)v*=BigInt(b);return v;}
 bind(['bx7','mx7'],draw7);
-hitCanvas('cv7',function(px,py){var i;for(i=0;i<H7.length;i++){if(Math.hypot(px-H7[i].x,py-H7[i].y)<=12){A7[H7[i].i]=(A7[H7[i].i]+1)%sv('bx7');draw7();return;}}});
+hitCanvas('cv7',function(px,py){var i;for(i=0;i<H7.length;i++){if(Math.hypot(px-H7[i].x,py-H7[i].y)<=18){A7[H7[i].i]=(A7[H7[i].i]+1)%sv('bx7');draw7();return;}}});
 actBtns('bt7',['고르게 나누기','한 상자에 몰기','양말 서랍 (색 3 가지, 4 짝)'],[function(){var B=sv('bx7'),i;for(i=0;i<A7.length;i++)A7[i]=i%B;draw7();},function(){var i;for(i=0;i<A7.length;i++)A7[i]=0;draw7();},function(){setv('bx7',3);setv('mx7',4);A7=[];fit7(3,4);draw7();}]);
 
 /* ── 실험 8 · 스털링 근사 ── */
@@ -819,25 +838,25 @@ function rat(n){return Math.exp(lnf(n)-lnAp(n));}
 function numAp(v){var a=Math.abs(v);if(a<1e4)return fm(v,2);return sci(v,6);}
 function draw8(){
   var n=sv('n8'),items=[],i;out('n8o',String(n));
-  var P=AX('cv8',0.6,0,61,0.995,1.09,[{v:1,l:'1'},{v:10,l:'10'},{v:20,l:'20'},{v:30,l:'30'},{v:40,l:'40'},{v:50,l:'50'},{v:60,l:'60'}],'n'),x=P.x,k=P.k,g=P.g,pl=P.pl0.slice(),pts=[],dec=true,prev=1e9;
-  for(i=1;i<=60;i++){var rv=rat(i);pts.push([i,rv]);if(rv>=prev)dec=false;prev=rv;}
+  var P=AX('cv8',0.6,0,101,0.995,1.09,[{v:1,l:'1'},{v:10,l:'10'},{v:20,l:'20'},{v:30,l:'30'},{v:40,l:'40'},{v:50,l:'50'},{v:60,l:'60'},{v:70,l:'70'},{v:80,l:'80'},{v:90,l:'90'},{v:100,l:'100'}],'n'),x=P.x,k=P.k,g=P.g,pl=P.pl0.slice(),pts=[],dec=true,prev=1e9;
+  for(i=1;i<=100;i++){var rv=rat(i);pts.push([i,rv]);if(rv>=prev)dec=false;prev=rv;}
   hl(P,1,k.r,true,1.8);oh(P,pl,P.Y(1));poly(P,pts,k.b,2.4);obsPoly(P,pl,pts);
   var rn=rat(n);pl.push(dotBox(P.X(n),P.Y(rn),9));pdot(P,P.X(n),P.Y(rn),5.5,k.f);
   lab(g,pl,'비 = 1',P.L+P.pw-4,P.Y(1),[[0,12,'right'],[0,-12,'right']],k.r,true);
-  lab(g,pl,'n = '+n+', 비 '+(n===1?'약 ':'약 ')+fm(rn,4),P.X(n),P.Y(rn),[[10,-12,'left'],[-10,-12,'right'],[10,14,'left'],[-10,14,'right']],k.f,true);
+  lab(g,pl,'n = '+n+', 비 약 '+fm(rn,4),P.X(n),P.Y(rn),[[10,-12,'left'],[-10,-12,'right'],[10,14,'left'],[-10,14,'right']],k.f,true);
   var exact=FB[n],ap=Math.exp(lnAp(n)),ex=Number(exact),diff=ex*(1-1/rn);
   items.push(base2(n===10,'n = 10'));
-  items.push('<span>n! = '+bigAp(exact)+'</span>');
+  var ba=bigAp(exact);items.push('<span>'+(ba.indexOf('약')===0?'n! 은 '+ba+' 입니다':'n! = '+ba)+'</span>');
   items.push('<span>근삿값 √(2πn)(n/e)ⁿ ≈ '+numAp(ap)+'</span>');
-  items.push('<span>비 n! ÷ 근삿값 ≈ '+fm(rn,6)+' 이고, 차 n! − 근삿값 ≈ '+(Math.abs(diff)<1e4?fm(diff,3):sci(diff,3))+' 입니다.</span>');
-  items.push('<span>n = 1 에서 60 까지 눈금마다 비를 구해 앞 눈금과 견주면, 비는 눈금이 오를 때마다 '+(dec?'줄어듭니다':'줄어들기만 하지는 않습니다')+' '+ok(dec)+' (시험이며 증명은 아닙니다). 모든 눈금에서 1 보다 큽니다 '+ok(pts.every(function(p){return p[1]>1;}))+'</span>');
+  items.push('<span>비 n! ÷ 근삿값 ≈ '+fm(rn,6)+' 이고, 차 n! − 근삿값 ≈ '+sci(diff,3)+' 입니다.</span>');
+  items.push('<span>n = 1 에서 100 까지 n 을 하나씩 올리며 비를 구해 바로 앞 n 의 비와 견주면, 비는 n 이 오를 때마다 '+(dec?'줄어듭니다':'줄어들기만 하지는 않습니다')+' '+ok(dec)+' (시험이며 증명은 아닙니다). 모든 n 에서 1 보다 큽니다 '+ok(pts.every(function(p){return p[1]>1;}))+'</span>');
   rd('rd8',row(items));}
 bind(['n8'],draw8);
 $('ba8').addEventListener('click',function(){setv('n8',10);draw8();});
 
 /* ── 글 속 값과 표 ── */
 function initCalc(){
-  out('c1x',String(2*3*2));
+  out('c1x',String(2*3*2));out('c1h',String(4+2));out('c1s9',String(5+4));out('c1s7',String(5+4-2));
   out('c2a',gb(FB[4]));out('c2b',gb(FB[10]));
   var dm=[31,29,31,30,31,30,31,31,30,31,30,31],dtot=0;dm.forEach(function(v){dtot+=v;});out('c7b',String(dtot));out('c7a',String(dtot+1));
   out('c7s',String(['흰색','검정','회색'].length+1));
@@ -846,8 +865,8 @@ function initCalc(){
   for(n=0;n<=10;n++){s=0;TRI[n].forEach(function(v){s+=v;});var q=1,i;for(i=0;i<n;i++)q*=2;rows.push([String(n),s+'',q+'',ok(s===q)]);}
   P4.rows=rows;
   var r8=[],ns=[1,2,5,10,20,50,100];
-  ns.forEach(function(m){var rt=rat(m),ex=Number(FB[m]);r8.push([String(m),m<=20?gb(FB[m]):sci(ex,6),numAp(Math.exp(lnAp(m))),fm(rt,6),Math.abs(ex*(1-1/rt))<1e4?fm(ex*(1-1/rt),2):sci(ex*(1-1/rt),3)]);});
-  $('tb8').innerHTML=tbl(['n','n!','근삿값','비','차'],r8,-1)+'<p class="where" style="margin-top:.4rem">비는 줄마다 1 에 가까워지는데, 차는 줄마다 오히려 커집니다. 큰 수끼리 견줄 때는 뺄셈이 아니라 나눗셈(비)으로 얼마나 가까운지를 봅니다. 큰 수는 앞부분만 적은 값이고, 소수는 반올림한 값입니다.</p>';
+  ns.forEach(function(m){var rt=rat(m),ex=Number(FB[m]);r8.push([String(m),fm(rt,6),sci(ex*(1-1/rt),3),m<=20?gb(FB[m]):sci(ex,6),numAp(Math.exp(lnAp(m)))]);});
+  $('tb8').innerHTML=tbl(['n','비','차','n!','근삿값'],r8,-1)+'<p class="where" style="margin-top:.4rem">비는 줄마다 1 에 가까워지는데, 차는 줄마다 오히려 커집니다. 큰 수끼리 견줄 때는 뺄셈이 아니라 나눗셈(비)으로 얼마나 가까운지를 봅니다. 큰 수는 앞부분만 적은 값이고, 소수는 반올림한 값입니다.</p>';
   $('tb4').innerHTML=tbl(['줄 n','줄의 수를 모두 더한 값','2 를 n 번 곱한 수','같은가'],rows,-1);}
 initCalc();
 
@@ -871,7 +890,7 @@ function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex
   if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
   else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
   h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
-  $(box).innerHTML=fj(h);}
+  $(box).innerHTML=sbm(fj(h));}
 document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
   if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
     f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
@@ -886,7 +905,7 @@ function buildAllEx(){
     A.push({k:'num',ref:'§1',q:'윗옷 '+p+' 가지, 바지 '+q+' 가지, 신발 '+s+' 가지가 있습니다. 윗옷·바지·신발을 하나씩 골라 입는 옷차림은 모두 몇 가지입니까? (같은 종류끼리는 서로 구별되고, 무엇을 골라도 나머지 선택에 제한이 없습니다.)',ans:v,
       why:'세 단계를 이어서 하고 어느 단계에서 무엇을 골라도 다음 단계의 수가 같으므로 곱의 법칙입니다. 윗옷과 바지를 고르는 방법이 '+p+' × '+q+' = '+(p*q)+' 가지이고, 그 각각에 신발 '+s+' 가지가 이어지므로 '+(p*q)+' × '+s+' = <b>'+v+'</b> 가지입니다.',okm:'실험 1 은 두 단계를 그렸지만 단계가 셋이어도 앞 단계를 한 덩어리로 보고 같은 방법을 씁니다.'});})();
   /* 2 */
-  (function(){var a=4,b=3,d=5,v=(a+b)*d;
+  (function(){var a=4,b=3,d=6,v=(a+b)*d;
     A.push({k:'num',ref:'§1',q:'아침 상차림은 먼저 빵 '+a+' 가지와 죽 '+b+' 가지 가운데 하나를 고르고(겹치는 메뉴는 없습니다), 이어서 음료 '+d+' 가지 가운데 하나를 고릅니다. 상차림은 모두 몇 가지입니까?',ans:v,
       why:'빵 또는 죽 하나를 고르는 방법은 겹치지 않는 두 무더기에서 하나를 고르므로 합의 법칙으로 '+a+' + '+b+' = '+(a+b)+' 가지입니다. 그 각각에 음료를 고르는 일이 이어지므로 곱의 법칙으로 '+(a+b)+' × '+d+' = <b>'+v+'</b> 가지입니다.',okm:'「또는」은 더하고 「그리고」는 곱합니다.'});})();
   /* 3 */
@@ -894,8 +913,8 @@ function buildAllEx(){
     A.push({k:'num',ref:'§2',q:'달리기 결승에 서로 다른 '+n+' 명이 올랐습니다. 금·은·동메달을 각각 한 명에게 줄 때(메달은 서로 구별되고 한 사람이 둘 이상 받을 수 없습니다), 메달을 나누어 주는 방법은 모두 몇 가지입니까?',ans:v,
       why:'금메달은 '+n+' 명 누구나 받을 수 있고, 은메달은 금메달을 받은 사람을 뺀 '+(n-1)+' 명 가운데서, 동메달은 남은 '+(n-2)+' 명 가운데서 정하므로 ₇P₃ = '+n+' × '+(n-1)+' × '+(n-2)+' = <b>'+v+'</b> 가지입니다. 식으로는 '+n+'!/('+n+' − '+r+')! = '+gb(FB[n])+' ÷ '+gb(FB[n-r])+' 입니다.',okm:'메달이 구별되므로 순서가 있는 순열입니다.'});})();
   /* 4 */
-  (function(){var good='8 명 중 1 등과 2 등을 한 명씩 뽑는다',w=['8 명 중 같은 조가 될 2 명을 뽑는다','8 명 중 한 팀에서 뛸 2 명을 뽑는다','8 명 중 연주회에 함께 갈 사람 2 명을 뽑는다'];
-    A.push({k:'mc',ref:'§2~§3',q:'다음 가운데 순열로 세어야 하는, 곧 같은 두 사람이라도 뽑힌 역할이 바뀌면 다른 경우로 세어야 하는 것은 어느 것입니까? (모든 사람은 서로 다릅니다.)',right:good,wrong:w,pos:1,
+  (function(){var good='8 명 중 1 등과 2 등을 한 명씩 뽑는다',w=['8 명 중 같은 조가 될 2 명을 뽑는다(조 안에서 역할 구분은 없다)','8 명 중 한 팀에 함께 속할 2 명을 뽑는다(팀 안에서 역할 구분은 없다)','8 명 중 연주회에 함께 갈 2 명을 뽑는다'];
+    A.push({k:'mc',ref:'§2~§3',q:'다음 가운데 순열로 세어야 하는, 곧 같은 두 사람이라도 뽑힌 역할이 바뀌면 다른 경우로 세어야 하는 것은 어느 것입니까? (모든 사람은 서로 다르고, 보기에 역할이 적혀 있지 않은 사람들 사이에는 역할 구분이 없습니다.)',right:good,wrong:w,pos:1,
       why:'<b>「'+good+'」</b> 에서는 같은 두 사람이라도 누가 1 등이고 누가 2 등인지가 다르면 다른 결과입니다. 나머지 셋은 뽑힌 두 사람이 어떤 순서로 불려도 같은 묶음이므로 조합으로 셉니다. 이렇게 순서(역할)가 결과를 바꾸는지 먼저 묻는 것이 둘을 가르는 기준입니다.',okm:'순서나 역할이 구별되면 순열이고, 뽑힌 사람의 묶음만 보면 조합입니다.'});})();
   /* 5 */
   (function(){var n=9,r=3,v=Number(CB(n,r));
@@ -910,9 +929,9 @@ function buildAllEx(){
     A.push({k:'num',ref:'§3',q:'서로 다른 '+n+' 개 가운데 '+r+' 개를 순서 있게 늘어놓는 방법이 '+pv+' 가지입니다. 같은 '+n+' 개 가운데 '+r+' 개를 순서 없이 고르는 방법은 몇 가지입니까?',ans:v,
       why:'순서 있게 늘어놓은 '+pv+' 가지는 같은 '+r+' 개 묶음을 '+r+'! = '+Number(FB[r])+' 가지 순서로 중복해 센 것입니다. 중복을 나누면 '+pv+' ÷ '+Number(FB[r])+' = <b>'+v+'</b> 가지입니다.',okm:'ₙCᵣ = ₙPᵣ ÷ r! 를 그대로 쓰는 문제입니다.'});})();
   /* 8 */
-  (function(){var a=Number(CB(10,4)),b=Number(CB(10,5)),v=a+b;
-    A.push({k:'num',ref:'§4',q:'₁₀C₄ = '+a+', ₁₀C₅ = '+b+' 입니다. 파스칼의 삼각형의 규칙(이웃한 두 수의 합이 바로 아래 수)을 써서 ₁₁C₅ 를 구하세요.',ans:v,
-      why:'₁₁C₅ 의 바로 위 두 수가 ₁₀C₄ 와 ₁₀C₅ 입니다. 11 명 가운데 5 명을 뽑는 묶음을 마지막 한 사람이 들어 있느냐로 가르면 들어 있는 묶음이 ₁₀C₄ 개, 들어 있지 않은 묶음이 ₁₀C₅ 개이므로 '+a+' + '+b+' = <b>'+v+'</b> 입니다. 계승 식으로 구한 ₁₁C₅ = '+gb(CB(11,5))+' 과 같습니다.',okm:'실험 4 의 읽기 칸이 같은 가르기를 직접 세어 보입니다.'});})();
+  (function(){var row6=[],i;for(i=0;i<=6;i++)row6.push(Number(CB(6,i)));var a=row6[2],b=row6[3],v=a+b;
+    A.push({k:'num',ref:'§4',q:'파스칼의 삼각형의 6 번째 줄(맨 위가 0 번째 줄)은 '+row6.join(', ')+' 입니다. 삼각형의 규칙(이웃한 두 수의 합이 바로 아래 수)을 써서 7 번째 줄의 r = 3 칸, 곧 ₇C₃ 을 구하세요.',ans:v,
+      why:'₇C₃ 의 바로 위 두 수는 6 번째 줄의 r = 2 칸과 r = 3 칸, 곧 ₆C₂ = '+a+' 와 ₆C₃ = '+b+' 입니다. 7 명 가운데 3 명을 뽑는 묶음을 마지막 한 사람이 들어 있느냐로 가르면 들어 있는 묶음이 ₆C₂ 개, 들어 있지 않은 묶음이 ₆C₃ 개이므로 '+a+' + '+b+' = <b>'+v+'</b> 입니다. 계승 식으로 구한 ₇C₃ = '+gb(CB(7,3))+' 과 같습니다.',okm:'실험 4 의 읽기 칸이 같은 가르기를 직접 세어 보입니다.'});})();
   /* 9 */
   (function(){var n=11,v=Number(pw2(n));
     A.push({k:'num',ref:'§4',q:'원소가 '+n+' 개인 집합의 부분집합은 모두 몇 개입니까? (아무것도 고르지 않은 것과 전부 고른 것도 포함합니다.)',ans:v,
@@ -927,14 +946,18 @@ function buildAllEx(){
       why:'a = 1, b = x 로 보면 x² 항의 계수는 ₙC₂ = n(n − 1)/2 입니다. n(n − 1)/2 = '+Number(CB(n,2))+' 에서 n(n − 1) = '+(Number(CB(n,2))*2)+' 이고 이웃한 두 자연수의 곱이 '+(Number(CB(n,2))*2)+' 인 경우는 '+n+' × '+(n-1)+' 뿐이므로 n = <b>'+v+'</b> 입니다.',okm:'n 이 커질수록 ₙC₂ 도 계속 커지므로 답은 하나뿐입니다.'});})();
   /* 12 */
   (function(){var row=[],i;for(i=0;i<=5;i++)row.push(Number(CB(5,i)));var good=row.join(', ');
-    var w=[[1,4,6,4,1].join(', '),[1,5,9,9,5,1].join(', '),[1,6,15,20,15,6,1].join(', ')];
-    A.push({k:'mc',ref:'§5',q:'(a + b)⁵ 를 전개했을 때, a 의 차수가 높은 항부터 차례로 늘어놓은 계수는 어느 것입니까?',right:good,wrong:w,pos:3,
-      why:'<b>'+good+'</b> 는 파스칼의 삼각형 5 번째 줄 ₅C₀ ~ ₅C₅ 입니다. 항이 a⁵, a⁴b, …, b⁵ 의 6 개이므로 계수도 6 개이어야 하고, 첫째 보기는 4 번째 줄(5 개), 넷째 보기는 6 번째 줄(7 개)입니다. 둘째 보기는 6 개이지만 합이 '+(1+5+9+9+5+1)+' 이어서, a = b = 1 을 넣어 얻는 2⁵ = '+Number(pw2(5))+' 과 맞지 않습니다.',okm:'실험 5 에서 n = 5 로 놓으면 막대의 높이가 이 계수입니다.'});})();
+    var w=[[1,4,6,4,1].join(', '),[1,5,9,9,5,1].join(', '),[1,6,15,20,15,6,1].join(', ')],pos=3,list=w.slice(),ord=['첫째','둘째','셋째','넷째'],txt=[];list.splice(pos,0,good);
+    list.forEach(function(o,j){var nums=o.split(', ').map(Number),len=nums.length,sm=nums.reduce(function(p,q){return p+q;},0);
+      if(o===good)txt.push(ord[j]+' 보기는 합이 '+sm+' 으로 2⁵ = '+Number(pw2(5))+' 과 맞고 항의 수 '+len+' 개와도 맞습니다.');
+      else if(len!==6)txt.push(ord[j]+' 보기는 '+len+' 개여서 항 6 개와 맞지 않습니다(파스칼의 삼각형 '+(len-1)+' 번째 줄).');
+      else txt.push(ord[j]+' 보기는 6 개이지만 합이 '+sm+' 이어서, a = b = 1 을 넣어 얻는 2⁵ = '+Number(pw2(5))+' 과 맞지 않습니다.');});
+    A.push({k:'mc',ref:'§5',q:'(a + b)⁵ 를 전개했을 때, a 의 차수가 높은 항부터 차례로 늘어놓은 계수는 어느 것입니까?',right:good,wrong:w,pos:pos,
+      why:'<b>'+good+'</b> 는 파스칼의 삼각형 5 번째 줄 ₅C₀ ~ ₅C₅ 입니다. 항이 a⁵, a⁴b, …, b⁵ 의 6 개이므로 계수도 6 개이어야 하고 계수의 합은 2⁵ 이어야 합니다. '+txt.join(' ')+'',okm:'실험 5 에서 n = 5 로 놓으면 막대의 높이가 이 계수입니다.'});})();
   buildEx('exA',A);
   /* 13 */
   (function(){var B_=5,k_=2,v=B_*(k_)+1;
-    B.push({k:'num',adv:true,ref:'§7',q:'봉지에 맛이 서로 다른 사탕이 '+B_+' 가지 맛으로 섞여 있고, 맛마다 충분히 많습니다. 눈을 감고 꺼냈을 때 같은 맛이 반드시 '+(k_+1)+' 개 나오게 하려면 적어도 몇 개를 꺼내야 합니까?',ans:v,
-      why:'맛 '+B_+' 가지를 상자로 보면 '+(B_*k_)+' 개를 꺼냈을 때는 맛마다 '+k_+' 개씩일 수 있어 '+(k_+1)+' 개가 보장되지 않습니다. 하나 더 꺼낸 '+(B_*k_)+' + 1 = <b>'+v+'</b> 개이면 모든 상자가 '+k_+' 개 이하일 때의 최대 '+(B_*k_)+' 개를 넘으므로, 어느 맛은 '+(k_+1)+' 개 이상입니다.',okm:'물건이 kn + 1 개이면 어느 상자에 k + 1 개 이상 들어갑니다.'});})();
+    B.push({k:'num',adv:true,ref:'§7',q:'봉지에 '+B_+' 가지 맛의 사탕이 섞여 있고, 맛마다 충분히 많습니다. 눈을 감고 꺼냈을 때 같은 맛이 반드시 '+(k_+1)+' 개 나오게 하려면 적어도 몇 개를 꺼내야 합니까?',ans:v,
+      why:'맛 '+B_+' 가지를 상자로 보면 '+(B_*k_)+' 개를 꺼냈을 때는 맛마다 '+k_+' 개씩일 수 있어 '+(k_+1)+' 개가 보장되지 않습니다. 하나 더 꺼낸 '+(B_*k_)+' + 1 = <b>'+v+'</b> 개이면 모든 상자가 '+k_+' 개 이하일 때의 최대 '+(B_*k_)+' 개를 넘으므로, 어느 맛은 '+(k_+1)+' 개 이상입니다.',okm:'물건이 B × k + 1 개이면 어느 상자에 k + 1 개 이상 들어갑니다.'});})();
   /* 14 */
   (function(){var good='비는 1 에 가까워지나 차(뺄셈)는 오히려 커진다',w=['비와 차(뺄셈)가 모두 0 에 가까워지고 계속 줄어든다','비는 n 에 비례해 점점 커지고 차도 커진다','비는 1 보다 작아지고 차는 0 에 가까워진다'];
     B.push({k:'mc',adv:true,ref:'§8',q:'n 을 키울 때 스털링 근삿값 √(2πn)(n/e)ⁿ 에 대해 옳은 설명은 어느 것입니까? (비는 n! ÷ 근삿값, 차는 n! − 근삿값입니다.)',right:good,wrong:w,pos:0,
