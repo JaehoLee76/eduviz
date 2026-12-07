@@ -1,0 +1,1041 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>일차변환 — 회전·대칭·확대, 이어 하기, 변하지 않는 방향, 심화 그람–슈미트 · 22장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="점을 옮기는 규칙 가운데 합과 실수배를 지키는 일차변환이 곧 행렬이라는 것을 보이고, 회전·대칭·확대 변환의 행렬, 변환을 이어 하는 합성과 순서, 방향이 변하지 않는 벡터를 눈으로 찾는 일을 직접 만지며 읽고, 심화로 그람–슈미트 직교화를 보는 수학 22장">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:1em;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent);scroll-margin-top:70px}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+.where ul,.card ul{margin:.3rem 0 .3rem;padding-left:1.2rem}
+.where li,.card li{margin:.2rem 0}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;font-size:.88rem;line-height:1.55;margin:.6rem 0;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq math[display="block"]{margin:.6rem 0}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+.xp{margin:.4rem 0 .7rem;padding-left:1.2rem}.xp li{margin:.35rem 0;line-height:1.75;overflow-wrap:anywhere}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.blk{border-top:2px solid var(--accent);padding-top:1px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.28em}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}.look{font-size:.86rem;padding:.4rem .6rem}.look ol{padding-left:1.05rem}.look li{margin:.1rem 0}.tbwrap th,.tbwrap td{padding:.3rem .3rem;font-size:.84rem}}
+
+
+b.vb{color:inherit}
+.read b.vb,.look b.vb,.eq b.vb{color:inherit}
+canvas{margin-left:auto;margin-right:auto}
+canvas{max-width:600px}
+canvas+canvas{margin-top:.5rem}
+.ctrl[hidden]{display:none}
+.tg{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .1rem}
+.tg button{min-width:44px;min-height:44px;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tglab{font-size:.86rem;font-weight:800;color:var(--accent);margin:.5rem 0 0}
+.tbwrap td:first-child{white-space:nowrap}
+.tbwrap.nw td,.tbwrap.nw th{white-space:nowrap}
+.tbwrap td,.tbwrap th{word-break:keep-all}
+
+.tg button{padding:.3rem .75rem}
+math mtd.hl{color:var(--accent);background:var(--tint)}
+sup{font-size:.75em}
+
+.hl{color:var(--accent)}
+.tbwrap table.pair td{white-space:normal}
+</style>
+
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+
+<body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 22장 · 일차변환</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 22장 일차변환</p>
+  <h1>일차변환 — 합과 실수배를 지키는 규칙, 그 행렬과 이어 하기, 변하지 않는 방향</h1>
+  <p class="goal">점을 옮기는 규칙 가운데 행렬로 적을 수 있는 것은 어떤 규칙일까요? 돌리기·거울에 비추기·늘이기는 행렬로 어떻게 적히고, 그 행렬이 옮기는 도형의 길이·각·넓이는 어떻게 되며, 둘을 이어 하면 순서가 결과를 바꿀까요? 돌려도 방향이 변하지 않는 화살표는 있을까요? 심화에서는 비스듬한 두 화살표를 서로 수직인 길이 1 의 한 쌍으로 바로잡는 그람–슈미트 직교화를 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+<div class="where">
+  <b>학습 동선.</b> <a href="./0022-math21-matrices.html">21장 「행렬」</a> 다음이 이 장이고, 이 장 다음은 23장 <a href="../../math.html#scene=ch23_01">「수론」</a>(대화형 장면으로 이어집니다)입니다. 21장이 행렬이라는 도구를 만들었다면, 이 장은 그 도구가 옮기는 규칙에 이름을 붙이고 회전·대칭·확대의 행렬과 이어 하기, 방향이 변하지 않는 벡터를 눈으로 찾는 일을 합니다.
+</div>
+<div class="card">
+  <b>읽기 전 약속</b>
+  <ul>
+    <li>이 장은 앞 장의 도구를 다시 정의하지 않고 씁니다. 21장 <a href="./0022-math21-matrices.html#sec1">§1</a> 의 행렬과 성분, <a href="./0022-math21-matrices.html#sec2">§2</a> 의 행렬과 벡터의 곱(첫째 열은 <b class="vb">e</b>₁ 의 행선지, 둘째 열은 <b class="vb">e</b>₂ 의 행선지), <a href="./0022-math21-matrices.html#sec3">§3</a> 의 곱(두 규칙을 이어 하기, 오른쪽이 먼저, 순서를 바꾸면 달라질 수 있음), <a href="./0022-math21-matrices.html#sec4">§4</a> 의 행렬식(|ad − bc| 가 넓이 배율, 음수면 뒤집힘)을 가져옵니다. 21장 <a href="./0022-math21-matrices.html#sec8">§8</a> 은 심화 절이어서 이 장 §6 에서 필요한 만큼 다시 세웁니다. 그 밖에 8장 <a href="./0009-math08-trigonometric-functions.html#sec2">§2</a> 의 단위원 위 점 (cos θ, sin θ) 과 cos² + sin² = 1, <a href="./0009-math08-trigonometric-functions.html#sec6">§6</a> 의 덧셈정리, 9장 <a href="./0010-math09-plane-vectors.html#sec1">§1</a> 의 벡터의 길이, <a href="./0010-math09-plane-vectors.html#sec4">§4</a>·<a href="./0010-math09-plane-vectors.html#sec5">§5</a> 의 내적과 사이각, 10장 <a href="./0011-math10-complex-plane.html#sec4">§4</a> 의 복소수 곱셈 규칙, 6장 <a href="./0007-math06-geometry-equations.html#sec2">§2</a> 의 닮음을 가져옵니다.</li>
+    <li>글자는 한 가지 뜻으로만 씁니다. <b>굵은 대문자</b>(<b class="vb">A</b>, <b class="vb">R</b>, <b class="vb">F</b>, <b class="vb">S</b>, <b class="vb">Q</b>)는 행렬이고 <b class="vb">I</b> 는 단위행렬(모든 점을 제자리에 두는 행렬)입니다. <b>굵은 소문자</b>(<b class="vb">u</b>, <b class="vb">v</b>, <b class="vb">e</b>₁, <b class="vb">e</b>₂)는 벡터이고 <b class="vb">0</b> 은 두 성분이 모두 0 인 벡터입니다. 굵은 <b class="vb">e</b>₁ 의 e 는 가로로 한 칸 가는 기본 화살표의 이름이어서 20장의 자연상수 e 와 아무 관계가 없습니다. 보통 글자 <b>a, b, c, d</b> 는 행렬 (a b / c d) 의 네 성분, <b>x, y</b> 는 점의 성분(둘 이상의 점을 다룰 때는 x₁, y₁ 처럼 숫자 아래첨자로 구별), <b>k</b> 는 실수배, <b>p, q</b> 는 §4 에서 가로와 세로로 늘이는 배율, <b>λ</b> 는 §6 의 고유값, <b>T</b> 는 점을 점으로 옮기는 규칙(변환)의 이름입니다. <b>θ</b> 는 점을 돌린 각, 곧 처음 화살표와 옮긴 화살표의 사이각이고, <b>φ</b> 는 직선이나 화살표가 양의 가로축에서 반시계로 잰 방향각입니다. 각은 도(°)로 재고 반시계 방향이 양수, 시계 방향이 음수입니다. 문자 i 는 허수단위(§2 에서 10장과 견줄 때만) 하나만 뜻하고, 행과 열의 번호는 「몇 행 몇 열」이라고 말로 적습니다.</li>
+    <li>쓰기 직전에 뜻을 정하는 새 낱말은 일차변환, 회전변환, 대칭변환, 확대·축소 변환, 대각행렬, 합성변환, 고유벡터, 고유값이고, 심화에서는 정규직교쌍, 직교행렬입니다.</li>
+    <li>이 장이 <b>증명하지 않고 받아들이는 사실</b>은 그 자리에서 밝히고 §9 에 목록으로 모읍니다. 실험에는 두 가지 길로 구한 값이 같을 때 ✓ 가 켜지는 것이 있는데, 이는 숫자 몇 개를 시험한 것이지 증명이 아닙니다.</li>
+    <li>그림에서는 가로 눈금과 세로 눈금의 길이가 같습니다. 소수는 여섯 자리까지만 적습니다. 그 안에서 끝나는 정확한 값은 =, 아래 자리를 반올림한 값은 ≈ 로 적고, cos 30° = √3 ÷ 2 처럼 근호가 든 정확한 값은 근호 꼴을 함께 적고 그 소수 값에는 ≈ 를 붙입니다. 아주 작거나 아주 큰 수는 9.87 × 10⁻⁴ 처럼 「소수 × 10 의 거듭제곱」 꼴로 적고, 컴퓨터가 소수를 저장하는 한계로 본래 0 인 값이 10⁻¹² 보다 작은 찌꺼기로 남을 수 있어서 그런 값은 0 으로 적고 0 으로 읽습니다.</li>
+  </ul>
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">행렬로 적을 수 있는 규칙을 합과 실수배를 지키는 규칙으로 가르고 일차변환이라 이름 붙입니다</td><td class="l">규칙 고르기, 두 점 <b class="vb">u</b> <b class="vb">v</b>, 실수 k</td></tr>
+<tr><td>§2</td><td class="l">돌리기의 행렬을 만들고 길이·각·넓이가 그대로임을 확인합니다</td><td class="l">회전각 θ, 점 <b class="vb">v</b>(끌기)</td></tr>
+<tr><td>§3</td><td class="l">거울에 비추기의 행렬을 만들고 뒤집힘을 확인합니다</td><td class="l">거울 직선의 방향각 φ, 점 <b class="vb">v</b>(끌기)</td></tr>
+<tr><td>§4</td><td class="l">가로·세로로 늘이고 줄이는 행렬을 만들고 넓이 배율을 삼각형으로 시험합니다</td><td class="l">배율 p, q</td></tr>
+<tr><td>§5</td><td class="l">변환을 이어 하는 합성을 행렬의 곱으로 적고, 회전끼리는 각이 더해지고 회전과 거울은 순서가 중요함을 봅니다</td><td class="l">회전각 θ₁ θ₂, 회전각 θ 와 거울 φ</td></tr>
+<tr><td>§6</td><td class="l">변환해도 방향이 변하지 않는 벡터를 눈으로 찾고 계산으로 확인합니다</td><td class="l">변환 고르기, 벡터의 방향</td></tr>
+<tr><td>§7</td><td class="l">연습 문제를 풉니다(본문 <span id="nA"></span>문항. 심화 문제는 §8 끝에 있습니다)</td><td class="l">답 입력, 보기 고르기</td></tr>
+<tr><td>§8</td><td class="l">심화 · 그람–슈미트 — 비스듬한 두 화살표를 서로 수직인 길이 1 의 한 쌍으로 바로잡습니다(끝에 심화 문제 <span id="nB"></span>문항)</td><td class="l">두 화살표 <b class="vb">v</b>₁ <b class="vb">v</b>₂ 의 성분 네 개</td></tr>
+<tr><td>§9</td><td class="l">이 장을 정리하고 23장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>행렬로 적히는 규칙은 어떤 규칙인가 — 일차변환</h2>
+<p>21장은 끝에서 세 가지 물음을 남겼습니다. 돌리기·거울에 비추기·같은 비율로 늘이기의 행렬은 어떤 꼴인지, 두 가지를 이어 하면 순서에 따라 어떻게 달라지는지, 계산으로 찾은 방향이 변하지 않는 벡터는 그림으로 어떻게 보이는지입니다. 이 장이 §2~§4, §5, §6 에서 차례로 답합니다. 그 전에 도구가 하나 필요합니다.</p>
+<p>21장에서 점 (x, y) 를 (a x + b y, c x + d y) 로 옮기는 규칙을 행렬 (a b / c d) 로 적었고, 그 행렬을 점에 곱하는 것이 규칙을 적용하는 것이었습니다. 그런데 점을 점으로 옮기는 규칙에는 이 꼴이 아닌 것도 많습니다. 모든 점을 오른쪽으로 3 칸 미는 (x, y) → (x + 3, y), 가로 성분만 제곱하는 (x, y) → (x², y) 같은 것들입니다. 규칙의 식을 보고 하나씩 「이 꼴인가」를 따지는 대신, 행렬로 적을 수 있는 규칙이 반드시 지키는 성질을 찾을 수 있을까요? 그 성질을 알면 새 규칙이 행렬로 적히는지를 바로 가릴 수 있습니다.</p>
+<p>행렬 <b class="vb">A</b> 로 옮기는 규칙을 T 라 하고, 점 (x, y) 를 열벡터 <b class="vb">v</b> 로 써서 T(<b class="vb">v</b>) = <b class="vb">A</b><b class="vb">v</b> 라 두겠습니다. 두 점 <b class="vb">u</b> = (x₁, y₁), <b class="vb">v</b> = (x₂, y₂) 를 먼저 더하고 옮기면 1행 성분이 a(x₁ + x₂) + b(y₁ + y₂) 이고, 이것은 (a x₁ + b y₁) + (a x₂ + b y₂), 곧 따로 옮긴 두 점의 1행 성분의 합입니다. 2행 성분도 같은 계산이어서 다음이 성립합니다. 또 점을 k 배 하고 옮기면 1행 성분이 a(k x) + b(k y) = k(a x + b y) 여서, 옮긴 뒤 k 배 한 것과 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">행렬로 적히는 규칙이 지키는 두 성질</span>
+  <math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>𝐮</mi><mo>+</mo><mi>𝐯</mi><mo stretchy="false">)</mo><mo>=</mo><mi>T</mi><mo stretchy="false">(</mo><mi>𝐮</mi><mo stretchy="false">)</mo><mo>+</mo><mi>T</mi><mo stretchy="false">(</mo><mi>𝐯</mi><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>k</mi><mi>𝐯</mi><mo stretchy="false">)</mo><mo>=</mo><mi>k</mi><mi>T</mi><mo stretchy="false">(</mo><mi>𝐯</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">첫째는 「더한 뒤 옮기든 옮긴 뒤 더하든 같다」, 둘째는 「실수배 한 뒤 옮기든 옮긴 뒤 실수배 하든 같다」입니다.</span>
+</div>
+<p>이 두 성질을 모두 지키는 규칙을 <b>일차변환</b>(linear transformation)이라 부르겠습니다. 위 계산은 행렬로 적히는 규칙이 일차변환이라는 것을 보였습니다. 거꾸로, 두 성질만 지키는 규칙은 반드시 행렬로 적힐까요? 점 (x, y) 는 x<b class="vb">e</b>₁ + y<b class="vb">e</b>₂ 이므로 두 성질을 차례로 쓰면 T(x<b class="vb">e</b>₁ + y<b class="vb">e</b>₂) = T(x<b class="vb">e</b>₁) + T(y<b class="vb">e</b>₂) = x T(<b class="vb">e</b>₁) + y T(<b class="vb">e</b>₂) 입니다. 기본 화살표의 행선지를 T(<b class="vb">e</b>₁) = (a, c), T(<b class="vb">e</b>₂) = (b, d) 라 하면 이것은 x(a, c) + y(b, d) = (a x + b y, c x + d y) 이고, 21장 §2 에서 본 대로 행렬 (a b / c d) 를 곱한 것과 같습니다. 그러므로 <b>일차변환은 행렬로 적히는 규칙과 정확히 같은 것</b>이고, 일차변환은 두 점 <b class="vb">e</b>₁, <b class="vb">e</b>₂ 의 행선지 두 개만 알면 모든 점의 행선지가 정해집니다. 이 사실이 이 장 전체의 열쇠입니다. 이름 붙은 변환의 행렬은 <b class="vb">e</b>₁ 과 <b class="vb">e</b>₂ 가 어디로 가는지만 정하면 나옵니다.</p>
+<p>둘째 성질에서 k = 0 을 넣으면 T(<b class="vb">0</b>) = 0 · T(<b class="vb">v</b>) = <b class="vb">0</b> 이어서 일차변환은 원점을 원점에 둡니다. 그래서 (x, y) → (x + 3, y) 는 원점 (0, 0) 을 (3, 0) 으로 옮기므로 일차변환이 아니고 행렬로 적을 수 없습니다. 다른 후보는 숫자를 넣어 두 성질을 시험할 수 있고, 한 번이라도 깨지면(깨지는 예, 곧 반례가 하나만 있어도) 일차변환이 아닙니다.</p>
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 규칙이 두 성질을 지키는지 시험하기 (가로·세로 눈금 길이가 같습니다)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(첫째 규칙)에서 속이 찬 점과 속이 빈 고리가 같은 자리에 놓입니까? 읽기 칸의 두 값이 같습니까?</li>
+      <li>단추로 다른 규칙을 골라 보세요. 속이 찬 점과 고리가 갈라지는 규칙이 있습니까? 읽기 칸이 어느 성질이 깨졌다고 말합니까?</li>
+      <li>규칙 「(|x|, y)」에서 실수 k 를 0 이상으로 두면 둘째 성질은 어떻게 되고, 음수로 두면 어떻게 됩니까?</li>
+    </ol></div>
+  <canvas id="cv1" aria-label="점 u, v 와 규칙 T 의 행선지를 그린 그림. u 더하기 v 를 옮긴 점과 옮긴 두 점의 합, v 의 k 배를 옮긴 점과 옮긴 점의 k 배를 비교"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>T(u + v) (속이 찬 점)</span><span><span class="sw" style="background:var(--r)"></span>T(u) + T(v) (고리)</span><span><span class="sw" style="background:var(--b)"></span>T(kv) (속이 찬 점)</span><span><span class="sw" style="background:var(--p)"></span>k T(v) (고리)</span><span><span class="sw" style="background:var(--ax)"></span>T(u), T(v) (작은 점)</span></div>
+  <div class="ctrl"><label for="u1x">점 u 의 x₁</label><input type="range" id="u1x" min="-3" max="3" step="1" value="2"><output id="u1xo"></output></div>
+  <div class="ctrl"><label for="u1y">점 u 의 y₁</label><input type="range" id="u1y" min="-3" max="3" step="1" value="1"><output id="u1yo"></output></div>
+  <div class="ctrl"><label for="v1x">점 v 의 x₂</label><input type="range" id="v1x" min="-3" max="3" step="1" value="-1"><output id="v1xo"></output></div>
+  <div class="ctrl"><label for="v1y">점 v 의 y₂</label><input type="range" id="v1y" min="-3" max="3" step="1" value="2"><output id="v1yo"></output></div>
+  <div class="ctrl"><label for="k1">실수 k</label><input type="range" id="k1" min="-3" max="3" step="0.5" value="2"><output id="k1o"></output></div>
+  <div class="tglab">규칙 T 고르기</div>
+  <div class="tg" id="bt1"></div>
+  <div class="btns"><button type="button" id="ba1">처음 값으로 되돌리기 (첫째 규칙, u = (2, 1), v = (−1, 2), k = 2)</button></div>
+  <div class="read" id="rd1"></div>
+</div>
+<div class="qna" data-q="두 성질 가운데 하나만 지키는 규칙은 없습니까?">평면의 규칙 중에는 있습니다. 위 실험의 마지막 규칙은 k 가 0 이상일 때 둘째 성질을 지키지만 k 가 음수일 때와 첫째 성질에서 깨집니다. 일차변환이라 부르려면 두 성질을 모든 점과 모든 실수 k 에서 지켜야 해서, 어느 한 곳에서라도 깨지면 일차변환이 아닙니다.</div>
+<div class="bridge">일차변환은 <b class="vb">e</b>₁ 과 <b class="vb">e</b>₂ 의 행선지 두 점으로 정해집니다. 그러니 이름이 붙은 규칙의 행렬을 얻으려면 두 점을 어디로 보내는지만 정하면 됩니다. 먼저 모든 점을 원점 둘레로 같은 각만큼 돌리는 규칙을 봅니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>모든 점을 원점 둘레로 돌리면 — 회전변환</h2>
+<p>모든 점을 원점 둘레로 θ 만큼(반시계가 양수) 돌리는 규칙은 말로는 분명하지만, (x, y) 가 어디로 가는지의 식은 아직 없습니다. §1 의 도구로 두 점 <b class="vb">e</b>₁, <b class="vb">e</b>₂ 만 돌려 보면 됩니다. 8장 <a href="./0009-math08-trigonometric-functions.html#sec6">§6</a> 에서 그림 전체를 돌려도 길이, 직각, 반시계라는 방향이 그대로라는 성질을 받아들이고 두 기본 점의 행선지를 구했습니다. (1, 0) 은 단위원 위의 점 (cos θ, sin θ) 로 가고, (0, 1) 은 그 점에서 반시계로 90° 떨어진 점 (−sin θ, cos θ) 로 갑니다. 이 두 점이 행렬의 두 열입니다.</p>
+<div class="eq">
+  <span class="eqlab">회전변환의 행렬</span>
+  <math display="block"><mrow><mi>𝐑</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo stretchy="true">(</mo><mtable><mtr><mtd><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>θ</mi></mtd><mtd><mo>−</mo><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>θ</mi></mtd></mtr><mtr><mtd><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>θ</mi></mtd><mtd><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>θ</mi></mtd></mtr></mtable><mo stretchy="true">)</mo></mrow></mrow></math>
+  <span class="note">첫째 열 (cos θ, sin θ) 이 <b class="vb">e</b>₁ 의 행선지, 둘째 열 (−sin θ, cos θ) 가 <b class="vb">e</b>₂ 의 행선지입니다. 이런 규칙을 <b>회전변환</b>이라 하고, θ 가 음수이면 cos(−θ) = cos θ, sin(−θ) = −sin θ 여서 시계 방향으로 돕니다.</span>
+</div>
+<p>8장에서 받아들인 성질(돌려도 길이와 방향이 그대로)과 이 행렬이 어긋나지 않는지 계산으로 확인합니다. 먼저 길이입니다. 점 (x, y) 를 옮기면 (x cos θ − y sin θ, x sin θ + y cos θ) 이고, 길이의 제곱은 x² cos²θ − 2xy cos θ sin θ + y² sin²θ + x² sin²θ + 2xy sin θ cos θ + y² cos²θ 입니다. 가운데 두 항이 지워지고, cos²θ + sin²θ = 1(8장 <a href="./0009-math08-trigonometric-functions.html#sec2">§2</a>)이어서 x² + y² 만 남습니다. 곧 돌려도 원점에서의 거리가 그대로입니다. 넓이는 행렬식 cos θ · cos θ − (−sin θ)(sin θ) = cos²θ + sin²θ = 1 로, 넓이 배율이 1 이고 부호가 양수여서 뒤집히지 않습니다(21장 §4). 길이와 넓이는 증명했고, 두 화살표 사이의 각(내적)이 그대로인지는 실험의 숫자로 시험합니다.</p>
+<p>10장과도 이어집니다. 10장 <a href="./0011-math10-complex-plane.html#sec4">§4</a> 의 곱셈 규칙으로 크기가 1 이고 편각이 θ 인 복소수 cos θ + i sin θ 를 점 x + y i 에 곱하면 (x cos θ − y sin θ) + (x sin θ + y cos θ) i 이고, 점으로 읽으면 (x cos θ − y sin θ, x sin θ + y cos θ) 입니다. 이것은 위 행렬을 곱한 결과와 성분이 같습니다. 복소수 곱하기와 회전행렬은 같은 규칙을 다른 모양으로 적은 것입니다.</p>
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 삼각형과 점을 θ 만큼 돌리기 (가로·세로 눈금 길이가 같습니다)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 두 열이 가리키는 점(파랑, 금색)이 단위원 위에 있습니까? 읽기 칸의 첫째 열이 (cos θ, sin θ) 입니까?</li>
+      <li>θ 를 움직이면서 점 <b class="vb">v</b> 의 방향 차이를 꼭짓점 좌표에서 직접 잰 값이 θ 와 같습니까? 길이와 내적은 어떻습니까?</li>
+      <li>θ 를 −180° 로, 그다음 180° 로 놓아 보세요. 삼각형이 어디에 놓이고 행렬이 어떻게 바뀝니까?</li>
+      <li>점 <b class="vb">v</b> 를 끌어 바꿔도 길이가 그대로입니까?</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="삼각형과 점 v 를 원점 둘레로 돌린 그림과 기본 화살표의 행선지 두 개"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--ax)"></span>처음 삼각형(점선)</span><span><span class="sw" style="background:var(--f)"></span>돌린 삼각형</span><span><span class="sw" style="background:var(--b)"></span>e₁ 의 행선지(첫째 열)</span><span><span class="sw" style="background:var(--d)"></span>e₂ 의 행선지(둘째 열)</span><span><span class="sw" style="background:var(--r)"></span>점 v (끌 수 있음)</span><span><span class="sw" style="background:var(--p)"></span>v 의 행선지 Rv</span></div>
+  <div class="ctrl"><label for="th2">회전각 θ (도)</label><input type="range" id="th2" min="-180" max="180" step="5" value="30"><output id="th2o"></output></div>
+  <div class="ctrl"><label for="x2">점 v 의 x</label><input type="range" id="x2" min="-3" max="3" step="0.5" value="2"><output id="x2o"></output></div>
+  <div class="ctrl"><label for="y2">점 v 의 y</label><input type="range" id="y2" min="-3" max="3" step="0.5" value="1"><output id="y2o"></output></div>
+  <div class="tglab">각 고르기</div>
+  <div class="btns" id="bt2"></div>
+  <div class="btns"><button type="button" id="ba2">처음 값으로 되돌리기 (θ = 30°, <b class="vb">v</b> = (2, 1))</button></div>
+  <div class="read" id="rd2"></div>
+</div>
+<div class="qna" data-q="돌리는 방향이 반시계인 것이 정해진 이유가 있습니까?">수학의 약속입니다. 8장에서 각을 양의 가로축에서 반시계로 재기로 했고, 같은 약속을 이어 쓴 것입니다. 시계 방향으로 돌리고 싶으면 θ 에 음수를 넣으면 됩니다.</div>
+<div class="bridge">돌리기는 길이와 넓이와 방향을 그대로 두었습니다. 반대로 방향을 뒤집는 규칙, 거울에 비추기는 어떤 행렬일까요?</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>거울에 비추면 — 대칭변환</h2>
+<p>원점을 지나고 방향각이 φ 인 직선을 거울로 삼아 모든 점을 비춥니다. 점 P 의 거울상 P′ 은 선분 PP′ 이 거울과 수직이고 그 중점이 거울 위에 있는 점입니다. 이 규칙의 행렬도 <b class="vb">e</b>₁, <b class="vb">e</b>₂ 의 행선지만 알면 됩니다. 거울에 비추는 일이 일차변환이라는 것은 아직 모르는 사실이어서, 이 절은 그렇다고 받아들이고 행렬을 만든 뒤 그 행렬이 위의 거울 조건을 만족하는지 실험에서 시험합니다.</p>
+<p>거울에 비추면 원점에서의 거리가 그대로이고, 거울과 이루는 각은 같은 크기로 반대쪽에 놓입니다(받아들이는 사실). 방향각이 α 인 점은 거울에서 α − φ 만큼 떨어져 있으므로 거울상은 반대쪽으로 같은 크기만큼, 곧 방향각이 φ − (α − φ) = 2φ − α 인 점입니다. <b class="vb">e</b>₁ 은 α = 0 이어서 방향각이 2φ 이고 (cos 2φ, sin 2φ) 로 갑니다. <b class="vb">e</b>₂ 는 α = 90° 이어서 방향각이 2φ − 90° 이고, 8장의 뺄셈 꼴로 cos(2φ − 90°) = cos 2φ cos 90° + sin 2φ sin 90° = sin 2φ, sin(2φ − 90°) = sin 2φ cos 90° − cos 2φ sin 90° = −cos 2φ 이므로 (sin 2φ, −cos 2φ) 로 갑니다.</p>
+<div class="eq">
+  <span class="eqlab">대칭변환(거울)의 행렬</span>
+  <math display="block"><mrow><mi>𝐅</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo stretchy="true">(</mo><mtable><mtr><mtd><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mn>2</mn><mi>φ</mi></mtd><mtd><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mn>2</mn><mi>φ</mi></mtd></mtr><mtr><mtd><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mn>2</mn><mi>φ</mi></mtd><mtd><mo>−</mo><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mn>2</mn><mi>φ</mi></mtd></mtr></mtable><mo stretchy="true">)</mo></mrow></mrow></math>
+  <span class="note">φ = 0° 이면 x축에 비추는 (1 0 / 0 −1), φ = 90° 이면 y축에 비추는 (−1 0 / 0 1), φ = 45° 이면 x 와 y 를 맞바꾸는 (0 1 / 1 0) 입니다. 이런 규칙을 <b>대칭변환</b>이라 합니다.</span>
+</div>
+<p>행렬식은 (cos 2φ)(−cos 2φ) − (sin 2φ)(sin 2φ) = −(cos²2φ + sin²2φ) = −1 입니다. 넓이는 그대로이고 부호가 음수이니, 21장 §4 에서 읽은 대로 앞뒤가 뒤집힙니다. 거울에 비친 모습에서 왼손과 오른손이 바뀌는 것과 같은 일입니다. 또 두 번 비추면 제자리여야 하는데, <b class="vb">F</b>(φ) 를 두 번 곱하면 1행 1열이 cos²2φ + sin²2φ = 1, 1행 2열이 cos 2φ sin 2φ − sin 2φ cos 2φ = 0, 나머지 두 칸도 같은 꼴이어서 단위행렬 <b class="vb">I</b> 입니다.</p>
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 직선을 거울로 삼아 삼각형과 점을 비추기 (가로·세로 눈금 길이가 같습니다)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 점 <b class="vb">v</b> 와 거울상을 잇는 선분이 거울과 수직입니까? 중점이 거울 위에 있습니까? 읽기 칸의 계산으로 확인하세요.</li>
+      <li>단추로 x축, y축, y = x 에 비추어 행렬이 위 노트와 같은지 보세요.</li>
+      <li>삼각형 꼭짓점 순서로 잰 넓이의 부호가 어떻게 바뀝니까? 점 <b class="vb">v</b> 를 거울 위로 끌어다 놓으면 어떻게 됩니까?</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="원점을 지나는 거울 직선과 삼각형, 점 v 와 그 거울상을 그린 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--p)"></span>거울 직선</span><span><span class="sw" style="background:var(--ax)"></span>처음 삼각형(점선)</span><span><span class="sw" style="background:var(--f)"></span>거울에 비친 삼각형</span><span><span class="sw" style="background:var(--r)"></span>점 v (끌 수 있음)</span><span><span class="sw" style="background:var(--b)"></span>v 의 거울상 Fv</span></div>
+  <div class="ctrl"><label for="ph3">거울 직선의 방향각 φ (도)</label><input type="range" id="ph3" min="0" max="175" step="5" value="20"><output id="ph3o"></output></div>
+  <div class="ctrl"><label for="x3">점 v 의 x</label><input type="range" id="x3" min="-3" max="3" step="0.5" value="1"><output id="x3o"></output></div>
+  <div class="ctrl"><label for="y3">점 v 의 y</label><input type="range" id="y3" min="-3" max="3" step="0.5" value="2"><output id="y3o"></output></div>
+  <div class="tglab">거울 고르기</div>
+  <div class="btns" id="bt3"></div>
+  <div class="btns"><button type="button" id="ba3">처음 값으로 되돌리기 (φ = 20°, <b class="vb">v</b> = (1, 2))</button></div>
+  <div class="read" id="rd3"></div>
+</div>
+<div class="qna" data-q="거울 직선이 원점을 지나지 않으면 어떻게 됩니까?">원점이 거울 위에 있지 않으면 원점이 다른 곳으로 옮겨집니다. §1 에서 본 대로 일차변환은 원점을 원점에 두어야 하므로, 그런 거울은 일차변환이 아니고 행렬 하나로 적을 수 없습니다.</div>
+<div class="bridge">돌리기와 거울은 길이를 그대로 두었습니다. 길이 자체를 바꾸는 규칙은 어떤 행렬일까요?</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>길이를 바꾸면 — 확대·축소 변환과 넓이 배율</h2>
+<p>가로 방향으로 p 배, 세로 방향으로 q 배 하는 규칙 (x, y) → (p x, q y) 를 생각합니다. 이 규칙도 일차변환이어서 <b class="vb">e</b>₁ 이 (p, 0) 으로, <b class="vb">e</b>₂ 가 (0, q) 로 가는 것만 보면 행렬이 나옵니다. 대각선 밖의 성분이 모두 0 인 행렬을 <b>대각행렬</b>이라 하고, 이 규칙을 <b>확대·축소 변환</b>이라 부르겠습니다(|p| 가 1 보다 크면 늘이고 작으면 줄입니다).</p>
+<div class="eq">
+  <span class="eqlab">확대·축소 변환의 행렬</span>
+  <math display="block"><mrow><mi>𝐒</mi><mo>=</mo><mrow><mo stretchy="true">(</mo><mtable><mtr><mtd><mi>p</mi></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mi>q</mi></mtd></mtr></mtable><mo stretchy="true">)</mo></mrow></mrow></math>
+  <span class="note">p = q 이면 모든 방향으로 같은 비율이어서 6장의 닮음 변환이고, p 와 q 가 다르면 한 방향만 더 늘어나 모양이 찌그러집니다. p 나 q 가 음수이면 그 방향이 뒤집힙니다.</span>
+</div>
+<p>행렬식은 p q 이므로, 21장 §4 가 단위정사각형에 대해 보인 넓이 배율 |p q| 가 이 규칙에서는 직사각형의 변이 각각 |p|, |q| 배가 된다는 사실과 맞습니다. 21장은 단위정사각형이 아닌 도형의 넓이도 |행렬식| 배가 된다는 것을 증명 없이 받아들이고 22장에서 삼각형으로 시험하겠다고 했습니다. 시험하려면 도형의 넓이를 행렬과 무관하게 재야 합니다. 삼각형의 한 꼭짓점에서 뻗은 두 변을 <b class="vb">u</b>, <b class="vb">w</b> 라 하면 그 두 변이 이루는 평행사변형의 넓이가 두 변을 열로 하는 행렬의 행렬식의 절댓값이고(21장 §4), 삼각형은 그 절반입니다. 꼭짓점 (x₁, y₁), (x₂, y₂), (x₃, y₃) 로 쓰면 다음과 같고, 이 값의 부호는 꼭짓점을 반시계로 적었는지 시계로 적었는지를 알려 줍니다.</p>
+<div class="eq">
+  <span class="eqlab">꼭짓점으로 삼각형의 넓이 재기</span>
+  <math display="block"><mrow><mtext>넓이</mtext><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo stretchy="false">(</mo><mi>P</mi><mo>−</mo><mi>Q</mi><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mi>P</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mn>3</mn></msub><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mi>Q</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mn>3</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mn>2</mn></msub><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">값이 음수이면 꼭짓점이 시계 방향으로 적혔다는 뜻이고, 실제 넓이는 절댓값입니다.</span>
+</div>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 가로로 p 배, 세로로 q 배 (가로·세로 눈금 길이가 같습니다)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 꼭짓점으로 직접 잰 넓이의 비가 행렬식 p q 와 같습니까?</li>
+      <li>p 와 q 를 같은 값으로 맞추면 세 변의 길이 비와 꼭짓점의 각이 어떻게 됩니까? 서로 다르게 하면 어떻게 됩니까?</li>
+      <li>q 를 음수로 놓으면 넓이의 부호와 삼각형이 어떻게 되고, p 나 q 를 0 으로 놓으면 어떻게 됩니까?</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="삼각형을 가로로 p 배 세로로 q 배 한 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--ax)"></span>처음 삼각형(점선)</span><span><span class="sw" style="background:var(--f)"></span>옮겨진 삼각형</span><span><span class="sw" style="background:var(--b)"></span>e₁ 의 행선지(첫째 열)</span><span><span class="sw" style="background:var(--d)"></span>e₂ 의 행선지(둘째 열)</span></div>
+  <div class="ctrl"><label for="p4">가로 배율 p</label><input type="range" id="p4" min="-2" max="2" step="0.5" value="2"><output id="p4o"></output></div>
+  <div class="ctrl"><label for="q4">세로 배율 q</label><input type="range" id="q4" min="-2" max="2" step="0.5" value="0.5"><output id="q4o"></output></div>
+  <div class="tglab">배율 고르기</div>
+  <div class="btns" id="bt4"></div>
+  <div class="btns"><button type="button" id="ba4">처음 값으로 되돌리기 (p = 2, q = 0.5)</button></div>
+  <div class="read" id="rd4"></div>
+</div>
+<div class="qna" data-q="삼각형 하나로 시험한 것이 모든 도형에 대한 증명입니까?">아닙니다. 삼각형 하나와 배율 몇 개로 시험한 것이어서 증명이 아닙니다. 다만 어떤 도형이든 작은 삼각형으로 채워 생각할 수 있어서, 삼각형에서 성립하면 다른 도형에서도 성립하리라는 기대는 자연스럽습니다. 이 장은 그 정도까지만 받아들입니다.</div>
+<div class="bridge">돌리기, 거울, 늘이기를 각각 만들었습니다. 이것들을 연달아 하면 어떻게 될까요?</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>변환을 이어 하면 — 합성변환</h2>
+<p>변환을 먼저 <b class="vb">A</b> 로 하고 이어서 <b class="vb">B</b> 로 하는 일을 <b>합성변환</b>이라 합니다. 21장 <a href="./0022-math21-matrices.html#sec3">§3</a> 에서 이어 하기가 곱 <b class="vb">B</b><b class="vb">A</b> 라는 것을 보였습니다. 나중에 하는 변환이 왼쪽에 놓이고, 점에는 오른쪽 행렬이 먼저 곱해집니다. 합성한 결과도 행렬로 적히므로 일차변환입니다. 합성하면 새 변환의 행렬이 곱으로 나오니, 이름 붙은 변환끼리 합성하면 무엇이 되는지 계산할 수 있습니다.</p>
+<p>가장 쉬운 합성은 회전 두 번입니다. θ₁ 만큼 돌린 뒤 이어서 θ₂ 만큼 돌리면 <b class="vb">R</b>(θ₂)<b class="vb">R</b>(θ₁) 입니다. 곱의 각 칸을 한 줄씩 계산합니다. 1행 1열은 cos θ₂ cos θ₁ − sin θ₂ sin θ₁, 2행 1열은 sin θ₂ cos θ₁ + cos θ₂ sin θ₁, 1행 2열은 −cos θ₂ sin θ₁ − sin θ₂ cos θ₁, 2행 2열은 −sin θ₂ sin θ₁ + cos θ₂ cos θ₁ 입니다. 8장 <a href="./0009-math08-trigonometric-functions.html#sec6">§6</a> 의 덧셈정리 cos(α + β) = cos α cos β − sin α sin β, sin(α + β) = sin α cos β + cos α sin β 로 읽으면 이 칸들은 cos(θ₁ + θ₂), sin(θ₁ + θ₂), −sin(θ₁ + θ₂), cos(θ₁ + θ₂) 입니다.</p>
+<div class="eq">
+  <span class="eqlab">회전 두 번은 각의 합만큼 한 번</span>
+  <math display="block"><mrow><mi>𝐑</mi><mo stretchy="false">(</mo><msub><mi>θ</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mi>𝐑</mi><mo stretchy="false">(</mo><msub><mi>θ</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mi>𝐑</mi><mo stretchy="false">(</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>θ</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">덧셈정리는 8장에서 돌리기에서 얻은 식이고, 여기서는 같은 일을 행렬의 곱으로 다시 본 것입니다. θ₁ + θ₂ 는 순서를 바꿔도 같으니 회전끼리는 순서를 바꿔도 같은 변환입니다.</span>
+</div>
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 두 번 돌리기와 각의 합 (가로·세로 눈금 길이가 같습니다)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 곱 행렬의 네 칸이 덧셈정리의 값과 같습니까? 차례로 옮긴 점과 곱 행렬로 한 번에 옮긴 점이 같습니까?</li>
+      <li>θ₁ 과 θ₂ 의 자리를 서로 바꿔 놓으면 최종 삼각형이 달라집니까?</li>
+      <li>θ₁ + θ₂ 가 360° 가 되도록 놓으면 합성은 어떤 변환이 됩니까?</li>
+    </ol></div>
+  <canvas id="cv5" aria-label="삼각형을 먼저 θ1 만큼 돌리고 이어서 θ2 만큼 돌린 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--ax)"></span>처음 삼각형(점선)</span><span><span class="sw" style="background:var(--b)"></span>θ₁ 만 돌린 삼각형</span><span><span class="sw" style="background:var(--f)"></span>이어서 θ₂ 까지 돌린 삼각형</span></div>
+  <div class="ctrl"><label for="t51">먼저 돌리는 각 θ₁ (도)</label><input type="range" id="t51" min="-180" max="180" step="15" value="60"><output id="t51o"></output></div>
+  <div class="ctrl"><label for="t52">이어서 돌리는 각 θ₂ (도)</label><input type="range" id="t52" min="-180" max="180" step="15" value="-30"><output id="t52o"></output></div>
+  <div class="btns"><button type="button" id="ba5">처음 값으로 되돌리기 (θ₁ = 60°, θ₂ = −30°)</button></div>
+  <div class="read" id="rd5"></div>
+</div>
+<p>이번에는 종류가 다른 두 변환, 회전과 거울을 합성합니다. 회전 <b class="vb">R</b>(θ) 를 먼저 하고 이어서 거울 <b class="vb">F</b>(φ) 를 하면 <b class="vb">F</b><b class="vb">R</b> 이고, 거울을 먼저 하고 이어서 회전하면 <b class="vb">R</b><b class="vb">F</b> 입니다. 21장에서 곱의 순서를 바꾸면 달라질 수 있다고 했는데, 여기서는 그것이 도형으로 보입니다. 예를 들어 θ = 90° 이고 φ = 0° 이면 <b class="vb">F</b><b class="vb">R</b> = (1 0 / 0 −1)(0 −1 / 1 0) = (0 −1 / −1 0) 이고 <b class="vb">R</b><b class="vb">F</b> = (0 −1 / 1 0)(1 0 / 0 −1) = (0 1 / 1 0) 입니다. 점 (1, 0) 은 먼저 돌리면 (0, 1) 이고 거울에 비추면 (0, −1) 이지만, 먼저 비추면 (1, 0) 이고 돌리면 (0, 1) 입니다. 같은 점이 다른 곳으로 갑니다.</p>
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 회전과 거울의 순서 (가로·세로 눈금 길이가 같습니다)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 두 순서의 행렬이 같습니까? 두 삼각형이 같은 자리에 놓입니까?</li>
+      <li>순서를 바꿔도 결과가 같아지는 θ 와 φ 의 짝을 찾아보세요. 막대에서 θ 를 0° 와 180° 로 놓으면 어떻습니까?</li>
+      <li>점 하나를 차례로 옮긴 결과와 곱 행렬로 한 번에 옮긴 결과가 순서마다 같습니까?</li>
+    </ol></div>
+  <canvas id="cv6" aria-label="삼각형을 회전한 뒤 거울에 비춘 것과 거울에 비춘 뒤 회전한 것을 겹쳐 그린 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--p)"></span>거울 직선</span><span><span class="sw" style="background:var(--ax)"></span>처음 삼각형(점선)</span><span><span class="sw" style="background:var(--f)"></span>회전 먼저, 거울 나중 (FR)</span><span><span class="sw" style="background:var(--b)"></span>거울 먼저, 회전 나중 (RF)</span></div>
+  <div class="ctrl"><label for="th6">회전각 θ (도)</label><input type="range" id="th6" min="-180" max="180" step="15" value="90"><output id="th6o"></output></div>
+  <div class="ctrl"><label for="ph6">거울 직선의 방향각 φ (도)</label><input type="range" id="ph6" min="0" max="165" step="15" value="0"><output id="ph6o"></output></div>
+  <div class="btns"><button type="button" id="ba6">처음 값으로 되돌리기 (θ = 90°, φ = 0°)</button></div>
+  <div class="read" id="rd6"></div>
+</div>
+<div class="bridge">변환을 이어 하는 순서가 도형을 바꿀 수 있음을 보았습니다. 다음 물음은 변환해도 제자리를 지키는 방향이 있느냐입니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>돌려도 방향이 변하지 않는 벡터 — 고유벡터와 고유값</h2>
+<p>변환을 하면 대부분의 화살표는 방향이 틀어집니다. 그런데 어떤 변환에는 변환한 뒤에도 같은 직선 위에 남는 화살표가 있을 수 있습니다. 0 이 아닌 벡터 <b class="vb">v</b> 의 행선지 <b class="vb">A</b><b class="vb">v</b> 가 <b class="vb">v</b> 의 실수배, 곧 <b class="vb">A</b><b class="vb">v</b> = λ<b class="vb">v</b> 를 만족하면 <b class="vb">v</b> 를 <b>고유벡터</b>, 그 배율 λ 를 <b>고유값</b>이라 부릅니다. 방향이 같은 직선 위에 머문다는 것은 <b class="vb">v</b> 와 <b class="vb">A</b><b class="vb">v</b> 를 두 변으로 하는 평행사변형이 납작해진다는 것, 곧 넓이가 0 이라는 것으로 눈에 보입니다(21장 §4).</p>
+<p>눈으로 찾기 전에 계산으로도 찾을 수 있습니다. <b class="vb">A</b><b class="vb">v</b> = λ<b class="vb">v</b> 를 λ<b class="vb">I</b><b class="vb">v</b> 로 고쳐 쓰고(<b class="vb">I</b><b class="vb">v</b> = <b class="vb">v</b>) 옮기면 (<b class="vb">A</b> − λ<b class="vb">I</b>)<b class="vb">v</b> = <b class="vb">0</b> 입니다. 여기서 <b class="vb">A</b> − λ<b class="vb">I</b> 는 <b class="vb">A</b> 의 두 대각선 성분에서 λ 를 뺀 행렬입니다. 0 이 아닌 <b class="vb">v</b> 가 이 식을 만족하려면 이 행렬이 납작해야 하므로(납작하지 않으면 원점 말고는 원점으로 가는 점이 없습니다, 21장 §4·§5) 행렬식이 0 이어야 하고, 이 조건을 성분으로 풀어 쓴 식을 <b>특성방정식</b>이라 합니다. 21장 <a href="./0022-math21-matrices.html#sec8">§8</a> 에서 같은 식을 자세히 다룹니다.</p>
+<div class="eq">
+  <span class="eqlab">특성방정식</span>
+  <math display="block"><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><mo>−</mo><mi>b</mi><mi>c</mi><mo>=</mo><mn>0</mn></mrow></math>
+  <math display="block"><mrow><mtext>곧</mtext><msup><mi>λ</mi><mn>2</mn></msup><mo>−</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>d</mi><mo stretchy="false">)</mo><mi>λ</mi><mo>+</mo><mo stretchy="false">(</mo><mi>a</mi><mi>d</mi><mo>−</mo><mi>b</mi><mi>c</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>
+  <span class="note">λ 의 이차방정식이므로 3장의 근의 공식으로 풉니다. 판별식 (a + d)² − 4(ad − bc) 가 양수면 서로 다른 고유값이 둘, 0 이면 하나, 음수면 실수 고유값이 없습니다.</span>
+</div>
+<p>이 식으로 이름 붙은 변환들을 따져 봅니다. 회전 <b class="vb">R</b>(θ) 는 a + d = 2 cos θ, ad − bc = 1 이므로 판별식이 4cos²θ − 4 = −4 sin²θ 입니다. θ 가 0° 나 180° 가 아니면 sin θ ≠ 0 이어서 판별식이 음수이고, 실수 고유값이 없습니다. 모든 직선이 돌아가 버리니 같은 직선에 남는 화살표가 없다는 눈의 직관과 같습니다. θ = 0° 이면 모든 점이 제자리, θ = 180° 이면 모든 점이 원점 반대편으로 가서 모든 방향이 고유벡터입니다. 거울 <b class="vb">F</b>(φ) 는 a + d = cos 2φ − cos 2φ = 0, ad − bc = −1 이어서 λ² − 1 = 0, 고유값이 1 과 −1 입니다. 1 에 해당하는 방향은 제자리를 지키는 거울 직선 자체일 것이고, −1 에 해당하는 방향은 거울에 수직인 직선으로 거울을 지나 반대편으로 같은 길이만큼 가는 것일 테니, 실험에서 방향각으로 확인합니다.</p>
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · v 와 Av 의 방향, 그리고 고유벡터 (가로·세로 눈금 길이가 같습니다)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(첫째 변환)에서 벡터 방향 막대를 움직여 파란 화살표 v 와 분홍 Av 가 한 직선 위에 놓이는 각을 찾으세요. 읽기 칸의 넓이가 0 이 되는 각입니까? 막대의 눈금은 1° 단위이므로 고유 방향이 정수 각이 아니면 아래 단추가 정확한 방향에 놓아 줍니다.</li>
+      <li>「회전」을 고르고 회전각을 바꿔 보세요. 판별식이 음수인 동안 초록 직선이 있습니까? 회전각을 0° 나 180° 로 놓으면 어떻게 됩니까?</li>
+      <li>「거울」을 고르면 고유 방향의 각이 거울 직선의 방향각과 어떤 관계입니까?</li>
+    </ol></div>
+  <canvas id="cv7" aria-label="단위 길이 화살표 v 와 그 행선지 Av, 방향이 변하지 않는 직선을 그린 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>단위 길이 벡터 v</span><span><span class="sw" style="background:var(--p)"></span>v 의 행선지 Av</span><span><span class="sw" style="background:var(--r)"></span>방향이 변하지 않는 직선(있을 때)</span><span><span class="sw" style="background:var(--ax)"></span>길이 1 인 원(점선)</span></div>
+  <div class="tglab">변환 고르기</div>
+  <div class="tg" id="bt7"></div>
+  <div class="ctrl" id="gc7" hidden><label for="g7" id="gl7">각 (도)</label><input type="range" id="g7" min="-180" max="180" step="5" value="30"><output id="g7o"></output></div>
+  <div class="ctrl"><label for="t7">벡터 v 의 방향(양의 가로축에서 반시계로 잰 각, 도. 반대쪽 방향은 같은 직선이어서 0° ~ 180° 만 둡니다)</label><input type="range" id="t7" min="0" max="180" step="1" value="20"><output id="t7o"></output></div>
+  <div class="tglab">v 의 방향을 고유벡터의 정확한 방향으로 (고유벡터가 없으면 눌리지 않습니다)</div>
+  <div class="btns" id="eg7"></div>
+  <div class="btns"><button type="button" id="ba7">처음 값으로 되돌리기 (A = (2 1 / 1 2), 방향 20°)</button></div>
+  <div class="read" id="rd7"></div>
+</div>
+<div class="qna" data-q="고유벡터는 하나뿐입니까?">고유벡터를 몇 배 하거나 뒤집어도 같은 직선 위에 있어서 여전히 고유벡터입니다. 그래서 정확히는 「방향」이 몇 개인지를 세고, 실수 고유값이 둘이면 보통 방향이 두 개입니다. 방향이 하나뿐인 변환도 있고(고유값이 겹칠 때), 모든 방향이 고유벡터인 변환도 있습니다(모든 점을 같은 비율로 늘이는 경우).</div>
+<div class="bridge">돌리기·거울·늘이기의 행렬을 만들었고 그 합성과 변하지 않는 방향까지 보았습니다. 이제 연습으로 확인합니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>연습</h2>
+<p class="where">문제마다 전제(어느 변환인지, 각을 어느 방향으로 재는지)를 적었습니다. 답은 정수, 분수(11/7)나 소수로 적습니다. <span id="tolrule"></span> 곱셈이나 계산식은 읽지 않으니 계산을 끝낸 수 하나로 적어 주세요. 소수점 자리에 쉼표를 쓴 1,571 처럼 쉼표 뒤가 세 자리인 수는 천 단위 쉼표와 헷갈려 받지 않으니 1.571 로 적습니다. 근호가 든 값은 소수로 계산해 적습니다. 답을 쓴 뒤에 「풀이 보기」로 단계를 견주어 보세요.</p>
+<div id="exA"></div>
+<p class="where" id="advline"></p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>심화 — 비스듬한 두 화살표를 바로잡는 그람–슈미트</h2>
+<p>§2 의 회전행렬의 두 열 (cos θ, sin θ) 와 (−sin θ, cos θ) 는 길이가 모두 1 이고 서로 수직입니다. §3 의 거울 행렬의 두 열도 같습니다. 길이가 1 이고 서로 수직인(내적이 0 인) 두 화살표를 <b>정규직교쌍</b>이라 하고, 열이 정규직교쌍인 행렬을 <b>직교행렬</b>이라 부르겠습니다. 거꾸로 서로 비스듬한 두 화살표 <b class="vb">v</b>₁, <b class="vb">v</b>₂ 가 주어졌을 때 이렇게 바로잡은 한 쌍을 만들 수 있을까요? 만들 수 있다면 그 쌍을 열로 하는 행렬은 어떤 변환일까요?</p>
+<p>첫째 화살표는 방향만 가져옵니다. 길이로 나누어 <b class="vb">e</b>₁ = <b class="vb">v</b>₁ ÷ |<b class="vb">v</b>₁| (길이 1) 로 놓습니다. 둘째 화살표는 <b class="vb">e</b>₁ 방향의 성분을 덜어 내서 수직으로 만듭니다. <b class="vb">v</b>₂ 에서 <b class="vb">e</b>₁ 의 t 배를 뺀 <b class="vb">u</b>₂ = <b class="vb">v</b>₂ − t<b class="vb">e</b>₁ 이 <b class="vb">e</b>₁ 과 수직이 되려면 내적이 0 이어야 합니다. <b class="vb">u</b>₂ · <b class="vb">e</b>₁ = <b class="vb">v</b>₂ · <b class="vb">e</b>₁ − t(<b class="vb">e</b>₁ · <b class="vb">e</b>₁) = <b class="vb">v</b>₂ · <b class="vb">e</b>₁ − t 이므로 t = <b class="vb">v</b>₂ · <b class="vb">e</b>₁ 로 놓으면 됩니다(<b class="vb">e</b>₁ · <b class="vb">e</b>₁ 은 길이의 제곱 1). 이렇게 얻은 <b class="vb">u</b>₂ 도 길이로 나누어 <b class="vb">e</b>₂ = <b class="vb">u</b>₂ ÷ |<b class="vb">u</b>₂| 로 놓으면 정규직교쌍입니다. 단 <b class="vb">v</b>₂ 가 <b class="vb">v</b>₁ 과 한 직선 위에 있으면 <b class="vb">u</b>₂ 가 <b class="vb">0</b> 이 되어 둘째 화살표를 만들 수 없습니다.</p>
+<div class="eq">
+  <span class="eqlab">그람–슈미트 직교화(평면)</span>
+  <math display="block"><mrow><msub><mi>𝐞</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>𝐯</mi><mn>1</mn></msub></mrow><mrow><mo stretchy="false">|</mo><msub><mi>𝐯</mi><mn>1</mn></msub><mo stretchy="false">|</mo></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><msub><mi>𝐮</mi><mn>2</mn></msub><mo>=</mo><msub><mi>𝐯</mi><mn>2</mn></msub><mo>−</mo><mo stretchy="false">(</mo><msub><mi>𝐯</mi><mn>2</mn></msub><mo>·</mo><msub><mi>𝐞</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>𝐞</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐞</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>𝐮</mi><mn>2</mn></msub></mrow><mrow><mo stretchy="false">|</mo><msub><mi>𝐮</mi><mn>2</mn></msub><mo stretchy="false">|</mo></mrow></mfrac></mrow></math>
+  <span class="note">먼저 첫째 화살표의 방향만 취하고, 둘째 화살표에서 첫째 방향의 성분을 덜어 낸 나머지를 같은 방식으로 길이 1 로 만듭니다.</span>
+</div>
+<p>이 쌍을 열로 하는 행렬 <b class="vb">Q</b> = (<b class="vb">e</b>₁ <b class="vb">e</b>₂) 는 어떤 변환일까요? <b class="vb">e</b>₁ = (c, s) 라 하면 c² + s² = 1 입니다. <b class="vb">e</b>₂ = (x, y) 가 <b class="vb">e</b>₁ 과 수직이면 c x + s y = 0 이고, 이 식의 해는 모두 (x, y) = t(−s, c) 꼴입니다(s ≠ 0 이면 t = −x ÷ s 로, s = 0 이면 c = ±1 이고 x = 0 이므로 t = y ÷ c 로 놓으면 됩니다). (−s, c) 의 길이가 1 이므로 |<b class="vb">e</b>₂| = 1 에서 t = 1 또는 t = −1 입니다. t = 1 이면 <b class="vb">Q</b> = (c −s / s c) 이고, <b class="vb">e</b>₁ 의 방향각을 φ 라 할 때 c = cos φ, s = sin φ 이므로 회전행렬 <b class="vb">R</b>(φ) 이며 행렬식이 1 입니다. t = −1 이면 <b class="vb">Q</b> = (c s / s −c) 이고, §3 의 식에 φ ÷ 2 를 넣으면 (cos φ, sin φ / sin φ, −cos φ) 이므로 거울 <b class="vb">F</b>(φ ÷ 2) 이며 행렬식이 −1 입니다. 그러므로 직교행렬은 회전이거나 거울입니다. 둘 다 길이와 넓이를 그대로 두는 변환입니다.</p>
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 두 화살표를 정규직교쌍으로 바로잡기 (가로·세로 눈금 길이가 같습니다)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 덜어 낸 성분(점선)과 남은 화살표 u₂ 가 e₁ 과 수직입니까? 읽기 칸의 내적이 0 입니까?</li>
+      <li><b class="vb">Q</b> 의 행렬식이 1 이면 회전 <b class="vb">R</b>(φ) 와 같고, −1 이면 거울과 같습니까? v₂ 의 아래 성분 부호를 바꿔 보세요.</li>
+      <li>v₂ 를 v₁ 과 한 직선 위에 놓으면 무슨 일이 생깁니까?</li>
+    </ol></div>
+  <canvas id="cv8" aria-label="두 화살표 v1, v2 와 v2 에서 v1 방향 성분을 덜어 낸 화살표, 정규직교쌍 e1, e2 를 그린 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--ax)"></span>v₁</span><span><span class="sw" style="background:var(--d)"></span>v₂</span><span><span class="sw" style="background:var(--b)"></span>덜어 낸 성분 (v₂ · e₁) e₁ (점선)</span><span><span class="sw" style="background:var(--p)"></span>남은 u₂</span><span><span class="sw" style="background:var(--r)"></span>길이 1 인 e₁, e₂</span></div>
+  <div class="ctrl"><label for="a8x">화살표 v₁ 의 x</label><input type="range" id="a8x" min="-4" max="4" step="1" value="3"><output id="a8xo"></output></div>
+  <div class="ctrl"><label for="a8y">화살표 v₁ 의 y</label><input type="range" id="a8y" min="-4" max="4" step="1" value="1"><output id="a8yo"></output></div>
+  <div class="ctrl"><label for="b8x">화살표 v₂ 의 x</label><input type="range" id="b8x" min="-4" max="4" step="1" value="1"><output id="b8xo"></output></div>
+  <div class="ctrl"><label for="b8y">화살표 v₂ 의 y</label><input type="range" id="b8y" min="-4" max="4" step="1" value="3"><output id="b8yo"></output></div>
+  <div class="btns"><button type="button" id="ba8">처음 값으로 되돌리기 (v₁ = (3, 1), v₂ = (1, 3))</button></div>
+  <div class="read" id="rd8"></div>
+</div>
+<h3>심화 문제</h3>
+<div id="exB"></div>
+<div class="qna" data-q="화살표가 셋이면 어떻게 합니까?">같은 방식으로 이어 갑니다. 셋째 화살표에서 앞의 두 방향의 성분을 차례로 덜어 낸 나머지를 길이 1 로 만들면 됩니다. 평면에는 서로 수직인 방향이 둘뿐이어서 이 장은 두 화살표까지만 다룹니다.</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>이 장의 착지 — 두 점의 행선지만 정하면 규칙 전체가 정해진다</h2>
+<p class="where">처음의 물음으로 돌아갑니다. 행렬로 적히는 규칙은 어떤 규칙인가, 돌리기·거울·늘이기는 행렬로 어떻게 적히고 길이·각·넓이는 어떻게 되는가, 이어 하면 순서가 결과를 바꾸는가, 방향이 변하지 않는 화살표가 있는가.</p>
+<div class="bridge">합과 실수배를 지키는 규칙이 일차변환이었고 일차변환은 행렬로 적히는 규칙과 같았습니다(§1). 그래서 <b class="vb">e</b>₁ 과 <b class="vb">e</b>₂ 의 행선지만 정하면 행렬이 나왔습니다. 회전은 (cos θ, sin θ), (−sin θ, cos θ) 를 열로 하고 길이와 넓이를 그대로 두었으며(§2), 거울은 (cos 2φ, sin 2φ), (sin 2φ, −cos 2φ) 를 열로 하고 행렬식이 −1 이어서 뒤집었고(§3), 확대·축소는 대각행렬로 넓이를 |p q| 배로 바꾸었습니다(§4). 이어 하기는 곱이어서 회전 두 번은 각의 합이었고 회전과 거울은 순서를 바꾸면 달라질 수 있었습니다(§5). 방향이 변하지 않는 화살표는 특성방정식의 실수근이어서 회전에는 없었고 거울에는 두 방향이 있었습니다(§6). 심화에서는 비스듬한 두 화살표를 정규직교쌍으로 바로잡았고 그 쌍이 열인 행렬은 회전이나 거울이었습니다(§8).</div>
+<p>정리하면 다음 표와 같습니다.</p>
+<div class="tbwrap"><table>
+<tr><th>변환</th><th class="l">행렬</th><th class="l">행렬식</th><th class="l">절</th></tr>
+<tr><td>회전 θ</td><td class="l">(cos θ, −sin θ / sin θ, cos θ)</td><td class="l">1</td><td class="l">§2</td></tr>
+<tr><td>거울 φ</td><td class="l">(cos 2φ, sin 2φ / sin 2φ, −cos 2φ)</td><td class="l">−1</td><td class="l">§3</td></tr>
+<tr><td>가로 p, 세로 q</td><td class="l">(p, 0 / 0, q)</td><td class="l">p q</td><td class="l">§4</td></tr>
+<tr><td>이어 하기</td><td class="l">나중에 하는 것이 왼쪽: <b class="vb">B</b><b class="vb">A</b></td><td class="l">—</td><td class="l">§5</td></tr>
+<tr><td>고유값</td><td class="l">λ² − (a + d)λ + (ad − bc) = 0 의 실수근</td><td class="l">—</td><td class="l">§6</td></tr>
+</table></div>
+<p>이 장이 받아들인 것도 적어 둡니다. 8장 <a href="./0009-math08-trigonometric-functions.html#sec6">§6</a> 에서 받아들인, 그림 전체를 돌려도 길이와 직각과 방향이 그대로라는 성질(§2), 거울에 비춘 점이 거울과 같은 각을 이루며 원점에서의 거리가 그대로라는 성질과 거울이 일차변환이라는 것(§3), 단위정사각형이 아닌 도형의 넓이도 |행렬식| 배가 된다는 것(§4)은 증명하지 않았습니다. 마지막 것은 삼각형 한 개와 배율 몇 개로 시험했을 뿐입니다. 이 장이 증명한 것은 일차변환과 행렬로 적히는 규칙이 같다는 것(§1), 회전이 길이와 넓이를 그대로 둔다는 것(§2), 거울의 행렬식이 −1 이고 두 번 비추면 제자리라는 것(§3), 회전 두 번이 각의 합이라는 것(§5), 회전의 판별식이 −4 sin²θ 이고 거울의 고유값이 1 과 −1 이라는 것(§6), 직교행렬이 회전이나 거울이라는 것(§8)입니다. 실험의 ✓ 는 증명이 아니라 숫자 몇 개의 시험입니다.</p>
+<h3>23장으로 건너가는 다리</h3>
+<p>이 장까지 우리는 평면의 점이 연속으로 움직이는 규칙을 다루었습니다. 점은 실수 성분으로 어디든 놓일 수 있었고, 각이 15° 이든 17.3° 이든 돌릴 수 있었습니다. 그런데 수학에는 사이의 값이 없는 수도 있습니다. 정수에서는 나누어떨어지는지, 나머지가 얼마인지, 더 이상 쪼갤 수 없는 수가 어떤 것인지가 중요합니다. 23장 <a href="../../math.html#scene=ch23_01">「수론」</a>이 연속된 실수 대신 정수 자체의 구조를 다룹니다. 이 장의 행렬이 곧바로 23장의 도구가 되는 것은 아니고, 23장은 새로 시작합니다.</p>
+<p><a href="../../math.html#scene=ch23_01"><b>▶ 23장 「수론」으로 가기</b></a>(대화형 장면으로 이어집니다)</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0022-math21-matrices.html">← 이전 (21장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* 수학 실험실 · 22장 일차변환 */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),code:cv('--code')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=typeof r==='function'?Math.round(r(W,mob)):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
+function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
+function th(t){var m=String(t).match(/^([−-]?)(\d+)(\.\d+)?$/);if(!m||m[2].length<5)return t;return m[1]+m[2].replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+(m[3]||'');}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return th(fm(v,a<1?(d||3)+1:(d||3)));
+  var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e);if(Math.abs(+m.toFixed(d||2))>=10){e+=1;m=v/Math.pow(10,e);}
+  var sg=e<0?'⁻':'',ds=String(Math.abs(e)).split('').map(function(c){return SUP.charAt(+c);}).join('');return fm(m,d||2)+' × 10'+sg+ds;}
+function sg(v){return v<0?'−'+(-v):String(v);}
+function pg(v){return v<0?'(−'+(-v)+')':String(v);}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function PJ(s,p){return J(s,p).slice(String(s).length+1);}
+function RO(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '036'.indexOf(d)>=0?'으로':'로';}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function isqrt(n){var s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)*(s+1)<=n)s++;return s;}
+function T(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  s=fj(s);var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));
+  x.textAlign='left';x.lineWidth=5;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();return {l:l,r:l+w,y:Y};}
+function arrow(g,x1,y1,x2,y2,col,w){var x=g.x;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();}
+function dot(g,X,Y,r,col,ring){var x=g.x;x.beginPath();x.arc(X,Y,r,0,7);if(ring){x.strokeStyle=col;x.lineWidth=3;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-r);x.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);x.lineTo(X+r,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath();}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function btnRow(id,names,fn,sel){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel?'true':'false')+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});fn(i);});}
+function pj(tail){var ch=tail.charAt(tail.length-1),b=false,r=false;
+  if(ch>='0'&&ch<='9'){b='013678'.indexOf(ch)>=0;r='178'.indexOf(ch)>=0;}
+  else if('₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)>=0){var q='₀₁₂₃₄₅₆₇₈₉'.indexOf(ch);b='013678'.indexOf(String(q))>=0;r='178'.indexOf(String(q))>=0;}
+  else if('²³'.indexOf(ch)>=0){b=true;r=false;}
+  else if(/[lmnrLMNR]/.test(ch)){b=true;r=/[lrLR]/.test(ch);}
+  return {b:b,r:r};}
+function fj(s){return String(s).replace(/((?:\([^()]*\)|[0-9A-Za-zψπ₀-₉θαβφ°′²³])(?:<\/b>)?) (으로|로|을|를|은|는|이|가|와|과)(?=[\s,.)\]:<]|$)/g,function(m,d,p,off,str){var dd=d.replace('</b>',''),inner=dd.charAt(0)==='('?dd.slice(1,-1).replace(/[^0-9A-Za-z₀-₉²³]/g,''):dd;if(!inner)return m;var z=/′\)?$/.test(dd)?{b:true,r:false}:pj(inner),fq=str.slice(0,off+dd.length).match(/(\d+)\/\d+$/),b,r;if(fq)z=pj(fq[1].slice(-1));b=z.b;r=z.r;
+  var k={'을':b?'을':'를','를':b?'을':'를','은':b?'은':'는','는':b?'은':'는','이':b?'이':'가','가':b?'이':'가','와':b?'과':'와','과':b?'과':'와','로':(r||!b)?'로':'으로','으로':(r||!b)?'로':'으로'}[p];return d+' '+k;});}
+function out(id,t){var e=$(id);if(e)e.textContent=fj(t);}
+function row(a){return a.map(function(r){return '<div class="row">'+r+'</div>';}).join('');}
+function fr(n,d){if(d<0){n=-n;d=-d;}var g0=gcd(n,d)||1;return {n:n/g0,d:d/g0};}
+function fadd(p,q){return fr(p.n*q.d+q.n*p.d,p.d*q.d);}
+function fstr(f){return f.d===1?sg(f.n):sg(f.n)+'/'+f.d;}
+function fi(n){return {n:n,d:1};}
+function fmul(p,q){return fr(p.n*q.n,p.d*q.d);}
+function fsub(p,q){return fadd(p,{n:-q.n,d:q.d});}
+function fval(p){return p.n/p.d;}
+function fp(p){return p.n<0?'('+fstr(p)+')':fstr(p);}
+function feq(p,q){return p.n===q.n&&p.d===q.d;}
+function ri(v){return Math.round(v*1e9)/1e9;}
+function base2(same,txt){return '<span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값('+txt+')에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span>';}
+function exq(v,d){var t=fm(v,d);if(t==='—')return false;return Math.abs(parseFloat(t.replace('−','-'))-v)<=1e-12*Math.max(1,Math.abs(v));}
+function Ed(v,d){return (exq(v,d)?'= ':'≈ ')+fm(v,d);}
+function Pt(x,y,d){d=d==null?3:d;return (exq(x,d)&&exq(y,d)?'= ':'≈ ')+'('+fm(x,d)+', '+fm(y,d)+')';}
+function actBtns(id,names,fns){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fns[+b.getAttribute('data-i')]();});}
+function setAB(ids,vals){ids.forEach(function(id,i){var el=$(id);setv(id,clamp(vals[i],parseFloat(el.min),parseFloat(el.max)));});}
+function nb(t){return String(t).replace(/ /g,'\u00a0');}
+function setS(id,v){var el=$(id),mn=parseFloat(el.min),mx=parseFloat(el.max),st=parseFloat(el.step)||1;el.value=String(clamp(Math.round(v/st)*st,mn,mx));}
+var PI=Math.PI;
+function rad(t){return t*PI/180;}
+function sqs(n){if(n===0)return '0';var r=isqrt(n);return r*r===n?'√'+n+' = '+r:'√'+n+' ≈ '+fm(Math.sqrt(n),3);}
+function sq2(v){return pg(v)+'²';}
+function z0(v){return Math.abs(v)<1e-12?0:v;}
+function lbox(g,s0,X,Y,al,sz,bold){var x=g.x,w;x.save();x.font=(bold?'700 ':'')+sz+'px '+FONT;w=x.measureText(fj(s0)).width;x.restore();
+  var l=al==='left'?X:(al==='right'?X-w:X-w/2);if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));return {l:l,r:l+w,t:Y-8,b:Y+8};}
+function hit2(A,B){return !(A.r<B.l||A.l>B.r||A.b<B.t||A.t>B.b);}
+function sup(n){return String(n).split('').map(function(c){return c==='-'?'⁻':SUP.charAt(+c);}).join('');}
+function gp(v){var a=Math.abs(Math.round(v)),s=String(a);if(a>=10000)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');return (v<0?'−':'')+s;}
+function dx(v){var a=Math.abs(v),d;if(a<1e-12)return 0;for(d=0;d<=6;d++){if(Math.abs(+(a.toFixed(d))-a)<=2e-14*Math.max(1,a))return d;}return -1;}
+function fv(v){var a=Math.abs(v),d;if(a<1e-12)return '0';if(a>=1e7||a<0.001)return sci(v,3);if(a>=10000&&Math.abs(v-Math.round(v))<1e-9*a)return gp(v);d=dx(v);return fm(v,d>=0?d:6);}
+function exv(v){var a=Math.abs(v);if(a<1e-12)return true;return a>=0.001&&a<1e7&&dx(v)>=0;}
+function ap(v){return (exv(v)?'':'약 ')+fv(v);}
+function lst(arr){return arr.map(fv).join(', ')+(arr.every(exv)?'':' (소수 여섯 자리에서 반올림한 값)');}
+function N6(v){return (exv(v)?'= ':'≈ ')+fv(v);}
+function fa(v){var a=Math.abs(v);if(a<1e-12)return '0';if(a>=1e7||a<0.001)return sci(v,3);return th(fm(v,6));}
+function NA(v,irr){return irr===false?N6(v):(Math.abs(v)<1e-12?'= 0':'≈ '+fa(v));}
+function wd(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '013678'.indexOf(d)>=0?'과':'와';}
+function f5(v){return (Math.abs(v-Math.round(v*1e5)/1e5)<=1e-12*Math.max(1,Math.abs(v))?'= ':'≈ ')+fm(v,5);}
+function MI(lo,hi){return '<math><msubsup><mo>∫</mo><mi>'+lo+'</mi><mi>'+hi+'</mi></msubsup></math>';}
+function N6z(v){return Math.abs(v)<1e-12?'= 0':N6(v);}
+function cmp2(a,b){var d=6,sa=fm(a,d),sb2=fm(b,d);while(sa===sb2&&a!==b&&d<14){d++;sa=fm(a,d);sb2=fm(b,d);}
+  var ex2=function(v,q){return Math.abs(parseFloat(q.replace('−','-'))-v)<=1e-15*Math.max(1,Math.abs(v));};
+  return [(ex2(a,sa)?'= ':'≈ ')+sa,(ex2(b,sb2)?'= ':'≈ ')+sb2];}
+function cmpP(a,b){return (Math.abs(a)>=0.001&&Math.abs(b)>=0.001)?cmp2(a,b):[N6(a),N6(b)];}
+function near(a,b){return Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));}
+function ticks(lo,hi,cnt){var span=(hi-lo)||1,raw=span/cnt,mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),q=raw/mag,st=(q<1.5?1:q<3.5?2:q<7.5?5:10)*mag,o=[],v=Math.ceil(lo/st-1e-9)*st;
+  for(;v<=hi+st*1e-6;v+=st)o.push(Math.round(v/st)*st);return {st:st,v:o};}
+function tt(v){if(Math.abs(v)<1e-12)return '0';return Math.abs(v)>=1e5?sci(v,2):fv(v);}
+function sb(n){return String(n).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'.charAt(+c);}).join('');}
+function padB(b,q){return {l:b.l-q,r:b.r+q,t:b.t-q,b:b.b+q};}
+function zz(v){return Math.abs(v)<1e-12?0:v;}
+function pwr(b,e){var r=Math.round(e);if(Math.abs(e-r)<1e-12)return b+sup(r);return b+'<sup>'+fm(e,1)+'</sup>';}
+function nl(n){if(n>=1e7)return '10'+sup(Math.round(Math.log(n)/Math.LN10));return gp(n);}
+function lab(g,pl,s,X,Y,cands,col,bold,F){g.F=F||12;var all=cands.slice(),i,c,al,bx,best=null,bs=1e9,sc,fn=function(q){if(hit2(bx,q))sc+=(q.lbl?50:(q.w||1));};
+  [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]].forEach(function(d){[14,22,32,44,62].forEach(function(r){all.push([d[0]*r,d[1]*r*0.7,d[0]<0?'right':(d[0]>0?'left':'center')]);});});
+  for(i=0;i<all.length;i++){c=all[i];al=c[2]||'left';bx=padB(lbox(g,s,X+c[0],Y+c[1],al,g.F,bold),4);sc=0;pl.forEach(fn);
+    sc+=Math.sqrt(c[0]*c[0]+c[1]*c[1])*0.015;if(sc<bs){bs=sc;best=c;}}
+  al=best[2]||'left';bx=padB(lbox(g,s,X+best[0],Y+best[1],al,g.F,bold),4);bx.lbl=true;pl.push(bx);
+  T(g,s,X+best[0],Y+best[1],col,al,bold);}
+
+function pressed(id,i){[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+function snapTo(id,v){var el=$(id),mn=parseFloat(el.min),mx=parseFloat(el.max),st=parseFloat(el.step)||1;el.value=String(+(clamp(Math.round(v/st)*st,mn,mx)).toFixed(8));}
+function z9(v){return Math.abs(v)<1e-9?0:v;}
+function dotBox(X,Y,r){return {l:X-r,r:X+r,t:Y-r,b:Y+r};}
+
+/* ── 이 장의 도구 ── */
+function rd(id,html){var e=$(id);if(e)e.innerHTML=fj(html);}
+function pn(v){var s=fv(z0(v));return v<0&&s!=='0'?'('+s+')':s;}
+function bv(t){return '<b class="vb">'+t+'</b>';}
+function mi(t){return '<mi>'+t+'</mi>';}
+function cnum(s){var neg=s.charAt(0)==='−'||s.charAt(0)==='-',m=s.replace(/^[−-]/,'');return neg?'<mrow><mo>−</mo><mn>'+m+'</mn></mrow>':'<mn>'+m+'</mn>';}
+function cellM(v){
+  if(typeof v==='string')return v;
+  if(v&&typeof v==='object'){if(v.d===1)return cnum(v.n<0?'−'+(-v.n):String(v.n));var f='<mfrac><mn>'+Math.abs(v.n)+'</mn><mn>'+v.d+'</mn></mfrac>';return v.n<0?'<mrow><mo>−</mo>'+f+'</mrow>':f;}
+  return cnum(fv(z0(v)));}
+function MM(rows,hl,bar){var l=bar?'|':'(',r=bar?'|':')';
+  return '<math><mrow><mo stretchy="true">'+l+'</mo><mtable>'+rows.map(function(rw,i){return '<mtr>'+rw.map(function(c,j){return '<mtd'+(hl&&hl[0]===i&&hl[1]===j?' class="hl"':'')+'>'+cellM(c)+'</mtd>';}).join('')+'</mtr>';}).join('')+'</mtable><mo stretchy="true">'+r+'</mo></mrow></math>';}
+function MV(c){return MM(c.map(function(v){return [v];}));}
+function madd(A,B){return A.map(function(r,i){return r.map(function(v,j){return v+B[i][j];});});}
+function msc(k,A){return A.map(function(r){return r.map(function(v){return k*v;});});}
+function mmul(A,B){return [[A[0][0]*B[0][0]+A[0][1]*B[1][0],A[0][0]*B[0][1]+A[0][1]*B[1][1]],[A[1][0]*B[0][0]+A[1][1]*B[1][0],A[1][0]*B[0][1]+A[1][1]*B[1][1]]];}
+function mapv(M,v){return [M[0][0]*v[0]+M[0][1]*v[1],M[1][0]*v[0]+M[1][1]*v[1]];}
+function meq(A,B){return A.every(function(r,i){return r.every(function(v,j){return near(v,B[i][j]);});});}
+function isI(A){return A[0][0]===1&&A[0][1]===0&&A[1][0]===0&&A[1][1]===1;}
+function MI2(){return [[1,0],[0,1]];}
+function vtxt(v){return '('+fv(z0(v[0]))+', '+fv(z0(v[1]))+')';}
+function fq(p){if(p.d===1)return sg(p.n);var v=p.n/p.d;return sg(p.n)+'/'+p.d+(exq(v,3)?' = ':' ≈ ')+fm(v,3);}
+function fdiv(p,q){return fr(p.n*q.d,p.d*q.n);}
+function fmm(A,B){var i,j,o=[[null,null],[null,null]];for(i=0;i<2;i++)for(j=0;j<2;j++)o[i][j]=fadd(fmul(A[i][0],B[0][j]),fmul(A[i][1],B[1][j]));return o;}
+function fisI(A){return feq(A[0][0],fi(1))&&feq(A[0][1],fi(0))&&feq(A[1][0],fi(0))&&feq(A[1][1],fi(1));}
+function tr2(a,b){return a+' × '+b;}
+function sumT(list){return list.map(function(t,i){return i?pn(t):fv(t);}).join(' + ');}
+function lin(p,q,vx,vy){var s='',t=[[p,vx],[q,vy]];
+  t.forEach(function(e){var co=e[0];if(co===0)return;var ab=Math.abs(co),term=(ab===1?'':String(ab))+e[1];
+    if(s==='')s=(co<0?'−':'')+term;else s+=(co<0?' − ':' + ')+term;});return s||'0';}
+function ptName(i){return ['1행 1열','1행 2열','2행 1열','2행 2열'][i];}
+
+/* 평면 그림 : 원점이 가운데이고 가로·세로 눈금 길이가 같다 */
+function autoR(m){var L=[3,4,5,6,8,10,12,16,20,24,32,40,60,80,120,200],i;m=m*1.12+0.4;for(i=0;i<L.length;i++)if(L[i]>=m)return L[i];return Math.ceil(m);}
+function obsSeg(pl,x1,y1,x2,y2,W,H){var len=Math.max(Math.abs(x2-x1),Math.abs(y2-y1)),n=Math.min(3000,Math.max(1,Math.ceil(len/4))),j,X,Y;
+  for(j=0;j<=n;j++){X=x1+(x2-x1)*j/n;Y=y1+(y2-y1)*j/n;if(X<-4||X>W+4||Y<-4||Y>H+4)continue;pl.push({l:X-2,r:X+2,t:Y-2,b:Y+2,w:0.3});}}
+function PL(cid,R){var g=G(cid,function(W,mob){return mob?W*0.98:W*0.8;}),W=g.W,H=g.H,s=(H-20)/(2*R);
+  var P={g:g,x:g.x,k:g.col,R:R,s:s,cx:W/2,cy:H/2,pl:[]};
+  P.X=function(v){return P.cx+v*s;};P.Y=function(v){return P.cy-v*s;};P.wx=function(px){return (px-P.cx)/s;};P.wy=function(py){return (P.cy-py)/s;};
+  var x=g.x,k=g.col,tk=ticks(-R,R,6),st=tk.st,hx=W/2/s,hy=H/2/s,i,v,X,Y,tx;
+  x.save();x.lineWidth=1;x.strokeStyle=k.gr;
+  for(i=Math.ceil(-hx/st);i<=Math.floor(hx/st);i++){X=P.X(i*st);x.beginPath();x.moveTo(X,0);x.lineTo(X,H);x.stroke();}
+  for(i=Math.ceil(-hy/st);i<=Math.floor(hy/st);i++){Y=P.Y(i*st);x.beginPath();x.moveTo(0,Y);x.lineTo(W,Y);x.stroke();}
+  x.strokeStyle=k.ax;x.lineWidth=1.6;x.beginPath();x.moveTo(0,P.Y(0));x.lineTo(W,P.Y(0));x.moveTo(P.X(0),0);x.lineTo(P.X(0),H);x.stroke();
+  x.font='12px '+FONT;x.fillStyle=k.soft;x.textBaseline='middle';
+  var hl=function(t,X0,Y0){x.save();x.lineWidth=4;x.lineJoin='round';x.strokeStyle=k.card;x.strokeText(t,X0,Y0);x.restore();};
+  for(i=Math.ceil(-hx/st);i<=Math.floor(hx/st);i++){if(i===0)continue;v=i*st;X=P.X(v);tx=tt(v);x.textAlign='center';hl(tx,X,P.Y(0)+13);x.fillText(tx,X,P.Y(0)+13);P.pl.push({l:X-x.measureText(tx).width/2-1,r:X+x.measureText(tx).width/2+1,t:P.Y(0)+5,b:P.Y(0)+21});}
+  for(i=Math.ceil(-hy/st);i<=Math.floor(hy/st);i++){if(i===0)continue;v=i*st;Y=P.Y(v);tx=tt(v);x.textAlign='right';hl(tx,P.X(0)-6,Y);x.fillText(tx,P.X(0)-6,Y);P.pl.push({l:P.X(0)-8-x.measureText(tx).width,r:P.X(0)-4,t:Y-7,b:Y+7});}
+  x.textAlign='right';x.fillText('0',P.X(0)-6,P.Y(0)+13);P.pl.push({l:P.X(0)-20,r:P.X(0)-2,t:P.Y(0)+5,b:P.Y(0)+21});
+  x.font='700 13px '+FONT;x.fillStyle=k.ink;x.textAlign='right';x.fillText('x',W-6,P.Y(0)-10);x.textAlign='left';x.fillText('y',P.X(0)+8,10);
+  P.pl.push({l:W-20,r:W,t:P.Y(0)-18,b:P.Y(0)-2},{l:P.X(0)+6,r:P.X(0)+20,t:2,b:18});
+  x.restore();return P;}
+function polyP(P,pts,fill,stroke,lw,dash){var x=P.x,i;x.save();x.beginPath();pts.forEach(function(q,j){if(j)x.lineTo(P.X(q[0]),P.Y(q[1]));else x.moveTo(P.X(q[0]),P.Y(q[1]));});x.closePath();
+  if(fill){x.fillStyle=fill;x.fill();}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||2;if(dash)x.setLineDash(dash);x.stroke();}x.restore();
+  for(i=0;i<pts.length;i++){var q=pts[i],q2=pts[(i+1)%pts.length];obsSeg(P.pl,P.X(q[0]),P.Y(q[1]),P.X(q2[0]),P.Y(q2[1]),P.g.W,P.g.H);}}
+function vecP(P,vx,vy,col,w){arrow(P.g,P.X(0),P.Y(0),P.X(vx),P.Y(vy),col,w||3);obsSeg(P.pl,P.X(0),P.Y(0),P.X(vx),P.Y(vy),P.g.W,P.g.H);}
+function dotP(P,wx,wy,r,col,ring){dot(P.g,P.X(wx),P.Y(wy),r,col,ring);P.pl.push(dotBox(P.X(wx),P.Y(wy),r+2));}
+function lblP(P,s,wx,wy,col,bold){lab(P.g,P.pl,s,P.X(wx),P.Y(wy),[],col,bold,12);}
+function lineP(P,fx,fy,dx0,dy0,col,w,dash){var L=P.R*12,x=P.x;x.save();x.strokeStyle=col;x.lineWidth=w||2.5;if(dash)x.setLineDash(dash);x.beginPath();
+  x.moveTo(P.X(fx-dx0*L),P.Y(fy-dy0*L));x.lineTo(P.X(fx+dx0*L),P.Y(fy+dy0*L));x.stroke();x.restore();obsSeg(P.pl,P.X(fx-dx0*L),P.Y(fy-dy0*L),P.X(fx+dx0*L),P.Y(fy+dy0*L),P.g.W,P.g.H);}
+function vlq(arr){return (arr.every(exv)?'= ':'≈ ')+'('+arr.map(function(q){return fv(z0(q));}).join(', ')+')';}
+function tgl(id,names,fn,sel){btnRow(id,names,fn,sel);}
+function unpress(id){[].forEach.call($(id).children,function(c){c.setAttribute('aria-pressed','false');});}
+function nonE(v){return Math.abs(v)<1e-12?0:v;}
+
+/* 점 끌기 : 마우스와 손가락 (점 근처에서만 시작하고 그 밖은 쪽 넘김) */
+var DR={};
+function mkDrag(cid,xid,yid,after){var c=$(cid),cur=false;
+  function pos(e){var r=c.getBoundingClientRect(),t=e.touches&&e.touches.length?e.touches[0]:e;return {x:(t.clientX-r.left)*(c.clientWidth?c.width/(window.devicePixelRatio||1)/c.clientWidth:1),y:(t.clientY-r.top)*(c.clientHeight?c.height/(window.devicePixelRatio||1)/c.clientHeight:1)};}
+  function near2(p){var P=DR[cid];if(!P)return false;var dx1=P.X(val(xid))-p.x,dy1=P.Y(val(yid))-p.y;return dx1*dx1+dy1*dy1<34*34;}
+  function mv(e){if(!cur)return;var p=pos(e),P=DR[cid];snapTo(xid,P.wx(p.x));snapTo(yid,P.wy(p.y));after();}
+  c.addEventListener('mousedown',function(e){if(!near2(pos(e)))return;cur=true;e.preventDefault();mv(e);});
+  c.addEventListener('mousemove',function(e){if(!cur)c.style.cursor=near2(pos(e))?'grab':'';});
+  window.addEventListener('mousemove',function(e){if(cur)mv(e);});
+  window.addEventListener('mouseup',function(){cur=false;});
+  c.addEventListener('touchstart',function(e){if(!near2(pos(e)))return;cur=true;e.preventDefault();mv(e);},{passive:false});
+  c.addEventListener('touchmove',function(e){if(cur){e.preventDefault();mv(e);}},{passive:false});
+  c.addEventListener('touchend',function(){cur=false;});c.addEventListener('touchcancel',function(){cur=false;});}
+
+/* ── 이 장의 계산 도구 ── */
+var TRI=[[1,0],[3,1],[1,2]];
+function tar(P){return ((P[1][0]-P[0][0])*(P[2][1]-P[0][1])-(P[2][0]-P[0][0])*(P[1][1]-P[0][1]))/2;}
+function nrm(v){return Math.hypot(v[0],v[1]);}
+function dt(u,v){return u[0]*v[0]+u[1]*v[1];}
+function degN(a){a=((a%360)+360)%360;return a>180?a-360:a;}
+function angF(v){return Math.atan2(v[1],v[0])*180/PI;}
+function ang180(v){var an=Math.atan2(v[1],v[0])*180/PI;an=((an%180)+180)%180;if(an>180-1e-9)an=0;return an;}
+var CK=[0,0.5,1,Math.sqrt(3)/2,Math.sqrt(2)/2];
+function sn(v){var a=Math.abs(v),i;for(i=0;i<CK.length;i++)if(Math.abs(a-CK[i])<1e-12)return CK[i]===0?0:(v<0?-CK[i]:CK[i]);return v;}
+function cosd(d){return sn(Math.cos(rad(d)));}
+function sind(d){return sn(Math.sin(rad(d)));}
+function Rm(d){var c=cosd(d),s=sind(d);return [[c,0-s],[s,c]];}
+function Fm(d){var c=cosd(2*d),s=sind(2*d);return [[c,s],[s,0-c]];}
+function isX(v){var a=Math.abs(v);return near(a,Math.sqrt(3)/2)||near(a,Math.sqrt(2)/2);}
+function xt(v){var a=Math.abs(v),g=v<0?'−':'';if(a<1e-12)return '0';if(near(a,1))return g+'1';if(near(a,0.5))return g+'1 ÷ 2';if(near(a,Math.sqrt(3)/2))return g+'√3 ÷ 2';if(near(a,Math.sqrt(2)/2))return g+'√2 ÷ 2';return fv(v);}
+function Xq(v){return isX(v)?'= '+xt(v)+' ≈ '+fv(v):N6z(v);}
+function xcell(v){var a=Math.abs(v),neg=v<0&&a>1e-12,m;
+  if(a<1e-12)return '<mn>0</mn>';
+  if(near(a,1))m='<mn>1</mn>';else if(near(a,0.5))m='<mfrac><mn>1</mn><mn>2</mn></mfrac>';
+  else if(near(a,Math.sqrt(3)/2))m='<mfrac><msqrt><mn>3</mn></msqrt><mn>2</mn></mfrac>';
+  else if(near(a,Math.sqrt(2)/2))m='<mfrac><msqrt><mn>2</mn></msqrt><mn>2</mn></mfrac>';
+  else return cellM(v);
+  return neg?'<mrow><mo>−</mo>'+m+'</mrow>':m;}
+function MX(M,hl){return MM(M.map(function(r){return r.map(xcell);}),hl);}
+function xe(v){var a=Math.abs(v);return a<1e-12||near(a,1)||near(a,0.5)||isX(v)||exv(v);}
+function nt(M){return M.every(function(r){return r.every(xe);})?'':' (소수로 적은 성분은 소수 여섯 자리에서 반올림한 값입니다)';}
+function acd(u,w){var c=dt(u,w)/(nrm(u)*nrm(w));return Math.acos(clamp(c,-1,1))*180/PI;}
+function zv(v){return [z0(v[0]),z0(v[1])];}
+function dd(v){return fv(z0(v))+'°';}
+function Nd(v){return N6z(z9(v))+'°';}
+function vsub(a,b){return [a[0]-b[0],a[1]-b[1]];}
+function vscl(k,v){return [k*v[0],k*v[1]];}
+function vadd(a,b){return [a[0]+b[0],a[1]+b[1]];}
+function veq(a,b){return near(a[0],b[0])&&near(a[1],b[1]);}
+function extOf(list,base){var e=base||3;list.forEach(function(P){P.forEach(function(q){e=Math.max(e,Math.abs(q[0]),Math.abs(q[1]));});});return e;}
+function circ(P){var x=P.x,i;x.save();x.strokeStyle=P.k.ax;x.lineWidth=1.3;x.setLineDash([4,4]);x.beginPath();x.arc(P.X(0),P.Y(0),P.s,0,7);x.stroke();x.restore();
+  for(i=0;i<P.s*2*PI/4;i++){var an=i*4/P.s;P.pl.push({l:P.X(Math.cos(an))-2,r:P.X(Math.cos(an))+2,t:P.Y(Math.sin(an))-2,b:P.Y(Math.sin(an))+2,w:0.2});}}
+function segP(P,p,q,col,w,dash){var x=P.x;x.save();x.strokeStyle=col;x.lineWidth=w||1.6;if(dash)x.setLineDash(dash);x.beginPath();x.moveTo(P.X(p[0]),P.Y(p[1]));x.lineTo(P.X(q[0]),P.Y(q[1]));x.stroke();x.restore();obsSeg(P.pl,P.X(p[0]),P.Y(p[1]),P.X(q[0]),P.Y(q[1]),P.g.W,P.g.H);}
+
+/* ═════ §1 · 실험 1 ═════ */
+var R1=[{n:'(x, y) → (2x + y, −x + y)',f:function(p){return [2*p[0]+p[1],-p[0]+p[1]];}},
+        {n:'(x, y) → (x + 3, y)',f:function(p){return [p[0]+3,p[1]];}},
+        {n:'(x, y) → (x², y)',f:function(p){return [p[0]*p[0],p[1]];}},
+        {n:'(x, y) → (|x|, y)',f:function(p){return [Math.abs(p[0]),p[1]];}}],K1=0;
+function cex(f){var L=[1,0,-1,2,-2],ks=[2,-1,0.5,-2],i,j,k,l,m,u,v;
+  for(i=0;i<5;i++)for(j=0;j<5;j++)for(k=0;k<5;k++)for(l=0;l<5;l++){u=[L[i],L[j]];v=[L[k],L[l]];if(!veq(f(vadd(u,v)),vadd(f(u),f(v))))return {t:1,u:u,v:v};}
+  for(k=0;k<5;k++)for(l=0;l<5;l++)for(m=0;m<4;m++){v=[L[k],L[l]];if(!veq(f(vscl(ks[m],v)),vscl(ks[m],f(v))))return {t:2,v:v,k:ks[m]};}
+  return null;}
+function draw1(){
+  var f=R1[K1].f,u=[sv('u1x'),sv('u1y')],v=[sv('v1x'),sv('v1y')],k=sv('k1'),rows=[],P,c,uv=vadd(u,v),kv=vscl(k,v),Tu=f(u),Tv=f(v),Tuv=f(uv),sumT=vadd(Tu,Tv),Tkv=f(kv),kTv=vscl(k,Tv),o=f([0,0]),ok1,ok2,cx;
+  out('u1xo',fv(u[0]));out('u1yo',fv(u[1]));out('v1xo',fv(v[0]));out('v1yo',fv(v[1]));out('k1o',fv(k));
+  ok1=veq(Tuv,sumT);ok2=veq(Tkv,kTv);
+  P=PL('cv1',autoR(extOf([[u,v,uv,kv,Tu,Tv,Tuv,sumT,Tkv,kTv]],3)));c=P.k;
+  vecP(P,u[0],u[1],c.ax,2);vecP(P,v[0],v[1],c.ax,2);
+  dotP(P,Tu[0],Tu[1],3.5,c.ax);dotP(P,Tv[0],Tv[1],3.5,c.ax);
+  dotP(P,Tuv[0],Tuv[1],6,c.f);dotP(P,sumT[0],sumT[1],10,c.r,true);
+  dotP(P,Tkv[0],Tkv[1],6,c.b);dotP(P,kTv[0],kTv[1],10,c.p,true);
+  lblP(P,'u',u[0],u[1],c.soft,true);lblP(P,'v',v[0],v[1],c.soft,true);lblP(P,'T(u)',Tu[0],Tu[1],c.soft,false);lblP(P,'T(v)',Tv[0],Tv[1],c.soft,false);
+  lblP(P,'T(u + v)',Tuv[0],Tuv[1],c.f,true);lblP(P,'T(u) + T(v)',sumT[0],sumT[1],c.r,true);lblP(P,'T(kv)',Tkv[0],Tkv[1],c.b,true);lblP(P,'kT(v)',kTv[0],kTv[1],c.p,true);
+  rows.push('<span>규칙 T : '+R1[K1].n+(K1===0?' (행렬 '+MM([[2,1],[-1,1]])+' 을 곱한 것)':'')+' , 원점의 행선지 T(0, 0) = '+vtxt(o)+(near(o[0],0)&&near(o[1],0)?'':' — 원점이 제자리에 있지 않습니다')+'</span>');
+  rows.push('<span>u '+vtxt(u)+' , v '+vtxt(v)+' , u + v '+vtxt(uv)+' → T(u) '+vtxt(Tu)+' , T(v) '+vtxt(Tv)+'</span>');
+  rows.push('<span>첫째 성질 — T(u + v) '+vtxt(Tuv)+' , T(u) + T(v) '+vtxt(sumT)+' '+ok(ok1)+'</span>');
+  rows.push('<span>실수배 k '+fv(k)+' : kv '+vtxt(kv)+' → T(kv) '+vtxt(Tkv)+' , kT(v) '+vtxt(kTv)+' '+ok(ok2)+'</span>');
+  cx=K1===0?null:cex(f);
+  if(K1===0)rows.push('<span>이 규칙은 행렬 꼴이어서 §1 의 문자 계산으로 두 성질이 항상 성립한다는 것이 증명되어 있고, 위의 두 값이 같은 것은 그 숫자 시험입니다.</span>');
+  else{
+    if(!ok1||!ok2)rows.push('<span>'+(!ok1&&!ok2?'두 성질이':(!ok1?'첫째 성질이':'둘째 성질이'))+' 깨졌으므로 이 규칙은 일차변환이 아닙니다(반례 하나로 충분합니다).</span>');
+    else rows.push('<span>이 숫자에서는 두 성질이 우연히 성립합니다. 그러나 '+(cx?(cx.t===1?'u '+vtxt(cx.u)+' , v '+vtxt(cx.v)+' 에서 첫째 성질이 깨지고':'v '+vtxt(cx.v)+' , k '+fv(cx.k)+' 에서 둘째 성질이 깨지므로'):'')+' 이 규칙은 일차변환이 아닙니다.</span>');
+    if(cx)rows.push('<span>깨지는 예 — '+(cx.t===1?'u '+vtxt(cx.u)+' , v '+vtxt(cx.v)+' 이면 T(u + v) '+vtxt(f(vadd(cx.u,cx.v)))+' , T(u) + T(v) '+vtxt(vadd(f(cx.u),f(cx.v))):'v '+vtxt(cx.v)+' , k '+fv(cx.k)+' 이면 T(kv) '+vtxt(f(vscl(cx.k,cx.v)))+' , kT(v) '+vtxt(vscl(cx.k,f(cx.v))))+'</span>');}
+  rows.push(base2(K1===0&&u[0]===2&&u[1]===1&&v[0]===-1&&v[1]===2&&k===2,'첫째 규칙, u = (2, 1), v = (−1, 2), k = 2'));
+  rd('rd1',row(rows));}
+
+/* ═════ §2 · 실험 2 ═════ */
+function draw2(){
+  var th=sv('th2'),x=sv('x2'),y=sv('y2'),M=Rm(th),v=[x,y],Rv=mapv(M,v),rows=[],P,k,img=TRI.map(function(p){return mapv(M,p);}),c=M[0][0],s=M[1][0],i,d,det,p1=TRI[1],Rp=mapv(M,p1),cxv;
+  out('th2o',fv(th)+'°');out('x2o',fv(x));out('y2o',fv(y));
+  P=PL('cv2',5);DR.cv2=P;k=P.k;circ(P);
+  polyP(P,TRI,null,k.ax,1.6,[5,4]);polyP(P,img,rgba(k.f,0.18),k.f,2.4);
+  vecP(P,M[0][0],M[1][0],k.b,3);vecP(P,M[0][1],M[1][1],k.d,3);
+  vecP(P,x,y,k.r,2.4);vecP(P,Rv[0],Rv[1],k.p,2.4);dotP(P,x,y,5,k.r);dotP(P,Rv[0],Rv[1],5,k.p);
+  lblP(P,'Re₁',M[0][0],M[1][0],k.b,true);lblP(P,'Re₂',M[0][1],M[1][1],k.d,true);lblP(P,'v',x,y,k.r,true);lblP(P,'Rv',Rv[0],Rv[1],k.p,true);
+  rows.push('<span>'+bv('R')+'('+fv(th)+'°) = '+MX(M)+nt(M)+'</span>');
+  rows.push('<span>첫째 열 — cos θ '+Xq(c)+' , sin θ '+Xq(s)+' , 이 점의 원점에서의 거리 '+N6(nrm([c,s]))+' (단위원 위의 점)</span>');
+  if(nrm(v)>0){d=degN(angF(Rv)-angF(v));
+    rows.push('<span>점 '+bv('v')+' '+vtxt(v)+' 의 방향 '+Nd(angF(v))+' , 옮긴 점 '+vlq(Rv)+' 의 방향 '+Nd(angF(Rv))+' → 방향 차이 '+Nd(d)+' '+ok(Math.abs(degN(d-th))<1e-9)+' (θ = '+fv(th)+'° 와 같습니다)</span>');
+    rows.push('<span>길이 — '+bv('v')+' '+N6(nrm(v))+' , 옮긴 뒤 '+N6(nrm(Rv))+' '+ok(near(nrm(v),nrm(Rv)))+'</span>');}
+  else rows.push('<span>점 '+bv('v')+' 가 원점이어서 방향과 길이를 견줄 수 없습니다(원점은 어떤 θ 에서도 제자리입니다).</span>');
+  rows.push('<span>내적 — '+bv('v')+' · (3, 1) '+N6z(dt(v,p1))+' , 둘을 옮긴 뒤의 내적 '+N6z(dt(Rv,Rp))+' '+ok(near(dt(v,p1),dt(Rv,Rp)))+' (길이와 각이 그대로이면 내적도 그대로입니다)</span>');
+  det=c*c-(-s)*s;
+  rows.push('<span>삼각형 넓이 — 꼭짓점으로 잰 처음 넓이 '+N6(tar(TRI))+' , 돌린 뒤 '+N6z(tar(img))+' , 비 '+N6z(tar(img)/tar(TRI))+' , 행렬식 cos θ · cos θ − (−sin θ)(sin θ) '+N6z(det)+' '+ok(near(tar(img)/tar(TRI),det))+'</span>');
+  cxv=vadd(vscl(x,[1,0]),[0,0]);
+  rows.push('<span>10장 곱셈 규칙 — (cos θ + i sin θ)(x + y i) = (x cos θ − y sin θ) + (x sin θ + y cos θ) i , 점으로 읽으면 '+vlq([x*c-y*s,x*s+y*c])+' '+ok(veq([x*c-y*s,x*s+y*c],Rv))+' (행렬로 옮긴 점과 같습니다)</span>');
+  rows.push('<span>'+(th===0?'θ = 0° 는 돌리지 않는 변환이어서 모든 점이 제자리입니다.':(Math.abs(Math.abs(th)-180)<1e-9?'θ = '+fv(th)+'° 는 반 바퀴여서 모든 점이 원점 반대편의 같은 거리인 점으로 갑니다.':(th>0?'θ 가 양수여서 반시계 방향으로 돌았습니다.':'θ 가 음수여서 시계 방향으로 돌았습니다.')))+'</span>');
+  rows.push(base2(th===30&&x===2&&y===1,'θ = 30°, v = (2, 1)'));
+  rd('rd2',row(rows));}
+
+/* ═════ §3 · 실험 3 ═════ */
+function draw3(){
+  var ph=sv('ph3'),x=sv('x3'),y=sv('y3'),M=Fm(ph),v=[x,y],Fv=mapv(M,v),rows=[],P,k,img=TRI.map(function(p){return mapv(M,p);}),dir=[cosd(ph),sind(ph)],mid=[(x+Fv[0])/2,(y+Fv[1])/2],det=M[0][0]*M[1][1]-M[0][1]*M[1][0],nm='',FF=mmul(M,M),onl=Math.abs(x*dir[1]-y*dir[0])<1e-9;
+  out('ph3o',fv(ph)+'°');out('x3o',fv(x));out('y3o',fv(y));
+  if(ph===0)nm=' (x축에 비추는 거울)';else if(ph===90)nm=' (y축에 비추는 거울)';else if(ph===45)nm=' (x 와 y 를 맞바꾸는 y = x 거울)';else if(ph===135)nm=' (y = −x 거울)';
+  P=PL('cv3',5);DR.cv3=P;k=P.k;
+  lineP(P,0,0,dir[0],dir[1],k.p,2.2,[8,5]);
+  polyP(P,TRI,null,k.ax,1.6,[5,4]);polyP(P,img,rgba(k.f,0.18),k.f,2.4);
+  if(!onl)segP(P,v,Fv,k.ax,1.4,[3,4]);
+  vecP(P,x,y,k.r,2.4);vecP(P,Fv[0],Fv[1],k.b,2.4);dotP(P,x,y,5,k.r);dotP(P,Fv[0],Fv[1],5,k.b);
+  if(!onl)dotP(P,mid[0],mid[1],3.5,k.p);
+  lblP(P,'v',x,y,k.r,true);lblP(P,'Fv',Fv[0],Fv[1],k.b,true);
+  rows.push('<span>'+bv('F')+'('+fv(ph)+'°) = '+MX(M)+nt(M)+nm+'</span>');
+  rows.push('<span>행렬식 ad − bc 를 반올림 전 성분으로 계산하면 '+N6z(det)+' '+ok(near(det,-1))+' (넓이는 그대로이고 부호가 음수여서 뒤집힙니다)</span>');
+  if(nrm(v)===0)rows.push('<span>점 '+bv('v')+' 가 원점이어서 거울 위에 있고 제자리입니다.</span>');
+  else{
+    rows.push('<span>점 '+bv('v')+' '+vtxt(v)+' 의 거울상 '+bv('F')+bv('v')+' '+vlq(Fv)+' , 길이 '+N6(nrm(v))+' 와 '+N6(nrm(Fv))+' '+ok(near(nrm(v),nrm(Fv)))+'</span>');
+    if(onl)rows.push('<span>점 '+bv('v')+' 가 거울 직선 위에 있어서 거울상이 자기 자신입니다(선분 vFv 가 한 점으로 줄어 방향이 정해지지 않습니다).</span>');
+    else rows.push('<span>거울 조건 — 선분 v–Fv 의 방향과 거울 방향 (cos φ, sin φ) 의 내적 '+N6z(z9(dt(vsub(Fv,v),dir)))+' '+ok(Math.abs(dt(vsub(Fv,v),dir))<1e-9)+' (수직), 중점 '+vlq(mid)+' 와 거울 방향의 넓이(21장 §4) '+N6z(z9(mid[0]*dir[1]-mid[1]*dir[0]))+' '+ok(Math.abs(mid[0]*dir[1]-mid[1]*dir[0])<1e-9)+' (중점이 거울 위)</span>');}
+  rows.push('<span>두 번 비추기 — '+bv('F')+'('+bv('F')+bv('v')+') '+vlq(mapv(M,Fv))+' '+ok(veq(mapv(M,Fv),v))+' , '+bv('F')+bv('F')+' = '+MX(FF)+' '+ok(isI(FF.map(function(r){return r.map(function(q){return Math.round(q*1e9)/1e9;});})))+'</span>');
+  rows.push('<span>삼각형을 꼭짓점 순서대로 재면 처음 '+N6(tar(TRI))+' , 비춘 뒤 '+N6z(tar(img))+' , 비 '+N6z(tar(img)/tar(TRI))+' '+ok(near(tar(img)/tar(TRI),det))+' — 부호가 바뀌어 꼭짓점이 도는 방향이 반시계에서 시계로 뒤집혔습니다.</span>');
+  rows.push(base2(ph===20&&x===1&&y===2,'φ = 20°, v = (1, 2)'));
+  rd('rd3',row(rows));}
+
+/* ═════ §4 · 실험 4 ═════ */
+function draw4(){
+  var p=sv('p4'),q=sv('q4'),S=[[p,0],[0,q]],img=TRI.map(function(w){return mapv(S,w);}),rows=[],P,k,det=p*q,ar=tar(img),rat=ar/tar(TRI),ln=[],i,L0=[],L1=[],rs=[],same,a0,a1,u0,w0,u1,w1;
+  out('p4o',fv(p));out('q4o',fv(q));
+  P=PL('cv4',autoR(extOf([img,TRI,[[p,0],[0,q]]],3)));k=P.k;
+  polyP(P,TRI,null,k.ax,1.6,[5,4]);polyP(P,img,rgba(k.f,0.18),k.f,2.4);
+  vecP(P,p,0,k.b,3);vecP(P,0,q,k.d,3);
+  lblP(P,'Se₁',p,0,k.b,true);lblP(P,'Se₂',0,q,k.d,true);
+  rows.push('<span>'+bv('S')+' = '+MM([[p,0],[0,q]])+' , 행렬식 p q = '+pn(p)+' × '+pn(q)+' = '+fv(det)+'</span>');
+  rows.push('<span>꼭짓점의 행선지 — (1, 0) → '+vtxt(img[0])+' , (3, 1) → '+vtxt(img[1])+' , (1, 2) → '+vtxt(img[2])+'</span>');
+  rows.push('<span>삼각형 넓이를 꼭짓점으로 직접 재면 처음 '+N6(tar(TRI))+' , 옮긴 뒤 '+N6z(ar)+' , 비 '+N6z(rat)+' , 행렬식 '+fv(det)+' '+ok(near(rat,det))+' (부호까지 같습니다)</span>');
+  rows.push('<span>'+(det>0?'행렬식이 양수여서 꼭짓점이 도는 방향이 그대로입니다.':(det<0?'행렬식이 음수여서 꼭짓점이 도는 방향이 뒤집혔습니다.':'행렬식이 0 이어서 삼각형이 선분이나 점으로 납작해졌고 넓이가 0 입니다.'))+'</span>');
+  for(i=0;i<3;i++){var A=TRI[i],B=TRI[(i+1)%3],A1=img[i],B1=img[(i+1)%3];L0.push(nrm(vsub(B,A)));L1.push(nrm(vsub(B1,A1)));rs.push(L1[i]/L0[i]);}
+  same=near(rs[0],rs[1])&&near(rs[1],rs[2]);
+  if(L1[0]<1e-9&&L1[1]<1e-9&&L1[2]<1e-9)rows.push('<span>세 꼭짓점이 모두 한 점으로 모여 변의 길이가 모두 0 입니다.</span>');
+  else if(same&&rs[0]>1e-9)rows.push('<span>세 변의 길이 비 — '+N6(rs[0])+' , '+N6(rs[1])+' , '+N6(rs[2])+' → 세 비가 모두 같아 6장의 닮음입니다(모양은 그대로, 크기만 바뀝니다).</span>');
+  else rows.push('<span>세 변의 길이 비 — '+N6z(rs[0])+' , '+N6z(rs[1])+' , '+N6z(rs[2])+' → 비가 서로 달라 닮음이 아닙니다(모양이 찌그러졌습니다).</span>');
+  u0=vsub(TRI[1],TRI[0]);w0=vsub(TRI[2],TRI[0]);u1=vsub(img[1],img[0]);w1=vsub(img[2],img[0]);
+  if(nrm(u1)>1e-9&&nrm(w1)>1e-9){a0=acd(u0,w0);a1=acd(u1,w1);rows.push('<span>꼭짓점 (1, 0) 에서 두 변이 이루는 각(9장 §5 의 내적으로 잼) — 처음 '+Nd(a0)+' , 옮긴 뒤 '+Nd(a1)+' '+(near(a0,a1)?'로 그대로입니다 '+ok(true):'로 바뀌었습니다')+'</span>');}
+  else rows.push('<span>옮긴 삼각형의 한 변이 한 점으로 줄어 꼭짓점의 각을 말할 수 없습니다.</span>');
+  rows.push(base2(p===2&&q===0.5,'p = 2, q = 0.5'));
+  rd('rd4',row(rows));}
+
+/* ═════ §5 · 실험 5, 6 ═════ */
+function draw5(){
+  var t1=sv('t51'),t2=sv('t52'),R1m=Rm(t1),R2m=Rm(t2),PR=mmul(R2m,R1m),RS=Rm(t1+t2),RR=mmul(R1m,R2m),rows=[],P,k,im1=TRI.map(function(p){return mapv(R1m,p);}),im2=TRI.map(function(p){return mapv(R2m,mapv(R1m,p));}),p0=TRI[1],ch,one,sm;
+  out('t51o',fv(t1)+'°');out('t52o',fv(t2)+'°');
+  P=PL('cv5',5);k=P.k;circ(P);
+  polyP(P,TRI,null,k.ax,1.6,[5,4]);polyP(P,im1,rgba(k.b,0.12),k.b,1.8);polyP(P,im2,rgba(k.f,0.18),k.f,2.4);
+  rows.push('<span>'+bv('R')+'(θ₂)'+bv('R')+'(θ₁) = '+MX(R2m)+MX(R1m)+' = '+MX(PR)+nt(R1m.concat(R2m,PR))+'</span>');
+  rows.push('<span>1행 1열 (반올림 전 값으로 계산) — cos θ₂ cos θ₁ − sin θ₂ sin θ₁ = '+pn(R2m[0][0])+' × '+pn(R1m[0][0])+' − '+pn(R2m[1][0])+' × '+pn(R1m[1][0])+' '+N6z(PR[0][0])+' , cos(θ₁ + θ₂) '+N6z(RS[0][0])+' '+ok(near(PR[0][0],RS[0][0]))+'</span>');
+  rows.push('<span>2행 1열 (반올림 전 값으로 계산) — sin θ₂ cos θ₁ + cos θ₂ sin θ₁ '+N6z(PR[1][0])+' , sin(θ₁ + θ₂) '+N6z(RS[1][0])+' '+ok(near(PR[1][0],RS[1][0]))+'</span>');
+  rows.push('<span>곱 전체와 각을 더해 만든 '+bv('R')+'(θ₁ + θ₂) = '+MX(RS)+' 는 네 칸이 모두 같습니다 '+ok(meq(PR,RS))+'</span>');
+  ch=mapv(R2m,mapv(R1m,p0));one=mapv(PR,p0);
+  rows.push('<span>점 (3, 1) 을 차례로 옮기면 '+bv('R')+'(θ₁) 로 '+vlq(mapv(R1m,p0))+' , 이어서 '+bv('R')+'(θ₂) 로 '+vlq(ch)+' , 곱 행렬로 한 번에 옮기면 '+vlq(one)+' '+ok(veq(ch,one))+'</span>');
+  rows.push('<span>순서를 바꾼 '+bv('R')+'(θ₁)'+bv('R')+'(θ₂) 도 같은 행렬입니까? '+ok(meq(PR,RR))+' (θ₁ + θ₂ = θ₂ + θ₁ 이므로 회전끼리는 순서를 바꿔도 같습니다)</span>');
+  sm=t1+t2;
+  rows.push('<span>각의 합 θ₁ + θ₂ = '+fv(sm)+'° '+(Math.abs(degN(sm))<1e-9?'는 한 바퀴(360°)의 배수여서 합성이 모든 점을 제자리에 두는 변환(단위행렬)입니다.':'이어서 두 번 돈 결과는 한 번 '+fv(degN(sm))+'° 돈 것과 같은 변환입니다(360° 의 배수를 덜어 낸 각).')+'</span>');
+  rows.push(base2(t1===60&&t2===-30,'θ₁ = 60°, θ₂ = −30°'));
+  rd('rd5',row(rows));}
+function draw6(){
+  var th=sv('th6'),ph=sv('ph6'),Rt=Rm(th),Fp=Fm(ph),FR=mmul(Fp,Rt),RF=mmul(Rt,Fp),rows=[],P,k,i1=TRI.map(function(p){return mapv(FR,p);}),i2=TRI.map(function(p){return mapv(RF,p);}),dir=[cosd(ph),sind(ph)],p0=TRI[1],dn=0,m,n,a,b;
+  out('th6o',fv(th)+'°');out('ph6o',fv(ph)+'°');
+  P=PL('cv6',5);k=P.k;
+  lineP(P,0,0,dir[0],dir[1],k.p,2,[8,5]);
+  polyP(P,TRI,null,k.ax,1.6,[5,4]);polyP(P,i1,rgba(k.f,0.18),k.f,2.4);polyP(P,i2,null,k.b,2.4,[7,5]);
+  for(m=0;m<2;m++)for(n=0;n<2;n++)if(!near(FR[m][n],RF[m][n]))dn++;
+  rows.push('<span>'+bv('R')+'('+fv(th)+'°) = '+MX(Rt)+' , '+bv('F')+'('+fv(ph)+'°) = '+MX(Fp)+nt(Rt.concat(Fp))+'</span>');
+  rows.push('<span>회전 먼저, 거울 나중 '+bv('F')+bv('R')+' = '+MX(FR)+' , 거울 먼저, 회전 나중 '+bv('R')+bv('F')+' = '+MX(RF)+nt(FR.concat(RF))+'</span>');
+  rows.push('<span>'+(dn===0?'두 곱은 네 칸이 모두 같습니다. 두 삼각형이 같은 자리에 놓였습니다.':'두 곱은 네 칸 중 '+dn+'칸이 다릅니다. 순서를 바꾸면 삼각형이 다른 자리에 놓이는, 서로 다른 변환입니다.')+'</span>');
+  a=mapv(Fp,mapv(Rt,p0));b=mapv(FR,p0);
+  rows.push('<span>점 (3, 1) — 회전 먼저 '+vlq(mapv(Rt,p0))+' , 이어서 거울 '+vlq(a)+' , 곱 '+bv('F')+bv('R')+' 로 한 번에 '+vlq(b)+' '+ok(veq(a,b))+'</span>');
+  a=mapv(Rt,mapv(Fp,p0));b=mapv(RF,p0);
+  rows.push('<span>점 (3, 1) — 거울 먼저 '+vlq(mapv(Fp,p0))+' , 이어서 회전 '+vlq(a)+' , 곱 '+bv('R')+bv('F')+' 로 한 번에 '+vlq(b)+' '+ok(veq(a,b))+'</span>');
+  rows.push('<span>행렬식 — '+bv('F')+bv('R')+' '+N6z(FR[0][0]*FR[1][1]-FR[0][1]*FR[1][0])+' , '+bv('R')+bv('F')+' '+N6z(RF[0][0]*RF[1][1]-RF[0][1]*RF[1][0])+' (둘 다 뒤집힘이 하나 들어 있어 부호가 음수입니다)</span>');
+  if(dn===0)rows.push('<span>'+(Math.abs(sind(th))<1e-12?'θ = '+fv(th)+'° 는 '+(Math.abs(th)<1e-9?'돌리지 않는 변환':'원점 반대편으로 보내는 변환')+'이어서 거울과 순서를 바꿔도 같습니다.':'이 짝에서는 순서를 바꿔도 같습니다.')+'</span>');
+  rows.push(base2(th===90&&ph===0,'θ = 90°, φ = 0°'));
+  rd('rd6',row(rows));}
+
+/* ═════ §6 · 실험 7 ═════ */
+var K7=0,T7X=null,D7=[],N7=['늘임 (2 1 / 1 2)','회전','거울','밀기 (1 1 / 0 1)','모두 3배 (3 0 / 0 3)','비스듬한 늘임 (1 2 / 0 3)'];
+function A7(){var g=sv('g7');return K7===0?[[2,1],[1,2]]:(K7===1?Rm(g):(K7===2?Fm(g):(K7===3?[[1,1],[0,1]]:(K7===4?[[3,0],[0,3]]:[[1,2],[0,3]]))));}
+function ev7(a,b,c,d,l){if(Math.abs(b)>1e-12)return [b,l-a];if(Math.abs(c)>1e-12)return [l-d,c];if(near(l,a)&&!near(a,d))return [1,0];if(near(l,d)&&!near(a,d))return [0,1];return [1,0];}
+function draw7(){
+  var A=A7(),a=zz(A[0][0]),b=zz(A[0][1]),c=zz(A[1][0]),d=zz(A[1][1]),t=T7X!==null?T7X:sv('t7'),trc=a+d,det=a*d-b*c,disc=trc*trc-4*det,rows=[],P,k,v=[cosd(t),sind(t)],Av=mapv(A,v),dirs=[],allD=false,ls=[],sq,g=sv('g7'),ar;
+  if(Math.abs(disc)<1e-9)disc=0;
+  out('t7o',(Math.abs(t-Math.round(t))<1e-9?fv(Math.round(t)):fm(t,1))+'°');out('g7o',fv(g)+'°');
+  if(disc>0){sq=Math.sqrt(disc);ls=[(trc+sq)/2,(trc-sq)/2];}
+  else if(disc===0){ls=[trc/2];if(Math.abs(b)<1e-12&&Math.abs(c)<1e-12)allD=true;}
+  if(!allD)dirs=ls.map(function(l){var vv=ev7(a,b,c,d,l);return {lam:l,v:vv,ang:ang180(vv)};});
+  D7=dirs;
+  P=PL('cv7',autoR(Math.max(1.3,nrm(Av))));k=P.k;circ(P);
+  dirs.forEach(function(D){var n=nrm(D.v);lineP(P,0,0,D.v[0]/n,D.v[1]/n,k.r,2.4,[8,5]);});
+  vecP(P,v[0],v[1],k.b,3);vecP(P,Av[0],Av[1],k.p,3);dotP(P,v[0],v[1],4.5,k.b);dotP(P,Av[0],Av[1],4.5,k.p);
+  lblP(P,'v',v[0],v[1],k.b,true);lblP(P,'Av',Av[0],Av[1],k.p,true);
+  rows.push('<span>'+bv('A')+' = '+MX([[a,b],[c,d]])+nt([[a,b],[c,d]])+(K7===1?' (회전각 '+fv(g)+'°)':(K7===2?' (거울 직선의 방향각 '+fv(g)+'°)':''))+'</span>');
+  rows.push('<span>대각합 a + d '+N6z(trc)+' , 행렬식 ad − bc '+N6z(det)+' , 판별식 (a + d)² − 4(ad − bc) '+N6z(disc)+'</span>');
+  if(K7===1)rows.push('<span>회전은 a + d = 2 cos θ, ad − bc = 1 이어서 판별식이 4 cos²θ − 4 = −4 sin²θ 입니다. 숫자로 −4 × '+pn(sind(g))+'² '+N6z(-4*sind(g)*sind(g))+' '+ok(near(-4*sind(g)*sind(g),disc))+'</span>');
+  if(disc<0)rows.push('<span>판별식이 음수여서 실수 고유값이 없습니다. 어떤 벡터도 '+bv('A')+bv('v')+' 가 '+bv('v')+' 와 한 직선 위에 놓이지 않고, 그래서 방향을 고르는 두 단추는 눌리지 않습니다.</span>');
+  else if(allD)rows.push('<span>판별식이 0 이고 b = 0, c = 0 이어서 '+bv('A')+' 는 '+(Math.abs(trc)<1e-12?'모든 점을 원점으로 보내는 영행렬입니다.':(near(trc,2)?'모든 점을 제자리에 두는 단위행렬입니다.':(near(trc,-2)?'모든 점을 원점 반대편의 같은 거리인 점으로 보내는 행렬(원점 둘레로 180° 돌리는 행렬)입니다.':'모든 점을 원점에서의 거리가 '+fv(Math.abs(trc/2))+' 배가 되도록 '+(trc>0?'같은 방향으로':'반대 방향으로')+' 옮기는 행렬입니다.')))+' 모든 방향의 벡터가 고유벡터이고 고유값은 '+fv(trc/2)+' 입니다. 그래서 방향을 고르는 두 단추는 눌리지 않습니다.</span>');
+  else{
+    if(disc>0)rows.push('<span>근의 공식 λ = (a + d ± √판별식) ÷ 2 = ('+fv(trc)+' ± √'+fv(disc)+') ÷ 2 이므로 고유값은 '+lst(ls)+'</span>');
+    else rows.push('<span>판별식이 0 이어서 고유값은 '+fv(ls[0])+' 하나입니다(겹근).</span>');
+    dirs.forEach(function(D){var Avv=mapv(A,D.v),lv=vscl(D.lam,D.v);
+      rows.push('<span>고유값 λ '+N6z(D.lam)+' 의 고유벡터 — ('+bv('A')+' − λ'+bv('I')+')'+bv('v')+' = '+bv('0')+' 을 풀어 '+bv('v')+' '+vlq(D.v)+' , 이 직선의 방향 '+Nd(D.ang)+' . '+bv('A')+bv('v')+' '+vlq(Avv)+' , λ'+bv('v')+' '+vlq(lv)+' '+ok(veq(Avv,lv))+' (두 값이 같습니다)</span>');});
+    if(K7===2&&dirs.length===2){var gm=((g%180)+180)%180,i1,i2;i1=dirs[0].lam>dirs[1].lam?0:1;i2=1-i1;
+      rows.push('<span>거울 직선의 방향각 φ '+Nd(gm)+' 와 고유값 1 의 방향 '+Nd(dirs[i1].ang)+' '+ok(Math.abs(degN(gm-dirs[i1].ang))<1e-9||Math.abs(Math.abs(degN(gm-dirs[i1].ang))-180)<1e-9)+' (거울 위의 벡터는 제자리) , 고유값 −1 의 방향 '+Nd(dirs[i2].ang)+' = φ + 90° 를 180° 로 나눈 나머지 '+Nd((gm+90)%180)+' '+ok(Math.abs(degN(dirs[i2].ang-(gm+90)%180))<1e-9||Math.abs(Math.abs(degN(dirs[i2].ang-(gm+90)%180))-180)<1e-9)+' (거울에 수직인 벡터는 반대편으로 뒤집힘)</span>');}
+    if(dirs.length)rows.push('<span>직선의 방향은 양의 가로축에서 반시계로 0° 이상 180° 미만으로 잰 각이어서, 벡터 '+bv('v')+' 와 반대쪽 벡터 −'+bv('v')+' 가 같은 값입니다.</span>');
+    if(dirs.some(function(D){return Math.abs(D.ang-Math.round(D.ang))>1e-9;}))rows.push('<span>고유 방향이 정수 각이 아니어서 눈금이 1° 단위인 막대로는 그 자리에 정확히 놓을 수 없습니다. 가장 가까운 눈금에서는 넓이가 0 에 가까울 뿐 0 이 아니고, 「정확한 방향으로」 단추가 그 정확한 방향에 놓습니다.</span>');
+    if(disc===0)rows.push('<span>겹근이어서 방향이 하나뿐이고, 그래서 「둘째 고유벡터」 단추는 눌리지 않습니다.</span>');}
+  ar=Math.abs(v[0]*Av[1]-v[1]*Av[0]);
+  rows.push('<span>지금 '+bv('v')+' '+vlq(v)+' (방향 '+Nd(t)+' , 길이 1), '+bv('A')+bv('v')+' '+vlq(Av)+'</span>');
+  rows.push('<span>'+bv('v')+' 와 '+bv('A')+bv('v')+' 를 두 변으로 하는 평행사변형의 넓이(21장 §4) '+N6z(z9(ar))+(ar<1e-9?' — 0 이어서 '+bv('A')+bv('v')+' 가 '+bv('v')+' 와 한 직선 위에 있습니다. 이때 배율 λ = ('+bv('A')+bv('v')+') · '+bv('v')+' ÷ ('+bv('v')+' · '+bv('v')+') '+N6z(z9(dt(Av,v)))+(allD||ls.some(function(l){return near(l,dt(Av,v));})?' '+ok(true)+' (고유값 가운데 하나입니다)':' '+ok(false))+'</span>':' — 0 이 아니어서 아직 한 직선 위가 아닙니다. 이 값이 0 이 되는 방향이 고유벡터의 방향입니다.'+(disc<0?' 이 변환에서는 어느 방향에서도 0 이 되지 않습니다.':'')+'</span>'));
+  [].forEach.call($('eg7').children,function(bt,n){bt.disabled=!dirs[n];});
+  rows.push(base2(K7===0&&t===20&&T7X===null,'A = (2 1 / 1 2), 방향 20°'));
+  rd('rd7',row(rows));}
+function sel7(i){K7=i;T7X=null;var gc=$('gc7'),el=$('g7');
+  gc.hidden=!(i===1||i===2);
+  if(i===1){el.min='-180';el.max='180';el.step='5';el.value='60';$('gl7').textContent='회전각 θ (도)';}
+  if(i===2){el.min='0';el.max='175';el.step='5';el.value='20';$('gl7').textContent='거울 직선의 방향각 φ (도)';}
+  draw7();}
+
+/* ═════ §8 · 실험 8 ═════ */
+function draw8(){
+  var v1=[sv('a8x'),sv('a8y')],v2=[sv('b8x'),sv('b8y')],rows=[],P,k,n1=nrm(v1),e1,t,pj,u2,n2,e2,Q,det,ph,ext=Math.max(3,nrm(v1),nrm(v2));
+  out('a8xo',fv(v1[0]));out('a8yo',fv(v1[1]));out('b8xo',fv(v2[0]));out('b8yo',fv(v2[1]));
+  P=PL('cv8',autoR(ext));k=P.k;
+  vecP(P,v1[0],v1[1],k.ax,3);vecP(P,v2[0],v2[1],k.d,3);lblP(P,'v₁',v1[0],v1[1],k.soft,true);lblP(P,'v₂',v2[0],v2[1],k.d,true);
+  if(n1<1e-12){rows.push('<span>v₁ 가 영벡터여서 방향이 없고 첫째 화살표를 만들 수 없습니다. v₁ 의 성분을 0 이 아닌 값으로 바꾸세요.</span>');}
+  else{
+    e1=vscl(1/n1,v1);t=dt(v2,e1);pj=vscl(t,e1);u2=vsub(v2,pj);n2=nrm(u2);
+    segP(P,[0,0],pj,k.b,2.4,[6,4]);
+    rows.push('<span>'+bv('v')+'₁ 의 길이 |v₁| '+N6(n1)+' , '+bv('e')+'₁ = v₁ ÷ |v₁| '+vlq(e1)+' , 길이 '+N6(nrm(e1))+'</span>');
+    rows.push('<span>덜어 낼 양 v₂ · e₁ '+N6z(t)+' , 덜어 낼 성분 (v₂ · e₁)e₁ '+vlq(pj)+'</span>');
+    if(n2<1e-9){rows.push('<span>v₂ 가 v₁ 과 한 직선 위에 있어서 v₁ 방향의 성분을 덜어 내면 영벡터 '+vlq(u2)+' 가 남습니다. 길이 1 로 만들 방향이 없어 둘째 화살표를 만들 수 없습니다.</span>');vecP(P,e1[0],e1[1],k.r,3);lblP(P,'e₁',e1[0],e1[1],k.r,true);}
+    else{
+      e2=vscl(1/n2,u2);Q=[[e1[0],e2[0]],[e1[1],e2[1]]];det=Q[0][0]*Q[1][1]-Q[0][1]*Q[1][0];ph=angF(e1);
+      vecP(P,u2[0],u2[1],k.p,3);vecP(P,e1[0],e1[1],k.r,3.4);vecP(P,e2[0],e2[1],k.r,3.4);
+      lblP(P,'u₂',u2[0],u2[1],k.p,true);lblP(P,'e₁',e1[0],e1[1],k.r,true);lblP(P,'e₂',e2[0],e2[1],k.r,true);
+      rows.push('<span>남은 u₂ = v₂ − (v₂ · e₁)e₁ '+vlq(u2)+' , e₁ 과의 내적 '+N6z(z9(dt(u2,e1)))+' '+ok(Math.abs(dt(u2,e1))<1e-9)+' (수직) , 길이 '+N6(n2)+' , '+bv('e')+'₂ = u₂ ÷ |u₂| '+vlq(e2)+'</span>');
+      rows.push('<span>'+bv('Q')+' = ('+bv('e')+'₁ '+bv('e')+'₂) = '+MM(Q)+(Q.every(function(r){return r.every(exv);})?'':' (소수 여섯 자리에서 반올림한 값)')+' , e₁ · e₂ '+N6z(z9(dt(e1,e2)))+' '+ok(Math.abs(dt(e1,e2))<1e-9)+' , |e₁| '+N6(nrm(e1))+' , |e₂| '+N6(nrm(e2))+' '+ok(near(nrm(e1),1)&&near(nrm(e2),1))+' (정규직교쌍)</span>');
+      rows.push('<span>행렬식 '+N6z(z9(det))+' — '+(det>0?'양수여서 '+bv('Q')+' 는 회전입니다. e₁ 의 방향각 φ '+Nd(ph)+' 로 만든 '+bv('R')+'(φ) 와 네 칸이 모두 같습니다 '+ok(meq(Q,Rm(ph))):'음수여서 '+bv('Q')+' 에는 뒤집힘이 들어 있고 거울입니다. e₁ 의 방향각 φ '+Nd(ph)+' 로 만든 '+bv('F')+'(φ ÷ 2) 와 네 칸이 모두 같습니다 '+ok(meq(Q,Fm(ph/2))))+'</span>');}}
+  rows.push(base2(v1[0]===3&&v1[1]===1&&v2[0]===1&&v2[1]===3,'v₁ = (3, 1), v₂ = (1, 3)'));
+  rd('rd8',row(rows));}
+
+var EXI={},EXN=0,TOL=0.005;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/%/.test(s))return {err:'% 기호는 읽지 않습니다. 20 % 는 0.2 처럼 소수나 분수로 바꿔 적어 주세요.'};
+  if(/[°도]\s*$/.test(s))return {err:'단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 5 × 2 대신 10).'};
+  if(/\d\s+\d+\s*\/\s*\d/.test(s))return {err:'대분수(1 1/4)는 읽지 않습니다. 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이에 띄어쓰기가 있어 하나의 수로 읽을 수 없습니다. 띄어쓰기를 빼고 적어 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. π 를 3.14159… 로 계산한 소수로 적어 주세요(예: π/2 는 1.571).'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1,125 가 아니라 1125 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>'+(it.adv?'심화 문제 ':'문제 ')+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);it.list=list;h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=fj(h);}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+
+function buildAllEx(){
+  var A=[],B=[];
+  /* 1 · §1 어느 규칙이 일차변환인가 */
+  (function(){var fs=[function(p){return [3*p[0]-p[1],2*p[0]+p[1]];},function(p){return [p[0]+2,2*p[1]+1];},function(p){return [p[0]*p[1],p[0]+2*p[1]];},function(p){return [3*p[0]-1,2*p[0]+p[1]*p[1]];}],
+    nm=['(x, y) → (3x − y, 2x + y)','(x, y) → (x + 2, 2y + 1)','(x, y) → (xy, x + 2y)','(x, y) → (3x − 1, 2x + y²)'],o2=fs[1]([0,0]),o4=fs[3]([0,0]),a=fs[2]([1,1]),a2=fs[2]([2,2]);
+    A.push({k:'mc',ref:'§1',q:'다음 규칙 가운데 일차변환(합과 실수배를 지키는 규칙)은 어느 것입니까?',right:nm[0],wrong:[nm[1],nm[2],nm[3]],pos:2,
+      why:'일차변환은 원점을 원점에 두어야 하고 두 성질을 지켜야 합니다. '+nm[1]+' 은 원점이 '+vtxt(o2)+' 로 가므로 아니고, '+nm[3]+' 도 원점이 '+vtxt(o4)+' 로 가므로 아닙니다. '+nm[2]+' 는 u = v = (1, 1) 에서 T(u) + T(v) = '+vtxt(vadd(a,a))+' 인데 T(u + v) = T(2, 2) = '+vtxt(a2)+' 로 달라 첫째 성질이 깨집니다. 남은 <b>'+nm[0]+'</b> 은 x, y 에 수를 곱해 더한 행렬 꼴 '+MM([[3,-1],[2,1]])+' 이어서 일차변환입니다.',okm:'일차변환이면 행렬로 적을 수 있고 원점이 제자리입니다.'});})();
+  /* 2 · §1 두 점의 행선지 */
+  (function(){var c1=[3,1],c2=[-2,4],x=2,y=3,r=vadd(vscl(x,c1),vscl(y,c2)),ans=r[1];
+    A.push({k:'num',ref:'§1',tol:0,q:'일차변환 T 가 <b class="vb">e</b>₁ = (1, 0) 을 (3, 1) 로, <b class="vb">e</b>₂ = (0, 1) 을 (−2, 4) 로 옮깁니다. 점 (2, 3) 의 행선지 T(2, 3) 의 y 성분은 얼마입니까?',ans:ans,
+      why:'(2, 3) = 2<b class="vb">e</b>₁ + 3<b class="vb">e</b>₂ 이고 일차변환이므로 T(2, 3) = 2T(<b class="vb">e</b>₁) + 3T(<b class="vb">e</b>₂) = 2 × '+vtxt(c1)+' + 3 × ('+fv(c2[0])+', '+fv(c2[1])+') = '+vtxt(r)+' 입니다. y 성분은 2 × '+c1[1]+' + 3 × '+c2[1]+' = <b>'+fv(ans)+'</b> 입니다.',okm:'두 기본 화살표의 행선지로 모든 점이 정해집니다.'});})();
+  /* 3 · §2 회전 */
+  (function(){var th=60,p=[4,0],r=mapv(Rm(th),p),ans=+r[1].toFixed(3);
+    A.push({k:'num',ref:'§2',tol:TOL,q:'점 (4, 0) 을 원점 둘레로 반시계 방향 60° 돌립니다. 옮겨진 점의 y 좌표는 얼마입니까? (소수 셋째 자리까지 적으세요)',ans:ans,
+      why:'회전행렬 '+bv('R')+'(60°) = '+MX(Rm(th))+' 에 (4, 0) 을 곱하면 1행은 cos 60° × 4 − sin 60° × 0 = '+fv(r[0])+' , 2행은 sin 60° × 4 + cos 60° × 0 = 4 × (√3 ÷ 2) '+N6(r[1])+' 입니다. 소수 셋째 자리까지 쓰면 y 좌표는 <b>'+fm(ans,3)+'</b> 입니다.',okm:'둘째 행과 곱해 y 좌표를 얻었습니다.'});})();
+  /* 4 · §2 90도 */
+  (function(){var p=[3,-2],r=mapv(Rm(90),p),cw=mapv(Rm(-90),p),half=[-p[0],-p[1]],fx=[p[0],-p[1]],right=vtxt(r),w=[vtxt(cw),vtxt(half),vtxt([p[0],-p[1]*-1])];
+    w[2]=vtxt([-p[0],p[1]]);
+    A.push({k:'mc',ref:'§2',q:'점 (3, −2) 를 원점 둘레로 반시계 방향 90° 돌리면 어느 점이 됩니까?',right:right,wrong:w,pos:0,
+      why:'회전행렬 '+bv('R')+'(90°) = '+MX(Rm(90))+' 이어서 (x, y) 가 (−y, x) 로 갑니다. (3, −2) 는 (−(−2), 3) = <b>'+right+'</b> 입니다. 시계 방향으로 돌렸다면 '+w[0]+' , 반 바퀴를 돌렸다면 '+w[1]+' 이고, '+w[2]+' 는 y축에 비춘 점이어서 돌린 것이 아닙니다.',okm:'(x, y) → (−y, x) 입니다.'});})();
+  /* 5 · §2 120도 성분 */
+  (function(){var M=Rm(120),ans=+M[0][0].toFixed(3);
+    A.push({k:'num',ref:'§2',tol:TOL,q:'반시계 방향 120° 회전행렬의 1행 1열 성분은 얼마입니까? (소수나 분수로 적으세요)',ans:ans,
+      why:'회전행렬의 1행 1열은 cos θ 이고 θ = 120° 이면 cos 120° = '+xt(M[0][0])+' '+N6(M[0][0])+' 입니다. 단위원에서 120° 의 점의 가로 좌표입니다. 답은 <b>'+fm(ans,3)+'</b> 입니다.',okm:'1행 1열은 cos θ 입니다.'});})();
+  /* 6 · §3 거울 */
+  (function(){var ph=30,p=[2,0],r=mapv(Fm(ph),p),ans=+r[1].toFixed(3);
+    A.push({k:'num',ref:'§3',tol:TOL,q:'원점을 지나고 방향각이 30° 인 직선을 거울로 삼아 점 (2, 0) 을 비춥니다. 거울상의 y 좌표는 얼마입니까? (소수로 적으세요)',ans:ans,
+      why:'거울 행렬 '+bv('F')+'(30°) = (cos 60° sin 60° / sin 60° −cos 60°) = '+MX(Fm(ph))+' 에 (2, 0) 을 곱합니다. 2행은 sin 60° × 2 − cos 60° × 0 = 2 × (√3 ÷ 2) '+N6(r[1])+' 이고 소수 셋째 자리까지 쓰면 <b>'+fm(ans,3)+'</b> 입니다. (x 좌표는 cos 60° × 2 = '+fv(r[0])+' 입니다.)',okm:'2φ = 60° 를 행렬에 넣었습니다.'});})();
+  /* 7 · §3 두 번 비추기 */
+  (function(){var right='모든 점이 처음 있던 자리로 돌아온다',w=['모든 점이 한 번 비친 자리에 머문다','모든 점이 원점 반대편의 점으로 간다','모든 점이 거울 직선 위의 점으로 모인다'];
+    A.push({k:'mc',ref:'§3',q:'같은 거울에 연달아 두 번 비추면 모든 점은 어떻게 됩니까?',right:right,wrong:w,pos:3,
+      why:'거울 행렬을 두 번 곱하면 1행 1열이 cos²2φ + sin²2φ = 1, 1행 2열이 cos 2φ sin 2φ − sin 2φ cos 2φ = 0 이어서 단위행렬이 됩니다. 곧 <b>'+right+'</b>. 한 번 비친 자리에 머무는 것은 거울 위의 점뿐이고, 원점 반대편으로 보내는 것은 반 바퀴 회전입니다.',okm:'거울을 두 번 곱하면 단위행렬입니다.'});})();
+  /* 8 · §4 넓이 배율 */
+  (function(){var p=3,q=-2,ans=Math.abs(p*q);
+    A.push({k:'num',ref:'§4',tol:0,q:'모든 점을 가로로 3 배, 세로로 −2 배 하는 확대·축소 변환으로 도형을 옮깁니다. 도형의 넓이는 몇 배가 됩니까?',ans:ans,
+      why:'행렬은 '+MM([[p,0],[0,q]])+' 이고 행렬식은 p q = '+pn(p)+' × '+pn(q)+' = '+fv(p*q)+' 입니다. 음수는 뒤집힘이라는 표시이고 넓이 배율은 절댓값이어서 <b>'+fv(ans)+'</b> 배입니다.',okm:'넓이 배율은 행렬식의 절댓값입니다.'});})();
+  /* 9 · §4 닮음 */
+  (function(){var cand=[[[-2,0],[0,-2]],[[3,0],[0,2]],[[4,0],[0,1]],[[1,0],[0,5]]],right=MM(cand[0]),w=[MM(cand[1]),MM(cand[2]),MM(cand[3])];
+    A.push({k:'mc',ref:'§4',q:'다음 확대·축소 변환 가운데 도형의 모양이 그대로이고 크기만 바뀌는(닮음) 것은 어느 것입니까?',right:right,wrong:w,pos:1,
+      why:'닮음이 되려면 모든 방향의 배율이 같아야 해서 대각선의 두 수가 같아야 합니다(p = q). 첫째 행렬 <b>'+right+'</b> 은 p = q = −2 로 길이가 모두 2 배가 되고 방향만 원점 반대편으로 바뀝니다. 나머지는 가로와 세로의 배율이 '+[[3,2],[4,1],[1,5]].map(function(t){return t[0]+' 과 '+t[1];}).join(', ')+' 로 달라 모양이 찌그러집니다.',okm:'가로와 세로의 배율이 같으면 닮음입니다.'});})();
+  /* 10 · §5 회전 합성 */
+  (function(){var t1=25,t2=35,PR=mmul(Rm(t2),Rm(t1)),ans=+PR[0][1].toFixed(3);
+    A.push({k:'num',ref:'§5',tol:TOL,q:'점을 원점 둘레로 25° 돌린 뒤 이어서 35° 돌립니다(둘 다 반시계). 이 합성변환의 행렬의 1행 2열 성분은 얼마입니까? (소수로 적으세요)',ans:ans,
+      why:'회전 두 번은 각의 합만큼 한 번 돈 것이어서 합성은 '+bv('R')+'(25° + 35°) = '+bv('R')+'(60°) 입니다. 1행 2열은 −sin 60° = −(√3 ÷ 2) '+N6(PR[0][1])+' 이고 소수 셋째 자리까지 쓰면 <b>'+fm(ans,3)+'</b> 입니다. 곱 '+bv('R')+'(35°)'+bv('R')+'(25°) 의 1행 2열을 직접 계산해도 −cos 35° sin 25° − sin 35° cos 25° = '+fv(PR[0][1])+' 로 같습니다.',okm:'회전 두 번은 각을 더한 회전 한 번입니다.'});})();
+  /* 11 · §5 순서 */
+  (function(){var p=[2,1],R9=Rm(90),F4=Fm(45),fr=mapv(F4,mapv(R9,p)),rf=mapv(R9,mapv(F4,p)),onlyR=mapv(R9,p),onlyF=mapv(F4,p),right=vtxt(fr),w=[vtxt(rf),vtxt(onlyR),vtxt(onlyF)];
+    A.push({k:'mc',ref:'§5',q:'점 (2, 1) 을 먼저 원점 둘레로 반시계 90° 돌리고, 이어서 방향각 45° 인 직선(y = x)에 비춥니다. 마지막 점은 어느 것입니까?',right:right,wrong:w,pos:2,
+      why:'먼저 돌리면 (x, y) → (−y, x) 이어서 '+vtxt(onlyR)+' 입니다. 이어서 y = x 에 비추면 x 와 y 를 맞바꾸므로 <b>'+right+'</b> 입니다. 순서를 바꿔 먼저 비추면 '+vtxt(onlyF)+' 이고 이어서 돌리면 '+w[0]+' 이어서 결과가 다릅니다. '+w[1]+' 은 돌리기만 한 점, '+w[2]+' 는 비추기만 한 점입니다.',okm:'먼저 하는 변환을 점에 먼저 적용합니다.'});})();
+  /* 12 · §6 판별식 */
+  (function(){var M=Rm(30),trc=M[0][0]+M[1][1],det=M[0][0]*M[1][1]-M[0][1]*M[1][0],disc=Math.round((trc*trc-4*det)*1e9)/1e9,ans=disc;
+    A.push({k:'num',ref:'§6',tol:0,q:'반시계 방향 30° 회전행렬의 특성방정식 λ² − (a + d)λ + (ad − bc) = 0 에서, 판별식 (a + d)² − 4(ad − bc) 의 값은 얼마입니까?',ans:ans,
+      why:'a + d = cos 30° + cos 30° = 2 × (√3 ÷ 2) = √3 이고 ad − bc = cos²30° + sin²30° = 1 입니다. 판별식은 (√3)² − 4 × 1 = 3 − 4 = <b>'+fv(ans)+'</b> 이고, 회전의 판별식 −4 sin²θ 에 θ = 30° 를 넣은 −4 × (1 ÷ 2)² = '+fv(-4*0.25)+' 와도 같습니다. 음수여서 실수 고유값이 없습니다.',okm:'회전의 판별식은 −4 sin²θ 입니다.'});})();
+  /* 13 · §8 그람-슈미트 */
+  (function(){var v1=[3,4],v2=[2,5],n1=nrm(v1),e1=vscl(1/n1,v1),t=dt(v2,e1),u2=vsub(v2,vscl(t,e1)),n2=nrm(u2),e2=vscl(1/n2,u2),ans=+e2[0].toFixed(3);
+    B.push({k:'num',adv:true,ref:'§8',tol:TOL,q:'두 화살표 <b class="vb">v</b>₁ = (3, 4), <b class="vb">v</b>₂ = (2, 5) 에 그람–슈미트를 적용해 <b class="vb">v</b>₁ 에서 만든 <b class="vb">e</b>₁ 과 수직인 길이 1 의 <b class="vb">e</b>₂ 를 얻습니다. <b class="vb">e</b>₂ 의 x 성분은 얼마입니까? (소수로 적으세요)',ans:ans,
+      why:'|v₁| = '+fv(n1)+' 이어서 <b class="vb">e</b>₁ = '+vtxt(e1)+' 입니다. v₂ · e₁ = '+fv(t)+' 이므로 u₂ = v₂ − '+fv(t)+'<b class="vb">e</b>₁ = '+vtxt(u2)+' 이고, 길이가 '+fv(n2)+' 이어서 <b class="vb">e</b>₂ = u₂ ÷ '+fv(n2)+' = '+vtxt(e2)+' 입니다. x 성분은 <b>'+fm(ans,3)+'</b> 입니다. (확인: <b class="vb">e</b>₁ · <b class="vb">e</b>₂ = '+fv(z9(dt(e1,e2)))+' 입니다.)',okm:'덜어 낸 나머지를 길이로 나눈 값의 x 성분입니다.'});})();
+  /* 14 · §8 행렬식 */
+  (function(){var v1=[1,0],v2=[1,-2],n1=nrm(v1),e1=vscl(1/n1,v1),t=dt(v2,e1),u2=vsub(v2,vscl(t,e1)),e2=vscl(1/nrm(u2),u2),Q=[[e1[0],e2[0]],[e1[1],e2[1]]],det=Q[0][0]*Q[1][1]-Q[0][1]*Q[1][0],right='행렬식이 −1 이어서 뒤집힘이 들어 있다',w=['행렬식이 1 이어서 뒤집힘이 없는 회전이다','행렬식이 0 이어서 납작하게 눌린다','행렬식이 2 이어서 넓이가 두 배가 된다'];
+    B.push({k:'mc',adv:true,ref:'§8',q:'두 화살표 <b class="vb">v</b>₁ = (1, 0), <b class="vb">v</b>₂ = (1, −2) 에 그람–슈미트를 적용해 얻은 정규직교쌍을 열로 하는 행렬 <b class="vb">Q</b> 에 대해 맞는 것은 어느 것입니까?',right:right,wrong:w,pos:0,
+      why:'<b class="vb">e</b>₁ = '+vtxt(e1)+' , v₂ · e₁ = '+fv(t)+' 이므로 u₂ = (1, −2) − '+fv(t)+'(1, 0) = '+vtxt(u2)+' 이고 길이가 '+fv(nrm(u2))+' 이어서 <b class="vb">e</b>₂ = '+vtxt(e2)+' 입니다. <b class="vb">Q</b> = '+MM(Q)+' 의 행렬식은 '+pn(Q[0][0])+' × '+pn(Q[1][1])+' − '+pn(Q[0][1])+' × '+pn(Q[1][0])+' = <b>'+fv(det)+'</b> 이어서 '+right+'. 이 행렬은 x축 거울입니다.',okm:'정규직교쌍의 행렬식은 1 이거나 −1 입니다.'});})();
+  buildEx('exA',A);buildEx('exB',B);
+  out('advline','심화 문제 '+B[0].no+'~'+B[B.length-1].no+' 는 §8 의 끝에 있습니다. 그 절을 읽은 뒤에 푸는 문제입니다.');out('nA',String(A.length));out('nB',String(B.length));
+  var all=A.concat(B),ints=[],decs=[];all.forEach(function(it){if(it.k==='num')(it.tol>0?decs:ints).push(it.no);});
+  out('tolrule','정답이 정수인 문제('+ints.join(', ')+'번)는 그 정수와 똑같이 적어야 맞습니다(정답이 14 일 때 14.004 는 틀립니다). 정답이 소수인 문제('+decs.join(', ')+'번)는 풀이에 굵게 적힌 정답(소수 셋째 자리까지 쓴 값)에서 0.005 이하로 벗어난 값도 맞는 것으로 읽습니다(예를 들어 정답이 1.571 이면 1.566 부터 1.576 까지). 보기를 고르는 문제는 하나를 고릅니다.');
+}
+
+/* ── 연결 ── */
+tgl('bt1',R1.map(function(r){return r.n;}),function(i){K1=i;draw1();},0);
+bind(['u1x','u1y','v1x','v1y','k1'],draw1);
+$('ba1').addEventListener('click',function(){setAB(['u1x','u1y','v1x','v1y','k1'],[2,1,-1,2,2]);K1=0;pressed('bt1',0);draw1();});
+actBtns('bt2',['0°','30°','45°','60°','90°','180°','−90°'],[0,30,45,60,90,180,-90].map(function(a){return function(){setS('th2',a);draw2();};}));
+bind(['th2','x2','y2'],draw2);mkDrag('cv2','x2','y2',draw2);
+$('ba2').addEventListener('click',function(){setAB(['th2','x2','y2'],[30,2,1]);draw2();});
+actBtns('bt3',['x축 (0°)','y = x (45°)','y축 (90°)','y = −x (135°)'],[0,45,90,135].map(function(a){return function(){setS('ph3',a);draw3();};}));
+bind(['ph3','x3','y3'],draw3);mkDrag('cv3','x3','y3',draw3);
+$('ba3').addEventListener('click',function(){setAB(['ph3','x3','y3'],[20,1,2]);draw3();});
+actBtns('bt4',['같은 비율 2배 (2 0 / 0 2)','같은 비율 0.5배 (0.5 0 / 0 0.5)','가로로만 2배 (2 0 / 0 1)','세로 뒤집기 (1 0 / 0 −1)','납작하게 (1 0 / 0 0)'],[[2,2],[0.5,0.5],[2,1],[1,-1],[1,0]].map(function(pq){return function(){setAB(['p4','q4'],pq);draw4();};}));
+bind(['p4','q4'],draw4);
+$('ba4').addEventListener('click',function(){setAB(['p4','q4'],[2,0.5]);draw4();});
+bind(['t51','t52'],draw5);
+$('ba5').addEventListener('click',function(){setAB(['t51','t52'],[60,-30]);draw5();});
+bind(['th6','ph6'],draw6);
+$('ba6').addEventListener('click',function(){setAB(['th6','ph6'],[90,0]);draw6();});
+tgl('bt7',N7,function(i){sel7(i);},0);
+actBtns('eg7',['첫째 고유벡터 방향으로','둘째 고유벡터 방향으로'],[0,1].map(function(n){return function(){if(D7[n]){setS('t7',D7[n].ang);T7X=D7[n].ang;draw7();}};}));
+bind(['g7','t7'],function(){T7X=null;draw7();});
+$('ba7').addEventListener('click',function(){K7=0;T7X=null;pressed('bt7',0);$('gc7').hidden=true;setS('t7',20);draw7();});
+bind(['a8x','a8y','b8x','b8y'],draw8);
+$('ba8').addEventListener('click',function(){setAB(['a8x','a8y','b8x','b8y'],[3,1,1,3]);draw8();});
+
+var tid=0;
+buildAllEx();
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();}
+drawAll();
+window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+})();
+
+</script>
+
+<script src="../../adp/tutor.js"></script>
+</body></html>
