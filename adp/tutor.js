@@ -180,6 +180,10 @@
       '<span class="tb-grow"></span>';
     document.body.insertBefore(bar, document.body.firstChild);
     // 허브의 진행률 줄은 고정 영역 안(둘째 줄)으로 올린다 — 스크롤해도 늘 보이게.
+    var eh = document.createElement('a');                // EduViz 전체 홈 — 테마 단추 바로 왼쪽
+    eh.className = 'tb-home tb-eh'; eh.href = shared() + '../home.html'; eh.textContent = 'EduViz 홈';
+    eh.title = 'EduViz 첫 화면(모든 트랙)으로';
+    bar.appendChild(eh);
     themeBtn(bar);                                       // 테마 버튼(라이트·다크·기기)
     var extra = document.getElementById('barExtra');
     if(extra) bar.appendChild(extra);
