@@ -212,6 +212,7 @@ git push origin main && gh api -X POST repos/JaehoLee76/eduviz/pages/builds
   ```
   CSS: `math{font-size:1.25rem;color:var(--ink)}` · `.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;overflow-x:auto;text-align:center;line-height:1.7}`
 - **함정 셋**: 1) 괄호는 `<mo stretchy="false">(</mo>` — 그냥 두면 세로로 늘어나 우스꽝스럽게 커진다. 2) 라벨 클래스를 `.lab` 으로 지으면 **실험 상자 `.lab` 과 충돌**해 흰 카드가 생긴다 → `.eqlab`. 3) 글자 크기는 1.25rem 이상 — 지수 안의 지수가 11px 밑으로 내려가면 §5.5-2 위반이고 실제로 안 읽힌다.
+- **굵은 글자(벡터·행렬)는 `mathvariant="bold"` 로 쓰지 않는다** — 크롬이 무시해 벡터와 수가 똑같이 보인다(2026-12-07 수학 9장에서 발견, 6편 일괄 수정). 유니코드 수학 굵은 글자를 `<mi>` 에 직접 넣는다: 𝐚 U+1D41A~, 𝐀 U+1D400~, 𝚺 U+1D6BA, 𝛍 U+1D6CD. 굵은 숫자 강조는 `style="font-weight:700"`.
 - **계산 결과 숫자는 그대로 JS 가 넣는다**(골든룰): `<mn id="m_phi0">` 처럼 자리를 만들고 값을 주입한다. 수식 모양은 MathML, 숫자는 실계산.
 - **무엇을 MathML 로 쓰나**: 정의식·공식(정규분포 밀도, χ²·t·F 정의, 분산 공식 등). **계산 과정·표 형태 출력**(제곱합 계산 내역, 분산분석표)은 `<pre>` 모노스페이스가 더 읽기 쉬우므로 그대로 둔다.
 - **일반형 → 표준형 순서**: 교재에 나오는 모양(상수를 앞에)으로 쓰고, 일반형을 먼저 보인 뒤 변환으로 표준형이 나오게 한다. `1/(σ√(2π))·e^(−(x−μ)²/(2σ²))` 를 건너뛰고 표준형만 주면 시험장에서 본 식과 이어지지 않는다.
