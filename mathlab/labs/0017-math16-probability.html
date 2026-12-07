@@ -1,0 +1,1038 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>확률 — 경우의 수의 비율·큰수의 법칙·덧셈정리·조건부확률·곱셈정리와 독립 · 16장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="가능성을 수로 바꾸는 확률, 많이 던지면 비율이 확률 둘레로 모이는 큰수의 법칙, 겹침을 한 번 덜어 내는 덧셈정리, 이미 안 사실이 세는 범위를 줄이는 조건부확률, 그리고 그리고를 곱하는 곱셈정리와 독립을 나열해 세며 직접 만져 읽고, 전확률과 베이즈 정리, 주사위를 많이 더할 때의 모양을 심화로 보는 수학 16장">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:1em;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent);scroll-margin-top:70px}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+.where ul,.card ul{margin:.3rem 0 .3rem;padding-left:1.2rem}
+.where li,.card li{margin:.2rem 0}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;font-size:.88rem;line-height:1.55;margin:.6rem 0;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq math[display="block"]{margin:.6rem 0}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+.xp{margin:.4rem 0 .7rem;padding-left:1.2rem}.xp li{margin:.35rem 0;line-height:1.75;overflow-wrap:anywhere}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.blk{border-top:2px solid var(--accent);padding-top:1px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.28em}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}.tbwrap th,.tbwrap td{padding:.3rem .3rem;font-size:.84rem}}
+
+
+b.vb{color:inherit}
+.read b.vb,.look b.vb,.eq b.vb{color:inherit}
+canvas{margin-left:auto;margin-right:auto}
+#cv1,#cv2a,#cv2b,#cv3,#cv4,#cv5,#cv5b,#cv7,#cv8{max-width:560px}
+.ctrl[hidden]{display:none}
+.tg{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .1rem}
+.tg button{min-width:44px;min-height:44px;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tglab{font-size:.86rem;font-weight:800;color:var(--accent);margin:.5rem 0 0}
+.tbwrap td:first-child{white-space:nowrap}
+#tb6 td,#tb6 th{white-space:nowrap}
+.tbwrap td,.tbwrap th{word-break:keep-all}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+
+<body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 16장 · 확률</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 16장 확률</p>
+  <h1>확률 — 일어날 가능성을 수로 바꾸는 법</h1>
+  <p class="goal">주사위를 던져 6 이 나올 가능성은 얼마일까요? 느낌에 불과한 가능성을 수로 말할 수 있을까요? 「1/6」이라 했는데 여섯 번을 던져도 6 이 한 번 안 나오면 틀린 말일까요? 「짝수이거나 3 의 배수」의 확률은 두 확률을 그냥 더하면 될까요? 이미 안 사실이 있으면(던졌더니 짝수라고 하면) 확률이 달라질까요? 둘이 함께 일어날 확률은 어떻게 구할까요? 15장에서 만든 「빠짐없이, 겹치지 않게 세기」가 이 물음들의 바탕입니다. 심화에서는 병을 가려내는 검사의 양성 판정을 확률로 읽는 전확률과 베이즈 정리, 그리고 주사위를 많이 더할 때 합과 평균이 그리는 모양을 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+<div class="where">
+  <b>학습 동선.</b> <a href="./0016-math15-permutations-combinations.html">15장 「순열·조합」</a> 다음이 이 장이고, 이 장 다음은 17장 「미분」입니다.
+</div>
+<div class="card">
+  <b>읽기 전 약속</b>
+  <ul>
+    <li><b>P(A)</b> 는 사건 A 의 <b>확률</b>입니다. 15장 순열 ₙPᵣ 의 P 와 글자만 같고 뜻이 다릅니다(순열에는 아래첨자가 붙고 확률에는 괄호가 붙습니다). <b>S</b> 는 표본공간, <b>A, B</b> 는 사건입니다. 「또는」 ∪, 「그리고」 ∩, 「아닌」(여집합) 은 <a href="./0005-math04-inequalities.html#sec4">4장 §4</a> 에서 만든 집합의 언어입니다.</li>
+    <li>글자는 절마다 한 가지 뜻으로만 씁니다. §1 의 <b>u</b> 는 「u 이하의 눈」, <b>s</b> 는 두 주사위 눈의 합(§5 에서도 같은 뜻)입니다. §2 의 <b>n</b> 은 던진 횟수, <b>ε</b> 는 허용 폭(<a href="./0015-math14-limits.html#sec1">14장 §1</a> 에서 극한값에서 얼마까지 벗어나도 되는지 정한 폭 ε 과 같은 쓰임)입니다. §4 의 <b>t</b> 는 합의 기준, §5 의 <b>m, q</b> 는 빨간 공과 파란 공의 수이고 <b>a</b> 는 첫째 주사위의 눈, §8 의 <b>d</b> 는 더하는 주사위의 수, <b>N(d, s)</b> 는 그 합이 s 가 되는 경우의 수입니다.</li>
+    <li>동전·주사위·공은 따로 적지 않으면 <b>같은 정도로 일어날 만합니다</b>(공정). 공은 번호나 색으로 서로 구별되고, 몇 개를 뽑는지·도로 넣는지는 문제마다 적습니다.</li>
+    <li>실험에는 두 가지가 있습니다. 모두 <b>세어서</b> 식과 견주는 실험은 두 값이 같을 때 ✓ 가 켜지고, <b>던져 보는</b> 실험(§2, §5 의 마지막)은 시험일 뿐 증명이 아닙니다. 던지는 결과는 「다른 시도」 단추로 바꿔 볼 수 있습니다.</li>
+    <li>확률은 기약분수와 소수를 함께 적습니다. 끝나는 소수는 =, 반올림한 소수는 ≈ 로 적고, 다섯 자리 이상의 큰 수는 읽기 쉽게 세 자리마다 얇은 공백을 둡니다(연습의 답은 공백 없이 붙여 적습니다).</li>
+    <li>새 낱말(시행, 표본공간, 사건, 확률, 상대도수, 시도, 큰수의 법칙, 여사건, 배반, 조건부확률, 곱셈정리, 독립, 종속, 사전확률, 사후확률, 전확률, 베이즈 정리)은 쓰기 직전에 정의합니다.</li>
+  </ul>
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">가능성을 경우의 수의 비율로 바꾸어 확률을 만듭니다</td><td class="l">눈의 기준 u, 눈의 합 s</td></tr>
+<tr><td>§2</td><td class="l">던져 본 비율이 확률 둘레로 모이는 큰수의 법칙을 시험합니다</td><td class="l">던진 횟수 n, 허용 폭 ε, 다른 시도</td></tr>
+<tr><td>§3</td><td class="l">「또는」의 확률, 겹침을 한 번 덜어 내는 덧셈정리와 여사건</td><td class="l">눈 고르기, 사건 A·B</td></tr>
+<tr><td>§4</td><td class="l">이미 안 사실이 세는 범위를 줄이는 조건부확률</td><td class="l">합의 기준 t, 사건 B</td></tr>
+<tr><td>§5</td><td class="l">「그리고」의 확률, 곱셈정리와 독립, 도박사의 오류 시험</td><td class="l">공의 수 m, q, 복원 여부, 눈 a, 합 s</td></tr>
+<tr><td>§6</td><td class="l">연습 문제 1~12 를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+<tr><td>§7</td><td class="l">심화 · 거꾸로 묻기, 전확률과 베이즈 정리</td><td class="l">병의 비율, 민감도, 특이도</td></tr>
+<tr><td>§8</td><td class="l">심화 · 주사위를 많이 더하면(합은 종 모양, 평균은 3.5 둘레로)</td><td class="l">주사위 수 d, 허용 폭 ε</td></tr>
+<tr><td>§9</td><td class="l">이 장을 정리하고 17장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>가능성을 수로 — 표본공간, 사건, 확률</h2>
+<p>주사위를 던지면 어느 눈이 나올지는 던져 보기 전에는 알 수 없습니다. 그런데도 우리는 「6 이 나올 가능성은 1/6」이라고 말합니다. 느낌일 뿐인 「가능성」을 어떻게 수로 바꾸었을까요?</p>
+<p>먼저 이름 셋을 정합니다. 주사위를 한 번 던지는 것처럼 결과를 알아보려고 한 번 해 보는 일을 <b>시행</b>이라 합니다. 시행에서 나올 수 있는 결과를 빠짐없이 모은 것이 <b>표본공간</b>이고 S 로 적습니다. 주사위 한 번이면 S = {1, 2, 3, 4, 5, 6} 입니다. 그 가운데 관심 있는 결과만 모은 것이 <b>사건</b>입니다. 「짝수의 눈」이라는 사건 A 는 A = {2, 4, 6} 입니다.</p>
+<p>이제 가능성을 수로 바꿀 길입니다. 15장이 만든 도구는 <b>경우의 수</b>, 곧 빠뜨리지도 겹치지도 않게 센 결과의 수였습니다. 여섯 눈이 나올 만한 정도가 모두 같다면, 사건에 든 결과가 전체의 몇 분의 몇인지가 곧 그 사건이 일어날 만한 정도의 크기입니다. 이 비율을 <b>확률</b>이라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">사건 A 의 확률</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mtext>A 에 든 결과의 수</mtext><mtext>S 에 든 결과의 수</mtext></mfrac></mrow></math>
+  <span class="note">전제: S 에 든 결과들이 <b>같은 정도로 일어날 만해야</b> 합니다. 이것은 증명이 아니라 정한 약속입니다. 공정한 주사위는 여섯 눈이 같은 정도로 일어날 만하다고 놓고 시작하며, 실제 주사위가 정말 그런지는 §2 에서 던져 보며 살핍니다. 짝수의 눈이면 <span id="c1a"></span> 입니다.</span>
+</div>
+<p>이 식에서 바로 읽히는 것이 셋 있습니다. 첫째, A 에 든 결과의 수는 0 이상이고 S 에 든 결과의 수 이하이므로 확률은 항상 0 이상 1 이하입니다. 둘째, A 가 비어 있어 절대 일어날 수 없으면 확률이 0 이고, A 가 S 전체여서 반드시 일어나면 확률이 1 입니다. 셋째, 결과 하나하나의 확률(주사위라면 각각 1/6)을 사건에 든 결과마다 더하면 그 사건의 확률이 되고, S 의 모든 결과를 더하면 1 입니다.</p>
+<p>조심할 것이 하나 있습니다. 「같은 정도로 일어날 만한 결과」를 어떻게 정하느냐에 따라 확률이 달라집니다. 주사위 두 개의 눈의 합은 2 부터 12 까지 열한 가지이니 합이 7 일 확률은 1/11 일까요? 그렇지 않습니다. 같은 정도로 일어날 만한 것은 합이 아니라 (첫째 주사위의 눈, 둘째 주사위의 눈)의 한 짝이고, 두 주사위는 서로 구별되므로 곱의 법칙(15장 <a href="./0016-math15-permutations-combinations.html#sec1">§1</a>)으로 6 × 6 = <span id="c1b"></span> 짝입니다. 합이 2 인 짝은 (1, 1) 하나뿐이지만 합이 7 인 짝은 여섯이니, 합의 값 열한 가지는 같은 정도로 일어날 만하지 않습니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 확률을 세어 보고 식과 견주기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「주사위 한 개」에서 u 를 0 부터 7 까지 움직여 보세요. 확률이 0 이 되는 u 와 1 이 되는 u 는 어디입니까?</li>
+      <li>「주사위 두 개」로 바꿔 합 s 를 움직여 보세요. 막대가 가장 높은 합은 무엇입니까? 합이 1 이나 13 이면 어떻습니까?</li>
+      <li>읽기 칸이 합의 값을 같은 정도라 보았을 때의 값과 짝으로 센 값을 나란히 견줍니다.</li>
+    </ol></div>
+  <canvas id="cv1" aria-label="주사위 눈 여섯 칸, 또는 두 주사위의 서른여섯 짝과 합마다의 짝의 수를 보이는 막대 그림"></canvas>
+  <div class="btns" id="bt1"></div>
+  <div class="ctrl" id="cu1"><label for="u1">눈이 u 이하인 사건의 u</label><input type="range" id="u1" min="0" max="7" step="1" value="2"><output id="u1o"></output></div>
+  <div class="ctrl" id="cs1" hidden><label for="s1">두 눈의 합 s</label><input type="range" id="s1" min="1" max="13" step="1" value="7"><output id="s1o"></output></div>
+  <div class="btns"><button type="button" id="ba1">처음 값으로 (주사위 한 개, u = 2)</button></div>
+  <div class="read" id="rd1"></div>
+</div>
+<div class="qna" data-q="확률이 1/6 이면 여섯 번 던질 때 6 이 한 번 나온다는 뜻인가요?">아닙니다. 1/6 은 던지기 전에 여섯 눈이 나올 만한 정도가 같다고 보고 센 비율일 뿐, 여섯 번에 한 번을 약속하지 않습니다. 던진 결과와 이 비율이 어떻게 만나는지가 바로 다음 절입니다.</div>
+<div class="qna" data-q="(1, 2) 와 (2, 1) 은 같은 눈이 나온 것 아닌가요?">두 주사위를 따로 보면 다릅니다. (1, 2) 는 첫째 주사위가 1 이고 둘째가 2 인 짝이고 (2, 1) 은 그 반대입니다. 두 주사위를 구별할 수 있으니 이 둘은 일어나는 방법이 다르고, 합이 3 인 짝은 이렇게 두 가지가 되어 합이 2 인 짝보다 많아집니다. 색이 다른 주사위 두 개를 던진다고 생각하면 쉽습니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>던져 보면 맞을까 — 상대도수와 큰수의 법칙</h2>
+<p>§1 의 1/6 이 맞는지는 던져 보면 알 수 있을 것 같습니다. 그런데 여섯 번을 던졌는데 6 이 한 번도 안 나왔다고 해 봅시다. 1/6 이라는 말이 틀린 걸까요, 아니면 여섯 번이 너무 적은 걸까요? 던져 본 결과를 확률과 견주려면 먼저 던진 결과를 재는 자가 필요합니다.</p>
+<p>사건이 일어난 횟수를 던진 횟수로 나눈 비율을 <b>상대도수</b>라 부릅니다. 이 장에서는 한 번 던지는 것을 시행, n 번 던지는 한 묶음을 <b>시도</b>라 부르겠습니다.</p>
+<div class="eq">
+  <span class="eqlab">상대도수</span>
+  <math display="block"><mrow><mtext>상대도수</mtext><mo>=</mo><mfrac><mtext>일어난 횟수</mtext><mtext>던진 횟수 n</mtext></mfrac></mrow></math>
+  <span class="note">동전을 3 번 던진 시도라면 상대도수는 0, 1/3, 2/3, 1 가운데 하나여서 앞면의 확률 1/2 과 같은 값이 나올 수 없습니다. 확률과 정확히 같은 상대도수는 던진 횟수가 알맞을 때만 가능하고, 어느 시도에서도 정확히 같다는 보장은 없습니다.</span>
+</div>
+<p>그렇다면 무엇을 말할 수 있을까요? 정확히 같다고 요구하지 말고 <b>어디까지 벗어나도 되는지 폭 ε 를 정해 두고</b>, 상대도수가 확률에서 ε 이하로만 벗어나는지를 묻습니다. 14장 <a href="./0015-math14-limits.html#sec1">§1</a> 이 극한값에서 벗어나도 되는 폭을 정한 것과 같은 방식입니다. 이 물음에 던져 보면 이런 모양이 나타납니다. 던진 횟수 n 이 작으면 상대도수가 크게 출렁이지만, n 을 키울수록 상대도수가 확률 둘레의 폭 안에 들어와 있을 가능성이 커집니다. 이 성질을 <b>큰수의 법칙</b>이라 부릅니다.</p>
+<div class="warn">14장의 극한과 <b>다릅니다</b>. 수열의 극한은 「어느 번호 뒤로는 모든 항이 늘 폭 안에 있다」는 확정된 말이었습니다. 큰수의 법칙은 「n 이 크면 폭 안에 있을 가능성이 크다」는 말이어서, 한 시도의 상대도수가 폭 안에 들어온 뒤에 다시 폭 밖으로 나가는 일도 일어날 수 있습니다. 법칙이 보장하는 것은 시도들을 모아 놓고 볼 때 폭 밖에 있는 시도의 몫이 줄어든다는 것입니다. 이 장은 그것을 던져 보며(시험) 확인하고, 주사위 합을 정확히 세어 보는 §8 에서 한 번 더 봅니다. 분산이 필요한 엄밀한 증명은 이 장 밖입니다.</div>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 던진 횟수를 늘리며 상대도수의 모임을 보기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>동전에서 n 을 10 에 놓고 「다른 시도」를 여러 번 눌러 보세요. 위 그림의 곡선(시도 1)은 처음 몇 번 던질 때 어떻게 움직입니까? 띠 안에 들어올 때와 밖에 있을 때가 모두 있습니까?</li>
+      <li>n 을 2000 까지 늘려 보세요. 아래 그림에서 「폭 밖에 있는 시도」의 몫이 n 에 따라 어떻게 변합니까? 읽기 칸이 n = 10 일 때와 견줍니다.</li>
+      <li>ε 를 0.01 까지 좁혀 같은 n 에서 비교해 보세요. 주사위로 바꾸어 「처음 여섯 번 안에 6 이 한 번도 안 나온 시도」가 얼마나 있는지도 읽어 보세요.</li>
+    </ol></div>
+  <p class="where" style="margin:.2rem 0">위 그림 · 시도 1 의 상대도수(던질 때마다 갱신)</p>
+  <canvas id="cv2a" aria-label="한 시도에서 던진 횟수에 따른 상대도수의 변화와 허용 폭을 나타낸 띠"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>시도 1 의 상대도수</span><span><span class="sw" style="background:var(--r)"></span>확률(점선)과 허용 폭(띠)</span></div>
+  <p class="where" style="margin:.7rem 0 .2rem">아래 그림 · 200 시도 가운데 상대도수가 폭 밖에 있는 시도의 몫</p>
+  <canvas id="cv2b" aria-label="던진 횟수에 따라 허용 폭 밖에 있는 시도의 몫이 변하는 모양"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>폭 밖의 시도의 몫(그 던진 횟수에서)</span><span><span class="sw" style="background:var(--d)"></span>지금 n</span></div>
+  <div class="btns" id="bt2"></div>
+  <div class="ctrl"><label for="n2">던진 횟수 n</label><input type="range" id="n2" min="10" max="2000" step="10" value="100"><output id="n2o"></output></div>
+  <div class="ctrl"><label for="e2">허용 폭 ε</label><input type="range" id="e2" min="0.01" max="0.1" step="0.01" value="0.05"><output id="e2o"></output></div>
+  <div class="btns"><button type="button" id="bn2">다른 시도</button><button type="button" id="ba2">처음 값으로 (동전, n = 100, ε = 0.05)</button></div>
+  <div class="read" id="rd2"></div>
+</div>
+<p>이 시험이 보여 주는 것과 못 보여 주는 것을 가려 둡니다. 보여 주는 것은 n 이 커질수록 상대도수가 확률 둘레로 모이는 경향입니다. 못 보여 주는 것은 어떤 n 이 지나면 모든 시도가 폭 안에 든다는 확정이고, 실제로 그것은 사실이 아닙니다. 한편 「여섯 번 던져 6 이 안 나왔으니 이제 나올 차례」라는 생각은 이 법칙에서 나오지 않습니다. 그 생각이 왜 틀리는지는 §5 에서 따집니다.</p>
+<div class="qna" data-q="그러면 확률이 1/6 이라는 걸 던져서 알아낼 수 있나요?">던져서 어림은 할 수 있습니다. 상대도수가 확률 둘레로 모이니 아주 많이 던진 비율을 확률의 어림값으로 쓸 수 있습니다. 다만 정확한 값은 아니고, 실제 주사위가 정말 같은 정도로 일어날 만한지(찌그러지지 않았는지)를 가리는 데 쓰는 것이 이 시험의 쓸모입니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>「또는」의 확률 — 겹침을 한 번 덜어 내는 덧셈정리</h2>
+<p>15장 <a href="./0016-math15-permutations-combinations.html#sec1">§1</a> 의 합의 법칙은 두 무더기에 <b>겹치는 방법이 없을 때만</b> 더하라고 했고, 겹침을 덜어 내는 길은 이 장에서 나온다고 미루어 두었습니다. 확률에서도 같은 일이 생깁니다. 주사위를 한 번 던져 「짝수이거나 3 의 배수」일 확률은 얼마일까요? 두 확률을 그냥 더하면 P(짝수) + P(3 의 배수) = <span id="c3a"></span> 인데, 눈을 직접 세면 {2, 3, 4, 6} 네 개여서 <span id="c3b"></span> 입니다. 어긋나는 까닭은 눈 6 이 짝수에도 3 의 배수에도 들어 있어 <b>두 번 세어졌기</b> 때문입니다.</p>
+<p>그림 없이는 헷갈리니 말부터 정합니다. 「A 또는 B 가 일어난다」는 사건은 A ∪ B, 「둘 다 일어난다」는 사건은 A ∩ B, 「A 가 일어나지 않는다」는 사건은 <b>A 의 여사건</b>입니다(4장 <a href="./0005-math04-inequalities.html#sec4">§4</a> 의 여집합이고 Aᶜ 로 적습니다). 이제 겹침을 한 번 덜어 내면 직접 센 값이 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">덧셈정리</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>+</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mo>−</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">이유: P(A) 와 P(B) 를 더하면 A 와 B 에 모두 든 결과가 두 번 들어갑니다. 한 번만 세려면 그 결과들의 몫 P(A ∩ B) 를 한 번 빼야 합니다(15장의 합의 법칙에서 겹침을 두 번 센다고 한 바로 그 일입니다).</span>
+  <span class="eqlab">서로 배반일 때, 그리고 여사건</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>+</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><msup><mi>A</mi><mi>c</mi></msup><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">두 사건이 동시에 일어날 수 없으면(A ∩ B 에 든 결과가 없으면) 서로 <b>배반</b>이라 합니다. 그때는 P(A ∩ B) = 0 이어서 그냥 더하면 됩니다. A 와 A 의 여사건은 겹치지 않고 합치면 S 전체이므로 확률을 더하면 1, 곧 P(Aᶜ) = 1 − P(A) 입니다. 「적어도 하나」를 구할 때는 「하나도 없다」의 확률을 구해 1 에서 빼는 것이 편한 경우가 많습니다(연습 7).</span>
+</div>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 주사위 한 개에서 A 와 B 의 겹침을 세어 보기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(A 짝수, B 3 의 배수)에서 「그냥 더한 값」과 「직접 센 값」이 어떻게 다릅니까? 어느 눈이 두 번 세어졌습니까?</li>
+      <li>「A 짝수 · B 홀수」를 눌러 보세요. 겹침이 있습니까? 이때 그냥 더한 값은 직접 센 값과 같습니까?</li>
+      <li>눈 단추를 하나씩 눌러 A 를 바꾸며 P(A) 와 여사건의 확률을 더해 보세요. 늘 같은 값이 나옵니까?</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="주사위 눈 여섯 개가 A 에만, 둘 다에, B 에만, 어느 쪽에도 속하지 않는 칸으로 나뉘어 놓인 그림"></canvas>
+  <div class="btns" id="bt3"></div>
+  <p class="tglab">사건 A 에 넣을 눈(누르면 넣고 빼기)</p>
+  <div class="tg" id="ta3"></div>
+  <p class="tglab">사건 B 에 넣을 눈</p>
+  <div class="tg" id="tb3"></div>
+  <div class="read" id="rd3"></div>
+</div>
+<div class="qna" data-q="사건이 셋이면 겹침은 어떻게 덜어 내나요?">겹침을 덜어 낸 것이 너무 많이 덜릴 수 있어서 한 번 더 더해야 합니다. P(A ∪ B ∪ C) = P(A) + P(B) + P(C) − P(A ∩ B) − P(B ∩ C) − P(C ∩ A) + P(A ∩ B ∩ C) 입니다. 셋 모두에 든 결과는 처음에 세 번 더해지고, 둘씩의 겹침에서 세 번 빠지므로 한 번 더해 주어야 꼭 한 번만 세어집니다. 이렇게 더하고 빼기를 번갈아 하는 셈이 포함과 배제의 원리입니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>이미 안 사실이 있으면 — 조건부확률</h2>
+<p>주사위를 던졌는데 친구가 결과를 가리고 「짝수야」라고 알려 줍니다. 이제 6 이 나왔을 확률은 얼마일까요? 아무것도 모를 때는 <span id="c4a"></span> 이었습니다. 그런데 짝수라는 것을 안 지금은 가능한 눈이 {2, 4, 6} 셋뿐이고 6 은 그 가운데 하나이니 <span id="c4b"></span> 입니다. 아는 사실이 <b>세는 범위를 줄였고</b>, 줄어든 범위 안에서 다시 비율을 센 것입니다. 같은 사건이어도 아는 것이 달라지면 확률이 달라집니다.</p>
+<p>이렇게 「A 가 일어났다는 것을 알 때 B 가 일어날 확률」을 <b>조건부확률</b>이라 하고 P(B|A) 로 적습니다(A 를 조건이라 부릅니다). 줄어든 세계는 A 이고 그 안에서 B 에 든 결과는 A ∩ B 이므로, 센 결과의 수의 비율이 곧 조건부확률입니다. 이 비율의 분자와 분모를 S 의 결과 수로 나누면 확률로 쓴 식이 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">조건부확률</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">|</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mtext>A ∩ B 에 든 결과의 수</mtext></mrow><mrow><mtext>A 에 든 결과의 수</mtext></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  <span class="note">전제: P(A) &gt; 0. 조건 A 가 절대 일어나지 않는 사건이면 줄어든 세계가 비어 있어서 비율을 셀 수 없고, P(B|A) 는 <b>정의되지 않습니다</b>(0 으로 나눌 수 없습니다).</span>
+</div>
+<p>실험은 서른여섯 짝의 두 주사위로 합니다. 조건 A 는 「합이 t 이상」, 사건 B 는 아래에서 고릅니다. 조건을 알면 36 짝에서 A 에 든 짝만 남고, 거기서 B 에 든 짝의 비율이 조건부확률입니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 조건이 세는 범위를 줄이는 모습</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(합이 8 이상일 때 두 눈이 같을 확률)에서 36 짝 가운데 A 에 든 짝만 세는 값과 정의식의 값이 같습니까? 조건 없이 센 P(B) 와는 어떻게 다릅니까?</li>
+      <li>t 를 1 부터 13 까지 움직여 보세요. t = 1 일 때 조건이 아무것도 줄이지 않으면 P(B|A) 와 P(B) 의 관계는 어떻습니까? t = 13 이면 무엇이 일어납니까?</li>
+      <li>사건 B 를 바꾸어 가며 P(B|A) 가 P(B) 와 같아지는 자리를 찾아 보세요. 그 자리는 §5 의 독립입니다.</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="두 주사위의 서른여섯 짝 가운데 조건 A 에 든 짝과, 그 안에서 사건 B 에 든 짝을 표시한 칸 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>조건 A 에 든 짝</span><span><span class="sw" style="background:var(--b)"></span>사건 B 에 든 짝(테두리 또는 색)</span></div>
+  <div class="btns" id="bt4"></div>
+  <div class="ctrl"><label for="t4">조건 A 의 기준 t (합이 t 이상)</label><input type="range" id="t4" min="1" max="13" step="1" value="8"><output id="t4o"></output></div>
+  <div class="btns"><button type="button" id="ba4">처음 값으로 (t = 8, 두 눈이 같다)</button></div>
+  <div class="read" id="rd4"></div>
+</div>
+<div class="qna" data-q="P(B|A) 와 P(A|B) 는 같은 값인가요?">일반적으로 다릅니다. P(B|A) 는 줄어든 세계가 A 이고, P(A|B) 는 줄어든 세계가 B 이기 때문입니다. 「짝수일 때 6 일 확률」과 「6 일 때 짝수일 확률」을 떠올리면 앞의 것은 {2, 4, 6} 가운데 하나를 고르는 일이고 뒤의 것은 {6} 안에서 보는 일이어서 값이 다릅니다. 두 값이 어떻게 이어지는지는 §7 에서 만듭니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>「그리고」의 확률 — 곱셈정리와 독립</h2>
+<p>§3 은 「또는」을 다루었습니다. 「A 이고 동시에 B」는 어떻게 셀까요? 15장의 곱의 법칙을 떠올립니다. 일을 두 단계로 이어서 할 때 첫 단계가 p 가지이고 어느 쪽을 골라도 둘째 단계가 늘 q 가지이면 p × q 였습니다. 확률에서는 첫 단계가 「A 가 일어난다」이고 둘째 단계가 「그 다음에 B 가 일어난다」입니다. 첫 단계의 몫이 P(A) 이고, A 가 일어난 세계 안에서 둘째 단계의 몫이 §4 의 P(B|A) 입니다. 이어서 일어나는 일의 몫은 곱입니다.</p>
+<div class="eq">
+  <span class="eqlab">곱셈정리</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>×</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">|</mo><mi>A</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">§4 의 조건부확률 식의 양변에 P(A) 를 곱한 것과 같은 식입니다. 새로 만든 식이 아니라 같은 식을 「그리고」를 구하는 쪽에서 읽은 것입니다. 가지를 따라 확률을 곱해 내려가는 확률나무가 이 식을 그림으로 옮긴 것입니다.</span>
+</div>
+<p>그런데 P(B|A) 를 매번 구해야 할까요? 어떤 때는 A 를 알아도 B 의 확률이 전혀 바뀌지 않습니다. 동전을 던져 앞면이 나왔다는 것을 알아도 다른 동전의 앞면 확률은 그대로입니다. 이럴 때 두 사건은 <b>독립</b>이라 하고, 그렇지 않으면 <b>종속</b>이라 합니다. 독립이면 P(B|A) = P(B) 이므로 곱셈정리가 한결 짧아집니다.</p>
+<div class="eq">
+  <span class="eqlab">독립일 때의 곱셈정리</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>×</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">이 식이 성립하는지가 독립인지 아닌지를 가리는 시험입니다(P(A) = 0 이어도 양변이 모두 0 이라 따질 수 있습니다). 15장 곱의 법칙의 전제 「첫 단계에서 무엇을 골랐든 둘째 단계가 늘 같다」가 바로 이 독립의 모양입니다.</span>
+</div>
+<p>공을 뽑는 상황에서 독립이 갈리는 모습을 봅니다. 주머니에서 공 하나를 꺼내 색을 보고 <b>도로 넣고</b> 다시 뽑으면(복원) 둘째 뽑기는 첫째와 같은 주머니에서 하므로 독립입니다. <b>도로 넣지 않고</b> 뽑으면(비복원) 남은 공이 바뀌어 둘째 뽑기의 확률이 첫째 결과에 따라 달라집니다. 확률나무의 값을 곱하는 것과, 공을 모두 구별해 뽑는 순서쌍을 15장처럼 세는 것이 같은 값을 주는지도 확인합니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 확률나무와 두 번 뽑기(복원·비복원)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(복원, 빨강 3 · 파랑 2)에서 「둘 다 빨강」의 확률을 나무의 곱과 순서쌍을 센 값으로 구해 보세요. 두 값이 같습니까?</li>
+      <li>「비복원」으로 바꾸어 같은 칸을 읽어 보세요. 둘째 뽑기의 확률 P(둘째 빨강 | 첫째 빨강) 이 P(둘째 빨강) 과 같습니까?</li>
+      <li>빨강을 0 개나 파랑을 0 개로 줄여 보세요. 읽기 칸이 무엇을 적어 줍니까?</li>
+    </ol></div>
+  <canvas id="cv5" aria-label="공을 두 번 뽑는 확률나무와 각 가지의 확률"></canvas>
+  <div class="btns" id="bt5"></div>
+  <div class="ctrl"><label for="m5">빨간 공의 수 m</label><input type="range" id="m5" min="0" max="8" step="1" value="3"><output id="m5o"></output></div>
+  <div class="ctrl"><label for="q5">파란 공의 수 q</label><input type="range" id="q5" min="0" max="8" step="1" value="2"><output id="q5o"></output></div>
+  <div class="btns"><button type="button" id="ba5">처음 값으로 (복원, 빨강 3, 파랑 2)</button></div>
+  <div class="read" id="rd5"></div>
+</div>
+
+<p>독립은 자주 <b>배반</b>과 혼동됩니다. 배반은 두 사건이 동시에 일어날 수 없다는 뜻(§3)이고, 독립은 한쪽을 알아도 다른 쪽의 확률이 바뀌지 않는다는 뜻입니다. 둘은 서로 다른 성질입니다. 서른여섯 짝의 두 주사위에서 A 를 「첫째 눈이 a」, B 를 「합이 s」라 놓고 각 쌍이 독립인지, 배반인지를 곱의 식으로 가려 봅니다.</p>
+
+<div class="lab" id="L5b">
+  <p class="labtitle">실험 6 · 독립인지 배반인지 가려 보기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(a = 3, s = 8)에서 P(A ∩ B) 와 P(A) × P(B) 를 견주어 보세요. 같습니까? 배반입니까?</li>
+      <li>s 를 움직여 P(A ∩ B) 와 P(A) × P(B) 가 같아지는 s 를 찾아 보세요. a 를 바꾸어도 그 s 가 달라집니까?</li>
+      <li>배반이면서 독립인 쌍을 찾을 수 있습니까? 배반이면서 독립이 아닌 쌍은요?</li>
+    </ol></div>
+  <canvas id="cv5b" aria-label="두 주사위의 서른여섯 짝 가운데 첫째 눈이 a 인 줄과 합이 s 인 칸을 표시한 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>A: 첫째 눈이 a 인 짝</span><span><span class="sw" style="background:var(--b)"></span>B: 합이 s 인 짝</span></div>
+  <div class="ctrl"><label for="a5b">첫째 주사위의 눈 a</label><input type="range" id="a5b" min="1" max="6" step="1" value="3"><output id="a5bo"></output></div>
+  <div class="ctrl"><label for="s5b">두 눈의 합 s</label><input type="range" id="s5b" min="1" max="13" step="1" value="8"><output id="s5bo"></output></div>
+  <div class="btns"><button type="button" id="ba5b">처음 값으로 (a = 3, s = 8)</button></div>
+  <div class="read" id="rd5b"></div>
+</div>
+
+<p>마지막으로 독립이 일상에서 어떻게 틀려 보이는지를 시험합니다. 동전을 던져 앞면이 연달아 여러 번 나왔으면 「이제는 뒷면이 나올 차례」라고 느끼기 쉽습니다. 던질 때마다 독립이라면 앞에서 앞면이 몇 번 나왔든 다음 던지기의 앞면 확률은 그대로 1/2 이어야 합니다. 200 시도 × 2000 번을 던진 결과에서 「앞면이 r 번 연달아 나온 바로 다음 던지기」만 모아 앞면의 비율을 세어 봅니다. 이 시험도 증명은 아닙니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 7 · 앞면이 연달아 나온 다음 던지기의 비율</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>r 을 1 부터 8 까지 움직이며 「바로 다음이 앞면인 비율」이 어떻게 변하는지 보세요. 전체 던지기의 앞면 비율과 견주어 한쪽으로 쏠립니까?</li>
+      <li>「다른 시도」를 눌러 새로 던진 결과에서도 같은 모양이 나타나는지 보세요. r 이 클수록 해당 던지기의 수가 줄어드는 것도 함께 읽어 보세요.</li>
+    </ol></div>
+  <div class="ctrl"><label for="r6">앞면이 연달아 나온 횟수 r</label><input type="range" id="r6" min="1" max="8" step="1" value="3"><output id="r6o"></output></div>
+  <div class="btns"><button type="button" id="bn6">다른 시도</button><button type="button" id="ba6">처음 값으로 (r = 3)</button></div>
+  <div class="tbwrap" id="tb6"></div>
+  <div class="read" id="rd6"></div>
+</div>
+<div class="qna" data-q="배반과 독립은 정말 상관이 없나요? 둘 다 곱이나 합이 간단해지는데요">성질이 다릅니다. 배반은 겹침이 없다는 뜻이어서 합이 간단해지고, 독립은 한쪽을 알아도 다른 쪽이 바뀌지 않는다는 뜻이어서 곱이 간단해집니다. 두 사건 확률이 모두 0 보다 크면 배반인 두 사건은 독립일 수 없습니다. 한쪽이 일어났다는 것을 알면 다른 쪽이 일어날 수 없다는 것까지 알게 되어 확률이 0 으로 바뀌기 때문입니다.</div>
+<div class="qna" data-q="동전을 던져 앞면이 연달아 나왔으면 정말 뒷면이 나올 차례가 아닌가요?">아닙니다. 던질 때마다 독립이어서 앞의 결과는 다음 던지기에 영향을 주지 않습니다. 동전이 앞의 결과를 기억하고 균형을 맞추려 하지 않습니다. 큰수의 법칙은 던진 횟수가 많아질 때 비율이 확률 둘레로 모인다고 말할 뿐, 앞에서 모자란 몫을 뒤에서 채워 준다고 말하지 않습니다. 처음의 쏠림은 사라지는 것이 아니라 뒤에 더해지는 많은 던지기에 묻혀 비율에서 차지하는 몫이 작아지는 것입니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>연습</h2>
+<p class="where">문제마다 같은 정도로 일어날 만한지, 구별되는지, 도로 넣는지를 적었습니다. 답은 분수(5/6)나 소수로 적고, 소수는 소수 셋째 자리까지 적으면 안전합니다. 정답에서 <b>0.005 이하로 벗어난 값</b>은 맞는 것으로 읽습니다. 곱셈이나 계산식은 읽지 않으니 계산을 끝낸 수 하나로 적어 주세요. 답을 쓴 뒤에 「풀이 보기」로 단계를 견주어 보세요.</p>
+<div id="exA"></div>
+<p class="where">심화 문제 13 과 14 는 §7 과 §8 의 각 절 아래에 있습니다.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 — 거꾸로 묻기, 전확률과 베이즈 정리</h2>
+<p>드문 병을 가려내는 검사가 있다고 합시다. 검사의 성능은 두 비율로 말합니다. 병이 있는 사람이 양성으로 나오는 비율을 <b>민감도</b>, 병이 없는 사람이 음성으로 나오는 비율을 <b>특이도</b>라 부릅니다. 어느 사람이 양성 판정을 받았습니다. 이 사람이 정말 병일 확률은 얼마일까요? 검사가 99% 정확하다면 99% 라고 느끼기 쉽습니다.</p>
+<p>막히는 자리가 있습니다. 검사 성능이 알려 주는 것은 「병이 있을 때 양성일 확률」이고, 우리가 알고 싶은 것은 「양성일 때 병일 확률」입니다. 조건과 결과의 자리가 뒤집혀 있습니다. 두 값은 §4 의 Q&amp;A 에서 보았듯 같지 않으니, 둘을 이을 다리가 필요합니다. 다리는 §5 의 곱셈정리입니다. A 를 「병이 있다」, B 를 「양성이다」라 하고 둘이 함께 일어나는 몫 P(A ∩ B) 를 두 방향으로 쓰면 같은 값이 두 식으로 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">같은 몫을 두 방향으로 쓰기</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">|</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">|</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">오른쪽 두 식을 P(B) 로 나누면 거꾸로 묻는 값 P(A|B) 가 알고 있는 값 P(B|A) 로 적힙니다.</span>
+</div>
+<p>아직 하나가 비었습니다. 분모 P(B), 곧 양성이 나올 확률은 주어져 있지 않습니다. 양성 판정을 받은 사람은 <b>병이 있으면서 양성</b>인 사람과 <b>병이 없는데 양성</b>인 사람, 두 무더기로 나뉘고 두 무더기는 겹치지 않으며 합치면 양성 전체입니다. 겹치지 않는 무더기는 더할 수 있고(§3 의 배반), 각 무더기의 몫은 곱셈정리로 구합니다. 이렇게 경우를 나누어 더하는 식을 <b>전확률</b>이라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">전확률</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">|</mo><mi>A</mi><mo stretchy="false">)</mo><mo>+</mo><mi>P</mi><mo stretchy="false">(</mo><msup><mi>A</mi><mi>c</mi></msup><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">|</mo><msup><mi>A</mi><mi>c</mi></msup><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">경우가 둘보다 많아도 서로 겹치지 않고 전체를 덮도록 나누면 같은 모양으로 더합니다.</span>
+  <span class="eqlab">베이즈 정리</span>
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">|</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">|</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">|</mo><mi>A</mi><mo stretchy="false">)</mo><mo>+</mo><mi>P</mi><mo stretchy="false">(</mo><msup><mi>A</mi><mi>c</mi></msup><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">|</mo><msup><mi>A</mi><mi>c</mi></msup><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  <span class="note">결과 B 를 알기 전의 P(A) 를 <b>사전확률</b>, 알고 난 뒤의 P(A|B) 를 <b>사후확률</b>이라 부르고, 이 식이 사전확률을 사후확률로 바꾸는 <b>베이즈 정리</b>입니다. 분모는 앞에서 만든 전확률 P(B) 입니다.</span>
+</div>
+<p>식에 넣기 전에 사람 수로 세어 보면 뜻이 잡힙니다. 아래 실험은 10 만 명이 검사를 받았다고 놓고 병이 있는 사람과 없는 사람 각각 몇 명이 양성이 되는지를 인원으로 센 뒤, 베이즈 정리의 값과 견줍니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 8 · 양성 판정자를 인원으로 세어 베이즈 정리와 견주기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 양성 판정자 가운데 병이 있는 사람의 몫(사후확률)을 읽어 보세요. 처음 알던 병의 비율(사전확률)과 민감도, 특이도에 견주어 어떻습니까?</li>
+      <li>병이 있는 사람의 비율을 0.1% 부터 50% 까지 움직여 보세요. 사후확률이 어떻게 변합니까? 거짓 양성(병이 없는데 양성)과 진짜 양성 가운데 어느 쪽이 더 많은 구간이 있습니까?</li>
+      <li>특이도를 100% 까지 올려 보세요. 거짓 양성이 어떻게 되며 사후확률은 얼마입니까?</li>
+    </ol></div>
+  <canvas id="cv7" aria-label="전체 10만 명 가운데 병이 있는 사람과 없는 사람, 그리고 양성 판정자 가운데 진짜 양성과 거짓 양성의 몫을 나타낸 막대 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--r)"></span>병이 있고 양성(진짜 양성)</span><span><span class="sw" style="background:var(--p)"></span>병이 없는데 양성(거짓 양성)</span></div>
+  <div class="ctrl"><label for="pv7">병이 있는 사람의 비율</label><input type="range" id="pv7" min="1" max="500" step="1" value="10"><output id="pv7o"></output></div>
+  <div class="ctrl"><label for="se7">민감도(병이 있을 때 양성)</label><input type="range" id="se7" min="50" max="100" step="1" value="99"><output id="se7o"></output></div>
+  <div class="ctrl"><label for="sp7">특이도(병이 없을 때 음성)</label><input type="range" id="sp7" min="50" max="100" step="1" value="99"><output id="sp7o"></output></div>
+  <div class="btns"><button type="button" id="ba7">처음 값으로 (비율 1%, 민감도 99%, 특이도 99%)</button></div>
+  <div class="read" id="rd7"></div>
+</div>
+<div class="qna" data-q="검사가 99% 정확하다는데 왜 양성이어도 병일 확률이 그렇게 낮을 수 있나요?">정확도 99% 는 「병이 있을 때 양성」과 「병이 없을 때 음성」의 비율이고, 알고 싶은 「양성일 때 병」과는 방향이 다른 값이기 때문입니다. 병이 드물면 병이 없는 사람이 훨씬 많아서, 그 사람들 가운데 작은 비율만 잘못 양성이 되어도 인원이 병이 있는 사람 가운데 양성이 된 인원에 견줄 만큼 많아질 수 있습니다. 양성 판정자 전체에서 진짜 병인 사람의 몫을 세는 것이 사후확률입니다.</div>
+<div id="exB1"></div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>심화 — 주사위를 많이 더하면, 합은 종 모양 평균은 3.5 둘레로</h2>
+<p>§2 에서 큰수의 법칙을 던져 보며 시험했습니다. 이번에는 던지지 않고 <b>정확히 셉니다</b>. 주사위 d 개를 던져 눈의 합이 s 인 경우의 수를 N(d, s) 라 하겠습니다. d 개를 구별해 눈을 늘어놓는 방법은 곱의 법칙으로 6ᵈ 가지이고, 이 늘어놓음 하나하나는 같은 정도로 일어날 만합니다. 합이 s 인 늘어놓음이 N(d, s) 개이므로 그 확률은 N(d, s) ÷ 6ᵈ 입니다.</p>
+<p>N(d, s) 는 마지막 주사위의 눈이 j 라고 가르면 구할 수 있습니다. 마지막 눈이 j 이면 앞의 d − 1 개의 합이 s − j 이어야 하고, j 는 1 부터 6 까지 서로 겹치지 않는 여섯 무더기이므로 합의 법칙으로 모두 더합니다.</p>
+<div class="eq">
+  <span class="eqlab">N(d, s) 를 앞 단계에서 만드는 식</span>
+  <math display="block"><mrow><mi>N</mi><mo stretchy="false">(</mo><mi>d</mi><mo>,</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>6</mn></munderover><mi>N</mi><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>s</mi><mo>−</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">시작은 주사위 한 개: 합이 1 부터 6 까지일 때 N(1, s) = 1 입니다. 합이 d 보다 작거나 6d 보다 크면 0 입니다. 아래 실험의 막대는 이 식으로 d = 12 까지 센 값이고, 눈 하나의 평균은 (1 + 2 + 3 + 4 + 5 + 6) ÷ 6 = <span id="c8a"></span> 입니다. 평균은 합을 개수로 나눈 값입니다.</span>
+</div>
+<p>합 s 를 가로축에 놓으면 d 가 커질 때 막대의 윤곽이 어떻게 바뀌는지 보입니다. 같은 막대를 합 대신 평균(s ÷ d)으로 놓으면 같은 확률이 3.5 둘레에서 얼마나 몰려 있는지 보입니다. 「평균이 3.5 에서 ε 이하로 벗어난다」는 말이 §2 의 상대도수가 허용 폭 안에 있다는 말과 같은 구조입니다.</p>
+
+<div class="lab" id="L8">
+  <p class="labtitle">실험 9 · 주사위 d 개의 합과 평균의 확률을 정확히 센 막대</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「합」에서 d 를 1 에서 12 까지 늘려 보세요. 막대의 윤곽이 어떻게 바뀝니까? 가장 흔한 합은 어디입니까?</li>
+      <li>「평균」으로 바꾸고 같은 d 를 움직여 보세요. 막대가 어디로 몰립니까? 색칠된 막대(평균이 3.5 ± ε 안)의 확률이 d 에 따라 어떻게 변합니까?</li>
+      <li>ε 를 0.1 까지 좁히면 같은 d 에서 그 확률이 어떻게 되는지 읽어 보세요.</li>
+    </ol></div>
+  <canvas id="cv8" aria-label="주사위 d 개의 눈의 합 또는 평균마다의 확률을 나타낸 막대 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--r)"></span>평균이 3.5 ± ε 안</span><span><span class="sw" style="background:var(--b)"></span>그 밖</span></div>
+  <div class="btns" id="bt8"></div>
+  <div class="ctrl"><label for="d8">주사위의 수 d</label><input type="range" id="d8" min="1" max="12" step="1" value="3"><output id="d8o"></output></div>
+  <div class="ctrl"><label for="e8">허용 폭 ε</label><input type="range" id="e8" min="1" max="25" step="1" value="5"><output id="e8o"></output></div>
+  <div class="btns"><button type="button" id="ba8">처음 값으로 (합, d = 3, ε = 0.5)</button></div>
+  <div class="read" id="rd8"></div>
+</div>
+<p>이 실험이 보여 주는 것은 두 가지입니다. 합은 d 가 커지면 가운데가 높고 양쪽 끝이 낮은 모양을 그리고, 평균은 3.5 둘레에 점점 몰립니다. 독립인 많은 값을 더하면 합의 모양이 종 모양에 가까워진다는 일반적인 정리를 <b>중심극한정리</b>라 부릅니다. 종 모양의 이름과 식, 폭을 재는 표준편차는 26장 <a href="../../math.html#scene=ch26_03">「정규분포」</a>에서 이어지고, 기댓값과 분산은 26장 <a href="../../math.html#scene=math_br_expvar">「기댓값과 분산」</a>에서 만듭니다. 큰수의 법칙을 증명하려면 분산이 필요하므로 증명은 이 장에서 하지 않습니다.</p>
+<div class="qna" data-q="종 모양이 되는 건 주사위만의 성질인가요?">주사위만의 성질이 아닙니다. 눈이 고르게 나오는 주사위가 아니라 한쪽으로 치우친 경우라도 독립인 값을 많이 더하면 합의 모양이 같은 모양에 가까워진다는 것이 중심극한정리입니다. 그 정리를 엄밀하게 말하려면 기댓값과 분산이 필요해서 이 장에서는 주사위로 실제 모양을 보이는 데 그치고, 정리의 정확한 진술은 26장으로 넘깁니다.</div>
+<div id="exB2"></div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>이 장의 착지 — 확률은 센 것의 비율이었다</h2>
+<p class="where">처음의 물음으로 돌아갑니다. 가능성을 수로 말할 수 있나, 여섯 번 던져도 6 이 안 나오면 1/6 이 틀린 건가, 「또는」의 확률은 그냥 더하면 되나, 이미 안 사실이 확률을 바꾸나, 「그리고」의 확률은 어떻게 구하나.</p>
+<div class="bridge">같은 정도로 일어날 만한 결과의 수의 비율이 확률이었습니다(§1). 던져 본 비율은 확률과 같다고 보장되지 않고, 던질수록 확률 둘레의 허용 폭 안에 들어올 가능성이 커집니다(큰수의 법칙, §2). 「또는」은 겹침을 두 번 세지 않도록 한 번 덜어 내는 덧셈정리였고(§3), 이미 안 사실은 세는 범위를 줄이는 조건부확률이었으며(§4), 「그리고」는 15장 곱의 법칙이 확률로 옮겨 간 곱셈정리, 그리고 한쪽을 알아도 다른 쪽이 바뀌지 않는 독립이었습니다(§5). 심화에서는 조건과 결과가 뒤집힌 물음을 곱셈정리와 합으로 푸는 베이즈 정리(§7)와, 주사위를 많이 더할 때 합이 그리는 모양과 평균이 몰리는 모습(§8)을 보았습니다.</div>
+<p>정리하면 다음 표와 같습니다.</p>
+<div class="tbwrap"><table>
+<tr><th>상황</th><th class="l">식</th><th class="l">이 장의 절</th></tr>
+<tr><td>확률</td><td class="l">A 에 든 결과의 수 ÷ S 에 든 결과의 수(같은 정도로 일어날 만할 때)</td><td class="l">§1</td></tr>
+<tr><td>큰수의 법칙</td><td class="l">n 이 커지면 상대도수가 확률 둘레의 허용 폭 안에 있을 가능성이 커짐</td><td class="l">§2</td></tr>
+<tr><td>A 또는 B</td><td class="l">P(A) + P(B) − P(A ∩ B), 배반이면 P(A) + P(B)</td><td class="l">§3</td></tr>
+<tr><td>A 가 아닌</td><td class="l">1 − P(A)</td><td class="l">§3</td></tr>
+<tr><td>A 를 알 때 B</td><td class="l">P(A ∩ B) ÷ P(A) (P(A) &gt; 0)</td><td class="l">§4</td></tr>
+<tr><td>A 그리고 B</td><td class="l">P(A) × P(B|A), 독립이면 P(A) × P(B)</td><td class="l">§5</td></tr>
+<tr><td>거꾸로 묻기</td><td class="l">베이즈 정리, 분모는 전확률</td><td class="l">§7</td></tr>
+</table></div>
+<p>이 장이 미룬 것도 적어 둡니다. 기댓값과 분산, 큰수의 법칙의 증명, 종 모양(정규분포)의 이름과 식, 중심극한정리의 정확한 진술은 분산이 있어야 말할 수 있어서 이 장에서 다루지 않았습니다. 26장 <a href="../../math.html#scene=math_br_expvar">「기댓값과 분산」</a>과 <a href="../../math.html#scene=ch26_03">「정규분포」</a>가 그 이야기를 이어받습니다.</p>
+<h3>17장으로 건너가는 다리</h3>
+<p>이 장의 큰수의 법칙에는 14장의 허용 폭 ε 이 다시 나왔습니다. 「n 을 키우면 어디로 모이는가」를 허용 폭으로 묻는 방식입니다. 17장 <a href="../../math.html#scene=ch17_01">「미분」</a>은 같은 방식을 변화에 씁니다. 두 점 사이의 평균 변화율은 구간이 길면 대충의 값이지만, 구간을 점점 짧게 줄이면 한 점에서의 변화의 빠르기, 곧 순간의 기울기 둘레로 모입니다. 이 장이 상대도수를 확률 둘레로 모았다면, 17장은 평균 변화율을 순간의 기울기 둘레로 모읍니다.</p>
+<p><a href="../../math.html#scene=ch17_01"><b>▶ 17장 「미분」으로 가기</b></a></p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0016-math15-permutations-combinations.html">← 이전 (15장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* 수학 실험실 · 16장 확률 */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),code:cv('--code')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=typeof r==='function'?Math.round(r(W,mob)):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
+function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
+function th(t){var m=String(t).match(/^([−-]?)(\d+)(\.\d+)?$/);if(!m||m[2].length<5)return t;return m[1]+m[2].replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+(m[3]||'');}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return th(fm(v,a<1?(d||3)+1:(d||3)));
+  var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),sg=e<0?'⁻':'',ds=String(Math.abs(e)).split('').map(function(c){return SUP.charAt(+c);}).join('');return fm(m,d||2)+' × 10'+sg+ds;}
+function sg(v){return v<0?'−'+(-v):String(v);}
+function pg(v){return v<0?'(−'+(-v)+')':String(v);}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function PJ(s,p){return J(s,p).slice(String(s).length+1);}
+function RO(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '036'.indexOf(d)>=0?'으로':'로';}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function isqrt(n){var s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)*(s+1)<=n)s++;return s;}
+function T(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  s=fj(s);var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));
+  x.textAlign='left';x.lineWidth=5;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();return {l:l,r:l+w,y:Y};}
+function arrow(g,x1,y1,x2,y2,col,w){var x=g.x;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();}
+function dot(g,X,Y,r,col,ring){var x=g.x;x.beginPath();x.arc(X,Y,r,0,7);if(ring){x.strokeStyle=col;x.lineWidth=3;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-r);x.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);x.lineTo(X+r,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath();}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function btnRow(id,names,fn,sel){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel?'true':'false')+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});fn(i);});}
+function pj(tail){var ch=tail.charAt(tail.length-1),b=false,r=false;
+  if(ch>='0'&&ch<='9'){b='013678'.indexOf(ch)>=0;r='178'.indexOf(ch)>=0;}
+  else if('₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)>=0){var q='₀₁₂₃₄₅₆₇₈₉'.indexOf(ch);b='013678'.indexOf(String(q))>=0;r='178'.indexOf(String(q))>=0;}
+  else if('²³'.indexOf(ch)>=0){b=true;r=false;}
+  else if(/[lmnrLMNR]/.test(ch)){b=true;r=/[lrLR]/.test(ch);}
+  return {b:b,r:r};}
+function fj(s){return String(s).replace(/((?:\([^()]*\)|[0-9A-Za-zψπ₀-₉θαβφ°′²³])(?:<\/b>)?) (으로|로|을|를|은|는|이|가|와|과)(?=[\s,.)\]:<]|$)/g,function(m,d,p){var dd=d.replace('</b>',''),inner=dd.charAt(0)==='('?dd.slice(1,-1).replace(/[^0-9A-Za-z₀-₉²³]/g,''):dd;if(!inner)return m;var z=/′\)?$/.test(dd)?{b:true,r:false}:pj(inner),b=z.b,r=z.r;
+  var k={'을':b?'을':'를','를':b?'을':'를','은':b?'은':'는','는':b?'은':'는','이':b?'이':'가','가':b?'이':'가','와':b?'과':'와','과':b?'과':'와','로':(r||!b)?'로':'으로','으로':(r||!b)?'로':'으로'}[p];return d+' '+k;});}
+var SBMAP={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'−','₍':'(','₎':')','ₙ':'n','ᵣ':'r','ₘ':'m'};
+function sbTok(t){var o='',i,ch,run;for(i=0;i<t.length;i++){ch=t.charAt(i);if(ch>='0'&&ch<='9'){run=ch;while(i+1<t.length&&t.charAt(i+1)>='0'&&t.charAt(i+1)<='9'){i++;run+=t.charAt(i);}o+='<mn>'+run+'</mn>';}
+  else if(ch==='('||ch===')')o+='<mo stretchy="false">'+ch+'</mo>';else if(ch==='+'||ch==='−')o+='<mo>'+ch+'</mo>';else o+='<mi>'+ch+'</mi>';}return o;}
+function sbm(h){return String(h).replace(/([ₙₘ₀-₉₊₋₍₎ᵣ]+)([PC])([ₙₘ₀-₉₊₋₍₎ᵣ]+)/g,function(m,l,c,r){var L=l.split('').map(function(q){return SBMAP[q];}).join(''),R=r.split('').map(function(q){return SBMAP[q];}).join('');
+  return '<math><mmultiscripts><mi>'+c+'</mi><mrow>'+sbTok(R)+'</mrow><none/><mprescripts/><mrow>'+sbTok(L)+'</mrow><none/></mmultiscripts></math>';});}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=sbm(fj(html));}
+function out(id,t){var e=$(id);if(e)e.textContent=fj(t);}
+function row(a){return a.map(function(r){return '<div class="row">'+r+'</div>';}).join('');}
+function fr(n,d){if(d<0){n=-n;d=-d;}var g0=gcd(n,d)||1;return {n:n/g0,d:d/g0};}
+function fadd(p,q){return fr(p.n*q.d+q.n*p.d,p.d*q.d);}
+function fstr(f){return f.d===1?sg(f.n):sg(f.n)+'/'+f.d;}
+function fi(n){return {n:n,d:1};}
+function fmul(p,q){return fr(p.n*q.n,p.d*q.d);}
+function fsub(p,q){return fadd(p,{n:-q.n,d:q.d});}
+function fval(p){return p.n/p.d;}
+function fp(p){return p.n<0?'('+fstr(p)+')':fstr(p);}
+function feq(p,q){return p.n===q.n&&p.d===q.d;}
+function ri(v){return Math.round(v*1e9)/1e9;}
+function base2(same,txt){return '<div class="row"><span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span></div>';}
+function exq(v,d){var t=fm(v,d);if(t==='—')return false;return Math.abs(parseFloat(t.replace('−','-'))-v)<=1e-12*Math.max(1,Math.abs(v));}
+function Ed(v,d){return (exq(v,d)?'= ':'≈ ')+fm(v,d);}
+function Pt(x,y,d){d=d==null?3:d;return (exq(x,d)&&exq(y,d)?'= ':'≈ ')+'('+fm(x,d)+', '+fm(y,d)+')';}
+function actBtns(id,names,fns){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fns[+b.getAttribute('data-i')]();});}
+function setAB(ids,vals){ids.forEach(function(id,i){var el=$(id);setv(id,clamp(vals[i],parseFloat(el.min),parseFloat(el.max)));});}
+function nb(t){return String(t).replace(/ /g,'\u00a0');}
+function setS(id,v){var el=$(id),mn=parseFloat(el.min),mx=parseFloat(el.max),st=parseFloat(el.step)||1;el.value=String(clamp(Math.round(v/st)*st,mn,mx));}
+var PI=Math.PI;
+function rad(t){return t*PI/180;}
+function sqs(n){if(n===0)return '0';var r=isqrt(n);return r*r===n?'√'+n+' = '+r:'√'+n+' ≈ '+fm(Math.sqrt(n),3);}
+function sq2(v){return pg(v)+'²';}
+function z0(v){return Math.abs(v)<1e-12?0:v;}
+function lbox(g,s0,X,Y,al,sz,bold){var x=g.x,w;x.save();x.font=(bold?'700 ':'')+sz+'px '+FONT;w=x.measureText(fj(s0)).width;x.restore();
+  var l=al==='left'?X:(al==='right'?X-w:X-w/2);if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));return {l:l,r:l+w,t:Y-8,b:Y+8};}
+function hit2(A,B){return !(A.r<B.l||A.l>B.r||A.b<B.t||A.t>B.b);}
+function sup(n){return String(n).split('').map(function(c){return c==='-'?'⁻':SUP.charAt(+c);}).join('');}
+function gp(v){var a=Math.abs(Math.round(v)),s=String(a);if(a>=10000)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');return (v<0?'−':'')+s;}
+function dx(v){var a=Math.abs(v),d;for(d=0;d<=9;d++){if(Math.abs(+(a.toFixed(d))-a)<=(d<=6?2e-14*Math.max(1,a):6e-15*a)&&(d<=6||(a<1?0:Math.floor(Math.log(a)/Math.LN10)+1)+d<=12))return d;}return -1;}
+function fv(v){var a=Math.abs(v),d;if(a>=1e7||(a>0&&a<0.001))return sci(v,3);if(a>=10000&&Math.abs(v-Math.round(v))<1e-9*a)return gp(v);d=dx(v);return fm(v,d>=0?d:6);}
+function exv(v){var a=Math.abs(v);if(a===0)return true;return a>=0.001&&a<1e7&&dx(v)>=0;}
+function ap(v){return (exv(v)?'':'약 ')+fv(v);}
+function lst(arr){return arr.map(fv).join(', ')+(arr.every(exv)?'':' (소수 여섯 자리에서 반올림한 값)');}
+function N6(v){return (exv(v)?'= ':'≈ ')+fv(v);}
+function near(a,b){return Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));}
+function ticks(lo,hi,cnt){var span=(hi-lo)||1,raw=span/cnt,mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),q=raw/mag,st=(q<1.5?1:q<3.5?2:q<7.5?5:10)*mag,o=[],v=Math.ceil(lo/st-1e-9)*st;
+  for(;v<=hi+st*1e-6;v+=st)o.push(Math.round(v/st)*st);return {st:st,v:o};}
+function tt(v){if(Math.abs(v)<1e-12)return '0';return Math.abs(v)>=1e5?sci(v,2):fv(v);}
+function sb(n){return String(n).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'.charAt(+c);}).join('');}
+function padB(b,q){return {l:b.l-q,r:b.r+q,t:b.t-q,b:b.b+q};}
+function nl(n){if(n>=1e7)return '10'+sup(Math.round(Math.log(n)/Math.LN10));return gp(n);}
+function lab(g,pl,s,X,Y,cands,col,bold,F){g.F=F||12;var all=cands.slice(),i,c,al,bx,best=null,bs=1e9,sc,fn=function(q){if(hit2(bx,q))sc++;};
+  [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]].forEach(function(d){[14,28,44,62].forEach(function(r){all.push([d[0]*r,d[1]*r*0.7,d[0]<0?'right':(d[0]>0?'left':'center')]);});});
+  for(i=0;i<all.length;i++){c=all[i];al=c[2]||'left';bx=padB(lbox(g,s,X+c[0],Y+c[1],al,g.F,bold),2);sc=0;pl.forEach(fn);
+    if(sc<bs){bs=sc;best=c;if(sc===0)break;}}
+  al=best[2]||'left';bx=padB(lbox(g,s,X+best[0],Y+best[1],al,g.F,bold),2);pl.push(bx);
+  T(g,s,X+best[0],Y+best[1],col,al,bold);}
+function oh(P,pl,y){pl.push({l:P.L,r:P.L+P.pw,t:y-1,b:y+1});}
+function ov(P,pl,X){pl.push({l:X-1,r:X+1,t:P.Tp,b:P.Tp+P.ph});}
+function obsPoly(P,pl,pts){var i,a,b,t0=P.Tp,t1=P.Tp+P.ph,x1,y1,x2,y2,n,j,X,Y;for(i=1;i<pts.length;i++){a=pts[i-1];b=pts[i];if(!a||!b||!isFinite(a[1])||!isFinite(b[1]))continue;
+  x1=P.X(a[0]);y1=P.Y(a[1]);x2=P.X(b[0]);y2=P.Y(b[1]);if((y1<t0&&y2<t0)||(y1>t1&&y2>t1))continue;
+  n=Math.max(1,Math.ceil(Math.max(Math.abs(x2-x1),Math.abs(y2-y1))/4));
+  for(j=0;j<=n;j++){X=x1+(x2-x1)*j/n;Y=y1+(y2-y1)*j/n;if(Y<t0||Y>t1)continue;pl.push({l:X-2,r:X+2,t:Y-2,b:Y+2});}}}
+function obsG(P,pl,X,Y){var y0=(P.ymin<0&&P.ymax>0)?P.Y(0):P.Tp+P.ph;pl.push({l:X-1,r:X+1,t:Math.min(y0,Y),b:Math.max(y0,Y)});pl.push({l:P.L,r:X,t:Y-1,b:Y+1});}
+function dotBox(X,Y,r){return {l:X-r,r:X+r,t:Y-r,b:Y+r};}
+function AX(cid,ar,xmin,xmax,ymin,ymax,xt,xtitle,Lm){
+  var g=G(cid,function(W){return Math.max(240,W*ar);}),x=g.x,k=g.col,L=Lm||58,R=14,Tp=14,Bm=44,pw=g.W-L-R,ph=g.H-Tp-Bm;
+  var P={g:g,x:x,k:k,L:L,pw:pw,ph:ph,Tp:Tp,xmin:xmin,xmax:xmax,ymin:ymin,ymax:ymax,pl0:[{l:0,r:L-1,t:0,b:g.H},{l:0,r:L-1,t:0,b:g.H},{l:0,r:L-1,t:0,b:g.H},{l:0,r:g.W,t:Tp+ph+1,b:g.H},{l:0,r:g.W,t:Tp+ph+1,b:g.H},{l:0,r:g.W,t:Tp+ph+1,b:g.H}],
+    X:function(v){return L+(v-xmin)/(xmax-xmin)*pw;},Y:function(v){return Tp+ph-(v-ymin)/(ymax-ymin)*ph;}};
+  var t=ticks(ymin,ymax,4),lastR=-1e9;
+  x.save();x.strokeStyle=k.gr;x.lineWidth=1;x.font='12px '+FONT;x.fillStyle=k.soft;x.textAlign='right';x.textBaseline='middle';
+  t.v.forEach(function(v){var Y=P.Y(v);x.beginPath();x.moveTo(L,Y);x.lineTo(L+pw,Y);x.stroke();x.fillText(tt(v),L-5,Y);});
+  x.textAlign='center';x.textBaseline='top';
+  xt.forEach(function(q){var X=P.X(q.v),w=x.measureText(q.l).width;x.beginPath();x.moveTo(X,Tp);x.lineTo(X,Tp+ph);x.stroke();
+    if(X-w/2>lastR+6&&X+w/2<g.W-2){x.fillText(q.l,X,Tp+ph+5);lastR=X+w/2;}});
+  x.strokeStyle=k.ax;x.lineWidth=1.5;
+  if(ymin<0&&ymax>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+pw,P.Y(0));x.stroke();}
+  if(xmin<0&&xmax>0){x.beginPath();x.moveTo(P.X(0),Tp);x.lineTo(P.X(0),Tp+ph);x.stroke();}
+  if(ymin<0&&ymax>0)P.pl0.push({l:L,r:L+pw,t:P.Y(0)-1,b:P.Y(0)+1});if(xmin<0&&xmax>0)P.pl0.push({l:P.X(0)-1,r:P.X(0)+1,t:Tp,b:Tp+ph});
+  x.restore();g.F=12;T(g,xtitle,L+pw/2,g.H-10,k.soft,'center',false);return P;}
+function clipP(P){P.x.save();P.x.beginPath();P.x.rect(P.L,P.Tp,P.pw,P.ph);P.x.clip();}
+function unclip(P){P.x.restore();}
+function pdot(P,X,Y,r,col){var x=P.x;x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=col;x.fill();x.strokeStyle=P.k.card;x.lineWidth=1.5;x.stroke();}
+function ring(P,X,Y,r,col,fill){var x=P.x;x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=fill||P.k.card;x.fill();x.strokeStyle=col;x.lineWidth=2.2;x.stroke();}
+function hl(P,v,col,dash,w){var x=P.x,Y=P.Y(v);x.save();x.strokeStyle=col;x.lineWidth=w||2;if(dash)x.setLineDash([6,5]);x.beginPath();x.moveTo(P.L,Y);x.lineTo(P.L+P.pw,Y);x.stroke();x.restore();}
+function vl(P,v,col,dash,w){var x=P.x,X=P.X(v);x.save();x.strokeStyle=col;x.lineWidth=w||2;if(dash)x.setLineDash([6,5]);x.beginPath();x.moveTo(X,P.Tp);x.lineTo(X,P.Tp+P.ph);x.stroke();x.restore();}
+function poly(P,pts,col,w){var x=P.x,i,pen=false;x.save();x.strokeStyle=col;x.lineWidth=w||2.4;x.lineJoin='round';x.beginPath();
+  for(i=0;i<pts.length;i++){var p=pts[i];if(p===null||!isFinite(p[1])){pen=false;continue;}if(!pen){x.moveTo(P.X(p[0]),P.Y(p[1]));pen=true;}else x.lineTo(P.X(p[0]),P.Y(p[1]));}x.stroke();x.restore();}
+function guide(P,X,Y,col){var x=P.x,y0=(P.ymin<0&&P.ymax>0)?P.Y(0):P.Tp+P.ph;x.save();x.strokeStyle=rgba(col,0.6);x.lineWidth=1.2;x.setLineDash([3,4]);
+  x.beginPath();x.moveTo(X,y0);x.lineTo(X,Y);x.lineTo(P.L,Y);x.stroke();x.restore();}
+function tbl(head,rows,hi){var h='<table><tr>'+head.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
+  rows.forEach(function(r,i){h+='<tr>'+r.map(function(c){return '<td>'+(i===hi?'<b>'+c+'</b>':c)+'</td>';}).join('')+'</tr>';});return sbm(h+'</table>');}
+
+
+/* ── 이 장의 도구 ── */
+
+/* ── 이 장의 도구 ── */
+function popc(m){var c=0;while(m){c+=m&1;m>>=1;}return c;}
+function Ed4(v){if(v>0&&v<0.0005)return '≈ '+sci(v,3);return Ed(v,4);}
+function pc(c,d){var f=fr(c,d),s=gp(c)+'/'+gp(d);if(f.n===0)return s+' = 0';if(f.d===1)return s+' = 1';var t=s,fs=gp(f.n)+'/'+gp(f.d);if(fs!==s)t+=' = '+fs;return t+' '+Ed4(c/d);}
+function pf(f){if(f.n===0)return '0';if(f.d===1)return String(f.n);return gp(f.n)+'/'+gp(f.d)+' '+Ed4(f.n/f.d);}
+function rv(v){return (exq(v,4)?'':'약 ')+fm(v,4);}
+function rp(v){return (exq(v*100,2)?'':'약 ')+fm(v*100,2)+' %';}
+function facesOf(m){var o=[],i;for(i=1;i<=6;i++)if(m&(1<<(i-1)))o.push(i);return o;}
+function setStr(a){return a.length?'{'+a.join(', ')+'}':'비어 있음(공집합)';}
+function mul32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var RUNS=200,LEN=2000,SEQ={key:'',cum:null};
+function seqs(kind,seed){var key=kind+':'+seed;if(SEQ.key===key)return SEQ.cum;
+  var rng=mul32((seed*2654435761+kind*40503+1013)|0),cum=[],r,j,c,hit,a;
+  for(r=0;r<RUNS;r++){a=new Uint16Array(LEN+1);c=0;for(j=1;j<=LEN;j++){hit=kind===0?(rng()<0.5):(Math.floor(rng()*6)===5);if(hit)c++;a[j]=c;}cum.push(a);}
+  SEQ.key=key;SEQ.cum=cum;return cum;}
+var SUMC=[],ci,cj;for(ci=0;ci<=12;ci++)SUMC[ci]=0;for(ci=1;ci<=6;ci++)for(cj=1;cj<=6;cj++)SUMC[ci+cj]++;
+function cnt36(s){return (s>=2&&s<=12)?SUMC[s]:0;}
+function pairsOf(s){var o=[],a,b;for(a=1;a<=6;a++)for(b=1;b<=6;b++)if(a+b===s)o.push('('+a+', '+b+')');return o;}
+function csz(W){return Math.max(24,Math.min(40,Math.floor((W-64)/6)));}
+function grid36(g,top,cellFn){var x=g.x,k=g.col,W=g.W,cs=csz(W),gx=Math.round((W-6*cs)/2)+12,gy=top+38,i,j,cd,X,Y;
+  g.F=12;T(g,'둘째 주사위의 눈',gx+3*cs,top+8,k.soft,'center',false);T(g,'첫째',gx-17,top+8,k.soft,'center',false);
+  for(j=1;j<=6;j++)T(g,String(j),gx+(j-0.5)*cs,top+26,k.soft,'center',true);
+  for(i=1;i<=6;i++){T(g,String(i),gx-12,gy+(i-0.5)*cs,k.soft,'center',true);
+    for(j=1;j<=6;j++){cd=cellFn(i,j);X=gx+(j-1)*cs;Y=gy+(i-1)*cs;
+      x.fillStyle=cd===0?rgba(k.ax,0.08):(cd===1?rgba(k.f,0.34):(cd===2?rgba(k.b,0.3):rgba(k.f,0.55)));x.fillRect(X+1,Y+1,cs-2,cs-2);
+      x.lineWidth=cd>=2?2.4:1;x.strokeStyle=cd>=2?k.b:k.gr;x.strokeRect(X+1,Y+1,cs-2,cs-2);
+      g.F=12;T(g,String(i+j),X+cs/2,Y+cs/2,cd?k.ink:k.soft,'center',cd>0);}}
+  return gy+6*cs;}
+function cmpw(a,b){var d=fsub(a,b);return d.n>0?1:(d.n<0?-1:0);}
+
+/* ── 실험 1 ── */
+var M1=0;
+function draw1(){
+  var items=[],g,x,k,W,H,i,s,c,u;
+  $('cu1').hidden=M1!==0;$('cs1').hidden=M1!==1;
+  if(M1===0){
+    u=sv('u1');out('u1o',String(u));
+    var set=[];for(i=1;i<=6;i++)if(i<=u)set.push(i);c=set.length;
+    g=G('cv1',function(){return 112;});x=g.x;k=g.col;W=g.W;H=g.H;
+    var ts=Math.max(30,Math.min(56,Math.floor((W-40)/6)-6)),gap=6,x0=Math.round((W-6*ts-5*gap)/2);
+    g.F=12;T(g,'표본공간 S 의 여섯 눈(색칠한 눈이 사건 A)',W/2,12,k.soft,'center',false);
+    for(i=1;i<=6;i++){var X=x0+(i-1)*(ts+gap),inA=i<=u;
+      x.fillStyle=inA?rgba(k.f,0.32):rgba(k.ax,0.08);x.strokeStyle=inA?k.f:k.ax;x.lineWidth=inA?2.4:1.2;rrect(x,X,30,ts,ts,8);x.fill();x.stroke();
+      g.F=16;T(g,String(i),X+ts/2,30+ts/2,inA?k.ink:k.soft,'center',true);}
+    g.F=12;T(g,'A = '+setStr(set),W/2,H-12,k.ink,'center',true);
+    items.push(base2(u===2,'눈이 2 이하'));
+    items.push('<span>표본공간 S 는 눈 6 가지이고 모두 같은 정도로 일어날 만합니다. 사건 A 는 눈이 '+u+' 이하인 것이어서 A = '+setStr(set)+'(눈 '+c+' 개)입니다.</span>');
+    items.push('<span>P(A) = '+pc(c,6)+'</span>');
+    var sum=fi(0);for(i=0;i<c;i++)sum=fadd(sum,fr(1,6));
+    items.push('<span>'+(c===0?'A 에 든 눈이 없어 더할 눈이 없고 합은 0 입니다. ':'눈 하나하나의 확률 1/6 을 A 의 눈 '+c+' 개에 대해 더하면 '+pf(sum)+' 이어서 위 값과 같습니다 '+ok(feq(sum,fr(c,6)))+' ')+'</span>');
+    items.push('<span>'+(c===0?'A 는 비어 있어 절대 일어날 수 없으므로 확률이 0 입니다.':(c===6?'A 가 S 전체여서 반드시 일어나므로 확률이 1 입니다.':'A 는 일어날 수도 안 일어날 수도 있고 확률은 0 보다 크고 1 보다 작습니다.'))+(u>6?' u = '+u+' 은 눈의 범위(1 ~ 6) 밖이어서 u = 6 일 때와 같은 사건입니다.':'')+'</span>');
+  }else{
+    s=sv('s1');out('s1o',String(s));c=cnt36(s);
+    g=G('cv1',function(W){return 188+6*csz(W);});x=g.x;k=g.col;W=g.W;H=g.H;
+    var gb_=grid36(g,2,function(a,b){return a+b===s?1:0;});
+    g.F=12;T(g,'합마다 짝의 수(막대 위의 숫자)',W/2,gb_+12,k.soft,'center',false);
+    var base=gb_+122,bw=(W-30)/11,v,h,BX;
+    for(v=2;v<=12;v++){h=SUMC[v]/6*76;BX=15+(v-2)*bw;x.fillStyle=v===s?k.f:rgba(k.b,0.5);x.fillRect(BX+3,base-h,bw-6,h);
+      g.F=12;T(g,String(SUMC[v]),BX+bw/2,base-h-9,k.ink,'center',v===s);T(g,String(v),BX+bw/2,base+11,v===s?k.f:k.soft,'center',v===s);}
+    var tot=0;for(v=2;v<=12;v++)tot+=SUMC[v];
+    items.push(base2(false,''));
+    items.push('<span>표본공간 S 는 (첫째 눈, 둘째 눈)의 짝 6 × 6 = '+tot+' 가지이고 짝 하나하나가 같은 정도로 일어날 만합니다.</span>');
+    if(c>0)items.push('<span>합이 '+s+' 인 짝은 '+pairsOf(s).join(', ')+' 의 '+c+' 가지이므로 P(합 = '+s+') = '+pc(c,36)+'</span>');
+    else items.push('<span>두 눈의 합은 2 이상 12 이하여서 합이 '+s+' 인 짝이 없습니다. 일어날 수 없으므로 확률이 0 입니다.</span>');
+    items.push('<span>합의 값 2 ~ 12 의 열한 가지를 같은 정도라 보면 1/11 '+Ed4(1/11)+' 인데, 짝으로 센 값 '+pf(fr(c,36))+' 와 '+(feq(fr(c,36),fr(1,11))?'같습니다':'다릅니다')+'. 열한 가지는 같은 정도로 일어날 만하지 않기 때문입니다(합 2 는 짝 '+SUMC[2]+' 가지, 합 7 은 짝 '+SUMC[7]+' 가지).</span>');
+    items.push('<span>합이 2 부터 12 까지인 짝의 수를 모두 더하면 '+tot+' 으로 S 의 짝의 수 36 과 같아 '+ok(tot===36)+' 합마다의 확률을 모두 더하면 1 입니다.</span>');
+  }
+  rd('rd1',row(items));}
+btnRow('bt1',['주사위 한 개','주사위 두 개'],function(i){M1=i;draw1();},0);
+bind(['u1','s1'],draw1);
+$('ba1').addEventListener('click',function(){setAB(['u1','s1'],[2,7]);M1=0;[].forEach.call($('bt1').children,function(c,j){c.setAttribute('aria-pressed',j===0?'true':'false');});draw1();});
+
+/* ── 실험 2 ── */
+var K2=0,SD2=1;
+function draw2(){
+  var n=sv('n2'),eps=sv('e2'),pv=K2===0?0.5:1/6,cum=seqs(K2,SD2),r,j,items=[];
+  out('n2o',String(n));out('e2o',fm(eps,2));
+  function isOut(c,jj){return Math.abs(c-pv*jj)>eps*jj+1e-9;}
+  function outCount(jj){var q=0,rr;for(rr=0;rr<RUNS;rr++)if(isOut(cum[rr][jj],jj))q++;return q;}
+  var xt=ticks(0,n,5).v.map(function(v){return {v:v,l:String(v)};});
+  var P=AX('cv2a',0.6,0,n,0,1,xt,'던진 횟수 n',50),x=P.x,k=P.k,lo=pv-eps,hi=pv+eps;
+  x.fillStyle=rgba(k.r,0.18);x.fillRect(P.L,P.Y(hi),P.pw,P.Y(lo)-P.Y(hi));hl(P,pv,k.r,true,1.6);
+  var pts=[],a=cum[0];for(j=1;j<=n;j++)pts.push([j,a[j]/j]);clipP(P);poly(P,pts,k.f,2);unclip(P);
+  var st=Math.max(1,Math.round(n/200)),pts2=[];for(j=st;j<=n;j+=st)pts2.push([j,outCount(j)/RUNS]);
+  var oN=outCount(n),o10=outCount(10);if(!pts2.length||pts2[pts2.length-1][0]!==n)pts2.push([n,oN/RUNS]);
+  var P2=AX('cv2b',0.5,0,n,0,1,xt,'던진 횟수 n',50);clipP(P2);poly(P2,pts2,k.b,2.2);unclip(P2);pdot(P2,P2.X(n),P2.Y(oN/RUNS),5,k.d);
+  var z=0,rr2;for(rr2=0;rr2<RUNS;rr2++)if(cum[rr2][6]===0)z++;
+  var c1=cum[0][n],kind=K2===0?'동전의 앞면':'주사위의 6 의 눈';
+  items.push(base2(K2===0&&SD2===1&&n===100&&eps===0.05,'동전, n = 100, ε = 0.05'));
+  if(SD2>1)items.push('<span>「다른 시도」를 '+(SD2-1)+' 번 눌러 새로 던진 결과입니다.</span>');
+  items.push('<span>사건은 「'+kind+'」, 확률은 '+(K2===0?'1/2 = 0.5':'1/6 ≈ 0.1667')+' 이고, 상대도수가 '+rv(lo)+' 이상 '+rv(hi)+' 이하이면 허용 폭 ε = '+fm(eps,2)+' 안입니다.</span>');
+  items.push('<span>시도 1 은 '+n+' 번 던져 '+c1+' 번 나왔고 상대도수는 '+pc(c1,n)+' 입니다. 확률과의 차이는 '+rv(Math.abs(c1/n-pv))+' 로 허용 폭 '+(isOut(c1,n)?'밖':'안')+'입니다.</span>');
+  items.push('<span>200 시도 가운데 허용 폭 밖에 있는 시도는 n = '+n+' 에서 '+oN+' 개('+fm(oN/RUNS,3)+')이고 n = 10 에서는 '+o10+' 개였습니다. n = 10 에 견주어 '+(oN<o10?'줄었습니다':(oN===o10?'같습니다':'늘었습니다'))+'.</span>');
+  items.push('<span>처음 여섯 번 안에 '+(K2===0?'앞면이':'6 의 눈이')+' 한 번도 안 나온 시도는 200 개 가운데 '+z+' 개입니다.</span>');
+  rd('rd2',row(items));}
+btnRow('bt2',['동전의 앞면(확률 1/2)','주사위의 6 의 눈(확률 1/6)'],function(i){K2=i;draw2();},0);
+bind(['n2','e2'],draw2);
+$('bn2').addEventListener('click',function(){SD2++;draw2();});
+$('ba2').addEventListener('click',function(){setAB(['n2','e2'],[100,0.05]);K2=0;SD2=1;[].forEach.call($('bt2').children,function(c,j){c.setAttribute('aria-pressed',j===0?'true':'false');});draw2();});
+
+/* ── 실험 3 ── */
+var A3=42,B3=36;
+var PRE3=[[42,36,'A 짝수 · B 3 의 배수'],[42,21,'A 짝수 · B 홀수'],[56,3,'A 4 이상 · B 2 이하'],[15,60,'A 1~4 · B 3~6']];
+function draw3(){
+  var items=[],a=A3,b=B3,both=a&b,uni=a|b,none=63&~uni,i;
+  var za=facesOf(a&~b),zb=facesOf(b&~a),zab=facesOf(both),zn=facesOf(none);
+  var L3;
+  var g=G('cv3',function(W){var ts=W<420?32:36,zw=(W-16)/3,cols=Math.max(1,Math.floor((zw-8)/(ts+4))),mx=Math.max(za.length,zb.length,zab.length,1),rows=Math.ceil(mx/cols);
+    L3={ts:ts,zw:zw,cols:cols,zh:30+rows*(ts+6)+4};return 6+L3.zh+22+ts+22;});
+  var x=g.x,k=g.col,W=g.W,ts=L3.ts,zw=L3.zw,cols=L3.cols,zh=L3.zh,px=8;
+  x.lineWidth=2;x.fillStyle=rgba(k.f,0.07);x.strokeStyle=k.f;rrect(x,px,6,2*zw,zh,10);x.fill();x.stroke();
+  x.fillStyle=rgba(k.b,0.07);x.strokeStyle=k.b;rrect(x,px+zw,6,2*zw,zh,10);x.fill();x.stroke();
+  g.F=12;T(g,'A 만',px+zw*0.5,20,k.f,'center',true);T(g,'A 와 B 모두',px+zw*1.5,20,k.soft,'center',true);T(g,'B 만',px+zw*2.5,20,k.b,'center',true);
+  function tiles(arr,x0,y0,col){arr.forEach(function(f,idx){var cx=x0+4+(idx%cols)*(ts+4),cy=y0+Math.floor(idx/cols)*(ts+6);
+    x.fillStyle=rgba(col,0.3);x.strokeStyle=col;x.lineWidth=2;rrect(x,cx,cy,ts,ts,7);x.fill();x.stroke();g.F=15;T(g,String(f),cx+ts/2,cy+ts/2,k.ink,'center',true);});}
+  tiles(za,px,32,k.f);tiles(zab,px+zw,32,k.d);tiles(zb,px+2*zw,32,k.b);
+  var ny=6+zh+12;g.F=12;T(g,'어느 쪽도 아님',px+4,ny+4,k.soft,'left',true);
+  zn.forEach(function(f,idx){var cx=px+4+idx*(ts+4),cy=ny+16;x.fillStyle=rgba(k.ax,0.1);x.strokeStyle=k.ax;x.lineWidth=1.2;rrect(x,cx,cy,ts,ts,7);x.fill();x.stroke();g.F=15;T(g,String(f),cx+ts/2,cy+ts/2,k.soft,'center',true);});
+  var nA=popc(a),nB=popc(b),nI=popc(both),nU=popc(uni);
+  var pA=fr(nA,6),pB=fr(nB,6),pI=fr(nI,6),pU=fr(nU,6),add=fadd(pA,pB),sub=fsub(add,pI);
+  items.push(base2(a===42&&b===36,'A 짝수, B 3 의 배수'));
+  items.push('<span>A = '+setStr(facesOf(a))+', B = '+setStr(facesOf(b))+'</span>');
+  items.push('<span>P(A) = '+pc(nA,6)+', P(B) = '+pc(nB,6)+', P(A ∩ B) = '+pc(nI,6)+'</span>');
+  items.push('<span>직접 센 P(A ∪ B) = '+pc(nU,6)+'(A 또는 B 에 든 눈 '+setStr(facesOf(uni))+')</span>');
+  if(nI>0)items.push('<span>P(A) + P(B) 를 그냥 더하면 '+pf(add)+' 로 직접 센 값보다 큽니다. A 와 B 에 모두 든 눈 '+setStr(facesOf(both))+' 이 두 번 세어졌고 두 번 센 몫이 P(A ∩ B) = '+pf(pI)+' 입니다.</span>');
+  else items.push('<span>A 와 B 에 모두 든 눈이 없어 그냥 더한 값 '+pf(add)+' 이 직접 센 값과 '+(feq(add,pU)?'같습니다':'다릅니다')+' '+ok(feq(add,pU))+'</span>');
+  items.push('<span>덧셈정리 P(A) + P(B) − P(A ∩ B) = '+pf(sub)+' 는 직접 센 값과 '+(feq(sub,pU)?'같습니다':'다릅니다')+' '+ok(feq(sub,pU))+'</span>');
+  items.push('<span>'+(nI===0?'A 와 B 는 동시에 일어나는 눈이 없어 서로 배반입니다.':'A 와 B 는 동시에 일어나는 눈 '+setStr(facesOf(both))+' 이 있어 배반이 아닙니다.')+'</span>');
+  var nc=popc(63&~a),pc_=fr(nc,6),comp=fsub(fi(1),pA);
+  items.push('<span>A 의 여사건은 '+setStr(facesOf(63&~a))+' 이고 P(A 의 여사건) = '+pc(nc,6)+', 1 − P(A) = '+pf(comp)+' 와 '+(feq(pc_,comp)?'같습니다':'다릅니다')+' '+ok(feq(pc_,comp))+'</span>');
+  rd('rd3',row(items));
+  ['ta3','tb3'].forEach(function(id,q){var m=q===0?a:b;[].forEach.call($(id).children,function(btn,idx){btn.setAttribute('aria-pressed',(m&(1<<idx))?'true':'false');});});}
+(function(){['ta3','tb3'].forEach(function(id,qi){var h='',f;for(f=1;f<=6;f++)h+='<button type="button" data-f="'+f+'" aria-pressed="false" aria-label="'+(qi===0?'A':'B')+' 에 눈 '+f+' 넣기 또는 빼기">'+f+'</button>';$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var bit=1<<(+b.getAttribute('data-f')-1);if(qi===0)A3^=bit;else B3^=bit;draw3();});});})();
+actBtns('bt3',PRE3.map(function(p){return p[2];}),PRE3.map(function(p){return function(){A3=p[0];B3=p[1];draw3();};}));
+
+/* ── 실험 4 ── */
+var BP4=[['두 눈이 같다',function(i,j){return i===j;}],['합이 짝수',function(i,j){return (i+j)%2===0;}],['적어도 한 눈이 6',function(i,j){return i===6||j===6;}],['첫째 눈이 둘째 눈보다 크다',function(i,j){return i>j;}]];
+var MB4=0;
+function draw4(){
+  var t=sv('t4'),f=BP4[MB4][1],nA=0,nB=0,nAB=0,i,j,items=[];out('t4o',String(t));
+  for(i=1;i<=6;i++)for(j=1;j<=6;j++){var inA=i+j>=t,inB=f(i,j);if(inA)nA++;if(inB)nB++;if(inA&&inB)nAB++;}
+  var g=G('cv4',function(W){return 46+6*csz(W);});
+  grid36(g,2,function(a,b){var inA=a+b>=t,inB=f(a,b);return inA&&inB?3:(inA?1:(inB?2:0));});
+  items.push(base2(t===8&&MB4===0,'t = 8, 두 눈이 같다'));
+  items.push('<span>조건 A(합이 '+t+' 이상)에 드는 짝은 36 가지 가운데 '+nA+' 가지이고 P(A) = '+pc(nA,36)+(nA===36?' 입니다. 모든 짝이 들어 있어 조건이 세는 범위를 줄이지 않습니다.':'')+'</span>');
+  items.push('<span>사건 B(「'+BP4[MB4][0]+'」)에 드는 짝은 '+nB+' 가지이고 조건 없이 센 P(B) = '+pc(nB,36)+'</span>');
+  if(nA===0){items.push('<span>합이 '+t+' 이상인 짝이 하나도 없어 조건 A 는 절대 일어나지 않습니다. 줄어든 세계가 비어 있어 P(B|A) 는 <b>정의되지 않습니다</b>.</span>');}
+  else{
+    var pab=fr(nAB,36),pa=fr(nA,36),viaF=fmul(pab,{n:pa.d,d:pa.n}),direct=fr(nAB,nA),pB=fr(nB,36),cmp=cmpw(direct,pB);
+    items.push('<span>줄어든 세계 A('+nA+' 가지) 안에서 B 에 드는 짝은 '+nAB+' 가지이므로 P(B|A) = '+pc(nAB,nA)+'</span>');
+    items.push('<span>정의식으로 P(A ∩ B) ÷ P(A) = '+fstr(pab)+' ÷ '+fstr(pa)+' = '+pf(viaF)+' 이고 세어서 구한 값과 '+(feq(viaF,direct)?'같습니다':'다릅니다')+' '+ok(feq(viaF,direct))+'</span>');
+    items.push('<span>'+(cmp>0?'조건 A 를 알면 B 의 확률이 P(B) = '+pf(pB)+' 에서 '+pf(direct)+' 로 커집니다.':(cmp<0?'조건 A 를 알면 B 의 확률이 P(B) = '+pf(pB)+' 에서 '+pf(direct)+' 로 작아집니다.':'조건 A 를 알아도 B 의 확률이 P(B) = '+pf(pB)+' 그대로입니다. 이 경우가 §5 에서 독립이라 부르는 것입니다.'))+'</span>');}
+  rd('rd4',row(items));}
+btnRow('bt4',BP4.map(function(p){return p[0];}),function(i){MB4=i;draw4();},0);
+bind(['t4'],draw4);
+$('ba4').addEventListener('click',function(){setAB(['t4'],[8]);MB4=0;[].forEach.call($('bt4').children,function(c,j){c.setAttribute('aria-pressed',j===0?'true':'false');});draw4();});
+
+/* ── 실험 5 ── */
+var MD5=0;
+function draw5(){
+  var m=sv('m5'),q=sv('q5'),n=m+q,items=[],g,x,k,W,H;out('m5o',String(m));out('q5o',String(q));
+  var need=MD5===0?1:2;
+  if(n<need){g=G('cv5',function(){return 80;});g.F=13;T(g,'공이 '+need+' 개 이상 있어야 합니다',g.W/2,40,g.col.soft,'center',true);
+    rd('rd5',row(['<span>'+(MD5===0?'공이 한 개도 없어 뽑을 수 없습니다.':'공을 도로 넣지 않고 두 번 뽑으려면 공이 두 개 이상 있어야 합니다.')+' 빨간 공이나 파란 공을 늘려 주세요.</span>']));return;}
+  var rest=MD5===0,p1R=fr(m,n),p1B=fr(q,n),c;
+  if(rest)c={RR:fr(m,n),RB:fr(q,n),BR:fr(m,n),BB:fr(q,n)};
+  else c={RR:m>=1?fr(m-1,n-1):null,RB:m>=1?fr(q,n-1):null,BR:q>=1?fr(m,n-1):null,BB:q>=1?fr(q-1,n-1):null};
+  function leaf(p,cd){return cd===null?fi(0):fmul(p,cd);}
+  var lv={RR:leaf(p1R,c.RR),RB:leaf(p1R,c.RB),BR:leaf(p1B,c.BR),BB:leaf(p1B,c.BB)};
+  g=G('cv5',function(){return 206;});x=g.x;k=g.col;W=g.W;H=g.H;
+  var ys=[40,86,132,178],x0=12,x1=W*0.10,b1=W*0.24,x2=W*0.44,b2=W*0.24,x3=W*0.74,mid1=[(ys[0]+ys[1])/2,(ys[2]+ys[3])/2],rootY=(mid1[0]+mid1[1])/2;
+  g.F=12;T(g,'첫째 뽑기',x1+b1/2,12,k.soft,'center',true);T(g,'둘째 뽑기',x2+b2/2,12,k.soft,'center',true);T(g,'그 길의 확률',x3,12,k.soft,'left',true);
+  function node(X,Y,w,label,col,dead){x.save();if(dead)x.setLineDash([4,3]);x.fillStyle=rgba(col,dead?0.05:0.16);x.strokeStyle=dead?k.ax:col;x.lineWidth=1.8;rrect(x,X,Y-14,w,28,7);x.fill();x.stroke();x.restore();g.F=12;T(g,label,X+w/2,Y,dead?k.soft:k.ink,'center',false);}
+  function line(xa,ya,xb,yb,dead){x.save();if(dead)x.setLineDash([4,3]);x.strokeStyle=dead?k.ax:k.soft;x.lineWidth=1.4;x.beginPath();x.moveTo(xa,ya);x.lineTo(xb,yb);x.stroke();x.restore();}
+  function fs(f){return f===null?'—':fstr(f);}
+  dot(g,x0,rootY,5,k.f);
+  var specs=[['R',0,mid1[0],'빨강 ',p1R,k.bad],['B',1,mid1[1],'파랑 ',p1B,k.b]];
+  specs.forEach(function(sp){line(x0,rootY,x1,sp[2],sp[4].n===0);node(x1,sp[2],b1,sp[3]+fs(sp[4]),sp[5],sp[4].n===0);});
+  var l2=[['RR',0,'R',0,'빨강 ',k.bad],['RB',1,'R',0,'파랑 ',k.b],['BR',2,'B',1,'빨강 ',k.bad],['BB',3,'B',1,'파랑 ',k.b]];
+  l2.forEach(function(L){var cd=c[L[0]],dead=cd===null||(L[2]==='R'?p1R:p1B).n===0||(cd!==null&&cd.n===0),yy=ys[L[1]];line(x1+b1,mid1[L[3]],x2,yy,dead);node(x2,yy,b2,L[4]+fs(cd),L[5],dead);
+    g.F=13;T(g,fstr(lv[L[0]]),x3,yy,L[0]==='RR'?k.f:k.ink,'left',L[0]==='RR');});
+  var tot=0,rr=0,sr=0,fR=0,i,j;
+  for(i=0;i<n;i++)for(j=0;j<n;j++){if(!rest&&i===j)continue;tot++;if(i<m&&j<m)rr++;if(j<m)sr++;if(i<m)fR++;}
+  var pRR=fr(rr,tot),pS=fr(sr,tot);
+  items.push(base2(rest&&m===3&&q===2,'복원, 빨강 3, 파랑 2'));
+  items.push('<span>주머니에 빨간 공 '+m+' 개와 파란 공 '+q+' 개(모두 '+n+' 개, 서로 구별)가 있고 하나씩 두 번 뽑습니다. '+(rest?'뽑은 공을 도로 넣으므로 둘째 뽑기도 같은 주머니에서 합니다.':'뽑은 공을 도로 넣지 않으므로 둘째 뽑기는 남은 '+(n-1)+' 개에서 합니다.')+'</span>');
+  if(c.RR===null)items.push('<span>첫째가 빨강일 확률이 0 이어서 P(둘째 빨강 | 첫째 빨강) 은 <b>정의되지 않습니다</b>. 둘 다 빨강일 확률은 0 입니다.</span>');
+  else items.push('<span>곱셈정리로 P(둘 다 빨강) = P(첫째 빨강) × P(둘째 빨강 | 첫째 빨강) = '+fstr(p1R)+' × '+fstr(c.RR)+' = '+pf(lv.RR)+'</span>');
+  items.push('<span>모든 공을 구별해 순서 있게 뽑는 순서쌍은 '+(rest?n+' × '+n:n+' × '+(n-1)+'(15장 순열)')+' = '+tot+' 개이고 둘 다 빨강인 순서쌍은 '+rr+' 개이므로 '+pc(rr,tot)+', 나무의 곱과 '+(feq(pRR,lv.RR)?'같습니다':'다릅니다')+' '+ok(feq(pRR,lv.RR))+'</span>');
+  if(c.RR===null)items.push('<span>조건이 일어날 수 없어 독립인지 견줄 수 없습니다. 첫째 빨강이 가능하도록 빨간 공을 늘려 주세요.</span>');
+  else{var d=cmpw(c.RR,pS);
+    items.push('<span>조건 없이 센 P(둘째 빨강) = '+pc(sr,tot)+' 이고 P(둘째 빨강 | 첫째 빨강) = '+pf(c.RR)+' 이므로 '+(d===0?'같습니다. 첫째 결과를 알아도 둘째 뽑기의 확률이 바뀌지 않아 두 사건은 <b>독립</b>입니다.':'다릅니다. 첫째 결과를 알면 둘째 확률이 '+(d<0?'작아':'커')+'지므로 두 사건은 <b>종속</b>입니다'+(d<0?'(첫째에서 빨간 공이 나가 남은 공에서 빨강의 몫이 줄었기 때문입니다).':'.'))+'</span>');}
+  rd('rd5',row(items));}
+btnRow('bt5',['복원(도로 넣음)','비복원(넣지 않음)'],function(i){MD5=i;draw5();},0);
+bind(['m5','q5'],draw5);
+$('ba5').addEventListener('click',function(){setAB(['m5','q5'],[3,2]);MD5=0;[].forEach.call($('bt5').children,function(c,j){c.setAttribute('aria-pressed',j===0?'true':'false');});draw5();});
+
+/* ── 실험 6 ── */
+function draw5b(){
+  var a=sv('a5b'),s=sv('s5b'),items=[];out('a5bo',String(a));out('s5bo',String(s));
+  var nB=cnt36(s),jj=s-a,nAB=(jj>=1&&jj<=6)?1:0;
+  var g=G('cv5b',function(W){return 46+6*csz(W);});
+  grid36(g,2,function(i,j){var A=i===a,B=i+j===s;return A&&B?3:(A?1:(B?2:0));});
+  var pA=fr(6,36),pB=fr(nB,36),pI=fr(nAB,36),prod=fmul(pA,pB),ind=feq(prod,pI);
+  items.push(base2(a===3&&s===8,'a = 3, s = 8'));
+  items.push('<span>A(첫째 눈이 '+a+')는 6 가지, P(A) = '+pc(6,36)+'. B(합이 '+s+')는 '+nB+' 가지, P(B) = '+pc(nB,36)+'</span>');
+  items.push('<span>A 와 B 에 모두 드는 짝은 '+(nAB?'('+a+', '+jj+') 한 가지':'없고')+' P(A ∩ B) = '+pc(nAB,36)+'</span>');
+  items.push('<span>P(A) × P(B) = '+pf(prod)+' 이고 P(A ∩ B) 와 '+(ind?'같습니다 '+ok(true):'다릅니다')+'</span>');
+  items.push('<span>'+(nAB===0?'동시에 일어나는 짝이 없어 A 와 B 는 서로 배반입니다.':'동시에 일어나는 짝이 있어 A 와 B 는 배반이 아닙니다.')+'</span>');
+  var verdict;
+  if(nB===0)verdict='B 는 일어날 수 없는 사건이어서 P(A ∩ B) 와 P(A) × P(B) 가 모두 0 이고, 이때는 <b>독립이면서 동시에 배반</b>입니다.';
+  else if(ind)verdict='곱이 같아 <b>독립</b>입니다. 첫째 눈이 '+a+' 임을 알아도 합이 '+s+' 일 확률이 P(B) = '+pf(pB)+' 그대로입니다.';
+  else if(nAB===0)verdict='<b>배반이지만 독립은 아닙니다</b>. 첫째 눈이 '+a+' 임을 알면 합이 '+s+' 일 확률이 P(B) = '+pf(pB)+' 에서 0 으로 떨어지기 때문입니다.';
+  else verdict='<b>독립이 아닙니다(종속)</b>. 첫째 눈이 '+a+' 임을 알면 합이 '+s+' 일 확률이 P(B) = '+pf(pB)+' 에서 P(B|A) = '+pf(fr(nAB,6))+' 로 바뀝니다.';
+  items.push('<span>'+verdict+'</span>');
+  rd('rd5b',row(items));}
+bind(['a5b','s5b'],draw5b);
+$('ba5b').addEventListener('click',function(){setAB(['a5b','s5b'],[3,8]);draw5b();});
+
+/* ── 실험 7 ── */
+var SD6=1;
+var ST6={sd:0,v:null};
+function stats6(){if(ST6.sd===SD6)return ST6.v;var cum=seqs(0,SD6),N=[0,0,0,0,0,0,0,0,0],H=[0,0,0,0,0,0,0,0,0],tot=0,hd=0,r,j,a,st,f,q;
+  for(r=0;r<RUNS;r++){a=cum[r];st=0;for(j=1;j<=LEN;j++){f=a[j]-a[j-1];for(q=1;q<=8;q++)if(st>=q){N[q]++;if(f)H[q]++;}st=f?st+1:0;}tot+=LEN;hd+=a[LEN];}
+  ST6.sd=SD6;ST6.v={N:N,H:H,tot:tot,hd:hd};return ST6.v;}
+function draw6(){
+  var r=sv('r6'),S=stats6(),rows=[],q,items=[],mn=1,mx=0;out('r6o',String(r));
+  for(q=1;q<=8;q++){var v=S.H[q]/S.N[q];if(v<mn)mn=v;if(v>mx)mx=v;rows.push([String(q),gp(S.N[q]),gp(S.H[q]),fm(v,4)]);}
+  $('tb6').innerHTML=tbl(['r','바로 다음 던지기의 수','그중 앞면','앞면의 비율'],rows,r-1);
+  var v0=S.H[r]/S.N[r],vall=S.hd/S.tot;
+  items.push(base2(r===3&&SD6===1,'r = 3'));
+  if(SD6>1)items.push('<span>「다른 시도」를 '+(SD6-1)+' 번 눌러 새로 던진 결과입니다.</span>');
+  items.push('<span>앞면이 '+r+' 번 연달아 나온 바로 다음 던지기는 '+gp(S.N[r])+' 번 있었고 그 가운데 앞면은 '+gp(S.H[r])+' 번이어서 비율은 '+fm(v0,4)+'(소수 넷째 자리에서 반올림한 값)입니다.</span>');
+  items.push('<span>조건 없이 전체 '+gp(S.tot)+' 번을 던진 앞면의 비율은 '+fm(vall,4)+' 이고 두 비율의 차이는 '+fm(Math.abs(v0-vall),4)+' 입니다.</span>');
+  items.push('<span>r = 1 부터 8 까지 여덟 줄의 비율은 모두 '+fm(mn,4)+' 이상 '+fm(mx,4)+' 이하입니다. 독립이라면 앞에서 앞면이 몇 번 나왔든 다음 던지기의 앞면 확률이 1/2 이어야 하고, r 이 클수록 해당하는 던지기의 수가 줄어 비율이 더 출렁입니다.</span>');
+  rd('rd6',row(items));}
+bind(['r6'],draw6);
+$('bn6').addEventListener('click',function(){SD6++;draw6();});
+$('ba6').addEventListener('click',function(){setAB(['r6'],[3]);SD6=1;draw6();});
+
+/* ── 실험 8 ── */
+function draw7(){
+  var p10=sv('pv7'),se=sv('se7'),sp=sv('sp7'),NN=100000,D=100*p10,Hh=NN-D,TP=p10*se,FP=(1000-p10)*(100-sp),POS=TP+FP,items=[];
+  out('pv7o',fm(p10/10,1)+' %');out('se7o',se+' %');out('sp7o',sp+' %');
+  var g=G('cv7',function(){return 164;}),x=g.x,k=g.col,W=g.W,bw=W-24,bx=12;
+  g.F=12;T(g,'전체 '+gp(NN)+' 명',bx,12,k.soft,'left',true);
+  var wD=Math.max(1.5,bw*D/NN);x.fillStyle=rgba(k.d,0.85);x.fillRect(bx,22,wD,26);x.fillStyle=rgba(k.b,0.45);x.fillRect(bx+wD,22,bw-wD,26);
+  g.F=12;T(g,'병이 있는 사람 '+gp(D)+' 명 · 병이 없는 사람 '+gp(Hh)+' 명',bx,62,k.ink,'left',false);
+  T(g,'양성 판정자 '+gp(POS)+' 명',bx,92,k.soft,'left',true);
+  var wT=bw*TP/POS;x.fillStyle=rgba(k.r,0.85);x.fillRect(bx,102,Math.max(1.5,wT),26);x.fillStyle=rgba(k.p,0.75);x.fillRect(bx+Math.max(1.5,wT),102,bw-Math.max(1.5,wT),26);
+  T(g,'진짜 양성 '+gp(TP)+' 명 · 거짓 양성 '+gp(FP)+' 명',bx,146,k.ink,'left',false);
+  var pA=fr(p10,1000),pBA=fr(se,100),pAc=fr(1000-p10,1000),pBAc=fr(100-sp,100),num=fmul(pA,pBA),den=fadd(num,fmul(pAc,pBAc)),post=fmul(num,{n:den.d,d:den.n}),direct=fr(TP,POS);
+  var cp1=cmpw(direct,pA),cp2=cmpw(direct,fr(se,100));
+  items.push(base2(p10===10&&se===99&&sp===99,'비율 1%, 민감도 99%, 특이도 99%'));
+  items.push('<span>10 만 명 가운데 병이 있는 사람은 '+gp(D)+' 명(비율 '+fm(p10/10,1)+' %), 병이 없는 사람은 '+gp(Hh)+' 명입니다.</span>');
+  items.push('<span>병이 있는 '+gp(D)+' 명 가운데 양성은 '+gp(TP)+' 명(민감도 '+se+' %), 병이 없는 '+gp(Hh)+' 명 가운데 양성은 '+gp(FP)+' 명(병이 없는데 양성인 비율 '+(100-sp)+' %)입니다.</span>');
+  items.push('<span>양성 판정자 '+gp(POS)+' 명 가운데 진짜 병인 사람이 '+gp(TP)+' 명이므로 사후확률 P(병|양성) = '+pc(TP,POS)+', 곧 '+rp(TP/POS)+' 입니다.</span>');
+  items.push('<span>베이즈 정리로 계산하면 분자 P(병) P(양성|병) = '+pf(num)+', 분모(전확률) P(양성) = '+pf(den)+', 몫 '+pf(post)+' 이고 인원으로 센 값과 '+(feq(post,direct)?'같습니다':'다릅니다')+' '+ok(feq(post,direct))+'</span>');
+  items.push('<span>검사를 받기 전의 사전확률 '+rp(p10/1000)+' 에서 양성을 안 뒤의 사후확률 '+rp(TP/POS)+' 로 '+(cp1>0?'올랐고':(cp1<0?'내렸고':'그대로이고'))+', 민감도 '+se+' % 와 견주면 사후확률이 '+(cp2>0?'더 높습니다':(cp2===0?'같습니다':'더 낮습니다'))+'.</span>');
+  items.push('<span>양성 판정자 가운데 '+(TP>FP?'진짜 양성('+gp(TP)+' 명)이 거짓 양성('+gp(FP)+' 명)보다 많습니다.':(TP===FP?'진짜 양성과 거짓 양성이 '+gp(TP)+' 명으로 같습니다.':'거짓 양성('+gp(FP)+' 명)이 진짜 양성('+gp(TP)+' 명)보다 많습니다.'))+'</span>');
+  rd('rd7',row(items));}
+bind(['pv7','se7','sp7'],draw7);
+$('ba7').addEventListener('click',function(){setAB(['pv7','se7','sp7'],[10,99,99]);draw7();});
+
+/* ── 실험 9 ── */
+var NC=[null],dd,ss,jj2,POW6=[1];
+NC[1]=[];for(ss=0;ss<=6;ss++)NC[1][ss]=(ss>=1)?1:0;
+for(dd=2;dd<=12;dd++){NC[dd]=[];for(ss=0;ss<=6*dd;ss++){var tt2=0;for(jj2=1;jj2<=6;jj2++)if(ss-jj2>=0&&ss-jj2<=6*(dd-1))tt2+=NC[dd-1][ss-jj2];NC[dd][ss]=tt2;}}
+for(dd=1;dd<=12;dd++)POW6[dd]=POW6[dd-1]*6;
+var MD8=0;
+function draw8(){
+  var d=sv('d8'),e10=sv('e8'),eps=e10/10,items=[],s,tot=POW6[d],mxc=0;out('d8o',String(d));out('e8o',fm(eps,1));
+  for(s=d;s<=6*d;s++)if(NC[d][s]>mxc)mxc=NC[d][s];
+  function inBand(v){return Math.abs(10*v-35*d)<=e10*d;}
+  var xmin=MD8===0?d-0.5:0.6,xmax=MD8===0?6*d+0.5:6.4,xt;
+  if(MD8===0)xt=ticks(d,6*d,6).v.map(function(v){return {v:v,l:String(v)};});else xt=[1,2,3,4,5,6].map(function(v){return {v:v,l:String(v)};});
+  var P=AX('cv8',0.6,xmin,xmax,0,mxc/tot*1.15,xt,MD8===0?'눈의 합 s':'눈의 평균 s ÷ d',58),x=P.x,k=P.k;
+  var span=MD8===0?1:1/d,bwp=Math.max(2,(P.X(xmin+span)-P.X(xmin))*0.84),cnt=0;
+  for(s=d;s<=6*d;s++){var cx=P.X(MD8===0?s:s/d),y0=P.Y(NC[d][s]/tot),yb=P.Y(0),ib=inBand(s);if(ib)cnt+=NC[d][s];
+    x.fillStyle=ib?rgba(k.r,0.85):rgba(k.b,0.55);x.fillRect(cx-bwp/2,y0,bwp,yb-y0);}
+  var arg=[];for(s=d;s<=6*d;s++)if(NC[d][s]===mxc)arg.push(s);
+  var sym=true;for(s=d;s<=6*d;s++)if(NC[d][s]!==NC[d][7*d-s])sym=false;
+  var cen=arg.every(function(v){return Math.abs(v-3.5*d)<=0.5+1e-9;});
+  var c1=0;for(s=1;s<=6;s++)if(Math.abs(10*s-35)<=e10)c1++;
+  var pNow=fr(cnt,tot),p1=fr(c1,6),cm=cmpw(pNow,p1);
+  items.push(base2(MD8===0&&d===3&&e10===5,'합, d = 3, ε = 0.5'));
+  items.push('<span>주사위 '+d+' 개를 늘어놓는 방법은 6'+sup(d)+' = '+gp(tot)+' 가지이고 같은 정도로 일어날 만합니다.</span>');
+  if(d===1)items.push('<span>주사위 한 개에서는 모든 합(눈)의 경우의 수가 1 로 같아 막대가 평평합니다.</span>');
+  else items.push('<span>가장 흔한 합은 '+arg.join(' 과 ')+' 이고 경우의 수는 '+gp(mxc)+' 가지, 확률은 '+pc(mxc,tot)+' 입니다. '+(cen?'그 합은 눈 하나의 평균 3.5 의 d 배인 '+fm(3.5*d,1)+' 에 맞닿아 있습니다.':'')+'</span>');
+  items.push('<span>합 s 와 '+(7*d)+' − s 의 경우의 수가 모든 합에서 같아 막대가 좌우 대칭입니다 '+ok(sym)+'(양 끝 합 '+d+' 과 '+(6*d)+' 은 경우의 수가 '+NC[d][d]+' 가지씩).</span>');
+  items.push('<span>평균이 '+fm(3.5-eps,1)+' 이상 '+fm(3.5+eps,1)+' 이하인 경우(색칠한 막대)는 '+gp(cnt)+' 가지이고 확률은 '+pc(cnt,tot)+' 입니다.</span>');
+  items.push('<span>같은 ε 에서 주사위 한 개일 때의 확률 '+pf(p1)+' 에 견주어 지금 확률은 '+(d===1?'같은 값입니다(d = 1 이 지금 상태).':(cm>0?'더 큽니다.':(cm<0?'더 작습니다.':'같습니다.')))+'</span>');
+  rd('rd8',row(items));}
+btnRow('bt8',['합','평균'],function(i){MD8=i;draw8();},0);
+bind(['d8','e8'],draw8);
+$('ba8').addEventListener('click',function(){setAB(['d8','e8'],[3,5]);MD8=0;[].forEach.call($('bt8').children,function(c,j){c.setAttribute('aria-pressed',j===0?'true':'false');});draw8();});
+
+function initCalc(){
+  var ev=0,m3=0,both=0,i,six=0;for(i=1;i<=6;i++){if(i%2===0)ev++;if(i%3===0)m3++;if(i%2===0&&i%3===0)both++;if(i===6)six++;}
+  var tot36=0,q;for(q=2;q<=12;q++)tot36+=SUMC[q];
+  out('c1a','P(A) = '+pc(ev,6));out('c1b',String(tot36));
+  out('c3a',ev+'/6 + '+m3+'/6 = '+pf(fadd(fr(ev,6),fr(m3,6))));out('c3b',pc(ev+m3-both,6));
+  out('c4a',pc(six,6));out('c4b',pc(six,ev));
+  var sm=0;for(i=1;i<=6;i++)sm+=i;out('c8a',fm(sm/6,1));}
+initCalc();
+
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[°도]\s*$/.test(s))return {err:'단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d+\s*\/\s*\d/.test(s))return {err:'대분수(1 1/4)는 읽지 않습니다. 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이에 띄어쓰기가 있어 하나의 수로 읽을 수 없습니다. 띄어쓰기를 빼고 적어 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. π 를 3.14159… 로 계산한 소수로 적어 주세요(예: π/2 는 1.571).'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>'+(it.adv?'심화 문제 ':'문제 ')+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=sbm(fj(h));}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+var TOL=0.005;
+function ordw(i){return ['첫째','둘째','셋째','넷째'][i];}
+function buildAllEx(){
+  var A=[],B=[];
+  /* 1 */
+  (function(){var n=15,hit=[],i;for(i=1;i<=n;i++)if(i%4===0)hit.push(i);var f=fr(hit.length,n);
+    A.push({k:'num',ref:'§1',tol:TOL,q:'1 부터 '+n+' 까지 번호가 붙은 공 '+n+' 개가 주머니에 들어 있습니다. 공 하나를 꺼낼 때 번호가 4 의 배수일 확률은 얼마입니까? (모든 공이 같은 정도로 꺼내집니다.)',ans:f.n/f.d,
+      why:'꺼낼 수 있는 경우 '+n+' 가지가 같은 정도이므로 사건에 든 경우의 수를 전체로 나눕니다. 4 의 배수는 '+setStr(hit)+' 로 '+hit.length+' 개이어서 '+hit.length+'/'+n+' = <b>'+fstr(f)+'</b>('+fm(f.n/f.d,4)+') 입니다.',okm:'사건에 든 결과의 수 ÷ 전체 결과의 수입니다.'});})();
+  /* 2 */
+  (function(){var hit=[],a,b;for(a=1;a<=6;a++)for(b=1;b<=6;b++)if(a+b===9)hit.push('('+a+', '+b+')');var f=fr(hit.length,36);
+    A.push({k:'num',ref:'§1',tol:TOL,q:'서로 구별되는 주사위 두 개를 던질 때 눈의 합이 9 일 확률은 얼마입니까? (각 주사위의 여섯 눈은 같은 정도로 나옵니다.)',ans:f.n/f.d,
+      why:'같은 정도로 일어날 만한 것은 (첫째 눈, 둘째 눈)의 짝 6 × 6 = 36 가지입니다. 합이 9 인 짝은 '+hit.join(', ')+' 의 '+hit.length+' 가지이므로 '+hit.length+'/36 = <b>'+fstr(f)+'</b>('+fm(f.n/f.d,4)+') 입니다. 합의 값을 같은 정도라고 보면 틀립니다.',okm:'짝으로 세어야 같은 정도로 일어날 만한 경우가 됩니다.'});})();
+  /* 3 */
+  (function(){var heads=[0,0,0,0],i,pats=[];for(i=0;i<8;i++){var h=(i&1)+((i>>1)&1)+((i>>2)&1);heads[h]++;if(h===2)pats.push(((i&1)?'앞':'뒤')+((i&2)?'앞':'뒤')+((i&4)?'앞':'뒤'));}
+    var good='동전을 하나씩 구별한 앞뒤의 늘어놓음 8 가지 가운데 3 가지로 센다',w=['앞면의 개수 0, 1, 2, 3 의 네 가지 가운데 한 가지로 센다','동전을 하나씩 구별한 앞뒤의 늘어놓음 8 가지 가운데 2 가지로 센다','동전을 구별하지 않고 앞뒤의 비율만 보아 2 가지 가운데 1 가지로 센다'];
+    A.push({k:'mc',ref:'§1',q:'공정한 동전 세 개(서로 구별됩니다)를 던져 앞면이 정확히 두 개일 확률을 구하려 합니다. 같은 정도로 일어날 만한 결과로 바르게 센 것은 어느 것입니까?',right:good,wrong:w,pos:2,
+      why:'<b>'+good+'</b>. 동전을 하나씩 구별해 앞뒤를 늘어놓으면 2 × 2 × 2 = 8 가지이고 모두 같은 정도입니다. 앞면이 정확히 두 개인 늘어놓음은 '+pats.join(', ')+' 의 '+heads[2]+' 가지이므로 '+heads[2]+'/8 = '+fm(heads[2]/8,3)+' 입니다. 「앞면의 개수」는 0, 1, 2, 3 개일 때 늘어놓음이 각각 '+heads.join(', ')+' 가지씩이어서 네 가지가 같은 정도로 일어날 만하지 않으니 1/4 로 세면 틀립니다.',okm:'같은 정도로 일어날 만한 최소 단위(구별한 늘어놓음)로 세어야 합니다.'});})();
+  /* 4 */
+  (function(){var s3=[],i;for(i=0;i<=3;i++)s3.push(fstr(fr(i,3)));
+    var good='던진 횟수가 많아질수록 상대도수가 확률 둘레의 허용 폭 안에 있을 가능성이 커진다',w=['던진 횟수가 많아지면 상대도수가 확률과 정확히 같은 값이 되고 그 뒤로 변하지 않는다','한 번 허용 폭 안에 들어온 상대도수는 그 뒤로 어떤 시도에서도 폭 밖으로 나가지 않는다','앞에서 모자랐던 만큼 뒤의 던지기에서 더 많이 나와 비율이 확률에 맞춰진다'];
+    A.push({k:'mc',ref:'§2',q:'큰수의 법칙이 말하는 것으로 옳은 것은 어느 것입니까? (확률은 공정한 동전의 앞면 1/2 처럼 정해져 있습니다.)',right:good,wrong:w,pos:1,
+      why:'<b>'+good+'</b>. 상대도수가 확률과 정확히 같다는 보장은 없습니다. 동전을 3 번 던진 시도라면 상대도수가 '+s3.join(', ')+' 뿐이어서 1/2 이 나올 수 없습니다. 한 시도의 상대도수가 폭 안에 들어온 뒤에 다시 밖으로 나가는 일도 일어날 수 있고, 던질 때마다 독립이어서 앞에서 모자랐던 몫을 뒤에서 채워 주지도 않습니다. 법칙이 말하는 것은 폭 안에 있을 가능성이 커진다는 것입니다.',okm:'실험 2 에서 시도 1 의 곡선이 띠를 드나드는 모습과 폭 밖의 시도의 몫이 줄어드는 모습이 이 문장의 두 부분입니다.'});})();
+  /* 5 */
+  (function(){var a=[4,5,6],b=[1,3,5],u=[],i;for(i=1;i<=6;i++)if(a.indexOf(i)>=0||b.indexOf(i)>=0)u.push(i);
+    var inter=a.filter(function(v){return b.indexOf(v)>=0;}),pa=fr(a.length,6),pb=fr(b.length,6),pi=fr(inter.length,6),f=fsub(fadd(pa,pb),pi);
+    A.push({k:'num',ref:'§3',tol:TOL,q:'공정한 주사위를 한 번 던질 때 눈이 4 이상이거나 홀수일 확률은 얼마입니까?',ans:f.n/f.d,
+      why:'A = 눈이 4 이상 = '+setStr(a)+', B = 홀수 = '+setStr(b)+' 이고 A ∩ B = '+setStr(inter)+' 입니다. 덧셈정리로 P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = '+fstr(pa)+' + '+fstr(pb)+' − '+fstr(pi)+' = <b>'+fstr(f)+'</b>('+fm(f.n/f.d,4)+') 입니다. 직접 세어도 '+setStr(u)+' 의 '+u.length+' 개여서 '+u.length+'/6 으로 같습니다.',okm:'그냥 더한 '+fstr(fadd(pa,pb))+' 에는 겹친 눈 5 가 두 번 들어 있습니다.'});})();
+  /* 6 */
+  (function(){var n=20,A_=0,B_=0,I_=0,i;for(i=1;i<=n;i++){if(i%2===0)A_++;if(i%5===0)B_++;if(i%10===0)I_++;}var f=fr(A_+B_-I_,n);
+    A.push({k:'num',ref:'§3',tol:TOL,q:'1 부터 '+n+' 까지 번호가 적힌 카드 '+n+' 장 가운데 한 장을 뽑을 때(모든 카드가 같은 정도로 뽑힙니다) 번호가 2 의 배수이거나 5 의 배수일 확률은 얼마입니까?',ans:f.n/f.d,
+      why:'2 의 배수는 '+A_+' 장, 5 의 배수는 '+B_+' 장이고, 둘 다인 10 의 배수는 '+I_+' 장입니다. 덧셈정리로 '+A_+'/'+n+' + '+B_+'/'+n+' − '+I_+'/'+n+' = '+(A_+B_-I_)+'/'+n+' = <b>'+fstr(f)+'</b>('+fm(f.n/f.d,4)+') 입니다.',okm:'둘 다인 카드는 한 번 덜어 내야 합니다.'});})();
+  /* 7 */
+  (function(){var tot=Math.pow(6,3),none=Math.pow(5,3),f=fr(tot-none,tot);
+    A.push({k:'num',ref:'§3',tol:TOL,q:'서로 구별되는 주사위 세 개를 던질 때 적어도 한 개에서 6 이 나올 확률은 얼마입니까? (각 주사위의 여섯 눈은 같은 정도로 나옵니다.)',ans:f.n/f.d,
+      why:'「적어도 하나가 6」의 여사건은 「셋 모두 6 이 아니다」입니다. 늘어놓는 방법은 모두 6 × 6 × 6 = '+tot+' 가지이고(곱의 법칙), 셋 모두 6 이 아닌 방법은 5 × 5 × 5 = '+none+' 가지입니다. 여사건의 확률 '+none+'/'+tot+' 을 1 에서 빼면 1 − '+fstr(fr(none,tot))+' = <b>'+fstr(f)+'</b>('+fm(f.n/f.d,4)+') 입니다.',okm:'「적어도 하나」는 여사건으로 구하면 한 번에 셉니다.'});})();
+  /* 8 */
+  (function(){var nA=0,nAB=0,a,b;for(a=1;a<=6;a++)for(b=1;b<=6;b++)if(a===6||b===6){nA++;if(a+b>=10)nAB++;}var f=fr(nAB,nA),lst=[];for(a=1;a<=6;a++)for(b=1;b<=6;b++)if((a===6||b===6)&&a+b>=10)lst.push('('+a+', '+b+')');
+    A.push({k:'num',ref:'§4',tol:TOL,q:'서로 구별되는 주사위 두 개를 던졌더니 적어도 한 주사위에서 6 이 나왔다고 합니다. 이때 눈의 합이 10 이상일 확률은 얼마입니까? (각 주사위의 여섯 눈은 같은 정도로 나옵니다.)',ans:f.n/f.d,
+      why:'조건을 알면 36 짝 가운데 적어도 한 눈이 6 인 '+nA+' 짝으로 세는 범위가 줄어듭니다. 그 안에서 합이 10 이상인 짝은 '+lst.join(', ')+' 의 '+nAB+' 가지이므로 '+nAB+'/'+nA+' = <b>'+fstr(f)+'</b>('+fm(f.n/f.d,4)+') 입니다. 정의식으로는 P(A ∩ B) ÷ P(A) = '+nAB+'/36 ÷ '+nA+'/36 로 같은 값입니다.',okm:'분모가 36 이 아니라 줄어든 세계의 짝의 수입니다.'});})();
+  /* 9 */
+  (function(){var all=['남남','남녀','녀남','녀녀'],cond=all.filter(function(v){return v.indexOf('녀')>=0;}),f=fr(cond.filter(function(v){return v==='녀녀';}).length,cond.length);
+    A.push({k:'num',ref:'§4',tol:TOL,q:'자녀가 둘인 가정(첫째와 둘째를 구별하고, 각각 아들일 가능성과 딸일 가능성은 같은 정도입니다) 가운데 적어도 한 명이 딸이라고 합니다. 이때 둘 다 딸일 확률은 얼마입니까?',ans:f.n/f.d,
+      why:'(첫째, 둘째)의 성별은 '+all.join(', ')+' 의 4 가지가 같은 정도입니다. 적어도 한 명이 딸인 경우는 '+cond.join(', ')+' 의 '+cond.length+' 가지로 줄고, 그 가운데 둘 다 딸인 경우는 녀녀 한 가지이므로 <b>'+fstr(f)+'</b>('+fm(f.n/f.d,4)+') 입니다. 「첫째가 딸이다」를 아는 경우라면 남는 경우가 녀남, 녀녀 둘이어서 1/2 이 되어 값이 달라집니다.',okm:'아는 내용이 「적어도 한 명」이냐 「첫째가」냐에 따라 줄어드는 세계가 다릅니다.'});})();
+  /* 10 */
+  (function(){var m=5,q=3,n=m+q,f=fmul(fr(m,n),fr(m-1,n-1));
+    A.push({k:'num',ref:'§5',tol:TOL,q:'주머니에 빨간 공 '+m+' 개와 파란 공 '+q+' 개가 있습니다. 공을 하나씩 두 번 뽑되 뽑은 공을 도로 넣지 않을 때, 두 번 모두 빨간 공일 확률은 얼마입니까? (모든 공이 같은 정도로 뽑힙니다.)',ans:f.n/f.d,
+      why:'곱셈정리로 P(첫째 빨강) × P(둘째 빨강 | 첫째 빨강) 입니다. 첫째가 빨강일 확률은 '+m+'/'+n+', 그때 주머니에는 빨간 공 '+(m-1)+' 개를 포함해 공이 '+(n-1)+' 개 남으므로 둘째가 빨강일 확률은 '+(m-1)+'/'+(n-1)+' 입니다. 곱하면 '+fstr(fr(m,n))+' × '+fstr(fr(m-1,n-1))+' = <b>'+fstr(f)+'</b>('+fm(f.n/f.d,4)+') 입니다. 순서쌍으로 세어도 '+(m*(m-1))+'/'+(n*(n-1))+' 로 같습니다.',okm:'도로 넣지 않으면 둘째 뽑기의 확률이 달라집니다.'});})();
+  /* 11 */
+  (function(){var good='독립이 아니다. 교집합의 확률은 0 인데 두 사건의 확률의 곱은 0 이 아니다',w=['독립이다. 동시에 일어나지 않으니 서로의 확률에 영향을 줄 수 없기 때문이다','독립이다. 배반이면 P(A ∪ B) 가 P(A) + P(B) 로 간단해지기 때문이다','독립인지 알 수 없다. 배반과 독립은 확률이 0 이 아니면 아무 관계가 없다'];
+    A.push({k:'mc',ref:'§5',q:'두 사건 A 와 B 의 확률이 모두 0 보다 크고, 두 사건이 서로 배반입니다. 이때 옳은 것은 어느 것입니까?',right:good,wrong:w,pos:3,
+      why:'<b>'+good+'</b>. 배반이면 동시에 일어나지 않아 P(A ∩ B) = 0 입니다. 독립이려면 P(A ∩ B) = P(A) × P(B) 여야 하는데 두 확률이 모두 0 보다 크면 곱이 0 이 아니므로 성립하지 않습니다. 곧 확률이 0 보다 큰 배반인 두 사건은 항상 독립이 아니고, 실험 6 의 배반이면서 독립이 아닌 쌍이 그 예입니다. A 를 알면 B 가 일어날 수 없다는 것까지 알게 되어 B 의 확률이 0 으로 바뀌기 때문입니다.',okm:'배반은 합이, 독립은 곱이 간단해지는 서로 다른 성질입니다.'});})();
+  /* 12 */
+  (function(){var p=0.3,v=p*p;
+    A.push({k:'num',ref:'§5',tol:TOL,q:'한 판에서 이길 확률이 '+p+' 인 게임을 서로 독립인 두 판 했습니다. 두 판 모두 이길 확률은 얼마입니까?',ans:v,
+      why:'두 판이 독립이므로 P(A ∩ B) = P(A) × P(B) 입니다. '+p+' × '+p+' = <b>'+fm(v,2)+'</b> 입니다. 독립이 아니라면 둘째 판의 확률 P(B|A) 를 따로 알아야 합니다.',okm:'독립이 곱셈정리를 한 줄로 줄여 줍니다.'});})();
+  buildEx('exA',A);
+  /* 13 */
+  (function(){var p10=20,se=90,sp=95,NN=100000,D=100*p10,Hh=NN-D,TP=p10*se,FP=(1000-p10)*(100-sp),f=fr(TP,TP+FP);
+    B.push({k:'num',adv:true,ref:'§7',tol:TOL,q:'어떤 병에 걸린 사람은 전체의 '+fm(p10/10,0)+' % 입니다. 이 병의 검사는 병이 있는 사람의 '+se+' % 에서 양성이 나오고(민감도), 병이 없는 사람의 '+sp+' % 에서 음성이 나옵니다(특이도). 한 사람이 양성 판정을 받았을 때 이 사람이 실제로 병일 확률은 얼마입니까? (분수나 소수로 적습니다.)',ans:f.n/f.d,
+      why:'10 만 명으로 세면 병이 있는 사람은 '+gp(D)+' 명이고 그 가운데 양성은 '+gp(D)+' × '+se+'/100 = '+gp(TP)+' 명, 병이 없는 사람은 '+gp(Hh)+' 명이고 그 가운데 양성은 '+gp(Hh)+' × '+(100-sp)+'/100 = '+gp(FP)+' 명입니다. 양성 판정자 '+gp(TP+FP)+' 명 가운데 진짜 병인 사람의 몫은 '+gp(TP)+'/'+gp(TP+FP)+' = <b>'+fstr(f)+'</b>('+fm(f.n/f.d,4)+') 입니다. 베이즈 정리의 식에서도 분자 P(병) P(양성|병) = '+fstr(fmul(fr(p10,1000),fr(se,100)))+', 분모(전확률) = '+fstr(fadd(fmul(fr(p10,1000),fr(se,100)),fmul(fr(1000-p10,1000),fr(100-sp,100))))+' 로 같은 값이 나옵니다.',okm:'양성 판정자 안에서 진짜 병인 사람의 몫이 사후확률입니다.'});})();
+  /* 14 */
+  (function(){var d=2,e10=5,cnt=0,s;for(s=d;s<=6*d;s++)if(Math.abs(10*s-35*d)<=e10*d)cnt+=NC[d][s];var f=fr(cnt,POW6[d]),lst=[];for(s=d;s<=6*d;s++)if(Math.abs(10*s-35*d)<=e10*d)lst.push(s+'('+NC[d][s]+' 가지)');
+    B.push({k:'num',adv:true,ref:'§8',tol:TOL,q:'서로 구별되는 주사위 두 개를 던질 때 두 눈의 평균(합 ÷ 2)이 3.5 에서 0.5 이하로 벗어날 확률은 얼마입니까? (각 주사위의 여섯 눈은 같은 정도로 나옵니다.)',ans:f.n/f.d,
+      why:'평균이 3 이상 4 이하이려면 합이 6 이상 8 이하여야 합니다. 합이 '+lst.join(', ')+' 이어서 모두 '+cnt+' 가지이고, 늘어놓는 방법은 6 × 6 = '+POW6[d]+' 가지이므로 '+cnt+'/'+POW6[d]+' = <b>'+fstr(f)+'</b>('+fm(f.n/f.d,4)+') 입니다. 실험 9 에서 d = 2, ε = 0.5 로 놓으면 같은 값이 읽힙니다.',okm:'합의 경우의 수를 N(2, s) 로 세어 더한 것입니다.'});})();
+  buildEx('exB1',[B[0]]);buildEx('exB2',[B[1]]);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw5b();draw6();draw7();draw8();}
+drawAll();
+var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+
+})();
+
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
