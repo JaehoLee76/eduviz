@@ -2,7 +2,7 @@
    목적: 홈 화면에 추가한 뒤 오프라인에서도 허브·문서가 열리게 한다.
    범위: 이 파일이 있는 mathlab/ 아래만 덮는다. 공용 스크립트(../adp/…)는 범위 밖이지만 캐시 목록에는 넣을 수 있다.
    전략: 문서는 network-first(최신 우선·오프라인이면 캐시), 그 밖은 cache-first. */
-const CACHE_NAME = 'mathlab-v25';
+const CACHE_NAME = 'mathlab-v26';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -40,7 +40,8 @@ const CORE_ASSETS = [
   './labs/0021-math20-applications-of-integration.html',
   './labs/0022-math21-matrices.html',
   './labs/0023-math22-linear-transformations.html',
-  './labs/0024-math23-number-theory.html'
+  './labs/0024-math23-number-theory.html',
+  './labs/0025-math24-set-theory.html'
 ];
 
 self.addEventListener('install', function(evt){

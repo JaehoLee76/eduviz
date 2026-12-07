@@ -1,0 +1,938 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>집합론 — 일대일 대응, 가산무한, 대각선 논법, 심화 거듭제곱집합 · 24장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="두 모임을 세지 않고 짝지어 크기를 견주는 일대일 대응, 자연수와 짝수·정수·분수가 같은 크기인 가산무한, 실수는 줄 세울 수 없음을 보이는 대각선 논법을 직접 만지며 읽고, 심화로 어떤 집합이든 부분집합 전체의 모임보다 작음을 증명하는 수학 24장">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:1em;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent);scroll-margin-top:70px}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+.where ul,.card ul{margin:.3rem 0 .3rem;padding-left:1.2rem}
+.where li,.card li{margin:.2rem 0}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;font-size:.88rem;line-height:1.55;margin:.6rem 0;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq math[display="block"]{margin:.6rem 0}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+.xp{margin:.4rem 0 .7rem;padding-left:1.2rem}.xp li{margin:.35rem 0;line-height:1.75;overflow-wrap:anywhere}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.blk{border-top:2px solid var(--accent);padding-top:1px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.28em}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}.look{font-size:.86rem;padding:.4rem .6rem}.look ol{padding-left:1.05rem}.look li{margin:.1rem 0}.tbwrap th,.tbwrap td{padding:.3rem .3rem;font-size:.84rem}}
+
+
+b.vb{color:inherit}
+.read b.vb,.look b.vb,.eq b.vb{color:inherit}
+canvas{margin-left:auto;margin-right:auto}
+canvas{max-width:600px}
+canvas+canvas{margin-top:.5rem}
+.ctrl[hidden]{display:none}
+.tg{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .1rem}
+.tg button{min-width:44px;min-height:44px;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tglab{font-size:.86rem;font-weight:800;color:var(--accent);margin:.5rem 0 0}
+.tbwrap td:first-child{white-space:nowrap}
+.tbwrap.nw td,.tbwrap.nw th{white-space:nowrap}
+.tbwrap td,.tbwrap th{word-break:keep-all}
+
+.tg button{padding:.3rem .75rem}
+math mtd.hl{color:var(--accent);background:var(--tint)}
+sup{font-size:.75em}
+
+.hl{color:var(--accent)}
+.tbwrap table.pair td{white-space:normal}
+.read table{margin:.5rem 0}
+.read .tbwrap{margin:.2rem 0}
+
+.dg{overflow-x:auto;max-width:100%;margin:.2rem 0 .5rem}
+.dg table{width:auto;border-collapse:separate;border-spacing:2px;font-size:.88rem;margin:0 auto}
+.dg th,.dg td{border:0;padding:0 1px;text-align:center;background:none;color:var(--ink);font-weight:700}
+.dg th{color:var(--accent);padding-right:4px;white-space:nowrap}
+.dg td{white-space:nowrap}
+.dc{width:30px;min-width:30px;height:36px;padding:0;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+.dc.dgl{background:var(--tint);border-color:var(--accent)}
+.dc[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.yc{display:inline-block;width:30px;height:36px;line-height:36px;border:1px dashed var(--accent);border-radius:6px;font-weight:800;color:var(--accent)}
+</style>
+
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+
+<body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 24장 · 집합론</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 24장 집합론</p>
+  <h1>집합론 — 세지 않고 크기를 견주는 일대일 대응, 끝없는 줄 세우기, 줄 세울 수 없는 수</h1>
+  <p class="goal">두 모임의 크기를 하나씩 세지 않고도 견줄 수 있을까요? 자연수와 짝수 가운데 어느 쪽이 더 많을까요? 분수는 수직선에 빽빽하게 놓여 있는데도 한 줄로 세울 수 있을까요? 끝없는 것들 사이에도 더 큰 쪽이 있을까요? 심화에서는 어떤 모임이든 그 부분집합을 모두 모은 모임보다 작다는 것을 보입니다.</p>
+</div></header>
+
+<main class="wrap">
+<div class="where">
+  <b>학습 동선.</b> <a href="./0024-math23-number-theory.html">23장 「수론」</a> 다음이 이 장이고, 이 장 다음은 25장 <a href="../../math.html#scene=ch25_01">「엄밀한 극한」</a>(아직 이 문서 모양이 아닌 장면 화면으로 열립니다)입니다. 23장은 정수 하나하나의 속, 곧 나누어떨어지는지와 나머지를 다루었고, 이 장은 끝없이 많은 것들의 크기를 어떻게 견주는지를 다룹니다.
+</div>
+<div class="card">
+  <b>읽기 전 약속</b>
+  <ul>
+    <li>이 장은 앞 장의 도구를 다시 정의하지 않고 씁니다. 4장 <a href="./0005-math04-inequalities.html#sec4">§4</a> 의 집합(어떤 것들을 모은 묶음)·원소·부분집합 A ⊂ B(A 의 원소가 모두 B 에도 들어 있다)·공집합, 1장 <a href="./0002-math01-real-numbers.html#sec1">§1</a> 의 자연수(이 문서에서는 1 부터 시작합니다), <a href="./0002-math01-real-numbers.html#sec2">§2</a> 의 정수, <a href="./0002-math01-real-numbers.html#sec3">§3</a> 의 분수·유리수와 소수점 수(분수를 나눗셈으로 바꾼 수), <a href="./0002-math01-real-numbers.html#sec5">§5</a> 의 실수·무리수, 1장 <a href="./0002-math01-real-numbers.html#sec13a">§13.1</a> 의 귀류법(가정을 세운 뒤 서로 부딪치는 두 결론, 곧 모순을 끌어내 가정이 틀렸음을 보이는 논법)과 <a href="./0002-math01-real-numbers.html#sec13">§13</a> 의 0.999… = 1, 13장 <a href="./0014-math13-sequences.html#sec5">§5</a> 의 무한등비급수, 15장 <a href="./0016-math15-permutations-combinations.html#sec1">§1</a> 의 곱의 법칙, 23장 <a href="./0024-math23-number-theory.html#sec4">§4</a> 의 「서로소인 수는 합동식 양변에서 지울 수 있다」를 가져옵니다.</li>
+    <li>글자는 한 가지 뜻으로만 씁니다. <b>n</b> 은 자연수이고 번호로도 씁니다(「n 번째」의 n). <b>m</b> 은 짝수, <b>g</b> 는 호텔에 새로 오는 손님 수, <b>z</b> 는 정수, <b>p</b> 와 <b>q</b> 는 분수 p/q 의 분자와 분모, <b>s</b> 는 p + q, <b>u</b> 와 <b>v</b> 는 §1 에서 두 유한집합의 원소 개수, <b>d</b> 는 소수점 수의 한 자리 숫자(0 부터 9), <b>A, B, C</b> 는 집합, <b>f</b> 는 규칙, <b>i</b> 와 <b>j</b> 는 「몇 번째」를 가리키는 번호입니다. 이 장의 a, b 는 집합의 원소를 가리키는 이름으로만 씁니다(23장의 정수 a, b 와 관계없습니다). 기호는 처음 쓰는 자리에서 뜻을 정합니다. 숫자 아래첨자(x₁, x₂)는 서로 다른 수의 이름표일 뿐입니다.</li>
+    <li>쓰기 직전에 뜻을 정하는 새 낱말은 일대일 대응, 크기, 유한집합, 무한집합, 진부분집합, 목록, 가산무한, 더 크다, 비가산, 대각선 논법, 거듭제곱집합 열한 개입니다. 일대일 대응은 두 조건 「겹침 없음」과 「빠짐 없음」으로 정의합니다. 이 밖에 <b>힐베르트의 호텔</b>은 낱말이 아니라 §2 의 사고 실험(머릿속으로만 하는 실험)에 붙은 이름입니다.</li>
+    <li>이 장이 <b>증명하지 않고 받아들이는 사실</b>은 그 자리에서 밝히고 §8 에 목록으로 모읍니다. 실험의 ✓ 는 계산해 본 숫자 몇 개의 시험이지 증명이 아닙니다.</li>
+    <li>이 장의 수는 모두 정확한 정수와 분수여서 반올림이 없습니다. 다섯 자리가 넘는 수는 세 자리마다 얇은 공백으로 끊어 적습니다(답을 입력할 때는 붙여서 적습니다).</li>
+  </ul>
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">세지 않고 두 모임을 짝지어 크기를 견주는 일대일 대응을 세웁니다</td><td class="l">원소 수 u v, 짝짓기 규칙</td></tr>
+<tr><td>§2</td><td class="l">끝없는 모임에서 부분이 전체와 같아지는 것을 자연수와 짝수로 보고, 힐베르트의 호텔로 되풀이합니다</td><td class="l">자연수 n, 짝수 m, 새 손님 수 g</td></tr>
+<tr><td>§3</td><td class="l">음수까지 있는 정수 전체도 자연수와 짝이 됨을 보입니다</td><td class="l">번호 n, 정수 z</td></tr>
+<tr><td>§4</td><td class="l">크기 순서로는 줄 세울 수 없는 분수를 대각선 순서로 줄 세웁니다</td><td class="l">번호 n, 분수 p/q, 부호</td></tr>
+<tr><td>§5</td><td class="l">더 크다를 정하고, 0 과 1 사이의 실수는 어떤 목록에도 다 담기지 않음을 대각선 논법으로 증명합니다</td><td class="l">목록의 숫자, 대각선 규칙</td></tr>
+<tr><td>§6</td><td class="l">연습 문제를 풉니다(본문 <span id="nA"></span>문항. 심화 문제는 §7 끝에 있습니다)</td><td class="l">답 입력, 보기 고르기</td></tr>
+<tr><td>§7</td><td class="l">심화 · 어떤 집합이든 그 부분집합을 모두 모은 모임보다 작다(끝에 심화 문제 <span id="nB"></span>문항)</td><td class="l">집합의 크기 n, 규칙 f</td></tr>
+<tr><td>§8</td><td class="l">이 장을 정리하고 25장으로 건너갑니다</td><td class="l"><a href="../../math.html#scene=ch25_01">25장 링크</a></td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>세지 않고 견주기 — 일대일 대응</h2>
+<p>양을 치는 사람이 저녁에 우리로 돌아온 양이 아침에 나간 양과 같은 수인지 알고 싶습니다. 수를 셀 줄 몰라도 방법이 있습니다. 아침에 양이 나갈 때마다 조약돌을 하나씩 주머니에 넣어 두고, 저녁에 양이 들어올 때마다 돌을 하나씩 꺼내면 됩니다. 돌이 남지도 모자라지도 않으면 같은 수입니다. 이것은 양 한 마리마다 돌 하나를 <b>짝</b>으로 정해 주는 일입니다.</p>
+<p>수학은 이 방법을 모임에 씁니다. 모임은 4장 <a href="./0005-math04-inequalities.html#sec4">§4</a> 의 <b>집합</b>이고, 묶음에 든 하나하나가 <b>원소</b>입니다. 「x ∈ A」 는 x 가 집합 A 의 원소라는 뜻으로 읽습니다(∈ 는 이 장에서 처음 쓰는 기호입니다). 집합 A 의 원소마다 집합 B 의 원소 하나를 짝으로 정해 주는 <b>규칙</b> f 가 있다고 하고, 원소 a 의 짝을 f(a) 라 적습니다. 이 규칙이 다음 두 조건을 모두 만족하면 <b>일대일 대응</b>이라 부릅니다.</p>
+<ul>
+  <li><b>겹침 없음</b> — A 의 서로 다른 두 원소는 서로 다른 짝을 받습니다. 곧 B 의 한 원소가 둘 이상의 짝이 되지 않습니다.</li>
+  <li><b>빠짐 없음</b> — B 의 모든 원소가 A 의 어떤 원소의 짝입니다. 곧 짝을 받지 못한 B 의 원소가 없습니다.</li>
+</ul>
+<p>양과 돌의 경우, 돌이 남으면 빠짐이 있는 것이고(양 없이 돌만 남음), 양 두 마리가 돌 하나를 나눠 쓰면 겹침이 있는 것입니다. 센다는 일도 일대일 대응입니다. 1, 2, 3, … 을 외며 원소를 하나씩 짚는 것은 원소마다 번호를 짝으로 정해 주는 것이기 때문입니다. 그래서 원소를 세면 끝나는 집합, 곧 원소 개수가 0, 1, 2, … 로 정해지는 집합을 <b>유한집합</b>이라 부르면, 유한집합에서는 「두 집합 사이에 일대일 대응이 있다 ⟺ 원소 개수가 같다」가 성립합니다(⟺ 는 양쪽이 서로 같은 말이라는 뜻의 기호입니다). 왼쪽에서 오른쪽은 한 집합을 1 부터 개수까지 세는 짝짓기와 이어 붙이면 되고, 오른쪽에서 왼쪽은 번호끼리 짝지으면 됩니다. 이 장은 유한집합의 원소 개수가 세는 순서와 상관없이 하나로 정해진다는 사실을 받아들입니다.</p>
+<p>그런데 끝이 없는 모임에서는 세는 일이 끝나지 않아서 「개수」가 자연수로 나오지 않습니다. 자연수 전체와 짝수 전체 중 어느 쪽이 많은지를 개수로는 물을 수 없습니다. 반면 짝짓기는 개수를 몰라도 말이 됩니다. 그래서 다음을 <b>약속</b>합니다. 이것은 증명할 사실이 아니라 낱말의 뜻을 정하는 약속입니다.</p>
+<div class="key"><b>약속 (크기가 같다)</b> — 집합 A 와 B 사이에 일대일 대응이 있으면 A 와 B 의 <b>크기</b>가 같다고 하고 |A| = |B| 라 적습니다.<br>
+유한집합에서 |A| 는 원소 개수와 같은 뜻이고, 위에서 본 대로 개수가 같은 것과 일대일 대응이 있는 것이 같은 말이어서 이 약속은 개수와 어긋나지 않습니다. 무한집합에서는 |A| = |B| 라는 한 줄 전체가 「일대일 대응이 있다」의 줄임말이고, |A| 하나가 어떤 수를 가리키지는 않습니다. <b>무한집합</b>은 유한집합이 아닌 집합입니다. 자연수 전체(1, 2, 3, … 을 모두 모은 집합)를 ℕ 이라 적는데, ℕ 은 끝이 없으므로 무한집합입니다.</div>
+<p>먼저 유한집합에서 이 도구가 개수와 어긋나지 않는지 봅니다. 아래 실험은 A 의 원소 u 개와 B 의 원소 v 개를 세 가지 규칙으로 짝지어 일대일 대응이 되는지를 위의 두 조건으로 판정합니다.</p>
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 세 가지 규칙으로 짝지어 일대일 대응인지 판정하기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(u = 5, v = 7, 규칙 「차례대로」)에서 B 에 짝을 받지 못한 원소(빨간 점선 칸)가 몇 개입니까? 두 조건 가운데 어느 쪽이 깨졌습니까?</li>
+      <li>u 와 v 를 같게 맞추고 세 규칙을 차례로 눌러 보세요. 세 규칙 모두 일대일 대응이 됩니까?</li>
+      <li>u 와 v 를 다르게 두고 세 규칙을 모두 눌러 보세요. 어느 규칙이든 일대일 대응이 되는 경우가 있습니까?</li>
+    </ol></div>
+  <canvas id="cv1" aria-label="위 줄에 집합 A 의 원소, 아래 줄에 집합 B 의 원소를 놓고 규칙에 따라 선으로 짝지은 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>짝짓기 선</span><span><span class="sw" style="background:var(--bad)"></span>빨강 = 짝을 못 받았거나 겹친 원소</span></div>
+  <div class="ctrl"><label for="s1a">A 의 원소 수 u</label><input type="range" id="s1a" min="1" max="9" step="1" value="5"><output id="s1ao"></output></div>
+  <div class="ctrl"><label for="s1b">B 의 원소 수 v</label><input type="range" id="s1b" min="1" max="9" step="1" value="7"><output id="s1bo"></output></div>
+  <div class="tglab">짝짓기 규칙 고르기</div>
+  <div class="tg" id="bt1"></div>
+  <div class="btns"><button type="button" id="ba1">처음 값으로 되돌리기 (u = 5, v = 7, 차례대로)</button></div>
+  <div class="read" id="rd1"></div>
+</div>
+<div class="qna" data-q="규칙이 하나도 일대일 대응이 아니면 일대일 대응이 아예 없다고 말할 수 있습니까?">아닙니다. 세 규칙은 가능한 규칙 가운데 셋일 뿐이어서, 규칙 셋이 모두 실패해도 다른 규칙이 성공할 수 있습니다. 일대일 대응이 없다고 말하려면 어떤 규칙으로도 안 된다는 것을 보여야 하고, 유한집합에서는 개수가 다르면 그렇습니다. 일대일 대응이 있으면 두 집합의 원소 개수가 같다고 위에서 보았기 때문입니다. 무한집합에서는 이 보증이 없어서 §5 에서 따로 증명해야 합니다.</div>
+<div class="bridge">유한한 모임에서는 약속한 크기가 개수와 같은 말이었습니다. 이제 이 약속을 끝없는 모임에 써 봅니다. 자연수 전체와 짝수 전체 가운데 어느 쪽이 더 많을까요?</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>끝없는 줄에서 짝짓기 — 부분이 전체와 같아집니다</h2>
+<p>짝수는 자연수를 하나 걸러 하나씩 뽑은 것이니 자연수의 절반쯤일 것 같습니다. 이 느낌을 방금 정한 도구로 시험합니다. 자연수 n 에게 짝수 2n 을 짝으로 주는 규칙을 f(n) = 2n 이라 하고, 일대일 대응인지 두 조건을 확인합니다.</p>
+<div class="eq">
+  <span class="eqlab">자연수와 짝수의 짝짓기</span>
+  <math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mi>n</mi></mrow></math>
+  <span class="note">n = 1, 2, 3, … 에게 짝수 2, 4, 6, … 을 줍니다.</span>
+</div>
+<p><b>겹침 없음.</b> 서로 다른 자연수 n 과 n′ 이 같은 짝 2n = 2n′ 을 받는다고 하면 양변을 2 로 나누어 n = n′ 이 되어 서로 다르다는 가정과 부딪칩니다. 곧 서로 다른 자연수는 서로 다른 짝을 받습니다. <b>빠짐 없음.</b> 짝수 m 은 2 로 나누어떨어지므로 m = 2 × (m ÷ 2) 이고, m 이 2 이상이므로 m ÷ 2 는 1 이상의 자연수입니다. 곧 모든 짝수 m 은 자연수 m ÷ 2 의 짝입니다. 두 조건이 모두 성립하므로 ℕ 과 짝수 전체는 크기가 같습니다.</p>
+<p>이 결과가 이상한 까닭은 짝수 전체가 ℕ 의 <b>부분집합</b>(4장 §4)이면서 ℕ 에는 있고 짝수 전체에는 없는 원소(예를 들어 1)가 있다는 점입니다. A ⊂ B 이면서 A ≠ B 인 부분집합을 <b>진부분집합</b>이라 부릅니다. 유한집합은 자기의 진부분집합과 크기가 같을 수 없습니다. 진부분집합은 원소 개수가 더 적고, 개수가 다르면 일대일 대응이 없기 때문입니다. 그런데 ℕ 은 자기의 진부분집합인 짝수 전체와 크기가 같습니다. 곧 끝없는 모임에서는 <b>부분이 전체와 같은 크기일 수 있습니다.</b> 이 이상한 점이 유한과 무한을 가르는 첫 번째 단서입니다.</p>
+<p>아래 실험은 n 과 m 을 움직이며 짝을 실제로 계산합니다. 화면에는 처음 16 개만 보이지만 규칙은 어떤 n 에도 적용됩니다.</p>
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 자연수 n 과 짝수 2n 짝짓기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(n = 7, m = 30)에서 n 의 짝과 m 의 짝은 얼마입니까? 짝의 짝을 되돌리면 처음 수가 나옵니까?</li>
+      <li>위 줄의 음영(짝수인 자연수)이 16 개 가운데 몇 개입니까? 그런데도 규칙 n ↔ 2n 은 위 줄 16 개 모두에게 서로 다른 짝수를 줍니까?</li>
+      <li>n 을 16 보다 크게 옮기면 짝이 화면 밖으로 나갑니다. 읽기 칸의 시험 칸이 여전히 ✓ 입니까?</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="위 줄에 자연수 1 부터 16, 아래 줄에 짝수 2 부터 32 를 놓고 n 과 2n 을 선으로 잇는 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>짝짓기 선</span><span><span class="sw" style="background:var(--d)"></span>음영 = 위 줄에서 짝수인 자연수</span><span><span class="sw" style="background:var(--f)"></span>주황 = 고른 n 과 그 짝</span></div>
+  <div class="ctrl"><label for="s2n">자연수 n 의 짝은?</label><input type="range" id="s2n" min="1" max="60" step="1" value="7"><output id="s2no"></output></div>
+  <div class="ctrl"><label for="s2m">짝수 m 의 짝은?</label><input type="range" id="s2m" min="2" max="120" step="2" value="30"><output id="s2mo"></output></div>
+  <div class="btns"><button type="button" id="ba2">처음 값으로 되돌리기 (n = 7, m = 30)</button></div>
+  <div class="read" id="rd2"></div>
+</div>
+<p>위 줄에서 짝수가 8 개뿐인 것과 짝짓기가 모두 맞아떨어지는 것은 서로 부딪치지 않습니다. 「16 까지 잘라서 센다」는 것은 자연수 n 에게 같은 자연수 n 을 짝으로 주는 다른 규칙으로 두 모임을 견주는 일입니다. 끝없는 모임에서는 어떤 규칙으로 짝짓느냐에 따라 남는 원소가 달라질 수 있고, 약속은 「일대일 대응이 <b>하나라도</b> 있으면 크기가 같다」입니다.</p>
+<p>이제 번호를 붙이는 일을 정확히 합니다. 모임의 원소에 1번, 2번, 3번, … 번호를 붙여 일렬로 늘어놓은 것을 <b>목록</b>이라 부릅니다(같은 원소가 여러 번 나와도 되고, 모임의 모든 원소가 한 번 이상 나오면 그 목록이 모임을 다 담는다고 말합니다). 어떤 원소도 두 번 나오지 않고 모든 원소를 담는 목록은 모임과 ℕ 사이의 일대일 대응과 같은 것입니다(원소 ↔ 번호). 이렇게 ℕ 과 크기가 같은 무한집합, 곧 중복 없이 목록에 모두 담을 수 있는 무한집합을 <b>가산무한</b>(셀 수 있는 무한, countably infinite)이라 부릅니다. 짝수 전체는 2, 4, 6, … 이라는 목록으로 가산무한입니다.</p>
+<p>같은 일을 눈에 더 잘 보이게 하는 유명한 생각 실험이 있습니다. 방이 1호, 2호, 3호, … 끝없이 있고 손님이 모두 들어 있는 호텔을 떠올립니다. 독일의 수학자 힐베르트가 든 사고 실험이어서 <b>힐베르트의 호텔</b>이라 부릅니다. 방이 하나도 비어 있지 않은데 새 손님 g 명이 오면 받을 수 있을까요? 모든 예전 손님에게 「지금 방 번호에 g 를 더한 방으로 옮기세요」라고 하면 됩니다. 규칙 f(n) = n + g 는 예전 손님의 방 n 에게 새 방 n + g 를 줍니다. 아래 실험은 이것과, 새 손님이 끝없이 많이 오는 경우(예전 손님은 방 번호의 두 배로, 새 손님은 남는 홀수 방으로)를 계산합니다.</p>
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 힐베르트의 호텔 — 가득 찬 방을 옮겨 새 손님 받기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(새 손님 3 명)에서 새 방 1~3호는 누가 쓰고, 나머지 방은 누가 씁니까? 한 방에 두 사람이 들거나 빈 방이 있습니까?</li>
+      <li>단추로 「끝없이 많은 새 손님」으로 바꾸면 홀수 방과 짝수 방은 각각 누가 씁니까?</li>
+      <li>예전 손님의 방 번호 n 을 움직여 새 방 번호를 읽고, 읽기 칸의 시험 칸이 ✓ 인지 보세요.</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="위 줄은 예전 방 번호 1 부터 16, 아래 줄은 옮긴 뒤 방 번호 1 부터 16 이고, 예전 손님이 새 방으로 옮겨 가는 선과 새 손님이 드는 방을 보인 그림"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>예전 손님이 옮기는 선</span><span><span class="sw" style="background:var(--r)"></span>초록 = 새 손님이 드는 방</span><span><span class="sw" style="background:var(--f)"></span>주황 = 고른 예전 손님</span></div>
+  <div class="tglab">새 손님 고르기</div>
+  <div class="tg" id="bt3"></div>
+  <div class="ctrl" id="c3g"><label for="s3g">새 손님 수 g</label><input type="range" id="s3g" min="1" max="8" step="1" value="3"><output id="s3go"></output></div>
+  <div class="ctrl"><label for="s3n">예전 방 n 호의 손님은?</label><input type="range" id="s3n" min="1" max="60" step="1" value="10"><output id="s3no"></output></div>
+  <div class="btns"><button type="button" id="ba3">처음 값으로 되돌리기 (새 손님 3 명, n = 10)</button></div>
+  <div class="read" id="rd3"></div>
+</div>
+<div class="qna" data-q="호텔이 정말 있어야 하는 이야기입니까?">아닙니다. 호텔은 일대일 대응을 그림으로 보여 주는 장치일 뿐입니다. 말하는 내용은 「ℕ 에서 ℕ 의 진부분집합 {g + 1, g + 2, …} 로 가는 일대일 대응 n ↦ n + g 가 있다」와 「ℕ 을 짝수 전체와 홀수 전체로 나누어 각각 ℕ 과 일대일로 짝지을 수 있다」는 두 문장입니다.</div>
+<div class="bridge">자연수 전체와 크기가 같은 모임을 가산무한이라 부르기로 했습니다. 짝수는 그렇다고 했는데, 자연수에 음수가 붙은 정수 전체는 자연수보다 두 배 이상 많아 보입니다. 이것도 줄 세울 수 있을까요?</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>정수도 줄 세울 수 있다 — 음수까지 한 줄로</h2>
+<p>정수 전체를 ℤ 라 적습니다(1장 §2 의 정수: …, −2, −1, 0, 1, 2, … 를 모두 모은 집합입니다). 정수는 0 의 양쪽으로 끝없이 뻗어 있어서, 자연수는 오른쪽 한쪽만 끝없는 것보다 많아 보입니다. 그런데 이것도 목록에 모두 담을 수 있습니다. 한쪽으로만 세어 나가면 음수가 영영 나오지 않으니, 0 에서 시작해 양쪽을 번갈아 가며 한 걸음씩 나가는 길로 번호를 붙입니다. 0, 1, −1, 2, −2, 3, −3, … 순서입니다.</p>
+<p>이 목록의 n 번째 수를 규칙으로 적으면 아래와 같습니다. 1 번째가 0 이고 2 번째가 1, 3 번째가 −1 이므로, 짝수 번호는 양수에, 홀수 번호는 0 과 음수에 놓입니다.</p>
+<div class="eq">
+  <span class="eqlab">자연수 n 에게 정수 f(n) 을 짝지어 주는 규칙</span>
+  <math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo stretchy="true">{</mo><mtable columnalign="left"><mtr><mtd><mfrac><mi>n</mi><mn>2</mn></mfrac></mtd><mtd><mtext>n 이 짝수일 때</mtext></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mfrac><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac></mrow></mtd><mtd><mtext>n 이 홀수일 때</mtext></mtd></mtr></mtable></mrow></mrow></math>
+  <span class="note">n = 1, 2, 3, 4, 5, … 에게 0, 1, −1, 2, −2, … 를 줍니다.</span>
+</div>
+<p><b>겹침 없음.</b> 짝수 번호끼리는 n ÷ 2 가 서로 달라 짝이 다르고, 홀수 번호끼리는 −(n − 1) ÷ 2 가 서로 달라 짝이 다릅니다. 짝수 번호의 짝은 1 이상이고 홀수 번호의 짝은 0 이하여서 짝수 번호와 홀수 번호의 짝도 서로 다릅니다. <b>빠짐 없음.</b> 정수 z 가 1 이상이면 n = 2z (짝수) 가 z 의 짝이고, z 가 0 이하이면 n = 1 − 2z (홀수) 가 z 의 짝입니다. 어떤 정수도 이 두 경우 가운데 하나에 들어갑니다. 따라서 |ℕ| = |ℤ| 이고 ℤ 도 가산무한입니다.</p>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 번호 n 의 정수와, 정수 z 의 번호</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(n = 8, z = −3)에서 n 의 정수와 z 의 번호는 얼마입니까? 번호가 홀수일 때와 짝수일 때 정수의 부호가 어떻게 다릅니까?</li>
+      <li>위 칸 줄(번호 1~15)과 아래 칸 줄(정수)을 읽어 0, 1, −1, 2, −2, … 가 되풀이 없이 이어지는지 보세요.</li>
+      <li>읽기 칸의 되돌리기 확인이 늘 ✓ 입니까? 번호 1~41 이 정수 −20~20 을 빠짐없이 겹침 없이 쓰는지도 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="위 줄에 번호 1 부터 15, 아래 줄에 각 번호에 짝지어진 정수를 적은 칸"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>주황 = 고른 번호와 그 정수</span><span><span class="sw" style="background:var(--b)"></span>파랑 테두리 = 0 이하의 정수(홀수 번호)</span></div>
+  <div class="ctrl"><label for="s4n">번호 n</label><input type="range" id="s4n" min="1" max="60" step="1" value="8"><output id="s4no"></output></div>
+  <div class="ctrl"><label for="s4z">정수 z</label><input type="range" id="s4z" min="-30" max="30" step="1" value="-3"><output id="s4zo"></output></div>
+  <div class="btns"><button type="button" id="ba4">처음 값으로 되돌리기 (n = 8, z = −3)</button></div>
+  <div class="read" id="rd4"></div>
+</div>
+<div class="bridge">정수는 오른쪽으로 걸어가면 반드시 다음 정수가 나오는 곧은 길 위에 있어서 줄 세우기가 쉬웠습니다. 분수는 다릅니다. 어떤 두 분수 사이에도 또 다른 분수가 있어서 「다음 분수」라는 것이 없습니다. 그래도 줄 세울 수 있을까요?</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>빽빽한 분수도 줄 세울 수 있다 — 대각선 순서</h2>
+<p>분수와 정수를 모두 모은 수, 곧 p ÷ q 꼴로 쓸 수 있는 수를 유리수라 불렀습니다(1장 §3). 유리수 전체를 ℚ 라 적습니다. 먼저 양의 분수 p/q (p, q 는 자연수)만 줄 세웁니다. 이 분수들을 크기 순서로 세려고 하면 막힙니다. 가장 작은 양의 분수가 없고(어떤 분수든 절반으로 줄이면 더 작은 분수가 있습니다), 두 분수 사이에는 평균이 또 있어서 어떤 분수 다음에 올 「다음 분수」가 없기 때문입니다. 그래서 크기 순서를 포기하고 다른 기준으로 줄을 세워야 합니다.</p>
+<p>분수 p/q 를 가로로 분자 p, 세로로 분모 q 인 격자의 한 칸으로 놓습니다. p + q 가 같은 칸들을 이어 <b>대각선</b>이라 부르고 그 합을 s 라 하면, s = 2 인 대각선에는 1/1 한 칸, s = 3 에는 1/2, 2/1 두 칸, 일반적으로 s 인 대각선에는 (p, q) = (1, s − 1), (2, s − 2), …, (s − 1, 1) 의 s − 1 칸이 있습니다. <b>각 대각선에는 칸이 유한 개뿐</b>이라는 점이 열쇠입니다. s = 2 부터 대각선을 차례로 지나가고, 한 대각선 안에서는 p 가 작은 칸부터 번호를 매기면 됩니다. 다만 6/4 처럼 약분되는 칸은 약분한 3/2 가 s 가 더 작은 대각선에서 이미 번호를 받았으므로 건너뜁니다. 분수 p/q 가 받은 번호를 N(p/q) 라 쓰겠습니다.</p>
+<p><b>겹침 없음.</b> 약분해 더 줄일 수 없는 꼴(분자와 분모가 서로소)은 수마다 하나뿐입니다. p/q = p′/q′ 에서 두 분수가 모두 약분된 꼴이면 p·q′ = p′·q 이고, q 와 p 가 서로소이므로 법 p 의 합동식 q·p′ ≡ 0 = q·0 의 양변에서 q 를 지울 수 있어(23장 §4) p′ ≡ 0, 곧 p 가 p′ 을 나눕니다. 같은 이유로 p′ 이 p 를 나누므로 p = p′ 이고 따라서 q = q′ 입니다. 번호는 약분된 꼴에만 하나씩 주어지므로 서로 다른 양의 분수는 서로 다른 번호를 받습니다. <b>빠짐 없음.</b> 양의 유리수는 어느 것이나 약분된 꼴 p/q 로 쓸 수 있고 그 대각선은 s = p + q 입니다. 대각선 s 까지의 칸은 모두 합쳐 1 + 2 + … + (s − 1) 개 이하이므로 N(p/q) 는 아래 한도를 넘지 못하고, 곧 어느 분수든 <b>유한한 번호</b>를 받습니다.</p>
+<div class="eq">
+  <span class="eqlab">대각선 순서로 받는 번호의 한도 (약분된 분수 p/q, s = p + q)</span>
+  <math display="block"><mrow><mi>N</mi><mo stretchy="false">(</mo><mfrac><mi>p</mi><mi>q</mi></mfrac><mo stretchy="false">)</mo><mo>≤</mo><mfrac><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>s</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac></mrow></math>
+  <span class="note">1 부터 s − 1 까지 더한 값이 한도입니다. 건너뛴 칸이 있으면 실제 번호는 이보다 작습니다.</span>
+</div>
+<p>양의 유리수는 이렇게 가산무한입니다. 0 과 음수까지 합치는 방법은 §3 과 같습니다. 번호 1 은 0 에, 양의 분수 중 n 번째(번호 n 을 받은 것)는 번호 2n 에, 그 분수의 음수는 번호 2n + 1 에 주면 0, 1/1, −1/1, 1/2, −1/2, … 가 한 줄로 이어지고 ℚ 전체가 한 번씩 나옵니다. 짝수 번호는 양수, 홀수 번호는 0 과 음수만 쓰는 것이 §3 의 규칙과 같은 꼴이기 때문입니다.</p>
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 격자를 대각선으로 지나며 분수에 번호 붙이기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(n = 20)에서 음영이 칠해진 칸이 번호 1~20 입니까? 건너뛴 칸(점 표시)은 모두 약분되는 칸입니까?</li>
+      <li>분자 p 와 분모 q 를 움직여 번호를 읽고, 읽기 칸의 한도 s(s − 1) ÷ 2 보다 작거나 같은지 보세요. 6/4 처럼 약분되는 칸을 고르면 어느 분수의 번호가 나옵니까?</li>
+      <li>부호를 음수로 바꾸면 ℚ 전체에서의 번호가 어떻게 달라집니까?</li>
+    </ol></div>
+  <canvas id="cv5" aria-label="분자를 가로 분모를 세로로 한 열 칸 곱 열 칸 격자에 대각선 순서로 붙인 번호, 약분되는 칸은 점으로 표시"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--tint);border:1px solid var(--ax)"></span>음영 = 번호가 고른 n 이하</span><span><span class="sw" style="background:var(--f)"></span>주황 = 번호가 n 인 칸</span><span><span class="sw" style="background:var(--b)"></span>파랑 테두리 = 고른 분수 p/q</span></div>
+  <div class="ctrl"><label for="s5n">번호 n (양의 분수 중)</label><input type="range" id="s5n" min="1" max="300" step="1" value="20"><output id="s5no"></output></div>
+  <div class="ctrl"><label for="s5p">분자 p</label><input type="range" id="s5p" min="1" max="20" step="1" value="3"><output id="s5po"></output></div>
+  <div class="ctrl"><label for="s5q">분모 q</label><input type="range" id="s5q" min="1" max="20" step="1" value="4"><output id="s5qo"></output></div>
+  <div class="tglab">부호</div>
+  <div class="tg" id="bt5"></div>
+  <div class="btns"><button type="button" id="ba5">처음 값으로 되돌리기 (n = 20, p/q = 3/4, 양수)</button></div>
+  <div class="read" id="rd5"></div>
+</div>
+<div class="qna" data-q="이 줄 세우기는 크기 순서가 아닌데 괜찮습니까?">괜찮습니다. 「가산무한이다」는 번호를 붙여 목록에 모두 담을 수 있다는 말일 뿐, 번호 순서가 크기 순서여야 한다는 말이 아닙니다. 번호 n 이 커진다고 분수가 커지지 않습니다(실험 5 의 번호 순서에서 분수는 오르내립니다).</div>
+<div class="bridge">자연수, 짝수, 정수, 분수가 모두 자연수와 같은 크기였습니다. 수직선을 빈틈없이 채우는 실수도 줄 세울 수 있을까요? 모든 끝없는 모임이 같은 크기인지를 이제 물을 수 있습니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>줄 세울 수 없는 수 — 실수와 대각선 논법</h2>
+<p>지금까지는 끝없는 모임이 무엇이든 자연수와 짝지어졌습니다. 그러면 「무한은 모두 같은 크기」일까요? 이 물음에 답하려면 「더 크다」를 정해야 합니다. 두 모임에서 A 의 원소를 B 의 서로 다른 원소들에 하나씩 짝지을 수는 있지만(A 가 B 안에 들어가지만), A 와 B 사이에 일대일 대응은 없을 때 B 가 A 보다 <b>더 크다</b>고 하고 |A| &lt; |B| 라 적습니다. 유한집합에서는 개수가 3 개와 5 개일 때 이 말이 「5 가 3 보다 크다」와 같습니다.</p>
+<p>실수 전체를 ℝ 이라 적습니다(1장 §5). ℕ 이 ℝ 안에 들어가는 것은 분명합니다(n 을 실수 n 에 짝지으면 됩니다). 남은 일은 ℕ 과 ℝ 사이에 일대일 대응이 <b>없음</b>을 보이는 것입니다. 이것을 0 과 1 사이의 실수에 집중해 보입니다. 규칙 n ↦ 1 ÷ (n + 1) 이 ℕ 을 0 과 1 사이의 서로 다른 실수 1/2, 1/3, 1/4, … 에 짝지으므로 ℕ 은 0 과 1 사이 실수 모임 안에 들어갑니다. 그리고 일대일 대응이 있다는 말은 모든 원소를 한 번씩 담는 목록이 있다는 말입니다. 그러므로 다음을 보이면 됩니다. <b>0 과 1 사이의 실수를 모두 담았다고 주장하는 목록은 어떤 것이든 하나를 빠뜨립니다.</b></p>
+<p>목록에 실수를 올리려면 수를 적어야 하므로 소수점 수 0.d₁d₂d₃… 로 씁니다(0 과 1 사이의 모든 실수가 이렇게 쓰인다는 것은 1장 §3·§5 의 소수점 수를 받아들이는 사실입니다). 여기서 첫 막힘이 생깁니다. 같은 수가 두 가지 소수점 수로 적힐 수 있는 경우가 있습니다. 1장 §13 에서 0.999… = 1 임을 보았고, 같은 계산이 0.4999… 에도 통합니다.</p>
+<div class="eq">
+  <span class="eqlab">한 수의 두 가지 소수점 수</span>
+  <math display="block"><mrow><mn>0.4999…</mn><mo>=</mo><mn>0.4</mn><mo>+</mo><mn>0.1</mn><mo>×</mo><mn>0.999…</mn><mo>=</mo><mn>0.4</mn><mo>+</mo><mn>0.1</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>0.5000…</mn></mrow></math>
+  <span class="note">0.4999… 는 0.4 에 소수점 아래 둘째 자리부터 계속 9 인 수를 더한 것이고, 그 수는 0.1 × 0.999… 입니다.</span>
+</div>
+<p>이런 일이 이 경우뿐인지 따져야 대각선 논법의 빈 경우를 막을 수 있습니다. 소수점 수 두 개가 같은 수를 가리키는데 서로 다르다고 하고, 처음으로 다른 자리를 n 째 자리라 합니다. 거기서 한쪽의 숫자는 d, 다른 쪽은 d′ (d &lt; d′) 이라 하면, 두 수의 차는 (d′ − d) × 10<sup>−n</sup> 에서 시작하는데 뒤쪽 자리들이 이 차를 깎을 수 있는 양에는 한도가 있습니다. n 째 자리 뒤의 모든 자리가 9 인 수가 가장 크고 그 값은 10<sup>−n</sup>(13장 §5 의 무한등비급수의 합)이며, 이 한도에 이르는 것은 모든 자리가 9 일 때뿐입니다(자리마다 비교하는 계산이며, 무한히 더한 값끼리의 크기 비교는 항별로 견주어도 성립한다고 받아들입니다). 차가 0 이 되려면 d′ − d = 1 이어야 하고, 작은 쪽의 뒤가 모두 9, 큰 쪽의 뒤가 모두 0 이어야 합니다. 곧 <b>한 수가 두 가지로 적히는 경우는 한쪽이 끝없이 9 이고 다른 쪽이 끝없이 0 으로 끝나는 꼴뿐</b>입니다. 이것이 막힘을 이름으로 푸는 첫걸음이고, 이 사실로 다음 규칙의 안전을 보장합니다.</p>
+<p>이제 목록 x₁, x₂, x₃, … (각각 0 과 1 사이의 실수이고 같은 수가 여러 번 나와도 됩니다)이 주어졌다고 합니다. <math><msub><mi>x</mi><mi>n</mi></msub></math> 의 소수점 수를 0.<math><msub><mi>x</mi><mrow><mi>n</mi><mo>,</mo><mn>1</mn></mrow></msub><msub><mi>x</mi><mrow><mi>n</mi><mo>,</mo><mn>2</mn></mrow></msub><msub><mi>x</mi><mrow><mi>n</mi><mo>,</mo><mn>3</mn></mrow></msub></math>… 라 쓰고(두 가지로 적히는 수는 어느 쪽이든 하나를 고릅니다), 아래 규칙으로 새 수 y 의 n 째 자리 <math><msub><mi>y</mi><mi>n</mi></msub></math> 을 정합니다. 목록의 n 째 수의 n 째 자리, 곧 대각선 위의 숫자만 보고 정하기 때문에 이 방법을 <b>대각선 논법</b>이라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">대각선 논법의 규칙 — y 의 n 째 자리</span>
+  <math display="block"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>=</mo><mrow><mo stretchy="true">{</mo><mtable columnalign="left"><mtr><mtd><mn>5</mn></mtd><mtd><mrow><msub><mi>x</mi><mrow><mi>n</mi><mo>,</mo><mi>n</mi></mrow></msub><mo>≠</mo><mn>5</mn><mtext> 일 때</mtext></mrow></mtd></mtr><mtr><mtd><mn>6</mn></mtd><mtd><mrow><msub><mi>x</mi><mrow><mi>n</mi><mo>,</mo><mi>n</mi></mrow></msub><mo>=</mo><mn>5</mn><mtext> 일 때</mtext></mrow></mtd></mtr></mtable></mrow></mrow></math>
+  <span class="note">y = 0.y₁y₂y₃… 입니다. 대각선 숫자 <math><msub><mi>x</mi><mrow><mi>n</mi><mo>,</mo><mi>n</mi></mrow></msub></math> 이 무엇이든 y 의 n 째 자리는 그것과 다릅니다.</span>
+</div>
+<p><b>증명.</b> 이 y 는 0.555… 와 0.666… 사이의 수여서 0 과 1 사이에 있습니다. y 가 어떤 <math><msub><mi>x</mi><mi>n</mi></msub></math> 과 같은 수라고 가정합니다. y 의 소수점 수에는 5 와 6 만 있어 0 이나 9 가 끝없이 이어지는 일이 없으므로, 위에서 본 대로 y 는 한 가지로만 적힙니다. 같은 수의 소수점 수는 어느 모양이든 이 한 가지와 같아야 하므로 <math><msub><mi>x</mi><mi>n</mi></msub></math> 으로 고른 모양도 y 와 모든 자리가 같고, 특히 n 째 자리가 같습니다. 그런데 규칙으로 y 의 n 째 자리는 <math><msub><mi>x</mi><mi>n</mi></msub></math> 의 n 째 자리와 다르게 정했으니 모순입니다. 귀류법(1장 §13.1)으로 y 는 어떤 <math><msub><mi>x</mi><mi>n</mi></msub></math> 과도 같지 않고, 따라서 이 목록은 y 를 빠뜨립니다. ∎</p>
+<p>5 와 6 만 쓴 까닭은 이제 보입니다. 예를 들어 「그 자리 숫자에 1 을 더하고 9 이면 0 으로」 같은 규칙을 쓰면 y 가 0 이 끝없이 이어지는 수가 되어 <math><msub><mi>x</mi><mi>n</mi></msub></math> 의 다른 모양(끝없이 9)과 같은 수가 될 수 있습니다. 아래 실험은 직접 목록의 숫자를 바꾸며 두 규칙을 견주는 곳입니다. 화면의 8 줄 × 8 자리는 끝없는 목록의 앞부분이어서, 거기서 확인하는 것은 앞 8 자리에서의 차이이고 증명은 위의 글이 맡습니다.</p>
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 목록의 숫자를 바꿔 보며 대각선에서 새 수 y 만들기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 대각선(음영 칸)의 숫자 8 개와 y 의 앞 8 자리를 견주세요. y 의 n 째 자리가 <math><msub><mi>x</mi><mi>n</mi></msub></math> 의 n 째 자리와 8 줄 모두 다릅니까?</li>
+      <li>칸을 눌러 숫자를 바꿔 보세요(누를 때마다 1 씩 올라가고 9 다음은 0 입니다). 대각선 칸을 바꾸면 y 가 따라 바뀌고, 대각선이 아닌 칸을 바꾸면 y 가 그대로입니까?</li>
+      <li>규칙을 「그냥 1 올리기」로 바꾸고 단추 「함정 목록」을 눌러 보세요. y 의 다른 모양이 어느 줄과 같아집니까? 5 와 6 규칙으로 바꾸면 어떻게 됩니까?</li>
+    </ol></div>
+  <div class="tglab">y 의 자리 규칙</div>
+  <div class="tg" id="bt6"></div>
+  <div class="tglab">목록의 숫자 (칸을 누르면 1 올라갑니다)</div>
+  <div id="tb6"></div>
+  <div class="tglab">목록 불러오기</div>
+  <div class="btns" id="bp6"></div>
+  <div class="read" id="rd6"></div>
+</div>
+<p>결론을 정리합니다. 0 과 1 사이의 실수를 담은 목록은 어떤 것이든 하나를 빠뜨리므로, ℕ 과 0 과 1 사이 실수 모임 사이에는 일대일 대응이 없습니다. ℝ 전체도 마찬가지입니다. ℝ 의 목록이 모든 실수를 담는다면 그 가운데 0 과 1 사이에 있는 것만 차례로 뽑은 목록이 0 과 1 사이의 모든 실수를 담게 되어 방금 증명과 부딪치기 때문입니다. 이름을 붙입니다. 무한집합인데 가산무한이 아닌 집합, 곧 어떤 목록으로도 다 담을 수 없는 무한집합을 <b>비가산</b>(셀 수 없는 무한, uncountable)이라 부릅니다. |ℕ| &lt; |ℝ| 입니다. 앞 절들에서는 끝없는 모임이 모두 같은 크기였지만, 이번에는 두 무한이 <b>다릅니다</b>. 무한에도 크기의 층이 있습니다.</p>
+<p>1장 §13.1 에서 √2 가 분수가 아님을 증명했고, 무리수는 √2 하나가 아니었습니다. 이제 얼마나 많은지 말할 수 있습니다. 무리수 전체도 비가산입니다. 무리수가 가산무한이라면 유리수의 목록(§4)과 무리수의 목록을 한 칸씩 번갈아 이어 붙여 모든 실수를 담는 목록을 만들 수 있고, 이는 ℝ 이 비가산이라는 결론과 부딪칩니다. 곧 줄 세울 수 있는 유리수는 수직선의 아주 작은 한 부분이고, 실수 대부분은 무리수입니다. 이 문장의 「대부분」은 목록에 담을 수 있느냐로 잰 크기를 뜻합니다.</p>
+<div class="qna" data-q="0 과 1 사이만 보면 되는 이유는 무엇입니까?">ℝ 이 줄 세울 수 있다면 그 안에서 0 과 1 사이의 수만 차례로 뽑아도 줄이 되고, 이 줄이 0 과 1 사이의 실수를 모두 담습니다. 그러므로 「0 과 1 사이의 실수를 모두 담은 줄은 없다」를 보이면 ℝ 도 줄 세울 수 없습니다. 반대 방향은 필요하지 않습니다.</div>
+<div class="qna" data-q="y 를 목록 맨 앞에 끼워 넣으면 이제 모든 수가 담기지 않습니까?">y 를 끼워 넣은 새 목록에도 같은 방법으로 또 다른 수 y′ 가 만들어져 빠집니다. 증명은 목록이 무엇이든 한 수를 빠뜨린다고 말하므로, 하나를 추가하는 것으로는 막을 수 없습니다. 무한 개를 한꺼번에 추가해도(예를 들어 새로운 목록을 하나 더 번갈아 이어 붙여도) 그 합친 목록이 다시 하나의 목록이어서 같은 증명이 적용됩니다.</div>
+<div class="bridge">한 번의 증명으로 무한이 두 층으로 갈라졌습니다. 이 층이 둘뿐인지, 더 큰 무한이 계속 있는지는 연습 뒤의 심화에서 같은 방법으로 묻습니다. 먼저 연습으로 손을 풉니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>연습</h2>
+<p class="where">문제마다 전제를 적었습니다. <span id="tolrule"></span> 곱셈이나 계산식은 읽지 않으니 계산을 끝낸 수 하나로 적어 주세요. 소수점 자리에 쉼표를 쓴 1,571 처럼 쉼표 뒤가 세 자리인 수는 천 단위 쉼표와 헷갈려 받지 않으니 1571 처럼 붙여 적습니다. 음수는 −1012 처럼 앞에 부호를 붙입니다. 답을 쓴 뒤에 「풀이 보기」로 단계를 견주어 보세요.</p>
+<div id="exA"></div>
+<p class="where" id="advline"></p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 — 어떤 집합이든 그 부분집합을 모두 모은 모임보다 작다</h2>
+<p>§5 의 대각선을 숫자 대신 <b>집합</b>에 쓰면 무한의 층이 둘이 아니라 끝없이 많음이 나옵니다. 집합 A 의 부분집합을 모두(공집합과 A 자신도 포함해) 모아 원소로 삼은 집합을 A 의 <b>거듭제곱집합</b>이라 부르고 P(A) 라 적습니다. 예를 들어 A = {1, 2} 이면 P(A) 의 원소는 {}, {1}, {2}, {1, 2} 의 네 개입니다. A 의 원소가 유한한 n 개이면 부분집합 하나를 만드는 일은 원소마다 「넣는다/뺀다」를 고르는 n 단계이고, 15장 §1 의 곱의 법칙으로 방법은 2 × 2 × … × 2 = 2<sup>n</sup> 가지입니다. 이 값은 n 보다 훨씬 큽니다. 무한집합에서도 P(A) 가 A 보다 클까요?</p>
+<div class="key"><b>정리 (거듭제곱집합은 더 크다)</b> — 모든 집합 A 에 대해 |A| &lt; |P(A)| 입니다.<br>
+<b>증명.</b> 1) A 는 P(A) 안에 들어갑니다. 원소 a 를 한 원소 부분집합 {a} 에 짝지으면 서로 다른 원소가 서로 다른 부분집합을 받습니다. 2) A 와 P(A) 사이에 일대일 대응은 없습니다. A 의 원소 a 마다 A 의 부분집합 f(a) 를 짝으로 정하는 어떤 규칙 f 가 있다고 하고, 다음 집합 C 를 만듭니다. C 는 f(a) 가 a 를 품지 않는 원소 a 만 모은 집합이고(아래 식), A 의 부분집합이어서 P(A) 의 원소입니다. 그런데 C 가 어떤 a 의 짝 f(a) 와 같다고 하면, a 가 C 의 원소인지를 물을 때 a ∈ C 이면 C 의 정의로 a ∉ f(a) = C 이고, a ∉ C 이면 정의로 a ∈ f(a) = C 이므로, 어느 쪽이든 모순입니다. 곧 C 는 어떤 f(a) 와도 같지 않아 C 는 짝을 받지 못합니다. 빠짐 없음이 깨지므로 f 는 일대일 대응이 아닙니다. 1)과 2)로 |A| &lt; |P(A)| 입니다. ∎</div>
+<div class="eq">
+  <span class="eqlab">대각선 집합 — f(a) 에 a 가 들어 있지 않은 원소만 모은 집합</span>
+  <math display="block"><mrow><mi>C</mi><mo>=</mo><mo stretchy="false">{</mo><mi>a</mi><mo>∈</mo><mi>A</mi><mo>:</mo><mi>a</mi><mo>∉</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">}</mo></mrow></math>
+  <span class="note">§5 의 y 가 「n 째 수의 n 째 자리를 바꾼 것」이었듯 C 는 「a 의 짝이 a 를 품은 쪽을 뒤집은 것」입니다. 이 증명은 A 가 유한이든 무한이든 똑같이 돌아갑니다.</span>
+</div>
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 규칙 f 가 정한 부분집합들을 모두 비껴가는 집합 C 만들기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(A = {1, 2, 3, 4})에서 대각선 칸(음영)이 1 인 행은 어느 것이고, C 에는 어느 원소가 들어갑니까?</li>
+      <li>칸을 눌러 규칙 f 를 바꿔 보세요. 어떻게 바꿔도 C 가 모든 행의 f(a) 와 다릅니까? 다른 이유는 어느 칸에서 나옵니까?</li>
+      <li>A 의 원소 수 n 을 올려 부분집합의 개수 2<sup>n</sup> 이 n 에 비해 얼마나 커지는지 읽기 칸에서 보세요.</li>
+    </ol></div>
+  <div class="ctrl"><label for="s7n">A 의 원소 수 n</label><input type="range" id="s7n" min="1" max="5" step="1" value="4"><output id="s7no"></output></div>
+  <div class="tglab">f(a) 에 b 가 들어 있는지 (행 a, 열 b — 칸을 누르면 바뀝니다)</div>
+  <div id="tb7"></div>
+  <div class="tglab">규칙 불러오기</div>
+  <div class="btns" id="bp7"></div>
+  <div class="read" id="rd7"></div>
+</div>
+<p>이 정리의 결과는 큽니다. ℕ 에 적용하면 |ℕ| &lt; |P(ℕ)| 이고, P(ℕ) 에 다시 적용하면 |P(ℕ)| &lt; |P(P(ℕ))| 입니다. 이를 되풀이하면 어떤 무한 뒤에도 더 큰 무한이 있고 <b>가장 큰 무한은 없습니다.</b> (P(ℕ) 과 ℝ 이 같은 크기라는 것은 사실이지만 이 장에서 증명하지 않으며, 아래 심화 문제도 그 사실에 기대지 않습니다.)</p>
+<div id="exB"></div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>이 장의 착지 — 세지 않고 견주는 일대일 대응 하나에서 무한의 층까지</h2>
+<p class="where">처음의 물음으로 돌아갑니다. 두 모임을 세지 않고 크기를 견줄 수 있는가, 자연수와 짝수 가운데 어느 쪽이 많은가, 빽빽한 분수도 줄 세울 수 있는가, 끝없는 것들 사이에도 더 큰 쪽이 있는가.</p>
+<div class="bridge">양과 조약돌의 짝짓기 하나가 출발점이었습니다. 일대일 대응으로 크기를 약속했고(§1), 그 약속이 끝없는 모임에서 부분이 전체와 같아지는 일을 낳았으며(§2), 정수(§3)와 분수(§4)까지 모두 자연수와 같은 크기, 곧 가산무한이었습니다. 그러다 0 과 1 사이의 실수가 어떤 목록에도 다 담기지 않음을 대각선 논법으로 증명해(§5) 무한이 두 층임을 보았고, 같은 생각을 집합에 옮기면 층이 끝없이 쌓인다는 것(§7)을 얻었습니다.</div>
+<p>정리하면 다음 표와 같습니다.</p>
+<div class="tbwrap"><table>
+<tr><th>주제</th><th class="l">핵심 문장</th><th class="l">절</th></tr>
+<tr><td>일대일 대응</td><td class="l">겹침 없음과 빠짐 없음을 모두 만족하는 짝짓기. 있으면 크기가 같다(|A| = |B|)</td><td class="l">§1</td></tr>
+<tr><td>부분이 전체와 같다</td><td class="l">ℕ 과 짝수 전체는 크기가 같다. 유한집합은 진부분집합과 크기가 같을 수 없다</td><td class="l">§2</td></tr>
+<tr><td>가산무한</td><td class="l">ℕ, 짝수 전체, ℤ, 양의 유리수 전체, ℚ 는 모두 목록에 담을 수 있다</td><td class="l">§2 §3 §4</td></tr>
+<tr><td>비가산</td><td class="l">0 과 1 사이의 실수를 모두 담는 목록은 없다. |ℕ| &lt; |ℝ|</td><td class="l">§5</td></tr>
+<tr><td>거듭제곱집합</td><td class="l">모든 집합에서 |A| &lt; |P(A)|, 가장 큰 무한은 없다</td><td class="l">§7</td></tr>
+</table></div>
+<p>이 장이 <b>받아들인 것</b>을 적어 둡니다. 첫째, 유한집합의 원소 개수는 세는 순서와 상관없이 하나로 정해진다는 것(§1). 둘째, 0 과 1 사이의 모든 실수는 소수점 수 0.d₁d₂d₃… 로 쓸 수 있다는 것(§5, 1장의 소수점 수). 셋째, 소수점 수 뒤쪽 자리들의 값을 자리마다 견주면 무한히 더한 값끼리의 크기도 같은 방향이라는 것(§5, 두 가지 소수점 수를 가려내는 데 씀). 넷째, 앞 장에서 가져온 사실, 곧 0.999… = 1 과 무한등비급수의 합(1장, 13장)과 서로소인 수를 합동식에서 지울 수 있다는 것(23장). 이 장이 <b>증명한 것</b>은 n ↦ 2n 이 일대일 대응이라는 것과 ℕ 이 진부분집합과 크기가 같다는 것(§2), 번호와 정수를 짝짓는 규칙이 일대일 대응이라는 것(§3), 약분된 분수가 수마다 하나뿐이라는 것과 모든 양의 분수가 유한한 번호를 받는다는 것(§4), 한 수가 두 가지 소수점 수로 적히는 경우는 끝없이 9 와 끝없이 0 뿐이라는 것, 대각선 논법으로 0 과 1 사이 실수를 담는 목록이 없다는 것, ℝ 과 무리수 전체가 비가산이라는 것(§5), 모든 집합 A 에 대해 |A| &lt; |P(A)| 이고 유한집합에서는 2<sup>n</sup> 개라는 것(§7)입니다. 실험의 ✓ 는 증명이 아니라 숫자 몇 개의 시험입니다.</p>
+<h3>25장으로 건너가는 다리</h3>
+<p>이 장에서 나온 「무한히 많다」「끝없이 더한다」는 말들은 직관으로 썼습니다. 0.4999… 와 0.5000… 이 같은 수라는 것도 「9 가 끝없이 이어진 수는 뒤쪽으로 갈수록 그 값이 한 점으로 모인다」는 느낌에 기대었습니다. 25장 <a href="../../math.html#scene=ch25_01">「엄밀한 극한」</a>은 「가까워진다」를 허용 폭(ε)과 번호(N)를 쓴 정확한 정의로 다시 세웁니다. 이 장이 쓴 것이 25장의 도구로 한 줄씩 다시 확인되는 것은 아니고, 25장은 극한의 정의에서 새로 시작합니다.</p>
+<p><a href="../../math.html#scene=ch25_01"><b>▶ 25장 「엄밀한 극한」으로 가기</b></a>(아직 이 문서 모양이 아닌 장면 화면으로 열립니다)</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0024-math23-number-theory.html">← 이전 (23장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* 수학 실험실 · 24장 집합론 */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),code:cv('--code')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=typeof r==='function'?Math.round(r(W,mob)):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
+function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
+function th(t){var m=String(t).match(/^([−-]?)(\d+)(\.\d+)?$/);if(!m||m[2].length<5)return t;return m[1]+m[2].replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+(m[3]||'');}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return th(fm(v,a<1?(d||3)+1:(d||3)));
+  var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e);if(Math.abs(+m.toFixed(d||2))>=10){e+=1;m=v/Math.pow(10,e);}
+  var sg=e<0?'⁻':'',ds=String(Math.abs(e)).split('').map(function(c){return SUP.charAt(+c);}).join('');return fm(m,d||2)+' × 10'+sg+ds;}
+function sg(v){return v<0?'−'+(-v):String(v);}
+function pg(v){return v<0?'(−'+(-v)+')':String(v);}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function PJ(s,p){return J(s,p).slice(String(s).length+1);}
+function RO(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '036'.indexOf(d)>=0?'으로':'로';}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function isqrt(n){var s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)*(s+1)<=n)s++;return s;}
+function T(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  s=fj(s);var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));
+  x.textAlign='left';x.lineWidth=5;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();return {l:l,r:l+w,y:Y};}
+function arrow(g,x1,y1,x2,y2,col,w){var x=g.x;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();}
+function dot(g,X,Y,r,col,ring){var x=g.x;x.beginPath();x.arc(X,Y,r,0,7);if(ring){x.strokeStyle=col;x.lineWidth=3;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-r);x.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);x.lineTo(X+r,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath();}
+function unpress(id){[].forEach.call($(id).children,function(c){c.setAttribute('aria-pressed','false');});}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function btnRow(id,names,fn,sel){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel?'true':'false')+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});fn(i);});}
+function pj(tail){var ch=tail.charAt(tail.length-1),b=false,r=false;
+  if(ch>='0'&&ch<='9'){b='013678'.indexOf(ch)>=0;r='178'.indexOf(ch)>=0;}
+  else if('₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)>=0){var q='₀₁₂₃₄₅₆₇₈₉'.indexOf(ch);b='013678'.indexOf(String(q))>=0;r='178'.indexOf(String(q))>=0;}
+  else if('²³'.indexOf(ch)>=0){b=true;r=false;}
+  else if(/[lmnrLMNR]/.test(ch)){b=true;r=/[lrLR]/.test(ch);}
+  return {b:b,r:r};}
+function fj(s){return String(s).replace(/((?:\([^()]*\)|[0-9A-Za-zψπ₀-₉θαβφ°′²³])(?:<\/b>)?) (으로|로|을|를|은|는|이|가|와|과)(?=[\s,.)\]:<]|$)/g,function(m,d,p,off,str){var dd=d.replace('</b>',''),inner=dd.charAt(0)==='('?dd.slice(1,-1).replace(/[^0-9A-Za-z₀-₉²³]/g,''):dd;if(!inner)return m;var z=/′\)?$/.test(dd)?{b:true,r:false}:pj(inner),fq=str.slice(0,off+dd.length).match(/(\d+)\/\d+$/),b,r;if(fq)z=pj(fq[1].slice(-1));b=z.b;r=z.r;
+  var k={'을':b?'을':'를','를':b?'을':'를','은':b?'은':'는','는':b?'은':'는','이':b?'이':'가','가':b?'이':'가','와':b?'과':'와','과':b?'과':'와','로':(r||!b)?'로':'으로','으로':(r||!b)?'로':'으로'}[p];return d+' '+k;});}
+function out(id,t){var e=$(id);if(e)e.textContent=fj(t);}
+function row(a){return a.map(function(r){return '<div class="row">'+r+'</div>';}).join('');}
+function fr(n,d){if(d<0){n=-n;d=-d;}var g0=gcd(n,d)||1;return {n:n/g0,d:d/g0};}
+function fadd(p,q){return fr(p.n*q.d+q.n*p.d,p.d*q.d);}
+function fstr(f){return f.d===1?sg(f.n):sg(f.n)+'/'+f.d;}
+function fi(n){return {n:n,d:1};}
+function fmul(p,q){return fr(p.n*q.n,p.d*q.d);}
+function fsub(p,q){return fadd(p,{n:-q.n,d:q.d});}
+function fval(p){return p.n/p.d;}
+function fp(p){return p.n<0?'('+fstr(p)+')':fstr(p);}
+function feq(p,q){return p.n===q.n&&p.d===q.d;}
+function ri(v){return Math.round(v*1e9)/1e9;}
+function base2(same,txt){return '<span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값('+txt+')에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span>';}
+function exq(v,d){var t=fm(v,d);if(t==='—')return false;return Math.abs(parseFloat(t.replace('−','-'))-v)<=1e-12*Math.max(1,Math.abs(v));}
+function Ed(v,d){return (exq(v,d)?'= ':'≈ ')+fm(v,d);}
+function Pt(x,y,d){d=d==null?3:d;return (exq(x,d)&&exq(y,d)?'= ':'≈ ')+'('+fm(x,d)+', '+fm(y,d)+')';}
+function actBtns(id,names,fns){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fns[+b.getAttribute('data-i')]();});}
+function setAB(ids,vals){ids.forEach(function(id,i){var el=$(id);setv(id,clamp(vals[i],parseFloat(el.min),parseFloat(el.max)));});}
+function nb(t){return String(t).replace(/ /g,'\u00a0');}
+function setS(id,v){var el=$(id),mn=parseFloat(el.min),mx=parseFloat(el.max),st=parseFloat(el.step)||1;el.value=String(clamp(Math.round(v/st)*st,mn,mx));}
+var PI=Math.PI;
+function rad(t){return t*PI/180;}
+function sqs(n){if(n===0)return '0';var r=isqrt(n);return r*r===n?'√'+n+' = '+r:'√'+n+' ≈ '+fm(Math.sqrt(n),3);}
+function sq2(v){return pg(v)+'²';}
+function z0(v){return Math.abs(v)<1e-12?0:v;}
+function lbox(g,s0,X,Y,al,sz,bold){var x=g.x,w;x.save();x.font=(bold?'700 ':'')+sz+'px '+FONT;w=x.measureText(fj(s0)).width;x.restore();
+  var l=al==='left'?X:(al==='right'?X-w:X-w/2);if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));return {l:l,r:l+w,t:Y-8,b:Y+8};}
+function hit2(A,B){return !(A.r<B.l||A.l>B.r||A.b<B.t||A.t>B.b);}
+function sup(n){return String(n).split('').map(function(c){return c==='-'?'⁻':SUP.charAt(+c);}).join('');}
+function gp(v){var a=Math.abs(Math.round(v)),s=String(a);if(a>=10000)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');return (v<0?'−':'')+s;}
+function dx(v){var a=Math.abs(v),d;if(a<1e-12)return 0;for(d=0;d<=6;d++){if(Math.abs(+(a.toFixed(d))-a)<=2e-14*Math.max(1,a))return d;}return -1;}
+function fv(v){var a=Math.abs(v),d;if(a<1e-12)return '0';if(a>=1e7||a<0.001)return sci(v,3);if(a>=10000&&Math.abs(v-Math.round(v))<1e-9*a)return gp(v);d=dx(v);return fm(v,d>=0?d:6);}
+function exv(v){var a=Math.abs(v);if(a<1e-12)return true;return a>=0.001&&a<1e7&&dx(v)>=0;}
+function ap(v){return (exv(v)?'':'약 ')+fv(v);}
+function lst(arr){return arr.map(fv).join(', ')+(arr.every(exv)?'':' (소수 여섯 자리에서 반올림한 값)');}
+function N6(v){return (exv(v)?'= ':'≈ ')+fv(v);}
+function fa(v){var a=Math.abs(v);if(a<1e-12)return '0';if(a>=1e7||a<0.001)return sci(v,3);return th(fm(v,6));}
+function NA(v,irr){return irr===false?N6(v):(Math.abs(v)<1e-12?'= 0':'≈ '+fa(v));}
+function wd(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '013678'.indexOf(d)>=0?'과':'와';}
+function f5(v){return (Math.abs(v-Math.round(v*1e5)/1e5)<=1e-12*Math.max(1,Math.abs(v))?'= ':'≈ ')+fm(v,5);}
+function MI(lo,hi){return '<math><msubsup><mo>∫</mo><mi>'+lo+'</mi><mi>'+hi+'</mi></msubsup></math>';}
+function N6z(v){return Math.abs(v)<1e-12?'= 0':N6(v);}
+function cmp2(a,b){var d=6,sa=fm(a,d),sb2=fm(b,d);while(sa===sb2&&a!==b&&d<14){d++;sa=fm(a,d);sb2=fm(b,d);}
+  var ex2=function(v,q){return Math.abs(parseFloat(q.replace('−','-'))-v)<=1e-15*Math.max(1,Math.abs(v));};
+  return [(ex2(a,sa)?'= ':'≈ ')+sa,(ex2(b,sb2)?'= ':'≈ ')+sb2];}
+function cmpP(a,b){return (Math.abs(a)>=0.001&&Math.abs(b)>=0.001)?cmp2(a,b):[N6(a),N6(b)];}
+function near(a,b){return Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));}
+function ticks(lo,hi,cnt){var span=(hi-lo)||1,raw=span/cnt,mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),q=raw/mag,st=(q<1.5?1:q<3.5?2:q<7.5?5:10)*mag,o=[],v=Math.ceil(lo/st-1e-9)*st;
+  for(;v<=hi+st*1e-6;v+=st)o.push(Math.round(v/st)*st);return {st:st,v:o};}
+function tt(v){if(Math.abs(v)<1e-12)return '0';return Math.abs(v)>=1e5?sci(v,2):fv(v);}
+function sb(n){return String(n).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'.charAt(+c);}).join('');}
+function padB(b,q){return {l:b.l-q,r:b.r+q,t:b.t-q,b:b.b+q};}
+function zz(v){return Math.abs(v)<1e-12?0:v;}
+function pwr(b,e){var r=Math.round(e);if(Math.abs(e-r)<1e-12)return b+sup(r);return b+'<sup>'+fm(e,1)+'</sup>';}
+function nl(n){if(n>=1e7)return '10'+sup(Math.round(Math.log(n)/Math.LN10));return gp(n);}
+function lab(g,pl,s,X,Y,cands,col,bold,F){g.F=F||12;var all=cands.slice(),i,c,al,bx,best=null,bs=1e9,sc,fn=function(q){if(hit2(bx,q))sc+=(q.lbl?50:(q.w||1));};
+  [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]].forEach(function(d){[14,22,32,44,62].forEach(function(r){all.push([d[0]*r,d[1]*r*0.7,d[0]<0?'right':(d[0]>0?'left':'center')]);});});
+  for(i=0;i<all.length;i++){c=all[i];al=c[2]||'left';bx=padB(lbox(g,s,X+c[0],Y+c[1],al,g.F,bold),4);sc=0;pl.forEach(fn);
+    sc+=Math.sqrt(c[0]*c[0]+c[1]*c[1])*0.03;if(sc<bs){bs=sc;best=c;}}
+  al=best[2]||'left';bx=padB(lbox(g,s,X+best[0],Y+best[1],al,g.F,bold),4);bx.lbl=true;pl.push(bx);
+  var ub=lbox(g,s,X+best[0],Y+best[1],al,g.F,bold),qx=clamp(X,ub.l,ub.r),qy=clamp(Y,ub.t,ub.b);
+  if(Math.hypot(qx-X,qy-Y)>16){var cx=g.x;cx.save();cx.strokeStyle=col;cx.globalAlpha=0.75;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(qx,qy);cx.stroke();cx.restore();}
+  T(g,s,X+best[0],Y+best[1],col,al,bold);}
+
+function pressed(id,i){[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+function snapTo(id,v){var el=$(id),mn=parseFloat(el.min),mx=parseFloat(el.max),st=parseFloat(el.step)||1;el.value=String(+(clamp(Math.round(v/st)*st,mn,mx)).toFixed(8));}
+function z9(v){return Math.abs(v)<1e-9?0:v;}
+function dotBox(X,Y,r){return {l:X-r,r:X+r,t:Y-r,b:Y+r};}
+
+
+/* ── 이 장의 도구 ── */
+function rd(id,html){var e=$(id);if(e)e.innerHTML=fj(html);}
+function gb(v){return th(String(v).replace('-','−'));}
+function sgn(v){return v<0?'−'+gb(-v):gb(v);}
+function pgn(v){return v<0?'(−'+gb(-v)+')':gb(v);}
+function yn(b){return b?'있습니다':'없습니다';}
+function inSet(arr,v){return arr.indexOf(v)>=0;}
+
+/* 정수 규칙 (§3) */
+function zOf(n){return n%2===0?n/2:-(n-1)/2;}
+function nOfZ(z){return z>=1?2*z:1-2*z;}
+
+/* 분수 대각선 번호 (§4) */
+var RL=[],RN={};
+(function(){var s,p,q,c=0;for(s=2;s<=41;s++)for(p=1;p<s;p++){q=s-p;if(gcd(p,q)===1){c++;RL.push({p:p,q:q,s:s,n:c});RN[p+'/'+q]=c;}}})();
+function bnd(s){return s*(s-1)/2;}
+
+
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/%/.test(s))return {err:'% 기호는 읽지 않습니다. 20 % 는 0.2 처럼 소수나 분수로 바꿔 적어 주세요.'};
+  if(/[°도]\s*$/.test(s))return {err:'단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 5 × 2 대신 10).'};
+  if(/\d\s+\d+\s*\/\s*\d/.test(s))return {err:'대분수(1 1/4)는 읽지 않습니다. 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이에 띄어쓰기가 있어 하나의 수로 읽을 수 없습니다. 띄어쓰기를 빼고 적어 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. π 를 3.14159… 로 계산한 소수로 적어 주세요(예: π/2 는 1.571).'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1,125 가 아니라 1125 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>'+(it.adv?'심화 문제 ':'문제 ')+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);it.list=list;h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=fj(h);}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+
+/* ═════ 실험 1 · 유한 짝짓기 ═════ */
+var RULE1=['차례대로 (A 의 i 번째 ↔ B 의 i 번째)','거꾸로 (A 의 i 번째 ↔ B 의 끝에서 i 번째)','두 칸 밀며 돌기 (A 의 i 번째 ↔ B 의 i + 2 번째, 끝을 넘으면 처음으로)'];
+var K1=0;
+function pairs1(u,v,k){var m=[],i,j;for(i=1;i<=u;i++){if(k===0)j=i<=v?i:0;else if(k===1)j=i<=v?v+1-i:0;else j=((i+1)%v)+1;m.push(j);}return m;}
+function draw1(){
+  var u=sv('s1a'),v=sv('s1b'),mp=pairs1(u,v,K1),cn=[],i,j,uA=0,uB=0,dup=0,okAll,g,x,k,dx,yA,yB,R,X;
+  out('s1ao',gb(u));out('s1bo',gb(v));
+  for(j=0;j<=v;j++)cn[j]=0;
+  mp.forEach(function(t){if(t===0)uA++;else cn[t]++;});
+  for(j=1;j<=v;j++){if(cn[j]===0)uB++;if(cn[j]>=2)dup++;}
+  okAll=uA===0&&dup===0&&uB===0;
+  g=G('cv1',0.4,0.62);x=g.x;k=g.col;g.F=12;
+  dx=(g.W-60)/8;yA=g.H*0.2;yB=g.H*0.8;R=Math.min(12,dx/2-2);
+  function ax(i){return 30+(i-1)*dx;}
+  T(g,'모임 A',6,yA-R-12,k.soft,'left',true);T(g,'모임 B',6,yB+R+12,k.soft,'left',true);
+  mp.forEach(function(t,ii){if(t===0)return;x.strokeStyle=k.b;x.lineWidth=2;x.beginPath();x.moveTo(ax(ii+1),yA+R);x.lineTo(ax(t),yB-R);x.stroke();});
+  for(i=1;i<=u;i++){dot(g,ax(i),yA,R,mp[i-1]===0?k.bad:k.f,false);if(mp[i-1]===0)dot(g,ax(i),yA,R+3,k.bad,true);T(g,String(i),ax(i),yA,k.card,'center',true);}
+  for(j=1;j<=v;j++){X=ax(j);
+    x.save();
+    rrect(x,X-R,yB-R,2*R,2*R,4);
+    if(cn[j]===0){x.setLineDash([4,3]);x.strokeStyle=k.bad;x.lineWidth=2.5;x.stroke();x.fillStyle=rgba(k.bad,0.08);x.fill();}
+    else if(cn[j]>=2){x.fillStyle=rgba(k.bad,0.28);x.fill();x.strokeStyle=k.bad;x.lineWidth=2.5;x.stroke();}
+    else{x.fillStyle=rgba(k.b,0.22);x.fill();x.strokeStyle=k.b;x.lineWidth=2;x.stroke();}
+    x.restore();T(g,String(j),X,yB,k.ink,'center',true);}
+  rd('rd1',row([
+    '<span>규칙 : 「'+RULE1[K1]+'」</span>',
+    '<span>A 의 원소 u = '+u+' 개 , B 의 원소 v = '+v+' 개 → 개수가 '+(u===v?'같습니다':'다릅니다')+'</span>',
+    '<span>짝이 정해지지 않은 A 의 원소 '+uA+' 개 , 한 원소가 둘 이상의 짝이 된 B 의 원소 '+dup+' 개 , 짝을 받지 못한 B 의 원소 '+uB+' 개</span>',
+    '<span>겹침 없음 '+ok(dup===0)+' , 빠짐 없음 '+ok(uB===0)+' , A 의 모든 원소에 짝이 정해짐 '+ok(uA===0)+' → <b>'+(okAll?'일대일 대응입니다':'일대일 대응이 아닙니다')+'</b></span>',
+    '<span>일대일 대응이면 개수가 같다는 것과 어긋나지 않는지 '+ok(!okAll||u===v)+'</span>',
+    base2(u===5&&v===7&&K1===0,'u = 5, v = 7, 차례대로')]));}
+
+/* ═════ 실험 2 · 자연수와 짝수 ═════ */
+function draw2(){
+  var n=sv('s2n'),m=sv('s2m'),KK=16,g=G('cv2',0.34,0.5),x=g.x,k=g.col,dx,i,yT,yB,bs,X,ev=0,s1={},c1=0,ok1=true,ok2=true,half,mi;
+  out('s2no',gb(n));out('s2mo',gb(m));
+  g.F=11;dx=(g.W-30)/(KK-1);bs=Math.min(24,dx-3);yT=g.H*0.22;yB=g.H*0.78;
+  function ax(i2){return 15+(i2-1)*dx;}
+  half=m/2;
+  T(g,'자연수 n',6,yT-bs/2-10,k.soft,'left',true);T(g,'짝수 2n',6,yB+bs/2+10,k.soft,'left',true);
+  for(i=1;i<=KK;i++){x.strokeStyle=rgba(k.b,0.55);x.lineWidth=1.6;x.beginPath();x.moveTo(ax(i),yT+bs/2);x.lineTo(ax(i),yB-bs/2);x.stroke();}
+  for(i=1;i<=KK;i++){X=ax(i);
+    x.fillStyle=i%2===0?rgba(k.d,0.3):k.card;x.strokeStyle=k.ax;x.lineWidth=1.2;rrect(x,X-bs/2,yT-bs/2,bs,bs,4);x.fill();x.stroke();
+    T(g,String(i),X,yT,k.ink,'center',false);
+    x.fillStyle=k.card;rrect(x,X-bs/2,yB-bs/2,bs,bs,4);x.fill();x.stroke();
+    T(g,String(2*i),X,yB,k.ink,'center',false);
+    if(i%2===0)ev++;}
+  if(n<=KK){X=ax(n);x.strokeStyle=k.f;x.lineWidth=3;x.beginPath();x.moveTo(X,yT+bs/2);x.lineTo(X,yB-bs/2);x.stroke();rrect(x,X-bs/2,yT-bs/2,bs,bs,4);x.stroke();rrect(x,X-bs/2,yB-bs/2,bs,bs,4);x.stroke();}
+  if(half<=KK){X=ax(half);x.strokeStyle=k.b;x.lineWidth=3;rrect(x,X-bs/2-2,yT-bs/2-2,bs+4,bs+4,5);x.stroke();rrect(x,X-bs/2-2,yB-bs/2-2,bs+4,bs+4,5);x.stroke();}
+  T(g,(n>KK?'n = '+n+' 의 짝 '+2*n+' 은 화면 밖입니다 →':''),g.W-6,g.H*0.5,k.f,'right',true);
+  for(i=1;i<=60;i++){s1[2*i]=1;}
+  c1=Object.keys(s1).length;ok1=c1===60;
+  for(mi=2;mi<=120;mi+=2){if(!(Number.isInteger(mi/2)&&mi/2>=1&&mi/2<=60&&2*(mi/2)===mi))ok2=false;}
+  rd('rd2',row([
+    '<span>n = '+n+' → 짝 2n = 2 × '+n+' = <b>'+gb(2*n)+'</b> (짝수 '+ok(2*n%2===0)+')</span>',
+    '<span>m = '+gb(m)+' → 짝 m ÷ 2 = <b>'+gb(m/2)+'</b> (자연수 '+ok(m/2>=1&&Number.isInteger(m/2))+') , 되돌리면 2 × '+gb(m/2)+' = '+gb(2*(m/2))+' '+ok(2*(m/2)===m)+'</span>',
+    '<span>위 줄 16 개 가운데 짝수인 자연수는 '+ev+' 개(음영) → 그런데 규칙 n ↔ 2n 은 위 줄 16 개 모두에게 서로 다른 짝수 2~32 를 줍니다 '+ok(KK*2===32)+'</span>',
+    '<span>시험 : n = 1~60 의 짝 2n 이 모두 서로 다름 '+ok(ok1)+' , 짝수 2~120 이 모두 어떤 n 의 짝으로 나옴 '+ok(ok2)+' (숫자 몇 개의 시험이고 증명은 본문입니다)</span>',
+    base2(n===7&&m===30,'n = 7, m = 30')]));}
+
+/* ═════ 실험 3 · 힐베르트의 호텔 ═════ */
+var K3=0;
+function hot(n,g,k){return k===0?n+g:2*n;}
+function draw3(){
+  var gg=sv('s3g'),n=sv('s3n'),KK=16,g=G('cv3',0.42,0.6),x=g.x,k=g.col,dx,bs,yT,yB,i,X,tg,occ=[],r,okAll=true,cntN=0,rows,e0,mm;
+  out('s3go',gb(gg));out('s3no',gb(n));
+  $('c3g').hidden=(K3!==0);
+  g.F=11;dx=(g.W-30)/(KK-1);bs=Math.min(24,dx-3);yT=g.H*0.22;yB=g.H*0.78;
+  function ax(i2){return 15+(i2-1)*dx;}
+  T(g,'예전 방 n (손님이 들어 있음)',6,yT-bs/2-10,k.soft,'left',true);T(g,'옮긴 뒤의 방',6,yB+bs/2+10,k.soft,'left',true);
+  for(i=1;i<=KK;i++){tg=hot(i,gg,K3);
+    if(tg<=KK){x.strokeStyle=rgba(k.b,0.6);x.lineWidth=1.6;x.beginPath();x.moveTo(ax(i),yT+bs/2);x.lineTo(ax(tg),yB-bs/2);x.stroke();}
+    else{x.strokeStyle=rgba(k.b,0.6);x.lineWidth=1.6;x.beginPath();x.moveTo(ax(i),yT+bs/2);x.lineTo(Math.min(g.W-6,ax(i)+10),yT+(yB-yT)*0.5);x.stroke();}}
+  for(i=1;i<=KK;i++){X=ax(i);
+    x.fillStyle=k.card;x.strokeStyle=k.ax;x.lineWidth=1.2;rrect(x,X-bs/2,yT-bs/2,bs,bs,4);x.fill();x.stroke();T(g,String(i),X,yT,k.ink,'center',false);
+    if(K3===0)e0=i<=gg;else e0=i%2===1;
+    x.fillStyle=e0?rgba(k.r,0.35):rgba(k.b,0.22);x.strokeStyle=e0?k.r:k.b;x.lineWidth=1.6;rrect(x,X-bs/2,yB-bs/2,bs,bs,4);x.fill();x.stroke();T(g,String(i),X,yB,k.ink,'center',false);}
+  if(n<=KK){X=ax(n);x.strokeStyle=k.f;x.lineWidth=3;rrect(x,X-bs/2-1,yT-bs/2-1,bs+2,bs+2,5);x.stroke();tg=hot(n,gg,K3);
+    if(tg<=KK){x.beginPath();x.moveTo(X,yT+bs/2);x.lineTo(ax(tg),yB-bs/2);x.stroke();rrect(x,ax(tg)-bs/2-1,yB-bs/2-1,bs+2,bs+2,5);x.stroke();}}
+  /* 방 1~60 이 하나씩만 차는지 시험 */
+  for(r=1;r<=60;r++)occ[r]=0;
+  for(i=1;i<=60;i++){tg=hot(i,gg,K3);if(tg<=60)occ[tg]++;}
+  for(i=1;i<=60;i++){tg=K3===0?i:2*i-1;if(tg<=60&&(K3!==0||i<=gg))occ[tg]++;}
+  for(r=1;r<=60;r++)if(occ[r]!==1)okAll=false;
+  mm=hot(n,gg,K3);
+  rows=[];
+  if(K3===0){
+    rows.push('<span>새 손님 g = '+gg+' 명 , 규칙 : 예전 방 n 의 손님은 n + g 호로</span>');
+    rows.push('<span>예전 '+n+' 호 손님 → '+n+' + '+gg+' = <b>'+gb(mm)+'</b> 호 , 거꾸로 '+gb(mm)+' − '+gg+' = '+n+' '+ok(mm-gg===n)+'</span>');
+    rows.push('<span>새 손님이 드는 방 : 1~'+gg+' 호 , 예전 손님이 드는 방 : '+(gg+1)+' 호부터 끝없이</span>');
+  }else{
+    rows.push('<span>규칙 : 예전 방 n 의 손님은 2n 호로 , 끝없이 오는 새 손님 가운데 j 번째는 2j − 1 호로</span>');
+    rows.push('<span>예전 '+n+' 호 손님 → 2 × '+n+' = <b>'+gb(mm)+'</b> 호 , 새 손님 '+n+' 번째 → 2 × '+n+' − 1 = <b>'+gb(2*n-1)+'</b> 호</span>');
+    rows.push('<span>예전 손님은 짝수 호실, 새 손님은 홀수 호실에 듭니다 (짝수 호실 '+ok(mm%2===0)+' , 홀수 호실 '+ok((2*n-1)%2===1)+')</span>');}
+  rows.push('<span>시험 : 방 1~60 호가 모두 정확히 한 사람씩 찹니다 '+ok(okAll)+' (숫자 몇 개의 시험입니다)</span>');
+  rows.push(base2(gg===3&&n===10&&K3===0,'새 손님 3 명, n = 10'));
+  rd('rd3',row(rows));}
+
+/* ═════ 실험 4 · 정수 ═════ */
+function draw4(){
+  var n=sv('s4n'),z=sv('s4z'),KK=15,g=G('cv4',0.3,0.42),x=g.x,k=g.col,dx,bs,yT,yB,i,X,zz2,seen={},cnt=0,lo=1e9,hi=-1e9,v,nn,okRt,okRt2,ev=n%2===0;
+  out('s4no',gb(n));out('s4zo',sgn(z));
+  g.F=11;dx=(g.W-20)/KK;bs=dx-3;yT=g.H*0.3;yB=g.H*0.72;
+  T(g,'번호 n',6,yT-bs/2-10,k.soft,'left',true);T(g,'정수 f(n)',6,yB+bs/2+10,k.soft,'left',true);
+  for(i=1;i<=KK;i++){X=10+(i-0.5)*dx;zz2=zOf(i);
+    x.strokeStyle=rgba(k.b,0.5);x.lineWidth=1.4;x.beginPath();x.moveTo(X,yT+bs/2);x.lineTo(X,yB-bs/2);x.stroke();
+    x.fillStyle=k.card;x.strokeStyle=k.ax;x.lineWidth=1.2;rrect(x,X-bs/2,yT-bs/2,bs,bs,4);x.fill();x.stroke();T(g,String(i),X,yT,k.ink,'center',false);
+    x.fillStyle=k.card;x.strokeStyle=zz2<=0?k.b:k.ax;x.lineWidth=zz2<=0?2:1.2;rrect(x,X-bs/2,yB-bs/2,bs,bs,4);x.fill();x.stroke();T(g,sg(zz2),X,yB,k.ink,'center',false);}
+  if(n<=KK){X=10+(n-0.5)*dx;x.strokeStyle=k.f;x.lineWidth=3;rrect(x,X-bs/2-1,yT-bs/2-1,bs+2,bs+2,5);x.stroke();rrect(x,X-bs/2-1,yB-bs/2-1,bs+2,bs+2,5);x.stroke();x.beginPath();x.moveTo(X,yT+bs/2);x.lineTo(X,yB-bs/2);x.stroke();}
+  else T(g,'번호 '+n+' 은 화면 밖입니다',g.W-6,g.H*0.5,k.f,'right',true);
+  for(i=1;i<=41;i++){v=zOf(i);if(!seen[v]){seen[v]=1;cnt++;}if(v<lo)lo=v;if(v>hi)hi=v;}
+  nn=nOfZ(z);okRt=nOfZ(zOf(n))===n;okRt2=zOf(nn)===z;
+  rd('rd4',row([
+    '<span>번호 n = '+n+' ('+(ev?'짝수':'홀수')+') → f(n) = '+(ev?n+' ÷ 2':'−('+n+' − 1) ÷ 2')+' = <b>'+sgn(zOf(n))+'</b></span>',
+    '<span>정수 z = '+sgn(z)+' → 번호 n = '+(z>=1?'2 × '+z:'1 − 2 × '+pgn(z))+' = <b>'+gb(nn)+'</b> ('+(z>=1?'짝수':'홀수')+' 번호)</span>',
+    '<span>되돌리기 : 번호 '+n+' → 정수 '+sgn(zOf(n))+' → 번호 '+gb(nOfZ(zOf(n)))+' '+ok(okRt)+' , 정수 '+sgn(z)+' → 번호 '+gb(nn)+' → 정수 '+sgn(zOf(nn))+' '+ok(okRt2)+'</span>',
+    '<span>시험 : 번호 1~41 이 정수 '+sgn(lo)+'~'+sgn(hi)+' 의 '+cnt+' 개를 겹침 없이 모두 씁니다 '+ok(cnt===41&&lo===-20&&hi===20)+' (숫자 몇 개의 시험입니다)</span>',
+    base2(n===8&&z===-3,'n = 8, z = −3')]));}
+
+/* ═════ 실험 5 · 분수 대각선 ═════ */
+var K5=0;
+function nbr(p,q){var g0=gcd(p,q),pp=p/g0,qq=q/g0;return {pp:pp,qq:qq,g0:g0,N:RN[pp+'/'+qq]};}
+function draw5(){
+  var n=sv('s5n'),p=sv('s5p'),q=sv('s5q'),G10=10,g=G('cv5',function(W,mob){return 26+G10*((W-34)/G10);},null),x=g.x,k=g.col,cs,i,j,X,Y,e,info,cur=RL[n-1],pnum,inGrid,okRt=true,dupf=false,c0=0,a,b,R,sgnTxt,Nq;
+  out('s5no',gb(n));out('s5po',gb(p));out('s5qo',gb(q));
+  g.F=11;cs=(g.W-34)/G10;
+  T(g,'분자 p →',34,10,k.soft,'left',true);T(g,'분모 q',4,22,k.soft,'left',true);
+  for(i=1;i<=G10;i++){T(g,String(i),34+(i-0.5)*cs,22,k.soft,'center',true);T(g,String(i),14,26+(i-0.5)*cs,k.soft,'center',true);}
+  for(j=1;j<=G10;j++)for(i=1;i<=G10;i++){X=34+(i-1)*cs;Y=26+(j-1)*cs;e=gcd(i,j)===1?RN[i+'/'+j]:0;
+    x.strokeStyle=k.gr;x.lineWidth=1;x.strokeRect(X+0.5,Y+0.5,cs-1,cs-1);
+    if(e&&e<=n){x.fillStyle=rgba(k.f,0.16);x.fillRect(X+1,Y+1,cs-2,cs-2);}
+    if(e&&e===n){x.fillStyle=rgba(k.f,0.55);x.fillRect(X+1,Y+1,cs-2,cs-2);}
+    if(e)T(g,String(e),X+cs/2,Y+cs/2,k.ink,'center',e===n);
+    else{dot(g,X+cs/2,Y+cs/2,2.2,k.ax,false);}}
+  if(p<=G10&&q<=G10){x.strokeStyle=k.b;x.lineWidth=3;x.strokeRect(34+(p-1)*cs+1.5,26+(q-1)*cs+1.5,cs-3,cs-3);}
+  info=nbr(p,q);pnum=info.N;
+  for(a=1;a<=300;a++){R=RL[a-1];if(RN[R.p+'/'+R.q]!==a)okRt=false;if(gcd(R.p,R.q)!==1)c0++;}
+  for(a=0;a<300&&!dupf;a++)for(b=a+1;b<300;b++)if(RL[a].p*RL[b].q===RL[b].p*RL[a].q){dupf=true;break;}
+  sgnTxt=K5===0?'+':'−';Nq=K5===0?2*pnum:2*pnum+1;
+  rd('rd5',row([
+    '<span>번호 n = '+n+' 인 양의 분수 : <b>'+cur.p+'/'+cur.q+'</b> (대각선 s = '+cur.s+') '+(cur.p<=G10&&cur.q<=G10?'':' — 이 칸은 격자 밖(분자나 분모가 10 보다 큼)입니다')+' → ℚ 전체의 줄에서는 +'+cur.p+'/'+cur.q+' 가 번호 '+(2*n)+' , −'+cur.p+'/'+cur.q+' 가 번호 '+(2*n+1)+'</span>',
+    '<span>고른 분수 '+p+'/'+q+' : 최대공약수 '+info.g0+(info.g0>1?' → 약분하면 '+info.pp+'/'+info.qq+' 이므로 이 칸은 건너뛰고 이미 번호를 받은 '+info.pp+'/'+info.qq+' 의 번호를 씁니다':' → 이미 약분된 꼴')+'</span>',
+    '<span>번호 N('+info.pp+'/'+info.qq+') = <b>'+pnum+'</b> , 한도 s(s − 1) ÷ 2 = '+(info.pp+info.qq)+' × '+(info.pp+info.qq-1)+' ÷ 2 = '+bnd(info.pp+info.qq)+' → 번호 ≤ 한도 '+ok(pnum<=bnd(info.pp+info.qq))+'</span>',
+    '<span>ℚ 전체의 줄에서 '+sgnTxt+p+'/'+q+(info.g0>1?' (= '+sgnTxt+info.pp+'/'+info.qq+')':'')+' 의 번호 : '+(K5===0?'2 × '+pnum:'2 × '+pnum+' + 1')+' = <b>'+Nq+'</b> , 번호 1 은 0 입니다</span>',
+    '<span>시험 : 번호 1~300 의 분수를 다시 번호로 찾으면 모두 제자리 '+ok(okRt)+' , 약분되는 꼴 '+c0+' 개 '+ok(c0===0)+' , 값이 같은 두 분수 없음(교차곱 비교) '+ok(!dupf)+'</span>',
+    base2(n===20&&p===3&&q===4&&K5===0,'n = 20, p/q = 3/4, 양수')]));}
+
+/* ═════ 실험 6 · 대각선 논법 ═════ */
+var D0=['31415926','27182818','16180339','57721566','69314718','30102999','41421356','70710678'];
+var DTRAP=['49999999','19999999','12999999','12399999','12349999','12345999','12345699','12345679'];
+function dmat(arr){return arr.map(function(s){return s.split('').map(Number);});}
+var DIG=dmat(D0),R6=0;
+function ydigs(){var y=[],i,d;for(i=0;i<8;i++){d=DIG[i][i];y.push(R6===0?(d!==5?5:6):(d+1)%10);}return y;}
+function alt8(y){var t,a=y.slice(),last=y[7],i;
+  if(last===0){t=7;while(t>=0&&y[t]===0)t--;if(t<0)return null;a[t]=y[t]-1;for(i=t+1;i<8;i++)a[i]=9;return a;}
+  if(last===9){t=7;while(t>=0&&y[t]===9)t--;if(t<0)return null;a[t]=y[t]+1;for(i=t+1;i<8;i++)a[i]=0;return a;}
+  return null;}
+function build6(){var h='<div class="dg"><table><tbody>',i,j;
+  for(i=0;i<8;i++){h+='<tr><th>x'+sb(i+1)+'</th><td>0.</td>';for(j=0;j<8;j++)h+='<td><button type="button" class="dc'+(i===j?' dgl':'')+'" data-r="'+i+'" data-c="'+j+'" aria-label="'+(i+1)+'번째 수의 '+(j+1)+'째 자리, 누르면 1 올라갑니다"></button></td>';h+='<td>…</td></tr>';}
+  h+='<tr><th>y</th><td>0.</td>';for(j=0;j<8;j++)h+='<td><span class="yc" id="y6_'+j+'"></span></td>';h+='<td>…</td></tr></tbody></table></div>';
+  $('tb6').innerHTML=h;
+  $('tb6').addEventListener('click',function(e){var b=e.target.closest('.dc');if(!b)return;var r=+b.getAttribute('data-r'),c=+b.getAttribute('data-c');DIG[r][c]=(DIG[r][c]+1)%10;draw6();});}
+function draw6(){
+  var y=ydigs(),i,j,btns=$('tb6').querySelectorAll('.dc'),al,matchRows=[],hasZ9,per=[],allDiff=true,same0,rows;
+  for(i=0;i<btns.length;i++){var b=btns[i];b.textContent=String(DIG[+b.getAttribute('data-r')][+b.getAttribute('data-c')]);}
+  for(j=0;j<8;j++){var ye=$('y6_'+j);ye.textContent=String(y[j]);ye.className='yc dgl';}
+  for(i=0;i<8;i++){per.push('<span>'+(i+1)+' 째 줄 : '+DIG[i][i]+' → '+y[i]+' '+ok(DIG[i][i]!==y[i])+'</span>');if(DIG[i][i]===y[i])allDiff=false;}
+  al=alt8(y);hasZ9=y.some(function(d){return d===0||d===9;});
+  if(al){for(i=0;i<8;i++){if(DIG[i].join('')===al.join(''))matchRows.push(i+1);}}
+  same0=DIG.every(function(r,ii){return r.join('')===D0[ii];});
+  rows=[
+    '<span>규칙 : '+(R6===0?'대각선 숫자가 5 가 아니면 5 , 5 이면 6':'대각선 숫자에 1 을 더하고 9 이면 0')+'</span>',
+    '<span>y = 0.'+y.join('')+'… (앞 8 자리)</span>'];
+  rows.push('<div class="row" style="gap:.2rem 1rem">'+per.join('')+'</div>');
+  rows.push('<span>y 의 n 째 자리가 <math><msub><mi>x</mi><mi>n</mi></msub></math> 의 n 째 자리와 다릅니다 : 8 줄 모두 '+ok(allDiff)+'</span>');
+  if(R6===0){
+    rows.push('<span>y 의 숫자는 5 와 6 뿐이어서 0 이나 9 가 끝없이 이어질 수 없고, y 는 한 가지 소수점 수로만 적힙니다 '+ok(!hasZ9)+' → y 는 x₁~x₈ 어느 것과도 같은 수가 아닙니다 '+ok(allDiff&&!hasZ9)+'</span>');
+  }else{
+    if(al&&matchRows.length)rows.push('<span>y 의 숫자가 끝없이 '+(y[7]===0?'0':'9')+' 로 이어지면 같은 수가 다른 모양 0.'+al.join('')+'… 로도 적히는데, 이것이 x'+sb(matchRows[0])+' 의 앞 8 자리와 같습니다 '+ok(false)+' → x'+sb(matchRows[0])+' 과 같은 수일 수 있어 y 가 목록에 없다고 말할 수 없습니다</span>');
+    else rows.push('<span>y 의 숫자'+(hasZ9?'에 0 이나 9 가 들어 있어 끝없이 0 이거나 9 인 꼴이 될 수 있고, 이 규칙은 그것을 막지 못합니다':'에는 0 과 9 가 없지만, 이 규칙은 목록에 따라 0 이나 9 가 끝없이 이어지는 것을 막지 못합니다')+' (이 목록에서는 일치하는 줄이 없습니다)</span>');
+  }
+  rows.push(base2(same0&&R6===0,'처음 목록, 5 와 6 규칙'));
+  rd('rd6',row(rows));}
+
+/* ═════ 실험 7 · 거듭제곱집합 ═════ */
+var F7=[],N7=4,F70=[[1,1,0,0,0],[0,0,1,0,0],[1,0,1,1,0],[0,0,0,0,0],[0,0,0,0,0]];
+function cp7(a){return a.map(function(r){return r.slice();});}
+F7=cp7(F70);
+function build7(){var h='<div class="dg"><table><tbody><tr><th></th>',i,j;
+  for(j=1;j<=5;j++)h+='<th class="cb" data-cb="'+(j-1)+'">'+j+'</th>';h+='</tr>';
+  for(i=0;i<5;i++){h+='<tr data-row="'+i+'"><th>f('+(i+1)+')</th>';for(j=0;j<5;j++)h+='<td data-cell="'+i+'_'+j+'"><button type="button" class="dc'+(i===j?' dgl':'')+'" data-r="'+i+'" data-c="'+j+'" aria-pressed="false" aria-label="f('+(i+1)+') 에 '+(j+1)+' 이 들어 있는지"></button></td>';h+='</tr>';}
+  h+='</tbody></table></div>';$('tb7').innerHTML=h;
+  $('tb7').addEventListener('click',function(e){var b=e.target.closest('.dc');if(!b)return;var r=+b.getAttribute('data-r'),c=+b.getAttribute('data-c');F7[r][c]=1-F7[r][c];draw7();});}
+function sset(a){return '{'+a.join(', ')+'}';}
+function draw7(){
+  var n=sv('s7n'),i,j,fs=[],C=[],per=[],okAll=true,rows,sel,cells=$('tb7').querySelectorAll('td[data-cell]'),ce,tb=$('tb7').querySelector('table'),rs=tb.querySelectorAll('tr[data-row]'),hs=tb.querySelectorAll('th.cb'),same0;
+  out('s7no',gb(n));
+  for(i=0;i<5;i++){rs[i].style.display=i<n?'':'none';}
+  for(j=0;j<5;j++){hs[j].style.display=j<n?'':'none';}
+  for(i=0;i<5;i++)for(j=0;j<5;j++){ce=tb.querySelector('td[data-cell="'+i+'_'+j+'"]');ce.style.display=(i<n&&j<n)?'':'none';var bt=ce.firstChild;bt.textContent=F7[i][j]?'1':'0';bt.setAttribute('aria-pressed',F7[i][j]?'true':'false');}
+  for(i=0;i<n;i++){var s=[];for(j=0;j<n;j++)if(F7[i][j])s.push(j+1);fs.push(s);if(!F7[i][i])C.push(i+1);}
+  for(i=0;i<n;i++){var inC=C.indexOf(i+1)>=0,inF=F7[i][i]===1;
+    var same=true;for(j=0;j<n;j++){if((C.indexOf(j+1)>=0?1:0)!==F7[i][j]){same=false;break;}}
+    if(same)okAll=false;
+    per.push('<span>a = '+(i+1)+' : '+(i+1)+(inF?' ∈ ':' ∉ ')+'f('+(i+1)+') 이므로 '+(i+1)+(inC?' ∈ ':' ∉ ')+'C → C 와 f('+(i+1)+') 는 '+(i+1)+' 에서 다릅니다 '+ok(inC!==inF)+'</span>');}
+  same0=true;for(i=0;i<5;i++)for(j=0;j<5;j++)if(F7[i][j]!==F70[i][j])same0=false;
+  rows=['<span>A = {'+Array.apply(null,Array(n)).map(function(_,t){return t+1;}).join(', ')+'}</span>'];
+  rows.push('<div class="row" style="gap:.2rem 1rem">'+fs.map(function(s,ii){return '<span>f('+(ii+1)+') = '+sset(s)+'</span>';}).join('')+'</div>');
+  rows.push('<span><b>C = {a ∈ A : a ∉ f(a)} = '+sset(C)+'</b></span>');
+  rows.push('<div class="row" style="gap:.2rem 1rem">'+per.join('')+'</div>');
+  rows.push('<span>C 는 f(1)~f('+n+') 어느 것과도 같지 않습니다 '+ok(okAll)+' → 이 규칙 f 에서 C 는 짝을 받지 못한 A 의 부분집합입니다</span>');
+  rows.push('<span>A 의 부분집합은 모두 2<sup>'+n+'</sup> = '+Math.pow(2,n)+' 개 , A 의 원소는 '+n+' 개 → 2<sup>n</sup> &gt; n '+ok(Math.pow(2,n)>n)+'</span>');
+  rows.push(base2(same0&&n===4,'A = {1, 2, 3, 4} 와 위의 규칙 f'));
+  rd('rd7',row(rows));}
+
+/* ═════ 연습 ═════ */
+function mapStr(m){return m.map(function(t,i){return (i+1)+' → '+t;}).join(', ');}
+function mapFault(m){var cn={},miss=[],dup=[],j;m.forEach(function(t){cn[t]=(cn[t]||0)+1;});for(j=1;j<=m.length;j++){if(!cn[j])miss.push(j);else if(cn[j]>1)dup.push(j);}return {miss:miss,dup:dup};}
+function buildAllEx(){
+  var A=[],B=[];
+  /* 1 · §1 일대일 대응 판별 */
+  (function(){var M=[[2,3,4,1],[2,2,3,4],[1,4,3,3],[3,1,4,4]],fl=M.map(mapFault),right=mapStr(M[0]),w=[mapStr(M[1]),mapStr(M[2]),mapStr(M[3])];
+    A.push({k:'mc',ref:'§1',q:'A = {1, 2, 3, 4} 에서 B = {1, 2, 3, 4} 로 가는 다음 규칙 가운데 일대일 대응인 것은 어느 것입니까? 「i → j」 는 i 의 짝이 j 라는 뜻입니다.',right:right,wrong:w,pos:2,
+      why:'두 조건을 하나씩 봅니다. <b>'+right+'</b> 는 짝으로 나온 수가 2, 3, 4, 1 로 서로 모두 다르고(겹침 없음) 1~4 가 모두 한 번씩 나와(빠짐 없음) 맞습니다. '+w.map(function(s,i){var f=fl[i+1];return '「'+s+'」 는 '+f.dup.join(', ')+' 가 둘 이상의 짝이 되고(겹침) '+f.miss.join(', ')+' 는 짝을 받지 못해(빠짐) 아닙니다.';}).join(' '),okm:'겹침도 빠짐도 없는 규칙입니다.'});})();
+  /* 2 · §2 짝수의 짝 */
+  (function(){var m=3056,ans=m/2;
+    A.push({k:'num',ref:'§2',tol:0,q:'규칙 f(n) = 2n 으로 자연수와 짝수를 짝짓습니다. 짝수 '+m+' 의 짝이 되는 자연수는 얼마입니까?',ans:ans,
+      why:'2n = '+m+' 인 n 은 n = '+m+' ÷ 2 = <b>'+ans+'</b> 입니다. 확인 : 2 × '+ans+' = '+(2*ans)+' 입니다. 짝수는 2 로 나누어떨어지므로 어떤 짝수에서도 이렇게 n 이 하나 정해집니다(빠짐 없음).',okm:'짝수를 2 로 나눈 수입니다.'});})();
+  /* 3 · §2 호텔 */
+  (function(){var gg=12,room=500,ans=room-gg;
+    A.push({k:'num',ref:'§2',tol:0,q:'방이 1 호부터 끝없이 이어지고 모두 찬 호텔에 새 손님 '+gg+' 명이 와서, 예전 손님 모두가 자기 방 번호에 '+gg+' 를 더한 방으로 옮깁니다. 옮긴 뒤 '+room+' 호에 들어 있는 사람은 예전에 몇 호에 있었습니까?',ans:ans,
+      why:'예전 n 호의 손님이 n + '+gg+' 호로 가므로 n + '+gg+' = '+room+' 인 n 을 찾습니다. n = '+room+' − '+gg+' = <b>'+ans+'</b> 입니다. 확인 : '+ans+' + '+gg+' = '+(ans+gg)+' 입니다. '+room+' 호는 '+gg+' 호보다 크므로 새 손님이 아니라 예전 손님의 방입니다(1~'+gg+' 호가 새 손님의 방입니다).',okm:'옮긴 방 번호에서 더한 수를 뺀 번호입니다.'});})();
+  /* 4 · §3 정수 */
+  (function(){var n=2025,ans=zOf(n);
+    A.push({k:'num',ref:'§3',tol:0,q:'§3 의 규칙으로 자연수와 정수를 짝짓습니다(1 번째가 0, 2 번째가 1, 3 번째가 −1, …). 번호 '+n+' 에 짝지어진 정수는 얼마입니까?',ans:ans,
+      why:n+' 은 홀수이므로 f(n) = −(n − 1) ÷ 2 = −('+n+' − 1) ÷ 2 = <b>'+sg(ans)+'</b> 입니다. 확인 : 번호로 되돌리면 1 − 2 × '+pg(ans)+' = '+(1-2*ans)+' 입니다.',okm:'홀수 번호는 0 이하의 정수입니다.'});})();
+  /* 5 · §3 정수의 번호 */
+  (function(){var z=-137,ans=nOfZ(z);
+    A.push({k:'num',ref:'§3',tol:0,q:'같은 규칙(1 번째가 0, 2 번째가 1, 3 번째가 −1, …)에서 정수 '+sg(z)+' 은 몇 번째에 놓입니까?',ans:ans,
+      why:'z 가 0 이하이면 번호는 n = 1 − 2z 입니다. n = 1 − 2 × '+pg(z)+' = <b>'+ans+'</b> 이고 홀수 번호입니다. 확인 : '+ans+' 은 홀수이므로 f(n) = −('+ans+' − 1) ÷ 2 = '+sg(zOf(ans))+' 입니다.',okm:'0 이하의 정수는 홀수 번호를 받습니다.'});})();
+  /* 6 · §4 분수의 번호 */
+  (function(){var p=5,q=7,ans=RN[p+'/'+q],s=p+q,before=RL.filter(function(r){return r.s<s;}).length,same=RL.filter(function(r){return r.s===s&&r.p<p;}).length;
+    A.push({k:'num',ref:'§4',tol:0,q:'§4 의 순서(대각선 s = p + q 가 작은 줄부터, 같은 줄에서는 p 가 작은 칸부터, 약분되는 칸은 건너뜀)로 양의 분수에 번호를 붙일 때 분수 '+p+'/'+q+' 이 받는 번호는 얼마입니까?',ans:ans,
+      why:p+'/'+q+' 은 서로소이고 s = '+s+' 입니다. s < '+s+' 인 줄에서 약분되지 않는 칸은 모두 <b>'+before+'</b> 개입니다(s = 2 인 줄부터 s = '+(s-1)+' 인 줄까지, 각 줄의 칸 수 1, 2, …, '+(s-2)+' 에서 약분되는 칸을 뺀 개수입니다). s = '+s+' 인 줄에서 p 가 '+p+' 보다 작고 약분되지 않는 칸은 '+same+' 개이므로 번호는 '+before+' + '+same+' + 1 = <b>'+ans+'</b> 입니다. 한도 s(s − 1) ÷ 2 = '+bnd(s)+' 이하입니다.',okm:'앞 줄의 칸 수와 같은 줄의 앞 칸 수를 더한 번호입니다.'});})();
+  /* 7 · §4 번호의 분수 */
+  (function(){var n=40,r=RL[n-1],ans=r.q;
+    A.push({k:'num',ref:'§4',tol:0,q:'같은 순서에서 번호 '+n+' 을 받는 양의 분수의 분모는 얼마입니까?',ans:ans,
+      why:'번호가 '+n+' 인 칸은 '+r.p+'/'+r.q+' (s = '+r.s+') 입니다. 따라서 분모는 <b>'+ans+'</b> 입니다. 확인 : 이 분수의 번호를 다시 구하면 '+RN[r.p+'/'+r.q]+' 입니다.',okm:'번호에서 칸을 읽은 분모입니다.'});})();
+  /* 8 · §4 건너뛰는 칸 */
+  (function(){var c=[[4,6],[3,5],[5,7],[2,9]],fs=function(t){return t[0]+'/'+t[1];},gs=c.map(function(t){return gcd(t[0],t[1]);});
+    A.push({k:'mc',ref:'§4',q:'§4 의 순서에서 번호를 받지 못하고 건너뛰는 칸은 다음 가운데 어느 것입니까?',right:fs(c[0]),wrong:[fs(c[1]),fs(c[2]),fs(c[3])],pos:0,
+      why:'건너뛰는 칸은 분자와 분모가 공약수를 가지는 칸입니다. 최대공약수는 '+c.map(function(t,i){return fs(t)+' 에서 '+gs[i];}).join(', ')+' 이므로 <b>'+fs(c[0])+'</b> 만 약분됩니다(→ '+(c[0][0]/gs[0])+'/'+(c[0][1]/gs[0])+' , 이 분수는 s 가 더 작은 줄에서 이미 번호를 받았습니다). 나머지 셋은 최대공약수가 1 이어서 각자 번호를 받습니다.',okm:'약분되는 칸은 앞에서 이미 번호를 받은 분수와 값이 같습니다.'});})();
+  /* 9 · §5 5 와 6 규칙의 이유 */
+  (function(){var right='y 가 0 과 9 를 쓰지 않아 한 가지 소수점 수로만 적히고, 그래서 한 자리만 달라도 다른 수이기 때문입니다',w=['5 와 6 이 다른 숫자보다 작아서 y 가 목록의 모든 수보다 작은 수가 되기 때문입니다','대각선 숫자와 가장 가까운 숫자를 써야 y 가 목록의 수에 가까워져 겹치지 않기 때문입니다','목록 안에 5 와 6 이 가장 적게 나오는 수가 y 가 되어 목록과 겹치지 않기 때문입니다'];
+    A.push({k:'mc',ref:'§5',q:'대각선 논법에서 새 수 y 의 자리에 5 와 6 만 쓰는 까닭은 무엇입니까?',right:right,wrong:w,pos:3,
+      why:'<b>'+right.replace(/ 때문입니다$/,'')+'</b> 때문입니다. 한 수가 두 가지 소수점 수로 적히는 경우는 끝없이 9 와 끝없이 0 뿐이라서(§5), 0 이나 9 가 없는 y 는 한 가지로만 적히고 n 째 자리가 다르면 다른 수입니다. 나머지 셋은 반례가 있습니다. 첫째 보기: x₁ = 0.1000… 이면 y = 0.5… 가 x₁ 보다 큽니다. 둘째 보기: 대각선 숫자가 9 이면 가까운 숫자가 아니라 5 를 쓰는데도 y 는 목록에 없는 수입니다. 셋째 보기: 모든 줄이 0.555… 인 목록에서는 5 가 가장 많은데도 y = 0.666… 이 목록에 없습니다.',okm:'두 가지로 적히는 경우를 막는 규칙입니다.'});})();
+  /* 10 · §5 y 의 자리 */
+  (function(){var L=['372615','915284','608371','294583','781946'],ds=L.map(function(s){return s.split('').map(Number);}),y=[0,1,2,3].map(function(i){var d=ds[i][i];return d!==5?5:6;}),ans=Number(y.join(''));
+    A.push({k:'num',ref:'§5',tol:0,q:'0 과 1 사이 실수의 목록이 x₁ = 0.'+L[0]+'…, x₂ = 0.'+L[1]+'…, x₃ = 0.'+L[2]+'…, x₄ = 0.'+L[3]+'…, x₅ = 0.'+L[4]+'… 로 시작합니다. §5 의 규칙(대각선 숫자가 5 가 아니면 5, 5 이면 6)으로 만든 새 수 y 의 소수점 아래 처음 네 자리를 이어 쓴 수(0. 뒤의 네 자리)는 얼마입니까?',ans:ans,
+      why:'대각선 숫자는 x₁ 의 1 째 자리 '+ds[0][0]+', x₂ 의 2 째 자리 '+ds[1][1]+', x₃ 의 3 째 자리 '+ds[2][2]+', x₄ 의 4 째 자리 '+ds[3][3]+' 입니다. 5 가 아니면 5, 5 이면 6 이므로 y 의 처음 네 자리는 '+y.join(', ')+' 이고 이어 쓰면 <b>'+ans+'</b> 입니다.',okm:'대각선 숫자만 보고 정한 네 자리입니다.'});})();
+  /* 11 · §5 비가산 */
+  (function(){var right='0 과 1 사이의 실수 전체의 집합',w=['3 의 배수 전체의 집합','정수 전체의 집합','양의 유리수 전체의 집합'];
+    A.push({k:'mc',ref:'§5',q:'다음 가운데 가산무한이 아닌 집합은 어느 것입니까?',right:right,wrong:w,pos:1,
+      why:'<b>'+right+'</b> 은 §5 에서 어떤 목록도 한 수를 빠뜨림을 보였으므로 가산무한이 아닙니다(비가산). 나머지는 목록에 담을 수 있어 가산무한입니다. 3 의 배수 전체는 3, 6, 9, … (n 번째는 3n)이고, 정수 전체는 0, 1, −1, 2, −2, … (§3)이며, 양의 유리수 전체는 약분된 분수를 대각선 순서로 늘어놓은 목록(§4)입니다.',okm:'실수는 줄 세울 수 없는 무한입니다.'});})();
+  /* 심화 12 · 부분집합 개수 */
+  (function(){var nn=9,ans=Math.pow(2,nn);
+    B.push({k:'num',adv:true,ref:'§7',tol:0,q:'A 의 원소가 '+nn+' 개일 때 A 의 부분집합은 모두 몇 개입니까? 공집합과 A 자신도 셉니다.',ans:ans,
+      why:'원소마다 「넣는다/뺀다」 둘 중 하나를 고르고 '+nn+' 단계를 거치므로 곱의 법칙으로 2 × 2 × … × 2 (2 가 '+nn+' 번) = 2<sup>'+nn+'</sup> = <b>'+ans+'</b> 개입니다. 모두 넣지 않으면 공집합, 모두 넣으면 A 자신입니다.',okm:'단계마다 둘 중 하나를 고르는 곱입니다.'});})();
+  /* 심화 13 · C 의 크기 */
+  (function(){var FF=[[2,3],[2],[1,4,5],[],[1,2,3,4,5]],C=[],i,ans;for(i=0;i<5;i++)if(FF[i].indexOf(i+1)<0)C.push(i+1);ans=C.length;
+    B.push({k:'num',adv:true,ref:'§7',tol:0,q:'A = {1, 2, 3, 4, 5} 에서 규칙 f 가 f(1) = {2, 3}, f(2) = {2}, f(3) = {1, 4, 5}, f(4) = {}, f(5) = {1, 2, 3, 4, 5} 로 정해집니다. C = {a ∈ A : a ∉ f(a)} 의 원소는 모두 몇 개입니까?',ans:ans,
+      why:'a 마다 a 가 f(a) 에 들어 있는지 봅니다. 1 ∉ f(1), 2 ∈ f(2), 3 ∉ f(3), 4 ∉ f(4), 5 ∈ f(5) 이므로 C = {'+C.join(', ')+'} 이고 원소는 <b>'+ans+'</b> 개입니다. 이 C 는 f(1)~f(5) 어느 것과도 같지 않습니다. 어느 a 에서나 a 가 C 에 들어 있는지와 f(a) 에 들어 있는지가 서로 반대이기 때문입니다.',okm:'자기 자신을 품지 않은 원소만 모았습니다.'});})();
+  /* 심화 14 · C 가 다른 이유 */
+  (function(){var right='a 가 C 에 있는지와 f(a) 에 있는지를 서로 반대로 정해, 어느 a 에서나 C 와 f(a) 가 달라지기 때문입니다',w=['C 의 원소 개수가 어느 f(a) 의 원소 개수와도 다르게 되도록 C 를 만들었기 때문입니다','C 가 공집합으로 정해져서 어떤 f(a) 와도 공통인 원소가 하나도 없기 때문입니다','A 가 유한집합일 때에만 성립하고 무한집합에서는 C 가 f(a) 와 같아질 수 있기 때문입니다'];
+    B.push({k:'mc',adv:true,ref:'§7',q:'§7 의 증명에서 C 가 모든 f(a) 와 다른 이유는 무엇입니까?',right:right,wrong:w,pos:0,
+      why:'<b>'+right+'</b> 곧 a ∈ C ⟺ a ∉ f(a) 이므로 a 에서 두 집합의 모습이 반대이고, 같은 집합이면 이 반대가 일어날 수 없습니다. 나머지는 반례가 있습니다. 첫째 보기: 실험 7 의 처음 값에서 C = {2, 4} 는 원소가 2 개이고 f(1) = {1, 2} 도 2 개인데 서로 다른 집합입니다(원소 개수가 같아도 되고, 증명은 개수를 보지 않습니다). 둘째 보기: 같은 처음 값의 C = {2, 4} 는 공집합이 아니고 f(1) = {1, 2} 와 2 를 공통으로 가집니다. 셋째 보기: 증명은 A 가 유한인지 무한인지 쓰지 않고 a ∈ C ⟺ a ∉ f(a) 만 썼으므로 무한집합에서도 같은 일이 일어납니다.',okm:'a 가 어느 쪽에 있는지가 반대로 정해졌습니다.'});})();
+  buildEx('exA',A);buildEx('exB',B);
+  out('advline','심화 문제 '+B[0].no+'~'+B[B.length-1].no+' 는 §7 의 끝에 있습니다. 그 절을 읽은 뒤에 푸는 문제입니다.');out('nA',String(A.length));out('nB',String(B.length));
+  var all=A.concat(B),ints=[];all.forEach(function(it){if(it.k==='num')ints.push(it.no);});
+  out('tolrule','숫자로 답하는 문제('+ints.join(', ')+'번)의 정답은 모두 정수여서 그 정수와 똑같이 적어야 맞습니다(정답이 14 일 때 14.004 는 틀립니다). 보기를 고르는 문제는 하나를 고릅니다.');
+}
+
+/* ── 연결 ── */
+btnRow('bt1',['차례대로','거꾸로','두 칸 밀며 돌기'],function(i){K1=i;draw1();},0);
+bind(['s1a','s1b'],draw1);
+$('ba1').addEventListener('click',function(){setAB(['s1a','s1b'],[5,7]);K1=0;pressed('bt1',0);draw1();});
+bind(['s2n','s2m'],draw2);
+$('ba2').addEventListener('click',function(){setAB(['s2n','s2m'],[7,30]);draw2();});
+btnRow('bt3',['새 손님 g 명','끝없이 많은 새 손님'],function(i){K3=i;draw3();},0);
+bind(['s3g','s3n'],draw3);
+$('ba3').addEventListener('click',function(){setAB(['s3g','s3n'],[3,10]);K3=0;pressed('bt3',0);draw3();});
+bind(['s4n','s4z'],draw4);
+$('ba4').addEventListener('click',function(){setAB(['s4n','s4z'],[8,-3]);draw4();});
+btnRow('bt5',['양수','음수'],function(i){K5=i;draw5();},0);
+bind(['s5n','s5p','s5q'],draw5);
+$('ba5').addEventListener('click',function(){setAB(['s5n','s5p','s5q'],[20,3,4]);K5=0;pressed('bt5',0);draw5();});
+btnRow('bt6',['5 와 6 만 쓰기','그냥 1 올리기 (9 는 0)'],function(i){R6=i;draw6();},0);
+build6();
+actBtns('bp6',['처음 목록','대각선을 모두 5 로','대각선을 모두 6 으로','함정 목록'],[
+  function(){DIG=dmat(D0);draw6();},
+  function(){DIG=dmat(D0);var i;for(i=0;i<8;i++)DIG[i][i]=5;draw6();},
+  function(){DIG=dmat(D0);var i;for(i=0;i<8;i++)DIG[i][i]=6;draw6();},
+  function(){DIG=dmat(DTRAP);draw6();}]);
+build7();
+bind(['s7n'],draw7);
+actBtns('bp7',['처음 규칙','모두 비어 있음','자기 자신만','자기 자신만 빼고 모두','모두 넣음'],[
+  function(){F7=cp7(F70);draw7();},
+  function(){var i,j;for(i=0;i<5;i++)for(j=0;j<5;j++)F7[i][j]=0;draw7();},
+  function(){var i,j;for(i=0;i<5;i++)for(j=0;j<5;j++)F7[i][j]=i===j?1:0;draw7();},
+  function(){var i,j;for(i=0;i<5;i++)for(j=0;j<5;j++)F7[i][j]=i===j?0:1;draw7();},
+  function(){var i,j;for(i=0;i<5;i++)for(j=0;j<5;j++)F7[i][j]=1;draw7();}]);
+
+var tid=0;
+buildAllEx();
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();}
+drawAll();
+window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+})();
+
+</script>
+
+<script src="../../adp/tutor.js"></script>
+</body></html>
