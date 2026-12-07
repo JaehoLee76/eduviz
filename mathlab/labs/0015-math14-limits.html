@@ -1,0 +1,979 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>극한 — 수렴·함수의 극한·무한대·자연상수 e · 14장 · 수학 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="닿지 않는 줄의 끝을 허용 폭으로 한 수로 말하는 수렴과 극한값, 값이 없는 점 근처를 보는 함수의 극한과 0 ÷ 0, 끝없이 키울 때의 수평 점근선, 이자를 잘게 나눈 자연상수 e, 샌드위치 정리와 사잇값 정리를 직접 만져 읽는 수학 14장">
+<meta name="theme-color" content="#b4581f">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#b4581f; --accent2:#d8814a; --accent-ink:#ffffff;
+  --ink:#33281f; --soft:#6f6154; --paper:#fffaf5; --card:#ffffff;
+  --rule:#efdfd0; --code:#fbf1e6; --tint:#fdeedd;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#b4581f; --d:#a8761a; --r:#1f8f62; --b:#2f6fd0; --p:#cc3f86; --ax:#8a7a6a; --gr:#f0e6da;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffb27a; --accent2:#ffcfa6; --accent-ink:#2a1608;
+  --ink:#f3ece4; --soft:#b8aa9b; --paper:#17130f; --card:#211b15;
+  --rule:#3c3126; --code:#1c1712; --tint:#2d2319;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffb27a; --d:#ffd27a; --r:#8fe3b5; --b:#7ab8ff; --p:#f4a0c0; --ax:#9a8c7c; --gr:#2c241b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:1em;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent);scroll-margin-top:70px}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+.where ul,.card ul{margin:.3rem 0 .3rem;padding-left:1.2rem}
+.where li,.card li{margin:.2rem 0}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;font-size:.88rem;line-height:1.55;margin:.6rem 0;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq math[display="block"]{margin:.6rem 0}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+.xp{margin:.4rem 0 .7rem;padding-left:1.2rem}.xp li{margin:.35rem 0;line-height:1.75;overflow-wrap:anywhere}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;overflow-wrap:anywhere}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.blk{border-top:2px solid var(--accent);padding-top:1px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+
+b.vb{color:inherit}
+.read b.vb,.look b.vb,.eq b.vb{color:inherit}
+canvas{margin-left:auto;margin-right:auto}
+#cv1,#cv2,#cv3,#cv4,#cv5,#cv6,#cv7{max-width:560px}
+.tbwrap td:first-child{white-space:nowrap}
+.tbwrap td,.tbwrap th{word-break:keep-all}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head>
+
+<body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">수학 14장 · 극한</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">MATH LAB · 14장 극한</p>
+  <h1>극한 — 닿지 않는 줄의 끝을 한 수로 말하는 법</h1>
+  <p class="goal">13장은 부분합이 1 에 「가까워진다」고 말했지만 어느 부분합도 1 이 되지 않았습니다. 끝에 닿지 않는 줄의 끝을 한 수로 어떻게 말할 수 있을까요? 0 ÷ 0 처럼 값이 없는 자리에서 그 근처의 모습은 말할 수 있을까요? x 를 끝없이 키울 때 곡선이 가까워지는 선은 무엇일까요? 이자를 끝없이 잘게 나눠도 합이 끝없이 커지지 않는다면, 그 끝은 어떤 수일까요? 「허용 폭」이라는 하나의 말이 이 네 물음에 차례로 답합니다. 심화에서는 복잡한 식을 양옆에서 끼워 극한을 정하는 샌드위치 정리와, 끊기지 않는 곡선이 중간 높이를 건너뛰지 못한다는 사잇값 정리를 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+<div class="where">
+  <b>학습 동선.</b> <a href="./0014-math13-sequences.html">13장 「수열」</a> 다음이 이 장이고, 이 장 다음은 15장 「순열·조합」입니다.
+</div>
+<div class="card">
+  <b>읽기 전 약속</b>
+  <ul>
+    <li><b>n</b> 은 몇 번째인지 알려 주는 자연수 번호이고, <b>aₙ</b> 은 n 번째 항입니다(13장 <a href="./0014-math13-sequences.html#sec1">§1</a>). <b>L</b> 은 줄이 가까워지는 수, <b>ε</b>(엡실론)은 오차로 봐줄 거리인 <b>허용 폭</b>, <b>n₀</b> 은 §1 에서 정하는 번호입니다. 이 글자들은 이 장에서 이 뜻으로만 씁니다.</li>
+    <li>함수에서는 <b>x</b> 가 입력, <b>a</b> 가 x 를 보내는 한 점, <b>d</b> 가 x 와 a 사이의 거리입니다(§3). <b>M</b> 은 §4 에서 「이 수보다 큰 x 모두」의 기준이 되는 수입니다.</li>
+    <li><b>e</b> 는 §5 에서 만드는 수입니다. 12장 이차곡선의 이심률 e 와는 이름만 같은 다른 글자이고, 이 장의 e 는 늘 §5 의 수입니다. §5 의 <b>r</b> 은 연이율이며 13장의 공비 r 과 다릅니다. <b>k</b> 는 §8 에서 구간을 반으로 나눈 횟수, <b>j</b> 는 §9 의 번호입니다.</li>
+    <li>∞ 는 수가 아니라 「끝없이 커진다」는 표시입니다. 새 낱말(수렴, 극한값, 발산, 진동, 좌극한, 우극한, 수평 점근선, 샌드위치 정리, 연속)은 쓰기 직전에 정의합니다.</li>
+    <li>음수는 −(마이너스) 기호로 적고, 식 안에서는 괄호로 감쌉니다. 읽기 칸의 값은 소수로 끝까지 적을 수 있으면 =, 반올림한 값이면 ≈ 나 「약」으로 적습니다. 다섯 자리 이상의 큰 수는 읽기 쉽게 세 자리마다 얇은 공백을 둡니다(연습의 답은 공백 없이 붙여 적습니다).</li>
+  </ul>
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">「가까워진다」를 허용 폭으로 정확히 쓰고 수렴과 극한값을 정합니다</td><td class="l">수열 종류, 허용 폭 ε, 그리는 항의 개수</td></tr>
+<tr><td>§2</td><td class="l">한 수에 모이지 않는 줄, 발산과 진동을 가려냅니다</td><td class="l">수열 종류, 후보 L, 허용 폭 ε</td></tr>
+<tr><td>§3</td><td class="l">값이 없는 한 점 근처의 모습을 함수의 극한으로 말하고 0 ÷ 0 의 정체를 봅니다</td><td class="l">함수 종류, 거리 d</td></tr>
+<tr><td>§4</td><td class="l">x 를 끝없이 키울 때의 극한과 수평 점근선을 정합니다</td><td class="l">함수 종류, x, 허용 폭 ε</td></tr>
+<tr><td>§5</td><td class="l">이자를 잘게 나눈 (1 + r/n)ⁿ 에서 자연상수 e 를 만듭니다</td><td class="l">연이율 r, 나눈 횟수 n</td></tr>
+<tr><td>§6</td><td class="l">연습 문제 1~11 을 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+<tr><td>§7</td><td class="l">심화 · 복잡한 식을 양옆에서 끼워 극한을 정하는 샌드위치 정리</td><td class="l">함수 종류, x</td></tr>
+<tr><td>§8</td><td class="l">심화 · 연속과 사잇값 정리, 구간을 반씩 줄여 근 찾기</td><td class="l">함수 종류, 반으로 나눈 횟수 k</td></tr>
+<tr><td>§9</td><td class="l">심화 · e 를 만드는 두 번째 길, 이 장에서 다루지 않은 것(심화 문제 12~14 가 이 절 아래에 있습니다)</td><td class="l">표 읽기</td></tr>
+<tr><td>§10</td><td class="l">이 장을 정리하고 15장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>「가까워진다」를 정확하게 — 수렴과 극한값</h2>
+<p>13장 <a href="./0014-math13-sequences.html#sec5">§5</a> 에서 달리는 사람이 간 거리 1/2, 3/4, 7/8, … 은 목표 1 에 「가까워진다」고 했습니다. 그런데 이 줄의 어느 항도 1 이 아닙니다. 어느 항에서도 도착하지 않는 줄의 끝을 어떻게 한 수로 말할 수 있을까요? 13장은 이렇게 읽었습니다. 오차로 봐줄 거리를 <b>허용 폭</b>이라 부르면, 허용 폭을 아무리 작게 정해도 어느 번호부터는 그 뒤의 부분합이 모두 목표에서 허용 폭 안에 듭니다. 이 장은 그 읽기에 이름을 붙이고, 부분합뿐 아니라 모든 수열과 함수에 쓸 수 있게 다듬습니다.</p>
+<p>먼저 닿지 않아도 된다는 점을 분명히 합니다. 아래 정의에는 「항이 L 과 같아진다」는 조건이 없습니다. 요구하는 것은 허용 폭 ε 를 어떻게 정하든 그 폭 안에 모조리 들어오는 번호가 있다는 것뿐입니다. 폭 안이란 L 에서의 거리가 ε 보다 작다는 뜻이고, 거리는 <math><mo stretchy="false">|</mo><msub><mi>a</mi><mi>n</mi></msub><mo>−</mo><mi>L</mi><mo stretchy="false">|</mo></math> 로 잽니다(두 수의 차에서 부호를 뗀 크기).</p>
+<div class="eq">
+  <span class="eqlab">수렴의 약속</span>
+  <span class="note" style="margin:0 0 .2rem">어떤 허용 폭 ε &gt; 0 을 정해도, 어떤 번호 n₀ 이 있어서 다음이 성립합니다.</span>
+  <math display="block"><mrow><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub><mtext> 이면 </mtext><mo stretchy="false">|</mo><msub><mi>a</mi><mi>n</mi></msub><mo>−</mo><mi>L</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mi>ε</mi></mrow></math>
+  <span class="note">이 약속이 지켜지면 수열 aₙ 이 <b>L 에 수렴한다</b>고 하고, L 을 <b>극한값</b>이라 합니다. n₀ 은 ε 마다 하나씩 정해지며, ε 가 작을수록 커질 수 있습니다.</span>
+</div>
+<div class="eq">
+  <span class="eqlab">수렴을 적는 기호</span>
+  <math display="block"><mrow><munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><msub><mi>a</mi><mi>n</mi></msub><mo>=</mo><mi>L</mi></mrow></math>
+  <span class="note">「n 이 끝없이 커질 때 aₙ 의 극한은 L」이라 읽습니다. lim 은 극한(limit)의 줄임이고, n → ∞ 는 번호를 끝없이 키운다는 표시입니다.</span>
+</div>
+<p>이 약속은 25장 <a href="../../math.html#scene=ch25_01">「ε-N 논법」</a>에서 기호로 더 정밀하게 다시 쓰입니다. 이 장은 같은 내용을 말로 읽고 직접 만져 확인합니다.</p>
+<p>정의에 「그 뒤의 모든 항」이 들어 있는 까닭이 있습니다. 항 하나가 폭 안에 들어왔다고 수렴인 것은 아닙니다. 아래 실험의 네 번째 수열은 짝수 번째 항이 정확히 2 이고 홀수 번째 항만 2 보다 큽니다. 2 에 닿은 항이 일찍 나오지만, 홀수 번째 항이 폭 밖에 남아 있는 동안은 약속이 지켜지지 않았습니다. 「처음으로 폭 안에 든 번호」와 「그 뒤가 모두 폭 안인 첫 번호 n₀」은 다른 번호일 수 있습니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 허용 폭을 줄이면 번호 n₀ 이 어떻게 달라지는가</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>수열 「1 + 1/n」에서 허용 폭 ε 를 0.5 에서 0.001 까지 줄여 보세요. 초록 점이 시작하는 번호 n₀ 이 어떻게 변합니까? 읽기 칸 아래 표에서 ε 가 10 배 줄 때 n₀ 이 대략 몇 배가 됩니까?</li>
+      <li>수열 「(−1)ⁿ/n」으로 바꿔 보세요. 항이 L 의 위아래를 오가는데도 폭 안에 듭니까? 항이 쌓이는 곳을 보세요.</li>
+      <li>네 번째 수열로 바꾸고 ε 를 0.2, 0.1 로 놓아 보세요. 고리로 표시된 「처음으로 폭 안에 든 항」과 초록 점이 시작하는 n₀ 이 같은지 읽기 칸에서 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv1" aria-label="수열의 항을 번호 순서대로 점으로 찍고 극한값 둘레의 허용 폭 띠를 보여 주는 그림"></canvas>
+  <div class="btns" id="bt1"></div>
+  <div class="ctrl"><label for="f1e">허용 폭 ε</label><input type="range" id="f1e" min="0" max="9" step="1" value="3"><output id="f1eo"></output></div>
+  <div class="ctrl"><label for="f1v">그리는 항의 개수</label><input type="range" id="f1v" min="10" max="60" step="5" value="20"><output id="f1vo"></output></div>
+  <div class="btns"><button type="button" id="b1a">처음 값으로 (1 + 1/n, ε = 0.1, 항 20 개)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>n₀ 앞의 항</span>
+    <span><span class="sw" style="background:var(--r)"></span>n₀ 부터의 항(모두 폭 안)</span>
+    <span><span class="sw" style="background:var(--d)"></span>처음으로 폭 안에 든 항(고리)</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <div class="tbwrap" id="tb1"></div>
+</div>
+<div class="qna" data-q="항이 L 과 정확히 같아지는 일이 없는데 극한값이 있다고 말해도 되나요?">됩니다. 정의가 요구하는 것은 항이 L 에 닿는 것이 아니라, 어떤 허용 폭을 정해도 어느 번호부터는 그 뒤의 모든 항이 L 에서 그 폭보다 가까이 있는 것입니다. 실험 1 의 첫 수열 1 + 1/n 은 어느 항도 1 이 아니지만 극한값이 1 입니다. 반대로 네 번째 수열처럼 L 과 같은 항이 일찍 나와도, 그 뒤에 폭 밖의 항이 남아 있으면 약속이 지켜진 것이 아닙니다.</div>
+<div class="qna" data-q="허용 폭을 하나만 정해서 번호를 찾으면 수렴을 보인 것 아닌가요?">아닙니다. 약속은 모든 허용 폭에 대해 번호가 있다는 것입니다. 실험 1 의 표는 열 개의 폭에서 번호를 찾아 본 시험이고, 이 시험이 열 개의 폭에서 통과했다고 모든 폭에서 통과한다는 증명은 아닙니다. 이 실험의 수열들은 항과 L 의 거리가 1/n 이나 (1/2)ⁿ 같은 식으로 줄어드는 줄이어서, 폭이 얼마이든 번호를 식으로 찾을 수 있습니다.</div>
+<div class="bridge">허용 폭을 아무리 줄여도 번호가 있는 줄이 수렴하는 줄입니다. 그럼 번호가 없는 줄은 어떻게 생겼을까요?</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>가까워지지 않는 줄 — 발산과 진동</h2>
+<p>모든 줄이 한 수에 모이지는 않습니다. aₙ = n/3 은 1/3, 2/3, 1, 4/3, … 으로 늘어나기만 합니다. 이 줄이 어떤 수 L 에 수렴한다고 해 보겠습니다. 정의에 따르면 허용 폭 ε = 0.5 에 대해서도 어느 번호부터는 모든 항이 L − 0.5 와 L + 0.5 사이에 있어야 합니다. 그런데 n/3 은 번호가 커지면 L + 0.5 를 넘어서 끝없이 위로 올라갑니다. 어떤 L 로도 정의를 지킬 수 없습니다.</p>
+<p>이렇게 어떤 L 에도 수렴하지 않는 줄을 <b>발산한다</b>고 하고, 발산에는 두 모습이 있습니다. 하나는 n/3 처럼 한없이 커지는(또는 한없이 작아지는) 모습입니다. 이때 「극한은 ∞」라 적기도 하지만 ∞ 는 수가 아니므로 극한값이 있다는 뜻이 아닙니다. 다른 하나는 (−1)ⁿ 처럼 −1 과 1 을 영원히 오가며 한곳에 자리 잡지 못하는 모습으로, 이를 <b>진동</b>한다고 합니다. 13장 <a href="./0014-math13-sequences.html#sec2">§2</a> 의 공비 r = −1 인 등비수열이 바로 이 줄입니다. 13장 <a href="./0014-math13-sequences.html#sec5">§5</a> 에서 |r| ≥ 1 인 무한등비급수의 합이 정해지지 않았던 것도, 부분합이 이렇게 한 수에 모이지 않기 때문입니다.</p>
+<p>(−1)ⁿ 은 왜 어떤 L 도 안 되는지 따져 보겠습니다. 이 줄의 항은 −1 과 1 뿐이고 둘 사이의 거리는 2 입니다. 허용 폭을 ε = 0.5 로 정하면 L 의 폭 안에 −1 과 1 이 동시에 들 수 없습니다(둘이 동시에 들려면 거리 2 가 폭의 두 배 1 보다 작아야 합니다). 그러므로 값이 −1 인 항들과 값이 1 인 항들 가운데 한쪽은 영원히 폭 밖이어서, 어느 번호부터 모든 항이 안이라는 약속이 깨집니다. 실험은 후보 L 몇 개를 시험하는 일이고, 어떤 L 도 안 된다는 것은 이 이유로 압니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 후보 L 을 아무리 옮겨도 약속이 지켜지지 않는 줄</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>수열 「n/3」에서 후보 L 을 −3 부터 6 까지 옮겨 보세요. 폭 안에 든 항이 몇 개이고 마지막 번호가 몇 번입니까? 그 뒤의 항은 모두 어디에 있습니까?</li>
+      <li>수열 「(−1)ⁿ」으로 바꾸고 허용 폭을 0.5 로 놓아 L 을 옮겨 보세요. 짝수 번째 항과 홀수 번째 항 가운데 폭 안에 드는 쪽이 어디입니까? 둘 다 폭 안에 드는 L 이 있습니까?</li>
+      <li>세 번째 수열 「(−1)ⁿ · n/3」에서도 같은 일이 생기는지 보세요.</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="발산하는 수열의 항을 점으로 찍고 후보 L 둘레의 허용 폭 띠를 보여 주는 그림"></canvas>
+  <div class="btns" id="bt2"></div>
+  <div class="ctrl"><label for="f2l">후보 L</label><input type="range" id="f2l" min="-3" max="6" step="0.5" value="1"><output id="f2lo"></output></div>
+  <div class="ctrl"><label for="f2e">허용 폭 ε</label><input type="range" id="f2e" min="0" max="2" step="1" value="1"><output id="f2eo"></output></div>
+  <div class="btns"><button type="button" id="b2a">처음 값으로 (n/3, L = 1, ε = 0.5)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--p)"></span>폭 밖의 항</span>
+    <span><span class="sw" style="background:var(--r)"></span>폭 안의 항</span>
+  </div>
+  <div class="read" id="r2"></div>
+</div>
+<div class="qna" data-q="극한이 ∞ 라고 쓰면 극한값이 있는 건가요?">없습니다. 「극한이 ∞」라는 말은 줄이 끝없이 커진다는 모습을 한 마디로 적는 표시일 뿐이고, ∞ 는 수가 아니어서 극한값이 될 수 없습니다. 정의의 L 은 수여야 하므로 이런 줄은 발산입니다.</div>
+<div class="bridge">줄에서는 번호를 키웠습니다. 이제 번호 대신 함수의 입력 x 를 어떤 한 점으로 보내 보겠습니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>값이 없는 자리 근처에서 — 함수의 극한과 0 ÷ 0</h2>
+<p>함수 f(x) = (x² − 1)/(x − 1) 에 x = 1 을 넣어 보겠습니다. 분자는 1² − 1 = 0, 분모는 1 − 1 = 0 이어서 0 ÷ 0 이 됩니다. 0 으로 나눌 수 없으니 f(1) 은 값이 없고, 5장 <a href="./0006-math05-functions.html#sec1">§1</a> 의 말로는 1 이 입력이 될 수 없습니다. 그런데 x = 1.1, 1.01, 1.001 에서는 값이 잘 나옵니다. 값이 없는 바로 그 자리를 비워 두고, 그 근처에서 f 가 어디로 향하는지는 말할 수 있을까요?</p>
+<p>§1 의 읽기를 그대로 옮겨 오면 됩니다. 수열에서는 「번호가 어느 정도 커지면 항이 폭 안」이었고, 함수에서는 「x 가 a 에 어느 정도 가까우면 f(x) 가 폭 안」입니다. 단 x 는 a 자신이 아닌 점들만 봅니다. 값이 없는 점에서도 말할 수 있게 하려는 것이니, a 에서의 값은 처음부터 읽지 않기로 합니다.</p>
+<div class="eq">
+  <span class="eqlab">함수의 극한의 약속</span>
+  <span class="note" style="margin:0 0 .2rem">어떤 허용 폭 ε &gt; 0 을 정해도, a 에 충분히 가까운 x (단 x ≠ a) 모두에서 다음이 성립합니다.</span>
+  <math display="block"><mrow><mo stretchy="false">|</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>L</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mi>ε</mi></mrow></math>
+  <math display="block"><mrow><munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mi>a</mi></mrow></munder><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>L</mi></mrow></math>
+  <span class="note">「x 가 a 로 갈 때 f(x) 의 극한은 L」이라 읽습니다. 「충분히 가까운」을 거리 d 로 적어 정밀하게 쓰는 일은 25장 <a href="../../math.html#scene=ch25_02">「ε-δ 논법」</a>에서 합니다.</span>
+</div>
+<p>x 는 a 의 왼쪽(x &lt; a)에서도, 오른쪽(x &gt; a)에서도 다가올 수 있습니다. 왼쪽 점들만 보고 얻은 극한을 <b>좌극한</b>, 오른쪽 점들만 보고 얻은 극한을 <b>우극한</b>이라 부릅니다. 위 약속은 양쪽의 x 를 모두 포함하므로, 극한값 L 이 있으면 좌극한과 우극한이 모두 L 이어야 하고, 거꾸로 둘이 같은 L 이면 극한값이 L 입니다. 둘이 다르면 극한은 없습니다.</p>
+<p>처음 함수로 돌아가 보겠습니다. x ≠ 1 이면 x − 1 ≠ 0 이므로 분자를 (x + 1)(x − 1) 로 인수분해해 약분할 수 있고, 그러면 f(x) = x + 1 입니다. 극한은 x = 1 자신을 보지 않으므로 약분이 허락됩니다. x 가 1 에 가까워지면 x + 1 은 2 에 가까워지니 극한은 2 라고 짐작됩니다. 짐작이 맞는지를 아래 실험에서 거리 d 를 줄여 가며 숫자로 시험합니다. 이 시험은 몇 개의 d 에서의 확인이고, 모든 폭에서 성립하는 이유는 f(x) − 2 = x − 1 이어서 x 와 1 의 거리가 곧 f(x) 와 2 의 거리라는 식에 있습니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · x 를 a 의 양쪽에서 가까이 보내기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>첫 함수에서 거리 d 를 1.5 부터 0.001 까지 줄여 보세요. 왼쪽 점과 오른쪽 점의 f 값이 각각 어디로 모입니까? 읽기 칸의 「최대 거리」가 d 와 어떤 관계입니까?</li>
+      <li>두 번째 함수 |x|/x 로 바꿔 보세요. d 를 아무리 줄여도 왼쪽과 오른쪽의 값이 같아집니까? 이 함수도 x = 0 에서 0 ÷ 0 꼴인지 읽기 칸에서 보세요.</li>
+      <li>세 번째 함수로 바꿔 보세요. a 에서의 값 g(1) 은 얼마이고 극한값은 얼마입니까? 둘이 같아야 하는 이유가 약속 안에 있습니까?</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="함수의 그래프와 한 점 a 양쪽에서 거리 d 만큼 떨어진 두 점을 보여 주는 그림"></canvas>
+  <div class="btns" id="bt3"></div>
+  <div class="ctrl"><label for="f3d">거리 d</label><input type="range" id="f3d" min="0" max="8" step="1" value="4"><output id="f3do"></output></div>
+  <div class="btns"><button type="button" id="b3a">처음 값으로 ((x² − 1)/(x − 1), d = 0.1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>함수의 그래프</span>
+    <span><span class="sw" style="background:var(--r)"></span>a 의 왼쪽 점</span>
+    <span><span class="sw" style="background:var(--p)"></span>a 의 오른쪽 점</span>
+  </div>
+  <div class="read" id="r3"></div>
+  <div class="tbwrap" id="tb3"></div>
+</div>
+<div class="qna" data-q="0 ÷ 0 꼴이면 극한이 항상 있나요?">아닙니다. 0 ÷ 0 은 x 를 그대로 넣으면 답을 알 수 없다는 상태의 이름일 뿐이고, 극한이 있는지 없는지는 근처의 값을 보고 정합니다. 실험 3 의 첫 함수와 두 번째 함수는 둘 다 0 ÷ 0 꼴인데, 첫 함수는 극한이 2 이고 두 번째 함수는 좌극한 −1 과 우극한 1 이 달라 극한이 없습니다.</div>
+<div class="qna" data-q="극한값과 그 점의 함숫값이 다를 수도 있나요?">있습니다. 극한은 a 자신을 읽지 않으므로 a 에서의 값과 무관합니다. 실험 3 의 세 번째 함수는 g(1) 을 4 로 따로 정했지만 극한값은 2 입니다. 극한값과 함숫값이 일치하는 점은 따로 이름이 있으며, 심화 §8 에서 만납니다.</div>
+<p>이 장의 극한은 곧 만나게 될 미분과도 이어집니다. 곡선 위 한 점에서 접선의 기울기는 두 점 사이 기울기에서 두 점을 한 점으로 모을 때의 값인데, 이 값은 0 ÷ 0 꼴이어서 극한으로만 말할 수 있습니다. 17장 <a href="../../math.html#scene=ch17_01">「미분」</a>에서 이 일을 합니다.</p>
+<div class="bridge">지금까지는 x 를 어떤 한 점으로 보냈습니다. x 를 한 점이 아니라 끝없이 크게 보내면 어떻게 될까요?</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>끝없이 멀리 가면 — 무한대에서의 극한과 수평 점근선</h2>
+<p>5장 <a href="./0006-math05-functions.html#sec6">§6</a> 에서 y = k/x 의 곡선이 x 축에 「한없이 가까워지되 닿지 않는다」고 했고, 「한없이」의 정확한 정의는 14장에서 만든다고 했습니다. 이제 그 말을 §1 의 읽기로 다시 씁니다. x 를 끝없이 키울 때 f(x) 가 L 에 가까워진다는 것은, 허용 폭을 아무리 작게 정해도 어떤 수 M 이 있어서 M 보다 큰 모든 x 에서 f(x) 가 L 의 폭 안에 든다는 뜻입니다.</p>
+<div class="eq">
+  <span class="eqlab">x 를 끝없이 키울 때의 극한</span>
+  <span class="note" style="margin:0 0 .2rem">어떤 허용 폭 ε &gt; 0 을 정해도, 어떤 수 M 이 있어서 다음이 성립합니다.</span>
+  <math display="block"><mrow><mi>x</mi><mo>&gt;</mo><mi>M</mi><mtext> 이면 </mtext><mo stretchy="false">|</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>L</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mi>ε</mi></mrow></math>
+  <math display="block"><mrow><munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mi>∞</mi></mrow></munder><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>L</mi></mrow></math>
+  <span class="note">§1 의 수열과 짝입니다. 수열은 자연수 번호만 키웠고 여기서는 실수 x 를 키웁니다.</span>
+</div>
+<p>가장 쉬운 예가 f(x) = 1/x 입니다. 허용 폭 ε 를 정하면 x &gt; 1/ε 일 때 1/x &lt; ε 이므로, M = 1/ε 로 잡으면 약속이 지켜집니다. 폭이 얼마이든 M 이 있으니 극한은 0 입니다. 이때 곡선이 가까워지는 선 y = L 을 <b>수평 점근선</b>이라 합니다. 5장의 점근선은 이렇게 극한으로 정의됩니다. 곡선이 점근선에 닿는지는 정의와 무관합니다. 닿지 않아도 되고 닿아도 됩니다.</p>
+<p>분수식은 항으로 쪼개면 풀립니다. (3x + 1)/x 는 분모로 각 항을 나누어 3 + 1/x 로 쓸 수 있고, 1/x 가 0 으로 가므로 극한은 3 입니다. 분자와 분모가 모두 커지는 (2x² + 1)/(x² − 3) 은 분자와 분모를 가장 높은 차수의 x² 으로 나눕니다. 그러면 (2 + 1/x²)/(1 − 3/x²) 이 되고, 1/x² 도 0 으로 가므로 극한은 2/1 입니다. 이 풀이는 극한이 있는 두 식의 합과 몫의 극한을 극한값끼리의 합과 몫으로 계산하는 규칙(분모의 극한이 0 이 아닐 때)을 씁니다. 이 규칙의 증명은 허용 폭을 쪼개 쓰는 일이고 이 장에서는 증명하지 않으며, 아래 실험의 숫자가 규칙이 낸 값과 맞는지 확인합니다.</p>
+<p>모든 함수가 이렇게 되지는 않습니다. f(x) = x/2 는 x 를 키우면 한없이 커져 §2 의 발산과 같은 모습입니다. 분수식에서는 분자의 차수가 분모보다 높으면 이런 일이 생깁니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · x 를 10 배씩 키우면 f(x) 가 어디로 가는가</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>첫 함수 1/x 에서 x 를 2 부터 1 000 000 까지 키워 보세요. L 과의 거리가 10 배마다 어떻게 변합니까? 표에서 확인하세요.</li>
+      <li>허용 폭 ε 를 줄이며 읽기 칸의 「이 값보다 큰 x 는 모두 폭 안」의 수 M 이 어떻게 변하는지 보세요. 1/x 에서는 M 이 ε 와 어떤 관계입니까?</li>
+      <li>세 번째 함수 (2x² + 1)/(x² − 3) 에서 L = 2 에 가까워지는 모습을 보고, 네 번째 함수 x/2 에서는 L 후보가 없는 까닭을 읽기 칸에서 확인하세요.</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="x 를 끝없이 키울 때 함수 값이 극한값에 가까워지는 모습을 로그 눈금 가로축에 그린 그림"></canvas>
+  <div class="btns" id="bt4"></div>
+  <div class="ctrl"><label for="f4x">x</label><input type="range" id="f4x" min="0" max="12" step="1" value="4"><output id="f4xo"></output></div>
+  <div class="ctrl"><label for="f4e">허용 폭 ε</label><input type="range" id="f4e" min="0" max="9" step="1" value="3"><output id="f4eo"></output></div>
+  <div class="btns"><button type="button" id="b4a">처음 값으로 (1/x, x = 20, ε = 0.1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>함수 값</span>
+    <span><span class="sw" style="background:var(--r)"></span>극한값 L(점선)</span>
+    <span><span class="sw" style="background:var(--d)"></span>M(허용 폭 안으로 들어서는 x)</span>
+  </div>
+  <div class="read" id="r4"></div>
+  <div class="tbwrap" id="tb4"></div>
+</div>
+<p class="where">가로 눈금은 10 배마다 같은 간격(로그 눈금)입니다. x 가 1 000 000 까지 커지는 모습을 한 그림에 담으려는 것입니다.</p>
+<div class="qna" data-q="곡선이 점근선에 닿으면 점근선이 아닌가요?">점근선이어도 됩니다. 극한의 정의는 f(x) 가 L 의 허용 폭 안에 드는지만 묻고, f(x) 가 L 과 같은 x 가 있는지는 묻지 않습니다. 5장에서 본 y = k/x 는 닿지 않았지만, 닿는 곡선도 같은 정의로 점근선을 가질 수 있습니다.</div>
+<div class="bridge">이제 닿지 않는 끝이 새로운 수를 만들어 내는 경우를 봅니다. 이자를 끝없이 잘게 나누면 얼마를 받을까요?</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>끝없이 잘게 나눈 이자 — 자연상수 e</h2>
+<p>원금 1 을 연이율 100% 로 맡긴다고 하겠습니다. 이자를 1 년에 한 번 주면 1 년 뒤 1 + 1 = 2 입니다. 반년마다 이자 50% 씩 두 번 주면 첫 반년 뒤 1.5 가 되고, 그 1.5 에 다시 50% 가 붙어 (1 + 1/2)² = 2.25 가 됩니다. 이자가 이자를 낳으니 더 자주 나눌수록 더 받습니다. n 번으로 나누면 한 번의 이율이 1/n 이어서 1 년 뒤 금액은 (1 + 1/n)ⁿ 입니다. 하루마다 나누면 n = 365 입니다.</p>
+<p>그렇다면 n 을 끝없이 키우면 금액도 끝없이 커질까요? 밑 1 + 1/n 은 1 에 가까워져서 곱해도 거의 늘지 않고, 지수 n 은 곱하는 횟수를 키웁니다. 줄다리기에서 누가 이기는지는 어림으로 알 수 없어서 계산해 봐야 합니다. 이자율을 일반화해 연이율을 r 로 두고(r = 1 이 100%) 금액 (1 + r/n)ⁿ 을 만져 봅니다. r = −1 은 이자 대신 매번 1/n 씩 깎이는 경우입니다.</p>
+<p>계산에 한 가지 알아 둘 일이 있습니다. 컴퓨터는 1 + r/n 을 약 16 자리까지만 담기 때문에 n 이 10¹⁵ 쯤으로 커지면 r/n 의 끝자리가 잘려 나가 값이 틀어집니다. 아래 읽기 칸은 그래서 두 가지로 계산해 나란히 보입니다. 하나는 식 그대로 1 + r/n 을 만든 뒤 n 번 거듭제곱한 값이고, 다른 하나는 로그를 이용해 잘림을 피한 값입니다(밑이 1 에 아주 가까워도 정확하게 계산됩니다). 두 값이 어긋나는 n 에서는 줄의 성질이 아니라 계산기의 한계가 보이는 것입니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 나눈 횟수 n 을 키우면 (1 + r/n)ⁿ 은 어디로 가는가</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>연이율 r = 1 에서 n 을 1 부터 키워 보세요. 값이 계속 커지는데 한없이 커집니까, 어디선가 멈춥니까? 읽기 칸의 「3 보다 작다」 확인을 보세요.</li>
+      <li>n 이 10¹⁵, 10¹⁶ 일 때 「식 그대로 계산한 값」이 어떻게 되는지 보세요. 로그로 계산한 값과 같습니까?</li>
+      <li>r 을 2, 3, −1 로 바꿔 보세요. 값이 가까워지는 선(점선)은 r 마다 달라지는데, 읽기 칸의 「eʳ」과 어떤 관계입니까?</li>
+    </ol></div>
+  <canvas id="cv5" aria-label="나눈 횟수 n 을 키울 때 (1 + r/n)의 n 제곱이 일정한 수로 모이는 모습을 로그 눈금 가로축에 그린 그림"></canvas>
+  <div class="btns" id="bt5"></div>
+  <div class="ctrl"><label for="f5n">나눈 횟수 n</label><input type="range" id="f5n" min="0" max="15" step="1" value="4"><output id="f5no"></output></div>
+  <div class="btns"><button type="button" id="b5a">처음 값으로 (r = 1, n = 12)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>n 이 커짐에 따른 값</span>
+    <span><span class="sw" style="background:var(--r)"></span>eʳ(점선)</span>
+  </div>
+  <div class="read" id="r5"></div>
+</div>
+<p class="where">가로 눈금은 n 의 로그 눈금(10 배마다 같은 간격)이고, 점은 n = 1, 2, 4, 8, 12, 52, 365, 1 000, 10⁴, 10⁵, 10⁶, 10⁸, 10¹⁰, 10¹², 10¹⁵, 10¹⁶ 에서 찍었습니다.</p>
+<p>r = 1 일 때 값은 커지기는 하지만 3 을 넘지 않고 어떤 수에 가까워졌습니다. 숫자 몇 개를 확인한 이 모습이 정말 한 수에 모인다는 증명은 아니며, 모인다는 증명은 이 장에서 하지 않습니다. 모인다고 받아들이고 그 수에 이름을 붙입니다.</p>
+<div class="eq">
+  <span class="eqlab">자연상수 e</span>
+  <math display="block"><mrow><mi>e</mi><mo>=</mo><munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo stretchy="false">)</mo></mrow><mi>n</mi></msup></mrow></math>
+  <span class="note">이 극한값을 <b>자연상수 e</b> 라 부르고 값은 약 <span id="cE"></span> 입니다. e 는 π 처럼 분수로 쓸 수 없는 수로 알려져 있습니다(1장 <a href="./0002-math01-real-numbers.html#sec5">§5</a> 가 증명 없이 언급한 수).</span>
+</div>
+<p>실험에서 r 을 바꾸면 값이 가까워지는 점선이 eʳ 위에 놓입니다. 연이율이 r 이면 끝없이 잘게 나눈 금액이 e 를 r 번 곱한 값이 된다는 뜻이고, 10장 <a href="./0011-math10-complex-plane.html#sec7d">§7.4</a> 에서 r 자리에 iθ 를 넣은 (1 + iθ/n)ⁿ 으로 만진 것이 바로 이 꼴입니다. 7장 <a href="./0008-math07-exponents-logarithms.html#sec9">§9</a> 는 e 를 밑으로 하는 자연로그를 특별한 로그라 소개하며 그 까닭을 이 장으로 미루었습니다. 지금 말할 수 있는 만큼 말하면, e 는 변화를 다루는 식이 가장 단순해지는 밑이라서 자연스럽다고 불리고, 그 모습은 17장 <a href="../../math.html#scene=ch17_04">「멱법칙」</a>의 (eˣ)′ = eˣ 에서 나옵니다.</p>
+<div class="qna" data-q="밑 1 + 1/n 이 1 에 가까워지니 결국 1 아닌가요?">1 에 가까워지는 것은 맞지만 거듭제곱의 횟수 n 도 함께 늘어납니다. 1.001 을 1000 번 곱하면 약 <span id="cQ"></span> 이 되어 1 보다 훨씬 큽니다. 밑이 1 에 가까워지는 정도와 곱하는 횟수가 늘어나는 정도가 맞물려서 한 수에 모이는 것이 실험 5 의 모습입니다.</div>
+<div class="bridge">극한으로 새로운 수를 만들 수 있다는 것을 보았습니다. 이제 연습으로 확인하고, 심화에서 극한의 도구를 더 봅니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>연습</h2>
+<div class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 정답은 수 하나이거나 보기 하나입니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다. 문제 1~11 이 이 장의 본문에 해당하고, 12~14 는 §7~§9 를 읽은 분을 위한 심화 문제로 §9 아래에 있습니다. 수로 답하는 문제는 다음 규칙으로 적습니다.
+<ul>
+  <li>계산이 끝난 수 하나만 적습니다.</li>
+  <li>분수(5/2, ÷ 도 분수선으로 읽습니다)나 소수(2.5)로 적어도 되고, 소수점은 점이나 쉼표(2,5)로 적어도 됩니다. 음수는 앞에 −(마이너스)를 붙입니다.</li>
+  <li>문제문에 허용 오차가 적힌 문제(10, 14)는 정답에서 그 허용 오차 이내의 수를 받습니다. 그 밖의 문제는 정확한 수여야 하며, 컴퓨터 계산에서 생기는 아주 작은 오차(10⁻⁹ 이하)만 같은 수로 봅니다.</li>
+  <li>앞자리가 0 이 아니고 쉼표 뒤가 세 자리인 수(1,830)는 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요(0,960 처럼 앞자리가 0 이면 소수 0.96 으로 읽습니다). 화면의 큰 수는 읽기 쉽게 세 자리마다 얇은 공백을 두었지만, 답에는 공백 없이 붙여 적습니다.</li>
+  <li>끝의 점(10.)과 앞의 +(+10)는 그냥 읽지만, 끝의 쉼표(10,)와 곱셈 기호는 읽지 않습니다.</li>
+</ul></div>
+<div id="exA"></div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 — 복잡한 식을 양옆에서 끼우면, 샌드위치 정리</h2>
+<p>f(x) = x · sin(1/x) 의 x = 0 근처를 보겠습니다. x = 0 은 1/x 때문에 넣을 수 없습니다. 8장 <a href="./0009-math08-trigonometric-functions.html#sec5">§5</a> 의 사인 곡선처럼 sin 은 −1 과 1 사이를 오가는데, 안의 1/x 는 x 가 0 에 가까워질수록 끝없이 커져서 sin(1/x) 는 점점 더 빠르게 위아래를 오갑니다. sin(1/x) 만 보면 한 수에 모일 것 같지 않습니다. 여기에 x 가 곱해져 있으면 어떻게 될까요? 식으로는 풀어지지 않으니 다른 길이 필요합니다.</p>
+<p>길은 이렇습니다. 어떤 값이든 sin 은 −1 이상 1 이하이므로 −|x| ≤ x · sin(1/x) ≤ |x| 입니다. 가운데 함수를 모르는 채로, 위아래를 단순한 두 함수 |x| 와 −|x| 로 막았습니다. 두 벽이 모두 0 에 가까워지면 그 사이에 낀 함수도 갈 곳이 없습니다. 이 생각에 이름을 붙입니다.</p>
+<div class="eq">
+  <span class="eqlab">샌드위치 정리</span>
+  <span class="note" style="margin:0 0 .3rem">a 근처의 x (x ≠ a) 에서 g(x) ≤ f(x) ≤ h(x) 이고, g 와 h 의 극한이 같은 L 이면</span>
+  <math display="block"><mrow><munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mi>a</mi></mrow></munder><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>L</mi></mrow></math>
+  <span class="note">이유는 §3 의 약속에서 바로 나옵니다. 허용 폭 ε 를 정하면 g 도 h 도 L 의 폭 안에 들게 하는 x 의 범위가 각각 있고, 그 두 범위 가운데 더 좁은 쪽 안에서는 L − ε &lt; g(x) ≤ f(x) ≤ h(x) &lt; L + ε 이어서 f(x) 도 폭 안에 듭니다.</span>
+</div>
+<p>그러므로 x · sin(1/x) 의 x → 0 극한은 0 입니다(양옆의 −|x| 와 |x| 가 0 으로 가기 때문). 또 하나 중요한 예가 sin x / x 입니다. 이 식도 x = 0 에서 0 ÷ 0 꼴이라 약분이 되지 않습니다. x 가 라디안일 때(8장 <a href="./0009-math08-trigonometric-functions.html#sec4">§4</a>) 0 &lt; |x| &lt; π/2 에서 cos x ≤ sin x / x ≤ 1 이 성립한다는 사실을 쓰면, 양옆 cos x 와 1 이 모두 1 로 가므로 sin x / x 의 극한이 1 입니다. 이 부등식이 나오는 까닭(단위원에서 세 도형의 넓이 비교)은 이 장에서 보이지 않고, 미적분 트랙 <a href="../../calclab/labs/0004-calc02-limits-continuity.html#sA">「끼임정리」</a>에서 그림으로 따라갑니다. 이 장에서는 부등식이 맞는지를 아래 표에서 숫자로 시험하고, x → 0 에서 cos x 가 1 로 간다는 것도 표로 확인합니다. 이 극한은 17장 <a href="../../math.html#scene=ch17_04">미분</a>에서 sin x 를 미분할 때 다시 쓰입니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 양옆 벽 사이에 끼인 함수</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>첫 함수에서 x 를 1 부터 0.001 까지 줄여 보세요. 화면의 확대 범위가 따라 줄어듭니다. 함수는 얼마나 빠르게 위아래를 오가는데도 두 벽 사이를 벗어납니까?</li>
+      <li>읽기 칸의 표에서 모든 x 에 대해 「벽 ≤ f ≤ 벽」이 맞는지, 벽과 f 가 L 에서 떨어진 거리가 x 와 함께 어떻게 줄어드는지 보세요.</li>
+      <li>두 번째 함수 sin x / x 로 바꿔 아래 벽 cos x 와 위 벽 1 사이에 f 가 놓이는지, 값이 1 에 가까워지는지 보세요.</li>
+    </ol></div>
+  <canvas id="cv6" aria-label="x 가 0 에 가까워질 때 함수와 그 위아래를 막는 두 벽을 그린 그림"></canvas>
+  <div class="btns" id="bt6"></div>
+  <div class="ctrl"><label for="f6x">x (화면은 0 부터 1.5x 까지)</label><input type="range" id="f6x" min="0" max="9" step="1" value="3"><output id="f6xo"></output></div>
+  <div class="btns"><button type="button" id="b6a">처음 값으로 (x · sin(1/x), x = 0.1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>함수</span>
+    <span><span class="sw" style="background:var(--b)"></span>위아래 벽</span>
+    <span><span class="sw" style="background:var(--r)"></span>선택한 x 에서의 점</span>
+  </div>
+  <div class="read" id="r6"></div>
+  <div class="tbwrap" id="tb6"></div>
+</div>
+<div class="qna" data-q="표에서 벽 사이에 있다고 확인하면 그것으로 정리가 증명된 건가요?">아닙니다. 표는 열 개의 x 에서 부등식이 맞는지 본 시험입니다. 정리의 증명은 위 설명처럼 허용 폭의 약속에서 나오고, 부등식 자체가 모든 x 에서 맞는지는 sin 의 성질(−1 이상 1 이하)에서 나옵니다. 표와 그림은 그 이유를 눈으로 따라가게 돕는 것입니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>심화 — 끊기지 않는 곡선은 중간 높이를 건너뛰지 못한다, 연속과 사잇값 정리</h2>
+<p>§3 의 세 함수는 x = a 에서 모두 「이상」했습니다. 첫 함수는 f(1) 이 없었고, 두 번째 함수는 극한이 없었고, 세 번째 함수는 극한값 2 와 함숫값 4 가 달랐습니다. 반대로 이상하지 않은 점을 극한으로 정의해 보겠습니다. 점 a 에서 함수가 <b>연속</b>이라는 것은 세 가지가 모두 성립하는 것입니다. 1) f(a) 가 있습니다. 2) x → a 의 극한이 있습니다. 3) 그 극한값이 f(a) 와 같습니다. 이 셋을 한 줄로 쓰면 lim f(x) = f(a) 입니다. 모든 점에서 연속인 함수를 연속함수라 하고, 연속함수의 그래프는 펜을 떼지 않고 그릴 수 있습니다. 직관은 17장 <a href="../../math.html#scene=ch17_02">「연속」</a>에서, 정밀한 정의는 25장 <a href="../../math.html#scene=ch25_03">「연속의 엄밀한 정의」</a>에서 이어집니다.</p>
+<p>이 성질이 만드는 가장 쓸모 있는 결과가 <b>사잇값 정리</b>입니다. 구간 [a, b] 에서 연속인 함수의 양 끝 값이 f(a) &lt; 0 &lt; f(b) 처럼 0 을 사이에 두고 있으면, 그 구간 안에 f(c) = 0 인 c 가 있다는 것입니다(부호가 반대여도 같고, 0 대신 f(a) 와 f(b) 사이의 어떤 값이어도 같습니다). 끊기지 않고 아래에서 위로 올라가는 곡선은 0 이라는 높이를 건너뛸 수 없기 때문입니다. 7장 <a href="./0008-math07-exponents-logarithms.html#sec5">§5</a> 에서 「끊기지 않는 곡선이라 높이 1000 을 건너뛰지 못한다」고 받아들였던 직관이 이 정리의 모양입니다(2ˣ 가 연속이라는 것은 이 장에서 보이지 않았습니다). 증명은 실수에 빈자리가 없다는 1장 <a href="./0002-math01-real-numbers.html#sec5">§5</a> 의 성질에 기대고, 이 장에서는 하지 않고 받아 씁니다.</p>
+<p>이 정리는 근이 있다는 것만 알려 줄 뿐 어디 있는지는 말해 주지 않습니다. 근이 든 구간을 반으로 나눠 가며 좁히는 방법이 <b>이분법</b>입니다. 가운데 점 m 에서 f(m) 의 부호를 보고, 양 끝의 부호가 반대인 쪽 절반만 남깁니다. 남긴 절반에도 정리가 그대로 쓰이므로 근이 그 안에 있고, 구간 길이는 한 번 나눌 때마다 절반이 됩니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 구간을 반으로 나누며 근을 가두기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>첫 함수에서 나눈 횟수 k 를 0 부터 20 까지 올려 보세요. 구간의 길이가 한 번마다 어떻게 변하고, 양 끝의 부호는 어떻게 유지됩니까?</li>
+      <li>두 번째 함수 x − cos x 에서도 같은 일이 생기는지 보세요(x 는 라디안).</li>
+      <li>세 번째 함수 (0.6 에서 −1 이 1 로 점프)로 바꿔 보세요. 양 끝의 부호는 반대로 유지되는데 f 가 0 인 점이 있습니까? 어느 조건이 깨졌습니까?</li>
+    </ol></div>
+  <canvas id="cv7" aria-label="구간 [0, 1] 에서 함수의 그래프와, 반으로 나누어 좁혀진 근을 품은 구간을 보여 주는 그림"></canvas>
+  <div class="btns" id="bt7"></div>
+  <div class="ctrl"><label for="f7k">나눈 횟수 k</label><input type="range" id="f7k" min="0" max="20" step="1" value="3"><output id="f7ko"></output></div>
+  <div class="btns"><button type="button" id="b7a">처음 값으로 (x³ + x − 1, k = 3)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>함수</span>
+    <span><span class="sw" style="background:var(--b)"></span>근을 품은 구간 [왼쪽 끝, 오른쪽 끝]</span>
+  </div>
+  <div class="read" id="r7"></div>
+</div>
+<div class="qna" data-q="구간을 계속 줄이면 결국 근을 정확히 찾나요?">구간 길이가 한 번마다 절반이 되어 어떤 폭보다도 작아지니, 근은 얼마든지 좁은 구간에 갇힙니다. 그렇다고 어느 단계에서 근을 정확히 밟는다는 보장은 없습니다. 실험 7 의 첫 함수의 근은 소수로 끝나지 않는 수여서 구간 끝이 근과 같아지는 일은 없고, 가두는 폭만 한없이 줄어듭니다.</div>
+<p class="where">미적분 트랙 <a href="../../calclab/labs/0004-calc02-limits-continuity.html#sB">「사이값 정리」</a>에서 같은 정리를 그림과 함께 한 번 더 따라갈 수 있습니다.</p>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>심화 — e 를 만드는 두 번째 길, 그리고 이 장에서 다루지 않은 것</h2>
+<p>§5 의 (1 + 1/n)ⁿ 은 e 로 느리게 갑니다. 실험 5 에서 n = 12 일 때 값이 <span id="cT12"></span> 쯤이었으니, 소수 몇 자리를 얻으려면 n 이 아주 커야 합니다. e 에 훨씬 빨리 가는 다른 줄이 있습니다. 자연수 j 에 대해 j! (j 계승)를 1 × 2 × … × j 로 정하고 0! = 1 로 둡니다. 그러면 1 + 1 + 1/2! + 1/3! + 1/4! + … 의 부분합이 같은 수 e 로 모입니다.</p>
+<div class="eq">
+  <span class="eqlab">e 를 만드는 두 번째 줄</span>
+  <math display="block"><mrow><mi>e</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mo>!</mo></mrow></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><mn>3</mn><mo>!</mo></mrow></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><mn>4</mn><mo>!</mo></mrow></mfrac><mo>+</mo><mo>⋯</mo></mrow></math>
+  <span class="note">아래 표의 합이 숫자로 e 에 모이는 모습을 확인합니다.</span>
+</div>
+<div class="tbwrap" id="tb9"></div>
+<p>j 가 커질수록 합은 j 번째 항까지 더했을 때 e 와의 거리가 (1 + 1/n)ⁿ 의 같은 번호 n = j 에서보다 훨씬 작아집니다. 두 줄이 같은 수로 가는 이유는 줄거리만 말하면 이렇습니다. (1 + 1/n)ⁿ 을 15장 <a href="../../math.html#scene=ch15_05">「이항정리」</a>로 펼치면 j 번째 항이 (1/j!)(1 − 1/n)(1 − 2/n)⋯ 꼴이 되고, n 이 커지면 괄호들이 모두 1 로 가서 1/j! 이 남습니다. 이 과정은 극한의 순서를 바꾸는 일이라 엄밀한 증명은 이 장 밖입니다. 표는 두 줄이 같은 수로 가는 모습을 시험하는 숫자입니다.</p>
+<div class="qna" data-q="두 줄이 같은 수로 간다는 것을 표만으로 믿어도 되나요?">표는 j = 10 까지의 시험이어서 믿음의 근거가 아니라 확인입니다. 근거는 위의 줄거리, 곧 이항정리로 펼친 항이 1/j! 로 가는 것입니다. 이 장은 그 줄거리를 증명하지 않으므로 두 줄이 같은 수로 간다는 것은 이 장에서 받아들이는 사실입니다.</div>
+<h3>이 장에서 다루지 않은 것</h3>
+<p>이 장의 극한만으로는 닿지 않는 것도 밝혀 둡니다. 이웃한 항의 비로 급수가 수렴하는지를 가리고, x 를 넣은 급수가 어느 x 에서 수렴하는지(수렴반경)를 정하는 일은 급수에 x 가 들어가는 단계가 필요해서 미적분 트랙 <a href="../../calclab/labs/0013-calc11-sequences-series.html#sA">「이웃 항의 비로 가르기」</a>에서 다룹니다. 제곱수의 역수를 모두 더한 값(바젤 문제)은 sin 을 다항식처럼 펼치는 도구가 필요해서 18장 <a href="../../math.html#scene=ch18_05">「테일러 근사」</a>를 거친 뒤에야 따라갈 수 있고, 장면형 심화 <a href="../../math.html#scene=math_br_basel">「바젤 문제」</a>에 정리되어 있습니다.</p>
+
+<div id="exB"></div>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>이 장의 착지 — 하나의 말이 네 번 쓰였다</h2>
+<p class="where">처음의 네 물음으로 돌아갑니다. 닿지 않는 줄의 끝을 한 수로 말할 수 있나, 값이 없는 자리 근처의 모습을 말할 수 있나, x 를 끝없이 키울 때 곡선이 가까워지는 선은 무엇인가, 끝없이 잘게 나눈 이자는 어떤 수가 되나.</p>
+<div class="bridge">이 장이 그 답입니다. 13장이 허용 폭으로 읽었던 「가까워진다」는 수열에서 「어느 번호부터 그 뒤 모든 항이 L 에서 폭 안」으로 정리되어 수렴과 극한값이 되었고(§1), 이 약속을 지킬 L 이 없는 줄은 한없이 커지거나 오가는 발산이었습니다(§2). 같은 말이 함수에서는 「a 에 충분히 가까운 x 모두에서 f(x) 가 폭 안」이 되어 값이 없는 자리에서도 극한을 말하게 했고, 좌극한과 우극한이 다르면 극한이 없었으며 0 ÷ 0 꼴은 이름일 뿐이었습니다(§3). x 를 끝없이 키울 때는 「M 보다 큰 x 모두에서 폭 안」이 되어 수평 점근선이 정의되었습니다(§4). 이자를 끝없이 잘게 나눈 (1 + 1/n)ⁿ 은 한 수에 모여 e 라는 이름을 얻었습니다(§5). 심화에서는 복잡한 식을 양옆에서 끼워 극한을 정했고(§7), 연속이라는 이름과 사잇값 정리를 얻었으며(§8), e 에 더 빨리 가는 줄을 보았습니다(§9).</div>
+<p>정리하면 다음 표와 같습니다.</p>
+<div class="tbwrap"><table>
+<tr><th>상황</th><th class="l">약속(허용 폭 ε 마다)</th><th class="l">기호</th></tr>
+<tr><td>수열</td><td class="l">n₀ 부터 그 뒤 모든 항이 L 에서 ε 보다 가깝다</td><td class="l">lim<sub>n→∞</sub> aₙ = L</td></tr>
+<tr><td>한 점 a</td><td class="l">a 에 충분히 가까운 x (x ≠ a) 모두에서 f(x) 가 L 에서 ε 보다 가깝다</td><td class="l">lim<sub>x→a</sub> f(x) = L</td></tr>
+<tr><td>x 를 끝없이 키움</td><td class="l">M 보다 큰 모든 x 에서 f(x) 가 L 에서 ε 보다 가깝다</td><td class="l">lim<sub>x→∞</sub> f(x) = L</td></tr>
+</table></div>
+<p>가까워지는 L 이 없는 경우도 정리합니다. 한없이 커지거나 오가는 줄은 발산이고(§2), 좌극한과 우극한이 다른 함수는 그 점에서 극한이 없습니다(§3).</p>
+<h3>15장으로 건너가는 다리</h3>
+<p>이 장은 끝없이 가는 일을 다루었습니다. 15장 <a href="../../math.html#scene=ch15_01">「순열·조합」</a>은 방향을 돌려 유한한 경우의 수를 빠짐없이 세는 일을 합니다. 두 이야기는 이 장 §9 에서 한 번 만났습니다. (1 + 1/n)ⁿ 을 펼칠 때 필요한 이항정리가 15장의 마지막 주제입니다.</p>
+<p><a href="../../math.html#scene=ch15_01"><b>▶ 15장 「순열·조합」으로 가기</b></a></p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0014-math13-sequences.html">← 이전 (13장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* 수학 실험실 · 14장 극한 */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),code:cv('--code')};}
+function rgba(h,a){h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=typeof r==='function'?Math.round(r(W,mob)):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,F:13,mob:mob,col:COL()};}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function fm(v,d){if(v==null||!isFinite(v))return '—';d=d==null?3:d;var t=(+v).toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/0+$/,'').replace(/\.$/,'');if(t==='-0'||t==='0')return '0';return t.replace('-','−');}
+function pr(v,d){var q=fm(v,d);return q.charAt(0)==='−'?'('+q+')':q;}
+function sci(v,d){if(v==null||!isFinite(v))return '—';if(v===0)return '0';var a=Math.abs(v);if(a>=0.01&&a<1e6)return fm(v,a<1?(d||3)+1:(d||3));
+  var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),sg=e<0?'⁻':'',ds=String(Math.abs(e)).split('').map(function(c){return SUP.charAt(+c);}).join('');return fm(m,d||2)+' × 10'+sg+ds;}
+function sg(v){return v<0?'−'+(-v):String(v);}
+function pg(v){return v<0?'(−'+(-v)+')':String(v);}
+function J(s,p){var d=String(s).replace(/[^0-9]/g,'').slice(-1),b='013678'.indexOf(d)>=0,m={'을':['을','를'],'를':['을','를'],'은':['은','는'],'는':['은','는'],'와':['과','와'],'과':['과','와'],'이':['이','가'],'가':['이','가']}[p];return s+' '+m[b?0:1];}
+function PJ(s,p){return J(s,p).slice(String(s).length+1);}
+function RO(s){var d=String(s).replace(/[^0-9]/g,'').slice(-1);return '036'.indexOf(d)>=0?'으로':'로';}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function isqrt(n){var s=Math.floor(Math.sqrt(n));while(s*s>n)s--;while((s+1)*(s+1)<=n)s++;return s;}
+function T(g,s,X,Y,col,al,bold){var x=g.x;x.save();x.font=(bold?'700 ':'')+g.F+'px '+FONT;x.textBaseline='middle';x.lineJoin='round';
+  s=fj(s);var w=x.measureText(s).width,a=al||'left',l=a==='left'?X:(a==='right'?X-w:X-w/2);
+  if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));
+  x.textAlign='left';x.lineWidth=5;x.strokeStyle=g.col.card;x.strokeText(s,l,Y);x.fillStyle=col;x.fillText(s,l,Y);x.restore();return {l:l,r:l+w,y:Y};}
+function arrow(g,x1,y1,x2,y2,col,w){var x=g.x;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();}
+function dot(g,X,Y,r,col,ring){var x=g.x;x.beginPath();x.arc(X,Y,r,0,7);if(ring){x.strokeStyle=col;x.lineWidth=3;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-r);x.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);x.lineTo(X+r,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath();}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function sv(id){var el=$(id),st=parseFloat(el.step)||1,v=parseFloat(el.value);return +(Math.round(v/st)*st).toFixed(8);}
+function btnRow(id,names,fn,sel){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===sel?'true':'false')+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});fn(i);});}
+function pj(tail){var ch=tail.charAt(tail.length-1),b=false,r=false;
+  if(ch>='0'&&ch<='9'){b='013678'.indexOf(ch)>=0;r='178'.indexOf(ch)>=0;}
+  else if('₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)>=0){var q='₀₁₂₃₄₅₆₇₈₉'.indexOf(ch);b='013678'.indexOf(String(q))>=0;r='178'.indexOf(String(q))>=0;}
+  else if('²³'.indexOf(ch)>=0){b=true;r=false;}
+  else if(/[lmnrLMNR]/.test(ch)){b=true;r=/[lrLR]/.test(ch);}
+  return {b:b,r:r};}
+function fj(s){return String(s).replace(/((?:\([^()]*\)|[0-9A-Za-zψπ₀-₉θαβφ°′²³])(?:<\/b>)?) (으로|로|을|를|은|는|이|가|와|과)(?=[\s,.)\]:<]|$)/g,function(m,d,p){var dd=d.replace('</b>',''),inner=dd.charAt(0)==='('?dd.slice(1,-1).replace(/[^0-9A-Za-z₀-₉²³]/g,''):dd;if(!inner)return m;var z=/′\)?$/.test(dd)?{b:true,r:false}:pj(inner),b=z.b,r=z.r;
+  var k={'을':b?'을':'를','를':b?'을':'를','은':b?'은':'는','는':b?'은':'는','이':b?'이':'가','가':b?'이':'가','와':b?'과':'와','과':b?'과':'와','로':(r||!b)?'로':'으로','으로':(r||!b)?'로':'으로'}[p];return d+' '+k;});}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=fj(html);}
+function out(id,t){var e=$(id);if(e)e.textContent=fj(t);}
+function row(a){return a.map(function(r){return '<div class="row">'+r+'</div>';}).join('');}
+function fr(n,d){if(d<0){n=-n;d=-d;}var g0=gcd(n,d)||1;return {n:n/g0,d:d/g0};}
+function fadd(p,q){return fr(p.n*q.d+q.n*p.d,p.d*q.d);}
+function fstr(f){return f.d===1?sg(f.n):sg(f.n)+'/'+f.d;}
+function fi(n){return {n:n,d:1};}
+function fmul(p,q){return fr(p.n*q.n,p.d*q.d);}
+function fsub(p,q){return fadd(p,{n:-q.n,d:q.d});}
+function fval(p){return p.n/p.d;}
+function fp(p){return p.n<0?'('+fstr(p)+')':fstr(p);}
+function feq(p,q){return p.n===q.n&&p.d===q.d;}
+function ri(v){return Math.round(v*1e9)/1e9;}
+function base2(same,txt){return '<div class="row"><span>'+(same?'지금은 처음 값('+txt+')입니다.':'지금은 처음 값에서 옮겨 놓은 값입니다. 「처음 값으로」 단추로 돌아갑니다.')+'</span></div>';}
+function exq(v,d){var t=fm(v,d);if(t==='—')return false;return Math.abs(parseFloat(t.replace('−','-'))-v)<=1e-12*Math.max(1,Math.abs(v));}
+function Ed(v,d){return (exq(v,d)?'= ':'≈ ')+fm(v,d);}
+function Pt(x,y,d){d=d==null?3:d;return (exq(x,d)&&exq(y,d)?'= ':'≈ ')+'('+fm(x,d)+', '+fm(y,d)+')';}
+function actBtns(id,names,fns){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'">'+n+'</button>';});$(id).innerHTML=h;
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fns[+b.getAttribute('data-i')]();});}
+function setAB(ids,vals){ids.forEach(function(id,i){var el=$(id);setv(id,clamp(vals[i],parseFloat(el.min),parseFloat(el.max)));});}
+function nb(t){return String(t).replace(/ /g,'\u00a0');}
+function setS(id,v){var el=$(id),mn=parseFloat(el.min),mx=parseFloat(el.max),st=parseFloat(el.step)||1;el.value=String(clamp(Math.round(v/st)*st,mn,mx));}
+var PI=Math.PI;
+function rad(t){return t*PI/180;}
+function sqs(n){if(n===0)return '0';var r=isqrt(n);return r*r===n?'√'+n+' = '+r:'√'+n+' ≈ '+fm(Math.sqrt(n),3);}
+function sq2(v){return pg(v)+'²';}
+function z0(v){return Math.abs(v)<1e-12?0:v;}
+function lbox(g,s0,X,Y,al,sz,bold){var x=g.x,w;x.save();x.font=(bold?'700 ':'')+sz+'px '+FONT;w=x.measureText(fj(s0)).width;x.restore();
+  var l=al==='left'?X:(al==='right'?X-w:X-w/2);if(l+w>g.W-3)l=g.W-3-w;if(l<3)l=3;Y=Math.max(9,Math.min(g.H-9,Y));return {l:l,r:l+w,t:Y-8,b:Y+8};}
+function hit2(A,B){return !(A.r<B.l||A.l>B.r||A.b<B.t||A.t>B.b);}
+function sup(n){return String(n).split('').map(function(c){return c==='-'?'⁻':SUP.charAt(+c);}).join('');}
+function gp(v){var a=Math.abs(Math.round(v)),s=String(a);if(a>=10000)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');return (v<0?'−':'')+s;}
+function dx(v){var a=Math.abs(v),d;for(d=0;d<=9;d++){if(Math.abs(+(a.toFixed(d))-a)<=(d<=6?2e-14*Math.max(1,a):6e-15*a)&&(d<=6||(a<1?0:Math.floor(Math.log(a)/Math.LN10)+1)+d<=12))return d;}return -1;}
+function fv(v){var a=Math.abs(v),d;if(a>=1e7||(a>0&&a<0.001))return sci(v,3);if(a>=10000&&Math.abs(v-Math.round(v))<1e-9*a)return gp(v);d=dx(v);return fm(v,d>=0?d:6);}
+function exv(v){var a=Math.abs(v);if(a===0)return true;return a>=0.001&&a<1e7&&dx(v)>=0;}
+function ap(v){return (exv(v)?'':'약 ')+fv(v);}
+function lst(arr){return arr.map(fv).join(', ')+(arr.every(exv)?'':' (소수 여섯 자리에서 반올림한 값)');}
+function N6(v){return (exv(v)?'= ':'≈ ')+fv(v);}
+function near(a,b){return Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));}
+function ticks(lo,hi,cnt){var span=(hi-lo)||1,raw=span/cnt,mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),q=raw/mag,st=(q<1.5?1:q<3.5?2:q<7.5?5:10)*mag,o=[],v=Math.ceil(lo/st-1e-9)*st;
+  for(;v<=hi+st*1e-6;v+=st)o.push(Math.round(v/st)*st);return {st:st,v:o};}
+function tt(v){if(Math.abs(v)<1e-12)return '0';return Math.abs(v)>=1e5?sci(v,2):fv(v);}
+
+/* ── 이 장의 도구 ── */
+var EPS=[0.5,0.3,0.2,0.1,0.05,0.02,0.01,0.005,0.002,0.001];
+function sb(n){return String(n).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'.charAt(+c);}).join('');}
+function fz(v){if(v==null||!isFinite(v))return '—';v=z0(v);if(v===0)return '0';var a=Math.abs(v);if(a<1e-6||a>=1e7)return sci(v,3);return fm(v,9);}
+function f12(v){if(v==null||!isFinite(v))return '—';v=z0(v);var a=Math.abs(v);if(a>=1e7)return sci(v,3);return fm(v,12);}
+function padB(b,q){return {l:b.l-q,r:b.r+q,t:b.t-q,b:b.b+q};}
+function nl(n){if(n>=1e7)return '10'+sup(Math.round(Math.log(n)/Math.LN10));return gp(n);}
+function lab(g,pl,s,X,Y,cands,col,bold,F){g.F=F||12;var best=null,i,c,al,bx;
+  for(i=0;i<cands.length;i++){c=cands[i];al=c[2]||'left';bx=padB(lbox(g,s,X+c[0],Y+c[1],al,g.F,bold),2);
+    if(pl.every(function(q){return !hit2(bx,q);})){best=c;break;}}
+  if(!best)best=cands[0];al=best[2]||'left';bx=padB(lbox(g,s,X+best[0],Y+best[1],al,g.F,bold),2);pl.push(bx);
+  T(g,s,X+best[0],Y+best[1],col,al,bold);}
+function dotBox(X,Y,r){return {l:X-r,r:X+r,t:Y-r,b:Y+r};}
+function AX(cid,ar,xmin,xmax,ymin,ymax,xt,xtitle,Lm){
+  var g=G(cid,function(W){return Math.max(240,W*ar);}),x=g.x,k=g.col,L=Lm||58,R=14,Tp=14,Bm=44,pw=g.W-L-R,ph=g.H-Tp-Bm;
+  var P={g:g,x:x,k:k,L:L,pw:pw,ph:ph,Tp:Tp,xmin:xmin,xmax:xmax,ymin:ymin,ymax:ymax,
+    X:function(v){return L+(v-xmin)/(xmax-xmin)*pw;},Y:function(v){return Tp+ph-(v-ymin)/(ymax-ymin)*ph;}};
+  var t=ticks(ymin,ymax,4),lastR=-1e9;
+  x.save();x.strokeStyle=k.gr;x.lineWidth=1;x.font='12px '+FONT;x.fillStyle=k.soft;x.textAlign='right';x.textBaseline='middle';
+  t.v.forEach(function(v){var Y=P.Y(v);x.beginPath();x.moveTo(L,Y);x.lineTo(L+pw,Y);x.stroke();x.fillText(tt(v),L-5,Y);});
+  x.textAlign='center';x.textBaseline='top';
+  xt.forEach(function(q){var X=P.X(q.v),w=x.measureText(q.l).width;x.beginPath();x.moveTo(X,Tp);x.lineTo(X,Tp+ph);x.stroke();
+    if(X-w/2>lastR+6&&X+w/2<g.W-2){x.fillText(q.l,X,Tp+ph+5);lastR=X+w/2;}});
+  x.strokeStyle=k.ax;x.lineWidth=1.5;
+  if(ymin<0&&ymax>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+pw,P.Y(0));x.stroke();}
+  if(xmin<0&&xmax>0){x.beginPath();x.moveTo(P.X(0),Tp);x.lineTo(P.X(0),Tp+ph);x.stroke();}
+  x.restore();g.F=12;T(g,xtitle,L+pw/2,g.H-10,k.soft,'center',false);return P;}
+function clipP(P){P.x.save();P.x.beginPath();P.x.rect(P.L,P.Tp,P.pw,P.ph);P.x.clip();}
+function unclip(P){P.x.restore();}
+function pdot(P,X,Y,r,col){var x=P.x;x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=col;x.fill();x.strokeStyle=P.k.card;x.lineWidth=1.5;x.stroke();}
+function ring(P,X,Y,r,col,fill){var x=P.x;x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=fill||P.k.card;x.fill();x.strokeStyle=col;x.lineWidth=2.2;x.stroke();}
+function hl(P,v,col,dash,w){var x=P.x,Y=P.Y(v);x.save();x.strokeStyle=col;x.lineWidth=w||2;if(dash)x.setLineDash([6,5]);x.beginPath();x.moveTo(P.L,Y);x.lineTo(P.L+P.pw,Y);x.stroke();x.restore();}
+function vl(P,v,col,dash,w){var x=P.x,X=P.X(v);x.save();x.strokeStyle=col;x.lineWidth=w||2;if(dash)x.setLineDash([6,5]);x.beginPath();x.moveTo(X,P.Tp);x.lineTo(X,P.Tp+P.ph);x.stroke();x.restore();}
+function poly(P,pts,col,w){var x=P.x,i,pen=false;x.save();x.strokeStyle=col;x.lineWidth=w||2.4;x.lineJoin='round';x.beginPath();
+  for(i=0;i<pts.length;i++){var p=pts[i];if(p===null||!isFinite(p[1])){pen=false;continue;}if(!pen){x.moveTo(P.X(p[0]),P.Y(p[1]));pen=true;}else x.lineTo(P.X(p[0]),P.Y(p[1]));}x.stroke();x.restore();}
+function guide(P,X,Y,col){var x=P.x,y0=(P.ymin<0&&P.ymax>0)?P.Y(0):P.Tp+P.ph;x.save();x.strokeStyle=rgba(col,0.6);x.lineWidth=1.2;x.setLineDash([3,4]);
+  x.beginPath();x.moveTo(X,y0);x.lineTo(X,Y);x.lineTo(P.L,Y);x.stroke();x.restore();}
+function tbl(head,rows,hi){var h='<table><tr>'+head.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
+  rows.forEach(function(r,i){h+='<tr>'+r.map(function(c){return '<td>'+(i===hi?'<b>'+c+'</b>':c)+'</td>';}).join('')+'</tr>';});return h+'</table>';}
+
+/* ── 실험 1 · 수열의 수렴과 허용 폭 ── */
+var SEQ1=[
+  {t:'aₙ = 1 + 1/n',L:1,f:function(n){return 1+1/n;},D:function(n){return 1/n;},dt:'1/n'},
+  {t:'aₙ = (−1)ⁿ/n',L:0,f:function(n){return (n%2?-1:1)/n;},D:function(n){return 1/n;},dt:'1/n'},
+  {t:'aₙ = 3 − (1/2)ⁿ',L:3,f:function(n){return 3-Math.pow(0.5,n);},D:function(n){return Math.pow(0.5,n);},dt:'(1/2)ⁿ'},
+  {t:'aₙ = 짝수 번째는 2, 홀수 번째는 2 + 1/n',L:2,f:function(n){return 2+(n%2?1/n:0);},D:function(n){return n%2?1/n:0;},dt:'짝수 번째는 0, 홀수 번째는 1/n'}];
+var MD1=0;
+function scan1(s,eps){var nf=0,last=0,n;for(n=1;n<=20000;n++){var ins=s.D(n)<eps;if(ins&&!nf)nf=n;if(!ins)last=n;}return {nf:nf,n0:last+1,last:last};}
+function draw1(){
+  var s=SEQ1[MD1],ei=sv('f1e'),eps=EPS[ei],V=sv('f1v'),n,i,items=[],vals=[];out('f1eo',fm(eps,3));out('f1vo',String(V));
+  var sc=scan1(s,eps),nf=sc.nf,n0=sc.n0;
+  for(n=1;n<=V;n++){vals.push(s.f(n));if(!near(Math.abs(s.f(n)-s.L),s.D(n)))throw new Error('D1');}
+  var lo=Math.min(s.L-eps,Math.min.apply(null,vals)),hi=Math.max(s.L+eps,Math.max.apply(null,vals)),pd=(hi-lo)*0.14;lo-=pd;hi+=pd;
+  var xt=[];ticks(1,V,6).v.forEach(function(v){if(v>=1)xt.push({v:v,l:String(v)});});
+  var P=AX('cv1',0.62,0,V+1,lo,hi,xt,'번호 n'),x=P.x,k=P.k,g=P.g,pl=[],r=V>40?3:4;
+  clipP(P);x.fillStyle=rgba(k.f,0.13);x.fillRect(P.L,P.Y(s.L+eps),P.pw,P.Y(s.L-eps)-P.Y(s.L+eps));unclip(P);
+  hl(P,s.L+eps,rgba(k.f,0.7),true,1.3);hl(P,s.L-eps,rgba(k.f,0.7),true,1.3);hl(P,s.L,k.r,true,1.8);
+  if(n0<=V)vl(P,n0-0.5,k.r,true,1.5);
+  for(n=1;n<=V;n++)pl.push(dotBox(P.X(n),P.Y(s.f(n)),r+2));
+  for(n=1;n<=V;n++)pdot(P,P.X(n),P.Y(s.f(n)),r,n<n0?k.b:k.r);
+  if(nf<n0&&nf<=V)ring(P,P.X(nf),P.Y(s.f(nf)),r+3.5,k.d,'rgba(0,0,0,0)');
+  if(n0<=V)lab(g,pl,'n₀ = '+n0,P.X(n0-0.5),P.Tp+8,[[5,0,'left'],[-5,0,'right']],k.r,true);
+  lab(g,pl,'L = '+fm(s.L,3),P.L+P.pw-4,P.Y(s.L),[[0,-11,'right'],[0,11,'right'],[-70,-11,'right']],k.r,true);
+  lab(g,pl,'L + ε = '+fm(s.L+eps,4),P.L+P.pw-4,P.Y(s.L+eps),[[0,-11,'right'],[0,11,'right'],[-110,-11,'right']],k.soft,false,11);
+  lab(g,pl,'L − ε = '+fm(s.L-eps,4),P.L+P.pw-4,P.Y(s.L-eps),[[0,11,'right'],[0,-11,'right'],[-110,11,'right']],k.soft,false,11);
+  items.push(base2(MD1===0&&ei===3&&V===20,'수열 1 + 1/n, ε = 0.1, 항 20 개'));
+  items.push('<span>줄의 규칙 : '+s.t+', 가까워지는 수 L = '+fm(s.L,3)+', 항과 L 의 거리 = '+s.dt+'</span>');
+  items.push('<span>허용 폭 ε = '+fm(eps,3)+' 이므로 폭 안은 '+fm(s.L-eps,4)+' 보다 크고 '+fm(s.L+eps,4)+' 보다 작은 값입니다.</span>');
+  if(nf===n0)items.push('<span>처음으로 폭 안에 든 항과 n₀ 이 같은 번호 '+n0+' 입니다. 이 줄은 한 번 폭 안에 들어오면 다시 나가지 않습니다.</span>');
+  else items.push('<span>처음으로 폭 안에 든 항은 a'+sb(nf)+' 이지만 그 뒤에도 폭 밖의 항이 남아 있습니다. 마지막으로 폭 밖인 항은 a'+sb(sc.last)+' 이고, 그 뒤가 모두 폭 안인 첫 번호는 n₀ = '+n0+' 입니다.</span>');
+  if(n0>1){var ao=s.f(n0-1);items.push('<span>n₀ 바로 앞 항 a'+sb(n0-1)+' = '+fz(ao)+' 은 L 에서 '+fz(Math.abs(ao-s.L))+' 떨어져 있어 ε 이상입니다 '+ok(s.D(n0-1)>=eps)+'</span>');}
+  var mx=0;for(i=0;i<100;i++)mx=Math.max(mx,s.D(n0+i));
+  items.push('<span>n₀ 부터 100 개 항(a'+sb(n0)+' ~ a'+sb(n0+99)+')의 L 에서의 거리 중 가장 큰 값은 '+fz(mx)+' 으로 ε 보다 작습니다 '+ok(mx<eps)+'</span>');
+  items.push('<span>'+(n0<=V?'그림의 항 '+V+' 개 안에 n₀ 이 들어 있습니다.':'그림의 항 '+V+' 개 안에는 n₀ = '+n0+' 이 아직 없습니다. 그리는 항을 늘리거나 ε 를 키워 보세요.')+'</span>');
+  rd('r1',row(items));
+  var rows=EPS.map(function(e){var q=scan1(s,e);return [fm(e,3),String(q.n0),String(q.nf)];});
+  $('tb1').innerHTML='<p class="where" style="margin-top:.6rem">이 수열에서 허용 폭마다 n₀ 을 찾은 표입니다. 굵은 줄이 지금 고른 폭입니다.</p>'+tbl(['허용 폭 ε','n₀','처음으로 폭 안에 든 번호'],rows,ei);}
+btnRow('bt1',['1 + 1/n','(−1)ⁿ/n','3 − (1/2)ⁿ','짝수 2, 홀수 2 + 1/n'],function(i){MD1=i;draw1();},0);
+function sel1(i){MD1=i;[].forEach.call($('bt1').children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+bind(['f1e','f1v'],draw1);
+$('b1a').addEventListener('click',function(){setAB(['f1e','f1v'],[3,20]);sel1(0);draw1();});
+
+/* ── 실험 2 · 발산과 진동 ── */
+var SEQ2=[
+  {t:'aₙ = n/3',f:function(n){return n/3;}},
+  {t:'aₙ = (−1)ⁿ',f:function(n){return n%2?-1:1;}},
+  {t:'aₙ = (−1)ⁿ · n/3',f:function(n){return (n%2?-1:1)*n/3;}}];
+var E2=[0.25,0.5,0.9],MD2=0;
+function draw2(){
+  var s=SEQ2[MD2],L=sv('f2l'),eps=E2[sv('f2e')],V=30,n,items=[],vals=[],cnt=0;out('f2lo',sg(L));out('f2eo',fm(eps,2));
+  for(n=1;n<=V;n++)vals.push(s.f(n));
+  var lo=Math.min(L-eps,Math.min.apply(null,vals)),hi=Math.max(L+eps,Math.max.apply(null,vals)),pd=(hi-lo)*0.12;lo-=pd;hi+=pd;
+  var P=AX('cv2',0.6,0,V+1,lo,hi,ticks(1,V,6).v.filter(function(v){return v>=1;}).map(function(v){return {v:v,l:String(v)};}),'번호 n'),x=P.x,k=P.k,g=P.g,pl=[];
+  clipP(P);x.fillStyle=rgba(k.f,0.13);x.fillRect(P.L,P.Y(L+eps),P.pw,P.Y(L-eps)-P.Y(L+eps));unclip(P);
+  hl(P,L+eps,rgba(k.f,0.7),true,1.3);hl(P,L-eps,rgba(k.f,0.7),true,1.3);hl(P,L,k.r,true,1.8);
+  for(n=1;n<=V;n++){var ins=Math.abs(s.f(n)-L)<eps;if(ins)cnt++;pl.push(dotBox(P.X(n),P.Y(s.f(n)),6));pdot(P,P.X(n),P.Y(s.f(n)),4,ins?k.r:k.p);}
+  lab(g,pl,'후보 L = '+sg(L),P.L+P.pw-4,P.Y(L),[[0,-11,'right'],[0,11,'right'],[-90,-11,'right'],[-90,11,'right']],k.r,true);
+  var inn=[],last=0;for(n=1;n<=3000;n++){if(Math.abs(s.f(n)-L)<eps){inn.push(n);last=n;}}
+  items.push(base2(MD2===0&&L===1&&eps===0.5,'n/3, L = 1, ε = 0.5'));
+  items.push('<span>줄의 규칙 : '+s.t+'. 후보 L = '+sg(L)+', 허용 폭 ε = '+fm(eps,2)+' 이므로 폭 안은 '+fm(L-eps,3)+' 보다 크고 '+fm(L+eps,3)+' 보다 작은 값입니다.</span>');
+  items.push('<span>처음 '+V+' 개 항 가운데 폭 안에 든 항 '+cnt+' 개(초록), 폭 밖의 항 '+(V-cnt)+' 개(분홍)</span>');
+  if(MD2===1){
+    var dE=Math.abs(1-L),dO=Math.abs(-1-L),inE=dE<eps,inO=dO<eps,out3=0;for(n=1;n<=3000;n++)if(!(Math.abs(s.f(n)-L)<eps))out3++;
+    items.push('<span>짝수 번째 항(값 1)은 L 에서 '+fm(dE,3)+' 떨어져 있어 폭 '+(inE?'안':'밖')+'입니다. 홀수 번째 항(값 −1)은 L 에서 '+fm(dO,3)+' 떨어져 있어 폭 '+(inO?'안':'밖')+'입니다.</span>');
+    items.push('<span>두 값이 모두 폭 안인 L 이 있습니까? '+(inE&&inO?'있습니다':'없습니다')+' '+ok(!(inE&&inO))+' (두 값의 거리 2 가 폭의 두 배 '+fm(2*eps,2)+' 보다 커서 한쪽은 늘 폭 밖입니다)</span>');
+    items.push('<span>3000 번째 항까지 폭 밖의 항은 '+gp(out3)+' 개입니다. 폭 밖인 쪽의 항은 번호가 아무리 커져도 계속 나오므로, 어느 번호부터 모두 폭 안이 되는 일이 없습니다.</span>');
+  }else{
+    if(!inn.length)items.push('<span>3000 번째 항까지 폭 안에 든 항이 하나도 없습니다.</span>');
+    else items.push('<span>3000 번째 항까지 폭 안에 든 항은 '+inn.length+' 개이고, 마지막으로 폭 안에 든 항은 a'+sb(last)+' = '+fz(s.f(last))+' 입니다.</span>');
+    items.push('<span>a'+sb(last+1)+' 부터 3000 번째까지 모든 항이 폭 밖입니다 '+ok(inn.every(function(q){return q<=last;}))+' 항의 크기가 번호와 함께 계속 커지므로 그 뒤에도 폭 안으로 돌아오지 못합니다. 폭 안에 든 항이 유한 개뿐이어서 「어느 번호부터 모두 폭 안」인 번호가 없습니다.</span>');
+  }
+  rd('r2',row(items));}
+btnRow('bt2',['n/3','(−1)ⁿ','(−1)ⁿ · n/3'],function(i){MD2=i;draw2();},0);
+function sel2(i){MD2=i;[].forEach.call($('bt2').children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+bind(['f2l','f2e'],draw2);
+$('b2a').addEventListener('click',function(){setAB(['f2l','f2e'],[1,1]);sel2(0);draw2();});
+
+/* ── 실험 3 · 함수의 극한 ── */
+var D3=[1.5,1,0.5,0.2,0.1,0.05,0.02,0.01,0.001];
+var FUN3=[
+  {t:'f(x) = (x² − 1)/(x − 1)',a:1,f:function(x){return (x*x-1)/(x-1);},nm:function(x){return x*x-1;},dn:function(x){return x-1;},val:null,xr:[-1,3],yr:[-0.8,4.8]},
+  {t:'f(x) = |x|/x',a:0,f:function(x){return Math.abs(x)/x;},nm:function(x){return Math.abs(x);},dn:function(x){return x;},val:null,xr:[-2,2],yr:[-1.8,1.8]},
+  {t:'g(x) = x + 1 (x ≠ 1),  g(1) = 4',a:1,f:function(x){return x+1;},val:4,xr:[-1,3],yr:[-0.8,4.8]}];
+var MD3=0;
+function r4(v){return Math.round(v*1e4)/1e4;}
+function draw3(){
+  var s=FUN3[MD3],di=sv('f3d'),d=D3[di],a=s.a,items=[],i,xl=a-d,xr=a+d,fl=s.f(xl),fr=s.f(xr);out('f3do',fm(d,3));
+  var el=r4(s.f(a-1e-6)),er=r4(s.f(a+1e-6)),same=Math.abs(el-er)<1e-9,Lq=el;
+  var xt=ticks(s.xr[0],s.xr[1],6).v.map(function(v){return {v:v,l:fm(v,3)};});
+  var P=AX('cv3',0.66,s.xr[0],s.xr[1],s.yr[0],s.yr[1],xt,'x'),x=P.x,k=P.k,g=P.g,pl=[],N=360;
+  clipP(P);
+  var pts=[],pen=null;for(i=0;i<=N;i++){var xv=s.xr[0]+(s.xr[1]-s.xr[0])*i/N;if(Math.abs(xv-a)<1e-9){pts.push(null);continue;}pts.push([xv,s.f(xv)]);}
+  poly(P,pts,k.f,2.6);unclip(P);
+  if(MD3===0)ring(P,P.X(a),P.Y(Lq),5.5,k.f);
+  if(MD3===1){ring(P,P.X(a),P.Y(-1),5.5,k.f);ring(P,P.X(a),P.Y(1),5.5,k.f);}
+  if(MD3===2){ring(P,P.X(a),P.Y(Lq),5.5,k.f);pdot(P,P.X(a),P.Y(s.val),5,k.d);}
+  guide(P,P.X(xl),P.Y(fl),k.r);guide(P,P.X(xr),P.Y(fr),k.p);
+  pdot(P,P.X(xl),P.Y(fl),5,k.r);pdot(P,P.X(xr),P.Y(fr),5,k.p);
+  pl.push(dotBox(P.X(xl),P.Y(fl),8),dotBox(P.X(xr),P.Y(fr),8),dotBox(P.X(a),P.Y(Lq),8));
+  lab(g,pl,'f = '+fv(fl),P.X(xl),P.Y(fl),[[-9,-13,'right'],[-9,13,'right'],[9,-13,'left'],[9,13,'left']],k.r,true);
+  lab(g,pl,'f = '+fv(fr),P.X(xr),P.Y(fr),[[9,13,'left'],[9,-13,'left'],[-9,13,'right'],[-9,-13,'right']],k.p,true);
+  if(MD3===2)lab(g,pl,'g(1) = '+s.val,P.X(a),P.Y(s.val),[[10,-4,'left'],[-10,-4,'right']],k.d,true);
+  if(MD3!==1&&same)lab(g,pl,'극한값 '+fm(Lq,3),P.X(a),P.Y(Lq),[[-10,-14,'right'],[10,14,'left'],[-10,14,'right'],[-10,-32,'right'],[10,-32,'left']],k.soft,false,12);
+  items.push(base2(MD3===0&&di===4,'(x² − 1)/(x − 1), d = 0.1'));
+  items.push('<span>함수 '+s.t+', 점 a = '+a+'</span>');
+  if(s.dn)items.push('<span>x = '+a+' 을 그대로 넣으면 분자 '+fm(s.nm(a),3)+', 분모 '+fm(s.dn(a),3)+' 이어서 '+(s.dn(a)===0&&s.nm(a)===0?'0 ÷ 0 꼴이라 값이 없습니다.':'값이 정해집니다.')+'</span>');
+  else items.push('<span>x = '+a+' 에서는 값을 g(1) = '+s.val+' 로 따로 정했고, 극한은 이 값을 읽지 않습니다.</span>');
+  items.push('<span>왼쪽 점 x = a − d = '+fm(xl,4)+' 에서 f = '+fv(fl)+', 오른쪽 점 x = a + d = '+fm(xr,4)+' 에서 f = '+fv(fr)+'</span>');
+  items.push('<span>d 를 10⁻⁶ 까지 줄여 읽은 값을 소수 넷째 자리에서 반올림하면 왼쪽에서 '+fm(el,4)+', 오른쪽에서 '+fm(er,4)+' 입니다.</span>');
+  if(same){
+    var mxd=0;for(i=1;i<=999;i++){mxd=Math.max(mxd,Math.abs(s.f(a-d*i/1000)-Lq),Math.abs(s.f(a+d*i/1000)-Lq));}
+    items.push('<span>좌극한과 우극한이 모두 '+fm(Lq,3)+' 이므로 극한값은 '+fm(Lq,3)+' 입니다.'+(s.val!==null?' a 에서의 값 g(1) = '+s.val+' 은 극한값과 '+(s.val===Lq?'같습니다.':'다릅니다.'):'')+'</span>');
+    items.push('<span>x 를 a 에서 d 이내(0 &lt; |x − a| &lt; '+fm(d,3)+')로 잡은 1998 개 점에서 f(x) 가 '+fm(Lq,3)+' 에서 떨어진 최대 거리는 '+fz(mxd)+' 입니다. 허용 폭이 이 거리 이상이면 이 d 로 충분하고, 폭을 더 줄이려면 d 를 더 줄여야 합니다.</span>');
+  }else{
+    items.push('<span>좌극한 '+fm(el,3)+' 과 우극한 '+fm(er,3)+' 이 달라서 극한이 없습니다 '+ok(!same)+' d 를 아무리 줄여도 왼쪽 값은 '+fm(el,3)+' 근처, 오른쪽 값은 '+fm(er,3)+' 근처에 머뭅니다. 허용 폭을 1 이하로 정하면 한 수 L 이 두 값을 동시에 폭 안에 둘 수 없습니다.</span>');
+  }
+  rd('r3',row(items));
+  var rows=D3.map(function(dd){return [fm(dd,3),fm(a-dd,4),fv(s.f(a-dd)),fm(a+dd,4),fv(s.f(a+dd))];});
+  $('tb3').innerHTML='<p class="where" style="margin-top:.6rem">거리 d 마다 왼쪽과 오른쪽 점의 값입니다. 굵은 줄이 지금 고른 d 입니다.</p>'+tbl(['d','왼쪽 x','왼쪽 f(x)','오른쪽 x','오른쪽 f(x)'],rows,di);}
+btnRow('bt3',['(x² − 1)/(x − 1)','|x|/x','g: 값을 따로 정한 점'],function(i){MD3=i;draw3();},0);
+function sel3(i){MD3=i;[].forEach.call($('bt3').children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+bind(['f3d'],draw3);
+$('b3a').addEventListener('click',function(){setAB(['f3d'],[4]);sel3(0);draw3();});
+
+/* ── 실험 4 · x 를 끝없이 키울 때 ── */
+var X4=[2,3,5,10,20,50,100,200,500,1000,1e4,1e5,1e6];
+var FUN4=[
+  {t:'f(x) = 1/x',f:function(x){return 1/x;},L:0},
+  {t:'f(x) = (3x + 1)/x',f:function(x){return (3*x+1)/x;},L:3},
+  {t:'f(x) = (2x² + 1)/(x² − 3)',f:function(x){return (2*x*x+1)/(x*x-3);},L:2},
+  {t:'f(x) = x/2',f:function(x){return x/2;},L:null}];
+var MD4=0;
+function Mof(s,eps){var g=function(x){return Math.abs(s.f(x)-s.L);};if(g(2)<eps)return 2;var lo=2,hi=1e12,i;for(i=0;i<300;i++){var m=(lo+hi)/2;if(g(m)<eps)hi=m;else lo=m;}return hi;}
+function draw4(){
+  var s=FUN4[MD4],xi=sv('f4x'),xv=X4[xi],ei=sv('f4e'),eps=EPS[ei],items=[],i,lx=Math.log(2)/Math.LN10;out('f4xo',gp(xv));out('f4eo',fm(eps,3));
+  var ys=[],N=300,pts=[];for(i=0;i<=N;i++){var t=lx+(6-lx)*i/N,xx=Math.pow(10,t),yy=s.f(xx);pts.push([t,yy]);ys.push(yy);}
+  if(s.L!==null)ys.push(s.L);
+  var lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys),pd=(hi-lo)*0.1;lo-=pd;hi+=pd;
+  var xt=[{v:lx,l:'2'},{v:1,l:'10'},{v:2,l:'100'},{v:3,l:'10³'},{v:4,l:'10⁴'},{v:5,l:'10⁵'},{v:6,l:'10⁶'}];
+  var P=AX('cv4',0.62,lx-0.1,6.15,lo,hi,xt,'x (10 배마다 같은 간격)',MD4===3?70:60),x=P.x,k=P.k,g=P.g,pl=[];
+  var M=null;if(s.L!==null){M=Mof(s,eps);hl(P,s.L,k.r,true,1.8);if(M>2)vl(P,Math.log(M)/Math.LN10,k.d,true,1.5);}
+  clipP(P);poly(P,pts,k.f,2.6);unclip(P);
+  var tx=Math.log(xv)/Math.LN10,fy=s.f(xv);guide(P,P.X(tx),P.Y(fy),k.b);pdot(P,P.X(tx),P.Y(fy),5.5,k.b);
+  pl.push(dotBox(P.X(tx),P.Y(fy),9));
+  if(s.L!==null){lab(g,pl,'L = '+fm(s.L,3),P.L+P.pw-4,P.Y(s.L),[[0,-11,'right'],[0,11,'right'],[-60,-11,'right']],k.r,true);
+    if(M>2)lab(g,pl,'M',P.X(Math.log(M)/Math.LN10),P.Tp+9,[[5,0,'left'],[-5,0,'right']],k.d,true);}
+  lab(g,pl,'x = '+gp(xv),P.X(tx),P.Y(fy),[[10,-14,'left'],[10,14,'left'],[-10,-14,'right'],[-10,-32,'right'],[10,-32,'left'],[-10,14,'right']],k.b,true);
+  items.push(base2(MD4===0&&xi===4&&ei===3,'1/x, x = 20, ε = 0.1'));
+  items.push('<span>함수 '+s.t+(s.L!==null?', 가까워지는 수 L = '+fm(s.L,3):', 가까워지는 수 L 후보가 없습니다')+'</span>');
+  items.push('<span>x = '+gp(xv)+' 에서 f(x) = '+f12(fy)+'</span>');
+  if(s.L!==null){
+    var dist=Math.abs(fy-s.L);
+    items.push('<span>L 에서의 거리 |f(x) − L| = '+fz(dist)+' 이고 허용 폭 ε = '+fm(eps,3)+' 보다 '+(dist<eps?'작아서 폭 안입니다 '+ok(true):'작지 않아 폭 밖입니다(아직 아래 M 에 이르지 못한 x 입니다).')+'</span>');
+    var gg=function(q){return Math.abs(s.f(q)-s.L);};
+    items.push('<span>허용 폭 ε = '+fm(eps,3)+' 에서는 M = '+ap(M)+' 으로 잡으면 됩니다. x 가 M 보다 크면 그 뒤 모든 x 에서 폭 안입니다(M 의 1.001 배에서 거리 '+fz(gg(M*1.001))+' 는 ε 보다 작고 0.999 배에서 거리 '+fz(gg(M*0.999))+' 는 ε 이상 '+ok(gg(M*1.001)<eps&&(M===2||gg(M*0.999)>=eps))+').</span>');
+  }else{
+    items.push('<span>x 를 키울수록 f(x) 가 커집니다. 어떤 L 과 폭 ε 를 잡아도 x 가 2(L + ε) 보다 크면 f(x) = x/2 가 L + ε 를 넘어 폭 밖입니다(§2 의 n/3 과 같은 이유). 그래서 한 수에 가까워지지 않고 극한값이 없습니다.</span>');
+  }
+  rd('r4',row(items));
+  var rows=[10,100,1000,1e4,1e5,1e6].map(function(q){var yv=s.f(q);return [gp(q),f12(yv),s.L===null?'—':fz(Math.abs(yv-s.L))];});
+  $('tb4').innerHTML='<p class="where" style="margin-top:.6rem">x 를 10 배씩 키운 값입니다(소수 열두째 자리에서 반올림한 값).</p>'+tbl(['x','f(x)','L 에서의 거리'],rows,-1);}
+btnRow('bt4',['1/x','(3x + 1)/x','(2x² + 1)/(x² − 3)','x/2'],function(i){MD4=i;draw4();},0);
+function sel4(i){MD4=i;[].forEach.call($('bt4').children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+bind(['f4x','f4e'],draw4);
+$('b4a').addEventListener('click',function(){setAB(['f4x','f4e'],[4,3]);sel4(0);draw4();});
+
+/* ── 실험 5 · 자연상수 e ── */
+var N5=[1,2,4,8,12,52,365,1000,1e4,1e5,1e6,1e8,1e10,1e12,1e15,1e16],R5L=[1,2,3,-1],MD5=0;
+function v5(r,n){return Math.exp(n*Math.log1p(r/n));}
+function nv5(r,n){return Math.pow(1+r/n,n);}
+function baseTxt(r,n){var q=r/n;if(Math.abs(q)>=1e-6)return fm(1+q,6);return '1 '+(q<0?'−':'+')+' '+sci(Math.abs(q),2);}
+function draw5(){
+  var r=R5L[MD5],k5=sv('f5n'),n=N5[k5],items=[],i;out('f5no',nl(n));
+  var vals=N5.map(function(q){return v5(r,q);}),tg=Math.exp(r),lo=Math.min(Math.min.apply(null,vals),tg),hi=Math.max(Math.max.apply(null,vals),tg),pd=(hi-lo)*0.14;lo-=pd;hi+=pd;
+  var xt=[0,4,8,12,16].map(function(q){return {v:q,l:q===0?'1':'10'+sup(q)};});
+  var P=AX('cv5',0.62,-0.4,16.4,lo,hi,xt,'나눈 횟수 n (10 배마다 같은 간격)',62),x=P.x,k=P.k,g=P.g,pl=[];
+  hl(P,tg,k.r,true,1.8);
+  var pts=[];for(i=0;i<=k5;i++)pts.push([Math.log(N5[i])/Math.LN10,vals[i]]);poly(P,pts,rgba(k.b,0.55),1.6);
+  for(i=0;i<=k5;i++){pl.push(dotBox(P.X(pts[i][0]),P.Y(pts[i][1]),8));pdot(P,P.X(pts[i][0]),P.Y(pts[i][1]),4.5,k.b);}
+  ring(P,P.X(pts[k5][0]),P.Y(pts[k5][1]),8,k.d,'rgba(0,0,0,0)');
+  lab(g,pl,(r===1?'e':'e'+sup(r))+' = '+fm(tg,5),P.L+P.pw-4,P.Y(tg),[[0,-11,'right'],[0,11,'right'],[-80,-11,'right']],k.r,true);
+  lab(g,pl,'n = '+nl(n),P.X(pts[k5][0]),P.Y(pts[k5][1]),[[10,-14,'left'],[10,16,'left'],[-12,-14,'right'],[-12,18,'right'],[-12,-34,'right'],[-12,36,'right'],[10,-34,'left'],[10,36,'left']],k.b,true);
+  var v=vals[k5],nv=nv5(r,n),same=Math.abs(nv-v)<=1e-9*Math.max(1,Math.abs(v));
+  items.push(base2(MD5===0&&k5===4,'r = 1, n = 12'));
+  items.push('<span>연이율 r = '+sg(r)+', 나눈 횟수 n = '+nl(n)+(r===1&&n===12?'(달마다)':(r===1&&n===52?'(주마다)':(r===1&&n===365?'(날마다)':'')))+'. 한 번에 붙는 이율은 r/n 이고 밑은 1 + r/n = '+baseTxt(r,n)+' 입니다.</span>');
+  items.push('<span>로그로 계산한 (1 + r/n)ⁿ '+((exq(v,9)?'= ':'≈ ')+fm(v,9))+'</span>');
+  items.push('<span>'+(same?'식 그대로 1 + r/n 을 만들어 n 번 거듭제곱한 값도 같은 값입니다 '+ok(true):'식 그대로 계산한 값은 '+fz(nv)+' 로 로그로 계산한 값과 다릅니다. 컴퓨터가 1 + r/n 을 담을 때 끝자리를 잃기 때문이고, 줄의 성질이 아니라 계산의 한계입니다.')+'</span>');
+  items.push('<span>'+(r===1?'e':'e'+sup(r))+' = '+fm(tg,9)+'(독립한 값)과의 차 (n 번째 값 − 목표) : '+fz(v-tg)+'</span>');
+  var inc=true;for(i=1;i<=k5;i++)if(vals[i]<vals[i-1]*(1-1e-13))inc=false;
+  items.push('<span>n = 1 부터 지금까지 고른 눈금에서 값이 줄어든 곳이 있습니까? '+(inc?'없습니다':'있습니다')+' '+ok(inc)+'</span>');
+  if(r===1){var all3=true;for(i=0;i<=k5;i++)if(!(vals[i]<3))all3=false;items.push('<span>지금까지 고른 눈금의 값이 모두 3 보다 작습니까? '+(all3?'네':'아니요')+' '+ok(all3)+'</span>');}
+  var j,first=-1;for(j=0;j<N5.length;j++){var okAll=true,q;for(q=j;q<N5.length;q++)if(!(Math.abs(vals[q]-tg)<0.001))okAll=false;if(okAll){first=j;break;}}
+  items.push('<span>허용 폭 0.001 로 보면 n = '+(first<0?'어느 눈금에서도':nl(N5[first])+' 부터 이 표의 모든 눈금이')+' '+(first<0?'조건을 채우지 못합니다':'목표에서 0.001 보다 가깝습니다')+' '+ok(first>=0)+'</span>');
+  rd('r5',row(items));}
+btnRow('bt5',['r = 1','r = 2','r = 3','r = −1'],function(i){MD5=i;draw5();},0);
+function sel5(i){MD5=i;[].forEach.call($('bt5').children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+bind(['f5n'],draw5);
+$('b5a').addEventListener('click',function(){setAB(['f5n'],[4]);sel5(0);draw5();});
+
+/* ── 실험 6 · 샌드위치 정리 ── */
+var X6=[1,0.5,0.2,0.1,0.05,0.02,0.01,0.005,0.002,0.001];
+var FUN6=[
+  {t:'f(x) = x · sin(1/x)',L:0,f:function(x){return x*Math.sin(1/x);},lo:function(x){return -Math.abs(x);},hi:function(x){return Math.abs(x);},ln:'−|x|',hn:'|x|'},
+  {t:'f(x) = sin x / x  (x 는 라디안)',L:1,f:function(x){return Math.sin(x)/x;},lo:function(x){return Math.cos(x);},hi:function(x){return 1;},ln:'cos x',hn:'1'}];
+var MD6=0;
+function xl6(v){return v===0?'0':(Math.abs(v)<0.001?sci(v,2):fm(v,4));}
+function draw6(){
+  var s=FUN6[MD6],xi=sv('f6x'),xs=X6[xi],xm=1.5*xs,items=[],i,N=700;out('f6xo',fm(xs,4));
+  var pts=[],plo=[],phi=[],ys=[];
+  for(i=1;i<=N;i++){var u=i/N,xx=xm*u*u;pts.push([xx,s.f(xx)]);plo.push([xx,s.lo(xx)]);phi.push([xx,s.hi(xx)]);ys.push(s.f(xx),s.lo(xx),s.hi(xx));}
+  var lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys),pd=(hi-lo)*0.14;lo-=pd;hi+=pd;
+  var P=AX('cv6',0.62,0,xm,lo,hi,ticks(0,xm,4).v.map(function(v){return {v:v,l:xl6(v)};}),'x',66),x=P.x,k=P.k,g=P.g,pl=[];
+  poly(P,plo,k.b,1.8);poly(P,phi,k.b,1.8);poly(P,pts,k.f,1.6);
+  var fy=s.f(xs);guide(P,P.X(xs),P.Y(fy),k.r);pdot(P,P.X(xs),P.Y(fy),5,k.r);
+  pl.push(dotBox(P.X(xs),P.Y(fy),9));
+  lab(g,pl,'위 벽 '+s.hn,P.L+P.pw-4,P.Y(s.hi(xm)),[[0,-11,'right'],[0,11,'right'],[-90,-11,'right']],k.b,true);
+  lab(g,pl,'아래 벽 '+s.ln,P.L+P.pw-4,P.Y(s.lo(xm)),[[0,11,'right'],[0,-11,'right'],[-90,11,'right']],k.b,true);
+  lab(g,pl,'x = '+fm(xs,4),P.X(xs),P.Y(fy),[[10,-14,'left'],[10,14,'left'],[-10,-14,'right'],[-10,14,'right']],k.r,true);
+  var fl=s.lo(xs),fh=s.hi(xs),inn=fl<=fy&&fy<=fh;
+  items.push(base2(MD6===0&&xi===3,'x · sin(1/x), x = 0.1'));
+  items.push('<span>함수 '+s.t+', 아래 벽 '+s.ln+', 위 벽 '+s.hn+', 가까워지는 수 L = '+fm(s.L,3)+'. 화면은 x 가 0 부터 '+fm(xm,4)+' 까지입니다.</span>');
+  items.push('<span>x = '+fm(xs,4)+' 에서 아래 벽 '+fz(fl)+', 함수 '+fz(fy)+', 위 벽 '+fz(fh)+' → 아래 벽 ≤ 함수 ≤ 위 벽 '+ok(inn)+'</span>');
+  items.push('<span>이 x 에서 벽과 L 의 거리 : 아래 벽 '+fz(Math.abs(fl-s.L))+', 위 벽 '+fz(Math.abs(fh-s.L))+'. 함수와 L 의 거리 '+fz(Math.abs(fy-s.L))+' 은 두 벽의 거리 중 큰 쪽 '+fz(Math.max(Math.abs(fl-s.L),Math.abs(fh-s.L)))+' 이하입니다 '+ok(Math.abs(fy-s.L)<=Math.max(Math.abs(fl-s.L),Math.abs(fh-s.L))+1e-15)+'</span>');
+  rd('r6',row(items));
+  var allok=true,rows=X6.map(function(q){var a=s.lo(q),f=s.f(q),b=s.hi(q),o=a<=f&&f<=b;if(!o)allok=false;return [fm(q,4),fz(a),fz(f),fz(b),fz(Math.abs(f-s.L)),ok(o)];});
+  $('tb6').innerHTML='<p class="where" style="margin-top:.6rem">x 를 0 으로 줄여 가며 부등식이 맞는지 시험한 표입니다(소수 아홉째 자리에서 반올림한 값). 열 개의 x 모두 맞습니까? '+ok(allok)+' 굵은 줄이 지금 고른 x 입니다.</p>'+tbl(['x','아래 벽 '+s.ln,'함수','위 벽 '+s.hn,'함수와 L 의 거리','벽 사이'],rows,xi);}
+btnRow('bt6',['x · sin(1/x)','sin x / x'],function(i){MD6=i;draw6();},0);
+function sel6(i){MD6=i;[].forEach.call($('bt6').children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+bind(['f6x'],draw6);
+$('b6a').addEventListener('click',function(){setAB(['f6x'],[3]);sel6(0);draw6();});
+
+/* ── 실험 7 · 반으로 나누기 ── */
+var FUN7=[
+  {t:'f(x) = x³ + x − 1',f:function(x){return x*x*x+x-1;},cont:true,yr:[-1.3,1.3]},
+  {t:'f(x) = x − cos x',f:function(x){return x-Math.cos(x);},cont:true,yr:[-1.2,0.8]},
+  {t:'f(x) = −1 (x &lt; 0.6),  1 (x ≥ 0.6)',f:function(x){return x<0.6?-1:1;},cont:false,yr:[-1.5,1.5]}];
+var MD7=0;
+function bis(s,kk){var lo=0,hi=1,i,flo=Math.sign(s.f(0)),found=false;for(i=0;i<kk;i++){var m=(lo+hi)/2,fm2=s.f(m);if(fm2===0){lo=hi=m;found=true;break;}if(Math.sign(fm2)===flo)lo=m;else hi=m;}return {lo:lo,hi:hi,found:found};}
+function draw7(){
+  var s=FUN7[MD7],kk=sv('f7k'),b=bis(s,kk),items=[],i;out('f7ko',String(kk));
+  var P=AX('cv7',0.6,-0.05,1.05,s.yr[0],s.yr[1],ticks(0,1,4).v.map(function(v){return {v:v,l:fm(v,3)};}),'x',58),x=P.x,k=P.k,g=P.g,pl=[];
+  clipP(P);x.fillStyle=rgba(k.b,0.2);x.fillRect(P.X(b.lo),P.Tp,Math.max(2,P.X(b.hi)-P.X(b.lo)),P.ph);unclip(P);
+  var pts=[],N=300;
+  if(s.cont){for(i=0;i<=N;i++){var xv=i/N;pts.push([xv,s.f(xv)]);}poly(P,pts,k.f,2.6);}
+  else{poly(P,[[0,-1],[0.6,-1]],k.f,2.6);poly(P,[[0.6,1],[1,1]],k.f,2.6);ring(P,P.X(0.6),P.Y(-1),5,k.f);pdot(P,P.X(0.6),P.Y(1),5,k.f);}
+  vl(P,b.lo,k.b,false,1.6);if(b.hi!==b.lo)vl(P,b.hi,k.b,false,1.6);
+  var flo=s.f(b.lo),fhi=s.f(b.hi);
+  pdot(P,P.X(b.lo),P.Y(flo),5,flo<0?k.p:k.r);pdot(P,P.X(b.hi),P.Y(fhi),5,fhi<0?k.p:k.r);
+  pl.push(dotBox(P.X(b.lo),P.Y(flo),9),dotBox(P.X(b.hi),P.Y(fhi),9));
+  {var cx7=(P.X(b.lo)+P.X(b.hi))/2,wi7=P.X(b.hi)-P.X(b.lo),sd7=[[wi7/2+8,0,'left'],[-wi7/2-8,0,'right']];
+  lab(g,pl,kk+' 번 나눈 뒤의 구간',cx7,P.Tp+10,wi7>200?[[0,0,'center']].concat(sd7):sd7.concat([[0,0,'center']]),k.b,true);}
+  items.push(base2(MD7===0&&kk===3,'x³ + x − 1, k = 3'));
+  items.push('<span>함수 '+s.t+', 처음 구간 [0, 1] 에서 f(0) = '+fm(s.f(0),3)+', f(1) = '+fm(s.f(1),4)+' 이라 양 끝의 부호가 반대입니다.</span>');
+  items.push('<span>'+kk+' 번 나눈 뒤 구간은 왼쪽 끝 '+Ed(b.lo,9)+', 오른쪽 끝 '+Ed(b.hi,9)+' 이고 길이는 '+Ed(b.hi-b.lo,9)+' 입니다. 한 번 나눌 때마다 절반이므로 1/2'+sup(kk)+' = '+fz(Math.pow(0.5,kk))+' 와 같습니다 '+ok(b.found||(b.hi-b.lo)===Math.pow(0.5,kk))+'</span>');
+  items.push('<span>왼쪽 끝에서 f = '+fz(flo)+'(음수), 오른쪽 끝에서 f = '+fz(fhi)+'(양수)로 양 끝의 부호는 여전히 반대입니다 '+ok(flo<0&&fhi>0)+'</span>');
+  if(s.cont){var mid=(b.lo+b.hi)/2;items.push('<span>이 함수는 연속이므로 사잇값 정리에 따라 이 구간 안에 f(c) = 0 인 c 가 있습니다. 구간의 한가운데 '+fz(mid)+' 에서 f = '+fz(s.f(mid))+' 로 0 에 가깝습니다.</span>');}
+  else items.push('<span>이 함수는 x = 0.6 에서 값이 −1 에서 1 로 뛰어올라 연속이 아니므로 사잇값 정리를 쓸 수 없습니다. 실제로 f 의 값은 −1 과 1 뿐이어서 f(x) = 0 인 x 는 없고, 구간은 점프 지점 0.6 으로 모이는데도 거기에서 f 가 0 인 일은 일어나지 않습니다.</span>');
+  rd('r7',row(items));}
+btnRow('bt7',['x³ + x − 1','x − cos x','점프하는 함수'],function(i){MD7=i;draw7();},0);
+function sel7(i){MD7=i;[].forEach.call($('bt7').children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
+bind(['f7k'],draw7);
+$('b7a').addEventListener('click',function(){setAB(['f7k'],[3]);sel7(0);draw7();});
+
+/* ── 글 속 값과 표 ── */
+function initCalc(){
+  out('cE',fm(Math.E,5));out('cQ',fm(Math.pow(1.001,1000),3));out('cT12',fm(v5(1,12),4));
+  var h='',jj,fct=1,sum=0,rows=[];
+  for(jj=0;jj<=10;jj++){if(jj>0)fct*=jj;var tm=1/fct;sum+=tm;
+    var lim=jj>0?v5(1,jj):null;
+    rows.push([String(jj),jj===0?'1':'1/'+gp(fct),fm(sum,9),fz(Math.E-sum),lim===null?'—':fm(lim,9),lim===null?'—':fz(Math.E-lim)]);}
+  $('tb9').innerHTML=tbl(['j','더하는 항 1/j!','합 1 + 1 + … + 1/j!','e − 합','(1 + 1/j)ʲ','e − (1 + 1/j)ʲ'],rows,-1)+'<p class="where" style="margin-top:.4rem">e 는 Math.E 의 값(2.718281828…)과 견주었고, 값은 소수 아홉째 자리에서 반올림했습니다. 같은 번호 j 에서 오른쪽 두 열의 차가 왼쪽 두 열의 차보다 훨씬 큰 것을 볼 수 있습니다.</p>';}
+initCalc();
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[°도]\s*$/.test(s))return {err:'단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d+\s*\/\s*\d/.test(s))return {err:'대분수(1 1/4)는 읽지 않습니다. 분수 5/4 나 소수 1.25 로 바꿔 적어 주세요.'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이에 띄어쓰기가 있어 하나의 수로 읽을 수 없습니다. 띄어쓰기를 빼고 적어 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. π 를 3.14159… 로 계산한 소수로 적어 주세요(예: π/2 는 1.571).'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>'+(it.adv?'심화 문제 ':'문제 ')+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=fj(h);}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function buildAllEx(){
+  var A=[],B=[];
+  /* 1 */
+  (function(){var a=3,c=5,eps=0.01,n=1;while(!(c/n<eps))n++;
+    A.push({k:'num',ref:'§1',q:'수열 aₙ = '+a+' + '+c+'/n 의 극한값은 '+a+' 입니다. 허용 폭 ε = '+fm(eps,2)+' 일 때, 그 번호부터 그 뒤의 모든 항이 '+a+' 에서 ε 보다 가까이 있게 되는 가장 작은 번호 n₀ 은 얼마입니까?',ans:n,
+      why:'항과 극한값의 거리는 |aₙ − '+a+'| = '+c+'/n 이고, 이것이 '+fm(eps,2)+' 보다 작으려면 n &gt; '+fm(c/eps,0)+' 이어야 합니다. 거리 '+c+'/n 은 번호가 커질수록 계속 줄어드니 한 번 폭 안에 들면 그 뒤도 모두 안입니다. n = '+(n-1)+' 에서는 '+c+'/'+(n-1)+' = '+fm(c/(n-1),5)+' 로 ε 와 정확히 같아 「ε 보다 가깝다」를 채우지 못하고, n = '+n+' 에서 '+c+'/'+n+' = '+fm(c/n,5)+' &lt; '+fm(eps,2)+' 이므로 답은 <b>'+n+'</b> 입니다.',okm:'실험 1 의 표가 같은 방법으로 폭마다 n₀ 을 찾았습니다.'});})();
+  /* 2 */
+  (function(){var eps=0.125,sc=scan1(SEQ1[3],eps);
+    A.push({k:'num',ref:'§1',q:'수열 aₙ 은 짝수 번째 항이 2 이고 홀수 번째 항이 2 + 1/n 이며, 극한값은 2 입니다. 허용 폭 ε = '+fm(eps,3)+' 일 때, 그 번호부터 그 뒤의 모든 항이 2 에서 ε 보다 가까이 있게 되는 가장 작은 번호 n₀ 은 얼마입니까?',ans:sc.n0,
+      why:'짝수 번째 항은 2 와 거리가 0 이라 늘 폭 안에 있습니다. 홀수 번째 항은 거리가 1/n 이어서 1/n &lt; '+fm(eps,3)+', 곧 n &gt; '+fm(1/eps,0)+' 이어야 안에 듭니다. 홀수 n = '+(sc.last)+' 에서 1/'+sc.last+' = '+fm(1/sc.last,4)+' 로 아직 폭 밖이고, 다음 홀수 n = '+(sc.last+2)+' 에서 1/'+(sc.last+2)+' = '+fm(1/(sc.last+2),4)+' 로 안에 듭니다. 마지막으로 폭 밖인 항이 a'+sb(sc.last)+' 이므로 그 뒤가 모두 안인 첫 번호는 <b>'+sc.n0+'</b> 입니다(처음으로 폭 안에 든 항은 a'+sb(sc.nf)+' 이지만 그 뒤에 a'+sb(sc.nf+1)+' 이 밖에 있습니다).',okm:'실험 1 의 네 번째 수열이 같은 모습입니다.'});})();
+  /* 3 */
+  (function(){var good='aₙ = 4 + 1/n²',w=['aₙ = 4 + (−1)ⁿ','aₙ = 4 + n/3','aₙ = 4 · (−1)ⁿ'];
+    A.push({k:'mc',ref:'§1~§2',q:'다음 수열 가운데 극한값이 있는(수렴하는) 것은 어느 것입니까?',right:good,wrong:w,pos:2,
+      why:'<b>'+good+'</b> 는 항과 4 의 거리가 1/n² 이고 n 이 커지면 어떤 허용 폭보다도 작아집니다(n = 100 에서 '+fm(1/10000,4)+'). 나머지는 극한값이 없습니다. 4 + (−1)ⁿ 은 3 과 5 를 번갈아 오가는 진동이고, 4 + n/3 은 한없이 커지는 발산이고, 4 · (−1)ⁿ 은 −4 와 4 를 번갈아 오가는 진동입니다.',okm:'실험 2 에서 발산하는 줄이 폭 밖의 항을 끝없이 남기는 것을 볼 수 있습니다.'});})();
+  /* 4 */
+  (function(){var L=0.6,eps=0.5,c=0,n;for(n=1;n<=20;n++)if(Math.abs((n%2?-1:1)-L)<eps)c++;
+    A.push({k:'num',ref:'§2',q:'수열 aₙ = (−1)ⁿ 의 처음 '+20+' 개 항(n = 1, …, 20) 가운데, 후보 L = '+L+' 에서의 거리가 '+eps+' 보다 작은, 곧 허용 폭 ε = '+eps+' 안에 드는 항은 몇 개입니까?',ans:c,
+      why:'짝수 번째 항은 1 이고 L 에서 |1 − '+L+'| = '+fm(1-L,2)+' 로 '+eps+' 보다 작아 폭 안입니다. 홀수 번째 항은 −1 이고 L 에서 |−1 − '+L+'| = '+fm(1+L,2)+' 로 폭 밖입니다. 20 개 항 가운데 짝수 번째는 <b>'+c+'</b> 개입니다. 그래도 홀수 번째 항이 영원히 폭 밖에 남으므로 이 L 은 극한값이 아닙니다.',okm:'실험 2 에서 수열 (−1)ⁿ 의 후보 L 을 옮기며 같은 개수를 셀 수 있습니다.'});})();
+  /* 5 */
+  (function(){var a=6,v=a+a;
+    A.push({k:'num',ref:'§3',q:'x → '+a+' 일 때 (x² − '+a*a+')/(x − '+a+') 의 극한값은 얼마입니까? (x = '+a+' 은 입력에서 빠집니다.)',ans:v,
+      why:'x ≠ '+a+' 이면 분자 x² − '+a*a+' = (x + '+a+')(x − '+a+') 이므로 (x − '+a+') 를 약분해 x + '+a+' 가 됩니다. 극한은 x = '+a+' 자신을 읽지 않으므로 약분이 허락되고, x 가 '+a+' 에 가까워지면 x + '+a+' 는 '+a+' + '+a+' = <b>'+v+'</b> 에 가까워집니다.',okm:'실험 3 의 첫 함수가 같은 모양(a = 1 이면 극한값 2)입니다.'});})();
+  /* 6 */
+  (function(){var f=function(x){return Math.abs(x)/x;},el=Math.round(f(-1e-6)),er=Math.round(f(1e-6));
+    var good='좌극한은 '+sg(el)+', 우극한은 '+er+' 이고 둘이 달라서 극한이 없습니다',w=['좌극한은 '+sg(el)+', 우극한은 '+er+' 이므로 둘의 평균 0 이 극한입니다','좌극한도 우극한도 '+er+' 이므로 극한은 '+er+' 입니다','x = 0 에서 값이 없으므로 좌우를 따지지 않고 극한도 없습니다'];
+    A.push({k:'mc',ref:'§3',q:'f(x) = |x|/x 를 x → 0 에서 봅니다(x = 0 은 입력에서 빠집니다). 옳은 설명은 어느 것입니까?',right:good,wrong:w,pos:0,
+      why:'x &lt; 0 이면 |x| = −x 이므로 f(x) = '+sg(el)+', x &gt; 0 이면 |x| = x 이므로 f(x) = '+er+' 입니다. 왼쪽에서 가면 늘 '+sg(el)+', 오른쪽에서 가면 늘 '+er+' 이니 좌극한 '+sg(el)+' 과 우극한 '+er+' 이 달라 극한이 없습니다. 극한값은 좌우가 같을 때만 정해지고, 값이 없다는 것(0 ÷ 0 꼴)과는 별개입니다.',okm:'실험 3 의 두 번째 함수에서 d 를 줄여도 두 쪽의 값이 같아지지 않는 것을 볼 수 있습니다.'});})();
+  /* 7 */
+  (function(){var a=2,v=2*a+3,val=9;
+    A.push({k:'num',ref:'§3',q:'h(x) = 2x + 3 (x ≠ '+a+'), h('+a+') = '+val+' 로 정한 함수가 있습니다. x → '+a+' 일 때 h(x) 의 극한값은 얼마입니까?',ans:v,
+      why:'극한은 x ≠ '+a+' 인 점들만 읽으므로 h('+a+') = '+val+' 은 극한과 무관합니다. x 가 '+a+' 에 가까워지면 2x + 3 은 2 × '+a+' + 3 = <b>'+v+'</b> 에 가까워집니다. 극한값 '+v+' 과 함숫값 '+val+' 이 다르므로 이 함수는 x = '+a+' 에서 연속이 아닙니다(§8).',okm:'실험 3 의 세 번째 함수가 같은 모습입니다.'});})();
+  /* 8 */
+  (function(){var p=10,q=4,L=p/q;
+    A.push({k:'num',ref:'§4',q:'x 를 끝없이 키울 때 ('+p+'x² + 3)/('+q+'x² − 1) 의 극한값은 얼마입니까?',ans:L,
+      why:'분자와 분모를 가장 높은 차수 x² 으로 나누면 ('+p+' + 3/x²)/('+q+' − 1/x²) 이고, 3/x² 과 1/x² 은 x 가 커지면 0 에 가까워지므로 극한은 '+p+'/'+q+' = <b>'+fm(L,1)+'</b> 입니다. 5/2 로 적어도 됩니다.',okm:'실험 4 의 세 번째 함수 (2x² + 1)/(x² − 3) 가 같은 방법으로 2 에 가까워집니다.'});})();
+  /* 9 */
+  (function(){var good='(3x² + 1)/(x² + 5)',w=['(x² + 1)/(x + 5)','(x³ + 1)/(x² + 500)','2x² − 3x'],fs=[function(x){return (3*x*x+1)/(x*x+5);},function(x){return (x*x+1)/(x+5);},function(x){return (x*x*x+1)/(x*x+50);},function(x){return 2*x*x-3*x;}],xv=1e5;
+    A.push({k:'mc',ref:'§4',q:'다음 식 가운데 x 를 끝없이 키울 때 극한값이 있는 것은 어느 것입니까?',right:good,wrong:w,pos:3,
+      why:'<b>'+good+'</b> 는 분자와 분모의 가장 높은 차수가 같아(둘 다 x²) x² 으로 나누면 (3 + 1/x²)/(1 + 5/x²) 이고 극한값은 3/1 입니다. x = '+gp(xv)+' 에서 값은 '+fm(fs[0](xv),4)+' 입니다. 나머지는 분자의 차수가 분모보다 높거나(첫째·둘째 보기) 분모가 없어서 한없이 커집니다(x = '+gp(xv)+' 에서 값 '+fv(fs[1](xv))+', '+fv(fs[2](xv))+', '+fv(fs[3](xv))+').',okm:'실험 4 의 네 번째 함수 x/2 가 한없이 커지는 모습과 비교해 보세요.'});})();
+  /* 10 */
+  (function(){var r=2,v=Math.exp(r),tol=0.005,n=1e6,vn=v5(r,n);
+    A.push({k:'num',ref:'§5',q:'n 을 끝없이 키울 때 (1 + '+r+'/n)ⁿ 이 가까워지는 값을 소수 둘째 자리까지 적으세요. 정답에서 '+tol+' 이내의 수를 받습니다.',ans:v,tol:tol,
+      why:'(1 + 2/n)ⁿ 은 n = 2m 으로 쓰면 [(1 + 1/m)ᵐ]² 이어서 m 이 커지면 e 의 제곱에 가까워지고, 실험 5 의 r = 2 가 그 값 e² 로 모이는 모습을 보입니다. n = '+gp(n)+' 에서 (1 + 2/n)ⁿ = '+fm(vn,6)+' 이고 e² = '+fm(v,6)+' 이므로 소수 둘째 자리까지는 <b>'+fm(v,2)+'</b> 입니다.',okm:'실험 5 에서 r = 2 로 놓으면 점선이 이 값에 놓입니다.'});})();
+  /* 11 */
+  (function(){var good='한 수 '+fm(Math.E,3)+'… 에 가까워지고 3 을 넘지 않습니다',w=['밑 1 + 1/n 이 1 에 가까워지므로 1 에 가까워집니다','곱하는 횟수가 늘어나므로 한없이 커집니다','어느 번호부터 계속 2.5 와 같은 값이 됩니다'];
+    A.push({k:'mc',ref:'§5',q:'연이율 100% 로 1 년을 n 번 나누어 복리로 계산한 1 년 뒤 금액 (1 + 1/n)ⁿ 은 n 을 끝없이 키우면 어떻게 됩니까?',right:good,wrong:w,pos:1,
+      why:'<b>'+good+'</b>. 실험 5 의 r = 1 에서 n = 1 의 값 '+fm(v5(1,1),3)+', n = 12 의 값 '+fm(v5(1,12),4)+', n = 1000 의 값 '+fm(v5(1,1000),4)+' 으로 계속 커지지만 3 을 넘지 않고 '+fm(Math.E,5)+' 근처에 모입니다. 밑이 1 에 가까워지는 정도와 곱하는 횟수가 늘어나는 정도가 맞물려 1 로도 무한대로도 가지 않습니다. 어느 번호부터 같은 값이 되는 일도 없고 값은 계속 조금씩 커집니다.',okm:'이 수에 붙인 이름이 e 입니다.'});})();
+  buildEx('exA',A);
+  /* 12 */
+  (function(){var x0=0.2,v=x0*x0;
+    B.push({k:'num',adv:true,ref:'§7',q:'g(x) = x² · sin(1/x) 는 모든 x ≠ 0 에서 −x² ≤ g(x) ≤ x² 입니다. |x| &lt; '+x0+' 인 모든 x 에 대해 위쪽 벽 x² 이 넘지 못하는 가장 작은 수(이 수 이하라고 보장되는 |g(x)| 의 가장 작은 상한)는 얼마입니까?',ans:v,
+      why:'|x| &lt; '+x0+' 이면 x² &lt; '+x0+'² = <b>'+fm(v,2)+'</b> 이고, 이 수보다 작은 상한은 |x| 가 '+x0+' 에 가까운 점에서 깨지므로 가장 작은 상한은 '+fm(v,2)+' 입니다. 같은 방법으로 |x| 를 0 에 가까이 잡으면 상한이 어떤 허용 폭보다도 작아지므로 샌드위치 정리에 의해 g(x) 의 극한은 0 입니다.',okm:'실험 6 의 첫 함수가 같은 일을 합니다(벽이 |x| 입니다).'});})();
+  /* 13 */
+  (function(){var s=FUN7[0],b=bis(s,3);
+    B.push({k:'num',adv:true,ref:'§8',q:'f(x) = x³ + x − 1 은 연속이고 f(0) &lt; 0 &lt; f(1) 이어서 [0, 1] 안에 f(x) = 0 인 근이 있습니다. 구간을 반으로 나누어 부호가 반대인 쪽을 남기는 일을 세 번 한 뒤, 근을 품은 구간의 왼쪽 끝은 얼마입니까?',ans:b.lo,
+      why:'첫 번째 : 가운데 0.5 에서 f = '+fm(s.f(0.5),4)+' 로 음수이니 [0.5, 1] 을 남깁니다. 두 번째 : 가운데 0.75 에서 f = '+fm(s.f(0.75),4)+' 로 양수이니 [0.5, 0.75] 를 남깁니다. 세 번째 : 가운데 0.625 에서 f = '+fm(s.f(0.625),4)+' 로 음수이니 [0.625, 0.75] 를 남깁니다. 왼쪽 끝은 <b>'+fm(b.lo,3)+'</b> 입니다.',okm:'실험 7 에서 k = 3 으로 놓으면 같은 구간이 나옵니다.'});})();
+  /* 14 */
+  (function(){var s=0,f=1,j,tol=0.0001,t=[];for(j=0;j<=5;j++){if(j>0)f*=j;s+=1/f;t.push(j===0?'1':'1/'+f);}
+    B.push({k:'num',adv:true,ref:'§9',q:'1 + 1 + 1/2! + 1/3! + 1/4! + 1/5! 의 값을 소수 넷째 자리까지 적으세요. 정답에서 '+tol+' 이내의 수를 받습니다.',ans:s,tol:tol,
+      why:'j! 은 1 × 2 × … × j 이고 0! = 1 이므로 항은 1, 1, 1/2, 1/6, 1/24, 1/120 입니다. 더하면 '+fm(s,6)+' 이고 소수 넷째 자리까지는 <b>'+fm(s,4)+'</b> 입니다. 이 값은 e = '+fm(Math.E,4)+' 에 이미 '+fz(Math.E-s)+' 까지 다가가 있습니다.',okm:'§9 의 표에서 j = 5 의 줄입니다.'});})();
+  buildEx('exB',B);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();}
+drawAll();
+var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
+if(window.MutationObserver)new MutationObserver(function(){drawAll();}).observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
