@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>미분 — 평균변화율에서 순간변화율로, 도함수·멱법칙·극값·접선, 심화 e·sin·곱과 연쇄·음함수·로그 미분 · 17장 · 수학 실험실</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="두 점의 기울기에서 한 점의 기울기를 만드는 순간변화율, 끊어진 곳과 꺾인 곳에서 기울기가 없는 까닭, 점마다의 기울기를 모은 도함수, 이항정리로 만드는 멱법칙, 기울기 0 에서 찾는 극대와 극소, 접선의 방정식을 직접 만지며 읽고, 심화로 e 와 sin 의 기울기, 곱·몫·겹친 함수의 미분, 음함수 미분, 로그 미분을 보는 수학 17장">
+<meta name="description" content="두 점의 기울기에서 한 점의 기울기를 만드는 순간변화율, 끊어진 곳과 꺾인 곳에서 기울기가 없는 까닭, 점마다의 기울기를 모은 도함수, 이항정리로 만드는 멱법칙, 기울기 0 에서 찾는 극대와 극소, 접선의 방정식을 직접 만지며 읽고, 심화로 e 와 sin 의 기울기, 곱·나눗셈·겹친 함수의 미분, 음함수 미분, 로그 미분을 보는 수학 17장">
 <meta name="theme-color" content="#b4581f">
 <style>
 :root{
@@ -142,7 +142,7 @@ canvas+canvas{margin-top:.5rem}
 <header class="hero"><div class="wrap">
   <p class="eyebrow">MATH LAB · 17장 미분</p>
   <h1>미분 — 곡선 위 한 점의 기울기에서 도함수와 접선까지</h1>
-  <p class="goal">곡선 위의 한 점에서도 「기울기」라는 말을 쓸 수 있을까요? 기울기를 재려면 점이 두 개 있어야 하는데 점은 하나뿐입니다. 끊어진 곳이나 꺾인 곳에서도 기울기가 있을까요? 점마다 기울기를 구해 모으면 그것이 새 함수가 될까요? 곡선이 올랐다가 내려가는 꼭대기는 기울기로 어떻게 알아낼 수 있을까요? 14장에서 만든 극한이 이 물음들의 도구입니다. 심화에서는 14장이 미룬 e 의 기울기와 sin 의 기울기를 보고, 곱·몫·겹친 함수의 미분, 풀어 쓰지 않은 식의 미분, 로그를 씌워 미분하는 방법을 만져 봅니다.</p>
+  <p class="goal">곡선 위의 한 점에서도 「기울기」라는 말을 쓸 수 있을까요? 기울기를 재려면 점이 두 개 있어야 하는데 점은 하나뿐입니다. 끊어진 곳이나 꺾인 곳에서도 기울기가 있을까요? 점마다 기울기를 구해 모으면 그것이 새 함수가 될까요? 곡선이 올랐다가 내려가는 꼭대기는 기울기로 어떻게 알아낼 수 있을까요? 14장에서 만든 극한이 이 물음들의 도구입니다. 심화에서는 14장이 미룬 e 의 기울기와 sin 의 기울기를 보고, 곱·나눗셈·겹친 함수의 미분, 풀어 쓰지 않은 식의 미분, 로그를 씌워 미분하는 방법을 만져 봅니다.</p>
 </div></header>
 
 <main class="wrap">
@@ -153,9 +153,9 @@ canvas+canvas{margin-top:.5rem}
   <b>읽기 전 약속</b>
   <ul>
     <li>이 장은 앞 장의 도구를 다음과 같이 가져옵니다. 14장에서는 <a href="./0015-math14-limits.html#sec3">§3</a> 의 함수의 극한(좌극한·우극한, 0 ÷ 0 꼴), <a href="./0015-math14-limits.html#sec4">§4</a> 에서 받아들인 극한의 합·곱·몫 규칙, <a href="./0015-math14-limits.html#sec8">§8</a> 의 연속을 씁니다. 5장 <a href="./0006-math05-functions.html#sec3">§3</a> 의 기울기(출력의 변화량 ÷ 입력의 변화량), 6장 <a href="./0007-math06-geometry-equations.html#sec3">§3</a> 의 점-기울기 꼴, 15장 <a href="./0016-math15-permutations-combinations.html#sec5">§5</a> 의 이항정리도 다시 쓰입니다.</li>
-    <li>글자는 한 가지 뜻으로만 씁니다. <b>a</b> 는 한 점으로 고정해 둔 입력, <b>x</b> 는 움직이는 입력, <b>h</b> 는 두 점의 가로 간격입니다. h 는 부호가 있어서 둘째 점이 오른쪽이면 양수, 왼쪽이면 음수입니다(14장 §3 의 반경 d 는 「x 가 a 에 얼마나 가까워야 하는가」의 한계였고, h 는 실제로 둔 간격입니다). <b>n</b> 은 지수(§4), <b>m</b> 은 직선의 기울기, <b>k</b> 는 직선의 y절편입니다(6장은 y절편을 n 이라 적었지만 이 장에서 n 은 지수입니다). <b>c</b> 는 곡선이 오르내림을 바꾸는 자리의 입력(§5), <b>b</b> 는 지수함수의 밑(심화 §8), <b>e</b> 는 14장 §5 의 자연상수입니다.</li>
-    <li>미분의 기호 f′(a) 는 「에프 프라임 에이」라 읽습니다. 쓰기 직전에 뜻을 정하는 새 낱말은 평균변화율, 할선, 순간변화율(미분계수), 접선, 미분 가능, 도함수, 극대·극소(극값), 임계점, 선형근사, 음함수입니다.</li>
-    <li>실험에는 두 가지가 있습니다. 식으로 구한 값과 계산으로 잰 값을 견주어 같을 때 ✓ 가 켜지는 실험이 있고, 숫자 몇 개를 시험해 볼 뿐 증명이 아닌 실험이 있습니다. 어느 쪽인지는 본문에서 밝힙니다. 기울기는 두 점을 잇는 몫을 컴퓨터로 직접 계산한 값이므로, 컴퓨터가 소수를 약 16 자리까지만 저장한다는 한계(14장 <a href="./0015-math14-limits.html#sec5">§5</a>)가 §1 끝에서 한 번 나타납니다.</li>
+    <li>글자는 한 가지 뜻으로만 씁니다. <b>a</b> 는 한 점으로 고정해 둔 입력, <b>x</b> 는 움직이는 입력, <b>h</b> 는 두 점의 가로 간격입니다. h 는 부호가 있어서 둘째 점이 오른쪽이면 양수, 왼쪽이면 음수입니다(14장 §3 의 반경 d 는 「x 가 a 에 얼마나 가까워야 하는가」의 한계였고, h 는 실제로 둔 간격입니다). <b>n</b> 은 지수(§4), <b>m</b> 은 직선의 기울기, <b>k</b> 는 직선의 y절편입니다(6장은 y절편을 n 이라 적었지만 이 장에서 n 은 지수입니다). <b>c</b> 는 곡선이 오르내림을 바꾸는 자리의 입력(§5), <b>α</b> 는 함수에 곱하는 상수(§4), <b>b</b> 는 지수함수의 밑, <b>λ(b)</b> 는 밑 b 가 정하는 수(심화 §8), <b>e</b> 는 14장 §5 의 자연상수입니다. 14장 §5 에서 n 은 이자를 나눈 횟수였고, 이 장에서는 §8 에 한 번 그 뜻으로 돌아옵니다. 그 밖의 글자(표의 번호 j, 겹친 함수의 변화량 w 등)는 쓰는 자리에서 뜻을 정하고, 이 장 안에서 다른 뜻으로 다시 쓰지 않습니다. <b>몫</b>은 §1 에서 만드는 평균변화율을 줄여 부르는 말로만 쓰고, 두 함수 f 와 g 를 나눈 f ÷ g 는 「나눗셈」이라 부릅니다.</li>
+    <li>미분의 기호 f′(a) 는 「에프 프라임 에이」라 읽습니다. 쓰기 직전에 뜻을 정하는 새 낱말은 평균변화율, 할선, 순간변화율(미분계수), 접선, 접점, 미분 가능, 도함수, 정의역, 멱법칙, 극대·극소(극값), 임계점, 최댓값, 선형근사, 음함수입니다.</li>
+    <li>실험에는 두 가지가 있습니다. 식으로 구한 값과 계산으로 잰 값을 견주어 같을 때 ✓ 가 켜지는 실험이 있고, 숫자 몇 개를 시험해 볼 뿐 증명이 아닌 실험이 있습니다. 어느 쪽인지는 본문에서 밝힙니다. 기울기는 두 점을 잇는 몫을 컴퓨터로 직접 계산한 값이므로, 컴퓨터가 소수를 약 16 자리까지만 저장한다는 한계(14장 <a href="./0015-math14-limits.html#sec5">§5</a>)가 §1 끝에서 처음 나타나고 실험 8 에서 한 번 더 만납니다.</li>
     <li>그림에서는 가로 눈금 1 과 세로 눈금 1 의 길이가 같지 않은 것이 많습니다. 그러면 그려진 선의 기울어진 각은 기울기의 값과 같지 않습니다. 읽기 칸의 「눈금 비」가 두 길이의 비를 알려 줍니다.</li>
     <li>끝나는 소수는 =, 반올림한 소수는 ≈ 로 적고, 다섯 자리 이상의 큰 수는 읽기 쉽게 세 자리마다 얇은 공백을 둡니다(연습의 답은 공백 없이 붙여 적습니다).</li>
   </ul>
@@ -173,7 +173,7 @@ canvas+canvas{margin-top:.5rem}
 <tr><td>§7</td><td class="l">연습 문제 1~11 을 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
 <tr><td>§8</td><td class="l">심화 · e 의 기울기(14장이 미룬 것)</td><td class="l">밑 b</td></tr>
 <tr><td>§9</td><td class="l">심화 · sin 의 기울기(14장이 미룬 것)</td><td class="l">각 x</td></tr>
-<tr><td>§10</td><td class="l">심화 · 곱의 미분, 몫의 미분, 겹친 함수의 미분</td><td class="l">함수 짝, 점 x</td></tr>
+<tr><td>§10</td><td class="l">심화 · 곱의 미분, 나눗셈의 미분, 겹친 함수의 미분, bˣ 의 도함수</td><td class="l">함수 짝, 점 x</td></tr>
 <tr><td>§11</td><td class="l">심화 · 풀어 쓰지 않은 식의 미분(음함수 미분)</td><td class="l">곡선, 점의 방향 θ</td></tr>
 <tr><td>§12</td><td class="l">심화 · 로그를 씌워 미분하기</td><td class="l">점 x</td></tr>
 <tr><td>§13</td><td class="l">이 장을 정리하고 18장으로 건너갑니다</td><td class="l">장 링크</td></tr>
@@ -182,13 +182,13 @@ canvas+canvas{margin-top:.5rem}
 <section id="sec1">
 <h2><span class="no">1</span>곡선 위 한 점의 기울기 — 두 점에서 한 점으로</h2>
 <p>5장 <a href="./0006-math05-functions.html#sec3">§3</a> 에서 일차함수의 그래프 위에서는 어느 두 점으로 재도 「출력의 변화량 ÷ 입력의 변화량」이 같았고, 그 값을 기울기라 불렀습니다. 곡선에서는 이 일이 되지 않습니다. f(x) = x² 의 그래프 위에서 입력 1 과 2 를 이은 기울기는 <span id="c1a"></span> 이고, 입력 2 와 3 을 이은 기울기는 <span id="c1b"></span> 입니다. 곡선은 두 점을 고르는 자리마다 기울기가 다릅니다. 그러면 「곡선 위 한 점에서의 기울기」라는 말은 무슨 뜻일 수 있을까요?</p>
-<p>점이 하나뿐이면 5장의 방법은 막힙니다. 한 점에서는 입력의 변화량도 출력의 변화량도 0 이어서 몫이 0 ÷ 0 꼴이 되고, 이 꼴은 14장 <a href="./0015-math14-limits.html#sec3">§3</a> 에서 보았듯 값이 아니라 이름일 뿐입니다. 14장이 만든 길을 씁니다. 점 A = (a, f(a)) 를 두고, 가로로 h 만큼 떨어진 곳에 둘째 점 B = (a + h, f(a + h)) 를 잡습니다. 두 점을 잇는 직선이 <b>할선</b>이고, 할선의 기울기를 <b>평균변화율</b>이라 부릅니다. 입력이 h 만큼 변하는 동안 출력이 평균 얼마나 변했는가를 말하기 때문입니다. h 가 0 이 아니면 이 몫은 늘 값이 있습니다.</p>
+<p>점이 하나뿐이면 5장의 방법은 막힙니다. 한 점에서는 입력의 변화량도 출력의 변화량도 0 이어서 몫이 0 ÷ 0 꼴이 되고, 이 꼴은 14장 <a href="./0015-math14-limits.html#sec3">§3</a> 에서 보았듯 값이 아니라 이름일 뿐입니다. 14장이 만든 길을 씁니다. 점 A = (a, f(a)) 를 두고, 가로로 h 만큼 떨어진 곳에 둘째 점 B = (a + h, f(a + h)) 를 잡습니다. 두 점을 잇는 직선이 <b>할선</b>이고, 할선의 기울기를 <b>평균변화율</b>이라 부릅니다. 입력이 h 만큼 변하는 동안 출력이 평균 얼마나 변했는가를 말하기 때문입니다. 이 장에서는 이 평균변화율을 줄여 <b>몫</b>이라고도 부릅니다. h 가 0 이 아니면 몫은 늘 값이 있습니다.</p>
 <div class="eq">
   <span class="eqlab">평균변화율 = 할선의 기울기</span>
   <math display="block"><mrow><mtext>평균변화율</mtext><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac></mrow></math>
   <span class="note">h 는 오른쪽 점이면 양수, 왼쪽 점이면 음수입니다. 어느 쪽이든 분자는 「출력의 변화량」, 분모는 「입력의 변화량」입니다.</span>
 </div>
-<p>이제 둘째 점을 A 에 붙여 갑니다. h 가 0 으로 갈 때 이 몫이 어느 수에 가까워지는지를 14장 §3 의 극한으로 묻습니다. 그 극한이 있으면 그 수를 점 a 에서의 <b>순간변화율</b> 또는 <b>미분계수</b>라 하고 f′(a) 로 적습니다. 그리고 점 A 를 지나면서 기울기가 f′(a) 인 직선을 점 A 에서의 <b>접선</b>이라 부릅니다. 할선이 둘째 점을 붙여 가며 이르는 직선입니다.</p>
+<p>이제 둘째 점을 A 에 붙여 갑니다. h 가 0 으로 갈 때 이 몫이 어느 수에 가까워지는지를 14장 §3 의 극한으로 묻습니다. 그 극한이 있으면 그 수를 점 a 에서의 <b>순간변화율</b> 또는 <b>미분계수</b>라 하고 f′(a) 로 적습니다. 그리고 점 A 를 지나면서 기울기가 f′(a) 인 직선을 점 A 에서의 <b>접선</b>이라 부릅니다. 할선이 둘째 점을 붙여 가며 이르는 직선이고, 점 A 는 접선이 곡선에 닿는 점이라는 뜻에서 <b>접점</b>이라 부릅니다.</p>
 <div class="eq">
   <span class="eqlab">순간변화율(미분계수) f′(a)</span>
   <math display="block"><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>lim</mo><mrow><mi>h</mi><mo>→</mo><mn>0</mn></mrow></munder><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac></mrow></math>
@@ -214,10 +214,11 @@ canvas+canvas{margin-top:.5rem}
   <div class="read" id="rd1"></div>
 </div>
 <p>x³ 에서도 같은 일을 해 봅니다. 15장 <a href="./0016-math15-permutations-combinations.html#sec5">§5</a> 의 이항정리(n = 3)로 (a + h)³ = a³ + 3a²h + 3ah² + h³ 이므로 분자는 3a²h + 3ah² + h³ 이고 h 로 약분하면 몫은 3a² + 3ah + h² 입니다. h → 0 에서 h 가 곱해진 두 항이 0 으로 가므로 f′(a) = 3a² 입니다. 실험의 x³ 에서 접선의 기울기가 a = 1 일 때 3, a = 1.5 일 때 6.75 로 읽히는 까닭이 이 식입니다.</p>
-<p>이 극한을 컴퓨터로 직접 재 보면 한 가지가 보입니다. 수학에서 h 는 얼마든지 작아질 수 있지만, 컴퓨터는 소수를 약 16 자리까지만 저장합니다(14장 §5). f(x) = x², a = 1 에서 몫 (f(1 + h) − f(1)) ÷ h 를 h = 10⁻ᵏ 로 계산해 식으로 정리한 값 2 + h 와 견주어 봅니다.</p>
+<p>이 극한을 컴퓨터로 직접 재 보면 한 가지가 보입니다. 수학에서 h 는 얼마든지 작아질 수 있지만, 컴퓨터는 소수를 약 16 자리까지만 저장합니다(14장 §5). f(x) = x², a = 1 에서 몫 (f(1 + h) − f(1)) ÷ h 를 h = 10 의 −j 제곱(10⁻¹, 10⁻³, …)으로 계산해 식으로 정리한 값 2 + h 와 견주어 봅니다.</p>
 <div class="tbwrap"><div id="tb1"></div></div>
-<p>h 가 작아질수록 몫은 처음에는 2 에 가까워지지만, 어느 크기보다 작아지면(이 표에서는 k = <span id="c1c"></span> 부터 차가 0.000001 을 넘습니다) 계산된 몫이 2 + h 에서 벗어나기 시작해 마지막 줄에서는 <span id="c1d"></span> 이 됩니다. 1 + h 를 저장할 때 h 의 끝자리가 잘려 나가고, 그 작은 오차를 다시 h 로 나누면 오차가 커지기 때문입니다. 식으로 정리한 2 + h 는 h 가 얼마나 작든 정확합니다. 그래서 이 장의 실험은 h 를 0.001 보다 작게 두지 않고, 기울기를 컴퓨터로 직접 잴 때는 h = 0.001 정도를 씁니다.</p>
-<div class="qna" data-q="h 가 0 으로 가면 분모가 0 이 되어 몫을 구할 수 없지 않나요?">구할 수 없는 것은 h = 0 자체의 몫이고, 극한은 그 자리를 읽지 않습니다. h = 0.1, 0.01, 0.001 처럼 0 이 아닌 값에서는 몫이 늘 있고, 그 값들이 어느 수에 가까워지는지를 묻는 것이 극한입니다. x² 에서는 몫이 2a + h 로 약분되어, h 가 0 에 가까워질 때 2a 에 가까워지는 것이 보입니다.</div>
+<p>h 가 작아질수록 몫은 처음에는 2 에 가까워지지만, 어느 크기보다 작아지면(이 표에서는 j = <span id="c1c"></span> 부터 차가 0.000001 을 넘습니다) 계산된 몫이 2 + h 에서 벗어나기 시작해 마지막 줄에서는 <span id="c1d"></span> 이 됩니다. 1 + h 를 저장할 때 h 의 끝자리가 잘려 나가고, 그 작은 오차를 다시 h 로 나누면 오차가 커지기 때문입니다. 식으로 정리한 2 + h 는 h 가 얼마나 작든 정확합니다. 그래서 이 장의 실험은 컴퓨터로 기울기를 잴 때 이 한계보다 한참 큰 h 를 씁니다. 읽기 칸이 몫으로 기울기를 직접 잴 때 쓰는 h 는 실험 3·5·6·9·10 이 0.001, 실험 8 이 0.0001, 실험 4·7·12 가 0.00001, 실험 11 의 풀어서 잰 값이 0.000001 이고, 실험 1·2 의 막대는 |h| 를 0.001 까지만 줄입니다(실험 2 의 읽기 칸은 그 10 분의 1 인 0.0001 까지 봅니다). 모두 이 표에서 차가 눈에 띄기 시작하는 j = <span id="c1g"></span> 보다 훨씬 앞의 크기입니다.</p>
+<p>그런데 이렇게 작은 h 를 써도 기울기가 잘 나오는 데에는 한 가지 이유가 더 있습니다. 읽기 칸의 기울기는 대부분 <b>오른쪽 몫과 왼쪽 몫의 평균</b>입니다. 오른쪽 몫은 (f(a + h) − f(a)) ÷ h, 왼쪽 몫은 (f(a − h) − f(a)) ÷ (−h) 이고, 둘을 더해 2 로 나누면 분자의 f(a) 가 서로 지워져 (f(a + h) − f(a − h)) ÷ (2h) 가 됩니다. 이렇게 평균하면 h 가 든 항이 서로 지워지는 경우가 많아 같은 h 로도 더 정확합니다. x² 에서 오른쪽 몫은 2a + h, 왼쪽 몫은 2a − h 이어서 평균이 정확히 2a 입니다. x³ 에서는 3a² + 3ah + h² 과 3a² − 3ah + h² 의 평균 3a² + h² 이어서, 몫 하나만 쓸 때의 오차 3ah + h² 보다 작습니다.</p>
+<div class="qna" data-q="약분한 2a + h 에 h = 0 을 넣어 2a 를 얻는 것과 극한은 같은 일인가요?">약분은 h ≠ 0 일 때만 할 수 있었던 계산이고, 약분하고 나면 2a + h 라는 식은 h = 0 에서도 값을 갖는 식이어서 대입한 결과(2a)와 극한이 우연히 일치합니다. 이 일치는 늘 있는 것이 아닙니다. 점프에서는 몫이 약분되지 않고, §2 에서 보듯 h 를 0 에 가져가도 어느 수에도 모이지 않습니다. 극한이 묻는 것은 h = 0 을 넣었을 때의 값이 아니라 0 이 아닌 h 가 0 에 다가갈 때 몫이 다가가는 수입니다.</div>
 <div class="qna" data-q="접선은 곡선에 한 점에서만 닿는 직선인가요?">이 장의 정의는 「점 A 를 지나고 기울기가 f′(a) 인 직선」입니다. 한 점에서만 닿는다는 말은 원에서는 맞지만 일반 곡선에서는 맞지 않습니다. 접선이 곡선의 다른 곳을 다시 지나는 예는 §6 에서 만집니다.</div>
 <p>한 점에서의 기울기를 정했습니다. 그런데 이 극한은 어느 점에서나 있을까요? 극한이 없으면 그 점에서는 기울기라는 말을 쓸 수 없습니다.</p>
 </section>
@@ -225,7 +226,7 @@ canvas+canvas{margin-top:.5rem}
 <section id="sec2">
 <h2><span class="no">2</span>기울기가 없는 곳 — 끊어진 곳과 꺾인 곳</h2>
 <p>§1 의 f′(a) 는 평균변화율의 극한이었으므로, 14장 <a href="./0015-math14-limits.html#sec3">§3</a> 에서 극한이 있으려면 좌극한과 우극한이 같아야 했던 것과 똑같은 조건이 붙습니다. 오른쪽에서 h → 0 으로 갈 때의 몫(<b>오른쪽 몫</b>)과 왼쪽에서 h → 0 으로 갈 때의 몫(<b>왼쪽 몫</b>)이 둘 다 어느 수에 가까워지고 그 수가 같아야 합니다. 극한이 있는 점에서 함수는 <b>미분 가능</b>하다고 합니다. 이름이 정해졌으니, 미분 가능하지 않은 점이 어떤 모양인지 찾아봅니다.</p>
-<p>14장 <a href="./0015-math14-limits.html#sec8">§8</a> 는 세 조건이 모두 성립할 때 점 a 에서 함수가 <b>연속</b>이라 했습니다. f(a) 가 있고, x → a 의 극한이 있고, 그 극한값이 f(a) 와 같습니다. 이 가운데 하나가 깨진 점을 둘 보겠습니다. 한 점에서 값이 갑자기 뛰는 <b>점프</b>와, 한 점의 값만 따로 정해져 곡선이 비어 보이는 <b>구멍</b>입니다. 두 경우 모두 분자 f(a + h) − f(a) 가 h 가 0 으로 가는 동안에도 0 으로 가지 않고 어떤 수에 머뭅니다. 분자가 0 이 아닌 수로 남은 채 분모 h 만 0 으로 가니, 몫은 한없이 커지거나 한없이 작아져 어느 수에도 모이지 않습니다.</p>
+<p>14장 <a href="./0015-math14-limits.html#sec8">§8</a> 는 세 조건이 모두 성립할 때 점 a 에서 함수가 <b>연속</b>이라 했습니다. f(a) 가 있고, x → a 의 극한이 있고, 그 극한값이 f(a) 와 같습니다. 이 가운데 하나가 깨진 점을 둘 보겠습니다. 한 점에서 값이 갑자기 뛰는 <b>점프</b>와, 한 점의 값만 따로 정해져 곡선이 비어 보이는 <b>구멍</b>입니다. 두 경우 모두 f(a) 가 곡선의 한쪽 가지와 이어지지 않아서, 그쪽에서는 h 가 0 으로 가도 분자 f(a + h) − f(a) 가 0 으로 가지 않고 0 이 아닌 수에 머뭅니다. 분자가 0 이 아닌 수로 남은 채 분모 h 만 0 으로 가면 몫은 한없이 커지거나 한없이 작아집니다. 이 장의 점프(x &lt; 1 에서 x, x ≥ 1 에서 x + 1)는 f(1) = 2 가 오른쪽 가지와 이어져 있어서, 오른쪽 몫은 늘 1 이고 왼쪽 몫만 모이지 않습니다. 구멍(f(1) = 3, 그 밖에는 f(x) = x)은 양쪽 가지가 모두 f(1) 과 어긋나서 두 몫이 다 모이지 않습니다. 몫 하나라도 어느 수로 모이지 않으면 극한이 없고, 그 점에서는 미분 가능하지 않습니다.</p>
 <p>끊어지지 않았는데도 기울기가 없는 모양이 하나 더 있습니다. f(x) = |x| 의 x = 0 에서 오른쪽 몫은 (|h| − 0) ÷ h = h ÷ h = 1 이고(h &gt; 0), 왼쪽 몫은 |h| ÷ h = (−h) ÷ h = −1 입니다(h &lt; 0). 두 몫이 서로 다른 수로 모이니 극한이 없고, 이 점은 곡선이 <b>꺾인</b> 점입니다. 아래 실험에서 네 모양을 모두 만집니다.</p>
 
 <div class="lab" id="L2">
@@ -233,7 +234,7 @@ canvas+canvas{margin-top:.5rem}
   <div class="look"><b>무엇을 볼까요</b>
     <ol>
       <li>매끈한 함수 x² 에서 |h| 를 줄여 보세요. 주황 할선(오른쪽 점)과 파랑 할선(왼쪽 점)의 기울기가 같은 수로 모입니까?</li>
-      <li>점프와 구멍으로 바꿔 |h| 를 줄여 보세요. 몫이 어떻게 되고, 읽기 칸의 「분자 f(a + h) − f(a)」는 0 으로 갑니까?</li>
+      <li>점프와 구멍으로 바꿔 |h| 를 줄여 보세요. 어느 쪽 몫이 한 수로 모이고 어느 쪽이 모이지 않습니까? 읽기 칸의 「분자」가 0 으로 가는 쪽은 어느 쪽입니까?</li>
       <li>|x| 로 바꿔 a 를 −1.5 에서 1.5 까지 옮겨 보세요. 어느 a 에서만 두 몫이 갈라집니까?</li>
     </ol></div>
   <canvas id="cv2" aria-label="네 가지 함수에서 점 a 의 오른쪽 점과 왼쪽 점으로 만든 두 할선을 보이는 그림"></canvas>
@@ -244,7 +245,7 @@ canvas+canvas{margin-top:.5rem}
   <div class="btns"><button type="button" id="ba2">처음 값으로 되돌리기 (x², a = 1, |h| = 1)</button></div>
   <div class="read" id="rd2"></div>
 </div>
-<p>점프와 구멍에서 몫이 모이지 않는 것을 이름으로 정리합니다. 연속이 아닌 점에서는 위에서 본 대로 분자가 0 으로 가지 않으므로 미분 가능하지 않습니다. 달리 말해 <b>미분 가능한 점에서는 반드시 연속</b>입니다. 이유는 한 줄입니다.</p>
+<p>점프와 구멍에서 몫이 모이지 않는 것을 이름으로 정리합니다. 연속이 아닌 점에서는 위에서 본 대로 적어도 한쪽에서 분자가 0 으로 가지 않으므로 미분 가능하지 않습니다. 달리 말해 <b>미분 가능한 점에서는 반드시 연속</b>입니다. 이유는 한 줄입니다.</p>
 <div class="eq">
   <span class="eqlab">미분 가능하면 연속</span>
   <math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac><mo>×</mo><mi>h</mi></mrow></math>
@@ -264,7 +265,7 @@ canvas+canvas{margin-top:.5rem}
   <span class="note">y = f(x) 일 때 같은 함수를 <math><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></math> 로도 적고 「디와이 디엑스」라 읽습니다. 입력이 조금 변할 때 출력이 변하는 비율이라는 뜻을 담은 한 덩어리 기호이고, 지금은 나눗셈으로 계산하지 않습니다. 점 a 에서의 값 f′(a) 는 도함수에 x = a 를 넣은 값이어서 §1 의 미분계수와 같습니다.</span>
 </div>
 <p>예를 들어 §1 의 두 계산은 도함수를 구한 것이었습니다. f(x) = x² 이면 몫이 2x + h 이므로 f′(x) = 2x 이고, f(x) = x³ 이면 몫이 3x² + 3xh + h² 이므로 f′(x) = 3x² 입니다. x³ − 3x 는 몫이 3x² + 3xh + h² − 3 이어서(−3x 의 몫은 늘 −3 입니다) f′(x) = 3x² − 3 입니다. 이 식 하나로 모든 점의 기울기가 나옵니다. x = −2 에서 x² 의 기울기는 2 × (−2) = −4 이니 음수여서 그 점에서 곡선은 오른쪽으로 갈수록 내려갑니다.</p>
-<p>꺾인 점은 도함수의 정의역에서 빠집니다. |x| 는 x &gt; 0 에서 몫이 늘 1 이어서 f′(x) = 1, x &lt; 0 에서 −1 이고, x = 0 에서는 §2 대로 정의되지 않습니다. 도함수는 원래 함수보다 정의역이 작아질 수 있습니다.</p>
+<p>꺾인 점은 도함수의 <b>정의역</b>(도함수가 값을 갖는 입력의 모임, 5장의 말)에서 빠집니다. |x| 는 x &gt; 0 에서 몫이 늘 1 이어서 f′(x) = 1, x &lt; 0 에서 −1 이고, x = 0 에서는 §2 대로 정의되지 않습니다. 도함수는 원래 함수보다 정의역이 작아질 수 있습니다.</p>
 
 <div class="lab" id="L3">
   <p class="labtitle">실험 3 · 점을 끌면서 기울기를 모아 도함수를 그리기</p>
@@ -276,7 +277,7 @@ canvas+canvas{margin-top:.5rem}
     </ol></div>
   <canvas id="cv3a" aria-label="함수의 그래프와 선택한 점에서의 접선"></canvas>
   <canvas id="cv3b" aria-label="점마다 잰 기울기를 모은 점들과 선택한 점의 기울기"></canvas>
-  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>함수 f</span><span><span class="sw" style="background:var(--f)"></span>선택한 점의 접선</span><span><span class="sw" style="background:var(--d)"></span>잰 기울기의 점들</span><span><span class="sw" style="background:var(--r)"></span>식 f′(x)</span></div>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>함수 f</span><span><span class="sw" style="background:var(--f)"></span>선택한 점의 접선(꺾인 점에서는 오른쪽 몫의 선)</span><span><span class="sw" style="background:var(--p)"></span>꺾인 점에서 왼쪽 몫의 선</span><span><span class="sw" style="background:var(--d)"></span>잰 기울기의 점들</span><span><span class="sw" style="background:var(--r)"></span>식 f′(x)</span><span>아래 그림의 열린 점 : 선택한 점에서 잰 기울기(꺾인 점에서는 두 몫이 갈라져 두 개)</span></div>
   <div class="tglab">함수</div><div class="tg" id="bt3"></div>
   <div class="ctrl"><label for="x3">점의 입력 x</label><input type="range" id="x3" min="-3" max="3" step="0.1" value="1"><output id="x3o"></output></div>
   <div class="btns"><button type="button" id="bo3" aria-pressed="false">식 f′ 곡선 겹쳐 보기</button><button type="button" id="ba3">처음 값으로 되돌리기 (x², x = 1)</button></div>
@@ -298,31 +299,31 @@ canvas+canvas{margin-top:.5rem}
 <div class="eq">
   <span class="eqlab">멱법칙(n 이 자연수일 때 증명했습니다)</span>
   <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><msup><mi>x</mi><mi>n</mi></msup><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><mi>n</mi><msup><mi>x</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>
-  <span class="note">n = 1 이면 (x)′ = 1 입니다(몫이 (x + h − x) ÷ h = 1). 상수 함수 f(x) = c 의 몫은 (c − c) ÷ h = 0 이므로 (c)′ = 0 이라는 것도 바로 압니다.</span>
+  <span class="note">n = 1 이면 (x)′ = 1 입니다(몫이 (x + h − x) ÷ h = 1). 상수 함수 f(x) = α 의 몫은 (α − α) ÷ h = 0 이므로 (α)′ = 0 이라는 것도 바로 압니다.</span>
 </div>
-<p>도함수를 만드는 연산은 합과 상수배를 그대로 통과합니다. 합 f + g 의 몫은 f 의 몫과 g 의 몫을 더한 것이고, c 배한 함수 c·f 의 몫은 f 의 몫의 c 배입니다. 그러니 두 몫의 극한이 각각 있으면 14장 §4 의 합·상수배 규칙으로 극한도 그대로 더해지고 c 배가 됩니다.</p>
+<p>도함수를 만드는 연산은 합과 상수배를 그대로 통과합니다. 합 f + g 의 몫은 f 의 몫과 g 의 몫을 더한 것이고, 상수 α 를 곱한 함수 α·f 의 몫은 f 의 몫의 α 배입니다. 그러니 두 몫의 극한이 각각 있으면 14장 §4 의 합·상수배 규칙으로 극한도 그대로 더해지고 α 배가 됩니다.</p>
 <div class="eq">
   <span class="eqlab">합과 상수배의 미분</span>
-  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>f</mi><mo>+</mo><mi>g</mi><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mo>+</mo><msup><mi>g</mi><mo>′</mo></msup><mo>,</mo><mspace width="1em"/><msup><mrow><mo stretchy="false">(</mo><mi>c</mi><mi>f</mi><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><mi>c</mi><msup><mi>f</mi><mo>′</mo></msup></mrow></math>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>f</mi><mo>+</mo><mi>g</mi><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mo>+</mo><msup><mi>g</mi><mo>′</mo></msup><mo>,</mo><mspace width="1em"/><msup><mrow><mo stretchy="false">(</mo><mi>α</mi><mi>f</mi><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><mi>α</mi><msup><mi>f</mi><mo>′</mo></msup></mrow></math>
   <span class="note">뺄셈은 (−1)배의 합이어서 같은 규칙이 됩니다.</span>
 </div>
-<p>이 두 규칙과 멱법칙을 합치면 다항식을 몫의 극한 없이 항마다 미분합니다. 예를 들어 f(x) = <span id="c4f"></span> 이면 항마다 지수를 내리고 하나 줄여 f′(x) = <span id="c4d"></span> 입니다. §3 에서 x³ − 3x 를 몫으로 구한 3x² − 3 도 이 규칙으로 같은 값이 나옵니다.</p>
+<p>이 두 규칙과 멱법칙을 합치면 다항식을 몫의 극한 없이 항마다 미분합니다. 예를 들어 f(x) = <span id="c4f"></span> 이면 항마다 지수를 앞으로 내리고 하나 줄여(<span id="c4t"></span>) f′(x) = <span id="c4d"></span> 입니다. 몫으로 재 보면 x = 2 에서 f′(2) = <span id="c4v"></span> 입니다. §3 에서 x³ − 3x 를 몫으로 구한 3x² − 3 도 이 규칙으로 같은 값이 나옵니다.</p>
 <p>자연수가 아닌 지수는 어떨까요? 위 증명은 항이 유한 개인 이항정리를 썼으므로 n 이 자연수일 때만 닿습니다. 7장에서 넓힌 지수(0, 음수, 분수)에도 같은 식이 맞는다는 것은 이 장에서 <b>증명하지 않고 받아들이는 사실</b>입니다. 맞는지는 아래 실험에서 몫으로 잰 기울기와 식의 값을 견주어 시험합니다. 시험은 몇 개의 n 과 x 에서의 확인일 뿐입니다.</p>
 
 <div class="lab" id="L4">
   <p class="labtitle">실험 4 · 지수 n 을 바꾸며 잰 기울기와 n xⁿ⁻¹ 을 견주기</p>
   <div class="look"><b>무엇을 볼까요</b>
     <ol>
-      <li>n 을 1 부터 5 까지 올려 보세요. 점 x₀ 에서 몫으로 잰 기울기가 식 n xⁿ⁻¹ 의 값과 같습니까? 아래 그림의 점들이 식의 곡선 위에 놓입니까?</li>
+      <li>n 을 1 부터 5 까지 올려 보세요. 점 a 에서 몫으로 잰 기울기가 식 n xⁿ⁻¹ 의 값과 같습니까? 아래 그림의 점들이 식의 곡선 위에 놓입니까?</li>
       <li>n = 0 으로 놓으면 곡선이 어떤 모양이고 기울기는 얼마입니까?</li>
       <li>n 을 −2, −1, 0.5, 1.5 로 놓아 보세요. 자연수가 아닌 n 에서도 두 값이 같아집니까? 읽기 칸의 증명 여부 안내도 읽어 보세요.</li>
     </ol></div>
   <canvas id="cv4a" aria-label="y 가 x 의 n 제곱인 곡선과 한 점에서의 접선"></canvas>
   <canvas id="cv4b" aria-label="잰 기울기의 점들과 식 n 곱하기 x 의 n 빼기 1 제곱의 곡선"></canvas>
-  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>곡선 y = xⁿ</span><span><span class="sw" style="background:var(--f)"></span>점 x₀ 의 접선</span><span><span class="sw" style="background:var(--d)"></span>잰 기울기의 점들</span><span><span class="sw" style="background:var(--r)"></span>식 n xⁿ⁻¹</span></div>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>곡선 y = xⁿ</span><span><span class="sw" style="background:var(--f)"></span>점 a 의 접선</span><span><span class="sw" style="background:var(--d)"></span>잰 기울기의 점들</span><span><span class="sw" style="background:var(--r)"></span>식 n xⁿ⁻¹</span></div>
   <div class="ctrl"><label for="n4">지수 n</label><input type="range" id="n4" min="-2" max="5" step="0.5" value="3"><output id="n4o"></output></div>
-  <div class="ctrl"><label for="x4">점의 입력 x₀</label><input type="range" id="x4" min="0.5" max="3" step="0.25" value="1.5"><output id="x4o"></output></div>
-  <div class="btns"><button type="button" id="ba4">처음 값으로 되돌리기 (n = 3, x₀ = 1.5)</button></div>
+  <div class="ctrl"><label for="x4">점의 입력 a</label><input type="range" id="x4" min="0.5" max="3" step="0.25" value="1.5"><output id="x4o"></output></div>
+  <div class="btns"><button type="button" id="ba4">처음 값으로 되돌리기 (n = 3, a = 1.5)</button></div>
   <div class="read" id="rd4"></div>
 </div>
 <div class="qna" data-q="xⁿ 에서 x 가 음수인 곳은 왜 그리지 않나요?">n 이 분수나 음수이면 x ≤ 0 에서 값이 없거나(√x 는 음수에서 없고 1/x 는 0 에서 없습니다) 정의가 갈립니다. 한 그림에서 같은 규칙을 비교하려고 x &gt; 0 인 쪽만 그렸습니다. n 이 자연수일 때의 증명은 x 가 음수여도 그대로 맞습니다.</div>
@@ -332,14 +333,15 @@ canvas+canvas{margin-top:.5rem}
 <section id="sec5">
 <h2><span class="no">5</span>기울기가 0 인 곳 — 극대와 극소</h2>
 <p>산을 오르는 길을 떠올립니다. 올라가는 동안 기울기는 양수이고, 정상에서 내려가기 시작하면 음수입니다. 부호가 바뀌는 자리에서 기울기는 0 일 수밖에 없어 보입니다. 이 느낌을 정확하게 만들어 봅니다. 먼저 기울기의 부호가 말해 주는 것입니다. 점 c 에서 f′(c) &gt; 0 이면 몫이 0 에 가까운 h 에서 양수이므로, h &gt; 0 인 오른쪽 점에서 f(c + h) &gt; f(c) 이고 h &lt; 0 인 왼쪽 점에서는 분자도 음수여서 f(c + h) &lt; f(c) 입니다. 곧 오른쪽으로 갈수록 올라갑니다. f′(c) &lt; 0 이면 반대로 내려갑니다.</p>
-<p>이제 이름입니다. 점 c 의 둘레 어딘가에서(c 에서 얼마쯤 안쪽에서) f(c) 가 가장 큰 값이면 f 는 c 에서 <b>극대</b>이고 f(c) 를 극댓값, 가장 작은 값이면 <b>극소</b>이고 f(c) 를 극솟값이라 합니다. 둘을 합쳐 <b>극값</b>이라 합니다. 극값에서 기울기가 어떠해야 하는지 위의 읽기로 정합니다. c 가 극대이고 미분 가능하다면, 둘레의 점에서 f(c + h) − f(c) ≤ 0 이므로 h &gt; 0 인 오른쪽 몫은 0 이하이고 h &lt; 0 인 왼쪽 몫은 (분자 ≤ 0, 분모 &lt; 0 이어서) 0 이상입니다. 두 몫이 같은 극한 f′(c) 로 모여야 하므로 f′(c) 는 0 이하이면서 0 이상, 곧 0 입니다. 극소도 같습니다.</p>
+<p>이제 이름입니다. 「점 c 둘레에서 f(c) 가 가장 큰 값」을 14장 <a href="./0015-math14-limits.html#sec3">§3</a> 의 반경 언어로 적습니다. 어떤 반경 d &gt; 0 이 있어서 c − d &lt; x &lt; c + d 인 모든 x 에서 f(x) ≤ f(c) 이면 f 는 c 에서 <b>극대</b>이고 f(c) 를 극댓값이라 합니다. 부등호를 ≥ 로 바꾸면 <b>극소</b>이고 f(c) 가 극솟값입니다. d 가 얼마인지는 따지지 않고, 아무리 작아도 그런 d 가 하나 있으면 됩니다. 극대와 극소를 합쳐 <b>극값</b>이라 합니다. 극값에서 기울기가 어떠해야 하는지 위의 읽기로 정합니다. c 가 극대이고 미분 가능하다면, 둘레의 점에서 f(c + h) − f(c) ≤ 0 이므로 h &gt; 0 인 오른쪽 몫은 0 이하이고 h &lt; 0 인 왼쪽 몫은 (분자 ≤ 0, 분모 &lt; 0 이어서) 0 이상입니다. 두 몫이 같은 극한 f′(c) 로 모여야 하므로 f′(c) 는 0 이하이면서 0 이상, 곧 0 입니다. 극소도 같습니다.</p>
 <div class="eq">
-  <span class="eqlab">극값이면 기울기 0 (필요한 조건)</span>
-  <math display="block"><mrow><mi>f</mi><mtext> 가 </mtext><mi>c</mi><mtext> 에서 극값이고 미분 가능하면</mtext><mspace width="1em"/><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>
-  <span class="note">f′(c) = 0 인 입력 c 를 <b>임계점</b>이라 부릅니다(이 장에서는 f 가 미분 가능한 점만 셉니다). 극값은 임계점 가운데에서만 나옵니다.</span>
+  <span class="eqlab">미분 가능한 극값에서는 기울기가 0</span>
+  <math display="block"><mrow><mi>f</mi><mtext>&#160;가&#160;</mtext><mi>c</mi><mtext>&#160;에서&#160;극값이고&#160;미분&#160;가능하면</mtext><mspace width="1em"/><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>
+  <span class="note">그런데 극값이 미분 가능하지 않은 점에서 나올 수도 있습니다. f(x) = |x| 는 x = 0 에서 가장 낮은 값을 갖는 극소인데, 꺾인 점이라 f′(0) 이 없습니다(실험 2·3). 그래서 극값이 나올 수 있는 입력을 모아 <b>임계점</b>이라 부릅니다. 임계점은 f′(c) = 0 이거나 f′(c) 가 없는 입력 c 입니다. 극값은 임계점 가운데에서만 나옵니다(미분 가능한 극값이면 위 식으로 f′ = 0 이고, 아니면 f′ 가 없는 점입니다). 실험 5 의 함수는 모두 다항식이어서 f′ 가 늘 있으므로, 거기서 임계점은 f′ = 0 인 입력입니다.</span>
 </div>
-<p>거꾸로, 임계점이면 극값일까요? 아닙니다. f(x) = x³ 은 f′(x) = 3x² 이어서 f′(0) = 0 이지만 0 의 왼쪽도 오른쪽도 기울기가 양수여서 계속 올라가기만 하고, 0 은 극대도 극소도 아닙니다. 임계점이 극대인지 극소인지 아닌지는 <b>f′ 의 부호가 바뀌는 방향</b>으로 가립니다. 왼쪽에서 양수이고 오른쪽에서 음수이면 극대, 왼쪽에서 음수이고 오른쪽에서 양수이면 극소, 바뀌지 않으면 극값이 아닙니다.</p>
-<p>5장 <a href="./0006-math05-functions.html#sec5">§5</a> 의 이차함수에서 이미 한 일입니다. f(x) = x² − 4x 의 꼭짓점은 −b/2a = 2 였고, 이 장의 방법으로는 f′(x) = 2x − 4 = 0 에서 x = 2 입니다. 같은 점이 나옵니다.</p>
+<p>거꾸로, 임계점이면 극값일까요? 아닙니다. f(x) = x³ 은 f′(x) = 3x² 이어서 f′(0) = 0 이지만 0 의 왼쪽도 오른쪽도 기울기가 양수여서 계속 올라가기만 하고, 0 은 극대도 극소도 아닙니다. 임계점이 극대인지 극소인지 아닌지는 <b>f′ 의 부호가 바뀌는 방향</b>으로 가립니다. 왼쪽에서 양수이고 오른쪽에서 음수이면 극대, 왼쪽에서 음수이고 오른쪽에서 양수이면 극소, 바뀌지 않으면 극값이 아닙니다. 여기서 「왼쪽에서」는 c 바로 왼쪽의 구간 전체(c − d &lt; x &lt; c) 를 뜻합니다.</p>
+<p>이 판정이 기대는 사실을 구분해 둡니다. 위에서 보인 것은 점 하나에서 f′(c) &gt; 0 이면 c 바로 둘레의 점들과 높이를 견주었을 때 오른쪽이 높다는, 그 점 둘레만의 사실이었습니다. 판정은 한 걸음 더 나아가 「구간 전체에서 f′ &gt; 0 이면 그 구간에서 f 가 계속 올라간다」를 씁니다. 점마다의 사실을 구간 전체로 잇는 이 단계를 이 장은 증명하지 않고 <b>받아들입니다</b>. 증명은 18장 <a href="../../math.html#scene=ch18_01">「평균값 정리」</a>가 합니다.</p>
+<p>예로 5장 <a href="./0006-math05-functions.html#sec5">§5</a> 의 이차함수를 다시 봅니다. 그때 이미 한 일입니다. f(x) = x² − 4x 의 꼭짓점은 −b/2a = 2 였고, 이 장의 방법으로는 f′(x) = 2x − 4 = 0 에서 x = 2 입니다. 같은 점이 나옵니다.</p>
 <p>끝으로 극대라는 말이 지키는 범위를 밝혀 둡니다. 극댓값은 그 점의 둘레에서만 가장 큰 값입니다. 정의역 전체나 정한 구간 전체에서 가장 큰 값(최댓값)은 구간의 양 끝에 있을 수 있습니다. 읽기 칸이 구간 [−3, 3] 에서 이 차이를 보여 줍니다.</p>
 
 <div class="lab" id="L5">
@@ -370,7 +372,8 @@ canvas+canvas{margin-top:.5rem}
   <math display="block"><mrow><mi>y</mi><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></math>
   <span class="note">m = f′(a), y절편 k = f(a) − f′(a)·a 로 정리하면 y = mx + k 입니다. 예를 들어 f(x) = x², a = 1 이면 f(1) = 1, f′(1) = 2 이므로 y − 1 = 2(x − 1), 곧 y = 2x − 1 입니다.</span>
 </div>
-<p>접선은 접점 둘레에서 곡선을 가장 가깝게 따라가는 직선입니다. 얼마나 가까운지를 직접 잴 수 있습니다. 접점에서 가로로 h 만큼 간 곳의 곡선 높이 f(a + h) 와 접선 높이 f(a) + f′(a)h 의 차를 보면 됩니다. 접선으로 곡선을 대신 읽는 일, 곧 f(a + h) 를 f(a) + f′(a)h 로 어림하는 것을 <b>선형근사</b>라 합니다. h 가 작을수록 차가 얼마나 빠르게 줄어드는지를 실험에서 숫자로 읽습니다.</p>
+<p>접선은 접점 둘레에서 곡선과의 높이 차가 아주 빠르게 줄어드는 직선입니다. 얼마나 빠른지를 직접 잴 수 있습니다. 접점에서 가로로 h 만큼 간 곳의 곡선 높이 f(a + h) 와 접선 높이 f(a) + f′(a)h 의 차를 보면 됩니다. 접점을 지나지만 기울기가 f′(a) 가 아닌 직선은 이 차가 h 에 비례해 줄어들 뿐이라 h 를 절반으로 줄이면 차도 절반쯤입니다. 접선은 h 에 비례하는 부분이 정확히 지워지므로 차가 훨씬 빨리 줄어듭니다. 접선으로 곡선을 대신 읽는 일, 곧 f(a + h) 를 f(a) + f′(a)h 로 어림하는 것을 <b>선형근사</b>라 합니다. 예를 들어 f(x) = x² 이고 a = 1 이면 f(1.1) 의 선형근사는 f(1) + f′(1) × 0.1 = <span id="c6a"></span> 이고 실제 값은 <span id="c6b"></span> 이어서 차는 <span id="c6c"></span> 입니다.</p>
+<p>이 차가 얼마나 작은지는 §1 의 계산 안에 이미 있습니다. x² 에서 f(a + h) − (f(a) + f′(a)h) = (a + h)² − (a² + 2ah) = h² 이므로 h 를 절반으로 줄이면 차는 4 분의 1 이 됩니다. x³ 에서 a = 0 이면 (0 + h)³ − 0 − 0 = h³ 이어서 절반으로 줄이면 8 분의 1 이고, a ≠ 0 이면 (a + h)³ − a³ − 3a²h = 3ah² + h³ 에서 3ah² 이 우세해 4 분의 1 쯤입니다. 읽기 칸이 이 비를 직접 계산해 보여 줍니다.</p>
 
 <div class="lab" id="L6">
   <p class="labtitle">실험 6 · 접점을 옮기며 접선의 식 세우기, 그리고 곡선 높이와 접선 높이의 차</p>
@@ -396,26 +399,26 @@ canvas+canvas{margin-top:.5rem}
 <h2><span class="no">7</span>연습</h2>
 <p class="where">문제마다 전제(어느 함수의 어느 점인지)를 적었습니다. 답은 분수(−3/4)나 소수로 적고, 소수는 소수 셋째 자리까지 적으면 안전합니다. 정답에서 <b>0.005 이하로 벗어난 값</b>은 맞는 것으로 읽습니다. 곱셈이나 계산식은 읽지 않으니 계산을 끝낸 수 하나로 적어 주세요. 답을 쓴 뒤에 「풀이 보기」로 단계를 견주어 보세요.</p>
 <div id="exA"></div>
-<p class="where">심화 문제 12 와 13 은 §10 아래에, 14 는 §11 아래에 있습니다.</p>
+<p class="where">심화 문제는 12 가 §8 아래에, 13 이 §9 아래에, 14 와 15 가 §10 아래에, 16 이 §11 아래에, 17 이 §12 아래에 있습니다.</p>
 </section>
 
 <section id="sec8">
 <h2><span class="no">8</span>심화 — e 의 기울기, 14장이 미룬 말</h2>
-<p>14장 <a href="./0015-math14-limits.html#sec5">§5</a> 는 e 를 「변화를 다루는 식이 가장 단순해지는 밑」이라 소개하고, 그 모습을 이 장으로 미루었습니다. 그 말을 계산으로 풀어 봅니다. 밑이 b 인 지수함수 bˣ 의 평균변화율은, 7장 <a href="./0008-math07-exponents-logarithms.html#sec1">§1</a> 의 지수법칙 b^(x+h) = bˣ·bʰ 에서 다음처럼 쪼개집니다.</p>
+<p>14장 <a href="./0015-math14-limits.html#sec5">§5</a> 는 e 를 (1 + 1/n)ⁿ 이 모이는 수로 정의하고 「변화를 다루는 식이 가장 단순해지는 밑」이라 소개하면서, 그 모습을 이 장으로 미루었습니다. 그 말을 계산으로 풀어 봅니다. 밑이 b 인 지수함수 bˣ 의 평균변화율은, 7장 <a href="./0008-math07-exponents-logarithms.html#sec1">§1</a> 의 지수법칙 b^(x+h) = bˣ·bʰ 에서 다음처럼 쪼개집니다.</p>
 <div class="eq">
   <span class="eqlab">bˣ 의 평균변화율</span>
   <math display="block"><mrow><mfrac><mrow><msup><mi>b</mi><mrow><mi>x</mi><mo>+</mo><mi>h</mi></mrow></msup><mo>−</mo><msup><mi>b</mi><mi>x</mi></msup></mrow><mi>h</mi></mfrac><mo>=</mo><msup><mi>b</mi><mi>x</mi></msup><mo>×</mo><mfrac><mrow><msup><mi>b</mi><mi>h</mi></msup><mo>−</mo><mn>1</mn></mrow><mi>h</mi></mfrac></mrow></math>
   <span class="note">오른쪽의 (bʰ − 1) ÷ h 는 x 와 상관없이 밑 b 와 h 에만 달라집니다.</span>
 </div>
-<p>h → 0 에서 오른쪽 몫이 어느 수 c(b) 에 모인다고 받아들이면(이 장은 이 극한이 있다는 것을 받아들이고 수로 시험합니다), (bˣ)′ = c(b)·bˣ 입니다. 곧 지수함수는 <b>기울기가 그 점의 높이의 c(b) 배</b>입니다. 비례상수 c(b) 는 밑 b 가 정하고 x 는 상관없습니다. 그렇다면 c(b) = 1 이 되는 밑이 있을까요? 있다면 그 밑에서는 기울기가 높이와 같아 식이 가장 단순해집니다. 밑을 바꿔 가며 c(b) 를 읽어 봅니다.</p>
+<p>h → 0 에서 오른쪽 몫이 어느 수 <b>λ(b)</b> 에 모인다고 받아들이면(이 장은 이 극한이 있다는 것을 받아들이고 수로 시험합니다), (bˣ)′ = λ(b)·bˣ 입니다. 곧 지수함수는 <b>기울기가 그 점의 높이의 λ(b) 배</b>입니다. 비례상수 λ(b) 는 밑 b 가 정하고 x 는 상관없습니다. 그렇다면 λ(b) = 1 이 되는 밑이 있을까요? 있다면 그 밑에서는 기울기가 높이와 같아 식이 가장 단순해집니다. 밑을 바꿔 가며 λ(b) 를 읽어 봅니다.</p>
 
 <div class="lab" id="L7">
   <p class="labtitle">실험 7 · 밑 b 를 바꾸며 기울기 ÷ 높이 읽기</p>
   <div class="look"><b>무엇을 볼까요</b>
     <ol>
       <li>b 를 1.5 부터 4 까지 옮겨 보세요. 세 점 x = −1, 0, 1 에서 「기울기 ÷ 높이」가 같은 수입니까? 그 수가 1 이 되는 b 는 어디쯤입니까?</li>
-      <li>「b = e」로 바꾸세요. 읽기 칸에서 c(e) 는 얼마입니까?</li>
-      <li>아래 표에서 밑을 (1 + 1/n)ⁿ 으로 잡고 h = 1/n 로 쟀을 때 c 가 어떻게 나옵니까?</li>
+      <li>「b = e」로 바꾸세요. 읽기 칸에서 λ(e) 는 얼마입니까?</li>
+      <li>아래 표에서 밑을 e 에 고정하고 h 를 줄일 때 (eʰ − 1) ÷ h 가 어디로 갑니까?</li>
     </ol></div>
   <canvas id="cv7" aria-label="밑이 b 인 지수함수와 각 점에서 잰 기울기를 보이는 그림"></canvas>
   <div class="legend"><span><span class="sw" style="background:var(--b)"></span>높이 bˣ</span><span><span class="sw" style="background:var(--r)"></span>잰 기울기</span></div>
@@ -424,15 +427,16 @@ canvas+canvas{margin-top:.5rem}
   <div class="btns"><button type="button" id="ba7">처음 값으로 되돌리기 (b = 2)</button></div>
   <div class="read" id="rd7"></div>
 </div>
-<p>숫자로 이유의 줄거리를 봅니다. 14장의 e 는 (1 + 1/n)ⁿ 이 n 이 커질 때 모이는 수였습니다. 밑을 bₙ = (1 + 1/n)ⁿ 으로 잡고 간격을 h = 1/n 로 두면 b ₙʰ = ((1 + 1/n)ⁿ)^(1/n) = 1 + 1/n 이어서 (bₙʰ − 1) ÷ h = (1/n) ÷ (1/n) = 1 입니다. 아래 표가 이 계산을 컴퓨터로 재 본 것입니다.</p>
+<p>막대의 눈금(0.05 간격)에서 λ(b) 가 1 이 되는 자리는 b = <span id="c7lo"></span> 과 <span id="c7hi"></span> 사이입니다. 14장 §5 의 e 는 (1 + 1/n)ⁿ 이 n 이 커질 때 모이는 수(그 n 은 이자를 나눈 횟수입니다)이고 값은 약 <span id="c7e"></span> 이어서 그 사이에 있습니다. 같은 수일까요? 밑을 e 에 고정하고 h 만 줄여 (eʰ − 1) ÷ h 를 보면 시험할 수 있습니다. 아래 표는 컴퓨터에 저장된 e 의 값으로 쟀습니다.</p>
 <div class="tbwrap"><div id="tb7"></div></div>
-<p>n 이 커지면 bₙ 은 e 로 가고 h 는 0 으로 가며 c 는 1 로 읽히니, c(e) = 1 이라고 받아들입니다. 밑과 간격이 동시에 움직이는 극한이라서 엄밀한 증명은 이 장 밖이고 25장 <a href="../../math.html#scene=ch25_02">「ε-δ 논법」</a>의 읽기가 필요합니다. 받아들이면 다음이 나옵니다.</p>
+<p>h 가 0 으로 갈 때 (eʰ − 1) ÷ h 는 1 로 모입니다(1 과의 차는 h 의 절반쯤으로 줄어듭니다). 그러니 λ(e) = 1 이라고 받아들입니다. 숫자 몇 개로 한 시험이어서 증명은 아니고, 엄밀한 증명은 이 장 밖이며 25장 <a href="../../math.html#scene=ch25_02">「ε-δ 논법」</a>의 읽기가 필요합니다. 한 가지 참고로, 14장의 e 가 왜 이 자리에 나오는지 짐작하게 하는 계산이 있습니다. 밑을 (1 + 1/n)ⁿ, 간격을 h = 1/n 로 잡으면 밑의 h 제곱이 1 + 1/n 이어서 ((밑의 h 제곱) − 1) ÷ h = (1/n) ÷ (1/n) = 1 이 대수로 정확히 나옵니다. 다만 이 계산은 밑과 간격이 함께 움직이므로 같은 식을 다르게 쓴 것일 뿐, 밑을 e 에 고정한 위의 시험을 대신하지 못합니다. 받아들이면 다음이 나옵니다.</p>
 <div class="eq">
   <span class="eqlab">자기 자신이 기울기인 함수</span>
   <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><msup><mi>e</mi><mi>x</mi></msup><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><msup><mi>e</mi><mi>x</mi></msup></mrow></math>
-  <span class="note">기울기가 그 점의 높이와 늘 같습니다. 14장 §5 가 e 를 자연스러운 밑이라 부른 까닭이 이것이고, c(b) 는 7장 <a href="./0008-math07-exponents-logarithms.html#sec9">§9</a> 의 자연로그 ln b 와 같아 보입니다(실험 7 의 읽기 칸이 두 값을 견줍니다. 이 일치의 이유는 §10 의 겹친 함수의 미분으로 가릴 수 있습니다).</span>
+  <span class="note">기울기가 그 점의 높이와 늘 같습니다. 14장 §5 가 e 를 자연스러운 밑이라 부른 까닭이 이것이고, λ(b) 는 7장 <a href="./0008-math07-exponents-logarithms.html#sec9">§9</a> 의 자연로그 ln b 와 같아 보입니다(실험 7 의 읽기 칸이 두 값을 견줍니다. 이 일치의 이유는 §10 의 「bˣ 의 도함수」에서 보입니다).</span>
 </div>
-<p>한 가지를 정직하게 밝힙니다. 7장 <a href="./0008-math07-exponents-logarithms.html#sec5">§5</a> 와 14장 <a href="./0015-math14-limits.html#sec8">§8</a> 은 「2ˣ 는 끊기지 않는다」는 확인을 17장과 25장으로 미루었습니다. 이 절의 c(b) 가 있다고 받아들이면 §2 의 정리로 bˣ 는 연속이어야 하지만, c(b) 가 있다는 것 자체를 받아들였으므로 그것은 증명이 아닙니다. 연속의 엄밀한 확인은 25장 <a href="../../math.html#scene=ch25_03">「연속의 엄밀한 정의」</a>에 남습니다.</p>
+<p>한 가지를 정직하게 밝힙니다. 7장 <a href="./0008-math07-exponents-logarithms.html#sec5">§5</a> 와 14장 <a href="./0015-math14-limits.html#sec8">§8</a> 은 「2ˣ 는 끊기지 않는다」는 확인을 17장과 25장으로 미루었습니다. 이 절의 λ(b) 가 있다고 받아들이면 §2 의 정리로 bˣ 는 연속이어야 하지만, λ(b) 가 있다는 것 자체를 받아들였으므로 그것은 증명이 아닙니다. 연속의 엄밀한 확인은 25장 <a href="../../math.html#scene=ch25_03">「연속의 엄밀한 정의」</a>에 남습니다.</p>
+<div id="exB0"></div>
 </section>
 
 <section id="sec9">
@@ -440,7 +444,7 @@ canvas+canvas{margin-top:.5rem}
 <p>8장 <a href="./0009-math08-trigonometric-functions.html#sec4">§4</a> 는 각을 라디안으로 잰다고 했고, 14장 <a href="./0015-math14-limits.html#sec7">§7</a> 은 sin x ÷ x 의 극한이 1 임을 17장에서 sin x 를 미분할 때 다시 쓴다고 했습니다. 이제 쓸 차례입니다. sin 의 평균변화율에 8장 <a href="./0009-math08-trigonometric-functions.html#sec6">§6</a> 의 덧셈정리 sin(x + h) = sin x cos h + cos x sin h 를 넣으면 다음과 같이 쪼개집니다. 여기서 x 와 h 는 라디안으로 잰 각입니다.</p>
 <div class="eq">
   <span class="eqlab">sin 의 평균변화율</span>
-  <math display="block"><mrow><mfrac><mrow><mi>sin</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>sin</mi><mi>x</mi></mrow><mi>h</mi></mfrac><mo>=</mo><mi>sin</mi><mi>x</mi><mo>×</mo><mfrac><mrow><mi>cos</mi><mi>h</mi><mo>−</mo><mn>1</mn></mrow><mi>h</mi></mfrac><mo>+</mo><mi>cos</mi><mi>x</mi><mo>×</mo><mfrac><mrow><mi>sin</mi><mi>h</mi></mrow><mi>h</mi></mfrac></mrow></math>
+  <math display="block"><mtable columnalign="left" displaystyle="true"><mtr><mtd><mfrac><mrow><mi>sin</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>sin</mi><mo>&#x2061;</mo><mi>x</mi></mrow><mi>h</mi></mfrac></mtd></mtr><mtr><mtd><mo>=</mo><mi>sin</mi><mo>&#x2061;</mo><mi>x</mi><mo>×</mo><mfrac><mrow><mi>cos</mi><mo>&#x2061;</mo><mi>h</mi><mo>−</mo><mn>1</mn></mrow><mi>h</mi></mfrac></mtd></mtr><mtr><mtd><mspace width="1.2em"/><mo>+</mo><mi>cos</mi><mo>&#x2061;</mo><mi>x</mi><mo>×</mo><mfrac><mrow><mi>sin</mi><mo>&#x2061;</mo><mi>h</mi></mrow><mi>h</mi></mfrac></mtd></mtr></mtable></math>
   <span class="note">오른쪽의 두 몫은 x 와 상관없이 h 에만 달라집니다.</span>
 </div>
 <p>두 몫의 극한이 필요합니다. sin h ÷ h 는 14장에서 1 로 모이는 것을 샌드위치 정리로 보았습니다. (cos h − 1) ÷ h 는 분자와 분모에 cos h + 1 을 곱해 풀어서 얻습니다. 분자는 cos²h − 1 = −sin²h 이므로 몫은 −(sin h ÷ h) × (sin h ÷ (cos h + 1)) 입니다. h → 0 에서 앞의 몫은 1 로 가고 뒤의 몫은 0 ÷ 2 = 0 으로 가므로 (cos h − 1) ÷ h 는 0 으로 갑니다. 두 극한을 넣으면 (sin x)′ = sin x × 0 + cos x × 1 = cos x 입니다. 같은 방법으로 cos(x + h) = cos x cos h − sin x sin h 를 쓰면 (cos x)′ = −sin x 입니다. 각을 도(°)로 재면 상수 π ÷ 180 이 곱해져 식이 깨끗하지 않으므로 라디안이 필요한 것입니다.</p>
@@ -460,14 +464,15 @@ canvas+canvas{margin-top:.5rem}
   <div class="read" id="rd8"></div>
 </div>
 <p>이 장이 정직하게 보여 주는 범위를 밝힙니다. 위 계산은 sin h ÷ h → 1 이라는 14장의 결과를 그대로 받아 쓴 것이고, 실험은 숫자 몇 개로 시험한 것입니다. tan 등 다른 삼각함수의 미분은 미적분 트랙의 <a href="../../calclab/labs/0005-calc03-derivatives.html#s4">「sin 의 기울기는 cos 이다」</a>에서 이어집니다.</p>
+<div id="exB0b"></div>
 </section>
 
 <section id="sec10">
-<h2><span class="no">10</span>심화 — 곱의 미분, 몫의 미분, 겹친 함수의 미분</h2>
+<h2><span class="no">10</span>심화 — 곱의 미분, 나눗셈의 미분, 겹친 함수의 미분</h2>
 <p>§4 의 합 규칙은 「각각 미분해서 더하면」 되었습니다. 곱도 「각각 미분해서 곱하면」 될까요? f(x) = g(x) = x 로 시험합니다. 곱 x·x = x² 의 도함수는 2x 인데, f′·g′ = 1 × 1 = 1 이어서 다릅니다. 곱은 합처럼 통과하지 않습니다. 규칙을 만들기 위해 곱의 평균변화율을 한 번 쪼갭니다. 분자 f(x + h)g(x + h) − f(x)g(x) 에서 f(x + h)g(x) 를 더하고 빼면 다음과 같습니다.</p>
 <div class="eq">
   <span class="eqlab">곱의 평균변화율을 쪼개기</span>
-  <math display="block"><mrow><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mfrac><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac><mo>+</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac></mrow></math>
+  <math display="block"><mtable columnalign="left" displaystyle="true"><mtr><mtd><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac></mtd></mtr><mtr><mtd><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mfrac><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac></mtd></mtr><mtr><mtd><mspace width="1.2em"/><mo>+</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac></mtd></mtr></mtable></math>
   <span class="note">h → 0 일 때 f(x + h) 는 f(x) 로 갑니다(f 가 x 에서 미분 가능하면 §2 대로 연속입니다). 첫 몫은 g′(x), 둘째 몫은 f′(x) 로 갑니다.</span>
 </div>
 <div class="eq">
@@ -475,39 +480,45 @@ canvas+canvas{margin-top:.5rem}
   <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>f</mi><mi>g</mi><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mi>g</mi><mo>+</mo><mi>f</mi><msup><mi>g</mi><mo>′</mo></msup></mrow></math>
   <span class="note">f = g = x 이면 1·x + x·1 = 2x 로 위의 시험과 맞습니다.</span>
 </div>
-<p>몫은 곱에서 나옵니다. q = f ÷ g (g ≠ 0) 라 하면 f = q g 이므로 곱의 미분으로 f′ = q′g + q g′ 이고, q′ 에 대해 풀면 q′ = (f′ − q g′) ÷ g = (f′g − f g′) ÷ g² 입니다. 이 풀이는 q 가 미분 가능하다는 것을 받아들이고 쓰며, 실험이 숫자로 시험합니다.</p>
+<p>나눗셈은 곱에서 나옵니다. q = f ÷ g (g ≠ 0) 라 하면 f = q g 이므로 곱의 미분으로 f′ = q′g + q g′ 이고, q′ 에 대해 풀면 q′ = (f′ − q g′) ÷ g = (f′g − f g′) ÷ g² 입니다. 이 풀이는 q 가 미분 가능하다는 것을 받아들이고 쓰며, 실험이 숫자로 시험합니다.</p>
 <div class="eq">
-  <span class="eqlab">몫의 미분 (g ≠ 0)</span>
+  <span class="eqlab">나눗셈의 미분 (g ≠ 0)</span>
   <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mfrac><mi>f</mi><mi>g</mi></mfrac><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><mfrac><mrow><msup><mi>f</mi><mo>′</mo></msup><mi>g</mi><mo>−</mo><mi>f</mi><msup><mi>g</mi><mo>′</mo></msup></mrow><mrow><msup><mi>g</mi><mn>2</mn></msup></mrow></mfrac></mrow></math>
   <span class="note">분자의 순서에 주의합니다. f′g 가 먼저이고 f g′ 를 뺍니다.</span>
 </div>
 
 <div class="lab" id="L9">
-  <p class="labtitle">실험 9 · 곱과 몫의 미분을 잰 기울기와 견주기</p>
+  <p class="labtitle">실험 9 · 곱과 나눗셈의 미분을 잰 기울기와 견주기</p>
   <div class="look"><b>무엇을 볼까요</b>
     <ol>
       <li>「곱」에서 짝을 바꿔 가며 잰 기울기가 f′g + fg′ 와 같고, f′g′ 와는 다른지 보세요. 세 번째 값은 곱을 먼저 전개해서 §4 의 규칙으로 미분한 값입니다.</li>
-      <li>「몫」으로 바꾸세요. 잰 기울기가 (f′g − fg′) ÷ g² 와 같고, f′ ÷ g′ 와는 다른지 보세요.</li>
+      <li>「나눗셈」으로 바꾸세요. 잰 기울기가 (f′g − fg′) ÷ g² 와 같고, f′ ÷ g′ 와는 다른지 보세요.</li>
       <li>x 를 움직여 틀린 식 f′g′(또는 f′ ÷ g′)가 우연히 맞는 점이 있는지 찾아보세요.</li>
     </ol></div>
-  <canvas id="cv9" aria-label="두 함수의 곱 또는 몫의 곡선과 한 점에서 잰 기울기, 맞는 식과 틀린 식의 기울기로 그은 직선"></canvas>
-  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>곱 또는 몫의 곡선</span><span><span class="sw" style="background:var(--r)"></span>잰 기울기(맞는 식의 기울기도 겹침)</span><span><span class="sw" style="background:var(--p)"></span>틀린 식의 기울기</span></div>
+  <canvas id="cv9" aria-label="두 함수의 곱 또는 나눗셈의 곡선과 한 점에서 잰 기울기, 맞는 식과 틀린 식의 기울기로 그은 직선"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>곱 또는 나눗셈의 곡선</span><span><span class="sw" style="background:var(--r)"></span>잰 기울기(맞는 식의 기울기도 겹침)</span><span><span class="sw" style="background:var(--p)"></span>틀린 식의 기울기</span></div>
   <div class="tglab">종류</div><div class="tg" id="bm9"></div>
   <div class="tglab">두 함수 f, g</div><div class="tg" id="bt9"></div>
   <div class="ctrl"><label for="x9">점의 입력 x</label><input type="range" id="x9" min="-2" max="2" step="0.5" value="1.5"><output id="x9o"></output></div>
   <div class="btns"><button type="button" id="ba9">처음 값으로 되돌리기 (곱, f = x, g = x, x = 1.5)</button></div>
   <div class="read" id="rd9"></div>
 </div>
-<p>겹친 함수는 어떨까요? (x² + 1)³ 처럼 한 함수의 출력을 다른 함수에 넣은 함수 F(x) = f(g(x)) 입니다. 안쪽 g 가 입력을 h 만큼 움직일 때 g 의 출력이 k = g(x + h) − g(x) 만큼 변하고, 그 k 가 바깥 f 의 입력의 변화량입니다. k ≠ 0 인 동안 평균변화율은 두 몫의 곱으로 쪼개집니다.</p>
+<p>겹친 함수는 어떨까요? (x² + 1)³ 처럼 한 함수의 출력을 다른 함수에 넣은 함수 F(x) = f(g(x)) 입니다. 안쪽 g 가 입력을 h 만큼 움직일 때 g 의 출력이 w = g(x + h) − g(x) 만큼 변하고, 그 w 가 바깥 f 의 입력의 변화량입니다. w ≠ 0 인 동안 평균변화율은 두 몫의 곱으로 쪼개집니다.</p>
 <div class="eq">
   <span class="eqlab">겹친 함수의 평균변화율</span>
-  <math display="block"><mrow><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>g</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">)</mo></mrow><mi>k</mi></mfrac><mo>×</mo><mfrac><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac></mrow></math>
-  <span class="note">여기서 g 는 g(x) 입니다. h → 0 이면 g 가 연속이어서 k → 0 이므로 앞의 몫은 f′(g(x)) 로, 뒤의 몫은 g′(x) 로 갑니다. (k 가 0 이 되는 h 가 끼어 있는 경우의 엄밀한 처리는 이 장 밖입니다.)</span>
+  <math display="block"><mtable columnalign="left" displaystyle="true"><mtr><mtd><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac></mtd></mtr><mtr><mtd><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>g</mi><mo>+</mo><mi>w</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">)</mo></mrow><mi>w</mi></mfrac><mo>×</mo><mfrac><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo>−</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>h</mi></mfrac></mtd></mtr></mtable></math>
+  <span class="note">여기서 g 는 g(x) 입니다. h → 0 이면 g 가 연속이어서 w → 0 이므로 앞의 몫은 f′(g(x)) 로, 뒤의 몫은 g′(x) 로 갑니다. (w 가 0 이 되는 h 가 끼어 있는 경우의 엄밀한 처리는 이 장 밖입니다.)</span>
 </div>
 <div class="eq">
   <span class="eqlab">겹친 함수의 미분 (바깥의 미분 × 안쪽의 미분)</span>
   <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>×</mo><msup><mi>g</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math>
   <span class="note">바깥 함수가 거듭제곱 f(u) = uⁿ 이면 F = g ⁿ 의 도함수는 n·gⁿ⁻¹·g′ 입니다. 안쪽의 도함수 g′ 를 곱하는 것을 빠뜨리기 쉽습니다.</span>
+</div>
+<p>겹친 함수의 미분으로 §8 이 미룬 일을 갚습니다. 밑이 b (b &gt; 0) 인 지수함수는 7장 <a href="./0008-math07-exponents-logarithms.html#sec9">§9</a> 의 ln b 로 b = <math><msup><mi>e</mi><mrow><mi>ln</mi><mo>&#x2061;</mo><mi>b</mi></mrow></msup></math> 이어서 bˣ = <math><msup><mrow><mo stretchy="false">(</mo><msup><mi>e</mi><mrow><mi>ln</mi><mo>&#x2061;</mo><mi>b</mi></mrow></msup><mo stretchy="false">)</mo></mrow><mi>x</mi></msup></math> = <math><msup><mi>e</mi><mrow><mi>x</mi><mspace width="0.25em"/><mi>ln</mi><mo>&#x2061;</mo><mi>b</mi></mrow></msup></math> 로 다시 쓸 수 있습니다. 바깥 함수는 eᵘ 이고 그 미분은 §8 에서 받아들인 대로 eᵘ 자신이며, 안쪽 함수는 x ln b 입니다. ln b 는 x 와 상관없는 상수 하나이므로 안쪽의 미분은 ln b 입니다(§4 의 상수배).</p>
+<div class="eq">
+  <span class="eqlab">bˣ 의 도함수</span>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><msup><mi>b</mi><mi>x</mi></msup><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><msup><mi>e</mi><mrow><mi>x</mi><mspace width="0.25em"/><mi>ln</mi><mo>&#x2061;</mo><mi>b</mi></mrow></msup><mo>×</mo><mi>ln</mi><mo>&#x2061;</mo><mi>b</mi><mo>=</mo><msup><mi>b</mi><mi>x</mi></msup><mspace width="0.25em"/><mi>ln</mi><mo>&#x2061;</mo><mi>b</mi></mrow></math>
+  <span class="note">§8 에서 (bˣ)′ = λ(b)·bˣ 라 했으니 λ(b) = ln b 입니다. 실험 7 의 읽기 칸이 b 마다 잰 λ(b) 와 ln b 를 견주었습니다. b = e 이면 ln e = 1 이어서 (eˣ)′ = eˣ 와 이어집니다. 이 길은 (eˣ)′ = eˣ 를 받아들인 위에 서 있습니다.</span>
 </div>
 
 <div class="lab" id="L10">
@@ -533,13 +544,13 @@ canvas+canvas{margin-top:.5rem}
 
 <section id="sec11">
 <h2><span class="no">11</span>심화 — 풀어 쓰지 않은 식의 미분, 음함수 미분</h2>
-<p>지금까지는 y 를 x 의 식으로 쓴 함수만 미분했습니다. 그런데 원 x² + y² = 25 에서는 y 가 x 의 식으로 풀려 있지 않습니다. 이렇게 y 를 x 로 풀어 놓지 않은 관계식을 <b>음함수</b>라 부릅니다. 점 (3, 4) 에서 이 원의 접선 기울기를 알려면 y = √(25 − x²) 로 풀어서 미분해도 되지만, 풀지 않고도 길이 있습니다. 위쪽 반원 근처에서는 y 가 x 의 함수이므로, 식의 양변을 x 로 그대로 미분합니다. 이때 y² 은 겹친 함수 (y(x))² 이니 §10 의 겹친 함수의 미분으로 2y·y′ 이 됩니다(바깥 u² 의 미분 2u 에 안쪽의 미분 y′ 을 곱했습니다).</p>
+<p>지금까지는 y 를 x 의 식으로 쓴 함수만 미분했습니다. 그런데 원 x² + y² = 25 에서는 y 가 x 의 식으로 풀려 있지 않습니다. 이렇게 y 를 x 로 풀어 놓지 않은 관계식을 <b>음함수</b>라 부릅니다. 점 (3, 4) 에서 이 원의 접선 기울기를 알려면 y = √(25 − x²) 로 풀어서 미분해도 되지만, 풀지 않고도 길이 있습니다. 위쪽 반원 근처에서는 y 가 x 의 미분 가능한 함수라고 보고(그렇게 가정하고), 식의 양변을 x 로 그대로 미분합니다. 이때 y 의 도함수 dy/dx 를 y′ 이라 적습니다. 이때 y² 은 겹친 함수 (y(x))² 이니 §10 의 겹친 함수의 미분으로 2y·y′ 이 됩니다(바깥 u² 의 미분 2u 에 안쪽의 미분 y′ 을 곱했습니다).</p>
 <div class="eq">
   <span class="eqlab">x² + y² = 25 의 양변을 x 로 미분하기</span>
   <math display="block"><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><msup><mi>y</mi><mo>′</mo></msup><mo>=</mo><mn>0</mn><mspace width="1em"/><mo>⟹</mo><mspace width="1em"/><msup><mi>y</mi><mo>′</mo></msup><mo>=</mo><mo>−</mo><mfrac><mi>x</mi><mi>y</mi></mfrac></mrow></math>
-  <span class="note">y ≠ 0 일 때입니다. y = 0 이면 접선이 세로선이어서 기울기가 없습니다. 이 식은 y 를 풀지 않고도 접선의 기울기를 줍니다.</span>
+  <span class="note">y ≠ 0 일 때입니다. y = 0 이면 접선이 세로선이어서 기울기가 없습니다. 이 식은 y 를 풀지 않고도 접선의 기울기를 줍니다. 점 (3, 4) 에서는 y′ = −3 ÷ 4 = −0.75 입니다.</span>
 </div>
-<p>6장 <a href="./0007-math06-geometry-equations.html#sec4">§4</a> 의 수직 조건과 맞는지 봅니다. 원 위의 점 (x, y) 와 원점을 잇는 반지름의 기울기는 y ÷ x 이고, 접선의 기울기 −x ÷ y 와 곱하면 −1 이어서 접선이 반지름에 수직입니다. 타원 x²/A + y²/B = 1 도 같은 방법으로 2x/A + 2y·y′/B = 0 이어서 y′ = −B x ÷ (A y) 입니다.</p>
+<p>6장 <a href="./0007-math06-geometry-equations.html#sec4">§4</a> 의 수직 조건과 맞는지 봅니다. 원 위의 점 (x, y) 와 원점을 잇는 반지름의 기울기는 y ÷ x 이고, 접선의 기울기 −x ÷ y 와 곱하면 −1 이어서 접선이 반지름에 수직입니다. 타원 x²/s + y²/t = 1 (s, t 는 양수) 도 같은 방법으로 2x/s + 2y·y′/t = 0 이어서 y′ = −(t x) ÷ (s y) 입니다.</p>
 
 <div class="lab" id="L11">
   <p class="labtitle">실험 11 · 풀지 않고 구한 기울기를 풀어서 잰 기울기와 견주기</p>
@@ -561,13 +572,13 @@ canvas+canvas{margin-top:.5rem}
 
 <section id="sec12">
 <h2><span class="no">12</span>심화 — 로그를 씌워 미분하기</h2>
-<p>y = xˣ 처럼 밑에도 지수에도 x 가 있는 함수는 §4 의 멱법칙(지수가 고정된 수일 때)으로도, §8 의 bˣ(밑이 고정된 수일 때)로도 바로 닿지 않습니다. 7장 <a href="./0008-math07-exponents-logarithms.html#sec7">§7</a> 의 로그의 성질 ln(xˣ) = x ln x 가 지수를 앞으로 내려 곱으로 바꿔 줍니다. 곱이면 §10 의 곱의 미분이 닿습니다. 그런데 이 길에는 도구가 하나 더 필요합니다. ln x 자신의 도함수입니다. §11 의 방법으로 구합니다. z = ln x 이면 e^z = x 입니다. 이 식의 양변을 x 로 미분하면 좌변은 겹친 함수의 미분과 §8 의 (eˣ)′ = eˣ 로 e^z·z′, 우변은 1 이므로 z′ = 1 ÷ e^z = 1 ÷ x 입니다.</p>
+<p>y = xˣ 처럼 밑에도 지수에도 x 가 있는 함수는 §4 의 멱법칙(지수가 고정된 수일 때)으로도, §8 의 bˣ(밑이 고정된 수일 때)로도 바로 닿지 않습니다. 7장 <a href="./0008-math07-exponents-logarithms.html#sec7">§7</a> 의 로그의 성질 ln(xˣ) = x ln x 가 지수를 앞으로 내려 곱으로 바꿔 줍니다. 곱이면 §10 의 곱의 미분이 닿습니다. 그런데 이 길에는 도구가 하나 더 필요합니다. ln x 자신의 도함수입니다. §11 의 방법으로 구합니다. z = ln x 이면 e^z = x 입니다. z 가 x 의 미분 가능한 함수라고 받아들이고(ln x 는 양수에서 끊어지지 않는 매끈한 곡선입니다) 이 식의 양변을 x 로 미분하면 좌변은 겹친 함수의 미분과 §8 의 (eˣ)′ = eˣ 로 e^z·z′, 우변은 1 이므로 z′ = 1 ÷ e^z = 1 ÷ x 입니다.</p>
 <div class="eq">
   <span class="eqlab">자연로그의 도함수 (x &gt; 0)</span>
-  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>ln</mi><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><mfrac><mn>1</mn><mi>x</mi></mfrac></mrow></math>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>ln</mi><mo>&#x2061;</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>′</mo></msup><mo>=</mo><mfrac><mn>1</mn><mi>x</mi></mfrac></mrow></math>
   <span class="note">(eˣ)′ = eˣ 를 받아들인 위에서의 결과입니다.</span>
 </div>
-<p>이제 y = xˣ (x &gt; 0) 입니다. 양변에 ln 을 씌워 ln y = x ln x 로 만들고 양변을 x 로 미분합니다. 좌변은 겹친 함수의 미분으로 y′ ÷ y 이고(바깥 ln u 의 미분 1/u 에 안쪽의 미분 y′ 을 곱했습니다), 우변은 곱의 미분으로 1·ln x + x·(1/x) = ln x + 1 입니다. 따라서 y′ = y(ln x + 1) = xˣ(ln x + 1) 입니다. 두 틀린 길과 견줍니다. 멱법칙을 지수 x 에 그대로 쓰면 x·xˣ⁻¹ = xˣ 이고, bˣ 의 규칙을 밑 x 에 그대로 쓰면 xˣ ln x 입니다. 올바른 답 xˣ(ln x + 1) = xˣ ln x + xˣ 는 이 두 틀린 길의 값을 <b>합한 것</b>입니다. 지수와 밑이 동시에 움직이니 한쪽씩 움직인 효과가 더해지는 모양입니다.</p>
+<p>이제 y = xˣ (x &gt; 0) 입니다. 양변에 ln 을 씌워 ln y = x ln x 로 만들고 양변을 x 로 미분합니다. 좌변은 겹친 함수의 미분으로 y′ ÷ y 이고(바깥 ln u 의 미분 1/u 에 안쪽의 미분 y′ 을 곱했습니다), 우변은 곱의 미분으로 1·ln x + x·(1/x) = ln x + 1 입니다. 따라서 y′ = y(ln x + 1) = xˣ(ln x + 1) 입니다. 두 틀린 길과 견줍니다. 멱법칙을 지수 x 에 그대로 쓰면 x·xˣ⁻¹ = xˣ 이고, bˣ 의 도함수 bˣ ln b (§10)를 밑 x 에 그대로 쓰면 xˣ ln x 입니다. 올바른 답 xˣ(ln x + 1) = xˣ ln x + xˣ 는 이 두 틀린 길의 값을 <b>합한 것</b>입니다. 지수와 밑이 동시에 움직이니 한쪽씩 움직인 효과가 더해지는 모양입니다.</p>
 
 <div class="lab" id="L12">
   <p class="labtitle">실험 12 · y = xˣ 의 기울기를 로그로 구한 식과 견주기</p>
@@ -583,12 +594,13 @@ canvas+canvas{margin-top:.5rem}
   <div class="read" id="rd12"></div>
 </div>
 <div class="qna" data-q="ln 을 씌워도 되나요? 값이 달라지지 않나요?">y = xˣ 에서 양쪽이 모두 양수이면 ln 을 씌워도 등식은 그대로 성립합니다. 양변에 같은 함수를 적용한 것이고, ln 은 양수에서 값이 하나로 정해지기 때문입니다. 그래서 이 방법은 y &gt; 0 일 때(여기서는 x &gt; 0)만 씁니다.</div>
+<div id="exB4"></div>
 </section>
 
 <section id="sec13">
 <h2><span class="no">13</span>이 장의 착지 — 두 점을 한 점으로 모았더니</h2>
 <p class="where">처음의 물음으로 돌아갑니다. 곡선 위 한 점에서 기울기를 말할 수 있나, 끊어진 곳과 꺾인 곳은 어떻게 되나, 점마다의 기울기가 새 함수가 되나, 꼭대기는 기울기로 어떻게 알아내나.</p>
-<div class="bridge">두 점을 잇는 평균변화율에서 둘째 점을 첫째 점에 붙여 간 극한이 순간변화율, 곧 미분계수였고 그 기울기를 가진 직선이 접선이었습니다(§1). 극한이므로 오른쪽 몫과 왼쪽 몫이 같은 수로 모일 때만 기울기가 있어서, 점프·구멍·꺾임에서는 없었고 미분 가능하면 연속이었습니다(§2). 점마다의 기울기를 모은 함수가 도함수였고(§3), x<sup>n</sup> 의 도함수는 이항정리로 n xⁿ⁻¹ 이었으며 합과 상수배는 그대로 통과했습니다(§4). 극값에서는 기울기가 0 이지만 거꾸로는 성립하지 않았고, f′ 의 부호가 바뀌는 방향이 극대와 극소를 갈랐습니다(§5). 접선은 6장의 점-기울기 꼴로 세웠고 접점 둘레에서 곡선을 가까이 따라갔습니다(§6). 심화에서는 14장이 미룬 e 의 기울기(§8)와 sin 의 기울기(§9)를 받았고, 곱·몫·겹친 함수의 미분(§10), 풀지 않은 식의 미분(§11), 로그를 씌운 미분(§12)을 보았습니다.</div>
+<div class="bridge">두 점을 잇는 평균변화율에서 둘째 점을 첫째 점에 붙여 간 극한이 순간변화율, 곧 미분계수였고 그 기울기를 가진 직선이 접선이었습니다(§1). 극한이므로 오른쪽 몫과 왼쪽 몫이 같은 수로 모일 때만 기울기가 있어서, 점프·구멍·꺾임에서는 없었고 미분 가능하면 연속이었습니다(§2). 점마다의 기울기를 모은 함수가 도함수였고(§3), x<sup>n</sup> 의 도함수는 이항정리로 n xⁿ⁻¹ 이었으며 합과 상수배는 그대로 통과했습니다(§4). 극값에서는 기울기가 0 이지만 거꾸로는 성립하지 않았고, f′ 의 부호가 바뀌는 방향이 극대와 극소를 갈랐습니다(§5). 접선은 6장의 점-기울기 꼴로 세웠고 접점 둘레에서 곡선을 가까이 따라갔습니다(§6). 심화에서는 14장이 미룬 e 의 기울기(§8)와 sin 의 기울기(§9)를 받았고, 곱·나눗셈·겹친 함수의 미분과 bˣ 의 도함수(§10), 풀지 않은 식의 미분(§11), 로그를 씌운 미분(§12)을 보았습니다.</div>
 <p>정리하면 다음 표와 같습니다.</p>
 <div class="tbwrap"><table>
 <tr><th>상황</th><th class="l">식</th><th class="l">이 장의 절</th></tr>
@@ -597,10 +609,11 @@ canvas+canvas{margin-top:.5rem}
 <tr><td>미분 가능</td><td class="l">오른쪽 몫과 왼쪽 몫이 같은 수로 모임, 미분 가능하면 연속</td><td class="l">§2</td></tr>
 <tr><td>도함수</td><td class="l">f′(x), 점마다의 미분계수를 모은 함수</td><td class="l">§3</td></tr>
 <tr><td>멱법칙, 합·상수배</td><td class="l">(xⁿ)′ = n xⁿ⁻¹, (f + g)′ = f′ + g′, (c f)′ = c f′</td><td class="l">§4</td></tr>
-<tr><td>극값</td><td class="l">극값이면 f′ = 0(거꾸로는 아님), 부호가 바뀌는 방향으로 판정</td><td class="l">§5</td></tr>
+<tr><td>극값</td><td class="l">미분 가능한 극값이면 f′ = 0(거꾸로는 아님), 임계점 = f′ = 0 이거나 f′ 가 없는 점, 부호가 바뀌는 방향으로 판정</td><td class="l">§5</td></tr>
 <tr><td>접선</td><td class="l">y − f(a) = f′(a)(x − a)</td><td class="l">§6</td></tr>
 <tr><td>e, sin</td><td class="l">(eˣ)′ = eˣ, (sin x)′ = cos x, (cos x)′ = −sin x</td><td class="l">§8, §9</td></tr>
-<tr><td>곱·몫·겹침</td><td class="l">f′g + fg′, (f′g − fg′) ÷ g², f′(g)·g′</td><td class="l">§10</td></tr>
+<tr><td>지수함수</td><td class="l">(bˣ)′ = bˣ ln b</td><td class="l">§10</td></tr>
+<tr><td>곱·나눗셈·겹침</td><td class="l">f′g + fg′, (f′g − fg′) ÷ g², f′(g)·g′</td><td class="l">§10</td></tr>
 <tr><td>음함수, 로그</td><td class="l">x² + y² = r² 에서 y′ = −x/y, (ln x)′ = 1/x</td><td class="l">§11, §12</td></tr>
 </table></div>
 <p>이 장이 미룬 것도 적어 둡니다. 처음부터 끝까지 14장의 극한을 받아 쓴 것이어서 ε 로 정밀하게 쓴 증명은 하지 않았습니다. 「2ˣ 는 끊기지 않는다」(7장과 14장이 17장과 25장으로 미룬 것)의 증명도 이 장은 갚지 못했고(§8), 25장 <a href="../../math.html#scene=ch25_03">「연속의 엄밀한 정의」</a>가 이어받습니다. 이 장에서 맡은 14장의 약속은 접선의 기울기로서의 미분(§1), 연속의 직관(§2), e 의 기울기(§8), sin 의 미분(§9)입니다.</p>
@@ -712,12 +725,14 @@ function ticks(lo,hi,cnt){var span=(hi-lo)||1,raw=span/cnt,mag=Math.pow(10,Math.
 function tt(v){if(Math.abs(v)<1e-12)return '0';return Math.abs(v)>=1e5?sci(v,2):fv(v);}
 function sb(n){return String(n).split('').map(function(c){return '₀₁₂₃₄₅₆₇₈₉'.charAt(+c);}).join('');}
 function padB(b,q){return {l:b.l-q,r:b.r+q,t:b.t-q,b:b.b+q};}
+function zz(v){return Math.abs(v)<1e-12?0:v;}
+function pwr(b,e){var r=Math.round(e);if(Math.abs(e-r)<1e-12)return b+sup(r);return b+'<sup>'+fm(e,1)+'</sup>';}
 function nl(n){if(n>=1e7)return '10'+sup(Math.round(Math.log(n)/Math.LN10));return gp(n);}
 function lab(g,pl,s,X,Y,cands,col,bold,F){g.F=F||12;var all=cands.slice(),i,c,al,bx,best=null,bs=1e9,sc,fn=function(q){if(hit2(bx,q))sc++;};
   [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]].forEach(function(d){[14,28,44,62].forEach(function(r){all.push([d[0]*r,d[1]*r*0.7,d[0]<0?'right':(d[0]>0?'left':'center')]);});});
-  for(i=0;i<all.length;i++){c=all[i];al=c[2]||'left';bx=padB(lbox(g,s,X+c[0],Y+c[1],al,g.F,bold),2);sc=0;pl.forEach(fn);
+  for(i=0;i<all.length;i++){c=all[i];al=c[2]||'left';bx=padB(lbox(g,s,X+c[0],Y+c[1],al,g.F,bold),4);sc=0;pl.forEach(fn);
     if(sc<bs){bs=sc;best=c;if(sc===0)break;}}
-  al=best[2]||'left';bx=padB(lbox(g,s,X+best[0],Y+best[1],al,g.F,bold),2);pl.push(bx);
+  al=best[2]||'left';bx=padB(lbox(g,s,X+best[0],Y+best[1],al,g.F,bold),4);pl.push(bx);
   T(g,s,X+best[0],Y+best[1],col,al,bold);}
 function oh(P,pl,y){pl.push({l:P.L,r:P.L+P.pw,t:y-1,b:y+1});}
 function ov(P,pl,X){pl.push({l:X-1,r:X+1,t:P.Tp,b:P.Tp+P.ph});}
@@ -731,7 +746,7 @@ function AX(cid,ar,xmin,xmax,ymin,ymax,xt,xtitle,Lm){
   var g=G(cid,function(W){return typeof ar==='function'?ar(W):Math.max(240,W*ar);}),x=g.x,k=g.col,L=Lm||58,R=14,Tp=14,Bm=44,pw=g.W-L-R,ph=g.H-Tp-Bm;
   var P={g:g,x:x,k:k,L:L,pw:pw,ph:ph,Tp:Tp,xmin:xmin,xmax:xmax,ymin:ymin,ymax:ymax,pl0:[{l:0,r:L-1,t:0,b:g.H},{l:0,r:L-1,t:0,b:g.H},{l:0,r:L-1,t:0,b:g.H},{l:0,r:g.W,t:Tp+ph+1,b:g.H},{l:0,r:g.W,t:Tp+ph+1,b:g.H},{l:0,r:g.W,t:Tp+ph+1,b:g.H}],
     X:function(v){return L+(v-xmin)/(xmax-xmin)*pw;},Y:function(v){return Tp+ph-(v-ymin)/(ymax-ymin)*ph;}};
-  var t=ticks(ymin,ymax,4),lastR=-1e9;
+  var t=ticks(ymin,ymax,4),lastR=-1e9;P.yT=t.v;
   x.save();x.strokeStyle=k.gr;x.lineWidth=1;x.font='12px '+FONT;x.fillStyle=k.soft;x.textAlign='right';x.textBaseline='middle';
   t.v.forEach(function(v){var Y=P.Y(v);x.beginPath();x.moveTo(L,Y);x.lineTo(L+pw,Y);x.stroke();x.fillText(tt(v),L-5,Y);});
   x.textAlign='center';x.textBaseline='top';
@@ -780,9 +795,9 @@ function lineSlope(P,x0,y0,m,col,w,dash){var x=P.x;clipP(P);x.save();x.strokeSty
 function vertLine(P,x0,col,w,dash){var x=P.x;x.save();x.strokeStyle=col;x.lineWidth=w||2;if(dash)x.setLineDash([6,5]);x.beginPath();x.moveTo(P.X(x0),P.Tp);x.lineTo(P.X(x0),P.Tp+P.ph);x.stroke();x.restore();}
 function yrange(f,lo,hi,fixed){if(fixed)return fixed;var mn=1e18,mx=-1e18,i,x,y;for(i=0;i<=240;i++){x=lo+(hi-lo)*i/240;y=f(x);if(isFinite(y)){if(y<mn)mn=y;if(y>mx)mx=y;}}
   var pad=(mx-mn)*0.1;if(!(pad>0))pad=1;return [mn-pad,mx+pad];}
-function yname(P,s){T(P.g,s,14,P.Tp+4,P.k.soft,'left',true);}
+function yname(P,s){var Y=P.Tp+4,tk=P.yT||[],moved=true,guard=0;while(moved&&guard<40){moved=false;guard++;tk.forEach(function(v){if(Math.abs(Y-P.Y(v))<14){Y+=6;moved=true;}});if(Y>P.Tp+P.ph-10)break;}T(P.g,s,14,Y,P.k.soft,'left',true);}
 function scaleNote(P){var sx=P.pw/(P.xmax-P.xmin),sy=P.ph/(P.ymax-P.ymin),r=sy/sx,same=Math.abs(r-1)<0.02;
-  return '<div class="row"><span>눈금 비 : 가로 눈금 1 의 길이를 1 이라 하면 세로 눈금 1 의 길이는 '+(same?'1':(exq(r,2)?'':'약 ')+fm(r,2))+' 입니다'+(same?'(두 길이가 같아 그려진 기울어진 각이 기울기의 값과 맞습니다).':'(같지 않아 그려진 선의 기울어진 각은 기울기의 값과 같지 않습니다).')+'</span></div>';}
+  return '<div class="row"><span>눈금 비 : 가로 눈금 1 의 길이를 1 이라 하면 세로 눈금 1 의 길이는 '+(same?'1':(r<0.01?'약 '+sci(r,2):(exq(r,2)?'':'약 ')+fm(r,2)))+' 입니다'+(same?'(두 길이가 같아 그려진 기울어진 각이 기울기의 값과 맞습니다).':'(같지 않아 그려진 선의 기울어진 각은 기울기의 값과 같지 않습니다).')+'</span></div>';}
 function pressed(id,i){[].forEach.call($(id).children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false');});}
 function dragX(cid,getP,fn){var c=$(cid),dr=false;
   function set(e){var P=getP();if(!P)return;var r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*P.g.W;fn(P.xmin+(px-P.L)/P.pw*(P.xmax-P.xmin));}
@@ -826,10 +841,10 @@ btnRow('bs1',['오른쪽 점 (h > 0)','왼쪽 점 (h < 0)'],function(i){S1=i===0
 bind(['a1','h1'],draw1);
 $('ba1').addEventListener('click',function(){K1='sq';S1=1;pressed('bt1',0);pressed('bs1',0);setAB(['a1','h1'],[1,0]);draw1();});
 function initTb1(){var rows=[],ks=[1,3,5,7,9,11,13,15,16],kf=null,lastq=0;
-  ks.forEach(function(kk){var h=Number('1e-'+kk),q=((1+h)*(1+h)-1)/h,al=2+h,d=q-al;if(kf===null&&Math.abs(d)>1e-6)kf=kk;lastq=q;
-    rows.push([String(kk),sci(h,1),fm(q,10),fm(al,10),sci(d,2)]);});
-  $('tb1').innerHTML=tbl(['k','h = 10 의 −k 제곱','컴퓨터가 계산한 몫','식으로 정리한 2 + h','차'],rows);
-  out('c1c',String(kf));out('c1d',fm(lastq,10));
+  ks.forEach(function(kk){var h=Number('1e-'+kk),q=((1+h)*(1+h)-1)/h,al=2+h,d=Math.abs(q-al);if(kf===null&&Math.abs(d)>1e-6)kf=kk;lastq=q;
+    rows.push([String(kk),sci(h,1),sci(d,2),fm(q,10),fm(al,10)]);});
+  $('tb1').innerHTML=tbl(['j','h = 10 의 −j 제곱','차 = 계산한 몫 − (2 + h) 의 절댓값','컴퓨터가 계산한 몫','식으로 정리한 2 + h'],rows);
+  out('c1c',String(kf));out('c1g',String(kf));out('c1d',fm(lastq,10));
   out('c1a','(4 − 1) ÷ (2 − 1) = '+fv((4-1)/(2-1)));out('c1b','(9 − 4) ÷ (3 − 2) = '+fv((9-4)/(3-2)));}
 
 /* ── 실험 2 · 미분 가능한가 ── */
@@ -867,7 +882,7 @@ function draw2(){
   items.push('<span>14장 §8 의 세 조건 : f(a) = '+fv(fa)+', a 의 왼쪽 아주 가까운 곳의 값 '+Ed(J.vL,3)+', 오른쪽 아주 가까운 곳의 값 '+Ed(J.vR,3)+' → '+(J.cont?'극한이 있고 f(a) 와 같아 연속입니다.':'극한과 f(a) 가 같지 않아 연속이 아닙니다.')+'</span>');
   if(J.kind==='ok')items.push('<span><b>판정</b> : 두 몫이 같은 수로 모입니다(h = 0.0001 에서 오른쪽 몫 '+Ed(J.r,3)+', 왼쪽 몫 '+Ed(J.l,3)+'). 이 점은 미분 가능하고 f′(a) '+Ed((J.r+J.l)/2,2)+' 입니다.</span>');
   else if(J.kind==='kink')items.push('<span><b>판정</b> : 오른쪽 몫은 '+fm(J.r,2)+' 쪽으로, 왼쪽 몫은 '+fm(J.l,2)+' 쪽으로 모여 서로 다릅니다. 극한이 없으니 미분 가능하지 않습니다. '+(J.cont?'곡선은 끊어지지 않았지만 꺾인 점입니다.':'')+'</span>');
-  else items.push('<span><b>판정</b> : 오른쪽 몫과 왼쪽 몫 가운데 적어도 하나가 어느 수로도 모이지 않습니다(h 를 줄여도 한없이 커집니다). 미분 가능하지 않습니다. '+(J.cont?'':'곡선이 이 점에서 끊어져 있기 때문입니다.')+'</span>');
+  else items.push('<span><b>판정</b> : '+(J.cR?'오른쪽 몫은 '+fm(J.r,2)+' 쪽으로 모이지만 왼쪽 몫은 h 를 줄일수록 한없이 커지거나 작아져 어느 수로도 모이지 않습니다.':(J.cL?'왼쪽 몫은 '+fm(J.l,2)+' 쪽으로 모이지만 오른쪽 몫은 h 를 줄일수록 한없이 커지거나 작아져 어느 수로도 모이지 않습니다.':'오른쪽 몫도 왼쪽 몫도 h 를 줄일수록 한없이 커지거나 작아져 어느 수로도 모이지 않습니다.'))+' 몫 하나라도 모이지 않으면 극한이 없으니 미분 가능하지 않습니다. '+(J.cont?'':'곡선이 이 점에서 끊어져 있기 때문입니다.')+'</span>');
   items.push(scaleNote(P));
   rd('rd2',row(items));}
 btnRow('bt2',['x²','점프','구멍','|x|'],function(i){K2=i;draw2();},0);
@@ -895,7 +910,7 @@ function draw3(){
   items.push('<span>오른쪽 몫(h = 0.001) '+Ed(m.r,3)+', 왼쪽 몫(h = −0.001) '+Ed(m.l,3)+'</span>');
   if(m.ok)items.push('<span>두 몫이 같은 수로 모이니 이 점의 기울기는 '+Ed(m.m,3)+' 입니다(두 몫의 평균).</span>');
   else items.push('<span>두 몫이 서로 달라 이 점에서는 기울기가 없습니다. 도함수가 정의되지 않는 점입니다.</span>');
-  items.push('<span>도함수 f′(x) = '+dstr(key)+' 에 x = '+fv(x0)+' 를 넣으면 '+(dd?'정의되지 않음':'<b>'+fv(dv)+'</b>')+(m.ok&&!dd?', 잰 기울기와 '+(Math.abs(dv-m.m)<=1e-3*Math.max(1,Math.abs(dv))?'같습니다':'다릅니다')+' '+ok(Math.abs(dv-m.m)<=1e-3*Math.max(1,Math.abs(dv))):'')+'</span>');
+  items.push('<span>도함수 f′(x) = '+dstr(key)+' 이고, x = '+fv(x0)+' 를 넣으면 '+(dd?'정의되지 않음':'<b>'+fv(dv)+'</b>')+(m.ok&&!dd?', 잰 기울기와 '+(Math.abs(dv-m.m)<=1e-3*Math.max(1,Math.abs(dv))?'같습니다':'다릅니다')+' '+ok(Math.abs(dv-m.m)<=1e-3*Math.max(1,Math.abs(dv))):'')+'</span>');
   if(!dd)items.push('<span>'+(Math.abs(dv)<1e-9?'기울기가 0 이어서 이 점의 접선은 가로선입니다.':(dv>0?'기울기가 양수이니 오른쪽으로 갈수록 곡선이 올라갑니다.':'기울기가 음수이니 오른쪽으로 갈수록 곡선이 내려갑니다.'))+'</span>');
   items.push(scaleNote(P));
   rd('rd3',row(items));}
@@ -908,7 +923,6 @@ dragX('cv3b',function(){return LP3.b;},function(v){snapTo('x3',v);draw3();});
 
 /* ── 실험 4 · 멱법칙 ── */
 var LP4={};
-function expStr(n){return (Math.abs(n-Math.round(n))<1e-12&&n>=0)?(n===1?'':sup(Math.round(n))):'^('+fm(n,1)+')';}
 function draw4(){
   var n=sv('n4'),x0=sv('x4'),items=[],i,x,P,Q,k,g,pl,f=function(t){return Math.pow(t,n);},df=function(t){return n*Math.pow(t,n-1);};
   out('n4o',fm(n,1));out('x4o',fv(x0));
@@ -921,11 +935,11 @@ function draw4(){
   for(i=0;i<=24;i++){x=0.25+i*0.125;var rr=(f(x+h)-f(x))/h,ll=(f(x-h)-f(x))/(-h);pdot(Q,Q.X(x),Q.Y((rr+ll)/2),3.2,k.d);}
   ring(Q,Q.X(x0),Q.Y(m),6,k.f,k.card);
   var nat=n>=1&&Math.abs(n-Math.round(n))<1e-12,good=Math.abs(m-form)<=1e-5*Math.max(1,Math.abs(form));
-  items.push(base2(n===3&&x0===1.5,'n = 3, x₀ = 1.5'));
-  items.push('<span>y = x'+(n===1?'':(Math.abs(n-Math.round(n))<1e-12&&n>=0?expStr(n):'^('+fm(n,1)+')'))+', x₀ = '+fv(x0)+' 에서 높이 f(x₀) = '+ap(f(x0))+'</span>');
+  items.push(base2(n===3&&x0===1.5,'n = 3, a = 1.5'));
+  items.push('<span>y = '+(n===1?'x':pwr('x',n))+', a = '+fv(x0)+' 에서 높이 f(a) = '+ap(f(x0))+'</span>');
   items.push('<span>몫으로 잰 기울기(h = 0.00001, 오른쪽 몫과 왼쪽 몫의 평균) '+Ed(m,4)+'</span>');
-  items.push('<span>식 n·x₀^(n − 1) = '+fm(n,1)+' × '+fv(x0)+'^('+fm(n-1,1)+') = <b>'+ap(form)+'</b>'+(good?', 잰 기울기와 같습니다 ':', 잰 기울기와 다릅니다 ')+ok(good)+'</span>');
-  items.push('<span>'+(nat?'n 이 자연수입니다. §4 의 이항정리로 증명한 경우입니다.':(n===0?'n = 0 이면 xⁿ 은 늘 1 인 상수 함수여서 기울기는 0 이고, 식도 0 × x₀^(−1) = 0 입니다.':'n 이 자연수가 아닙니다. 위의 증명이 닿지 않아, 식이 맞는다는 것은 이 장에서 받아들이는 사실이고 이 실험은 숫자로 시험한 것입니다.'))+'</span>');
+  items.push('<span>식 n·aⁿ⁻¹ = '+fm(n,1)+' × '+pwr(fv(x0),n-1)+' = <b>'+ap(form)+'</b>'+(good?', 잰 기울기와 같습니다 ':', 잰 기울기와 다릅니다 ')+ok(good)+'</span>');
+  items.push('<span>'+(nat?'n 이 자연수입니다. §4 의 이항정리로 증명한 경우입니다.':(n===0?'n = 0 이면 xⁿ 은 늘 1 인 상수 함수여서 기울기는 0 이고, 식도 0 × a⁻¹ = 0 입니다.':'n 이 자연수가 아닙니다. 위의 증명이 닿지 않아, 식이 맞는다는 것은 이 장에서 받아들이는 사실이고 이 실험은 숫자로 시험한 것입니다.'))+'</span>');
   items.push(scaleNote(P));
   rd('rd4',row(items));}
 bind(['n4','x4'],draw4);
@@ -948,8 +962,8 @@ function draw5(){
   var fyr=yrange(f,-3,3),dyr=yrange(D,-3,3),dv=D(x0),m=slopeAt(f,x0,0.001);
   P=AX('cv5a',0.5,-3,3,fyr[0],fyr[1],xtk(-3,3),'x',58);LP5.a=P;k=P.k;g=P.g;pl=P.pl0.slice();yname(P,'y');
   var pts=drawCurve(P,f,k.b,2.6);obsPoly(P,pl,pts);
-  lineSlope(P,x0,f(x0),dv,k.f,2.2);pdot(P,P.X(x0),P.Y(f(x0)),5.5,k.ink);
-  cr.forEach(function(p){ring(P,P.X(p.c),P.Y(p.y),5.5,k.r);});
+  lineSlope(P,x0,f(x0),dv,k.f,2.2);pdot(P,P.X(x0),P.Y(f(x0)),5.5,k.ink);obsPoly(P,pl,[[-3,f(x0)+dv*(-3-x0)],[3,f(x0)+dv*(3-x0)]]);pl.push(dotBox(P.X(x0),P.Y(f(x0)),8));
+  cr.forEach(function(p){ring(P,P.X(p.c),P.Y(p.y),5.5,k.r);pl.push(dotBox(P.X(p.c),P.Y(p.y),9));});
   cr.forEach(function(p){lab(g,pl,p.kind+' ('+fv(p.c)+', '+fv(p.y)+')',P.X(p.c),P.Y(p.y),[[0,-16,'center'],[0,16,'center'],[14,-12,'left'],[-14,-12,'right']],k.r,true,12);});
   Q=AX('cv5b',0.5,-3,3,dyr[0],dyr[1],xtk(-3,3),'x',58);LP5.b=Q;yname(Q,'기울기');
   var N=240,prev=null,xa,xb;for(i=0;i<N;i++){xa=-3+6*i/N;xb=-3+6*(i+1)/N;var mv=D((xa+xb)/2);clipP(Q);poly(Q,[[xa,D(xa)],[xb,D(xb)]],mv>=0?k.f:k.p,2.6);unclip(Q);}
@@ -960,10 +974,10 @@ function draw5(){
   items.push('<span>f(x) = '+nameOf(key)+', x = '+fv(x0)+' 에서 f(x) = '+fv(f(x0))+'</span>');
   items.push('<span>도함수 f′(x) = '+polyStr(d,'x')+' (§4 의 규칙) 에서 f′('+fv(x0)+') = <b>'+fv(dv)+'</b>, 몫으로 잰 기울기 '+Ed(m.m,3)+' 와 '+(good?'같습니다':'다릅니다')+' '+ok(good)+'</span>');
   var here=null;cr.forEach(function(p){if(Math.abs(p.c-x0)<1e-9)here=p;});
-  if(here)items.push('<span>f′ = 0 인 임계점입니다. 왼쪽 근처에서 f′ 는 '+here.sL+', 오른쪽 근처에서 '+here.sR+' 이므로 <b>'+(here.kind==='극값 아님'?'부호가 바뀌지 않아 극값이 아닙니다':here.kind+'입니다')+'</b>.</span>');
+  if(here)items.push('<span>f′ = 0 인 임계점입니다. 왼쪽 근처에서 f′ 는 '+here.sL+', 오른쪽 근처에서 '+here.sR+'이므로 <b>'+(here.kind==='극값 아님'?'부호가 바뀌지 않아 극값이 아닙니다':here.kind+'입니다')+'</b>.</span>');
   else items.push('<span>'+(dv>0?'f′ 가 양수이니 오른쪽으로 갈수록 곡선이 올라갑니다(증가).':'f′ 가 음수이니 오른쪽으로 갈수록 곡선이 내려갑니다(감소).')+'</span>');
-  var lines=cr.map(function(p){return 'x = '+fv(p.c)+' → '+(p.kind==='극값 아님'?'극값 아님(f′ 가 '+p.sL+' 에서 '+p.sR+' 로, 부호 그대로)':p.kind+'(f′ 가 '+p.sL+' 에서 '+p.sR+' 로)')+', f = '+fv(p.y);});
-  items.push('<span>구간 [−3, 3] 의 임계점(f′ = 0 인 입력) : '+lines.join(' / ')+'</span>');
+  var lines=cr.map(function(p){return 'x = '+fv(p.c)+' → '+(p.kind==='극값 아님'?'극값 아님(f′ 가 '+p.sL+'에서 '+p.sR+'로, 부호 그대로)':p.kind+'(f′ 가 '+p.sL+'에서 '+p.sR+'로)')+', f = '+fv(p.y);});
+  items.push('<span>구간 [−3, 3] 의 임계점(이 함수는 다항식이라 f′ = 0 인 입력) : '+lines.join(' / ')+'</span>');
   var mx=-1e18,mn=1e18,xM=0,xm=0,xx;for(i=0;i<=600;i++){xx=-3+i*0.01;var yy=f(xx);if(yy>mx){mx=yy;xM=xx;}if(yy<mn){mn=yy;xm=xx;}}
   cr.forEach(function(p){if(p.kind==='극대')items.push('<span>극댓값 f('+fv(p.c)+') = '+fv(p.y)+(Math.abs(p.y-mx)<1e-6?' 은 이 구간의 가장 큰 값과 같습니다.':' 은 이 구간의 가장 큰 값 f('+fv(+xM.toFixed(2))+') = '+fv(+mx.toFixed(6))+' 에 못 미칩니다. 극대는 그 점 둘레에서만 가장 큰 값입니다.')+'</span>');
     if(p.kind==='극소')items.push('<span>극솟값 f('+fv(p.c)+') = '+fv(p.y)+(Math.abs(p.y-mn)<1e-6?' 은 이 구간의 가장 작은 값과 같습니다.':' 은 이 구간의 가장 작은 값 f('+fv(+xm.toFixed(2))+') = '+fv(+mn.toFixed(6))+' 보다 큽니다. 극소는 그 점 둘레에서만 가장 작은 값입니다.')+'</span>');});
@@ -1021,18 +1035,24 @@ function draw7(){
   items.push(base2(!BE&&b===2,'b = 2'));
   items.push('<span>밑 b = '+(BE?'e '+Ed(Math.E,6):fm(b,2))+'</span>');
   rows.forEach(function(s){items.push('<span>'+s+'</span>');});
-  items.push('<span>세 점에서 기울기 ÷ 높이가 '+(same?'같은 수입니다':'같지 않습니다')+' '+ok(same)+'. 이 수를 c(b) 라 부르면 c(b) '+Ed(c0,5)+'</span>');
-  items.push('<span>(bʰ − 1) ÷ h : h = 0.1 이면 '+fm((Math.pow(b,0.1)-1)/0.1,5)+', 0.01 이면 '+fm((Math.pow(b,0.01)-1)/0.01,5)+', 0.001 이면 '+fm((Math.pow(b,0.001)-1)/0.001,5)+', 0.0001 이면 '+fm((Math.pow(b,0.0001)-1)/0.0001,5)+' (h 가 줄수록 c(b) 로 모입니다)</span>');
-  items.push('<span>7장 §9 의 자연로그 ln b '+Ed(ln,5)+', c(b) 와 '+(Math.abs(ln-c0)<1e-5?'같습니다':'다릅니다')+' '+ok(Math.abs(ln-c0)<1e-5)+'</span>');
-  if(BE)items.push('<span>b = e 에서 c(e) '+Ed(c0,5)+' 이고 1 과 '+(Math.abs(c0-1)<1e-5?'같습니다':'다릅니다')+'. 기울기가 높이와 같은 밑입니다.</span>');
-  else{var lo=Math.floor(Math.E/0.05)*0.05,hi=lo+0.05;items.push('<span>'+(c0<1?'c(b) 가 1 보다 작아 기울기가 높이보다 낮습니다.':'c(b) 가 1 보다 커서 기울기가 높이보다 가파릅니다.')+' 막대 눈금(0.05 간격)에서 c 가 1 이 되는 자리는 b = '+fm(lo,2)+'(c '+Ed(Math.log(lo),4)+')과 b = '+fm(hi,2)+'(c '+Ed(Math.log(hi),4)+') 사이입니다. 정확히 1 이 되는 밑을 14장 §5 가 e 로 이름 붙였습니다.</span>');}
+  items.push('<span>세 점에서 기울기 ÷ 높이가 '+(same?'같은 수입니다':'같지 않습니다')+' '+ok(same)+'. 이 수를 λ(b) 라 부르면 λ(b) '+Ed(c0,5)+'</span>');
+  items.push('<span>(bʰ − 1) ÷ h : h = 0.1 이면 '+fm((Math.pow(b,0.1)-1)/0.1,5)+', 0.01 이면 '+fm((Math.pow(b,0.01)-1)/0.01,5)+', 0.001 이면 '+fm((Math.pow(b,0.001)-1)/0.001,5)+', 0.0001 이면 '+fm((Math.pow(b,0.0001)-1)/0.0001,5)+' (h 가 줄수록 λ(b) 로 모입니다)</span>');
+  items.push('<span>7장 §9 의 자연로그 ln b '+Ed(ln,5)+', λ(b) 와 '+(Math.abs(ln-c0)<1e-5?'같습니다':'다릅니다')+' '+ok(Math.abs(ln-c0)<1e-5)+'</span>');
+  if(BE)items.push('<span>b = e(14장 §5 의 값) 에서 λ(e) '+Ed(c0,5)+' 이고 1 과 '+(Math.abs(c0-1)<1e-5?'같습니다':'다릅니다')+'. 기울기가 높이와 같은 밑입니다.</span>');
+  else{var lo=Math.floor(Math.E/0.05)*0.05,hi=lo+0.05;items.push('<span>'+(c0<1?'λ(b) 가 1 보다 작아 기울기가 높이보다 낮습니다.':'λ(b) 가 1 보다 커서 기울기가 높이보다 가파릅니다.')+' 막대 눈금(0.05 간격)에서 λ 가 1 이 되는 자리는 b = '+fm(lo,2)+'(λ '+Ed(Math.log(lo),4)+')과 b = '+fm(hi,2)+'(λ '+Ed(Math.log(hi),4)+') 사이이고, 14장 §5 의 e 는 그 사이에 있습니다. 같은 수인지는 「b = e」 단추와 본문의 표로 시험합니다.</span>');}
   items.push(scaleNote(P));
   rd('rd7',row(items));}
 btnRow('bt7',['막대로 정한 b','b = e'],function(i){BE=i===1;draw7();},0);
 bind(['b7'],draw7);
 $('ba7').addEventListener('click',function(){BE=false;pressed('bt7',0);setv('b7',2);draw7();});
-function initTb7(){var rows=[10,100,1000,10000].map(function(n){var bn=Math.pow(1+1/n,n),c=(Math.pow(bn,1/n)-1)*n;return [gp(n),fm(bn,8),fm(1/n,4),fm(c,10)];});
-  $('tb7').innerHTML=tbl(['n','밑 bₙ = (1 + 1/n)ⁿ','간격 h = 1/n','(밑의 h 제곱 − 1) ÷ h'],rows);}
+function initTx(){var c=[1,4,-5,2],d=polyD(c),f=function(x){return polyEval(c,x);},parts=[],i,z,sm;
+  out('c4f',polyStr(c,'x'));out('c4d',polyStr(d,'x'));
+  for(i=c.length-1;i>=0;i--){z=[];for(var q=0;q<i;q++)z.push(0);z.push(c[i]);parts.push(polyStr(z,'x')+' → '+polyStr(polyD(z),'x'));}
+  out('c4t',parts.join(', '));sm=slopeAt(f,2,0.001);out('c4v',fv(polyEval(d,2))+'(몫으로 재도 '+fm(sm.m,3)+' 쪽입니다)');
+  var x2=function(x){return x*x;};out('c6a',fv(x2(1)+2*0.1));out('c6b',fv(x2(1.1)));out('c6c',fv(x2(1.1)-(x2(1)+2*0.1)));
+  out('c7e',fm(Math.E,6));out('c7lo',fm(Math.floor(Math.E/0.05)*0.05,2));out('c7hi',fm(Math.floor(Math.E/0.05)*0.05+0.05,2));}
+function initTb7(){var rows=[0.1,0.01,0.001,0.0001,0.00001].map(function(h){var c=(Math.exp(h)-1)/h;return [fm(h,5),fm(Math.exp(h),8),fm(c,8),fm(c-1,8)];});
+  $('tb7').innerHTML=tbl(['간격 h','eʰ','(eʰ − 1) ÷ h','1 과의 차'],rows);}
 
 /* ── 실험 8 · sin 의 기울기 ── */
 function draw8(){
@@ -1045,19 +1065,20 @@ function draw8(){
   var pts=drawCurve(P,f,k.b,2.6);obsPoly(P,pl,pts);drawCurve(P,Math.cos,k.r,1.8);
   for(i=0;i<=72;i++){x=rad(i*5);var rr=(f(x+h)-f(x))/h,ll=(f(x-h)-f(x))/(-h);pdot(P,P.X(x),P.Y((rr+ll)/2),2.6,k.d);}
   lineSlope(P,x0,f(x0),m,k.f,2.2);pdot(P,P.X(x0),P.Y(f(x0)),5.5,k.ink);
-  var good=Math.abs(m-cs)<1e-5,sh=[0.1,0.01,0.001];
+  var good=Math.abs(m-cs)<1e-5,sh=[0.1,0.01,0.001],sn=zz(f(x0)),cz=zz(cs),noise=(f(x0)!==0&&sn===0)||(cs!==0&&cz===0);
   items.push(base2(dg===60,'x = 60°'));
-  items.push('<span>x = '+dg+'° = '+dg+' × π ÷ 180 = '+ap(x0)+' 라디안, sin x = '+ap(f(x0))+'</span>');
-  items.push('<span>몫으로 잰 기울기(h = 0.0001, 오른쪽 몫과 왼쪽 몫의 평균) '+Ed(m,5)+'</span>');
-  items.push('<span>cos x = '+ap(cs)+', 잰 기울기와 '+(good?'같습니다':'다릅니다')+' '+ok(good)+'</span>');
-  items.push('<span>− sin x = '+ap(-f(x0))+' 은 cos 곡선의 기울기이고, 몫으로 재면 '+Ed((Math.cos(x0+h)-Math.cos(x0-h))/(2*h),5)+' 입니다.</span>');
+  items.push('<span>x = '+dg+'° = '+dg+' × π ÷ 180 = '+ap(x0)+' 라디안, sin x = '+ap(sn)+'</span>');
+  items.push('<span>몫으로 잰 기울기(h = 0.0001, 오른쪽 몫과 왼쪽 몫의 평균) '+Ed(zz(m),5)+'</span>');
+  items.push('<span>cos x = '+ap(cz)+', 잰 기울기와 '+(good?'같습니다':'다릅니다')+' '+ok(good)+'</span>');
+  items.push('<span>− sin x = '+ap(-sn)+' 은 cos 곡선의 기울기이고, 몫으로 재면 '+Ed(zz((Math.cos(x0+h)-Math.cos(x0-h))/(2*h)),5)+' 입니다.</span>');
+  if(noise)items.push('<span>이 각에서 sin 이나 cos 는 정확히 0 인데, 컴퓨터는 π 를 근삿값으로 저장해서 10⁻¹⁶ 쯤의 아주 작은 수를 내놓습니다(§1 끝의 16 자리 한계와 같은 사정). 그래서 10⁻¹² 보다 작은 값은 0 으로 읽어 위에 0 으로 적었습니다.</span>');
   items.push('<span>h 가 0 으로 갈 때 두 몫 : h = 0.1, 0.01, 0.001 에서 sin h ÷ h = '+sh.map(function(q){return fm(Math.sin(q)/q,6);}).join(', ')+' 이고 (cos h − 1) ÷ h = '+sh.map(function(q){return fm((Math.cos(q)-1)/q,6);}).join(', ')+' 입니다. 앞의 몫은 1 쪽으로, 뒤의 몫은 0 쪽으로 갑니다.</span>');
   items.push(scaleNote(P));
   rd('rd8',row(items));}
 bind(['x8'],draw8);
 $('ba8').addEventListener('click',function(){setv('x8',60);draw8();});
 
-/* ── 실험 9 · 곱과 몫 ── */
+/* ── 실험 9 · 곱과 나눗셈 ── */
 var M9=0,K9=0;
 var PP9=[[[0,1],[0,1]],[[0,0,1],[0,0,0,1]],[[1,1],[0,0,1]],[[0,0,0,1],[1,2]]],QQ9=[[0,1],[0,0,1],[1,1],[0,0,0,1]],GQ=[1,0,1];
 function pairOf9(){return M9===0?PP9[K9]:[QQ9[K9],GQ];}
@@ -1074,20 +1095,20 @@ function draw9(){
   var sameR=Math.abs(rule-ms.m)<=1e-3*Math.max(1,Math.abs(rule)),wrongSame=isFinite(wrong)&&Math.abs(wrong-rule)<=1e-9*Math.max(1,Math.abs(rule));
   items.push(base2(M9===0&&K9===0&&x0===1.5,'곱, f = x, g = x, x = 1.5'));
   items.push('<span>f(x) = '+polyStr(fc,'x')+', g(x) = '+polyStr(gc,'x')+' 에서 x = '+fv(x0)+' 일 때 f = '+fv(fx)+', g = '+fv(gx)+', f′ = '+fv(f1)+', g′ = '+fv(g1)+' (f′, g′ 은 §4 의 규칙)</span>');
-  items.push('<span>'+(isP?'곱 f·g':'몫 f ÷ g')+' = '+fv(Fx)+', 몫으로 잰 기울기 '+Ed(ms.m,3)+'</span>');
+  items.push('<span>'+(isP?'곱 f·g':'나눗셈 f ÷ g')+' = '+fv(Fx)+', 몫으로 잰 기울기 '+Ed(ms.m,3)+'</span>');
   if(isP){
     items.push('<span>곱의 미분 f′g + fg′ = '+prv(f1)+' × '+prv(gx)+' + '+prv(fx)+' × '+prv(g1)+' = <b>'+fv(rule)+'</b></span>');
     var ex=polyEval(polyD(polyMul(fc,gc)),x0);
     items.push('<span>곱을 먼저 전개하면 '+polyStr(polyMul(fc,gc),'x')+' 이고 §4 의 규칙으로 미분하면 '+polyStr(polyD(polyMul(fc,gc)),'x')+' 에서 '+fv(ex)+' 입니다. 세 값(잰 기울기, 곱의 미분, 전개 뒤 미분)이 '+(sameR&&near(ex,rule)?'같습니다':'같지 않습니다')+' '+ok(sameR&&near(ex,rule))+'</span>');
     items.push('<span>f′ × g′ = '+prv(f1)+' × '+prv(g1)+' = '+fv(wrong)+' 는 '+(wrongSame?'이 x 에서는 우연히 같은 값입니다. 막대를 옮기면 달라집니다.':'잰 기울기와 다릅니다.')+'</span>');
   }else{
-    items.push('<span>몫의 미분 (f′g − fg′) ÷ g² = ('+prv(f1)+' × '+prv(gx)+' − '+prv(fx)+' × '+prv(g1)+') ÷ '+prv(gx)+'² = <b>'+fv(rule)+'</b>, 잰 기울기와 '+(sameR?'같습니다':'같지 않습니다')+' '+ok(sameR)+'</span>');
-    items.push('<span>f′ ÷ g′ = '+(isFinite(wrong)?prv(f1)+' ÷ '+prv(g1)+' = '+fv(wrong)+' 는 '+(wrongSame?'이 x 에서는 우연히 같은 값입니다. 막대를 옮기면 달라집니다.':'잰 기울기와 다릅니다.'):'g′ = 0 이어서 나눌 수 없습니다(맞는 식은 g′ 이 0 이어도 쓸 수 있습니다).')+'</span>');
+    items.push('<span>나눗셈의 미분 (f′g − fg′) ÷ g² = ('+prv(f1)+' × '+prv(gx)+' − '+prv(fx)+' × '+prv(g1)+') ÷ '+prv(gx)+'² = <b>'+fv(rule)+'</b>, 잰 기울기와 '+(sameR?'같습니다':'같지 않습니다')+' '+ok(sameR)+'</span>');
+    items.push('<span>'+(isFinite(wrong)?'틀린 식 f′ ÷ g′ = '+prv(f1)+' ÷ '+prv(g1)+' = '+fv(wrong)+' 는 '+(wrongSame?'이 x 에서는 우연히 같은 값입니다. 막대를 옮기면 달라집니다.':'잰 기울기와 다릅니다.'):'틀린 식 f′ ÷ g′ 는 이 x 에서 g′ = 0 이어서 나눌 수 없습니다(맞는 식은 g′ 이 0 이어도 쓸 수 있습니다).')+'</span>');
   }
   items.push(scaleNote(P));
   rd('rd9',row(items));}
 function setNames9(){var nm=[];(M9===0?PP9:QQ9.map(function(q){return [q,GQ];})).forEach(function(p){nm.push('f = '+polyStr(p[0],'x')+(M9===0?', g = '+polyStr(p[1],'x'):''));});btnRow('bt9',nm.map(function(s){return s.replace('f = ','f = ');}),function(i){K9=i;draw9();},K9);}
-btnRow('bm9',['곱 (f·g)′','몫 (f ÷ g)′, g = x² + 1'],function(i){M9=i;K9=0;setNames9();draw9();},0);
+btnRow('bm9',['곱 (f·g)′','나눗셈 (f ÷ g)′, g = x² + 1'],function(i){M9=i;K9=0;setNames9();draw9();},0);
 setNames9();
 bind(['x9'],draw9);
 $('ba9').addEventListener('click',function(){M9=0;K9=0;pressed('bm9',0);setNames9();setv('x9',1.5);draw9();});
@@ -1104,7 +1125,7 @@ function draw10(){
   var sameR=Math.abs(rule-ms.m)<=1e-3*Math.max(1,Math.abs(rule)),allS=sameR&&near(exd,rule),gname=polyStr(gc,'x');
   items.push(base2(N10===3&&G10===0&&x0===1,'n = 3, g = x² + 1, x = 1'));
   items.push('<span>F(x) = ('+gname+')'+sup(n)+', x = '+fv(x0)+' 에서 안쪽 g = '+fv(gx)+', g′ = '+fv(g1)+', F = '+fv(Fx)+'</span>');
-  items.push('<span>겹친 함수의 미분 n·gⁿ⁻¹·g′ = '+n+' × '+prv(gx)+'^'+(n-1)+' × '+prv(g1)+' = <b>'+fv(rule)+'</b></span>');
+  items.push('<span>겹친 함수의 미분 n·gⁿ⁻¹·g′ = '+n+' × '+prv(gx)+sup(n-1)+' × '+prv(g1)+' = <b>'+fv(rule)+'</b></span>');
   items.push('<span>몫으로 잰 기울기 '+Ed(ms.m,3)+'. 전개하면 '+polyStr(ex,'x')+' 이고 §4 의 규칙으로 미분하면 '+polyStr(polyD(ex),'x')+' 에서 '+fv(exd)+' 입니다. 세 값이 '+(allS?'같습니다':'같지 않습니다')+' '+ok(allS)+'</span>');
   items.push('<span>안쪽의 미분 g′ 를 곱하지 않은 값 n·gⁿ⁻¹ = '+fv(wrong)+' 는 '+(near(wrong,rule)?(Math.abs(g1-1)<1e-9?'g′ = 1 이어서 곱해도 값이 변하지 않아 이 점에서는 같습니다.':'이 점에서는 우연히 같은 값입니다.'):'잰 기울기와 다릅니다.')+'</span>');
   items.push(scaleNote(P));
@@ -1125,15 +1146,16 @@ function draw11(){
   var pts=[];for(i=0;i<=120;i++){var tt=2*PI*i/120;pts.push([C.a*Math.cos(tt),C.b*Math.sin(tt)]);}
   clipP(P);poly(P,pts,k.b,2.6);unclip(P);obsPoly(P,pl,pts);
   if(vert)vertLine(P,x,k.f,2.4);else lineSlope(P,x,y,slope,k.f,2.4);
-  clipP(P);poly(P,[[0,0],[x,y]],k.p,2);unclip(P);pdot(P,P.X(x),P.Y(y),5.5,k.ink);
+  clipP(P);poly(P,[[0,0],[x,y]],k.p,2);unclip(P);pdot(P,P.X(x),P.Y(y),5.5,k.ink);obsPoly(P,pl,[[0,0],[x,y]]);obsPoly(P,pl,vert?[[x,-R],[x,R]]:[[-R,y+slope*(-R-x)],[R,y+slope*(R-x)]]);pl.push(dotBox(P.X(x),P.Y(y),8));
   lab(g,pl,'('+fv(x)+', '+fv(y)+')',P.X(x),P.Y(y),[[12,-12,'left'],[-12,-12,'right'],[12,16,'left'],[-12,16,'right']],k.ink,true,12);
   items.push(base2(C11===0&&th===45,'원, θ = 45°'));
   items.push('<span>'+C.nm+' 위의 점 (x, y) = ('+(C11===0?'5':'3')+' cos θ'+', '+(C11===0?'5':'2')+' sin θ) = ('+Ed(x,4).replace(/^[=≈] /,'')+', '+Ed(y,4).replace(/^[=≈] /,'')+')</span>');
-  if(vert)items.push('<span>이 점에서는 y = 0 이어서 −x ÷ y 의 분모가 0 입니다. 접선은 x = '+fv(x)+' 인 세로선이어서 기울기가 없습니다.</span>');
+  if(vert)items.push('<span>이 점에서는 y = 0 이어서 y′ 을 구하는 식의 분모가 0 입니다. 접선은 x = '+fv(x)+' 인 세로선이어서 기울기가 없습니다.</span>');
   else{
     var sg_=y>0?1:-1;
     var br=function(u){return sg_*C.b*Math.sqrt(1-(u*u)/(C.a*C.a));},hh=1e-6,mm=(br(x+hh)-br(x-hh))/(2*hh),good=Math.abs(mm-slope)<=1e-4*Math.max(1,Math.abs(slope));
-    items.push('<span>양변을 x 로 미분하면 2x ÷ '+C.A+' + 2y·y′ ÷ '+C.B+' = 0 이어서 y′ = −'+(C.B===C.A?'':C.B+' ')+'x ÷ '+(C.B===C.A?'':C.A+' ')+'y = −'+(C.B===C.A?'':C.B+' × ')+prv(x)+' ÷ ('+(C.B===C.A?'':C.A+' × ')+prv(y)+') = <b>'+fv(slope)+'</b></span>');
+    var nu=x===0?'0':'−'+(C.B===C.A?'':C.B+' × ')+prv(x),de=C.B===C.A?prv(y):'('+C.A+' × '+prv(y)+')';
+    items.push('<span>양변을 x 로 미분하면 2x ÷ '+C.A+' + 2y·y′ ÷ '+C.B+' = 0 이어서 y′ = −'+(C.B===C.A?'x ÷ y':'('+C.B+'x) ÷ ('+C.A+'y)')+' = '+nu+' ÷ '+de+' = <b>'+fv(slope)+'</b></span>');
     items.push('<span>풀어서 잰 기울기 : '+(sg_>0?'위쪽':'아래쪽')+' 반곡선 y = '+(sg_>0?'':'−')+C.b+'√(1 − x² ÷ '+(C.a*C.a)+') 에서 몫으로 재면 '+Ed(mm,4)+', 풀지 않고 구한 값과 '+(good?'같습니다':'다릅니다')+' '+ok(good)+'</span>');
     if(x!==0){var prod=slope*(y/x);items.push('<span>중심에서 점까지의 기울기 y ÷ x = '+fv(y/x)+', 접선의 기울기와 곱하면 '+Ed(prod,4)+' '+(C11===0?'이어서 접선이 반지름에 수직입니다(6장 §4 의 수직 조건).':'이고 −1 이 아니어서 타원에서는 접선이 중심에서 점으로 그은 선에 수직이 아닙니다.')+'</span>');}
     else items.push('<span>x = 0 이어서 접선의 기울기는 0 이고(가로선), 중심에서 점까지의 선은 세로선이어서 두 선은 서로 수직입니다.</span>');
@@ -1152,7 +1174,8 @@ function draw12(){
   P=AX('cv12',0.62,0,3.2,0,29,xtk(0,3.2),'x',58);k=P.k;g=P.g;pl=P.pl0.slice();yname(P,'y');
   var pts=drawCurve(P,f,k.b,2.6,0.01,3.2);obsPoly(P,pl,pts);lineSlope(P,x0,y0,ms,k.f,2.4);pdot(P,P.X(x0),P.Y(y0),5.5,k.ink);
   var xe=Math.exp(-1),ye=f(xe);ring(P,P.X(xe),P.Y(ye),5.5,k.r);
-  lab(g,pl,'극소 '+Pt(xe,ye,3).replace(/^[=≈] /,'≈ '),P.X(xe),P.Y(ye),[[14,-16,'left'],[14,16,'left'],[-14,-16,'right']],k.r,true,12);
+  g.F=12;var tb=T(g,'극소 '+Pt(xe,ye,3).replace(/^[=≈] /,'≈ '),P.X(0.12),P.Y(19),k.r,'left',true);
+  g.x.save();g.x.strokeStyle=rgba(k.r,0.7);g.x.lineWidth=1.4;g.x.setLineDash([3,3]);g.x.beginPath();g.x.moveTo(P.X(xe),tb.y+9);g.x.lineTo(P.X(xe),P.Y(ye)-7);g.x.stroke();g.x.restore();
   var s1=near(ms,rule)||Math.abs(ms-rule)<=1e-4*Math.max(1,Math.abs(rule)),s2=Math.abs(w1+w2-rule)<=1e-9*Math.max(1,Math.abs(rule));
   items.push(base2(x0===2,'x = 2'));
   items.push('<span>y = xˣ = '+ap(y0)+', 로그를 씌우면 ln y = x ln x = '+fv(x0)+' × ln '+fv(x0)+' = '+ap(x0*lnx)+'</span>');
@@ -1207,10 +1230,10 @@ function buildAllEx(){
     A.push({k:'num',ref:'§1',tol:TOL,q:'f(x) = x³ 의 점 a = '+sg(a)+' 에서 미분계수 f′(a) 는 얼마입니까?',ans:ans,
       why:'평균변화율은 (a + h)³ − a³ = 3a²h + 3ah² + h³ 을 h 로 나눈 3a² + 3ah + h² 입니다. h → 0 에서 h 가 든 항이 0 으로 가므로 f′(a) = 3a² = 3 × '+pg(a)+'² = 3 × '+(a*a)+' = <b>'+fv(ans)+'</b> 입니다.',okm:'몫을 약분해 h 를 0 으로 보낸 극한입니다.'});})();
   /* 3 */
-  (function(){var right='f(x) = |x| + 1  (x = 0 에서 값이 1)',w=['f(x) = x² + 1  (x = 0 에서 값이 1)','f(x) = x (x ≠ 0), f(0) = 1  (한 점만 값이 다름)','f(x) = x (x < 0), f(x) = x + 1 (x ≥ 0)  (값이 뛰어오름)'];
+  (function(){var right='f(x) = |x| + 1 (x ≠ 0), f(0) = 1',w=['f(x) = x² + 1 (x ≠ 0), f(0) = 1','f(x) = x + 2 (x ≠ 0), f(0) = 1','f(x) = x − 1 (x < 0), x + 1 (x ≥ 0)'];
     var ff=function(x){return Math.abs(x)+1;},r=(ff(1e-4)-ff(0))/1e-4,l=(ff(-1e-4)-ff(0))/(-1e-4);
     A.push({k:'mc',ref:'§2',q:'x = 0 에서 연속이지만 미분 가능하지는 않은 함수는 어느 것입니까?',right:right,wrong:w,pos:1,
-      why:'<b>'+right+'</b> 입니다. 끊어지지 않았지만 x = 0 에서 오른쪽 몫이 '+fv(r)+', 왼쪽 몫이 '+fv(l)+' 로 서로 달라 극한이 없는 꺾인 점입니다. x² + 1 은 x = 0 에서 미분 가능하고(기울기 0), 나머지 둘은 x = 0 에서 끊어져 있어 연속이 아닙니다. 연속이 아니면 미분 가능하지 않으므로 「연속이면서」라는 조건을 만족하지 못합니다.',okm:'연속은 끊어지지 않았다는 말이고 미분 가능은 한 값의 기울기가 있다는 더 센 말입니다.'});})();
+      why:'<b>'+right+'</b> 입니다. f(0) = 1 이 x ≠ 0 의 식 |x| + 1 의 x = 0 값과 같아서 이 함수는 |x| + 1 그대로이고, 끊어지지 않았지만 x = 0 에서 오른쪽 몫이 '+fv(r)+', 왼쪽 몫이 '+fv(l)+' 로 서로 달라 극한이 없는 꺾인 점입니다. 첫째 보기 x² + 1 은 x = 0 에서 미분 가능하고(기울기 0), 셋째 보기 x + 2 는 x → 0 에서 2 로 가는데 f(0) = 1 이어서 구멍이 나 있고, 넷째 보기는 x = 0 에서 값이 −1 쪽에서 1 로 뛰어올라 끊어져 있습니다. 연속이 아니면 미분 가능하지 않으므로 「연속이면서」라는 조건을 만족하지 못합니다.',okm:'연속은 끊어지지 않았다는 말이고 미분 가능은 한 값의 기울기가 있다는 더 센 말입니다.'});})();
   /* 4 */
   (function(){var x=-2,ans=3*x*x-3;
     A.push({k:'num',ref:'§3',tol:TOL,q:'f(x) = x³ − 3x 의 도함수 f′(x) 에 x = '+sg(x)+' 를 넣은 값 f′('+sg(x)+') 는 얼마입니까?',ans:ans,
@@ -1244,24 +1267,35 @@ function buildAllEx(){
     A.push({k:'num',ref:'§6',tol:TOL,q:'f(x) = x² − 3x 의 그래프에서 접선의 기울기가 '+tgt+' 인 점의 x 좌표는 얼마입니까?',ans:ans,
       why:'f′(x) = 2x − 3 이고 접선의 기울기가 f′(x) 와 같으므로 2x − 3 = '+tgt+' 에서 x = <b>'+fv(ans)+'</b> 입니다. 그 점은 ('+fv(ans)+', '+fv(f(ans))+') 이고 접선은 y − '+fv(f(ans))+' = '+tgt+'(x − '+fv(ans)+') 입니다.',okm:'기울기를 정해 놓고 그 기울기가 되는 점을 거꾸로 찾았습니다.'});})();
   buildEx('exA',A);
-  /* 12 */
+  /* 12 (§8) */
+  (function(){var x=1,ans=Math.E+2*1;
+    B.push({k:'num',adv:true,ref:'§8',tol:TOL,q:'f(x) = eˣ + 2x 의 x = '+x+' 에서의 미분계수 f′('+x+') 는 얼마입니까? (e = 2.71828…)',ans:ans,
+      why:'(eˣ)′ = eˣ(§8)이고 (2x)′ = 2(§4 의 상수배)이므로 f′(x) = eˣ + 2 입니다. x = '+x+' 를 넣으면 e + 2 = '+fm(Math.E,5)+' + 2 = <b>'+fm(ans,3)+'</b> 입니다(소수 셋째 자리에서 반올림).',okm:'eˣ 는 미분해도 eˣ 이고, 2x 는 2 가 됩니다.'});})();
+  /* 13 (§9) */
+  (function(){var ans=3*Math.cos(0)+2;
+    B.push({k:'num',adv:true,ref:'§9',tol:TOL,q:'f(x) = 3 sin x + 2x 의 x = 0 에서의 미분계수 f′(0) 은 얼마입니까?',ans:ans,
+      why:'(sin x)′ = cos x(§9)이고 (2x)′ = 2 이므로 f′(x) = 3 cos x + 2 입니다. cos 0 = 1 이어서 f′(0) = 3 × '+fv(Math.cos(0))+' + 2 = <b>'+fv(ans)+'</b> 입니다. 각은 라디안으로 잰 값이고, 0 은 도로 재도 라디안으로 재도 0 입니다.',okm:'sin 의 도함수는 cos 이고 상수배는 그대로 나옵니다.'});})();
+  /* 14 */
   (function(){var fc=[1,0,1],gc=[-3,1],x=2,pc_=polyMul(fc,gc),fx=polyEval(fc,x),gx=polyEval(gc,x),f1=polyEval(polyD(fc),x),g1=polyEval(polyD(gc),x),ans=f1*gx+fx*g1;
     B.push({k:'num',adv:true,ref:'§10',tol:TOL,q:'f(x) = (x² + 1)(x − 3) 의 x = 2 에서의 미분계수 f′(2) 는 얼마입니까?',ans:ans,
       why:'곱의 미분 (uv)′ = u′v + uv′ 에서 u = x² + 1, v = x − 3 이면 u′ = 2x, v′ = 1 입니다. x = 2 에서 u = '+fx+', v = '+sg(gx)+', u′ = '+f1+', v′ = '+g1+' 이므로 '+f1+' × '+pg(gx)+' + '+fx+' × '+g1+' = '+fv(f1*gx)+' + '+fx+' = <b>'+fv(ans)+'</b> 입니다. 전개하면 '+polyStr(pc_,'x')+' 이고 항마다 미분한 '+polyStr(polyD(pc_),'x')+' 에 x = 2 를 넣어도 '+fv(polyEval(polyD(pc_),x))+' 로 같습니다.',okm:'f′g′ 가 아니라 f′g + fg′ 입니다.'});})();
-  /* 13 */
+  /* 15 */
   (function(){var x=2,gc=[-1,2],n=4,gx=polyEval(gc,x),g1=polyEval(polyD(gc),x),ans=n*Math.pow(gx,n-1)*g1;
     B.push({k:'num',adv:true,ref:'§10',tol:TOL,q:'f(x) = (2x − 1)⁴ 의 x = 2 에서의 미분계수 f′(2) 는 얼마입니까?',ans:ans,
       why:'겹친 함수의 미분은 (바깥의 미분) × (안쪽의 미분)입니다. 바깥 u⁴ 의 미분은 4u³, 안쪽 u = 2x − 1 의 미분은 2 이므로 f′(x) = 4(2x − 1)³ × 2 입니다. x = 2 에서 2x − 1 = '+gx+' 이어서 4 × '+gx+'³ × 2 = 4 × '+Math.pow(gx,3)+' × 2 = <b>'+fv(ans)+'</b> 입니다. 안쪽의 미분 2 를 곱하지 않으면 '+fv(n*Math.pow(gx,3))+' 이 되어 틀립니다. 전개한 '+polyStr(polyPow(gc,n),'x')+' 를 항마다 미분해 x = 2 를 넣어도 '+fv(polyEval(polyD(polyPow(gc,n)),x))+' 입니다.',okm:'안쪽의 미분 g′ 를 곱하는 것을 빠뜨리지 않았습니다.'});})();
-  buildEx('exB1',[B[0]]);buildEx('exB2',[B[1]]);
-  /* 14 */
+  /* 16 */
   (function(){var x=4,y=-3,ans=-x/y;
     B.push({k:'num',adv:true,ref:'§11',tol:TOL,q:'원 x² + y² = 25 위의 점 (4, −3) 에서의 접선의 기울기는 얼마입니까?',ans:ans,
       why:'점이 원 위에 있는지 먼저 확인합니다. 4² + (−3)² = 16 + 9 = 25 입니다. 양변을 x 로 미분하면 2x + 2y·y′ = 0 이어서 y′ = −x ÷ y 이고, (4, −3) 에서 y′ = −4 ÷ (−3) = <b>'+fstr(fr(4,3))+'</b> (≈ '+fm(ans,4)+') 입니다. 접선의 기울기와 반지름의 기울기 y ÷ x = '+fstr(fr(-3,4))+' 를 곱하면 '+fm(ans*(y/x),0)+' 이어서 접선이 반지름에 수직입니다.',okm:'풀지 않고 양변을 미분해 구했습니다.'});})();
-  buildEx('exB3',[B[2]]);
+  /* 17 (§12) */
+  (function(){var ans=3*Math.E;
+    B.push({k:'num',adv:true,ref:'§12',tol:TOL,q:'f(x) = x² ln x (x > 0) 의 x = e 에서의 미분계수 f′(e) 는 얼마입니까? (e = 2.71828…)',ans:ans,
+      why:'곱의 미분(§10)에 ln x 의 도함수 1/x(§12)를 넣으면 f′(x) = 2x·ln x + x²·(1/x) = 2x ln x + x 입니다. x = e 에서 ln e = 1 이어서 f′(e) = 2e + e = 3e = 3 × '+fm(Math.E,5)+' = <b>'+fm(ans,3)+'</b> 입니다(소수 셋째 자리에서 반올림).',okm:'곱의 미분에 ln x 의 도함수를 넣었습니다.'});})();
+  buildEx('exB0',[B[0]]);buildEx('exB0b',[B[1]]);buildEx('exB1',[B[2]]);buildEx('exB2',[B[3]]);buildEx('exB3',[B[4]]);buildEx('exB4',[B[5]]);
 }
 buildAllEx();
 function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();draw9();draw10();draw11();draw12();}
-initTb1();initTb7();
+initTb1();initTx();initTb7();
 drawAll();
 
 var tid=0;window.addEventListener('resize',function(){clearTimeout(tid);tid=setTimeout(drawAll,80);});
