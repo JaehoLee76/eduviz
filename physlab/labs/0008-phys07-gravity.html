@@ -1,0 +1,1086 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>중력 — 사과와 달을 한 법칙으로 묶기 · 7장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="사과를 떨어뜨리는 힘이 달까지 닿는지 거리에 따라 어떻게 약해지는지 재어 만유인력 법칙을 세우고, 궤도의 모양과 같은 시간 같은 넓이, 위치에너지와 탈출 속력, 케플러 제3법칙을 직접 만져 보는 물리학 7장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0f1613;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 7장 · 중력</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 7장 중력</p>
+  <h1>중력 — 사과와 달을 한 법칙으로 묶기</h1>
+  <p class="goal">2장은 모든 물체가 같은 가속도 g 로 떨어진다는 것을 보였고, 지구가 왜 질량에 비례하는 힘으로 당기는지는 이 장으로 넘겼습니다. 5장은 원 위를 도는 몸에는 중심을 향한 알짜 힘이 필요하고 바깥 토크가 없으면 각운동량이 변하지 않는다는 것을 만들었습니다. 이 장은 그 둘을 하늘로 들고 갑니다. 사과를 떨어뜨리는 힘이 달까지 닿는다면, 달은 왜 떨어지지 않고 계속 돌까요. 닿는다면 거리가 멀어질 때 얼마나 약해질까요. 답은 관측에서 찾아낸 법칙 하나, <b>만유인력 법칙</b>입니다. 그 법칙 하나만 넣으면 궤도의 모양, 같은 시간에 같은 넓이를 쓸고 가는 규칙, 주기와 거리의 관계, 탈출 속력이 결과로 따라 나옵니다. 이 장은 이 법칙이 어디서 오고 어디까지 믿을 수 있는지를 하나씩 재어 가며 정직하게 적습니다.</p>
+</div></header>
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 모든 실험 상자에는 <b>「멈춤」·「한 칸 앞으로」·「처음으로」</b> 단추가 있고(움직이지 않는 그림은 멈춤 단추가 없습니다), 움직임을 세워 놓고 한 장면씩 볼 수 있습니다. 읽기 칸의 ✓ 는 두 값이 읽기 칸 맨 아래에 적힌 기준 안에서 같다는 뜻입니다. 두 값이 일부러 다르게 나오는 비교에는 ✓ 대신 차이를 퍼센트로 적었습니다. 읽기 칸에 「지금 처음 값입니다」라고 적혀 있으면 막대가 처음 값 그대로라는 뜻이고, 막대를 옮기면 「처음 값(…)에서 옮겨 놓은 상태입니다」로 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요.<br>
+  <b>앞 장에서 가져오는 것.</b> 1장의 위치·속도·가속도, 2장의 힘·질량·무게 W = m g(g = 9.8 m/s² 는 지표 가까이에서 재어 얻은 값입니다)·제3법칙, 3장의 일·운동에너지 K = ½ m v²·그래프 아래 넓이·보존력과 위치에너지 U(「한 일 = 처음 자리의 U − 나중 자리의 U」)·역학적 에너지 E = K + U, 5장의 구심 가속도 v² ÷ r·토크 τ = x F<sub>y</sub> − y F<sub>x</sub>·각운동량 L = m(x v<sub>y</sub> − y v<sub>x</sub>)와 짧은 시간 Δt 동안의 ΔL = τ Δt(그래서 바깥 토크가 0 이면 L 이 변하지 않음)를 그 뜻 그대로 씁니다. 이 장은 고등학교 수준의 수학(제곱근, 문자식, 비례)이면 읽을 수 있고, 미분이나 적분 기호는 쓰지 않습니다. 새 낱말은 궤도·원궤도 속력·만유인력 상수 G·중력장 세기·근점과 원점·이심률·장반경·탈출 속력·정지 궤도이고, 처음 나오는 자리에서 뜻을 적습니다.<br>
+  <b>읽기 전 약속.</b> 지구와 태양은 매끈한 공이고, 가운데에서 움직이지 않는다고 놓습니다(가운데 천체는 돌고 있는 위성보다 아주 무겁습니다). 공기는 없습니다. 도는 몸(공, 달, 위성, 행성)은 크기 없는 점으로 다룹니다. 몇 가지 수는 재어서 얻은 값을 그대로 받아 씁니다. 만유인력 상수 G = 6.674 × 10⁻¹¹ N·m²/kg²(실험으로 잰 값), 지구 반지름 R = 6371 km(측량값), 달까지 평균 거리 384 400 km와 달의 공전 주기 27.32 일(관측값), 태양의 G·M = 1.327 × 10²⁰ m³/s²(관측값)입니다. 이 수에서 나오는 모든 숫자는 화면이 계산합니다. 힘이 거리 r 에서 어떻게 달라지는지는 §2 에서 재기 전에는 쓰지 않습니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 6장 「정적 평형과 탄성」이고 이 장 다음은 8장 「진동」입니다. §8 은 심화여서 건너뛰고 §9 로 가셔도 이야기가 끊기지 않습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">막힘을 확인합니다 — 떨어지는 사과와 떨어지지 않는 달, 쏘는 속력이 정하는 궤도</td><td class="l">쏘는 속력</td></tr>
+<tr><td>§2</td><td class="l">달의 가속도를 재어 힘이 거리에 따라 어떻게 약해지는지 가립니다</td><td class="l">거리에 대한 지수 n</td></tr>
+<tr><td>§3</td><td class="l">법칙에 이름과 값을 줍니다 — 만유인력 법칙, G, 중력장 세기, 지구 안과 밖</td><td class="l">중심에서 거리, 물체의 질량</td></tr>
+<tr><td>§4</td><td class="l">1/r² 힘 하나만 넣고 궤도를 쏩니다 — 타원, 근점·원점, 이심률</td><td class="l">쏘는 속력의 비</td></tr>
+<tr><td>§5</td><td class="l">같은 시간에 같은 넓이 — 5장의 각운동량 보존이 궤도에서 하는 일</td><td class="l">쏘는 속력의 비</td></tr>
+<tr><td>§6</td><td class="l">3장의 U = m g h 가 가까운 곳의 근사임을 조각 합으로 보이고 U = −G M m ÷ r 을 만듭니다</td><td class="l">올라가는 높이, 조각 수</td></tr>
+<tr><td>§7</td><td class="l">궤도의 에너지와 탈출 속력</td><td class="l">쏘는 속력의 비</td></tr>
+<tr><td>§8</td><td class="l">심화 · 케플러 제3법칙과 정지 궤도</td><td class="l">장반경, 이심률</td></tr>
+<tr><td>§9</td><td class="l">장 첫 물음으로 돌아와 정리하고 8장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§10</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+<section id="sec1">
+<h2><span class="no">1</span>막힘 — 사과는 떨어지는데 달은 왜 떨어지지 않습니까</h2>
+<p class="where">2장 §4 가 남긴 물음에서 출발합니다. 무게 W = m g 는 물체의 질량에 비례하고, 그래서 어떤 물체든 같은 가속도 g 로 떨어집니다. 그런데 하늘에 있는 달은 떨어지지 않고 늘 그 자리를 돕니다.</p>
+<p>사과가 떨어지는 것과 달이 떨어지지 않는 것은 다른 일일까요. 뉴턴은 이렇게 생각했다고 전합니다. 높은 산꼭대기에서 대포로 공을 수평으로 쏩니다. 느리게 쏘면 공은 금방 땅에 닿습니다. 더 세게 쏘면 더 멀리 날아가서 닿습니다. 아주 세게 쏘면 어떻게 될까요. 공은 날아가는 내내 땅 쪽으로 떨어지고 있습니다. 그런데 땅은 평평하지 않고 둥급니다. 공이 떨어지는 만큼 땅도 같이 휘어서 물러난다면, 공은 영영 땅에 닿지 못합니다. 떨어지고 있지만 땅이 계속 비켜 주는 것입니다. 이렇게 공이 한 천체 둘레를 도는 길을 <b>궤도</b>(orbit)라 부릅니다.</p>
+<p>이 이야기를 지금 가진 도구로 숫자로 만들어 봅니다. 2장의 g 는 땅 가까이에서 재어 얻은 값입니다. 우선 공이 날아가는 높이에서도 g 가 그대로 9.8 m/s² 이고 방향은 늘 지구 중심 쪽이라고 <b>가정</b>합니다. 이 가정이 맞는지는 §2 에서 시험합니다. 공이 지구 중심에서 거리 r 인 곳에서 수평으로 속력 v 로 날아갑니다. 공이 땅과 같은 높이를 유지하려면 속력이 얼마여야 하는지를 두 쪽의 낙하량을 견주어 구합니다.</p>
+<div class="eq"><span class="eqlab">공이 수평으로 x 만큼 날아가는 동안 중력 때문에 내려간 높이</span><math display="block"><mrow><msub><mi>d</mi><mtext>공</mtext></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><mi>x</mi></mrow><mrow><mi>v</mi></mrow></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mrow><mi>g</mi><mo>&#x2062;</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mrow><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><msup><mi>v</mi><mn>2</mn></msup></mrow></mrow></mfrac></mrow></math><span class="note">1장의 낙하 거리 ½ g t² 에 날아간 시간 t = x ÷ v 를 넣었습니다.</span></div><div class="eq"><span class="eqlab">접선을 따라 x 만큼 간 곳에서 땅이 내려간 높이</span><math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>r</mi><mo>+</mo><msub><mi>d</mi><mtext>땅</mtext></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></math><math display="block"><mrow><msub><mi>d</mi><mtext>땅</mtext></msub><mo>≈</mo><mfrac><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><mi>r</mi></mrow></mrow></mfrac></mrow></math><span class="note">위 식은 피타고라스 정리입니다. 전개하면 2 r d + d² = x² 이고, d 가 r 에 비해 아주 작으면 d² 을 버려 2 r d ≈ x² 입니다.</span></div><div class="eq"><span class="eqlab">두 높이가 같을 때</span><math display="block"><mrow><mfrac><mrow><mrow><mi>g</mi><mo>&#x2062;</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mrow><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><msup><mi>v</mi><mn>2</mn></msup></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><mi>r</mi></mrow></mrow></mfrac></mrow></math><math display="block"><mrow><msub><mi>v</mi><mtext>원</mtext></msub><mo>=</mo><msqrt><mrow><mi>g</mi><mo>&#x2062;</mo><mi>r</mi></mrow></msqrt></mrow></math><span class="note">x 는 양쪽에서 지워져 어느 거리에서든 성립합니다. v<sub>원</sub> 이 이 장의 <b>원궤도 속력</b>입니다.</span></div><p>5장의 구심 가속도로도 같은 값이 나옵니다. 반지름 r 인 원 위를 속력 v 로 도는 몸에는 중심 쪽으로 v² ÷ r 의 가속도가 필요하고, 지금 그 가속도를 만드는 것이 중력의 가속도 g 뿐이기 때문입니다.</p>
+<div class="eq"><span class="eqlab">5장의 구심 가속도로 같은 값을 얻는 길</span><math display="block"><mrow><mfrac><mrow><msup><mi>v</mi><mn>2</mn></msup></mrow><mrow><mi>r</mi></mrow></mfrac><mo>=</mo><mi>g</mi><mo>⟹</mo><mi>v</mi><mo>=</mo><msqrt><mrow><mi>g</mi><mo>&#x2062;</mo><mi>r</mi></mrow></msqrt></mrow></math><span class="note">원 위를 도는 몸이 받는 중심 방향 가속도 v² ÷ r 이 지구가 당기는 가속도 g 와 같으면 됩니다.</span></div><p>지표 가까이(r 이 R 과 거의 같을 때) 값을 넣으면 v<sub>원</sub> = √(g R) = <span id="n1vc"></span> km/s 입니다. 이 속력을 <b>원궤도 속력</b>(circular orbit speed)이라 부르겠습니다. 이 장에서 원궤도 속력은 늘 「원 위를 돌게 하는 속력 = √(그 자리의 중력 가속도 × 거리)」라는 한 가지 뜻입니다. 이 속력의 한 바퀴 시간은 둘레 ÷ 속력 = 2π r ÷ v<sub>원</sub> 인데, 지표 가까이에서는 약 <span id="n1T"></span> 분입니다. 지구를 한 바퀴 도는 데 한 시간 반이 걸리는 속력이라는 뜻입니다.</p>
+<p>실험 1 은 공을 지표 위 <span id="n1h"></span> km(공기가 없다고 상상한 높은 산꼭대기)에서 쏩니다. 공이 받는 가속도는 지구 중심을 향하는 9.8 m/s² 하나뿐입니다. 왼쪽은 지구를 위에서 본 그림이고, 오른쪽은 지표를 펼쳐 놓은 그림입니다. 오른쪽 그림의 가로는 지표를 따라 간 거리이고 세로는 지표 위 높이여서, 땅이 평평하면 공은 포물선을 그리고 땅이 휘어 있으면 그 곡선에서 벗어납니다. 점선은 1장의 포물선 식(평평한 땅)입니다.</p>
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 높은 산꼭대기에서 공을 수평으로 쏩니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값은 쏘는 속력 <span id="n1v0"></span> km/s 입니다. 공은 날아간 거리 <span id="n1x0"></span> km 에서 땅에 닿고, 평평한 땅의 식은 <span id="n1f0"></span> km 를 알려 줍니다. 속력이 작을수록 두 값이 가깝고 클수록 벌어집니다. 그 벌어짐이 땅이 휘어 있다는 증거입니다.</li>
+      <li>속력을 7.5 km/s, 7.8 km/s 로 올려 보세요. 평평한 땅의 식은 300 km 쯤에서 멈추는데 공은 훨씬 멀리 가서 닿습니다(오른쪽 그림에서 실선이 점선 위로 떠 있습니다).</li>
+      <li>막대를 7.9 km/s 로, 또는 [원궤도 속력으로] 단추를 눌러 보세요. 공은 땅에 닿지 않고 지구를 한 바퀴 돕니다. 읽기 칸의 한 바퀴 시간이 위의 둘레 ÷ 속력과 같은지 확인하세요.</li>
+    </ol></div>
+  <canvas id="c1" aria-label="왼쪽(또는 위)은 지구를 위에서 본 그림으로 공이 날아가는 길이 그려지고, 오른쪽(또는 아래)은 지표를 펼쳐 가로를 지표를 따라 간 거리, 세로를 지표 위 높이로 그린 그림이다. 점선은 평평한 땅을 가정한 포물선이다"></canvas>
+  <div class="ctrl"><label for="sv1">쏘는 속력 v (km/s)</label><input type="range" id="sv1" min="2" max="8" step="0.1" value="6"><output id="sv1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p1b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p1c">↺ 처음으로</button>
+    <button type="button" id="p1d">처음 값으로 (6.0 km/s)</button>
+    <button type="button" id="p1e">원궤도 속력으로</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>공(위쪽 그림에서는 쏜 점)</span>
+    <span><span class="sw" style="background:var(--b)"></span>공이 지나온 길</span>
+    <span><span class="sw" style="background:var(--soft)"></span>1장의 포물선 식(평평한 땅을 가정)</span>
+    <span>● 땅에 닿은 자리</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">지구는 반지름 6371 km 의 공으로 그렸고, 왼쪽 그림의 8 km 높이는 선 두께보다 얇아 보이지 않습니다. 화면은 움직임이 눈에 보이도록 시간을 빠르게 흘려 보냅니다(읽기 칸에 「화면 1초 = 실제 몇 초」를 적었습니다). 끝나면 잠시 쉬었다가 처음부터 다시 쏩니다. 막대를 움직이면 처음부터 다시 쏩니다.</p>
+</div>
+
+<div class="qna" data-q="달은 지구에 부딪치지 않는데, 달에는 지구가 당기는 힘이 안 걸리나요?">힘은 걸립니다. 달이 직선으로 날아가려는 성질(2장 제1법칙)을 지구의 당김이 계속 안쪽으로 휘어 놓아서 원에 가까운 길을 도는 것입니다. 당김이 없었다면 달은 곧게 멀어졌을 것이고, 옆으로 도는 빠르기가 없었다면 곧바로 지구로 떨어졌을 것입니다. 실험 1 에서 쏘는 속력이 작으면 땅에 닿고 큰 쪽이 궤도가 되는 것과 같은 이야기입니다.</div>
+<div class="bridge">공은 쏘는 속력이 작을 때는 땅에 닿고, 원궤도 속력에 이르면 땅을 계속 비켜 갑니다. 달이 이 공과 같은 처지라면 달도 지구 쪽으로 떨어지는 가속도를 받고 있어야 합니다. 그 가속도가 얼마인지는 달의 궤도를 재어 알 수 있습니다. 한 가지 시험할 것이 남았습니다. 달이 있는 곳에서도 그 가속도가 9.8 m/s² 일까요. §2 에서 잽니다.</div>
+</section>
+<section id="sec2">
+<h2><span class="no">2</span>달이 떨어지는 가속도 — 힘은 거리에 따라 어떻게 약해지는가</h2>
+<div class="bridge">§1 은 달도 사과처럼 지구 쪽으로 떨어지는 가속도를 받고 있어야 한다는 데까지 왔습니다. 달 자리의 그 가속도는 하늘을 관측해서 알 수 있습니다. 지표의 가속도 g 와 견주면, 힘이 거리에 따라 얼마나 약해지는지가 드러납니다.</div>
+<p>달의 궤도를 지구 중심을 도는 원으로 봅니다. 반지름은 r = 384 400 km 이고 한 바퀴를 도는 데 T = 27.32 일 = <span id="n2Ts"></span> s 가 걸립니다(둘 다 관측값입니다). 달이 원 위를 도는 동안 받는 가속도는 5장의 구심 가속도입니다. 달에 걸리는 힘은 지구의 당김 하나라고 보면, 그 가속도가 곧 달 자리의 중력 가속도입니다.</p>
+<div class="eq"><span class="eqlab">달의 가속도 (5장의 구심 가속도)</span><math display="block"><mrow><msub><mi>a</mi><mtext>달</mtext></msub><mo>=</mo><mfrac><mrow><msup><mi>v</mi><mn>2</mn></msup></mrow><mrow><mi>r</mi></mrow></mfrac><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><mi>π</mi></mrow><mrow><mi>T</mi></mrow></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>&#x2062;</mo><mi>r</mi></mrow></math><span class="note">한 바퀴 시간 T 동안 둘레 2π r 를 가므로 v = 2π r ÷ T 입니다. r 은 지구 중심에서 달까지의 거리입니다.</span></div><p>값을 넣으면 달의 속력은 v = <span id="n2v"></span> km/s 이고 가속도는 a<sub>달</sub> = <span id="n2a"></span> m/s² 입니다. 달은 1 초에 지구 쪽으로 <span id="n2d"></span> mm 만큼 떨어지는 셈입니다(그만큼 옆으로 비켜 가서 거리는 변하지 않습니다). 같은 시간에 사과는 4.9 m 를 떨어집니다. 달 자리의 가속도가 지표의 g = 9.8 m/s² 의 <span id="n2r"></span> 분의 1 이라는 뜻입니다.</p>
+<p>거리는 지구 중심에서 재야 합니다. 사과는 지구 중심에서 R = 6371 km 에 있고 달은 r ÷ R = <span id="n2rr"></span> 배 먼 곳에 있습니다. 거리가 60 배 넘게 멀어졌을 때 가속도는 3600 배 가까이 줄었으니 반비례(60 배)는 아닙니다. 어떤 규칙일까요. 가장 단순한 가정을 하나 세웁니다. 가속도가 거리의 n 제곱에 반비례한다고 두고, 지수 n 을 데이터가 정하게 합니다.</p>
+<div class="eq"><span class="eqlab">거리에 대한 가정 — 가속도가 거리의 n 제곱에 반비례한다</span><math display="block"><mrow><mi>a</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mi>g</mi><mo>&#x2062;</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><mi>R</mi></mrow><mrow><mi>r</mi></mrow></mfrac><mo stretchy="false">)</mo></mrow><mi>n</mi></msup></mrow></math><span class="note">r = R 일 때 a = g 가 되도록 지표의 값 g 를 기준으로 놓았습니다. n = 1 이면 거리에 반비례, n = 2 이면 거리의 제곱에 반비례합니다.</span></div><p>실험 2 는 지표의 점(사과)과 달의 점을 로그 눈금 그림에 찍고, 막대로 고른 n 에 대한 직선이 달의 점을 지나는지 보여 줍니다. 로그 눈금에서 이 가정은 직선이고, n 은 직선의 기울기입니다.</p>
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 거리에 대한 지수 n 을 고릅니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값 n = 1.00 은 「거리에 반비례」라는 가장 단순한 추측입니다. 그 값이 달 자리에 내놓는 가속도는 <span id="n2p1"></span> m/s² 로, 재어 얻은 <span id="n2a1"></span> m/s² 보다 <span id="n2k"></span> 배쯤 큽니다.</li>
+      <li>막대를 2.00 으로 옮기세요. 두 값의 차이가 <span id="n2e2"></span> 로 줄고 ✓ 가 켜집니다. 1.95 와 2.05 에서는 차이가 각각 <span id="n2e195"></span>, <span id="n2e205"></span> 입니다. 거리가 60 배 넘게 떨어져 있어서 지수가 0.05 만 달라도 값이 크게 달라집니다.</li>
+      <li>[측정이 가리키는 n] 을 누르면 두 점을 곧게 이은 직선의 기울기가 값이 들어갑니다. 그 값(<span id="n2best"></span>)이 2 에서 얼마나 떨어져 있는지 읽기 칸에서 보세요.</li>
+    </ol></div>
+  <canvas id="c2" aria-label="가로는 지구 중심에서의 거리를 지구 반지름으로 나눈 값, 세로는 가속도이고 둘 다 로그 눈금인 그림. 지표의 점과 달의 점이 찍혀 있고, 막대로 고른 지수 n 에 해당하는 직선이 지표의 점에서 출발한다"></canvas>
+  <div class="ctrl"><label for="sn2">지수 n</label><input type="range" id="sn2" min="0.5" max="3" step="0.05" value="1"><output id="sn2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p2b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p2c">↺ 처음으로</button>
+    <button type="button" id="p2d">처음 값으로 (n = 1.00)</button>
+    <button type="button" id="p2e">측정이 가리키는 n</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>고른 n 의 직선</span>
+    <span>● 사과(지표) · ● 달 — 둘 다 재어 얻은 값</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">이 실험 상자는 움직이는 그림이 없어 멈춤·한 칸 단추가 없습니다. 달의 궤도는 완전한 원이 아니고(가장 가까울 때와 먼 때가 7 % 쯤 다릅니다), g 도 위도에 따라 0.3 % 쯤 달라서, 두 값이 1 % 안팎으로 어긋나는 것은 이 시험의 한계입니다. 그래서 ✓ 의 기준은 2 % 로 잡았습니다.</p>
+</div>
+
+<div class="qna" data-q="왜 하필 제곱에 반비례하나요? 이유가 있나요, 그냥 관측인가요?">이 장에서 확인한 것은 관측까지입니다. 달 자리의 가속도를 재어 보니 거리의 제곱에 반비례하는 값과 1 % 안팎에서 같았습니다. 「한 점에서 퍼지는 영향이 구면 위에 묽어지는데 구면의 넓이가 거리의 제곱에 비례한다」는 그림이 자주 쓰이지만, 그것은 이 지수가 자연스러워 보이는 이유를 설명하는 그림이지 증명이 아닙니다. 더 깊은 이유는 27장에서 중력을 시공간의 휘어짐으로 말할 때 다시 나옵니다.</div>
+<p>정리합니다. 지표(거리 R)와 달(거리 60 R 남짓) 두 곳에서 잰 가속도는 가속도가 거리의 제곱에 반비례한다는 가정과 1 % 남짓 안에서 맞습니다. 이것은 <b>관측에서 찾아낸 규칙</b>이고 증명이 아닙니다. 두 점에서 얻은 결과이므로 두 점 사이와 바깥의 거리에서도 맞는지는 이 시험만으로 알 수 없습니다. 인공위성과 행성이 점을 더해 줍니다(행성은 §8 에서 확인합니다).</p>
+</section>
+<section id="sec3">
+<h2><span class="no">3</span>법칙에 이름과 값을 줍니다 — 만유인력과 중력장 세기</h2>
+<div class="bridge">§2 는 힘이 거리에 따라 어떻게 변하는지를 가렸습니다. 2장이 넘긴 물음, 「지구가 왜 질량에 비례하는 힘으로 당기는가」가 남았습니다. 힘의 세기를 정하는 수 하나(비례 상수)도 남았습니다.</div>
+<p>2장의 사실부터 다시 적습니다. 지구가 물체에 주는 힘(무게)은 물체의 질량 m 에 비례합니다(용수철 저울로 재었고, 그래서 모든 물체가 같은 가속도 g 로 떨어졌습니다). 제3법칙에 따라 물체도 지구를 같은 크기의 힘으로 당깁니다. 그런데 지구와 물체의 처지를 바꿔 놓고 같은 말을 해도 이야기가 그대로입니다. 지구의 질량을 M 이라 하면, 지구가 당기는 힘이 물체의 질량 m 에 비례해야 하듯이 물체가 당기는 힘도 지구의 질량 M 에 비례해야 두 힘이 같은 크기로 맞습니다. 그러니 힘은 곱 M m 에 비례하는 꼴입니다. 이 논증은 가장 단순한 꼴을 고른 것이어서 증명은 아닙니다. 다른 천체 쌍에서도 이 꼴이 맞는다는 관측이 뒷받침합니다. §2 의 거리 규칙과 합치면 아래 식이 됩니다. 이것이 <b>만유인력 법칙</b>(law of universal gravitation)입니다. 「만유」는 우주의 모든 것이라는 뜻입니다.</p>
+<div class="eq"><span class="eqlab">만유인력 법칙 — 질량 M, m 인 두 점이 거리 r 만큼 떨어져 서로 당기는 힘</span><math display="block"><mrow><mi>F</mi><mo>=</mo><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi><mo>&#x2062;</mo><mi>m</mi></mrow><mrow><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac></mrow></math><span class="note">두 힘은 크기가 같고 방향이 반대입니다(제3법칙). 한 쪽은 M 이 m 을 당기는 힘, 다른 쪽은 m 이 M 을 당기는 힘입니다.</span></div><p>비례 상수 G 를 <b>만유인력 상수</b>라 부르고, 값은 재어서 얻습니다. 가는 줄에 매단 가벼운 막대의 양 끝에 작은 공을 달고, 그 곁에 큰 공을 가까이 놓아 줄이 비틀어지는 정도로 아주 작은 당김을 재는 방법이 처음 쓰였습니다. 값은 G = 6.674 × 10⁻¹¹ N·m²/kg² 입니다. 1 kg 짜리 두 공이 1 m 떨어져 있을 때 서로 당기는 힘은 겨우 <span id="n3f"></span> N 입니다. 우리가 땅이 끌어당기는 것은 느끼면서 옆 사람의 당김은 느끼지 못하는 까닭입니다. 지구쯤 되는 질량이어야 당김이 눈에 띕니다.</p>
+<p>이제 <b>중력장 세기</b>를 정의합니다. 어떤 자리에 놓은 1 kg 이 받는 중력입니다. 단위는 N/kg 이고, 힘 = 질량 × 가속도(2장)이므로 그 자리의 중력 가속도와 같은 수입니다(1 N/kg = 1 m/s²). 지표에서의 중력장 세기가 2장의 g 입니다. 이 장에서 g 라고만 쓰면 지표의 값 9.8 m/s² 이고, 다른 거리의 값은 g(r) 로 씁니다. 따라서 g(R) = g 입니다.</p>
+<div class="eq"><span class="eqlab">중력장 세기 — 그 자리에 놓은 1 kg 이 받는 중력</span><math display="block"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mi>m</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi></mrow><mrow><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac></mrow></math><math display="block"><mrow><mi>g</mi><mo>=</mo><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi></mrow><mrow><msup><mi>R</mi><mn>2</mn></msup></mrow></mfrac><mo>⟹</mo><mi>M</mi><mo>=</mo><mfrac><mrow><mi>g</mi><mo>&#x2062;</mo><msup><mi>R</mi><mn>2</mn></msup></mrow><mrow><mi>G</mi></mrow></mfrac></mrow></math><span class="note">왼쪽 식은 지구 바깥(r ≥ R)에서 맞습니다. 아래 줄은 지표에서 쓴 것으로, 지구의 질량을 g, R, G 에서 구합니다.</span></div><p>이 식은 놀라운 것을 하나 줍니다. 지구의 질량은 저울에 올려 잴 수 없지만, g, R, G 는 모두 재어 얻은 값이어서 M = g R² ÷ G = <span id="n3M"></span> kg 이 나옵니다. 달과 같은 다른 천체의 표면 중력장 세기도 G, 질량, 반지름만 있으면 같은 식에서 나옵니다.</p>
+<div class="tbwrap"><table>
+<tr><th class="l">천체</th><th>질량 M (kg)</th><th>반지름 R (km)</th><th>표면 중력장 세기 G M ÷ R² (N/kg)</th><th>지구의 몇 배</th></tr>
+<tr><td class="l">달</td><td id="tbM1"></td><td id="tbR1"></td><td id="tbg1"></td><td id="tbx1"></td></tr>
+<tr><td class="l">지구</td><td id="tbM2"></td><td id="tbR2"></td><td id="tbg2"></td><td id="tbx2"></td></tr>
+<tr><td class="l">목성</td><td id="tbM3"></td><td id="tbR3"></td><td id="tbg3"></td><td id="tbx3"></td></tr>
+</table></div>
+<p class="where">달과 목성의 질량과 반지름은 관측으로 얻은 값입니다. 지구의 질량은 위에서 g R² ÷ G 로 구한 값입니다. 같은 지구에서 나온 값이어서 이 표의 지구 행은 다른 행과 견주는 기준일 뿐 독립된 확인이 아닙니다.</p>
+<p>지구 속은 어떨까요. 지구를 속이 균일한 공이라고 놓습니다. 이 장은 증명하지 않고 받아들이는 사실 하나를 씁니다. <b>구 껍질 정리</b>입니다. 얇은 공 껍질은 껍질 바깥의 점을 마치 모든 질량이 중심에 있는 것처럼 당기고, 껍질 안쪽의 점은 전혀 당기지 않습니다. 이 정리에서 두 가지가 나옵니다. 지구 바깥에서는 지구 전체가 중심의 점과 같아서 위의 식이 맞습니다. 지구 속 깊이 r 에서는 반지름 r 안쪽의 공만 당기고 그 바깥 껍질은 힘을 내지 않으므로, 안쪽 공의 질량이 M(r ÷ R)³ 이어서 g(r) 는 다음 꼴입니다(균일한 밀도라는 가정 아래에서).</p>
+<div class="eq"><span class="eqlab">균일한 공의 안쪽(r &lt; R)</span><math display="block"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mi>g</mi><mo>&#x2062;</mo><mfrac><mrow><mi>r</mi></mrow><mrow><mi>R</mi></mrow></mfrac></mrow></math><span class="note">이 식은 아래 정리를 받아들였을 때만 나옵니다.</span></div><p>실험 3 은 중심에서 거리 r 에 놓은 물체의 중력장 세기와 힘을 그립니다. 지구가 물체를 당기는 힘과 물체가 지구를 당기는 힘이 같은 크기라는 것, 그리고 같은 크기의 힘이 지구에서는 거의 가속도가 되지 못한다는 것도 읽기 칸에서 보입니다.</p>
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 지구 안과 밖의 중력장 세기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값은 중심에서 거리 <span id="n3r0"></span> R 이고 물체는 <span id="n3m0"></span> kg 입니다. 중력장 세기는 <span id="n3g0"></span> N/kg 이고 힘은 <span id="n3F0"></span> N 입니다. 같은 사람이 지표에 있을 때의 무게 <span id="n3W0"></span> N 의 <span id="n3q0"></span> 입니다.</li>
+      <li>거리를 1.00 → 2.00 → 3.00 으로 옮겨 보세요. 거리가 2 배일 때 중력장 세기가 ¼, 3 배일 때 1/9 이고 점은 곡선을 따라갑니다(읽기 칸 ✓).</li>
+      <li>거리를 1.00 아래로 내려 보세요. 점이 곡선이 아니라 곧은 선을 따라 내려가 중심에서 0 이 됩니다. 이 선은 균일한 밀도를 가정한 값입니다.</li>
+      <li>물체의 질량을 바꿔도 지구가 받는 힘은 늘 물체가 받는 힘과 같은 크기입니다. 그래도 처음 값에서 지구의 가속도는 <span id="n3ea"></span> m/s² 에 불과합니다(읽기 칸 셋째 줄).</li>
+    </ol></div>
+  <canvas id="c3" aria-label="가로는 지구 중심에서의 거리를 지구 반지름으로 나눈 값, 세로는 중력장 세기인 그림. 지구 안에서는 곧은 선으로 올라가고 바깥에서는 거리의 제곱에 반비례하는 곡선으로 내려간다. 막대로 고른 거리에 점이 찍힌다"></canvas>
+  <div class="ctrl"><label for="sr3">중심에서 거리 r (지구 반지름 R 의 몇 배)</label><input type="range" id="sr3" min="0" max="6" step="0.25" value="2"><output id="sr3o"></output></div>
+  <div class="ctrl"><label for="sm3">물체의 질량 (1·10·70·1000 kg 중 선택)</label><input type="range" id="sm3" min="0" max="3" step="1" value="2"><output id="sm3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p3b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p3c">↺ 처음으로</button>
+    <button type="button" id="p3d">처음 값으로 (2.00 R · 70 kg)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>중력장 세기 g(r)</span>
+    <span>● 고른 거리</span><span>점선 : 지구 표면(r = R)</span>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">이 실험 상자는 움직이는 그림이 없어 멈춤·한 칸 단추가 없고, 처음으로 단추는 막대를 처음 값으로 되돌립니다. 지구 속의 곧은 선은 균일한 밀도를 가정한 값입니다. 실제 지구는 중심 쪽이 훨씬 촘촘해서 지구 속의 실제 값은 이 선과 다릅니다.</p>
+</div>
+
+<div class="qna" data-q="지구가 물체를 당기는 힘과 물체가 지구를 당기는 힘이 같다면, 왜 지구는 움직이지 않나요?">움직입니다. 다만 아주 조금입니다. 힘이 같아도 가속도는 힘 ÷ 질량(2장 제2법칙)이어서, 지구의 질량이 물체의 질량의 수십 자릿수 배라 지구의 가속도는 그만큼 작습니다. 읽기 칸의 「지구의 가속도」가 그 값입니다. 지구가 돌 때 지구와 달이 공통의 질량 중심(4장) 둘레를 도는 것도 같은 이야기입니다.</div>
+<p>6장에서 남긴 물음도 여기서 닫습니다. 6장의 무게중심 식은 몸의 모든 조각에서 g 가 같다고 놓았습니다. 그런데 g(r) 는 중심에서 멀어질수록 줄어드니, 몸이 크면 아래쪽 조각이 위쪽 조각보다 조금 더 세게 당겨집니다. 높이 100 m 인 건물의 맨 위와 맨 아래에서 g 의 차이는 약 <b><span id="n3tb"></span> %</b> 이고(g 를 거리의 제곱에 반비례로 놓고 계산), 몸이 지구 반지름 만큼 커지는 때에야 눈에 띄게 달라져 무게중심이 질량 중심에서 갈라집니다. 사람 크기의 몸에서는 두 점이 같다고 놓아도 됩니다.</p>
+<div class="bridge">힘의 꼴 F = G M m ÷ r² 를 얻었습니다. 이 힘 하나를 넣고 몸을 쏘면 어떤 궤도들이 나올까요. §4 에서 힘만 넣고 나오는 모양을 잽니다.</div>
+</section>
+<section id="sec4">
+<h2><span class="no">4</span>힘 하나만 넣고 쏩니다 — 궤도의 모양</h2>
+<div class="bridge">§3 은 힘의 꼴 G M m ÷ r² 를 세웠습니다. 이 힘 하나만 넣고 몸을 쏘면 어떤 길이 나올까요. 모양은 넣지 않고 길이 그리는 것을 잽니다.</div>
+<p>실험 4 에서 몸 하나를 지구 중심에서 4 R = <span id="n4r0"></span> km 떨어진 곳에서 수평으로 쏩니다. 몸이 받는 힘은 지구 중심을 향하는 G M m ÷ r² 하나뿐입니다(지구의 G M 은 g R² 로 넣습니다). 쏘는 속력은 그 자리의 원궤도 속력 v<sub>원</sub> = <span id="n4vc"></span> km/s 의 q 배입니다. q = 1.00 이면 원이고, 그보다 작으면 중심에서 멀어지다 말고 돌아오고, 크면 더 멀리 갑니다.</p>
+<p>길의 모양에 쓸 낱말부터 정합니다. <b>타원</b>(ellipse)은 두 점까지의 거리 합이 일정한 점들이 그리는 길쭉한 원입니다. 그 두 점이 <b>초점</b>(focus)입니다. 지구는 두 초점 중 하나에 있습니다. 가운데 천체에서 가장 가까운 점이 <b>근점</b>, 가장 먼 점이 <b>원점</b>입니다. 가장 긴 지름의 절반을 <b>장반경</b> A 라 부르고(교과서에서는 a 로 쓰지만 이 장에서 a 는 가속도입니다), 얼마나 길쭉한지를 <b>이심률</b> ε 으로 말합니다(교과서의 e 는 4장의 반발 계수와 겹쳐 ε 로 씁니다). ε = 0 이면 원입니다.</p>
+<div class="eq"><span class="eqlab">타원의 정의와 두 가지 크기</span><math display="block"><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn><mo>&#x2062;</mo><mi>A</mi></mrow></math><math display="block"><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><mrow><msub><mi>r</mi><mtext>근</mtext></msub><mo>+</mo><msub><mi>r</mi><mtext>원</mtext></msub></mrow></mrow><mrow><mn>2</mn></mrow></mfrac><mo>,</mo><mi>ε</mi><mo>=</mo><mfrac><mrow><mrow><msub><mi>r</mi><mtext>원</mtext></msub><mo>−</mo><msub><mi>r</mi><mtext>근</mtext></msub></mrow></mrow><mrow><mrow><msub><mi>r</mi><mtext>원</mtext></msub><mo>+</mo><msub><mi>r</mi><mtext>근</mtext></msub></mrow></mrow></mfrac></mrow></math><span class="note">d₁, d₂ 는 타원 위의 한 점에서 두 초점까지의 거리, r<sub>근</sub>, r<sub>원</sub> 은 가운데 천체에서 가장 가까운 거리와 가장 먼 거리입니다.</span></div><p>실험이 하는 시험은 이렇습니다. 몸은 출발한 점의 반대편(반 바퀴 뒤)에서 +x 축을 다시 가로지릅니다. 그 두 끝점의 거리로 A 와 두 초점의 자리를 정하면, 길 위의 모든 점에서 d₁ + d₂ = 2A 가 맞는지 따져 볼 수 있습니다. 이 값은 힘에 넣은 것이 아니라 길에서 잰 값입니다.</p>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 지구 둘레로 몸을 쏩니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값 q = <span id="n4q0"></span> 이면 출발한 점이 원점입니다. 반 바퀴를 돌면 가장 가까운 점이 중심에서 <span id="n4rp0"></span> km 에 나타납니다. 그 뒤에는 읽기 칸이 두 초점까지의 거리 합을 계산합니다.</li>
+      <li>길 위의 점이 어디에 있든 d₁ + d₂ 는 2A 와 같습니다(✓). 가까운 점을 지날 때 몸이 빨라지는 모습도 보세요.</li>
+      <li>q 를 1.00 으로 놓으면 두 초점이 하나로 겹쳐 원이 됩니다. q 를 1.00 보다 크게 하면 출발점이 근점이 됩니다.</li>
+    </ol></div>
+  <canvas id="c4" aria-label="지구를 가운데 두고 몸이 그리는 길. 출발점, 반 바퀴 뒤의 반대편 끝점, 두 초점이 표시되고 몸에서 두 초점으로 선이 그어진다"></canvas>
+  <div class="ctrl"><label for="sq4">쏘는 속력의 비 q (원궤도 속력의 몇 배)</label><input type="range" id="sq4" min="0.65" max="1.2" step="0.01" value="0.8"><output id="sq4o"></output></div>
+  <div class="btns">
+    <button type="button" id="p4a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p4b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p4c">↺ 처음으로</button>
+    <button type="button" id="p4d">처음 값으로 (q = 0.80)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>몸이 지나온 길</span>
+    <span><span class="sw" style="background:var(--d)"></span>몸에서 두 초점까지의 선</span>
+    <span>✕ 둘째 초점 · ○ 출발점 · ◇ 반대편 끝점</span>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">지구는 중심에 고정된 공입니다. 화면은 시간을 빠르게 흘려 보냅니다(읽기 칸에 배수를 적었습니다). 1/r² 가 아닌 힘이면 길이 닫힌 타원이 아니라 한 바퀴마다 조금씩 돌아가는 길이 됩니다. 이 장은 그 경우를 보지 않습니다.</p>
+</div>
+
+<p>케플러는 관측 기록에서 행성의 길이 타원이라는 것을 먼저 찾아냈고(1609년), 뉴턴이 중력이 1/r² 일 때 그 길이 타원이 됨을 보였다고 전합니다. 이 장은 증명 대신 실험 4 처럼 힘 하나를 넣고 길을 잽니다. 그러니 이 실험이 「케플러의 법칙을 증명」한 것이 아니라, 1/r² 힘 하나가 관측된 모양과 같은 모양을 낸다는 것을 보인 것입니다.</p>
+</section>
+<section id="sec5">
+<h2><span class="no">5</span>같은 시간에 같은 넓이 — 5장의 각운동량이 궤도에서 하는 일</h2>
+<div class="bridge">§4 의 길 위에서 몸은 가까울 때 빠르고 멀 때 느립니다. 속력이 어떻게 달라지는지 규칙이 있을까요. 케플러가 관측에서 찾은 규칙(1609년)이 있고, 5장이 만든 각운동량이 그 까닭을 줍니다.</div>
+<p>규칙부터 말합니다. 가운데 천체와 몸을 잇는 선분이 지나간 자리를 <b>쓸고 간 넓이</b> S 라 부르겠습니다. 같은 시간 Δτ 마다 끊어 한 조각씩 재면 조각의 넓이가 모두 같다는 것이 케플러의 제2법칙입니다. 가까울 때는 반지름이 짧아 모양이 통통하고, 멀 때는 길고 홀쭉한데도 넓이가 같다는 것입니다.</p>
+<p>왜 그런지는 5장으로 갑니다. 아주 짧은 시간 Δt 동안 몸은 (Δx, Δy) = (v<sub>x</sub> Δt, v<sub>y</sub> Δt) 만큼 움직이고, 중심과 처음 자리와 나중 자리를 꼭짓점으로 하는 가는 삼각형이 쓸린 넓이입니다.</p>
+<div class="eq"><span class="eqlab">아주 짧은 시간 Δt 동안 중심과 몸을 잇는 선이 쓸고 간 넓이</span><math display="block"><mrow><mi>S</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mo>|</mo><mi>x</mi><mi>Δ</mi><mi>y</mi><mo>−</mo><mi>y</mi><mi>Δ</mi><mi>x</mi><mo>|</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mo>|</mo><mi>x</mi><msub><mi>v</mi><mi>y</mi></msub><mo>−</mo><mi>y</mi><msub><mi>v</mi><mi>x</mi></msub><mo>|</mo><mo>&#x2062;</mo><mi>Δ</mi><mi>t</mi><mo>=</mo><mfrac><mrow><mo>|</mo><mi>L</mi><mo>|</mo></mrow><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><mi>m</mi></mrow></mrow></mfrac><mo>&#x2062;</mo><mi>Δ</mi><mi>t</mi></mrow></math><span class="note">삼각형(중심, 처음 자리, 나중 자리)의 넓이입니다. Δx = v<sub>x</sub> Δt, Δy = v<sub>y</sub> Δt 이고, L 은 5장의 각운동량 m(x v<sub>y</sub> − y v<sub>x</sub>) 입니다.</span></div><p>그러니 L 이 변하지 않으면 같은 시간에 쓸리는 넓이도 같습니다. 5장 §8 은 짧은 시간 Δt 동안 ΔL = τ Δt 임을 보였습니다. 중력은 늘 가운데 천체를 향하므로 토크 τ = x F<sub>y</sub> − y F<sub>x</sub> 가 0 입니다.</p>
+<div class="eq"><span class="eqlab">중력의 토크</span><math display="block"><mrow><mi>τ</mi><mo>=</mo><mi>x</mi><msub><mi>F</mi><mi>y</mi></msub><mo>−</mo><mi>y</mi><msub><mi>F</mi><mi>x</mi></msub><mo>=</mo><mi>x</mi><mrow><mo stretchy="false">(</mo><mo>−</mo><mi>k</mi><mi>y</mi><mo stretchy="false">)</mo></mrow><mo>−</mo><mi>y</mi><mrow><mo stretchy="false">(</mo><mo>−</mo><mi>k</mi><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mn>0</mn></mrow></math><span class="note">중심을 향하는 힘은 위치 (x, y) 와 같은 방향이어서 F<sub>x</sub> = −k x, F<sub>y</sub> = −k y 꼴입니다(k 는 양수).</span></div><p>τ = 0 이면 ΔL = 0 이어서 L 이 변하지 않고, 쓸고 간 넓이가 같은 시간에 같습니다. 가까울 때 빠른 것도 같은 이야기입니다. 길과 수직인 속력 성분을 v<sub>⊥</sub> 라 하면 r v<sub>⊥</sub> = L ÷ m 이 일정하므로 r 이 작을수록 v<sub>⊥</sub> 가 큽니다. 5장의 스케이터가 팔을 당기면 빨라지는 것과 같은 모양입니다.</p>
+<p>한 가지 짚어 둡니다. 이 설명에는 힘이 1/r² 라는 것이 들어가지 않았고 「중심을 향한다」만 들어갔습니다. 같은 넓이 규칙은 중심을 향하는 힘이면 크기가 어떻든 맞습니다. 타원이 되는 것만이 1/r² 의 몫입니다.</p>
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 20 분마다 한 조각씩 넓이를 잽니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값 q = <span id="n5q0"></span> 에서 20 분(1200 초)마다 한 조각씩 끊어 넓이를 잽니다. 조각의 넓이는 모두 약 <span id="n5S0"></span> × 10⁶ km² 로 같게 나옵니다. 가장 가까운 조각과 가장 먼 조각은 모양이 사뭇 다릅니다.</li>
+      <li>읽기 칸의 가장 가까운 조각(평균 거리, 평균 속력)과 가장 먼 조각을 견주어 보세요. 넓이는 같은데 거리와 속력은 반대 방향으로 달라집니다.</li>
+      <li>아랫줄의 L ÷ m = x v<sub>y</sub> − y v<sub>x</sub> 는 처음 값과 같게 유지됩니다. 넓이가 같은 까닭이 이 값입니다.</li>
+    </ol></div>
+  <canvas id="c5" aria-label="지구를 가운데 두고 몸이 도는 길이 20분마다 한 조각씩 부채꼴로 나뉘어 번갈아 색칠된다. 오른쪽(또는 아래)에 조각별 쓸고 간 넓이 막대가 나란히 선다"></canvas>
+  <div class="ctrl"><label for="sq5">쏘는 속력의 비 q (원궤도 속력의 몇 배)</label><input type="range" id="sq5" min="0.65" max="1.2" step="0.01" value="0.8"><output id="sq5o"></output></div>
+  <div class="btns">
+    <button type="button" id="p5a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p5b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p5c">↺ 처음으로</button>
+    <button type="button" id="p5d">처음 값으로 (q = 0.80)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>홀수 번째 조각</span>
+    <span><span class="sw" style="background:var(--b)"></span>짝수 번째 조각</span>
+    <span><span class="sw" style="background:var(--d)"></span>가장 가까운 조각(굵은 테두리)</span>
+    <span>오른쪽 막대 : 조각마다 쓸고 간 넓이</span>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">중력이 중심을 향하는 힘 하나라는 것만 넣었고, 같은 넓이는 잰 값입니다. 조각은 끝난 것만 막대에 올립니다. 화면은 시간을 빠르게 흘려 보냅니다. 힘이 중심에서 벗어난 방향이면 L 이 변하고 넓이도 달라집니다.</p>
+</div>
+
+<div class="qna" data-q="같은 넓이 규칙은 1/r² 힘에서만 맞나요?">아닙니다. 중심을 향하는 힘이면 크기가 거리에 어떻게 달라지든 토크가 0 이어서 L 이 변하지 않고, 같은 시간에 같은 넓이를 씁니다. 타원이 되는지, 한 바퀴에 닫히는지는 힘의 크기가 거리에 따라 달라지는 꼴에 달려 있고, 1/r² 일 때 그 길이 닫힌 타원이 됩니다.</div>
+</section>
+<section id="sec6">
+<h2><span class="no">6</span>위치에너지 — 3장의 m g h 는 가까운 곳의 근사였습니다</h2>
+<div class="bridge">3장은 중력의 위치에너지를 U = m g y 로 썼고, 높이가 지구 반지름에 견줄 만큼 커지면 이 식이 맞지 않는다고 이 장에 넘겼습니다. §2 에서 g 가 거리에 따라 달라지는 것을 보았으니, 이제 올라갈 때 드는 일을 다시 셉니다.</div>
+<p>막힘은 3장 §3 의 용수철과 같습니다. 힘이 일정하지 않으면 「힘 × 거리」를 한 번에 쓸 수 없습니다. 그때 한 방법을 다시 씁니다. 거리를 가는 토막으로 나누면 토막 안의 힘은 거의 일정해서 토막의 일은 (힘) × (토막의 길이)이고, 모두 더한 것이 힘-거리 그래프 아래 넓이입니다. 몸을 지구 중심에서 거리 R 인 곳에서 R + h 인 곳까지 천천히 올릴 때 드는 일은 올리는 힘(중력과 크기가 같고 방향이 반대)에 토막 길이를 곱해 더한 값입니다. 중력은 늘 중심을 향하는 힘이어서, 비스듬히 올라가는 길에서도 일은 지구 중심에서의 거리가 늘어난 만큼만 셉니다(3장: 힘 방향 성분 × 거리). 길의 모양은 상관이 없는 보존력입니다.</p>
+<p>토막의 일을 이렇게 놓으면 이웃 토막끼리 지워지는 기막힌 꼴이 됩니다.</p>
+<div class="eq"><span class="eqlab">거리 r<sub>i</sub> 에서 r<sub>i+1</sub> 까지 가는 가는 한 토막의 일</span><math display="block"><mrow><msub><mi>Δ</mi><mi>W</mi></msub><mo>=</mo><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi><mo>&#x2062;</mo><mi>m</mi></mrow><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>&#x2062;</mo><msub><mi>r</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mfrac><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><msub><mi>r</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>G</mi><mo>&#x2062;</mo><mi>M</mi><mo>&#x2062;</mo><mi>m</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>r</mi><mi>i</mi></msub></mrow></mfrac><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>r</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mfrac><mo stretchy="false">)</mo></mrow></mrow></math><span class="note">토막 안의 힘을 양 끝 거리의 곱으로 놓았습니다. 토막이 가늘면 어느 거리를 골라도 힘이 거의 같습니다.</span></div><p>토막을 모두 더하면 가운데 항이 앞 토막의 뒤끝과 다음 토막의 앞끝에서 서로 지워지고 첫 끝과 마지막 끝만 남습니다(접히는 망원경처럼). 그 결과가 아래 식이고, 3장의 m g h 와 견줄 수 있는 꼴입니다.</p>
+<div class="eq"><span class="eqlab">R 에서 R + h 까지 올리는 데 드는 일(운동에너지 변화 없이 천천히)</span><math display="block"><mrow><mi>W</mi><mo>=</mo><mi>G</mi><mo>&#x2062;</mo><mi>M</mi><mo>&#x2062;</mo><mi>m</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>R</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mrow></mfrac><mo stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>m</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>h</mi></mrow><mrow><mrow><mn>1</mn><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mi>R</mi></mrow></mfrac></mrow></mrow></mfrac></mrow></math><span class="note">둘째 줄은 G M = g R² 을 넣고 정리한 것입니다. h 가 R 에 비해 아주 작으면 분모가 1 에 가까워 3장의 m g h 가 됩니다.</span></div><p>이제 이름을 줍니다. 몸이 중력에 대해 올라간 만큼의 일이 위치에너지의 차이이므로, 3장의 U 는 아래와 같이 쓰입니다.</p>
+<div class="eq"><span class="eqlab">중력의 위치에너지 — 기준을 무한히 먼 곳에 둡니다</span><math display="block"><mrow><mi>U</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi><mo>&#x2062;</mo><mi>m</mi></mrow><mrow><mi>r</mi></mrow></mfrac></mrow></math><span class="note">3장의 약속 「한 일 = 처음 자리의 U − 나중 자리의 U」를 따릅니다. 가까울수록 값이 작고(음수), 멀어질수록 0 에 다가갑니다.</span></div><p>U 가 음수인 것은 에너지가 음수라는 뜻이 아니라, 기준(무한히 먼 곳)보다 낮다는 뜻입니다. 3장에서 위치에너지의 기준은 정하기 나름이고 쓰이는 것은 차이뿐이라고 했습니다. 지표 가까이에서 r = R + h 로 두면 U(R + h) − U(R) 는 위의 W 와 같고, h 가 작을 때 m g h 입니다.</p>
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 올라가는 일을 조각으로 셉니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값은 올라가는 높이 <span id="n6h0"></span> km, 조각 <span id="n6N0"></span> 개입니다. 조각 합은 <span id="n6s0"></span> kJ/kg, 식 G M (1/R − 1/(R + h)) 는 <span id="n6e0"></span> kJ/kg 이고, m g h 는 <span id="n6m0"></span> kJ/kg 로 식보다 <span id="n6g0"></span> 큽니다.</li>
+      <li>조각 수를 늘려 보세요. 조각 합이 식 값으로 다가가 차이가 줄어듭니다(읽기 칸의 차이 %).</li>
+      <li>높이를 1 km 에서 100 km, 1000 km, R 까지 늘려 보세요. m g h 가 식보다 큰 정도가 1 km 에서 <span id="n6a"></span>, 100 km 에서 <span id="n6b"></span>, 1000 km 에서 <span id="n6c"></span>, 6371 km 에서 <span id="n6d"></span> 로 커집니다.</li>
+    </ol></div>
+  <canvas id="c6" aria-label="가로는 지구 중심에서의 거리, 세로는 중력장 세기인 그림. 곡선 아래 영역이 막대 조각으로 나뉘어 있고, 막대 높이가 같은 점선 직사각형이 비교로 그려져 있다"></canvas>
+  <div class="ctrl"><label for="shh6">올라가는 높이 (km, 8 단계 중 선택)</label><input type="range" id="shh6" min="0" max="7" step="1" value="3"><output id="shh6o"></output></div>
+  <div class="ctrl"><label for="sN6">조각 수 (1 · 2 · 4 · … · 128 중 선택)</label><input type="range" id="sN6" min="0" max="7" step="1" value="3"><output id="sN6o"></output></div>
+  <div class="btns">
+    <button type="button" id="p6a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p6b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p6c">↺ 처음으로</button>
+    <button type="button" id="p6d">처음 값으로 (1000 km · 8 조각)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>중력장 세기 g(r)</span>
+    <span><span class="sw" style="background:var(--b)"></span>조각(가운데 거리의 g × 조각 폭)</span>
+    <span><span class="sw" style="background:var(--soft)"></span>g 를 지표 값으로 일정하게 둔 직사각형(m g h)</span>
+
+  </div>
+  <div class="read" id="r6"></div>
+  <p class="where">이 실험 상자는 움직이는 그림이 없어 멈춤·한 칸 단추가 없습니다. 가로축은 올라가는 높이만큼만 보여 주고, 세로축은 항상 0 에서 10 N/kg 입니다. 일은 질량 1 kg 당 값으로 적었습니다.</p>
+</div>
+
+<div class="bridge">위치에너지가 −G M m ÷ r 로 정해졌으니 3장의 역학적 에너지 보존을 궤도에 씁니다. 중력은 보존력이므로 K + U 는 변하지 않습니다. §7 에서 그 합이 무엇을 정하는지 봅니다.</div>
+</section>
+<section id="sec7">
+<h2><span class="no">7</span>궤도의 에너지와 탈출 속력</h2>
+<div class="bridge">§6 은 중력의 위치에너지를 얻었습니다. 3장의 역학적 에너지 보존이 궤도에서 어떻게 쓰이는지, 그리고 몸이 영영 떠나는 속력이 있는지 봅니다.</div>
+<p>3장의 약속대로 총에너지는 운동에너지와 위치에너지의 합입니다.</p>
+<div class="eq"><span class="eqlab">궤도에서의 에너지 (질량 m 인 몸, 가운데 천체의 질량 M)</span><math display="block"><mrow><mi>E</mi><mo>=</mo><mi>K</mi><mo>+</mo><mi>U</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>m</mi><mo>&#x2062;</mo><msup><mi>v</mi><mn>2</mn></msup><mo>−</mo><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi><mo>&#x2062;</mo><mi>m</mi></mrow><mrow><mi>r</mi></mrow></mfrac></mrow></math><span class="note">E 는 몸이 길을 따라가는 동안 변하지 않습니다(3장: 보존력만 일을 할 때).</span></div><p>운동에너지 K 는 음수가 될 수 없으므로 E 의 부호가 길의 운명을 정합니다. E 가 0 보다 작으면 K = 0 이 되는 거리 r = −G M m ÷ E 보다 멀리 갈 수 없어서 몸은 묶여 있고(타원), E 가 0 이상이면 아무리 멀리 가도 K 가 남아 돌아오지 않습니다. 둘 사이의 경계 E = 0 이 <b>탈출 속력</b>을 줍니다.</p>
+<div class="eq"><span class="eqlab">탈출 속력 — 무한히 먼 곳에서 겨우 멈추는 경우(E = 0)</span><math display="block"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>m</mi><mo>&#x2062;</mo><msup><msub><mi>v</mi><mtext>탈</mtext></msub><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi><mo>&#x2062;</mo><mi>m</mi></mrow><mrow><mi>r</mi></mrow></mfrac><mo>⟹</mo><msub><mi>v</mi><mtext>탈</mtext></msub><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><mi>G</mi><mo>&#x2062;</mo><mi>M</mi></mrow><mrow><mi>r</mi></mrow></mfrac></msqrt><mo>=</mo><msqrt><mn>2</mn></msqrt><mo>&#x2062;</mo><msub><mi>v</mi><mtext>원</mtext></msub></mrow></math><span class="note">원궤도 속력 v<sub>원</sub> = √(G M ÷ r) 이므로 탈출 속력은 늘 원궤도 속력의 √2 배(약 1.414 배)입니다.</span></div><p>지표에서 값을 넣으면 탈출 속력은 √(2 g R) = <span id="n7ve"></span> km/s 입니다(공기와 지구의 자전을 무시한 값입니다). 달 거리 쪽에서 쏘면 훨씬 작은 속력으로 떠날 수 있습니다. 거리가 멀수록 원궤도 속력이 작아지고, 탈출 속력은 그것의 √2 배이기 때문입니다.</p>
+<p>실험 7 은 §4 와 같은 몸을 같은 자리에서 쏩니다. 쏘는 속력의 비 q 는 그 자리 원궤도 속력의 몇 배인지이고, 읽기 칸의 q 와 같은 수입니다. q = √2 이면 E = 0 입니다. 오른쪽 그림은 운동에너지, 위치에너지, 둘의 합을 시간에 따라 보여 줍니다. 에너지는 질량 1 kg 당 MJ 로 적었습니다.</p>
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 쏘는 속력과 에너지</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값 q = <span id="n7q0"></span> 에서 운동에너지와 위치에너지가 서로 바뀌며 오르내리지만 합 E 는 <span id="n7E0"></span> MJ/kg 로 평평합니다(읽기 칸의 ✓).</li>
+      <li>q 를 1.41 과 1.42 로 옮겨 보세요. E 의 부호가 −에서 +로 바뀌고 길이 닫힌 타원에서 열린 길로 바뀝니다. [탈출 속력으로] 단추는 q 를 정확히 √2 로 놓습니다. E 가 0 이고 몸은 떠나지만 무한히 먼 곳에서 속력이 0 에 가까워집니다.</li>
+      <li>반 바퀴를 돈 뒤 읽기 칸이 장반경 A 를 잰 다음 −G M ÷ (2A) 를 계산해 E 와 견줍니다. E 는 장반경만으로 정해집니다(§8 이 이 사실을 씁니다).</li>
+    </ol></div>
+  <canvas id="c7" aria-label="왼쪽(또는 위)은 지구와 몸이 그리는 길, 오른쪽(또는 아래)은 시간에 따른 운동에너지와 위치에너지와 그 합을 그린 그래프"></canvas>
+  <div class="ctrl"><label for="sq7">쏘는 속력의 비 q (원궤도 속력의 몇 배)</label><input type="range" id="sq7" min="0.65" max="1.6" step="0.01" value="0.8"><output id="sq7o"></output></div>
+  <div class="btns">
+    <button type="button" id="p7a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p7b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p7c">↺ 처음으로</button>
+    <button type="button" id="p7d">처음 값으로 (q = 0.80)</button>
+    <button type="button" id="p7e">탈출 속력으로 (q = √2)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>운동에너지 K</span>
+    <span><span class="sw" style="background:var(--p)"></span>위치에너지 U</span>
+    <span><span class="sw" style="background:var(--f)"></span>합 E</span>
+    <span>● 몸</span>
+  </div>
+  <div class="read" id="r7"></div>
+  <p class="where">왼쪽 그림의 시야는 중심에서 지구 반지름의 9 배까지입니다. 몸이 그 밖으로 나가면 읽기 칸의 거리만 따라가고, 오른쪽 그림은 30 시간 분을 보여 준 뒤 처음부터 다시 시작합니다. 위치에너지의 기준은 무한히 먼 곳입니다.</p>
+</div>
+
+<div class="qna" data-q="탈출 속력으로 쏘면 무한히 멀리 가서 멈추나요? 그러면 다시 돌아오지 않나요?">E = 0 이면 거리가 한없이 커질 때 위치에너지가 0 에 다가가고, 운동에너지도 0 에 다가갑니다. 속력이 0 이 되기는 하지만 그것은 무한히 먼 곳에서이고, 어느 유한한 거리에서도 속력이 남아 있어서 멈추지도 돌아오지도 않습니다. 탈출 속력은 그 경계의 속력입니다.</div>
+<div class="qna" data-q="위치에너지가 음수라면 에너지가 없다는 뜻인가요?">아닙니다. 위치에너지의 기준을 무한히 먼 곳(U = 0)에 두었기 때문에 그보다 가까운 곳은 낮아서 음수일 뿐입니다. 3장에서 기준은 정하기 나름이고 쓰이는 것은 차이뿐이라고 했습니다. 몸이 묶여 있다는 사실은 E 가 음수라는 데 담겨 있습니다.</div>
+</section>
+<section id="sec8">
+<h2><span class="no">8</span>심화 · 케플러 제3법칙과 정지 궤도</h2>
+<div class="bridge">§4 와 §5 는 케플러의 첫째와 둘째 법칙이 나오는 모습을 보였습니다. 셋째 법칙은 서로 다른 행성을 견주는 규칙입니다. 이 절은 심화이고, 건너뛰어도 §9 가 이어집니다.</div>
+<p>케플러는 행성마다 한 바퀴 도는 시간 T 와 장반경 A 를 모아 놓고, T²을 A³ 으로 나눈 값이 모든 행성에서 같다는 것을 찾았습니다(1619년의 관측 규칙). 원궤도에서는 중력 가속도 G M ÷ A² 가 구심 가속도를 만든다는 한 줄에서 이 규칙이 곧바로 나옵니다.</p>
+<div class="eq"><span class="eqlab">원궤도에서의 주기와 반지름</span><math display="block"><mrow><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi></mrow><mrow><msup><mi>A</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><mi>π</mi></mrow><mrow><mi>T</mi></mrow></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>&#x2062;</mo><mi>A</mi><mo>⟹</mo><msup><mi>T</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mn>4</mn><mo>&#x2062;</mo><msup><mi>π</mi><mn>2</mn></msup></mrow><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi></mrow></mfrac><mo>&#x2062;</mo><msup><mi>A</mi><mn>3</mn></msup></mrow></math><span class="note">왼쪽은 중력 가속도가 5장의 구심 가속도를 만든다는 식입니다. A 는 원이면 반지름입니다.</span></div><p>이 식은 원일 때만 얻었고, 타원에서는 A 가 장반경으로 바뀐 같은 식이 맞는다는 것을 실험에서 잽니다. 오른쪽 상수 4π² ÷ G M 은 가운데 별의 질량만 알면 정해집니다. 반대로 T 와 A 를 재면 가운데 천체를 <b>저울 없이 잴</b> 수 있습니다. 달에서 구한 지구의 질량은 4π² r³ ÷ (G T²) = <span id="n8M"></span> kg 이고, §3 에서 g R² ÷ G 로 구한 <span id="n8M0"></span> kg 과 <span id="n8d"></span> 안에서 같습니다. 서로 다른 두 길(사과와 달)이 같은 질량을 가리킵니다.</p>
+<p>실험 8 은 가운데 별(태양) 둘레를 도는 시험 행성 셋을 보여 줍니다. 파랑은 장반경 A 와 이심률 ε 을 막대로 고르고, 초록은 A = 1.0 AU 의 원, 분홍은 A = 5.2 AU 의 원입니다(1 AU 는 지구에서 태양까지 평균 거리입니다). 파랑을 쏠 속력은 아래 식으로 정합니다.</p>
+<div class="eq"><span class="eqlab">장반경 A, 이심률 ε 인 타원의 근점에서 쏠 속력</span><math display="block"><mrow><msub><mi>v</mi><mtext>근</mtext></msub><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo stretchy="false">)</mo></mrow></mrow><mrow><mi>A</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo stretchy="false">)</mo></mrow></mrow></mfrac></msqrt></mrow></math><span class="note">§7 에서 잰 E = −G M ÷ (2A) 와 근점 거리 r<sub>근</sub> = A(1 − ε) 를 ½v² − G M ÷ r = E 에 넣고 v 를 푼 값입니다.</span></div><p>실험은 행성이 한 바퀴 돌아오는 시간 T 를 직접 재서 T² ÷ A³ 을 계산해 오른쪽 그림에 점으로 찍습니다. 세 점이 같은 높이에 있고 그 높이가 4π² ÷ G M 이라면 법칙이 맞는 것입니다.</p>
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 세 행성의 한 바퀴 시간</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값 파랑은 A = <span id="n8A0"></span> AU, ε = <span id="n8e0"></span> 입니다. 한 바퀴를 마칠 때마다 점이 찍히고, T² ÷ A³ 은 세 행성 모두 <span id="n8k"></span> yr²/AU³ 안팎입니다.</li>
+      <li>파랑의 A 를 0.6 에서 3.0 으로 옮겨 보세요. 한 바퀴 시간은 크게 달라지는데(<span id="n8Ta"></span> yr → <span id="n8Tb"></span> yr) 점의 높이는 그대로입니다.</li>
+      <li>A 를 고정한 채 ε 을 0 에서 0.6 으로 올려 보세요. 길의 모양은 크게 달라져도 한 바퀴 시간은 변하지 않습니다. 주기는 장반경만으로 정해집니다.</li>
+    </ol></div>
+  <canvas id="c8" aria-label="왼쪽(또는 위)은 태양을 가운데 두고 도는 세 행성의 길, 오른쪽(또는 아래)은 행성마다 한 바퀴 시간의 제곱을 장반경의 세제곱으로 나눈 값을 장반경에 대해 찍은 그림"></canvas>
+  <div class="ctrl"><label for="sa8">파랑의 장반경 A (AU)</label><input type="range" id="sa8" min="0.6" max="3" step="0.1" value="1.5"><output id="sa8o"></output></div>
+  <div class="ctrl"><label for="se8">파랑의 이심률 ε</label><input type="range" id="se8" min="0" max="0.6" step="0.05" value="0.3"><output id="se8o"></output></div>
+  <div class="btns">
+    <button type="button" id="p8a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p8b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p8c">↺ 처음으로</button>
+    <button type="button" id="p8d">처음 값으로 (A = 1.5 AU, ε = 0.30)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>파랑(조절)</span>
+    <span><span class="sw" style="background:var(--f)"></span>초록(1.0 AU)</span>
+    <span><span class="sw" style="background:var(--p)"></span>분홍(5.2 AU)</span>
+    <span>점선 : 4π² ÷ G M</span>
+  </div>
+  <div class="read" id="r8"></div>
+  <p class="where">태양의 G M 은 관측값 1.327 × 10²⁰ m³/s² 를 AU 와 년으로 바꾼 값입니다. 지구의 한 바퀴 시간이 1 년이라는 것은 넣은 값이 아니라 잰 값입니다. 화면은 시간을 빠르게 흘려 보냅니다(읽기 칸에 배수를 적었습니다). 한 바퀴를 마치면 점이 찍히고, 이후 바퀴마다 다시 잽니다.</p>
+</div>
+
+<h3>정지 궤도</h3>
+<p>한 바퀴 시간이 지구의 자전 시간과 같은 위성은 지상의 한 점 위에 머무는 것처럼 보입니다. 이것이 <b>정지 궤도</b>입니다. 위의 식에 T = 86 164 s 를 넣어 반지름을 구합니다.</p>
+<div class="eq"><span class="eqlab">정지 궤도의 반지름</span><math display="block"><mrow><mi>A</mi><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi><mo>&#x2062;</mo><msup><mi>T</mi><mn>2</mn></msup></mrow><mrow><mn>4</mn><mo>&#x2062;</mo><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="false">)</mo></mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac></msup></mrow></math><span class="note">T 는 지구가 별에 대해 한 바퀴 도는 시간(23 시간 56 분 4 초 = 86 164 s)입니다.</span></div><p>값은 A = <span id="n8geo"></span> km 이고, 지표 위 높이는 <span id="n8geoh"></span> km, 속력은 <span id="n8geov"></span> km/s 입니다. 높이가 지구 반지름의 5 배 가까이여서 그곳의 중력장 세기는 지표의 약 <span id="n8geog"></span> 분의 1 입니다. 한 바퀴를 하루 만에 돌려면 이만큼 멀리 있어야 합니다.</p>
+</section>
+<section id="sec9">
+<h2><span class="no">9</span>이 장의 착지 — 사과와 달을 한 법칙으로</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 사과를 떨어뜨리는 힘이 달까지 닿는가, 닿는다면 거리에 따라 어떻게 약해지는가였습니다.</p>
+<div class="bridge">답은 두 줄입니다. 닿습니다. 달 자리의 가속도를 재어 보니 지표의 값을 거리 비의 제곱으로 나눈 값과 같았고(§2), 이 규칙과 질량의 곱 꼴을 합친 것이 만유인력 법칙 F = G M m ÷ r² 입니다(§3). 이 힘 하나만 넣으면 궤도는 타원이 되고(§4), 같은 시간에 같은 넓이를 쓸고 가고(§5), 에너지는 −G M m ÷ r 의 위치에너지로 정해지며(§6, §7), 장반경이 같으면 주기가 같습니다(§8).</div>
+<p>앞 장들이 이 장으로 미룬 것을 어디서 갚았는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>앞 장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">2장 §4 : 지구가 왜 질량에 비례하는 힘으로 당기는가는 7장으로</td><td class="l"><a href="#sec3">§3</a></td><td class="l">제3법칙의 대칭으로 힘이 M m 에 비례하는 꼴을 세웠고, 비례 상수 G 는 재어서 얻은 값으로 받았습니다. 대칭 논증은 증명이 아니라 가장 단순한 꼴을 고른 것이고, 관측이 뒷받침합니다.</td></tr>
+<tr><td class="l">3장 : U = m g y 가 맞는 범위</td><td class="l"><a href="#sec6">§6</a></td><td class="l">올라가는 일을 조각으로 세어 W = m g h ÷ (1 + h ÷ R) 를 얻었고, h 가 R 의 천분의 일일 때 어긋남이 0.02 % 안팎임을 읽기 칸에서 보였습니다. U = −G M m ÷ r 은 기준을 무한히 먼 곳에 둔 것입니다.</td></tr>
+<tr><td class="l">5장 : 구심력을 만드는 힘이 중력일 때</td><td class="l"><a href="#sec1">§1</a>, <a href="#sec2">§2</a></td><td class="l">원궤도 속력 √(g r) 과 달의 가속도를 구심 가속도 v² ÷ r 로 얻었습니다.</td></tr>
+<tr><td class="l">5장 : 각운동량 보존이 만드는 궤도의 법칙</td><td class="l"><a href="#sec5">§5</a></td><td class="l">같은 시간에 같은 넓이는 ΔL = τ Δt 와 중력의 토크 0 에서 이끌었습니다. 타원이라는 모양과 T² ÷ A³ 이 일정하다는 것은 각운동량만으로 나오지 않아서 §4 와 §8 에서 힘 하나를 넣고 잰 값으로 확인했습니다.</td></tr>
+</table></div>
+<p>이 장이 받아들이고 증명하지 않은 것도 모읍니다. 바탕이 되는 가정마다 깨지면 무엇이 일어나는지를 한 줄씩 붙였습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>받아들인 것</th><th class="l">깨지면 일어나는 일</th></tr>
+<tr><td class="l">힘이 거리의 제곱에 반비례하고 질량의 곱에 비례한다 (달과 행성의 관측과 대칭 논증으로 세운 경험 법칙, 증명 아님)</td><td class="l">지수가 2 가 아니면 §2 에서 달의 값이 어긋나고, 길이 닫힌 타원이 아니라 한 바퀴마다 돌아가는 길이 되며, T² ÷ A³ 이 일정하다는 규칙이 깨집니다.</td></tr>
+<tr><td class="l">구 껍질 정리, 균일한 밀도의 지구</td><td class="l">지구 속의 g(r) 이 곧은 선이 아니라 휘어집니다(실제 지구는 중심이 촘촘합니다). 지구 바깥의 식은 변하지 않습니다.</td></tr>
+<tr><td class="l">가운데 천체는 제자리에 있고, 도는 몸은 점이며, 다른 힘이 없다</td><td class="l">두 몸의 질량이 비슷하면 둘이 공통의 질량 중심(<a href="./0005-phys04-momentum.html">4장</a>) 둘레를 돕니다. 공기 저항 같은 다른 힘이 있으면 궤도의 에너지와 L 이 변합니다.</td></tr>
+<tr><td class="l">힘이 늘 가운데 천체를 향한다</td><td class="l">비스듬한 힘이 있으면 토크가 0 이 아니어서 L 이 변하고, 같은 시간에 쓸고 가는 넓이가 달라집니다.</td></tr>
+<tr><td class="l">타원과 케플러 제3법칙은 증명하지 않고 힘 하나를 넣어 잰 값으로 확인했습니다. 미적분 없이 조각 합과 이웃 항이 지워지는 합만 썼습니다.</td><td class="l">힘을 바꾸면 길과 주기가 바뀌므로, 이 확인은 1/r² 에서만 맞습니다.</td></tr>
+</table></div>
+<h3>이 장이 다른 장으로 넘기는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>이 장에서 남은 것</th><th class="l">가는 곳</th><th class="l">무엇인가</th></tr>
+<tr><td class="l">지구 속 곧은 선(g 가 거리에 비례)이 만드는 움직임</td><td class="l"><a href="../../physics.html#scene=phys7_01">8장 「진동」</a></td><td class="l">§3 에서 지구 속의 중력장 세기가 거리에 비례해 줄어드는 모양을 보았습니다. 되돌려 주는 힘이 거리에 비례하면 왕복 운동이 되고, 8장이 그 움직임을 다룹니다.</td></tr>
+<tr><td class="l">중력이 왜 질량에 비례하고 1/r² 인가</td><td class="l"><a href="../../physics.html#scene=phys28_01">27장 「일반상대성과 우주론」</a></td><td class="l">이 장은 관측에서 찾아낸 규칙으로 두었습니다. 시공간의 휘어짐으로 말하는 더 깊은 이유는 27장에서 다룹니다.</td></tr>
+<tr><td class="l">속력이 빛에 견줄 만큼 큰 궤도와 블랙홀</td><td class="l"><a href="../../physics.html#scene=phys21_01">26장 「특수상대성」</a></td><td class="l">탈출 속력이 빛의 속력을 넘는 천체의 이야기는 이 장의 식이 맞지 않는 영역입니다.</td></tr>
+</table></div>
+<h3>8장으로 건너가는 다리</h3>
+<p>이 장은 힘이 거리에 따라 달라지는 경우의 일과 에너지, 그리고 돌고 도는 길을 다루었습니다. 8장 「진동」은 되돌려 주는 힘이 있어 제자리를 왕복하는 움직임을 다룹니다.</p>
+<p><a href="../../physics.html#scene=phys7_01"><b>▶ 8장 「진동」으로 가기</b></a></p>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수(1 1/4)도 읽지 않습니다. 소수점 이하 값이 나오는 문제는 정답의 허용 오차를 문제 번호 옆에 적었습니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다. 문제 6 은 심화 §8 의 내용입니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0007-phys06-statics-elasticity.html">← 이전 (6장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+<script src="../../js/physlab.js"></script>
+<script>
+/* 물리 실험실 7 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 '+FLOOR_ALG+' 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-9)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+var DEG=Math.PI/180;
+function sgn(v){return v>0?1:(v<0?-1:0);}
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+function sgz(v){return Math.abs(v)<0.005?'0':sg3(v);}
+function sg3(v){if(Math.abs(v)<1e-4)v=0;var t=f3(v);return (t.charAt(0)==='−'||t==='0')?t:'+'+t;}
+var HSTEP_UNUSED=0;
+/* ── 7장 물리 핵심 : 공 하나의 낙하(일정한 g), 가운데 천체 둘레의 궤도(1/r² 힘) ── */
+var GRAV=9.8;                         /* 2장의 g (m/s²) */
+var GCONST=6.674e-11;                 /* 만유인력 상수 (N·m²/kg²) — 실험으로 잰 값 */
+var RE=6371;                          /* 지구 반지름 (km) — 측량값 */
+var GME=GRAV*1e-3*RE*RE;              /* G·M(지구) = g R² (km³/s²) */
+var MEARTH=GRAV*RE*RE*1e6/GCONST;     /* 지구 질량 (kg) = g R² ÷ G */
+var RMOON=384400, TMOON=27.32*86400;  /* 달 궤도 반지름 (km), 공전 주기 (s) — 관측값 */
+var GMSUN_SI=1.32712e20, AU_M=1.495979e11, YR_S=3.15576e7;   /* 태양의 G·M (m³/s²), AU (m), 율리우스년 (s) */
+var GMSUN=GMSUN_SI*YR_S*YR_S/(AU_M*AU_M*AU_M);               /* AU³/yr² */
+var H1=0.05;                          /* 공 낙하의 한 걸음 (s) */
+var BALL_H0=8;                        /* 쏘는 높이 (km) */
+
+/* ── 실험 1 : 지구 중심 쪽으로 늘 g 만 받는 공 ── */
+function ballPre(v){
+  var r0=(RE+BALL_H0)*1e3,R=RE*1e3,w=PhysLab.world({g:0}),b=w.add({x:0,y:r0,vx:v*1e3,vy:0,m:1});
+  w.force(function(){var r=Math.hypot(b.x,b.y);b.fx-=GRAV*b.x/r;b.fy-=GRAV*b.y/r;});
+  var vc=Math.sqrt(GRAV*r0),Tc=2*Math.PI*r0/vc,lim=1.15*Tc,t=0,th=0,pth=0,hmax=BALL_H0,xmax=0,tland=null,xland=null;
+  while(t<lim){w.step(H1,1);t+=H1;var r=Math.hypot(b.x,b.y),ang=Math.atan2(b.x,b.y);
+    var d=ang-pth;if(d<-Math.PI)d+=2*Math.PI;if(d>Math.PI)d-=2*Math.PI;th+=d;pth=ang;
+    var hh=(r-R)/1e3;if(hh>hmax)hmax=hh;if(Math.abs(th)*RE>xmax)xmax=Math.abs(th)*RE;
+    if(r<=R){tland=t;xland=th*RE;break;}}
+  return {tland:tland,xland:xland,hmax:hmax,xmax:xmax,Tc:Tc,tshow:tland!==null?tland:lim};
+}
+function mkBall(v){
+  var pre=ballPre(v),r0=(RE+BALL_H0)*1e3,R=RE*1e3,w=PhysLab.world({g:0}),b=w.add({x:0,y:r0,vx:v*1e3,vy:0,m:1});
+  w.force(function(){var r=Math.hypot(b.x,b.y);b.fx-=GRAV*b.x/r;b.fy-=GRAV*b.y/r;});
+  var k=Math.max(1,Math.ceil(pre.tshow/8/12)),TS=12*k;          /* 화면 1초 = 실제 TS 초 */
+  var S={v:v,w:w,b:b,pre:pre,TS:TS,nsub:k,t:0,th:0,pth:0,trail:[[0,BALL_H0]],land:false,tland:NaN,xland:NaN,lap:NaN,over:false,hold:0,
+    Fcen:GRAV,vc:Math.sqrt(GRAV*r0),r0:r0};
+  S.step=function(h){
+    if(S.over){S.hold+=h;return;}
+    for(var i=0;i<S.nsub&&!S.over;i++){
+      w.step(H1,1);S.t+=H1;
+      var r=Math.hypot(b.x,b.y),ang=Math.atan2(b.x,b.y),d=ang-S.pth;if(d<-Math.PI)d+=2*Math.PI;if(d>Math.PI)d-=2*Math.PI;S.th+=d;S.pth=ang;
+      if(r<=R){S.land=true;S.tland=S.t;S.xland=S.th*RE;S.over=true;S.hl=0;break;}
+      if(isNaN(S.lap)&&Math.abs(S.th)>=2*Math.PI)S.lap=S.t;
+      if(S.t>=pre.tshow-1e-9){S.over=true;break;}}
+    var rr=Math.hypot(b.x,b.y);S.trail.push([S.th*RE,(rr-R)/1e3]);if(S.trail.length>6000)S.trail.shift();
+  };
+  S.pos=function(){var r=Math.hypot(b.x,b.y);return {r:r,x:S.th*RE,h:(r-R)/1e3};};
+  return S;
+}
+
+/* ── 가운데 천체 둘레의 궤도 : 힘은 1/r² 하나 ── */
+/* cfg : GM, bodies:[{r0,v0,col}] (+x 축 위에서 +y 방향으로 출발), TS(실제 시간/화면 1초), sub */
+function mkOrbit(cfg){
+  var w=PhysLab.world({g:0}),GM=cfg.GM,bodies=[];
+  cfg.bodies.forEach(function(c){
+    var b=w.add({x:c.r0,y:0,vx:0,vy:c.v0,m:1});
+    b.o={r0:c.r0,v0:c.v0,col:c.col,rmin:c.r0,rmax:c.r0,laps:[],tl:0,py:0,px:c.r0,half:NaN,cx:NaN,
+      trail:[[c.r0,0]],E0:0.5*c.v0*c.v0-GM/c.r0,L0:c.r0*c.v0,wed:[],cur:[[c.r0,0]],wk:0,ecnt:0};
+    bodies.push(b);});
+  w.force(function(){bodies.forEach(function(b){var r2=b.x*b.x+b.y*b.y,r=Math.sqrt(r2),f=GM/r2;b.fx-=f*b.x/r;b.fy-=f*b.y/r;});});
+  var S={w:w,GM:GM,cfg:cfg,bodies:bodies,t:0,over:false,hold:0,hist:[],wedN:cfg.wedN||0};
+  S.step=function(h){
+    if(S.over){S.hold+=h;return;}
+    var dt=h*cfg.TS;
+    bodies.forEach(function(b){b.o.px=b.x;b.o.py=b.y;});
+    w.step(dt,cfg.sub);S.t+=dt;
+    bodies.forEach(function(b){var o=b.o,r=Math.hypot(b.x,b.y);
+      if(r<o.rmin)o.rmin=r;if(r>o.rmax)o.rmax=r;
+      /* 반 바퀴 : 위에서 아래로 x 축을 가로지를 때(출발은 +x 축 위, 반시계) */
+      if(o.py>0&&b.y<=0&&b.x<0&&isNaN(o.half)){var f=o.py/(o.py-b.y);o.half=Math.abs(o.px+(b.x-o.px)*f);o.tHalf=S.t-dt+dt*f;}
+      /* 한 바퀴 : 아래에서 위로 +x 축을 가로지를 때 */
+      if(o.py<0&&b.y>=0&&b.x>0){var g2=-o.py/(b.y-o.py),tc=S.t-dt+dt*g2;o.laps.push(tc-(o.laps.length?o.lapT:0));o.lapT=tc;}
+      if(cfg.trailEvery){o.ecnt++;if(o.ecnt%cfg.trailEvery===0){o.trail.push([b.x,b.y]);if(o.trail.length>cfg.trailMax)o.trail.shift();}}
+      else{o.trail.push([b.x,b.y]);if(o.trail.length>(cfg.trailMax||1500))o.trail.shift();}
+      if(cfg.wedN){o.cur.push([b.x,b.y]);if(o.cur.length>cfg.wedN){var p=o.cur,ar=0,rs=0,i;
+          for(i=0;i<p.length-1;i++)ar+=0.5*(p[i][0]*p[i+1][1]-p[i+1][0]*p[i][1]);
+          for(i=0;i<p.length;i++)rs+=Math.hypot(p[i][0],p[i][1]);
+          o.wed.push({pts:p,area:Math.abs(ar),rm:rs/p.length,vm:(function(){var d=0,j;for(j=0;j<p.length-1;j++)d+=Math.hypot(p[j+1][0]-p[j][0],p[j+1][1]-p[j][1]);return d/(cfg.wedN*dt);})(),k:o.wk++});
+          if(o.wed.length>cfg.wedKeep)o.wed.shift();o.cur=[[b.x,b.y]];}}
+    });
+    if(cfg.histEvery){S.nh=(S.nh||0)+1;if(S.nh%cfg.histEvery===0){var b0=bodies[0],r0=Math.hypot(b0.x,b0.y),v2=b0.vx*b0.vx+b0.vy*b0.vy;
+      S.hist.push([S.t,0.5*v2,-GM/r0]);}}
+    if(cfg.tend&&S.t>=cfg.tend)S.over=true;
+  };
+  return S;
+}
+
+/* ═════════ 공통 보조 ═════════ */
+var HS_PHYS=0;
+function sgp(v,d){var s=Math.abs(v)<0.5*Math.pow(10,-d)?'0':Math.abs(v).toFixed(d);return (v<0&&s!=='0'?'−':(s==='0'?'':'+'))+s;}
+function diffTxt(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var rel=a/b-1;if(Math.abs(rel)>=3)return f3(a/b)+' 배';var p=rel*100,ap=Math.abs(p);return (p<0?'−':'+')+(ap<0.01?'0.01 % 미만':(ap>=100?ap.toFixed(0):ap>=10?ap.toFixed(1):ap.toFixed(2))+' %');}
+function ok1(b){return b?'<span class="ok">✓</span>':'';}
+function ik(v){var s=String(Math.round(v)).replace('-','−');return s.replace(/\B(?=(\d{3})+(?!\d))/g,'\u2009');}
+function pcs(x){var p=x*100;return String(Number(p.toPrecision(3)));}
+function ex2(v){if(v===0)return '0';var s=v.toExponential(2),m=s.split('e'),e=parseInt(m[1],10);return m[0]+' × 10'+String(e).replace('-','⁻').replace(/\d/g,function(d){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d];});}
+function p4(v){return String(Number(v.toPrecision(4)));}
+function hrs(s){return f3(s/3600);}
+function runEnd(S){var n=0;while(!S.over&&n<4000000){S.step(HSTEP);n++;}return S;}
+function runWhile(S,cond){var n=0;while(!S.over&&cond(S)&&n<4000000){S.step(HSTEP);n++;}return S;}
+function stateWord(isDef,txt){return isDef?'지금 처음 값입니다':'처음 값('+txt+')에서 옮겨 놓은 상태입니다';}
+function lapNote(S){return '화면 1초 = 실제 '+f3(S.TS)+' 초';}
+var VCEARTH=Math.sqrt(GRAV*(RE+BALL_H0)*1e3)/1e3;   /* 실험 1 의 원궤도 속력(km/s) */
+var R0O=4*RE;                                          /* 실험 4·5·7 의 출발 거리(km) */
+var VCO=Math.sqrt(GME/R0O);                            /* 그 자리의 원궤도 속력(km/s) */
+var OTS=4000;                                          /* 지구 궤도 실험의 시간 배수 */
+function orbEarth(q,extra){var c={GM:GME,bodies:[{r0:R0O,v0:q*VCO}],TS:OTS,sub:30,trailMax:6500};if(extra)for(var kk in extra)c[kk]=extra[kk];return mkOrbit(c);}
+function periodOf(q){var A=1/(2/R0O-q*q*VCO*VCO/GME);return A>0?2*Math.PI*Math.sqrt(A*A*A/GME):1e9;}
+
+/* 궤도 그림 : 가운데 천체와 길 */
+function orbView(g,L,T,Wd,Ht,V,S,o){
+  var x=g.x,k=g.col,cx=L+Wd/2,cy=T+Ht/2,sc=Math.min(Wd,Ht)/2*0.92/V;
+  function X(u){return cx+u*sc;}function Y(u){return cy-u*sc;}
+  x.save();x.beginPath();x.rect(L,T,Wd,Ht);x.clip();
+  x.strokeStyle=k.gr;x.lineWidth=1;x.beginPath();x.moveTo(L,cy);x.lineTo(L+Wd,cy);x.moveTo(cx,T);x.lineTo(cx,T+Ht);x.stroke();
+  if(o.body){var rr=Math.max(4,o.body*sc);x.fillStyle=o.bcol||k.gr;x.strokeStyle=k.ax;x.lineWidth=1.4;x.beginPath();x.arc(cx,cy,rr,0,7);x.fill();x.stroke();}
+  return {X:X,Y:Y,sc:sc,cx:cx,cy:cy,end:function(){x.restore();}};}
+function trailPath(x,V,tr,col,lw){x.strokeStyle=col;x.lineWidth=lw||2;x.beginPath();tr.forEach(function(p,i){if(i)x.lineTo(V.X(p[0]),V.Y(p[1]));else x.moveTo(V.X(p[0]),V.Y(p[1]));});x.stroke();}
+function dot(x,px,py,rad,col,ring){x.fillStyle=col;x.strokeStyle=ring||'transparent';x.lineWidth=2;x.beginPath();x.arc(px,py,rad,0,7);x.fill();if(ring)x.stroke();}
+
+/* ═════════ 실험 1 : 높은 산꼭대기의 대포 ═════════ */
+var D1={v:6.0},exact1=false,F1={S:null};
+function getV1(){return exact1?VCEARTH:val('sv1');}
+function F1reset(){F1.S=mkBall(getV1());}
+function F1step(h){var S=F1.S;S.step(h);if(S.over&&S.hold>1.5)F1reset();}
+function draw1(){
+  var g=G('c1',0.5,1.18),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,mob=g.mob,S=F1.S,v=S.v,R=RE;
+  out('sv1o',exact1?f3(VCEARTH)+' km/s':fx(val('sv1'),1)+' km/s');
+  var eL,eT,eS,pL,pT,pW,pH;
+  if(!mob){eS=Math.min(H-20,W*0.34);eL=8;eT=(H-eS)/2;pL=eL+eS+62;pT=24;pW=W-pL-14;pH=H-pT-2*fs-22;}
+  else{eS=Math.min(W-20,190);eL=(W-eS)/2;eT=6;pL=54;pT=eS+30;pW=W-pL-14;pH=H-pT-2*fs-22;}
+  /* 지구 */
+  var cx=eL+eS/2,cy=eT+eS/2,Rp=eS/2*0.8,sc=Rp/(R*1e3);
+  x.font=g.fs+'px '+FONT;
+  x.fillStyle=k.gr;x.strokeStyle=k.ax;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,Rp,0,7);x.fill();x.stroke();
+  x.strokeStyle=k.b;x.lineWidth=1.8;x.beginPath();
+  S.trail.forEach(function(p,i){var th=p[0]/R,r=R+p[1],px=cx+Rp*(r/R)*Math.sin(th),py=cy-Rp*(r/R)*Math.cos(th);if(i)x.lineTo(px,py);else x.moveTo(px,py);});x.stroke();
+  dot(x,cx,cy-Rp*(1+BALL_H0/R),3,k.soft);
+  var bx=cx+S.b.x*sc,by=cy-S.b.y*sc;dot(x,bx,by,5,k.r,k.card);
+  x.fillStyle=k.soft;x.textAlign='center';x.fillText('지구 (반지름 6371 km)',cx,eT+eS-2);
+  /* 오른쪽 : 지표를 펼친 그림 */
+  var xf=v*Math.sqrt(2*BALL_H0/(GRAV*1e-3)),landed=S.pre.tland!==null;
+  var xmax=landed?Math.max(S.pre.xland,xf)*1.08:Math.min(S.pre.xmax*1.05,2*Math.PI*R*1.1);
+  var ymax=Math.max(12,S.pre.hmax*1.18);
+  var P=Plot(x,k,pL,pT,pW,pH,0,xmax,0,ymax,fs,'지표를 따라 간 거리 x (km)','지표 위 높이 h (km)');
+  clipTo(x,P);
+  x.setLineDash([6,4]);x.strokeStyle=k.soft;x.lineWidth=1.8;x.beginPath();
+  for(var i=0;i<=80;i++){var xx=xf*i/80,hh=BALL_H0-0.0098*xx*xx/(2*v*v);if(i)x.lineTo(P.X(xx),P.Y(hh));else x.moveTo(P.X(xx),P.Y(hh));}x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.b;x.lineWidth=2.6;x.beginPath();S.trail.forEach(function(p,i){if(i)x.lineTo(P.X(p[0]),P.Y(p[1]));else x.moveTo(P.X(p[0]),P.Y(p[1]));});x.stroke();
+  var ps=S.pos();dot(x,P.X(ps.x),P.Y(ps.h),5,k.r,k.card);
+  if(S.land)dot(x,P.X(S.xland),P.Y(0),6,k.ink);
+  x.restore();
+  /* 읽기 칸 */
+  var rows=[],isDef=!exact1&&numAt('sv1',D1.v);
+  rows.push('<div class="row"><span>쏘는 속력 v = <b>'+f3(v)+' km/s</b>('+f3(v*1000)+' m/s)</span><span>쏘는 높이 <b>'+BALL_H0+' km</b> (지구 중심에서 r = <b>'+ik(RE+BALL_H0)+' km</b>)</span><span>그 자리의 원궤도 속력 √(g r) = <b>'+f3(VCEARTH)+' km/s</b>, 쏜 속력은 그것의 <b>'+f3(v/VCEARTH*100)+' %</b></span><span>'+(exact1?'지금 원궤도 속력입니다':stateWord(isDef,'6.0 km/s'))+'</span></div>');
+  rows.push('<div class="row"><span>공이 받는 가속도는 지구 중심을 향하는 <b>9.8 m/s²</b> 하나뿐입니다(공기 저항 없음)</span><span>지난 시간 <b>'+f3(S.t)+' s</b> ('+lapNote(S)+')</span><span>지표를 따라 간 거리 <b>'+f3(ps.x)+' km</b>, 지표 위 높이 <b>'+f3(S.land?0:ps.h)+' km</b></span></div>');
+  if(S.land){var tf=Math.sqrt(2*BALL_H0/(GRAV*1e-3));rows.push('<div class="row"><span>땅에 닿았습니다. 걸린 시간 <b>'+f3(S.tland)+' s</b>, 지표를 따라 간 거리 <b>'+f3(S.xland)+' km</b></span><span>평평한 땅의 식 v √(2 h ÷ g) = <b>'+f3(xf)+' km</b> (시간 '+f3(tf)+' s)</span><span>두 값의 차이 <b>'+diffTxt(S.xland,xf)+'</b> — 땅이 휘어 있어서 생기는 차이입니다</span></div>');}
+  else if(!isNaN(S.lap)){var vm=2*Math.PI*S.r0/S.lap/1000;rows.push('<div class="row"><span>한 바퀴를 돌았습니다. 걸린 시간 <b>'+f3(S.lap/60)+' 분</b>(둘레 ÷ 시간 = <b>'+f3(vm)+' km/s</b>)</span><span>원궤도 속력 √(g r) = <b>'+f3(VCEARTH)+' km/s</b> '+ok1(near(vm,VCEARTH,TOL_SIM,FLOOR_SIM*0.001))+'</span></div>');}
+  else rows.push('<div class="row"><span>아직 날고 있습니다.</span></div>');
+  rd('r1',rows.join('')+tolRow2('둘레 ÷ 잰 시간과 원궤도 속력의 차이가 원궤도 속력의 '+pc(TOL_SIM)+' % 이내입니다.'));
+}
+
+/* ═════════ 실험 2 : 거리에 대한 지수 n ═════════ */
+var D2={n:1.0},exact2=false;
+var AMOON=Math.pow(2*Math.PI/TMOON,2)*RMOON*1e3,RRATIO=RMOON/RE,NBEST=Math.log(GRAV/AMOON)/Math.log(RRATIO);
+function getN2(){return exact2?NBEST:val('sn2');}
+function predA(n){return GRAV*Math.pow(1/RRATIO,n);}
+function draw2(){
+  var g=G('c2',0.5,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,n=getN2();
+  out('sn2o',exact2?f3(NBEST):fx(n,2));
+  var L=64,T=16,Wd=W-L-20,Ht=H-T-2*fs-20,lx0=0,lx1=2,ly0=-3.5,ly1=1;
+  function X(u){return L+(Math.log(u)/Math.LN10-lx0)/(lx1-lx0)*Wd;}function Y(a){return T+Ht-(Math.log(a)/Math.LN10-ly0)/(ly1-ly0)*Ht;}
+  x.font=g.fs+'px '+FONT;x.lineWidth=1;
+  [1,2,5,10,20,50,100].forEach(function(u){x.strokeStyle=k.gr;x.beginPath();x.moveTo(X(u),T);x.lineTo(X(u),T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(String(u),X(u),T+Ht+fs+4);});
+  [-3,-2,-1,0,1].forEach(function(e){var a=Math.pow(10,e);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,Y(a));x.lineTo(L+Wd,Y(a));x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(String(a),L-6,Y(a)+fs*0.35);});
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText('지구 중심에서 거리 ÷ 지구 반지름 (로그 눈금)',L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText('중력 가속도 (m/s², 로그 눈금)',L,T-5);
+  clipTo(x,{L:L,T:T,W:Wd,H:Ht});
+  x.strokeStyle=k.f;x.lineWidth=2.6;x.beginPath();x.moveTo(X(1),Y(GRAV));x.lineTo(X(100),Y(GRAV*Math.pow(100,-n)));x.stroke();
+  x.restore();
+  dot(x,X(1),Y(GRAV),6,k.r,k.card);dot(x,X(RRATIO),Y(AMOON),6,k.b,k.card);
+  x.font=fs+'px '+FONT;lab(x,'사과(지표) g = 9.8',X(1)+14,Y(GRAV)+2*fs+22,W,k.r,'l');lab(x,'달 a = '+f3(AMOON),X(RRATIO),Y(AMOON)+fs+10,W,k.b,'c');
+  var pr=predA(n),isDef=!exact2&&numAt('sn2',D2.n),rows=[];
+  rows.push('<div class="row"><span>달까지 거리 r = <b>384 400 km</b> = 지구 반지름의 <b>'+f3(RRATIO)+'</b> 배</span><span>달의 가속도(재어 얻은 값) a<sub>달</sub> = <b>'+f3(AMOON)+' m/s²</b></span><span>지표의 g ÷ a<sub>달</sub> = <b>'+f3(GRAV/AMOON)+'</b>, 거리 비의 제곱 = <b>'+f3(RRATIO*RRATIO)+'</b></span></div>');
+  rows.push('<div class="row"><span>고른 지수 n = <b>'+(exact2?f3(NBEST):fx(n,2))+'</b> · '+(exact2?'측정이 가리키는 값입니다':stateWord(isDef,'n = 1.00'))+'</span><span>이 가정이 달 자리에서 내놓는 가속도 g (R ÷ r)<sup>n</sup> = <b>'+f3(pr)+' m/s²</b></span><span>재어 얻은 값과의 차이 <b>'+diffTxt(pr,AMOON)+'</b> '+ok1(near(pr,AMOON,0.02,0))+'</span></div>');
+  rows.push('<div class="row"><span>두 점을 곧게 이은 직선의 기울기가 가리키는 n = ln(g ÷ a<sub>달</sub>) ÷ ln(r ÷ R) = <b>'+f3(NBEST)+'</b> (2 와의 차이 '+sgp(NBEST-2,3)+')</span></div>');
+  rd('r2',rows.join('')+tolRow2('가정이 내놓은 값과 재어 얻은 값의 차이가 재어 얻은 값의 2 % 이내입니다. 기준 밖이면 ✓ 를 적지 않고 차이만 적습니다.'));
+}
+
+/* ═════════ 실험 3 : 지구 안과 밖의 중력장 세기 ═════════ */
+var D3={r:2,mi:2},MS3=[1,10,70,1000],F3={};
+function gfield(rr){return rr>=1?GRAV/(rr*rr):GRAV*rr;}
+function draw3(){
+  var g=G('c3',0.5,0.9),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var rr=val('sr3'),m=MS3[Math.round(val('sm3'))];
+  out('sr3o',fx(rr,2)+' R');out('sm3o',m+' kg');
+  var L=54,T=18,Wd=W-L-16,Ht=H-T-2*fs-20;
+  var P=Plot(x,k,L,T,Wd,Ht,0,6,0,10.5,fs,'지구 중심에서 거리 r (지구 반지름 R 의 몇 배)','중력장 세기 g(r) (N/kg)');
+  clipTo(x,P);
+  x.setLineDash([5,4]);x.strokeStyle=k.soft;x.lineWidth=1.3;x.beginPath();x.moveTo(P.X(1),P.Y(0));x.lineTo(P.X(1),P.Y(10.5));x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.f;x.lineWidth=2.6;x.beginPath();for(var i=0;i<=120;i++){var u=i/120*6;if(i)x.lineTo(P.X(u),P.Y(gfield(u)));else x.moveTo(P.X(u),P.Y(gfield(u)));}x.stroke();
+  x.restore();
+  dot(x,P.X(rr),P.Y(gfield(rr)),6.5,k.r,k.card);
+  x.font=fs+'px '+FONT;lab(x,'지표 (r = R)',P.X(1)+6,P.T+fs+4,W,k.soft,'l');
+  lab(x,rr<1?'지구 속 (균일한 밀도를 가정한 선)':'지구 바깥 (거리의 제곱에 반비례)',P.X(rr<1?0.04:3),P.Y(7.4),W,k.soft,'l');
+  var gr=gfield(rr),F=m*gr,isDef=numAt('sr3',D3.r)&&Math.round(val('sm3'))===D3.mi,rows=[];
+  rows.push('<div class="row"><span>중심에서 거리 r = <b>'+fx(rr,2)+' R = '+ik(rr*RE)+' km</b>'+(rr>=1?' (지표 위 <b>'+ik((rr-1)*RE)+' km</b>)':' (지구 속)')+'</span><span>물체의 질량 m = <b>'+m+' kg</b></span><span>'+stateWord(isDef,'2.00 R · 70 kg')+'</span></div>');
+  rows.push('<div class="row"><span>중력장 세기 g(r) = <b>'+f3(gr)+' N/kg</b> ('+(rr>=1?'G M ÷ r² 를 지표 값 g (R ÷ r)² 로 계산':'지구 속 선 g × r ÷ R')+')</span><span>지구가 물체를 당기는 힘 F = m g(r) = <b>'+f3(F)+' N</b></span><span>같은 물체가 지표에서 받는 무게 m g = <b>'+f3(m*GRAV)+' N</b> (F 는 그것의 <b>'+f3(F/(m*GRAV))+'</b> 배)</span></div>');
+  rows.push('<div class="row"><span>물체가 지구를 당기는 힘 = <b>'+f3(F)+' N</b> (같은 크기, 방향만 반대)</span><span>지구의 질량 M = g R² ÷ G = <b>'+f3(MEARTH)+' kg</b>, 지구의 가속도 F ÷ M = <b>'+ex2(F/MEARTH)+' m/s²</b></span></div>');
+  if(rr>0)rows.push('<div class="row"><span>'+(rr>=1?'확인 : g(r) × (r ÷ R)² = <b>'+f3(gr*rr*rr)+' N/kg</b>, 지표의 g = <b>9.8 N/kg</b> ':'확인 : g(r) × R ÷ r = <b>'+f3(gr/rr)+' N/kg</b>, 지표의 g = <b>9.8 N/kg</b> ')+ok(near(rr>=1?gr*rr*rr:gr/rr,GRAV,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  else rows.push('<div class="row"><span>중심에서는 모든 방향의 당김이 서로 지워져 g(0) = <b>0</b> 입니다.</span></div>');
+  rd('r3',rows.join('')+tolRow('alg'));
+}
+
+/* ═════════ 실험 4 : 궤도의 모양 ═════════ */
+var D4={q:0.8},F4={S:null};
+function F4reset(){var q=val('sq4');F4.S=orbEarth(q,{tend:1.6*periodOf(q)});}
+function F4step(h){var S=F4.S;S.step(h);if(S.over&&S.hold>1.5)F4reset();}
+function draw4(){
+  var g=G('c4',0.5,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F4.S,b=S.bodies[0],o=b.o,q=val('sq4');
+  out('sq4o',fx(q,2));
+  var rA=q<1?R0O:R0O/(2/(q*q)-1),V=Math.max(1.15*R0O,1.1*rA);
+  var vw=orbView(g,0,0,W,H,V,S,{body:RE,bcol:k.gr});
+  var half=o.half,hasH=!isNaN(half);
+  x.strokeStyle=k.b;x.lineWidth=0;trailPath(x,vw,o.trail,k.b,2);
+  var x1=R0O,x2=-half,cxE=hasH?(x1+x2)/2:NaN,F2x=hasH?2*cxE:NaN,Aell=hasH?(x1+half)/2:NaN;
+  dot(x,vw.X(0),vw.Y(0),0.1,k.soft);
+  x.strokeStyle=k.soft;x.lineWidth=2;x.beginPath();x.arc(vw.X(x1),vw.Y(0),6,0,7);x.stroke();
+  if(hasH){x.strokeStyle=k.soft;x.lineWidth=2;x.beginPath();x.moveTo(vw.X(x2)-6,vw.Y(0));x.lineTo(vw.X(x2),vw.Y(0)-6);x.lineTo(vw.X(x2)+6,vw.Y(0));x.lineTo(vw.X(x2),vw.Y(0)+6);x.closePath();x.stroke();
+    x.strokeStyle=k.d;x.lineWidth=2.4;var fx2=vw.X(F2x),fy2=vw.Y(0);x.beginPath();x.moveTo(fx2-6,fy2-6);x.lineTo(fx2+6,fy2+6);x.moveTo(fx2+6,fy2-6);x.lineTo(fx2-6,fy2+6);x.stroke();
+    x.setLineDash([5,4]);x.lineWidth=1.6;x.beginPath();x.moveTo(vw.X(0),vw.Y(0));x.lineTo(vw.X(b.x),vw.Y(b.y));x.lineTo(fx2,fy2);x.stroke();x.setLineDash([]);}
+  dot(x,vw.X(b.x),vw.Y(b.y),6,k.r,k.card);
+  vw.end();
+  x.font=fs+'px '+FONT;lab(x,'지구 (한 초점)',vw.cx,vw.cy+Math.max(4,RE*vw.sc)+fs+6,W,k.soft,'c');
+  if(hasH)lab(x,'둘째 초점',vw.X(F2x),vw.Y(0)-14,W,k.d,'c');
+  var r=Math.hypot(b.x,b.y),v=Math.hypot(b.vx,b.vy),rows=[],isDef=numAt('sq4',D4.q);
+  rows.push('<div class="row"><span>출발 거리 r₀ = <b>4 R = '+ik(R0O)+' km</b>, 그 자리의 원궤도 속력 √(G M ÷ r₀) = <b>'+f3(VCO)+' km/s</b></span><span>쏜 속력 = q × 그 속력 = <b>'+f3(q*VCO)+' km/s</b> (q = <b>'+fx(q,2)+'</b>)</span><span>'+stateWord(isDef,'q = 0.80')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+hrs(S.t)+' 시간</b> (화면 1초 = 실제 '+f3(OTS)+' 초)</span><span>지금 거리 <b>'+ik(r)+' km</b>, 속력 <b>'+f3(v)+' km/s</b></span><span>지금까지 잰 가장 가까운 거리 <b>'+ik(o.rmin)+' km</b>, 가장 먼 거리 <b>'+ik(o.rmax)+' km</b></span></div>');
+  if(hasH){var d1=r,d2=Math.hypot(b.x-F2x,b.y),rp=Math.min(x1,half),ra=Math.max(x1,half),eps=(ra-rp)/(ra+rp);
+    rows.push('<div class="row"><span>반 바퀴 뒤 반대편 끝점의 거리 <b>'+ik(half)+' km</b> → 장반경 A = (r<sub>근</sub> + r<sub>원</sub>) ÷ 2 = <b>'+ik(Aell)+' km</b>, 이심률 ε = <b>'+f3(eps)+'</b></span></div>');
+    rows.push('<div class="row"><span>두 초점까지의 거리 : d₁ = <b>'+ik(d1)+' km</b>, d₂ = <b>'+ik(d2)+' km</b>, 합 = <b>'+ik(d1+d2)+' km</b></span><span>2A = <b>'+ik(2*Aell)+' km</b> '+ok(near(d1+d2,2*Aell,TOL_SIM,0))+'</span></div>');}
+  else rows.push('<div class="row"><span>반 바퀴를 돌면 반대편 끝점에서 장반경과 둘째 초점을 정합니다. 아직 반 바퀴를 돌지 않았습니다.</span></div>');
+  if(o.laps.length)rows.push('<div class="row"><span>한 바퀴 시간(잰 값) <b>'+hrs(o.laps[o.laps.length-1])+' 시간</b></span></div>');
+  rd('r4',rows.join('')+tolRow2('두 초점까지의 거리 합과 2A 의 차이가 2A 의 '+pc(TOL_SIM)+' % 이내입니다. 장반경은 잰 끝점 두 개에서 정했습니다.'));
+}
+
+/* ═════════ 실험 5 : 같은 시간 같은 넓이 ═════════ */
+var D5={q:0.8},F5={S:null},WN5=72,DTAU=WN5*OTS/240;
+function F5reset(){var q=val('sq5');F5.S=orbEarth(q,{tend:1.6*periodOf(q),wedN:WN5,wedKeep:36,trailMax:6500});}
+function F5step(h){var S=F5.S;S.step(h);if(S.over&&S.hold>1.5)F5reset();}
+function draw5(){
+  var g=G('c5',0.5,1.25),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F5.S,b=S.bodies[0],o=b.o,q=val('sq5'),mob=g.mob;
+  out('sq5o',fx(q,2));
+  var oW=mob?W:Math.round(W*0.6),oH=mob?Math.round(H*0.58):H;
+  var rA=q<1?R0O:R0O/(2/(q*q)-1),V=Math.max(1.15*R0O,1.1*rA);
+  var vw=orbView(g,0,0,oW,oH,V,S,{body:RE,bcol:k.gr});
+  o.wed.forEach(function(w){x.fillStyle=(w.k%2?k.b:k.f);x.globalAlpha=0.32;x.beginPath();x.moveTo(vw.X(0),vw.Y(0));w.pts.forEach(function(p){x.lineTo(vw.X(p[0]),vw.Y(p[1]));});x.closePath();x.fill();x.globalAlpha=1;});
+  var near_=null,far_=null;o.wed.forEach(function(w){if(!near_||w.rm<near_.rm)near_=w;if(!far_||w.rm>far_.rm)far_=w;});
+  if(near_&&far_&&near_!==far_){[[near_,k.d],[far_,k.ink]].forEach(function(z){x.strokeStyle=z[1];x.lineWidth=2.4;x.beginPath();x.moveTo(vw.X(0),vw.Y(0));z[0].pts.forEach(function(p){x.lineTo(vw.X(p[0]),vw.Y(p[1]));});x.closePath();x.stroke();});}
+  trailPath(x,vw,o.trail,k.b,1.6);
+  dot(x,vw.X(b.x),vw.Y(b.y),6,k.r,k.card);
+  vw.end();
+  /* 막대 */
+  var Sth=o.L0/2*DTAU,pL,pT,pW,pH;
+  if(!mob){pL=oW+54;pT=24;pW=W-pL-12;pH=H-pT-2*fs-22;}else{pL=54;pT=oH+26;pW=W-pL-12;pH=H-pT-2*fs-22;}
+  var P=Plot(x,k,pL,pT,pW,pH,0,36,0,Sth*1.3/1e6,fs,'최근에 끝난 조각들(오른쪽이 최근)','쓸고 간 넓이 (10⁶ km²)');
+  clipTo(x,P);
+  o.wed.forEach(function(w,i){x.fillStyle=(w.k%2?k.b:k.f);var bw=P.W/36;x.fillRect(P.X(i)+1,P.Y(w.area/1e6),Math.max(1,bw-2),P.Y(0)-P.Y(w.area/1e6));
+    if(w===near_){x.strokeStyle=k.d;x.lineWidth=2.4;x.strokeRect(P.X(i)+1,P.Y(w.area/1e6),Math.max(1,bw-2),P.Y(0)-P.Y(w.area/1e6));}});
+  x.restore();
+  var rows=[],isDef=numAt('sq5',D5.q),n=o.wed.length;
+  rows.push('<div class="row"><span>쏜 속력 = q × 원궤도 속력 = <b>'+f3(q*VCO)+' km/s</b> (q = <b>'+fx(q,2)+'</b>)</span><span>'+stateWord(isDef,'q = 0.80')+'</span><span>한 조각의 시간 Δτ = <b>'+f3(DTAU)+' s</b>(20 분) · 화면 1초 = 실제 '+f3(OTS)+' 초</span></div>');
+  var L1=o.cur?(b.x*b.vy-b.y*b.vx):0;
+  if(n>=2){var smin=1e99,smax=0,last=o.wed[n-1];o.wed.forEach(function(w){if(w.area<smin)smin=w.area;if(w.area>smax)smax=w.area;});
+    rows.push('<div class="row"><span>끝난 조각 <b>'+n+'</b> 개의 넓이 : 가장 작은 것 <b>'+f3(smin/1e6)+'</b>, 가장 큰 것 <b>'+f3(smax/1e6)+'</b> (×10⁶ km²)</span><span>차이 <b>'+pct(smax,smin)+'</b> '+ok(near(smax,smin,TOL_SIM,0))+'</span></div>');
+    if(near_!==far_)rows.push('<div class="row"><span>가장 가까운 조각(굵은 노란 테두리) : 평균 거리 <b>'+ik(near_.rm)+' km</b>, 평균 속력 <b>'+f3(near_.vm)+' km/s</b>, 넓이 <b>'+f3(near_.area/1e6)+'</b></span><span>가장 먼 조각 : 평균 거리 <b>'+ik(far_.rm)+' km</b>, 평균 속력 <b>'+f3(far_.vm)+' km/s</b>, 넓이 <b>'+f3(far_.area/1e6)+'</b></span></div>');
+    rows.push('<div class="row"><span>식 S = (L ÷ m) ÷ 2 × Δτ = <b>'+f3(Sth/1e6)+'</b>, 마지막 조각의 잰 넓이 <b>'+f3(last.area/1e6)+'</b> '+ok(near(last.area,Sth,TOL_SIM,0))+'</span></div>');}
+  else rows.push('<div class="row"><span>조각이 두 개 이상 끝나면 넓이를 견줍니다.</span></div>');
+  rows.push('<div class="row"><span>L ÷ m = x v<sub>y</sub> − y v<sub>x</sub> : 처음 <b>'+ik(o.L0)+' km²/s</b>, 지금 <b>'+ik(L1)+' km²/s</b> '+ok(near(L1,o.L0,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rd('r5',rows.join('')+tolRow('sim')+tolRow2('L ÷ m 은 계산 오차 수준(0.0001 % 이내)으로 견줍니다.'));
+}
+
+/* ═════════ 실험 6 : 올라가는 일을 조각으로 ═════════ */
+var D6={hi:3,ni:3},HLIST=[1,10,100,1000,RE/2,RE,2*RE,3*RE];
+function work6(h,N){var dr=h/N,s=0,s2=0,i;for(i=0;i<N;i++){var rm=RE+(i+0.5)*dr;s+=GME/(rm*rm)*dr;var a=RE+i*dr,b=RE+(i+1)*dr;s2+=GME*dr/(a*b);}return {mid:s,tele:s2,ex:GME*(1/RE-1/(RE+h)),mgh:GRAV*1e-3*h};}
+function draw6(){
+  var g=G('c6',0.5,0.9),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var h=HLIST[Math.round(val('shh6'))],N=Math.pow(2,Math.round(val('sN6')));
+  out('shh6o',f3(h)+' km');out('sN6o',N+' 개');
+  var L=58,T=18,Wd=W-L-16,Ht=H-T-2*fs-20,P=Plot(x,k,L,T,Wd,Ht,RE,RE+h,0,10.5,fs,'지구 중심에서 거리 r (km)','중력장 세기 g(r) (N/kg)');
+  clipTo(x,P);
+  var dr=h/N,i;
+  for(i=0;i<N;i++){var rm=RE+(i+0.5)*dr,gg=GME/(rm*rm)*1e3;x.fillStyle=k.b;x.globalAlpha=0.28;x.fillRect(P.X(RE+i*dr),P.Y(gg),Math.max(0.5,P.X(RE+(i+1)*dr)-P.X(RE+i*dr)),P.Y(0)-P.Y(gg));x.globalAlpha=1;
+    x.strokeStyle=k.b;x.lineWidth=1;x.strokeRect(P.X(RE+i*dr),P.Y(gg),Math.max(0.5,P.X(RE+(i+1)*dr)-P.X(RE+i*dr)),P.Y(0)-P.Y(gg));}
+  x.setLineDash([6,4]);x.strokeStyle=k.soft;x.lineWidth=1.8;x.beginPath();x.moveTo(P.X(RE),P.Y(GRAV));x.lineTo(P.X(RE+h),P.Y(GRAV));x.lineTo(P.X(RE+h),P.Y(0));x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.f;x.lineWidth=2.6;x.beginPath();for(i=0;i<=100;i++){var rr=RE+h*i/100,gv=GME/(rr*rr)*1e3;if(i)x.lineTo(P.X(rr),P.Y(gv));else x.moveTo(P.X(rr),P.Y(gv));}x.stroke();
+  x.restore();
+  var w=work6(h,N),isDef=Math.round(val('shh6'))===D6.hi&&Math.round(val('sN6'))===D6.ni,rows=[];
+  rows.push('<div class="row"><span>올라가는 높이 h = <b>'+f3(h)+' km</b> (R 의 <b>'+f3(h/RE)+'</b> 배)</span><span>조각 <b>'+N+'</b> 개, 조각 폭 <b>'+f3(h/N)+' km</b></span><span>'+stateWord(isDef,'1000 km · 8 조각')+'</span></div>');
+  rows.push('<div class="row"><span>조각 합 Σ g(r) Δr (질량 1 kg 당) = <b>'+p4(w.mid)+' kJ/kg</b></span><span>식 G M (1 ÷ R − 1 ÷ (R + h)) = <b>'+p4(w.ex)+' kJ/kg</b></span><span>조각 합과 식의 차이 <b>'+diffTxt(w.mid,w.ex)+'</b></span></div>');
+  rows.push('<div class="row"><span>토막마다 양 끝 거리의 곱으로 센 합 Σ G M Δr ÷ (r<sub>i</sub> r<sub>i+1</sub>) = <b>'+p4(w.tele)+' kJ/kg</b> '+ok(near(w.tele,w.ex,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rows.push('<div class="row"><span>3장의 m g h (질량 1 kg 당) = g h = <b>'+p4(w.mgh)+' kJ/kg</b></span><span>식과의 차이 <b>'+diffTxt(w.mgh,w.ex)+'</b> (= h ÷ R 와 같습니다 : <b>'+pcs(h/RE)+' %</b>)</span></div>');
+  rd('r6',rows.join('')+tolRow('alg'));
+}
+
+/* ═════════ 실험 7 : 에너지와 탈출 속력 ═════════ */
+var D7={q:0.8},exact7=false,F7={S:null},TEND7=108000;
+function getQ7(){return exact7?Math.SQRT2:val('sq7');}
+function F7reset(){F7.S=orbEarth(getQ7(),{tend:TEND7,histEvery:8,trailMax:6500});}
+function F7step(h){var S=F7.S;S.step(h);if(S.over&&S.hold>1.5)F7reset();}
+function draw7(){
+  var g=G('c7',0.5,1.2),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F7.S,b=S.bodies[0],o=b.o,q=getQ7(),mob=g.mob;
+  out('sq7o',exact7?'1.4142':fx(q,2));
+  var oW=mob?W:Math.round(W*0.4),oH=mob?Math.round(H*0.45):H;
+  var vw=orbView(g,0,0,oW,oH,9*RE,S,{body:RE,bcol:k.gr});
+  trailPath(x,vw,o.trail,k.b,1.8);dot(x,vw.X(b.x),vw.Y(b.y),5.5,k.r,k.card);vw.end();
+  var GM=GME,E0=o.E0,L0=o.L0,rp=L0*L0/(GM+Math.sqrt(Math.max(0,GM*GM+2*E0*L0*L0))),Umin=-GM/rp,Kmax=E0-Umin;
+  var y0=Math.min(Umin,E0)*1.12,y1=Math.max(Kmax,0.5)*1.12,pL,pT,pW,pH;
+  if(!mob){pL=oW+56;pT=24;pW=W-pL-12;pH=H-pT-2*fs-22;}else{pL=56;pT=oH+26;pW=W-pL-12;pH=H-pT-2*fs-22;}
+  var P=Plot(x,k,pL,pT,pW,pH,0,TEND7/3600,y0,y1,fs,'지난 시간 (시간)','질량 1 kg 당 에너지 (MJ/kg)');
+  clipTo(x,P);
+  [[1,k.b],[2,k.p]].forEach(function(z){x.strokeStyle=z[1];x.lineWidth=2.2;x.beginPath();S.hist.forEach(function(p,i){var xx=P.X(p[0]/3600),yy=P.Y(p[z[0]]);if(i)x.lineTo(xx,yy);else x.moveTo(xx,yy);});x.stroke();});
+  x.strokeStyle=k.f;x.lineWidth=2.8;x.beginPath();S.hist.forEach(function(p,i){var xx=P.X(p[0]/3600),yy=P.Y(p[1]+p[2]);if(i)x.lineTo(xx,yy);else x.moveTo(xx,yy);});x.stroke();
+  x.restore();
+  var r=Math.hypot(b.x,b.y),v2=b.vx*b.vx+b.vy*b.vy,K=0.5*v2,U=-GM/r,E=K+U,esc=Math.SQRT2*VCO,rows=[],isDef=!exact7&&numAt('sq7',D7.q);
+  var scl=GM/R0O,zero=Math.abs(E0)<1e-9*scl;
+  rows.push('<div class="row"><span>쏜 속력 = q × 원궤도 속력 = <b>'+f3(q*VCO)+' km/s</b> (q = <b>'+(exact7?'1.4142 (= √2)':fx(q,2))+'</b>)</span><span>그 자리의 탈출 속력 √2 × 원궤도 속력 = <b>'+f3(esc)+' km/s</b></span><span>'+(exact7?'지금 탈출 속력입니다':stateWord(isDef,'q = 0.80'))+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+hrs(S.t)+' 시간</b>(화면 1초 = 실제 '+f3(OTS)+' 초) · 지금 거리 <b>'+ik(r)+' km</b>, 속력 <b>'+f3(Math.sqrt(v2))+' km/s</b></span></div>');
+  rows.push('<div class="row"><span>K = ½ v² = <b>'+sg3(K)+' MJ/kg</b></span><span>U = −G M ÷ r = <b>'+sg3(U)+' MJ/kg</b></span><span>E = K + U = <b>'+sg3(Math.abs(E)<1e-9?0:E)+' MJ/kg</b></span></div>');
+  rows.push('<div class="row"><span>처음 E = <b>'+sg3(zero?0:E0)+' MJ/kg</b>, 지금 E = <b>'+sg3(Math.abs(E)<1e-9?0:E)+' MJ/kg</b> '+ok(near(E,E0,TOL_SIM,0.002*scl))+'</span><span>'+(zero?'E = 0 : 탈출 경계입니다(열린 길, 무한히 먼 곳에서 속력 0).':(E0<0?'E &lt; 0 : 묶여 있습니다(닫힌 타원).':'E &gt; 0 : 탈출합니다(열린 길).'))+'</span></div>');
+  if(!isNaN(o.half)){var Ae=(R0O+o.half)/2,Et=-GM/(2*Ae);rows.push('<div class="row"><span>반 바퀴 뒤 잰 장반경 A = <b>'+ik(Ae)+' km</b> → −G M ÷ (2A) = <b>'+sg3(Et)+' MJ/kg</b>, E = <b>'+sg3(E0)+'</b> '+ok(near(Et,E0,TOL_SIM,0))+'</span></div>');}
+  rd('r7',rows.join('')+tolRow2('E 의 처음과 지금은 차이가 E 의 '+pc(TOL_SIM)+' % 이내(E 가 0 에 가까우면 차이 '+f3(0.002*scl)+' MJ/kg 이내), K + U 는 그 합을 그대로 적은 값입니다.'));
+}
+
+/* ═════════ 실험 8 : 케플러 제3법칙 ═════════ */
+var D8={A:1.5,e:0.3},F8={S:null},KTH=4*Math.PI*Math.PI/GMSUN;
+function F8reset(){var A=val('sa8'),e=val('se8'),rp=A*(1-e),vp=Math.sqrt(GMSUN*(1+e)/rp);
+  F8.S=mkOrbit({GM:GMSUN,bodies:[{r0:rp,v0:vp},{r0:1,v0:Math.sqrt(GMSUN)},{r0:5.2,v0:Math.sqrt(GMSUN/5.2)}],TS:0.5,sub:200,trailMax:2500,tend:13});F8.A=A;F8.e=e;}
+function F8step(h){var S=F8.S;S.step(h);if(S.over&&S.hold>1.5)F8reset();}
+function draw8(){
+  var g=G('c8',0.5,1.2),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F8.S,mob=g.mob,A=F8.A,e=F8.e;
+  out('sa8o',fx(val('sa8'),1)+' AU');out('se8o',fx(val('se8'),2));
+  var oW=mob?W:Math.round(W*0.5),oH=mob?Math.round(H*0.52):H;
+  var vw=orbView(g,0,0,oW,oH,5.2*1.12,S,{});
+  dot(x,vw.cx,vw.cy,5,k.d);
+  var cols=[k.b,k.f,k.p];
+  S.bodies.forEach(function(b,i){trailPath(x,vw,b.o.trail,cols[i],1.5);dot(x,vw.X(b.x),vw.Y(b.y),5,cols[i],k.card);});
+  vw.end();
+  var pL,pT,pW,pH;if(!mob){pL=oW+62;pT=24;pW=W-pL-12;pH=H-pT-2*fs-22;}else{pL=62;pT=oH+26;pW=W-pL-12;pH=H-pT-2*fs-22;}
+  var P=Plot(x,k,pL,pT,pW,pH,0,6,KTH*0.94,KTH*1.06,fs,'장반경 A (AU)','T² ÷ A³ (yr²/AU³)');
+  clipTo(x,P);
+  x.fillStyle=k.f;x.globalAlpha=0.12;x.fillRect(P.L,P.Y(KTH*1.01),P.W,P.Y(KTH*0.99)-P.Y(KTH*1.01));x.globalAlpha=1;
+  x.setLineDash([6,4]);x.strokeStyle=k.soft;x.lineWidth=1.6;x.beginPath();x.moveTo(P.L,P.Y(KTH));x.lineTo(P.L+P.W,P.Y(KTH));x.stroke();x.setLineDash([]);
+  var Av=[A,1,5.2],rows=[],isDef=numAt('sa8',D8.A)&&numAt('se8',D8.e);
+  S.bodies.forEach(function(b,i){var lp=b.o.laps;if(lp.length){var T=lp[lp.length-1],kk=T*T/(Av[i]*Av[i]*Av[i]);dot(x,P.X(Av[i]),P.Y(kk),6,cols[i],k.card);}});
+  x.restore();
+  rows.push('<div class="row"><span>파랑 : 장반경 A = <b>'+fx(A,1)+' AU</b>, 이심률 ε = <b>'+fx(e,2)+'</b>('+stateWord(isDef,'A = 1.5 AU, ε = 0.30')+')</span><span>근점에서 쏜 속력 = <b>'+f3(Math.sqrt(GMSUN*(1+e)/(A*(1-e))))+' AU/yr</b></span><span>화면 1초 = 실제 0.5 년</span></div>');
+  rows.push('<div class="row"><span>4π² ÷ G M (태양) = <b>'+fx(KTH,4)+' yr²/AU³</b> (관측값 G M 에서 계산)</span><span>지난 시간 <b>'+f3(S.t)+' 년</b></span></div>');
+  var nm=['파랑','초록 (A = 1.0)','분홍 (A = 5.2)'];
+  S.bodies.forEach(function(b,i){var lp=b.o.laps;if(lp.length){var T=lp[lp.length-1],kk=T*T/(Av[i]*Av[i]*Av[i]);rows.push('<div class="row"><span>'+nm[i]+' : 한 바퀴 시간 T = <b>'+f3(T)+' 년</b>, T² ÷ A³ = <b>'+fx(kk,4)+'</b> '+ok(near(kk,KTH,0.01,0))+'</span></div>');}
+    else rows.push('<div class="row"><span>'+nm[i]+' : 아직 한 바퀴를 마치지 않았습니다.</span></div>');});
+  rd('r8',rows.join('')+tolRow2('T² ÷ A³ 과 4π² ÷ G M 의 차이가 '+pc(0.01)+' % 이내입니다.'));
+}
+
+/* ═════════ 상자 만들기 ═════════ */
+bindIn(['sv1'],function(){exact1=false;F1reset();draw1();});
+var S1=new Sim({canvas:'c1',step:F1step,draw:draw1});
+wireBtns(S1,['p1a','p1b','p1c','p1d'],F1reset,function(){exact1=false;setv('sv1',D1.v);});
+$('p1e').addEventListener('click',function(){exact1=true;setv('sv1','7.9');F1reset();draw1();});
+F1reset();
+bindIn(['sn2'],function(){exact2=false;draw2();});
+$('p2d').addEventListener('click',function(){exact2=false;setv('sn2',D2.n);draw2();});
+$('p2e').addEventListener('click',function(){exact2=true;setv('sn2','2');draw2();});
+bindIn(['sr3','sm3'],draw3);
+$('p3d').addEventListener('click',function(){setv('sr3',D3.r);setv('sm3',D3.mi);draw3();});
+bindIn(['sq4'],function(){F4reset();draw4();});
+var S4=new Sim({canvas:'c4',step:F4step,draw:draw4});
+wireBtns(S4,['p4a','p4b','p4c','p4d'],F4reset,function(){setv('sq4',D4.q);});F4reset();
+bindIn(['sq5'],function(){F5reset();draw5();});
+var S5=new Sim({canvas:'c5',step:F5step,draw:draw5});
+wireBtns(S5,['p5a','p5b','p5c','p5d'],F5reset,function(){setv('sq5',D5.q);});F5reset();
+bindIn(['shh6','sN6'],draw6);
+$('p6d').addEventListener('click',function(){setv('shh6',D6.hi);setv('sN6',D6.ni);draw6();});
+bindIn(['sq7'],function(){exact7=false;F7reset();draw7();});
+var S7=new Sim({canvas:'c7',step:F7step,draw:draw7});
+wireBtns(S7,['p7a','p7b','p7c','p7d'],F7reset,function(){exact7=false;setv('sq7',D7.q);});
+$('p7e').addEventListener('click',function(){exact7=true;setv('sq7','1.41');F7reset();draw7();});F7reset();
+bindIn(['sa8','se8'],function(){F8reset();draw8();});
+var S8=new Sim({canvas:'c8',step:F8step,draw:draw8});
+wireBtns(S8,['p8a','p8b','p8c','p8d'],F8reset,function(){setv('sa8',D8.A);setv('se8',D8.e);});F8reset();
+
+/* ═════════ 본문 속 숫자 ═════════ */
+(function(){
+  var r0=(RE+BALL_H0)*1e3,vc=Math.sqrt(GRAV*r0);
+  out('n1vc',f3(Math.sqrt(GRAV*RE*1e3)/1000));out('n1T',f3(2*Math.PI*r0/vc/60));out('n1h',String(BALL_H0));
+  var s1=runEnd(mkBall(D1.v)),xf=D1.v*Math.sqrt(2*BALL_H0/(GRAV*1e-3));
+  out('n1v0',fx(D1.v,1));out('n1x0',f3(s1.xland));out('n1f0',f3(xf));
+  out('n2Ts',String(Math.round(TMOON)));out('n2v',f3(2*Math.PI*RMOON/TMOON));out('n2a',f3(AMOON));out('n2d',f3(0.5*AMOON*1000));out('n2r',f3(GRAV/AMOON));out('n2rr',f3(RRATIO));
+  out('n2p1',f3(predA(1)));out('n2a1',f3(AMOON));out('n2k',f3(predA(1)/AMOON));out('n2e2',diffTxt(predA(2),AMOON));out('n2e195',diffTxt(predA(1.95),AMOON));out('n2e205',diffTxt(predA(2.05),AMOON));out('n2best',f3(NBEST));
+  out('n3f',f3(GCONST));out('n3tb',String(Number(((Math.pow(1,-2)-Math.pow(1+0.1/RE,-2))*100).toPrecision(2))));out('n3M',f3(MEARTH));out('n3ea',ex2(MS3[D3.mi]*gfield(D3.r)/MEARTH));
+  var g0=gfield(D3.r),m0=MS3[D3.mi];out('n3r0',fx(D3.r,2));out('n3m0',String(m0));out('n3g0',f3(g0));out('n3F0',f3(m0*g0));out('n3W0',f3(m0*GRAV));out('n3q0',f3(g0/GRAV)+' 배');
+  var B=[[7.342e22,1737.4],[MEARTH,RE],[1.898e27,71492]];
+  B.forEach(function(b,i){var gg=GCONST*b[0]/Math.pow(b[1]*1e3,2);out('tbM'+(i+1),f3(b[0]));out('tbR'+(i+1),f3(b[1]));out('tbg'+(i+1),f3(gg));out('tbx'+(i+1),f3(gg/GRAV));});
+  out('n4r0',ik(R0O));out('n4vc',f3(VCO));out('n4q0',fx(D4.q,2));
+  var s4=runWhile(orbEarth(D4.q,{tend:1.6*periodOf(D4.q)}),function(S){return isNaN(S.bodies[0].o.half);});out('n4rp0',ik(s4.bodies[0].o.half));
+  out('n5q0',fx(D5.q,2));
+  var s5=orbEarth(D5.q,{wedN:WN5,wedKeep:36});out('n5S0',f3(s5.bodies[0].o.L0/2*DTAU/1e6));
+  var w6=work6(HLIST[D6.hi],Math.pow(2,D6.ni));out('n6h0',f3(HLIST[D6.hi]));out('n6N0',String(Math.pow(2,D6.ni)));out('n6s0',p4(w6.mid));out('n6e0',p4(w6.ex));out('n6m0',p4(w6.mgh));out('n6g0',pcs(HLIST[D6.hi]/RE)+' %');
+  out('n6a',pcs(1/RE)+' %');out('n6b',pcs(100/RE)+' %');out('n6c',pcs(1000/RE)+' %');out('n6d',pcs(1)+' %');
+  out('n7ve',f3(Math.sqrt(2*GME/RE)));out('n7q0',fx(D7.q,2));
+  var s7=orbEarth(D7.q);out('n7E0',sg3(s7.bodies[0].o.E0));
+  out('n8M',f3(4*Math.PI*Math.PI*Math.pow(RMOON*1e3,3)/(GCONST*TMOON*TMOON)));out('n8M0',f3(MEARTH));
+  var Mm=4*Math.PI*Math.PI*Math.pow(RMOON*1e3,3)/(GCONST*TMOON*TMOON);out('n8d',pct(Mm,MEARTH));
+  out('n8A0',fx(D8.A,1));out('n8e0',fx(D8.e,2));out('n8k',fx(KTH,4));
+  out('n8Ta',f3(Math.sqrt(0.6*0.6*0.6*KTH)));out('n8Tb',f3(Math.sqrt(3*3*3*KTH)));
+  var Ts=86164,Ag=Math.pow(GME*Ts*Ts/(4*Math.PI*Math.PI),1/3);out('n8geo',f3(Ag));out('n8geoh',f3(Ag-RE));out('n8geov',f3(Math.sqrt(GME/Ag)));out('n8geog',f3(Math.pow(Ag/RE,2)));
+})();
+
+/* ── 연습 ── */
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(m\/s|m\/s²|km\/h|m|s|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 쉼표를 빼고 숫자만 붙여 적어 주세요(1,830 이 아니라 1830).'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function buildAllEx(){
+  var A=[];
+  /* 1 · 중력장 세기 */
+  (function(){var rr=3,gg=GRAV/(rr*rr);
+    A.push({k:'num',ref:'§3 · 허용 오차 ±0.005',q:'지구 중심에서 지구 반지름의 '+rr+' 배 되는 곳(지표 위 '+f3((rr-1)*RE)+' km)의 중력장 세기는 몇 N/kg 입니까? 지표의 값은 9.8 N/kg 입니다.',ans:gg,tol:0.005,
+      why:'중력장 세기는 중심에서 거리의 제곱에 반비례합니다. 거리가 '+rr+' 배이므로 g(r) = 9.8 ÷ '+rr+'² = 9.8 ÷ '+(rr*rr)+' = <b>'+f3(gg)+' N/kg</b> 입니다. 높이(지표 위 거리)가 아니라 중심에서 잰 거리를 씁니다.',okm:'지표의 값을 거리 비의 제곱으로 나누었습니다.'});})();
+  /* 2 · 다른 행성 */
+  (function(){var f=8,rq=2,gg=GRAV*f/(rq*rq);
+    A.push({k:'num',ref:'§3 · 허용 오차 ±0.05',q:'질량이 지구의 '+f+' 배이고 반지름이 지구의 '+rq+' 배인 행성의 표면 중력장 세기는 몇 N/kg 입니까? (지구 표면은 9.8 N/kg)',ans:gg,tol:0.05,
+      why:'표면 중력장 세기는 G M ÷ R² 이므로 질량에 비례하고 반지름의 제곱에 반비례합니다. 9.8 × '+f+' ÷ '+rq+'² = 9.8 × '+f+' ÷ '+(rq*rq)+' = <b>'+f3(gg)+' N/kg</b> 입니다.',okm:'질량 비를 곱하고 반지름 비의 제곱으로 나누었습니다.'});})();
+  /* 3 · 원궤도 속력 */
+  (function(){var h=600,r=RE+h,v=Math.sqrt(GME/r);
+    A.push({k:'num',ref:'§1 · §4 · 허용 오차 ±0.01',q:'지표 위 '+h+' km 높이에서 지구를 도는 위성의 원궤도 속력은 몇 km/s 입니까? (지구 반지름 6371 km, G M = g R² 에서 g = 9.8 m/s²)',ans:v,tol:0.01,
+      why:'원궤도 속력은 √(G M ÷ r) 이고 r 은 중심에서 잰 거리 R + h = '+RE+' + '+h+' = '+r+' km 입니다. G M = 9.8 × 10⁻³ × '+RE+'² = '+f3(GME)+' km³/s² 이므로 v = √('+f3(GME)+' ÷ '+r+') = <b>'+f3(v)+' km/s</b> 입니다.',okm:'중심에서 잰 거리로 원궤도 속력을 구했습니다.'});})();
+  /* 4 · 주기 */
+  (function(){var h=600,r=RE+h,v=Math.sqrt(GME/r),T=2*Math.PI*r/v/60;
+    A.push({k:'num',ref:'§1 · 허용 오차 ±0.2',q:'문제 3 의 위성이 지구를 한 바퀴 도는 데 걸리는 시간은 몇 분입니까?',ans:T,tol:0.2,
+      why:'한 바퀴 시간은 원 둘레 ÷ 속력입니다. 둘레는 2π × '+r+' = '+f3(2*Math.PI*r)+' km 이고 속력은 '+f3(v)+' km/s 이므로 '+f3(2*Math.PI*r/v)+' s = <b>'+f3(T)+' 분</b> 입니다.',okm:'둘레를 속력으로 나누고 분으로 바꾸었습니다.'});})();
+  /* 5 · 같은 넓이의 조건 */
+  A.push({k:'mc',ref:'§5',q:'같은 시간에 같은 넓이를 쓸고 가는 규칙이 성립하기 위해 꼭 필요한 조건은 어느 것입니까?',right:'몸에 걸리는 힘이 늘 가운데 천체를 향한다(크기는 거리에 어떻게 달라져도 됨)',wrong:['몸에 걸리는 힘이 거리의 제곱에 반비례한다','몸이 도는 길이 타원이다','몸이 늘 같은 속력으로 돈다'],pos:2,
+    why:'중심을 향하는 힘은 토크 x F<sub>y</sub> − y F<sub>x</sub> 가 0 이어서 짧은 시간 Δt 의 ΔL = τ Δt 가 0 이고, 각운동량 L 이 변하지 않으면 쓸고 가는 넓이가 같은 시간에 같습니다. 이 과정에 1/r² 가 들어가지 않았으므로 힘의 크기가 거리에 어떻게 달라지든 성립합니다. 타원이 되는 것은 1/r² 의 몫이고, 속력은 가까울 때 빠릅니다.',okm:'규칙을 만드는 것은 토크가 0 이라는 조건입니다.'});
+  /* 6 · 케플러 제3법칙 (심화) */
+  (function(){var a=2.77,T=Math.sqrt(a*a*a);
+    A.push({k:'num',ref:'§8 · 심화 문제 · 허용 오차 ±0.01',q:'태양 둘레를 도는 소행성의 장반경이 '+a+' AU 입니다. 한 바퀴 도는 데 몇 년이 걸립니까? (지구는 1 AU 에서 1 년 걸립니다.)',ans:T,tol:0.01,
+      why:'T² ÷ A³ 이 모든 행성에서 같고, 지구에서 1 yr² ÷ AU³ 입니다. 그러므로 T² = A³ = '+a+'³ = '+f3(a*a*a)+' 이고 T = √'+f3(a*a*a)+' = <b>'+f3(T)+' 년</b> 입니다.',okm:'T² ÷ A³ 이 지구와 같다는 것을 썼습니다.'});})();
+  /* 7 · 달의 탈출 속력 */
+  (function(){var Mm=7.342e22,Rm=1737.4,v=Math.sqrt(2*GCONST*Mm/(Rm*1e3))/1000;
+    A.push({k:'num',ref:'§7 · 허용 오차 ±0.005',q:'달의 질량은 7.342 × 10²² kg, 반지름은 1737.4 km 입니다. 달 표면에서의 탈출 속력은 몇 km/s 입니까? (G = 6.674 × 10⁻¹¹ N·m²/kg², 공기는 없습니다.)',ans:v,tol:0.005,
+      why:'탈출 속력은 √(2 G M ÷ R) 입니다. 2 × 6.674 × 10⁻¹¹ × 7.342 × 10²² ÷ (1.7374 × 10⁶) = '+f3(2*GCONST*Mm/(Rm*1e3))+' m²/s² 이므로 v = <b>'+f3(v)+' km/s</b> 입니다. 지구 표면의 탈출 속력(약 11.2 km/s)의 5 분의 1 정도입니다.',okm:'√(2 G M ÷ R) 로 구했습니다.'});})();
+  buildEx('exA',A);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
