@@ -1,0 +1,1233 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>뉴턴의 운동 법칙 — 힘이 움직임을 바꾸는 규칙 · 2장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="힘과 알짜 힘에서 뉴턴의 세 법칙, 무게·수직항력·장력·마찰, 경사면과 도르래까지 힘이 움직임을 바꾸는 규칙을 직접 만져 보는 물리학 2장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0f1613;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 2장 · 뉴턴의 운동 법칙</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 2장 뉴턴의 운동 법칙</p>
+  <h1>뉴턴의 운동 법칙 — 힘이 움직임을 바꾸는 규칙</h1>
+  <p class="goal">1장 끝에 풀지 못한 물음이 하나 남았습니다. 무거운 공은 지구가 더 세게 당길 텐데, 왜 가벼운 공보다 더 빨리 떨어지지 않을까요? 반대편에는 이런 물음도 있습니다. 밀던 손을 떼면 상자는 왜 멈추고, 얼음 위에서는 왜 그렇게 멀리 미끄러질까요? 1장은 움직임이 <b>어떻게</b> 바뀌는지를 적었고, 이 장은 <b>무엇이</b> 바꾸는지를 묻습니다. 쓰는 도구는 <b>힘</b>과 <b>질량</b> 두 개이고, 규칙은 세 줄(뉴턴의 세 법칙)입니다. 1장이 빌려 쓴 문장 하나와 1장이 미룬 물음 하나를 이 장에서 갚습니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 움직이는 실험 상자(실험 2~9)에는 <b>「멈춤」·「한 칸 앞으로」·「처음으로」</b> 단추가 있어 움직임을 세워 놓고 한 장면씩 볼 수 있습니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 장은 고등학교 수준의 수학(삼각비 sin·cos, 제곱근, 문자식)이면 읽을 수 있고, 1장의 낱말(위치·변위·속도·속력·가속도·벡터)을 그 뜻 그대로 씁니다. 새 낱말은 처음 나오는 자리에서 뜻을 적습니다.<br>
+  <b>읽기 전 약속.</b> 오른쪽과 위쪽은 +, 왼쪽과 아래쪽은 − 로 적습니다. 길이는 m, 시간은 s, 속도는 m/s, 가속도는 m/s² 이고, 중력만 받고 떨어지는 물체의 가속도 g 는 9.8 m/s² 입니다. 벡터는 1장처럼 굵은 글자(𝐅, 𝐚)로, 성분은 아래 첨자 x, y 로 씁니다. 공기 저항은 없는 것으로 하고, 마찰은 §2 에서 처음 넣을 때 따로 밝힙니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 1장 「운동학」이고 이 장 다음은 3장 「일·에너지」입니다. §8 은 심화여서 건너뛰고 §9 로 가셔도 이야기가 끊기지 않습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">힘을 재는 법을 정하고, 여러 힘을 더해 알짜 힘을 만듭니다</td><td class="l">두 힘의 크기와 사이 각</td></tr>
+<tr><td>§2</td><td class="l">알짜 힘이 0 일 때를 봅니다 — 첫째 법칙과 관성</td><td class="l">얼음 위 퍽을 늦추는 힘, 처음 속도</td></tr>
+<tr><td>§3</td><td class="l">알짜 힘이 0 이 아닐 때를 봅니다 — 둘째 법칙, 질량, 뉴턴(N)</td><td class="l">힘의 크기·방향, 질량</td></tr>
+<tr><td>§4</td><td class="l">1장의 물음에 답합니다 — 무게는 왜 mg 이고 낙하는 왜 질량과 무관한가</td><td class="l">중력가속도, 매단 물체의 질량</td></tr>
+<tr><td>§5</td><td class="l">힘은 둘이 짝으로 나타납니다 — 셋째 법칙</td><td class="l">두 몸의 질량, 용수철을 줄인 길이</td></tr>
+<tr><td>§6</td><td class="l">자유물체도를 그립니다 — 수직항력과 장력</td><td class="l">질량, 줄의 힘, 줄의 각도</td></tr>
+<tr><td>§7</td><td class="l">마찰 — 정지마찰과 운동마찰</td><td class="l">미는 힘, 질량, 마찰계수 둘</td></tr>
+<tr><td>§8</td><td class="l">심화 · 경사면(8.1), 도르래로 이은 두 물체(8.2)</td><td class="l">비탈 각도, 마찰계수, 두 추의 질량</td></tr>
+<tr><td>§9</td><td class="l">장 첫 물음으로 돌아와 정리하고 3장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§10</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>힘 — 무엇이 속도를 바꾸는가</h2>
+<p>1장은 움직임을 <b>적는</b> 법을 세웠습니다. 위치가 어떻게 변하는지(속도), 그 변하는 빠르기가 어떻게 변하는지(가속도)까지 적을 수 있습니다. 그런데 「무엇이」 속도를 바꾸는지는 한 번도 묻지 않았습니다. 가만히 있던 수레는 손으로 밀면 움직이고, 날아오던 공은 글러브에 박히며 멈추고, 사과는 가지를 떠나는 순간 아래로 떨어집니다. 세 경우의 공통점은 무언가가 물체를 밀거나 당긴다는 것입니다. 이 작용에 붙이는 이름이 <b>힘</b>(force)입니다.</p>
+<p>그런데 첫 막힘이 있습니다. 「세게 민다」는 말만으로는 힘을 비교할 수 없습니다. 사람마다 「세다」의 기준이 다르기 때문입니다. 그래서 물리학은 이름을 붙이기 전에 <b>재는 법</b>부터 정합니다. 가장 쉬운 자는 용수철입니다. 같은 용수철을 같은 길이만큼 늘이면 같은 세기의 힘이 작용한다고 약속하고, 두 배 늘였을 때는 두 배 세기라고 약속합니다. 용수철 저울이 하는 일이 이것입니다. 눈금 한 칸에 어떤 이름을 붙일지는 §3 에서 정하는데, 1장 §7.2 에서 먼저 쓴 단위 N(뉴턴)이 바로 그것입니다.</p>
+<p>힘에는 세기만이 아니라 방향이 있습니다. 상자를 오른쪽으로 미는 것과 왼쪽으로 미는 것은 전혀 다른 일을 합니다. 그래서 힘은 1장 §2 의 속도처럼 크기와 방향을 함께 가진 <b>벡터</b>이고 굵은 글자 𝐅 로 씁니다.</p>
+<p>대부분의 경우 한 물체에는 힘이 여럿 작용합니다. 상자에 줄 두 개를 매고 두 사람이 서로 다른 방향으로 당기면 상자는 어디로 갈까요? 그 답은 힘을 방향까지 생각해서 <b>모두 더한 것</b>이 정합니다. 이것을 <b>알짜 힘</b>(net force)이라 하고 Σ𝐅 로 씁니다. Σ(시그마)는 「모두 더한다」는 기호입니다. 더하는 법은 1장에서 속도를 쪼갠 것과 같이 가로 성분과 세로 성분을 따로 더하는 것입니다.</p>
+<div class="eq">
+  <span class="eqlab">알짜 힘</span>
+  <math display="block"><mrow><mrow><mi mathvariant="normal">Σ</mi><mi>𝐅</mi></mrow><mo>=</mo><msub><mi>𝐅</mi><mn>1</mn></msub><mo>+</mo><msub><mi>𝐅</mi><mn>2</mn></msub><mo>+</mo><mo>⋯</mo></mrow></math>
+  <math display="block"><mrow><mrow><mi mathvariant="normal">Σ</mi><msub><mi>F</mi><mi>x</mi></msub></mrow><mo>=</mo><msub><mi>F</mi><mrow><mn>1</mn><mi>x</mi></mrow></msub><mo>+</mo><msub><mi>F</mi><mrow><mn>2</mn><mi>x</mi></mrow></msub><mo>+</mo><mo>⋯</mo></mrow><mspace width="2em"/><mrow><mrow><mi mathvariant="normal">Σ</mi><msub><mi>F</mi><mi>y</mi></msub></mrow><mo>=</mo><msub><mi>F</mi><mrow><mn>1</mn><mi>y</mi></mrow></msub><mo>+</mo><msub><mi>F</mi><mrow><mn>2</mn><mi>y</mi></mrow></msub><mo>+</mo><mo>⋯</mo></mrow></math>
+  <span class="note">𝐅₁, 𝐅₂ … 는 한 물체에 작용하는 개별 힘이고, F<sub>1x</sub> 는 𝐅₁ 의 가로 성분, F<sub>1y</sub> 는 세로 성분입니다. 단위는 §3 에서 정하는 N 입니다.</span>
+</div>
+<p>이 더하기가 실제 힘에 맞는지는 약속이 아니라 실험이 정합니다. 용수철 저울 두 개로 당긴 결과가 화살표를 이어 붙인 합과 맞는다는 것은 거듭 확인된 사실이고, 이 장은 그것을 받아들입니다. 다음 실험이 그 계산을 직접 해 보입니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 두 힘으로 당긴 상자의 알짜 힘</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 두 힘은 <span id="n1a"></span> N 과 <span id="n1b"></span> N 이고 서로 직각입니다. 가로 성분끼리, 세로 성분끼리 더한 값이 읽기 칸에 나옵니다. 알짜 힘의 크기는 두 크기를 그냥 더한 <span id="n1c"></span> N 이 아니라 <span id="n1d"></span> N 입니다. 방향이 다르면 크기는 그냥 더해지지 않습니다.</li>
+      <li>「두 힘 사이의 각」을 0° 로 줄이면 두 힘이 같은 방향이라 크기가 그대로 더해지고, 180° 로 벌리면 서로 맞서서 한쪽이 다른 쪽을 덜어 냅니다.</li>
+      <li>두 힘의 크기를 같게 하고 각을 180° 로 놓아 보세요. 알짜 힘이 0 이 됩니다. 힘이 두 개 작용하는데도 상자는 아무 힘도 없는 것과 똑같습니다. 이 상태가 §2 의 주제입니다.</li>
+    </ol></div>
+  <canvas id="c1" aria-label="위에서 본 상자에 두 개의 줄이 걸려 있고, 두 힘을 파랑과 초록 화살표로, 알짜 힘을 주황 화살표로 보인 그림. 두 힘이 이루는 평행사변형이 점선으로 그려진다"></canvas>
+  <div class="ctrl"><label for="fa1">힘 𝐅₁ 의 크기 (N, 오른쪽으로)</label><input type="range" id="fa1" min="0" max="20" step="1" value="8"><output id="fa1o"></output></div>
+  <div class="ctrl"><label for="fb1">힘 𝐅₂ 의 크기 (N)</label><input type="range" id="fb1" min="0" max="20" step="1" value="6"><output id="fb1o"></output></div>
+  <div class="ctrl"><label for="an1">두 힘 사이의 각 (°)</label><input type="range" id="an1" min="0" max="180" step="15" value="90"><output id="an1o"></output></div>
+  <div class="btns"><button type="button" id="rs1">처음 값으로 (8 N, 6 N, 90°)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>힘 𝐅₁</span>
+    <span><span class="sw" style="background:var(--f)"></span>힘 𝐅₂</span>
+    <span><span class="sw" style="background:var(--r)"></span>알짜 힘 Σ𝐅</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">그림은 위에서 내려다본 평면이고 𝐅₁ 은 오른쪽(+x)을 향합니다. 각은 𝐅₁ 에서 반시계 방향으로 잽니다. 막대를 움직이면 성분·크기·방향이 함께 바뀝니다.</p>
+</div>
+
+<div class="qna" data-q="화살표를 이어 붙여 더해도 된다는 것을 어떻게 아나요?">처음부터 정해진 규칙이 아니라 실험으로 알아낸 사실입니다. 용수철 저울 두 개로 같은 상자를 서로 다른 방향으로 당기고, 한 개의 저울로 두 힘의 합이 낸다고 예측한 방향과 크기만큼 당기면 상자가 똑같이 움직입니다. 이 결과가 틀린 적은 없었고, 그래서 힘을 벡터로 다룹니다.</div>
+
+<div class="bridge">알짜 힘이 0 이 되는 자리가 있다는 것을 봤습니다. 그러면 알짜 힘이 0 일 때 물체는 어떻게 움직일까요? 그다음에 0 이 아닐 때를 묻습니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>첫째 법칙 — 알짜 힘이 0 이면</h2>
+<div class="bridge">§1 은 힘을 재는 법과 더하는 법을 정했습니다. 이번 절은 가장 단순한 경우, 알짜 힘이 0 일 때 속도가 어떻게 되는지입니다. 1장 §7.2 가 빌려 쓴 문장이 여기서 이름을 얻습니다.</div>
+<p>책상 위 책을 손으로 밀면 움직이지만 손을 떼면 곧 멈춥니다. 그러니 「움직이는 것은 계속 밀어야 한다」고 생각하기 쉽고, 사람들은 아주 오랫동안 그렇게 믿었습니다. 그런데 같은 책을 얼음 위에 올려 밀면 훨씬 멀리 미끄러집니다. 바닥이 매끄러울수록 더 멀리 간다는 것은, 멈추는 까닭이 물체 자신이 아니라 바닥이 거는 무언가라는 뜻은 아닐까요? 바닥의 거칠기를 끝까지 없앴다고 생각하면 아무것도 물체를 멈추지 못합니다. 갈릴레이가 이 상상을 했고, 다음 실험이 그것을 직접 해 봅니다.</p>
+<p>실험 2 의 주인공은 얼음 위를 미끄러지는 납작한 원반, <b>퍽</b>입니다. 퍽은 크기가 정해진 하나이고, 막대 하나는 바닥이 퍽을 늦추는 힘 f 의 세기입니다(바닥이 왜 그런 힘을 내는지는 §7 에서 따집니다). 이 힘은 퍽의 움직임과 반대 방향으로 작용하다가 퍽이 멈추면 사라집니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 얼음 위를 미끄러지는 퍽</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 퍽은 속도가 일정하게 줄다가 멈춥니다. 읽기 칸의 「알짜 힘」은 0 이 아니고, 「속도 변화 ÷ 걸린 시간」(가속도)도 0 이 아닙니다. 알짜 힘이 0 이 아닐 때 가속도가 생기는 것입니다.</li>
+      <li>「바닥이 퍽을 늦추는 힘」을 0 으로 내려 보세요. 알짜 힘이 0 이 되고, 퍽은 처음 속도 그대로 줄곧 같은 속도로 갑니다. 읽기 칸의 속도와 처음 속도의 차이가 0 인지 보세요.</li>
+      <li>힘을 조금만 남겨 보세요(예 0.1 N). 퍽이 멈추기까지 오래 걸리고 더 멀리 갑니다. 얼음판의 이야기가 이 막대 한 칸입니다.</li>
+      <li>「처음 속도」를 바꾸어 같은 힘으로 멈추기까지의 시간과 거리가 어떻게 달라지는지 보세요. 읽기 칸의 마지막 줄은 1장 §4 의 넓이 계산으로 멈춘 자리를 확인합니다.</li>
+    </ol></div>
+  <canvas id="c2" aria-label="얼음 위를 오른쪽으로 미끄러지는 퍽. 아래 눈금이 퍽을 따라 뒤로 흘러가고, 파란 화살표는 속도, 주황 화살표는 알짜 힘을 보인다. 0.5 초마다 퍽의 자리를 점으로 표시한다"></canvas>
+  <div class="ctrl"><label for="f2">바닥이 퍽을 늦추는 힘 f (N)</label><input type="range" id="f2" min="0" max="1" step="0.1" value="0.5"><output id="f2o"></output></div>
+  <div class="ctrl"><label for="v2">처음 속도 (m/s)</label><input type="range" id="v2" min="1" max="4" step="0.5" value="2"><output id="v2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p2b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p2c">↺ 처음으로</button>
+    <button type="button" id="p2d">처음 값으로 (0.5 N, 2 m/s)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>속도 𝐯</span>
+    <span><span class="sw" style="background:var(--r)"></span>알짜 힘 Σ𝐅</span>
+    <span><span class="sw" style="background:var(--d)"></span>0.5 초마다의 자리</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">퍽은 오른쪽으로 갑니다. 퍽이 멈추거나 <span id="n2e"></span> 초가 지나면 잠시 쉬었다가 처음부터 다시 출발합니다. 막대를 움직이면 퍽은 처음부터 다시 출발합니다.</p>
+</div>
+
+<p>이 결과에 이름을 붙입니다. 알짜 힘이 0 이면 정지해 있던 물체는 계속 정지해 있고, 움직이던 물체는 같은 방향으로 같은 속도로 계속 갑니다. 곧 알짜 힘이 0 이면 가속도가 0 입니다. 이것이 <b>뉴턴의 제1법칙</b>, 또는 <b>관성의 법칙</b>입니다. 물체가 자기 속도를 그대로 지키려는 성질을 <b>관성</b>(inertia)이라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">제1법칙</span>
+  <math display="block"><mrow><mrow><mi mathvariant="normal">Σ</mi><mi>𝐅</mi></mrow><mo>=</mo><mn>0</mn><mo>⟹</mo><mi>𝐚</mi><mo>=</mo><mn>0</mn></mrow></math>
+  <span class="note">왼쪽의 0 은 「알짜 힘 벡터가 0」, 오른쪽의 0 은 「가속도 벡터가 0」입니다. 속도 𝐯 의 크기도 방향도 바뀌지 않는다는 뜻입니다.</span>
+</div>
+<p>1장 <a href="./0002-phys01-kinematics.html#sec7b">§7.2</a> 는 힘을 처음 쓰면서 「알짜 힘이 0 이면 속도가 더는 변하지 않는다」를 빌려 왔습니다. 바로 이 문장이고, 이제 이름을 가졌습니다. 정지해 있는 것과 일정한 속도로 가는 것은 둘 다 가속도가 0 인 상태이고, 법칙은 둘을 구분하지 않습니다. 알짜 힘이 0 인지 아닌지가 속도를 지키느냐 바꾸느냐를 가른다는 것이 이 절의 결론입니다. 바닥이 퍽을 왜 그 크기의 힘으로 늦추는지는 §7 에서, 그 힘으로 속도가 얼마나 빨리 줄어드는지는 §3 에서 정합니다.</p>
+<p>한 가지 조건이 붙습니다. 이 법칙은 아무 자리에서나 바라본다고 맞는 것이 아닙니다. 급히 출발하는 기차 안에서 식탁 위 공을 보면, 아무도 밀지 않았는데 공이 뒤로 굴러갑니다. 알짜 힘이 0 인데 가속도가 생긴 것처럼 보입니다. 법칙이 맞아 보이는 자리에서 바라본 틀을 <b>관성 기준틀</b>이라 하고, 땅 위의 우리는 이 장에서 그것으로 다루어도 충분합니다(지구는 자전하고 공전하지만 그 가속도는 g 에 비하면 아주 작습니다). 땅에 대해 일정한 속도로 달리는 기차도 관성 기준틀이고, 1장 §7.1 에서 보트의 속도를 더하던 바로 그 기준들입니다. 가속하는 기차 안은 관성 기준틀이 아니어서 이 법칙이 그대로 맞지 않습니다.</p>
+
+<div class="qna" data-q="달리는 버스가 급정거할 때 몸이 앞으로 쏠리는 것은 힘 때문이 아닌가요?">버스는 급히 속도를 줄이고, 몸은 아무도 당기지 않으니 처음 속도 그대로 앞으로 가려고 합니다. 이것이 관성입니다. 버스 안에서 바라보면 몸이 힘을 받아 쏠리는 것처럼 느끼지만, 땅에서 보면 몸은 알짜 힘이 0 이어서 같은 속도로 나아가는 중이고 버스가 느려진 것입니다. 앞 좌석이나 안전띠가 몸을 막으면 그 막는 힘이 몸의 속도를 줄입니다.</div>
+
+<div class="bridge">알짜 힘이 0 이면 속도가 그대로라는 것을 봤습니다. 이번에는 0 이 아닐 때, 물체가 어떻게 달라지는지입니다. 힘이 속도를 얼마나 바꾸는가가 이 장의 중심 규칙입니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>둘째 법칙 — 알짜 힘, 질량, 가속도</h2>
+<div class="bridge">§2 는 알짜 힘이 0 일 때만 말했습니다. 이 절은 0 이 아닐 때입니다. 실험 2 에서 알짜 힘이 있자 가속도가 생긴 것을 이미 봤으니, 이제 그 크기가 무엇에 달려 있는지 찾습니다.</div>
+<p>쇼핑카트를 빈 채로 밀 때와 짐을 가득 싣고 밀 때를 떠올려 보세요. 같은 힘으로 밀어도 빈 카트가 훨씬 빨리 빨라집니다. 또 같은 카트를 세게 밀수록 더 빨리 빨라집니다. 가속도는 힘이 클수록 커지고, 「무거울수록」 작아집니다. 여기서 두 번째 막힘이 나옵니다. 「무겁다」는 느낌 말고, 같은 힘에 가속이 얼마나 덜 되는지를 재는 <b>양</b>이 필요합니다. 그 양에 붙이는 이름이 <b>질량</b>(mass) m 입니다. 같은 힘을 줄 때 가속도가 반이면 질량이 두 배라고 정하고, 단위는 표준이 되는 물체 하나를 1 kg 으로 두어 거기에 맞춥니다.</p>
+<p>질량을 정했으니 이제 힘과 질량과 가속도 사이의 관계를 직접 만져서 찾아봅니다. 얼음 위의 퍽(위에서 내려다본 모습)에 일정한 힘을 한 방향으로 가하고, 힘의 세기와 방향과 질량을 바꿉니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 일정한 힘으로 미는 얼음 위 퍽</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>읽기 칸이 「속도 변화 ÷ 걸린 시간」(재어 본 가속도)과 「힘 ÷ 질량」을 나란히 보입니다. 둘이 어느 때나 같은지 보세요. 가로 성분과 세로 성분 각각에서 그렇습니다.</li>
+      <li>힘의 세기를 두 배로 하면 가속도가 몇 배가 되나요? 질량을 두 배로 하면 몇 배가 되나요?</li>
+      <li>힘의 방향을 바꾸면 가속도의 방향이 따라 바뀝니다. 퍽의 자리를 찍은 점들이 늘 힘의 방향으로 직선을 이루고, 점 사이가 갈수록 벌어집니다(1장의 등가속도 운동).</li>
+      <li>「1 N · 1 kg 으로」 단추를 눌러 보세요. 가속도는 몇 m/s² 입니까?</li>
+    </ol></div>
+  <canvas id="c3" aria-label="위에서 본 얼음판 위의 퍽. 시작 자리에서 힘의 방향으로 직선을 그리며 가속하고, 0.5 초마다의 자리가 점으로 찍힌다. 주황 화살표는 힘, 파란 화살표는 속도"></canvas>
+  <div class="ctrl"><label for="F3">힘의 크기 F (N)</label><input type="range" id="F3" min="0.5" max="10" step="0.5" value="10"><output id="F3o"></output></div>
+  <div class="ctrl"><label for="p3">힘의 방향 (+x 에서 반시계로, °)</label><input type="range" id="p3" min="0" max="345" step="15" value="30"><output id="p3o"></output></div>
+  <div class="ctrl"><label for="m3">질량 m (kg)</label><input type="range" id="m3" min="0.5" max="5" step="0.5" value="2"><output id="m3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p3b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p3c">↺ 처음으로</button>
+    <button type="button" id="p3d">처음 값으로 (10 N, 30°, 2 kg)</button>
+    <button type="button" id="p3e">1 N · 1 kg 으로 (0°)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>힘 𝐅</span>
+    <span><span class="sw" style="background:var(--b)"></span>속도 𝐯</span>
+    <span><span class="sw" style="background:var(--d)"></span>0.5 초마다의 자리</span>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">마찰과 공기 저항은 없고, 힘은 시작부터 같은 세기·같은 방향으로 계속 작용합니다. <span id="n3e"></span> 초가 지나면 잠시 쉬었다가 처음부터 다시 출발합니다. 막대를 움직이면 퍽은 처음부터 다시 출발합니다.</p>
+</div>
+
+<p>실험이 보인 것은 이렇습니다. 가속도는 알짜 힘에 비례하고 질량에 반비례하며, 방향은 알짜 힘의 방향입니다. 이것이 <b>뉴턴의 제2법칙</b>입니다. 힘의 세기를 용수철로 따로 재고(§1) 같은 물체에 여러 힘을 주어 가속도를 재 보면 비례 관계가 정확히 나온다는 점이 이 법칙이 약속이 아니라 실험으로 확인된 사실이라는 근거입니다.</p>
+<div class="eq">
+  <span class="eqlab">제2법칙</span>
+  <math display="block"><mrow><mrow><mi mathvariant="normal">Σ</mi><mi>𝐅</mi></mrow><mo>=</mo><mi>m</mi><mi>𝐚</mi></mrow><mspace width="2em"/><mrow><mi>𝐚</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">Σ</mi><mi>𝐅</mi></mrow><mi>m</mi></mfrac></mrow></math>
+  <span class="note">Σ𝐅 는 §1 의 알짜 힘, m 은 질량(kg), 𝐚 는 1장의 가속도입니다. 두 식은 같은 말입니다.</span>
+</div>
+<p>이 식이 비례상수 없이 깔끔하게 서도록 힘의 단위를 정합니다. 질량 1 kg 인 물체에 1 m/s² 의 가속도를 만드는 알짜 힘의 세기를 <b>1 뉴턴(N)</b>이라 합니다. 곧 1 N = 1 kg·m/s² 입니다. 실험 3 의 「1 N · 1 kg」 단추가 바로 그 정의를 보여 줍니다. 용수철 저울의 눈금은 이 정의에 맞추어 새겨 둡니다. 1장 §7.2 가 단위로 먼저 쓴 N 이 이것입니다.</p>
+<p>식은 벡터 식이어서 성분별로 읽을 수 있습니다. 가로 힘은 가로 가속도만, 세로 힘은 세로 가속도만 만듭니다. 이것이 실험 3 의 읽기 칸이 성분마다 따로 맞는 까닭이고, 1장 §6.1 에서 가로 속도가 변하지 않고 세로 속도만 변하던 까닭이기도 합니다. 가로로 힘이 없었고 세로로만 중력이 있었기 때문입니다.</p>
+<div class="eq">
+  <span class="eqlab">성분별로 읽기</span>
+  <math display="block"><mrow><mrow><mi mathvariant="normal">Σ</mi><msub><mi>F</mi><mi>x</mi></msub></mrow><mo>=</mo><mi>m</mi><msub><mi>a</mi><mi>x</mi></msub></mrow><mspace width="2em"/><mrow><mrow><mi mathvariant="normal">Σ</mi><msub><mi>F</mi><mi>y</mi></msub></mrow><mo>=</mo><mi>m</mi><msub><mi>a</mi><mi>y</mi></msub></mrow></math>
+  <span class="note">한 방향의 힘은 그 방향의 가속도만 정합니다.</span>
+</div>
+
+<div class="qna" data-q="F = ma 는 힘의 정의인가요, 법칙인가요?">둘이 섞여 있습니다. 힘의 세기를 용수철 저울로 따로 재는 방법(§1)과 질량을 재는 방법이 이미 있어서, 가속도가 힘에 정확히 비례하고 질량에 반비례한다는 것은 실험으로 확인된 사실, 곧 법칙입니다. 반면 1 N 이라는 이름을 어떻게 붙일지는 약속이어서, 1 kg 에 1 m/s² 를 주는 힘을 1 N 으로 정해 식에 비례상수가 남지 않게 했습니다.</div>
+
+<div class="bridge">1장 §5 가 남긴 물음이 이제 풀릴 준비를 마쳤습니다. 힘이 있고, 질량이 있고, 둘을 이어 주는 식이 있습니다. 떨어지는 공에 작용하는 힘은 무엇이고, 그것은 질량에 어떻게 달려 있을까요?</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>무게 — 무거운 공은 왜 더 빨리 떨어지지 않는가</h2>
+<div class="bridge">1장 §5 는 공기가 없으면 무거운 공도 가벼운 공도 같은 가속도 g 로 떨어진다는 사실을 받아 두고 「왜」는 이 장으로 미뤘습니다. 이 절이 그 빚을 갚습니다.</div>
+<p>물음을 다시 적습니다. 지구는 무거운 공을 더 세게 당길 것 같은데, 그런데도 두 공은 나란히 떨어집니다. 먼저 이름부터 정합니다. 지구가 물체를 아래로 당기는 힘을 <b>무게</b>(weight) W 라 합니다. 1장 §7.2 가 두었던 mg 가 바로 이 무게였는데, 그 식을 어떻게 알 수 있는지는 아직 말하지 않았습니다. 이제 말할 수 있습니다.</p>
+<p>논리는 두 단계입니다. 첫째, 1장에서 본 사실은 공기가 없으면 질량이 달라도 낙하 가속도가 모두 g 로 같다는 것입니다. 둘째, 떨어지는 공에 작용하는 힘은 무게 하나뿐이므로 제2법칙(§3)이 W = m g 를 말합니다. 이렇게 나온 식은 직관과 어긋나지 않습니다. 질량이 두 배이면 무게도 두 배입니다. 무거운 공은 정말 더 세게 당겨지고, 그 두 배의 힘을 두 배의 질량이 나누어 받기 때문에 가속도는 변하지 않는 것입니다.</p>
+<div class="eq">
+  <span class="eqlab">무게</span>
+  <math display="block"><mrow><mi>W</mi><mo>=</mo><mi>m</mi><mi>g</mi></mrow><mspace width="2em"/><mrow><mi>a</mi><mo>=</mo><mfrac><mi>W</mi><mi>m</mi></mfrac><mo>=</mo><mfrac><mrow><mi>m</mi><mi>g</mi></mrow><mi>m</mi></mfrac><mo>=</mo><mi>g</mi></mrow></math>
+  <span class="note">W 는 무게(N), m 은 질량(kg), g 는 중력가속도(m/s²)입니다. m 이 약분되어 사라지는 것이 「질량과 무관한 낙하」의 이유입니다.</span>
+</div>
+<p>그런데 이 논리는 1장의 관찰에서 출발했으므로 한 번은 따로 확인해야 합니다. 같은 무게를 낙하와 상관없는 방법으로 재면 정말 W = m g 가 나올까요? 길이 있습니다. §1 의 용수철 저울에 공을 매달아 가만히 두면 알짜 힘이 0 이어서(§2) 용수철이 당기는 힘이 공의 무게와 같아집니다. 용수철은 낙하를 모르는 독립된 자입니다. 다음 실험은 질량 m 인 물체를 저울에 달아 용수철이 당기는 힘을 읽고, 몇 초 뒤 용수철을 떼어 떨어뜨립니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 용수철 저울에 달았다가 떼어 떨어뜨리기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 공은 용수철에 달려 흔들리다 가라앉습니다. 읽기 칸의 「용수철이 당기는 힘」이 「무게 m g」와 같아지는지 보세요. 공이 가라앉기 전에는 알짜 힘이 0 이 아니어서 둘이 다릅니다.</li>
+      <li>「질량」 막대를 바꾸어 보세요. 늘어난 길이도 용수철이 당기는 힘도 질량에 비례하는데, 「저울의 힘 ÷ 질량」은 늘 같은 값입니다.</li>
+      <li>용수철을 떼고 나면 읽기 칸이 낙하 가속도를 「속도 변화 ÷ 걸린 시간」으로 재어 「저울의 힘 ÷ 질량」과 견줍니다. 저울이 잰 힘을 질량으로 나눈 값이 낙하 가속도와 같은지 보세요.</li>
+      <li>「중력가속도 g」를 달의 값(1.6 m/s²)으로 바꾸면 무게는 어떻게 되고 질량은 어떻게 되나요?</li>
+    </ol></div>
+  <canvas id="c4" aria-label="천장에 매달린 용수철에 공이 달려 있고 왼쪽에 높이 눈금이 있다. 몇 초 뒤 용수철을 떼면 공이 땅으로 떨어진다. 파란 화살표는 용수철이 당기는 힘, 분홍 화살표는 무게"></canvas>
+  <div class="ctrl"><label for="g4">중력가속도 g (달 1.6 · 지구 9.8)</label><input type="range" id="g4" min="1.6" max="24.8" step="0.2" value="9.8"><output id="g4o"></output></div>
+  <div class="ctrl"><label for="m4">질량 m (kg)</label><input type="range" id="m4" min="0.5" max="4" step="0.5" value="2"><output id="m4o"></output></div>
+  <div class="btns">
+    <button type="button" id="p4a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p4b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p4c">↺ 처음으로</button>
+    <button type="button" id="p4d">처음 값으로 (9.8 m/s², 2 kg)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>용수철이 당기는 힘</span>
+    <span><span class="sw" style="background:var(--p)"></span>무게 m g</span>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">용수철은 처음에 늘이지 않은 길이 <span id="n4l"></span> m 로 달려 있고 늘어난 길이 1 m 당 <span id="n4k"></span> N 의 힘으로 되당깁니다. 공이 달린 채 <span id="n4h"></span> 초가 지나면 용수철을 떼고, 땅에 닿으면 잠시 쉬었다가 처음부터 다시 시작합니다. 막대를 움직이면 처음부터 다시 시작합니다.</p>
+</div>
+
+<p>두 방법이 같은 값을 준다는 것이 이 절의 결론입니다. 무게는 질량에 비례하고 그 비례상수가 g 입니다. 이 식에서 질량과 무게를 구별해야 하는 까닭도 나옵니다. <b>질량</b>(kg)은 물체에 붙은 고유한 양이어서 달에 가도 변하지 않고, <b>무게</b>(N)는 g 에 비례해서 달에서는 줄어듭니다. 체중계 눈금이 kg 으로 쓰여 있어도 사실은 질량이 아니라 체중계가 몸을 받치는 힘을 g 로 나눈 값입니다.</p>
+
+<div class="qna" data-q="엘리베이터가 올라가기 시작하면 체중계 눈금이 커지는 까닭은 무엇인가요?">체중계가 몸을 받치는 힘을 N 이라 하면 몸에 작용하는 힘은 위로 N, 아래로 무게 m g 입니다. 엘리베이터가 위로 가속도 a 로 출발하면 제2법칙에서 N − m g = m a, 곧 N = m (g + a) 가 되어 정지해 있을 때의 m g 보다 큽니다. 체중계 눈금은 N 을 읽기 때문에 커 보이고, 몸의 질량이 변한 것은 아닙니다.</div>
+
+<div class="bridge">힘이 속도를 어떻게 바꾸는지 알았으니, 힘 하나를 이번에는 그 힘을 내는 쪽에서 봅니다. 손으로 벽을 밀면 손이 아픈 것은 왜일까요?</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>셋째 법칙 — 힘은 둘이 짝으로 나타난다</h2>
+<div class="bridge">§4 까지는 한 물체에 작용하는 힘만 봤습니다. 힘은 어디선가 와야 하니, 이번에는 힘을 주는 쪽을 봅니다. 벽을 손으로 밀면 손이 아픈 까닭이 이 절의 주제입니다.</div>
+<p>얼음 위에 서서 벽을 밀면 몸이 뒤로 밀려납니다. 벽은 움직이지 않는데 몸이 왜 움직일까요? 벽이 나를 밀었기 때문입니다. 내가 벽을 미는 힘이 있으면, 같은 순간 벽이 나를 미는 힘이 함께 있습니다. 하나의 힘은 항상 두 물체 사이에 있는 것이어서, 한쪽만 있는 힘은 없습니다. 이 짝의 규칙은 이렇습니다. 물체 A 가 물체 B 에 가하는 힘을 𝐅<sub>AB</sub> 라 하면, 같은 순간 B 가 A 에 가하는 힘 𝐅<sub>BA</sub> 는 크기가 같고 방향이 반대입니다. 이것이 <b>뉴턴의 제3법칙</b>이고, 두 힘을 <b>작용과 반작용</b>이라 합니다. 어느 쪽이 작용이고 어느 쪽이 반작용인지는 이름일 뿐이고 둘은 같은 순간에 함께 생깁니다.</p>
+<div class="eq">
+  <span class="eqlab">제3법칙</span>
+  <math display="block"><mrow><msub><mi>𝐅</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>=</mo><mo>−</mo><msub><mi>𝐅</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></mrow></math>
+  <span class="note">𝐅<sub>AB</sub> 는 A 가 B 에 가하는 힘, 𝐅<sub>BA</sub> 는 B 가 A 에 가하는 힘입니다.</span>
+</div>
+<p>이 법칙에서 흔히 두 가지 의문이 생깁니다. 첫째, 크기가 같고 방향이 반대인 두 힘이면 서로 지워져 아무 일도 안 일어나야 하지 않을까요? 아닙니다. 두 힘은 <b>서로 다른 물체</b>에 작용합니다. 한 물체의 움직임을 정하는 것은 그 물체에 작용하는 힘의 합(§1)이어서, 반작용은 상대 물체의 알짜 힘에 들어가고 내 알짜 힘에는 들어가지 않습니다. 둘째, 몸집이 큰 쪽이 더 세게 밀지 않을까요? 아닙니다. 힘은 늘 같고, 질량이 다르니 가속도가 다를 뿐입니다(§3). 다음 실험이 이 둘을 한 번에 보입니다.</p>
+<p>얼음 위에 두 물체 A, B 가 맞닿아 있고 그 사이에 줄여 놓은 용수철이 있습니다. 용수철이 펴지는 동안 두 몸을 반대 방향으로 밉니다. 질량과 용수철을 줄인 길이를 바꾸어 보세요. 용수철이 펴지는 시간이 짧아 화면은 그 동안만 느리게 흘러갑니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 용수철로 서로를 미는 얼음 위의 두 몸</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>읽기 칸의 「A 가 받는 힘」과 「B 가 받는 힘」을 보세요. 크기는 같고 부호만 반대입니다. 몸의 질량이 서로 달라도 그렇습니다.</li>
+      <li>그런데 두 몸은 같은 속도로 가지 않습니다. 질량이 작은 쪽의 가속도가 더 큽니다. 읽기 칸의 「가속도의 비」는 질량의 거꾸로 비와 같은지 보세요.</li>
+      <li>질량을 서로 같게 놓으면 두 몸은 거울에 비춘 것처럼 대칭으로 움직입니다.</li>
+      <li>용수철이 다 펴져 몸이 떨어지고 나면 힘이 없어집니다. 두 몸은 어떻게 움직이나요? §2 의 법칙이 그대로 보입니다.</li>
+    </ol></div>
+  <canvas id="c5" aria-label="얼음 위에서 가운데의 줄인 용수철이 펴지며 왼쪽 몸 A 와 오른쪽 몸 B 를 반대 방향으로 미는 그림. 두 몸에 걸리는 힘이 같은 길이의 주황 화살표로 그려지고, 속도는 파란 화살표"></canvas>
+  <div class="ctrl"><label for="ma5">몸 A 의 질량 (kg)</label><input type="range" id="ma5" min="0.5" max="4" step="0.5" value="1"><output id="ma5o"></output></div>
+  <div class="ctrl"><label for="mb5">몸 B 의 질량 (kg)</label><input type="range" id="mb5" min="0.5" max="4" step="0.5" value="3"><output id="mb5o"></output></div>
+  <div class="ctrl"><label for="s5">용수철을 줄인 길이 (m)</label><input type="range" id="s5" min="0.1" max="0.5" step="0.05" value="0.3"><output id="s5o"></output></div>
+  <div class="btns">
+    <button type="button" id="p5a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p5b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p5c">↺ 처음으로</button>
+    <button type="button" id="p5d">처음 값으로 (1 kg, 3 kg, 0.3 m)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>몸이 받는 힘</span>
+    <span><span class="sw" style="background:var(--b)"></span>속도</span>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">마찰은 없고 용수철은 줄인 길이에 비례하는 힘(늘이거나 줄인 길이 1 m 당 <span id="n5k"></span> N)으로 두 몸을 밉니다. <span id="n5e"></span> 초가 지나면 잠시 쉬었다가 처음부터 다시 시작합니다. 막대를 움직이면 처음부터 다시 시작합니다.</p>
+</div>
+
+<p>실험이 보인 것은 이렇습니다. 용수철은 두 몸에 같은 크기의 힘을 반대 방향으로 가했고, 그 결과로 가벼운 쪽이 더 크게 가속했습니다. 읽기 칸에서 두 몸의 「질량 × 가속도」를 따로 재어 보면 크기가 같고 부호가 반대입니다. 읽기 칸 끝줄에서 「질량 × 속도」를 두 몸에서 각각 구하면 크기가 같고 부호가 반대입니다. 이 곱에 이름을 붙이는 일은 4장 「운동량」의 몫입니다.</p>
+
+<div class="qna" data-q="말이 수레를 끌 때 수레도 말을 같은 힘으로 당기면 왜 수레가 움직이나요?">수레와 말은 서로를 같은 크기로 당기지만, 수레의 움직임은 수레에 작용하는 힘의 합이 정합니다. 수레에는 말이 당기는 힘이 앞으로 걸리고, 말에는 수레가 당기는 힘이 뒤로 걸리는 동시에 땅이 발굽을 앞으로 미는 힘이 걸립니다. 말은 땅을 뒤로 밀어 그 반작용으로 앞으로 나아가고, 수레에는 앞으로 당기는 힘이 뒤로 가는 마찰보다 클 때 가속도가 생깁니다.</div>
+
+<div class="bridge">힘은 짝이라는 것까지 알았습니다. 이제 힘의 종류를 둘 더 이름 붙이고(수직항력, 장력), 문제를 푸는 방법 하나를 세웁니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>자유물체도 — 수직항력과 장력</h2>
+<div class="bridge">§5 의 짝 규칙은 접촉하고 있는 두 물체 사이에도 힘이 생긴다는 뜻입니다. 이 절은 그런 접촉 힘 둘을 이름 붙이고, 여러 힘이 얽힌 문제를 푸는 방법을 정합니다.</div>
+<p>책상 위 책은 지구가 아래로 당기는데도 가라앉지 않습니다. 알짜 힘이 0 이어서(§2) 아래로 당기는 무게와 같은 크기의 위쪽 힘이 어딘가에서 와야 하는데, 그 힘을 내는 것은 책상입니다. 책이 책상을 누르면 책상 표면이 눈에 보이지 않을 만큼 찌그러지고, 찌그러진 면이 용수철처럼 책을 되밉니다(§5). 접촉면에 수직으로 면이 물체를 미는 힘을 <b>수직항력</b>(normal force) N 이라 합니다. 크기가 정해진 수가 아니라 상황이 정한다는 것이 중요합니다. 위에서 손으로 누르면 더 커지고 줄로 끌어 올리면 작아집니다.</p>
+<p>줄도 힘을 냅니다. 줄이 물체를 당기는 힘을 <b>장력</b>(tension) T 라 하고 방향은 줄을 따라 줄이 매달린 쪽으로 향합니다. 줄은 당길 수만 있고 밀 수는 없습니다.</p>
+<p>이런 힘이 여럿 얽힌 문제를 풀 때는 순서가 있습니다. 먼저 <b>한 물체만</b> 고릅니다. 그 물체에 작용하는 힘을 전부 화살표로 그립니다(다른 물체가 이 물체에 가하는 힘만 그리고, 이 물체가 남에게 가하는 힘은 그리지 않습니다). 좌표축을 정해 성분별로 §3 의 식을 씁니다. 이렇게 한 물체와 그에 작용하는 힘만 그린 그림이 <b>자유물체도</b>(free-body diagram)입니다. 다음 실험에서 줄이 상자를 비스듬히 위로 당기면 자유물체도에 힘이 셋(무게, 수직항력, 장력)이 나타납니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 줄로 비스듬히 당기는 얼음 위 상자</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 줄이 위로 당기는 성분이 무게보다 작아 상자는 바닥에 그대로 놓입니다. 읽기 칸의 「수직항력」은 무게 m g 가 아니라 m g 에서 줄의 위쪽 성분을 뺀 값입니다.</li>
+      <li>「줄의 각도」를 키워 보세요. 가로 힘이 줄어 가로 가속도가 작아지고, 수직항력도 줄어듭니다.</li>
+      <li>「줄의 힘」을 키워 줄의 위쪽 성분이 무게와 같아지는 자리를 찾아 보세요. 수직항력이 0 이 되고, 그 너머에서는 상자가 바닥을 떠나 위로도 가속합니다. 읽기 칸이 바닥을 떠나게 하는 줄의 힘을 알려 줍니다.</li>
+      <li>세로 방향의 「N + 위쪽 성분 − 무게」(세로 알짜 힘)가 바닥에 놓여 있는 동안 0 인지 보세요.</li>
+    </ol></div>
+  <canvas id="c6" aria-label="얼음 위의 상자에 비스듬히 위로 당기는 줄의 힘, 아래로 향하는 무게, 위로 향하는 수직항력이 그려진 그림. 바닥의 눈금은 상자가 움직일수록 뒤로 흘러간다"></canvas>
+  <div class="ctrl"><label for="m6">상자의 질량 m (kg)</label><input type="range" id="m6" min="1" max="8" step="1" value="4"><output id="m6o"></output></div>
+  <div class="ctrl"><label for="T6">줄의 힘 T (N)</label><input type="range" id="T6" min="0" max="60" step="2" value="20"><output id="T6o"></output></div>
+  <div class="ctrl"><label for="th6">줄의 각도 (바닥에서 위로, °)</label><input type="range" id="th6" min="0" max="80" step="5" value="30"><output id="th6o"></output></div>
+  <div class="btns">
+    <button type="button" id="p6a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p6b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p6c">↺ 처음으로</button>
+    <button type="button" id="p6d">처음 값으로 (4 kg, 20 N, 30°)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>줄의 힘 T</span>
+    <span><span class="sw" style="background:var(--b)"></span>수직항력 N</span>
+    <span><span class="sw" style="background:var(--p)"></span>무게 m g</span>
+  </div>
+  <div class="read" id="r6"></div>
+  <p class="where">바닥에는 마찰이 없고 줄의 힘은 시작부터 같은 세기·같은 각도로 계속 당깁니다. <span id="n6e"></span> 초가 지나면 잠시 쉬었다가 처음부터 다시 시작합니다. 막대를 움직이면 처음부터 다시 시작합니다. 화살표는 힘의 세기에 비례하는 길이로 그렸습니다.</p>
+</div>
+
+<div class="eq">
+  <span class="eqlab">자유물체도에서 얻은 식 (바닥에 놓여 있을 때)</span>
+  <math display="block"><mrow><mi>T</mi><mi>cos</mi><mo>&#x2061;</mo><mspace width="0.17em"/><mi>θ</mi><mo>=</mo><mi>m</mi><msub><mi>a</mi><mi>x</mi></msub></mrow><mspace width="2em"/><mrow><mi>N</mi><mo>+</mo><mi>T</mi><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.17em"/><mi>θ</mi><mo>−</mo><mi>m</mi><mi>g</mi><mo>=</mo><mn>0</mn></mrow></math>
+  <span class="note">가로(x)와 세로(y)로 나누어 §3 의 식을 썼습니다. 세로에서 N = m g − T sinθ 가 나오고, 바닥에 놓여 있는 동안 세로 가속도는 0 입니다.</span>
+</div>
+
+<p>이 식에서 흔한 오해 하나를 짚습니다. 책상 위의 책에서 아래로 향하는 무게와 위로 향하는 수직항력은 크기가 같고 방향이 반대여서 제3법칙의 짝처럼 보입니다. 그러나 둘은 짝이 아닙니다. 둘은 <b>같은 물체</b>(책)에 작용하는 힘이고, 제3법칙의 짝은 서로 다른 두 물체에 걸립니다(§5). 책에 걸린 무게의 짝은 책이 지구를 당기는 힘이고, 책에 걸린 수직항력의 짝은 책이 책상을 누르는 힘입니다. 둘의 크기가 같은 것은 제3법칙 때문이 아니라 책이 가만히 있어 알짜 힘이 0 이기 때문이고, 실험 6 처럼 줄이 위로 당기기 시작하면 두 힘은 더는 같지 않습니다.</p>
+
+<div class="qna" data-q="수직항력은 늘 무게와 같은 것 아닌가요?">책상 위에 가만히 놓인 책처럼 위아래로 다른 힘이 없을 때만 같습니다. 줄이 위로 비스듬히 당기면 수직항력은 m g 보다 작아지고(N = m g − T sinθ), 위에서 손으로 누르면 m g 보다 커집니다. 수직항력은 「세로 방향 알짜 힘이 0 이 되도록」 면이 알아서 내는 힘이어서, 문제에서는 늘 세로 방향 식을 써서 구합니다.</div>
+
+<div class="bridge">실험 2 에서 바닥이 퍽을 늦추는 힘을 막대로 줬습니다. 이제 바닥이 그런 힘을 내는 규칙, 곧 마찰을 정리할 때입니다. 마찰의 크기가 바로 이 절의 수직항력에 달려 있습니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>마찰 — 정지와 미끄러짐</h2>
+<div class="bridge">§6 이 이름 붙인 수직항력이 이 절에서 쓰입니다. 두 면이 맞닿아 서로 밀며 미끄러지지 않으려는 힘이 마찰이고, 그 크기를 정하는 수가 수직항력입니다.</div>
+<p>무거운 상자를 바닥에서 밀어 본 적이 있나요? 살살 밀면 꿈쩍도 안 합니다. 더 세게 밀어도 아직 안 움직입니다. 그러다 어느 순간 갑자기 움직이기 시작하고, 일단 움직이기 시작하면 오히려 조금 쉬워집니다. 이 이야기에는 규칙이 두 개 들어 있습니다.</p>
+<p>상자가 안 움직이는 동안은 알짜 힘이 0 입니다(§2). 내가 미는 힘과 같은 크기의 반대 방향 힘이 바닥에서 와서 맞서고 있다는 뜻입니다. 이 힘이 <b>정지마찰력</b>(static friction) f<sub>s</sub> 입니다. 내가 더 세게 밀면 이 힘도 같이 커지다가, 어떤 한계를 넘으면 더는 맞서지 못해 상자가 미끄러집니다. 미끄러지는 동안 바닥이 거는 힘이 <b>운동마찰력</b>(kinetic friction) f<sub>k</sub> 이고, 한계보다 작습니다. 두 힘의 크기를 정하는 것은 두 면 사이에 서로 얼마나 세게 눌려 있는가, 곧 수직항력 N 입니다(§6). 눌리는 힘이 두 배이면 마찰도 두 배입니다. 그리고 면의 재질에 따라 정해지는 수 μ(뮤)를 <b>마찰계수</b>라 하고 정지에서는 μ<sub>s</sub>, 미끄러질 때는 μ<sub>k</sub> 로 씁니다. μ 는 힘 둘의 비율이어서 단위가 없습니다.</p>
+<div class="eq">
+  <span class="eqlab">마찰의 규칙 (실험으로 얻은 근사)</span>
+  <math display="block"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>≤</mo><msub><mi>μ</mi><mi>s</mi></msub><mi>N</mi></mrow><mspace width="2em"/><mrow><msub><mi>f</mi><mi>k</mi></msub><mo>=</mo><msub><mi>μ</mi><mi>k</mi></msub><mi>N</mi></mrow><mspace width="2em"/><mrow><msub><mi>μ</mi><mi>k</mi></msub><mo>≤</mo><msub><mi>μ</mi><mi>s</mi></msub></mrow></math>
+  <span class="note">정지마찰력은 가한 힘과 같은 크기이고 한계 μ<sub>s</sub>N 을 넘지 못합니다. 운동마찰력은 속도의 반대 방향으로 작용합니다. 이 식은 실제 표면을 단순화한 모형이고, 접촉 넓이와는 거의 상관없습니다.</span>
+</div>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 바닥 위 상자를 점점 세게 밀기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>미는 힘이 0 에서 서서히 커집니다. 상자가 가만있는 동안 오른쪽 그래프의 점은 마찰력이 미는 힘과 같다는 선 위(대각선)를 따라 올라갑니다.</li>
+      <li>미는 힘이 한계 μ<sub>s</sub>N 에 닿는 순간 상자가 미끄러지기 시작하고, 마찰력은 곧바로 μ<sub>k</sub>N 으로 떨어집니다. 미끄러지기 시작한 때의 힘을 읽기 칸이 한계와 견줍니다.</li>
+      <li>「최종 미는 힘」을 한계 아래로 낮추면 상자는 끝까지 버팁니다. 정지마찰은 미는 만큼만 맞서는 힘입니다.</li>
+      <li>「질량」을 키우면 한계도 같이 커집니다. 한계가 N 에 비례하기 때문입니다.</li>
+    </ol></div>
+  <canvas id="c7" aria-label="왼쪽은 바닥 위 상자와 미는 힘 마찰력 화살표, 오른쪽은 미는 힘에 대한 마찰력 그래프. 미는 힘과 같은 대각선을 따라 오르다 한계에서 꺾여 내려오는 곡선이 그려진다"></canvas>
+  <div class="ctrl"><label for="F7">최종 미는 힘 (N, 1 초에 <span id="n7r"></span> N 씩 서서히)</label><input type="range" id="F7" min="10" max="120" step="2" value="80"><output id="F7o"></output></div>
+  <div class="ctrl"><label for="m7">상자의 질량 m (kg)</label><input type="range" id="m7" min="2" max="20" step="1" value="10"><output id="m7o"></output></div>
+  <div class="ctrl"><label for="ms7">정지마찰계수 μ<sub>s</sub></label><input type="range" id="ms7" min="0.3" max="0.9" step="0.05" value="0.5"><output id="ms7o"></output></div>
+  <div class="ctrl"><label for="mk7">운동마찰계수 μ<sub>k</sub></label><input type="range" id="mk7" min="0.1" max="0.8" step="0.05" value="0.3"><output id="mk7o"></output></div>
+  <div class="btns">
+    <button type="button" id="p7a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p7b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p7c">↺ 처음으로</button>
+    <button type="button" id="p7d">처음 값으로 (80 N, 10 kg, 0.5, 0.3)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>미는 힘</span>
+    <span><span class="sw" style="background:var(--b)"></span>마찰력</span>
+    <span><span class="sw" style="background:var(--d)"></span>정지마찰의 한계 μ<sub>s</sub>N</span>
+  </div>
+  <div class="read" id="r7"></div>
+  <p class="where">바닥은 수평이고 상자는 오른쪽으로만 움직입니다. 미는 힘은 0 에서 1 초에 위의 값씩 서서히 커지다가 최종 값에서 일정해집니다. 최종 값에 닿고 <span id="n7e"></span> 초가 지나면 잠시 쉬었다가 처음부터 다시 시작합니다. 운동마찰계수가 정지마찰계수보다 크게 잡히면 같은 값으로 맞춥니다. 막대를 움직이면 처음부터 다시 시작합니다.</p>
+</div>
+
+<p>§2 의 얼음 위 퍽으로 돌아가 봅니다. 그 실험 2 의 처음 값에서 바닥은 퍽을 <span id="n7a"></span> N 의 힘으로 늦췄습니다. 이 힘이 운동마찰력 f<sub>k</sub> = μ<sub>k</sub>N 이고 N 은 퍽의 무게 m g 이므로, 퍽의 질량이 <span id="n7b"></span> kg 이었다면 그 얼음의 운동마찰계수는 <span id="n7c"></span> 입니다. 마찰이 없는 이상적인 얼음은 μ<sub>k</sub> = 0 이어서, 퍽이 처음 속도를 그대로 지킵니다.</p>
+
+<div class="qna" data-q="마찰계수가 접촉 넓이와 상관없다는 것은 이상하지 않나요?">넓이가 넓으면 닿는 곳이 많아지지만, 같은 힘으로 눌리는 넓이당 압력이 그만큼 줄어서 두 효과가 거의 상쇄됩니다. 그래서 눕혀 놓아도 세워 놓아도 같은 상자는 같은 힘으로 밀어야 움직입니다. 다만 이것은 단단한 면에서 잘 맞는 근사이고, 타이어처럼 부드러운 표면이나 아주 빠른 속도에서는 어긋납니다.</div>
+
+<div class="bridge">힘 하나하나를 이름 붙이고(무게·수직항력·장력·마찰) 자유물체도로 정리하는 법까지 갖췄습니다. 심화 절은 이 도구가 쓰이는 두 장면, 비탈 위의 물체와 도르래에 걸린 두 물체를 다룹니다. 건너뛰고 §9 로 가도 이 장의 줄기는 끊기지 않습니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>심화 — 경사면과 도르래</h2>
+
+<h3 id="sec8a">8.1 경사면 — 중력을 둘로 쪼개기</h3>
+<p>미끄럼틀이 완만하면 가만히 앉아 있을 수 있지만 가파르면 어느 순간 스르륵 미끄러집니다. 이 문턱은 어디일까요? §6 의 자유물체도로 풀면 나옵니다. 비탈 위 물체에는 아래로 무게 m g, 비탈에 수직으로 수직항력 N, 비탈을 따라 위쪽으로 마찰력이 작용합니다. 비탈을 따라가는 축과 비탈에 수직인 축을 잡고 §3 의 식을 성분별로 쓰려면 무게를 두 성분으로 쪼개야 합니다. 비탈 각도를 θ 라 하면 비탈을 따라 아래로 m g sinθ, 비탈에 수직으로 m g cosθ 입니다. 수직 방향은 가속이 없으니 N = m g cosθ 이고, 따라서 정지마찰의 한계 μ<sub>s</sub>N 은 μ<sub>s</sub> m g cosθ 입니다.</p>
+<p>비탈을 따라 끌어내리는 성분이 이 한계를 넘으면 미끄러집니다. m g sinθ &gt; μ<sub>s</sub> m g cosθ 에서 양쪽의 m g 가 약분되어 사라집니다. 문턱은 질량과 상관없이 각도의 탄젠트가 μ<sub>s</sub> 를 넘는 자리입니다. 미끄러지는 동안은 운동마찰이 μ<sub>k</sub> m g cosθ 이므로 알짜 힘은 m g sinθ − μ<sub>k</sub> m g cosθ 이고, §3 의 식을 쓰면 가속도에서도 m 이 약분됩니다. §4 의 낙하처럼 가볍든 무겁든 같은 가속도로 미끄러집니다.</p>
+<div class="eq">
+  <span class="eqlab">미끄러지는 조건과 가속도</span>
+  <math display="block"><mrow><mi>tan</mi><mo>&#x2061;</mo><mspace width="0.17em"/><mi>θ</mi><mo>&gt;</mo><msub><mi>μ</mi><mi>s</mi></msub></mrow><mspace width="2em"/><mrow><mi>a</mi><mo>=</mo><mi>g</mi><mo stretchy="false">(</mo><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.17em"/><mi>θ</mi><mo>−</mo><msub><mi>μ</mi><mi>k</mi></msub><mi>cos</mi><mo>&#x2061;</mo><mspace width="0.17em"/><mi>θ</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">비탈 각도 θ 는 수평에서 잰 각이고, a 는 비탈을 따라 아래로 향하는 가속도입니다. 앞 식은 정지해 있던 물체가 미끄러지기 시작하는 조건입니다.</span>
+</div>
+
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 비탈 위의 블록</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서는 비탈이 μ<sub>s</sub> 가 정하는 문턱보다 가팔라 블록이 미끄러집니다. 읽기 칸이 재어 본 가속도를 g(sinθ − μ<sub>k</sub>cosθ)와 견줍니다.</li>
+      <li>「비탈 각도」를 천천히 낮추어 블록이 미끄러지지 않고 버티기 시작하는 자리를 찾아 보세요. 읽기 칸의 문턱 각 θ* = arctan μ<sub>s</sub> 와 같은 자리입니다.</li>
+      <li>버티는 동안 마찰력은 한계 μ<sub>s</sub>N 이 아니라 블록을 끌어내리는 성분 m g sinθ 와 같은지 보세요(정지마찰은 필요한 만큼만 맞섭니다).</li>
+      <li>문턱 근처에서 블록이 버티는 각도로 놓고 「툭 건드리기」 단추를 눌러 보세요. 정지마찰이 운동마찰보다 크기 때문에 건드리면 미끄러지기 시작해서 그대로 내려갈 수도 있습니다.</li>
+      <li>「질량」을 바꾸어도 가속도는 그대로입니다.</li>
+    </ol></div>
+  <canvas id="c8" aria-label="수평면과 θ 의 각을 이루는 비탈 위의 블록과 무게, 수직항력, 마찰력 화살표. 무게를 비탈 방향과 수직 방향으로 쪼갠 두 성분이 점선으로 그려진다"></canvas>
+  <div class="ctrl"><label for="th8">비탈 각도 θ (°)</label><input type="range" id="th8" min="0" max="60" step="1" value="30"><output id="th8o"></output></div>
+  <div class="ctrl"><label for="ms8">정지마찰계수 μ<sub>s</sub></label><input type="range" id="ms8" min="0.2" max="0.9" step="0.05" value="0.5"><output id="ms8o"></output></div>
+  <div class="ctrl"><label for="mk8">운동마찰계수 μ<sub>k</sub></label><input type="range" id="mk8" min="0.1" max="0.8" step="0.05" value="0.3"><output id="mk8o"></output></div>
+  <div class="ctrl"><label for="m8">블록의 질량 m (kg)</label><input type="range" id="m8" min="0.5" max="5" step="0.5" value="2"><output id="m8o"></output></div>
+  <div class="btns">
+    <button type="button" id="p8a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p8b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p8c">↺ 처음으로</button>
+    <button type="button" id="p8d">처음 값으로 (30°, 0.5, 0.3, 2 kg)</button>
+    <button type="button" id="p8e">툭 건드리기</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--p)"></span>무게 m g</span>
+    <span><span class="sw" style="background:var(--b)"></span>수직항력 N</span>
+    <span><span class="sw" style="background:var(--r)"></span>마찰력</span>
+    <span><span class="sw" style="background:var(--f)"></span>무게의 두 성분</span>
+  </div>
+  <div class="read" id="r8"></div>
+  <p class="where">블록은 비탈 꼭대기에서 가만히 놓입니다. 비탈 길이는 <span id="n8l"></span> m 이고 끝에 닿거나 <span id="n8e"></span> 초가 지나면 잠시 쉬었다가 처음부터 다시 시작합니다. 운동마찰계수가 정지마찰계수보다 크게 잡히면 같은 값으로 맞춥니다. 「툭 건드리기」는 비탈 아래쪽으로 <span id="n8p"></span> m/s 의 속도를 한 번 줍니다. 막대를 움직이면 처음부터 다시 시작합니다.</p>
+</div>
+
+<h3 id="sec8b">8.2 도르래 — 줄로 이은 두 물체</h3>
+<p>도르래에 걸린 줄 양 끝에 추가 하나씩 매달려 있습니다. 줄과 도르래는 질량이 없고 마찰도 없으며 줄은 늘어나지 않는다고 하겠습니다. 무거운 쪽이 내려가고 가벼운 쪽이 올라갈 것입니다. 얼마나 빠르게, 그리고 줄은 얼마의 힘으로 당길까요?</p>
+<p>두 가지가 쉽게 정해집니다. 줄이 늘어나지 않으니 한쪽이 1 m 내려가면 다른 쪽이 1 m 올라가고, 두 추의 가속도는 크기가 같습니다. 질량이 없는 줄은 어디서나 같은 힘으로 당기므로 두 추에 걸리는 장력 T 는 같습니다. 이제 §6 처럼 추를 하나씩 떼어 자유물체도를 그립니다. 각 추에는 아래로 무게, 위로 장력이 작용합니다. 내려가는 쪽(m<sub>2</sub>)을 아래, 올라가는 쪽(m<sub>1</sub>)을 위로 잡고 §3 의 식을 씁니다.</p>
+<div class="eq">
+  <span class="eqlab">두 추의 운동 방정식</span>
+  <math display="block"><mrow><msub><mi>m</mi><mn>2</mn></msub><mi>g</mi><mo>−</mo><mi>T</mi><mo>=</mo><msub><mi>m</mi><mn>2</mn></msub><mi>a</mi></mrow><mspace width="2em"/><mrow><mi>T</mi><mo>−</mo><msub><mi>m</mi><mn>1</mn></msub><mi>g</mi><mo>=</mo><msub><mi>m</mi><mn>1</mn></msub><mi>a</mi></mrow></math>
+  <span class="note">m<sub>2</sub> 는 내려가는 쪽(더 무거운 쪽), m<sub>1</sub> 은 올라가는 쪽이고 a 는 두 추가 공통으로 갖는 가속도의 크기입니다.</span>
+</div>
+<p>두 식을 더하면 T 가 사라지고, 그 a 를 한 식에 되넣으면 T 가 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">가속도와 장력</span>
+  <math display="block"><mrow><mi>a</mi><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>m</mi><mn>2</mn></msub><mo>−</mo><msub><mi>m</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mi>g</mi></mrow><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub></mrow></mfrac></mrow><mspace width="2em"/><mrow><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><msub><mi>m</mi><mn>1</mn></msub><msub><mi>m</mi><mn>2</mn></msub><mi>g</mi></mrow><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub></mrow></mfrac></mrow></math>
+  <span class="note">두 질량이 같으면 a = 0 이고 T = m g 입니다. 장력은 두 무게 사이의 값입니다.</span>
+</div>
+
+<div class="lab" id="L9">
+  <p class="labtitle">실험 9 · 도르래에 걸린 두 추</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 오른쪽의 무거운 추가 내려가고 왼쪽의 가벼운 추가 올라갑니다. 읽기 칸에서 두 추의 속도가 크기는 같고 부호만 반대인지 보세요(줄이 늘어나지 않는다).</li>
+      <li>읽기 칸이 잰 가속도와 장력을 위 식의 값과 견줍니다. 장력은 가벼운 추의 무게와 무거운 추의 무게 사이에 있는지도 보세요.</li>
+      <li>두 질량을 같게 하면 가속도는 0 이 되고 장력은 추 하나의 무게와 같아집니다. 추가 가만히 있는 §2 의 장면입니다.</li>
+      <li>무거운 쪽의 질량만 키워 보세요. 가속도는 g 에 다가가지만 g 보다 커지지는 않습니다.</li>
+    </ol></div>
+  <canvas id="c9" aria-label="도르래에 걸린 줄의 양 끝에 두 추가 매달려 있는 그림. 오른쪽의 무거운 추가 내려가고 왼쪽의 가벼운 추가 올라간다. 줄의 힘은 파란 화살표, 무게는 분홍 화살표"></canvas>
+  <div class="ctrl"><label for="ma9">왼쪽 추의 질량 m<sub>1</sub> (kg)</label><input type="range" id="ma9" min="0.5" max="5" step="0.5" value="1"><output id="ma9o"></output></div>
+  <div class="ctrl"><label for="mb9">오른쪽 추의 질량 m<sub>2</sub> (kg)</label><input type="range" id="mb9" min="0.5" max="5" step="0.5" value="3"><output id="mb9o"></output></div>
+  <div class="btns">
+    <button type="button" id="p9a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p9b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p9c">↺ 처음으로</button>
+    <button type="button" id="p9d">처음 값으로 (1 kg, 3 kg)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>줄의 힘 T</span>
+    <span><span class="sw" style="background:var(--p)"></span>무게 m g</span>
+  </div>
+  <div class="read" id="r9"></div>
+  <p class="where">줄과 도르래는 질량이 없고 마찰이 없으며 줄은 늘어나지 않습니다. 추는 처음에 같은 높이에서 가만히 놓이고, 한쪽이 <span id="n9d"></span> m 움직이거나 <span id="n9e"></span> 초가 지나면 잠시 쉬었다가 처음부터 다시 시작합니다. 막대를 움직이면 처음부터 다시 시작합니다. 왼쪽 추가 오른쪽 추보다 무거울 때는 왼쪽이 내려갑니다.</p>
+</div>
+
+<div class="qna" data-q="도르래에서 장력은 왜 두 추에 같은 크기로 걸리나요?">질량이 없는 줄의 한 토막에 제2법칙을 쓰면 알짜 힘 = 0 × 가속도 = 0 이므로, 양 끝에서 당기는 두 힘은 크기가 같아야 합니다. 마찰 없는 도르래는 줄의 방향만 바꿀 뿐 크기를 바꾸지 않아서 줄 전체에서 장력이 같습니다. 실제 줄이나 도르래가 무거우면 이 가정이 깨지고 두 추의 장력이 달라집니다.</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>이 장의 착지 — 힘과 질량이 정하는 가속도</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 「무거운 공은 지구가 더 세게 당길 텐데 왜 더 빨리 떨어지지 않는가」, 「밀던 손을 떼면 상자는 왜 멈추는가」였습니다.</p>
+<div class="bridge">두 물음 모두 한 줄 Σ𝐅 = m𝐚 로 답했습니다. 무거운 공은 무게 m g 가 정말 더 크지만(§4), 그 큰 힘을 큰 질량 m 이 나누어 받아 가속도 a = g 는 같습니다. 상자는 손을 떼는 순간 밀던 힘이 사라지고 바닥의 마찰이 남아(§7) 속도가 서서히 줄어 멈춥니다. 마찰마저 없다면 §2 처럼 영원히 같은 속도로 갑니다. 움직임을 바꾸는 것은 알짜 힘이고, 움직임 자체를 유지하는 데는 힘이 필요 없다는 것이 이 장의 가장 큰 전환입니다.</div>
+<p>1장이 이 장으로 미뤄 둔 것을 어디서 갚았는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>1장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">무게와 상관없이 같은 가속도로 떨어지는 까닭</td><td class="l"><a href="#sec4">§4</a></td><td class="l">제2법칙과 W = m g 로 가속도가 g 로 같다는 것을 보이고, 용수철 저울로 같은 무게를 따로 재어 확인했습니다. 지구가 왜 질량에 비례하는 힘으로 당기는지는 7장 「중력」으로 남습니다.</td></tr>
+<tr><td class="l">「알짜 힘이 0 이면 속도가 변하지 않는다」(1장 §7.2 가 빌린 문장)</td><td class="l"><a href="#sec2">§2</a></td><td class="l">제1법칙으로 이름과 조건(관성 기준틀)을 붙였습니다.</td></tr>
+<tr><td class="l">힘의 정의와 단위 N</td><td class="l"><a href="#sec1">§1</a>, <a href="#sec3">§3</a></td><td class="l">힘의 재는 법과 벡터 합은 실험으로 확인된 사실로 받아들였고, 1 N = 1 kg·m/s² 은 단위를 정한 약속입니다.</td></tr>
+<tr><td class="l">1장 §6.1 의 「가로 속도는 변하지 않는다」</td><td class="l"><a href="#sec3">§3</a></td><td class="l">제2법칙을 성분별로 읽어 가로 힘이 없는 것이 그 까닭임을 보였습니다.</td></tr>
+</table></div>
+<p>이 장이 받아들이고 증명하지 않은 것도 모읍니다. 힘이 벡터로 더해진다는 것, 가속도가 알짜 힘에 비례하고 질량에 반비례한다는 것, 마찰이 N 에 비례한다는 것은 모두 실험으로 확인된 사실이어서 이 장의 출발점입니다. 이 모든 식은 관성 기준틀(땅)에서 바라본 것이고, 공기 저항이 없고 줄·도르래의 질량이 없다는 바탕 위에 있습니다.</p>
+<h3>3장으로 건너가는 다리</h3>
+<p>이 장은 힘이 가속도를 정하는 규칙을 세웠습니다. 그런데 힘이 어느 거리 동안 계속 작용했을 때 속력이 얼마나 변하는지를 한 번에 알려 주는 양이 있다면 시간 대신 거리로 문제를 풀 수 있습니다. 3장 「일·에너지」가 그 양을 세웁니다. 두 몸이 서로 밀고 나면 속도가 어떻게 되는지는 4장 「운동량」이 이 장의 제3법칙에서 이어 받습니다.</p>
+<p><a href="../../physics.html#scene=phys3_01"><b>▶ 3장 「일·에너지」로 가기</b></a> &nbsp; <a href="../../physics.html#scene=phys4_01">4장 「운동량」 보기</a></p>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수(1 1/4)도 읽지 않습니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다. 문제 7 은 심화 §8 의 내용입니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0002-phys01-kinematics.html">← 이전 (1장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script src="../../js/physlab.js"></script>
+<script>
+/* 물리 실험실 2 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 '+FLOOR_ALG+' 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-9)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+
+
+var DEG=Math.PI/180;
+var HOLD_REST=0.9;
+function sgn(v){return v>0?1:(v<0?-1:0);}
+/* 마른 마찰 : 한 방향(x)으로만 움직이는 몸. 다른 힘의 합 fa 를 받아
+   멈춰 있으면 한계 μs·N 까지는 같은 크기로 맞서고, 넘으면 미끄러지며 μk·N 으로 맞섭니다.
+   움직이는 중이면 속도 반대 방향으로 μk·N, 이번 걸음에 속도가 0 을 지나면 정확히 멈춥니다. */
+function dryFric(b,h,N,mus,muk,st){
+  var fa=b.fx,v=b.vx,m=b.m,f=0;
+  if(Math.abs(v)<1e-9){v=0;b.vx=0;}
+  if(v===0){
+    if(Math.abs(fa)<=mus*N){f=-fa;st.slip=false;}
+    else{f=-sgn(fa)*muk*N;st.slip=true;}
+  }else{
+    f=-sgn(v)*muk*N;st.slip=true;
+    var vn=v+((fa+f)/m)*h;
+    if(vn*v<=0){f=-(v*m/h)-fa;}
+  }
+  b.fx+=f;st.f=f;
+}
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+
+/* ═════════ 실험 1 : 두 힘의 합 ═════════ */
+var D1={fa:8,fb:6,an:90};
+function sum1(fa,fb,an){var r=an*DEG,bx=fb*Math.cos(r),by=fb*Math.sin(r),sx=fa+bx,sy=by;
+  return {bx:bx,by:by,x:sx,y:sy,mag:Math.hypot(sx,sy),ang:Math.atan2(sy,sx)/DEG};}
+function draw1(){
+  var g=G('c1',0,0,290,310),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,fa=val('fa1'),fb=val('fb1'),an=val('an1'),s=sum1(fa,fb,an);
+  var cx=Math.max(40,W*0.3),cy=H-44,sc=Math.min((W-cx-30)/40,(cy-36)/20);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  function X(f){return cx+f*sc;}function Y(f){return cy-f*sc;}
+  x.strokeStyle=k.gr;x.lineWidth=1;x.setLineDash([2,5]);x.beginPath();x.moveTo(8,cy);x.lineTo(W-8,cy);x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.gr;x.setLineDash([5,4]);x.lineWidth=1.3;
+  x.beginPath();x.moveTo(X(fa),Y(0));x.lineTo(X(s.x),Y(s.y));x.moveTo(X(s.bx),Y(s.by));x.lineTo(X(s.x),Y(s.y));x.stroke();x.setLineDash([]);
+  if(fa>0&&fb>0&&an>0){x.strokeStyle=k.soft;x.lineWidth=1.4;x.beginPath();x.arc(cx,cy,24,-an*DEG,0);x.stroke();x.fillStyle=k.soft;x.textAlign='left';x.fillText(an+'°',cx+28,cy-6);}
+  if(fa>0)arrow(x,cx,cy,X(fa),cy,k.b,4,10);
+  if(fb>0)arrow(x,cx,cy,X(s.bx),Y(s.by),k.f,4,10);
+  if(s.mag>1e-9)arrow(x,cx,cy,X(s.x),Y(s.y),k.r,5,12);
+  x.fillStyle=k.ink;x.strokeStyle=k.card;x.lineWidth=2;x.fillRect(cx-8,cy-8,16,16);x.strokeRect(cx-8,cy-8,16,16);
+  if(fa>0)lab(x,'F₁ '+fx(fa,0)+' N',X(fa)/1,cy+fs+8,W,k.b,'c');
+  if(fb>0)lab(x,'F₂ '+fx(fb,0)+' N',X(s.bx)+(s.bx>=0?10:-10),Y(s.by)-8,W,k.f,s.bx>=0?'l':'r');
+  if(s.mag>1e-9)lab(x,'알짜 힘 '+f3(s.mag)+' N',X(s.x)+(s.x>=0?10:-10),Y(s.y)+(s.y>0.3*s.mag?-10:fs+10),W,k.r,s.x>=0?'l':'r');
+  else lab(x,'알짜 힘 0',cx+24,cy-34,W,k.r,'l');
+  out('fa1o',fx(fa,0)+' N');out('fb1o',fx(fb,0)+' N');out('an1o',fx(an,0)+'°');
+  var isDef=numAt('fa1',D1.fa)&&numAt('fb1',D1.fb)&&numAt('an1',D1.an);
+  var law=Math.sqrt(fa*fa+fb*fb+2*fa*fb*Math.cos(an*DEG));
+  rd('r1','<div class="row"><span>𝐅₁ = (<b>'+f3(fa)+'</b>, <b>0</b>) N</span><span>𝐅₂ = (<b>'+f3(s.bx)+'</b>, <b>'+f3(s.by)+'</b>) N</span><span>'+(isDef?'지금 처음 값입니다':'처음 값(8 N, 6 N, 90°)에서 옮겨 놓은 상태입니다')+'</span></div>'
+   +'<div class="row"><span>성분별 합 Σ F<sub>x</sub> = '+f3(fa)+' + '+f3(s.bx)+' = <b>'+f3(s.x)+' N</b></span><span>Σ F<sub>y</sub> = 0 + '+f3(s.by)+' = <b>'+f3(s.y)+' N</b></span></div>'
+   +'<div class="row"><span>알짜 힘의 크기 √(ΣF<sub>x</sub>² + ΣF<sub>y</sub>²) = <b>'+f3(s.mag)+' N</b></span><span>'+(s.mag>1e-9?'방향 : +x 에서 반시계로 <b>'+f3(s.ang)+'°</b>':'크기가 0 이어서 방향이 없습니다')+'</span></div>'
+   +'<div class="row"><span>두 크기를 그냥 더한 값 F₁ + F₂ = '+f3(fa+fb)+' N</span><span>알짜 힘의 크기와 차이 <b>'+f3(fa+fb-s.mag)+' N</b></span></div>'
+   +'<div class="row"><span>두 크기와 사이 각만으로 구한 √(F₁² + F₂² + 2F₁F₂ cos θ) = <b>'+f3(law)+' N</b> '+ok(near(s.mag,law,TOL_ALG,FLOOR_ALG))+'</span></div>'
+   +'<div class="row"><span>'+(s.mag<1e-9?'알짜 힘이 0 입니다. 상자는 정지해 있거나 일정한 속도로 갑니다(§2).':'알짜 힘이 0 이 아니므로 상자는 가속합니다(§3).')+'</span></div>'+tolRow('alg'));
+}
+
+/* ═════════ 실험 2 : 얼음 위 퍽 (첫째 법칙) ═════════ */
+var D2={f:0.5,v:2},M2=0.5,END2=6;
+var F2={w:null,b:null,st:{f:0,slip:false},t:0,n:0,hold:0,over:false,tStop:NaN,xStop:NaN,strobe:[0],f:0.5,v0:2};
+function F2reset(){F2.f=val('f2');F2.v0=val('v2');var w=PhysLab.world({g:0});F2.w=w;F2.st={f:0,slip:false};
+  var b=w.add({x:0,y:0,vx:F2.v0,m:M2,r:0.1});F2.b=b;
+  w.force(function(w_,h){dryFric(b,h,1,F2.f,F2.f,F2.st);});
+  F2.t=0;F2.n=0;F2.hold=0;F2.over=false;F2.tStop=NaN;F2.xStop=NaN;F2.strobe=[0];}
+function F2step(h){
+  if(F2.over){F2.hold+=h;if(F2.hold>=HOLD_REST)F2reset();return;}
+  var b=F2.b;F2.w.step(h,4);F2.t+=h;F2.n++;
+  if(F2.n%120===0)F2.strobe.push(b.x);
+  if(Math.abs(b.vx)<1e-9&&F2.f>0){b.vx=0;F2.over=true;F2.tStop=F2.t;F2.xStop=b.x;}
+  else if(F2.t>=END2-1e-9)F2.over=true;}
+function draw2(){
+  var g=G('c2',0,0,230,250),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,b=F2.b;
+  var sc=36,px=Math.max(70,W*0.28),gy=H-70;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke();
+  var m0=Math.floor(b.x-px/sc)-1,m1=Math.ceil(b.x+(W-px)/sc)+1;
+  for(var m=m0;m<=m1;m++){var sx=px+(m-b.x)*sc;if(sx<-4||sx>W+4)continue;x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(sx,gy);x.lineTo(sx,gy+6);x.stroke();
+    if(m%2===0&&m>=0){x.fillStyle=k.soft;x.textAlign='center';x.fillText(m+' m',sx,gy+6+fs+4);}}
+  F2.strobe.forEach(function(s){var sx=px+(s-b.x)*sc;if(sx<-4||sx>W+4)return;x.fillStyle=k.d;x.beginPath();x.arc(sx,gy+30+fs,3.2,0,7);x.fill();});
+  x.fillStyle=k.ink;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.rect(px-22,gy-14,44,14);x.fill();x.stroke();
+  var v=b.vx,fnet=b.fx;
+  if(Math.abs(v)>1e-6){arrow(x,px,gy-34,px+Math.min(Math.abs(v)*22,W-px-20)*sgn(v),gy-34,k.b,3.5,9);lab(x,'속도 '+f3(v)+' m/s',px+Math.min(Math.abs(v)*22,W-px-20)*sgn(v)+8,gy-30,W,k.b,'l');}
+  if(Math.abs(fnet)>1e-9){var L=Math.abs(fnet)*50;arrow(x,px,gy-62,px+L*sgn(fnet),gy-62,k.r,3.5,9);lab(x,'알짜 힘 '+f3(fnet)+' N',px+L*sgn(fnet)+(fnet<0?-8:8),gy-58,W,k.r,fnet<0?'r':'l');}
+  else lab(x,'알짜 힘 0',px+10,gy-58,W,k.r,'l');
+  out('f2o',fx(F2.f,1)+' N');out('v2o',fx(F2.v0,1)+' m/s');
+  var isDef=numAt('f2',D2.f)&&numAt('v2',D2.v);
+  var t=F2.t,a=t>0?(b.vx-F2.v0)/t:NaN,xp=F2.v0*t+0.5*a*t*t,moving=!F2.over||isFinite(F2.tStop)===false;
+  var lines=[];
+  lines.push('<div class="row"><span>지난 시간 <b>'+f3(t)+' s</b></span><span>속도 v = <b>'+f3(b.vx)+' m/s</b></span><span>위치 x = <b>'+f3(b.x)+' m</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(0.5 N, 2 m/s)에서 옮겨 놓은 상태입니다')+'</span></div>');
+  lines.push('<div class="row"><span>알짜 힘 = <b>'+f3(Math.abs(fnet)<1e-9?0:fnet)+' N</b> '+(Math.abs(fnet)<1e-9?'→ 가속도가 없어야 합니다(제1법칙)':'→ 속도가 변합니다')+'</span><span>속도 변화 ÷ 걸린 시간 = <b>'+(t>0?f3(a)+' m/s²':'—')+'</b></span></div>');
+  if(F2.f===0)lines.push('<div class="row"><span>속도 − 처음 속도 = <b>'+f3(b.vx-F2.v0)+' m/s</b> '+ok(near(b.vx,F2.v0,TOL_SIM,FLOOR_SIM))+'</span><span>간 거리 x = <b>'+f3(b.x)+' m</b>, 1장 식 v·t = <b>'+f3(F2.v0*t)+' m</b> '+ok(near(b.x,F2.v0*t,TOL_SIM,FLOOR_SIM))+'</span></div>');
+  else if(isFinite(F2.tStop))lines.push('<div class="row"><span>멈춘 때 <b>'+f3(F2.tStop)+' s</b>, 멈춘 자리 <b>'+f3(F2.xStop)+' m</b></span><span>1장 §4 의 넓이 ½ v₀ t = <b>'+f3(0.5*F2.v0*F2.tStop)+' m</b> '+ok(near(F2.xStop,0.5*F2.v0*F2.tStop,TOL_SIM,FLOOR_SIM))+'</span><span>멈춘 뒤에는 알짜 힘이 0 이어서 그 자리에 머뭅니다</span></div>');
+  else if(t>0)lines.push('<div class="row"><span>1장 §4 의 식 v₀t + ½at² = <b>'+f3(xp)+' m</b>(a 는 위에서 잰 값)</span><span>위치와의 차이 <b>'+f3(Math.abs(b.x-xp))+' m</b> '+ok(near(b.x,xp,TOL_SIM,FLOOR_SIM))+'</span></div>');
+  rd('r2',lines.join('')+tolRow('sim'));
+}
+
+/* ═════════ 실험 3 : 둘째 법칙 (힘·방향·질량 → 가속도) ═════════ */
+var D3={F:10,p:30,m:2},END3=4;
+var F3={w:null,b:null,t:0,n:0,hold:0,over:false,strobe:[{x:0,y:0}],F:10,ph:0,m:2};
+function F3reset(){F3.F=val('F3');F3.ph=val('p3')*DEG;F3.m=val('m3');var w=PhysLab.world({g:0});F3.w=w;
+  var b=w.add({x:0,y:0,m:F3.m,r:0.1});F3.b=b;var fxx=F3.F*Math.cos(F3.ph),fyy=F3.F*Math.sin(F3.ph);
+  w.force(function(){b.fx+=fxx;b.fy+=fyy;});
+  F3.t=0;F3.n=0;F3.hold=0;F3.over=false;F3.strobe=[{x:0,y:0}];}
+function F3step(h){
+  if(F3.over){F3.hold+=h;if(F3.hold>=HOLD_REST)F3reset();return;}
+  var b=F3.b;F3.w.step(h,4);F3.t+=h;F3.n++;
+  if(F3.n%120===0)F3.strobe.push({x:b.x,y:b.y});
+  if(F3.t>=END3-1e-9)F3.over=true;}
+function draw3(){
+  var g=G('c3',0,0,300,320),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,b=F3.b;
+  var Fx=F3.F*Math.cos(F3.ph),Fy=F3.F*Math.sin(F3.ph),ax=Fx/F3.m,ay=Fy/F3.m;
+  var Xf=0.5*ax*END3*END3,Yf=0.5*ay*END3*END3;
+  var xr=Math.max(Math.abs(Xf),1),yr=Math.max(Math.abs(Yf),1),pad=46;
+  var sc=Math.min((W-2*pad)/xr,(H-2*pad)/yr);
+  var ox=W/2-(Xf/2)*sc,oy=H/2+(Yf/2)*sc;
+  function X(m){return ox+m*sc;}function Y(m){return oy-m*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.strokeStyle=k.gr;x.lineWidth=1.2;x.setLineDash([3,5]);x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(Xf),Y(Yf));x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.soft;x.lineWidth=1.5;x.beginPath();x.arc(X(0),Y(0),6,0,7);x.stroke();
+  lab(x,'출발',X(0),Y(0)+fs+10,W,k.soft,'c');
+  F3.strobe.forEach(function(s,i){if(i===0)return;x.fillStyle=k.d;x.beginPath();x.arc(X(s.x),Y(s.y),3.4,0,7);x.fill();});
+  var pxs=X(b.x),pys=Y(b.y);
+  var fl=Math.min(60,F3.F*6);arrow(x,pxs,pys,pxs+fl*Math.cos(F3.ph),pys-fl*Math.sin(F3.ph),k.r,4,10);
+  var sp=Math.hypot(b.vx,b.vy);if(sp>1e-6){var vl=Math.min(80,sp*7);arrow(x,pxs,pys-0,pxs+vl*b.vx/sp,pys-vl*b.vy/sp,k.b,3,9);}
+  x.fillStyle=k.ink;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.arc(pxs,pys,9,0,7);x.fill();x.stroke();
+  out('F3o',fx(F3.F,1)+' N');out('p3o',fx(val('p3'),0)+'°');out('m3o',fx(F3.m,1)+' kg');
+  var isDef=numAt('F3',D3.F)&&numAt('p3',D3.p)&&numAt('m3',D3.m);
+  var t=F3.t,axm=t>0?b.vx/t:NaN,aym=t>0?b.vy/t:NaN,axp=Fx/F3.m,ayp=Fy/F3.m,amag=Math.hypot(ax,ay);
+  var rows=[];
+  rows.push('<div class="row"><span>힘 F = <b>'+fx(F3.F,1)+' N</b>, 방향 <b>'+fx(val('p3'),0)+'°</b></span><span>성분 F<sub>x</sub> = <b>'+f3(Fx)+' N</b>, F<sub>y</sub> = <b>'+f3(Fy)+' N</b></span><span>질량 m = <b>'+fx(F3.m,1)+' kg</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(10 N, 30°, 2 kg)에서 옮겨 놓은 상태입니다')+'</span></div>');
+  if(t>0){
+    rows.push('<div class="row"><span>지난 시간 <b>'+f3(t)+' s</b></span><span>속도 v<sub>x</sub> = <b>'+f3(b.vx)+'</b>, v<sub>y</sub> = <b>'+f3(b.vy)+' m/s</b></span></div>');
+    rows.push('<div class="row"><span>가로 : 속도 변화 ÷ 걸린 시간 = <b>'+f3(axm)+' m/s²</b></span><span>힘 ÷ 질량 F<sub>x</sub> ÷ m = <b>'+f3(axp)+' m/s²</b> '+ok(near(axm,axp,TOL_SIM,FLOOR_SIM))+'</span></div>');
+    rows.push('<div class="row"><span>세로 : 속도 변화 ÷ 걸린 시간 = <b>'+f3(aym)+' m/s²</b></span><span>힘 ÷ 질량 F<sub>y</sub> ÷ m = <b>'+f3(ayp)+' m/s²</b> '+ok(near(aym,ayp,TOL_SIM,FLOOR_SIM))+'</span></div>');
+    rows.push('<div class="row"><span>가속도의 크기 √(a<sub>x</sub>² + a<sub>y</sub>²) = <b>'+f3(Math.hypot(axm,aym))+' m/s²</b></span><span>F ÷ m = '+fx(F3.F,1)+' N ÷ '+fx(F3.m,1)+' kg = <b>'+f3(amag)+' m/s²</b> '+ok(near(Math.hypot(axm,aym),amag,TOL_SIM,FLOOR_SIM))+'</span></div>');
+  }else rows.push('<div class="row"><span>아직 출발하기 전(걸린 시간 0)이어서 가속도를 재지 않았습니다.</span></div>');
+  rows.push('<div class="row"><span>1 N = 1 kg·m/s² : 질량 1 kg 에 알짜 힘 1 N 이면 가속도가 1 m/s² 입니다.</span></div>');
+  rd('r3',rows.join('')+tolRow('sim'));
+}
+
+/* ═════════ 실험 4 : 용수철 저울에 달았다가 떼기 (무게) ═════════ */
+var K4=50,L04=0.8,TOP4=6,R4=0.12,HOLD4=4;
+var D4={g:9.8,m:2};
+var F4={w:null,b:null,t:0,st:'hang',tRel:NaN,vRel:0,Fs:NaN,sRel:NaN,hold:0,tL:NaN,vL:NaN,g:9.8,m:2};
+function F4reset(){F4.g=val('g4');F4.m=val('m4');var w=PhysLab.world({g:F4.g});F4.w=w;
+  var b=w.add({x:0,y:TOP4-L04,m:F4.m,r:R4});F4.b=b;var c=0.8*2*Math.sqrt(K4*F4.m);
+  w.force(function(){if(F4.st!=='hang')return;var d=TOP4-b.y;b.fy+=K4*(d-L04)-c*b.vy;});
+  F4.t=0;F4.st='hang';F4.tRel=NaN;F4.vRel=0;F4.Fs=NaN;F4.sRel=NaN;F4.hold=0;F4.tL=NaN;F4.vL=NaN;}
+function F4step(h){var b=F4.b;
+  if(F4.st==='land'){F4.hold+=h;if(F4.hold>=HOLD_REST)F4reset();return;}
+  var py=b.y,pv=b.vy;F4.w.step(h,4);F4.t+=h;
+  if(F4.st==='hang'){if(F4.t>=HOLD4-1e-9){F4.st='fall';F4.tRel=F4.t;F4.vRel=b.vy;F4.sRel=TOP4-b.y-L04;F4.Fs=K4*F4.sRel;}return;}
+  if(b.y<R4){var f=(py-R4)/(py-b.y);F4.tL=F4.t-h+f*h;F4.vL=-(pv+f*(b.vy-pv));b.y=R4;F4.st='land';}}
+function zig(x,x0,y0,y1,w,n,col){x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(x0,y0);var seg=(y1-y0)/(n*2+2);x.lineTo(x0,y0+seg);
+  for(var i=0;i<n*2;i++){x.lineTo(x0+(i%2?-w:w),y0+seg*(i+1.5));}x.lineTo(x0,y1-seg);x.lineTo(x0,y1);x.stroke();}
+function draw4(){
+  var g=G('c4',0,0,340,360),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,b=F4.b;
+  var gy=H-26,sc=(gy-44)/TOP4,cx=Math.max(120,W*0.45);
+  function Y(m){return gy-m*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(cx-90,Y(TOP4));x.lineTo(cx+90,Y(TOP4));x.stroke();
+  x.beginPath();x.moveTo(8,gy);x.lineTo(W-8,gy);x.stroke();
+  x.lineWidth=1;x.fillStyle=k.soft;x.textAlign='right';
+  for(var m=0;m<=TOP4;m++){x.strokeStyle=k.ax;x.beginPath();x.moveTo(34,Y(m));x.lineTo(40,Y(m));x.stroke();x.fillText(m+' m',30,Y(m)+fs*0.35);}
+  var hang=F4.st==='hang',by=Y(b.y);
+  if(hang){zig(x,cx,Y(TOP4),Y(b.y+R4),9,10,k.b);}
+  var rr=8+Math.min(10,3*Math.cbrt(F4.m));
+  x.fillStyle=k.r;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.arc(cx,by,rr,0,7);x.fill();x.stroke();
+  var wl=F4.m*F4.g*0.9;arrow(x,cx+rr+12,by,cx+rr+12,by+wl,k.p,4,10);lab(x,'무게 '+f3(F4.m*F4.g)+' N',cx+rr+22,by+Math.min(wl,40)+4,W,k.p,'l');
+  if(hang){var fsn=K4*(TOP4-b.y-L04);var sl=Math.max(0,fsn)*0.9;arrow(x,cx-rr-12,by,cx-rr-12,by-sl,k.b,4,10);lab(x,'저울 '+f3(fsn)+' N',cx-rr-22,by-Math.min(sl,60)-6,W,k.b,'r');}
+  else lab(x,'용수철을 뗐습니다',cx,Y(TOP4)+fs+22,W,k.soft,'c');
+  out('g4o',fx(F4.g,1)+' m/s²');out('m4o',fx(F4.m,1)+' kg');
+  var isDef=numAt('g4',D4.g)&&numAt('m4',D4.m);
+  var rows=[],W0=F4.m*F4.g,ext=TOP4-b.y-L04,fsn=K4*ext,net=b.fy;
+  rows.push('<div class="row"><span>중력가속도 g = <b>'+fx(F4.g,1)+' m/s²</b></span><span>질량 m = <b>'+fx(F4.m,1)+' kg</b></span><span>무게 m g = <b>'+f3(W0)+' N</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(9.8 m/s², 2 kg)에서 옮겨 놓은 상태입니다')+'</span></div>');
+  if(hang){
+    var settled=F4.t>=3&&Math.abs(b.vy)<0.005;
+    rows.push('<div class="row"><span>지난 시간 <b>'+f3(F4.t)+' s</b>, 떼기까지 <b>'+f3(Math.max(0,HOLD4-F4.t))+' s</b></span><span>용수철이 늘어난 길이 <b>'+f3(ext)+' m</b></span><span>용수철이 당기는 힘 k·(늘어난 길이) = <b>'+f3(fsn)+' N</b></span></div>');
+    rows.push('<div class="row"><span>공에 작용하는 알짜 힘 = <b>'+f3(Math.abs(net)<1e-9?0:net)+' N</b>, 속도 <b>'+f3(b.vy)+' m/s</b></span><span>'+(settled?'가라앉았습니다 : 용수철이 당기는 힘 − 무게 = <b>'+f3(fsn-W0)+' N</b> '+ok(near(fsn,W0,TOL_SIM,FLOOR_SIM)):'아직 흔들리는 중이어서 비교하지 않습니다')+'</span></div>');
+  }else{
+    var tt=F4.st==='land'?F4.tL:F4.t,dt=tt-F4.tRel,vv=F4.st==='land'?F4.vL:-b.vy,am=dt>0.05?(vv-(-F4.vRel))/dt:NaN;
+    rows.push('<div class="row"><span>떼기 직전 저울이 잰 힘 <b>'+f3(F4.Fs)+' N</b>, 무게 m g = <b>'+f3(W0)+' N</b> '+ok(near(F4.Fs,W0,TOL_SIM,FLOOR_SIM))+'</span><span>저울의 힘 ÷ 질량 = <b>'+f3(F4.Fs/F4.m)+' m/s²</b></span></div>');
+    rows.push('<div class="row"><span>떨어지는 가속도 = 속도 변화 ÷ 걸린 시간 = <b>'+(isFinite(am)?f3(am)+' m/s²':'—')+'</b></span><span>'+(isFinite(am)?'저울의 힘 ÷ 질량과의 차이 <b>'+f3(Math.abs(am-F4.Fs/F4.m))+' m/s²</b> '+ok(near(am,F4.Fs/F4.m,TOL_SIM,FLOOR_SIM))+'</span><span>g 와의 차이 <b>'+f3(Math.abs(am-F4.g))+' m/s²</b> '+ok(near(am,F4.g,TOL_SIM,FLOOR_SIM)):'떼고 나서 아직 시간이 짧아 비교하지 않습니다')+'</span></div>');
+  }
+  rd('r4',rows.join('')+tolRow('sim'));
+}
+
+/* ═════════ 실험 5 : 서로 미는 두 몸 (셋째 법칙) ═════════ */
+var K5=20,L05=0.8,END5=2,PUSH_SPEED=0.25;
+var D5={ma:1,mb:3,s:0.3};
+var S5=null;
+var F5={w:null,A:null,B:null,t:0,n:0,hold:0,over:false,fsum:0,fcnt:0,fAvg:0,aA:0,aB:0,sep:false,tSep:NaN,ma:1,mb:3,s:0.3,hA:0.3,hB:0.3};
+function hw(m){return 0.22+0.07*Math.cbrt(m);}
+function F5reset(){F5.ma=val('ma5');F5.mb=val('mb5');F5.s=val('s5');F5.hA=hw(F5.ma);F5.hB=hw(F5.mb);var w=PhysLab.world({g:0});F5.w=w;
+  var d0=F5.hA+F5.hB+L05-F5.s;F5.A=w.add({x:-d0/2,y:0,m:F5.ma,r:0.1});F5.B=w.add({x:d0/2,y:0,m:F5.mb,r:0.1});
+  w.force(function(){var gap=F5.B.x-F5.A.x-F5.hA-F5.hB;var f=gap<L05?K5*(L05-gap):0;F5.A.fx-=f;F5.B.fx+=f;F5.fsum+=f;F5.fcnt++;});
+  F5.t=0;F5.n=0;F5.hold=0;F5.over=false;F5.sep=false;F5.tSep=NaN;F5.fAvg=K5*F5.s;F5.aA=0;F5.aB=0;if(S5)S5.o.speed=PUSH_SPEED;}
+function F5step(h){
+  if(F5.over){F5.hold+=h;if(F5.hold>=HOLD_REST)F5reset();return;}
+  var A=F5.A,B=F5.B,vA0=A.vx,vB0=B.vx;F5.fsum=0;F5.fcnt=0;F5.w.step(h,4);F5.t+=h;F5.n++;
+  F5.fAvg=F5.fsum/F5.fcnt;F5.aA=(A.vx-vA0)/h;F5.aB=(B.vx-vB0)/h;
+  if(!F5.sep&&B.x-A.x-F5.hA-F5.hB>=L05){F5.sep=true;F5.tSep=F5.t;if(S5)S5.o.speed=1;}
+  if(F5.t>=END5-1e-9)F5.over=true;}
+function box(x,cx,cy,hwp,hhp,col,k){x.fillStyle=col;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.rect(cx-hwp,cy-hhp,2*hwp,2*hhp);x.fill();x.stroke();}
+function draw5(){
+  var g=G('c5',0,0,230,250),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,A=F5.A,B=F5.B;
+  var sc=(W-30)/13,ox=W/2,gy=H-60;
+  function X(m){return ox+m*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke();
+  x.lineWidth=1;x.fillStyle=k.soft;x.textAlign='center';
+  for(var m=-6;m<=6;m+=2){x.beginPath();x.moveTo(X(m),gy);x.lineTo(X(m),gy+6);x.stroke();x.fillText(m+' m',X(m),gy+6+fs+4);}
+  var hA=F5.hA*sc,hB=F5.hB*sc,ha=hA*1.0;
+  var gap=B.x-A.x-F5.hA-F5.hB;
+  if(gap<L05)zig2(x,X(A.x+F5.hA),X(B.x-F5.hB),gy-hA,6,5,k.b);
+  box(x,X(A.x),gy-hA,hA,hA,k.f,k);box(x,X(B.x),gy-hB,hB,hB,k.r,k);
+  x.fillStyle=k.card;x.textAlign='center';x.font='bold '+fs+'px '+FONT;x.fillText('A',X(A.x),gy-hA+fs*0.35);x.fillText('B',X(B.x),gy-hB+fs*0.35);x.font=fs+'px '+FONT;
+  var fp=F5.sep?0:F5.fAvg;
+  if(fp>1e-9){arrow(x,X(A.x)-hA,gy-hA*2-18,X(A.x)-hA-fp*5,gy-hA*2-18,k.r,4,9);arrow(x,X(B.x)+hB,gy-hB*2-18,X(B.x)+hB+fp*5,gy-hB*2-18,k.r,4,9);}
+  var sA=Math.abs(A.vx),sB=Math.abs(B.vx);
+  if(sA>1e-6)arrow(x,X(A.x),gy-hA*2-42,X(A.x)+sgn(A.vx)*Math.min(70,sA*22),gy-hA*2-42,k.b,3,8);
+  if(sB>1e-6)arrow(x,X(B.x),gy-hB*2-42,X(B.x)+sgn(B.vx)*Math.min(70,sB*22),gy-hB*2-42,k.b,3,8);
+  out('ma5o',fx(F5.ma,1)+' kg');out('mb5o',fx(F5.mb,1)+' kg');out('s5o',fx(F5.s,2)+' m');
+  var isDef=numAt('ma5',D5.ma)&&numAt('mb5',D5.mb)&&numAt('s5',D5.s);
+  var FA=F5.ma*F5.aA,FB=F5.mb*F5.aB,rows=[];
+  rows.push('<div class="row"><span>질량 m<sub>A</sub> = <b>'+fx(F5.ma,1)+' kg</b>, m<sub>B</sub> = <b>'+fx(F5.mb,1)+' kg</b></span><span>줄인 길이 <b>'+fx(F5.s,2)+' m</b>, 처음 용수철 힘 k × 줄인 길이 = <b>'+f3(K5*F5.s)+' N</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(1 kg, 3 kg, 0.3 m)에서 옮겨 놓은 상태입니다')+'</span></div>');
+  if(!F5.sep&&F5.n>0){
+    rows.push('<div class="row"><span>지금 용수철 힘(식) = <b>'+f3(F5.fAvg)+' N</b></span><span>A 가 받는 힘 m<sub>A</sub>a<sub>A</sub> = <b>'+f3(FA)+' N</b></span><span>B 가 받는 힘 m<sub>B</sub>a<sub>B</sub> = <b>'+f3(FB)+' N</b></span></div>');
+    rows.push('<div class="row"><span>두 힘의 합 = <b>'+f3(FA+FB)+' N</b> '+ok(near(FA+FB,0,TOL_ALG,FLOOR_ALG))+'</span><span>크기 차이 |A| − |B| = <b>'+f3(Math.abs(FA)-Math.abs(FB))+' N</b> '+ok(near(Math.abs(FA),Math.abs(FB),TOL_ALG,FLOOR_ALG))+'</span></div>');
+    rows.push('<div class="row"><span>가속도 a<sub>A</sub> = <b>'+f3(F5.aA)+'</b>, a<sub>B</sub> = <b>'+f3(F5.aB)+' m/s²</b></span><span>'+(F5.fAvg>0.05?'가속도의 비 a<sub>A</sub> ÷ a<sub>B</sub> = <b>'+f3(F5.aA/F5.aB)+'</b></span><span>−m<sub>B</sub> ÷ m<sub>A</sub> = <b>'+f3(-F5.mb/F5.ma)+'</b> '+ok(near(F5.aA/F5.aB,-F5.mb/F5.ma,TOL_ALG,FLOOR_ALG)):'용수철 힘이 거의 다 풀려 비율은 재지 않습니다')+'</span></div>');
+  }else if(F5.sep){
+    rows.push('<div class="row"><span>용수철이 다 펴져 몸이 떨어진 때 <b>'+f3(F5.tSep)+' s</b></span><span>떨어진 뒤 알짜 힘이 0 이어서 가속도 a<sub>A</sub> = <b>'+f3(F5.aA)+'</b>, a<sub>B</sub> = <b>'+f3(F5.aB)+' m/s²</b> → 속도가 그대로입니다(제1법칙)</span></div>');
+    rows.push('<div class="row"><span>속도 v<sub>A</sub> = <b>'+f3(A.vx)+'</b>, v<sub>B</sub> = <b>'+f3(B.vx)+' m/s</b></span><span>m<sub>A</sub>v<sub>A</sub> = <b>'+f3(F5.ma*A.vx)+'</b>, m<sub>B</sub>v<sub>B</sub> = <b>'+f3(F5.mb*B.vx)+'</b> kg·m/s</span><span>두 곱의 합 <b>'+f3(F5.ma*A.vx+F5.mb*B.vx)+'</b> '+ok(near(F5.ma*A.vx+F5.mb*B.vx,0,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  }else rows.push('<div class="row"><span>아직 출발하기 전이어서 가속도를 재지 않았습니다.</span></div>');
+  rd('r5',rows.join('')+tolRow('alg'));
+}
+function zig2(x,x0,x1,y,h,n,col){x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(x0,y);var seg=(x1-x0)/(n*2+2);x.lineTo(x0+seg,y);
+  for(var i=0;i<n*2;i++){x.lineTo(x0+seg*(i+1.5),y+(i%2?h:-h));}x.lineTo(x1-seg,y);x.lineTo(x1,y);x.stroke();}
+
+/* ═════════ 실험 6 : 줄로 비스듬히 끌기 (자유물체도) ═════════ */
+var D6={m:4,T:20,th:30},END6=1.5,R6=0.25;
+var F6={w:null,b:null,t:0,n:0,hold:0,over:false,N:0,m:4,T:20,th:0};
+function F6reset(){F6.m=val('m6');F6.T=val('T6');F6.th=val('th6')*DEG;var w=PhysLab.world({g:GRAV});F6.w=w;
+  var b=w.add({x:0,y:R6,m:F6.m,r:R6});F6.b=b;var tx=F6.T*Math.cos(F6.th),ty=F6.T*Math.sin(F6.th);
+  w.force(function(){b.fx+=tx;b.fy+=ty;});
+  F6.t=0;F6.n=0;F6.hold=0;F6.over=false;F6.N=F6.m*GRAV-ty>0?F6.m*GRAV-ty:0;}
+function F6step(h){
+  if(F6.over){F6.hold+=h;if(F6.hold>=HOLD_REST)F6reset();return;}
+  var b=F6.b,n=4,hh=h/n,Ns=0;
+  for(var i=0;i<n;i++){F6.w.step(hh,1);if(b.y<R6){Ns+=F6.m*(0-b.vy)/hh;b.y=R6;b.vy=0;}}
+  F6.N=Ns/n;F6.t+=h;F6.n++;if(F6.t>=END6-1e-9)F6.over=true;}
+function draw6(){
+  var g=G('c6',0,0,310,330),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,b=F6.b;
+  var gy=H-50,sc=14,px=Math.max(90,W*0.4),kf=1.4;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke();
+  var m0=Math.floor(b.x-px/sc)-1,m1=Math.ceil(b.x+(W-px)/sc)+1;
+  for(var m=m0;m<=m1;m++){var sx=px+(m-b.x)*sc;if(sx<-4||sx>W+4)continue;x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(sx,gy);x.lineTo(sx,gy+5);x.stroke();}
+  var half=10+3*Math.cbrt(F6.m),ymaxT=Math.max(0,(F6.T*Math.sin(F6.th)-F6.m*GRAV)/F6.m)*0.5*END6*END6,vs=Math.min(sc,(gy-120)/Math.max(ymaxT,0.01)),cy=gy-(b.y-R6)*vs-half;
+  x.fillStyle=k.ink;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.rect(px-half,cy-half,2*half,2*half);x.fill();x.stroke();
+  var W0=F6.m*GRAV,Ty=F6.T*Math.sin(F6.th),Tx=F6.T*Math.cos(F6.th),N=F6.N;
+  arrow(x,px,cy,px,cy+W0*kf,k.p,4,10);lab(x,'m g '+f3(W0)+' N',px+8,cy+W0*kf-2,W,k.p,'l');
+  if(N>1e-9){arrow(x,px,cy,px,cy-N*kf,k.b,4,10);lab(x,'N '+f3(N)+' N',px-8,cy-N*kf+fs,W,k.b,'r');}
+  if(F6.T>0){arrow(x,px,cy,px+Tx*kf,cy-Ty*kf,k.r,4,10);lab(x,'T '+fx(F6.T,0)+' N',px+Tx*kf+(Tx>=0?8:-8),cy-Ty*kf-8,W,k.r,Tx>=0?'l':'r');}
+  out('m6o',fx(F6.m,0)+' kg');out('T6o',fx(F6.T,0)+' N');out('th6o',fx(val('th6'),0)+'°');
+  var isDef=numAt('m6',D6.m)&&numAt('T6',D6.T)&&numAt('th6',D6.th);
+  var t=F6.t,axm=t>0?b.vx/t:NaN,aym=t>0?b.vy/t:NaN,axp=Tx/F6.m,ayp=Math.max(0,Ty-W0)/F6.m,Nf=Math.max(0,W0-Ty),air=Ty>W0+1e-9;
+  var tl=Math.sin(F6.th)>1e-9?W0/Math.sin(F6.th):NaN,rows=[];
+  rows.push('<div class="row"><span>무게 m g = <b>'+f3(W0)+' N</b></span><span>줄의 힘 T = <b>'+fx(F6.T,0)+' N</b>, 그 가로 성분 T cos θ = <b>'+f3(Tx)+' N</b>, 세로 성분 T sin θ = <b>'+f3(Ty)+' N</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(4 kg, 20 N, 30°)에서 옮겨 놓은 상태입니다')+'</span></div>');
+  rows.push('<div class="row"><span>수직항력 N = <b>'+f3(N)+' N</b></span><span>식 m g − T sin θ = <b>'+f3(Nf)+' N</b> '+ok(near(N,Nf,TOL_SIM,FLOOR_SIM))+'</span><span>'+(air?'줄이 위로 당기는 성분이 무게보다 커서 바닥을 떠납니다(N = 0)':'바닥에 놓여 있습니다')+'</span></div>');
+  rows.push('<div class="row"><span>세로 알짜 힘 N + T sin θ − m g = <b>'+f3(N+Ty-W0)+' N</b></span><span>세로 가속도(속도 변화 ÷ 걸린 시간) = <b>'+(t>0?f3(aym)+' m/s²':'—')+'</b></span><span>식 '+f3(ayp)+' m/s² '+(t>0?ok(near(aym,ayp,TOL_SIM,FLOOR_SIM)):'')+'</span></div>');
+  rows.push('<div class="row"><span>가로 가속도(속도 변화 ÷ 걸린 시간) = <b>'+(t>0?f3(axm)+' m/s²':'—')+'</b></span><span>식 T cos θ ÷ m = <b>'+f3(axp)+' m/s²</b> '+(t>0?ok(near(axm,axp,TOL_SIM,FLOOR_SIM)):'')+'</span></div>');
+  rows.push('<div class="row"><span>'+(isFinite(tl)?'이 각도에서 바닥을 떠나게 하는 줄의 힘 m g ÷ sin θ = <b>'+f3(tl)+' N</b>'+(F6.T>tl+1e-9?' (지금 이보다 큽니다)':' (지금은 이보다 작습니다)'):'줄이 수평이면 세로 성분이 없어 바닥을 떠나지 못합니다')+'</span></div>');
+  rd('r6',rows.join('')+tolRow('sim'));
+}
+
+/* ═════════ 실험 7 : 바닥 위 상자를 점점 세게 밀기 (마찰) ═════════ */
+var D7={F:80,m:10,ms:0.5,mk:0.3},RATE7=20,FLOOR7=0.1;
+var F7={w:null,b:null,st:{f:0,slip:false},t:0,n:0,hold:0,over:false,Fnow:0,slipF:NaN,aInst:0,pts:[],ms:0.5,mk:0.3,m:10,Fm:80,N:0,end:6};
+function F7reset(){F7.m=val('m7');F7.Fm=val('F7');F7.ms=val('ms7');F7.mk=Math.min(val('mk7'),F7.ms);F7.N=F7.m*GRAV;F7.end=F7.Fm/RATE7+2;
+  var w=PhysLab.world({g:0});F7.w=w;F7.st={f:0,slip:false};var b=w.add({x:0,y:0,m:F7.m,r:0.3});F7.b=b;
+  w.force(function(w_,h){b.fx+=F7.Fnow;dryFric(b,h,F7.N,F7.ms,F7.mk,F7.st);});
+  F7.t=0;F7.n=0;F7.hold=0;F7.over=false;F7.Fnow=0;F7.slipF=NaN;F7.aInst=0;F7.pts=[];}
+function F7step(h){
+  if(F7.over){F7.hold+=h;if(F7.hold>=HOLD_REST)F7reset();return;}
+  var b=F7.b,v0=b.vx;F7.Fnow=Math.min(F7.Fm,RATE7*F7.t);F7.w.step(h,4);F7.t+=h;F7.n++;F7.aInst=(b.vx-v0)/h;
+  if(!isFinite(F7.slipF)&&b.vx>1e-9)F7.slipF=F7.Fnow;
+  F7.pts.push([F7.Fnow,Math.abs(F7.st.f)]);
+  if(F7.t>=F7.end-1e-9)F7.over=true;}
+function draw7(){
+  var g=G('c7',0,0,330,360),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,b=F7.b;
+  var topH=118,gy=topH-26,sc=22,px=Math.max(90,W*0.4);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke();
+  var m0=Math.floor(b.x-px/sc)-1,m1=Math.ceil(b.x+(W-px)/sc)+1;
+  for(var m=m0;m<=m1;m++){var sx=px+(m-b.x)*sc;if(sx<-4||sx>W+4)continue;x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(sx,gy);x.lineTo(sx,gy+5);x.stroke();}
+  var half=14+Math.min(10,F7.m*0.6);x.fillStyle=k.ink;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.rect(px-half,gy-2*half,2*half,2*half);x.fill();x.stroke();
+  var fr=Math.abs(F7.st.f);
+  if(F7.Fnow>0.5){arrow(x,px+half,gy-half,px+half+F7.Fnow*0.55,gy-half,k.r,4,9);}
+  if(fr>0.5){arrow(x,px-half,gy-half,px-half-fr*0.55,gy-half,k.b,4,9);}
+  lab(x,'미는 힘 '+f3(F7.Fnow)+' N',W-6,16,W,k.r,'r');lab(x,'마찰력 '+f3(fr)+' N',6,16,W,k.b,'l');
+  /* 그래프 : 미는 힘에 대한 마찰력 */
+  var L=48,T=topH+14,Wd=W-L-16,Ht=H-T-fs*2-24,lim=F7.ms*F7.N,kin=F7.mk*F7.N,ymax=Math.max(lim*1.25,kin*1.25,1),xmax=Math.max(F7.Fm,1);
+  var P=Plot(x,k,L,T,Wd,Ht,0,xmax,0,ymax,fs,'미는 힘 (N)','마찰력 (N)');
+  clipTo(x,P);
+  x.strokeStyle=k.gr;x.lineWidth=1.6;x.setLineDash([5,4]);x.beginPath();x.moveTo(P.X(0),P.Y(0));x.lineTo(P.X(Math.min(xmax,ymax)),P.Y(Math.min(xmax,ymax)));x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.d;x.lineWidth=1.6;x.setLineDash([2,3]);x.beginPath();x.moveTo(P.X(0),P.Y(lim));x.lineTo(P.X(xmax),P.Y(lim));x.stroke();
+  x.strokeStyle=k.ax;x.beginPath();x.moveTo(P.X(0),P.Y(kin));x.lineTo(P.X(xmax),P.Y(kin));x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.b;x.lineWidth=2.6;x.beginPath();F7.pts.forEach(function(p,i){if(i===0)x.moveTo(P.X(p[0]),P.Y(p[1]));else x.lineTo(P.X(p[0]),P.Y(p[1]));});x.stroke();
+  x.restore();
+  x.fillStyle=k.d;x.textAlign='right';x.fillText('한계 μs·N',P.L+P.W-4,P.Y(lim)-5);x.fillStyle=k.soft;x.fillText('μk·N',P.L+P.W-4,P.Y(kin)+fs+3);
+  x.fillStyle=k.b;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.arc(P.X(Math.min(F7.Fnow,xmax)),P.Y(Math.min(fr,ymax)),6,0,7);x.fill();x.stroke();
+  out('F7o',fx(F7.Fm,0)+' N');out('m7o',fx(F7.m,0)+' kg');out('ms7o',fx(F7.ms,2));out('mk7o',fx(val('mk7'),2));
+  var isDef=numAt('F7',D7.F)&&numAt('m7',D7.m)&&numAt('ms7',D7.ms)&&numAt('mk7',D7.mk),slip=F7.st.slip&&Math.abs(b.vx)>1e-9;
+  var rows=[],effk=val('mk7')>F7.ms;
+  rows.push('<div class="row"><span>수직항력 N = m g = <b>'+f3(F7.N)+' N</b></span><span>한계 μ<sub>s</sub>N = <b>'+f3(lim)+' N</b></span><span>운동마찰 μ<sub>k</sub>N = <b>'+f3(kin)+' N</b>'+(effk?'(μ<sub>k</sub> 를 μ<sub>s</sub> 와 같게 맞춤)':'')+'</span><span>'+(isDef?'지금 처음 값입니다':'처음 값(80 N, 10 kg, 0.5, 0.3)에서 옮겨 놓은 상태입니다')+'</span></div>');
+  rows.push('<div class="row"><span>지금 미는 힘 <b>'+f3(F7.Fnow)+' N</b></span><span>마찰력 <b>'+f3(fr)+' N</b></span><span><b>'+(slip?'미끄러지는 중':'가만히 버티는 중')+'</b></span></div>');
+  if(!slip&&!isFinite(F7.slipF)&&F7.n>0)rows.push('<div class="row"><span>정지마찰력 − 미는 힘 = <b>'+f3(fr-F7.Fnow)+' N</b> '+ok(near(fr,F7.Fnow,TOL_SIM,FLOOR_SIM))+'</span><span>'+(F7.Fm<=lim?'최종 미는 힘이 한계 이하여서 끝까지 버팁니다':'')+'</span></div>');
+  if(isFinite(F7.slipF))rows.push('<div class="row"><span>미끄러지기 시작한 때의 미는 힘 <b>'+f3(F7.slipF)+' N</b></span><span>한계 μ<sub>s</sub>N = <b>'+f3(lim)+' N</b> '+ok(near(F7.slipF,lim,TOL_SIM,FLOOR7))+'</span></div>');
+  if(slip)rows.push('<div class="row"><span>마찰력 − μ<sub>k</sub>N = <b>'+f3(fr-kin)+' N</b> '+ok(near(fr,kin,TOL_SIM,FLOOR_SIM))+'</span><span>가속도(한 걸음 동안의 속도 변화 ÷ 시간) = <b>'+f3(F7.aInst)+' m/s²</b></span><span>식 (미는 힘 − μ<sub>k</sub>N) ÷ m = <b>'+f3((F7.Fnow-kin)/F7.m)+' m/s²</b> '+ok(near(F7.aInst,(F7.Fnow-kin)/F7.m,TOL_SIM,FLOOR_SIM))+'</span></div>');
+  rows.push(tolRow('sim')+tolRow2('이 실험의 「미끄러지기 시작한 때의 힘」은 미는 힘이 한 걸음에 '+f3(RATE7*HSTEP)+' N 씩 커지는 것을 고려해 차이 '+FLOOR7+' N 이내(한계의 '+pc(TOL_SIM)+' % 이내)이면 같다고 봅니다.'));
+  rd('r7',rows.join(''));
+}
+
+/* ═════════ 실험 8 : 비탈 위의 블록 (심화) ═════════ */
+var D8={th:30,ms:0.5,mk:0.3,m:2},L8=3,END8=6,POKE8=0.3;
+var F8={w:null,b:null,st:{f:0,slip:false},t:0,n:0,hold:0,over:false,aInst:0,th:0,ms:0.5,mk:0.3,m:2,poked:false};
+function F8reset(){F8.th=val('th8')*DEG;F8.ms=val('ms8');F8.mk=Math.min(val('mk8'),F8.ms);F8.m=val('m8');var w=PhysLab.world({g:0});F8.w=w;F8.st={f:0,slip:false};
+  var b=w.add({x:0,y:0,m:F8.m,r:0.2});F8.b=b;var N=F8.m*GRAV*Math.cos(F8.th),pull=F8.m*GRAV*Math.sin(F8.th);F8.N=N;
+  w.force(function(w_,h){b.fx+=pull;dryFric(b,h,N,F8.ms,F8.mk,F8.st);});
+  F8.t=0;F8.n=0;F8.hold=0;F8.over=false;F8.aInst=0;F8.poked=false;}
+function F8step(h){
+  if(F8.over){F8.hold+=h;if(F8.hold>=HOLD_REST)F8reset();return;}
+  var b=F8.b,v0=b.vx;F8.w.step(h,4);F8.t+=h;F8.n++;F8.aInst=(b.vx-v0)/h;
+  if(b.x>=L8||F8.t>=END8-1e-9)F8.over=true;}
+function draw8(){
+  var g=G('c8',0,0,330,350),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,b=F8.b,th=F8.th;
+  var Ls=5.2,sc=Math.min((W-120)/(Ls*Math.cos(Math.max(th,0.35))),(H-96)/(Ls*Math.sin(Math.max(th,0.1))+0.4),90);
+  var c=Math.cos(th),s=Math.sin(th);
+  var x0=Math.max(70,(W-Ls*c*sc)/2),yb=H-34,xT=x0,yT=yb-Ls*s*sc,xB=x0+Ls*c*sc;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.fillStyle=k.code;x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(xT,yT);x.lineTo(xB,yb);x.lineTo(xT,yb);x.closePath();x.fill();x.stroke();
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText('θ = '+fx(th/DEG,0)+'°',xB-40,yb-6);
+  x.strokeStyle=k.soft;x.lineWidth=1.3;x.beginPath();x.arc(xB,yb,34,Math.PI,Math.PI+th,false);x.stroke();
+  var s0=0.5+b.x,hb=14,bw=18;
+  var cxm=xT+(s0*c)*sc+(s*hb),cym=yT+(s0*s)*sc-(c*hb);
+  x.save();x.translate(cxm,cym);x.rotate(th);x.fillStyle=k.ink;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.rect(-bw,-hb,2*bw,2*hb);x.fill();x.stroke();x.restore();
+  var m=F8.m,W0=m*GRAV,N=m*GRAV*c,pull=m*GRAV*s,kf=Math.min(1.6,80/Math.max(W0,1));
+  var fr=Math.abs(F8.st.f);
+  function ar(dx,dy,col,txt,off){arrow(x,cxm,cym,cxm+dx,cym+dy,col,3.5,9);lab(x,txt,cxm+dx+(off||0),cym+dy+(dy>=0?fs+4:-6),W,col,dx>=0?'l':'r');}
+  ar(0,W0*kf,k.p,'m g '+f3(W0)+' N',6);
+  ar(s*N*kf,-c*N*kf,k.b,'N '+f3(N)+' N',10);
+  if(fr>0.3){arrow(x,cxm,cym,cxm-c*fr*kf,cym-s*fr*kf,k.r,3.5,9);lab(x,'마찰 '+f3(fr)+' N',cxm-c*fr*kf-8,cym-s*fr*kf-10,W,k.r,'r');}
+  x.strokeStyle=k.f;x.lineWidth=1.8;x.setLineDash([4,3]);
+  x.beginPath();x.moveTo(cxm,cym);x.lineTo(cxm+c*pull*kf,cym+s*pull*kf);x.lineTo(cxm,cym+W0*kf);x.lineTo(cxm-s*N*kf,cym+c*N*kf);x.lineTo(cxm,cym);x.stroke();x.setLineDash([]);
+  out('th8o',fx(th/DEG,0)+'°');out('ms8o',fx(F8.ms,2));out('mk8o',fx(val('mk8'),2));out('m8o',fx(F8.m,1)+' kg');
+  var isDef=numAt('th8',D8.th)&&numAt('ms8',D8.ms)&&numAt('mk8',D8.mk)&&numAt('m8',D8.m),slip=F8.st.slip&&Math.abs(b.vx)>1e-9;
+  var thStar=Math.atan(F8.ms)/DEG,slide=Math.tan(th)>F8.ms,aF=GRAV*(s-F8.mk*c),rows=[],lim=F8.ms*N,kin=F8.mk*N;
+  rows.push('<div class="row"><span>θ = <b>'+fx(th/DEG,0)+'°</b>, tan θ = <b>'+f3(Math.tan(th))+'</b></span><span>μ<sub>s</sub> = <b>'+fx(F8.ms,2)+'</b></span><span>문턱 각 θ* = arctan μ<sub>s</sub> = <b>'+f3(thStar)+'°</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(30°, 0.5, 0.3, 2 kg)에서 옮겨 놓은 상태입니다')+'</span></div>');
+  rows.push('<div class="row"><span>끌어내리는 성분 m g sin θ = <b>'+f3(pull)+' N</b></span><span>누르는 성분 m g cos θ = N = <b>'+f3(N)+' N</b></span><span>정지마찰의 한계 μ<sub>s</sub>N = <b>'+f3(lim)+' N</b>, 운동마찰 μ<sub>k</sub>N = <b>'+f3(kin)+' N</b></span></div>');
+  rows.push('<div class="row"><span>식의 예상 : tan θ '+(slide?'&gt;':'≤')+' μ<sub>s</sub> → <b>'+(slide?'미끄러집니다':'버팁니다')+'</b></span><span>'+(F8.poked?'툭 건드렸으므로 지금은 처음 상태가 아닙니다':(F8.t>0.3?'지금 모습 : <b>'+(Math.abs(b.x)>1e-9?'미끄러졌습니다':'버티고 있습니다')+'</b> '+ok((Math.abs(b.x)>1e-9)===slide):'지금 막 놓은 때여서 아직 판정하지 않습니다'))+'</span></div>');
+  if(slip)rows.push('<div class="row"><span>미끄러지는 중 : 마찰력 − μ<sub>k</sub>N = <b>'+f3(fr-kin)+' N</b> '+ok(near(fr,kin,TOL_SIM,FLOOR_SIM))+'</span><span>가속도(속도 변화 ÷ 시간) = <b>'+f3(F8.aInst)+' m/s²</b></span><span>식 g(sin θ − μ<sub>k</sub>cos θ) = <b>'+f3(aF)+' m/s²</b> '+ok(near(F8.aInst,aF,TOL_SIM,FLOOR_SIM))+'</span></div>');
+  else if(F8.n===0)rows.push('<div class="row"><span>지금 막 놓은 때여서 아직 마찰력을 재지 않았습니다.</span></div>');
+  else rows.push('<div class="row"><span>'+(Math.abs(b.x)>1e-9?'미끄러지다 멈춘 상태입니다':'버티는 중 : 마찰력 − m g sin θ = <b>'+f3(fr-pull)+' N</b> '+ok(near(fr,pull,TOL_SIM,FLOOR_SIM))+' (정지마찰은 필요한 만큼만 맞섭니다)')+'</span><span>속도 <b>'+f3(b.vx)+' m/s</b></span></div>');
+  rows.push(tolRow('sim'));
+  rd('r8',rows.join(''));
+}
+
+/* ═════════ 실험 9 : 도르래에 걸린 두 추 (심화) ═════════ */
+var D9={ma:1,mb:3},TOPY=6,Y0=3,TRAVEL=1,END9=4;
+var F9={w:null,A:null,B:null,t:0,n:0,hold:0,over:false,Tsum:0,Tcnt:0,T:0,ma:1,mb:3,tEnd:NaN};
+function F9reset(){F9.ma=val('ma9');F9.mb=val('mb9');var w=PhysLab.world({g:GRAV});F9.w=w;
+  F9.A=w.add({x:-0.5,y:Y0,m:F9.ma,r:0.1});F9.B=w.add({x:0.5,y:Y0,m:F9.mb,r:0.1});
+  w.force(function(w_,h){var A=F9.A,B=F9.B,sA=-(A.vy+A.fy/A.m*h),sB=-(B.vy+B.fy/B.m*h),J=(sA+sB)/(1/A.m+1/B.m),T=J/h;if(T<0)T=0;A.fy+=T;B.fy+=T;F9.Tsum+=T;F9.Tcnt++;});
+  F9.t=0;F9.n=0;F9.hold=0;F9.over=false;F9.T=0;F9.tEnd=NaN;}
+function F9step(h){
+  if(F9.over){F9.hold+=h;if(F9.hold>=HOLD_REST)F9reset();return;}
+  F9.Tsum=0;F9.Tcnt=0;F9.w.step(h,4);F9.t+=h;F9.n++;F9.T=F9.Tsum/F9.Tcnt;
+  if(Math.abs(F9.A.y-Y0)>=TRAVEL||Math.abs(F9.B.y-Y0)>=TRAVEL||F9.t>=END9-1e-9){F9.over=true;F9.tEnd=F9.t;}}
+function draw9(){
+  var g=G('c9',0,0,300,330),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,A=F9.A,B=F9.B;
+  var sc=36,cx=W/2,pr=22,pyc=44,kf=1.0,rope=26;
+  function Y(m){return pyc+(TOPY-m)*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var hA=11+4*Math.cbrt(F9.ma),hB=11+4*Math.cbrt(F9.mb),xa=cx-rope-30,xb=cx+rope+30;
+  x.strokeStyle=k.ax;x.lineWidth=2;x.fillStyle=k.code;x.beginPath();x.arc(cx,pyc,pr,0,7);x.fill();x.stroke();
+  x.beginPath();x.moveTo(cx,pyc);x.lineTo(cx,8);x.stroke();
+  x.strokeStyle=k.soft;x.lineWidth=2;x.beginPath();x.moveTo(cx-pr,pyc);x.lineTo(xa,pyc);x.moveTo(xa,pyc);x.lineTo(xa,Y(A.y)-hA);x.stroke();
+  x.beginPath();x.moveTo(cx+pr,pyc);x.lineTo(xb,pyc);x.moveTo(xb,pyc);x.lineTo(xb,Y(B.y)-hB);x.stroke();
+  x.strokeStyle=k.soft;x.lineWidth=2;x.beginPath();x.arc(cx,pyc,pr,Math.PI,0,false);x.stroke();
+  box(x,xa,Y(A.y),hA,hA,k.f,k);box(x,xb,Y(B.y),hB,hB,k.r,k);
+  x.fillStyle=k.card;x.textAlign='center';x.font='bold '+fs+'px '+FONT;x.fillText('1',xa,Y(A.y)+fs*0.35);x.fillText('2',xb,Y(B.y)+fs*0.35);x.font=fs+'px '+FONT;
+  var T=F9.T,gA=F9.ma*GRAV,gB=F9.mb*GRAV;
+  arrow(x,xa-hA-8,Y(A.y),xa-hA-8,Y(A.y)+gA*kf,k.p,4,9);arrow(x,xb+hB+8,Y(B.y),xb+hB+8,Y(B.y)+gB*kf,k.p,4,9);
+  if(T>0.3){arrow(x,xa+hA+8,Y(A.y),xa+hA+8,Y(A.y)-T*kf,k.b,4,9);arrow(x,xb-hB-8,Y(B.y),xb-hB-8,Y(B.y)-T*kf,k.b,4,9);}
+  lab(x,'T '+f3(T)+' N',xa,Y(A.y)-Math.max(hA,T*kf)-12,W,k.b,'c');lab(x,'T '+f3(T)+' N',xb,Y(B.y)-Math.max(hB,T*kf)-12,W,k.b,'c');
+  lab(x,'m₁g '+f3(gA)+' N',xa-hA-8,Y(A.y)+gA*kf+fs+6,W,k.p,'c');lab(x,'m₂g '+f3(gB)+' N',xb+hB+8,Y(B.y)+gB*kf+fs+6,W,k.p,'c');
+  out('ma9o',fx(F9.ma,1)+' kg');out('mb9o',fx(F9.mb,1)+' kg');
+  var isDef=numAt('ma9',D9.ma)&&numAt('mb9',D9.mb);
+  var lo=Math.min(F9.ma,F9.mb),hi=Math.max(F9.ma,F9.mb),aF=(hi-lo)*GRAV/(lo+hi),TF=2*lo*hi*GRAV/(lo+hi);
+  var t=F9.over?F9.tEnd:F9.t,vA=A.vy,vB=B.vy,am=t>0?Math.abs(vB)/t:NaN,rows=[];
+  var sgnDown=F9.mb>=F9.ma?1:-1;
+  rows.push('<div class="row"><span>m₁ = <b>'+fx(F9.ma,1)+' kg</b>, m₂ = <b>'+fx(F9.mb,1)+' kg</b></span><span>무게 m₁g = <b>'+f3(gA)+' N</b>, m₂g = <b>'+f3(gB)+' N</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(1 kg, 3 kg)에서 옮겨 놓은 상태입니다')+'</span></div>');
+  rows.push('<div class="row"><span>속도(위쪽이 +) v₁ = <b>'+f3(vA)+'</b>, v₂ = <b>'+f3(vB)+' m/s</b></span><span>v₁ + v₂ = <b>'+f3(vA+vB)+' m/s</b> '+ok(near(vA+vB,0,TOL_ALG,FLOOR_ALG))+' (줄이 늘어나지 않으면 합이 0)</span></div>');
+  if(t>0){
+    rows.push('<div class="row"><span>가속도(속도 변화 ÷ 걸린 시간) = <b>'+f3(am)+' m/s²</b></span><span>식 (m<sub>무거운</sub> − m<sub>가벼운</sub>) g ÷ (m₁ + m₂) = <b>'+f3(aF)+' m/s²</b> '+ok(near(am,aF,TOL_SIM,FLOOR_SIM))+'</span></div>');
+    rows.push('<div class="row"><span>줄이 당기는 힘 T = <b>'+f3(F9.T)+' N</b></span><span>식 2m₁m₂g ÷ (m₁ + m₂) = <b>'+f3(TF)+' N</b> '+ok(near(F9.T,TF,TOL_SIM,FLOOR_SIM))+'</span><span>'+(F9.ma===F9.mb?'두 무게가 같아 T 는 한 추의 무게와 같습니다':'가벼운 무게 '+f3(lo*GRAV)+' &lt; T &lt; 무거운 무게 '+f3(hi*GRAV)+' '+ok(F9.T>lo*GRAV&&F9.T<hi*GRAV))+'</span></div>');
+    rows.push('<div class="row"><span>왼쪽 추 : T − m₁g = <b>'+f3(F9.T-gA)+' N</b>, m₁a(위쪽 +) = <b>'+f3(F9.ma*(vA/t))+' N</b> '+ok(near(F9.T-gA,F9.ma*(vA/t),TOL_SIM,FLOOR_SIM))+'</span><span>오른쪽 추 : T − m₂g = <b>'+f3(F9.T-gB)+' N</b>, m₂a = <b>'+f3(F9.mb*(vB/t))+' N</b> '+ok(near(F9.T-gB,F9.mb*(vB/t),TOL_SIM,FLOOR_SIM))+'</span></div>');
+  }else rows.push('<div class="row"><span>아직 출발하기 전(걸린 시간 0)이어서 가속도를 재지 않았습니다.</span></div>');
+  rd('r9',rows.join('')+tolRow('sim'));
+}
+
+/* ── 상자 만들기 ── */
+bindIn(['fa1','fb1','an1'],draw1);
+$('rs1').addEventListener('click',function(){setv('fa1',D1.fa);setv('fb1',D1.fb);setv('an1',D1.an);draw1();});
+var S2=new Sim({canvas:'c2',step:F2step,draw:draw2});
+function F2def(){setv('f2',D2.f);setv('v2',D2.v);}
+['f2','v2'].forEach(function(id){$(id).addEventListener('input',function(){F2reset();draw2();});});
+wireBtns(S2,['p2a','p2b','p2c','p2d'],F2reset,F2def);F2reset();
+var S3=new Sim({canvas:'c3',step:F3step,draw:draw3});
+function F3def(){setv('F3',D3.F);setv('p3',D3.p);setv('m3',D3.m);}
+['F3','p3','m3'].forEach(function(id){$(id).addEventListener('input',function(){F3reset();draw3();});});
+wireBtns(S3,['p3a','p3b','p3c','p3d'],F3reset,F3def);F3reset();
+$('p3e').addEventListener('click',function(){setv('F3',1);setv('p3',0);setv('m3',1);F3reset();draw3();});
+var S4=new Sim({canvas:'c4',step:F4step,draw:draw4});
+function F4def(){setv('g4',D4.g);setv('m4',D4.m);}
+['g4','m4'].forEach(function(id){$(id).addEventListener('input',function(){F4reset();draw4();});});
+wireBtns(S4,['p4a','p4b','p4c','p4d'],F4reset,F4def);F4reset();
+S5=new Sim({canvas:'c5',step:F5step,draw:draw5,speed:PUSH_SPEED});
+function F5def(){setv('ma5',D5.ma);setv('mb5',D5.mb);setv('s5',D5.s);}
+['ma5','mb5','s5'].forEach(function(id){$(id).addEventListener('input',function(){F5reset();draw5();});});
+wireBtns(S5,['p5a','p5b','p5c','p5d'],F5reset,F5def);F5reset();
+var S6=new Sim({canvas:'c6',step:F6step,draw:draw6});
+function F6def(){setv('m6',D6.m);setv('T6',D6.T);setv('th6',D6.th);}
+['m6','T6','th6'].forEach(function(id){$(id).addEventListener('input',function(){F6reset();draw6();});});
+wireBtns(S6,['p6a','p6b','p6c','p6d'],F6reset,F6def);F6reset();
+var S7=new Sim({canvas:'c7',step:F7step,draw:draw7});
+function F7def(){setv('F7',D7.F);setv('m7',D7.m);setv('ms7',D7.ms);setv('mk7',D7.mk);}
+['F7','m7','ms7','mk7'].forEach(function(id){$(id).addEventListener('input',function(){F7reset();draw7();});});
+wireBtns(S7,['p7a','p7b','p7c','p7d'],F7reset,F7def);F7reset();
+var S8=new Sim({canvas:'c8',step:F8step,draw:draw8});
+function F8def(){setv('th8',D8.th);setv('ms8',D8.ms);setv('mk8',D8.mk);setv('m8',D8.m);}
+['th8','ms8','mk8','m8'].forEach(function(id){$(id).addEventListener('input',function(){F8reset();draw8();});});
+wireBtns(S8,['p8a','p8b','p8c','p8d'],F8reset,F8def);F8reset();
+$('p8e').addEventListener('click',function(){if(!F8.over){F8.b.vx+=POKE8;F8.poked=true;}draw8();});
+var S9=new Sim({canvas:'c9',step:F9step,draw:draw9});
+function F9def(){setv('ma9',D9.ma);setv('mb9',D9.mb);}
+['ma9','mb9'].forEach(function(id){$(id).addEventListener('input',function(){F9reset();draw9();});});
+wireBtns(S9,['p9a','p9b','p9c','p9d'],F9reset,F9def);F9reset();
+
+/* ── 본문 속 숫자 : 계산에서 받아 쓴다 ── */
+(function(){
+  var s=sum1(D1.fa,D1.fb,D1.an);out('n1a',cl(D1.fa));out('n1b',cl(D1.fb));out('n1c',cl(D1.fa+D1.fb));out('n1d',f3(s.mag));
+  out('n2e',cl(END2));out('n3e',cl(END3));
+  out('n4l',cl(L04));out('n4k',cl(K4));out('n4h',cl(HOLD4));
+  out('n5k',cl(K5));out('n5e',cl(END5));out('n6e',cl(END6));
+  out('n7r',cl(RATE7));out('n7e',cl(2));
+  out('n7a',cl(D2.f));out('n7b',cl(M2));out('n7c',f3(D2.f/(M2*GRAV)));
+  out('n8l',cl(L8));out('n8e',cl(END8));out('n8p',cl(POKE8));
+  out('n9d',cl(TRAVEL));out('n9e',cl(END9));
+})();
+
+/* ── 연습 ── */
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(m\/s|m\/s²|km\/h|m|s|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function buildAllEx(){
+  var A=[];
+  /* 1 · 알짜 힘의 가속도 */
+  (function(){var m=2.5,f1=6,f2=8,sx=f1,sy=f2,mag=Math.hypot(sx,sy),a=mag/m;
+    A.push({k:'num',ref:'§1·§3',q:'얼음 위에 놓인 질량 '+m+' kg 의 퍽에 가로 방향 힘 '+f1+' N 과 세로 방향 힘 '+f2+' N 이 동시에 작용합니다. 퍽의 가속도의 크기는 몇 m/s² 입니까? (마찰은 없습니다)',ans:a,tol:0.02,
+      why:'힘은 벡터이므로 크기를 그냥 더하지 않고 성분별로 더합니다. 알짜 힘의 성분은 ('+sx+', '+sy+') N 이고 크기는 √('+sx+'² + '+sy+'²) = '+f3(mag)+' N 입니다. 제2법칙에서 a = '+f3(mag)+' ÷ '+m+' = <b>'+f3(a)+' m/s²</b> 입니다. 크기를 그냥 더해 '+(f1+f2)+' ÷ '+m+' = '+f3((f1+f2)/m)+' 로 하면 틀립니다.',okm:'크기를 더하는 것이 아니라 성분별로 더해 알짜 힘을 만든 뒤 질량으로 나눕니다.'});})();
+  /* 2 · 제1법칙·가속도 */
+  (function(){
+    A.push({k:'mc',ref:'§2',q:'다음 중 물체에 작용하는 알짜 힘이 0 이 <b>아닌</b> 경우는 어느 것입니까?',right:'일정한 속력으로 원 모양을 도는 놀이기구의 의자',wrong:['얼음 위를 일정한 속도로 곧게 미끄러지는 퍽','책상 위에 가만히 놓여 있는 책 한 권','일정한 속도로 곧게 올라가는 엘리베이터'],pos:1,
+      why:'알짜 힘이 0 이면 가속도가 0 이고, 가속도가 0 이라는 것은 속도(크기와 방향)가 변하지 않는다는 뜻입니다(제1법칙). 곧게 일정한 속도로 가는 퍽·엘리베이터와 가만히 있는 책은 속도가 변하지 않으니 알짜 힘이 0 입니다. 원 모양을 도는 의자는 속력이 일정해도 방향이 계속 변해 속도가 변하므로 가속도가 있고, 따라서 알짜 힘이 0 이 아닙니다.',okm:'속력이 일정해도 방향이 변하면 속도가 변합니다.'});})();
+  /* 3 · 무게 */
+  (function(){var m=60,g=1.6,W=m*g;
+    A.push({k:'num',ref:'§4',q:'질량 '+m+' kg 인 우주비행사가 달 표면(중력가속도 '+g+' m/s²)에서 용수철 저울 위에 가만히 섰습니다. 저울이 받치는 힘, 곧 그의 무게는 몇 N 입니까?',ans:W,tol:0.05,
+      why:'무게는 W = m g 입니다. W = '+m+' × '+g+' = <b>'+f3(W)+' N</b> 입니다. 지구(g = 9.8)에서였다면 '+f3(m*GRAV)+' N 이었을 것이고, 질량 '+m+' kg 은 달에서도 그대로입니다.',okm:'무게는 질량에 g 를 곱한 힘입니다.'});})();
+  /* 4 · 제3법칙 */
+  (function(){
+    A.push({k:'mc',ref:'§5',q:'스케이트를 신고 얼음 위에 선 몸집 큰 어른과 아이가 손바닥을 맞대고 있다가 어른이 아이를 밉니다. 밀고 있는 동안 힘과 가속도에 대해 맞는 설명은 어느 것입니까?',right:'두 힘은 크기가 같고, 질량이 작은 아이의 가속도가 더 큽니다.',wrong:['어른이 더 큰 힘으로 밀고, 그래서 아이의 가속도가 더 큽니다.','두 힘은 크기가 같아 서로 지워져, 두 사람 모두 움직이지 않습니다.','아이는 어른에게 힘을 주지 못하고, 어른만 아이에게 힘을 줍니다.'],pos:2,
+      why:'제3법칙 : 어른이 아이를 미는 힘과 아이가 어른을 미는 힘은 크기가 같고 방향이 반대입니다. 두 힘은 서로 다른 사람에게 작용해 지워지지 않으므로 둘 다 움직입니다. 같은 크기의 힘에서 가속도는 질량에 반비례하므로(제2법칙) 질량이 작은 아이가 더 크게 가속합니다.',okm:'힘은 같고 질량이 달라서 가속도가 다릅니다.'});})();
+  /* 5 · 정지마찰의 한계 */
+  (function(){var m=20,mus=0.45,N=m*GRAV,lim=mus*N;
+    A.push({k:'num',ref:'§7',q:'수평 바닥 위에 질량 '+m+' kg 인 상자가 있습니다. 상자와 바닥 사이의 정지마찰계수는 '+mus+' 입니다. 상자를 움직이기 시작하게 하는 가장 작은 수평 힘은 몇 N 입니까? (g = 9.8 m/s²)',ans:lim,tol:0.05,
+      why:'수평 바닥에서 수직 방향 알짜 힘이 0 이므로 수직항력은 N = m g = '+m+' × 9.8 = '+f3(N)+' N 입니다. 정지마찰력의 한계는 μ<sub>s</sub>N = '+mus+' × '+f3(N)+' = <b>'+f3(lim)+' N</b> 이고, 미는 힘이 이 값을 넘는 순간 상자가 미끄러지기 시작합니다.',okm:'한계 μs·N 을 넘는 힘이 필요합니다.'});})();
+  /* 6 · 수직항력 */
+  (function(){var m=10,T=40,th=30,W0=m*GRAV,Ty=T*Math.sin(th*DEG),N=W0-Ty;
+    A.push({k:'num',ref:'§6',q:'질량 '+m+' kg 의 상자를 수평 바닥 위에서 위쪽 '+th+'° 방향의 줄로 '+T+' N 의 힘으로 당깁니다. 상자는 바닥에서 떨어지지 않고 놓여 있습니다. 바닥이 상자를 떠받치는 수직항력은 몇 N 입니까? (g = 9.8 m/s²)',ans:N,tol:0.05,
+      why:'세로 방향은 가속이 없으므로 N + T sin θ − m g = 0 입니다. 무게 m g = '+m+' × 9.8 = '+f3(W0)+' N, 줄의 위쪽 성분 T sin θ = '+T+' × sin '+th+'° = '+f3(Ty)+' N 이므로 N = '+f3(W0)+' − '+f3(Ty)+' = <b>'+f3(N)+' N</b> 입니다. 무게 '+f3(W0)+' N 보다 작아진 것을 확인하세요.',okm:'세로 방향 힘의 합이 0 이 되도록 N 이 정해집니다.'});})();
+  /* 7 · 도르래 (심화) */
+  (function(){var m1=2,m2=5,T=2*m1*m2*GRAV/(m1+m2),a=(m2-m1)*GRAV/(m1+m2);
+    A.push({k:'num',ref:'§8.2 · 심화 문제',q:'도르래에 걸린 줄의 양 끝에 질량 '+m1+' kg 과 '+m2+' kg 인 추가 매달려 가만히 놓입니다. 줄과 도르래의 질량·마찰은 없습니다. 줄이 추를 당기는 힘 T 는 몇 N 입니까? (g = 9.8 m/s²)',ans:T,tol:0.05,
+      why:'두 추에 §3 의 식을 씁니다. '+m2+' kg 추는 내려가므로 '+m2+'g − T = '+m2+'a, '+m1+' kg 추는 올라가므로 T − '+m1+'g = '+m1+'a 입니다. 더하면 a = ('+m2+' − '+m1+') × 9.8 ÷ ('+m1+' + '+m2+') = '+f3(a)+' m/s² 이고, T = '+m1+'(g + a) = '+m1+' × ('+f3(GRAV)+' + '+f3(a)+') = <b>'+f3(T)+' N</b> 입니다. 두 무게('+f3(m1*GRAV)+' N 과 '+f3(m2*GRAV)+' N) 사이의 값입니다.',okm:'장력은 두 무게 사이의 값입니다.'});})();
+  buildEx('exA',A);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();draw9();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+</script>
+<script src="../../adp/tutor.js"></script>

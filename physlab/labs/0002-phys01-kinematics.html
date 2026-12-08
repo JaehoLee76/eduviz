@@ -408,7 +408,7 @@ p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna m
   <span class="note">h 는 처음 높이(m), g = 9.8 m/s² 입니다. 위쪽을 + 로 잡았으므로 가속도는 −g 이고 처음 속도는 0 입니다.</span>
 </div>
 
-<p>세 식 어디에도 공의 질량이 없습니다. 공기만 없으면 무거운 공도 가벼운 공도 같은 가속도 g 로 떨어진다는 뜻이고, 이것은 갈릴레이 이래 거듭 확인된 사실입니다. 그런데 곰곰이 생각하면 이상합니다. 무거운 공은 지구가 더 세게 당길 텐데 왜 더 빨리 붙지 않을까요? 이 장은 움직임을 <b>적는</b> 법을 세우는 장이어서 그 「왜」에는 답하지 않습니다. 그 물음이 <a href="../../physics.html#scene=phys2_01">2장 「뉴턴 법칙」</a>의 첫 질문입니다. 여기서는 사실로 받아 두고, 실험의 읽기 칸이 두 공의 가속도를 §3 의 정의(속도의 변화 ÷ 걸린 시간)대로 직접 재어 같은 값이 나오는지 보여 줍니다.</p>
+<p>세 식 어디에도 공의 질량이 없습니다. 공기만 없으면 무거운 공도 가벼운 공도 같은 가속도 g 로 떨어진다는 뜻이고, 이것은 갈릴레이 이래 거듭 확인된 사실입니다. 그런데 곰곰이 생각하면 이상합니다. 무거운 공은 지구가 더 세게 당길 텐데 왜 더 빨리 붙지 않을까요? 이 장은 움직임을 <b>적는</b> 법을 세우는 장이어서 그 「왜」에는 답하지 않습니다. 그 물음이 <a href="0003-phys02-newtons-laws.html">2장 「뉴턴 법칙」</a>의 첫 질문입니다. 여기서는 사실로 받아 두고, 실험의 읽기 칸이 두 공의 가속도를 §3 의 정의(속도의 변화 ÷ 걸린 시간)대로 직접 재어 같은 값이 나오는지 보여 줍니다.</p>
 
 <div class="lab" id="L5">
   <p class="labtitle">실험 5 · 질량이 다른 두 공을 동시에 놓기</p>
@@ -711,7 +711,7 @@ p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna m
 <p>알아 둘 가정도 한 번 모읍니다. 이 장의 식은 공기 저항이 없고(§7.2 만 예외), 땅이 평평하고, 중력가속도가 높이에 따라 변하지 않는다는 바탕 위에 있습니다. 가정이 깨지는 곳에서는 식이 어긋납니다.</p>
 <h3>2장으로 건너가는 다리</h3>
 <p>이 장은 움직임을 <b>어떻게</b> 적는지를 다뤘습니다. 왜 그렇게 움직이는지는 묻지 않았습니다. §5 에서 사실로 받아 둔, 왜 떨어지는 공의 가속도는 무게와 상관없이 g 로 같은지, 무엇이 가속도를 정하는지가 남은 물음입니다. 2장 「뉴턴 법칙」은 힘과 가속도의 관계를 처음부터 세웁니다.</p>
-<p><a href="../../physics.html#scene=phys2_01"><b>▶ 2장 「뉴턴 법칙」으로 가기</b></a></p>
+<p><a href="0003-phys02-newtons-laws.html"><b>▶ 2장 「뉴턴 법칙」으로 가기</b></a></p>
 </section>
 
 <section id="sec9">
@@ -758,7 +758,7 @@ function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10
 function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
 function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
 function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
-function arrow(x,x1,y1,x2,y2,col,lw,hs){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
   var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
 function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
 function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
