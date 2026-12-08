@@ -1,0 +1,1169 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>원자와 핵 — 전자는 왜 비켜 앉고, 양성자들은 왜 흩어지지 않는가 · 25장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="전자가 여럿인 원자에서 전자가 왜 비켜 앉는지(스핀과 배타 원리, 칸을 세어 얻는 2, 8, 18, 이온화 에너지)와, 원자의 가운데에 모인 양성자들이 왜 흩어지지 않는지에서 출발해, 핵의 크기와 구성, 쿨롱 밀어냄과 짧은 거리의 끌림, 질량 결손과 결합 에너지 곡선, 반감기마다 절반이 되는 붕괴, 핵분열과 핵융합의 에너지, 탄소 연대 측정까지 직접 만져 보는 물리학 25장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+</head><body>
+
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 25장 · 원자와 핵</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 25장 원자와 핵</p>
+  <h1>원자와 핵 — 전자는 왜 비켜 앉고, 양성자들은 왜 흩어지지 않고, 핵은 왜 스스로 변할까요</h1>
+  <p class="goal">24장은 수소 원자의 전자가 갖는 에너지 칸 하나까지 갔고, 전자가 여럿인 원자와 원자의 가운데에 있는 핵은 이름만 남겼습니다. 이 장은 둘을 엽니다. 먼저 전자가 여럿인 원자입니다. 에너지가 낮은 칸이 좋다면 전자들은 모두 맨 아래 칸에 모일 것 같은데 왜 그러지 않는지를 묻고, 전자를 한 자리에 하나씩 앉히는 규칙으로 원소가 늘어서는 2, 8, 8, 18 의 줄과 이온화 에너지를 읽습니다. 그다음 가운데의 핵입니다. 13장에서 같은 부호의 전하는 서로 밉니다. 그런데 핵 속에는 양성자가 한 알이 아니라 여러 알 모여 있고, 그것들은 몇 펨토미터(10⁻¹⁵ m) 안에 붙어 있으면서도 흩어지지 않습니다. 이 물음에서 출발해 핵의 크기와 구성을 재고, 쿨롱 밀어냄이 얼마나 센지 숫자로 보고, 그것을 이기는 끌림이 있어야 한다는 것을 질량으로 읽고, 어떤 핵이 시간이 지나면 스스로 변하는 일을 반감기로 세고, 핵이 쪼개지거나 합쳐질 때 풀려나는 에너지를 질량표에서 직접 계산합니다. 이 장은 전자가 서로 비켜 앉는 까닭, 끌림의 정체, 질량이 에너지와 이어지는 까닭을 설명하지 못합니다. 앞의 것은 이 책 범위 밖이고, 뒤의 둘은 측정으로 확인된 사실로 받아들여 까닭을 26장과 28장의 몫으로 밝혀 둡니다.</p>
+</div></header>
+<main class="wrap">
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 실험 상자는 여덟 개이고, 시간에 따라 움직이는 것은 실험 5 하나뿐입니다. 실험 5 에는 「멈춤」·「한 칸 앞으로」·「처음으로」 단추가 있고, 나머지 일곱 개는 막대나 단추를 움직이는 즉시 새 값으로 그려지는 그림이어서 재생 단추가 없습니다.<br>
+  읽기 칸의 표시는 네 가지입니다. ✓ 는 <b>서로 다른 길로 얻은 두 값</b>이 만날 때에만 달고, 이 장의 ✓ 는 한 곳뿐입니다. 실험 1 에서 <b>새 껍질이 시작되는 자리</b>(전자를 채우는 순서에서 나옵니다)와 <b>이온화 에너지 측정표에서 가장 크게 떨어지는 자리</b>(원자에서 전자를 떼어 내며 잰 숫자만으로 정합니다)가 만나는 곳이고, 둘 다 정수 목록이 완전히 같을 때에만 답니다. 「측정과 견줌」은 같은 사실의 체계 안에서 얻은 값끼리, 또는 완전히 독립이라고 말할 수 없는 값끼리 견주는 줄이어서 차이를 그대로 적기만 하고 맞다 틀리다를 가르지 않습니다. 「(계산 점검 일치)」는 같은 값을 두 가지 꼴로 센 것이 맞는다는 뜻이어서 계산이 규칙대로 돌았다는 점검일 뿐 자연이 맞다는 증거가 아닙니다. 계산 점검의 문턱은 이 장 전체에서 한 값, 곧 두 값의 차이가 10⁻⁶ 이내입니다(값이 0 에 가까우면 차이 10⁻⁶ 이내). 또 계산 결과가 10⁻⁹ 보다 작은 수는 판정과 상관없이 「10⁻⁹ 미만」이라고만 적어 보여 줍니다. ✗ 는 실험 1 에서 일부러 틀린 순서(껍질 번호 순서)를 골랐을 때 잰 사실과 어긋난다는 것을 보이는 표시이고, 화면 오류가 아닙니다.<br>
+  <b>읽기 전 약속.</b> 글자의 뜻은 처음 쓰이는 절에서 적습니다. 다만 앞 장의 글자와 겹치는 것만 미리 갈라 둡니다. <b>Z</b> 는 원자 번호(양성자의 수), 소문자 <b>n</b> 은 24장의 칸 번호(양자수)이고 대문자 <b>N</b> 은 <b>핵 속에서 전하가 없는 알갱이의 수</b>(§3 에서 이름을 붙입니다)이고 12장의 분자 수 N 은 이 장에 나오지 않으며, 힘의 단위는 글자 N 대신 「뉴턴」이라 씁니다. <b>A</b> 는 질량수이고 넓이는 이 장에 나오지 않습니다. <b>u</b> 는 원자 질량 단위이고, <b>T</b> 는 <b>반감기</b>이며 온도는 「켈빈 온도」라고 말로 씁니다. <b>L</b> 은 아직 붕괴하지 않고 남은 핵의 수(L₀ 은 처음의 수)이고 19장의 인덕턴스는 이 장에 나오지 않습니다. <b>w</b> 는 시간 한 조각 동안 한 핵이 붕괴하지 않고 남을 몫입니다. <b>k</b> 는 13장의 쿨롱 상수이고, 12장의 볼츠만 상수는 k<sub>B</sub> 로 갈라 씁니다(횟수를 세는 글자는 이 장에서 따로 쓰지 않습니다). <b>e</b> 는 15장의 기본 전하이고(24장이 나눠 쓴 방출률의 e 와 exp 단추의 값은 이 장에 나오지 않습니다), 수 2.718… 은 이 장에서 쓰지 않습니다. 24장에서 줄의 차수를 j 로 적은 것도 이 장에 나오지 않습니다. <b>Q</b> 는 핵반응에서 풀려나는 에너지(전하 q 는 이 장에 나오지 않습니다), <b>B</b> 는 결합 에너지이고, 자기장은 이 장에서 글자 없이 「자기장」이라고만 씁니다. <b>ρ</b> 는 밀도(16장의 비저항은 나오지 않음), <b>r</b> 은 핵의 반지름, <b>d</b> 는 두 입자 사이의 거리입니다. <b>c</b> 는 21장의 빛의 속력이고, 이 장에서 <b>λ</b> 는 쓰지 않습니다. 24장의 진동수 <b>f</b> 도 이 장에 나오지 않고, §2 의 칸 묶음 이름표 s, p, d, f 는 거리 d·운동량 p·진동수 f 와 글자만 같을 뿐 칸 번호 숫자 바로 뒤(3p, 4s 처럼)에서만 쓰는 이름표입니다. 남은 몫은 글자 없이 「남은 몫」이라고 말로 씁니다. 양성자는 13장에서 이미 쓴 낱말이고 §3 에서 질량과 함께 정식으로 적습니다. 아래 38 개 낱말이 이 장의 새 낱말의 전부입니다(대부분 처음 쓰이는 자리에서 뜻을 적습니다). 이온화 에너지, 스핀, 상태, 배타 원리, 껍질, 칸 묶음, 껍질 번호 순서, 채워지는 순서, 닫히는 자리, 비활성 기체, 바깥 껍질 전자, 전자 구름, 주기율표, 알파 입자, 방사선, 안정, 질량표, 쿨롱 장벽, 원자핵, 중성자, 핵자, 원자 번호, 질량수, 동위 원소, 강한 핵력, 질량 결손, 결합 에너지, 방사성 붕괴, 알파 붕괴, 베타 붕괴, 감마 붕괴, 반감기, 핵분열, 핵융합, 연쇄 반응, 베크렐, 그레이, 시버트입니다. 3장의 에너지 보존·4장의 운동량 보존·12장의 열에너지·13장의 쿨롱 법칙과 전하 보존·15장의 전위 에너지와 전자볼트·12장 §7 의 가짓수 세기·24장의 광자 에너지와 에너지 칸과 정상파는 그 뜻 그대로 씁니다. 이 장의 읽기 칸은 24장의 읽기 칸과 같은 표시(✓, 계산 점검 일치, 측정과 견줌)를 같은 뜻으로 씁니다. 길이 단위 <b>펨토미터(fm)</b> 는 10⁻¹⁵ m 이고, 에너지 단위 <b>MeV</b> 는 15장의 전자볼트(eV)의 백만 배입니다. 이 장은 미분과 적분, 로그를 쓰지 않습니다. 계산기의 거듭제곱 단추 값(예: ½ 을 10 분의 1 제곱한 수)은 「그 수를 10 번 곱하면 ½ 이 되는 수」라는 뜻으로만 씁니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 24장 「양자물리」이고 이 장 다음은 26장 「특수상대성」입니다. 이 장은 원자 쪽(§2)과 핵 쪽(§3 ~ §8)으로 나뉩니다. §1 은 둘의 막힘을 함께 세우므로 먼저 읽어 주세요. §3 부터 §5 는 이어서 읽어 주세요. §6 부터 §7 은 서로 거의 독립이어서 §5 를 마친 뒤 어느 쪽부터 읽어도 됩니다. §8 은 심화여서 건너뛰고 §9 로 가셔도 이야기가 끊기지 않습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">막힘 둘 — 전자가 여럿이면 왜 모두 맨 아래에 모이지 않는가, 원자의 가운데에 모인 양성자들은 왜 흩어지지 않는가, 그리고 이 장이 세우는 것의 지위</td><td class="l">없음(읽기)</td></tr>
+<tr><td>§2</td><td class="l">원자 속 전자의 자리 — 스핀과 배타 원리, 자리를 세어 얻는 2, 8, 18, 앞 장이 미룬 물음을 갚기</td><td class="l">원자 번호, 채우는 순서</td></tr>
+<tr><td>§3</td><td class="l">이름 — 원자핵, 양성자·중성자, 원자 번호와 질량수, 핵의 크기</td><td class="l">양성자 수, 중성자 수</td></tr>
+<tr><td>§4</td><td class="l">밀어냄의 크기 — 쿨롱 힘과 중력, 그리고 필요한 끌림</td><td class="l">두 양성자 사이 거리</td></tr>
+<tr><td>§5</td><td class="l">결합 에너지 — 핵은 낱낱의 합보다 가볍고, 그 차이가 묶는 에너지입니다</td><td class="l">핵 고르기</td></tr>
+<tr><td>§6</td><td class="l">방사성 붕괴 — 무엇이 보존되는가, 반감기마다 절반</td><td class="l">핵의 수, 반감기, 재생·멈춤·한 칸·처음으로</td></tr>
+<tr><td>§7</td><td class="l">핵이 쪼개지거나 합쳐질 때 — 질량표에서 읽는 에너지, 합치기가 어려운 까닭</td><td class="l">반응 고르기, 연쇄의 배율, 온도</td></tr>
+<tr><td>§8</td><td class="l">심화 · 탄소 연대 측정, 그리고 방사선을 재는 단위</td><td class="l">시계 고르기, 남은 몫, 잰 오차</td></tr>
+<tr><td>§9</td><td class="l">장 첫 물음으로 돌아와 정리하고 26장 이후로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§10</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+<section id="sec1">
+<h2><span class="no">1</span>막힘 둘 — 전자가 여럿인데 왜 모두 맨 아래에 모이지 않고, 원자의 가운데에 양전하가 모여 있는데 왜 흩어지지 않을까요</h2>
+<p>24장은 수소 원자 속 전자가 띄엄띄엄한 에너지 칸에만 앉는다는 데까지 왔습니다. 수소는 전자가 하나뿐인 가장 단순한 원자였고, 그 전자를 붙잡아 두는 쪽은 원자의 가운데에 있는 +전하 하나였습니다. 이 장은 그 두 가지를 넓힙니다. 하나는 전자가 여럿인 원자이고 다른 하나는 원자의 가운데입니다. 둘이 서로 다른 곳에서 막히므로 막힘을 하나씩 보입니다.</p>
+<p><b>막힘 하나 — 전자가 여럿이면 왜 모두 맨 아래 칸에 모이지 않을까요.</b> 24장 §7 에서 전자는 높은 칸에서 낮은 칸으로 내려오며 광자를 내놓았습니다. 전자가 여럿인 원자에서도 전자마다 가장 낮은 칸으로 내려앉을 것 같습니다. 그런데 원자에서 전자 하나를 떼어 내는 데 드는 가장 작은 에너지를 <b class="nw">이온화 에너지</b>(ionization energy)라 부르고, 이것은 재어서 알려져 있습니다. 수소(전자 1 개)는 13.6 eV 이고(24장 §7 의 n = 1 칸의 에너지 크기), 헬륨(양성자 2 개, 전자 2 개)은 <span id="x1he"></span> eV, 리튬(양성자 3 개, 전자 3 개)은 <span id="x1li"></span> eV 입니다. 리튬의 전자가 모두 가장 낮은 칸에 있다면 가운데의 +3e 에 그만큼 가까이 붙은 셈이어서 헬륨의 전자보다 단단히 묶여 있어야 할 것 같은데, 잰 값은 헬륨의 <span id="x1q"></span> 배이고 수소의 절반에도 못 미칩니다. 전자끼리 서로 미는 몫이 있지만 이 장은 그 몫을 따지지 않고, 그 몫만으로는 이만큼 차이가 날 것 같지 않다는 짐작에 머뭅니다. 리튬의 전자 하나는 느슨하게 떠 있고, 곧 전자들이 모두 맨 아래에 있지 않습니다. 전자들이 서로 비켜 앉게 하는 규칙이 있어야 하고, 이것을 §2 에서 세웁니다.</p>
+<p><b>막힘 둘 — 가운데의 양전하는 왜 흩어지지 않을까요.</b> 24장은 원자의 가운데가 무엇인지 말하지 않았습니다. 원자 하나를 부풀려 가운데까지 들어가 보면 무엇이 있을까요?</p>
+<p>잰 사실부터 세워 둡니다. 얇은 금박에 알파 입자(헬륨 원자에서 전자 둘이 빠진 +2 전하의 알갱이, §6 에서 다시 만납니다)를 쏘면 거의 모두 곧장 지나가고, 아주 드물게 크게 꺾이거나 되돌아옵니다. 원자 안 +전하가 원자 전체에 고르게 퍼져 있다면 이렇게 되지 않습니다. 이 측정은 +전하와 원자 질량의 거의 전부가 원자보다 훨씬 작은 한 덩어리에 모여 있다는 것을 말합니다. 그 덩어리를 <b class="nw">원자핵</b>(atomic nucleus, 줄여서 핵)이라 부릅니다. 여기까지는 잰 사실이고, 이 장은 그것을 받아들입니다.</p>
+<p>그러면 핵 속에는 +전하를 띤 알갱이가 한 알이 아니라 여러 알 들어 있습니다(철 원자의 핵은 +26e 입니다). 같은 부호의 전하는 서로 밉니다(13장 §1). 여러 알이 몇 펨토미터 안에 붙어 있으면 서로 밀어 흩어져야 할 것 같은데, 철 핵은 흩어지지 않습니다. 이것이 둘째 막힘입니다. 장의 나머지는 두 막힘을 풀면서 만나는 것들입니다.</p>
+<ul>
+<li>전자는 어떤 규칙으로 비켜 앉아 원소마다 다른 모양을 이루고, 그 앉음새에서 앞 장이 미룬 물음 가운데 무엇이 갚아지는가(§2).</li>
+<li>핵 속 알갱이는 무엇이고 핵은 얼마나 큰가(§3).</li>
+<li>밀어냄이 숫자로 얼마나 센가, 그리고 그것을 이기는 끌림은 어떤 성질이어야 하는가(§4).</li>
+<li>그 끌림이 묶는 에너지는 얼마이고 핵마다 어떻게 다른가(§5).</li>
+<li>왜 어떤 핵은 시간이 지나면 스스로 변하는가(§6).</li>
+<li>핵이 쪼개지거나 합쳐지면 에너지가 얼마나 풀려나고, 왜 합치기는 어려운가(§7).</li>
+</ul>
+<p>이 장이 세우는 것을 미리 세 가지 지위로 갈라 둡니다. <b>잰 사실</b>은 측정 결과를 그대로 받아들이는 것이고, <b>받아들인 관계</b>는 이 장이 증명하지 않고 쓰는 식이며, <b>이 장이 보이는 것</b>은 이 장 안에서 계산으로 확인하는 것입니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">무엇</th><th class="l">지위</th><th class="l">어디서</th></tr>
+<tr><td class="l">전자는 위·아래 두 스핀 가운데 하나를 갖고, 한 상태에 전자는 하나뿐입니다</td><td class="l">잰 사실(스핀)과 받아들인 원리(배타 원리, 까닭은 이 책 범위 밖)</td><td class="l">§2</td></tr>
+<tr><td class="l">상태를 이 규칙으로 채우면 닫히는 자리가 비활성 기체와 같은 목록이 되고 새 껍질이 시작되는 자리가 이온화 에너지의 큰 하락과 만납니다</td><td class="l">이 장이 보이는 것(채워지는 순서는 잰 사실)</td><td class="l">§2</td></tr>
+<tr><td class="l">핵은 작고 단단한 덩어리이며, 반지름이 핵자 수의 세제곱근에 비례합니다</td><td class="l">잰 사실(비례 상수 1.2 fm 은 재어서 얻은 값)</td><td class="l">§3</td></tr>
+<tr><td class="l">핵 속에는 쿨롱 밀어냄을 이기는, 짧은 거리에서만 작용하는 끌림이 있습니다</td><td class="l">잰 사실로 세우고 이 장은 그 모양을 그리지 않습니다</td><td class="l">§4, §5</td></tr>
+<tr><td class="l">핵의 질량과 에너지는 E = Δm c² 로 이어집니다</td><td class="l">받아들인 관계(잘 확인된 식이고 그 까닭은 26장)</td><td class="l">§5, §7</td></tr>
+<tr><td class="l">불안정한 핵이 붕괴할 확률은 그 핵의 나이와 무관합니다</td><td class="l">잰 사실(왜 그런지는 아무도 모릅니다)</td><td class="l">§6</td></tr>
+<tr><td class="l">붕괴·반응에서 전하와 질량수의 합이 그대로입니다</td><td class="l">잰 사실(전하 보존은 13장의 사실 2)</td><td class="l">§6</td></tr>
+<tr><td class="l">반응에서 풀려나는 에너지는 반응 앞뒤 질량표의 차이에서 읽힙니다</td><td class="l">이 장이 보이는 것(위의 받아들인 관계 위에서)</td><td class="l">§5 ~ §7</td></tr>
+</table></div>
+</section>
+<section id="sec2">
+<h2><span class="no">2</span>원자 속 전자의 자리 — 스핀과 배타 원리, 그리고 자리를 세어 얻는 2, 8, 18</h2>
+<div class="bridge">§1 의 첫 막힘은 전자가 여럿이어도 모두 맨 아래 칸에 모이지 않는다는 것이었습니다. 이 절은 전자가 놓이는 자리 하나하나에 이름을 주고, 한 자리에는 전자가 하나뿐이라는 규칙을 세운 뒤, 그 자리를 세어 원소가 늘어서는 줄을 읽습니다.</div>
+<p>먼저 전자 하나가 가진 성질을 하나 더 적어야 합니다. 전자는 에너지 칸 말고도 두 가지 상태 가운데 하나를 갖는다는 것이 잰 사실입니다. 은 원자(바깥쪽에 전자가 홀로 있는 원자)의 가는 줄기를 자기장이 한쪽으로 세지는 자리에 통과시키면, 줄기가 두 줄기로 갈라집니다. 그런 자리에서 작은 자석은 자기 방향에 따라 위로 또는 아래로 힘을 받습니다. 전자의 자석 방향이 아무 방향이나 될 수 있다면 줄기가 연속으로 퍼질 텐데, 실제로는 위쪽 힘을 받는 줄기와 아래쪽 힘을 받는 줄기, 두 줄기뿐입니다. 전자 하나가 작은 자석처럼 행동하고 그 방향이 두 가지뿐이라는 뜻입니다. 이 성질을 <b class="nw">스핀</b>(spin)이라 부르고, 두 방향을 「위」·「아래」라 적습니다. 이름은 전자가 팽이처럼 돈다고 처음 그렸던 데서 왔고, 지금은 그렇게 그리지 않습니다. 이 장은 스핀을 「전자가 가진 두 가지 상태」라는 잰 사실로만 씁니다.</p>
+<p>이제 전자 하나가 놓일 수 있는 자리 하나하나를 <b class="nw">상태</b>(state)라 부릅니다. 24장의 칸 번호 n, 같은 칸 번호 안에서 정상파의 모양, 스핀의 방향(위·아래)이 모두 같을 때에만 같은 상태이고, 셋 중 하나라도 다르면 다른 상태입니다. 그리고 규칙 하나를 세웁니다.</p>
+<div class="key"><b class="h">배타 원리</b>(exclusion principle) — 한 원자 속에서 두 전자는 같은 상태에 있을 수 없습니다. 상태 하나에 전자는 하나뿐입니다.<br>
+이 원리는 <b>받아들인 원리</b>입니다. 원소의 화학이 원자 번호에 따라 되풀이되는 것을 설명하려고 1925 년 파울리가 세웠고, 이 장은 왜 그런지는 말하지 않습니다(이 책의 범위 밖입니다). 이 원리가 없다면 §1 의 막힘 그대로 전자가 모두 맨 아래로 내려가 원소마다 똑같은 모양이 되어, 잰 사실과 어긋납니다.</div>
+<p>이 절이 세우는 것의 지위를 먼저 갈라 둡니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">무엇</th><th class="l">지위</th></tr>
+<tr><td class="l">전자는 위·아래 두 가지 스핀 가운데 하나를 갖습니다</td><td class="l">잰 사실(은 원자 줄기의 갈라짐)</td></tr>
+<tr><td class="l">한 상태에 전자는 하나뿐입니다(배타 원리)</td><td class="l">받아들인 원리(까닭은 이 책 범위 밖)</td></tr>
+<tr><td class="l">칸 번호 n 인 껍질에는 모양의 묶음이 n 개 있고, 묶음마다 놓이는 모양은 1, 3, 5, 7 가지입니다</td><td class="l">받아들인 사실(근거는 자기장 속에서 에너지 칸이 갈라지는 수를 헤아린 측정이고, 입체 정상파를 푸는 것은 이 책 범위 밖)</td></tr>
+<tr><td class="l">홀수 1, 3, 5, … 를 n 개 더하면 n² 이고, 스핀 둘을 곱하면 한 껍질에 2n² 개의 상태가 있습니다</td><td class="l">이 장이 보이는 것(계산)</td></tr>
+<tr><td class="l">같은 칸 번호 안의 묶음이 채워지는 순서</td><td class="l">잰 사실(원자의 빛에서 알려진 순서. 안쪽 전자들이 가운데의 +전하를 가리는 정도가 묶음마다 달라서라는 어림 그림이 있지만 이 장은 계산하지 않습니다)</td></tr>
+<tr><td class="l">원자 번호에 따른 이온화 에너지, 비활성 기체의 원자 번호</td><td class="l">잰 사실(표준 측정값)</td></tr>
+<tr><td class="l">새 껍질이 시작되는 자리가 이온화 에너지의 큰 하락과 만나고, 닫히는 자리가 비활성 기체와 같은 목록이 됩니다</td><td class="l">이 장이 보이는 것(위 줄들 위에서. 앞의 것은 ✓, 뒤의 것은 채우는 순서를 받아들인 위에서의 「측정과 견줌」)</td></tr>
+</table></div>
+
+<h3>자리를 가짓수 세기로 셉니다</h3>
+<p>같은 칸 번호 n 을 가진 상태를 모두 모아 <b class="nw">껍질</b>(shell)이라 부릅니다. 한 껍질에 상태가 몇 개인지를 12장 §7 의 가짓수 세기로 세려면, 칸 번호 n 하나 안에 정상파의 모양이 몇 가지인지 먼저 알아야 합니다. 24장은 수소의 칸 번호만 다뤘고 입체로 퍼진 모양의 가짓수는 세지 않았으므로(그 모양을 푸는 것은 이 책 범위 밖입니다) 이 장이 여기서 셉니다. 받아들이는 것이 둘이고, 계산하는 것이 하나입니다.</p>
+<ol>
+<li><b>받아들인 사실 하나.</b> 칸 번호 n 인 껍질 안의 모양은 n 개의 묶음으로 나뉩니다. 칸 번호 1 에는 묶음이 1 개, 2 에는 2 개, 3 에는 3 개입니다. 묶음에는 분광 연구에서 붙은 이름을 차례로 s, p, d, f 라 적습니다(글자 자체에 뜻은 없습니다). 이 묶음을 <b class="nw">칸 묶음</b>이라 부르고, 「3p」는 칸 번호 3 의 두 번째 묶음입니다.</li>
+<li><b>받아들인 사실 둘.</b> 한 묶음 안에서 같은 에너지로 놓이는 모양은 s 가 1 가지, p 가 3 가지, d 가 5 가지, f 가 7 가지입니다. 근거는 자기장 속의 측정입니다. 원자를 자기장 속에 두면 p 묶음의 에너지 칸은 3 개로, d 묶음의 에너지 칸은 5 개로 갈라지고 s 묶음은 갈라지지 않는다는 것이 스펙트럼 선의 갈라짐을 헤아려 알려져 있습니다(읽는 방법과 까닭은 이 책 범위 밖입니다).</li>
+<li><b>이 장이 보이는 것.</b> 위 둘이면 칸 번호 n 의 모양은 홀수 1, 3, 5, … 를 n 개 더한 만큼이고, 그 합은 n² 입니다. 한 변이 n 칸인 정사각형을 한 칸에서 시작해 ㄱ자 모양 띠를 한 겹씩 덧붙여 키우면, 덧붙는 칸이 3 개, 5 개, 7 개, … 로 늘고 n 번째 겹까지 모으면 정사각형 전체가 n × n 칸이 되기 때문입니다. 표 1 이 n = 1 에서 4 까지 직접 더해 보입니다.</li>
+</ol>
+<p>모양 하나마다 스핀 위·아래의 두 상태가 있으므로 상태의 수는 모양 수의 두 배입니다. 「3p」는 모양 3 가지이고 스핀 둘을 곱해 전자 6 개까지 받는 묶음입니다.</p>
+<div class="eq"><span class="eqlab">한 껍질이 받을 수 있는 전자 수</span>
+<math display="block"><mrow><mtext>전자 최대 수</mtext><mo>=</mo><mn>2</mn><mo>×</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>+</mo><mo>…</mo><mo stretchy="false">)</mo></mrow><mo>=</mo><mn>2</mn><mo>×</mo><msup><mi>n</mi><mn>2</mn></msup></mrow></math>
+<span class="note">괄호 안은 홀수를 n 개 더한 값이고 n² 입니다(위 ㄱ자 띠). 앞의 2 는 모양마다 스핀 위·아래 두 상태가 있어서입니다.</span></div>
+<div class="tbwrap"><table class="route" id="tb0">
+<tr><th class="l">칸 번호 n</th><th class="l">묶음과 모양의 가짓수</th><th class="l">모양 가짓수의 합</th><th class="l">전자 최대 수 (× 2)</th><th class="l">2n² 과 견줌</th></tr>
+</table></div>
+<p>표 1 의 마지막 칸은 같은 수를 두 가지 꼴(묶음마다 세어 더한 값, 식 2n²)로 센 것이 맞는다는 점검일 뿐 자연이 맞다는 증거가 아닙니다. 이 세기는 칸 번호가 작은 껍질부터 한 껍질씩 채우는 것이어서(묶음으로는 1s, 2s, 2p, 3s, 3p, 3d, 4s, 4p, 4d, 4f, 5s, … 순서) <b class="nw">껍질 번호 순서</b>라 부르겠습니다. 이 순서로 껍질이 차례로 다 차는 원자 번호를 세면 2, 2 + 8 = 10, 10 + 18 = 28, 28 + 32 = 60 입니다.</p>
+<p>여기서 용어를 하나로 정합니다. 전자를 원자 번호 Z 개까지 채웠을 때 <b>다음 전자(Z + 1 번째)가 새 칸 번호의 s 묶음으로 들어가면</b>, 그 Z 를 <b class="nw">닫히는 자리</b>라 부릅니다. 이 장 전체에서 이 한 가지 뜻으로만 씁니다. 껍질 번호 순서에서는 껍질이 다 찬 자리가 곧 닫히는 자리여서 헬륨(2)과 네온(10)은 맞습니다. 그런데 화학이 잰 사실이 있습니다. 다른 원자와 거의 결합하지 않는 기체 원소를 <b class="nw">비활성 기체</b>라 부르고, 이것은 헬륨(2), 네온(10), 아르곤(18), 크립톤(36) 순서입니다. 껍질 번호 순서로 세면 닫히는 자리가 28 인데 잰 사실로는 18 입니다.</p>
+<p>어긋남의 까닭은 전자가 여럿인 원자에서는 같은 칸 번호 안의 묶음도 에너지가 서로 다르다는 데 있습니다. 24장의 수소는 전자가 하나뿐이어서 에너지가 칸 번호만으로 정해졌지만, 전자가 여럿이면 안쪽 전자들이 가운데의 +전하를 부분적으로 가리고 가려지는 정도가 묶음의 모양마다 달라서 에너지가 갈린다고 어림합니다(어림 그림이고 이 장은 계산하지 않습니다). 사실로 받아들이는 것은 이 그림이 아니라 원자가 내놓는 빛으로 잰 결과입니다. 그것으로 재면 4s 묶음(모양 1 가지)이 칸 번호가 하나 작은 3d 묶음(모양 5 가지)보다 에너지가 낮아, 3p 가 다 찬 다음 전자는 3d 가 아니라 4s 로 들어갑니다. 그래서 아르곤(18)은 3d 가 비어 있는데도 다음 전자가 s 묶음(4s)으로 가므로 위 정의대로 닫히는 자리입니다. 크립톤(36)도 4p 가 다 찬 다음 전자가 4d 가 아니라 5s 로 가서 닫히는 자리이고, 껍질 번호 순서에서는 이 자리가 닫히는 자리가 아닙니다. 3d 가 차는 21 번부터 30 번까지는 다음 전자가 s 묶음이 아니라 3d 의 다음 자리나 4p 로 가므로 닫히는 자리가 아닙니다. 이것이 <b class="nw">채워지는 순서</b>이고 잰 사실로 받아들입니다. 그 순서는 1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p, 5s, 4d, 5p 입니다. 4s 가 3d 보다 먼저 차는 까닭은 이 장이 계산하지 않습니다.</p>
+<p>아래 실험 1 은 원자 번호 Z(그 원자핵 속 양성자의 수이고, 중성 원자의 전자 수와 같습니다. 이름은 §3 에서 정식으로 붙입니다)를 올리며 전자를 위 순서대로 한 개씩 채웁니다. 한 묶음 안에서는 자리 하나에 위 방향 전자를 하나씩 먼저 놓고 그다음에 아래 방향을 겹칩니다(같은 묶음 안에서는 이렇게 앉는 쪽이 에너지가 낮다고 잰 규칙이고, 이 장은 따로 확인하지 않습니다). 단추로 순서를 껍질 번호 순서(1s, 2s, 2p, 3s, 3p, 3d, 4s, 4p)로 바꿔 보면 어긋남이 눈에 보입니다. 바깥 껍질 전자는 가장 큰 칸 번호의 껍질에 있는 전자의 수로 정의합니다.</p>
+
+<div class="lab" id="Lab8">
+  <p class="labtitle">실험 1 · 원자 번호를 올리며 전자를 낮은 자리부터 한 자리에 하나씩 채웁니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음에는 원자 번호 <span id="n8z0"></span> 인 <span id="n8e0"></span>이고 잰 순서로 채웠습니다. 배치는 <span id="n8c0"></span>, 바깥 껍질 전자는 <span id="n8o0"></span> 개, 이온화 에너지(잰 값)는 <span id="n8i0"></span> eV 입니다. 원자 번호를 10 으로 올리면 바깥 껍질 전자가 <span id="n8o10"></span> 개가 되어 닫히는 자리에 닿고 이온화 에너지가 <span id="n8i10"></span> eV 로 높습니다. 11 로 한 칸 더 올리면 바깥 껍질 전자가 <span id="n8o11"></span> 개이고 이온화 에너지가 <span id="n8i11"></span> eV 로 뚝 떨어집니다. 원자 번호 3, 11, 19 는 바깥 껍질 전자가 모두 1 개이고 이온화 에너지가 <span id="n8i3"></span>, <span id="n8i11b"></span>, <span id="n8i19"></span> eV 로 낮습니다.</li>
+      <li>읽기 칸의 「닫히는 자리」 줄에서 잰 순서는 <span id="n8cl"></span> 이고 비활성 기체의 원자 번호와 같은 목록입니다(측정과 견줌입니다. 순서를 받아들인 위에서의 견줌이어서 ✓ 를 달지 않습니다). 「껍질 번호 순서」 단추를 누르면 <span id="n8cl2"></span> 이 되어 목록이 달라지고, 그 줄이 「다른 목록입니다」라고 적습니다.</li>
+      <li>「새 껍질이 시작되는 자리」 줄에서 잰 순서는 <span id="n8ns"></span> 이고, 이온화 에너지가 앞 원소보다 가장 크게 떨어지는 세 곳 <span id="n8dr"></span> 과 같아 ✓ 입니다. 껍질 번호 순서에서는 <span id="n8ns2"></span> 로 ✗ 입니다(일부러 틀린 순서를 골라 어긋남을 보는 단추의 결과이고, 읽기 칸이 그렇게 적습니다).</li>
+      <li>원자 번호 29 에서는 규칙이 주는 배치와 잰 배치가 다르다고 읽기 칸이 알려 주고, 잰 배치의 바깥 껍질 전자는 <span id="n8cu"></span> 개입니다. 원자 번호 26 에서는 짝 짓지 못한 전자가 <span id="n8fe"></span> 개입니다.</li>
+    </ol></div>
+  <canvas id="c8" aria-label="왼쪽은 칸 묶음마다 자리를 네모로 그리고 위 방향과 아래 방향의 전자를 화살표로 채운 그림이고, 오른쪽은 원자 번호 1 에서 36 까지 이온화 에너지의 측정값 그래프이다. 세로 점선은 지금 순서에서 새 껍질이 시작되는 자리이다"></canvas>
+  <div class="ctrl"><label for="Z8">원자 번호 Z</label><input type="range" id="Z8" min="1" max="36" step="1" value="11"><output id="Z8o"></output></div>
+  <div class="btns">
+    <button type="button" id="b8a" aria-pressed="true">잰 순서로 채우기 (1s 2s 2p 3s 3p 4s 3d 4p)</button>
+    <button type="button" id="b8b" aria-pressed="false">껍질 번호 순서로 채우기 (1s 2s 2p 3s 3p 3d 4s 4p)</button>
+    <button type="button" id="b8c">처음 값으로 (Z = 11, 잰 순서)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>위 방향 전자</span>
+    <span><span class="sw" style="background:var(--b)"></span>아래 방향 전자</span>
+    <span><span class="sw" style="background:var(--f)"></span>이온화 에너지의 잰 값</span>
+    <span><span class="sw" style="background:var(--d)"></span>지금 원자 번호</span>
+  </div>
+  <div class="read" id="rd8"></div>
+  <p class="where">멈춰 있는 그림입니다(움직임 단추가 없습니다). 왼쪽 그림의 한 네모가 정상파 모양 하나이고 네모 하나에 전자가 둘까지 앉습니다. 이온화 에너지 그래프의 점은 원자 번호 1 에서 36 까지 재어서 알려진 값이고 순서와 상관없이 같습니다. 세로 점선은 지금 고른 순서에서 바깥 껍질의 칸 번호가 처음으로 커지는 자리입니다. 구리 같은 몇몇 원소는 잰 배치가 규칙 배치와 달라 잰 순서에서는 잰 배치를 썼고 읽기 칸이 그 사실을 적습니다.</p>
+</div>
+<p>실험 1 은 §1 의 첫 막힘을 풉니다. 헬륨은 n = 1 의 상태 둘(스핀 위·아래)을 다 채워 닫히는 자리에 닿습니다. 리튬의 세 번째 전자는 n = 1 에 자리가 없으므로 n = 2 로 올라가야 하고, 가운데에서 먼 만큼 느슨히 묶여 이온화 에너지가 헬륨의 <span id="x2q"></span> 배로 떨어집니다. 이 떨어짐은 닫히는 자리 바로 다음, 새 껍질의 첫 전자에서 되풀이됩니다. 닫히는 자리 사이의 간격은 2, 8, 8, 18 이고, 원소를 원자 번호 순서로 놓고 화학적 성질이 닮은 것이 세로로 모이도록 줄을 바꿔 적은 표를 <b class="nw">주기율표</b>라 부르는데, 닫히는 자리 사이의 이 간격이 그 표에서 한 줄에 놓이는 원소의 수입니다. 같은 바깥 껍질 전자 수를 가진 원소(리튬·나트륨·칼륨)가 화학에서 닮는다는 사실도 이 줄에서 읽힙니다. 아래 표 2 는 두 순서를 나란히 견줍니다. 닫히는 자리 쪽은 「측정과 견줌」이고, 새 껍질이 시작되는 자리 쪽은 ✓ 입니다.</p>
+<div class="tbwrap"><table class="route" id="tb00">
+<tr><th class="l">채우는 순서</th><th class="l">닫히는 자리</th><th class="l">비활성 기체의 원자 번호(잰 사실)</th><th class="l">새 껍질이 시작되는 자리</th><th class="l">이온화 에너지가 가장 크게 떨어지는 세 곳</th><th class="l">견줌과 판정</th></tr>
+</table></div>
+<p id="p2tol"></p>
+
+<h3>이 규칙으로 앞 장이 미룬 물음을 하나씩 갚아 봅니다</h3>
+<p>앞 장들이 이 장으로 넘긴 물음이 여럿입니다. 각각을 <b>갚음 · 반만 갚음 · 못 갚음</b> 가운데 하나로 판정합니다.</p>
+<p><b>1) 가까이 온 중성 원자는 왜 세게 튕기는가 (12장 · 13장) — 반만 갚음.</b> 중성 원자 둘이 가까워지면 서로의 <b class="nw">전자 구름</b>(전자가 놓이는 정상파가 원자 둘레에 입체로 퍼진 모양)이 겹칩니다. 헬륨처럼 가장 낮은 자리가 이미 다 찬 원자 둘이 겹치면, 한쪽 전자가 상대편 원자의 같은 자리로 내려앉으려 해도 그 상태에는 이미 전자가 하나 있어 앉을 수 없습니다(배타 원리). 그 전자는 더 높은 칸으로 올라가야 하고, 올라가려면 에너지를 넣어야 합니다. 두 원자를 더 가까이 하려면 일을 해야 한다는 것은 서로 밀어낸다는 것입니다. 이것이 닿으면 튕기는 까닭의 한 몫입니다. 이 설명이 맞는 것은 헬륨·네온 같은 닫힌 껍질의 원자 사이입니다. 수소 원자 둘처럼 껍질이 덜 찬 원자는 겹치면 오히려 결합하는데(화학 결합은 이 책 범위 밖입니다) 이 그림은 그것을 말하지 못하고, 서로 다른 중심을 가진 두 원자 사이에서 「같은 상태」가 정확히 무엇인지도 이 장은 정의하지 않았습니다. 갚은 것은 닫힌 껍질 원자가 밀어내는 방향과 이유이고, 못 갚은 것은 얼마나 센지와 어느 거리에서 시작하는지입니다. 세기를 계산하려면 전자들 사이의 힘과 두 핵 사이의 힘까지 따져야 하는데 이 장은 하지 않습니다.</p>
+<p><b>2) 도체와 부도체의 차이, 금속에서 자유 전자가 원자당 하나쯤인 까닭 (13장 · 16장) — 반만 갚음.</b> 실험 1 에서 바깥 껍질 전자가 1 개인 리튬·나트륨·칼륨은 이온화 에너지가 <span id="x2a"></span> eV 이하로 낮고, 닫히는 자리에 있는 헬륨·네온·아르곤·크립톤은 <span id="x2b"></span> eV 이상으로 높습니다. 앞의 것은 바깥 전자 하나가 원자를 쉽게 떠나 결정 전체를 돌아다닐 수 있다는 그림을 줍니다. 그것이 도체(금속)입니다. 뒤의 것은 전자가 단단히 묶여 떠나지 않으니 전기가 거의 통하지 않는 쪽입니다. 구리는 원자 번호 29 이고 잰 배치 3d¹⁰ 4s¹ 의 바깥 껍질 전자가 <span id="x2cu"></span> 개입니다. 구리 원자의 수 밀도는 밀도 <span id="x2rho"></span> kg/m³ 와 몰 질량 <span id="x2mm"></span> g/mol 에서 <span id="x2nd"></span> 개/m³ 이고, 원자당 전자 하나가 떠돈다면 자유 전자의 수 밀도도 그와 같아야 합니다. 16장 §1 이 쓴 값은 <span id="x2n16"></span> 개/m³ 로, 같은 「원자당 하나」 가정으로 계산한 값입니다. 두 값의 차이는 <span id="x2df"></span> 이고 <span id="x2ok"></span>, 같은 계산을 두 번 한 것이므로 자연이 맞다는 증거가 아닙니다. 이 가정을 독립으로 확인하려면 자유 전자의 수를 따로 재야 하는데(17장 §7 의 홀 전압이 그 길입니다) 이 책은 홀 전압의 잰 값을 갖고 있지 않아 견주지 못합니다.</p>
+<p>이 그림에는 한계가 분명합니다. 바깥 전자 수와 이온화 에너지는 실마리일 뿐 도체와 부도체를 가르는 기준이 아닙니다. 실험 1 의 표에서 저마늄의 이온화 에너지는 <span id="x2ge"></span> eV 로 철의 <span id="x2fei"></span> eV 와 같은데 저마늄은 반도체이고 철은 금속입니다. 규소는 <span id="x2si"></span> eV 로 아연의 <span id="x2zn"></span> eV 보다 낮은데 규소는 반도체이고 아연은 금속입니다. 베릴륨·마그네슘·아연은 바깥 껍질 전자가 2 개인데도 금속입니다. 또 다이아몬드나 유리처럼 바깥 껍질이 반쯤 찬 원자(탄소와 규소는 바깥 껍질 전자가 4 개)로 이루어졌는데도 전기가 거의 통하지 않는 물질이 있고, 17장 §7 의 홀 전압 부호가 전자와 반대로 나오는 금속도 있습니다. 가르는 것은 결정 속에서 전자들이 갖는 에너지의 띠이고, 그 이야기(띠 이론)는 이 책의 범위 밖입니다. 이 절이 갚은 것은 「바깥 전자가 느슨하고 하나쯤인 금속(리튬·나트륨·칼륨)에서는 자유 전자가 원자당 하나쯤이라는 그림이 자연스럽다」까지입니다.</p>
+<p><b>3) 철의 자성 (17장 · 18장 · 19장) — 반만 갚음.</b> 스핀은 전자 하나가 작은 자석이라는 사실입니다. 한 상태에 전자가 둘 앉으면 둘은 스핀이 반대여서 자석의 효과가 서로 지워지고, 닫히는 자리에 있는 원자(헬륨·네온 같은 원자)는 스핀이 전부 짝을 지어 자석이 아닙니다. 짝 짓지 못한 전자가 있는 원자는 작은 자석이어서, 18장 §9 가 「원자 자석」이라 부른 것의 근거를 이 스핀이 줍니다. 실험 1 에서 원자 번호 26(철)은 3d 묶음의 자리 5 개에 전자 6 개가 들어가 짝 짓지 못한 전자가 <span id="x2fe"></span> 개입니다. 그런데 크로뮴(24)은 <span id="x2cr"></span> 개, 망가니즈(25)는 <span id="x2mn"></span> 개로 철보다 더 많은데도, 방 안 온도에서 철·코발트·니켈은 자석이 되고 크로뮴과 망가니즈는 되지 않습니다. 짝 짓지 못한 전자가 있다는 것만으로는 모자라고, 철 속에서 이웃한 스핀들이 같은 쪽으로 늘어서려는 경향이 있다는 잰 사실이 더 필요합니다. 그 까닭은 이 책의 범위 밖입니다. 갚은 것은 「원자 하나가 자석인 까닭」이고, 못 갚은 것은 「철에서 줄을 서는 까닭」입니다.</p>
+<p><b>4) 전자의 구조 (13장) — 반만 갚음.</b> 이 장이 말할 수 있는 것은 전자에 대해 알려진 목록까지입니다. 질량은 양성자의 1 ÷ <span id="x2me"></span> 이고, 전하는 −e 이며, 스핀이 있습니다. 구조는 지금까지 재어서 크기가 잡히지 않아 이론에서 크기가 없는 점으로 다룹니다. 점이라는 것은 안쪽에 더 쪼갤 것이 있는지 지금까지 재어 본 한계 안에서 말한다는 뜻이고, 그 너머는 모릅니다. 전자가 입자의 어느 무리에 속하는지는 28장 「입자물리와 표준모형」에서 만납니다.</p>
+<p><b>5) 못 갚음.</b> 저항이 재료마다 다른 까닭(16장), 온도가 오르면 금속의 저항이 커지는 까닭(16장), 홀 전압의 부호가 반대인 금속의 까닭(17장), 철심이 자기장을 수백 배로 키우는 까닭(18장·19장), 전지의 화학(16장)은 이 장이 갚지 못합니다. 전자 여러 개가 결정 속에서 함께 놓이는 모양과 전자끼리 서로 미는 몫을 알아야 계산할 수 있는 물음들이기 때문입니다.</p>
+<div class="bridge">원자의 바깥을 이루는 전자들의 자리를 세었습니다. 이제 원자의 가운데, 핵으로 들어갑니다. 핵은 원자의 질량 거의 전부와 +전하 전부를 가진 작은 덩어리이고, §3 에서 이름을 붙입니다.</div>
+</section>
+<section id="sec3">
+<h2><span class="no">3</span>이름 — 핵 속 알갱이, 원자 번호와 질량수, 그리고 핵의 크기</h2>
+<div class="bridge">§1 이 세운 것은 원자의 가운데에 +전하와 질량이 모인 작은 덩어리(핵)가 있다는 것이었습니다. 이 절은 그 덩어리를 이름으로 부르고, 크기를 잽니다.</div>
+<p>핵은 두 종류의 알갱이로 이루어져 있다는 것이 잰 사실입니다. <b>양성자</b>(proton)는 전하가 +e 이고 질량이 1.00728 u 입니다. <b class="nw">중성자</b>(neutron)는 전하가 0 이고 질량이 1.00866 u 입니다. 둘을 통틀어 <b class="nw">핵자</b>(nucleon)라 부릅니다. 여기서 <b>u</b> 는 원자 질량 단위입니다. 탄소 원자 하나 가운데 가장 흔한 것의 질량을 정확히 12 u 로 정해 둔 약속이고, kg 으로는 1 u = 1.6605 × 10⁻²⁷ kg 입니다. 양성자와 중성자의 질량이 둘 다 1 u 에 가까운 것이 잰 사실입니다.</p>
+<p>핵을 부르는 이름은 세 개의 수로 충분합니다. <b class="nw">원자 번호</b> Z 는 핵 속 양성자의 수이고, 중성자의 수는 N 입니다. 둘을 더한 <b class="nw">질량수</b> A = Z + N 은 핵자의 수입니다. 원자가 중성일 때 전자의 수는 Z 이므로 화학적 성질은 Z 가 정하고, 그래서 Z 가 같으면 같은 원소입니다. Z = 6 이면 탄소이고 N 이 6 이든 7 이든 8 이든 탄소입니다. Z 가 같고 N 이 다른 핵을 서로 <b class="nw">동위 원소</b>(isotope)라 부르며, 탄소 12(Z = 6, N = 6), 탄소 13, 탄소 14 가 그 예입니다. 이름은 원소 이름 뒤에 질량수를 붙여 씁니다.</p>
+<p>핵은 얼마나 클까요? 7.7 MeV 의 에너지를 가진 알파 입자를 금(Z = 79)에 정면으로 쏘면 알파 입자가 멈추어 되돌아오는 자리가 있습니다. 거기까지는 쿨롱 법칙이 맞고, 처음 운동에너지가 전부 쿨롱 위치 에너지(15장 §3)로 바뀌므로 에너지 보존(3장 §5)에서 2 × 79 × k e² ÷ d = 7.7 MeV 입니다. 이 식에서 d 는 <span id="n2d"></span> fm 입니다. 알파 입자가 이 거리까지 쿨롱 힘만 받으며 접근했으므로 금 핵의 반지름은 이보다 작습니다. 이것이 핵이 원자(약 10⁵ fm)보다 훨씬 작다는 잰 증거 하나입니다.</p>
+<p>여러 핵의 크기를 재어 모으면 핵의 반지름 r 이 핵자 수의 <b>세제곱근</b>에 비례하는 규칙이 나옵니다. 세제곱근은 세 번 곱해 A 가 되는 수이고(64 의 세제곱근은 4), 이 장은 이 규칙을 잰 경험식으로 받아들입니다.</p>
+<div class="eq"><span class="eqlab">핵의 반지름 (잰 규칙)</span>
+<math display="block"><mrow><mi>r</mi><mo>=</mo><msub><mi>r</mi><mn>0</mn></msub><mo>·</mo><mroot><mi>A</mi><mn>3</mn></mroot></mrow></math>
+<span class="note">r₀ = 1.2 fm 는 재어서 얻은 값입니다. 핵을 완전한 구로 보는 어림이고, 실제 핵의 가장자리는 이보다 흐릿합니다.</span></div>
+<p>이 규칙이 말하는 것은 두 가지입니다. 부피는 반지름의 세제곱이므로 핵의 부피는 A 에 비례합니다. 핵자 하나가 차지하는 부피가 핵의 크기와 상관없이 같다는 뜻이고, 핵을 이루는 알갱이들이 쌓은 구슬처럼 빽빽하게 붙어 있다는 그림과 맞습니다. 따라서 핵의 밀도는 어떤 핵이든 거의 같을 것입니다. 아래 실험 2 이 그것을 계산합니다.</p>
+
+<div class="lab" id="Lab1">
+  <p class="labtitle">실험 2 · 양성자 수와 중성자 수를 정하면 핵의 이름과 크기가 정해집니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음에는 양성자 <span id="n1z0"></span> 개, 중성자 <span id="n1n0"></span> 개이고 원소는 <span id="n1e0"></span>, 질량수 A 는 <span id="n1a0"></span>, 반지름 r 은 <span id="n1r0"></span> fm 입니다. 양성자 수를 하나 바꾸면 원소 이름이 바뀌고, 중성자 수를 바꾸면 이름은 그대로이고 질량수만 바뀝니다.</li>
+      <li>(양성자, 중성자) = (4, 4) 에서 (32, 32) 로 옮기면 질량수가 8 배(<span id="n1a8"></span> → <span id="n1a64"></span>)가 되고 반지름은 <span id="n1rr"></span> 배가 됩니다. 반지름은 질량수의 세제곱근에 비례하기 때문입니다.</li>
+      <li>어떤 (양성자, 중성자)를 골라도 밀도 ρ 는 같은 값 <span id="n1rho"></span> kg/m³ 입니다(물의 밀도의 약 <span id="n1w"></span> 배). 같은 밀도로 지구를 눌러 뭉치면 반지름이 <span id="n1ea"></span> m 가 됩니다.</li>
+      <li>「표에 있는 핵」 줄은 아래 §5 의 질량표에 있는 조합이면 이름을 알려 주고, 없으면 이 장이 질량을 갖고 있지 않은 조합이라고 적습니다. 이 막대는 어떤 조합이 오래 사는지는 말하지 않습니다.</li>
+    </ol></div>
+  <canvas id="c1" aria-label="양성자와 중성자 점이 둥글게 모인 핵 그림. 바깥 원의 반지름은 핵 반지름 공식이 말하는 값이고, 점은 개수만 보여 주는 표시이다"></canvas>
+  <div class="ctrl"><label for="Z1">양성자 수 Z</label><input type="range" id="Z1" min="1" max="92" step="1" value="26"><output id="Z1o"></output></div>
+  <div class="ctrl"><label for="N1">중성자 수 N</label><input type="range" id="N1" min="0" max="146" step="1" value="30"><output id="N1o"></output></div>
+  <div class="btns">
+    <button type="button" id="b1a">탄소 12 로 (Z 와 N 을 함께 바꿉니다)</button>
+    <button type="button" id="b1b">철 56 으로 (Z 와 N 을 함께 바꿉니다)</button>
+    <button type="button" id="b1c">우라늄 238 로 (Z 와 N 을 함께 바꿉니다)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>양성자</span>
+    <span><span class="sw" style="background:var(--b)"></span>중성자</span>
+    <span><span class="sw" style="background:var(--ax)"></span>반지름 r 의 원</span>
+    <span><span class="sw" style="background:var(--gr);border:1px solid var(--ax)"></span>점선 원은 가장 작은 핵(A = 1)과 가장 큰 핵(A = 238)의 반지름</span>
+  </div>
+  <div class="read" id="rd1"></div>
+  <p class="where">점의 위치는 개수를 세기 위해 둥글게 흩뿌린 것이고 실제 알갱이의 위치나 크기가 아닙니다. 그려진 것은 바깥 원의 반지름뿐이고 그 값은 위 식의 r 입니다. 원자 반지름은 약 1 × 10⁻¹⁰ m 로 어림했습니다(원자마다 0.5 ~ 3 × 10⁻¹⁰ m).</p>
+</div>
+<p>실험 2 에서 하나 짚어 둡니다. 이 밀도에서는 성냥갑 하나만 한 부피(20 cm³)의 질량이 약 <span id="n1box"></span> kg 이 됩니다. 우리가 아는 어떤 물질보다 훨씬 빽빽하고, 반대로 원자의 대부분은 핵 밖의 빈 곳이라는 뜻입니다. 원자의 질량 가운데 전자의 몫이 1000 분의 1 도 안 되는 것(위 읽기 칸의 값)도 같은 이야기입니다.</p>
+<div class="bridge">핵은 양성자와 중성자(핵자) A 개가 반지름 1.2 fm × A 의 세제곱근 안에 빽빽하게 모인 덩어리입니다. 다음 절은 그 안에서 양성자들이 서로 얼마나 세게 미는지를 숫자로 봅니다.</div>
+</section>
+<section id="sec4">
+<h2><span class="no">4</span>밀어냄의 크기 — 쿨롱 힘이 얼마나 센지 재어 보고, 이기려면 어떤 끌림이어야 하는지 정합니다</h2>
+<div class="bridge">§3 의 핵은 몇 펨토미터 안에 양성자 여러 알이 붙어 있는 덩어리입니다. 이 절은 양성자 둘 사이의 힘을 숫자로 계산해 막힘이 실제로 얼마나 큰지 보고, 그것을 이기는 끌림의 후보를 하나씩 지웁니다.</div>
+<p>양성자 둘이 거리 d 만큼 떨어져 있을 때 쿨롱 법칙(13장 §2)은 힘의 크기 F = k e² ÷ d² 을 줍니다. 두 양성자의 질량을 m<sub>p</sub> 라 하면 서로 당기는 중력은 7장 §3 의 G m<sub>p</sub>² ÷ d² 이고, 두 힘은 모두 거리의 제곱에 반비례합니다. 쿨롱 위치 에너지(15장 §3)는 k e² ÷ d 이며 MeV 로 적으면 k e² 은 약 1.44 MeV·fm 입니다. 아래 실험 3 가 이 값들을 계산합니다.</p>
+<div class="lab" id="Lab2">
+  <p class="labtitle">실험 3 · 양성자 둘 사이의 쿨롱 밀어냄과 중력 끌림</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음에는 두 양성자가 <span id="n2a1"></span> fm 떨어져 있고 쿨롱 밀어냄은 <span id="n2f1"></span> 뉴턴입니다. 양성자 하나(질량 1.67 × 10⁻²⁷ kg)에 이 힘이 작용하면 가속도가 <span id="n2g1"></span> m/s² 입니다. 지구 중력 가속도 9.8 m/s² 의 몇 배인지 세어 보세요.</li>
+      <li>거리를 <span id="n2a2"></span> fm 로 두 배 벌리면 힘이 <span id="n2f2"></span> 뉴턴으로 4 분의 1 이 되고, 위치 에너지는 절반이 됩니다.</li>
+      <li>같은 두 양성자 사이의 중력은 거리와 상관없이 쿨롱 힘의 <span id="n2r"></span> 분의 1 이고, 거리를 바꾸어도 이 비는 변하지 않습니다.</li>
+      <li>그래프의 점선은 핵 속에서 이웃한 핵자 사이의 평균 간격 <span id="n2nb"></span> fm 입니다. 그 자리의 밀어냄은 <span id="n2nf"></span> 뉴턴입니다.</li>
+    </ol></div>
+  <canvas id="c2" aria-label="두 양성자 사이 거리에 따른 쿨롱 위치 에너지의 곡선. 현재 거리와 이웃 핵자 평균 간격이 표시된다"></canvas>
+  <div class="ctrl"><label for="d2">두 양성자 사이의 거리 d</label><input type="range" id="d2" min="0.8" max="10" step="0.1" value="2"><output id="d2o"></output></div>
+  <div class="btns"><button type="button" id="b2a">처음 값으로 (d = 2.0 fm)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>쿨롱 위치 에너지(밀어냄 쪽)</span>
+    <span><span class="sw" style="background:var(--d)"></span>지금 거리</span>
+    <span><span class="sw" style="background:var(--ax)"></span>이웃 핵자 평균 간격</span>
+  </div>
+  <div class="read" id="rd2"></div>
+  <p class="where">이웃 평균 간격은 핵자 하나가 차지하는 부피(4π ÷ 3 × r₀³)를 정육면체로 바꿔 한 변을 잰 값입니다(핵자 중심 사이의 간격의 어림이고, 실제 배열은 이보다 불규칙합니다). 그래프의 세로 범위는 0 에서 2 MeV 이고 d 가 작을수록 곡선이 빠르게 올라갑니다.</p>
+</div>
+<p>숫자가 말하는 것을 정리합니다. 이웃한 양성자 둘만으로도 힘이 수십 뉴턴이고, 양성자 하나에게는 중력 가속도의 10²⁷ 배가 넘는 가속입니다. 우라늄 핵에는 양성자가 92 개 있어서 쌍의 수는 92 × 91 ÷ 2 = <span id="x3p"></span> 쌍이고, 각 쌍이 다 밀어냅니다. 이 밀어냄을 막으려면 끌림이 필요하고, 후보를 하나씩 따져 봅니다.</p>
+<ul>
+<li><b>중력.</b> 끌림이지만 쿨롱 힘의 <span id="x3r"></span> 분의 1 이어서 후보가 못 됩니다(실험 3 의 세 번째 줄).</li>
+<li><b>전기적 끌림.</b> 중성자는 전하가 0 이므로 전기력을 받지 않습니다. 양성자끼리는 밀기만 합니다. 그런데 중성자 N 개도 핵 속에 붙어 있으니, 전기력이 아닌 끌림이 필요합니다.</li>
+<li><b>자기력.</b> 18장의 자기력은 움직이는 전하가 받는 힘이어서 전하가 없는 중성자에게는 그 몫이 없습니다. 핵자가 스핀 때문에 작은 자석이라는 것(§2)은 같지만, 핵자의 작은 자석끼리 이 거리에서 주고받는 힘은 쿨롱 밀어냄보다 훨씬 약한 것으로 재어져 있습니다(이 장은 그 측정을 다루지 않고 받아들입니다). 그래서 자기력도 후보가 못 됩니다.</li>
+</ul>
+<p>이로써 핵을 묶는 것은 전기력도 중력도 아닌 <b>새로운 종류의 힘</b>이어야 한다는 결론이 나옵니다. 이 힘의 이름은 <b class="nw">강한 핵력</b>(strong nuclear force)이고, 지금 가진 것은 이름과 세 가지 잰 성질뿐입니다. 이 장은 힘의 식이나 곡선을 그리지 않습니다.</p>
+<div class="key"><b class="h">강한 핵력에 대해 이 장이 세우는 것</b> (모두 잰 사실로, 증거는 §5 에서 숫자로 만납니다)
+<ol>
+<li>쿨롱 밀어냄보다 센 끌림입니다. 핵이 흩어지지 않기 때문입니다.</li>
+<li>전하와 상관없이 양성자와 중성자 사이에도, 양성자와 양성자, 중성자와 중성자 사이에도 작용합니다. 중성자가 전하 없이도 핵에 묶여 있는 것이 첫 증거입니다(양성자와 중성자 사이의 끌림만으로도 설명되는 증거입니다). 중성자 둘 사이에도 같은 끌림이 있다는 것은 핵의 측정에서 읽은 잰 사실로 받아들이고, 이 장이 직접 보이지는 않습니다.</li>
+<li>짧은 거리에서만 작용합니다. 핵 하나에 핵자가 몇 개든 핵자 하나가 차지하는 부피와 핵자당 묶는 에너지가 거의 같다는 것(§3 와 §5)이 그 증거이고, 가까운 이웃하고만 작용한다는 그림과 맞습니다.</li>
+</ol>
+힘이 왜 이런 성질을 갖는지, 양성자와 중성자는 무엇으로 이루어졌는지는 이 장이 답하지 않습니다. 28장 「입자물리와 표준모형」이 다룹니다.</div>
+<div class="bridge">핵을 묶는 끌림이 있어야 한다는 것, 그리고 그 힘은 짧은 거리의 힘이어야 한다는 것을 세웠습니다. 다음 절은 그 끌림이 얼마나 센지를 에너지로 잽니다. 힘을 재는 대신 질량을 재는 길입니다.</div>
+</section>
+<section id="sec5">
+<h2><span class="no">5</span>결합 에너지 — 핵은 낱낱의 핵자를 합친 것보다 가볍고, 그 차이가 핵을 묶는 에너지입니다</h2>
+<div class="bridge">§4 에서 끌림이 있어야 한다는 것과 그 성질 셋을 세웠습니다. 그러나 힘의 식을 모르니 끌림이 얼마나 센지 지금은 힘으로 못 잽니다. 이 절은 힘을 재는 대신 질량을 재어 에너지로 바꾸는 길을 갑니다.</div>
+<p>막다른 곳에서 에너지를 떠올립니다. 3장의 에너지 보존은 핵을 낱낱의 핵자로 흩어 놓으려면 끌림을 거슬러 일을 해야 하고, 그 일만큼의 에너지를 밖에서 넣어야 한다고 말합니다. 거꾸로 낱낱의 핵자가 모여 핵이 되면 같은 에너지를 내놓습니다. 이 에너지를 <b class="nw">결합 에너지</b>(binding energy) B 라 부르고, 핵이 얼마나 단단히 묶여 있는지를 재는 수입니다. 문제는 이것을 어떻게 재는가입니다. 여기서 잰 사실 하나가 길을 엽니다. <b>핵의 질량은 그것을 이루는 양성자·중성자를 낱낱으로 따로 두고 더한 질량보다 항상 조금 작습니다.</b> 모자라는 질량을 <b class="nw">질량 결손</b>(mass defect) Δm 이라 부릅니다. 예컨대 헬륨 4 는 양성자 2 개, 중성자 2 개의 질량 합보다 약 0.03 u 가볍습니다.</p>
+<p>이 모자란 질량이 사라진 것이 아니라 내놓은 에너지로 나갔다는 것이 다음 관계입니다.</p>
+<div class="eq"><span class="eqlab">질량이 에너지로 (받아들인 관계)</span>
+<math display="block"><mrow><mi>B</mi><mo>=</mo><mi>Δ</mi><mi>m</mi><mo>·</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></math>
+<span class="note">질량 1 u 는 이 식으로 <span id="n4u"></span> MeV 에 해당합니다(1.6605 × 10⁻²⁷ kg 에 c² 을 곱해 MeV 로 바꾼 값).</span></div>
+<p>이 장은 이 식을 <b>받아들인 관계</b>로 씁니다. 왜 질량과 에너지가 이렇게 이어지는지는 26장 「E = mc² — 질량은 잠든 에너지」에서 다룹니다. 이 식을 §6 에서 붕괴 두 곳에 대어 봅니다(붕괴에서 질량표로 계산한 에너지와 잰 입자의 에너지를 견줍니다. 질량표 값의 일부는 붕괴에서 잰 에너지를 이어 붙여 얻어서, 완전히 독립인 확인은 아니고 「측정과 견줌」입니다).</p>
+<p>계산에는 한 가지 요령이 있습니다. <b class="nw">질량표</b>에는 핵이 아니라 전자까지 붙은 <b>원자</b>의 질량이 적혀 있습니다(원자를 이온으로 만들어 17장 §8 의 질량 분석기처럼 자기장 속 반지름으로 재는 것이 기본이고, 짧게 사는 핵은 붕괴나 반응에서 잰 에너지를 이어 붙여 얻은 값도 섞여 있습니다). 핵의 양성자 Z 개를 수소 원자(양성자 하나와 전자 하나) Z 개로 대신하면, 원자의 전자 Z 개의 질량이 양쪽에서 똑같이 빠져서 핵자만의 계산이 됩니다. 전자가 원자핵에 묶인 에너지는 핵의 결합 에너지에 비해 10⁻³ 이하여서 무시합니다.</p>
+<div class="eq"><span class="eqlab">질량 결손 (원자 질량표로)</span>
+<math display="block"><mrow><mi>Δ</mi><mi>m</mi><mo>=</mo><mi>Z</mi><mo>·</mo><msub><mi>m</mi><mtext>수소</mtext></msub><mo>+</mo><mi>N</mi><mo>·</mo><msub><mi>m</mi><mtext>중성자</mtext></msub><mo>−</mo><msub><mi>m</mi><mtext>원자</mtext></msub></mrow></math>
+<span class="note">수소 원자 1.007825 u, 중성자 1.008665 u 입니다. 핵자당 결합 에너지는 B ÷ A 로 적습니다.</span></div>
+
+<div class="lab" id="Lab3">
+  <p class="labtitle">실험 4 · 핵을 하나 골라 질량 결손과 핵자당 결합 에너지를 계산합니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음에는 <span id="n3nm"></span> 입니다. 낱낱의 질량 합이 <span id="n3s"></span> u 이고 원자 질량이 <span id="n3m"></span> u 여서 질량 결손이 <span id="n3dm"></span> u, 곧 <span id="n3b"></span> MeV 이고 핵자 하나당 <span id="n3ba"></span> MeV 입니다.</li>
+      <li>「헬륨 4 로」를 누르면 핵자당 <span id="n3he"></span> MeV 로, 이웃한 헬륨 3(<span id="n3h3"></span> MeV)과 리튬 6(<span id="n3li"></span> MeV)보다 훨씬 높게 솟습니다. 양성자 2 개와 중성자 2 개로 된 헬륨 4 가 이웃보다 유난히 단단하다는 모습입니다(왜 유난히 단단한지는 이 장이 계산하지 않습니다).</li>
+      <li>질량수가 20 이상인 핵은 모두 핵자당 <span id="n3lo"></span> 에서 <span id="n3hi"></span> MeV 사이에 있고, 이 표에서 가장 큰 것은 <span id="n3mx"></span>(<span id="n3mxv"></span> MeV)입니다. 철 56 은 <span id="n3fe"></span> MeV 로 거의 같습니다.</li>
+      <li>「우라늄 238 로」를 누르면 핵자당 <span id="n3u"></span> MeV 입니다. 이웃한 핵자만 끌어당긴다면 핵자당 결합 에너지는 질량수와 상관없이 비슷하고, 모든 핵자 쌍이 서로 끌어당긴다면 쌍의 수에 비례해 질량수가 클수록 커집니다. 네온 20 과 견준 우라늄 238 의 비는 실제로 <span id="n3sat"></span> 이고, 모든 쌍이 끌린다면 <span id="n3all"></span> 이어야 합니다.</li>
+    </ol></div>
+  <canvas id="c3" aria-label="질량수에 따른 핵자당 결합 에너지 점들. 헬륨 4 에서 솟고 철과 니켈 근처에서 가장 높으며 우라늄 쪽으로 서서히 내려간다"></canvas>
+  <div class="ctrl"><label for="I3">핵 고르기(질량수 순서)</label><input type="range" id="I3" min="0" max="27" step="1" value="18"><output id="I3o"></output></div>
+  <div class="btns">
+    <button type="button" id="b3a">철 56 으로 (고르는 핵만 바꿉니다)</button>
+    <button type="button" id="b3b">헬륨 4 로 (고르는 핵만 바꿉니다)</button>
+    <button type="button" id="b3c">우라늄 238 로 (고르는 핵만 바꿉니다)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>표의 핵마다 핵자당 결합 에너지</span>
+    <span><span class="sw" style="background:var(--d)"></span>고른 핵</span>
+  </div>
+  <div class="read" id="rd3"></div>
+  <p class="where">질량표는 재어서 얻은 원자 질량 28 개입니다. 가로 눈금은 질량수이고, 점 사이의 선은 질량수 순서로 이은 것일 뿐 중간 핵의 값이 아닙니다. 세로 눈금은 0 에서 10 MeV 입니다.</p>
+</div>
+<p>실험 4 이 보이는 것을 정리합니다. 먼저 크기입니다. 끌림이 밀어냄을 이긴다는 §4 의 첫째 성질을 같은 양끼리 견줘 봅니다. 우라늄 238 에는 양성자 쌍이 <span id="x4pr"></span> 쌍 있고(§4) 쌍마다 밀어내므로 쌍마다의 위치 에너지를 모두 더해야 합니다. 핵을 반지름 R = 1.2 fm × (238 의 세제곱근) = <span id="x4R"></span> fm 의 고르게 대전된 구로 어림하면, 구 안의 두 점 사이 거리의 역수를 평균한 값이 6 ÷ (5R) 이라는 것(받아들인 기하 사실입니다)을 써서 쌍 하나의 평균 위치 에너지가 k e² × 6 ÷ (5R) 이고, 모두 더하면 약 <span id="x4uc"></span> MeV 입니다. 한편 우라늄 238 의 총 결합 에너지는 핵자당 <span id="x4bu"></span> MeV 에 238 을 곱한 <span id="x4bt"></span> MeV 입니다. 결합 에너지는 끌림이 내놓은 에너지에서 밀어냄이 쌓아 둔 에너지를 뺀 값이므로 끌림이 내놓은 에너지는 약 <span id="x4at"></span> MeV 이고 밀어냄 총합의 <span id="x4rr"></span> 배입니다. 끌림이 밀어냄을 이긴다는 성질이 같은 양끼리 맞습니다. 다음은 §4 이 미뤄 둔 셋째 성질입니다. 질량수가 20 에서 238 까지 12 배 가까이 커져도 핵자당 에너지는 거의 변하지 않으므로, 한 핵자는 가까운 이웃 몇 개하고만 끌림을 주고받는다는 그림이 맞습니다. 마지막으로 곡선의 모양입니다. 가벼운 쪽에서 오르다가 철과 니켈 근처에서 가장 높고, 무거운 쪽으로 천천히 내려갑니다. <b>핵자 하나당 가장 단단히 묶인 핵이 철과 니켈 근처라는 것이 이 곡선의 핵심이고, §7 에서 에너지를 얻는 두 길이 모두 이 곡선에서 나옵니다.</b> 곡선이 왜 이 모양인지(가벼운 쪽에서 오르는 까닭과 무거운 쪽에서 내리는 까닭)는 이 장이 계산하지 않습니다. 무거운 쪽에서 내려가는 데에는 양성자가 많아지며 쿨롱 밀어냄이 쌓이는 몫이 있다고 짐작하지만, 그 몫을 따로 재지는 않았습니다.</p>
+<div class="bridge">핵을 묶는 에너지를 질량표에서 읽었습니다. 그런데 어떤 핵은 묶여 있으면서도 스스로 변합니다. 다음 절은 그 변하는 핵을 세는 법입니다.</div>
+</section>
+<section id="sec6">
+<h2><span class="no">6</span>방사성 붕괴 — 무엇이 그대로이고, 왜 반감기마다 절반이 되는가</h2>
+<div class="bridge">§5 의 곡선은 핵마다 단단함이 다르다는 것을 보였습니다. 어떤 핵은 질량표에서 자기 자신보다 가벼운 다른 핵들로 갈라질 수 있고, 그러면 에너지가 풀려납니다. 그 핵은 가만히 있지 않고 스스로 변합니다.</div>
+<p>스스로 입자나 빛을 내놓고 다른 핵으로 바뀌는 일을 <b class="nw">방사성 붕괴</b>(radioactive decay)라 하고, 그때 나오는 입자와 빛을 방사선이라 합니다. 붕괴하지 않는 핵은 안정하다고 합니다. 붕괴는 내놓는 것에 따라 세 가지로 나뉩니다.</p>
+<ul>
+<li><b class="nw">알파 붕괴</b>: 헬륨 4 의 핵(양성자 2 개와 중성자 2 개, 알파 입자라 부릅니다)을 내놓습니다. 원자 번호 Z 가 2, 질량수 A 가 4 줄어듭니다.</li>
+<li><b class="nw">베타 붕괴</b>: 핵 속 중성자 하나가 양성자로 바뀌면서 전자 하나와 전하가 0 인 아주 가벼운 입자 하나를 내놓습니다(그 입자의 이름과 까닭은 28장). Z 가 하나 늘고 A 는 그대로입니다. 같은 핵이 붕괴해도 나오는 전자의 에너지는 한 값이 아니라 0 에서 어떤 가장 큰 값까지 퍼져 있다는 것이 잰 사실이고, 나머지 에너지는 함께 나오는 가벼운 중성 입자가 가져갑니다. 전자가 핵에서 나오지만 핵 속에 전자가 들어 있는 것은 아니고, 붕괴하는 순간에 만들어져 나옵니다.</li>
+<li><b class="nw">감마 붕괴</b>: 에너지가 높은 상태(24장의 수소처럼 핵에도 띄엄띄엄한 에너지 칸이 있습니다)에 있던 핵이 낮은 칸으로 내려오며 광자 하나를 내놓습니다. 광자의 에너지는 MeV 규모이고 Z 와 A 는 변하지 않습니다.</li>
+</ul>
+<p>붕괴를 쓰는 장부는 두 줄이면 됩니다. 전하(양성자 수 Z 에 전자의 −1 을 더한 합)의 합이 붕괴 앞뒤에서 같고, 질량수 A 의 합도 같습니다. 전하 보존은 13장 §1 의 사실이고, 질량수의 합이 그대로인 것은 이 장이 받아들이는 잰 사실입니다. 그 위에서 풀려나는 에너지 Q 는 §5 와 같은 길로, 붕괴 앞의 원자 질량에서 뒤의 원자 질량 합을 빼 931.494 MeV/u 를 곱한 값입니다. 아래 표 3 이 알파·베타·감마 붕괴와, 베타 붕괴와 같은 장부를 쓰는 자유 중성자의 붕괴를 이 두 줄로 확인합니다. 마지막 열은 질량표로 계산한 Q 를 따로 잰 값과 견주는 「측정과 견줌」입니다.</p>
+<div class="tbwrap"><table class="route" id="tb1">
+<tr><th class="l">붕괴</th><th class="l">앞 (Z, A)</th><th class="l">뒤 (Z, A)의 합</th><th class="l">Z 합 · A 합</th><th class="l">질량표로 계산한 Q (MeV)</th><th class="l">따로 잰 값과 견줌(측정과 견줌)</th></tr>
+</table></div>
+<p id="p5tol"></p>
+<p>이 표의 알파·베타 줄은 「측정과 견줌」입니다. 질량표의 값 일부가 붕괴에서 잰 에너지를 이어 붙여 얻어진 것이어서(§5) 완전히 독립인 두 값이라고 말하지 않고, 차이만 그대로 적습니다. 알파 붕괴 줄은 알파 입자와 남는 핵이 4장 §3 의 운동량 보존에 따라 에너지를 나눠 갖는 것을 되살려 반동 몫을 더했습니다. 차이가 알파 줄에서 0.01 % 안쪽, 베타 줄에서 0.3 % 안쪽으로 작은 것은, E = Δm c² 가 이 에너지 규모에서 어긋나지 않는다고 읽을 수 있다는 정도의 뜻입니다.</p>
+
+<h3>한 핵은 언제 붕괴할까요 — 반감기</h3>
+<p>이제 시간입니다. 같은 우라늄 238 핵 두 개를 나란히 놓아도 하나는 오늘 붕괴하고 다른 하나는 수십억 년 뒤에 붕괴할 수 있습니다. 한 핵이 언제 붕괴할지는 아무도 맞히지 못합니다. 그런데 같은 핵이 아주 많이 모이면 놀랍게도 정확한 규칙이 나타납니다. <b>일정한 시간이 지나면 처음 수의 정확히 절반이 남고, 같은 시간이 또 지나면 그 절반의 절반이 남습니다.</b> 이 시간을 <b class="nw">반감기</b>(half-life) T 라 하고, 핵의 종류마다 정해진 값입니다. 탄소 14 는 5730 년, 요오드 131 은 8.02 일, 우라늄 238 은 4.468 × 10⁹ 년으로 재어져 있습니다.</p>
+<p>반감기 T 의 정수 배에서는 계산이 곱셈 몇 번입니다. 처음 핵의 수를 L₀ 이라 하면, 남은 수 L 은 L₀ 에 ½ 을 반감기가 지난 횟수만큼 곱한 값입니다. L₀ = 1024 이고 반감기가 3 번 지났으면 1024 × ½ × ½ × ½ = <span id="x5k3"></span> 입니다. 그러면 반감기 사이의 시간, 예를 들어 반감기의 반만큼 지난 때는 얼마가 남을까요? 반감기의 반만큼을 두 번 지나면 반감기 한 번이 되어 ½ 이 남으니, 그 한 번의 몫은 두 번 곱하면 ½ 이 되는 수, 곧 ½ 의 제곱근 약 <span id="x5h"></span> 입니다. 반감기의 3 분의 1, 10 분의 1 처럼 어떤 중간 시간이든 같은 식으로 읽으려고, 이 장은 로그나 지수 함수를 쓰지 않고 같은 규칙을 시간을 잘게 나눈 계산으로 이어 갑니다. <b>시간을 같은 길이의 짧은 조각으로 나누고, 한 조각이 지날 때마다 남은 핵이 같은 몫 w 배로 줄어든다</b>고 놓습니다. 반감기가 T 조각이라면 w 를 T 번 곱했을 때 ½ 이 되어야 하므로, w 는 T 번 곱하면 ½ 이 되는 수입니다(계산기의 거듭제곱 단추로 ½ 을 T 분의 1 제곱해 얻습니다. T = 10 이면 w = <span id="x5w"></span>). 한 조각에 붕괴하는 몫은 1 − w 입니다.</p>
+<div class="key"><b class="h">이 규칙이 숨기고 있는 가정 — 붕괴하는 몫이 나이와 무관하다</b><br>
+위 계산은 매 조각마다 남은 핵 각각이 <b>똑같은 몫 1 − w</b> 로 붕괴한다고 놓았습니다. 어제 만들어진 핵이든 10 억 년 된 핵이든 다음 한 조각에 붕괴할 몫이 같다는 뜻입니다. 이것이 <b>잰 사실</b>입니다. 시료를 오래 두어도 남은 핵이 붕괴하는 비율은 그대로이고, 반감기마다 또 절반이 되는 것이 바로 이 성질의 결과입니다. 왜 핵이 나이를 기억하지 않는지는 아무도 모릅니다. 이 가정이 깨지면, 예컨대 오래된 핵일수록 붕괴하기 쉽다면, 두 번째 반감기에는 절반보다 더 많이 줄어 규칙이 성립하지 않습니다.</div>
+
+<div class="lab" id="Lab4">
+  <p class="labtitle">실험 5 · 핵마다 매 조각에 같은 몫으로 붕괴하게 두고, 남은 핵의 수를 셉니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음에는 핵 <span id="n4l0"></span> 개이고 반감기는 <span id="n4t0"></span> 조각입니다. 재생하면 점이 하나씩 회색으로 바뀝니다. 한 반감기(<span id="n4t1"></span> 조각)가 지난 때 남은 핵은 <span id="n4a"></span> 개이고, 절반인 <span id="n4b"></span> 에서 조금 벗어납니다.</li>
+      <li>핵의 수를 16 으로 줄이면 어긋남이 눈에 띄게 커지고 1024 로 늘리면 줄어듭니다. 아래 표 4 가 같은 조작을 100 번 되풀이한 평균 어긋남을 줍니다.</li>
+      <li>「한 칸 앞으로」는 한 조각씩 나아갑니다. 그래프에서 연한 점은 L₀ 에 w 를 조각 수만큼 곱한 값이고, 굵은 선이 센 값입니다.</li>
+      <li>반감기를 <span id="n4t2"></span> 조각으로 늘리면 한 조각에 붕괴하는 몫이 <span id="n4p"></span> % 로 작아지고, 같은 시간에 남는 핵이 더 많습니다.</li>
+    </ol></div>
+  <canvas id="c4" aria-label="위쪽은 핵을 점으로 그린 격자로 남은 핵은 색이 있고 붕괴한 핵은 회색이다. 아래쪽은 시간에 따른 남은 핵의 수 그래프로 셈한 값과 반감기마다 절반이 되는 값이 함께 그려져 있다"></canvas>
+  <div class="ctrl"><label for="L4">처음 핵의 수 L₀</label><input type="range" id="L4" min="0" max="3" step="1" value="2"><output id="L4o"></output></div>
+  <div class="ctrl"><label for="T4">반감기 T (조각 수)</label><input type="range" id="T4" min="4" max="20" step="1" value="10"><output id="T4o"></output></div>
+  <div class="btns">
+    <button type="button" id="p4a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p4b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p4c">↺ 처음으로</button>
+    <button type="button" id="p4d">처음 값으로 (L₀ = 256, T = 10)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>붕괴하지 않은 핵</span>
+    <span><span class="sw" style="background:var(--gr);border:1px solid var(--ax)"></span>붕괴한 핵</span>
+    <span><span class="sw" style="background:var(--f)"></span>센 값 L</span>
+    <span><span class="sw" style="background:var(--d)"></span>L₀ 에 w 를 곱해 간 값</span>
+  </div>
+  <div class="read" id="rd4"></div>
+  <p class="where">한 조각이 지날 때마다 남은 핵 각각에 정해 둔 수열(번호와 조각 번호로 만든 고정된 수)에서 숫자 하나를 뽑아 1 − w 보다 작으면 붕괴한 것으로 칩니다. 같은 조작에는 항상 같은 결과가 나옵니다. 재생 속도는 1 초에 8 조각이고, 그래프의 가로 눈금은 반감기 몇 번째인지입니다(5 번째까지).</p>
+</div>
+<p>표 4 는 같은 규칙으로 처음 핵의 수만 바꾸어 첫 반감기가 지난 때의 어긋남을 100 번 되풀이해 평균한 값입니다(T = 10 조각). 어긋남은 |센 값 − L₀ ÷ 2| ÷ (L₀ ÷ 2) 입니다.</p>
+<div class="tbwrap"><table class="route" id="tb2">
+<tr><th class="l">처음 핵의 수 L₀</th><th class="l">평균 어긋남</th><th class="l">앞 줄과의 비</th></tr>
+</table></div>
+<p>핵의 수가 4 배가 될 때마다 어긋남이 대략 절반이 됩니다. 한 핵의 붕괴는 마구잡이처럼 보이지만 핵이 많을수록 집단의 규칙이 선명해지고, 수십억 개를 모으면 시계처럼 정확합니다. 이것은 개별은 예측할 수 없고 집단은 정확하다는, 이 장에서 만나는 가장 이상한 사실입니다. 여기서 짚어 둘 것이 있습니다. 실험 5 는 「매 조각 같은 몫」 규칙을 <b>넣어서</b> 만든 것이어서, 센 값이 L₀ × ½^k 에 가까워지는 것은 규칙이 맞다는 증거가 아니라 규칙이 넣은 대로 돌았다는 점검입니다. 실제 핵이 이 규칙을 따른다는 증거는 위의 상자에서 말한 측정(오래 둔 시료의 붕괴 비율이 그대로인 것)에서 옵니다.</p>
+<div class="bridge">붕괴하는 핵은 질량표에서 에너지를 내놓고 다른 핵이 되며, 전하와 질량수의 합은 그대로입니다. 핵이 많이 모이면 반감기마다 정확히 절반이 됩니다. 다음 절은 이 곡선 위에서 에너지를 크게 얻는 두 길을 봅니다.</div>
+</section>
+<section id="sec7">
+<h2><span class="no">7</span>핵분열과 핵융합 — 곡선의 두 비탈에서 에너지를 얻는 길, 그리고 한쪽이 어려운 까닭</h2>
+<div class="bridge">§5 의 곡선은 철과 니켈 근처에서 가장 높았습니다. 이 절은 곡선 위에서 어떻게 에너지를 꺼내는지, 그리고 한쪽 비탈에서는 왜 시작하기가 어려운지를 봅니다.</div>
+<p>핵자당 묶는 에너지가 큰 쪽으로 가면 질량이 더 줄고, 줄어든 질량이 에너지로 풀려납니다. 곡선에서 철보다 오른쪽(무거운 쪽)의 핵은 쪼개져 가운데 쪽으로 가면 핵자당 에너지가 오르고, 왼쪽(가벼운 쪽)의 핵은 합쳐져 가운데 쪽으로 가도 오릅니다. 이 두 길에 이름을 줍니다. <b class="nw">핵분열</b>(nuclear fission)은 무거운 핵이 중성자를 흡수해 두 조각으로 쪼개지며 중성자 몇 개를 함께 내놓는 일이고, <b class="nw">핵융합</b>(nuclear fusion)은 가벼운 핵 둘이 합쳐져 더 무거운 핵 하나가 되는 일입니다. 풀려나는 에너지는 §5 와 같은 길로 반응 앞과 뒤의 질량표 차이에서 읽습니다. 아래 실험 6 가 네 반응을 계산합니다.</p>
+<div class="lab" id="Lab5">
+  <p class="labtitle">실험 6 · 반응 앞뒤의 질량표 차이로 에너지를 읽고, 분열이 연쇄로 번지는 모습을 셉니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음에는 <span id="n5nm"></span> 입니다. 반응 앞 질량이 <span id="n5a"></span> u, 뒤가 <span id="n5b"></span> u 이고 모자란 질량 <span id="n5dm"></span> u 가 <span id="n5q"></span> MeV 의 에너지로 풀려납니다.</li>
+      <li>반응물 1 u 당 풀려나는 에너지는 분열이 <span id="n5u0"></span> MeV, 중수소와 삼중수소의 융합이 <span id="n5u1"></span> MeV 입니다. 탄소를 태우는 화학 반응은 같은 질량당 <span id="n5ch"></span> eV 이므로 분열은 그 <span id="n5r0"></span> 배, 융합은 <span id="n5r1"></span> 배입니다.</li>
+      <li>「태양의 수소 융합」을 고르면 태양이 내놓는 일률(3.828 × 10²⁶ W)을 이 에너지로 나누어 1 초에 헬륨이 되는 수소의 질량을 읽습니다. 값은 <span id="n5sun"></span> kg 으로 약 6 억 톤입니다.</li>
+      <li>연쇄 반응의 배율을 1.0 으로 두고 세대 수를 움직이면 분열 수는 변하지 않고, 2.0 으로 두고 세대 수를 80 으로 하면 그 세대의 분열 수가 <span id="n5c80"></span> 개에 이릅니다. 배율 0.5 에서는 세대 수 1 부터 분열 수가 1 회 미만이 되어 연쇄가 끊깁니다.</li>
+    </ol></div>
+  <canvas id="c5" aria-label="왼쪽은 고른 반응의 반응 앞 질량과 뒤 질량의 막대, 오른쪽은 연쇄 반응에서 세대마다 분열 수를 나타낸 막대 그래프"></canvas>
+  <div class="ctrl"><label for="R5">반응 고르기</label><input type="range" id="R5" min="0" max="3" step="1" value="0"><output id="R5o"></output></div>
+  <div class="ctrl"><label for="K5">연쇄 반응의 배율 R (한 세대에 분열이 몇 배로 느는가)</label><input type="range" id="K5" min="5" max="30" step="1" value="20"><output id="K5o"></output></div>
+  <div class="ctrl"><label for="G5">세대 수 g</label><input type="range" id="G5" min="0" max="90" step="1" value="10"><output id="G5o"></output></div>
+  <div class="btns"><button type="button" id="b5a">처음 값으로 (분열, R = 2.0, g = 10)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>반응 앞 질량</span>
+    <span><span class="sw" style="background:var(--r)"></span>반응 뒤 질량</span>
+    <span><span class="sw" style="background:var(--f)"></span>세대마다의 분열 수</span>
+  </div>
+  <div class="read" id="rd5"></div>
+  <p class="where">질량은 원자 질량표의 값이고 앞뒤의 전자 몫은 같이 빠집니다. 왼쪽 그림의 막대는 눈금이 0 에서 시작하지 않고 뒤 질량보다 모자란 질량의 두 배 아래에서 시작합니다(질량 차이가 앞 질량의 1 % 에도 못 미쳐서 눈금을 끊지 않으면 두 막대가 같아 보입니다). 막대 길이의 차이가 에너지의 근원입니다. 분열은 우라늄 235 가 중성자 하나를 흡수해 바륨 144 와 크립톤 89 와 중성자 셋이 되는 한 가지 경우만 적었고, 실제 분열은 조각의 짝이 여러 가지입니다. 연쇄 반응은 §7 본문의 세대 규칙(한 세대의 분열 수 = 앞 세대 × R)을 셉니다. 한 번의 분열에서 나오는 중성자 중 평균 R 개가 다음 분열을 일으킨다는 뜻이고, R 은 원료의 양과 놓인 모양에 달린 수입니다.</p>
+</div>
+<p>실험 6 의 둘째 줄을 읽습니다. 화학 반응이 같은 질량당 내놓는 에너지에 비해 핵반응은 수백만 배에서 수천만 배입니다(위 둘째 줄의 값). 이것이 핵반응이 별을 빛내고 도시를 밝히는 까닭입니다. 분열 하나가 내놓은 중성자가 다음 분열을 일으키고, 그 분열이 또 중성자를 내놓아 다음 분열을 일으키며 이어지는 일을 <b class="nw">연쇄 반응</b>(chain reaction)이라 부릅니다. 분열 하나가 내놓는 중성자 몇 개 중 평균 R 개가 다음 분열을 일으킨다면 세대마다 분열 수는 R 배가 되고, R 이 1 보다 크면 곱셈이 쌓여 순식간에 폭발적으로 늘고, R 이 1 이면 일정하고, 1 보다 작으면 꺼집니다. 원자력 발전은 R 을 1 에 맞춘 것이고, R 을 크게 둔 것이 폭발입니다. 한 세대가 걸리는 시간은 10⁻⁸ 초 규모로 재어져 있어서(이 장이 직접 재지는 않고 받아들이는 값입니다) R = 2 이고 세대 수가 80 이면 1 마이크로초 안팎에 끝납니다.</p>
+
+<h3>합치기가 어려운 까닭 — 쿨롱 장벽</h3>
+<p>융합이 이렇게 많은 에너지를 주는데 왜 흔히 일어나지 않을까요? 두 핵이 합쳐지려면 강한 핵력이 닿는 거리(§4 의 짧은 거리)까지 다가가야 하고, 두 핵이 모두 +전하이므로 가까이 갈수록 쿨롱 밀어냄이 §4 의 숫자만큼 세집니다. 다가가려면 처음 운동에너지가 이 쿨롱 위치 에너지의 꼭대기에 닿아야 하고, 이 꼭대기를 <b class="nw">쿨롱 장벽</b>이라 부르며 그 높이가 장벽의 높이입니다. 그 높이는 핵력이 닿는 거리를 약 2 fm 로 놓으면 k e² ÷ 2 fm = <span id="x6b"></span> MeV 입니다(15장 §3). 반면 12장 §3 에서 기체 분자 하나의 평균 운동에너지는 (3 ÷ 2) k<sub>B</sub> 에 켈빈 온도를 곱한 값이었습니다. 이것이 장벽에 닿으려면 온도가 얼마여야 하는지를 아래 실험 7 이 계산합니다.</p>
+<div class="lab" id="Lab6">
+  <p class="labtitle">실험 7 · 두 양성자의 평균 열에너지와 쿨롱 장벽의 높이</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음에는 켈빈 온도가 <span id="n6t0"></span> 백만 K(태양 중심 정도)이고, 평균 열에너지가 <span id="n6e0"></span> keV 이어서 장벽 높이 <span id="n6b0"></span> keV 의 <span id="n6r0"></span> 분의 1 에 그칩니다.</li>
+      <li>온도를 100 백만 K 로 올리면 평균 열에너지가 <span id="n6e1"></span> keV 이고 장벽의 <span id="n6r1"></span> 분의 1 입니다. 평균 열에너지가 장벽 높이와 같아지려면 <span id="n6tn"></span> K 가 필요한데, 이는 태양 중심의 <span id="n6tm"></span> 배입니다.</li>
+      <li>이 표시에서는 태양 중심이 장벽의 수백 분의 1 밖에 못 되는데도 태양은 지금 빛나고 있습니다. 평균이 장벽에 못 닿는데 일어나는 일이 있다는 뜻이고, 이 장은 그 까닭을 말만 합니다(본문 아래).</li>
+    </ol></div>
+  <canvas id="c6" aria-label="가로 눈금은 에너지(keV)이고, 평균 열에너지의 위치와 쿨롱 장벽의 높이가 선으로 표시된 그림"></canvas>
+  <div class="ctrl"><label for="Y6">켈빈 온도 (백만 K)</label><input type="range" id="Y6" min="0" max="10" step="1" value="3"><output id="Y6o"></output></div>
+  <div class="btns"><button type="button" id="b6a">처음 값으로 (15.7 백만 K)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--d)"></span>평균 열에너지 (3 ÷ 2) k<sub>B</sub> × 온도</span>
+    <span><span class="sw" style="background:var(--r)"></span>쿨롱 장벽의 높이 (2 fm 에서)</span>
+  </div>
+  <div class="read" id="rd6"></div>
+  <p class="where">온도 눈금은 막대 하나가 한 걸음이고 값은 1, 5, 10, 15.7(태양 모형이 말하는 중심 온도), 50, 100, 150(핵융합 실험로가 목표로 하는 값의 규모), 500, 1000, 3000, 5570 백만 K 입니다. 에너지 눈금은 0 에서 800 keV 입니다. 장벽의 높이는 두 양성자(전하 +e 둘)를 가정한 값이고, 거리 2 fm 는 §4 이 말한 핵력이 닿는 거리의 어림입니다.</p>
+</div>
+<p>실험 7 이 보이는 대로, 평균 열에너지로는 장벽에 닿지 못합니다. 그런데 태양은 빛나고, 지구의 실험 장치에서도 중수소와 삼중수소의 융합이 약 1.5 × 10⁸ K 부근에서 에너지를 내는 것이 재어졌습니다. 평균과 현실 사이에 두 가지가 끼어든다는 것이 지금까지 알려진 설명입니다. 하나는 열에너지가 분자마다 제각각이라는 것(12장 §9 의 분포)입니다. 평균보다 훨씬 빠른 핵이 일정 몫 있고, 그것들이 장벽 가까이 갑니다. 다른 하나는 핵이 장벽에 못 미치는 에너지로도 장벽 속으로 스며들어 건너편에 닿을 수 있다는 것입니다(입자가 파동의 성질도 갖는다는 것은 24장 §6 의 전자 줄무늬에서 만났지만, 장벽을 스며드는 일 자체는 24장이 보인 것이 아니고 이 장도 계산하지 않고 잰 사실로 받아들입니다). 이 두 가지가 합쳐지면 장벽 높이의 수백 분의 1 인 평균에서도 융합이 일어납니다. 이 장은 두 가지의 몫이 얼마인지 계산하지 않고, 평균이 장벽에 못 닿는데도 반응이 일어난다는 사실만 세웁니다.</p>
+<div class="bridge">가운데 쪽(철)으로 가는 두 길에서 질량표의 차이가 에너지가 됩니다. 분열은 연쇄로 번지는 R 이 문제이고, 융합은 쿨롱 장벽 때문에 시작이 어렵습니다. 다음 절은 붕괴가 가진 시계의 성질을 써서, 연대를 재는 일을 봅니다.</div>
+</section>
+<section id="sec8">
+<h2><span class="no">8</span>심화 · 붕괴를 시계로 씁니다 — 탄소 연대 측정, 그리고 방사선을 재는 단위</h2>
+<div class="bridge">§6 의 붕괴는 시간이 지나면 정확히 줄어드는 양입니다. 줄어든 양을 재면 시간이 지난 만큼을 거꾸로 읽을 수 있습니다. 이 절은 심화여서 건너뛰어도 §9 이 이어집니다.</div>
+<p>유물이나 화석의 나이는 어떻게 알까요? 사람이 만든 시계가 없던 때의 일이니, 시료 안에 시계가 들어 있어야 합니다. 방사성 핵이 그 시계입니다. 처음 양을 알고 지금 양을 재면 반감기가 몇 번 지났는지를 알고, 그것에 반감기를 곱하면 나이입니다. 나무나 뼈 같은 생물 유물에는 탄소 14(반감기 5730 년)가 쓰입니다. 우주에서 오는 입자가 대기 위쪽에서 질소를 탄소 14 로 바꾸어 만들고, 살아 있는 동안은 숨 쉬고 먹으며 탄소를 계속 바꾸어 몸 속 탄소 14 의 몫이 대기와 같게 유지됩니다(탄소 12 개수의 약 1.2 × 10⁻¹², 재어서 얻은 값). 죽으면 바꿈이 끊겨 탄소 14 만 붕괴로 줄어듭니다.</p>
+<p>조각 계산으로 읽습니다. 시간을 반감기의 20 분의 1(탄소 14 로는 <span id="x7p"></span> 년)씩 한 조각으로 나누고, 한 조각마다 w₂₀ = ½ 의 20 분의 1 제곱(이 수를 20 번 곱하면 ½)을 곱해 갑니다. 잰 남은 몫 이하로 처음 내려갈 때까지 몇 조각을 곱했는지가 조각 수이고, 나이는 조각 수 × 조각의 길이입니다. 남은 몫이 두 조각 사이에 걸리면 그 한 조각 안은 직선으로 이어 소수 조각 수로 읽습니다(조각 하나에서 몫이 <span id="x7d"></span> % 만 줄어서, 직선과 실제의 차이는 가장 큰 곳에서도 조각 길이의 <span id="x7e"></span> %, 탄소 14 로는 <span id="x7y"></span> 년입니다). 정확히 반감기 몇 번에 해당하는 몫(½, ¼, ⅛ …)이면 반감기를 곱하는 사다리와 일치해야 합니다.</p>
+<div class="key"><b class="h">이 계산이 깔고 있는 가정</b> 시료가 살아 있던 때에 탄소 14 의 몫이 지금 대기와 같았다고 놓았습니다. 실제로는 대기의 몫이 해마다 조금씩 달라서 나무의 나이테 같은 다른 시계로 고쳐 쓰며, 이 장은 그 고침을 하지 않습니다. 가정이 깨지면 나이가 수백 년 단위로 어긋날 수 있습니다. 또 남은 몫이 1 % 아래로 떨어지면 탄소 14 의 수가 너무 적어 재기 어려우므로 이 장은 그 아래를 잰다고 말하지 않습니다.</div>
+
+<div class="lab" id="Lab7">
+  <p class="labtitle">실험 8 · 남은 몫을 재어 나이를 읽습니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음에는 탄소 14 이고 처음 양의 <span id="n7f0"></span> % 가 남았습니다. 반감기 두 번에 해당하므로 조각 수는 <span id="n7n0"></span> 이고, 조각의 길이 <span id="n7pl"></span> 년을 곱한 나이는 <span id="n7a0"></span> 년입니다.</li>
+      <li>남은 몫을 50 % 로 옮기면 나이가 <span id="n7a1"></span> 년(반감기 한 번)이고 12.5 % 에서는 <span id="n7a2"></span> 년(반감기 세 번)입니다. 이 세 곳은 조각 수로 센 나이가 사다리와 일치합니다.</li>
+      <li>잰 몫에 오차가 있다고 보면 나이에 폭이 생깁니다. 여기서 오차는 잰 몫의 몇 % 만큼 위아래로 어긋났는가(상대 오차)입니다. 오차 막대를 5 % 로 올리고 남은 몫을 25 % 로 두면 진짜 몫이 <span id="n7fl"></span> % 에서 <span id="n7fh"></span> % 사이라는 뜻이고, 나이는 <span id="n7lo"></span> 에서 <span id="n7hi"></span> 년 사이입니다. 몫이 큰 쪽이 더 젊은 나이입니다.</li>
+      <li>시계를 우라늄 238 로 바꾸면 같은 남은 몫이 <span id="n7u"></span> 을 가리킵니다. 반감기가 다른 시계는 읽을 수 있는 나이의 범위가 다릅니다.</li>
+    </ol></div>
+  <canvas id="c7" aria-label="가로축은 반감기가 지난 횟수, 세로축은 처음 양에 대한 남은 몫 그래프. 고른 남은 몫의 위치와 오차 폭이 표시된다"></canvas>
+  <div class="ctrl"><label for="C7">시계 고르기</label><input type="range" id="C7" min="0" max="3" step="1" value="0"><output id="C7o"></output></div>
+  <div class="ctrl"><label for="F7">처음 양에 대한 남은 몫 (%)</label><input type="range" id="F7" min="1" max="100" step="0.25" value="25"><output id="F7o"></output></div>
+  <div class="ctrl"><label for="E7">잰 몫의 오차 (잰 몫의 몇 % 인가)</label><input type="range" id="E7" min="0" max="10" step="0.5" value="0"><output id="E7o"></output></div>
+  <div class="btns"><button type="button" id="b7a">처음 값으로 (탄소 14, 25 %, 오차 0)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>조각 계산으로 줄어드는 몫</span>
+    <span><span class="sw" style="background:var(--d)"></span>고른 남은 몫과 나이</span>
+    <span><span class="sw" style="background:var(--b)"></span>오차 폭</span>
+  </div>
+  <div class="read" id="rd7"></div>
+  <p class="where">시계마다 단위(년, 일)는 그 시계의 반감기 단위를 따릅니다. 조각 수의 소수 부분은 한 조각 안을 직선으로 이은 값이어서, 적힌 수끼리 곱하면 반올림 때문에 한두 해 어긋날 수 있습니다. 탄소 14 이외의 시계에서 「처음 양」은 시료가 만들어질 때의 양이고, 실제 암석 측정에서는 붕괴로 생긴 딸 핵의 몫까지 함께 읽으며 이 장은 그 부분을 다루지 않습니다. 가로 눈금은 반감기의 횟수(0 에서 7 번째까지)이고 세로 눈금은 몫(%)입니다.</p>
+</div>
+<p>살아 있는 나무에서는 탄소 1 g 에서 초당 약 <span id="x7r"></span> 번의 붕괴가 일어납니다(<span id="x7m"></span> 번/분, 재어서 얻은 값은 분당 13 ~ 15 번). 붕괴를 이렇게 세는 단위를 <b class="nw">베크렐</b>(becquerel, Bq)이라 부르고 1 Bq 는 1 초에 붕괴 한 번입니다. 붕괴에서 나온 방사선이 몸이나 물질에 들어와 에너지를 넘길 때는 쓰는 단위가 따로 있습니다. 물질 1 kg 이 방사선에게서 1 J 을 받으면 <b class="nw">그레이</b>(gray, Gy) 1 입니다. 같은 에너지라도 방사선의 종류와 맞는 몸의 부위에 따라 생체에 미치는 영향이 다르므로, 그 영향을 고려해 곱한 값을 <b class="nw">시버트</b>(sievert, Sv)로 적습니다. 이 장은 그레이와 시버트의 값을 계산하지 않고 단위의 뜻만 적습니다.</p>
+<div class="bridge">붕괴를 세는 규칙(반감기)이 시간을 읽는 시계가 됩니다. 이로써 핵의 구성, 크기, 끌림, 묶는 에너지, 붕괴, 에너지 풀림, 그 에너지로 시간 읽기까지 이 장의 길을 한 번 돌았습니다. 마지막 절이 이것을 §1 의 첫 물음에 되돌려 놓습니다.</div>
+</section>
+<section id="sec9">
+<h2><span class="no">9</span>이 장의 착지 — 전자는 한 상태에 하나씩 앉아 원소의 줄을 만들고, 양성자를 흩어지지 않게 하는 것은 짧은 거리의 센 끌림이고, 그 끌림이 묶은 에너지가 질량으로 읽힙니다</h2>
+<p>§1 의 두 막힘으로 돌아갑니다. 첫째는 전자가 여럿인데 왜 모두 맨 아래 칸에 모이지 않는가였습니다. 답은 이렇습니다. 전자에게는 위·아래 두 가지 스핀이 있고(잰 사실), 한 상태에는 전자가 하나뿐이어서(배타 원리, 받아들인 원리) 전자는 낮은 상태부터 차례로 쌓입니다. 껍질마다 상태를 세면 2n² 개이고, 칸 묶음이 채워지는 순서(잰 사실)로 세면 닫히는 자리가 2, 10, 18, 36 으로 비활성 기체의 원자 번호와 같은 목록이 되며, 새 껍질의 첫 전자는 느슨해서 이온화 에너지가 뚝 떨어집니다(§2). 둘째는 원자의 가운데에 양성자들이 몇 펨토미터 안에 모여 있는데 왜 흩어지지 않는가였습니다. 답은 이렇습니다. 양성자 둘 사이 쿨롱 밀어냄은 이웃한 간격에서 수십 뉴턴이고 같은 거리의 중력은 그것의 10³⁶ 분의 1 이어서(§4), 핵을 묶는 것은 전기력도 중력도 아닌 <b>강한 핵력</b>이라는 잰 사실이 남습니다. 이 끌림은 쿨롱 밀어냄보다 세고, 전하와 무관하며, 짧은 거리에서만 작용합니다. 그 세기를 힘으로 재는 대신 질량으로 잽니다. 핵은 낱낱의 핵자를 합친 것보다 가볍고, 그 질량 결손에 E = Δm c² 를 적용한 결합 에너지는 핵자당 약 8 MeV 로 거의 일정하며 철과 니켈 근처가 가장 높습니다(§5). 곡선에서 가운데로 가는 길이 둘이어서 무거운 핵은 쪼개져 에너지를 내놓고(분열), 가벼운 핵은 합쳐져 에너지를 내놓습니다(융합). 같은 곡선 위에서 불안정한 핵은 스스로 변하고(붕괴), 변하는 방식은 개별 핵에서는 마구잡이이고 집단에서는 반감기마다 정확히 절반이며(§6), 그 규칙이 시계가 됩니다(§8). 이것이 첫 물음의 줄입니다.</p>
+<p>이 장이 세운 것의 지위를 갈라 적습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">세운 것</th><th class="l">지위</th><th class="l">근거</th></tr>
+<tr><td class="l">전자는 한 상태에 하나씩 앉고, 껍질은 2n² 개의 상태를 갖습니다</td><td class="l">받아들인 원리와 받아들인 사실, 그 위의 계산(스핀은 잰 사실)</td><td class="l">배타 원리의 까닭과 묶음마다 모양이 1, 3, 5, 7 가지라는 것(자기장 속 에너지 칸의 갈라짐을 헤아린 측정)은 받아들였고, 홀수의 합이 n² 이라는 것은 이 장이 보였습니다. 스핀이 둘이라는 것은 은 원자 줄기의 갈라짐으로 잰 사실입니다(§2).</td></tr>
+<tr><td class="l">닫히는 자리 2, 10, 18, 36 이 비활성 기체와 같은 목록이고, 새 껍질이 시작되는 자리가 이온화 에너지의 큰 하락과 만납니다</td><td class="l">앞의 것은 측정과 견줌, 뒤의 것은 이 장이 보이는 것(둘 다 칸 묶음의 채워지는 순서를 잰 사실로 받아들인 위에서)</td><td class="l">정수 목록이 같은지로 견주었고 껍질 번호 순서로 세면 둘 다 어긋납니다(§2 의 표 2). 닫히는 자리 쪽은 순서를 받아들인 위에서의 견줌이어서 ✓ 를 달지 않았습니다. 4s 가 3d 보다 먼저 차는 까닭은 계산하지 않았습니다.</td></tr>
+<tr><td class="l">핵은 작고 단단한 덩어리이고 r = r₀ × (A 의 세제곱근)</td><td class="l">잰 규칙</td><td class="l">r₀ 는 재어서 얻은 값이고, 알파 입자 산란에서 금 핵이 <span id="x8d"></span> fm 보다 작다는 것과 이 식의 금 핵 반지름 <span id="x8r"></span> fm 이 모순되지 않습니다(§3). 핵의 가장자리는 이보다 흐릿합니다.</td></tr>
+<tr><td class="l">강한 핵력(쿨롱 밀어냄보다 센, 전하와 무관한, 짧은 거리의 끌림)</td><td class="l">잰 사실로 세움</td><td class="l">핵이 흩어지지 않는 것, 중성자가 핵에 묶이는 것, 핵자당 결합 에너지가 질량수에 거의 무관한 것(§4, §5). 힘의 식과 정체는 모릅니다.</td></tr>
+<tr><td class="l">E = Δm c²</td><td class="l">받아들인 관계</td><td class="l">질량표의 차이에서 계산한 붕괴 에너지가 따로 잰 입자의 에너지와 두 곳에서 가까웠습니다(§6, 측정과 견줌이고 독립 확인은 아닙니다). 왜 그런지는 26장입니다.</td></tr>
+<tr><td class="l">붕괴 앞뒤에서 전하와 질량수의 합이 그대로입니다</td><td class="l">잰 사실(전하 보존은 13장의 사실 2)</td><td class="l">알파·베타·감마 붕괴와 자유 중성자 붕괴 표(§6).</td></tr>
+<tr><td class="l">붕괴할 몫이 핵의 나이와 무관합니다</td><td class="l">잰 사실</td><td class="l">오래 둔 시료의 붕괴 비율이 그대로입니다(§6). 왜 그런지는 아무도 모릅니다. 실험 5 는 이 규칙을 넣고 센 것이어서 증거가 아닙니다.</td></tr>
+<tr><td class="l">핵융합이 평균 열에너지로 닿지 못하는 장벽을 넘어 일어납니다</td><td class="l">잰 사실(태양, 실험 장치)</td><td class="l">장벽은 이 장이 계산했고, 넘는 몫(빠른 꼬리와 파동의 스며듦)의 크기는 계산하지 않았습니다(§7).</td></tr>
+<tr><td class="l">연대 측정의 나이</td><td class="l">이 장이 보이는 것(대기의 몫이 같았다는 가정 위에서)</td><td class="l">조각 계산과 사다리가 일치합니다(§8). 대기의 몫이 해마다 달랐던 고침은 하지 않았습니다.</td></tr>
+</table></div>
+<p>앞 장들이 이 장으로 미룬 것을 어디서 갚았는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">앞 장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">24장 §8 : 원자핵</td><td class="l">§3 ~ §8</td><td class="l">갚음. 24장이 미룬 핵의 구성·크기·결합 에너지·붕괴·분열·융합을 다뤘습니다. 끌림의 정체와 양성자·중성자의 구조는 24장이 맡긴 것이 아니라 이 장이 새로 만난 물음이고 28장으로 넘깁니다.</td></tr>
+<tr><td class="l">24장 §8 : 원자 속 전자의 규칙(궤도 너머의 정상파)</td><td class="l">§2</td><td class="l">반만 갚음. 갚은 것: 스핀과 배타 원리(받아들인 원리)로 껍질마다 상태를 세어 2n² 개를 얻고, 칸 묶음이 채워지는 순서(잰 사실)로 닫히는 자리 2, 10, 18, 36 이 비활성 기체와 같은 목록이 되는 것을 보였습니다(측정과 견줌). 못 갚은 것: 묶음마다 모양이 1, 3, 5, 7 가지인 까닭, 배타 원리의 까닭, 4s 가 3d 보다 먼저 차는 까닭. 이 책 범위 밖입니다.</td></tr>
+<tr><td class="l">24장 §8 · 13장 · 16장 : 도체와 부도체의 차이, 자유 전자가 원자당 하나쯤인 까닭</td><td class="l">§2</td><td class="l">반만 갚음. 갚은 것: 바깥 껍질 전자가 1 개이고 이온화 에너지가 낮은 원소는 바깥 전자가 떠돌 수 있다는 그림, 구리의 바깥 껍질 전자 1 개와, 그 하나가 원자마다 떠돈다고 센 16장의 자유 전자 수 밀도(같은 가정으로 센 값끼리여서 계산 점검일 뿐입니다). 못 갚은 것: 도체와 부도체를 가르는 띠(바깥 전자 수와 이온화 에너지로는 가를 수 없습니다), 모든 금속에서 원자당 하나가 맞는지.</td></tr>
+<tr><td class="l">24장 §8 · 16장 · 17장 · 19장 : 저항이 재료마다 다른 까닭, 온도에 따라 저항이 커지는 까닭, 홀 전압의 부호가 반대인 금속, 철심이 자기장을 수백 배로 키우는 까닭, 전지의 화학</td><td class="l">—</td><td class="l">못 갚음. 전자 여러 개가 결정 속에서 함께 놓이는 모양과 전자끼리 서로 미는 몫을 알아야 하고 이 책 범위 밖입니다.</td></tr>
+<tr><td class="l">12장 · 13장 : 가까이 온 중성 원자가 세게 튕기는 까닭</td><td class="l">§2</td><td class="l">반만 갚음. 갚은 것: 닫힌 껍질의 원자(비활성 기체) 둘이 겹치면 같은 상태에 못 앉아 전자가 더 높은 칸으로 올라가야 하므로 일이 든다(밀어낸다)는 방향과 이유. 껍질이 덜 찬 원자(수소 등)는 오히려 결합하며 그것은 말하지 못합니다. 못 갚은 것: 얼마나 센지와 어느 거리에서 시작하는지.</td></tr>
+<tr><td class="l">17장 · 18장 · 19장 : 철이 자석이 되는 까닭</td><td class="l">§2</td><td class="l">반만 갚음. 갚은 것: 전자 스핀이 작은 자석이고 짝 짓지 못한 전자가 있는 원자가 작은 자석이라는 것. 못 갚은 것: 철 속에서 이웃한 스핀이 같은 쪽으로 늘어서려는 경향의 까닭(크로뮴·망가니즈는 짝 못 지은 전자가 더 많은데도 철처럼 되지 않습니다).</td></tr>
+<tr><td class="l">13장 : 전자의 구조</td><td class="l">§2</td><td class="l">반만 갚음. 갚은 것: 알려진 목록(질량, 전하 −e, 스핀)과 재어서 크기가 잡히지 않아 점으로 다룬다는 것. 못 갚은 것: 안쪽에 더 쪼갤 것이 있는지와 전자가 속한 입자의 무리는 28장으로 넘깁니다.</td></tr>
+<tr><td class="l">15장 §4 : 전자볼트로 재는 원자 속 에너지, 에너지의 띄엄띄엄함</td><td class="l">§2, §5, §6, §7</td><td class="l">반만 갚음. 24장이 수소 한 원자로 갚았고, 이 장은 다른 원자에서 칸 묶음의 채워지는 순서와 이온화 에너지의 잰 값으로 넓혔습니다(칸의 에너지 값은 계산하지 않았습니다). 핵의 규모(MeV)로 넓힌 것은 §5 ~ §7 이고, 핵에도 띄엄띄엄한 에너지 칸이 있다는 것을 감마 붕괴에서 말했습니다.</td></tr>
+<tr><td class="l">13장 §1 : 전하가 보존된다(사실 2)</td><td class="l">§6</td><td class="l">붕괴 표에서 전하의 합이 앞뒤에서 같은 것으로 다시 쓰였습니다.</td></tr>
+</table></div>
+<h3>이 장의 약속과, 깨지면 달라지는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">약속</th><th class="l">쓰인 곳</th><th class="l">깨지면 무엇이 달라지는가</th></tr>
+<tr><td class="l">칸 묶음이 채워지는 순서를 잰 순서(1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p)로 놓습니다</td><td class="l">§2</td><td class="l">껍질 번호 순서로 세면 닫히는 자리가 2, 10, 28 이 되어 비활성 기체와 어긋나고, 새 껍질이 시작되는 자리도 이온화 에너지의 큰 하락과 어긋납니다(실험 1).</td></tr>
+<tr><td class="l">한 묶음 안에서 자리마다 위 방향 전자를 하나씩 먼저 놓습니다</td><td class="l">§2</td><td class="l">짝 짓지 못한 전자 수(철에서 4 개)가 달라지고 철의 자성 이야기의 숫자가 바뀝니다. 닫히는 자리와 새 껍질 자리는 그대로입니다.</td></tr>
+<tr><td class="l">크로뮴(24)과 구리(29)는 잰 배치를 씁니다</td><td class="l">§2</td><td class="l">규칙대로 채우면 바깥 껍질 전자가 2 개이지만 잰 값은 1 개이고, 구리의 자유 전자가 원자당 하나라는 이야기가 흔들립니다.</td></tr>
+<tr><td class="l">핵은 가장자리가 분명한 구입니다</td><td class="l">§3</td><td class="l">실제 핵은 가장자리가 흐릿해서 반지름이 정의에 따라 달라지고, 식은 몇 % 의 어긋남을 가집니다.</td></tr>
+<tr><td class="l">원자 질량으로 결합 에너지를 계산합니다</td><td class="l">§5</td><td class="l">전자가 핵에 묶인 에너지가 핵의 결합 에너지에 견주어 무시할 만큼 작다는 것에 기댑니다. 이 몫은 무거운 원자에서 가장 크지만 우라늄에서도 핵의 결합 에너지(약 1800 MeV)의 0.1 % 보다 작습니다.</td></tr>
+<tr><td class="l">붕괴할 몫이 나이와 무관합니다</td><td class="l">§6, §8</td><td class="l">반감기마다 정확히 절반이 되는 규칙이 성립하지 않고, 연대 측정의 나이가 시계마다 다르게 어긋납니다.</td></tr>
+<tr><td class="l">핵력이 닿는 거리를 2 fm 로 놓습니다</td><td class="l">§7</td><td class="l">장벽의 높이가 거리에 반비례하므로 거리를 1.4 fm 로 보면 높이가 1.4 배로 달라집니다. 결론(평균 열에너지로는 못 닿는다)은 그대로입니다.</td></tr>
+<tr><td class="l">대기의 탄소 14 몫이 시료가 살던 때와 같습니다</td><td class="l">§8</td><td class="l">나이가 수백 년 단위로 어긋날 수 있어 보정이 필요합니다.</td></tr>
+</table></div>
+<h3>이 장이 다른 장으로 넘기는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 남은 것</th><th class="l">가는 곳</th><th class="l">무엇인가</th></tr>
+<tr><td class="l">배타 원리의 까닭, 묶음마다 모양이 1, 3, 5, 7 가지인 까닭, 칸 묶음 순서의 까닭, 도체와 부도체를 가르는 띠 이론, 저항이 재료마다 다른 까닭</td><td class="l">이 책의 범위 밖</td><td class="l">원자 속 전자를 다루는 양자역학 본론이 다룹니다. 이 장은 규칙을 받아들여 자리를 세는 데까지만 갔습니다.</td></tr>
+<tr><td class="l">질량과 에너지가 E = Δm c² 로 이어지는 까닭</td><td class="l"><a href="../../physics.html#scene=phys21_01">26장 「특수상대성」</a></td><td class="l">이 장은 이 식을 받아들여 질량표에서 에너지를 읽는 데만 썼습니다. 26장 안의 「E = mc² — 질량은 잠든 에너지」가 이 식을 다룹니다.</td></tr>
+<tr><td class="l">강한 핵력의 정체, 양성자와 중성자가 무엇으로 이루어졌는지, 베타 붕괴에서 함께 나오는 가벼운 중성 입자</td><td class="l"><a href="../../physics.html#scene=phys29_01">28장 「입자물리와 표준모형」</a></td><td class="l">이 장은 이름과 잰 성질까지만 갔습니다. 28장에 「네 가지 기본 힘」이 있습니다.</td></tr>
+</table></div>
+<div class="bridge">핵을 묶는 끌림과 그 에너지가 질량으로 읽힌다는 것까지 왔습니다. 그런데 이 읽기는 E = Δm c² 라는 식 하나를 받아들이고 한 것이어서, 그 식이 어디서 나오는지가 다음 장의 일입니다.</div>
+</section>
+<section id="sec10">
+<h2><span class="no">10</span>연습</h2>
+<p>답은 숫자 하나로 적습니다. 소수나 분수는 되지만 단위와 곱셈 기호는 쓰지 않습니다. 허용 오차는 답의 둘째 유효 숫자 자리의 반입니다. 문제마다 단위는 문제에서 정해 둔 것을 씁니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0025-phys24-quantum.html">← 이전 (24장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../physics.html#scene=phys21_01">다음 (26장) →</a></nav>
+</main>
+<script>
+/* 물리 실험실 25 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 10⁻⁶ 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-30)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<1e-9)return '10⁻⁹ 미만';if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl,xs,ys){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=xs||nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=ys||nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+var DEG=Math.PI/180;
+function tolChk(txt){return '<div class="row"><span>계산 점검의 기준 : '+(txt||'같은 식으로 두 번 센 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 10⁻⁶ 이내).').replace(/\.$/,'')+'. 자연이 맞다는 증거가 아니라 계산이 규칙대로 돌았다는 뜻입니다.</span></div>';}
+function dashLine(x,x1,y1,x2,y2,col,lw){x.save();x.setLineDash([4,4]);x.strokeStyle=col;x.lineWidth=lw||1.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.restore();}
+function sci(v){if(v===0)return '0';if(Math.abs(v)<1e5&&Math.abs(v)>=1e-3)return f3(v);var e=Math.floor(Math.log(Math.abs(v))/Math.LN10+1e-12),m=v/Math.pow(10,e);var ms=Number(m.toPrecision(3));if(Math.abs(ms)>=10){ms=ms/10;e++;}return fx(ms,2)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('').replace('-','⁻');}
+function s5(v){if(v===0)return '0';var a=Math.abs(v);if(a>=1e5||a<1e-3){var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),ms=Number(m.toPrecision(5));if(Math.abs(ms)>=10){ms=ms/10;e++;}return String(ms).replace('-','−')+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('');}return String(Number(v.toPrecision(5))).replace('-','−');}
+function eng(v,u){var a=Math.abs(v);if(a===0)return '0 '+u;
+  if(a>=1e6)return f3(v/1e6)+' M'+u;if(a>=1e3)return f3(v/1e3)+' k'+u;if(a>=1)return f3(v)+' '+u;
+  if(a>=1e-3)return f3(v*1e3)+' m'+u;if(a>=1e-6)return f3(v*1e6)+' μ'+u;if(a>=1e-9)return f3(v*1e9)+' n'+u;return sci(v)+' '+u;}
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(ms|m\/s|km\/h|kΩ|Ω|mA|A|V|W|J|C|F|H|s|m|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 쉼표를 빼고 숫자만 붙여 적어 주세요(1,830 이 아니라 1830).'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+function okt(b){return b?'<span style="color:var(--soft)">(계산 점검 일치)</span>':'<span class="no">✗</span>';}
+function setPressed(ids,k){ids.forEach(function(id,i){$(id).setAttribute('aria-pressed',i===k?'true':'false');});}
+
+/*CORE-BEGIN*/
+var TAU=2*Math.PI;
+var E_Q=1.602176634e-19, EPS0=8.8541878128e-12, K_B=1.380649e-23, C_L=299792458;
+var K_C=1/(4*Math.PI*EPS0);                 /* 쿨롱 상수 k (13장) */
+var G_N=6.6743e-11, M_P=1.67262192369e-27, M_E=9.1093837015e-31;
+var U_KG=1.66053906660e-27;                  /* 원자 질량 단위 u (kg) */
+var U_MEV=U_KG*C_L*C_L/E_Q/1e6;              /* 1 u 에 해당하는 에너지 (MeV) — 받아들인 관계 E = m c² 로 환산 */
+var M_N=1.00866491588, M_H1=1.00782503223, M_EU=M_E/U_KG;   /* 중성자, 수소 원자, 전자 질량 (u) */
+var R0=1.2;                                  /* 핵 반지름 상수 (fm), 재어서 얻음 */
+var KE2=K_C*E_Q/1e-15/1e6;                   /* k e² (MeV·fm) */
+var EL_SYM='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U'.split(' ');
+var EL_KO='수소 헬륨 리튬 베릴륨 붕소 탄소 질소 산소 플루오린 네온 나트륨 마그네슘 알루미늄 규소 인 황 염소 아르곤 칼륨 칼슘 스칸듐 타이타늄 바나듐 크로뮴 망가니즈 철 코발트 니켈 구리 아연 갈륨 저마늄 비소 셀레늄 브로민 크립톤 루비듐 스트론튬 이트륨 지르코늄 나이오븀 몰리브데넘 테크네튬 루테늄 로듐 팔라듐 은 카드뮴 인듐 주석 안티모니 텔루륨 아이오딘 제논 세슘 바륨 란타넘 세륨 프라세오디뮴 네오디뮴 프로메튬 사마륨 유로퓸 가돌리늄 터븀 디스프로슘 홀뮴 어븀 툴륨 이터븀 루테튬 하프늄 탄탈럼 텅스텐 레늄 오스뮴 이리듐 백금 금 수은 탈륨 납 비스무트 폴로늄 아스타틴 라돈 프랑슘 라듐 악티늄 토륨 프로트악티늄 우라늄'.split(' ');
+/* 원자 질량표 (u, 재어서 얻은 값) : 기호, 원자 번호 Z, 질량수 A, 원자 질량 */
+var NUC=[
+ ['H',1,2,2.01410177812],['H',1,3,3.0160492779],['He',2,3,3.0160293201],['He',2,4,4.00260325413],['Li',3,6,6.0151228874],['Li',3,7,7.0160034366],
+ ['Be',4,9,9.012183065],['B',5,10,10.01293695],['C',6,12,12.0],['C',6,13,13.00335483507],['C',6,14,14.0032419884],['N',7,14,14.00307400443],
+ ['O',8,16,15.99491461957],['Ne',10,20,19.9924401754],['Mg',12,24,23.985041697],['Si',14,28,27.976926535],['S',16,32,31.9720711744],
+ ['Ca',20,40,39.962590863],['Fe',26,56,55.93493633],['Fe',26,58,57.93327443],['Ni',28,62,61.92834537],['Zn',30,64,63.92914201],
+ ['Kr',36,84,83.9114977],['Sn',50,120,119.9022016],['Ba',56,138,137.9052472],['Pb',82,208,207.9766525],['U',92,235,235.0439299],['U',92,238,238.0507882]
+].map(function(r){return {s:r[0],Z:r[1],A:r[2],M:r[3],nm:EL_KO[r[1]-1]+' '+r[2]};});
+function nucBy(s,A){for(var i=0;i<NUC.length;i++)if(NUC[i].s===s&&NUC[i].A===A)return NUC[i];return null;}
+function bind(n){var N=n.A-n.Z,sum=n.Z*M_H1+N*M_N,dm=sum-n.M;return {sum:sum,dm:dm,B:dm*U_MEV,BA:dm*U_MEV/n.A,N:N};}
+var NB_MAX=0,NB_I=0;(function(){NUC.forEach(function(n,i){var b=bind(n).BA;if(b>NB_MAX){NB_MAX=b;NB_I=i;}});})();
+function nuclide(Z,N){var A=Z+N;for(var i=0;i<NUC.length;i++)if(NUC[i].Z===Z&&NUC[i].A===A)return NUC[i];return null;}
+/* 반응 장부 (원자 질량으로: 전자 몫이 양쪽에서 같이 빠짐) */
+var MASS={n:M_N,H1:M_H1,H2:2.01410177812,H3:3.0160492779,He3:3.0160293201,He4:4.00260325413,U235:235.0439299,U238:238.0507882,Th234:234.0436014,Ba144:143.922953,Kr89:88.917631,C14:14.0032419884,N14:14.00307400443};
+var RXN=[
+ {nm:'우라늄 235 분열',txt:'우라늄 235 + 중성자 → 바륨 144 + 크립톤 89 + 중성자 3 개',L:[MASS.U235,MASS.n],R:[MASS.Ba144,MASS.Kr89,3*MASS.n]},
+ {nm:'중수소 + 삼중수소 융합',txt:'중수소(수소 2) + 삼중수소(수소 3) → 헬륨 4 + 중성자',L:[MASS.H2,MASS.H3],R:[MASS.He4,MASS.n]},
+ {nm:'중수소 + 중수소 융합',txt:'중수소 + 중수소 → 헬륨 3 + 중성자',L:[MASS.H2,MASS.H2],R:[MASS.He3,MASS.n]},
+ {nm:'태양의 수소 융합(전체 결과)',txt:'수소 1 원자 4 개 → 헬륨 4 원자 1 개 (중간 단계는 생략한 전체 결과)',L:[4*MASS.H1],R:[MASS.He4]}
+];
+function rxn(i){var r=RXN[i],a=r.L.reduce(function(s,x){return s+x;},0),b=r.R.reduce(function(s,x){return s+x;},0);return {a:a,b:b,dm:a-b,Q:(a-b)*U_MEV};}
+var CHEM_EV=4.08, CHEM_U=44.0;                /* 탄소 연소 : 이산화탄소 분자 하나당 약 4.08 eV, 분자량 44 u (재어서 얻은 값) */
+var L_SUN=3.828e26;                          /* 태양이 내놓는 일률 (W), 재어서 얻은 값 */
+/* 붕괴 모형 : 매 조각마다 남은 핵 각각이 같은 확률 p 로 붕괴 (나이와 무관) */
+function h3(i,s,sd){var t=(Math.imul(i+1,0x9E3779B1)^Math.imul(s+1,0x85EBCA6B)^Math.imul(sd+1,0xC2B2AE35))>>>0;t=Math.imul(t^(t>>>15),0x2C1B3C6D)>>>0;t=Math.imul(t^(t>>>12),0x297A2D39)>>>0;t=(t^(t>>>15))>>>0;return t/4294967296;}
+function qOf(T){return Math.pow(0.5,1/T);}   /* T 번 곱하면 ½ 이 되는 수 (계산기 거듭제곱 단추) */
+function simRun(L0,T,sd,steps){var q=qOf(T),p=1-q,al=new Uint8Array(L0),cnt=L0,out=[L0],s,i;for(i=0;i<L0;i++)al[i]=1;
+  for(s=1;s<=steps;s++){for(i=0;i<L0;i++)if(al[i]&&h3(i,s,sd)<p){al[i]=0;cnt--;}out.push(cnt);}return {cnt:out,al:al};}
+function devMean(L0,T,nseed){var sum=0,k;for(k=0;k<nseed;k++){var r=simRun(L0,T,1000+k,T);sum+=Math.abs(r.cnt[T]-L0/2)/(L0/2);}return sum/nseed;}
+function halfPow(k){var v=1,i;for(i=0;i<k;i++)v*=0.5;return v;}
+/* 연대 : 조각 하나 = 반감기의 20 분의 1, 매 조각 q 배 */
+var CLOCKS=[{nm:'탄소 14',T:5730,u:'년',src:'나무·뼈·천 같은 생물 유물'},{nm:'칼륨 40',T:1.248e9,u:'년',src:'화산암'},{nm:'우라늄 238',T:4.468e9,u:'년',src:'오래된 암석'},{nm:'요오드 131',T:8.02,u:'일',src:'의료용(갑상샘 검사)'}];
+/* 원자 : 전자의 자리 — 이온화 에너지는 원자 번호 1 ~ 36 의 재어서 알려진 값(eV) */
+var IE_EV=[13.60,24.59,5.39,9.32,8.30,11.26,14.53,13.62,17.42,21.56,5.14,7.65,5.99,8.15,10.49,10.36,12.97,15.76,4.34,6.11,6.56,6.83,6.75,6.77,7.43,7.90,7.88,7.64,7.73,9.39,6.00,7.90,9.79,9.75,11.81,14.00];
+var CU_RHO=8960, CU_MM=63.546, N16_CU=8.49e28;   /* 구리의 밀도(kg/m³), 몰 질량(g/mol) — 재어서 알려진 값. 16장 §1 이 쓴 자유 전자 수 밀도 */
+var NOBLE=[2,10,18,36];                       /* 비활성 기체의 원자 번호 (화학이 잰 사실) */
+var CAP_OF={s:2,p:6,d:10,f:14};               /* 묶음마다 받는 전자 수 = 2 × (모양 가짓수 1, 3, 5, 7) */
+var ORD_MEAS=['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d','5p'];     /* 원자의 빛으로 잰 채워지는 순서 (원자 번호 36 까지는 앞의 8 개만 쓰이고, 뒤는 36 이 닫히는 자리인지 가르는 데만 쓰임) */
+var ORD_SHELL=['1s','2s','2p','3s','3p','3d','4s','4p','4d','4f','5s','5p'];    /* 껍질 번호 순서로 단순하게 센 순서 */
+var CFG_FIX={24:{'4s':1,'3d':5},29:{'4s':1,'3d':10}};       /* 규칙과 다르게 재어진 두 배치 */
+function grpN(g){return parseInt(g.charAt(0),10);}
+function grpCap(g){return CAP_OF[g.charAt(1)];}
+function fillCfg(Z,ord,useFix){var c={},left=Z,i,k;ord.forEach(function(g){c[g]=0;});
+  for(i=0;i<ord.length&&left>0;i++){var t=Math.min(left,grpCap(ord[i]));c[ord[i]]=t;left-=t;}
+  if(useFix&&CFG_FIX[Z])for(k in CFG_FIX[Z])c[k]=CFG_FIX[Z][k];
+  return c;}
+function outerN(c){var m=0,g;for(g in c)if(c[g]>0&&grpN(g)>m)m=grpN(g);return m;}
+function outerCount(c){var m=outerN(c),s=0,g;for(g in c)if(grpN(g)===m)s+=c[g];return s;}
+function unpairedCount(c){var s=0,g;for(g in c){var sl=grpCap(g)/2,k=c[g];s+=(k<=sl?k:2*sl-k);}return s;}
+function cfgTotal(c){var s=0,g;for(g in c)s+=c[g];return s;}
+function closeZs(ord){var cum=0,out=[],i;for(i=0;i<ord.length;i++){cum+=grpCap(ord[i]);if(cum>36)break;var nx=(i+1<ord.length)?ord[i+1].charAt(1):'s';if(nx==='s')out.push(cum);}return out;}   /* 닫히는 자리 : 다음 전자가 새 칸 번호의 s 묶음으로 들어가기 직전의 원자 번호 */
+function newShellZs(ord){var out=[],prev=0,Z;for(Z=1;Z<=36;Z++){var n=outerN(fillCfg(Z,ord,false));if(n>prev&&Z>1)out.push(Z);prev=n;}return out;}
+function topDropZs(){var d=[],Z;for(Z=2;Z<=36;Z++)d.push({Z:Z,v:IE_EV[Z-2]-IE_EV[Z-1]});d.sort(function(a,b){return b.v-a.v;});return d.slice(0,3).map(function(x){return x.Z;}).sort(function(a,b){return a-b;});}
+function sameList(a,b){return a.length===b.length&&a.every(function(v,i){return v===b[i];});}
+var GROUP_ORDER_KEY=function(g){return grpN(g)*10+'spdf'.indexOf(g.charAt(1));};
+/*CORE-END*/
+
+function dotc(x,px,py,r,col){x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fillStyle=col;x.fill();}
+function row(h){return '<div class="row"><span>'+h+'</span></div>';}
+function grp(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function ex10(v,d){if(v===0)return '0';var e=Math.floor(Math.log(Math.abs(v))/Math.LN10+1e-12),m=v/Math.pow(10,e);var ms=Number(m.toFixed(d));if(Math.abs(ms)>=10){ms/=10;e++;}return fx(ms,d)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('');}
+function big(v,d){var a=Math.abs(v);if(a===0)return '0';if(a>=1e12||a<1e-3)return ex10(v,d||2);if(Math.abs(v-Math.round(v))<1e-9)return grp(Math.round(v));return a>=1e5?grp(Math.round(v)):f3(v);}
+function fmtNm(Z,N){var n=nuclide(Z,N);return n?n.nm:null;}
+var WATER=1000, ATOM_R=1e-10, EARTH_M=5.972e24, BOX_M3=20e-6;
+/* ═══ 실험 2 · 핵의 구성과 크기 ═══ */
+function nucInfo(Z,N){var A=Z+N,r=R0*Math.cbrt(A),V=4/3*Math.PI*Math.pow(r*1e-15,3),m=A*U_KG,rho=m/V;
+  return {Z:Z,N:N,A:A,r:r,rho:rho,eShare:Z*M_EU/(Z*M_H1+N*M_N),rAtom:ATOM_R/(r*1e-15)};}
+var RHO_REF=nucInfo(1,0).rho;
+function earthR(rho){return Math.cbrt(3*EARTH_M/(4*Math.PI*rho));}
+function draw1(){
+  var Z=Math.round(val('Z1')),N=Math.round(val('N1'));out('Z1o',Z+' 개');out('N1o',N+' 개');
+  var I=nucInfo(Z,N),g=G('c1',0.5,0.85),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var cx=W*0.5,cy=H*0.5,rm=R0*Math.cbrt(238),s=Math.min(W,H*1.0)*0.44/(rm*1.02),A=I.A,i;
+  x.font=fs+'px '+FONT;
+  [1,238].forEach(function(a){x.save();x.setLineDash([4,4]);x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.arc(cx,cy,R0*Math.cbrt(a)*s,0,TAU);x.stroke();x.restore();});
+  x.fillStyle=k.code;x.beginPath();x.arc(cx,cy,I.r*s,0,TAU);x.fill();x.strokeStyle=k.ax;x.lineWidth=2;x.stroke();
+  var dr=Math.max(1.8,Math.min(0.42*s,5));
+  for(i=0;i<A;i++){var rr=I.r*0.9*Math.sqrt(i/Math.max(A-1,1)),th=i*2.399963,pr=Math.floor((i+1)*Z/A)>Math.floor(i*Z/A);
+    dotc(x,cx+rr*s*Math.cos(th),cy+rr*s*Math.sin(th),dr,pr?k.r:k.b);}
+  var tx=cx+rm*s+8;if(tx>W-4)tx=W-4;
+  x.fillStyle=k.ink;x.textAlign='right';x.fillText('r = '+f3(I.r)+' fm',W-6,fs+4);
+  x.fillStyle=k.soft;x.fillText('점선 : A = 1 (r = '+f3(R0)+' fm), A = 238 (r = '+f3(R0*Math.cbrt(238))+' fm)',W-6,H-8);
+  x.beginPath();x.strokeStyle=k.ink;x.lineWidth=2;x.moveTo(8,H-26);x.lineTo(8+5*s,H-26);x.stroke();x.textAlign='left';x.fillStyle=k.ink;x.fillText('5 fm',8,H-30);
+  var nm=fmtNm(Z,N),el=EL_KO[Z-1]+' ('+EL_SYM[Z-1]+')',rows=[];
+  rows.push(row('원소 <b>'+el+'</b> · 양성자 Z = <b>'+Z+'</b>, 중성자 N = <b>'+N+'</b>, 질량수 A = Z + N = <b>'+A+'</b>'));
+  rows.push(row('반지름 r = 1.2 fm × A 의 세제곱근 = <b>'+f3(I.r)+' fm</b> (= '+ex10(I.r*1e-15,2)+' m), 부피 ÷ A = '+f3(4/3*Math.PI*Math.pow(R0,3))+' fm³'));
+  rows.push(row('밀도 ρ = A u ÷ (4π r³ ÷ 3) = <b>'+ex10(I.rho,2)+' kg/m³</b> '+okt(Math.abs(I.rho-RHO_REF)/RHO_REF<1e-6)+' 질량수가 달라도 같은 값'));
+  rows.push(row('원자 반지름(1 × 10⁻¹⁰ m 로 어림)은 핵 반지름의 약 <b>'+grp(Math.round(I.rAtom))+' 배</b>, 원자 질량 중 전자의 몫은 <b>'+f3(I.eShare*100)+' %</b>'));
+  rows.push(row('표에 있는 핵 : '+(nm?'<b>'+nm+'</b> (§5 의 질량표에 있습니다)':'§5 의 질량표에 없는 조합입니다')));
+  rd('rd1',rows.join(''));
+}
+function init1(){bindIn(['Z1','N1'],draw1);
+  [['b1a',6,6],['b1b',26,30],['b1c',92,146]].forEach(function(a){$(a[0]).addEventListener('click',function(){setv('Z1',a[1]);setv('N1',a[2]);draw1();});});}
+/* ═══ 실험 3 · 양성자 둘 사이의 힘 ═══ */
+function pairF(d){return K_C*E_Q*E_Q/Math.pow(d*1e-15,2);}
+function pairG(d){return G_N*M_P*M_P/Math.pow(d*1e-15,2);}
+var NB_GAP=Math.cbrt(4/3*Math.PI*Math.pow(R0,3));
+function draw2(){
+  var d=val('d2');out('d2o',fx(d,1)+' fm');
+  var F=pairF(d),Fg=pairG(d),U=KE2/d,a=F/M_P;
+  var g=G('c2',0.5,0.8),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var P=Plot(x,k,50,16,W-50-14,H-16-fs*2-16,0.8,10,0,2,fs,'거리 d (fm)','쿨롱 위치 에너지 (MeV)',1,0.5);
+  clipTo(x,P);x.beginPath();x.strokeStyle=k.r;x.lineWidth=2.4;
+  var j;for(j=0;j<=200;j++){var dd=0.8+j*(9.2/200);j?x.lineTo(P.X(dd),P.Y(KE2/dd)):x.moveTo(P.X(dd),P.Y(KE2/dd));}x.stroke();x.restore();
+  dashLine(x,P.X(NB_GAP),P.T,P.X(NB_GAP),P.T+P.H,k.ax,1.4);
+  x.font=fs+'px '+FONT;lab(x,'이웃 간격 '+f3(NB_GAP)+' fm',P.X(NB_GAP)+4,P.T+P.H-8,W,k.soft,'l');
+  dotc(x,P.X(d),P.Y(KE2/d),6,k.d);lab(x,f3(U)+' MeV',P.X(d)+(d>7?-10:10),P.Y(KE2/d)-10,W,k.ink,d>7?'r':'l');
+  var rows=[];
+  rows.push(row('거리 d = <b>'+fx(d,1)+' fm</b> · 쿨롱 밀어냄 F = k e² ÷ d² = <b>'+f3(F)+' 뉴턴</b> · 위치 에너지 = <b>'+f3(U)+' MeV</b>'));
+  rows.push(row('양성자 하나의 가속도 = F ÷ 질량 = <b>'+ex10(a,2)+' m/s²</b> (지구 중력 가속도의 '+ex10(a/9.8,2)+' 배)'));
+  rows.push(row('같은 거리의 중력 = G m² ÷ d² = <b>'+ex10(Fg,2)+' 뉴턴</b> · 쿨롱 힘 ÷ 중력 = <b>'+ex10(F/Fg,2)+'</b> '+okt(Math.abs((F/Fg)/(pairF(2)/pairG(2))-1)<1e-6)+' 거리가 달라도 같은 비'));
+  rd('rd2',rows.join(''));
+}
+function init2(){bindIn(['d2'],draw2);$('b2a').addEventListener('click',function(){setv('d2',2);draw2();});}
+/* ═══ 실험 4 · 결합 에너지 ═══ */
+var SORTED=NUC.map(function(n,i){return i;});
+function draw3(){
+  var i=Math.round(val('I3'));var n=NUC[i],b=bind(n);out('I3o',n.nm);
+  var g=G('c3',0.52,0.85),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var P=Plot(x,k,46,16,W-46-14,H-16-fs*2-16,0,250,0,10,fs,'질량수 A','핵자당 결합 에너지 (MeV)',50,2);
+  clipTo(x,P);x.beginPath();x.strokeStyle=k.f;x.lineWidth=1.6;
+  NUC.forEach(function(m,j){var y=bind(m).BA;j?x.lineTo(P.X(m.A),P.Y(y)):x.moveTo(P.X(m.A),P.Y(y));});x.stroke();
+  NUC.forEach(function(m,j){dotc(x,P.X(m.A),P.Y(bind(m).BA),3.2,k.f);});x.restore();
+  dotc(x,P.X(n.A),P.Y(b.BA),6.5,k.d);x.font='bold '+fs+'px '+FONT;
+  lab(x,n.nm+' : '+fx(b.BA,3)+' MeV',P.X(n.A),P.Y(b.BA)+(b.BA>5?22:-12),W,k.ink,'c');
+  var rows=[];
+  rows.push(row('<b>'+n.nm+'</b> · 양성자 Z = '+n.Z+', 중성자 N = '+b.N+', 질량수 A = '+n.A));
+  rows.push(row('낱낱의 질량 합 = Z × 수소 원자 + N × 중성자 = <b>'+fx(b.sum,6)+' u</b> · 원자 질량 = <b>'+fx(n.M,6)+' u</b>'));
+  rows.push(row('질량 결손 Δm = <b>'+fx(b.dm,6)+' u</b> = <b>'+f3(b.B)+' MeV</b> (1 u = '+fx(U_MEV,3)+' MeV) · 핵자당 B ÷ A = <b>'+fx(b.BA,3)+' MeV</b>'));
+  rows.push(row('이 표에서 가장 높은 핵자당 값 : <b>'+NUC[NB_I].nm+'</b> '+fx(NB_MAX,3)+' MeV · 고른 핵과의 차이 '+fx(NB_MAX-b.BA,3)+' MeV'));
+  rd('rd3',rows.join(''));
+}
+function init3(){bindIn(['I3'],draw3);
+  [['b3a','Fe',56],['b3b','He',4],['b3c','U',238]].forEach(function(a){$(a[0]).addEventListener('click',function(){setv('I3',NUC.indexOf(nucBy(a[1],a[2])));draw3();});});}
+
+/* ═══ 실험 5 · 붕괴 (재생·멈춤·한 칸·처음으로) ═══ */
+var L0S=[16,64,256,1024], RATE4=8;
+var S4={L0:256,T:10,s:0,tt:0,al:null,cnt:[256],sd:0,p:0,w:1};
+function reset4(){S4.L0=L0S[Math.round(val('L4'))];S4.T=Math.round(val('T4'));S4.s=0;S4.tt=0;S4.sd=S4.L0*131+S4.T*7919;
+  S4.al=new Uint8Array(S4.L0);for(var i=0;i<S4.L0;i++)S4.al[i]=1;S4.cnt=[S4.L0];S4.w=qOf(S4.T);S4.p=1-S4.w;}
+function adv4(){if(S4.s>=5*S4.T)return;S4.s++;var c=S4.cnt[S4.s-1],i;
+  for(i=0;i<S4.L0;i++)if(S4.al[i]&&h3(i,S4.s,S4.sd)<S4.p){S4.al[i]=0;c--;}S4.cnt.push(c);}
+function step4(dt){S4.tt+=dt*RATE4;while(S4.s<Math.floor(S4.tt+1e-9)&&S4.s<5*S4.T)adv4();}
+function draw4(){
+  var L0=L0S[Math.round(val('L4'))],T=Math.round(val('T4'));
+  if(L0!==S4.L0||T!==S4.T)reset4();
+  out('L4o',grp(L0)+' 개');out('T4o',T+' 조각');
+  var s=S4.s,w=S4.w,g=G('c4',0.8,1.3),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var gh=Math.round(H*0.38),cols=Math.ceil(Math.sqrt(L0)),rowsN=Math.ceil(L0/cols),cell=Math.min((W-20)/cols,(gh-8)/rowsN),i;
+  var gx=(W-cell*cols)/2,gy=4,dr=Math.max(1.2,cell*0.34);
+  for(i=0;i<L0;i++){var cx=gx+(i%cols+0.5)*cell,cy=gy+(Math.floor(i/cols)+0.5)*cell;
+    if(S4.al[i])dotc(x,cx,cy,dr,k.b);else{x.globalAlpha=0.45;dotc(x,cx,cy,dr*0.8,k.ax);x.globalAlpha=1;}}
+  var top=gh+fs+10,P=Plot(x,k,50,top,W-50-14,H-top-fs*2-16,0,5,0,L0,fs,'반감기가 지난 횟수 (T = '+T+' 조각)','남은 핵의 수 L',1,L0>=256?L0/4:L0/4);
+  var e=L0,j;clipTo(x,P);
+  for(j=0;j<=5*T;j++){if(j>0)e*=w;x.globalAlpha=0.9;dotc(x,P.X(j/T),P.Y(e),2.2,k.d);}x.globalAlpha=1;
+  x.beginPath();x.strokeStyle=k.f;x.lineWidth=2.4;for(j=0;j<=s;j++){j?x.lineTo(P.X(j/T),P.Y(S4.cnt[j])):x.moveTo(P.X(j/T),P.Y(S4.cnt[j]));}x.stroke();
+  x.restore();dotc(x,P.X(s/T),P.Y(S4.cnt[s]),5,k.f);
+  var Lc=S4.cnt[s],ex=L0*Math.pow(w,s),rows=[],kk,pv=1,cnt=0;
+  for(i=0;i<T;i++)pv*=w;
+  rows.push(row('지금 <b>'+s+' 조각</b> (반감기의 '+fx(s/T,2)+' 배) · w = <b>'+fx(w,5)+'</b>, 한 조각에 붕괴하는 몫 1 − w = <b>'+fx((1-w)*100,2)+' %</b> · w 를 T 번 곱한 값 = '+fx(pv,6)+' '+okt(Math.abs(pv-0.5)<1e-6)));
+  rows.push(row('남은 핵 L = <b>'+Lc+' 개</b> · L₀ 에 w 를 '+s+' 번 곱한 값 = '+fx(ex,2)+' · 차이 = '+sg(Lc-ex,2)+' 개 ('+(ex>0?fx(Math.abs(Lc-ex)/ex*100,1)+' %':'—')+')'));
+  var parts=[];for(kk=1;kk<=5;kk++){var sk=kk*T;parts.push(kk+' 번째 반감기 : '+(s>=sk?'<b>'+S4.cnt[sk]+'</b> 개, L₀ × ½ 를 '+kk+' 번 곱하면 '+fx(L0*halfPow(kk),2):'아직'));}
+  rows.push(row(parts.join(' · ')));
+  if(s>=2*T){var f1=(L0-S4.cnt[T])/L0,f2=(S4.cnt[T]-S4.cnt[2*T])/S4.cnt[T];
+    rows.push(row('나이와 무관한지 : 첫 반감기에 붕괴한 몫 <b>'+fx(f1*100,1)+' %</b>, 첫 반감기 끝에 남아 있던 핵이 둘째 반감기에 붕괴한 몫 <b>'+fx(f2*100,1)+' %</b> (둘 다 50 % 근처가 됩니다)'));}
+  else rows.push(row('나이와 무관한지 : 두 번째 반감기가 지나면 첫 반감기와 둘째 반감기의 붕괴 몫을 견줍니다.'));
+  rows.push(tolChk('w 를 T 번 곱한 값과 ½ 의 차이가 10⁻⁶ 이내'));
+  rd('rd4',rows.join(''));
+}
+function init4(){
+  reset4();
+  var SM=new Sim({canvas:'c4',step:step4,draw:draw4,speed:1});
+  wireBtns(SM,['p4a','p4b','p4c','p4d'],function(){reset4();},function(){setv('L4',2);setv('T4',10);reset4();});
+  var b=$('p4b'),nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);
+  nb.addEventListener('click',function(){SM.setPlaying(false);var a=$('p4a');a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');adv4();S4.tt=S4.s;draw4();});
+  bindIn(['L4','T4'],function(){reset4();draw4();});
+  return SM;}
+/* ═══ 실험 6 · 분열과 융합의 에너지, 연쇄 ═══ */
+var FISSION_Q=rxn(0).Q;
+function chain(Rr,gn){var cur=1,sum=1,i;for(i=1;i<=gn;i++){cur*=Rr;sum+=cur;}return {cur:cur,sum:sum};}
+function draw5(){
+  var ri=Math.round(val('R5')),Rr=val('K5')/10,gn=Math.round(val('G5'));
+  out('R5o',RXN[ri].nm);out('K5o','R = '+fx(Rr,1));out('G5o','g = '+gn);
+  var r=rxn(ri),g=G('c5',0.5,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,mob=g.mob;
+  x.font=fs+'px '+FONT;
+  var half=mob?W:W*0.46,base=r.b-2*r.dm,sc=(half-30)/(r.a+0.5*r.dm-base);
+  var by=mob?H*0.12:H*0.22;
+  x.fillStyle=k.soft;x.textAlign='left';x.fillText('질량 (u), 눈금이 '+fx(base,4)+' u 에서 시작',8,fs+2);
+  [['앞',r.a,k.b,0],['뒤',r.b,k.r,1]].forEach(function(a){var yy=fs+14+a[3]*(mob?30:40);x.fillStyle=a[2];x.fillRect(8,yy,(a[1]-base)*sc,mob?20:28);x.fillStyle=k.ink;x.fillText(a[0]+' '+fx(a[1],5),12,yy+(mob?15:20));});
+  x.fillStyle=k.ink;x.fillText('모자란 질량 '+fx(r.dm,5)+' u = '+f3(r.Q)+' MeV',8,fs+14+(mob?80:110));
+  var cx0=mob?8:W*0.52,cw=mob?W-16:W*0.48-14,ct=mob?fs+14+98:fs+4,ch=mob?H-ct-fs*2-10:H-ct-fs*3-8;
+  var ch0=chain(Rr,gn),arr=[],mx=0,i,v=1;for(i=0;i<=gn;i++){if(i>0)v*=Rr;arr.push(v);if(v>mx)mx=v;}
+  x.strokeStyle=k.ax;x.strokeRect(cx0,ct,cw,ch);var bw=cw/(gn+1);
+  for(i=0;i<=gn;i++){var h=ch*arr[i]/mx;x.fillStyle=k.f;x.fillRect(cx0+i*bw+0.5,ct+ch-h,Math.max(1,bw-1),h);}
+  x.fillStyle=k.soft;x.textAlign='left';x.fillText('세대마다의 분열 수(그 그림의 최대가 위 끝)',cx0,ct+ch+fs+2);x.fillText('세대 0 에서 '+gn,cx0,ct+ch+fs*2+4);
+  var chem=CHEM_EV/CHEM_U,qu=r.Q/r.a,rows=[];
+  rows.push(row('<b>'+RXN[ri].txt+'</b>'));
+  rows.push(row('반응 앞 질량 <b>'+fx(r.a,5)+' u</b> · 뒤 <b>'+fx(r.b,5)+' u</b> · 모자란 질량 <b>'+fx(r.dm,5)+' u</b> → Q = <b>'+f3(r.Q)+' MeV</b> (= '+ex10(r.Q*1e6*E_Q,2)+' J)'));
+  rows.push(row('반응물 1 u 당 <b>'+f3(qu)+' MeV</b> · 반응물 1 kg 당 <b>'+ex10(qu*1e6*E_Q/U_KG,2)+' J</b> · 탄소를 태우는 화학 반응(1 u 당 '+f3(chem)+' eV)의 <b>'+ex10(qu*1e6/chem,2)+' 배</b>'));
+  if(ri===3){var rate=L_SUN/(r.Q*1e6*E_Q),mass=rate*4*M_H1*U_KG;rows.push(row('태양이 1 초에 헬륨이 되는 수소 = 일률 3.828 × 10²⁶ W ÷ ('+f3(r.Q)+' MeV) × 수소 4 개의 질량 = <b>'+ex10(mass,2)+' kg</b> (약 '+f3(mass/1e11)+' 억 톤)'));}
+  var qe=ch0.sum*FISSION_Q*1e6*E_Q;
+  rows.push(row('연쇄 반응 줄(위에서 고른 반응과 상관없이 우라늄 235 분열 한 번당 '+f3(FISSION_Q)+' MeV 로 셉니다) : 배율 R = <b>'+fx(Rr,1)+'</b>, 세대 g = <b>'+gn+'</b> · 이 세대의 분열 수 = 1 에 R 을 '+gn+' 번 곱한 값 = <b>'+(ch0.cur<1?fx(ch0.cur,4)+' (1 회 미만, 연쇄가 끊김)':big(ch0.cur,2)+' 번')+'</b>'));
+  rows.push(row('세대 0 부터 지금까지 분열 수의 합 <b>'+big(ch0.sum,2)+'</b> · 풀려난 에너지 <b>'+ex10(qe,2)+' J</b> = 폭약(TNT) '+big(qe/4.184e9,2)+' 톤'));
+  rd('rd5',rows.join(''));
+}
+function init5(){bindIn(['R5','K5','G5'],draw5);$('b5a').addEventListener('click',function(){setv('R5',0);setv('K5',20);setv('G5',10);draw5();});}
+/* ═══ 실험 7 · 쿨롱 장벽과 열에너지 ═══ */
+var TEMPS=[1,5,10,15.7,50,100,150,500,1000,3000,5570], BARR_KEV=KE2/2*1000;
+function thermKev(Tm){return 1.5*K_B*Tm*1e6/E_Q/1e3;}
+var T_NEED=BARR_KEV*1e3*E_Q/(1.5*K_B);
+function draw6(){
+  var ti=Math.round(val('Y6')),Tm=TEMPS[ti];out('Y6o',String(Tm)+' 백만 K');
+  var th=thermKev(Tm),g=G('c6',0.3,0.55,150,170),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,L=20,Wd=W-L-20,ay=H*0.62;
+  function X(e){return L+e/800*Wd;}
+  x.font=fs+'px '+FONT;x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(L,ay);x.lineTo(L+Wd,ay);x.stroke();
+  var e;for(e=0;e<=800;e+=100){x.beginPath();x.moveTo(X(e),ay-4);x.lineTo(X(e),ay+4);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(String(e),X(e),ay+fs+8);}
+  x.textAlign='right';x.fillStyle=k.soft;x.fillText('에너지 (keV)',L+Wd,ay+fs*2+14);
+  x.strokeStyle=k.r;x.lineWidth=3;x.beginPath();x.moveTo(X(BARR_KEV),ay-fs*3);x.lineTo(X(BARR_KEV),ay+6);x.stroke();
+  x.fillStyle=k.r;x.textAlign='right';x.fillText('장벽 '+f3(BARR_KEV)+' keV',X(BARR_KEV)-6,ay-fs*2);
+  var tx=Math.min(th,800);x.strokeStyle=k.d;x.beginPath();x.moveTo(X(tx),ay-fs*5-6);x.lineTo(X(tx),ay+6);x.stroke();
+  dotc(x,X(tx),ay,5,k.d);x.fillStyle=k.ink;x.textAlign=X(tx)>W*0.6?'right':'left';x.fillText('평균 열에너지 '+f3(th)+' keV',X(tx)+(X(tx)>W*0.6?-8:8),ay-fs*5-8);
+  var rt=BARR_KEV/th,rows=[];
+  rows.push(row('켈빈 온도 = <b>'+fx(Tm*1e6,0).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' K</b> · 평균 열에너지 (3 ÷ 2) k<sub>B</sub> × 온도 = <b>'+f3(th)+' keV</b>'));
+  rows.push(row('장벽의 높이 k e² ÷ 2 fm = <b>'+f3(BARR_KEV)+' keV</b> · '+(rt>=1?'평균 열에너지는 장벽의 <b>1 ÷ '+f3(rt)+'</b>':'평균 열에너지가 장벽의 <b>'+f3(1/rt)+' 배</b>(장벽 위)')));
+  rows.push(row('평균이 장벽 높이와 같아지는 켈빈 온도 = <b>'+ex10(T_NEED,2)+' K</b> · 태양 중심(1.57 × 10⁷ K)의 <b>'+f3(T_NEED/1.57e7)+' 배</b> · 핵융합 실험로 규모(1.5 × 10⁸ K)에서는 평균이 장벽의 1 ÷ '+f3(BARR_KEV/thermKev(150))));
+  rd('rd6',rows.join(''));
+}
+function init6(){bindIn(['Y6'],draw6);$('b6a').addEventListener('click',function(){setv('Y6',3);draw6();});}
+/* ═══ 실험 8 · 연대 측정 ═══ */
+var PIECE_Q=qOf(20);
+function ageFor(f,T){var v=1,n=0,pv=1;while(v>f*(1+1e-9)&&n<100000){pv=v;v*=PIECE_Q;n++;}
+  var nn=n;if(n>0&&pv>v){nn=n-1+(pv-f)/(pv-v);if(nn>n)nn=n;if(nn<n-1)nn=n-1;}   /* 처음으로 f 이하가 된 조각 안은 직선으로 이어 읽는다 */
+  return {n:nn,age:nn*T/20};}
+function yu(c,v){return (v>=1e6?ex10(v,3):v>=100?grp(Math.round(v)):f3(v))+' '+c.u;}
+function draw7(){
+  var ci=Math.round(val('C7')),c=CLOCKS[ci],fp=val('F7'),ep=val('E7'),f=fp/100;
+  out('C7o',c.nm+' (반감기 '+(c.T>=1e6?ex10(c.T,3):f3(c.T))+' '+c.u+')');out('F7o',fx(fp,2)+' %');out('E7o',fx(ep,1)+' %');
+  var a=ageFor(f,c.T),lo=ageFor(Math.min(1,f*(1+ep/100)),c.T),hi=ageFor(f*(1-ep/100),c.T);
+  var g=G('c7',0.5,0.8),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var P=Plot(x,k,50,16,W-50-14,H-16-fs*2-16,0,7,0,100,fs,'반감기가 지난 횟수','남은 몫 (%)',1,25);
+  clipTo(x,P);x.beginPath();x.strokeStyle=k.f;x.lineWidth=2.2;var j,v=100;for(j=0;j<=140;j++){if(j>0)v*=PIECE_Q;j?x.lineTo(P.X(j/20),P.Y(v)):x.moveTo(P.X(0),P.Y(100));}x.stroke();
+  x.fillStyle=k.b;x.globalAlpha=0.25;x.fillRect(P.X(lo.n/20),P.T,Math.max(2,P.X(hi.n/20)-P.X(lo.n/20)),P.H);x.globalAlpha=1;x.restore();
+  dashLine(x,P.L,P.Y(fp),P.X(a.n/20),P.Y(fp),k.d,1.4);dashLine(x,P.X(a.n/20),P.Y(fp),P.X(a.n/20),P.T+P.H,k.d,1.4);dotc(x,P.X(a.n/20),P.Y(fp),6,k.d);
+  x.font=fs+'px '+FONT;lab(x,fx(a.n/20,2)+' 번',P.X(a.n/20)+(a.n/20>5.5?-8:8),P.Y(fp)-10,W,k.ink,a.n/20>5.5?'r':'l');
+  var ladder=[50,25,12.5,6.25],li=ladder.indexOf(fp),rows=[];
+  var pl=c.T/20,plS=pl>=1e6?ex10(pl,3):(pl>=100?fx(pl,1):f3(pl));
+  rows.push(row('<b>'+c.nm+'</b> · 남은 몫 <b>'+fx(fp,2)+' %</b> · 조각의 길이 = 반감기 ÷ 20 = <b>'+plS+' '+c.u+'</b> · 조각 수 <b>'+fx(a.n,Math.abs(a.n-Math.round(a.n))<1e-6?0:2)+'</b> (= 반감기의 '+fx(a.n/20,2)+' 번)'));
+  rows.push(row('나이 = 조각 수 × 조각의 길이 = <b>'+yu(c,a.age)+'</b> ('+c.src+'에 쓰입니다)'+(fp<1?' · <span class="no">남은 몫이 1 % 아래라 이 장은 잰다고 말하지 않습니다</span>':'')));
+  rows.push(row(li>=0?'사다리 대조 : 반감기를 '+(li+1)+' 번 곱한 나이 <b>'+yu(c,(li+1)*c.T)+'</b> '+okt(Math.abs(a.age-(li+1)*c.T)<=1e-6*c.T):'사다리와 견주는 것은 남은 몫이 50, 25, 12.5, 6.25 % 인 곳입니다(정확히 반감기 몇 번에 해당).'));
+  rows.push(row('잰 몫의 오차 ±'+fx(ep,1)+' % (잰 몫의 '+fx(1-ep/100,3)+' 배에서 '+fx(1+ep/100,3)+' 배, 곧 '+fx(fp*(1-ep/100),2)+' % 에서 '+fx(Math.min(100,fp*(1+ep/100)),2)+' %) 를 주면 나이는 <b>'+yu(c,lo.age)+'</b> 에서 <b>'+yu(c,hi.age)+'</b> 사이'));
+  rows.push(tolChk('조각 수로 센 나이와 반감기를 곱한 나이의 차이가 반감기의 10⁻⁶ 이내'));
+  rd('rd7',rows.join(''));
+}
+function init7(){bindIn(['C7','F7','E7'],draw7);$('b7a').addEventListener('click',function(){setv('C7',0);setv('F7',25);setv('E7',0);draw7();});}
+
+/* ═══ 실험 1 · 원자 속 전자의 자리 ═══ */
+var S8={ord:'meas'};
+function supN(k){return String(k).split('').map(function(c){return SUP[c];}).join('');}
+function cfgStr(c){var gs=Object.keys(c).filter(function(g){return c[g]>0;}).sort(function(a,b){return GROUP_ORDER_KEY(a)-GROUP_ORDER_KEY(b);});return gs.map(function(g){return g+supN(c[g]);}).join(' ');}
+function arrowUD(x,px,py,h,up,col){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.8;x.beginPath();x.moveTo(px,up?py+h/2:py-h/2);x.lineTo(px,up?py-h/2:py+h/2);x.stroke();
+  var ty=up?py-h/2:py+h/2,dy=up?4:-4;x.beginPath();x.moveTo(px,ty);x.lineTo(px-3.4,ty+dy);x.lineTo(px+3.4,ty+dy);x.closePath();x.fill();}
+function draw8(){
+  var Z=Math.round(val('Z8')),ordName=S8.ord,ord=ordName==='meas'?ORD_MEAS:ORD_SHELL,c=fillCfg(Z,ord,ordName==='meas');
+  out('Z8o',Z+' ('+EL_KO[Z-1]+')');
+  var g=G('c8',0,0,300,540),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,mob=g.mob;x.font=fs+'px '+FONT;
+  var rowH=mob?27:29,lx=6,top=fs+8,boxW=22,boxH=rowH-6,lblW=36,ordShow=ord.slice(0,8);
+  x.fillStyle=k.soft;x.textAlign='left';x.fillText('채워지는 순서(위에서 아래로)',lx,fs+2);
+  ordShow.forEach(function(gr,i){var y=top+i*rowH,cap=grpCap(gr),sl=cap/2,kk=c[gr]||0,j;
+    x.fillStyle=k.ink;x.textAlign='left';x.fillText(gr,lx,y+boxH*0.65+2);
+    for(j=0;j<sl;j++){var bx=lx+lblW+j*(boxW+4);x.strokeStyle=k.ax;x.lineWidth=1.2;x.strokeRect(bx,y,boxW,boxH);
+      var up=kk>j,dn=kk>sl+j;
+      if(up)arrowUD(x,bx+boxW*0.3,y+boxH/2,boxH-8,true,k.r);
+      if(dn)arrowUD(x,bx+boxW*0.7,y+boxH/2,boxH-8,false,k.b);}
+    x.fillStyle=k.soft;x.fillText(kk+' / '+cap,lx+lblW+5*(boxW+4)+4,y+boxH*0.65+2);});
+  var left=mob?0:lx+lblW+5*(boxW+4)+64,cT=mob?top+ordShow.length*rowH+14:16,cL=mob?46:left+44;
+  var P=Plot(x,k,cL,cT,W-cL-14,(mob?H-cT:H-cT)-fs*2-16,0,37,0,26,fs,'원자 번호 Z','이온화 에너지 (eV)',5,5);
+  newShellZs(ord).forEach(function(z){dashLine(x,P.X(z),P.T,P.X(z),P.T+P.H,k.r,1.2);});
+  clipTo(x,P);x.beginPath();x.strokeStyle=k.f;x.lineWidth=1.4;IE_EV.forEach(function(v,i){i?x.lineTo(P.X(i+1),P.Y(v)):x.moveTo(P.X(1),P.Y(v));});x.stroke();
+  IE_EV.forEach(function(v,i){dotc(x,P.X(i+1),P.Y(v),2.8,k.f);});x.restore();
+  dotc(x,P.X(Z),P.Y(IE_EV[Z-1]),6,k.d);x.font='bold '+fs+'px '+FONT;
+  lab(x,fx(IE_EV[Z-1],2)+' eV',P.X(Z)+(Z>30?-10:10),P.Y(IE_EV[Z-1])-10,W,k.ink,Z>30?'r':'l');
+  var rows=[],cfg=cfgStr(c),fixed=ordName==='meas'&&!!CFG_FIX[Z],rule=fillCfg(Z,ord,false);
+  rows.push(row('원소 <b>'+EL_KO[Z-1]+' ('+EL_SYM[Z-1]+')</b> · 원자 번호 Z = <b>'+Z+'</b> (중성이면 전자도 <b>'+Z+'</b> 개) · 채우는 순서 : <b>'+(ordName==='meas'?'잰 순서':'껍질 번호 순서')+'</b>'));
+  rows.push(row('배치 : <b>'+cfg+'</b>'+(fixed?' · 규칙대로 채우면 '+cfgStr(rule)+' 이지만 이 원소는 위 배치로 재어졌습니다(규칙이 틀린 몇 안 되는 자리이고 까닭은 이 장 밖입니다)':'')));
+  rows.push(row('바깥 껍질 전자(칸 번호 '+outerN(c)+' 의 전자) <b>'+outerCount(c)+' 개</b> · 짝 짓지 못한 전자 <b>'+unpairedCount(c)+' 개</b> (자리마다 위 하나씩 먼저 놓는 규칙으로 센 값) · 전자를 놓은 수의 합 '+cfgTotal(c)+' '+okt(cfgTotal(c)===Z)));
+  rows.push(row('이온화 에너지(잰 값) <b>'+fx(IE_EV[Z-1],2)+' eV</b>'+(Z>1?' · 앞 원소보다 '+sg(IE_EV[Z-1]-IE_EV[Z-2],2)+' eV':'')+' <span style="color:var(--soft)">(측정과 견줌: 순서와 상관없는 잰 값이어서 맞다 틀리다를 가르지 않습니다)</span>'));
+  var cl=closeZs(ord),ns=newShellZs(ord),dr=topDropZs();
+  rows.push(row('닫히는 자리(다음 전자가 새 칸 번호의 s 묶음으로 들어가기 직전의 원자 번호) : <b>'+cl.join(', ')+'</b> · 비활성 기체의 원자 번호(잰 사실) : <b>'+NOBLE.join(', ')+'</b> · 측정과 견줌 : '+(sameList(cl,NOBLE)?'같은 목록입니다':'<span class="no">다른 목록입니다</span>(이 순서는 잰 사실과 어긋납니다)')+' <span style="color:var(--soft)">(채워지는 순서를 받아들인 위에서의 견줌이어서 ✓ 를 달지 않습니다)</span>'));
+  rows.push(row('새 껍질이 시작되는 자리(바깥 껍질의 칸 번호가 처음 커지는 자리) : <b>'+ns.join(', ')+'</b> · 이온화 에너지가 앞 원소보다 가장 크게 떨어지는 세 곳(잰 표에서) : <b>'+dr.join(', ')+'</b> '+ok(sameList(ns,dr))+(sameList(ns,dr)?'':' <span style="color:var(--soft)">(이 ✗ 는 껍질 번호 순서가 잰 사실과 어긋난다는 표시입니다. 일부러 이 순서를 골라 어긋남을 보는 단추의 결과이고 화면 오류가 아닙니다)</span>')));
+  rows.push(tolRow2('새 껍질이 시작되는 자리 줄은 정수로 이루어진 목록이 완전히 같을 때에만 ✓ 를 달았고 오차 폭이 없습니다. 이온화 에너지의 가장 큰 세 하락은 측정표의 숫자만으로 정해 전자 배치 규칙과 따로 얻었습니다(채워지는 순서 자체는 원자의 빛으로 잰 것을 받아들인 것입니다). 닫히는 자리 줄은 채워지는 순서를 받아들인 위에서 비활성 기체와 견주는 것이어서 ✓ 가 아니라 「측정과 견줌」으로 적었습니다.'));
+  rd('rd8',rows.join(''));
+}
+function init8(){bindIn(['Z8'],draw8);
+  function setOrd(o){S8.ord=o;setPressed(['b8a','b8b'],o==='meas'?0:1);draw8();}
+  $('b8a').addEventListener('click',function(){setOrd('meas');});
+  $('b8b').addEventListener('click',function(){setOrd('shell');});
+  $('b8c').addEventListener('click',function(){setv('Z8',11);setOrd('meas');});}
+function fill8(){
+  var Zs=[11,10,3,19],m=function(Z){return fillCfg(Z,ORD_MEAS,true);};
+  out('n8z0','11');out('n8e0',EL_KO[10]);out('n8c0',cfgStr(m(11)));out('n8o0',String(outerCount(m(11))));out('n8i0',fx(IE_EV[10],2));
+  out('n8o10',String(outerCount(m(10))));out('n8i10',fx(IE_EV[9],2));out('n8o11',String(outerCount(m(11))));out('n8i11',fx(IE_EV[10],2));
+  out('n8i3',fx(IE_EV[2],2));out('n8i11b',fx(IE_EV[10],2));out('n8i19',fx(IE_EV[18],2));
+  out('n8cl',closeZs(ORD_MEAS).join(', '));out('n8cl2',closeZs(ORD_SHELL).join(', '));
+  out('n8ns',newShellZs(ORD_MEAS).join(', '));out('n8ns2',newShellZs(ORD_SHELL).join(', '));out('n8dr',topDropZs().join(', '));
+  out('n8cu',String(outerCount(m(29))));out('n8fe',String(unpairedCount(m(26))));
+  out('x1he',fx(IE_EV[1],1));out('x1li',fx(IE_EV[2],2));out('x1q',fx(IE_EV[2]/IE_EV[1],2));out('x2q',fx(IE_EV[2]/IE_EV[1],2));
+  out('x2a',fx(Math.max(IE_EV[2],IE_EV[10],IE_EV[18]),2));out('x2b',fx(Math.min(IE_EV[1],IE_EV[9],IE_EV[17],IE_EV[35]),2));
+  out('x2cu',String(outerCount(m(29))));
+  var nCu=CU_RHO/(CU_MM*1e-3)*6.02214076e23;out('x2rho',String(CU_RHO));out('x2mm',String(CU_MM));out('x2n16',ex10(N16_CU,2));out('x2nd',ex10(nCu,2));out('x2df',pct(nCu,N16_CU));out('x2ok',Math.abs(nCu/N16_CU-1)<0.001?'(계산 점검 일치, 16장 값이 세 자리로 반올림된 차이 안입니다)':'(계산 점검에서 어긋납니다)');
+  out('x2ge',fx(IE_EV[31],2));out('x2fei',fx(IE_EV[25],2));out('x2si',fx(IE_EV[13],2));out('x2zn',fx(IE_EV[29],2));
+  out('x2fe',String(unpairedCount(m(26))));out('x2cr',String(unpairedCount(m(24))));out('x2mn',String(unpairedCount(m(25))));
+  out('x2me',grp(Math.round(M_P/M_E)));
+  /* 표 1 : 껍질마다 묶음과 모양의 가짓수 */
+  var h='',n,j,names='spdf';
+  for(n=1;n<=4;n++){var parts=[],sum=0;for(j=0;j<n;j++){parts.push(names.charAt(j)+' '+(2*j+1));sum+=2*j+1;}
+    h+='<tr><td class="l">'+n+'</td><td class="l">'+parts.join(' + ')+'</td><td class="l">'+sum+'</td><td class="l">'+(2*sum)+'</td><td class="l">'+okt(2*sum===2*n*n)+'</td></tr>';}
+  $('tb0').insertAdjacentHTML('beforeend',h);
+  /* 표 2 : 두 순서 나란히 */
+  h='';
+  [['잰 순서',ORD_MEAS],['껍질 번호 순서',ORD_SHELL]].forEach(function(a){var cl=closeZs(a[1]),ns=newShellZs(a[1]),dr=topDropZs();
+    h+='<tr><td class="l">'+a[0]+'</td><td class="l">'+cl.join(', ')+'</td><td class="l">'+NOBLE.join(', ')+'</td><td class="l">'+ns.join(', ')+'</td><td class="l">'+dr.join(', ')+'</td><td class="l">닫히는 자리 : '+(sameList(cl,NOBLE)?'같은 목록(측정과 견줌)':'다른 목록(측정과 견줌)')+' · 새 껍질 '+ok(sameList(ns,dr))+'</td></tr>';});
+  $('tb00').insertAdjacentHTML('beforeend',h);
+  $('p2tol').innerHTML='<b>견줌과 ✓ 의 기준.</b> 새 껍질이 시작되는 자리 줄은 두 목록이 정수로 완전히 같을 때에만 ✓ 를 달았고 오차 폭이 없습니다. 이온화 에너지의 가장 큰 세 하락은 측정표의 숫자만으로 정해 전자 배치 규칙과 따로 얻었습니다. 닫히는 자리 줄은 비활성 기체의 원자 번호(화학이 잰 사실)와 견주지만, 채워지는 순서를 받아들인 위에서의 견줌이어서 같은 사실 체계 안의 일치로만 읽고 ✓ 를 달지 않았습니다. 껍질 번호 순서는 '+closeZs(ORD_SHELL).join(', ')+' 에서 닫히고 '+newShellZs(ORD_SHELL).join(', ')+' 에서 새 껍질이 시작되어 둘 다 어긋납니다(이 순서에서의 ✗ 는 일부러 틀린 순서를 고른 결과를 보이는 표시입니다).';
+}
+/* ═══ 본문 속 숫자, 표 ═══ */
+function fillText(){
+  var au=nucBy('H',2);
+  out('n2d',f3(2*79*KE2/7.7));out('x8d',f3(2*79*KE2/7.7));out('x8r',f3(R0*Math.cbrt(197)));
+  /* 실험 2 */
+  var fe=nucInfo(26,30);out('n1z0','26');out('n1n0','30');out('n1e0',EL_KO[25]);out('n1a0','56');out('n1r0',f3(fe.r));
+  out('n1a8','8');out('n1a64','64');out('n1rr',f3(nucInfo(32,32).r/nucInfo(4,4).r));
+  out('n1rho',ex10(fe.rho,2));out('n1w',ex10(fe.rho/WATER,2));out('n1ea',f3(earthR(fe.rho)));out('n1box',ex10(fe.rho*BOX_M3,2));
+  /* 실험 3 */
+  out('n2a1','2.0');out('n2f1',f3(pairF(2)));out('n2g1',ex10(pairF(2)/M_P,2));out('n2a2','4.0');out('n2f2',f3(pairF(4)));
+  out('n2r',ex10(pairF(2)/pairG(2),2));out('x3r',ex10(pairF(2)/pairG(2),2));out('n2nb',f3(NB_GAP));out('n2nf',f3(pairF(NB_GAP)));
+  out('x3p',grp(92*91/2));
+  /* 실험 4 */
+  var f56=nucBy('Fe',56),b56=bind(f56);out('n3nm',f56.nm);out('n3s',fx(b56.sum,6));out('n3m',fx(f56.M,6));out('n3dm',fx(b56.dm,6));out('n3b',f3(b56.B));out('n3ba',fx(b56.BA,3));
+  out('n3he',fx(bind(nucBy('He',4)).BA,3));out('n3h3',fx(bind(nucBy('He',3)).BA,3));out('n3li',fx(bind(nucBy('Li',6)).BA,3));
+  var lo=99,hi=0;NUC.forEach(function(n){if(n.A>=20){var v=bind(n).BA;if(v<lo)lo=v;if(v>hi)hi=v;}});
+  out('n3lo',fx(lo,3));out('n3hi',fx(hi,3));out('n3mx',NUC[NB_I].nm);out('n3mxv',fx(NB_MAX,3));out('n3fe',fx(b56.BA,3));
+  var bu=bind(nucBy('U',238)).BA,bn=bind(nucBy('Ne',20)).BA;out('n3u',fx(bu,3));out('n3sat',fx(bu/bn,2));out('n3all',fx(237/19,1));
+  out('n4u',fx(U_MEV,3));
+  var pr=92*91/2,RU=R0*Math.cbrt(238),uC=pr*KE2*6/(5*RU),bUt=bu*238;out('x4pr',grp(pr));out('x4R',f3(RU));out('x4uc',grp(Math.round(uC)));out('x4bu',fx(bu,3));out('x4bt',grp(Math.round(bUt)));out('x4at',grp(Math.round(bUt+uC)));out('x4rr',fx((bUt+uC)/uC,1));
+  /* 실험 5, 5절 */
+  var r4=simRun(256,10,256*131+10*7919,50),w10=qOf(10);
+  out('n4l0','256');out('n4t0','10');out('n4t1','10');out('n4a',String(r4.cnt[10]));out('n4b','128');out('n4t2','20');out('n4p',fx((1-qOf(20))*100,2));
+  out('x5k3',fx(1024*halfPow(3),0));out('x5w',fx(w10,5));out('x5h',fx(qOf(2),3));
+  /* 실험 6 */
+  var q0=rxn(0),q1=rxn(1),chem=CHEM_EV/CHEM_U;
+  out('n5nm',RXN[0].nm);out('n5a',fx(q0.a,5));out('n5b',fx(q0.b,5));out('n5dm',fx(q0.dm,5));out('n5q',f3(q0.Q));
+  out('n5u0',f3(q0.Q/q0.a));out('n5u1',f3(q1.Q/q1.a));out('n5ch',f3(chem));out('n5r0',ex10(q0.Q*1e6/q0.a/chem,2));out('n5r1',ex10(q1.Q*1e6/q1.a/chem,2));
+  var q3=rxn(3);out('n5sun',ex10(L_SUN/(q3.Q*1e6*E_Q)*4*M_H1*U_KG,2));out('n5c80',ex10(chain(2,80).cur,2));
+  /* 실험 7 */
+  out('x6b',f3(KE2/2));out('n6t0','15.7');out('n6e0',f3(thermKev(15.7)));out('n6b0',f3(BARR_KEV));out('n6r0',f3(BARR_KEV/thermKev(15.7)));
+  out('n6e1',f3(thermKev(100)));out('n6r1',f3(BARR_KEV/thermKev(100)));out('n6tn',ex10(T_NEED,2));out('n6tm',f3(T_NEED/1.57e7));
+  /* 실험 8 */
+  var c0=CLOCKS[0],a2=ageFor(0.25,c0.T),a1=ageFor(0.5,c0.T),a3=ageFor(0.125,c0.T);
+  out('n7f0','25');out('n7a0',grp(Math.round(a2.age)));out('n7n0',fx(a2.n,0));out('n7a1',grp(Math.round(a1.age)));out('n7a2',grp(Math.round(a3.age)));
+  out('n7lo',grp(Math.round(ageFor(Math.min(1,0.25*1.05),c0.T).age)));out('n7hi',grp(Math.round(ageFor(0.25*0.95,c0.T).age)));
+  out('n7u',yu(CLOCKS[2],ageFor(0.25,CLOCKS[2].T).age));out('x7p',fx(c0.T/20,1));
+  var mxe=0,ff;for(ff=0.02;ff<1;ff+=0.001){var ag=ageFor(ff,20);var exn=20*Math.log(1/ff)/Math.LN2;mxe=Math.max(mxe,Math.abs(ag.n-exn));}
+  out('x7d',fx((1-PIECE_Q)*100,1));out('x7e',fx(mxe/1*100,1));out('x7y',fx(mxe*c0.T/20,1));out('n7pl',fx(c0.T/20,1));out('n7fl',fx(25*0.95,2));out('n7fh',fx(25*1.05,2));
+  var Ts=5730*365.25*86400,pSec=1-Math.pow(0.5,1/Ts),nC14=1/12*6.02214076e23*1.2e-12,rate=nC14*pSec;out('x7r',f3(rate));out('x7m',f3(rate*60));
+}
+function fillTables(){
+  var T1=$('tb1'),h='';
+  var aQ=(MASS.U238-MASS.Th234-MASS.He4)*U_MEV,aKE=4.198,aM=aKE*(1+MASS.He4/MASS.Th234),aD=Math.abs(aM-aQ)/aQ*100;
+  var bQ=(MASS.C14-MASS.N14)*U_MEV,bM=0.156,bD=Math.abs(bM-bQ)/bQ*100;
+  var nQ=(M_N-M_H1)*U_MEV;
+  function tr(a,b,c,d,e,f){return '<tr><td class="l">'+a+'</td><td class="l">'+b+'</td><td class="l">'+c+'</td><td class="l">'+d+'</td><td class="l">'+e+'</td><td class="l">'+f+'</td></tr>';}
+  h+=tr('알파 붕괴 : 우라늄 238 → 토륨 234 + 헬륨 4','(92, 238)','(90 + 2, 234 + 4)','92 = 90 + 2 · 238 = 234 + 4 (일치)',fx(aQ,3),'측정과 견줌 : 잰 알파 입자 운동에너지 4.198 MeV 에 반동 몫을 더한 값 '+fx(aM,3)+' MeV, 차이 '+fx(aD,3)+' %');
+  h+=tr('베타 붕괴 : 탄소 14 → 질소 14 + 전자 + 가벼운 중성 입자','(6, 14)','(7 − 1 + 0, 14 + 0 + 0)','6 = 7 − 1 · 14 = 14 (일치)',fx(bQ,4),'측정과 견줌 : 잰 전자의 가장 큰 운동에너지 0.156 MeV, 차이 '+fx(bD,2)+' %');
+  h+=tr('감마 붕괴 : 들뜬 핵 → 같은 핵 + 광자','(Z, A)','(Z + 0, A + 0)','Z 합 · A 합 그대로 (일치)','질량표에 들뜬 상태가 없어 계산하지 않음','광자의 에너지가 곧 두 칸의 에너지 차이(MeV 규모)');
+  h+=tr('자유 중성자의 붕괴(핵 밖에서 일어나는 베타 붕괴) : 중성자 → 양성자 + 전자 + 가벼운 중성 입자','(0, 1)','(1 − 1 + 0, 1 + 0 + 0)','0 = 1 − 1 · 1 = 1 (일치)',fx(nQ,3),'따로 견주지 않음');
+  T1.insertAdjacentHTML('beforeend',h);
+  $('p5tol').innerHTML='<b>측정과 견줌의 읽는 법.</b> 알파 붕괴 줄의 잰 값 4.198 은 네 자리여서 반올림 한 칸이 0.01 % 이고, 베타 붕괴 줄의 잰 값 0.156 은 세 자리여서 반올림 한 칸이 0.3 % 입니다. 베타 줄의 차이 '+fx(bD,2)+' % 는 그 반올림 한 칸과 같은 크기여서, 이 줄에서 읽을 수 있는 것은 그 이상이 아닙니다. 질량표의 값은 원자 질량으로 구했고(전자의 몫은 양쪽에서 같이 빠짐), 알파 붕괴의 반동은 4장 §3 의 운동량 보존에서 알파 입자가 가져가는 에너지의 몫이 (1 + 헬륨 질량 ÷ 토륨 질량)분의 1 이라는 계산입니다. 베타 붕괴에서 전자가 가장 많은 에너지를 가질 때는 가벼운 중성 입자가 거의 못 가져가고 핵의 반동은 무시할 만하여 Q 와 같다고 놓았습니다.';
+  var T2=$('tb2'),prev=null;h='';
+  [16,64,256,1024,4096].forEach(function(n){var d=devMean(n,10,100);h+='<tr><td class="l">'+grp(n)+'</td><td class="l">'+fx(d*100,1)+' %</td><td class="l">'+(prev?fx(d/prev,2)+' 배':'—')+'</td></tr>';prev=d;});
+  T2.insertAdjacentHTML('beforeend',h);
+}
+
+/* ═══ 연습 문제 ═══ */
+function buildAllEx(){
+  var A=[];
+  (function(){var N5=2*5*5;
+    A.push({k:'num',ref:'§2',q:'칸 번호 n = 5 인 껍질에는 전자가 최대 몇 개 들어갈 수 있습니까? (껍질 안의 모양은 1 + 3 + 5 + … 로 모두 n² 가지이고, 모양마다 스핀 위·아래 두 상태가 있으며, 한 상태에는 전자가 하나뿐입니다)',ans:N5,
+      why:'모양이 5² = 25 가지이고 모양마다 스핀 두 상태이므로 상태는 25 × 2 = <b>'+N5+' 개</b>입니다. 상태 하나에 전자가 하나뿐이므로 전자도 최대 '+N5+' 개입니다. 같은 식 2n² 에서 n = 4 이면 32, n = 5 이면 50 입니다.',okm:'전자 최대 수는 2n² 입니다.'});})();
+  A.push({k:'ch',ref:'§2',q:'리튬(전자 3 개)의 세 번째 전자는 가장 낮은 칸(n = 1)이 아니라 n = 2 칸으로 갑니다. 이 규칙에서 그 까닭은 무엇입니까?',
+    right:'n = 1 껍질의 상태 둘(스핀 위·아래)을 이미 전자 둘이 차지했고, 한 상태에는 전자가 하나뿐이기 때문입니다',
+    wrong:['n = 2 칸이 n = 1 칸보다 에너지가 더 낮기 때문입니다','세 번째 전자는 양성자와 같은 부호여서 가운데에서 밀려나기 때문입니다','스핀이 위인 전자는 n = 1 에, 아래인 전자는 n = 2 에만 놓일 수 있기 때문입니다'],pos:1,
+    why:'n = 1 껍질에는 정상파 모양이 1 가지이고 스핀이 둘이어서 상태가 2 개뿐입니다. 전자 둘이 거기를 채우면 세 번째 전자가 앉을 같은 상태가 없어(배타 원리) 더 높은 n = 2 로 가야 하고, 가운데에서 먼 만큼 느슨히 묶여 이온화 에너지가 헬륨보다 훨씬 낮습니다.',okm:'한 상태에 하나뿐이라서입니다.'});
+  (function(){var r=R0*Math.cbrt(64);
+    A.push({k:'num',ref:'§3',q:'질량수가 64 인 핵의 반지름은 몇 fm 입니까? (r₀ = 1.2 fm, 반지름은 r₀ 에 질량수의 세제곱근을 곱한 값)',ans:r,
+      why:'64 의 세제곱근은 4 입니다(4 × 4 × 4 = 64). 그래서 r = 1.2 × 4 = <b>'+fx(r,1)+' fm</b> 입니다.',okm:'r = r₀ × (A 의 세제곱근) 입니다.'});})();
+  A.push({k:'ch',ref:'§4',q:'중성자는 전하가 없는데도 핵 속에 붙어 있습니다. 이 사실에서 핵을 묶는 힘에 대해 알 수 있는 것은 무엇입니까?',
+    right:'전기력과 다른 종류의 끌림이 중성자에게도 작용합니다',
+    wrong:['중성자 사이의 쿨롱 끌림이 양성자의 밀어냄을 이깁니다','중력이 중성자를 핵에 붙잡아 줍니다','중성자는 핵 밖에서만 존재하므로 묶는 힘과 무관합니다'],pos:2,
+    why:'중성자는 전하가 0 이어서 쿨롱 힘을 받지 않습니다. 중력은 쿨롱 힘의 '+ex10(pairG(2)/pairF(2),1)+' 배밖에 안 되어 핵을 묶지 못합니다. 따라서 전하와 상관없이 작용하는 별개의 끌림, 곧 강한 핵력이 있어야 합니다.',okm:'전하와 무관한 강한 핵력입니다.'});
+  (function(){var dm=1.007825+1.008665-2.014102,B=dm*931.494;
+    A.push({k:'num',ref:'§5',q:'중수소 원자(양성자 1 개, 중성자 1 개)의 질량은 2.014102 u 이고 수소 원자는 1.007825 u, 중성자는 1.008665 u 입니다. 1 u 가 931.494 MeV 에 해당할 때, 중수소 핵의 결합 에너지는 몇 MeV 입니까?',ans:B,
+      why:'낱낱의 질량 합은 1.007825 + 1.008665 = 2.016490 u 이고 질량 결손은 2.016490 − 2.014102 = '+fx(dm,6)+' u 입니다. B = '+fx(dm,6)+' × 931.494 = <b>'+fx(B,3)+' MeV</b> 입니다(핵자당 약 1.1 MeV 로 곡선에서 가장 낮은 쪽입니다).',okm:'B = Δm × 931.494 MeV 입니다.'});})();
+  (function(){var L=800*halfPow(3);
+    A.push({k:'num',ref:'§6',q:'반감기가 8 일인 핵이 처음에 800 개 있습니다. 24 일 뒤에 남는 핵은 몇 개입니까?',ans:L,
+      why:'24 일은 반감기 3 번입니다. 800 에 ½ 를 3 번 곱하면 800 × ½ × ½ × ½ = <b>'+fx(L,0)+' 개</b> 입니다(800 → 400 → 200 → 100).',okm:'반감기마다 절반입니다.'});})();
+  A.push({k:'ch',ref:'§7',q:'우라늄 238 을 두 조각으로 쪼개면 에너지가 풀려나는 까닭은 무엇입니까?',
+    right:'조각이 핵자당 더 단단히 묶여(곡선이 더 높아) 질량이 줄고 그 몫이 에너지가 됩니다',
+    wrong:['조각의 핵자당 결합 에너지가 우라늄보다 작고 그 차이가 에너지가 됩니다','쪼개진 조각 하나하나가 낱낱의 핵자보다 무거워서 남는 질량이 에너지가 됩니다','쪼개는 순간 조각의 전하가 사라지면서 그 에너지가 풀려납니다'],pos:0,
+    why:'우라늄 238 의 핵자당 결합 에너지는 '+fx(bind(nucBy('U',238)).BA,3)+' MeV 이고 가운데 쪽 조각(예 주석 120 은 '+fx(bind(nucBy('Sn',120)).BA,3)+' MeV)은 더 큽니다. 더 단단히 묶인 쪽으로 가므로 총 질량이 줄고 그 몫이 풀려납니다.',okm:'핵자당 더 단단히 묶인 쪽으로 가는 것이 에너지의 원천입니다.'});
+  (function(){var age=3*5730;
+    A.push({k:'num',ref:'§8 · 심화 문제',q:'나무 유물에 탄소 14 가 살아 있을 때의 12.5 % 만 남아 있습니다. 반감기가 5730 년이면 이 나무는 몇 년 전에 죽었습니까?',ans:age,
+      why:'12.5 % 는 ½ 을 세 번 곱한 값(½ × ½ × ½ = ⅛)이므로 반감기가 3 번 지났습니다. 5730 × 3 = <b>'+grp(age)+' 년</b> 입니다.',okm:'남은 몫이 ⅛ 이면 반감기 3 번입니다.'});})();
+  A.push({k:'ch',ref:'§6',q:'반감기가 5 일인 시료가 있습니다. 5 일이 지난 뒤에도 살아 있는 핵 하나가 다음 5 일 안에 붕괴할 가능성은 처음 5 일 동안의 가능성과 견주어 어떻습니까?',
+    right:'같습니다. 핵은 자기 나이를 기억하지 못하고 같은 몫으로 붕괴합니다',
+    wrong:['더 큽니다. 오래 버틴 핵일수록 낡아서 붕괴하기 쉽습니다','더 작습니다. 오래 버틴 핵은 단단한 핵이라서 붕괴하기 어렵습니다','0 입니다. 반감기가 한 번 지나면 그 시료는 더 붕괴하지 않습니다'],pos:3,
+    why:'붕괴할 몫이 핵의 나이와 무관하다는 것이 잰 사실이고, 그래서 5 일마다 남은 핵의 절반이 붕괴합니다(실험 5 읽기 칸의 「나이와 무관한지」 줄). 두 번째 5 일에도 남은 핵의 절반이 사라지므로 한 핵이 붕괴할 가능성은 처음과 같습니다.',okm:'붕괴할 몫은 핵의 나이와 무관합니다.'});
+  (function(){var U=1.44/4;
+    A.push({k:'num',ref:'§4',q:'두 양성자가 4 fm 떨어져 있을 때 쿨롱 위치 에너지는 몇 MeV 입니까? (k e² = 1.44 MeV·fm, 위치 에너지는 k e² 를 거리로 나눈 값)',ans:U,
+      why:'U = 1.44 MeV·fm ÷ 4 fm = <b>'+fx(U,2)+' MeV</b> 입니다(2 fm 에서는 0.72 MeV 였고 거리를 두 배로 하니 절반입니다).',okm:'위치 에너지는 거리에 반비례합니다.'});})();
+  A.forEach(function(it){if(it.k!=='num')return;var tt=0.5*Math.pow(10,Math.floor(Math.log(Math.abs(it.ans))/Math.LN10+1e-9)-1);it.tol=tt;
+    it.ref=(it.ref?it.ref+' · ':'')+'허용 오차 ±'+String(Number(tt.toPrecision(1)));
+    it.why+=' (유효 숫자 두 자리로 적으면 '+String(Number(it.ans.toPrecision(2)))+' 입니다.)';});
+  buildEx('exA',A);
+}
+buildAllEx();
+fillText();fill8();fillTables();
+function drawAll(){draw8();draw1();draw2();draw3();draw4();draw5();draw6();draw7();}
+init8();init1();init2();init3();init4();init5();init6();init7();
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
