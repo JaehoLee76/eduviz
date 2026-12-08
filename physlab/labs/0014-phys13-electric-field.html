@@ -1,0 +1,1221 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>전기장 — 닿지 않고 미는 힘은 어디서 오는가 · 13장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="전하와 쿨롱 법칙, 여러 전하의 중첩, 전기장과 전기력선, 막대 모양 전하의 조각 합, 균일한 장 속 전하의 포물선 운동, 전기 쌍극자의 토크와 고리 축 위의 장을 직접 만져 보며 닿지 않고 작용하는 전기력을 처음부터 만드는 물리학 13장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 13장 · 전기장</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 13장 전기장</p>
+  <h1>전기장 — 닿지 않고 미는 힘은 어디서 오는가</h1>
+  <p class="goal">12장은 분자를 닿으면 튕기는 알갱이로 놓았고, 닿았을 때 서로 미는 힘이 어디서 오는지는 이 장으로 넘겼습니다. 이 장이 줄 수 있는 것은 전하 사이 힘의 법칙입니다(같은 부호는 밀고, 큰 몸이 중성이면 +와 −의 힘이 거의 지워집니다). 가까이 다가온 중성 분자가 왜 그렇게 세게 튕기는지는 원자 속 전하의 놓임을 알아야 해서 24~25장에서 갚습니다. 이 장은 문지른 풍선이 닿지도 않고 종잇조각을 끌어올리는 일상의 장면에서 출발합니다. 2~7장의 힘으로는 설명할 수 없다는 것을 계산으로 보이고, 물질의 또 하나의 성질인 전하와 두 전하 사이의 힘의 법칙(쿨롱 법칙)을 세웁니다. 이어서 힘이 겹쳐 더해지는 중첩, 전하가 놓인 자리마다 정해지는 전기장, 막대 모양 전하의 장을 조각 합으로 구하고, 균일한 장 속의 전하가 1장의 포물선을 그리는 것을 만납니다. 심화에서는 전하 한 쌍(쌍극자)이 5장의 토크를 받는 모습과 고리 축 위의 장을 다룹니다.</p>
+</div></header>
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 움직이는 실험 상자(실험 2·3·6·7)에는 <b>「멈춤」·「한 칸 앞으로」·「처음으로」</b> 단추가 있어 움직임을 세워 놓고 한 장면씩 볼 수 있습니다(실험 1·4·5·8 은 멈춰 있는 그림이라 이 단추가 없습니다). 읽기 칸의 표시는 두 가지입니다. 「계산 점검」은 같은 식으로 두 번 센 값이 같은지, 합이 0 인지를 보는 것이어서 계산이 규칙대로 돌았다는 뜻일 뿐 자연이 맞다는 증거가 아닙니다(실험 1·2·4·7). ✓ 는 서로 다른 길로 구한 두 값이 만날 때에만 답니다(실험 5 의 조각 합과 닫힌 식, 실험 6 의 쏘아 넣은 궤적과 식 ½ a t², 실험 7 의 잰 주기와 작은 각 식, 실험 8 의 조각 합과 식). 두 표시의 기준은 읽기 칸 맨 아래에 적혀 있습니다. 읽기 칸 한 줄에 「지금 처음 값입니다」라고 적혀 있으면 막대가 처음 값 그대로 놓여 있다는 뜻이고, 막대를 옮기면 「처음 값(…)에서 옮겨 놓은 상태입니다」로 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요.<br>
+  <b>읽기 전 약속.</b> 글자의 뜻을 한꺼번에 외우지 않으셔도 됩니다. 각 글자는 처음 쓰이는 절에서 뜻을 적고, 앞 장에서 다른 뜻으로 쓴 글자(k·e·E·p·I·L·d·N·λ)는 그 자리에서 「다른 양입니다」라고 구분합니다. 전하의 크기는 마이크로쿨롱(1 μC = 10⁻⁶ C)과 나노쿨롱(1 nC = 10⁻⁹ C)으로 적고, 그림은 모두 한 평면 위에 있습니다. 실험 상자는 법칙을 넣고 그 결과가 어떻게 되는지를 계산해서 움직임을 만들고, 읽기 칸에는 상자에 들어간 힘을 전부 적습니다. 어떤 실험도 법칙이 맞는지를 시험하는 장치가 아닙니다. 법칙이 맞을 때 일어나는 일을 수로 보이는 것입니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 12장 「기체와 열역학」이고 이 장 다음은 14장 「가우스 법칙」입니다. §7 과 §8 은 심화여서 건너뛰고 §9 로 가셔도 이야기가 끊기지 않습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">막힘을 확인합니다 — 풍선이 닿지 않고 종이를 듭니다. 전하와 전하의 세 가지 성질, 전하를 세는 법</td><td class="l">옮겨 가는 전하의 수</td></tr>
+<tr><td>§2</td><td class="l">두 전하 사이의 힘 — 쿨롱 법칙</td><td class="l">두 전하의 크기와 부호, 처음 거리</td></tr>
+<tr><td>§3</td><td class="l">전하가 셋이면 — 중첩</td><td class="l">두 고정 전하와 움직이는 전하의 출발 자리</td></tr>
+<tr><td>§4</td><td class="l">자리의 성질로 바꿉니다 — 전기장과 전기력선</td><td class="l">두 전하, 시험 전하, 재는 자리</td></tr>
+<tr><td>§5</td><td class="l">막대 모양 전하의 장 — 조각 합</td><td class="l">막대의 길이, 재는 거리, 조각 수</td></tr>
+<tr><td>§6</td><td class="l">균일한 장 속의 전하 — 1장의 포물선이 돌아옵니다</td><td class="l">장의 세기, 처음 속력, 전하와 질량</td></tr>
+<tr><td>§7</td><td class="l">심화 · 전기 쌍극자 — 알짜 힘은 0 이고 토크만 남습니다</td><td class="l">장의 세기, 처음 각도, 마찰</td></tr>
+<tr><td>§8</td><td class="l">심화 · 고리 축 위의 장</td><td class="l">고리의 반지름, 재는 자리, 조각 수</td></tr>
+<tr><td>§9</td><td class="l">장 첫 물음으로 돌아와 정리하고 14장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§10</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>막힘 — 풍선이 닿지 않고 종이를 듭니다. 전하와 전하의 세 가지 성질</h2>
+<p>12장은 분자를 닿으면 튕기는 알갱이로 놓았습니다. 그런데 닿는다는 것은 무슨 일일까요? 알갱이 둘이 서로 미는 힘은 어디서 오는 걸까요? 그 물음의 첫 걸음을 일상의 장면 하나에서 뗍니다. 미리 말해 두면, 이 장이 줄 수 있는 것은 전하 사이 힘의 법칙입니다. 닿은 중성 분자가 세게 튕기는 까닭 전부는 아니고, 어디까지 갚았는지는 §9 에 적습니다.</p>
+<p>겨울에 풍선을 머리카락이나 털옷에 문지른 뒤 잘게 찢은 종잇조각 위로 가져가면, 풍선이 닿기도 전에 종잇조각이 풍선 쪽으로 뛰어오릅니다. 2장부터 6장까지 만난 힘은 손으로 밀고 줄로 당기고 바닥이 받치는 것처럼 닿아서 주는 힘이었고, 닿지 않고 당기는 힘은 7장의 중력 하나뿐이었습니다. 그러면 이 힘이 중력일까요? 7장의 법칙으로 직접 셈해 봅니다. 풍선 질량 <span id="n1M"></span> g, 종잇조각 질량 <span id="n1m"></span> g, 둘 사이 거리 <span id="n1r"></span> cm 라고 두면, 둘 사이의 만유인력은 G M m ÷ r² = <span id="n1g"></span> N 입니다. 종잇조각이 떠오르려면 적어도 자기 무게 m g = <span id="n1w"></span> N 보다 큰 힘이 위로 있어야 하는데, 이 무게는 만유인력의 <span id="n1x"></span> 배입니다. 중력으로는 몇 십억 배가 모자랍니다.</p>
+<p>이것이 이 절의 막힘입니다. 닿지 않고 당기는데 7장의 중력은 아니니, 질량과는 다른 또 하나의 성질이 물질에 있어야 합니다. 그 성질을 <b>전하</b>(electric charge)라 부릅니다. 전하가 있는 몸을 <b>대전</b>되었다고 말합니다. 여기까지가 이름입니다. 이제 전하가 어떤 성질인지를 측정으로 알려진 사실 셋으로 세웁니다. 모두 새 법칙이 아니라 실험으로 확인된 사실이어서 이 장은 증명하지 않고 받아들입니다.</p>
+<div class="key"><b class="h">사실 1 · 전하는 두 종류입니다.</b> 유리 막대를 비단에 문지른 것끼리는 서로 밀어내고, 플라스틱 막대를 털가죽에 문지른 것끼리도 서로 밀어냅니다. 그런데 유리 막대와 플라스틱 막대는 서로 끌어당깁니다. 같은 종류는 밀고 다른 종류는 당깁니다. 세 번째 종류의 전하는 지금까지 찾지 못했습니다. 두 종류에 + 와 − 라는 이름을 붙인 것은 프랭클린이고, 어느 쪽을 + 라 부를지는 약속일 뿐 자연이 정한 것이 아닙니다. 전하가 없는 몸은 + 와 − 가 같은 양씩 들어 있어 서로 가려 주는 상태, 곧 중성입니다.</div>
+<div class="key"><b class="h">사실 2 · 전하는 새로 생기거나 사라지지 않고 옮겨 갈 뿐입니다(전하 보존).</b> 풍선을 머리카락에 문지르면 풍선이 − 전하를 얻는 만큼 머리카락은 + 가 됩니다. 문지른 뒤 두 몸의 전하를 더하면 문지르기 전과 같습니다. 이 사실에 어긋나는 실험은 아직 없습니다.</div>
+<div class="key"><b class="h">사실 3 · 전하의 양에는 가장 작은 덩어리가 있습니다.</b> 기름방울을 대전시켜 재는 실험에서 자유롭게 놓인 전하는 언제나 <b>기본 전하</b> e = <span id="n1e"></span> C 의 정수 배(0, ±e, ±2e, …)였습니다. 반 개짜리 e 는 아직 볼 수 없었습니다. 그러므로 <b>전하의 양은 기본 전하 e 를 몇 개 모았는가로 셉니다.</b> 이 장이 전하를 재는 방법이 이것입니다. 여기서 e 는 수학에서 나오는 수 e 와 아무 관계가 없는 글자입니다. 전하의 단위 <b>쿨롱</b>(C)은 이 기본 전하를 기준으로 오늘날 이렇게 정해 둔 약속입니다. e 의 값을 정확히 1.602176634 × 10⁻¹⁹ C 로 정해 두었고, 따라서 1 C 은 기본 전하 약 <span id="n1c"></span> 개의 묶음입니다. 역사적으로는 전류를 기준으로 쿨롱을 정했고(16장에서 전류와 함께 만납니다), 지금의 약속은 그 값에 맞춘 것입니다. 풍선이 문지르기로 얻는 전하는 보통 나노쿨롱(nC) 정도입니다.</div>
+<p>옮겨 가는 것은 전하를 나르는 알갱이 가운데 하나인 <b>전자</b>(electron)입니다. 전자의 전하가 −e 이고, 알갱이가 어떤 구조인지는 25장의 일입니다. 아래 실험 1 에서 옮겨 가는 전자의 수를 바꿔 장부가 어떻게 되는지 봅니다.</p>
+<p>다음 절에서 쓸 구분이 하나 있습니다. 전하가 몸 속에서 자유롭게 옮겨 다닐 수 있는 물질을 <b>도체</b>(금속이 대표), 거의 옮겨 다니지 못하는 물질을 <b>부도체</b>(유리·고무·플라스틱·종이)라 부릅니다. 부도체라도 전하가 아주 조금은 움직입니다. 대전된 몸이 가까이 오면 분자 안에서 + 쪽과 − 쪽이 몸 밖으로 나가지는 못하고 분자 안에서 살짝 한쪽으로 쏠리는데, 이것을 <b>편극</b>(polarization)이라 합니다. 편극된 몸은 전체로는 여전히 중성입니다. 풍선 앞에서 종잇조각이 하는 일이 이것이고, §2 에서 숫자로 셉니다. 왜 어떤 물질은 전하가 자유롭게 옮겨 다니고 어떤 물질은 그렇지 않은지는 원자의 구조가 알려 주는 일이라 25장의 몫입니다.</p>
+
+<div class="lab" id="Lab1">
+  <p class="labtitle">실험 1 · 문질러서 옮겨 간 전하의 장부</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(전자 <span id="n1n"></span> 개)에서 풍선의 전하는 <span id="n1q"></span> nC 이고 머리카락은 같은 크기의 +입니다. 읽기 칸의 「합」 줄이 문지르기 전과 같은 0 인지 읽습니다(사실 2).</li>
+      <li>막대를 맨 오른쪽(전자 <span id="n1N"></span> 개)까지 밀어도 전하는 기본 전하의 정수 배로만 늘어납니다. 막대 눈금 한 칸이 전자 <span id="n1s"></span> 개이므로, 한 개씩 늘어나는 모습은 이 막대로 볼 수 없습니다.</li>
+      <li>막대를 맨 왼쪽(0)으로 놓으면 두 몸 모두 중성으로 돌아갑니다.</li>
+    </ol></div>
+    <canvas id="c1" aria-label="풍선과 머리카락 두 몸의 그림. 전자가 머리카락에서 풍선으로 옮겨 가 풍선에는 음의 전하 기호가, 머리카락에는 같은 수의 양의 전하 기호가 남는다"></canvas>
+  <div class="ctrl"><label for="n1i">머리카락에서 풍선으로 옮겨 간 전자의 수 (10⁹ 개)</label><input type="range" id="n1i" min="0" max="500" step="20" value="100"><output id="n1io"></output></div>
+  <div class="btns">
+    <button type="button" id="p1d">처음 값으로 (전자 100 × 10⁹ 개)</button>
+    <button type="button" id="p1e">하나도 안 옮김 (0 개)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>− 기호(전자가 더 많은 쪽)</span>
+    <span><span class="sw" style="background:var(--r)"></span>+ 기호(전자가 모자란 쪽)</span>
+    <span>기호 하나는 전자 20 × 10⁹ 개를 뜻합니다. 중성인 바탕의 + 와 − 는 그리지 않았습니다.</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">멈춰 있는 그림입니다(멈춤·한 칸·처음으로 단추는 없습니다). 이 장부는 「옮긴 만큼 한쪽에서 빼서 다른 쪽에 더한다」는 사실 2 를 따라 셈한 것이고, 전하가 보존된다는 증거는 실제 측정입니다.</p>
+</div>
+
+<div class="qna" data-q="왜 금속 막대는 손에 쥐고 문지르면 대전이 안 되나요?">금속은 도체여서 문지르며 얻은 전하가 몸을 거쳐 손과 땅으로 흘러 달아나 막대에 남지 않습니다. 손잡이를 부도체로 만들어 쥐면 전하가 흘러 달아날 길이 막혀 막대에도 전하가 남습니다.</div>
+<div class="bridge">전하의 양은 기본 전하를 센 개수로 정했지만, 그 양이 힘을 얼마나 만드는지는 아직 모릅니다. 풍선의 전하가 두 배면 힘도 두 배일까요? 거리가 두 배면 힘은 어떻게 변할까요? 이 질문은 숫자를 재어 보아야 답이 나옵니다. §2 에서 그 측정이 알려 준 식을 만납니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>두 전하 사이의 힘 — 쿨롱 법칙</h2>
+<div class="bridge">§1 에서 전하와 그 부호를 세웠습니다. 이 절은 두 전하 사이의 힘이 전하의 크기와 거리에 따라 얼마가 되는지를 측정이 알려 준 식으로 받고, 7장의 만유인력과 견줍니다.</div>
+<p>힘을 직접 재려면 아주 약한 힘도 잡아내는 저울이 있어야 합니다. 가는 실에 막대를 매달고 막대 끝에 작은 대전된 공을 붙인 뒤 다른 대전된 공을 가까이 가져가면 실이 비틀리고, 비틀린 각으로 힘의 크기를 읽을 수 있고, 이 장치를 비틀림 저울이라 합니다. 쿨롱이 이 저울로 법칙을 얻었습니다. 전하를 정확히 반이나 두 배로 만드는 길도 있습니다. 똑같은 금속 공 둘 가운데 하나만 대전시킨 뒤 두 공을 맞댔다 떼면, 두 공이 똑같으므로 전하가 꼭 반씩 나뉩니다(사실 2 에 따라 합은 그대로입니다). 맞대는 일을 되풀이하면 전하의 크기를 몰라도 1 : ½ : ¼ 의 비를 정확히 만들 수 있습니다. 이렇게 전하와 거리를 바꿔 가며 잰 결과는 다음과 같습니다. 거리를 두 배로 늘리면 힘이 4분의 1 로 줄고, 두 전하 가운데 하나를 두 배로 만들면 힘이 두 배가 되며, 힘은 두 전하를 잇는 직선 방향이고, 같은 부호는 밀고 다른 부호는 당깁니다. 이 네 결과를 한 식으로 쓴 것이 <b>쿨롱 법칙</b>(Coulomb's law)입니다. 크기를 무시할 수 있을 만큼 작은 전하를 <b>점전하</b>라 부르고, 점전하 둘 사이의 힘의 크기는 다음과 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">쿨롱 법칙</span>
+  <math display="block"><mrow><mi>F</mi><mo>=</mo><mi>k</mi><mo>&#x2062;</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mi>q</mi><mn>1</mn></msub><mo>&#x2062;</mo><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false">|</mo></mrow><mrow><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">q₁ 과 q₂ 는 두 점전하의 전하(부호까지 포함), r 은 둘 사이의 거리이고 세로 막대는 곱의 크기(부호를 뗀 값)입니다. 힘의 방향은 두 전하를 잇는 직선 위이고, 부호가 같으면 서로 밀고 다르면 서로 당깁니다.</span></span>
+</div>
+<p>비례 상수 k 를 <b>쿨롱 상수</b>라 부르고, 측정으로 정한 값은 k = <span id="n2k"></span> N·m²/C² 입니다. 단위에 든 C 는 §1 에서 기본 전하 e 의 개수로 정해 둔 쿨롱이고, 이 숫자는 그 쿨롱으로 크기를 아는 두 전하 사이의 힘을 재어 얻은 값입니다. 정해 둔 약속인 e 와 달리 k 는 측정값입니다. 이 k 는 8장의 용수철 상수 k, 12장의 볼츠만 상수 k 와 다른 양이고 이 장에서는 그 둘을 쓰지 않습니다. 이 식은 법칙이어서 다른 식에서 끌어낸 것이 아니라 측정에서 얻은 것이고, 7장의 만유인력 F = G M m ÷ r² 과 같은 지위입니다. 맞는 범위는 전하가 정지해 있거나 아주 천천히 움직이고 점으로 볼 수 있을 만큼 작은 경우입니다. 움직이는 전하 사이에는 힘이 하나 더 생기는데, 그것은 17장에서 만납니다.</p>
+<p>모양을 7장과 견주면 둘 다 「곱 ÷ 거리의 제곱」입니다. 같은 점과 다른 점이 있습니다. 첫째, 만유인력은 늘 끌기만 했지만 전기력은 부호에 따라 밀기도 하고 끌기도 합니다. 둘째, 전기력이 훨씬 셉니다. 수소 원자 속 양성자와 전자는 거리가 얼마든 전기력이 만유인력의 <span id="n2r"></span> 배입니다(둘 다 거리의 제곱에 반비례해서 거리가 지워집니다). 셋째, 지구와 달처럼 큰 몸 사이에서 중력만 눈에 띄는 까닭은 큰 몸이 보통 중성이어서 + 와 − 의 힘이 서로 거의 지워지기 때문입니다. 전기력은 사라진 것이 아니라 상쇄된 것입니다. 또 2장 §5 의 셋째 법칙처럼 두 전하가 서로에게 주는 힘은 크기가 같고 방향이 반대입니다.</p>
+<p>§1 의 종잇조각이 왜 끌려오는지도 이제 말할 수 있습니다. 종잇조각은 부도체여서 전하가 몸 밖으로 옮겨 다니지는 못하지만, − 로 대전된 풍선이 가까이 오면 §1 의 편극이 일어나 종이 분자 안의 전하가 조금 쏠립니다. 풍선에 가까운 쪽 면에는 + 가, 먼 쪽 면에는 − 가 모입니다(종이 전체로는 여전히 중성입니다). 가까운 쪽 + 가 받는 인력이 먼 쪽 − 가 받는 척력보다 큰 까닭은 거리가 가까울수록 힘이 세기 때문입니다(거리의 제곱에 반비례). 알짜로는 끌어당김이 남습니다. 얼마나 쏠려야 종이가 뜨는지는 아래 [💬] 에서 셉니다. 이 쏠린 전하 한 쌍이 받는 힘은 §7 에서 쌍극자로 다시 다룹니다.</p>
+
+<div class="lab" id="Lab2">
+  <p class="labtitle">실험 2 · 두 점전하를 놓았을 때</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(+2 μC 와 +2 μC, 거리 0.60 m)에서 두 전하는 서로 밀며 멀어집니다. 출발할 때 힘은 <span id="n2f"></span> 이고, 멀어질수록 읽기 칸의 힘이 약해져 속력이 천천히 늘어납니다.</li>
+      <li>「거리를 두 배로 하면」 줄에서 F(2r) ÷ F(r) = <span id="n2q"></span> 이 늘 나옵니다. 거리는 막대로 정하고, 이 줄은 지금 거리에서 읽습니다.</li>
+      <li>「+2 μC 와 −2 μC」 단추를 누르면 두 전하가 서로 끌려 가까워지다가 닿습니다(점전하 모형은 닿기 직전까지만 다룹니다). 읽기 칸에서 두 전하가 받는 힘이 크기가 같고 방향이 반대인지 읽습니다.</li>
+    </ol></div>
+    <canvas id="c2" aria-label="가로선 위의 두 전하. 같은 부호면 서로 밀어내고 다른 부호면 서로 끌어당기는 힘의 화살표가 그려진다"></canvas>
+  <div class="ctrl"><label for="qa2">왼쪽 전하 q₁ (μC)</label><input type="range" id="qa2" min="-5" max="5" step="0.5" value="2"><output id="qa2o"></output></div>
+  <div class="ctrl"><label for="qb2">오른쪽 전하 q₂ (μC)</label><input type="range" id="qb2" min="-5" max="5" step="0.5" value="2"><output id="qb2o"></output></div>
+  <div class="ctrl"><label for="rd2">처음 거리 r (m)</label><input type="range" id="rd2" min="0.3" max="2" step="0.1" value="0.6"><output id="rd2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p2b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p2c">↺ 처음으로</button>
+    <button type="button" id="p2d">처음 값으로 (+2 μC, +2 μC, 0.6 m)</button>
+    <button type="button" id="p2e">+2 μC 와 −2 μC</button>
+    <button type="button" id="p2f">+4 μC 와 +1 μC</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>+ 전하</span>
+    <span><span class="sw" style="background:var(--b)"></span>− 전하</span>
+    <span><span class="sw" style="background:var(--p)"></span>그 전하가 받는 힘(1 N 이 60 px, 160 px 을 넘으면 160 px 로 자름)</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">두 전하는 가만히 놓았다가 서로의 힘만으로 움직입니다(질량은 각각 100 g, 마찰과 공기 저항은 넣지 않았습니다). 가까워져 거리가 5 cm 아래가 되거나 화면 밖으로 나가면 잠시 뒤 처음부터 다시 시작합니다.</p>
+</div>
+
+<div class="qna" data-q="풍선이 종이를 들려면 쏠린 전하가 얼마나 되어야 하나요?">§1 의 숫자로 셉니다. 풍선의 전하는 실험 1 의 처음 값인 −<span id="n2Q"></span> nC 이고 풍선을 점으로 놓습니다. 종이는 한 변 <span id="n2a"></span> cm 이어서 풍선에 가까운 면이 <span id="n2r1"></span> cm, 먼 면이 <span id="n2r2"></span> cm 떨어져 있습니다. 쏠린 전하 ±s 가운데 가까운 면의 +s 가 받는 인력에서 먼 면의 −s 가 받는 척력을 뺀 것이 알짜 인력이어서 F = k Q s (1 ÷ r₁² − 1 ÷ r₂²) = <span id="n2h"></span> N/C × s 입니다. 이 인력이 종이 무게 <span id="n2w"></span> N 을 넘어야 뜨므로 s 는 적어도 <span id="n2s"></span> nC 여야 합니다. s = 1 nC 이면 인력이 <span id="n2f1"></span> 으로 무게의 <span id="n2x1"></span> 배라 들리고, s = 0.1 nC 이면 <span id="n2f2"></span> 으로 무게의 <span id="n2x2"></span> 배라 들리지 않습니다. 쏠린 전하가 실제로 얼마인지는 이 장에서 재지 않았으므로 이것은 「s 가 이만큼은 되어야 뜬다」는 조건입니다. 풍선을 종이에 더 가까이 가져가면 r₁ 이 줄어 인력이 빠르게 늘어납니다.</div>
+<div class="bridge">두 전하 사이의 힘은 정해졌습니다. 이제 전하가 셋 이상이면 어떻게 될까요? 세 번째 전하가 들어오면 앞의 두 전하 사이의 힘이 달라질까요? §3 에서 그 물음에 답합니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>전하가 셋이면 — 중첩</h2>
+<div class="bridge">§2 는 전하 둘 사이의 힘을 정했습니다. 이 절은 세 번째 전하가 들어왔을 때 앞의 두 전하 사이의 힘이 달라지는지를 묻고, 여러 전하가 한 전하에 주는 힘을 어떻게 더하는지를 정합니다.</div>
+<p>전하 A 와 B 사이의 힘이 §2 의 식으로 정해져 있다고 합시다. 곁에 전하 C 를 가져다 놓으면 A 와 B 사이의 힘은 달라질까요? 이것은 식으로 알 수 있는 것이 아니라 재어 보아야 하는 물음이고, 재어 보면 <b>달라지지 않습니다</b>. 그러므로 B 가 A 에게 주는 힘, C 가 A 에게 주는 힘은 각자 쿨롱 법칙으로 따로 구하고, A 가 받는 힘은 그 둘을 벡터로 더한 것입니다(2장의 알짜 힘). 여러 힘이 서로 영향을 주지 않고 겹쳐 더해지는 이 사실을 <b>중첩</b>(superposition, 겹쳐 놓는다는 뜻)이라 부릅니다. 쿨롱 법칙과는 따로 측정으로 확인된 사실이고, 이 장은 증명하지 않고 받아들입니다.</p>
+<div class="eq">
+  <span class="eqlab">여러 전하가 한 전하에 주는 힘</span>
+  <math display="block"><mrow><msub><mi>𝐅</mi><mtext>알짜</mtext></msub><mo>=</mo><msub><mi>𝐅</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>𝐅</mi><mtext>B</mtext></msub><mo>+</mo><mo>⋯</mo></mrow></math>
+  <span class="note"><span style="display:block">각 항은 그 전하 하나가 주는 힘으로, §2 의 크기와 방향입니다. 더하기는 벡터의 더하기(성분끼리 더하기)입니다.</span></span>
+</div>
+<p>같은 부호의 두 고정 전하 한가운데에 같은 부호의 전하 하나를 놓으면 어떻게 될까요? 가운데에서는 양쪽 힘이 크기가 같고 방향이 반대여서 합이 0 이고, 전하는 그 자리에서 움직이지 않습니다. 그렇다면 조금 어긋난 자리에서는 어떻게 될지는 계산해 봐야 알 수 있습니다. 아래 실험에서 직접 확인합니다.</p>
+
+<div class="lab" id="Lab3">
+  <p class="labtitle">실험 3 · 두 고정 전하 사이에 놓은 전하 하나</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(고정 전하 둘이 +2 μC, 움직이는 전하 C 가 +1 μC, 출발 자리 x = <span id="n3x"></span> m)에서 C 는 가운데를 중심으로 좌우로 왕복합니다. 읽기 칸에서 C 가 가운데보다 오른쪽에 있을 때는 두 힘의 합이 왼쪽(가운데 쪽)을, 왼쪽에 있을 때는 오른쪽을 향하는 것을 읽습니다.</li>
+      <li>출발 자리를 x = 0, y = 0 으로 놓으면 두 힘이 정확히 지워져 C 는 가만히 있습니다. y 를 0.05 m 로만 옮겨도 C 는 곧 위쪽으로 멀리 달아납니다. 가로 방향으로 어긋나면 되돌아오고 세로 방향으로 어긋나면 달아나는 것을 보세요.</li>
+      <li>C 를 −1 μC 로 바꾸면 두 전하 쪽으로 끌려가 닿습니다.</li>
+    </ol></div>
+    <canvas id="c3" aria-label="가로선 위 양쪽에 고정된 두 전하 사이를 움직이는 전하의 자취. 움직이는 전하가 두 고정 전하에서 받는 힘과 그 합이 화살표로 그려진다"></canvas>
+  <div class="ctrl"><label for="qa3">왼쪽 고정 전하 q<sub>A</sub> (μC)</label><input type="range" id="qa3" min="-4" max="4" step="0.5" value="2"><output id="qa3o"></output></div>
+  <div class="ctrl"><label for="qb3">오른쪽 고정 전하 q<sub>B</sub> (μC)</label><input type="range" id="qb3" min="-4" max="4" step="0.5" value="2"><output id="qb3o"></output></div>
+  <div class="ctrl"><label for="qc3">움직이는 전하 C 의 전하 (μC)</label><input type="range" id="qc3" min="-2" max="2" step="0.5" value="1"><output id="qc3o"></output></div>
+  <div class="ctrl"><label for="x3">C 의 출발 자리 x (m)</label><input type="range" id="x3" min="-0.4" max="0.4" step="0.01" value="0.25"><output id="x3o"></output></div>
+  <div class="ctrl"><label for="y3">C 의 출발 자리 y (m)</label><input type="range" id="y3" min="0" max="0.6" step="0.01" value="0"><output id="y3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p3b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p3c">↺ 처음으로</button>
+    <button type="button" id="p3d">처음 값으로 (+2, +2, +1 μC, x 0.25, y 0)</button>
+    <button type="button" id="p3e">정확히 가운데 (x 0, y 0)</button>
+    <button type="button" id="p3f">가운데에서 위로 0.05 m</button>
+    <button type="button" id="p3g">C 를 −1 μC 로</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--p)"></span>A 가 C 에 주는 힘</span>
+    <span><span class="sw" style="background:var(--d)"></span>B 가 C 에 주는 힘</span>
+    <span><span class="sw" style="background:var(--f)"></span>둘의 합(알짜 힘)</span>
+    <span>1 N 이 100 px, 120 px 을 넘으면 120 px 로 자름 · 점선은 C 가 지나간 자취</span>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">A 와 B 는 x = −0.50 m, +0.50 m 에 고정되어 있고, C 의 질량은 100 g 입니다. C 는 가만히 놓았다가 두 전하의 힘만으로 움직이고, 마찰과 공기 저항은 넣지 않았습니다. 고정 전하에 5 cm 안으로 다가가거나 화면 밖으로 나가면 잠시 뒤 처음부터 다시 시작합니다. 길이가 가로·세로 같은 비율로 그려져 있습니다.</p>
+</div>
+
+<div class="bridge">힘은 이제 전하가 여러 개여도 계산할 수 있습니다. 그런데 계산해 보면 같은 자리라도 놓은 전하가 +1 μC 이냐 +2 μC 이냐에 따라 힘이 달라집니다. 힘이 놓인 전하의 몫과 자리의 몫을 섞고 있다는 뜻입니다. 자리의 몫만 뽑아 낼 수는 없을까요? §4 에서 그것을 이름 붙입니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>자리의 성질로 바꿉니다 — 전기장과 전기력선</h2>
+<div class="bridge">§3 은 힘이 놓은 전하의 크기에 따라 달라진다는 점을 남겼습니다. 이 절은 놓은 전하와 상관없이 그 자리가 정하는 것을 따로 떼어 이름을 붙이고, 그것을 그림으로 그리는 규칙을 정합니다.</div>
+<p>같은 자리에 +1 nC 를 놓았을 때 받는 힘이 F 이면 +2 nC 를 놓았을 때는 2F 입니다(§2 의 식에서 q 에 비례). 힘을 놓은 전하로 나누면 둘 다 F 로 같아집니다. 놓은 전하가 무엇이든 그 자리에서 정해지는 양이 하나 있다는 뜻입니다. 이 양에 이름을 붙입니다. 자리를 살피려고 그 자리에 놓아 보는 전하를 <b>시험 전하</b>(test charge)라 부르고, 시험 전하 q 를 놓았을 때 받는 힘 𝐅 를 q 로 나눈 것을 그 자리의 <b>전기장</b>(electric field)이라 합니다. 이 장에서 글자 E 는 전기장 하나뿐입니다. 앞 장에서 에너지를 E 로 쓴 곳이 있지만 이 장은 에너지를 글자 없이 낱말로만 씁니다.</p>
+<div class="eq">
+  <span class="eqlab">전기장의 정의</span>
+  <math display="block"><mrow><mi>𝐄</mi><mo>=</mo><mfrac><mrow><mi>𝐅</mi></mrow><mrow><mi>q</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">단위는 N/C 입니다. 𝐅 는 시험 전하 q 가 그 자리에서 받는 힘이고, 𝐄 의 방향은 + 시험 전하가 받는 힘의 방향입니다. − 시험 전하는 𝐄 와 반대 방향의 힘을 받습니다. 힘이 있는 자리 전체를 두고 「장」(field)이라 부릅니다.</span></span>
+</div>
+<p>점전하 Q(장을 만드는 쪽의 전하, q 는 장 속에 놓는 쪽의 전하)가 만드는 장은 쿨롱 법칙을 시험 전하 q 로 나누면 곧바로 나옵니다. 거리 r 인 자리에서 크기는 E = k|Q| ÷ r² 이고, Q 가 + 이면 방향이 Q 에서 멀어지는 쪽, − 이면 Q 로 향하는 쪽입니다. 반대로 장이 𝐄 인 자리에 전하 q 를 놓으면(장을 만든 전하들이 제자리에 있을 때) 정의를 거꾸로 읽어 𝐅 = q𝐄 의 힘을 받습니다. 이 식 하나가 이 장의 나머지에서 거의 모든 것을 해 줍니다. 7장에서 중력을 지구가 만드는 장의 세기 g 로 말했던 것과 같은 길입니다. 여러 전하의 장은 §3 의 중첩에 따라 각 전하가 만드는 장을 벡터로 더합니다.</p>
+<p>시험 전하는 얼마나 작아야 할까요? 기준은 정해진 수가 아니라 「장을 만든 원래 전하들을 움직이지 않을 만큼」입니다. 시험 전하가 크면 그것이 원래 전하들을 밀고 당겨 배치를 바꾸고, 그러면 재려던 장 자체가 달라집니다. 그래서 실제로 장을 잴 때는 시험 전하가 원래 전하보다 훨씬 작아야 합니다. 이 장의 실험 4 는 원래 전하 둘을 제자리에 붙들어 둔 것으로 놓으므로 시험 전하를 ±3 nC 까지 올려도 장은 시험 전하와 상관없이 같습니다.</p>
+<p>장이 정말 있는 것일까요, 힘을 셈하는 방편일까요? 정지한 전하만 있을 때는 두 말이 같은 값을 내므로 구별되지 않습니다. 전하가 움직이면 장이 빛이 되어 퍼져 나가는 모습을 보게 되고, 그것은 21장의 이야기입니다. 이 장은 장을 「그 자리에서 정해지는 힘의 지도」로만 씁니다.</p>
+<p>장은 그림으로 그리기도 합니다. 점마다 화살표를 그리면 지도가 되고, 이어서 화살표를 따라 한 줄로 이은 선이 <b>전기력선</b>입니다. 규칙은 다섯입니다. 1) 선의 접선 방향이 그 자리 장의 방향입니다. 2) 선은 + 전하에서 나와 − 전하에서 끝납니다. 3) 한 전하에서 나가거나 들어오는 선의 수는 그 전하의 크기에 비례하게 그립니다(이 장은 1 μC 당 8 개). 4) 선은 서로 교차하지 않습니다(한 자리에 장의 방향은 하나뿐이어서). 5) 선이 촘촘한 곳이 센 장이라는 느낌을 주지만, 평면에 그린 그림이어서 촘촘함이 세기에 정확히 비례하지는 않습니다. 이 다섯 번째 한계가 14장에서 입체로 다시 다뤄집니다.</p>
+
+<div class="lab" id="Lab4">
+  <p class="labtitle">실험 4 · 두 전하의 장 지도와 전기력선</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(왼쪽 +2 μC, 오른쪽 −2 μC)에서 화살표 지도는 + 에서 나와 − 로 들어가는 모양이고, 전기력선 <span id="n4n"></span> 개가 모두 − 로 들어갑니다. 읽기 칸의 「나간 선」 줄이 이것을 셉니다.</li>
+      <li>「둘 다 +2 μC」 단추를 누르면 두 전하 사이 한가운데 가까운 곳에서 장이 거의 0 이 되고 선이 서로 비껴 갑니다. 읽기 칸에서 재는 자리를 가운데(x 0, y 0)에 놓으면 장이 0 인지 읽습니다.</li>
+      <li>재는 자리의 시험 전하를 +1 nC 에서 +2 nC 로, 또 −1 nC 로 바꿔 보세요. 시험 전하가 바뀌면 힘은 바뀌지만 힘을 전하로 나눈 장은 그대로이고, 힘은 − 전하에서 반대로 걸립니다.</li>
+    </ol></div>
+    <canvas id="c4" aria-label="두 점전하가 만드는 전기장의 화살표 지도와 전기력선. 재는 자리의 시험 전하가 받는 힘과 전기장이 굵은 화살표로 그려진다"></canvas>
+  <div class="ctrl"><label for="qa4">왼쪽 전하 (μC)</label><input type="range" id="qa4" min="-3" max="3" step="0.5" value="2"><output id="qa4o"></output></div>
+  <div class="ctrl"><label for="qb4">오른쪽 전하 (μC)</label><input type="range" id="qb4" min="-3" max="3" step="0.5" value="-2"><output id="qb4o"></output></div>
+  <div class="ctrl"><label for="qt4">재는 자리의 시험 전하 (nC)</label><input type="range" id="qt4" min="-3" max="3" step="0.5" value="1"><output id="qt4o"></output></div>
+  <div class="ctrl"><label for="px4">재는 자리 x (m)</label><input type="range" id="px4" min="-1.5" max="1.5" step="0.05" value="0"><output id="px4o"></output></div>
+  <div class="ctrl"><label for="py4">재는 자리 y (m)</label><input type="range" id="py4" min="-0.8" max="0.8" step="0.05" value="0.4"><output id="py4o"></output></div>
+  <div class="btns">
+    <button type="button" id="p4d">처음 값으로 (+2, −2 μC, 시험 +1 nC, x 0, y 0.4)</button>
+    <button type="button" id="p4e">둘 다 +2 μC</button>
+    <button type="button" id="p4f">둘 다 −2 μC</button>
+    <button type="button" id="p4g">+3 μC 와 −1 μC</button>
+    <button type="button" id="p4h">재는 자리를 가운데(0, 0)로</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>+ 전하</span>
+    <span><span class="sw" style="background:var(--b)"></span>− 전하</span>
+    <span><span class="sw" style="background:var(--ax)"></span>화살표 지도(방향만, 진할수록 센 장)</span>
+    <span><span class="sw" style="background:var(--f)"></span>전기력선</span>
+    <span><span class="sw" style="background:var(--p)"></span>시험 전하가 받는 힘</span>
+    <span><span class="sw" style="background:var(--d)"></span>그 자리의 전기장 𝐄</span>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">멈춰 있는 그림입니다(멈춤·한 칸·처음으로 단추는 없습니다). 지도의 화살표는 격자(간격 0.2 m)마다 +1 nC 의 시험 전하가 받는 힘을 두 전하에서 실제로 더해 시험 전하로 나눈 방향이고, 색의 진하기는 장이 5 × 10⁴ N/C 일 때 가장 진합니다(그보다 센 곳도 같은 진함). 굵은 화살표는 1 × 10⁴ N/C 가 40 px, 같은 비율로 그렸고 130 px 을 넘으면 130 px 로 자릅니다. 화살표는 전하에서 12 cm 안의 격자점을 그리지 않고, 재는 자리가 전하에서 7 cm 안이면 계산하지 않습니다(점전하 모형은 닿기 전까지만 다룹니다).</p>
+</div>
+
+<div class="qna" data-q="전기력선이 실제로 공간에 그려져 있나요?">아닙니다. 전기력선은 장의 방향을 읽기 쉽게 그린 그림이고, 선의 수나 간격은 그리는 사람의 약속이어서 이 장은 한 전하에서 1 μC 당 8 개로 정했습니다. 선이 가리키는 장도 이 장에서는 「그 자리에 전하를 놓으면 받을 힘의 지도」로 쓰는 계산 도구입니다. 장이 힘을 셈하는 방편을 넘어 에너지를 나르며 실제로 있는지는 21장에서 봅니다.</div>
+<div class="bridge">점전하의 장은 정해졌습니다. 전하가 막대나 고리처럼 길게 퍼져 있는 경우는 어떨까요? §2 의 식은 점전하만 말하는데, 퍼진 전하는 자리마다 거리가 다릅니다. §5 에서 조각으로 나눠 풉니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>막대 모양 전하의 장 — 조각 합</h2>
+<div class="bridge">§4 의 E = k|Q| ÷ r² 은 점전하의 장입니다. 이 절은 전하가 길게 퍼진 몸이 만드는 장을, 몸을 작은 조각으로 나눠 각 조각을 점전하로 보고 중첩으로 더해서 구합니다.</div>
+<p>길이 L(5장의 각운동량 L 과 다른 양입니다) 인 막대에 전하 Q 가 고르게 퍼져 있다고 합시다. 막대는 점이 아니어서 막대 위 자리마다 재는 자리까지의 거리가 다릅니다. 그러니 §4 의 식에 거리 하나를 넣을 수가 없습니다. 이 막힘을 푸는 길이 있습니다. 막대를 N 개(조각의 수를 글자 N 으로 쓰며, N/C 의 단위 N 과는 다른 글자입니다)의 짧은 조각으로 나누면 조각 하나는 점으로 볼 수 있고, 조각 하나의 전하는 Q ÷ N 입니다. 그러면 조각마다 §4 의 점전하 장을 구해 §3 의 중첩으로 벡터로 더하면 됩니다. 조각을 더 잘게 나눌수록 점으로 보는 어림이 좋아집니다.</p>
+<p>막대의 길이 한 칸이 가진 전하 λ = Q ÷ L 을 <b>선전하 밀도</b>라 부릅니다(단위 C/m). 이 λ 는 9장의 파장 λ 와 다른 양입니다. 아래 실험은 막대 가운데에서 수직으로 거리 d(§7 의 d 와 다른 양입니다) 만큼 떨어진 자리의 장을 조각 합으로 구합니다. 막대를 이렇게 나눌 때 조각 수 N 이 늘면 합이 어떤 값에 다가가는데, 그 값은 수학이 알려 주는 닫힌 식으로도 쓸 수 있습니다. 이 식을 이끄는 데는 이 책이 다루지 않는 수학이 필요하므로 증명하지 않고 받아들입니다. 이 장에서 장의 정의는 조각 합이고, 닫힌 식은 조각을 끝없이 잘게 했을 때 합이 다가가는 값을 한 줄로 쓴 것입니다. 그래서 아래 실험은 닫힌 식이 맞는지를 증명하는 것이 아니라, 조각 수를 늘릴 때 합이 그 값에 다가가는지를 숫자로 확인합니다.</p>
+<div class="eq">
+  <span class="eqlab">막대 가운데 수직선 위의 장 (조각을 끝없이 잘게 나눈 값)</span>
+  <math display="block"><mrow><mi>E</mi><mo>=</mo><mfrac><mrow><mi>k</mi><mo>&#x2062;</mo><mi>Q</mi></mrow><mrow><mi>d</mi><mo>&#x2062;</mo><msqrt><mrow><msup><mi>d</mi><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><mi>L</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">Q 는 막대의 전체 전하(양수로 둡니다), L 은 길이, d 는 막대 가운데에서 재는 자리까지의 수직 거리입니다. 방향은 막대에서 멀어지는 쪽입니다.</span></span>
+</div>
+<p>이 식에서 두 극단을 읽을 수 있습니다. d 가 L 보다 훨씬 크면 근호 속이 d² 에 가까워져 E ≈ k Q ÷ d² 이고, 먼 곳에서는 막대가 점전하처럼 보인다는 뜻입니다. d 가 L 보다 훨씬 작으면 근호 속이 (L/2)² 에 가까워지고 E ≈ 2 k Q ÷ (d L) = 2 k λ ÷ d 입니다. 아주 긴 선 가까이에서는 장이 거리의 제곱이 아니라 거리에 반비례합니다. 점전하의 1 ÷ r² 과 다른 이 모양은 14장에서 까닭을 알게 됩니다.</p>
+<p>조각 수가 적으면 어림이 거칠어서 조각 합이 닫힌 식에서 꽤 벗어나는데, 벗어나는 쪽도 조각 수에 따라 바뀝니다. 조각 하나의 전하를 그 조각 가운데 한 점에 모은 셈이기 때문입니다. 아래 표는 L = 2.0 m, d = 0.5 m 에서 조각이 하나뿐이면(막대 전체의 전하를 재는 자리에서 가장 가까운 한 점에 모은 셈) 닫힌 식보다 훨씬 크게, 조각이 둘이면 가운데보다 먼 두 점에 나눠 놓은 셈이라 작게 나오고, 조각을 늘릴수록 어긋남이 줄어드는 모습입니다. 어긋남은 (조각 합 − 닫힌 식) ÷ 닫힌 식이고, + 는 조각 합이 더 크다는 뜻입니다. 오른쪽 열의 긴 막대(L = 4.0 m, d = 0.1 m)는 재는 자리가 막대에 가까워서 같은 조각 수에서도 어긋남이 더 오래 남습니다.</p>
+<div id="t5tab"></div>
+
+<div class="lab" id="Lab5">
+  <p class="labtitle">실험 5 · 막대를 조각으로 나눠 더하기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(L = 2.0 m, d = 0.5 m, 조각 <span id="n5N"></span> 개)에서 조각 합 <span id="n5s"></span> 이 닫힌 식의 <span id="n5c"></span> 과 1 % 안에서 맞습니다. 조각 수를 1 로 내리면 막대 전체를 가운데 점 하나로 보게 되어 값이 <span id="n5p"></span> 이 되고, 이 값은 닫힌 식과 1 % 안으로 맞지 않습니다.</li>
+      <li>조각 수를 1, 2, 4, 8 로 늘리며 읽기 칸의 「조각 합 − 닫힌 식」 줄을 보세요. 위 표처럼 부호가 + 에서 − 로 바뀌면서 크기가 줄어듭니다.</li>
+      <li>「긴 막대 가까이」 단추는 막대를 L = 4.0 m, d = 0.1 m 로 놓고 조각 수를 200 으로 맞춥니다. 합이 점전하의 값 k Q ÷ d² 와 크게 다르고 2 k λ ÷ d 에 가깝습니다. 이 막대에서 조각 수를 40 으로 내리면 차이가 <span id="n5a"></span> 로 「1 % 밖」이 뜨고, 200 으로 올리면 <span id="n5b"></span> 입니다. 재는 자리가 막대에 가까울수록 조각을 더 잘게 나눠야 하기 때문입니다. 반대로 L = 0.2 m, d = 2.0 m 로 놓으면 점전하의 값과 같아집니다.</li>
+    </ol></div>
+    <canvas id="c5" aria-label="가로 막대를 조각으로 나눈 그림. 막대 가운데 위의 한 점에서 각 조각까지 힘의 방향이 화살표로 그려지고 합 화살표는 위쪽을 향한다"></canvas>
+  <div class="ctrl"><label for="L5">막대의 길이 L (m)</label><input type="range" id="L5" min="0.2" max="4" step="0.1" value="2"><output id="L5o"></output></div>
+  <div class="ctrl"><label for="d5">막대 가운데에서 재는 자리까지의 수직 거리 d (m)</label><input type="range" id="d5" min="0.1" max="2" step="0.1" value="0.5"><output id="d5o"></output></div>
+  <div class="ctrl"><label for="N5">조각 수 N (개)</label><input type="range" id="N5" min="1" max="200" step="1" value="40"><output id="N5o"></output></div>
+  <div class="btns">
+    <button type="button" id="p5d">처음 값으로 (L 2.0 m, d 0.5 m, 조각 40 개)</button>
+    <button type="button" id="p5e">조각 1 개</button>
+    <button type="button" id="p5f">조각 4 개</button>
+    <button type="button" id="p5g">긴 막대 가까이 (4.0 m, 0.1 m)</button>
+    <button type="button" id="p5h">짧은 막대 멀리 (0.2 m, 2.0 m)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>조각 하나(+)</span>
+    <span><span class="sw" style="background:var(--p)"></span>조각 하나가 재는 자리에 만드는 장(방향만, 조각이 20 개를 넘으면 20 개만 그림)</span>
+    <span><span class="sw" style="background:var(--f)"></span>전부 더한 장(1 × 10³ N/C 이 50 px)</span>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">멈춰 있는 그림입니다(멈춤·한 칸·처음으로 단추는 없습니다). 막대 전체의 전하는 Q = +2.0 μC 로 고정하고 고르게 퍼져 있다고 둡니다. 조각은 길이가 같고, 조각의 전하는 모두 점전하로 봅니다. 길이가 가로·세로 같은 비율로 그려져 있습니다.</p>
+</div>
+
+<div class="bridge">전하가 퍼져 있어도 조각으로 나눠 더하면 장을 구합니다. 이제 장을 알면 그 자리에 놓인 전하가 어떻게 움직이는지가 보입니다. 그중 가장 단순한 경우, 장이 어디서나 똑같은 곳을 §6 에서 봅니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>균일한 장 속의 전하 — 1장의 포물선이 돌아옵니다</h2>
+<div class="bridge">§4 에서 F = qE 를 얻었습니다. 이 절은 장이 어디서나 같은 곳에 전하를 쏘아 넣으면 어떻게 움직이는지를 2장의 F = ma 와 1장의 포물선으로 풉니다.</div>
+<p>크기가 같은 금속판 두 장을 서로 마주 보게 평행하게 놓고 위판에 +, 아랫판에 − 의 전하를 모아 두면 두 판 사이에는 위에서 아래로 향하는 장이 생깁니다. 판 가장자리에서 멀고 두 판 사이의 간격이 판 크기보다 훨씬 작으면 이 장은 어디서나 거의 같은 세기와 방향이라고 볼 수 있습니다. 왜 그렇게 되는지는 14장에서 알아보고, 이 절에서는 판 사이의 장이 크기 E 로 일정하고 가장자리의 휨은 없다고 두는 약속으로 씁니다. 이런 장을 <b>균일한 전기장</b>이라 합니다.</p>
+<p>전하 q, 질량 m 인 입자가 이 장 속에 있으면 𝐅 = q𝐄 의 힘을 받고, 장이 어디서나 같으므로 이 힘은 자리에 상관없이 일정합니다. 2장의 둘째 법칙에서 가속도 a = qE ÷ m 이 일정합니다. 가속도가 일정하고 방향이 처음 속도와 직각이면 1장 §6 의 포물선 운동입니다. 가로로는 힘이 없어 같은 속력으로 가고, 세로로는 일정한 가속도로 휩니다. 중력 g 가 하던 자리를 qE ÷ m 이 맡았을 뿐입니다. 판에 들어가 시간 t 가 지난 뒤 장 방향으로 옮겨 간 거리는 ½ a t² 이고 판의 길이(이 절의 L 은 판의 길이로 §5 의 막대 길이 L 과 다른 양입니다)를 지나는 시간은 t = L ÷ v₀ 입니다. + 전하는 장 방향(− 판 쪽)으로, − 전하는 반대쪽(+ 판 쪽)으로 휩니다.</p>
+<div class="eq">
+  <span class="eqlab">판을 지나며 장 방향으로 옮겨 간 거리</span>
+  <math display="block"><mrow><mi>y</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>a</mi><mo>&#x2062;</mo><msup><mi>t</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mfrac><mrow><mo stretchy="false">|</mo><mi>q</mi><mo stretchy="false">|</mo><mo>&#x2062;</mo><mi>E</mi></mrow><mrow><mi>m</mi></mrow></mfrac><mo>&#x2062;</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><mi>L</mi></mrow><mrow><msub><mi>v</mi><mn>0</mn></msub></mrow></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+  <span class="note"><span style="display:block">처음 속도 v₀ 는 장에 직각이고, L 은 판의 길이입니다. 판 안에서 가로 속력이 변하지 않는다는 것이 t = L ÷ v₀ 의 바탕입니다.</span></span>
+</div>
+<p>이 가속도에서 입자의 무게는 어떻게 되었을까요? 전자(질량 9.11 × 10⁻³¹ kg, 전하 −e)가 E = 10 kN/C 의 장에 있다면 전기력은 e × E = <span id="n6f"></span> N 이고 무게 m g = <span id="n6w"></span> N 이어서 무게는 전기력의 <span id="n6x"></span> 배밖에 되지 않습니다. 그래서 이 절의 실험은 전기력만 넣고 무게는 넣지 않습니다. 앞 절의 풍선과 종이처럼 질량이 크고 전하가 작은 몸에서는 무게를 빼면 안 됩니다. 입자의 속력이 빛의 속력의 10 분의 1 에 가까워지면 이 계산에서 고쳐야 할 것이 생기는데, 그것은 26장에서 다룹니다. 아래 실험의 속력은 그 아래로만 둡니다.</p>
+
+<div class="lab" id="Lab6">
+  <p class="labtitle">실험 6 · 두 금속판 사이로 쏘아 넣은 전하</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(전자, 장 10 kN/C, 속력 20 × 10⁶ m/s)에서 전자는 위의 + 판 쪽으로 휘어 판을 지나 나갑니다. 판을 빠져나갈 때 위로 옮겨 간 거리는 <span id="n6y"></span> mm 이고, 읽기 칸이 식 ½ a t² 과 ✓ 로 견줍니다.</li>
+      <li>「양성자」 단추를 누르면 전하가 +e 이고 질량이 전자의 1836 배여서 아래 − 판 쪽으로 아주 조금 휩니다. 휜 정도가 전자의 1836 분의 1 이라는 것을 읽기 칸에서 읽습니다.</li>
+      <li>전하를 0 으로 놓으면 휘지 않고 곧게 나갑니다. 장 막대를 줄이면 덜 휘고, 속력 막대를 올려도 덜 휩니다(판 안에 머무는 시간이 짧아져서). 장을 30 kN/C, 속력을 3 × 10⁶ m/s 로 놓으면 전자가 판에 닿아 멈춥니다.</li>
+    </ol></div>
+    <canvas id="c6" aria-label="수평으로 놓인 두 금속판 사이로 전하가 왼쪽에서 들어와 포물선을 그리며 휘는 그림. 위판이 +, 아랫판이 −이고 판 사이의 장은 아래를 향한다"></canvas>
+  <div class="ctrl"><label for="E6">판 사이의 전기장 E (kN/C)</label><input type="range" id="E6" min="1" max="30" step="1" value="10"><output id="E6o"></output></div>
+  <div class="ctrl"><label for="v6">들어갈 때의 속력 v₀ (10⁶ m/s)</label><input type="range" id="v6" min="3" max="29" step="1" value="20"><output id="v6o"></output></div>
+  <div class="ctrl"><label for="n6">입자의 전하 (기본 전하 e 의 정수 배)</label><input type="range" id="n6" min="-3" max="3" step="1" value="-1"><output id="n6o"></output></div>
+  <div class="ctrl"><label for="m6">입자의 질량 (전자 질량의 배수)</label><input type="range" id="m6" min="1" max="2000" step="1" value="1"><output id="m6o"></output></div>
+  <div class="btns">
+    <button type="button" id="p6a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p6b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p6c">↺ 처음으로</button>
+    <button type="button" id="p6d">처음 값으로 (전자, 10 kN/C, 20 × 10⁶ m/s)</button>
+    <button type="button" id="p6e">양성자 (+e, 1836 배)</button>
+    <button type="button" id="p6f">전자 질량에 +e</button>
+    <button type="button" id="p6g">전하 0</button>
+    <button type="button" id="p6h">전자가 판에 닿음 (30 kN/C, 3 × 10⁶ m/s)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>+ 판</span>
+    <span><span class="sw" style="background:var(--b)"></span>− 판</span>
+    <span><span class="sw" style="background:var(--f)"></span>입자의 자취</span>
+    <span><span class="sw" style="background:var(--p)"></span>입자가 받는 힘 q𝐄 (방향만, 힘이 0 이면 없음)</span>
+    <span>가로·세로 같은 비율로 그렸습니다(판 길이 5.0 cm, 간격 2.0 cm).</span>
+  </div>
+  <div class="read" id="r6"></div>
+  <p class="where">판 사이에만 장이 있고 그 바깥은 장이 0 이라고 둡니다. 화면에서는 판 안을 지나는 시간이 늘 3 초가 되도록 시간을 크게 늘려 보여 주고, 읽기 칸의 시간은 실제 시간(ns = 10⁻⁹ s)입니다. 입자는 판 가운데 높이에서 들어옵니다. 판 밖으로 4 cm 더 나가거나 판에 닿으면 잠시 뒤 처음부터 다시 시작합니다.</p>
+</div>
+
+<div class="qna" data-q="옛날 브라운관 TV 는 이 원리를 어떻게 썼나요?">전자를 쏘아 보내는 길 옆에 평행판을 놓고, 판에 거는 전하의 크기를 바꾸면 장 E 가 바뀌어 전자가 휘는 정도가 바뀝니다. 휨의 크기가 ½ (e × E ÷ m)(L ÷ v₀)² 이므로 E 로 화면에 닿는 높이를 정할 수 있습니다. 위아래용 판과 좌우용 판 한 쌍씩으로 화면의 한 점을 정해 한 줄씩 그렸습니다.</div>
+<div class="bridge">전하를 쏘아 넣어 휘는 정도를 읽는 것은 장의 세기를 재는 방법이기도 합니다. 이 장의 본문은 여기서 끝납니다. 이어지는 두 심화 절은 전하 한 쌍이 장 속에서 받는 토크와 고리 축 위의 장입니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 · 전기 쌍극자 — 알짜 힘은 0 이고 토크만 남습니다</h2>
+<div class="bridge">§1 에서 편극이라 부르고 §2 에서 종잇조각 안의 전하가 쏠려 + 와 − 한 쌍이 된다고만 말했습니다. 이 절은 크기가 같고 부호가 반대인 전하 한 쌍이 균일한 장 속에서 받는 힘과 5장의 토크를 구하고, 8장의 진동과 만나는 것을 봅니다.</div>
+<p>같은 크기 q 의 + 전하와 − 전하가 거리 d(두 전하 사이의 거리로 §5 의 d 와 다른 양입니다) 만큼 떨어져 막대 양 끝에 붙은 것을 <b>전기 쌍극자</b>(dipole, 극이 둘이라는 뜻)라 하고, 크기 p = q d 를 <b>쌍극자 모멘트</b>(4장의 운동량 p, 10~12장의 압력 P 와 다른 양입니다), 방향을 − 에서 + 로 향하는 쪽으로 정합니다. 이것을 균일한 장 𝐄 속에 놓습니다. + 끝은 qE 의 힘을 장 방향으로 받고 − 끝은 크기가 같은 힘을 반대 방향으로 받습니다. 두 힘을 더하면 0 이므로 막대 전체의 중심은 밀리지 않습니다. 그러나 두 힘은 막대를 돌리려 합니다. 5장 §3 에서 토크는 힘 × 지레 팔이었습니다. 쌍극자와 장 사이의 각이 θ 이면 중심에서 각 끝까지의 지레 팔이 (d ÷ 2) sin θ 이고 두 토크가 같은 쪽으로 돌려서 더해집니다.</p>
+<div class="eq">
+  <span class="eqlab">균일한 장 속 쌍극자의 토크</span>
+  <math display="block"><mrow><mi>τ</mi><mo>=</mo><mn>2</mn><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mi>q</mi><mo>&#x2062;</mo><mi>E</mi><mo stretchy="false">)</mo></mrow><mo>&#x2062;</mo><mfrac><mrow><mi>d</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>sin</mi><mi>θ</mi><mo>=</mo><mi>p</mi><mo>&#x2062;</mo><mi>E</mi><mo>&#x2062;</mo><mi>sin</mi><mi>θ</mi></mrow></math>
+  <span class="note"><span style="display:block">토크는 쌍극자를 장 방향으로 돌려 θ 를 줄이는 쪽입니다. θ = 0(나란히 놓임)에서 토크가 0 이고 그 자리가 안정한 자리입니다.</span></span>
+</div>
+<p>쌍극자의 돌림 운동은 5장의 τ = I α 를 따릅니다. 두 끝에 질량 m 이 하나씩 있다면 중심 축에 대한 관성 모멘트(5장 §4, 4장의 충격량 I 와 다른 양입니다)는 I = 2 m (d ÷ 2)² 입니다. θ 가 작으면 sin θ ≈ θ 라서 α = −(pE ÷ I) θ 가 되어 8장의 되돌려 주는 힘이 θ 에 비례하는 왕복과 같은 모양이 됩니다. 그러므로 주기는 8장 §2 에서 얻은 식과 같은 모양입니다. 작은 각 근사가 몇 도까지 맞는지는 8장 §4 의 진자에서 이미 쟀습니다. <div class="eq">
+  <span class="eqlab">작은 각에서 쌍극자의 왕복 주기</span>
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mrow><mfrac><mrow><mi>I</mi></mrow><mrow><mi>p</mi><mo>&#x2062;</mo><mi>E</mi></mrow></mfrac></mrow></msqrt></mrow></math>
+  <span class="note"><span style="display:block">관성 모멘트 I 가 클수록 느리고, 토크를 만드는 p E 가 클수록 빠릅니다. 마찰은 넣지 않은 값입니다.</span></span>
+</div>
+<p>마찰이 없으면 쌍극자는 장 방향을 중심으로 영원히 왕복하고, 주변과 부딪혀 마찰이 있으면 왕복이 줄다가 장 방향에 멎습니다.</p>
+<p>이 절의 장은 균일한 장입니다. 장이 자리마다 달라서 + 끝과 − 끝이 받는 힘의 크기가 다르면 알짜 힘이 0 이 아니어서, 쌍극자는 센 장 쪽으로 끌려갑니다. §2 의 종잇조각이 풍선 쪽으로 끌려가는 것이 이 경우입니다. 물 분자도 + 쪽과 − 쪽이 한쪽으로 치우친 쌍극자여서, 장 속에서 장 방향으로 돌아 정렬하려 합니다.</p>
+
+<div class="lab" id="Lab7">
+  <p class="labtitle">실험 7 · 균일한 장 속에서 쌍극자가 도는 모습</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(장 10 kN/C, 처음 각 20°, 마찰 0)에서 쌍극자는 장 방향을 중심으로 좌우로 왕복합니다. 읽기 칸에서 두 끝이 받는 힘의 합이 0 인지, 두 토크의 합이 p E sin θ 와 같은지를 계산 점검으로 읽습니다.</li>
+      <li>마찰 0 에서 10 초쯤 지나면 읽기 칸이 잰 주기를 보입니다. 처음 값(20°)에서는 작은 각 식과 몇 % 다른지만 읽고 ✓ 는 달지 않습니다(✓ 는 처음 각이 10° 이하일 때만). 「처음 각 5°」 단추를 누르면 1 % 안에서 같다는 ✓ 가 달리고, 처음 각을 100° 로 놓으면 주기가 눈에 띄게 길어집니다.</li>
+      <li>마찰 막대를 올리면 왕복이 줄어 장 방향에서 멎습니다. 읽기 칸의 「마찰 토크」 줄이 그 몫입니다.</li>
+    </ol></div>
+    <canvas id="c7" aria-label="오른쪽을 향한 균일한 전기장 속에서 양 끝에 양전하와 음전하가 붙은 막대가 가운데 축을 중심으로 도는 그림. 두 끝이 받는 힘이 화살표로 그려진다"></canvas>
+  <div class="ctrl"><label for="E7">전기장 E (kN/C)</label><input type="range" id="E7" min="1" max="30" step="1" value="10"><output id="E7o"></output></div>
+  <div class="ctrl"><label for="t7">처음 각 θ₀ (도)</label><input type="range" id="t7" min="-170" max="170" step="5" value="20"><output id="t7o"></output></div>
+  <div class="ctrl"><label for="b7">마찰 계수 b (10⁻⁷ N·m·s)</label><input type="range" id="b7" min="0" max="6" step="0.5" value="0"><output id="b7o"></output></div>
+  <div class="btns">
+    <button type="button" id="p7a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p7b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p7c">↺ 처음으로</button>
+    <button type="button" id="p7d">처음 값으로 (10 kN/C, 20°, 마찰 0)</button>
+    <button type="button" id="p7e">처음 각 5°</button>
+    <button type="button" id="p7f">처음 각 100°</button>
+    <button type="button" id="p7g">마찰 넣기 (b 2.0)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>+ 끝</span>
+    <span><span class="sw" style="background:var(--b)"></span>− 끝</span>
+    <span><span class="sw" style="background:var(--p)"></span>그 끝이 받는 힘 qE (1 μN 이 60 px)</span>
+    <span><span class="sw" style="background:var(--ax)"></span>전기장 방향(오른쪽)</span>
+  </div>
+  <div class="read" id="r7"></div>
+  <p class="where">전하는 q = 1.0 nC, 끝 사이 거리는 d = 2.0 cm(p = q d = 2.0 × 10⁻¹¹ C·m), 끝마다 질량 1.0 g 이고, 막대는 가운데 축을 중심으로 수평한 면에서 돕니다(무게는 축이 받쳐 줍니다). 장은 오른쪽을 향하고 각 θ 는 쌍극자와 장 사이의 각으로 시계 반대 방향이 +입니다. 마찰은 주변이 돌림을 막는 토크 −b ω 하나만 넣었고 b = 0 이면 없습니다.</p>
+</div>
+
+<div class="bridge">쌍극자는 전하 둘의 이야기였습니다. 마지막 심화는 전하가 한 고리를 따라 퍼져 있을 때 고리 축 위의 장을 조각 합으로 구합니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>심화 · 고리 축 위의 장</h2>
+<div class="bridge">§5 는 막대 위의 전하를 조각으로 나눠 더했습니다. 이 절은 같은 길을 반지름 R 인 고리에서 가서, 고리의 축 위에서는 조각 합이 대칭 덕분에 아주 간단해진다는 것을 봅니다.</div>
+<p>반지름 R 인 고리에 전하 Q 가 고르게 퍼져 있다고 합시다(R 은 이 절에서 처음 쓰는 글자이고 12장의 기체 상수와 무관합니다). 고리의 중심을 지나고 고리 면에 수직인 직선(축) 위에서 중심으로부터 z 만큼 떨어진 자리의 장을 구합니다. 고리를 N 개(여기서도 조각의 수 N 이고 단위 N 과 다릅니다)의 같은 조각으로 나누면 조각 하나의 전하는 Q ÷ N 이고, 조각에서 재는 자리까지의 거리를 s 라 하면 모든 조각이 같고 s² = z² + R² 입니다. 그러므로 조각 하나가 만드는 장의 크기는 k (Q ÷ N) ÷ s² 으로 모든 조각이 같습니다. 방향은 조각에서 재는 자리로 향하는 선입니다. 이 장을 축에 나란한 몫과 축에 수직인 몫으로 나눕니다. 축에 나란한 몫은 모든 조각이 같은 값 z ÷ s(조각에서 재는 자리로 가는 방향이 축과 이루는 각의 코사인)를 곱한 값이어서 서로 더해집니다. 축에 수직인 몫은 서로 지워집니다. N 이 짝수면 고리 반대편의 조각이 같은 크기를 반대 방향으로 만들어 짝끼리 지웁니다. N 이 홀수(3 등)이면 반대편 조각이 없지만, 같은 길이의 화살표 N 개가 고리를 빙 둘러 고르게 놓이므로 머리와 꼬리를 이어 붙이면 닫힌 정다각형이 되어 합이 0 입니다. 어느 쪽이든 조각이 둘 이상이고 고르게 놓였으면 지워집니다. 더하면 다음과 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">고리 축 위의 장</span>
+  <math display="block"><mrow><msub><mi>E</mi><mtext>축</mtext></msub><mo>=</mo><mfrac><mrow><mi>k</mi><mo>&#x2062;</mo><mi>Q</mi><mo>&#x2062;</mo><mi>z</mi></mrow><mrow><msup><mrow><mo stretchy="false">(</mo><msup><mi>z</mi><mn>2</mn></msup><mo>+</mo><msup><mi>R</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">방향은 축을 따라 고리에서 멀어지는 쪽(Q 가 + 일 때)입니다. 아래 첨자 「축」은 고리의 축 위에서 잰 장이라는 표시입니다.</span></span>
+</div>
+<p>두 극단이 이 식에서 바로 읽힙니다. 중심(z = 0)에서는 장이 0 입니다. 고리를 둘러싼 전하가 사방에서 서로 당겨 지우기 때문입니다. 아주 먼 곳(z 가 R 보다 훨씬 큼)에서는 분모가 z³ 이어서 E ≈ k Q ÷ z², 고리가 점전하처럼 보입니다. 두 극단 사이에 장이 가장 센 자리가 한 번 있습니다.</p>
+<p>그 자리는 미분 없이 찾을 수 있습니다. 재는 자리를 z = R t 로 쓰면(t 는 z 가 R 의 몇 배인지) 식이 E = (k Q ÷ R²) × t ÷ (1 + t²)<sup>3/2</sup> 이 되므로, 앞의 상수를 빼고 t ÷ (1 + t²)<sup>3/2</sup> 가 가장 큰 t 를 찾으면 됩니다. 양수는 제곱해도 큰 순서가 그대로이니 제곱한 u ÷ (1 + u)³ (u = t²)을 보고, 이것이 가장 크다는 것은 뒤집은 (1 + u)³ ÷ u 가 가장 작다는 뜻입니다. 여기서 1 + u = ½ + ½ + u 로 쪼개 세 양수 ½, ½, u 의 합으로 봅니다. 세 양수에 대해 「세 수의 합 ÷ 3 은 곱의 세제곱근 이상이고, 세 수가 모두 같을 때만 같다」는 사실(산술 평균과 기하 평균의 비교)을 쓰면 (1 + u) ÷ 3 ≥ (u ÷ 4 의 세제곱근) 이고, 양변을 세제곱하면 (1 + u)³ ≥ 27 u ÷ 4 입니다. 등호는 ½ = ½ = u 일 때이므로 (1 + u)³ ÷ u 는 u = ½ 에서 27 ÷ 4 로 가장 작습니다. 그때 t² = ½, 곧 z = R ÷ √2 입니다. 세 수 비교는 이 장이 증명하지 않고 받아들이는 사실이어서, 아래 표에서 (1 + u)³ ÷ u 를 직접 계산해 u = ½ 가 가장 작은지 확인합니다.</p>
+<div id="t8tab"></div>
+<p>아래 실험에서 곡선으로 그 자리를 다시 찾아봅니다.</p>
+
+<div class="lab" id="Lab8">
+  <p class="labtitle">실험 8 · 고리의 축 위의 장</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(R = 0.20 m, z = 0.30 m, 조각 <span id="n8N"></span> 개)에서 조각을 하나씩 더한 장 <span id="n8s"></span> 이 위 식과 같습니다. 읽기 칸의 「축에 수직인 몫」은 0 이어서 서로 지워진 것을 보입니다.</li>
+      <li>그래프의 곡선은 z 를 0 에서 1 m 까지 바꿔 가며 같은 조각 합을 한 것입니다. 곡선이 z = 0 에서 0 이고 한 번 올라갔다 내려오는 것, 읽기 칸의 「가장 센 자리」가 위에서 얻은 R ÷ √2 = <span id="n8m"></span> m 와 같은 것을 읽습니다. 조각 수를 3 같은 홀수로 놓아도 「축에 수직인 몫」은 0 입니다.</li>
+      <li>「z 를 R 의 5 배로」 단추(R = 0.20 m 에서는 z = 1.0 m, R 이 더 크면 막대 끝 1.0 m 까지만)를 누르면 읽기 칸의 점전하 줄과의 차이가 작아집니다. 반지름 막대를 줄이면 같은 z 에서 점전하와의 차이가 더 작아집니다.</li>
+    </ol></div>
+    <canvas id="c8" aria-label="고리를 옆에서 본 그림과 고리 축 위 장의 그래프. 고리 위 조각에서 축 위의 한 점으로 가는 장이 축에 나란한 몫과 수직인 몫으로 그려진다"></canvas>
+  <div class="ctrl"><label for="R8">고리의 반지름 R (m)</label><input type="range" id="R8" min="0.05" max="0.5" step="0.01" value="0.2"><output id="R8o"></output></div>
+  <div class="ctrl"><label for="z8">축 위의 자리 z (m)</label><input type="range" id="z8" min="0" max="1" step="0.01" value="0.3"><output id="z8o"></output></div>
+  <div class="ctrl"><label for="N8">조각 수 N (개)</label><input type="range" id="N8" min="2" max="60" step="1" value="12"><output id="N8o"></output></div>
+  <div class="btns">
+    <button type="button" id="p8d">처음 값으로 (R 0.20 m, z 0.30 m, 조각 12 개)</button>
+    <button type="button" id="p8e">중심 (z 0)</button>
+    <button type="button" id="p8f">z 를 R 의 5 배로 (최대 1.0 m)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>고리 위의 조각(+)</span>
+    <span><span class="sw" style="background:var(--p)"></span>맨 위·맨 아래 조각이 만드는 장(방향만)</span>
+    <span><span class="sw" style="background:var(--f)"></span>축 위의 곡선 E(z)(조각을 모두 더한 값)</span>
+  </div>
+  <div class="read" id="r8"></div>
+  <p class="where">멈춰 있는 그림입니다(멈춤·한 칸·처음으로 단추는 없습니다). 고리의 전하는 Q = +2.0 μC 로 고정하고 조각마다 같은 크기의 전하를 둡니다. 왼쪽 그림은 고리를 옆에서 본 모습이고, 고리의 앞뒤 깊이는 비스듬히 눌러서 그렸습니다. 곡선의 세로축은 kN/C 입니다.</p>
+</div>
+
+<div class="bridge">고리의 조각 합은 대칭 덕분에 간단히 끝났습니다. 이제 이 장을 정리하고, 앞 장들이 이 장으로 미룬 약속을 갚았는지 확인합니다.</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>이 장의 착지 — 전하 사이의 힘이 장이라는 자리의 성질이 됩니다</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 12장은 닿았을 때 서로 미는 힘의 정체를 이 장으로 넘겼고, 이 장은 닿지 않고 당기는 풍선에서 출발했습니다.</p>
+<div class="bridge">답의 첫 걸음은 전하입니다. 물질에는 질량과 다른 또 하나의 성질 전하가 있어 두 종류이고(사실 1), 보존되며(사실 2), 기본 전하의 정수 배입니다(사실 3). 두 점전하 사이의 힘은 F = k|q₁q₂| ÷ r² 으로(§2) 7장 만유인력과 같은 모양이지만 밀기도 하고 훨씬 세며, 여러 전하의 힘은 벡터로 더해집니다(§3). 놓은 전하로 힘을 나누면 자리의 성질인 전기장이 되고(§4), 퍼진 전하의 장은 조각 합으로 구하며(§5), 균일한 장 속에서는 F = qE 가 1장의 포물선을 만듭니다(§6). 12장의 물음은 반만 갚았습니다. 이 장이 준 것은 전하 사이 힘의 법칙입니다. 같은 부호끼리는 밀고, 큰 몸이 중성이면 + 와 − 의 힘이 거의 지워집니다. 이 장이 주지 못한 것은 「분자가 닿을 때 왜 그렇게 세게 튕기는가」입니다. 중성인 분자 둘은 멀리서는 힘이 거의 없고, 가까이 다가가 전자 구름이 겹칠 때 센 힘이 생기는 까닭은 원자 속 전하의 놓임을 알아야 해서 24~25장으로 넘깁니다.</div>
+<p>앞 장들이 이 장으로 미룬 것과 이 장이 받아 쓴 것을 어디서 갚았는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>앞 장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">12장 : 분자끼리 닿을 때 밀어내는 힘의 정체 — 13장 「전기장」에서</td><td class="l"><a href="#sec1">§1</a>, <a href="#sec2">§2</a></td><td class="l"><b>반만 갚았습니다.</b> 갚은 것 : 전하 사이 힘의 법칙(같은 부호는 밀고, 큰 몸이 중성이면 거의 지워짐). 못 갚은 것 : 중성 분자 둘이 가까이 닿을 때 센 힘으로 튕기는 까닭 — 멀리서는 쿨롱 힘이 거의 0 이고 가까이서 전자 구름이 겹칠 때 생기는 힘이라 원자 속 전하의 구조(24~25장)가 필요해서 넘깁니다.</td></tr>
+<tr><td class="l">7장 §3 : 만유인력 법칙과 중력장 세기 g</td><td class="l"><a href="#sec2">§2</a>, <a href="#sec4">§4</a></td><td class="l">§2 가 쿨롱 법칙을 같은 모양으로 견주고 세기와 부호의 차이를 보였으며, §4 가 g 와 같은 길로 전기장을 정의했습니다.</td></tr>
+<tr><td class="l">2장 §3 · §5 : 둘째 법칙과 셋째 법칙, 힘의 합</td><td class="l"><a href="#sec2">§2</a>, <a href="#sec3">§3</a>, <a href="#sec6">§6</a></td><td class="l">두 전하가 서로에게 주는 힘이 짝임을 보였고, 힘의 벡터 합으로 중첩을 만들었으며, 일정한 힘에서 일정한 가속도를 냈습니다.</td></tr>
+<tr><td class="l">1장 §6 : 포물선 운동 — 가로와 세로는 따로 논다</td><td class="l"><a href="#sec6">§6</a></td><td class="l">g 의 자리에 qE ÷ m 을 넣은 같은 운동이어서 실험 6 에서 같은 식 ½ a t² 으로 재었습니다.</td></tr>
+<tr><td class="l">5장 §3 · §4 : 토크와 관성 모멘트</td><td class="l"><a href="#sec7">§7</a></td><td class="l">쌍극자의 토크를 힘 × 지레 팔로 만들고 τ = I α 로 돌렸습니다.</td></tr>
+<tr><td class="l">8장 §2 · §4 : 되돌려 주는 힘에 비례하는 왕복과 작은 각 근사</td><td class="l"><a href="#sec7">§7</a></td><td class="l">작은 각에서 쌍극자의 왕복이 같은 모양이 되어 주기를 같은 식으로 얻었고, 큰 각에서 어긋나는 것을 실험 7 에서 보였습니다.</td></tr>
+</table></div>
+<p>이 장이 받아들이고 증명하지 않은 것도 모읍니다. 전하가 두 종류라는 것, 보존되고 기본 전하의 정수 배라는 것, 쿨롱 법칙의 모양과 상수 k 의 측정값, 중첩은 모두 측정으로 알려진 사실입니다. 쿨롱이 기본 전하 e 의 값으로 정해 둔 약속이라는 점은 사실이 아니라 약속입니다. 막대 가운데 수직선 위의 닫힌 식은 이 책이 다루지 않는 수학으로 얻는 값이어서 조각 합과 견주어 확인만 했습니다. 판 사이의 장이 일정하다는 것은 약속으로 두었고 까닭은 14장으로 넘겼습니다.</p>
+<h3>이 장의 약속과, 깨지면 달라지는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>약속</th><th class="l">쓰인 곳</th><th class="l">깨지면 무엇이 달라지는가</th></tr>
+<tr><td class="l">전하가 정지해 있거나 아주 천천히 움직임</td><td class="l">§2 · §3 · §4</td><td class="l">움직이는 전하 사이에는 힘이 하나 더 생겨 쿨롱 법칙만으로는 맞지 않습니다(17장).</td></tr>
+<tr><td class="l">점전하(크기를 무시할 수 있음)</td><td class="l">§2 · §3 · §5</td><td class="l">몸이 거리와 견줄 만큼 크면 조각으로 나눠 더해야 합니다(§5).</td></tr>
+<tr><td class="l">중첩(힘이 서로 영향을 주지 않고 겹침)</td><td class="l">§3 · §4 · §5 · §8</td><td class="l">겹쳐지지 않는다면 전하가 셋 이상인 모든 계산이 맞지 않습니다. 지금까지 어긋난 실험은 없습니다.</td></tr>
+<tr><td class="l">판 사이 장이 일정(가장자리의 휨 없음)</td><td class="l">§6</td><td class="l">가장자리 가까이에서는 장이 휘어 입자의 자취가 포물선에서 벗어납니다(14장).</td></tr>
+<tr><td class="l">전기력만 넣고 무게는 뺌</td><td class="l">§6</td><td class="l">질량이 크고 전하가 작은 입자에서는 무게를 함께 넣어야 합니다.</td></tr>
+<tr><td class="l">입자의 속력이 빛의 10 분의 1 이하</td><td class="l">§6</td><td class="l">더 빠르면 a = qE ÷ m 을 고쳐야 합니다(26장).</td></tr>
+<tr><td class="l">쌍극자가 균일한 장 속에 있음</td><td class="l">§7</td><td class="l">장이 자리마다 다르면 알짜 힘이 0 이 아니어서 센 장 쪽으로 끌려갑니다.</td></tr>
+</table></div>
+<h3>이 장이 다른 장으로 넘기는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>이 장에서 남은 것</th><th class="l">가는 곳</th><th class="l">무엇인가</th></tr>
+<tr><td class="l">판 사이의 장이 왜 일정한가, 긴 선 가까이의 장이 왜 1 ÷ d 인가, 평면 그림에서 선 간격이 정확히 맞지 않는 까닭</td><td class="l"><a href="../../physics.html#scene=phys23_01">14장 「가우스 법칙」</a></td><td class="l">장이 면을 뚫고 지나가는 양을 세어 이 모양들의 까닭을 한꺼번에 밝힙니다.</td></tr>
+<tr><td class="l">전하를 장에 맞서 옮길 때 드는 일, 판 사이의 전압, 전하를 모아 두는 장치</td><td class="l"><a href="../../physics.html#scene=phys16_01">15장 「전위와 전기용량」</a></td><td class="l">이 장은 힘과 장만 다뤘고 에너지는 다루지 않았습니다.</td></tr>
+<tr><td class="l">전하가 흐르는 일, 쿨롱(C)이라는 단위를 정하는 방법</td><td class="l"><a href="../../physics.html#scene=phys12_01">16장 「회로」</a></td><td class="l">이 장은 쿨롱을 숫자로만 썼습니다.</td></tr>
+<tr><td class="l">움직이는 전하가 받는 새 힘</td><td class="l"><a href="../../physics.html#scene=phys13_01">17장 「자기」</a></td><td class="l">쿨롱 법칙만으로는 움직이는 전하를 다 설명하지 못합니다.</td></tr>
+<tr><td class="l">움직이는 전하가 만든 장이 빛이 되어 퍼져 나가는 일</td><td class="l"><a href="../../physics.html#scene=phys15_01">21장 「전자기파」</a></td><td class="l">§4 에서 장이 실재하는지 묻고 미뤘습니다.</td></tr>
+<tr><td class="l">도체와 부도체의 차이, 중성인 분자끼리 닿을 때 튕기는 까닭</td><td class="l"><a href="../../physics.html#scene=phys19_01">24장 「양자물리」</a>, <a href="../../physics.html#scene=phys20_01">25장 「원자와 핵」</a></td><td class="l">원자 속에 전하가 어떻게 놓여 있는지를 알아야 답이 나옵니다.</td></tr>
+</table></div>
+<h3>14장으로 건너가는 다리</h3>
+<p>이 장은 장을 구할 때마다 전하를 조각내어 힘을 하나씩 더했습니다. 그런데 전하가 퍼진 모양이 대칭이면 이 더하기를 하지 않고도 장의 크기를 알 수 있을 것 같습니다. 판 사이의 장이 일정한 까닭, 긴 선 곁의 장이 1 ÷ d 인 까닭이 같은 이야기일 것 같다는 예감도 듭니다. 14장 「가우스 법칙」은 닫힌 면을 뚫고 나가는 장의 양을 정의하고, 그 양이 면 속의 전하만으로 정해진다는 법칙에서 이 예감을 답으로 바꿉니다.</p>
+<p><a href="../../physics.html#scene=phys23_01"><b>▶ 14장 「가우스 법칙」으로 가기</b></a></p>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수(1 1/4)도 읽지 않습니다. 소수점 이하 값이 나오는 문제는 정답의 허용 오차를 문제 끝에 적었습니다. 이 장의 상수는 k = 8.99 × 10⁹ N·m²/C², e = 1.602 × 10⁻¹⁹ C, 전자의 질량 9.109 × 10⁻³¹ kg 입니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다. 문제 7 은 심화 §7, 문제 8 은 심화 §8 의 내용입니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0013-phys12-gases-thermodynamics.html">← 이전 (12장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../physics.html#scene=phys23_01">다음 (14장) →</a></nav>
+</main>
+
+<script src="../../js/physlab.js"></script>
+<script>
+/* 물리 실험실 13 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 '+FLOOR_ALG+' 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-30)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+var DEG=Math.PI/180;
+
+
+/* ── 13장 공통 도우미 ── */
+var HOLD_REST=0.9;
+var K=8.9875e9, EQ=1.602176634e-19, ME=9.1094e-31, GG=6.674e-11;
+var KT=8.99e9, EQX=1.602e-19, MEX=9.109e-31;   /* 연습 문제에 적힌 상수(풀이를 그대로 따라가면 정답이 나오게) */
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+function stateWord(isDef,txt){return isDef?'지금 처음 값입니다':'처음 값('+txt+')에서 옮겨 놓은 상태입니다';}
+function fa(x,x1,y1,dx,dy,col,lw){if(Math.hypot(dx,dy)<11)return false;arrow(x,x1,y1,x1+dx,y1+dy,col,lw||3,6);return true;}
+function dashLine(x,x1,y1,x2,y2,col,lw){x.save();x.setLineDash([4,4]);x.strokeStyle=col;x.lineWidth=lw||1.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.restore();}
+function fN(v){return Math.abs(v)>=100?fx(v,1):f3(v);}
+function sci(v){if(Math.abs(v)<1e5)return f3(v);var e=Math.floor(Math.log(Math.abs(v))/Math.LN10+1e-12),m=v/Math.pow(10,e);return fx(m,2)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('');}
+function g3(v){return Math.abs(v)>=1e5?sci(v):f3(v);}
+function fF(v){var a=Math.abs(v);if(a===0)return '0 N';if(a>=1)return f3(v)+' N';if(a>=1e-3)return f3(v*1e3)+' mN';return f3(v)+' N';}
+function zr(v,ref){return Math.abs(v)<=1e-9*ref?0:v;}
+function sgd(v){return sg(v,1);}
+function okc(b){return b?'<span class="ok">✓</span>':'<span>(1 % 밖)</span>';}
+function okt(b){return b?'<span style="color:var(--soft)">(계산 점검 일치)</span>':'<span class="no">✗</span>';}
+function tolChk(){return '<div class="row"><span>계산 점검의 기준 : 같은 식으로 두 번 센 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 '+FLOOR_ALG+' 이내). 자연이 맞다는 증거가 아니라 계산이 규칙대로 돌았다는 뜻입니다.</span></div>';}
+function s5(v){if(v===0)return '0';var a=Math.abs(v);if(a>=1e5||a<1e-3){var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),ms=Number(m.toPrecision(5));if(Math.abs(ms)>=10){ms=ms/10;e++;}return String(ms).replace('-','−')+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('');}return String(Number(v.toPrecision(5))).replace('-','−');}
+function pcs(v){return Math.abs(v)<0.01?'0.01 % 미만':sg(v,2)+' %';}
+function endNote(S){return S.over?'<div class="row"><span>'+(S.msg||'이 장면은 여기까지입니다.')+' 잠시 뒤 처음부터 다시 시작합니다.</span></div>':'';}
+function chg(x,px,py,q,k,r){r=r||11;x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=q>0?k.r:(q<0?k.b:k.gr);x.fill();x.strokeStyle=k.ink;x.lineWidth=1.2;x.stroke();
+  x.fillStyle=k.card;x.font='bold '+(r+2)+'px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText(q>0?'+':(q<0?'−':'0'),px,py+1);x.textBaseline='alphabetic';x.textAlign='left';}
+function sgf(v){var t=f3(v);return (t.charAt(0)==='−'||t==='0')?t:'+'+t;}
+function lbg(x,s,cx,y,W,col,al){var w=x.measureText(s).width,l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.save();x.globalAlpha=1;x.fillStyle=cv('--card');x.fillRect(l-3,y-12,w+6,16);x.restore();x.fillStyle=col;x.textAlign='left';x.fillText(s,l,y);}
+function qs(v){return (v>0?'+':(v<0?'−':''))+fx(Math.abs(v),1);}
+/* 두 점전하 사이 힘의 x 성분(자기 쪽이 받는 힘): 같은 부호는 상대에게서 멀어지는 쪽 */
+function coul(qa,qb,d){return K*qa*qb/(d*d);}
+
+/* ═════════ 실험 1 : 문질러서 옮겨 간 전하의 장부 ═════════ */
+var D1={n:100};
+function draw1(){
+  var g=G('c1',0.36,0.7),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var n=val('n1i'),N=n*1e9,q=N*EQ,marks=n/20;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var R=Math.min(H*0.34,W*0.15),cy=Math.round(H*0.46),cA=Math.round(W*0.2),cB=Math.round(W*0.8);
+  [[cA,'머리카락',1],[cB,'풍선',-1]].forEach(function(b){
+    x.beginPath();x.arc(b[0],cy,R,0,7);x.fillStyle=k.code;x.fill();x.strokeStyle=k.ink;x.lineWidth=1.6;x.stroke();
+    var sp=R*0.34,c,rowsN=Math.ceil(marks/5);x.font='bold '+(fs+8)+'px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=b[2]>0?k.r:k.b;
+    for(c=0;c<marks;c++){var col=c%5,row=Math.floor(c/5),cnt=Math.min(5,marks-row*5);x.fillText(b[2]>0?'+':'−',b[0]+(col-(cnt-1)/2)*sp,cy+(row-(rowsN-1)/2)*sp);}
+    x.textBaseline='alphabetic';x.textAlign='left';x.font=fs+'px '+FONT;
+    lab(x,b[1],b[0],cy-R-8,W,k.ink,'c');
+    lab(x,(b[2]>0?'+':'−')+f3(q*1e9)+' nC',b[0],cy+R+fs+8,W,b[2]>0?k.r:k.b,'c');});
+  if(n>0)arrow(x,cA+R+10,cy,cB-R-10,cy,k.d,3,8);
+  lab(x,n>0?'전자 '+n+' × 10⁹ 개':'옮긴 전자 없음',(cA+cB)/2,cy-12,W,k.d,'c');
+  var rows=[],isDef=numAt('n1i',D1.n);
+  rows.push('<div class="row"><span>옮겨 간 전자의 수 = <b>'+n+' × 10⁹</b> = <b>'+sci(N)+'</b> 개</span><span>'+stateWord(isDef,'100 × 10⁹ 개')+'</span></div>');
+  rows.push('<div class="row"><span>풍선의 전하 = −(전자 수) × e = −'+sci(N)+' × '+fx(EQ*1e19,3)+' × 10⁻¹⁹ C = <b>−'+f3(q*1e9)+' nC</b></span></div>');
+  rows.push('<div class="row"><span>머리카락의 전하 = <b>+'+f3(q*1e9)+' nC</b>(전자가 빠져나간 만큼)</span></div>');
+  var sum=(-q)+q;
+  rows.push('<div class="row"><span>두 몸의 전하의 합 = <b>'+(sum===0?'0':fx(sum,3))+' nC</b> → 문지르기 전의 합(0)과 같습니다 '+okt(near(sum,0,TOL_ALG,1e-18))+'</span><span>풍선의 전하 ÷ e = <b>−'+sci(N)+'</b>(정수)</span></div>');
+  rd('r1',rows.join('')+tolChk());
+  out('n1io',n+' × 10⁹ 개');
+}
+
+/* ═════════ 실험 2 : 두 점전하를 놓았을 때 ═════════ */
+var D2={a:2,b:2,r:0.6},M2=0.1,CONT=0.05,XB2=2.6,F2={S:null};
+function f2(qa,qb,xs,xo){var d=Math.abs(xs-xo);return (xs<xo?-1:1)*coul(qa,qb,d);}   /* 자기 쪽이 받는 힘의 x 성분(+는 오른쪽) */
+function F2reset(){var r=val('rd2');F2.S={x1:-r/2,x2:r/2,v1:0,v2:0,t:0,over:false,hold:0,msg:''};}
+function F2step(h){var S=F2.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F2reset();return;}
+  var qa=val('qa2')*1e-6,qb=val('qb2')*1e-6,n=4,dt=h/n,i,a1,a2;
+  for(i=0;i<n;i++){
+    a1=f2(qa,qb,S.x1,S.x2)/M2;a2=f2(qb,qa,S.x2,S.x1)/M2;
+    S.v1+=a1*dt/2;S.v2+=a2*dt/2;S.x1+=S.v1*dt;S.x2+=S.v2*dt;
+    a1=f2(qa,qb,S.x1,S.x2)/M2;a2=f2(qb,qa,S.x2,S.x1)/M2;
+    S.v1+=a1*dt/2;S.v2+=a2*dt/2;S.t+=dt;
+    if(S.x2-S.x1<CONT){S.over=true;S.msg='두 전하가 5 cm 안으로 닿았습니다(점전하 모형은 여기까지입니다).';break;}
+    if(Math.abs(S.x1)>XB2||Math.abs(S.x2)>XB2){S.over=true;S.msg='전하가 화면 밖으로 나갔습니다.';break;}}}
+function draw2(){
+  var g=G('c2',0.3,0.55),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F2.S;
+  var qa=val('qa2'),qb=val('qb2'),sc=(W-60)/(2*XB2),cy=Math.round(H*0.52);
+  function X(m){return W/2+m*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(8,cy);x.lineTo(W-8,cy);x.stroke();
+  x.fillStyle=k.soft;x.textAlign='center';[-2,-1,0,1,2].forEach(function(m){x.beginPath();x.moveTo(X(m),cy-4);x.lineTo(X(m),cy+4);x.stroke();x.fillText(m+' m',X(m),cy+fs+10);});x.textAlign='left';
+  var F1=f2(qa*1e-6,qb*1e-6,S.x1,S.x2),Fb=f2(qb*1e-6,qa*1e-6,S.x2,S.x1);
+  chg(x,X(S.x1),cy,qa,k,13);chg(x,X(S.x2),cy,qb,k,13);
+  var a1=Math.max(-160,Math.min(160,F1*60)),a2=Math.max(-160,Math.min(160,Fb*60));
+  fa(x,X(S.x1),cy-26,a1,0,k.p,3.2);fa(x,X(S.x2),cy-26,a2,0,k.p,3.2);
+  lab(x,'q₁ = '+qs(qa)+' μC',X(S.x1)+8,cy+fs*2+22,W,qa>0?k.r:(qa<0?k.b:k.soft),'r');
+  lab(x,'q₂ = '+qs(qb)+' μC',X(S.x2)-8,cy+fs*2+22,W,qb>0?k.r:(qb<0?k.b:k.soft),'l');
+  var r=S.x2-S.x1;lab(x,'거리 r = '+fx(r,2)+' m',X((S.x1+S.x2)/2),cy-52,W,k.ink,'c');
+  var rows=[],isDef=numAt('qa2',D2.a)&&numAt('qb2',D2.b)&&numAt('rd2',D2.r);
+  rows.push('<div class="row"><span>q₁ = <b>'+qs(qa)+' μC</b>, q₂ = <b>'+qs(qb)+' μC</b>, 처음 거리 <b>'+fx(val('rd2'),2)+' m</b>, 질량 각각 <b>100 g</b></span><span>'+stateWord(isDef,'+2 μC, +2 μC, 0.60 m')+'</span></div>');
+  var Fm=Math.abs(F1);
+  rows.push('<div class="row"><span>지금 거리 r = <b>'+fx(r,3)+' m</b> → 쿨롱 법칙 F = k|q₁q₂| ÷ r² = <b>'+fF(K*Math.abs(qa*qb)*1e-12/(r*r))+'</b> '+(qa*qb>0?'(같은 부호: 서로 밉니다)':(qa*qb<0?'(다른 부호: 서로 당깁니다)':'(전하 0: 힘 없음)'))+'</span></div>');
+  var F2r=K*Math.abs(qa*qb)*1e-12/((2*r)*(2*r)),F1r=K*Math.abs(qa*qb)*1e-12/(r*r);
+  rows.push('<div class="row"><span>거리를 두 배로 하면 F(2r) = <b>'+fF(F2r)+'</b> → F(2r) ÷ F(r) = <b>'+(F1r>0?f3(F2r/F1r):'—')+'</b> '+(F1r>0?okt(near(F2r/F1r,0.25,TOL_ALG,FLOOR_ALG)):'')+'</span></div>');
+  rows.push('<div class="row"><span>전하 1 이 받는 힘 <b>'+(F1===0?'0 N':(F1>0?'오른쪽 ':'왼쪽 ')+fF(Math.abs(F1)))+'</b></span><span>전하 2 가 받는 힘 <b>'+(Fb===0?'0 N':(Fb>0?'오른쪽 ':'왼쪽 ')+fF(Math.abs(Fb)))+'</b></span><span>두 힘의 합 <b>'+fF(zr(F1+Fb,Fm))+'</b> '+okt(near(F1+Fb,0,TOL_ALG,1e-18))+'</span></div>');
+  var Fg=GG*M2*M2/(r*r);
+  rows.push('<div class="row"><span>같은 거리에서 두 공(각 100 g)의 만유인력 G m² ÷ r² = <b>'+f3(Fg)+' N</b>'+(Fm>0?', 전기력은 그것의 <b>'+sci(Fm/Fg)+'</b> 배':'')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+fN(S.t)+' s</b></span><span>속도 v₁ = <b>'+sgd(S.v1)+' m/s</b>, v₂ = <b>'+sgd(S.v2)+' m/s</b>(오른쪽이 +)</span></div>');
+  rows.push(endNote(S));
+  rd('r2',rows.join('')+tolChk());
+  out('qa2o',qs(qa)+' μC');out('qb2o',qs(qb)+' μC');out('rd2o',fx(val('rd2'),1)+' m');
+}
+
+/* ═════════ 실험 3 : 두 고정 전하 사이에 놓은 전하 하나 ═════════ */
+var D3={a:2,b:2,c:1,x:0.25,y:0},M3=0.1,XA3=-0.5,XB3=0.5,F3={S:null};
+function acc3(x,y,qa,qb,qc){
+  var dxa=x-XA3,dya=y,ra=Math.hypot(dxa,dya),dxb=x-XB3,dyb=y,rb=Math.hypot(dxb,dyb);
+  var Fa=K*qa*qc/(ra*ra),Fb=K*qb*qc/(rb*rb);
+  var fax=Fa*dxa/ra,fay=Fa*dya/ra,fbx=Fb*dxb/rb,fby=Fb*dyb/rb;
+  return {fax:fax,fay:fay,fbx:fbx,fby:fby,fx:fax+fbx,fy:fay+fby,ra:ra,rb:rb};}
+function F3reset(){F3.S={x:val('x3'),y:val('y3'),vx:0,vy:0,t:0,over:false,hold:0,msg:'',trail:[],cnt:0};}
+function F3step(h){var S=F3.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F3reset();return;}
+  var qa=val('qa3')*1e-6,qb=val('qb3')*1e-6,qc=val('qc3')*1e-6,n=8,dt=h/n,i,A;
+  for(i=0;i<n;i++){
+    A=acc3(S.x,S.y,qa,qb,qc);S.vx+=A.fx/M3*dt/2;S.vy+=A.fy/M3*dt/2;S.x+=S.vx*dt;S.y+=S.vy*dt;
+    A=acc3(S.x,S.y,qa,qb,qc);S.vx+=A.fx/M3*dt/2;S.vy+=A.fy/M3*dt/2;S.t+=dt;
+    if(A.ra<CONT||A.rb<CONT){S.over=true;S.msg='움직이는 전하가 고정 전하에 5 cm 안으로 다가갔습니다(점전하 모형은 여기까지입니다).';break;}
+    if(Math.abs(S.x)>1.8||Math.abs(S.y)>1.1){S.over=true;S.msg='전하가 화면 밖으로 나갔습니다.';break;}}
+  S.cnt++;if(S.cnt%6===0){S.trail.push([S.x,S.y]);if(S.trail.length>900)S.trail.shift();}}
+function draw3(){
+  var g=G('c3',0.52,0.9),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F3.S;
+  var qa=val('qa3'),qb=val('qb3'),qc=val('qc3'),sc=Math.min(W/3.8,H/2.3),ox=W/2,oy=Math.round(H*0.5);
+  function X(m){return ox+m*sc;}function Y(m){return oy-m*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.strokeStyle=k.gr;x.lineWidth=1;x.strokeRect(X(-1.8),Y(1.1),3.6*sc,2.2*sc);
+  x.strokeStyle=k.ax;x.beginPath();x.moveTo(X(-1.8),Y(0));x.lineTo(X(1.8),Y(0));x.stroke();
+  x.fillStyle=k.soft;x.textAlign='center';[-1,0,1].forEach(function(m){x.fillText(m+' m',X(m),Y(0)+fs+8);});x.textAlign='left';
+  if(S.trail.length>1){x.save();x.setLineDash([3,4]);x.strokeStyle=k.soft;x.lineWidth=1.3;x.beginPath();S.trail.forEach(function(p,i){if(i===0)x.moveTo(X(p[0]),Y(p[1]));else x.lineTo(X(p[0]),Y(p[1]));});x.stroke();x.restore();}
+  var A=acc3(S.x,S.y,qa*1e-6,qb*1e-6,qc*1e-6);
+  chg(x,X(XA3),Y(0),qa,k,13);chg(x,X(XB3),Y(0),qb,k,13);chg(x,X(S.x),Y(S.y),qc,k,10);
+  lab(x,'A '+qs(qa)+' μC',X(XA3),Y(0)+fs*2+16,W,k.ink,'c');lab(x,'B '+qs(qb)+' μC',X(XB3),Y(0)+fs*2+16,W,k.ink,'c');
+  lab(x,'C '+qs(qc)+' μC',X(S.x),Y(S.y)-18,W,k.ink,'c');
+  var cx=X(S.x),cy=Y(S.y);
+  function capv(dx,dy){var l=Math.hypot(dx,dy)*100,s=l>120?120/l:1;return [dx*100*s,-dy*100*s];}
+  var va=capv(A.fax,A.fay),vb=capv(A.fbx,A.fby),vn=capv(A.fx,A.fy);
+  fa(x,cx,cy,va[0],va[1],k.p,2.4);fa(x,cx,cy,vb[0],vb[1],k.d,2.4);fa(x,cx,cy,vn[0],vn[1],k.f,3.4);
+  var rows=[],isDef=numAt('qa3',D3.a)&&numAt('qb3',D3.b)&&numAt('qc3',D3.c)&&numAt('x3',D3.x)&&numAt('y3',D3.y);
+  rows.push('<div class="row"><span>q<sub>A</sub> = <b>'+qs(qa)+' μC</b>, q<sub>B</sub> = <b>'+qs(qb)+' μC</b>, q<sub>C</sub> = <b>'+qs(qc)+' μC</b>(질량 100 g)</span><span>'+stateWord(isDef,'+2, +2, +1 μC, x 0.25, y 0')+'</span></div>');
+  rows.push('<div class="row"><span>C 의 자리 (<b>'+sg(S.x,3)+'</b>, <b>'+sg(S.y,3)+'</b>) m, 속도 (<b>'+sgf(S.vx)+'</b>, <b>'+sgf(S.vy)+'</b>) m/s, 지난 시간 <b>'+fN(S.t)+' s</b></span></div>');
+  var fm=Math.hypot(A.fax,A.fay)+Math.hypot(A.fbx,A.fby);
+  rows.push('<div class="row"><span>A 까지 <b>'+fx(A.ra,3)+' m</b> → A 가 C 에 주는 힘 (<b>'+sgf(A.fax)+'</b>, <b>'+sgf(A.fay)+'</b>) N</span></div>');
+  rows.push('<div class="row"><span>B 까지 <b>'+fx(A.rb,3)+' m</b> → B 가 C 에 주는 힘 (<b>'+sgf(A.fbx)+'</b>, <b>'+sgf(A.fby)+'</b>) N</span></div>');
+  var sx=zr(A.fax+A.fbx,fm),sy=zr(A.fay+A.fby,fm);
+  rows.push('<div class="row"><span>두 힘의 합(성분끼리 더함) = (<b>'+sgf(sx)+'</b>, <b>'+sgf(sy)+'</b>) N'+((sx===0&&sy===0&&fm>0)?' → 서로 지워져 0 입니다':'')+'</span></div>');
+  rows.push('<div class="row"><span>가속도 = 합 ÷ 질량 = (<b>'+sgf(A.fx/M3)+'</b>, <b>'+sgf(A.fy/M3)+'</b>) m/s²</span></div>');
+  rows.push(endNote(S));
+  rd('r3',rows.join(''));
+  out('qa3o',qs(qa)+' μC');out('qb3o',qs(qb)+' μC');out('qc3o',qs(qc)+' μC');out('x3o',sg(val('x3'),2)+' m');out('y3o',fx(val('y3'),2)+' m');
+}
+
+/* ═════════ 실험 4 : 두 전하의 장 지도와 전기력선 ═════════ */
+var D4={a:2,b:-2,t:1,x:0,y:0.4},XC4=0.6,GRID4=0.2,F4={};
+function chs4(){return [[-XC4,0,val('qa4')],[XC4,0,val('qb4')]];}
+/* 시험 전하 qt(C)가 (px,py)에서 받는 힘 : 전하마다 쿨롱 법칙으로 구해 더한다 */
+function force4(px,py,qt){var fxs=0,fys=0,parts=[];chs4().forEach(function(c){var dx=px-c[0],dy=py-c[1],r=Math.hypot(dx,dy),F=K*c[2]*1e-6*qt/(r*r),fxp=F*dx/r,fyp=F*dy/r;fxs+=fxp;fys+=fyp;parts.push({r:r,fx:fxp,fy:fyp});});
+  return {fx:fxs,fy:fys,parts:parts};}
+function field4(px,py){var f=force4(px,py,1e-9);return [f.fx/1e-9,f.fy/1e-9];}
+function trace4(sx,sy,dir){var pts=[[sx,sy]],cs=chs4(),px=sx,py=sy,i,end='out';
+  function dmin(u,v){var d=9e9;cs.forEach(function(c){d=Math.min(d,Math.hypot(u-c[0],v-c[1]));});return d;}
+  for(i=0;i<6000;i++){var ds=Math.min(8,Math.max(0.015,0.1*dmin(px,py)));
+    var e1=field4(px,py),l1=Math.hypot(e1[0],e1[1]);if(l1===0){end='out';break;}
+    var mx=px+dir*e1[0]/l1*ds/2,my=py+dir*e1[1]/l1*ds/2,e2=field4(mx,my),l2=Math.hypot(e2[0],e2[1]);if(l2===0){end='out';break;}
+    px+=dir*e2[0]/l2*ds;py+=dir*e2[1]/l2*ds;pts.push([px,py]);
+    var hit=false;cs.forEach(function(c){if(c[2]*dir<0&&Math.hypot(px-c[0],py-c[1])<0.06)hit=true;});
+    if(hit){end='in';break;}
+    if(Math.abs(px)>2000||Math.abs(py)>2000){end='out';break;}}
+  return {pts:pts,end:end};}
+function draw4(){
+  var g=G('c4',0.52,0.9),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var qa=val('qa4'),qb=val('qb4'),qtn=val('qt4'),px=val('px4'),py=val('py4'),cs=chs4();
+  var sc=Math.min(W/3.5,H/1.9),ox=W/2,oy=Math.round(H*0.5);
+  function X(m){return ox+m*sc;}function Y(m){return oy-m*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var i,j,Eref=5e4;
+  x.lineWidth=1.6;
+  for(i=-7;i<=7;i++)for(j=-4;j<=4;j++){var gx=i*GRID4,gy=j*GRID4,near2=false;
+    cs.forEach(function(c){if(Math.hypot(gx-c[0],gy-c[1])<0.12)near2=true;});if(near2)continue;
+    var f=force4(gx,gy,1e-9),Em=Math.hypot(f.fx,f.fy)/1e-9;if(Em===0)continue;
+    var ux=f.fx/(Em*1e-9),uy=f.fy/(Em*1e-9);x.globalAlpha=0.25+0.75*Math.min(1,Em/Eref);
+    arrow(x,X(gx)-ux*8,Y(gy)+uy*8,X(gx)+ux*8,Y(gy)-uy*8,k.ax,1.6,5);}
+  x.globalAlpha=1;
+  /* 전기력선 : 한 전하에서 1 μC 당 8 개 */
+  var src=[],pos=cs.filter(function(c){return c[2]>0;}),neg=cs.filter(function(c){return c[2]<0;});
+  var dirS=1,srcs=pos;if(pos.length===0){srcs=neg;dirS=-1;}
+  var nLines=0,nIn=0,nOut=0;
+  x.strokeStyle=k.f;x.lineWidth=1.8;
+  srcs.forEach(function(c){var n=Math.round(8*Math.abs(c[2])),m;
+    for(m=0;m<n;m++){var a=2*Math.PI*(m+0.5)/n,t=trace4(c[0]+0.07*Math.cos(a),c[1]+0.07*Math.sin(a),dirS);nLines++;if(t.end==='in')nIn++;else nOut++;
+      x.beginPath();t.pts.forEach(function(p,q){if(q===0)x.moveTo(X(p[0]),Y(p[1]));else x.lineTo(X(p[0]),Y(p[1]));});x.stroke();}});
+  cs.forEach(function(c){chg(x,X(c[0]),Y(c[1]),c[2],k,13);});
+  lbg(x,qs(qa)+' μC',X(-XC4),Y(0)+fs*2+14,W,k.ink,'c');lbg(x,qs(qb)+' μC',X(XC4),Y(0)+fs*2+14,W,k.ink,'c');
+  /* 재는 자리 */
+  var near3=false;cs.forEach(function(c){if(Math.hypot(px-c[0],py-c[1])<0.07)near3=true;});
+  x.beginPath();x.arc(X(px),Y(py),4,0,7);x.fillStyle=k.ink;x.fill();
+  var qt=qtn*1e-9,rows=[],isDef=numAt('qa4',D4.a)&&numAt('qb4',D4.b)&&numAt('qt4',D4.t)&&numAt('px4',D4.x)&&numAt('py4',D4.y);
+  rows.push('<div class="row"><span>왼쪽 전하 <b>'+qs(qa)+' μC</b>, 오른쪽 전하 <b>'+qs(qb)+' μC</b>, 시험 전하 <b>'+qs(qtn)+' nC</b>, 재는 자리 (<b>'+sg(px,2)+'</b>, <b>'+sg(py,2)+'</b>) m</span><span>'+stateWord(isDef,'+2, −2 μC, 시험 +1 nC, 재는 자리 (0, 0.4)')+'</span></div>');
+  if(near3){rows.push('<div class="row"><span>재는 자리가 전하에서 7 cm 안이라 계산하지 않습니다(점전하 모형은 닿기 전까지만 다룹니다).</span></div>');}
+  else{
+    var F=force4(px,py,qt),lab1=['왼쪽','오른쪽'];
+    F.parts.forEach(function(p,ix){rows.push('<div class="row"><span>'+lab1[ix]+' 전하까지 <b>'+fx(p.r,3)+' m</b> → 시험 전하가 받는 힘 (<b>'+sci(p.fx)+'</b>, <b>'+sci(p.fy)+'</b>) N</span></div>');});
+    var fm=Math.abs(F.parts[0].fx)+Math.abs(F.parts[0].fy)+Math.abs(F.parts[1].fx)+Math.abs(F.parts[1].fy);
+    var fxs=zr(F.fx,fm),fys=zr(F.fy,fm);
+    rows.push('<div class="row"><span>힘의 합 (<b>'+sci(fxs)+'</b>, <b>'+sci(fys)+'</b>) N</span></div>');
+    var dx0=0,dy0=0;cs.forEach(function(c){var dx=px-c[0],dy=py-c[1],r=Math.hypot(dx,dy),e=K*c[2]*1e-6/(r*r);dx0+=e*dx/r;dy0+=e*dy/r;});
+    var Em=Math.hypot(dx0,dy0),Ex=zr(dx0,Em+1e-30),Ey=zr(dy0,Em+1e-30);
+    if(qt===0){rows.push('<div class="row"><span>시험 전하가 0 이면 힘도 0 이어서 힘을 전하로 나눌 수 없습니다(정의되지 않음). 아래 줄은 전하마다 k Q ÷ r² 을 더한 값입니다.</span></div>');}
+    else{var Ef=[F.fx/qt,F.fy/qt],Efm=Math.hypot(Ef[0],Ef[1]);
+      rows.push('<div class="row"><span>전기장 𝐄 = 힘 ÷ 시험 전하 = (<b>'+sci(zr(Ef[0],Efm+1e-30))+'</b>, <b>'+sci(zr(Ef[1],Efm+1e-30))+'</b>) N/C, 크기 <b>'+sci(Efm)+' N/C</b></span></div>');}
+    rows.push('<div class="row"><span>전하마다 k Q ÷ r² 을 벡터로 더한 장 (<b>'+sci(Ex)+'</b>, <b>'+sci(Ey)+'</b>) N/C'+(qt===0?'':' → 힘 ÷ 시험 전하와 같음 '+okt(near(F.fx/qt,dx0,TOL_ALG,1e-3)&&near(F.fy/qt,dy0,TOL_ALG,1e-3)))+'</span></div>');
+    /* 굵은 화살표 */
+    var Es=Math.hypot(dx0,dy0);if(Es>0){var ux=dx0/Es,uy=dy0/Es,L=Math.min(130,40*Es/1e4);
+      arrow(x,X(px),Y(py),X(px)+ux*L,Y(py)-uy*L,k.d,3.6,8);
+      if(qt!==0){var Lf=Math.min(130,40*Es/1e4*Math.abs(qtn)),sgq=qt>0?1:-1;arrow(x,X(px)-uy*7,Y(py)-ux*7,X(px)-uy*7+ux*Lf*sgq,Y(py)-ux*7-uy*Lf*sgq,k.p,3,7);}}
+  }
+  rows.push('<div class="row"><span>전기력선 : '+(dirS>0?'+':'−')+' 전하에서 '+(dirS>0?'나간':'들어온')+' 선 <b>'+nLines+'</b> 개 중 반대 부호 전하에 닿은 선 <b>'+nIn+'</b> 개, 2 km 밖으로 달아난 선 <b>'+nOut+'</b> 개</span></div>');
+  rd('r4',rows.join('')+tolChk());
+  out('qa4o',qs(qa)+' μC');out('qb4o',qs(qb)+' μC');out('qt4o',qs(qtn)+' nC');out('px4o',sg(px,2)+' m');out('py4o',sg(py,2)+' m');
+  F4.lines=nLines;
+}
+
+/* ═════════ 실험 5 : 막대를 조각으로 나눠 더하기 ═════════ */
+var D5={L:2,d:0.5,N:40},Q5=2e-6;
+function rod5(L,d,N){var sx=0,sy=0,i,qp=Q5/N;for(i=0;i<N;i++){var xi=-L/2+(i+0.5)*L/N,dx=0-xi,dy=d,r=Math.hypot(dx,dy),e=K*qp/(r*r);sx+=e*dx/r;sy+=e*dy/r;}return [sx,sy];}
+function draw5(){
+  var g=G('c5',0.5,0.85),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=val('L5'),d=val('d5'),N=Math.round(val('N5')),sc=Math.min(W/5.0,H/2.7),ox=W/2,oy=Math.round(H*0.84);
+  function X(m){return ox+m*sc;}function Y(m){return oy-m*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var i,pl=L/N,nshow=Math.min(N,20);
+  x.fillStyle=k.r;
+  for(i=0;i<N;i++){var xi=-L/2+i*pl;x.globalAlpha=(i%2===0)?0.95:0.6;x.fillRect(X(xi),oy-5,Math.max(1,pl*sc-(N<=40?1:0)),10);}
+  x.globalAlpha=1;
+  x.strokeStyle=k.ink;x.lineWidth=1;x.strokeRect(X(-L/2),oy-5,L*sc,10);
+  var sum=rod5(L,d,N),Esum=sum[1];
+  for(i=0;i<nshow;i++){var idx=Math.min(N-1,Math.floor((i+0.5)*N/nshow)),xc=-L/2+(idx+0.5)*pl,dx=-xc,r=Math.hypot(dx,d),ux=dx/r,uy=d/r;
+    x.globalAlpha=0.65;arrow(x,X(xc),oy-8,X(xc)+ux*26,oy-8-uy*26,k.p,1.5,5);}
+  x.globalAlpha=1;
+  x.beginPath();x.arc(X(0),Y(d),4.5,0,7);x.fillStyle=k.ink;x.fill();
+  lab(x,'재는 자리(막대 가운데 위 '+fx(d,1)+' m)',X(0)+10,Y(d)-8,W,k.ink,'l');
+  var Lg=Math.min(150,Esum/1e3*50);arrow(x,X(0),Y(d),X(0),Y(d)-Lg,k.f,3.6,8);
+  dashLine(x,X(0),oy,X(0),Y(d),k.ax,1);lab(x,'d',X(0)+4,(oy+Y(d))/2,W,k.soft,'l');
+  lab(x,'막대 길이 L = '+fx(L,1)+' m',X(0),oy+fs+14,W,k.soft,'c');
+  var cl=K*Q5/(d*Math.sqrt(d*d+L*L/4)),pt=K*Q5/(d*d),lam=Q5/L,inf=2*K*lam/d;
+  var rows=[],isDef=numAt('L5',D5.L)&&numAt('d5',D5.d)&&numAt('N5',D5.N);
+  rows.push('<div class="row"><span>전체 전하 <b>2.00 μC</b>, 막대 길이 <b>'+fx(L,1)+' m</b>, 선전하 밀도 λ = Q ÷ L = <b>'+f3(lam*1e6)+' μC/m</b>, 재는 거리 d = <b>'+fx(d,1)+' m</b></span><span>'+stateWord(isDef,'L 2.0 m, d 0.5 m, 조각 40 개')+'</span></div>');
+  rows.push('<div class="row"><span>조각 수 N = <b>'+N+'</b> 개 → 조각 하나의 길이 <b>'+f3(pl*100)+' cm</b>, 전하 <b>'+f3(Q5/N*1e9)+' nC</b></span></div>');
+  rows.push('<div class="row"><span>조각을 모두 더한 장 : 막대에 나란한 몫 <b>'+(Math.abs(sum[0])<=1e-9*Math.abs(Esum)?'0':sci(sum[0]))+'</b> N/C(좌우가 지워짐), 위쪽 몫 <b>'+sci(Esum)+' N/C</b></span></div>');
+  var df=Math.abs(Esum-cl)/cl*100;
+  rows.push('<div class="row"><span>위의 닫힌 식 E = <b>'+sci(cl)+' N/C</b> → 조각 합 − 닫힌 식 = <b>'+(df<0.01?'0.01 % 미만':sg((Esum/cl-1)*100,2)+' %')+'</b>(닫힌 식 대비, + 는 조각 합이 더 큼) '+okc(df<=1)+'</span></div>');
+  rows.push('<div class="row"><span>견줌 : 막대를 점으로 본 k Q ÷ d² = <b>'+sci(pt)+' N/C</b>(조각 합의 <b>'+f3(pt/Esum*100)+' %</b>), 아주 긴 선으로 본 2 k λ ÷ d = <b>'+sci(inf)+' N/C</b>(조각 합의 <b>'+f3(inf/Esum*100)+' %</b>)</span></div>');
+  rd('r5',rows.join('')+tolRow2('조각 합과 닫힌 식의 차이가 닫힌 식 값의 1 % 이내이면 ✓, 아니면 「1 % 밖」으로 적습니다.'));
+  out('L5o',fx(L,1)+' m');out('d5o',fx(d,1)+' m');out('N5o',N+' 개');
+}
+
+/* ═════════ 실험 6 : 두 금속판 사이로 쏘아 넣은 전하 ═════════ */
+var D6={E:10,v:20,n:-1,m:1},L6=0.05,GAP6=0.02,X0_6=-0.01,X1_6=0.09,F6={S:null};
+function p6(){var n=val('n6'),mm=val('m6'),E=val('E6')*1e3,v0=val('v6')*1e6,q=n*EQ,m=mm*ME;return {n:n,mm:mm,E:E,v0:v0,q:q,m:m,a:-q*E/m};}   /* 장은 아래 방향, y 는 위가 + : 가속도는 −qE/m */
+function F6reset(){var P=p6();F6.S={x:X0_6,y:0,vy:0,t:0,tr:(L6/P.v0)/3,over:false,hold:0,msg:'',trail:[],cnt:0,yExit:null};}
+function F6step(h){var S=F6.S,P=p6();if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F6reset();return;}
+  var n=4,dt=h*S.tr/n,i,ay;
+  for(i=0;i<n;i++){
+    ay=(S.x>=0&&S.x<=L6)?P.a:0;S.vy+=ay*dt/2;S.y+=S.vy*dt;S.x+=P.v0*dt;
+    ay=(S.x>=0&&S.x<=L6)?P.a:0;S.vy+=ay*dt/2;S.t+=dt;
+    if(S.x>=0&&S.x<=L6&&Math.abs(S.y)>=GAP6/2){S.over=true;S.msg='입자가 금속판에 닿았습니다(전하는 판으로 흘러듭니다).';break;}
+    if(S.x>L6&&S.yExit===null)S.yExit=S.y;
+    if(S.x>=X1_6-0.0005){S.over=true;S.msg='입자가 판을 지나 4 cm 더 나갔습니다.';break;}}
+  S.cnt++;if(S.cnt%2===0){S.trail.push([S.x,S.y]);if(S.trail.length>700)S.trail.shift();}}
+function draw6(){
+  var g=G('c6',0.34,0.62),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F6.S,P=p6();
+  var sc=(W-30)/(X1_6-X0_6),ox=15-X0_6*sc,oy=Math.round(H*0.5);
+  function X(m){return ox+m*sc;}function Y(m){return oy-m*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.fillStyle=k.r;x.fillRect(X(0),Y(GAP6/2)-7,L6*sc,7);x.fillStyle=k.b;x.fillRect(X(0),Y(-GAP6/2),L6*sc,7);
+  lab(x,'+ 판',X(0)+8,Y(GAP6/2)-12,W,k.r,'l');lab(x,'− 판',X(0)+8,Y(-GAP6/2)+7+fs+4,W,k.b,'l');
+  var i;x.globalAlpha=0.55;for(i=1;i<=4;i++){var ax=X(L6*i/5);arrow(x,ax,Y(GAP6/2)+8,ax,Y(GAP6/2)+30,k.ax,1.6,5);}x.globalAlpha=1;
+  lab(x,'장 E(아래 방향, 판 사이에만 있음)',X(L6/2),Y(0)-6,W,k.soft,'c');
+  dashLine(x,X(X0_6),Y(0),X(X1_6),Y(0),k.gr,1);
+  if(S.trail.length>1){x.save();x.strokeStyle=k.f;x.lineWidth=2.2;x.beginPath();S.trail.forEach(function(p,q){if(q===0)x.moveTo(X(p[0]),Y(p[1]));else x.lineTo(X(p[0]),Y(p[1]));});x.stroke();x.restore();}
+  x.beginPath();x.arc(X(S.x),Y(S.y),5,0,7);x.fillStyle=P.q>0?k.r:(P.q<0?k.b:k.soft);x.fill();x.strokeStyle=k.ink;x.lineWidth=1.2;x.stroke();
+  if(P.q!==0&&S.x>=0&&S.x<=L6){var dy=P.q>0?1:-1;arrow(x,X(S.x),Y(S.y)+dy*9,X(S.x),Y(S.y)+dy*(9+26),k.p,2.6,6);}
+  var T=L6/P.v0,yEx=0.5*P.a*T*T,wt=P.m*GRAV,Fq=Math.abs(P.q)*P.E;
+  var rows=[],isDef=numAt('E6',D6.E)&&numAt('v6',D6.v)&&numAt('n6',D6.n)&&numAt('m6',D6.m);
+  rows.push('<div class="row"><span>장 E = <b>'+val('E6')+' kN/C</b>(아래 방향), 속력 v₀ = <b>'+val('v6')+' × 10⁶ m/s</b>, 전하 = <b>'+(P.n>0?'+':(P.n<0?'−':''))+Math.abs(P.n)+' e</b>, 질량 = <b>'+val('m6')+' × 9.11 × 10⁻³¹ kg</b></span><span>'+stateWord(isDef,'전자, 10 kN/C, 20 × 10⁶ m/s')+'</span></div>');
+  rows.push('<div class="row"><span>입자가 받는 힘 F = q E = <b>'+(P.q===0?'0':sci(Fq))+' N</b>('+(P.q>0?'아래':(P.q<0?'위':'힘 없음'))+' 방향), 가속도 a = F ÷ m = <b>'+(P.q===0?'0':sci(Math.abs(P.a)))+' m/s²</b></span></div>');
+  rows.push('<div class="row"><span>무게 m g = <b>'+sci(wt)+' N</b>(이 상자에는 넣지 않았습니다)'+(P.q!==0?' → 전기력의 <b>'+sci(wt/Fq)+'</b> 배':'')+'</span></div>');
+  rows.push('<div class="row"><span>판을 지나는 시간 t = L ÷ v₀ = <b>'+f3(T*1e9)+' ns</b> → 판 끝에서 장 방향으로 옮겨 가는 거리 ½ a t² = <b>'+(P.q===0?'0':sgf(yEx*1e3))+' mm</b>(위가 +)</span></div>');
+  var xin=Math.max(0,Math.min(L6,S.x)),yf=0.5*P.a*Math.pow(xin/P.v0,2);
+  rows.push('<div class="row"><span>지금 : 판 안으로 간 거리 <b>'+f3(xin*100)+' cm</b>, 지난 실제 시간 <b>'+f3(S.t*1e9)+' ns</b>, 높이 y = <b>'+sgf(S.y*1e3)+' mm</b>, 세로 속도 <b>'+sci(S.vy)+' m/s</b></span></div>');
+  if(S.x>0&&xin>0.002){var yy=(S.x<=L6)?S.y:S.yExit,yref=(S.x<=L6)?yf:0.5*P.a*T*T;
+    rows.push('<div class="row"><span>'+(S.x<=L6?'판 안에서 높이 y 와 식 ½ a t² (t = 간 거리 ÷ v₀)':'판을 나갈 때의 높이 y 와 식 ½ a t² (t = L ÷ v₀)')+' : <b>'+sgf(yy*1e3)+' mm</b> 와 <b>'+sgf(yref*1e3)+' mm</b> '+ok(near(yy,yref,TOL_SIM,2e-5))+'</span></div>');}
+  rows.push(endNote(S));
+  rd('r6',rows.join('')+tolRow('sim'));
+  out('E6o',val('E6')+' kN/C');out('v6o',val('v6')+' × 10⁶ m/s');out('n6o',(P.n>0?'+':(P.n<0?'−':''))+Math.abs(P.n)+' e');out('m6o',val('m6')+' 배');
+}
+
+/* ═════════ 실험 7 : 균일한 장 속의 쌍극자 ═════════ */
+var D7={E:10,t:20,b:0},Q7=1e-9,DD7=0.02,MM7=1e-3,I7=2*MM7*Math.pow(DD7/2,2),F7={S:null};
+function F7reset(){F7.S={th:val('t7')*DEG,w:0,t:0,cross:[]};}
+function al7(th,w){var E=val('E7')*1e3,b=val('b7')*1e-7;return (-Q7*DD7*E*Math.sin(th)-b*w)/I7;}
+function F7step(h){var S=F7.S,n=8,dt=h/n,i;
+  for(i=0;i<n;i++){var th0=S.th;
+    var k1t=S.w,k1w=al7(S.th,S.w),k2t=S.w+dt/2*k1w,k2w=al7(S.th+dt/2*k1t,S.w+dt/2*k1w),k3t=S.w+dt/2*k2w,k3w=al7(S.th+dt/2*k2t,S.w+dt/2*k2w),k4t=S.w+dt*k3w,k4w=al7(S.th+dt*k3t,S.w+dt*k3w);
+    S.th+=dt/6*(k1t+2*k2t+2*k3t+k4t);S.w+=dt/6*(k1w+2*k2w+2*k3w+k4w);S.t+=dt;
+    if(th0>0&&S.th<=0){S.cross.push(S.t-dt+dt*th0/(th0-S.th));if(S.cross.length>3)S.cross.shift();}}}
+function draw7(){
+  var g=G('c7',0.4,0.7),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F7.S;
+  var E=val('E7')*1e3,b=val('b7')*1e-7,p=Q7*DD7,cx=W/2,cy=Math.round(H*0.5),R=Math.min(W*0.2,H*0.3);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.globalAlpha=0.5;for(var i=0;i<4;i++){var yy=H*(0.14+0.24*i);arrow(x,10,yy,40,yy,k.ax,1.5,5);arrow(x,W-40,yy,W-10,yy,k.ax,1.5,5);}x.globalAlpha=1;
+  lab(x,'장 E →',W-12,H*0.14-10,W,k.soft,'r');
+  var px=cx+R*Math.cos(S.th),py=cy-R*Math.sin(S.th),mx=cx-R*Math.cos(S.th),my=cy+R*Math.sin(S.th);
+  x.strokeStyle=k.ink;x.lineWidth=3;x.beginPath();x.moveTo(mx,my);x.lineTo(px,py);x.stroke();
+  x.beginPath();x.arc(cx,cy,3.5,0,7);x.fillStyle=k.ink;x.fill();
+  dashLine(x,cx,cy,cx+R*1.15,cy,k.soft,1);
+  x.beginPath();x.arc(cx,cy,R*0.45,0,-S.th,S.th>0);x.strokeStyle=k.d;x.lineWidth=1.6;x.stroke();
+  lab(x,'θ = '+sg(S.th/DEG,1)+'°',cx,cy+R+fs+12,W,k.d,'c');
+  chg(x,px,py,1,k,11);chg(x,mx,my,-1,k,11);
+  var fl=Math.max(14,Q7*E*1e6*60/1.0);fl=Math.min(fl,110);
+  fa(x,px,py,fl,0,k.p,3);fa(x,mx,my,-fl,0,k.p,3);
+  /* 힘·토크는 벡터로 따로 계산해 더한다 */
+  var Fp=[Q7*E,0],Fm=[-Q7*E,0],rp=[R*0+DD7/2*Math.cos(S.th),DD7/2*Math.sin(S.th)],rm=[-rp[0],-rp[1]];
+  var tp=rp[0]*Fp[1]-rp[1]*Fp[0],tm=rm[0]*Fm[1]-rm[1]*Fm[0],tau=tp+tm,tf=-b*S.w,pEs=-p*E*Math.sin(S.th),pe=p*E,wref=Math.sqrt(pe/I7);
+  function zt(v){return zr(v,pe);}
+  var T0=2*Math.PI*Math.sqrt(I7/(p*E));
+  var rows=[],isDef=numAt('E7',D7.E)&&numAt('t7',D7.t)&&numAt('b7',D7.b);
+  rows.push('<div class="row"><span>E = <b>'+val('E7')+' kN/C</b>, 처음 각 <b>'+sg(val('t7'),0)+'°</b>, 마찰 b = <b>'+(val('b7')===0?'0':fx(val('b7'),1)+' × 10⁻⁷')+' N·m·s</b></span><span>'+stateWord(isDef,'10 kN/C, 20°, 마찰 0')+'</span></div>');
+  rows.push('<div class="row"><span>쌍극자 모멘트 p = q d = <b>'+sci(p)+' C·m</b>, 관성 모멘트 I = 2 m (d ÷ 2)² = <b>'+sci(I7)+' kg·m²</b></span></div>');
+  rows.push('<div class="row"><span>+ 끝이 받는 힘 (<b>'+sci(Fp[0])+'</b>, 0) N, − 끝이 받는 힘 (<b>'+sci(Fm[0])+'</b>, 0) N</span><span>두 힘의 합 = <b>'+(Fp[0]+Fm[0]===0?'0':sci(Fp[0]+Fm[0]))+' N</b> '+okt(near(Fp[0]+Fm[0],0,TOL_ALG,1e-18))+'</span></div>');
+  rows.push('<div class="row"><span>+ 끝의 토크 = <b>'+sci(zt(tp))+'</b>, − 끝의 토크 = <b>'+sci(zt(tm))+'</b> N·m(시계 반대 방향이 +)</span><span>합 = <b>'+sci(zt(tau))+' N·m</b>, −p E sin θ = <b>'+sci(zt(pEs))+' N·m</b> '+okt(near(tau,pEs,TOL_ALG,1e-15))+'</span></div>');
+  rows.push('<div class="row"><span>마찰 토크 −b ω = <b>'+(b===0?'0 (마찰 없음)':sgf(tf*1e7)+' × 10⁻⁷ N·m')+'</b> → 각가속도 α = (토크의 합 + 마찰 토크) ÷ I = <b>'+sgf((tau+tf)/I7)+' rad/s²</b></span><span>각속도 ω = <b>'+sgf(S.w)+' rad/s</b>, 지난 시간 <b>'+fN(S.t)+' s</b></span></div>');
+  var amp=Math.abs(val('t7'));
+  var meas='';
+  if(b>0)meas='마찰이 있어 주기를 재지 않습니다.';
+  else if(S.cross.length<2)meas='아직 재는 중입니다(장 방향을 같은 쪽으로 두 번 지나야 합니다).'+(amp>10?' 처음 각 '+amp+'° 는 10° 보다 커서 잰 주기와 식의 차이만 읽고 ✓ 는 달지 않습니다(「처음 각 5°」 단추를 누르면 ✓ 가 달립니다).':'');
+  else{var Tm=S.cross[S.cross.length-1]-S.cross[S.cross.length-2];meas='잰 주기 = <b>'+f3(Tm)+' s</b>, 작은 각 주기의 식 T = <b>'+f3(T0)+' s</b>, 차이 <b>'+pct(Tm,T0)+'</b> '+(amp<=10?ok(near(Tm,T0,TOL_SIM,0.001)):'(처음 각이 10° 보다 커서 ✓ 판정은 하지 않습니다)');}
+  rows.push('<div class="row"><span>'+meas+'</span></div>');
+  rd('r7',rows.join('')+tolChk()+tolRow2('주기 줄은 처음 각이 10° 이하일 때만, 두 값의 차이가 식 값의 1 % 이내이면 ✓ 입니다.'));
+  out('E7o',val('E7')+' kN/C');out('t7o',sg(val('t7'),0)+'°');out('b7o',fx(val('b7'),1)+' × 10⁻⁷');
+}
+
+/* ═════════ 실험 8 : 고리 축 위의 장 ═════════ */
+var D8={R:0.2,z:0.3,N:12},Q8=2e-6;
+function ring8(R,z,N){var ez=0,ep=0,sx=0,sy=0,i;for(i=0;i<N;i++){var ph=2*Math.PI*i/N,dx=-R*Math.cos(ph),dy=-R*Math.sin(ph),r=Math.sqrt(R*R+z*z),e=K*(Q8/N)/(r*r);sx+=e*dx/r;sy+=e*dy/r;ez+=e*z/r;}return {ez:ez,px:sx,py:sy};}
+function draw8(){
+  var g=G('c8',0.5,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var R=val('R8'),z=val('z8'),N=Math.round(val('N8')),i;
+  var half=Math.round(W*0.4);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  /* 왼쪽 : 옆에서 본 고리 */
+  var sc=Math.min(half*0.62/(1.0+0.1),(H-60)/(2*0.55)),cx0=Math.round(half*0.18),cy=Math.round(H*0.5);
+  function X(m){return cx0+m*sc;}
+  x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(X(-0.1),cy);x.lineTo(X(1.05),cy);x.stroke();
+  lab(x,'축(z)',X(1.02),cy-6,half,k.soft,'r');
+  var rr=Math.min(R,0.5)*sc;
+  x.strokeStyle=k.soft;x.lineWidth=1;x.beginPath();x.ellipse(cx0,cy,rr*0.28,rr,0,0,7);x.stroke();
+  var top=-1,bot=-1,bt=-9,bb=9;
+  for(i=0;i<N;i++){var ph=2*Math.PI*i/N,sy=Math.sin(ph),sxp=Math.cos(ph);
+    x.beginPath();x.arc(cx0+sxp*rr*0.28,cy-sy*rr,3.2,0,7);x.fillStyle=k.r;x.fill();
+    if(sy>bt){bt=sy;top=i;}if(sy<bb){bb=sy;bot=i;}}
+  var pz=X(z);x.beginPath();x.arc(pz,cy,4.5,0,7);x.fillStyle=k.ink;x.fill();
+  lab(x,'재는 자리 z = '+fx(z,2)+' m',pz,cy+rr+fs+8,half+30,k.ink,'c');
+  var r0=Math.sqrt(R*R+z*z);
+  [[top,1],[bot,-1]].forEach(function(t){var ph=2*Math.PI*t[0]/N,qx=cx0+Math.cos(ph)*rr*0.28,qy=cy-Math.sin(ph)*rr;
+    var ex=z/r0,ey=(Math.sin(ph)*R)/r0;/* 화면 위가 + : 조각이 위에 있으면 장은 아래로 */
+    var L=46;arrow(x,pz,cy,pz+ex*L,cy+ey*L,k.p,1.8,6);});
+  /* 오른쪽 : 곡선 */
+  var P0=half+36,Wd=W-P0-12,T=26,Ht=H-T-fs*3-12;
+  var samples=[],zm=1.0,ymax=0,zmax=0,j;
+  for(j=0;j<=100;j++){var zz=zm*j/100,e=ring8(R,zz,N).ez/1e3;samples.push([zz,e]);}
+  var emx=0;for(j=0;j<2000;j++){var zq=2*R*j/2000,eq=ring8(R,zq,N).ez;if(eq>emx){emx=eq;zmax=zq;}}
+  for(j=0;j<samples.length;j++)ymax=Math.max(ymax,samples[j][1]);
+  var yTop=nice(ymax*1.12);if(yTop<ymax*1.05)yTop=ymax*1.15;
+  var Pl=Plot(x,k,P0,T,Wd,Ht,0,zm,0,yTop,fs,'z (m)','E (kN/C)');
+  clipTo(x,Pl);x.strokeStyle=k.f;x.lineWidth=2.2;x.beginPath();samples.forEach(function(s,q){if(q===0)x.moveTo(Pl.X(s[0]),Pl.Y(s[1]));else x.lineTo(Pl.X(s[0]),Pl.Y(s[1]));});x.stroke();x.restore();
+  var Er=ring8(R,z,N);
+  x.beginPath();x.arc(Pl.X(z),Pl.Y(Er.ez/1e3),5,0,7);x.fillStyle=k.d;x.fill();
+  x.beginPath();x.arc(Pl.X(zmax),Pl.Y(emx/1e3),4,0,7);x.strokeStyle=k.p;x.lineWidth=2;x.stroke();
+  var rows=[],isDef=numAt('R8',D8.R)&&numAt('z8',D8.z)&&numAt('N8',D8.N);
+  var cl=K*Q8*z/Math.pow(z*z+R*R,1.5),ptq=z>0?K*Q8/(z*z):NaN;
+  rows.push('<div class="row"><span>고리 전하 <b>2.00 μC</b>, 반지름 R = <b>'+fx(R,2)+' m</b>, 재는 자리 z = <b>'+fx(z,2)+' m</b>, 조각 <b>'+N+'</b> 개(조각 하나 <b>'+f3(Q8/N*1e9)+' nC</b>)</span><span>'+stateWord(isDef,'R 0.20 m, z 0.30 m, 조각 12 개')+'</span></div>');
+  var perp=Math.hypot(Er.px,Er.py);
+  rows.push('<div class="row"><span>조각마다 장을 구해 더하면 : 축에 나란한 몫 <b>'+(z===0?'0':sci(Er.ez))+' N/C</b>, 축에 수직인 몫 <b>'+(perp<=1e-9*Math.max(Er.ez,1)?'0':sci(perp))+' N/C</b>(서로 지워짐)</span></div>');
+  rows.push('<div class="row"><span>식 k Q z ÷ (z² + R²)<sup>3/2</sup> = <b>'+(z===0?'0':sci(cl))+' N/C</b> '+ok(near(Er.ez,cl,TOL_ALG,1e-6))+'</span></div>');
+  rows.push('<div class="row"><span>'+(z>0?'고리를 점전하로 본 k Q ÷ z² = <b>'+sci(ptq)+' N/C</b> → 조각 합과의 차이 <b>'+(Math.abs(Er.ez-ptq)/Er.ez*100<0.01?'0.01 % 미만':fx(Math.abs(Er.ez-ptq)/Er.ez*100,1)+' %')+'</b>':'z = 0 에서는 점전하의 값이 정해지지 않습니다(거리 0).')+'</span></div>');
+  rows.push('<div class="row"><span>곡선에서 가장 센 자리 z = <b>'+fx(zmax,3)+' m</b>(장 <b>'+sci(emx)+' N/C</b>), R ÷ √2 = <b>'+fx(R/Math.SQRT2,3)+' m</b> '+ok(near(zmax,R/Math.SQRT2,0.01,1e-3))+'</span></div>');
+  rd('r8',rows.join('')+tolRow2('조각 합과 식의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내이면 ✓ 입니다(값이 0 이면 차이 '+FLOOR_ALG+' 이내).')+tolRow2('가장 센 자리는 z 를 R 의 1 / 1000 씩 바꿔 찾았고, R ÷ √2 와 1 % 이내이면 ✓ 입니다.'));
+  out('R8o',fx(R,2)+' m');out('z8o',fx(z,2)+' m');out('N8o',N+' 개');
+}
+
+/* ── 입력·단추 연결 ── */
+bindIn(['n1i'],draw1);
+$('p1d').addEventListener('click',function(){setv('n1i',D1.n);draw1();});
+$('p1e').addEventListener('click',function(){setv('n1i',0);draw1();});
+bindIn(['qa2','qb2','rd2'],function(){F2reset();draw2();});
+var S2=new Sim({canvas:'c2',step:F2step,draw:draw2});
+function F2def(){setv('qa2',D2.a);setv('qb2',D2.b);setv('rd2',D2.r);}
+wireBtns(S2,['p2a','p2b','p2c','p2d'],F2reset,F2def);F2reset();
+$('p2e').addEventListener('click',function(){setv('qa2',2);setv('qb2',-2);F2reset();draw2();});
+$('p2f').addEventListener('click',function(){setv('qa2',4);setv('qb2',1);F2reset();draw2();});
+bindIn(['qa3','qb3','qc3','x3','y3'],function(){F3reset();draw3();});
+var S3=new Sim({canvas:'c3',step:F3step,draw:draw3});
+function F3def(){setv('qa3',D3.a);setv('qb3',D3.b);setv('qc3',D3.c);setv('x3',D3.x);setv('y3',D3.y);}
+wireBtns(S3,['p3a','p3b','p3c','p3d'],F3reset,F3def);F3reset();
+$('p3e').addEventListener('click',function(){setv('x3',0);setv('y3',0);F3reset();draw3();});
+$('p3f').addEventListener('click',function(){setv('x3',0);setv('y3',0.05);F3reset();draw3();});
+$('p3g').addEventListener('click',function(){setv('qc3',-1);F3reset();draw3();});
+bindIn(['qa4','qb4','qt4','px4','py4'],draw4);
+function F4def(){setv('qa4',D4.a);setv('qb4',D4.b);setv('qt4',D4.t);setv('px4',D4.x);setv('py4',D4.y);}
+$('p4d').addEventListener('click',function(){F4def();draw4();});
+$('p4e').addEventListener('click',function(){setv('qa4',2);setv('qb4',2);draw4();});
+$('p4f').addEventListener('click',function(){setv('qa4',-2);setv('qb4',-2);draw4();});
+$('p4g').addEventListener('click',function(){setv('qa4',3);setv('qb4',-1);draw4();});
+$('p4h').addEventListener('click',function(){setv('px4',0);setv('py4',0);draw4();});
+bindIn(['L5','d5','N5'],draw5);
+$('p5d').addEventListener('click',function(){setv('L5',D5.L);setv('d5',D5.d);setv('N5',D5.N);draw5();});
+$('p5e').addEventListener('click',function(){setv('N5',1);draw5();});
+$('p5f').addEventListener('click',function(){setv('N5',4);draw5();});
+$('p5g').addEventListener('click',function(){setv('L5',4);setv('d5',0.1);setv('N5',200);draw5();});
+$('p5h').addEventListener('click',function(){setv('L5',0.2);setv('d5',2);setv('N5',40);draw5();});
+bindIn(['E6','v6','n6','m6'],function(){F6reset();draw6();});
+var S6=new Sim({canvas:'c6',step:F6step,draw:draw6});
+function F6def(){setv('E6',D6.E);setv('v6',D6.v);setv('n6',D6.n);setv('m6',D6.m);}
+wireBtns(S6,['p6a','p6b','p6c','p6d'],F6reset,F6def);F6reset();
+$('p6e').addEventListener('click',function(){setv('n6',1);setv('m6',1836);F6reset();draw6();});
+$('p6f').addEventListener('click',function(){setv('n6',1);setv('m6',1);F6reset();draw6();});
+$('p6g').addEventListener('click',function(){setv('n6',0);F6reset();draw6();});
+$('p6h').addEventListener('click',function(){setv('E6',30);setv('v6',3);setv('n6',-1);setv('m6',1);F6reset();draw6();});
+bindIn(['E7','t7','b7'],function(){F7reset();draw7();});
+var S7=new Sim({canvas:'c7',step:F7step,draw:draw7});
+function F7def(){setv('E7',D7.E);setv('t7',D7.t);setv('b7',D7.b);}
+wireBtns(S7,['p7a','p7b','p7c','p7d'],F7reset,F7def);F7reset();
+$('p7e').addEventListener('click',function(){setv('t7',5);F7reset();draw7();});
+$('p7f').addEventListener('click',function(){setv('t7',100);F7reset();draw7();});
+$('p7g').addEventListener('click',function(){setv('b7',2);F7reset();draw7();});
+bindIn(['R8','z8','N8'],draw8);
+$('p8d').addEventListener('click',function(){setv('R8',D8.R);setv('z8',D8.z);setv('N8',D8.N);draw8();});
+$('p8e').addEventListener('click',function(){setv('z8',0);draw8();});
+$('p8f').addEventListener('click',function(){setv('z8',Math.min(1,Math.round(val('R8')*5*100)/100));draw8();});
+
+/* ── 본문 속 숫자 : 계산에서 받아 쓴다 ── */
+(function(){
+  var M1=0.003,m1=5e-5,r1=0.01,gg=GG*M1*m1/(r1*r1),ww=m1*GRAV;
+  out('n1M',f3(M1*1e3));out('n1m',f3(m1*1e3));out('n1r',f3(r1*100));out('n1g',f3(gg));out('n1w',f3(ww));out('n1x',sci(ww/gg));
+  out('n1e',fx(EQ*1e19,3)+' × 10⁻¹⁹');out('n1c',sci(1/EQ));
+  out('n1n','100 × 10⁹');out('n1q',f3(D1.n*1e9*EQ*1e9));out('n1N','500 × 10⁹');out('n1s','20 × 10⁹');
+  out('n2k',fx(K/1e9,2)+' × 10⁹');
+  var MP=1.67262e-27;out('n2r',sci(K*EQ*EQ/(GG*ME*MP)));
+  out('n2f',fF(coul(D2.a*1e-6,D2.b*1e-6,D2.r)));out('n2q','0.250');
+  out('n3x',fx(D3.x,2));
+  out('n4n',String(Math.round(8*D4.a)));
+  out('n5N',String(D5.N));out('n5s',sci(rod5(D5.L,D5.d,D5.N)[1])+' N/C');out('n5c',sci(K*Q5/(D5.d*Math.sqrt(D5.d*D5.d+D5.L*D5.L/4)))+' N/C');out('n5p',sci(rod5(D5.L,D5.d,1)[1])+' N/C');
+  var Fq=EQ*1e4,wt=ME*GRAV;out('n6f',sci(Fq));out('n6w',sci(wt));out('n6x',sci(wt/Fq));
+  var a6=EQ*D6.E*1e3/ME,T6=L6/(D6.v*1e6);out('n6y',f3(0.5*a6*T6*T6*1e3));
+  out('n8N',String(D8.N));out('n8s',sci(ring8(D8.R,D8.z,D8.N).ez)+' N/C');out('n8m',fx(D8.R/Math.SQRT2,3));
+  /* §2 풀이 : 편극된 종이를 들어 올리는 데 필요한 쏠린 전하 */
+  var Qb=D1.n*1e9*EQ,aP=0.025,rn=r1,rf=r1+aP,hh=K*Qb*(1/(rn*rn)-1/(rf*rf));
+  out('n2Q',f3(Qb*1e9));out('n2a',f3(aP*100));out('n2r1',f3(rn*100));out('n2r2',f3(rf*100));out('n2h',sci(hh));out('n2w',f3(ww));out('n2s',f3(ww/hh*1e9));
+  out('n2f1',fF(hh*1e-9));out('n2x1',f3(hh*1e-9/ww));out('n2f2',fF(hh*1e-10));out('n2x2',f3(hh*1e-10/ww));
+  /* §5 : 조각 수에 따른 어긋남 표 */
+  function dev5(L,d,N){return (rod5(L,d,N)[1]/(K*Q5/(d*Math.sqrt(d*d+L*L/4)))-1)*100;}
+  var t5='<div class="tbwrap"><table class="route"><tr><th>조각 수 N</th><th class="l">L = 2.0 m, d = 0.5 m</th><th class="l">L = 4.0 m, d = 0.1 m</th></tr>';
+  [1,2,4,8,16,40,200].forEach(function(n){t5+='<tr><td>'+n+'</td><td class="l">'+pcs(dev5(2,0.5,n))+'</td><td class="l">'+pcs(dev5(4,0.1,n))+'</td></tr>';});
+  rd('t5tab',t5+'</table></div>');
+  out('n5a',pcs(dev5(4,0.1,40)));out('n5b',pcs(dev5(4,0.1,200)));
+  /* §8 : (1+u)³ ÷ u 표 */
+  var t8='<div class="tbwrap"><table class="route"><tr><th>u</th><th class="l">z ÷ R = √u</th><th class="l">(1 + u)³ ÷ u</th></tr>';
+  [0.25,0.4,0.5,0.6,1,2].forEach(function(u){t8+='<tr><td>'+u+'</td><td class="l">'+f3(Math.sqrt(u))+'</td><td class="l">'+f3(Math.pow(1+u,3)/u)+(u===0.5?' (= 27 ÷ 4 = '+f3(27/4)+', 가장 작음)':'')+'</td></tr>';});
+  rd('t8tab',t8+'</table></div>');
+})();
+
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(m\/s|m\/s²|km\/h|m|s|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 쉼표를 빼고 숫자만 붙여 적어 주세요(1,830 이 아니라 1830).'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+
+
+
+function buildAllEx(){
+  var A=[];
+  /* 1 · 쿨롱 힘 */
+  (function(){var qa=3,qb=-2,r=0.30,F=KT*Math.abs(qa*qb)*1e-12/(r*r),pr=KT*Math.abs(qa*qb)*1e-12;
+    A.push({k:'num',ref:'§2 · 허용 오차 ±0.01',q:'점전하 +'+qa+' μC 와 −'+(-qb)+' μC 가 '+f3(r)+' m 떨어져 있습니다. 두 전하가 서로에게 주는 힘의 크기는 몇 N 입니까? (k = 8.99 × 10⁹ N·m²/C²)',ans:F,tol:0.01,
+      why:'전하를 C 로 바꿉니다. '+qa+' μC = '+qa+' × 10⁻⁶ C, '+(-qb)+' μC = '+(-qb)+' × 10⁻⁶ C. F = k|q₁q₂| ÷ r² = 8.99 × 10⁹ × ('+qa+' × 10⁻⁶ × '+(-qb)+' × 10⁻⁶) ÷ '+s5(r*r)+'. 분자는 8.99 × 10⁹ × '+s5(Math.abs(qa*qb)*1e-12)+' = '+s5(pr)+' 이고, '+s5(pr)+' ÷ '+s5(r*r)+' = <b>'+s5(F)+' N</b> 입니다. 부호가 다르므로 서로 당기는 힘입니다.',okm:'힘의 크기 = k |q₁q₂| ÷ r² 입니다.'});})();
+  /* 2 · 거리를 3 배 */
+  A.push({k:'ch',ref:'§2',q:'두 점전하 사이의 거리를 처음의 3 배로 늘리면 두 전하 사이의 힘의 크기는 처음의 몇 배가 됩니까?',right:'9분의 1 배',wrong:['3분의 1 배','3 배','9 배'],pos:2,
+    why:'힘은 거리의 제곱에 반비례합니다. 거리가 3 배가 되면 거리의 제곱은 9 배가 되고 힘은 <b>9분의 1 배</b> 입니다. 3분의 1 배는 거리에 반비례한다고 착각한 값입니다.',okm:'거리가 3 배 → 힘은 1 ÷ 3² = 1 ÷ 9 입니다.'});
+  /* 3 · 중첩 */
+  (function(){var a=2,b=8,Dd=0.60,x=Dd*Math.sqrt(a)/(Math.sqrt(a)+Math.sqrt(b));
+    A.push({k:'num',ref:'§3 · 허용 오차 ±0.005',q:'x 축 위에 +'+a+' μC 의 전하가 x = 0 에, +'+b+' μC 의 전하가 x = '+f3(Dd)+' m 에 고정되어 있습니다. 두 전하 사이에 +1 μC 의 전하를 놓았을 때 두 힘의 합이 0 이 되는 자리는 +'+a+' μC 에서 몇 m 떨어진 곳입니까?',ans:x,tol:0.005,
+      why:'놓은 전하가 받는 두 힘은 방향이 반대이므로 크기가 같으면 합이 0 입니다. 왼쪽 전하에서 x 만큼 떨어진 자리라면 k × '+a+' ÷ x² = k × '+b+' ÷ ('+f3(Dd)+' − x)². k 와 놓은 전하를 지우면 ('+f3(Dd)+' − x)² ÷ x² = '+b+' ÷ '+a+' = '+f3(b/a)+' 이고 양변의 제곱근에서 ('+f3(Dd)+' − x) ÷ x = '+f3(Math.sqrt(b/a))+' 입니다. 그러므로 x = '+f3(Dd)+' ÷ (1 + '+f3(Math.sqrt(b/a))+') = <b>'+f3(x)+' m</b> 입니다. 작은 전하 쪽에 가까운 자리입니다.',okm:'두 힘의 크기가 같은 자리입니다.'});})();
+  /* 4 · 점전하의 장 */
+  (function(){var Q=6,r=0.20,E=KT*Q*1e-9/(r*r);
+    A.push({k:'num',ref:'§4 · 허용 오차 ±2',q:'+'+Q+' nC 의 점전하에서 '+f3(r)+' m 떨어진 자리의 전기장의 크기는 몇 N/C 입니까? (k = 8.99 × 10⁹ N·m²/C²)',ans:E,tol:2,
+      why:'점전하의 장은 E = k|Q| ÷ r² 입니다. '+Q+' nC = '+Q+' × 10⁻⁹ C 이므로 분자는 8.99 × 10⁹ × '+Q+' × 10⁻⁹ = '+s5(KT*Q*1e-9)+' 이고, E = '+s5(KT*Q*1e-9)+' ÷ '+s5(r*r)+' = <b>'+s5(E)+' N/C</b> 입니다. 방향은 전하에서 멀어지는 쪽입니다.',okm:'E = k |Q| ÷ r² 입니다.'});})();
+  /* 5 · 전기력선 */
+  A.push({k:'ch',ref:'§4',q:'전기력선에 대한 설명으로 옳은 것을 고르세요.',right:'서로 교차하지 않습니다(한 자리의 장 방향은 하나)',wrong:['− 전하에서 나와 + 전하로 들어갑니다','촘촘함이 장의 세기에 정확히 비례합니다','전하의 크기가 달라도 나가는 선의 수는 같습니다'],pos:0,
+    why:'한 자리에서 장의 방향은 하나뿐이므로 선이 교차할 수 없습니다. 선은 + 에서 나와 − 로 들어가고, 그림에서 한 전하에서 나가는 선의 수는 전하의 크기에 비례하게 그리며, 평면 그림이라 촘촘함이 세기에 정확히 비례하지는 않습니다.',okm:'한 자리의 장 방향이 하나라서 선이 겹칠 수 없습니다.'});
+  /* 6 · 균일장 속 전자 */
+  (function(){var E=5000,L=0.04,v0=2.0e7,a=EQX*E/MEX,t=L/v0,y=0.5*a*t*t*1e3;
+    A.push({k:'num',ref:'§6 · 허용 오차 ±0.02',q:'전자가 평행판 사이의 균일한 전기장(크기 '+E+' N/C)에 판과 나란하게 속력 2.0 × 10⁷ m/s 로 들어갑니다. 판의 길이는 '+f3(L*100)+' cm 입니다. 판을 지나는 동안 장 방향으로 옮겨 가는 거리는 몇 mm 입니까? (e = 1.602 × 10⁻¹⁹ C, 전자의 질량 9.109 × 10⁻³¹ kg, 무게는 무시합니다)',ans:y,tol:0.02,
+      why:'가속도 a = eE ÷ m = 1.602 × 10⁻¹⁹ × '+E+' ÷ 9.109 × 10⁻³¹ = '+s5(a)+' m/s². 판을 지나는 시간 t = L ÷ v₀ = '+s5(L)+' ÷ 2.0 × 10⁷ = '+s5(t)+' s. 옮겨 가는 거리 ½ a t² = ½ × '+s5(a)+' × ('+s5(t)+')² = '+s5(0.5*a*t*t)+' m = <b>'+s5(y)+' mm</b> 입니다.',okm:'가로로는 같은 속력으로 가고 세로로는 일정한 가속도로 휩니다.'});})();
+  /* 7 · 쌍극자 토크 (심화) */
+  (function(){var q=2,d=3,E=4000,th=30,tau=q*1e-9*d*1e-2*E*Math.sin(th*DEG)*1e7;
+    A.push({k:'num',ref:'§7 · 심화 문제 · 허용 오차 ±0.01',q:'전하 +'+q+' nC 와 −'+q+' nC 가 '+d+' cm 떨어져 막대 양 끝에 붙어 있습니다. 이 막대를 크기 '+E+' N/C 의 균일한 장 속에 장 방향과 '+th+'° 가 되도록 놓았습니다. 막대가 받는 토크의 크기는 몇 ×10⁻⁷ N·m 입니까?',ans:tau,tol:0.01,
+      why:'쌍극자 모멘트 p = q d = '+q+' × 10⁻⁹ × '+d+' × 10⁻² = '+sci(q*1e-9*d*1e-2)+' C·m. 토크 τ = p E sin θ = '+sci(q*1e-9*d*1e-2)+' × '+E+' × sin '+th+'° = '+sci(q*1e-9*d*1e-2)+' × '+E+' × '+f3(Math.sin(th*DEG))+' = '+sci(tau*1e-7)+' N·m, 곧 <b>'+f3(tau)+' × 10⁻⁷ N·m</b> 입니다. 두 끝이 받는 힘의 합은 0 이어서 막대는 돌기만 합니다.',okm:'τ = p E sin θ 입니다.'});})();
+  /* 8 · 고리 축 위 (심화) */
+  (function(){var Q=4,R=0.10,z=0.10,den=Math.pow(z*z+R*R,1.5),num=KT*Q*1e-9*z,E=num/den;
+    A.push({k:'num',ref:'§8 · 심화 문제 · 허용 오차 ±2',q:'반지름 '+f3(R)+' m 인 고리에 전하 +'+Q+' nC 가 고르게 퍼져 있습니다. 고리의 중심을 지나는 축 위에서 중심으로부터 '+f3(z)+' m 떨어진 자리의 전기장의 크기는 몇 N/C 입니까? (k = 8.99 × 10⁹ N·m²/C²)',ans:E,tol:2,
+      why:'고리 축 위의 장 E = k Q z ÷ (z² + R²)<sup>3/2</sup> 에 넣습니다. z² + R² = '+s5(z*z+R*R)+', 그 3/2 제곱은 '+s5(den)+' 입니다. 분자는 8.99 × 10⁹ × '+Q+' × 10⁻⁹ × '+f3(z)+' = '+s5(num)+' 이고, E = '+s5(num)+' ÷ '+s5(den)+' = <b>'+s5(E)+' N/C</b> 입니다.',okm:'축에 수직인 몫은 서로 지워지고 나란한 몫만 남습니다.'});})();
+  buildEx('exA',A);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
