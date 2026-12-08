@@ -1,0 +1,1158 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>회로 — 전하가 흐르는 길과 에너지가 쓰이는 길 · 16장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="전류와 표류 속력, 저항과 옴의 법칙의 지위, 직렬과 병렬, 전력과 전지의 내부 저항, 짧은 시간 조각을 이은 RC 충전과 방전, 키르히호프의 두 규칙, 8장 용수철과 짝을 이루는 LC 회로를 직접 만져 보며 전하가 흐르는 길을 처음부터 만드는 물리학 16장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 16장 · 회로</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 16장 회로</p>
+  <h1>회로 — 전하가 흐르는 길과 에너지가 쓰이는 길</h1>
+  <p class="goal">15장은 전지를 「두 판 사이의 전위차를 붙들어 주는 장치」로만 놓았고, 그 전위차가 있을 때 도선 속의 전하가 어떻게 되는지와 충전과 방전에 시간이 얼마나 드는지는 이 장으로 넘겼습니다. 이 장은 전하를 가만히 놓고 다루던 13~15장에서 벗어나, 전위차가 있으면 도선 속 전하가 흐른다는 데서 출발합니다. 전류와 그 빠르기를 세우고, 같은 전위차에서도 도선마다 전류가 다른 까닭으로 저항과 옴의 법칙(그 법칙의 지위까지)을 만납니다. 이어서 소자를 여럿 이으면 어떻게 되는지(직렬과 병렬), 에너지가 어디로 가는지(전력과 줄 열, 전지의 내부 저항), 저항을 거쳐 축전기가 차오르는 데 걸리는 시간(RC)을 짧은 시간 조각을 이어 구합니다. 심화에서는 직렬·병렬로 풀리지 않는 회로를 푸는 키르히호프의 두 규칙과, 8장 용수철의 왕복이 전기로 나타나는 LC 회로를 다룹니다.</p>
+</div></header>
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 움직이는 실험 상자(실험 6·8)에는 <b>「멈춤」·「한 칸 앞으로」·「처음으로」</b> 단추가 있어 움직임을 세워 놓고 한 장면씩 볼 수 있습니다(실험 1·2·3·4·5·7 은 멈춰 있는 그림이라 이 세 단추가 없습니다. 실험 상자마다 있는 「처음 값으로」는 재생과 상관없이 막대를 처음 값에 되돌리는 단추입니다). 읽기 칸의 표시는 두 가지입니다. 「계산 점검」은 같은 식을 두 번 쓰거나 식끼리 합이 0 인지를 보는 것이어서 계산이 규칙대로 돌았다는 뜻일 뿐 자연이 맞다는 증거가 아닙니다(실험 1·2·5 의 전력 합·6 의 에너지 장부·7 의 식 잔차와 전력 합·8 의 에너지 장부). ✓ 는 서로 다른 길로 구한 두 값이 만날 때에만 답니다(실험 4 의 연립으로 푼 값과 등가 저항 공식, 실험 5 의 훑어 찾은 최대 전력 자리와 R = r, 실험 6 의 재어 낸 시간과 R × C, 실험 7 의 연립으로 푼 값과 전지를 하나씩 켠 합, 실험 8 의 재어 낸 주기와 2π√(LC)). 두 표시의 기준은 읽기 칸 맨 아래에 적혀 있습니다. 읽기 칸 한 줄에 「지금 처음 값입니다」라고 적혀 있으면 막대가 처음 값 그대로 놓여 있다는 뜻이고, 막대를 옮기면 「처음 값(…)에서 옮겨 놓은 상태입니다」로 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요.<br>
+  <b>읽기 전 약속.</b> 글자의 뜻을 한꺼번에 외우지 않으셔도 됩니다. 각 글자는 처음 쓰이는 절에서 뜻을 적고, 앞 장에서 다른 뜻으로 쓴 글자(I·R·P·L·V·C·A·n·ρ·k·e·E)는 그 자리에서 「다른 양입니다」라고 구분합니다. 13장의 q(전하), 15장의 V(전위차)·C(전기용량)·U(위치에너지)는 그 뜻 그대로 씁니다. 이 장은 도선의 저항은 0 이고 전지는 이상적이라고 놓고 시작하며(전지의 내부 저항은 §4 에서 들여옵니다), 그림은 모두 한 평면 위의 회로입니다. 실험 상자는 소자마다의 규칙(저항 V = I R, 축전기 V = q ÷ C, 전지의 기전력)과 두 규칙(§3)을 넣고 그 결과가 어떻게 되는지를 계산해서 움직임을 만들고, 읽기 칸에는 상자에 들어간 값을 전부 적습니다. 어떤 실험도 그 규칙이 맞는지를 시험하는 장치가 아닙니다. 규칙이 맞을 때 일어나는 일을 수로 보이는 것입니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 15장 「전위와 전기용량」이고 이 장 다음은 17장 「자기」입니다. §6 과 §7 은 심화여서 건너뛰고 §8 로 가셔도 이야기가 끊기지 않습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">막힘을 확인합니다 — 전위차가 있으면 도선 속 전하는 가만히 있을 수 없습니다. 전류, 쿨롱과 암페어, 전자는 얼마나 빨리 가는가</td><td class="l">전류, 도선의 지름</td></tr>
+<tr><td>§2</td><td class="l">같은 전위차에서 전류가 다릅니다 — 저항, 옴의 법칙과 그 지위, 도선의 모양과 비저항, 전구와 다이오드</td><td class="l">도선의 길이·지름·재료, 전위차, 소자의 종류</td></tr>
+<tr><td>§3</td><td class="l">소자를 여럿 이으면 — 두 규칙, 직렬과 병렬, 등가 저항</td><td class="l">두 저항, 전지, 직렬·병렬</td></tr>
+<tr><td>§4</td><td class="l">에너지는 어디로 가는가 — 전력과 줄 열, 전지의 기전력과 내부 저항</td><td class="l">전지, 내부 저항, 부하 저항</td></tr>
+<tr><td>§5</td><td class="l">축전기를 채우는 데는 시간이 듭니다 — 짧은 시간 조각을 잇는 RC</td><td class="l">저항, 전기용량, 전지, 충전·방전</td></tr>
+<tr><td>§6</td><td class="l">심화 · 키르히호프의 두 규칙 — 직렬·병렬로 풀리지 않는 회로</td><td class="l">두 전지와 세 저항</td></tr>
+<tr><td>§7</td><td class="l">심화 · LC 회로 — 8장 용수철의 왕복이 전기로 나타납니다</td><td class="l">코일, 전기용량, 저항</td></tr>
+<tr><td>§8</td><td class="l">장 첫 물음으로 돌아와 정리하고 17장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§9</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>막힘 — 전위차가 있으면 도선 속 전하는 가만히 있을 수 없습니다. 전류</h2>
+<p>15장은 전지를 「두 판 사이의 전위차를 붙들어 주는 장치」로만 놓았고, 두 가지를 이 장으로 넘겼습니다. 전지에서 판까지 전하는 어떻게 가는가, 그리고 충전된 축전기의 두 판을 도선으로 이으면 어떻게 되는가입니다. 13장부터 15장까지는 전하가 가만히 놓여 있는 경우만 다뤘습니다. 이 장은 전하가 움직이는 경우입니다.</p>
+<p>막힘은 이렇게 생깁니다. 도선은 도체여서 안의 전하가 자유롭게 움직입니다(13장 §1). 도선의 양 끝에 전위차가 있다는 것은 도선 속에 장이 있다는 뜻이고(전위의 변화에서 장을 되찾는 15장 §5), 장이 있는 자리의 전하는 F = qE 의 힘을 받습니다(13장 §4). 그러므로 도선 속 전하는 가만히 있을 수 없고 한쪽으로 밀려 갑니다. 그런데 지금까지의 도구에는 이 흐름을 세는 방법이 없습니다. 그래서 흐름의 양에 이름을 붙입니다. 도선의 한 단면을 시간 Δt 동안 지나간 전하를 ΔQ 라 할 때, 그 비율을 <b>전류</b>(electric current) I 라 부릅니다. 단위는 C/s 이고 이것을 <b>암페어</b>(A)라 합니다.</p>
+<p>여기서 14장 §8 의 「도체 안의 장은 0 」이 떠오를 수 있습니다. 둘은 부딪히지 않습니다. 14장의 결과는 전하의 움직임이 모두 멈춘 <b>정전기 평형</b>의 결과였고, 안에 장이 남아 있다면 전하가 계속 움직일 것이어서 평형이 아니라는 것이 그 까닭이었습니다. 이 장의 도선은 반대입니다. 전지가 양 끝의 전위차를 계속 붙들고 있으니 전하는 멈출 수 없고, 평형이 아니어서 도선 속에 장이 남습니다. 전지는 도선의 한쪽 끝에만 붙어 있는데도 구부러진 곳까지 장이 도선을 따라 걸리는 것은, 도선 겉면에 쌓인 전하들이 장의 방향을 도선의 길을 따라 이끌어 주기 때문이라고 알려져 있습니다. 그 전하가 겉면에 어떻게 퍼지는지는 이 책의 범위 밖이어서 현상으로만 받아 둡니다.</p>
+<div class="eq">
+  <span class="eqlab">전류의 정의</span>
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>Q</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">단위 C/s = A(암페어). 이 I 는 4장의 충격량 I, 5장의 관성 모멘트 I 와 다른 양이고, 숫자 뒤에 오는 A 는 단위 암페어입니다(8장의 진폭 A 나 15장의 판 넓이 A 와 다릅니다).</span></span>
+</div>
+<p>전류의 방향은 <b>+ 전하가 움직이는 방향</b>이라 약속합니다. 13장에서 두 종류의 전하에 + 와 − 이름을 붙인 것처럼 자연이 정한 것이 아니라 식의 부호를 정하는 약속입니다. 금속 도선에서 실제로 움직이는 것은 − 전하를 가진 전자여서 전류 방향의 반대쪽으로 갑니다. 전자가 한쪽으로 가는 것과 + 전하가 반대쪽으로 가는 것은 도선 밖에서 같은 결과를 내므로, 이 장의 계산에는 차이가 없습니다.</p>
+<p>13장 §1 은 「역사적으로는 전류를 기준으로 쿨롱을 정했고(16장에서 전류와 함께 만납니다)」라고 적고 이 장으로 넘겼습니다. 이제 갚을 수 있습니다. 위 정의에서 1 A 는 1 초에 1 C 가 지나가는 전류이니 1 C = 1 A × 1 s 입니다. 옛 약속은 전류를 먼저 정했고(나란한 두 도선 사이에 작용하는 힘으로 정했으며, 그 힘은 17장에서 만납니다) 그 전류가 1 초에 나르는 전하를 1 C 로 했습니다. 오늘날은 순서를 뒤집어, 13장 §1 처럼 기본 전하 e 의 값을 정해 두고 거기서 쿨롱을, 이어서 암페어를 정합니다. 그래서 1 A 는 1 초에 기본 전하 약 <span id="n1a"></span> 개가 단면을 지나가는 전류입니다. 정의가 뒤집혔을 뿐 같은 물건을 재는 약속입니다.</p>
+<p>전류를 정의했으니 도선 속에서 전자가 얼마나 빨리 가는지 셀 수 있습니다. 단면적 A 인 도선에 자유 전자가 1 m³ 당 n 개 들어 있고(이 n 은 이 절에서만 쓰는 개수 밀도이고 12장의 몰 수 n 과 다른 양입니다), 전자들이 전류와 반대 방향으로 평균 속력 v 로 간다고 놓습니다. 시간 Δt 동안 단면을 지나가는 전자는 단면에서 v Δt 안쪽에 있던 전자 전부이고, 그 부분의 부피는 A v Δt 입니다. 전자의 수는 n A v Δt, 전하는 거기에 e 를 곱한 값이므로 아래가 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">전류와 표류 속력</span>
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><mi>n</mi><mo>&#x2062;</mo><mi>e</mi><mo>&#x2062;</mo><mi>A</mi><mo>&#x2062;</mo><mi>v</mi></mrow></math>
+  <span class="note"><span style="display:block">v 는 전자들이 한쪽으로 쏠려 가는 평균 속력으로 <b>표류 속력</b>(drift speed)이라 부릅니다. 전자는 이온과 부딪히며 제멋대로 튀는 운동(12장의 열운동)을 하고, 그 위에 쏠림이 얹혀 있습니다.</span></span>
+</div>
+<p>전자는 장에서 F = qE 의 힘을 받는데 왜 속력이 일정한 값에 머물까요? 힘을 받으면 2장의 뉴턴 둘째 법칙대로 가속하지만, 전자는 금방 이온에 부딪혀 쏠림이 거의 사라진 채 다시 가속하기를 되풀이합니다. 가속하는 동안 쌓인 쏠림과 부딪혀서 잃는 쏠림이 맞서 평균 쏠림 속력이 한 값에 머뭅니다. 1장 §7 에서 떨어지는 공이 중력과 공기 저항이 맞서 종단속도에 머문 것과 닮은 모양입니다. 이 맞섬이 §2 의 저항이 생기는 그림이기도 합니다. 다만 이것은 모형입니다. 부딪힘의 실제 모습은 원자 속 전자의 규칙이 있어야 알 수 있어 25장의 몫이고, 왜 쏠림 속력이 장에 비례하는지(옴의 법칙)도 이 모형으로 증명하지 않고 §2 에서 측정으로 알려진 사실로 받아들입니다.</p>
+<p>구리는 원자 하나가 자유 전자 하나를 내놓아 n = <span id="n1n"></span> 개/m³ 입니다(밀도와 원자의 수에서 알려진 값이고, 왜 하나씩인지는 25장의 몫입니다). 지름 <span id="n1d"></span> mm 구리선에 <span id="n1i"></span> A 가 흐를 때 v = I ÷ (n e A) = <span id="n1v"></span> mm/s 이고, 1 m 를 가는 데 <span id="n1t"></span> 이 걸립니다. 달팽이보다 느립니다. 그런데 전지에서 전구까지 1 m 인 도선에서 스위치를 켜면 불은 곧바로 들어옵니다. 까닭은 도선이 처음부터 자유 전자로 가득 차 있기 때문입니다. 물로 가득 찬 긴 호스의 한쪽 끝에서 물을 밀어 넣으면 반대쪽 끝에서 곧바로 물이 나오는데, 나온 물은 들어간 물이 아니라 원래 그 자리에 있던 물입니다. 도선 속 전자도 처음부터 모든 자리에 있다가 장이 걸리면 거의 한꺼번에 밀려 움직이기 시작합니다. 이 비유에는 한계가 있습니다. 호스에서는 압력이 소리의 빠르기로 전해지지만, 전기에서는 장의 변화가 빛에 가까운 빠르기로 전해집니다. 왜 그런지는 21장 「전자기파」의 몫이므로 이 장은 현상으로만 받아 둡니다.</p>
+
+<div class="lab" id="Lab1">
+  <p class="labtitle">실험 1 · 도선 단면을 지나는 전하와 전자의 표류 속력</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(전류 <span id="n1b"></span> A, 지름 <span id="n1c"></span> mm)에서 읽기 칸의 표류 속력은 <span id="n1e"></span> mm/s 이고, 1 초 동안 단면을 지나가는 전자의 수는 <span id="n1f"></span> 개입니다. 그림의 빨간 칸이 그 전자들이 들어 있던 도선의 길이입니다.</li>
+      <li>전류를 맨 오른쪽(10 A)까지 밀면 표류 속력이 전류에 비례해 커지고, 지름을 키우면 같은 전류에서 표류 속력이 줄어듭니다. 읽기 칸에서 「걸어가는 속력(1.4 m/s)이 표류 속력의 몇 배인가」 줄을 읽습니다.</li>
+      <li>「가는 선과 센 전류」 단추(5 A, 지름 0.5 mm)에서도 표류 속력은 mm/s 단위에 머뭅니다.</li>
+    </ol></div>
+    <canvas id="c1" aria-label="구리 도선을 옆에서 본 그림. 도선의 한 단면을 점선으로 표시하고, 1초 동안 그 단면을 지나가는 전자들이 들어 있던 도선의 길이를 빨간 칸으로 칠했다. 위쪽 화살표는 전류의 방향, 아래쪽 화살표는 전자가 실제로 가는 반대 방향이다"></canvas>
+  <div class="ctrl"><label for="I1">전류 I (A)</label><input type="range" id="I1" min="0.1" max="10" step="0.1" value="1"><output id="I1o"></output></div>
+  <div class="ctrl"><label for="d1">도선의 지름 (mm)</label><input type="range" id="d1" min="0.5" max="3" step="0.1" value="1"><output id="d1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1d">처음 값으로 (1.0 A, 지름 1.0 mm)</button>
+    <button type="button" id="p1e">가는 선과 센 전류 (5 A, 지름 0.5 mm)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>1 초 동안 단면을 지나가는 전자가 들어 있던 길이</span>
+    <span><span class="sw" style="background:var(--ink)"></span>도선의 한 단면(점선)</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">멈춰 있는 그림입니다(재생을 다루는 「멈춤·한 칸 앞으로·처음으로」 단추는 없고, 「처음 값으로」는 막대를 처음 값에 되돌리는 단추입니다). 도선의 길이와 지름, 빨간 칸의 길이는 같은 비율(1 mm = 같은 화소 수)로 그렸고 칸이 2 화소보다 짧으면 2 화소로 그렸습니다. 도선은 구리이고 자유 전자의 밀도는 위의 값을 넣었습니다.</p>
+</div>
+
+<div class="qna" data-q="전류 방향과 전자의 방향이 반대인데 왜 그렇게 약속했나요?">약속이 전자를 발견하기 훨씬 전에 정해졌기 때문입니다. 어느 쪽을 전류 방향이라 부를지는 식의 부호만 바꿀 뿐이어서 저항·전력·전압 계산은 어느 약속에서도 같은 값이 나옵니다. 금속에서 실제로 움직이는 것은 전자이지만, 이 장은 + 전하가 움직인다고 놓고 계산합니다.</div>
+<div class="bridge">전류를 세웠고 도선 속 전하가 얼마나 천천히 움직이는지도 보았습니다. 그런데 도선 두 개에 같은 전위차를 걸어도 흐르는 전류는 같지 않습니다. 가는 선과 굵은 선, 구리선과 니크롬선이 그렇습니다. §2 에서 그 차이를 하나의 수로 잡습니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>같은 전위차에서 전류가 다릅니다 — 저항, 옴의 법칙과 그 지위</h2>
+<div class="bridge">§1 은 전류가 무엇인지를 정했을 뿐 전위차 V 가 주어졌을 때 전류가 얼마인지는 말하지 못했습니다. 이 절은 도체가 전류를 얼마나 흐르게 하는지를 한 수로 잡고, 그 수가 전위차와 상관없이 일정한 도체와 그렇지 않은 소자를 가립니다.</div>
+<p>같은 1.5 V 전위차를 굵은 구리선 양 끝에 걸면 큰 전류가 흐르고, 가는 니크롬선 양 끝에 걸면 작은 전류가 흐릅니다. 도체마다 전류가 다르게 나오는데 지금 가진 것으로는 미리 알 방법이 없습니다. 그래서 도체 하나가 전류를 흐르기 어렵게 하는 정도를 「전위차 ÷ 전류」라는 수로 잡아 둡니다. 이것을 <b>저항</b>(resistance) R 이라 부릅니다. 여기서 V 는 도체 양 끝의 전위차(15장 §4)입니다.</p>
+<div class="eq">
+  <span class="eqlab">저항의 정의</span>
+  <math display="block"><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><mi>V</mi></mrow><mrow><mi>I</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">단위 V/A = Ω(옴). 같은 전위차에서 전류가 작을수록 R 이 큽니다. 이 R 은 12장의 기체 상수 R, 5장의 반지름 R 과 다른 양이고, 숫자 뒤의 Ω 은 단위 옴입니다. V 는 12장의 부피 V 와 다릅니다.</span></span>
+</div>
+<p>이 식은 정의여서 어떤 소자에도 쓸 수 있습니다. 소자 양 끝의 전위차와 거기를 흐르는 전류를 재어 나누면 그 순간의 R 이 나옵니다. 정의만으로는 아직 아무것도 예측하지 못합니다. 예측은 측정이 알려 준 사실 하나에서 시작합니다. 금속 도선은 온도가 일정하면 전위차를 두 배·세 배로 올릴 때 전류도 두 배·세 배가 됩니다. 곧 V ÷ I 가 V 와 상관없이 같은 값입니다. 이 사실이 <b>옴의 법칙</b>(Ohm's law)입니다. V = I R 은 위 정의를 다시 쓴 것이고, 법칙이 말하는 내용은 「R 이 V 와 상관없이 일정하다」는 것입니다. 정의가 아니라 측정에서 얻은 사실이어서 이 장은 증명하지 않고 받아들입니다.</p>
+<div class="warn"><b class="h">모든 소자의 법칙이 아닙니다.</b> 옴의 법칙은 금속 도선 같은 많은 도체에서 성립하는 측정 관계입니다. 전구의 필라멘트나 다이오드에서는 V ÷ I 가 V 에 따라 달라지며, 그런 소자도 정의에 따라 그 순간의 R 을 말할 수는 있지만 일정하지는 않습니다. 실험 3 이 이것을 숫자로 보입니다.</div>
+<p>도선의 저항은 무엇이 정할까요? 측정 결과는 이렇습니다. 같은 재료로 도선의 길이를 두 배로 늘리면 R 이 두 배가 되고, 단면적을 두 배로 늘리면 R 이 절반이 됩니다. 길이를 늘리는 것은 같은 도선을 한 줄로 이은 것이고 단면적을 늘리는 것은 같은 도선을 나란히 놓은 것이어서, §3 에서 이 두 사실이 서로 어긋나지 않는 것을 확인합니다. 재료가 정하는 몫을 <b>비저항</b>(resistivity) ρ 라 부릅니다(10장의 밀도 ρ 와 다른 양입니다). 길이를 L(5장의 각운동량 L 과 다른 양입니다), 단면적을 A 라 하면 아래와 같고, 이 식도 측정에서 얻은 식입니다.</p>
+<div class="eq">
+  <span class="eqlab">도선의 저항</span>
+  <math display="block"><mrow><mi>R</mi><mo>=</mo><mi>ρ</mi><mo>&#x2062;</mo><mfrac><mrow><mi>L</mi></mrow><mrow><mi>A</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">ρ 의 단위는 Ω·m 입니다. 20 °C 에서 구리 1.68 × 10⁻⁸, 알루미늄 2.65 × 10⁻⁸, 니크롬 1.10 × 10⁻⁶ Ω·m 로 재어 알려진 값입니다.</span></span>
+</div>
+<p>니크롬은 구리보다 비저항이 약 <span id="n2a"></span> 배 크고, 그래서 전열기의 선으로 씁니다. 왜 재료마다 다른지는 원자 속 전자의 일이어서 25장의 몫입니다. 한 가지는 측정된 경향만 적어 둡니다. 금속은 온도가 오르면 저항이 커지고, 구리는 온도가 1 K 오를 때마다 20 °C 의 값의 약 0.4 % 씩 커집니다. 이것이 아래 실험 3 의 전구에서 숫자로 나타납니다.</p>
+
+<div class="lab" id="Lab2">
+  <p class="labtitle">실험 2 · 도선의 길이, 지름, 재료와 저항</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(니크롬, 길이 <span id="n2L"></span> m, 지름 <span id="n2d"></span> mm, 전위차 <span id="n2V"></span> V)에서 저항은 <span id="n2R"></span> Ω 이고 전류는 <span id="n2I"></span> A 입니다. 아래의 막대 그림이 지금 도선, 길이를 두 배로 한 도선, 지름을 두 배로 한 도선의 저항을 같은 눈금으로 견줍니다.</li>
+      <li>읽기 칸의 「길이를 두 배로 하면」 줄은 늘 2 배, 「지름을 두 배로 하면」 줄은 늘 4분의 1 배입니다. 지름이 두 배면 단면적은 네 배라서 저항이 4분의 1 로 줄어드는 것을 읽습니다. 길이와 지름 막대를 끝값(0.5 m 와 20 m, 0.2 mm 와 3 mm)까지 밀어도 같습니다.</li>
+      <li>「구리」 단추를 누르면 재료만 바뀌어 같은 모양(2.0 m, 0.5 mm)의 도선 저항이 <span id="n2g"></span> 로 줄고, 전위차가 처음 값 6 V 그대로이면 전류가 <span id="n2h"></span> A 로 크게 늘어납니다. 전위차 막대를 1.5 V 로 내려도 전류는 <span id="n2j"></span> A 로 여전히 큽니다. 가는 구리선에 건전지를 직접 이으면 큰 전류가 흐르는 까닭입니다.</li>
+    </ol></div>
+    <canvas id="c2" aria-label="도선의 모습과 저항 막대 셋. 위에는 길이와 지름에 비례하게 그린 도선, 아래에는 지금 도선과 길이를 두 배로 한 도선과 지름을 두 배로 한 도선의 저항을 가로 막대로 견준 그림"></canvas>
+  <div class="ctrl"><label for="L2">도선의 길이 L (m)</label><input type="range" id="L2" min="0.5" max="20" step="0.5" value="2"><output id="L2o"></output></div>
+  <div class="ctrl"><label for="d2">도선의 지름 (mm)</label><input type="range" id="d2" min="0.2" max="3" step="0.1" value="0.5"><output id="d2o"></output></div>
+  <div class="ctrl"><label for="V2">양 끝의 전위차 V (V)</label><input type="range" id="V2" min="0.5" max="12" step="0.5" value="6"><output id="V2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2a" aria-pressed="false">구리</button>
+    <button type="button" id="p2b" aria-pressed="false">알루미늄</button>
+    <button type="button" id="p2c" aria-pressed="true">니크롬</button>
+    <button type="button" id="p2d">처음 값으로 (니크롬, 2.0 m, 0.5 mm, 6 V)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>지금 도선의 저항</span>
+    <span><span class="sw" style="background:var(--d)"></span>길이를 두 배로 한 도선</span>
+    <span><span class="sw" style="background:var(--b)"></span>지름을 두 배로 한 도선</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">멈춰 있는 그림입니다(재생을 다루는 「멈춤·한 칸 앞으로·처음으로」 단추는 없고, 「처음 값으로」는 막대를 처음 값에 되돌리는 단추입니다). 도선의 길이와 지름은 막대 값에 비례하게 그렸고 너무 가늘면 2 화소로 그렸습니다. 이 도선에서는 옴의 법칙이 성립한다고 놓고 전류를 V ÷ R 로 셉니다(도선이 달아올라 R 이 변하는 것은 넣지 않았습니다).</p>
+</div>
+
+<div class="lab" id="Lab3">
+  <p class="labtitle">실험 3 · 소자마다 다른 전압-전류 곡선</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(저항기 <span id="n3R"></span> Ω, 전위차 <span id="n3V"></span> V)에서 전류는 <span id="n3I"></span> A 이고, 읽기 칸의 「전위차를 1~6 V 로 바꿔 잰 R」 줄이 모두 같은 값입니다. 곡선이 원점을 지나는 곧은 선입니다.</li>
+      <li>「전구」 단추를 누르고 막대를 1.0 V 와 6.0 V 로 놓아 읽습니다. 전위차가 오를수록 전류가 비례보다 덜 늘어 곡선이 휘고, 읽기 칸의 R 이 <span id="n3a"></span> Ω 에서 <span id="n3b"></span> Ω 로 커집니다. 필라멘트가 달아올라 온도가 오르기 때문입니다.</li>
+      <li>「다이오드」 단추를 누르고 막대를 0.5 V 와 3.0 V 로 놓아 읽습니다. 0.6 V 아래에서는 전류가 0 이어서 V ÷ I 를 셀 수 없고, 그 위에서는 전류가 급히 늘어납니다.</li>
+    </ol></div>
+    <canvas id="c3" aria-label="가로축이 전위차 세로축이 전류인 그래프. 선택한 소자의 전압-전류 곡선과 지금 막대 값의 점, 원점에서 그 점까지 이은 점선이 그려진다"></canvas>
+  <div class="ctrl"><label for="v3">소자 양 끝의 전위차 V (V)</label><input type="range" id="v3" min="0" max="6" step="0.1" value="3"><output id="v3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3a" aria-pressed="true">저항기 (4.0 Ω)</button>
+    <button type="button" id="p3b" aria-pressed="false">전구</button>
+    <button type="button" id="p3c" aria-pressed="false">다이오드</button>
+    <button type="button" id="p3d">처음 값으로 (저항기, 3.0 V)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>이 소자의 전압-전류 곡선</span>
+    <span><span class="sw" style="background:var(--d)"></span>지금 막대의 점</span>
+    <span><span class="sw" style="background:var(--ax)"></span>원점과 점을 잇는 선(기울기의 역수가 이 점의 R)</span>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">멈춰 있는 그림입니다(재생을 다루는 「멈춤·한 칸 앞으로·처음으로」 단추는 없고, 「처음 값으로」는 막대를 처음 값에 되돌리는 단추입니다). 저항기는 4.0 Ω 에서 옴의 법칙이 성립한다고 놓은 소자입니다. 전구는 필라멘트가 20 °C 에서 2.00 Ω 이고 온도가 1 K 오를 때마다 그 값의 0.45 % 씩 늘며, 전기가 내는 열과 같은 양의 열을 1 K 당 0.012 W 씩 내보낸다고 놓고 그 균형 온도에서 전류를 셉니다(실제 필라멘트보다 훨씬 낮은 온도의 모형). 다이오드는 0.6 V 에서 문턱이 있고 그 위에서 전위차가 1 V 늘 때 0.5 A 씩 늘어난다고 놓은 모형입니다. 소자의 곡선은 이 소자들을 이렇게 놓았을 때의 모양이지, 실제 소자의 정확한 특성이 아닙니다. 옴의 법칙이 맞지 않는 소자가 있다는 것을 보이는 장치입니다.</p>
+</div>
+
+<div class="qna" data-q="전구에서 저항이 왜 온도가 오르면 커지나요?">이 장이 말할 수 있는 것은 측정된 경향까지입니다. 금속은 온도가 오르면 저항이 커지고, 구리는 1 K 당 약 0.4 % 입니다. 원자의 진동이 커져 전자가 더 자주 부딪힌다는 그림이 흔히 쓰이지만, 그것을 계산으로 보이려면 원자 속 전자의 규칙을 알아야 해서 24~25장의 몫입니다. 전구에서는 전류가 흐를수록 필라멘트가 달아올라 R 이 커지고, 커진 R 이 전류를 억누르는 균형이 실험 3 의 곡선을 휘게 합니다.</div>
+<div class="bridge">소자 하나의 저항은 정해졌습니다. 그런데 회로에는 소자가 여럿입니다. 저항 둘을 이으면 하나의 저항처럼 행동할까요? §3 에서 두 가지 이음 방법으로 따집니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>소자를 여럿 이으면 — 두 규칙, 직렬과 병렬</h2>
+<div class="bridge">§2 는 소자 하나의 전위차와 전류를 이었습니다. 이 절은 소자가 둘일 때 어느 소자에 전류가 얼마, 전위차가 얼마씩 걸리는지를 두 규칙으로 정하고, 둘을 하나로 바꿔 놓은 등가 저항을 얻습니다.</div>
+<p>저항이 둘 있는 회로에서 무엇이 정해져야 할까요? 소자 규칙(V = I R)은 소자마다 하나씩이고, 거기에 쓸 전위차와 전류를 이어 주는 규칙이 더 있어야 합니다. 이 장은 규칙 둘을 씁니다. 둘 다 새 법칙이 아니라 앞 장에서 세운 것에서 나옵니다.</p>
+<div class="key"><b class="h">규칙 1 · 마디의 규칙.</b> 전류가 시간에 따라 변하지 않는 동안에는 회로의 어느 이음매(마디)에도 전하가 쌓이지 않습니다. 쌓이면 그 자리의 전위가 변해 전류가 바뀌기 때문입니다. 그러므로 마디로 들어오는 전류의 합은 나가는 전류의 합과 같습니다. 근본은 전하 보존(13장 사실 2)입니다.</div>
+<div class="key"><b class="h">규칙 2 · 고리의 규칙.</b> 회로의 닫힌 길을 한 바퀴 돌아 처음 자리로 오면 전위의 변화를 모두 더한 값이 0 입니다. 도선·저항·축전기 안의 장은 정지해 있다고 볼 수 있는 전하 분포(도선 겉면과 축전기 판에 쌓인 전하)가 만드는 장이고, 그 힘은 길을 가리지 않는 보존력입니다(15장 §2). 전위는 자리마다 하나의 값이어서(15장 §4) 이런 구간만 있는 길을 한 바퀴 돌면 전위가 제자리로 돌아옵니다. 전지 안은 근거가 다릅니다. 거기서는 화학 반응이 전하를 − 단자에서 + 단자로 밀어 올리는데, 이것은 정지한 전하의 전기력이 아니어서 위 근거 밖에 있습니다. 그래서 전지가 올려 주는 몫(기전력, §4)은 보존력 구간에서 내려간 합과 맞추도록 따로 장부에 넣습니다. 저항을 전류 방향으로 지나면 전위가 I R 만큼 내려가고, 전지를 − 단자에서 + 단자로 지나면 전위가 기전력만큼 올라갑니다. 전류가 일정하면 전하의 분포도 일정해서 이 말이 그대로 쓰입니다. 전류가 바뀔 때에도 쓸 수 있는 조건은 §7 에서 숫자로 따집니다.</div>
+<p>두 규칙을 쓰려면 도선의 저항이 0 이라는 가정이 필요합니다. 이것은 어림입니다. §1 에서 본 것처럼 전류가 흐르는 도선 속에는 장이 있어서 실제 도선은 저항이 작을 뿐 0 이 아니고, 양 끝에 작은 전위차가 있습니다. 예를 들어 지름 <span id="n3d"></span> mm 구리선 <span id="n3L"></span> m 는 §2 의 식으로 저항이 <span id="n3r"></span> 이어서, <span id="n3i"></span> A 가 흐를 때 양 끝의 전위차가 <span id="n3v"></span> 입니다. 소자에 걸리는 전위차(전지 12 V 쯤)에 견주어 이만큼 작으면 도선을 「어디나 같은 전위」로 놓아도 계산이 거의 달라지지 않습니다. 그래서 이 장은 소자 사이의 도선은 저항이 0 이라 놓습니다. 도선 속 장이 정말 0 이라는 뜻은 아닙니다. 이제 저항 둘을 두 가지로 잇습니다.</p>
+<p><b>직렬</b>(한 줄로 이음)에서는 마디가 없어서 규칙 1 에 따라 두 저항에 같은 전류 I 가 흐릅니다. 한 바퀴를 돌면 규칙 2 에 따라 전지의 전위차 V 가 두 저항에 나뉘어 V = I R₁ + I R₂ 입니다. 소자 둘을 하나의 저항으로 바꿔 놓은 것을 <b>등가 저항</b>(같은 전류를 흐르게 하는 하나의 저항)이라 부르면 V = I R 직렬, R 직렬 = R₁ + R₂ 입니다. §2 의 사실, 길이를 두 배로 늘리면 저항이 두 배라는 것과 어긋나지 않습니다. 같은 도선 둘을 한 줄로 이은 것이 길이 두 배의 도선이기 때문입니다.</p>
+<p><b>병렬</b>(나란히 이음)에서는 두 저항의 양 끝이 같은 두 마디에 이어져 있어서, 어느 길로 가도 두 마디 사이의 전위차는 같습니다. 두 저항 양 끝의 전위차가 모두 V 입니다. 전류는 마디에서 갈라져 I₁ = V ÷ R₁ 과 I₂ = V ÷ R₂ 이고, 규칙 1 에 따라 전체 전류는 I = I₁ + I₂ 입니다. 등가 저항은 V ÷ I 이므로 아래가 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">직렬과 병렬의 등가 저항</span>
+  <math display="block"><mrow><msub><mi>R</mi><mtext>직렬</mtext></msub><mo>=</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></math>
+  <math display="block"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>R</mi><mtext>병렬</mtext></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>R</mi><mn>1</mn></msub></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>R</mi><mn>2</mn></msub></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">직렬은 저항을 더하고, 병렬은 역수를 더합니다. 병렬의 등가 저항은 두 저항 중 작은 쪽보다도 작습니다. 전류가 갈 수 있는 길이 하나 더 생기기 때문입니다(§2 에서 단면적을 두 배로 하면 저항이 절반이 되는 것과 같습니다).</span></span>
+</div>
+<p>아래 실험은 두 길로 같은 값을 셉니다. 하나는 위의 등가 저항 공식이고, 다른 하나는 규칙 1·2 와 소자 규칙을 연립한 식을 컴퓨터가 그대로 푼 값입니다. 두 길이 만나면 ✓ 입니다.</p>
+
+<div class="lab" id="Lab4">
+  <p class="labtitle">실험 4 · 저항 둘을 직렬 또는 병렬로 이으면</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(직렬, 전지 <span id="n4V"></span> V, R₁ = <span id="n4a"></span> Ω, R₂ = <span id="n4b"></span> Ω)에서 두 저항에 같은 전류 <span id="n4I"></span> A 가 흐르고, 두 저항의 전위차 <span id="n4v1"></span> V 와 <span id="n4v2"></span> V 를 더하면 전지의 전위차와 같습니다.</li>
+      <li>「병렬」 단추를 누르면 두 저항 양 끝의 전위차가 같아지고, 전류가 R₁ 쪽에 <span id="n4i1"></span> A, R₂ 쪽에 <span id="n4i2"></span> A 로 갈라지며 합이 <span id="n4It"></span> A 입니다. 읽기 칸의 등가 저항 <span id="n4Rp"></span> Ω 이 두 저항(<span id="n4a2"></span> Ω 과 <span id="n4b2"></span> Ω)보다도 작습니다.</li>
+      <li>병렬로 놓고 R₂ 막대를 1 Ω 까지 밀어 보세요. 등가 저항이 1 Ω 아래로 내려가고, R₁ 을 20 Ω 으로 올려도 R₂ 가 작으면 여전히 R₂ 쪽으로 전류가 몰립니다.</li>
+    </ol></div>
+    <canvas id="c4" aria-label="전지와 저항 둘의 회로 그림. 직렬이면 저항이 한 줄로, 병렬이면 두 갈래로 놓이고, 저항마다 전류와 전위차가 적힌다"></canvas>
+  <div class="ctrl"><label for="V4">전지의 전위차 (V)</label><input type="range" id="V4" min="3" max="24" step="1" value="12"><output id="V4o"></output></div>
+  <div class="ctrl"><label for="a4">저항 R₁ (Ω)</label><input type="range" id="a4" min="1" max="20" step="1" value="6"><output id="a4o"></output></div>
+  <div class="ctrl"><label for="b4">저항 R₂ (Ω)</label><input type="range" id="b4" min="1" max="20" step="1" value="12"><output id="b4o"></output></div>
+  <div class="btns">
+    <button type="button" id="p4a" aria-pressed="true">직렬로 이음</button>
+    <button type="button" id="p4b" aria-pressed="false">병렬로 이음</button>
+    <button type="button" id="p4d">처음 값으로 (직렬, 12 V, 6 Ω, 12 Ω)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>도선(저항 0)</span>
+    <span><span class="sw" style="background:var(--r)"></span>전류의 방향</span>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">멈춰 있는 그림입니다(재생을 다루는 「멈춤·한 칸 앞으로·처음으로」 단추는 없고, 「처음 값으로」는 막대를 처음 값에 되돌리는 단추입니다). 도선의 저항은 0 이고 전지는 이상적입니다(내부 저항 0, §4 에서 들여옵니다). 연립해서 푼 값은 직렬은 (전류, 두 전위차), 병렬은 (두 갈래 전류, 전체 전류)를 미지수로 놓고 규칙 1·2 와 V = I R 로 만든 연립식입니다.</p>
+</div>
+
+<div class="qna" data-q="병렬로 이으면 길이가 늘어나는데 왜 저항이 줄어드나요?">길이가 아니라 전류가 갈 수 있는 길의 단면이 늘어나기 때문입니다. 같은 도선 둘을 나란히 놓으면 단면적이 두 배가 되어 저항이 절반입니다(실험 2). 저항 둘을 병렬로 이은 것은 단면이 서로 다른 길 둘을 나란히 놓은 것과 같아서, 길이 하나가 더 생길 때마다 갈 수 있는 길이 늘어 전체 저항이 줄어듭니다.</div>
+<div class="bridge">전위차와 전류가 소자마다 어떻게 나뉘는지 알았습니다. 그렇다면 전하가 전위차를 내려갈 때 줄어드는 위치에너지는 어디로 갈까요? 전지는 그 전위를 어떻게 다시 올려 줄까요? §4 에서 에너지의 길을 따라갑니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>에너지는 어디로 가는가 — 전력과 줄 열, 전지의 기전력과 내부 저항</h2>
+<div class="bridge">§3 은 전위차가 소자에 어떻게 나뉘는지를 정했습니다. 이 절은 전하가 저항에서 전위를 잃을 때 줄어드는 에너지가 어디로 가는지를 따지고, 그 전위를 다시 올려 주는 전지를 이 장의 소자로 들여옵니다.</div>
+<p>전하가 저항을 지나 전위가 내려가면 위치에너지(15장의 U = qV)가 줄어듭니다. 15장의 낱말로 말하면, 전위가 V 내려가는 저항 속에서 전하 ΔQ 가 받는 전기력의 일은 W<sub>전기</sub> = −ΔQ × ΔV = +ΔQ V 이고(ΔV 는 나중 − 처음이라 음수, V 는 그 크기), 이 일이 열이 됩니다. 반대로 전지 안에서 전하를 전위가 V<sub>전지</sub> 높은 쪽으로 올리는 일은 15장의 W<sub>손</sub> = +ΔQ ΔV 에 해당하는 몫이고, 이것이 「전지가 낸 일」입니다. 줄어든 에너지는 어디로 갔을까요? 전자의 표류 속력은 일정해서(§1) 장이 한 일이 전자의 운동에너지로 쌓이지는 않습니다. 그 일은 부딪힐 때마다 도선 속의 이온에 넘어가 이온의 진동을 키우고, 그것이 열입니다. 11장 §5 에서 줄이 일을 열로 바꾸어 1 cal = 4.186 J 을 잰 것과 같은 종류의 일이고, 이 열을 <b>줄 열</b>(Joule heating)이라 부릅니다.</p>
+<p>얼마나 될까요? 시간 Δt 동안 저항을 지나는 전하는 ΔQ = I Δt 이고 그것이 전위차 V 만큼 내려가므로, 줄어드는 위치에너지는 ΔQ V = V I Δt 입니다. 단위 시간당 에너지는 3장 §7 의 일률이고, 전기에서는 <b>전력</b>이라 부릅니다. 여기서 P 는 3장의 일률과 같은 양이고 12장의 압력 P 와는 다른 양이며, 단위는 W(와트)입니다. 소자 규칙 V = I R 로 바꿔 쓰면 세 꼴이 됩니다.</p>
+<div class="eq">
+  <span class="eqlab">전력</span>
+  <math display="block"><mrow><mi>P</mi><mo>=</mo><mi>V</mi><mo>&#x2062;</mo><mi>I</mi><mo>=</mo><msup><mi>I</mi><mn>2</mn></msup><mo>&#x2062;</mo><mi>R</mi><mo>=</mo><mfrac><mrow><msup><mi>V</mi><mn>2</mn></msup></mrow><mrow><mi>R</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">세 꼴은 V = I R 로 서로 바꿔 쓴 식입니다. P = I² R 은 도선의 저항 R 이 작아도 전류가 크면 열이 크게 나는 까닭을 보여 줍니다. 전기요금의 kWh 는 전력 × 시간, 곧 에너지의 단위이고 1 kWh = <span id="n4k"></span> J 입니다.</span></span>
+</div>
+<p>크기를 가늠해 봅니다. 전력 1000 W 의 전기 주전자가 물 1.0 kg 을 20 °C 에서 100 °C 로 데우려면 물의 비열 4186 J/(kg·K)로 4186 × 80 = <span id="n4w"></span> J 이 필요하니 약 <span id="n4s"></span> 초가 걸립니다(열 손실은 없다고 놓은 값). 같은 이유로 도선도 달아오릅니다. 가는 도선에 정해진 것보다 큰 전류가 흐르면 I² R 의 열로 도선이 뜨거워져 불이 날 수 있어, 집의 배선에는 정해진 전류를 넘으면 끊어지는 차단기나 퓨즈를 답니다. 사람 몸에서 위험한 것도 전압 그 자체보다 몸을 지나는 전류이고, 수십 mA 가 흐르면 근육이 뜻대로 움직이지 않습니다.</p>
+<p>그러면 전위를 계속 내리기만 하면 전하가 고리를 한 바퀴 돌아 제자리에 올 때 전위가 줄기만 한 셈이 됩니다. 규칙 2 가 말하듯 한 바퀴 돌면 변화의 합이 0 이어야 하니, 어딘가에서 전하의 전위를 다시 올려 주어야 합니다. 그 일을 하는 소자가 <b>전지</b>입니다. 전지 안에서는 화학 반응이 전하를 − 단자에서 + 단자로 밀어 올립니다. 전하 한 단위에게 올려 주는 전위의 양을 전지의 <b>기전력</b>(electromotive force)이라 부르고, 이 장에서는 V<sub>전지</sub> 로 씁니다. 이름은 「힘」이지만 단위는 볼트(전위차)이고 힘이 아닙니다. 15장 §4 가 넘긴 물음, 건전지가 1.5 V 를 어떻게 유지하는가는 반만 갚을 수 있습니다. 전하를 올려 주는 일의 양을 V<sub>전지</sub> 로 잡을 수는 있지만, 화학 반응이 왜 그만큼의 일을 하는지는 원자·분자의 일이어서 이 장의 몫 밖입니다.</p>
+<p>이상적이지 않은 전지는 안에서도 전하가 흐르며 저항을 받습니다. 전지 속에 저항 r 이 하나 들어 있다고 놓는 것이 <b>내부 저항</b>입니다(이 r 은 13장의 거리 r 과 다른 양이고 이 절에서만 씁니다). 부하 저항 R 을 이은 회로를 한 바퀴 돌면 규칙 2 에 따라 V<sub>전지</sub> − I r − I R = 0 이어서 전류와 단자 전위차는 아래와 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">내부 저항이 있는 전지</span>
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mtext>전지</mtext></msub></mrow><mrow><mi>R</mi><mo>+</mo><mi>r</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>V</mi><mtext>단자</mtext></msub><mo>=</mo><msub><mi>V</mi><mtext>전지</mtext></msub><mo>−</mo><mi>I</mi><mo>&#x2062;</mo><mi>r</mi><mo>=</mo><mi>I</mi><mo>&#x2062;</mo><mi>R</mi></mrow></math>
+  <span class="note"><span style="display:block">단자 전위차는 전지의 두 단자에서 밖으로 재는 전위차입니다. 전류가 클수록 I r 만큼 떨어집니다. 자동차 시동을 걸 때 전류가 커져 전조등이 어두워지는 것이 그 예입니다. 이상적인 전지(r = 0)에서는 전류와 상관없이 단자 전위차가 V<sub>전지</sub> 입니다.</span></span>
+</div>
+<p>부하 R 에서 쓰이는 전력은 P = I² R = V<sub>전지</sub>² R ÷ (R + r)² 입니다. R 이 아주 작으면 전류는 크지만 R 이 작아서 열이 적게 나고, R 이 아주 크면 전류가 작아져 열이 적습니다. 그 사이 어딘가에서 최대가 되며, 어디일까요? 아래 실험은 R 을 촘촘히 훑어 최대인 자리를 찾습니다. 찾은 자리가 R = r 인지가 ✓ 의 내용입니다. 이 장은 R = r 을 증명하지 않고 훑은 결과로 확인합니다.</p>
+
+<div class="lab" id="Lab5">
+  <p class="labtitle">실험 5 · 내부 저항이 있는 전지와 부하의 전력</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(전지 <span id="n5V"></span> V, 내부 저항 <span id="n5r"></span> Ω, 부하 <span id="n5R"></span> Ω)에서 전류는 <span id="n5I"></span> A, 단자 전위차는 <span id="n5T"></span> V 로 전지의 기전력보다 낮습니다. 곡선의 점이 부하의 전력입니다.</li>
+      <li>「부하 R = 내부 저항 r」 단추를 누르면 점이 곡선의 맨 위에 놓이고, 읽기 칸의 「훑어 찾은 최대 자리」가 <span id="n5m"></span> Ω 으로 R 과 같은 곳을 가리킵니다. 이때 전지가 내는 전력의 절반이 부하에 가고 절반은 내부 저항의 열이 됩니다.</li>
+      <li>「단락에 가까운 부하(0.2 Ω)」 단추는 R 을 내부 저항 r 보다 훨씬 작게 만들어 전류를 키웁니다. 단추를 누르기 전의 자리에 따라 부하 전력의 움직임이 다릅니다. R = r 단추로 맨 위(<span id="n5pm"></span> W)에 놓았다가 누르면 부하 전력이 <span id="n5p1"></span> W 로 줄고, 처음 값(R = 2.0 Ω, <span id="n5p0"></span> W)에서 누르면 오히려 <span id="n5p1b"></span> W 로 늘어납니다. 곡선이 R = r 에서 가장 높은 산이어서, 어느 쪽 비탈에서 출발하느냐가 정합니다. 어느 쪽에서든 전지 안에서 열이 되는 전력은 <span id="n5i0"></span> W(처음 값) 또는 <span id="n5im"></span> W(R = r)에서 <span id="n5i1"></span> W 로 커집니다. 읽기 칸에서 부하 전력과 내부 열을 견줍니다.</li>
+    </ol></div>
+    <canvas id="c5" aria-label="가로축이 부하 저항 세로축이 부하의 전력인 그래프. 곡선은 한 번 올랐다가 내려가고 지금 값의 점과 최대인 자리의 동그라미가 표시된다"></canvas>
+  <div class="ctrl"><label for="V5">전지의 기전력 V전지 (V)</label><input type="range" id="V5" min="6" max="24" step="1" value="12"><output id="V5o"></output></div>
+  <div class="ctrl"><label for="rr5">내부 저항 r (Ω)</label><input type="range" id="rr5" min="0.1" max="2" step="0.1" value="0.5"><output id="r5o"></output></div>
+  <div class="ctrl"><label for="R5">부하 저항 R (Ω)</label><input type="range" id="R5" min="0.1" max="10" step="0.1" value="2"><output id="R5o"></output></div>
+  <div class="btns">
+    <button type="button" id="p5d">처음 값으로 (12 V, 0.5 Ω, 2.0 Ω)</button>
+    <button type="button" id="p5e">부하 R = 내부 저항 r</button>
+    <button type="button" id="p5f">단락에 가까운 부하 (0.2 Ω)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>부하의 전력 P(R)</span>
+    <span><span class="sw" style="background:var(--d)"></span>지금 부하의 점</span>
+    <span><span class="sw" style="background:var(--p)"></span>훑어 찾은 최대 자리(동그라미)</span>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">멈춰 있는 그림입니다(재생을 다루는 「멈춤·한 칸 앞으로·처음으로」 단추는 없고, 「처음 값으로」는 막대를 처음 값에 되돌리는 단추입니다). 곡선은 R 이 0 에서 10 Ω 인 범위를 지금의 전지와 내부 저항으로 그린 것입니다. 최대 자리는 R 을 0.01 Ω 간격으로 바꿔 가며 전력을 세어 찾았고, 도선의 저항은 0 입니다.</p>
+</div>
+
+<div class="qna" data-q="콘센트 하나에 기구를 많이 꽂으면 왜 위험한가요?">가정의 콘센트는 병렬이어서(§3) 기구마다 같은 전위차 220 V 가 걸리고 전류는 기구마다 따로 흘러 더해집니다. 1000 W 기구 하나는 I = P ÷ V = <span id="n4c1"></span> A 이고, 네 개를 꽂으면 <span id="n4c4"></span> A 가 한 도선으로 모입니다. 배선 도선의 열은 I² R 이어서 전류가 두 배면 열이 네 배가 되고, 그래서 정해진 전류를 넘으면 차단기가 끊어 줍니다.</div>
+<div class="bridge">전력과 전지가 정해졌고, 지금까지의 전류는 시간이 지나도 변하지 않는 흐름이었습니다. 그런데 회로에 축전기가 있으면 전류가 시간에 따라 변합니다. 15장이 남긴 것, 충전과 방전에 시간이 얼마나 드는가를 §5 에서 짧은 시간 조각을 이어 구합니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>축전기를 채우는 데는 시간이 듭니다 — 짧은 시간 조각을 잇는 RC</h2>
+<div class="bridge">§4 까지의 전류는 변하지 않는 흐름이었습니다. 이 절은 15장의 축전기를 저항과 전지에 이었을 때 전류가 시간에 따라 어떻게 변하는지를, 규칙 둘을 짧은 시간마다 되풀이해서 따라갑니다. 15장 §7 이 넘긴 「플래시가 에너지를 얼마나 빨리 쏟는가」와 15장의 「전지가 한 일은 저장된 에너지의 몇 배인가」도 여기서 답합니다.</div>
+<p>15장은 전지를 축전기에 이으면 판의 전하가 Q = C V 까지 찬다고 했습니다. 그런데 전하는 도선과 저항을 지나 흘러 들어가야 하고, 저항이 전류를 제한하는 만큼 시간이 걸립니다. 한순간에 차는 것이 아니라 어떻게 차오를까요? 새로 필요한 법칙은 없습니다. 짧은 시간 Δt 하나만 놓고 규칙 2 를 쓰면 됩니다. 전지, 저항 R, 축전기를 한 줄로 이은 회로에서 판에 전하 q 가 쌓인 순간, 축전기의 전위차는 V<sub>C</sub> = q ÷ C(15장의 전기용량)입니다. 전류가 바뀌어 가는 중이지만, 바뀌는 시간이 신호가 회로를 가로지르는 시간보다 훨씬 길어서(그 기준은 §7 에서 숫자로 따집니다) 한 순간마다 고리의 규칙을 쓸 수 있습니다. 한 바퀴를 돌면 V<sub>전지</sub> − I R − V<sub>C</sub> = 0 이므로, 이 순간의 전류는 아래와 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">한 순간의 전류</span>
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mtext>전지</mtext></msub><mo>−</mo><msub><mi>V</mi><mtext>C</mtext></msub></mrow><mrow><mi>R</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">축전기의 전위차 V<sub>C</sub> 는 판에 쌓인 전하가 정합니다. 전하가 쌓일수록 V<sub>C</sub> 가 올라 분자가 줄고 전류가 줄어듭니다.</span></span>
+</div>
+<p>짧은 시간 Δt 동안 전류가 이 값 그대로라고 보면 판에 쌓이는 전하는 ΔQ = I Δt 이고, 축전기의 전위차는 ΔV<sub>C</sub> = ΔQ ÷ C 만큼 늘어납니다. 두 식을 이으면 한 조각의 변화가 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">시간 조각 하나의 변화</span>
+  <math display="block"><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>C</mtext></msub><mo>=</mo><mrow><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>전지</mtext></msub><mo>−</mo><msub><mi>V</mi><mtext>C</mtext></msub><mo stretchy="false">)</mo></mrow><mo>&#x2062;</mo><mfrac><mrow><mi>Δ</mi><mi>t</mi></mrow><mrow><mi>R</mi><mo>&#x2062;</mo><mi>C</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">한 조각에 V<sub>C</sub> 는 「아직 남은 차이 V<sub>전지</sub> − V<sub>C</sub>」의 Δt ÷ (R C) 만큼 올라갑니다. 곧 남은 차이가 조각마다 일정한 비율(1 − Δt ÷ R C)로 줄어듭니다.</span></span>
+</div>
+<p>R C 는 어떤 단위일까요? Ω × F = (V/A) × (C/V) = C/A = s 로 시간입니다. 이 시간에 이름을 붙여 <b>시간상수</b>(time constant)라 부르고, 글자는 그대로 R C 로 쓰겠습니다(5장의 토크 τ 와 겹치는 글자를 피하려는 것입니다). 조각 하나를 R C 의 n 분의 1 로 잡으면, 조각마다 남은 차이가 (1 − 1 ÷ n) 배가 되고, 시간 R C 동안 n 조각이 지나니 처음 남은 차이가 (1 − 1 ÷ n)<sup>n</sup> 배로 줄어 있습니다. 조각을 잘게 나눌수록 어떻게 될까요? 아래 표가 n 을 키워 가며 (1 − 1 ÷ n)<sup>n</sup> 을 센 값입니다.</p>
+<div id="t5tab"></div>
+<p>표를 보면 한 조각(n = 1)에서는 0 이고, n 을 키울수록 값이 커지다가 자리가 거의 바뀌지 않게 되어 0.368 근처로 모입니다. 이 값을 이 장은 <b>0.368</b> 로 줄여 씁니다. 0.368 은 n 을 한없이 키울 때 모이는 수이고, 그 수가 왜 이 값인지와 이름은 미적분과 로그를 배우는 자리의 몫이어서 이 책은 숫자로만 씁니다. 1장 §7 에서 속도가 종단속도의 약 <span id="n5c"></span> 에 이른다고 한 것이 이 수의 짝(1 − 0.368)입니다. 그러므로 조각을 잘게 나눈 극에서는 처음의 약 <b>0.368 배</b>로 모입니다. 그러므로 시간이 R C 만큼 지나면 남은 차이는 처음의 약 0.368 배이고, 다시 R C 가 지나면 그것의 0.368 배(처음의 0.135 배)로 줄어듭니다. 8장 §7 의 감쇠 진동에서 이웃한 꼭짓점의 높이가 매번 같은 비로 줄었던 것과 같은 모양입니다. 시간이 R C 의 다섯 배가 되면 0.368 을 다섯 번 곱한 수, 곧 처음의 <span id="n5a"></span> 배(조각 계산으로 센 값)가 남는데, 0.368 을 다섯 번 곱하면 <span id="n5b"></span> 로 같은 자리까지 맞으므로 거의 다 찬 것입니다. 충전할 때는 V<sub>C</sub> 가 V<sub>전지</sub> 에서 남은 차이만큼 모자란 값이고, 전지를 떼고 저항으로만 이은 방전에서는 V<sub>C</sub> 자체가 같은 비율로 줄어듭니다.</p>
+<p>에너지도 같은 조각 계산에서 나옵니다. 이 장은 저항에서 사라지는 에너지를 모두 저항의 열로 놓습니다. 15장 §7 은 「열이나 빛」이라 적었는데, 전파나 빛으로 새는 몫은 이 장에서 무시할 만큼 작다고 놓는 것입니다. 조각마다 전지가 낸 에너지(전지의 전위차 × 지나간 전하), 저항에서 열이 된 에너지(I² R Δt), 축전기에 저장된 에너지(15장 §7 의 ½ C V<sub>C</sub>²)를 따로 더하면 세 값 사이에 어떤 관계가 있는지 읽기 칸에 나옵니다. 15장이 질문으로 남긴 것, 전지가 한 일 Q V 가 저장된 에너지 ½ Q V 의 두 배인지가 여기서 숫자로 확인됩니다. 15장 §7 의 카메라 플래시(100 μF, 300 V)는 충전할 때 전지가 Q V = <span id="n5e"></span> J 를 내고 그중 <span id="n5f"></span> J 가 저장됩니다. 실험 6 의 「15장 플래시 충전」 단추가 이 충전을 그대로 재현합니다. 이 축전기를 10 Ω 저항으로 방전하면 R C 가 <span id="n5g"></span> 이고 처음 전력이 V² ÷ R = <span id="n5h"></span> W 입니다(방전하는 부품을 저항 하나로 놓은 값). 번쩍하는 불빛이 한순간인 까닭입니다.</p>
+
+<div class="lab" id="Lab6">
+  <p class="labtitle">실험 6 · 저항을 거쳐 축전기가 차고 빠져나가는 모습</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(충전, 저항 <span id="n6R"></span> kΩ, 전기용량 <span id="n6C"></span> μF, 전지 <span id="n6V"></span> V, 곧 R C = <span id="n6T"></span>)에서 시간이 R C 에 닿는 순간 읽기 칸의 「남은 차이」가 처음의 0.368 배에 닿고, V<sub>C</sub> 는 전지의 0.632 배인 <span id="n6x"></span> V 입니다. 「재어 낸 시간」 줄이 R × C 와 같은 곳을 가리킵니다.</li>
+      <li>저항 막대를 4000 Ω 으로 밀면 R C 가 두 배가 되어 곡선의 모양은 그대로이고 시간 눈금만 두 배로 늘어납니다. 읽기 칸의 「열 ÷ ½ C V²」 값은 저항을 바꿔도 같습니다. 열의 총량은 저항과 상관없습니다.</li>
+      <li>「방전」 단추를 누르면 가득 찬 축전기가 저항을 지나 비며, V<sub>C</sub> 가 R C 마다 0.368 배로 줄어듭니다.</li>
+      <li>「카메라 플래시」 단추(R = 10 Ω, C = 100 μF, 300 V 방전)를 누르면 R C 가 밀리초 단위이고 처음 전류가 <span id="n6y"></span> A 입니다.</li>
+      <li>「15장 플래시 충전」 단추(충전, R = 10 Ω, 100 μF, 300 V)를 누르고 5 R C 까지 보내면 읽기 칸의 장부가 전지가 낸 에너지 <span id="n6z1"></span> J, 저장 <span id="n6z2"></span> J, 열 <span id="n6z3"></span> J 를 보입니다. 5 R C 에서도 남은 차이가 처음의 <span id="n6z4"></span> 배라 아직 다 차지 않았고, 완전히 차면 15장 §7 의 값(전지 일 Q V = <span id="n6z5"></span> J, 저장 <span id="n6z6"></span> J, 열 <span id="n6z6b"></span> J)에 닿습니다. 열 ÷ ½ C V² 는 이미 1 에 가깝습니다. R 막대를 어느 값으로 옮겨도 셋은 같은 값이어서, 15장이 남긴 「반반이 저항 값과 상관없는가」에 답이 됩니다.</li>
+    </ol></div>
+    <canvas id="c6" aria-label="위쪽에는 축전기 전위차가 시간에 따라 변하는 곡선, 아래쪽에는 전류가 시간에 따라 줄어드는 곡선이 그려진 그래프. 시간 R C 자리에 점선이 있다"></canvas>
+  <div class="ctrl"><label for="R6">저항 R (Ω)</label><input type="range" id="R6" min="10" max="5000" step="10" value="2000"><output id="R6o"></output></div>
+  <div class="ctrl"><label for="C6">전기용량 C (μF)</label><input type="range" id="C6" min="100" max="1000" step="50" value="500"><output id="C6o"></output></div>
+  <div class="ctrl"><label for="V6">전지의 전위차 (V)</label><input type="range" id="V6" min="3" max="300" step="1" value="12"><output id="V6o"></output></div>
+  <div class="btns">
+    <button type="button" id="p6a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p6b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p6c">↺ 처음으로</button>
+    <button type="button" id="p6d">처음 값으로 (충전, 2000 Ω, 500 μF, 12 V)</button>
+    <button type="button" id="p6e" aria-pressed="true">충전 (전지에 이음)</button>
+    <button type="button" id="p6f" aria-pressed="false">방전 (저항으로만 이음)</button>
+    <button type="button" id="p6g">카메라 플래시 (방전 10 Ω, 100 μF, 300 V)</button>
+    <button type="button" id="p6h">15장 플래시 충전 (충전 10 Ω, 100 μF, 300 V)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>축전기의 전위차 V<sub>C</sub></span>
+    <span><span class="sw" style="background:var(--p)"></span>전류의 크기</span>
+    <span><span class="sw" style="background:var(--d)"></span>시간 R C 자리(점선)</span>
+  </div>
+  <div class="read" id="r6"></div>
+  <p class="where">시간 눈금은 실제 회로의 시간이고, 화면에서는 R C 가 1.5 초에 지나가도록 늦춰 보입니다. 시간 조각은 R C 의 1 ÷ 1440 이고, 곡선이 5 R C 까지 그려지면 잠시 쉬었다가 처음부터 다시 시작합니다. 충전은 빈 축전기에서, 방전은 전지 전위차까지 찬 축전기에서 시작합니다. 도선과 전지는 이상적입니다.</p>
+</div>
+
+<div class="qna" data-q="저항이 크면 충전이 느린데 왜 열은 똑같이 나오나요?">전지가 낸 일은 전하 Q 를 전위 V<sub>전지</sub> 만큼 올리는 Q V<sub>전지</sub> 이고, 다 찬 축전기에 저장되는 것은 그 절반 ½ Q V<sub>전지</sub> 입니다(15장 §7). 나머지 절반이 저항의 열인데, 이 값에는 R 이 들어 있지 않습니다. 저항이 크면 전류가 작아 오래 걸리고 저항이 작으면 전류가 커서 빨리 끝나지만, 저항에서 열이 된 에너지를 끝까지 더하면 같은 값이 됩니다. 실험 6 에서 R 막대를 움직이며 「열 ÷ ½ C V²」 줄을 읽어 확인합니다.</div>
+<div class="bridge">단순한 직렬 회로의 충전은 조각을 이어 구했습니다. 그런데 회로가 이음매마다 갈라져 직렬·병렬로 줄일 수 없는 모양이면 어떻게 풀까요? 두 규칙이 그 일을 합니다. 건너뛰고 §8 로 가셔도 됩니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>심화 · 키르히호프의 두 규칙 — 직렬·병렬로 풀리지 않는 회로</h2>
+<div class="bridge">§3 에서 이름 없이 쓴 두 규칙에 이름을 붙이고, 이 규칙들로 직렬과 병렬 한 번에 줄일 수 없는 회로를 푸는 방법을 보입니다. 아래 회로는 전지가 둘이어서 등가 저항 하나로 줄일 수 없습니다.</div>
+<p>§3 의 두 규칙을 <b>키르히호프의 규칙</b>이라 부릅니다. 마디의 규칙(들어오는 전류의 합 = 나가는 전류의 합)과 고리의 규칙(닫힌 길을 한 바퀴 돌 때 전위 변화의 합 = 0)입니다. 풀이 순서는 이렇습니다. 1) 갈래마다 전류의 방향을 마음대로 가정하고 이름(I₁, I₂, I₃)을 붙입니다. 2) 마디 하나에 마디의 규칙을 씁니다. 3) 독립인 닫힌 길마다 고리의 규칙을 씁니다. 이때 가정한 전류 방향으로 저항을 지나면 전위가 I R 만큼 내려가고(−I R), 전지를 − 에서 + 로 지나면 전위가 그 기전력만큼 올라갑니다(+V). 4) 미지수와 같은 수의 식을 연립해서 풉니다. 전류가 음수로 나오면 틀린 것이 아니라 가정한 방향의 반대라는 뜻입니다.</p>
+<p>아래 실험의 회로는 왼쪽 갈래(전지 V₁ 과 R₁), 오른쪽 갈래(전지 V₂ 와 R₂), 가운데 갈래(R₃)가 위아래 두 마디에서 만납니다. 왼쪽과 오른쪽 갈래의 전류 I₁, I₂ 는 전지의 + 단자에서 위 마디로 향하는 방향, 가운데 갈래의 I₃ 는 위 마디에서 아래 마디로 향하는 방향으로 가정합니다. 위 마디에서 마디의 규칙은 I₁ + I₂ = I₃, 왼쪽 고리와 오른쪽 고리에서 고리의 규칙은 V₁ − I₁ R₁ − I₃ R₃ = 0, V₂ − I₂ R₂ − I₃ R₃ = 0 입니다. 이 세 식에 미지수가 셋이어서 풀립니다. 컴퓨터는 이 연립식을 그대로 풀고, ✓ 는 다른 길로 구한 값과 견줍니다. 다른 길은 전지를 하나씩만 켜고(꺼진 전지는 이상적이라 전위차 0, 곧 도선과 같습니다) §3 의 직렬·병렬로 풀어 두 결과를 더하는 것입니다. 전지를 하나씩 켠 결과를 더해도 되는 것은 이 회로의 모든 소자 규칙이 V = I R 처럼 전위차와 전류의 곧은 비례일 때 연립식이 일차식이어서 성립하는 성질입니다. 13장 §3 의 중첩(여러 전하의 힘이 겹쳐 더해짐)과 같은 모양의 성질이지만 근거는 다릅니다. 13장은 측정으로 확인된 사실이고, 여기는 소자 규칙이 곧은 비례라는 데서 나옵니다. 그래서 실험 3 의 전구나 다이오드처럼 비례가 아닌 소자가 하나라도 들어 있으면 하나씩 켠 합은 맞지 않습니다. 실험 7 의 ✓ 가 확인하는 것은 「저항만으로 된 회로에서 두 풀이(연립식, 하나씩 켠 합)가 같은 값을 낸다」는 것이고, 저항이 일정하다는 옴의 법칙 자체가 맞는지는 확인하지 않습니다.</p>
+
+<div class="lab" id="Lab7">
+  <p class="labtitle">실험 7 · 전지가 둘인 회로를 두 규칙으로 풀기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(V₁ = <span id="n7a"></span> V, V₂ = <span id="n7b"></span> V, R₁ = <span id="n7c"></span> Ω, R₂ = <span id="n7d"></span> Ω, R₃ = <span id="n7e"></span> Ω)에서 I₁ = <span id="n7i1"></span> A, I₂ = <span id="n7i2"></span> A, I₃ = <span id="n7i3"></span> A 입니다. I₂ 가 음수이니 처음 가정한 방향의 반대, 곧 전지 2 로 전류가 들어가고 있습니다.</li>
+      <li>읽기 칸의 마디 식과 두 고리 식의 왼쪽 값이 모두 0 인지, 그리고 전지가 내는 전력의 합(I₂ 가 음수면 그 전지는 전력을 받습니다)이 세 저항의 열의 합과 같은지 읽습니다.</li>
+      <li>「전지 2 를 0 V 로」 단추를 누르면 전지 하나만 켜진 회로가 되어, 전지 1 이 R₁ 과 R₂·R₃ 의 병렬을 직렬로 지난 회로와 같아집니다. 「V₁ = 6, V₂ = 12」 단추는 I₁ 이 음수가 되는 쪽입니다.</li>
+    </ol></div>
+    <canvas id="c7" aria-label="두 전지와 세 저항이 위아래 두 마디에서 만나는 회로 그림. 갈래마다 전류 I1, I2, I3 와 가정한 방향, 계산된 값이 적힌다"></canvas>
+  <div class="ctrl"><label for="V17">전지 1 의 기전력 V₁ (V)</label><input type="range" id="V17" min="0" max="24" step="1" value="12"><output id="V17o"></output></div>
+  <div class="ctrl"><label for="V27">전지 2 의 기전력 V₂ (V)</label><input type="range" id="V27" min="0" max="24" step="1" value="6"><output id="V27o"></output></div>
+  <div class="ctrl"><label for="R17">저항 R₁ (Ω)</label><input type="range" id="R17" min="1" max="20" step="1" value="2"><output id="R17o"></output></div>
+  <div class="ctrl"><label for="R27">저항 R₂ (Ω)</label><input type="range" id="R27" min="1" max="20" step="1" value="3"><output id="R27o"></output></div>
+  <div class="ctrl"><label for="R37">저항 R₃ (Ω)</label><input type="range" id="R37" min="1" max="20" step="1" value="6"><output id="R37o"></output></div>
+  <div class="btns">
+    <button type="button" id="p7d">처음 값으로 (12 V, 6 V, 2 Ω, 3 Ω, 6 Ω)</button>
+    <button type="button" id="p7e">V₁ = 6, V₂ = 12</button>
+    <button type="button" id="p7f">전지 2 를 0 V 로</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>가정한 방향과 같은 흐름(전류가 양수)</span>
+    <span><span class="sw" style="background:var(--b)"></span>가정한 방향의 반대(전류가 음수)</span>
+  </div>
+  <div class="read" id="r7"></div>
+  <p class="where">멈춰 있는 그림입니다(재생을 다루는 「멈춤·한 칸 앞으로·처음으로」 단추는 없고, 「처음 값으로」는 막대를 처음 값에 되돌리는 단추입니다). 도선의 저항은 0 이고 전지는 이상적입니다. 화살표는 전류의 실제 방향을 가리키고, 값의 부호는 가정한 방향을 기준으로 합니다.</p>
+</div>
+
+<div class="qna" data-q="전류가 음수로 나왔는데 풀이가 틀린 건가요?">틀린 것이 아닙니다. 처음에 갈래마다 전류 방향을 마음대로 가정했고, 음수는 실제 흐름이 가정의 반대라는 뜻입니다. 실험 7 의 처음 값에서 I₂ 가 음수인 것은 전지 2 의 기전력이 위 마디의 전위보다 낮아서, 전지 1 이 전지 2 를 충전하는 방향으로 전류가 들어간다는 뜻입니다. 이 경우 전지 2 의 전력(V₂ I₂)은 음수, 곧 전지 2 는 전력을 내는 쪽이 아니라 받는 쪽입니다.</div>
+<div class="bridge">두 규칙으로 변하지 않는 전류의 회로를 풀 수 있게 되었습니다. 이제 §5 의 축전기에 코일을 더하면 어떻게 될까요? 전류가 바뀌는 것을 막는 코일이 충전된 축전기와 이어지면 전기가 왕복하고, 8장의 용수철이 거기 다시 나옵니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 · LC 회로 — 8장 용수철의 왕복이 전기로 나타납니다</h2>
+<div class="bridge">§5 의 축전기와 저항에 코일을 더해, 전하가 한쪽 판에서 다른 쪽으로 왕복하는 회로를 8장의 용수철과 한 칸씩 짝지어 봅니다. 코일 안에서 일어나는 일은 이 장이 말할 수 없는 부분(17·19장의 몫)이어서 코일의 성질은 측정으로 정한 비례로만 쓰고, 이 절은 그 비례에서 앞으로 나아갑니다.</div>
+<p>전선을 촘촘히 감은 부품이 <b>코일</b>(인덕터)입니다. 코일은 흐르는 전류가 바뀌는 것을 막는 성질이 있습니다. 전류를 늘리려면 코일 양 끝에 전위차를 걸어야 하고, 전류가 바뀌는 비율이 클수록 큰 전위차가 필요합니다. 그 비례 상수를 <b>인덕턴스</b> L 이라 부릅니다(단위 헨리 H = V·s/A). 이 L 은 5장의 각운동량 L, §2 의 도선 길이 L 과 다른 양이고 이 절에서만 코일의 값입니다. 코일 양 끝에서 전류가 ΔI/Δt 의 비율로 바뀔 때 필요한 전위차는 아래와 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">코일 양 끝의 전위차</span>
+  <math display="block"><mrow><msub><mi>V</mi><mtext>코일</mtext></msub><mo>=</mo><mi>L</mi><mo>&#x2062;</mo><mfrac><mrow><mi>Δ</mi><mi>I</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">측정으로 알려진 비례입니다. 코일이 왜 이렇게 행동하는지(전류가 만드는 자기장)는 17장과 19장의 몫이므로 이 장은 받아들입니다. 코일 밖의 도선에서는 §3 의 고리의 규칙이 그대로 쓰이고, 코일은 양 끝에 위 전위차가 걸리는 소자 하나로 셉니다.</span></span>
+</div>
+<p>코일에 쌓이는 에너지도 15장 §7 과 같은 길로 셉니다. 전류가 I 일 때 한 조각의 일률은 V<sub>코일</sub> × I = L I ΔI/Δt 이므로, 시간 Δt 동안 쌓이는 에너지는 L I ΔI 이고, 전류를 0 에서 I 까지 올리면 15장 §7 의 삼각형 넓이처럼 ½ L I² 이 됩니다. 이제 충전된 축전기에 코일을 이은 고리를 한 바퀴 돌면(저항 R 은 도선에 있는 작은 저항) 축전기의 전위차 q ÷ C 가 코일과 저항의 전위차 L ΔI/Δt + I R 와 같습니다. 8장의 용수철과 한 칸씩 짝지으면 아래와 같습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>8장 용수철과 추</th><th class="l">LC 회로</th><th class="l">왜 짝인가</th></tr>
+<tr><td class="l">위치 x</td><td class="l">축전기 전하 q</td><td class="l">되돌려 주는 쪽이 이 양에 비례합니다(k x ↔ q ÷ C)</td></tr>
+<tr><td class="l">속도 v</td><td class="l">전류 I</td><td class="l">위치(전하)가 바뀌는 비율입니다</td></tr>
+<tr><td class="l">질량 m (관성)</td><td class="l">인덕턴스 L</td><td class="l">바뀌는 것을 막는 정도입니다(m Δv/Δt ↔ L ΔI/Δt)</td></tr>
+<tr><td class="l">용수철 상수 k</td><td class="l">1 ÷ C</td><td class="l">되돌리는 세기입니다(k x ↔ q ÷ C)</td></tr>
+<tr><td class="l">용수철의 에너지 ½ k x²</td><td class="l">축전기의 에너지 q² ÷ 2C = ½ C V²</td><td class="l">위치(전하)에 쌓인 에너지입니다</td></tr>
+<tr><td class="l">운동에너지 ½ m v²</td><td class="l">코일의 에너지 ½ L I²</td><td class="l">속도(전류)에 쌓인 에너지입니다</td></tr>
+<tr><td class="l">저항력 c</td><td class="l">저항 R</td><td class="l">속도(전류)에 비례하는 방해입니다</td></tr>
+</table></div>
+<p>8장 §2 는 T = 2π √(m ÷ k) 를 주었습니다. 위 표에서 m 을 L 로, k 를 1 ÷ C 로 바꾸면 T = 2π √(L C) 가 되리라고 짐작할 수 있고, 8장 §7 의 임계 감쇠 값 2√(k m) 도 같은 바꿈으로 R<sub>c</sub> = 2√(L ÷ C) 가 됩니다. 이 두 식은 표의 짝을 믿고 옮겨 쓴 것이어서 이 장은 받아들이는 사실로 두고, 실험 8 이 시간 조각을 이어 따라간 왕복에서 주기를 재어 첫 식을 견줍니다. 식 모양이 같다는 것은 짝을 지은 것일 뿐 증명이 아닙니다. 같은 모양의 식은 같은 모양의 왕복을 만든다는 것을 증명하려면 식을 풀어야 하는데 이 책은 풀지 않습니다. 실험 8 의 왕복은 표의 짝이나 T 식을 쓰지 않고 소자 규칙(V<sub>C</sub> = q ÷ C, 코일의 L ΔI/Δt, 고리의 규칙)만으로 시간 조각을 이어 얻은 것이어서, 거기서 잰 주기가 짝에서 짐작한 2π √(L C) 와 만나면 짐작이 맞았다는 시험이 됩니다. 이 시험이 확인하지 않는 것은 코일의 소자 규칙 L ΔI/Δt 자체입니다. 그것은 받아들인 비례입니다.</p>
+<div class="eq">
+  <span class="eqlab">LC 회로의 왕복 주기</span>
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mrow><mi>L</mi><mo>&#x2062;</mo><mi>C</mi></mrow></msqrt></mrow></math>
+  <span class="note"><span style="display:block">저항이 작을 때의 식입니다. 저항이 있으면 에너지가 열로 나가 8장의 감쇠 진동처럼 진폭이 줄고 주기가 조금 길어집니다.</span></span>
+</div>
+<p>고리의 규칙이 이 풀이에서도 서는지 한 번 따져 둡니다. §3 의 근거는 전기력이 정지한 전하의 보존력이라는 것이어서, 전류가 빨리 바뀌면 흔들립니다. 얼마나 느려야 「천천히」일까요? 전기 신호가 회로를 가로지르는 데는 빛이 그 길을 가는 시간 정도가 걸립니다(왜 그런지는 21장의 몫). 회로의 크기를 <span id="n7m"></span> m 로 잡으면 <span id="n7s"></span> 입니다. 전류가 바뀌는 시간이 이보다 훨씬 길면 회로 전체가 한꺼번에 따라온다고 보아도 됩니다. 실험 8 의 처음 값에서 주기 <span id="n7p"></span> 는 그보다 약 <span id="n7r"></span> 배 길고, §5 의 플래시 방전(R C = <span id="n7f"></span>)도 약 <span id="n7q"></span> 배 길어서 기준을 충분히 만족합니다. 코일 안에서 이 규칙이 어떻게 달라지는지의 정확한 이야기는 19장의 몫입니다. 이 장은 코일 양 끝의 전위차를 소자 규칙 L ΔI/Δt 로 받아들이고 나머지 도선·저항·축전기에서 고리의 규칙을 쓴 것이므로, 이 풀이는 「코일의 소자 규칙이 맞다」는 조건 아래에서 믿을 만합니다.</p>
+
+<div class="lab" id="Lab8">
+  <p class="labtitle">실험 8 · 충전된 축전기에 코일을 이었을 때</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(L = <span id="n8L"></span> mH, C = <span id="n8C"></span> μF, R = 0)에서 축전기 전위차 V<sub>C</sub> 가 10 V 에서 시작해 0 을 지나 반대 부호로 갔다가 되돌아옵니다. 읽기 칸의 「재어 낸 주기」가 <span id="n8T"></span> ms 로 2π √(L C) 와 같은 곳을 가리킵니다.</li>
+      <li>L 막대를 4 배(40 mH)로 밀면 주기가 두 배가 됩니다. 읽기 칸의 「축전기의 에너지」와 「코일의 에너지」가 번갈아 크고 작아지며 합은 처음 에너지 그대로입니다.</li>
+      <li>「R = 20 Ω」 단추는 진폭이 서서히 줄어 8장의 감쇠 진동과 같은 모양이 되고 합쳐진 에너지가 열로 줄어듭니다. 「R = 70 Ω」 단추는 경계 값 <span id="n8Rc"></span> Ω 을 넘어 왕복하지 않고 한 번도 0 을 넘지 못한 채 서서히 줄어듭니다.</li>
+    </ol></div>
+    <canvas id="c8" aria-label="위쪽에는 축전기의 전위차가 시간에 따라 변하는 곡선, 아래쪽에는 코일을 지나는 전류가 변하는 곡선이 그려진 그래프"></canvas>
+  <div class="ctrl"><label for="L8">코일의 인덕턴스 L (mH)</label><input type="range" id="L8" min="1" max="100" step="1" value="10"><output id="L8o"></output></div>
+  <div class="ctrl"><label for="C8">전기용량 C (μF)</label><input type="range" id="C8" min="1" max="100" step="1" value="10"><output id="C8o"></output></div>
+  <div class="ctrl"><label for="R8">저항 R (Ω)</label><input type="range" id="R8" min="0" max="100" step="1" value="0"><output id="R8o"></output></div>
+  <div class="btns">
+    <button type="button" id="p8a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p8b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p8c">↺ 처음으로</button>
+    <button type="button" id="p8d">처음 값으로 (10 mH, 10 μF, 0 Ω)</button>
+    <button type="button" id="p8e">R = 20 Ω</button>
+    <button type="button" id="p8f">R = 70 Ω</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>축전기의 전위차 V<sub>C</sub></span>
+    <span><span class="sw" style="background:var(--p)"></span>전류 I</span>
+  </div>
+  <div class="read" id="r8"></div>
+  <p class="where">축전기는 10 V 로 충전된 채 코일에 이어지는 순간에서 시작합니다. 시간 눈금은 실제 회로의 시간이고, 화면에서는 2π √(L C) 가 1.5 초에 지나가도록 늦춰 보입니다. 시간 조각은 그 1 ÷ 1440 이고, 3 주기가 그려지면 잠시 쉬었다가 처음부터 다시 시작합니다. 전류는 축전기의 + 판에서 코일로 나가는 방향이 양수입니다. 도선과 코일 철심의 다른 손실은 넣지 않았습니다.</p>
+</div>
+
+<div class="qna" data-q="코일은 왜 전류가 바뀌는 것을 막나요?">이 장이 말할 수 있는 것은 측정된 비례까지입니다. 전류가 흐르는 도선 둘레에는 17장에서 만날 자기장이 생기고, 그 자기장이 바뀌면 도선 안에 새 전위차가 생기는데 그것을 19장 「전자기 유도」가 다룹니다. 15장의 보존력인 전기력만으로는 코일 양 끝의 전위차를 설명할 수 없어서, 이 장은 코일을 양 끝에 L ΔI/Δt 의 전위차가 걸리는 소자 하나로만 씁니다.</div>
+<div class="bridge">전류와 전위차가 변하지 않는 회로, 천천히 변하는 RC 회로, 왕복하는 LC 회로까지 한 장으로 이어졌습니다. §8 에서 장 첫 물음으로 돌아가 앞 장이 넘긴 약속을 어디서 갚았는지 정리합니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>이 장의 착지 — 전위차가 전하를 흐르게 하고, 흐름은 에너지를 쓰고 시간을 씁니다</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 15장은 전지에서 판까지 전하가 어떻게 가는지, 충전된 축전기를 도선으로 이으면 어떻게 되는지를 이 장으로 넘겼습니다.</p>
+<div class="bridge">답은 이렇습니다. 도선 양 끝에 전위차가 있으면 도선 속에 장이 있어 자유 전하가 밀려 흐르고, 그 흐름이 전류입니다(§1). 같은 전위차에서도 도선마다 전류가 다르고 그 정도가 저항이며, 옴의 법칙은 R 이 V 와 상관없이 일정한 소자에서 성립하는 측정 관계입니다(§2). 이음매에서 전하가 쌓이지 않는다는 규칙과 닫힌 길을 돌면 전위의 변화가 0 이라는 규칙으로 직렬과 병렬이 풀리고(§3), 전하가 전위를 잃는 만큼 열이 됩니다(§4). 축전기를 충전하는 데는 R C 의 시간이 들고(§5), 두 규칙으로 갈라진 회로를 풀고(§6), 코일을 더하면 8장과 같은 왕복이 생깁니다(§7). 이 장은 15장이 넘긴 것 중 전지가 전압을 유지하는 방법은 반만 갚았습니다. 전하를 올려 주는 일의 양(기전력)은 세웠지만, 화학 반응이 왜 그만큼의 일을 하는지는 24~25장 이후로 넘깁니다.</div>
+<p>앞 장들이 이 장으로 미룬 것과 이 장이 받아 쓴 것을 어디서 갚았는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>앞 장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">13장 §1 : 쿨롱을 전류로 정했던 역사 — 16장에서 전류와 함께</td><td class="l"><a href="#sec1">§1</a></td><td class="l">1 C = 1 A × 1 s 임을 세웠고, 옛 정의(전류를 먼저)와 오늘의 정의(기본 전하 e 를 먼저)의 순서가 뒤집힌 것을 밝혔습니다. 전류를 정하던 도선 사이의 힘은 17장으로 넘깁니다.</td></tr>
+<tr><td class="l">15장 §4 : 전지가 전압을 어떻게 유지하는가</td><td class="l"><a href="#sec4">§4</a></td><td class="l"><b>반만 갚았습니다.</b> 갚은 것 : 전하를 올려 주는 일의 양을 기전력으로 잡고 내부 저항과 단자 전위차를 셌습니다. 못 갚은 것 : 화학 반응이 그만큼의 일을 하는 까닭.</td></tr>
+<tr><td class="l">15장 §6~§7 : 전하가 흘러 축전기가 차고 비는 데 걸리는 시간, 플래시의 에너지가 쏟아지는 빠르기</td><td class="l"><a href="#sec5">§5</a></td><td class="l">시간 조각을 이어 남은 차이가 R C 마다 약 0.368 배가 되는 것을 세웠고, 플래시 축전기를 10 Ω 으로 방전하는 경우와, 15장이 든 충전(전지 일 Q V, 저장 ½ Q V)에 5 R C 에서 거의 닿는 것을 실험 6 에서 보였습니다.</td></tr>
+<tr><td class="l">15장 : 전지가 한 일 Q V 와 저장된 ½ Q V 의 차이</td><td class="l"><a href="#sec5">§5</a></td><td class="l">나머지가 저항의 열이고 그 총량이 저항과 상관없음을 실험 6 의 장부에서 보였습니다.</td></tr>
+<tr><td class="l">15장 §9 : 이어 붙인 부품에 흐르는 전류, 저항을 이어 붙이는 계산</td><td class="l"><a href="#sec3">§3</a>, <a href="#sec6">§6</a></td><td class="l">직렬·병렬의 등가 저항과 두 규칙으로 갈라진 회로를 풀었습니다.</td></tr>
+<tr><td class="l">11장 §5 : 일이 열이 되는 환산(줄의 측정)</td><td class="l"><a href="#sec4">§4</a></td><td class="l">전위를 잃는 만큼 도선에서 열이 나는 줄 열 P = I² R 에 같은 환산을 썼습니다.</td></tr>
+<tr><td class="l">3장 §7 : 일률과 와트</td><td class="l"><a href="#sec4">§4</a></td><td class="l">전력 P = V I 를 같은 일률로 세웠습니다.</td></tr>
+<tr><td class="l">8장 §2 · §3 · §7 : 단진동의 주기, 에너지의 주고받음, 감쇠와 임계 값</td><td class="l"><a href="#sec7">§7</a></td><td class="l">LC 회로를 용수철과 한 칸씩 짝지어 주기를 같은 식 모양으로 얻고 실험 8 에서 재었습니다. 임계 값 R<sub>c</sub> 는 짝을 믿고 옮겨 쓴 것이어서 받아들인 사실입니다.</td></tr>
+</table></div>
+<p>이 장이 받아들이고 증명하지 않은 것도 모읍니다. 옴의 법칙(R 이 V 와 상관없이 일정한 소자가 있다는 것), 도선의 저항이 길이에 비례하고 단면적에 반비례한다는 것과 비저항·구리의 자유 전자 밀도의 값, 온도가 오르면 금속의 저항이 커진다는 경향, 코일 양 끝의 전위차가 L ΔI/Δt 라는 비례, 표의 짝을 믿고 옮겨 쓴 임계 값 R<sub>c</sub> 는 모두 측정이나 앞 장에서 건너온 것입니다. 마디와 고리의 두 규칙은 전하 보존과 전위의 보존력 성질에서 나온 것이며, 그 바탕(보존력)은 15장이 정지한 전하에서 세운 것입니다.</p>
+<h3>이 장의 약속과, 깨지면 달라지는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>약속</th><th class="l">쓰인 곳</th><th class="l">깨지면 무엇이 달라지는가</th></tr>
+<tr><td class="l">도선의 저항이 0 (도선 어디나 같은 전위로 놓는 어림. 실제 도선 속에는 작은 장이 있습니다, §1·§3)</td><td class="l">§3 ~ §7</td><td class="l">도선에서도 I R 만큼 전위가 내려가 소자에 걸리는 전위차가 줄고, 도선이 열을 냅니다(§4 의 배선 열).</td></tr>
+<tr><td class="l">이상적인 전지(내부 저항 0)</td><td class="l">§3, §5 ~ §7</td><td class="l">전류가 클수록 단자 전위차가 V<sub>전지</sub> 에서 떨어지고 부하 전력이 달라집니다(실험 5).</td></tr>
+<tr><td class="l">옴의 법칙(R 이 V 와 상관없이 일정)</td><td class="l">§3 ~ §7</td><td class="l">전구·다이오드처럼 R 이 V 에 따라 변하면 식 V = I R 은 그 순간의 R 로만 쓸 수 있고, 연립이 비선형이 됩니다(실험 3).</td></tr>
+<tr><td class="l">전류가 시간에 따라 변하지 않거나 천천히 변함(고리의 규칙). 「천천히」는 전류가 바뀌는 시간이 신호가 회로를 가로지르는 시간(3 m 크기의 회로에서 약 10 ns)보다 훨씬 긴 것(§7)</td><td class="l">§3, §5, §6, §7</td><td class="l">빨리 변하는 전류에서는 도선 둘레의 장이 변해 고리를 돌아 전위 변화의 합이 0 이 아닐 수 있고, 19장이 다룹니다. 코일은 소자 규칙으로 센 근사 안에서만 믿을 만합니다.</td></tr>
+<tr><td class="l">정상 전류에서 마디에 전하가 쌓이지 않음</td><td class="l">§3, §6</td><td class="l">전하가 쌓이면 그 자리의 전위가 변해 전류가 바뀝니다(§5 의 축전기 판이 바로 그 경우입니다).</td></tr>
+<tr><td class="l">코일의 양 끝 전위차 = L ΔI/Δt (L 일정)</td><td class="l">§7</td><td class="l">철심이 있는 코일처럼 L 이 전류에 따라 변하면 실험 8 의 주기가 달라집니다.</td></tr>
+<tr><td class="l">저항에서 사라지는 에너지는 모두 저항의 열(빛·전파로 새는 몫은 무시)</td><td class="l">§4, §5</td><td class="l">새는 몫이 있으면 열의 합이 전지가 낸 에너지에서 저장분을 뺀 값보다 작아집니다(실험 6 의 장부).</td></tr>
+<tr><td class="l">방전하는 부품을 저항 하나로 놓음(플래시 등)</td><td class="l">§5</td><td class="l">실제 방전 관은 저항이 일정하지 않아 곡선 모양이 달라집니다.</td></tr>
+</table></div>
+<h3>이 장이 다른 장으로 넘기는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>이 장에서 남은 것</th><th class="l">가는 곳</th><th class="l">무엇인가</th></tr>
+<tr><td class="l">전류를 암페어로 정하던 옛 방법(두 도선 사이의 힘), 전류가 만드는 힘과 장</td><td class="l"><a href="../../physics.html#scene=phys13_01">17장 「자기」</a></td><td class="l">움직이는 전하가 받는 새 힘과 그 장을 세웁니다.</td></tr>
+<tr><td class="l">코일이 전류의 변화를 막는 까닭, 코일 양 끝의 전위차</td><td class="l"><a href="../../physics.html#scene=phys22_01">19장 「전자기 유도」</a></td><td class="l">변하는 자기장이 만드는 전위차를 다룹니다.</td></tr>
+<tr><td class="l">LC·RLC 회로에 주기적인 전원을 걸 때</td><td class="l"><a href="../../physics.html#scene=phys24_01">20장 「교류 회로」</a></td><td class="l">이 장의 전원은 일정했습니다.</td></tr>
+<tr><td class="l">전기 신호가 도선을 따라 빛에 가까운 빠르기로 퍼져 가는 일</td><td class="l"><a href="../../physics.html#scene=phys15_01">21장 「전자기파」</a></td><td class="l">§1 에서 호스의 비유로 미룬 한계입니다.</td></tr>
+<tr><td class="l">저항이 재료마다 다른 까닭, 자유 전자가 원자당 하나인 까닭, 전지의 화학</td><td class="l"><a href="../../physics.html#scene=phys19_01">24장 「양자물리」</a>, <a href="../../physics.html#scene=phys20_01">25장 「원자와 핵」</a></td><td class="l">원자 속 전자의 규칙을 알아야 답이 나옵니다.</td></tr>
+</table></div>
+<h3>17장으로 건너가는 다리</h3>
+<p>이 장에서 전류는 전하가 흐르는 양일 뿐이었고, 정의에 쓴 것은 전하와 시간뿐이었습니다. 그런데 13장 §9 는 움직이는 전하 사이에는 쿨롱 힘 말고 힘이 하나 더 생긴다고 미뤘습니다. 전류가 흐르는 도선은 움직이는 전하의 모임이니, 나란한 두 도선 사이에는 전하가 가만히 있을 때에는 없던 힘이 생길 것 같습니다. 이 장이 옛 암페어의 정의로만 말했던 그 힘입니다. 17장 「자기」는 움직이는 전하가 받는 새 힘과 그 힘을 만드는 장을 세우고, 전류가 흐르는 도선의 둘레에 무엇이 생기는지로 이어갑니다.</p>
+<p><a href="../../physics.html#scene=phys13_01"><b>▶ 17장 「자기」로 가기</b></a></p>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수(1 1/4)도 읽지 않습니다. 소수점 이하 값이 나오는 문제는 정답의 허용 오차를 문제 끝에 적었습니다. 이 장의 상수는 e = 1.602 × 10⁻¹⁹ C 이고 도선과 전지는 이상적이라 놓습니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다. 문제 7 은 심화 §6, 문제 8 은 심화 §7 의 내용입니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0016-phys15-potential-capacitance.html">← 이전 (15장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../physics.html#scene=phys13_01">다음 (17장) →</a></nav>
+</main>
+
+<script src="../../js/physlab.js"></script>
+<script>
+/* 물리 실험실 16 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 10⁻⁶ 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-30)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+var DEG=Math.PI/180;
+
+
+/* ── 16장 공통 도우미 ── */
+var HOLD_REST=0.9;
+var EQ=1.602176634e-19, NCU=8.49e28, EQX=1.602e-19;
+function stateWord(isDef,txt){return isDef?'지금 처음 값입니다':'처음 값('+txt+')에서 옮겨 놓은 상태입니다';}
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+function okt(b){return b?'<span style="color:var(--soft)">(계산 점검 일치)</span>':'<span class="no">✗</span>';}
+function tolChk(txt){return '<div class="row"><span>계산 점검의 기준 : '+(txt||'같은 식으로 두 번 센 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 10⁻⁶ 이내).')+' 자연이 맞다는 증거가 아니라 계산이 규칙대로 돌았다는 뜻입니다.</span></div>';}
+function dashLine(x,x1,y1,x2,y2,col,lw){x.save();x.setLineDash([4,4]);x.strokeStyle=col;x.lineWidth=lw||1.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.restore();}
+function sci(v){if(v===0)return '0';if(Math.abs(v)<1e5&&Math.abs(v)>=1e-3)return f3(v);var e=Math.floor(Math.log(Math.abs(v))/Math.LN10+1e-12),m=v/Math.pow(10,e);var ms=Number(m.toPrecision(3));if(Math.abs(ms)>=10){ms=ms/10;e++;}return fx(ms,2)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('').replace('-','⁻');}
+function s5(v){if(v===0)return '0';var a=Math.abs(v);if(a>=1e5||a<1e-3){var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),ms=Number(m.toPrecision(5));if(Math.abs(ms)>=10){ms=ms/10;e++;}return String(ms).replace('-','−')+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('');}return String(Number(v.toPrecision(5))).replace('-','−');}
+function eng(v,u){var a=Math.abs(v);if(a===0)return '0 '+u;
+  if(a>=1e6)return f3(v/1e6)+' M'+u;if(a>=1e3)return f3(v/1e3)+' k'+u;if(a>=1)return f3(v)+' '+u;
+  if(a>=1e-3)return f3(v*1e3)+' m'+u;if(a>=1e-6)return f3(v*1e6)+' μ'+u;return sci(v)+' '+u;}
+function endNote(S){return S.over?'<div class="row"><span>'+(S.msg||'이 장면은 여기까지입니다.')+' 잠시 뒤 처음부터 다시 시작합니다.</span></div>':'';}
+function zr(v,ref){return Math.abs(v)<=1e-9*ref?0:v;}
+function fz(v){return (v===0||Math.abs(v)<1e-300)?'0':f3(v);}
+function sgv(v){var t=f3(v);return (t.charAt(0)==='−'||t==='0')?t:'+'+t;}
+function fTm(s){if(s<120)return f3(s)+' 초';if(s<7200)return f3(s/60)+' 분';return f3(s/3600)+' 시간';}
+function setPressed(ids,k){ids.forEach(function(id,i){$(id).setAttribute('aria-pressed',i===k?'true':'false');});}
+/* 연립 일차방정식(부분 피벗 가우스 소거) */
+function solveLin(A,b){var n=b.length,M=A.map(function(r,i){return r.concat([b[i]]);}),i,j,k;
+  for(i=0;i<n;i++){var p=i;for(j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;var t=M[i];M[i]=M[p];M[p]=t;
+    for(j=i+1;j<n;j++){var f=M[j][i]/M[i][i];for(k=i;k<=n;k++)M[j][k]-=f*M[i][k];}}
+  var xs=new Array(n);for(i=n-1;i>=0;i--){var s=M[i][n];for(j=i+1;j<n;j++)s-=M[i][j]*xs[j];xs[i]=s/M[i][i];}return xs;}
+function upN(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10+1e-12)),s=[1,1.5,2,2.5,3,4,5,6,8,10,15],i;for(i=0;i<s.length;i++)if(s[i]*e>=r*(1-1e-9))return s[i]*e;return r;}
+function ymaxNice(m){var t=nice(m*1.12);if(t<m*1.05)t=m*1.15;return t;}
+function resBox(x,k,cx,cy,w,h){x.fillStyle=k.code;x.fillRect(cx-w/2,cy-h/2,w,h);x.strokeStyle=k.ink;x.lineWidth=1.6;x.strokeRect(cx-w/2,cy-h/2,w,h);}
+function wireL(x,k,pts){x.strokeStyle=k.f;x.lineWidth=2;x.beginPath();pts.forEach(function(p,i){if(i===0)x.moveTo(p[0],p[1]);else x.lineTo(p[0],p[1]);});x.stroke();}
+function batt(x,k,cx,cy,vert){x.strokeStyle=k.ink;x.lineWidth=2.4;x.beginPath();
+  if(vert){x.moveTo(cx-13,cy-4);x.lineTo(cx+13,cy-4);x.stroke();x.lineWidth=4.5;x.beginPath();x.moveTo(cx-7,cy+4);x.lineTo(cx+7,cy+4);x.stroke();}
+  x.lineWidth=1;}
+function arrHead(x,px,py,dir,col,s){/* dir: 0 오른쪽 1 아래 2 왼쪽 3 위 */x.fillStyle=col;x.beginPath();var a=s||6;
+  if(dir===0){x.moveTo(px+a,py);x.lineTo(px-a,py-a*0.7);x.lineTo(px-a,py+a*0.7);}
+  else if(dir===2){x.moveTo(px-a,py);x.lineTo(px+a,py-a*0.7);x.lineTo(px+a,py+a*0.7);}
+  else if(dir===1){x.moveTo(px,py+a);x.lineTo(px-a*0.7,py-a);x.lineTo(px+a*0.7,py-a);}
+  else{x.moveTo(px,py-a);x.lineTo(px-a*0.7,py+a);x.lineTo(px+a*0.7,py+a);}
+  x.closePath();x.fill();}
+
+/* ═════════ 실험 1 : 도선 단면을 지나는 전하와 표류 속력 ═════════ */
+var D1={I:1,d:1};
+function wire1(){var I=val('I1'),d=val('d1'),A=Math.PI*Math.pow(d*1e-3/2,2),v=I/(NCU*A*EQ);return {I:I,d:d,A:A,v:v};}
+function draw1(){
+  var g=G('c1',0.36,0.7),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,w=wire1();
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var sc=Math.min(W*0.84/24,H*0.5/3.6),x0=Math.round(W*0.08),cy=Math.round(H*0.47),hw=w.d*sc/2,LW=24*sc,xs=x0+8*sc;
+  x.fillStyle=k.code;x.fillRect(x0,cy-hw,LW,2*hw);x.strokeStyle=k.ink;x.lineWidth=1.5;x.strokeRect(x0,cy-hw,LW,2*hw);
+  var slab=Math.max(2,w.v*1e3*sc);
+  x.globalAlpha=0.3;x.fillStyle=k.r;x.fillRect(xs,cy-hw,slab,2*hw);x.globalAlpha=1;x.strokeStyle=k.r;x.lineWidth=1.4;x.strokeRect(xs,cy-hw,slab,2*hw);
+  dashLine(x,xs,cy-hw-10,xs,cy+hw+10,k.ink,1.8);
+  lab(x,'단면',xs,cy-hw-14,W,k.ink,'c');
+  var ay=cy-hw-34;arrow(x,x0+3*sc,ay,x0+21*sc,ay,k.f,2.4,7);lab(x,'전류 I 의 방향(약속)',x0+12*sc,ay-8,W,k.f,'c');
+  var by=cy+hw+30;arrow(x,x0+21*sc,by,x0+3*sc,by,k.b,2.4,7);lab(x,'전자가 실제로 가는 방향',x0+12*sc,by+fs+6,W,k.b,'c');
+  lab(x,'빨간 칸 = 1 초 동안 단면을 지나는 전자가 들어 있던 길이 '+fx(w.v*1e3,3)+' mm',W/2,H-6,W,k.r,'c');
+  var rows=[],isDef=numAt('I1',D1.I)&&numAt('d1',D1.d),rate=w.I/EQ;
+  rows.push('<div class="row"><span>전류 I = <b>'+fx(w.I,1)+' A</b>, 도선의 지름 <b>'+fx(w.d,1)+' mm</b> → 단면적 A = <b>'+f3(w.A*1e6)+' mm²</b></span><span>'+stateWord(isDef,'1.0 A, 지름 1.0 mm')+'</span></div>');
+  rows.push('<div class="row"><span>1 초 동안 단면을 지나는 전하 = I × 1 s = <b>'+f3(w.I)+' C</b> → 전자의 수 = 전하 ÷ e = <b>'+sci(rate)+' 개</b></span></div>');
+  rows.push('<div class="row"><span>구리의 자유 전자 밀도 n = <b>8.49 × 10²⁸ 개/m³</b> → 표류 속력 v = I ÷ (n e A) = <b>'+f3(w.v*1e3)+' mm/s</b></span></div>');
+  var cnt=NCU*w.A*w.v;
+  rows.push('<div class="row"><span>1 초 동안 빨간 칸에 든 전자의 수 n × A × v × 1 s = <b>'+sci(cnt)+' 개</b> '+okt(near(cnt,rate,TOL_ALG,1e-6))+'</span></div>');
+  rows.push('<div class="row"><span>이 도선에서 전자가 1 m 를 가는 데 걸리는 시간 = 1 m ÷ v = <b>'+fTm(1/w.v)+'</b></span><span>걸어가는 속력(1.4 m/s)은 표류 속력의 <b>'+sci(1.4/w.v)+'</b> 배</span></div>');
+  rd('r1',rows.join('')+tolChk());
+  out('I1o',fx(w.I,1)+' A');out('d1o',fx(w.d,1)+' mm');
+}
+
+/* ═════════ 실험 2 : 도선의 길이, 지름, 재료와 저항 ═════════ */
+var D2={L:2,d:0.5,V:6,m:'ni'};
+var MATS={cu:['구리',1.68e-8],al:['알루미늄',2.65e-8],ni:['니크롬',1.10e-6]},M2={m:'ni'};
+function setMat(m){M2.m=m;setPressed(['p2a','p2b','p2c'],['cu','al','ni'].indexOf(m));}
+function res2(L,dmm,rho){var A=Math.PI*Math.pow(dmm*1e-3/2,2);return rho*L/A;}
+function draw2(){
+  var g=G('c2',0.46,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=val('L2'),d=val('d2'),V=val('V2'),mt=MATS[M2.m],rho=mt[1],A=Math.PI*Math.pow(d*1e-3/2,2);
+  var R=rho*L/A,I=V/R,RL=rho*2*L/A,Rd=res2(L,2*d,rho);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var wy=Math.round(H*0.2),maxLen=W*0.7,wl=Math.max(8,L/20*maxLen),th=Math.max(2,d/3*H*0.14),wx=Math.round(W*0.08);
+  x.fillStyle=k.code;x.fillRect(wx,wy-th/2,wl,th);x.strokeStyle=k.ink;x.lineWidth=1.4;x.strokeRect(wx,wy-th/2,wl,th);
+  lab(x,mt[0]+' 도선, 길이 L = '+fx(L,1)+' m',wx+wl/2,wy-th/2-8,W,k.ink,'c');
+  lab(x,'지름 '+fx(d,1)+' mm',wx+wl/2,wy+th/2+fs+6,W,k.ink,'c');
+  var bx=Math.round(W*0.3),bmax=Math.max(60,W-bx-Math.round(W*0.24)),by0=Math.round(H*0.42),bh=Math.min(26,Math.round(H*0.12)),gap=Math.round(bh*0.55);
+  [['지금 도선',R,k.f],['길이 두 배',RL,k.d],['지름 두 배',Rd,k.b]].forEach(function(b,i){
+    var y=by0+i*(bh+gap),w=Math.max(2,b[1]/RL*bmax);
+    x.fillStyle=b[2];x.fillRect(bx,y,w,bh);
+    x.fillStyle=k.ink;x.textAlign='left';x.fillText(b[0],8,y+bh/2+fs*0.35);
+    lab(x,'R = '+eng(b[1],'Ω'),bx+w+8,y+bh/2+fs*0.35,W,k.ink,'l');});
+  var rows=[],isDef=M2.m===D2.m&&numAt('L2',D2.L)&&numAt('d2',D2.d)&&numAt('V2',D2.V);
+  rows.push('<div class="row"><span>재료 <b>'+mt[0]+'</b>(ρ = <b>'+sci(rho)+' Ω·m</b>), 길이 <b>'+fx(L,1)+' m</b>, 지름 <b>'+fx(d,1)+' mm</b>, 양 끝의 전위차 <b>'+fx(V,1)+' V</b></span><span>'+stateWord(isDef,'니크롬, 2.0 m, 0.5 mm, 6 V')+'</span></div>');
+  rows.push('<div class="row"><span>단면적 A = π (지름 ÷ 2)² = <b>'+sci(A*1e6)+' mm²</b></span><span>저항 R = ρ L ÷ A = <b>'+eng(R,'Ω')+'</b></span></div>');
+  rows.push('<div class="row"><span>이 도선에서 옴의 법칙이 성립한다고 놓으면 전류 I = V ÷ R = <b>'+eng(I,'A')+'</b></span><span>열이 나는 전력 V I = <b>'+eng(V*I,'W')+'</b></span></div>');
+  rows.push('<div class="row"><span>길이를 두 배로 하면 R = <b>'+eng(RL,'Ω')+'</b> → 지금의 <b>'+f3(RL/R)+'</b> 배 '+okt(near(RL/R,2,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rows.push('<div class="row"><span>지름을 두 배로 하면(단면적 4 배) R = <b>'+eng(Rd,'Ω')+'</b> → 지금의 <b>'+f3(Rd/R)+'</b> 배 '+okt(near(Rd/R,0.25,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rows.push('<div class="row"><span>같은 모양의 구리 도선이었다면 R = <b>'+eng(res2(L,d,MATS.cu[1]),'Ω')+'</b> → 이 재료의 저항은 구리의 <b>'+f3(rho/MATS.cu[1])+'</b> 배</span></div>');
+  rd('r2',rows.join('')+tolChk());
+  out('L2o',fx(L,1)+' m');out('d2o',fx(d,1)+' mm');out('V2o',fx(V,1)+' V');
+}
+
+/* ═════════ 실험 3 : 소자마다 다른 전압-전류 곡선 ═════════ */
+var D3={k:0,v:3},E3={k:0},NAME3=['저항기(4.0 Ω)','전구의 필라멘트','다이오드'];
+function bulb3(V){var h=0.012,R0=2,al=0.0045,a=h*R0*al,b=h*R0,dT=V<=0?0:(-b+Math.sqrt(b*b+4*a*V*V))/(2*a),R=R0*(1+al*dT);return {I:V/R,dT:dT};}
+function cur3(kk,V){if(kk===0)return {I:V/4,dT:0};if(kk===1)return bulb3(V);return {I:Math.max(0,(V-0.6)/2),dT:0};}
+function R3(kk,V){var c=cur3(kk,V);return c.I>0?V/c.I:NaN;}
+function draw3(){
+  var g=G('c3',0.5,0.82),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var V=val('v3'),kk=E3.k,c=cur3(kk,V),i,imax=0;
+  for(i=0;i<=120;i++)imax=Math.max(imax,cur3(kk,i*0.05).I);
+  var yT=ymaxNice(Math.max(imax,0.5));
+  var Lp=Math.round(fs*4.8),Tp=26,Wd=W-Lp-16,Ht=H-Tp-fs*3-10;
+  var P=Plot(x,k,Lp,Tp,Wd,Ht,0,6,0,yT,fs,'전위차 V (V)','전류 I (A)');
+  clipTo(x,P);x.strokeStyle=k.f;x.lineWidth=2.4;x.beginPath();
+  for(i=0;i<=120;i++){var vv=i*0.05,cc=cur3(kk,vv).I;if(i===0)x.moveTo(P.X(vv),P.Y(cc));else x.lineTo(P.X(vv),P.Y(cc));}
+  x.stroke();x.restore();
+  if(c.I>0)dashLine(x,P.X(0),P.Y(0),P.X(V),P.Y(c.I),k.ax,1.3);
+  x.beginPath();x.arc(P.X(V),P.Y(c.I),5.5,0,7);x.fillStyle=k.d;x.fill();x.strokeStyle=k.ink;x.lineWidth=1.2;x.stroke();
+  x.font=fs+'px '+FONT;
+  lbg(x,NAME3[kk]+' : V = '+fx(V,1)+' V, I = '+f3(c.I)+' A',P.L+Wd/2,P.T+16,W,k.ink,'c');
+  var rows=[],isDef=kk===D3.k&&numAt('v3',D3.v),Rn=R3(kk,V);
+  var Rs=[1,2,3,4,5,6].map(function(u){return R3(kk,u);}),okAll=Rs.every(function(r){return isFinite(r);}),mn=Math.min.apply(null,Rs),mx=Math.max.apply(null,Rs),spread=(mx-mn)/mn;
+  rows.push('<div class="row"><span>소자 : <b>'+NAME3[kk]+'</b>, 양 끝의 전위차 <b>'+fx(V,1)+' V</b></span><span>'+stateWord(isDef,'저항기, 3.0 V')+'</span></div>');
+  rows.push('<div class="row"><span>흐르는 전류 I = <b>'+f3(c.I)+' A</b>'+(kk===1&&V>0?', 필라멘트는 20 °C 보다 약 <b>'+Math.round(c.dT)+' K</b> 높습니다':'')+'</span><span>'+(isFinite(Rn)?'이 점의 저항 R = V ÷ I = <b>'+f3(Rn)+' Ω</b>':'전류가 0 이어서 V ÷ I 를 셀 수 없습니다')+'</span></div>');
+  rows.push('<div class="row"><span>전위차를 1~6 V 로 바꿔 잰 R : '+Rs.map(function(r){return isFinite(r)?f3(r):'—';}).join(', ')+' Ω'+'</span></div>');
+  rows.push('<div class="row"><span>'+(okAll&&spread<0.01?'값이 모두 같습니다(차이 1 % 미만) → 이 범위에서 옴의 법칙을 따릅니다.':(okAll?'가장 큰 값이 가장 작은 값의 <b>'+f3(mx/mn)+'</b> 배 → R 이 일정하지 않아 옴의 법칙을 따르지 않는 소자입니다.':'전류가 0 인 전위차가 있어 모든 점의 R 을 셀 수 없고, R 이 일정하지 않아 옴의 법칙을 따르지 않는 소자입니다.'))+'</span></div>');
+  rd('r3',rows.join(''));
+  out('v3o',fx(V,1)+' V');
+}
+
+/* ═════════ 실험 4 : 저항 둘을 직렬 또는 병렬로 ═════════ */
+var D4={m:'s',V:12,a:6,b:12},M4={m:'s'};
+function sol4(V,R1,R2,m){
+  if(m==='s'){var s=solveLin([[-R1,1,0],[-R2,0,1],[0,1,1]],[0,0,V]);return {I:s[0],v1:s[1],v2:s[2],i1:s[0],i2:s[0],Req:R1+R2};}
+  var p=solveLin([[R1,0,0],[0,R2,0],[-1,-1,1]],[V,V,0]);return {I:p[2],v1:V,v2:V,i1:p[0],i2:p[1],Req:1/(1/R1+1/R2)};}
+function draw4(){
+  var g=G('c4',0.5,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var V=val('V4'),R1=val('a4'),R2=val('b4'),m=M4.m,s=sol4(V,R1,R2,m);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var lx=Math.round(W*0.12),ty=Math.round(H*0.18),by=Math.round(H*0.84),my=Math.round((ty+by)/2);
+  if(m==='s'){
+    var rx=Math.round(W*0.9),c1=Math.round(W*0.36),c2=Math.round(W*0.7);
+    wireL(x,k,[[lx,ty],[c1-34,ty]]);wireL(x,k,[[c1+34,ty],[c2-34,ty]]);wireL(x,k,[[c2+34,ty],[rx,ty],[rx,by],[lx,by]]);
+    resBox(x,k,c1,ty,68,24);resBox(x,k,c2,ty,68,24);
+    lab(x,'R₁ = '+f3(R1)+' Ω',c1,ty+26,W,k.ink,'c');lab(x,fx(s.v1,2)+' V · '+f3(s.i1)+' A',c1,ty+26+fs+4,W,k.d,'c');
+    lab(x,'R₂ = '+f3(R2)+' Ω',c2,ty+26,W,k.ink,'c');lab(x,fx(s.v2,2)+' V · '+f3(s.i2)+' A',c2,ty+26+fs+4,W,k.d,'c');
+    arrHead(x,(lx+c1-34)/2,ty,0,k.r,6);
+  }else{
+    var xa=Math.round(W*0.45),xb=Math.round(W*0.78);
+    wireL(x,k,[[lx,ty],[xb,ty],[xb,my-16]]);wireL(x,k,[[xa,ty],[xa,my-16]]);
+    wireL(x,k,[[xb,my+16],[xb,by],[lx,by]]);wireL(x,k,[[xa,my+16],[xa,by]]);
+    resBox(x,k,xa,my,24,32);resBox(x,k,xb,my,24,32);
+    x.textAlign='right';
+    [[xa,'R₁',R1,s.i1],[xb,'R₂',R2,s.i2]].forEach(function(b){
+      x.fillStyle=k.ink;x.textAlign='right';x.fillText(b[1]+' = '+f3(b[2])+' Ω',b[0]-18,my-2);x.fillStyle=k.d;x.fillText(fx(V,2)+' V · '+f3(b[3])+' A',b[0]-18,my+fs+3);});
+    x.textAlign='left';
+    arrHead(x,(lx+xa)/2,ty,0,k.r,6);arrHead(x,xa,ty+(my-16-ty)/2,1,k.r,5);arrHead(x,xb,ty+(my-16-ty)/2,1,k.r,5);
+  }
+  wireL(x,k,[[lx,by],[lx,my+10]]);wireL(x,k,[[lx,my-10],[lx,ty]]);batt(x,k,lx,my,true);
+  lab(x,'전지 '+f3(V)+' V',lx+10,Math.round(ty+(my-ty)*0.45),W,k.ink,'l');
+  lab(x,'전체 전류 I = '+f3(s.I)+' A',(lx+(m==='s'?W*0.9:W*0.78))/2,ty-10,W,k.r,'c');
+  var rows=[],isDef=m===D4.m&&numAt('V4',D4.V)&&numAt('a4',D4.a)&&numAt('b4',D4.b);
+  rows.push('<div class="row"><span>이음 : <b>'+(m==='s'?'직렬':'병렬')+'</b>, 전지 <b>'+f3(V)+' V</b>, R₁ = <b>'+f3(R1)+' Ω</b>, R₂ = <b>'+f3(R2)+' Ω</b></span><span>'+stateWord(isDef,'직렬, 12 V, 6 Ω, 12 Ω')+'</span></div>');
+  if(m==='s'){
+    rows.push('<div class="row"><span>같은 전류 I = <b>'+f3(s.I)+' A</b> → 전위차 V₁ = I R₁ = <b>'+f3(s.v1)+' V</b>, V₂ = I R₂ = <b>'+f3(s.v2)+' V</b></span><span>V₁ + V₂ = <b>'+f3(s.v1+s.v2)+' V</b>(전지 '+f3(V)+' V)</span></div>');
+  }else{
+    rows.push('<div class="row"><span>같은 전위차 <b>'+f3(V)+' V</b> → I₁ = V ÷ R₁ = <b>'+f3(s.i1)+' A</b>, I₂ = V ÷ R₂ = <b>'+f3(s.i2)+' A</b></span><span>I₁ + I₂ = <b>'+f3(s.i1+s.i2)+' A</b></span></div>');
+  }
+  var Ieq=V/s.Req;
+  rows.push('<div class="row"><span>등가 저항 공식 → R = <b>'+f3(s.Req)+' Ω</b> → 전체 전류 V ÷ R = <b>'+f3(Ieq)+' A</b></span><span>연립으로 푼 전체 전류 = <b>'+f3(s.I)+' A</b> '+ok(near(s.I,Ieq,TOL_ALG,1e-9))+'</span></div>');
+  if(m==='p')rows.push('<div class="row"><span>등가 저항 <b>'+f3(s.Req)+' Ω</b> 는 두 저항 가운데 작은 쪽 <b>'+f3(Math.min(R1,R2))+' Ω</b> 보다 '+(s.Req<Math.min(R1,R2)?'작습니다':'작지 않습니다')+'</span></div>');
+  var P1=s.v1*s.i1,P2=s.v2*s.i2;
+  rows.push('<div class="row"><span>저항의 전력 P₁ = <b>'+f3(P1)+' W</b>, P₂ = <b>'+f3(P2)+' W</b>, 합 <b>'+f3(P1+P2)+' W</b></span><span>전지가 내는 전력 V × I = <b>'+f3(V*s.I)+' W</b> '+okt(near(P1+P2,V*s.I,TOL_ALG,1e-9))+'</span></div>');
+  rd('r4',rows.join('')+tolRow2('연립으로 푼 값과 등가 저항 공식의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내이면 ✓ 입니다(값이 0 이면 차이 10⁻⁹ 이내).')+tolChk());
+  out('V4o',f3(V)+' V');out('a4o',f3(R1)+' Ω');out('b4o',f3(R2)+' Ω');
+}
+
+/* ═════════ 실험 5 : 내부 저항이 있는 전지와 부하의 전력 ═════════ */
+var D5={V:12,r:0.5,R:2};
+function P5(V,r,R){var I=V/(R+r);return I*I*R;}
+function draw5(){
+  var g=G('c5',0.5,0.85),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var V=val('V5'),r=val('rr5'),R=val('R5'),i;
+  var pmaxScan=0,Rscan=0;for(i=1;i<=1000;i++){var Rr=i*0.01,pp=P5(V,r,Rr);if(pp>pmaxScan){pmaxScan=pp;Rscan=Rr;}}
+  var yT=ymaxNice(pmaxScan);
+  var Lp=Math.round(fs*4.6),Tp=26,Wd=W-Lp-16,Ht=H-Tp-fs*3-10;
+  var P=Plot(x,k,Lp,Tp,Wd,Ht,0,10,0,yT,fs,'부하 저항 R (Ω)','부하의 전력 P (W)');
+  clipTo(x,P);x.strokeStyle=k.f;x.lineWidth=2.4;x.beginPath();
+  for(i=0;i<=200;i++){var u=i*0.05;if(i===0)x.moveTo(P.X(u),P.Y(0));else x.lineTo(P.X(u),P.Y(P5(V,r,u)));}x.stroke();x.restore();
+  var Pr=P5(V,r,R);
+  x.beginPath();x.arc(P.X(R),P.Y(Pr),5.5,0,7);x.fillStyle=k.d;x.fill();x.strokeStyle=k.ink;x.lineWidth=1.2;x.stroke();
+  x.beginPath();x.arc(P.X(Rscan),P.Y(pmaxScan),8,0,7);x.strokeStyle=k.p;x.lineWidth=2.2;x.stroke();
+  var I=V/(R+r),Vt=V-I*r,Pi=I*I*r,Ps=V*I;
+  var rows=[],isDef=numAt('V5',D5.V)&&numAt('rr5',D5.r)&&numAt('R5',D5.R);
+  rows.push('<div class="row"><span>기전력 <b>'+f3(V)+' V</b>, 내부 저항 r = <b>'+fx(r,1)+' Ω</b>, 부하 R = <b>'+fx(R,1)+' Ω</b></span><span>'+stateWord(isDef,'12 V, 0.5 Ω, 2.0 Ω')+'</span></div>');
+  rows.push('<div class="row"><span>한 바퀴(고리의 규칙) V전지 − I r − I R = 0 → I = V전지 ÷ (R + r) = <b>'+f3(I)+' A</b></span><span>단자 전위차 = V전지 − I r = <b>'+f3(Vt)+' V</b> = I R = <b>'+f3(I*R)+' V</b> '+okt(near(Vt,I*R,TOL_ALG,1e-9))+'</span></div>');
+  rows.push('<div class="row"><span>부하의 전력 I² R = <b>'+f3(Pr)+' W</b>, 내부 저항의 열 I² r = <b>'+f3(Pi)+' W</b></span><span>전지가 내는 전력 V전지 × I = <b>'+f3(Ps)+' W</b> '+okt(near(Pr+Pi,Ps,TOL_ALG,1e-9))+'</span></div>');
+  rows.push('<div class="row"><span>전지가 낸 전력 가운데 부하에 가는 몫 = R ÷ (R + r) = <b>'+f3(R/(R+r)*100)+' %</b></span><span>부하를 0 으로 하면(단락) 전류는 V전지 ÷ r = <b>'+f3(V/r)+' A</b></span></div>');
+  rows.push('<div class="row"><span>R 을 0.01 Ω 간격으로 훑어 찾은 최대 전력 자리 = <b>'+fx(Rscan,2)+' Ω</b>(<b>'+f3(pmaxScan)+' W</b>), 내부 저항 r = <b>'+fx(r,1)+' Ω</b> '+ok(Math.abs(Rscan-r)<=0.0100001)+'</span></div>');
+  rd('r5',rows.join('')+tolRow2('훑은 간격이 0.01 Ω 이므로 찾은 자리와 r 의 차이가 0.01 Ω 이내이면 ✓ 입니다.')+tolChk());
+  out('V5o',f3(V)+' V');out('r5o',fx(r,1)+' Ω');out('R5o',fx(R,1)+' Ω');
+}
+
+/* ═════════ 실험 6 : 저항을 거쳐 축전기가 차고 빠져나가는 모습 ═════════ */
+var D6={R:2000,C:500,V:12,m:'c'},F6={S:null,m:'c'},SUB6=4,NSL6=1440,TOLT6=0.001;
+function p6(){return {R:val('R6'),C:val('C6')*1e-6,V:val('V6')};}
+function F6reset(){var p=p6(),q0=F6.m==='c'?0:p.C*p.V;
+  F6.S={t:0,q:q0,Eb:0,Eh:0,hist:[[0,q0/p.C,(F6.m==='c'?p.V:p.V)/p.R]],over:false,hold:0,tx:null,n:0,msg:'',E0:F6.m==='c'?0:0.5*p.C*p.V*p.V};}
+function frac6(p,q){return F6.m==='c'?(p.V-q/p.C)/p.V:(q/p.C)/p.V;}
+function F6step(h){var S=F6.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F6reset();return;}
+  var p=p6(),RC=p.R*p.C,dt=RC/NSL6,Vs=F6.m==='c'?p.V:0,i;
+  for(i=0;i<SUB6;i++){var f0=frac6(p,S.q),I=(Vs-S.q/p.C)/p.R;
+    S.Eb+=Vs*I*dt;S.Eh+=I*I*p.R*dt;S.q+=I*dt;S.t+=dt;S.n++;
+    var f1=frac6(p,S.q);
+    if(S.tx===null&&f1<=0.368)S.tx=S.t-dt+(f0-0.368)/(f0-f1)*dt;
+    if(S.n%8===0)S.hist.push([S.t,S.q/p.C,Math.abs((Vs-S.q/p.C)/p.R)]);
+    if(S.t>=5*RC-1e-12){S.over=true;S.msg='시간이 5 R C 에 닿았습니다.';S.hist.push([S.t,S.q/p.C,Math.abs((Vs-S.q/p.C)/p.R)]);break;}}}
+function draw6(){
+  var g=G('c6',0.78,1.2),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F6.S,p=p6(),RC=p.R*p.C,ch=F6.m==='c';
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var tsc=RC>=0.5?1:1e3,tun=RC>=0.5?'s':'ms',Imax=p.V/p.R,isc=Imax<1?1e3:1,iun=Imax<1?'mA':'A';
+  var Lp=Math.round(fs*4.8),Wd=W-Lp-16,gap=fs*3+14,Ht=Math.round((H-26-fs*3-gap-8)/2);
+  var T1=26,T2=T1+Ht+gap;
+  var P1=Plot(x,k,Lp,T1,Wd,Ht,0,upN(5*RC*tsc),0,p.V*1.1,fs,'시간 ('+tun+')','축전기의 전위차 (V)');
+  clipTo(x,P1);x.strokeStyle=k.f;x.lineWidth=2.4;x.beginPath();S.hist.forEach(function(h,i){var px=P1.X(h[0]*tsc),py=P1.Y(h[1]);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();x.restore();
+  var lvl=ch?p.V*(1-0.368):p.V*0.368;
+  dashLine(x,P1.X(RC*tsc),P1.T,P1.X(RC*tsc),P1.T+Ht,k.d,1.4);
+  x.beginPath();x.arc(P1.X(RC*tsc),P1.Y(lvl),4.5,0,7);x.strokeStyle=k.d;x.lineWidth=2;x.stroke();
+  lbg(x,'R C = '+eng(RC,'s'),P1.X(RC*tsc)+6,P1.T+14,W,k.d,'l');
+  var P2=Plot(x,k,Lp,T2,Wd,Ht,0,upN(5*RC*tsc),0,Imax*isc*1.1,fs,'시간 ('+tun+')','전류의 크기 |I| ('+iun+')');
+  clipTo(x,P2);x.strokeStyle=k.p;x.lineWidth=2.4;x.beginPath();S.hist.forEach(function(h,i){var px=P2.X(h[0]*tsc),py=P2.Y(h[2]*isc);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();x.restore();
+  dashLine(x,P2.X(RC*tsc),P2.T,P2.X(RC*tsc),P2.T+Ht,k.d,1.4);
+  var Vc=S.q/p.C,Vs=ch?p.V:0,Iv=(Vs-Vc)/p.R,rem=ch?p.V-Vc:Vc,e0=0.5*p.C*p.V*p.V;
+  var rows=[],isDef=F6.m===D6.m&&numAt('R6',D6.R)&&numAt('C6',D6.C)&&numAt('V6',D6.V);
+  rows.push('<div class="row"><span><b>'+(ch?'충전':'방전')+'</b>, R = <b>'+eng(p.R,'Ω')+'</b>, C = <b>'+eng(p.C,'F')+'</b>, 전지 <b>'+f3(p.V)+' V</b> → R × C = <b>'+eng(RC,'s')+'</b></span><span>'+stateWord(isDef,'충전, 2000 Ω, 500 μF, 12 V')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+eng(S.t,'s')+'</b>(R C 의 <b>'+f3(S.t/RC)+'</b> 배)</span><span>V<sub>C</sub> = q ÷ C = <b>'+f3(Vc)+' V</b>, q = <b>'+eng(S.q,'C')+'</b></span><span>전류 <b>'+(Iv===0?'0 A':(Iv>0?'+':'−')+eng(Math.abs(Iv),'A'))+'</b>'+(ch?'':'(축전기에서 빠져나가는 쪽이 −)')+'</span></div>');
+  rows.push('<div class="row"><span>'+(ch?'남은 차이 V전지 − V<sub>C</sub>':'남은 전위차 V<sub>C</sub>')+' = <b>'+f3(rem)+' V</b> → 처음의 <b>'+fx(rem/p.V,4)+'</b> 배(R C 마다 약 0.368 배)</span></div>');
+  if(S.tx!==null)rows.push('<div class="row"><span>남은 차이가 처음의 0.368 배 이하로 처음 내려간 때(재어 낸 시간) = <b>'+eng(S.tx,'s')+'</b>, R × C = <b>'+eng(RC,'s')+'</b> '+ok(near(S.tx,RC,TOLT6,0))+'</span><span>차이 <b>'+pct(S.tx,RC)+'</b></span></div>');
+  else rows.push('<div class="row"><span>남은 차이가 처음의 0.368 배에 닿는 때를 재는 중입니다(시간이 R C 에 아직 닿지 않았습니다).</span></div>');
+  var store=0.5*S.q*S.q/p.C;
+  if(ch)rows.push('<div class="row"><span>장부 · 전지가 낸 에너지 = <b>'+eng(S.Eb,'J')+'</b>, 저항의 열 = <b>'+eng(S.Eh,'J')+'</b>, 축전기에 저장 = <b>'+eng(store,'J')+'</b></span><span>열 + 저장 = <b>'+eng(S.Eh+store,'J')+'</b> '+okt(Math.abs(S.Eb-S.Eh-store)<=(1/NSL6)*e0+1e-18)+'</span></div>');
+  else rows.push('<div class="row"><span>장부 · 처음 저장한 에너지 = <b>'+eng(S.E0,'J')+'</b>, 저항의 열 = <b>'+eng(S.Eh,'J')+'</b>, 지금 저장 = <b>'+eng(store,'J')+'</b></span><span>처음 − 열 = <b>'+eng(S.E0-S.Eh,'J')+'</b> '+okt(Math.abs(S.E0-S.Eh-store)<=(1/NSL6)*e0+1e-18)+'</span></div>');
+  rows.push('<div class="row"><span>열 ÷ ½ C V² = <b>'+fx(S.Eh/e0,4)+'</b>'+(ch?'(충전이 끝나 가면 1 로 모입니다. 전지가 낸 일 C V² 의 절반이 저장되고 절반이 열이 됩니다)':'(처음 저장한 에너지가 모두 열이 되어 가면 1 로 모입니다)')+'</span></div>');
+  rows.push(endNote(S));
+  rd('r6',rows.join('')+tolRow2('재어 낸 시간과 R × C 의 차이가 0.1 % 이내이면 ✓ 입니다(시간 조각이 R C 의 1 ÷ '+NSL6+' = '+fx(100/NSL6,2)+' % 이고 0.368 은 세 자리로 줄여 쓴 값이어서 0.03 % 어긋남이 더해집니다).')+tolChk('에너지 세 값의 차이가 시간 조각이 만드는 어긋남의 상한 안, 곧 ½ C V² 의 '+fx(100/NSL6,2)+' % 이내입니다.'));
+  out('R6o',eng(p.R,'Ω'));out('C6o',eng(p.C,'F'));out('V6o',f3(p.V)+' V');
+}
+
+/* ═════════ 실험 7 : 전지가 둘인 회로를 두 규칙으로 풀기 ═════════ */
+var D7={V1:12,V2:6,R1:2,R2:3,R3:6};
+function sol7(V1,V2,R1,R2,R3){var s=solveLin([[1,1,-1],[R1,0,R3],[0,R2,R3]],[0,V1,V2]);return {i1:s[0],i2:s[1],i3:s[2]};}
+function sup7(V1,V2,R1,R2,R3){
+  var Rp=R2*R3/(R2+R3),Ia=V1/(R1+Rp),Vt=Ia*Rp,a={i1:Ia,i2:-Vt/R2,i3:Vt/R3};
+  var Rq=R1*R3/(R1+R3),Ib=V2/(R2+Rq),Vu=Ib*Rq,b={i1:-Vu/R1,i2:Ib,i3:Vu/R3};
+  return {i1:a.i1+b.i1,i2:a.i2+b.i2,i3:a.i3+b.i3};}
+function draw7(){
+  var g=G('c7',0.62,1.05),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var V1=val('V17'),V2=val('V27'),R1=val('R17'),R2=val('R27'),R3=val('R37'),s=sol7(V1,V2,R1,R2,R3);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var xl=Math.round(W*0.2),xm=Math.round(W*0.5),xr=Math.round(W*0.8),ty=Math.round(H*0.12),by=Math.round(H*0.88);
+  wireL(x,k,[[Math.round(W*0.08),ty],[Math.round(W*0.92),ty]]);wireL(x,k,[[Math.round(W*0.08),by],[Math.round(W*0.92),by]]);
+  var yb=Math.round(by-(by-ty)*0.2),yr=Math.round(ty+(by-ty)*0.3),ymr=Math.round((ty+by)/2);
+  wireL(x,k,[[xl,by],[xl,yb+10]]);wireL(x,k,[[xl,yb-10],[xl,yr+14]]);wireL(x,k,[[xl,yr-14],[xl,ty]]);batt(x,k,xl,yb,true);resBox(x,k,xl,yr,26,28);
+  wireL(x,k,[[xr,by],[xr,yb+10]]);wireL(x,k,[[xr,yb-10],[xr,yr+14]]);wireL(x,k,[[xr,yr-14],[xr,ty]]);batt(x,k,xr,yb,true);resBox(x,k,xr,yr,26,28);
+  wireL(x,k,[[xm,by],[xm,ymr+14]]);wireL(x,k,[[xm,ymr-14],[xm,ty]]);resBox(x,k,xm,ymr,26,28);
+  function lb(s2,px,py,col,al){lab(x,s2,px,py,W,col,al);}
+  lb('V₁ = '+f3(V1)+' V',xl+16,yb+4,k.ink,'l');lb('R₁ = '+f3(R1)+' Ω',xl+20,yr+4,k.ink,'l');
+  lb('V₂ = '+f3(V2)+' V',xr-16,yb+4,k.ink,'r');lb('R₂ = '+f3(R2)+' Ω',xr-20,yr+4,k.ink,'r');
+  lb('R₃ = '+f3(R3)+' Ω',xm+20,ymr+4,k.ink,'l');
+  function cur(px,py,val2,upDir,name,al){var up=(val2>=0)===upDir;var col=val2>=0?k.r:k.b;arrHead(x,px,py,up?3:1,col,6);
+    lb(name+' = '+sgv(val2)+' A',al==='l'?px+10:px-10,py+4,col,al);}
+  cur(xl,Math.round((yr+ty)/2),s.i1,true,'I₁',xl<W*0.3?'l':'r');
+  cur(xr,Math.round((yr+ty)/2),s.i2,true,'I₂',xr>W*0.7?'r':'l');
+  cur(xm,Math.round((ymr+ty)/2),s.i3,false,'I₃','l');
+  var rows=[],isDef=numAt('V17',D7.V1)&&numAt('V27',D7.V2)&&numAt('R17',D7.R1)&&numAt('R27',D7.R2)&&numAt('R37',D7.R3);
+  rows.push('<div class="row"><span>V₁ = <b>'+f3(V1)+' V</b>, V₂ = <b>'+f3(V2)+' V</b>, R₁ = <b>'+f3(R1)+' Ω</b>, R₂ = <b>'+f3(R2)+' Ω</b>, R₃ = <b>'+f3(R3)+' Ω</b></span><span>'+stateWord(isDef,'12 V, 6 V, 2 Ω, 3 Ω, 6 Ω')+'</span></div>');
+  rows.push('<div class="row"><span>연립으로 푼 값 : I₁ = <b>'+sgv(s.i1)+' A</b>, I₂ = <b>'+sgv(s.i2)+' A</b>, I₃ = <b>'+sgv(s.i3)+' A</b>(음수는 처음 가정한 방향의 반대)</span></div>');
+  var big=Math.max(Math.abs(s.i1),Math.abs(s.i2),Math.abs(s.i3),1e-12),n0=zr(s.i1+s.i2-s.i3,big),l1=zr(V1-s.i1*R1-s.i3*R3,Math.max(V1,V2,1)),l2=zr(V2-s.i2*R2-s.i3*R3,Math.max(V1,V2,1));
+  rows.push('<div class="row"><span>마디 식 I₁ + I₂ − I₃ = <b>'+fz(n0)+'</b></span><span>왼쪽 고리 V₁ − I₁ R₁ − I₃ R₃ = <b>'+fz(l1)+'</b></span><span>오른쪽 고리 V₂ − I₂ R₂ − I₃ R₃ = <b>'+fz(l2)+'</b> '+okt(near(n0,0,TOL_ALG,1e-9)&&near(l1,0,TOL_ALG,1e-9)&&near(l2,0,TOL_ALG,1e-9))+'</span></div>');
+  var Ps1=V1*s.i1,Ps2=V2*s.i2,Ph=s.i1*s.i1*R1+s.i2*s.i2*R2+s.i3*s.i3*R3;
+  rows.push('<div class="row"><span>전지 1 의 전력 V₁ I₁ = <b>'+sgv(Ps1)+' W</b>, 전지 2 의 전력 V₂ I₂ = <b>'+sgv(Ps2)+' W</b>(음수면 전력을 받는 쪽)</span><span>세 저항의 열 = <b>'+f3(Ph)+' W</b> '+okt(near(Ps1+Ps2,Ph,TOL_ALG,1e-9))+'</span></div>');
+  var u=sup7(V1,V2,R1,R2,R3);
+  var oks=near(u.i1,s.i1,TOL_ALG,1e-9)&&near(u.i2,s.i2,TOL_ALG,1e-9)&&near(u.i3,s.i3,TOL_ALG,1e-9);
+  rows.push('<div class="row"><span>전지를 하나씩만 켜고 직렬·병렬로 풀어 더한 값 : I₁ = <b>'+sgv(u.i1)+' A</b>, I₂ = <b>'+sgv(u.i2)+' A</b>, I₃ = <b>'+sgv(u.i3)+' A</b> '+ok(oks)+'</span></div>');
+  rd('r7',rows.join('')+tolRow2('연립으로 푼 값과 전지를 하나씩 켠 합의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내이면 ✓ 입니다(값이 0 이면 차이 10⁻⁹ 이내).')+tolChk());
+  out('V17o',f3(V1)+' V');out('V27o',f3(V2)+' V');out('R17o',f3(R1)+' Ω');out('R27o',f3(R2)+' Ω');out('R37o',f3(R3)+' Ω');
+}
+
+/* ═════════ 실험 8 : 충전된 축전기에 코일을 이었을 때 ═════════ */
+var D8={L:10,C:10,R:0},F8={S:null},V08=10,NSL8=1440,SUB8=4,TOLP8=0.0001,TOLE8=0.0001;
+function p8(){return {L:val('L8')*1e-3,C:val('C8')*1e-6,R:val('R8')};}
+function F8reset(){var p=p8();F8.S={t:0,q:p.C*V08,I:0,heat:0,hist:[[0,V08,0]],cross:[],over:false,hold:0,n:0,msg:''};}
+function f8(q,I,p){return [-I,(q/p.C-p.R*I)/p.L];}
+function F8step(h){var S=F8.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F8reset();return;}
+  var p=p8(),T0=2*Math.PI*Math.sqrt(p.L*p.C),dt=T0/NSL8,i;
+  for(i=0;i<SUB8;i++){var q0=S.q,I0=S.I,a=f8(q0,I0,p),b=f8(q0+dt/2*a[0],I0+dt/2*a[1],p),c=f8(q0+dt/2*b[0],I0+dt/2*b[1],p),d=f8(q0+dt*c[0],I0+dt*c[1],p);
+    S.q=q0+dt/6*(a[0]+2*b[0]+2*c[0]+d[0]);S.I=I0+dt/6*(a[1]+2*b[1]+2*c[1]+d[1]);
+    S.heat+=p.R*dt*(I0*I0+S.I*S.I)/2;S.t+=dt;S.n++;
+    if((q0>0&&S.q<=0)||(q0<0&&S.q>=0))S.cross.push(S.t-dt+dt*q0/(q0-S.q));
+    if(S.n%8===0)S.hist.push([S.t,S.q/p.C,S.I]);
+    if(S.t>=3*T0-1e-12){S.over=true;S.msg='3 주기가 지났습니다.';S.hist.push([S.t,S.q/p.C,S.I]);break;}}}
+function draw8(){
+  var g=G('c8',0.78,1.2),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F8.S,p=p8();
+  var T0=2*Math.PI*Math.sqrt(p.L*p.C),Imax=V08*Math.sqrt(p.C/p.L),isc=Imax<1?1e3:1,iun=Imax<1?'mA':'A',Rc=2*Math.sqrt(p.L/p.C);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var Lp=Math.round(fs*4.8),Wd=W-Lp-16,gap=fs*3+14,Ht=Math.round((H-26-fs*3-gap-8)/2),T1=26,T2=T1+Ht+gap;
+  var P1=Plot(x,k,Lp,T1,Wd,Ht,0,upN(3*T0*1e3),-V08*1.1,V08*1.1,fs,'시간 (ms)','축전기의 전위차 (V)');
+  clipTo(x,P1);x.strokeStyle=k.f;x.lineWidth=2.4;x.beginPath();S.hist.forEach(function(h,i){var px=P1.X(h[0]*1e3),py=P1.Y(h[1]);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();x.restore();
+  var P2=Plot(x,k,Lp,T2,Wd,Ht,0,upN(3*T0*1e3),-Imax*isc*1.1,Imax*isc*1.1,fs,'시간 (ms)','전류 I ('+iun+')');
+  clipTo(x,P2);x.strokeStyle=k.p;x.lineWidth=2.4;x.beginPath();S.hist.forEach(function(h,i){var px=P2.X(h[0]*1e3),py=P2.Y(h[2]*isc);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();x.restore();
+  var Vc=S.q/p.C,UC=0.5*S.q*S.q/p.C,UL=0.5*p.L*S.I*S.I,E0=0.5*p.C*V08*V08,Es=UC+UL+S.heat;
+  var rows=[],isDef=numAt('L8',D8.L)&&numAt('C8',D8.C)&&numAt('R8',D8.R);
+  rows.push('<div class="row"><span>L = <b>'+eng(p.L,'H')+'</b>, C = <b>'+eng(p.C,'F')+'</b>, R = <b>'+f3(p.R)+' Ω</b>, 처음 전위차 <b>10 V</b></span><span>'+stateWord(isDef,'10 mH, 10 μF, 0 Ω')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+eng(S.t,'s')+'</b></span><span>V<sub>C</sub> = <b>'+f3(Vc)+' V</b></span><span>전류 I = <b>'+eng(S.I,'A')+'</b></span></div>');
+  rows.push('<div class="row"><span>축전기의 에너지 q² ÷ 2C = <b>'+eng(UC,'J')+'</b>, 코일의 에너지 ½ L I² = <b>'+eng(UL,'J')+'</b>, 저항의 열 = <b>'+eng(S.heat,'J')+'</b></span></div>');
+  rows.push('<div class="row"><span>세 값의 합 = <b>'+eng(Es,'J')+'</b>, 처음 에너지 ½ C V² = <b>'+eng(E0,'J')+'</b> '+okt(Math.abs(Es-E0)<=TOLE8*E0)+'</span></div>');
+  var T2m=null;if(S.cross.length>=3)T2m=S.cross[2]-S.cross[0];
+  if(T2m!==null){var exact=(p.R===0);rows.push('<div class="row"><span>재어 낸 주기(전위차 V<sub>C</sub> 가 0 을 같은 방향으로 두 번 지나는 사이) = <b>'+eng(T2m,'s')+'</b>, 2π √(L C) = <b>'+eng(T0,'s')+'</b> '+(exact?ok(near(T2m,T0,TOLP8,0)):'')+'</span><span>차이 <b>'+pct(T2m,T0)+'</b>'+(exact?'':'(저항이 있어 주기가 길어집니다)')+'</span></div>');}
+  else rows.push('<div class="row"><span>'+(p.R>=Rc?'왕복하지 않아 주기를 잴 수 없습니다.':'주기를 재는 중입니다(V<sub>C</sub> 가 0 을 세 번 지나야 잴 수 있습니다).')+'</span></div>');
+  rows.push('<div class="row"><span>왕복이 사라지는 경계 R<sub>c</sub> = 2 √(L ÷ C) = <b>'+f3(Rc)+' Ω</b>, 지금 R = <b>'+f3(p.R)+' Ω</b> → '+(p.R>=Rc?'경계 이상입니다(V<sub>C</sub> 가 0 을 <b>'+S.cross.length+'</b> 번 지났습니다)':'경계보다 작아 왕복합니다(V<sub>C</sub> 가 0 을 <b>'+S.cross.length+'</b> 번 지났습니다)')+'</span></div>');
+  rows.push(endNote(S));
+  rd('r8',rows.join('')+tolRow2('R = 0 일 때 재어 낸 주기와 2π √(L C) 의 차이가 0.01 % 이내이면 ✓ 입니다(시간 조각이 주기의 1 ÷ '+NSL8+' 이고, 시각은 조각 안에서 곧은 선으로 이어 읽습니다).')+tolChk('세 에너지의 합과 처음 에너지의 차이가 처음 에너지의 0.01 % 이내입니다(시간 조각을 반으로 줄이면 차이가 크게 줄어드는 것을 확인해 정한 값).'));
+  out('L8o',eng(p.L,'H'));out('C8o',eng(p.C,'F'));out('R8o',f3(p.R)+' Ω');
+}
+
+/* ── 입력·단추 연결 ── */
+function lbg(x,s,cx,y,W,col,al){var w=x.measureText(s).width,l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.save();x.globalAlpha=1;x.fillStyle=cv('--card');x.fillRect(l-3,y-12,w+6,16);x.restore();x.fillStyle=col;x.textAlign='left';x.fillText(s,l,y);}
+bindIn(['I1','d1'],draw1);
+$('p1d').addEventListener('click',function(){setv('I1',D1.I);setv('d1',D1.d);draw1();});
+$('p1e').addEventListener('click',function(){setv('I1',5);setv('d1',0.5);draw1();});
+bindIn(['L2','d2','V2'],draw2);
+$('p2a').addEventListener('click',function(){setMat('cu');draw2();});
+$('p2b').addEventListener('click',function(){setMat('al');draw2();});
+$('p2c').addEventListener('click',function(){setMat('ni');draw2();});
+$('p2d').addEventListener('click',function(){setMat(D2.m);setv('L2',D2.L);setv('d2',D2.d);setv('V2',D2.V);draw2();});
+bindIn(['v3'],draw3);
+['p3a','p3b','p3c'].forEach(function(id,i){$(id).addEventListener('click',function(){E3.k=i;setPressed(['p3a','p3b','p3c'],i);draw3();});});
+$('p3d').addEventListener('click',function(){E3.k=D3.k;setPressed(['p3a','p3b','p3c'],D3.k);setv('v3',D3.v);draw3();});
+bindIn(['V4','a4','b4'],draw4);
+$('p4a').addEventListener('click',function(){M4.m='s';setPressed(['p4a','p4b'],0);draw4();});
+$('p4b').addEventListener('click',function(){M4.m='p';setPressed(['p4a','p4b'],1);draw4();});
+$('p4d').addEventListener('click',function(){M4.m=D4.m;setPressed(['p4a','p4b'],0);setv('V4',D4.V);setv('a4',D4.a);setv('b4',D4.b);draw4();});
+bindIn(['V5','rr5','R5'],draw5);
+$('p5d').addEventListener('click',function(){setv('V5',D5.V);setv('rr5',D5.r);setv('R5',D5.R);draw5();});
+$('p5e').addEventListener('click',function(){setv('R5',val('rr5'));draw5();});
+$('p5f').addEventListener('click',function(){setv('R5',0.2);draw5();});
+bindIn(['R6','C6','V6'],function(){F6reset();draw6();});
+var S6=new Sim({canvas:'c6',step:F6step,draw:draw6});
+function F6def(){F6.m=D6.m;setPressed(['p6e','p6f'],0);setv('R6',D6.R);setv('C6',D6.C);setv('V6',D6.V);}
+wireBtns(S6,['p6a','p6b','p6c','p6d'],F6reset,F6def);F6reset();
+$('p6e').addEventListener('click',function(){F6.m='c';setPressed(['p6e','p6f'],0);F6reset();draw6();});
+$('p6f').addEventListener('click',function(){F6.m='d';setPressed(['p6e','p6f'],1);F6reset();draw6();});
+$('p6g').addEventListener('click',function(){F6.m='d';setPressed(['p6e','p6f'],1);setv('R6',10);setv('C6',100);setv('V6',300);F6reset();draw6();});
+$('p6h').addEventListener('click',function(){F6.m='c';setPressed(['p6e','p6f'],0);setv('R6',10);setv('C6',100);setv('V6',300);F6reset();draw6();});
+bindIn(['V17','V27','R17','R27','R37'],draw7);
+$('p7d').addEventListener('click',function(){setv('V17',D7.V1);setv('V27',D7.V2);setv('R17',D7.R1);setv('R27',D7.R2);setv('R37',D7.R3);draw7();});
+$('p7e').addEventListener('click',function(){setv('V17',6);setv('V27',12);draw7();});
+$('p7f').addEventListener('click',function(){setv('V27',0);draw7();});
+bindIn(['L8','C8','R8'],function(){F8reset();draw8();});
+var S8=new Sim({canvas:'c8',step:F8step,draw:draw8});
+function F8def(){setv('L8',D8.L);setv('C8',D8.C);setv('R8',D8.R);}
+wireBtns(S8,['p8a','p8b','p8c','p8d'],F8reset,F8def);F8reset();
+$('p8e').addEventListener('click',function(){setv('R8',20);F8reset();draw8();});
+$('p8f').addEventListener('click',function(){setv('R8',70);F8reset();draw8();});
+
+/* ── 본문 속 숫자 : 계산에서 받아 쓴다 ── */
+(function(){
+  var A0=Math.PI*Math.pow(1e-3/2,2),v0=1/(NCU*A0*EQ);
+  out('n1a',sci(1/EQ));out('n1n','8.49 × 10²⁸');out('n1d','1.0');out('n1i','1.0');out('n1v',f3(v0*1e3));out('n1t',fTm(1/v0));
+  out('n1b','1.0');out('n1c','1.0');out('n1e',f3(v0*1e3));out('n1f',sci(1/EQ));
+  out('n2a',f3(MATS.ni[1]/MATS.cu[1]));out('n2L','2.0');out('n2d','0.5');out('n2V','6');
+  var R20=res2(D2.L,D2.d,MATS.ni[1]);out('n2R',f3(R20));out('n2I',f3(D2.V/R20));
+  out('n3R','4.0');out('n3V','3.0');out('n3I',f3(3/4));out('n3a',f3(R3(1,1)));out('n3b',f3(R3(1,6)));
+  var s4=sol4(D4.V,D4.a,D4.b,'s'),p4=sol4(D4.V,D4.a,D4.b,'p');
+  out('n4V',String(D4.V));out('n4a',String(D4.a));out('n4b',String(D4.b));out('n4I',f3(s4.I));out('n4v1',f3(s4.v1));out('n4v2',f3(s4.v2));
+  out('n4i1',f3(p4.i1));out('n4i2',f3(p4.i2));out('n4It',f3(p4.I));out('n4Rp',f3(p4.Req));out('n4a2',String(D4.a));out('n4b2',String(D4.b));
+  out('n4k',sci(3.6e6));var wj=4186*80;out('n4w',sci(wj));out('n4s',f3(wj/1000));
+  out('n4c1',f3(1000/220));out('n4c4',f3(4000/220));
+  out('n5V',String(D5.V));out('n5r',fx(D5.r,1));out('n5R',fx(D5.R,1));out('n5I',f3(D5.V/(D5.R+D5.r)));out('n5T',f3(D5.V/(D5.R+D5.r)*D5.R));out('n5m',fx(D5.r,2));
+  out('n5a',fx(Math.pow(1-1/NSL6,5*NSL6),4));out('n5f',f3(0.5*100e-6*300*300));out('n5g',eng(10*100e-6,'s'));out('n5h',f3(300*300/10));
+  out('n6R',f3(D6.R/1e3));out('n6C',String(D6.C));out('n6V',String(D6.V));out('n6T',eng(D6.R*D6.C*1e-6,'s'));out('n6x',f3(D6.V*(1-0.368)));out('n6y',f3(300/10));
+  out('n7a',String(D7.V1));out('n7b',String(D7.V2));out('n7c',String(D7.R1));out('n7d',String(D7.R2));out('n7e',String(D7.R3));
+  var s7=sol7(D7.V1,D7.V2,D7.R1,D7.R2,D7.R3);out('n7i1',sgv(s7.i1));out('n7i2',sgv(s7.i2));out('n7i3',sgv(s7.i3));
+  out('n5e',f3(100e-6*300*300));
+  out('n8L',String(D8.L));out('n8C',String(D8.C));out('n8T',f3(2*Math.PI*Math.sqrt(D8.L*1e-3*D8.C*1e-6)*1e3));out('n8Rc',f3(2*Math.sqrt(D8.L*1e-3/(D8.C*1e-6))));
+  out('n5b',fx(Math.pow(0.368,5),4));out('n5c',fx(100*(1-0.368),1)+' %');
+  var Rcu=res2(D2.L,D2.d,MATS.cu[1]);out('n2g',eng(Rcu,'Ω'));out('n2h',f3(D2.V/Rcu));out('n2j',f3(1.5/Rcu));
+  var Rw=res2(2.0,1.0,MATS.cu[1]);out('n3d','1.0');out('n3L','2.0');out('n3r',eng(Rw,'Ω'));out('n3i','1.0');out('n3v',eng(Rw*1.0,'V'));
+  var Pm=P5(D5.V,D5.r,D5.r),P0=P5(D5.V,D5.r,D5.R),P1=P5(D5.V,D5.r,0.2);
+  out('n5pm',f3(Pm));out('n5p0',f3(P0));out('n5p1',f3(P1));out('n5p1b',f3(P1));
+  function Pin(R){var I=D5.V/(R+D5.r);return I*I*D5.r;}
+  out('n5i0',f3(Pin(D5.R)));out('n5im',f3(Pin(D5.r)));out('n5i1',f3(Pin(0.2)));
+  var Cf=100e-6,Vf=300,Rf=10,dtf=Rf*Cf/NSL6,qf=0,Ebf=0,Ehf=0,kf;
+  for(kf=0;kf<5*NSL6;kf++){var If=(Vf-qf/Cf)/Rf;Ebf+=Vf*If*dtf;Ehf+=If*If*Rf*dtf;qf+=If*dtf;}
+  out('n6z1',f3(Ebf));out('n6z2',f3(0.5*qf*qf/Cf));out('n6z3',f3(Ehf));out('n6z4',fx((Vf-qf/Cf)/Vf,4));
+  out('n6z5',f3(Cf*Vf*Vf));out('n6z6',f3(0.5*Cf*Vf*Vf));out('n6z6b',f3(0.5*Cf*Vf*Vf));
+  var Lc=3,tc=Lc/3.00e8,T8=2*Math.PI*Math.sqrt(D8.L*1e-3*D8.C*1e-6),Tf=10*100e-6;
+  out('n7m',String(Lc));out('n7s','약 '+fx(tc*1e9,0)+' ns');out('n7p',eng(T8,'s'));out('n7r',sci(T8/tc));out('n7f',eng(Tf,'s'));out('n7q',sci(Tf/tc));
+  /* §5 : 조각을 잘게 나눌 때 R C 뒤에 남는 비율 */
+  var t5='<div class="tbwrap"><table class="route"><tr><th>조각 수 n</th><th class="l">시간 R C 가 지난 뒤 남는 비율 (1 − 1 ÷ n)<sup>n</sup></th></tr>';
+  [1,2,5,10,100,1000,10000].forEach(function(n){t5+='<tr><td>'+n+'</td><td class="l">'+fx(Math.pow(1-1/n,n),4)+(n===1?' (한 조각이면 R C 동안 전류가 처음 값 그대로여서 남는 차이가 0 이 됩니다)':'')+'</td></tr>';});
+  rd('t5tab',t5+'</table></div>');
+})();
+
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(ms|m\/s|km\/h|kΩ|Ω|mA|A|V|W|J|C|F|H|s|m|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 쉼표를 빼고 숫자만 붙여 적어 주세요(1,830 이 아니라 1830).'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function buildAllEx(){
+  var A=[];
+  /* 1 · 전류의 정의 */
+  (function(){var Q=18,t=45,I=Q/t;
+    A.push({k:'num',ref:'§1 · 허용 오차 ±0.005',q:'도선의 한 단면을 '+t+' 초 동안 '+Q+' C 의 전하가 지나갔습니다. 평균 전류는 몇 A 입니까?',ans:I,tol:0.005,
+      why:'전류는 지나간 전하를 걸린 시간으로 나눈 값입니다. I = ΔQ ÷ Δt = '+Q+' ÷ '+t+' = <b>'+f3(I)+' A</b> 입니다.',okm:'I = ΔQ ÷ Δt 입니다.'});})();
+  /* 2 · 도선의 모양 */
+  A.push({k:'ch',ref:'§2',q:'같은 재료로 만든 도선 둘이 있습니다. 둘째 도선은 첫째보다 길이가 2 배이고 지름도 2 배입니다. 둘째 도선의 저항은 첫째의 몇 배입니까?',right:'처음의 2분의 1 배가 됩니다',wrong:['처음의 2 배가 됩니다','처음의 4분의 1 배가 됩니다','처음의 8분의 1 배가 됩니다'],pos:1,
+    why:'R = ρ L ÷ A 입니다. 길이가 2 배이면 R 이 2 배가 되고, 지름이 2 배이면 단면적이 4 배가 되어 R 이 4분의 1 배가 됩니다. 둘을 곱하면 2 × (1 ÷ 4) = <b>2분의 1 배</b> 입니다. 길이만 따지면 2 배, 단면적만 따지면 4분의 1 배입니다.',okm:'길이 2 배는 ×2, 지름 2 배(단면적 4 배)는 ×(1 ÷ 4) 입니다.'});
+  /* 3 · 옴의 법칙의 지위 */
+  A.push({k:'ch',ref:'§2',q:'전구의 필라멘트에 전위차를 1 V, 3 V, 6 V 로 걸고 V ÷ I 를 재니 값이 점점 커졌습니다. 이 결과를 옳게 해석한 것은 무엇입니까?',right:'이 소자는 옴의 법칙을 따르지 않는 소자입니다',wrong:['저항의 정의 R = V ÷ I 가 틀렸다는 뜻입니다','전류가 보존되지 않는다는 뜻입니다','전지의 기전력이 잘못 표시되었다는 뜻입니다'],pos:3,
+    why:'R = V ÷ I 는 어떤 소자에도 쓸 수 있는 정의여서 그 순간의 R 은 말할 수 있습니다. 옴의 법칙이 말하는 것은 「R 이 V 와 상관없이 일정하다」는 것이고, 값이 커졌으니 이 소자는 그 성질이 없습니다. 필라멘트가 달아올라 R 이 커지는 것이 흔한 까닭입니다.',okm:'옴의 법칙은 R 이 V 와 무관하게 일정한 소자에서만 성립합니다.'});
+  /* 4 · 병렬 */
+  (function(){var V=18,a=8,b=24,Rp=1/(1/a+1/b),I=V/Rp;
+    A.push({k:'num',ref:'§3 · 허용 오차 ±0.01',q:'전위차 '+V+' V 의 이상적인 전지에 '+a+' Ω 과 '+b+' Ω 저항을 병렬로 이었습니다. 전지에서 나오는 전체 전류는 몇 A 입니까?',ans:I,tol:0.01,
+      why:'병렬이면 두 저항의 전위차가 모두 '+V+' V 입니다. I₁ = '+V+' ÷ '+a+' = '+f3(V/a)+' A, I₂ = '+V+' ÷ '+b+' = '+f3(V/b)+' A 이고 마디의 규칙으로 합하면 <b>'+f3(I)+' A</b> 입니다. 등가 저항으로 풀면 1 ÷ R = 1 ÷ '+a+' + 1 ÷ '+b+' 에서 R = '+f3(Rp)+' Ω 이고 I = '+V+' ÷ '+f3(Rp)+' = '+f3(I)+' A 로 같습니다.',okm:'병렬의 전체 전류는 갈래 전류의 합입니다.'});})();
+  /* 5 · 내부 저항 */
+  (function(){var V=12,r=0.5,R=5.5,I=V/(R+r),Vt=I*R;
+    A.push({k:'num',ref:'§4 · 허용 오차 ±0.01',q:'기전력 '+V+' V, 내부 저항 '+f3(r)+' Ω 인 전지에 '+f3(R)+' Ω 부하를 이었습니다. 전지의 두 단자 사이의 전위차는 몇 V 입니까?',ans:Vt,tol:0.01,
+      why:'한 바퀴 돌며 전위 변화의 합이 0 이므로 I = V전지 ÷ (R + r) = '+V+' ÷ ('+f3(R)+' + '+f3(r)+') = '+f3(I)+' A 입니다. 단자 전위차는 부하 양 끝의 전위차와 같아 I R = '+f3(I)+' × '+f3(R)+' = <b>'+f3(Vt)+' V</b> 이고, V전지 − I r = '+V+' − '+f3(I*r)+' = '+f3(V-I*r)+' V 로 같습니다.',okm:'단자 전위차 = V전지 − I r = I R 입니다.'});})();
+  /* 6 · RC */
+  (function(){var R=33000,C=150e-6,T=R*C;
+    A.push({k:'num',ref:'§5 · 허용 오차 ±0.01',q:'33 kΩ 저항과 150 μF 축전기를 이은 회로의 시간상수 R C 는 몇 초입니까? (1 kΩ = 1000 Ω, 1 μF = 10⁻⁶ F)',ans:T,tol:0.01,
+      why:'단위를 기본 단위로 바꿉니다. 33 kΩ = 33000 Ω, 150 μF = 150 × 10⁻⁶ F = 0.00015 F 입니다. R C = 33000 × 0.00015 = <b>'+f3(T)+' s</b> 입니다. 이 시간이 지날 때마다 남은 차이가 약 0.368 배가 됩니다.',okm:'R C = 저항 × 전기용량, 단위는 초입니다.'});})();
+  /* 7 · 키르히호프 (심화) */
+  (function(){var V1=9,V2=15,R1=3,R2=5,R3=10,s=sol7(V1,V2,R1,R2,R3),k2=(V1*R2+V2*R1*0)*0;
+    var I3=(V1*R2+V2*R1)/(R1*R2+R1*R3+R2*R3)*1;
+    I3=(V1/R1+V2/R2)/(1/R1+1/R2+1/R3)/R3;
+    A.push({k:'num',ref:'§6 · 심화 문제 · 허용 오차 ±0.01',q:'§6 의 회로에서 V₁ = '+V1+' V, V₂ = '+V2+' V, R₁ = '+R1+' Ω, R₂ = '+R2+' Ω, R₃ = '+R3+' Ω 입니다. 전류 I₂ 는 몇 A 입니까? (전지 2 에서 위 마디로 나가는 방향이 +, 부호까지 적습니다)',ans:s.i2,tol:0.01,
+      why:'식 셋입니다. 마디 I₁ + I₂ = I₃, 왼쪽 고리 '+V1+' − '+R1+' I₁ − '+R3+' I₃ = 0, 오른쪽 고리 '+V2+' − '+R2+' I₂ − '+R3+' I₃ = 0. 고리 식에서 I₁ = ('+V1+' − '+R3+' I₃) ÷ '+R1+', I₂ = ('+V2+' − '+R3+' I₃) ÷ '+R2+' 이고 마디 식에 넣어 양변에 '+(R1*R2)+' 를 곱하면 '+R2+' ('+V1+' − '+R3+' I₃) + '+R1+' ('+V2+' − '+R3+' I₃) = '+(R1*R2)+' I₃, 곧 '+(R2*V1+R1*V2)+' = '+(R2*R3+R1*R3+R1*R2)+' I₃ 이어서 I₃ = '+f3(s.i3)+' A 입니다. 그러므로 I₂ = ('+V2+' − '+R3+' × '+f3(s.i3)+') ÷ '+R2+' = <b>'+f3(s.i2)+' A</b> 이고, I₁ = '+f3(s.i1)+' A(음수)입니다.',okm:'세 식을 연립해 I₃ 를 먼저 구했습니다.'});})();
+  /* 8 · LC (심화) */
+  (function(){var L=30e-3,C=5e-6,T=2*Math.PI*Math.sqrt(L*C)*1e3;
+    A.push({k:'num',ref:'§7 · 심화 문제 · 허용 오차 ±0.01',q:'인덕턴스 30 mH 인 코일과 전기용량 5.0 μF 인 축전기로 만든 LC 회로(저항은 작아 무시)의 주기는 몇 ms 입니까? (1 mH = 10⁻³ H, 1 μF = 10⁻⁶ F)',ans:T,tol:0.01,
+      why:'기본 단위로 바꿉니다. L = 30 × 10⁻³ H, C = 5.0 × 10⁻⁶ F 이어서 L C = '+s5(L*C)+' 입니다. 제곱근은 √('+s5(L*C)+') = '+s5(Math.sqrt(L*C))+' 이고 T = 2π × '+s5(Math.sqrt(L*C))+' = '+s5(T*1e-3)+' s, 곧 <b>'+f3(T)+' ms</b> 입니다.',okm:'T = 2π √(L C) 입니다.'});})();
+  buildEx('exA',A);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
