@@ -1,0 +1,1244 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>유체 — 물과 공기는 어떻게 힘을 전하는가 · 10장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="압력과 밀도, 깊이에 따른 압력, 대기압과 계기 압력, 파스칼 원리, 부력, 흐름률과 연속 방정식, 베르누이 식, 수조 구멍의 물줄기, 유압잭과 모세관 현상을 직접 만져 보며 물과 공기가 어떻게 힘을 전하는지 처음부터 만드는 물리학 10장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0f1613;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+#c4b{margin-top:.7rem}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 10장 · 유체</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 10장 유체</p>
+  <h1>유체 — 물과 공기는 어떻게 힘을 전하는가</h1>
+  <p class="goal">9장은 소리가 공기가 몰렸다 풀렸다 하며 퍼지는 종파이고 몰린 곳은 압력이 가장 큰 곳이라는 데서 끝났습니다. 그런데 압력이란 정확히 무엇일까요? 이 장은 그 물음을 「면을 누르는 힘을 넓이로 나눈 양」이라는 뜻으로 받습니다. 같은 몸무게가 눈 위에서는 빠지고 눈신발을 신으면 빠지지 않는 장면에서 압력을 세우고, 정지한 물속에서 깊이가 압력을 어떻게 정하는지를 6장의 힘의 평형으로 만듭니다. 그 압력의 차이에서 부력이 나옵니다. 이어서 물이 흐를 때 좁은 곳에서 빨라지는 까닭(연속 방정식)과 빨라지는 곳의 압력이 낮아지는 까닭(베르누이 식)을 3장의 일-에너지 정리로 만들고, 수조 구멍에서 나가는 물줄기의 속력과 닿는 거리까지 계산합니다. 심화에서는 작은 힘을 큰 힘으로 바꾸는 유압잭과, 가는 관을 따라 물이 오르는 모세관 현상을 봅니다.</p>
+</div></header>
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 움직이는 실험 상자에는 <b>「멈춤」·「한 칸 앞으로」·「처음으로」</b> 단추가 있어 움직임을 세워 놓고 한 장면씩 볼 수 있습니다(실험 1·2·5·8 은 멈춰 있는 그림이라 이 단추가 없습니다). 읽기 칸의 ✓ 는 두 값이 읽기 칸 맨 아래에 적힌 기준 안에서 같다는 뜻입니다. 읽기 칸 한 줄에 「지금 처음 값입니다」라고 적혀 있으면 막대가 처음 값 그대로 놓여 있다는 뜻이고, 막대를 옮기면 「처음 값(…)에서 옮겨 놓은 상태입니다」로 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 장은 고등학교 수준의 수학(문자식, 비례, 제곱근)이면 읽을 수 있고, 1장의 낱말(속도·가속도·포물선 운동), 2장의 낱말(힘·알짜 힘·무게·둘째 법칙), 3장의 낱말(일·운동에너지·퍼텐셜에너지·일-에너지 정리), 6장의 낱말(힘의 평형·응력)을 그 뜻 그대로 씁니다. 새 낱말은 유체·밀도·압력·파스칼·대기압·절대 압력·계기 압력·파스칼 원리·부력·흐름률·질량 흐름률·비압축·정상 흐름·연속 방정식·베르누이 식·점성·양력·표면장력·접촉각·모세관 현상, 모두 스무 개이고 처음 나오는 자리에서 뜻을 적습니다. 아르키메데스의 원리·토리첼리의 식·벤투리 관은 이미 만든 결과에 사람 이름을 붙인 것이어서 새 낱말로 세지 않습니다.<br>
+  <b>읽기 전 약속.</b> g = 9.8 m/s² 이고 그림은 모두 세로로 선 한 평면 위에 있습니다. 이 장에서 <b>P 는 압력</b>(6장의 기준점은 쓰지 않습니다), <b>A 는 넓이</b>(6장의 단면적과 같은 뜻), <b>V 는 부피</b>, <b>ρ(로)는 밀도</b>, <b>Q 는 흐름률</b>입니다. 실험 상자는 힘이나 흐름의 약속을 넣고 그 결과가 어떻게 되는지를 계산해서 움직임을 만들고, 읽기 칸에는 상자에 들어간 힘과 약속을 전부 적습니다. 어떤 실험도 법칙이 맞는지를 시험하는 장치가 아닙니다. 법칙이 맞을 때 일어나는 일을 수로 보이는 것입니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 9장 「파동」이고 이 장 다음은 11장 「온도와 열」입니다. §7 과 §8 은 심화여서 건너뛰고 §9 로 가셔도 이야기가 끊기지 않습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">막힘을 확인합니다 — 같은 몸무게가 눈 위에서는 빠지고 눈신발에서는 빠지지 않습니다. 압력과 유체</td><td class="l">힘 F, 넓이 A</td></tr>
+<tr><td>§2</td><td class="l">깊이가 압력을 정합니다 — 밀도, 압력의 깊이 식, 대기압과 계기 압력, 파스칼 원리</td><td class="l">깊이, 밀도, 위 표면의 압력</td></tr>
+<tr><td>§3</td><td class="l">압력의 차이가 힘이 됩니다 — 부력과 뜨는 조건</td><td class="l">블록과 액체의 밀도</td></tr>
+<tr><td>§4</td><td class="l">흐르는 물을 셉니다 — 흐름률과 연속 방정식</td><td class="l">흐름률 Q, 좁은 곳의 넓이</td></tr>
+<tr><td>§5</td><td class="l">빨라지는 곳의 압력을 구합니다 — 베르누이 식</td><td class="l">흐름률, 좁은 곳의 넓이, 높이 차</td></tr>
+<tr><td>§6</td><td class="l">쓰임과 한계 — 수조 구멍의 물줄기, 압력 차이로 읽는 흐름률, 점성</td><td class="l">구멍의 깊이, 구멍의 크기</td></tr>
+<tr><td>§7</td><td class="l">심화 · 유압잭 — 작은 힘이 큰 힘이 되고 거리는 줄어듭니다</td><td class="l">누르는 힘, 넓이의 비, 짐의 질량</td></tr>
+<tr><td>§8</td><td class="l">심화 · 모세관 — 표면장력이 물을 끌어올립니다</td><td class="l">관의 반지름</td></tr>
+<tr><td>§9</td><td class="l">장 첫 물음으로 돌아와 정리하고 11장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§10</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>막힘 — 같은 몸무게가 눈 위에서는 빠지고 눈신발에서는 빠지지 않습니다</h2>
+<p>9장에서 소리는 공기가 몰렸다 풀렸다 하며 퍼지는 파동이었고, 몰린 곳을 압력이 큰 곳이라고 불렀습니다. 그런데 압력이란 정확히 무엇일까요? 그 물음을 받으려면 먼저 면이 힘을 받는 방식을 한 낱말로 잡아야 합니다. 일상의 장면 하나로 그 낱말을 만듭니다.</p>
+<p>맨발로 눈밭을 걸으면 푹 빠집니다. 같은 사람이 눈신발을 신으면 거의 빠지지 않습니다. 사람이 누르는 힘은 같습니다. 몸무게가 600 N 이라면, 맨발이든 눈신발이든 눈을 600 N 으로 누릅니다(2장의 무게). 힘이 같은데 결과가 다릅니다. 이것이 이 절의 막힘입니다. 눈이 받는 힘의 크기만으로는 눈이 빠지는지를 말할 수 없습니다.</p>
+<p>다른 점은 그 힘이 <b>얼마나 넓은 면에 퍼져 있느냐</b>입니다. 눈신발은 넓어서 눈 1 cm² 가 받는 힘이 작고, 맨발은 좁아서 눈 1 cm² 가 받는 힘이 큽니다. 면을 수직으로 누르는 힘 F 를 그 힘이 닿은 면의 넓이 A 로 나눈 양에 이름을 붙입니다. 이것을 <b>압력</b>(pressure)이라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">압력의 정의</span>
+  <math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mi>A</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">F 는 면을 수직으로 누르는 힘, A 는 그 힘이 닿은 면의 넓이입니다. 단위는 N÷m² 이고 이것을 1 파스칼(1 Pa)이라 부릅니다.</span></span>
+</div>
+<p>단위 N÷m² 는 자주 쓰여서 <b>파스칼</b>(Pa)이라는 이름이 따로 있습니다. 1 Pa = 1 N÷m² 입니다. 1 m² 에 1 N 을 얹은 정도라 아주 작아서, 실제로는 1000 Pa = 1 kPa, 1000 kPa = 1 MPa 로 묶어 씁니다.</p>
+<p>6장 §7 의 응력 σ = F ÷ A 도 단위가 N÷m² = Pa 였습니다. 둘 다 면에 걸린 힘을 그 면의 넓이로 나눈 양이어서 계산은 같습니다. 다른 점은 면에 걸리는 힘의 모양입니다. 고체 속의 한 면을 가로질러 걸리는 <b>응력</b>은 면을 어느 방향으로 자르느냐에 따라 값이 달라질 수 있고, 서로 당기는 힘도 있고 면을 따라 비트는 힘도 있어서 면의 방향과 힘의 방향을 함께 말해야 합니다. 정지한 유체는 사정이 단순합니다. 면을 어느 방향으로 그어도 면이 받는 힘은 면을 수직으로 누르는 쪽 하나뿐이고(바로 아래 문단), 그 크기도 면의 방향과 상관없이 같습니다(§2). 그래서 방향 없는 수 하나로 충분하고, 그 수가 압력입니다. 이 장에서는 압력만 씁니다.</p>
+<p>이 장의 주인공은 <b>유체</b>입니다. 유체는 담긴 그릇의 모양을 따라 흘러 모양이 변하는 물질, 곧 <b>액체와 기체</b>를 합쳐 부르는 이름입니다. 물과 공기가 대표입니다. 6장의 단단한 몸은 면과 나란한 방향으로 비스듬히 밀어도 모양을 유지했지만, 가만히 있는 유체는 그런 힘을 버티지 못하고 미끄러져 흘러 버립니다. 그래서 <b>정지한 유체가 면에 주는 힘은 늘 그 면에 수직</b>입니다(미끄러져 흐르는 유체의 성질에서 오는 경험 사실입니다). 힘의 방향은 면이 정하므로 크기 하나만 알면 되고, 압력은 방향이 없는 하나의 수입니다. 그 크기가 같은 점에서 면을 어느 쪽으로 놓아도 같다는 것은 §2 에서 작은 삼각 기둥의 힘의 평형으로 보입니다. 눈은 유체가 아닙니다. 이 절의 눈밭은 압력이라는 낱말을 만들기 위한 장면일 뿐이고, 눈이 얼마나 센 압력까지 견디는지는 눈의 상태마다 달라서 재지 않습니다.</p>
+
+<div class="lab" id="Lab1">
+  <p class="labtitle">실험 1 · 같은 힘을 넓이만 바꿔 눌러 보기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(맨발 두 짝, 600 N, 400 cm²)에서 압력은 <span id="n1p"></span> kPa 입니다.</li>
+      <li>「눈신발」 단추를 누르면 힘은 같고 넓이만 7.5 배가 되어 압력이 <span id="n1s"></span> kPa 로 7.5 배 줄어듭니다. 읽기 칸의 「처음 값의 몇 배」줄이 이것을 다시 셉니다.</li>
+      <li>「압정 끝」 단추를 누르면 힘은 10 N 으로 작은데 넓이가 0.001 cm² 라서 압력이 처음 값의 <span id="n1x"></span> 배나 됩니다. 힘이 작아도 압력은 커질 수 있습니다.</li>
+    </ol></div>
+    <canvas id="c1" aria-label="면 위에 놓인 물체가 면을 수직으로 누르는 그림. 아래의 접촉 넓이가 힘의 화살표 아래에서 넓어지거나 좁아진다"></canvas>
+  <div class="ctrl"><label for="F1">면을 수직으로 누르는 힘 F (N)</label><input type="range" id="F1" min="1" max="1000" step="1" value="600"><output id="F1o"></output></div>
+  <div class="ctrl"><label for="A1">힘이 닿은 면의 넓이 A (cm²)</label><input type="range" id="A1" min="0.001" max="4000" step="0.001" value="400"><output id="A1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1d">처음 값으로 (맨발 두 짝, 600 N, 400 cm²)</button>
+    <button type="button" id="p1e">눈신발 (600 N, 3000 cm²)</button>
+    <button type="button" id="p1f">하이힐 굽 한 짝 (600 N, 1 cm²)</button>
+    <button type="button" id="p1g">압정 끝 (10 N, 0.001 cm²)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--p)"></span>면을 수직으로 누르는 힘 F</span>
+    <span><span class="sw" style="background:var(--d)"></span>힘이 닿은 면(넓이 A)</span>
+    <span>화살표 길이는 힘에 비례하고, 닿은 면의 폭은 넓이의 제곱근에 비례해 그렸습니다.</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">멈춰 있는 그림입니다(움직임 단추가 없습니다). 막대는 힘 1 N 씩, 넓이 0.001 cm² 씩 움직입니다. 1 cm² = 10⁻⁴ m² 로 바꿔 계산합니다.</p>
+</div>
+
+<div class="qna" data-q="압력은 힘이니까 방향이 있는 양(벡터)이 아닌가요?">압력은 방향이 없는 수입니다. 힘 F 는 방향이 있지만, 압력은 힘을 넓이로 나눈 크기만 말하고, 그 압력이 누르는 힘의 방향은 면이 정합니다(면에 수직). 같은 점의 압력 하나가 위로 놓은 면에는 위로, 옆으로 놓은 면에는 옆으로 힘을 만듭니다.</div>
+<div class="bridge">힘 하나로는 말할 수 없던 차이가 압력(힘 ÷ 넓이)으로는 말해집니다. 이제 정지한 물 속의 한 점을 생각합니다. 물 속에서는 면을 누르는 물이 위에서도, 옆에서도 오는데, 그 압력은 면의 방향과 깊이에 따라 어떻게 달라질까요? §2 에서 밝힙니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>깊이가 압력을 정합니다 — 밀도, 대기압, 계기 압력, 파스칼 원리</h2>
+<div class="bridge">§1 에서 압력을 정의했습니다. 이 절은 정지한 유체 속의 압력이 깊이에 따라 얼마나 늘어나는지를 6장의 힘의 평형으로 구하고, 그 식에서 대기압·계기 압력·파스칼 원리가 어떻게 나오는지 봅니다.</div>
+<p>수영장 바닥까지 잠수하면 귀가 아픕니다. 깊이 들어갈수록 압력이 커진다는 것은 몸이 압니다. 그런데 얼마나 커질까요? 물이 얼마나 촘촘한지를 말하는 양이 먼저 필요합니다. 어떤 물질의 질량 m 을 그 부피 V 로 나눈 양을 <b>밀도</b>(density)라 부르고 ρ(로)로 적습니다.</p>
+<div class="eq">
+  <span class="eqlab">밀도의 정의</span>
+  <math display="block"><mrow><mi>ρ</mi><mo>=</mo><mfrac><mrow><mi>m</mi></mrow><mrow><mi>V</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">m 은 물질의 질량, V 는 그 부피입니다. 단위는 kg÷m³ 입니다.</span></span>
+</div>
+<p>물은 약 1000 kg/m³, 바닷물은 약 1025 kg/m³, 기름은 약 800 kg/m³, 수은은 약 13600 kg/m³ 이고, 공기는 약 1.2 kg/m³ 입니다. 이 값들은 법칙에서 나오는 수가 아니라 물질마다 잰 값입니다.</p>
+<p>가만히 있는 물속에서 위쪽 면이 수면에 닿아 있는 작은 물기둥을 하나 떠올립니다. 밑넓이 A, 높이 h 입니다. 이 물기둥은 정지해 있으므로 6장의 평형 조건에 따라 위아래 힘의 합이 0 입니다. 힘은 셋입니다. 수면 위의 공기가 위쪽 면을 누르는 힘 P₀ A(아래로), 물기둥의 무게, 그리고 주변의 물이 아래쪽 면을 밀어 올리는 힘 P A(위로)입니다. 옆면의 힘은 서로 반대쪽끼리 지워져서 위아래 식에 나오지 않습니다.</p>
+<div class="eq">
+  <span class="eqlab">물기둥의 무게</span>
+  <math display="block"><mrow><msub><mi>W</mi><mtext>기둥</mtext></msub><mo>=</mo><mi>m</mi><mo>&#x2062;</mo><mi>g</mi><mo>=</mo><mi>ρ</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mi>A</mi><mo>&#x2062;</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><mo>&#x2062;</mo><mi>g</mi></mrow></math>
+  <span class="note"><span style="display:block">기둥의 부피는 밑넓이 × 높이 = A h 이고, 질량은 밀도 × 부피, 무게는 질량 × g 입니다.</span></span>
+</div>
+<div class="eq">
+  <span class="eqlab">물기둥이 가만히 있을 조건(6장의 힘의 합 0)</span>
+  <math display="block"><mrow><mi>P</mi><mo>&#x2062;</mo><mi>A</mi><mo>=</mo><msub><mi>P</mi><mn>0</mn></msub><mo>&#x2062;</mo><mi>A</mi><mo>+</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>A</mi><mo>&#x2062;</mo><mi>h</mi><mo>&#x2062;</mo><mi>g</mi></mrow></math>
+  <math display="block"><mrow><mi>P</mi><mo>=</mo><msub><mi>P</mi><mn>0</mn></msub><mo>+</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>h</mi></mrow></math>
+  <span class="note"><span style="display:block">첫 줄은 아래에서 위로 미는 힘(왼쪽)이 위에서 아래로 누르는 힘과 무게(오른쪽)를 받친다는 식입니다. 양변을 A 로 나누면 둘째 줄이 됩니다.</span></span>
+</div>
+<p>이 식은 정지한 유체에서 <b>깊이 h 만큼 내려가면 압력이 ρ g h 만큼 커진다</b>는 뜻입니다. 이 식은 새 법칙이 아니라 6장의 평형과 2장의 무게(질량 × g)에서 나온 결과입니다. 셋을 가정했습니다. 밀도 ρ 가 깊이에 상관없이 일정합니다(<b>비압축</b>: 눌러도 부피가 거의 변하지 않음 — 물 같은 액체는 잘 맞고, 깊은 바다에서도 몇 % 안에서만 달라집니다). g 가 일정합니다(7장에서 g 는 높이에 따라 조금 달라졌지만 이 정도 깊이에서는 무시합니다). 유체가 정지해 있습니다. 비압축이 깨지는 기체에서는 높이에 따라 밀도가 달라지므로 이 식을 그대로 쓰지 못하고, 그릇이 가속하면 평형 조건이 깨져 식이 달라집니다.</p>
+<p>옆으로 가면 어떨까요? 같은 깊이에 가로로 누운 물 조각(길이 ℓ, 단면 A)을 떠올립니다. 두 끝 압력이 다르면 알짜 힘이 있어 조각이 움직여야 하는데, 정지해 있으니 두 끝의 압력은 같아야 합니다. 그래서 <b>정지한 유체 속에서 같은 깊이는 어디서나 같은 압력</b>입니다. 그릇 모양과는 상관이 없습니다.</p>
+<p>§1 이 미룬 약속, 곧 한 점에서 면의 방향을 바꿔도 압력이 같다는 것을 지금 갚습니다. 정지한 물속에 아주 작은 기둥을 떠올립니다. 기둥을 옆에서 본 모양은 직각삼각형이고, 세로 변의 길이가 a, 가로 변이 b, 빗변이 c 이며, 그림에 수직인 방향의 폭이 w 입니다. 왼쪽의 세로 면, 아래의 가로 면, 위 오른쪽의 빗면에 각각 압력 P₁, P₂, P₃ 가 그 면에 수직으로 걸립니다. 기둥은 정지해 있으니 6장대로 가로 방향 힘의 합도, 세로 방향 힘의 합도 0 입니다. 빗면의 힘 P₃ c w 는 빗면에 수직이고 그 방향이 두 변과 닮은꼴인 힘 삼각형을 이루므로, 가로 성분은 (a÷c) 배, 세로 성분은 (b÷c) 배입니다. 세로 방향에는 기둥의 무게 ρ g × (½ a b w) 도 아래로 걸립니다.</p>
+<div class="eq">
+  <span class="eqlab">작은 삼각 기둥의 힘의 평형</span>
+  <math display="block"><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>&#x2062;</mo><mi>a</mi><mo>&#x2062;</mo><mi>w</mi><mo>=</mo><msub><mi>P</mi><mn>3</mn></msub><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mi>c</mi><mo>&#x2062;</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><mo>&#x2062;</mo><mfrac><mrow><mi>a</mi></mrow><mrow><mi>c</mi></mrow></mfrac><mo>=</mo><msub><mi>P</mi><mn>3</mn></msub><mo>&#x2062;</mo><mi>a</mi><mo>&#x2062;</mo><mi>w</mi></mrow></math>
+  <math display="block"><mrow><msub><mi>P</mi><mn>2</mn></msub><mo>&#x2062;</mo><mi>b</mi><mo>&#x2062;</mo><mi>w</mi><mo>=</mo><msub><mi>P</mi><mn>3</mn></msub><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mi>c</mi><mo>&#x2062;</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><mo>&#x2062;</mo><mfrac><mrow><mi>b</mi></mrow><mrow><mi>c</mi></mrow></mfrac><mo>+</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>a</mi><mo>&#x2062;</mo><mi>b</mi><mo>&#x2062;</mo><mi>w</mi></mrow></math>
+  <math display="block"><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>=</mo><msub><mi>P</mi><mn>3</mn></msub><mspace width="2em"/><msub><mi>P</mi><mn>2</mn></msub><mo>=</mo><msub><mi>P</mi><mn>3</mn></msub><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>a</mi></mrow></math>
+  <span class="note"><span style="display:block">첫 줄은 가로 방향, 둘째 줄은 세로 방향의 힘의 합 0 이고, 셋째 줄은 첫 줄을 a w 로, 둘째 줄을 b w 로 나눈 결과입니다.</span></span>
+</div>
+<p>기둥을 같은 모양 그대로 점점 줄이면 a 가 0 에 가까워져 ½ ρ g a 가 사라집니다. 압력이 만드는 힘은 길이에 비례해 줄어들지만 무게는 길이의 제곱에 비례해 더 빨리 사라지기 때문입니다. 그러면 P₁ = P₂ = P₃ 입니다. 빗면의 기울기 a÷b 는 아무렇게나 잡은 것이니, <b>한 점에서는 면을 어느 방향으로 놓아도 압력이 같습니다.</b> 앞에서 쓴 같은 깊이의 비교와 §3 의 옆면 압력이 이 사실에 기댑니다.</p>
+<p>식의 P₀ 는 수면 위를 누르는 압력입니다. 우리가 사는 곳은 공기의 바닥이어서 수면 위에는 공기가 누르고 있고, 그 압력이 <b>대기압</b>(atmospheric pressure)입니다. 대기압은 날씨에 따라 변하지만 표준값은 101.3 kPa 이고 1 기압이라 부릅니다. 이 값은 수은 기압계로 잽니다. 한쪽이 막힌 긴 유리관에 수은을 채워 수은 그릇에 거꾸로 세우면 관 안의 수은이 약 0.760 m 높이에서 멈추고 그 위는 빈 공간(압력 0)입니다. 기둥 바닥의 압력이 그릇 수면의 대기압과 같으므로 식에 P₀ 대신 0 을 넣으면 대기압이 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">수은 기압계가 재는 대기압</span>
+  <math display="block"><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><msub><mi>ρ</mi><mtext>수은</mtext></msub><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><msub><mi>h</mi><mtext>수은</mtext></msub></mrow></math>
+  <span class="note"><span style="display:block">수은 기둥의 윗쪽은 빈 공간(압력 0)이므로 기둥 바닥의 압력이 곧 대기압입니다.</span></span>
+</div>
+<p>수은 13600 kg/m³, 0.760 m, g = 9.8 m/s² 를 넣으면 <span id="n2a"></span> kPa 로, 표준값 101.3 kPa 과 같습니다. 같은 압력을 물로 지탱하면 물기둥 높이가 <span id="n2w"></span> m 가 됩니다. 물 속에서 약 10 m 만 내려가도 압력이 대기압만큼 더 늘어나는 셈입니다.</p>
+<p>압력계를 쓸 때는 대기압을 포함한 값(<b>절대 압력</b> P)과 뺀 값을 구분해야 합니다. 대기압을 뺀 값을 <b>계기 압력</b>이라 부릅니다. 타이어 압력계는 계기 압력을 보입니다. 타이어가 납작해도 안의 절대 압력은 대기압이고 계기 압력은 0 입니다.</p>
+<div class="eq">
+  <span class="eqlab">계기 압력</span>
+  <math display="block"><mrow><msub><mi>P</mi><mtext>계기</mtext></msub><mo>=</mo><mi>P</mi><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>h</mi></mrow></math>
+  <span class="note"><span style="display:block">계기 압력은 대기압을 뺀 압력입니다. 타이어 압력계나 수압계가 보이는 값이 이것입니다.</span></span>
+</div>
+<p>식의 P₀ 에 ΔP 를 더하는 일을 생각합니다. 뚜껑을 덮은 그릇의 위에서 피스톤으로 눌러 위 표면의 압력을 ΔP 올리면, 모든 깊이에서 P 가 ΔP 만큼 똑같이 늘어납니다.</p>
+<div class="eq">
+  <span class="eqlab">위 표면의 압력을 ΔP 만큼 올리면</span>
+  <math display="block"><mrow><mi>P</mi><mo>=</mo><mrow><mo stretchy="false">(</mo><msub><mi>P</mi><mn>0</mn></msub><mo>+</mo><mi>ΔP</mi><mo stretchy="false">)</mo></mrow><mo>+</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>h</mi></mrow></math>
+  <span class="note"><span style="display:block">어느 깊이 h 에서나 압력이 똑같이 ΔP 만큼 늘어납니다. ρ g h 는 그대로이기 때문입니다.</span></span>
+</div>
+<p>갇힌 유체의 한 곳에서 압력을 올리면 같은 양이 유체의 모든 곳에 전해진다는 이 사실을 <b>파스칼 원리</b>라 부릅니다. 이름은 이것을 처음 밝힌 파스칼에서 왔고, 새 법칙이 아니라 위 식에서 나온 결과입니다. §7 의 유압잭이 이것을 씁니다.</p>
+
+<div class="lab" id="Lab2">
+  <p class="labtitle">실험 2 · 두 그릇의 같은 깊이, 위 표면의 압력 올리기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(물, 깊이 2.0 m, P₀ = 101.3 kPa)에서 두 그릇의 바닥 압력은 <span id="n2p"></span> kPa 로 같습니다. 그릇 B 는 물이 더 많은데도 같은 값입니다. 읽기 칸의 힘을 보면 B 의 비스듬한 벽이 물의 무게 일부를 받치고 있어서 바닥이 받는 힘은 늘지 않습니다.</li>
+      <li>깊이를 두 배로(4.0 m) 하면 계기 압력이 두 배가 됩니다. 「수은」 단추를 누르면 같은 깊이에서 계기 압력이 물의 <span id="n2m"></span> 배입니다.</li>
+      <li>위 표면의 압력 P₀ 를 올리면 두 그릇 모든 깊이의 압력이 같은 양만큼 오르고(파스칼 원리), 읽기 칸의 힘 점검은 그대로 ✓ 입니다.</li>
+    </ol></div>
+    <canvas id="c2" aria-label="바닥 넓이가 같은 두 그릇. 왼쪽 그릇 A는 곧은 원통이고 오른쪽 그릇 B는 위로 갈수록 넓다. 두 그릇에 같은 깊이로 액체가 차 있고, 벽과 바닥을 누르는 압력이 화살표로 그려진다"></canvas>
+  <div class="ctrl"><label for="h2">액체의 깊이 h (m)</label><input type="range" id="h2" min="0.2" max="5" step="0.1" value="2"><output id="h2o"></output></div>
+  <div class="ctrl"><label for="d2">액체의 밀도 ρ (kg/m³)</label><input type="range" id="d2" min="600" max="13600" step="10" value="1000"><output id="d2o"></output></div>
+  <div class="ctrl"><label for="p02">위 표면을 누르는 압력 P₀ (kPa)</label><input type="range" id="p02" min="0" max="300" step="0.1" value="101.3"><output id="p02o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2d">처음 값으로 (물, 깊이 2.0 m, P₀ 101.3 kPa)</button>
+    <button type="button" id="p2e">기름 (800 kg/m³)</button>
+    <button type="button" id="p2f">수은 (13600 kg/m³)</button>
+    <button type="button" id="p2g">P₀ = 0 (진공 위)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>액체가 벽과 바닥을 누르는 압력(길이는 압력에 비례)</span>
+    <span><span class="sw" style="background:var(--b)"></span>같은 깊이의 점선</span>
+    <span>그릇 B 의 폭은 높이 1 m 마다 반지름이 0.2 m 씩 늘어납니다.</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">멈춰 있는 그림입니다(움직임 단추가 없습니다). 그릇 A 의 반지름은 0.40 m 이고 그릇 B 는 바닥에서 반지름 0.40 m 로 시작해 위로 갈수록 넓어집니다. 그릇 속 액체의 무게와 힘을 구할 때는 위 표면이 누르는 P₀ 가 그릇 바깥에서도 같이 눌러 서로 지워지므로 계기 압력 ρ g h 로 계산합니다.</p>
+</div>
+
+<div class="qna" data-q="왜 대기압이 우리 몸을 짓누르는데 느끼지 못하나요?">몸 안에서도 같은 크기의 압력이 바깥으로 밀어 주기 때문입니다. 면의 안쪽과 바깥쪽이 같은 압력이면 면이 받는 알짜 힘은 0 입니다. 몸이 느끼는 것은 압력 자체가 아니라 안팎의 압력 차이입니다. 잠수하면 귀 안(대기압 그대로)과 바깥 물(더 높은 압력)의 차이가 생겨 귀가 아픕니다.</div>
+<div class="bridge">깊이 h 의 압력이 P₀ + ρ g h 라는 것, 같은 깊이는 같은 압력이라는 것이 정해졌습니다. 이제 물속에 잠긴 물체의 위쪽 면과 아래쪽 면은 깊이가 다르므로 압력이 다릅니다. 그 차이가 어떤 힘을 만들까요?</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>압력의 차이가 힘이 됩니다 — 부력과 뜨는 조건</h2>
+<p>욕조에 몸을 담그면 몸이 가벼워지는 느낌이 듭니다. 몸의 무게(2장)는 그대로인데 위로 받치는 힘이 생겼다는 뜻입니다. 이 힘은 어디서 올까요? 물속 물체의 옆면에는 같은 깊이에서 반대쪽이 같은 압력으로 밀어(§2 에서 본 대로 같은 깊이는 같은 압력입니다) 힘이 서로 지워집니다. 위쪽 면과 아래쪽 면은 깊이가 다르고, §2 에 따라 더 깊은 아래쪽 면의 압력이 더 큽니다. 그래서 위아래는 지워지지 않고 위로 향하는 알짜 힘이 남을 것입니다. 얼마인지를 계산합니다.</p>
+<p>밑면의 넓이가 A, 높이가 ℓ 인 직육면체 블록을 액체 속에 가로로 넣습니다. 윗면은 수면에서 깊이 h<sub>윗면</sub>, 아랫면은 깊이 h<sub>아랫면</sub> = h<sub>윗면</sub> + ℓ 에 있습니다(블록이 완전히 잠겨 있다고 둡니다). 윗면의 압력이 아래로 누르는 힘과 아랫면의 압력이 위로 미는 힘은 아래와 같고, 둘의 차가 블록이 받는 위쪽 알짜 힘입니다.</p>
+<div class="eq">
+  <span class="eqlab">블록이 받는 위아래 압력 힘의 차이</span>
+  <math display="block"><mrow><msub><mi>F</mi><mtext>위로</mtext></msub><mo>=</mo><mrow><mo stretchy="false">(</mo><msub><mi>P</mi><mn>0</mn></msub><mo>+</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><msub><mi>h</mi><mtext>아랫면</mtext></msub><mo stretchy="false">)</mo></mrow><mo>&#x2062;</mo><mi>A</mi><mspace width="2em"/><msub><mi>F</mi><mtext>아래로</mtext></msub><mo>=</mo><mrow><mo stretchy="false">(</mo><msub><mi>P</mi><mn>0</mn></msub><mo>+</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><msub><mi>h</mi><mtext>윗면</mtext></msub><mo stretchy="false">)</mo></mrow><mo>&#x2062;</mo><mi>A</mi></mrow></math>
+  <math display="block"><mrow><mi>B</mi><mo>=</mo><msub><mi>F</mi><mtext>위로</mtext></msub><mo>−</mo><msub><mi>F</mi><mtext>아래로</mtext></msub><mo>=</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>A</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><msub><mi>h</mi><mtext>아랫면</mtext></msub><mo>−</mo><msub><mi>h</mi><mtext>윗면</mtext></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>V</mi></mrow></math>
+  <span class="note"><span style="display:block">h 아랫면과 h 윗면은 수면에서 잰 깊이이고, 둘의 차는 블록의 높이입니다. 그래서 A × 높이 = V(블록의 부피)이고, 대기압 P₀ 는 두 힘에서 서로 지워집니다. V 는 액체에 잠긴 부분의 부피이고, 블록이 완전히 잠겨 있으면 블록 전체의 부피입니다.</span></span>
+</div>
+<p>이 알짜 힘 B 를 <b>부력</b>(buoyancy)이라 부릅니다. 크기는 블록 부피만큼의 액체의 무게 ρ g V 와 같습니다. 곧 <b>부력은 몸이 밀어낸 액체의 무게</b>입니다. 이 사실을 처음 밝힌 사람의 이름을 따 아르키메데스의 원리라고도 합니다. 이 장은 직육면체로 유도했지만 모양이 달라도 같습니다. 같은 모양의 액체 조각이 그 자리에서 가만히 있다면 주변의 액체가 그 조각의 무게를 받치고 있다는 뜻이고, 그 조각을 다른 몸으로 바꿔 넣어도 주변 압력은 그대로이니 주변이 주는 힘도 그대로이기 때문입니다. 아르키메데스의 원리도 §2 의 압력 식에서 나온 결과입니다.</p>
+<p>뜨는지 가라앉는지는 법칙이 따로 정하는 것이 아니라 힘의 합의 결과입니다. 부력 ρ<sub>액체</sub> g V 가 블록의 무게 ρ<sub>블록</sub> g V 보다 크면(ρ<sub>액체</sub> &gt; ρ<sub>블록</sub>) 위로 가속하고, 작으면 가라앉습니다. 위로 올라와 일부가 수면 위로 나오면 잠긴 부피 V<sub>잠김</sub> 이 줄어 부력이 줄고, 부력이 무게와 같아지는 자리에서 가만히 뜹니다.</p>
+<div class="eq">
+  <span class="eqlab">떠서 가만히 있을 때</span>
+  <math display="block"><mrow><msub><mi>ρ</mi><mtext>액체</mtext></msub><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><msub><mi>V</mi><mtext>잠김</mtext></msub><mo>=</mo><msub><mi>ρ</mi><mtext>블록</mtext></msub><mo>&#x2062;</mo><mi>V</mi><mo>&#x2062;</mo><mi>g</mi></mrow></math>
+  <span class="note"><span style="display:block">왼쪽은 부력, 오른쪽은 블록의 무게입니다. 양변의 g 를 지우고 V 로 나누면 아래 식이 나옵니다.</span></span>
+</div>
+<div class="eq">
+  <span class="eqlab">잠긴 비율</span>
+  <math display="block"><mrow><mfrac><mrow><msub><mi>V</mi><mtext>잠김</mtext></msub></mrow><mrow><mi>V</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>ρ</mi><mtext>블록</mtext></msub></mrow><mrow><msub><mi>ρ</mi><mtext>액체</mtext></msub></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">뜬 블록이 가만히 있을 때 부피의 몇 분의 몇이 잠기는지는 두 밀도의 비로 정해집니다.</span></span>
+</div>
+<p>이 식은 정지한 유체, 몸 아랫면에 액체가 닿아 있는 경우, 수면 위 공기의 부력을 무시한 경우에서 맞습니다. 몸이 바닥에 딱 붙어 아랫면에 액체가 닿지 않으면 아래에서 미는 힘이 없어 부력도 없습니다. 실험 3 은 몸이 바닥에 닿아도 아랫면에 액체가 닿아 있다고 둡니다.</p>
+<p>실험 3 의 블록(한 변 0.50 m 정육면체)에 들어간 힘은 읽기 칸에 모두 적혀 있습니다. 윗면과 아랫면의 압력이 만드는 힘, 블록의 무게, 그리고 <b>물의 저항</b>이라는 힘 하나입니다. 물의 저항 −b v 는 블록이 움직임을 멈추게 하려고 넣은 힘으로, 액체가 촘촘할수록 저항이 크다는 것만 흉내 내어 b = 0.30 × ρ<sub>액체</sub> 로 두었습니다(물에서 300 N·s/m, 수은에서 4080 N·s/m). 실제 물의 저항은 이보다 복잡합니다. 이 힘이 없으면 블록은 끝없이 오르내립니다. 블록이 바닥에 닿으면 바닥이 받치는 힘도 읽기 칸에 나옵니다. 부력은 따로 넣지 않았습니다. 위아래 압력의 힘이 합쳐진 결과로만 나옵니다. 읽기 칸에는 ρ<sub>액체</sub> g V<sub>잠김</sub> 도 함께 적어 그 결과와 견줍니다.</p>
+
+<div class="lab" id="Lab3">
+  <p class="labtitle">실험 3 · 물속에 눌러 넣었다 놓은 블록</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(블록 500 kg/m³, 물 1000 kg/m³)에서 블록은 위로 떠올라 몇 번 오르내리다가 부피의 <span id="n3r"></span> 만큼 잠긴 채 가만히 뜹니다. 읽기 칸이 ρ<sub>블록</sub> ÷ ρ<sub>액체</sub> 와 견줍니다.</li>
+      <li>블록 밀도를 물보다 크게(예: 2000) 하면 부력이 무게보다 작아 바닥까지 가라앉고, 바닥이 받치는 힘이 읽기 칸에 나옵니다. 그때도 부력은 ρ<sub>액체</sub> g V 입니다.</li>
+      <li>「철을 수은에」 단추를 누르면 철(7850 kg/m³)이 수은(13600 kg/m³)에서는 뜹니다. 몇 번 오르내린 뒤 <span id="n3T"></span> 초가 끝나기 전에 가만히 뜨고, 읽기 칸에 잠긴 비율 <span id="n3s"></span> 의 ✓ 가 뜹니다.</li>
+    </ol></div>
+    <canvas id="c3" aria-label="액체가 담긴 수조 속의 정육면체 블록. 블록의 윗면과 아랫면에 작용하는 압력의 힘과 무게가 화살표로 그려진다"></canvas>
+  <div class="ctrl"><label for="b3">블록의 밀도 ρ<sub>블록</sub> (kg/m³)</label><input type="range" id="b3" min="100" max="9000" step="10" value="500"><output id="b3o"></output></div>
+  <div class="ctrl"><label for="l3">액체의 밀도 ρ<sub>액체</sub> (kg/m³)</label><input type="range" id="l3" min="600" max="13600" step="10" value="1000"><output id="l3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p3b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p3c">↺ 처음으로</button>
+    <button type="button" id="p3d">처음 값으로 (블록 500, 액체 1000)</button>
+    <button type="button" id="p3e">얼음 917 kg/m³ 를 물에</button>
+    <button type="button" id="p3f">철 7850 kg/m³ 를 물에</button>
+    <button type="button" id="p3g">철을 수은에</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>아랫면 압력이 위로 미는 힘(액체가 더한 몫)</span>
+    <span><span class="sw" style="background:var(--r)"></span>윗면 압력이 아래로 누르는 힘(액체가 더한 몫)</span>
+    <span><span class="sw" style="background:var(--p)"></span>블록의 무게</span>
+    <span>점선은 수면 · 화살표 길이는 힘에 비례(같은 비율)</span>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">블록은 6 초 동안 움직이고, 잠시 쉬었다가 처음부터 다시 시작합니다. 밀도 막대를 움직이면 처음부터 다시 출발하고, 처음 위치는 블록이 완전히 잠기고 윗면이 수면 아래 0.10 m 인 자리입니다. 수조 물의 깊이는 2.0 m 이고, 블록 둘레의 물이 같이 끌려 움직이는 효과는 넣지 않았습니다. 대기압 P₀ 는 윗면과 아랫면에서 서로 지워지므로 그림의 힘에서는 계기 압력 몫만 그렸습니다.</p>
+</div>
+
+<div class="qna" data-q="그러면 무거운 철로 만든 배는 왜 뜨나요?">배는 속이 비어 있어서 배 전체(철과 안의 공기)를 하나의 몸으로 볼 때 평균 밀도가 물보다 작기 때문입니다. 부력은 몸이 밀어낸 물의 무게이므로 배가 물에 잠긴 부분의 부피가 충분히 크면 부력이 배의 무게를 받칩니다. 구멍이 나서 안이 물로 차면 평균 밀도가 철에 가까워져 가라앉습니다.</div>
+<div class="bridge">정지한 유체의 압력 차이에서 부력이 나왔습니다. 여기까지 유체는 가만히 있었습니다. 이제 유체가 흐르기 시작하면 무엇이 달라질까요? 가장 먼저 부딪히는 물음은 호스 끝을 엄지로 좁히면 왜 물이 세게 나가는가입니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>흐르는 물을 셉니다 — 흐름률과 연속 방정식</h2>
+<p>정원 호스의 끝을 엄지로 좁히면 물이 훨씬 세게, 멀리 나갑니다. 호스 속의 물은 어디서나 같은 양이 흘러 들어오는데, 좁은 곳에서만 빨라집니다. 왜 좁으면 빨라질까요? 이 절의 답은 물이 사라지지도 새로 생기지도 않는다는 단순한 사실에서 나옵니다. 그 사실을 수로 적으려면 먼저 「흐르는 양」을 재는 낱말이 필요합니다.</p>
+<p>관의 한 단면(관을 가로로 자른 면)을 1 초 동안 지나가는 물의 부피를 <b>흐름률</b>(flow rate)이라 부르고 Q 로 적습니다. 단위는 m³÷s 이고, 보통은 L÷s 로 적습니다(1 L÷s = 10⁻³ m³÷s). 단면의 넓이가 A 이고 물이 속력 v 로 지나간다면, 1 초 동안 지나간 물은 밑넓이 A, 길이 v 인 기둥이므로 그 부피는 A v 입니다.</p>
+<div class="eq">
+  <span class="eqlab">흐름률</span>
+  <math display="block"><mrow><mi>Q</mi><mo>=</mo><mi>A</mi><mo>&#x2062;</mo><mi>v</mi></mrow></math>
+  <span class="note"><span style="display:block">A 는 관의 단면의 넓이, v 는 그 단면을 지나는 물의 속력입니다. 단위는 m³÷s 입니다.</span></span>
+</div>
+<p>두 가지를 약속합니다. 하나는 <b>비압축</b>(§2 에서 쓴 것과 같은 말)으로, 물의 밀도가 어디서나 같아 누르거나 늘려도 부피가 변하지 않습니다. 다른 하나는 <b>정상 흐름</b>으로, 관의 각 자리에서 물의 속력이 시간이 지나도 변하지 않는 흐름입니다(수도꼭지를 연 채 가만히 두었을 때). 관의 벽으로 물이 새지 않는다고도 둡니다.</p>
+<p>그러면 관의 두 단면 사이에 있는 물의 부피는 변하지 않으므로(쌓이지도 줄지도 않으므로) 단면 1 로 들어오는 부피와 단면 2 로 나가는 부피가 같습니다. 이것이 <b>연속 방정식</b>입니다.</p>
+<div class="eq">
+  <span class="eqlab">연속 방정식</span>
+  <math display="block"><mrow><msub><mi>A</mi><mn>1</mn></msub><mo>&#x2062;</mo><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msub><mi>A</mi><mn>2</mn></msub><mo>&#x2062;</mo><msub><mi>v</mi><mn>2</mn></msub></mrow></math>
+  <span class="note"><span style="display:block">아래 첨자 1, 2 는 관을 따라 있는 두 단면입니다. 두 단면 사이에 물이 쌓이거나 새로 생기지 않으면 흐름률이 같습니다.</span></span>
+</div>
+<p>좁은 곳(A 가 작은 곳)에서는 v 가 커집니다. 넓이가 1÷3 이 되면 속력은 3 배가 됩니다. 둥근 관이라면 넓이가 1÷4 일 때 반지름은 1÷2 입니다. 이 식은 법칙이 아니라 두 약속(비압축·정상 흐름)에서 나온 결과입니다. 약속이 깨지면 달라집니다. 기체는 눌리면 밀도가 변해서 부피가 아니라 1 초에 지나가는 질량, 곧 <b>질량 흐름률</b> ρ A v 가 같아지고(12장), 흐름이 시간에 따라 변하면(수도꼭지를 여는 순간) 두 단면 사이에 물이 쌓이거나 빠질 수 있습니다.</p>
+<p>실험 4 의 관은 길이 1 m 에 넓은 쪽 넓이 A₁ = 9 cm² 입니다. 물은 같은 부피 30 mL 의 조각으로 나눠 색을 번갈아 칠했습니다. 「조각은 쌓이지도 늘어나지도 않고 부피가 어디서나 30 mL 로 변하지 않는다」는 비압축 약속을 그대로 넣었습니다. 그래서 넓은 곳에서는 조각이 짧고, 좁은 곳에서는 조각이 길어집니다. 속력은 세 자리 A·B·C 에서 조각의 경계가 아주 짧은 시간 동안 간 거리를 그 시간으로 나눈 값으로 잽니다. 이 그림은 약속을 넣었을 때 어떤 일이 일어나는지를 보이는 것이고, 물이 정말 비압축인지를 시험하는 것이 아닙니다. 흐름은 실제보다 10 배 느리게 보입니다.</p>
+
+<div class="lab" id="Lab4">
+  <p class="labtitle">실험 4 · 좁아지는 관 속의 물 조각</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(Q = 1.8 L÷s, 좁은 곳 3 cm²)에서 넓은 곳의 속력은 <span id="n4a"></span> m/s, 좁은 곳은 <span id="n4b"></span> m/s 입니다. 넓이가 1÷3 이므로 속력은 3 배입니다.</li>
+      <li>좁은 곳의 넓이를 9 cm²(넓은 곳과 같게)로 하면 세 자리의 속력이 모두 같아지고 조각의 길이도 같아집니다.</li>
+      <li>Q 를 올리면 세 자리의 속력이 모두 같은 비율로 커집니다. 세 자리의 A × v 는 언제나 Q 입니다.</li>
+    </ol></div>
+    <canvas id="c4" aria-label="가운데에서 좁아지는 관 속을 흘러가는 물 조각. 조각이 색을 번갈아 칠해져 넓은 곳에서는 짧고 좁은 곳에서는 길다. 세 자리 A, B, C에 점선이 있다"></canvas>
+  <div class="ctrl"><label for="Q4">들어오는 흐름률 Q (L/s)</label><input type="range" id="Q4" min="0.5" max="2.5" step="0.1" value="1.8"><output id="Q4o"></output></div>
+  <div class="ctrl"><label for="a4">좁은 곳의 넓이 A₂ (cm²)</label><input type="range" id="a4" min="2" max="9" step="0.5" value="3"><output id="a4o"></output></div>
+  <div class="btns">
+    <button type="button" id="p4a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p4b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p4c">↺ 처음으로</button>
+    <button type="button" id="p4d">처음 값으로 (Q 1.8 L/s, A₂ 3 cm²)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>물 조각(부피 30 mL, 두 색이 번갈아)</span>
+    <span>점선 A·B·C 는 속력을 재는 자리</span>
+    <span id="st4"></span>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">관은 계속 흐르는 정상 흐름이어서 멈추거나 끝나지 않고, 「처음으로」는 시간을 0 으로 되돌립니다. 막대를 움직이면 조각의 위치가 바로 새 값으로 바뀝니다. 관의 가운데 0.4 m ~ 0.6 m 에서 넓이가 부드럽게 바뀝니다.</p>
+</div>
+
+<div class="qna" data-q="물이 정말 눌려도 부피가 변하지 않나요?">완전히는 아닙니다. 물에도 아주 작은 압축성이 있어서 매우 큰 압력(예를 들어 깊은 바다 바닥의 수백 기압)에서는 부피가 몇 % 줄어듭니다. 이 장에서 다루는 압력 범위에서는 그 변화가 너무 작아 무시해도 되기에 비압축으로 두는 것입니다. 소리가 물속을 퍼질 수 있는 것도 이 작은 압축성 덕분입니다.</div>
+<div class="bridge">좁은 곳에서 물의 속력이 커지는 것을 확인했습니다. 그런데 2장에서 속력이 변하면 알짜 힘이 있어야 했습니다. 좁은 곳으로 들어가며 빨라지는 물에는 어떤 힘이 걸려 있어야 할까요? §5 에서 그 힘이 압력의 차이라는 것을 밝힙니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>빨라지는 곳의 압력을 구합니다 — 베르누이 식</h2>
+<p>종이 두 장을 얇게 늘어뜨리고 그 사이로 입김을 불어 보세요. 벌어질 것 같지만 오히려 서로 달라붙습니다. 좁은 곳에서 빨라진 물은 같은 일을 보입니다. §4 에서 좁은 곳으로 들어가는 물의 속력이 커졌고, 2장에 따르면 속력이 커지려면 앞으로 향하는 알짜 힘이 필요합니다. 물이 넓은 곳에서 좁은 곳으로 흘러가는 중이니, 그 힘은 뒤(넓은 쪽)에서 미는 압력이 앞(좁은 쪽)에서 막는 압력보다 클 때만 생깁니다. 곧 <b>빨라지는 쪽의 압력이 낮아야 합니다.</b> 좁아진 관이 물을 짓눌러 압력이 오를 것 같다는 직관과 반대입니다. 얼마나 낮을까요? 이 절은 그 값을 구합니다.</p>
+<p>3장의 일-에너지 정리 W = ΔK 를 흐르는 물에 씁니다. 관을 따라 단면 1 과 단면 2 가 있고(높이는 z₁, z₂, 위가 +), 짧은 시간 동안 단면 1 로 부피 ΔV 의 물이 들어가고 같은 부피 ΔV 가 단면 2 로 나갑니다(연속 방정식). 두 단면 사이의 다른 부분은 정상 흐름이라 달라지지 않으므로, 결과적으로 달라진 것은 ΔV 의 물이 단면 1 의 상태에서 단면 2 의 상태로 옮겨진 것과 같습니다. 이 물에 힘을 주는 것은 넷입니다. 뒤쪽 물, 앞쪽 물, 중력, 그리고 관의 벽입니다. 벽의 힘은 벽에 수직이고 벽에 닿은 물은 벽을 따라 미끄러질 뿐 벽 쪽으로는 움직이지 않으므로, 3장에서 일이 힘 × 힘 방향의 이동 거리였던 것에 따라 벽의 힘은 일을 하지 않습니다(점성이 없는 물이라 벽을 따라 미는 힘도 없다고 둡니다). 일을 하는 것은 셋입니다. 뒤쪽 물이 압력 P₁ 으로 밀어 넣은 일, 앞쪽 물이 압력 P₂ 로 막은 일(음수), 높이가 바뀌며 중력이 한 일(음수)입니다. 첫째 일을 세어 봅니다. 단면 1 에서 압력이 미는 힘은 P₁ A₁ 이고 그동안 물이 Δx₁ 만큼 나아가므로 일은 P₁ A₁ Δx₁ 입니다. 그런데 A₁ Δx₁ 은 그동안 들어간 물의 부피 ΔV 입니다. 그러니 일은 P₁ ΔV 이고, 앞쪽의 일은 같은 이유로 −P₂ ΔV 입니다.</p>
+<div class="eq">
+  <span class="eqlab">두 단면 사이의 물에 한 일</span>
+  <math display="block"><mrow><mi>W</mi><mo>=</mo><msub><mi>P</mi><mn>1</mn></msub><mo>&#x2062;</mo><mi>ΔV</mi><mo>−</mo><msub><mi>P</mi><mn>2</mn></msub><mo>&#x2062;</mo><mi>ΔV</mi><mo>−</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>ΔV</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><msub><mi>z</mi><mn>2</mn></msub><mo>−</mo><msub><mi>z</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></mrow></math>
+  <span class="note"><span style="display:block">ΔV 는 짧은 시간 동안 단면 1 로 들어가는(그리고 단면 2 로 나가는) 물의 부피입니다. 첫째 항은 뒤쪽 물이 미는 압력의 일, 둘째 항은 앞쪽 물이 막는 압력의 일, 셋째 항은 중력의 일입니다. z 는 관의 높이(위가 +)입니다.</span></span>
+</div>
+<p>이 일은 ΔV 의 물의 운동에너지가 바뀐 만큼입니다. 물의 질량은 ρ ΔV 입니다.</p>
+<div class="eq">
+  <span class="eqlab">운동에너지의 변화</span>
+  <math display="block"><mrow><mi>ΔK</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>ΔV</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><msup><msub><mi>v</mi><mn>2</mn></msub><mn>2</mn></msup><mo>−</mo><msup><msub><mi>v</mi><mn>1</mn></msub><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></mrow></math>
+  <span class="note"><span style="display:block">움직이는 물의 질량은 밀도 × 부피 = ρ ΔV 입니다. 같은 ΔV 가 들어가고 나가므로 달라진 것은 단면 1 의 속력의 물이 단면 2 의 속력의 물로 바뀐 것뿐입니다.</span></span>
+</div>
+<p>W = ΔK 로 놓고 양변을 ΔV 로 나눕니다.</p>
+<div class="eq">
+  <span class="eqlab">베르누이 식(3장의 일-에너지 정리 W = ΔK 에서)</span>
+  <math display="block"><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>ρ</mi><mo>&#x2062;</mo><msup><msub><mi>v</mi><mn>1</mn></msub><mn>2</mn></msup><mo>+</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><msub><mi>z</mi><mn>1</mn></msub><mo>=</mo><msub><mi>P</mi><mn>2</mn></msub><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>ρ</mi><mo>&#x2062;</mo><msup><msub><mi>v</mi><mn>2</mn></msub><mn>2</mn></msup><mo>+</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><msub><mi>z</mi><mn>2</mn></msub></mrow></math>
+  <span class="note"><span style="display:block">W = ΔK 의 양변을 ΔV 로 나누고 단면 1 의 항을 왼쪽, 단면 2 의 항을 오른쪽으로 모았습니다. 같은 흐름 줄기 위의 두 자리에서 P + ½ρv² + ρgz 의 값이 같다는 뜻입니다. 세 항 모두 단위가 N÷m² (= J÷m³, 부피 1 m³ 당 에너지)입니다.</span></span>
+</div>
+<p>이 식이 <b>베르누이 식</b>입니다. 같은 흐름 줄기 위, 곧 한 조각의 물이 지나가는 길 위의 두 자리에서 P + ½ρv² + ρ g z 의 값이 같다고 말합니다. 세 항은 모두 부피 1 m³ 당 에너지(단위 J÷m³ = Pa)로 읽습니다. P 는 이 자리에서 부피 1 m³ 의 물을 밀어 넣을 때 압력이 해 주는 일(위의 P ΔV 를 ΔV 로 나눈 것), ½ρv² 은 운동에너지, ρ g z 는 퍼텐셜에너지입니다. 같은 높이(z₁ = z₂)라면 운동에너지가 늘어난(빨라진) 만큼 압력이 줄어듭니다.</p>
+<p>이 식은 3장의 일-에너지 정리를 흐르는 물에 적용한 결과이고, 새 법칙이 아닙니다. 가정이 넷 들어 있습니다. 비압축이고, 정상 흐름이며, 마찰이 없고(<b>점성</b>이 없는 물, 점성은 유체의 층들이 서로 미끄러질 때 생기는 내부 마찰입니다), 같은 흐름 줄기 위의 두 자리를 비교합니다. 점성이 있으면 일부 에너지가 열로 빠져나가 아래쪽 압력이 식이 말하는 값보다 더 낮아지고, 흐름이 정상이 아니면 식에 항이 더 붙으며, 서로 다른 흐름 줄기의 두 자리는 이 식으로 견줄 수 없습니다.</p>
+<p>실험 5 는 이 식을 쓰지 않고 압력을 먼저 구해 봅니다. 한 조각이 넓은 곳에서 좁은 곳까지 가는 길을 아주 짧은 구간으로 쪼개고, 구간마다 둘째 법칙(앞뒤 압력 차이가 만드는 힘 = 질량 × 가속도, 그리고 중력)을 써서 압력이 얼마나 바뀌는지를 구해 이어 더합니다(조각 합). 그 값을 베르누이 식의 값과 견주는 것입니다. 일-에너지 정리가 둘째 법칙에서 나왔으니 두 값이 같아야 하고, 이 상자는 그 같음을 이 관에서 수로 확인할 뿐 새로운 증거가 아닙니다. 속력은 §4 의 연속 방정식에서 얻고, 넓은 곳의 압력 200 kPa 은 주어진 값으로 둡니다. 그림의 물기둥은 압력 관(위가 열린 가는 관)이 보이는 높이로, 높이 = (압력 − 대기압) ÷ (ρ g)입니다.</p>
+
+<div class="lab" id="Lab5">
+  <p class="labtitle">실험 5 · 좁아지는 관의 압력</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(Q = 1.8 L÷s, A₂ = 3 cm², 높이 차 0)에서 좁은 곳의 압력은 <span id="n5p"></span> kPa 로 넓은 곳 200 kPa 보다 <span id="n5d"></span> kPa 낮고, 물기둥도 낮습니다. 조각 합의 값과 베르누이 식의 값이 같다는 ✓ 가 읽기 칸에 있습니다.</li>
+      <li>A₂ 를 줄이거나 Q 를 올리면 좁은 곳이 더 빨라져서 압력이 더 내려갑니다. 높이 차를 올려 좁은 곳을 위로 들면 압력이 ρ g Δz 만큼 더 내려갑니다(높이 1 m 에 <span id="n5z"></span> kPa).</li>
+      <li>높이 차가 0 일 때 읽기 칸 마지막 줄은 두 압력 관의 물기둥 높이 차만 보고 흐름률을 거꾸로 구해 처음 Q 와 견줍니다(§6 에서 이름을 붙입니다).</li>
+    </ol></div>
+    <canvas id="c5" aria-label="가운데에서 좁아지는 관과 그 위에 세워진 다섯 개의 압력 관. 좁은 곳의 압력 관은 물기둥이 낮다. 좁은 곳을 위아래로 옮긴 높이 차가 그려진다"></canvas>
+  <div class="ctrl"><label for="Q5">흐름률 Q (L/s)</label><input type="range" id="Q5" min="0.5" max="2.5" step="0.1" value="1.8"><output id="Q5o"></output></div>
+  <div class="ctrl"><label for="a5">좁은 곳의 넓이 A₂ (cm²)</label><input type="range" id="a5" min="2" max="9" step="0.5" value="3"><output id="a5o"></output></div>
+  <div class="ctrl"><label for="z5">좁은 곳이 넓은 곳보다 높은 만큼 Δz (m)</label><input type="range" id="z5" min="-0.5" max="0.5" step="0.1" value="0"><output id="z5o"></output></div>
+  <div class="btns">
+    <button type="button" id="p5d">처음 값으로 (Q 1.8 L/s, A₂ 3 cm², Δz 0)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>압력 관의 물기둥(높이 = 계기 압력 ÷ ρ g)</span>
+    <span><span class="sw" style="background:var(--d)"></span>관(물이 흐르는 길)</span>
+    <span id="st5"></span>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">멈춰 있는 그림입니다(움직임 단추가 없습니다). 관은 길이 1 m 이고 가운데 0.4 m ~ 0.6 m 에서 넓이가 바뀝니다. 넓은 곳(길 위 0.1 m)에 압력 200 kPa 을 주어진 값으로 두었습니다. 높이 차는 0.1 m ~ 0.9 m 사이에서 부드럽게 올라갑니다. 점성이 없는 물이라고 둡니다.</p>
+</div>
+
+<div class="qna" data-q="좁아지면 벽이 물을 짓눌러서 압력이 오르는 것 아닌가요?">벽도 물에 힘을 줍니다. 좁아지는 벽은 물을 안쪽으로 밀 뿐 아니라 흐름의 반대쪽으로도 밉니다. 아주 짧은 구간의 물 조각에서 흐름 방향의 힘을 모으면 셋입니다. 뒤쪽 면이 미는 P A, 앞쪽 면이 막는 (P + ΔP)(A + ΔA), 그리고 벽이 되미는 P ΔA(ΔA 는 넓이가 줄어든 만큼이라 음수)입니다. 합은 P A − (P + ΔP)(A + ΔA) + P ΔA = −A ΔP − ΔP ΔA 인데, 마지막 항은 두 작은 수의 곱이라 버립니다. 벽의 힘 P ΔA 가 면의 넓이 변화에서 오는 부분을 정확히 지워 줘서, 알짜 힘은 −A ΔP, 곧 앞뒤 압력 차이만 남습니다. 그래서 벽의 힘은 따로 항을 만들지 않고 압력 차이 안에 들어 있습니다. 반대로 관이 넓어지는 곳에서는 물이 느려지고, 느려지려면 뒤로 향하는 알짜 힘이 필요하니 앞쪽(넓은 쪽)의 압력이 더 높아집니다.</div>
+<div class="bridge">압력과 속력과 높이를 한 식으로 묶었습니다. 이제 이 식을 두 가지 곳에 씁니다. 수조의 구멍으로 나가는 물줄기의 속력과, 압력 차이로 흐름률을 읽는 도구입니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>쓰임과 한계 — 수조 구멍의 물줄기, 압력 차이로 읽는 흐름률, 점성</h2>
+<div class="bridge">§5 의 베르누이 식은 수면과 구멍처럼 한 흐름 줄기 위의 두 자리를 이으면 곧바로 속력을 줍니다. 먼저 그 쓰임 하나를 계산합니다.</div>
+<p>수면에서 깊이 h 에 작은 구멍이 뚫린 수조가 있고, 물이 구멍으로 나갑니다. 수면과 구멍, 두 자리를 베르누이 식으로 잇습니다. 두 곳 모두 바깥 공기에 닿아 있어 압력이 대기압으로 같고, 구멍은 수면보다 h 낮습니다. 수면 높이를 지나는 물은 내려가는 속력 u 를 가지고, 구멍의 넓이를 수조의 단면적으로 나눈 값 r 에 대해 연속 방정식은 u = r v 입니다(수조의 물이 구멍으로 나가는 만큼 수면 높이의 물이 아래로 흐릅니다). 수면의 높이는 위에서 같은 양의 물을 대기압에서 부어 일정하게 둡니다. 그래서 수면 높이에 속력 u 의 물이 있다고 보고, 그 자리를 베르누이 식의 한쪽 끝으로 삼습니다. 물을 채우지 않으면 수면이 속력 u 로 내려가는 것이고, 구멍 속력은 그 순간 같은 값입니다.</p>
+<div class="eq">
+  <span class="eqlab">수면과 구멍을 베르누이 식으로 이으면</span>
+  <math display="block"><mrow><msub><mi>P</mi><mtext>대기</mtext></msub><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>ρ</mi><mo>&#x2062;</mo><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>h</mi><mo>=</mo><msub><mi>P</mi><mtext>대기</mtext></msub><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>ρ</mi><mo>&#x2062;</mo><msup><mi>v</mi><mn>2</mn></msup></mrow></math>
+  <math display="block"><mrow><mi>v</mi><mo>=</mo><msqrt><mrow><mfrac><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>h</mi></mrow></mrow><mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow></mrow></mfrac></mrow></msqrt></mrow></math>
+  <span class="note"><span style="display:block">h 는 수면에서 구멍까지의 깊이, r 은 구멍의 넓이 ÷ 수조의 단면적, u 는 수면이 내려가는 속력으로 u = r v 입니다(연속 방정식). 수면과 구멍 둘 다 바깥 공기에 닿아 있어 압력이 대기압으로 같고, 높이 차는 h 입니다.</span></span>
+</div>
+<p>구멍이 수조보다 훨씬 작으면(r ≈ 0) 수면은 거의 서 있고 식이 아래처럼 간단해집니다. 이것이 <b>토리첼리의 식</b>입니다.</p>
+<div class="eq">
+  <span class="eqlab">구멍이 아주 작을 때(r ≈ 0)</span>
+  <math display="block"><mrow><mi>v</mi><mo>=</mo><msqrt><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>h</mi></mrow></mrow></msqrt></mrow></math>
+  <span class="note"><span style="display:block">3장에서 높이 h 를 떨어진 돌의 속력과 같은 식입니다.</span></span>
+</div>
+<p>낯익은 식입니다. 3장 §5 에서 높이 h 를 떨어진 돌이 얻는 속력 v = √(2 g h) 와 같습니다. 이유도 같습니다. 구멍 앞의 물 조각은 수면에서 h 만큼 내려온 효과, 곧 에너지 ½ρ v² = ρ g h 로 나갑니다. 압력은 두 곳이 대기압으로 같아서 어디에도 안 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">에너지 식</span>
+  <math display="block"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>m</mi><mo>&#x2062;</mo><msup><mi>v</mi><mn>2</mn></msup><mo>=</mo><mi>m</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>h</mi></mrow></math>
+  <span class="note"><span style="display:block">3장 §5 에서 높이 h 를 떨어진 돌의 속력을 구한 식입니다.</span></span>
+</div>
+<p>물줄기는 구멍에서 수평으로 속력 v 로 나가 중력만 받아 떨어집니다(1장 §6 의 포물선 운동). 구멍의 바닥에서의 높이를 H 라 하면 떨어지는 시간은 √(2H÷g) 이고, 그동안 가로로 간 거리는 아래와 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">물줄기가 바닥에 닿는 거리(1장 §6 의 포물선 운동)</span>
+  <math display="block"><mrow><mi>x</mi><mo>=</mo><mi>v</mi><mo>&#x2062;</mo><msqrt><mrow><mfrac><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><mi>H</mi></mrow></mrow><mrow><mi>g</mi></mrow></mfrac></mrow></msqrt></mrow></math>
+  <span class="note"><span style="display:block">구멍에서 수평으로 속력 v 로 나간 물이 높이 H 를 떨어지는 동안 가로로 간 거리입니다. H 는 구멍의 바닥에서의 높이입니다.</span></span>
+</div>
+<p>수조 전체의 높이를 T 라 하면 h + H = T 이고, 이 수조에서는 T = 2.0 m 입니다. 구멍을 깊게 뚫으면(h 가 크면) 속력은 커지지만 떨어지는 높이 H 가 짧고, 얕게 뚫으면 반대입니다. 가장 멀리 닿는 자리는 어디일까요? 구멍이 작을 때의 속력 v = √(2 g h) 를 x 에 넣으면 g 가 지워집니다.</p>
+<div class="eq">
+  <span class="eqlab">닿는 거리 (구멍이 작을 때)</span>
+  <math display="block"><mrow><mi>x</mi><mo>=</mo><msqrt><mrow><mn>2</mn><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>h</mi></mrow></msqrt><mo>&#x2062;</mo><msqrt><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><mi>H</mi></mrow><mrow><mi>g</mi></mrow></mfrac></msqrt><mo>=</mo><mn>2</mn><msqrt><mrow><mi>h</mi><mo>&#x2062;</mo><mi>H</mi></mrow></msqrt></mrow></math>
+  <math display="block"><mrow><msup><mrow><mo stretchy="false">(</mo><mi>h</mi><mo>+</mo><mi>H</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>h</mi><mo>−</mo><mi>H</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>4</mn><mo>&#x2062;</mo><mi>h</mi><mo>&#x2062;</mo><mi>H</mi><mspace width="2em"/><mo>⟹</mo><mspace width="2em"/><mn>4</mn><mo>&#x2062;</mo><mi>h</mi><mo>&#x2062;</mo><mi>H</mi><mo>=</mo><msup><mi>T</mi><mn>2</mn></msup><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mi>h</mi><mo>−</mo><mi>H</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+  <span class="note"><span style="display:block">첫 줄은 닿는 거리가 h 와 H 의 곱으로 정해진다는 뜻입니다. 둘째 줄의 왼쪽은 (h + H)² = h² + 2hH + H² 과 (h − H)² = h² − 2hH + H² 의 차가 4hH 라는 것이고, h + H = T 를 넣어 4hH 를 얻었습니다.</span></span>
+</div>
+<p>합이 T 로 정해진 두 수 h 와 H 의 곱은 (h − H)² 가 가장 작을 때, 곧 0 일 때 가장 큽니다. h = H = T÷2 일 때이고, 그때 4hH = T² 이므로 x = 2√(hH) = T 입니다. 구멍이 수조 높이의 한가운데(h = H = 1.00 m)일 때 물줄기가 가장 멀리(x = T = 2.00 m) 닿는다는 뜻입니다. 실험 6 은 구멍의 깊이를 옮겨 가며 같은 자리를 훑어서 확인합니다.</p>
+<p>실험 6 에서 구멍 속력은 위 식으로 정해 넣었고(r 은 막대로 바꿉니다), 물줄기를 이루는 물방울은 그 속력으로 수평으로 출발해 중력만 받고 떨어집니다. 바닥에 닿는 자리는 물방울의 움직임에서 읽어 1장 §6 의 식 x = v √(2H÷g) 와 견줍니다. 베르누이 식을 시험하는 것이 아니라, 속력이 정해졌을 때 닿는 거리가 구멍의 깊이에 따라 어떻게 달라지는지를 보이는 실험입니다. 구멍 속력이 3장의 낙하 속력과 같다는 것은 따로, 돌을 직접 떨어뜨려 계산한 값을 읽기 칸에서 견줍니다.</p>
+
+<div class="lab" id="Lab6">
+  <p class="labtitle">실험 6 · 수조 옆구리 구멍에서 나가는 물줄기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(구멍 깊이 0.60 m, r = 0.01)에서 구멍 속력은 <span id="n6v"></span> m/s 이고, 돌을 0.60 m 떨어뜨렸을 때의 속력과 ✓ 로 같습니다. 물줄기는 수조 벽에서 <span id="n6x"></span> m 떨어진 바닥에 닿습니다.</li>
+      <li>구멍의 깊이를 바꿔 닿는 자리를 보세요. 물줄기가 가장 멀리 가는 깊이는 <span id="n6h"></span> m, 곧 구멍이 수조 높이의 한가운데일 때입니다(앞의 식으로 얻은 자리를 읽기 칸이 깊이를 훑어 확인합니다).</li>
+      <li>r 을 0.6 까지 올리면(구멍이 수조 단면적의 60 %) 구멍 속력이 √(2gh) 보다 크게 나옵니다. 수면이 가만히 있다는 약속이 깨진 만큼입니다.</li>
+    </ol></div>
+    <canvas id="c6" aria-label="왼쪽에 서 있는 수조와 옆구리의 구멍에서 수평으로 나가 포물선을 그리며 바닥에 닿는 물줄기. 닿는 자리에 표시가 있다"></canvas>
+  <div class="ctrl"><label for="h6">수면에서 구멍까지의 깊이 h (m)</label><input type="range" id="h6" min="0.1" max="1.9" step="0.05" value="0.6"><output id="h6o"></output></div>
+  <div class="ctrl"><label for="q6">구멍의 넓이 ÷ 수조의 단면적 r</label><input type="range" id="q6" min="0" max="0.6" step="0.01" value="0.01"><output id="q6o"></output></div>
+  <div class="btns">
+    <button type="button" id="p6a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p6b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p6c">↺ 처음으로</button>
+    <button type="button" id="p6d">처음 값으로 (h 0.60 m, r 0.01)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>물줄기를 이루는 물방울</span>
+    <span><span class="sw" style="background:var(--f)"></span>수조의 물(높이 2.0 m)</span>
+    <span>▼ 지금까지 물방울이 바닥에 닿은 자리(가장 최근)</span>
+  </div>
+  <div class="read" id="r6"></div>
+  <p class="where">물방울은 0.05 초마다 하나씩 나갑니다. 물은 위에서 대기압으로 보충해 수면의 높이가 일정하고, 수면 높이를 지나는 물은 속력 u 로 내려갑니다. 구멍에서 나간 줄기가 가늘어지는 효과와 점성은 넣지 않았습니다. 막대를 움직이면 물줄기를 처음부터 다시 만듭니다.</p>
+</div>
+
+<div class="qna" data-q="구멍을 크게 하면 왜 식이 틀려지나요?">r 이 커지면 수면이 내려가는 속력 u = r v 가 무시할 수 없을 만큼 커져서, 수면에서의 운동에너지 항을 빼고 쓴 간단한 식 √(2gh) 가 맞지 않게 됩니다. 실험 6 의 읽기 칸은 정확한 식(1 − r² 로 나눈 것)과 간단한 식을 나란히 보입니다. 실제 큰 구멍에서는 줄기가 구멍을 지나며 가늘어지고 점성이 더해져서 이 값과 다시 달라집니다.</div>
+
+<p>둘째 쓰임은 압력의 차이로 흐름률을 읽는 것입니다. 실험 5 의 관처럼 넓은 곳과 좁은 곳에 압력 관을 세우고 두 물기둥의 높이 차 Δh 를 재면 흐름률 Q 를 계산할 수 있습니다. 수평한 관에서 베르누이 식은 P₁ − P₂ = ½ρ(v₂² − v₁²) 이고, 연속 방정식 v₁ = v₂ A₂÷A₁ 을 넣으면 v₂ 만 남습니다. 이런 관을 <b>벤투리 관</b>이라 부르고 흐름률을 재는 데 씁니다.</p>
+<div class="eq">
+  <span class="eqlab">압력 차이로 흐름률을 읽는 식(수평한 관)</span>
+  <math display="block"><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>−</mo><msub><mi>P</mi><mn>2</mn></msub><mo>=</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>Δh</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>ρ</mi><mo>&#x2062;</mo><msup><msub><mi>v</mi><mn>2</mn></msub><mn>2</mn></msup><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><msub><mi>A</mi><mn>2</mn></msub></mrow><mrow><msub><mi>A</mi><mn>1</mn></msub></mrow></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></mrow></math>
+  <math display="block"><mrow><mi>Q</mi><mo>=</mo><msub><mi>A</mi><mn>2</mn></msub><mo>&#x2062;</mo><msqrt><mrow><mfrac><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>Δh</mi></mrow></mrow><mrow><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><msub><mi>A</mi><mn>2</mn></msub></mrow><mrow><msub><mi>A</mi><mn>1</mn></msub></mrow></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></mrow></mfrac></mrow></msqrt></mrow></math>
+  <span class="note"><span style="display:block">Δh 는 두 압력 관의 물기둥 높이 차입니다. 첫 줄의 둘째 등호는 베르누이 식에 v₁ = v₂ A₂÷A₁(연속 방정식)을 넣어 얻습니다.</span></span>
+</div>
+<p>실험 5 의 마지막 줄이 이 식으로 구한 Q 를 처음 Q 와 견줍니다. 이 식은 베르누이 식(점성 없음)의 값이어서, 실제 벤투리 관은 점성과 관 벽의 효과를 보정해서 씁니다.</p>
+<p>이 장이 정지한 유체의 압력과 비압축·점성 없는 흐름만 다룬다는 한계도 짚어 둡니다. <b>점성</b>(viscosity)은 §5 에서 이름만 붙인 그 내부 마찰입니다. 꿀이 물보다 느리게 흐르는 것이 점성이 커서입니다. 점성이 있으면 관을 따라 흐르는 동안 압력이 계속 내려가고(마찰이 한 일이 열이 됩니다, 11장), 길고 가는 관일수록 베르누이 식이 말하는 값과 어긋납니다. 실험 3 에서 블록의 움직임을 멈춘 물의 저항도 이 마찰의 한 모양입니다. 비행기 날개를 위로 들어 올리는 힘인 <b>양력</b>(lift)도 압력 차이가 날개를 밀어 올린다는 쪽으로 말할 수 있지만, 날개 위 공기가 왜 빨라지는지와 공기가 날개 때문에 아래로 꺾이는 반작용(2장의 셋째 법칙)까지 함께 말해야 설명이 끝납니다. 이 장은 압력 차이의 쪽만 말하고 크기를 재지 않습니다.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 · 유압잭 — 작은 힘이 큰 힘이 되고 거리는 줄어듭니다</h2>
+<div class="bridge">§2 의 파스칼 원리(갇힌 유체의 압력은 모든 곳에 같게 전해진다)를 힘을 키우는 기계로 씁니다. 이 절은 심화여서 건너뛰어도 §9 가 이어집니다.</div>
+<p>한 손으로 자동차를 들 수 있을까요? 유압잭이 하는 일입니다. 물이 가득 찬 U 자 모양 통의 한쪽은 가는 관(넓이 A₁), 다른 쪽은 굵은 관(넓이 A₂)이고 각각 피스톤으로 막혀 있습니다. 가는 쪽 피스톤을 힘 F₁ 으로 누르면 아래 물의 압력이 F₁÷A₁ 이 됩니다. 파스칼 원리에 따라 이 압력이 굵은 쪽 피스톤 밑에도 똑같이 걸리고, 그 넓이 A₂ 에 걸려 위로 미는 힘을 만듭니다.</p>
+<div class="eq">
+  <span class="eqlab">유압잭의 힘</span>
+  <math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><msub><mi>F</mi><mn>1</mn></msub></mrow><mrow><msub><mi>A</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>F</mi><mn>2</mn></msub></mrow><mrow><msub><mi>A</mi><mn>2</mn></msub></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><msub><mi>F</mi><mn>2</mn></msub><mo>=</mo><msub><mi>F</mi><mn>1</mn></msub><mo>&#x2062;</mo><mfrac><mrow><msub><mi>A</mi><mn>2</mn></msub></mrow><mrow><msub><mi>A</mi><mn>1</mn></msub></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">첫 줄은 파스칼 원리(작은 피스톤 밑의 압력이 큰 피스톤 밑에도 똑같이 걸립니다), 둘째 줄은 거기서 F₂ 를 푼 것입니다. 아래 첨자 1 이 작은 피스톤, 2 가 큰 피스톤입니다.</span></span>
+</div>
+<p>넓이 비 A₂÷A₁ 이 40 이면 200 N 으로 누른 힘이 8000 N 이 됩니다. 공짜는 아닙니다. 물이 눌리지 않으면 작은 피스톤이 밀어낸 물의 부피가 큰 피스톤 밑으로 들어간 부피와 같아야 합니다.</p>
+<div class="eq">
+  <span class="eqlab">물이 눌리지 않으면 피스톤이 간 거리</span>
+  <math display="block"><mrow><msub><mi>A</mi><mn>1</mn></msub><mo>&#x2062;</mo><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msub><mi>A</mi><mn>2</mn></msub><mo>&#x2062;</mo><msub><mi>x</mi><mn>2</mn></msub><mspace width="2em"/><mo>⟹</mo><mspace width="2em"/><msub><mi>F</mi><mn>1</mn></msub><mo>&#x2062;</mo><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msub><mi>F</mi><mn>2</mn></msub><mo>&#x2062;</mo><msub><mi>x</mi><mn>2</mn></msub></mrow></math>
+  <span class="note"><span style="display:block">x₁, x₂ 는 두 피스톤이 움직인 거리입니다. 작은 피스톤이 민 물의 부피와 큰 피스톤이 받은 물의 부피가 같습니다. 이 식에 F₂ = F₁ A₂÷A₁ 을 곱해 보면 두 쪽의 일 F x 가 같습니다.</span></span>
+</div>
+<p>큰 피스톤은 넓이 비만큼 조금만 올라갑니다. 힘 × 거리, 곧 일(3장)은 두 쪽이 같습니다. 힘을 키운 만큼 거리를 내준 것이어서 일은 늘지 않습니다.</p>
+<p>실험 7 은 작은 피스톤을 일정한 힘 F₁ 으로 누르고, 큰 피스톤에 얹은 짐(질량 M)이 압력이 미는 힘 P A₂ 와 무게 M g 의 차로 움직이는 모양을 보입니다. 두 피스톤과 U 자 통은 질량이 없고, 물은 눌리지 않으며 새지 않는다고 둡니다(피스톤의 무게와 물의 관성을 무시한 것이어서 실제 움직임은 이보다 느립니다). 작은 피스톤이 끝까지(0.30 m) 내려가면 두 피스톤이 함께 멈춥니다. 한 번 누를 때 큰 쪽이 올라가는 높이는 읽기 칸에 mm 로 나옵니다. 큰 피스톤의 움직임은 보이도록 그림에서 8 배로 키웠습니다. 흐름은 실제보다 10 배 느리게 보입니다.</p>
+
+<div class="lab" id="Lab7">
+  <p class="labtitle">실험 7 · 유압잭으로 짐 들기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(F₁ = 200 N, 넓이 비 40, 짐 500 kg)에서 큰 피스톤이 미는 힘은 <span id="n7f"></span> N 으로 짐의 무게 <span id="n7w"></span> N 보다 커서 짐이 올라갑니다. 한 번 누르는 동안 큰 피스톤은 <span id="n7x"></span> mm 만 올라갑니다.</li>
+      <li>짐을 1500 kg 으로 올리면 무게 <span id="n7w2"></span> N 이 미는 힘 <span id="n7f2"></span> N 보다 커서 올라가지 못하고, 읽기 칸이 「안 올라감」과 함께 「필요한 F₁ = … <span id="n7fm"></span> N 보다 커야 합니다」라고 알려 줍니다. 막대를 <span id="n7fc"></span> N 이상으로 올리면(막대의 끝은 400 N) 짐이 올라갑니다.</li>
+      <li>처음 값(F₁ = 200 N, 짐 500 kg)에서 넓이 비를 40 에서 25 까지 줄여 보세요. 넓이 비가 <span id="n7km"></span> 보다 작으면 짐이 올라가지 못하고 읽기 칸에 「안 올라감」과 필요한 F₁ 이 나옵니다. 25 에서는 큰 피스톤이 미는 힘이 <span id="n7f25"></span> N 으로 줄고 한 번에 올라가는 높이는 <span id="n7x25"></span> mm 로 늘어납니다. 읽기 칸의 두 쪽의 일이 같은지 ✓ 로 견주세요.</li>
+    </ol></div>
+    <canvas id="c7" aria-label="가는 관과 굵은 관이 아래에서 이어진 U자 통. 가는 관에는 아래로 누르는 힘이 걸리고 굵은 관의 피스톤 위에는 짐이 놓여 있다"></canvas>
+  <div class="ctrl"><label for="F7">작은 피스톤을 누르는 힘 F₁ (N)</label><input type="range" id="F7" min="0" max="400" step="1" value="200"><output id="F7o"></output></div>
+  <div class="ctrl"><label for="k7">넓이 비 A₂ ÷ A₁</label><input type="range" id="k7" min="5" max="40" step="1" value="40"><output id="k7o"></output></div>
+  <div class="ctrl"><label for="m7">큰 피스톤에 얹은 짐의 질량 M (kg)</label><input type="range" id="m7" min="50" max="1500" step="10" value="500"><output id="m7o"></output></div>
+  <div class="btns">
+    <button type="button" id="p7a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p7b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p7c">↺ 처음으로</button>
+    <button type="button" id="p7d">처음 값으로 (200 N, 40, 500 kg)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>누르는 힘 F₁(작은 피스톤)</span>
+    <span><span class="sw" style="background:var(--b)"></span>압력이 큰 피스톤을 위로 미는 힘 F₂</span>
+    <span><span class="sw" style="background:var(--p)"></span>짐의 무게</span>
+  </div>
+  <div class="read" id="r7"></div>
+  <p class="where">작은 피스톤의 면적은 5 cm² 로 고정이고 넓이 비 막대가 큰 피스톤의 넓이를 정합니다. 움직이는 동안 힘 F₁ 은 일정합니다. 한 번 내려가고 나면 잠시 쉬었다가 처음부터 다시 시작합니다. 큰 피스톤의 움직임은 8 배 확대해서 그렸습니다.</p>
+</div>
+
+<div class="qna" data-q="물 대신 기름을 쓰는 이유가 있나요?">실제 유압 장치는 기름을 씁니다. 기름은 쇠를 녹슬게 하지 않고 피스톤을 매끄럽게 해 주며, 물보다 잘 얼지 않아서입니다. 파스칼 원리는 액체가 눌리지 않는다는 것만 필요하므로 어떤 액체든 원리는 같습니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>심화 · 모세관 — 표면장력이 물을 끌어올립니다</h2>
+<div class="bridge">§2 의 압력 식은 물이 위에서 누르는 무게만 말했습니다. 이 절은 물의 표면이 막처럼 줄어들려는 또 다른 힘을 하나 더합니다. 이 절은 심화여서 건너뛰어도 §9 가 이어집니다.</div>
+<p>종이 타월 끝을 물에 살짝 대면 물이 위로 스며 올라옵니다. 가는 유리관을 물에 세워도 관 속의 물이 바깥 수면보다 높이 올라갑니다. 펌프도 없는데 물이 중력을 거슬러 오르는 힘은 어디서 올까요? §2 의 압력 식만으로는 말할 수 없는 일입니다. 관 속의 물이 바깥 수면보다 높은데도 §2 의 「같은 깊이는 같은 압력」과 어긋나지 않습니다. 휘어진 표면 바로 아래의 물은 압력이 대기압보다 ρ g h 만큼 낮아서, 바깥 수면과 같은 높이로 내려오면 안팎의 압력이 다시 같아지기 때문입니다.</p>
+<p>물의 표면은 팽팽한 막처럼 줄어들려고 하는 성질이 있습니다. 표면에 그은 길이 1 m 의 선을 가로질러 표면이 서로 당기는 힘을 <b>표면장력</b>(surface tension) γ 라 부르고 단위는 N÷m 입니다. 물은 약 0.073 N÷m 입니다. 물이 유리를 잘 적셔서 유리 벽 가장자리를 따라 위로 당긴다고 둡니다. 물의 표면이 유리 벽과 만나는 자리에서 표면이 벽과 이루는 각을 <b>접촉각</b>이라 하고, 접촉각이 0 이면 물이 벽을 타고 완전히 붙어 올라가 표면장력이 곧바로 위를 향한다는 뜻입니다(접촉각이 0 이 아니면 위쪽 몫만 남아 식에 그만큼의 배수가 붙는데, 0 이면 그 배수가 1 이라 식에 나타나지 않습니다). 관의 안쪽 둘레 2πr 전체를 따라 표면장력이 위로 끌고, 올라간 물기둥의 무게가 아래로 당깁니다. 두 힘이 같아지는 높이에서 물이 멈춥니다. 이 가는 관을 <b>모세관</b>이라 하고 물이 오르는 일을 <b>모세관 현상</b>이라 합니다.</p>
+<div class="eq">
+  <span class="eqlab">모세관 안의 물기둥</span>
+  <math display="block"><mrow><msub><mi>F</mi><mtext>표면장력</mtext></msub><mo>=</mo><mi>γ</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>r</mi><mo stretchy="false">)</mo></mrow><mspace width="2em"/><msub><mi>W</mi><mtext>기둥</mtext></msub><mo>=</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup><mo>&#x2062;</mo><mi>h</mi></mrow></math>
+  <math display="block"><mrow><mi>γ</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>r</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup><mo>&#x2062;</mo><mi>h</mi><mspace width="2em"/><mo>⟹</mo><mspace width="2em"/><mi>h</mi><mo>=</mo><mfrac><mrow><mrow><mn>2</mn><mi>γ</mi></mrow></mrow><mrow><mrow><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>r</mi></mrow></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">γ 는 표면장력(N÷m), r 은 관의 안쪽 반지름, 2πr 는 관 안쪽 둘레입니다. 물이 올라가다 끌어올리는 힘과 물기둥의 무게가 같아지는 높이에서 멈춥니다.</span></span>
+</div>
+<p>두 가지가 보입니다. 끌어올리는 힘은 둘레 2πr 에 비례해 r 에 비례하고, 물기둥의 무게는 단면 π r² 에 비례해 r² 에 비례합니다. 그래서 관이 가늘수록 끌어올리는 힘이 상대적으로 커서 더 높이 올라가고(h ∝ 1÷r), 반지름이 절반이면 높이는 두 배입니다. 가정은 물이 유리를 완전히 적시고(접촉각 0), 오른 높이가 관의 반지름보다 훨씬 커서 물기둥 가장자리의 휘어짐을 무시하는 것입니다. 깨끗하지 않은 유리나 수은(유리를 적시지 않아 오히려 내려갑니다)에서는 식이 달라집니다.</p>
+
+<div class="lab" id="Lab8">
+  <p class="labtitle">실험 8 · 가는 유리관 속의 물</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(반지름 0.50 mm)에서 물은 바깥 수면보다 <span id="n8h"></span> mm 올라가 있습니다. 읽기 칸에서 끌어올리는 힘과 물기둥의 무게가 같다는 ✓ 를 확인하세요.</li>
+      <li>반지름을 절반(0.25 mm)으로 줄이면 높이가 <span id="n8h2"></span> mm 로 두 배가 됩니다. 읽기 칸의 「반지름 절반」 줄이 같은 계산을 대신 보입니다.</li>
+      <li>반지름을 굵게(3 mm) 하면 높이가 몇 mm 로 줄어드는지 보세요. 굵은 관에서는 물이 거의 오르지 않고, 높이가 반지름과 비슷해져서 읽기 칸에 가정이 약하다는 알림이 뜹니다.</li>
+    </ol></div>
+    <canvas id="c8" aria-label="물이 담긴 컵에 세운 가는 유리관. 관 속의 물이 바깥 수면보다 높이 올라가 있고 높이가 눈금으로 보인다"></canvas>
+  <div class="ctrl"><label for="a8">관의 안쪽 반지름 r (mm)</label><input type="range" id="a8" min="0.05" max="3" step="0.01" value="0.5"><output id="a8o"></output></div>
+  <div class="btns">
+    <button type="button" id="p8d">처음 값으로 (r 0.50 mm)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>물</span>
+    <span><span class="sw" style="background:var(--d)"></span>유리관</span>
+    <span id="st8"></span>
+  </div>
+  <div class="read" id="r8"></div>
+  <p class="where">멈춰 있는 그림입니다(움직임 단추가 없습니다). 물의 표면장력 0.073 N/m, 밀도 1000 kg/m³, 접촉각 0 으로 둡니다. 막대는 0.01 mm 씩 움직입니다.</p>
+</div>
+
+<div class="qna" data-q="나무는 어떻게 꼭대기까지 물을 올리나요?">나무는 줄기에 아주 가는 관(반지름 몇십 μm 정도)이 있어 모세관 현상의 도움을 받습니다. 하지만 모세관 현상만으로는 수십 m 높이까지 올릴 수 없어서, 잎에서 물이 증발하며 관 속의 물을 위로 당기는 힘도 함께 쓰입니다. 이 장은 모세관 현상 쪽만 계산합니다.</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>이 장의 착지 — 면을 누르는 힘을 넓이로 나눈 압력이 유체의 모든 일을 정합니다</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 9장은 소리의 마루를 압력이 큰 곳이라고 불렀고, 이 장은 「압력이란 정확히 무엇인가」를 받았습니다.</p>
+<div class="bridge">답은 압력입니다. 유체가 면을 누르는 힘을 넓이로 나눈 압력 P = F ÷ A 가 힘을 전하는 방식이고, 정지한 유체에서는 P = P₀ + ρ g h 로 깊이가 압력을 정하며(§2), 압력의 차이가 부력(§3)을, 흐르는 유체에서는 속력의 변화가 압력의 차이를(§5) 만듭니다. 공기가 몰린 곳은 압력이 높고, 그 압력이 이웃 공기를 미는 것이 소리가 퍼지는 모습입니다. 다만 그 압력 변화가 소리의 속력을 얼마로 정하는지는 기체가 눌리는 성질을 알아야 해서 12장으로 넘깁니다.</div>
+<p>앞 장들이 이 장으로 미룬 것과 이 장이 받아 쓴 것을 어디서 갚았는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>앞 장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">6장 §7 · §9 : 힘을 넓이로 나눈 양이 사방에서 걸리는 경우 — 10장 「유체」에서</td><td class="l"><a href="#sec1">§1</a>, <a href="#sec2">§2</a></td><td class="l">§1 이 압력을 정의하고 6장의 응력과 같은 계산, 다른 힘의 모양을 갈랐으며, §2 가 작은 삼각 기둥으로 한 점의 압력이 면의 방향과 상관없음을 보이고 깊이·대기압·계기 압력으로 같은 깊이는 같은 압력임을 보였습니다.</td></tr>
+<tr><td class="l">9장 : 소리는 공기가 몰렸다 풀렸다 하며 퍼지는 종파</td><td class="l"><a href="#sec1">§1</a>, <a href="#sec9">§9</a></td><td class="l"><b>반만 갚았습니다.</b> 몰린 곳이 압력이 높은 곳이라는 말의 압력이 무엇인지는 이 장이 세웠지만, 압력 변화가 소리의 속력을 정하는 것은 기체의 성질이 필요해 12장으로 넘깁니다.</td></tr>
+<tr><td class="l">9장 : 물결(수면파)과 흐르는 물 속의 압력 — 10장 「유체」에서</td><td class="l"><a href="#sec5">§5</a></td><td class="l"><b>반만 갚았습니다.</b> 흐르는 물 속의 압력은 §5 가 갚았습니다. 물 알갱이가 작은 원을 그리며 퍼지는 물결(수면파)은 이 장도, 이 책의 다른 장도 다루지 않습니다(이 책의 범위 밖).</td></tr>
+<tr><td class="l">6장 §2 : 정적 평형의 두 조건(힘의 합 0)</td><td class="l"><a href="#sec2">§2</a>, <a href="#sec3">§3</a></td><td class="l">물기둥에 평형 조건을 써서 P = P₀ + ρ g h 를 만들었고, 윗면과 아랫면의 압력의 힘 차이로 부력을 만들었습니다.</td></tr>
+<tr><td class="l">3장 §2 · §5 : 일-에너지 정리와 에너지 보존</td><td class="l"><a href="#sec5">§5</a>, <a href="#sec6">§6</a></td><td class="l">흐르는 물에 일-에너지 정리를 써서 베르누이 식을 만들었고, 수조 구멍의 속력이 3장의 낙하 속력과 같은 식임을 보였습니다.</td></tr>
+<tr><td class="l">1장 §6 : 포물선 운동 — 가로와 세로는 따로 논다</td><td class="l"><a href="#sec6">§6</a></td><td class="l">구멍을 나온 물줄기가 바닥에 닿는 거리를 수평 속력과 떨어지는 시간으로 구했고, 실험 6 이 물방울의 움직임에서 같은 값을 읽었습니다.</td></tr>
+</table></div>
+<p>이 장이 받아들이고 증명하지 않은 것도 모읍니다. 정지한 유체가 면에 주는 힘이 면에 수직이라는 것은 경험으로 알려진 사실로 받아들였습니다(한 점에서 면의 방향에 상관없이 압력이 같다는 것은 §2 에서 힘의 평형으로 보였습니다). 압력 식 P = P₀ + ρ g h 와 부력과 베르누이 식은 새 법칙이 아니라 6장의 평형 조건과 3장의 일-에너지 정리에서 나온 결과여서, 그 두 식이 맞는 만큼만 맞습니다. 물이 비압축이라는 것, 흐름이 정상이라는 것, 점성이 없다는 것은 약속이고 실제 물은 조금씩 어긋납니다. 모세관 높이의 식은 물이 유리를 완전히 적신다는 것과 표면장력의 값(0.073 N÷m)이 주어진 값이라는 것 위에 서 있습니다. 실험 상자는 이 약속들을 넣었을 때 일어나는 일을 수로 보인 것이고, 읽기 칸의 기준 안에서 식과 같았다는 것이 이 장이 확인한 전부입니다.</p>
+<h3>이 장의 약속과, 깨지면 달라지는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>약속</th><th class="l">쓰인 곳</th><th class="l">깨지면 무엇이 달라지는가</th></tr>
+<tr><td class="l">비압축(밀도 일정)</td><td class="l">§2 · §4 · §5</td><td class="l">기체에서는 높이마다 밀도가 달라 깊이 식을 그대로 못 쓰고, 연속 방정식은 질량 흐름률로 바뀝니다(12장).</td></tr>
+<tr><td class="l">정지 상태 / 정상 흐름</td><td class="l">§2 · §3 / §4 · §5</td><td class="l">가속하는 그릇에서는 압력 식이 달라지고, 흐름이 시간에 따라 변하면 베르누이 식에 항이 더해집니다.</td></tr>
+<tr><td class="l">점성이 없음</td><td class="l">§5 · §6</td><td class="l">에너지가 열로 빠져 압력이 식의 값보다 더 내려갑니다(11장).</td></tr>
+<tr><td class="l">같은 흐름 줄기 위의 두 자리</td><td class="l">§5 · §6</td><td class="l">서로 다른 줄기의 두 자리를 베르누이 식으로 견주면 값이 맞지 않습니다.</td></tr>
+<tr><td class="l">g 가 일정</td><td class="l">§2 이후 전부</td><td class="l">높이가 매우 크면 7장처럼 g 가 달라져 ρ g h 가 맞지 않습니다.</td></tr>
+<tr><td class="l">물이 유리를 완전히 적심</td><td class="l">§8</td><td class="l">적시지 않는 액체(수은)는 관 안에서 오히려 내려갑니다.</td></tr>
+</table></div>
+<h3>이 장이 다른 장으로 넘기는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>이 장에서 남은 것</th><th class="l">가는 곳</th><th class="l">무엇인가</th></tr>
+<tr><td class="l">점성의 마찰이 열이 되는 것, 온도가 밀도를 바꿔 물이 뜨고 가라앉는 것</td><td class="l"><a href="../../physics.html#scene=phys25_01">11장 「온도와 열」</a></td><td class="l">§5 · §6 에서 점성으로 에너지가 열로 빠진다고만 말했습니다. 11장이 열과 온도를 정의합니다.</td></tr>
+<tr><td class="l">압력이 분자의 충돌에서 오는 것, 기체가 눌리면 밀도가 변하는 것, 소리의 속력</td><td class="l"><a href="../../physics.html#scene=phys10_01">12장 「기체와 열역학」</a></td><td class="l">§2 의 압력은 면을 누르는 힘으로만 말했고, 기체 압력의 미시적 원인과 소리의 속력은 12장이 다룹니다.</td></tr>
+</table></div>
+<h3>11장으로 건너가는 다리</h3>
+<p>이 장은 마찰이 없는 물(점성 0)에서 에너지가 보존된다고 두었습니다. 하지만 실제 물은 관을 따라 흐르는 동안 압력이 계속 내려가는데, 그만큼의 에너지는 어디로 갔을까요? 11장 「온도와 열」은 그 사라진 에너지가 물과 관을 데우는 열이 된다는 것을 보이고, 두 몸이 닿으면 열이 어느 쪽으로 흐르는지를 정합니다.</p>
+<p><a href="../../physics.html#scene=phys25_01"><b>▶ 11장 「온도와 열」로 가기</b></a></p>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수(1 1/4)도 읽지 않습니다. 소수점 이하 값이 나오는 문제는 정답의 허용 오차를 문제 끝에 적었습니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다. 문제 7 은 심화 §7, 문제 8 은 심화 §8 의 내용입니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0010-phys09-waves.html">← 이전 (9장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../physics.html#scene=phys25_01">다음 (11장) →</a></nav>
+</main>
+
+<script src="../../js/physlab.js"></script>
+<script>
+/* 물리 실험실 10 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 '+FLOOR_ALG+' 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-9)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+var DEG=Math.PI/180;
+
+/* ── 10장 공통 도우미 ── */
+var HOLD_REST=0.9;
+function sgn(v){return v>0?1:(v<0?-1:0);}
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+function sg3(v){if(Math.abs(v)<1e-4)v=0;var t=fN(v);return (t.charAt(0)==='−'||t==='0')?t:'+'+t;}
+function stateWord(isDef,txt){return isDef?'지금 처음 값입니다':'처음 값('+txt+')에서 옮겨 놓은 상태입니다';}
+/* 힘 화살표 : 길이는 힘에 비례하고, 너무 짧아 방향이 안 보이는 힘은 그리지 않는다(값은 읽기 칸에 있다) */
+function fa(x,x1,y1,dx,dy,col,lw){if(Math.hypot(dx,dy)<11)return false;arrow(x,x1,y1,x1+dx,y1+dy,col,lw||3,6);return true;}
+function dashLine(x,x1,y1,x2,y2,col,lw){x.save();x.setLineDash([4,4]);x.strokeStyle=col;x.lineWidth=lw||1.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.restore();}
+function dot(x,px,py,r,col,hollow,bg){x.beginPath();x.arc(px,py,r,0,7);if(hollow){x.fillStyle=bg;x.fill();x.strokeStyle=col;x.lineWidth=2;x.stroke();}else{x.fillStyle=col;x.fill();}}
+function diamond(x,px,py,col,bg){x.fillStyle=col;x.strokeStyle=bg;x.lineWidth=1.5;x.beginPath();x.moveTo(px,py-8);x.lineTo(px+7,py);x.lineTo(px,py+8);x.lineTo(px-7,py);x.closePath();x.fill();x.stroke();}
+function fN(v){return Math.abs(v)>=100?fx(v,1):f3(v);}
+function sci(v){if(Math.abs(v)<1e5)return f3(v);var e=Math.floor(Math.log(Math.abs(v))/Math.LN10+1e-12),m=v/Math.pow(10,e);return fx(m,2)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('');}
+function nearE(a,b,scale){return Math.abs(a-b)<=Math.max(0.01*scale,1e-6);}
+function m1(v){return fx(v,1);}
+function z0(v){return Math.abs(v)<1e-6?0:v;}
+function endNote(S){return S.over?'<div class="row"><span>이 장면은 여기까지입니다. 잠시 뒤 처음부터 다시 시작합니다.</span></div>':'';}
+
+/* ═════════ 실험 1 : 같은 힘, 넓이만 바꿔 누르기 ═════════ */
+var D1={F:600,A:400};
+function draw1(){
+  var g=G('c1',0.42,0.75),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var F=val('F1'),A=val('A1'),Am=A*1e-4,Pr=F/Am,P0d=D1.F/(D1.A*1e-4);
+  var gy=Math.round(H*0.76),cx=Math.round(W*0.34);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.fillStyle=k.code;x.fillRect(0,gy,W,H-gy);x.strokeStyle=k.ax;x.lineWidth=1.5;x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke();
+  var fw=6+(W*0.46-6)*Math.sqrt(A/4000);
+  var top=gy-6-64;
+  x.fillStyle=k.gr;x.strokeStyle=k.ink;x.lineWidth=1.5;x.beginPath();
+  x.moveTo(cx-fw/2,gy-6);x.lineTo(cx-30,gy-6-34);x.lineTo(cx-30,top);x.lineTo(cx+30,top);x.lineTo(cx+30,gy-6-34);x.lineTo(cx+fw/2,gy-6);x.closePath();x.fill();x.stroke();
+  x.fillStyle=k.d;x.fillRect(cx-fw/2,gy-6,fw,6);
+  var len=22+58*Math.min(1,F/1000);
+  arrow(x,cx,top-len-6,cx,top-6,k.p,3,7);
+  lab(x,'면을 수직으로 누르는 힘 F = '+fN(F)+' N',cx,top-len-12,W,k.p,'c');
+  lab(x,'닿은 넓이 A = '+f3(A)+' cm²',cx,gy+fs+10,W,k.d,'c');
+  x.fillStyle=k.ink;x.font='bold '+(fs+3)+'px '+FONT;x.textAlign='left';
+  var tx=Math.round(W*0.62);x.fillText('압력 P = F ÷ A',tx,H*0.30);x.fillText(sci(Pr)+' Pa',tx,H*0.30+fs+10);
+  x.font=fs+'px '+FONT;x.fillStyle=k.soft;x.fillText('1 cm² 마다 '+f3(F/A)+' N',tx,H*0.30+2*fs+22);
+  var rows=[],isDef=numAt('F1',D1.F)&&numAt('A1',D1.A);
+  rows.push('<div class="row"><span>힘 F = <b>'+fN(F)+' N</b>, 넓이 A = <b>'+f3(A)+' cm²</b> = '+f3(A)+' × 10⁻⁴ m² = <b>'+sci(Am)+' m²</b></span><span>'+stateWord(isDef,'F = 600 N, A = 400 cm²')+'</span></div>');
+  rows.push('<div class="row"><span>압력 P = F ÷ A = '+fN(F)+' ÷ '+sci(Am)+' = <b>'+sci(Pr)+' Pa</b> = <b>'+f3(Pr/1000)+' kPa</b></span><span>1 cm² 마다 받는 힘 = F ÷ A = <b>'+f3(F/A)+' N</b></span></div>');
+  var rF=F/D1.F,rA=A/D1.A,rP=Pr/P0d;
+  rows.push('<div class="row"><span>처음 값(맨발)에 견주면 힘은 <b>'+f3(rF)+'</b> 배, 넓이는 <b>'+f3(rA)+'</b> 배 → 압력은 힘 배수 ÷ 넓이 배수 = <b>'+f3(rF/rA)+'</b> 배</span><span>직접 나눈 압력 ÷ 처음 압력 = <b>'+f3(rP)+'</b> 배 '+ok(near(rF/rA,rP,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rd('r1',rows.join('')+tolRow('alg'));
+  out('F1o',fN(F)+' N');out('A1o',f3(A)+' cm²');
+}
+
+/* ═════════ 실험 2 : 두 그릇의 같은 깊이, 위 표면의 압력 ═════════ */
+var D2={h:2,rho:1000,p0:101.3},RA2=0.40,FL2=0.20,HV2=5.2;
+function vr2(z){return RA2+FL2*z;}
+function volB2(h){var r2=vr2(h);return Math.PI*h/3*(RA2*RA2+RA2*r2+r2*r2);}
+function wallUp2(h,rho){var n=4000,s=0,dz=h/n;for(var i=0;i<n;i++){var z0=i*dz,z1=z0+dz,zm=(z0+z1)/2;s+=rho*GRAV*(h-zm)*Math.PI*(vr2(z1)*vr2(z1)-vr2(z0)*vr2(z0));}return s;}
+function draw2(){
+  var g=G('c2',0.62,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var h=val('h2'),rho=val('d2'),p0=val('p02')*1000;
+  var pxm=Math.min((H-86)/HV2,(W-30)/4.5),yb=H-30,cA=Math.round(W*0.25),cB=Math.round(W*0.70);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  function Y(z){return yb-z*pxm;}
+  function wallA(){x.beginPath();x.moveTo(cA-RA2*pxm,Y(HV2));x.lineTo(cA-RA2*pxm,yb);x.lineTo(cA+RA2*pxm,yb);x.lineTo(cA+RA2*pxm,Y(HV2));}
+  function wallB(){x.beginPath();x.moveTo(cB-vr2(HV2)*pxm,Y(HV2));x.lineTo(cB-RA2*pxm,yb);x.lineTo(cB+RA2*pxm,yb);x.lineTo(cB+vr2(HV2)*pxm,Y(HV2));}
+  x.globalAlpha=0.3;x.fillStyle=k.b;
+  x.fillRect(cA-RA2*pxm,Y(h),2*RA2*pxm,h*pxm);
+  x.beginPath();x.moveTo(cB-RA2*pxm,yb);x.lineTo(cB+RA2*pxm,yb);x.lineTo(cB+vr2(h)*pxm,Y(h));x.lineTo(cB-vr2(h)*pxm,Y(h));x.closePath();x.fill();
+  x.globalAlpha=1;x.strokeStyle=k.ink;x.lineWidth=3;wallA();x.stroke();wallB();x.stroke();
+  x.fillStyle=k.ink;x.fillRect(0,yb,W,2);
+  var Pb=p0+rho*GRAV*h,Pm=Math.max(300e3,Pb);
+  function L(P){return 90*P/Pm;}
+  function pa(px,py,nx,ny,P){var l=L(P);if(l<11)return;arrow(x,px-nx*l,py-ny*l,px,py,k.f,2.4,6);}
+  var j,d;
+  for(j=1;j<=4;j++){d=h*j/4;
+    pa(cA-RA2*pxm,Y(h-d),-1,0,p0+rho*GRAV*d);
+    var zz=h-d,n2=Math.sqrt(1+FL2*FL2);
+    pa(cB-vr2(zz)*pxm,Y(zz),-1/n2,FL2/n2,p0+rho*GRAV*d);}
+  [-0.5,0,0.5].forEach(function(f){pa(cA+f*RA2*pxm*1.2,yb,0,1,Pb);pa(cB+f*RA2*pxm*1.2,yb,0,1,Pb);});
+  var dm=h/2;dashLine(x,cA-RA2*pxm-4,Y(h-dm),cB+vr2(h-dm)*pxm+4,Y(h-dm),k.b,1.5);
+  lab(x,'같은 깊이 '+fx(dm,2)+' m → 같은 압력 '+fx((p0+rho*GRAV*dm)/1000,1)+' kPa',(cA+cB)/2,Y(h-dm)-6,W,k.b,'c');
+  lab(x,'그릇 A',cA,yb+fs+6,W,k.ink,'c');lab(x,'그릇 B',cB,yb+fs+6,W,k.ink,'c');
+  lab(x,'바닥 '+fx(Pb/1000,1)+' kPa',cA,Y(HV2)-4,W,k.soft,'c');lab(x,'바닥 '+fx(Pb/1000,1)+' kPa',cB,Y(HV2)-4,W,k.soft,'c');
+  var rows=[],isDef=numAt('h2',D2.h)&&numAt('d2',D2.rho)&&numAt('p02',D2.p0);
+  var gp=rho*GRAV*h,Ab=Math.PI*RA2*RA2,VA=Ab*h,VB=volB2(h),WA=rho*GRAV*VA,WB=rho*GRAV*VB,FbA=gp*Ab,FbB=gp*Ab,Fw=wallUp2(h,rho);
+  rows.push('<div class="row"><span>액체의 밀도 ρ = <b>'+fN(rho)+' kg/m³</b>, 깊이 h = <b>'+fx(h,1)+' m</b>, 위 표면의 압력 P₀ = <b>'+fx(p0/1000,1)+' kPa</b></span><span>'+stateWord(isDef,'물 1000, 깊이 2.0 m, P₀ 101.3 kPa')+'</span></div>');
+  rows.push('<div class="row"><span>계기 압력 ρ g h = '+fN(rho)+' × 9.8 × '+fx(h,1)+' = <b>'+fx(gp/1000,1)+' kPa</b></span><span>바닥의 절대 압력 P = P₀ + ρ g h = <b>'+fx(Pb/1000,1)+' kPa</b></span></div>');
+  rows.push('<div class="row"><span>깊이 h ÷ 2 = '+fx(dm,2)+' m 에서의 압력 = P₀ + ρ g h ÷ 2 = <b>'+fx((p0+rho*GRAV*dm)/1000,1)+' kPa</b>(두 그릇 같음)</span></div>');
+  rows.push('<div class="row"><span><b>그릇 A</b>(곧은 원통, 바닥 넓이 '+f3(Ab)+' m²) : 부피 '+f3(VA)+' m³, 액체의 무게 ρ g V = <b>'+fN(WA)+' N</b></span><span>바닥을 누르는 계기 압력의 힘 ρ g h × 바닥 넓이 = <b>'+fN(FbA)+' N</b> '+ok(near(FbA,WA,1e-4,1e-3))+'</span></div>');
+  rows.push('<div class="row"><span><b>그릇 B</b>(위로 넓어짐, 바닥 넓이 같음) : 부피 '+f3(VB)+' m³, 액체의 무게 ρ g V = <b>'+fN(WB)+' N</b></span><span>바닥을 누르는 계기 압력의 힘 = <b>'+fN(FbB)+' N</b></span></div>');
+  rows.push('<div class="row"><span>비스듬한 벽이 액체를 위로 받치는 힘(깊이마다 압력 × 그 띠의 가로 넓이를 이어 더한 값) = <b>'+fN(Fw)+' N</b></span><span>바닥 힘 + 벽의 힘 = <b>'+fN(FbB+Fw)+' N</b>, 무게 <b>'+fN(WB)+' N</b> '+ok(near(FbB+Fw,WB,1e-4,1e-3))+'</span></div>');
+  rows.push('<div class="row"><span>바닥에 닿은 두 그릇의 압력은 같고(같은 깊이), B 가 더 무거운 액체는 비스듬한 벽이 나눠 받습니다.</span></div>');
+  rd('r2',rows.join('')+tolRow2('힘끼리 견줄 때는 두 값의 차이가 식 값의 0.01 % 이내입니다(식 값이 0 이면 차이 0.001 N 이내).'));
+  out('h2o',fx(h,1)+' m');out('d2o',fN(rho)+' kg/m³');out('p02o',fx(p0/1000,1)+' kPa');
+}
+
+/* ═════════ 실험 3 : 물속에 눌러 넣었다 놓은 블록 ═════════ */
+var S3W=0.5,A3=S3W*S3W,V3=S3W*A3,TANK3=2.0,BC3=0.3,T3=6,P0A=101325;   /* 물의 저항 계수 b = BC3 × 액체 밀도 */
+var D3={rb:500,rf:1000},F3={S:null};
+function f3forces(S,y,vy){var m=S.rb*V3,W=m*GRAV,db=Math.max(0,-y),dt=Math.max(0,-(y+S3W));
+  var Pb=P0A+S.rf*GRAV*db,Pt=P0A+S.rf*GRAV*dt,Fup=Pb*A3,Fdn=Pt*A3;
+  return {m:m,W:W,db:db,dt:dt,Fup:Fup,Fdn:Fdn,B:Fup-Fdn,drag:-BC3*S.rf*vy,Fupg:S.rf*GRAV*db*A3,Fdng:S.rf*GRAV*dt*A3};}
+function F3reset(){F3.S={y:-(S3W+0.1),vy:0,t:0,over:false,hold:0,rb:val('b3'),rf:val('l3')};}
+function F3step(h){var S=F3.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F3reset();return;}
+  var n=4,dt=h/n;
+  for(var i=0;i<n;i++){var f=f3forces(S,S.y,S.vy),net=f.B-f.W+f.drag;
+    if(S.y<=-TANK3+1e-12&&net<0){S.y=-TANK3;S.vy=0;}
+    else{var a=net/f.m;S.y+=S.vy*dt+0.5*a*dt*dt;S.vy+=a*dt;if(S.y<-TANK3){S.y=-TANK3;if(S.vy<0)S.vy=0;}}
+    S.t+=dt;if(S.t>=T3-1e-9){S.over=true;break;}}}
+function sgs(v){if(Math.abs(v)<1e-15)return '0';var t=f3(v);return (t.charAt(0)==='−')?t:'+'+t;}
+function draw3(){
+  var g=G('c3',0.6,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F3.S;
+  var ps=(H-34)/(TANK3+0.9),yS=12+0.9*ps,yF=yS+TANK3*ps,tx0=10,tx1=10+2.2*ps,bx=(tx0+tx1)/2;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.globalAlpha=0.25;x.fillStyle=k.b;x.fillRect(tx0,yS,tx1-tx0,yF-yS);x.globalAlpha=1;
+  x.strokeStyle=k.ink;x.lineWidth=3;x.beginPath();x.moveTo(tx0,12);x.lineTo(tx0,yF);x.lineTo(tx1,yF);x.lineTo(tx1,12);x.stroke();
+  dashLine(x,tx0,yS,tx1,yS,k.b,1.4);
+  var f=f3forces(S,S.y,S.vy),by=yS-(S.y+S3W)*ps,bw=S3W*ps;
+  x.fillStyle=k.d;x.globalAlpha=0.55;x.fillRect(bx-bw/2,by,bw,bw);x.globalAlpha=1;x.strokeStyle=k.ink;x.lineWidth=2;x.strokeRect(bx-bw/2,by,bw,bw);
+  var net=f.B-f.W+f.drag,onFloor=S.y<=-TANK3+1e-9&&net<0,Nf=onFloor?-net:0;
+  var mx=Math.max(f.Fupg,f.Fdng,f.W,1),pxN=Math.min(80,0.42*(yF-12))/mx;
+  var wl=f.W*pxN;
+  fa(x,bx-bw/4,by+bw,0,-f.Fupg*pxN,k.f,3);
+  fa(x,bx+bw/4,by,0,f.Fdng*pxN,k.r,3);
+  fa(x,bx,by+bw/2,0,wl,k.p,3);
+  var tx=tx1+14,ty=26,lh=fs+9;x.textAlign='left';
+  function tl(c,t,i){x.fillStyle=c;x.fillText(t,tx,ty+i*lh);}
+  tl(k.f,'위로 : 아랫면 압력의 힘 '+fN(f.Fupg)+' N',0);
+  tl(k.r,'아래로 : 윗면 압력의 힘 '+fN(f.Fdng)+' N',1);
+  tl(k.p,'아래로 : 무게 '+fN(f.W)+' N',2);
+  tl(k.soft,'부력 B = 위 − 아래 = '+fN(f.B)+' N',3);
+  tl(k.soft,'물의 저항 '+sg3(f.drag)+' N',4);
+  if(Nf>0)tl(k.soft,'바닥이 받치는 힘 '+fN(Nf)+' N',5);
+  lab(x,'수면',tx0+4,yS-5,W,k.b,'l');
+  var rows=[],isDef=numAt('b3',D3.rb)&&numAt('l3',D3.rf);
+  var sub=Math.min(S3W,Math.max(0,-S.y)),Vs=A3*sub,frac=sub/S3W;
+  rows.push('<div class="row"><span>블록 : 한 변 <b>'+fN(S3W)+' m</b>, 밀도 ρ<sub>블록</sub> = <b>'+fN(S.rb)+' kg/m³</b>, 질량 m = <b>'+fN(f.m)+' kg</b>, 무게 m g = <b>'+fN(f.W)+' N</b></span><span>액체 ρ<sub>액체</sub> = <b>'+fN(S.rf)+' kg/m³</b></span><span>'+stateWord(isDef,'블록 500, 액체 1000')+'</span></div>');
+  rows.push('<div class="row"><span>아랫면 깊이 <b>'+fx(f.db,2)+' m</b> → 액체가 더한 압력 ρ g h = <b>'+fx(S.rf*GRAV*f.db/1000,2)+' kPa</b></span><span>윗면 깊이 <b>'+fx(f.dt,2)+' m</b>(수면 위면 0) → <b>'+fx(S.rf*GRAV*f.dt/1000,2)+' kPa</b></span></div>');
+  rows.push('<div class="row"><span>블록이 받는 힘(위가 +) : 아랫면 압력의 힘 <b>'+sg3(f.Fupg)+' N</b>, 윗면 압력의 힘 <b>'+sg3(-f.Fdng)+' N</b>, 무게 <b>'+sg3(-f.W)+' N</b>, 물의 저항 −b v = −'+fN(BC3*S.rf)+' × ('+sgs(S.vy)+') = <b>'+sg3(f.drag)+' N</b>(b = 0.30 × ρ<sub>액체</sub> = '+fN(BC3*S.rf)+' N·s/m)'+(Nf>0?', 바닥이 받치는 힘 <b>'+sg3(Nf)+' N</b>':'')+'</span></div>');
+  var tot=net+Nf,still=Math.abs(tot)<1e-3*f.W&&Math.abs(S.vy)<0.02;
+  rows.push(still?'<div class="row"><span>힘의 합 = <b>0 (평형)</b> → 가속도 <b>0</b></span>'+(Math.abs(tot)>1e-9?'<span>계산에 남은 차이 '+sgs(tot)+' N 은 블록 무게의 0.1 % 미만이라 0 으로 봅니다</span>':'')+'</div>':'<div class="row"><span>힘의 합 = <b>'+sgs(tot)+' N</b> = m × 가속도 → 가속도 <b>'+sgs(tot/f.m)+' m/s²</b></span></div>');
+  rows.push('<div class="row"><span>부력 B = 아랫면 힘 − 윗면 힘 = <b>'+fN(f.B)+' N</b>(대기압 몫은 두 면에서 지워짐)</span><span>밀어낸 액체의 무게 ρ<sub>액체</sub> g V<sub>잠김</sub> = '+fN(S.rf)+' × 9.8 × '+f3(Vs)+' m³ = <b>'+fN(S.rf*GRAV*Vs)+' N</b> '+ok(near(f.B,S.rf*GRAV*Vs,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  var line='지금 잠긴 비율 V<sub>잠김</sub> ÷ V = <b>'+f3(frac*100)+' %</b>';
+  if(S.rb<S.rf){var tgt=S.rb/S.rf,settled=Math.abs(S.vy)<0.02&&S.t>=3;
+    line+='</span><span>뜬 채 가만히 있을 때의 비율 ρ<sub>블록</sub> ÷ ρ<sub>액체</sub> = <b>'+f3(tgt*100)+' %</b> '+(settled?ok(near(frac,tgt,0.01,0.005)):'(아직 움직이는 중이라 견주지 않습니다)');}
+  else if(S.rb===S.rf)line+='</span><span>밀도가 같으면 부력과 무게가 같아 어디서나 가만히 있을 수 있습니다';
+  else line+='</span><span>블록이 액체보다 무거워 뜨지 못하고 바닥까지 가라앉습니다';
+  rows.push('<div class="row"><span>'+line+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+fN(S.t)+' s</b></span><span>아랫면의 높이(수면이 0) <b>'+sg3(S.y)+' m</b></span><span>속도 <b>'+sgs(S.vy)+' m/s</b></span></div>');
+  rows.push(endNote(S));
+  rd('r3',rows.join('')+tolRow('alg')+tolRow2('뜬 비율 줄은 두 값의 차이가 1 % 이내입니다(차이 0.005 이하면 같음).'));
+  out('b3o',fN(val('b3'))+' kg/m³');out('l3o',fN(val('l3'))+' kg/m³');
+}
+
+/* ═════════ 실험 4 : 좁아지는 관 속의 물 조각 ═════════ */
+var A1c=9e-4,PL4=1.0,DV4=30e-6,SLOW=0.1,XA=0.4,XB=0.6,NT=8000,DTM=4e-4;
+var D4={Q:1.8,a:3},F4={S:null,tab:null,tabA:0};
+function area4(x,A2){var t=(x-XA)/(XB-XA);t=Math.max(0,Math.min(1,t));return A1c+(A2-A1c)*t*t*(3-2*t);}
+function tab4(A2){if(F4.tab&&F4.tabA===A2)return F4.tab;var V=new Float64Array(NT+1),dx=PL4/NT;for(var i=0;i<NT;i++)V[i+1]=V[i]+area4((i+0.5)*dx,A2)*dx;F4.tab=V;F4.tabA=A2;return V;}
+function pos4(V,vol){if(vol<=0)return 0;if(vol>=V[NT])return PL4;var lo=0,hi=NT;while(hi-lo>1){var mid=(lo+hi)>>1;if(V[mid]<=vol)lo=mid;else hi=mid;}return (lo+(vol-V[lo])/(V[hi]-V[lo]))*PL4/NT;}
+function F4reset(){F4.S={t:0};}
+function F4step(h){F4.S.t+=h*SLOW;}
+function draw4(){
+  var g=G('c4',0.42,0.7),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F4.S;
+  var Qs=val('Q4')*1e-3,A2=val('a4')*1e-4,V=tab4(A2),Vt=V[NT];
+  var x0=24,hs=(W-48)/PL4,yc=Math.round(H*0.5),vsc=40/Math.sqrt(A1c/Math.PI);
+  function X(m){return x0+m*hs;}
+  function R(m){return Math.sqrt(area4(m,A2)/Math.PI)*vsc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var kmax=Math.floor(Qs*S.t/DV4),kmin=Math.ceil((Qs*S.t-Vt)/DV4),kk;
+  for(kk=kmin;kk<=kmax+1;kk++){
+    var vlo=Qs*S.t-kk*DV4,vhi=vlo+DV4;if(vhi<=0||vlo>=Vt)continue;
+    var xa=pos4(V,vlo),xb=pos4(V,vhi),pts=[],n=12,i;
+    for(i=0;i<=n;i++){var m=xa+(xb-xa)*i/n;pts.push([X(m),yc-R(m)]);}
+    x.beginPath();pts.forEach(function(p,j){if(j===0)x.moveTo(p[0],p[1]);else x.lineTo(p[0],p[1]);});
+    for(i=n;i>=0;i--){var m2=xa+(xb-xa)*i/n;x.lineTo(X(m2),yc+R(m2));}
+    x.closePath();x.globalAlpha=0.6;x.fillStyle=(((kk%2)+2)%2===0)?k.f:k.b;x.fill();x.globalAlpha=1;x.strokeStyle=k.card;x.lineWidth=1;x.stroke();}
+  x.strokeStyle=k.ink;x.lineWidth=3;
+  x.beginPath();for(var q=0;q<=80;q++){var m3=q/80;if(q===0)x.moveTo(X(m3),yc-R(m3));else x.lineTo(X(m3),yc-R(m3));}x.stroke();
+  x.beginPath();for(q=0;q<=80;q++){m3=q/80;if(q===0)x.moveTo(X(m3),yc+R(m3));else x.lineTo(X(m3),yc+R(m3));}x.stroke();
+  var st=[[0.2,'A'],[0.5,'B'],[0.8,'C']];
+  st.forEach(function(s){dashLine(x,X(s[0]),yc-52,X(s[0]),yc+52,k.d,1.5);lab(x,s[1],X(s[0]),yc-58,W,k.d,'c');});
+  var rows=[],isDef=numAt('Q4',D4.Q)&&numAt('a4',D4.a);
+  rows.push('<div class="row"><span>흐름률 Q = <b>'+f3(val('Q4'))+' L/s</b> = '+sci(Qs)+' m³/s</span><span>넓은 곳 A₁ = <b>9.00 cm²</b>, 좁은 곳 A₂ = <b>'+f3(A2*1e4)+' cm²</b></span><span>'+stateWord(isDef,'Q 1.8 L/s, A₂ 3 cm²')+'</span></div>');
+  rows.push('<div class="row"><span>조각 하나의 부피 <b>30 mL</b> → 넓은 곳에서 길이 = 부피 ÷ 넓이 = <b>'+f3(DV4/A1c*100)+' cm</b>, 좁은 곳에서 <b>'+f3(DV4/A2*100)+' cm</b></span></div>');
+  var vs=[],As=[];
+  st.forEach(function(s){var best=null,bd=9;for(kk=kmin;kk<=kmax+1;kk++){var vv=Qs*S.t-kk*DV4;if(vv<=DTM*Qs*2||vv>=Vt)continue;var p=pos4(V,vv);if(Math.abs(p-s[0])<bd){bd=Math.abs(p-s[0]);best=kk;}}
+    var v0=Qs*S.t-best*DV4,v1=Qs*(S.t-DTM)-best*DV4,xN=pos4(V,v0),xP=pos4(V,v1),vel=(xN-xP)/DTM,Am=area4((xN+xP)/2,A2);
+    vs.push(vel);As.push(Am);
+    rows.push('<div class="row"><span>자리 '+s[1]+'(관의 '+s[0]+' m) : 넓이 <b>'+f3(Am*1e4)+' cm²</b>, 조각이 가는 속력 <b>'+f3(vel)+' m/s</b>(0.4 ms 동안 간 거리 ÷ 0.4 ms)</span><span>A × v = <b>'+f3(Am*vel*1e3)+' L/s</b> '+ok(near(Am*vel,Qs,TOL_SIM,1e-7))+'</span></div>');});
+  rows.push('<div class="row"><span>속력의 비 v<sub>C</sub> ÷ v<sub>A</sub> = <b>'+f3(vs[2]/vs[0])+'</b>, 넓이의 비 A<sub>A</sub> ÷ A<sub>C</sub> = <b>'+f3(As[0]/As[2])+'</b> '+ok(near(vs[2]/vs[0],As[0]/As[2],TOL_SIM,1e-7))+'</span><span>지난 시간 <b>'+fN(S.t)+' s</b>(실제 흐름의 시간)</span></div>');
+  rd('r4',rows.join('')+tolRow2('A × v 와 Q 는 1 % 이내(속력을 짧은 시간 간격으로 잰 값이라서)에서 같으면 ✓ 입니다.'));
+  out('Q4o',f3(val('Q4'))+' L/s');out('a4o',f3(val('a4'))+' cm²');
+  out('st4','세로는 가로보다 '+f3(vsc/hs)+' 배 크게 그렸습니다.');
+}
+
+/* ═════════ 실험 5 : 좁아지는 관의 압력 ═════════ */
+var P1c=200e3,RHO=1000,D5={Q:1.8,a:3,z:0};
+function sm5(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
+function prof5(Q,A2,dz){
+  var Qs=Q*1e-3,dt=5e-5,s=0.1,P=P1c,dynS=0,grS=0,out5=[],next=0,zc=function(u){return dz*sm5((u-0.1)/0.8);};
+  function rec(){out5.push({s:s,P:P,A:area4(s,A2),v:Qs/area4(s,A2),z:zc(s),dyn:dynS,gr:grS});}
+  rec();next=1;
+  var guard=0;
+  while(s<0.9-1e-12&&guard<400000){guard++;
+    var v0=Qs/area4(s,A2),sP=s+v0*dt,vP=Qs/area4(sP,A2),sN=s+0.5*(v0+vP)*dt,v1=Qs/area4(sN,A2),ds=sN-s;
+    var a=(v1-v0)/dt,dP=-RHO*a*ds,dG=-RHO*GRAV*(zc(sN)-zc(s));
+    P+=dP+dG;dynS+=-dP;grS+=-dG;s=sN;
+    if(s>=0.1+0.025*next-1e-12){rec();next++;}}
+  return out5;}
+function draw5(){
+  var g=G('c5',0.66,1.0),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var Q=val('Q5'),a2=val('a5'),dz=val('z5'),A2=a2*1e-4,pf=prof5(Q,A2,dz);
+  var P0=101325,heads=pf.map(function(o){return (o.P-P0)/(RHO*GRAV);}),hmax=Math.max.apply(null,heads);
+  var x0=26,hs=(W-52)/1.0,yb=H-52,vz=70,rsc=34/Math.sqrt(A1c/Math.PI);
+  var pxm=Math.min(18,(yb-30-0.5*vz-36)/Math.max(hmax,1));
+  function X(m){return x0+m*hs;}
+  function ZC(m){return dz*sm5((m-0.1)/0.8);}
+  function YC(m){return yb-ZC(m)*vz;}
+  function R(m){return Math.sqrt(area4(m,A2)/Math.PI)*rsc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var idx=[0,8,16,24,32];
+  idx.forEach(function(i){var o=pf[i],cx=X(o.s),yc=YC(o.s),top=yc-heads[i]*pxm;
+    x.globalAlpha=0.4;x.fillStyle=k.b;x.fillRect(cx-6,top,12,yc-R(o.s)-top);x.globalAlpha=1;
+    x.strokeStyle=k.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(cx-6,top-8);x.lineTo(cx-6,yc-R(o.s));x.moveTo(cx+6,top-8);x.lineTo(cx+6,yc-R(o.s));x.stroke();
+    lab(x,fx((o.P-P0)/1000,1)+' kPa',cx,top-12,W,k.b,'c');});
+  x.strokeStyle=k.b;x.lineWidth=1.4;x.setLineDash([4,4]);x.beginPath();pf.forEach(function(o,i){var px=X(o.s),py=YC(o.s)-heads[i]*pxm;if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();x.setLineDash([]);
+  x.fillStyle=k.d;x.globalAlpha=0.35;x.beginPath();for(var q=0;q<=80;q++){var m=q/80;var px2=X(m),py2=YC(m)-R(m);if(q===0)x.moveTo(px2,py2);else x.lineTo(px2,py2);}
+  for(q=80;q>=0;q--){m=q/80;x.lineTo(X(m),YC(m)+R(m));}x.closePath();x.fill();x.globalAlpha=1;
+  x.strokeStyle=k.ink;x.lineWidth=2.5;x.beginPath();for(q=0;q<=80;q++){m=q/80;if(q===0)x.moveTo(X(m),YC(m)-R(m));else x.lineTo(X(m),YC(m)-R(m));}x.stroke();
+  x.beginPath();for(q=0;q<=80;q++){m=q/80;if(q===0)x.moveTo(X(m),YC(m)+R(m));else x.lineTo(X(m),YC(m)+R(m));}x.stroke();
+  arrow(x,X(0.0)+2,yb+R(0)+22,X(0.0)+34,yb+R(0)+22,k.f,2.4,6);lab(x,'흐름',X(0.0)+38,yb+R(0)+26,W,k.f,'l');
+  lab(x,'넓은 곳 '+fx(pf[0].v,2)+' m/s',X(0.1),yb+R(0.1)+fs+8,W,k.soft,'c');lab(x,'좁은 곳 '+fx(pf[32].v,2)+' m/s',X(0.9),YC(0.9)+R(0.9)+fs+8,W,k.soft,'c');
+  var rows=[],isDef=numAt('Q5',D5.Q)&&numAt('a5',D5.a)&&numAt('z5',D5.z);
+  var f1=pf[0],f2=pf[32],Pb=P1c+0.5*RHO*(f1.v*f1.v-f2.v*f2.v)-RHO*GRAV*(f2.z-f1.z);
+  rows.push('<div class="row"><span>흐름률 Q = <b>'+f3(Q)+' L/s</b>, A₁ = <b>9.00 cm²</b>, A₂ = <b>'+f3(a2)+' cm²</b>, 좁은 곳이 넓은 곳보다 높은 만큼 Δz = <b>'+sg(dz,1)+' m</b></span><span>'+stateWord(isDef,'Q 1.8 L/s, A₂ 3 cm², Δz 0')+'</span></div>');
+  rows.push('<div class="row"><span>넓은 곳(길 위 0.1 m) : 속력 v₁ = Q ÷ A₁ = <b>'+f3(f1.v)+' m/s</b>, 압력 <b>'+fx(P1c/1000,1)+' kPa</b>(주어진 값, 계기 압력 '+fx((P1c-P0)/1000,1)+' kPa)</span></div>');
+  rows.push('<div class="row"><span>좁은 곳(길 위 0.9 m) : 속력 v₂ = Q ÷ A₂ = <b>'+f3(f2.v)+' m/s</b>, 높이 <b>'+sg(f2.z,2)+' m</b></span></div>');
+  rows.push('<div class="row"><span>길을 쪼개 더한 압력의 변화 : 속력이 변하는 몫(질량 × 가속도) <b>−'+fx(f2.dyn/1000,2)+' kPa</b>, 높이 몫(중력) <b>'+sg(-f2.gr/1000,2)+' kPa</b> → 좁은 곳 압력 <b>'+fx(f2.P/1000,2)+' kPa</b></span></div>');
+  rows.push('<div class="row"><span>베르누이 식의 값 P₁ + ½ρ(v₁² − v₂²) − ρ g Δz = <b>'+fx(Pb/1000,2)+' kPa</b></span><span>두 값의 견줌 '+ok(near(f2.P,Pb,1e-3,5))+'</span></div>');
+  var E1=f1.P+0.5*RHO*f1.v*f1.v+RHO*GRAV*f1.z,E2=f2.P+0.5*RHO*f2.v*f2.v+RHO*GRAV*f2.z;
+  rows.push('<div class="row"><span>P + ½ρv² + ρ g z : 넓은 곳 <b>'+fx(E1/1000,2)+' kPa</b>, 좁은 곳 <b>'+fx(E2/1000,2)+' kPa</b> '+ok(near(E2,E1,1e-3,5))+'</span></div>');
+  var low=f2.P<P0;
+  rows.push('<div class="row"><span>좁은 곳의 압력은 대기압 '+fx(P0/1000,1)+' kPa 보다 <b>'+(low?'낮습니다(압력 관이 서지 못하는 범위입니다)':'높습니다(압력 관에 물기둥이 섭니다)')+'</b>.</span></div>');
+  if(Math.abs(dz)<1e-9&&a2<9){var dh=(f1.P-f2.P)/(RHO*GRAV),Qp=A2*Math.sqrt(2*GRAV*dh/(1-Math.pow(A2/A1c,2)));
+    rows.push('<div class="row"><span>두 압력 관의 물기둥 높이 차 Δh = <b>'+f3(dh)+' m</b> → 벤투리 식 Q = A₂ √(2 g Δh ÷ (1 − (A₂÷A₁)²)) = <b>'+f3(Qp*1e3)+' L/s</b></span><span>처음 Q <b>'+f3(Q)+' L/s</b> '+ok(near(Qp,Q*1e-3,2e-3,1e-7))+'</span></div>');}
+  else rows.push('<div class="row"><span>'+(a2>=9?'넓이가 같아 압력 차이가 없으므로 높이 차로 흐름률을 읽을 수 없습니다.':'높이 차가 0 이 아니면 압력 관의 높이 차에 높이 몫이 섞여 위 식을 그대로 쓸 수 없습니다(Δz = 0 으로 놓으면 읽습니다).')+'</span></div>');
+  rd('r5',rows.join('')+tolRow2('조각 합과 식의 견줌은 두 압력의 차이가 식 값의 0.1 % 이내(차이 5 Pa 이하면 같음), 벤투리 줄은 0.2 % 이내입니다.'));
+  out('Q5o',f3(Q)+' L/s');out('a5o',f3(a2)+' cm²');out('z5o',sg(dz,1)+' m');
+  out('st5','압력 관의 점선은 물기둥 윗면을 이은 선입니다. 세로 눈금은 가로와 다릅니다.');
+}
+
+/* ═════════ 실험 6 : 수조 옆구리 구멍에서 나가는 물줄기 ═════════ */
+var TANK6=2.0,SPAWN6=0.05,D6={h:0.6,r:0.01},F6={S:null};
+function jet6(h,r){return Math.sqrt(2*GRAV*h/(1-r*r));}
+function F6reset(){F6.S={t:0,drops:[],acc:0,land:null,hold:0};
+  var n=Math.round(1.0/HSTEP);for(var i=0;i<n;i++)F6step(HSTEP);F6.S.t=0;}
+function F6step(h){var S=F6.S,hh=val('h6'),rr=val('q6'),v=jet6(hh,rr),H0=TANK6-hh;
+  S.t+=h;S.acc+=h;
+  while(S.acc>=SPAWN6){S.acc-=SPAWN6;S.drops.push({x:0,y:H0,vx:v,vy:0});}
+  var keep=[];
+  S.drops.forEach(function(d){var yp=d.y,xp=d.x;d.y+=d.vy*h-0.5*GRAV*h*h;d.vy-=GRAV*h;d.x+=d.vx*h;
+    if(d.y<=0){S.land=xp+(d.x-xp)*yp/(yp-d.y);}else keep.push(d);});
+  S.drops=keep;}
+function fall6(hh){var dt=1e-5,t=0,d=0,v=0;while(true){var dn=d+v*dt+0.5*GRAV*dt*dt,vn=v+GRAV*dt;if(dn>=hh){var f=(hh-d)/(dn-d);return v+(vn-v)*f;}d=dn;v=vn;t+=dt;}}
+function scan6(r){var best=0,bh=0;for(var hh=0.05;hh<=1.951;hh+=0.01){var xx=jet6(hh,r)*Math.sqrt(2*(TANK6-hh)/GRAV);if(xx>best){best=xx;bh=hh;}}return {h:bh,x:best};}
+function draw6(){
+  var g=G('c6',0.5,0.85),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F6.S;
+  var hh=val('h6'),rr=val('q6'),v=jet6(hh,rr),H0=TANK6-hh;
+  var pxm=Math.min((W-30)/3.4,(H-34)/2.2),tw=0.5,tx0=12,tx1=tx0+tw*pxm,yF=H-20,yW=yF-TANK6*pxm,yh=yW+hh*pxm;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.globalAlpha=0.3;x.fillStyle=k.f;x.fillRect(tx0,yW,tx1-tx0,yF-yW);x.globalAlpha=1;
+  x.strokeStyle=k.ink;x.lineWidth=3;x.beginPath();x.moveTo(tx0,yW-10);x.lineTo(tx0,yF);x.lineTo(W-6,yF);x.moveTo(tx1,yW-10);x.lineTo(tx1,yh-5);x.moveTo(tx1,yh+5);x.lineTo(tx1,yF);x.stroke();
+  dashLine(x,tx0,yW,tx1,yW,k.f,1.4);
+  x.fillStyle=k.b;S.drops.forEach(function(d){x.beginPath();x.arc(tx1+d.x*pxm,yF-d.y*pxm,3,0,7);x.fill();});
+  if(S.land!==null){var lx=tx1+S.land*pxm;x.fillStyle=k.bad;x.beginPath();x.moveTo(lx,yF-2);x.lineTo(lx-6,yF-12);x.lineTo(lx+6,yF-12);x.closePath();x.fill();lab(x,fx(S.land,2)+' m',lx,yF-16,W,k.bad,'c');}
+  dashLine(x,tx1+4,yW,tx1+4,yh,k.soft,1);lab(x,'h = '+fx(hh,2)+' m',tx1+10,(yW+yh)/2+4,W,k.soft,'l');
+  dashLine(x,tx1+4,yh,tx1+4,yF,k.soft,1);
+  var rows=[],isDef=numAt('h6',D6.h)&&numAt('q6',D6.r),v0=Math.sqrt(2*GRAV*hh),vf=fall6(hh),xp=v*Math.sqrt(2*H0/GRAV),sc=scan6(rr);
+  rows.push('<div class="row"><span>구멍의 깊이 h = <b>'+fx(hh,2)+' m</b>, 구멍의 바닥에서의 높이 H = 2.0 − h = <b>'+fx(H0,2)+' m</b>, 구멍 넓이 ÷ 수조 단면적 r = <b>'+fx(rr,2)+'</b></span><span>'+stateWord(isDef,'h 0.60 m, r 0.01')+'</span></div>');
+  rows.push('<div class="row"><span>구멍 속력 v = √(2 g h ÷ (1 − r²)) = <b>'+f3(v)+' m/s</b></span><span>수면이 내려가는 속력 u = r v = <b>'+f3(rr*v)+' m/s</b></span></div>');
+  rows.push('<div class="row"><span>수면이 가만히 있다고 본 값 √(2 g h) = <b>'+f3(v0)+' m/s</b>(r = 0 일 때와 같은 식), 구멍 속력 ÷ 이 값 = <b>'+fx(v/v0,4)+'</b></span></div>');
+  rows.push('<div class="row"><span>돌이 높이 h 를 떨어져 얻는 속력(움직임으로 계산) = <b>'+f3(vf)+' m/s</b></span><span>√(2 g h) <b>'+f3(v0)+' m/s</b> '+ok(near(vf,v0,1e-3,1e-4))+'</span></div>');
+  rows.push('<div class="row"><span>식으로 예측한 닿는 거리 x = v √(2 H ÷ g) = <b>'+f3(xp)+' m</b></span><span>물방울이 바닥에 닿은 가장 최근 자리 '+(S.land===null?'<b>아직 없음</b>':'<b>'+f3(S.land)+' m</b> '+ok(near(S.land,xp,0.01,0.005)))+'</span></div>');
+  rows.push('<div class="row"><span>구멍의 깊이를 0.05 m 부터 1.95 m 까지 0.01 m 씩 옮겨 훑으면 가장 멀리 닿는 깊이는 <b>'+fx(sc.h,2)+' m</b>(이때 닿는 거리 <b>'+f3(sc.x)+' m</b>)입니다. 지금 깊이의 거리는 그 <b>'+f3(xp/sc.x*100)+' %</b> 입니다.</span></div>');
+  rows.push('<div class="row"><span>앞의 식으로는 h = H = '+fx(TANK6/2,2)+' m 에서 가장 멀리(x = T ÷ √(1 − r²) = <b>'+f3(TANK6/Math.sqrt(1-rr*rr))+' m</b>)</span><span>훑어본 깊이 <b>'+fx(sc.h,2)+' m</b>, 거리 <b>'+f3(sc.x)+' m</b> '+ok(near(sc.h,TANK6/2,0.01,0.011)&&near(sc.x,TANK6/Math.sqrt(1-rr*rr),1e-3,1e-3))+'</span></div>');
+  rd('r6',rows.join('')+tolRow2('돌 낙하와 닿는 자리는 식 값의 1 % 이내(낙하는 0.1 %), 가장 멀리 가는 자리는 깊이 0.01 m 이내·거리 0.1 % 이내입니다. 닿는 자리는 가장 최근에 바닥에 닿은 물방울의 값입니다.'));
+  out('h6o',fx(hh,2)+' m');out('q6o',fx(rr,2));
+}
+
+/* ═════════ 실험 7 : 유압잭으로 짐 들기 ═════════ */
+var A1p=5e-4,STROKE7=0.30,MAG7=8,SL7=0.1,D7={F:200,k:40,m:500},F7={S:null};
+function F7reset(){F7.S={x2:0,v2:0,t:0,over:false,hold:0,F:val('F7'),k:val('k7'),M:val('m7')};}
+function F7step(h){var S=F7.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F7reset();return;}
+  var dt=h*SL7,P=S.F/A1p,F2=P*A1p*S.k,net=F2-S.M*GRAV;
+  if(net<=0&&S.x2<=0){S.t+=dt;return;}
+  var a=net/S.M,xn=S.x2+S.v2*dt+0.5*a*dt*dt;
+  if(xn*S.k>=STROKE7){var xe=STROKE7/S.k,dx=xe-S.x2;S.v2=Math.sqrt(S.v2*S.v2+2*a*dx);S.x2=xe;S.over=true;S.t+=dt;return;}
+  S.x2=xn;S.v2+=a*dt;S.t+=dt;}
+function draw7(){
+  var g=G('c7',0.62,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F7.S;
+  var F1=S.F,kk=S.k,M=S.M,P=F1/A1p,F2=P*A1p*kk,Wt=M*GRAV;
+  var r1=9,r2=Math.min(r1*Math.sqrt(kk),Math.max(30,W*0.2)),c1=Math.round(W*0.16),c2=Math.round(W*0.62),yB=H-34,SC=170,yTop=44;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var x1=S.x2*kk,y1=110+x1*SC,y2=yB-90-S.x2*SC*MAG7;
+  x.globalAlpha=0.3;x.fillStyle=k.b;
+  x.fillRect(c1-r1,y1,2*r1,yB-y1);x.fillRect(c2-r2,y2,2*r2,yB-y2);x.fillRect(c1-r1,yB-24,(c2+r2)-(c1-r1),24);
+  x.globalAlpha=1;
+  x.strokeStyle=k.ink;x.lineWidth=3;x.beginPath();
+  x.moveTo(c1-r1,yTop);x.lineTo(c1-r1,yB);x.lineTo(c2+r2,yB);x.lineTo(c2+r2,yTop);
+  x.moveTo(c1+r1,yTop);x.lineTo(c1+r1,yB-24);x.lineTo(c2-r2,yB-24);x.lineTo(c2-r2,yTop);x.stroke();
+  x.fillStyle=k.ink;x.fillRect(c1-r1,y1-8,2*r1,8);x.fillRect(c2-r2,y2-8,2*r2,8);
+  var bw=2*r2-8,bh=28,by=y2-8-bh;
+  x.fillStyle=k.p;x.globalAlpha=0.35;x.fillRect(c2-bw/2,by,bw,bh);x.globalAlpha=1;x.strokeStyle=k.p;x.lineWidth=1.5;x.strokeRect(c2-bw/2,by,bw,bh);
+  x.textAlign='center';x.fillStyle=k.ink;x.fillText(fN(M)+' kg',c2,by+bh/2+4);
+  var l1=10+50*Math.min(1,F1/400);
+  if(F1>0){arrow(x,c1,y1-8-4-l1,c1,y1-8-4,k.f,3,7);lab(x,'F₁ = '+fN(F1)+' N',c1+r1+14,y1-8-4-l1/2,W,k.f,'l');}
+  var pxN=60/Math.max(F2,Wt,1),lw=Wt*pxN,l2=F2*pxN;
+  if(fa(x,c2-r2/2,by-lw-4,0,lw,k.p,3))lab(x,'무게 '+fN(Wt)+' N',c2-r2-8,by-lw/2,W,k.p,'r');
+  if(fa(x,c2+r2/2,y2+l2+4,0,-l2,k.b,3))lab(x,'F₂ = '+fN(F2)+' N',c2-r2-8,y2+l2/2+8,W,k.b,'r');
+  lab(x,'작은 피스톤',c1,yB+fs+8,W,k.soft,'c');lab(x,'큰 피스톤',c2,yB+fs+8,W,k.soft,'c');
+  var rows=[],isDef=numAt('F7',D7.F)&&numAt('k7',D7.k)&&numAt('m7',D7.m),net=F2-Wt,Fmin=Wt/kk;
+  rows.push('<div class="row"><span>작은 피스톤 A₁ = <b>5.00 cm²</b>을 누르는 힘 F₁ = <b>'+fN(F1)+' N</b> → 액체의 압력 P = F₁ ÷ A₁ = <b>'+f3(P/1000)+' kPa</b></span><span>'+stateWord(isDef,'200 N, 넓이 비 40, 짐 500 kg')+'</span></div>');
+  rows.push('<div class="row"><span>큰 피스톤 A₂ = A₁ × '+fN(kk)+' = <b>'+f3(A1p*kk*1e4)+' cm²</b>, 압력이 위로 미는 힘 F₂ = P × A₂ = <b>'+fN(F2)+' N</b></span><span>F₁ × (A₂ ÷ A₁) = <b>'+fN(F1*kk)+' N</b> '+ok(near(F2,F1*kk,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rows.push('<div class="row"><span>짐의 무게 M g = <b>'+fN(Wt)+' N</b>, 힘의 합 F₂ − M g = <b>'+sg3(net)+' N</b>'+(net>0?' → 가속도 <b>'+f3(net/M)+' m/s²</b>(위로)':' → <b>안 올라감</b>: 이 힘으로는 짐이 올라가지 못합니다. 필요한 F₁ = M g ÷ (A₂ ÷ A₁) = <b>'+fN(Fmin)+' N</b> 보다 커야 합니다'+(Fmin>400?'(막대의 끝 400 N 으로도 모자랍니다)':''))+'</span></div>');
+  rows.push('<div class="row"><span>작은 피스톤이 내려간 거리 x₁ = <b>'+f3(x1*1000)+' mm</b>, 큰 피스톤이 올라간 거리 x₂ = <b>'+f3(S.x2*1000)+' mm</b></span><span>'+(S.x2>0?'x₁ ÷ x₂ = <b>'+f3(x1/S.x2)+'</b>, A₂ ÷ A₁ = <b>'+fN(kk)+'</b> '+ok(near(x1/S.x2,kk,TOL_ALG,FLOOR_ALG)):(net>0?'아직 움직이지 않았습니다':'움직이지 않았습니다(안 올라감)'))+'</span><span>지난 시간 <b>'+f3(S.t)+' s</b></span></div>');
+  if(S.x2>0){var Win=F1*x1,Wout=M*GRAV*S.x2+0.5*M*S.v2*S.v2;
+    rows.push('<div class="row"><span>들인 일 F₁ x₁ = <b>'+f3(Win)+' J</b></span><span>큰 쪽이 한 일(짐을 올린 몫 M g x₂ + 운동에너지 ½ M v²) = <b>'+f3(Wout)+' J</b> '+ok(near(Win,Wout,TOL_SIM,1e-6))+'</span></div>');}
+  if(S.over)rows.push('<div class="row"><span>작은 피스톤이 끝(0.30 m)까지 내려가 두 피스톤이 함께 멈췄습니다. 잠시 뒤 처음부터 다시 시작합니다.</span></div>');
+  rd('r7',rows.join('')+tolRow('alg')+tolRow2('일의 줄은 들인 일의 '+pc(TOL_SIM)+' % 이내입니다.'));
+  out('F7o',fN(val('F7'))+' N');out('k7o',fN(val('k7')));out('m7o',fN(val('m7'))+' kg');
+}
+
+/* ═════════ 실험 8 : 가는 유리관 속의 물 ═════════ */
+var GAM=0.073,RHOW=1000,D8={r:0.5};
+function capH(rm){return 2*GAM/(RHOW*GRAV*rm);}
+function draw8(){
+  var g=G('c8',0.55,0.85),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var rmm=val('a8'),rm=rmm*1e-3,h=capH(rm),hmm=h*1000;
+  var yb=H-24,top=18,sc=(yb-top-110)/300,cx=Math.round(W*0.5),bw=Math.min(W*0.6,260);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var yS=yb-50;
+  x.globalAlpha=0.3;x.fillStyle=k.b;x.fillRect(cx-bw/2,yS,bw,yb-yS);x.globalAlpha=1;
+  x.strokeStyle=k.ink;x.lineWidth=3;x.beginPath();x.moveTo(cx-bw/2,yS-30);x.lineTo(cx-bw/2,yb);x.lineTo(cx+bw/2,yb);x.lineTo(cx+bw/2,yS-30);x.stroke();
+  dashLine(x,cx-bw/2,yS,cx-12,yS,k.b,1.5);lab(x,'바깥 수면',cx-bw/2+6,yS+fs+4,W,k.b,'l');
+  var tw=12,tY=yS-hmm*sc;
+  x.globalAlpha=0.45;x.fillStyle=k.b;x.fillRect(cx-tw/2,tY,tw,yb-60-tY);x.globalAlpha=1;
+  x.strokeStyle=k.d;x.lineWidth=3;x.beginPath();x.moveTo(cx-tw/2-2,top);x.lineTo(cx-tw/2-2,yb-60);x.moveTo(cx+tw/2+2,top);x.lineTo(cx+tw/2+2,yb-60);x.stroke();
+  var t;for(t=0;t<=300;t+=50){var ty=yS-t*sc;x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(cx+tw/2+8,ty);x.lineTo(cx+tw/2+16,ty);x.stroke();lab(x,t+' mm',cx+tw/2+20,ty+4,W,k.soft,'l');}
+  x.strokeStyle=k.bad;x.lineWidth=2;x.beginPath();x.moveTo(cx-tw/2-14,tY);x.lineTo(cx-tw/2-4,tY);x.stroke();
+  lab(x,'h = '+f3(hmm)+' mm',cx-tw/2-18,tY+4,W,k.bad,'r');
+  var K=tw/(2*rmm*sc);
+  var rows=[],isDef=numAt('a8',D8.r);
+  var pull=GAM*2*Math.PI*rm,wt=RHOW*GRAV*Math.PI*rm*rm*h,hh=capH(rm/2);
+  rows.push('<div class="row"><span>관의 안쪽 반지름 r = <b>'+f3(rmm)+' mm</b>, 둘레 2πr = <b>'+f3(2*Math.PI*rmm)+' mm</b></span><span>'+stateWord(isDef,'r 0.50 mm')+'</span></div>');
+  rows.push('<div class="row"><span>물의 표면장력 γ = <b>0.073 N/m</b>, 밀도 ρ = <b>1000 kg/m³</b>, g = 9.8 m/s², 접촉각 0</span></div>');
+  rows.push('<div class="row"><span>올라간 높이 h = 2γ ÷ (ρ g r) = <b>'+f3(hmm)+' mm</b></span></div>');
+  rows.push('<div class="row"><span>표면장력이 끌어올리는 힘 γ × 2πr = <b>'+f3(pull)+' N</b></span><span>물기둥의 무게 ρ g π r² h = <b>'+f3(wt)+' N</b> '+ok(near(wt,pull,TOL_ALG,1e-12))+'</span></div>');
+  rows.push('<div class="row"><span>반지름을 절반으로 하면 h = <b>'+f3(hh*1000)+' mm</b>, 지금 높이의 <b>'+f3(hh/h)+'</b> 배 '+ok(near(hh/h,2,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  var hr=h/rm;rows.push('<div class="row"><span>높이 ÷ 반지름 = <b>'+f3(hr)+'</b> '+(hr>=10?'(10 이상이라 가장자리 휘어짐을 무시한 가정이 잘 맞습니다)':'<b>주의</b>: 10 보다 작아서 가장자리의 휘어짐을 무시한 가정이 약합니다. 이 굵기의 높이는 실제와 상당히 다를 수 있습니다')+'</span></div>');
+  rows.push('<div class="row"><span>'+(hmm<1?'이 굵기에서는 높이가 1 mm 도 안 되어 눈으로 구별하기 어렵습니다.':'물기둥의 높이는 눈금으로 읽을 수 있는 크기입니다.')+'</span></div>');
+  rd('r8',rows.join('')+tolRow('alg'));
+  out('a8o',f3(rmm)+' mm');out('st8','그림의 관 굵기는 실제의 '+fN(K)+' 배로 그렸습니다. 높이 눈금(mm)은 실제 비율입니다.');
+}
+
+/* ── 상자 만들기 ── */
+bindIn(['F1','A1'],draw1);
+$('p1d').addEventListener('click',function(){setv('F1',600);setv('A1',400);draw1();});
+$('p1e').addEventListener('click',function(){setv('F1',600);setv('A1',3000);draw1();});
+$('p1f').addEventListener('click',function(){setv('F1',600);setv('A1',1);draw1();});
+$('p1g').addEventListener('click',function(){setv('F1',10);setv('A1',0.001);draw1();});
+bindIn(['h2','d2','p02'],draw2);
+$('p2d').addEventListener('click',function(){setv('h2',D2.h);setv('d2',D2.rho);setv('p02',D2.p0);draw2();});
+$('p2e').addEventListener('click',function(){setv('d2',800);draw2();});
+$('p2f').addEventListener('click',function(){setv('d2',13600);draw2();});
+$('p2g').addEventListener('click',function(){setv('p02',0);draw2();});
+bindIn(['b3','l3'],function(){F3reset();draw3();});
+var S3=new Sim({canvas:'c3',step:F3step,draw:draw3});
+function F3def(){setv('b3',D3.rb);setv('l3',D3.rf);}
+wireBtns(S3,['p3a','p3b','p3c','p3d'],F3reset,F3def);F3reset();
+$('p3e').addEventListener('click',function(){setv('b3',917);setv('l3',1000);F3reset();draw3();});
+$('p3f').addEventListener('click',function(){setv('b3',7850);setv('l3',1000);F3reset();draw3();});
+$('p3g').addEventListener('click',function(){setv('b3',7850);setv('l3',13600);F3reset();draw3();});
+bindIn(['Q4','a4'],function(){F4reset();draw4();});
+var S4=new Sim({canvas:'c4',step:F4step,draw:draw4});
+function F4def(){setv('Q4',D4.Q);setv('a4',D4.a);}
+wireBtns(S4,['p4a','p4b','p4c','p4d'],F4reset,F4def);F4reset();
+bindIn(['Q5','a5','z5'],draw5);
+$('p5d').addEventListener('click',function(){setv('Q5',D5.Q);setv('a5',D5.a);setv('z5',D5.z);draw5();});
+bindIn(['h6','q6'],function(){F6reset();draw6();});
+var S6=new Sim({canvas:'c6',step:F6step,draw:draw6});
+function F6def(){setv('h6',D6.h);setv('q6',D6.r);}
+wireBtns(S6,['p6a','p6b','p6c','p6d'],F6reset,F6def);F6reset();
+bindIn(['F7','k7','m7'],function(){F7reset();draw7();});
+var S7=new Sim({canvas:'c7',step:F7step,draw:draw7});
+function F7def(){setv('F7',D7.F);setv('k7',D7.k);setv('m7',D7.m);}
+wireBtns(S7,['p7a','p7b','p7c','p7d'],F7reset,F7def);F7reset();
+bindIn(['a8'],draw8);
+$('p8d').addEventListener('click',function(){setv('a8',D8.r);draw8();});
+
+/* ── 본문 속 숫자 : 계산에서 받아 쓴다 ── */
+(function(){
+  var P0d=D1.F/(D1.A*1e-4);out('n1p',f3(P0d/1000));out('n1s',f3(600/(3000*1e-4)/1000));out('n1x',f3(10/(0.001*1e-4)/P0d));
+  out('n2a',fx(13600*GRAV*0.760/1000,1));out('n2w',f3(13600*0.760/1000));
+  out('n2p',fx((D2.p0*1000+D2.rho*GRAV*D2.h)/1000,1));out('n2m',f3(13600/1000));
+  out('n3T',String(T3));out('n3r',f3(D3.rb/D3.rf*100)+' %');out('n3s',f3(7850/13600*100)+' %');
+  out('n4a',f3(D4.Q*1e-3/A1c));out('n4b',f3(D4.Q*1e-3/(D4.a*1e-4)));
+  var p5=prof5(D5.Q,D5.a*1e-4,D5.z),l5=p5[p5.length-1];out('n5p',fx(l5.P/1000,1));out('n5d',fx((P1c-l5.P)/1000,1));out('n5z',f3(RHO*GRAV*1/1000));
+  out('n6v',f3(jet6(D6.h,D6.r)));out('n6x',f3(jet6(D6.h,D6.r)*Math.sqrt(2*(TANK6-D6.h)/GRAV)));out('n6h',fx(scan6(D6.r).h,2));
+  out('n7f',fN(D7.F*D7.k));out('n7w',fN(D7.m*GRAV));out('n7x',f3(STROKE7/D7.k*1000));out('n7w2',fN(1500*GRAV));out('n7f2',fN(D7.F*D7.k));out('n7fm',fx(1500*GRAV/D7.k,1));out('n7fc',String(Math.floor(1500*GRAV/D7.k)+1));var k7m=D7.m*GRAV/D7.F;out('n7km',fx(k7m,1));out('n7f25',fN(D7.F*25));out('n7x25',f3(STROKE7/25*1000));
+  out('n8h',f3(capH(D8.r*1e-3)*1000));out('n8h2',f3(capH(D8.r*0.5e-3)*1000));
+})();
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(m\/s|m\/s²|km\/h|m|s|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 쉼표를 빼고 숫자만 붙여 적어 주세요(1,830 이 아니라 1830).'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+
+function buildAllEx(){
+  var A=[];
+  /* 1 · 압력 */
+  (function(){var F=480,a=12,P=F/(a*1e-4)/1000;
+    A.push({k:'num',ref:'§1 · 허용 오차 ±0.5',q:'면을 수직으로 누르는 힘이 '+F+' N 이고 힘이 닿은 면의 넓이가 '+a+' cm² 입니다. 압력은 몇 kPa 입니까?',ans:P,tol:0.5,
+      why:'넓이를 m² 로 바꿉니다. '+a+' cm² = '+a+' × 10⁻⁴ m² = '+f3(a*1e-4)+' m². 압력 P = F ÷ A = '+F+' ÷ '+f3(a*1e-4)+' = '+f3(P*1000)+' Pa = <b>'+f3(P)+' kPa</b> 입니다.',okm:'압력 = 힘 ÷ 넓이 입니다.'});})();
+  /* 2 · 깊이 */
+  (function(){var rho=1025,h=30,P=rho*GRAV*h/1000;
+    A.push({k:'num',ref:'§2 · 허용 오차 ±0.1',q:'바닷물(밀도 '+rho+' kg/m³)의 수면 아래 '+h+' m 에서 계기 압력은 몇 kPa 입니까? (g = 9.8 m/s²)',ans:P,tol:0.1,
+      why:'계기 압력은 대기압을 뺀 값 ρ g h 입니다. '+rho+' × 9.8 × '+h+' = '+f3(rho*GRAV*h)+' Pa = <b>'+f3(P)+' kPa</b> 입니다. 절대 압력은 여기에 대기압 101.3 kPa 를 더한 '+f3(P+101.3)+' kPa 입니다.',okm:'계기 압력 = ρ g h 입니다.'});})();
+  /* 3 · 얼음이 물 위로 나온 비율 */
+  (function(){var ri=917,rw=1000,v=(1-ri/rw)*100;
+    A.push({k:'num',ref:'§3 · 허용 오차 ±0.1',q:'밀도 '+ri+' kg/m³ 인 얼음 덩어리가 밀도 '+rw+' kg/m³ 인 물에 가만히 떠 있습니다. 얼음 부피의 몇 %가 수면 위로 나와 있습니까?',ans:v,tol:0.1,
+      why:'떠서 가만히 있으면 부력 = 무게이고, 잠긴 비율 V잠김 ÷ V = ρ얼음 ÷ ρ물 = '+ri+' ÷ '+rw+' = '+f3(ri/rw*100)+' % 입니다. 수면 위로 나온 비율은 100 − '+f3(ri/rw*100)+' = <b>'+f3(v)+' %</b> 입니다.',okm:'잠긴 비율 = 두 밀도의 비 입니다.'});})();
+  /* 4 · 호스 끝을 좁히기 */
+  (function(){var d1=4.0,d2=1.0,v1=1.5,v2=v1*Math.pow(d1/d2,2);
+    A.push({k:'num',ref:'§4 · 허용 오차 ±0.05',q:'안지름 '+f3(d1)+' cm 인 호스에서 물이 속력 '+f3(v1)+' m/s 로 흐릅니다. 호스 끝을 안지름 '+f3(d2)+' cm 로 좁히면 끝에서 물의 속력은 몇 m/s 입니까? (물은 비압축, 흐름은 정상이라고 둡니다)',ans:v2,tol:0.05,
+      why:'둥근 관의 넓이는 지름의 제곱에 비례합니다. A₁ ÷ A₂ = ('+f3(d1)+' ÷ '+f3(d2)+')² = '+f3(Math.pow(d1/d2,2))+'. 연속 방정식 A₁ v₁ = A₂ v₂ 에서 v₂ = v₁ × A₁ ÷ A₂ = '+f3(v1)+' × '+f3(Math.pow(d1/d2,2))+' = <b>'+f3(v2)+' m/s</b> 입니다.',okm:'넓이가 1/16 이 되면 속력은 16 배입니다.'});})();
+  /* 5 · 베르누이 */
+  (function(){var P1=180,v1=1.2,v2=4.8,P2=P1-0.5*1000*(v2*v2-v1*v1)/1000;
+    A.push({k:'num',ref:'§5 · 허용 오차 ±0.05',q:'수평한 관에서 물(점성 없음)이 흐릅니다. 넓은 곳의 압력은 '+P1+' kPa, 속력은 '+f3(v1)+' m/s 이고, 좁은 곳의 속력은 '+f3(v2)+' m/s 입니다. 좁은 곳의 압력은 몇 kPa 입니까?',ans:P2,tol:0.05,
+      why:'높이가 같으므로 P + ½ρv² 이 같습니다. P₂ = P₁ + ½ρ(v₁² − v₂²) = '+P1+' kPa + ½ × 1000 × ('+f3(v1*v1)+' − '+f3(v2*v2)+') Pa = '+P1+' kPa − '+f3(0.5*1000*(v2*v2-v1*v1)/1000)+' kPa = <b>'+f3(P2)+' kPa</b> 입니다. 빨라진 곳의 압력이 낮아졌습니다.',okm:'속력이 커진 만큼 압력이 내려갑니다.'});})();
+  /* 6 · 토리첼리 */
+  (function(){var h=1.8,v=Math.sqrt(2*GRAV*h);
+    A.push({k:'num',ref:'§6 · 허용 오차 ±0.01',q:'수면 아래 '+f3(h)+' m 에 작은 구멍이 뚫린 큰 수조에서 물이 나옵니다. 구멍을 나오는 물의 속력은 몇 m/s 입니까? (g = 9.8 m/s²)',ans:v,tol:0.01,
+      why:'구멍이 수조보다 훨씬 작으면 v = √(2 g h) 입니다. √(2 × 9.8 × '+f3(h)+') = √'+f3(2*GRAV*h)+' = <b>'+f3(v)+' m/s</b> 입니다. 높이 '+f3(h)+' m 를 떨어진 돌의 속력과 같습니다.',okm:'v = √(2 g h) 입니다.'});})();
+  /* 7 · 유압잭 (심화) */
+  (function(){var a1=4,a2=60,F1=150,up=5,dn=up*a2/a1;
+    A.push({k:'num',ref:'§7 · 심화 문제 · 허용 오차 ±0.1',q:'유압잭의 작은 피스톤 넓이가 '+a1+' cm², 큰 피스톤 넓이가 '+a2+' cm² 입니다. 작은 피스톤을 '+F1+' N 으로 눌러 큰 피스톤을 '+up+' mm 올리려면 작은 피스톤은 몇 mm 내려가야 합니까? (물은 눌리지 않습니다)',ans:dn,tol:0.1,
+      why:'물의 부피가 같아야 하므로 A₁ x₁ = A₂ x₂ 입니다. x₁ = x₂ × A₂ ÷ A₁ = '+up+' × '+a2+' ÷ '+a1+' = <b>'+f3(dn)+' mm</b> 입니다. 이때 큰 피스톤이 미는 힘은 F₂ = '+F1+' × '+f3(a2/a1)+' = '+f3(F1*a2/a1)+' N 이고, 일 F₁ x₁ = F₂ x₂ 가 같습니다.',okm:'힘을 키운 비율만큼 거리를 내준 것입니다.'});})();
+  /* 8 · 모세관 (심화) */
+  (function(){var r=0.25,h=capH(r*1e-3)*1000;
+    A.push({k:'num',ref:'§8 · 심화 문제 · 허용 오차 ±0.1',q:'안쪽 반지름 '+f3(r)+' mm 인 가는 유리관을 깨끗한 물에 세웁니다. 표면장력 0.073 N/m, 물의 밀도 1000 kg/m³, 접촉각 0 이라고 두면 관 속의 물은 바깥 수면보다 몇 mm 높이 올라갑니까? (g = 9.8 m/s²)',ans:h,tol:0.1,
+      why:'끌어올리는 힘 γ 2π r 과 물기둥의 무게 ρ g π r² h 가 같으므로 h = 2γ ÷ (ρ g r) = 2 × 0.073 ÷ (1000 × 9.8 × '+f3(r*1e-3)+') = '+f3(2*GAM/(RHOW*GRAV*r*1e-3))+' m = <b>'+f3(h)+' mm</b> 입니다.',okm:'가는 관일수록 높이 올라갑니다.'});})();
+  buildEx('exA',A);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
