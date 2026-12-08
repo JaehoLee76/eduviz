@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""문서형 트랙(calclab · mathlab)에 새 문서 한 편을 등록한다.
+"""문서형 트랙(calclab · mathlab · physlab)에 새 문서 한 편을 등록한다.
 
 사용법(저장소 루트에서):
   python3 tools/doc_register.py TRACK NO FILE ORDER TYPE TITLE SUB DESC CHAPNUM XSUB
-    TRACK   calclab | mathlab
+    TRACK   calclab | mathlab | physlab
     NO      파일 번호 네 자리(예 0001)           FILE  labs/ 아래 파일 이름(예 0001-math00-intro.html)
     ORDER   '0장' · 'N장' · '들어가기'            TYPE  허브·차례에 쓰는 분류 이름
     TITLE/SUB/DESC  labs.js 에 들어갈 제목·부제·설명(작은따옴표 없이)
@@ -11,9 +11,15 @@
 하는 일(이미 등록돼 있으면 건너뜀):
   1) TRACK/labs.js 에 항목 추가  2) TRACK/sw.js 의 CORE_ASSETS 에 추가하고 캐시 버전을 하나 올림
   3) 그 장의 장면 json(및 심화 json)에 xref 「문서형으로 읽기」를 맨 앞에 추가(원래 들여쓰기·끝 줄바꿈 유지)
+물리 번호 규칙: 0001 = 0장 인트로, N장 = 파일 번호 N+1(29장 = 0030). 장 번호 → 원본 physN.json 은 아래 PHYS_SRC.
 수학 번호 규칙: 0001 = 0장 인트로, N장 = 파일 번호 N+1(1장 = 0002 … 26장 = 0027).
 """
 import sys, json, re, subprocess, os
+
+# 물리: 이야기 순서의 장 번호 → 원본 장면 파일 번호(content/physN.json, 심화 분기는 같은 파일 안 branchOf)
+PHYS_SRC = {'0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'26','7':'6','8':'7','9':'8','10':'9','11':'25','12':'10',
+            '13':'11','14':'23','15':'16','16':'12','17':'13','18':'27','19':'22','20':'24','21':'15','22':'17','23':'18',
+            '24':'19','25':'20','26':'21','27':'28','28':'29','29':'30'}
 
 CFG = {
     'calclab': dict(part='미적분학', xtrack='calculus', prefix=lambda n: 'calc%s_' % n,
@@ -22,6 +28,9 @@ CFG = {
     'mathlab': dict(part='수학', xtrack='math', prefix=lambda n: ('math0_' if n == '0' else 'ch%s_' % n),
                     files=lambda n: (['content/math0.json'] if n == '0' else ['content/ch%s.json' % n]) + ['content/math_br.json'],
                     by_ch=True),   # 심화 json 은 id 가 아니라 'ch'(제N장 …)로 장을 가린다
+    'physlab': dict(part='물리학', xtrack='physics', prefix=lambda n: 'phys%s_' % PHYS_SRC[n],
+                    files=lambda n: ['content/phys%s.json' % PHYS_SRC[n]],
+                    by_ch=False),
 }
 
 def main():

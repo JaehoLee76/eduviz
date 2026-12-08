@@ -1,0 +1,683 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>물리학 — 자연이 따르는 규칙을 찾아서 · 0장 여는 장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="뉴턴의 평평한 무대에서 아인슈타인의 휘어진 시공간까지 한 번 훑고, 던진 공이 떨어질 자리를 식으로 짚어 보는 물리학의 첫 장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0f1613;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 0장 · 여는 장</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 0장 여는 장</p>
+  <h1>물리학 — 자연이 따르는 규칙을 찾아서</h1>
+  <p class="goal">돌 하나를 하늘로 던지면 돌은 정확히 한 곡선을 따라 날아가 한 점에 떨어집니다. 누가 시킨 걸까요? <b>물리학</b>은 자연이 말없이 따르는 규칙을 찾아 <b>식</b>으로 적고, 그 식으로 <b>아직 일어나지 않은 일까지 미리 알아맞히는</b> 일입니다. 먼저 영상으로 가장 큰 그림(시공간)을 한 번 훑고, 그다음 가장 작은 첫걸음 — 던진 공이 떨어질 자리를 식으로 짚어 보는 일 — 을 직접 만져 봅니다. 마지막에 스물아홉 장의 길을 한눈에 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="lab" id="LH">
+  <p class="labtitle">여는 영상 · 뉴턴의 무대에서 휘어진 시공간으로</p>
+  <canvas id="cH" aria-label="평평한 격자 위로 사과가 떨어지고, 사과가 흰 질량으로 바뀌며 격자가 움푹 휘고, 그 우물로 입자가 나선을 그리며 빨려드는 영상"></canvas>
+  <div class="ctrl"><label for="sH">영상 위치</label><input type="range" id="sH" min="0" max="1000" step="1" value="0"><output id="sHo"></output></div>
+  <div class="btns">
+    <button type="button" id="bH1">⏸ 멈춤</button>
+    <button type="button" id="bH2">⏭ 건너뛰기</button>
+    <button type="button" id="bH3">↻ 다시 보기</button>
+  </div>
+  <div class="read" id="rH"></div>
+  <p class="where">영상은 한 번 재생되고 멈춥니다. 화면을 누르면 끝으로 건너뜁니다. 영상에 나온 휘어진 시공간은 §1 에서 직접 만져 보고, §2 에서는 훨씬 작은 첫걸음을 봅니다.</p>
+</div>
+
+<div class="person" id="PH">
+  <img src="../../assets/einstein.jpg" alt="알베르트 아인슈타인의 초상" width="104" height="133">
+  <div class="pb">
+    <p class="nm">알베르트 아인슈타인</p>
+    <p class="sb">Albert Einstein · 1879–1955<br>상대성이론 · 휘어진 시공간</p>
+    <div class="acts">
+      <a class="go" href="../../physics.html#scene=phys1_01">▶ 학습 시작 → 1장</a>
+      <button type="button" class="go alt" id="bRe">↻ 다시 보기</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 실험 상자의 <b>「멈춤」·「한 칸 앞으로」·「처음으로」</b> 단추로 움직임을 세워 놓고 한 장면씩 볼 수 있습니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 편은 고등학교 수준의 수학(삼각비 sin 과 그래프 읽기)이면 읽을 수 있고, 미분과 적분은 쓰지 않습니다. 새 낱말은 처음 나오는 자리에서 뜻을 적습니다.<br><b>학습 동선.</b> 이 편을 읽고 1장부터 차례로 이어 가시면 됩니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">영상의 시공간을 단면으로 잘라, 휘어진 비탈을 굴러 내리는 공을 봅니다</td><td class="l">파인 깊이, 공을 놓는 자리</td></tr>
+<tr><td>§2</td><td class="l">던진 공이 떨어질 자리를 식으로 짚고, 공이 그 자리에 내려앉는지 확인합니다</td><td class="l">발사 속력, 발사 각도</td></tr>
+<tr><td>§3</td><td class="l">물리학 스물아홉 장의 길과 장마다 던지는 물음을 봅니다</td><td class="l">장 링크</td></tr>
+<tr><td>§4</td><td class="l">연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>뉴턴의 무대, 아인슈타인의 천</h2>
+<p>어떤 일이 일어난 자리를 말하려면 <b>어디서</b>와 <b>언제</b>가 필요합니다. 어디서는 세 방향(앞뒤·좌우·위아래)으로 말하고, 언제는 시간으로 말합니다. 뉴턴은 이 가운데 공간을 변하지 않는 단단한 격자로, 시간을 누구에게나 똑같이 흐르는 것으로 보았습니다. 사과도 달도 그 무대 위에서 움직일 뿐, 무대 자체는 아무 일도 겪지 않습니다. 영상의 첫 장면이 그 무대입니다.</p>
+<p>아인슈타인은 이 그림을 뒤집었습니다. 시간과 공간은 따로가 아니라 하나로 엮인 것, 곧 <b>시공간</b>(spacetime)이고, 그것이 <b>질량</b>(물체에 든 물질의 양)이 있는 곳에서 움푹 휘는 천과 같다고 보았습니다. 이렇게 보면 중력은 멀리서 잡아당기는 손길이 아니라 <b>휘어진 비탈을 따라 굴러 내리는 일</b>이 됩니다. 사과가 땅으로 점점 빨라지며 떨어지는 것도, 달이 지구 둘레를 도는 것도 같은 이야기입니다.</p>
+<p>여기서 이런 의문이 드실 겁니다. 그림 속 구슬은 어째서 비탈을 굴러 내려가죠? 그것도 결국 중력 아닌가요? 맞습니다. 이 그림은 <b>비유</b>이고, 구슬을 내려보내는 힘은 그림 밖의 지구 중력입니다. 비유가 보여 주는 것은 하나뿐입니다. 평평하면 아무 일도 없고, 움푹 휘어 있으면 가까이 간 것이 점점 빨라지며 안쪽으로 따라 들어간다는 것입니다. 진짜 시공간의 휘어짐에는 공간뿐 아니라 시간도 들어 있어서, 이 그림 한 장으로는 다 담을 수 없습니다. 지금은 &lsquo;그런 그림이 있구나&rsquo; 하고 보시면 충분하고, 시공간은 26장 이후에서 처음부터 다시 쌓아 올립니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 휘어진 비탈을 굴러 내리는 공</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「파인 깊이」를 0 으로 놓으면 천이 평평해집니다. 공은 어디에 놓아도 가만히 있습니다. 뉴턴의 평평한 무대입니다.</li>
+      <li>깊이를 키우면 공이 안쪽으로 따라 들어가며 점점 빨라지고, 한가운데의 질량을 지나 반대편으로 올라갑니다. 마찰이 없으므로 처음 높이까지 되돌아옵니다.</li>
+      <li>읽기 칸에서 공이 한가운데를 한 번 지난 뒤 「가장 빨랐던 속력」이 「내려간 높이로 미리 구한 속력」과 맞는지 보세요.</li>
+    </ol></div>
+  <canvas id="c1" aria-label="움푹 파인 천의 단면 곡선 위를 공이 굴러 내려가 한가운데의 질량을 지나 반대편으로 올라가는 그림"></canvas>
+  <div class="ctrl"><label for="D1">파인 깊이 (m)</label><input type="range" id="D1" min="0" max="1.5" step="0.1" value="1"><output id="D1o"></output></div>
+  <div class="ctrl"><label for="X1">놓는 자리 (한가운데에서 m)</label><input type="range" id="X1" min="0.5" max="3" step="0.1" value="2"><output id="X1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p1b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p1c">↺ 처음으로</button>
+    <button type="button" id="p1d">처음 값으로 (깊이 1.0 m, 자리 2.0 m)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>천의 단면과 공</span>
+    <span><span class="sw" style="background:var(--b)"></span>깊이 0 일 때의 평평한 천</span>
+    <span><span class="sw" style="background:var(--d)"></span>한가운데의 질량</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">천의 단면은 한가운데에서 가장 깊고 멀어질수록 평평해지는 모양이며, 폭은 1 m 로 고정했습니다. 막대로 바꾸는 것은 깊이와 공을 놓는 자리뿐이고, 마찰은 없습니다. 중력가속도는 9.8 m/s² 입니다. 공이 내려간 높이만큼 빨라진다는 계산의 이유는 3장 일·에너지에서 처음부터 만듭니다.</p>
+</div>
+
+<div class="qna" data-q="질량이 클수록 정말 더 깊이 휘나요?">그림에서는 질량이 큰 물체일수록 천이 더 깊이 파인다고 읽으시면 됩니다. 실제 시공간에서도 질량이 클수록 휘어짐이 크다는 것이 일반상대성이론의 결론입니다. 다만 위 실험의 「파인 깊이」 막대는 질량 값을 계산해 깊이로 바꾸는 것이 아니라 깊이를 직접 고르는 막대입니다. 질량과 휘어짐의 정확한 관계는 27장 일반상대성과 우주론에서 다룹니다.</div>
+
+<p>실험 1 에서 본 것을 한 줄로 줄이면, 평평한 곳에서는 아무 일도 없고 휘어진 곳에서는 공이 가까이 따라 들어가며 빨라진다는 것입니다. 뉴턴은 이 일을 &lsquo;질량 사이에 서로 당기는 힘이 있다&rsquo;고 불렀고, 아인슈타인은 &lsquo;천이 휘어 있다&rsquo;고 불렀습니다. 뉴턴은 틀린 것이 아닙니다. 속도가 느리고 중력이 약한 경우에는 뉴턴의 그림이 아주 잘 맞고, 우리가 일상에서 만나는 일의 대부분이 그런 경우입니다. 그래서 이 트랙은 뉴턴의 세계에서 출발해 끝 무렵에 시공간의 문을 엽니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>던진 공은 어디에 떨어질까 — 식이 미리 짚는 자리</h2>
+<div class="bridge">§1 이 가장 큰 그림이었다면, 이번 절은 가장 작은 첫걸음입니다. 우주 규모의 이야기도 첫걸음은 돌 하나를 던지는 일처럼 단순합니다.</div>
+<p>돌을 비스듬히 던지면 돌은 한 곡선을 그리며 날아가 땅의 한 점에 내려앉습니다. 던지기 전에 그 점을 미리 알 수 있을까요? 알려면 던지는 쪽이 정할 수 있는 것만으로 답이 나와야 합니다. 던지는 쪽이 정하는 것은 두 가지입니다. 하나는 얼마나 세게 던지는가, 곧 쏘는 <b>속력</b> v(단위 m/s)이고, 다른 하나는 땅에서 얼마나 위로 향해 던지는가, 곧 수평선에서 잰 <b>각도</b> θ 입니다. 여기에 자연이 보태는 것이 하나 있습니다. 지구 근처에서 떨어지는 물체는 1초마다 아래 방향 속도가 9.8 m/s 씩 늘어납니다. 이 9.8 m/s² 을 <b>중력가속도</b> g 라 부릅니다.</p>
+<p>그런데 여기서 막힙니다. 속력과 각도와 g, 이 세 수로 어떻게 땅의 한 점을 짚을까요? 길은 있습니다. 위로 가는 움직임과 옆으로 가는 움직임을 따로 따라가면 되는데, 그 과정은 1장 운동학의 포물선 운동 절에서 처음부터 만듭니다. 이 편에서는 먼저 결과인 식을 받아 두고, 그 식이 정말 맞는지 시험하는 쪽을 택하겠습니다. 던져서 땅에 닿은 점까지의 가로 거리를 <b>착지 거리</b> R, 공이 공중에 떠 있는 시간을 <b>비행 시간</b> T, 가장 높이 오른 높이를 <b>최고 높이</b> H 라 하면 같은 방식으로 세 식이 나옵니다.</p>
+<div class="eq">
+  <span class="eqlab">착지 거리</span>
+  <math display="block"><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><msup><mi>v</mi><mn>2</mn></msup><mo>⁢</mo><mspace width="0.16em"/><mi>sin</mi><mo>⁡</mo><mspace width="0.12em"/><mrow><mn>2</mn><mi>θ</mi></mrow></mrow><mi>g</mi></mfrac></mrow></math>
+  <span class="eqlab">비행 시간</span>
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>v</mi><mo>⁢</mo><mspace width="0.16em"/><mi>sin</mi><mo>⁡</mo><mspace width="0.12em"/><mi>θ</mi></mrow><mi>g</mi></mfrac></mrow></math>
+  <span class="eqlab">최고 높이</span>
+  <math display="block"><mrow><mi>H</mi><mo>=</mo><mfrac><mrow><msup><mi>v</mi><mn>2</mn></msup><mo>⁢</mo><mspace width="0.16em"/><msup><mi>sin</mi><mn>2</mn></msup><mo>⁡</mo><mspace width="0.12em"/><mi>θ</mi></mrow><mrow><mn>2</mn><mi>g</mi></mrow></mfrac></mrow></math>
+  <span class="note">v 는 쏘는 속력(m/s), θ 는 수평선에서 잰 각도, g 는 중력가속도(m/s²)입니다. R 과 H 의 단위는 m, T 의 단위는 s 입니다. sin 2θ 는 각도 2θ 의 사인값으로 0 과 1 사이이고, sin²θ 는 sin θ 를 제곱한 값입니다.</span>
+</div>
+<p>이 식에는 가정이 셋 들어 있습니다. 공기 저항이 없고, 땅이 평평하고, 던진 높이와 내려앉는 높이가 같다는 것입니다. 이 가정이 깨지면 식은 어긋납니다. 예를 들어 공기 저항이 큰 깃털은 식이 짚은 자리보다 훨씬 가까이 떨어지고, 그 경우는 1장에서 종단속도로 따로 다룹니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 식이 짚은 자리에 공이 내려앉을까</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(14 m/s, 58°)에서 금빛 고리가 식이 짚은 착지 자리입니다. 공이 날아가 내려앉는 자리와 견주어 보세요. 읽기 칸의 차이도 함께 봅니다.</li>
+      <li>속력 막대를 움직이면 고리가 함께 옮겨 갑니다. 공은 매번 그 고리에 내려앉나요?</li>
+      <li>속력을 하나로 두고 각도만 바꿔 가며 가장 멀리 날아가는 각도를 찾아 보세요.</li>
+    </ol></div>
+  <canvas id="c2" aria-label="땅에서 비스듬히 쏜 공이 포물선을 그리며 날아가고, 식이 미리 짚은 착지 자리에 금빛 고리가 놓인 그림"></canvas>
+  <div class="ctrl"><label for="v2">발사 속력 v (m/s)</label><input type="range" id="v2" min="8" max="20" step="1" value="14"><output id="v2o"></output></div>
+  <div class="ctrl"><label for="a2">발사 각도 θ (도)</label><input type="range" id="a2" min="15" max="80" step="1" value="58"><output id="a2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p2b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p2c">↺ 처음으로</button>
+    <button type="button" id="p2d">처음 값으로 (14 m/s, 58°)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>공이 날아간 자취</span>
+    <span><span class="sw" style="background:var(--d)"></span>식이 미리 그린 곡선과 착지 자리</span>
+    <span><span class="sw" style="background:var(--r)"></span>발사 방향</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">「식이 짚은 값」은 위 세 식으로 미리 구한 값이고, 「공이 보인 값」은 공이 날아가는 순간순간을 <span id="hs"></span> 초 간격으로 이어 따라가며 센 값입니다. 둘의 아주 작은 차이는 이렇게 간격을 끊어 센 데서 생기는 어림입니다. 막대를 움직이면 공은 처음부터 다시 날아가고, 내려앉은 뒤 잠시 쉬었다가 같은 발사를 되풀이합니다. 공기 저항은 없습니다.</p>
+</div>
+
+<div class="qna" data-q="45° 에서 가장 멀리 가는 까닭이 있나요?">착지 거리 R 은 sin 2θ 에 비례하고, 사인값은 각도가 90° 일 때 가장 큽니다. 2θ 가 90° 이면 θ 는 45° 입니다. 또 θ 와 90° − θ 는 같은 sin 2θ 를 주므로, 예를 들어 30° 와 60° 는 같은 거리에 떨어집니다. 둘의 차이는 높이와 비행 시간입니다. 위쪽으로 높이 던질수록 오래 날아갑니다.</div>
+
+<p>실험 2 에서 식이 짚은 자리와 공이 내려앉은 자리는 읽기 칸에서 거의 같은 값으로 읽히고, 남은 작은 차이는 퍼센트로 나옵니다. 이 일치는 우연이 아닙니다. 식은 &lsquo;매 순간 중력이 속도를 이만큼 바꾸고, 그 속도가 위치를 이만큼 옮긴다&rsquo;는 규칙을 끝까지 이어 붙인 결과입니다. 그 규칙이 무엇인지를 문장으로 적으면 뉴턴의 운동 법칙이 되고, 이 트랙은 그것을 2장에서 처음부터 세웁니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>스물아홉 장의 길</h2>
+<div class="bridge">§1 이 가장 큰 그림, §2 가 가장 작은 첫걸음이었습니다. 이제 그 둘 사이를 잇는 길 전체를 봅니다.</div>
+<p>긴 여행을 떠나기 전에 지도를 펼쳐 봅니다. 물리는 외워야 할 공식이 잔뜩 쌓인 창고가 아닙니다. 앞 장에서 손에 쥔 도구가 그대로 뒷장의 열쇠가 되도록 한 줄기로 이어 놓은 이야기입니다. 아래 표는 모든 장을 <b>배우는 순서 그대로</b> 보여 줍니다. 모두 <b><span id="nGrp"></span>개 묶음, <span id="nCh"></span>개 장</b>이고, 묶음마다 하나의 물음을 던집니다. 낯선 낱말이 많아 보여도 걱정하지 않으셔도 됩니다. 모두 해당 장에서 처음 만나는 자리에 풀이가 붙어 있습니다. 장 이름을 누르면 그 장으로 가고, 이름 아래 글은 그 장이 처음 던지는 주제입니다.</p>
+<div class="tbwrap"><table class="chs">
+<tr><th>장</th><th class="l">이름과 첫 주제</th></tr>
+<tr class="grp"><td colspan="2">역학 · 1~8장<small>물체는 왜, 어떻게 움직이는가 — 운동·힘·에너지·운동량·회전·정적 평형·중력·진동</small></td></tr>
+<tr><td>1장</td><td class="l"><a href="../../physics.html#scene=phys1_01">운동학</a><small>위치와 변위 — 어디서 어디로</small></td></tr>
+<tr><td>2장</td><td class="l"><a href="../../physics.html#scene=phys2_01">뉴턴 법칙</a><small>뉴턴의 법칙 — 힘이 곧 가속도</small></td></tr>
+<tr><td>3장</td><td class="l"><a href="../../physics.html#scene=phys3_01">일·에너지</a><small>일 — 힘이 거리를 만나면</small></td></tr>
+<tr><td>4장</td><td class="l"><a href="../../physics.html#scene=phys4_01">운동량</a><small>운동량 — 운동의 양</small></td></tr>
+<tr><td>5장</td><td class="l"><a href="../../physics.html#scene=phys5_01">회전운동</a><small>회전의 언어</small></td></tr>
+<tr><td>6장</td><td class="l"><a href="../../physics.html#scene=phys26_01">정적 평형과 탄성</a><small>정적 평형 — 가만히 멈춰 있기 위한 조건</small></td></tr>
+<tr><td>7장</td><td class="l"><a href="../../physics.html#scene=phys6_01">중력</a><small>만유인력 — 우주를 묶는 법칙</small></td></tr>
+<tr><td>8장</td><td class="l"><a href="../../physics.html#scene=phys7_01">진동</a><small>단순조화운동 — 용수철의 −kx가 만드는 사인파</small></td></tr>
+<tr class="grp"><td colspan="2">파동·유체 · 9~10장<small>출렁임은 어떻게 번지고, 물과 공기는 어떻게 힘을 전하는가</small></td></tr>
+<tr><td>9장</td><td class="l"><a href="../../physics.html#scene=phys8_01">파동</a><small>파동 — 매질은 제자리, 패턴만 전파한다</small></td></tr>
+<tr><td>10장</td><td class="l"><a href="../../physics.html#scene=phys9_01">유체</a><small>압력 — 힘을 면적으로 나누다</small></td></tr>
+<tr class="grp"><td colspan="2">열 · 11~12장<small>뜨겁다는 것은 무엇이 달라진 것인가</small></td></tr>
+<tr><td>11장</td><td class="l"><a href="../../physics.html#scene=phys25_01">온도와 열</a><small>열평형 — 접촉하면 같은 온도로 (열은 고온→저온)</small></td></tr>
+<tr><td>12장</td><td class="l"><a href="../../physics.html#scene=phys10_01">기체와 열역학</a><small>온도 — 분자 하나의 평균 운동에너지</small></td></tr>
+<tr class="grp"><td colspan="2">전자기 · 13~21장<small>전기와 자석, 그리고 그 둘이 하나라는 발견</small></td></tr>
+<tr><td>13장</td><td class="l"><a href="../../physics.html#scene=phys11_01">전기장</a><small>쿨롱 법칙</small></td></tr>
+<tr><td>14장</td><td class="l"><a href="../../physics.html#scene=phys23_01">가우스 법칙</a><small>전기선속 — 면을 뚫는 전기장의 양</small></td></tr>
+<tr><td>15장</td><td class="l"><a href="../../physics.html#scene=phys16_01">전위와 전기용량</a><small>전위 — 전기적 높이, 위치에너지</small></td></tr>
+<tr><td>16장</td><td class="l"><a href="../../physics.html#scene=phys12_01">회로</a><small>전류 — 전하의 흐름</small></td></tr>
+<tr><td>17장</td><td class="l"><a href="../../physics.html#scene=phys13_01">자기</a><small>자기장 — 자석과 나침반</small></td></tr>
+<tr><td>18장</td><td class="l"><a href="../../physics.html#scene=phys27_01">자기장의 원천</a><small>직선 전류의 자기장</small></td></tr>
+<tr><td>19장</td><td class="l"><a href="../../physics.html#scene=phys22_01">전자기 유도</a><small>자기선속 — 코일을 뚫는 자기장의 양</small></td></tr>
+<tr><td>20장</td><td class="l"><a href="../../physics.html#scene=phys24_01">교류 회로</a><small>교류 — 실효값</small></td></tr>
+<tr><td>21장</td><td class="l"><a href="../../physics.html#scene=phys15_01">전자기파</a><small>전자기파 — 스스로 퍼져나가는 빛</small></td></tr>
+<tr class="grp"><td colspan="2">빛 · 22~23장<small>거울·렌즈, 그리고 빛이 파동이라는 증거</small></td></tr>
+<tr><td>22장</td><td class="l"><a href="../../physics.html#scene=phys17_01">기하광학</a><small>스넬의 법칙</small></td></tr>
+<tr><td>23장</td><td class="l"><a href="../../physics.html#scene=phys18_01">파동광학</a><small>이중슬릿 간섭 — 빛은 파동이다 (밝고 어두운 줄무늬)</small></td></tr>
+<tr class="grp"><td colspan="2">현대 · 24~29장<small>원자 안쪽과 빛의 속도 가까이에서 상식이 어떻게 달라지는가</small></td></tr>
+<tr><td>24장</td><td class="l"><a href="../../physics.html#scene=phys19_01">양자물리</a><small>광전효과 — 빛은 알갱이(광자)</small></td></tr>
+<tr><td>25장</td><td class="l"><a href="../../physics.html#scene=phys20_01">원자와 핵</a><small>핵의 구성</small></td></tr>
+<tr><td>26장</td><td class="l"><a href="../../physics.html#scene=phys21_01">특수상대성</a><small>시간 팽창</small></td></tr>
+<tr><td>27장</td><td class="l"><a href="../../physics.html#scene=phys28_01">일반상대성과 우주론</a><small>등가원리 — 중력과 가속은 구별되지 않는다</small></td></tr>
+<tr><td>28장</td><td class="l"><a href="../../physics.html#scene=phys29_01">입자물리와 표준모형</a><small>표준모형 — 만물의 부품 (쿼크·렙톤·보손)</small></td></tr>
+<tr><td>29장</td><td class="l"><a href="../../physics.html#scene=phys30_01">상대성이론 — 시공간의 기하학</a><small>민코프스키 다이어그램 — 로렌츠 부스트</small></td></tr>
+</table></div>
+<p>이 여정에서 가장 짜릿한 깨달음은, 천 가지로 복잡해 보이는 현상이 결국 몇 개의 원리 — 에너지·운동량처럼 <b>변하지 않는 양</b> — 로 되돌아간다는 것입니다. 그 원리들은 3장과 4장에서 처음 만납니다.</p>
+<p>처음의 물음으로 돌아가겠습니다. 던진 돌이 정해진 곡선을 따라 그 한 점에 내려앉도록 누가 시킨 걸까요? 이 트랙의 답은 이렇습니다. 시킨 이는 없고, 매 순간 힘이 속도를 바꾸는 규칙이 있을 뿐이며, 그 규칙을 끝까지 이어 붙이면 곡선과 착지 자리가 저절로 따라 나옵니다. 실험 2 의 금빛 고리가 바로 그 줄입니다. 다만 이 규칙이 왜 하필 그런 모양인지, 가장 깊은 층에서는 아직 다 알지 못합니다. 물리학은 모르는 곳을 모른다고 적어 두며 앞으로 가는 일이기도 합니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>연습</h2>
+<p>앞의 실험에서 직접 확인하신 것만으로 풀 수 있는 문제입니다. 실험 2 의 막대를 움직여 보며 답을 짐작해 보셔도 좋습니다.</p>
+
+<div class="ex" data-a="3">
+  <p><b>문제 1.</b> 각도는 그대로 두고 발사 속력을 8 m/s 에서 16 m/s 로 두 배로 올립니다. 착지 거리는 몇 배가 됩니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 두 배가 됩니다</label>
+    <label><input type="radio" name="q1" value="1"> 세 배가 됩니다</label>
+    <label><input type="radio" name="q1" value="2"> 여덟 배가 됩니다</label>
+    <label><input type="radio" name="q1" value="3"> 네 배가 됩니다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary>식에서 v 는 제곱으로 들어갑니다. 8 m/s 일 때 sin 2θ 부분과 g 는 그대로이므로, 속력을 두 배로 하면 v² 이 네 배가 되어 R 도 네 배입니다. 예를 들어 45° 에서 8 m/s 는 R = <span id="x1a"></span> m, 16 m/s 는 R = <span id="x1b"></span> m 이고 비는 <span id="x1c"></span> 입니다.</details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 2.</b> 속력 14 m/s 로 쏘는데 각도를 30° 에서 바꾸어 같은 거리에 떨어지게 하려면, 바꿀 각도는 몇 도입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 60°</label>
+    <label><input type="radio" name="q2" value="1"> 45°</label>
+    <label><input type="radio" name="q2" value="2"> 15°</label>
+    <label><input type="radio" name="q2" value="3"> 75°</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary>R 은 sin 2θ 에 비례합니다. 30° 의 sin 2θ 는 sin 60° = <span id="x2a"></span> 입니다. 60° 의 sin 2θ 는 sin 120° = <span id="x2b"></span> 로 같고, 나머지 보기는 45° 가 <span id="x2c"></span>, 15° 가 <span id="x2d"></span>, 75° 가 <span id="x2e"></span> 입니다. 속력 14 m/s 에서 30° 와 60° 의 착지 거리는 모두 <span id="x2f"></span> m 입니다.</details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 3.</b> 같은 속력으로 쏠 때 가장 멀리 날아가는 각도는 어느 것입니까? 실험 2 의 각도 막대로 확인해 보세요.</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 30°</label>
+    <label><input type="radio" name="q3" value="1"> 45°</label>
+    <label><input type="radio" name="q3" value="2"> 60°</label>
+    <label><input type="radio" name="q3" value="3"> 75°</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary>속력 14 m/s 에서 각도별 착지 거리는 30° 가 <span id="x3a"></span> m, 45° 가 <span id="x3b"></span> m, 60° 가 <span id="x3c"></span> m, 75° 가 <span id="x3d"></span> m 입니다. 가장 큰 값은 sin 2θ 가 1 이 되는 45° 에서 나옵니다.</details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 4.</b> 영상에서 &lsquo;질량이 시공간을 휘게 한다&rsquo;고 할 때, 그림 속 중력은 어떤 일로 읽습니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 질량이 멀리서 물체를 끌어당기는 일</label>
+    <label><input type="radio" name="q4" value="1"> 공이 마찰 때문에 점점 느려지는 일</label>
+    <label><input type="radio" name="q4" value="2"> 휘어진 곳을 따라 물체가 들어가는 일</label>
+    <label><input type="radio" name="q4" value="3"> 공간이 질량 쪽으로 줄어드는 일</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary>실험 1 에서 공은 어떤 손길에 끌려간 것이 아니라 휘어진 비탈의 모양을 따라 점점 빨라지며 안쪽으로 들어갔습니다. 평평하면(깊이 0) 아무 일도 없었다는 점이 그 증거입니다. 이 그림은 비유이고, 진짜 시공간의 휘어짐에는 시간도 들어 있다는 점은 §1 에서 말씀드린 그대로입니다.</details>
+</div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script src="../../js/physlab.js"></script>
+<script>
+/* 물리 실험실 0 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL()};}
+function f3(v){if(!isFinite(v))return '—';v=Number(v.toPrecision(3));var a=Math.abs(v);var d=a>=100?0:a>=10?1:2;var s=v.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+
+/* ── 여는 영상 : 뉴턴의 평평한 무대 → 사과 → 휘어진 시공간 → 빨려들기 ── */
+var CAPS=[
+  ['물리의 세계로 초대합니다'],
+  ['뉴턴은 믿었어요.','공간은 멈춰 있는 무대, 시간은 누구에게나 똑같이 흐른다고요.'],
+  ['그런데 아인슈타인이 속삭입니다.','시간과 공간은 따로가 아니라고 — 둘은 하나, ‘시공간’이죠.'],
+  ['보세요, 질량이 이 시공간을 움푹 휘게 합니다.'],
+  ['그러면 모든 것이 그 휜 길을 따라 빨려듭니다.','공이 땅으로 점점 빨라지며 떨어지는 것도 같은 이치예요.'],
+  ['자, 이 놀라운 세계로 — 함께 들어가 볼까요?']
+];
+var NAMES=['초대','뉴턴의 평평한 무대','시공간','질량이 시공간을 휘게 함','휜 길을 따라 빨려듦','함께 들어가기'];
+var EIN=new Image(),EOK=false;EIN.onload=function(){EOK=true;drawHero();};EIN.src='../../assets/einstein.jpg';
+var ANIM=1148,FADE=18,KMS=0.036;
+var HS={acc:0,playing:true,ended:false,last:0,raf:0};
+function drawHero(){
+  var g=G('cH',0.56,1.22),x=g.x,W=g.W,H=g.H,mob=g.mob,acc=HS.acc;
+  var ph=Math.min(acc,ANIM)/ANIM;if(ph>0.9999)ph=0.9999;
+  var seam=acc<FADE?acc/FADE:1,fr=acc/0.6;
+  x.fillStyle='#0f1613';x.fillRect(0,0,W,H);
+  var warp=ss(0.33,0.52,ph);
+  var cx=W*0.5,cy=H*(mob?0.53:0.46),gw=Math.min(W*0.40,H*0.50);
+  /* 아인슈타인 초상 — 애니메이션 중에는 은은한 배경 */
+  if(EOK){var ar=EIN.width/EIN.height,dh=H*(mob?0.9:0.84),dw=dh*ar;
+    x.save();x.globalAlpha=(0.34+0.03*Math.sin(fr*0.012))*seam;if('filter' in x)x.filter='blur(3px)';
+    x.drawImage(EIN,W*0.5-dw/2,H*0.50-dh/2,dw,dh);x.restore();}
+  function dip(dx,dy){var rr=(dx*dx+dy*dy)/(gw*gw*0.085);return warp*(gw*0.62)/(1+rr);}
+  function P(u,v){var bx=u*gw,by=v*gw*0.5,d=dip(bx,by),r=Math.hypot(bx,by)||1,pull=d*0.34;return [cx+bx-(bx/r)*pull,cy+by+d];}
+  /* 별 */
+  for(var i=0;i<70;i++){var hx=((Math.sin(i*12.9898)*43758.5453)%1+1)%1,hy=((Math.sin(i*78.233)*43758.5453)%1+1)%1,tw=0.25+0.55*Math.abs(Math.sin(fr*0.018+i));
+    x.fillStyle='rgba(200,220,255,'+(tw*0.5*seam).toFixed(3)+')';x.fillRect(hx*W,hy*H*0.92,1.7,1.7);}
+  /* 시공간 격자 */
+  var N=15,ix,iy;
+  for(iy=0;iy<=N;iy++){var v=iy/N*2-1;x.strokeStyle='rgba(95,214,168,'+((0.10+0.16*(1-Math.abs(v)))*seam).toFixed(3)+')';x.lineWidth=1;x.beginPath();
+    for(ix=0;ix<=N;ix++){var p=P(ix/N*2-1,v);if(ix===0)x.moveTo(p[0],p[1]);else x.lineTo(p[0],p[1]);}x.stroke();}
+  for(ix=0;ix<=N;ix++){var u=ix/N*2-1;x.strokeStyle='rgba(122,184,255,'+((0.08+0.13*(1-Math.abs(u)))*seam).toFixed(3)+')';x.lineWidth=1;x.beginPath();
+    for(iy=0;iy<=N;iy++){var p2=P(u,iy/N*2-1);if(iy===0)x.moveTo(p2[0],p2[1]);else x.lineTo(p2[0],p2[1]);}x.stroke();}
+  /* 사과(빨강) → 질량(흰색): 하나의 원이 떨어져 내려와 흰 질량으로 바뀐다 */
+  var fall=ss(0.17,0.32,ph),cf=ss(0.36,0.50,ph);
+  var topY=cy-gw*0.55,oy=fall<1?topY+(cy-topY)*fall:cy+dip(0,0);
+  var rr2=Math.round(226+(255-226)*cf),gg=Math.round(80+(255-80)*cf),bb=Math.round(58+(255-58)*cf);
+  var orad=7+cf*5+warp*5;
+  if(fall>0&&fall<1){x.strokeStyle='rgba(226,80,58,'+(0.30*seam)+')';x.lineWidth=1.5;x.setLineDash([3,5]);x.beginPath();x.moveTo(cx,topY);x.lineTo(cx,oy);x.stroke();x.setLineDash([]);}
+  if(cf>0.02){var gl=x.createRadialGradient(cx,oy,2,cx,oy,orad*3.2);gl.addColorStop(0,'rgba(255,250,235,'+(cf*0.9*seam).toFixed(3)+')');gl.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=gl;x.beginPath();x.arc(cx,oy,orad*3.2,0,7);x.fill();}
+  x.globalAlpha=seam;x.fillStyle='rgb('+rr2+','+gg+','+bb+')';x.beginPath();x.arc(cx,oy,orad,0,7);x.fill();x.globalAlpha=1;
+  /* 빨려들기: 입자가 우물로 나선 강하 */
+  if(warp>0.55){var sp=ss(0.67,0.97,ph),ang=sp*sp*Math.PI*7,rad=gw*0.9*(1-sp*sp);
+    x.strokeStyle='rgba(255,178,122,'+(0.55*seam)+')';x.lineWidth=2;x.beginPath();
+    for(var k=0;k<46;k++){var s2=sp-k*0.011;if(s2<0)break;var a2=s2*s2*Math.PI*7,r2=gw*0.9*(1-s2*s2),q=P(Math.cos(a2)*r2/gw,Math.sin(a2)*r2/gw);if(k===0)x.moveTo(q[0],q[1]);else x.lineTo(q[0],q[1]);}x.stroke();
+    var pp=P(Math.cos(ang)*rad/gw,Math.sin(ang)*rad/gw),glow=6+sp*6;
+    x.globalAlpha=seam;x.fillStyle='rgba(95,214,168,0.3)';x.beginPath();x.arc(pp[0],pp[1],glow*1.8,0,7);x.fill();
+    x.fillStyle='#5fd6a8';x.beginPath();x.arc(pp[0],pp[1],glow,0,7);x.fill();x.globalAlpha=1;}
+  /* 상단 중앙 대화체 문구 (슬롯별 페이드 인/홀드/아웃) */
+  var slot=1/CAPS.length,ci=Math.min(CAPS.length-1,Math.floor(ph/slot)),lp=(ph-ci*slot)/slot;
+  var aa=(lp<0.2?lp/0.2:(lp>0.8&&ci<CAPS.length-1)?(1-lp)/0.2:1)*seam;
+  var lines=CAPS[ci],mainF=Math.max(16,Math.min(34,W*(mob?0.047:0.040))),subF=Math.max(13,Math.min(21,W*(mob?0.036:0.024)));
+  x.textAlign='center';x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,0.65)';x.shadowBlur=14;
+  var yy=H*(mob?0.04:0.07)+mainF;
+  for(var li=0;li<lines.length;li++){var big=(li===0),fs=big?mainF:subF;
+    x.font=(big?'600 ':'400 ')+fs+'px '+FONT;
+    x.fillStyle=big?'rgba(255,216,160,'+aa.toFixed(3)+')':'rgba(214,228,245,'+(aa*0.92).toFixed(3)+')';
+    var ws=wrap(x,lines[li],W-24);
+    ws.forEach(function(w1){x.fillText(w1,W/2,yy);yy+=fs*1.3;});
+    yy+=4;}
+  x.shadowBlur=0;
+  syncHero(ci);
+}
+function syncHero(ci){
+  $('sH').value=Math.round(Math.min(HS.acc,ANIM)/ANIM*1000);
+  out('sHo',Math.round(Math.min(HS.acc,ANIM)/ANIM*100)+'%');
+  $('bH1').textContent=HS.playing?'⏸ 멈춤':'▶ 계속';
+  $('bH1').disabled=HS.ended;
+  $('bH2').disabled=HS.ended;
+  $('PH').classList.toggle('on',HS.ended);
+  rd('rH','<div class="row"><span>장면 <b>'+(ci+1)+' / '+CAPS.length+'</b> · '+NAMES[ci]+'</span><span>'+(HS.ended?'영상이 끝났습니다. ↻ 로 다시 볼 수 있습니다.':(HS.playing?'재생 중':'멈춤'))+'</span></div>');
+}
+function tickHero(now){HS.raf=0;if(!HS.playing)return;var dt=HS.last?now-HS.last:16.7;if(dt<0||dt>200)dt=16.7;HS.last=now;HS.acc+=dt*KMS;
+  if(HS.acc>=ANIM){HS.acc=ANIM;HS.playing=false;HS.ended=true;}
+  drawHero();if(HS.playing)HS.raf=requestAnimationFrame(tickHero);}
+function playHero(){if(HS.raf)return;HS.playing=true;HS.last=0;HS.raf=requestAnimationFrame(tickHero);}
+function pauseHero(){HS.playing=false;if(HS.raf){cancelAnimationFrame(HS.raf);HS.raf=0;}HS.last=0;}
+function skipHero(){pauseHero();HS.acc=ANIM;HS.ended=true;drawHero();}
+function replayHero(){pauseHero();HS.acc=0;HS.ended=false;playHero();}
+$('bH1').addEventListener('click',function(){if(HS.ended)return;if(HS.playing){pauseHero();drawHero();}else{playHero();}});
+$('bH2').addEventListener('click',skipHero);
+$('bH3').addEventListener('click',replayHero);
+$('bRe').addEventListener('click',function(){replayHero();$('LH').scrollIntoView({behavior:'smooth',block:'start'});});
+$('cH').addEventListener('click',function(){if(!HS.ended)skipHero();});
+$('sH').addEventListener('input',function(){pauseHero();HS.acc=val('sH')/1000*ANIM;HS.ended=HS.acc>=ANIM;drawHero();});
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){HS.acc=ANIM;HS.ended=true;HS.playing=false;}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt;var n=0;while(me.acc>=HSTEP&&n<48){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=48)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){for(var i=0;i<FRAME_STEPS;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+
+/* ── 실험 1 : 휘어진 비탈 위의 공 ── 높이 h(x)=−D/(1+x²) 위를 마찰 없이 미끄러지는 공.
+   공의 자리는 비탈을 따라 잰 길이 s 로 적는다(그러면 공을 움직이는 힘은 −g·(높이가 변하는 비율) 하나뿐). */
+var L1={w:null,b:null,A:null,maxv:0,crossed:false,x0:2,D:1};
+function hh(x,D){return -D/(1+x*x);}
+function dh(x,D){var u=1+x*x;return 2*D*x/(u*u);}
+function arcBuild(D){var n=4000,dx=4/n,xs=[0],ss=[0];for(var i=1;i<=n;i++){var xm=i*dx-dx/2;xs.push(i*dx);ss.push(ss[i-1]+dx*Math.sqrt(1+Math.pow(dh(xm,D),2)));}return {xs:xs,ss:ss,dx:dx};}
+function xOfS(A,s){var a=Math.abs(s),ss=A.ss,lo=0,hi=ss.length-1;if(a>=ss[hi])return (s<0?-1:1)*A.xs[hi];
+  while(hi-lo>1){var m=(lo+hi)>>1;if(ss[m]<=a)lo=m;else hi=m;}var f=(a-ss[lo])/(ss[hi]-ss[lo]);return (s<0?-1:1)*(A.xs[lo]+f*A.dx);}
+function sOfX(A,x){var a=Math.min(Math.abs(x),4),i=Math.min(A.ss.length-2,Math.floor(a/A.dx)),f=(a-A.xs[i])/A.dx;return (x<0?-1:1)*(A.ss[i]+f*(A.ss[i+1]-A.ss[i]));}
+function L1reset(){
+  var D=val('D1'),x0=val('X1');L1.D=D;L1.x0=x0;L1.maxv=0;L1.crossed=false;L1.A=arcBuild(D);
+  var w=PhysLab.world({g:0});L1.w=w;
+  var b=w.add({x:sOfX(L1.A,x0),y:0,vx:0,vy:0,m:1,r:0.08,color:'#5fd6a8'});L1.b=b;
+  w.force(function(){var hp=dh(xOfS(L1.A,b.x),L1.D);b.fx+=b.m*(-GRAV*hp/Math.sqrt(1+hp*hp));});
+}
+function L1step(h){var b=L1.b,s0=b.x>=0;L1.w.step(h,1);
+  var sp=Math.abs(b.vx);if(sp>L1.maxv)L1.maxv=sp;
+  if((b.x>=0)!==s0)L1.crossed=true;}
+function L1draw(){
+  var g=G('c1',0.38,0.66),x=g.x,k=g.col,W=g.W,H=g.H,D=L1.D,b=L1.b,bxm=xOfS(L1.A,b.x),bym=hh(bxm,D);
+  var xr=3.4,sx=W*0.94/(2*xr),ox=W/2,yTop=0.35,yBot=-1.65,sy=Math.min(sx,H*0.86/(yTop-yBot)),oy=H*0.10+yTop*sy;
+  function X(m){return ox+m*sx;}function Y(m){return oy-m*sy;}
+  var fs=Math.max(11,Math.min(13,W/46));
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  /* 평평한 천(깊이 0)과 눈금 */
+  x.strokeStyle=k.b;x.lineWidth=1.3;x.setLineDash([5,5]);x.beginPath();x.moveTo(X(-xr),Y(0));x.lineTo(X(xr),Y(0));x.stroke();x.setLineDash([]);
+  x.fillStyle=k.soft;x.textAlign='center';
+  for(var t=-3;t<=3;t++){x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(X(t),Y(0)-4);x.lineTo(X(t),Y(0)+4);x.stroke();if(t!==0)x.fillText(t+' m',X(t),Y(0)-30);}
+  x.textAlign='left';x.fillStyle=k.b;x.fillText('깊이 0 : 평평한 천(점선)',X(-xr)+4,Y(-1.1));
+  /* 천의 단면 */
+  x.strokeStyle=k.f;x.lineWidth=2.6;x.beginPath();
+  for(var i=0;i<=160;i++){var xm=-xr+2*xr*i/160,px=X(xm),py=Y(hh(xm,D));if(i===0)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();
+  /* 한가운데의 질량 */
+  var my=Y(hh(0,D))+0;var mr=Math.max(8,Math.min(15,sx*0.2));
+  var gl=x.createRadialGradient(X(0),my+mr*1.2,1,X(0),my+mr*1.2,mr*2.6);gl.addColorStop(0,'rgba(255,230,160,.85)');gl.addColorStop(1,'rgba(255,200,120,0)');
+  x.fillStyle=gl;x.beginPath();x.arc(X(0),my+mr*1.2,mr*2.6,0,7);x.fill();
+  x.fillStyle=k.d;x.beginPath();x.arc(X(0),my+mr*1.2,mr,0,7);x.fill();
+  x.fillStyle=k.soft;x.textAlign='center';x.fillText('질량',X(0),my+mr*1.2+mr+fs+3);
+  /* 공 */
+  var bx=X(bxm),by=Y(bym);
+  x.fillStyle='rgba(95,214,168,.28)';x.beginPath();x.arc(bx,by-9,15,0,7);x.fill();
+  x.fillStyle=k.f;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.arc(bx,by-9,9,0,7);x.fill();x.stroke();
+  /* 읽기 칸 */
+  var xs=bxm,hp=dh(xs,D),sp=Math.abs(b.vx);
+  var drop=hh(L1.x0,D)-hh(0,D),vpred=Math.sqrt(2*GRAV*Math.max(0,drop));
+  var isDef=(Math.abs(D-1)<1e-9&&Math.abs(L1.x0-2)<1e-9);
+  var cmp;
+  if(D===0)cmp='깊이가 0 이라 공은 움직이지 않습니다.';
+  else if(!L1.crossed)cmp='공이 한가운데를 아직 지나지 않았습니다. 한 번 지난 뒤에 견줍니다.';
+  else cmp='차이 <b>'+pct(L1.maxv,vpred)+'</b> '+ok(Math.abs(L1.maxv-vpred)/vpred<0.01);
+  out('D1o',D.toFixed(1)+' m');out('X1o',L1.x0.toFixed(1)+' m');
+  rd('r1','<div class="row"><span>파인 깊이 <b>'+D.toFixed(1)+' m</b></span><span>놓은 자리 <b>'+L1.x0.toFixed(1)+' m</b></span><span>내려간 높이 <b>'+f3(drop)+' m</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값에서 옮겨 놓은 상태입니다')+'</span></div>'
+    +'<div class="row"><span>지금 자리 <b>'+f3(xs)+' m</b></span><span>그 자리의 비탈 기울기 <b>'+f3(hp)+'</b></span><span>지금 속력 <b>'+f3(sp)+' m/s</b></span></div>'
+    +'<div class="row"><span>가장 빨랐던 속력 <b>'+f3(L1.maxv)+' m/s</b></span><span>내려간 높이로 미리 구한 속력 <b>'+f3(vpred)+' m/s</b></span><span>'+cmp+'</span></div>');
+}
+var S1=new Sim({canvas:'c1',step:L1step,draw:L1draw});
+function L1def(){$('D1').value='1';$('X1').value='2';}
+['D1','X1'].forEach(function(id){$(id).addEventListener('input',function(){L1reset();L1draw();});});
+wireBtns(S1,['p1a','p1b','p1c','p1d'],L1reset,L1def);
+L1reset();
+
+/* ── 실험 2 : 던진 공 ── 중력만 받는 공을 1/240 초 간격으로 따라간다 */
+var L2SUB=4;
+var L2={w:null,b:null,t:0,hmax:0,trail:[],landed:false,xL:NaN,tL:NaN,hold:0,v:14,a:58};
+function L2reset(){
+  var v=val('v2'),a=val('a2');L2.v=v;L2.a=a;L2.t=0;L2.hmax=0;L2.trail=[];L2.landed=false;L2.xL=NaN;L2.tL=NaN;L2.hold=0;
+  var w=PhysLab.world({g:GRAV});L2.w=w;var th=a*Math.PI/180;
+  L2.b=w.add({x:0,y:0,vx:v*Math.cos(th),vy:v*Math.sin(th),m:1,r:0.1,color:'#5fd6a8'});L2.trail.push([0,0]);
+}
+function L2step(h){
+  if(L2.landed){L2.hold+=h;if(L2.hold>=0.9)L2reset();return;}
+  var b=L2.b,px=b.x,py=b.y;L2.w.step(h,L2SUB);L2.t+=h;
+  if(b.y>L2.hmax)L2.hmax=b.y;
+  if(b.y<0){var f=py/(py-b.y);L2.xL=px+f*(b.x-px);L2.tL=L2.t-h+f*h;b.x=L2.xL;b.y=0;L2.landed=true;L2.trail.push([b.x,0]);return;}
+  if(L2.trail.length===0||Math.hypot(b.x-L2.trail[L2.trail.length-1][0],b.y-L2.trail[L2.trail.length-1][1])>0.05)L2.trail.push([b.x,b.y]);
+}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function L2draw(){
+  var g=G('c2',0.5,0.85),x=g.x,k=g.col,W=g.W,H=g.H;
+  var v=L2.v,th=L2.a*Math.PI/180;
+  var R=v*v*Math.sin(2*th)/GRAV,T=2*v*Math.sin(th)/GRAV,Hm=v*v*Math.pow(Math.sin(th),2)/(2*GRAV);
+  var ox=W*0.07,oy=H*0.80,sc=Math.min(W*0.84/R,H*0.60/Hm);
+  var fs=Math.max(11,Math.min(13,W/46));x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  /* 땅과 눈금 */
+  x.strokeStyle=k.ax;x.lineWidth=1.5;x.beginPath();x.moveTo(ox-14,oy);x.lineTo(W-6,oy);x.stroke();
+  var st=nice(R/5);x.fillStyle=k.soft;x.textAlign='center';
+  for(var m=0;m*st<=R*1.12+1e-9;m++){var tx=ox+m*st*sc;x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(tx,oy);x.lineTo(tx,oy+5);x.stroke();x.fillText(Math.round(m*st*100)/100+' m',tx,oy+5+fs+3);}
+  /* 식이 미리 그린 곡선(금빛 점선) */
+  x.strokeStyle=k.d;x.lineWidth=1.8;x.setLineDash([5,5]);x.beginPath();
+  for(var i=0;i<=60;i++){var tt=T*i/60,xx=v*Math.cos(th)*tt,yy=v*Math.sin(th)*tt-0.5*GRAV*tt*tt;if(i===0)x.moveTo(ox+xx*sc,oy-yy*sc);else x.lineTo(ox+xx*sc,oy-yy*sc);}x.stroke();x.setLineDash([]);
+  /* 발사 화살표 */
+  var al=Math.min(W*0.14,v*sc*0.42+14);x.strokeStyle=k.r;x.fillStyle=k.r;x.lineWidth=2.6;
+  var ax=ox+Math.cos(th)*al,ay=oy-Math.sin(th)*al;x.beginPath();x.moveTo(ox,oy);x.lineTo(ax,ay);x.stroke();
+  x.beginPath();x.arc(ax,ay,3.8,0,7);x.fill();
+  /* 예상 착지 고리 */
+  x.strokeStyle=k.d;x.lineWidth=2.4;x.beginPath();x.arc(ox+R*sc,oy,9,0,7);x.stroke();
+  var lt='식이 짚은 자리',lw=x.measureText(lt).width,lx=ox+R*sc+14;x.fillStyle=k.d;x.textAlign='left';if(lx+lw>W-4)lx=W-4-lw;x.fillText(lt,lx,oy-14);
+  /* 공이 날아간 자취 */
+  x.strokeStyle=k.f;x.lineWidth=2.6;x.beginPath();
+  L2.trail.forEach(function(p,j){var px=ox+p[0]*sc,py=oy-p[1]*sc;if(j===0)x.moveTo(px,py);else x.lineTo(px,py);});
+  var b=L2.b;x.lineTo(ox+b.x*sc,oy-b.y*sc);x.stroke();
+  var bx=ox+b.x*sc,by=oy-b.y*sc;
+  x.fillStyle='rgba(95,214,168,.28)';x.beginPath();x.arc(bx,by,15,0,7);x.fill();
+  x.fillStyle=k.f;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.arc(bx,by,8,0,7);x.fill();x.stroke();
+  /* 읽기 칸 */
+  var isDef=(L2.v===14&&L2.a===58);
+  out('v2o',L2.v+' m/s');out('a2o',L2.a+'°');
+  var land=L2.landed;
+  rd('r2','<div class="row"><span>발사 속력 <b>'+L2.v+' m/s</b></span><span>발사 각도 <b>'+L2.a+'°</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값에서 옮겨 놓은 상태입니다')+'</span></div>'
+   +'<div class="row"><span><b>식이 짚은 값</b> — 착지 거리 <b>'+f3(R)+' m</b></span><span>비행 시간 <b>'+f3(T)+' s</b></span><span>최고 높이 <b>'+f3(Hm)+' m</b></span></div>'
+   +'<div class="row"><span><b>공이 보인 값</b> — 가로 거리 <b>'+f3(land?L2.xL:b.x)+' m</b></span><span>지난 시간 <b>'+f3(land?L2.tL:L2.t)+' s</b></span><span>지금까지 오른 높이 <b>'+f3(L2.hmax)+' m</b></span></div>'
+   +'<div class="row"><span>지금 높이 <b>'+f3(b.y)+' m</b></span><span>'+(land?'착지 거리 차이 <b>'+pct(L2.xL,R)+'</b> '+ok(Math.abs(L2.xL-R)/R<0.02):'공이 아직 날고 있습니다')+'</span></div>');
+}
+var S2=new Sim({canvas:'c2',step:L2step,draw:L2draw});
+function L2def(){$('v2').value='14';$('a2').value='58';}
+['v2','a2'].forEach(function(id){$(id).addEventListener('input',function(){L2reset();L2draw();});});
+wireBtns(S2,['p2a','p2b','p2c','p2d'],L2reset,L2def);
+L2reset();
+out('hs','1/'+Math.round(L2SUB/HSTEP));
+
+/* ── 장 지도 : 표의 줄을 세어 채운다 ── */
+out('nGrp',String(document.querySelectorAll('.chs tr.grp').length));
+out('nCh',String(document.querySelectorAll('.chs tr:not(.grp) a').length));
+
+/* ── 연습 : 값은 위 계산 함수로 구한다 ── */
+function Rf(v,deg){var t=deg*Math.PI/180;return v*v*Math.sin(2*t)/GRAV;}
+function sn(deg){return Math.sin(deg*Math.PI/180*1);}
+(function(){
+  var r8=Rf(8,45),r16=Rf(16,45);
+  out('x1a',f3(r8));out('x1b',f3(r16));out('x1c',(r16/r8).toFixed(2)+' 배');
+  out('x2a',sn(60).toFixed(3));out('x2b',sn(120).toFixed(3));out('x2c',sn(90).toFixed(3));out('x2d',sn(30).toFixed(3));out('x2e',sn(150).toFixed(3));
+  out('x2f',f3(Rf(14,30)));
+  out('x3a',f3(Rf(14,30)));out('x3b',f3(Rf(14,45)));out('x3c',f3(Rf(14,60)));out('x3d',f3(Rf(14,75)));
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var a=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===a);
+      f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];
+    });
+  });
+})();
+
+function drawAll(){drawHero();L1draw();L2draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();playHeroIfNeeded();
+function playHeroIfNeeded(){if(!HS.ended)playHero();}
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
