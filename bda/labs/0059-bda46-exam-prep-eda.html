@@ -263,7 +263,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem" id="p4b"></p>
 <div class="eq">
   <span class="eqlab">AUC — 고장 한 대와 정상 한 대를 무작위로 뽑았을 때, 모델이 고장 쪽에 더 높은 확률을 줄 가능성</span>
-  <math display="block"><mtext>AUC</mtext><mo>=</mo><mfrac><mrow><mi>W</mi><mo>+</mo><mn>0.5</mn><mo>·</mo><mi>T</mi></mrow><mi>P</mi></mfrac></math>
+  <math display="block"><mtext>AUC</mtext><mo>=</mo><mfrac><mrow><mi>W</mi><mo>+</mo><mn>0.5</mn><mo lspace="0.17em" rspace="0.17em">·</mo><mi>T</mi></mrow><mi>P</mi></mfrac></math>
   <span class="note"><b>P</b> 는 (고장, 정상) 쌍의 수(고장 수 × 정상 수), <b>W</b> 는 그중 고장의 확률이 더 큰 쌍의 수, <b>T</b> 는 확률이 같은 쌍의 수입니다. 0.5 는 찍는 수준이고 1 은 모든 쌍에서 맞힌 경우입니다. 판정 문턱을 정하지 않아도 되어서, 고장이 드문 자료에서 처리 방법을 견주는 데 씁니다.</span>
 </div>
 <p style="font-size:.94rem">가장 먼저 열마다 결측이 정답과 겹치는지 봅니다. 이 표는 훈련 320행으로만 셉니다. 검증 행의 정답은 처리를 정하는 데 쓰지 않는다는 §3 의 약속을 지키기 위해서입니다.</p>
@@ -296,8 +296,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem" id="p5a"></p>
 <div class="eq">
   <span class="eqlab">사분위수 울타리 — k 배수(처음 값 1.5)</span>
-  <math display="block"><mtext>아래 울타리</mtext><mo>=</mo><msub><mi>q</mi><mn>1</mn></msub><mo>−</mo><mi>k</mi><mo>·</mo><mtext>IQR</mtext></math>
-  <math display="block"><mtext>위 울타리</mtext><mo>=</mo><msub><mi>q</mi><mn>3</mn></msub><mo>+</mo><mi>k</mi><mo>·</mo><mtext>IQR</mtext></math>
+  <math display="block"><mtext>아래 울타리</mtext><mo>=</mo><msub><mi>q</mi><mn>1</mn></msub><mo>−</mo><mi>k</mi><mo lspace="0.17em" rspace="0.17em">·</mo><mtext>IQR</mtext></math>
+  <math display="block"><mtext>위 울타리</mtext><mo>=</mo><msub><mi>q</mi><mn>3</mn></msub><mo>+</mo><mi>k</mi><mo lspace="0.17em" rspace="0.17em">·</mo><mtext>IQR</mtext></math>
   <math display="block"><mtext>IQR</mtext><mo>=</mo><msub><mi>q</mi><mn>3</mn></msub><mo>−</mo><msub><mi>q</mi><mn>1</mn></msub></math>
   <span class="note">q1 은 훈련 행의 값을 작은 순서로 세웠을 때 25% 위치, q3 는 75% 위치의 값입니다. 울타리를 넘는 값은 이상값의 <b>후보</b>일 뿐이고, 어떻게 처리할지는 따로 정합니다.</span>
 </div>
@@ -333,7 +333,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem" id="p6a"></p>
 <div class="eq">
   <span class="eqlab">왜도 — 평균 둘레의 치우침 (0 이면 좌우가 같은 모양, 양수이면 오른쪽 꼬리가 김)</span>
-  <math display="block"><mtext>왜도</mtext><mo>=</mo><mfrac><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>3</mn></msup></mrow><msup><mrow><mo stretchy="false">(</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></math>
+  <math display="block"><mtext>왜도</mtext><mo>=</mo><mfrac><mrow><mstyle displaystyle="true" scriptlevel="0"><mfrac><mn>1</mn><mi>n</mi></mfrac></mstyle><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>3</mn></msup></mrow><msup><mrow><mo stretchy="false">(</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></math>
   <span class="note">분자는 평균에서 벗어난 정도를 세제곱해 평균 낸 값이고, 분모는 분산의 1.5제곱입니다. 이 문서의 왜도는 n 으로 나눈 식입니다(<code>scipy.stats.skew</code> 의 기본값과 같습니다).</span>
 </div>
 <p style="font-size:.94rem" id="p6b"></p>

@@ -213,7 +213,7 @@ main a{color:var(--accent)}
 <p>식으로 답을 얻을 수 없는 방정식이라도 곡선 위의 값, 예컨대 y(2) 를 알고 싶을 때가 있습니다. 막힌 곳은 하나입니다. 곡선의 기울기는 알지만 곡선이 어디로 가는지는 모릅니다. 그런데 4장 5절에서 이미 비슷한 일을 했습니다. 한 점 a 에서의 접선으로 곡선의 값을 읽는 선형근사 f(a + h) ≈ f(a) + f′(a)·h 입니다. 미분방정식에서는 f′(a) 를 방정식이 이미 알려 줍니다. 지금 서 있는 점 (x, y) 를 우변에 넣으면 그 점의 기울기 f(x, y) 가 나오기 때문입니다. 곡선을 모르는 채로도 접선은 그을 수 있습니다.</p>
 <p>그래서 한 걸음의 폭 h 를 정하고, 접선을 따라 한 걸음 가서 y 가 (기울기 × h) 만큼 변했다고 읽습니다. 도착한 새 점에서 다시 기울기를 읽고 또 한 걸음 갑니다. 이렇게 접선으로 이어 붙인 꺾은선으로 곡선을 대신하는 방법이 <b>오일러법</b>(Euler's method)이고, h 를 <b>걸음 폭</b>이라 부릅니다. 시작 x₀ 에서 끝 b 까지 n 걸음에 가면 h = (b − x₀) ÷ n 입니다.</p>
 <div class="eq"><span class="eqlab">오일러법의 점화식</span>
-<math display="block"><mrow><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mo>·</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></math>
+<math display="block"><mrow><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mo lspace="0.17em" rspace="0.17em">·</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></math>
 <math display="block"><mrow><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi></mrow></math>
 <span class="note">아래 첨자 n 은 몇 번째 걸음인지를 가리키는 번호이고, 처음 점 (x₀, y₀) 는 초기조건입니다. 이 식 하나를 n 번 되풀이하면 끝 점의 높이가 나옵니다. 가정은 걸음 안에서 기울기가 거의 변하지 않는 것입니다.</span></div>
 <p>가장 쉬운 방정식 y′ = y, y(0) = 1 에서는 우변이 현재 높이 그대로여서 (새 높이) = (옛 높이) + h·(옛 높이) = (1 + h)·(옛 높이) 가 되고, 한 걸음마다 (1 + h) 배가 됩니다. [0, 2] 를 n 걸음으로 가면 h = 2 ÷ n 이고 y(2) 의 어림값은 (1 + 2 ÷ n)<sup>n</sup> 입니다. 1장 심화에서 이자를 잘게 쪼갠 값 (1 + 1 ÷ n)<sup>n</sup> 이 e 로 모여 가던 바로 그 계산입니다. 오일러법은 곧 "한 걸음에 이자가 붙는" 계산이고, 걸음이 잘게 쪼개질수록 e<sup>2</sup> 에 가까워져야 합니다. 실험에서 이것을 재 보겠습니다.</p>
@@ -407,7 +407,7 @@ t = 0 에서 C = y₀ ÷ (M − y₀)
 <span class="note">m 은 질량, k 는 용수철 상수입니다. 마찰이 없다는 것이 가정입니다. 초기조건은 위치와 속도 두 개가 필요하고, 이 심화는 x(0) = A 에서 가만히 놓는 경우(x′(0) = 0)만 다룹니다.</span></div>
 <p>어떤 함수가 두 번 미분해서 자기 자신의 음수배가 될까요. <a href="./0005-calc03-derivatives.html#s4">3장 4절</a>의 사인과 코사인이 그렇습니다. (cos ωt)′ = −ω·sin ωt 이고 한 번 더 미분하면 −ω²·cos ωt 이므로, x = A·cos ωt 를 방정식에 넣으면 m·(−ω²·A cos ωt) = −k·A cos ωt 입니다. 모든 t 에서 성립하려면 ω² = k ÷ m 이어야 합니다. 따라서 이 방정식을 만족하는 해 하나는 아래와 같고, 이 해는 x(0) = A, x′(0) = 0 도 맞춥니다.</p>
 <div class="eq"><span class="eqlab">단진동의 해와 주기</span>
-<math display="block"><mrow><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>A</mi><mi>cos</mi><mo stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo stretchy="false">)</mo></mrow></math>
+<math display="block"><mrow><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>A</mi><mo>&#x2062;</mo><mspace width="0.17em"/><mi>cos</mi><mo stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo stretchy="false">)</mo></mrow></math>
 <math display="block"><mrow><mi>ω</mi><mo>=</mo><msqrt><mfrac><mi>k</mi><mi>m</mi></mfrac></msqrt></mrow></math>
 <math display="block"><mrow><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>ω</mi></mfrac></mrow></math>
 <span class="note">ω 는 한 단위 시간에 코사인의 각이 얼마나 도는지(라디안 단위), T 는 한 번 오가는 데 걸리는 시간(주기)으로, 6절의 온도 T 와 다릅니다. 이렇게 사인·코사인 모양으로 오가는 운동을 <b>단진동</b>(simple harmonic motion)이라 부릅니다. 이 해가 유일한 해인지는 이 장의 범위 밖이고, 아래 실험은 방정식에서 곧바로 이어 그린 곡선이 이 식과 같은지 재어 봅니다.</span></div>

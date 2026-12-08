@@ -221,6 +221,8 @@ git push origin main && gh api -X POST repos/JaehoLee76/eduviz/pages/builds
 - **검증은 눈으로**: MathML 은 텍스트 추출이 뒤엉켜 나오므로 **요소만 잘라 스크린샷**해 **라이트·다크 둘 다** 확인한다(크롬 디버깅 프로토콜 `Page.captureScreenshot` + `clip`; 좌표는 `rect + scrollX/scrollY`, `captureBeyondViewport:true`). 그다음 `node tools/ui_check.mjs`.
 - 터미널 답변은 이 규칙과 무관하다 — 거기서는 LaTeX 금지·유니코드 평문(전역 `/math-notation`)을 그대로 지킨다. **매체가 다르면 표기도 다르다.**
 
+- **수식 점검·수리 절차 = `/formula-check` 스킬(기계 검사 둘 + 접촉 시트 눈 검사).**
+
 ### H. 배포 전 자가점검 (학습자료를 고쳤으면 매번)
 ```
 1) 새 용어 훑기      : 이 대목에서 처음 나온 낱말이 앞에서 정의되었는가(용어표 개수 문구까지)

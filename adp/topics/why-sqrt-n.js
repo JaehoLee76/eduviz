@@ -46,7 +46,7 @@ AdpTopics.add('why-sqrt-n', {
    <math display="block" style="font-size:1.25rem">
     <mtext>합의 표준편차</mtext><mo>=</mo>
     <msqrt><mrow><mi>n</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow></msqrt><mo>=</mo>
-    <msqrt><mi>n</mi></msqrt><mo>⋅</mo><mi>σ</mi></math>
+    <msqrt><mi>n</mi></msqrt><mo lspace="0" rspace="0.2em">⋅</mo><mi>σ</mi></math>
   </div>
   <p>n = 4 이면 합의 표준편차는 √4 · σ = <b>2σ</b> 입니다. 4σ 가 아닙니다. 합의 표준편차는 n 에 비례해 커지는 것이 아니라 √n 에 비례해 커집니다.</p>
 
@@ -54,7 +54,7 @@ AdpTopics.add('why-sqrt-n', {
   <div style="text-align:center;margin:.6rem 0">
    <math display="block" style="font-size:1.25rem">
     <mtext>평균의 표준편차</mtext><mo>=</mo>
-    <mfrac><mrow><msqrt><mi>n</mi></msqrt><mo>⋅</mo><mi>σ</mi></mrow><mi>n</mi></mfrac><mo>=</mo>
+    <mfrac><mrow><msqrt><mi>n</mi></msqrt><mo lspace="0" rspace="0.2em">⋅</mo><mi>σ</mi></mrow><mi>n</mi></mfrac><mo>=</mo>
     <mfrac><mi>σ</mi><msqrt><mi>n</mi></msqrt></mfrac></math>
   </div>
   <p>그래서 나누는 수는 n 이 아니라 √n 입니다. 분자의 σ 가 표준편차인 것도 이것으로 설명됩니다 — σ/√n 은 분산 σ²/n 에 제곱근을 씌운 것과 같은 수입니다. 같은 값을 분산 단위로 말하면 "분산이 n 분의 1 로 줄어든다"이고, 표준편차 단위로 말하면 "√n 분의 1 로 줄어든다"입니다.</p>

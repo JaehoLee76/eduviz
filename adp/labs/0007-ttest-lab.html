@@ -143,13 +143,13 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <h2><span class="step">1</span>가설 설정</h2>
 <h3 class="sub">대응표본(문제 1)</h3>
-<p style="font-size:.94rem">d = 전 − 후 (교육으로 줄어든 시간) 라 하면, H₀: μ_d = 0 · H₁: μ_d ≠ 0.</p>
+<p style="font-size:.94rem">d = 전 − 후 (교육으로 줄어든 시간) 라 하면, H₀: μ<sub>d</sub> = 0 · H₁: μ<sub>d</sub> ≠ 0.</p>
 <h3 class="sub">독립표본(문제 2)</h3>
 <p style="font-size:.94rem">H₀: μ₁ = μ₂ (공장1 = 공장2) · H₁: μ₁ ≠ μ₂.</p>
 
 <div class="qna" data-label="단측검정으로 해도 되나요?" data-q="문제 1은 '줄였는가'라는 방향이 있는 질문인데, 단측검정으로 해도 되나요?">
-  <p><b>가능은 하지만, 조건이 있습니다.</b> 단측검정(one-tailed)은 <b>자료를 보기 전에</b> "이 방향으로만 차이가 있다면 의미 있다"고 미리 정했을 때만 씁니다. 문제 1은 "교육이 작업 시간을 줄였는가"라고 방향을 명시하므로, 실기에서는 H₁: μ_d &gt; 0 (전 − 후 &gt; 0, 즉 줄었다) 인 단측검정도 정당화할 수 있습니다.</p>
-  <p><b>이 실험실은 더 엄격한 양측 결과를 기본으로 보여 줍니다.</b> t의 부호가 예상한 방향과 같을 때 <b>단측 p = 양측 p ÷ 2</b> 라는 관계만 기억하면 됩니다. 이 문제에서 양측 p는 매우 작은 값(&lt;0.001)이므로, 어느 쪽으로 검정하든 결론(기각)은 바뀌지 않습니다. 이 자료의 단측 p는 <span id="oneP"></span>입니다. 시험 코드는 <code>stats.ttest_rel(전, 후, alternative="greater")</code> 이고, 지문이 "줄었는가"처럼 방향을 명시하면 단측(H₁: μ_d &gt; 0)으로 적고 양측 p도 함께 적으면 어느 기준에도 맞습니다. 지문이 "차이가 있는가"이면 양측입니다. 다만 <b>자료를 본 뒤에</b> 유의하게 나온 방향으로 슬쩍 단측검정으로 바꿔 잡는 것은 부정행위에 해당하는 사후 방향 설정(방향을 나중에 정하는 것)이라 실기에서 감점 사유입니다 — 방향은 반드시 문제를 읽은 시점에 정해야 합니다.</p>
+  <p><b>가능은 하지만, 조건이 있습니다.</b> 단측검정(one-tailed)은 <b>자료를 보기 전에</b> "이 방향으로만 차이가 있다면 의미 있다"고 미리 정했을 때만 씁니다. 문제 1은 "교육이 작업 시간을 줄였는가"라고 방향을 명시하므로, 실기에서는 H₁: μ<sub>d</sub> &gt; 0 (전 − 후 &gt; 0, 즉 줄었다) 인 단측검정도 정당화할 수 있습니다.</p>
+  <p><b>이 실험실은 더 엄격한 양측 결과를 기본으로 보여 줍니다.</b> t의 부호가 예상한 방향과 같을 때 <b>단측 p = 양측 p ÷ 2</b> 라는 관계만 기억하면 됩니다. 이 문제에서 양측 p는 매우 작은 값(&lt;0.001)이므로, 어느 쪽으로 검정하든 결론(기각)은 바뀌지 않습니다. 이 자료의 단측 p는 <span id="oneP"></span>입니다. 시험 코드는 <code>stats.ttest_rel(전, 후, alternative="greater")</code> 이고, 지문이 "줄었는가"처럼 방향을 명시하면 단측(H₁: μ<sub>d</sub> &gt; 0)으로 적고 양측 p도 함께 적으면 어느 기준에도 맞습니다. 지문이 "차이가 있는가"이면 양측입니다. 다만 <b>자료를 본 뒤에</b> 유의하게 나온 방향으로 슬쩍 단측검정으로 바꿔 잡는 것은 부정행위에 해당하는 사후 방향 설정(방향을 나중에 정하는 것)이라 실기에서 감점 사유입니다 — 방향은 반드시 문제를 읽은 시점에 정해야 합니다.</p>
 </div>
 
 <h2><span class="step">2</span>전제 확인</h2>
@@ -174,7 +174,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <div class="qna" data-label="웰치 t는 언제 쓰나요?" data-q="합동분산 t와 웰치 t, 실기에서는 언제 웰치를 골라야 하나요?">
   <p><b>고르는 기준은 등분산 검정 하나입니다.</b> 레빈 검정에서 p ≥ 0.05(등분산 유지)면 <b>합동분산(pooled variance) t</b>를 씁니다 — 두 집단의 분산을 하나로 합쳐 표준오차를 만드는 방식으로, 자유도가 정확히 n₁+n₂−2로 깔끔합니다. p &lt; 0.05(등분산 깨짐)면 <b>웰치 t(Welch's t)</b>로 갈아탑니다 — 두 집단의 분산을 각자 따로 쓰고, 자유도도 <b>웰치-새터스웨이트 공식(Welch–Satterthwaite equation)</b>으로 소수점 값이 나오도록 보정합니다.</p>
   <p><b>웰치 자유도.</b> 웰치 t의 자유도는 아래 식(웰치–새터스웨이트)으로 구하며, 정수일 필요가 없어 소수가 나옵니다. 이 자료는 <b>합동 22</b>에 대해 웰치 <b><span id="wdf"></span></b>입니다.
-  <span class="mbox"><math display="block"><mi>ν</mi><mo>=</mo><mfrac><msup><mrow><mo stretchy="false">(</mo><mfrac><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><mfrac><msup><mrow><mo stretchy="false">(</mo><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><mo>/</mo><msub><mi>n</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mo>+</mo><mfrac><msup><mrow><mo stretchy="false">(</mo><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><mo>/</mo><msub><mi>n</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></mfrac></math></span>
+  <span class="mbox"><math display="block"><mi>ν</mi><mo>=</mo><mfrac><msup><mrow><mo stretchy="false">(</mo><mfrac><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><msub><mi>n</mi><mn>2</mn></msub></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><mstyle displaystyle="true" scriptlevel="0"><mfrac><msup><mrow><mo stretchy="false">(</mo><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><mo>/</mo><msub><mi>n</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac></mstyle><mo>+</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><msup><mrow><mo stretchy="false">(</mo><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><mo>/</mo><msub><mi>n</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac></mstyle></mrow></mfrac></math></span>
   두 분산이 같고 표본 크기도 같으면 합동 자유도(n₁+n₂−2)와 같아지고, 분산이 다를수록 그보다 작아져 "표준오차를 덜 믿는다"는 보정이 됩니다. 시험에서는 <code>ttest_ind(..., equal_var=False)</code> 가 알아서 계산하므로 식을 외울 필요는 없고, 소수 자유도가 이 보정에서 나왔다는 점만 설명하면 됩니다.</p>
   <p><b>이 데이터로 보면.</b> 레빈 p=0.816으로 등분산이 유지되어 원칙대로면 합동분산 t를 씁니다. 그런데 위 표에서 보듯 두 값(t, p, 신뢰구간)이 거의 같습니다 — 등분산이 살아 있을 때는 두 방법이 서로 다른 답을 내지 않는다는 뜻입니다. <b>그래서 실무에서는 등분산 검정 없이 처음부터 웰치를 기본값으로 쓰는 흐름도 널리 쓰입니다</b>(등분산이면 손해가 거의 없고, 깨졌으면 자동으로 안전하기 때문). 다만 ADP 실기 답안에서는 <b>"레빈 검정으로 등분산을 확인했다"는 절차 자체가 채점 포인트</b>이므로, 확인 없이 바로 웰치만 쓰는 답안은 전제 확인 단계를 건너뛴 것으로 감점될 수 있습니다.</p>
 </div>
@@ -411,7 +411,7 @@ function renderPaired(){
    (sameC?'같은 결론이므로 결론은 확정이며, 답안에는 "정규성이 기각되어 윌콕슨 검정으로도 확인했다"를 함께 적습니다. 두 검정이 갈리면 정규성을 가정하지 않는 윌콕슨 결과를 주된 판정으로 삼습니다. scipy 의 <code>stats.wilcoxon(d)</code> 기본값은 정확분포 p를 내므로 정규근사 p와 숫자가 다릅니다.':'갈렸으므로 정규성을 가정하지 않는 윌콕슨 결과를 주된 판정으로 삼습니다.'))+
   '<br>대응표본에서는 전·후 사이의 등분산을 따로 볼 필요가 없습니다(짝을 지었기 때문).</div>';
  document.getElementById('statP').innerHTML=
-  '<tr><th>n(쌍)</th><th>d̄ (전−후)</th><th>s_d</th><th>se</th><th>t</th><th>df</th><th>p (양측)</th></tr>'+
+  '<tr><th>n(쌍)</th><th>d̄ (전−후)</th><th>s<sub>d</sub></th><th>se</th><th>t</th><th>df</th><th>p (양측)</th></tr>'+
   '<tr><td>'+R.n+'</td><td>'+fmt(R.m,2)+'</td><td>'+fmt(R.s,3)+'</td><td>'+fmt(R.se,3)+'</td>'+
   '<td style="font-weight:800;color:var(--accent)">'+fmt(R.t,3)+'</td><td>'+R.df+'</td>'+
   '<td style="font-weight:800">'+(R.p<0.001?'<0.001':fmt(R.p,4))+'</td></tr>';

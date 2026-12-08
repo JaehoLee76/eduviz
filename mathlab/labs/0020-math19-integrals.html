@@ -72,7 +72,7 @@ math{font-size:1.25rem;color:var(--ink)}
   overflow-x:auto;text-align:center;line-height:1.7}
 .eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
 .eq math~.eqlab{margin-top:.9rem}
-.eq math[display="block"]{margin:.6rem 0}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
 .eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word}
 .note math{font-size:1.3em}
 .read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
@@ -113,7 +113,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
 details.sol{margin-top:.4rem;font-size:.92rem}
 details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
 code{overflow-wrap:anywhere}
-p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.28em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
 @media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
   .hero h1{font-size:1.55rem}}
 @media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}.look{font-size:.86rem;padding:.4rem .6rem}.look ol{padding-left:1.05rem}.look li{margin:.1rem 0}.tbwrap th,.tbwrap td{padding:.3rem .3rem;font-size:.84rem}}
@@ -213,7 +213,7 @@ canvas+canvas{margin-top:.5rem}
 <p>이 수에 이름을 붙입니다. 칸의 수 n 을 한없이 키울 때 리만 합 S 가 모이는 수(14장 <a href="./0015-math14-limits.html#sec1">§1</a> 의 수열의 극한. 그런 수가 있다는 것은 위에서 받아들인 사실입니다)를 f 의 a 에서 b 까지의 <b>정적분</b>이라 하고 다음과 같이 적습니다.</p>
 <div class="eq">
   <span class="eqlab">정적분의 정의</span>
-  <math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>d</mi><mi>x</mi><mo>=</mo><munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><mi>S</mi></mrow></math>
+  <math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>d</mi><mi>x</mi><mo>=</mo><munder><mo movablelimits="false">lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><mi>S</mi></mrow></math>
   <span class="note">S 는 왼쪽 합, 오른쪽 합, 가운데 합 가운데 어느 것이든 좋습니다(받아들인 사실: 모두 같은 수로 모입니다). 읽는 법은 「a 에서 b 까지 f(x) 디엑스 적분」입니다.</span>
 </div>
 <p>기호의 유래를 풀어 둡니다. ∫ 는 영어 Sum 의 S 를 길게 늘인 모양으로, 합 Σ 의 극한판입니다. f(x) 처럼 적분 기호 안에 놓인 함수를 <b>피적분함수</b>라 부릅니다. 적분 기호 아래와 위의 a, b 는 구간의 두 끝이어서, 정적분의 값은 피적분함수 f 와 두 끝 a, b 가 함께 정합니다. 합 Σ f(…)Δx 에서 폭 Δx 가 한없이 가늘어진 자리에 dx 를 적습니다. dx 는 따로 떼어 쓰는 수가 아니라 「x 방향의 폭 Δx 를 잘게 쪼갠 흔적」이라는 이름표이고, 이 장에서는 그 정도로만 읽습니다(§8 에서 du = 2x dx 처럼 옮겨 쓰는 것은 dx 를 수로 다루는 것이 아니라 연쇄법칙을 거꾸로 읽은 기억법이며, 그 자리에서 풀어 둡니다). 곡선 아래 넓이를 직사각형으로 채워 가는 이 정의는 <b>쪼개서 더한 뒤 극한을 취한다</b>는 한 줄입니다. 이렇게 정한 정적분이 정확히 어떤 수인지는 다음 절에서 직접 손으로 구해 봅니다.</p>
@@ -228,7 +228,7 @@ canvas+canvas{margin-top:.5rem}
 <div class="eq">
   <span class="eqlab">x² 의 오른쪽 합을 n 으로 쓰기</span>
   <math display="block"><mrow><mi>R</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><mi>i</mi><mi>b</mi></mrow><mrow><mi>n</mi></mrow></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mfrac><mrow><mi>b</mi></mrow><mrow><mi>n</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><msup><mi>b</mi><mn>3</mn></msup></mrow><mrow><msup><mi>n</mi><mn>3</mn></msup></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mi>i</mi><mn>2</mn></msup></mrow></math>
-  <math display="block"><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><msup><mi>b</mi><mn>3</mn></msup></mrow><mrow><msup><mi>n</mi><mn>3</mn></msup></mrow></mfrac><mo>·</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mn>6</mn></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><msup><mi>b</mi><mn>3</mn></msup></mrow><mrow><msup><mi>n</mi><mn>3</mn></msup></mrow></mfrac><mo lspace="0.17em" rspace="0.17em">·</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mn>6</mn></mrow></mfrac></mrow></math>
   <math display="block"><mrow><mi>R</mi><mo>=</mo><msup><mi>b</mi><mn>3</mn></msup><mo stretchy="false">(</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn><mi>n</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>6</mn><msup><mi>n</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="false">)</mo></mrow></math>
   <span class="note">둘째 줄은 13장 <a href="./0014-math13-sequences.html#sec6">§6</a> 에서 귀납법으로 증명한 제곱의 합 1² + 2² + ⋯ + n² = n(n + 1)(2n + 1) ÷ 6 을 쓴 것입니다. 셋째 줄은 분자를 전개해 n² 으로 나눈 것입니다.</span>
 </div>
@@ -257,7 +257,7 @@ canvas+canvas{margin-top:.5rem}
 
 <section id="sec3">
 <h2><span class="no">3</span>미분을 거꾸로 — 원시함수와 부정적분</h2>
-<p>이번에는 방향을 바꿔 17장과 이어 봅니다. 17장은 함수 F 에서 기울기를 주는 함수 F′ 을 만들었습니다. 거꾸로 기울기를 주는 함수 f 가 먼저 주어졌을 때, F′ = f 가 되는 원래 함수 F 를 찾을 수 있을까요? 이런 F 를 f 의 <b>원시함수</b>라 부릅니다. 예를 들어 f(x) = 2x 의 원시함수는 x² 입니다. 17장의 멱법칙으로 x² 을 미분하면 2x 이기 때문입니다. 멱법칙의 지수를 r 로 쓰면 (xʳ)′ = r xʳ⁻¹ 이니 거꾸로는 <b>xʳ 의 원시함수가 xʳ⁺¹ ÷ (r + 1)</b> 입니다(r 이 −1 이 아닐 때). 17장이 증명한 것은 r 이 자연수일 때뿐입니다. r 이 음수나 분수일 때(1 ÷ x = x⁻¹, √x = x^(1/2) 같은 경우)에도 같은 식 (xʳ)′ = r xʳ⁻¹ 이 성립한다는 것은 이 장이 증명 없이 <b>받아들입니다</b>.</p>
+<p>이번에는 방향을 바꿔 17장과 이어 봅니다. 17장은 함수 F 에서 기울기를 주는 함수 F′ 을 만들었습니다. 거꾸로 기울기를 주는 함수 f 가 먼저 주어졌을 때, F′ = f 가 되는 원래 함수 F 를 찾을 수 있을까요? 이런 F 를 f 의 <b>원시함수</b>라 부릅니다. 예를 들어 f(x) = 2x 의 원시함수는 x² 입니다. 17장의 멱법칙으로 x² 을 미분하면 2x 이기 때문입니다. 멱법칙의 지수를 r 로 쓰면 (xʳ)′ = r xʳ⁻¹ 이니 거꾸로는 <b>xʳ 의 원시함수가 xʳ⁺¹ ÷ (r + 1)</b> 입니다(r 이 −1 이 아닐 때). 17장이 증명한 것은 r 이 자연수일 때뿐입니다. r 이 음수나 분수일 때(1 ÷ x = x⁻¹, √x = x<sup>1/2</sup> 같은 경우)에도 같은 식 (xʳ)′ = r xʳ⁻¹ 이 성립한다는 것은 이 장이 증명 없이 <b>받아들입니다</b>.</p>
 <p>원시함수는 하나뿐일까요? x² + 1 도, x² − 5 도 미분하면 2x 입니다. 상수를 더해도 기울기가 변하지 않기 때문입니다. 18장 §10 이 이 물음을 미리 던져 두었습니다. F 와 G 가 모두 f 의 원시함수라 하면 차 G − F 의 도함수는 G′ − F′ = f − f = 0 입니다. 18장 <a href="./0019-math18-applications-of-derivatives.html#sec1">§1</a> 에서 증명한 「구간 전체에서 도함수가 0 이면 그 함수는 상수」에 따라 G − F 는 상수이고, 모든 원시함수는 F 에 상수 하나를 더한 꼴입니다. 이 상수를 <b>적분상수</b>라 부르고 C 로 적습니다. 원시함수 전체를 한꺼번에 가리키는 기호가 <b>부정적분</b>입니다.</p>
 <div class="eq">
   <span class="eqlab">부정적분</span>
@@ -516,7 +516,7 @@ canvas+canvas{margin-top:.5rem}
   <div class="read" id="rd9"></div>
   <div class="tbwrap nw" id="tb9"></div>
 </div>
-<div class="qna" data-q="Γ(s) 의 값을 어떻게 계산했나요?">x = t² 로 바꾼 꼴 2 ∫ <math><msup><mi>t</mi><mrow><mn>2</mn><mi>s</mi><mo>−</mo><mn>1</mn></mrow></msup></math> <math><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup></mrow></msup></math> dt 를 0 에서 7 까지 칸 8000 개의 리만 합으로 더했습니다. 7 보다 오른쪽의 몫은 <math><msup><mi>e</mi><mrow><mo>−</mo><mn>49</mn></mrow></msup></math> 정도로 작아 화면의 자리에서는 보이지 않습니다. s 가 1 보다 작을 때 xˢ⁻¹ 은 x = 0 에서 한없이 커집니다. 실험의 s 는 0.5 이상이고, 이때 t 로 바꾼 꼴 t^(2s − 1) 은 t = 0 에서 유한한 값(s = 0.5 에서 1)이어서 리만 합이 잘 모입니다.</div>
+<div class="qna" data-q="Γ(s) 의 값을 어떻게 계산했나요?">x = t² 로 바꾼 꼴 2 ∫ <math><msup><mi>t</mi><mrow><mn>2</mn><mi>s</mi><mo>−</mo><mn>1</mn></mrow></msup></math> <math><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup></mrow></msup></math> dt 를 0 에서 7 까지 칸 8000 개의 리만 합으로 더했습니다. 7 보다 오른쪽의 몫은 <math><msup><mi>e</mi><mrow><mo>−</mo><mn>49</mn></mrow></msup></math> 정도로 작아 화면의 자리에서는 보이지 않습니다. s 가 1 보다 작을 때 xˢ⁻¹ 은 x = 0 에서 한없이 커집니다. 실험의 s 는 0.5 이상이고, 이때 t 로 바꾼 꼴 t<sup>2s − 1</sup> 은 t = 0 에서 유한한 값(s = 0.5 에서 1)이어서 리만 합이 잘 모입니다.</div>
 </section>
 
 

@@ -271,7 +271,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem">세 지표는 서로 다른 것을 잽니다. 정확도는 판정이 맞은 건의 비율, 카파는 우연히 맞을 몫을 덜어 낸 점수, AUC 는 승인 건과 반려 건을 한 쌍씩 뽑았을 때 승인 건의 점수가 더 높을 확률입니다(점수가 같으면 반으로 셈). 그러니 같은 네 모델이라도 지표마다 줄 세운 <b>순위</b> (rank)가 다를 수 있습니다. 그런데 순서가 바뀐 것처럼 보이는 두 모델이 있어도, 그 차이가 반복 범위 안의 흔들림이면 「바뀌었다」고 쓸 수 없습니다. 바뀐 쪽을 가리는 자가 <b>짝 차이</b> (paired difference)입니다. 같은 반복 번호에서 두 모델의 점수를 빼면 반복마다 차이가 하나씩 나오는데, 두 모델이 같은 조를 썼으므로 조 나누기의 운이 상당 부분 상쇄됩니다(상쇄되는 것은 조 나누기의 운뿐이고, 110건이라는 자료 자체의 운은 상쇄되지 않습니다). 10개 차이의 평균을 그 표준오차(차이의 표준편차 ÷ √10)로 나눈 값이 <b>배수</b>이고, 배수의 절댓값이 <b>2 이상이면 이 자료 안에서 한쪽이 일관되게 높다</b>, 2 미만이면 <b>갈리지 않는다</b>고 읽습니다. 기준 2 는 반복 10개일 때 평균의 오차를 재는 5% 기준(약 2.26) 근처에서 잡은 관례의 값이고, 쌍 여섯 개를 세 지표로 18번 읽으면서 한 기준을 쓰므로 우연히 넘는 것이 섞일 수 있어 판정이 아니라 어림입니다. 더 중요한 한계가 있습니다. 10번의 반복은 같은 110건을 다시 나눈 것이라 서로 독립이 아니어서, 이 배수는 「새 자료에서도 구별된다」는 근거가 못 됩니다. <b>구별됨</b>은 서로 독립인 새 자료 100벌에서 같은 배수가 2 이상일 때만 쓰며 §5 에서 판정합니다.</p>
 <div class="eq">
   <span class="eqlab">짝 차이의 배수 — 반복 r 마다 d = (모델 A 의 점수 − 모델 B 의 점수), 반복 수 R = 10</span>
-  <math display="block"><mrow><mi>배수</mi><mo>=</mo><mfrac><mover><mi>d</mi><mo>¯</mo></mover><mfrac><msub><mi>s</mi><mi>d</mi></msub><msqrt><mi>R</mi></msqrt></mfrac></mfrac></mrow></math>
+  <math display="block"><mrow><mi>배수</mi><mo>=</mo><mfrac><mover><mi>d</mi><mo>¯</mo></mover><mstyle displaystyle="true" scriptlevel="0"><mfrac><msub><mi>s</mi><mi>d</mi></msub><msqrt><mi>R</mi></msqrt></mfrac></mstyle></mfrac></mrow></math>
   <span class="note">분자는 10개 차이의 평균, 분모는 그 평균의 표준오차입니다. 배수의 절댓값이 2 이상이면 이 자료 안에서 한쪽이 일관되게 높다는 읽기입니다.</span>
 </div>
 <div class="read"><b>무엇을 볼지</b> — 1) 지표 단추를 바꿀 때 막대 순서가 바뀌는 모델 쌍이 어디인지 2) 단추 둘로 고른 두 모델의 짝 차이 배수가 지표마다 같은 부호인지 3) 표에서 부호가 지표마다 뒤집히는 쌍이 있는지 보세요.</div>
@@ -364,7 +364,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 </div>
 <div class="eq">
   <span class="eqlab">한 표준오차 규칙의 문턱 — 카파는 높을수록 좋으므로 1등의 평균에서 뺍니다</span>
-  <math display="block"><mrow><mi>문턱</mi><mo>=</mo><mi>1등의 카파 평균</mi><mo>−</mo><mi>w</mi><mo>⋅</mo><mi>표준오차</mi></mrow></math>
+  <math display="block"><mrow><mi>문턱</mi><mo>=</mo><mi>1등의 카파 평균</mi><mo>−</mo><mi>w</mi><mo lspace="0.17em" rspace="0.17em">⋅</mo><mi>표준오차</mi></mrow></math>
   <span class="note">표준오차는 1등 모델의 반복 10번 카파의 표준편차(n−1 로 나눔) ÷ √10 입니다.</span>
 </div>
 <div class="read"><b>무엇을 볼지</b> — 1) w 를 0 에서 3 까지 움직일 때 문턱선(점선)이 어디까지 내려가고 후보(굵은 테두리)가 늘어나는지 2) 고른 모델이 바뀌는 w 가 있는지 3) 1등과 다른 모델의 짝 차이 배수를 같은 표에서 읽어 보세요.</div>

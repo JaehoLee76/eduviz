@@ -72,7 +72,7 @@ math{font-size:1.25rem;color:var(--ink)}
   overflow-x:auto;text-align:center;line-height:1.7}
 .eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
 .eq math~.eqlab{margin-top:.9rem}
-.eq math[display="block"]{margin:.6rem 0}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
 .eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word}
 .note math{font-size:1.3em}
 .read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
@@ -113,7 +113,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
 details.sol{margin-top:.4rem;font-size:.92rem}
 details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
 code{overflow-wrap:anywhere}
-p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.28em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
 @media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
   .hero h1{font-size:1.55rem}}
 @media(max-width:520px){.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}.look{font-size:.86rem;padding:.4rem .6rem}.look ol{padding-left:1.05rem}.look li{margin:.1rem 0}.tbwrap th,.tbwrap td{padding:.3rem .3rem;font-size:.84rem}}
@@ -398,7 +398,7 @@ canvas+canvas{margin-top:.5rem}
 <p><b>3) x 의 함수로 되돌리기.</b> H 는 θ 에 대한 원시함수입니다. x 로 돌아가려면 θ = arcsin x, sin θ = x, cos θ = √(1 − x²) 를 넣어 G(x) = (arcsin x + x √(1 − x²)) ÷ 2 로 씁니다. 이 G 가 정말 √(1 − x²) 의 원시함수인지는 미분으로 확인합니다. sin θ = x 의 양변을 x 로 미분하면(겹친 함수의 미분) cos θ × θ′ = 1 이어서 θ′ = 1 ÷ cos θ = 1 ÷ √(1 − x²) 입니다(arcsin 이 0 ≤ x &lt; 1 에서 미분된다는 것은 17장 §12 의 ln 처럼 역함수의 성질로 받아들입니다). 그러면 G′(x) = H′(θ) × θ′ = cos²θ × (1 ÷ cos θ) = cos θ = √(1 − x²) 입니다. G(0) = 0 이므로 19장 §5 의 둘째 기본정리로 ∫ √(1 − w²) dw (0 에서 x 까지) = G(x) − G(0) = G(x) 입니다. 이렇게 치환은 후보를 찾는 길이었고, 답이 맞다는 보증은 이 미분에서 옵니다.</p>
 <div class="eq">
   <span class="eqlab">삼각치환 x = sin θ 로 구한 원시함수 (θ = arcsin x)</span>
-  <math display="block"><mrow><msubsup><mo>∫</mo><mrow><mn>0</mn></mrow><mrow><mi>x</mi></mrow></msubsup><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mrow><mi>w</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></msqrt><mi>d</mi><mi>w</mi><mo>=</mo><mfrac><mrow><mi>θ</mi><mo>+</mo><mi>sin</mi><mspace width="0.2em"/><mi>θ</mi><mi>cos</mi><mspace width="0.2em"/><mi>θ</mi></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><msubsup><mo>∫</mo><mrow><mn>0</mn></mrow><mrow><mi>x</mi></mrow></msubsup><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mrow><mi>w</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></msqrt><mi>d</mi><mi>w</mi><mo>=</mo><mfrac><mrow><mi>θ</mi><mo>+</mo><mi>sin</mi><mspace width="0.2em"/><mi>θ</mi><mo>&#x2062;</mo><mspace width="0.17em"/><mi>cos</mi><mspace width="0.2em"/><mi>θ</mi></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>
   <math display="block"><mrow><mi>θ</mi><mo>=</mo><mi>arcsin</mi><mspace width="0.2em"/><mi>x</mi></mrow></math>
   <span class="note">같은 치환으로 곡선 y = √(1 − x²) 의 길이를 구하면 √(1 + y′²) = 1 ÷ √(1 − x²) 이고, 이것은 위에서 얻은 θ′ 과 같아서 ∫ dx ÷ √(1 − x²) = θ 입니다.</span>
 </div><p>이 식은 그림으로도 확인됩니다. 곡선 아래 [0, x] 의 모양은 원의 중심에서 (0, 1) 과 점 P 를 이은 <b>부채꼴</b>(넓이 θ ÷ 2, 단위원의 넓이 π 에 중심각의 비율을 곱한 것)과 중심, (x, 0), P 를 꼭짓점으로 하는 <b>삼각형</b>(넓이 x √(1 − x²) ÷ 2)으로 나뉩니다. 실험이 두 넓이의 합을 칸 4000 개의 합과 견줍니다. 곡선의 길이가 θ 라는 것은 반지름 1 인 원에서 호의 길이가 중심각(라디안)과 같다는 8장 <a href="./0009-math08-trigonometric-functions.html#sec4">§4</a> 의 사실과 같은 이야기입니다. 같은 방식으로 √(a² − x²) 은 x = a sin θ, √(a² + x²) 은 x = a tan θ, √(x² − a²) 은 x = a sec θ 로 근호를 없앱니다. 이 치환들의 계산은 미적분 트랙 <a href="../../calclab/labs/0010-calc08-techniques-of-integration.html#sA">8장 「적분 기법」 심화 절</a> 이 보여 줍니다.</p>
