@@ -1,0 +1,905 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>일반상대성과 우주론 — 중력과 가속의 구별 불가에서 블랙홀·중력파·팽창하는 우주까지 · 27장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="질량이 두 가지 일을 하는데 늘 같은 비율인 까닭을 등가 원리로 세우고, 가속하는 상자 속의 빛과 시계에서 태양 곁 빛의 휨과 GPS 시계의 중력 몫을 계산하며, 슈바르츠실트 반지름과 블랙홀, 4 km 팔의 중력파, 허블 법칙과 우주 나이 어림까지 직접 만져 보는 물리학 27장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+
+</head><body>
+
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 27장 · 일반상대성과 우주론</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 27장 일반상대성과 우주론</p>
+  <h1>일반상대성과 우주론 — 중력과 가속은 구별되지 않고, 그 결과가 휘는 빛, 느려지는 시계, 블랙홀, 중력파, 팽창하는 우주입니다</h1>
+  <p class="goal">2장은 모든 물체가 같은 가속도 g 로 떨어진다는 것을 보였고, 7장은 지구가 왜 질량에 비례하는 힘으로 당기는지를 관측에서 찾은 규칙으로 두고 이 장에 맡겼습니다. 26장은 시간과 길이와 동시를 다루었지만 중력이 빠진 「특수」 상대성이었고, GPS 위성의 시계에 남은 몫과 탈출 속력이 빛의 속력을 넘는 천체를 이 장에 넘겼습니다. 이 장은 먼저 질량이 두 가지 일을 하는데도 늘 같은 비율인 까닭을 등가 원리로 세우고, 가속하는 상자 속의 빛과 시계를 계산해 중력이 빛을 휘게 하고 시계를 느리게 하는 것을 이끕니다. 이어서 탈출 속력이 c 가 되는 크기(슈바르츠실트 반지름), 4 km 팔이 원자핵보다 훨씬 작게 늘고 주는 중력파, 은하가 멀수록 빨리 멀어지는 허블 법칙과 그것이 말해 주는 우주의 나이를 직접 만져 봅니다. 이 장이 하지 못하는 것도 밝혀 둡니다. 질량이 시공간의 휘어짐을 정하는 아인슈타인의 장 방정식은 이 책의 범위 밖이어서 이끌지 않고 결과만 받아들입니다. 그래서 7장의 1 ÷ r² 가 왜 그런지는 이 장도 끝내 갚지 못합니다.</p>
+</div></header>
+<main class="wrap">
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 실험 상자는 여섯 개이고, 시간에 따라 움직이는 것은 실험 1 과 실험 5 두 개입니다. 이 둘에는 「멈춤」·「한 칸 앞으로」·「처음으로」 단추가 있고, 나머지 넷은 막대나 단추를 움직이는 즉시 새 값으로 그려지는 그림이어서 재생 단추가 없습니다.<br>
+  읽기 칸의 표시는 이렇습니다. 앞 장들에서 ✓ 는 서로 다른 길로 얻은 두 값이 만날 때에만 다는 표시였습니다. 이 장에서는 <b>✓ 를 쓰지 않습니다.</b> 이 장의 계산은 모두 같은 원리(등가 원리) 위에 서 있어서 원리와 무관한 두 길이 만나는 곳이 없기 때문입니다. 같은 값을 두 꼴로 센 것이 맞는 곳에는 「(계산 점검 일치)」라고 적고, 이것은 계산이 규칙대로 돌았다는 점검일 뿐 자연이 맞다는 증거가 아닙니다. 자연과 만나는 자리에는 「측정과 견줌」이라고 적고 실제로 재어진 값을 곁에 둡니다. 쉬운 어림식이 더 나은 값에서 1 % 넘게 벗어나는 곳에는 「어림 밖」이라 적습니다. 이 1 % 는 이 장 전체에서 같은 기준입니다. 이 장은 10⁻¹⁸ 같은 아주 작은 양을 다루므로 작은 수는 × 10⁻ⁿ 꼴로 그대로 적습니다.<br>
+  <b>읽기 전 약속.</b> 글자의 뜻은 처음 쓰이는 절에서 적습니다. 다만 앞 장의 글자와 겹치는 것만 미리 갈라 둡니다. <b>G</b> 는 만유인력 상수(7장)이고, <b>g</b> 는 중력장의 세기, 곧 중력이 물체에 주는 낙하 가속도입니다. 지표 근처에서는 9.8 m/s² 이고, 높은 곳이나 다른 천체 곁에서는 그곳의 값(7장 §3 의 GM ÷ r²)을 같은 글자로 씁니다. 실험 3 은 지표의 값을 GM ÷ R² = 9.82 m/s² 로 계산해 씁니다(9.8 은 그 두 자리 어림입니다). <b>M</b> 은 천체의 질량, <b>R</b> 은 천체의 반지름이고, <b>r<sub>s</sub></b> 로 쓰는 슈바르츠실트 반지름은 §6 에서 따로 정의하는 다른 길이입니다. <b>a</b> 는 상자(우주선)의 가속도, <b>c</b> 는 진공에서 빛의 속력입니다. 높이는 <b>h</b> 로 쓰지 않고 높이 차 <b>Δy</b> 로 씁니다. h 는 24장의 플랑크 상수이고 이 장에서는 빛 한 덩이의 에너지 h f 에서만 나옵니다. <b>f</b> 는 진동수입니다. <b>z</b> 는 §8 에서 정의하는 적색 편이이고, <b>H₀</b> 는 허블 상수입니다. 은하까지의 거리는 <b>d</b> 로 쓰며 23장의 슬릿 간격과 무관합니다. 중력파가 지나갈 때 길이가 변하는 비율은 <b>ξ</b>(크사이)로 씁니다. 슬릿 간격이나 플랑크 상수와 겹치지 않도록 이 장에서만 쓰는 글자입니다. 관성계는 힘이 없으면 물체가 등속으로 가는 기준(2장)입니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 26장 「특수상대성」이고 이 장 다음은 28장 「입자물리와 표준모형」입니다. §1 에서 §5 는 이어서 읽어 주세요. §6 부터 §8 은 각각 독립이어서 순서를 바꿔 읽어도 됩니다. §9 는 심화여서 건너뛰고 §10 으로 가셔도 이야기가 끊기지 않습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">막힘 — 질량이 두 가지 일을 하는데 왜 늘 같은 비율인가, 26장은 왜 「특수」인가</td><td class="l">없음(읽기)</td></tr>
+<tr><td>§2</td><td class="l">등가 원리 — 가속하는 상자 속의 빛은 휘어 가고, 땅 위 상자도 같습니다</td><td class="l">가속도, 상자 폭, 재생·멈춤·한 칸·처음으로</td></tr>
+<tr><td>§3</td><td class="l">태양 곁을 지나는 빛 — 등가 원리가 주는 몫과 받아들인 두 배</td><td class="l">빛이 지나는 거리</td></tr>
+<tr><td>§4</td><td class="l">중력과 시계 — 높은 곳의 시계는 빨리 가고, GPS 에는 그 몫이 더 큽니다</td><td class="l">높이 고르기</td></tr>
+<tr><td>§5</td><td class="l">이 장이 받아들이는 것의 지위 — 휘어진 시공간이라는 그림</td><td class="l">없음(읽기)</td></tr>
+<tr><td>§6</td><td class="l">블랙홀 — 탈출 속력이 c 가 되는 크기</td><td class="l">질량 고르기, 압축 정도</td></tr>
+<tr><td>§7</td><td class="l">중력파 — 4 km 팔이 얼마나 늘고 주는가</td><td class="l">변형률, 팔 길이, 재생·멈춤·한 칸·처음으로</td></tr>
+<tr><td>§8</td><td class="l">허블 법칙 — 멀수록 빨리 멀어지는 은하</td><td class="l">허블 상수, 거리</td></tr>
+<tr><td>§9</td><td class="l">심화 · 우주의 나이 어림 1 ÷ H₀ — 어디까지 믿을 수 있는가</td><td class="l">표(읽기)</td></tr>
+<tr><td>§10</td><td class="l">장 첫 물음으로 돌아와 갚은 것과 못 갚은 것을 나누고 28장 이후로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§11</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>막힘 — 질량이 두 가지 일을 하는데 왜 늘 같은 비율일까요</h2>
+<p>2장에서 물체에 힘 F 를 주면 가속도는 a = F ÷ m 이었습니다. 이 식의 m 은 「힘을 주어도 얼마나 버티는가」를 나타내는 수여서 <b>관성 질량</b>이라 부릅니다. 7장에서 지구가 물체를 당기는 힘, 곧 무게는 물체의 질량에 비례했습니다. 이 무게를 만드는 쪽의 질량은 「중력을 얼마나 받는가」를 나타내는 수여서 <b>중력 질량</b>이라 부릅니다. 이 두 이름을 쓰는 것은 두 일을 갈라 보기 위해서입니다. 한 물체가 받는 중력이 중력 질량에 g 를 곱한 값이고 그 힘으로 얻는 가속도가 그 힘을 관성 질량으로 나눈 값이라면, 낙하 가속도는 (중력 질량 ÷ 관성 질량) × g 입니다.</p>
+<p>그런데 2장에서 모든 물체가 같은 가속도로 떨어졌습니다. 그렇다면 중력 질량 ÷ 관성 질량이 모든 물체에서 같은 수여야 합니다. 쇠든 나무든 돌이든 말입니다. 힘을 받는 쪽의 성질과 버티는 쪽의 성질이 서로 다른 일인데 어째서 늘 같은 비율일까요? 2장 §4 는 이 사실을 받아 무게를 m g 로 쓰고 m 을 하나로 세어 약분했습니다. 그 계산은 맞지만, 두 m 이 왜 같은 수인지는 거기서 묻지 않고 쓴 것입니다. 7장도 이것을 관측된 사실로 두었고, 지구가 왜 그렇게 당기는지는 더 깊은 물음으로 이 장에 맡겼습니다.</p>
+<p>이 비율이 같은지는 재어 볼 수 있습니다. 서로 다른 물질로 만든 두 물체를 비틀림 저울에 달아 지구의 당김과 지구 자전이 만드는 쏠림을 견주는 방식으로, 외트뵈시가 1900 년 무렵 약 10⁻⁹ 안에서 같다고 보였고, 그 뒤의 실험들이 거듭될수록 차이의 상한이 10⁻¹² 아래까지 내려갔습니다. 이 실험은 두 질량의 비가 물질마다 다르면 저울이 돌아갈 것을 노리고, 돌지 않은 정도로 차이의 상한을 정하는 것입니다. 같다는 증명이 아니라 「차이가 이 크기 아래」라는 측정입니다. 차이는 아직 한 번도 찾아지지 않았습니다. 이것이 <b>측정과 견줌</b>입니다. 우연히 같다고 하기에는 너무 잘 맞습니다.</p>
+<p>두 번째 막힘은 26장에서 왔습니다. 26장의 식은 관성계끼리만 맞았습니다. 가속하는 기준이나 중력이 있는 곳은 빠져 있었고, 그래서 「특수」상대성이라 불렀습니다. 그런데 GPS 위성의 시계에는 속력 때문에 늦어지는 몫(하루 약 7 마이크로초) 말고도, 위성이 땅보다 높이 있어서 생기는 몫이 더 있고 그쪽이 더 크다고 했습니다. 중력이 있는 곳에서 시계가 어떻게 가는지, 아직 한 번도 계산하지 못했습니다.</p>
+<div class="key"><b class="h">이 장이 세우는 것의 지위 — 먼저 갈라 둡니다.</b>
+  <ul>
+    <li><b>받아들인 원리</b> : 등가 원리 하나. §2 에서 이름을 붙입니다. 증명하지 않고, 근거는 방금 본 질량 비례의 측정과 이 장 뒤의 측정들입니다.</li>
+    <li><b>계산으로 이끄는 결과</b> : §2 의 가속 상자 속 빛의 휨, §3 의 빛이 받는 중력 몫, §4 의 시계 몫. 등가 원리와 2장·7장·9장·24장·26장의 도구에서 나옵니다.</li>
+    <li><b>받아들인 결과</b> : §3 의 두 배(1.75 각초), §6 의 지평선 반지름 식, §7 의 중력파 존재, §8 의 우주 팽창이라는 그림. 이 책이 이끌지 않고 측정과 견주기만 합니다. 근거는 장 방정식이며 이 장은 다루지 않습니다.</li>
+    <li><b>어림</b> : §6 의 탈출 속력 식과 §9 의 1 ÷ H₀. 쓸 수 있는 범위와 어긋나는 크기를 그 자리에 적습니다.</li>
+  </ul></div>
+<div class="bridge">두 막힘이 한 곳을 가리킵니다. 중력을 받는 일과 가속하는 일이 늘 같은 비율로 일어난다면, 둘은 사실 구별할 수 없는 같은 일일지 모릅니다. 다음 절은 이 생각을 상자 하나로 시험합니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>등가 원리 — 가속하는 상자 속의 빛은 휘어 가고, 땅 위의 상자도 같습니다</h2>
+<p>창이 없는 상자에 들어가 있다고 생각해 보세요. 한 상자는 땅 위에 놓여 있고, 한 상자는 먼 우주에서 위쪽으로 일정한 가속도 a = g(= 9.8 m/s²)로 가속하는 로켓 안입니다. 두 상자 안에서 공을 놓으면 어떻게 될까요? 땅 위에서는 지구가 당겨서 바닥으로 떨어집니다. 로켓 안에서는 공이 놓은 자리에 가만히 머무는데 바닥이 위로 올라와 공을 만납니다. 상자 안에서 보면 둘 다 「공이 아래로 가속도 9.8 m/s² 로 떨어진다」입니다. 무거운 공이든 가벼운 공이든 로켓 안에서는 바닥이 올라오는 일이니 당연히 같이 떨어집니다. 그러니 §1 의 비율이 늘 같은 까닭이 로켓에서는 저절로 나옵니다. 가속 때문에 보이는 「아래로의 가속」은 공의 성질과 무관하기 때문입니다.</p>
+<p>아인슈타인은 이 닮음이 낙하에서만 그칠 이유가 없다고 보았습니다. 이름을 붙입니다.</p>
+<div class="key"><b class="h">등가 원리(받아들인 원리).</b> 충분히 작은 상자 안에서는 어떤 실험을 해도 중력이 있는 상자와 같은 가속도로 가속하는 상자를 구별할 수 없습니다. 공의 낙하뿐 아니라 빛과 시계를 포함한 모든 실험에서 그렇습니다.</div>
+<p><b>이것은 증명이 아니라 받아들인 원리입니다.</b> 근거는 §1 의 측정(질량의 두 일이 10⁻¹² 아래까지 같다)과, §4 에서 이 원리가 예언하는 시계의 빠르기를 실제로 재어 맞은 것입니다. 빛의 휨은 §3 에서 보듯 이 원리가 주는 몫만으로는 측정(두 배)에 모자라고, 공간 쪽 몫을 합쳐야 맞습니다. 「충분히 작은」이라는 조건도 중요합니다. 땅 위의 아주 큰 방에서는 지구 양쪽 끝에 놓은 두 공이 둘 다 지구 중심으로 향해 서로 가까워지지만, 가속하는 로켓 안의 두 공은 나란히 떨어집니다. 상자가 커지면 중력과 가속이 구별됩니다. 그래서 이 원리는 한 점 둘레의 작은 상자에 대한 말입니다. 얼마나 작아야 하는지는 상자 폭을 지구 반지름과 견주어 정합니다. 땅 위 상자의 양 끝에서는 중력의 방향이 (폭 ÷ 지구 반지름) 라디안만큼 달라서, 그 비만큼 땅 위 상자가 가속하는 로켓과 달라집니다. 이 장은 그 비가 1 % 를 넘으면 땅 위 상자를 「어림 밖」으로 적습니다. 지구 반지름 6371 km 의 1 % 는 약 <span id="n1lim"></span> km 입니다.</p>
+<p>이제 이 원리로 계산을 하나 합니다. 로켓 안에서 왼쪽 벽 가운데서 오른쪽 벽으로 빛을 수평하게 쏩니다. 상자의 폭을 w 라 하면 빛이 건너는 데 시간 T = w ÷ c 가 걸립니다. 빛은 로켓 밖에서 보면 곧게 갑니다. 쏜 순간 로켓과 같은 속도로 출발했다면, 그동안 로켓은 위로 가속해 T 가 지난 뒤 ½ a T² 만큼(2장) 더 올라가 있습니다. 상자 안의 사람이 보면 오른쪽 벽에 닿을 때 빛은 처음 높이보다 그만큼 내려와 있습니다. 상자 안에서 본 빛의 길은 곧은 선이 아니라 던진 공이 그리는 포물선입니다.</p>
+<div class="eq"><span class="eqlab">가속하는 상자 속에서 빛이 내려온 거리 (T = w ÷ c)</span>
+<math display="block"><mrow><mtext>내려온 거리</mtext><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#x2062;</mo><mi>a</mi><mo>&#x2062;</mo><msup><mi>T</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mi>a</mi><mo>&#x2062;</mo><msup><mi>w</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo>&#x2062;</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></mfrac></mrow></math>
+<span class="note">1 ÷ 2 가 붙는 것은 처음에 위쪽 속도가 0 이던 물체의 이동 거리와 같은 꼴이어서입니다.</span></div>
+<p>등가 원리를 쓰면 (충분히 작은) 땅 위 상자에서도 같은 길이만큼 내려옵니다(a 자리에 g). 빛이 중력에 끌려 휘어 간다는 말입니다.</p>
+<p>이것이 뉴턴과 어떻게 다른지 갈라 둡니다. 뉴턴 중력에서 빛을 질량이 없다고 놓으면 빛에는 힘이 없으니 휘지 않습니다. 그러나 §1 에서 낙하 가속도는 물체의 질량과 무관했으니, 빛을 아주 가벼운 알갱이로 놓고 같은 가속도로 떨어뜨리는 읽기도 뉴턴 쪽에서 자연스럽습니다. 그렇게 계산하면 §3 의 등가 원리 몫과 같은 값이 나옵니다(상대성이론보다 앞선 1800 년대 초에 그렇게 계산한 사람이 있습니다). 그러니 등가 원리가 새로 주는 것은 이 휨의 크기가 아닙니다. 새로 주는 것은 둘입니다. 하나는 이 휨이 빛의 성질(질량이 있는가)에 기대지 않고 필연이라는 것입니다. 자유 낙하하는 상자에서는 빛이 곧게 가야 하므로, 땅에서 보면 반드시 휩니다. 다른 하나는 같은 원리가 시계의 박자까지 건드린다는 것입니다. 높이마다 시계의 박자가 다르다는 §4 의 결과이고, 뉴턴 중력에는 없는 일입니다. §3 에서 보듯 크기에서 뉴턴과 갈리는 것은 여기에 공간 쪽 몫이 더해져 두 배가 되는 부분입니다.</p>
+<p>크기를 가늠해 봅니다. 폭 6000 km 의 로켓(실제로는 있을 수 없는 가상의 상자)에서 a = g 이면 빛이 내려오는 거리가 2 mm 쯤입니다. 이 폭의 땅 위 상자는 지구 반지름에 가까워 위의 기준으로 어림 밖이므로, 이 크기를 땅 위 상자에서 읽지는 않습니다. 그 크기를 실제로 볼 수 있는 곳을 §3 에서 찾습니다.</p>
+
+<div class="lab" id="Lab1">
+  <p class="labtitle">실험 1 · 가속하는 상자 속의 빛과 땅 위 상자의 빛</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(a = <span id="n1a0"></span> g, w = <span id="n1w0"></span> km)에서 재생하면 왼쪽 벽에서 쏜 빛이 오른쪽 벽에 닿는 데 T = <span id="n1T0"></span> 가 걸리고, 그동안 <span id="n1d0"></span> 내려옵니다. 왼쪽(가속하는 로켓)과 오른쪽(땅 위 상자) 그림에서 빛의 길이 같고, 이 폭은 지구 반지름의 1 % 이하여서 읽기 칸에 땅 위 상자가 어림 안으로 적힙니다.</li>
+      <li>a 막대를 <span id="n1as"></span> g 로 올리면 내려오는 거리가 <span id="n1ds"></span> 로 늘어 로켓 쪽 빛의 경로가 더 휘고, 오른쪽 땅 위 상자와 달라집니다. 「a = g 로」 단추를 누르면 다시 같아집니다.</li>
+      <li>w 막대를 6000 km 로 올리면(a = g) 로켓 쪽은 <span id="n1dB"></span> 내려오지만, 읽기 칸에 오른쪽 땅 위 상자가 <b>어림 밖</b>으로 적히고 그림 제목도 바뀝니다.</li>
+      <li>w 를 1 km 로 줄이면(a = g) 내려오는 거리가 <span id="n1dk"></span> 로, 원자 지름 10⁻¹⁰ m 의 <span id="n1dr"></span> 에 그칩니다.</li>
+      <li>「한 칸 앞으로」를 누르며 읽기 칸의 「지금까지의 시간」과 「내려온 거리」가 함께 늘어나는 것을 보세요.</li>
+    </ol></div>
+  <canvas id="c1" aria-label="왼쪽은 위로 가속하는 로켓 상자 안에서 왼쪽 벽에서 쏜 빛이 아래로 휘어 가는 포물선 길, 오른쪽은 땅 위 상자에서 같은 길"></canvas>
+  <div class="ctrl"><label for="S1a">로켓의 가속도 a (g 의 몇 배)</label><input type="range" id="S1a" min="1" max="20" step="1" value="1"><output id="S1ao"></output></div>
+  <div class="ctrl"><label for="S1w">상자의 폭 w (km)</label><input type="range" id="S1w" min="1" max="6000" step="1" value="50"><output id="S1wo"></output></div>
+  <div class="btns">
+    <button type="button" id="p1a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p1b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p1c">↺ 처음으로</button>
+    <button type="button" id="p1d">a = g 로 (a = 1 g)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>빛이 지나온 길</span>
+    <span><span class="sw" style="background:var(--d)"></span>처음 높이(수평선)</span>
+  </div>
+  <div class="read" id="rd1"></div>
+  <p class="where">상자는 높이가 폭의 절반인 직사각형으로 그렸고, 왼쪽 벽 가운데서 빛을 쏩니다. 빛이 내려오는 거리는 폭에 비해 너무 작아 그대로 그리면 보이지 않으므로 세로만 크게 늘려 그렸고, 늘린 배수를 읽기 칸에 적었습니다. 가로는 늘리지 않았습니다. 시간은 화면에서 천천히 흐르도록 늘려 두었고, 읽기 칸의 시간은 실제 값입니다. 끝에 닿으면 잠시 쉬었다 처음부터 다시 시작합니다. 오른쪽 땅 위 상자는 a = g 인 경우의 등가 원리의 예언을 그린 것이고, 폭이 지구 반지름의 1 % 를 넘으면 그 예언을 땅 위에 쓸 수 없습니다.</p>
+</div>
+<div class="bridge">상자 속에서 빛이 휘어 가는 것이 등가 원리의 첫 예언입니다. 다음 절은 이 휨을 실제로 재어 볼 수 있는 큰 곳, 태양 곁에서 읽습니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>태양 곁을 지나는 빛 — 등가 원리가 주는 몫과, 받아들인 두 배</h2>
+<p>실제로 빛이 휘는 크기를 보려면 중력이 센 곳을 길게 지나는 빛이 필요합니다. 태양이 있습니다. 먼 별에서 온 빛이 태양의 가장자리를 스치듯 지나가면 어떻게 될까요? 태양의 g 는 거리에 따라 GM ÷ r² 로 변하므로(7장 §3) 한 번의 곱셈으로는 안 되고, 빛이 지나는 길을 토막토막 나누어 토막마다 받는 옆 속도를 더해야 합니다. 토막 하나의 길이를 Δx 라 하면 그 토막을 지나는 시간은 Δx ÷ c 이고, 태양 쪽으로 받는 가속도 중 빛이 가는 길과 직각인 몫은 중력 가속도 GM ÷ r² 에 b ÷ r 을 곱한 값입니다(힘의 방향은 그 토막과 태양을 잇는 선이고, 그 선과 길의 수직 거리가 b, 선의 길이가 r 인 직각삼각형이어서 직각 쪽 몫이 b ÷ r 입니다). 여기서 b 는 빛이 태양에 가장 가까이 지나는 거리이고 r 은 그 토막에서 태양 중심까지의 거리입니다. 모든 토막의 (가속도 × 시간)을 더하면 빛이 받은 옆 속도 Δv 가 되고, 빛은 속력 c 로 가고 있으니 휘는 각은 Δv ÷ c 입니다(각이 아주 작을 때).</p>
+<p>이 각은 아주 작아서 <b>각초(″)</b>라는 단위를 씁니다. 1 도를 3600 으로 나눈 것이 1 각초입니다. 1 라디안은 206 265 각초이고, 라디안은 호의 길이를 반지름으로 나눈 수입니다.</p>
+<p>아래 실험이 이 조각 합을 실제로 합니다. 토막은 빛이 지나는 길 위 −200 b 부터 +200 b 까지를 2 만 조각으로 나눈 것이고, 같은 값을 짧은 한 줄 식과 견줍니다. 조각을 아주 잘게 하면 합이 다가가는 값이 아래 식입니다.</p>
+<div class="eq"><span class="eqlab">등가 원리만으로 얻는 빛의 휨 (b 는 태양에 가장 가까이 지나는 거리)</span>
+<math display="block"><mrow><msub><mi>θ</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><mi>G</mi><mo>&#x2062;</mo><mi>M</mi></mrow><mrow><mi>b</mi><mo>&#x2062;</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></mfrac></mrow></math>
+<span class="note">거리 b 에 반비례합니다. 빛이 두 배 멀리 지나면 휨은 절반입니다.</span></div>
+<p>태양에서 b = 태양 반지름(6.957 × 10⁸ m)일 때 이 몫은 약 <span class="vE1"></span> 각초입니다. 이 몫은 뉴턴 중력으로 빛을 가벼운 알갱이처럼 떨어뜨려 계산해도 같게 나옵니다(§2). 그런데 실제로 일반상대성이론이 예언하는 값은 이 몫의 <b>두 배</b>, 곧 약 <span class="vD1"></span> 각초입니다. 두 배가 되는 까닭은 이 장이 이끌지 못합니다. 등가 원리는 한 점 둘레의 작은 상자에서만 말해 주는 원리이고, 작은 상자들을 길을 따라 이어 붙일 때 <b>공간 쪽</b>의 휨이 똑같은 크기의 몫을 하나 더 보탠다는 것이 장 방정식의 결과입니다. §2 의 상자 계산이 담은 것은 시간 쪽, 곧 높이마다 시계의 박자가 다르다는 것(§4)에서 오는 몫입니다. 「공간이 휜다」가 무슨 뜻인지는 §5 에서 정합니다. 이 장은 이 두 배를 <b>받아들인 결과</b>로 두고 측정과 견줍니다.</p>
+<div class="eq"><span class="eqlab">받아들인 예언 — 태양 곁을 지나는 빛의 휨</span>
+<math display="block"><mrow><mi>θ</mi><mo>=</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>4</mn><mo>&#x2062;</mo><mi>G</mi><mo>&#x2062;</mo><mi>M</mi></mrow><mrow><mi>b</mi><mo>&#x2062;</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></mfrac></mrow></math></div>
+<p><b>측정과 견줌.</b> 1919 년 개기 일식 때 태양 곁의 별 위치를 일식이 아닐 때의 위치와 견주어 재었고, 관측팀들이 얻은 값은 약 1.6 각초에서 2.0 각초 사이였습니다. <span class="vE1"></span> 각초는 이 범위 밖이고 <span class="vD1"></span> 각초는 안입니다. 당시 오차가 컸지만 두 배 쪽을 가리켰고, 그 뒤의 더 정밀한 관측들도 두 배 쪽을 확인했습니다.</p>
+
+<div class="lab" id="Lab2">
+  <p class="labtitle">실험 2 · 태양 곁을 지나는 빛이 받는 옆 속도의 조각 합</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(b = <span id="n2b0"></span> 태양 반지름)에서 조각 합이 <span id="n2s0"></span> 각초, 한 줄 식 θ₁ 이 <span id="n2e0"></span> 각초로 같습니다. 받아들인 두 배는 <span id="n2d0"></span> 각초입니다.</li>
+      <li>b 를 2 배인 <span id="n2b1"></span> 로 놓으면 θ₁ 은 절반인 <span id="n2h1"></span> 각초가 되고, 받아들인 두 배 θ 도 절반인 <span id="n2h2"></span> 각초가 됩니다. 그래프의 두 선이 같은 거리 막대 위 점과 함께 움직입니다.</li>
+      <li>b = 1 일 때 읽기 칸의 <b>측정과 견줌</b> 줄이 켜지고, 1919 년의 범위 1.6 ~ 2.0 각초와 두 값의 위치가 적힙니다. b 가 1 이 아닐 때는 견줄 측정이 없다고 적힙니다.</li>
+    </ol></div>
+  <canvas id="c2" aria-label="가로축은 빛이 태양에 가장 가까이 지나는 거리, 세로축은 휘는 각이다. 아래 선은 등가 원리만 쓴 값, 위 선은 받아들인 두 배, 점이 현재 거리의 값이다"></canvas>
+  <div class="ctrl"><label for="S2b">빛이 가장 가까이 지나는 거리 b (태양 반지름의 몇 배)</label><input type="range" id="S2b" min="1" max="20" step="0.5" value="1"><output id="S2bo"></output></div>
+  <div class="btns"><button type="button" id="p2d">처음 값으로 (b = 1)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>등가 원리 몫 θ₁</span>
+    <span><span class="sw" style="background:var(--r)"></span>받아들인 두 배 θ</span>
+    <span><span class="sw" style="background:var(--b)"></span>1919 년 관측 범위(b = 1)</span>
+  </div>
+  <div class="read" id="rd2"></div>
+  <p class="where">태양의 질량은 1.989 × 10³⁰ kg, 반지름은 6.957 × 10⁸ m 로 놓았습니다. 빛은 태양 곁에서 곧게 오다가 아주 조금 꺾이므로 조각 합은 곧은 길 위에서 합니다(꺾이는 각이 10⁻⁵ 라디안 아래여서 이 어림의 어긋남은 그보다 더 작습니다).</p>
+</div>
+<div class="bridge">빛은 중력으로 휩니다. 중력이 시계에도 무언가 하는지, 다음 절이 같은 로켓 상자에서 시계를 봅니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>중력과 시계 — 높은 곳의 시계는 빨리 가고, GPS 에는 그 몫이 더 큽니다</h2>
+<p>로켓 상자에서 다시 시작합니다. 바닥의 원자가 진동수 f 로 빛을 내고 있고, 그 빛이 천장(바닥 위 Δy)의 수신기에 닿습니다. 빛이 건너는 데 걸리는 시간은 Δy ÷ c 이고, 그동안 천장은 위쪽으로 가속해 속력이 v = a × (Δy ÷ c) 만큼 늘었습니다. 빛이 나갈 때의 기준으로 보면 천장은 v 로 빛에서 멀어지는 쪽으로 움직이는 수신기입니다. 9장의 도플러 효과에서 수신기가 멀어지면 받는 진동수가 낮아졌습니다. 빛에도 같아서, 받는 진동수는 f 의 (1 − v ÷ c) 배입니다(v 가 c 보다 훨씬 작을 때).</p>
+<div class="eq"><span class="eqlab">길 하나 — 가속하는 상자 속 도플러 (천장에서 받는 진동수 ÷ 바닥에서 낸 진동수 = 1 − v ÷ c)</span>
+<math display="block"><mrow><mfrac><mrow><mi>f</mi><mo>′</mo><mo>−</mo><mi>f</mi></mrow><mi>f</mi></mfrac><mo>=</mo><mo>−</mo><mfrac><mi>v</mi><mi>c</mi></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><mi>a</mi><mo>&#x2062;</mo><mi>Δy</mi></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac></mrow></math>
+<span class="note">등가 원리로 a 를 g 로 바꿔 읽으면, 땅 위에서 아래의 빛을 위에서 받을 때 진동수가 이만큼 낮아집니다.</span></div>
+<p>진동수가 낮아졌다는 것이 왜 아래 시계가 느리다는 말일까요? 바닥의 원자는 시계의 박자 하나마다 빛의 마루 하나를 냅니다. 상자 안의 모양은 시간이 지나도 그대로여서(바닥과 천장의 간격이 일정합니다) 마루들이 바닥에서 천장까지 건너는 시간은 늘 같고, 그래서 어떤 시간 동안 바닥에서 N 개가 나가면 같은 시간 동안 천장에 N 개가 닿습니다. 바닥 시계는 이 N 개를 N ÷ f 초로 셉니다. 천장 시계는 마루가 초당 f′ (f 보다 작은 값) 개씩 온다고 읽으니 같은 N 개를 N ÷ f′ 초, 곧 더 긴 시간으로 셉니다. 같은 사건 사이를 두 시계가 다르게 재는 것이고, 천장 시계가 더 많은 시간을 세었으니 천장 시계의 박자가 더 빠릅니다. 아래의 시계는 위의 시계보다 느리게 갑니다. 중력 속에서 시계의 빠르기가 높이마다 다르다는 것이 등가 원리의 두 번째 예언입니다. 그 크기는 g Δy ÷ c² 입니다. 이 식은 v ÷ c 가 아주 작을 때의 어림입니다.</p>
+<p>같은 값을 이야기를 바꾸어 한 번 더 끌어내 봅니다. 식이 계산 실수 없이 서는지 점검하려는 것입니다. 24장에서 빛은 덩어리 h f 로 오가고, 26장 §7 에서 에너지 U 에는 질량 U ÷ c² 가 따릅니다. 그렇다면 빛 한 덩이(에너지 h f)는 질량 h f ÷ c² 를 가진 것처럼 중력을 받습니다. Δy 만큼 올라가며 이 덩이가 잃는 에너지는 3장의 m g Δy 에 질량을 넣은 (h f ÷ c²) g Δy 입니다. 덩이의 에너지가 h f 이므로 잃은 비율은 (g Δy) ÷ c² 이고, 에너지가 h f 인 빛에서 에너지가 줄어든 비율은 진동수가 줄어든 비율과 같습니다. 길 둘이 같은 곳에서 만납니다. 두 길 모두 등가 원리를 쓰는 길이어서 이 일치는 등가 원리를 시험하지 못하는 「계산 점검」이고, 자연이 맞다는 증거는 아래의 측정입니다.</p>
+<p><b>측정과 견줌.</b> 높이 차가 22.5 m 인 두 곳 사이에서 감마선의 진동수를 견주는 실험(1960 년)이 이 크기, 곧 <span class="vPR"></span> 꼴의 변화를 재어 처음에 10 % 안쪽, 뒤에 1 % 안쪽으로 예언과 맞았습니다. 같은 값을 하루 동안 쌓으면 <span class="vPRn"></span> 입니다.</p>
+<p><b>높이가 크면 g 가 변합니다.</b> 7장 §6 에서 위치 에너지는 높이가 크면 m g h 가 아니라 −G M m ÷ r 이었습니다. 이 장의 시계도 마찬가지입니다. 높이를 얇은 켜로 나눕니다. 켜 하나의 비율은 1 에 비해 아주 작은 수여서, 켜들을 거치며 (1 + 작은 수) 를 차례로 곱한 것은 작은 수들을 더한 것과 같다고 어림합니다. 켜마다 g Δy ÷ c² 를 더하면, 지표(반지름 R)와 높이 R + Δy 사이에서 그 합은 GM ÷ c² × (1 ÷ R − 1 ÷ (R + Δy)) 입니다(7장의 조각 합). 이것을 「위치 에너지 꼴」이라 부르겠습니다.</p>
+<div class="eq"><span class="eqlab">높은 곳의 시계가 더 빨리 가는 비율 (위치 에너지 꼴)</span>
+<math display="block"><mrow><mfrac><mrow><mtext>위 시계의 빠르기</mtext><mo>−</mo><mtext>아래 시계의 빠르기</mtext></mrow><mtext>아래 시계의 빠르기</mtext></mfrac><mo>=</mo><mfrac><mrow><mi>G</mi><mo>&#x2062;</mo><mi>M</mi></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mfrac><mn>1</mn><mi>R</mi></mfrac><mo>−</mo><mfrac><mn>1</mn><mrow><mi>R</mi><mo>+</mo><mi>Δy</mi></mrow></mfrac><mo stretchy="false">)</mo></mrow></mrow></math>
+<span class="note">높이 차가 R 에 비해 작으면 g Δy ÷ c² 와 같아집니다.</span></div>
+
+<div class="lab" id="Lab3">
+  <p class="labtitle">실험 3 · 높이에 따른 시계의 차이, 그리고 GPS 위성</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 높이(<span id="n3n0"></span>)에서 위 시계가 빠른 비율은 로켓 길로 <span id="n3r0"></span>, 광자 길로 <span id="n3p0"></span> 이고 둘이 같습니다. 하루로 쌓으면 <span id="n3d0"></span> 입니다.</li>
+      <li>막대를 옮겨 <span id="n3n1"></span> 에 놓으면 높이가 <span id="n3y1"></span> m 이고 g Δy ÷ c² 와 위치 에너지 꼴의 차이가 <span id="n3q1"></span> 입니다. 1 % 가 넘으면 읽기 칸에 「어림 밖」이 뜹니다.</li>
+      <li>막대를 옮겨 <span id="n3n2"></span> 높이에 놓으면 중력 몫 <span id="n3g2"></span> 이고, 26장의 속력 몫 <span id="n3v2"></span> 를 빼면 위성 시계가 하루 <span id="n3t2"></span> 빨라집니다. 이 값이 처음 물음의 대답입니다.</li>
+    </ol></div>
+  <canvas id="c3" aria-label="가로는 고른 높이, 세로는 두 어림의 상대 차이와 하루에 쌓이는 시계 차이를 막대로 보여 준다"></canvas>
+  <div class="ctrl"><label for="S3n">높이 고르기 (22.5 m 탑 → 정지궤도)</label><input type="range" id="S3n" min="0" max="4" step="1" value="0"><output id="S3no"></output></div>
+  <div class="btns"><button type="button" id="p3d">처음 높이로 (22.5 m)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>g Δy ÷ c² 어림</span>
+    <span><span class="sw" style="background:var(--r)"></span>위치 에너지 꼴</span>
+  </div>
+  <div class="read" id="rd3"></div>
+  <p class="where">지구는 질량 5.972 × 10²⁴ kg(G M = 3.986 × 10¹⁴ m³/s²), 반지름 6371 km 로 놓았고, 지표의 g 는 G M ÷ R² = 9.82 m/s² 로 계산해 썼습니다. 위성은 원궤도로 돌고 속력은 7장의 √(G M ÷ r) 이며, 속력 몫은 26장의 γ − 1 을 하루(86 400 초)로 쌓은 값입니다. 땅의 시계는 가만히 있는 것으로 놓고 지구 자전(시속 약 1670 km)의 몫과 지구가 완전한 공이 아닌 것의 몫은 이 값에서 약 0.2 마이크로초 안쪽의 작은 보정이어서 뺐습니다. 오늘 쓰이는 GPS 위성의 반지름은 2.656 × 10⁷ m 입니다.</p>
+</div>
+<p><b>GPS 가 이 계산을 하지 않으면 어떻게 되는가.</b> 중력 몫과 속력 몫은 둘 다 10⁻¹⁰ 꼴로 아주 작아서 서로 곱하지 않고 더하고 빼도 됩니다(두 작은 비율의 곱은 더 작아 버립니다). 위치는 신호가 오는 시간 차에 빛의 속력을 곱해 정합니다. 위성 시계가 하루에 약 <span class="vG38"></span> 씩 땅의 시계보다 빨라지면, 그 시간 × c 는 약 <span class="vKM"></span> 입니다. 그래서 위성은 시계를 처음부터 느리게 맞춰 쏘아 올립니다(10.23 MHz 대신 10.22999999543 MHz). <b>측정과 견줌</b> : 이 맞춤의 상대 차이는 4.465 × 10⁻¹⁰ 이고, 실험 3 의 GPS 위성 높이에서 계산한 알짜 몫을 하루의 초(86 400)로 나눈 값은 읽기 칸에 함께 적었습니다. 두 값의 차이는 지구 자전과 궤도 모양 같은, 이 장이 뺀 보정에서 옵니다.</p>
+<div class="bridge">중력은 빛을 휘게 하고 시계를 빠르게 느리게 합니다. 다음 절은 여기서 한 걸음 물러서 이 장이 지금까지 무엇을 받아들였는지, 그리고 「휘어진 시공간」이라는 그림이 그것과 어떻게 이어지는지 갈라 놓습니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>이 장이 받아들이는 것의 지위 — 휘어진 시공간이라는 그림</h2>
+<p>빛이 휘고 시계가 높이에 따라 다른 박자로 가는 두 일을 하나로 말하는 방법이 있습니다. 먼저 「휘어 있다」가 무슨 뜻인지 정합니다. 평평한 곳에서는 처음에 나란히 가는 두 곧은 길이 끝까지 나란하고, 삼각형 세 각의 합이 180° 입니다. <b>휘어 있다</b>는 것은 이 규칙이 깨지는 것입니다. 지구 위에서 두 사람이 적도에서 나란히 북쪽으로 걸어가면 둘은 처음에는 평행하다가 북극에서 만납니다. 서로 당겨서가 아니라 땅이 구면이기 때문입니다. 이 그림은 <b>공간</b> 쪽의 휨만 보여 줍니다. 0장의 고무판도 마찬가지로 공간 쪽만 보이는 비유이고, 시간 쪽 휨은 그림에 나오지 않습니다. 시간 쪽 휨은 §4 에서 본 것, 곧 높이마다 시계의 박자가 다르다는 것입니다. 일반상대성이론이 말하는 휘어진 <b>시공간</b>(시간과 공간을 한데 묶어 부르는 이름이고, 그 그림은 29장이 다룹니다)은 이 둘을 함께 말합니다. 공간에서는 곧은 길의 규칙이 깨지고, 시간에서는 시계의 박자가 곳마다 다릅니다. 여기서 <b>가장 곧은 길</b>은 방향을 틀 이유가 없는, 곧 힘을 받지 않을 때 가는 길입니다. 평평한 곳에서는 직선이고, 구면에서는 큰 원이고, 시공간에서는 아무 힘도 받지 않고 떨어지는 물체와 빛이 가는 길입니다.</p>
+<p>일반상대성이론은 질량이 있으면 그 둘레의 시공간이 휘고, 떨어지는 물체와 빛은 그 휘어진 곳에서 가장 곧은 길을 간다고 말합니다. 땅에서 가만히 놓은 공은 공간에서는 서 있지만 시간 속으로는 나아가는 중이어서, 시공간에서는 걷는 사람처럼 한 방향으로 가고 있고 시간 쪽 휨이 그 길을 아래로 기울입니다. 그러면 모든 물체가 같은 가속도로 떨어지는 것은 §1 의 비율이 같기 때문이 아니라, 물체의 성질과 무관하게 길이 정해져 있어서입니다. 휘어진 길은 질량이 두 배여도 같으니까요. 이 그림은 이 장이 받아들이는 그림입니다.</p>
+<p>0장의 고무판 그림은 이 이야기의 비유였고, 구슬이 굴러 내려가게 하는 것은 그림 밖의 지구 중력이어서 중력을 설명해 주지 못했습니다. 이 절의 그림은 그 점에서 다릅니다. 떨어지는 물체에는 아무 힘도 없고, 질량이 길을 만든다는 것이 이야기의 전부입니다. 다만 그 「질량이 얼마나 길을 휘게 하는가」를 정하는 식이 <b>아인슈타인의 장 방정식</b>이며, 이 식은 이 책이 쓰는 도구(조각 합과 대수) 밖에 있습니다. 이 장은 이 식을 이끌지 않습니다. 이 장이 한 것은 두 가지입니다. 등가 원리라는 한 원리에서 계산으로 이끈 것(§2~§4)과, 이 식의 결과를 받아들여 측정과 견준 것입니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">예언</th><th class="l">이 장의 지위</th><th class="l">측정과 견줌</th></tr>
+<tr><td class="l">가속하는 상자 속 빛의 휨 (§2)</td><td class="l">등가 원리에서 이끎</td><td class="l">크기는 §3 의 태양 곁 빛에서 읽습니다.</td></tr>
+<tr><td class="l">태양 곁 빛의 휨 1.75 각초 (§3)</td><td class="l">절반은 이끌고 두 배는 받아들임</td><td class="l">1919 년 이후의 일식·전파 관측이 두 배 쪽과 맞음</td></tr>
+<tr><td class="l">높은 곳의 시계가 빠름 (§4)</td><td class="l">등가 원리에서 이끎</td><td class="l">22.5 m 높이 차의 감마선 실험, GPS 위성 시계 맞춤</td></tr>
+<tr><td class="l">수성의 근일점이 100 년에 약 43 각초 더 도는 것</td><td class="l">받아들인 예언(이 장은 계산하지 않음)</td><td class="l">행성들의 영향을 뺀 뒤 남은 관측값이 약 43 각초 (29장이 다시 다룸)</td></tr>
+<tr><td class="l">지평선과 블랙홀 (§6), 중력파 (§7), 팽창하는 우주 (§8)</td><td class="l">받아들인 결과</td><td class="l">각 절에서 적습니다.</td></tr>
+</table></div>
+<p>한 가지 더 갈라 둡니다. 7장은 중력이 1 ÷ r² 로 약해지는 것을 관측에서 찾은 규칙으로 두었고, 왜 그런지는 이 장으로 넘겼습니다. 이 장은 질량이 비례하는 까닭(§1 의 두 질량이 같음)은 등가 원리로 설명했지만, 1 ÷ r² 인 까닭은 설명하지 못했습니다. 그것은 장 방정식에서 나오는 결과이고 이 장이 이끌지 않기 때문입니다. 7장이 넘긴 것은 반만 갚았고, 그 반은 §10 의 표에 그렇게 적습니다.</p>
+<div class="bridge">여기까지가 이 장의 바탕입니다. 이제 받아들인 결과를 하나씩 만져 봅니다. 먼저 중력이 아주 센 곳, 탈출 속력이 빛의 속력이 되는 크기입니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>블랙홀 — 탈출 속력이 c 가 되는 크기</h2>
+<p>7장 §7 은 천체 표면에서 쏘아 올린 물체가 다시 떨어지지 않으려면 속력이 v = √(2 G M ÷ R) 이상이어야 한다고 했습니다. 질량 M 이 같고 반지름 R 이 작아지면 이 속력이 커집니다. 그러면 R 을 줄이다 보면 탈출 속력이 빛의 속력 c 에 이르는 크기가 있을 것입니다. 7장은 이 식이 빛에 가까운 속력에서는 맞지 않는 영역이라며 이 이야기를 26장으로 넘겼고, 26장은 속력이 c 를 못 넘는다는 데까지만 말하고 이 장으로 넘겼습니다. 여기서 풀어 봅니다. v 를 c 로 놓고 R 에 대해 풀면 됩니다.</p>
+<div class="eq"><span class="eqlab">탈출 속력이 c 가 되는 반지름 — 슈바르츠실트 반지름</span>
+<math display="block"><mrow><mi>c</mi><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><mi>G</mi><mo>&#x2062;</mo><mi>M</mi></mrow><mi>R</mi></mfrac></msqrt><mspace width="0.6em"/><mo>⟹</mo><mspace width="0.6em"/><msub><mi>r</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><mi>G</mi><mo>&#x2062;</mo><mi>M</mi></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac></mrow></math>
+<span class="note">r<sub>s</sub> 는 반지름 R 과 다른 길이입니다. R 은 천체의 실제 반지름이고, r<sub>s</sub> 는 질량 M 이 정하는 한 길이입니다.</span></div>
+<p>이것이 이 장의 일반상대성과 닿는 곳입니다. 질량 M 둘레의 바깥을 정확히 푼 풀이(슈바르츠실트, 1916)도 r<sub>s</sub> = 2 G M ÷ c² 에서 한 경계를 줍니다. 이 경계를 <b>지평선</b>이라 하고, 그 안쪽에서 출발한 빛은 바깥으로 나오지 못하며, 그런 천체를 <b>블랙홀</b>이라 합니다. 뉴턴식으로 구한 값과 정확한 값은 같은 꼴의 식을 줍니다. 두 계산이 같은 꼴을 내는 까닭은 이 책의 범위 밖입니다. 지위를 갈라 둡니다. 지평선 반지름 r<sub>s</sub> = 2 G M ÷ c² 는 정확한 이론의 해를 받아들인 <b>결과</b>이고, 위 탈출 속력 풀이는 같은 값이 나오는 어림 계산일 뿐입니다. 이 어림은 탈출 속력이 물체의 질량과 무관하다는 것(§1 의 낙하와 같은 사정)에 기대어 빛에도 같은 식을 씁니다. 뉴턴식 그림에는 틀린 점도 있습니다. 그 그림에서 빛은 올라가며 느려져 멈추고 도로 떨어지지만, 빛의 속력은 어디서나 c 이고 느려지지 않습니다. 정확한 이론에서 지평선 안의 빛은 느려지지 않은 채로 안쪽으로만 향합니다.</p>
+<p>크기를 알아봅니다. 태양 질량이라면 r<sub>s</sub> 는 약 3 km 이고 태양의 실제 반지름은 70 만 km 가까이 되니, 태양을 지금 크기의 약 24 만분의 1 로 짓눌러야 블랙홀이 됩니다. 지구라면 r<sub>s</sub> 는 약 9 mm 입니다. 아래 실험은 질량을 고르고 반지름을 r<sub>s</sub> 의 몇 배로 줄이는지 정해, 그때 뉴턴식 탈출 속력이 c 의 얼마인지와, 질량을 반지름 r<sub>s</sub> 인 평평한 공의 부피로 나눈 어림 수를 보입니다. 이 어림 수는 지평선 안 공간의 실제 부피(이 책 범위 밖)를 쓴 값이 아니어서 실제 밀도가 아닙니다.</p>
+<p><b>측정과 견줌.</b> 2015 년 9 월 14 일에 잡힌 중력파(§7)는 두 블랙홀이 합쳐진 사건에서 왔고, 합쳐진 블랙홀의 질량은 태양의 약 62 배로 읽혔습니다. 그 r<sub>s</sub> 는 이 절 끝 표의 183 km 쯤입니다. 우리 은하 한가운데에 있는 별들의 움직임에서 재어진 질량은 태양의 약 430 만 배이고, 먼 은하 M87 의 한가운데에서는 약 65 억 배로 재어졌습니다. 어느 쪽이든 질량을 재서 r<sub>s</sub> 를 계산한 것이어서 이 식이 블랙홀의 크기를 말해 주는 도구로 쓰입니다.</p>
+
+<div class="lab" id="Lab4">
+  <p class="labtitle">실험 4 · 질량을 고르고 반지름을 r<sub>s</sub> 의 몇 배로 줄이는가</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(<span id="n4n0"></span>, 반지름 = <span id="n4x0"></span> r<sub>s</sub>)에서 r<sub>s</sub> = <span id="n4r0"></span> 이고, 반지름이 <span id="n4R0"></span> 일 때 뉴턴식 탈출 속력은 c 의 <span id="n4v0"></span> 배입니다. 초록 화살표(빛)가 바깥으로 나갑니다.</li>
+      <li>반지름 막대를 1 r<sub>s</sub> 로 내리면 뉴턴식 탈출 속력이 c 와 같아지고, 1 보다 작게 내리면 c 를 넘어서 화살표가 붉게 바뀌며 빛이 나오지 못한다고 적힙니다.</li>
+      <li>질량 고르기를 <span id="n4n1"></span> 에 놓으면 r<sub>s</sub> = <span id="n4r1"></span> 이고 어림 수는 <span id="n4p1"></span> 입니다. 질량이 커질수록 이 어림 수가 작아집니다. r<sub>s</sub> 가 M 에 비례하고 부피는 r<sub>s</sub> 의 세제곱이어서 나오는 식의 결과이고, 자연에 대한 진술은 아닙니다.</li>
+    </ol></div>
+  <canvas id="c4" aria-label="천체를 원으로 그리고 점선으로 지평선 반지름을 표시한다. 반지름이 지평선보다 크면 초록 화살표가 바깥으로 나가고, 작으면 붉은 화살표가 안쪽에 갇힌다"></canvas>
+  <div class="ctrl"><label for="S4m">질량 고르기 (지구 → M87 중심)</label><input type="range" id="S4m" min="0" max="5" step="1" value="1"><output id="S4mo"></output></div>
+  <div class="ctrl"><label for="S4x">천체 반지름 R (r<sub>s</sub> 의 몇 배)</label><input type="range" id="S4x" min="0.25" max="4" step="0.25" value="2"><output id="S4xo"></output></div>
+  <div class="btns"><button type="button" id="p4d">처음 값으로 (태양 질량, 2 r<sub>s</sub>)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>천체 표면</span>
+    <span><span class="sw" style="background:var(--d)"></span>지평선 r<sub>s</sub> (점선)</span>
+  </div>
+  <div class="read" id="rd4"></div>
+  <p class="where">질량 목록은 지구 5.972 × 10²⁴ kg, 태양 1.989 × 10³⁰ kg 과 그 배수입니다. 그림은 지평선 반지름을 늘 같은 크기로 그리고 천체 표면의 크기를 거기에 맞춰 그렸으므로 실제 크기 비율이 아닙니다. 천체가 지평선보다 작을 때(0.25 ~ 0.75 r<sub>s</sub>)의 그림은 표면이 지평선 안쪽에 있다는 뜻만 나타냅니다.</p>
+</div>
+<div class="tbwrap"><table class="route" id="tb61">
+<tr><th class="l">천체</th><th class="l">질량</th><th class="l">r<sub>s</sub></th><th class="l">실제 반지름 R</th><th class="l">R ÷ r<sub>s</sub></th></tr>
+</table></div>
+<div class="bridge">중력이 아주 센 곳에서는 지평선이라는 경계가 생깁니다. 다음 절은 블랙홀 둘이 합쳐질 때처럼 질량이 격렬하게 가속할 때 시공간이 어떻게 출렁이는지, 그 크기를 26장의 간섭계와 견줍니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>중력파 — 4 km 팔이 원자핵보다 훨씬 작게 늘고 줍니다</h2>
+<p>21장에서 전하가 가속하면 전기와 자기의 파동이 퍼져 나갔습니다. 질량이 시공간을 휘게 한다면 질량이 가속할 때 그 휘어짐이 출렁이며 퍼져 나가야 합니다. 이것이 <b>중력파</b>입니다. 이 장은 이 예언을 이끌지 않고 받아들입니다(장 방정식의 결과). 이 파동이 지나가면 한 방향의 거리는 늘고 직각 방향의 거리는 줄었다가, 반 주기 뒤에는 거꾸로 됩니다. 길이가 변하는 비율을 <b>변형률 ξ</b>라 부르고, 하나로 정합니다. 직각인 두 팔의 길이 차를 팔 길이 L 로 나눈 값이 ξ 이며, 따라서 두 팔의 길이 차는 ξ L 입니다. 두 팔은 같은 크기로 늘고 줍니다. 팔 하나는 처음 길이의 ξ ÷ 2 비율로 늘고 다른 팔은 ξ ÷ 2 비율로 줄어서, 간섭계는 이 두 팔의 길이 차를 읽습니다.</p>
+<p>관측된 크기를 보면 놀랍습니다. 2015 년의 첫 관측에서 신호가 가장 클 때의 ξ 는 약 10⁻²¹ 이었습니다. 팔 길이 4 km 에서 두 팔의 길이 차는 4 × 10⁻¹⁸ m 입니다. 양성자(수소의 원자핵)의 지름이 약 1.7 × 10⁻¹⁵ m 이니 그보다 수백 배 작습니다. 이것을 어떻게 잴까요? 26장 §2 의 마이컬슨 간섭계입니다(두 빛을 겹쳐 무늬를 만드는 원리는 23장에서 만들었습니다). 단순한 마이컬슨 간섭계는 두 팔의 길이 차의 2 배(왕복)가 빛의 파장 λ 의 몇 배인가를 무늬 이동으로 읽습니다. 실험 5 는 레이저 파장 1064 nm 로 이 이동을 계산합니다. 26장 §2 의 장치가 읽을 수 있던 한계는 0.01 무늬였습니다.</p>
+<p>그 한계로는 보이지 않습니다. 틈을 메우는 길은 둘입니다. 하나는 팔 안에서 빛을 수백 번 왕복시켜 같은 길이 변화가 그만큼 큰 위상 차로 쌓이게 하는 것입니다. 다른 하나는 눈으로 무늬를 읽는 대신 아주 센 레이저의 광자를 세어 무늬의 아주 작은 일부까지 읽는 것입니다. 광자 n 개를 세면 세는 값이 √n 만큼 흩어지니, 읽을 수 있는 위상의 흩어짐은 1 ÷ √n 라디안(1 ÷ (2π√n) 무늬) 꼴로 줄어듭니다. 실험 5 의 읽기 칸이 이 둘을 어림해 보입니다(왕복 300 번, 레이저 100 W, 신호 한 주기 0.01 초 동안 광자를 센다고 놓은 값이고, 실제 장치는 더 정교합니다). 진동에서 떼어 놓은 거울로 읽는 일과, 두 곳(미국 워싱턴 주와 루이지애나 주)에서 같은 신호가 같은 때 잡혔는지로 가짜를 거르는 일은 이 장이 계산하지 않습니다.</p>
+<p><b>측정과 견줌.</b> 2015 년의 그 사건은 약 13 억 광년 떨어진 곳에서 두 블랙홀이 합쳐진 것으로 읽혔고, 합쳐지는 동안 태양 질량의 약 3 배가 중력파 에너지로 나갔습니다. E = m c²(26장 §7)로 세면 <span id="n7E"></span> 줄이고, 태양이 100 억 년 동안 낸 모든 빛 에너지(출력 3.8 × 10²⁶ W)의 약 <span id="n7Er"></span> 배입니다. 2017 년에는 중성자별 둘이 합쳐지는 사건에서 중력파가 감마선 폭발보다 약 1.7 초 먼저 도착했습니다. 거리가 약 1.3 억 광년이므로, 두 신호가 같은 순간에 나갔다고 놓으면 중력파의 속력과 빛의 속력의 차이 비율이 <span id="n7dc"></span> 을 넘지 않습니다. 이 값은 같은 순간에 나갔다는 가정 위의 어림입니다(실제로는 감마선이 조금 늦게 나갔을 수 있고, 그만큼 값은 달라집니다). 중력파가 빛과 같은 c 로 간다는 예언과 맞습니다.</p>
+
+<div class="lab" id="Lab5">
+  <p class="labtitle">실험 5 · 중력파가 지나가는 동안 두 팔의 길이</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(ξ = <span id="n5x0"></span> × 10⁻²¹, 팔 L = <span id="n5L0"></span> km)에서 재생하면 두 팔이 번갈아 늘고 줍니다. 그림의 변형은 실제의 <span id="n5K0"></span> 배로 키운 것이고, 읽기 칸의 두 팔 길이 차 ΔL = ξ L 은 가장 클 때 <span id="n5d0"></span> m 입니다. 양성자 지름의 <span id="n5p0"></span> 입니다.</li>
+      <li>L 막대를 1 km 로 줄이면 길이 차가 <span id="n5d1"></span> m 로 줄어듭니다. ξ 막대를 <span id="n5x2"></span> 로 올리면 같은 비율로 커집니다.</li>
+      <li>처음 값에서 단순한 마이컬슨 간섭계로 읽으면 무늬 이동이 <span id="n5N0"></span> 무늬이고, 26장 §2 의 읽기 한계 0.01 무늬에 대해 <span id="n5r0"></span> 배입니다. 그 아래 줄에서 팔 안 왕복과 광자 세기가 이 틈을 어떻게 메우는지 읽어 보세요.</li>
+      <li>「한 칸 앞으로」를 누르며 지금의 ΔL 이 +와 −로 오가는 것과 그림의 두 팔이 번갈아 길어지는 것이 같은 박자인지 보세요.</li>
+    </ol></div>
+  <canvas id="c5" aria-label="왼쪽은 원 위에 놓인 16 개의 시험 질량이 중력파에 맞춰 가로로 늘어났다 세로로 늘어나는 모습, 오른쪽은 L 자 모양 간섭계의 두 팔이 번갈아 길어지고 짧아지는 모습"></canvas>
+  <div class="ctrl"><label for="S5x">변형률 ξ (10⁻²¹ 의 몇 배)</label><input type="range" id="S5x" min="0.5" max="5" step="0.5" value="1"><output id="S5xo"></output></div>
+  <div class="ctrl"><label for="S5L">팔 길이 L (km)</label><input type="range" id="S5L" min="1" max="4" step="1" value="4"><output id="S5Lo"></output></div>
+  <div class="btns">
+    <button type="button" id="p5a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p5b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p5c">↺ 처음으로</button>
+    <button type="button" id="p5d">처음 값으로 (ξ = 1 × 10⁻²¹, L = 4 km)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>가로 팔</span>
+    <span><span class="sw" style="background:var(--r)"></span>세로 팔</span>
+    <span><span class="sw" style="background:var(--ax)"></span>변형이 없는 모양</span>
+  </div>
+  <div class="read" id="rd5"></div>
+  <p class="where">왼쪽 그림은 원 위에 같은 간격으로 놓은 시험 질량 16 개입니다(중력파가 지나가는 방향과 직각인 평면에서 힘 없이 떠 있는 작은 물체들). 원이 가로로 늘 때 세로로 줄고 번갈아 오가므로, 오른쪽 두 팔이 번갈아 늘고 주는 것과 같은 박자의 같은 일을 보입니다. 중력파는 진동수 100 Hz 의 사인 모양 하나로 놓았습니다(실제 신호는 진동수가 올라가며 끝나는 소리 같은 모양입니다). 화면은 한 주기가 2 초 걸리도록 늦췄고 읽기 칸의 값은 실제 크기입니다. 그림의 변형은 보이도록 크게 키웠고 키운 배수를 읽기 칸에 적었습니다. 간섭계의 레이저 파장은 1064 nm 로 놓았습니다.</p>
+</div>
+<div class="bridge">시공간이 출렁이는 것이 잡혔습니다. 마지막으로 가장 큰 규모, 우주 전체를 봅니다. 은하들이 서로 어떻게 움직이는가에서 출발합니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>허블 법칙 — 멀수록 빨리 멀어지는 은하</h2>
+<p>9장에서 음원이 멀어지면 소리의 진동수가 낮아졌습니다. 빛도 그렇습니다. 먼 은하에서 오는 빛의 색선(24장의 수소 색선처럼 원자마다 정해진 파장)이 지구의 같은 원소가 내는 색선보다 파장이 긴 쪽으로 옮겨 있는 것이 보입니다. 파장이 늘어난 비율을 <b>적색 편이 z</b>라 하고 z = (받은 파장 − 낸 파장) ÷ 낸 파장 으로 정의합니다. 멀어지는 속력 v 가 c 보다 훨씬 작으면 z 는 대략 v ÷ c 입니다(9장 도플러의 느린 속력 어림). 여기서 v 는 두 은하 사이의 거리가 변하는 빠르기(거리의 변화 ÷ 시간)로 읽습니다.</p>
+<p>1929 년 허블은 은하마다 z 를 재고, 밝기 등으로 거리 d 를 견주었습니다. 잰 것은 z 와 d 이고, v 는 z 를 위의 도플러 어림으로 읽은 값입니다. 큰 거리에서 평균으로 보면 거의 모든 은하가 멀어지고, <b>멀수록 더 빨리 멀어집니다.</b> 가까운 곳에는 예외가 있습니다. 안드로메다 은하는 우리에게 다가오고, 가까운 은하들은 서로 끌어당겨 제 움직임이 수백 km/s 에 이르러 H₀ d 와 견줄 크기가 되기 때문입니다. 그래서 이 법칙은 큰 거리의 평균 경향입니다. 이 관계를 식으로 쓰면 아래와 같고, 이것은 <b>측정으로 얻은 관계</b>입니다(이 장이 이끈 것이 아닙니다). 비례 상수 H₀ 를 <b>허블 상수</b>라 하며 단위는 km/s/Mpc 입니다. Mpc(메가파섹)는 거리 단위로 약 326 만 광년, 곧 3.086 × 10¹⁹ km 입니다.</p>
+<div class="eq"><span class="eqlab">허블 법칙 (측정 관계) — v : 멀어지는 속력, d : 은하까지의 거리</span>
+<math display="block"><mrow><mi>v</mi><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mo>&#x2062;</mo><mi>d</mi></mrow></math></div>
+<p><b>측정과 견줌.</b> H₀ 의 값은 두 가지 방법으로 재어 서로 맞지 않습니다. 가까운 별들의 밝기로 거리를 이어 가는 방법은 약 73 km/s/Mpc, 우주 초기의 빛(우주 배경 복사)의 무늬를 모형으로 읽는 방법은 약 67 km/s/Mpc 입니다. 이 차이가 측정 오차인지 새 물리인지는 아직 정해지지 않았습니다. 두 값 모두 아래 실험의 단추로 놓아 볼 수 있습니다.</p>
+<p>이 관계가 말해 주는 것을 갈라 봅니다. v 가 d 에 정비례하니 다른 은하에서 보아도 같은 모양이 됩니다. 이것은 속도 뺄셈으로 따져 볼 수 있고(실험 6 의 마지막 줄), 우리가 우주의 가운데라서 멀어지는 것이 아님을 말해 줍니다. 그리고 아주 먼 은하(d &gt; c ÷ H₀, 약 4300 Mpc)는 v = H₀ d 가 c 를 넘습니다. 26장은 속력이 c 를 넘지 못한다고 했는데 어떻게 될까요? 이때 쓰이는 그림이 <b>공간이 팽창한다</b>는 것입니다. 먼 곳에서는 z 를 v ÷ c 로 읽을 수 없고 이 그림으로 읽어야 합니다. 은하가 공간 속을 달려서 멀어지는 것이 아니라 은하들 사이의 공간 자체가 늘어난다는 그림이고, 26장의 c 는 공간 속에서 움직이는 것의 속력에 대한 말이어서 이것과 부딪히지 않습니다. 이 그림은 일반상대성이론을 우주 전체에 쓴 결과를 <b>받아들인 그림</b>이고, 이 장은 정확한 식을 다루지 않습니다. 풍선 겉면에 점을 찍고 풍선을 불면 점 사이가 멀어지는 것으로 흔히 그리는데, 풍선의 비유가 보여 주는 것은 중심이 없다는 것까지입니다. 풍선은 3 차원 공간 속에 있지만 우주가 어떤 더 큰 공간 속에 있다는 뜻은 아닙니다. 이 장은 이 막대 범위(z 가 0.02 이하)에서만 v = H₀ d 를 읽습니다. 막대의 가까운 끝(5 Mpc)에서는 H₀ d 가 <span id="n6lo"></span> km/s 여서 한 은하의 제 움직임과 견줄 크기이니, 그 끝은 평균 경향으로만 읽어 주세요.</p>
+
+<div class="lab" id="Lab6">
+  <p class="labtitle">실험 6 · 허블 상수와 은하까지의 거리를 정해 보기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(H₀ = <span id="n6H0"></span> km/s/Mpc, d = <span id="n6d0"></span> Mpc)에서 v = <span id="n6v0"></span> km/s 이고 z = <span id="n6z0"></span> 이어서 500 nm 색선이 <span id="n6l0"></span> nm 로 늘어납니다.</li>
+      <li>「H₀ = 67」과 「H₀ = 73」 단추를 눌러 보세요. 같은 거리에서 속력이 <span id="n6v67"></span> 에서 <span id="n6v73"></span> km/s 로 바뀌고, 점이 각각 H₀ = 67 의 점선 위, H₀ = 73 의 점선 위로 옮겨 갑니다. 막대를 70 쯤에 두면 점이 두 점선 사이에 놓입니다.</li>
+      <li>읽기 칸의 「d ÷ v」줄은 v = H₀ d 를 거꾸로 쓴 것이어서 d 가 달라도 항상 1 ÷ H₀ 와 같습니다. 이것이 §9 에서 쓰는 우주 나이의 어림입니다.</li>
+    </ol></div>
+  <canvas id="c6" aria-label="가로축은 은하까지의 거리 d, 세로축은 멀어지는 속력 v. 실선은 고른 H₀ 의 직선, 두 점선은 H₀ 67 과 73 의 직선, 점이 고른 거리의 값"></canvas>
+  <div class="ctrl"><label for="S6H">허블 상수 H₀ (km/s/Mpc)</label><input type="range" id="S6H" min="50" max="90" step="1" value="70"><output id="S6Ho"></output></div>
+  <div class="ctrl"><label for="S6d">은하까지의 거리 d (Mpc)</label><input type="range" id="S6d" min="5" max="60" step="1" value="30"><output id="S6do"></output></div>
+  <div class="btns">
+    <button type="button" id="p6a">H₀ = 67 으로</button>
+    <button type="button" id="p6b">H₀ = 73 으로</button>
+    <button type="button" id="p6d">처음 값으로 (H₀ = 70, d = 30)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>고른 H₀</span>
+    <span><span class="sw" style="background:var(--b)"></span>H₀ = 67 과 73 (점선)</span>
+  </div>
+  <div class="read" id="rd6"></div>
+  <p class="where">1 Mpc = 3.0857 × 10¹⁹ km, 1 년 = 3.156 × 10⁷ 초로 놓았습니다. 거리 막대는 5 ~ 60 Mpc 로 z 가 0.02 이하인 범위입니다. 이 범위에서 26장의 γ − 1 은 2 × 10⁻⁴ 아래여서 z = v ÷ c 로 읽어도 되고, 그보다 먼 곳은 이 장이 읽지 않습니다.</p>
+</div>
+<div class="bridge">허블 법칙은 우주가 한 번에 한 비율로 늘어나고 있다는 말입니다. 거꾸로 감으면 우주가 시작한 때가 있을 것입니다. 다음 심화 절이 그 때를 어림합니다.</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>심화 · 우주의 나이 어림 1 ÷ H₀ — 어디까지 믿을 수 있는가</h2>
+<p>실험 6 읽기 칸의 「d ÷ v」 줄을 읽습니다. 어느 은하든 d ÷ v 는 거리와 무관하게 1 ÷ H₀ 입니다. 이 숫자가 뜻하는 것은 이렇습니다. 만약 은하들이 처음 한 점에서 출발해 지금까지 같은 속력으로 멀어져 왔다면(거리가 일정한 빠르기로 벌어져 왔다는 어림이고, 공간 속을 달렸다는 뜻은 아닙니다), 지금 거리 d 에 이르는 데 걸린 시간은 d ÷ v 이고 그 값이 모든 은하에서 같으니 한 점에서 같은 때 출발했다고 읽을 수 있습니다. 그 시간이 우주의 나이의 어림입니다.</p>
+<p><b>이 어림의 숨은 가정이 둘 있습니다.</b> 하나는 속력이 처음부터 지금까지 변하지 않았다는 것입니다. 실제로는 은하끼리 중력으로 끌어당겨 팽창이 늦어졌고(그러면 실제 나이는 이 값보다 짧습니다), 지금은 오히려 팽창이 빨라지고 있다고 읽는 해석(암흑 에너지)이 널리 받아들여집니다. 다른 하나는 §8 의 막대 범위 밖(아주 먼 곳)에서도 v = H₀ d 가 그대로 맞는다는 것입니다. 널리 쓰이는 우주 모형으로 계산한 우주의 나이는 약 138 억 년이고(우주 배경 복사 쪽 해석에서 얻은 값, 이 장은 그 모형을 다루지 않고 받아들입니다), 아래 표는 1 ÷ H₀ 가 그 값과 얼마나 다른지를 보입니다. 138 억 년이 H₀ ≈ 67 에서 얻은 값이므로 같은 잣대로 견주는 줄은 67 입니다. 다른 H₀ 줄은 138 억 년을 낸 값과 잣대가 달라 참고로만 적습니다. 어림 밖 표시는 상수 팽창 어림이 실제 팽창의 이력을 담지 못해 그만큼 다르다는 뜻이고, H₀ 측정이 엇갈려서 생기는 차이와는 다른 이야기입니다.</p>
+<div class="tbwrap"><table class="route" id="tb91">
+<tr><th class="l">H₀ (km/s/Mpc)</th><th class="l">1 ÷ H₀</th><th class="l">138 억 년과의 차이</th><th class="l">1 % 기준</th></tr>
+</table></div>
+<p><b>측정과 견줌.</b> 가장 오래된 별 무리의 나이는 약 120 억 ~ 130 억 년으로 어림되고, 우주 나이(138 억 년)보다 짧아야 하니 맞습니다. 1 ÷ H₀ 는 자릿수와 대략의 값(130 억 ~ 150 억 년)을 알려 주는 어림이고, 같은 잣대인 H₀ = 67 줄은 1 % 기준으로 「어림 밖」입니다. H₀ 두 측정(67 과 73)의 엇갈림이 1 ÷ H₀ 에 만드는 차이(약 <span id="n9sp"></span>)도 이 차이와 비슷한 크기여서, 이 어림에서 1 % 단위의 차이를 따지는 것은 뜻이 크지 않습니다. 두 가정 중 하나라도 어긋나면 값이 달라지므로, 이 어림이 138 억 년에 가까운 것은 팽창의 늦어짐과 빨라짐이 서로 상쇄한 결과로 읽히지만, 이 장은 그 상쇄를 계산하지 않았으므로 가깝다는 사실만 지적하고 까닭은 설명하지 못합니다.</p>
+<div class="bridge">장 첫 물음으로 돌아갑니다. 갚은 것과 갚지 못한 것을 나누어 적습니다.</div>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>이 장의 착지 — 질량이 두 가지 일을 하는데 늘 같은 비율인 까닭은 등가 원리이고, 그 결과가 빛과 시계와 블랙홀과 우주입니다</h2>
+<p>처음 물음으로 돌아갑니다. 모든 물체가 같은 가속도로 떨어지는 것은, 중력을 받는 일과 가속하는 일을 구별할 수 없어서입니다. 가속하는 상자 속에서는 모든 것이 같이 떨어지니 질량의 두 가지 일이 늘 같은 비율로 보이는 것은 당연합니다. 이것이 <b>등가 원리</b>이고, 이 장이 유일하게 받아들인 원리입니다. 이 원리에서 빛이 휘고(§2·§3) 높은 곳의 시계가 빨리 가는(§4) 것이 계산으로 나왔고, 그 값은 GPS 에서 하루 <span class="vG38"></span> 라는 크기로 나타납니다. 26장이 「특수」였던 까닭은 가속과 중력을 빼 두었기 때문이고, 이 장이 그것을 채웠습니다.</p>
+<p>그 밖의 것(두 배의 휨, 지평선, 중력파의 존재, 팽창하는 우주)은 장 방정식의 결과를 받아들이고 측정과 견준 것입니다. 이것이 이 장의 갚은 것과 갚지 못한 것의 경계입니다.</p>
+<h3>앞 장에서 받은 것을 갚은 자리</h3>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">앞 장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">2장 §4 · 7장 §3 : 모든 물체가 같은 가속도로 떨어지고, 지구가 질량에 비례하는 힘으로 당기는 까닭 (2장 §4 는 두 질량을 하나의 m 으로 세어 약분했고, 두 질량이 왜 같은 수인지는 묻지 않았습니다)</td><td class="l"><a href="#sec1">이 장 §1</a>, <a href="#sec2">§2</a></td><td class="l">중력 질량과 관성 질량이 늘 같은 비율인 것을 등가 원리로 세웠습니다. 등가 원리 자체는 받아들인 원리이고 근거는 질량 비례의 측정(10⁻¹² 아래)과 이 장의 빛·시계 측정입니다.</td></tr>
+<tr><td class="l">7장 : 중력이 왜 1 ÷ r² 인가</td><td class="l">못 갚음</td><td class="l">질량 비례는 갚았지만 1 ÷ r² 인 까닭은 장 방정식의 결과이고 이 장이 이끌지 못했습니다(반만 갚음).</td></tr>
+<tr><td class="l">7장 : 속력이 빛에 견줄 만큼 큰 궤도와 블랙홀</td><td class="l"><a href="#sec6">이 장 §6</a></td><td class="l">탈출 속력이 c 가 되는 크기(r<sub>s</sub>)와 지평선을 받아들인 결과로 읽었습니다. 빛에 가까운 속력의 궤도(수성의 근일점 같은 것)는 이 장이 계산하지 않았습니다(반만 갚음).</td></tr>
+<tr><td class="l">26장 : GPS 위성 시계에 남은 중력의 몫</td><td class="l"><a href="#sec4">이 장 §4</a></td><td class="l">속력 몫(26장)과 중력 몫을 같이 계산해 하루 약 <span class="vG38"></span> 라는 알짜를 얻고 측정과 견주었습니다.</td></tr>
+<tr><td class="l">26장 : 중력과 가속의 구별 불가</td><td class="l"><a href="#sec2">이 장 §2</a></td><td class="l">받아들인 원리로 세우고 가속하는 상자 속 빛으로 보였습니다.</td></tr>
+<tr><td class="l">26장 : 탈출 속력이 빛의 속력을 넘는 천체</td><td class="l"><a href="#sec6">이 장 §6</a></td><td class="l">지평선 반지름과 블랙홀의 크기를 질량마다 계산했습니다. 호킹 복사나 강착 원반 같은 것은 다루지 않았습니다.</td></tr>
+<tr><td class="l">0장 : 중력과 가속은 구별되지 않는다(등가원리)</td><td class="l"><a href="#sec2">이 장 §2</a></td><td class="l">0장 표의 한 줄 소개를 계산으로 풀었습니다.</td></tr>
+<tr><td class="l">0장 : 질량과 휘어짐의 정확한 관계</td><td class="l">못 갚음</td><td class="l">장 방정식이 이 관계를 정하며 이 책의 범위 밖입니다. §5 에서 그림과 지위만 적었습니다.</td></tr>
+</table></div>
+<h3>이 장의 약속과, 깨지면 달라지는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">약속</th><th class="l">쓰인 곳</th><th class="l">깨지면 무엇이 달라지는가</th></tr>
+<tr><td class="l">등가 원리 (받아들인 것, 작은 상자에서 — 상자 폭이 지구 반지름의 1 % 이하)</td><td class="l">§2 ~ §4</td><td class="l">시계의 빠르기와 빛의 휨(등가 원리의 몫)이 예언과 어긋납니다. 시계는 측정과 맞았고, 빛의 휨은 공간 쪽 몫을 합쳐 맞았습니다.</td></tr>
+<tr><td class="l">장 방정식의 결과(두 배의 휨, 지평선, 중력파, 팽창하는 우주)는 받아들인 것</td><td class="l">§3, §5 ~ §8</td><td class="l">결과가 틀리면 1.75 각초, 중력파의 크기와 속력, 허블 법칙이 측정과 어긋납니다.</td></tr>
+<tr><td class="l">g Δy ÷ c² 어림은 높이 차가 R 에 비해 작을 때만</td><td class="l">§4</td><td class="l">높이가 크면 위치 에너지 꼴로 바꿔야 하고, 1 % 를 넘으면 「어림 밖」입니다.</td></tr>
+<tr><td class="l">땅의 시계는 가만히 있고 지구는 완전한 공</td><td class="l">§4</td><td class="l">지구 자전과 모양의 몫이 약 0.2 마이크로초 안쪽의 보정으로 더해집니다.</td></tr>
+<tr><td class="l">v = H₀ d 와 z = v ÷ c 는 큰 거리의 평균 경향이고, z 가 0.02 이하에서만</td><td class="l">§8</td><td class="l">먼 곳은 이 장이 읽지 않으며 공간 팽창의 정확한 식이 필요합니다.</td></tr>
+<tr><td class="l">우주의 나이 1 ÷ H₀ 는 팽창이 처음부터 일정하다는 어림</td><td class="l">§9</td><td class="l">늦어짐과 빨라짐이 있으면 값이 달라지고, 같은 잣대인 H₀ = 67 줄은 1 % 기준으로 어림 밖입니다.</td></tr>
+</table></div>
+<h3>이 장이 다른 장으로 넘기는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 남은 것</th><th class="l">가는 곳</th><th class="l">무엇인가</th></tr>
+<tr><td class="l">시공간을 한 그림에서 보는 방법과 휘어진 시공간의 기하, 수성 근일점 이동의 원리</td><td class="l"><a href="../../physics.html#scene=phys30_03">29장 「상대성이론 — 시공간의 기하학」</a></td><td class="l">슈바르츠실트 깔때기(중력 = 시공간의 휨)와 측지선·세차를 그림으로 다룹니다.</td></tr>
+<tr><td class="l">우주의 시작과 시공간의 탄생</td><td class="l"><a href="../../physics.html#scene=phys30_05">29장 「상대성이론 — 시공간의 기하학」</a></td><td class="l">프리드만 방정식으로 우주의 시작을 그립니다.</td></tr>
+<tr><td class="l">빅뱅에서 지금까지 입자가 우주를 만든 이야기</td><td class="l"><a href="../../physics.html#scene=phys29_05">28장 「입자물리와 표준모형」</a></td><td class="l">우주 초기의 입자와 힘을 다룹니다.</td></tr>
+<tr><td class="l">장 방정식, 호킹 복사, 암흑 에너지와 암흑 물질</td><td class="l">이 책 밖</td><td class="l">이 책의 도구로는 다룰 수 없어서 어느 장에도 없습니다.</td></tr>
+</table></div>
+<div class="bridge">다음 28장은 눈에 보이는 가장 작은 규모, 물질을 이루는 입자와 그 사이의 힘으로 내려갑니다. 29장은 이 장이 그림으로만 적은 시공간의 기하를 다시 다룹니다.</div>
+</section>
+
+<section id="sec11">
+<h2><span class="no">11</span>연습</h2>
+<p>답은 숫자 하나로 적습니다. 소수나 분수는 되지만 단위와 곱셈 기호는 쓰지 않습니다. 허용 오차는 정답의 둘째 유효 숫자 자리의 반 칸입니다. 각 문제가 어느 단위로 답하라고 하는지 먼저 읽어 주세요.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0027-phys26-special-relativity.html">← 이전 (26장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../physics.html#scene=phys29_01">다음 (28장) →</a></nav>
+</main>
+
+<script>
+
+/* 물리 실험실 27 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 10⁻⁶ 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-30)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl,xs,ys){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=xs||nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=ys||nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+var DEG=Math.PI/180;
+function tolChk(txt){return '<div class="row"><span>계산 점검의 기준 : '+(txt||'같은 식으로 두 번 센 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 10⁻⁶ 이내).')+' 자연이 맞다는 증거가 아니라 계산이 규칙대로 돌았다는 뜻입니다.</span></div>';}
+function dashLine(x,x1,y1,x2,y2,col,lw){x.save();x.setLineDash([4,4]);x.strokeStyle=col;x.lineWidth=lw||1.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.restore();}
+function sci(v){if(v===0)return '0';if(Math.abs(v)<1e5&&Math.abs(v)>=1e-3)return f3(v);var e=Math.floor(Math.log(Math.abs(v))/Math.LN10+1e-12),m=v/Math.pow(10,e);var ms=Number(m.toPrecision(3));if(Math.abs(ms)>=10){ms=ms/10;e++;}return fx(ms,2)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('').replace('-','⁻');}
+function s5(v){if(v===0)return '0';var a=Math.abs(v);if(a>=1e5||a<1e-3){var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),ms=Number(m.toPrecision(5));if(Math.abs(ms)>=10){ms=ms/10;e++;}return String(ms).replace('-','−')+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('');}return String(Number(v.toPrecision(5))).replace('-','−');}
+function eng(v,u){var a=Math.abs(v);if(a===0)return '0 '+u;
+  if(a>=1e6)return f3(v/1e6)+' M'+u;if(a>=1e3)return f3(v/1e3)+' k'+u;if(a>=1)return f3(v)+' '+u;
+  if(a>=1e-3)return f3(v*1e3)+' m'+u;if(a>=1e-6)return f3(v*1e6)+' μ'+u;if(a>=1e-9)return f3(v*1e9)+' n'+u;return sci(v)+' '+u;}
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(ms|m\/s|km\/h|kΩ|Ω|mA|A|V|W|J|C|F|H|s|m|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 쉼표를 빼고 숫자만 붙여 적어 주세요(1,830 이 아니라 1830).'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+function okt(b){return b?'<span style="color:var(--soft)">(계산 점검 일치)</span>':'<span class="no">✗</span>';}
+function setPressed(ids,k){ids.forEach(function(id,i){$(id).setAttribute('aria-pressed',i===k?'true':'false');});}
+
+
+var TAU=2*Math.PI;
+
+/* ── 이 장의 상수와 공통 식 ── */
+var C=299792458;                                   /* 빛의 속력 (21장) */
+var GN=6.674e-11, MSUN=1.989e30, RSUN=6.957e8, MEARTH=5.972e24;   /* 7장의 G, 태양 질량·반지름, 지구 질량 */
+var GM_E=3.986004418e14, RE=6.371e6, G0=9.8;       /* 지구의 G M (7장), 지구 반지름, 지표 g */
+var ARCS=180*3600/Math.PI;                         /* 1 라디안 = 206265 각초 */
+var DAY=86400, YEAR=3.156e7, MPC_KM=3.0857e19;
+function gam(b){return 1/Math.sqrt(1-b*b);}
+function gm1(b){var s=Math.sqrt(1-b*b);return b*b/(s*(1+s));}      /* γ − 1 (26장) */
+function row(h){return '<div class="row"><span>'+h+'</span></div>';}
+function okn(b){return b?'<span style="color:var(--soft)">(계산 점검 일치)</span>':'<span class="no">✗</span>';}
+function nn(v){if(!isFinite(v))return '—';var a=Math.abs(v);if(a>=1e5||(a>0&&a<1e-3))return sci(v);return f3(v);}
+function fL(m){var a=Math.abs(m);if(a<1e-6)return nn(m)+' m';if(a<1)return f3(m*1e3)+' mm';if(a<1e3)return f3(m)+' m';if(a<1e8)return String(Number((m/1e3).toPrecision(4)))+' km';return sci(m)+' m';}
+function fs_(v){return nn(v);}
+function fSec(s){var a=Math.abs(s);if(a>=1)return nn(s)+' s';if(a>=1e-3)return f3(s*1e3)+' ms';if(a>=1e-6)return f3(s*1e6)+' μs';if(a>=1e-9)return f3(s*1e9)+' ns';return sci(s)+' s';}
+function setCls(c,t){var e=document.getElementsByClassName(c);for(var i=0;i<e.length;i++)e[i].textContent=t;}
+
+/* ── 실험 1 : 가속하는 상자 속의 빛 ── */
+var N1=400, S1={t:0}, CYC1=4.2, RUN1=3.0;
+function path1(a,wkm){var w=wkm*1e3,T=w/C,dt=T/N1,vy=0,y=0,P=[0];
+  for(var i=1;i<=N1;i++){var vn=vy+a*dt;y+=0.5*(vy+vn)*dt;vy=vn;P.push(y);}
+  return {T:T,P:P,drop:y,exact:a*w*w/(2*C*C)};}
+function step1(dt){S1.t+=dt;if(S1.t>=CYC1)S1.t-=CYC1;}
+function draw1(){
+  var g=G('c1',0.38,0.8),x=g.x,W=g.W,H=g.H,k=g.col,fs=g.fs;
+  var an=val('S1a'),wk=val('S1w');out('S1ao',an+' g');out('S1wo',wk+' km');
+  var r=path1(an*G0,wk),q=path1(G0,wk);
+  var wr=wk*1e3/RE,earthOut=wr>0.01,gang=2*Math.asin(Math.min(1,wr/2));
+  var kk=Math.round(Math.min(1,S1.t/RUN1)*N1);
+  var gap=g.mob?10:20,pw=(W-gap*3)/2,py=30,ph=H-py-14;
+  var mx=Math.max(r.drop,q.drop),Sx=ph*0.42/mx,y0=py+ph*0.22;
+  x.font=fs+'px '+FONT;
+  [0,1].forEach(function(j){
+    var px=gap+j*(pw+gap),d=j===0?r:q;
+    x.strokeStyle=k.ax;x.lineWidth=1.6;x.strokeRect(px,py,pw,ph);
+    x.fillStyle=(j===1&&earthOut)?k.bad:k.ink;x.textAlign='left';x.fillText(j===0?'가속하는 로켓 (a = '+an+' g)':(earthOut?'땅 위 (어림 밖)':'땅 위 상자 (g)'),px+2,py-9);
+    dashLine(x,px,y0,px+pw,y0,k.d,1.4);
+    x.strokeStyle=k.f;x.lineWidth=2.4;x.beginPath();
+    for(var i=0;i<=kk;i++){var X=px+pw*i/N1,Y=y0+d.P[i]*Sx;if(i===0)x.moveTo(X,Y);else x.lineTo(X,Y);}x.stroke();
+    var X2=px+pw*kk/N1,Y2=y0+d.P[kk]*Sx;x.fillStyle=k.f;x.beginPath();x.arc(X2,Y2,5,0,TAU);x.fill();
+    x.fillStyle=k.soft;x.textAlign='left';x.fillText('쏘는 곳',px+4,y0-8);
+    if(j===0){arrow(x,px+pw-26,py+ph-8,px+pw-26,py+ph-34,k.p,2.4,7);x.fillStyle=k.p;x.textAlign='right';x.fillText('a',px+pw-32,py+ph-14);}
+    else{arrow(x,px+pw-26,py+ph-34,px+pw-26,py+ph-8,k.p,2.4,7);x.fillStyle=k.p;x.textAlign='right';x.fillText('g',px+pw-32,py+ph-14);}
+  });
+  var h='';
+  h+=row('상자 폭 w = '+wk+' km → 빛이 건너는 시간 T = w ÷ c = <b>'+fSec(r.T)+'</b>');
+  h+=row('지금까지의 시간 = <b>'+fSec(r.T*kk/N1)+'</b> · 로켓 쪽에서 지금까지 내려온 거리 = <b>'+fL(r.P[kk])+'</b>');
+  h+=row('끝에서 로켓 쪽 내려온 거리 = <b>'+fL(r.drop)+'</b> · ½ a T² = a w² ÷ (2 c²) = <b>'+fL(r.exact)+'</b> '+okn(near(r.drop,r.exact,1e-9,1e-30)));
+  h+=row('땅 위 상자(a = g)에서 끝에서 내려온 거리 = <b>'+fL(q.drop)+'</b> · 로켓 ÷ 땅 위 = <b>'+f3(r.drop/q.drop)+'</b> 배 '+(an===1?'→ a = g 이므로 두 길이 같습니다(등가 원리의 예언).':'→ a 가 g 의 '+an+' 배이므로 로켓 쪽이 '+an+' 배 더 휩니다.'));
+  h+=row('땅 위 상자의 폭 ÷ 지구 반지름 = <b>'+f3(wr*100)+' %</b> · 양 끝에서 중력의 방향 차이 = <b>'+f3(gang/DEG)+'°</b> · '+(earthOut?'<span class="no">어림 밖</span> (1 % 를 넘음) : 이 폭의 땅 위 상자는 가속하는 로켓과 같다고 할 수 없어서, 오른쪽 그림은 a = g 인 로켓의 예언을 옮겨 그린 것일 뿐입니다.':'1 % 이하 : 이 폭의 땅 위 상자는 등가 원리로 가속하는 로켓과 같다고 읽을 수 있습니다.'));
+  h+=row('그림의 세로는 가로보다 <b>'+sci(Sx*wk*1e3/pw)+'</b> 배(= 그림 높이 ÷ 실제 높이)로 키웠습니다.');
+  rd('rd1',h);
+}
+function init1(){
+  var sim=new Sim({canvas:'c1',step:step1,draw:draw1});
+  bindIn(['S1a','S1w'],draw1);
+  wireBtns(sim,['p1a','p1b','p1c','p1d'],function(){S1.t=0;},function(){setv('S1a',1);});
+}
+
+/* ── 실험 2 : 태양 곁을 지나는 빛의 조각 합 ── */
+function bend(bR){var b=bR*RSUN,GMs=GN*MSUN,n=20000,X=200*b,dx=2*X/n,s=0;
+  for(var i=0;i<n;i++){var xx=-X+(i+0.5)*dx,r2=b*b+xx*xx;s+=GMs*b/(r2*Math.sqrt(r2))*dx/C;}
+  return {s:s/C*ARCS,cl:2*GMs/(b*C*C)*ARCS};}
+var OBS_LO=1.6, OBS_HI=2.0;
+function draw2(){
+  var g=G('c2',0.40,0.85),x=g.x,W=g.W,H=g.H,k=g.col,fs=g.fs;
+  var bR=val('S2b');out('S2bo',fx(bR,1)+' R☉');var r=bend(bR);
+  var PL=52,PT=20,PW=W-PL-16,PH=H-PT-fs*2-20,ymax=2.2;
+  var P=Plot(x,k,PL,PT,PW,PH,0,20,0,ymax,fs,'b (태양 반지름의 몇 배)','휘는 각 (각초)',5,0.5);
+  var base=bend(1).cl;
+  [[k.f,1],[k.r,2]].forEach(function(cc){x.strokeStyle=cc[0];x.lineWidth=2.4;x.beginPath();
+    for(var i=0;i<=190;i++){var bb=1+i*0.1,y=cc[1]*base/bb;var px=P.X(bb),py=P.Y(y);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();});
+  x.strokeStyle=k.b;x.lineWidth=5;x.beginPath();x.moveTo(P.X(1),P.Y(OBS_LO));x.lineTo(P.X(1),P.Y(OBS_HI));x.stroke();
+  x.fillStyle=k.b;x.font=fs+'px '+FONT;x.textAlign='left';x.fillText('1919 관측',P.X(1)+10,P.Y(2.12));
+  [[r.cl,k.f],[2*r.cl,k.r]].forEach(function(p){x.fillStyle=p[1];x.beginPath();x.arc(P.X(bR),P.Y(p[0]),5.5,0,TAU);x.fill();});
+  var h='';
+  h+=row('b = <b>'+fx(bR,1)+'</b> 태양 반지름 → 조각 합으로 센 θ₁ = <b>'+f3(r.s)+' 각초</b> · 한 줄 식 2 G M ÷ (b c²) = <b>'+f3(r.cl)+' 각초</b> · 차이 '+pct(r.s,r.cl)+' '+okn(near(r.s,r.cl,1e-3,1e-9)));
+  h+=row('받아들인 두 배 θ = 2 θ₁ = <b>'+f3(2*r.cl)+' 각초</b>');
+  if(bR===1){var inA=r.cl>=OBS_LO&&r.cl<=OBS_HI,inB=2*r.cl>=OBS_LO&&2*r.cl<=OBS_HI;
+    h+=row('<b>측정과 견줌</b> : 1919 년 일식 관측 범위 '+fx(OBS_LO,1)+' ~ '+fx(OBS_HI,1)+' 각초 · θ₁ = '+f3(r.cl)+' 는 범위 '+(inA?'안':'밖')+' · θ = '+f3(2*r.cl)+' 는 범위 '+(inB?'안':'밖')+'.');
+  }else h+=row('b = 1 일 때만 태양의 가장자리를 스치는 빛이어서 견줄 측정이 있습니다. 지금은 견줄 측정이 없습니다.');
+  rd('rd2',h);
+}
+function init2(){bindIn(['S2b'],draw2);$('p2d').addEventListener('click',function(){setv('S2b',1);draw2();});}
+
+/* ── 실험 3 : 높이에 따른 시계 ── */
+var HL=[{n:'22.5 m 탑, 감마선 실험',s:'22.5 m 탑',y:22.5},{n:'에베레스트 정상 8.85 km',s:'에베레스트',y:8850},
+  {n:'국제우주정거장 400 km',s:'우주정거장',y:4e5,orb:true},{n:'GPS 위성 2.019 × 10⁷ m',s:'GPS 위성',y:2.656e7-RE,orb:true},{n:'정지궤도 3.579 × 10⁷ m',s:'정지궤도',y:3.5786e7,orb:true}];
+var PLANCK=6.62607015e-34;
+function clk(y){
+  /* 길 하나 : 가속하는 상자 속 도플러 (a = 지표의 g) */
+  var gs=GM_E/(RE*RE);
+  var t=y/C,v=gs*t,rocket=v/C;
+  /* 길 둘 : 빛 한 덩이(에너지 h f)의 질량 h f ÷ c² 가 높이 Δy 만큼 올라가며 잃는 에너지의 비율 */
+  var E=PLANCK*5e14,m=E/(C*C),lost=m*gs*y,photon=lost/E;
+  var unif=gs*y/(C*C),pot=GM_E*(1/RE-1/(RE+y))/(C*C);
+  return {rocket:rocket,photon:photon,unif:unif,pot:pot};}
+function orbit(y){var r=RE+y,v=Math.sqrt(GM_E/r),b=v/C;return {r:r,v:v,b:b,lag:gm1(b)*DAY};}
+function draw3(){
+  var g=G('c3',0.30,0.6),x=g.x,W=g.W,H=g.H,k=g.col,fs=g.fs;
+  var n=Math.round(val('S3n'));out('S3no',HL[n].s);var h0=HL[n],c=clk(h0.y);
+  var q=Math.abs(c.unif-c.pot)/c.pot,out1=q>0.01;
+  var L=14,Wb=W-2*L,y1=34,bh=Math.round(H*0.18);
+  x.font=fs+'px '+FONT;x.fillStyle=k.soft;x.textAlign='left';x.fillText('위 시계가 빠른 비율 (위치 에너지 꼴의 값을 가득 찬 막대로)',L,y1-10);
+  x.fillStyle=k.gr;x.fillRect(L,y1,Wb,bh);x.fillStyle=k.r;x.fillRect(L,y1,Wb,bh);
+  x.fillStyle=k.f;x.fillRect(L,y1+bh+6,Wb*Math.min(1,c.unif/c.pot),bh);
+  x.fillStyle=k.card;x.textAlign='left';x.fillText('위치 에너지 꼴 '+sci(c.pot),L+6,y1+bh*0.65);
+  x.fillText('g Δy ÷ c² 어림 '+sci(c.unif)+' ('+f3(c.unif/c.pot*100)+' %)',L+6,y1+bh*1.65+6);
+  var y2=y1+2*bh+36;
+  if(h0.orb){var o=orbit(h0.y),gr=c.pot*DAY,lg=o.lag,mx=Math.max(gr,lg);
+    x.fillStyle=k.soft;x.textAlign='left';x.fillText('궤도를 도는 위성이면 하루에 쌓이는 시계 차이 (큰 쪽을 가득 찬 막대로)',L,y2-10);
+    x.fillStyle=k.good;x.fillRect(L,y2,Wb*gr/mx,bh);x.fillStyle=k.card;x.fillText('중력 몫 +'+fSec(gr),L+6,y2+bh*0.65);
+    x.fillStyle=k.d;x.fillRect(L,y2+bh+6,Wb*lg/mx,bh);x.fillStyle=k.card;x.fillText('속력 몫 −'+fSec(lg),L+6,y2+bh*1.65+6);
+  }else{x.fillStyle=k.soft;x.textAlign='left';x.fillText('이 높이의 시계는 가만히 있으므로 속력 몫이 없습니다.',L,y2+10);}
+  var d=c.pot*DAY,h='';
+  h+=row('높이 <b>'+h0.n+'</b> · 높이 차 Δy = <b>'+nn(h0.y)+' m</b>');
+  h+=row('길 하나(가속하는 상자 속 도플러) = <b>'+sci(c.rocket)+'</b> · 길 둘(빛 한 덩이의 에너지) = <b>'+sci(c.photon)+'</b> '+okn(near(c.rocket,c.photon,1e-9,0))+' · 두 길 모두 등가 원리를 쓰는 길이어서 계산 점검입니다.');
+  h+=row('g Δy ÷ c² = <b>'+sci(c.unif)+'</b> · 위치 에너지 꼴 = <b>'+sci(c.pot)+'</b> · 차이 '+pct(c.unif,c.pot)+' '+(out1?'<span class="no">어림 밖</span> (1 % 를 넘음)':'(1 % 이하)'));
+  h+=row('하루(86 400 초)에 쌓이면 위 시계가 아래 시계보다 <b>'+fSec(d)+'</b> 더 갑니다(위치 에너지 꼴).');
+  if(h0.orb){var o2=orbit(h0.y),net=d-o2.lag;
+    h+=row('위성 속력 √(G M ÷ r) = <b>'+nn(o2.v)+' m/s</b> · β = <b>'+sci(o2.b)+'</b> · 26장의 γ − 1 = <b>'+sci(gm1(o2.b))+'</b> → 속력 몫 하루 <b>−'+fSec(o2.lag)+'</b>');
+    h+=row('알짜 = 중력 몫 − 속력 몫 = <b>'+(net>=0?'+':'−')+fSec(Math.abs(net))+'</b> · 위성 시계가 땅 시계보다 '+(net>=0?'<b>빨라집니다</b>':'<b>느려집니다</b>'));
+    if(n===3){var rel=net/DAY,mk=4.465e-10;
+      h+=row('<b>측정과 견줌</b> : 위성 시계는 10.23 MHz 대신 10.22999999543 MHz 로 맞춰 올립니다. 이 맞춤의 상대 차이 '+sci(mk)+' · 이 계산의 알짜 ÷ 86 400 = <b>'+sci(rel)+'</b> · 차이 '+pct(rel,mk)+' (지구 자전과 궤도 모양의 보정을 뺀 값입니다).');
+      h+=row('신호 시간이 하루에 이만큼 어긋나면 거리로 c × 알짜 = <b>'+fL(C*net)+'</b> 이 어긋납니다.');}
+  }else if(n===0){
+    h+=row('<b>측정과 견줌</b> : 22.5 m 높이 차의 감마선 진동수 실험은 이 크기의 변화를 재어 처음 10 % 안쪽, 뒤에 1 % 안쪽으로 예언과 맞았습니다.');}
+  rd('rd3',h);
+}
+function init3(){bindIn(['S3n'],draw3);$('p3d').addEventListener('click',function(){setv('S3n',0);draw3();});}
+
+/* ── 실험 4 : 슈바르츠실트 반지름 ── */
+var BD=[{n:'지구',s:'지구',M:MEARTH,R:RE},{n:'태양',s:'태양',M:MSUN,R:RSUN},{n:'중성자별(태양의 1.4 배)',s:'중성자별',M:1.4*MSUN,R:1.2e4},
+  {n:'합쳐진 블랙홀(태양의 62 배)',s:'합쳐진 블랙홀',M:62*MSUN},{n:'우리 은하 한가운데(태양의 430 만 배)',s:'우리 은하 중심',M:4.3e6*MSUN},{n:'은하 M87 한가운데(태양의 65 억 배)',s:'M87 중심',M:6.5e9*MSUN}];
+function rsOf(M){return 2*GN*M/(C*C);}
+function rhoAt(M){var r=rsOf(M);return M/(4/3*Math.PI*r*r*r);}
+function draw4(){
+  var g=G('c4',0.5,0.85),x=g.x,W=g.W,H=g.H,k=g.col,fs=g.fs;
+  var n=Math.round(val('S4m')),xr=val('S4x');out('S4mo',BD[n].s);out('S4xo',fx(xr,2)+' 배')
+  var b=BD[n],rs=rsOf(b.M),R=xr*rs;
+  var cx=W/2,cy=H/2,rh=H*0.11,Rp=rh*xr;
+  x.font=fs+'px '+FONT;
+  var inside=xr<1;
+  x.beginPath();x.arc(cx,cy,Rp,0,TAU);x.fillStyle=k.code;x.fill();x.strokeStyle=k.f;x.lineWidth=2.6;x.stroke();
+  x.save();x.setLineDash([6,5]);x.strokeStyle=k.d;x.lineWidth=2.2;x.beginPath();x.arc(cx,cy,rh,0,TAU);x.stroke();x.restore();
+  var avail=Math.min(H/2-Rp-6,rh*1.1);
+  for(var i=0;i<8;i++){var th=i/8*TAU,ca=Math.cos(th),sa=Math.sin(th);
+    if(!inside&&avail>12){arrow(x,cx+ca*Rp,cy+sa*Rp,cx+ca*(Rp+avail),cy+sa*(Rp+avail),k.good,2.2,7);}
+    else if(inside){arrow(x,cx+ca*rh*0.95,cy+sa*rh*0.95,cx+ca*rh*0.45,cy+sa*rh*0.45,k.bad,2.2,6);}}
+  var vr=Math.sqrt(1/xr),rho=rhoAt(b.M),h='';
+  h+=row('<b>'+b.n+'</b> · 질량 M = <b>'+nn(b.M)+' kg</b> (태양의 '+nn(b.M/MSUN)+' 배)');
+  h+=row('r<sub>s</sub> = 2 G M ÷ c² = <b>'+fL(rs)+'</b> · 천체 반지름 R = '+fx(xr,2)+' r<sub>s</sub> = <b>'+fL(R)+'</b>');
+  h+=row('뉴턴식 탈출 속력 √(2 G M ÷ R) = c × √(r<sub>s</sub> ÷ R) = c 의 <b>'+f3(vr)+'</b> 배'+(xr<1?' → c 를 넘습니다. 이 식은 이 영역에서 맞지 않고, 정확한 이론의 결론은 지평선 안의 빛이 나오지 못한다는 것입니다.':(xr===1?' → c 와 같습니다. 표면이 지평선 위에 있습니다.':' → c 보다 작아서 표면의 빛이 바깥으로 나옵니다.')));
+  h+=row('어림 수 : 질량 ÷ (반지름 r<sub>s</sub> 인 평평한 공의 부피 4/3 π r<sub>s</sub>³) = <b>'+sci(rho)+' kg/m³</b> · 공기(1.2 kg/m³)의 <b>'+sci(rho/1.2)+'</b> 배 (지평선 안 공간의 실제 부피는 이 책 범위 밖이어서 실제 밀도가 아닙니다)');
+  if(n===3)h+=row('<b>측정과 견줌</b> : 2015 년 중력파 사건에서 합쳐진 블랙홀의 질량은 태양의 약 62 배로 읽혔고, 그 r<sub>s</sub> 는 위 값입니다.');
+  rd('rd4',h);
+}
+function init4(){bindIn(['S4m','S4x'],draw4);$('p4d').addEventListener('click',function(){setv('S4m',1);setv('S4x',2);draw4();});}
+
+/* ── 실험 5 : 중력파가 지나가는 동안 ── */
+var S5={t:0}, KEXP=1.5e20, LAMG=1064e-9, PROTON=1.7e-15, DETECT=0.01, PASSES=300, LASERP=100, TWIN=0.01;
+function step5(dt){S5.t+=dt;}
+function draw5(){
+  var g=G('c5',0.42,0.85),x=g.x,W=g.W,H=g.H,k=g.col,fs=g.fs;
+  var xi=val('S5x')*1e-21,Lk=val('S5L');out('S5xo',fx(val('S5x'),1)+' × 10⁻²¹');out('S5Lo',Lk+' km');
+  var s=Math.sin(TAU*0.5*S5.t),e=KEXP*xi,L=Lk*1e3;
+  x.font=fs+'px '+FONT;
+  var cx=W*0.25,cy=H*0.52,Rr=Math.min(W*0.19,H*0.34);
+  x.strokeStyle=k.ax;x.lineWidth=1.2;x.beginPath();x.arc(cx,cy,Rr,0,TAU);x.stroke();
+  for(var i=0;i<16;i++){var th=i/16*TAU,px=cx+Rr*Math.cos(th)*(1+e*s/2),py=cy+Rr*Math.sin(th)*(1-e*s/2);
+    x.fillStyle=(i%8===0)?k.f:(i%8===4)?k.r:k.soft;x.beginPath();x.arc(px,py,4.2,0,TAU);x.fill();}
+  x.fillStyle=k.soft;x.textAlign='center';x.fillText('원 위의 시험 질량',cx,H-6);
+  var ox=W*0.56,oy=H*0.82,A=Math.min(W*0.38,H*0.7)*(Lk/4);
+  var ax=A*(1+e*s/2),ay=A*(1-e*s/2);
+  x.strokeStyle=k.ax;x.lineWidth=1.4;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+A,oy);x.moveTo(ox,oy);x.lineTo(ox,oy-A);x.stroke();
+  x.lineWidth=3.2;x.strokeStyle=k.f;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+ax,oy);x.stroke();
+  x.strokeStyle=k.r;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox,oy-ay);x.stroke();
+  x.fillStyle=k.ink;x.textAlign='left';x.fillText('간섭계 팔 L = '+Lk+' km',ox+6,oy+fs+4>H-2?H-2:oy+fs+4);
+  var dL=xi*L*s,dmax=xi*L,N=2*dmax/LAMG,h='';
+  h+=row('두 팔의 길이 차가 가장 클 때 ΔL = ξ L = <b>'+sci(dmax)+' m</b> · 팔 하나는 ± <b>'+sci(dmax/2)+' m</b> 만큼 늘고 줍니다 · 지금의 ΔL = <b>'+(dL<0?'−':'+')+sci(Math.abs(dL))+' m</b>');
+  h+=row('양성자 지름 1.7 × 10⁻¹⁵ m 의 <b>'+f3(dmax/PROTON*100)+' %</b> · 그림의 변형은 실제의 <b>'+sci(KEXP)+'</b> 배로 키웠습니다.');
+  h+=row('단순한 마이컬슨 간섭계(파장 1064 nm)로 읽으면 무늬 이동 N = 2 ΔL ÷ λ = <b>'+sci(N)+' 무늬</b> · 26장 §2 의 읽기 한계 0.01 무늬의 <b>'+sci(N/DETECT)+'</b> 배');
+  var Nc=N*PASSES,Eph=PLANCK*C/LAMG,np=LASERP*TWIN/Eph,dN=1/(TAU*Math.sqrt(np));
+  h+=row('틈 메우기 어림 : 1) 팔 안 왕복 '+PASSES+' 번이면 무늬 이동이 N × '+PASSES+' = <b>'+sci(Nc)+'</b> 무늬로 쌓입니다. 2) 레이저 '+LASERP+' W 로 신호 한 주기('+TWIN+' 초) 동안 광자를 세면 n = <b>'+sci(np)+'</b> 개이고, 읽을 수 있는 무늬의 흩어짐은 1 ÷ (2π√n) = <b>'+sci(dN)+'</b> 무늬입니다. 쌓인 이동 ÷ 흩어짐 = <b>'+f3(Nc/dN)+'</b> 배 → '+(Nc/dN>1?'신호가 흩어짐보다 큽니다(어림).':'신호가 흩어짐에 묻힙니다(어림).'));
+  h+=row('<b>관측된 크기 곁에 두면</b> : 2015 년 첫 관측에서 신호가 가장 클 때의 ξ 는 약 10⁻²¹ 이었습니다. 지금 고른 ξ = <b>'+sci(xi)+'</b> 는 그 '+f3(xi/1e-21)+' 배입니다.');
+  rd('rd5',h);
+}
+function init5(){
+  var sim=new Sim({canvas:'c5',step:step5,draw:draw5});
+  bindIn(['S5x','S5L'],draw5);
+  wireBtns(sim,['p5a','p5b','p5c','p5d'],function(){S5.t=0;},function(){setv('S5x',1);setv('S5L',4);});
+}
+
+/* ── 실험 6 : 허블 법칙 ── */
+function draw6(){
+  var g=G('c6',0.40,0.85),x=g.x,W=g.W,H=g.H,k=g.col,fs=g.fs;
+  var Hh=val('S6H'),d=val('S6d');out('S6Ho',String(Hh));out('S6do',d+' Mpc');
+  var PL=58,PT=20,PW=W-PL-16,PH=H-PT-fs*2-20;
+  var P=Plot(x,k,PL,PT,PW,PH,0,60,0,6000,fs,'d (Mpc)','v (km/s)',10,1000);
+  [67,73].forEach(function(hh){x.save();x.setLineDash([6,5]);x.strokeStyle=k.b;x.lineWidth=1.8;x.beginPath();x.moveTo(P.X(0),P.Y(0));x.lineTo(P.X(60),P.Y(hh*60));x.stroke();x.restore();
+    x.fillStyle=k.b;x.textAlign='right';x.fillText('H₀ = '+hh,P.X(60)-4,P.Y(hh*60)+(hh===67?fs+12:-9));});
+  x.strokeStyle=k.f;x.lineWidth=2.6;x.beginPath();x.moveTo(P.X(0),P.Y(0));x.lineTo(P.X(60),P.Y(Hh*60));x.stroke();
+  var v=Hh*d;x.fillStyle=k.f;x.beginPath();x.arc(P.X(d),P.Y(v),6,0,TAU);x.fill();
+  x.fillStyle=k.ink;x.textAlign='left';x.fillText('고른 점 : d = '+d+' Mpc, v = '+nn(v)+' km/s',P.L+10,P.T+fs+6);
+  var z=v/(C/1000),lam=500*(1+z),T=MPC_KM/Hh/YEAR/1e9,Td=d*MPC_KM/v/YEAR/1e9,h='';
+  h+=row('v = H₀ d = '+Hh+' × '+d+' = <b>'+nn(v)+' km/s</b> · 적색 편이 z = v ÷ c = <b>'+f3(z)+'</b> ('+(z<=0.02?'0.02 이하여서 이 어림을 씁니다':'0.02 보다 큽니다')+')');
+  h+=row('원래 500 nm 였던 색선이 받는 쪽에서는 500 × (1 + z) = <b>'+f3(lam)+' nm</b> 로 늘어납니다(파장이 늘어난 비율이 z).');
+  h+=row('d ÷ v = <b>'+f3(Td*10)+' 억 년</b> · 1 ÷ H₀ = <b>'+f3(T*10)+' 억 년</b> '+okn(near(Td,T,1e-9,0))+' · 거리를 바꿔도 이 값은 변하지 않습니다.');
+  h+=row('<b>측정과 견줌</b> : H₀ 의 두 측정 67 과 73 에서 같은 거리 d = '+d+' Mpc 의 속력은 H₀ = 67 에서 <b>'+nn(67*d)+'</b> km/s, H₀ = 73 에서 <b>'+nn(73*d)+'</b> km/s 로 차이 <b>'+pct(73*d,67*d)+'</b> 입니다. 이 차이는 아직 가려지지 않았습니다.');
+  var vA=Hh*d,vB=Hh*d/2,sepAB=vA-vB;
+  h+=row('다른 은하에서 보면 : 우리 쪽에서 같은 방향으로 거리 d = '+d+' Mpc 에 은하 A 가 있고 속력 <b>'+nn(vA)+' km/s</b>, 거리 d ÷ 2 = '+fx(d/2,1)+' Mpc 에 은하 B 가 있고 속력 <b>'+nn(vB)+' km/s</b> 로 멀어집니다. A 에서 B 를 보면 속도 뺄셈으로 서로 <b>'+nn(sepAB)+' km/s</b> 로 벌어지는데, A 와 B 사이 거리는 d ÷ 2 이므로 H₀ × (d ÷ 2) = <b>'+nn(Hh*d/2)+' km/s</b> 와 같습니다 '+okn(near(sepAB,Hh*d/2,1e-9,0))+'. 같은 정비례 식이 A 에서 보아도 서니 우리가 우주의 가운데라는 뜻은 아닙니다(느린 속력이어서 속도를 그대로 뺍니다).');
+  rd('rd6',h);
+}
+function init6(){bindIn(['S6H','S6d'],draw6);
+  $('p6a').addEventListener('click',function(){setv('S6H',67);draw6();});
+  $('p6b').addEventListener('click',function(){setv('S6H',73);draw6();});
+  $('p6d').addEventListener('click',function(){setv('S6H',70);setv('S6d',30);draw6();});}
+
+/* ── 본문 속 숫자와 표 ── */
+function fillText(){
+  var r1=path1(G0,50),r3=path1(3*G0,50),rk=path1(G0,1);
+  out('n1a0','1');out('n1w0','50');out('n1T0',fSec(r1.T));out('n1d0',fL(r1.drop));out('n1lim',String(Math.round(RE/1e3*0.01)));out('n1dB',fL(path1(G0,6000).drop));
+  out('n1as','3');out('n1ds',fL(r3.drop));out('n1dk',fL(rk.drop));out('n1dr','약 '+f3(rk.drop/1e-10*100)+' %');
+  var b1=bend(1),b2=bend(2);
+  out('n2b0','1');out('n2s0',f3(b1.s));out('n2e0',f3(b1.cl));out('n2d0',f3(2*b1.cl));out('n2b1','2');out('n2h1',f3(b2.s));out('n2h2',f3(2*b2.cl));
+  setCls('vE1',f3(b1.cl));setCls('vD1',f3(2*b1.cl));
+  var c1=clk(HL[0].y),c3=clk(HL[2].y),c4=clk(HL[3].y),o4=orbit(HL[3].y),net=c4.pot*DAY-o4.lag;
+  out('n3n0',HL[0].n);out('n3r0',sci(c1.rocket));out('n3p0',sci(c1.photon));out('n3d0',fSec(c1.pot*DAY));
+  out('n3n1','국제우주정거장 400 km');out('n3y1',nn(HL[2].y));out('n3q1',pct(c3.unif,c3.pot));
+  out('n3n2','GPS 위성');out('n3g2',fSec(c4.pot*DAY));out('n3v2',fSec(o4.lag));out('n3t2',fSec(net));
+  setCls('vPR',sci(c1.unif));setCls('vPRn',fSec(c1.unif*DAY));setCls('vG38',fSec(net));setCls('vKM',f3(C*net/1e3)+' km');
+  var s1=BD[1],s2=BD[1];
+  out('n4n0','태양 질량');out('n4x0','2');out('n4r0',fL(rsOf(s1.M)));out('n4R0',fL(2*rsOf(s1.M)));out('n4v0',f3(Math.sqrt(0.5)));
+  out('n4n1','은하 M87 한가운데');out('n4r1',fL(rsOf(BD[5].M)));out('n4p1',sci(rhoAt(BD[5].M))+' kg/m³');
+  out('n5x0','1.0');out('n5L0','4');out('n5K0',sci(KEXP));out('n5d0',sci(1e-21*4000)+' m'.replace(' m',''));out('n5p0',f3(1e-21*4000/PROTON*100)+' %');
+  out('n5d1',sci(1e-21*1000));out('n5x2','5.0 × 10⁻²¹');out('n5N0',sci(2*1e-21*4000/LAMG));out('n5r0',sci(2*1e-21*4000/LAMG/DETECT));
+  out('n6H0','70');out('n6d0','30');out('n6v0',nn(70*30));out('n6z0',f3(70*30/(C/1000)));out('n6l0',f3(500*(1+70*30/(C/1000))));
+  out('n6v67',nn(67*30));out('n6v73',nn(73*30));out('n6lo',nn(70*5));out('n9sp',pct(1/67,1/73));
+  var E=3*MSUN*C*C,Esun=3.8e26*1e10*YEAR;out('n7E',sci(E));out('n7Er',sci(E/Esun));out('n7dc',sci(1.7/(1.3e8*YEAR)));
+}
+function addRow(id,cells){var t=$(id),tr=document.createElement('tr');tr.innerHTML=cells.map(function(c){return '<td class="l">'+c+'</td>';}).join('');t.appendChild(tr);}
+function fillTables(){
+  BD.forEach(function(b){var rs=rsOf(b.M);
+    addRow('tb61',[b.n,nn(b.M)+' kg',fL(rs),b.R?fL(b.R):'(없음 — 지평선 안으로 모인 것)',b.R?sci(b.R/rs):'—']);});
+  [60,67,70,73,80].forEach(function(hh){var T=MPC_KM/hh/YEAR/1e9,df=(T-13.8)/13.8;
+    addRow('tb91',[String(hh)+(hh===67?' (우주 초기 빛 방법의 값)':hh===73?' (가까운 별 밝기 방법의 값)':''),f3(T*10)+' 억 년',(df>=0?'+':'−')+f3(Math.abs(df)*100)+' %',hh===67?(Math.abs(df)<=0.01?'1 % 이하':'<span class="no">어림 밖</span> (같은 잣대)'):'참고(138 억 년을 낸 H₀ 와 다른 값)']);});
+}
+
+/* ── 연습 ── */
+function buildAllEx(){
+  var A=[];
+  (function(){var d=path1(3*G0,2000).drop*1e3;
+    A.push({k:'num',ref:'§2 · 답은 mm',q:'가속도 a = 3 g 로 위쪽으로 가속하는 로켓 상자의 폭이 2000 km 입니다. 왼쪽 벽에서 수평으로 쏜 빛이 오른쪽 벽에 닿을 때까지 상자 안에서 보면 몇 mm 내려옵니까? (c = 299 792 458 m/s, g = 9.8 m/s²)',ans:d,
+      why:'빛이 건너는 시간은 T = w ÷ c = 2.0 × 10⁶ ÷ 299 792 458 = '+fx(2e6/C*1e3,3)+' ms 입니다. 내려온 거리는 ½ a T² = ½ × (3 × 9.8) × ('+fx(2e6/C,6)+')² = <b>'+fx(d/1e3*1e3,4)+' mm</b> 입니다.',okm:'½ a T² 에 T = w ÷ c 를 넣습니다.'});})();
+  A.push({k:'ch',ref:'§2',q:'먼 우주에서 위쪽으로 가속하는 로켓 안에서 무거운 공과 가벼운 공을 같은 높이에서 동시에 놓았습니다. 상자 안의 사람은 무엇을 봅니까?',
+    right:'두 공이 같은 가속도로 떨어져 바닥에 동시에 닿는 것',
+    wrong:['무거운 공이 더 빠르게 떨어져 먼저 바닥에 닿는 것','가벼운 공이 더 빠르게 떨어져 먼저 바닥에 닿는 것','두 공이 모두 허공에 떠서 떨어지지 않는 것'],pos:1,
+    why:'공을 놓는 순간부터 공은 놓은 자리에서 가던 속도 그대로 머물고, 올라오는 것은 바닥입니다. 바닥은 공의 질량과 무관하게 같은 가속도로 올라오니 두 공은 같은 때 바닥과 만납니다. 상자 안에서 보면 같은 가속도로 떨어지는 것이고, 이것이 §1 의 두 질량이 같은 비율인 까닭입니다.',okm:'가속하는 것은 공이 아니라 바닥입니다.'});
+  (function(){var th=2*bend(4).cl;
+    A.push({k:'num',ref:'§3 · 답은 각초',q:'먼 별에서 온 빛이 태양의 중심에서 태양 반지름의 4 배 거리를 가장 가까이 지나갑니다. 받아들인 일반상대성이론의 예언 θ = 4 G M ÷ (b c²) 로 이 빛은 몇 각초 휩니까? (G = 6.674 × 10⁻¹¹, 태양 질량 1.989 × 10³⁰ kg, 태양 반지름 6.957 × 10⁸ m, 1 라디안 = 206 265 각초)',ans:th,
+      why:'b = 4 × 6.957 × 10⁸ = 2.783 × 10⁹ m 이고 4 G M ÷ c² = 4 × 6.674 × 10⁻¹¹ × 1.989 × 10³⁰ ÷ 8.988 × 10¹⁶ = 5.908 × 10³ m 입니다. θ = 5.908 × 10³ ÷ 2.783 × 10⁹ = 2.123 × 10⁻⁶ 라디안 × 206 265 = <b>'+fx(th,3)+' 각초</b> 입니다. 태양 가장자리(b = 1)의 값 1.75 각초의 4 분의 1 입니다.',okm:'휨은 거리 b 에 반비례합니다.'});})();
+  (function(){var ns=G0*100/(C*C)*DAY*1e9;
+    A.push({k:'num',ref:'§4 · 답은 나노초',q:'땅 위의 두 시계가 높이 차 100 m 로 놓여 있습니다. 위 시계가 아래 시계보다 하루(86 400 초)에 몇 나노초 더 갑니까? (g Δy ÷ c² 를 쓰고 g = 9.8 m/s², c = 299 792 458 m/s)',ans:ns,
+      why:'위 시계가 빠른 비율은 g Δy ÷ c² = 9.8 × 100 ÷ (299 792 458)² = '+sci(G0*100/(C*C))+' 입니다. 하루 86 400 초에 곱하면 '+sci(G0*100/(C*C)*DAY)+' 초, 곧 <b>'+fx(ns,3)+' 나노초</b> 입니다.',okm:'비율에 하루의 초를 곱하고 나노초로 바꿉니다.'});})();
+  (function(){var mm_=rsOf(MEARTH)*1e3;
+    A.push({k:'num',ref:'§6 · 답은 mm',q:'지구의 질량 5.972 × 10²⁴ kg 을 한 점 가까이 모으면 지평선의 반지름 r<sub>s</sub> = 2 G M ÷ c² 은 몇 mm 입니까? (G = 6.674 × 10⁻¹¹, c = 299 792 458 m/s)',ans:mm_,
+      why:'r<sub>s</sub> = 2 × 6.674 × 10⁻¹¹ × 5.972 × 10²⁴ ÷ (299 792 458)² = 7.971 × 10¹⁴ ÷ 8.988 × 10¹⁶ = '+sci(rsOf(MEARTH))+' m, 곧 <b>'+fx(mm_,2)+' mm</b> 입니다.',okm:'2 G M ÷ c² 를 m 로 구하고 mm 로 바꿉니다.'});})();
+  A.push({k:'num',ref:'§7 · 답은 10⁻¹⁸ m 의 몇 배',q:'중력파의 변형률이 ξ = 2 × 10⁻²¹ 이고 간섭계의 팔 길이가 3 km 입니다. 두 팔의 길이 차 ΔL = ξ L 은 10⁻¹⁸ m 의 몇 배입니까?',ans:6.0,
+    why:'ΔL = ξ L = 2 × 10⁻²¹ × 3000 = 6 × 10⁻¹⁸ m 이므로 <b>6.0</b> 배입니다.',okm:'변형률에 팔 길이를 곱합니다.'});
+  (function(){var d=0.01*(C/1000)/70;
+    A.push({k:'num',ref:'§8 · 답은 Mpc',q:'적색 편이 z = 0.01 인 은하가 있습니다. v = z c 로 멀어지는 속력을 읽고 H₀ = 70 km/s/Mpc 의 허블 법칙을 쓰면 이 은하까지의 거리는 몇 Mpc 입니까? (c = 299 792 km/s)',ans:d,
+      why:'v = z c = 0.01 × 299 792 = '+fx(0.01*C/1000,1)+' km/s 이고, d = v ÷ H₀ = '+fx(0.01*C/1000,1)+' ÷ 70 = <b>'+fx(d,2)+' Mpc</b> 입니다.',okm:'속력을 허블 상수로 나눕니다.'});})();
+  A.push({k:'ch',ref:'§9',q:'1 ÷ H₀ 를 우주의 나이의 어림으로 쓰려면 어떤 가정이 필요합니까?',
+    right:'은하의 속력이 처음부터 지금까지 같았다는 것',
+    wrong:['은하들이 처음에 우리은하 둘레에 모여 있었다는 것','은하들이 서로를 끌어당겨 팽창이 계속 늦어졌다는 것','은하마다 허블 상수가 서로 다르다는 것'],pos:3,
+    why:'모든 은하가 처음 한 점에서 같은 때 출발해 같은 속력으로 달렸다면 거리 d 에 이르는 시간은 d ÷ v 이고 이것이 모든 은하에서 1 ÷ H₀ 입니다. 팽창이 늦어졌거나 빨라졌다면 이 가정이 깨져 값이 달라집니다(§9).',okm:'속력이 변하지 않았다는 가정입니다.'});
+  A.forEach(function(it){if(it.k!=='num')return;var tt=0.5*Math.pow(10,Math.floor(Math.log(Math.abs(it.ans))/Math.LN10+1e-9)-1);it.tol=tt;
+    it.ref=(it.ref?it.ref+' · ':'')+'허용 오차 ±'+String(Number(tt.toPrecision(1)));
+    it.why+=' (유효 숫자 두 자리로 적으면 '+String(Number(it.ans.toPrecision(2)))+' 입니다.)';});
+  buildEx('exA',A);
+}
+buildAllEx();
+fillText();fillTables();
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();}
+init1();init2();init3();init4();init5();init6();
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
