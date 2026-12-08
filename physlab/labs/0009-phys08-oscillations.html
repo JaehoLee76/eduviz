@@ -1,0 +1,1227 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>진동 — 되돌려 주는 힘이 만드는 왕복 · 8장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="복원력과 단진동, 원 위 점의 그림자로 세우는 주기, 에너지, 단진자와 물리 진자, 비틀림 진동, 저항과 공명, 감쇠와 큰 진폭 진자까지 직접 만져 보며 익히는 물리학 8장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0f1613;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+#c4b{margin-top:.7rem}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 8장 · 진동</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 8장 진동</p>
+  <h1>진동 — 되돌려 주는 힘이 만드는 왕복</h1>
+  <p class="goal">앞 장들이 같은 모양의 물음을 셋 남겼습니다. 5장은 「돌림 방향으로 되돌려 주는 힘이 만드는 움직임」을, 6장은 「안정 평형 둘레의 작은 흔들림과 용수철처럼 구는 막대」를, 7장은 「균일한 지구 속에서는 중력장 세기가 중심에서의 거리에 비례한다」를 남겼습니다. 세 물음 뒤에는 같은 사실이 있습니다. 제자리에서 벗어나면 제자리 쪽으로 되돌려 주는 힘이 생기는 몸은 같은 자리를 되풀이해 오갑니다. 이 장은 그 왕복이 얼마나 빠른지를 무엇이 정하는지 묻고, 답을 <b>복원력·주기·진폭·각진동수·에너지·공명</b>이라는 말로 합니다. 끝에서 세 물음을 숫자로 갚습니다.</p>
+</div></header>
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 움직이는 실험 상자에는 <b>「멈춤」·「한 칸 앞으로」·「처음으로」</b> 단추가 있어 움직임을 세워 놓고 한 장면씩 볼 수 있습니다. 읽기 칸의 ✓ 는 두 값이 그 읽기 칸 맨 아래에 적힌 기준 안에서 같다는 뜻입니다. 읽기 칸 한 줄에 「지금 처음 값입니다」라고 적혀 있으면 막대가 처음 값 그대로 놓여 있다는 뜻이고, 막대를 옮기면 「처음 값(…)에서 옮겨 놓은 상태입니다」로 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 장은 고등학교 수준의 수학(문자식, 제곱근, 삼각비)이면 읽을 수 있고, 1장의 낱말(위치·속도·가속도), 2장의 낱말(힘·알짜 힘·질량·제2법칙, 속도에 비례하는 저항을 거는 완충 장치), 3장의 낱말(일·J·운동에너지·역학적 에너지·후크 법칙과 용수철에 저장된 에너지 ½ k x²), 5장의 낱말(라디안·각위치·각속도·각가속도·토크·관성 모멘트·평행축 정리·구심 가속도), 6장의 낱말(무게중심), 7장의 중력장 세기를 그 뜻 그대로 씁니다. 새 낱말은 복원력·평형 위치·변위·진동·진폭·주기·진동수·각진동수·위상·단진동·단진자·물리 진자·비틀림 진동·구동력·구동 각진동수·고유 각진동수·공명·감쇠·임계 감쇠이고, 처음 나오는 자리에서 뜻을 적습니다.<br>
+  <b>읽기 전 약속.</b> 마찰과 공기 저항은 없다고 합니다(§6 과 §7 에서만 속도에 비례하는 저항을 일부러 넣고, 넣을 때마다 읽기 칸에 그 힘을 적습니다). 용수철은 질량이 없고 3장의 후크 법칙이 맞는 범위 안에서만 씁니다. 줄과 막대는 질량이 없고 늘어나지 않습니다. 이 장에서 <b>T 는 늘 주기</b>입니다(2장에서 줄의 장력에 쓴 T 는 이 장에 나오지 않습니다). 마찰력 f 도 나오지 않아서 <b>f 는 늘 진동수</b>입니다. <b>ω 는 이 장에서 늘 각진동수</b>이고 §2 에서 뜻을 세웁니다. 진자처럼 몸이 실제로 도는 빠르기는 글자를 붙이지 않고 「각속도」라고만 씁니다. <b>I 는 5장의 관성 모멘트</b>이며 충격량은 이 장에 나오지 않습니다. 위치는 오른쪽이 +, 진자의 각은 연직선(곧게 아래 방향)에서 오른쪽으로 기운 쪽이 +입니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 7장 「중력」이고 이 장 다음은 9장 「파동」입니다. §7 과 §8 은 심화여서 건너뛰고 §9 로 가셔도 이야기가 끊기지 않습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">막힘을 확인합니다 — 되돌려 주는 힘이 만드는 왕복의 빠르기를 무엇이 정하는가(복원력·주기·진폭·진동수)</td><td class="l">질량, 용수철 세기, 놓는 위치</td></tr>
+<tr><td>§2</td><td class="l">원 위를 도는 점의 그림자 — 가속도의 규칙에서 각진동수와 주기의 식을 세웁니다. 7장의 지구 속 구멍을 숫자로 갚습니다</td><td class="l">질량, 용수철 세기, 놓는 위치, 시작 각</td></tr>
+<tr><td>§3</td><td class="l">왕복하는 동안의 에너지 — 3장의 ½ k x² 와 운동에너지가 주고받는 모양</td><td class="l">놓는 위치, 용수철 세기, 질량</td></tr>
+<tr><td>§4</td><td class="l">진자 — 5장의 토크로 단진자를 세우고, 작은 각 근사가 몇 도까지 맞는지 잽니다</td><td class="l">길이, 질량, 처음 각</td></tr>
+<tr><td>§5</td><td class="l">몸 통째로 흔들릴 때 — 물리 진자(5장 관성 모멘트)와 비틀림 진동</td><td class="l">축의 위치, 비틀림 줄의 세기, 원판의 질량</td></tr>
+<tr><td>§6</td><td class="l">저항과 밀어 주기 — 구동력과 공명, 에너지가 드나드는 장부</td><td class="l">밀어 주는 각진동수, 저항의 세기</td></tr>
+<tr><td>§7</td><td class="l">심화 · 감쇠 진동 — 저항이 세지면 왕복이 사라지는 경계</td><td class="l">저항의 세기</td></tr>
+<tr><td>§8</td><td class="l">심화 · 큰 진폭 진자 — 작은 각 근사가 깨질 때</td><td class="l">큰 진자의 처음 각</td></tr>
+<tr><td>§9</td><td class="l">장 첫 물음으로 돌아와 정리하고 9장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§10</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>막힘 — 되돌려 주는 힘이 만드는 왕복의 빠르기를 무엇이 정하는가</h2>
+<p>5장은 돌림 방향으로 되돌려 주는 토크를 「다음 장의 일」로 미뤘습니다. 6장은 밀면 되돌아오는 안정 평형과 용수철처럼 늘었다 줄었다 하는 막대를 남겼고, 7장은 지구 속에서 중력이 거리에 비례해 줄어든다고 하면서 그 움직임을 남겼습니다. 이 셋의 공통점은 단순합니다. 몸이 제자리에서 벗어나면 제자리 쪽으로 되돌려 주는 힘이 생깁니다. 이런 몸은 어디로 갈까요. 제자리를 지나쳤다가 반대쪽에서 다시 되돌려지고, 또 지나치고, 이렇게 같은 자리를 되풀이해 오갑니다.</p>
+<p>가장 단순한 경우부터 봅니다. 마찰 없는 얼음 위에 질량 m 인 추가 있고, 추 한쪽이 용수철로 벽에 이어져 있습니다. 용수철이 늘어나지도 줄어들지도 않은 때의 추 자리를 위치 0 으로 잡고, 이 자리를 <b>평형 위치</b>(equilibrium position)라 부릅니다. 추가 평형 위치에서 벗어난 만큼을 <b>변위</b>(displacement) x 라 합니다(오른쪽이 +). 3장 §3 의 후크 법칙에 따라 용수철이 추를 당기는 힘은 늘어난 길이에 비례하고 늘 평형 위치 쪽을 향합니다.</p>
+<div class="eq">
+  <span class="eqlab">용수철이 추에 거는 힘 — 복원력</span>
+  <math display="block"><mrow><mi>F</mi><mo>=</mo><mo>−</mo><mi>k</mi><mi>x</mi></mrow></math>
+  <span class="note">k 는 용수철 세기(N/m), x 는 변위(m)입니다. 마이너스는 힘의 방향이 변위와 반대, 곧 평형 위치 쪽이라는 뜻입니다. 이렇게 평형 위치 쪽으로 되돌려 주는 힘을 <b>복원력</b>(restoring force)이라 부릅니다.</span>
+</div>
+<p>이 힘이 맞는지는 이 장이 시험하는 것이 아닙니다. 후크 법칙은 3장과 6장이 여러 용수철과 막대에서 재어 얻은 사실이고, 늘어남이 너무 크지 않은 범위에서만 맞습니다. 이 장이 하는 일은 하나입니다. 이 힘 한 가지를 2장의 제2법칙(a = F ÷ m)에 넣고 추가 어떻게 움직이는지 봅니다. 실험 1 의 상자에는 용수철의 힘 −k x 하나만 들어 있습니다. 위아래로는 추의 무게와 얼음이 받치는 힘이 서로 맞서 합이 0 이어서 그리지 않았습니다.</p>
+<p>그런데 막힘이 있습니다. 1장에서 위치를 시간으로 곧바로 적은 식(x = x₀ + v₀ t + ½ a t²)은 가속도가 일정할 때만 맞았습니다. 여기서는 가속도 a = −k x ÷ m 이 위치를 따라 달라지고, 위치는 움직이는 동안 달라지니 가속도가 계속 바뀝니다. 위치를 시간으로 적는 한 줄 식을 아직 가지고 있지 않습니다. 식을 세우기 전에 먼저 눈으로 봅니다. 아래에서 쓸 낱말 넷을 미리 정합니다. 추가 같은 자리를 되풀이해 오가는 움직임을 <b>진동</b>(oscillation)이라 하고, 한 번 왕복하는 데 걸리는 시간을 <b>주기</b> T(단위 s), 평형 위치에서 가장 멀리까지 간 거리를 <b>진폭</b> A(단위 m)라 합니다. 1 초에 몇 번 왕복하는지를 <b>진동수</b> f 라 하고 단위는 Hz(헤르츠, 1 Hz = 1 번/초)입니다. 한 번 왕복에 T 초가 걸리면 1 초에 1 ÷ T 번이므로 f = 1 ÷ T 입니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 용수철에 달린 추 — 놓는 위치를 바꾸면 주기가 바뀔까</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값은 추 <span id="n1m"></span> kg, 용수철 세기 <span id="n1k"></span> N/m, 평형 위치에서 오른쪽으로 <span id="n1A"></span> m 에서 가만히 놓는 것입니다. 한 번 왕복하는 데 <span id="n1T"></span> s 가 걸리고, 읽기 칸의 「잰 주기」가 그 값을 보입니다(평형 위치를 같은 방향으로 두 번 지나는 사이의 시간이어서 1.25 번 왕복한 뒤에 나타납니다).</li>
+      <li>「놓는 위치」 막대만 바꿔 보세요. 0.2 m 에서 놓으면 주기가 <span id="n1TA1"></span> s, 1.0 m 에서 놓으면 <span id="n1TA2"></span> s 입니다. 멀리서 놓아도 오가는 길이 길어질 뿐 걸리는 시간은 같습니다.</li>
+      <li>추의 질량만 바꿔 보세요. 0.5 kg 이면 <span id="n1Tm1"></span> s, 2 kg 이면 <span id="n1Tm4"></span> s 로 질량이 4 배가 될 때 주기는 <span id="n1qm"></span> 배입니다.</li>
+      <li>용수철 세기만 바꿔 보세요. 40 N/m 에서 10 N/m 로 4 분의 1 이 되면 주기가 <span id="n1Tk1"></span> s 에서 <span id="n1Tk2"></span> s 로 <span id="n1qk"></span> 배가 됩니다.</li>
+    </ol></div>
+    <canvas id="c1" aria-label="위쪽에 벽에 용수철로 이어진 추와 평형 위치 표시, 추에 걸리는 용수철의 힘 화살표. 아래쪽에 추의 위치를 시간에 따라 그린 그래프와 평형 위치를 같은 방향으로 지나는 시각 표시"></canvas>
+    <div class="ctrl"><label for="m1">추의 질량 m (kg)</label><input type="range" id="m1" min="0.5" max="4" step="0.5" value="1"><output id="m1o"></output></div>
+    <div class="ctrl"><label for="k1">용수철 세기 k (N/m)</label><input type="range" id="k1" min="10" max="100" step="10" value="40"><output id="k1o"></output></div>
+    <div class="ctrl"><label for="A1">놓는 위치 = 진폭 A (m)</label><input type="range" id="A1" min="0.2" max="1" step="0.2" value="0.6"><output id="A1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p1b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p1c">↺ 처음으로</button>
+    <button type="button" id="p1d">처음 값으로 (1 kg, 40 N/m, 0.6 m)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>추의 위치 x</span>
+    <span><span class="sw" style="background:var(--r)"></span>용수철이 추를 당기는 힘 −k x</span>
+    <span><span class="sw" style="background:var(--d)"></span>평형 위치를 같은 방향으로 지난 때</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">추는 얼음 위를 마찰 없이 미끄러지고, 용수철은 질량이 없으며 후크 법칙이 맞습니다. 막대를 움직이면 처음부터 다시 움직이고, 10 초가 지나면 잠시 쉬었다가 다시 시작합니다. 한 칸은 0.05 초입니다. 가장 큰 속력과 가장 큰 가속도는 지금까지 나온 값 가운데 가장 큰 것입니다.</p>
+</div>
+
+<div class="qna" data-q="용수철을 세로로 매달면 어떻게 되나요?">추의 무게가 용수철을 m g ÷ k 만큼 늘여 놓아 추는 그 자리에서 가만히 섭니다. 이 자리가 새 평형 위치입니다. 새 평형 위치에서 추를 변위 x 만큼 더 당기면 용수철은 m g ÷ k + x 만큼 늘어나 있고, 용수철의 힘 −k (m g ÷ k + x) 에 무게 m g 가 더해져 알짜 힘이 −k x 만 남습니다. 평형 위치에서 잰 변위로는 가로로 놓았을 때와 같은 규칙입니다.</div>
+<div class="qna" data-q="진동수와 주기는 어떻게 다른가요?">같은 움직임을 두 가지로 말한 것입니다. 주기 T 는 한 번 왕복하는 데 걸리는 시간이고, 진동수 f 는 1 초에 왕복하는 번수여서 f = 1 ÷ T 입니다. 한 번에 0.25 s 가 걸리면 1 초에 4 번이니 4 Hz 입니다.</div>
+<div class="bridge">실험 1 이 보인 것은 셋입니다. 주기는 놓는 위치와 상관이 없고, 질량이 클수록 길고, 용수철이 빳빳할수록 짧습니다. 이 규칙을 한 줄 식으로 쓰려면 위치를 시간으로 적는 길이 필요합니다. §2 가 그 길을 만듭니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>원 위를 도는 점의 그림자 — 주기를 정하는 식</h2>
+<div class="bridge">§1 에서 주기가 질량과 용수철 세기에 어떻게 매이는지 관찰로만 얻었습니다. 한 줄 식으로 쓰려면 변하는 가속도를 다뤄야 하는데, 1장의 식은 그것을 하지 못합니다.</div>
+<p>같은 모양의 규칙을 우리는 이미 한 번 만났습니다. 5장 §7 의 등속 원운동입니다. 반지름 A 인 원 위를 각속도 ω 로 도는 점은 속력이 일정한데도 가속도가 있고, 그 가속도는 늘 원의 중심을 향하며 크기가 ω² A 입니다. 이 점을 옆에서 보는 장면을 상상합니다. 원 옆에 가로선을 긋고 점에서 가로선까지 곧게 내린 자리, 곧 점의 <b>그림자</b>를 봅니다. 점이 원을 한 바퀴 도는 동안 그림자는 가운데를 중심으로 왼쪽 끝과 오른쪽 끝 사이를 한 번 왕복합니다.</p>
+<p>그림자의 위치와 가속도를 구합니다. 점의 각위치 θ 를 가로선(기준선)에서 반시계로 잰 각이라 하면(5장 §1) 그림자의 위치는 x = A cos θ 입니다. 점은 각속도 ω 로 도니 시간 t 가 지나면 각이 ω t 만큼 늘고, 시작할 때 이미 φ 만큼 가 있었다면 θ = ω t + φ 입니다. 이 시작 각 φ 를 <b>위상</b>(phase)이라 부릅니다. 점의 가속도는 중심을 향하는 ω² A 이고 가로선과 이루는 각이 θ 이니 그림자가 받는 몫(가로 성분)은 ω² A cos θ 이며, 방향은 점이 오른쪽에 있으면 왼쪽입니다. A cos θ 가 바로 x 이므로 그림자의 가속도는 다음과 같습니다. 점의 속도는 접선 방향으로 크기 ω A 이므로 그 가로 성분이 그림자의 속도입니다.</p>
+<div class="eq">
+  <span class="eqlab">그림자의 위치·속도·가속도</span>
+  <math display="block"><mrow><mi>x</mi><mo>=</mo><mi>A</mi><mi>cos</mi><mo stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo>+</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mi>v</mi><mo>=</mo><mo>−</mo><mi>A</mi><mi>ω</mi><mi>sin</mi><mo stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo>+</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mi>a</mi><mo>=</mo><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mi>x</mi></mrow></math>
+  <span class="note">그림자의 가속도는 위치에 비례하고 방향이 반대입니다. 비례하는 몫이 ω² 입니다. 원의 반지름 A 가 그림자가 가는 가장 먼 거리, 곧 진폭입니다.</span>
+</div>
+<p>이제 용수철의 추에 쓴 2장의 제2법칙을 적습니다. 알짜 힘이 −k x 이니 a = −k x ÷ m 입니다. 그림자의 규칙 a = −ω² x 와 모양이 같고, ω² 자리에 k ÷ m 이 놓였습니다.</p>
+<div class="eq">
+  <span class="eqlab">두 규칙을 나란히</span>
+  <math display="block"><mrow><mtext>그림자 :</mtext><mspace width="0.6em"/><mi>a</mi><mo>=</mo><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mi>x</mi></mrow></math>
+  <math display="block"><mrow><mtext>용수철의 추 :</mtext><mspace width="0.6em"/><mi>a</mi><mo>=</mo><mo>−</mo><mfrac><mi>k</mi><mi>m</mi></mfrac><mi>x</mi></mrow></math>
+  <span class="note">두 줄이 같아지려면 ω² = k ÷ m 이어야 합니다.</span>
+</div>
+<p>여기서 이 책이 계속 써 온 사실 하나를 받아들입니다. 어느 순간의 위치와 속도를 알고, 위치마다 가속도가 어떻게 정해지는지 알면 그 뒤의 움직임은 하나로 정해집니다(2장의 제2법칙이 가속도를 정하고, 가속도가 속도를 바꾸고, 속도가 위치를 바꾸기 때문입니다). 그림자와 추가 같은 가속도 규칙을 따르고 같은 위치와 같은 속도에서 출발하면 두 움직임은 같습니다. 이것은 증명이 아니라 받아들인 사실입니다. 그러니 용수철의 추는 ω = √(k ÷ m) 인 원의 그림자처럼 움직입니다. 이 ω 를 <b>각진동수</b>(angular frequency)라 부르고 단위는 rad/s 입니다.</p>
+<p>5장의 각속도와 같은 글자 ω 를 쓰는 까닭을 말해 둡니다. 추가 한 번 왕복하는 것은 그림자를 만드는 원 위 점이 한 바퀴 도는 것과 같은 일이어서, 각진동수는 <b>그 원 위 점의 각속도와 같은 수</b>입니다. 한 번 왕복하는 시간(주기)은 한 바퀴 도는 시간이고, 5장 §1 에서 한 바퀴 시간은 2π ÷ ω 였습니다. 진동수 f = 1 ÷ T 이므로 ω = 2π f 입니다. 이 장에서 ω 는 늘 이 뜻이고, 진자의 추처럼 몸이 실제로 도는 빠르기는 「각속도」라고만 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">각진동수와 주기 — 용수철의 추</span>
+  <math display="block"><mrow><mi>ω</mi><mo>=</mo><msqrt><mfrac><mi>k</mi><mi>m</mi></mfrac></msqrt></mrow></math>
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>ω</mi></mfrac><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>m</mi><mi>k</mi></mfrac></msqrt></mrow></math>
+  <math display="block"><mrow><mi>f</mi><mo>=</mo><mfrac><mn>1</mn><mi>T</mi></mfrac><mo>=</mo><mfrac><mi>ω</mi><mrow><mn>2</mn><mi>π</mi></mrow></mfrac></mrow></math>
+  <span class="note">식 안에 진폭 A 가 없습니다. 그래서 §1 에서 놓는 위치를 바꿔도 주기가 같았습니다. 질량이 4 배가 되면 √ 안이 4 배라 주기는 2 배, k 가 4 분의 1 이 되어도 2 배인 것도 §1 과 같습니다. 이렇게 용수철의 힘이 변위에 비례할 때 생기는 왕복을 <b>단진동</b>(simple harmonic motion)이라 부릅니다.</span>
+</div>
+<p>실험 2 는 이 말을 눈으로 확인합니다. 한쪽에는 원 위를 도는 점과 그 그림자(속 빈 원), 다른 쪽에는 용수철의 힘 −k x 하나만으로 움직이는 추(채운 상자)를 놓았습니다. 둘은 같은 자리에서 같은 속도로 출발합니다. 이 상자는 「그림자가 추와 같은 움직임이다」라는 위 주장이 맞을 때 일어나는 일을 보이고, 읽기 칸이 두 값을 견줍니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 원 위 점의 그림자와 용수철의 추</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 각진동수는 ω = <span id="n2w"></span> rad/s 이고 원 위 점은 <span id="n2T"></span> s 에 한 바퀴를 돕니다. 추(채운 상자)와 그림자(속 빈 원)는 늘 같은 자리에 있고, 읽기 칸의 위치·속도·가속도가 모두 ✓ 입니다.</li>
+      <li>시작 각 φ 를 0° 에서 90° 로 바꿔 보세요. 추는 평형 위치에서 왼쪽으로 속력 <span id="n2v"></span> m/s 로 출발합니다. 위치가 A cos φ = 0 이고 속도가 −A ω sin φ 이기 때문입니다. 놓는 자리도 처음 속도도 달라졌는데 추와 그림자는 여전히 같습니다.</li>
+      <li>용수철 세기를 40 N/m 에서 10 N/m 로 4 분의 1 로 줄이면 ω 는 <span id="n2w2"></span> rad/s 로 절반이 되고 한 바퀴 시간은 <span id="n2T2"></span> s 로 두 배가 됩니다.</li>
+      <li>그림 오른쪽의 곡선은 그림자의 위치 A cos(ω t + φ) 입니다. 추가 지나온 자리는 굵은 선으로 그려지고 곡선 위에 포개집니다.</li>
+    </ol></div>
+    <canvas id="c2" aria-label="왼쪽 위에 원과 그 위를 도는 점, 점에서 아래 가로선으로 내린 그림자 표시와 용수철의 추, 두 가속도 화살표. 오른쪽에 위치를 시간에 따라 그린 그래프"></canvas>
+    <div class="ctrl"><label for="m2">추의 질량 m (kg)</label><input type="range" id="m2" min="0.5" max="4" step="0.5" value="1"><output id="m2o"></output></div>
+    <div class="ctrl"><label for="k2">용수철 세기 k (N/m)</label><input type="range" id="k2" min="10" max="100" step="10" value="40"><output id="k2o"></output></div>
+    <div class="ctrl"><label for="A2">진폭 A = 원의 반지름 (m)</label><input type="range" id="A2" min="0.2" max="1" step="0.2" value="0.6"><output id="A2o"></output></div>
+    <div class="ctrl"><label for="ph2">시작 각(위상) φ (°)</label><input type="range" id="ph2" min="0" max="330" step="30" value="0"><output id="ph2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p2b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p2c">↺ 처음으로</button>
+    <button type="button" id="p2d">처음 값으로 (1 kg, 40 N/m, 0.6 m, 0°)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>원 위 점과 그 그림자(식으로 낸 위치)</span>
+    <span><span class="sw" style="background:var(--f)"></span>용수철의 힘만으로 움직인 추</span>
+    <span><span class="sw" style="background:var(--d)"></span>원 위 점의 가속도(중심 쪽)</span>
+    <span><span class="sw" style="background:var(--r)"></span>추의 가속도 = 힘 ÷ 질량</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">화살표 길이는 지금 설정에서 가속도가 가장 큰 값(ω² A)을 기준으로 정했습니다. 화살표끼리의 길이 비는 맞고, 막대를 바꾸면 기준이 바뀝니다. 추와 그림자가 겹쳐 보이는 것은 두 위치가 같아서입니다. 가속도 화살표는 겹치지 않게 그림자 쪽을 위에, 추 쪽을 아래에 그렸습니다. 막대를 움직이면 처음부터 다시 움직이고, 그래프에는 세 번 왕복하는 시간이 담기며 그 뒤 잠시 쉬었다가 다시 시작합니다.</p>
+</div>
+
+<div class="qna" data-q="그림자가 추와 같은 움직임이라는 것은 증명된 건가요?">이 장이 한 것은 증명이 아닙니다. 가속도가 위치에 비례하고 방향이 반대라는 규칙이 같고 시작(위치와 속도)이 같으면 같은 움직임이라는 사실을 받아들였고, 그 위에서 ω² = k ÷ m 을 얻었습니다. 실험 2 는 추를 용수철의 힘 하나만으로 움직이게 했을 때 그림자와 같은 자리에 있음을 보여 주는 확인입니다. 이 규칙이 실제 용수철에서 맞는지는 후크 법칙이 맞는 범위에서 실제 용수철을 재어 확인해야 할 일입니다.</div>
+<div class="qna" data-q="각진동수 ω 와 5장의 각속도 ω 는 같은 건가요?">같은 수입니다. 5장의 ω 는 원 위를 도는 점이 1 초에 도는 각이고, 이 장의 각진동수는 그림자를 만드는 원 위 점의 그 값입니다. 추 자신은 돌지 않고 왕복할 뿐이어서 추의 「각속도」라는 말은 쓰지 않습니다. 진자처럼 몸이 실제로 도는 경우에는 그 빠르기를 각속도라고만 부르고 글자는 붙이지 않습니다.</div>
+
+<h3>7장이 남긴 물음 — 지구를 곧게 뚫은 구멍</h3>
+<p>7장 §3 은 지구를 속이 균일한 공으로 보면 중심에서 거리 r 인 곳의 중력장 세기가 g(r) = g r ÷ R 이라고 했습니다(R 는 지구 반지름). 구멍이 중심을 지나는 곧은 길이라고 하면, 중심에서 x 만큼 떨어진 곳에서 질량 m 인 물체에 걸리는 힘은 중심 쪽으로 크기 m g x ÷ R, 곧 F = −(m g ÷ R) x 입니다. 용수철의 −k x 에서 k 자리에 m g ÷ R 이 들어간 꼴이니 §2 의 결과가 그대로 맞습니다.</p>
+<div class="eq">
+  <span class="eqlab">균일한 지구를 곧게 뚫은 구멍 속의 물체</span>
+  <math display="block"><mrow><mi>ω</mi><mo>=</mo><msqrt><mfrac><mi>g</mi><mi>R</mi></mfrac></msqrt></mrow></math>
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>R</mi><mi>g</mi></mfrac></msqrt></mrow></math>
+  <span class="note">k 자리에 m g ÷ R 을 넣으면 질량 m 이 약분되어 사라집니다. 물체가 무엇이든 주기가 같습니다. R = <span id="n2R"></span> km, g = 9.8 m/s² 를 넣으면 T = <span id="n2Tmin"></span> 분(<span id="n2Ts"></span> s)이고, 구멍의 한쪽 끝에서 떨어뜨리면 이만큼 뒤에 같은 쪽 끝으로 돌아옵니다.</span>
+</div>
+<p>이 값에는 가정이 셋 붙어 있습니다. 지구의 밀도가 어디서나 같다는 것(7장이 밝혔듯 실제 지구는 중심이 훨씬 촘촘해서 실제 값은 다릅니다), 구멍 속에 공기와 마찰이 없다는 것, 지구가 자전하지 않는다는 것입니다. 5장 §7 의 구심 가속도 v² ÷ R = g 로 지표를 스치며 도는 원 궤도의 한 바퀴 시간(2π R ÷ v)을 구하면 같은 식 2π √(R ÷ g) 가 나옵니다. 곧은 구멍을 왕복하는 것이 지표 가까이를 도는 원 궤도의 그림자와 같다는 말입니다.</p>
+<p>6장이 남긴 용수철 같은 막대도 같은 틀에 들어갑니다. 6장 §7 에서 막대의 k 는 (단면적 × 영률) ÷ 처음 길이였습니다. 강철(영률 200 GPa) 막대의 단면적이 <span id="n2Am"></span> mm², 처음 길이가 <span id="n2L0"></span> m 이면 k = <span id="n2kr"></span> N/m 입니다. 이 막대 끝에 질량 <span id="n2mr"></span> kg 인 몸을 얹고 위아래로 흔들면 T = 2π √(m ÷ k) = <span id="n2Tr"></span> s, 곧 진동수 <span id="n2fr"></span> Hz 로 떱니다. 막대 자신의 질량은 없는 것으로 놓았고, 세로로 세워도 평형 위치가 무게만큼 눌린 자리로 옮겨질 뿐 왕복의 주기는 같습니다(§1 의 Q&amp;A).</p>
+<div class="bridge">§2 가 주기의 식을 주었습니다. 왕복하는 동안 에너지는 어떻게 되는지가 §3 입니다. 속력이 계속 바뀌는데 무엇이 변하지 않는지 봅니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>왕복하는 동안의 에너지 — 운동에너지와 용수철의 에너지가 주고받습니다</h2>
+<p>추는 끝에서 순간 멈추고 평형 위치를 지날 때 가장 빠릅니다. 속력이 이렇게 계속 바뀌는 동안 무엇이 그대로일까요. 3장의 역학적 에너지입니다. 마찰이 없고 용수철의 힘만 일을 하면 운동에너지 K = ½ m v² 와 용수철에 저장된 에너지 U = ½ k x² (3장 §3)의 합이 변하지 않습니다. 이 합을 E 라 부르겠습니다.</p>
+<p>합이 얼마인지는 끝점에서 읽으면 한 줄입니다. 진폭 A 인 끝점에서는 추가 순간 멈춰 있어 K = 0 이고 U = ½ k A² 입니다. 그러니 어느 위치에서나 합이 같습니다.</p>
+<div class="eq">
+  <span class="eqlab">단진동의 에너지</span>
+  <math display="block"><mrow><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>k</mi><msup><mi>x</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>k</mi><msup><mi>A</mi><mn>2</mn></msup></mrow></math>
+  <span class="note">진폭이 2 배이면 E 는 4 배입니다. 평형 위치(x = 0)에서는 U = 0 이라 합 전부가 운동에너지입니다.</span>
+</div>
+<p>평형 위치에서 전부 운동에너지이면 ½ m v² = ½ k A² 이고, v = A √(k ÷ m) 입니다. 이것은 §2 의 그림자 식에서 얻은 평형 위치에서의 속력 ω A 와 같습니다. 서로 다른 길 둘이 같은 값에 닿았습니다. 하나는 에너지의 길이고 하나는 원의 그림자의 길입니다. 한쪽은 힘과 에너지만 썼고 다른 쪽은 원 위 점의 속도만 썼는데 평형 위치에서의 속력이 같으니, §2 에서 ω² = k ÷ m 으로 맞춘 것이 에너지와도 어긋나지 않습니다.</p>
+<p>실험 3 은 위 그림 두 개를 한 상자에 담았습니다. 위에는 용수철의 에너지 U 를 위치의 함수로 그린 포물선과 합 E 의 가로선이 있고, 두 선 사이의 높이가 그 위치에서의 운동에너지입니다. 아래의 막대 셋은 K, U, 합을 같은 눈금으로 보입니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 운동에너지와 용수철의 에너지</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 합은 E = <span id="n3E"></span> J 이고 막대 눈금은 고정이라 막대의 길이로 크기를 견줄 수 있습니다. 추가 평형 위치를 지날 때 K 막대가 합 막대와 같은 길이가 되고, 끝점에서는 U 막대가 합과 같아집니다. 합 막대는 늘 같은 길이입니다(읽기 칸 ✓).</li>
+      <li>놓는 위치를 0.4 m 에서 0.8 m 로 두 배로 하면 합이 <span id="n3E1"></span> J 에서 <span id="n3E2"></span> J 로 <span id="n3q"></span> 배가 되고, 평형 위치에서의 가장 큰 속력은 <span id="n3v1"></span> m/s 에서 <span id="n3v2"></span> m/s 로 두 배가 됩니다.</li>
+      <li>용수철 세기를 40 N/m 에서 80 N/m 로 바꾸면 같은 위치에서 놓아도 합이 두 배가 됩니다. 처음 값에서 <span id="n3E3"></span> J 에서 <span id="n3E4"></span> J 로 바뀝니다.</li>
+      <li>위 그림에서 추를 따라가는 점 두 개를 보세요. 파란 점은 포물선 위(U), 초록 선은 그 위의 높이(K)입니다. 끝점 ±A 에서 초록 선이 사라집니다.</li>
+    </ol></div>
+    <canvas id="c3" aria-label="위쪽에 용수철의 에너지를 위치의 함수로 그린 포물선과 전체 에너지 가로선, 추의 현재 위치와 운동에너지 높이. 아래쪽에 운동에너지, 용수철의 에너지, 합을 나타내는 가로 막대 셋"></canvas>
+    <div class="ctrl"><label for="A3">놓는 위치 = 진폭 A (m)</label><input type="range" id="A3" min="0.2" max="1" step="0.2" value="0.6"><output id="A3o"></output></div>
+    <div class="ctrl"><label for="k3">용수철 세기 k (N/m)</label><input type="range" id="k3" min="10" max="100" step="10" value="40"><output id="k3o"></output></div>
+    <div class="ctrl"><label for="m3">추의 질량 m (kg)</label><input type="range" id="m3" min="0.5" max="4" step="0.5" value="1"><output id="m3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p3b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p3c">↺ 처음으로</button>
+    <button type="button" id="p3d">처음 값으로 (0.6 m, 40 N/m, 1 kg)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>운동에너지 K</span>
+    <span><span class="sw" style="background:var(--b)"></span>용수철의 에너지 U</span>
+    <span><span class="sw" style="background:var(--d)"></span>합 E</span>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">마찰이 없고 힘은 용수철의 −k x 하나뿐입니다. 막대 눈금의 끝은 진폭 1 m 일 때의 합(½ k × 1²)이어서 용수철 세기가 바뀌면 눈금이 바뀝니다. 막대를 움직이면 처음부터 다시 움직이고, 8 초가 지나면 잠시 쉬었다가 다시 시작합니다. 가장 큰 K 와 가장 큰 U 는 지금까지 나온 값 가운데 가장 큰 것입니다.</p>
+</div>
+
+<div class="qna" data-q="운동에너지와 용수철의 에너지는 얼마나 자주 바뀌나요?">추가 한 번 왕복하는 동안 두 에너지는 각각 두 번씩 커졌다 작아집니다. K 는 평형 위치를 지날 때(왕복 한 번에 두 번) 가장 크고, U 는 두 끝점에서(왕복 한 번에 두 번) 가장 큽니다. 그래서 에너지가 바뀌는 주기는 추의 주기의 절반입니다.</div>
+<div class="bridge">§3 은 에너지의 길로 §2 의 결과를 한 번 더 확인했습니다. 지금까지는 용수철만 봤습니다. §4 에서는 힘이 중력이고 몸이 호를 따라 움직이는 진자로 갑니다. 5장의 토크가 쓰이는 첫 장면입니다.</div>
+</section>
+<section id="sec4">
+<h2><span class="no">4</span>진자 — 5장의 토크로 세우고, 작은 각 근사가 몇 도까지 맞는지 잽니다</h2>
+<p>시계추, 놀이터의 그네, 줄에 매단 공이 흔들리는 것도 왕복입니다. 이상화한 가장 단순한 모양을 잡습니다. 질량 없는 가벼운 막대(길이 L)의 한쪽 끝은 마찰 없는 축에 걸고, 다른 끝에 점으로 보는 추(질량 m)를 답니다. 이것이 <b>단진자</b>(simple pendulum)입니다. 진자의 각 θ 는 연직선(곧게 아래)에서 오른쪽으로 기운 쪽이 +입니다.</p>
+<p>막힘이 둘 있습니다. 첫째, 추는 곧은 선이 아니라 원호 위를 움직입니다. 둘째, 추에 걸리는 힘은 무게 m g 하나지만 방향이 막대와 이루는 각이 계속 바뀝니다. 위치와 속도로는 곧바로 말하기 어려우니 5장의 길을 씁니다. 축 둘레의 토크를 쓰면 됩니다. 막대가 추를 당기는 힘의 토크는 축을 지나는 선 위에 있어 0 이고, 무게 m g 가 축에서 연직선으로 L sin θ 만큼 옆에 있으니(지레 팔) 토크는 m g L sin θ 이며 방향은 θ 를 줄이는 쪽입니다. 5장 §4 에서 점 질량의 관성 모멘트는 m r² 였으니 I = m L² 이고, 5장 §3 의 τ = I α 에 넣습니다.</p>
+<div class="eq">
+  <span class="eqlab">단진자의 각가속도</span>
+  <math display="block"><mrow><mi>α</mi><mo>=</mo><mfrac><mi>τ</mi><mi>I</mi></mfrac><mo>=</mo><mfrac><mrow><mo>−</mo><mi>m</mi><mi>g</mi><mi>L</mi><mi>sin</mi><mi>θ</mi></mrow><mrow><mi>m</mi><msup><mi>L</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mi>g</mi><mi>L</mi></mfrac><mi>sin</mi><mi>θ</mi></mrow></math>
+  <span class="note">질량 m 이 위아래에서 약분됩니다. 추가 무거워도 각가속도가 같고, 그래서 각의 변화도 같습니다. 이것은 새 법칙이 아니라 5장의 토크와 2장의 무게로 얻은 결과입니다.</span>
+</div>
+<p>용수철의 규칙과 닮았지만 한 곳이 다릅니다. §2 의 규칙은 「가속도 = −(상수) × 위치」였는데 여기서는 「각가속도 = −(상수) × sin θ」입니다. sin θ 가 θ 와 같다면 같은 규칙이 됩니다. 5장 §1 에서 라디안으로 잰 각은 호의 길이를 반지름으로 나눈 값이었습니다. 반지름 1 인 원에서 θ 는 호의 길이이고, sin θ 는 그 호의 끝에서 가로선까지의 높이입니다. 각이 작으면 호와 높이가 거의 같습니다. 얼마나 작아야 하는지는 숫자로 봅니다.</p>
+<div class="tbwrap"><table class="route" id="tb4">
+<tr><th>각 θ (°)</th><th>θ (rad)</th><th>sin θ</th><th>(θ − sin θ) ÷ sin θ</th></tr>
+</table></div>
+<p>10° 에서는 <span id="n4t10"></span> 안팎, 30° 에서도 <span id="n4t30"></span> 안팎에서 같습니다. 이 근사 sin θ ≈ θ 를 쓰면 각가속도는 −(g ÷ L) θ 이고, 이 규칙은 §2 의 그림자 규칙 a = −ω² x 와 위치 x 를 각 θ 로, 가속도를 각가속도로 바꾼 것일 뿐입니다. 5장 §2 에서 1장의 식이 기호만 바꿔 돌아왔던 것과 같은 일입니다. 그러니 §2 의 결과가 그대로 옮겨 옵니다.</p>
+<div class="eq">
+  <span class="eqlab">작은 각 근사를 쓴 단진자</span>
+  <math display="block"><mrow><mi>α</mi><mo>≈</mo><mo>−</mo><mfrac><mi>g</mi><mi>L</mi></mfrac><mi>θ</mi></mrow></math>
+  <math display="block"><mrow><mi>ω</mi><mo>=</mo><msqrt><mfrac><mi>g</mi><mi>L</mi></mfrac></msqrt></mrow></math>
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></mrow></math>
+  <span class="note">이 식은 근사입니다. 각이 클수록 실제 주기가 이 값보다 길어지고, 실험 4 의 읽기 칸이 그 차이를 %로 보입니다. 길이가 4 배이면 주기는 2 배, 질량은 식에 없습니다.</span>
+</div>
+<p>실험 4 는 추에 걸린 무게만으로 진자를 움직이고(근사 없이 sin θ 를 그대로), 잰 주기를 위 식과 견줍니다. 이 상자는 「근사식이 맞다」를 시험하는 것이 아니라, 근사 없이 움직였을 때 주기가 근사식과 얼마나 다른지를 보이는 장치입니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 진자 — 길이, 질량, 처음 각</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값은 길이 <span id="n4L"></span> m, 질량 <span id="n4m"></span> kg 인 진자를 연직선에서 <span id="n4th"></span>° 기울여 가만히 놓는 것입니다. 잰 주기는 <span id="n4T"></span> s, 식 2π √(L ÷ g) 는 <span id="n4T0"></span> s 이고 차이는 <span id="n4e"></span> 입니다.</li>
+      <li>질량만 바꿔 보세요. 0.5 kg 이면 잰 주기가 <span id="n4Tm1"></span> s, 4 kg 이면 <span id="n4Tm4"></span> s 로 같습니다(식에도 질량이 없습니다).</li>
+      <li>길이를 1 m 에서 4 m 로 바꾸면 주기가 <span id="n4TL1"></span> s 에서 <span id="n4TL4"></span> s 로 두 배가 됩니다.</li>
+      <li>처음 각만 키워 보세요. 식과 잰 값의 차이가 5° 에서 <span id="n4e5"></span>, 20° 에서 <span id="n4e20"></span>, 30° 에서 <span id="n4e30"></span>, 60° 에서 <span id="n4e60"></span> 입니다. 차이가 1 % 안에 드는 가장 큰 각은 이 막대 눈금에서 <span id="n4lim"></span>° 입니다. 점선 곡선(근사식이 말하는 θ)에서 실제 진자가 점점 뒤처지는 것이 그래프에서 보입니다.</li>
+    </ol></div>
+    <canvas id="c4" aria-label="왼쪽에 축에 매달린 진자와 추에 걸린 무게의 접선·막대 방향 성분. 오른쪽에 각을 시간에 따라 그린 그래프와 작은 각 근사가 말하는 점선 곡선"></canvas>
+    <div class="ctrl"><label for="Ln4">막대의 길이 L (m)</label><input type="range" id="Ln4" min="0.25" max="4" step="0.25" value="1"><output id="L4o"></output></div>
+    <div class="ctrl"><label for="m4">추의 질량 m (kg)</label><input type="range" id="m4" min="0.5" max="4" step="0.5" value="1"><output id="m4o"></output></div>
+    <div class="ctrl"><label for="th4">처음 각 (°)</label><input type="range" id="th4" min="5" max="90" step="5" value="10"><output id="th4o"></output></div>
+  <div class="btns">
+    <button type="button" id="p4a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p4b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p4c">↺ 처음으로</button>
+    <button type="button" id="p4d">처음 값으로 (1 m, 1 kg, 10°)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>무게 m g</span>
+    <span><span class="sw" style="background:var(--d)"></span>접선 성분 m g sin θ(되돌리는 몫)</span>
+    <span><span class="sw" style="background:var(--b)"></span>막대 방향 성분 m g cos θ</span>
+    <span><span class="sw" style="background:var(--f)"></span>실제 진자의 각 θ</span>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">추에 걸리는 힘은 무게와 막대가 당기는 힘이고, 막대의 힘은 축을 지나는 선 위에 있어 토크가 0 입니다. 그래서 읽기 칸의 토크는 무게의 몫 하나입니다. 막대는 질량이 없고 늘어나지 않으며 축은 마찰이 없습니다. 막대를 움직이면 처음부터 다시 움직이고, 처음 주기의 세 배 조금 넘는 시간이 지나면 잠시 쉬었다가 다시 시작합니다. 잰 주기는 연직선을 같은 방향으로 두 번 지나는 사이의 시간입니다.</p>
+</div>
+
+<div class="qna" data-q="진자의 주기가 질량과 상관없다니, 무거운 추는 더 세게 당겨지지 않나요?">더 세게 당겨집니다. 무게가 m 에 비례해 커집니다. 그런데 같은 질량이 관성으로도 움직임을 버티니, 2장에서 낙하하는 공이 무게와 상관없이 같은 가속도로 떨어졌던 것과 같은 일이 일어납니다. 토크가 m 에 비례하고 관성 모멘트도 m 에 비례해 α = τ ÷ I 에서 m 이 약분됩니다.</div>
+<div class="qna" data-q="sin θ 와 θ 가 같아진다는 것은 정말 라디안일 때만 그런가요?">그렇습니다. 도로 재면 θ 의 수가 π ÷ 180 배로 커져 sin θ 와 견줄 수가 없습니다. 5장에서 각을 호의 길이 ÷ 반지름으로 정한 덕분에 반지름 1 인 원에서 θ 가 호의 길이이고 sin θ 가 높이여서, 호와 높이를 바로 견줄 수 있습니다.</div>
+<div class="bridge">단진자에서 중요한 것은 두 가지였습니다. 되돌리는 토크가 있다는 것과 작은 각에서 그 토크가 각에 비례한다는 것입니다. 실제 시계추나 막대는 질량이 한 점이 아니라 퍼져 있습니다. §5 가 그 경우를 5장의 관성 모멘트로 다룹니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>몸 통째로 흔들릴 때 — 물리 진자와 비틀림 진동</h2>
+<p>§4 의 추는 한 점이고 막대는 질량이 없었습니다. 실제 시계추, 문짝, 다리는 질량이 몸 전체에 퍼져 있습니다. 점 추로는 이런 몸을 말할 수 없다는 것이 이 절의 막힘입니다. 그런데 5장과 6장이 이미 도구를 두 개 주었습니다. 몸 전체의 돌기 쉬움은 관성 모멘트 I 이고(5장 §4, 축이 달라지면 평행축 정리로 I = I<sub>cm</sub> + M d²), 몸의 무게는 무게중심 한 점에 모여 작용하는 것으로 다룰 수 있습니다(6장 §3).</p>
+<p>축에서 무게중심까지의 거리를 d 라 합니다. 몸이 연직선에서 θ 만큼 기울면 무게 M g 의 지레 팔은 d sin θ 이고, 토크는 −M g d sin θ 입니다. §4 와 같은 순서로 α = τ ÷ I 에 넣고 작은 각 근사를 쓰면, 질량 m 인 점 추에서 I 를 m L², d 를 L 로 바꾼 것일 뿐입니다. 이렇게 흔들리는 몸을 <b>물리 진자</b>(physical pendulum)라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">물리 진자 (작은 각)</span>
+  <math display="block"><mrow><mi>α</mi><mo>≈</mo><mo>−</mo><mfrac><mrow><mi>M</mi><mi>g</mi><mi>d</mi></mrow><mi>I</mi></mfrac><mi>θ</mi></mrow></math>
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>I</mi><mrow><mi>M</mi><mi>g</mi><mi>d</mi></mrow></mfrac></msqrt></mrow></math>
+  <span class="note">I 는 걸린 축에 대한 관성 모멘트, d 는 그 축에서 무게중심까지의 거리입니다. 점 추에서는 I = m L², d = L 이어서 §4 의 식이 그대로 나옵니다.</span>
+</div>
+<p>길이 ℓ 인 균일한 막대를 한쪽 끝에 걸면 I = M ℓ² ÷ 3, d = ℓ ÷ 2 이어서 T = 2π √(2 ℓ ÷ (3 g)) 입니다. 같은 길이의 단진자보다 짧은 주기이고, 길이가 2ℓ ÷ 3 인 단진자와 같습니다. 축을 무게중심 쪽으로 옮기면 I 도 줄고 d 도 줄어듭니다. 어느 쪽이 이기는지는 실험 5 의 막대 모드에서 봅니다. 축이 무게중심에 가까워지면 d 가 0 에 가까워져 되돌리는 토크가 약해지고 주기가 다시 길어집니다.</p>
+<p>되돌리는 토크가 중력이 아닌 경우도 있습니다. 가는 줄에 매단 원판을 수평으로 돌려 비틀어 놓으면 줄이 원래대로 돌아가려는 토크를 줍니다. 이 토크도 비틀린 각에 비례합니다(많은 줄에서 잰 사실이며 용수철의 후크 법칙과 같은 종류입니다). 비례하는 몫을 κ(N·m/rad)라 하면 τ = −κ θ 이고, 5장의 τ = I α 에 넣으면 α = −(κ ÷ I) θ 로 §2 의 규칙과 같은 모양입니다. 이것이 <b>비틀림 진동</b>(torsional oscillation)이고, 5장이 남긴 「돌림 방향으로 되돌려 주는 힘이 만드는 움직임」의 가장 단순한 경우입니다.</p>
+<div class="eq">
+  <span class="eqlab">비틀림 진동</span>
+  <math display="block"><mrow><mi>ω</mi><mo>=</mo><msqrt><mfrac><mi>κ</mi><mi>I</mi></mfrac></msqrt></mrow></math>
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>I</mi><mi>κ</mi></mfrac></msqrt></mrow></math>
+  <span class="note">용수철의 식에서 m 이 I 로, k 가 κ 로 바뀐 꼴입니다. 반지름 R 인 꽉 찬 원판의 I 는 ½ M R² 입니다(5장 §4).</span>
+</div>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 몸 통째로 흔들리기 — 걸린 막대와 비틀린 줄의 원판</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「걸린 막대」 모드의 처음 값은 질량 <span id="n5M"></span> kg, 길이 <span id="n5l"></span> m 인 균일한 막대를 한쪽 끝(무게중심에서 <span id="n5d"></span> m)에 걸고 <span id="n5th"></span>° 기울여 놓는 것입니다. 관성 모멘트는 I = <span id="n5I"></span> kg·m² 이고 식의 주기는 <span id="n5T0"></span> s, 잰 주기는 <span id="n5T"></span> s 입니다.</li>
+      <li>걸린 자리를 무게중심에서 0.1 m, 0.35 m, 0.6 m 로 옮기면 식의 주기가 <span id="n5Td1"></span> s, <span id="n5Td2"></span> s, <span id="n5Td3"></span> s 입니다. 줄었다가 늘어납니다. 가장 짧은 때는 걸린 자리가 무게중심에서 ℓ ÷ √12 = <span id="n5dmin"></span> m 떨어졌을 때입니다.</li>
+      <li>「비틀린 줄의 원판」 모드의 처음 값은 원판 <span id="n5M2"></span> kg(반지름 <span id="n5R"></span> m), 줄의 세기 κ = <span id="n5ka"></span> N·m/rad 입니다. I = <span id="n5I2"></span> kg·m² 이고 주기는 <span id="n5Tt"></span> s 입니다.</li>
+      <li>원판 모드에서 원판 질량 2 kg, 처음 비튼 각 30° 로 두고 줄 세기를 0.5 에서 2 N·m/rad 로 4 배 키우면 주기가 <span id="n5Tk1"></span> s 에서 <span id="n5Tk2"></span> s 로 절반이 됩니다. 줄 세기 1 N·m/rad 에서 원판 질량을 0.5 에서 2 kg 으로 4 배 키우면 <span id="n5TM1"></span> s 에서 <span id="n5TM2"></span> s 로 두 배가 됩니다. 처음 비튼 각을 10° 에서 90° 로 키워도 주기는 <span id="n5Tt1"></span> s 와 <span id="n5Tt2"></span> s 로 같습니다.</li>
+    </ol></div>
+    <div class="btns" style="margin-top:.1rem">
+      <button type="button" id="md5g" aria-pressed="true">걸린 막대</button>
+      <button type="button" id="md5t" aria-pressed="false">비틀린 줄의 원판</button>
+    </div>
+    <canvas id="c5" aria-label="왼쪽에 흔들리는 몸의 그림, 오른쪽에 각을 시간에 따라 그린 그래프. 걸린 막대 모드에서는 축에 걸린 막대와 무게중심 표시, 비틀린 줄 모드에서는 위에서 본 원판과 표시선"></canvas>
+    <div class="ctrl" id="rw5d"><label for="d5">축에서 무게중심까지 거리 d (m)</label><input type="range" id="d5" min="0.1" max="0.6" step="0.05" value="0.6"><output id="d5o"></output></div>
+    <div class="ctrl" id="rw5th"><label for="th5">처음 각 (°)</label><input type="range" id="th5" min="5" max="30" step="5" value="10"><output id="th5o"></output></div>
+    <div class="ctrl" id="rw5k" style="display:none"><label for="ka5">줄의 세기 κ (N·m/rad)</label><input type="range" id="ka5" min="0.25" max="2" step="0.25" value="1"><output id="ka5o"></output></div>
+    <div class="ctrl" id="rw5M" style="display:none"><label for="M5">원판의 질량 M (kg)</label><input type="range" id="M5" min="0.5" max="4" step="0.5" value="2"><output id="M5o"></output></div>
+    <div class="ctrl" id="rw5t" style="display:none"><label for="tt5">처음 비튼 각 (°)</label><input type="range" id="tt5" min="10" max="90" step="10" value="30"><output id="tt5o"></output></div>
+  <div class="btns">
+    <button type="button" id="p5a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p5b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p5c">↺ 처음으로</button>
+    <button type="button" id="p5d">처음 값으로</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>몸이 연직선(또는 줄이 풀린 자리)에서 기운 각 θ</span>
+    <span><span class="sw" style="background:var(--b)"></span>식의 작은 각 근사가 말하는 각(점선)</span>
+    <span><span class="sw" style="background:var(--d)"></span>무게중심</span>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">걸린 막대는 균일하고 질량 2 kg, 길이 1.2 m, 축은 마찰이 없습니다. 몸에 걸리는 힘은 무게와 축이 받치는 힘이고, 축이 받치는 힘은 축에 걸려 있어 토크가 0 입니다. 비틀린 줄의 원판은 위에서 본 모습이며 이 모드에는 중력의 토크가 없고(원판이 수평이어서) 줄이 거는 토크 −κ θ 하나뿐입니다. 걸린 막대는 ±30° 안에서만 놓게 했습니다. 막대를 움직이면 처음부터 다시 움직이고, 식의 주기의 세 배 조금 넘는 시간이 지나면 잠시 쉬었다가 다시 시작합니다.</p>
+</div>
+
+<div class="qna" data-q="물리 진자의 I 는 어느 축에 대한 값인가요?">몸이 실제로 걸려 도는 축에 대한 값입니다. 균일한 막대의 가운데 축 값 M ℓ² ÷ 12 는 5장 §4 에서 얻은 값이고, 걸린 축이 무게중심에서 d 떨어져 있으면 평행축 정리로 M d² 를 더합니다. 실험 5 읽기 칸이 두 항을 따로 보입니다.</div>
+<div class="bridge">§4 와 §5 로 흔들리는 몸의 주기는 모두 같은 틀, 곧 「되돌리는 몫 ÷ 관성」의 제곱근으로 정해진다는 것을 보았습니다. 이제까지는 마찰이 없었습니다. 저항이 있으면, 그리고 바깥에서 주기적으로 밀어 주면 어떻게 되는지가 §6 입니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>저항과 밀어 주기 — 구동력과 공명</h2>
+<p>지금까지의 진동은 마찰이 없어서 영원히 계속됩니다. 실제로는 속도에 비례하는 저항이 있습니다. 2장 §4 의 완충 장치가 걸던 힘 −c v (v 는 추의 속도, c 는 장치의 세기, 단위 N·s/m)와 같은 규칙을 씁니다. 저항은 늘 움직임을 막는 쪽이어서 에너지를 가져갑니다. 에너지가 줄면 진폭이 줄고 진동이 잦아듭니다. 그런데 그네를 타 본 사람은 알듯이, 바깥에서 알맞게 밀어 주면 진폭이 유지되고 오히려 커지기도 합니다.</p>
+<p>이 절의 막힘은 이렇습니다. 용수철의 힘 −k x, 저항 −c v, 바깥에서 밀어 주는 힘 셋이 한꺼번에 있으면 진폭을 무엇이 정하는가. 밀어 주는 힘은 <b>구동력</b>(driving force)이라 부르고 F<sub>0</sub> cos(ω<sub>d</sub> t) 꼴로 오른쪽, 왼쪽을 번갈아 밉니다. F<sub>0</sub> 는 구동력의 최댓값(N)이고 ω<sub>d</sub> 는 <b>구동 각진동수</b>입니다. 구동이 없을 때 추가 스스로 흔들리는 각진동수를 <b>고유 각진동수</b> ω<sub>0</sub> = √(k ÷ m) 이라 부릅니다(§2 의 ω 와 같은 값입니다). 이 절에서는 m = 1 kg, k = 36 N/m 로 고정해 ω<sub>0</sub> = <span id="n6w0"></span> rad/s 입니다.</p>
+<p>에너지로 세면 답이 보입니다. 3장의 일률은 힘 × 속도였으니 구동력이 넣는 일률은 F v, 저항이 가져가는 일률은 c v² 입니다. 구동력의 방향이 추의 속도 방향과 늘 같으면 구동력은 계속 일을 넣기만 합니다. 방향이 어긋나면 넣었다 도로 빼앗습니다. 추의 자연스러운 왕복이 고유 각진동수로 일어나니, 구동 각진동수가 그 값과 맞을 때 방향이 가장 잘 맞을 것입니다. 이 추측을 실험 6 의 곡선이 보입니다. 구동 각진동수가 고유 각진동수 근처일 때 진폭이 가장 크게 나오는 현상을 <b>공명</b>(resonance)이라 부릅니다. 진폭이 일정해지는 때는 구동력이 넣는 일률과 저항이 가져가는 일률이 같아질 때입니다. 진폭을 구동 각진동수에 따라 그린 곡선에서 가장 높이 솟은 곳을 이 장에서는 <b>봉우리</b>라 부르겠습니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 밀어 주는 힘과 공명</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값은 저항 c = <span id="n6c"></span> N·s/m, 구동 각진동수 <span id="n6wd"></span> rad/s 입니다. 충분히 지난 뒤의 진폭은 <span id="n6a1"></span> m 입니다(오른쪽 곡선의 점이 지금의 구동 각진동수에서의 값을 가리킵니다).</li>
+      <li>구동 각진동수를 6 rad/s(= ω<sub>0</sub>)로 맞춰 보세요. 진폭이 <span id="n6a2"></span> m 로 커집니다. 곡선이 그 자리에서 가장 높습니다. 12 rad/s 처럼 멀리 두면 <span id="n6a5"></span> m 로 작습니다.</li>
+      <li>저항을 4 N·s/m 로 키우면 같은 6 rad/s 에서도 진폭이 <span id="n6a3"></span> m 로 낮아지고 곡선이 넓고 낮아집니다. 0.5 N·s/m 로 줄이면 진폭이 <span id="n6a4"></span> m 로 높고 좁은 봉우리가 되지만, 안정될 때까지 약 <span id="n6tw"></span> s 를 기다려야 합니다.</li>
+      <li>읽기 칸 맨 아래 장부를 보세요. 구동력이 넣은 일에서 저항이 가져간 일을 뺀 값이 추의 에너지와 같습니다(✓). 진폭이 안정되면 두 일률이 같아집니다.</li>
+    </ol></div>
+    <canvas id="c6" aria-label="왼쪽 위에 용수철에 달린 추와 구동력, 저항, 용수철의 힘 화살표. 왼쪽 아래에 추의 위치를 시간에 따라 그린 그래프. 오른쪽에 구동 각진동수에 따른 진폭 곡선과 지금의 점"></canvas>
+    <div class="ctrl"><label for="wd6">구동 각진동수 ω<sub>d</sub> (rad/s)</label><input type="range" id="wd6" min="2" max="12" step="0.5" value="4"><output id="wd6o"></output></div>
+    <div class="ctrl"><label for="cd6">저항의 세기 c (N·s/m)</label><input type="range" id="cd6" min="0.5" max="4" step="0.5" value="2"><output id="cd6o"></output></div>
+  <div class="btns">
+    <button type="button" id="p6a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p6b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p6c">↺ 처음으로</button>
+    <button type="button" id="p6d">처음 값으로 (4 rad/s, 2 N·s/m)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>추의 위치 x</span>
+    <span><span class="sw" style="background:var(--r)"></span>구동력</span>
+    <span><span class="sw" style="background:var(--b)"></span>용수철의 힘</span>
+    <span><span class="sw" style="background:var(--d)"></span>저항 −c v</span>
+    <span><span class="sw" style="background:var(--p)"></span>잰 곡선 위의 지금 구동 각진동수</span>
+  </div>
+  <div class="read" id="r6"></div>
+  <p class="where">추 1 kg, 용수철 36 N/m, 구동력의 최댓값 3 N 은 고정입니다. 추는 평형 위치에 정지한 채 출발하고 구동력이 그때부터 작용합니다. 이 상자의 시간은 실제보다 2 배 빠르게 흐릅니다(지난 시간 표시도 그 시간입니다). 오른쪽 곡선은 구동 각진동수를 0.25 rad/s 씩 바꿔 가며 같은 상자를 오래 돌려 얻은 진폭입니다. 진폭은 최근 구동 한 주기 동안의 가장 큰 |x| 이고, 막대를 움직이면 처음부터 다시 움직입니다. 30 초가 지나면 잠시 쉬었다가 다시 시작합니다.</p>
+</div>
+
+<div class="qna" data-q="공명이 일어나면 진폭이 무한히 커지나요?">이 장의 추에서는 아닙니다. 진폭이 커질수록 저항이 가져가는 일률 c v² 이 진폭의 제곱에 비례해 커지니 어느 진폭에서 구동력이 넣는 일률과 같아져 멈춥니다. 저항이 거의 없으면 그 진폭이 매우 커서 용수철이 후크 법칙이 맞는 범위를 넘어가 버릴 수 있습니다. 실제 구조물은 그 전에 부서집니다.</div>
+<div class="qna" data-q="그네를 밀 때 어느 타이밍에 밀어야 하나요?">그네가 지나가는 방향으로 밀면 구동력과 속도의 방향이 같아 일을 넣습니다. 그네가 한 번 왕복하는 시간이 그네의 주기이므로 그 주기에 맞춰 같은 쪽으로 밀면 구동 각진동수가 고유 각진동수와 맞습니다. 실험 6 에서 방향을 보려면 읽기 칸의 구동력 부호와 속도 부호를 같이 보세요.</div>
+<div class="bridge">§6 으로 본문은 끝입니다. 저항이 세지면 왕복이 아예 사라지는 경계가 §7, 작은 각 근사가 깨지는 모양이 §8 입니다. 두 심화 절은 건너뛰고 §9 로 가도 이야기가 이어집니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 · 감쇠 진동 — 저항이 세지면 왕복이 사라지는 경계</h2>
+<p>§6 의 저항 −c v 를 구동 없이 단독으로 봅니다. 추를 놓으면 저항이 에너지를 가져가 진폭이 줄고 결국 멈춥니다. 이렇게 진폭이 줄어드는 진동이 <b>감쇠 진동</b>(damped oscillation)입니다. 저항이 약하면 왕복하면서 서서히 줄고, 저항이 아주 세면 왕복하지 못하고 느리게 평형 위치로 기어 돌아옵니다. 그 경계에서 왕복이 사라지는 저항 값을 <b>임계 감쇠</b>의 값 c<sub>c</sub> 라 합니다. 이 장은 c<sub>c</sub> = 2√(k m) 를 받아들이는 사실로 두고, 실험 7 이 평형 위치를 지나는 횟수가 그 값에서 사라지는지 보입니다.</p>
+<p>실험 7 의 추는 m = 1 kg, k = 16 N/m(ω<sub>0</sub> = 4 rad/s)이고 평형 위치에서 오른쪽으로 1 m 떨어진 곳에서 가만히 놓습니다. 힘은 용수철의 −k x 와 저항 −c v 둘이고, 읽기 칸이 에너지 장부를 적습니다. 처음 에너지에서 지금 에너지를 뺀 값이 저항이 가져간 일 ∫ c v² dt(속도의 제곱에 c 를 곱해 시간에 걸쳐 더한 값)와 같은지 ✓ 로 확인합니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 감쇠 진동 — 저항의 세기를 바꾸며</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값은 c = <span id="n7c"></span> N·s/m 입니다. 추는 왕복하며 진폭이 줄고, 같은 쪽의 이웃한 꼭짓점(위로 솟은 곳) 높이의 비는 <span id="n7r1"></span>, <span id="n7r2"></span> 로 거의 같은 값입니다. 매번 같은 비로 줄어듭니다.</li>
+      <li>c 를 0 으로 놓으면 진폭이 변하지 않습니다(장부에서 가져간 일이 0).</li>
+      <li>c 를 6, 7.5, 8, 9 로 바꿔 보세요. 10 초 동안 평형 위치를 지난 횟수가 <span id="n7z1"></span>, <span id="n7z2"></span>, <span id="n7z3"></span>, <span id="n7z4"></span> 입니다. 임계 값 c<sub>c</sub> = <span id="n7cc"></span> N·s/m 에서 지나는 횟수가 0 이 됩니다(임계 값 바로 아래에서는 지난 뒤의 반대쪽 진폭이 아주 작아 그림에서는 지나는 것이 거의 보이지 않습니다).</li>
+      <li>c 를 12 로 놓으면 왕복 없이 느리게 평형 위치로 기어 옵니다. 저항이 클수록 오히려 더 느리게 돌아옵니다.</li>
+    </ol></div>
+    <canvas id="c7" aria-label="추의 위치를 시간에 따라 그린 그래프와 평형 위치를 지나는 표시, 위쪽에 용수철의 추"></canvas>
+    <div class="ctrl"><label for="cd7">저항의 세기 c (N·s/m)</label><input type="range" id="cd7" min="0" max="12" step="0.5" value="1"><output id="cd7o"></output></div>
+  <div class="btns">
+    <button type="button" id="p7a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p7b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p7c">↺ 처음으로</button>
+    <button type="button" id="p7d">처음 값으로 (c = 1 N·s/m)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>추의 위치 x</span>
+    <span><span class="sw" style="background:var(--d)"></span>같은 쪽 꼭짓점</span>
+    <span><span class="sw" style="background:var(--r)"></span>평형 위치를 지난 때</span>
+  </div>
+  <div class="read" id="r7"></div>
+  <p class="where">추 1 kg, 용수철 16 N/m 이고 1 m 에서 가만히 놓습니다. 처음 위치의 백만 분의 1 아래로 줄어든 뒤의 움직임은 평형 위치를 지난 횟수에 세지 않습니다. 막대를 움직이면 처음부터 다시 움직이고, 10 초가 지나면 잠시 쉬었다가 다시 시작합니다.</p>
+</div>
+
+<div class="qna" data-q="저항이 클수록 더 느리게 돌아온다니 이상합니다.">저항이 임계 값보다 크면 추는 왕복하지 못하고, 용수철이 당기는 힘과 저항이 맞서서 평형 위치로 거의 기어 옵니다. 저항이 클수록 속도가 같은 힘에 더 느리게 얻어집니다. 그래서 왕복 없이 평형 위치로 돌아오는 경우 중에서는 임계 값 근처가 가장 빠르고, 그보다 세게 걸수록 느려집니다.</div>
+<div class="bridge">저항이 약하면 왕복하며 줄어들고, 임계 값을 넘으면 왕복이 사라집니다. 다음 심화 절은 감쇠가 아닌 다른 방향의 한계, 곧 진자의 근사가 깨지는 것을 봅니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>심화 · 큰 진폭 진자 — 작은 각 근사가 깨질 때</h2>
+<p>§4 는 각이 작다고 하고 주기 식 2π √(L ÷ g) 를 세웠고, 이 식에는 처음 각이 없습니다. 각이 크면 sin θ 가 θ 보다 작아져 되돌리는 토크가 근사보다 약하고, 그래서 주기가 근사식의 값보다 길어집니다. 실험 8 은 길이가 같은 두 진자를 같은 순간 놓습니다. 하나는 17° 에서, 다른 하나는 막대로 고른 큰 각에서 놓고, 한 번 왕복한 시간을 따로 잽니다.</p>
+<p>아래 표는 같은 진자를 처음 각만 바꿔 놓았을 때 잰 주기를 식 2π √(L ÷ g) 와 견준 것입니다. 마지막 칸은 이 장이 증명 없이 받아들이는 보정식 1 + θ<sub>0</sub>² ÷ 16 (θ<sub>0</sub> 은 라디안)이 내는 비입니다. 각이 클수록 이 보정도 실제와 어긋납니다.</p>
+<div class="tbwrap"><table class="route" id="tb8">
+<tr><th>처음 각 (°)</th><th>잰 주기 ÷ 식의 주기</th><th>식보다 긴 정도 (%)</th><th>보정식 1 + θ<sub>0</sub>² ÷ 16 이 말하는 정도 (%)</th></tr>
+</table></div>
+
+<div class="lab" id="L8">
+  <p class="labtitle">실험 8 · 두 진자 — 17° 와 큰 각</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 큰 진자는 <span id="n8th"></span>° 에서 놓습니다. 작은 진자(17°)의 잰 주기는 <span id="n8Ts"></span> s, 큰 진자는 <span id="n8Tb"></span> s 입니다. 식의 주기는 길이가 같아 둘 다 <span id="n8T0"></span> s 입니다.</li>
+      <li>두 진자를 같이 놓으면 작은 진자가 먼저 돌아오고 큰 진자가 점점 뒤처집니다. 그래프에서 두 곡선의 마루가 점점 어긋납니다.</li>
+      <li>큰 각을 20° 로 낮추면 두 진자가 거의 같은 박자로 갑니다. 120° 로 올리면 식의 주기보다 <span id="n8e120"></span> 깁니다.</li>
+      <li>읽기 칸의 에너지 합은 각이 커도 일정합니다. 주기가 달라진 것은 에너지가 새서가 아니라 되돌리는 토크가 sin θ 이기 때문입니다.</li>
+    </ol></div>
+    <canvas id="c8" aria-label="왼쪽에 길이가 같은 두 진자, 오른쪽에 두 진자의 각을 시간에 따라 그린 그래프"></canvas>
+    <div class="ctrl"><label for="th8">큰 진자의 처음 각 (°)</label><input type="range" id="th8" min="20" max="120" step="10" value="90"><output id="th8o"></output></div>
+  <div class="btns">
+    <button type="button" id="p8a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p8b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p8c">↺ 처음으로</button>
+    <button type="button" id="p8d">처음 값으로 (90°)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>작은 진자(17°)</span>
+    <span><span class="sw" style="background:var(--r)"></span>큰 진자</span>
+  </div>
+  <div class="read" id="r8"></div>
+  <p class="where">두 진자는 길이 1 m, 질량 1 kg 의 같은 진자이고 막대는 질량이 없으며 늘어나지 않습니다. 90° 를 넘어도 막대가 휘지 않는 단단한 막대로 봅니다. 막대를 움직이면 처음부터 다시 움직이고, 식의 주기의 세 배 조금 넘는 시간이 지나면 잠시 쉬었다가 다시 시작합니다.</p>
+</div>
+
+<div class="bridge">두 심화 절을 마쳤습니다. 이 장이 앞 장에서 받은 것과 다음 장으로 넘기는 것을 모읍니다.</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>이 장의 착지 — 되돌려 주는 힘이 정하는 왕복</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 앞 장들이 남긴 것은 「돌림 방향으로 되돌려 주는 힘이 만드는 움직임」(5장), 「안정 평형 둘레의 작은 흔들림과 용수철처럼 구는 막대」(6장), 「지구 속에서 g 가 거리에 비례할 때의 움직임」(7장)이었습니다.</p>
+<div class="bridge">답은 한 줄입니다. 제자리로 되돌려 주는 힘(또는 토크)이 변위(또는 각)에 비례하면 왕복이 생기고, 그 빠르기는 <b>되돌리는 세기 ÷ 관성</b>의 제곱근으로 정해집니다(ω 가 그 값, 주기는 2π ÷ ω). 용수철에서는 ω = √(k ÷ m), 단진자에서는 √(g ÷ L), 물리 진자에서는 √(M g d ÷ I), 비틀림 진동에서는 √(κ ÷ I) 입니다. 진폭은 이 식에 들어가지 않습니다(작은 각 근사가 맞는 동안). 이 한 줄이 세 물음에 답을 줍니다.</div>
+<p>앞 장들이 이 장으로 미룬 것을 어디서 갚았는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>앞 장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">5장 : 돌림 방향으로 되돌려 주는 토크가 만드는 움직임</td><td class="l"><a href="#sec4">§4</a>, <a href="#sec5">§5</a></td><td class="l">§4 는 중력의 토크 −m g L sin θ 를 τ = I α 에 넣어 단진자를 세웠고, §5 는 I 를 몸 전체(평행축 정리 포함)로 넓혀 물리 진자와 비틀림 진동을 세웠습니다. 실험 4 와 5 가 주기를 견주었습니다.</td></tr>
+<tr><td class="l">6장 §4 : 안정 평형 둘레의 작은 흔들림</td><td class="l"><a href="#sec4">§4</a>, <a href="#sec5">§5</a></td><td class="l">되돌리는 토크가 있고 각이 작을 때 그 토크가 각에 비례하는 <b>진자 모양</b>에 대해서만 갚았습니다. 안정 평형이 있는 모든 계(퍼텐셜 에너지가 아래로 오목한 모든 곳)에서 작은 흔들림이 단진동이 된다는 일반론은 이 장이 다루지 않아 반만 갚았습니다.</td></tr>
+<tr><td class="l">6장 §7 : 용수철 같은 막대의 왕복</td><td class="l"><a href="#sec2">§2</a></td><td class="l">막대의 k 를 6장의 식으로 얻고 얹은 몸의 진동 주기를 숫자로 보였습니다(막대 자신의 질량은 없는 것으로 놓은 값). 시뮬레이션 상자는 없습니다.</td></tr>
+<tr><td class="l">7장 §3 : 지구 속 곧은 선에서의 중력장 세기가 거리에 비례</td><td class="l"><a href="#sec2">§2</a></td><td class="l">균일한 지구, 마찰과 공기 없음, 자전 무시를 가정하고 T = 2π √(R ÷ g) 를 구했습니다. 실제 지구는 밀도가 균일하지 않아 값이 다릅니다.</td></tr>
+<tr><td class="l">3장 §3 : 용수철의 후크 법칙과 저장된 에너지</td><td class="l"><a href="#sec3">§3</a></td><td class="l">½ k x² 와 운동에너지가 주고받으며 합 ½ k A² 가 일정한 것을 실험 3 이 읽기 칸으로 보였습니다.</td></tr>
+<tr><td class="l">2장 §4 : 속도에 비례하는 저항</td><td class="l"><a href="#sec6">§6</a>, <a href="#sec7">§7</a></td><td class="l">저항 −c v 를 구동력과 함께, 또 단독으로 넣고 에너지 장부(구동이 넣은 일 − 저항이 가져간 일 = 추의 에너지)를 맞춰 보았습니다.</td></tr>
+</table></div>
+<h3>이 장이 받아들이고 증명하지 않은 것</h3>
+<div class="card"><ul>
+<li>후크 법칙 F = −k x 와 비틀림 줄의 τ = −κ θ 는 실제 용수철과 줄에서 재어 얻은 사실이며 범위 안에서만 맞습니다.</li>
+<li>같은 가속도 규칙과 같은 처음 위치·속도에서 출발하면 같은 움직임이라는 것(§2).</li>
+<li>작은 각 근사 sin θ ≈ θ 는 숫자(§4 표)로 범위를 보였을 뿐, 보정식 1 + θ<sub>0</sub>² ÷ 16 은 증명 없이 받아들였습니다(§8).</li>
+<li>임계 감쇠 값 c<sub>c</sub> = 2√(k m) 는 §7 의 횟수 표시로 확인했을 뿐 유도하지 않았습니다. 공명 곡선의 모양은 이 장이 식으로 유도하지 않고 상자가 낸 결과입니다.</li>
+<li>균일한 밀도의 지구(§2).</li>
+</ul></div>
+<h3>이 장이 다른 장으로 넘기는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>이 장에서 남은 것</th><th class="l">가는 곳</th><th class="l">무엇인가</th></tr>
+<tr><td class="l">진동이 이웃으로 전해지는 것, 파동</td><td class="l"><a href="../../physics.html#scene=phys8_01">9장 「파동」</a></td><td class="l">한 점의 진동이 이웃을 끌어당겨 이웃도 같은 박자로 흔들리면 진동이 퍼져 갑니다. 주기·진동수·진폭·각진동수를 파동에서 그대로 씁니다.</td></tr>
+</table></div>
+<h3>9장으로 건너가는 다리</h3>
+<p>이 장은 한 몸이 제자리에서 되풀이해 오가는 왕복을 다뤘습니다. 9장 「파동」은 한 점의 진동이 이웃에 전해지며 퍼져 가는 것을 다룹니다.</p>
+<p><a href="../../physics.html#scene=phys8_01"><b>▶ 9장 「파동」으로 가기</b></a></p>
+</section>
+
+<section id="sec10">
+<h2><span class="no">10</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수(1 1/4)도 읽지 않습니다. 소수점 이하 값이 나오는 문제는 정답의 허용 오차를 문제 번호 옆 괄호에 적었습니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0008-phys07-gravity.html">← 이전 (7장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+<script src="../../js/physlab.js"></script>
+<script>
+/* 물리 실험실 8 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 '+FLOOR_ALG+' 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-9)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function f4(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-9)v=0;if(v===0)return '0';var q=Number(v.toPrecision(4)),a=Math.abs(q),d=a>=1000?0:a>=100?1:a>=10?2:a>=1?3:4;return q.toFixed(d).replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+var DEG=Math.PI/180;
+var HOLD_REST=0.9;
+function sgn(v){return v>0?1:(v<0?-1:0);}
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+function sgz(v){return Math.abs(v)<0.005?'0':sg3(v);}
+function sg3(v){if(Math.abs(v)<1e-4)v=0;var t=f3(v);return (t.charAt(0)==='−'||t==='0')?t:'+'+t;}
+function hbars2(x,k,fs,L,T,Wd,rowH,items,vmin,vmax,unit){
+  var sc=Wd/(vmax-vmin),zx=L+(-vmin)*sc;
+  items.forEach(function(it,i){var y=T+i*rowH,bh=Math.max(8,rowH-fs-12),by=y+fs+4;
+    x.fillStyle=k.soft;x.textAlign='left';x.fillText(it.label+'  '+f3(Math.abs(it.v)<1e-4?0:it.v)+' '+(it.unit||unit),L,y+fs);
+    x.fillStyle=it.col;var bx=zx+Math.min(0,it.v)*sc,bw=Math.abs(it.v)*sc;x.fillRect(bx,by,Math.max(bw,it.v===0?0:1),bh);
+    if(it.ref!==undefined){var rx=zx+it.ref*sc;x.strokeStyle=k.ink;x.setLineDash([3,3]);x.lineWidth=1.4;x.beginPath();x.moveTo(rx,by-3);x.lineTo(rx,by+bh+3);x.stroke();x.setLineDash([]);}});
+  x.strokeStyle=k.ax;x.lineWidth=1.3;items.forEach(function(it,i){var y=T+i*rowH,bh=Math.max(8,rowH-fs-12),by=y+fs+4;x.beginPath();x.moveTo(zx,by-2);x.lineTo(zx,by+bh+2);x.stroke();});}
+/* 수레 폭(m) : 질량이 클수록 조금 넓게 */
+function cartW(m){return 0.5+0.12*m;}
+function roundR(x,l,t,w,h,r){x.beginPath();x.moveTo(l+r,t);x.lineTo(l+w-r,t);x.quadraticCurveTo(l+w,t,l+w,t+r);x.lineTo(l+w,t+h-r);x.quadraticCurveTo(l+w,t+h,l+w-r,t+h);x.lineTo(l+r,t+h);x.quadraticCurveTo(l,t+h,l,t+h-r);x.lineTo(l,t+r);x.quadraticCurveTo(l,t,l+r,t);x.closePath();}
+function stateWord(isDef,txt){return isDef?'지금 처음 값입니다':'처음 값('+txt+')에서 옮겨 놓은 상태입니다';}
+
+
+/* ── 5장 공통 : 상자 틀(끝나면 잠시 쉬었다가 처음부터) ── */
+var TWO_PI=2*Math.PI;
+function Box(make){var B={S:null};B.reset=function(){B.S=make();};B.step=function(h){var S=B.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)B.reset();return;}S.step(h);};B.reset();return B;}
+function curve(x,P,pts,ix,iy,col,lw){x.strokeStyle=col;x.lineWidth=lw||2.4;x.beginPath();pts.forEach(function(p,i){if(i)x.lineTo(P.X(p[ix]),P.Y(p[iy]));else x.moveTo(P.X(p[ix]),P.Y(p[iy]));});x.stroke();}
+function padR(lo,hi){var d=(hi-lo)||1;return [lo-0.06*d,hi+0.08*d];}
+function degOf(r){return r*180/Math.PI;}
+/* 판 위의 점 하나 */
+function dot(x,k,px,py,col,rad){x.fillStyle=col;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.arc(px,py,rad||6,0,7);x.fill();x.stroke();}
+
+/* ── 8장 공통 : 적분과 주기 재기 ── */
+var K_RAD=Math.PI/180;
+/* 용수철 위의 추 : 힘 = 용수철 −k x, 저항 −c v, 구동 F0 cos(ωd t). 일 ∫F v 와 ∫c v² 도 같이 쌓는다. */
+function Osc(m,k,c,F0,wd,x0,v0){this.m=m;this.k=k;this.c=c;this.F0=F0;this.wd=wd;this.x=x0;this.v=v0;this.t=0;this.Wd=0;this.Wc=0;}
+Osc.prototype.acc=function(t,x,v){return (-this.k*x-this.c*v+this.F0*Math.cos(this.wd*t))/this.m;};
+Osc.prototype.step=function(h){
+  var t=this.t,x=this.x,v=this.v,F0=this.F0,wd=this.wd,c=this.c;
+  var a1=this.acc(t,x,v);
+  var x2=x+0.5*h*v,v2=v+0.5*h*a1,a2=this.acc(t+h/2,x2,v2);
+  var x3=x+0.5*h*v2,v3=v+0.5*h*a2,a3=this.acc(t+h/2,x3,v3);
+  var x4=x+h*v3,v4=v+h*a3,a4=this.acc(t+h,x4,v4);
+  var f1=F0*Math.cos(wd*t),f2=F0*Math.cos(wd*(t+h/2)),f4=F0*Math.cos(wd*(t+h));
+  this.Wd+=h/6*(f1*v+2*f2*v2+2*f2*v3+f4*v4);
+  this.Wc+=h/6*c*(v*v+2*v2*v2+2*v3*v3+v4*v4);
+  this.x=x+h/6*(v+2*v2+2*v3+v4);this.v=v+h/6*(a1+2*a2+2*a3+a4);this.t=t+h;};
+/* 돌림 : 각가속도 = al(θ), 각 θ 와 각속도 w */
+function Rot(al,th0,w0){this.al=al;this.th=th0;this.w=w0||0;this.t=0;}
+Rot.prototype.step=function(h){
+  var al=this.al,th=this.th,w=this.w;
+  var a1=al(th),th2=th+0.5*h*w,w2=w+0.5*h*a1,a2=al(th2);
+  var th3=th+0.5*h*w2,w3=w+0.5*h*a2,a3=al(th3);
+  var th4=th+h*w3,w4=w+h*a3,a4=al(th4);
+  this.th=th+h/6*(w+2*w2+2*w3+w4);this.w=w+h/6*(a1+2*a2+2*a3+a4);this.t+=h;};
+/* 위에서 아래로 0 을 지나는 때를 모은다 */
+function Cross(p0){this.t=[];this.p=p0;}
+Cross.prototype.upd=function(t,x,h){var p=this.p;if(p>0&&x<=0)this.t.push(t-h+h*p/(p-x));this.p=x;};
+Cross.prototype.T=function(){var n=this.t.length;return n>=2?this.t[n-1]-this.t[n-2]:NaN;};
+function measT(o,pos,tmax){var cr=new Cross(pos(o)),n=Math.round(tmax*240),i;for(i=0;i<n;i++){o.step(HSTEP);cr.upd(o.t,pos(o),HSTEP);}return cr.T();}
+function springT(m,k,A){return measT(new Osc(m,k,0,0,0,A,0),function(o){return o.x;},3*TWO_PI*Math.sqrt(m/k)+0.5);}
+function springPeakV(m,k,A){var o=new Osc(m,k,0,0,0,A,0),n=Math.round(2*TWO_PI*Math.sqrt(m/k)*240),i,pv=0;for(i=0;i<n;i++){o.step(HSTEP);pv=Math.max(pv,Math.abs(o.v));}return pv;}
+function pendAl(L,m){return function(th){return (-m*GRAV*L*Math.sin(th))/(m*L*L);};}
+function pendT(L,thDeg,m){return measT(new Rot(pendAl(L,m||1),thDeg*K_RAD),function(o){return o.th;},3*TWO_PI*Math.sqrt(L/GRAV)+0.5);}
+function pendT0(L){return TWO_PI*Math.sqrt(L/GRAV);}
+function agmRatio(thDeg){var a=1,b=Math.cos(thDeg*K_RAD/2),i,t;for(i=0;i<40;i++){t=(a+b)/2;b=Math.sqrt(a*b);a=t;}return 1/a;}
+function pctOf(a,b){return (a/b-1)*100;}
+function pct2(v){return fx(v,2)+' %';}
+function f2(v){return fx(v,2);}
+/* 같은 오차 판정 : 1 % 이내(또는 값이 작을 때 기준 크기의 1 %) */
+function nearS(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function tolRow3(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+var TXT_SIM1='두 값의 차이가 기준 값의 1 % 이내입니다(기준 값이 0 에 가까우면 그 상자에서 가장 큰 값의 1 % 이내).';
+/* 용수철 칸 : 평형 위치 0, 왼쪽 벽, 오른쪽 + */
+function strip(x,k,fs,W,y0,hs,u0,col){var u=Math.max(-1.55,Math.min(1.55,u0));
+  var uL=-1.7,uR=1.6,sc=(W-28)/(uR-uL);function xp(q){return 14+(q-uL)*sc;}
+  var ty=y0+hs*0.58,bw=0.28*sc,bh=Math.min(hs*0.36,32),i,a=xp(uL),b=xp(u)-bw/2,n=9;
+  x.strokeStyle=k.gr;x.lineWidth=2;x.beginPath();x.moveTo(14,ty+bh/2+2);x.lineTo(W-14,ty+bh/2+2);x.stroke();
+  x.strokeStyle=k.ax;x.lineWidth=4;x.beginPath();x.moveTo(a,ty-bh*0.9);x.lineTo(a,ty+bh*0.9);x.stroke();
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(a,ty);
+  for(i=1;i<=2*n;i++){x.lineTo(a+(b-a)*(i-0.5)/(2*n),ty+(i%2?-1:1)*bh*0.3);}x.lineTo(b,ty);x.stroke();
+  x.setLineDash([4,4]);x.strokeStyle=k.ax;x.lineWidth=1.2;x.beginPath();x.moveTo(xp(0),y0+2);x.lineTo(xp(0),ty+bh/2+8);x.stroke();x.setLineDash([]);
+  x.fillStyle=col||k.f;x.globalAlpha=0.9;x.fillRect(xp(u)-bw/2,ty-bh/2,bw,bh);x.globalAlpha=1;x.strokeStyle=k.card;x.lineWidth=1.5;x.strokeRect(xp(u)-bw/2,ty-bh/2,bw,bh);
+  x.fillStyle=k.soft;x.textAlign='center';x.fillText('평형 위치',Math.max(36,Math.min(W-36,xp(0))),ty+bh/2+fs+8);
+  return {xp:xp,ty:ty,bw:bw,bh:bh,sc:sc};}
+function dashV(x,k,px,y1,y2,col){x.setLineDash([4,4]);x.strokeStyle=col;x.lineWidth=1.3;x.beginPath();x.moveTo(px,y1);x.lineTo(px,y2);x.stroke();x.setLineDash([]);}
+/* 위치·시간 그래프에 쓰는 점 모으기 */
+function pushPt(S,key,h,every,a,b){S.n=(S.n||0)+1;if(S.n%every===0)S[key].push([a,b]);}
+
+/* ═════════ 실험 1 : 용수철에 달린 추 ═════════ */
+var D1={m:1,k:40,A:0.6},T1=10;
+var F1=Box(function(){var m=val('m1'),k=val('k1'),A=val('A1');
+  var S={m:m,k:k,A:A,o:new Osc(m,k,0,0,0,A,0),cr:new Cross(A),t:0,over:false,hold:0,vmax:0,amax:0,xs:[[0,A]]};
+  S.step=function(h){S.o.step(h);S.t=S.o.t;var xx=S.o.x;S.cr.upd(S.t,xx,h);
+    S.vmax=Math.max(S.vmax,Math.abs(S.o.v));S.amax=Math.max(S.amax,Math.abs(k*xx/m));pushPt(S,'xs',h,5,S.t,xx);
+    if(S.t>=T1)S.over=true;};
+  return S;});
+function draw1(){
+  var g=G('c1',0,0,330,360),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F1.S;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var hs=g.mob?104:116,st=strip(x,k,fs,W,6,hs,S.o.x,k.f);
+  var F=-S.k*S.o.x,Lf=F/(S.k*S.A)*0.2*W,bx=st.xp(S.o.x),by=st.ty-st.bh/2-10;
+  arrow(x,bx,by,bx+Lf,by,k.r,3,7);
+  x.fillStyle=k.r;x.textAlign='left';x.fillText('힘 −k x = '+sg3(F)+' N',8,fs+4);
+  var P=Plot(x,k,48,hs+16,W-62,H-hs-16-fs*2-18,0,T1,-1.2,1.2,fs,'시간 t (s)','위치 x (m)');
+  clipTo(x,P);curve(x,P,S.xs,0,1,k.f,2.6);x.restore();
+  S.cr.t.forEach(function(t){dashV(x,k,P.X(t),P.T,P.T+P.H,k.d);});
+  var n=S.cr.t.length;if(n>=2){var a=S.cr.t[n-2],b=S.cr.t[n-1],yy=P.Y(-1.0);
+    x.strokeStyle=k.d;x.lineWidth=2;x.beginPath();x.moveTo(P.X(a),yy);x.lineTo(P.X(b),yy);x.stroke();
+    x.beginPath();x.moveTo(P.X(a),yy-5);x.lineTo(P.X(a),yy+5);x.moveTo(P.X(b),yy-5);x.lineTo(P.X(b),yy+5);x.stroke();
+    var tx='주기 '+f3(b-a)+' s',tw=x.measureText(tx).width;x.fillStyle=k.card;x.fillRect((P.X(a)+P.X(b))/2-tw/2-3,yy-fs-6,tw+6,fs+4);x.fillStyle=k.d;x.textAlign='center';x.fillText(tx,(P.X(a)+P.X(b))/2,yy-5);}
+  out('m1o',f3(val('m1'))+' kg');out('k1o',f3(val('k1'))+' N/m');out('A1o',f3(val('A1'))+' m');
+  var isDef=numAt('m1',D1.m)&&numAt('k1',D1.k)&&numAt('A1',D1.A),rows=[],a_=F/S.m,Tm=S.cr.T();
+  rows.push('<div class="row"><span>추 <b>'+f3(S.m)+' kg</b>, 용수철 세기 <b>'+f3(S.k)+' N/m</b>, 놓은 위치(진폭) <b>'+f3(S.A)+' m</b></span><span>'+stateWord(isDef,'1 kg, 40 N/m, 0.6 m')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+f3(S.t)+' s</b></span><span>위치 x = <b>'+sg3(S.o.x)+' m</b></span><span>속도 = <b>'+sg3(S.o.v)+' m/s</b></span></div>');
+  rows.push('<div class="row"><span>용수철의 힘 −k x = −'+f3(S.k)+' × ('+sg3(S.o.x)+') = <b>'+sg3(F)+' N</b>(추에 걸린 힘은 이 하나뿐)</span><span>가속도 = 힘 ÷ m = <b>'+sg3(a_)+' m/s²</b></span></div>');
+  rows.push('<div class="row"><span>지금까지 가장 큰 속력 <b>'+f3(S.vmax)+' m/s</b></span><span>가장 큰 가속도의 크기 <b>'+f3(S.amax)+' m/s²</b></span></div>');
+  rows.push('<div class="row"><span>'+(isFinite(Tm)?'잰 주기(평형 위치를 같은 방향으로 지나는 때의 간격) <b>'+f3(Tm)+' s</b>, 진동수 f = 1 ÷ T = <b>'+f3(1/Tm)+' Hz</b>':'아직 평형 위치를 같은 방향으로 두 번 지나지 않아 주기를 재지 못했습니다(1.25 번 왕복 뒤 나타납니다).')+'</span></div>');
+  rd('r1',rows.join(''));
+}
+
+/* ═════════ 실험 2 : 원 위 점의 그림자와 용수철의 추 ═════════ */
+var D2={m:1,k:40,A:0.6,ph:0};
+var F2=Box(function(){var m=val('m2'),k=val('k2'),A=val('A2'),ph=val('ph2')*K_RAD,w=Math.sqrt(k/m),x0=A*Math.cos(ph),v0=-A*w*Math.sin(ph);
+  var S={m:m,k:k,A:A,ph:ph,w:w,o:new Osc(m,k,0,0,0,x0,v0),cr:new Cross(x0),t:0,over:false,hold:0,tend:3.25*TWO_PI/w,pts:[[0,x0]],vh:[]};
+  S.xs=function(t){return A*Math.cos(w*t+ph);};S.vs=function(t){return -A*w*Math.sin(w*t+ph);};
+  S.vh.push([0,v0]);
+  S.step=function(h){S.o.step(h);S.t=S.o.t;S.cr.upd(S.t,S.o.x,h);pushPt(S,'pts',h,4,S.t,S.o.x);
+    S.vh.push([S.t,S.o.v]);if(S.vh.length>13)S.vh.shift();
+    if(S.t>=S.tend)S.over=true;};
+  return S;});
+function draw2(){
+  var g=G('c2',0,0,330,560),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F2.S,mob=g.mob;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var dw=mob?W:Math.round(W*0.46),dh=mob?330:H,cx=dw/2,scp=Math.min(dw/2-26,100),cy=18+100,Rc=S.A*scp,th=S.w*S.t+S.ph,ty=cy+100+40,bw=22,bh=22;
+  x.strokeStyle=k.gr;x.lineWidth=1.6;x.beginPath();x.arc(cx,cy,Rc,0,7);x.stroke();
+  x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(cx-scp-6,cy);x.lineTo(cx+scp+6,cy);x.stroke();
+  x.beginPath();x.moveTo(cx-scp-14,ty);x.lineTo(cx+scp+14,ty);x.stroke();
+  var px=cx+Rc*Math.cos(th),py=cy-Rc*Math.sin(th),xs=S.xs(S.t),sx=cx+xs*scp,mx=cx+S.o.x*scp;
+  dashV(x,k,cx,cy-Rc-8,ty+bh,k.ax);
+  x.strokeStyle=k.b;x.lineWidth=1.4;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();
+  dashV(x,k,px,py,ty,k.b);
+  dot(x,k,px,py,k.b,6);
+  x.fillStyle=k.f;x.globalAlpha=0.9;x.fillRect(mx-bw/2,ty-bh/2,bw,bh);x.globalAlpha=1;x.strokeStyle=k.card;x.lineWidth=1.5;x.strokeRect(mx-bw/2,ty-bh/2,bw,bh);
+  x.strokeStyle=k.b;x.lineWidth=2.4;x.beginPath();x.arc(sx,ty,bw/2+4,0,7);x.stroke();
+  var La=Math.max(0.35*Rc,20),aC=S.w*S.w*S.A,as_=-S.w*S.w*xs,am=-S.k*S.o.x/S.m;
+  arrow(x,px,py,px-Math.cos(th)*La,py+Math.sin(th)*La,k.d,2.6,7);
+  arrow(x,sx,ty-bh/2-14,sx+as_/aC*La,ty-bh/2-14,k.d,2.6,7);
+  arrow(x,mx,ty+bh/2+14,mx+am/aC*La,ty+bh/2+14,k.r,2.6,7);
+  x.fillStyle=k.soft;x.textAlign='center';x.fillText('평형 위치',cx,ty+bh/2+fs+22);
+  x.fillStyle=k.b;x.textAlign='left';x.fillText('θ = ω t + φ = '+f3(th)+' rad',8,fs+4);
+  var gl=mob?0:dw+8,gt=mob?dh+6:10,gw=mob?W:W-dw-8,gh=mob?H-dh-10:H-18,Am=Math.max(S.A*1.15,0.25);
+  var P=Plot(x,k,gl+46,gt+12,gw-60,gh-12-fs*2-16,0,S.tend,-Am,Am,fs,'시간 t (s)','위치 x (m)');
+  clipTo(x,P);x.strokeStyle=k.b;x.lineWidth=1.4;x.beginPath();for(var i=0;i<=200;i++){var tt=S.tend*i/200;if(i)x.lineTo(P.X(tt),P.Y(S.xs(tt)));else x.moveTo(P.X(tt),P.Y(S.xs(tt)));}x.stroke();
+  curve(x,P,S.pts,0,1,k.f,3);x.restore();
+  dot(x,k,P.X(S.t),P.Y(S.o.x),k.f,5);
+  out('m2o',f3(val('m2'))+' kg');out('k2o',f3(val('k2'))+' N/m');out('A2o',f3(val('A2'))+' m');out('ph2o',fx(val('ph2'),0)+'°');
+  var isDef=numAt('m2',D2.m)&&numAt('k2',D2.k)&&numAt('A2',D2.A)&&numAt('ph2',D2.ph),rows=[];
+  var vs=S.vs(S.t),fl=0.01*S.A,fv=0.01*S.A*S.w,fa=0.01*aC;
+  rows.push('<div class="row"><span>추 <b>'+f3(S.m)+' kg</b>, 용수철 세기 <b>'+f3(S.k)+' N/m</b>, 진폭 <b>'+f3(S.A)+' m</b>, 시작 각 <b>'+fx(S.ph/K_RAD,0)+'°</b></span><span>'+stateWord(isDef,'1 kg, 40 N/m, 0.6 m, 0°')+'</span></div>');
+  rows.push('<div class="row"><span>각진동수 ω = √(k ÷ m) = √('+f3(S.k)+' ÷ '+f3(S.m)+') = <b>'+f3(S.w)+' rad/s</b>(원 위 점의 각속도와 같은 수)</span><span>지난 시간 <b>'+f3(S.t)+' s</b></span></div>');
+  rows.push('<div class="row"><span>위치 : 추(힘만으로 움직인 값) <b>'+sg3(S.o.x)+' m</b>, 그림자 A cos(ω t + φ) = <b>'+sg3(xs)+' m</b> '+ok(nearS(S.o.x,xs,0.01,fl))+'</span></div>');
+  rows.push('<div class="row"><span>속도 : 추 <b>'+sg3(S.o.v)+' m/s</b>, 그림자 −A ω sin(ω t + φ) = <b>'+sg3(vs)+' m/s</b> '+ok(nearS(S.o.v,vs,0.01,fv))+'</span></div>');
+  rows.push('<div class="row"><span>가속도 : 추 −k x ÷ m = <b>'+sg3(am)+' m/s²</b>, 그림자 −ω² x = <b>'+sg3(as_)+' m/s²</b> '+ok(nearS(am,as_,0.01,fa))+'</span></div>');
+  var per=TWO_PI/S.w,Tm=S.cr.T();
+  rows.push('<div class="row"><span>한 바퀴(한 번 왕복) 시간 2π ÷ ω = <b>'+f3(per)+' s</b></span><span>'+(isFinite(Tm)?'잰 주기 <b>'+f3(Tm)+' s</b> '+ok(nearS(Tm,per,0.01,0.002)):'잰 주기는 평형 위치를 같은 방향으로 두 번 지난 뒤에 나타납니다.')+'</span></div>');
+  rd('r2',rows.join('')+tolRow3('두 값의 차이가 식 값의 1 % 이내입니다(식 값이 0 에 가까우면 위치는 진폭의 1 %, 속도는 A ω 의 1 %, 가속도는 ω² A 의 1 % 이내, 주기는 0.002 s 이내).'));
+}
+
+/* ═════════ 실험 3 : 에너지 ═════════ */
+var D3={A:0.6,k:40,m:1},T3=8;
+var F3=Box(function(){var m=val('m3'),k=val('k3'),A=val('A3');
+  var S={m:m,k:k,A:A,o:new Osc(m,k,0,0,0,A,0),t:0,over:false,hold:0,Kmax:0,Umax:0};
+  S.E0=0.5*k*A*A;
+  S.step=function(h){S.o.step(h);S.t=S.o.t;var K=0.5*m*S.o.v*S.o.v,U=0.5*k*S.o.x*S.o.x;S.Kmax=Math.max(S.Kmax,K);S.Umax=Math.max(S.Umax,U);if(S.t>=T3)S.over=true;};
+  return S;});
+function draw3(){
+  var g=G('c3',0,0,330,470),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F3.S,mob=g.mob;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var dw=mob?W:Math.round(W*0.56),dh=mob?290:H,K=0.5*S.m*S.o.v*S.o.v,U=0.5*S.k*S.o.x*S.o.x,E=K+U,ym=0.5*S.k*1.2*1.2;
+  var P=Plot(x,k,50,14,dw-66,dh-14-fs*2-18,-1.2,1.2,0,ym,fs,'위치 x (m)','에너지 (J)');
+  clipTo(x,P);x.strokeStyle=k.b;x.lineWidth=2.4;x.beginPath();for(var i=0;i<=120;i++){var u=-1.2+2.4*i/120;if(i)x.lineTo(P.X(u),P.Y(0.5*S.k*u*u));else x.moveTo(P.X(u),P.Y(0.5*S.k*u*u));}x.stroke();
+  x.strokeStyle=k.d;x.lineWidth=2;x.beginPath();x.moveTo(P.L,P.Y(S.E0));x.lineTo(P.L+P.W,P.Y(S.E0));x.stroke();x.restore();
+  dashV(x,k,P.X(S.A),P.Y(S.E0),P.T+P.H,k.ax);dashV(x,k,P.X(-S.A),P.Y(S.E0),P.T+P.H,k.ax);
+  x.strokeStyle=k.f;x.lineWidth=5;x.beginPath();x.moveTo(P.X(S.o.x),P.Y(U));x.lineTo(P.X(S.o.x),P.Y(E));x.stroke();
+  dot(x,k,P.X(S.o.x),P.Y(U),k.b,6);dot(x,k,P.X(S.o.x),P.Y(E),k.d,6);
+  x.fillStyle=k.d;x.textAlign='left';x.fillText('합 E = '+f3(E)+' J',P.L+6,P.Y(S.E0)-6);
+  var bl=mob?10:dw+10,bt=mob?dh+8:10,bw=mob?W-20:W-dw-20,vmax=0.5*S.k*1.0;
+  hbars2(x,k,fs,bl,bt,bw,Math.max(52,fs*4),[{label:'운동에너지 K',v:K,col:k.f},{label:'용수철의 에너지 U',v:U,col:k.b},{label:'합 E',v:E,col:k.d,ref:S.E0}],0,vmax,'J');
+  out('A3o',f3(val('A3'))+' m');out('k3o',f3(val('k3'))+' N/m');out('m3o',f3(val('m3'))+' kg');
+  var isDef=numAt('A3',D3.A)&&numAt('k3',D3.k)&&numAt('m3',D3.m),rows=[];
+  rows.push('<div class="row"><span>놓은 위치(진폭) <b>'+f3(S.A)+' m</b>, 용수철 세기 <b>'+f3(S.k)+' N/m</b>, 추 <b>'+f3(S.m)+' kg</b></span><span>'+stateWord(isDef,'0.6 m, 40 N/m, 1 kg')+'</span></div>');
+  rows.push('<div class="row"><span>위치 x = <b>'+sg3(S.o.x)+' m</b>, 속도 = <b>'+sg3(S.o.v)+' m/s</b></span><span>지난 시간 <b>'+f3(S.t)+' s</b></span></div>');
+  rows.push('<div class="row"><span>운동에너지 ½ m v² = <b>'+f3(K)+' J</b></span><span>용수철의 에너지 ½ k x² = <b>'+f3(U)+' J</b></span><span>합 = <b>'+f3(E)+' J</b></span></div>');
+  rows.push('<div class="row"><span>끝점에서 읽은 합 ½ k A² = <b>'+f3(S.E0)+' J</b>, 지금의 합과 같습니다 '+ok(nearS(E,S.E0,0.01,0.01*S.E0))+'</span></div>');
+  rows.push('<div class="row"><span>지금까지 가장 컸던 K <b>'+f3(S.Kmax)+' J</b>, 가장 컸던 U <b>'+f3(S.Umax)+' J</b>(둘 다 합 ½ k A² 에 가까워집니다)</span></div>');
+  rows.push('<div class="row"><span>평형 위치에서의 속력 √(2 E ÷ m) = <b>'+f3(Math.sqrt(2*S.E0/S.m))+' m/s</b>, 그림자 식 A ω = <b>'+f3(S.A*Math.sqrt(S.k/S.m))+' m/s</b> '+ok(nearS(Math.sqrt(2*S.E0/S.m),S.A*Math.sqrt(S.k/S.m),1e-6,1e-6))+'(§2 와 §3 의 두 길이 같은 값에 닿습니다)</span></div>');
+  rd('r3',rows.join('')+tolRow3('두 값의 차이가 기준 값의 1 % 이내입니다(합은 ½ k A² 의 1 %, 마지막 줄은 계산 오차 1.0 × 10⁻⁴ % 이내).'));
+}
+
+/* ═════════ 실험 4 : 진자 ═════════ */
+var D4={L:1,m:1,th:10};
+var F4=Box(function(){var L=val('Ln4'),m=val('m4'),th0=val('th4')*K_RAD;
+  var tau=function(th){return -m*GRAV*L*Math.sin(th);},I=m*L*L;
+  var S={L:L,m:m,th0:th0,o:new Rot(function(th){return tau(th)/I;},th0),cr:new Cross(th0),t:0,over:false,hold:0,tend:3.25*pendT0(L),pts:[[0,th0]],tau:tau,I:I};
+  S.E0=m*GRAV*L*(1-Math.cos(th0));
+  S.step=function(h){S.o.step(h);S.t=S.o.t;S.cr.upd(S.t,S.o.th,h);pushPt(S,'pts',h,4,S.t,S.o.th);if(S.t>=S.tend)S.over=true;};
+  return S;});
+function draw4(){
+  var g=G('c4',0,0,380,600),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F4.S,mob=g.mob;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var dw=mob?W:Math.round(W*0.42),dh=mob?340:H,cx=dw/2,top=24,psc=(dh-96)/4,Lp=S.L*psc,th=S.o.th;
+  var bx=cx+Lp*Math.sin(th),by=top+Lp*Math.cos(th),rb=Math.max(7,Math.min(14,5+S.m*2));
+  x.strokeStyle=k.ax;x.lineWidth=4;x.beginPath();x.moveTo(cx-24,top);x.lineTo(cx+24,top);x.stroke();
+  dashV(x,k,cx,top,top+Lp+16,k.ax);
+  x.strokeStyle=k.soft;x.lineWidth=3;x.beginPath();x.moveTo(cx,top);x.lineTo(bx,by);x.stroke();
+  x.fillStyle=k.f;x.beginPath();x.arc(bx,by,rb,0,7);x.fill();x.strokeStyle=k.card;x.lineWidth=2;x.stroke();
+  var Fs=70/(GRAV*4),mg=S.m*GRAV*Fs,tgx=Math.cos(th),tgy=-Math.sin(th),tsign=-Math.sign(Math.sin(th))||0;
+  arrow(x,bx,by,bx,by+mg,k.r,2.6,6);
+  var ft=S.m*GRAV*Math.sin(th)*Fs;
+  arrow(x,bx,by,bx-tgx*ft,by-tgy*ft,k.d,2.6,6);
+  var fr=S.m*GRAV*Math.cos(th)*Fs,rx=Math.sin(th),ry=Math.cos(th);
+  arrow(x,bx,by,bx+rx*fr,by+ry*fr,k.b,2.6,6);
+  x.fillStyle=k.soft;x.textAlign='left';x.fillText('θ = '+sg3(th/K_RAD)+'°',8,fs+4);
+  var gl=mob?0:dw+8,gt=mob?dh+6:10,gw=mob?W:W-dw-8,gh=mob?H-dh-10:H-18,Am=Math.max(S.th0/K_RAD*1.15,6);
+  var P=Plot(x,k,gl+46,gt+12,gw-60,gh-12-fs*2-16,0,S.tend,-Am,Am,fs,'시간 t (s)','각 θ (°)');
+  clipTo(x,P);x.strokeStyle=k.b;x.setLineDash([5,4]);x.lineWidth=1.6;x.beginPath();var w0=Math.sqrt(GRAV/S.L);for(var i=0;i<=240;i++){var tt=S.tend*i/240,yy=S.th0/K_RAD*Math.cos(w0*tt);if(i)x.lineTo(P.X(tt),P.Y(yy));else x.moveTo(P.X(tt),P.Y(yy));}x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.f;x.lineWidth=3;x.beginPath();S.pts.forEach(function(p,i){var X=P.X(p[0]),Y=P.Y(p[1]/K_RAD);if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();x.restore();
+  dot(x,k,P.X(S.t),P.Y(th/K_RAD),k.f,5);
+  out('L4o',f3(val('Ln4'))+' m');out('m4o',f3(val('m4'))+' kg');out('th4o',fx(val('th4'),0)+'°');
+  var isDef=numAt('Ln4',D4.L)&&numAt('m4',D4.m)&&numAt('th4',D4.th),rows=[],tau=S.tau(th),al=tau/S.I;
+  var T0=pendT0(S.L),Tm=S.cr.T(),E=S.m*GRAV*S.L*(1-Math.cos(th))+0.5*S.m*S.L*S.L*S.o.w*S.o.w;
+  rows.push('<div class="row"><span>막대 길이 L = <b>'+f3(S.L)+' m</b>, 추 <b>'+f3(S.m)+' kg</b>, 처음 각 <b>'+fx(S.th0/K_RAD,0)+'°</b></span><span>'+stateWord(isDef,'1 m, 1 kg, 10°')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+f3(S.t)+' s</b></span><span>지금 각 θ = <b>'+sg3(th)+' rad</b> = <b>'+sg3(th/K_RAD)+'°</b></span><span>지금 각속도 = <b>'+sg3(S.o.w)+' rad/s</b></span></div>');
+  rows.push('<div class="row"><span>무게 m g = <b>'+f3(S.m*GRAV)+' N</b>, 되돌리는 몫(접선 성분) m g sin θ = <b>'+f3(S.m*GRAV*Math.sin(Math.abs(th)))+' N</b></span><span>막대 방향 성분 m g cos θ = <b>'+f3(S.m*GRAV*Math.cos(th))+' N</b>(막대가 받쳐 토크 0)</span></div>');
+  rows.push('<div class="row"><span>토크 τ = −m g L sin θ = <b>'+sg3(tau)+' N·m</b>, 관성 모멘트 I = m L² = <b>'+f3(S.I)+' kg·m²</b></span><span>각가속도 α = τ ÷ I = <b>'+sg3(al)+' rad/s²</b></span><span>2장의 제2법칙으로 본 접선 가속도 L α = <b>'+sg3(S.L*al)+' m/s²</b>, −g sin θ = <b>'+sg3(-GRAV*Math.sin(th))+' m/s²</b> '+ok(nearS(S.L*al,-GRAV*Math.sin(th),TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rows.push('<div class="row"><span>작은 각 근사 : sin θ = <b>'+f4(Math.sin(th))+'</b>, θ = <b>'+f4(th)+'</b>, 차이 <b>'+(Math.abs(th)<1e-9?'0':pct2(Math.abs((th-Math.sin(th))/Math.sin(th))*100))+'</b></span></div>');
+  rows.push('<div class="row"><span>역학적 에너지 m g L (1 − cos θ) + ½ m (L × 각속도)² = <b>'+f3(E)+' J</b>, 처음 <b>'+f3(S.E0)+' J</b> '+ok(nearS(E,S.E0,0.01,0.001))+'</span></div>');
+  var big=Math.abs(pctOf(Tm,T0));
+  rows.push('<div class="row"><span>식의 주기 2π √(L ÷ g) = <b>'+f3(T0)+' s</b></span><span>'+(isFinite(Tm)?'잰 주기 <b>'+f3(Tm)+' s</b>, 식보다 <b>'+pct2(pctOf(Tm,T0))+'</b> 길다 → '+(big<=1?'1 % 안이라 작은 각 근사가 잘 맞는 범위입니다':'1 % 를 넘어 작은 각 근사가 맞는 범위를 벗어났습니다'):'잰 주기는 연직선을 같은 방향으로 두 번 지난 뒤에 나타납니다.')+'</span></div>');
+  rd('r4',rows.join('')+tolRow3('두 값의 차이가 기준 값의 1 % 이내입니다(에너지는 처음 값의 1 % 또는 0.001 J, 접선 가속도 두 줄은 계산 오차 1.0 × 10⁻⁴ % 이내).'));
+}
+
+/* ═════════ 실험 5 : 몸 통째로 흔들리기 ═════════ */
+var MODE5='g',LROD=1.2,MROD=2,RDISK=0.2;
+var D5={g:{d:0.6,th:10},t:{ka:1,M:2,tt:30}};
+var F5=Box(function(){var S;
+  if(MODE5==='g'){var d=val('d5'),th0=val('th5')*K_RAD,M=MROD,Icm=M*LROD*LROD/12,I=Icm+M*d*d,tau=function(th){return -M*GRAV*d*Math.sin(th);};
+    S={mode:'g',d:d,M:M,Icm:Icm,I:I,th0:th0,tau:tau,o:new Rot(function(th){return tau(th)/I;},th0),cr:new Cross(th0),t:0,over:false,hold:0,pts:[[0,th0]]};
+    S.T0=TWO_PI*Math.sqrt(I/(M*GRAV*d));}
+  else{var ka=val('ka5'),M2=val('M5'),th1=val('tt5')*K_RAD,I2=0.5*M2*RDISK*RDISK,tau2=function(th){return -ka*th;};
+    S={mode:'t',ka:ka,M:M2,I:I2,th0:th1,tau:tau2,o:new Rot(function(th){return tau2(th)/I2;},th1),cr:new Cross(th1),t:0,over:false,hold:0,pts:[[0,th1]]};
+    S.T0=TWO_PI*Math.sqrt(I2/ka);}
+  S.tend=3.25*S.T0;
+  S.step=function(h){S.o.step(h);S.t=S.o.t;S.cr.upd(S.t,S.o.th,h);pushPt(S,'pts',h,4,S.t,S.o.th);if(S.t>=S.tend)S.over=true;};
+  return S;});
+function draw5(){
+  var g=G('c5',0,0,360,600),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F5.S,mob=g.mob;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var dw=mob?W:Math.round(W*0.42),dh=mob?330:H,cx=dw/2,th=S.o.th;
+  if(S.mode==='g'){
+    var top=30,psc=(dh-110)/(LROD/2+0.6),ct=[cx+S.d*psc*Math.sin(th),top+S.d*psc*Math.cos(th)];
+    var ux=Math.sin(th),uy=Math.cos(th),a1=[cx-(LROD/2-S.d)*psc*ux,top-(LROD/2-S.d)*psc*uy],a2=[cx+(LROD/2+S.d)*psc*ux,top+(LROD/2+S.d)*psc*uy];
+    x.strokeStyle=k.ax;x.lineWidth=4;x.beginPath();x.moveTo(cx-24,top);x.lineTo(cx+24,top);x.stroke();
+    dashV(x,k,cx,top,top+(LROD/2+0.6)*psc,k.ax);
+    x.strokeStyle=k.f;x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(a1[0],a1[1]);x.lineTo(a2[0],a2[1]);x.stroke();x.lineCap='butt';
+    x.fillStyle=k.ax;x.beginPath();x.arc(cx,top,5,0,7);x.fill();
+    dot(x,k,ct[0],ct[1],k.d,6);
+    x.fillStyle=k.soft;x.textAlign='left';x.fillText('● 무게중심',8,dh-8);
+  }else{
+    var R=Math.min(dw/2-26,88),cy=dh/2-10;
+    x.fillStyle=k.code;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.strokeStyle=k.ax;x.lineWidth=2;x.stroke();
+    x.strokeStyle=k.ax;x.setLineDash([4,4]);x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R+10,cy);x.stroke();x.setLineDash([]);
+    x.strokeStyle=k.f;x.lineWidth=4;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*Math.cos(-th),cy+R*Math.sin(-th));x.stroke();
+    dot(x,k,cx,cy,k.ax,5);
+    x.fillStyle=k.soft;x.textAlign='left';x.fillText('위에서 본 원판 (점선 : 줄이 풀린 자리)',8,dh-8);
+  }
+  x.fillStyle=k.f;x.textAlign='left';x.fillText('θ = '+sg3(th/K_RAD)+'°',8,fs+4);
+  var gl=mob?0:dw+8,gt=mob?dh+6:10,gw=mob?W:W-dw-8,gh=mob?H-dh-10:H-18,Am=Math.max(S.th0/K_RAD*1.15,6);
+  var P=Plot(x,k,gl+46,gt+12,gw-60,gh-12-fs*2-16,0,S.tend,-Am,Am,fs,'시간 t (s)','각 θ (°)');
+  clipTo(x,P);x.strokeStyle=k.b;x.setLineDash([5,4]);x.lineWidth=1.6;x.beginPath();var w0=TWO_PI/S.T0;for(var i=0;i<=240;i++){var tt=S.tend*i/240,yy=S.th0/K_RAD*Math.cos(w0*tt);if(i)x.lineTo(P.X(tt),P.Y(yy));else x.moveTo(P.X(tt),P.Y(yy));}x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.f;x.lineWidth=3;x.beginPath();S.pts.forEach(function(p,i){var X=P.X(p[0]),Y=P.Y(p[1]/K_RAD);if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();x.restore();
+  dot(x,k,P.X(S.t),P.Y(th/K_RAD),k.f,5);
+  out('d5o',f3(val('d5'))+' m');out('th5o',fx(val('th5'),0)+'°');out('ka5o',f3(val('ka5'))+' N·m/rad');out('M5o',f3(val('M5'))+' kg');out('tt5o',fx(val('tt5'),0)+'°');
+  var rows=[],tau=S.tau(th),al=tau/S.I,Tm=S.cr.T(),isDef;
+  if(S.mode==='g'){isDef=numAt('d5',D5.g.d)&&numAt('th5',D5.g.th);
+    rows.push('<div class="row"><span>균일한 막대 질량 <b>'+f3(S.M)+' kg</b>, 길이 <b>'+f3(LROD)+' m</b>, 축에서 무게중심까지 d = <b>'+f3(S.d)+' m</b>, 처음 각 <b>'+fx(S.th0/K_RAD,0)+'°</b></span><span>'+stateWord(isDef,'d = 0.6 m(막대 끝), 10°')+'</span></div>');
+    rows.push('<div class="row"><span>관성 모멘트 : 무게중심 축 M ℓ² ÷ 12 = <b>'+f3(S.Icm)+' kg·m²</b>, 평행축 M d² = <b>'+f3(S.M*S.d*S.d)+' kg·m²</b></span><span>걸린 축의 I = 합 = <b>'+f3(S.I)+' kg·m²</b></span></div>');
+    rows.push('<div class="row"><span>지금 각 θ = <b>'+sg3(th)+' rad</b>, 토크 τ = −M g d sin θ = <b>'+sg3(tau)+' N·m</b>(축이 받치는 힘은 축에 걸려 토크 0)</span><span>각가속도 α = τ ÷ I = <b>'+sg3(al)+' rad/s²</b></span></div>');
+    rows.push('<div class="row"><span>식의 주기 2π √(I ÷ (M g d)) = <b>'+f3(S.T0)+' s</b></span><span>'+(isFinite(Tm)?'잰 주기 <b>'+f3(Tm)+' s</b>, 식보다 <b>'+pct2(pctOf(Tm,S.T0))+'</b> 길다':'잰 주기는 연직선을 같은 방향으로 두 번 지난 뒤에 나타납니다.')+'</span></div>');
+    rows.push('<div class="row"><span>같은 길이로 흔들리는 단진자의 주기 2π √(L ÷ g) 에서 L = I ÷ (M d) = <b>'+f3(S.I/(S.M*S.d))+' m</b> 일 때와 같습니다.</span></div>');
+  }else{isDef=numAt('ka5',D5.t.ka)&&numAt('M5',D5.t.M)&&numAt('tt5',D5.t.tt);
+    rows.push('<div class="row"><span>줄의 세기 κ = <b>'+f3(S.ka)+' N·m/rad</b>, 원판 <b>'+f3(S.M)+' kg</b>, 반지름 <b>'+f3(RDISK)+' m</b>, 처음 비튼 각 <b>'+fx(S.th0/K_RAD,0)+'°</b></span><span>'+stateWord(isDef,'κ = 1, 2 kg, 30°')+'</span></div>');
+    rows.push('<div class="row"><span>관성 모멘트 I = ½ M R² = <b>'+f3(S.I)+' kg·m²</b>(5장 §4)</span><span>지금 각 θ = <b>'+sg3(th)+' rad</b></span></div>');
+    rows.push('<div class="row"><span>토크 τ = −κ θ = <b>'+sg3(tau)+' N·m</b>(원판에 걸린 토크는 이 하나뿐)</span><span>각가속도 α = τ ÷ I = <b>'+sg3(al)+' rad/s²</b></span></div>');
+    rows.push('<div class="row"><span>식의 주기 2π √(I ÷ κ) = <b>'+f3(S.T0)+' s</b></span><span>'+(isFinite(Tm)?'잰 주기 <b>'+f3(Tm)+' s</b> '+ok(nearS(Tm,S.T0,0.01,0.002)):'잰 주기는 줄이 풀린 자리를 같은 방향으로 두 번 지난 뒤에 나타납니다.')+'</span></div>');}
+  rd('r5',rows.join('')+(S.mode==='t'?tolRow3('두 값의 차이가 식 값의 1 % 이내입니다(식 값이 0 에 가까우면 0.002 s 이내).'):'<div class="row"><span>걸린 막대의 「식보다 긴 정도」는 식이 작은 각 근사이기 때문에 생기는 차이입니다(처음 각이 클수록 커집니다).</span></div>'));
+}
+
+/* ═════════ 실험 6 : 밀어 주기와 공명 ═════════ */
+var M6=1,K6=36,F06=3,W06=Math.sqrt(K6/M6),T6=30,SPD6=2,D6={wd:4,c:2};
+var CURVE={};
+function ampSteady(c,wd){var o=new Osc(M6,K6,c,F06,wd,0,0),tau=2*M6/c,dur=Math.max(10,10*tau),n=Math.round(dur*240),nlast=Math.round(Math.min(6,dur/2)*240),i,a=0;
+  for(i=0;i<n;i++){o.step(HSTEP);if(i>=n-nlast)a=Math.max(a,Math.abs(o.x));}return a;}
+function curveOf(c){var key=String(c);if(CURVE[key])return CURVE[key];var pts=[],w;for(w=2;w<=12.0001;w+=0.25)pts.push([w,ampSteady(c,w)]);return (CURVE[key]=pts);}
+function curveAt(c,wd){var pts=curveOf(c),i;for(i=0;i<pts.length;i++)if(Math.abs(pts[i][0]-wd)<1e-6)return pts[i][1];return NaN;}
+var F6=Box(function(){var c=val('cd6'),wd=val('wd6');
+  var S={c:c,wd:wd,o:new Osc(M6,K6,c,F06,wd,0,0),t:0,over:false,hold:0,pts:[[0,0]],N:Math.round(TWO_PI/wd*240)+1,xh:[],wd_h:[],wc_h:[],ah:[]};
+  S.step=function(h){S.o.step(h);S.t=S.o.t;var o=S.o;
+    S.xh.push(o.x);S.wd_h.push(o.Wd);S.wc_h.push(o.Wc);S.ah.push([o.v,o.acc(o.t,o.x,o.v)]);
+    if(S.xh.length>S.N){S.xh.shift();S.wd_h.shift();S.wc_h.shift();}
+    if(S.ah.length>13)S.ah.shift();
+    pushPt(S,'pts',h,10,S.t,o.x);if(S.t>=T6)S.over=true;};
+  return S;});
+function draw6(){
+  var g=G('c6',0,0,380,610),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F6.S,mob=g.mob,o=S.o;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var dw=mob?W:Math.round(W*0.58),hs=g.mob?112:120,st=strip(x,k,fs,dw,6,hs,o.x,k.f);
+  var Fd=F06*Math.cos(S.wd*o.t),Fk=-K6*o.x,Fc=-S.c*o.v,sc=0.2*dw/20,bx=st.xp(o.x),by=st.ty-st.bh/2-10;
+  arrow(x,bx,by,bx+Fd*sc,by,k.r,2.6,6);arrow(x,bx,by-12,bx+Fk*sc,by-12,k.b,2.6,6);arrow(x,bx,by-24,bx+Fc*sc,by-24,k.d,2.6,6);
+  var gt=hs+18,gh=mob?170:H-gt-fs*2-30;
+  var P=Plot(x,k,48,gt,dw-62,gh,0,T6,-1.5,1.5,fs,'시간 t (s)','위치 x (m)');
+  clipTo(x,P);curve(x,P,S.pts,0,1,k.f,2.4);x.restore();
+  var cl=mob?0:dw+8,ct=mob?gt+gh+fs*2+30:10,cwid=mob?W:W-dw-8,chh=mob?H-ct-fs*2-24:H-20-fs*2-12;
+  var cv=curveOf(S.c),ym=0;cv.forEach(function(p){ym=Math.max(ym,p[1]);});ym=nice(ym*1.15);
+  var Q=Plot(x,k,cl+46,ct+12,cwid-60,chh-12,2,12,0,ym,fs,'구동 각진동수 ωd (rad/s)','진폭 (m)');
+  dashV(x,k,Q.X(W06),Q.T,Q.T+Q.H,k.d);x.fillStyle=k.d;x.textAlign='center';x.fillText('ω0',Q.X(W06),Q.T+fs+2);
+  curve(x,Q,cv,0,1,k.b,2.6);
+  var amp=0;S.xh.forEach(function(v){amp=Math.max(amp,Math.abs(v));});
+  var ca=curveAt(S.c,S.wd);dot(x,k,Q.X(S.wd),Q.Y(ca),k.p,6);
+  x.fillStyle=k.f;x.beginPath();x.arc(Q.X(S.wd),Q.Y(amp),4,0,7);x.fill();
+  out('wd6o',f3(val('wd6'))+' rad/s');out('cd6o',f3(val('cd6'))+' N·s/m');
+  var isDef=numAt('wd6',D6.wd)&&numAt('cd6',D6.c),rows=[],E=0.5*M6*o.v*o.v+0.5*K6*o.x*o.x,Fsum=Fd+Fk+Fc,ts=12/S.c+TWO_PI/S.wd;
+  rows.push('<div class="row"><span>추 <b>'+f3(M6)+' kg</b>, 용수철 <b>'+f3(K6)+' N/m</b>, 구동력의 최댓값 <b>'+f3(F06)+' N</b>, 저항의 세기 c = <b>'+f3(S.c)+' N·s/m</b>, 구동 각진동수 <b>'+f3(S.wd)+' rad/s</b></span><span>'+stateWord(isDef,'4 rad/s, c = 2')+'</span></div>');
+  rows.push('<div class="row"><span>고유 각진동수 ω0 = √(k ÷ m) = <b>'+f3(W06)+' rad/s</b></span><span>지난 시간 <b>'+f3(S.t)+' s</b></span><span>위치 x = <b>'+sg3(o.x)+' m</b>, 속도 <b>'+sg3(o.v)+' m/s</b></span></div>');
+  rows.push('<div class="row"><span>힘 셋 : 구동 F0 cos(ωd t) = <b>'+sg3(Fd)+' N</b></span><span>용수철 −k x = <b>'+sg3(Fk)+' N</b></span><span>저항 −c v = <b>'+sg3(Fc)+' N</b></span><span>합 = <b>'+sg3(Fsum)+' N</b></span></div>');
+  var w=S.ah,am=NaN;if(w.length>=13){var vv=w[12][0]-w[0][0],ai=0,j;for(j=0;j<12;j++)ai+=(w[j][1]+w[j+1][1])/2;am=[vv/(12*HSTEP),ai/12];}
+  rows.push('<div class="row"><span>'+(am?'0.05 초 동안의 속도 변화로 잰 가속도 <b>'+sg3(am[0])+' m/s²</b>, 그 동안 (힘의 합 ÷ m)의 평균 <b>'+sg3(am[1])+' m/s²</b> '+ok(nearS(am[0],am[1],0.01,0.05)):'속도 변화는 0.05 초 뒤부터 잽니다.')+'</span></div>');
+  rows.push('<div class="row"><span>최근 한 구동 주기 동안의 진폭 <b>'+f3(amp)+' m</b></span><span>'+(S.t>=ts?'충분히 지난 뒤의 잰 곡선 값 <b>'+f3(ca)+' m</b> '+ok(nearS(amp,ca,0.02,0.002)):'안정되려면 약 <b>'+f3(ts)+' s</b> 가 지나야 합니다(지금 '+f3(S.t)+' s).')+'</span></div>');
+  var n=S.xh.length-1,per=S.N*HSTEP,Pin=(S.wd_h[n]-S.wd_h[0])/((S.N-1)*HSTEP),Pout=(S.wc_h[n]-S.wc_h[0])/((S.N-1)*HSTEP);
+  rows.push('<div class="row"><span>장부 : 구동이 넣은 일 <b>'+f3(o.Wd)+' J</b>, 저항이 가져간 일 <b>'+f3(o.Wc)+' J</b>, 차이 <b>'+f3(o.Wd-o.Wc)+' J</b></span><span>추의 에너지 ½ m v² + ½ k x² = <b>'+f3(E)+' J</b> '+ok(nearS(E,o.Wd-o.Wc,0.01,0.001))+'</span></div>');
+  rows.push('<div class="row"><span>'+(S.xh.length>=S.N?'최근 한 구동 주기 평균 : 넣는 일률 <b>'+f3(Pin)+' W</b>, 가져가는 일률 <b>'+f3(Pout)+' W</b>'+(S.t>=ts?' '+ok(nearS(Pin,Pout,0.02,0.01)):'(안정되기 전이라 아직 같지 않을 수 있습니다)'):'일률은 한 구동 주기가 지난 뒤부터 잽니다.')+'</span></div>');
+  rd('r6',rows.join('')+tolRow3('두 값의 차이가 기준 값의 1 % 이내입니다(장부는 0.001 J 이내도 가능). 진폭 줄은 2 %, 일률 줄은 2 % 또는 0.01 W 이내입니다.'));
+}
+
+/* ═════════ 실험 7 (심화) : 감쇠 진동 ═════════ */
+var M7=1,K7=16,A7=1,T7=10,D7={c:1};
+var F7=Box(function(){var c=val('cd7');
+  var S={c:c,o:new Osc(M7,K7,c,0,0,A7,0),t:0,over:false,hold:0,pts:[[0,A7]],pk:[[0,A7]],zc:0,sg:1,pv:0};
+  S.E0=0.5*K7*A7*A7;
+  S.step=function(h){var o=S.o,vp=o.v;o.step(h);S.t=o.t;
+    if(vp>0&&o.v<=0&&o.x>0)S.pk.push([S.t,o.x]);
+    if(Math.abs(o.x)>1e-6*A7){var s=o.x>0?1:-1;if(s!==S.sg){S.zc++;S.sg=s;}}
+    pushPt(S,'pts',h,5,S.t,o.x);if(S.t>=T7)S.over=true;};
+  return S;});
+function zeroCount(c){var o=new Osc(M7,K7,c,0,0,A7,0),sg=1,n=0,i;for(i=0;i<T7*240;i++){o.step(HSTEP);if(Math.abs(o.x)>1e-6*A7){var s=o.x>0?1:-1;if(s!==sg){n++;sg=s;}}}return n;}
+function peakRatios(c){var o=new Osc(M7,K7,c,0,0,A7,0),pk=[A7],i,vp;for(i=0;i<T7*240;i++){vp=o.v;o.step(HSTEP);if(vp>0&&o.v<=0&&o.x>0)pk.push(o.x);}return pk;}
+function draw7(){
+  var g=G('c7',0,0,330,380),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F7.S,o=S.o;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var hs=g.mob?100:110,st=strip(x,k,fs,W,6,hs,o.x,k.f);
+  var Fk=-K7*o.x,Fc=-S.c*o.v,sc=0.2*W/20,bx=st.xp(o.x),by=st.ty-st.bh/2-10;
+  arrow(x,bx,by,bx+Fk*sc,by,k.b,2.6,6);arrow(x,bx,by-12,bx+Fc*sc,by-12,k.d,2.6,6);
+  var P=Plot(x,k,48,hs+14,W-62,H-hs-14-fs*2-18,0,T7,-1.2,1.2,fs,'시간 t (s)','위치 x (m)');
+  clipTo(x,P);curve(x,P,S.pts,0,1,k.f,2.6);x.restore();
+  S.pk.forEach(function(p){dot(x,k,P.X(p[0]),P.Y(p[1]),k.d,4);});
+  out('cd7o',f3(val('cd7'))+' N·s/m');
+  var isDef=numAt('cd7',D7.c),rows=[],E=0.5*M7*o.v*o.v+0.5*K7*o.x*o.x,cc=2*Math.sqrt(K7*M7);
+  rows.push('<div class="row"><span>추 <b>'+f3(M7)+' kg</b>, 용수철 <b>'+f3(K7)+' N/m</b>, 처음 위치 <b>'+f3(A7)+' m</b>(가만히 놓음), 저항의 세기 c = <b>'+f3(S.c)+' N·s/m</b></span><span>'+stateWord(isDef,'c = 1 N·s/m')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+f3(S.t)+' s</b></span><span>위치 x = <b>'+sg3(o.x)+' m</b>, 속도 <b>'+sg3(o.v)+' m/s</b></span></div>');
+  rows.push('<div class="row"><span>힘 둘 : 용수철 −k x = <b>'+sg3(Fk)+' N</b>, 저항 −c v = <b>'+sg3(Fc)+' N</b>, 합 = <b>'+sg3(Fk+Fc)+' N</b>(추에 걸린 힘은 이 둘뿐)</span></div>');
+  rows.push('<div class="row"><span>장부 : 처음 에너지 ½ k A² = <b>'+f3(S.E0)+' J</b>, 지금 에너지 = <b>'+f3(E)+' J</b>, 줄어든 만큼 <b>'+f3(S.E0-E)+' J</b></span><span>저항이 가져간 일 ∫ c v² dt = <b>'+f3(o.Wc)+' J</b> '+ok(nearS(S.E0-E,o.Wc,0.01,0.001))+'</span></div>');
+  var r=[];for(var i=1;i<S.pk.length;i++)r.push(S.pk[i][1]/S.pk[i-1][1]);
+  rows.push('<div class="row"><span>임계 값 c<sub>c</sub> = 2√(k m) = <b>'+f3(cc)+' N·s/m</b>, 지금 c 는 그것의 <b>'+f3(S.c/cc)+' 배</b> → '+(S.c<cc-1e-9?'왕복하며 줄어듭니다':(Math.abs(S.c-cc)<1e-9?'임계 값입니다(왕복이 막 사라지는 경계)':'왕복하지 못하고 기어서 돌아옵니다'))+'</span><span>평형 위치를 지난 횟수 <b>'+S.zc+'</b></span></div>');
+  rows.push('<div class="row"><span>'+(r.length>=2?'같은 쪽 이웃한 꼭짓점의 비 : <b>'+r.slice(0,4).map(function(v){return f3(v);}).join(', ')+'</b> '+ok(nearS(r[1],r[0],0.01,1e-6))+'(둘째 비가 첫째 비와 같음)':(S.c===0?'저항이 없어 진폭이 줄지 않습니다.':'꼭짓점이 둘 이상 생긴 뒤에 비를 보입니다(왕복이 없거나 아직 지나지 않았습니다).'))+'</span></div>');
+  rd('r7',rows.join('')+tolRow3('두 값의 차이가 기준 값의 1 % 이내입니다(장부는 0.001 J 이내도 가능, 비는 계산 오차 이내).'));
+}
+
+/* ═════════ 실험 8 (심화) : 큰 진폭 진자 ═════════ */
+var L8=1,M8=1,TH8S=17,D8={th:90};
+var F8=Box(function(){var thb=val('th8')*K_RAD,ths=TH8S*K_RAD;
+  function mk(th0){var o=new Rot(pendAl(L8,M8),th0);return {th0:th0,o:o,cr:new Cross(th0),pts:[[0,th0]],E0:M8*GRAV*L8*(1-Math.cos(th0))};}
+  var S={s:mk(ths),b:mk(thb),t:0,over:false,hold:0,tend:3.25*pendT0(L8)*(thb>1.2?1.3:1.0)};
+  S.step=function(h){[S.s,S.b].forEach(function(p){p.o.step(h);p.cr.upd(p.o.t,p.o.th,h);});S.t=S.s.o.t;pushPt(S.s,'pts',h,4,S.t,S.s.o.th);pushPt(S.b,'pts',h,4,S.t,S.b.o.th);if(S.t>=S.tend)S.over=true;};
+  return S;});
+function draw8(){
+  var g=G('c8',0,0,380,600),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F8.S,mob=g.mob;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var dw=mob?W:Math.round(W*0.42),dh=mob?300:H,top=24,Lp=dh-110,cols=[k.f,k.r],ps=[S.s,S.b],i;
+  for(i=0;i<2;i++){var cx=dw*(0.28+0.44*i),th=ps[i].o.th,bx=cx+Lp*Math.sin(th),by=top+Lp*Math.cos(th);
+    x.strokeStyle=k.ax;x.lineWidth=4;x.beginPath();x.moveTo(cx-18,top);x.lineTo(cx+18,top);x.stroke();dashV(x,k,cx,top,top+Lp+14,k.ax);
+    x.strokeStyle=k.soft;x.lineWidth=3;x.beginPath();x.moveTo(cx,top);x.lineTo(bx,by);x.stroke();
+    x.fillStyle=cols[i];x.beginPath();x.arc(bx,by,10,0,7);x.fill();x.strokeStyle=k.card;x.lineWidth=2;x.stroke();
+    x.fillStyle=cols[i];x.textAlign='center';x.fillText((i?'큰 진자 ':'작은 진자 ')+fx(ps[i].th0/K_RAD,0)+'°',cx,top+Lp+fs+16);}
+  var gl=mob?0:dw+8,gt=mob?dh+6:10,gw=mob?W:W-dw-8,gh=mob?H-dh-10:H-18,Am=Math.max(S.b.th0/K_RAD*1.1,20);
+  var P=Plot(x,k,gl+46,gt+12,gw-60,gh-12-fs*2-16,0,S.tend,-Am,Am,fs,'시간 t (s)','각 θ (°)');
+  clipTo(x,P);ps.forEach(function(p,j){x.strokeStyle=cols[j];x.lineWidth=j?2.6:2.6;x.beginPath();p.pts.forEach(function(q,m){var X=P.X(q[0]),Y=P.Y(q[1]/K_RAD);if(m)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();});x.restore();
+  out('th8o',fx(val('th8'),0)+'°');
+  var isDef=numAt('th8',D8.th),rows=[],T0=pendT0(L8);
+  rows.push('<div class="row"><span>두 진자 : 길이 <b>'+f3(L8)+' m</b>, 질량 <b>'+f3(M8)+' kg</b>, 식의 주기 2π √(L ÷ g) = <b>'+f3(T0)+' s</b></span><span>큰 진자의 처음 각 <b>'+fx(S.b.th0/K_RAD,0)+'°</b> '+stateWord(isDef,'90°')+'</span></div>');
+  ps.forEach(function(p,j){var th=p.o.th,E=M8*GRAV*L8*(1-Math.cos(th))+0.5*M8*L8*L8*p.o.w*p.o.w,Tm=p.cr.T();
+    rows.push('<div class="row"><span><b>'+(j?'큰':'작은')+' 진자</b> '+fx(p.th0/K_RAD,0)+'° : 지금 각 <b>'+sg3(th/K_RAD)+'°</b></span><span>에너지 <b>'+f3(E)+' J</b>, 처음 <b>'+f3(p.E0)+' J</b> '+ok(nearS(E,p.E0,0.01,0.001))+'</span><span>'+(isFinite(Tm)?'잰 주기 <b>'+f3(Tm)+' s</b>, 식보다 <b>'+pct2(pctOf(Tm,T0))+'</b> 깁니다':'잰 주기는 연직선을 같은 방향으로 두 번 지난 뒤에 나타납니다.')+'</span></div>');});
+  rd('r8',rows.join('')+tolRow3('두 값의 차이가 처음 에너지의 1 % 이내입니다(0.001 J 이내도 가능).'));
+}
+
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(m\/s|m\/s²|km\/h|m|s|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 쉼표를 빼고 숫자만 붙여 적어 주세요(1,830 이 아니라 1830).'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+
+/* ── 실험 배선 ── */
+function box(n,def,F,drw,sl,spd){
+  bindIn(sl,function(){F.reset();drw();});
+  var S=new Sim({canvas:'c'+n,step:F.step,draw:drw,speed:spd||1});
+  wireBtns(S,['p'+n+'a','p'+n+'b','p'+n+'c','p'+n+'d'],F.reset,def);
+  return S;}
+box(1,function(){setv('m1',D1.m);setv('k1',D1.k);setv('A1',D1.A);},F1,draw1,['m1','k1','A1']);
+box(2,function(){setv('m2',D2.m);setv('k2',D2.k);setv('A2',D2.A);setv('ph2',D2.ph);},F2,draw2,['m2','k2','A2','ph2']);
+box(3,function(){setv('A3',D3.A);setv('k3',D3.k);setv('m3',D3.m);},F3,draw3,['A3','k3','m3']);
+box(4,function(){setv('Ln4',D4.L);setv('m4',D4.m);setv('th4',D4.th);},F4,draw4,['Ln4','m4','th4']);
+function setMode5(m){MODE5=m;$('md5g').setAttribute('aria-pressed',m==='g'?'true':'false');$('md5t').setAttribute('aria-pressed',m==='t'?'true':'false');
+  ['rw5d','rw5th'].forEach(function(id){$(id).style.display=m==='g'?'':'none';});['rw5k','rw5M','rw5t'].forEach(function(id){$(id).style.display=m==='t'?'':'none';});
+  $('p5d').textContent=m==='g'?'처음 값으로 (d = 0.6 m, 10°)':'처음 값으로 (κ = 1 N·m/rad, 2 kg, 30°)';F5.reset();draw5();}
+box(5,function(){if(MODE5==='g'){setv('d5',D5.g.d);setv('th5',D5.g.th);}else{setv('ka5',D5.t.ka);setv('M5',D5.t.M);setv('tt5',D5.t.tt);}},F5,draw5,['d5','th5','ka5','M5','tt5']);
+$('md5g').addEventListener('click',function(){setMode5('g');});$('md5t').addEventListener('click',function(){setMode5('t');});
+box(6,function(){setv('wd6',D6.wd);setv('cd6',D6.c);},F6,draw6,['wd6','cd6'],SPD6);
+box(7,function(){setv('cd7',D7.c);},F7,draw7,['cd7']);
+box(8,function(){setv('th8',D8.th);},F8,draw8,['th8']);
+
+/* ── 본문 속 숫자(전부 계산한 값) ── */
+function put(id,t){var e=$(id);if(e)e.textContent=t;}
+function sci(v){var e=Math.floor(Math.log(v)/Math.LN10+1e-12),m=v/Math.pow(10,e),s=String(e).split('').map(function(c){return SUP[c];}).join('');return f3(m)+' × 10'+s;}
+function physT(d,thDeg){var M=MROD,I=M*LROD*LROD/12+M*d*d;return measT(new Rot(function(th){return -M*GRAV*d*Math.sin(th)/I;},thDeg*K_RAD),function(o){return o.th;},3*TWO_PI*Math.sqrt(I/(M*GRAV*d))+0.5);}
+function physT0(d){var M=MROD,I=M*LROD*LROD/12+M*d*d;return TWO_PI*Math.sqrt(I/(M*GRAV*d));}
+function tors(ka,M,ttDeg){var I=0.5*M*RDISK*RDISK;return measT(new Rot(function(th){return -ka*th/I;},ttDeg*K_RAD),function(o){return o.th;},3*TWO_PI*Math.sqrt(I/ka)+0.5);}
+(function(){
+  put('n1m',f3(D1.m));put('n1k',f3(D1.k));put('n1A',f3(D1.A));put('n1T',f3(springT(D1.m,D1.k,D1.A)));
+  put('n1TA1',f3(springT(1,40,0.2)));put('n1TA2',f3(springT(1,40,1)));
+  var a=springT(0.5,40,0.6),b=springT(2,40,0.6);put('n1Tm1',f3(a));put('n1Tm4',f3(b));put('n1qm',f3(b/a));
+  var c1=springT(1,40,0.6),c2=springT(1,10,0.6);put('n1Tk1',f3(c1));put('n1Tk2',f3(c2));put('n1qk',f3(c2/c1));
+  var w=Math.sqrt(D2.k/D2.m);put('n2w',f3(w));put('n2T',f3(TWO_PI/w));put('n2v',f3(D2.A*w));
+  var w2=Math.sqrt(10/1);put('n2w2',f3(w2));put('n2T2',f3(TWO_PI/w2));
+  var RE_=6371,Tt=TWO_PI*Math.sqrt(RE_*1000/GRAV);put('n2R',String(RE_));put('n2Tmin',f3(Tt/60));put('n2Ts',f3(Tt));
+  var Ar=100,L0r=2,Yr=200e9,kr=Ar*1e-6*Yr/L0r,mr=40,Tr=TWO_PI*Math.sqrt(mr/kr);put('n2Am',String(Ar));put('n2L0',f3(L0r));put('n2kr',sci(kr));put('n2mr',String(mr));put('n2Tr',f3(Tr));put('n2fr',f3(1/Tr));
+  var E=0.5*D3.k*D3.A*D3.A;put('n3E',f3(E));
+  var e1=0.5*40*0.4*0.4,e2=0.5*40*0.8*0.8;put('n3E1',f3(e1));put('n3E2',f3(e2));put('n3q',f3(e2/e1));
+  put('n3v1',f3(springPeakV(1,40,0.4)));put('n3v2',f3(springPeakV(1,40,0.8)));
+  put('n3E3',f3(0.5*40*0.36));put('n3E4',f3(0.5*80*0.36));
+  put('n4L',f3(D4.L));put('n4m',f3(D4.m));put('n4th',String(D4.th));
+  var T4=pendT(1,10),T40=pendT0(1);put('n4T',f3(T4));put('n4T0',f3(T40));put('n4e',pct2(pctOf(T4,T40)));
+  put('n4Tm1',f3(pendT(1,10,0.5)));put('n4Tm4',f3(pendT(1,10,4)));
+  put('n4TL1',f3(pendT(1,10)));put('n4TL4',f3(pendT(4,10)));
+  [5,20,30,60].forEach(function(d){put('n4e'+d,pct2(pctOf(pendT(1,d),T40)));});
+  var lim=0,d;for(d=5;d<=90;d+=5){if(pctOf(pendT(1,d),T40)>1)break;lim=d;}put('n4lim',String(lim));
+  [10,30].forEach(function(d){var t=d*K_RAD;put('n4t'+d,pct2((t-Math.sin(t))/Math.sin(t)*100));});
+  var tb=$('tb4');[5,10,15,20,30,45,60,90].forEach(function(d){var t=d*K_RAD,tr=document.createElement('tr');
+    tr.innerHTML='<td>'+d+'</td><td>'+f4(t)+'</td><td>'+f4(Math.sin(t))+'</td><td>'+pct2((t-Math.sin(t))/Math.sin(t)*100)+'</td>';tb.appendChild(tr);});
+  var tb8=$('tb8');[10,17,30,45,60,90,120,150].forEach(function(d){var t=d*K_RAD,tr=document.createElement('tr'),m=pendT(1,d)/T40;
+    tr.innerHTML='<td>'+d+'</td><td>'+f4(m)+'</td><td>'+pct2((m-1)*100)+'</td><td>'+pct2(t*t/16*100)+'</td>';tb8.appendChild(tr);});
+  put('n5M',f3(MROD));put('n5l',f3(LROD));put('n5d',f3(D5.g.d));put('n5th',String(D5.g.th));
+  var I5=MROD*LROD*LROD/12+MROD*D5.g.d*D5.g.d;put('n5I',f3(I5));put('n5T0',f3(physT0(D5.g.d)));put('n5T',f3(physT(D5.g.d,D5.g.th)));
+  put('n5Td1',f3(physT0(0.1)));put('n5Td2',f3(physT0(0.35)));put('n5Td3',f3(physT0(0.6)));put('n5dmin',f3(LROD/Math.sqrt(12)));
+  put('n5M2',f3(D5.t.M));put('n5R',f3(RDISK));put('n5ka',f3(D5.t.ka));put('n5I2',f3(0.5*D5.t.M*RDISK*RDISK));put('n5Tt',f3(tors(D5.t.ka,D5.t.M,D5.t.tt)));
+  put('n5Tk1',f3(tors(0.5,2,30)));put('n5Tk2',f3(tors(2,2,30)));put('n5TM1',f3(tors(1,0.5,30)));put('n5TM2',f3(tors(1,2,30)));put('n5Tt1',f3(tors(1,2,10)));put('n5Tt2',f3(tors(1,2,90)));
+  put('n6w0',f3(W06));put('n6c',f3(D6.c));put('n6wd',f3(D6.wd));
+  put('n6a1',f3(ampSteady(2,4)));put('n6a2',f3(ampSteady(2,6)));put('n6a5',f3(ampSteady(2,12)));put('n6a3',f3(ampSteady(4,6)));put('n6a4',f3(ampSteady(0.5,6)));put('n6tw',f3(12/0.5+TWO_PI/6));
+  put('n7c',f3(D7.c));var pk=peakRatios(1),r1=pk[1]/pk[0],r2=pk[2]/pk[1];put('n7r1',f3(r1));put('n7r2',f3(r2));
+  put('n7z1',String(zeroCount(6)));put('n7z2',String(zeroCount(7.5)));put('n7z3',String(zeroCount(8)));put('n7z4',String(zeroCount(9)));put('n7cc',f3(2*Math.sqrt(K7*M7)));
+  put('n8th',String(D8.th));var T80=pendT0(1);put('n8Ts',f3(pendT(1,17)));put('n8Tb',f3(pendT(1,90)));put('n8T0',f3(T80));put('n8e120',pct2(pctOf(pendT(1,120),T80)));
+})();
+
+function buildAllEx(){
+  var A=[];
+  /* 1 · 주기 */
+  (function(){var m=0.5,k=200,w=Math.sqrt(k/m),T=TWO_PI/w;
+    A.push({k:'num',ref:'§2 · 허용 오차 ±0.005',q:'질량 '+f3(m)+' kg 인 추를 용수철 세기 '+k+' N/m 인 용수철에 달아 마찰 없이 왕복시킵니다. 한 번 왕복하는 데 걸리는 시간(주기)은 몇 s 입니까?',ans:T,tol:0.005,
+      why:'각진동수 ω = √(k ÷ m) = √('+k+' ÷ '+f3(m)+') = √'+f3(k/m)+' = '+f3(w)+' rad/s 이고, 주기는 한 바퀴 시간 2π ÷ ω = 6.283 ÷ '+f3(w)+' = <b>'+f3(T)+' s</b> 입니다. 한 번에 2π √(m ÷ k) 로 구해도 같습니다.',okm:'ω 를 구한 뒤 2π ÷ ω 로 주기를 얻었습니다.'});})();
+  /* 2 · 최대 속력 */
+  (function(){var A_=0.06,k=50,m=0.5,w=Math.sqrt(k/m),v=A_*w;
+    A.push({k:'num',ref:'§2 · 허용 오차 ±0.005',q:'질량 '+f3(m)+' kg 인 추가 용수철 세기 '+k+' N/m 인 용수철에 달려 평형 위치에서 '+A_+' m 를 벗어난 곳에서 가만히 놓였습니다. 평형 위치를 지날 때의 속력은 몇 m/s 입니까?',ans:v,tol:0.005,
+      why:'ω = √('+k+' ÷ '+f3(m)+') = '+f3(w)+' rad/s 이고, 평형 위치에서의 속력은 원 위 점의 속력 A ω = '+A_+' × '+f3(w)+' = <b>'+f3(v)+' m/s</b> 입니다. 에너지로 풀어도 ½ m v² = ½ k A² 에서 같은 값이 나옵니다.',okm:'ω 를 구해 A ω 로 풀었습니다.'});})();
+  /* 3 · 운동에너지 */
+  (function(){var k=80,A_=0.25,x_=0.15,E=0.5*k*A_*A_,U=0.5*k*x_*x_,K=E-U;
+    A.push({k:'num',ref:'§3 · 허용 오차 ±0.01',q:'용수철 세기 '+k+' N/m 인 용수철에 달린 추를 평형 위치에서 '+A_+' m 벗어난 곳에서 가만히 놓았습니다. 추가 평형 위치에서 '+x_+' m 떨어진 곳을 지날 때 운동에너지는 몇 J 입니까?',ans:K,tol:0.01,
+      why:'합은 끝점에서 읽습니다. E = ½ k A² = ½ × '+k+' × '+f3(A_*A_)+' = '+f3(E)+' J 입니다. 그 자리의 용수철의 에너지는 ½ k x² = ½ × '+k+' × '+f3(x_*x_)+' = '+f3(U)+' J 이므로 운동에너지는 '+f3(E)+' − '+f3(U)+' = <b>'+f3(K)+' J</b> 입니다.',okm:'합에서 용수철의 에너지를 뺐습니다.'});})();
+  /* 4 · 진자 주기 */
+  (function(){var L=2.5,T=TWO_PI*Math.sqrt(L/GRAV);
+    A.push({k:'num',ref:'§4 · 허용 오차 ±0.01',q:'길이 '+f3(L)+' m 인 막대에 매단 작은 추의 진자가 작은 각으로 흔들립니다. 주기는 몇 s 입니까? (g = 9.8 m/s²)',ans:T,tol:0.01,
+      why:'T = 2π √(L ÷ g) = 6.283 × √('+f3(L)+' ÷ 9.8) = 6.283 × √'+f4(L/GRAV)+' = 6.283 × '+f4(Math.sqrt(L/GRAV))+' = <b>'+f3(T)+' s</b> 입니다.',okm:'T = 2π √(L ÷ g) 에 넣었습니다.'});})();
+  /* 5 · 달에서 */
+  (function(){var q=Math.sqrt(6);
+    A.push({k:'num',ref:'§4 · 허용 오차 ±0.01',q:'같은 진자를 중력가속도가 지구의 6 분의 1 인 곳으로 가져가 작은 각으로 흔듭니다. 주기는 지구에서의 주기의 몇 배가 됩니까?',ans:q,tol:0.01,
+      why:'T = 2π √(L ÷ g) 에서 L 이 그대로이고 g 가 6 분의 1 이 되면 √ 안이 6 배가 됩니다. 주기는 √6 = <b>'+f3(q)+' 배</b> 입니다. 질량은 식에 없어서 달라지지 않습니다.',okm:'g 가 6 분의 1 이 되면 √ 안이 6 배가 되는 것으로 풀었습니다.'});})();
+  /* 6 · 보정식 */
+  (function(){var d=40,t=d*K_RAD,r=t*t/16*100;
+    A.push({k:'num',ref:'§8 · 허용 오차 ±0.05 (심화 문제)',q:'§8 의 보정식 1 + θ0² ÷ 16 (θ0 는 라디안)을 쓰면, 진자를 연직선에서 '+d+'° 기울여 놓았을 때 실제 주기는 작은 각 근사식 2π √(L ÷ g) 보다 몇 % 길다고 말합니까?',ans:r,tol:0.05,
+      why:'θ0 = '+d+'° = '+d+' × π ÷ 180 = '+f4(t)+' rad 이고 θ0² = '+f4(t*t)+', 16 으로 나누면 '+f4(t*t/16)+' 입니다. 퍼센트로 쓰면 <b>'+f2(r)+' %</b> 입니다. 실제로 잰 값(§8 의 표와 실험 8)은 이보다 조금 큽니다. 보정식은 각이 클수록 어긋납니다.',okm:'θ0 를 라디안으로 바꾸어 제곱하고 16 으로 나누었습니다.'});})();
+  /* 7 · 물리 진자 */
+  (function(){var l=1.0,T=TWO_PI*Math.sqrt(2*l/(3*GRAV)),I=l*l/3;
+    A.push({k:'num',ref:'§5 · 허용 오차 ±0.01',q:'길이 '+f3(l)+' m 의 균일한 막대를 한쪽 끝에 걸어 작은 각으로 흔듭니다. 주기는 몇 s 입니까? (막대 끝 축에 대한 관성 모멘트는 M ℓ² ÷ 3 입니다, g = 9.8 m/s²)',ans:T,tol:0.01,
+      why:'축에서 무게중심까지 d = ℓ ÷ 2 = '+f3(l/2)+' m 이고 I = M ℓ² ÷ 3 입니다. T = 2π √(I ÷ (M g d)) = 2π √((ℓ² ÷ 3) ÷ (9.8 × '+f3(l/2)+')) = 2π √'+f4(I/(GRAV*l/2))+' = <b>'+f3(T)+' s</b> 입니다. 같은 길이의 단진자('+f3(pendT0(l))+' s)보다 짧습니다.',okm:'I 와 d 를 물리 진자의 식에 넣었습니다.'});})();
+  /* 8 · 공명과 저항 */
+  A.push({k:'ch',ref:'§6',q:'고유 각진동수가 6 rad/s 인 추를 일정한 크기의 힘으로 주기적으로 밉니다. 구동 각진동수를 2 rad/s 에서 12 rad/s 까지 바꾸며 진폭을 잰 곡선이 있습니다. 저항의 세기 c 를 키우면(구동력의 크기는 그대로) 곡선은 어떻게 달라집니까?',
+    right:'봉우리가 낮아지고 넓어집니다. 봉우리의 높이는 줄어듭니다.',wrong:['봉우리가 높아지고 좁아집니다. 정확히 6 rad/s 에서만 진폭이 큽니다.','봉우리가 같은 높이로 오른쪽으로 옮겨 갑니다. 진폭은 변하지 않습니다.','봉우리가 사라지고 진폭이 어디서나 같아집니다. 공명이 없어집니다.'],pos:2,
+    why:'저항이 가져가는 일률 c v² 이 커지면 구동력이 넣는 일률과 같아지는 진폭이 낮아집니다. 실험 6 에서 c 를 2 에서 4 로 올리면 6 rad/s 에서의 진폭이 '+f3(ampSteady(2,6))+' m 에서 '+f3(ampSteady(4,6))+' m 로 낮아지고, 곡선은 넓어집니다. 정답은 <b>봉우리가 낮아지고 넓어집니다</b> 입니다.',okm:'저항이 클수록 봉우리가 낮고 넓어집니다.'});
+  buildEx('exA',A);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();draw8();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
