@@ -44,6 +44,11 @@ def scan(path):
 files=sys.argv[1:] or sorted(sum([glob.glob(f'{d}/labs/*.html') for d in ('calclab','mathlab','adp','bda','agentlab')],[])+glob.glob('adp/topics/*.js'))
 bad=[]
 for f in files: bad+=scan(f)
+# 수식 표시 방식 덮어쓰기 검사: math 에 display:block/inline 을 주면 크롬이 수식 배치를 멈추고 글자를 한 줄씩 쌓는다(2026-12-08 사고). 반드시 'block math'/'inline math'.
+for f in sorted(set(glob.glob('adp/*.js')+glob.glob('js/*.js')+files)):
+    src=open(f,encoding='utf-8').read()
+    for m in re.finditer(r'math[^{}<>\n]{0,40}\{[^}]*?display\s*:\s*(block|inline|inline-block|flex|grid)\s*[;}!]',src):
+        bad.append((f,src.count('\n',0,m.start())+1,'css-display',0,m.group(0)[:120]))
 for b in bad: print(f'{b[0]}:{b[1]} <{b[2]}> 자식 {b[3]}개 | {b[4]}')
 print(f'위반 {len(bad)}건 / 파일 {len(files)}개')
 sys.exit(1 if bad else 0)

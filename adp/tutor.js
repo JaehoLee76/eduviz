@@ -496,7 +496,7 @@
   var SAFETY_CSS =
     'code,kbd,samp{overflow-wrap:anywhere}' +
     'pre{max-width:100%;overflow-x:auto}' +
-    'math[display="block"]{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden}' +
+    'math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow-y:hidden}' +
     'body{overflow-wrap:break-word}' +
     '.tblw,.ovx{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}' +
     '.tblw{margin:.6rem 0}.tblw>table{margin:0}' +
