@@ -1,0 +1,1122 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>전자기파 — 전기와 자기가 서로를 만들며 스스로 퍼져 나갑니다 · 21장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="충전 중인 축전기에서 앙페르 법칙이 모순에 빠지는 것과 변위 전류, 네 법칙을 모은 맥스웰 방정식, 두 줄을 조각으로 이어 보면 펄스가 혼자 가는 속력 1 ÷ √(ε₀ μ₀), 진동하는 전류가 내는 파동과 c = f λ, 에너지와 운동량을 나르는 파동과 복사압, 편광과 말뤼스 법칙을 직접 만져 보는 물리학 21장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 21장 · 전자기파</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 21장 전자기파</p>
+  <h1>전자기파 — 전기와 자기가 서로를 만들며 스스로 퍼져 나갑니다</h1>
+  <p class="goal">앞 장들이 이 장으로 미룬 물음이 여럿 모였습니다. 18장은 전류가 변할 때 앙페르 법칙을 고쳐야 한다고 했고, 19장은 변하는 B 가 전기장을 만든다면 반대쪽도 있는지를 남겼고, 20장의 라디오는 신호가 공기를 건너오는 일을 남겼습니다. 이 장은 충전 중인 축전기에서 앙페르 법칙이 모순에 빠지는 것을 보이고, 그 모순을 없애는 한 항(변위 전류)을 더한 뒤, 이미 아는 네 법칙을 맥스웰 방정식으로 모읍니다. 그 두 줄을 짧은 거리와 짧은 시간 조각으로 이어 가면 장이 혼자 퍼져 나가는 모습이 나오고, 그 속력은 1 ÷ √(ε₀ μ₀) 로 빛의 속력과 같습니다. 이 파동이 에너지와 운동량을 나른다는 것(복사압)을 보이고, 심화로 편광을 다룹니다.</p>
+</div></header>
+<main class="wrap">
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 실험 상자 다섯 개는 모두 시간에 따라 움직이며 「멈춤」·「한 칸 앞으로」·「처음으로」 단추가 있습니다. 막대를 움직이면 처음부터 다시 시작합니다.<br>
+  <b>읽기 칸의 표시는 세 가지입니다.</b>
+  <ol>
+    <li><b>✓</b> — 서로 다른 길로 구한 두 값이 만났다는 표시입니다. 한쪽은 두 장의 규칙(패러데이, 앙페르–맥스웰)만으로 짧은 거리 조각과 짧은 시간 조각을 이어 가며 직접 잰 값이고, 다른 쪽은 이 장이 세운 식이거나 다른 칸에서 센 값입니다.</li>
+    <li><b>(계산 점검 일치)</b> — 같은 값을 두 가지 꼴로 센 것이 맞는지 보는 표시입니다. 계산이 규칙대로 돌았다는 뜻일 뿐 자연이 맞다는 증거가 아닙니다.</li>
+    <li><b>「기준 이하」</b> — 두 값의 어긋남이 너무 작아(상대 10⁻⁸, 곧 0.000001 % 미만) 비를 읽을 수 없을 때의 표시입니다. 읽을 수 있는 한도 안에서 같다는 뜻일 뿐, 조각을 줄이면 어긋남이 줄어드는지는 확인하지 못한 것이어서 ✓ 가 아닙니다. 이 장의 막대 범위에서는 나타나지 않습니다.</li>
+  </ol>
+  <b>✓ 를 다는 규칙(조각 절반 확인).</b> 이 장의 조각 계산은 한 조각 동안의 변화를 앞뒤 값을 평균해 이어 가는 방법이어서(19장·20장의 조각 확인과 같은 종류), 식과의 어긋남은 조각의 크기를 절반으로 줄이면 대개 4 분의 1 이 됩니다. 조각 크기에 비례하는 방법이면 2 분의 1, 세제곱을 따르는 방법이면 8 분의 1 이어서, 그것들과 가르려고 두 어긋남의 비로 견줍니다. 「조각 절반 확인」 줄에는 지금 조각(칸 폭 2 cm, 실험 4 는 4 cm)과 절반 조각(칸 폭 1 cm, 실험 4 는 2 cm. 시간 조각도 절반)에서의 어긋남과 그 비를 나란히 적고, 비가 4 의 5 % 이내(3.8 ~ 4.2)이면 ✓ 를 답니다. 실험 4 만은 어긋남이 절반 조각에서 16 배로 줄어서 비가 16 의 5 % 이내(15.2 ~ 16.8)입니다(까닭은 실험 4 아래에 적었습니다).<br>
+  <b>「아직 기준 밖」.</b> 비가 그 범위를 벗어나면 ✓ 대신 「아직 기준 밖」이라 적습니다. 어긋남에 조각 말고 다른 원인이 섞여 있다는 뜻이고, 기준을 넓혀 ✓ 로 바꾸지 않습니다. 이 장의 막대 범위에서는 나타나지 않도록 범위를 정했고(범위의 이유는 실험마다 적었습니다), 막대 끝값에서도 확인했습니다. 「조각 절반 확인」 줄의 값은 화면에 보이는 장면과 같은 조건을 처음부터 따로 돌린 계산입니다. 만난다는 것은 식이 그 규칙들에서 옳게 나왔다는 점검이고, 그 규칙들 자체가 자연에서 맞는지는 실제 측정이 가릴 일입니다.<br>
+  <b>읽기 전 약속.</b> 글자의 뜻을 한꺼번에 외우지 않으셔도 됩니다. 각 글자는 처음 쓰이는 절에서 뜻을 적습니다. E 와 B 는 13장의 전기장과 17장의 자기장입니다. 한 줄(x 축)을 따라 퍼지는 파동에서는 E 를 y 방향 성분, B 를 z 방향 성분으로 놓고(위쪽, 화면에서 나오는 쪽이 +) 화면의 숫자도 그 성분입니다. 소문자 i 는 시간에 따라 바뀌는 전류의 순간값이고 꼭짓점 값은 I<sub>0</sub> 입니다(20장과 같은 말이고, 이 장에서 I 는 전류만 뜻합니다). ω 는 20장과 같은 뜻으로 ω = 2π f 입니다. λ 와 f 는 9장의 파장과 진동수입니다. 에너지가 흐르는 빠르기는 9장 §9 의 소리의 세기와 같은 꼴의 양(넓이 1 m² 를 1 초에 지나는 에너지)이어서 같은 글자 S 를 씁니다. 압력은 10장처럼 P 이고, 이 장에는 20장의 평균 전력 P 가 나오지 않으므로 P 는 압력만 뜻합니다. p 는 4장의 운동량이고, U 는 에너지, ψ 는 이 장 §6 에서 정하는 각, 곧 들어오는 E 의 방향과 편광판의 통과 방향이 이루는 각입니다(17장의 θ, 19장의 θ, 20장의 φ 와 다른 양입니다). 판 하나하나가 놓인 방향은 α, β 로 따로 씁니다. 빛의 속력 c 는 진공에서 파동이 가는 속력을 뜻하고, 파동이 가는 속력 일반은 9장처럼 v 로 씁니다. 아래 열두 낱말이 이 장의 새 낱말의 전부입니다. 변위 전류, 맥스웰 방정식, 평면파, 펄스 폭, 흡수 구간(이 다섯은 §1 ~ §3), 전자기파, 전자기 스펙트럼(§4), 에너지 흐름, 복사압(§5), 편광, 편광판, 말뤼스 법칙(§6)입니다. 9장의 횡파·매질·펄스, 4장의 질량 중심, 18장 §8 의 자기 홀극은 그 장의 뜻 그대로 씁니다. 이 장은 미분과 적분, 로그, 복소수를 쓰지 않습니다. 「짧은 시간 Δt 동안 얼마 변했다」는 말과 그 비율, 닫힌 면·길 위의 조각 합(14장·18장), 8장의 사인 모양과 삼각비 sin, cos 만 씁니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 20장 「교류 회로」이고 이 장 다음은 22장 「기하광학」입니다. §6 은 심화여서 건너뛰고 §7 로 가셔도 이야기가 끊기지 않습니다. 다만 §3 은 14장·18장·19장의 법칙 네 개를 그대로 쓰니, 막히면 §2 의 표에 적힌 장·절로 돌아가 한 줄 요약을 읽고 오세요.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">막힘을 확인하고 이름을 붙입니다 — 충전 중인 축전기에서 앙페르 법칙이 모순에 빠집니다(변위 전류)</td><td class="l">전류, 진동수, 판 반지름, 판 간격, 재는 반지름</td></tr>
+<tr><td>§2</td><td class="l">이름 — 네 법칙을 한 상자에 모읍니다(맥스웰 방정식)</td><td class="l">표 읽기</td></tr>
+<tr><td>§3</td><td class="l">두 줄을 조각으로 이어 보면 펄스가 혼자 갑니다 — 속력 1 ÷ √(ε₀ μ₀)</td><td class="l">펄스 폭, 전기장 크기, ε₀ 배율, μ₀ 배율, 시작 모양</td></tr>
+<tr><td>§4</td><td class="l">진동하는 전류가 파동을 냅니다 — 파장, c = f λ, 전자기 스펙트럼</td><td class="l">진동수</td></tr>
+<tr><td>§5</td><td class="l">장은 에너지와 운동량을 나릅니다 — 에너지 흐름, 세기, 복사압</td><td class="l">파원 세기, 파원 끄기, 펄스 폭, 전기장 크기, 판 넓이, 반사율</td></tr>
+<tr><td>§6</td><td class="l">심화 · 편광과 말뤼스 법칙</td><td class="l">편광판 각, 가운데 판</td></tr>
+<tr><td>§7</td><td class="l">장 첫 물음으로 돌아와 정리하고 22장 이후로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§8</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>막힘 — 충전 중인 축전기에서 앙페르 법칙이 모순에 빠집니다: 변위 전류</h2>
+<div class="bridge">앞 장들이 이 장으로 넘긴 물음을 모아 봅니다. 18장은 전류가 변할 때는 앙페르 법칙을 고쳐야 한다고 하며 그 고침을 이 장에 맡겼고(18장 §5, §10), 19장은 변하는 B 가 전기장을 만든다는 것을 보인 뒤 반대쪽, 곧 변하는 전기장이 B 를 만드는 일과 두 쪽이 이어져 퍼져 가는 일을 이 장에 넘겼으며(19장 §4, §9), 20장은 라디오 신호가 안테나까지 공기를 건너오는 일을 남겼습니다(20장 §6). 이 절은 그중 가장 구체적인 물음, 앙페르 법칙의 구멍에서 시작합니다.</div>
+<p>18장 §5 의 앙페르 법칙은 닫힌 길을 한 바퀴 돌며 (B 의 길 방향 성분) × (토막 길이)를 더한 합이 μ₀ × (길이 감싼 전류)라고 했습니다. 감싼 전류는 길을 가장자리로 하는 면을 뚫는 전류의 합이고, 어떤 면을 잡아도 같은 값이 나온다고 한 까닭은 정상 전류가 어디에도 쌓이지 않아서 면 사이로 들어간 전류와 나간 전류가 같기 때문이었습니다(16장 §3 의 마디의 규칙). 이 까닭이 깨지는 곳이 있습니다. 축전기를 충전하는 회로입니다.</p>
+<p>같은 둥근 판 둘(반지름 R, 넓이 A = π R²)이 간격 d 로 마주 서 있고, 20장 §2 에서 전류가 전압보다 앞서던 그 교류 축전기처럼 전원이 전하를 도선으로 한 판에서 다른 판으로 밀어 옮깁니다. 전하는 도선을 따라 판에 들어가고 나올 뿐 판 사이의 빈 곳을 건너지 않습니다. 도선 하나를 감싼 반지름 <span id="n1rw"></span> cm 의 작은 원을 길로 잡고 앙페르 법칙을 씁니다. 원 위의 B 는 18장 §3 의 곧은 도선의 식 μ₀ i ÷ (2π r) 이어서 한 바퀴 합은 μ₀ i 입니다. 이 값은 B 를 재면 정해지는 값이고, 아래 논의로 바꿀 수 없습니다.</p>
+<p>이제 이 길을 가장자리로 하는 면을 두 가지로 잡습니다. <b>면 S1</b> 은 원 안을 판판하게 메운 원판입니다. 도선이 이 면을 뚫고 지나가므로 감싼 전류는 i 입니다. <b>면 S2</b> 는 같은 원을 가장자리로 하되 주머니처럼 부풀려 한쪽 판을 지나 두 판 사이를 가로지르는 면입니다. 판 사이는 비어 있고 전하가 건너지 않으니 S2 를 뚫는 전류는 0 입니다. 같은 길, 같은 B, 같은 합인데 오른쪽이 i 가 되기도 하고 0 이 되기도 합니다. 둘 중 하나는 틀렸고, 합은 B 를 재어 정해지는 값이니 고쳐야 할 것은 오른쪽(감싼 전류를 세는 쪽)입니다. S2 위에는 전류가 없지만 아무것도 없지는 않습니다. 변하는 전기장이 있습니다.</p>
+<p>그 전기장을 셉니다. 판 사이의 장은 판 위의 전하 q 에서 E = q ÷ (ε₀ A) 입니다(14장 §7 의 평면 전하와 15장 §6 의 축전기, 가장자리에서 새는 장은 무시). S2 가 판 사이를 가로지르니 S2 를 뚫는 전기선속(14장 §2)은 Φ<sub>E</sub> = E A = q ÷ ε₀ 입니다. 전하 q 는 전류 i 의 비율로 늘고(16장 §1 의 전류), 그러므로 ΔΦ<sub>E</sub> ÷ Δt = i ÷ ε₀ 입니다. 따라서 ε₀ × ΔΦ<sub>E</sub> ÷ Δt 는 S2 에서 빠진 전류와 정확히 같은 크기입니다. 이 장의 첫 이름이 여기서 나옵니다. 이 양을 <b>변위 전류</b>(displacement current)라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">변위 전류</span>
+  <math display="block"><mrow><msub><mi>I</mi><mtext>변위</mtext></msub><mo>=</mo><msub><mi>ε</mi><mn>0</mn></msub><mo>&#x2062;</mo><mfrac><mrow><mi>Δ</mi><msub><mi>Φ</mi><mi>E</mi></msub></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">면을 뚫는 전기선속이 변하는 비율에 ε₀ 를 곱한 값입니다. 전하가 움직이는 전류가 아니라 변하는 전기장입니다. 「전류」라는 이름은 약속입니다. 앙페르 법칙의 오른쪽에서 도선 속 전류와 같은 자리에 같은 단위(A)로 들어가기 때문에 이름을 빌렸고, 단위가 같은 것은 이 항을 S2 에서 빠진 전류와 같게 맞춘 결과이지 따로 얻은 증거가 아닙니다(이름의 유래는 맥스웰이 이 양을 전기가 조금 밀려 옮겨 가는 것, 곧 「변위」로 읽은 데 있고, 오늘은 이름만 남았습니다). 도선 속을 흐르는 전류(감싼 전류)와 가르려고 아래 첨자를 붙입니다.</span></span>
+</div>
+<p>앙페르 법칙의 오른쪽에 이 항을 더하면 S1 에서는 (i) + (0), S2 에서는 (0) + (i)가 되어 어느 면을 잡아도 같습니다. 고친 법칙은 아래입니다.</p>
+<div class="eq">
+  <span class="eqlab">앙페르–맥스웰 법칙</span>
+  <math display="block"><mrow><munder><mo>∑</mo><mtext>닫힌 길의 토막</mtext></munder><msub><mi>B</mi><mtext>길</mtext></msub><mo>&#x2062;</mo><mi>Δ</mi><mi>s</mi><mo>=</mo><msub><mi>μ</mi><mn>0</mn></msub><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><msub><mi>I</mi><mtext>감싼</mtext></msub><mo>+</mo><msub><mi>ε</mi><mn>0</mn></msub><mo>&#x2062;</mo><mfrac><mrow><mi>Δ</mi><msub><mi>Φ</mi><mi>E</mi></msub></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac><mo stretchy="false">)</mo></mrow></mrow></math>
+  <span class="note"><span style="display:block">좌변은 18장 §5 의 닫힌 길 위의 합이고, 우변의 첫 항은 길을 가장자리로 하는 면을 뚫는 도선 속 전류, 둘째 항은 같은 면을 뚫는 전기선속이 변하는 비율(변위 전류)입니다. 전류가 변하지 않으면 둘째 항이 0 이어서 18장의 법칙 그대로입니다.</span></span>
+</div>
+<p><b>이 항의 지위를 분명히 해 둡니다.</b> 이 항을 더하는 것은 새 법칙을 받아들이는 일입니다. 근거를 둘로 갈라 말해야 정직합니다. 1) 맥스웰이 이 항을 더한 이유는 위의 모순을 없애는 것이었습니다. 그것은 앙페르 법칙의 오른쪽에서 모자라는 몫을 한 항으로 채우는 가장 단순한 고침이고, 다른 고침이 불가능하다는 말이 아니므로 그것만으로는 증거가 되지 못합니다. 2) 이 항이 있을 때에만 나오는 예언이 있고, 그 예언이 따로 잰 값과 맞을 때 고침이 옳았다고 판가름됩니다. 그 예언이 §3 에서 만날 파동의 속력입니다. 아래 실험 1 은 이 항을 쓰면 위 모순이 사라진다는 계산 장부를 보여 줄 뿐이고, 항이 자연에서 맞다는 증거가 아닙니다.</p>
+
+<div class="lab" id="Lab1">
+  <p class="labtitle">실험 1 · 충전 중인 축전기 — 같은 길, 두 면</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(전류 꼭짓점 값 I<sub>0</sub> = <span id="n1a"></span> mA, 진동수 f = <span id="n1f"></span> kHz, 판 반지름 R = <span id="n1R"></span> cm, 간격 d = <span id="n1d"></span> mm)에서 오른쪽 위 그래프의 실선(도선 전류 i)과 점선(변위 전류 I<sub>변위</sub>)이 어느 때나 같은 자리에 겹칩니다. 읽기 칸의 「면 S1」 줄은 방금 지난 한 조각(위상 1°)의 도선 전류(그 조각 가운데 시각의 i), 「면 S2」 줄은 같은 조각의 전도 전류 0 에 변위 전류 I<sub>변위</sub> 를 더한 값이고 둘이 같습니다. 위 줄의 「지금 i」는 그 조각이 끝난 시각의 값이어서 반 조각(0.5°)만큼 어긋나 있으니, 두 줄의 i 가 끝자리에서 다른 것은 고장이 아닙니다. 판 사이 E 의 꼭짓점 값은 <span id="n1E0"></span> 입니다.</li>
+      <li>판 반지름 막대를 <span id="n1R2"></span> cm 로 키우면 판 넓이가 <span id="n1k"></span> 배가 되어 E 의 꼭짓점 값이 <span id="n1E2"></span> 로 줄지만, 실선과 점선은 여전히 겹칩니다. 변위 전류는 판 크기에 상관없이 도선의 전류와 같습니다. 판 가장자리(r = R)의 B 는 <span id="n1B0"></span> nT 에서 <span id="n1B2"></span> nT 로 줄어듭니다.</li>
+      <li>간격 d 를 <span id="n1d2"></span> mm 로 늘려도 E 와 변위 전류는 그대로이고 판 사이 전압(E × d)만 <span id="n1k3"></span> 배가 됩니다. 판 사이 B 는 d 와 상관이 없습니다.</li>
+      <li>재는 반지름 r 막대를 움직이면 아래 그래프의 점이 따라갑니다. r 가 판 반지름 R = <span id="n1Rb"></span> cm 보다 작은 곳에서는 B 가 r 에 비례하고, 큰 곳에서는 1 ÷ r 로 줄어듭니다. r = R 에서 두 식이 같은 값(<span id="n1B3"></span> nT, 전류 꼭짓점 값일 때)을 줍니다.</li>
+    </ol></div>
+  <canvas id="c1" aria-label="왼쪽에는 두 둥근 판과 도선, 도선을 감싼 작은 원, 원을 가장자리로 하는 면 S1 과 판 사이를 지나는 면 S2 그림, 오른쪽 위에는 도선 전류와 변위 전류가 시간에 따라 같은 모양으로 출렁이는 곡선과 판 사이 전기장 곡선, 오른쪽 아래에는 축 둘레의 거리에 따른 자기장의 크기 곡선이 있다"></canvas>
+  <div class="ctrl"><label for="a1">전류 꼭짓점 값 I<sub>0</sub> (mA)</label><input type="range" id="a1" min="10" max="50" step="5" value="40"><output id="a1o"></output></div>
+  <div class="ctrl"><label for="f1">진동수 f (kHz)</label><input type="range" id="f1" min="100" max="400" step="50" value="100"><output id="f1o"></output></div>
+  <div class="ctrl"><label for="R1">판 반지름 R (cm)</label><input type="range" id="R1" min="4" max="10" step="1" value="5"><output id="R1o"></output></div>
+  <div class="ctrl"><label for="d1">판 간격 d (mm)</label><input type="range" id="d1" min="1" max="5" step="1" value="2"><output id="d1o"></output></div>
+  <div class="ctrl"><label for="r1">재는 반지름 r (cm)</label><input type="range" id="r1" min="1" max="15" step="0.5" value="3"><output id="r1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p1b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p1c">↺ 처음으로</button>
+    <button type="button" id="p1d">처음 값으로 (40 mA, 100 kHz, 5 cm, 2 mm, 3 cm)</button>
+    <button type="button" id="p1e">판 반지름 10 cm</button>
+    <button type="button" id="p1f">간격 4 mm</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>도선 전류 i (실선)</span>
+    <span><span class="sw" style="background:var(--d)"></span>변위 전류 (점선)</span>
+    <span><span class="sw" style="background:var(--b)"></span>판 사이 E (크기를 맞춰 그린 곡선)</span>
+  </div>
+  <div class="read" id="rd1"></div>
+  <p class="where">전류는 i = I<sub>0</sub> cos ω t 로 흐르고(20장 §2 의 축전기), 판 위 전하는 q = (I<sub>0</sub> ÷ ω) sin ω t 입니다. 판 사이는 진공이고 장은 판 사이에서만 균일하다고 놓습니다(가장자리 장은 무시). 도선을 감싼 작은 원의 반지름은 1.0 cm 로 고정입니다. 공기는 약 3 × 10⁶ V/m 를 넘는 장에서 불꽃이 튀므로 막대 범위는 E 의 꼭짓점 값이 그 아래에 머물도록 잡았습니다. 한 주기를 360 조각으로 잘라 조각마다 전하와 장을 셉니다. 한 칸은 위상 12° 입니다.</p>
+</div>
+
+<div class="qna" data-q="변위 전류는 진짜 전류인가요? 전하가 판 사이를 건너나요?">아닙니다. 전하는 판 사이를 건너지 않습니다. 변위 전류는 변하는 전기장이 B 를 만드는 몫을, 앙페르 법칙의 오른쪽에서 전류와 같은 자리에 같은 단위(A)로 적은 항의 이름입니다. 이름을 빌렸을 뿐 전하가 움직이는 것이 아니어서, 도선 속 전류가 저항에서 내는 열(줄 열, 16장)도 판 사이의 빈 곳에서는 나지 않습니다.</div>
+<div class="qna" data-q="판 가장자리에서 새는 장은 어떻게 하나요?">이 절은 판 사이에서 장이 균일하다고 놓았습니다. 막대 범위에서 판 반지름은 간격의 8 배(4 cm, 5 mm)에서 100 배(10 cm, 1 mm)입니다. 100 배이면 새는 몫이 작지만 8 배이면 눈에 띄는 몫이 됩니다. 그 몫을 넣으면 판 가장자리 근처의 E 와 B 값이 조금 달라지고, 이 장은 그 보정을 하지 않습니다.</div>
+
+<p>실험 1 의 아래 그래프는 판 사이와 바깥의 B 를 같은 법칙으로 셉니다. 축을 중심으로 반지름 r 인 원을 길로 잡으면 축 대칭이어서 B 는 원 위 어디서나 크기가 같고 원의 접선 방향입니다(18장 §5 의 대칭 논증). 이 원이 감싸는 면 중 판 사이를 지나는 원판은 도선 속 전류가 0 이고, 전기선속은 E × (π r²) (r ≤ R 일 때) 또는 E × (π R²) (r &gt; R 일 때)입니다. 앙페르–맥스웰 법칙에서 B × 2π r = μ₀ ε₀ ΔΦ<sub>E</sub> ÷ Δt 이고, ε₀ ΔΦ<sub>E</sub> ÷ Δt 는 전체의 (r ÷ R)² 몫(r ≤ R)이거나 전체(r &gt; R)입니다.</p>
+<div class="eq">
+  <span class="eqlab">판 사이와 바깥의 B</span>
+  <math display="block"><mrow><mi>B</mi><mo>=</mo><mfrac><mrow><msub><mi>μ</mi><mn>0</mn></msub><mo>&#x2062;</mo><mi>i</mi><mo>&#x2062;</mo><mi>r</mi></mrow><mrow><mn>2</mn><mi>π</mi><mo>&#x2062;</mo><msup><mi>R</mi><mn>2</mn></msup></mrow></mfrac><mspace width="1.5em"/><mrow><mo stretchy="false">(</mo><mi>r</mi><mo>≤</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></mrow></math>
+  <math display="block"><mrow><mi>B</mi><mo>=</mo><mfrac><mrow><msub><mi>μ</mi><mn>0</mn></msub><mo>&#x2062;</mo><mi>i</mi></mrow><mrow><mn>2</mn><mi>π</mi><mo>&#x2062;</mo><mi>r</mi></mrow></mfrac><mspace width="1.5em"/><mrow><mo stretchy="false">(</mo><mi>r</mi><mo>&gt;</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></mrow></math>
+  <span class="note"><span style="display:block">바깥에서는 18장 §3 의 곧은 도선 하나의 B 와 같은 식입니다. 가운데가 비어 있어도 바깥의 B 는 전류 i 가 정합니다. r = R 에서 두 식이 같은 값 μ₀ i ÷ (2π R) 을 줍니다.</span></span>
+</div>
+<p>판 사이의 B 를 직접 재는 일은 값이 아주 작아(처음 값의 판 가장자리에서 <span id="n1B4"></span> nT 로 지구 자기장 약 50 μT 의 <span id="n1B5"></span> 분의 1) 어렵습니다. 그래서 이 장은 이 항이 맞는지를 항이 낳는 파동으로 가립니다.</p>
+<div class="bridge">이제 전기와 자기에 관한 법칙이 넷으로 모였습니다. §2 에서 이름을 붙여 한 상자에 모읍니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>이름 — 전기와 자기의 법칙 넷을 한 상자에 모읍니다: 맥스웰 방정식</h2>
+<div class="bridge">앞 절에서 앙페르 법칙이 하나 고쳐졌습니다. 이제 이 자료가 지금까지 쌓은 법칙들을 한 자리에서 보고, 어느 장의 어느 절에서 만든 것인지 확인합니다. 새 법칙은 없고 이름과 정리만 있는 절입니다.</div>
+<p>아래 표의 네 줄이 전기장 E 와 자기장 B 가 지키는 법칙의 전부입니다. 여기에 전하가 장에서 받는 힘(q E + q v × B, 13장 §4 와 17장 §1)을 더한 다섯 가지가 고전 전자기학의 줄거리입니다. 앞의 네 줄을 묶어 <b>맥스웰 방정식</b>(Maxwell's equations)이라 부릅니다. 맥스웰이 이 넷의 모양을 한 번에 정리하고 넷째 줄에 변위 전류를 더했다는 데서 온 이름입니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>법칙</th><th class="l">말로</th><th class="l">조각 합으로</th><th class="l">만든 곳</th></tr>
+<tr><td>가우스(전기)</td><td class="l">닫힌 면을 지나 나오는 전기선속은 안의 전하를 ε₀ 로 나눈 값입니다</td><td class="l">∑ E<sub>수직</sub> Δ A = q ÷ ε₀</td><td class="l">14장 §5</td></tr>
+<tr><td>가우스(자기)</td><td class="l">닫힌 면을 지나 나오는 자기선속은 늘 0 입니다(자기 홀극이 없다는 말입니다, 18장 §8)</td><td class="l">∑ B<sub>수직</sub> Δ A = 0</td><td class="l">18장 §8</td></tr>
+<tr><td>패러데이</td><td class="l">닫힌 길을 뚫는 자기선속이 변하면 그 길을 따라 전기장의 합이 생깁니다</td><td class="l">∑ E<sub>길</sub> Δ s = − Δ Φ<sub>B</sub> ÷ Δ t</td><td class="l">19장 §3, §4</td></tr>
+<tr><td>앙페르–맥스웰</td><td class="l">닫힌 길을 감싼 전류와 변위 전류가 그 길을 따라 B 의 합을 만듭니다</td><td class="l">§1 의 식</td><td class="l">18장 §5 + 이 장 §1</td></tr>
+</table></div>
+<p>넷 중 앞 둘은 장이 어떻게 생긴 채로 있는지를, 뒤 둘은 장이 시간에 따라 어떻게 변하는지를 말합니다. 전하도 전류도 없는 빈 곳에서는 앞 둘이 「들어간 만큼 나온다」는 말로 줄고, 장이 홀로 움직이는 이야기는 뒤 둘이 맡습니다. 패러데이 줄은 변하는 B 가 E 를 만들고, 앙페르–맥스웰 줄은 변하는 E 가 B 를 만든다고 말합니다. 두 줄의 마이너스 부호는 §3 에서 두 장이 돌아가며 서로를 이어 한쪽으로 가는 모양을 만드는 데 쓰입니다.</p>
+<div class="eq">
+  <span class="eqlab">패러데이 법칙 (빈 곳, 조각 합으로)</span>
+  <math display="block"><mrow><munder><mo>∑</mo><mtext>닫힌 길의 토막</mtext></munder><msub><mi>E</mi><mtext>길</mtext></msub><mo>&#x2062;</mo><mi>Δ</mi><mi>s</mi><mo>=</mo><mo>−</mo><mfrac><mrow><mi>Δ</mi><msub><mi>Φ</mi><mi>B</mi></msub></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">19장 §3 의 식입니다. 길을 뚫는 자기선속이 변하는 비율이 길 위 전기장의 합과 맞섭니다.</span></span>
+</div>
+<div class="warn"><b>이 상자가 말하지 않는 것.</b> 넷 중 어느 줄도 파동이 있다고 말하지 않습니다. 파동이 있다는 것은 넷을 함께 쓸 때 따라 나오는 결과이고, 그 결과가 맞는지는 파동의 속력을 재어 보아야 알 수 있습니다. 또 이 넷이 자연에서 맞는다는 증거는 이 장이 아니라 앞 장들의 실험과 이 장 §3 의 속력 견줌에서 옵니다.</div>
+<div class="bridge">이제 두 줄(패러데이, 앙페르–맥스웰)만 가지고 한 줄 위의 장을 짧은 거리와 짧은 시간 조각으로 이어 가 봅니다. 장이 어떻게 움직이는지를 법칙이 정하게 두는 것입니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>두 줄을 조각으로 이어 보면 펄스가 혼자 갑니다 — 속력 1 ÷ √(ε₀ μ₀)</h2>
+<div class="bridge">§2 의 두 줄을 어떻게 쓰는지 먼저 보입니다. 이 절의 물음은 하나입니다. 진공에서 전기장 모양 하나를 놓으면, 두 줄이 그것을 어떻게 움직이는가.</div>
+<p>가장 단순한 장을 놓습니다. x 축 한 줄을 따라서만 장이 변하고, 어느 한 x 에서 y 와 z 방향으로는 장이 같은 면 하나(평면)입니다. 이런 장의 모습이 <b>평면파</b>(plane wave)입니다. 값은 x 와 시간 t 에만 달려 있습니다.</p>
+<p>이 장에서 E 는 y 방향만, B 는 z 방향만 갖는다고 놓는데, 이 모양을 아무렇게나 고른 것은 아닙니다. 가는 방향(x)으로 놓은 얇은 상자(양 끝 면 넓이 A, 두께 Δx)를 전하 없는 곳에 잡으면, 장이 y 와 z 에서는 같으니 옆면으로 나가는 몫과 들어오는 몫이 서로 지워지고 닫힌 면을 나가는 전기선속은 A × (E<sub>x</sub>(x+Δx) − E<sub>x</sub>(x)) 만 남습니다. 가우스 법칙(14장 §5)이 이것을 0 으로 요구하니 가는 방향 성분 E<sub>x</sub> 는 x 에 따라 달라질 수 없습니다. 곧 파동처럼 출렁일 수 없습니다. 자기장도 18장 §8 의 법칙으로 같습니다. 그래서 출렁이는 E 와 B 는 가는 방향에 직각인 성분(y 또는 z)뿐이고, 9장에서 흔들림이 가는 방향에 직각인 파동을 <b>횡파</b>라 불렀으니 이 파동은 횡파입니다. 직각인 방향이 y 와 z 둘이어서 E 를 y 쪽으로 고른 것은 「어느 쪽으로 출렁이는가」를 하나 정한 것이고(그 결과가 §6 의 편광입니다), B 가 z 방향이 되는 것은 아래 두 줄이 정합니다. 두 줄을 이 모양에 쓰려고 얇은 직사각형 길을 하나씩 잡습니다.</p>
+<p><b>패러데이 줄.</b> x–y 면에 놓은 폭 Δx, 높이 h 의 얇은 길입니다. 위 방향 변에서 E 의 합은 h E(x+Δx), 아래 방향 변에서는 −h E(x) 이고 y 방향이 아닌 두 변은 E 가 닿지 않습니다. 합은 h Δ E (Δ E 는 x 에서 x+Δx 까지 E 가 변한 값)입니다. 이 길을 뚫는 자기선속은 B h Δx 이고 그 변화율은 h Δx × Δ B ÷ Δ t 입니다. 두 줄을 맞추면 h Δ E = − h Δx Δ B ÷ Δ t, 곧 <b>Δ E ÷ Δ x = − Δ B ÷ Δ t</b> (앞의 것은 거리에 따른 E 의 기울기, 뒤의 것은 한 곳에서 B 가 시간에 따라 변하는 비율)입니다.</p>
+<p><b>앙페르–맥스웰 줄.</b> x–z 면에 놓은 폭 Δx 의 길에서 같은 계산을 하면 길을 도는 방향 때문에 B 의 합은 − h Δ B 이고, 이 길을 뚫는 전기선속의 변화율은 E h Δx 의 비율이며 전류는 없습니다. 맞추면 <b>Δ B ÷ Δ x = − μ₀ ε₀ × Δ E ÷ Δ t</b> 입니다.</p>
+<div class="eq">
+  <span class="eqlab">한 줄 위의 장이 따르는 두 조각 식</span>
+  <math display="block"><mrow><mfrac><mrow><mi>Δ</mi><mi>E</mi></mrow><mrow><mi>Δ</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><mi>Δ</mi><mi>B</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><mfrac><mrow><mi>Δ</mi><mi>B</mi></mrow><mrow><mi>Δ</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mo>−</mo><msub><mi>μ</mi><mn>0</mn></msub><msub><mi>ε</mi><mn>0</mn></msub><mo>&#x2062;</mo><mfrac><mrow><mi>Δ</mi><mi>E</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">위 줄은 E 의 기울기가 B 를 바꾼다는 말이고, 아래 줄은 B 의 기울기가 E 를 바꾼다는 말입니다. 한쪽의 기울기가 다른 쪽을 시간에 따라 바꾸는 꼴이 서로 돌려 가며 이어집니다.</span></span>
+</div>
+<p>이 두 줄은 짧은 시간 Δt 마다 번갈아 쓸 수 있습니다. 모든 칸에서 먼저 E 의 기울기로 B 를 Δt 만큼 바꾸고, 다음에 새 B 의 기울기로 E 를 Δt 만큼 바꿉니다. 이것을 되풀이하는 것이 아래 실험 2 입니다. 이 계산에는 파동도, 속력도, 빛도 들어 있지 않습니다. 두 줄과 ε₀, μ₀ 두 수, 처음 모양뿐입니다.</p>
+<p><b>무엇이 출렁이는가.</b> 9장의 파동은 줄이나 물이나 공기 같은 <b>매질</b>이 흔들렸습니다. 이 계산에는 줄도 공기도 없고 칸마다 E 와 B 두 값만 있습니다. 가는 것은 물질의 흔들림이 아니라 이 두 값의 모양입니다. 그래서 이 파동은 아무것도 없는 빈 곳에서도 갑니다(9장이 이 장에 맡긴 「매질 없이 가는 파동」의 답입니다). 19세기에는 빛도 「에테르」라는 매질의 흔들림이라고 생각했지만, 두 줄은 그런 것을 필요로 하지 않습니다. 그 생각이 왜 버려졌는지는 26장 「특수상대성」이 다룹니다.</p>
+<h3>식으로 미리 읽어 보기 — 모양이 변하지 않고 가는 펄스라면</h3>
+<p>실험을 보기 전에 두 줄이 무엇을 말할지 어림해 봅니다. 모양이 변하지 않은 채 오른쪽으로 속력 v 로 가는 펄스를 가정합니다. 그러면 한 곳 P 에서 시간이 Δt 지날 때 변하는 값은, 모양을 오른쪽으로 v Δt 밀었을 때와 같습니다. 마이너스 부호는 그림으로 정합니다. 모양이 오른쪽으로 가면 P 에는 시간이 지나면서 P 의 왼쪽에 있던 값이 옵니다. 지금 P 에서 모양이 올라가는 중(기울기가 +)이면 왼쪽 값이 더 낮으니 P 의 값은 줄어듭니다. 그래서 (한 곳에서의 시간 변화율) = − v × (그 순간 모양의 기울기)입니다(왼쪽으로 가는 펄스라면 + v). 이것을 두 줄에 넣습니다. 첫 줄은 E 의 기울기 = v × B 의 기울기, 곧 E = v B (장이 없는 곳에서 0 으로 시작하므로 상수가 없습니다)입니다. 둘째 줄은 B 의 기울기 = μ₀ ε₀ v × E 의 기울기이고 E 의 기울기에 첫 줄을 넣으면 B 의 기울기 = μ₀ ε₀ v² × B 의 기울기입니다. 모양이 있는 곳(기울기 0 이 아닌 곳)에서 이 식이 성립하려면 μ₀ ε₀ v² = 1 이어야 합니다.</p>
+<div class="eq">
+  <span class="eqlab">두 줄이 말하는 속력과 비</span>
+  <math display="block"><mrow><mi>v</mi><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><msub><mi>ε</mi><mn>0</mn></msub><msub><mi>μ</mi><mn>0</mn></msub></mrow></msqrt></mfrac><mspace width="2em"/><mi>E</mi><mo>=</mo><mi>v</mi><mo>&#x2062;</mo><mi>B</mi></mrow></math>
+  <span class="note"><span style="display:block">식에 든 것은 전기장 법칙의 비례 상수 ε₀ (14장 §3 에서 이름을 붙인 진공의 유전율로, 13장의 쿨롱 힘을 재어 정해집니다)와 자기장 법칙의 비례 상수 μ₀ (18장 §7 의 두 도선 사이의 힘으로 정한 수) 둘뿐입니다. 이 둘은 서로 다른 실험에서 따로 정해졌습니다. 오른쪽으로 가는 펄스에서는 E 와 B 의 부호가 같고, 왼쪽으로 가는 펄스에서는 달라서(앞의 어림에서 v 를 −v 로 바꿉니다) 두 장의 부호가 가는 방향을 알려 줍니다.</span></span>
+</div>
+<p>이 어림은 「모양이 변하지 않고 간다」는 가정 위에 서 있으므로 증명이 아니라 예고입니다. 가정이 맞는지는 조각 계산이 가립니다. 조각 계산에는 그 가정이 들어 있지 않고(두 줄과 ε₀, μ₀ 뿐), 아래 실험에서 펄스는 실제로 높이와 폭을 거의 그대로 둔 채 갑니다(읽기 칸의 「모양 유지」 줄이 높이를 처음과 견줍니다). 속력은 펄스의 위치가 거리 1.0 m 를 지나는 데 걸린 시간으로 잽니다. 여기서 펄스의 위치는 칸마다 에너지를 무게로 해 위치를 평균한 값입니다(4장의 질량 중심과 같은 평균에서 질량 자리에 에너지를 넣은 것). 이 장의 모든 속력이 같은 방법입니다. <b>펄스 폭</b>은 종 모양 펄스의 가운데에서 양쪽으로 그만큼 떨어진 자리의 높이가 가운데 높이의 약 0.61 배가 되는 거리입니다(막대로 고릅니다). 줄 양 끝 1.6 m 는 장이 서서히 사라지게 만든 <b>흡수 구간</b>이어서, 펄스가 거기에 들어가면 되돌아오지 않고 사라집니다.</p>
+
+<div class="lab" id="Lab2">
+  <p class="labtitle">실험 2 · 두 줄만으로 장을 이어 가면 — 혼자 가는 펄스</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(펄스 폭 <span id="n2s"></span> cm, 최대 E <span id="n2e"></span> kV/m, ε₀ 배율 <span id="n2me"></span>, μ₀ 배율 <span id="n2mm"></span>, 오른쪽 방향)에서 점선으로 그은 문턱 눈금 사이로 펄스가 오른쪽으로 갑니다. 읽기 칸의 잰 속력 <span id="n2v"></span> m/s 는 식 1 ÷ √(ε μ) = <span id="n2vf"></span> m/s 와 같고, E ÷ B 는 <span id="n2r"></span> m/s 로 이 속력과 같습니다. 이 칸에서 ε μ 는 ε₀ μ₀ 의 배율을 곱한 값입니다. 「모양 유지」 줄은 펄스의 최대 E 가 처음과 같은지를 보입니다.</li>
+      <li>ε₀ 배율을 <span id="n2me2"></span> 로 올리면 속력이 <span id="n2k"></span> 배로 줄고 같은 식 1 ÷ √(ε μ) 가 그대로 맞습니다. E ÷ B 도 새 속력과 같습니다. μ₀ 배율을 바꿔도 같습니다(속력은 두 배율의 곱에만 달려 있습니다).</li>
+      <li>시작 모양을 「왼쪽으로」로 바꾸면 펄스가 왼쪽으로 가고, 읽기 칸의 E 와 B 의 부호가 서로 다릅니다. 「E 만 놓기」에서는 처음에 B 가 0 이고 펄스가 둘로 갈라져 오른쪽과 왼쪽으로 가며, 각각의 최대 E 는 처음의 절반입니다.</li>
+      <li>멈춤 상태에서 「한 칸 앞으로」를 누를 때마다 펄스가 진공 기준 <span id="n2st"></span> 만큼의 시간 동안(조각 12 개) 가고, 조각마다 위의 두 조각 식이 한 번씩 적용됩니다. 멈추면 읽기 칸의 값은 그 순간에서 더 변하지 않습니다.</li>
+    </ol></div>
+  <canvas id="c2" aria-label="가로축은 위치 x, 세로축은 전기장 E 와 속력을 곱한 자기장 곱 v B 를 같은 눈금에 그린 그래프로, 한 줄 위에서 펄스 하나가 오른쪽이나 왼쪽으로 가고 있으며 펄스 양쪽에 속력을 재는 문턱 눈금 네 개가 있다"></canvas>
+  <div class="ctrl"><label for="s2">펄스 폭 (cm)</label><input type="range" id="s2" min="20" max="40" step="5" value="30"><output id="s2o"></output></div>
+  <div class="ctrl"><label for="e2">최대 E (kV/m)</label><input type="range" id="e2" min="1" max="5" step="1" value="3"><output id="e2o"></output></div>
+  <div class="ctrl"><label for="me2">ε₀ 배율</label><input type="range" id="me2" min="0.5" max="4" step="0.5" value="1"><output id="me2o"></output></div>
+  <div class="ctrl"><label for="mm2">μ₀ 배율</label><input type="range" id="mm2" min="0.5" max="4" step="0.5" value="1"><output id="mm2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p2b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p2c">↺ 처음으로</button>
+    <button type="button" id="p2d">처음 값으로 (30 cm, 3 kV/m, 1, 1, 오른쪽)</button>
+    <button type="button" id="p2e" aria-pressed="true">오른쪽으로</button>
+    <button type="button" id="p2f" aria-pressed="false">왼쪽으로</button>
+    <button type="button" id="p2g" aria-pressed="false">E 만 놓기</button>
+    <button type="button" id="p2h">ε₀ 를 4 배로</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>전기장 E (V/m)</span>
+    <span><span class="sw" style="background:var(--b)"></span>v B (같은 눈금, v 는 식의 속력)</span>
+    <span><span class="sw" style="background:var(--d)"></span>속력을 재는 문턱 눈금 (놓은 자리에서 ±1.5 m, ±2.5 m)</span>
+  </div>
+  <div class="read" id="rd2"></div>
+  <p class="where">한 줄은 길이 12 m 이고 양 끝 1.6 m 는 흡수 구간입니다. 칸 폭 2 cm, 시간 조각은 Δt = 0.5 × Δx ÷ v(펄스가 한 조각에 반 칸 가는 시간)이어서 조각 하나는 약 33 ps(10⁻¹² 초의 33 배)입니다. 속력 재기의 문턱은 펄스를 놓은 자리(6.0 m)에서 양쪽으로 1.5 m 와 2.5 m 떨어진 곳(그림의 점선, 눈금 글자는 놓은 자리에서의 거리 +1.5, +2.5, −1.5, −2.5)이고, 통과한 때는 앞뒤 조각 사이를 이어 읽습니다. 펄스 폭 막대는 20 ~ 40 cm 입니다. 20 cm 는 칸 폭(2 cm)의 10 배로 모양을 그릴 수 있는 가장 좁은 폭이고, 50 cm 로 넓히면 놓은 자리에서 반으로 갈라 재는 방법에서 아직 덜 나온 꼬리가 속력 읽기에 남아(조각 크기와 상관없는 몫) 조각 절반 확인의 비가 2.5 ~ 3.6 으로 떨어져 ✓ 기준(3.8 ~ 4.2)을 채우지 못해서 40 cm 까지로 정했습니다. E 의 값은 E 를 놓은 칸과 같은 시각의 값(두 조각 평균)으로, B 의 값은 반 칸 어긋난 자리의 앞뒤 평균으로 읽습니다. 각 칸의 새 값은 두 조각 식의 오른쪽 변이 정합니다.</p>
+</div>
+
+<div class="qna" data-q="식 하나(E = v B)만 보면 E 와 B 는 단위가 다른데 어떻게 같다고 하나요?">E = v B 에서 v 가 속력(m/s)이므로 B(T) 에 m/s 를 곱한 단위가 E 의 단위(V/m)와 같습니다. 그래서 그림에서는 B 가 아니라 속력을 곱한 v B 를 E 와 같은 눈금에 그려 모양이 겹치는지를 봅니다.</div>
+<div class="qna" data-q="두 줄에 「파동」이 들어 있지 않다면 어디서 파동이 나오나요?">한 칸에서 E 가 변하면 옆 칸의 B 가 바뀌고, 바뀐 B 가 다시 처음 칸과 그 옆의 E 를 바꿉니다. 이 주고받음이 한쪽으로 이어지면 모양이 옮겨 가는 것으로 보입니다. 두 줄에 파동이라는 낱말은 없고, 이어 계산해 보면 모양이 옮겨 간다는 것이 결과로 나옵니다.</div>
+
+<h3>이 값은 어느 정도로 믿는가</h3>
+<p>위 일치는 두 줄에서 식이 옳게 나왔다는 점검일 뿐이어서, 「이 파동이 빛이다」를 지지하는 것은 따로 있어야 합니다. 근거는 둘입니다.</p>
+<p>첫째, <b>세 수가 따로 얻어졌습니다.</b> ε₀ 는 전기를 재는 실험(14장 §3 에서 이름을 붙인 값, 13장의 쿨롱 힘과 축전기)에서, μ₀ 는 전류 사이의 힘을 재는 실험(18장 §7)에서 얻은 수이고, 빛의 속력 c 는 천문 관측과 지상의 빛 실험에서 따로 얻은 수입니다. 맥스웰은 1860 년대 초 앞의 두 수로 1 ÷ √(ε₀ μ₀) 를 셈해 그것이 이미 재어 둔 c(약 3 × 10⁸ m/s)에 가깝다는 것을 알아챘고, 그 일치가 「빛이 전자기파」라는 주장을 낳았습니다. 전기와 자기를 재는 실험에서 나온 수가 빛의 속력을 내놓는다는 것은 우연이라 하기 어렵습니다. 순서를 정직하게 적으면, 예언(변위 전류 항에서 나온 속력)이 먼저 있었고 그 값이 재어 둔 빛의 속력과 같다는 것을 알아챈 뒤에 파동 자체를 만들어 확인했습니다. 다만 오늘 c 는 1983 년 미터를 빛이 간 거리로 다시 정의한 뒤 정해진 값(299 792 458 m/s)이고 단위 체계도 ε₀ μ₀ 가 1 ÷ c² 과 맞도록 짜여 있어서, 지금의 일치는 「약속된 수들이 서로 모순되지 않는다」는 점검입니다. 일치가 증거였던 것은 세 수를 따로 재던 때입니다.</p>
+<p>둘째, <b>전기 회로로 만든 파동이 빛의 성질을 보였습니다.</b> 헤르츠는 1880 년대 후반 전기 불꽃 회로(L 과 C 가 작아 진동수 약 100 MHz)로 실제 파동을 만들고 다른 불꽃 간극이 있는 고리로 받았으며, 이 파동이 빛처럼 반사·굴절·회절·간섭·편광 되는 것을 보였습니다. 또 진동수를 알고 금속판에 반사시켜 정상파의 마디 사이 거리로 파장을 재어 속력을 구하니 빛의 속력에 가까웠습니다. 속력 하나가 아니라 빛이 가진 성질이 하나씩 같다는 것이 「빛은 전자기파」의 둘째 근거이고, 그 가운데 편광이 §6 에서 보는 것입니다(E 가 한 방향으로 출렁인다는 것의 증거).</p>
+<p>이 장의 조각 계산이 위 식과 만난다는 것은 두 줄에서 식이 옳게 나왔다는 점검이고, 파동이 자연에서 그 속력으로 간다는 증거는 위 측정들이 가립니다. 또 이 속력이 보는 사람이 움직여도 같은지는 이 장이 답하지 않고 26장 「특수상대성」으로 넘깁니다.</p>
+<div class="bridge">두 줄이 펄스를 혼자 보내는 것을 보았습니다. 이제 전하와 전류가 어떻게 이런 장을 만들어 내는지, 그리고 이 속력이 낯익은 파동의 식과 어떻게 만나는지 §4 에서 봅니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>진동하는 전류가 파동을 냅니다 — 파장, c = f λ, 전자기 스펙트럼</h2>
+<div class="bridge">앞 절은 이미 놓인 펄스를 움직였습니다. 이 절은 장을 만드는 쪽, 곧 시간에 따라 부호가 바뀌는 전류가 장을 어떻게 내보내는지를 봅니다. 20장 마지막 그림의 송신 쪽입니다.</div>
+<p>한 평면 위를 도는 얇은 전류 판(단위 길이당 전류 K, 20장의 교류처럼 K = K₀ sin ω t)을 x = <span id="n4xs"></span> m 에 놓습니다. 18장 §5 의 앙페르 법칙으로 이 판은 양쪽에 B 를 만듭니다. 그런데 K 가 변하니 B 가 변하고, §3 의 패러데이 줄에 따라 이 변하는 B 가 E 를 만들며, 또 변하는 E 가 B 를 만들며 두 쪽이 이어 갑니다. 판에서 멀리 떨어진 곳은 판이 바뀐 지 한참 뒤에야 알게 되는 것이 아래 실험 3 에서 보입니다. 판을 따라 오른쪽으로 갈수록 장의 모양이 늦게 시작해 출렁이는 줄이 되고, 이웃한 마루 사이 거리가 <b>파장</b> λ 입니다(9장 §2 와 같은 말).</p>
+<p>전류가 낸 이 파동도, §3 에서 이미 놓인 펄스가 가는 파동도 E 와 B 가 서로를 만들며 가는 같은 종류입니다. 이런 파동을 통틀어 <b>전자기파</b>(electromagnetic wave)라 부릅니다. 이름은 전기장과 자기장이 함께 가는 파동이라는 뜻이고, 빈 곳(진공)을 가는 전자기파의 속력이 c 입니다.</p>
+<p>판이 만드는 장의 크기를 어림해 둡니다. 판 바로 곁의 B 는 18장 §5 의 앙페르 법칙으로 셉니다. 판을 가로지르는 얇은 직사각형 길(판의 양쪽에 걸쳐 높이 h)을 잡으면 이 길을 뚫는 변위 전류 몫은 길이 얇아 0 이 되고, 길을 한 바퀴 돈 합은 (양쪽 B) × h = μ₀ K h 가 되어 판 한쪽 곁의 B 는 μ₀ K ÷ 2 입니다. 그 곁에서 파동은 바깥으로 가니 E = c B (§3 의 E = v B 에서 v = c)이고, 곧 최대 E 는 μ₀ c K₀ ÷ 2 쯤입니다. 아래 읽기 칸에 이 식 값을 참고로 둡니다.</p>
+<p>9장 §2 는 파동이 가는 속력과 진동수와 파장이 v = f λ 라고 했습니다. 이 파동의 v 는 앞 절의 식이 정하고(진공에서 c) f 는 판의 진동수이니, 파장은 λ = c ÷ f 로 정해집니다. 실험 3 은 파장을 마루 사이 간격으로 직접 재서 c = f λ 가 식 1 ÷ √(ε₀ μ₀) 와 만나는지 봅니다. 앞 절과 달리 이 속력은 두 줄에서 곧바로 구한 것이 아니라 <b>마루 사이 거리</b>라는 다른 방법으로 잰 값이어서, 두 길이 만나면 ✓ 가 가리키는 바가 늘어납니다.</p>
+
+<div class="lab" id="Lab3">
+  <p class="labtitle">실험 3 · 진동하는 전류 판이 내는 파동</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(진동수 f = <span id="n3f"></span> MHz, K₀ = <span id="n3k"></span> A/m)에서 판(주황 점선)을 중심으로 파동이 양쪽으로 퍼지고, 마루가 오른쪽으로 갑니다. 한 주기가 지나는 동안 마루는 한 파장 <span id="n3l"></span> m 만큼 가고, 읽기 칸의 f × λ = <span id="n3c"></span> m/s 는 식 1 ÷ √(ε₀ μ₀) 와 같습니다.</li>
+      <li>진동수를 <span id="n3f2"></span> MHz 로 두 배 올리면 파장이 <span id="n3l2"></span> m 로 절반이 되고 f × λ 는 그대로입니다. 진동수가 높을수록 같은 길이에 마루가 더 많이 들어갑니다.</li>
+      <li>K₀ 를 <span id="n3K2"></span> A/m 로 두 배 키우면 파동의 세기(최대 E)도 거의 두 배(<span id="n3Em1"></span> V/m → <span id="n3Em2"></span> V/m)로 커지고 파장은 그대로입니다. 읽기 칸의 최대 E 는 식 μ₀ c K₀ ÷ 2 (처음 값에서 <span id="n3E"></span> V/m)와 비슷하게 나옵니다.</li>
+      <li>「파원 끄기」를 누르면 판이 멈춘 뒤에도 이미 나온 파동이 그대로 오른쪽으로 가며, 판을 떠난 장이 판 없이 혼자 간다는 것이 보입니다. 읽기 칸의 값은 켜 둔 채 잰 값입니다.</li>
+    </ol></div>
+  <canvas id="c3" aria-label="가로축은 위치 x, 세로축은 전기장 E 와 c 를 곱한 자기장 c B 를 같은 눈금에 그린 그래프로, 주황 점선으로 표시된 전류 판에서 사인 모양의 파동이 퍼져 나가며 마루 사이 거리 파장이 화살표로 표시되어 있다"></canvas>
+  <div class="ctrl"><label for="f3">진동수 f (MHz)</label><input type="range" id="f3" min="150" max="600" step="50" value="300"><output id="f3o"></output></div>
+  <div class="ctrl"><label for="k3">판 전류 K₀ (A/m)</label><input type="range" id="k3" min="0.1" max="0.5" step="0.05" value="0.25"><output id="k3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p3b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p3c">↺ 처음으로</button>
+    <button type="button" id="p3d">처음 값으로 (300 MHz, 0.25 A/m)</button>
+    <button type="button" id="p3e" aria-pressed="false">파원 끄기</button>
+    <button type="button" id="p3f">진동수 두 배</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>전기장 E (V/m)</span>
+    <span><span class="sw" style="background:var(--b)"></span>c B (같은 눈금)</span>
+    <span><span class="sw" style="background:var(--d)"></span>전류 판 (x = 2.2 m)</span>
+  </div>
+  <div class="read" id="rd3"></div>
+  <p class="where">한 줄은 12 m, 양 끝 1.6 m 는 흡수 구간입니다. 칸 폭 2 cm, 시간 조각 Δt = 0.5 × Δx ÷ c. 판의 세기는 처음 두 주기 동안 부드럽게 올라갑니다. 파장은 3.5 m ~ 10.2 m 구간의 마루 자리를 위아래 세 점으로 이어 구한 뒤 이웃한 마루 사이 평균을 취합니다. 읽기 칸의 값은 같은 조건을 처음부터 따로 돌려 파동이 측정 구간을 한 번 채운 때에 읽은 것입니다. 그림 위 화살표의 λ 는 지금 그림에서 이웃한 마루 두 개 사이이고, 읽기 칸에 따로 적습니다. 에너지 줄은 측정 구간(3.5 ~ 10.2 m)에 쌓인 에너지의 변화와 들어온 양에서 나간 양을 뺀 값을 견줍니다. 쌓인 에너지는 칸마다의 값에서, 흐름은 측정 구간 양 끝 두 칸의 값에서 나와 서로 다른 길입니다.</p>
+</div>
+<div class="qna" data-q="판 한 장이 어떻게 양쪽으로 똑같이 파동을 내나요?">판은 x 에 대해 대칭이어서 두 방향이 같습니다. 오른쪽에서는 E 와 B 의 부호가 같고 왼쪽에서는 다릅니다(§3). 그림은 오른쪽만 크게 보이도록 왼쪽 끝을 흡수 구간으로 처리했습니다.</div>
+<div class="qna" data-q="이 계산은 판이 무한히 넓어서 쓸 수 있는 것 아닌가요? 실제 안테나는요?">그렇습니다. 판이 무한히 넓은 평면이어서 장이 x 에만 달려 있게 된 것이고, 실제 안테나가 내는 파동은 멀리서 모양이 바뀌며 퍼집니다(방향마다 세기가 다르고 거리에 따라 약해짐). 이 장은 그 퍼짐을 다루지 않고, 파동의 속력·파장·에너지 같은 가장 단순한 모습만 봅니다.</div>
+
+<h3>속력, 진동수, 파장 — 전자기 스펙트럼</h3>
+<p>c = f λ 라면 진동수가 정해지면 파장도 정해집니다. 진동수(또는 파장)의 차례로 전자기파 전체를 줄 세운 것을 <b>전자기 스펙트럼</b>(electromagnetic spectrum)이라 부릅니다. 아래 표는 같은 현상이 진동수 어디에서나 이어진다는 것을 보입니다. 같은 파동이고, 사람의 눈이 보는 좁은 띠(가시광)만 우리가 「빛」이라 부릅니다. 이름은 모두 진동수(또는 파장)로 갈라 붙인 것입니다. 파장은 아래 열에서 c ÷ f 로 계산한 값입니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>이름</th><th class="l">진동수 f (Hz)</th><th class="l">파장 λ = c ÷ f</th><th class="l">주로 만드는 것</th></tr>
+<tr><td>교류 송전</td><td class="l" id="t4f1"></td><td class="l" id="t4l1"></td><td class="l">발전소의 전류(20장)</td></tr>
+<tr><td>AM 라디오</td><td class="l" id="t4f2"></td><td class="l" id="t4l2"></td><td class="l">안테나 속의 진동 전류</td></tr>
+<tr><td>FM 라디오</td><td class="l" id="t4f3"></td><td class="l" id="t4l3"></td><td class="l">안테나 속의 진동 전류</td></tr>
+<tr><td>와이파이</td><td class="l" id="t4f4"></td><td class="l" id="t4l4"></td><td class="l">회로 속의 진동 전류</td></tr>
+<tr><td>적외선(열복사)</td><td class="l" id="t4f5"></td><td class="l" id="t4l5"></td><td class="l">물질 속 원자의 진동(11장)</td></tr>
+<tr><td>가시광(초록)</td><td class="l" id="t4f6"></td><td class="l" id="t4l6"></td><td class="l">원자 속 전자의 변화</td></tr>
+<tr><td>X 선</td><td class="l" id="t4f7"></td><td class="l" id="t4l7"></td><td class="l">빠른 전자가 갑자기 멈출 때</td></tr>
+</table></div>
+<p>20장과 16장이 쓴 「천천히」 기준(회로 안의 변화가 신호가 회로를 가로지르는 시간보다 훨씬 느릴 것)이 왜 그런지, 그리고 언제 무너지는지가 위 표에서 읽힙니다. 16장 §7 은 전기 신호가 회로를 가로지르는 데 빛이 그 길을 가는 시간 정도가 걸린다고 했고 그 까닭을 이 장에 맡겼습니다. 까닭은 이렇습니다. 도선 속 전류가 바뀌어도 그 변화를 먼 곳의 전하가 아는 것은 장이 파동으로 c 의 속력으로 퍼져 간 뒤이기 때문입니다. 길이 1 m 의 회로를 신호가 지나는 데 걸리는 시간 L ÷ c 는 <span id="n4tc"></span> ns 입니다. 60 Hz 의 한 주기 안에서 그 시간은 한 주기의 <span id="n4r1"></span> 에 지나지 않아 회로 곳곳이 같은 순간의 전압이라 해도 틀리지 않습니다. 100 MHz(FM)에서는 파장이 <span id="n4l3"></span> m 로 회로 크기와 비슷해, 같은 순간 도선 양 끝의 전압이 다르고 회로는 순간마다 고리 규칙으로 못 풉니다. 변하는 전기장이 B 를 만드는 효과(§1)가 더해지는 영역입니다. 20장 §4 의 라디오가 신호를 받는 일도 같은 모양입니다. 방송국의 진동 전류가 낸 파동이 안테나에 닿으면, 파동의 E 가 안테나 속 전하를 흔들어(13장의 힘 q E) 안테나 안에 같은 진동수의 진동 전류를 만듭니다. 그 신호를 20장의 공명 회로가 골라 받는 것입니다.</p>
+<p>11장의 복사(물체가 빛으로 열을 내보내는 일)가 전자기파임도 여기서 이어집니다. 뜨거운 물체 속의 전하가 열 운동으로 흔들리며 진동하는 전류처럼 파동을 내보내는 것입니다. 온도 T 에 따라 세기가 T⁴ 로 늘어나는 까닭은 이 장이 아니라 24장에서 다룹니다.</p>
+<div class="bridge">파동이 판을 떠나 혼자 가는 것을 보았습니다. 이 파동에는 무엇이 실려 가는지를 §5 에서 따집니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>장은 에너지와 운동량을 나릅니다 — 에너지 흐름, 세기, 복사압</h2>
+<div class="bridge">15장 §10 과 19장 §8 은 ½ ε₀ E² 와 B² ÷ (2 μ₀) 를 에너지를 <b>셀 수 있는 식</b>이라고만 하고, 그 에너지가 장 속에 <b>있다고 읽어도 되는지</b>는 이 장으로 미뤘습니다. 13장도 장이 계산 도구인지 실재인지를 남겼습니다. 이 절이 처음으로 그 물음에 답합니다.</div>
+<p><b>물음.</b> 햇빛은 태양에서 지구까지 오는 데 <span id="n5tt"></span> 이 걸립니다(거리 1.496 × 10¹¹ m 를 c 로 나눈 값). 그동안 햇빛이 실은 에너지는 태양에도 지구에도 없고, 아무 물체도 없는 빈 곳을 건너는 중입니다. 에너지는 사라지거나 생기지 않으니 그 사이 그 에너지가 있을 자리는 장뿐입니다. 장이 정말 그만한 에너지를 나르는지, 그리고 운동량도 나르는지를 이 절에서 잽니다.</p>
+<p><b>에너지.</b> 한 칸의 에너지는 전기장 몫과 자기장 몫의 합 u = ½ ε₀ E² + B² ÷ (2 μ₀) 입니다. 파동에서는 E = c B 이므로 B² ÷ (2 μ₀) = E² ÷ (2 μ₀ c²) = ½ ε₀ E² (c² = 1 ÷ (ε₀ μ₀) 이므로)이고, 두 몫이 똑같이 절반씩입니다. 이것은 실험 2 의 읽기 칸에서 u<sub>E</sub> 와 u<sub>B</sub> 를 따로 재어 확인합니다. 에너지가 파동과 함께 가므로, 한 면(넓이 1 m²)을 1 초에 지나는 에너지는 길이 c × 1 s 안에 든 에너지와 같아 <b>S = u c</b> 입니다. 이 양이 <b>에너지 흐름</b>(energy flux)이고 9장 §9 의 소리의 세기와 같은 꼴입니다(단위 W/m²). E = c B 를 쓰면 S = ε₀ c E² = E B ÷ μ₀ 입니다.</p>
+<div class="eq">
+  <span class="eqlab">에너지 흐름 (파동 하나)</span>
+  <math display="block"><mrow><mi>S</mi><mo>=</mo><mi>u</mi><mo>&#x2062;</mo><mi>c</mi><mo>=</mo><msub><mi>ε</mi><mn>0</mn></msub><mo>&#x2062;</mo><mi>c</mi><mo>&#x2062;</mo><msup><mi>E</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mi>E</mi><mo>&#x2062;</mo><mi>B</mi></mrow><msub><mi>μ</mi><mn>0</mn></msub></mfrac></mrow></math>
+  <span class="note"><span style="display:block">사인 모양일 때 sin² 의 평균이 ½ 이므로(20장 §1) 평균은 S<sub>평균</sub> = ½ ε₀ c E₀² 입니다(E₀ 는 꼭짓점 값). 방향은 E × B 가 가리키는 쪽입니다(17장 §2).</span></span>
+</div>
+<p>실험 3 의 읽기 칸 「에너지 장부」 줄은 이 흐름 식이 맞는지 점검합니다. 측정 구간의 에너지 변화를 장 값에서 합한 것과, 입구에서 들어온 양에서 출구로 나간 양을 흐름 E B ÷ μ₀ 의 시간 합으로 구한 것이 같은지입니다.</p>
+
+<p><b>운동량 — 힘으로 셉니다.</b> 파동이 어떤 물체에 닿아 에너지를 흡수한다고 합시다. 물체 속의 전하는 E 에 밀려 E 쪽으로 속력 v 를 얻습니다(13장의 힘 q E, 전하는 c 에 비해 아주 느리다고 봅니다). E 가 그 전하에 해 주는 일률은 q E v(3장의 일률)이고, 이 몫들을 모두 더한 것이 물체가 흡수한 에너지의 일률입니다. 그런데 이 전하는 B 안에서 움직이므로 17장 §1 의 힘 q v B 도 받습니다. 방향은 v × B 이고(양전하는 E 쪽, 전자는 반대쪽으로 움직이지만 q v 의 방향은 어느 쪽이든 E 쪽입니다), 그 방향은 E × B, 곧 위에서 에너지가 흐른다고 한 파동의 가는 방향입니다(17장 §2). 크기는 B = E ÷ c 이므로 q v B = q v E ÷ c = (q E v) ÷ c 입니다. 곧 전하 하나가 가는 방향으로 받는 힘은 그 전하가 받는 일률의 1 ÷ c 배이고, 모두 더하면 <b>가는 방향의 힘 = 흡수한 일률 ÷ c</b> 입니다. 힘은 단위 시간에 받는 운동량(4장)이므로, 에너지 U 를 흡수하면 운동량 <b>p = U ÷ c</b> 를 받습니다. 4장의 운동량은 질량 × 속도이고 닫힌 계 안에서 합이 변하지 않는 양이었습니다. 그 성질을 지키려면 벽이 얻은 운동량만큼 잃은 쪽이 있어야 하고, 잃은 쪽은 질량이 없는 파동(장)뿐입니다. 질량 없는 것이 운동량을 갖는 더 깊은 까닭은 26장 「특수상대성」이 보입니다.</p>
+<p>이 파동이 닿은 면에 주는 압력(단위 넓이당 힘)을 <b>복사압</b>(radiation pressure)이라 합니다. 완전히 흡수하는 면이 단위 시간에 받는 운동량은 흡수한 에너지 ÷ c 이므로 압력은 P = S ÷ c 입니다(S 는 에너지 흐름). 완전히 반사하는 거울은 들어온 운동량을 같은 크기로 되돌려 보내므로 두 배, P = 2 S ÷ c 이고, 반사율이 r (0 이면 흡수, 1 이면 거울)인 면은 P = (1 + r) S ÷ c 입니다. 지구 가까이에서 햇빛의 S 는 <span id="n5S2"></span> W/m² 입니다(태양 상수: 지구 대기 바로 위에서 햇빛에 수직인 면이 받는 에너지 흐름을 위성으로 잰 측정값). 그러면 흡수하는 면에는 <span id="n5Pa"></span> μPa, 거울에는 <span id="n5Pm2"></span> μPa 입니다.</p>
+
+<div class="lab" id="Lab4">
+  <p class="labtitle">실험 4 · 펄스가 거울에 부딪히면 — 복사압</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(최대 E <span id="n5e"></span> kV/m, 폭 <span id="n5s"></span> cm)에서 펄스가 오른쪽 거울(완전한 도체, 오른쪽 끝)에 부딪혀 되돌아옵니다. 읽기 칸 「벽이 받은 충격량」은 <span id="n5p"></span> 이고 이것은 펄스 에너지 U 를 c 로 나눈 값 U ÷ c 의 <span id="n5k"></span> 배입니다. 곧 되튕겨 나올 때 장이 가진 운동량은 처음과 크기가 같고 방향이 반대이므로, 벽은 처음 운동량의 두 배를 받습니다.</li>
+      <li>최대 E 를 <span id="n5e2"></span> kV/m 로 올리면 에너지 U 가 <span id="n5u2"></span> 배, 벽이 받은 충격량도 같은 배로 늘고 비율은 그대로입니다.</li>
+      <li>반사율 r 막대를 0(완전 흡수)으로 내리면 아래 「식으로 센」 줄의 압력이 거울의 절반이 됩니다. 이 줄은 조각 계산이 아니라 식 (1 + r) S ÷ c 로 센 값이고, r = 1 에서는 위 거울 계산의 2 U ÷ c 와 같은 값이 됩니다.</li>
+      <li>햇빛 세기 <span id="n5S"></span> W/m² 에서 거울 판의 압력은 <span id="n5Pm"></span> μPa 로 대기압 101 325 Pa 의 <span id="n5at"></span> 분의 1 입니다. 판 넓이를 <span id="n5A2"></span> m² 로 키우면 힘이 <span id="n5F2"></span> μN 가 됩니다.</li>
+    </ol></div>
+  <canvas id="c4" aria-label="가로축은 위치 x, 세로축은 전기장 E 와 c 를 곱한 자기장 c B 를 같은 눈금에 그린 그래프로, 펄스가 오른쪽 끝의 거울에 부딪혀 되돌아오며 거울이 받는 힘을 시간에 따라 쌓아 가는 눈금이 오른쪽 위에 있다"></canvas>
+  <div class="ctrl"><label for="e4">최대 E (kV/m)</label><input type="range" id="e4" min="1" max="5" step="1" value="3"><output id="e4o"></output></div>
+  <div class="ctrl"><label for="s4">펄스 폭 (cm)</label><input type="range" id="s4" min="20" max="50" step="5" value="30"><output id="s4o"></output></div>
+  <div class="ctrl"><label for="r4">반사율 r (식으로 센 줄)</label><input type="range" id="r4" min="0" max="1" step="0.25" value="1"><output id="r4o"></output></div>
+  <div class="ctrl"><label for="a4">판 넓이 A (m², 식으로 센 줄)</label><input type="range" id="a4" min="1" max="100" step="1" value="1"><output id="a4o"></output></div>
+  <div class="btns">
+    <button type="button" id="p4a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p4b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p4c">↺ 처음으로</button>
+    <button type="button" id="p4d">처음 값으로 (3 kV/m, 30 cm, 1, 1 m²)</button>
+    <button type="button" id="p4e">반사율 0 으로</button>
+    <button type="button" id="p4f">판 넓이 100 m²</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>전기장 E (V/m)</span>
+    <span><span class="sw" style="background:var(--b)"></span>c B (같은 눈금)</span>
+    <span><span class="sw" style="background:var(--p)"></span>벽이 받은 충격량 (U ÷ c 에 대한 비)</span>
+  </div>
+  <div class="read" id="rd4"></div>
+  <p class="where">한 줄은 9 m 이고 칸 폭은 4 cm(절반 조각은 2 cm)입니다. 오른쪽 끝이 완전한 도체 거울(그 지점에서 E = 0)이며 왼쪽 끝은 흡수 구간입니다. 벽의 힘은 도체 겉면 전류가 받는 힘으로, 겉면 바로 앞 B 로 센 B² ÷ (2 μ₀)(단위 넓이당)를 시간 조각마다 쌓은 것입니다. 장의 운동량은 칸마다 ε₀ E B 를 더한 것입니다(17장 §2 의 E × B 방향). 두 값은 다른 칸에서 다른 식으로 나왔고, 합계가 맞는지가 ✓ 의 내용입니다. 이 실험의 어긋남은 조각을 절반으로 하면 16 배로 줄어듭니다. 같은 펄스에서 폭을 두 배로 해도 16 배로 줄어서(폭 20 cm 와 40 cm 의 어긋남을 견주어 보세요) 어긋남은 (칸 폭 ÷ 펄스 폭) 의 네제곱을 따릅니다. 앞뒤 값을 평균하는 방법이 낳는 제곱 몫이 펄스 전체를 더하는 합에서는 서로 지워지고 그다음 몫이 남는다고 읽습니다. 이 장은 그 지워짐을 증명하지 않고 잰 값으로 쓰며, 그래서 이 실험의 ✓ 는 비가 16 의 5 % 이내(15.2 ~ 16.8)일 때입니다. 펄스 폭 막대는 20 ~ 50 cm 입니다. 20 cm 는 칸 폭(4 cm)의 5 배로 모양을 그릴 수 있는 가장 좁은 폭이고, 50 cm 는 꼬리가 왼쪽 흡수 구간에 닿지 않는 가장 넓은 폭입니다. 계산은 펄스가 거울에서 완전히 떨어진 뒤(되돌아온 펄스의 중심이 펄스 폭의 6 배 이상 떨어진 때)에 끝납니다. 아래 「식으로 센」 줄은 조각 계산이 아닙니다.</p>
+</div>
+<div class="qna" data-q="벽이 받은 힘을 어떻게 아나요? 벽이 전하와 전류로 되어 있어서 그런가요?">거울은 도체여서 겉면에 전류(K = B ÷ μ₀ 쪽)가 한 겹 흐르며 안쪽의 장을 0 으로 지웁니다. 그 겉면 전류가 장에서 받는 힘(17장 §5 의 B 와 전류의 힘)을 합한 값이 벽이 받는 힘이고, 겉면에서 B 가 안과 밖 값의 평균이므로 단위 넓이당 B² ÷ (2 μ₀) 가 됩니다. 이것을 시간 조각마다 쌓은 것이 읽기 칸의 충격량입니다.</div>
+
+<p><b>실험 4 가 견주는 것.</b> 칸 하나가 가진 운동량은 그 칸의 에너지 ÷ c = ε₀ E² ÷ c = ε₀ E B (E = c B 이므로)입니다. E 와 B 가 겹쳐 있는 곳에서도 쓰도록 실험은 칸마다 ε₀ E B 를 더합니다. 그리고 거울이 받은 충격량은 이것과 다른 길로 셉니다. 거울 겉면 전류가 B 에서 받는 힘(17장 §5)을 시간으로 쌓습니다. 장이 잃은 운동량과 벽이 얻은 충격량이 둘 다 2 U ÷ c 에서 만나면, 「에너지를 U 만큼 실은 파동은 운동량 U ÷ c 를 실었다」는 위의 힘 논증이 거울에서도 맞고 벽이 얻은 만큼 장이 잃었다는 뜻입니다(거울은 되튕기므로 2 배, 완전히 흡수하는 벽이라면 U ÷ c 입니다).</p>
+<div class="key"><b class="h">13장·15장·19장이 남긴 물음에 대한 답.</b> 장이 실재하는가라는 철학적 물음에는 판정을 내리지 않습니다. 이 장이 말하는 것은 잰 값으로 확인되는 둘입니다. 1) 에너지가 장을 따라 건너갑니다(실험 3 의 에너지 장부: 측정 구간에 쌓인 에너지가 양 끝을 지나간 흐름으로 설명됩니다). 2) 운동량도 건너가서 벽을 밉니다(실험 4 의 충격량). 에너지와 운동량이 사라지거나 생기지 않으려면, 파동이 빈 곳을 건너는 동안 그것들이 있을 자리는 장뿐입니다. 그래서 15장과 19장이 「센다」까지만 했던 ½ ε₀ E² 와 B² ÷ (2 μ₀) 를 이 장부터는 <b>그 자리의 장 속에 있는 에너지</b>로 읽습니다. 근거는 철학이 아니라 이 보존 법칙과, 벽이 실제로 받는 힘입니다. 이것을 증명했다고 하지는 않습니다. 보존 법칙을 버리면 다른 읽기가 가능하지만, 지키는 한 장 속에 있다고 읽는 것이 가장 단순합니다.</div>
+<div class="bridge">파동의 방향 하나만 남았습니다. E 가 y 방향이라는 것이 무슨 뜻인지를 심화 §6 에서 만져 봅니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>심화 · 편광 — E 가 어느 쪽으로 출렁이는가, 말뤼스 법칙</h2>
+<div class="bridge">§3 에서 E 를 y 쪽으로 고른 것은 가는 방향(x)에 직각인 방향 가운데 하나를 고른 것이었습니다. 그 방향은 y 쪽, z 쪽, 그 사이 어느 쪽으로도 고를 수 있습니다. 이 절은 그 방향이 눈에 보이는 결과를 낳는다는 것을 봅니다. 이 절은 심화여서 §3 까지만 읽으셔도 이야기가 이어집니다.</div>
+<p>§3 에서 보았듯 전자기파는 E 의 출렁임 방향이 가는 방향에 직각인 횡파입니다. 직각인 방향은 하나가 아니라 가는 방향을 축으로 한 둘레 모든 방향이어서 「어느 방향으로 출렁이는가」를 물을 수 있습니다. 그 출렁임이 한 방향으로만 있을 때 이 파동을 <b>편광</b>(polarized)되었다고 합니다. 방향이 시시각각 제멋대로 바뀌는 빛(전구, 햇빛)은 편광되지 않았다고 합니다. 한 방향으로만 통과시키는 얇은 막을 <b>편광판</b>(polarizer)이라 합니다. 편광판은 자기가 정한 방향의 E 성분만 보내고 거기에 직각인 성분은 막습니다(도체 막대가 늘어선 격자에서 막대 방향의 E 가 전하를 흔들어 에너지를 흡수하는 것이 한 예입니다. 이 장은 그 세부는 다루지 않고 「성분만 통과한다」는 사실만 씁니다).</p>
+<p>이 방향이 눈에 보인다는 것이 횡파의 증거입니다. 9장의 소리(종파)는 흔들림이 가는 방향 하나뿐이어서 방향을 가를 수 없고 편광이라는 것이 없습니다. 반면 빛은 편광판을 돌리면 통과하는 양이 달라지고, 그것은 빛의 출렁임이 가는 방향에 직각이라는 것을 보여 줍니다. 흔들림이 가는 방향 하나뿐이라면 돌릴 방향 자체가 없기 때문입니다(헤르츠의 전파도 편광을 보였습니다, §3).</p>
+<p>편광된 빛의 E 가 편광판의 통과 방향과 각 ψ 를 이루면(ψ 는 들어오는 E 의 방향과 그 판의 통과 방향 사이의 각입니다), 통과하는 E 는 통과 방향 성분인 E₀ cos ψ 입니다(8장의 삼각비). 세기는 E 의 제곱에 비례하므로(§5 의 S = ε₀ c E²) 통과한 세기는 처음의 cos²ψ 배입니다. 이것이 <b>말뤼스 법칙</b>(Malus's law)입니다.</p>
+<div class="eq">
+  <span class="eqlab">말뤼스 법칙</span>
+  <math display="block"><mrow><mi>S</mi><mo>=</mo><msub><mi>S</mi><mn>0</mn></msub><mo>&#x2062;</mo><msup><mi>cos</mi><mn>2</mn></msup><mo>&#x2061;</mo><mi>ψ</mi></mrow></math>
+  <span class="note"><span style="display:block">편광된 빛이 통과 방향과 ψ 를 이룬 편광판 하나를 지난 뒤의 세기입니다. 편광되지 않은 빛은 방향이 모든 쪽으로 고르게 퍼져 있어 cos² 의 평균 ½ 이 곱해지고(20장 §1), 첫 판을 지나면 ½ S₀ 가 됩니다. 이어지는 판마다 들어오는 E 의 방향과 그 판의 통과 방향이 이루는 각 ψ 로 cos² 를 곱합니다.</span></span>
+</div>
+
+<div class="lab" id="Lab5">
+  <p class="labtitle">실험 5 · 편광판 셋 — 가운데에 한 장을 끼우면</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(편광된 빛의 처음 세기 S₀ = <span id="n6S0"></span> W/m², 첫 판의 방향 α = <span id="n6a"></span>°, 가운데 판 없음, 마지막 판은 90°)에서 첫 판을 지난 세기는 S₀ cos²α = <span id="n6S1"></span> W/m² 이고 마지막 판을 지난 세기는 <span id="n6S3"></span> W/m² 입니다. 첫 판이 빛의 편광 방향과 나란하면(α = 0°) 다 통과하고, 마지막 판이 그것과 직각이면 모두 막힙니다.</li>
+      <li>(첫 판 α = 0° 에서) 「가운데 판 45° 끼우기」를 누르면 마지막 판을 지난 세기가 <span id="n6S3b"></span> W/m² (처음의 4 분의 1)로 늘어납니다. 판을 하나 더 놓았는데 오히려 더 많은 빛이 나옵니다. 가운데 판이 E 의 방향을 45° 로 돌려놓기 때문입니다.</li>
+      <li>「편광되지 않은 빛」을 누르면 첫 판 뒤의 세기는 α 와 상관없이 S₀ 의 절반이고 가운데 판 45° 를 끼운 마지막 값은 S₀ 의 <span id="n6u"></span> 입니다(<span id="n6u2"></span> W/m²).</li>
+      <li>첫 판이 α = 0° 일 때 가운데 판의 방향 β 를 바꿔 보면 마지막 판을 지난 세기는 β = <span id="n6m2"></span>° 에서 <span id="n6S3c"></span> W/m² 로 가장 커집니다(β = 0° 와 90° 에서는 0). 첫 판을 α = <span id="n6a2"></span>° 로 옮기면 가장 큰 자리가 β = <span id="n6m3"></span>° (α 와 90° 의 한가운데)로 옮겨 가 <span id="n6S3d"></span> W/m² 입니다.</li>
+    </ol></div>
+  <canvas id="c5" aria-label="빛이 왼쪽에서 오른쪽으로 편광판 세 장을 차례로 지나는 그림으로, 판마다 통과 방향의 선과 그 판을 지난 전기장 화살표, 판을 지난 뒤의 세기를 나타내는 막대가 있다"></canvas>
+  <div class="ctrl"><label for="a6">첫 판의 방향 α (°)</label><input type="range" id="a6" min="0" max="90" step="5" value="0"><output id="a6o"></output></div>
+  <div class="ctrl"><label for="m6">가운데 판의 방향 β (°, 끼웠을 때만 쓰임)</label><input type="range" id="m6" min="0" max="90" step="5" value="45"><output id="m6o"></output></div>
+  <div class="btns">
+    <button type="button" id="p6a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p6b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p6c">↺ 처음으로</button>
+    <button type="button" id="p6d">처음 값으로 (0°, 가운데 판 없음, 편광된 빛)</button>
+    <button type="button" id="p6e" aria-pressed="false">가운데 판 45° 끼우기</button>
+    <button type="button" id="p6f" aria-pressed="false">편광되지 않은 빛</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>전기장 E (판을 지난 뒤 성분)</span>
+    <span><span class="sw" style="background:var(--d)"></span>판의 통과 방향</span>
+    <span><span class="sw" style="background:var(--f)"></span>세기 S (S₀ 에 대한 비)</span>
+  </div>
+  <div class="read" id="rd6"></div>
+  <p class="where">빛은 가는 방향(§3 의 x)이 화면에서 나오는 쪽으로 오며, 그림은 정면에서 본 E 의 방향입니다(위가 y). 첫 판의 방향 α 와 가운데 판의 방향 β 는 y 축에서 잰 각이고 마지막 판은 90° 로 고정입니다. 판마다 말뤼스 법칙의 ψ 는 들어오는 E 의 방향과 그 판의 방향의 차이입니다(첫 판은 α, 가운데 판은 β − α, 마지막 판은 90° − β). 편광된 빛의 E 는 y 방향(0°)으로 놓았습니다. 편광되지 않은 빛은 방향 360 개(1° 간격)를 각각 따로 지나게 한 세기의 평균입니다. 세기는 E 의 성분에 판마다 cos 각(그 판의 방향과의 각)을 곱해 구하고 제곱합니다. 읽기 칸의 비교 줄은 같은 값을 식 cos² 의 곱으로 센 것이어서 계산 점검입니다.</p>
+</div>
+<div class="qna" data-q="가운데 판이 빛을 만들어 주는 건가요?">아닙니다. 가운데 판도 에너지를 흡수하기만 하고 만들지는 않습니다(세기는 판마다 줄거나 같습니다). 마지막 판에 도달하는 E 의 방향이 달라진 것이 달라진 점입니다. 판이 없을 때 E 는 마지막 판의 통과 방향과 직각이어서 성분이 0 이지만, 가운데 판(β = 45°)을 지나면 E 가 마지막 판과 45° 를 이뤄 성분이 생깁니다.</div>
+<div class="bridge">이로써 이 장의 모든 실험을 마쳤습니다. §7 에서 앞 장들이 이 장으로 넘긴 물음을 하나씩 갚습니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>이 장의 착지 — 전기와 자기가 서로를 만들며 빛의 속력으로 퍼집니다</h2>
+<p>장 첫 물음으로 돌아갑니다. 18장은 전류가 변할 때 앙페르 법칙을 고쳐야 한다고 했고(18장 §5, §10), 19장은 변하는 B 가 전기장을 만든다면 반대쪽이 있는지를 남겼으며(19장 §4, §9), 20장은 신호가 공기를 건너오는 일을 남겼습니다(20장 §6).</p>
+<p>답은 이렇습니다. 충전 중인 축전기에서 앙페르 법칙이 모순에 빠지고, 변하는 전기장 몫(변위 전류)을 더하면 어느 면을 잡아도 같은 값이 됩니다(§1). 이렇게 고친 앙페르–맥스웰 줄과 패러데이 줄이 서로를 이어 한 줄 위의 장을 짧은 거리·짧은 시간 조각으로 움직이면 모양이 변하지 않고 가는 펄스가 나오고, 그 속력은 1 ÷ √(ε₀ μ₀) 로 빛의 속력과 같으며 E = v B 입니다(§3). 진동하는 전류는 이 파동을 내보내고 c = f λ 입니다(§4). 파동은 에너지(S = u c)와 운동량(U ÷ c)을 실어 가고 거울을 2 U ÷ c 로 밀며, 그 사이 에너지와 운동량이 있을 곳은 장이어서 15장·19장이 미룬 「장 속의 에너지」를 이 장에서 처음으로 읽었습니다(§5). 파동 하나가 E 의 방향을 갖는 것이 편광입니다(§6). 단 한 가지는 받아들인 것으로 남습니다. 변위 전류 항이 자연에서 맞다는 것은 이 장이 증명한 것이 아니라 §3 의 속력 일치와 실제 파동의 확인이 지지하는 것입니다.</p>
+<p>앞 장들이 이 장으로 미룬 것과 이 장이 받아 쓴 것을 어디서 갚았는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">앞 장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">9장 §2 : 빛에서도 v = f λ</td><td class="l">§4</td><td class="l">실험 3 에서 마루 사이 거리로 파장을 재어 c = f λ 를 보였습니다.</td></tr>
+<tr><td class="l">9장 : 매질 없이 가는 파동</td><td class="l">§3</td><td class="l">흔들리는 것은 물질이 아니라 칸마다의 E 와 B 이고, 그래서 아무것도 없는 곳을 갑니다. 「에테르」라는 매질을 생각했던 까닭과 그것이 버려진 까닭은 26장의 몫입니다.</td></tr>
+<tr><td class="l">11장 §8 : 복사가 전자기파라는 것, 온도의 네제곱의 까닭</td><td class="l">§4</td><td class="l">복사가 진동하는 전하가 내는 전자기파라는 것까지 갚았습니다. T⁴ 의 까닭은 24장으로 넘깁니다(반만 갚음).</td></tr>
+<tr><td class="l">13장 : 장이 실재인가, 장이 빛이 되는 일</td><td class="l">§3, §4, §5</td><td class="l">장이 판을 떠나 혼자 가고 에너지와 운동량을 나른다는 것까지 보였습니다. 「실재」라는 철학적 판정은 하지 않았습니다.</td></tr>
+<tr><td class="l">14장 : 움직이는 전하와 변하는 장에서 가우스 법칙, c 와 ε₀ 의 이어짐</td><td class="l">§2, §3</td><td class="l">c = 1 ÷ √(ε₀ μ₀) 의 이어짐은 §3 에서 갚았습니다. 가우스 법칙이 전하가 움직여도 성립한다는 것은 받아들이고 썼고 이 장에서 따로 시험하지 않았습니다.</td></tr>
+<tr><td class="l">15장 §10 : ½ ε₀ E² 는 에너지를 셀 수 있는 식이라고만 하고, 그 에너지가 장 속에 있다고 읽어도 되는지는 이 장으로 미룸</td><td class="l">§5</td><td class="l">에너지와 운동량이 빈 곳을 건너는 동안 있을 자리는 장뿐이라는 근거(실험 3 의 에너지 장부, 실험 4 의 충격량)로, 이 장에서 처음으로 「장 속에 있다」고 읽었습니다. 철학적 「실재」 판정은 아닙니다.</td></tr>
+<tr><td class="l">16장 §7 : 신호가 회로를 가로지르는 시간이 빛의 시간 정도인 까닭</td><td class="l">§4</td><td class="l">변화가 장의 파동으로 퍼지기 때문이라는 까닭을 갚았습니다.</td></tr>
+<tr><td class="l">17장 : 전기와 자기가 서로를 만든다</td><td class="l">§3</td><td class="l">두 줄이 번갈아 이어지는 계산으로 보였습니다.</td></tr>
+<tr><td class="l">18장 §5, §10 : 변하는 전류에서 앙페르 법칙의 수리, 비오–사바르와 1 ÷ √(ε₀ μ₀) = c</td><td class="l">§1, §3</td><td class="l">변위 전류 항으로 모순을 없앴고 속력 식을 얻었습니다.</td></tr>
+<tr><td class="l">19장 §8, §9 : 코일 에너지 B² ÷ (2 μ₀), 변하는 B 가 E 를 만드는 쪽의 반대쪽</td><td class="l">§1, §3, §5</td><td class="l">반대쪽(변하는 E 가 B 를 만드는 쪽)을 §1 에서 만들었습니다. 코일 속 B² ÷ (2 μ₀) 는 파동에서 ½ ε₀ E² 와 같은 몫으로 만났고(§5), 같은 식이니 장 속 에너지로 읽을 수 있다고 보았습니다. 코일 속 정지한 B 쪽을 따로 재지는 않았습니다(반만 갚음).</td></tr>
+<tr><td class="l">20장 §6 : 안테나로 오는 신호, 변하는 전기장이 B 를 만드는 쪽, 「천천히」 기준이 무너지는 때</td><td class="l">§4, §1</td><td class="l">신호가 장의 파동으로 안테나까지 온다는 것, 회로 크기가 파장에 맞먹으면 순간마다 고리 규칙을 못 쓴다는 것을 보였습니다. 안테나의 모양에 따른 세기 분포는 다루지 않았습니다.</td></tr>
+<tr><td class="l">20장이 받아들인 것 : 소자 규칙(L Δi ÷ Δt, q ÷ C), 사인 전류</td><td class="l">§2, §4</td><td class="l">소자 규칙의 뿌리는 §2 표의 패러데이 줄과 가우스(전기) 줄입니다. 부품의 모양에서 L 과 C 가 어떻게 정해지는지는 다시 보이지 않았습니다(반만 갚음). 사인 전류는 §3 의 두 조각 식이 곧은 비례여서 사인으로 켠 판이 사인 파동을 낸다는 것을 실험 3 에서 보였습니다.</td></tr>
+</table></div>
+<h3>이 장의 약속과, 깨지면 달라지는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">약속</th><th class="l">쓰인 곳</th><th class="l">깨지면 무엇이 달라지는가</th></tr>
+<tr><td class="l">진공(또는 ε₀, μ₀ 의 배율이 일정한 곳)</td><td class="l">§3 ~ §5</td><td class="l">물질 속에서는 속력이 달라지고 ε, μ 가 진동수에 따라 변합니다(22장 이후).</td></tr>
+<tr><td class="l">한 줄 위의 평면파(장이 y, z 에서는 같음)</td><td class="l">§3 ~ §6</td><td class="l">한 점에서 사방으로 퍼지는 파동은 멀어질수록 약해지고 방향마다 세기가 달라집니다.</td></tr>
+<tr><td class="l">조각 계산에서 이어 받은 식(변위 전류 포함)</td><td class="l">§3, §4, §5</td><td class="l">식에서 변위 전류 항을 빼면 두 줄이 이어지지 않고 파동이 나오지 않습니다.</td></tr>
+<tr><td class="l">거울은 완전한 도체, 가장자리의 장 무시</td><td class="l">§1, §5</td><td class="l">실제 거울은 일부를 흡수하고, 실제 판은 가장자리에서 장이 샙니다.</td></tr>
+</table></div>
+<h3>이 장이 다른 장으로 넘기는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 남은 것</th><th class="l">가는 곳</th><th class="l">무엇인가</th></tr>
+<tr><td class="l">파동이 물질의 경계에서 꺾이고 반사되는 일, 렌즈와 거울</td><td class="l"><a href="../../physics.html#scene=phys17_01">22장 「기하광학」</a></td><td class="l">이 장은 진공에서의 속력만 다뤘습니다.</td></tr>
+<tr><td class="l">간섭과 회절, 빛이 파동이라는 증거</td><td class="l"><a href="../../physics.html#scene=phys18_01">23장 「파동광학」</a></td><td class="l">진동수와 파장으로 갈라진 빛이 겹칠 때의 줄무늬입니다.</td></tr>
+<tr><td class="l">빛이 알갱이로도 행동하는 일, 열복사 세기가 T⁴ 인 까닭</td><td class="l"><a href="../../physics.html#scene=phys19_01">24장 「양자물리」</a></td><td class="l">복사압의 U ÷ c 와 광자의 운동량이 이어집니다.</td></tr>
+<tr><td class="l">파동의 속력이 보는 사람이 움직여도 같은가</td><td class="l"><a href="../../physics.html#scene=phys21_01">26장 「특수상대성」</a></td><td class="l">이 장의 c 는 진공에서 파동이 가는 속력으로만 썼습니다.</td></tr>
+</table></div>
+<div class="bridge">전기장과 자기장이 서로를 만들며 빛의 속력으로 퍼지는 것까지 봤습니다. 22장은 이 파동이 물질을 만났을 때 어디로 가는지를 다룹니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>연습</h2>
+<p>답은 숫자 하나로 적습니다. 소수나 분수는 되지만 단위와 곱셈 기호는 쓰지 않습니다. 허용 오차는 답의 둘째 유효 숫자 자리의 반입니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0021-phys20-ac-circuits.html">← 이전 (20장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../physics.html#scene=phys17_01">다음 (22장) →</a></nav>
+</main>
+
+<script src="../../js/physlab.js"></script>
+<script>
+/* 물리 실험실 21 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 10⁻⁶ 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-30)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl,xs,ys){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=xs||nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=ys||nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+var DEG=Math.PI/180;
+function tolChk(txt){return '<div class="row"><span>계산 점검의 기준 : '+(txt||'같은 식으로 두 번 센 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 10⁻⁶ 이내).')+' 자연이 맞다는 증거가 아니라 계산이 규칙대로 돌았다는 뜻입니다.</span></div>';}
+function dashLine(x,x1,y1,x2,y2,col,lw){x.save();x.setLineDash([4,4]);x.strokeStyle=col;x.lineWidth=lw||1.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.restore();}
+function sci(v){if(v===0)return '0';if(Math.abs(v)<1e5&&Math.abs(v)>=1e-3)return f3(v);var e=Math.floor(Math.log(Math.abs(v))/Math.LN10+1e-12),m=v/Math.pow(10,e);var ms=Number(m.toPrecision(3));if(Math.abs(ms)>=10){ms=ms/10;e++;}return fx(ms,2)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('').replace('-','⁻');}
+function s5(v){if(v===0)return '0';var a=Math.abs(v);if(a>=1e5||a<1e-3){var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),ms=Number(m.toPrecision(5));if(Math.abs(ms)>=10){ms=ms/10;e++;}return String(ms).replace('-','−')+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('');}return String(Number(v.toPrecision(5))).replace('-','−');}
+function eng(v,u){var a=Math.abs(v);if(a===0)return '0 '+u;
+  if(a>=1e6)return f3(v/1e6)+' M'+u;if(a>=1e3)return f3(v/1e3)+' k'+u;if(a>=1)return f3(v)+' '+u;
+  if(a>=1e-3)return f3(v*1e3)+' m'+u;if(a>=1e-6)return f3(v*1e6)+' μ'+u;if(a>=1e-9)return f3(v*1e9)+' n'+u;return sci(v)+' '+u;}
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(ms|m\/s|km\/h|kΩ|Ω|mA|A|V|W|J|C|F|H|s|m|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 쉼표를 빼고 숫자만 붙여 적어 주세요(1,830 이 아니라 1830).'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+function okt(b){return b?'<span style="color:var(--soft)">(계산 점검 일치)</span>':'<span class="no">✗</span>';}
+function setPressed(ids,k){ids.forEach(function(id,i){$(id).setAttribute('aria-pressed',i===k?'true':'false');});}
+
+/* ── 한 줄(x축)을 따라 가는 장 : E 는 y 성분, B 는 z 성분. 칸 하나마다 두 장의 규칙을 짧은 조각으로 이어 갑니다 ── */
+var EPS0=8.8541878128e-12, MU0=4*Math.PI*1e-7, CVAC=1/Math.sqrt(EPS0*MU0), CDEF=299792458;
+function Yee(o){
+  var N=o.N,dx=o.dx,me=o.me||1,mm=o.mm||1,S=o.S||0.5;
+  var eps=EPS0*me,mu=MU0*mm,cm=1/Math.sqrt(eps*mu),dt=S*dx/cm;
+  var Y={N:N,dx:dx,eps:eps,mu:mu,cm:cm,dt:dt,n:0,E:new Float64Array(N),B:new Float64Array(N),Bp:new Float64Array(N),Ep:new Float64Array(N),
+    J:new Float64Array(N),dE:new Float64Array(N),dB:new Float64Array(N),mirror:!!o.mirror,pwall:0,Fwall:0,srcI:-1,srcAmp:0,srcF:0,srcRamp:2,srcOn:true,Jnow:0};
+  var i,sl=o.spongeL||0,sr=o.spongeR||0,smax=0.15;
+  for(i=0;i<N;i++){Y.dE[i]=1;Y.dB[i]=1;}
+  function rp(d,L){var u=d/L;return smax*u*u*u;}
+  for(i=0;i<sl;i++){Y.dE[i]*=1-rp(sl-i,sl);Y.dB[i]*=1-rp(sl-i-0.5,sl);}
+  for(i=0;i<sr;i++){var j=N-1-i;Y.dE[j]*=1-rp(sr-i,sr);Y.dB[j]*=1-rp(sr-i-0.5,sr);}
+  Y.step=function(){
+    var E=Y.E,B=Y.B,n=Y.n,k=dt/dx,c2=dt/(eps*mu*dx),i;
+    for(i=0;i<N;i++){Y.Bp[i]=B[i];Y.Ep[i]=E[i];}
+    for(i=0;i<N-1;i++)B[i]-=k*(E[i+1]-E[i]);
+    if(Y.srcI>=0){var t=(n+0.5)*dt,T=1/Y.srcF,a=Math.min(1,t/(Y.srcRamp*T));a=a*a*(3-2*a);
+      Y.Jnow=Y.srcOn?Y.srcAmp*a*Math.sin(2*Math.PI*Y.srcF*t):0;Y.J[Y.srcI]=Y.Jnow/dx;}
+    for(i=1;i<N-1;i++)E[i]+=-c2*(B[i]-B[i-1])-dt*Y.J[i]/eps;
+    E[0]=0;E[N-1]=0;
+    for(i=0;i<N;i++){E[i]*=Y.dE[i];B[i]*=Y.dB[i];}
+    if(Y.mirror){var bw=B[N-2];Y.Fwall=bw*bw/(2*mu);Y.pwall+=Y.Fwall*dt;}
+    Y.n=n+1;};
+  /* bm : 처음 B 를 오른쪽으로 가게 맞춘 값(+1), 왼쪽으로 가게 맞춘 값(−1), 0 */
+  Y.launch=function(x0,sig,E0,bm){var i,f=function(x){return E0*Math.exp(-(x-x0)*(x-x0)/(2*sig*sig));};
+    for(i=0;i<N;i++){Y.E[i]=f(i*dx);Y.Ep[i]=Y.E[i];Y.B[i]=bm>0?f((i+0.5)*dx+cm*dt/2)/cm:bm<0?-f((i+0.5)*dx-cm*dt/2)/cm:0;Y.Bp[i]=Y.B[i];}};
+  Y.Em=function(i){return 0.5*(Y.E[i]+Y.Ep[i]);};
+  Y.Bx=function(i){return 0.5*(Y.B[i]+Y.B[i-1]);};
+  Y.uE=function(a,b){var s=0,i,e;for(i=a;i<b;i++){e=Y.Em(i);s+=0.5*eps*e*e;}return s*dx;};
+  Y.uB=function(a,b){var s=0,i,bm;for(i=a;i<b;i++){bm=Y.Bx(i);s+=bm*bm/(2*mu);}return s*dx;};
+  Y.mom=function(a,b){var s=0,i;for(i=a;i<b;i++)s+=EPS0*Y.Em(i)*Y.Bx(i);return s*dx;};
+  Y.reg=function(a,b){var s=0,w=0,i,e,bm,u,eE=0,eB=0;for(i=a;i<b;i++){e=Y.Em(i);bm=Y.Bx(i);u=0.5*eps*e*e;eE+=u;eB+=bm*bm/(2*mu);s+=(u+bm*bm/(2*mu))*i*dx;w+=u+bm*bm/(2*mu);}
+    return {x:w>0?s/w:NaN,u:(eE+eB)*dx,uE:eE*dx,uB:eB*dx};};
+  Y.regT=function(a,b){var s=0,i,e,bm,w;for(i=a;i<=b;i++){e=Y.Em(i);bm=Y.Bx(i);w=(i===a||i===b)?0.5:1;s+=w*(0.5*eps*e*e+bm*bm/(2*mu));}return s*dx;};
+  Y.Sx=function(i){return Y.Em(i)*Y.Bx(i)/mu;};
+  return Y;}
+
+/* ── 실험 2 : 펄스 ── */
+var XP=6.0, DD1=1.5, DD2=2.5, LP=12, SPW=1.6;
+function newPulse(P,dx){
+  var N=Math.round(LP/dx)+1,sp=Math.round(SPW/dx),Y=Yee({N:N,dx:dx,me:P.me,mm:P.mm,spongeL:sp,spongeR:sp});
+  var bm=P.mode==='R'?1:P.mode==='L'?-1:0,E0=P.mode==='E'?P.E0:P.E0;
+  Y.launch(XP,P.sig,E0,bm);
+  var ic=Math.round(XP/dx),R={ic:ic,N:N};
+  var K={Y:Y,P:P,dx:dx,N:N,ic:ic,sides:{},done:false};
+  function mkSide(name,lo,hi,x1,x2,sgn){K.sides[name]={lo:lo,hi:hi,x1:x1,x2:x2,sgn:sgn,t1:null,t2:null,prev:null,v:null,snap:null};}
+  var act=P.mode==='R'?['R']:P.mode==='L'?['L']:['R','L'];
+  act.forEach(function(s){if(s==='R')mkSide('R',ic+1,N-sp,XP+DD1,XP+DD2,1);else mkSide('L',sp,ic,XP-DD1,XP-DD2,-1);});
+  K.step=function(){
+    Y.step();var tm=(Y.n-0.5)*Y.dt;
+    Object.keys(K.sides).forEach(function(nm){var s=K.sides[nm];if(s.v!==null)return;
+      var r=Y.reg(s.lo,s.hi),d=(r.x-XP)*s.sgn;
+      if(s.prev!==null){
+        var dp=s.prev.d;
+        if(s.t1===null&&d>=DD1&&dp<DD1){s.t1=s.prev.t+(tm-s.prev.t)*(DD1-dp)/(d-dp);}
+        if(s.t1!==null&&s.t2===null&&d>=DD2&&dp<DD2){s.t2=s.prev.t+(tm-s.prev.t)*(DD2-dp)/(d-dp);
+          s.v=(DD2-DD1)/(s.t2-s.t1);
+          var ip=s.lo,pk=0,i;for(i=s.lo;i<s.hi;i++){var ae=Math.abs(Y.Em(i));if(ae>pk){pk=ae;ip=i;}}
+          var E=Y.Em(ip),B=Y.Bx(ip);
+          s.snap={E:E,B:B,ratio:Math.abs(E/B),ue:r.uE,ub:r.uB,xpk:ip*Y.dx,ex:E*B>0?1:-1};}}
+      s.prev={d:d,t:tm};});
+    var all=true;Object.keys(K.sides).forEach(function(nm){if(K.sides[nm].v===null)all=false;});
+    if(all&&!K.done){K.done=true;K.nDone=Y.n;}
+  };
+  return K;}
+function runPulse(P,dx){var K=newPulse(P,dx),g=0;while(!K.done&&g<20000){K.step();g++;}return K;}
+
+/* ── 실험 3 : 진동하는 전류판이 내는 파동 ── */
+var XS=2.2, XM0=3.5, XM1=10.2, WP=10;
+function newWave(P,dx){
+  var N=Math.round(LP/dx)+1,sp=Math.round(SPW/dx),Y=Yee({N:N,dx:dx,spongeL:sp,spongeR:sp});
+  Y.srcI=Math.round(XS/dx);Y.srcF=P.f;Y.srcAmp=P.K;Y.srcOn=true;
+  var K={Y:Y,P:P,dx:dx,N:N,M:null,nMeas:Math.ceil(((XM1-XS)/Y.cm+WP/P.f)/Y.dt),hist:[],step:null};
+  K.measure=function(){
+    var a=Math.round(XM0/dx),b=Math.round(XM1/dx),xs=[],i,y0,y1,y2,d;
+    for(i=a+1;i<b;i++){y1=Y.Em(i);y0=Y.Em(i-1);y2=Y.Em(i+1);if(y1>y0&&y1>=y2&&y1>0){d=0.5*(y0-y2)/(y0-2*y1+y2);xs.push((i+d)*dx);}}
+    if(xs.length<2)return {ok:false,n:xs.length,xs:xs};
+    var lam=(xs[xs.length-1]-xs[0])/(xs.length-1);
+    var amp=0;for(i=a;i<b;i++)amp=Math.max(amp,Math.abs(Y.Em(i)));
+    return {ok:true,n:xs.length,xs:xs,lam:lam,amp:amp,prod:P.f*lam};};
+  K.ia=Math.round(XM0/dx);K.ib=Math.round(XM1/dx);K.win=0;K.wout=0;K.U=0;K.U0=null;K.Sa0=0;K.Sb0=0;
+  K.step=function(){Y.step();
+    var U=Y.regT(K.ia,K.ib),Sa=Y.Sx(K.ia),Sb=Y.Sx(K.ib);
+    if(K.U0===null){K.U0=U;}else{K.win+=Y.dt*(K.Sa0+Sa)/2;K.wout+=Y.dt*(K.Sb0+Sb)/2;}
+    K.U=U;K.Sa0=Sa;K.Sb0=Sb;K.led=U-K.U0-(K.win-K.wout);
+    if(Y.n===K.nMeas){K.M=K.measure();K.M.led={U:U,win:K.win,wout:K.wout,diff:K.led};}};
+  return K;}
+function runWave(P,dx){var K=newWave(P,dx);while(K.Y.n<K.nMeas)K.step();return K;}
+
+/* ── 실험 4 : 거울에 부딪히는 펄스 ── */
+var XQ=3.8, LM=9.0;
+function newMirror(P,dx){
+  var N=Math.round(LM/dx)+1,sp=Math.round(SPW/dx),Y=Yee({N:N,dx:dx,mirror:true,spongeL:sp});
+  Y.launch(XQ,P.sig,P.E0,1);
+  var K={Y:Y,P:P,dx:dx,N:N,M:null,nEnd:Math.ceil(((LM-XQ)+(LM-XQ-0.5-2.0+0.0))/Y.cm/Y.dt+0.5),hist:[]};
+  K.U0=Y.uE(1,N-1)+Y.uB(1,N-1);K.p0=Y.mom(1,N-1);
+  K.nEnd=Math.ceil((((LM-XQ)+Math.max(2.0,6*P.sig)))/Y.cm/Y.dt);
+  K.step=function(){Y.step();
+    var pf=Y.mom(1,N-1);K.pf=pf;
+    if(Y.n===1){K.U0=Y.uE(1,N-1)+Y.uB(1,N-1);K.p0=pf;}
+    if(Y.n===K.nEnd){K.Uf=Y.uE(1,N-1)+Y.uB(1,N-1);K.M={U:K.U0,pwall:Y.pwall,pin:K.p0,pout:pf,uc:K.U0/Y.cm,ratio:Y.pwall/(K.U0/Y.cm),fb:(K.p0-pf)/(K.U0/Y.cm),pfin:K.p0/(K.U0/Y.cm)};}};
+  return K;}
+function runMirror(P,dx){var K=newMirror(P,dx);while(K.Y.n<K.nEnd)K.step();return K;}
+
+
+
+/* ── 21장 공통 도우미 ── */
+function row(h){return '<div class="row"><span>'+h+'</span></div>';}
+function pcR(d){var p=d*100;if(p<0.001)return f3(p)+' %';return (p<0.01?p.toPrecision(2):f3(p))+' %';}
+function pcS(d){var p=d*100;return p<0.000001?'0.000001 % 미만':pcR(d);}
+var HF_FLOOR=1e-8;
+/* 조각 절반 확인 : e1 은 지금 조각, e2 는 절반 조각에서의 (식과의) 상대 어긋남. order 는 기대하는 비(기본 4 = 조각 크기의 제곱, 실험 4 는 16) */
+function halves(name,e1,e2,order){var FL=HF_FLOOR,T=order||4,lo=T*0.95,hi=T*1.05;
+  var s='조각 절반 확인 · '+name+' : ';
+  if((e1<FL&&e2<FL)||!(e2>0))return row(s+'어긋남은 지금 조각에서 <b>'+pcS(e1)+'</b>, 절반 조각에서 <b>'+pcS(e2)+'</b> → <b>기준 이하</b> (너무 작아 비를 읽을 수 없어, '+T+' 배 확인은 하지 못했습니다)');
+  var r=e1/e2,good=(r>=lo&&r<=hi);
+  return row(s+'어긋남은 지금 조각에서 <b>'+pcR(e1)+'</b>, 절반 조각에서 <b>'+pcR(e2)+'</b>, 비 <b>'+fx(r,2)+'</b> → '+(good?'<span class="ok">✓</span>':'<b>아직 기준 밖</b> (비가 '+fx(lo,1)+' 에서 '+fx(hi,1)+' 사이이어야 합니다)'));}
+function rel(a,b){return Math.abs(a-b)/Math.abs(b);}
+function tm(s){var a=Math.abs(s);if(a>=1)return f3(s)+' s';if(a>=1e-3)return f3(s*1e3)+' ms';if(a>=1e-6)return f3(s*1e6)+' μs';return f3(s*1e9)+' ns';}
+function setOut(id,t){var e=$(id);if(e)e.textContent=t;}
+var ENGDT=1/240;
+/* x 에 대한 장 곡선(E 와 v B)을 같은 눈금에 그린다 */
+function xyField(g,Y,o){
+  var x=g.x,k=g.col,fs=g.fs,L=Math.round(g.W<560?46:56),T=24,Wd=g.W-L-14,Ht=g.H-T-fs*2-18;
+  var P=Plot(x,k,L,T,Wd,Ht,o.x0,o.x1,-o.ym,o.ym,fs,o.xl||'위치 x (m)',o.yl,o.xs,o.ys);
+  /* 흡수 구간 */
+  x.save();x.globalAlpha=0.10;x.fillStyle=k.ax;
+  if(o.spL)x.fillRect(P.X(o.x0),T,P.X(o.x0+o.spL)-P.X(o.x0),Ht);
+  if(o.spR)x.fillRect(P.X(o.x1-o.spR),T,P.X(o.x1)-P.X(o.x1-o.spR),Ht);x.restore();
+  clipTo(x,P);
+  var N=Y.N,i,sc=o.eScale||1,cm=o.vref||Y.cm;
+  x.save();x.globalAlpha=0.5;x.lineWidth=5;x.strokeStyle=k.b;x.lineJoin='round';x.beginPath();
+  for(i=0;i<N;i++){var xv=i*Y.dx;if(xv<o.x0||xv>o.x1)continue;var b=i>0?Y.Bx(i):0,py=P.Y(cm*b*sc);if(i===0||xv===o.x0)x.moveTo(P.X(xv),py);else x.lineTo(P.X(xv),py);}x.stroke();x.restore();
+  x.strokeStyle=k.r;x.lineWidth=2.2;x.beginPath();
+  for(i=0;i<N;i++){var xv2=i*Y.dx;if(xv2<o.x0||xv2>o.x1)continue;var py2=P.Y(Y.Em(i)*sc);if(xv2===0||i===0)x.moveTo(P.X(xv2),py2);else x.lineTo(P.X(xv2),py2);}x.stroke();
+  x.restore();
+  if(o.marks)o.marks.forEach(function(m){x.save();x.setLineDash(m.dash?[4,4]:[]);x.strokeStyle=m.col||k.d;x.lineWidth=m.lw||1.2;x.beginPath();x.moveTo(P.X(m.x),T);x.lineTo(P.X(m.x),T+Ht);x.stroke();x.restore();
+    if(m.lab){x.fillStyle=m.col||k.d;x.font=fs+'px '+FONT;x.textAlign='center';x.fillText(m.lab,Math.max(L+14,Math.min(L+Wd-14,P.X(m.x))),T+fs+2);}});
+  return P;}
+function mkStats(){return {};}
+
+/* ══════════ 실험 1 : 충전 중인 축전기 — 같은 길, 두 면 ══════════ */
+var D1={I0:40,f:100,R:5,d:2,r:3};
+var S1={n:0,P:{I0:40,f:100,R:5,d:2,r:3},cache:null,cacheKey:''};
+function P1(){return {I0:val('a1'),f:val('f1'),R:val('R1'),d:val('d1'),r:val('r1')};}
+function geo1(P){var R=P.R/100,A=Math.PI*R*R,w=2*Math.PI*P.f*1e3,I0=P.I0/1000,q0=I0/w,E0=q0/(EPS0*A);return {R:R,A:A,w:w,I0:I0,q0:q0,E0:E0,d:P.d/1000};}
+function Bat(P,i,r){var R=P.R/100,rr=r/100;return rr<=R?MU0*i*rr/(2*Math.PI*R*R):MU0*i/(2*Math.PI*rr);}
+/* 전하 q 를 조각마다 세어, 전하의 늘어남에서 도선 전류(앞뒤 조각의 가운데 시각 값)와 변위 전류를 견준다 */
+function slice1(P,N){var g=geo1(P),dth=2*Math.PI/N,dt=dth/g.w,sum=0,sumI=0,j;
+  for(j=1;j<=N;j++){var th=j*dth,thp=(j-1)*dth,q=g.q0*Math.sin(th),qp=g.q0*Math.sin(thp);
+    var Phi=q/EPS0,Phip=qp/EPS0,Id=EPS0*(Phi-Phip)/dt;     // ε₀ ΔΦ_E / Δt
+    var iw=g.I0*Math.cos((th+thp)/2);                     // 도선 전류(조각 가운데 시각)
+    sum+=Math.pow(Id-iw,2);sumI+=iw*iw;}
+  return Math.sqrt(sum/sumI);}
+function cacheR1(P){var key=[P.I0,P.f,P.R,P.d].join(',');if(S1.cacheKey!==key){S1.cacheKey=key;S1.cache={e1:slice1(P,360),e2:slice1(P,720)};}return S1.cache;}
+function draw1(){
+  var P=P1(),g=G('c1',0.52,1.15),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,G1=geo1(P),n=S1.n,th=n*2*Math.PI/360;
+  var iNow=G1.I0*Math.cos(th),qNow=G1.q0*Math.sin(th),ENow=qNow/(EPS0*G1.A);
+  var N=360,dth=2*Math.PI/N,thp=th-dth,Id=EPS0*((G1.q0*Math.sin(th)-G1.q0*Math.sin(thp))/EPS0)/(dth/G1.w);
+  var iMid=G1.I0*Math.cos((th+thp)/2);
+  out('a1o',fx(P.I0,0)+' mA');out('f1o',fx(P.f,0)+' kHz');out('R1o',fx(P.R,0)+' cm');out('d1o',fx(P.d,0)+' mm');out('r1o',fx(P.r,1)+' cm');
+  var mob=W<560;
+  /* 왼쪽 : 축전기와 두 면 */
+  var cx=mob?W*0.5:W*0.26,cy=mob?H*0.16:H*0.42,pw=mob?W*0.30:W*0.16,gap=mob?20:34;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var plateH=mob?H*0.18:H*0.46;
+  x.strokeStyle=k.ink;x.lineWidth=4;
+  x.beginPath();x.moveTo(cx-gap/2,cy-plateH/2);x.lineTo(cx-gap/2,cy+plateH/2);x.stroke();
+  x.beginPath();x.moveTo(cx+gap/2,cy-plateH/2);x.lineTo(cx+gap/2,cy+plateH/2);x.stroke();
+  x.strokeStyle=k.f;x.lineWidth=2;x.beginPath();x.moveTo(cx-gap/2,cy);x.lineTo(cx-pw,cy);x.stroke();x.beginPath();x.moveTo(cx+gap/2,cy);x.lineTo(cx+pw,cy);x.stroke();
+  /* 도선을 감싼 작은 원(길)과 면 S1, S2 */
+  var wr=mob?9:12,wx=cx-pw*0.7;
+  x.strokeStyle=k.p;x.lineWidth=2;x.beginPath();x.ellipse(wx,cy,5,wr,0,0,6.2832);x.stroke();
+  x.save();x.setLineDash([3,3]);x.strokeStyle=k.r;x.lineWidth=1.6;x.beginPath();x.ellipse(cx-gap/2-4,cy,gap/2+8,plateH*0.40,0,Math.PI/2,Math.PI*1.5);x.stroke();x.restore();
+  x.fillStyle=k.p;x.textAlign='center';x.fillText('길(작은 원)',wx,cy-wr-6);
+  x.fillStyle=k.f;x.textAlign='left';x.fillText('S1 : 도선이 뚫는 면',6,cy+plateH/2+fs+6);
+  x.fillStyle=k.r;x.fillText('S2 : 판 사이를 지나는 면(점선)',6,cy+plateH/2+fs*2+10);
+  /* 판 사이 E 화살표 */
+  var ea=Math.max(-1,Math.min(1,ENow/G1.E0)),ay=cy-plateH*0.28;
+  for(var j=0;j<3;j++){var yy=cy-plateH*0.28+j*plateH*0.28;if(Math.abs(ea)>0.03)arrow(x,cx-gap*0.35*ea,yy,cx+gap*0.35*ea,yy,k.b,2,6);}
+  /* 오른쪽 위 : 전류와 E 곡선 */
+  var L0=mob?44:W*0.50,Tp=mob?H*0.41:24,Wp=W-L0-(mob?10:14),Hp=mob?H*0.17:H*0.44;
+  var imax=Math.max(G1.I0,1e-9),Pl=Plot(x,k,L0,Tp,Wp,Hp,0,360,-imax*1000*1.15,imax*1000*1.15,fs,'위상 (°)','전류 (mA)',90,null);
+  clipTo(x,Pl);
+  var c;x.lineWidth=2.4;x.strokeStyle=k.f;x.beginPath();for(c=0;c<=360;c+=4){var px=Pl.X(c),py=Pl.Y(G1.I0*Math.cos(c*Math.PI/180)*1000);if(c===0)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();
+  x.save();x.setLineDash([2,6]);x.lineWidth=3.4;x.strokeStyle=k.d;x.beginPath();for(c=2;c<=360;c+=4){var px2=Pl.X(c),py2=Pl.Y(EPS0*(G1.q0*(Math.sin((c+1)*Math.PI/180)-Math.sin((c-1)*Math.PI/180))/EPS0)/(2*Math.PI/180/G1.w)*1000);if(c===2)x.moveTo(px2,py2);else x.lineTo(px2,py2);}x.stroke();x.restore();
+  x.strokeStyle=k.b;x.lineWidth=1.4;x.beginPath();for(c=0;c<=360;c+=4){var pxe=Pl.X(c),pye=Pl.Y(G1.q0*Math.sin(c*Math.PI/180)/(EPS0*G1.A)/G1.E0*imax*1000);if(c===0)x.moveTo(pxe,pye);else x.lineTo(pxe,pye);}x.stroke();
+  x.restore();
+  var phd=(n%360);x.fillStyle=k.ink;x.beginPath();x.arc(Pl.X(phd),Pl.Y(iNow*1000),4,0,6.2832);x.fill();
+  /* 오른쪽 아래 : 축 둘레의 B */
+  var Tb=Tp+Hp+fs*2+34,Hb=H-Tb-fs*2-14;if(Hb<50)Hb=50;
+  var rmax=15,Bm=Math.max(Bat(P,G1.I0,P.R),1e-12)*1e9*1.2;
+  var Pb=Plot(x,k,L0,Tb,Wp,Hb,0,rmax,0,Bm,fs,'축에서 거리 r (cm)','B 꼭짓점 (nT)',null,null);
+  clipTo(x,Pb);x.strokeStyle=k.b;x.lineWidth=2.4;x.beginPath();for(c=0;c<=300;c++){var rr=c*rmax/300,bb=Bat(P,G1.I0,rr)*1e9,pxb=Pb.X(rr),pyb=Pb.Y(bb);if(c===0)x.moveTo(pxb,pyb);else x.lineTo(pxb,pyb);}x.stroke();x.restore();
+  x.save();x.setLineDash([4,4]);x.strokeStyle=k.d;x.beginPath();x.moveTo(Pb.X(P.R),Tb);x.lineTo(Pb.X(P.R),Tb+Hb);x.stroke();x.restore();
+  x.fillStyle=k.d;x.textAlign='left';x.fillText('판 가장자리 R',Math.min(W-90,Pb.X(P.R)+5),Tb+Hb-5);
+  var bm=Bat(P,G1.I0,P.r)*1e9;x.fillStyle=k.p;x.beginPath();x.arc(Pb.X(P.r),Pb.Y(bm),4.5,0,6.2832);x.fill();
+  /* 읽기 칸 */
+  var q=cacheR1(P),Bnow=Bat(P,iNow,P.r),inR=P.r<=P.R*100/100*(1);
+  var h='';
+  h+=row('지금 위상 <b>'+fx(phd,0)+'°</b> · 도선 전류 i = <b>'+fx(iNow*1000,2)+' mA</b> (지금 시각의 값) · 판 위 전하 q = <b>'+sci(qNow)+' C</b> · 판 사이 E = <b>'+eng(ENow,'V/m')+'</b> (꼭짓점 <b>'+eng(G1.E0,'V/m')+'</b>)');
+  h+=row('방금 지난 한 조각(위상 '+fx(phd-1,0)+'° ~ '+fx(phd,0)+'°, 가운데 시각 '+fx(phd-0.5,1)+'°)에서 — 면 S1 (도선이 뚫음) : 감싼 전류 = <b>'+fx(iMid*1000,3)+' mA</b> (그 조각 가운데 시각의 i) · 면 S2 (판 사이를 지남) : 전도 전류 0 + 변위 전류 ε₀ ΔΦ<sub>E</sub> ÷ Δt = <b>'+fx(Id*1000,3)+' mA</b> (그 조각의 전기선속 변화)');
+  h+=halves('변위 전류와 도선 전류',q.e1,q.e2);
+  h+=row('재는 반지름 r = <b>'+fx(P.r,1)+' cm</b> ('+(P.r<=P.R?'판 안쪽, r ≤ R':'판 바깥쪽, r &gt; R')+') 에서 B = <b>'+fx(Bnow*1e9,2)+' nT</b> (지금 순간 값, 꼭짓점 <b>'+fx(Bat(P,G1.I0,P.r)*1e9,2)+' nT</b>) · 판 사이 전압 E × d = <b>'+fx(ENow*G1.d,1)+' V</b>');
+  h+=row('이 값들 가운데 B 는 §1 의 식으로 센 것이고 직접 잰 값이 아닙니다. 위 칸 「조각 절반 확인」의 어긋남은 도선 전류와 변위 전류의 차이를 한 주기에서 조각마다 재어 제곱의 평균을 낸 값의 제곱근입니다.');
+  rd('rd1',h);
+  /* 본문 숫자 */
+  out('n1rw','1.0');out('n1a',fx(D1.I0,0));out('n1f',fx(D1.f,0));out('n1R',fx(D1.R,0));out('n1d',fx(D1.d,0));
+}
+function tick1(){S1.n=(S1.n+1);}
+function reset1(){S1.n=0;}
+function F1def(){setv('a1',D1.I0);setv('f1',D1.f);setv('R1',D1.R);setv('d1',D1.d);setv('r1',D1.r);}
+var SM1=new Sim({canvas:'c1',step:function(){tick1();},draw:draw1,speed:1});
+wireBtns(SM1,['p1a','p1b','p1c','p1d'],reset1,F1def);
+bindIn(['a1','f1','R1','d1','r1'],function(){reset1();draw1();});
+$('p1e').addEventListener('click',function(){setv('R1',10);reset1();draw1();});
+$('p1f').addEventListener('click',function(){setv('d1',4);reset1();draw1();});
+(function(){var P=D1,g0=geo1({I0:P.I0,f:P.f,R:P.R,d:P.d}),g2=geo1({I0:P.I0,f:P.f,R:10,d:P.d}),g3=geo1({I0:P.I0,f:P.f,R:P.R,d:4});
+  out('n1E0',eng(g0.E0,'V/m'));out('n1R2','10');out('n1k',fx(Math.pow(10/P.R,2),0));out('n1E2',eng(g2.E0,'V/m'));
+  var B0=Bat({R:P.R},g0.I0,P.R)*1e9,B2=Bat({R:10},g0.I0,10)*1e9;out('n1B0',fx(B0,0));out('n1B2',fx(B2,0));out('n1d2','4');out('n1k3',fx(4/P.d,0));
+  out('n1B3',fx(B0,0));out('n1Rb',fx(D1.R,0));out('n1B4',fx(B0,0));out('n1B5',fx(50e-6*1e9/B0,0));
+  ['a1','f1','R1','d1','r1'].forEach(function(id){});})();
+
+/* ══════════ 실험 2 : 두 줄만으로 장을 이어 가면 — 혼자 가는 펄스 ══════════ */
+var D2={s:30,e:3,me:1,mm:1,mode:'R'};
+var S2={K:null,P:null,t:0,target:0,cache:null,ckey:''};
+var T0=0.5*0.02/CVAC;          // 진공에서 조각 하나의 시간(칸 폭 2 cm 기준)
+function P2(){return {sig:val('s2')/100,E0:val('e2')*1000,me:val('me2'),mm:val('mm2'),mode:S2.mode||'R'};}
+function newK2(){S2.P=P2();S2.K=newPulse(S2.P,0.02);S2.target=0;}
+function step2(){var Y=S2.K.Y;S2.target+=T0;var g=0;while(Y.n*Y.dt<S2.target&&g<8){S2.K.step();g++;}}
+function sideV(K,nm){var s=K.sides[nm];return s?s:null;}
+function cache2(P){var key=[P.sig,P.E0,P.me,P.mm,P.mode].join(',');
+  if(S2.ckey!==key){S2.ckey=key;S2.cache={a:runPulse(P,0.02),b:runPulse(P,0.01)};}return S2.cache;}
+function draw2(){
+  var P=P2(),K=S2.K,Y=K.Y,g=G('c2',0.46,0.9),x=g.x,k=g.col,fs=g.fs;
+  out('s2o',fx(P.sig*100,0)+' cm');out('e2o',fx(P.E0/1000,0)+' kV/m');out('me2o',fx(P.me,1));out('mm2o',fx(P.mm,1));
+  var vf=1/Math.sqrt(EPS0*P.me*MU0*P.mm),ym=Math.ceil(P.E0/1000*1.1)*1000;
+  var marks=[{x:XP+DD1,dash:true,lab:'+1.5'},{x:XP+DD2,dash:true,lab:'+2.5'},{x:XP-DD1,dash:true,lab:'−1.5'},{x:XP-DD2,dash:true,lab:'−2.5'}];
+  xyField(g,Y,{x0:0,x1:12,ym:ym,yl:'E (V/m)',spL:SPW,spR:SPW,vref:vf,marks:marks,xs:2});
+  x.fillStyle=k.soft;x.font=fs+'px '+FONT;x.textAlign='left';x.fillText('t = '+tm(Y.n*Y.dt),Math.round(g.W<560?46:56)+6,g.H-4);
+  var q=cache2(P),a=q.a,b=q.b,h='';
+  h+=row('식 속력 1 ÷ √(ε μ) = <b>'+s5(vf)+' m/s</b> (ε = '+fx(P.me,1)+' ε₀, μ = '+fx(P.mm,1)+' μ₀)');
+  var names=P.mode==='E'?['R','L']:[P.mode];
+  names.forEach(function(nm){var sa=a.sides[nm],sb=b.sides[nm];if(!sa||sa.v===null||!sb||sb.v===null){h+=row('속력을 재는 중입니다.');return;}
+    var lab=nm==='R'?'오른쪽 펄스':'왼쪽 펄스';
+    h+=row(lab+' · 잰 속력 (펄스의 위치가 1.0 m 를 지나는 시간으로) = <b>'+s5(sa.v)+' m/s</b> · 식과의 차이 <b>'+pcS(rel(sa.v,vf))+'</b>');
+    h+=halves(lab+'의 속력',rel(sa.v,vf),rel(sb.v,vf));
+    var snA=sa.snap,snB=sb.snap;
+    h+=row(lab+' · 최대 자리에서 E ÷ B = <b>'+s5(snA.ratio)+' m/s</b> (식 v = <b>'+s5(vf)+'</b>) · E 와 B 의 부호 : <b>'+(snA.ex>0?'같음 (오른쪽으로 감)':'다름 (왼쪽으로 감)')+'</b>');
+    h+=halves(lab+'의 E = v B',rel(snA.ratio,vf),rel(snB.ratio,vf));
+    var e0=P.E0*(P.mode==='E'?0.5:1);
+    h+=row(lab+' · 모양 유지 점검 : 최대 E 가 처음 <b>'+fx(e0,0)+' V/m</b> → 문턱 2.5 m 를 지날 때 <b>'+fx(Math.abs(snA.E),0)+' V/m</b> (차이 <b>'+pcS(rel(Math.abs(snA.E),e0))+'</b>, 높이만 본 점검이어서 ✓ 는 달지 않습니다)');
+    h+=row(lab+' · 전기 몫 u<sub>E</sub> = <b>'+sci(snA.ue)+' J/m²</b>, 자기 몫 u<sub>B</sub> = <b>'+sci(snA.ub)+' J/m²</b> (펄스가 있는 칸마다의 에너지를 줄 길이로 더한 값, 줄의 단면 1 m² 당) · 비 u<sub>E</sub> ÷ u<sub>B</sub> = <b>'+fx(snA.ue/snA.ub,4)+'</b>');
+    h+=halves(lab+'의 에너지 반반',rel(snA.ue,snA.ub),rel(snB.ue,snB.ub));});
+  if(Math.abs(P.me-1)<1e-9&&Math.abs(P.mm-1)<1e-9)h+=row('이 값은 이미 재어 둔 빛의 속력 299 792 458 m/s 와 <b>'+pcS(rel(vf,CDEF))+'</b> 차이입니다(식과 이미 재어 둔 값의 일치 점검이고, 조각 계산이 만나는 것은 위의 식입니다).');
+  h+=row('시간 t 는 처음 놓은 순간부터 쌓은 조각 시간의 합입니다. 펄스가 1.5 m, 2.5 m 문턱을 지난 뒤에도 계속 가며, 가장자리 흡수 구간에서 사라집니다.');
+  rd('rd2',h);
+}
+function reset2(){newK2();}
+function F2def(){setv('s2',D2.s);setv('e2',D2.e);setv('me2',D2.me);setv('mm2',D2.mm);S2.mode='R';setPressed(['p2e','p2f','p2g'],0);}
+S2.mode='R';newK2();
+var SM2=new Sim({canvas:'c2',step:function(){step2();},draw:draw2,speed:1});
+wireBtns(SM2,['p2a','p2b','p2c','p2d'],reset2,F2def);
+bindIn(['s2','e2','me2','mm2'],function(){reset2();draw2();});
+['p2e','p2f','p2g'].forEach(function(id,i){$(id).addEventListener('click',function(){S2.mode=['R','L','E'][i];setPressed(['p2e','p2f','p2g'],i);reset2();draw2();});});
+$('p2h').addEventListener('click',function(){setv('me2',4);reset2();draw2();});
+(function(){var vf1=1/Math.sqrt(EPS0*MU0),vf4=1/Math.sqrt(EPS0*4*MU0);var a=runPulse({sig:0.3,E0:3000,me:1,mm:1,mode:'R'},0.02);
+  out('n2s','30');out('n2e','3');out('n2me','1');out('n2mm','1');out('n2v',s5(a.sides.R.v));out('n2vf',s5(vf1));out('n2r',s5(a.sides.R.snap.ratio));
+  out('n2me2','4');out('n2k',fx(vf4/vf1,1));out('n2st',tm(FRAME_STEPS*T0));})();
+
+/* ══════════ 실험 3 : 진동하는 전류 판이 내는 파동 ══════════ */
+var D3={f:300,K:0.25};
+var S3={K:null,P:null,cache:null,ckey:'',off:false,target:0};
+function P3(){return {f:val('f3')*1e6,K:val('k3')};}
+function newK3(){S3.P=P3();S3.K=newWave(S3.P,0.02);S3.K.Y.srcOn=!S3.off;S3.target=0;}
+function step3(){S3.target+=T0;var Y=S3.K.Y,g=0;while(Y.n*Y.dt<S3.target&&g<8){S3.K.Y.srcOn=!S3.off;S3.K.step();g++;}}
+function cache3(P){var key=P.f+','+P.K;if(S3.ckey!==key){S3.ckey=key;S3.cache={a:runWave(P,0.02),b:runWave(P,0.01)};}return S3.cache;}
+function crests(Y,a,b){var xs=[],i,y0,y1,y2,d;for(i=a+1;i<b;i++){y1=Y.Em(i);y0=Y.Em(i-1);y2=Y.Em(i+1);if(y1>y0&&y1>=y2&&y1>0){d=0.5*(y0-y2)/(y0-2*y1+y2);xs.push((i+d)*Y.dx);}}return xs;}
+function draw3(){
+  var P=P3(),K=S3.K,Y=K.Y,g=G('c3',0.46,0.9),x=g.x,k=g.col,fs=g.fs;
+  out('f3o',fx(P.f/1e6,0)+' MHz');out('k3o',fx(P.K,2)+' A/m');
+  var Eamp=MU0*CVAC*P.K/2,ym=nice(Eamp*1.15);if(ym<Eamp*1.05)ym=Eamp*1.2;
+  var marks=[{x:XS,dash:true,lab:'전류 판',col:k.d,lw:1.8}];
+  var P0=xyField(g,Y,{x0:0,x1:12,ym:ym,yl:'E (V/m)',spL:SPW,spR:SPW,marks:marks,xs:2});
+  var cr=crests(Y,Math.round(XM0/Y.dx),Math.round(XM1/Y.dx));
+  if(cr.length>=2){var xa=cr[cr.length-2],xb=cr[cr.length-1],yy=P0.T+P0.H-8;x.strokeStyle=k.p;x.fillStyle=k.p;x.lineWidth=1.6;x.beginPath();x.moveTo(P0.X(xa),yy);x.lineTo(P0.X(xb),yy);x.stroke();
+    arrow(x,P0.X(xb)-8,yy,P0.X(xb),yy,k.p,1.6,6);arrow(x,P0.X(xa)+8,yy,P0.X(xa),yy,k.p,1.6,6);x.textAlign='center';x.font=fs+'px '+FONT;x.fillText('λ',(P0.X(xa)+P0.X(xb))/2,yy-5);}
+  var lamNow=cr.length>=2?cr[cr.length-1]-cr[cr.length-2]:null;
+  x.fillStyle=k.soft;x.font=fs+'px '+FONT;x.textAlign='left';x.fillText('t = '+tm(Y.n*Y.dt),Math.round(g.W<560?46:56)+6,g.H-4);
+  var q=cache3(P),a=q.a,b=q.b,h='';
+  if(!a.M||!a.M.ok||!b.M||!b.M.ok){h+=row('파장을 재는 중입니다.');rd('rd3',h);return;}
+  var cf=1/Math.sqrt(EPS0*MU0);
+  h+=row('진동수 f = <b>'+fx(P.f/1e6,0)+' MHz</b> · 잰 파장 λ(마루 사이 평균) = <b>'+fx(a.M.lam,4)+' m</b> ('+a.M.n+' 개의 마루) · f × λ = <b>'+s5(a.M.prod)+' m/s</b> · 식 1 ÷ √(ε₀ μ₀) = <b>'+s5(cf)+' m/s</b>');
+  h+=halves('c = f λ',rel(a.M.prod,cf),rel(b.M.prod,cf));
+  if(lamNow!==null)h+=row('그림 위 화살표 λ : 지금 그림에서 이웃한 마루 두 개 사이 <b>'+fx(lamNow,3)+' m</b> (파동이 막 퍼지는 중에는 세기가 커지는 중이어서 마루 자리가 조금 밀려 위의 잰 값과 몇 % 다를 수 있습니다)');
+  h+=row('측정 구간의 최대 E = <b>'+fx(a.M.amp,1)+' V/m</b> · 식 μ₀ c K₀ ÷ 2 = <b>'+fx(Eamp,1)+' V/m</b> (판 바로 곁 B = μ₀ K₀ ÷ 2 에 E = c B 를 곱한 값이고, 식과 <b>'+pcS(rel(a.M.amp,Eamp))+'</b> 차이입니다. 어림이어서 ✓ 는 달지 않습니다)');
+  var L=a.M.led,Lb=b.M.led;
+  h+=row('에너지 장부 (측정 구간 3.5 ~ 10.2 m) : 쌓인 에너지 <b>'+sci(L.U)+' J/m²</b> · 들어온 양 − 나간 양(흐름 E B ÷ μ₀ 의 시간 합) = <b>'+sci(L.win-L.wout)+' J/m²</b> → 구간의 초기 에너지를 빼면 차이 <b>'+pcS(Math.abs(L.diff)/L.U)+'</b>');
+  h+=halves('에너지 장부',Math.abs(L.diff)/L.U,Math.abs(Lb.diff)/Lb.U);
+  h+=row('이 줄의 값은 같은 조건을 처음부터 따로 돌린 계산(파동이 측정 구간을 한 번 채운 때)이어서 화면 그림의 지금 모양과 끝자리가 다를 수 있습니다.');
+  rd('rd3',h);
+}
+function reset3(){newK3();}
+function F3def(){setv('f3',D3.f);setv('k3',D3.K);S3.off=false;$('p3e').setAttribute('aria-pressed','false');$('p3e').textContent='파원 끄기';}
+newK3();
+var SM3=new Sim({canvas:'c3',step:function(){step3();},draw:draw3,speed:1});
+wireBtns(SM3,['p3a','p3b','p3c','p3d'],reset3,F3def);
+bindIn(['f3','k3'],function(){reset3();draw3();});
+$('p3e').addEventListener('click',function(){S3.off=!S3.off;this.setAttribute('aria-pressed',S3.off?'true':'false');this.textContent=S3.off?'파원 켜기':'파원 끄기';draw3();});
+$('p3f').addEventListener('click',function(){setv('f3',Math.min(600,val('f3')*2));reset3();draw3();});
+(function(){var f=D3.f*1e6,a=runWave({f:f,K:D3.K},0.02),a2=runWave({f:Math.min(600e6,2*f),K:D3.K},0.02);
+  out('n3f',fx(D3.f,0));out('n3k',fx(D3.K,2));out('n3l',fx(a.M.lam,2));out('n3c',s5(a.M.prod));out('n3f2',fx(Math.min(600,2*D3.f),0));out('n3l2',fx(a2.M.lam,2));
+  out('n3E',fx(MU0*CVAC*D3.K/2,1));out('n4xs',fx(XS,1));var aK=runWave({f:f,K:2*D3.K},0.02);out('n3K2',fx(2*D3.K,2));out('n3Em1',fx(a.M.amp,1));out('n3Em2',fx(aK.M.amp,1));})();
+(function(){var rows=[[60,'60'],[1e6,'1 × 10⁶'],[100e6,'1 × 10⁸'],[2.4e9,'2.4 × 10⁹'],[3e13,'3 × 10¹³'],[5.45e14,'5.45 × 10¹⁴'],[3e18,'3 × 10¹⁸']],c=CDEF;
+  rows.forEach(function(r,i){out('t4f'+(i+1),r[1]);var l=c/r[0];out('t4l'+(i+1),l>=1?(l>=1e5?f3(l/1000)+' km':f3(l)+' m'):l>=1e-2?f3(l*100)+' cm':l>=1e-6?f3(l*1e6)+' μm':f3(l*1e9)+' nm');});
+  out('n4tc',f3(1/c*1e9));out('n4r1',sci(1/c*60)+' 배');out('n4l3',f3(c/100e6));})();
+
+/* ══════════ 실험 4 : 펄스가 거울에 부딪히면 — 복사압 ══════════ */
+var D4={e:3,s:30,r:1,A:1};
+var S4={K:null,P:null,cache:null,ckey:'',target:0};
+var SOLAR=1361, AU=1.496e11, PATM=101325;
+function P4(){return {E0:val('e4')*1000,sig:val('s4')/100};}
+function newK4(){S4.P=P4();S4.K=newMirror(S4.P,0.04);S4.target=0;}
+function step4(){S4.target+=2*T0;var Y=S4.K.Y,g=0;while(Y.n*Y.dt<S4.target&&g<8){S4.K.step();g++;}}
+function cache4(P){var key=P.E0+','+P.sig;if(S4.ckey!==key){S4.ckey=key;S4.cache={a:runMirror(P,0.04),b:runMirror(P,0.02)};}return S4.cache;}
+function draw4(){
+  var P=P4(),K=S4.K,Y=K.Y,g=G('c4',0.46,0.9),x=g.x,k=g.col,fs=g.fs;
+  var r=val('r4'),A=val('a4');
+  out('e4o',fx(P.E0/1000,0)+' kV/m');out('s4o',fx(P.sig*100,0)+' cm');out('r4o',fx(r,2));out('a4o',fx(A,0)+' m²');
+  var ym=Math.ceil(P.E0/1000*2.2)*1000;
+  var P0=xyField(g,Y,{x0:0,x1:LM,ym:ym,yl:'E (V/m)',spL:SPW,spR:0,marks:[{x:LM,lab:'거울',col:k.ink,lw:3}],xs:1});
+  var frac=Math.min(1,Y.pwall/(K.U0/Y.cm)/2),bx=P0.L+P0.W*0.58,by=P0.T+8,bw=P0.W*0.38,bh=10;
+  x.fillStyle=k.gr;x.fillRect(bx,by,bw,bh);x.fillStyle=k.p;x.fillRect(bx,by,bw*frac,bh);x.strokeStyle=k.ax;x.lineWidth=1;x.strokeRect(bx,by,bw,bh);
+  x.fillStyle=k.soft;x.font=fs+'px '+FONT;x.textAlign='left';x.fillText('벽이 받은 충격량 ÷ (U ÷ c) = '+fx(Y.pwall/(K.U0/Y.cm),3)+' (끝 값 2)',bx,by+bh+fs+2);
+  x.fillText('t = '+tm(Y.n*Y.dt),Math.round(g.W<560?46:56)+6,g.H-4);
+  var q=cache4(P),a=q.a,b=q.b,h='';
+  if(!a.M||!b.M){h+=row('끝까지 계산하는 중입니다.');rd('rd4',h);return;}
+  var M=a.M,Mb=b.M,uc=M.uc;
+  h+=row('펄스의 에너지 U = <b>'+sci(M.U)+' J/m²</b> (단위 넓이당) · U ÷ c = <b>'+sci(uc)+' Pa·s</b>');
+  h+=row('들어오는 펄스의 장 운동량(칸마다 ε₀ E B 를 더한 것) = <b>'+fx(M.pfin,4)+'</b> × (U ÷ c) · 칸마다 에너지 ÷ c 로 센 값은 1 (같은 값을 두 가지 꼴로 센 것) '+okt(Math.abs(M.pfin-1)<1e-4));
+  h+=row('되튕긴 뒤 장 운동량의 줄어듦 (p₀ − p₁) = <b>'+fx(M.fb,4)+'</b> × (U ÷ c) · 식 2 U ÷ c 는 2');
+  h+=halves('장의 운동량 변화',Math.abs(M.fb-2)/2,Math.abs(Mb.fb-2)/2,16);
+  h+=row('벽이 받은 충격량(B² ÷ (2 μ₀) 를 시간 조각마다 쌓은 것) = <b>'+sci(M.pwall)+' Pa·s</b> = <b>'+fx(M.ratio,4)+'</b> × (U ÷ c)');
+  h+=halves('벽이 받은 충격량',Math.abs(M.ratio-2)/2,Math.abs(Mb.ratio-2)/2,16);
+  h+=row((Math.abs(M.fb-2)<1e-3&&Math.abs(M.ratio-2)<1e-3)?'벽이 받은 충격량(거울 겉면 전류가 B 에서 받은 힘을 쌓은 값)과 장이 잃은 운동량(칸마다 ε₀ E B 의 합이 줄어든 값)이 둘 다 2 U ÷ c 에서 만났습니다. 서로 다른 칸의 다른 식에서 나왔고, 벽이 얻은 만큼 장이 잃었다는 보존입니다.':'벽이 받은 충격량과 장이 잃은 운동량이 2 U ÷ c 에서 벗어났습니다.');
+  var Pr=(1+r)*SOLAR/CVAC,F=Pr*A;
+  h+=row('식으로 센 줄(조각 계산이 아님) : 햇빛 세기 S = <b>'+SOLAR+' W/m²</b>, 반사율 r = <b>'+fx(r,2)+'</b> 이면 압력 P = (1 + r) S ÷ c = <b>'+f3(Pr*1e6)+' μPa</b> · 판 넓이 '+fx(A,0)+' m² 에 닿는 힘 = <b>'+f3(F*1e6)+' μN</b> · 대기압 '+PATM+' Pa 의 <b>'+sci(PATM/Pr)+'</b> 분의 1');
+  rd('rd4',h);
+}
+function reset4(){newK4();}
+function F4def(){setv('e4',D4.e);setv('s4',D4.s);setv('r4',D4.r);setv('a4',D4.A);}
+newK4();
+var SM4=new Sim({canvas:'c4',step:function(){step4();},draw:draw4,speed:1});
+wireBtns(SM4,['p4a','p4b','p4c','p4d'],reset4,F4def);
+bindIn(['e4','s4'],function(){reset4();draw4();});bindIn(['r4','a4'],function(){draw4();});
+$('p4e').addEventListener('click',function(){setv('r4',0);draw4();});
+$('p4f').addEventListener('click',function(){setv('a4',100);draw4();});
+(function(){var a=runMirror({E0:3000,sig:0.3},0.04);out('n5e',fx(3,0));out('n5s','30');out('n5p',sci(a.M.pwall)+' Pa·s');out('n5k',fx(a.M.ratio,2));
+  out('n5e2','5');out('n5u2',fx(25/9,2));var Pm=2*SOLAR/CVAC,Pa=SOLAR/CVAC;out('n5S',String(SOLAR));out('n5Pm',f3(Pm*1e6));out('n5at',sci(PATM/Pm));out('n5A2','100');out('n5F2',f3(Pm*100*1e6));
+  out('n5S2',String(SOLAR));out('n5Pa',f3(Pa*1e6));out('n5Pm2',f3(Pm*1e6));var tt=AU/CVAC;out('n5tt',fx(Math.floor(tt/60),0)+' 분 '+fx(Math.round(tt-Math.floor(tt/60)*60),0)+' 초');})();
+
+/* ══════════ 실험 5 : 편광판 셋 ══════════ */
+var D5={a:0,m:45},S5={ph:0,mid:false,unp:false},S0=100;
+function dirU(deg){var r=deg*Math.PI/180;return [Math.cos(r),Math.sin(r)];}   // (y 성분, z 성분)
+function proj(E,deg){var u=dirU(deg),c=E[0]*u[0]+E[1]*u[1];return [c*u[0],c*u[1]];}
+function int2(E){return E[0]*E[0]+E[1]*E[1];}
+function stages(a,m,mid,unp){
+  function chain(phi){var E=dirU(phi),s=[];E=proj(E,a);s.push(int2(E));if(mid){E=proj(E,m);s.push(int2(E));}E=proj(E,90);s.push(int2(E));return s;}
+  if(!unp){var s=chain(0);return {s:s.map(function(v){return v*S0;})};}
+  var acc=null,n=360,i,j;for(i=0;i<n;i++){var c=chain(i);if(!acc)acc=c.map(function(){return 0;});for(j=0;j<c.length;j++)acc[j]+=c[j]/n;}
+  return {s:acc.map(function(v){return v*S0;})};}
+function closed(a,m,mid,unp){var c2=function(d){var v=Math.cos(d*Math.PI/180);return v*v;},s=[],f=unp?0.5:c2(a);s.push(f);
+  if(mid){f*=c2(m-a);s.push(f);}f*=c2(90-(mid?m:a));s.push(f);return s.map(function(v){return v*S0;});}
+function r8(v){return Math.round(v*1e8)/1e8;}
+function draw5(){
+  var a=val('a6'),m=val('m6'),g=G('c5',0.5,0.85),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,mid=S5.mid,unp=S5.unp;
+  out('a6o',fx(a,0)+'°');out('m6o',mid?fx(m,0)+'°':'판 없음 (끼우면 '+fx(m,0)+'°)');
+  var st=stages(a,m,mid,unp).s,cl=closed(a,m,mid,unp);
+  var np=mid?3:2,angs=mid?[a,m,90]:[a,90],i;
+  var x0=W*0.12,x1=W*0.92,top=H*0.12,bot=H*0.62,cyy=(top+bot)/2,pr=Math.min((bot-top)*0.40,W*0.08);
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.textAlign='center';
+  var amp=Math.cos(S5.ph);
+  /* 처음 빛(0 번 자리) + 판 */
+  var xsPos=[];for(i=0;i<=np;i++)xsPos.push(x0+(x1-x0)*i/np);
+  x.fillStyle=k.soft;x.fillText(unp?'편광되지 않은 빛':'편광된 빛(E 가 위아래)',xsPos[0],top-6);
+  /* 처음 화살표 */
+  if(!unp)arrow(x,xsPos[0],cyy+pr*amp,xsPos[0],cyy-pr*amp,k.r,2.4,7);
+  else for(i=0;i<6;i++){var th=i*Math.PI/6;arrow(x,xsPos[0]+pr*0.7*Math.sin(th)*amp,cyy+pr*0.7*Math.cos(th)*amp,xsPos[0]-pr*0.7*Math.sin(th)*amp,cyy-pr*0.7*Math.cos(th)*amp,k.r,1.2,4);}
+  for(i=0;i<np;i++){var px=(xsPos[i]+xsPos[i+1])/2,deg=angs[i],r=deg*Math.PI/180;
+    x.strokeStyle=k.d;x.lineWidth=2.4;x.beginPath();x.moveTo(px-pr*Math.sin(r)*1.0,cyy-pr*Math.cos(r));x.lineTo(px+pr*Math.sin(r)*1.0,cyy+pr*Math.cos(r));x.stroke();
+    x.strokeStyle=k.ax;x.lineWidth=1.2;x.strokeRect(px-pr*1.15,cyy-pr*1.15,pr*2.3,pr*2.3);
+    x.fillStyle=k.d;x.fillText((mid?['첫 판','가운데 판','마지막 판']:['첫 판','마지막 판'])[i]+' : '+fx(deg,0)+'°',px,cyy+pr*1.15+fs+4);
+    /* 판을 지난 뒤 화살표(세기의 제곱근에 비례) */
+    var ee=Math.sqrt(st[i]/S0)*amp,ex=xsPos[i+1];
+    if(Math.abs(ee)>0.02)arrow(x,ex-ee*pr*Math.sin(r),cyy-ee*pr*Math.cos(r),ex+ee*pr*Math.sin(r),cyy+ee*pr*Math.cos(r),k.r,2.4,7);
+    else{x.fillStyle=k.soft;x.fillText('0',ex,cyy);}
+    /* 세기 막대 */
+    var bh=H*0.22,bw=Math.min(40,W*0.06),by=bot+fs+14,fr=st[i]/S0;
+    x.fillStyle=k.gr;x.fillRect(ex-bw/2,by,bw,bh);x.fillStyle=k.f;x.fillRect(ex-bw/2,by+bh*(1-fr),bw,bh*fr);x.strokeStyle=k.ax;x.strokeRect(ex-bw/2,by,bw,bh);
+    x.fillStyle=k.ink;x.fillText(fx(r8(st[i]),1),ex,by+bh+fs+3);}
+  x.fillStyle=k.soft;x.textAlign='left';x.fillText('세기 S (W/m²)',4,bot+fs+22);
+  var h='',okAll=true;for(i=0;i<cl.length;i++)if(Math.abs(st[i]-cl[i])>1e-9*S0)okAll=false;
+  var lab=['첫 판을 지난 뒤','가운데 판을 지난 뒤','마지막 판을 지난 뒤'],idx=mid?[0,1,2]:[0,2];
+  for(i=0;i<st.length;i++)h+=row(lab[idx[i]]+' 세기 = <b>'+fx(r8(st[i]),2)+' W/m²</b> (처음의 <b>'+fx(r8(st[i]/S0),4)+'</b> 배)');
+  h+=row('식으로 센 값(cos² 를 판마다 곱함) : '+cl.map(function(v){return '<b>'+fx(r8(v),2)+'</b>';}).join(' → ')+' W/m² '+okt(okAll)+' (E 의 성분에 cos 각을 곱해 제곱한 값과 식 cos² 의 곱이 같은 값을 두 가지 꼴로 센 것입니다)');
+  if(unp)h+=row('방향 360 개의 평균을 취한 값이 첫 판에서 정확히 S₀ 의 절반(<b>'+fx(r8(st[0]),2)+' W/m²</b>)이 되는 것은 cos² 의 평균이 ½ 이기 때문입니다(20장 §1).');
+  rd('rd6',h);
+}
+function reset5(){S5.ph=0;}
+function F5def(){setv('a6',D5.a);setv('m6',D5.m);S5.mid=false;S5.unp=false;$('p6e').setAttribute('aria-pressed','false');$('p6f').setAttribute('aria-pressed','false');}
+var SM5=new Sim({canvas:'c5',step:function(){S5.ph+=2*Math.PI/180;},draw:draw5,speed:1});
+wireBtns(SM5,['p6a','p6b','p6c','p6d'],reset5,F5def);
+bindIn(['a6','m6'],function(){draw5();});
+$('p6e').addEventListener('click',function(){S5.mid=!S5.mid;setv('m6',45);this.setAttribute('aria-pressed',S5.mid?'true':'false');this.textContent=S5.mid?'가운데 판 빼기':'가운데 판 45° 끼우기';draw5();});
+$('p6f').addEventListener('click',function(){S5.unp=!S5.unp;this.setAttribute('aria-pressed',S5.unp?'true':'false');draw5();});
+(function(){var s1=stages(0,45,false,false).s,s3b=stages(0,45,true,false).s,u=stages(0,45,true,true).s,best=0,bm=0,m;
+  for(m=0;m<=90;m+=5){var v=stages(0,m,true,false).s[2];if(v>best+1e-9){best=v;bm=m;}}
+  out('n6S0',fx(S0,0));out('n6a','0');out('n6S1',fx(s1[0],0));out('n6S3',fx(s1[1],0));out('n6S3b',fx(s3b[2],0));out('n6u',fx(S0/u[2],0)+' 분의 1');out('n6u2',fx(u[2],1));out('n6m2',fx(bm,0));out('n6S3c',fx(best,0));var a2=30,best2=0,bm2=0;for(m=0;m<=90;m+=5){var v2=stages(a2,m,true,false).s[2];if(v2>best2+1e-9){best2=v2;bm2=m;}}out('n6a2',fx(a2,0));out('n6m3',fx(bm2,0));out('n6S3d',fx(best2,1));})();
+
+/* ── 연습 문제 ── */
+function buildAllEx(){
+  var A=[];
+  (function(){var f=93.1e6,l=CDEF/f;
+    A.push({k:'num',ref:'§4',q:'진동수 93.1 MHz 의 FM 라디오 전파의 파장은 몇 m 입니까? (진공에서 c = 2.998 × 10⁸ m/s 로 계산합니다)',ans:l,
+      why:'c = f λ 에서 λ = c ÷ f = 2.998 × 10⁸ ÷ (93.1 × 10⁶) = <b>'+f3(l)+' m</b> 입니다.',okm:'λ = c ÷ f 입니다.'});})();
+  (function(){var l=550e-9,f=CDEF/l/1e12;
+    A.push({k:'num',ref:'§4',q:'파장이 550 nm(= 5.5 × 10⁻⁷ m) 인 초록빛의 진동수는 몇 THz 입니까? (c = 2.998 × 10⁸ m/s, 1 THz = 10¹² Hz)',ans:f,
+      why:'f = c ÷ λ = 2.998 × 10⁸ ÷ (5.5 × 10⁻⁷) = '+sci(CDEF/l)+' Hz 이고 THz 로 바꾸면 <b>'+f3(f)+' THz</b> 입니다.',okm:'f = c ÷ λ 입니다.'});})();
+  (function(){var E0=100,B=E0/CDEF*1e9;
+    A.push({k:'num',ref:'§3',q:'진공을 가는 평면 전자기파의 전기장 꼭짓점 값이 100 V/m 입니다. 자기장 꼭짓점 값은 몇 nT 입니까? (c = 2.998 × 10⁸ m/s, 1 nT = 10⁻⁹ T)',ans:B,
+      why:'E = c B 이므로 B = E ÷ c = 100 ÷ (2.998 × 10⁸) = '+sci(E0/CDEF)+' T 이고 nT 로 바꾸면 <b>'+f3(B)+' nT</b> 입니다.',okm:'E = c B 입니다.'});})();
+  (function(){var E0=100,S=0.5*EPS0*CDEF*E0*E0;
+    A.push({k:'num',ref:'§5',q:'위 문제와 같은 파동(전기장 꼭짓점 값 100 V/m, 사인 모양)이 나르는 에너지 흐름의 평균은 몇 W/m² 입니까? (c = 2.998 × 10⁸ m/s, ε₀ = 8.854 × 10⁻¹² C²/(N m²))',ans:S,
+      why:'S<sub>평균</sub> = ½ ε₀ c E₀² = 0.5 × 8.854 × 10⁻¹² × 2.998 × 10⁸ × 100² = <b>'+f3(S)+' W/m²</b> 입니다.',okm:'S<sub>평균</sub> = ½ ε₀ c E₀² 입니다.'});})();
+  (function(){var S=1000,Ar=2,F=2*S*Ar/CDEF*1e6;
+    A.push({k:'num',ref:'§5',q:'세기 1000 W/m² 의 빛이 완전 반사 거울(넓이 2 m²)에 수직으로 닿습니다. 거울이 받는 힘은 몇 μN 입니까? (c = 2.998 × 10⁸ m/s, 1 μN = 10⁻⁶ N)',ans:F,
+      why:'복사압 P = 2 S ÷ c = 2 × 1000 ÷ (2.998 × 10⁸) = '+sci(2*S/CDEF)+' Pa 이고 힘은 P × A = '+sci(2*S/CDEF*Ar)+' N = <b>'+f3(F)+' μN</b> 입니다. 완전 흡수 면이면 절반입니다.',okm:'완전 반사의 복사압은 2 S ÷ c 입니다.'});})();
+  (function(){var S0=80,a=60,S=S0*Math.pow(Math.cos(a*Math.PI/180),2);
+    A.push({k:'num',ref:'§6 · 심화 문제',q:'편광된 빛(세기 80 W/m²)이 통과 방향과 60° 를 이룬 편광판 하나를 지납니다. 지난 뒤 세기는 몇 W/m² 입니까?',ans:S,
+      why:'말뤼스 법칙 S = S₀ cos²ψ = 80 × cos²60° = 80 × 0.25 = <b>'+f3(S)+' W/m²</b> 입니다.',okm:'S = S₀ cos²ψ 입니다.'});})();
+  A.push({k:'ch',ref:'§1',q:'충전 중인 축전기에서 도선을 감싼 작은 원 길을 잡고, 길을 가장자리로 하는 면을 도선이 뚫는 면(S1)과 판 사이를 지나는 면(S2)으로 잡았습니다. 앙페르–맥스웰 법칙의 오른쪽 값이 두 면에서 같아지는 까닭은 무엇입니까?',
+    right:'S2 를 뚫는 도선 전류는 0 이지만, 판 사이의 전기선속이 변하는 비율에 ε₀ 를 곱한 변위 전류가 도선 전류와 같은 크기이기 때문입니다',
+    wrong:['판 사이에서도 전하가 건너가므로 S2 도 전류가 i 입니다','두 면 중 어느 한 면은 잡을 수 없는 면이기 때문입니다','B 의 크기가 면마다 달라서 합이 같아집니다'],pos:1,
+    why:'S1 은 도선 전류 i 가 뚫고, S2 는 판 사이에서 전하가 건너지 않아 전도 전류 0 입니다. 대신 S2 를 뚫는 전기선속 Φ<sub>E</sub> = q ÷ ε₀ 가 변해 ε₀ ΔΦ<sub>E</sub> ÷ Δt = Δq ÷ Δt = i 입니다. 두 면의 값이 같아야 길 위 B 의 합 하나가 정해집니다.',okm:'변위 전류가 S2 에서 빠진 전류를 채웁니다.'});
+  A.push({k:'ch',ref:'§3',q:'진공 대신 ε 만 ε₀ 의 4 배이고 μ 는 μ₀ 인 가상의 매질에서 §3 의 방법으로 구한 전자기파의 속력은 진공에서의 몇 배입니까?',
+    right:'2 분의 1 배입니다 (속력 1 ÷ √(ε μ) 에서 √4 = 2)',wrong:['4 분의 1 배입니다 (ε 가 4 배이므로 속력도 4 분의 1)','2 배입니다 (ε 가 크면 장이 더 잘 퍼집니다)','변하지 않습니다 (빛의 속력은 상수입니다)'],pos:0,
+    why:'v = 1 ÷ √(ε μ) 이고 ε 가 4 배이면 ε μ 가 4 배이므로 v 는 1 ÷ √4 = 1 ÷ 2 배가 됩니다. 이 장의 실험 2 에서 ε₀ 배율 막대를 4 로 놓았을 때와 같습니다.',okm:'속력은 √(ε μ) 에 반비례합니다.'});
+  A.forEach(function(it){if(it.k!=='num')return;var tt=0.5*Math.pow(10,Math.floor(Math.log(Math.abs(it.ans))/Math.LN10+1e-9)-1);it.tol=tt;
+    it.ref=(it.ref?it.ref+' · ':'')+'허용 오차 ±'+String(Number(tt.toPrecision(1)));
+    it.why+=' (유효 숫자 두 자리로 적으면 '+String(Number(it.ans.toPrecision(2)))+' 입니다.)';});
+  buildEx('exA',A);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+
+
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
