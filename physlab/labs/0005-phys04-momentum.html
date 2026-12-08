@@ -1,0 +1,1252 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>운동량 — 부딪친 뒤의 속도를 정하는 둘째 식 · 4장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="충격량과 운동량, 운동량 보존, 반발 계수와 줄어든 운동에너지, 반동, 질량 중심, 2차원 충돌과 로켓까지 부딪침을 직접 만져 보며 에너지 식 하나로 못 정하던 부딪친 뒤의 속도를 정하는 물리학 4장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0f1613;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+#c4b{margin-top:.7rem}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 4장 · 운동량</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 4장 운동량</p>
+  <h1>운동량 — 부딪친 뒤의 속도를 정하는 둘째 식</h1>
+  <p class="goal">3장은 시간 없이 거리와 높이로 속력을 구하는 도구, 에너지를 세웠습니다. 그런데 두 수레가 부딪치는 일 앞에서는 그 도구 하나로 모자랐습니다. 부딪친 뒤의 속도가 둘인데 에너지 식은 하나뿐이기 때문입니다. 이 장은 모자란 식 하나를 만듭니다. 재료는 둘입니다. 하나는 힘이 시간 동안 작용했을 때의 효과(2장의 제2법칙을 시간으로 쌓은 것), 다른 하나는 두 몸이 서로를 같은 크기로 맞미는 것(2장의 제3법칙)입니다. 그렇게 만든 양의 이름이 <b>운동량</b>입니다. 2장 §5 의 읽기 칸이 두 몸의 「질량 × 속도」를 재어 크기가 같고 부호가 반대로 나왔을 때 이름을 붙이지 못하고 미룬 곱이 이것이고, 0장이 에너지와 함께 「변하지 않는 양」으로 약속한 두 번째 양입니다.</p>
+</div></header>
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 모든 실험 상자에는 <b>「멈춤」·「한 칸 앞으로」·「처음으로」</b> 단추가 있어 움직임을 세워 놓고 한 장면씩 볼 수 있습니다. 읽기 칸의 ✓ 는 두 값이 읽기 칸 맨 아래에 적힌 기준 안에서 같다는 뜻입니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 장은 고등학교 수준의 수학(제곱근, 문자식, 연립방정식)이면 읽을 수 있고, 1장의 낱말(위치·속도·속력·가속도)과 2장의 낱말(힘·N·알짜 힘·질량·제3법칙), 3장의 낱말(일·J·운동에너지·용수철 상수 k·역학적 에너지)을 그 뜻 그대로 씁니다. 새 낱말은 운동량·충격량·계·안쪽 힘과 바깥 힘·고립계·탄성 충돌과 비탄성 충돌·반발 계수·질량 중심·환산 질량이고, 처음 나오는 자리에서 뜻을 적습니다.<br>
+  <b>읽기 전 약속.</b> 오른쪽은 +, 왼쪽은 − 로 적습니다. 이 장의 수레는 마찰 없는 레일 위의 한 점으로 다룹니다. 수레에는 무게와 레일의 받침 힘이 세로로 맞서 합이 0 이므로 가로 방향의 힘만 읽기 칸에 적습니다. 공기 저항은 없고, 수레가 부딪칠 때 눌렸다 펴지는 곳은 앞쪽의 범퍼 하나뿐입니다(수레의 찌그러짐과 회전은 보지 않습니다). 부딪치는 순간은 너무 빨라서 눈으로 따라갈 수 없으므로, <b>범퍼가 눌려 있는 동안만 화면을 열 배 느리게</b> 보여 줍니다. 읽기 칸의 시간은 실제 시간입니다. §6 의 원판만 평면에서 움직이고 나머지는 한 직선 위의 움직임입니다. 한 직선 위에서는 부호가 방향을 대신해서 운동량 p 와 속도 v 를 보통 글자로 쓰고, 방향까지 말해야 하는 §6 에서만 굵은 글자(𝐯, 𝐩)를 씁니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 3장 「일과 에너지」이고 이 장 다음은 5장 「회전운동」입니다. §6 과 §7 은 심화여서 건너뛰고 §8 로 가셔도 이야기가 끊기지 않습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">막힘을 확인합니다 — 에너지 식 하나가 허락하는 속도쌍은 한 점이 아니라 타원 전체</td><td class="l">두 수레의 질량과 처음 속도</td></tr>
+<tr><td>§2</td><td class="l">힘을 시간으로 쌓습니다 — 충격량과 운동량, 그리고 평균 힘</td><td class="l">질량, 속도, 범퍼의 단단함, 되튐</td></tr>
+<tr><td>§3</td><td class="l">둘이 서로 밀 때 합이 변하지 않음을 보이고, 3장의 물음을 풉니다 — 운동량 보존과 질량 중심</td><td class="l">두 수레의 질량과 처음 속도</td></tr>
+<tr><td>§4</td><td class="l">에너지가 줄어드는 부딪침을 다룹니다 — 반발 계수와 줄어든 몫</td><td class="l">두 수레의 질량·속도, 되튐 정도 e</td></tr>
+<tr><td>§5</td><td class="l">0 에서 시작해 서로 밀어냅니다 — 반동과 바깥 힘</td><td class="l">질량, 용수철 에너지, 받침 고정</td></tr>
+<tr><td>§6</td><td class="l">심화 · 비껴 맞는 2차원 충돌 — 성분별 보존과 직각</td><td class="l">B 의 질량, 빗나간 거리 b</td></tr>
+<tr><td>§7</td><td class="l">심화 · 로켓 — 질량이 변하는 몸의 속도</td><td class="l">분사 속도</td></tr>
+<tr><td>§8</td><td class="l">장 첫 물음으로 돌아와 정리하고 5장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§9</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+<section id="sec1">
+<h2><span class="no">1</span>막힘 — 에너지 식 하나로는 부딪친 뒤 속도 둘을 못 정합니다</h2>
+<p>마찰 없는 레일 위에서 수레 A 가 수레 B 를 향해 달려가 부딪칩니다. 두 수레의 질량과 부딪치기 전 속도는 알고, 부딪친 뒤의 속도 두 개, v<sub>A</sub>′ 와 v<sub>B</sub>′ 를 알고 싶습니다. 3장이 쥐여 준 도구는 에너지입니다. 부딪치는 동안 두 수레가 서로에게 주는 힘은 매 순간 달라지고 순식간에 끝나서, 2장처럼 가속도를 매 순간 구해 시간을 따라가기는 어렵습니다. 에너지는 그 중간을 건너뜁니다. 부딪치는 동안 역학적 에너지가 새지 않는다면 처음과 나중의 에너지만 견주면 됩니다. 그런 부딪침은 두 수레의 범퍼가 눌렸다가 에너지를 잃지 않고 도로 펴지는 용수철일 때 일어납니다(3장 §3 의 용수철).</p>
+<div class="eq">
+  <span class="eqlab">에너지 식 (부딪치는 동안 에너지가 새지 않을 때)</span>
+  <math display="block"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#x2062;</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msubsup><mi>v</mi><mtext>A</mtext><mrow><mo>′</mo><mn>2</mn></mrow></msubsup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#x2062;</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msubsup><mi>v</mi><mtext>B</mtext><mrow><mo>′</mo><mn>2</mn></mrow></msubsup><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#x2062;</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msubsup><mi>v</mi><mtext>A</mtext><mn>2</mn></msubsup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#x2062;</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msubsup><mi>v</mi><mtext>B</mtext><mn>2</mn></msubsup></mrow></math>
+  <span class="note"><span style="display:block">왼쪽이 부딪친 뒤, 오른쪽이 부딪치기 전입니다. v′ 은 부딪친 뒤의 속도를 뜻합니다.</span></span>
+</div>
+<p>그런데 모르는 수가 v<sub>A</sub>′ 와 v<sub>B</sub>′ 둘인데 식은 하나입니다. 식 하나는 모르는 수 하나만 정해 줍니다. 얼마나 모자란지를 눈으로 보려고 속도 둘을 <b>한 점</b>으로 그려 봅니다. 가로에 A 의 속도, 세로에 B 의 속도를 놓은 평면을 <b>속도 평면</b>(velocity plane)이라 부르겠습니다. 이 평면의 점 하나가 「A 의 속도는 이만큼, B 의 속도는 저만큼」이라는 한 가지 상황입니다. 에너지 식은 속도의 제곱을 더한 꼴이어서, 이 평면 위에서 한 점이 아니라 달걀처럼 둥글게 닫힌 곡선, <b>타원</b>(ellipse)을 줍니다. 타원 위의 점은 어느 것이든 에너지 식을 만족합니다.</p>
+<p>그렇다면 그 많은 점 가운데 실제로 일어나는 일은 어느 것일까요? 부딪치기 전의 점 ○(v<sub>A</sub>, v<sub>B</sub>) 자신도 이 타원 위에 있습니다. 두 수레가 서로를 그냥 통과해 속도가 바뀌지 않는 경우도 에너지 식은 허락한다는 뜻입니다. 에너지 식만으로는 이 점과 나머지 수많은 점을 가려낼 수 없습니다. 다음 실험은 수레 둘이 범퍼로 부딪치게 하고, 실제로 나온 점 ● 를 이 타원 위에 찍어 줍니다. 범퍼는 에너지를 잃지 않는 용수철입니다. 이 범퍼가 실제 부딪침에서 얼마나 현실적인지는 §4 에서 따집니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 수레 둘이 용수철 범퍼로 부딪칩니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 두 수레의 운동에너지 합은 <span id="n1K"></span> J 입니다. 부딪치는 동안 운동에너지는 줄었다가 늘지만, 범퍼에 저장된 몫을 더하면 합이 처음 그대로입니다(읽기 칸 셋째·넷째 줄).</li>
+      <li>부딪친 뒤 두 속도는 A <span id="n1a"></span> m/s, B <span id="n1b"></span> m/s 로 나옵니다. 오른쪽 그림에서 ● 는 에너지 식의 타원 위에 있습니다. ○ 도 같은 타원 위에 있습니다.</li>
+      <li>B 의 질량을 바꾸어 보세요. 타원의 모양이 바뀌지만 ○ 와 ● 는 언제나 그 타원 위에 있습니다. 에너지 식은 ● 가 타원 위라는 것까지만 알려 주고, 타원 위의 어느 점인지는 말해 주지 않습니다.</li>
+    </ol></div>
+    <canvas id="c1" aria-label="위에서 두 수레가 마찰 없는 레일 위에서 만나는 모습과, 아래 왼쪽에 운동에너지 막대, 오른쪽에 A 의 속도와 B 의 속도를 두 축으로 하는 속도 평면. 평면에는 타원이 그려져 있고 처음 속도쌍과 나중 속도쌍이 점으로 찍힌다"></canvas>
+    <div class="ctrl"><label for="mA1">A 의 질량 m<sub>A</sub> (kg)</label><input type="range" id="mA1" min="0.5" max="3" step="0.5" value="1"><output id="mA1o"></output></div>
+  <div class="ctrl"><label for="mB1">B 의 질량 m<sub>B</sub> (kg)</label><input type="range" id="mB1" min="0.5" max="3" step="0.5" value="2"><output id="mB1o"></output></div>
+  <div class="ctrl"><label for="vA1">A 의 처음 속도 v<sub>A</sub> (m/s)</label><input type="range" id="vA1" min="1" max="4" step="0.5" value="3"><output id="vA1o"></output></div>
+  <div class="ctrl"><label for="vB1">B 의 처음 속도 v<sub>B</sub> (m/s)</label><input type="range" id="vB1" min="-2" max="0.5" step="0.5" value="0"><output id="vB1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p1b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p1c">↺ 처음으로</button>
+    <button type="button" id="p1d">처음 값으로 (A 1 kg · +3 m/s, B 2 kg · 0)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>수레 A</span>
+    <span><span class="sw" style="background:var(--b)"></span>수레 B (오른쪽 그림에서는 에너지 식의 타원)</span>
+    <span><span class="sw" style="background:var(--p)"></span>범퍼에 저장된 에너지, 접촉 힘</span>
+    <span>○ 부딪치기 전의 속도쌍 · ● 부딪친 뒤의 속도쌍</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">수레 A 는 왼쪽, B 는 오른쪽에서 출발해 가운데에서 만납니다(B 의 처음 속도를 0 으로 하면 B 는 멈춰 있습니다). 막대를 움직이면 처음부터 다시 출발하고, 부딪침이 끝난 뒤 잠시 쉬었다가 다시 시작합니다. 접촉하는 동안은 화면이 열 배 느리게 흐릅니다. 속도 평면의 가로는 A 의 속도, 세로는 B 의 속도입니다.</p>
+</div>
+
+<div class="qna" data-q="범퍼가 눌리는 동안 운동에너지가 줄었다 늘었다 하는데, 에너지가 보존된다는 말이 맞나요?">3장에서 용수철이 줄어들며 운동에너지를 저장했다가 되돌려 주던 것과 같습니다. 범퍼가 눌리는 동안 수레의 운동에너지는 줄고 그만큼이 범퍼의 퍼텐셜에너지(½ k δ², δ 는 눌린 길이)로 저장되고, 범퍼가 펴지면서 도로 운동에너지가 됩니다. 읽기 칸의 「셋의 합」이 처음 값과 같게 유지되는 것은 이 범퍼가 에너지를 잃지 않는 이상적인 용수철이기 때문입니다.</div>
+<div class="qna" data-q="타원 위의 점이 아주 많다는 말은, 부딪친 뒤 속도가 여러 가지일 수 있다는 뜻인가요?">같은 처음 상태에서는 부딪친 뒤 속도가 하나로 정해져 있습니다. 모자란 것은 현실이 아니라 에너지 식입니다. 에너지 식이 후보로 허락하는 점이 많고, 그 가운데 하나를 뽑아내려면 식이 하나 더 필요하다는 뜻입니다.</div>
+<div class="bridge">에너지는 힘이 거리를 따라 쌓인 효과를 하나로 묶은 양이었습니다. 이번에 모자란 식은 같은 부딪침을 다른 쪽에서, 곧 힘이 시간을 따라 쌓인 효과로 볼 때 나옵니다. §2 에서 그 양을 만듭니다.</div>
+</section>
+<section id="sec2">
+<h2><span class="no">2</span>충격량과 운동량 — 힘이 시간을 만나면</h2>
+<div class="bridge">§1 에서 모자란 식을 어디서 구할지 방향을 잡습니다. 에너지는 힘을 <b>거리</b>로 쌓았습니다. 부딪치는 동안 힘이 변하는 모습은 몰라도 부딪침이 얼마나 오래 이어졌는지는 정해져 있으니, 이번에는 힘을 <b>시간</b>으로 쌓아 봅니다.</div>
+<p>2장의 제2법칙은 Σ𝐅 = m𝐚 였습니다. 한 직선 위에서 알짜 힘 F 가 일정하면 가속도는 a = Δv ÷ Δt 이므로 아래 식이 나옵니다. 양쪽에 시간 Δt 를 곱했을 뿐인 식이어서 새로운 법칙이 아닙니다.</p>
+<div class="eq">
+  <span class="eqlab">힘이 일정할 때 — 제2법칙을 시간에 곱하기</span>
+  <math display="block"><mrow><mi>F</mi><mo>&#x2062;</mo><mrow><mi>Δ</mi><mi>t</mi></mrow><mo>=</mo><mi>m</mi><mo>&#x2062;</mo><mrow><mi>Δ</mi><mi>v</mi></mrow></mrow></math>
+  <span class="note"><span style="display:block">F 는 알짜 힘(N), Δt 는 힘이 작용한 시간(s), Δv 는 그동안의 속도 변화(m/s)입니다. 질량 m 이 변하지 않을 때입니다.</span></span>
+</div>
+<p>힘이 변하는 부딪침에서는 어떻게 할까요? 3장 §3 에서 거리를 잘게 쪼갰던 방법을 시간에 씁니다. 시간을 아주 짧은 토막으로 자르면 토막 안에서는 힘이 거의 일정하니, 토막마다 F Δt = m Δv 가 성립합니다. 모든 토막을 더하면 오른쪽에서는 한 토막의 끝 속도가 다음 토막의 처음 속도로 한 번 더해지고 한 번 빼져서 가운데가 모두 지워지고, 맨 처음과 맨 끝의 속도만 남습니다. 질량이 변하지 않을 때입니다.</p>
+<p>이제 이름을 붙입니다. 왼쪽의 「힘 × 시간」을 짧은 토막마다 더한 양을 <b>충격량</b>(impulse)이라 부르고 J 라 씁니다. 1장에서 속도–시간 그래프 아래 넓이가 변위였고 3장에서 힘–위치 그래프 아래 넓이가 일이었던 것처럼, 힘–시간 그래프 아래 넓이가 충격량입니다. 오른쪽의 「질량 × 속도」는 <b>운동량</b>(momentum)이라 부르고 p 라 씁니다. 그러면 위 식은 한 줄로 정리됩니다. <b>충격량은 운동량의 변화와 같다.</b></p>
+<div class="eq">
+  <span class="eqlab">충격량과 운동량의 정의, 그리고 둘을 잇는 정리</span>
+  <math display="block"><mrow><mi>J</mi><mo>=</mo><mi>Σ</mi><mi>F</mi><mo>&#x2062;</mo><mrow><mi>Δ</mi><mi>t</mi></mrow><mtext>  (짧은 시간 토막마다 더함)</mtext></mrow></math>
+  <math display="block"><mrow><mi>p</mi><mo>=</mo><mi>m</mi><mo>&#x2062;</mo><mi>v</mi></mrow></math>
+  <math display="block"><mrow><mi>J</mi><mo>=</mo><mrow><mi>Δ</mi><mi>p</mi></mrow><mo>=</mo><msub><mi>p</mi><mtext>나중</mtext></msub><mo>−</mo><msub><mi>p</mi><mtext>처음</mtext></msub></mrow></math>
+  <span class="note"><span style="display:block">충격량 J 의 단위는 N·s, 운동량 p 의 단위는 kg·m/s 이고 1 N·s = 1 kg·m/s 입니다(N = kg·m/s²). 힘이 일정하면 J = F Δt 이고, 힘이 변하면 F–t 그래프 아래 넓이가 J 입니다.</span></span>
+</div>
+<p>운동량과 운동에너지는 둘 다 질량과 속도로 만든 양이지만 서로 다른 일을 합니다. 운동량 p = m v 는 힘을 <b>시간</b>으로 쌓은 것과 맞물리고 방향이 있습니다(속도가 반대면 부호가 반대). 운동에너지 K = ½ m v² 는 힘을 <b>거리</b>로 쌓은 것과 맞물리고 방향이 없습니다. 속도가 두 배가 되면 운동량은 두 배, 운동에너지는 네 배입니다.</p>
+<p>이 정리는 제2법칙을 식으로 바꾸어 얻은 결과입니다. 그래서 질량이 일정한 한 어떤 막대 값에서도 성립합니다. 다음 실험은 수레가 벽의 범퍼에 부딪쳐 되튀는 모습입니다. 벽은 움직이지 않는 것으로 합니다. 화면의 두 값이 같게 나오는 것은 이 유도의 결과이지 법칙을 시험해서 얻은 것이 아닙니다. 이 실험에서 볼 것은 따로 있습니다. 같은 운동량 변화를 만들면서도 힘을 세게 짧게 줄 수도, 약하게 길게 줄 수도 있다는 것, 그리고 같은 속도로 부딪쳐도 되튀면 충격량이 달라진다는 것입니다. 되튐을 말하려고 <b>되튐 비 e</b> 를 하나 씁니다. 부딪쳐 되튀어 나가는 속력을 부딪친 속력으로 나눈 값입니다(0 이면 되튀지 않고 멈추고, 1 이면 같은 빠르기로 되튑니다). 이 숫자의 정식 이름은 §4 에서 붙입니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 수레가 벽의 범퍼에 부딪쳐 되튑니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 수레는 <span id="n2v"></span> m/s 로 달려와 같은 빠르기로 되튑니다. 그래프에서 칠한 넓이는 <span id="n2J"></span> N·s 이고, 운동량이 <span id="n2p0"></span> 에서 <span id="n2p1"></span> kg·m/s 로 바뀐 크기와 같습니다. 힘의 방향이 왼쪽이어서 충격량은 부호가 −입니다.</li>
+      <li>범퍼의 단단함 k 를 낮추어 부드럽게 만들어 보세요. 가장 센 힘은 줄고 접촉하는 시간은 길어지는데 칠한 넓이는 그대로입니다. 읽기 칸의 평균 힘 = 충격량 ÷ 시간 이 그만큼 작아집니다.</li>
+      <li>되튐 비 e 를 0 으로 놓으면 수레는 되튀지 않고 멈춥니다. 넓이는 절반인 <span id="n2J0"></span> N·s 로 줄어듭니다. 같은 속도로 부딪쳐도 되튀면 운동량이 더 크게 바뀌고, 그래서 더 큰 충격량이 듭니다.</li>
+      <li>질량이나 처음 속도를 키우면 넓이가 질량 × 속도 × (1 + e) 에 맞추어 커집니다(읽기 칸 끝에서 식과 견줍니다).</li>
+    </ol></div>
+    <canvas id="c2" aria-label="수레가 오른쪽 벽의 범퍼에 부딪쳐 되튀는 모습과, 벽이 수레를 미는 힘을 시간에 대해 그린 그래프, 처음 운동량·지금 운동량·충격량 막대"></canvas>
+    <div class="ctrl"><label for="m2">수레의 질량 m (kg)</label><input type="range" id="m2" min="0.5" max="3" step="0.5" value="1"><output id="m2o"></output></div>
+  <div class="ctrl"><label for="v2">수레의 처음 속도 v₀ (m/s)</label><input type="range" id="v2" min="1" max="4" step="0.5" value="2"><output id="v2o"></output></div>
+  <div class="ctrl"><label for="k2">범퍼의 단단함 k (N/m)</label><input type="range" id="k2" min="200" max="1600" step="200" value="800"><output id="k2o"></output></div>
+  <div class="ctrl"><label for="e2">되튐 비 e (0 = 멈춤, 1 = 같은 빠르기로 되튐)</label><input type="range" id="e2" min="0" max="1" step="0.5" value="1"><output id="e2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p2b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p2c">↺ 처음으로</button>
+    <button type="button" id="p2d">처음 값으로 (1 kg, 2 m/s, 800 N/m, e = 1)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>수레의 속도</span>
+    <span><span class="sw" style="background:var(--p)"></span>벽이 수레를 미는 힘</span>
+    <span><span class="sw" style="background:var(--f)"></span>힘–시간 그래프 아래 넓이(충격량의 크기)</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">수레는 벽을 향해 오른쪽으로 갑니다. 벽이 수레를 미는 힘은 왼쪽(−)이고, 그래프는 그 크기를 그립니다. 그래프의 가로는 범퍼에 닿은 순간부터 잰 시간입니다. 접촉하는 동안은 화면이 열 배 느리게 흐르고, 부딪침이 끝나면 잠시 쉬었다가 처음부터 다시 출발합니다. 막대를 움직여도 처음부터 다시 출발합니다.</p>
+</div>
+
+<div class="qna" data-q="자동차 에어백은 왜 사람을 덜 다치게 하나요?">같은 운동량을 없애야 한다면 걸리는 시간을 늘릴수록 평균 힘이 작아지기 때문입니다. 질량 70 kg 인 사람이 시속 50 km(<span id="q2v"></span> m/s)로 달리다 멈추면 운동량 <span id="q2p"></span> kg·m/s 를 잃고, 이 값이 충격량입니다. 딱딱한 대시보드에 부딪쳐 0.01 s 만에 멈추면 평균 힘이 <span id="q2a"></span> kN, 에어백이 0.10 s 로 늘려 주면 <span id="q2b"></span> kN 입니다. 몸무게 686 N 에 견주면 앞의 것은 <span id="q2c"></span> 배, 뒤의 것은 <span id="q2d"></span> 배의 힘입니다.</div>
+<div class="qna" data-q="왜 하필 질량 × 속도를 운동량이라 부르나요? 질량 × 속도의 제곱이면 안 되나요?">힘 × 시간을 쌓았을 때 나오는 것이 질량 × 속도의 변화이기 때문입니다. 위 유도에서 그 곱이 저절로 나왔습니다. 속도의 제곱이 들어가는 양은 힘 × 거리를 쌓을 때 나오고, 그것이 3장의 운동에너지입니다. 같은 제2법칙을 시간으로 쌓으면 운동량, 거리로 쌓으면 운동에너지가 나오는 것입니다.</div>
+<div class="bridge">힘 하나가 한 몸에 준 충격량은 이렇게 운동량의 변화로 읽을 수 있습니다. 하지만 두 수레가 부딪치면 서로가 서로에게 힘을 주는데, 그 힘의 충격량이 얼마인지는 알 수 없는 수입니다. 이 모르는 수를 없애는 방법이 §3 입니다.</div>
+</section>
+<section id="sec3">
+<h2><span class="no">3</span>운동량 보존 — 둘이 서로 밀면 합은 그대로입니다</h2>
+<div class="bridge">§2 는 한 몸이 받은 충격량이 그 몸의 운동량 변화라고 했습니다. 두 수레가 부딪칠 때 각 수레가 받은 충격량은 알 수 없는 수입니다. 그런데 두 수레가 서로에게 주는 힘 사이에는 2장이 이미 알려 준 규칙이 있습니다.</div>
+<p>두 수레 A 와 B 를 <b>하나로 묶어서</b> 생각하고 이 묶음을 <b>계</b>(system)라 부르겠습니다. 계 안의 몸끼리 주고받는 힘을 <b>안쪽 힘</b>(내력), 계 바깥에서 오는 힘을 <b>바깥 힘</b>(외력)이라 합니다. 우리 수레에서 안쪽 힘은 부딪칠 때 범퍼가 서로 미는 힘이고, 바깥 힘은 무게와 레일의 받침 힘뿐입니다. 이 둘은 세로로 맞서 합이 0 이고 마찰도 공기 저항도 없으니, <b>가로 방향의 바깥 힘의 합이 0 입니다.</b> 이렇게 바깥 힘의 합이 0 인 계를 <b>고립계</b>(isolated system)라 부릅니다.</p>
+<p>이제 2장의 제3법칙(§5)을 씁니다. 매 순간 A 가 B 에게 주는 힘과 B 가 A 에게 주는 힘은 크기가 같고 방향이 반대입니다. 두 힘은 같은 시간 동안 작용하므로, 짧은 시간 토막마다 곱한 힘 × 시간도 크기가 같고 방향이 반대이고, 그것을 모두 더한 충격량도 마찬가지입니다. 각 수레에 §2 의 정리를 쓰면 운동량의 변화가 바로 충격량이므로, 한 수레가 잃은 운동량만큼 다른 수레가 얻습니다. 알 수 없던 충격량이 식에서 사라집니다.</p>
+<div class="eq">
+  <span class="eqlab">두 수레의 충격량은 크기가 같고 방향이 반대</span>
+  <math display="block"><mrow><msub><mi>J</mi><mtext>A</mtext></msub><mo>=</mo><mo>−</mo><msub><mi>J</mi><mtext>B</mtext></msub></mrow></math>
+  <math display="block"><mrow><mi>Δ</mi><mo>&#x2062;</mo><msub><mi>p</mi><mtext>A</mtext></msub><mo>+</mo><mi>Δ</mi><mo>&#x2062;</mo><msub><mi>p</mi><mtext>B</mtext></msub><mo>=</mo><mn>0</mn></mrow></math>
+  <math display="block"><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>B</mtext></msub><mo>=</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msubsup><mi>v</mi><mtext>A</mtext><mo>′</mo></msubsup><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msubsup><mi>v</mi><mtext>B</mtext><mo>′</mo></msubsup></mrow></math>
+  <span class="note"><span style="display:block">위 두 줄은 각 수레에 §2 의 정리 J = Δp 를 쓴 결과이고, 마지막 줄이 운동량 보존입니다. 왼쪽이 부딪치기 전, 오른쪽이 부딪친 뒤입니다.</span></span>
+</div>
+<p>두 수레의 운동량을 더한 양을 계의 운동량 P = p<sub>A</sub> + p<sub>B</sub> 라 하면, 위 식은 P 가 부딪치기 전과 뒤에 같다는 것입니다. 개별 운동량은 크게 변해도 합은 변하지 않습니다. 이것이 <b>운동량 보존</b>입니다. 이 보존이 어디까지 보인 것인지 갈라 둡니다. 지금 보인 것은 제2법칙을 시간으로 쌓은 것(§2)과 제3법칙에서 나온 결과이고, 바깥 힘의 합이 0 인 계에 한정됩니다. 제3법칙은 이 장이 증명하는 것이 아니라 2장이 센서 실험의 관찰로 내세운 규칙이므로, 운동량 보존은 그 관찰이 맞는 만큼 확인된 것입니다. 바깥 힘이 있으면 계의 운동량은 변하고, 그 변화는 바깥 힘의 충격량과 같습니다(§5 에서 확인합니다).</p>
+<p>2장 §5 의 읽기 칸이 두 몸의 「질량 × 속도」를 따로 재어 크기가 같고 부호가 반대로 나왔던 것이 바로 이 운동량입니다. 정지에서 서로를 밀면 합이 0 으로 유지되는 모습이 §5 에서 다시 나옵니다.</p>
+<p>이 식이 3장의 물음을 어떻게 푸는지 속도 평면에서 봅니다. 운동량 식 m<sub>A</sub> v<sub>A</sub>′ + m<sub>B</sub> v<sub>B</sub>′ = P 는 v<sub>A</sub>′ 와 v<sub>B</sub>′ 에 대한 일차식이어서 속도 평면 위에서 <b>직선</b>입니다. §1 의 에너지 식이 그린 타원과 이 직선을 겹치면, 두 식을 모두 만족하는 점은 타원과 직선이 만나는 점뿐입니다. 직선은 타원을 두 점에서 만납니다. 하나는 부딪치기 전의 점 ○ 이고, 다른 하나가 부딪친 뒤의 점입니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 같은 부딪침을 운동량으로 읽기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 운동량 합은 P = <span id="n3P"></span> kg·m/s 입니다. 부딪치는 동안 A 의 운동량과 B 의 운동량은 각각 크게 변하지만 합은 점선(처음 값) 자리에 그대로 있습니다. A 가 잃은 만큼 B 가 얻습니다.</li>
+      <li>읽기 칸의 세 번째 줄에서 두 수레가 받는 힘은 순간마다 크기가 같고 부호가 반대입니다. 이 화면은 두 힘을 같은 크기로 정해 두었습니다. 그 힘을 시간에 대해 더한 충격량 J<sub>A</sub> 와 J<sub>B</sub> 도 크기가 같고 부호가 반대입니다.</li>
+      <li>오른쪽 그림에서 금색 점이 직선을 따라 움직이다가 타원과 만나는 곳에서 ● 로 멈춥니다. 처음 값에서 ● 는 (A <span id="n3a"></span> m/s, B <span id="n3b"></span> m/s) 입니다. 부딪치는 동안의 점은 직선 위를 지납니다. 직선이 운동량 식이기 때문입니다.</li>
+      <li>아래쪽 마름모(질량 중심)는 부딪치기 전에도, 부딪치는 동안에도, 부딪친 뒤에도 일정한 속도로 움직입니다(§3 아래).</li>
+    </ol></div>
+    <canvas id="c3" aria-label="두 수레가 부딪치는 모습과 운동량 막대, 속도 평면에 에너지 식의 타원과 운동량 식의 직선, 그 위를 움직이는 속도쌍과 질량 중심 표시"></canvas>
+    <div class="ctrl"><label for="mA3">A 의 질량 m<sub>A</sub> (kg)</label><input type="range" id="mA3" min="0.5" max="3" step="0.5" value="2"><output id="mA3o"></output></div>
+  <div class="ctrl"><label for="mB3">B 의 질량 m<sub>B</sub> (kg)</label><input type="range" id="mB3" min="0.5" max="3" step="0.5" value="1"><output id="mB3o"></output></div>
+  <div class="ctrl"><label for="vA3">A 의 처음 속도 v<sub>A</sub> (m/s)</label><input type="range" id="vA3" min="1" max="4" step="0.5" value="2"><output id="vA3o"></output></div>
+  <div class="ctrl"><label for="vB3">B 의 처음 속도 v<sub>B</sub> (m/s)</label><input type="range" id="vB3" min="-2" max="0.5" step="0.5" value="-1"><output id="vB3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p3b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p3c">↺ 처음으로</button>
+    <button type="button" id="p3d">처음 값으로 (A 2 kg · +2 m/s, B 1 kg · −1)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>수레 A</span>
+    <span><span class="sw" style="background:var(--b)"></span>수레 B (오른쪽 그림에서는 에너지 식의 타원)</span>
+    <span><span class="sw" style="background:var(--f)"></span>운동량의 합, 운동량 식의 직선</span>
+    <span><span class="sw" style="background:var(--d)"></span>부딪치는 동안의 속도쌍, 질량 중심</span>
+    <span>○ 부딪치기 전 · ● 부딪친 뒤</span>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">수레는 마찰 없는 레일 위에서 가운데에서 만납니다. 속도 평면의 가로는 A 의 속도, 세로는 B 의 속도입니다. 접촉하는 동안은 화면이 열 배 느리게 흐르고, 부딪침이 끝나면 잠시 쉬었다가 다시 시작합니다. 막대를 움직이면 처음부터 다시 출발합니다. B 의 처음 속도는 A 의 처음 속도보다 작은 값만 고를 수 있어 두 수레는 반드시 부딪칩니다.</p>
+</div>
+
+<p>여기서 정직하게 짚어 둘 것이 있습니다. 이 화면은 제3법칙을 <b>시험하는 장치가 아닙니다</b>. 범퍼가 두 수레를 같은 크기로 밀도록 처음부터 정해 두었으니 운동량 합이 변하지 않는 것은 위 유도를 화면 안에서 그대로 따라간 것입니다. 법칙이 맞는다는 증거는 2장이 말한 실제 실험, 곧 두 센서의 눈금이 수레의 질량과 세기에 상관없이 매 순간 같은 크기로 맞서는 관찰과 그 위에 쌓인 수많은 충돌 실험입니다. 이 화면이 보여 주는 것은 법칙이 맞을 때 두 속도가 속도 평면의 어디에 놓이는가입니다.</p>
+<p>이제 3장의 막힘을 풉니다. 처음에는 식이 하나였고 이제 둘입니다. 풀 때의 요령이 하나 있습니다. 운동량 식을 「질량 × 속도 변화」 꼴로 한쪽에 모으고, 에너지 식도 같은 꼴로 모은 뒤 둘째를 첫째로 나누면 제곱이 사라집니다.</p>
+<div class="eq">
+  <span class="eqlab">멀어지는 상대속도 = 다가온 상대속도</span>
+  <math display="block"><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><mo stretchy="false">(</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>−</mo><msubsup><mi>v</mi><mtext>A</mtext><mo>′</mo></msubsup><mo stretchy="false">)</mo><mo>=</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><mo stretchy="false">(</mo><msubsup><mi>v</mi><mtext>B</mtext><mo>′</mo></msubsup><mo>−</mo><msub><mi>v</mi><mtext>B</mtext></msub><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><mo stretchy="false">(</mo><msubsup><mi>v</mi><mtext>A</mtext><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>v</mi><mtext>A</mtext><mrow><mo>′</mo><mn>2</mn></mrow></msubsup><mo stretchy="false">)</mo><mo>=</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><mo stretchy="false">(</mo><msubsup><mi>v</mi><mtext>B</mtext><mrow><mo>′</mo><mn>2</mn></mrow></msubsup><mo>−</mo><msubsup><mi>v</mi><mtext>B</mtext><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><msub><mi>v</mi><mtext>A</mtext></msub><mo>+</mo><msubsup><mi>v</mi><mtext>A</mtext><mo>′</mo></msubsup><mo>=</mo><msub><mi>v</mi><mtext>B</mtext></msub><mo>+</mo><msubsup><mi>v</mi><mtext>B</mtext><mo>′</mo></msubsup></mrow></math>
+  <span class="note"><span style="display:block">첫 줄은 운동량 식을 한쪽으로 모은 꼴이고, 둘째 줄은 에너지 식(양변에 2 를 곱함)을 같은 꼴로 모은 것입니다. 둘째 줄을 첫 줄로 나누면(v<sub>A</sub> ≠ v<sub>A</sub>′ 일 때, 곧 부딪쳐 속도가 변했을 때) 셋째 줄이 나옵니다.</span></span>
+</div>
+<p>마지막 줄은 뜻이 분명합니다. v<sub>A</sub> − v<sub>B</sub> 는 부딪치기 전에 두 수레가 서로 다가가는 빠르기이고, v<sub>B</sub>′ − v<sub>A</sub>′ 는 부딪친 뒤 서로 멀어지는 빠르기이므로, 에너지가 새지 않는 부딪침에서는 <b>다가오던 빠르기와 멀어지는 빠르기가 같습니다.</b> 이 식과 운동량 식은 모두 일차식이어서 쉽게 풉니다. 결과는 다음과 같고, 실험 3 읽기 칸이 이 식으로 계산한 값을 화면의 값과 견줍니다.</p>
+<div class="eq">
+  <span class="eqlab">운동량 식과 에너지 식을 함께 풀면 — 탄성 충돌</span>
+  <math display="block"><mrow><msubsup><mi>v</mi><mtext>A</mtext><mo>′</mo></msubsup><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo>−</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo stretchy="false">)</mo><mo>&#x2062;</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><mo>+</mo><mo>&#x2062;</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>B</mtext></msub></mrow><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><msubsup><mi>v</mi><mtext>B</mtext><mo>′</mo></msubsup><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>−</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo stretchy="false">)</mo><mo>&#x2062;</mo><msub><mi>v</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><mo>+</mo><mo>&#x2062;</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>A</mtext></msub></mrow><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">운동량 식과 에너지 식을 모두 만족하는 두 번째 점입니다. 첫 번째 점은 부딪치기 전의 점 ○ 입니다.</span></span>
+</div>
+<p>처음 값(A 2 kg · +2 m/s, B 1 kg · −1 m/s)으로 계산해 보면 v<sub>A</sub>′ 는 <span id="n3c"></span> m/s, v<sub>B</sub>′ 는 <span id="n3d"></span> m/s 입니다. 3장이 남긴 「에너지 식 하나로는 부딪친 뒤의 속도 둘을 못 정한다」는 물음이 이것으로 풀렸습니다.</p>
+<p>끝으로 <b>질량 중심</b>(center of mass)을 짚습니다. 두 수레의 위치를 질량으로 가중해서 평균낸 점입니다. 무거운 수레 쪽으로 치우친 점이고, 두 수레를 한 덩어리로 볼 때의 대표 위치입니다. 이 점의 속도는 운동량의 합을 질량의 합으로 나눈 값이어서, 고립계에서 P 가 변하지 않으면 <b>질량 중심의 속도도 변하지 않습니다.</b> 안쪽 힘이 아무리 복잡하게 작용해도 마찬가지입니다. 실험 3 의 마름모가 부딪치는 순간에도 꺾이지 않고 곧게 가는 것이 그 모습입니다.</p>
+<div class="eq">
+  <span class="eqlab">질량 중심과 그 속도</span>
+  <math display="block"><mrow><msub><mi>x</mi><mtext>중심</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msub><mi>x</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><mo>+</mo><mo>&#x2062;</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msub><mi>x</mi><mtext>B</mtext></msub></mrow><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><msub><mi>v</mi><mtext>중심</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><mo>+</mo><mo>&#x2062;</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>B</mtext></msub></mrow><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub></mrow></mfrac><mo>=</mo><mfrac><mi>P</mi><mi>M</mi></mfrac></mrow></math>
+  <span class="note"><span style="display:block">M = m<sub>A</sub> + m<sub>B</sub> 는 두 수레의 질량 합, P = p<sub>A</sub> + p<sub>B</sub> 는 운동량의 합입니다. 두 번째 줄은 첫 줄을 시간에 대해 보면 위치 대신 속도가 들어가서 나옵니다.</span></span>
+</div>
+
+<div class="qna" data-q="벽에 부딪쳐 되튀는 공은 운동량이 바뀌는데, 운동량 보존이 깨진 것 아닌가요?">공 하나만 계로 잡으면 벽이 주는 힘이 바깥 힘이어서 공의 운동량은 변합니다. 공과 벽, 그리고 벽이 붙은 지구까지 계로 잡으면 바깥 힘이 없어서 운동량의 합이 보존됩니다. 벽이 공과 반대 방향으로 같은 크기의 운동량을 얻지만, 지구의 질량이 너무 커서 속도 변화는 눈에 보이지 않습니다. 실험 2 의 처음 값에서 벽이 얻는 운동량 <span id="q3p"></span> kg·m/s 를 지구 질량 약 6 × 10²⁴ kg 으로 나누면 속도 변화가 약 <span id="q3v"></span> m/s 입니다.</div>
+<div class="qna" data-q="운동량은 항상 보존되는데 에너지는 안 보존되는 부딪침도 있나요?">그렇습니다. 바깥 힘의 합이 0 이면 운동량 합은 부딪침이 어떤 종류이든 보존됩니다. 반면 운동에너지는 범퍼가 눌린 채 도로 펴지지 않는 부딪침에서는 줄어듭니다. 이것이 §4 의 내용입니다.</div>
+<div class="bridge">에너지가 새지 않는다고 했던 §1 의 범퍼는 현실에서는 특별한 경우입니다. 찰흙 두 덩이가 부딪치면 에너지 식을 쓸 수 없는데도 운동량 식은 그대로 서 있습니다. §4 는 에너지 식 대신 쓸 둘째 정보를 만듭니다.</div>
+</section>
+<section id="sec4">
+<h2><span class="no">4</span>에너지가 줄어드는 부딪침 — 반발 계수</h2>
+<div class="bridge">§3 은 두 식, 곧 운동량 식과 에너지 식으로 속도 둘을 정했습니다. 그런데 에너지 식은 범퍼가 에너지를 잃지 않을 때만 맞습니다. 이 절은 에너지가 줄어드는 부딪침에서 에너지 식 대신 쓸 정보를 만듭니다.</div>
+<p>찰흙 두 덩이가 부딪치면 붙어서 함께 움직이고 소리가 나고 찌그러집니다. 운동에너지의 일부가 되돌아오지 않았습니다. 이런 부딪침에서는 에너지 식을 쓸 수 없는데 모르는 수는 여전히 둘입니다. 운동량 식은 어떤 부딪침에서도 맞지만 하나뿐이고, 모자란 식 하나는 <b>부딪친 두 몸이 얼마나 되튀는가</b>라는 부딪침의 성질에서 얻어야 합니다. 같은 두 수레도 범퍼가 용수철이냐 찰흙이냐에 따라 부딪친 뒤 속도가 다르기 때문입니다.</p>
+<p>§3 의 마지막 식, 「멀어지는 빠르기 = 다가오던 빠르기」가 실마리입니다. 에너지가 새는 부딪침에서는 멀어지는 빠르기가 다가오던 빠르기보다 작아지고, 그 비율은 범퍼의 성질로 정해집니다. 이 비율에 이름을 붙입니다. <b>반발 계수</b>(coefficient of restitution)라 하고 e 라 씁니다. §2 의 되튐 비가 바로 이것을 벽에 부딪치는 경우에 적은 것이었습니다. e = 1 인 부딪침을 <b>탄성 충돌</b>(elastic collision), e 가 1 보다 작은 부딪침을 <b>비탄성 충돌</b>(inelastic collision), e = 0 이어서 두 몸이 붙어 같은 속도로 가는 경우를 <b>완전 비탄성 충돌</b>이라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">반발 계수의 정의</span>
+  <math display="block"><mrow><mi>e</mi><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mtext>B</mtext><mo>′</mo></msubsup><mo>−</mo><msubsup><mi>v</mi><mtext>A</mtext><mo>′</mo></msubsup></mrow><mrow><msub><mi>v</mi><mtext>A</mtext></msub><mo>−</mo><msub><mi>v</mi><mtext>B</mtext></msub></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">분자는 부딪친 뒤 서로 멀어지는 빠르기, 분모는 부딪치기 전 서로 다가가던 빠르기입니다. e 는 0 이상 1 이하이고 단위가 없습니다.</span></span>
+</div>
+<p>이제 운동량 식과 반발 계수의 식, 일차식 둘로 속도 둘이 정해집니다. e = 1 이면 §3 의 결과와 같습니다. 이 식은 e 를 접촉의 성질로 알고 있다는 전제 위의 것입니다. e 는 법칙으로 정해지는 값이 아니라 두 몸의 재질과 부딪치는 빠르기에 따라 실험으로 재는 값입니다.</p>
+<div class="eq">
+  <span class="eqlab">운동량 식 + 반발 계수 → 부딪친 뒤 속도</span>
+  <math display="block"><mrow><msubsup><mi>v</mi><mtext>A</mtext><mo>′</mo></msubsup><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>B</mtext></msub><mo>−</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><mi>e</mi><mo>&#x2062;</mo><mo stretchy="false">(</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>−</mo><msub><mi>v</mi><mtext>B</mtext></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><msubsup><mi>v</mi><mtext>B</mtext><mo>′</mo></msubsup><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>B</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><mi>e</mi><mo>&#x2062;</mo><mo stretchy="false">(</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>−</mo><msub><mi>v</mi><mtext>B</mtext></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub></mrow></mfrac></mrow></math>
+  <span class="note"><span style="display:block">e = 1 이면 §3 의 식과 같고, e = 0 이면 두 수레의 속도가 같아집니다(v′ = P ÷ M).</span></span>
+</div>
+<p>e 는 접촉하는 힘의 모양으로 나타납니다. 이 절의 범퍼는 눌릴 때는 용수철처럼 눌린 길이 δ 에 비례하는 힘(F = k δ)으로 밀고, 펴질 때는 같은 δ 에서 더 약한 힘으로 밉니다. 같은 눌림에서 눌릴 때보다 펴질 때 힘이 약하면, 되돌려 주는 일이 받은 일보다 적어서 운동에너지가 줄어듭니다. 아래 실험의 두 번째 그림(힘과 눌린 길이)에서 눌릴 때의 길과 펴질 때의 길 사이 넓이가 바로 줄어든 운동에너지입니다. e = 0 인 범퍼는 눌림이 끝나는 순간 서로를 붙잡는 접착면이어서 두 수레가 붙어 같은 속도로 갑니다.</p>
+<p>줄어드는 몫을 계산하는 쉬운 방법이 있습니다. 두 수레의 운동에너지를 「질량 중심이 한 덩어리로 움직이는 몫」과 「서로 가까워지고 멀어지는 몫」으로 가르는 것입니다. 고립계에서 질량 중심의 속도는 변하지 않으므로(§3) 앞의 몫은 부딪쳐도 줄어들 수 없고, 줄어들 수 있는 것은 뒤의 몫뿐입니다. 뒤의 몫에 들어가는 질량은 두 질량으로 만든 환산 질량 μ 입니다.</p>
+<div class="eq">
+  <span class="eqlab">운동에너지를 질량 중심의 몫과 서로의 움직임 몫으로 가르기, 그리고 줄어든 몫</span>
+  <math display="block"><mrow><mi>K</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#x2062;</mo><mi>M</mi><mo>&#x2062;</mo><msubsup><mi>v</mi><mtext>중심</mtext><mn>2</mn></msubsup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#x2062;</mo><mi>μ</mi><mo>&#x2062;</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></math>
+  <math display="block"><mrow><mi>μ</mi><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msub><mi>m</mi><mtext>B</mtext></msub></mrow><mrow><msub><mi>m</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><mrow><msub><mi>K</mi><mtext>처음</mtext></msub><mo>−</mo><msub><mi>K</mi><mtext>나중</mtext></msub></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#x2062;</mo><mi>μ</mi><mo>&#x2062;</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>&#x2062;</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>−</mo><msub><mi>v</mi><mtext>B</mtext></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+  <span class="note"><span style="display:block">u = v<sub>A</sub> − v<sub>B</sub> 는 두 수레의 상대속도이고 μ 는 환산 질량(reduced mass)입니다. v<sub>중심</sub> 은 부딪치기 전과 뒤에 같아서 운동에너지에서 줄 수 있는 몫은 둘째 항뿐이고, 그 항이 e² 배가 되어 마지막 줄이 나옵니다.</span></span>
+</div>
+<p>마지막 줄에서 e = 1 이면 줄어든 몫이 0 이고, e = 0 이면 서로의 움직임 몫이 전부 사라져서 가장 많이 줄어듭니다. 그 최대값 ½ μ u² 도 질량 중심의 몫은 건드리지 못합니다. 줄어든 역학적 에너지가 어디로 가는지는 3장 §6 에서 본 마찰의 경우처럼 열 같은 다른 모습으로 나타나는 것이고, 그 부분은 11장 「온도와 열」이 맡습니다. 이 장은 역학적 에너지 K 가 얼마나 줄었는지만 잽니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 되튐 정도 e 를 바꾸며 부딪쳐 봅니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(e = <span id="n4e"></span>)에서 부딪친 뒤 속도는 A <span id="n4a"></span> m/s, B <span id="n4b"></span> m/s 이고, 운동에너지는 <span id="n4k0"></span> J 에서 <span id="n4k1"></span> J 로 줄어 <span id="n4L"></span> J 를 잃습니다. 운동량 합은 처음과 같습니다.</li>
+      <li>e 를 1 로 올리면 잃는 몫이 0 이 되고 아래 그림의 두 길이 하나로 겹칩니다. e 를 0 으로 내리면 두 수레의 속도가 같아져 붙은 채 가고, 잃는 몫이 가장 큽니다. 그 값은 읽기 칸의 식 ½ μ (1 − e²) u² 와 같습니다.</li>
+      <li>오른쪽 속도 평면에서 운동량 식의 직선 위에 e = 1, 0.75, 0.5, 0.25, 0 에 해당하는 식의 점(분홍 마름모)이 늘어서 있고, ● 는 막대로 고른 e 의 마름모 위에 놓입니다. 타원 안쪽으로 들어올수록 에너지를 많이 잃은 점이고, e = 0 의 점은 점선(두 속도가 같은 곳) 위입니다.</li>
+      <li>두 수레의 질량을 바꾸어 보세요. 같은 e 라도 환산 질량 μ 가 클수록 상대속도가 같을 때 잃는 몫이 큽니다.</li>
+    </ol></div>
+    <canvas id="c4" aria-label="두 수레가 부딪치는 모습과 운동량·운동에너지 막대, 속도 평면에 타원과 운동량 식의 직선, e 값마다 식이 가리키는 점들"></canvas>
+  <canvas id="c4b" aria-label="범퍼의 접촉 힘을 눌린 길이에 대해 그린 그림. 파란 점선은 눌릴 때의 직선 힘이고, 주황 곡선은 눌릴 때와 펴질 때의 실제 힘이다. 두 길 사이의 넓이가 줄어든 운동에너지다"></canvas>
+    <div class="ctrl"><label for="mA4">A 의 질량 m<sub>A</sub> (kg)</label><input type="range" id="mA4" min="0.5" max="3" step="0.5" value="2"><output id="mA4o"></output></div>
+  <div class="ctrl"><label for="mB4">B 의 질량 m<sub>B</sub> (kg)</label><input type="range" id="mB4" min="0.5" max="3" step="0.5" value="1"><output id="mB4o"></output></div>
+  <div class="ctrl"><label for="vA4">A 의 처음 속도 v<sub>A</sub> (m/s)</label><input type="range" id="vA4" min="1" max="4" step="0.5" value="3"><output id="vA4o"></output></div>
+  <div class="ctrl"><label for="vB4">B 의 처음 속도 v<sub>B</sub> (m/s)</label><input type="range" id="vB4" min="-2" max="0.5" step="0.5" value="0"><output id="vB4o"></output></div>
+  <div class="ctrl"><label for="e4">범퍼의 되튐 정도 e (0 = 붙음, 1 = 탄성)</label><input type="range" id="e4" min="0" max="1" step="0.25" value="0.5"><output id="e4o"></output></div>
+  <div class="btns">
+    <button type="button" id="p4a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p4b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p4c">↺ 처음으로</button>
+    <button type="button" id="p4d">처음 값으로 (A 2 kg · +3, B 1 kg · 0, e = 0.50)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>수레 A, 접촉 힘의 실제 곡선</span>
+    <span><span class="sw" style="background:var(--b)"></span>수레 B, 눌릴 때의 직선 F = k δ, 에너지 식의 타원</span>
+    <span><span class="sw" style="background:var(--f)"></span>운동량의 합, 운동량 식의 직선</span>
+    <span><span class="sw" style="background:var(--p)"></span>접촉 힘 ◇ §4 식의 점(e = 1, 0.75, 0.5, 0.25, 0)</span>
+    <span><span class="sw" style="background:var(--d)"></span>질량 중심, 부딪치는 동안의 속도쌍</span>
+    <span>○ 부딪치기 전 · ● 부딪친 뒤 · 점선 대각선 : 두 수레의 속도가 같은 곳</span>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">e 는 범퍼의 성질이고 막대로 정합니다. e = 0 은 눌림이 끝난 자리에서 붙잡는 접착면입니다. 접촉하는 동안은 화면이 열 배 느리게 흐르고, 부딪침이 끝나면 잠시 쉬었다가 다시 시작합니다. 막대를 움직이면 처음부터 다시 출발합니다. 막대 범위 때문에 두 수레는 반드시 다가가며 부딪칩니다. 아래 그림(힘과 눌린 길이)의 가로축 끝은 부딪침이 가장 깊게 눌리는 길이 근처까지 잡아 두었습니다.</p>
+</div>
+
+<div class="qna" data-q="반발 계수 e 는 언제나 같은 값인가요?">아닙니다. 같은 두 재료라도 부딪치는 빠르기가 크면 더 깊이 찌그러져서 e 가 조금 달라지고, 온도나 표면 상태에도 영향을 받습니다. 그래서 e 는 실험으로 재서 쓰는 값이고, 이 실험에서는 막대로 정한 하나의 값으로 두었습니다.</div>
+<div class="qna" data-q="자동차를 일부러 잘 찌그러지게 만드는 이유가 뭔가요?">부딪쳤을 때 차체가 찌그러지면서 운동에너지를 흡수해 e 가 작아지고, 찌그러지는 데 걸리는 시간이 길어져서 §2 처럼 사람이 받는 평균 힘이 작아지기 때문입니다. 단단해서 안 찌그러지는 차는 부딪침이 짧고 세게 끝나서 오히려 사람이 더 큰 힘을 받습니다.</div>
+<div class="bridge">지금까지 부딪치는 두 몸은 처음에 움직이고 있었습니다. §5 는 반대로 처음에 둘 다 멈춰 있다가 서로를 밀어내는 경우로 운동량 보존을 한 번 더 확인합니다.</div>
+</section>
+<section id="sec5">
+<h2><span class="no">5</span>반동 — 0 에서 시작해 서로 밀어낼 때</h2>
+<p>정지한 두 수레 사이에 눌러 둔 용수철이 있다고 합시다. 풀리면 용수철이 두 수레를 반대쪽으로 밀어냅니다. 처음에 두 수레가 모두 멈춰 있으니 계의 운동량 P 는 0 입니다. 바깥 힘이 없는 고립계이면 P 는 풀린 뒤에도 0 이어야 하므로 m<sub>A</sub> v<sub>A</sub> + m<sub>B</sub> v<sub>B</sub> = 0 입니다. 두 속도는 방향이 반대이고, 속력의 비는 질량의 거꾸로 비 v<sub>A</sub> ÷ v<sub>B</sub> = −m<sub>B</sub> ÷ m<sub>A</sub> 입니다. 이것을 <b>반동</b>(recoil)이라 부릅니다. 가벼운 쪽이 빠릅니다. 총을 쏘면 총알이 앞으로 가고 총이 어깨를 뒤로 미는 것, 얼음 위에서 서로 밀면 가벼운 사람이 더 멀리 가는 것이 모두 같은 일입니다.</p>
+<p>운동량 식이 속도의 비만 주므로 속도의 값 자체를 알려면 식이 하나 더 필요합니다. 3장이 쥐여 준 것이 있습니다. 용수철에 저장돼 있던 에너지 U<sub>0</sub> 는 풀리면서 두 수레의 운동에너지가 됩니다. 이 결과는 3장 §5 에서 보존력만 일할 때 역학적 에너지가 일정하다고 보인 것과 같은 것입니다. 이 반동은 §4 의 완전 비탄성 충돌을 시간 거꾸로 돌린 모습입니다. 거기서는 운동에너지가 줄었고 여기서는 저장된 에너지가 운동에너지로 바뀌어 늘지만, 운동량 합은 둘 다 변하지 않습니다.</p>
+<div class="eq">
+  <span class="eqlab">처음 운동량이 0 인 계가 둘로 갈라질 때</span>
+  <math display="block"><mrow><mn>0</mn><mo>=</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msub><mi>v</mi><mtext>B</mtext></msub><mo>⟹</mo><mfrac><mrow><msub><mi>v</mi><mtext>A</mtext></msub></mrow><mrow><msub><mi>v</mi><mtext>B</mtext></msub></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><msub><mi>m</mi><mtext>B</mtext></msub></mrow><mrow><msub><mi>m</mi><mtext>A</mtext></msub></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><msub><mi>U</mi><mn>0</mn></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#x2062;</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo>&#x2062;</mo><msubsup><mi>v</mi><mtext>A</mtext><mn>2</mn></msubsup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#x2062;</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><msubsup><mi>v</mi><mtext>B</mtext><mn>2</mn></msubsup></mrow></math>
+  <math display="block"><mrow><msub><mi>v</mi><mtext>B</mtext></msub><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><msub><mi>U</mi><mn>0</mn></msub><mo>&#x2062;</mo><msub><mi>m</mi><mtext>A</mtext></msub></mrow><mrow><msub><mi>m</mi><mtext>B</mtext></msub><mo>&#x2062;</mo><mo stretchy="false">(</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>B</mtext></msub><mo stretchy="false">)</mo></mrow></mfrac></msqrt><mo>,</mo><msub><mi>v</mi><mtext>A</mtext></msub><mo>=</mo><mo>−</mo><mfrac><mrow><msub><mi>m</mi><mtext>B</mtext></msub></mrow><mrow><msub><mi>m</mi><mtext>A</mtext></msub></mrow></mfrac><mo>&#x2062;</mo><msub><mi>v</mi><mtext>B</mtext></msub></mrow></math>
+  <span class="note"><span style="display:block">위 두 줄이 운동량 보존과 에너지 보존이고, 셋째 줄이 둘을 연립해 푼 결과입니다. 가벼운 쪽이 빠릅니다. U₀ 는 처음 용수철에 저장된 에너지(3장 §3 의 ½ k x²)입니다.</span></span>
+</div>
+<p>이 절의 실험은 §3 의 단서를 확인하는 자리이기도 합니다. 바깥 힘이 있으면 어떻게 될까요? 실험 5 에는 「수레 A 를 받침에 고정」이라는 단추가 있습니다. 켜면 A 의 뒤를 벽 같은 받침이 받쳐서 A 는 움직이지 못합니다. 받침은 A 를 용수철이 미는 힘과 같은 크기로 되밀고, 이 힘이 계에 대해서는 바깥 힘입니다. 이때 계의 운동량은 0 이 아니게 되고, 그 값은 받침이 준 충격량과 같아야 합니다. 받침은 지구에 붙어 있으니 지구가 반대 운동량을 받는 셈이지만 그 속도 변화는 보이지 않습니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 용수철로 서로 밀어내는 두 수레</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값에서 A 는 <span id="n5a"></span> m/s, B 는 <span id="n5b"></span> m/s 로 갈라집니다. 운동량은 A 가 <span id="n5pa"></span>, B 가 <span id="n5pb"></span> kg·m/s 이어서 합이 0 입니다. 속도는 반대 방향이고 가벼운 A 가 더 빠릅니다.</li>
+      <li>질량을 바꾸어도 두 운동량의 크기는 늘 같습니다. 속도의 비는 질량의 거꾸로 비(읽기 칸 끝)입니다. 용수철 에너지 U₀ 를 키우면 두 속도가 모두 커지지만 비는 그대로입니다.</li>
+      <li>아래 마름모(질량 중심)는 풀리기 전에도 풀린 뒤에도 같은 자리에 있습니다. 두 수레가 서로 반대로 가도 질량 중심은 움직이지 않습니다.</li>
+      <li>「수레 A 를 받침에 고정」을 켜 보세요. 받침이 A 를 미는 힘이 읽기 칸에 새로 나타나고, B 만 날아가며 운동량 합은 0 이 아니라 B 의 운동량이 됩니다. 그 값이 받침의 충격량과 같습니다. 질량 중심은 이번에는 움직입니다.</li>
+    </ol></div>
+    <canvas id="c5" aria-label="정지한 두 수레 사이의 용수철이 풀려 두 수레가 반대로 밀려나는 모습과 운동량·에너지 막대. 받침을 켜면 수레 A 뒤에 벽이 나타난다"></canvas>
+    <div class="ctrl"><label for="mA5">A 의 질량 m<sub>A</sub> (kg)</label><input type="range" id="mA5" min="0.5" max="3" step="0.5" value="1"><output id="mA5o"></output></div>
+  <div class="ctrl"><label for="mB5">B 의 질량 m<sub>B</sub> (kg)</label><input type="range" id="mB5" min="0.5" max="3" step="0.5" value="2"><output id="mB5o"></output></div>
+  <div class="ctrl"><label for="U5">용수철에 저장된 에너지 U₀ (J)</label><input type="range" id="U5" min="1.5" max="6" step="1.5" value="3"><output id="U5o"></output></div>
+  <div class="btns">
+    <button type="button" id="p5a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p5b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p5c">↺ 처음으로</button>
+    <button type="button" id="p5d">처음 값으로 (A 1 kg, B 2 kg, 3 J, 받침 꺼짐)</button>
+    <button type="button" id="h5" aria-pressed="false">수레 A 를 받침에 고정 : 꺼짐</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>수레 A</span>
+    <span><span class="sw" style="background:var(--b)"></span>수레 B</span>
+    <span><span class="sw" style="background:var(--p)"></span>용수철, 용수철이 밀어낸 에너지</span>
+    <span><span class="sw" style="background:var(--d)"></span>질량 중심, 받침이 A 를 미는 힘(받침을 켰을 때)</span>
+    <span><span class="sw" style="background:var(--f)"></span>운동량의 합</span>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">용수철은 수레 A 에 붙어 있고 B 를 밉니다. 자연 길이로 돌아오면 B 는 용수철에서 떠나 계속 갑니다(용수철의 질량은 없는 것으로 칩니다). 풀리기 직전 잠시 멈추어 있다가 풀립니다. 막대를 움직이거나 받침 단추를 누르면 처음부터 다시 시작하고, 끝난 뒤 잠시 쉬었다가 다시 시작합니다. 접촉하는 동안은 화면이 열 배 느리게 흐릅니다.</p>
+</div>
+
+<div class="qna" data-q="총을 쏘면 어깨가 뒤로 밀리는 것도 이 식으로 설명되나요?">그렇습니다. 총과 총알을 계로 보면 쏘기 전 운동량이 0 이므로 쏜 뒤에도 합이 0 입니다. 총알의 운동량이 앞쪽으로 크면 총은 같은 크기로 뒤로 밀립니다. 총이 총알보다 훨씬 무거워서 속도는 작지만 운동량의 크기는 같습니다. 어깨로 받으면 이 뒤로 밀리는 운동량을 몸이 받아 내는 것입니다.</div>
+<div class="qna" data-q="받침에 A 를 고정하면 운동량 보존이 깨진 것 아닌가요?">고정된 A 와 B 만 계로 잡으면 받침이 주는 힘이 바깥 힘이어서 깨진 것처럼 보입니다. A·B 에 받침과 지구까지 계에 넣으면 바깥 힘이 없어서 합이 0 으로 보존됩니다. 이 실험이 보여 주는 것은 계를 어디까지 잡느냐에 따라 같은 일이 「보존」으로도 「바깥 힘의 충격량」으로도 읽힌다는 것입니다.</div>
+<div class="bridge">이 장의 질문은 여기까지 한 직선 위에서 풀렸습니다. 이어지는 두 심화 절은 이 도구를 평면 위의 충돌(§6)과 질량이 변하는 몸(§7)으로 넓힙니다. 건너뛰고 §8 로 가셔도 됩니다.</div>
+</section>
+<section id="sec6">
+<h2><span class="no">6</span>심화 — 비껴 맞는 2차원 충돌</h2>
+<p>정면이 아니라 살짝 빗겨 맞으면 두 원판은 V 자로 갈라집니다. 지금까지는 한 직선 위여서 부호가 방향을 대신했는데, 평면에서는 운동량이 방향 있는 양(벡터) 𝐩 = m𝐯 입니다. 이때 운동량 보존은 <b>가로 성분과 세로 성분이 각각 따로</b> 보존된다는 말입니다. 까닭은 §3 의 유도를 성분마다 되풀이하면 되기 때문입니다. 2장 §3 에서 제2법칙을 성분별로 읽었고, 제3법칙의 두 힘도 성분마다 크기가 같고 방향이 반대입니다. 가로 운동량의 합과 세로 운동량의 합은 서로 간섭하지 않습니다.</p>
+<p>이 실험의 두 원판은 얼음 위에 놓인 지름 0.30 m 의 매끄러운 원판이고 마찰이 없습니다. 매끄러워서 접촉 힘은 <b>두 중심을 잇는 선 방향</b> 으로만 작용합니다. A(질량 1.0 kg)가 처음 속도 2.0 m/s 로 오른쪽으로 가고, B 는 정지해 있습니다. 두 중심이 지나는 줄의 높이 차이 b 에 따라 얼마나 비껴 맞는지가 정해집니다(b 가 0 이면 정면, 원판 지름 0.30 m 이상이면 스치지도 않습니다). 같은 질량의 원판이 탄성적으로 부딪치면 놀라운 일이 일어납니다. 부딪친 뒤 두 속도는 언제나 직각을 이룹니다.</p>
+<div class="eq">
+  <span class="eqlab">같은 질량의 두 원판, 한쪽이 처음에 정지해 있을 때</span>
+  <math display="block"><mrow><msub><mi>𝐯</mi><mn>0</mn></msub><mo>=</mo><msubsup><mi>𝐯</mi><mtext>A</mtext><mo>′</mo></msubsup><mo>+</mo><msubsup><mi>𝐯</mi><mtext>B</mtext><mo>′</mo></msubsup><mtext>  (운동량 보존, 질량 m 이 약분됨)</mtext></mrow></math>
+  <math display="block"><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>v</mi><mtext>A</mtext><mrow><mo>′</mo><mn>2</mn></mrow></msubsup><mo>+</mo><msubsup><mi>v</mi><mtext>B</mtext><mrow><mo>′</mo><mn>2</mn></mrow></msubsup><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><msubsup><mi>𝐯</mi><mtext>A</mtext><mo>′</mo></msubsup><mo>&#x2062;</mo><mo>·</mo><mo>&#x2062;</mo><msubsup><mi>𝐯</mi><mtext>B</mtext><mo>′</mo></msubsup><mtext>  (위 줄을 제곱)</mtext></mrow></math>
+  <math display="block"><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>v</mi><mtext>A</mtext><mrow><mo>′</mo><mn>2</mn></mrow></msubsup><mo>+</mo><msubsup><mi>v</mi><mtext>B</mtext><mrow><mo>′</mo><mn>2</mn></mrow></msubsup><mtext>  (에너지 보존, 탄성일 때)</mtext></mrow></math>
+  <math display="block"><mrow><mo>⟹</mo><msubsup><mi>𝐯</mi><mtext>A</mtext><mo>′</mo></msubsup><mo>·</mo><msubsup><mi>𝐯</mi><mtext>B</mtext><mo>′</mo></msubsup><mo>=</mo><mn>0</mn></mrow></math>
+  <span class="note"><span style="display:block">맨 아래 식은 두 속도 벡터의 내적(곱)이 0 이라는 뜻이고, 0 이 아닌 두 벡터의 내적이 0 이면 둘은 직각을 이룹니다. 한쪽이 멈추는 정면 충돌(내적이 0 인 다른 경우)은 각이 정해지지 않습니다.</span></span>
+</div>
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 얼음 위 두 원판의 비껴 맞기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(B 1 kg, b = <span id="n6b"></span> m)에서 부딪친 뒤 A 는 (<span id="n6a1"></span>, <span id="n6a2"></span>) m/s, B 는 (<span id="n6b1"></span>, <span id="n6b2"></span>) m/s 로 갈라집니다. 가로 성분의 합 <span id="n6px"></span> 은 처음과 같고, 세로 성분의 합은 0 으로 그대로입니다.</li>
+      <li>b 를 바꾸어도 두 속도 사이의 각은 <span id="n6ang"></span>° 로 직각입니다. 달라지는 것은 각각이 어느 방향으로 얼마나 빠르게 가는가입니다.</li>
+      <li>b 를 0 으로 놓으면 A 는 멈추고 B 가 A 의 처음 속도로 나갑니다(한쪽이 멈추어서 각이 정해지지 않습니다).</li>
+      <li>B 의 질량을 1 kg 이 아닌 다른 값으로 바꾸면 각이 직각에서 벗어납니다. 직각이 되는 것은 질량이 같은 경우뿐입니다. B 가 가는 방향은 접촉하는 동안의 중심선(분홍 점선)과 거의 같습니다.</li>
+    </ol></div>
+    <canvas id="c6" aria-label="위에서 내려다본 얼음판에서 원판 A 가 정지한 원판 B 와 비껴 부딪쳐 V 자로 갈라지는 모습과 두 중심이 지난 점선 자취"></canvas>
+    <div class="ctrl"><label for="mB6">원판 B 의 질량 m<sub>B</sub> (kg)</label><input type="range" id="mB6" min="0.5" max="3" step="0.5" value="1"><output id="mB6o"></output></div>
+  <div class="ctrl"><label for="b6">두 중심 높이의 차이 b (m)</label><input type="range" id="b6" min="0" max="0.25" step="0.05" value="0.1"><output id="b6o"></output></div>
+  <div class="btns">
+    <button type="button" id="p6a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p6b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p6c">↺ 처음으로</button>
+    <button type="button" id="p6d">처음 값으로 (B 1 kg, b = 0.10 m)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>원판 A, 그 속도</span>
+    <span><span class="sw" style="background:var(--b)"></span>원판 B, 그 속도</span>
+    <span><span class="sw" style="background:var(--p)"></span>접촉하는 동안의 두 중심을 잇는 선</span>
+    <span><span class="sw" style="background:var(--d)"></span>높이 차이 b</span>
+  </div>
+  <div class="read" id="r6"></div>
+  <p class="where">위에서 내려다본 얼음판입니다. A 는 왼쪽에서 출발해 오른쪽으로 가고, B 는 가운데에서 처음에 정지해 있습니다. 점선 자취는 두 원판 중심이 지난 길입니다. 접촉하는 동안은 화면이 열 배 느리게 흐르고, 부딪침이 끝나면 잠시 쉬었다가 다시 시작합니다. 막대를 움직이면 처음부터 다시 출발합니다. 이 실험은 부딪침을 탄성(e = 1)으로 둡니다.</p>
+</div>
+
+<div class="qna" data-q="당구공은 정말 직각으로 갈라지나요?">거의 그렇습니다. 당구공은 질량이 같고 거의 탄성적이며 구르는 몫과 마찰이 작아서, 한쪽이 멈춰 있을 때 비껴 맞으면 두 공이 직각에 가깝게 갈라집니다. 공이 구르는 몫과 표면의 마찰이 운동량과 에너지에 조금씩 관여해서 정확한 90° 에서 조금 벗어납니다. 그 몫은 5장 「회전운동」에서 다룹니다.</div>
+<div class="qna" data-q="원자핵도 이렇게 부딪치나요?">입자가 다른 입자와 부딪쳐 갈라진 각도를 읽으면 부딪친 상대의 질량과 힘의 모양을 알 수 있어서 입자 실험에서 널리 쓰입니다. 같은 질량끼리의 탄성 충돌이 직각이라는 사실이 거꾸로 상대 질량을 가늠하는 기준이 되기도 합니다. 입자의 세계에서는 속도가 빛에 가까워질 수 있어 이 장의 식이 그대로 맞지 않는데, 그 부분은 26장 「특수 상대성」의 몫입니다.</div>
+</section>
+<section id="sec7">
+<h2><span class="no">7</span>심화 — 로켓</h2>
+<p>로켓에는 밀어 줄 땅도 벽도 없습니다. 그런데 어떻게 우주에서 속도를 얻을까요? 자기 몸의 일부, 연료를 뒤로 세게 뿜어내기 때문입니다. §5 의 반동을 쉬지 않고 이어 가는 것입니다. 다만 한 가지가 새롭습니다. 연료가 빠져나가면 로켓의 질량이 줄어듭니다. §2 의 J = Δp 는 질량이 일정할 때의 식이어서 로켓 몸체 하나에는 그대로 쓸 수 없고, 로켓과 뿜어낸 가스 <b>전체를 한 계로 묶어</b> §3 의 보존을 씁니다. 중력과 공기가 없는 곳이면 이 계는 고립계이고 처음 운동량 0 이 계속 0 입니다. 가스가 뒤로 가져간 운동량(음수)만큼 로켓이 앞으로(양수) 얻습니다.</p>
+<p>짧은 시간 동안 질량 Δm 의 연료가 로켓에 대해 u 의 빠르기로 뒤로 빠져나가고 로켓의 속도가 Δv 만큼 늘었다고 합시다. 그 순간의 보존식을 쓰면 m Δv = u Δm 이 나옵니다. 이것은 Δm 이 빠져나가는 한 토막마다 맞는 식이고, 토막마다 속도가 늘어난 몫 u Δm ÷ m 를 모두 더하면 전체의 속도 변화가 나옵니다. 질량이 m₀ 에서 m 이 되는 동안 Δm ÷ m 를 모두 더한 값은 1 ÷ m 의 그래프 아래 넓이이고, 이것이 로그 ln(m₀ ÷ m) 입니다(미적분의 몫). 그래서 속도 변화는 분사 속도에 질량비의 로그를 곱한 꼴입니다. 연료를 두 배 실어도 속도는 두 배가 되지 않고 u ln 2 ≈ 0.69 u 만큼 늘 뿐입니다.</p>
+<div class="eq">
+  <span class="eqlab">로켓 한 토막 — 연료 Δm 이 뒤로 빠져나갈 때</span>
+  <math display="block"><mrow><mi>m</mi><mo>&#x2062;</mo><mi>v</mi><mo>=</mo><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mrow><mi>Δ</mi><mi>m</mi></mrow><mo stretchy="false">)</mo><mo>&#x2062;</mo><mo stretchy="false">(</mo><mi>v</mi><mo>+</mo><mrow><mi>Δ</mi><mi>v</mi></mrow><mo stretchy="false">)</mo><mo>+</mo><mrow><mi>Δ</mi><mi>m</mi></mrow><mo>&#x2062;</mo><mo stretchy="false">(</mo><mi>v</mi><mo>+</mo><mrow><mi>Δ</mi><mi>v</mi></mrow><mo>−</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mi>m</mi><mo>&#x2062;</mo><mrow><mi>Δ</mi><mi>v</mi></mrow><mo>=</mo><mi>u</mi><mo>&#x2062;</mo><mrow><mi>Δ</mi><mi>m</mi></mrow><mo>⟹</mo><mrow><mi>Δ</mi><mi>v</mi></mrow><mo>=</mo><mi>u</mi><mo>&#x2062;</mo><mfrac><mrow><mi>Δ</mi><mi>m</mi></mrow><mi>m</mi></mfrac></mrow></math>
+  <math display="block"><mrow><msub><mrow><mi>Δ</mi><mi>v</mi></mrow><mtext>전체</mtext></msub><mo>=</mo><mi>u</mi><mo>&#x2062;</mo><mi>ln</mi><mo>&#x2062;</mo><mfrac><mrow><msub><mi>m</mi><mn>0</mn></msub></mrow><mi>m</mi></mfrac></mrow></math>
+  <span class="note"><span style="display:block">m 은 연료가 빠져나가기 전 로켓의 질량(연료 포함), u 는 로켓에 대한 분사 속도, m₀ 는 처음 질량입니다. 로켓이 속도 v + Δv 가 된 뒤 가스의 땅에 대한 속도는 v + Δv − u 입니다. ln 은 1 ÷ m 의 그래프 아래 넓이로 정의되는 로그입니다.</span></span>
+</div>
+<p>이 식이 만드는 힘도 읽어 둡니다. 로켓이 가스를 뒤로 미는 힘의 반작용(2장 제3법칙)으로 가스가 로켓을 미는 힘 F = u × (연료가 빠져나가는 빠르기) 를 <b>추력</b>(thrust)이라 합니다. 로켓 몸체 하나에 제2법칙 m a = F 를 써도 같은 결과가 나옵니다. 아래 실험은 로켓이 연료를 짧은 시간마다 조금씩 내보내며 그때마다 이 보존식으로 속도를 갱신해 가는 모습입니다. 로켓은 물 로켓 같은 작은 시험용(처음 질량 5 kg, 분사 속도 20~80 m/s)이고 중력과 공기가 없는 곳에서 가정합니다. 실제 로켓의 분사 속도는 초속 수 킬로미터입니다(연습 7).</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 연료를 내보내며 가속하는 로켓</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(분사 속도 <span id="n7u"></span> m/s)에서 연료는 <span id="n7tb"></span> s 만에 다 타고 속력은 <span id="n7v"></span> m/s 가 됩니다. 읽기 칸에서 속력이 늘어난 몫을 더해 간 값은 식 u ln(m₀ ÷ m) 과 같습니다.</li>
+      <li>분사 속도를 두 배로 키우면 최종 속력도 두 배가 되지만, 연료가 다 타는 시간은 그대로입니다(연료를 태우는 빠르기가 고정).</li>
+      <li>점선은 「질량이 줄지 않고 처음 가속도 <span id="n7a0"></span> m/s² 로 계속 간다면」의 속력입니다. 실제 곡선은 그 위로 휘어집니다. 연료를 태울수록 가벼워져 같은 추력으로도 가속도가 커지기 때문입니다(읽기 칸의 가속도가 올라갑니다).</li>
+      <li>읽기 칸의 운동량 줄에서 로켓의 운동량 m v 와 뒤로 나간 가스 알갱이 전체의 운동량의 합은 늘 0 입니다. 연료가 다 탄 뒤에는 힘이 없어 속력이 일정합니다.</li>
+    </ol></div>
+    <canvas id="c7" aria-label="왼쪽에 연료를 뿜으며 올라가는 로켓과 남은 연료 표시, 오른쪽에 속력과 시간의 그래프"></canvas>
+    <div class="ctrl"><label for="u7">분사 속도 u (m/s)</label><input type="range" id="u7" min="20" max="80" step="10" value="40"><output id="u7o"></output></div>
+  <div class="btns">
+    <button type="button" id="p7a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p7b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p7c">↺ 처음으로</button>
+    <button type="button" id="p7d">처음 값으로 (분사 속도 40 m/s)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>로켓의 속력 v(t)</span>
+    <span><span class="sw" style="background:var(--soft)"></span>질량이 줄지 않는다고 했을 때의 속력</span>
+    <span><span class="sw" style="background:var(--b)"></span>남은 연료</span>
+    <span><span class="sw" style="background:var(--d)"></span>분사하는 불꽃(길이는 분사 속도에 비례)</span>
+  </div>
+  <div class="read" id="r7"></div>
+  <p class="where">왼쪽 그림에서 별(점)이 아래로 흘러 내려가는 것이 로켓이 앞으로 가는 모습입니다. 오른쪽 그래프는 속력과 시간의 관계입니다. 연료를 태우는 빠르기는 1.4 kg/s 로 고정이고, 분사 속도를 막대로 바꿉니다. 끝나면 잠시 쉬었다가 처음부터 다시 출발하고, 막대를 움직여도 처음부터 다시 출발합니다.</p>
+</div>
+
+<div class="qna" data-q="우주에는 밀 것이 없는데 로켓은 무엇을 밀고 가나요?">자기가 뿜어낸 가스를 밉니다. 로켓이 가스를 뒤로 미는 힘의 반작용으로 가스가 로켓을 앞으로 밉니다. 가스 입장에서는 로켓이 땅이 아니라 가스를 던지는 쪽이고, 가스가 가져간 뒤쪽 운동량만큼 로켓이 앞쪽 운동량을 얻어 합이 0 으로 유지됩니다. 지구의 공기가 없어도 되는 이유입니다.</div>
+<div class="qna" data-q="연료가 두 배면 속도도 두 배로 늘지 않나요?">늘지 않습니다. 연료가 늘면 로켓이 그만큼 무거워져서 연료를 태우는 앞부분 구간에서는 같은 추력이 작은 가속도만 만들기 때문입니다. 질량비가 두 배가 될 때마다 속도 변화는 u ln 2 ≈ 0.69 u 씩만 늘어납니다. 그래서 다 쓴 연료통을 도중에 떼어 내 질량을 줄이는 다단 로켓을 씁니다.</div>
+</section>
+<section id="sec8">
+<h2><span class="no">8</span>이 장의 착지 — 부딪친 뒤 속도를 정하는 둘째 식</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 3장이 남긴 「에너지 식 하나로는 부딪친 두 몸의 나중 속도 둘을 정할 수 없다」, 그리고 「모자란 둘째 식은 어디서 오는가」였습니다.</p>
+<div class="bridge">답은 두 줄입니다. 둘째 식은 힘을 시간으로 쌓은 충격량(§2)과 두 몸이 서로 같은 크기로 맞미는 제3법칙에서 나오는 <b>운동량 보존</b> m<sub>A</sub> v<sub>A</sub> + m<sub>B</sub> v<sub>B</sub> = 일정(§3)입니다. 이 식과 에너지 식을 함께 쓰면 탄성 충돌의 속도 둘이 정해지고(§3), 에너지가 줄어드는 부딪침은 에너지 식 대신 부딪침의 성질을 한 숫자로 줄인 반발 계수 e 를 씁니다(§4). 운동량 보존은 바깥 힘의 합이 0 인 계에서만 맞고, 바깥 힘이 있으면 운동량 합의 변화가 바깥 힘의 충격량과 같습니다(§5).</div>
+<p>앞 장들이 이 장으로 미룬 것을 어디서 갚았는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>앞 장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">3장 §9 : 부딪친 두 몸의 나중 속도 둘을 정하려면 둘째 식이 필요하다</td><td class="l"><a href="#sec1">§1</a>, <a href="#sec3">§3</a>, <a href="#sec4">§4</a></td><td class="l">§1 이 에너지 식 하나가 허락하는 속도쌍이 타원 위의 점 전부임을 보였고, §3 이 운동량 보존이라는 직선으로 한 점을 가렸고, §4 가 에너지가 줄 때의 둘째 정보를 반발 계수로 만들었습니다.</td></tr>
+<tr><td class="l">2장 §5 : 두 몸의 「질량 × 속도」가 크기가 같고 부호가 반대 — 이름은 4장에서</td><td class="l"><a href="#sec2">§2</a>, <a href="#sec3">§3</a>, <a href="#sec5">§5</a></td><td class="l">그 곱의 이름이 운동량이고, 충격량과 맺는 정리를 §2 에서, 두 몸의 합이 변하지 않는 조건을 §3 에서, 합이 0 으로 유지되는 모습을 §5 에서 보였습니다.</td></tr>
+<tr><td class="l">0장 : 변하지 않는 양, 에너지와 운동량</td><td class="l"><a href="#sec3">§3</a>, <a href="#sec4">§4</a>, <a href="#sec5">§5</a></td><td class="l">운동량은 바깥 힘의 합이 0 이면 어떤 부딪침에서도 변하지 않고(§3), 에너지는 e = 1 인 부딪침에서만 변하지 않음을 보였습니다(§4). 바깥 힘이 있으면 운동량이 변함도 보였습니다(§5). 에너지와 운동량이 모든 현상의 바탕이라는 더 넓은 믿음은 이 장이 증명한 것이 아닙니다.</td></tr>
+<tr><td class="l">3장 §9 : 에너지가 보존되는 경우에도 풀리지 않던 부딪침</td><td class="l"><a href="#sec3">§3</a></td><td class="l">운동량 식과 에너지 식을 함께 풀어 속도 둘을 정했고, 실험 3 이 그 식의 값과 화면의 값을 견주었습니다.</td></tr>
+</table></div>
+<p>이 장이 받아들이고 증명하지 않은 것도 모읍니다. 제3법칙(두 몸이 주고받는 힘이 매 순간 크기가 같고 방향이 반대)은 2장이 관찰로 세운 규칙이어서, 운동량 보존은 그만큼의 확인 위에 있습니다. 이 장의 수레는 한 점이어서 회전과 찌그러짐을 보지 않았고, 범퍼 하나가 눌렸다 펴지는 것으로 부딪침의 성질을 대신했습니다. 반발 계수 e 는 법칙에서 나오는 값이 아니라 재료와 부딪치는 빠르기에 따라 달라지는 실험값입니다. §2 의 충격량 정리는 질량이 일정할 때의 식이며, 질량이 변하는 로켓은 계 전체에 §3 의 보존을 써서 풀었습니다.</p>
+<h3>이 장이 다른 장으로 넘기는 것</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>이 장에서 남은 것</th><th class="l">가는 곳</th><th class="l">무엇인가</th></tr>
+<tr><td class="l">돌면서 날아가는 몸의 운동</td><td class="l"><a href="../../physics.html#scene=phys5_01">5장 「회전운동」</a></td><td class="l">이 장은 몸 전체를 한 점으로 다루었습니다. 부딪친 몸이 돌면 운동량과 에너지만으로는 모자랍니다. 5장이 질량 중심의 움직임과 도는 움직임을 나누어 세우고, 운동량 보존에 짝이 되는 보존 양을 만듭니다.</td></tr>
+<tr><td class="l">줄어든 역학적 에너지의 행방</td><td class="l"><a href="../../physics.html#scene=phys25_01">11장 「온도와 열」</a></td><td class="l">§4 는 비탄성 충돌에서 운동에너지가 얼마나 줄었는지만 쟀습니다. 그 몫이 열과 소리로 나타나는지는 온도를 재어 확인합니다.</td></tr>
+<tr><td class="l">속력이 빛에 가까울 때의 운동량</td><td class="l"><a href="../../physics.html#scene=phys21_01">26장 「특수 상대성」</a></td><td class="l">p = m v 는 속력이 빛의 속력에 견줄 만큼 커지면 맞지 않습니다. 그때에도 운동량 보존은 이어지지만 운동량의 식이 달라집니다.</td></tr>
+</table></div>
+<h3>5장으로 건너가는 다리</h3>
+<p>이 장은 수레를 한 점으로 보고 한 점의 운동량을 다루었습니다. 질량 중심(§3)이 그 입구였습니다. 그런데 부딪친 몸이 돌면서 날아가면 점으로는 그 움직임을 다 말하지 못합니다. 5장 「회전운동」은 몸의 움직임을 「질량 중심이 가는 움직임」과 「그 둘레를 도는 움직임」으로 나눕니다.</p>
+<p><a href="../../physics.html#scene=phys5_01"><b>▶ 5장 「회전운동」으로 가기</b></a></p>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 4159 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수(1 1/4)도 읽지 않습니다. 소수점 이하 값이 나오는 문제는 정답의 허용 오차를 문제 끝에 적었습니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다. 문제 7 은 심화 §7 의 내용입니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0004-phys03-work-energy.html">← 이전 (3장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script src="../../js/physlab.js"></script>
+<script>
+/* 물리 실험실 4 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 '+FLOOR_ALG+' 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-9)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+var DEG=Math.PI/180;
+/* ── 4장 시뮬레이션 핵심 : 접촉 힘과 두 몸·벽·2차원·로켓 ── */
+var KB=800;            // 수레 범퍼의 단단함 (N/m)
+var SUBN=40;           // 한 걸음(1/240 s)을 나누는 잔걸음 수
+/* 접촉 힘 : 눌린 길이 δ 와 눌리는 속도에서 힘을 정한다.
+   눌릴 때는 F = K δ. 펴질 때는 e 가 1 보다 작으면 같은 δ 에서 더 약한 힘(더 가파르게 내려가는 직선)을 낸다.
+   e = 0 이면 눌림이 끝나는 순간 서로 붙잡는 접착 면이 된다. */
+function Contact(K,e,mu){this.K=K;this.e=e;this.mu=mu;this.reset();}
+Contact.prototype.reset=function(){this.dmax=0;this.dr=0;this.bond=false;this.db=0;this.F=0;this.started=false;this.ended=false;this.kb=0;this.cb=0;};
+Contact.prototype.force=function(del,cl){
+  var e=this.e,K=this.K,F;
+  if(del<=0&&!this.bond){this.F=0;this.dmax=0;this.dr=0;if(this.started)this.ended=true;return 0;}
+  this.started=true;
+  if(this.bond){F=this.kb*(del-this.db)+this.cb*cl;this.F=F;return F;}
+  if(del>this.dmax)this.dmax=del;
+  if(e===0){
+    if(cl<=0&&this.dmax>0){this.bond=true;this.db=del;this.kb=4*K;this.cb=2*Math.sqrt(this.kb*this.mu);this.F=0;return 0;}
+    F=K*del;this.F=F;return F;}
+  this.dr=(1-e*e)*this.dmax;
+  F=Math.max(0,Math.min(K*del,K*(del-this.dr)/(e*e)));
+  this.F=F;
+  if(F===0&&cl<=0)this.ended=true;
+  return F;};
+
+/* 한 직선 위의 두 수레. cfg : mA mB vA vB K e wA wB T0(만나기까지 시간) hold(A 를 받침에 고정) pre(처음 눌림, 발사 용수철) wait */
+function mkPair(cfg){
+  var wA=cfg.wA,wB=cfg.wB,d0=(wA+wB)/2+(cfg.gap||0),M=cfg.mA+cfg.mB,pre=cfg.pre||0;
+  var w=PhysLab.world({g:0});
+  var xA,xB;
+  if(pre>0){xA=-(d0-pre)/2;xB=(d0-pre)/2;}
+  else{xA=-d0/2-cfg.vA*cfg.T0;xB=d0/2-cfg.vB*cfg.T0;}
+  var A=w.add({x:xA,y:0,vx:cfg.vA,m:cfg.mA,r:0.1,fixed:!!cfg.hold});
+  var B=w.add({x:xB,y:0,vx:cfg.vB,m:cfg.mB,r:0.1});
+  var ct=new Contact(cfg.K,cfg.e,cfg.mA*cfg.mB/M);
+  var S={w:w,A:A,B:B,ct:ct,cfg:cfg,d0:d0,M:M,Fth:Math.max(1e-9,Math.abs(cfg.vA-cfg.vB)*Math.sqrt(cfg.mA*cfg.mB/(cfg.mA+cfg.mB)*cfg.K)),t:0,wait:cfg.wait||0,hold:0,over:false,fin:false,vAf:NaN,vBf:NaN,tfin:NaN,tbond:NaN,
+    FA:-cfg.K*pre,FB:cfg.K*pre,Fw:0,JA:0,JB:0,Jw:0,del:pre,Wloop:0,dprev:0,Fprev:0,trace:[],loop:[],xcm0:(cfg.mA*xA+cfg.mB*xB)/M,P0:cfg.mA*cfg.vA+cfg.mB*cfg.vB,
+    K0:0.5*cfg.mA*cfg.vA*cfg.vA+0.5*cfg.mB*cfg.vB*cfg.vB};
+  w.force(function(wd,h){
+    var del=d0-(B.x-A.x),cl=A.vx-B.vx,F=ct.force(del,cl);
+    A.fx-=F;B.fx+=F;S.FA=-F;S.FB=F;S.del=del;S.JA+=-F*h;S.JB+=F*h;
+    if(cfg.hold){S.Fw=F;S.Jw+=F*h;}
+    S.Wloop+=0.5*(F+S.Fprev)*(del-S.dprev);S.dprev=del;S.Fprev=F;
+    if(ct.started&&del>0&&S.loop.length<4000)S.loop.push([del,F]);
+  });
+  S.contactOn=function(){return ct.started&&!S.fin;};
+  S.step=function(h){
+    if(S.over){S.hold+=h;return;}
+    if(S.wait>0){S.wait-=h;return;}
+    S.w.step(h,SUBN);S.t+=h;
+    S.trace.push([A.vx,B.vx]);
+    if(ct.bond&&isNaN(S.tbond))S.tbond=S.t;
+    if(!S.fin){
+      if(ct.ended||(ct.bond&&(Math.abs(A.vx-B.vx)<2e-3||S.t-S.tbond>0.5))){S.fin=true;S.vAf=A.vx;S.vBf=B.vx;S.tfin=S.t;}}
+    var gone=Math.abs(A.x)>6.4||Math.abs(B.x)>6.4;
+    if(S.fin&&(S.t-S.tfin>=(cfg.after||1.2)||gone))S.over=true;
+    if(!S.fin&&S.t>cfg.T0+3.5)S.over=true;
+  };
+  S.xcm=function(){return (cfg.mA*A.x+cfg.mB*B.x)/M;};
+  return S;
+}
+
+/* 벽에 부딪치는 수레 : 벽은 움직이지 않는다. F-t 표본을 잔걸음마다 기록 */
+function mkWall(cfg){
+  var wC=cfg.wC,w=PhysLab.world({g:0});
+  var x0=-wC/2-cfg.v*cfg.T0;
+  var C=w.add({x:x0,y:0,vx:cfg.v,m:cfg.m,r:0.1});
+  var ct=new Contact(cfg.K,cfg.e,cfg.m);
+  var S={w:w,C:C,ct:ct,cfg:cfg,t:0,hold:0,over:false,fin:false,vf:NaN,tfin:NaN,tbond:NaN,F:0,J:0,del:0,tc:0,pts:[],Fmax:0,tc0:NaN,dur:NaN,p0:cfg.m*cfg.v};
+  w.force(function(wd,h){
+    var del=C.x+wC/2,cl=C.vx,F=ct.force(del,cl);
+    C.fx-=F;S.F=F;S.del=del;S.J+=-F*h;
+    if(ct.started&&!S.fin){S.tc+=h;S.pts.push([S.tc,F]);if(F>S.Fmax)S.Fmax=F;}
+  });
+  S.step=function(h){
+    if(S.over){S.hold+=h;return;}
+    w.step(h,SUBN);S.t+=h;
+    if(ct.bond&&isNaN(S.tbond))S.tbond=S.t;
+    if(!S.fin&&(ct.ended||(ct.bond&&(Math.abs(C.vx)<2e-3||S.t-S.tbond>0.5)))){S.fin=true;S.vf=C.vx;S.tfin=S.t;S.dur=S.tc;}
+    if(S.fin&&(S.t-S.tfin>=1.0||C.x<-6.4))S.over=true;
+    if(!S.fin&&S.t>cfg.T0+3)S.over=true;
+  };
+  return S;
+}
+
+/* 평면 위의 두 원판 : 접촉 힘은 두 중심을 잇는 선 방향 */
+function mk2D(cfg){
+  var rA=cfg.r,rB=cfg.r,rs=rA+rB,w=PhysLab.world({g:0});
+  var xs=-Math.sqrt(Math.max(0,rs*rs-cfg.b*cfg.b))-cfg.v0*cfg.T0;
+  var A=w.add({x:xs,y:0,vx:cfg.v0,m:cfg.mA,r:rA});
+  var B=w.add({x:0,y:cfg.b,m:cfg.mB,r:rB});
+  var ct=new Contact(cfg.K,1,cfg.mA*cfg.mB/(cfg.mA+cfg.mB));
+  var S={w:w,A:A,B:B,ct:ct,cfg:cfg,t:0,hold:0,over:false,fin:false,tfin:NaN,trA:[],trB:[],FA:[0,0],FB:[0,0],Fn:0,del:0,nx:1,ny:0,
+    vAf:null,vBf:null,nfx:NaN,nfy:NaN,K0:0.5*cfg.mA*cfg.v0*cfg.v0,Px0:cfg.mA*cfg.v0};
+  w.force(function(wd,h){
+    var dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1e-9,nx=dx/d,ny=dy/d,del=rs-d,cl=-((B.vx-A.vx)*nx+(B.vy-A.vy)*ny);
+    var F=ct.force(del,cl);
+    A.fx-=F*nx;A.fy-=F*ny;B.fx+=F*nx;B.fy+=F*ny;S.Fn=F;S.del=del;S.nx=nx;S.ny=ny;S.FA=[-F*nx,-F*ny];S.FB=[F*nx,F*ny];
+    if(F>0&&!S.fin){S.nfx=nx;S.nfy=ny;}
+  });
+  S.step=function(h){
+    if(S.over){S.hold+=h;return;}
+    w.step(h,80);S.t+=h;
+    if(S.t%0.02<h){S.trA.push([A.x,A.y]);S.trB.push([B.x,B.y]);}
+    if(!S.fin&&ct.ended){S.fin=true;S.tfin=S.t;S.vAf=[A.vx,A.vy];S.vBf=[B.vx,B.vy];}
+    if(S.fin&&(S.t-S.tfin>=1.0))S.over=true;
+    if(!S.fin&&S.t>cfg.T0+3)S.over=true;
+  };
+  return S;
+}
+
+/* 로켓 : 짧은 시간 h 마다 연료 한 토막 dm 이 로켓에 대해 u 의 빠르기로 뒤로 나간다. */
+function mkRocket(cfg){
+  var S={cfg:cfg,t:0,y:0,m:cfg.m0,v:0,Pex:0,dvsum:0,F:0,a:0,over:false,hold:0,burn:true,tb:NaN,pts:[[0,0]],vb:NaN};
+  S.step=function(h){
+    if(S.over){S.hold+=h;return;}
+    var dm=0;
+    if(S.burn){dm=Math.min(cfg.mdot*h,S.m-cfg.mdry);if(dm<=1e-15){S.burn=false;S.tb=S.t;S.vb=S.v;dm=0;}}
+    if(dm>0){var dv=cfg.u*dm/S.m;S.v+=dv;S.dvsum+=dv;S.Pex+=dm*(S.v-cfg.u);S.m-=dm;S.F=cfg.u*cfg.mdot;S.a=S.F/S.m;}
+    else{S.F=0;S.a=0;}
+    S.t+=h;S.y+=S.v*h;
+    if(S.pts.length<2000)S.pts.push([S.t,S.v]);
+    if(S.t>=cfg.tend)S.over=true;
+  };
+  return S;
+}
+
+/* ═════════ 공통 : 막대·평면 그래프·수레 그림 ═════════ */
+var HOLD_REST=0.9;
+function sgn(v){return v>0?1:(v<0?-1:0);}
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+function sg3(v){if(Math.abs(v)<1e-4)v=0;var t=f3(v);return (t.charAt(0)==='−'||t==='0')?t:'+'+t;}
+function hbars2(x,k,fs,L,T,Wd,rowH,items,vmin,vmax,unit){
+  var sc=Wd/(vmax-vmin),zx=L+(-vmin)*sc;
+  items.forEach(function(it,i){var y=T+i*rowH,bh=Math.max(8,rowH-fs-12),by=y+fs+4;
+    x.fillStyle=k.soft;x.textAlign='left';x.fillText(it.label+'  '+f3(Math.abs(it.v)<1e-4?0:it.v)+' '+(it.unit||unit),L,y+fs);
+    x.fillStyle=it.col;var bx=zx+Math.min(0,it.v)*sc,bw=Math.abs(it.v)*sc;x.fillRect(bx,by,Math.max(bw,it.v===0?0:1),bh);
+    if(it.ref!==undefined){var rx=zx+it.ref*sc;x.strokeStyle=k.ink;x.setLineDash([3,3]);x.lineWidth=1.4;x.beginPath();x.moveTo(rx,by-3);x.lineTo(rx,by+bh+3);x.stroke();x.setLineDash([]);}});
+  x.strokeStyle=k.ax;x.lineWidth=1.3;items.forEach(function(it,i){var y=T+i*rowH,bh=Math.max(8,rowH-fs-12),by=y+fs+4;x.beginPath();x.moveTo(zx,by-2);x.lineTo(zx,by+bh+2);x.stroke();});}
+/* 수레 폭(m) : 질량이 클수록 조금 넓게 */
+function cartW(m){return 0.5+0.12*m;}
+function roundR(x,l,t,w,h,r){x.beginPath();x.moveTo(l+r,t);x.lineTo(l+w-r,t);x.quadraticCurveTo(l+w,t,l+w,t+r);x.lineTo(l+w,t+h-r);x.quadraticCurveTo(l+w,t+h,l+w-r,t+h);x.lineTo(l+r,t+h);x.quadraticCurveTo(l,t+h,l,t+h-r);x.lineTo(l,t+r);x.quadraticCurveTo(l,t,l+r,t);x.closePath();}
+/* 두 수레가 있는 줄 : 위쪽 150 px 를 쓴다. o : {cm, force, spring, wall} */
+function pairTrack(g,S,o){
+  var x=g.x,k=g.col,W=g.W,fs=g.fs,A=S.A,B=S.B,cf=S.cfg,Ht=150,gy=Ht-46,sc=(W-24)/12.8;
+  function X(m){return W/2+m*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(8,gy);x.lineTo(W-8,gy);x.stroke();
+  for(var m=-6;m<=6;m+=2){x.lineWidth=1;x.beginPath();x.moveTo(X(m),gy);x.lineTo(X(m),gy+5);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(m)+' m',X(m),gy+5+fs+2);}
+  /* 이름표 줄 */
+  function tag(b,col,nm,left,row){var t=nm+' · '+fx(b.m,1)+' kg · 속도 '+sg(b.vx,2)+' m/s';x.fillStyle=col;var tw=x.measureText(t).width;
+    var lx=left?10:W-10-tw,ty=row*(fs+6)+fs;x.fillRect(lx,ty-fs+2,10,10);x.fillStyle=k.ink;x.textAlign='left';x.fillText(t,lx+15,ty+1);}
+  var two=W<460;tag(A,k.r,'A',true,0);tag(B,k.b,'B',two,two?1:0);
+  /* 받침(벽) */
+  if(o.wall){var wxp=X(A.x-cf.wA/2)-4;x.strokeStyle=k.ax;x.lineWidth=3;x.beginPath();x.moveTo(wxp,gy-62);x.lineTo(wxp,gy);x.stroke();x.lineWidth=1;for(var hh=0;hh<6;hh++){x.beginPath();x.moveTo(wxp,gy-10-hh*10);x.lineTo(wxp-7,gy-3-hh*10);x.stroke();}}
+  function cart(b,wm,col,nm){var cw=wm*sc,ch=30,cx=X(b.x),l=cx-cw/2;x.fillStyle=col;x.strokeStyle=k.card;x.lineWidth=1.5;roundR(x,l,gy-10-ch,cw,ch,4);x.fill();x.stroke();
+    x.fillStyle=k.ink;[l+cw*0.22,l+cw*0.78].forEach(function(wx){x.beginPath();x.arc(wx,gy-5,5,0,7);x.fill();});
+    x.fillStyle=k.card;x.textAlign='center';x.font='bold '+fs+'px '+FONT;x.fillText(nm,cx,gy-10-ch/2+fs*0.35);x.font=fs+'px '+FONT;
+    var v=b.vx;if(Math.abs(v)>0.02){var vl=Math.min(80,Math.abs(v)*16);arrow(x,cx,gy-10-ch-9,cx+vl*sgn(v),gy-10-ch-9,col,3,8);}}
+  /* 용수철(발사 장치) 또는 눌리는 범퍼 */
+  if(o.spring){var ax=X(A.x+cf.wA/2),len=(cf.gap-Math.max(0,S.del))*sc,ay=gy-10-15;x.strokeStyle=k.p;x.lineWidth=2.4;x.beginPath();x.moveTo(ax,ay);
+    var n=10;for(var i=1;i<=n;i++){x.lineTo(ax+len*(i-0.5)/n,ay+(i%2?-9:9));}x.lineTo(ax+len,ay);x.stroke();}
+  cart(A,cf.wA,k.r,'A');cart(B,cf.wB,k.b,'B');
+  /* 접촉 힘 화살표 */
+  if(o.force&&S.ct.started&&!S.fin&&Math.abs(S.FB)>1e-6){var cyy=gy-10-15,fl=14+40*Math.min(1.4,Math.abs(S.FB)/S.Fth);
+    var ax2=X(A.x)+cf.wA*sc/2,bx2=X(B.x)-cf.wB*sc/2,mid=(ax2+bx2)/2;
+    arrow(x,mid,cyy-26,mid-fl,cyy-26,k.p,3.5,9);arrow(x,mid,cyy-26,mid+fl,cyy-26,k.p,3.5,9);}
+  if(o.wall&&Math.abs(S.Fw)>1e-6){var wl=14+40*Math.min(1.4,Math.abs(S.Fw)/(S.cfg.Fref||1)),x0=X(A.x-cf.wA/2),y0=gy-10-15;arrow(x,x0-wl,y0-2,x0,y0-2,k.d,3.5,9);}
+  /* 질량 중심 */
+  if(o.cm){var cxm=X(S.xcm()),yy=gy;x.fillStyle=k.d;x.strokeStyle=k.card;x.lineWidth=1.5;x.beginPath();x.moveTo(cxm,yy+1);x.lineTo(cxm+7,yy+9);x.lineTo(cxm,yy+17);x.lineTo(cxm-7,yy+9);x.closePath();x.fill();x.stroke();
+    lab(x,'질량 중심',cxm,gy+5+fs+2+fs+9+4,W,k.d,'c');}
+  return Ht;}
+/* 속도 평면 : 가로 A 의 속도, 세로 B 의 속도. o : {line, trace, diag, epts} */
+function planeG(g,S,L,T,Sz,o){
+  var x=g.x,k=g.col,fs=g.fs,cf=S.cfg,mA=cf.mA,mB=cf.mB,P=S.P0,K0=S.K0;
+  var a=Math.sqrt(2*K0/mA),b=Math.sqrt(2*K0/mB);
+  var R=Math.ceil(Math.max(a,b,Math.abs(cf.vA),Math.abs(cf.vB))*1.12*2)/2;
+  var Pl=Plot(x,k,L,T,Sz,Sz,-R,R,-R,R,fs,'A 의 속도 (m/s)','B 의 속도 (m/s)');
+  clipTo(x,Pl);
+  if(o.diag){x.setLineDash([5,4]);x.strokeStyle=k.soft;x.lineWidth=1.4;x.beginPath();x.moveTo(Pl.X(-R),Pl.Y(-R));x.lineTo(Pl.X(R),Pl.Y(R));x.stroke();x.setLineDash([]);}
+  x.strokeStyle=k.b;x.lineWidth=2.4;x.beginPath();for(var i=0;i<=120;i++){var th=i/120*2*Math.PI,px=Pl.X(a*Math.cos(th)),py=Pl.Y(b*Math.sin(th));if(i)x.lineTo(px,py);else x.moveTo(px,py);}x.stroke();
+  if(o.line){x.strokeStyle=k.f;x.lineWidth=2.4;x.beginPath();x.moveTo(Pl.X(-R),Pl.Y((P-mA*(-R))/mB));x.lineTo(Pl.X(R),Pl.Y((P-mA*R)/mB));x.stroke();}
+  if(o.epts){[1,0.75,0.5,0.25,0].forEach(function(e){var M=mA+mB,u=cf.vA-cf.vB,pa=(P-mB*e*u)/M,pb=(P+mA*e*u)/M,cx=Pl.X(pa),cy=Pl.Y(pb);
+    x.strokeStyle=k.p;x.lineWidth=2;x.beginPath();x.moveTo(cx,cy-5);x.lineTo(cx+5,cy);x.lineTo(cx,cy+5);x.lineTo(cx-5,cy);x.closePath();x.stroke();});}
+  if(o.trace&&S.trace.length>1){x.strokeStyle=k.d;x.lineWidth=2.2;x.beginPath();S.trace.forEach(function(p,i){if(i)x.lineTo(Pl.X(p[0]),Pl.Y(p[1]));else x.moveTo(Pl.X(p[0]),Pl.Y(p[1]));});x.stroke();
+    x.fillStyle=k.d;x.beginPath();x.arc(Pl.X(S.A.vx),Pl.Y(S.B.vx),4.5,0,7);x.fill();}
+  x.fillStyle=k.card;x.strokeStyle=k.ink;x.lineWidth=2.4;x.beginPath();x.arc(Pl.X(cf.vA),Pl.Y(cf.vB),6.5,0,7);x.fill();x.stroke();
+  if(S.fin){x.fillStyle=k.ink;x.beginPath();x.arc(Pl.X(S.vAf),Pl.Y(S.vBf),6.5,0,7);x.fill();}
+  x.restore();}
+/* 한 줄 읽기 : 처음 값 안내 */
+function stateWord(isDef,txt){return isDef?'지금 처음 값입니다':'처음 값('+txt+')에서 옮겨 놓은 상태입니다';}
+function theoryV(mA,mB,vA,vB,e){var M=mA+mB,P=mA*vA+mB*vB,u=vA-vB;return [(P-mB*e*u)/M,(P+mA*e*u)/M];}
+function pairNow(S){var A=S.A,B=S.B,cf=S.cfg;return {pA:cf.mA*A.vx,pB:cf.mB*B.vx,KA:0.5*cf.mA*A.vx*A.vx,KB:0.5*cf.mB*B.vx*B.vx};}
+function layoutPair(g,nrows,two){
+  var W=g.W,H=g.H,fs=g.fs,Ht=150,rowH=Math.round(fs*3.0);
+  if(!g.mob){var bl=14,bw=Math.round(W*0.4)-14,pL=Math.round(W*0.44)+44,pT=Ht+30,pS=Math.max(180,Math.min(W-pL-14,H-pT-2*fs-22));
+    return {rowH:rowH,bars:{L:bl,T:Ht+16,W:bw},plane:{L:pL,T:pT,S:pS}};}
+  var pS=Math.min(W-70,320),bT=Ht+12;
+  return {rowH:rowH,bars:{L:12,T:bT,W:W-24},plane:{L:50,T:bT+nrows*rowH+36,S:pS}};}
+/* 이 장의 막대 눈금 : 처음 값에서 나올 수 있는 가장 큰 값을 미리 정한다(식이 가리키는 끝값까지 포함) */
+function pScale(cf){var e1=theoryV(cf.mA,cf.mB,cf.vA,cf.vB,1),e0=theoryV(cf.mA,cf.mB,cf.vA,cf.vB,0),P=cf.mA*cf.vA+cf.mB*cf.vB;
+  return Math.max(Math.abs(cf.mA*cf.vA),Math.abs(cf.mB*cf.vB),Math.abs(cf.mA*e1[0]),Math.abs(cf.mB*e1[1]),Math.abs(cf.mA*e0[0]),Math.abs(cf.mB*e0[1]),Math.abs(P))*1.18;}
+
+/* ═════════ 공통 : 두 수레 상자를 만드는 공장 ═════════ */
+var TOLP=1e-6;
+function pairCfg(m1,m2,v1,v2,e){return {mA:m1,mB:m2,vA:v1,vB:v2,K:KB,e:e,wA:cartW(m1),wB:cartW(m2),T0:1.0,after:1.2};}
+
+/* ═════════ 실험 1 : 에너지 식이 허락하는 속도쌍 ═════════ */
+var D1={mA:1,mB:2,vA:3,vB:0};
+var F1={S:null,hold:0};
+function F1reset(){F1.S=mkPair(pairCfg(val('mA1'),val('mB1'),val('vA1'),val('vB1'),1));F1.hold=0;}
+function F1step(h){var S=F1.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F1reset();return;}S.step(h);}
+function draw1(){
+  var g=G('c1',0,0,520,680),x=g.x,k=g.col,W=g.W,S=F1.S,fs=g.fs,cf=S.cfg,N=pairNow(S);
+  pairTrack(g,S,{force:true});
+  var Lo=layoutPair(g,4),bm=cf.K,K0=S.K0,Ub=0.5*cf.K*Math.max(0,S.del)*Math.max(0,S.del);if(!S.ct.started)Ub=0;
+  x.font=fs+'px '+FONT;
+  hbars2(x,k,fs,Lo.bars.L,Lo.bars.T,Lo.bars.W,Lo.rowH,[
+    {label:'A 의 운동에너지',v:N.KA,col:k.r},{label:'B 의 운동에너지',v:N.KB,col:k.b},{label:'범퍼에 저장된 에너지',v:Ub,col:k.p},{label:'셋의 합',v:N.KA+N.KB+Ub,col:k.d,ref:K0}],0,K0*1.12,'J');
+  planeG(g,S,Lo.plane.L,Lo.plane.T,Lo.plane.S,{});
+  out('mA1o',fx(val('mA1'),1)+' kg');out('mB1o',fx(val('mB1'),1)+' kg');out('vA1o',sg(val('vA1'),1)+' m/s');out('vB1o',sg(val('vB1'),1)+' m/s');
+  var isDef=numAt('mA1',D1.mA)&&numAt('mB1',D1.mB)&&numAt('vA1',D1.vA)&&numAt('vB1',D1.vB),rows=[];
+  rows.push('<div class="row"><span>A : <b>'+fx(cf.mA,1)+' kg</b>, 처음 속도 <b>'+sg(cf.vA,1)+' m/s</b></span><span>B : <b>'+fx(cf.mB,1)+' kg</b>, 처음 속도 <b>'+sg(cf.vB,1)+' m/s</b></span><span>'+stateWord(isDef,'A 1 kg · +3 m/s, B 2 kg · 0 m/s')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+f3(S.t)+' s</b></span><span>지금 속도 : A <b>'+sg3(S.A.vx)+' m/s</b>, B <b>'+sg3(S.B.vx)+' m/s</b></span><span>범퍼가 눌린 길이 <b>'+f3(Math.max(0,S.del)*1000)+' mm</b></span></div>');
+  var Kn=N.KA+N.KB;
+  rows.push('<div class="row"><span>운동에너지 K = ½ m<sub>A</sub> v<sub>A</sub>² + ½ m<sub>B</sub> v<sub>B</sub>² = <b>'+f3(N.KA)+' + '+f3(N.KB)+' = '+f3(Kn)+' J</b></span><span>범퍼에 저장된 몫 ½ k δ² = <b>'+f3(Ub)+' J</b></span></div>');
+  rows.push('<div class="row"><span>둘의 합 = <b>'+f3(Kn+Ub)+' J</b></span><span>처음 K₀ = <b>'+f3(K0)+' J</b> '+ok(near(Kn+Ub,K0,TOL_SIM,FLOOR_SIM))+'</span></div>');
+  if(S.fin){var Kf=0.5*cf.mA*S.vAf*S.vAf+0.5*cf.mB*S.vBf*S.vBf;
+    rows.push('<div class="row"><span>부딪친 뒤 속도 : A <b>'+sg3(S.vAf)+' m/s</b>, B <b>'+sg3(S.vBf)+' m/s</b> (그림의 ●)</span><span>부딪친 뒤 K = <b>'+f3(Kf)+' J</b>, 처음 K₀ = <b>'+f3(K0)+' J</b> '+ok(near(Kf,K0,TOL_SIM,FLOOR_SIM))+'</span></div>');
+    rows.push('<div class="row"><span>에너지 식 m<sub>A</sub> v<sub>A</sub>′² + m<sub>B</sub> v<sub>B</sub>′² = <b>'+f3(cf.mA*S.vAf*S.vAf+cf.mB*S.vBf*S.vBf)+'</b> (타원 위), 처음 속도로 계산한 값 <b>'+f3(cf.mA*cf.vA*cf.vA+cf.mB*cf.vB*cf.vB)+'</b> (○ 도 같은 타원 위) '+ok(near(cf.mA*S.vAf*S.vAf+cf.mB*S.vBf*S.vBf,cf.mA*cf.vA*cf.vA+cf.mB*cf.vB*cf.vB,TOL_SIM,FLOOR_SIM))+'</span></div>');}
+  else rows.push('<div class="row"><span>아직 부딪치는 중이거나 부딪치기 전이어서 ● 가 없습니다. 부딪침이 끝나면 나중 속도가 나옵니다.</span></div>');
+  rd('r1',rows.join('')+tolRow('sim'));
+}
+
+/* ═════════ 실험 3 : 운동량 보존, 속도 평면의 직선, 질량 중심 ═════════ */
+var D3={mA:2,mB:1,vA:2,vB:-1};
+var F3={S:null,hold:0};
+function F3reset(){F3.S=mkPair(pairCfg(val('mA3'),val('mB3'),val('vA3'),val('vB3'),1));F3.hold=0;}
+function F3step(h){var S=F3.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F3reset();return;}S.step(h);}
+function draw3(){
+  var g=G('c3',0,0,520,690),x=g.x,k=g.col,W=g.W,S=F3.S,fs=g.fs,cf=S.cfg,N=pairNow(S);
+  pairTrack(g,S,{force:true,cm:true});
+  var Lo=layoutPair(g,3),pm=pScale(cf),P=N.pA+N.pB;
+  x.font=fs+'px '+FONT;
+  hbars2(x,k,fs,Lo.bars.L,Lo.bars.T,Lo.bars.W,Lo.rowH,[
+    {label:'A 의 운동량',v:N.pA,col:k.r},{label:'B 의 운동량',v:N.pB,col:k.b},{label:'둘의 합 P',v:P,col:k.f,ref:S.P0}],-pm,pm,'kg·m/s');
+  planeG(g,S,Lo.plane.L,Lo.plane.T,Lo.plane.S,{line:true,trace:true});
+  out('mA3o',fx(val('mA3'),1)+' kg');out('mB3o',fx(val('mB3'),1)+' kg');out('vA3o',sg(val('vA3'),1)+' m/s');out('vB3o',sg(val('vB3'),1)+' m/s');
+  var isDef=numAt('mA3',D3.mA)&&numAt('mB3',D3.mB)&&numAt('vA3',D3.vA)&&numAt('vB3',D3.vB),rows=[],M=S.M;
+  rows.push('<div class="row"><span>A : <b>'+fx(cf.mA,1)+' kg</b>, 처음 속도 <b>'+sg(cf.vA,1)+' m/s</b></span><span>B : <b>'+fx(cf.mB,1)+' kg</b>, 처음 속도 <b>'+sg(cf.vB,1)+' m/s</b></span><span>'+stateWord(isDef,'A 2 kg · +2 m/s, B 1 kg · −1 m/s')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+f3(S.t)+' s</b></span><span>지금 속도 : A <b>'+sg3(S.A.vx)+' m/s</b>, B <b>'+sg3(S.B.vx)+' m/s</b></span></div>');
+  rows.push('<div class="row"><span>수레가 받는 힘은 서로 맞미는 접촉 힘 하나씩뿐입니다(무게와 받침 힘은 세로로 맞서 합이 0). 지금 A 가 받는 힘 <b>'+sg3(S.FA)+' N</b>, B 가 받는 힘 <b>'+sg3(S.FB)+' N</b>, 합 <b>'+sg3(Math.abs(S.FA+S.FB)<1e-9?0:S.FA+S.FB)+' N</b>(두 힘을 같은 크기로 정해 둔 화면입니다)</span></div>');
+  rows.push('<div class="row"><span>지금까지 받은 충격량 : A <b>'+sg3(S.JA)+' N·s</b>, B <b>'+sg3(S.JB)+' N·s</b>, 합 <b>'+sg3(Math.abs(S.JA+S.JB)<1e-9?0:S.JA+S.JB)+' N·s</b></span><span>운동량의 변화 : A <b>'+sg3(N.pA-cf.mA*cf.vA)+'</b>, B <b>'+sg3(N.pB-cf.mB*cf.vB)+' kg·m/s</b> '+ok(near(S.JA,N.pA-cf.mA*cf.vA,TOL_ALG,FLOOR_ALG)&&near(S.JB,N.pB-cf.mB*cf.vB,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rows.push('<div class="row"><span>운동량 : A <b>'+sg3(N.pA)+'</b> + B <b>'+sg3(N.pB)+'</b> = P <b>'+sg3(P)+' kg·m/s</b></span><span>처음 P₀ = <b>'+sg3(S.P0)+' kg·m/s</b> '+ok(near(P,S.P0,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  var vcm=S.P0/M,xc=S.xcm();
+  rows.push('<div class="row"><span>질량 중심 x = (m<sub>A</sub> x<sub>A</sub> + m<sub>B</sub> x<sub>B</sub>) ÷ (m<sub>A</sub> + m<sub>B</sub>) = <b>'+f3(xc)+' m</b></span><span>속도 P₀ ÷ M = <b>'+sg3(vcm)+' m/s</b></span><span>위치 변화 ÷ 시간 = <b>'+(S.t>0?sg3((xc-S.xcm0)/S.t)+' m/s</b> '+ok(near((xc-S.xcm0)/S.t,vcm,TOL_ALG,FLOOR_ALG)):'—</b>')+'</span></div>');
+  if(S.fin){var th=theoryV(cf.mA,cf.mB,cf.vA,cf.vB,1),Kf=0.5*cf.mA*S.vAf*S.vAf+0.5*cf.mB*S.vBf*S.vBf;
+    rows.push('<div class="row"><span>부딪친 뒤 속도 : A <b>'+sg3(S.vAf)+' m/s</b>, B <b>'+sg3(S.vBf)+' m/s</b></span><span>아래 식(§3)으로 계산한 값 : A <b>'+sg3(th[0])+'</b>, B <b>'+sg3(th[1])+' m/s</b> '+ok(near(S.vAf,th[0],TOL_SIM,FLOOR_SIM)&&near(S.vBf,th[1],TOL_SIM,FLOOR_SIM))+'</span></div>');
+    rows.push('<div class="row"><span>다가온 상대속도 v<sub>A</sub> − v<sub>B</sub> = <b>'+f3(cf.vA-cf.vB)+' m/s</b></span><span>멀어진 상대속도 v<sub>B</sub>′ − v<sub>A</sub>′ = <b>'+f3(S.vBf-S.vAf)+' m/s</b> '+ok(near(S.vBf-S.vAf,cf.vA-cf.vB,TOL_SIM,FLOOR_SIM))+'</span><span>K : 처음 <b>'+f3(S.K0)+'</b> J, 나중 <b>'+f3(Kf)+' J</b></span></div>');}
+  rd('r3',rows.join('')+tolRow('alg')+tolRow2('속도와 에너지를 식의 값과 견주는 줄은 식 값의 '+pc(TOL_SIM)+' % 이내(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내)입니다.'));
+}
+
+/* ═════════ 실험 4 : 되튐 정도 e 와 줄어든 운동에너지 ═════════ */
+var D4={mA:2,mB:1,vA:3,vB:0,e:0.5};
+var F4={S:null,hold:0};
+function F4reset(){F4.S=mkPair(pairCfg(val('mA4'),val('mB4'),val('vA4'),val('vB4'),val('e4')));F4.hold=0;}
+function F4step(h){var S=F4.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F4reset();return;}S.step(h);}
+function draw4(){
+  var g=G('c4',0,0,520,780),x=g.x,k=g.col,W=g.W,S=F4.S,fs=g.fs,cf=S.cfg,N=pairNow(S),e=cf.e;
+  pairTrack(g,S,{force:true,cm:true});
+  var Lo=layoutPair(g,6),pm=pScale(cf),P=N.pA+N.pB,K0=S.K0;
+  x.font=fs+'px '+FONT;
+  hbars2(x,k,fs,Lo.bars.L,Lo.bars.T,Lo.bars.W,Lo.rowH,[
+    {label:'A 의 운동량',v:N.pA,col:k.r},{label:'B 의 운동량',v:N.pB,col:k.b},{label:'둘의 합 P',v:P,col:k.f,ref:S.P0}],-pm,pm,'kg·m/s');
+  hbars2(x,k,fs,Lo.bars.L,Lo.bars.T+3*Lo.rowH+6,Lo.bars.W,Lo.rowH,[
+    {label:'A 의 운동에너지',v:N.KA,col:k.r},{label:'B 의 운동에너지',v:N.KB,col:k.b},{label:'둘의 합 K',v:N.KA+N.KB,col:k.d,ref:K0}],0,K0*1.12,'J');
+  planeG(g,S,Lo.plane.L,Lo.plane.T+(g.mob?3*Lo.rowH+6:0),Lo.plane.S,{line:true,trace:true,diag:true,epts:true});
+  out('mA4o',fx(val('mA4'),1)+' kg');out('mB4o',fx(val('mB4'),1)+' kg');out('vA4o',sg(val('vA4'),1)+' m/s');out('vB4o',sg(val('vB4'),1)+' m/s');out('e4o','e = '+fx(val('e4'),2));
+  var isDef=numAt('mA4',D4.mA)&&numAt('mB4',D4.mB)&&numAt('vA4',D4.vA)&&numAt('vB4',D4.vB)&&numAt('e4',D4.e),rows=[],M=S.M,mu=cf.mA*cf.mB/M,u=cf.vA-cf.vB;
+  rows.push('<div class="row"><span>A : <b>'+fx(cf.mA,1)+' kg</b>, 처음 속도 <b>'+sg(cf.vA,1)+' m/s</b></span><span>B : <b>'+fx(cf.mB,1)+' kg</b>, 처음 속도 <b>'+sg(cf.vB,1)+' m/s</b></span><span>범퍼의 e = <b>'+fx(e,2)+'</b></span><span>'+stateWord(isDef,'A 2 kg · +3 m/s, B 1 kg · 0 m/s, e = 0.50')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+f3(S.t)+' s</b></span><span>지금 속도 : A <b>'+sg3(S.A.vx)+' m/s</b>, B <b>'+sg3(S.B.vx)+' m/s</b></span><span>범퍼가 눌린 길이 <b>'+f3(Math.max(0,S.del)*1000)+' mm</b></span></div>');
+  rows.push('<div class="row"><span>접촉 힘(지금) : A 가 받는 힘 <b>'+sg3(S.FA)+' N</b>, B 가 받는 힘 <b>'+sg3(S.FB)+' N</b>, 합 <b>'+sg3(Math.abs(S.FA+S.FB)<1e-9?0:S.FA+S.FB)+' N</b>(e = 0 일 때 눌림이 끝난 뒤에는 붙잡는 힘이 음수로 나옵니다)</span></div>');
+  rows.push('<div class="row"><span>운동량 합 P = <b>'+sg3(P)+' kg·m/s</b></span><span>처음 P₀ = <b>'+sg3(S.P0)+' kg·m/s</b> '+ok(near(P,S.P0,TOL_ALG,FLOOR_ALG))+'</span><span>질량 중심의 속도 P₀ ÷ M = <b>'+sg3(S.P0/M)+' m/s</b></span></div>');
+  rows.push('<div class="row"><span>운동에너지 K = <b>'+f3(N.KA)+' + '+f3(N.KB)+' = '+f3(N.KA+N.KB)+' J</b></span><span>처음 K₀ = <b>'+f3(K0)+' J</b></span><span>(눌려 있는 동안은 일부가 범퍼의 눌림에 들어 있어 K 가 더 작게 보입니다)</span></div>');
+  if(S.fin){var th=theoryV(cf.mA,cf.mB,cf.vA,cf.vB,e),Kf=0.5*cf.mA*S.vAf*S.vAf+0.5*cf.mB*S.vBf*S.vBf,lost=K0-Kf,thL=0.5*mu*(1-e*e)*u*u,em=(S.vBf-S.vAf)/u;
+    rows.push('<div class="row"><span>부딪친 뒤 속도 : A <b>'+sg3(S.vAf)+' m/s</b>, B <b>'+sg3(S.vBf)+' m/s</b></span><span>아래 식(§4)의 값 : A <b>'+sg3(th[0])+'</b>, B <b>'+sg3(th[1])+' m/s</b> '+ok(near(S.vAf,th[0],TOL_SIM,FLOOR_SIM)&&near(S.vBf,th[1],TOL_SIM,FLOOR_SIM))+'</span></div>');
+    rows.push('<div class="row"><span>잰 반발 계수 (v<sub>B</sub>′ − v<sub>A</sub>′) ÷ (v<sub>A</sub> − v<sub>B</sub>) = <b>'+f3(em)+'</b>, 범퍼의 e = <b>'+fx(e,2)+'</b> '+ok(Math.abs(em-e)<=0.01+1e-9)+'</span></div>');
+    rows.push('<div class="row"><span>줄어든 운동에너지 K₀ − K = <b>'+f3(lost)+' J</b>(처음의 <b>'+(K0>0?f3(lost/K0*100):'—')+' %</b>)</span><span>환산 질량 μ = m<sub>A</sub> m<sub>B</sub> ÷ M = <b>'+f3(mu)+' kg</b>, ½ μ (1 − e²)(v<sub>A</sub> − v<sub>B</sub>)² = <b>'+f3(thL)+' J</b> '+ok(near(lost,thL,TOL_SIM,FLOOR_SIM))+'</span></div>');
+    rows.push('<div class="row"><span>접촉 힘을 눌린 길이에 대해 더해 나간 값(아래 그림에서 두 길 사이의 넓이) = <b>'+f3(S.Wloop)+' J</b></span><span>줄어든 운동에너지 <b>'+f3(lost)+' J</b> '+ok(near(S.Wloop,lost,TOL_SIM,FLOOR_SIM))+'</span></div>');}
+  else rows.push('<div class="row"><span>부딪침이 끝나면 나중 속도와 줄어든 몫이 나옵니다.</span></div>');
+  rd('r4',rows.join('')+tolRow('alg')+tolRow2('속도·에너지를 식의 값과 견주는 줄은 식 값의 '+pc(TOL_SIM)+' % 이내(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내), 잰 반발 계수는 범퍼의 e 와 0.01 이내입니다.'));
+  drawLoop();
+}
+function drawLoop(){
+  var g=G('c4b',0,0,230,260),x=g.x,k=g.col,W=g.W,S=F4.S,fs=g.fs,cf=S.cfg,mu=cf.mA*cf.mB/S.M,u=Math.abs(cf.vA-cf.vB);
+  var dm=u*Math.sqrt(mu/cf.K)*1.12,Fm=cf.K*dm,L=Math.max(54,Math.round(W*0.08)),Tp=26,Wd=W-L-18,Ht=g.H-Tp-fs*2-22;
+  var P=Plot(x,k,L,Tp,Wd,Ht,0,dm*1000,0,Fm,fs,'눌린 길이 δ (mm)','접촉 힘 F (N)');
+  clipTo(x,P);
+  x.setLineDash([5,4]);x.strokeStyle=k.b;x.lineWidth=2;x.beginPath();x.moveTo(P.X(0),P.Y(0));x.lineTo(P.X(dm*1000),P.Y(cf.K*dm));x.stroke();x.setLineDash([]);
+  if(S.loop.length>1){x.strokeStyle=k.r;x.lineWidth=2.4;x.beginPath();S.loop.forEach(function(p,i){var px=P.X(p[0]*1000),py=P.Y(p[1]);if(i)x.lineTo(px,py);else x.moveTo(px,py);});x.stroke();
+    var q=S.loop[S.loop.length-1];x.fillStyle=k.r;x.beginPath();x.arc(P.X(q[0]*1000),P.Y(q[1]),4.5,0,7);x.fill();}
+  x.restore();}
+
+/* ═════════ 실험 2 : 벽에 부딪치는 수레 — 힘 × 시간 = 운동량의 변화 ═════════ */
+var D2={m:1,v:2,K:800,e:1};
+var F2={S:null,hold:0};
+function F2reset(){F2.S=mkWall({m:val('m2'),v:val('v2'),K:val('k2'),e:val('e2'),wC:0.6,T0:0.8});F2.hold=0;}
+function F2step(h){var S=F2.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F2reset();return;}S.step(h);}
+function areaOf(pts){var A=0;for(var i=1;i<pts.length;i++)A+=0.5*(pts[i][1]+pts[i-1][1])*(pts[i][0]-pts[i-1][0]);return A;}
+function draw2(){
+  var g=G('c2',0,0,470,720),x=g.x,k=g.col,W=g.W,fs=g.fs,S=F2.S,cf=S.cfg,C=S.C,mob=g.mob;
+  var Ht=150,gy=Ht-46,sc=(W-60)/7.4;function X(m){return 20+(m+6.4)*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  x.strokeStyle=k.ax;x.lineWidth=2;x.beginPath();x.moveTo(8,gy);x.lineTo(W-8,gy);x.stroke();
+  for(var m=-6;m<=0;m+=2){x.lineWidth=1;x.beginPath();x.moveTo(X(m),gy);x.lineTo(X(m),gy+5);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(m)+' m',X(m),gy+5+fs+2);}
+  x.strokeStyle=k.ax;x.lineWidth=4;x.beginPath();x.moveTo(X(0)+3,gy-70);x.lineTo(X(0)+3,gy);x.stroke();x.lineWidth=1;for(var hh=0;hh<7;hh++){x.beginPath();x.moveTo(X(0)+3,gy-8-hh*9);x.lineTo(X(0)+11,gy-1-hh*9);x.stroke();}
+  var cw=cf.wC*sc,cx=X(C.x),l=cx-cw/2;x.fillStyle=k.r;x.strokeStyle=k.card;x.lineWidth=1.5;roundR(x,l,gy-40,cw,30,4);x.fill();x.stroke();
+  x.fillStyle=k.ink;[l+cw*0.22,l+cw*0.78].forEach(function(wx){x.beginPath();x.arc(wx,gy-5,5,0,7);x.fill();});
+  x.fillStyle=k.card;x.textAlign='center';x.font='bold '+fs+'px '+FONT;x.fillText('수레',cx,gy-20+fs*0.35);x.font=fs+'px '+FONT;
+  var fb=S.ct.started&&!S.fin&&S.F>1e-6;
+  if(fb){var fl=14+46*Math.min(1.3,S.F/(cf.v*Math.sqrt(cf.m*cf.K)));arrow(x,cx+cw/2,gy-25,cx+cw/2-fl,gy-25,k.p,3.5,9);}
+  if(Math.abs(C.vx)>0.02){var vl=Math.min(80,Math.abs(C.vx)*16);arrow(x,cx,gy-49,cx+vl*sgn(C.vx),gy-49,k.r,3,8);}
+  x.fillStyle=k.r;x.fillRect(10,4,10,10);x.fillStyle=k.ink;x.textAlign='left';x.fillText('수레 · '+fx(cf.m,1)+' kg · 속도 '+sg(C.vx,2)+' m/s',25,fs+1);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText('벽(움직이지 않음)',W-10,fs+1);
+  /* 아래 : F-t 그래프 + 막대 */
+  var Fth=cf.v*Math.sqrt(cf.m*cf.K),Tax=Math.PI*Math.sqrt(cf.m/cf.K)*1.12,pL,pT,pW,pH,bL,bT,bW,rowH=Math.round(fs*3.0);
+  if(!mob){pL=60;pT=Ht+14;pW=Math.round(W*0.56)-pL;pH=g.H-pT-2*fs-22;bL=Math.round(W*0.6);bT=Ht+14;bW=W-bL-12;}
+  else{pL=54;pT=Ht+16;pW=W-pL-16;pH=250;bL=12;bT=pT+pH+2*fs+40;bW=W-24;}
+  var P=Plot(x,k,pL,pT,pW,pH,0,Tax,0,Fth*1.15,fs,'접촉한 뒤 시간 (s)','벽이 수레를 미는 힘의 크기 F (N)');
+  clipTo(x,P);
+  if(S.pts.length>1){x.fillStyle=k.f;x.globalAlpha=0.28;x.beginPath();x.moveTo(P.X(S.pts[0][0]),P.Y(0));S.pts.forEach(function(p){x.lineTo(P.X(p[0]),P.Y(p[1]));});x.lineTo(P.X(S.pts[S.pts.length-1][0]),P.Y(0));x.closePath();x.fill();x.globalAlpha=1;
+    x.strokeStyle=k.r;x.lineWidth=2.6;x.beginPath();S.pts.forEach(function(p,i){if(i)x.lineTo(P.X(p[0]),P.Y(p[1]));else x.moveTo(P.X(p[0]),P.Y(p[1]));});x.stroke();}
+  x.restore();
+  var p0=S.p0,pn=cf.m*C.vx,J=S.J,pm=Math.max(Math.abs(p0),Math.abs(cf.m*cf.v*(1+cf.e)))*1.18;
+  hbars2(x,k,fs,bL,bT,bW,rowH,[{label:'처음 운동량 p₀',v:p0,col:k.r},{label:'지금 운동량 p',v:pn,col:k.b},{label:'지금까지 받은 충격량 J',v:J,col:k.f,unit:'N·s'}],-pm,pm,'kg·m/s');
+  out('m2o',fx(val('m2'),1)+' kg');out('v2o',fx(val('v2'),1)+' m/s');out('k2o',fx(val('k2'),0)+' N/m');out('e2o','e = '+fx(val('e2'),1));
+  var isDef=numAt('m2',D2.m)&&numAt('v2',D2.v)&&numAt('k2',D2.K)&&numAt('e2',D2.e),rows=[],area=areaOf(S.pts);
+  rows.push('<div class="row"><span>수레 <b>'+fx(cf.m,1)+' kg</b>, 처음 속도 <b>+'+fx(cf.v,1)+' m/s</b></span><span>범퍼의 단단함 k = <b>'+fx(cf.K,0)+' N/m</b>, 되튐 비 e = <b>'+fx(cf.e,1)+'</b></span><span>'+stateWord(isDef,'1 kg, 2 m/s, 800 N/m, e = 1.0')+'</span></div>');
+  rows.push('<div class="row"><span>수레가 받는 힘은 벽의 범퍼가 미는 힘 하나뿐입니다(무게와 받침 힘은 세로로 맞서 합이 0). 지금 <b>'+sg3(-S.F)+' N</b>(왼쪽이 −)</span><span>범퍼가 눌린 길이 <b>'+f3(Math.max(0,S.del)*1000)+' mm</b></span><span>지금 속도 <b>'+sg3(C.vx)+' m/s</b></span></div>');
+  rows.push('<div class="row"><span>충격량 J = (힘 × 짧은 시간)을 지금까지 더한 값 = <b>'+sg3(J)+' N·s</b></span><span>운동량의 변화 Δp = p − p₀ = <b>'+sg3(pn-p0)+' kg·m/s</b> '+ok(near(J,pn-p0,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rows.push('<div class="row"><span>그래프의 칠한 넓이 = <b>'+f3(area)+' N·s</b>(크기)</span><span>|J| = <b>'+f3(Math.abs(J))+' N·s</b> '+ok(near(area,Math.abs(J),TOL_SIM,FLOOR_SIM))+'</span></div>');
+  if(S.fin){var dur=S.dur,Jth=-cf.m*cf.v*(1+cf.e);
+    rows.push('<div class="row"><span>부딪친 뒤 속도 <b>'+sg3(S.vf)+' m/s</b>, −e v₀ = <b>'+sg3(-cf.e*cf.v)+' m/s</b> '+ok(near(S.vf,-cf.e*cf.v,TOL_SIM,FLOOR_SIM))+'</span><span>m v₀ (1 + e) = <b>'+f3(-Jth)+' N·s</b>, |J| = <b>'+f3(Math.abs(J))+' N·s</b> '+ok(near(J,Jth,TOL_SIM,FLOOR_SIM))+'</span></div>');
+    rows.push('<div class="row"><span>가장 센 힘 <b>'+f3(S.Fmax)+' N</b>(수레 무게 <b>'+f3(cf.m*GRAV)+' N</b>의 <b>'+f3(S.Fmax/(cf.m*GRAV))+'</b> 배)</span><span>접촉한 시간 <b>'+f3(dur*1000)+' ms</b></span><span>평균 힘 |J| ÷ 시간 = <b>'+f3(Math.abs(J)/dur)+' N</b></span></div>');}
+  else rows.push('<div class="row"><span>부딪침이 끝나면 가장 센 힘, 접촉한 시간, 평균 힘이 나옵니다.</span></div>');
+  rd('r2',rows.join('')+tolRow('alg')+tolRow2('속도·충격량을 식의 값과 견주는 줄은 식 값의 '+pc(TOL_SIM)+' % 이내(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내)입니다. e = 0 은 수레가 멈추는 순간까지 이어 가므로 남은 속도가 0.002 m/s 안쪽이면 멈춘 것으로 칩니다.'));
+}
+
+/* ═════════ 실험 5 : 용수철로 밀어내기 — 반동 ═════════ */
+var D5={mA:1,mB:2,U:3,hold:false},KS5=400,GAP5=0.5;
+var F5={S:null,hold:0,held:false};
+function F5reset(){var mA=val('mA5'),mB=val('mB5'),U=val('U5'),x0=Math.sqrt(2*U/KS5);
+  var cf={mA:mA,mB:mB,vA:0,vB:0,K:KS5,e:1,wA:cartW(mA),wB:cartW(mB),T0:0,after:1.2,pre:x0,gap:GAP5,hold:F5.held,wait:0.6,U0:U,Fref:KS5*x0};
+  F5.S=mkPair(cf);F5.hold=0;}
+function F5step(h){var S=F5.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F5reset();return;}S.step(h);}
+function draw5(){
+  var g=G('c5',0,0,380,610),x=g.x,k=g.col,W=g.W,S=F5.S,fs=g.fs,cf=S.cfg,N=pairNow(S),mob=g.mob,rowH=Math.round(fs*3.0);
+  pairTrack(g,S,{force:false,cm:true,spring:true,wall:F5.held});
+  var P=N.pA+N.pB,dl5=S.d0-(S.B.x-S.A.x),Us=0.5*cf.K*Math.max(0,dl5)*Math.max(0,dl5),K=N.KA+N.KB,U0=cf.U0,Ht=150;
+  var pm=Math.max(cf.mA*Math.sqrt(2*U0*cf.mB/(cf.mA*S.M)),cf.mB*Math.sqrt(2*U0*cf.mA/(cf.mB*S.M)),cf.mB*Math.sqrt(2*U0/cf.mB))*1.18;
+  var pL=14,pT=Ht+14,pW=mob?W-28:Math.round(W*0.46),kL=mob?14:Math.round(W*0.52),kT=mob?pT+3*rowH+30:pT,kW=mob?W-28:W-kL-14;
+  x.font=fs+'px '+FONT;
+  hbars2(x,k,fs,pL,pT,pW,rowH,[{label:'A 의 운동량',v:N.pA,col:k.r},{label:'B 의 운동량',v:N.pB,col:k.b},{label:'둘의 합 P',v:P,col:k.f,ref:0}],-pm,pm,'kg·m/s');
+  hbars2(x,k,fs,kL,kT,kW,rowH,[{label:'A 의 운동에너지',v:N.KA,col:k.r},{label:'B 의 운동에너지',v:N.KB,col:k.b},{label:'용수철에 남은 에너지',v:Us,col:k.p},{label:'셋의 합',v:K+Us,col:k.d,ref:U0}],0,U0*1.12,'J');
+  out('mA5o',fx(val('mA5'),1)+' kg');out('mB5o',fx(val('mB5'),1)+' kg');out('U5o',fx(val('U5'),1)+' J');
+  var hb=$('h5');hb.textContent=F5.held?'수레 A 를 받침에 고정 : 켜짐':'수레 A 를 받침에 고정 : 꺼짐';hb.setAttribute('aria-pressed',F5.held?'true':'false');
+  var isDef=numAt('mA5',D5.mA)&&numAt('mB5',D5.mB)&&numAt('U5',D5.U)&&!F5.held,rows=[],M=S.M;
+  rows.push('<div class="row"><span>A : <b>'+fx(cf.mA,1)+' kg</b></span><span>B : <b>'+fx(cf.mB,1)+' kg</b></span><span>용수철에 저장된 에너지 U₀ = ½ k x² = <b>'+f3(U0)+' J</b>(k = '+KS5+' N/m, 처음 눌린 길이 x = <b>'+f3(cf.pre*100)+' cm</b>)</span><span>'+(isDef?'지금 처음 값입니다':'처음 값(A 1 kg, B 2 kg, 3 J, 받침 꺼짐)에서 옮겨 놓은 상태입니다')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+f3(S.t)+' s</b>'+(S.wait>0?'(곧 풀립니다)':'')+'</span><span>지금 속도 : A <b>'+sg3(S.A.vx)+' m/s</b>, B <b>'+sg3(S.B.vx)+' m/s</b></span><span>용수철이 줄어든 길이 <b>'+f3(Math.max(0,S.del)*100)+' cm</b></span></div>');
+  var fsum=S.FA+S.FB+(F5.held?S.Fw:0);
+  rows.push('<div class="row"><span>힘(가로) : 용수철이 A 를 미는 힘 <b>'+sg3(S.FA)+' N</b>, 용수철이 B 를 미는 힘 <b>'+sg3(S.FB)+' N</b>'+(F5.held?', 받침이 A 를 미는 힘 <b>'+sg3(S.Fw)+' N</b>':'')+'</span><span>A 가 받는 힘의 합 <b>'+sg3(Math.abs(S.FA+(F5.held?S.Fw:0))<1e-9?0:S.FA+(F5.held?S.Fw:0))+' N</b></span></div>');
+  if(F5.held)rows.push('<div class="row"><span>받침(바깥 힘)이 지금까지 준 충격량 J<sub>바깥</sub> = <b>'+sg3(S.Jw)+' N·s</b></span><span>계의 운동량 변화 P − 0 = <b>'+sg3(P)+' kg·m/s</b> '+ok(near(P,S.Jw,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  else rows.push('<div class="row"><span>바깥에서 오는 가로 힘은 없습니다. 운동량 합 P = <b>'+sg3(P)+' kg·m/s</b></span><span>처음 0 '+ok(near(P,0,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rows.push('<div class="row"><span>운동에너지 K = <b>'+f3(N.KA)+' + '+f3(N.KB)+' = '+f3(K)+' J</b></span><span>K + 용수철에 남은 몫 = <b>'+f3(K+Us)+' J</b>, 처음 U₀ = <b>'+f3(U0)+' J</b> '+ok(near(K+Us,U0,TOL_SIM,FLOOR_SIM))+'</span></div>');
+  var xc=S.xcm();
+  rows.push('<div class="row"><span>질량 중심 x = <b>'+sg3(xc)+' m</b>(처음 <b>'+sg3(S.xcm0)+' m</b>)</span><span>속도 P ÷ M = <b>'+sg3(P/M)+' m/s</b></span><span>위치 변화 ÷ 시간 = <b>'+(S.t>0?sg3((xc-S.xcm0)/S.t)+' m/s</b>':'—</b>')+'</span></div>');
+  if(S.fin){var vB=F5.held?Math.sqrt(2*U0/cf.mB):Math.sqrt(2*U0*cf.mA/(cf.mB*M)),vA=F5.held?0:-cf.mB*vB/cf.mA;
+    rows.push('<div class="row"><span>풀린 뒤 속도 : A <b>'+sg3(S.vAf)+' m/s</b>, B <b>'+sg3(S.vBf)+' m/s</b></span><span>'+(F5.held?'식 v<sub>B</sub> = √(2 U₀ ÷ m<sub>B</sub>)':'아래 식(§5)')+' : A <b>'+sg3(vA)+'</b>, B <b>'+sg3(vB)+' m/s</b> '+ok(near(S.vAf,vA,TOL_SIM,FLOOR_SIM)&&near(S.vBf,vB,TOL_SIM,FLOOR_SIM))+'</span></div>');
+    if(!F5.held)rows.push('<div class="row"><span>속도의 비 v<sub>A</sub> ÷ v<sub>B</sub> = <b>'+f3(S.vAf/S.vBf)+'</b></span><span>− m<sub>B</sub> ÷ m<sub>A</sub> = <b>'+f3(-cf.mB/cf.mA)+'</b> '+ok(near(S.vAf/S.vBf,-cf.mB/cf.mA,TOL_SIM,FLOOR_SIM))+'</span></div>');}
+  rd('r5',rows.join('')+tolRow('alg')+tolRow2('속도와 에너지를 식의 값과 견주는 줄은 식 값의 '+pc(TOL_SIM)+' % 이내(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내)입니다.'));
+}
+
+/* ═════════ 실험 6 (심화) : 얼음 위 두 원판의 비껴 맞기 ═════════ */
+var D6={mB:1,b:0.1},R6=0.15,V06=2,KC6=20000;
+var F6={S:null,hold:0};
+function F6reset(){F6.S=mk2D({mA:1,mB:val('mB6'),b:val('b6'),r:R6,v0:V06,K:KC6,T0:0.6});F6.hold=0;}
+function F6step(h){var S=F6.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F6reset();return;}S.step(h);}
+function draw6(){
+  var g=G('c6',0.5,0.78),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F6.S,cf=S.cfg,A=S.A,B=S.B;
+  var x0=-2.0,x1=2.6,sc=(W-24)/(x1-x0),cy=H*0.5;function X(m){return 12+(m-x0)*sc;}function Y(m){return cy-m*sc;}
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  /* 처음 줄 : A 가 가는 줄, B 의 중심 높이 */
+  x.setLineDash([3,5]);x.strokeStyle=k.ax;x.lineWidth=1.2;x.beginPath();x.moveTo(X(x0),Y(0));x.lineTo(X(x1),Y(0));x.stroke();
+  x.beginPath();x.moveTo(X(0)-sc*0.45,Y(cf.b));x.lineTo(X(0)+sc*0.45,Y(cf.b));x.stroke();x.setLineDash([]);
+  if(cf.b>0){x.strokeStyle=k.d;x.lineWidth=2;x.beginPath();x.moveTo(X(-0.55),Y(0));x.lineTo(X(-0.55),Y(cf.b));x.stroke();lab(x,'b = '+f3(cf.b)+' m',X(-0.55)-6,Y(cf.b/2)+fs*0.35,W,k.d,'r');}
+  /* 자취 */
+  function trail(tr,col){x.strokeStyle=col;x.lineWidth=2;x.setLineDash([2,4]);x.beginPath();tr.forEach(function(p,i){if(i)x.lineTo(X(p[0]),Y(p[1]));else x.moveTo(X(p[0]),Y(p[1]));});x.stroke();x.setLineDash([]);}
+  trail(S.trA,k.r);trail(S.trB,k.b);
+  /* 눌려 닿던 순간의 중심선 */
+  if(S.fin&&isFinite(S.nfx)){x.strokeStyle=k.p;x.lineWidth=1.4;x.setLineDash([6,4]);var bx0=S.trB.length?S.trB[0][0]:0,by0=S.trB.length?S.trB[0][1]:cf.b;x.beginPath();x.moveTo(X(bx0-S.nfx*0.6),Y(by0-S.nfy*0.6));x.lineTo(X(bx0+S.nfx*0.6),Y(by0+S.nfy*0.6));x.stroke();x.setLineDash([]);}
+  function disc(b,col,nm){x.fillStyle=col;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.arc(X(b.x),Y(b.y),R6*sc,0,7);x.fill();x.stroke();x.fillStyle=k.card;x.textAlign='center';x.font='bold '+fs+'px '+FONT;x.fillText(nm,X(b.x),Y(b.y)+fs*0.35);x.font=fs+'px '+FONT;}
+  disc(A,k.r,'A');disc(B,k.b,'B');
+  function va(b,col){var sp=Math.hypot(b.vx,b.vy);if(sp>0.03){var L=Math.min(110,sp*34);arrow(x,X(b.x),Y(b.y),X(b.x)+b.vx/sp*L,Y(b.y)-b.vy/sp*L,col,3,8);}}
+  va(A,k.r);va(B,k.b);
+  x.fillStyle=k.r;x.fillRect(10,4,10,10);x.fillStyle=k.ink;x.textAlign='left';x.fillText('A · '+fx(cf.mA,1)+' kg · 속력 '+f3(Math.hypot(A.vx,A.vy))+' m/s',25,fs+1);
+  var t2='B · '+fx(cf.mB,1)+' kg · 속력 '+f3(Math.hypot(B.vx,B.vy))+' m/s',tw=x.measureText(t2).width;
+  var two=W<470;x.fillStyle=k.b;x.fillRect(two?10:W-tw-26,two?(fs+8):4,10,10);x.fillStyle=k.ink;x.fillText(t2,two?25:W-tw-11,two?(2*fs+5):fs+1);
+  out('mB6o',fx(val('mB6'),1)+' kg');out('b6o',f3(val('b6'))+' m');
+  var isDef=numAt('mB6',D6.mB)&&numAt('b6',D6.b),rows=[],rs=2*R6;
+  rows.push('<div class="row"><span>A : <b>'+fx(cf.mA,1)+' kg</b>, 처음 속도 <b>+'+f3(cf.v0)+' m/s</b>(오른쪽)</span><span>B : <b>'+fx(cf.mB,1)+' kg</b>, 처음에 정지</span><span>두 중심 높이의 차 b = <b>'+f3(cf.b)+' m</b>(원판 지름 <b>'+f3(rs)+' m</b>)</span><span>'+stateWord(isDef,'B 1 kg, b = 0.10 m')+'</span></div>');
+  var vA=[A.vx,A.vy],vB=[B.vx,B.vy],px=cf.mA*vA[0]+cf.mB*vB[0],py=cf.mA*vA[1]+cf.mB*vB[1],K=0.5*cf.mA*(vA[0]*vA[0]+vA[1]*vA[1])+0.5*cf.mB*(vB[0]*vB[0]+vB[1]*vB[1]);
+  rows.push('<div class="row"><span>지난 시간 <b>'+f3(S.t)+' s</b></span><span>속도(가로, 세로) : A <b>('+sg3(vA[0])+', '+sg3(vA[1])+') m/s</b>, B <b>('+sg3(vB[0])+', '+sg3(vB[1])+') m/s</b></span></div>');
+  rows.push('<div class="row"><span>접촉 힘(지금) : A 가 받는 힘 <b>('+sg3(S.FA[0])+', '+sg3(S.FA[1])+') N</b>, B 가 받는 힘 <b>('+sg3(S.FB[0])+', '+sg3(S.FB[1])+') N</b>(두 중심을 잇는 선 방향, 합 0)</span></div>');
+  rows.push('<div class="row"><span>운동량의 가로 성분 합 <b>'+sg3(px)+'</b>, 처음 <b>'+sg3(S.Px0)+' kg·m/s</b> '+ok(near(px,S.Px0,TOL_ALG,FLOOR_ALG))+'</span><span>세로 성분 합 <b>'+sg3(Math.abs(py)<1e-9?0:py)+'</b>, 처음 <b>0 kg·m/s</b> '+ok(near(py,0,TOL_ALG,FLOOR_ALG))+'</span></div>');
+  rows.push('<div class="row"><span>운동에너지 K = <b>'+f3(K)+' J</b>(눌려 있는 동안은 일부가 범퍼의 눌림에 들어 있습니다)</span><span>처음 K₀ = <b>'+f3(S.K0)+' J</b></span></div>');
+  if(S.fin){var a=S.vAf,bb=S.vBf,sa=Math.hypot(a[0],a[1]),sb=Math.hypot(bb[0],bb[1]),Kf=0.5*cf.mA*sa*sa+0.5*cf.mB*sb*sb;
+    rows.push('<div class="row"><span>부딪친 뒤 : A <b>('+sg3(a[0])+', '+sg3(a[1])+') m/s</b>, B <b>('+sg3(bb[0])+', '+sg3(bb[1])+') m/s</b></span><span>운동량 합 <b>('+sg3(cf.mA*a[0]+cf.mB*bb[0])+', '+sg3(Math.abs(cf.mA*a[1]+cf.mB*bb[1])<1e-9?0:cf.mA*a[1]+cf.mB*bb[1])+') kg·m/s</b></span><span>K = <b>'+f3(Kf)+' J</b> '+ok(near(Kf,S.K0,TOL_SIM,FLOOR_SIM))+'</span></div>');
+    var angB=Math.atan2(bb[1],bb[0])/DEG,phi=Math.asin(Math.min(1,cf.b/rs))/DEG;
+    rows.push('<div class="row"><span>B 가 가는 방향 <b>'+f3(angB)+'°</b>(오른쪽에서 위로 잰 각)</span><span>두 원판이 처음 닿는 순간 중심선의 각 arcsin(b ÷ 지름) = <b>'+f3(phi)+'°</b>(접촉하는 동안 중심선이 조금 돌아 차이가 1~3° 납니다)</span></div>');
+    if(sa<0.03||sb<0.03)rows.push('<div class="row"><span>한쪽이 멈추어서 두 속도 사이의 각이 정해지지 않습니다(정면 충돌).</span></div>');
+    else{var ang=Math.acos(Math.max(-1,Math.min(1,(a[0]*bb[0]+a[1]*bb[1])/(sa*sb))))/DEG,eqm=Math.abs(cf.mB-cf.mA)<1e-9;
+      rows.push('<div class="row"><span>나중 두 속도 사이의 각 = <b>'+f3(ang)+'°</b></span><span>'+(eqm?'질량이 같으니 직각 : 90° '+ok(Math.abs(ang-90)<=0.5):'질량이 달라 직각이 아닙니다 : '+(ang>90?'90° 보다 큽니다':'90° 보다 작습니다'))+'</span></div>');}}
+  else rows.push('<div class="row"><span>부딪침이 끝나면 나중 속도와 각이 나옵니다.</span></div>');
+  rd('r6',rows.join('')+tolRow('alg')+tolRow2('에너지는 처음 값의 '+pc(TOL_SIM)+' % 이내(차이 '+FLOOR_SIM+' 이내), 직각은 0.5° 이내입니다.'));
+}
+
+/* ═════════ 실험 7 (심화) : 로켓 ═════════ */
+var D7={u:40},M07=5,MD7=1.5,MDOT7=1.4,TEND7=5.5;
+var F7={S:null,hold:0};
+function F7reset(){F7.S=mkRocket({m0:M07,mdry:MD7,mdot:MDOT7,u:val('u7'),tend:TEND7});F7.hold=0;}
+function F7step(h){var S=F7.S;if(S.over){S.hold+=h;if(S.hold>=HOLD_REST)F7reset();return;}S.step(h);}
+function draw7(){
+  var g=G('c7',0,0,400,620),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,S=F7.S,cf=S.cfg,mob=g.mob;
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var rw=mob?W:Math.round(W*0.34),rh=mob?220:H;
+  /* 별(고정된 점) — 로켓이 앞으로 갈수록 아래로 흘러 내려간다 */
+  var sp=30,scl=0.5,ph=(S.y*scl)%(sp);for(var i=-1;i<=Math.ceil(rh/sp);i++){var yy=i*sp+ph;x.fillStyle=k.ax;x.beginPath();x.arc(rw*0.15+((i*37)%5)*rw*0.16,yy,2,0,7);x.fill();}
+  var cx=rw/2,by=rh*0.55,bw=34,bh=76,f0=M07-MD7,fuel=Math.max(0,S.m-MD7);
+  x.fillStyle=k.ink;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.moveTo(cx,by-bh/2-24);x.lineTo(cx+bw/2,by-bh/2);x.lineTo(cx+bw/2,by+bh/2);x.lineTo(cx-bw/2,by+bh/2);x.lineTo(cx-bw/2,by-bh/2);x.closePath();x.fill();x.stroke();
+  x.fillStyle=k.b;var fh=(bh-14)*fuel/f0;x.fillRect(cx-bw/2+5,by+bh/2-7-fh,bw-10,fh);
+  x.strokeStyle=k.card;x.lineWidth=1.2;x.strokeRect(cx-bw/2+5,by+bh/2-7-(bh-14),bw-10,bh-14);
+  if(S.burn&&!S.over){var fl=cf.u*0.9;x.fillStyle=k.d;x.beginPath();x.moveTo(cx-10,by+bh/2);x.lineTo(cx+10,by+bh/2);x.lineTo(cx,by+bh/2+fl);x.closePath();x.fill();}
+  if(rh>=H*0.9||!mob){x.fillStyle=k.soft;x.textAlign='center';x.fillText('남은 연료 '+f3(fuel)+' kg',cx,by+bh/2+cf.u*0.9+fs+14>H-6?H-8:by+bh/2+Math.min(cf.u*0.9,rh*0.3)+fs+14);}
+  /* 그래프 */
+  var pL,pT,pW,pH;if(!mob){pL=rw+54;pT=26;pW=W-pL-16;pH=H-pT-2*fs-22;}else{pL=54;pT=rh+30;pW=W-pL-16;pH=H-pT-2*fs-22;}
+  var dvmax=cf.u*Math.log(cf.m0/cf.mdry),vmax=dvmax*1.1;
+  var P=Plot(x,k,pL,pT,pW,pH,0,cf.tend,0,vmax,fs,'지난 시간 (s)','로켓의 속력 v (m/s)');
+  clipTo(x,P);
+  var a0=cf.u*cf.mdot/cf.m0;x.setLineDash([6,4]);x.strokeStyle=k.soft;x.lineWidth=1.8;x.beginPath();x.moveTo(P.X(0),P.Y(0));x.lineTo(P.X(Math.min(cf.tend,(cf.m0-cf.mdry)/cf.mdot)),P.Y(a0*Math.min(cf.tend,(cf.m0-cf.mdry)/cf.mdot)));x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.r;x.lineWidth=2.6;x.beginPath();S.pts.forEach(function(p,i){if(i)x.lineTo(P.X(p[0]),P.Y(p[1]));else x.moveTo(P.X(p[0]),P.Y(p[1]));});x.stroke();
+  x.fillStyle=k.r;x.beginPath();x.arc(P.X(S.t),P.Y(S.v),4.5,0,7);x.fill();x.restore();
+  out('u7o',fx(val('u7'),0)+' m/s');
+  var isDef=numAt('u7',D7.u),rows=[],thv=cf.u*Math.log(cf.m0/S.m),tb=(cf.m0-cf.mdry)/cf.mdot;
+  rows.push('<div class="row"><span>분사 속도 u = <b>'+fx(cf.u,0)+' m/s</b>(로켓에 대해 뒤로)</span><span>처음 질량 <b>'+fx(cf.m0,1)+' kg</b>(빈 몸체 <b>'+fx(cf.mdry,1)+' kg</b> + 연료 <b>'+fx(cf.m0-cf.mdry,1)+' kg</b>)</span><span>연료를 태우는 빠르기 <b>'+fx(cf.mdot,1)+' kg/s</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(u = 40 m/s)에서 옮겨 놓은 상태입니다')+'</span></div>');
+  rows.push('<div class="row"><span>지난 시간 <b>'+f3(S.t)+' s</b></span><span>지금 질량 m = <b>'+f3(S.m)+' kg</b></span><span>속력 v = <b>'+f3(S.v)+' m/s</b></span><span>지나온 거리 <b>'+f3(S.y)+' m</b></span></div>');
+  rows.push('<div class="row"><span>로켓이 받는 힘은 배기가스가 미는 힘(추력) 하나뿐입니다. 추력 F = u × (연료를 태우는 빠르기) = <b>'+(S.burn&&!S.over?f3(cf.u*cf.mdot):'0')+' N</b></span><span>가속도 F ÷ m = <b>'+(S.burn&&!S.over?f3(cf.u*cf.mdot/S.m):'0')+' m/s²</b></span><span>처음 가속도 F ÷ m₀ = <b>'+f3(a0)+' m/s²</b></span></div>');
+  rows.push('<div class="row"><span>지금까지 속력이 늘어난 몫을 더해 간 값 = <b>'+f3(S.dvsum)+' m/s</b></span><span>식 u ln(m₀ ÷ m) = <b>'+f3(thv)+' m/s</b> '+ok(near(S.dvsum,thv,TOL_SIM,FLOOR_SIM))+'</span></div>');
+  rows.push('<div class="row"><span>로켓의 운동량 m v = <b>'+sg3(S.m*S.v)+' kg·m/s</b></span><span>뒤로 나간 연료 알갱이 전체의 운동량 = <b>'+sg3(S.Pex)+' kg·m/s</b></span><span>둘의 합 = <b>'+sg3(Math.abs(S.m*S.v+S.Pex)<1e-9?0:S.m*S.v+S.Pex)+' kg·m/s</b>(처음 0 '+ok(near(S.m*S.v+S.Pex,0,TOL_ALG,1e-6))+')</span></div>');
+  rows.push('<div class="row"><span>'+(S.burn?'연료가 다 타려면 '+f3(Math.max(0,tb-S.t))+' s 남았습니다.':'연료가 다 탔습니다('+f3(S.tb)+' s). 이 뒤로는 힘이 없어 일정한 속력으로 갑니다.')+'</span><span>다 탄 순간의 속력 식 u ln(m₀ ÷ m<sub>빈</sub>) = <b>'+f3(dvmax)+' m/s</b>'+(S.burn?'':', 잰 값 <b>'+f3(S.vb)+' m/s</b> '+ok(near(S.vb,dvmax,TOL_SIM,FLOOR_SIM)))+'</span></div>');
+  rd('r7',rows.join('')+tolRow('sim')+tolRow2('운동량의 합은 처음 0 과의 차이가 0.000001 이내면 0 으로 봅니다.'));
+}
+
+/* ── 상자 만들기 ── */
+function slow(S){return !!(S&&S.ct&&S.ct.started&&!S.fin);}
+bindIn(['mA1','mB1','vA1','vB1'],function(){F1reset();draw1();});
+var S1=new Sim({canvas:'c1',step:F1step,draw:draw1,get speed(){return slow(F1.S)?0.1:1;}});
+function F1def(){setv('mA1',D1.mA);setv('mB1',D1.mB);setv('vA1',D1.vA);setv('vB1',D1.vB);}
+wireBtns(S1,['p1a','p1b','p1c','p1d'],F1reset,F1def);F1reset();
+bindIn(['m2','v2','k2','e2'],function(){F2reset();draw2();});
+var S2=new Sim({canvas:'c2',step:F2step,draw:draw2,get speed(){return slow(F2.S)?0.1:1;}});
+function F2def(){setv('m2',D2.m);setv('v2',D2.v);setv('k2',D2.K);setv('e2',D2.e);}
+wireBtns(S2,['p2a','p2b','p2c','p2d'],F2reset,F2def);F2reset();
+bindIn(['mA3','mB3','vA3','vB3'],function(){F3reset();draw3();});
+var S3=new Sim({canvas:'c3',step:F3step,draw:draw3,get speed(){return slow(F3.S)?0.1:1;}});
+function F3def(){setv('mA3',D3.mA);setv('mB3',D3.mB);setv('vA3',D3.vA);setv('vB3',D3.vB);}
+wireBtns(S3,['p3a','p3b','p3c','p3d'],F3reset,F3def);F3reset();
+bindIn(['mA4','mB4','vA4','vB4','e4'],function(){F4reset();draw4();});
+var S4=new Sim({canvas:'c4',step:F4step,draw:draw4,get speed(){return slow(F4.S)?0.1:1;}});
+function F4def(){setv('mA4',D4.mA);setv('mB4',D4.mB);setv('vA4',D4.vA);setv('vB4',D4.vB);setv('e4',D4.e);}
+wireBtns(S4,['p4a','p4b','p4c','p4d'],F4reset,F4def);F4reset();
+bindIn(['mA5','mB5','U5'],function(){F5reset();draw5();});
+var S5=new Sim({canvas:'c5',step:F5step,draw:draw5,get speed(){return slow(F5.S)?0.1:1;}});
+function F5def(){setv('mA5',D5.mA);setv('mB5',D5.mB);setv('U5',D5.U);F5.held=false;}
+wireBtns(S5,['p5a','p5b','p5c','p5d'],F5reset,F5def);
+$('h5').addEventListener('click',function(){F5.held=!F5.held;F5reset();draw5();});F5reset();
+bindIn(['mB6','b6'],function(){F6reset();draw6();});
+var S6=new Sim({canvas:'c6',step:F6step,draw:draw6,get speed(){return slow(F6.S)?0.1:1;}});
+function F6def(){setv('mB6',D6.mB);setv('b6',D6.b);}
+wireBtns(S6,['p6a','p6b','p6c','p6d'],F6reset,F6def);F6reset();
+bindIn(['u7'],function(){F7reset();draw7();});
+var S7=new Sim({canvas:'c7',step:F7step,draw:draw7});
+function F7def(){setv('u7',D7.u);}
+wireBtns(S7,['p7a','p7b','p7c','p7d'],F7reset,F7def);F7reset();
+
+/* ── 본문 속 숫자 : 계산에서 받아 쓴다 ── */
+function runEnd(S){var n=0;while(!S.over&&n<2000000){S.step(HSTEP);n++;}return S;}
+(function(){
+  var t1=theoryV(D1.mA,D1.mB,D1.vA,D1.vB,1);
+  out('n1K',f3(0.5*D1.mA*D1.vA*D1.vA+0.5*D1.mB*D1.vB*D1.vB));out('n1a',f3(t1[0]));out('n1b',f3(t1[1]));
+  out('n2v',f3(D2.v));out('n2J',f3(D2.m*D2.v*(1+D2.e)));out('n2p0',sg3(D2.m*D2.v));out('n2p1',sg3(-D2.e*D2.m*D2.v));out('n2J0',f3(D2.m*D2.v));
+  var t3=theoryV(D3.mA,D3.mB,D3.vA,D3.vB,1);
+  out('n3P',f3(D3.mA*D3.vA+D3.mB*D3.vB));out('n3a',f3(t3[0]));out('n3b',f3(t3[1]));out('n3c',f3(t3[0]));out('n3d',f3(t3[1]));
+  var t4=theoryV(D4.mA,D4.mB,D4.vA,D4.vB,D4.e),K40=0.5*D4.mA*D4.vA*D4.vA+0.5*D4.mB*D4.vB*D4.vB,K41=0.5*D4.mA*t4[0]*t4[0]+0.5*D4.mB*t4[1]*t4[1];
+  out('n4e',fx(D4.e,2));out('n4a',f3(t4[0]));out('n4b',f3(t4[1]));out('n4k0',f3(K40));out('n4k1',f3(K41));out('n4L',f3(K40-K41));
+  var M5=D5.mA+D5.mB,vB5=Math.sqrt(2*D5.U*D5.mA/(D5.mB*M5)),vA5=-D5.mB*vB5/D5.mA;
+  out('n5a',sg3(vA5));out('n5b',sg3(vB5));out('n5pa',sg3(D5.mA*vA5));out('n5pb',sg3(D5.mB*vB5));
+  var s6=runEnd(mk2D({mA:1,mB:D6.mB,b:D6.b,r:R6,v0:V06,K:KC6,T0:0.6})),a6=s6.vAf,b6=s6.vBf;
+  out('n6b',f3(D6.b));out('n6a1',f3(a6[0]));out('n6a2',f3(a6[1]));out('n6b1',f3(b6[0]));out('n6b2',f3(b6[1]));out('n6px',f3(1*a6[0]+D6.mB*b6[0]));
+  out('n6ang',f3(Math.acos((a6[0]*b6[0]+a6[1]*b6[1])/(Math.hypot(a6[0],a6[1])*Math.hypot(b6[0],b6[1])))/DEG));
+  out('n7u',cl(D7.u));out('n7tb',f3((M07-MD7)/MDOT7));out('n7v',f3(D7.u*Math.log(M07/MD7)));out('n7a0',f3(D7.u*MDOT7/M07));
+  var vq=50/3.6,pq=70*vq;out('q2v',f3(vq));out('q2p',f3(pq));out('q2a',f3(pq/0.01/1000));out('q2b',f3(pq/0.10/1000));out('q2c',f3(pq/0.01/(70*GRAV)));out('q2d',f3(pq/0.10/(70*GRAV)));
+  var Jq=D2.m*D2.v*(1+D2.e);out('q3p',f3(Jq));out('q3v',f3(Jq/5.972e24));
+})();
+
+/* ── 연습 ── */
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(m\/s|m\/s²|km\/h|m|s|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+
+
+function buildAllEx(){
+  var A=[];
+  /* 1 · 충격량과 평균 힘 */
+  (function(){var m=1200,v=15,t=0.20,F=m*v/t/1000;
+    A.push({k:'num',ref:'§2',q:'질량 '+m+' kg 의 자동차가 '+v+' m/s 로 달리다 벽에 부딪쳐 '+f3(t)+' s 만에 멈춥니다. 이 동안 벽이 차에 가한 평균 힘의 크기는 몇 kN 입니까?',ans:F,tol:0,
+      why:'처음 운동량은 m v = '+m+' × '+v+' = '+(m*v)+' kg·m/s 이고 나중은 0 이므로 운동량의 변화의 크기 = 충격량의 크기 = '+(m*v)+' N·s 입니다. 평균 힘 = 충격량 ÷ 시간 = '+(m*v)+' ÷ '+f3(t)+' = '+(m*v/t)+' N = <b>'+f3(F)+' kN</b> 입니다.',okm:'운동량의 변화를 걸린 시간으로 나누었습니다.'});})();
+  /* 2 · 바깥 힘 */
+  (function(){
+    A.push({k:'mc',ref:'§3 · §5',q:'다음 계 가운데 처음과 나중의 운동량 합이 같다고 <b>말할 수 없는</b> 것은 어느 것입니까?',right:'벽에 부딪쳐 되튀는 공 하나(계는 공 하나뿐)',wrong:['마찰 없는 얼음 위에서 서로 밀어 갈라지는 두 스케이터(계는 둘)','마찰 없는 레일 위에서 부딪쳐 붙는 두 수레(계는 둘)','중력과 공기가 없는 곳에서 연료를 뿜는 로켓과 뿜어낸 가스 전체'],pos:1,
+      why:'운동량의 합이 변하지 않으려면 계에 바깥 힘의 합이 0 이어야 합니다. 두 스케이터와 두 수레는 서로 주고받는 힘만 있어서 보존됩니다. 로켓과 가스 전체도 바깥 힘이 없는 계입니다. 벽에 부딪치는 공 하나는 벽이 주는 힘이 바깥 힘이어서 공의 운동량이 변합니다(공과 벽과 지구를 함께 계로 잡으면 보존됩니다).',okm:'바깥 힘이 있는 계는 운동량이 변합니다.'});})();
+  /* 3 · 완전 비탄성 충돌의 속도 */
+  (function(){var m1=3,v1=2,m2=1,v2=-2,v=(m1*v1+m2*v2)/(m1+m2);
+    A.push({k:'num',ref:'§3 · §4',q:'마찰 없는 레일 위에서 질량 '+m1+' kg 인 수레가 오른쪽으로 '+v1+' m/s, 질량 '+m2+' kg 인 수레가 왼쪽으로 '+(-v2)+' m/s 로 마주 달려와 부딪쳐 붙었습니다. 오른쪽을 + 로 할 때 붙은 수레의 속도는 몇 m/s 입니까?',ans:v,tol:0,
+      why:'부딪치기 전 운동량 합 = '+m1+' × '+v1+' + '+m2+' × ('+v2+') = '+(m1*v1+m2*v2)+' kg·m/s 입니다. 붙으면 한 덩어리(질량 '+(m1+m2)+' kg)의 속도가 v 이므로 '+(m1+m2)+' v = '+(m1*v1+m2*v2)+' 이고 v = <b>'+f3(v)+' m/s</b> 입니다. 부호가 + 이므로 오른쪽으로 갑니다.',okm:'운동량의 합을 질량의 합으로 나누었습니다.'});})();
+  /* 4 · 탄성 충돌 */
+  (function(){var mA=2,mB=6,vA=5,vB=2*mA*vA/(mA+mB);
+    A.push({k:'num',ref:'§3',q:'질량 '+mA+' kg 인 수레가 '+vA+' m/s 로 달려가 정지해 있는 질량 '+mB+' kg 인 수레에 탄성적으로(에너지를 잃지 않고) 부딪칩니다. 부딪친 뒤 질량 '+mB+' kg 수레의 속도는 몇 m/s 입니까?',ans:vB,tol:0,
+      why:'운동량 보존과 상대속도 반전(e = 1)을 함께 쓰면 v<sub>B</sub>′ = 2 m<sub>A</sub> v<sub>A</sub> ÷ (m<sub>A</sub> + m<sub>B</sub>) 입니다. 값을 넣으면 2 × '+mA+' × '+vA+' ÷ '+(mA+mB)+' = <b>'+f3(vB)+' m/s</b> 입니다. 가벼운 수레는 되튀어 v<sub>A</sub>′ = '+f3((mA-mB)/(mA+mB)*vA)+' m/s 로 나옵니다.',okm:'운동량 보존과 에너지 보존을 함께 풀었습니다.'});})();
+  /* 5 · 줄어든 운동에너지 */
+  (function(){var m1=0.5,v1=6,m2=1.5,mu=m1*m2/(m1+m2),L=0.5*mu*v1*v1;
+    A.push({k:'num',ref:'§4 · 허용 오차 ±0.01',q:'질량 '+m1+' kg 인 수레가 '+v1+' m/s 로 달려가 정지해 있는 질량 '+m2+' kg 인 수레에 부딪쳐 붙었습니다. 줄어든 운동에너지는 몇 J 입니까?',ans:L,tol:0.01,
+      why:'붙은 뒤 속도는 v = '+m1+' × '+v1+' ÷ '+(m1+m2)+' = '+f3(m1*v1/(m1+m2))+' m/s 이고, 부딪치기 전 K = ½ × '+m1+' × '+v1+'² = '+f3(0.5*m1*v1*v1)+' J, 뒤의 K = ½ × '+(m1+m2)+' × '+f3(m1*v1/(m1+m2))+'² = '+f3(0.5*(m1+m2)*Math.pow(m1*v1/(m1+m2),2))+' J 입니다. 줄어든 몫은 <b>'+f3(L)+' J</b> 입니다. 환산 질량 μ = '+m1+' × '+m2+' ÷ '+(m1+m2)+' = '+f3(mu)+' kg 으로 ½ μ u² 를 구해도 같습니다.',okm:'처음 운동에너지와 나중 운동에너지의 차이입니다.'});})();
+  /* 6 · 반동 */
+  (function(){var M=60,mb=2,vb=6,v=-mb*vb/M;
+    A.push({k:'num',ref:'§5 · 허용 오차 ±0.005',q:'마찰 없는 얼음 위에 정지해 있던 질량 '+M+' kg 인 사람이 질량 '+mb+' kg 인 공을 땅에 대해 오른쪽으로 '+vb+' m/s 가 되게 던졌습니다. 오른쪽을 + 로 할 때 사람의 속도는 몇 m/s 입니까?',ans:v,tol:0.005,
+      why:'처음 운동량 합이 0 이고 바깥 힘이 없으므로 0 = '+M+' v + '+mb+' × '+vb+' 입니다. v = −'+(mb*vb)+' ÷ '+M+' = <b>'+f3(v)+' m/s</b> 입니다. 부호가 −이므로 공과 반대쪽(왼쪽)으로 밀립니다.',okm:'공이 가져간 운동량의 반대가 사람의 운동량입니다.'});})();
+  /* 7 · 로켓 (심화) */
+  (function(){var u=3000,r=4,dv=u*Math.log(r);
+    A.push({k:'num',ref:'§7 · 심화 문제 · 허용 오차 ±5',q:'분사 속도가 '+u+' m/s 인 로켓이 처음 질량(연료 포함)의 1/'+r+' 이 될 때까지 연료를 다 태웠습니다. 중력과 공기가 없다면 속도는 몇 m/s 늘어납니까?',ans:dv,tol:5,
+      why:'Δv = u ln(m₀ ÷ m) 에서 m₀ ÷ m = '+r+' 이므로 Δv = '+u+' × ln '+r+' = '+u+' × '+f3(Math.log(r))+' = <b>'+f3(dv)+' m/s</b> 입니다. 연료를 4 배 실어도 속도 변화가 분사 속도의 '+f3(Math.log(r))+' 배일 뿐입니다.',okm:'분사 속도에 질량비의 로그를 곱했습니다.'});})();
+  buildEx('exA',A);
+}
+buildAllEx();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();draw7();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
