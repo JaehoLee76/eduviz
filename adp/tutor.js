@@ -8,7 +8,7 @@
 (function(){
   var SELF = (document.currentScript && document.currentScript.src) || '';
   var ROOT = SELF ? SELF.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : '';   // 이 파일이 있는 폴더(끝에 /)
-  // 트랙은 페이지 위치로 판정한다(adp/ · bda/ · calclab/ · mathlab/ · physlab/). 트랙마다 달라지는 것만 이 표에 둔다.
+  // 트랙은 페이지 위치로 판정한다(adp/ · bda/ · calclab/ · mathlab/ · physlab/ · ailab/). 트랙마다 달라지는 것만 이 표에 둔다.
   var TRACKS = {
     adp:     { name:'ADP Master',   crumb:'ADP 실기 · ',      navLabel:'ADP 차례',    topics:true,  ctxSection:false, seenKey:'adp_seen',   doneKey:'adp_done' },
     bda:     { name:'빅데이터분석', crumb:'빅데이터분석 · ',  navLabel:'빅데이터분석 차례', topics:true,  ctxSection:false, seenKey:'adp_seen',   doneKey:'adp_done' },
@@ -18,9 +18,11 @@
     // 수학: 미적분과 같은 방식(개념 사전 숨김, 읽음 기록 따로).
     mathlab: { name:'수학',         crumb:'수학 실험실 · ',   navLabel:'수학 차례',     topics:false, ctxSection:true,  seenKey:'math_seen',  doneKey:'math_done', widgetColors:true },
     // 물리학: 수학과 같은 방식(개념 사전 숨김, 읽음 기록 따로).
-    physlab: { name:'물리학',       crumb:'물리 실험실 · ',   navLabel:'물리 차례',     topics:false, ctxSection:true,  seenKey:'phys_seen',  doneKey:'phys_done', widgetColors:true }
+    physlab: { name:'물리학',       crumb:'물리 실험실 · ',   navLabel:'물리 차례',     topics:false, ctxSection:true,  seenKey:'phys_seen',  doneKey:'phys_done', widgetColors:true },
+    // 인공지능: 수학과 같은 방식(개념 사전 숨김, 읽음 기록 따로).
+    ailab:   { name:'인공지능',     crumb:'AI 실험실 · ',     navLabel:'인공지능 차례', topics:false, ctxSection:true,  seenKey:'ai_seen',    doneKey:'ai_done',   widgetColors:true }
   };
-  var TRACK = /\/physlab\//.test(location.pathname) ? 'physlab' : /\/mathlab\//.test(location.pathname) ? 'mathlab' : /\/calclab\//.test(location.pathname) ? 'calclab' : (/\/bda\//.test(location.pathname) ? 'bda' : 'adp');
+  var TRACK = /\/ailab\//.test(location.pathname) ? 'ailab' : /\/physlab\//.test(location.pathname) ? 'physlab' : /\/mathlab\//.test(location.pathname) ? 'mathlab' : /\/calclab\//.test(location.pathname) ? 'calclab' : (/\/bda\//.test(location.pathname) ? 'bda' : 'adp');
   var TK = TRACKS[TRACK];
   var TRACK_NAME = TK.name;
   var BASE = (function(){
@@ -172,7 +174,7 @@
 
     var pos = document.querySelector('.labnav .pos');
     var inLab = /\/labs\//.test(location.pathname);
-    var isHub = /(^|\/)index\.html$/.test(location.pathname) || /\/(adp|bda|calclab|mathlab|physlab)\/$/.test(location.pathname);
+    var isHub = /(^|\/)index\.html$/.test(location.pathname) || /\/(adp|bda|calclab|mathlab|physlab|ailab)\/$/.test(location.pathname);
     var bar = document.createElement('header');
     bar.className = 'topbar';
     bar.innerHTML = (isHub
@@ -500,6 +502,8 @@
     'pre{max-width:100%;overflow-x:auto}' +
     'math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow-y:hidden}' +
     'body{overflow-wrap:break-word}' +
+    /* 표 칸은 한글을 낱말 단위로만 접는다 — 기본(글자 단위)이면 다른 열에 밀린 칸이 한 줄에 한 글자씩 세로로 쌓인다(2026-12-09). 칸 최소 폭 6em — 열이 많으면 좁은 화면에서 찌그러지지 않고 표 상자가 가로로 굴러간다 */
+    'th,td{word-break:keep-all;min-width:6em}' +
     '.tblw,.ovx{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}' +
     '.tblw{margin:.6rem 0}.tblw>table{margin:0}' +
     'img,svg,canvas,video{max-width:100%}' +

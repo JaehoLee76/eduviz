@@ -5,7 +5,17 @@
   "title": "회귀 vs 분류 — 지도학습의 두 얼굴",
   "narr": "지도학습은 ‘정답이 있는 데이터’로 배우는 학습입니다. 그런데 그 정답이 어떤 모양이냐에 따라 문제가 둘로 갈립니다. <b>회귀(regression)</b>는 출력이 <b>연속된 숫자</b>입니다 — 집값이 얼마일지, 내일 기온이 몇 도일지처럼 ‘얼마’를 맞힙니다. <b>분류(classification)</b>는 출력이 <b>범주(카테고리)</b>입니다 — 이 메일이 스팸인지 정상인지, 사진이 개인지 고양이인지처럼 ‘어느 쪽’을 맞힙니다. 왼쪽 그래프는 점들을 관통하는 직선을 그어 값을 예측하는 회귀, 오른쪽은 두 색을 가르는 경계를 긋는 분류입니다. 두 선 모두 화면의 점들에서 직접 구한 것입니다 — 왼쪽은 오차 제곱의 평균이 가장 작은 직선(최소제곱), 오른쪽은 다음 장면에서 배울 로지스틱 회귀로 학습한 경계입니다. 화면을 탭하며 둘을 비교해 보세요.",
   "more": "<b>경계가 흐릿할 때</b>: 회귀와 분류는 종이 한 장 차이일 때가 많습니다. ‘점수’를 그대로 내놓으면 회귀(시험 점수 예측), 그 점수를 임계값으로 잘라 ‘합격/불합격’으로 바꾸면 분류가 됩니다. 다음 장면에서 볼 <b>로지스틱 회귀</b>가 바로 이 다리 — 회귀로 점수를 내고 그걸 확률·범주로 바꿉니다.\n\n<b>대표 알고리즘</b>: 회귀 = 선형회귀·릿지·랜덤포레스트 회귀. 분류 = 로지스틱 회귀·결정트리·SVM·신경망. 자격시험에서는 ‘이 문제가 회귀냐 분류냐’를 가리는 문항이 단골입니다 — 출력이 숫자면 회귀, 라벨이면 분류로 판단하세요.",
-  "more_en": "Supervised learning splits by output type. Regression predicts a continuous number (house price, temperature) — 'how much'. Classification predicts a category (spam/ham, cat/dog) — 'which one'. They are close cousins: output a raw score and it's regression; threshold that score into a label and it becomes classification."
+  "more_en": "Supervised learning splits by output type. Regression predicts a continuous number (house price, temperature) — 'how much'. Classification predicts a category (spam/ham, cat/dog) — 'which one'. They are close cousins: output a raw score and it's regression; threshold that score into a label and it becomes classification.",
+  "xref": [
+   {
+    "href": "ailab/labs/0004-ai03-regression-classification.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "회귀·분류·손실",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai3_02": {
   "ch": "인공지능 제3장 · 머신러닝",
@@ -17,7 +27,17 @@
   "problem": {
    "q": "로지스틱 회귀의 출력 σ(z)가 0.82라면 어떻게 해석·예측하나요?",
    "solution": "<b>이 입력이 클래스 1일 확률이 82%</b>라는 뜻이고, 0.5를 넘으므로 <b>클래스 1로 예측</b>합니다. 시그모이드 덕분에 출력이 항상 0~1 사이라 ‘확률’로 바로 읽을 수 있습니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "ailab/labs/0004-ai03-regression-classification.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "회귀·분류·손실",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai3_03": {
   "ch": "인공지능 제3장 · 머신러닝",
@@ -25,7 +45,17 @@
   "title": "결정경계(decision boundary)와 정확도",
   "narr": "분류기가 평면 위에서 하는 일은 의외로 단순합니다 — <b>선 하나 긋기</b>. 선의 한쪽은 ‘클래스 A’, 다른 쪽은 ‘클래스 B’라고 선언하는 거죠. 이 선이 <b>결정경계(decision boundary)</b>입니다. 슬라이더로 경계의 기울기를 돌려 보세요. 잘 맞추면 파란 점은 위, 빨간 점은 아래로 깔끔히 갈라지고, 비뚤어지면 멀쩡한 점들이 엉뚱한 편에 떨어집니다(금색 테두리 = 오분류). 화면의 <b>정확도</b>는 ‘맞힌 점 ÷ 전체 점’을 매 프레임 세어 보여 줍니다. 이 선은 3.2절의 σ(z)=0.5 선(점수 z가 0인 곳)과 같은 것입니다 — 입력이 하나일 땐 점 하나이던 경계가, 입력이 둘이 되면 선이 됩니다. 처음엔 경계가 비뚤어져 있습니다. 돌려서 정확도를 최대로 끌어올려 보세요.",
   "more": "<b>정확도만으로 충분할까</b>: 정확도(accuracy)는 직관적이지만 함정이 있습니다. 화면 오른쪽의 ‘전부 한쪽으로 찍기’ 숫자가 그 기준선입니다 — 아무 규칙 없이 흔한 쪽만 찍어도 이만큼은 나오니, 모델의 정확도는 이 값과 견주어야 합니다. 이 장면은 두 클래스가 비교적 고르지만, 극단적인 예로 100명 중 1명만 환자인 데이터에서 ‘전부 정상’이라 찍으면 정확도 99% — 그러나 정작 환자는 한 명도 못 잡죠. 그래서 실무에서는 <b>정밀도(precision)·재현율(recall)·F1</b>·혼동행렬을 함께 봅니다. 데이터가 한쪽으로 치우치면(불균형) 정확도는 거짓 안심을 줍니다.\n\n<b>선형 vs 비선형 경계</b>: 직선 하나로 못 가르는 데이터(예: 동심원·XOR)는 곡선 경계가 필요합니다 — 커널 SVM이나 신경망이 휘어진 경계를 만듭니다. 결정경계·정확도·정밀도/재현율은 자격시험 단골입니다.",
-  "more_en": "A classifier just draws a line: one side is class A, the other is B — the decision boundary. Tilt it well and the colors separate cleanly; tilt it wrong and good points fall on the wrong side (gold ring = misclassified). Accuracy = correct ÷ total. But accuracy alone misleads on imbalanced data — use precision, recall, F1 too."
+  "more_en": "A classifier just draws a line: one side is class A, the other is B — the decision boundary. Tilt it well and the colors separate cleanly; tilt it wrong and good points fall on the wrong side (gold ring = misclassified). Accuracy = correct ÷ total. But accuracy alone misleads on imbalanced data — use precision, recall, F1 too.",
+  "xref": [
+   {
+    "href": "ailab/labs/0004-ai03-regression-classification.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "회귀·분류·손실",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai3_04": {
   "ch": "인공지능 제3장 · 머신러닝",
@@ -37,7 +67,17 @@
   "problem": {
    "q": "정답이 1인데 한 모델은 p=0.9, 다른 모델은 p=0.1을 예측했습니다. 크로스엔트로피 손실은 각각 어떻게 다른가요?",
    "solution": "<b>CE = −log(p)</b>이므로 p=0.9면 −log(0.9)≈0.105로 작고, p=0.1이면 −log(0.1)≈2.303으로 약 22배 큽니다. 정답에서 멀수록(특히 확신에 차서 틀릴수록) 손실이 급격히 커져 더 강하게 교정됩니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "ailab/labs/0004-ai03-regression-classification.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "회귀·분류·손실",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai3_05": {
   "ch": "인공지능 제3장 · 머신러닝",
@@ -45,6 +85,16 @@
   "title": "학습 = 손실 최소화, 그리고 예측",
   "narr": "지도학습의 한 바퀴를 통째로 복습해 봅시다. ① 정답이 달린 데이터를 모읍니다(<b>특징 → 라벨</b>). ② ‘얼마나 틀렸나’를 재는 <b>손실</b>을 정합니다. ③ 그 손실이 가장 작아지도록 파라미터 <b>w·b</b>를 조절합니다 — 이것이 <b>학습</b>입니다(화면의 금색 직선은 손실 MSE가 가장 작은 w·b로, 최소제곱 식으로 한 번에 구한 값입니다. 경사하강으로 200걸음 걸어도 같은 값에 닿는 것을 화면 숫자로 확인하세요) 학습이 끝나면? 새 입력 <b>x</b>를 슬라이더로 넣어 보세요. 모델은 곧바로 <b>ŷ = w·x + b</b>를 계산해 답을 냅니다 — 이것이 <b>추론(예측)</b>입니다. 회귀든 분류든, 작은 직선이든 수십억 파라미터의 거대 신경망이든, 뼈대는 똑같습니다 — 화면 왼쪽 아래 표처럼 모델과 손실만 바뀝니다: <b>손실을 줄여 배우고, 배운 것으로 예측한다.</b>",
   "more": "<b>학습과 추론</b>: 학습(training)은 데이터를 보며 파라미터를 맞추는 ‘공부’ 단계 — 느리고 비쌉니다. 추론(inference)은 다 배운 모델에 새 입력을 넣어 답을 얻는 ‘시험’ 단계 — 한 번의 곱셈·덧셈으로 즉시 끝납니다. 우리가 챗봇에 질문할 때 일어나는 일이 바로 추론이죠.\n\n<b>지도학습 3장 한눈에</b>: 회귀/분류로 문제를 나누고(3.1), 로지스틱 회귀로 점수를 확률로 바꾸고(3.2), 결정경계로 가르며 정확도로 재고(3.3), 알맞은 손실함수를 골라(3.4), 그 손실을 최소화해 학습하고 예측한다(3.5). 이 흐름이 모든 지도학습 모델의 공통 골격입니다.",
-  "more_en": "One full loop of supervised learning: collect labeled data (features → label), define a loss, then adjust parameters w·b to minimize it — that's training (the gold line is the actual minimizer). Once trained, feed a new x and the model instantly computes ŷ = w·x + b — that's inference. From a tiny line to a giant neural net, the skeleton is identical: minimize loss to learn, then predict."
+  "more_en": "One full loop of supervised learning: collect labeled data (features → label), define a loss, then adjust parameters w·b to minimize it — that's training (the gold line is the actual minimizer). Once trained, feed a new x and the model instantly computes ŷ = w·x + b — that's inference. From a tiny line to a giant neural net, the skeleton is identical: minimize loss to learn, then predict.",
+  "xref": [
+   {
+    "href": "ailab/labs/0004-ai03-regression-classification.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "회귀·분류·손실",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  }
 }

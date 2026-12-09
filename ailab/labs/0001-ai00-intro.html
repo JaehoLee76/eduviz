@@ -1,0 +1,842 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>인공지능 — 기계는 어떻게 배우는가 · 0장 여는 장 · AI 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="흩어진 점에 가장 잘 맞는 직선을 찾으며, 기계가 배운다는 말을 손실과 경사하강으로 직접 만져 보는 인공지능의 첫 장">
+<meta name="theme-color" content="#127f86">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#127f86; --accent2:#1ea3ab; --accent-ink:#ffffff;
+  --ink:#1b2e30; --soft:#587174; --paper:#f5fbfb; --card:#ffffff;
+  --rule:#d4e8e9; --code:#ecf6f6; --tint:#e3f4f5;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#127f86; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6a8588; --gr:#e1eff0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
+  --ink:#e6f3f4; --soft:#9ab4b7; --paper:#0e1517; --card:#152023;
+  --rule:#28393c; --code:#101a1c; --tint:#1a2a2d;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fe3e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa5a8; --gr:#1f3135;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
+  --ink:#e6f3f4; --soft:#9ab4b7; --paper:#0e1517; --card:#152023;
+  --rule:#28393c; --code:#101a1c; --tint:#1a2a2d;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fe3e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa5a8; --gr:#1f3135;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1519;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+.tri{display:grid;gap:.5rem;grid-template-columns:repeat(3,1fr);margin:.8rem 0}
+.tri>div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:.6rem .75rem;font-size:.9rem}
+.tri b.h{display:block;color:var(--accent);margin-bottom:.15rem}
+@media(max-width:640px){.tri{grid-template-columns:1fr}}
+.mini td.l,.mini th.l{white-space:nowrap}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">인공지능 0장 · 여는 장</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">AI LAB · 0장 여는 장</p>
+  <h1>인공지능 — 기계는 어떻게 배우는가</h1>
+  <p class="goal">기계가 &lsquo;배운다&rsquo;는 말은 무슨 뜻일까요? 규칙을 사람이 일일이 적어 주는 대신 예시(<b>데이터</b>)를 보여 주고, 기계가 스스로 규칙을 찾게 하는 일입니다. 이 편은 그 일을 가장 작은 모양으로 직접 해 봅니다. 흩어진 점들에 가장 잘 맞는 직선을 찾는 일입니다. 먼저 영상으로 큰 그림을 한 번 보고, 직선이 얼마나 잘 맞는지를 숫자 하나로 재는 법(§1)과 그 숫자를 줄이는 쪽으로 조금씩 옮겨 가는 법(§2)을 직접 만져 본 뒤, 열여섯 장의 길(§3)을 한눈에 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="lab" id="LH">
+  <p class="labtitle">여는 영상 · 흩어진 점에 직선이 스스로 맞춰지기까지</p>
+  <canvas id="cH" aria-label="흩어진 점들 사이로 직선이 스스로 맞춰지며 손실이 줄어들고, 이어서 작은 신경망이 켜지는 영상"></canvas>
+  <div class="ctrl"><label for="sH">영상 위치</label><input type="range" id="sH" min="0" max="1000" step="1" value="0"><output id="sHo"></output></div>
+  <div class="btns">
+    <button type="button" id="bH1">⏸ 멈춤</button>
+    <button type="button" id="bH2">⏭ 건너뛰기</button>
+    <button type="button" id="bH3">↻ 다시 보기</button>
+  </div>
+  <div class="read" id="rH"></div>
+  <p class="where">영상은 한 번 재생되고 멈춥니다. 화면을 누르면 끝으로 건너뜁니다. 영상 속에서 직선이 점들에 맞춰지는 과정은 §1 과 §2 에서 직접 만져 봅니다.</p>
+</div>
+
+<div class="person" id="PH">
+  <img id="hImg" src="../../assets/hinton.svg" alt="제프리 힌턴을 신경망 별자리로 그린 초상" width="104" height="126">
+  <div class="pb">
+    <p class="nm">제프리 힌턴</p>
+    <p class="sb">Geoffrey Hinton · 1947–<br>신경망 · 역전파 · 2024 노벨 물리학상(존 홉필드와 공동)</p>
+    <div class="acts">
+      <a class="go" href="./0002-ai01-foundations.html">▶ 학습 시작 → 1장</a>
+      <button type="button" class="go alt" id="bRe">↻ 다시 보기</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 편은 중학교 수준의 수학(일차함수의 기울기와 절편, 좌표, 제곱)이면 읽을 수 있고, 미분 기호는 쓰지 않습니다. 새 낱말은 처음 나오는 자리에서 뜻을 적습니다.<br><b>학습 동선.</b> 이 편을 읽고 1장부터 차례로 이어 가시면 됩니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">&lsquo;잘 맞는다&rsquo;를 숫자 하나(손실)로 바꾸고, 직선을 손으로 맞춰 봅니다</td><td class="l">직선의 기울기 w, 절편 b</td></tr>
+<tr><td>§2</td><td class="l">손실을 줄이는 쪽을 스스로 찾는 규칙을 세우고, 영상 속 학습을 다시 만듭니다</td><td class="l">한 걸음의 크기 η, 한 걸음·자동</td></tr>
+<tr><td>§3</td><td class="l">인공지능 열여섯 장의 길과 장마다 던지는 물음을 봅니다</td><td class="l">장 링크</td></tr>
+<tr><td>§4</td><td class="l">연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>&lsquo;잘 맞는다&rsquo;를 숫자 하나로 — 손실</h2>
+<p>영상에서 직선은 점들 사이로 스스로 움직여 가장 잘 맞는 자리를 찾아갔습니다. 그 일을 기계가 하려면 먼저 사람이 정해 줘야 하는 것이 있습니다. &lsquo;잘 맞는다&rsquo;가 무엇인지입니다. 사람은 눈으로 보고 &lsquo;대충 맞네&rsquo; 하고 말할 수 있지만 기계에는 눈이 없습니다. 두 직선 가운데 어느 쪽이 나은지 가르려면 <b>숫자</b>가 필요합니다.</p>
+<p>우리가 가진 것은 점 <b><span id="nPts"></span>개</b>입니다. 점마다 가로 값 x 와 세로 값 y 가 있습니다. 이 점들 사이로 긋는 직선은 <b>y = w·x + b</b> 로 적습니다. w 는 <b>기울기</b>(x 가 1 늘 때 y 가 얼마나 느는가)이고 b 는 <b>절편</b>(x 가 0 일 때의 높이)입니다. 직선은 이 두 수만 정하면 하나로 정해지므로, 기계가 고칠 수 있는 것은 w 와 b 뿐입니다. 이렇게 <b>기계가 고쳐 가는 수</b>를 이 트랙에서는 <b>가중치</b>(weight)라 부르겠습니다. (엄밀히는 b 를 &lsquo;편향&rsquo;이라 따로 부르는 책이 많지만, 이 편에서는 w 와 b 를 함께 가중치라 부릅니다.)</p>
+<p>그러면 직선이 점에서 얼마나 벗어났는지부터 재 봅니다. 점 하나에서 직선이 말하는 높이(<b>예측</b>)와 실제 y 의 차를 <b>잔차</b>(residual)라 하고, 이 편에서는 <b>예측 − 실제</b>로 적습니다. 그런데 여기서 막힙니다. 잔차는 점마다 하나씩이라 <span id="nPts2"></span>개나 되는데, 직선 하나를 평가하려면 이것을 숫자 <b>하나</b>로 합쳐야 합니다. 그냥 더하면 어떨까요? 위로 벗어난 점(잔차 +)과 아래로 벗어난 점(잔차 −)이 서로 지워져, 크게 어긋난 직선도 0 이 될 수 있습니다. 아래의 작은 예가 그 모습입니다. 세 점 (1, 1), (2, 3), (3, 2) 와 직선 y = x 입니다.</p>
+<div class="tbwrap"><table class="mini">
+<tr><th>점</th><th>x</th><th>실제 y</th><th>직선이 말한 높이 (y = x)</th><th>잔차 (예측 − 실제)</th><th>잔차를 제곱</th></tr>
+<tr><td>1번</td><td id="e1x0"></td><td id="e1y0"></td><td id="e1p0"></td><td id="e1r0"></td><td id="e1q0"></td></tr>
+<tr><td>2번</td><td id="e1x1"></td><td id="e1y1"></td><td id="e1p1"></td><td id="e1r1"></td><td id="e1q1"></td></tr>
+<tr><td>3번</td><td id="e1x2"></td><td id="e1y2"></td><td id="e1p2"></td><td id="e1r2"></td><td id="e1q2"></td></tr>
+<tr><th colspan="4" class="l">합</th><th id="e1rs"></th><th id="e1qs"></th></tr>
+</table></div>
+<p>잔차를 그냥 더하면 <b id="e1rs2"></b> 이라, 두 점을 놓친 직선이 &lsquo;완벽&rsquo;이 되어 버립니다. 그래서 먼저 <b>제곱</b>합니다. 제곱하면 부호가 사라져 위로 벗어나든 아래로 벗어나든 똑같이 벌을 받고, 크게 벗어난 점일수록 더 큰 벌을 받습니다. 제곱한 값들을 더해 점의 개수로 나누면(평균) 직선 하나에 숫자 하나가 생깁니다. 위의 예에서는 합 <span id="e1qs2"></span> 을 3 으로 나눈 <b id="e1m"></b> 입니다.</p>
+<p>이 숫자의 이름이 <b>손실</b>(loss)입니다. 영어 약자로는 <b>MSE</b>(mean squared error, 평균 제곱 오차)라고도 합니다. 손실이 작을수록 직선이 점들에 잘 맞는다는 뜻이고, &lsquo;잘 맞는다&rsquo;는 말이 비로소 기계가 비교할 수 있는 숫자가 되었습니다.</p>
+<div class="eq">
+  <span class="eqlab">손실 (평균 제곱 오차)</span>
+  <math display="block"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msup><mrow><mo stretchy="false">(</mo><mi>w</mi><mo>⁢</mo><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+  <span class="note">N 은 점의 개수, i 는 1번 점부터 N번 점까지 하나씩 도는 번호이고, ∑ 는 &lsquo;모두 더하라&rsquo;는 기호입니다. 괄호 안은 i번째 점의 잔차(예측 − 실제)입니다. 위의 세 점 예에서 ∑ 안의 값은 0, 1, 1 이었습니다.</span>
+</div>
+<div class="tri">
+  <div><b class="h">사람이 정한 약속</b>잔차를 <b>제곱해서 평균</b>한 것을 손실로 삼는다는 것입니다. 절댓값을 평균하는 방법도 있습니다. 제곱을 널리 쓰는 까닭은 §2 의 계산이 매끄럽게 풀리기 때문입니다.</div>
+  <div><b class="h">따라 나오는 것</b>손실은 0 이상이고, 모든 점이 직선 위에 있을 때에만 0 입니다. 정의에서 곧바로 나옵니다.</div>
+  <div><b class="h">확인으로 보는 것</b>w 와 b 를 바꾸면 손실이 어떻게 달라지는지는 아래 실험 1 에서 직접 봅니다.</div>
+</div>
+<p>그러면 가장 낮은 손실은 어디에 있을까요? 점 <span id="nPts3"></span>개의 손실은 (w·x + b − y) 를 제곱해 더한 것입니다. 괄호 안은 w 와 b 의 일차식이고 그것을 제곱해 더하므로, 손실은 w 와 b 의 <b>이차식</b>(제곱이 들어 있는 식)입니다. 이차식의 그림은 그릇 모양입니다(w 만 움직이면 포물선). 점들의 x 값이 서로 다르면 그릇의 바닥은 한 자리뿐이고, 그 자리의 손실이 어떤 직선도 더 낮출 수 없는 최저값입니다. 이 값을 이 편에서 <b>바닥값</b>이라 부르겠습니다. 그릇이 정말 그렇게 생겼는지는 실험 1 아래에서 w 와 b 를 격자로 모두 시험해 확인합니다. 실험 상자는 바닥값을 곁에 적어 두고, 지금 손실이 바닥값에 얼마나 가까운지 알려 줍니다. 이 편에서 &lsquo;바닥값에 가깝다&rsquo;는 말은 손실이 바닥값의 <b><span id="tolA"></span> 배 이하</b>(<span id="tolP"></span> % 이내)라는 뜻이고, 실험 1 과 실험 2 가 같은 기준을 씁니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 직선을 손으로 맞춰 보기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>기울기 w 와 절편 b 막대를 움직여 직선을 점들에 맞춰 보세요. 분홍 정사각형은 각 점의 잔차를 한 변으로 하는 정사각형이고, 그 넓이가 잔차의 제곱입니다. 손실은 이 넓이들의 평균입니다.</li>
+      <li>w 를 0 으로 두고 b 를 움직여 「잔차의 합」을 0 에 가깝게 만들어 보세요(b 가 점의 평균 높이 <span id="ybA"></span> 쯤일 때입니다). 이때 손실은 <b id="hL0"></b> 로, 기준(바닥값의 <span id="tolB"></span> 배)을 한참 넘는 바닥값의 <b id="hR0"></b> 배입니다. 수평선이 눈에는 그리 나빠 보이지 않아도 손실은 이만큼 남습니다. 더 극단으로, w = −0.5 로 내리막 직선을 긋고 b = 0.72 로 맞추면 잔차의 합은 <b id="hS1"></b> 로 0 에 가깝지만 손실은 <b id="hL1"></b> (바닥값의 <b id="hR1"></b> 배)입니다. 합이 0 이어도 나쁜 직선을 가려내지 못합니다. 합이 아니라 제곱의 평균을 쓰는 까닭입니다.</li>
+      <li>손실을 바닥값 가까이 끌어내려 보세요. 읽기 칸의 「바닥값」 옆 ✓ 는 지금 손실이 바닥값의 <span id="t1"></span> % 이내라는 뜻입니다. 이때 w 와 b 는 얼마입니까?</li>
+    </ol></div>
+  <canvas id="c1" aria-label="점 여러 개와 직선, 각 점의 잔차를 한 변으로 하는 분홍 정사각형을 그린 그림"></canvas>
+  <div class="ctrl"><label for="w1">기울기 w</label><input type="range" id="w1" min="-0.5" max="1.5" step="0.01" value="0.2"><output id="w1o"></output></div>
+  <div class="ctrl"><label for="b1">절편 b</label><input type="range" id="b1" min="-0.5" max="1" step="0.01" value="0.6"><output id="b1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1d">처음 값으로 (w 0.20, b 0.60)</button>
+    <button type="button" id="p1f">바닥값의 직선으로</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>점(자료)</span>
+    <span><span class="sw" style="background:var(--f)"></span>직선 y = w·x + b</span>
+    <span><span class="sw" style="background:var(--p)"></span>잔차와 그 제곱(정사각형)</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">점 <span id="nPts4"></span>개는 참 직선 y = 0.6x + 0.18 둘레에 고정된 어긋남을 더해 만든 값이라 누가 열어도 같습니다. 바닥값은 w 와 b 가 놓일 수 있는 모든 자리 가운데 손실이 가장 낮은 곳을, 연립방정식을 풀어 구한 값입니다(그 풀이는 이 편 밖입니다). 풀이가 맞는지는 w 와 b 를 0.01 간격으로 모두 시험해 보면 확인됩니다. 그 가운데 가장 낮은 손실은 <span id="gmin"></span> (w = <span id="gmw"></span>, b = <span id="gmb"></span>)이고, 바닥값은 <span id="fl"></span> (w = <span id="flw"></span>, b = <span id="flb"></span>)입니다. 막대 눈금은 0.01 이므로 두 값은 같은 자리를 가리킵니다.</p>
+</div>
+
+<div class="qna" data-q="왜 절댓값이 아니라 제곱을 쓰나요?">절댓값의 평균도 &lsquo;잘 맞는다&rsquo;를 재는 정직한 방법입니다. 제곱을 널리 쓰는 데에는 두 이유가 있습니다. 첫째, 크게 벗어난 점에 훨씬 큰 벌을 줍니다(어긋남이 2배면 벌은 4배). 둘째, §2 에서 &lsquo;어느 쪽으로 옮길까&rsquo;를 정할 때 제곱 손실은 곡선이 매끄러운 그릇 모양이 되어 바닥으로 내려가는 길이 분명합니다. 절댓값은 바닥이 뾰족해 그 계산이 까다롭습니다. 이것은 사람이 고른 약속이고, 문제에 따라 다른 손실을 씁니다(3장 손실함수에서 다시 나옵니다).</div>
+
+<p>한 가지 더 짚습니다. 점들은 참 직선 y = 0.6x + 0.18 둘레에 점마다 다른 어긋남(최대 ±0.08)을 더해 만들었는데, 손실이 가장 낮은 자리는 w <span id="gw1"></span>, b <span id="gb1"></span> 로 참 직선과 조금 다릅니다. 기계가 틀린 것이 아닙니다. 기계는 참 직선을 모르고 점 <span id="nPts5"></span>개만 보며, 이 점들은 어긋남 때문에 이미 참 직선에서 조금 벗어나 있습니다. 실제로 참 직선의 손실은 <b id="tL"></b> 로, 바닥값 <b id="tF"></b> 보다 큽니다. 이 점들에는 바닥값의 직선이 참 직선보다 더 잘 맞습니다. 점이 많아지면 어긋남이 서로 상쇄되어 참 직선에 가까워지는 경향이 있습니다. 같은 방식으로 점을 101개, 1001개로 늘려 바닥값의 직선을 구하면 w <span id="gw2"></span>, b <span id="gb2"></span> 와 w <span id="gw3"></span>, b <span id="gb3"></span> 로 참 직선(w 0.60, b 0.18) 쪽으로 다가옵니다. 이것은 세 번 해 본 결과일 뿐 이 편에서 증명하는 것은 아닙니다.</p>
+
+<p>실험 1 에서 본 것을 줄이면, 직선을 바꿀 때마다 손실이라는 숫자가 하나씩 따라 움직이고, 그 숫자가 가장 낮은 자리가 &lsquo;가장 잘 맞는 직선&rsquo;이라는 것입니다. 이제 문제는 하나로 정리됩니다. <b>손실이 가장 낮은 w 와 b 를 어떻게 찾는가.</b></p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>어느 쪽으로 옮길까 — 손실의 기울기와 한 걸음</h2>
+<div class="bridge">§1 에서 잣대(손실)를 만들었습니다. 이번 절은 그 잣대를 줄이는 방향을 기계가 스스로 찾게 하는 규칙을 세웁니다.</div>
+<p>실험 1 에서는 막대 두 개를 손으로 움직였습니다. 그런데 기계가 다루는 가중치는 두 개가 아닙니다. 이 트랙 뒷장에 나올 큰 언어 모델은 가중치가 수십억 개를 넘습니다. 눈으로 보며 손으로 맞출 수 없고, 가중치 하나하나에 대해 &lsquo;올릴까, 내릴까, 얼마나&rsquo;를 알려 주는 규칙이 필요합니다.</p>
+<p>규칙의 재료는 간단한 시험입니다. 지금 자리에서 w 를 <b>아주 조금</b>(이 편에서는 h = 0.001) 올려 보고 손실이 어떻게 바뀌는지 봅니다. 손실이 줄면 올리는 쪽이 내리막이고, 늘면 반대쪽이 내리막입니다. w 를 조금 내려 본 값도 함께 재면 더 정확합니다. 한쪽만 재면 손실 곡선이 휜 만큼 값이 조금 어긋나기 때문입니다. 이렇게 잰 &lsquo;조금 움직였을 때 손실이 변한 양 ÷ 움직인 양&rsquo;을 <b>손실의 기울기</b>라 부르겠습니다. 직선의 기울기 w 와는 다른 것입니다. w 는 직선이 얼마나 가파른가이고, 손실의 기울기는 가중치를 올릴 때 <b>손실</b>이 얼마나 가파르게 변하는가입니다. 이 뒤로 &lsquo;손실의 기울기&rsquo;는 항상 이 뜻으로만 씁니다.</p>
+<div class="eq">
+  <span class="eqlab">w 에 대한 손실의 기울기 (b 에 대해서도 같은 방식)</span>
+  <math display="block"><mrow><msub><mi>g</mi><mi>w</mi></msub><mo>=</mo><mfrac><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>w</mi><mo>+</mo><mi>h</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>−</mo><mi>L</mi><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><mi>h</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn><mi>h</mi></mrow></mfrac></mrow></math>
+  <span class="note">h = 0.001 입니다. 분자는 w 를 h 만큼 올린 손실에서 h 만큼 내린 손실을 뺀 값이고, 분모 2h 는 두 시험 사이에 w 가 움직인 폭입니다. 아래부터 이 값을 <b>g<sub>w</sub></b>, b 쪽을 <b>g<sub>b</sub></b> 로 적습니다.</span>
+</div>
+<p>손으로 따라 해 보겠습니다. 처음 자리 <b>w = 0, b = 0</b>(수평선 y = 0)에서 위의 시험을 한 것입니다.</p>
+<div class="tbwrap"><table class="mini">
+<tr><th class="l">시험</th><th>w</th><th>b</th><th>손실</th></tr>
+<tr><td class="l">지금 자리</td><td>0</td><td>0</td><td id="g0L"></td></tr>
+<tr><td class="l">w 를 h 올림</td><td id="g0wp"></td><td>0</td><td id="g0Lp"></td></tr>
+<tr><td class="l">w 를 h 내림</td><td id="g0wm"></td><td>0</td><td id="g0Lm"></td></tr>
+</table></div>
+<p>g<sub>w</sub> = (<span id="g0a"></span> − <span id="g0b"></span>) ÷ 0.002 = <b id="g0g"></b> 입니다. 부호가 음수라는 것은 w 를 올릴수록 손실이 <b>줄어든다</b>는 뜻이고, 크기는 얼마나 가파른가입니다. 같은 방법으로 b 쪽을 재면 g<sub>b</sub> = <b id="g0gb"></b> 이고, 이쪽도 올리는 쪽이 내리막입니다.</p>
+<p>이제 한 걸음을 정할 수 있습니다. 내리막으로 가야 하니 <b>손실의 기울기와 반대 방향</b>으로 옮깁니다. 가파른 곳에서는 크게, 평평해질수록 작게 옮기면 바닥 가까이에서 저절로 느려지므로, 옮기는 양을 손실의 기울기에 비례하게 정하고 그 비례 배율에 이름을 붙입니다. <b>학습률</b>(learning rate)이라 하고 그리스 글자 η(에타)로 적습니다. 한 걸음의 크기를 정하는 배율입니다.</p>
+<div class="eq">
+  <span class="eqlab">경사하강의 한 걸음</span>
+  <math display="block"><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mo>·</mo><msub><mi>g</mi><mi>w</mi></msub><mspace width="2em"/><mi>b</mi><mo>←</mo><mi>b</mi><mo>−</mo><mi>η</mi><mo>·</mo><msub><mi>g</mi><mi>b</mi></msub></mrow></math>
+  <span class="note">← 는 &lsquo;오른쪽 값으로 바꾼다&rsquo;는 뜻입니다. w 와 b 는 한 걸음에 동시에 바뀝니다.</span>
+</div>
+<p>이 한 걸음을 되풀이하는 것이 <b>경사하강</b>(gradient descent)입니다. 경사(손실의 기울기)를 따라 내려간다는 이름입니다. 시작은 항상 w = 0, b = 0 이고, η = 0.5 로 한 걸음을 가 보면 w 는 0 − 0.5 × (<span id="g0g2"></span>) = <b id="g0w1"></b>, b 는 0 − 0.5 × (<span id="g0gb2"></span>) = <b id="g0b1"></b> 이 됩니다.</p>
+<div class="tri">
+  <div><b class="h">수학적으로 따라 나오는 것</b>한 걸음이 충분히 작으면(η 가 충분히 작으면) 한 걸음마다 손실이 줄어듭니다. 반대로 η 가 너무 크면 바닥을 건너뛰어 손실이 오히려 커질 수 있습니다.</div>
+  <div><b class="h">사람이 고르는 값</b>손실의 정의, 학습률 η, 시험 폭 h, 시작 자리는 사람이 정합니다. 이 편의 시작 자리는 w = 0, b = 0 으로 고정입니다.</div>
+  <div><b class="h">경험으로 아는 것</b>가중치가 수십억 개인 신경망에서도 이 방식으로 손실이 줄어듭니다. 그렇게 잘 되는 까닭은 지금도 완전히 설명되지 않았습니다.</div>
+</div>
+<p>&lsquo;충분히 작다&rsquo;와 &lsquo;너무 크다&rsquo;의 경계는 어디일까요? 경계를 정하는 것은 손실 그릇이 얼마나 가파르게 휘어 있는가입니다. 그릇의 한 방향으로 바닥에서 d 만큼 벗어난 자리의 손실의 기울기는 λ·d 입니다(λ 가 클수록 가파르게 휜 그릇입니다). 한 걸음은 거리를 d − η·λ·d = (1 − η·λ)·d 로 바꿉니다. 이 배율의 크기가 1 보다 작으면 걸음마다 바닥에 가까워지고, 1 보다 크면 점점 멀어집니다. 경계는 η = 2 ÷ λ 입니다. 이 자료의 그릇에서 가장 가파르게 휜 방향의 λ 는 <b id="lam"></b> 이므로 경계는 η = <b id="etaC"></b> 이고, η = 0.9 는 걸음마다 거리가 <b id="mul9"></b> 배, 곧 바닥을 건너 반대쪽으로 가며 <span id="mul9a"></span> 배씩 커집니다. 경계 근처의 η = 0.75 와 0.80 은 실험 2 에서 직접 견줄 수 있습니다. 이 손실은 바닥이 한 자리뿐인 그릇이라, 걸음이 경계보다 작기만 하면 어디서 출발해도 그 바닥으로 갑니다. 경계의 값은 점의 x 값과 손실의 정의가 정하므로 점이 바뀌면 달라집니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 손실을 따라 내려가기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>「한 걸음」을 한 번씩 눌러 보세요. 손실의 기울기가 음수인 가중치는 값이 커지고, 손실이 줄어듭니다. 직선이 점들 쪽으로 움직입니다.</li>
+      <li>「자동」을 누르면 걸음이 이어집니다. 오른쪽 그래프에서 손실이 처음에는 빠르게, 나중에는 천천히 줄어드는 것을 보세요. 도착 판정은 손실이 바닥값의 <span id="tolC"></span> 배 이하가 되는 때입니다.</li>
+      <li>학습률 η 를 0.1(느림), 0.5, 0.9 로 바꿔 같은 걸음 수에서 손실을 견주어 보세요. 0.9 에서는 무슨 일이 생깁니까?</li>
+      <li>η 를 0.75 와 0.80 으로 바꿔 자동으로 200 걸음까지 가 보세요. 0.75 는 손실이 내려가 도착하고, 0.80 은 손실이 처음부터 올라갑니다. 위에서 구한 경계 <span id="etaC2"></span> 가 두 값 사이에 있습니다.</li>
+      <li>η 를 0.5 로 놓고 정확히 60 걸음 가면, 영상이 끝날 때의 손실과 맞는지 읽기 칸의 마지막 줄을 보세요.</li>
+    </ol></div>
+  <canvas id="c2" aria-label="왼쪽에는 점과 직선과 잔차, 오른쪽에는 걸음 수에 따라 손실이 줄어드는 곡선을 그린 그림"></canvas>
+  <div class="ctrl"><label for="e2">학습률 η</label><input type="range" id="e2" min="0.1" max="1" step="0.05" value="0.5"><output id="e2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2s">한 걸음</button>
+    <button type="button" id="p2t">10 걸음</button>
+    <button type="button" id="p2a" aria-pressed="false">▶ 자동</button>
+    <button type="button" id="p2c">↺ 처음으로</button>
+    <button type="button" id="p2d">처음 값으로 (η 0.5)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>점(자료)</span>
+    <span><span class="sw" style="background:var(--f)"></span>지금 직선 · 손실 곡선</span>
+    <span><span class="sw" style="background:var(--p)"></span>잔차</span>
+    <span><span class="sw" style="background:var(--d)"></span>바닥값</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">시작은 언제나 w = 0, b = 0 이고, 학습률 막대를 움직이면 처음부터 다시 갑니다. 같은 η 로 같은 걸음 수만큼 가면 언제나 같은 값이 나옵니다. 오른쪽 그래프의 세로 눈금은 칸이 하나 올라갈 때마다 값이 10 배가 됩니다(0.001, 0.01, 0.1, 1, …). 값이 수천 배 차이 나는 손실을 한 그래프에 담으려는 것입니다. 걸음은 자동으로 최대 200 걸음까지 가고, 「한 걸음」과 「10 걸음」으로는 1000 걸음까지 갑니다. 도착 판정의 기준은 손실이 바닥값의 <span id="tolD"></span> 배 이하입니다.</p>
+</div>
+
+<div class="qna" data-q="왜 w 를 양쪽으로 움직여 재나요? 한쪽만 재면 안 되나요?">한쪽만 재도 됩니다. 다만 손실 곡선이 휘어 있으면 한쪽만 잰 값은 그 휨 때문에 조금 어긋납니다. 양쪽을 재서 폭 2h 로 나누면 그 어긋남이 상쇄됩니다. 이 편의 손실은 §1 에서 보았듯 w 에 대해 포물선(제곱을 더한 이차식)이라 양쪽 시험이 정확한 값을 줍니다. 포물선이 아닌 손실, 예를 들어 신경망의 손실에서는 양쪽 시험도 정확한 값이 아니라 가까운 값을 줍니다. 곡선이 매끄럽게 이어지고 h 가 충분히 작으면 믿을 만하고, 한쪽만 재면 어긋남이 h 에 비례하는 데 비해 양쪽을 재면 h 의 제곱에 비례해 훨씬 작습니다. 그래서 영상(손실의 기울기를 식으로 곧장 구한 값)과 실험 2(조금 움직여 잰 값)의 결과가 아주 작은 오차 안에서 같습니다.</div>
+
+<p>같은 일을 파이썬으로 해 보면 다음과 같습니다. 점을 만드는 식은 난수가 아니라 고정된 식이라 누가 돌려도 같은 점이 나옵니다. 아래 코드는 실제로 돌아가며, 마지막 줄에 찍히는 값이 실험 2 에서 η = 0.5, 60 걸음에 나오는 w, b, 손실과 같습니다.</p>
+<pre><code>import numpy as np
+
+i = np.arange(11)
+x = 0.06 + i / 10 * 0.88
+v = np.sin(i * 12.9898) * 43758.5453
+y = 0.6 * x + 0.18 + ((v % 1) - 0.5) * 0.16   # 고정된 식으로 만든 점
+
+def loss(w, b):
+    return np.mean((w * x + b - y) ** 2)
+
+w, b, eta, h = 0.0, 0.0, 0.5, 0.001
+for k in range(60):
+    gw = (loss(w + h, b) - loss(w - h, b)) / (2 * h)
+    gb = (loss(w, b + h) - loss(w, b - h)) / (2 * h)
+    w, b = w - eta * gw, b - eta * gb
+print(round(w, 4), round(b, 4), round(loss(w, b), 6))</code></pre>
+<p>출력은 <b>0.6494 0.1483 0.002067</b> 입니다. 실험 2 의 읽기 칸에서 η = 0.5, 60 걸음일 때 <span id="pyw"></span>, <span id="pyb"></span>, <span id="pyL"></span> 이 나오는지 확인해 보세요.</p>
+
+<p>이제 처음 영상으로 돌아갑니다. 영상 끝에서 직선은 점들 사이에 자리를 잡았고, 손실은 바닥값 가까이까지 내려가 있었습니다. 실험 2 의 η = 0.5, 60 걸음이 바로 그 장면입니다. 이 한 가지 규칙, <b>손실을 재고, 줄어드는 쪽으로 가중치를 조금씩 고친다</b>가 기계가 배우는 일의 전부입니다. 가중치가 둘에서 수십억 개로, 직선이 층을 쌓은 신경망으로 바뀌어도 이 규칙은 그대로입니다.</p>
+<p>다만 규칙 하나가 규모 앞에서 막힙니다. &lsquo;조금 움직여 재기&rsquo;는 가중치마다 손실을 두 번씩 다시 계산합니다. 이 편은 가중치가 w 와 b 둘이라 한 걸음에 손실을 <b id="nEv"></b>번 계산하면 됩니다. 가중치가 수십억 개이면 한 걸음에 수십억 × 2 번이고, 손실 한 번 계산이 점 전체를 훑으니 이 길은 감당할 수 없습니다. 같은 기울기를 훨씬 싸게 구하는 길이 필요하고, 그 답이 7장 역전파입니다. 규칙은 그대로이고 달라지는 것은 &lsquo;손실의 기울기를 어떻게 구하는가&rsquo;뿐입니다. 7장은 모든 가중치의 기울기를 손실을 한 번 계산하는 비용의 몇 배 안쪽으로 구합니다.</p>
+<p>점들이 직선이 아니라 곡선으로 놓여 있다면 어떨까요? 같은 11개의 x 에서 y = x² 위의 점을 놓고 직선을 맞추면 바닥값이 <b id="cvL"></b> 로 남습니다. 점이 직선 위에 있지 않으니 손실이 0 이 될 수 없습니다. 이때 &lsquo;배운다&rsquo;는 말은 직선이라는 모양 안에서 가장 나은 것을 찾았다는 뜻이고, 바닥값이 큰 것은 규칙이 아니라 모양이 모자란다는 신호입니다. 고칠 곳은 모양입니다. 직선 대신 휘어지는 식을 쓰면 되고, 층을 쌓은 신경망(6장)이 그 일을 합니다. 손실과 경사하강은 그대로 씁니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>열여섯 정거장의 길</h2>
+<div class="bridge">§1 에서 손실을 세우고 §2 에서 줄이는 규칙을 세웠습니다. 이제 그 규칙이 어디까지 뻗어 가는지, 이 트랙 전체의 길을 봅니다.</div>
+<p>긴 여행을 떠나기 전에 지도를 펼칩니다. 인공지능은 외워야 할 모델 이름이 쌓인 창고가 아니라, 앞 장에서 손에 쥔 도구가 뒷장의 열쇠가 되도록 한 줄기로 이어 놓은 이야기입니다. 아래 표는 모든 장을 <b>배우는 순서 그대로</b> 보여 줍니다. 모두 <b><span id="nGrp"></span>개 묶음, <span id="nCh"></span>개 장</b>이고, 묶음마다 하나의 물음을 던집니다. 낯선 낱말이 많아 보여도 걱정하지 않으셔도 됩니다. 모두 해당 장에서 처음 만나는 자리에 풀이가 붙어 있습니다. 장 이름을 누르면 그 장으로 가고, 이름 아래 글은 그 장이 처음 던지는 주제입니다.</p>
+<div class="tbwrap"><table class="chs">
+<tr><th>장</th><th class="l">이름과 첫 주제</th></tr>
+<tr class="grp"><td colspan="2">기초 · 1~2장<small>기계에게 무엇을 어떤 모양으로 먹이는가</small></td></tr>
+<tr><td>1장</td><td class="l"><a href="./0002-ai01-foundations.html">AI·ML·DL 개관</a><small>인공지능·머신러닝·딥러닝의 포함 관계</small></td></tr>
+<tr><td>2장</td><td class="l"><a href="./0003-ai02-data.html">데이터와 전처리</a><small>데이터의 종류 — 정형·비정형, 수치형·범주형</small></td></tr>
+<tr class="grp"><td colspan="2">머신러닝 · 3~5장<small>예측 모델을 어떻게 만들고, 잘 됐는지 어떻게 재는가</small></td></tr>
+<tr><td>3장</td><td class="l"><a href="./0004-ai03-regression-classification.html">회귀와 분류</a><small>지도학습의 두 얼굴</small></td></tr>
+<tr><td>4장</td><td class="l"><a href="../../ai.html#scene=ai4_01">모델 평가</a><small>혼동행렬 — 모든 평가의 출발점</small></td></tr>
+<tr><td>5장</td><td class="l"><a href="../../ai.html#scene=ai5_01">핵심 알고리즘</a><small>k-NN — 가까운 이웃에게 묻는다</small></td></tr>
+<tr class="grp"><td colspan="2">딥러닝 · 6~9장<small>층을 쌓은 신경망은 어떻게 배우고, 이미지와 순서를 어떻게 다루는가</small></td></tr>
+<tr><td>6장</td><td class="l"><a href="../../ai.html#scene=ai6_01">신경망 기초</a><small>퍼셉트론 — 가장 단순한 인공 뉴런</small></td></tr>
+<tr><td>7장</td><td class="l"><a href="../../ai.html#scene=ai7_01">역전파와 최적화</a><small>연쇄법칙 — 역전파의 심장</small></td></tr>
+<tr><td>8장</td><td class="l"><a href="../../ai.html#scene=ai8_01">합성곱 신경망(CNN)</a><small>합성곱 — 필터를 슬라이드</small></td></tr>
+<tr><td>9장</td><td class="l"><a href="../../ai.html#scene=ai9_01">순환 신경망(RNN)과 LSTM</a><small>RNN 구조 — 은닉상태가 기억을 이어 나른다</small></td></tr>
+<tr class="grp"><td colspan="2">트랜스포머·LLM · 10~13장<small>단어를 숫자로 담고, 거대 언어 모델이 만들어지는 길</small></td></tr>
+<tr><td>10장</td><td class="l"><a href="../../ai.html#scene=ai10_01">임베딩</a><small>워드 임베딩 — 단어를 벡터로</small></td></tr>
+<tr><td>11장</td><td class="l"><a href="../../ai.html#scene=ai11_01">어텐션과 Transformer</a><small>시점마다 어디에 주목할까</small></td></tr>
+<tr><td>12장</td><td class="l"><a href="../../ai.html#scene=ai12_01">사전학습과 거대 언어 모델</a><small>토크나이저(BPE) — 글자에서 서브워드로</small></td></tr>
+<tr><td>13장</td><td class="l"><a href="../../ai.html#scene=ai13_01">정렬과 프롬프트</a><small>지시 튜닝 — 다음 단어 기계를 비서로</small></td></tr>
+<tr class="grp"><td colspan="2">실무·에이전트 · 14~16장<small>그 모델을 실제 도구로 부리는 법</small></td></tr>
+<tr><td>14장</td><td class="l"><a href="../../ai.html#scene=ai14_01">검색 증강 생성(RAG)</a><small>임베딩 검색 — 쿼리에 가장 가까운 문서 찾기</small></td></tr>
+<tr><td>15장</td><td class="l"><a href="../../ai.html#scene=ai15_01">에이전트</a><small>도구 사용 — 모르면 연장을 든다</small></td></tr>
+<tr><td>16장</td><td class="l"><a href="../../ai.html#scene=ai16_01">파이썬 생태계</a><small>NumPy — 수치계산의 토대</small></td></tr>
+</table></div>
+<p>처음의 물음으로 돌아가겠습니다. 기계가 &lsquo;배운다&rsquo;는 말은 무슨 뜻일까요? 이 트랙의 답은 이렇습니다. 사람이 &lsquo;잘 맞는다&rsquo;를 손실이라는 숫자로 정해 주고, 기계는 그 숫자가 줄어드는 쪽으로 가중치를 조금씩 고칩니다. 실험 2 의 손실 곡선이 내려가는 모습이 바로 그 줄입니다. 영상에서 본 거대 언어 모델도 이 그림의 훨씬 큰 모양입니다. 다만 가중치가 이토록 많은 모델이 왜 이 단순한 규칙만으로 그렇게 잘 배우는지는, 가장 깊은 층에서는 아직 다 알지 못합니다. 인공지능은 모르는 곳을 모른다고 적어 두며 앞으로 가는 분야이기도 합니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>연습</h2>
+<p>앞의 실험에서 직접 확인하신 것만으로 풀 수 있는 문제입니다. 실험 2 의 막대와 단추를 움직여 보며 답을 짐작해 보셔도 좋습니다.</p>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> 세 점 (0, 1), (1, 3), (2, 2) 와 직선 y = x 의 손실(잔차 제곱의 평균)은 얼마입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 0</label>
+    <label><input type="radio" name="q1" value="1"> 약 1.67</label>
+    <label><input type="radio" name="q1" value="2"> 3</label>
+    <label><input type="radio" name="q1" value="3"> 5</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 2.</b> 자리 w = 0.9, b = 0.14 에서 손실의 기울기 g<sub>w</sub> 를 재니 <b id="q2g"></b> 로 양수였습니다. 학습률 η = 0.5 로 한 걸음 가면 w 는 어떻게 됩니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 작아집니다</label>
+    <label><input type="radio" name="q2" value="1"> 커집니다</label>
+    <label><input type="radio" name="q2" value="2"> 그대로입니다</label>
+    <label><input type="radio" name="q2" value="3"> 0 이 됩니다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 3.</b> 같은 점들에서 60 걸음 간 뒤의 손실이 η = 0.1 일 때 <b id="q3a"></b>, η = 0.5 일 때 <b id="q3b"></b> 입니다. η = 0.1 쪽이 더 큰 까닭은 무엇입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 손실의 기울기를 잘못 쟀기 때문입니다</label>
+    <label><input type="radio" name="q3" value="1"> η 가 작으면 점의 위치가 달라지기 때문입니다</label>
+    <label><input type="radio" name="q3" value="2"> 한 걸음이 작아 아직 바닥에 덜 내려왔기 때문입니다</label>
+    <label><input type="radio" name="q3" value="3"> 손실의 정의가 달라지기 때문입니다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 4.</b> η = 0.9 로 60 걸음을 가면 어떻게 됩니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 바닥값에 가장 빨리 도착합니다</label>
+    <label><input type="radio" name="q4" value="1"> 걸음이 너무 커서 바닥을 건너뛰며 손실이 처음보다 훨씬 커집니다</label>
+    <label><input type="radio" name="q4" value="2"> η = 0.5 일 때와 똑같은 손실이 됩니다</label>
+    <label><input type="radio" name="q4" value="3"> 직선이 처음 자리에서 움직이지 않습니다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 5.</b> 다음 중 계산으로 따라 나오는 것이 아니라 <b>사람이 정한 약속</b>인 것은 어느 것입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> 손실을 잔차 제곱의 평균으로 삼는 것</label>
+    <label><input type="radio" name="q5" value="1"> 모든 점이 직선 위에 있을 때 손실이 0 이 되는 것</label>
+    <label><input type="radio" name="q5" value="2"> η 가 너무 크면 손실이 오히려 커질 수 있는 것</label>
+    <label><input type="radio" name="q5" value="3"> 가중치가 수십억 개인 신경망에서도 경사하강이 통한다는 것</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary>두 번째 보기는 손실의 정의에서 곧바로 따라 나오고, 세 번째 보기는 실험 2 에서 η = 0.9 로 보셨듯 계산으로 따라 나옵니다. 네 번째 보기는 사람이 정한 것이 아니라 실제로 해 보니 그렇더라는 경험입니다. &lsquo;잔차를 제곱해 평균한다&rsquo;는 사람이 고른 정의입니다(절댓값의 평균도 고를 수 있었습니다).</details>
+</div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="./0002-ai01-foundations.html">다음 (1장) →</a></nav>
+
+</main>
+
+<script>
+/* 인공지능 실험실 0 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL()};}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+/* 숫자 모양: 손실처럼 작은 값은 소수 여섯 자리, 아주 큰 값은 10 의 거듭제곱으로 */
+function sci(v){var e=Math.floor(Math.log(Math.abs(v))/Math.LN10),m=v/Math.pow(10,e);return m.toFixed(2)+'×10<sup>'+e+'</sup>';}
+function fL(v){if(!isFinite(v))return '—';var a=Math.abs(v);if(a>=1e5)return sci(v);if(a>=100)return v.toFixed(1);if(a>=1)return v.toFixed(3);return v.toFixed(6);}
+function f4(v){if(!isFinite(v))return '—';var a=Math.abs(v);if(a>=1e5)return sci(v);var s=v.toFixed(a>=100?1:4);return s==='-0.0000'?'0.0000':s.replace('-','−');}
+function sg(v){var t=f4(Math.abs(v));return (v<0&&/[1-9]/.test(t)?'−':'')+t;}
+
+/* ── 자료 : 참 직선 y = 0.6x + 0.18 둘레에 고정된 어긋남을 더한 점 ── */
+var N=11;
+function makeData(n){var D=[];for(var i=0;i<n;i++){var x=0.06+i/(n-1)*0.88;var q=((Math.sin(i*12.9898)*43758.5453)%1+1)%1-0.5;D.push([x,0.6*x+0.18+q*0.16]);}return D;}
+var DATA=makeData(N);
+/* 점 집합 D 의 바닥값 자리(w, b)를 두 조건을 풀어 구한다 */
+function fitLine(D){var n=D.length,sx=0,sy=0,sxx=0,sxy=0;for(var i=0;i<n;i++){var x=D[i][0],y=D[i][1];sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;}
+  var w=(n*sxy-sx*sy)/(n*sxx-sx*sx);return {w:w,b:(sy-w*sx)/n};}
+function lossOn(D,w,b){var q=0;for(var i=0;i<D.length;i++){var e=w*D[i][0]+b-D[i][1];q+=e*e;}return q/D.length;}
+function loss(w,b){var q=0;for(var i=0;i<N;i++){var e=w*DATA[i][0]+b-DATA[i][1];q+=e*e;}return q/N;}
+var HH=0.001;
+function gradW(w,b){return (loss(w+HH,b)-loss(w-HH,b))/(2*HH);}
+function gradB(w,b){return (loss(w,b+HH)-loss(w,b-HH))/(2*HH);}
+function runGD(eta,steps){var w=0,b=0;for(var s=0;s<steps;s++){var gw=gradW(w,b),gb=gradB(w,b);w-=eta*gw;b-=eta*gb;}return {w:w,b:b,L:loss(w,b)};}
+/* 영상은 기울기를 식으로 곧장 구한다(실험 2 는 조금 움직여 잰다) */
+function gdAnalytic(steps){var w=0,b=0,lr=0.5;for(var s=0;s<steps;s++){var gw=0,gb=0;for(var i=0;i<N;i++){var e=w*DATA[i][0]+b-DATA[i][1];gw+=e*DATA[i][0];gb+=e;}gw=2*gw/N;gb=2*gb/N;w-=lr*gw;b-=lr*gb;}return {w:w,b:b,mse:loss(w,b)};}
+/* 바닥값 : w, b 에 대한 두 조건을 푼 값 */
+var FL=(function(){var sx=0,sy=0,sxx=0,sxy=0;for(var i=0;i<N;i++){var x=DATA[i][0],y=DATA[i][1];sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;}
+  var w=(N*sxy-sx*sy)/(N*sxx-sx*sx),b=(sy-w*sx)/N;return {w:w,b:b,L:loss(w,b),ybar:sy/N};})();
+var GM=(function(){var best={L:1e9,w:0,b:0};for(var wi=-100;wi<=200;wi++){for(var bi=-100;bi<=200;bi++){var w=wi/100,b=bi/100,L=loss(w,b);if(L<best.L)best={L:L,w:w,b:b};}}return best;})();
+var HERO60=gdAnalytic(60);
+
+/* ── 힌턴 초상(신경망 별자리 옆얼굴)과 여는 영상의 배경 ── */
+  var _aiGeo=null;
+  function _aiBuild(){
+    if(_aiGeo) return _aiGeo;
+    function hh(n){ var v=Math.sin(n*127.1+311.7)*43758.5453; return v-Math.floor(v); }
+    // 옆얼굴(오른쪽을 봄) 윤곽 — 0..1 정규 좌표(가로 0.82:세로 1 영역 안), 부드러운 곡선으로 잇는다
+    var P=[[0.30,1.00],[0.31,0.86],[0.27,0.74],[0.19,0.62],[0.15,0.48],[0.19,0.32],[0.31,0.18],[0.48,0.10],[0.66,0.12],[0.80,0.22],
+           [0.87,0.36],[0.89,0.44],[0.95,0.55],[0.98,0.60],[0.92,0.63],[0.93,0.67],[0.90,0.70],[0.92,0.74],[0.89,0.80],[0.80,0.85],
+           [0.70,0.86],[0.66,0.92],[0.74,1.00]];
+    function path(c,s,ox,oy){ var n=P.length; c.beginPath();
+      function pt(i){ var q=P[(i+n)%n]; return [ox+q[0]*s, oy+q[1]*s]; }
+      var a=pt(0); c.moveTo(a[0],a[1]);
+      for(var i=0;i<n-1;i++){ var p0=pt(i-1),p1=pt(i),p2=pt(i+1),p3=pt(i+2); if(i===0) p0=p1; if(i+2>n-1) p3=p2;
+        c.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6, p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6, p2[0],p2[1]); }
+      c.closePath(); }
+    var cv=document.createElement('canvas'); cv.width=cv.height=400; var c=cv.getContext('2d'); path(c,400,0,0);
+    var nodes=[], tries=0, minD=0.034;
+    while(nodes.length<150 && tries<6000){ tries++; var x=hh(tries*2.1)*1.0, y=hh(tries*3.7+9)*1.0;
+      if(!c.isPointInPath(x*400,y*400)) continue;
+      // 뇌(윗머리 쪽)는 촘촘하게, 얼굴·목은 성기게
+      var brain=(y<0.58 && x<0.84); if(!brain && hh(tries*5.3)>0.45) continue;
+      var ok=true; for(var k=0;k<nodes.length;k++){ var dx=nodes[k].x-x, dy=nodes[k].y-y, md=brain?minD:minD*1.7; if(dx*dx+dy*dy<md*md){ ok=false; break; } }
+      if(ok) nodes.push({x:x,y:y,r:0.9+hh(tries*7.7)*1.8,ph:hh(tries*1.3)*6.28,brain:brain}); }
+    // 윤곽선 위 표지판 점(옆얼굴 외곽 별)
+    var edge=[]; for(var e=0;e<46;e++){ var u=e/46*(P.length-1), i0=Math.floor(u), f=u-i0, A=P[i0], B=P[Math.min(i0+1,P.length-1)];
+      edge.push({x:A[0]+(B[0]-A[0])*f, y:A[1]+(B[1]-A[1])*f, r:1.2+hh(e*4.1)*1.3, ph:hh(e*2.2)*6.28}); }
+    var links=[]; for(var a2=0;a2<nodes.length;a2++){ var cand=[]; for(var b2=0;b2<nodes.length;b2++){ if(a2===b2) continue; var dx2=nodes[a2].x-nodes[b2].x, dy2=nodes[a2].y-nodes[b2].y; cand.push([dx2*dx2+dy2*dy2,b2]); }
+      cand.sort(function(m,n2){ return m[0]-n2[0]; }); for(var q=0;q<3;q++){ if(cand[q][0]>0.0095) break; var b3=cand[q][1]; if(a2<b3||q>0) links.push([a2,b3]); } }
+    _aiGeo={nodes:nodes,edge:edge,links:links,path:path}; return _aiGeo; }
+
+  function drawAIPortrait(ctx,w,h,t){
+    var g=_aiBuild(); t=t||0; ctx.save();
+    // 바탕: 짙은 청록 + 머리 뒤 후광
+    var bg=ctx.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#0c1c21'); bg.addColorStop(1,'#050a0d'); ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+    var s=Math.min(w/0.92, h*0.96), ox=w/2-0.565*s, oy=h*0.02;
+    var hg=ctx.createRadialGradient(ox+0.5*s,oy+0.36*s,s*0.04, ox+0.5*s,oy+0.36*s,s*0.78); hg.addColorStop(0,'rgba(61,214,220,0.34)'); hg.addColorStop(0.55,'rgba(61,214,220,0.09)'); hg.addColorStop(1,'rgba(61,214,220,0)');
+    ctx.fillStyle=hg; ctx.fillRect(0,0,w,h);
+    // 먼 별 가루
+    for(var d=0;d<70;d++){ var sx=((Math.sin(d*12.9898)*43758.5453)%1+1)%1, sy=((Math.sin(d*78.233)*43758.5453)%1+1)%1, tw=0.3+0.7*Math.abs(Math.sin(t*0.02+d));
+      ctx.fillStyle='rgba(140,235,240,'+(0.12+0.28*tw).toFixed(3)+')'; ctx.fillRect(sx*w,sy*h,1.4,1.4); }
+    // 머리 안쪽 은은한 면(유리 같은 질감)
+    g.path(ctx,s,ox,oy); var fg=ctx.createLinearGradient(ox,oy,ox+s,oy+s); fg.addColorStop(0,'rgba(40,120,130,0.30)'); fg.addColorStop(1,'rgba(10,40,48,0.10)'); ctx.fillStyle=fg; ctx.fill();
+    // 윤곽(빛 번짐 2겹 + 선)
+    ctx.lineJoin='round'; ctx.strokeStyle='rgba(61,214,220,0.16)'; ctx.lineWidth=s*0.03; ctx.stroke();
+    ctx.strokeStyle='rgba(120,236,242,0.55)'; ctx.lineWidth=s*0.006; ctx.stroke();
+    // 신경망 연결선(안쪽만 — 머리 영역으로 클리핑)
+    ctx.save(); g.path(ctx,s,ox,oy); ctx.clip();
+    var N=g.nodes; ctx.lineWidth=Math.max(0.6,s*0.0022);
+    for(var i=0;i<g.links.length;i++){ var A=N[g.links[i][0]], B=N[g.links[i][1]], br=(A.brain&&B.brain)?1:0.45;
+      ctx.strokeStyle='rgba(80,220,228,'+(0.10+0.26*br).toFixed(3)+')'; ctx.beginPath(); ctx.moveTo(ox+A.x*s,oy+A.y*s); ctx.lineTo(ox+B.x*s,oy+B.y*s); ctx.stroke(); }
+    // 신호: 연결선을 따라 흐르는 빛 알갱이(시간 t 에 따라 이동)
+    for(i=0;i<g.links.length;i+=3){ var A2=N[g.links[i][0]], B2=N[g.links[i][1]], u=((t*0.012+i*0.137)%1);
+      var px=ox+(A2.x+(B2.x-A2.x)*u)*s, py=oy+(A2.y+(B2.y-A2.y)*u)*s; ctx.fillStyle='rgba(255,226,150,'+(0.85*Math.sin(u*3.1416)).toFixed(3)+')'; ctx.beginPath(); ctx.arc(px,py,s*0.0048,0,7); ctx.fill(); }
+    // 별(노드): 후광 + 밝은 중심
+    for(i=0;i<N.length;i++){ var n=N[i], tw=0.65+0.35*Math.sin(t*0.03+n.ph), r=n.r*s/400*1.5*(n.brain?1.25:0.9), cx=ox+n.x*s, cy=oy+n.y*s;
+      var gr=ctx.createRadialGradient(cx,cy,0,cx,cy,r*5); gr.addColorStop(0,'rgba(130,242,246,'+(0.55*tw).toFixed(3)+')'); gr.addColorStop(1,'rgba(61,214,220,0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(cx,cy,r*5,0,7); ctx.fill();
+      ctx.fillStyle='rgba(225,252,253,'+(0.7+0.3*tw).toFixed(3)+')'; ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.fill(); }
+    ctx.restore();
+    // 윤곽선 위 별
+    for(i=0;i<g.edge.length;i++){ var e=g.edge[i], tw2=0.6+0.4*Math.sin(t*0.025+e.ph), ex=ox+e.x*s, ey=oy+e.y*s, er=e.r*s/400*1.4;
+      ctx.fillStyle='rgba(61,214,220,'+(0.22*tw2).toFixed(3)+')'; ctx.beginPath(); ctx.arc(ex,ey,er*3.4,0,7); ctx.fill();
+      ctx.fillStyle='rgba(210,250,252,'+(0.65+0.3*tw2).toFixed(3)+')'; ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fill(); }
+    // 눈 자리: 가장 밝은 한 점(시선)
+    var eyeX=ox+0.80*s, eyeY=oy+0.43*s; var eg=ctx.createRadialGradient(eyeX,eyeY,0,eyeX,eyeY,s*0.06); eg.addColorStop(0,'rgba(255,232,170,0.95)'); eg.addColorStop(1,'rgba(255,210,122,0)');
+    ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(eyeX,eyeY,s*0.06,0,7); ctx.fill(); ctx.fillStyle='#fff6dc'; ctx.beginPath(); ctx.arc(eyeX,eyeY,s*0.008,0,7); ctx.fill();
+    // 아래쪽은 어둠으로 녹여 목 끝을 감춘다
+    var fd=ctx.createLinearGradient(0,h*0.78,0,h); fd.addColorStop(0,'rgba(5,10,13,0)'); fd.addColorStop(1,'rgba(5,10,13,0.96)'); ctx.fillStyle=fd; ctx.fillRect(0,h*0.78,w,h*0.22);
+    ctx.restore(); }
+
+var AI_CV=null,AI_BG=null;
+function AI_get(){if(AI_CV)return AI_CV;try{var c=document.createElement('canvas');c.width=396;c.height=480;drawAIPortrait(c.getContext('2d'),396,480,0);AI_CV=c;}catch(e){AI_CV=null;}return AI_CV;}
+function AI_bg(){if(AI_BG)return AI_BG;var c=AI_get();if(!c)return null;var b=document.createElement('canvas');b.width=c.width;b.height=c.height;var x=b.getContext('2d');x.drawImage(c,0,0);
+  x.globalCompositeOperation='destination-in';var g=x.createRadialGradient(b.width/2,b.height*0.46,b.width*0.12,b.width/2,b.height*0.46,b.height*0.54);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(0.55,'rgba(0,0,0,0.85)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,b.width,b.height);AI_BG=b;return b;}
+(function(){var c=AI_get();if(c){try{$('hImg').src=c.toDataURL('image/jpeg',0.92);}catch(e){}}})();
+
+/* ── 여는 영상 : 흩어진 점에 직선이 스스로 맞춰짐 → 작은 신경망이 켜짐 ── */
+var CAPS=[
+  ['인공지능의 세계로 초대합니다'],
+  ['1980년대, 신경망은 한물간 아이디어로 외면받았습니다 —','제프리 힌턴은 끝까지 그 불씨를 지켰습니다.'],
+  ['여러 층으로 쌓은 인공 신경망에 오차를 거꾸로 흘려보내','(역전파) 기계가 스스로 배우게 하는 길을 열었죠.'],
+  ['데이터가 쌓이고 계산이 빨라지자, 불씨는 들불이 되었습니다.','이미지를 알아보고, 말을 이해하고, 글을 짓는 기계 —'],
+  ['거기에 ‘어텐션’이 더해져 거대 언어 모델(LLM)이 태어납니다.','지금 여러분과 대화하는 이 AI도 그 후예입니다.'],
+  ['그런데 기계는 대체 어떻게 ‘배운다’는 걸까요?','흩어진 점들에 가장 잘 맞는 직선을 찾는 일 —'],
+  ['숫자 몇 개(가중치)를 조금씩 고쳐 오차를 줄여 갑니다.','이 단순한 ‘경사하강’이 모든 학습의 심장입니다.'],
+  ['그 작은 원리에서 오늘의 지능이 피어올랐습니다.','기초부터 LLM·에이전트까지 — 함께 파헤쳐 볼까요?']
+];
+var NAMES=['초대','외면받던 신경망','역전파','들불','어텐션과 거대 언어 모델','기계는 어떻게 배우나','가중치를 조금씩 고친다','작은 원리에서 큰 지능으로'];
+var ANIM=1215,FADE=18,KMS=0.036;
+var HS={acc:0,playing:true,ended:false,last:0,raf:0};
+function drawHero(){
+  var g=G('cH',0.56,1.22),x=g.x,W=g.W,H=g.H,mob=g.mob,acc=HS.acc;
+  var ph=Math.min(acc,ANIM)/ANIM;if(ph>0.9999)ph=0.9999;
+  var seam=acc<FADE?acc/FADE:1,fr=acc/0.6;
+  x.fillStyle='#0b1519';x.fillRect(0,0,W,H);
+  var AIC=AI_bg();
+  if(AIC){var ar=AIC.width/AIC.height,dh=H*(mob?0.9:0.84),dw=dh*ar;
+    x.save();x.globalAlpha=(0.34+0.03*Math.sin(fr*0.012))*seam;if('filter' in x)x.filter='blur(1.5px)';
+    x.drawImage(AIC,W*0.5-dw/2,H*0.50-dh/2,dw,dh);x.restore();}
+  for(var i=0;i<54;i++){var hx=((Math.sin(i*12.9898)*43758.5453)%1+1)%1,hy=((Math.sin(i*78.233)*43758.5453)%1+1)%1,tw=0.25+0.55*Math.abs(Math.sin(fr*0.016+i));
+    x.fillStyle='rgba(120,230,235,'+(tw*0.4*seam).toFixed(3)+')';x.fillRect(hx*W,hy*H*0.9,1.6,1.6);}
+  var ox=W*(mob?0.10:0.16),pw=W*(mob?0.66:0.60),oy=H*(mob?0.84:0.80),pv=H*(mob?0.40:0.52);
+  function SX(u){return ox+u*pw;}
+  function SY(v){return oy-v/1.05*pv;}
+  x.globalAlpha=seam;x.strokeStyle='rgba(61,214,220,0.22)';x.lineWidth=1;
+  x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+pw,oy);x.moveTo(ox,oy);x.lineTo(ox,oy-pv);x.stroke();
+  var pa=ss(0,1,ph/0.18);
+  for(i=0;i<DATA.length;i++){x.fillStyle='rgba(127,233,238,'+(0.9*pa*seam)+')';x.beginPath();x.arc(SX(DATA[i][0]),SY(DATA[i][1]),mob?4:5,0,7);x.fill();}
+  if(ph>=0.12){var fp=ss(0,1,(ph-0.12)/0.66),nSteps=Math.round(fp*60),r=gdAnalytic(nSteps);
+    x.strokeStyle='rgba(244,160,192,'+(0.5*seam)+')';x.lineWidth=1.2;
+    for(i=0;i<DATA.length;i++){var yh=r.w*DATA[i][0]+r.b;x.beginPath();x.moveTo(SX(DATA[i][0]),SY(DATA[i][1]));x.lineTo(SX(DATA[i][0]),SY(yh));x.stroke();}
+    x.strokeStyle='rgba(255,210,122,'+(0.96*seam)+')';x.lineWidth=2.6;x.beginPath();
+    x.moveTo(SX(0),SY(r.b));x.lineTo(SX(1),SY(r.w+r.b));x.stroke();
+    x.globalAlpha=seam;x.fillStyle='#3dd6dc';x.font='600 '+Math.max(12,Math.min(15,W/(mob?26:50)))+'px '+FONT;x.textAlign='left';
+    var lt='손실 = '+r.mse.toFixed(4)+' (오차²의 평균, MSE)  ·  '+nSteps+'번째 학습';
+    var lw=wrap(x,lt,W-ox-8);lw.forEach(function(l,j){x.fillText(l,ox,oy+24+j*17);});
+  }
+  if(ph>=0.84){var np=ss(0,1,(ph-0.84)/0.16),gap=Math.min(46,W*0.07),nx=Math.min(W*0.80,W-2*gap-16),ny=H*(mob?0.50:0.32),L=[2,3,1];
+    for(var l=0;l<L.length;l++){for(var k=0;k<L[l];k++){var cx2=nx+l*gap,cy2=ny+(k-(L[l]-1)/2)*30;
+      if(l<L.length-1){for(var k2=0;k2<L[l+1];k2++){var cy3=ny+(k2-(L[l+1]-1)/2)*30;
+        x.strokeStyle='rgba(61,214,220,'+(0.5*np*seam)+')';x.lineWidth=1;x.beginPath();x.moveTo(cx2,cy2);x.lineTo(nx+(l+1)*gap,cy3);x.stroke();}}
+      x.fillStyle='rgba(20,40,46,'+(np*seam)+')';x.strokeStyle='rgba(127,233,238,'+(np*seam)+')';x.lineWidth=1.5;
+      x.beginPath();x.arc(cx2,cy2,6,0,7);x.fill();x.stroke();}}
+  }
+  x.globalAlpha=1;x.lineWidth=1;
+  var slot=1/CAPS.length,ci=Math.min(CAPS.length-1,Math.floor(ph/slot)),lp=(ph-ci*slot)/slot;
+  var aa=(lp<0.2?lp/0.2:(lp>0.8&&ci<CAPS.length-1)?(1-lp)/0.2:1)*seam;
+  var lines=CAPS[ci],mainF=Math.max(16,Math.min(33,W*(mob?0.047:0.039))),subF=Math.max(13,Math.min(21,W*(mob?0.036:0.024)));
+  x.textAlign='center';x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,0.65)';x.shadowBlur=14;
+  var yy=H*(mob?0.04:0.07)+mainF;
+  for(var li=0;li<lines.length;li++){var big=(li===0),fs=big?mainF:subF;
+    x.font=(big?'600 ':'400 ')+fs+'px '+FONT;
+    x.fillStyle=big?'rgba(160,236,240,'+aa.toFixed(3)+')':'rgba(224,240,242,'+(aa*0.92).toFixed(3)+')';
+    var ws=wrap(x,lines[li],W-24);
+    ws.forEach(function(w1){x.fillText(w1,W/2,yy);yy+=fs*1.3;});
+    yy+=4;}
+  x.shadowBlur=0;
+  syncHero(ci);
+}
+function syncHero(ci){
+  $('sH').value=Math.round(Math.min(HS.acc,ANIM)/ANIM*1000);
+  out('sHo',Math.round(Math.min(HS.acc,ANIM)/ANIM*100)+'%');
+  $('bH1').textContent=HS.playing?'⏸ 멈춤':'▶ 계속';
+  $('bH1').disabled=HS.ended;
+  $('bH2').disabled=HS.ended;
+  $('PH').classList.toggle('on',HS.ended);
+  rd('rH','<div class="row"><span>장면 <b>'+(ci+1)+' / '+CAPS.length+'</b> · '+NAMES[ci]+'</span><span>'+(HS.ended?'영상이 끝났습니다. ↻ 로 다시 볼 수 있습니다.':(HS.playing?'재생 중':'멈춤'))+'</span></div>');
+}
+function tickHero(now){HS.raf=0;if(!HS.playing)return;var dt=HS.last?now-HS.last:16.7;if(dt<0||dt>200)dt=16.7;HS.last=now;HS.acc+=dt*KMS;
+  if(HS.acc>=ANIM){HS.acc=ANIM;HS.playing=false;HS.ended=true;}
+  drawHero();if(HS.playing)HS.raf=requestAnimationFrame(tickHero);}
+function playHero(){if(HS.raf)return;HS.playing=true;HS.last=0;HS.raf=requestAnimationFrame(tickHero);}
+function pauseHero(){HS.playing=false;if(HS.raf){cancelAnimationFrame(HS.raf);HS.raf=0;}HS.last=0;}
+function skipHero(){pauseHero();HS.acc=ANIM;HS.ended=true;drawHero();}
+function replayHero(){pauseHero();HS.acc=0;HS.ended=false;playHero();}
+$('bH1').addEventListener('click',function(){if(HS.ended)return;if(HS.playing){pauseHero();drawHero();}else{playHero();}});
+$('bH2').addEventListener('click',skipHero);
+$('bH3').addEventListener('click',replayHero);
+$('bRe').addEventListener('click',function(){replayHero();$('LH').scrollIntoView({behavior:'smooth',block:'start'});});
+$('cH').addEventListener('click',function(){if(!HS.ended)skipHero();});
+$('sH').addEventListener('input',function(){pauseHero();HS.acc=val('sH')/1000*ANIM;HS.ended=HS.acc>=ANIM;drawHero();});
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){HS.acc=ANIM;HS.ended=true;HS.playing=false;}
+
+/* ── 본문 속 숫자 ── */
+['nPts','nPts2','nPts3','nPts4'].forEach(function(id){out(id,String(N));});
+var TOL1=5,TOLR=1+TOL1/100;
+out('t1',String(TOL1));out('tolP',String(TOL1));['tolA','tolB','tolC','tolD'].forEach(function(id){out(id,TOLR.toFixed(2));});
+(function(){ /* §1 작은 예 */
+  var P=[[1,1],[2,3],[3,2]],rs=0,qs=0;
+  P.forEach(function(p,i){var pred=p[0],r=pred-p[1],q=r*r;rs+=r;qs+=q;
+    out('e1x'+i,String(p[0]));out('e1y'+i,String(p[1]));out('e1p'+i,String(pred));out('e1r'+i,(r>0?'+':r<0?'−':'')+Math.abs(r));out('e1q'+i,String(q));});
+  out('e1rs',String(rs));out('e1qs',String(qs));out('e1rs2',String(rs));out('e1qs2',String(qs));out('e1m',(qs/3).toFixed(3));
+  out('gmin',GM.L.toFixed(6));out('gmw',GM.w.toFixed(2));out('gmb',GM.b.toFixed(2));
+  out('fl',FL.L.toFixed(6));out('flw',FL.w.toFixed(4));out('flb',FL.b.toFixed(4));
+  /* §2 손으로 따라 하는 시험 */
+  var L0=loss(0,0),Lp=loss(HH,0),Lm=loss(-HH,0),gw=gradW(0,0),gb=gradB(0,0);
+  out('g0L',L0.toFixed(6));out('g0wp','+'+HH);out('g0wm','−'+HH);out('g0Lp',Lp.toFixed(6));out('g0Lm',Lm.toFixed(6));
+  out('g0a',Lp.toFixed(6));out('g0b',Lm.toFixed(6));out('g0g',sg(gw));out('g0gb',sg(gb));out('g0g2',sg(gw));out('g0gb2',sg(gb));
+  out('g0w1',(0-0.5*gw).toFixed(4));out('g0b1',(0-0.5*gb).toFixed(4));
+  /* 손실을 평평하게 비교하는 예 · 참 직선 · 점 늘리기 · 경계 η · 곡선 */
+  var ybA=FL.ybar;out('ybA',f4(ybA).replace(/0+$/,''));
+  out('hL0',fL(loss(0,ybA)));out('hR0',(loss(0,ybA)/FL.L).toFixed(1));
+  var s1=0;for(var j=0;j<N;j++)s1+=-0.5*DATA[j][0]+0.72-DATA[j][1];
+  out('hS1',sg(s1));out('hL1',fL(loss(-0.5,0.72)));out('hR1',(loss(-0.5,0.72)/FL.L).toFixed(1));
+  out('gw1',FL.w.toFixed(2));out('gb1',FL.b.toFixed(2));out('nPts5',String(N));
+  out('tL',fL(loss(0.6,0.18)));out('tF',fL(FL.L));
+  var f2=fitLine(makeData(101)),f3=fitLine(makeData(1001));
+  out('gw2',f2.w.toFixed(2));out('gb2',f2.b.toFixed(2));out('gw3',f3.w.toFixed(2));out('gb3',f3.b.toFixed(2));
+  var sxx=0,sx=0;for(var m=0;m<N;m++){sxx+=DATA[m][0]*DATA[m][0];sx+=DATA[m][0];}
+  var ha=2*sxx/N,hb=2*sx/N,hc=2,tr=ha+hc,det=ha*hc-hb*hb,LAM=tr/2+Math.sqrt(tr*tr/4-det);
+  out('lam',LAM.toFixed(2));out('etaC',(2/LAM).toFixed(2));out('etaC2',(2/LAM).toFixed(2));out('mul9',(1-0.9*LAM).toFixed(2).replace('-','−'));out('mul9a',Math.abs(1-0.9*LAM).toFixed(2));
+  out('nEv',String(2*2));
+  var CV=DATA.map(function(p){return [p[0],p[0]*p[0]];}),cf=fitLine(CV);out('cvL',fL(lossOn(CV,cf.w,cf.b)));
+  var py=runGD(0.5,60);out('pyw',py.w.toFixed(4));out('pyb',py.b.toFixed(4));out('pyL',py.L.toFixed(6));
+})();
+
+/* ── 실험 1 : 직선을 손으로 맞춰 보기 ── */
+function L1draw(){
+  var g=G('c1',0.62,1.0),x=g.x,k=g.col,W=g.W,H=g.H,w=val('w1'),b=val('b1');
+  var fs=Math.max(11,Math.min(13,W/46));x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var padL=40,padR=14,padT=24,padB=46,S=Math.min(W-padL-padR,H-padT-padB),ox=padL+(W-padL-padR-S)/2,oy=padT+S;
+  function X(u){return ox+u*S;}function Y(v){return oy-v*S;}
+  var t;
+  x.strokeStyle=k.gr;x.lineWidth=1;x.fillStyle=k.soft;
+  for(t=0;t<=5;t++){var u=t/5;x.beginPath();x.moveTo(X(u),Y(0));x.lineTo(X(u),Y(1));x.stroke();x.beginPath();x.moveTo(X(0),Y(u));x.lineTo(X(1),Y(u));x.stroke();
+    x.textAlign='center';x.fillText(u.toFixed(1),X(u),oy+fs+5);x.textAlign='right';x.fillText(u.toFixed(1),ox-6,Y(u)+4);}
+  x.strokeStyle=k.ax;x.lineWidth=1.4;x.strokeRect(ox,oy-S,S,S);
+  x.textAlign='center';x.fillText('x',X(0.5),oy+2*fs+10);
+  x.save();x.beginPath();x.rect(ox,oy-S,S,S);x.clip();
+  var i;
+  for(i=0;i<N;i++){var px=DATA[i][0],py=DATA[i][1],pr=w*px+b,side=Math.abs(pr-py)*S,top=Y(Math.max(pr,py));
+    x.globalAlpha=0.17;x.fillStyle=k.p;x.fillRect(X(px),top,side,side);x.globalAlpha=0.9;x.strokeStyle=k.p;x.lineWidth=1.2;x.strokeRect(X(px),top,side,side);
+    x.lineWidth=2;x.beginPath();x.moveTo(X(px),Y(py));x.lineTo(X(px),Y(pr));x.stroke();x.globalAlpha=1;}
+  x.strokeStyle=k.f;x.lineWidth=2.8;x.beginPath();x.moveTo(X(-0.2),Y(w*-0.2+b));x.lineTo(X(1.2),Y(w*1.2+b));x.stroke();
+  for(i=0;i<N;i++){x.fillStyle=k.b;x.strokeStyle=k.card;x.lineWidth=1.5;x.beginPath();x.arc(X(DATA[i][0]),Y(DATA[i][1]),4.8,0,7);x.fill();x.stroke();}
+  x.restore();
+  x.fillStyle=k.soft;x.textAlign='left';x.fillText('y',ox-6,padT-8);
+  var L=loss(w,b),rsum=0;for(i=0;i<N;i++)rsum+=w*DATA[i][0]+b-DATA[i][1];
+  var isDef=(Math.abs(w-0.2)<0.004&&Math.abs(b-0.6)<0.004),ratio=L/FL.L,near=L<=FL.L*(1+TOL1/100);
+  out('w1o',w.toFixed(2));out('b1o',b.toFixed(2));
+  rd('r1','<div class="row"><span>기울기 w <b>'+w.toFixed(2)+'</b></span><span>절편 b <b>'+b.toFixed(2)+'</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값에서 옮겨 놓은 상태입니다')+'</span></div>'
+    +'<div class="row"><span>손실 <b>'+fL(L)+'</b></span><span>잔차의 합 <b>'+sg(rsum)+'</b></span><span>(점의 평균 높이 '+f4(FL.ybar)+')</span></div>'
+    +'<div class="row"><span>바닥값 <b>'+fL(FL.L)+'</b> (w '+FL.w.toFixed(2)+', b '+FL.b.toFixed(2)+')</span><span>지금 손실은 바닥값의 <b>'+ratio.toFixed(2)+' 배</b> '+ok(near)+' <span>(기준 '+TOL1+' % 이내)</span></span></div>');
+}
+['w1','b1'].forEach(function(id){$(id).addEventListener('input',L1draw);});
+$('p1d').addEventListener('click',function(){$('w1').value='0.2';$('b1').value='0.6';L1draw();});
+$('p1f').addEventListener('click',function(){$('w1').value=FL.w.toFixed(2);$('b1').value=FL.b.toFixed(2);L1draw();});
+
+/* ── 실험 2 : 손실을 따라 내려가기 ── */
+var ST={eta:0.5,w:0,b:0,k:0,hist:[],reach:-1,stop:false,auto:false,raf:0};
+var CAP_AUTO=200,CAP_ALL=1000,TOL2=1e-9;
+function reset2(){stopAuto();ST.eta=val('e2');ST.w=0;ST.b=0;ST.k=0;ST.hist=[loss(0,0)];ST.reach=(ST.hist[0]<=FL.L*TOLR)?0:-1;ST.stop=false;}
+function step2(n){for(var j=0;j<n&&ST.k<CAP_ALL&&!ST.stop;j++){var gw=gradW(ST.w,ST.b),gb=gradB(ST.w,ST.b);ST.w-=ST.eta*gw;ST.b-=ST.eta*gb;ST.k++;
+  var L=loss(ST.w,ST.b);ST.hist.push(L);if(ST.reach<0&&L<=FL.L*TOLR)ST.reach=ST.k;if(!isFinite(L)||L>1e150)ST.stop=true;}}
+function stopAuto(){ST.auto=false;if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0;}var a=$('p2a');if(a){a.textContent='▶ 자동';a.setAttribute('aria-pressed','false');}}
+function tick2(){ST.raf=0;if(!ST.auto)return;if(ST.k>=CAP_AUTO||ST.stop){stopAuto();L2draw();return;}step2(1);L2draw();ST.raf=requestAnimationFrame(tick2);}
+function sup(n){var m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return String(n).split('').map(function(c){return m[c];}).join('');}
+function L2draw(){
+  var g=G('c2',0.5,1.45),x=g.x,k=g.col,W=g.W,H=g.H,mob=g.mob;
+  var fs=Math.max(11,Math.min(13,W/46));x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
+  var padT=12,i,t;
+  var S,ox,oy,cx0,cx1,cy0,cy1;
+  if(!mob){S=H-padT-34;ox=42;oy=padT+S;cx0=ox+S+64;cx1=W-16;cy0=padT;cy1=oy;}
+  else{S=Math.min(W-56,H-padT-34-150-30);ox=42+(W-56-S)/2;oy=padT+S;cx0=46;cx1=W-14;cy0=oy+34+14;cy1=H-30;}
+  function X(u){return ox+u*S;}function Y(v){return oy-v*S;}
+  /* 왼쪽(또는 위): 점과 직선과 잔차 */
+  x.strokeStyle=k.gr;x.lineWidth=1;x.fillStyle=k.soft;
+  for(t=0;t<=5;t++){var u=t/5;x.beginPath();x.moveTo(X(u),Y(0));x.lineTo(X(u),Y(1));x.stroke();x.beginPath();x.moveTo(X(0),Y(u));x.lineTo(X(1),Y(u));x.stroke();
+    x.textAlign='center';x.fillText(u.toFixed(1),X(u),oy+fs+5);x.textAlign='right';x.fillText(u.toFixed(1),ox-6,Y(u)+4);}
+  x.strokeStyle=k.ax;x.lineWidth=1.4;x.strokeRect(ox,oy-S,S,S);
+  x.save();x.beginPath();x.rect(ox,oy-S,S,S);x.clip();
+  for(i=0;i<N;i++){var pr=ST.w*DATA[i][0]+ST.b;x.strokeStyle=k.p;x.lineWidth=2;x.globalAlpha=0.9;x.beginPath();x.moveTo(X(DATA[i][0]),Y(DATA[i][1]));x.lineTo(X(DATA[i][0]),Y(pr));x.stroke();x.globalAlpha=1;}
+  x.strokeStyle=k.d;x.lineWidth=1.6;x.setLineDash([5,5]);x.beginPath();x.moveTo(X(-0.2),Y(FL.w*-0.2+FL.b));x.lineTo(X(1.2),Y(FL.w*1.2+FL.b));x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.f;x.lineWidth=2.8;x.beginPath();x.moveTo(X(-0.2),Y(ST.w*-0.2+ST.b));x.lineTo(X(1.2),Y(ST.w*1.2+ST.b));x.stroke();
+  for(i=0;i<N;i++){x.fillStyle=k.b;x.strokeStyle=k.card;x.lineWidth=1.5;x.beginPath();x.arc(X(DATA[i][0]),Y(DATA[i][1]),4.8,0,7);x.fill();x.stroke();}
+  x.restore();
+  x.fillStyle=k.soft;x.textAlign='center';x.fillText('점과 직선 (점선 = 바닥값의 직선)',X(0.5),oy+2*fs+9);
+  /* 오른쪽(또는 아래): 걸음에 따른 손실, 세로는 로그 눈금 */
+  var hist=ST.hist,xmax=Math.max(60,Math.ceil(ST.k/20)*20),lo=Math.min(FL.L,Math.min.apply(null,hist.filter(function(v){return v>0;}))),hi=Math.max.apply(null,hist);
+  var e0=Math.floor(Math.log(lo)/Math.LN10)-0,e1=Math.ceil(Math.log(hi)/Math.LN10);if(e1<=e0)e1=e0+1;
+  var stepE=(e1-e0>8)?2:1;
+  function CX(s){return cx0+s/xmax*(cx1-cx0);}
+  function CY(v){var e=Math.log(Math.max(v,1e-300))/Math.LN10;return cy1-(e-e0)/(e1-e0)*(cy1-cy0);}
+  x.textAlign='right';x.fillStyle=k.soft;x.strokeStyle=k.gr;x.lineWidth=1;
+  for(var e=e0;e<=e1;e+=stepE){var yy=CY(Math.pow(10,e));x.beginPath();x.moveTo(cx0,yy);x.lineTo(cx1,yy);x.stroke();
+    var lab=e===0?'1':(e<0&&e>-4?(Math.pow(10,e)).toFixed(-e):'10'+sup(e));x.fillText(lab,cx0-5,yy+4);}
+  x.textAlign='center';
+  for(t=0;t<=4;t++){var sv=Math.round(xmax*t/4);x.fillText(String(sv),CX(sv),cy1+fs+5);}
+  x.fillText('걸음 수 (세로 눈금: 손실, 한 칸마다 10 배)',(cx0+cx1)/2,cy1+2*fs+8);
+  x.strokeStyle=k.ax;x.lineWidth=1.4;x.strokeRect(cx0,cy0,cx1-cx0,cy1-cy0);
+  x.save();x.beginPath();x.rect(cx0,cy0,cx1-cx0,cy1-cy0);x.clip();
+  x.strokeStyle=k.d;x.lineWidth=1.6;x.setLineDash([5,5]);x.beginPath();x.moveTo(cx0,CY(FL.L));x.lineTo(cx1,CY(FL.L));x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.f;x.lineWidth=2.4;x.beginPath();for(i=0;i<hist.length;i++){var px=CX(i),py=CY(hist[i]);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();
+  var lx=CX(hist.length-1),ly=CY(hist[hist.length-1]);x.fillStyle=k.f;x.strokeStyle=k.card;x.lineWidth=2;x.beginPath();x.arc(lx,ly,5.5,0,7);x.fill();x.stroke();
+  x.restore();
+  x.fillStyle=k.d;x.textAlign='right';x.fillText('바닥값 '+fL(FL.L).replace(/<[^>]+>/g,''),cx1-6,Math.min(cy1-6,CY(FL.L)-6));
+    /* 읽기 칸 */
+  var big2=Math.abs(ST.w)>1e5||Math.abs(ST.b)>1e5,L=hist[hist.length-1],isDef=(Math.abs(ST.eta-0.5)<1e-9),gw=gradW(ST.w,ST.b),gb=gradB(ST.w,ST.b),blow=(L>hist[0]*1000||ST.stop);
+  out('e2o',ST.eta.toFixed(2));
+  var verdict;
+  if(ST.stop)verdict='<span class="no">✗</span> 계산이 너무 커져 멈췄습니다. 걸음이 너무 커서 손실이 걷잡을 수 없이 불어났습니다.';
+  else if(blow)verdict='<span class="no">✗</span> 발산 — 걸음이 너무 커서 바닥을 건너뛰며 손실이 처음의 '+(L/hist[0]).toExponential(1).replace('e+','×10<sup>')+'</sup> 배까지 커졌습니다.';
+  else if(ST.k>=5&&L>hist[0])verdict='<span class="no">✗</span> 손실이 처음보다 커졌습니다. 걸음이 너무 커서 바닥을 건너뛰고 있습니다.';
+  else if(ST.reach>=0)verdict=ok(true)+' 도착 — '+ST.reach+' 걸음째에 손실이 바닥값의 '+TOLR.toFixed(2)+' 배 이하가 되었습니다.';
+  else verdict='아직 도착 전입니다. 지금 손실은 바닥값의 <b>'+(L/FL.L).toFixed(2)+' 배</b>입니다.';
+  var cmp;
+  if(ST.eta===0.5&&ST.k===60){var rd2=Math.abs(L-HERO60.mse)/HERO60.mse;cmp='지금 값 <b>'+fL(L)+'</b> — 차이 '+(rd2<1e-15?'0 에 가깝습니다':rd2.toExponential(1))+' '+ok(rd2<TOL2)+' <span>(기준: 서로 '+TOL2+' 배 이내)</span>';}
+  else cmp='<span>η 0.5 로 60 걸음 가면 같은 값이 나옵니다.</span>';
+  rd('r2','<div class="row"><span>학습률 η <b>'+ST.eta.toFixed(2)+'</b></span><span>걸음 <b>'+ST.k+'</b></span><span>w <b>'+f4(ST.w)+'</b></span><span>b <b>'+f4(ST.b)+'</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값에서 옮겨 놓은 상태입니다')+'</span></div>'
+    +'<div class="row"><span>손실 <b>'+fL(L)+'</b></span><span>처음 손실 <b>'+fL(hist[0])+'</b></span><span>바닥값 <b>'+fL(FL.L)+'</b></span></div>'
+    +'<div class="row"><span>지금 자리의 손실의 기울기 g<sub>w</sub> <b>'+(big2?'너무 커서 잴 수 없음':sg(gw))+'</b></span><span>g<sub>b</sub> <b>'+(big2?'너무 커서 잴 수 없음':sg(gb))+'</b></span></div>'
+    +'<div class="row"><span>'+verdict+'</span></div>'
+    +'<div class="row"><span>영상 끝의 손실 <b>'+fL(HERO60.mse)+'</b> (η 0.5, 60 걸음)</span><span>'+cmp+'</span></div>');
+}
+$('e2').addEventListener('input',function(){reset2();L2draw();});
+$('p2s').addEventListener('click',function(){stopAuto();step2(1);L2draw();});
+$('p2t').addEventListener('click',function(){stopAuto();step2(10);L2draw();});
+$('p2a').addEventListener('click',function(){if(ST.auto){stopAuto();L2draw();return;}if(ST.k>=CAP_AUTO||ST.stop)return;ST.auto=true;var a=$('p2a');a.textContent='⏸ 멈춤';a.setAttribute('aria-pressed','true');ST.raf=requestAnimationFrame(tick2);});
+$('p2c').addEventListener('click',function(){reset2();L2draw();});
+$('p2d').addEventListener('click',function(){$('e2').value='0.5';reset2();L2draw();});
+reset2();
+
+/* ── 열여섯 정거장 : 표의 줄을 세어 채운다 ── */
+out('nGrp',String(document.querySelectorAll('.chs tr.grp').length));
+out('nCh',String(document.querySelectorAll('.chs tr:not(.grp) a').length));
+
+/* ── 연습 ── */
+(function(){
+  var P=[[0,1],[1,3],[2,2]],res=P.map(function(p){return p[0]-p[1];}),sq=res.map(function(r){return r*r;}),sm=sq.reduce(function(a,b){return a+b;},0);
+  rd('s1','세 점의 예측은 y = x 이므로 0, 1, 2 이고 잔차(예측 − 실제)는 '+res.map(function(r){return (r<0?'−':'')+Math.abs(r);}).join(', ')+' 입니다. 제곱하면 '+sq.join(', ')+', 합이 '+sm+', 점 3개로 나눈 평균이 <b>'+(sm/3).toFixed(2)+'</b> 입니다. 합 '+sm+' 을 그대로 답으로 고르면 &lsquo;평균&rsquo;을 빠뜨린 것입니다.');
+  var gq=gradW(0.9,0.14);rd('q2g',sg(gq));
+  rd('s2','w − η·g<sub>w</sub> = 0.9 − 0.5 × '+sg(gq)+' = <b>'+(0.9-0.5*gq).toFixed(4)+'</b> 입니다. 손실의 기울기가 양수라는 것은 w 를 올리면 손실이 는다는 뜻이므로, 내리막은 반대쪽이고 w 는 작아집니다.');
+  var a=runGD(0.1,60),b=runGD(0.5,60),c=runGD(0.9,60);
+  rd('q3a',fL(a.L));rd('q3b',fL(b.L));
+  rd('s3','두 경우 점도 손실의 정의도 같고, 달라진 것은 한 걸음의 크기뿐입니다. η = 0.1 은 걸음이 작아 60 걸음 뒤에도 w = '+f4(a.w)+', b = '+f4(a.b)+' 로 바닥값 자리(w '+FL.w.toFixed(4)+', b '+FL.b.toFixed(4)+')에 덜 왔습니다. η = 0.5 는 같은 걸음 수에 w = '+f4(b.w)+', b = '+f4(b.b)+' 까지 내려왔습니다.');
+  rd('s4','η = 0.9 로 60 걸음을 가면 손실이 <b>'+fL(c.L)+'</b> 까지 커집니다. 처음 손실 '+fL(loss(0,0))+' 의 '+(c.L/loss(0,0)).toExponential(1).replace('e+','×10<sup>')+'</sup> 배입니다. 걸음마다 바닥을 건너뛰어 반대쪽 비탈 위로 올라가기 때문입니다. 실험 2 에서 η 를 0.9 로 놓고 확인해 보세요.');
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);
+      f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];
+    });
+  });
+})();
+
+function drawAll(){drawHero();L1draw();L2draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();playHeroIfNeeded();
+function playHeroIfNeeded(){if(!HS.ended)playHero();}
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

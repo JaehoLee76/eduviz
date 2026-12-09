@@ -49,7 +49,7 @@
       return true;
     });
     var rects = els.map(function(e){ return e.getBoundingClientRect(); });
-    var out = { state: label, overlaps: [], overflowX: null, tinyFont: [], offscreen: [] };
+    var out = { state: label, overlaps: [], overflowX: null, tinyFont: [], offscreen: [], squeezed: [] };
 
     for(var i = 0; i < els.length; i++){
       for(var j = i + 1; j < els.length; j++){
@@ -80,6 +80,32 @@
       }
     }
 
+
+    /* 찌그러진 칸: 표 칸·글 상자의 내용 폭이 글자 2.2 개보다 좁은데 글자가 4 자 이상이면 한 줄에 한두 글자씩 세로로 쌓인다
+       (2026-12-09 물리 표 사고 — 첫 열 white-space:nowrap 이 긴 문장을 한 줄로 늘려 나머지 열을 한 글자 폭으로 밀었다).
+       PC(폭 1000 이상)에서는 표 상자가 가로 스크롤을 만들면 그것도 잡는다 — PC 에서 표는 폭 안에 들어와야 한다. */
+    var cand = (scope || document).querySelectorAll('td,th,li,p,dd,dt,.ctrl label');
+    Array.prototype.forEach.call(cand, function(e){
+      if(!visible(e)) return;
+      if(!scope && e.closest('.qna-ov')) return;
+      var t = (e.textContent || '').replace(/\s+/g, ''); if(t.length < 4) return;
+      var cs = getComputedStyle(e), fs = parseFloat(cs.fontSize) || 14;
+      var w = e.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      // 실제로 접힌 줄 수로 판정한다(좁아도 한 줄에 들어가면 정상): 줄 3 개 이상이고 한 줄 평균 2.5 자 이하
+      var rg = document.createRange(); rg.selectNodeContents(e);
+      var tops = {}; Array.prototype.forEach.call(rg.getClientRects(), function(r){ if(r.width > 0) tops[Math.round(r.top)] = 1; });
+      var lines = Object.keys(tops).length;
+      if(w > 0 && lines >= 3 && t.length / lines <= 2.5) out.squeezed.push({ el: name(e), width: Math.round(w), chars: t.length, lines: lines });
+    });
+    if(!scope && innerWidth >= 1000){
+      Array.prototype.forEach.call(document.querySelectorAll('table'), function(tb){
+        if(!visible(tb)) return;
+        var box = tb.parentElement;
+        if(box && box.scrollWidth > box.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(box).overflowX))
+          out.squeezed.push({ el: name(tb), width: box.clientWidth, chars: 0, pcScroll: box.scrollWidth });
+      });
+    }
+
     els.forEach(function(e, k){
       var fs = parseFloat(getComputedStyle(e).fontSize);
       var own = Array.prototype.some.call(e.childNodes, function(n){ return n.nodeType === 3 && n.textContent.trim(); });
@@ -91,7 +117,7 @@
     return out;
   }
 
-  function bad(r){ return r.overlaps.length + r.tinyFont.length + r.offscreen.length + (r.overflowX ? 1 : 0); }
+  function bad(r){ return r.overlaps.length + r.tinyFont.length + r.offscreen.length + (r.squeezed ? r.squeezed.length : 0) + (r.overflowX ? 1 : 0); }
   function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
 
   async function run(){

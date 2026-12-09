@@ -14,7 +14,8 @@ import { mkdirSync, writeFileSync, readdirSync, rmSync, readFileSync } from 'nod
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const PORT = 8099, DBG = 9333, OUT = '/tmp/uicheck';
+// 다른 검사와 동시에 돌릴 때는 UICHECK_PORT·UICHECK_DBG·UICHECK_OUT 으로 포트·출력 폴더를 바꾸면 잠금이 필요 없다
+const PORT = +process.env.UICHECK_PORT || 8099, DBG = +process.env.UICHECK_DBG || 9333, OUT = process.env.UICHECK_OUT || '/tmp/uicheck';
 const SIZES = [
   { name: 'PC',     width: 1440, height: 900, dpr: 2, mobile: false },
   { name: '모바일', width: 390,  height: 844, dpr: 3, mobile: true  },
@@ -32,6 +33,8 @@ const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : [
   ...readdirSync(new URL('../mathlab/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'mathlab/labs/' + f),
   'physlab/index.html',
   ...readdirSync(new URL('../physlab/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'physlab/labs/' + f),
+  'ailab/index.html',
+  ...readdirSync(new URL('../ailab/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'ailab/labs/' + f),
   'agentlab/index.html',
   ...readdirSync(new URL('../agentlab/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'agentlab/labs/' + f),
 ];
@@ -136,7 +139,7 @@ for(const page of PAGES){
       console.log(`❌ ${s.name}  ${page}`);
       const r = JSON.parse(text.slice(text.indexOf('\n') + 1));
       for(const st of r.states){
-        const n = st.overlaps.length + st.tinyFont.length + st.offscreen.length + (st.overflowX ? 1 : 0);
+        const n = st.overlaps.length + st.tinyFont.length + st.offscreen.length + (st.squeezed ? st.squeezed.length : 0) + (st.overflowX ? 1 : 0);
         if(!n) continue;
         console.log(`   [${st.state}]`);
         for(const o of st.overlaps.slice(0, 10)) console.log(`     겹침 ${o.area}px²: ${o.a}  ↔  ${o.b}`);
@@ -144,6 +147,7 @@ for(const page of PAGES){
         if(st.overflowX) for(const c of (st.overflowX.culprits || [])) console.log(`        주범: ${c.el} (right ${c.right})`);
         for(const t of st.tinyFont.slice(0, 8)) console.log(`     작은 글자 ${t.px}px: ${t.el}`);
         for(const o of st.offscreen.slice(0, 8)) console.log(`     화면 밖: ${o.el} (left ${o.left}, right ${o.right})`);
+        for(const q of (st.squeezed || []).slice(0, 8)) console.log(q.pcScroll ? `     PC 에서 표가 가로 스크롤: ${q.el} (상자 ${q.width}px, 표 ${q.pcScroll}px)` : `     찌그러진 칸(글자가 세로로 쌓임): ${q.el} (내용 폭 ${q.width}px, ${q.chars}자, ${q.lines}줄)`);
       }
       failed = 1;
     } else {
