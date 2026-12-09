@@ -232,7 +232,7 @@ p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna m
       <li>「e⁻ + e⁺ → γ」 로 바꾸면 전하·바리온 수·렙톤 수·에너지가 모두 맞는데 운동량 줄만 막힙니다. 「e⁻ + e⁺ → γ + γ」 는 다섯 줄이 모두 맞고, 광자 둘이 합 <span id="n1g"></span> MeV 를 나눠 가집니다.</li>
       <li>「p + p → p + p + π⁰」 로 바꾸면 충돌 에너지 K = 0 에서 에너지 줄이 <span id="n1m3"></span> MeV 모자랍니다. 「문턱으로 맞추기」 단추를 누르면 K 가 문턱 <span id="n1t3"></span> MeV 로 올라가 줄이 맞습니다.</li>
     </ol></div>
-  <div class="ctrl"><label for="S1r">반응</label><select id="S1r" style="min-height:44px;font-size:.95rem;padding:.2rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit;width:100%"></select><output id="S1ro"></output></div>
+  <div class="ctrl"><label for="S1r">반응</label><select id="S1r" style="min-height:44px;font-size:.95rem;padding:.2rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit;width:100%"></select></div>
   <div class="ctrl"><label for="S1K">충돌 에너지 K (MeV, 총 운동량이 0 인 눈에서)</label><input type="range" id="S1K" min="0" max="2000" step="0.001" value="0"><output id="S1Ko"></output></div>
   <div class="btns">
     <button type="button" id="p1a">문턱으로 맞추기</button>
@@ -315,9 +315,9 @@ p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna m
       <li>「π⁺」 단추를 눌러 쿼크와 반쿼크가 한 쌍인 조합의 전하 합이 <span id="n3q2"></span> e, 바리온 수가 <span id="n3b2"></span> 인 것을 보세요. 이런 조합은 중간자입니다.</li>
       <li>슬롯 하나를 「(비움)」으로 바꾸면 알려진 입자 목록에 없는 짜임이 됩니다. 쿼크 둘(u u)의 전하 합은 <span id="n3q3"></span> e 입니다.</li>
     </ol></div>
-  <div class="ctrl"><label for="S3a">슬롯 1</label><select id="S3a" style="min-height:44px;font-size:.95rem;padding:.2rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit;width:100%"></select><output id="S3ao"></output></div>
-  <div class="ctrl"><label for="S3b">슬롯 2</label><select id="S3b" style="min-height:44px;font-size:.95rem;padding:.2rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit;width:100%"></select><output id="S3bo"></output></div>
-  <div class="ctrl"><label for="S3c">슬롯 3</label><select id="S3c" style="min-height:44px;font-size:.95rem;padding:.2rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit;width:100%"></select><output id="S3co"></output></div>
+  <div class="ctrl"><label for="S3a">슬롯 1</label><select id="S3a" style="min-height:44px;font-size:.95rem;padding:.2rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit;width:100%"></select></div>
+  <div class="ctrl"><label for="S3b">슬롯 2</label><select id="S3b" style="min-height:44px;font-size:.95rem;padding:.2rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit;width:100%"></select></div>
+  <div class="ctrl"><label for="S3c">슬롯 3</label><select id="S3c" style="min-height:44px;font-size:.95rem;padding:.2rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit;width:100%"></select></div>
   <div class="btns">
     <button type="button" id="p3a">양성자 (u u d)</button>
     <button type="button" id="p3b">중성자 (u d d)</button>
@@ -715,7 +715,7 @@ function draw1(){
   var i=parseInt($('S1r').value,10),r=RX[i],Kin=val('S1K');
   var K=r.coll?Kin:0;
   $('S1K').disabled=!r.coll;
-  out('S1ro','');out('S1Ko',r.coll?fx(Kin,3)+' MeV':'0 (정지에서 붕괴)');
+  out('S1Ko',r.coll?fx(Kin,3)+' MeV':'0 (정지에서 붕괴)');
   var L=ledger(i,Kin);
   /* 막대 그림 */
   var mx=Math.max(L.EL,L.mR,1e-9)*1.04, PL=14, PW=W-PL-14;
@@ -736,7 +736,7 @@ function draw1(){
   x.strokeStyle=k.ax;x.lineWidth=1;x.beginPath();x.moveTo(PL,y1+bh+6);x.lineTo(PL,y2-fs-14);x.stroke();
   /* 읽기 칸 */
   var h='<div class="tbwrap"><table><tr><th class="l">줄</th><th class="l">처음</th><th class="l">나중</th><th>판정</th></tr>';
-  L.rows.forEach(function(w){h+='<tr><td class="l">'+w.n+'</td><td class="l">'+w.a+'</td><td class="l">'+w.b+'</td><td>'+(w.ok?'맞음':'<b style="color:var(--bad)">다름</b>')+'</td></tr>';});
+  L.rows.forEach(function(w){h+='<tr><td class="l"'+(w.n.replace(/<[^>]*>/g,'').length<=9?' style="white-space:nowrap"':'')+'>'+w.n+'</td><td class="l">'+w.a+'</td><td class="l">'+w.b+'</td><td>'+(w.ok?'맞음':'<b style="color:var(--bad)">다름</b>')+'</td></tr>';});
   h+='</table></div>';
   var bad=L.rows.filter(function(w){return !w.ok;}).map(function(w){return w.n.replace(/<[^>]*>/g,'').replace(/ \(.*\)/,'');});
   h+=row(L.all?'<b>판정</b> : 다섯 줄이 모두 맞습니다. 일어날 수 있는 반응입니다(필요 조건이 맞음).':'<b>판정</b> : 일어날 수 없는 반응입니다. 맞지 않는 줄 — <b>'+bad.join(', ')+'</b>.');
@@ -817,7 +817,7 @@ function info3(list){
 function draw3(){
   var g=G('c3',0.32,0.62,0,0),x=g.x,W=g.W,H=g.H,k=g.col,fs=g.fs;
   var list=qsel(),I=info3(list);
-  out('S3ao','');out('S3bo','');out('S3co','');
+  
   var cx=Math.round(W*0.34),cy=Math.round(H*0.46),R=Math.min(W*0.26,H*0.34);
   x.font=fs+'px '+FONT;x.textBaseline='alphabetic';
   x.save();x.setLineDash([6,5]);x.strokeStyle=k.ax;x.lineWidth=1.6;x.beginPath();x.arc(cx,cy,R,0,TAU);x.stroke();x.restore();

@@ -83,8 +83,11 @@ for(const f of files){
   if(opt.dark){ await ev(`localStorage.setItem('adp_theme','dark');localStorage.setItem('agentlab_theme','dark');1`); await load(url); }
   const rects=JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('math')].map((e,i)=>{const b=e.getBoundingClientRect();return {i,x:b.left+scrollX,y:b.top+scrollY,w:b.width,h:b.height}}))`));
   const items=[];
-  for(const r of rects){
-    if(r.w<2||r.h<2){ continue; }   // 접힌 팝업 등 보이지 않는 수식은 건너뜀
+  for(const r0 of rects){
+    if(r0.w<2||r0.h<2){ continue; }   // 접힌 팝업 등 보이지 않는 수식은 건너뜀
+    // 찍기 직전에 그 수식을 화면 안으로 굴리고 다시 잰다(늦게 붙는 상단바·지연 내용으로 위치가 밀려 잘린 시트가 나오던 것, 2026-12-09)
+    await ev(`document.querySelectorAll('math')[${r0.i}].scrollIntoView({block:'center'});1`); await new Promise(z=>setTimeout(z, items.length ? 150 : 900));
+    const r=JSON.parse(await ev(`(function(){const e=document.querySelectorAll('math')[${r0.i}];const b=e.getBoundingClientRect();return JSON.stringify({i:${r0.i},x:b.left+scrollX,y:b.top+scrollY,w:b.width,h:b.height})})()`));
     const pad=4;
     const clip={x:Math.max(0,r.x-pad),y:Math.max(0,r.y-pad),width:Math.min(r.w+2*pad,1100),height:Math.min(r.h+2*pad,500),scale:1};
     const s=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip});

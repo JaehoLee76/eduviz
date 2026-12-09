@@ -540,8 +540,8 @@ p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna m
 <p>둘째 쓰임은 압력의 차이로 흐름률을 읽는 것입니다. 실험 5 의 관처럼 넓은 곳과 좁은 곳에 압력 관을 세우고 두 물기둥의 높이 차 Δh 를 재면 흐름률 Q 를 계산할 수 있습니다. 수평한 관에서 베르누이 식은 P₁ − P₂ = ½ρ(v₂² − v₁²) 이고, 연속 방정식 v₁ = v₂ A₂÷A₁ 을 넣으면 v₂ 만 남습니다. 이런 관을 <b>벤투리 관</b>이라 부르고 흐름률을 재는 데 씁니다.</p>
 <div class="eq">
   <span class="eqlab">압력 차이로 흐름률을 읽는 식(수평한 관)</span>
-  <math display="block"><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>−</mo><msub><mi>P</mi><mn>2</mn></msub><mo>=</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>Δh</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>ρ</mi><mo>&#x2062;</mo><msup><msub><mi>v</mi><mn>2</mn></msub><mn>2</mn></msup><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><msub><mi>A</mi><mn>2</mn></msub></mrow><mrow><msub><mi>A</mi><mn>1</mn></msub></mrow></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></mrow></math>
-  <math display="block"><mrow><mi>Q</mi><mo>=</mo><msub><mi>A</mi><mn>2</mn></msub><mo>&#x2062;</mo><msqrt><mrow><mfrac><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>Δh</mi></mrow></mrow><mrow><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mfrac><mrow><msub><mi>A</mi><mn>2</mn></msub></mrow><mrow><msub><mi>A</mi><mn>1</mn></msub></mrow></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></mrow></mfrac></mrow></msqrt></mrow></math>
+  <math display="block"><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>−</mo><msub><mi>P</mi><mn>2</mn></msub><mo>=</mo><mi>ρ</mi><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>Δh</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x2062;</mo><mi>ρ</mi><mo>&#x2062;</mo><msup><msub><mi>v</mi><mn>2</mn></msub><mn>2</mn></msup><mo>&#x2062;</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mfrac><mrow><msub><mi>A</mi><mn>2</mn></msub></mrow><mrow><msub><mi>A</mi><mn>1</mn></msub></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>)</mo></mrow></mrow></math>
+  <math display="block"><mrow><mi>Q</mi><mo>=</mo><msub><mi>A</mi><mn>2</mn></msub><mo>&#x2062;</mo><msqrt><mrow><mfrac><mrow><mrow><mn>2</mn><mo>&#x2062;</mo><mi>g</mi><mo>&#x2062;</mo><mi>Δh</mi></mrow></mrow><mrow><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><msub><mi>A</mi><mn>2</mn></msub></mrow><mrow><msub><mi>A</mi><mn>1</mn></msub></mrow></mfrac></mstyle><mo>)</mo></mrow><mn>2</mn></msup></mrow></mrow></mfrac></mrow></msqrt></mrow></math>
   <span class="note"><span style="display:block">Δh 는 두 압력 관의 물기둥 높이 차입니다. 첫 줄의 둘째 등호는 베르누이 식에 v₁ = v₂ A₂÷A₁(연속 방정식)을 넣어 얻습니다.</span></span>
 </div>
 <p>실험 5 의 마지막 줄이 이 식으로 구한 Q 를 처음 Q 와 견줍니다. 이 식은 베르누이 식(점성 없음)의 값이어서, 실제 벤투리 관은 점성과 관 벽의 효과를 보정해서 씁니다.</p>
@@ -741,7 +741,7 @@ function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0
     if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
     o.draw();me.raf=requestAnimationFrame(me.tick);};
   this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
-  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.once=function(){var n=(o.frame||FRAME_STEPS)*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
   this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
   var el=$(o.canvas);
   if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
@@ -1143,7 +1143,7 @@ wireBtns(S4,['p4a','p4b','p4c','p4d'],F4reset,F4def);F4reset();
 bindIn(['Q5','a5','z5'],draw5);
 $('p5d').addEventListener('click',function(){setv('Q5',D5.Q);setv('a5',D5.a);setv('z5',D5.z);draw5();});
 bindIn(['h6','q6'],function(){F6reset();draw6();});
-var S6=new Sim({canvas:'c6',step:F6step,draw:draw6});
+var S6=new Sim({canvas:'c6',step:F6step,draw:draw6,frame:5});
 function F6def(){setv('h6',D6.h);setv('q6',D6.r);}
 wireBtns(S6,['p6a','p6b','p6c','p6d'],F6reset,F6def);F6reset();
 bindIn(['F7','k7','m7'],function(){F7reset();draw7();});

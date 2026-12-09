@@ -43,11 +43,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 mkdirSync(OUT, { recursive: true });
 
 /* 프로필을 매번 비운다 — 남아 있으면 서비스워커 캐시가 옛 페이지를 내어 줘 수정 전 화면을 검사하게 된다. */
-rmSync('/tmp/uicheck-profile', { recursive: true, force: true });
+const PROF = '/tmp/uicheck-profile-' + DBG;   // 포트마다 따로(병렬 실행끼리 ENOTEMPTY 충돌 방지, 2026-12-09)
+rmSync(PROF, { recursive: true, force: true });
 const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' });
 const chrome = spawn(CHROME, [
   '--headless=new', `--remote-debugging-port=${DBG}`, '--disable-gpu', '--no-first-run',
-  '--no-default-browser-check', '--user-data-dir=/tmp/uicheck-profile', 'about:blank',
+  '--no-default-browser-check', '--user-data-dir=' + PROF, 'about:blank',
 ], { stdio: 'ignore' });
 const bye = () => { try{ server.kill(); }catch{} try{ chrome.kill(); }catch{} };
 process.on('exit', bye); process.on('SIGINT', () => { bye(); process.exit(130); });
