@@ -1,0 +1,1000 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>모델 평가 — 무엇을 틀렸고, 그 점수를 얼마나 믿을 수 있나 · 4장 · AI 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="정확도가 같아도 다른 모델임을 혼동행렬로 보이고, 정밀도·재현율·F1 과 ROC·AUC 로 임계값을 정하기 전에 견주고, 편향과 분산으로 복잡한 모델이 새 자료에서 나빠지는 까닭을 가르고, 교차검증으로 점수의 흔들림을 줄이는 인공지능 4장">
+<meta name="theme-color" content="#127f86">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#127f86; --accent2:#1ea3ab; --accent-ink:#ffffff;
+  --ink:#1b2e30; --soft:#587174; --paper:#f5fbfb; --card:#ffffff;
+  --rule:#d4e8e9; --code:#ecf6f6; --tint:#e3f4f5;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#127f86; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6a8588; --gr:#e1eff0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
+  --ink:#e6f3f4; --soft:#9ab4b7; --paper:#0e1517; --card:#152023;
+  --rule:#28393c; --code:#101a1c; --tint:#1a2a2d;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fe3e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa5a8; --gr:#1f3135;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
+  --ink:#e6f3f4; --soft:#9ab4b7; --paper:#0e1517; --card:#152023;
+  --rule:#28393c; --code:#101a1c; --tint:#1a2a2d;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fe3e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa5a8; --gr:#1f3135;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1519;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+.tri{display:grid;gap:.5rem;grid-template-columns:repeat(3,1fr);margin:.8rem 0}
+.tri>div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:.6rem .75rem;font-size:.9rem}
+.tri b.h{display:block;color:var(--accent);margin-bottom:.15rem}
+@media(max-width:640px){.tri{grid-template-columns:1fr}}
+.mini td.l,.mini th.l{white-space:nowrap}
+.cm{width:auto;min-width:60%;margin:.6rem 0}.cm th{background:var(--code);color:var(--ink)}.cm td{font-size:1rem}
+.cm td.g{background:color-mix(in srgb,var(--good) 14%,transparent)}.cm td.b{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+details.data{margin:.5rem 0;font-size:.9rem}details.data summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+tr.cur td{background:var(--tint);font-weight:700}
+.btns button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--tint)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">인공지능 4장 · 모델 평가</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">AI LAB · 4장 모델 평가</p>
+  <h1>모델 평가 — 무엇을 틀렸고, 그 점수를 얼마나 믿을 수 있나</h1>
+  <p class="goal">정확도 80 % 인 모델과 정확도 80 % 인 다른 모델은 같은 모델일까요? 모델을 하나로 고르기 전에, 임계값을 정하기 전에 모델끼리 견주려면 무엇을 봐야 할까요? 복잡한 모델은 왜 새 자료에서 다시 나빠질까요? 그리고 자료가 한 벌뿐일 때 그 점수를 어디까지 믿을 수 있을까요? 3장 끝에서 「정확도는 속을 수 있다」고 적어 두었습니다. 이 장은 그 속임수를 하나씩 세어 보고, 틀린 것을 종류별로 나누고, 점수 자체가 얼마나 흔들리는지를 잽니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 장은 중학교 수준의 수학(일차함수, 좌표, 거듭제곱, 평균)이면 읽을 수 있고, 미분 기호는 쓰지 않습니다.<br>
+  <b>읽기 전 약속.</b> §1~§3 의 자료는 가상의 환자 100명입니다. 두 가지 검사 값 x₁(검사 A), x₂(검사 B)를 0~1 로 눈금을 맞춰 두었고(2장의 스케일링과 같은 목적), 라벨은 질환이 있으면 1, 없으면 0 입니다. 이 가운데 60명(훈련 데이터)으로 3장의 로지스틱 회귀를 학습시키고, 나머지 40명(검증 데이터)으로 점수를 잽니다. §4~§5 는 다른 자료로, 숨은 곡선에 잡음을 얹어 만든 점들입니다. 0~3장에서 온 낱말(훈련·검증·시험 데이터, 정확도, 기본 정확도, 시그모이드, 확률 p, 직선값 z, 크로스엔트로피, 다항식·차수, 과적합·과소적합, 잡음, 표준편차, 한 걸음 규칙)은 뜻을 다시 풀지 않고 씁니다.<br>
+  <b>새 낱말은 <span id="nWords"></span>개입니다.</b> 아래 표의 낱말 말고 이 장에서 새로 이름을 붙이는 낱말은 없습니다.
+  <div class="tbwrap"><table class="mini" id="wordTbl"></table></div>
+  <b>학습 동선.</b> 0장~3장을 거친 다음이 이 장이고, 이 장 다음은 5장 「k-NN, 결정트리, SVM, k-평균, PCA」입니다. §1~§3 은 「틀린 것을 종류별로 세고 임계값과 상관없이 견주기」, §4~§5 는 「점수가 흔들리는 까닭과 흔들림을 줄이는 법」, §6 은 정리입니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">정확도가 같은 두 θ 에서 오류의 종류가 다른 것을 보고, 네 칸(혼동행렬)을 세웁니다</td><td class="l">임계값 θ</td></tr>
+<tr><td>§2</td><td class="l">네 칸에서 정밀도·재현율을 뽑고 F1 로 합친 뒤, 놓침과 헛경보의 대가로 θ 를 고릅니다</td><td class="l">θ, 놓침의 대가 m</td></tr>
+<tr><td>§3</td><td class="l">θ 를 정하기 전에 점수 자체를 견주는 ROC 곡선과 AUC 를 만듭니다</td><td class="l">θ, 견줄 점수 고르기</td></tr>
+<tr><td>§4</td><td class="l">복잡한 모델이 새 자료에서 나빠지는 까닭을 편향과 분산으로 가릅니다</td><td class="l">차수 d, 자료 수 n</td></tr>
+<tr><td>§5</td><td class="l">자료가 한 벌뿐일 때 점수의 흔들림을 재고, 교차검증으로 줄입니다</td><td class="l">조각 수 k, 나누는 방법, 차수</td></tr>
+<tr><td>§6</td><td class="l">이 장의 지위를 가르고, 처음 물음에 답한 뒤 5장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§7</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>정확도가 같아도 같은 모델이 아니다 — 혼동행렬</h2>
+<div class="bridge">3장은 맞힌 수를 전체 수로 나눈 정확도로 모델을 쟀고, 끝에서 「그 값만 보면 속을 수 있다」고 적었습니다. 이 절은 그 속임수가 어디서 생기는지를 사람 한 명 한 명을 세어 보며 찾습니다.</div>
+<p>가상의 환자 100명이 두 가지 검사를 받았습니다. 60명의 표로 3장과 같은 모델을 학습시켰습니다. 입력이 둘이므로 직선값은 z = w₁·x₁ + w₂·x₂ + b 이고 확률은 p = σ(z) 입니다. 3장과 같은 한 걸음 규칙(학습률 η = 3, 시작은 w₁ = w₂ = b = 0, 3000 걸음)을 훈련 60명에 쓰면 w₁ = <b id="n0w1"></b>, w₂ = <b id="n0w2"></b>, b = <b id="n0b"></b> 가 나옵니다. 이 모델이 한 번도 본 적 없는 검증 40명 가운데 질환이 있는 사람은 <b id="n0pos"></b>명, 없는 사람은 <b id="n0neg"></b>명입니다. 질환이 있는 환자는 훈련 60명 가운데서는 <b id="n0trpos"></b>명이었습니다.</p>
+<div class="qna" data-q="검증 40명의 표 (검사 값, 실제 라벨, 모델이 낸 확률 p)" data-label="📋 검증 40명의 표"><div class="tbwrap"><table class="mini" id="tblEv"></table></div></div>
+<div class="qna" data-q="훈련 60명의 표 (검사 값, 실제 라벨)" data-label="📋 훈련 60명의 표"><div class="tbwrap"><table class="mini" id="tblTr"></table></div></div>
+<p>3장에서는 p 가 0.5 이상이면 합격이라 답했습니다. 이 0.5 를 움직일 수 있는 수로 보고 <b>임계값</b>(threshold)이라 부릅니다. 3장의 합격선과 같은 역할이고 같은 기호 θ 를 쓰되, 단위가 점수가 아니라 확률입니다. 이 장에서 모델은 <b>p 가 θ 이상이면 「양성」이라 답하고, 미만이면 「음성」이라 답합니다.</b></p>
+<p>여기서 <b>양성</b>(positive)은 모델이 찾아내려는 쪽, <b>음성</b>(negative)은 그 반대쪽을 가리키는 이름표입니다. 이 자료에서는 질환이 있는 쪽이 양성입니다. 양성이 「좋은 것」이라는 뜻이 아니라 찾는 대상에 붙인 이름입니다(약속).</p>
+<p>이제 정확도가 무엇을 한 숫자로 뭉쳤는지 봅니다. 모델이 틀리는 길은 두 가지입니다. 실제로 질환이 있는 사람에게 「없다」고 답하는 길과, 없는 사람에게 「있다」고 답하는 길입니다. 정확도는 이 둘을 같은 한 칸에 넣습니다. 현실에서 두 실수의 대가는 대개 같지 않은데(§2 에서 숫자로 다룹니다), 한 숫자로 뭉치면 어느 쪽을 틀렸는지 알 수 없습니다. 그래서 사람마다 (실제 답, 모델의 답) 두 가지를 짝지어 네 가지 중 하나로 가릅니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이름</th><th>실제</th><th>모델의 답</th><th>답이</th><th class="l">뜻</th></tr>
+<tr><td class="l">참 양성 (TP)</td><td>양성</td><td>양성</td><td>맞음</td><td class="l">환자를 찾아냈다</td></tr>
+<tr><td class="l">거짓 음성 (FN)</td><td>양성</td><td>음성</td><td>틀림</td><td class="l">환자를 놓쳤다</td></tr>
+<tr><td class="l">거짓 양성 (FP)</td><td>음성</td><td>양성</td><td>틀림</td><td class="l">정상인에게 헛경보를 냈다</td></tr>
+<tr><td class="l">참 음성 (TN)</td><td>음성</td><td>음성</td><td>맞음</td><td class="l">정상을 정상이라 했다</td></tr>
+</table></div>
+<p>이름은 규칙대로 읽으면 됩니다. 앞 글자(참·거짓)는 <b>모델의 답이 맞았는지</b>, 뒤 글자(양성·음성)는 <b>모델이 뭐라고 답했는지</b>입니다. TP·FN·FP·TN 은 영어 이름(true/false positive/negative)의 머리글자입니다. 이 네 숫자를 2 × 2 표로 놓은 것이 <b>혼동행렬</b>(confusion matrix)입니다. 모델이 어느 쪽과 어느 쪽을 혼동했는지를 보여 주는 표입니다. 이 장은 행을 실제, 열을 모델의 답으로 놓습니다(책마다 놓는 방향이 다른 약속입니다). 네 수를 더하면 언제나 검증 자료 전체 40 이고, 정확도는 (TP + TN) ÷ 40 입니다. 3장의 정의와 같은 식을 이름만 바꿔 쓴 것입니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 임계값 θ 를 옮기며 네 칸 채우기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>θ 0.5 에서 시작합니다. 점 그림에서 오른쪽(p ≥ θ)은 모델이 「양성」이라 답하는 쪽입니다. 위 줄은 실제 양성, 아래 줄은 실제 음성이고, 주황 고리는 답이 틀린 사람입니다. 고리 친 점을 세어 읽기 칸의 FN·FP 와 맞는지 확인하세요.</li>
+      <li>θ 를 0.05 에서 0.95 까지 천천히 올려 보세요. 오른쪽 영역이 좁아지며 TP·FP 가 함께 줄고, FN 은 늘어납니다. 정확도는 어디서 가장 높습니까?</li>
+      <li>아래 두 단추는 정확도가 같은 두 θ 로 옮겨 줍니다. 정확도 숫자는 그대로인데 FN 과 FP 는 어떻게 바뀝니까?</li>
+    </ol></div>
+  <canvas id="cv1" aria-label="모델이 낸 확률 p 에 따라 검증 환자 40명을 점으로 놓은 그림. 위 줄은 실제 양성, 아래 줄은 실제 음성. 임계값 세로 점선 오른쪽은 양성이라 답하는 영역이고, 틀린 점에는 주황 고리가 둘러진다"></canvas>
+  <div class="ctrl"><label for="s1th">임계값 θ</label><input type="range" id="s1th" min="0.05" max="0.95" step="0.05" value="0.5"><output id="s1tho"></output></div>
+  <div class="btns"><button type="button" id="b1a"></button><button type="button" id="b1b"></button><button type="button" id="b1rs">처음 값으로 (θ 0.5)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>실제 양성</span>
+    <span><span class="sw" style="background:var(--p)"></span>실제 음성</span>
+    <span><span class="sw" style="background:var(--r)"></span>주황 고리 = 모델이 틀린 사람</span>
+    <span><span class="sw" style="background:var(--d)"></span>점선 = 임계값 θ</span>
+  </div>
+  <div class="tbwrap"><table class="cm" id="cm1"></table></div>
+  <div class="read" id="r1"></div>
+  <p class="where">네 칸은 점 그림의 네 구역(실제 양성·음성 두 줄 × θ 의 왼쪽·오른쪽)을 센 수입니다. 정확도 칸의 식은 읽기 칸의 네 수로 다시 계산한 값입니다.</p>
+</div>
+
+<p>실험 1 에서 손에 쥘 것은 둘입니다. 하나는 θ 를 올리면 양성이라 답하는 사람이 늘지 않으므로 TP + FP 는 줄거나 같고 FN + TN 은 늘거나 같다는 것(정의에서 따라 나오는 결과)입니다. 다른 하나는 <span id="n1a_th"></span> 와 <span id="n1b_th"></span> 에서 정확도가 똑같이 <b id="n1_acc"></b> % 인데 앞 θ 에서는 놓친 환자가 <span id="n1a_fn"></span>명·헛경보가 <span id="n1a_fp"></span>명이고 뒤 θ 에서는 놓친 환자가 <span id="n1b_fn"></span>명·헛경보가 <span id="n1b_fp"></span>명이라는 것입니다. 이 자료에서 θ 를 0.05 간격으로 훑어 찾은, 정확도가 같으면서 놓친 환자 수의 차이가 가장 큰 두 자리입니다. 한 숫자가 이 차이를 지웁니다. 또한 검증 40명 가운데 질환이 없는 사람이 <span id="n1base_n"></span>명이므로, 규칙 없이 「전부 음성」이라 답해도 정확도가 <b id="n1base"></b> % 입니다(3장의 기본 정확도). 정확도는 이 값과 견줘야 읽힙니다.</p>
+<div class="qna" data-q="왜 질환이 있는 쪽을 「양성」이라 부르나요? 좋은 쪽이 양성 아닌가요?">일상에서는 「양성」이 좋은 결과처럼 들리지만, 검사에서는 「찾던 것이 검출됐다」는 뜻으로 씁니다. 병원 검사에서 양성이 나왔다는 말은 질환의 신호가 잡혔다는 뜻입니다. 그래서 이 책도 찾으려는 쪽을 양성이라 부릅니다. 스팸 메일을 찾는 모델이면 스팸 쪽이 양성입니다. 어느 쪽을 양성으로 정하느냐는 약속이고, 바꾸면 TP·TN·FP·FN 의 이름이 서로 맞바뀝니다.</div>
+<p>그런데 이 두 θ 중 어느 쪽이 더 나은 모델인가는 정확도로는 말할 수 없습니다. 환자를 놓친 쪽과 정상인에게 헛경보를 낸 쪽 가운데 무엇이 더 아픈지를 가르는 잣대가 있어야 합니다. 다음 절은 네 칸에서 그 잣대 두 개를 뽑습니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>네 칸에서 뽑는 두 물음 — 정밀도와 재현율, 그리고 F1</h2>
+<div class="bridge">§1 은 정확도가 같은 두 자리에서 오류의 종류가 달랐습니다. 이번 절은 오류의 종류를 가르는 잣대 둘을 세우고, 그 둘을 한 숫자로 합칠 때 생기는 문제를 봅니다.</div>
+<p>환자의 처지에서 던질 수 있는 물음이 둘입니다.</p>
+<p><b>1) 모델이 「양성」이라고 답한 사람들 가운데, 진짜 양성은 몇 % 입니까?</b> 모델의 양성 답을 얼마나 믿을 수 있느냐는 물음입니다. 분모는 양성이라 답한 사람 TP + FP 입니다. 이 비율이 <b>정밀도</b>(precision)입니다.</p>
+<p><b>2) 진짜 양성인 사람들 가운데, 몇 %를 찾아냈습니까?</b> 환자를 얼마나 놓치지 않았느냐는 물음입니다. 분모는 실제 양성인 사람 TP + FN 입니다. 이 비율이 <b>재현율</b>(recall)입니다.</p>
+<div class="eq">
+  <span class="eqlab">정밀도와 재현율</span>
+  <math display="block"><mrow><mtext>정밀도</mtext><mo>=</mo><mfrac><mtext>TP</mtext><mrow><mtext>TP</mtext><mo>+</mo><mtext>FP</mtext></mrow></mfrac><mspace width="2.5em"/><mtext>재현율</mtext><mo>=</mo><mfrac><mtext>TP</mtext><mrow><mtext>TP</mtext><mo>+</mo><mtext>FN</mtext></mrow></mfrac></mrow></math>
+  <span class="note">둘 다 TP 를 분자로 하고, 분모만 다릅니다. 양성이라 답한 사람이 한 명도 없으면 정밀도의 분모가 0 이라 값을 정할 수 없고, 화면에는 「—」로 적습니다.</span>
+</div>
+<p>두 분모가 다른 점에 주목하세요. 재현율의 분모 TP + FN 은 실제 양성의 수라서 θ 를 어디에 두든 12 로 고정입니다. θ 를 올리면 양성이라 답하는 사람이 줄고, 줄어든 만큼 TP 는 줄거나 같으니 <b>재현율은 늘지 않습니다</b>(결과). 정밀도는 분자 TP 도 분모 TP + FP 도 함께 줄어서, 빠지는 사람이 대부분 정상이면 오르고 환자이면 내립니다. 어느 쪽으로 갈지는 자료가 정합니다. 실험 2 는 이 말들을 θ 를 훑으며 하나씩 확인합니다.</p>
+<p>두 잣대를 하나로 합쳐 「이 모델은 몇 점」이라고 말하고 싶어집니다. 가장 먼저 떠오르는 합치기는 평균 (정밀도 + 재현율) ÷ 2 입니다. 그런데 <b>θ 를 0 가까이 내려 모두를 「양성」이라 답하는 모델</b>을 생각해 보세요. 환자를 하나도 놓치지 않으니 재현율은 1 입니다. 정밀도는 양성이라 답한 40명 중 환자 <span id="n2_pos"></span>명이므로 <span id="n2_allP"></span> 입니다. 산술평균은 <b id="n2_arith"></b> 로 나쁘지 않은 점수처럼 보이는데, 이 모델은 아무것도 가려내지 않습니다. 한쪽이 낮으면 점수도 낮게 끌어내리는 평균이 필요합니다. 두 수 가운데 작은 쪽을 그대로 점수로 삼는 길(min(P, R))도 이 요구는 채웁니다. 그런데 min 은 큰 쪽이 얼마나 좋은지를 전혀 보지 않습니다. 가정한 숫자로 두 모델을 견줘 봅니다. 정밀도 <span id="n2_m1P"></span>·재현율 <span id="n2_m1R"></span> 인 모델과 정밀도 <span id="n2_m2P"></span>·재현율 <span id="n2_m2R"></span> 인 모델은 min 이 둘 다 <span id="n2_m1min"></span> 로 같습니다. 앞쪽은 정밀도가 더 높고 재현율은 같으니 뒤쪽보다 나쁠 이유가 없는데 min 은 둘을 구별하지 못합니다. 작은 쪽을 가장 크게 반영하면서도 큰 쪽의 변화도 점수에 담는 평균이 <b>조화평균</b>(harmonic mean)이고, 두 수의 역수의 평균의 역수입니다. 두 수 P, R 의 조화평균은 2PR ÷ (P + R) 이고, 이것이 <b>F1</b> 입니다. 위 두 모델의 F1 은 각각 <b id="n2_m1F"></b> 와 <b id="n2_m2F"></b> 로 갈립니다. 조화평균을 고른 것은 이런 성질 때문에 사람들이 정한 약속이고, 다른 평균이 틀렸다는 뜻은 아닙니다.</p>
+<p>이 평균이 얼마나 벌주는지를 숫자로 봅니다. 두 수가 가까우면 산술평균과 거의 같고, 벌어질수록 작은 쪽으로 끌려 내려갑니다. 위의 「모두 양성」 모델은 F1 이 <b id="n2_allF"></b> 로 산술평균 <span id="n2_arith2"></span> 의 <span id="n2_allRatio"></span> % 이고, 이 장의 θ 0.5 모델은 두 수가 가깝기 때문에 F1 이 산술평균의 <span id="n2_defRatio"></span> % 입니다. 한쪽이 아주 낮은 경우는 아래 표에서 봅니다. 앞의 세 줄은 이 자료의 실제 θ 에서 센 값이고, 마지막 줄은 위에서 가정한 두 모델 중 정밀도가 높은 쪽입니다.</p>
+<div class="tbwrap"><table class="mini" id="tblF1"></table></div>
+<div class="eq">
+  <span class="eqlab">F1 — 정밀도와 재현율의 조화평균</span>
+  <math display="block"><mrow><mi>F1</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>P</mi><mi>R</mi></mrow><mrow><mi>P</mi><mo>+</mo><mi>R</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mtext>TP</mtext></mrow><mrow><mn>2</mn><mtext>TP</mtext><mo>+</mo><mtext>FP</mtext><mo>+</mo><mtext>FN</mtext></mrow></mfrac></mrow></math>
+  <span class="note">P 는 정밀도, R 은 재현율입니다. 둘째 줄은 P 와 R 에 위 식을 넣고 분자와 분모에 (TP + FP)(TP + FN) ÷ TP 를 곱해 정리한 같은 값입니다. 읽기 칸에서 두 식으로 센 값을 견줍니다.</span>
+</div>
+<p>지위를 가르면 이렇습니다. F1 의 정의는 사람이 정한 약속이고, 「한쪽만 높은 모델에 낮은 점수를 준다」는 성질은 조화평균의 식에서 따라 나오는 결과입니다. 둘을 같은 무게로 보는 것이 옳으냐는 약속의 몫이고(재현율을 더 중시하는 가중 평균들도 쓰입니다), 자료가 정해 주지 않습니다.</p>
+<p>이제 θ 를 어디에 둘지가 남습니다. 정확도가 가장 높은 θ, F1 이 가장 높은 θ 가 같을 이유는 없습니다. 어느 θ 가 맞는지는 숫자 두 개로 정해집니다. <b>환자를 놓친 실수 1건의 대가</b>와 <b>정상인에게 헛경보를 낸 실수 1건의 대가</b>입니다. 이 대가는 모델도 자료도 알려 주지 않고 사람이 상황에서 정합니다(약속). 헛경보 1건의 대가를 1 로 두고 놓침 1건의 대가를 m 이라 하면, θ 에서의 총 대가는 m × FN + FP 입니다. 실험 2 는 m 을 움직여 총 대가가 가장 낮은 θ 가 어떻게 따라 움직이는지 보입니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · θ 를 훑으며 네 잣대를 읽고, 대가로 θ 고르기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>θ 를 0.05 에서 0.95 까지 올려 보세요. 재현율(초록)은 내려가기만 하고 올라가는 곳이 없습니다. 정밀도(금색)는 오르내립니다. 읽기 칸의 「θ 를 한 칸 올렸을 때」 줄이 그 칸 수를 셉니다.</li>
+      <li>그래프 위쪽의 ▼ 표시는 격자(0.05 간격)에서 F1 이 가장 큰 θ, 정확도가 가장 큰 θ, 총 대가가 가장 작은 θ 입니다. 세 표시가 같은 곳에 있습니까?</li>
+      <li>놓침의 대가 m 을 1 로 두면 총 대가가 무엇과 같아집니까? 읽기 칸의 「틀린 사람 수」와 견주세요. 이어서 m 을 5, 10, 20 으로 올리면 대가가 가장 낮은 θ 가 어느 쪽으로 움직입니까?</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="임계값 θ 에 따른 정확도, 정밀도, 재현율, F1 곡선. 지금 θ 의 세로선과 점, 위쪽에 F1 최대, 정확도 최대, 총 대가 최소 θ 의 표시"></canvas>
+  <div class="ctrl"><label for="s2th">임계값 θ</label><input type="range" id="s2th" min="0.05" max="0.95" step="0.05" value="0.5"><output id="s2tho"></output></div>
+  <div class="ctrl"><label for="s2m">놓침 1건의 대가 m (헛경보 1건 = 1)</label><input type="range" id="s2m" min="1" max="20" step="1" value="5"><output id="s2mo"></output></div>
+  <div class="btns"><button type="button" id="b2rs">처음 값으로 (θ 0.5, m 5)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>정확도</span>
+    <span><span class="sw" style="background:var(--d)"></span>정밀도</span>
+    <span><span class="sw" style="background:var(--good)"></span>재현율</span>
+    <span><span class="sw" style="background:var(--p)"></span>F1</span>
+    <span>▼ 금색 = F1 최대, ▼ 파랑 = 정확도 최대, ▼ 주황 = 총 대가 최소</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">곡선의 점은 θ 를 0.05 씩 옮긴 19 칸입니다. 정밀도는 양성이라 답한 사람이 없는 칸에서 정할 수 없어 그 칸은 비워 둡니다. 동률일 때는 가장 낮은 θ 를 고릅니다(약속). 대가 m 은 사람이 정하는 가정이지 자료가 말해 주는 값이 아닙니다.</p>
+</div>
+
+<p>실험에서 확인한 것을 한 줄로 모으면, <b>정확도·정밀도·재현율은 같은 네 칸을 세 방향에서 센 값이고, 어느 θ 가 좋은지는 자료가 아니라 대가가 정한다</b>는 것입니다. m 이 1 이면 총 대가가 곧 틀린 사람 수이므로 대가가 가장 낮은 자리는 정확도가 가장 높은 자리와 같은 양을 센 결과입니다. 환자를 놓치는 것이 훨씬 아픈 일(m 이 큼)이면 θ 를 낮추어 재현율을 지키고 헛경보를 감수하는 쪽으로 옮겨 가고, 헛경보가 더 아프면 반대입니다. 이 θ 의 선택은 사람의 몫입니다.</p>
+<p>한 가지를 짚어 둡니다. 위 θ(F1 이 가장 큰 θ, 총 대가가 가장 작은 θ)는 모두 같은 검증 40명으로 골랐고, 그 θ 의 점수도 같은 40명으로 읽었습니다. 1장은 검증 점수로 무언가를 고르기 시작하면 그 검증 점수는 조금 낙관적이 된다고 했고, 이 장의 θ 선택도 거기에 걸립니다. 얼마나 낙관적인지 재 봅니다. 40명을 환자와 정상인의 비율을 지켜 20명씩 둘로 나눕니다(환자 <span id="n2s_hp"></span>명, 정상인 <span id="n2s_hn"></span>명). 한쪽에서 F1 이 가장 큰 θ 를 고르고, 그 θ 의 F1 을 고른 쪽과 다른 쪽에서 각각 읽습니다. 나누는 방법을 <span id="n2s_N"></span>가지로 바꾸고 고르는 쪽과 읽는 쪽을 서로 바꿔 모두 <span id="n2s_N2"></span>번을 해서 평균하면 고른 쪽의 F1 은 <b id="n2s_sel"></b>, 다른 쪽의 F1 은 <b id="n2s_oth"></b> 이고, <span id="n2s_N2b"></span>번 중 <span id="n2s_cnt"></span>번은 고른 쪽이 더 높았습니다. 고른 자료에서 잰 점수가 새 자료의 점수보다 평균적으로 높다는 뜻입니다(이 자료에서 센 값).</p>
+<p>그러면 실무에서는 어느 자료로 무엇을 합니까? 자료를 세 갈래로 나눕니다. 훈련 자료로 모델(w, b)을 학습하고, 검증 자료로 θ 와 m 같은 선택을 하고, 선택이 끝난 뒤 한 번도 보지 않은 시험 자료로 최종 점수를 한 번만 잽니다. 이 장은 환자가 12명뿐이라 시험 자료를 따로 떼면 남는 환자가 더 적어 점수가 더 흔들리므로, 검증 40명으로 선택과 점수를 함께 말했습니다. 그래서 §2 의 숫자는 「이 40명에서 이 θ 가 내는 값」이지 새 환자에게서의 성능이 아닙니다. 환자가 12명이면 환자 한 명을 더 찾을 때마다 재현율이 1 ÷ 12 = <span id="n2_one"></span> 씩 뜁니다. θ 0.5 의 TP <span id="n2_tp0"></span> 이 하나만 늘어도 재현율은 <span id="n2_rec0"></span> 에서 <span id="n2_rec1"></span> 로 오릅니다. 크게 흔들리는 숫자라는 점을 기억해 두세요.</p>
+<div class="qna" data-q="재현율을 다른 책에서는 TPR 이라고도 부르던데, 같은 건가요?">같은 수입니다. 재현율 = TP ÷ (TP + FN) 을 어떤 책은 참 양성률(true positive rate, TPR)이라 부르고, 의료 쪽에서는 민감도(sensitivity)라 부르기도 합니다. 이 장에서는 한 낱말 한 뜻을 지키려고 「재현율」 하나로만 씁니다. 다른 책을 볼 때 이 세 이름이 같은 수를 가리킨다는 것만 알아 두면 됩니다.</div>
+<p>그런데 θ 를 하나로 정해야만 이 숫자들이 나옵니다. 모델 두 개를 견주려는 때에는 θ 를 아직 못 정했거나, 각자 다른 θ 에서 쓸 수도 있습니다. 한 θ 에서 이긴 모델이 다른 θ 에서도 이길까요? 다음 절은 θ 를 정하지 않은 채 점수 자체를 견주는 길이고, 이 물음의 답(항상은 아닙니다)도 거기서 실제 곡선으로 보입니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>임계값을 정하기 전에 견주기 — ROC 곡선과 AUC</h2>
+<div class="bridge">§2 의 숫자들은 θ 하나를 고정해야 나왔습니다. 이번 절은 θ 를 모든 값으로 돌려 한 장의 그림으로 만들고, 그 그림 아래의 넓이로 점수 자체의 분리력을 한 숫자에 담습니다.</div>
+<p>막힘부터 보겠습니다. 점수를 내는 방법 둘(예를 들어 두 모델)을 견주려는데, 고른 θ 에 따라 이기는 쪽이 달라질 수 있습니다. θ 하나로 견주면 그 θ 에 유리한 쪽이 이길 수 있으니, 모든 θ 에서 한꺼번에 봐야 합니다. 그래서 θ 를 가장 높은 값에서 가장 낮은 값까지 쓸어내리며, 각 θ 에서 두 수를 한 점으로 찍습니다. 하나는 §2 의 재현율, 다른 하나는 새로 이름 붙이는 <b>거짓 양성률</b>(false positive rate)입니다.</p>
+<div class="eq">
+  <span class="eqlab">거짓 양성률 — 정상인 가운데 헛경보를 받은 비율</span>
+  <math display="block"><mrow><mtext>거짓 양성률</mtext><mo>=</mo><mfrac><mtext>FP</mtext><mrow><mtext>FP</mtext><mo>+</mo><mtext>TN</mtext></mrow></mfrac></mrow></math>
+  <span class="note">분모 FP + TN 은 실제 음성의 수이므로 θ 와 상관없이 고정입니다(이 자료에서 28). 재현율의 분모가 실제 양성의 수(12)로 고정인 것과 짝입니다.</span>
+</div>
+<p>θ 가 가장 높으면 아무도 양성이라 답하지 않으니 점은 (거짓 양성률 0, 재현율 0) 입니다. θ 가 가장 낮으면 모두를 양성이라 답하니 (1, 1) 입니다. 그 사이 점들을 이은 선이 <b>ROC 곡선</b>(ROC curve)입니다. 읽는 법은 간단합니다. 오른쪽 위 대각선은 환자에게도 정상인에게도 같은 비율로 양성이라 답하는 동전 던지기이고, 곡선이 대각선에서 <b>왼쪽 위 모서리</b>(헛경보 없이 환자를 다 찾는 자리)에 가까울수록 점수가 환자와 정상을 잘 갈라 놓은 것입니다.</p>
+<p>곡선이 얼마나 모서리에 붙었는지를 한 숫자로 말하려면 곡선 아래의 넓이를 잽니다. 이것이 <b>AUC</b>(area under the curve)입니다. 곡선은 점 사이를 선으로 이은 계단 모양이므로, 이웃한 두 점 사이를 사다리꼴로 보고 넓이를 더합니다. 대각선 아래는 정사각형의 절반이라 0.5 이고, 모서리에 완전히 붙은 곡선은 1 입니다.</p>
+<p>AUC 에는 다른 얼굴이 하나 있습니다. <b>양성 한 명과 음성 한 명을 하나씩 짝지어 점수를 견줄 때, 양성의 점수가 더 높은 짝의 비율</b>(점수가 같으면 반 짝으로 셉니다)과 같습니다. 그 까닭은 이렇습니다. θ 를 낮추며 점수 순서대로 한 사람씩 양성 쪽으로 넘기면, 음성이 한 명 넘을 때 곡선은 오른쪽으로 (1 ÷ 음성 수) 만큼 가고, 양성이 한 명 넘을 때는 위로 (1 ÷ 양성 수) 만큼 갑니다. 음성이 넘는 그 순간 곡선의 높이는 「그 음성보다 점수가 높아서 이미 넘은 양성의 비율」입니다. 곡선 아래 넓이는 음성마다 이 높이를 모아 평균한 값이니, 곧 짝 비교의 비율입니다(결과). 실험 3 은 이 두 길로 센 값이 같은지 확인합니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · θ 를 쓸어내려 ROC 곡선 만들고 AUC 읽기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음에는 §1 모델이 낸 확률 p 를 점수로 씁니다. θ 막대를 움직이면 금색 점이 곡선 위를 미끄러집니다. 그 점의 가로·세로가 읽기 칸의 거짓 양성률·재현율과 같은지 확인하세요. 곡선 모양과 AUC 는 θ 와 상관없이 그대로입니다.</li>
+      <li>읽기 칸에서 사다리꼴로 구한 AUC 와 짝으로 센 AUC 를 견주세요. 서로 다른 계산으로 같은 값이 나옵니다.</li>
+      <li>점수를 「검사 A 만」, 「검사 B 만」으로 바꿔 모델 p 의 곡선과 견주세요. 두 검사를 함께 쓴 점수가 한 검사만 쓴 점수보다 높습니까? 「무작위 점수」는 라벨과 무관한 점수입니다. 「다른 무작위 점수 뽑기」를 눌러 곡선이 대각선 둘레에서 얼마나 출렁이는지 보고, 읽기 칸의 출렁임 범위를 읽으세요.</li>
+      <li>「검사 A·B 겹쳐 보기」를 누르면 두 곡선이 한 그림에 놓입니다. 두 곡선이 어디서 엇갈리는지, 거짓 양성률이 작은 쪽과 큰 쪽에서 어느 검사가 앞서는지 읽으세요. θ 막대는 점수 하나를 볼 때만 쓰입니다.</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="ROC 곡선. 가로축은 거짓 양성률, 세로축은 재현율. 계단 모양 곡선과 대각선, 지금 θ 의 금색 점, 곡선 아래 넓이는 옅게 칠함"></canvas>
+  <div class="ctrl"><label for="s3th">임계값 θ</label><input type="range" id="s3th" min="0.05" max="0.95" step="0.05" value="0.5"><output id="s3tho"></output></div>
+  <div class="btns"><button type="button" id="b3m0" aria-pressed="true">점수 = 모델 p</button><button type="button" id="b3m1" aria-pressed="false">점수 = 검사 A 만</button><button type="button" id="b3m2" aria-pressed="false">점수 = 검사 B 만</button><button type="button" id="b3m3" aria-pressed="false">점수 = 무작위</button><button type="button" id="b3m4" aria-pressed="false">검사 A·B 겹쳐 보기</button><button type="button" id="b3nx">다른 무작위 점수 뽑기</button><button type="button" id="b3rs">처음 값으로 (모델 p, θ 0.5)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>ROC 곡선 (겹쳐 보기에서는 검사 A)</span>
+    <span><span class="sw" style="background:var(--p)"></span>겹쳐 보기에서 검사 B</span>
+    <span><span class="sw" style="background:var(--ax)"></span>대각선 = 동전</span>
+    <span><span class="sw" style="background:var(--d)"></span>금색 점 = 지금 θ</span>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">곡선의 점은 점수가 다른 사람을 한 명씩 넘길 때마다 찍은 것입니다. 「무작위」 점수는 정해 둔 순서의 난수를 환자마다 하나씩 붙인 것이고, 누르는 횟수만 같으면 항상 같은 점수입니다.</p>
+</div>
+
+<p>이 실험에서 손에 쥘 것이 둘 더 있습니다. 첫째, 두 검사를 함께 쓴 모델 p 의 AUC 는 <b id="n3_aucM"></b> 이고 한 검사만 쓴 점수는 <span id="n3_aucA"></span>(검사 A), <span id="n3_aucB"></span>(검사 B) 입니다. 이 자료에서는 함께 쓴 쪽이 높지만, 40명의 한 벌이라 이 순서가 다른 자료에서도 그대로라고 말할 수는 없습니다. 둘째, 쓸모없는 점수도 AUC 가 정확히 0.5 로 나오지 않습니다. 환자 <span id="n3_np"></span>명과 정상인 <span id="n3_nn"></span>명이라는 크기에서 무작위 점수를 <span id="n3_nrand"></span>번 뽑으면 AUC 는 <b id="n3_rmin"></b>~<b id="n3_rmax"></b> 사이에서 출렁이고 표준편차는 <span id="n3_rsd"></span> 입니다. 이 출렁임을 기준으로 「무작위와 구별된다」를 이렇게 정하겠습니다(약속). 무작위 점수 <span id="n3_nrand2"></span>번 가운데 그 AUC 이상이 나온 번호가 <span id="n3_lim"></span>번(5 %) 아래이면 구별된다고 봅니다. 모델 p 의 <span id="n3_aucM2"></span> 이상은 <b id="n3_cM"></b>번, 검사 A 만의 <span id="n3_aucA2"></span> 이상은 <b id="n3_cA"></b>번, 검사 B 만의 <span id="n3_aucB2"></span> 이상은 <b id="n3_cB"></b>번이었습니다. 이 기준으로는 셋 다 무작위와 구별됩니다. 다만 검사 A 만과 B 만은 무작위가 낸 최댓값 <span id="n3_rmax2"></span> 과 그리 멀지 않아, 환자 12명이라는 크기에서는 구별의 여유가 크지 않습니다. 같은 비율의 환자 <span id="n3_np2"></span>명·정상인 <span id="n3_nn2"></span>명(크기를 두 배로)에서 같은 방식으로 뽑으면 범위가 <span id="n3_rmin2"></span>~<span id="n3_rmax3"></span>, 표준편차가 <span id="n3_rsd2"></span> 로 좁아집니다. 자료가 적으면 점수의 숫자가 우연에 크게 기댑니다. §5 가 이 문제를 정면으로 다룹니다.</p>
+<p>이제 §2 끝의 물음에 답합니다. 한 θ 에서 이긴 점수가 다른 θ 에서도 이긴다는 보장은 없습니다. 「검사 A·B 겹쳐 보기」에서 두 곡선은 엇갈립니다. 거짓 양성률 <span id="n3_x1"></span>(정상인 헛경보 <span id="n3_x1n"></span>명까지 허용)에서는 B 가 재현율 <span id="n3_x1B"></span> 로 A 의 <span id="n3_x1A"></span> 보다 높은데, 거짓 양성률 <span id="n3_x2"></span>(헛경보 <span id="n3_x2n"></span>명까지 허용)에서는 A 가 <span id="n3_x2A"></span> 로 B 의 <span id="n3_x2B"></span> 보다 높습니다. 거짓 양성률 0 부터 1 까지 정상인 한 명 간격의 <span id="n3_gN"></span>곳에서 견주면 B 가 앞서는 곳이 <span id="n3_gB"></span>곳, A 가 앞서는 곳이 <span id="n3_gA"></span>곳, 같은 곳이 <span id="n3_gE"></span>곳입니다. AUC 는 이 모든 칸을 평균한 한 숫자이므로 A 의 AUC 가 더 크다는 말은 「평균으로 보면 A 가 낫다」는 뜻이지 「어느 θ 에서도 A 가 낫다」는 뜻이 아닙니다. 곡선이 엇갈리면 AUC 한 숫자로 순서를 말하기 전에, 쓰려는 구간(헛경보를 거의 못 참는 쓰임인가, 환자를 거의 다 찾아야 하는 쓰임인가)을 먼저 정해야 합니다.</p>
+<p>지위를 정리합니다. ROC 곡선과 AUC 의 정의는 약속이고, 「곡선 아래 넓이 = 짝 비교의 비율」은 위에서 보인 결과입니다. 「AUC 가 0.5 쯤이면 동전」은 이 결과의 한 경우입니다. 반면 「AUC 가 몇 이상이면 좋은 모델」이라는 기준은 분야마다 다른 관례일 뿐이며, 이 장은 그런 기준을 정하지 않습니다. 또 AUC 는 θ 를 고르는 일을 대신하지 않습니다. 환자를 놓치는 일이 헛경보보다 아프다는 판단은 §2 의 대가가 합니다. 한 가지 더 알아 둘 일이 있습니다. 이 자료처럼 양성이 음성보다 훨씬 적으면 거짓 양성률의 분모(음성 수)가 커서, 헛경보가 꽤 많아도 거짓 양성률은 작아 보입니다. 예를 들어 θ 0.4 에서 거짓 양성률은 <span id="n3_fpr3"></span> 로 작아 보이지만, 양성이라 답한 <span id="n3_al3"></span>명 가운데 <span id="n3_alfp3"></span>명은 정상인입니다(정밀도 <span id="n3_prec3"></span>). 한쪽 숫자만 보면 놓치는 것이 있습니다.</p>
+<div class="qna" data-q="AUC 가 0.5 보다 작게 나오면 어떻게 읽나요?">점수가 거꾸로 달렸다는 뜻입니다. 양성의 점수가 음성보다 낮은 짝이 더 많다는 말이니까요. 점수의 방향을 뒤집으면(점수 s 대신 −s, 또는 양성과 음성의 이름을 서로 바꾸면) 모든 짝의 승패가 맞바뀌어 AUC 는 1 − (원래 값) 이 됩니다(동점이 없을 때). 0.3 이면 방향만 뒤집어도 0.7 이 되는 점수라는 뜻입니다. 이 장의 무작위 점수가 0.5 아래로 나오는 것도 이 때문입니다.</div>
+<p>같은 계산을 파이썬으로 하면 다음과 같습니다. 코드는 실험 1~3 이 쓰는 검증 40명의 실제 라벨과 모델이 낸 확률 p(소수 넷째 자리까지)를 그대로 쓰고, 파이썬의 <code>sklearn.metrics</code> 로 θ 0.5 의 혼동행렬·정밀도·재현율·F1 과 AUC 를 셉니다.</p>
+<pre><code id="code3"></code></pre>
+<p>찍히는 출력은 TP, FN, FP, TN 이 <b id="n3c_tp"></b>, <b id="n3c_fn"></b>, <b id="n3c_fp"></b>, <b id="n3c_tn"></b> 이고, 정밀도 <b id="n3c_p"></b>, 재현율 <b id="n3c_r"></b>, F1 <b id="n3c_f"></b>, AUC <b id="n3c_a"></b> 입니다. 모두 실험 1~3 의 읽기 칸과 같은 값입니다. 한 곳을 조심하세요. 파이썬의 <code>confusion_matrix</code> 는 행을 실제, 열을 모델의 답으로, 음성(0)을 먼저 놓으므로 칸의 위치가 이 장의 표와 다르게 보일 수 있습니다. <code>.ravel()</code> 로 풀면 <code>(TN, FP, FN, TP)</code> 순서로 나옵니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>복잡할수록 새 자료에서 다시 나빠지는 까닭 — 편향과 분산</h2>
+<div class="bridge">§1~§3 은 모델이 낸 점수를 어떻게 읽느냐였습니다. 이번 절은 그 점수 자체가 모델의 복잡도에 따라 왜 그렇게 변하는지를 묻습니다.</div>
+<p>1장 §5 에서 다항식의 차수를 올리자 훈련 손실은 계속 줄었는데 검증 손실은 내려갔다가 다시 올랐습니다. 그 자료에서 관찰한 경험 사실이었고, 설명은 「점에 섞인 잡음까지 외웠다」 한 줄이었습니다. 이 절은 그 한 줄을 숫자로 쪼갭니다.</p>
+<p>막힘부터 말씀드립니다. 곡선이 틀리는 까닭은 두 가지로 갈립니다. 하나는 <b>곡선의 꼴이 모자라서</b>, 어떤 점 한 벌로 학습해도 숨은 곡선을 따라가지 못하는 경우입니다. 다른 하나는 꼴은 충분한데 <b>학습에 쓴 점 한 벌에 섞인 잡음에 끌려다니는</b> 경우입니다. 점 한 벌만 가지고는 이 둘을 가를 수 없습니다. 자료가 달랐다면 곡선이 어떻게 달라졌을지를 알아야 어느 쪽 탓인지 보이기 때문입니다.</p>
+<p>그래서 이 절은 <b>숨은 곡선을 내가 아는 실험실</b>에서 시작합니다. 숨은 곡선은 x = 0.04 ~ 0.96 에서 한 번 남짓 출렁이는 물결 모양입니다. 점의 높이는 숨은 곡선의 값에 잡음을 얹어 만듭니다. 잡음은 곡선 값에서 위아래로 벗어난 양이고, 그 벗어남의 크기는 2장에서 쓴 표준편차 σ(시그마)로 적고, 이 절은 σ = <span id="n4_sig"></span> 로 둡니다(σ² = <span id="n4_sig2"></span>). 같은 숨은 곡선에서 잡음만 새로 뽑아 점 n 개 한 벌을 만들고, 이를 <span id="n4_R"></span>벌 만듭니다. <span id="n4_R2"></span>벌 각각에 차수 d 의 다항식을 학습시키면(1장과 같이 훈련 손실을 가장 낮추는 계수를 풀이 공식으로 한 번에 구함) 곡선이 <span id="n4_R3"></span>개 나옵니다.</p>
+<p>이 곡선들에서 두 가지를 잽니다. x = 0.04 ~ 0.96 에 고르게 놓은 41개 위치를 쓰고, <span id="n4_R4"></span>개 곡선의 값을 위치마다 평균한 곡선을 <b>평균 곡선</b>이라 부릅니다.</p>
+<p><b>1) 편향</b>(bias). 평균 곡선이 숨은 곡선에서 한쪽으로 치우친 정도입니다. 41개 위치에서 (평균 곡선 − 숨은 곡선)² 의 평균을 편향²이라 합니다. 곡선의 꼴이 모자라면 어떤 점 한 벌로 학습해도 같은 방향으로 빗나가므로 평균을 내도 안 지워집니다. 주의할 점이 있습니다. 0장에서 일부 책이 절편 b 를 「편향」이라 부른다고 적었습니다. 이 장의 편향은 그 b 와 다른 뜻이고, 평균 곡선이 숨은 곡선에서 벗어난 정도만을 가리킵니다.</p>
+<p><b>2) 분산</b>(variance). 곡선들이 평균 곡선 둘레로 흩어진 정도입니다. (곡선 − 평균 곡선)² 을 곡선 <span id="n4_R5"></span>개 × 위치 41개 전부에 대해 평균한 값입니다. 점 한 벌에 섞인 잡음에 곡선이 끌려다니면 벌마다 곡선이 달라져 분산이 커집니다.</p>
+<p><b>분산과 잡음 σ² 는 다릅니다.</b> σ² 도 분산(표준편차의 제곱)이라 이름이 겹치지만, 이 장에서 「분산」이라는 낱말은 위의 곡선들의 흩어짐 하나만 가리키고, 점에 얹은 잡음의 크기는 언제나 「잡음 σ²」로 부릅니다. 무엇이 다른가는 이렇습니다. 분산은 <b>모델이 만든 것</b>입니다. 같은 x 에서 점 한 벌마다 학습한 곡선의 값이 얼마나 다른가를 재므로 차수 d 와 점 수 n 을 바꾸면 달라집니다. σ² 는 <b>자료가 가진 것</b>입니다. 같은 x 에서 새로 뽑은 점이 숨은 곡선에서 벗어나는 폭의 제곱이므로 어떤 곡선을 학습하든 그대로입니다. 아래 식에서 둘이 나란히 놓이는 까닭은 오차가 이 두 가지 출처에서 따로 오기 때문입니다.</p>
+<p>이 둘과 잡음의 관계는 식 하나로 정리됩니다. 새로 뽑은 점(잡음까지 얹힌 값)에서 한 곡선이 내는 오차는 세 조각의 합입니다. (곡선 − 평균 곡선) + (평균 곡선 − 숨은 곡선) + (숨은 곡선 − 새 점의 값). 이 합을 제곱한 값을 새 점과 점 한 벌에 걸쳐 평균한 것을 <b>기대 오차</b>(새 자료에서 이 방법이 내는 오차의 평균)라 부르겠습니다. 세 조각을 차례로 a(= 곡선 − 평균 곡선), b(= 평균 곡선 − 숨은 곡선), c(= 숨은 곡선 − 새 점의 값)라 부르겠습니다. 합의 제곱을 펼치면 a², b², c² 와 서로 다른 조각끼리의 곱 ab, ac, bc 세 쌍이 나옵니다. 이 계산은 위치 하나(x 하나)를 잡고 합니다. 위치를 바꾸면 같은 계산이 다시 성립하고, 마지막에 41개 위치에 대해 평균합니다. 곱 세 쌍이 각각 평균 0 인 까닭은 다음과 같습니다.</p>
+<ul>
+<li><b>ab</b> : 한 위치에서 b 는 점 한 벌이 바뀌어도 변하지 않는 수 하나(평균 곡선과 숨은 곡선은 그 위치에서 고정입니다)이므로 평균 밖으로 나옵니다. 남는 것은 a 의 평균이고, 평균 곡선은 곡선들의 평균으로 정의했으니 a 의 평균이 0 입니다.</li>
+<li><b>ac</b> : a 는 학습에 쓴 점 한 벌에서 나오고 c 의 잡음은 새로 뽑은 점에서 나오므로 서로 무관합니다. 무관한 두 값의 곱의 평균은 평균의 곱이고, 둘 다 평균이 0 입니다(c 의 잡음은 평균 0 으로 뽑았습니다).</li>
+<li><b>bc</b> : b 는 위치에서 고정된 수라 밖으로 나오고, 남은 c 의 평균이 0 입니다.</li>
+</ul>
+<p>따라서 제곱 오차에 대해 남는 것은 세 조각의 제곱뿐입니다. a² 의 평균이 분산, b² 이 편향², c² 의 평균이 σ² 입니다.</p>
+<div class="eq">
+  <span class="eqlab">새 자료에서의 기대 오차 (제곱 오차 기준)</span>
+  <math display="block"><mrow><mtext>기대 오차</mtext><mo>=</mo><msup><mtext>편향</mtext><mn>2</mn></msup><mo>+</mo><mtext>분산</mtext><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow></math>
+  <span class="note">σ² 은 곡선을 아무리 잘 만들어도 줄일 수 없는 몫입니다. 점 자체에 잡음이 얹혀 있기 때문입니다. 편향²과 분산은 곡선의 복잡도로 움직입니다.</span>
+</div>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 같은 숨은 곡선에서 점 한 벌을 <span id="n4_R6"></span>번 뽑아, 차수 d 곡선의 편향과 분산 재기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>차수 d 를 1 로 두세요. 곡선 <span id="n4_R7"></span>개(옅은 선)가 거의 겹쳐 있어 분산이 작고, 평균 곡선(굵은 금색)이 숨은 곡선(점선)에서 멀어 편향이 큽니다. d 를 올리며 두 값이 각각 어떻게 움직이는지 아래 막대 그림과 읽기 칸에서 따라가세요.</li>
+      <li>d 를 9 까지 올리고 자료 수 n 을 가장 작은 값으로 두세요. 곡선들이 날뛰며 분산이 치솟습니다. 이어서 n 을 키워 보세요. 같은 d 에서 곡선들이 얼마나 모입니까? 읽기 칸의 분산이 어떻게 변합니까?</li>
+      <li>표의 ★ 는 세 몫의 합(기대 오차)이 가장 낮은 차수입니다. 훈련 오차 열은 d 를 올릴수록 어떻게 변합니까? 합이 가장 낮은 차수와 훈련 오차가 가장 낮은 차수가 같습니까?</li>
+    </ol></div>
+  <canvas id="cv4a" aria-label="숨은 곡선, 점 한 벌, 같은 숨은 곡선에서 뽑은 점들로 학습한 곡선 여러 개와 그 평균 곡선"></canvas>
+  <div class="ctrl"><label for="s4d">차수 d (모델의 복잡도)</label><input type="range" id="s4d" min="1" max="9" step="1" value="3"><output id="s4do"></output></div>
+  <div class="ctrl"><label for="s4n">점 한 벌의 점 수 n</label><input type="range" id="s4n" min="10" max="40" step="5" value="15"><output id="s4no"></output></div>
+  <div class="btns"><button type="button" id="b4rs">처음 값으로 (d 3, n 15)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--ink)"></span>숨은 곡선(점선)</span>
+    <span><span class="sw" style="background:var(--f);opacity:.5"></span>학습한 곡선들</span>
+    <span><span class="sw" style="background:var(--d)"></span>평균 곡선</span>
+    <span><span class="sw" style="background:var(--p)"></span>점 한 벌(첫째 벌)</span>
+  </div>
+  <canvas id="cv4b" aria-label="차수 1 부터 9 까지 편향 제곱, 분산, 잡음 σ 제곱을 쌓은 막대와 훈련 오차 꺾은선"></canvas>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>편향²</span>
+    <span><span class="sw" style="background:var(--r)"></span>분산</span>
+    <span><span class="sw" style="background:var(--ax)"></span>잡음 σ²</span>
+    <span><span class="sw" style="background:var(--good)"></span>훈련 오차(점 한 벌에서 잰 평균)</span>
+  </div>
+  <div class="read" id="r4"></div>
+  <div class="tbwrap"><table class="mini" id="tbl4"></table></div>
+  <p class="where">위 그림과 표의 모든 값은 점 <span id="n4_R8"></span>벌과 숨은 곡선에서 계산한 것입니다. 「새 점에서 잰 오차」 열은 같은 41개 위치에 새로 뽑은 잡음을 얹어 잰 곡선 값과의 제곱 오차 평균이고, 위의 식이 예측한 값과 견주는 칸입니다. 두 값이 조금 다른 것은 식이 틀려서가 아니라, 이 칸의 잡음이 무한히 뽑은 평균이 아니라 곡선 <span id="n4_R10"></span>개 × 위치 41개 = <span id="n4_nfresh"></span>개만 뽑은 것이기 때문입니다. 읽기 칸의 「차이의 출처」 줄이 이 차이를 둘로 나눠 보입니다. 막대가 너무 길면 눈금 안에서 끊고 값을 적습니다.</p>
+</div>
+
+<p>실험 4 에서 손에 쥘 것을 지위별로 가르겠습니다.</p>
+<div class="tri">
+  <div><b class="h">결과</b>곡선 <span id="n4_R9"></span>개의 평균 제곱 오차(숨은 곡선에 대한)는 편향²+분산과 계산 순서만 다를 뿐 정확히 같습니다(읽기 칸 「계산 점검」). 차수를 올리면 훈련 오차는 늘지 않습니다. 차수 d 곡선은 d−1 곡선을 품고 있어 훈련 손실의 최저가 더 높아질 수 없기 때문입니다(1장 §5).</div>
+  <div><b class="h">이 실험에서 관찰한 경향</b>차수가 오르면 편향²은 줄다가 한 번 크게 떨어진 뒤 거의 변하지 않고, 분산은 계속 오릅니다. 점 수 n 이 늘면 분산이 줄어, 복잡한 곡선이 치르는 값이 작아집니다. 합이 가장 낮은 차수 근처는 바닥이 넓어, ★ 의 위치가 차수 몇 칸 사이에서 옮겨 가도 합의 차이는 작습니다(읽기 칸의 1.05 배 이내 차수). 이 모양은 이 숨은 곡선과 σ 에서 본 것이고, 다른 자료에서는 합이 가장 낮은 차수도 크기도 달라집니다.</div>
+  <div><b class="h">사람이 정한 약속</b>숨은 곡선의 모양, 잡음 σ, 점 한 벌의 수와 벌 수, 위치 41개, 편향²·분산의 정의(평균 곡선을 기준으로 삼는 것)입니다.</div>
+</div>
+<p>이제 1장 §5 의 현상을 다시 읽을 수 있습니다. 차수가 너무 낮으면 편향²이 커서 훈련 점부터 못 따라가고(과소적합), 차수가 너무 높으면 편향²은 거의 0 인데 분산이 커서 잡음에 끌려다닙니다(과적합). 새 자료에서의 오차는 둘의 합에 σ² 가 더해진 U 자 모양이고, 훈련 오차는 이 U 자를 보여 주지 못합니다. 분산을 줄이는 가장 직접적인 길이 자료를 늘리는 것이라는 점은 n 막대로 눈앞에서 확인됩니다. 큰 계수에 벌점을 주는 규제, 학습 도중 뉴런 일부를 끄는 드롭아웃, 검증 손실이 오르기 시작할 때 학습을 멈추는 조기 종료도 같은 목적이고, 1장에서 이름만 소개했으며 이 장에서도 계산하지 않습니다.</p>
+<p>한계도 분명합니다. 편향²과 분산은 <b>숨은 곡선을 알고 점 한 벌을 여러 번 뽑을 수 있을 때만</b> 이렇게 잴 수 있습니다. 현실의 자료는 대개 한 벌이고 숨은 곡선도 모릅니다. 그러면 새 자료에서 이 모델이 얼마나 틀릴지를 어떻게 알 수 있을까요? 점수가 한 벌의 운에 얼마나 흔들리는지를 알아야 합니다.</p>
+<div class="qna" data-q="편향과 분산을 현실에서는 못 잰다면, 왜 배우나요?">직접 재지는 못해도, 모델이 왜 틀리는지를 진단하는 틀이 됩니다. 훈련 오차도 높고 검증 오차도 높으면 편향이 큰 쪽(꼴이 모자람)을 의심해 더 복잡한 모델을 시도하고, 훈련 오차는 낮은데 검증 오차만 높으면 분산이 큰 쪽(점 한 벌에 끌려다님)을 의심해 자료를 늘리거나 모델을 단순하게 하거나 규제를 겁니다. 이 진단은 1장 §3 과 §5 에서 훈련 점수와 검증 점수를 나란히 본 일과 같은 일입니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>점수가 한 벌의 운에 휘둘릴 때 — 교차검증</h2>
+<div class="bridge">§4 는 같은 숨은 곡선에서 점을 여러 벌 뽑을 수 있어서 분산을 쟀습니다. 이번 절은 점이 한 벌뿐인 현실로 돌아와, 한 번 나눈 점수가 얼마나 흔들리는지를 재고 흔들림을 줄입니다.</div>
+<p>점 <span id="n5_N"></span>개 한 벌이 있습니다(숨은 곡선을 모른다고 치고 점만 봅니다). 이 점들로 차수 d 의 다항식을 학습시키고 점수를 매기려 합니다. 1장 §3 에서 배운 대로 훈련에 쓴 점으로 점수를 매길 수는 없으니, 점을 훈련 몫과 검증 몫으로 나눕니다. 1장 §3 은 검증 점이 적을수록 한 점에 점수가 크게 출렁인다고 했습니다. 이 출렁임이 얼마나 큰지를 한 번 재 보겠습니다. 같은 점들을 서로 다르게 <span id="n5_S"></span>번 나누어 검증 몫의 평균 제곱 오차를 각각 구하면 어떻게 퍼질까요? 실험 5 의 아래 그림 윗줄이 그것입니다.</p>
+<p>이 출렁임을 줄이는 방법이 <b>교차검증</b>(cross-validation)입니다. 점을 k 조각(<b>폴드</b>, fold)으로 나눕니다. 한 조각을 검증으로 쓰고 나머지 k − 1 조각으로 학습해 검증 오차를 구하는 일을 조각마다 한 번씩, 모두 k 번 합니다. k 개의 검증 오차를 평균한 것이 교차검증 점수이고, 조각 수를 앞세워 <b>k-겹</b> 교차검증이라 부릅니다. 이렇게 하면 <b>모든 점이 정확히 한 번씩 검증에 쓰입니다</b>(결과: 조각을 나누는 규칙이 점마다 조각 하나를 정해 주므로). 점 수가 24 이고 k 가 24 이면 조각마다 점이 하나이고, 이것이 점을 한 개씩 빼고 학습하는 가장 극단의 경우입니다.</p>
+<p>조각을 나누는 방법에는 두 가지가 있습니다. <b>섞어서</b> 나누면 조각마다 x 의 작은 쪽과 큰 쪽이 고루 들어갑니다. <b>x 순서 그대로 연속 구간</b>으로 나누면 첫 조각과 마지막 조각은 훈련 몫이 한 번도 본 적 없는 x 범위(양 끝)에 있습니다. 훈련한 점들의 범위 밖을 맞히는 일을 <b>외삽</b>(extrapolation)이라 하고, 다항식은 범위 밖에서 급하게 휘어 크게 틀립니다. 그래서 점이 x 순서로 놓여 있으면 먼저 섞은 뒤 나눕니다. 다만 주가나 센서처럼 시간 순서가 의미 있는 자료는 미래로 과거를 맞히면 반칙이므로 섞지 않고 시간 순서를 지켜 나눕니다(관례).</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 한 번 나눈 점수의 출렁임과 k-겹 교차검증</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>k 5, 차수 4, 「섞어서」에서 시작합니다. 위쪽 그림의 한 줄이 한 회차이고 칸 하나가 점 하나입니다. 금색 칸이 그 회차의 검증이고 오른쪽이 그 회차의 검증 오차입니다. 회차마다 오차가 얼마나 다릅니까? 모든 점이 몇 번씩 금색이 됩니까?</li>
+      <li>아래쪽 점 그림을 보세요. 윗줄은 검증 몫 한 조각(N ÷ k 개)으로 점수를 한 번 잰 값 <span id="n5_S2"></span>개이고, 아랫줄은 k 조각의 평균 <span id="n5_S3"></span>개입니다. 어느 줄이 더 모여 있습니까? 읽기 칸의 표준편차로 확인한 뒤 k 를 3 과 2 로 내려 보세요. 그때도 아랫줄이 더 모여 있습니까? k 를 24 로 올리면 아랫줄이 어떻게 됩니까?</li>
+      <li>k 5 에서 「연속 구간」으로 바꾸세요. 첫 회차와 마지막 회차(x 의 양 끝)의 검증 오차가 가운데 회차와 어떻게 다릅니까? 표에서 연속 구간 평균을 섞어서 평균(처음 화면의 표)과 견주세요. 같은 k 5 에서 모든 차수에서 어느 쪽이 큽니까?</li>
+      <li>표의 ★ 는 지금 k 와 나누는 방법에서 교차검증 오차가 가장 낮은 차수입니다. 훈련 오차가 가장 낮은 차수와 같습니까? k 를 2, 5, 12 로 바꿔 ★ 가 움직이는지 보세요.</li>
+    </ol></div>
+  <canvas id="cv5a" aria-label="점 24개를 x 순서대로 늘어놓고 회차마다 금색 칸은 검증, 시안 칸은 훈련으로 나눈 그림과 회차별 검증 오차"></canvas>
+  <div class="ctrl"><label for="s5k">조각 수 k</label><input type="range" id="s5k" min="2" max="24" step="1" value="5"><output id="s5ko"></output></div>
+  <div class="ctrl"><label for="s5d">차수 d</label><input type="range" id="s5d" min="1" max="8" step="1" value="4"><output id="s5do"></output></div>
+  <div class="btns"><button type="button" id="b5m0" aria-pressed="true">섞어서 나누기</button><button type="button" id="b5m1" aria-pressed="false">연속 구간으로 나누기</button><button type="button" id="b5rs">처음 값으로 (k 5, 차수 4, 섞어서)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--d)"></span>금색 칸 = 그 회차의 검증</span>
+    <span><span class="sw" style="background:var(--f);opacity:.55"></span>시안 칸 = 그 회차의 훈련</span>
+  </div>
+  <canvas id="cv5b" aria-label="같은 점들을 서로 다르게 나누어 잰 점수의 점 그림. 윗줄은 검증 한 조각으로 한 번 잰 값, 아랫줄은 k 조각 평균. 가로 눈금은 10 의 거듭제곱 간격"></canvas>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--p)"></span>한 번 나눈 점수 (윗줄)</span>
+    <span><span class="sw" style="background:var(--f)"></span>k 조각 평균 (아랫줄)</span>
+    <span>세로 선 = 각 줄의 평균</span>
+  </div>
+  <div class="read" id="r5"></div>
+  <div class="tbwrap"><table class="mini" id="tbl5"></table></div>
+  <p class="where">위쪽 그림과 표의 「섞어서」는 정해 둔 한 가지 섞는 순서로 나눈 값입니다. 아래쪽 점 그림은 섞는 순서를 <span id="n5_S4"></span>가지로 바꿔 모은 것입니다. 조각의 크기는 점 수를 k 로 나눈 몫이고, 나누어떨어지지 않으면 앞 조각이 하나씩 더 큽니다. 점 그림의 가로 눈금은 10 배씩 벌어지는 간격입니다.</p>
+</div>
+
+<p>실험 5 에서 손에 쥘 것을 가릅니다. 점 수가 적으면 한 번 나눈 점수는 나누는 방식에 따라 크게 달라지고(경험 사실, 이 자료에서 잰 값), k 가 4 이상일 때는 k 조각을 평균하면 흩어짐이 줄어듭니다(차수 1~8 전부, k 를 4 부터 24 까지 모두 돌려 확인한 값입니다). 줄어드는 폭은 읽기 칸의 두 표준편차의 비로 나옵니다. 그러나 k 가 2 나 3 이면 회차마다 훈련 점이 12개·16개뿐이라, 높은 차수가 크게 빗나가는 회차가 평균을 끌어 오히려 더 출렁이는 차수가 있습니다. 한 번 나눈 값 하나 대신 교차검증 점수를 쓰는 까닭은 앞의 경우이고, k 를 너무 작게 잡으면 이 이득이 사라집니다. 두 가지는 조심해야 합니다. 첫째, k 개의 검증 오차는 서로 훈련 점을 많이 공유하는 점수라 독립이 아닙니다. 평균의 오차를 「표준편차 ÷ √k」로 계산하는 것은 맞지 않습니다(알려진 통계 사실이며 이 장은 증명하지 않습니다). 둘째, 교차검증 점수를 보고 차수를 고르면 그 점수는 1장 §3 에서 말한 이유로 조금 낙관적입니다. 정직한 마지막 점수는 선택이 끝난 뒤 한 번도 보지 않은 시험 데이터로 한 번만 잽니다.</p>
+<p>k 는 어떻게 고릅니까? k 가 크면 매 회차 훈련에 점이 많이 쓰이지만 학습을 k 번 해야 하므로 비용이 들고, k 가 작으면 싸지만 회차마다 훈련 점이 줄어 오차가 크게 나옵니다. 읽기 칸의 「k조각 평균 200개」 줄에 적힌 평균을 k 를 2, 3, 5, 12, 24 로 바꾸며 읽어 보세요. 이 자료에서는 k 가 작을수록 그 값이 커집니다(차수 4, 6, 8 에서 확인). k 를 점 수와 같은 24 까지 올리면 조각마다 점이 하나(점을 한 개씩 빼고 학습)가 되어 섞는 순서가 결과를 바꾸지 못합니다. 관례로는 k 를 5나 10 으로 많이 쓰며, 비용과 점수의 안정을 맞바꾼 경험으로 알려진 절충입니다. 정해진 정답은 없습니다. 교차검증의 쓰임은 둘입니다. 하나는 이 실험의 표처럼 <b>차수 같은 선택을 고르는 일</b>, 다른 하나는 점이 적을 때 <b>일반화 점수를 더 안정적으로 추정하는 일</b>입니다. 교차검증을 마친 뒤 최종 모델은 보통 고른 차수로 점 전체를 써서 한 번 더 학습합니다(관례).</p>
+<div class="qna" data-q="교차검증을 하면 모델이 k 개 생기는데, 최종 모델은 그중 어느 것인가요?">k 개 중 어느 것도 아닙니다. 교차검증에서 k 번 학습한 모델은 점수를 재려고 만든 것입니다. 보통 교차검증으로 차수 같은 선택을 정한 다음, 그 선택으로 점 전체를 써서 모델을 한 번 더 학습해 최종 모델로 삼습니다. 이것은 널리 쓰이는 관례이고, 점수와 최종 모델을 나눠 생각하면 헷갈리지 않습니다.</div>
+<p>같은 계산을 파이썬으로 하면 다음과 같습니다. 코드는 이 실험의 점 24개를 그대로 쓰고, scikit-learn 의 <code>KFold</code> 로 조각을 나눠 차수 4 다항식의 교차검증 오차를 셉니다. <code>shuffle=True</code> 는 섞은 뒤 나누고, <code>random_state=0</code> 은 섞는 순서를 고정해 실행할 때마다 같은 값이 나오게 합니다. <code>shuffle=False</code> 는 x 순서 그대로 연속 구간으로 나눕니다(이때는 <code>random_state</code> 를 쓰지 않습니다). 이 페이지의 「섞어서」는 같은 섞는 순서(<code>random_state=0</code> 이 만든 순서)를 쓰므로 k 5, 차수 4 에서 코드의 첫째 출력과 같은 값이 나오고, 「연속 구간으로 나누기」는 둘째 출력과 같습니다. 두 값의 차이는 이 장에서 본 외삽의 영향입니다.</p>
+<pre><code id="code5"></code></pre>
+<p>찍히는 출력은 <b id="n5c_out"></b>(섞어서) 와 <b id="n5c_out2"></b>(연속 구간) 이고, 실험 5 에서 k 5·차수 4 로 두고 나누는 방법을 바꿨을 때의 교차검증 점수와 같은 값입니다. 둘의 비는 <span id="n5c_ratio"></span> 배입니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>이 장의 착지 — 무엇을 틀렸고, 얼마나 믿을 수 있는가</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 「정확도가 같은 두 모델은 같은 모델인가」, 「임계값을 정하기 전에 모델을 어떻게 견주나」, 「복잡한 모델은 왜 새 자료에서 다시 나빠지나」, 「자료가 한 벌뿐일 때 점수를 어디까지 믿나」였습니다.</p>
+<div class="bridge">네 물음에 한 줄씩 답합니다. 정확도가 같아도 놓침과 헛경보의 수가 다를 수 있어 네 칸으로 나눠야 하고(§1), 그 네 칸에서 정밀도·재현율·F1 이 나오며 어느 θ 가 좋은지는 대가가 정합니다(§2). θ 를 정하기 전에는 ROC 곡선과 AUC 로 견주고(§3), 복잡한 모델이 새 자료에서 나빠지는 것은 분산이 편향 줄이는 몫보다 커지기 때문이며(§4), 자료가 한 벌이면 교차검증으로 점수의 흔들림을 줄입니다(§5).</div>
+<p>이 장에서 만든 것이 앞에서 어떻게 이어졌는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>만든 것</th><th class="l">처음 나온 자리</th><th class="l">다시 쓰인 자리</th></tr>
+<tr><td class="l">정확도·기본 정확도</td><td class="l">1장·3장</td><td class="l">§1 네 칸의 합, §2 의 비교 대상</td></tr>
+<tr><td class="l">임계값 θ</td><td class="l">§1</td><td class="l">§2 의 대가, §3 곡선 위의 점</td></tr>
+<tr><td class="l">혼동행렬의 네 칸</td><td class="l">§1</td><td class="l">§2 정밀도·재현율·F1, §3 ROC 점, §3 파이썬</td></tr>
+<tr><td class="l">정밀도·재현율</td><td class="l">§2</td><td class="l">§3 (재현율은 ROC 의 세로축, 정밀도는 거짓 양성률의 한계)</td></tr>
+<tr><td class="l">AUC 의 짝 비교</td><td class="l">§3</td><td class="l">§5 (한 벌의 점수가 흔들리는 까닭)</td></tr>
+<tr><td class="l">편향·분산</td><td class="l">§4</td><td class="l">§5 (점이 한 벌일 때는 못 재는 것)</td></tr>
+<tr><td class="l">훈련·검증 나누기</td><td class="l">1장 §3</td><td class="l">§1 모델 평가, §5 교차검증</td></tr>
+</table></div>
+<p>마지막으로 이 장의 주장이 어떤 지위인지를 갈라 둡니다.</p>
+<div class="tri">
+  <div><b class="h">수학적으로 따라 나오는 것</b>네 칸의 합이 전체 수라는 것, θ 를 올리면 재현율이 늘지 않는다는 것, 곡선 아래 넓이가 짝 비교의 비율과 같다는 것, 새 점에서의 기대 오차가 편향²+분산+σ² 로 쪼개진다는 것(제곱 오차 기준), 교차검증에서 모든 점이 정확히 한 번 검증에 쓰인다는 것, 차수를 올려도 훈련 오차가 늘지 않는다는 것.</div>
+  <div><b class="h">사람이 정한 약속</b>양성·음성이라는 이름과 혼동행렬의 놓는 방향, 정밀도·재현율·F1 의 정의(F1 이 조화평균인 것), 놓침의 대가 m, ROC·AUC 의 정의, 편향²·분산의 정의, 조각을 나누는 규칙과 동률 처리, 이 장 실험의 숨은 곡선·σ·자료 수.</div>
+  <div><b class="h">경험으로 아는 것</b>차수를 올리면 편향은 줄다 멈추고 분산은 계속 오르는 모양, 점이 많으면 분산이 준다는 것, 점이 적으면 한 번 나눈 점수가 크게 출렁이고 k 가 4 이상일 때 k 조각 평균이 덜 출렁인다는 것, k 가 작을 때 연속 구간 나누기에서 외삽 오차가 크게 자란다는 것. 모두 이 장의 고정된 자료에서 본 모양이고, 다른 자료에서 같다는 것은 자료를 바꿔 다시 확인할 일입니다.</div>
+</div>
+<p>알아 둘 가정을 한 번 모읍니다. §1~§3 은 검증 40명 한 벌, §4 는 숨은 곡선과 정해 둔 잡음, §5 는 점 24개 한 벌 위의 이야기입니다. 점이 이렇게 적어서 숫자는 크게 흔들립니다. 이 장의 AUC·정밀도·교차검증 점수를 「이 모델의 성능」으로 읽으면 안 되고, 이 자료에서 이 방법이 낸 값이라고 읽어야 합니다. 이 장은 정확도·정밀도·재현율·F1·AUC·제곱 오차만 다뤘고, 오류의 종류가 셋 이상인 분류(다중 분류)의 혼동행렬이나 확률 자체를 믿을 수 있는지(확률의 보정)는 이 장 밖입니다.</p>
+<h3>5장으로 건너가는 다리</h3>
+<p>이 장까지 모델은 직선 하나, 로지스틱 하나, 다항식 하나였습니다. 모델을 평가하는 도구는 갖췄으니, 5장은 서로 다른 생각으로 만든 모델들(가까운 이웃에게 묻는 방법, 질문을 이어 가며 가르는 방법, 가장 넓은 길을 내는 방법, 라벨 없이 묶는 방법, 방향을 줄이는 방법)을 같은 잣대로 견주어 볼 재료를 줍니다.</p>
+<p><a href="./0006-ai05-classic-ml.html"><b>▶ 5장 「k-NN, 결정트리, SVM, k-평균, PCA」로 가기</b></a></p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위와 % 기호는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수도 읽지 않습니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0004-ai03-regression-classification.html">← 이전 (3장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="./0006-ai05-classic-ml.html">다음 (5장) →</a></nav>
+
+</main>
+
+<script>
+/* 인공지능 실험실 4 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* 캔버스 : r 이 10 이하면 가로 대비 비율, 10 보다 크면 높이(px) */
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=r>10?Math.round(r):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function sciS(v){var e=Math.floor(Math.log(Math.abs(v))/Math.LN10),m=v/Math.pow(10,e);return (m.toFixed(2)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('')).replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fL(v){if(!isFinite(v))return '—';var a=Math.abs(v);if(a>=1e5)return sciS(v);if(a>=100)return fx(v,1);if(a>=1)return fx(v,3);if(a>0&&a<1e-4)return sciS(v);return fx(v,4);}
+function sgn(v,d){var s=fx(v,d);return (v>0&&s!=='0.'+new Array(d+1).join('0')?'+':'')+s;}
+function pct(v,d){return fx(v*100,d===undefined?1:d);}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function tickLab(u){return String(Math.round(u*1000000)/1000000).replace('-','−');}
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl,o){o=o||{};
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=o.sx||nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=o.sy||nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-6);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function dot(x,px,py,r,fill,stroke){x.fillStyle=fill;x.beginPath();x.arc(px,py,r,0,7);x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=1.5;x.stroke();}}
+function tri(x,px,py,s,col){x.fillStyle=col;x.beginPath();x.moveTo(px-s,py-s);x.lineTo(px+s,py-s);x.lineTo(px,py+s*0.9);x.closePath();x.fill();}
+
+/* ── 정해 둔 순서의 난수(같은 번호면 언제나 같은 값) ── */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){var u1=r(),u2=r();return Math.sqrt(-2*Math.log(1-u1))*Math.cos(2*Math.PI*u2);}
+function shuffled(N,seed){var g=mulberry32(seed),p=[],i,j,t;for(i=0;i<N;i++)p.push(i);for(i=N-1;i>0;i--){j=Math.floor(g()*(i+1));t=p[i];p[i]=p[j];p[j]=t;}return p;}
+
+/* ── 자료 : 가상의 환자 훈련 60명, 검증 40명 = [검사 A, 검사 B, 라벨(1 = 질환 있음)] ── */
+var TR=[[0.32,0.57,0],[0.38,0.64,0],[0.08,0.6,0],[0.61,0.14,0],[0.45,0.62,0],[0.44,0.58,0],[0.85,0.45,0],[0.37,0.26,0],[0.72,0.53,1],[0.39,0.38,0],[0.72,0.38,1],[0.14,0.02,0],[0.64,0.41,0],[0.69,0.4,0],[0.29,0.49,0],[0.41,0.17,0],[0.26,0.72,0],[0.48,0.47,0],[0.55,0.45,1],[0.76,0.55,1],[0.46,0.55,1],[0.26,0.43,0],[0.62,0.25,0],[0.68,0.28,0],[0.45,0.25,0],[0.56,0.58,1],[0.34,0.27,0],[0.48,0.42,1],[0.32,0.52,1],[0.49,0.56,0],[0.72,0.98,1],[0.48,0.32,0],[0.94,0.38,1],[0.77,0.4,1],[0.66,0.22,1],[0.58,0.37,0],[0.25,0.7,0],[0.56,0.41,0],[0.47,0.56,1],[0.39,0.53,0],[0.56,0.28,0],[0.32,0.3,0],[0.18,0.29,0],[0.58,0.69,1],[0.84,0.42,1],[0.52,0.32,0],[0.79,0.39,0],[0.51,0.23,0],[0.45,0.61,1],[0.35,0.46,0],[0.14,0.52,0],[0.26,0.71,0],[0.37,0.6,0],[0.17,0.48,0],[0.26,0.31,0],[0.42,0.34,0],[0.47,0.53,0],[0.54,0.38,0],[0.35,0.43,1],[0.56,0.19,1]];
+var EV=[[0.57,0.26,1],[0.62,0.89,1],[0.63,0.33,0],[0.35,0.6,1],[0.35,0.55,0],[0.45,0.44,1],[0.49,0.77,1],[0.61,0.35,0],[0.55,0.3,0],[0.64,0.38,1],[0.63,0.51,1],[0.65,0.54,1],[0.53,0.79,1],[0.3,0.12,0],[0.49,0.23,0],[0.35,0.47,0],[0.31,0.28,0],[0.42,0.63,0],[0.14,0.51,0],[0.5,0.45,0],[0.62,0.3,1],[0.38,0.27,0],[0.45,0.37,0],[0.21,0.18,0],[0.24,0.61,0],[0.65,0.61,0],[0.5,0.48,0],[0.54,0.57,0],[0.63,0.75,1],[0.78,0.43,1],[0.23,0.36,0],[0.37,0.45,0],[0.69,0.35,0],[0.85,0.23,0],[0.45,0.14,0],[0.3,0.45,0],[0.61,0.57,0],[0.25,0.43,0],[0.77,0.11,0],[0.17,0.4,0]];
+var NE=EV.length;
+var EY=EV.map(function(r){return r[2];});
+var NP=EY.reduce(function(a,b){return a+b;},0),NN=NE-NP;
+var NTP=TR.reduce(function(a,r){return a+r[2];},0);
+
+function sig(z){return 1/(1+Math.exp(-z));}
+function sp(z){return Math.max(z,0)+Math.log(1+Math.exp(-Math.abs(z)));}
+function lossLR(w,D){var q=0,i,z;for(i=0;i<D.length;i++){z=w[0]*D[i][0]+w[1]*D[i][1]+w[2];q+=D[i][2]?sp(-z):sp(z);}return q/D.length;}
+function trainLR(D,eta,steps){var w=[0,0,0],h=0.001,s,j,g=[0,0,0],wp,wm;
+  for(s=0;s<steps;s++){for(j=0;j<3;j++){wp=w.slice();wm=w.slice();wp[j]+=h;wm[j]-=h;g[j]=(lossLR(wp,D)-lossLR(wm,D))/(2*h);}for(j=0;j<3;j++)w[j]-=eta*g[j];}return w;}
+var WLR=trainLR(TR,3,3000);
+var PS=EV.map(function(r){return sig(WLR[0]*r[0]+WLR[1]*r[1]+WLR[2]);});
+var SA=EV.map(function(r){return r[0];}),SB=EV.map(function(r){return r[1];});
+
+function conf(sc,ys,th){var TP=0,FP=0,FN=0,TN=0,i,pr;for(i=0;i<sc.length;i++){pr=sc[i]>=th;if(ys[i]===1){if(pr)TP++;else FN++;}else{if(pr)FP++;else TN++;}}return {TP:TP,FP:FP,FN:FN,TN:TN};}
+var TH=[];(function(){for(var i=1;i<=19;i++)TH.push(Math.round(i*5)/100);})();
+function prec(c){return (c.TP+c.FP)?c.TP/(c.TP+c.FP):NaN;}
+function rec(c){return c.TP/(c.TP+c.FN);}
+function f1a(c){var p=prec(c),r=rec(c);return (isFinite(p)&&(p+r)>0)?2*p*r/(p+r):0;}
+function f1b(c){return 2*c.TP/(2*c.TP+c.FP+c.FN);}
+function accOf(c){return (c.TP+c.TN)/(c.TP+c.TN+c.FP+c.FN);}
+function fprOf(c){return c.FP/(c.FP+c.TN);}
+/* ROC : 점수가 같은 사람은 한꺼번에 넘긴다 */
+function rocPts(sc,ys){var idx=sc.map(function(_,i){return i;}).sort(function(a,b){return sc[b]-sc[a];}),pts=[[0,0]],tp=0,fp=0,np=0,nn=0,i,j;
+  for(i=0;i<ys.length;i++){if(ys[i])np++;else nn++;}
+  i=0;while(i<idx.length){j=i;while(j<idx.length&&sc[idx[j]]===sc[idx[i]]){if(ys[idx[j]])tp++;else fp++;j++;}pts.push([fp/nn,tp/np]);i=j;}
+  return pts;}
+function aucTrap(pts){var a=0,i;for(i=1;i<pts.length;i++)a+=(pts[i][0]-pts[i-1][0])*(pts[i][1]+pts[i-1][1])/2;return a;}
+function pairWins(sc,ys){var w=0,np=0,nn=0,i,j;for(i=0;i<ys.length;i++){if(!ys[i])continue;np++;for(j=0;j<ys.length;j++){if(ys[j])continue;if(sc[i]>sc[j])w+=1;else if(sc[i]===sc[j])w+=0.5;}}
+  for(j=0;j<ys.length;j++)if(!ys[j])nn++;return {w:w,pairs:np*nn};}
+function aucPair(sc,ys){var r=pairWins(sc,ys);return r.w/r.pairs;}
+function randScore(j){var g=mulberry32(900+j),a=[],i;for(i=0;i<NE;i++)a.push(g());return a;}
+var NRAND=200,RMIN=1,RMAX=0,RAU=[];(function(){for(var j=0;j<NRAND;j++){var a=aucPair(randScore(j),EY);RAU.push(a);if(a<RMIN)RMIN=a;if(a>RMAX)RMAX=a;}})();
+function sdOf(a){var m=0,v=0;a.forEach(function(u){m+=u;});m/=a.length;a.forEach(function(u){v+=(u-m)*(u-m);});return Math.sqrt(v/a.length);}
+function cntGE(a,v){var c=0;a.forEach(function(u){if(u>=v-1e-12)c++;});return c;}
+/* 같은 비율로 크기를 두 배 (라벨 40개를 두 번 이은 80명)에서 무작위 점수의 AUC */
+var EY2=EY.concat(EY),RAU2=[],RMIN2=1,RMAX2=0;(function(){for(var j=0;j<NRAND;j++){var g=mulberry32(1900+j),sc=[],i;for(i=0;i<EY2.length;i++)sc.push(g());var a=aucPair(sc,EY2);RAU2.push(a);if(a<RMIN2)RMIN2=a;if(a>RMAX2)RMAX2=a;}})();
+/* 점수 하나가 허용하는 거짓 양성률에서 얻을 수 있는 가장 높은 재현율 */
+function tprAt(pts,f){var b=0,i;for(i=0;i<pts.length;i++)if(pts[i][0]<=f+1e-12&&pts[i][1]>b)b=pts[i][1];return b;}
+
+/* 정확도가 같으면서 놓친 환자 수가 가장 많이 다른 두 θ (격자 0.05 에서 훑음) */
+var SAME=(function(){var grp={},best=null,i;
+  TH.forEach(function(t){var c=conf(PS,EY,t),a=c.TP+c.TN;(grp[a]=grp[a]||[]).push({t:t,c:c});});
+  Object.keys(grp).forEach(function(a){var L=grp[a];if(L.length<2)return;var lo=L[0],hi=L[0];
+    L.forEach(function(e){if(e.c.FN<lo.c.FN)lo=e;if(e.c.FN>hi.c.FN)hi=e;});
+    var d=hi.c.FN-lo.c.FN;if(d>0&&(!best||d>best.d))best={d:d,lo:lo,hi:hi,acc:+a};});
+  return best;})();
+
+/* ── 낱말 표와 본문 속 숫자 ── */
+var WORDS=[['임계값','§1'],['양성','§1'],['음성','§1'],['혼동행렬','§1'],['참 양성 (TP)','§1'],['거짓 음성 (FN)','§1'],['거짓 양성 (FP)','§1'],['참 음성 (TN)','§1'],
+  ['정밀도','§2'],['재현율','§2'],['조화평균','§2'],['F1','§2'],['거짓 양성률','§3'],['ROC 곡선','§3'],['AUC','§3'],
+  ['평균 곡선','§4'],['편향','§4'],['분산','§4'],['기대 오차','§4'],['교차검증 (k-겹)','§5'],['폴드','§5'],['외삽','§5']];
+(function(){var h='<tr><th class="l">낱말</th><th class="l">처음 나오는 자리</th><th class="l">낱말</th><th class="l">처음 나오는 자리</th></tr>',half=Math.ceil(WORDS.length/2),i;
+  for(i=0;i<half;i++){var a=WORDS[i],b=WORDS[i+half];h+='<tr><td class="l">'+a[0]+'</td><td class="l">'+a[1]+'</td>'+(b?'<td class="l">'+b[0]+'</td><td class="l">'+b[1]+'</td>':'<td class="l"></td><td class="l"></td>')+'</tr>';}
+  rd('wordTbl',h);out('nWords',String(WORDS.length));
+  out('n0w1',fx(WLR[0],2));out('n0w2',fx(WLR[1],2));out('n0b',fx(WLR[2],2));out('n0pos',String(NP));out('n0neg',String(NN));out('n0trpos',String(NTP));
+  var t='<tr><th>번호</th><th>검사 A x₁</th><th>검사 B x₂</th><th>실제</th><th>확률 p</th></tr>',i2;
+  for(i2=0;i2<NE;i2++)t+='<tr><td>'+(i2+1)+'</td><td>'+fx(EV[i2][0],2)+'</td><td>'+fx(EV[i2][1],2)+'</td><td>'+(EY[i2]?'양성':'음성')+'</td><td>'+fx(PS[i2],4)+'</td></tr>';
+  rd('tblEv',t);
+  var u='<tr><th>번호</th><th>검사 A x₁</th><th>검사 B x₂</th><th>실제</th></tr>';
+  for(i2=0;i2<TR.length;i2++)u+='<tr><td>'+(i2+1)+'</td><td>'+fx(TR[i2][0],2)+'</td><td>'+fx(TR[i2][1],2)+'</td><td>'+(TR[i2][2]?'양성':'음성')+'</td></tr>';
+  rd('tblTr',u);
+  out('n1a_th',fx(SAME.lo.t,2));out('n1b_th',fx(SAME.hi.t,2));out('n1_acc',pct(SAME.acc/NE,1));
+  out('n1a_fn',String(SAME.lo.c.FN));out('n1a_fp',String(SAME.lo.c.FP));out('n1b_fn',String(SAME.hi.c.FN));out('n1b_fp',String(SAME.hi.c.FP));
+  out('n1base_n',String(NN));out('n1base',pct(NN/NE,1));
+  var all=conf(PS,EY,0);
+  out('n2_m1P','0.9');out('n2_m1R','0.6');out('n2_m2P','0.6');out('n2_m2R','0.6');
+  function hm(P,R){return 2*P*R/(P+R);}
+  out('n2_m1min',fx(Math.min(0.9,0.6),1));out('n2_m1F',fx(hm(0.9,0.6),3));out('n2_m2F',fx(hm(0.6,0.6),3));
+  var d0=conf(PS,EY,0.5),pa0=(prec(all)+rec(all))/2;
+  out('n2_allRatio',fx(f1b(all)/pa0*100,0));out('n2_defRatio',fx(f1b(d0)/((prec(d0)+rec(d0))/2)*100,0));
+  var hiT=null;TH.forEach(function(t){var c=conf(PS,EY,t);if(isFinite(prec(c)))hiT={t:t,c:c};});
+  var rowsF=[['θ 0.5 (이 장의 처음 모델)',prec(d0),rec(d0)],['θ 0 : 모두 양성',prec(all),rec(all)],['θ '+fx(hiT.t,2)+' : 양성이라 답한 사람이 남은 가장 높은 θ',prec(hiT.c),rec(hiT.c)],['가정한 모델 (정밀도 0.9, 재현율 0.6)',0.9,0.6]];
+  var tf='<tr><th class="l">모델</th><th>정밀도 P</th><th>재현율 R</th><th>산술평균</th><th>min(P, R)</th><th>조화평균 F1</th><th>F1 ÷ 산술평균</th></tr>';
+  rowsF.forEach(function(q){var am=(q[1]+q[2])/2,f=hm(q[1],q[2]);tf+='<tr><td class="l">'+q[0]+'</td><td>'+fx(q[1],3)+'</td><td>'+fx(q[2],3)+'</td><td>'+fx(am,3)+'</td><td>'+fx(Math.min(q[1],q[2]),3)+'</td><td><b>'+fx(f,3)+'</b></td><td>'+fx(f/am*100,0)+' %</td></tr>';});
+  rd('tblF1',tf);
+  out('n2_one',fx(1/NP,3));out('n2_tp0',String(d0.TP));out('n2_rec0',fx(rec(d0),3));out('n2_rec1',fx((d0.TP+1)/NP,3));
+  /* θ 를 고른 쪽과 다른 쪽의 F1 : 환자·정상인 비율을 지켜 20명씩 둘로 나누기 */
+  var PI=[],NI=[],ss,sumSel=0,sumOth=0,hi=0,nn2=0;EY.forEach(function(y,ix){(y?PI:NI).push(ix);});
+  function f1Sub(ids,t){return f1b(conf(ids.map(function(q){return PS[q];}),ids.map(function(q){return EY[q];}),t));}
+  function bestSub(ids){var b=TH[0],bv=-1;TH.forEach(function(t){var v=f1Sub(ids,t);if(v>bv+1e-12){bv=v;b=t;}});return b;}
+  for(ss=0;ss<NRAND;ss++){var gp=shuffled(PI.length,7000+ss),gn=shuffled(NI.length,8000+ss),HA=[],HB=[];
+    gp.forEach(function(q,ix){(ix<PI.length/2?HA:HB).push(PI[q]);});gn.forEach(function(q,ix){(ix<NI.length/2?HA:HB).push(NI[q]);});
+    [[HA,HB],[HB,HA]].forEach(function(pr){var t=bestSub(pr[0]),a=f1Sub(pr[0],t),b=f1Sub(pr[1],t);sumSel+=a;sumOth+=b;nn2++;if(a>b+1e-12)hi++;});}
+  out('n2s_hp',String(PI.length/2));out('n2s_hn',String(NI.length/2));out('n2s_N',String(NRAND));out('n2s_N2',String(nn2));out('n2s_N2b',String(nn2));
+  out('n2s_sel',fx(sumSel/nn2,3));out('n2s_oth',fx(sumOth/nn2,3));out('n2s_cnt',String(hi));
+  out('n2_pos',String(NP));out('n2_allP',fx(prec(all),3));out('n2_arith',fx((prec(all)+rec(all))/2,3));out('n2_arith2',fx((prec(all)+rec(all))/2,3));out('n2_allF',fx(f1b(all),3));
+})();
+
+/* ── 실험 1 : θ 를 옮기며 네 칸 채우기 ── */
+var TH10=0.5;
+function lanes(list,xf,gap){var last=[],res=[],i,l;for(i=0;i<list.length;i++){var px=xf(list[i].p);for(l=0;l<last.length;l++)if(px-last[l]>=gap)break;last[l]=px;res.push(l);}return res;}
+function L1draw(){
+  var th=val('s1th');out('s1tho',fx(th,2));
+  var g=G('cv1',270),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=66,R=12,T=22,bh=104,gap=8,Wd=W-L-R,rr=4.5;
+  function X(p){return L+p*Wd;}
+  var tops=[T,T+bh+gap],bandsOf=[1,0];
+  var c=conf(PS,EY,th),i,b;
+  /* 구역 칠하기 : 맞게 답하는 구역은 초록, 틀리는 구역은 빨강 */
+  for(b=0;b<2;b++){var yt=tops[b],pos=bandsOf[b]===1;
+    x.globalAlpha=0.13;x.fillStyle=pos?k.bad:k.good;x.fillRect(L,yt,X(th)-L,bh);
+    x.fillStyle=pos?k.good:k.bad;x.fillRect(X(th),yt,L+Wd-X(th),bh);x.globalAlpha=1;
+    x.strokeStyle=k.ax;x.lineWidth=1;x.strokeRect(L,yt,Wd,bh);
+    x.font=fs+'px '+FONT;lab(x,pos?'실제 양성':'실제 음성',4,yt+fs+4,W,k.soft,'l');lab(x,(pos?NP:NN)+'명',4,yt+fs*2+8,W,k.soft,'l');}
+  for(b=0;b<2;b++){var list=[];for(i=0;i<NE;i++)if(EY[i]===bandsOf[b])list.push({p:PS[i],i:i});list.sort(function(u,v){return u.p-v.p;});
+    var ln=lanes(list,X,2*rr+2),pos2=bandsOf[b]===1;
+    for(i=0;i<list.length;i++){var e=list[i],px=X(e.p),py=tops[b]+12+ln[i]*(2*rr+3),pred=e.p>=th,right=(pred===pos2);
+      dot(x,px,py,rr,pos2?k.b:k.p,k.card);
+      if(!right){x.strokeStyle=k.r;x.lineWidth=2.2;x.beginPath();x.arc(px,py,rr+3.5,0,7);x.stroke();}}}
+  x.strokeStyle=k.d;x.lineWidth=2.2;x.setLineDash([6,5]);x.beginPath();x.moveTo(X(th),T-6);x.lineTo(X(th),tops[1]+bh);x.stroke();x.setLineDash([]);
+  x.font='600 '+fs+'px '+FONT;lab(x,'θ = '+fx(th,2),X(th),T-9,W,k.d,'c');
+  x.font=fs+'px '+FONT;
+  [0,0.25,0.5,0.75,1].forEach(function(u){x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),X(u),tops[1]+bh+fs+4);});
+  x.textAlign='right';x.fillStyle=k.soft;x.fillText('모델이 낸 확률 p',L+Wd,tops[1]+bh+fs*2+9);
+  /* 읽기 칸 */
+  var cm='<tr><th></th><th>모델의 답 : 양성</th><th>모델의 답 : 음성</th><th>합</th></tr>'
+    +'<tr><th>실제 양성</th><td class="g">TP <b>'+c.TP+'</b></td><td class="b">FN <b>'+c.FN+'</b></td><td>'+(c.TP+c.FN)+'</td></tr>'
+    +'<tr><th>실제 음성</th><td class="b">FP <b>'+c.FP+'</b></td><td class="g">TN <b>'+c.TN+'</b></td><td>'+(c.FP+c.TN)+'</td></tr>'
+    +'<tr><th>합</th><td>'+(c.TP+c.FP)+'</td><td>'+(c.FN+c.TN)+'</td><td>'+NE+'</td></tr>';
+  rd('cm1',cm);
+  var isDef=(th===TH10);
+  rd('r1','<div class="row"><span>θ <b>'+fx(th,2)+'</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(0.5)에서 옮겨 놓은 θ 입니다')+'</span><span>양성이라 답한 사람 TP + FP = <b>'+(c.TP+c.FP)+'</b>명</span></div>'
+    +'<div class="row"><span>정확도 = (TP + TN) ÷ '+NE+' = ('+c.TP+' + '+c.TN+') ÷ '+NE+' = <b>'+pct(accOf(c),1)+' %</b></span><span>틀린 사람 FN + FP = <b>'+(c.FN+c.FP)+'</b>명 (놓침 '+c.FN+', 헛경보 '+c.FP+')</span></div>'
+    +'<div class="row"><span>견줄 값 : 규칙 없이 「전부 음성」이라 답한 정확도 = '+NN+' ÷ '+NE+' = <b>'+pct(NN/NE,1)+' %</b></span></div>');
+}
+$('s1th').addEventListener('input',L1draw);
+$('b1rs').addEventListener('click',function(){$('s1th').value=String(TH10);L1draw();});
+(function(){var a=$('b1a'),b=$('b1b');a.textContent='정확도 같은 두 θ ① θ '+fx(SAME.lo.t,2)+' (놓침 '+SAME.lo.c.FN+', 헛경보 '+SAME.lo.c.FP+')';
+  b.textContent='정확도 같은 두 θ ② θ '+fx(SAME.hi.t,2)+' (놓침 '+SAME.hi.c.FN+', 헛경보 '+SAME.hi.c.FP+')';
+  a.addEventListener('click',function(){$('s1th').value=String(SAME.lo.t);L1draw();});b.addEventListener('click',function(){$('s1th').value=String(SAME.hi.t);L1draw();});})();
+
+/* ── 실험 2 : 네 잣대와 대가 ── */
+var M20=5,TH20=0.5;
+var CT=TH.map(function(t){var c=conf(PS,EY,t);return {t:t,c:c,acc:accOf(c),p:prec(c),r:rec(c),f1:f1b(c)};});
+var BF1=(function(){var b=0;CT.forEach(function(e,i){if(e.f1>CT[b].f1+1e-12)b=i;});return b;})();
+var BAC=(function(){var b=0;CT.forEach(function(e,i){if(e.acc>CT[b].acc+1e-12)b=i;});return b;})();
+function costOf(e,m){return m*e.c.FN+e.c.FP;}
+function BCO(m){var b=0;CT.forEach(function(e,i){if(costOf(e,m)<costOf(CT[b],m)-1e-12)b=i;});return b;}
+var STEPS2=(function(){var rup=0,pdn=0,pc=0,i;for(i=0;i+1<CT.length;i++){if(CT[i+1].r>CT[i].r+1e-12)rup++;if(isFinite(CT[i].p)&&isFinite(CT[i+1].p)){pc++;if(CT[i+1].p<CT[i].p-1e-12)pdn++;}}return {rup:rup,pdn:pdn,pc:pc,all:CT.length-1};})();
+function L2draw(){
+  var th=val('s2th'),m=val('s2m');out('s2tho',fx(th,2));out('s2mo',String(m));
+  var g=G('cv2',0.62,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=50,T=40,Wd=W-L-16,Ht=H-T-fs*2-20;
+  var P=Plot(x,k,L,T,Wd,Ht,0,1,0,1,fs,'임계값 θ','',{sx:0.1,sy:0.25});
+  var series=[['acc',k.f],['p',k.d],['r',k.good],['f1',k.p]];
+  series.forEach(function(s){x.strokeStyle=s[1];x.lineWidth=2.2;x.beginPath();var on=false;
+    CT.forEach(function(e){var v=e[s[0]];if(!isFinite(v)){on=false;return;}var px=P.X(e.t),py=P.Y(v);if(!on){x.moveTo(px,py);on=true;}else x.lineTo(px,py);});x.stroke();
+    CT.forEach(function(e){var v=e[s[0]];if(isFinite(v))dot(x,P.X(e.t),P.Y(v),2.6,s[1]);});});
+  x.strokeStyle=k.ink;x.lineWidth=1.2;x.beginPath();x.moveTo(P.X(th),P.T);x.lineTo(P.X(th),P.T+P.H);x.stroke();
+  var idx=Math.round(th*20)-1,e=CT[idx];
+  series.forEach(function(s){var v=e[s[0]];if(isFinite(v))dot(x,P.X(th),P.Y(v),5.5,s[1],k.card);});
+  var bc=BCO(m);
+  x.font=fs+'px '+FONT;
+  [['F1',BF1,k.p,12],['정확도',BAC,k.b,22],['대가',bc,k.r,32]].forEach(function(q){x.fillStyle=k.soft;x.textAlign='left';x.fillText(q[0],4,q[3]+3);tri(x,P.X(CT[q[1]].t),q[3],5,q[2]);});
+  var cc=e.c,P1=prec(cc),R1=rec(cc),Fa=f1a(cc),Fb=f1b(cc),match=Math.abs(Fa-Fb)<1e-12,isDef=(th===TH20&&m===M20);
+  var cost=m*cc.FN+cc.FP;
+  rd('r2','<div class="row"><span>θ <b>'+fx(th,2)+'</b></span><span>TP <b>'+cc.TP+'</b> · FN <b>'+cc.FN+'</b> · FP <b>'+cc.FP+'</b> · TN <b>'+cc.TN+'</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(θ 0.5, m 5)에서 옮겨 놓은 상태입니다')+'</span></div>'
+    +'<div class="row"><span>정확도 = ('+cc.TP+' + '+cc.TN+') ÷ '+NE+' = <b>'+fx(accOf(cc),3)+'</b></span>'
+    +'<span>정밀도 = '+cc.TP+' ÷ ('+cc.TP+' + '+cc.FP+') = <b>'+(isFinite(P1)?fx(P1,3):'— (양성이라 답한 사람 없음)')+'</b></span>'
+    +'<span>재현율 = '+cc.TP+' ÷ ('+cc.TP+' + '+cc.FN+') = <b>'+fx(R1,3)+'</b></span></div>'
+    +'<div class="row"><span>F1 = 2PR ÷ (P + R) = <b>'+fx(Fa,3)+'</b></span><span>F1 = 2TP ÷ (2TP + FP + FN) = '+(2*cc.TP)+' ÷ '+(2*cc.TP+cc.FP+cc.FN)+' = <b>'+fx(Fb,3)+'</b> '+(match?'(계산 점검 일치)':'(두 값이 다릅니다)')+'</span></div>'
+    +'<div class="row"><span>총 대가 = m × FN + FP = '+m+' × '+cc.FN+' + '+cc.FP+' = <b>'+cost+'</b></span><span>틀린 사람 수 FN + FP = <b>'+(cc.FN+cc.FP)+'</b>'+(m===1?' (m = 1 이라 총 대가와 같은 양)':'')+'</span></div>'
+    +'<div class="row"><span>격자에서 F1 이 가장 큰 θ <b>'+fx(CT[BF1].t,2)+'</b> (F1 '+fx(CT[BF1].f1,3)+')</span><span>정확도가 가장 큰 θ <b>'+fx(CT[BAC].t,2)+'</b> ('+pct(CT[BAC].acc,1)+' %)</span><span>총 대가가 가장 작은 θ <b>'+fx(CT[bc].t,2)+'</b> (대가 '+costOf(CT[bc],m)+', m = '+m+')</span></div>'
+    +'<div class="row"><span>θ 를 한 칸(0.05)씩 올린 '+STEPS2.all+'칸 가운데 재현율이 늘어난 칸 <b>'+STEPS2.rup+'</b> · 정밀도를 견줄 수 있는 '+STEPS2.pc+'칸 가운데 정밀도가 내려간 칸 <b>'+STEPS2.pdn+'</b></span></div>');
+}
+['s2th','s2m'].forEach(function(id){$(id).addEventListener('input',L2draw);});
+$('b2rs').addEventListener('click',function(){$('s2th').value=String(TH20);$('s2m').value=String(M20);L2draw();});
+
+/* ── 실험 3 : ROC 곡선과 AUC ── */
+var S3={mode:0,rj:0,th:0.5};
+var MODEN=['모델 p','검사 A 만','검사 B 만','무작위 점수'];
+function scoreOf(mode,rj){return mode===0?PS:mode===1?SA:mode===2?SB:randScore(rj);}
+var AUC3=[aucTrap(rocPts(PS,EY)),aucTrap(rocPts(SA,EY)),aucTrap(rocPts(SB,EY))];
+var PTA=rocPts(SA,EY),PTB=rocPts(SB,EY);
+/* 검사 A 와 B 의 곡선이 엇갈리는 자리 : 거짓 양성률을 정상인 한 명 간격으로 훑는다 */
+var CRX=(function(){var k,nA=0,nB=0,nE=0,kA=-1,a,b;
+  for(k=0;k<=NN;k++){a=tprAt(PTA,k/NN);b=tprAt(PTB,k/NN);if(a>b+1e-9){nA++;if(kA<0)kA=k;}else if(b>a+1e-9)nB++;else nE++;}
+  var kB=kA-1;return {nA:nA,nB:nB,nE:nE,kA:kA,kB:kB,aA:tprAt(PTA,kA/NN),bA:tprAt(PTB,kA/NN),aB:tprAt(PTA,kB/NN),bB:tprAt(PTB,kB/NN)};})();
+(function(){var cd=conf(PS,EY,0.4);out('n3_aucM',fx(AUC3[0],3));out('n3_aucA',fx(AUC3[1],3));out('n3_aucB',fx(AUC3[2],3));
+  out('n3_np',String(NP));out('n3_nn',String(NN));out('n3_nrand',String(NRAND));out('n3_nrand2',String(NRAND));out('n3_rmin',fx(RMIN,2));out('n3_rmax',fx(RMAX,2));out('n3_rmax2',fx(RMAX,2));
+  out('n3_rsd',fx(sdOf(RAU),3));out('n3_lim',String(NRAND*0.05));
+  out('n3_aucM2',fx(AUC3[0],3));out('n3_aucA2',fx(AUC3[1],3));out('n3_aucB2',fx(AUC3[2],3));
+  out('n3_cM',String(cntGE(RAU,AUC3[0])));out('n3_cA',String(cntGE(RAU,AUC3[1])));out('n3_cB',String(cntGE(RAU,AUC3[2])));
+  out('n3_np2',String(2*NP));out('n3_nn2',String(2*NN));out('n3_rmin2',fx(RMIN2,2));out('n3_rmax3',fx(RMAX2,2));out('n3_rsd2',fx(sdOf(RAU2),3));
+  out('n3_x1',fx(CRX.kB/NN,3));out('n3_x1n',String(CRX.kB));out('n3_x1A',fx(CRX.aB,3));out('n3_x1B',fx(CRX.bB,3));
+  out('n3_x2',fx(CRX.kA/NN,3));out('n3_x2n',String(CRX.kA));out('n3_x2A',fx(CRX.aA,3));out('n3_x2B',fx(CRX.bA,3));
+  out('n3_gN',String(NN+1));out('n3_gA',String(CRX.nA));out('n3_gB',String(CRX.nB));out('n3_gE',String(CRX.nE));
+  out('n3_fpr3',fx(fprOf(cd),3));out('n3_al3',String(cd.TP+cd.FP));out('n3_alfp3',String(cd.FP));out('n3_prec3',fx(prec(cd),3));})();
+function L3draw(){
+  var th=val('s3th');S3.th=th;out('s3tho',fx(th,2));
+  var two=(S3.mode===4);
+  var sc=scoreOf(two?1:S3.mode,S3.rj),pts=rocPts(sc,EY),auc=aucTrap(pts),pw=pairWins(sc,EY),aucP=pw.w/pw.pairs;
+  var g=G('cv3',Math.min(Math.round(($('cv3').getBoundingClientRect().width||600)*0.7),440)),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=50,T=16,Wd=W-L-18,Ht=H-T-fs*2-22;
+  var P=Plot(x,k,L,T,Wd,Ht,0,1,0,1,fs,'거짓 양성률 (정상인 가운데 헛경보를 받은 비율)','재현율',{sx:0.25,sy:0.25}),i;
+  if(!two){x.fillStyle=k.f;x.globalAlpha=0.12;x.beginPath();x.moveTo(P.X(0),P.Y(0));for(i=0;i<pts.length;i++)x.lineTo(P.X(pts[i][0]),P.Y(pts[i][1]));x.lineTo(P.X(1),P.Y(0));x.closePath();x.fill();x.globalAlpha=1;}
+  x.setLineDash([5,5]);x.strokeStyle=k.ax;x.lineWidth=1.4;x.beginPath();x.moveTo(P.X(0),P.Y(0));x.lineTo(P.X(1),P.Y(1));x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.f;x.lineWidth=2.6;x.beginPath();for(i=0;i<pts.length;i++){var px=P.X(pts[i][0]),py=P.Y(pts[i][1]);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();
+  for(i=0;i<pts.length;i++)dot(x,P.X(pts[i][0]),P.Y(pts[i][1]),2.8,k.f);
+  var c=conf(sc,EY,th),fpr=fprOf(c),tpr=rec(c);
+  if(two){x.strokeStyle=k.p;x.lineWidth=2.6;x.beginPath();for(i=0;i<PTB.length;i++){var qx=P.X(PTB[i][0]),qy=P.Y(PTB[i][1]);if(i===0)x.moveTo(qx,qy);else x.lineTo(qx,qy);}x.stroke();
+    for(i=0;i<PTB.length;i++)dot(x,P.X(PTB[i][0]),P.Y(PTB[i][1]),2.8,k.p);
+    x.font='600 '+fs+'px '+FONT;lab(x,'검사 A',P.X(0.34),P.Y(tprAt(PTA,0.34))-8,W,k.f,'l');lab(x,'검사 B',P.X(0.34),P.Y(tprAt(PTB,0.34))+fs+8,W,k.p,'l');}
+  else{dot(x,P.X(fpr),P.Y(tpr),7,k.d,k.card);
+  x.font='600 '+fs+'px '+FONT;lab(x,'θ '+fx(th,2),P.X(fpr)+(fpr>0.8?-12:12),P.Y(tpr)+(tpr>0.2?fs+6:-8),W,k.d,fpr>0.8?'r':'l');}
+  x.font=fs+'px '+FONT;lab(x,'대각선 = 동전',P.X(0.5),P.Y(0.5)+fs+16,W,k.ax,'l');
+  var ok1=Math.abs(auc-aucP)<1e-12;
+  var rows;
+  if(two){rows='<div class="row"><span>점수 : <b>검사 A 만 · 검사 B 만 (겹쳐 보기)</b></span><span>θ 막대는 점수 하나를 볼 때만 쓰입니다</span></div>'
+    +'<div class="row"><span>AUC : 검사 A 만 <b>'+fx(AUC3[1],3)+'</b> · 검사 B 만 <b>'+fx(AUC3[2],3)+'</b></span></div>'
+    +'<div class="row"><span>거짓 양성률 '+fx(CRX.kB/NN,3)+'(헛경보 '+CRX.kB+'명 허용) : 재현율 A <b>'+fx(CRX.aB,3)+'</b> · B <b>'+fx(CRX.bB,3)+'</b></span><span>거짓 양성률 '+fx(CRX.kA/NN,3)+'(헛경보 '+CRX.kA+'명 허용) : 재현율 A <b>'+fx(CRX.aA,3)+'</b> · B <b>'+fx(CRX.bA,3)+'</b></span></div>'
+    +'<div class="row"><span>거짓 양성률 0 ~ 1 의 '+(NN+1)+'곳 가운데 B 가 앞서는 곳 <b>'+CRX.nB+'</b> · A 가 앞서는 곳 <b>'+CRX.nA+'</b> · 같은 곳 <b>'+CRX.nE+'</b></span></div>';}
+  else rows='<div class="row"><span>점수 : <b>'+MODEN[S3.mode]+(S3.mode===3?' (뽑은 번호 '+(S3.rj+1)+')':'')+'</b></span><span>θ <b>'+fx(th,2)+'</b>'+(th===0.5?' (처음 값)':' (처음 값 0.5에서 옮김)')+'</span></div>'
+    +'<div class="row"><span>거짓 양성률 = '+c.FP+' ÷ ('+c.FP+' + '+c.TN+') = <b>'+fx(fpr,3)+'</b></span><span>재현율 = '+c.TP+' ÷ ('+c.TP+' + '+c.FN+') = <b>'+fx(tpr,3)+'</b></span></div>'
+    +'<div class="row"><span>AUC (사다리꼴로 곡선 아래 넓이) = <b>'+fx(auc,3)+'</b></span><span>AUC (짝 비교) = '+fx(pw.w,1)+' ÷ '+pw.pairs+' 짝 = <b>'+fx(aucP,3)+'</b> '+(ok1?'(두 길로 센 값 일치, 계산 점검)':'(두 값이 다릅니다)')+'</span></div>'
+    +'<div class="row"><span>한눈에 : 모델 p <b>'+fx(AUC3[0],3)+'</b> · 검사 A 만 <b>'+fx(AUC3[1],3)+'</b> · 검사 B 만 <b>'+fx(AUC3[2],3)+'</b></span>'
+    +(S3.mode===3?'<span>무작위 점수 '+NRAND+'번의 AUC 범위 <b>'+fx(RMIN,3)+' ~ '+fx(RMAX,3)+'</b></span>':'')+'</div>';
+  rd('r3',rows);
+  ['b3m0','b3m1','b3m2','b3m3','b3m4'].forEach(function(id,j){$(id).setAttribute('aria-pressed',j===S3.mode?'true':'false');});
+  $('b3nx').disabled=(S3.mode!==3);$('s3th').disabled=two;
+}
+$('s3th').addEventListener('input',L3draw);
+['b3m0','b3m1','b3m2','b3m3','b3m4'].forEach(function(id,j){$(id).addEventListener('click',function(){S3.mode=j;L3draw();});});
+$('b3nx').addEventListener('click',function(){S3.rj=(S3.rj+1)%NRAND;L3draw();});
+$('b3rs').addEventListener('click',function(){S3.mode=0;S3.rj=0;$('s3th').value='0.5';L3draw();});
+
+/* ── 실험 4 : 편향과 분산 ── */
+var SIG=0.15,RB=30,NG=41;
+function fh(x){return 0.5+0.30*Math.sin(10*x-0.5);}
+var XG=[];(function(){for(var i=0;i<NG;i++)XG.push(0.04+0.92*i/(NG-1));})();
+var FG=XG.map(fh);
+function solveLin(A,b){var n=b.length,i,j,k,p,t,f,s;A=A.map(function(r){return r.slice();});b=b.slice();
+  for(i=0;i<n;i++){p=i;for(k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;t=A[i];A[i]=A[p];A[p]=t;t=b[i];b[i]=b[p];b[p]=t;
+    for(k=i+1;k<n;k++){f=A[k][i]/A[i][i];for(j=i;j<n;j++)A[k][j]-=f*A[i][j];b[k]-=f*b[i];}}
+  var x=new Array(n);for(i=n-1;i>=0;i--){s=b[i];for(j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/A[i][i];}return x;}
+/* 다항식 모양을 고르는 기저(체비쇼프)만 다르고 곡선은 1장과 같은 최소제곱 다항식입니다 */
+function fitPoly(xs,ys,d){var m=xs.length,n=d+1,A=[],b=[],i,j,k,T,t;for(j=0;j<n;j++){A.push(new Array(n).fill(0));b.push(0);}
+  for(i=0;i<m;i++){t=2*xs[i]-1;T=[1,t];for(j=2;j<n;j++)T.push(2*t*T[j-1]-T[j-2]);for(j=0;j<n;j++){b[j]+=T[j]*ys[i];for(k=0;k<n;k++)A[j][k]+=T[j]*T[k];}}
+  return solveLin(A,b);}
+function evalPoly(c,x){var t=2*x-1,n=c.length,s=c[0],T0=1,T1=t,T2,j;if(n>1)s+=c[1]*t;for(j=2;j<n;j++){T2=2*t*T1-T0;s+=c[j]*T2;T0=T1;T1=T2;}return s;}
+function meanSq(c,xs,ys){var s=0,i,e;for(i=0;i<xs.length;i++){e=evalPoly(c,xs[i])-ys[i];s+=e*e;}return s/xs.length;}
+var BVC={};
+function bvCompute(n){if(BVC[n])return BVC[n];
+  var xt=[],i,r,d,j;for(i=0;i<n;i++)xt.push(0.04+0.92*i/(n-1));
+  var ys=[],fresh=[];for(r=0;r<RB;r++){var g=mulberry32(100+r),y=[];for(i=0;i<n;i++)y.push(fh(xt[i])+SIG*gauss(g));ys.push(y);
+    var g2=mulberry32(500+r),fr=[];for(j=0;j<NG;j++)fr.push(FG[j]+SIG*gauss(g2));fresh.push(fr);}
+  var rows=[],curves=[];
+  for(d=1;d<=9;d++){var cur=[],m=new Array(NG).fill(0),tr=0;
+    for(r=0;r<RB;r++){var c=fitPoly(xt,ys[r],d),row=[];for(j=0;j<NG;j++){var v=evalPoly(c,XG[j]);row.push(v);m[j]+=v/RB;}cur.push(row);tr+=meanSq(c,xt,ys[r])/RB;}
+    var b2=0,vr=0,dir=0,fe=0,e2=0;
+    for(j=0;j<NG;j++){b2+=(m[j]-FG[j])*(m[j]-FG[j])/NG;for(r=0;r<RB;r++){var dd=cur[r][j]-m[j];vr+=dd*dd/(NG*RB);var de=cur[r][j]-FG[j];dir+=de*de/(NG*RB);var df=cur[r][j]-fresh[r][j];fe+=df*df/(NG*RB);var ez=fresh[r][j]-FG[j];e2+=ez*ez/(NG*RB);}}
+    rows.push({d:d,b2:b2,v:vr,tot:b2+vr+SIG*SIG,dir:dir,fresh:fe,train:tr,e2:e2,cross:fe-(b2+vr+e2)});curves.push({cur:cur,mean:m});}
+  var best=0;rows.forEach(function(q,ix){if(q.tot<rows[best].tot-1e-12)best=ix;});
+  return BVC[n]={n:n,xt:xt,ys:ys,rows:rows,curves:curves,best:best};}
+var D40=3,N40=15;
+(function(){out('n4_sig',fx(SIG,2));out('n4_sig2',fx(SIG*SIG,4));out('n4_nfresh',String(RB*NG));['n4_R','n4_R2','n4_R3','n4_R4','n4_R5','n4_R6','n4_R7','n4_R8','n4_R9','n4_R10'].forEach(function(id){out(id,String(RB));});})();
+function L4draw(){
+  var d=val('s4d'),n=val('s4n');out('s4do',String(d));out('s4no',String(n));
+  var B=bvCompute(n),row=B.rows[d-1],cur=B.curves[d-1];
+  /* 위 : 곡선들 */
+  var g=G('cv4a',0.56,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=46,T=18,Wd=W-L-14,Ht=H-T-fs*2-18;
+  var P=Plot(x,k,L,T,Wd,Ht,0,1,-0.3,1.3,fs,'입력 x','높이 y',{sx:0.25,sy:0.5}),r,j;
+  clipTo(x,P);
+  x.strokeStyle=k.f;x.globalAlpha=0.32;x.lineWidth=1.3;
+  for(r=0;r<RB;r++){x.beginPath();for(j=0;j<NG;j++){var px=P.X(XG[j]),py=P.Y(cur.cur[r][j]);if(j===0)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();}
+  x.globalAlpha=1;
+  x.setLineDash([6,5]);x.strokeStyle=k.ink;x.lineWidth=2;x.beginPath();for(j=0;j<NG;j++){var qx=P.X(XG[j]),qy=P.Y(FG[j]);if(j===0)x.moveTo(qx,qy);else x.lineTo(qx,qy);}x.stroke();x.setLineDash([]);
+  x.strokeStyle=k.d;x.lineWidth=3;x.beginPath();for(j=0;j<NG;j++){var sx=P.X(XG[j]),sy=P.Y(cur.mean[j]);if(j===0)x.moveTo(sx,sy);else x.lineTo(sx,sy);}x.stroke();
+  x.restore();
+  for(j=0;j<B.n;j++)dot(x,P.X(B.xt[j]),P.Y(B.ys[0][j]),3.6,k.p,k.card);
+  /* 아래 : 차수별 쌓은 막대 */
+  var minTot=Math.min.apply(null,B.rows.map(function(q){return q.tot;})),cap=Math.ceil(minTot*2.4*50)/50;
+  var g2=G('cv4b',0.5,0.9),x2=g2.x,k2=g2.col,W2=g2.W,H2=g2.H,fs2=g2.fs;
+  var L2=50,T2=18,Wd2=W2-L2-14,Ht2=H2-T2-fs2*2-18;
+  var P2=Plot(x2,k2,L2,T2,Wd2,Ht2,0.5,9.5,0,cap,fs2,'차수 d','오차 (제곱 오차)',{sx:1,sy:nice(cap/4)});
+  clipTo(x2,P2);
+  var bw=0.62;
+  B.rows.forEach(function(q){var xl=P2.X(q.d-bw/2),w=P2.X(q.d+bw/2)-xl,y0=P2.Y(0),yS=P2.Y(SIG*SIG),yB=P2.Y(SIG*SIG+q.b2),yV=P2.Y(q.tot);
+    x2.fillStyle=k2.ax;x2.globalAlpha=0.6;x2.fillRect(xl,yS,w,y0-yS);x2.globalAlpha=1;x2.fillStyle=k2.b;x2.fillRect(xl,yB,w,yS-yB);x2.fillStyle=k2.r;x2.fillRect(xl,yV,w,yB-yV);});
+  x2.strokeStyle=k2.good;x2.lineWidth=2.2;x2.beginPath();B.rows.forEach(function(q,i){var px2=P2.X(q.d),py2=P2.Y(q.train);if(i===0)x2.moveTo(px2,py2);else x2.lineTo(px2,py2);});x2.stroke();
+  B.rows.forEach(function(q){dot(x2,P2.X(q.d),P2.Y(q.train),3.2,k2.good);});
+  x2.restore();
+  x2.font=fs2+'px '+FONT;
+  B.rows.forEach(function(q){if(q.tot>cap)lab(x2,fx(q.tot,3)+'↑',P2.X(q.d),P2.T+fs2+3,W2,k2.bad,'c');});
+  x2.strokeStyle=k2.d;x2.lineWidth=2;x2.strokeRect(P2.X(d-0.5)+1,P2.T+1,P2.X(d+0.5)-P2.X(d-0.5)-2,P2.H-2);
+  /* 읽기 칸 */
+  var sumBV=row.b2+row.v,same=Math.abs(sumBV-row.dir)<1e-12,fdiff=(row.fresh-row.tot)/row.tot;
+  var bb=B.rows[B.best],isDef=(d===D40&&n===N40),near=B.rows.filter(function(q){return q.tot<=bb.tot*1.05;}).map(function(q){return q.d;});
+  rd('r4','<div class="row"><span>차수 d <b>'+d+'</b> · 점 한 벌의 점 수 n <b>'+n+'</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(d 3, n 15)에서 옮겨 놓은 상태입니다')+'</span></div>'
+    +'<div class="row"><span>편향² = <b>'+fL(row.b2)+'</b></span><span>분산 = <b>'+fL(row.v)+'</b></span><span>잡음 σ² = <b>'+fx(SIG*SIG,4)+'</b></span><span>세 몫의 합(기대 오차) = <b>'+fL(row.tot)+'</b></span></div>'
+    +'<div class="row"><span>곡선 '+RB+'개의 평균 제곱 오차(숨은 곡선에 대한) = <b>'+fL(row.dir)+'</b></span><span>편향² + 분산 = <b>'+fL(sumBV)+'</b> '+(same?'(두 길로 센 값 일치, 계산 점검)':'(두 값이 다릅니다)')+'</span></div>'
+    +'<div class="row"><span>새 점(잡음을 새로 얹은 값)에서 잰 오차 = <b>'+fL(row.fresh)+'</b></span><span>세 몫의 합과의 차이 <b>'+fx(fdiff*100,1)+' %</b></span></div>'
+    +'<div class="row"><span>차이의 출처 : 새로 뽑은 잡음 '+(RB*NG)+'개의 제곱 평균 <b>'+fx(row.e2,5)+'</b> (σ² '+fx(SIG*SIG,4)+' 와의 차 <b>'+sgn(row.e2-SIG*SIG,5)+'</b>)</span><span>새 잡음과 곡선의 곱 항들의 합 <b>'+sgn(row.cross,5)+'</b></span><span>두 몫의 합 <b>'+sgn(row.e2-SIG*SIG+row.cross,5)+'</b> = 새 점 오차 − 세 몫의 합 <b>'+sgn(row.fresh-row.tot,5)+'</b></span></div>'
+    +'<div class="row"><span>세 몫의 합이 가장 낮은 차수 <b>'+bb.d+'</b> ('+fL(bb.tot)+')</span><span>차수 9 의 기대 오차는 그 값의 <b>'+fx(B.rows[8].tot/bb.tot,2)+'</b> 배</span><span>훈련 오차 = <b>'+fL(row.train)+'</b></span></div>'
+    +'<div class="row"><span>세 몫의 합이 가장 낮은 값의 1.05 배 이내인 차수 : <b>'+ranges(near)+'</b></span></div>');
+  var t='<tr><th>차수 d</th><th>편향²</th><th>분산</th><th>잡음 σ²</th><th>세 몫의 합</th><th>새 점에서 잰 오차</th><th>훈련 오차</th></tr>';
+  B.rows.forEach(function(q,i){t+='<tr'+(q.d===d?' class="cur"':'')+'><td>'+q.d+(i===B.best?' ★':'')+'</td><td>'+fL(q.b2)+'</td><td>'+fL(q.v)+'</td><td>'+fx(SIG*SIG,4)+'</td><td><b>'+fL(q.tot)+'</b></td><td>'+fL(q.fresh)+'</td><td>'+fL(q.train)+'</td></tr>';});
+  rd('tbl4',t);
+}
+['s4d','s4n'].forEach(function(id){$(id).addEventListener('input',L4draw);});
+$('b4rs').addEventListener('click',function(){$('s4d').value=String(D40);$('s4n').value=String(N40);L4draw();});
+
+/* ── 실험 5 : 교차검증 ── */
+var N5=24,SEED5=13;
+var X5=[],Y5=[];(function(){var g=mulberry32(SEED5),i;for(i=0;i<N5;i++){X5.push(0.04+0.92*i/(N5-1));}for(i=0;i<N5;i++)Y5.push(fh(X5[i])+SIG*gauss(g));})();
+var NS5=200;
+function foldsSeq(N,kk){var f=[],i=0,j,sz;for(j=0;j<kk;j++){sz=Math.floor(N/kk)+(j<N%kk?1:0);for(var q=0;q<sz;q++)f[i++]=j;}return f;}
+/* 파이썬 numpy 의 RandomState(0) 가 0~23 을 섞은 순서(KFold(shuffle=True, random_state=0) 이 쓰는 것과 같음). 조각은 이 순서를 앞에서부터 잘라 만듭니다 */
+var PERM0=[11,10,22,14,20,1,13,23,16,8,6,17,4,2,5,18,9,7,19,3,0,21,15,12];
+function foldsPerm(N,kk){var sq=foldsSeq(N,kk),f=new Array(N),pos;for(pos=0;pos<N;pos++)f[PERM0[pos]]=sq[pos];return f;}
+function foldsShuf(N,kk,seed){var p=shuffled(N,seed),f=new Array(N),pos;for(pos=0;pos<N;pos++)f[p[pos]]=pos%kk;return f;}
+function cvRun(d,kk,fold){var sc=[],j,i;for(j=0;j<kk;j++){var tx=[],ty=[],vx=[],vy=[];for(i=0;i<N5;i++){if(fold[i]===j){vx.push(X5[i]);vy.push(Y5[i]);}else{tx.push(X5[i]);ty.push(Y5[i]);}}
+    sc.push(meanSq(fitPoly(tx,ty,d),vx,vy));}
+  var s=0;sc.forEach(function(v){s+=v;});return {sc:sc,avg:s/kk};}
+function trainAll(d){return meanSq(fitPoly(X5,Y5,d),X5,Y5);}
+function ranges(list){var o=[],i=0;while(i<list.length){var j=i;while(j+1<list.length&&list[j+1]===list[j]+1)j++;o.push(i===j?String(list[i]):list[i]+'~'+list[j]);i=j+1;}return o.join(', ');}
+function stat(a){var m=0,v=0;a.forEach(function(u){m+=u;});m/=a.length;a.forEach(function(u){v+=(u-m)*(u-m);});return {m:m,sd:Math.sqrt(v/a.length),min:Math.min.apply(null,a),max:Math.max.apply(null,a)};}
+var CVC={};
+function cvSpread(d,kk){var key=d+'_'+kk;if(CVC[key])return CVC[key];
+  var m=Math.round(N5/kk),singles=[],cvs=[],s,i;
+  for(s=0;s<NS5;s++){var p=shuffled(N5,5000+s),vx=[],vy=[],tx=[],ty=[];for(i=0;i<N5;i++){var id=p[i];if(i<m){vx.push(X5[id]);vy.push(Y5[id]);}else{tx.push(X5[id]);ty.push(Y5[id]);}}
+    singles.push(meanSq(fitPoly(tx,ty,d),vx,vy));
+    cvs.push(cvRun(d,kk,foldsShuf(N5,kk,1000+s)).avg);}
+  return CVC[key]={m:m,singles:singles,cvs:cvs,s1:stat(singles),s2:stat(cvs)};}
+var S5={k:5,mode:0,d:4};
+(function(){out('n5_N',String(N5));out('n5_S',String(NS5));out('n5_S2',String(NS5));out('n5_S3',String(NS5));out('n5_S4',String(NS5));})();
+function L5draw(){
+  var kk=val('s5k'),d=val('s5d');S5.k=kk;S5.d=d;out('s5ko',String(kk));out('s5do',String(d));
+  var fold=S5.mode===0?foldsPerm(N5,kk):foldsSeq(N5,kk),run=cvRun(d,kk,fold),i,j;
+  var rowH=15,gp=2,g=G('cv5a',24+kk*(rowH+gp)+46),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=64,R=96,T=34,Wd=W-L-R,cw=Wd/N5;
+  x.font=fs+'px '+FONT;x.fillStyle=k.soft;x.textAlign='left';x.fillText('x 가 작은 점',L,T-20);x.textAlign='right';x.fillText('x 가 큰 점',L+Wd,T-20);
+  x.textAlign='left';x.fillText('검증 오차',L+Wd+8,T-20);
+  var cnt=new Array(N5).fill(0);
+  for(j=0;j<kk;j++){var y0=T+j*(rowH+gp);
+    x.fillStyle=k.soft;x.textAlign='right';x.fillText((j+1)+'회차',L-6,y0+rowH-3);
+    for(i=0;i<N5;i++){var isV=(fold[i]===j);if(isV)cnt[i]++;x.fillStyle=isV?k.d:k.f;x.globalAlpha=isV?1:0.5;x.fillRect(L+i*cw,y0,cw-1.5,rowH);}
+    x.globalAlpha=1;x.fillStyle=k.ink;x.textAlign='left';x.fillText(fL(run.sc[j]),L+Wd+8,y0+rowH-3);}
+  var allOnce=cnt.every(function(c){return c===1;});
+  var sizes=[];for(j=0;j<kk;j++){var cc=0;for(i=0;i<N5;i++)if(fold[i]===j)cc++;sizes.push(cc);}
+  /* 아래 : 같은 점들을 다르게 나눈 점수의 흩어짐 */
+  var sp5=cvSpread(d,kk),all=sp5.singles.concat(sp5.cvs),lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);
+  var e0=Math.floor(Math.log(lo)/Math.LN10),e1=Math.ceil(Math.log(hi)/Math.LN10);if(e1===e0)e1=e0+1;
+  var g2=G('cv5b',230),x2=g2.x,k2=g2.col,W2=g2.W,H2=g2.H,fs2=g2.fs;
+  var L2=30,R2=30,T2=18,Wd2=W2-L2-R2,Ht2=H2-T2-fs2*2-22;
+  function XL(v){return L2+(Math.log(v)/Math.LN10-e0)/(e1-e0)*Wd2;}
+  x2.font=fs2+'px '+FONT;
+  var step=Math.max(1,Math.ceil((e1-e0)/Math.max(2,Math.floor(Wd2/70))));
+  for(var ee=e0;ee<=e1;ee+=step){var px=XL(Math.pow(10,ee));x2.strokeStyle=k2.gr;x2.lineWidth=1;x2.beginPath();x2.moveTo(px,T2);x2.lineTo(px,T2+Ht2);x2.stroke();x2.fillStyle=k2.soft;x2.textAlign='center';x2.fillText(tickLab(Math.pow(10,ee)),Math.min(W2-24,Math.max(24,px)),T2+Ht2+fs2+4);}
+  x2.strokeStyle=k2.ax;x2.lineWidth=1.3;x2.strokeRect(L2,T2,Wd2,Ht2);
+  x2.fillStyle=k2.soft;x2.textAlign='right';x2.fillText('검증 오차 (평균 제곱 오차, 눈금은 10 배씩)',L2+Wd2,T2+Ht2+fs2*2+9);
+  var rowsY=[T2+Ht2*0.34,T2+Ht2*0.80],data2=[sp5.singles,sp5.cvs],cols=[k2.p,k2.f],stt=[sp5.s1,sp5.s2],names=['한 번 나눈 점수 (검증 '+sp5.m+'개로 한 번 잼)',kk+'조각 평균'];
+  for(var q=0;q<2;q++){x2.fillStyle=k2.soft;x2.textAlign='left';x2.fillText(names[q],L2+4,rowsY[q]-Ht2*0.22);
+    data2[q].forEach(function(v,ix){var jy=((ix*37)%11-5)*1.5;x2.fillStyle=cols[q];x2.globalAlpha=0.4;x2.beginPath();x2.arc(XL(v),rowsY[q]+jy,3.4,0,7);x2.fill();});x2.globalAlpha=1;
+    x2.strokeStyle=cols[q];x2.lineWidth=2.4;x2.beginPath();x2.moveTo(XL(stt[q].m),rowsY[q]-Ht2*0.19);x2.lineTo(XL(stt[q].m),rowsY[q]+Ht2*0.19);x2.stroke();}
+  /* 표 : 차수별 */
+  var t='<tr><th>차수 d</th><th>훈련 오차 (점 전체로 학습해 같은 점에서 잼)</th><th>교차검증 평균 ('+(S5.mode===0?'섞어서':'연속 구간')+', k '+kk+')</th></tr>',bestD=1,vals=[];
+  for(var dd=1;dd<=8;dd++){var f2=S5.mode===0?foldsPerm(N5,kk):foldsSeq(N5,kk);vals.push(cvRun(dd,kk,f2).avg);}
+  vals.forEach(function(v,ix){if(v<vals[bestD-1]-1e-12)bestD=ix+1;});
+  var trs=[],bt=1;for(var d3=1;d3<=8;d3++)trs.push(trainAll(d3));
+  trs.forEach(function(v,ix){if(v<trs[bt-1]-1e-12)bt=ix+1;});
+  vals.forEach(function(v,ix){t+='<tr'+(ix+1===d?' class="cur"':'')+'><td>'+(ix+1)+'</td><td>'+fL(trs[ix])+(ix+1===bt?' ★':'')+'</td><td>'+fL(v)+(ix+1===bestD?' ★':'')+'</td></tr>';});
+  rd('tbl5',t);
+  var isDef=(kk===5&&d===4&&S5.mode===0);
+  rd('r5','<div class="row"><span>k <b>'+kk+'</b></span><span>나누는 방법 <b>'+(S5.mode===0?'섞어서':'연속 구간')+'</b></span><span>차수 d <b>'+d+'</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(k 5, 차수 4, 섞어서)에서 옮겨 놓은 상태입니다')+'</span></div>'
+    +'<div class="row"><span>조각 크기 <b>'+sizes.join(', ')+'</b> (합 '+sizes.reduce(function(a,b){return a+b;},0)+')</span><span>모든 점이 검증에 쓰인 횟수 : '+(allOnce?'<b>전부 정확히 1 번</b>':'<b>고르지 않음</b>')+'</span></div>'
+    +'<div class="row"><span>회차별 검증 오차 : '+run.sc.map(fL).join(', ')+'</span></div>'
+    +'<div class="row"><span>교차검증 점수(회차 평균) = <b>'+fL(run.avg)+'</b></span><span>훈련 오차(점 전체) = <b>'+fL(trainAll(d))+'</b></span></div>'
+    +'<div class="row"><span>한 번 나눈 점수 '+NS5+'개 : 평균 <b>'+fL(sp5.s1.m)+'</b>, 표준편차 <b>'+fL(sp5.s1.sd)+'</b>, 범위 '+fL(sp5.s1.min)+' ~ '+fL(sp5.s1.max)+'</span></div>'
+    +'<div class="row"><span>'+kk+'조각 평균 '+NS5+'개 : 평균 <b>'+fL(sp5.s2.m)+'</b>, 표준편차 <b>'+fL(sp5.s2.sd)+'</b>, 범위 '+fL(sp5.s2.min)+' ~ '+fL(sp5.s2.max)+'</span><span>'+(sp5.s2.sd<1e-12?'표준편차 0 : 조각이 점마다 정해져 있어 섞는 순서를 바꿔도 같은 값입니다':'표준편차의 비 (한 번 ÷ 평균) <b>'+fx(sp5.s1.sd/sp5.s2.sd,2)+'</b> 배')+'</span></div>');
+  ['b5m0','b5m1'].forEach(function(id,ix){$(id).setAttribute('aria-pressed',ix===S5.mode?'true':'false');});
+}
+['s5k','s5d'].forEach(function(id){$(id).addEventListener('input',L5draw);});
+['b5m0','b5m1'].forEach(function(id,ix){$(id).addEventListener('click',function(){S5.mode=ix;L5draw();});});
+$('b5rs').addEventListener('click',function(){$('s5k').value='5';$('s5d').value='4';S5.mode=0;L5draw();});
+
+/* 파이썬 코드 블록에 실린 숫자는 위 계산에서 가져옵니다 */
+(function(){
+  var p4=PS.map(function(v){return fx(v,4);}),i,lines='',y=EY.join(', ');
+  var ps='';for(i=0;i<NE;i++){ps+=p4[i]+(i<NE-1?', ':'');if((i+1)%8===0&&i<NE-1)ps+='\n     ';}
+  var c3='import numpy as np\nfrom sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score, roc_auc_score\n\n'
+   +'y = np.array(['+y.replace(/(1|0), (1|0), (1|0), (1|0), (1|0), (1|0), (1|0), (1|0), /g,'$&\n     ')+'])\n'
+   +'p = np.array(['+ps+'])\n\n'
+   +'pred = (p >= 0.5).astype(int)\n'
+   +'tn, fp, fn, tp = confusion_matrix(y, pred).ravel()\n'
+   +'print(tp, fn, fp, tn)\n'
+   +'print(round(precision_score(y, pred), 3), round(recall_score(y, pred), 3), round(f1_score(y, pred), 3))\n'
+   +'print(round(roc_auc_score(y, p), 3))';
+  $('code3').textContent=c3;
+  var c0=conf(PS,EY,0.5);
+  out('n3c_tp',String(c0.TP));out('n3c_fn',String(c0.FN));out('n3c_fp',String(c0.FP));out('n3c_tn',String(c0.TN));
+  out('n3c_p',fx(prec(c0),3));out('n3c_r',fx(rec(c0),3));out('n3c_f',fx(f1b(c0),3));out('n3c_a',fx(AUC3[0],3));
+  var ys6=Y5.map(function(v){var t=v.toFixed(6);return /^-0\.0+$/.test(t)?t.slice(1):t;}),ys='';for(i=0;i<N5;i++){ys+=ys6[i]+(i<N5-1?', ':'');if((i+1)%6===0&&i<N5-1)ys+='\n     ';}
+  var c5='import numpy as np\nfrom sklearn.model_selection import KFold\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.linear_model import LinearRegression\n\n'
+   +'x = np.linspace(0.04, 0.96, 24).reshape(-1, 1)\ny = np.array(['+ys+'])\n\n'
+   +'def cv_mse(d, k, shuffle):\n    model = make_pipeline(PolynomialFeatures(d), LinearRegression())\n    kf = KFold(n_splits=k, shuffle=shuffle, random_state=0 if shuffle else None)\n    scores = []\n    for tr, va in kf.split(x):\n        model.fit(x[tr], y[tr])\n        scores.append(np.mean((model.predict(x[va]) - y[va]) ** 2))\n    return np.mean(scores)\n\n'
+   +'print(round(cv_mse(4, 5, True), 4))   # 섞어서\nprint(round(cv_mse(4, 5, False), 4))  # 연속 구간';
+  $('code5').textContent=c5;
+  var v5a=cvRun(4,5,foldsPerm(N5,5)).avg,v5b=cvRun(4,5,foldsSeq(N5,5)).avg;
+  out('n5c_out',fx(v5a,4));out('n5c_out2',fx(v5b,4));out('n5c_ratio',fx(v5b/v5a,1));
+})();
+
+/* ── 연습 ── */
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/(%|명|점|개|배)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+(function(){
+  var A=[];
+  /* 1 · 오류 이름 */
+  A.push({k:'mc',ref:'§1',q:'질환이 <b>없는</b> 사람에게 모델이 「양성」이라 답했습니다. 이 사람은 혼동행렬의 어느 칸에 들어갑니까?',right:'거짓 양성 (FP)',wrong:['참 양성 (TP)','거짓 음성 (FN)','참 음성 (TN)'],pos:2,
+    why:'앞 글자는 모델의 답이 맞았는지입니다. 질환이 없는데 양성이라 답했으니 틀렸고(거짓), 모델이 한 답은 양성입니다. 그래서 <b>거짓 양성 (FP)</b> 입니다. 정상인에게 낸 헛경보입니다.',okm:'틀린 답이고, 모델이 한 답은 양성입니다.'});
+  /* 2 · 정밀도 */
+  (function(){var TP=30,FP=10,FN=20,v=TP/(TP+FP);
+    A.push({k:'num',ref:'§2',q:'어떤 모델의 혼동행렬이 TP '+TP+', FP '+FP+', FN '+FN+' 입니다. 정밀도는 얼마입니까? (소수 둘째 자리까지)',ans:v,tol:0.0051,
+      why:'정밀도 = TP ÷ (TP + FP) = '+TP+' ÷ ('+TP+' + '+FP+') = '+TP+' ÷ '+(TP+FP)+' = <b>'+fx(v,2)+'</b> 입니다. 분모는 모델이 양성이라 답한 사람 수이고 FN 은 들어가지 않습니다.',okm:'분모는 양성이라 답한 사람 수입니다.'});
+  /* 3 · F1 */
+    var f=2*TP/(2*TP+FP+FN);
+    A.push({k:'num',ref:'§2',q:'같은 혼동행렬(TP '+TP+', FP '+FP+', FN '+FN+')에서 F1 은 얼마입니까? (소수 셋째 자리까지)',ans:f,tol:0.0006,
+      why:'재현율 = '+TP+' ÷ ('+TP+' + '+FN+') = '+fx(TP/(TP+FN),2)+', 정밀도 = '+fx(v,2)+' 이므로 F1 = 2 × '+fx(v,2)+' × '+fx(TP/(TP+FN),2)+' ÷ ('+fx(v,2)+' + '+fx(TP/(TP+FN),2)+') = <b>'+fx(f,3)+'</b> 입니다. 다른 식 2TP ÷ (2TP + FP + FN) = '+(2*TP)+' ÷ '+(2*TP+FP+FN)+' 로도 같은 값입니다.',okm:'두 식으로 센 값이 같습니다.'});})();
+  /* 4 · θ 를 올릴 때 */
+  A.push({k:'mc',ref:'§2',q:'임계값 θ 를 올렸습니다. 다음 중 <b>늘어날 수도 줄어들 수도 있어서</b> 방향을 단정할 수 없는 것은 어느 것입니까?',right:'정밀도',wrong:['재현율','거짓 양성률','양성이라 답한 사람 수'],pos:3,
+    why:'θ 를 올리면 양성이라 답하는 사람은 늘지 않습니다. 그러면 TP 도 FP 도 늘지 않으므로 재현율(분모 고정)과 거짓 양성률(분모 고정)은 늘지 않습니다. 정밀도는 분자 TP 와 분모 TP + FP 가 함께 줄어, 빠지는 사람이 환자인지 정상인인지에 따라 오르거나 내립니다. 실험 2 에서 정밀도가 내려간 칸이 있었습니다.',okm:'분자와 분모가 같이 줄기 때문에 방향이 정해져 있지 않습니다.'});
+  /* 5 · AUC 짝 비교 */
+  (function(){var pos=[0.9,0.6,0.4],neg=[0.7,0.5,0.2],w=0,i,j;for(i=0;i<3;i++)for(j=0;j<3;j++){if(pos[i]>neg[j])w+=1;else if(pos[i]===neg[j])w+=0.5;}var v=w/9;
+    A.push({k:'num',ref:'§3',q:'양성 3명의 점수가 0.9, 0.6, 0.4 이고 음성 3명의 점수가 0.7, 0.5, 0.2 입니다. 양성과 음성을 하나씩 짝지은 9 짝에서 양성 점수가 더 높은 짝의 비율, 곧 AUC 는 얼마입니까? (소수 셋째 자리까지)',ans:v,tol:0.0006,
+      why:'0.9 는 음성 3명 모두를 이기고(3 짝), 0.6 은 0.5 와 0.2 를 이기고(2 짝), 0.4 는 0.2 만 이깁니다(1 짝). 이긴 짝은 '+w+' 짝이고 AUC = '+w+' ÷ 9 = <b>'+fx(v,3)+'</b> 입니다. 점수가 같은 짝은 없어서 반 짝으로 셀 것이 없습니다.',okm:'이긴 짝 수를 전체 짝 수로 나눈 값입니다.'});})();
+  /* 6 · 편향·분산 */
+  A.push({k:'mc',ref:'§4',q:'다항식의 차수를 올렸더니 훈련 오차는 더 줄었는데 새 자료에서의 오차는 오히려 늘었습니다. §4 의 말로 가장 먼저 의심할 것은 무엇입니까?',right:'분산이 커졌다 (점 한 벌의 잡음에 곡선이 끌려다닌다)',wrong:['편향이 커졌다 (곡선의 꼴이 모자라다)','잡음 σ² 이 커졌다','훈련 오차가 줄었으니 일반화가 좋아졌다'],pos:1,
+    why:'훈련 오차는 차수를 올리면 늘지 않는 것이 결과이므로 훈련 오차가 줄었다는 것만으로는 아무것도 알 수 없습니다. 새 자료에서의 오차가 늘었다면 편향²+분산+σ² 가운데 늘어난 몫을 찾아야 합니다. σ² 는 곡선이 바뀐다고 변하지 않고, 차수를 올리면 편향²은 대체로 줄거나 비슷하므로(§4 에서 관찰한 경향) 늘어난 몫은 <b>분산</b>일 가능성이 가장 큽니다.',okm:'σ² 는 그대로이고 편향은 줄어드니 늘어난 몫은 분산입니다.'});
+  /* 7 · 교차검증 훈련 점 수 */
+  (function(){var N=100,k=5,v=N-N/k;
+    A.push({k:'num',ref:'§5',q:'점 '+N+'개를 '+k+'-겹 교차검증으로 나눕니다(조각 크기가 같습니다). 한 회차에서 학습에 쓰는 점은 몇 개입니까?',ans:v,tol:0,
+      why:'한 조각이 '+(N/k)+'개이고 그 조각은 검증에 쓰입니다. 학습에는 나머지 k − 1 = '+(k-1)+'조각, 곧 '+N+' − '+(N/k)+' = <b>'+v+'</b> 개를 씁니다. '+k+'회차 동안 모든 점이 정확히 한 번씩 검증에 쓰입니다.',okm:'검증 조각 하나만 빼고 모두 학습에 씁니다.'});})();
+  /* 8 · 시간 순서 */
+  A.push({k:'mc',ref:'§5',q:'날짜 순서로 쌓인 하루 단위 주가 자료로 교차검증을 하려 합니다. 조각은 어떻게 나누는 것이 맞습니까?',right:'섞지 않고 시간 순서를 지켜, 검증 조각이 훈련 조각보다 미래가 되게 나눈다',wrong:['먼저 무작위로 섞은 뒤 나눈다','검증 조각을 날짜가 가장 이른 조각으로 고정한다','시간 순서와 상관없으니 어떻게 나누어도 같다'],pos:0,
+    why:'섞어서 나누면 미래의 점으로 학습하고 과거의 점을 맞히는 회차가 생기는데, 실제로는 미래를 맞혀야 하므로 반칙입니다. 시간 순서가 의미 있는 자료는 시간 순서를 지켜 나눕니다(관례).',okm:'미래로 과거를 맞히는 회차가 없어야 합니다.'});
+  buildEx('exA',A);
+})();
+
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.__ai04={WLR:WLR,PS:PS,EY:EY,conf:conf,rocPts:rocPts,aucTrap:aucTrap,aucPair:aucPair,RMIN:RMIN,RMAX:RMAX,SAME:SAME,CT:CT,BF1:BF1,BAC:BAC,BCO:BCO,STEPS2:STEPS2,bvCompute:bvCompute,cvRun:cvRun,foldsSeq:foldsSeq,foldsShuf:foldsShuf,foldsPerm:foldsPerm,cvSpread:cvSpread,X5:X5,Y5:Y5,trainAll:trainAll,fitPoly:fitPoly,evalPoly:evalPoly,randScore:randScore,AUC3:AUC3,SA:SA,SB:SB};
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

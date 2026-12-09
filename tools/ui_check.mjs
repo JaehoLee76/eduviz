@@ -147,7 +147,7 @@ for(const page of PAGES){
         if(st.overflowX) for(const c of (st.overflowX.culprits || [])) console.log(`        주범: ${c.el} (right ${c.right})`);
         for(const t of st.tinyFont.slice(0, 8)) console.log(`     작은 글자 ${t.px}px: ${t.el}`);
         for(const o of st.offscreen.slice(0, 8)) console.log(`     화면 밖: ${o.el} (left ${o.left}, right ${o.right})`);
-        for(const q of (st.squeezed || []).slice(0, 8)) console.log(q.pcScroll ? `     PC 에서 표가 가로 스크롤: ${q.el} (상자 ${q.width}px, 표 ${q.pcScroll}px)` : `     찌그러진 칸(글자가 세로로 쌓임): ${q.el} (내용 폭 ${q.width}px, ${q.chars}자, ${q.lines}줄)`);
+        for(const q of (st.squeezed || []).slice(0, 8)) console.log(q.codeMinus ? `     코드 블록에 수학 마이너스(−) ${q.codeMinus}줄 — 복사하면 SyntaxError: ${q.el} 「${q.sample}」` : q.pcScroll ? `     PC 에서 표가 가로 스크롤: ${q.el} (상자 ${q.width}px, 표 ${q.pcScroll}px)` : `     찌그러진 칸(글자가 세로로 쌓임): ${q.el} (내용 폭 ${q.width}px, ${q.chars}자, ${q.lines}줄)`);
       }
       failed = 1;
     } else {

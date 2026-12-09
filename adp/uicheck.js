@@ -97,6 +97,17 @@
       var lines = Object.keys(tops).length;
       if(w > 0 && lines >= 3 && t.length / lines <= 2.5) out.squeezed.push({ el: name(e), width: Math.round(w), chars: t.length, lines: lines });
     });
+    /* 코드 블록 속 수학 마이너스(U+2212): 파이썬 코드를 복사해 돌리면 SyntaxError(2026-12-09 AI 4장 KFold 코드에서 발견).
+       렌더 뒤 텍스트로 재므로 JS 가 숫자를 채워 넣은 코드 블록도 잡는다. */
+    if(!scope){
+      Array.prototype.forEach.call(document.querySelectorAll('pre, code'), function(e){
+        if(e.parentElement && e.parentElement.closest('pre')) return;
+        var tx = e.textContent || '';
+        if(!/(^|\n)\s*(import |from \w+ import|print\(|def )|np\.|pd\./.test(tx)) return;
+        var lines = tx.split('\n').filter(function(l){ var code = l.replace(/#.*$/, '').replace(/(["'])(?:\\.|(?!\1).)*\1/g, ''); return code.indexOf('\u2212') >= 0 && !/[가-힣]/.test(code); });   // 문자열 안·주석·한글 설명 줄(여러 줄 문자열 속 문장)의 −는 정상
+        if(lines.length) out.squeezed.push({ el: name(e), width: 0, chars: 0, codeMinus: lines.length, sample: lines[0].trim().slice(0, 40) });
+      });
+    }
     if(!scope && innerWidth >= 1000){
       Array.prototype.forEach.call(document.querySelectorAll('table'), function(tb){
         if(!visible(tb)) return;

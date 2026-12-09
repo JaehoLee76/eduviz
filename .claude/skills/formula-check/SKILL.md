@@ -29,6 +29,7 @@ python3 tools/formula_flat_check.py [파일...]  # 코드식 표기. 인자 없�
 | 겹친 괄호가 있는 긴 등식 | `<div class="eq"><math display="block">` 으로 분리 |
 | 짧은 평문(`1/n`, `√2`, `Σ(x − x̄)²`) | **그대로 둔다**(과잉 수정 금지) |
 | 괄호가 세로로 늘어나 커짐 | `<mo stretchy="false">(</mo>` |
+| 분수·행렬 옆 괄호가 작게 붙음(위첨자가 붕 뜸) | 분수(`mfrac`)·행렬(`mtable`)을 감싸는 괄호만은 `<mo>(</mo>` — 늘어나야 맞다(2026-12-09, 53곳) |
 | 굵은 글자(벡터·행렬) | `mathvariant="bold"` 금지 — 유니코드 수학 굵은 글자(𝐚 𝐀 𝚺 𝛍)를 `<mi>` 에 직접 |
 | `math` 의 display 덮어쓰기 | 금지(`display:block math` 선택자만) |
 | 가운뎃점 `⋅`·`·` 간격이 한쪽만 벌어짐(크롬 연산자 사전) | 모든 `<mo>⋅</mo>` 에 `lspace="0.17em" rspace="0.17em"`. **근호 바로 뒤**는 근호 글리프 오른쪽 여백이 따로 있어 `lspace="0" rspace="0.2em"` |

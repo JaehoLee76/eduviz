@@ -19,5 +19,13 @@ window.ADP_LABS = [
   { no:'0004', href:'labs/0004-ai03-regression-classification.html', part:'인공지능', type:'기초', order:'3장',
     title:'회귀와 분류', sub:'점수를 맞히기, 합격을 맞히기, 틀린 만큼 고치기',
     desc:'점수를 맞히는 회귀와 합격을 맞히는 분류를 가르고, 직선값을 확률로 누르는 시그모이드와 결정경계, 정확도의 한계를 보고, 크로스엔트로피를 세운 뒤 같은 한 걸음 규칙으로 두 모델을 학습시키고 새 입력에 답합니다.',
+    done:true },
+  { no:'0005', href:'labs/0005-ai04-evaluation.html', part:'인공지능', type:'기초', order:'4장',
+    title:'모델 평가', sub:'무엇을 틀렸고, 그 점수를 얼마나 믿을 수 있나',
+    desc:'혼동행렬·정밀도·재현율·F1, ROC·AUC, 편향과 분산, 교차검증으로 모델 점수를 읽는 법',
+    done:true },
+  { no:'0006', href:'labs/0006-ai05-classic-ml.html', part:'인공지능', type:'기초', order:'5장',
+    title:'고전 알고리즘', sub:'이웃에게 묻고, 질문으로 가르고, 넓은 길을 내고, 묶고, 줄이기',
+    desc:'k-NN·결정트리·SVM·k-평균·PCA 다섯 알고리즘을 같은 학생 자료로 돌려 보며, 방법마다 답을 찾는 길과 잘했는지 재는 자를 견줍니다.',
     done:true }
 ];

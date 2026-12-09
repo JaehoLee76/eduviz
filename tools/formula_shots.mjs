@@ -20,6 +20,9 @@ for (let i=0;i<args.length;i++){
 }
 if(!targets.length){ console.error('사용: node tools/formula_shots.mjs <경로|글롭> [--dark] [--out 폴더]'); process.exit(2); }
 const files = [...new Set(targets.flatMap(t => /[*?[]/.test(t) ? fs.globSync(t) : [t]))].filter(f=>f.endsWith('.html')).sort();
+// 서버가 없으면 페이지가 비어 「수식 0개」로 조용히 통과하던 사고(2026-12-09) — 먼저 확인하고 멈춘다.
+try { const r = await fetch(opt.base + '/home.html'); if(!r.ok) throw new Error('HTTP ' + r.status); }
+catch(e){ console.error(`❌ ${opt.base} 에 서버가 없습니다(${e.message}). 저장소 루트에서 python3 -m http.server <포트> 를 띄우고 --base 로 주세요.`); process.exit(2); }
 if(!files.length){ console.error('대상 파일 없음'); process.exit(2); }
 fs.mkdirSync(opt.out,{recursive:true});
 
