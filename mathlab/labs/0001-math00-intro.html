@@ -368,7 +368,7 @@ function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
 function drawHero(){
   var g=G('cH',0.56,1.22),x=g.x,W=g.W,H=g.H,mob=g.mob,acc=HS.acc;
   var ph=Math.min(acc,ANIM)/ANIM;if(ph>0.9999)ph=0.9999;
-  var seam=acc<FADE?acc/FADE:1;
+  var seam=acc<FADE?0.3+0.7*acc/FADE:1;
   x.fillStyle='#17130f';x.fillRect(0,0,W,H);
   if(GOK){var ar=GAUSS.width/GAUSS.height,dh=H*(mob?0.9:0.84),dw=dh*ar;
     x.save();x.globalAlpha=(0.40+0.03*Math.sin(acc*0.02))*seam;if('filter' in x)x.filter='blur(3px)';x.drawImage(GAUSS,W/2-dw/2,H*0.5-dh/2,dw,dh);x.restore();}

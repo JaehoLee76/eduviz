@@ -896,7 +896,7 @@ function draw6(){
   out('s6ml',T6===0?'p 의 수 m (조건 x > m)':'p 의 수 m (조건 x 는 m 의 배수)');out('s6nl',T6===0?'q 의 수 n (조건 x > n)':'q 의 수 n (조건 x 는 n 의 배수)');
   var fn=pq6(m,n),P=fn[0],Qf=fn[1],list=[],v;for(v=C.lo;v<=C.hi;v++)list.push(v);
   rd('n6',(T6===0?'부등식 조건은 '+sg(C.lo)+' 이상 '+C.hi+' 이하의 정수 안에서 따지고, m 과 n 은 '+sg(C.mn)+' 부터 '+C.mx+' 까지 고릅니다.':'배수 조건은 '+C.lo+' 이상 '+C.hi+' 이하의 자연수 안에서 따집니다. 0 의 배수는 0 하나뿐이고 음수는 자연수가 아니어서 m 과 n 은 '+C.mn+' 부터 '+C.mx+' 까지의 자연수만 쓰므로, 조건을 바꾸면 막대의 범위와 값이 이 조건의 처음 값(m = '+C.m+', n = '+C.n+')으로 다시 놓입니다.'));
-  var g=G('cv6',function(W,mob){var cols=Math.max(1,Math.floor((W-12)/34));return Math.ceil(list.length/cols)*38+20;}),cl=g.col,x=g.x;g.F=13;
+  var g=G('cv6',function(W,mob){var cols=Math.max(1,Math.floor((W-12)/34));return Math.max(64,Math.ceil(list.length/cols)*38+20);}),cl=g.col,x=g.x;g.F=13;
   var cols=Math.max(1,Math.floor((g.W-12)/34)),sx=(g.W-12)/cols;
   list.forEach(function(v,i){var X=6+sx*(i%cols)+sx/2,Y=28+Math.floor(i/cols)*38,p=P(v),q=Qf(v);x.beginPath();x.arc(X,Y,13,0,7);
     if(p&&q){x.fillStyle=cl.r;x.fill();g.F=13;T(g,sg(v),X,Y,inkOn(cl.r),'center',true,cl.r);}

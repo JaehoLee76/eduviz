@@ -93,8 +93,11 @@
       var w = e.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
       // 실제로 접힌 줄 수로 판정한다(좁아도 한 줄에 들어가면 정상): 줄 3 개 이상이고 한 줄 평균 2.5 자 이하
       var rg = document.createRange(); rg.selectNodeContents(e);
-      var tops = {}; Array.prototype.forEach.call(rg.getClientRects(), function(r){ if(r.width > 0) tops[Math.round(r.top)] = 1; });
-      var lines = Object.keys(tops).length;
+      // 첨자·MathML 조각은 같은 줄 안에서 위아래로 조금씩 어긋난다 — 줄 높이의 0.6 보다 가까운 조각은 한 줄로 묶는다(2026-12-09 ₙCᵣ 머리칸 오탐)
+      var ys = []; Array.prototype.forEach.call(rg.getClientRects(), function(r){ if(r.width > 0) ys.push(r.top + r.height / 2); });
+      ys.sort(function(a, b){ return a - b; });
+      var lines = 0, last = -1e9, gap = fs * 0.6;
+      ys.forEach(function(y){ if(y - last > gap){ lines++; last = y; } });
       if(w > 0 && lines >= 3 && t.length / lines <= 2.5) out.squeezed.push({ el: name(e), width: Math.round(w), chars: t.length, lines: lines });
     });
     /* 코드 블록 속 수학 마이너스(U+2212): 파이썬 코드를 복사해 돌리면 SyntaxError(2026-12-09 AI 4장 KFold 코드에서 발견).
