@@ -31,7 +31,8 @@ const CORE_ASSETS = [
   './labs/0012-ai11-attention-transformer.html',
   './labs/0013-ai12-llm-pretraining.html',
   './labs/0014-ai13-alignment-prompting.html',
-  './labs/0015-ai14-retrieval-rag.html'
+  './labs/0015-ai14-retrieval-rag.html',
+  './labs/0016-ai15-agents-tools.html'
 ];
 
 self.addEventListener('install', function(evt){

@@ -5,7 +5,17 @@
     "title": "도구 사용 — 모르면 연장을 든다",
     "narr": "똑똑한 친구에게 “4817 곱하기 6293이 뭐야?”라고 물으면 잠깐 멈칫하다 ‘대략 3천만쯤?’이라 답할지도 모릅니다. LLM도 비슷해요 — 언어의 <b>패턴</b>으로 답을 ‘지어내는’ 재주는 굉장하지만, 자릿수가 큰 곱셈이나 ‘오늘 날씨’ 같은 최신 사실은 틀리기 쉽습니다(두 자릿수 곱 정도는 요즘 모델이 맞히는 일이 많습니다). 화면의 ‘혼자 추측’ 값은 틀리는 경우를 보이려는 예시입니다. 진짜 똑똑한 사람은 자기가 뭘 못하는지 압니다. 그래서 암산 대신 <b>계산기</b>를 집어 들죠. 에이전트 AI의 첫 번째 능력이 바로 이것 — 스스로 못 하는 일을 알아채고 <b>외부 도구</b>(계산기·검색·코드 실행)를 불러 정확한 결과를 받아오는 <b>도구 사용(Tool Use)</b>입니다. 14장 RAG의 ‘검색’도 사실은 도구 사용의 한 가지입니다 — 검색 도구를 부르고 결과를 근거로 받아 답하니까요. 화면에서 ‘혼자 추측’과 ‘도구 호출’의 결과가 얼마나 다른지 보세요.",
     "more": "<b>어떻게 도구를 부를까</b>: 모델은 글만 내놓을 수 있습니다. LLM은 도구의 이름·설명·인자 형식(스키마)을 미리 안내받고, 답하는 대신 <code>calc(\"4817*6293\")</code> 같은 <b>구조화된 호출문</b>을 출력합니다. 모델 바깥의 <b>실행기</b>(프로그램)가 그 글을 읽고 함수를 실제로 돌려 결과(관측)를 모델에게 다시 넣어 주면, LLM은 그걸 받아 최종 답을 씁니다. <b>왜 중요한가</b>: 이 한 가지가 LLM을 ‘말하는 상자’에서 ‘일하는 시스템’으로 바꿉니다 — 검색으로 최신 정보를, 코드 실행으로 정확한 계산을, API로 실제 행동을 더할 수 있으니까요.",
-    "more_en": "Tool use lets an LLM call external functions (calculator, search, code) instead of guessing. The model knows each tool's schema and emits a structured call like calc(\"23*47\"); an executor runs it and returns the result (observation), which the model uses to write its final answer. This turns a 'talking box' into a 'working system' — accurate math, fresh facts, real actions."
+    "more_en": "Tool use lets an LLM call external functions (calculator, search, code) instead of guessing. The model knows each tool's schema and emits a structured call like calc(\"23*47\"); an executor runs it and returns the result (observation), which the model uses to write its final answer. This turns a 'talking box' into a 'working system' — accurate math, fresh facts, real actions.",
+    "xref": [
+      {
+        "href": "ailab/labs/0016-ai15-agents-tools.html",
+        "scene": "doc",
+        "label": "문서형으로 읽기",
+        "sub": "도구 사용 · ReAct · 계획 · 멀티 에이전트 · MCP",
+        "icon": "📖",
+        "track": "ai"
+      }
+    ]
   },
   "ai15_02": {
     "ch": "인공지능 제15장 · 실무·에이전트",
@@ -17,7 +27,17 @@
     "problem": {
       "q": "ReAct에서 ‘행동(Action)’만 반복하고 ‘생각(Thought)’을 건너뛰면 무엇이 문제일까요?",
       "solution": "<b>무엇을·왜 하는지에 대한 추론이 없어 엉뚱한 도구를 부르거나 길을 잃기 쉽습니다.</b> 생각 단계가 다음 행동을 ‘근거 있게’ 고르게 해 줍니다. 반대로 생각만 하고 행동(관측)이 없으면 사실 확인 없이 환각에 빠집니다 — 둘을 번갈아야 합니다."
-    }
+    },
+    "xref": [
+      {
+        "href": "ailab/labs/0016-ai15-agents-tools.html",
+        "scene": "doc",
+        "label": "문서형으로 읽기",
+        "sub": "도구 사용 · ReAct · 계획 · 멀티 에이전트 · MCP",
+        "icon": "📖",
+        "track": "ai"
+      }
+    ]
   },
   "ai15_03": {
     "ch": "인공지능 제15장 · 실무·에이전트",
@@ -25,7 +45,17 @@
     "title": "계획·실행 — 큰 일을 쪼갠다",
     "narr": "“보고서 한 편을 써 줘” 같은 큰 목표를 한 방에 풀려고 하면 에이전트도 허둥댑니다. 사람이 하는 대로 하면 됩니다 — <b>먼저 계획을 세우고, 그다음 하나씩 실행</b>. <b>계획자(Planner)</b>가 큰 목표를 작은 <b>하위 작업</b>들로 쪼개고 ‘무엇이 먼저인지’ 순서(의존 관계)를 정합니다: 자료 수집 → 논점 정리·데이터 분석 → 초안 → 검증 → 다듬기. 그러면 <b>실행자(Executor)</b>가 그 순서대로 처리하죠. 서로 기다릴 필요가 없는 일(2번 논점 정리와 3번 데이터 분석은 둘 다 1번만 끝나면 시작할 수 있습니다)은 함께 돌릴 수 있습니다. 요리 레시피가 ‘재료 손질 → 볶기 → 간 맞추기’ 순서를 정해 주듯요. 화면을 탭하며 작업이 ‘완료’로 바뀌고 진행률이 차오르는 걸 보세요. 이 화면에서는 탭 한 번에 한 단계가 끝나는 것으로 그렸습니다.",
     "more": "<b>왜 한 번에 풀지 않을까</b>: 긴 작업을 한 프롬프트로 몰아넣으면 중간에 맥락을 잃고 헤맵니다. 쪼개 두면 1) 각 작업이 작아 실패해도 <b>그 단계만 다시</b> 하면 되고(화면은 실패 장면까지는 그리지 않았습니다), 2) 중간 결과를 <b>검사</b>할 지점이 생기며, 3) 독립적인 작업은 <b>병렬</b>로 돌릴 수 있습니다(화면의 2·3번). <b>ReAct와의 차이</b>: ReAct는 매 스텝 즉흥적으로 다음 행동을 정하는 ‘근시안’ 방식이고, Plan-and-Execute는 <b>전체 지도를 먼저 그린 뒤</b> 따라갑니다. 실무에선 둘을 섞어, 실행 중 상황이 바뀌면 계획을 <b>다시 세우기도</b>(re-plan) 합니다.",
-    "more_en": "Plan-and-Execute first decomposes a big goal into smaller sub-tasks with dependencies, then runs them in order. Benefits: retry only the failed step, inspect intermediate results, and parallelize independent tasks. Unlike ReAct's step-by-step improvisation, it draws the whole map first — and may re-plan when conditions change."
+    "more_en": "Plan-and-Execute first decomposes a big goal into smaller sub-tasks with dependencies, then runs them in order. Benefits: retry only the failed step, inspect intermediate results, and parallelize independent tasks. Unlike ReAct's step-by-step improvisation, it draws the whole map first — and may re-plan when conditions change.",
+    "xref": [
+      {
+        "href": "ailab/labs/0016-ai15-agents-tools.html",
+        "scene": "doc",
+        "label": "문서형으로 읽기",
+        "sub": "도구 사용 · ReAct · 계획 · 멀티 에이전트 · MCP",
+        "icon": "📖",
+        "track": "ai"
+      }
+    ]
   },
   "ai15_04": {
     "ch": "인공지능 제15장 · 실무·에이전트",
@@ -37,7 +67,17 @@
     "problem": {
       "q": "멀티 에이전트에서 ‘검증자’ 역할을 따로 두면 어떤 이점이 있을까요?",
       "solution": "<b>한 에이전트(예: 연구원이 모은 자료)의 환각·오류를 다른 에이전트가 독립적으로 걸러낼 수 있습니다.</b> 역할을 분리하면 자연스러운 ‘점검 지점’이 생겨, 한 모델이 자기 답을 스스로 옳다고 믿는 편향을 줄이고 결과의 신뢰도를 높입니다."
-    }
+    },
+    "xref": [
+      {
+        "href": "ailab/labs/0016-ai15-agents-tools.html",
+        "scene": "doc",
+        "label": "문서형으로 읽기",
+        "sub": "도구 사용 · ReAct · 계획 · 멀티 에이전트 · MCP",
+        "icon": "📖",
+        "track": "ai"
+      }
+    ]
   },
   "ai15_05": {
     "ch": "인공지능 제15장 · 실무·에이전트",
@@ -49,6 +89,16 @@
     "problem": {
       "q": "에이전트에 데이터베이스 ‘쓰기/삭제’ 권한을 줄 때 반드시 갖춰야 할 안전장치는?",
       "solution": "<b>최소 권한 + 위험 행동에 대한 사람 승인 + 입력 검증·로그</b>입니다. 삭제·수정 같은 되돌리기 어려운 명령은 자동 실행 전에 사람이 확인하게 하고, 권한은 꼭 필요한 범위로 제한하며, 모든 호출을 기록해 사고 시 추적·복구할 수 있어야 합니다."
-    }
+    },
+    "xref": [
+      {
+        "href": "ailab/labs/0016-ai15-agents-tools.html",
+        "scene": "doc",
+        "label": "문서형으로 읽기",
+        "sub": "도구 사용 · ReAct · 계획 · 멀티 에이전트 · MCP",
+        "icon": "📖",
+        "track": "ai"
+      }
+    ]
   }
 }
