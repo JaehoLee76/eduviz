@@ -32,6 +32,11 @@ description: EduViz 문서형 학습 페이지의 표·수식·애니메이션(�
 5. 재확인: 고친 파일에 같은 도구 넷 — ui_check PC·모바일 ✅, anim_check 는 오탐만, mathml 0, flat 필수 0, voice 0. 고친 상자는 라이트·다크 스크린샷 눈 확인.
 6. sw.js 캐시 버전 올리기 → 커밋·version 범프·push.
 
+## 트랙별 함정
+- agentlab 은 테마 키가 `agentlab_theme`(나머지는 `adp_theme`) — 도구의 --dark 는 둘 다 넣는다(2026-12-09 수리 전엔 agentlab 다크 시트가 라이트로 찍혔다).
+- agentlab 은 자체 상단바라 `adp/tutor.js` 의 SAFETY_CSS(표·code 줄바꿈·math 가로 스크롤 안전망)가 들어가지 않는다 — 표 찌그러짐·긴 code 넘침은 페이지 CSS 로 막는다(`@media(max-width:700px){.tbwrap>table{min-width:38rem}}`, `code{overflow-wrap:anywhere}`).
+- 숫자만 든 열 많은 표(12열 등)는 안전망 `min-width:6em` 때문에 PC 가로 스크롤이 날 수 있다 → 그 표만 `min-width:0`.
+
 ## 새 편 제작 공정에 넣을 것
 제작·교사 브리프의 검증 단계에 `ui_check` + `anim_check <그 파일>`(라이트, --dark --pc-only) + `formula_shots`(라이트·다크 시트 Read) 를 넣는다. 셋 다 통과해야 등록·배포.
 

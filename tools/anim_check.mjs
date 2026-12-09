@@ -6,7 +6,7 @@
  *   node tools/anim_check.mjs physlab                  트랙 이름(adp bda calclab mathlab physlab ailab agentlab) = 그 labs 전부
  *   node tools/anim_check.mjs physlab/labs/0010-*.html 파일·글롭도 된다(이동 안내 페이지는 자동 제외)
  * 옵션:
- *   --dark            다크 테마(localStorage adp_theme=dark)로 연다
+ *   --dark            다크 테마(localStorage adp_theme·agentlab_theme=dark)로 연다
  *   --pc-only | --mobile-only
  *   --port 9377       크롬 디버깅 포트(기본 9377. ui_check 의 9333 과 달라 동시에 돌려도 된다. 병렬이면 프로세스마다 다르게)
  *   --base URL        이미 떠 있는 서버(기본 http://localhost:8077). 안 떠 있으면 이 도구가 그 포트로 직접 띄우고 끝나면 끈다
@@ -165,7 +165,7 @@ async function checkPage(page, cond) {
     await tab.call('Network.setBypassServiceWorker', { bypass: true });
     await tab.call('Emulation.setDeviceMetricsOverride', { width: cond.width, height: cond.height, deviceScaleFactor: 1, mobile: cond.mobile });
     await tab.call('Emulation.setFocusEmulationEnabled', { enabled: true });
-    await tab.call('Page.addScriptToEvaluateOnNewDocument', { source: `try{ ${opt.dark ? "localStorage.setItem('adp_theme','dark');localStorage.setItem('adp_theme_ts',String(Date.now()));" : "localStorage.setItem('adp_theme','light');"} }catch(e){}` });
+    await tab.call('Page.addScriptToEvaluateOnNewDocument', { source: `try{ ${opt.dark ? "localStorage.setItem('adp_theme','dark');localStorage.setItem('adp_theme_ts',String(Date.now()));localStorage.setItem('agentlab_theme','dark');" : "localStorage.setItem('adp_theme','light');localStorage.setItem('agentlab_theme','light');"} }catch(e){}` });
     await tab.call('Page.navigate', { url: `${opt.base}/${page}?cb=${Date.now()}` });
     for (let i = 0; i < 80; i++) { await sleep(250); try { if (await tab.ev('document.readyState') === 'complete') break; } catch {} }
     await sleep(1200);
@@ -173,6 +173,8 @@ async function checkPage(page, cond) {
     R.theme = await tab.ev(`(document.documentElement.getAttribute('data-theme')||'?')+' bg '+getComputedStyle(document.body).backgroundColor`);
     errsSince(0, '-', '로드');
     await tab.ev(HELPER);
+    // 고정 상단바·떠 있는 단추가 캔버스 캡처에 겹쳐 찍히지 않게(검사 결과와 무관한 화면 요소)
+    await tab.ev(`(function(){var st=document.createElement('style');st.textContent='header,.topbar,.al-top,#topbar,.cw-wrap,.cw-fab,#xrefBar{visibility:hidden!important}';document.head.appendChild(st);return 1})()`);
     const n = await tab.ev('__ac.n()');
     R.boxes = n;
     const shot = async (i, k, info, label, extra = {}) => {

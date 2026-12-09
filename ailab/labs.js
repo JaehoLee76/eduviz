@@ -31,5 +31,9 @@ window.ADP_LABS = [
   { no:'0007', href:'labs/0007-ai06-neural-networks.html', part:'인공지능', type:'딥러닝', order:'6장',
     title:'신경망 기초', sub:'뉴런 하나의 한계에서 층을 쌓아 XOR 를 풀기까지',
     desc:'뉴런의 가중합과 계단함수로 AND·OR 를 만들고, 한 뉴런으로는 XOR 를 못 푸는 까닭을 식으로 보인 뒤, 활성함수의 필요, 층과 순전파, 사람이 정한 값과 0장의 한 걸음 규칙으로 찾은 값으로 XOR 를 푸는 과정을 따라갑니다.',
+    done:true },
+  { no:'0008', href:'labs/0008-ai07-backprop-optimization.html', part:'인공지능', type:'딥러닝', order:'7장',
+    title:'역전파와 최적화', sub:'기울기를 싸게 구하고, 걸음 크기를 알맞게 고르기',
+    desc:'연쇄법칙으로 모든 기울기를 거꾸로 한 번에 구하는 역전파, 깊이가 만드는 기울기 소실, 시작 자리, 학습률·열 눈금·모멘텀을 직접 돌려 봅니다.',
     done:true }
 ];

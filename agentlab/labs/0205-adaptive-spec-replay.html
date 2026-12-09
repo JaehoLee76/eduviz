@@ -134,6 +134,8 @@ td.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--go
 table.mt td,table.mt th{overflow-wrap:normal;word-break:keep-all}
 table.mt td.n,table.mt th.n{white-space:nowrap}
 @media(max-width:520px){table.mt td,table.mt th{padding:.25rem .2rem;font-size:.74rem}}
+@media(max-width:700px){.tbwrap>table,.tblw>table{min-width:38rem}}
+@media(max-width:700px){.two>*,.card{min-width:0}}
 </style>
 <script>try{var _t=localStorage.getItem("agentlab_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 </head><body>
@@ -628,7 +630,7 @@ function setup(cv,h){var dpr=window.devicePixelRatio||1,w=cv.clientWidth;cv.styl
 function niceStep(span,target){var raw=span/target,p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),f=raw/p;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p;}
 function num(d){return String(+d.toFixed(3));}
 function isBase(a,b){return Math.abs(a-b)<1e-9;}
-function stateBox(el,base,okTxt,movedTxt){el.className=base?'state':'state moved';el.textContent=base?okTxt:movedTxt;}
+function stateBox(el,base,okTxt,movedTxt){el.className=base?'state':'state moved';el.innerHTML=base?okTxt:movedTxt;}
 function pct(v,d){return fmt(v*100,d==null?0:d);}
 function quant(a,p){var b=a.filter(isFinite).sort(function(x,y){return x-y;});if(!b.length)return NaN;var pos=(b.length-1)*p,lo=Math.floor(pos),f=pos-lo;return lo+1<b.length?b[lo]*(1-f)+b[lo+1]*f:b[lo];}
 
@@ -765,7 +767,7 @@ function upd3(){
   h+='<tr><td class="rowh">총비용 (분)</td><td class="hit">'+fmtN(a.t)+'</td><td><b>'+fmtN(b.t)+'</b></td></tr>';
   h+='<tr><td class="rowh">현행(고정, <i>k</i> = 3.00)의 총비용 대비</td><td>'+fmt(a.t/z.t,2)+'배</td><td>'+fmt(b.t/z.t,2)+'배</td></tr>';
   $('tab3').innerHTML=h;
-  stateBox($('st3'),isBase(cm,CM0)&&isBase(k,3),'지금 이 값이 기준 설정입니다. C_miss = '+CM0+'분(r = '+fmt(CM0/CFA,2)+'), k = 3.00.','지금은 기준 설정에서 옮겨 놓은 가정입니다. C_miss '+CM0+' → '+fmt(cm,1)+'분, k 3.00 → '+fmt(k,2)+'.');
+  stateBox($('st3'),isBase(cm,CM0)&&isBase(k,3),'지금 이 값이 기준 설정입니다. C<sub>miss</sub> = '+CM0+'분(r = '+fmt(CM0/CFA,2)+'), k = 3.00.','지금은 기준 설정에서 옮겨 놓은 가정입니다. C<sub>miss</sub> '+CM0+' → '+fmt(cm,1)+'분, k 3.00 → '+fmt(k,2)+'.');
   $('concl3').innerHTML='<b>이 <i>k</i>에서 적응형 한계의 총비용은 '+fmtN(b.t)+'분이며, 그중 가성 비용이 '+fmt(b.cf/Math.max(b.t,1)*100,0)+'%, 놓침 비용이 '+fmt(b.cmv/Math.max(b.t,1)*100,0)+'%입니다.</b> 고정 한계는 '+fmtN(a.t)+'분(가성 비용 '+fmt(a.cf/Math.max(a.t,1)*100,0)+'%)입니다. <i>r</i> = '+fmt(cm/CFA,2)+'에서는 '+(b.cmv>b.cf?'놓침 쪽이 더 무거우니 <i>k</i>를 낮추는 쪽을':'가성 쪽이 더 무거우니 <i>k</i>를 높이는 쪽을')+' 살펴볼 만합니다. 정확한 최소점은 4절의 곡선이 보여 줍니다.';
   var c=setup($('cv3'),250),x=c.x,W=c.w,H=c.h,soft=css('--soft'),pl=104,pr=14,mx=Math.max(a.t,b.t,1)*1.05;
   x.clearRect(0,0,W,H);
@@ -792,7 +794,7 @@ function upd4(){
   var h='<tr><th>spec (180일 합계)</th><th><i>k</i></th><th>가성 (건)</th><th>놓침 (장)</th><th>총비용 (분)</th></tr>';
   rows.forEach(function(q,idx){var f=q[1].fa[q[2]][0]+q[1].fa[q[2]][1],m=q[1].miss[q[2]][0]+q[1].miss[q[2]][1];h+='<tr><td class="rowh">'+q[0]+'</td><td>'+fmt(GRID[q[2]],2)+'</td><td>'+fmtN(f)+'</td><td>'+fmtN(m)+'</td><td'+(idx===2?' class="good"':'')+'>'+fmtN(CFA*f+cm*m)+'</td></tr>';});
   $('tab4').innerHTML=h;
-  stateBox($('st4'),isBase(cm,CM0),'지금 이 값이 기준 설정입니다. C_miss = '+CM0+'분(r = '+fmt(CM0/CFA,2)+').','지금은 기준 설정에서 옮겨 놓은 가정입니다. C_miss '+CM0+' → '+fmt(cm,1)+'분(r = '+fmt(cm/CFA,2)+').');
+  stateBox($('st4'),isBase(cm,CM0),'지금 이 값이 기준 설정입니다. C<sub>miss</sub> = '+CM0+'분(r = '+fmt(CM0/CFA,2)+').','지금은 기준 설정에서 옮겨 놓은 가정입니다. C<sub>miss</sub> '+CM0+' → '+fmt(cm,1)+'분(r = '+fmt(cm/CFA,2)+').');
   $('concl4').innerHTML='<b>비용이 가장 작은 폭은 고정 한계 <i>k</i> = '+fmt(GRID[j1],2)+', 적응형 한계 <i>k</i> = '+fmt(GRID[j2],2)+'입니다.</b> 적응형의 최소 비용 '+fmtN(y2[j2])+'분은 고정 한계의 최소 비용 '+fmtN(y1[j1])+'분의 '+fmt(y2[j2]/y1[j1],2)+'배, 현행(<i>k</i> = 3.00)의 '+fmt(y2[j2]/y1[j3],2)+'배입니다. '+(y2[j2]<y1[j1]?'같은 비용 비율에서 적응형 한계가 고정 한계보다 낮은 비용에 닿습니다.':'이 기록에서는 고정 한계의 최소 비용이 적응형과 같거나 더 낮습니다. PM 이동폭이 작은 설비에서는 흔한 일입니다(아래 <i>τ</i> 실험). 다만 같은 기간으로 고르고 같은 기간으로 잰 값이므로, 5절에서 앞 기간으로 고른 <i>k</i>를 뒤 기간에 돌려 확인합니다.')+(j1>=GRID.length-2?' 고정 한계의 최소점이 격자의 끝(6.00)에 붙어 있으므로, 폭을 더 키워도 내려갈 곳이 없는지 곡선의 모양을 보십시오.':'')+' 곡선이 평평한 구간이 넓을수록 <i>k</i>를 조금 잘못 골라도 손해가 작습니다.';
   var ymax=Math.max.apply(null,y1.concat(y2))*1.05;
   plotXY('cv4',270,{xmin:2,xmax:6,ymin:0,ymax:ymax,xlab:'한계의 폭 k',yfmt:function(v){return fmtN(v);},xfmt:function(v){return fmt(v,1);},
@@ -899,7 +901,7 @@ function updG(){
   h+=row('총비용 (분/월)',function(c){return mo(t(c));},fmtN,function(c,z){return t(c)<=t(z)?'good':'hit';});
   $('tabG').innerHTML=h;
   var same=Object.keys(GDEF).every(function(q){return sg[q]===GDEF[q];});
-  stateBox($('stG'),same,'지금 이 값이 기본 설정입니다. 특징 '+GDEF.f+'개, C_FA '+GDEF.a+'분, C_miss '+GDEF.m+'분.','지금은 현장 숫자를 옮겨 놓은 가정입니다.');
+  stateBox($('stG'),same,'지금 이 값이 기본 설정입니다. 특징 '+GDEF.f+'개, C<sub>FA</sub> '+GDEF.a+'분, C<sub>miss</sub> '+GDEF.m+'분.','지금은 현장 숫자를 옮겨 놓은 가정입니다.');
   function d(c,key,u){var v=mo(c[key])-mo(g[key==='f'?'f0':'m0']);return (v<=0?fmtN(Math.abs(v))+u+' 줄고':fmtN(v)+u+' 늘고');}
   var best=t(g.fixed)<=t(g.adaptive)?'고정 한계':'적응형 한계',bc=t(g.fixed)<=t(g.adaptive)?g.fixed:g.adaptive,fa0=mo(g.f0)*sg.a/60;
   $('conclG').innerHTML='<b>해석.</b> 확인 90일의 결과를 한 달로 환산하면, 비용이 더 작은 쪽은 '+best+'입니다. 현행 대비 가성 인터락은 한 달에 '+d(bc,'f','건')+' 정지·확인 시간은 '+fmtN(Math.abs(mo(bc.f)-mo(g.f0))*sg.a/60)+'시간 '+(bc.f<=g.f0?'줄고':'늘고')+', 놓친 유리는 한 달에 '+fmtN(Math.abs(mo(bc.m)-mo(g.m0)))+'장 '+(bc.m>g.m0?'늘어납니다(+로 적습니다)':bc.m<g.m0?'줄어듭니다':'그대로입니다')+'. 총비용은 한 달에 '+fmtN(Math.abs(mo(t(bc))-mo(t(cols[0]))))+'분 '+(t(bc)<=t(cols[0])?'줄어듭니다':'늘어납니다')+'. 이 값은 가상 기록 한 벌이라 흔들림이 큽니다(9절).'+(fa0>720?' 특징 '+F+'개의 정지 시간을 그대로 더하면 한 달(720시간)을 넘습니다. 같은 시각에 여러 특징이 함께 서므로 실제 정지 시간은 이 합보다 작습니다. 이 값은 확인에 드는 설비·사람 시간의 총량으로 읽으십시오.':'');

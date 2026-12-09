@@ -80,7 +80,7 @@ for(const f of files){
   const url=`${opt.base}/${rel}${rel.includes('?')?'&':'?'}cb=${Date.now()}`;   // 서비스워커 캐시 회피
   await call('Page.navigate',{url:'about:blank'});
   await load(url);
-  if(opt.dark){ await ev(`localStorage.setItem('adp_theme','dark');1`); await load(url); }
+  if(opt.dark){ await ev(`localStorage.setItem('adp_theme','dark');localStorage.setItem('agentlab_theme','dark');1`); await load(url); }
   const rects=JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('math')].map((e,i)=>{const b=e.getBoundingClientRect();return {i,x:b.left+scrollX,y:b.top+scrollY,w:b.width,h:b.height}}))`));
   const items=[];
   for(const r of rects){

@@ -164,6 +164,8 @@ label.cb .cbv{font-weight:400;color:var(--soft);font-size:.82rem}
 canvas.pick{cursor:pointer;touch-action:manipulation}
 .maps3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem}
 table.mt td.hit{white-space:normal}
+@media(max-width:700px){.tbwrap>table,.tblw>table{min-width:38rem}}
+@media(max-width:700px){.two>*,.card{min-width:0}}
 </style>
 <script>try{var _t=localStorage.getItem("agentlab_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 
@@ -834,7 +836,7 @@ function upd4(){
   drawBars(nest.map(function(f){return f.rss;}),F.rss);
   var m0=MS.ppaMetric(it.grid),mr=MS.ppaMetric(F.resid);
   $('ro4').innerHTML='계수 '+F.p+'개 · RSS <b>'+fmt(F.rss,2)+'</b> µm² · 잔차 σ̂ = √(RSS/(154−'+F.p+')) = <b>'+fmt(F.sigma,3)+'</b> µm(측정 반복성 '+fmt(CF.NOISE,2)+' µm) · 잔차 dx 지표 <b>'+fmt(mr.dx_metric,3)+'</b> µm, dy 지표 <b>'+fmt(mr.dy_metric,3)+'</b> µm(측정 '+fmt(m0.dx_metric,3)+' · '+fmt(m0.dy_metric,3)+').';
-  var h='<tr><th>모델의 판</th><th>계수 수 <i>p</i></th><th>RSS (µm²)</th><th>앞 판 대비 RSS 감소</th><th>잔차 σ̂ (µm)</th><th>잔차 dx 지표 (µm)</th><th><i>T<sub>y</sub></i>의 표준오차</th></tr>',cur=terms.join(',');
+  var h='<tr><th>모델의 판</th><th>계수 수 <i>p</i></th><th>RSS (µm²)</th><th>앞 판 대비 RSS 감소</th><th>잔차 σ̂ (µm)</th><th>잔차 dx 지표 (µm)</th><th class="n"><i>T<sub>y</sub></i>의 표준오차</th></tr>',cur=terms.join(',');
   nest.forEach(function(f,j){var sel=NEST.slice(0,j+1).join(',')===cur,prev=j?nest[j-1].rss:null;
     h+='<tr'+(sel?' style="outline:2px solid var(--good);outline-offset:-2px"':'')+'><td class="rowh">'+NEST.slice(0,j+1).map(function(n){return TKO[n];}).join(' + ')+'</td><td>'+f.p+'</td><td>'+fmt(f.rss,2)+'</td><td>'+(prev==null?'—':pc((prev-f.rss)/prev,1))+'</td><td>'+fmt(f.sigma,3)+'</td><td>'+fmt(MS.ppaMetric(f.resid).dx_metric,3)+'</td><td>'+fmt(f.se.Ty,3)+'</td></tr>';});
   $('tab4').innerHTML=h;
