@@ -81,6 +81,8 @@ for(const f of files){
   await call('Page.navigate',{url:'about:blank'});
   await load(url);
   if(opt.dark){ await ev(`localStorage.setItem('adp_theme','dark');localStorage.setItem('agentlab_theme','dark');1`); await load(url); }
+  // 고정 상단바·떠 있는 단추가 수식을 가리지 않게(캡처 전용)
+  await ev(`(function(){var st=document.createElement('style');st.textContent='header,.topbar,.al-top,#topbar,.cw-wrap,.cw-fab,#xrefBar{visibility:hidden!important}';document.head.appendChild(st);return 1})()`);
   const rects=JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('math')].map((e,i)=>{const b=e.getBoundingClientRect();return {i,x:b.left+scrollX,y:b.top+scrollY,w:b.width,h:b.height}}))`));
   const items=[];
   for(const r0 of rects){

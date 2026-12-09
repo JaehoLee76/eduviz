@@ -43,5 +43,9 @@ window.ADP_LABS = [
   { no:'0010', href:'labs/0010-ai09-rnn-sequences.html', part:'인공지능', type:'딥러닝', order:'9장',
     title:'순환 신경망', sub:'앞에서 읽은 것을 기억하며 한 토큰씩 읽기',
     desc:'같은 칸을 되풀이해 쓰는 순환 신경망으로 다음 토큰 맞히기를 학습시키고, 7장의 곱이 시간 방향으로 쌓여 기울기가 사라지는 모습과 덧셈으로 기억을 나르는 LSTM 을 직접 재 봅니다.',
+    done:true },
+  { no:'0011', href:'labs/0011-ai10-embeddings-attention.html', part:'인공지능', type:'딥러닝', order:'10장',
+    title:'임베딩과 어텐션 입문', sub:'낱말을 벡터로 바꾸고 필요한 곳에 주목하기',
+    desc:'작은 글 모음에서 낱말 벡터를 직접 만들어 코사인 유사도와 벡터 덧셈·뺄셈을 재고, 소프트맥스 가중 평균으로 어텐션을 계산합니다.',
     done:true }
 ];
