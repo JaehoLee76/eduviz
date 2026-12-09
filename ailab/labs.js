@@ -47,5 +47,9 @@ window.ADP_LABS = [
   { no:'0011', href:'labs/0011-ai10-embeddings-attention.html', part:'인공지능', type:'딥러닝', order:'10장',
     title:'임베딩과 어텐션 입문', sub:'낱말을 벡터로 바꾸고 필요한 곳에 주목하기',
     desc:'작은 글 모음에서 낱말 벡터를 직접 만들어 코사인 유사도와 벡터 덧셈·뺄셈을 재고, 소프트맥스 가중 평균으로 어텐션을 계산합니다.',
+    done:true },
+  { no:'0012', href:'labs/0012-ai11-attention-transformer.html', part:'인공지능', type:'딥러닝', order:'11장',
+    title:'어텐션과 Transformer', sub:'모든 낱말이 서로를 보고 순서는 따로 새기기',
+    desc:'낱말 셋짜리 문장으로 쿼리·키·값, √d 로 나누는 까닭, 셀프 어텐션 행렬, 마스크, 위치 인코딩, 순환 신경망과의 견줌을 직접 계산합니다',
     done:true }
 ];
