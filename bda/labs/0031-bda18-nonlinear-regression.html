@@ -152,6 +152,7 @@ td.l2{text-align:left}
 .ivrow{font-size:.84rem;margin:.2rem 0}
 .sub2{font-size:.84rem;color:var(--soft)}
 
+#cv2b:not([width]){height:10px}
 </style><script>/* 테마: 저장된 선택을 첫 그림 전에 적용(깜빡임 방지). 선택이 없으면 라이트. */
 try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 </head>
@@ -452,7 +453,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <dt>make_pipeline(StandardScaler(), PolynomialFeatures(d, include_bias=False), LinearRegression())</dt><dd>x 의 눈금을 맞추고(<code>StandardScaler</code>, 평균과 표준편차는 훈련 쪽으로만), z, z², …, z<sup>d</sup> 열을 만든 뒤(<code>PolynomialFeatures</code>, <code>include_bias=False</code> 는 값이 1 인 열을 만들지 않는다는 뜻) 최소제곱을 붙인 한 묶음입니다. <code>LinearSVR</code> 묶음도 마지막 칸만 다릅니다.</dd>
   <dt>nn_fit(x, y, H, alpha, seed)</dt><dd>이 문서의 신경망입니다. <code>w1·b1</code> 은 은닉 노드의 입력 가중치·절편, <code>w2·b2</code> 는 출력 가중치·절편, <code>np.outer(xn, w1)</code> 는 건수 × H 칸에 모든 곱을 만들고, <code>@</code> 는 행렬 곱, <code>da</code> 는 tanh 를 거슬러 올라온 기울기입니다.</dd>
   <dt>mlp.coefs_ · mlp.intercepts_</dt><dd><code>MLPRegressor</code> 안의 가중치 칸입니다. 이 문서의 가중치를 넣어 예측을 견주면 차이가 0 이라 같은 구조의 신경망입니다. 한 번만 돌려 구조를 만드는 데 쓰므로 반복을 더 하라는 경고가 뜨지만 값은 쓰지 않아 무시합니다.</dd>
-  <dt>hinges(q, knots) · mars_fit(x, y, P)</dt><dd><code>hinges</code> 는 값이 1 인 열과 절점마다 <code>np.maximum(0, q − t)</code>·<code>np.maximum(0, t − q)</code> 두 열을 이어 붙입니다. <code>mars_fit</code> 은 후보 절점마다 <code>np.linalg.lstsq</code> 로 SSE 를 재서 가장 낮은 절점을 한 쌍씩 더합니다. <code>np.linalg.matrix_rank</code> 는 서로 독립인 열의 수입니다.</dd>
+  <dt>hinges(q, knots) · mars_fit(x, y, P)</dt><dd><code>hinges</code> 는 값이 1 인 열과 절점마다 <code>np.maximum(0, q - t)</code>·<code>np.maximum(0, t - q)</code> 두 열을 이어 붙입니다. <code>mars_fit</code> 은 후보 절점마다 <code>np.linalg.lstsq</code> 로 SSE 를 재서 가장 낮은 절점을 한 쌍씩 더합니다. <code>np.linalg.matrix_rank</code> 는 서로 독립인 열의 수입니다.</dd>
   <dt>LinearSVR(epsilon, C, dual=True, tol, max_iter)</dt><dd><code>epsilon</code> 은 튜브 반폭, <code>C</code> 는 §4 의 C, <code>tol=1e-10</code> 과 <code>max_iter</code> 는 값이 더 안 바뀔 때까지 가도록 한 설정입니다. 튜브 경계 위·바깥은 <code>np.abs(y - 예측) &gt;= eps - 1e-6</code> 로 셉니다(<code>LinearSVR</code> 은 점마다의 몫을 내주지 않아 몫이 0 이 아닌 점은 셀 수 없습니다).</dd>
   <dt>svr_exact(d, eps, C)</dt><dd>같은 목적식(½‖w‖² + C·Σ max(0, |y − w·f| − ε))을 <code>scipy.optimize.minimize</code> 의 <code>SLSQP</code> 로 직접 푼 함수입니다. C = 1000 칸에서는 <code>LinearSVR</code> 이 반복 상한(<code>max_iter</code>) 안에 끝나지 않아 수렴 경고가 뜨고 값이 최적보다 높은 데서 멈춰 4겹 RMSE 가 어긋납니다(출력에 두 풀이를 견준 줄이 있습니다). 280칸의 4겹은 이 함수로 재고, 두 풀이가 같은 값을 내는 칸은 출력에서 확인합니다.</dd>
   <dt>KNeighborsRegressor(n_neighbors=k)</dt><dd>가까운 k 개의 평균입니다.</dd>

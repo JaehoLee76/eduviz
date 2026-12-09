@@ -367,6 +367,7 @@
       'color:var(--ink);font-size:.95rem;font-weight:600;padding-left:.9rem;border-left:1px solid var(--rule)}' +
     '.al-doctitle .no{color:var(--soft);font-weight:700;margin-right:.5rem;font-variant-numeric:tabular-nums}' +
     '.al-doctitle .sc{color:var(--soft);font-weight:500}' +
+    '.al-doctitle .sc:empty{display:none}' +
     '.al-doctitle .sc b{color:var(--accent);font-weight:700;margin-right:.3rem}' +
     '.wrap h2[id]{scroll-margin-top:calc(var(--al-top,56px) + 14px)}' +
     '.wrap pre{max-width:100%;overflow-x:auto}' +
