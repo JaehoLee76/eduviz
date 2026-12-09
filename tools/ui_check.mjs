@@ -35,6 +35,8 @@ const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : [
   ...readdirSync(new URL('../physlab/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'physlab/labs/' + f),
   'ailab/index.html',
   ...readdirSync(new URL('../ailab/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'ailab/labs/' + f),
+  'pylab/index.html',
+  ...readdirSync(new URL('../pylab/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'pylab/labs/' + f),
   'agentlab/index.html',
   ...readdirSync(new URL('../agentlab/labs', import.meta.url).pathname).filter(f => f.endsWith('.html')).sort().map(f => 'agentlab/labs/' + f),
 ];

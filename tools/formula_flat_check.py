@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # 사용법: python3 tools/formula_flat_check.py [파일...]
-# 인자 없으면 calclab·mathlab·physlab·ailab·bda·agentlab 의 labs/*.html, adp/labs/00{01..13}-*.html, adp/topics/*.js 전수.
+# 인자 없으면 calclab·mathlab·physlab·ailab·pylab·bda·agentlab 의 labs/*.html, adp/labs/00{01..13}-*.html, adp/topics/*.js 전수.
 # 화면에 나가는 본문(과 script 안 화면용 문자열)에서 코드식 수식 표기(x^2, x_i, e^x …)를 찾는다.
 # 제외: <pre>·<code>·<math>·<style>·<textarea>, 태그 속성(href/src 등), URL.
 # 출력: 파일:줄 [유형] 문맥.  '필수' 가 하나라도 있으면 종료코드 1, '판단' 은 목록만(종료코드 무관).
@@ -28,7 +28,7 @@ URL = re.compile(r'https?://\S+')
 
 def default_files():
     fs = []
-    for t in ('calclab', 'mathlab', 'physlab', 'ailab', 'bda', 'agentlab'):
+    for t in ('calclab', 'mathlab', 'physlab', 'ailab', 'pylab', 'bda', 'agentlab'):
         fs += glob.glob(f'{ROOT}/{t}/labs/*.html')
     fs += [f for f in glob.glob(f'{ROOT}/adp/labs/*.html') if re.search(r'/00(0\d|1[0-3])-', f)]
     fs += glob.glob(f'{ROOT}/adp/topics/*.js')

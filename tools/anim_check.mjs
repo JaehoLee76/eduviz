@@ -3,7 +3,7 @@
  *
  * 사용법:
  *   node tools/anim_check.mjs                          전 트랙 전수(PC 1440x900 + 모바일 390x844, 라이트)
- *   node tools/anim_check.mjs physlab                  트랙 이름(adp bda calclab mathlab physlab ailab agentlab) = 그 labs 전부
+ *   node tools/anim_check.mjs physlab                  트랙 이름(adp bda calclab mathlab physlab ailab pylab agentlab) = 그 labs 전부
  *   node tools/anim_check.mjs physlab/labs/0010-*.html 파일·글롭도 된다(이동 안내 페이지는 자동 제외)
  * 옵션:
  *   --dark            다크 테마(localStorage adp_theme·agentlab_theme=dark)로 연다
@@ -26,7 +26,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const TRACKS = ['adp', 'agentlab', 'ailab', 'bda', 'calclab', 'mathlab', 'physlab'];
+const TRACKS = ['adp', 'agentlab', 'ailab', 'bda', 'calclab', 'mathlab', 'physlab', 'pylab'];
 const opt = { dark: false, pc: true, mobile: true, port: 9377, base: 'http://localhost:8077', out: '/tmp/anim_check', keep: false, tag: '' };
 const targets = [];
 { const a = process.argv.slice(2);

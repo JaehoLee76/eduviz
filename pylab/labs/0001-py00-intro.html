@@ -1,0 +1,756 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>파이썬 — 코드를 한 줄씩 따라가며 배웁니다 · 0장 여는 장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="파이썬 코드가 한 줄씩 실행될 때 이름표와 값이 어떻게 바뀌는지 직접 따라가 보고, 왜 파이썬이 데이터·인공지능의 공용어가 되었는지와 열여섯 장의 길을 한눈에 보는 파이썬의 첫 장">
+<meta name="theme-color" content="#8a6400">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#12110b;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 0장 · 여는 장</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 0장 여는 장</p>
+  <h1>파이썬 — 코드를 한 줄씩 따라가며 배웁니다</h1>
+  <p class="goal">파이썬은 컴퓨터에게 시킬 일을 적는 글쓰기입니다. 이 트랙은 그 글을 눈으로만 읽지 않고, <b>한 줄이 실행될 때마다 컴퓨터 안에서 무엇이 바뀌는지</b>를 따라가며 배웁니다. 먼저 영상으로 파이썬이 어디서 왔는지를 한 번 보고, 코드가 한 줄씩 실행되는 모습(§1)과 영상 속 두 줄의 뜻(§2)을 직접 따라가 본 뒤, 왜 하필 파이썬인지(§3, §4)와 열여섯 장의 길(§5)을 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="lab" id="LH">
+  <p class="labtitle">여는 영상 · 파이썬이 태어난 이야기와 코드 두 줄</p>
+  <canvas id="cH" aria-label="파이썬의 창시자 귀도 반 로섬의 이야기가 문구로 흐르는 동안, 코드 두 줄이 한 글자씩 쳐지고 제곱수 여덟 개가 막대로 자라나는 영상"></canvas>
+  <div class="ctrl"><label for="sH">영상 위치</label><input type="range" id="sH" min="0" max="1000" step="1" value="0"><output id="sHo"></output></div>
+  <div class="btns">
+    <button type="button" id="bH1">⏸ 멈춤</button>
+    <button type="button" id="bH2">⏭ 건너뛰기</button>
+    <button type="button" id="bH3">↻ 다시 보기</button>
+  </div>
+  <div class="read" id="rH"></div>
+  <p class="where">영상은 한 번 재생되고 멈춥니다. 화면을 누르면 끝으로 건너뜁니다. 영상 속 코드 두 줄이 무슨 뜻인지는 §1 과 §2 에서 한 줄씩 따라가 봅니다.</p>
+</div>
+
+<div class="person" id="PH">
+  <img id="hImg" src="../../assets/guido.jpg" alt="파이썬을 만든 귀도 반 로섬의 사진" width="104" height="139">
+  <div class="pb">
+    <p class="nm">귀도 반 로섬</p>
+    <p class="sb">Guido van Rossum · 1956–<br>파이썬의 창시자 (1991 첫 공개)</p>
+    <div class="acts">
+      <a class="go" href="./0002-py01-variables-types.html">▶ 학습 시작 → 1장</a>
+      <button type="button" class="go alt" id="bRe">↻ 다시 보기</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대와 단추를 움직여 보세요. 막대를 움직이면 관련된 값이 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 편은 프로그래밍을 처음 접하셔도 읽을 수 있고, 필요한 수학은 덧셈·곱셈·제곱뿐입니다. 새 낱말(개념 이름)은 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 <b class="term">이렇게 색을 입혀</b> 뜻을 적습니다. 코드 안에 쓰인 기호와 이름(<code>*</code>, <code>append</code>, <code>as</code>, <code>from</code> 등)은 이 개수에 넣지 않고, 코드에 처음 나오는 자리에서 한 줄씩 뜻을 적습니다.<br><b>학습 동선.</b> 이 편을 읽고 1장부터 차례로 이어 가시면 됩니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">코드가 한 줄씩 실행되며 이름표와 값이 바뀌는 모습을 따라갑니다</td><td class="l">다음·이전 단추, 처음 값</td></tr>
+<tr><td>§2</td><td class="l">영상 속 두 줄을 반복과 리스트로 풀어 읽습니다</td><td class="l">다음·이전 단추, 수의 개수</td></tr>
+<tr><td>§3</td><td class="l">같은 일을 C 와 파이썬으로 적어 길이를 견줍니다</td><td class="l">반복 횟수</td></tr>
+<tr><td>§4</td><td class="l">남이 만든 도구 꾸러미를 불러 쓰는 법과 파이썬이 AI 의 공용어가 된 까닭을 봅니다</td><td class="l">도구 고르기</td></tr>
+<tr><td>§5</td><td class="l">열여섯 장의 길과 장마다 던지는 물음을 봅니다</td><td class="l">장 링크</td></tr>
+<tr><td>§6</td><td class="l">연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>코드는 위에서 아래로, 한 줄씩</h2>
+<p>영상 오른쪽에서 막대가 자라난 것은 왼쪽에 쳐진 두 줄 덕분입니다. 이렇게 컴퓨터에게 시킬 일을 적은 글을 <b class="term">코드</b>(code)라 합니다. 그런데 여기서 막힙니다. 컴퓨터는 사람의 말을 알아듣지 못하고, 적힌 것을 <b>위에서 아래로 한 줄씩</b>, 한 줄이 끝나야 다음 줄로 넘어가며 해낼 뿐입니다. 사람처럼 &lsquo;대충 이쯤이겠지&rsquo; 하고 앞질러 가지도, 건너뛰지도 않습니다. 파이썬 코드를 위에서부터 읽어 가며 실제로 실행해 주는 프로그램을 <b class="term">인터프리터</b>(interpreter)라 부릅니다. 이 편의 모든 코드는 이 인터프리터가 하는 일을 그대로 따라가 봅니다.</p>
+<p>따라가려면 먼저 두 가지만 알면 됩니다. 첫째, 컴퓨터는 값(수나 글자)을 기억해 둘 곳이 필요하고, 그 값에 붙인 이름표를 <b class="term">변수</b>(variable)라 합니다. 둘째, 값에 이름표를 붙이는 일을 <b class="term">대입</b>(assignment)이라 하고 <code>=</code> 로 적습니다. 여기서 <code>=</code> 는 수학의 &lsquo;같다&rsquo;가 아니라 <b>&lsquo;오른쪽을 먼저 계산해서 그 값에 왼쪽 이름표를 붙여라&rsquo;</b>입니다. 마지막으로 값을 화면에 내보내는 <b class="term">출력</b>(print)이 있습니다. 코드에서는 <code>print(…)</code> 로 적고, 내보낸 글이 아래 상자의 출력 창에 나타납니다.</p>
+<p>코드에 나오는 모양 몇 가지도 미리 읽어 둡니다. <code>+</code> 와 <code>*</code> 는 덧셈과 곱셈입니다(수학의 &times; 를 <code>*</code> 로 적습니다). 제곱은 같은 수를 두 번 곱해 <code>x*x</code> 로 적습니다. 그리고 <code>print(…)</code> 처럼 이름 뒤에 괄호가 붙은 모양은 &lsquo;그 이름의 도구에게 괄호 안의 값을 넘겨 일을 시킨다&rsquo;는 뜻입니다. 이런 도구를 <b class="term">함수</b>(function)라 하고, 직접 만드는 법은 3장에서 다룹니다. 괄호 안에 값을 쉼표로 둘 적으면 둘을 공백 하나로 이어 내보냅니다. 예를 들어 <code>print(x, y)</code> 는 x 와 y 의 값을 한 줄에 나란히 내보냅니다.</p>
+<p>아래 상자에 네 줄짜리 코드가 있습니다. 한 줄씩 실행하며 오른쪽의 이름표와 값이 어떻게 바뀌는지 봅니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 코드 네 줄을 한 줄씩 실행해 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 을 한 번씩 눌러, 줄이 실행될 때마다 오른쪽 이름표 <code>x</code>, <code>y</code> 와 값이 어떻게 바뀌는지 봅니다.</li>
+      <li>3번째 줄 <code>x = x + 1</code> 을 실행한 뒤, <code>y</code> 도 따라서 바뀌는지 미리 짐작해 보고 확인합니다.</li>
+      <li>막대로 x 의 처음 값을 바꾸고 다시 끝까지 가 봅니다. 코드의 첫 줄이 함께 바뀝니다.</li>
+    </ol></div>
+  <canvas id="c1" tabindex="0" aria-label="왼쪽에 파이썬 코드 네 줄, 오른쪽에 변수 이름표와 값, 아래쪽에 출력 창을 그린 그림. 방금 실행한 줄이 강조됩니다."></canvas>
+  <div class="ctrl"><label for="e1">x 의 처음 값 (첫 줄의 수)</label><input type="range" id="e1" min="1" max="9" step="1" value="5"><output id="e1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">노란 띠가 걸린 줄은 방금 실행한 줄이고, 오른쪽은 그 줄을 실행한 뒤의 상태입니다. 단추 대신 상자를 누른 채 키보드 ← → 로도 움직일 수 있습니다.</p>
+</div>
+
+<p>실험에서 확인한 것을 정리합니다. 2번째 줄 <code>y = x * 2</code> 는 <b>그 줄이 실행되는 순간의 x 로</b> 계산한 값에 y 라는 이름표를 붙였을 뿐입니다. 그래서 3번째 줄에서 x 가 바뀌어도 y 는 처음 붙은 값 그대로 남습니다. 표 계산 프로그램의 칸처럼 &lsquo;x 가 바뀌면 y 도 다시 계산되는&rsquo; 관계가 아닙니다. 코드를 읽을 때는 <b>지금 이 줄까지 실행했을 때 이름표가 무엇을 가리키는가</b>만 보면 되고, 이것이 이 트랙 내내 쓰는 읽기 방법입니다.</p>
+<p>이 코드에서는 <code>x</code> 와 <code>y</code> 두 이름표를 썼지만, 이름은 코드를 쓰는 사람이 정합니다. 이름표를 어떤 규칙으로 짓는지와 값의 종류(수, 글자 …)는 1장에서 자세히 다룹니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>영상 속 두 줄 읽기 — 반복해서 리스트를 만든다</h2>
+<div class="bridge">§1 에서 코드가 한 줄씩 실행되고 이름표가 값을 가리킨다는 것을 보았습니다. 이제 한 줄을 여러 번 되풀이하는 코드를 같은 방법으로 따라갑니다.</div>
+<p>영상의 코드 두 줄은 &lsquo;0 부터 7 까지 각각을 제곱한 여덟 개의 수&rsquo;를 만드는 일이었습니다. 이 일을 §1 의 방식으로 쓰면 <code>s0 = 0*0</code>, <code>s1 = 1*1</code> … 처럼 이름표를 여덟 개 만들어야 하고, 천 개였다면 천 줄이 됩니다. 여기서 막힙니다. 같은 모양의 일을 몇 번이든 한 번 적고 되풀이하게 하는 방법이 필요합니다.</p>
+<p>그 방법의 이름이 <b class="term">반복문</b>(for)입니다. 먼저 수를 차례로 담은 목록이 필요한데, 값을 순서대로 담아 두는 상자를 <b class="term">리스트</b>(list)라 하고 <code>[0, 1, 4]</code> 처럼 대괄호로 적습니다. <code>[]</code> 는 칸이 하나도 없는 빈 리스트입니다. 리스트에 값을 채우려면 <code>squares.append(x*x)</code> 처럼 적습니다. 리스트 이름 뒤에 점을 찍고 도구의 이름을 붙이면 &lsquo;그 리스트에게 시키는 일&rsquo;이고, <code>append</code> 는 <b>괄호 안의 값을 리스트 맨 끝에 하나 붙여라</b>입니다. 그래서 이 줄이 한 번 실행될 때마다 리스트의 칸이 하나 늘어납니다.</p>
+<p>이제 수를 차례로 꺼낼 곳이 필요합니다. <code>range(8)</code> 은 <b class="term">range</b> 라는 함수로, <b>0 부터 시작해 8 은 빼고 7 까지</b> 여덟 개의 수를 차례로 내줍니다. 리스트처럼 수를 미리 다 담아 둔 상자가 아니라 &lsquo;달라고 할 때마다 다음 수를 하나씩 내주는 것&rsquo;이어서, <code>print(range(8))</code> 을 실행하면 <code>[0, 1, …]</code> 이 아니라 <code><span id="vRep"></span></code> 이라고 나옵니다. 한꺼번에 보고 싶으면 <code>list(range(8))</code> 처럼 리스트로 바꾸며, 그 결과는 <code><span id="vLst"></span></code> 입니다. 끝 수를 포함하지 않는다는 점이 파이썬의 약속입니다. 반복문의 일은 <code>for x in range(8):</code> 처럼 &lsquo;그 수를 하나씩 꺼내 x 라는 이름표에 붙이고, 아래 줄을 한 번 실행하라&rsquo;입니다. 어느 줄이 반복되는 줄인지는 <b class="term">들여쓰기</b>(줄 앞에 넣는 빈칸, 이 트랙에서는 네 칸)로 나타냅니다. 안으로 들어간 줄만 반복에 딸립니다.</p>
+<p>아래 상자에서 반복문으로 풀어 쓴 코드를 한 줄씩 따라갑니다. 이 편에서는 수의 개수를 바꿔 볼 수 있게 <code>range</code> 안의 수를 막대로 정합니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 반복문이 리스트를 채워 가는 모습</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 을 눌러 <code>for</code> 줄과 <code>squares.append</code> 줄이 번갈아 실행되는 것을 봅니다. 한 번 돌 때마다 x 가 하나씩 커지고 리스트에 칸이 하나씩 늘어납니다.</li>
+      <li>반복이 끝난 뒤에도 <code>for</code> 줄이 한 번 더 실행되는 것을 찾아봅니다. 더 꺼낼 수가 없는지 확인하는 줄입니다.</li>
+      <li>막대로 개수를 바꿔 보고, 아래 읽기 칸에서 영상의 한 줄 방법과 결과가 같은지 확인합니다.</li>
+    </ol></div>
+  <canvas id="c2" tabindex="0" aria-label="왼쪽에 반복문으로 리스트를 만드는 파이썬 코드 네 줄, 오른쪽에 x 이름표와 제곱수가 채워지는 리스트 칸, 아래쪽에 출력 창을 그린 그림"></canvas>
+  <div class="ctrl"><label for="e2">range 안의 수 n (만들 수의 개수)</label><input type="range" id="e2" min="1" max="12" step="1" value="8"><output id="e2o"></output></div>
+  <div class="btns">
+    <button type="button" id="p2b">◂ 이전</button>
+    <button type="button" id="p2n">다음 ▸</button>
+    <button type="button" id="p2z">⏮ 처음으로</button>
+    <button type="button" id="p2e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">리스트 칸 위의 작은 숫자는 칸의 번호입니다. 파이썬은 번호를 0 부터 셉니다. 번호와 칸에 든 값은 다른 것입니다.</p>
+</div>
+
+<p>이제 영상의 첫 줄을 읽을 수 있습니다. 위의 네 줄과 같은 일을 한 줄로 줄여 쓴 것이 <code>squares = [x*x for x in range(8)]</code> 이고, 이 형태를 <b class="term">컴프리헨션</b>(comprehension)이라 부릅니다. 대괄호 안에 &lsquo;무엇을 담을지(<code>x*x</code>)&rsquo;를 먼저 쓰고 그 뒤에 반복(<code>for x in range(8)</code>)을 붙이는 모양입니다. 실험의 읽기 칸에서 두 방법이 낸 리스트를 항목마다 견주었습니다. 영상의 둘째 줄 <code>print(squares)</code> 는 그 리스트를 출력 창에 내보냅니다. 컴프리헨션은 2장에서 자세히 다루고, 반복문은 3장에서 다시 만납니다.</p>
+<pre><code>squares = [x*x for x in range(8)]
+print(squares)
+# 출력: [0, 1, 4, 9, 16, 25, 36, 49]</code></pre>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>같은 일, 다른 언어 — 파이썬이 읽기 쉽다는 말의 뜻</h2>
+<div class="bridge">§2 까지 파이썬 코드를 읽어 보았습니다. 이제 왜 하필 파이썬을 배우는지를 묻습니다. 첫 번째 까닭은 &lsquo;읽기 쉽다&rsquo;입니다.</div>
+<p>&lsquo;읽기 쉽다&rsquo;는 말은 느낌처럼 들리지만, 같은 일을 다른 언어로 적어 보면 줄과 글자를 세어 볼 수 있습니다. 0 부터 <b>n−1</b> 까지의 수를 하나씩 제곱해 한 줄에 하나씩 출력하는 일을 오래된 프로그래밍 언어인 C 와 파이썬으로 적어 봅니다. C 코드는 아직 읽지 못하셔도 됩니다. 여기서는 두 코드의 줄과 글자를 세기만 하고, 글자는 <b>빈칸을 뺀 것</b>과 <b>들여쓰기와 띄어쓰기까지 센 것</b> 두 가지로 셉니다(줄바꿈은 제외). 파이썬은 앞의 빈칸도 문법이기 때문입니다. 아래 상자에서 n 을 바꾸면 두 코드의 반복 횟수와 출력이 함께 바뀝니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 같은 일을 C 와 파이썬으로</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>두 코드의 <b>줄 수</b>와 <b>글자 수</b>(두 가지 셈)를 읽기 칸에서 견줍니다.</li>
+      <li>파이썬 코드에서 반복에 딸린 줄을 알려 주는 것이 무엇인지(중괄호가 아니라 앞의 빈칸) 찾습니다.</li>
+      <li>막대로 n 을 바꿔도 줄 수는 그대로이고 출력만 길어지는 것을 확인합니다.</li>
+    </ol></div>
+  <div class="duo">
+    <div><p class="cap">C</p><pre><code id="cC"></code></pre></div>
+    <div><p class="cap">파이썬</p><pre><code id="cP"></code></pre></div>
+  </div>
+  <div class="ctrl"><label for="e3">n (반복 횟수)</label><input type="range" id="e3" min="1" max="10" step="1" value="3"><output id="e3o"></output></div>
+  <div class="read" id="r3"></div>
+  <p class="where">두 코드는 같은 출력을 냅니다. C 코드 첫 줄의 <code>#include</code> 와 <code>main</code> 은 &lsquo;출력 도구를 불러오고 프로그램의 시작점을 알린다&rsquo;는 C 의 약속이고, <code>printf</code> 는 C 의 출력 도구, <code>%d\n</code> 은 &lsquo;정수 하나를 쓰고 줄을 바꾼다&rsquo;입니다. 파이썬은 이 준비를 인터프리터가 맡습니다.</p>
+</div>
+
+<p>이 비교로 확인된 것은 <b>이 예에서는 같은 일을 적는 데 드는 줄과 글자가 파이썬 쪽이 적었다</b>는 사실입니다. 읽기 칸의 두 가지 글자 셈 모두에서 그렇습니다. 다만 한계도 있습니다. C 도 반복 부분을 한 줄에 붙여 쓰면 줄이 줄어들고, 파이썬도 일부러 길게 쓸 수 있으니, 이것은 &lsquo;파이썬은 언제나 더 짧다&rsquo;는 법칙이 아니라 고른 코드 한 쌍을 센 결과입니다. 그러면 &lsquo;파이썬은 읽기 쉽다&rsquo;는 말은 어디서 오는가. 그것은 센 값이 아니라 파이썬을 만든 쪽이 처음부터 &lsquo;읽기 쉬운 코드&rsquo;를 목표로 삼았다는 <b>설계 철학</b>이고, 이 철학은 §4 의 격언에 적혀 있습니다. 줄이 적으면 한 번에 눈에 담을 수 있는 일이 늘어난다는 점은 이 철학이 노리는 바입니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>남이 만든 도구를 불러 쓴다 — 라이브러리와 import</h2>
+<div class="bridge">§3 은 파이썬이 읽기 쉽다는 것을 세어 보았습니다. 두 번째 까닭은 &lsquo;이미 만들어 둔 도구가 많다&rsquo;입니다.</div>
+<p>AI 에서는 행렬을 곱하고, 표를 정리하고, 그림을 그리고, 신경망을 학습시킵니다. 이 일을 §2 처럼 반복문부터 맨손으로 적으면 코드가 한없이 길어집니다. 그래서 같은 일을 해 주는 도구를 누군가 한 번 만들어 모아 두고, 모두가 가져다 쓰는 방식이 자리 잡았습니다. 이렇게 다른 사람이 만들어 둔 도구 꾸러미를 <b class="term">라이브러리</b>(library)라 하고, 그것을 내 코드로 불러오는 명령을 <b class="term">import</b> 라 합니다. 라이브러리에는 두 종류가 있습니다. 파이썬을 설치하면 함께 들어 있는 것(<b>표준 라이브러리</b>)과, 따로 내려받아야 하는 것(<b>외부 라이브러리</b>)입니다. 파이썬이 &lsquo;배터리 포함&rsquo;이라 불리는 것은 첫째 종류가 두툼하기 때문입니다. 외부 라이브러리를 내려받아 설치하는 명령이 <code>pip install 이름</code> 이며, 쓰는 법은 4장에서 다룹니다.</p>
+<p>아래 상자의 불러오는 줄은 세 가지 모양으로 나뉩니다. <code>import math</code> 는 꾸러미를 통째로 불러오고, <code>import numpy as np</code> 의 <code>as</code> 는 &lsquo;긴 이름 대신 <code>np</code> 라는 짧은 별명으로 부르겠다&rsquo;는 뜻이며, <code>from sklearn.linear_model import LinearRegression</code> 의 <code>from</code> 은 &lsquo;그 꾸러미 안에서 이 도구 하나만 꺼내 오겠다&rsquo;는 뜻입니다.</p>
+<p>이 트랙에서 쓸 도구를 하나씩 눌러 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 도구 꾸러미를 불러오는 한 줄</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>도구를 하나씩 눌러, 불러오는 한 줄과 하는 일을 읽습니다.</li>
+      <li>&lsquo;설치&rsquo; 칸에서 <b>따로 내려받아야 하는 것</b>과 처음부터 들어 있는 것을 구분합니다.</li>
+      <li>scikit-learn 에서 설치할 때 쓰는 이름과 코드에서 쓰는 이름이 다른 것을 찾습니다.</li>
+    </ol></div>
+  <div class="libs" id="libs"></div>
+  <div class="read" id="r4"></div>
+  <p class="where">&lsquo;몇 장&rsquo;은 이 트랙에서 그 도구를 처음 제대로 배우는 장입니다. 외부 라이브러리 설치법은 4장(모듈과 가상환경)에서 다룹니다.</p>
+</div>
+
+<p>실험에서 확인한 것은, 뒤 장에서 쓸 도구가 모두 <b>한 줄 import</b> 로 불려 온다는 것입니다. 속도에 대해서는 널리 알려진 경험이 하나 있습니다. 파이썬 인터프리터는 코드를 한 줄씩 읽어 실행하므로, 큰 반복을 파이썬으로 직접 쓰면 <b class="term">컴파일</b>(미리 기계가 읽는 말로 번역해 두는 일)된 C 프로그램보다 오래 걸린다는 것입니다. 이 편은 시간을 재지 않았으므로 &lsquo;경험 사실&rsquo;로만 받아 주세요. NumPy 나 PyTorch 같은 도구는 큰 계산을 파이썬이 아니라 미리 번역해 둔 C 코드나 GPU(같은 계산을 수천 개씩 동시에 해내는 그래픽 처리 장치)에서 돌리도록 만들어져 있어, 파이썬은 &lsquo;일을 시키는 창구&rsquo; 역할을 하고 무거운 계산은 그쪽이 맡습니다. 6장에서 파이썬 for 반복으로 합을 구하는 시간과 NumPy 한 줄로 구하는 시간을 직접 재어 견줍니다(C 와의 직접 비교는 아닙니다).</p>
+<p>그렇다면 데이터와 AI 일을 파이썬으로 하는 까닭을 정리할 수 있습니다. 아래는 이 트랙이 근거로 삼는 것들입니다.</p>
+<div class="card"><ul>
+<li><span class="chip">이 예에서 센 사실</span>실험 3 의 코드 한 쌍에서는 파이썬이 C 보다 줄과 글자가 적었습니다. 일반 법칙은 아닙니다.</li>
+<li><span class="chip">경험 사실</span>NumPy·pandas·scikit-learn·PyTorch 같은 데이터·AI 도구가 파이썬에서 가장 먼저, 가장 풍부하게 제공됩니다. 오늘날 AI 연구와 실무에서 파이썬이 가장 널리 쓰이는 언어입니다.</li>
+<li><span class="chip">설계 철학</span>&lsquo;읽기 쉬운 코드를 목표로 한다&rsquo;는 파이썬의 철학은 <code>import this</code> 를 실행하면 나오는 격언으로 전해집니다. 실제 출력의 앞부분입니다.</li>
+</ul></div>
+<pre><code>The Zen of Python, by Tim Peters
+
+Beautiful is better than ugly.
+Explicit is better than implicit.
+Simple is better than complex.
+Complex is better than complicated.</code></pre>
+<p>이 격언은 제목을 빼고 모두 열아홉 줄입니다. 셋째 줄 <code>Simple is better than complex.</code> 는 &lsquo;복잡한 것보다 단순한 것이 낫다&rsquo;는 뜻이고, 영상 속 &lsquo;군더더기 없는 문법&rsquo;이 같은 취향을 말합니다.</p>
+<p>코드를 직접 쳐 보는 곳으로는 브라우저에서 바로 쓰는 무료 파이썬 노트북 서비스 Google Colab 이나 주피터 노트북이 가장 쉽고, 두 곳 모두 코드를 칸 단위로 실행하며 결과를 바로 보여 줍니다. 이 트랙의 코드는 모두 복사해 그대로 실행할 수 있게 적습니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>열여섯 장의 길</h2>
+<div class="bridge">§1~§4 에서 코드를 읽는 법과 파이썬을 쓰는 까닭을 보았습니다. 이제 이 트랙 전체의 길을 봅니다.</div>
+<p>아래 표는 모든 장을 <b>배우는 순서 그대로</b> 보여 줍니다. 모두 <b><span id="nGrp"></span>개 묶음, <span id="nCh"></span>개 장</b>이고, 묶음마다 하나의 물음을 던집니다. 낯선 낱말이 많아 보여도 걱정하지 않으셔도 됩니다. 모두 해당 장에서 처음 만나는 자리에 풀이가 붙습니다. 장 이름을 누르면 그 장으로 가고, 이름 아래 글은 그 장이 처음 던지는 주제입니다.</p>
+<div class="tbwrap"><table class="chs">
+<tr><th>장</th><th class="l">이름과 첫 주제</th></tr>
+<tr class="grp"><td colspan="2">기초 문법 · 1~5장<small>값을 담고, 모으고, 되풀이하고, 묶어서 이름 붙이는 법</small></td></tr>
+<tr><td>1장</td><td class="l"><a href="./0002-py01-variables-types.html">변수·연산·문자열·입출력</a><small>변수와 타입 — 값에 이름표 붙이기</small></td></tr>
+<tr><td>2장</td><td class="l"><a href="../../python.html#scene=py2_01">리스트·튜플·집합·딕셔너리</a><small>리스트 — 순서 있는 만능 상자</small></td></tr>
+<tr><td>3장</td><td class="l"><a href="../../python.html#scene=py3_01">조건·반복·함수·람다</a><small>if·elif·else — 들여쓰기로 잡는 분기</small></td></tr>
+<tr><td>4장</td><td class="l"><a href="../../python.html#scene=py4_01">클래스·모듈·가상환경</a><small>클래스와 객체 — 데이터와 동작을 한 덩어리로</small></td></tr>
+<tr><td>5장</td><td class="l"><a href="../../python.html#scene=py5_01">f-string·타입 힌트·데이터클래스·예외</a><small>f-string — 가장 빠르고 읽기 좋은 포맷</small></td></tr>
+<tr class="grp"><td colspan="2">AI 라이브러리 · 6~9장<small>수와 표와 그림을 다루는 도구</small></td></tr>
+<tr><td>6장</td><td class="l"><a href="../../python.html#scene=py6_01">NumPy 배열</a><small>ndarray 생성 — AI 데이터의 기본 그릇</small></td></tr>
+<tr><td>7장</td><td class="l"><a href="../../python.html#scene=py7_01">선형대수</a><small>행렬곱 @ — A @ B</small></td></tr>
+<tr><td>8장</td><td class="l"><a href="../../python.html#scene=py8_01">pandas</a><small>DataFrame · Series — 표를 다루는 그릇</small></td></tr>
+<tr><td>9장</td><td class="l"><a href="../../python.html#scene=py9_01">matplotlib</a><small>선 그래프 — 변화를 한 줄로</small></td></tr>
+<tr class="grp"><td colspan="2">머신러닝 코드 · 10~12장<small>실제 데이터로 예측 모델을 만들고 고르는 법</small></td></tr>
+<tr><td>10장</td><td class="l"><a href="../../python.html#scene=py10_01">scikit-learn 회귀</a><small>워크플로 — fit·predict·score 3박자</small></td></tr>
+<tr><td>11장</td><td class="l"><a href="../../python.html#scene=py11_01">분류</a><small>iris 데이터 — 머신러닝의 Hello World</small></td></tr>
+<tr><td>12장</td><td class="l"><a href="../../python.html#scene=py12_01">전처리·Pipeline·교차검증</a><small>StandardScaler — 특징을 같은 눈금으로</small></td></tr>
+<tr class="grp"><td colspan="2">딥러닝 · PyTorch · 13~16장<small>신경망을 코드로 만들고 학습시키는 법</small></td></tr>
+<tr><td>13장</td><td class="l"><a href="../../python.html#scene=py13_01">PyTorch 텐서·자동 미분</a><small>torch.tensor — shape · dtype · GPU</small></td></tr>
+<tr><td>14장</td><td class="l"><a href="../../python.html#scene=py14_01">nn.Module·학습 루프</a><small>nn.Module — 신경망을 클래스로</small></td></tr>
+<tr><td>15장</td><td class="l"><a href="../../python.html#scene=py15_01">CNN</a><small>왜 CNN — 이미지엔 CNN</small></td></tr>
+<tr><td>16장</td><td class="l"><a href="../../python.html#scene=py16_01">전이학습·Transformers·워크플로</a><small>전이학습 — 거인의 어깨 위에서</small></td></tr>
+</table></div>
+<p>처음의 물음으로 돌아가겠습니다. 영상 속 두 줄은 무슨 뜻이었을까요? 코드는 위에서 아래로 한 줄씩 실행되고(§1), <code>for</code> 가 같은 줄을 되풀이하며 리스트를 채우고(§2), 한 줄 컴프리헨션이 그 일을 짧게 적은 것이었습니다. 이 트랙의 읽기 방법은 하나입니다. <b>한 줄을 실행한 뒤 이름표가 무엇을 가리키는지</b>를 따라가는 것이고, 그 방법으로 변수에서 신경망 학습 루프까지 갑니다. 그 사이에서 새 도구를 만날 때마다 파이썬이 &lsquo;무엇을 하도록 약속했는지&rsquo;와 &lsquo;계산으로 따라 나오는 것&rsquo;을 가르며 갑니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>연습</h2>
+<p>앞의 실험에서 직접 따라가 보신 것만으로 풀 수 있는 문제입니다. 풀이는 위의 읽기 방법(한 줄을 실행한 뒤 이름표가 가리키는 값)으로 따라갑니다.</p>
+
+<div class="ex" data-a="0">
+  <p><b>문제 1.</b> 다음 코드를 실행한 뒤 <code>b</code> 의 값은 얼마입니까?</p>
+  <pre><code>a = 3
+b = a + 4
+a = 10</code></pre>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 7</label>
+    <label><input type="radio" name="q1" value="1"> 10</label>
+    <label><input type="radio" name="q1" value="2"> 14</label>
+    <label><input type="radio" name="q1" value="3"> 3</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 2.</b> <code>range(5)</code> 가 차례로 내놓는 수는 무엇입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 1, 2, 3, 4, 5</label>
+    <label><input type="radio" name="q2" value="1"> 0, 1, 2, 3, 4</label>
+    <label><input type="radio" name="q2" value="2"> 0, 1, 2, 3, 4, 5</label>
+    <label><input type="radio" name="q2" value="3"> 1, 2, 3, 4</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 3.</b> <code>[x*x for x in range(6)]</code> 가 만드는 리스트의 마지막 항목은 무엇입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 36</label>
+    <label><input type="radio" name="q3" value="1"> 30</label>
+    <label><input type="radio" name="q3" value="2"> 25</label>
+    <label><input type="radio" name="q3" value="3"> 5</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 4.</b> 다음 중 계산 결과나 이 예에서 센 값이 아니라 <b>파이썬이 정한 약속</b>인 것은 어느 것입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> <code>range(8)</code> 이 8 을 빼고 0 부터 7 까지를 내놓는 것</label>
+    <label><input type="radio" name="q4" value="1"> 7 의 제곱이 49 인 것</label>
+    <label><input type="radio" name="q4" value="2"> 반복문으로 푼 코드와 컴프리헨션이 같은 리스트를 만드는 것</label>
+    <label><input type="radio" name="q4" value="3"> 같은 일을 적는 데 C 가 파이썬보다 줄이 많은 것</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="./0002-py01-variables-types.html">다음 (1장) →</a></nav>
+
+</main>
+
+<script>
+/* 파이썬 실험실 0 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+
+/*TRACE-BEGIN*/
+/* 파이썬 코드 한 줄씩 실행 기록 — 정수 계산(+ - * // %)만 하는 작은 해석기와 반복문 기록기 */
+function pyStr(v){if(Array.isArray(v))return '['+v.map(pyStr).join(', ')+']';return String(v);}
+function fdiv(a,b){return Math.floor(a/b);}
+function fmod(a,b){var r=a%b;if(r!==0&&((r<0)!==(b<0)))r+=b;return r;}
+function evalExpr(src,env){
+  var tk=src.match(/\d+|[A-Za-z_]\w*|\/\/|[-+*%()]/g)||[],p=0;
+  function peek(){return tk[p];}
+  function factor(){var t=tk[p++];
+    if(t==='('){var v=expr();p++;return v;}
+    if(/^\d+$/.test(t))return parseInt(t,10);
+    if(t==='-')return -factor();
+    if(!(t in env))throw new Error('name '+t);
+    return env[t];}
+  function term(){var v=factor();
+    while(peek()==='*'||peek()==='//'||peek()==='%'){var o=tk[p++],w=factor();v=o==='*'?v*w:(o==='//'?fdiv(v,w):fmod(v,w));}
+    return v;}
+  function expr(){var v=term();
+    while(peek()==='+'||peek()==='-'){var o=tk[p++],w=term();v=o==='+'?v+w:v-w;}
+    return v;}
+  return expr();}
+/* 코드 줄 목록 → 단계 목록. 단계 k = k번째로 실행한 줄 '뒤'의 상태. 0번 = 실행 전 */
+function runLines(lines){
+  var env={},order=[],outv=[],steps=[{line:0,vars:[],out:[],changed:null}];
+  lines.forEach(function(ln,i){
+    var m=/^(\w+)\s*=\s*(.+)$/.exec(ln),pm=/^print\((.*)\)$/.exec(ln),ch=null;
+    if(m){var v=evalExpr(m[2],env);if(!(m[1] in env))order.push(m[1]);env[m[1]]=v;ch=m[1];}
+    else if(pm){outv.push(pm[1].split(',').map(function(a){return pyStr(evalExpr(a.trim(),env));}).join(' '));}
+    steps.push({line:i+1,vars:order.map(function(n){return [n,env[n]];}),out:outv.slice(),changed:ch});
+  });
+  return steps;}
+/* 반복문으로 제곱 리스트를 채우는 코드 4줄(1 squares = [] / 2 for x in range(n): / 3 squares.append(x*x) / 4 print(squares)) */
+function runLoop(n){
+  var sq=[],x=null,steps=[{line:0,vars:[],out:[],changed:null}];
+  function snap(line,ch,o){var v=[];if(line>=1)v.push(['squares',sq.slice()]);if(x!==null)v.push(['x',x]);
+    steps.push({line:line,vars:v,out:o?[pyStr(sq)]:[],changed:ch});}
+  snap(1,'squares');
+  for(var i=0;i<n;i++){x=i;snap(2,'x');sq.push(x*x);snap(3,'squares');}
+  snap(2,null);
+  snap(4,null,true);
+  return steps;}
+/*TRACE-END*/
+
+/* ── 코드 추적 그림(왼쪽 코드·오른쪽 이름표와 값·아래 출력 창) ── */
+function drawTrace(id,code,steps,si,cap){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12,codeH=34+code.length*lh;
+  var nv=0,hasList=false,omax=1;
+  steps.forEach(function(s){nv=Math.max(nv,s.vars.length);omax=Math.max(omax,s.out.length);s.vars.forEach(function(v){if(Array.isArray(v[1]))hasList=true;});});
+  var rowH=hasList?60:46,varsH=34+nv*rowH,termH=36+Math.max(1,omax)*20;
+  var H=mob?(codeH+12+varsH+8+termH+8):Math.max(codeH+16,varsH+10+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.44),cx0=8,cy0=8;
+  // 코드 판
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=C.accent;x.font='700 '+fs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=fs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+fs+'px '+MONO;x.fillText(code[i],cx0+56,ly+fs);}
+  // 이름표와 값
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText('변수 — 이름표 → 값',vx,vy+14);
+  if(!st.vars.length){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 붙은 이름표가 없습니다.',vx,vy+44);}
+  st.vars.forEach(function(v,k){var ry=vy+26+k*rowH,hot=(st.changed===v[0]);
+    x.font='700 14px '+MONO;var tw=Math.max(40,x.measureText(v[0]).width+22),th=28,ty=ry+(hasList?20:4);
+    rrect(x,vx,ty,tw,th,14);x.fillStyle=hot?C.d:C.tint;x.globalAlpha=hot?0.35:1;x.fill();x.globalAlpha=1;x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.4:1.2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(v[0],vx+tw/2,ty+19);
+    var ax0=vx+tw+4,bx=ax0+26;
+    x.strokeStyle=C.ax;x.lineWidth=1.5;x.beginPath();x.moveTo(ax0,ty+14);x.lineTo(bx-4,ty+14);x.stroke();
+    x.beginPath();x.moveTo(bx-9,ty+9);x.lineTo(bx-3,ty+14);x.lineTo(bx-9,ty+19);x.stroke();
+    if(Array.isArray(v[1])){var arr=v[1],n=arr.length,avail=vx+vw-bx;
+      if(!n){rrect(x,bx,ty,60,th,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.fillStyle=C.soft;x.font='13px '+MONO;x.textAlign='center';x.fillText('[ ]',bx+30,ty+19);}
+      else{var cw=Math.max(24,Math.min(46,Math.floor(avail/Math.max(n,1))));
+        arr.forEach(function(e,j){var last=(j===n-1&&hot);rrect(x,bx+j*cw,ty,cw-2,th,5);x.fillStyle=last?C.d:C.card;x.globalAlpha=last?0.4:1;x.fill();x.globalAlpha=1;
+          x.strokeStyle=last?C.accent:C.ax;x.lineWidth=last?2.4:1.2;x.stroke();
+          x.fillStyle=C.ink;x.font='700 '+(cw<30?11:13)+'px '+MONO;x.textAlign='center';x.fillText(String(e),bx+j*cw+(cw-2)/2,ty+19);
+          x.fillStyle=C.soft;x.font='11px '+MONO;x.fillText(String(j),bx+j*cw+(cw-2)/2,ty-5);});}}
+    else{var bw=Math.max(54,x.measureText(String(v[1])).width+24);rrect(x,bx,ty,bw,th,7);x.fillStyle=hot?C.d:C.card;x.globalAlpha=hot?0.4:1;x.fill();x.globalAlpha=1;
+      x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.fillStyle=C.ink;x.font='700 15px '+MONO;x.textAlign='center';x.fillText(String(v[1]),bx+bw/2,ty+19);}
+    x.textAlign='left';});
+  // 출력 창
+  var tx=vx,tyy=vy+34+nv*rowH+8,tw2=vw;
+  rrect(x,tx,tyy,tw2,termH,9);x.fillStyle='#12110b';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#b5ad8c';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#8b8467';x.fillText('(아직 출력이 없습니다)',tx+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+
+/* ── 여는 영상 : 이야기 문구 + 코드 두 줄이 쳐지고 제곱수가 막대로 자람 ── */
+var CAPS=[
+  ['파이썬의 세계에 오신 것을 환영합니다'],
+  ['1989년 크리스마스 휴가, 네덜란드의 한 프로그래머가','심심풀이 삼아 새 언어를 만들기 시작했습니다.'],
+  ['귀도 반 로섬 — 읽기 쉽고 누구나 배울 수 있는','“모두를 위한 프로그래밍”을 꿈꿨죠.'],
+  ['이름은 뱀이 아니라, 그가 좋아한 영국 코미디','“몬티 파이썬의 비행 서커스”에서 따왔습니다.'],
+  ['들여쓰기로 구조를 잡는 단순함, 군더더기 없는 문법 —','코드가 마치 영어 문장처럼 읽힙니다.'],
+  ['그 단순함 덕에 파이썬은 데이터·AI 시대의','사실상 공용어가 되었습니다.'],
+  ['NumPy로 행렬을, PyTorch로 신경망을 —','몇 줄로 지능을 빚어냅니다.'],
+  ['기초 문법부터 실제로 도는 AI 코드까지 —','함께 파이썬으로 지능을 만들어 볼까요?']
+];
+var NAMES=['환영','1989년의 심심풀이','모두를 위한 프로그래밍','이름의 유래','읽히는 코드','데이터·AI 시대의 공용어','라이브러리로 빚는 지능','함께 시작'];
+var SQ=[];for(var si0=0;si0<8;si0++)SQ.push(si0*si0);
+var SQTXT=pyStr(SQ);
+var GI=new Image(),GOK=false;GI.onload=function(){GOK=true;drawHero();};GI.src='../../assets/guido.jpg';
+var ANIM=1215,FADE=18,KMS=0.036;
+var HS={acc:0,playing:true,ended:false,last:0,raf:0};
+function drawHero(){
+  var g=G('cH',0.56,1.22),x=g.x,W=g.W,H=g.H,mob=g.mob,acc=HS.acc;
+  var ph=Math.min(acc,ANIM)/ANIM;if(ph>0.9999)ph=0.9999;
+  var seam=acc<FADE?0.3+0.7*acc/FADE:1,fr=acc/0.6;
+  x.fillStyle='#12110b';x.fillRect(0,0,W,H);
+  if(GOK){var ar=GI.width/GI.height||0.75,dh=H*(mob?0.9:0.84),dw=dh*ar;
+    x.save();x.globalAlpha=(0.30+0.03*Math.sin(fr*0.012))*seam;if('filter' in x)x.filter='blur(2px)';
+    x.drawImage(GI,W*0.5-dw/2,H*0.50-dh/2,dw,dh);x.restore();}
+  for(var i=0;i<54;i++){var hx=((Math.sin(i*12.9898)*43758.5453)%1+1)%1,hy=((Math.sin(i*78.233)*43758.5453)%1+1)%1,tw=0.25+0.55*Math.abs(Math.sin(fr*0.016+i));
+    x.fillStyle='rgba(255,211,67,'+(tw*0.32*seam).toFixed(3)+')';x.fillRect(hx*W,hy*H*0.9,1.6,1.6);}
+  // 코드 판 — 한 줄씩 쳐짐
+  var code=['# 파이썬 — 읽히는 코드','squares = [x*x for x in range(8)]','print(squares)'];
+  var cfs=Math.max(13,Math.min(22,W*(mob?0.036:0.018))),cx=W*(mob?0.06:0.08),cy=H*(mob?0.40:0.32),lh=Math.max(22,cfs*1.7),reveal=ss(0,1,(ph-0.06)/0.30);
+  x.save();x.globalAlpha=seam;x.font='600 '+cfs+'px '+MONO;x.textAlign='left';
+  for(var L=0;L<code.length;L++){var lp=ss(0,1,reveal*code.length-L);if(lp<=0)continue;
+    var full=code[L],nshow=Math.floor(full.length*lp),str=full.slice(0,nshow);
+    x.fillStyle=(L===0)?'#9b99a3':(L===2?'#6cb6e8':'#ffd343');x.fillText(str,cx,cy+L*lh);
+    if(lp<1&&Math.floor(fr/16)%2===0){var tw2=x.measureText(str).width;x.fillStyle='#ffd343';x.fillRect(cx+tw2+2,cy+L*lh-cfs,9,cfs+3);}}
+  x.restore();
+  // 결과 — 제곱수 막대가 실제 값으로 자람
+  var bx=mob?W*0.08:W*0.56,by=mob?H*0.88:H*0.70,bw=mob?W*0.84:W*0.36,mx=SQ[SQ.length-1],bh=H*(mob?0.22:0.28);
+  var outP=ss(0,1,(ph-0.40)/0.42);
+  x.globalAlpha=seam;x.strokeStyle='rgba(255,211,67,0.25)';x.lineWidth=1;x.beginPath();x.moveTo(bx,by);x.lineTo(bx+bw,by);x.stroke();
+  for(i=0;i<SQ.length;i++){var grow=ss(0,1,outP*SQ.length-i);if(grow<=0)continue;
+    var h=SQ[i]/mx*bh*grow,w=bw/SQ.length*0.66,gx=bx+i*bw/SQ.length+bw/SQ.length*0.17;
+    x.fillStyle='#ffd343';x.globalAlpha=seam*(0.55+0.45*grow);x.fillRect(gx,by-h,w,h);
+    if(grow>0.6){x.globalAlpha=seam;x.fillStyle='#ffd27a';x.font='12px '+MONO;x.textAlign='center';x.fillText(String(SQ[i]),gx+w/2,by-h-6);}}
+  x.globalAlpha=seam;x.textAlign='left';
+  if(outP>0.85){x.fillStyle='#7ee0b0';x.font='13px '+MONO;x.fillText('출력: '+SQTXT,bx,by+(mob?-bh-26:24));}
+  x.globalAlpha=1;
+  // 상단 대화체 문구
+  var slot=1/CAPS.length,ci=Math.min(CAPS.length-1,Math.floor(ph/slot)),lp2=(ph-ci*slot)/slot;
+  var aa=(lp2<0.2?lp2/0.2:(lp2>0.8&&ci<CAPS.length-1)?(1-lp2)/0.2:1)*seam;
+  var lines=CAPS[ci],mainF=Math.max(16,Math.min(33,W*(mob?0.047:0.039))),subF=Math.max(13,Math.min(21,W*(mob?0.036:0.024)));
+  x.textAlign='center';x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,0.65)';x.shadowBlur=14;
+  var yy=H*(mob?0.04:0.07)+mainF;
+  for(var li=0;li<lines.length;li++){var big=(li===0),fs=big?mainF:subF;
+    x.font=(big?'600 ':'400 ')+fs+'px '+FONT;
+    x.fillStyle=big?'rgba(255,224,140,'+aa.toFixed(3)+')':'rgba(240,238,225,'+(aa*0.92).toFixed(3)+')';
+    var ws=wrap(x,lines[li],W-24);
+    ws.forEach(function(w1){x.fillText(w1,W/2,yy);yy+=fs*1.3;});
+    yy+=4;}
+  x.shadowBlur=0;
+  syncHero(ci);
+}
+function syncHero(ci){
+  $('sH').value=Math.round(Math.min(HS.acc,ANIM)/ANIM*1000);
+  out('sHo',Math.round(Math.min(HS.acc,ANIM)/ANIM*100)+'%');
+  $('bH1').textContent=HS.playing?'⏸ 멈춤':'▶ 계속';
+  $('bH1').disabled=HS.ended;
+  $('bH2').disabled=HS.ended;
+  $('PH').classList.toggle('on',HS.ended);
+  rd('rH','<div class="row"><span>장면 <b>'+(ci+1)+' / '+CAPS.length+'</b> · '+NAMES[ci]+'</span><span>'+(HS.ended?'영상이 끝났습니다. ↻ 로 다시 볼 수 있습니다.':(HS.playing?'재생 중':'멈춤'))+'</span></div>');
+}
+function tickHero(now){HS.raf=0;if(!HS.playing)return;var dt=HS.last?now-HS.last:16.7;if(dt<0||dt>200)dt=16.7;HS.last=now;HS.acc+=dt*KMS;
+  if(HS.acc>=ANIM){HS.acc=ANIM;HS.playing=false;HS.ended=true;}
+  drawHero();if(HS.playing)HS.raf=requestAnimationFrame(tickHero);}
+function playHero(){if(HS.raf)return;HS.playing=true;HS.last=0;HS.raf=requestAnimationFrame(tickHero);}
+function pauseHero(){HS.playing=false;if(HS.raf){cancelAnimationFrame(HS.raf);HS.raf=0;}HS.last=0;}
+function skipHero(){pauseHero();HS.acc=ANIM;HS.ended=true;drawHero();}
+function replayHero(){pauseHero();HS.acc=0;HS.ended=false;playHero();}
+$('bH1').addEventListener('click',function(){if(HS.ended)return;if(HS.playing){pauseHero();drawHero();}else{playHero();}});
+$('bH2').addEventListener('click',skipHero);
+$('bH3').addEventListener('click',replayHero);
+$('bRe').addEventListener('click',function(){replayHero();$('LH').scrollIntoView({behavior:'smooth',block:'start'});});
+$('cH').addEventListener('click',function(){if(!HS.ended)skipHero();});
+$('sH').addEventListener('input',function(){pauseHero();HS.acc=val('sH')/1000*ANIM;HS.ended=HS.acc>=ANIM;drawHero();});
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){HS.acc=ANIM;HS.ended=true;HS.playing=false;}
+
+/* ── 실험 1 : 네 줄 코드 따라가기 ── */
+var S1={si:0,steps:[],code:[]};
+function code1(){var x0=val('e1');return ['x = '+x0,'y = x * 2','x = x + 1','print(x, y)'];}
+function reset1(keep){S1.code=code1();S1.steps=runLines(S1.code);if(!keep)S1.si=0;if(S1.si>S1.steps.length-1)S1.si=S1.steps.length-1;}
+function L1draw(){
+  out('e1o',String(val('e1')));
+  drawTrace('c1',S1.code,S1.steps,S1.si);
+  var st=S1.steps[S1.si],n=S1.steps.length-1,vars=st.vars.map(function(v){return '<b>'+v[0]+'</b> = '+pyStr(v[1]);}).join(' · ')||'(없음)';
+  var env={};st.vars.forEach(function(v){env[v[0]]=v[1];});
+  var row2='';
+  if(('x' in env)&&('y' in env)){var xy=env.x*2;row2='<div class="row"><span>지금 x * 2 를 다시 계산하면 <b>'+xy+'</b></span><span>y 는 <b>'+env.y+'</b> — '+(xy===env.y?'우연히 같습니다':'다릅니다. y 는 x 를 따라가지 않습니다')+'</span></div>';}
+  rd('r1','<div class="row"><span>실행 단계 <b>'+S1.si+' / '+n+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div>'
+    +'<div class="row"><span>이름표와 값: '+vars+'</span></div>'+row2
+    +'<div class="row"><span>출력 창: '+(st.out.length?'<b>'+esc(st.out[st.out.length-1])+'</b>':'(비어 있음)')+'</span></div>');
+  $('p1b').disabled=S1.si<=0;$('p1z').disabled=S1.si<=0;$('p1n').disabled=S1.si>=n;$('p1e').disabled=S1.si>=n;
+}
+$('e1').addEventListener('input',function(){reset1(true);L1draw();});
+$('p1n').addEventListener('click',function(){S1.si=Math.min(S1.steps.length-1,S1.si+1);L1draw();});
+$('p1b').addEventListener('click',function(){S1.si=Math.max(0,S1.si-1);L1draw();});
+$('p1z').addEventListener('click',function(){S1.si=0;L1draw();});
+$('p1e').addEventListener('click',function(){S1.si=S1.steps.length-1;L1draw();});
+$('c1').addEventListener('keydown',function(e){if(e.key==='ArrowRight'){S1.si=Math.min(S1.steps.length-1,S1.si+1);L1draw();e.preventDefault();}else if(e.key==='ArrowLeft'){S1.si=Math.max(0,S1.si-1);L1draw();e.preventDefault();}});
+reset1();
+
+/* ── 실험 2 : 반복문이 리스트를 채움 ── */
+var S2={si:0,steps:[],code:[],n:8};
+function reset2(keep){S2.n=val('e2');S2.code=['squares = []','for x in range('+S2.n+'):','    squares.append(x*x)','print(squares)'];S2.steps=runLoop(S2.n);if(!keep)S2.si=0;if(S2.si>S2.steps.length-1)S2.si=S2.steps.length-1;}
+function compList(n){var a=[];for(var i=0;i<n;i++)a.push(i*i);return a;}
+function L2draw(){
+  out('e2o',String(S2.n));
+  drawTrace('c2',S2.code,S2.steps,S2.si);
+  var st=S2.steps[S2.si],nst=S2.steps.length-1,fin=S2.steps[nst].vars.filter(function(v){return v[0]==='squares';})[0][1];
+  var comp=compList(S2.n),same=fin.length===comp.length&&fin.every(function(v,i){return v===comp[i];});
+  var xv=st.vars.filter(function(v){return v[0]==='x';})[0],sv=st.vars.filter(function(v){return v[0]==='squares';})[0];
+  rd('r2','<div class="row"><span>실행 단계 <b>'+S2.si+' / '+nst+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div>'
+    +'<div class="row"><span>x = <b>'+(xv?xv[1]:'(아직 없음)')+'</b></span><span>squares 의 칸 수 <b>'+(sv?sv[1].length:'(아직 없음)')+'</b></span></div>'
+    +'<div class="row"><span>한 줄 방법 <code>[x*x for x in range('+S2.n+')]</code> 의 결과 <b>'+esc(pyStr(comp))+'</b></span></div>'
+    +'<div class="row"><span>반복문으로 끝까지 채운 리스트와 한 줄 방법의 리스트가 길이와 모든 항목이 같은가 '+ok(same)+' <span>(기준: 두 리스트가 항목마다 같으면 ✓)</span></span></div>');
+  $('p2b').disabled=S2.si<=0;$('p2z').disabled=S2.si<=0;$('p2n').disabled=S2.si>=nst;$('p2e').disabled=S2.si>=nst;
+}
+$('e2').addEventListener('input',function(){reset2(true);L2draw();});
+$('p2n').addEventListener('click',function(){S2.si=Math.min(S2.steps.length-1,S2.si+1);L2draw();});
+$('p2b').addEventListener('click',function(){S2.si=Math.max(0,S2.si-1);L2draw();});
+$('p2z').addEventListener('click',function(){S2.si=0;L2draw();});
+$('p2e').addEventListener('click',function(){S2.si=S2.steps.length-1;L2draw();});
+$('c2').addEventListener('keydown',function(e){if(e.key==='ArrowRight'){S2.si=Math.min(S2.steps.length-1,S2.si+1);L2draw();e.preventDefault();}else if(e.key==='ArrowLeft'){S2.si=Math.max(0,S2.si-1);L2draw();e.preventDefault();}});
+reset2();
+
+/* ── 실험 3 : 같은 일을 C 와 파이썬으로 ── */
+function codes(n){return {cc:['#include <stdio.h>','int main(){','  for(int i=0;i<'+n+';i++)','    printf("%d\\n", i*i);','  return 0;','}'],pp:['for i in range('+n+'):','    print(i*i)']};}
+function ncs(s){return s.replace(/\s/g,'').length;}
+function nsp(s){return s.replace(/\n/g,'').length;}
+function L3draw(){
+  var n=val('e3');out('e3o',String(n));
+  var cd=codes(n),cc=cd.cc,pp=cd.pp;
+  var ct=cc.join('\n'),pt=pp.join('\n');
+  out('cC',ct);out('cP',pt);
+  var o=[];for(var i=0;i<n;i++)o.push(String(i*i));
+  rd('r3','<div class="row"><span>C 의 줄 수 <b>'+cc.length+'</b></span><span>파이썬의 줄 수 <b>'+pp.length+'</b></span><span>줄 수의 비 <b>'+(cc.length/pp.length).toFixed(1)+'</b> 배</span></div>'
+    +'<div class="row"><span>글자 수(빈칸 제외) C <b>'+ncs(ct)+'</b> · 파이썬 <b>'+ncs(pt)+'</b></span><span>비 <b>'+(ncs(ct)/ncs(pt)).toFixed(1)+'</b> 배</span></div>'
+    +'<div class="row"><span>글자 수(들여쓰기·띄어쓰기 포함, 줄바꿈 제외) C <b>'+nsp(ct)+'</b> · 파이썬 <b>'+nsp(pt)+'</b></span><span>비 <b>'+(nsp(ct)/nsp(pt)).toFixed(1)+'</b> 배</span></div>'
+    +'<div class="row"><span>두 코드의 출력(한 줄에 하나): <b>'+o.join(' ')+'</b></span></div>');
+}
+$('e3').addEventListener('input',L3draw);
+
+/* ── 실험 4 : 도구 꾸러미 고르기 ── */
+var LIBS=[
+  {k:'math',  nm:'math',        code:'import math',                                   job:'제곱근·삼각함수 같은 수학 함수',               where:'처음부터 들어 있음(표준)', pip:'', ch:4},
+  {k:'numpy', nm:'NumPy',       code:'import numpy as np',                            job:'큰 수 배열과 행렬 계산',                       where:'따로 설치(외부)',          pip:'pip install numpy', ch:6},
+  {k:'pandas',nm:'pandas',      code:'import pandas as pd',                           job:'엑셀 같은 표 데이터 다루기',                   where:'따로 설치(외부)',          pip:'pip install pandas', ch:8},
+  {k:'mpl',   nm:'matplotlib',  code:'import matplotlib.pyplot as plt',               job:'그래프 그리기',                                where:'따로 설치(외부)',          pip:'pip install matplotlib', ch:9},
+  {k:'sk',    nm:'scikit-learn',code:'from sklearn.linear_model import LinearRegression', job:'머신러닝 모델(회귀·분류)',                where:'따로 설치(외부)',          pip:'pip install scikit-learn', ch:10},
+  {k:'torch', nm:'PyTorch',     code:'import torch',                                  job:'텐서 계산과 신경망 학습',                       where:'따로 설치(외부)',          pip:'pip install torch', ch:13},
+  {k:'tf',    nm:'Transformers',code:'from transformers import pipeline',             job:'미리 학습된 언어 모델 불러 쓰기',               where:'따로 설치(외부)',          pip:'pip install transformers', ch:16}
+];
+var LSEL=1;
+(function(){var h='';LIBS.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+l.nm+'</button>';});$('libs').innerHTML=h;
+  Array.prototype.forEach.call($('libs').querySelectorAll('button'),function(b){b.addEventListener('click',function(){LSEL=+b.getAttribute('data-i');L4draw();});});})();
+function L4draw(){
+  var l=LIBS[LSEL];
+  Array.prototype.forEach.call($('libs').querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===LSEL);b.setAttribute('aria-pressed',i===LSEL?'true':'false');});
+  var imp=l.code.split(' ')[1].split('.')[0];
+  rd('r4','<div class="row"><span>불러오는 한 줄 <code>'+esc(l.code)+'</code></span></div>'
+    +'<div class="row"><span>하는 일 <b>'+l.job+'</b></span><span>설치 <b>'+l.where+'</b></span></div>'
+    +'<div class="row"><span>'+(l.pip?'내려받는 명령 <code>'+l.pip+'</code>':'내려받을 것 없음')+'</span><span>코드에서 부르는 이름 <code>'+imp+'</code>'+(l.pip&&l.pip.split(' ')[2]!==imp?' <b>(내려받는 이름과 다릅니다)</b>':'')+'</span></div>'
+    +'<div class="row"><span>이 트랙에서 처음 제대로 배우는 곳 <b>'+l.ch+'장</b></span></div>');
+}
+
+/* ── 열여섯 장의 길 : 표의 줄을 세어 채운다 ── */
+out('nGrp',String(document.querySelectorAll('.chs tr.grp').length));
+out('nCh',String(document.querySelectorAll('.chs tr:not(.grp) a').length));
+out('nTerm',String(document.querySelectorAll('b.term').length-1));
+
+/* ── §2 range 의 모습(파이썬이 실제로 내는 글자 모양과 같은 형식) ── */
+function rangeRepr(n){return 'range(0, '+n+')';}
+out('vRep',rangeRepr(8));out('vLst',pyStr(compList(8).map(function(v,i){return i;})));
+
+/* ── 연습 ── */
+(function(){
+  var e1=runLines(['a = 3','b = a + 4','a = 10']),f1=e1[e1.length-1].vars,vb=f1.filter(function(v){return v[0]==='b';})[0][1],va=f1.filter(function(v){return v[0]==='a';})[0][1];
+  rd('s1','첫 줄에서 a 에 3 이 붙고, 둘째 줄은 <b>그때의</b> a 로 3 + 4 = '+vb+' 를 계산해 b 에 붙입니다. 셋째 줄에서 a 가 '+va+' 로 바뀌어도 b 는 그대로 <b>'+vb+'</b> 입니다. 10 이나 14 를 고르면 b 가 a 를 따라간다고 본 것입니다.');
+  var r5=compList(5);
+  rd('s2','<code>range(5)</code> 는 0 부터 시작해 5 는 빼고 '+r5.join(', ')+' 까지 '+r5.length+'개를 내놓습니다. 처음 수가 0 이고 끝 수를 넣지 않는 것이 파이썬의 약속입니다.');
+  var l6=compList(6);
+  rd('s3','x 는 '+compList(6).map(function(v,i){return i;}).join(', ')+' 까지 가고 각각을 제곱하면 '+pyStr(l6)+' 입니다. 마지막 항목은 5 의 제곱 <b>'+l6[l6.length-1]+'</b> 입니다. 6 이 아니라 5 까지 가는 것은 range(6) 이 6 을 빼기 때문입니다.');
+  var c8=codes(8);
+  rd('s4','고르는 기준은 하나입니다. <b>정해진 규칙에서 따라 나와 누가 계산해도 같은 값이면 계산 결과</b>, <b>고른 예를 세어 얻은 값이면 그 예에서 센 관찰</b>, <b>다르게 정해도 되었는데 사람이 그렇게 정하기로 한 것이면 약속</b>입니다. 두 번째 보기는 곱셈의 규칙 7 × 7 에서 따라 나오는 계산 결과이고, 세 번째 보기는 실험 2 의 읽기 칸에서 두 방법의 리스트를 항목마다 견주어 확인한 계산 결과입니다. 네 번째 보기는 실험 3 에서 n = 8 일 때 줄을 세어 얻은 '+c8.cc.length+' 줄 대 '+c8.pp.length+' 줄로, 계산 결과가 아니라 고른 코드 한 쌍에서 센 관찰입니다(C 를 한 줄에 붙여 쓰면 달라집니다). 첫 번째 보기만 &lsquo;끝 수는 넣지 않는다&rsquo;는 사람(파이썬을 설계한 쪽)이 정한 약속입니다. 다른 언어에는 끝 수를 포함하는 방식도 있습니다.');
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);
+      f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];
+    });
+  });
+})();
+
+function drawAll(){drawHero();L1draw();L2draw();L3draw();L4draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();playHeroIfNeeded();
+function playHeroIfNeeded(){if(!HS.ended)playHero();}
+window.PYTRACE={runLines:runLines,runLoop:runLoop,compList:compList};
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
