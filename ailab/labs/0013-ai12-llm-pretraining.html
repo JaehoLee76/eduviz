@@ -1,0 +1,955 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>사전학습과 거대 언어 모델 — 글을 조각내고 다음 토큰을 맞히며 배우기 · 12장 · AI 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="BPE 로 글을 조각으로 자르는 법, 정답 없이 다음 토큰을 맞히는 자기지도 학습, 사전학습과 미세조정, 자료를 늘릴 때의 손실과 스케일링 법칙, 왼쪽만 보는 GPT 와 양쪽을 보는 BERT 를 작은 글 모음에서 직접 해 보는 인공지능 12장">
+<meta name="theme-color" content="#127f86">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#127f86; --accent2:#1ea3ab; --accent-ink:#ffffff;
+  --ink:#1b2e30; --soft:#587174; --paper:#f5fbfb; --card:#ffffff;
+  --rule:#d4e8e9; --code:#ecf6f6; --tint:#e3f4f5;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#127f86; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6a8588; --gr:#e1eff0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
+  --ink:#e6f3f4; --soft:#9ab4b7; --paper:#0e1517; --card:#152023;
+  --rule:#28393c; --code:#101a1c; --tint:#1a2a2d;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fe3e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa5a8; --gr:#1f3135;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
+  --ink:#e6f3f4; --soft:#9ab4b7; --paper:#0e1517; --card:#152023;
+  --rule:#28393c; --code:#101a1c; --tint:#1a2a2d;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fe3e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa5a8; --gr:#1f3135;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+.tri{display:grid;gap:.5rem;grid-template-columns:repeat(3,1fr);margin:.8rem 0}
+.tri>div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:.6rem .75rem;font-size:.9rem}
+.tri b.h{display:block;color:var(--accent);margin-bottom:.15rem}
+@media(max-width:640px){.tri{grid-template-columns:1fr}}
+.mini td.l,.mini th.l{white-space:nowrap}
+@media(max-width:520px){.read .mini th,.read .mini td{padding:.3rem .3rem;font-size:.85rem}}
+.corp{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:.45rem;margin:.7rem 0}
+.corp .cc{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:.4rem .6rem;font-size:.86rem;line-height:1.5}
+.corp .cc b{display:block;margin-bottom:.1rem}
+.corp .cc span{display:block;color:var(--soft)}
+select{min-height:44px;width:100%;font-size:.95rem;padding:.2rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.btns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.soft{color:var(--soft)}
+
+.tks{display:inline-flex;flex-wrap:wrap;gap:.25rem;margin:.15rem 0;vertical-align:middle}
+div.tks{display:flex}
+.tk{display:inline-block;border:1px solid var(--rule);background:var(--paper);border-radius:6px;padding:.05rem .45rem;font-size:.9rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.tk.new{border-color:var(--good);box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 35%,transparent)}
+.tk.blank{background:var(--warn);color:var(--paper);border-color:var(--warn);font-weight:800}
+.tk.sp{color:var(--soft)}
+.corp .cc span.tks{display:flex}
+.corp .cc .tk{display:inline-block;color:var(--ink)}
+.corp .cc b small{font-weight:400;color:var(--soft)}
+.mgs{display:flex;flex-wrap:wrap;gap:.3rem;margin:.5rem 0}
+.mg{font-size:.84rem;border:1px solid var(--rule);border-radius:7px;padding:.1rem .5rem;color:var(--soft)}
+.mg.done{color:var(--ink)}
+.mg.cur{border-color:var(--good);color:var(--ink);font-weight:800;background:color-mix(in srgb,var(--good) 12%,transparent)}
+.mg small{color:inherit}
+#l5sent small{display:block;color:var(--soft);font-size:.86rem;margin-top:.2rem}
+#l5sent{display:block}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">인공지능 12장 · 사전학습과 거대 언어 모델</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">AI LAB · 12장 사전학습과 거대 언어 모델</p>
+  <h1>사전학습과 거대 언어 모델 — 글을 조각내고, 다음 토큰을 맞히며 배우기</h1>
+  <p class="goal">11장은 낱말 여럿이 서로를 보는 어텐션 층을 세웠고, 그 층을 깊이 쌓은 모델이 GPT 계열과 BERT 계열이라고 건네 주었습니다. 그 모델들은 글을 어떤 조각으로 읽을까요? 사람이 정답을 달아 주지 않았는데 무엇을 배울까요? 한 번 배운 모델을 다른 일에 다시 쓸 수 있을까요? 크게 만들면 정말 더 좋아질까요? 이 장은 작은 글 모음과 작은 표 하나로 이 물음을 직접 계산해 보고, 큰 모델에 대해서는 「발표된 측정」이 무엇을 말하는지 따로 가려 적습니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 장은 중학교 수준의 수학(곱하고 더하기, 거듭제곱, 로그)과 앞 장의 내용이면 읽을 수 있고, 미분 기호는 쓰지 않습니다.<br>
+  <b>읽기 전 약속.</b> 계산에 쓰는 자료는 둘입니다. §1 은 낱말 네 개로 이루어진 작은 글 모음(low 5 번, lower 2 번, newest 6 번, widest 3 번)이고, §2~§5 는 아래 작은 문법이 만들어 내는 문장입니다. 문법은 이렇습니다. 문장은 「주어 · 목적어 · 첫째 동사 · 장소 · 끝 동사」 다섯 토큰에 시작과 끝 표시([시작], [끝])를 붙인 일곱 토큰이고, 목적어가 첫째 동사를, 장소가 끝 동사를 정합니다. 가능한 문장은 3 × 4 × 4 = <span id="nGram"></span> 개이고, 글 모음은 이 문법에서 고정된 규칙으로 뽑은 <b><span id="nPre"></span> 문장</b>입니다(한 문장에서 맞히는 자리가 여섯 곳이라 모두 <span id="nPairs"></span> 자리). 모델은 거대 언어 모델이 아니라, 직전 토큰 하나만 보고 다음 토큰에 점수를 매기는 가장 작은 판(표 하나)입니다. 11장의 어텐션도 9장의 은닉 상태도 쓰지 않습니다. 계산을 처음부터 끝까지 눈으로 따라가기 위해서이고, 같은 일을 큰 모델이 어떻게 하는지는 마지막에 갈라서 적습니다. §2 부터는 이 문법의 낱말(「학교에」 같은 말)을 토큰 하나로 둡니다. 어휘가 열아홉 개로 닫혀 있어 §1 이 걱정한 「토큰의 종류가 끝없이 늘어나는」 일이 없고, 그래서 §1 의 병합은 이 문법에는 돌리지 않습니다. 글 모음은 고정되어 있어 다시 열어도 같습니다.
+  <div class="tbwrap"><table class="mini"><tr><th class="l">자리</th><th class="l">고르는 토큰</th><th class="l">정하는 규칙</th></tr>
+  <tr><td class="l">주어</td><td class="l">나는 · 동생은 · 친구는</td><td class="l">셋 가운데 아무거나</td></tr>
+  <tr><td class="l">목적어</td><td class="l">밥을 · 빵을 · 책을 · 노래를</td><td class="l">넷 가운데 아무거나</td></tr>
+  <tr><td class="l">첫째 동사</td><td class="l">먹고 · 읽고 · 부르고</td><td class="l">밥을·빵을 → 먹고, 책을 → 읽고, 노래를 → 부르고</td></tr>
+  <tr><td class="l">장소</td><td class="l">학교에 · 집에 · 시장에 · 공원에</td><td class="l">넷 가운데 아무거나</td></tr>
+  <tr><td class="l">끝 동사</td><td class="l">간다 · 온다 · 논다</td><td class="l">학교에·시장에 → 간다, 집에 → 온다, 공원에 → 논다</td></tr></table></div>
+  앞 장에서 온 낱말(3장의 크로스엔트로피 −ln p, 0장의 한 걸음 규칙·학습률 η·조금 올리고 내려 재는 손실의 기울기(6장에서 「수치 기울기」라는 이름이 붙었습니다), 8장의 소프트맥스, 9장의 토큰·다음 토큰 맞히기, 10장의 말뭉치, 11장의 마스크·어휘 점수 표·Transformer)은 뜻을 다시 풀지 않고 씁니다. 2장이 12장으로 미룬 전이학습과 스케일링 법칙은 이 장의 §3 과 §4 에서 계산으로 다룹니다. 한 글자는 한 뜻만 씁니다. V 는 어휘 크기(§2 에서 19), x 는 직전 토큰, y 는 다음 토큰, p 는 모델이 정답 토큰에 준 확률, η 는 학습률, k 는 병합 횟수(§1), n 은 문장 수(§3·§4), L 은 손실, L∞ 는 바닥(둘 다 §4 에서만 글자로 씁니다), a·b 는 §4 식의 상수입니다.<br>
+  <b>새 낱말은 열아홉 개입니다.</b> 아래 표의 낱말 말고 이 장에서 새로 이름을 붙이는 낱말은 없습니다.
+  <div class="tbwrap"><table class="mini"><tr><th class="l">낱말</th><th class="l">처음 나오는 자리</th><th class="l">낱말</th><th class="l">처음 나오는 자리</th></tr>
+  <tr><td class="l">토크나이저</td><td class="l">§1</td><td class="l">사전학습</td><td class="l">§3</td></tr>
+  <tr><td class="l">어휘</td><td class="l">§1</td><td class="l">미세조정</td><td class="l">§3</td></tr>
+  <tr><td class="l">병합 · 병합 목록</td><td class="l">§1</td><td class="l">스케일링 법칙</td><td class="l">§4</td></tr>
+  <tr><td class="l">BPE</td><td class="l">§1</td><td class="l">멱법칙</td><td class="l">§4</td></tr>
+  <tr><td class="l">바이트</td><td class="l">§1</td><td class="l">평활</td><td class="l">§4</td></tr>
+  <tr><td class="l">언어 모델</td><td class="l">§2</td><td class="l">빈칸 채우기</td><td class="l">§5</td></tr>
+  <tr><td class="l">자기지도 학습</td><td class="l">§2</td><td class="l">자기회귀</td><td class="l">§5</td></tr>
+  <tr><td class="l">다음 토큰 표</td><td class="l">§2</td><td class="l">BERT</td><td class="l">§5</td></tr>
+  <tr><td class="l">센 비율</td><td class="l">§2</td><td class="l">GPT</td><td class="l">§5</td></tr>
+  <tr><td class="l">바닥</td><td class="l">§2</td><td class="l"></td><td class="l"></td></tr></table></div>
+  <b>학습 동선.</b> 0장 · 1장 · 2장 · 3장 · 4장 · 5장 · 6장 · 7장 · 8장 · 9장 · 10장 · 11장을 거친 다음이 이 장이고, 이 장 다음은 13장 「정렬과 프롬프트」입니다. §1 은 「글을 어떤 조각으로 읽을까」, §2 는 「정답 없이 배우는 길」, §3 은 「한 번 배워 여러 번 쓰는 길」, §4 는 「자료를 늘릴 때의 손실」, §5 는 「같은 부품, 다른 시야」, §6 은 「이 장의 지위와 13장으로 건너가는 다리」입니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">낱말도 글자도 아닌 조각으로 글을 읽는 길을 세우고, 병합을 실제로 돌립니다</td><td class="l">병합 횟수 k, 처음 보는 말</td></tr>
+<tr><td>§2</td><td class="l">글에서 스스로 문제를 만들어 다음 토큰을 맞히게 하고, 손실이 내려가는 것을 봅니다</td><td class="l">직전 토큰, 학습 걸음 수</td></tr>
+<tr><td>§3</td><td class="l">큰 글 모음으로 먼저 배우고 적은 문장으로 다듬는 길을 처음부터 배우는 길과 견줍니다</td><td class="l">미세조정 문장 수, 걸음 수</td></tr>
+<tr><td>§4</td><td class="l">글 모음을 늘리며 손실을 재고, 큰 모델의 발표된 측정과 지위를 가릅니다</td><td class="l">직선 맞춤 범위, 보는 문장 수</td></tr>
+<tr><td>§5</td><td class="l">왼쪽만 보는 쪽(GPT)과 양쪽을 보는 쪽(BERT)을 같은 문장에서 견줍니다</td><td class="l">문장, 가리는 자리, 이어쓰기</td></tr>
+<tr><td>§6</td><td class="l">이 장의 지위를 가르고, 처음 물음에 답한 뒤 13장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§7</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>글을 어떤 조각으로 읽을까 — 낱말과 글자 사이</h2>
+<p>9장은 글을 토큰으로 잘라 읽는다고 했고, 이 장의 토큰이 단어 하나나 숫자 하나였다고 밝히면서 「글자나 단어 조각을 토큰으로 정하는 방법은 12장에서 만납니다」라고 미뤄 두었습니다. 그 약속을 지킵니다. 11장도 「낱말」을 9장의 토큰과 같은 것으로 놓고, 토큰이 낱말 하나와 늘 같지는 않다는 것을 12장 §1 에서 본다고 했습니다. 같은 약속입니다. 먼저 두 극단을 따져 봅니다.</p>
+<p>토큰을 <b>낱말 하나</b>로 하면 두 곳에서 막힙니다. 첫째, 우리말은 「학교」, 「학교에」, 「학교를」, 「학교는」이 모두 다른 낱말이라 토큰의 종류가 끝없이 늘어납니다. 둘째, 처음 보는 말(새로 생긴 낱말, 오타)은 표에 없어서 숫자 줄로 바꿀 길 자체가 없습니다. 반대로 토큰을 <b>글자 하나</b>로 하면 어떤 말이든 쓸 수 있지만, 같은 문장이 몇 배로 길어집니다. 9장에서 본 대로 줄이 길수록 앞쪽 흔적이 흐려지고, 11장의 어텐션은 낱말끼리 짝을 모두 재니 줄이 길수록 계산이 늘어납니다.</p>
+<p>그렇다면 자주 붙어 나오는 글자 덩어리만 한 토큰으로 묶으면 어떨까요? 흔한 말은 짧게(한 토큰), 드문 말은 잘게(여러 토큰) 쪼개지니 두 극단의 장점만 취합니다. 글을 토큰으로 자르고 숫자로 바꾸는 부품을 <b>토크나이저</b>(tokenizer)라 하고, 토크나이저가 아는 토큰의 목록을 <b>어휘</b>(vocabulary), 그 개수를 어휘 크기라 부릅니다. 덩어리를 정하는 가장 널리 알려진 방법이 <b>BPE</b>(byte-pair encoding, 바이트 쌍 인코딩)이고, 규칙은 넷입니다.</p>
+<div class="card"><ol>
+<li>모든 낱말을 글자 하나씩으로 쪼개고, 낱말 끝에 끝 표시 「·」 를 붙입니다. 처음 어휘는 글자(와 끝 표시)의 목록입니다.</li>
+<li>이웃한 두 조각의 쌍이 글 모음에서 몇 번 나오는지 셉니다. 낱말이 여러 번 나오면 그 횟수만큼 셉니다.</li>
+<li>가장 많이 나온 쌍을 한 조각으로 합쳐 새 토큰으로 어휘에 더합니다. 이 일 한 번이 <b>병합</b>(merge)입니다. 동점이면 먼저 만나는 쌍을 고르는 것이 이 장의 약속입니다.</li>
+<li>2~3 을 정한 횟수만큼 되풀이합니다. 병합한 순서가 곧 <b>병합 목록</b>(규칙 목록)입니다. 처음 보는 말도 이 목록을 순서대로 적용해 쪼갭니다.</li>
+</ol></div>
+<p>끝 표시를 붙이는 까닭은 낱말 끝의 「est·」 와 낱말 가운데의 「est」 를 다른 조각으로 가르기 위해서입니다. 이 장의 글 모음은 낱말 네 개, 글자(와 끝 표시)는 <span id="n1v0"></span> 가지이고, 낱말 끝 표시까지 센 토큰 수는 <span id="n1t0"></span> 입니다(low 4 × 5 + lower 6 × 2 + newest 7 × 6 + widest 7 × 3).</p>
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 병합 횟수 k 를 올리며 어휘와 토큰 수가 어떻게 달라지는지 보기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(k = 0)에서는 모든 낱말이 글자 하나씩입니다. k 를 1 로 올리면 「e + s」 가 「es」 로 합쳐집니다. 몇 번 붙어 나온 쌍인지 병합 목록에서 읽으세요.</li>
+      <li>k 를 3 까지 올려 보세요. 「est·」 가 한 조각이 되어 newest 와 widest 가 같은 꼬리를 나눠 갖습니다. 그림에서 토큰 수(청록 선)는 내려가고 어휘 크기(주황 선)는 올라갑니다.</li>
+      <li>k 를 끝(15)까지 올려 보세요. 낱말이 모두 조각 하나가 되고, 읽기 칸에서 어휘 크기와 토큰 수가 얼마가 되었는지 읽으세요. 그다음 「처음 보는 말」을 바꿔 가며 쪼개어 보세요.</li>
+    </ol></div>
+  <div class="corp" id="l1words"></div>
+  <div class="mgs" id="l1merges"></div>
+  <canvas id="cv1" aria-label="병합 횟수에 따른 말뭉치 토큰 수와 어휘 크기를 보인 꺾은선 그래프"></canvas>
+  <div class="ctrl"><label for="s1k">병합 횟수 k</label><input type="range" id="s1k" min="0" max="15" step="1" value="0"><output id="s1ko"></output></div>
+  <div class="ctrl"><label for="sel1">처음 보는 말</label><select id="sel1"><option value="0" selected>lowest</option><option value="1">newer</option><option value="2">wider</option><option value="3">tower</option></select><span></span></div>
+  <div class="btns"><button type="button" id="b1rs">처음 값으로 (k = 0)</button></div>
+  <div class="where" id="l1test"></div>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>말뭉치 토큰 수 (낱말 횟수 가중)</span><span><span class="sw" style="background:var(--r)"></span>어휘 크기</span></div>
+  <div class="read" id="r1"></div>
+  <p class="where">낱말 이름 옆의 「× 5」 같은 작은 글자는 말뭉치에서 그 낱말이 나온 횟수입니다. 초록 테두리가 둘러진 조각은 방금 합쳐진 조각입니다. 병합 목록의 괄호 안 숫자는 그 병합에서 합쳐진 쌍이 낱말 횟수까지 센 전체에서 붙어 나온 횟수입니다.</p>
+</div>
+<p>실험이 보인 것은 거래입니다. 병합을 한 번 할 때마다 어휘는 정확히 1 개 늘고(<span id="n1v0b"></span> → <span id="n1v1"></span>), 말뭉치를 적는 데 드는 토큰 수는 줄어듭니다(<span id="n1t0b"></span> → <span id="n1t1"></span>). 어휘가 크면 모델의 표(10장의 임베딩 한 줄씩)가 커지고, 어휘가 작으면 같은 글이 긴 줄이 됩니다. 병합 횟수는 이 둘을 저울질해 사람이 정하는 값입니다. 또 실험의 「처음 보는 말」은 말뭉치에 한 번도 나오지 않았는데도 아는 조각의 조합으로 쓰였습니다.</p>
+<p>이 장의 글자는 영어 알파벳이라 어휘에 이미 다 들어 있었습니다. 어휘에 없는 글자가 오면 어떻게 할까요? 컴퓨터는 글자를 <b>바이트</b>(byte, 0 에서 255 사이의 수 하나)의 묶음으로 저장합니다. 한글 「학」 한 글자는 바이트 <span id="n1by"></span> 셋이고(UTF-8 이라는 저장 방식의 약속), 「학교」 는 바이트 여섯 개입니다. 바이트는 256 가지뿐이라서, 처음 어휘를 바이트 256 개로 시작하면 어떤 글자든 바이트로 풀어 쓸 수 있어 「표에 없는 글자」가 아예 생기지 않습니다. 이렇게 바이트에서 시작하는 BPE 를 GPT-2 가 쓴다고 발표되었고, 그 어휘의 크기는 50257 이었다고 발표되었습니다(발표된 사실). 드문 한글이나 이모지는 바이트 몇 개로 쪼개어 쓰이니 흔한 말보다 토큰을 더 많이 씁니다.</p>
+<div class="tbwrap"><table class="mini"><tr><th class="l">쓰는 방법</th><th>어휘 크기</th><th>같은 글의 길이</th><th class="l">처음 보는 말</th></tr>
+<tr><td class="l">낱말 하나</td><td>끝없이 큼</td><td>짧음</td><td class="l">쓸 수 없음</td></tr>
+<tr><td class="l">글자 하나</td><td>작음</td><td>김</td><td class="l">쓸 수 있음</td></tr>
+<tr><td class="l">BPE 조각</td><td>병합 횟수로 정함</td><td>그 사이</td><td class="l">아는 조각으로 쓸 수 있음</td></tr></table></div>
+<p>같은 규칙을 파이썬으로 하면 아래와 같고, 실험 1 에서 k 를 1~15 로 올리며 읽은 병합 목록과 토큰 수가 그대로 나옵니다(계산 점검).</p>
+<pre>from collections import Counter
+
+words = {"low": 5, "lower": 2, "newest": 6, "widest": 3}
+seqs = {w: list(w) + ["·"] for w in words}      # 글자 하나씩 + 끝 표시
+
+for k in range(1, 16):
+    pairs = Counter()
+    for w, n in words.items():
+        s = seqs[w]
+        for a, b in zip(s, s[1:]):
+            pairs[(a, b)] += n                   # 낱말 빈도만큼 센다
+    (a, b), n = max(pairs.items(), key=lambda kv: kv[1])   # 동점이면 먼저 센 쌍
+    for w, s in seqs.items():                    # 왼쪽부터 합친다
+        t, i = [], 0
+        while i &lt; len(s):
+            if i &lt; len(s) - 1 and (s[i], s[i + 1]) == (a, b):
+                t.append(a + b); i += 2
+            else:
+                t.append(s[i]); i += 1
+        seqs[w] = t
+    total = sum(len(seqs[w]) * c for w, c in words.items())
+    print(k, a, "+", b, "-&gt;", a + b, n, total)
+print(seqs["lower"])</pre><p>출력의 각 줄은 「병합 번호, 합친 두 조각, 새 조각, 그 쌍이 나온 횟수, 말뭉치 토큰 수」 이고, 마지막 줄은 lower 가 병합 15 번 뒤 조각 하나가 된 모습입니다.</p><pre>1 e + s -&gt; es 9 86
+2 es + t -&gt; est 9 77
+3 est + · -&gt; est· 9 68
+4 l + o -&gt; lo 7 61
+5 lo + w -&gt; low 7 54
+6 n + e -&gt; ne 6 48
+7 ne + w -&gt; new 6 42
+8 new + est· -&gt; newest· 6 36
+9 low + · -&gt; low· 5 31
+10 w + i -&gt; wi 3 28
+11 wi + d -&gt; wid 3 25
+12 wid + est· -&gt; widest· 3 22
+13 low + e -&gt; lowe 2 20
+14 lowe + r -&gt; lower 2 18
+15 lower + · -&gt; lower· 2 16
+['lower·']</pre>
+<div class="key"><b class="h">이 절의 지위.</b> 병합 규칙, 끝 표시, 동점이면 먼저 만나는 쌍을 고르는 것은 사람이 정한 약속입니다. 병합할 때마다 어휘가 1 늘고 토큰 수가 줄어드는 것, 아는 조각만으로 처음 보는 말을 쪼갤 수 있는 것은 이 말뭉치에서 계산으로 확인한 결과입니다. 이 BPE 의 쌍 세기가 1994 년의 압축 방법에서 왔고 2016 년 번역 연구에서 낱말을 조각내는 데 쓰이며 퍼졌다는 것, GPT-2 가 바이트에서 시작하는 BPE 를 쓰고 어휘가 50257 이라는 것은 발표된 사실입니다. 어떤 병합 횟수가 가장 좋은지는 이 실험이 말해 주지 않습니다.</div>
+<div class="bridge">토큰을 어떻게 자를지 정했습니다. 이제 이 토큰들을 읽는 모델이 무엇을 연습해서 언어를 배우는지로 넘어갑니다. 사람이 정답을 일일이 달아 줘야 할까요? 다음 절의 작은 문법은 낱말이 열아홉 개뿐이라 낱말째 토큰으로 두고, 병합은 돌리지 않습니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>정답 없이 배우기 — 글에서 스스로 문제를 만들어 다음 토큰을 맞히기</h2>
+<p>3장에서 학습은 정답과의 차이(손실)를 줄이는 일이었고, 그러려면 문제마다 정답이 필요했습니다. 사람이 문장마다 정답표를 일일이 달면 비싸고 느립니다. 그런데 9장에서 이미 본 것처럼 글에는 정답이 처음부터 들어 있습니다. 「[시작] 나는 밥을 먹고 학교에 간다 [끝]」 한 문장에서 「읽은 토큰 → 바로 다음 토큰」 짝을 뽑으면 여섯 개의 문제가 사람 손 없이 나옵니다. 문장 하나에서 여섯, 글 모음 <span id="n2pre"></span> 문장에서 <span id="n2pairs"></span> 문제입니다. 글에서 스스로 문제와 정답을 만들어 배우는 방식을 <b>자기지도 학습</b>(self-supervised learning)이라 부르고, 앞 토큰들을 보고 다음 토큰의 확률을 내는 모델을 <b>언어 모델</b>(language model)이라 부릅니다.</p>
+<p>이 절의 언어 모델은 가장 작은 판입니다. 어휘 크기는 V = <span id="n2v"></span> 이고, 표 하나(행 = 직전 토큰 x, 열 = 다음 토큰 y, 칸 = 점수)를 둡니다. 읽은 토큰 x 가 오면 그 행의 점수 열아홉 개에 8장의 소프트맥스를 적용해 다음 토큰의 확률을 만듭니다. 이 표를 <b>다음 토큰 표</b>라 부르겠습니다. 11장 §4 의 어휘 점수 표 U 가 하던 일(줄 하나를 토큰마다의 점수로 바꾸는 일)만 떼어, 그 줄 자리에 「직전 토큰이 무엇인가」를 곧바로 둔 가장 작은 꼴입니다. 11장의 점수 표 S(QK⊤)와는 다른 표입니다. 손실은 3장의 크로스엔트로피를 그대로 씁니다. 정답 토큰에 모델이 준 확률이 p 이면 −ln p 이고, 맞히는 자리 모두의 평균이 목표입니다.</p>
+<div class="eq">
+  <span class="eqlab">다음 토큰 맞히기의 손실</span>
+  <math display="block"><mrow><mtext>손실</mtext><mo>=</mo><mfrac><mn>1</mn><mrow><mtext>자리 수</mtext></mrow></mfrac><munder><mo>∑</mo><mtext>모든 자리</mtext></munder><mrow><mo>−</mo><mi>ln</mi><mo>&#x2061;</mo><mspace width="0.2em"></mspace><mi>p</mi></mrow></mrow></math>
+  <span class="note">p 는 그 자리에서 모델이 정답 토큰에 준 확률입니다. 아무것도 모르는 모델(모든 점수가 같음)은 모든 토큰에 1 ÷ V 를 주니 손실이 ln V 입니다.</span>
+</div>
+<p>학습은 0장의 한 걸음 규칙입니다. 표의 칸마다 손실의 기울기를 구해 η 만큼 반대로 갑니다. 이 표에서는 칸 「x → y」 의 기울기가 식으로 따로 나옵니다. x 를 읽은 자리 하나에서 이 칸의 몫은 (모델이 y 에 준 확률) − (정답이 y 이면 1, 아니면 0) 입니다. 평균 손실의 기울기는 이 몫을 글 모음의 모든 자리에 대해 더해 전체 자리 수로 나눈 것이고, x 를 읽은 자리는 모두 같은 확률을 쓰므로 더한 값은 (x 를 읽은 횟수 × 모델 확률) − (x 다음에 y 가 정답으로 나온 횟수) 가 됩니다. 걸음 0 의 칸 「나는 → 밥을」 로 해 보면 (<span id="n2rx"></span> × 1 ÷ <span id="n2rv"></span> − <span id="n2rc"></span>) ÷ <span id="n2rn"></span> = <span id="n2rg"></span> 입니다(「나는」 을 읽은 자리가 <span id="n2rx2"></span> 곳, 그 가운데 정답이 「밥을」 인 자리가 <span id="n2rc2"></span> 곳, 모든 자리가 <span id="n2rn4"></span> 곳). 이 식이 맞는지는 0장처럼 칸을 0.001 올리고 내려 손실의 변화를 재어 확인합니다(실험 2 읽기 칸). 걸음 수에 따라 표가 어떻게 달라지는지 봅니다. 읽은 토큰을 고르면 그 다음 토큰의 확률이 막대로 나오고, 주황 세로선은 <b>센 비율</b>, 곧 글 모음에서 그 토큰 바로 뒤에 각 토큰이 나온 횟수를 그 토큰을 읽은 횟수로 나눈 값입니다(「나는」 뒤에 「밥을」은 <span id="n2c1"></span> ÷ <span id="n2c2"></span>).</p>
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 학습 걸음 수를 늘리며 다음 토큰의 확률이 센 비율로 모이는 것 보기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(걸음 0, 직전 토큰 「나는」)에서 후보 토큰 막대가 모두 같은 높이입니다. 어휘 크기가 19 이니 토큰마다 확률이 1 ÷ 19 이고, 「그 밖의 토큰들」 막대는 나머지 열다섯 개의 합이라 훨씬 깁니다. 손실은 ln 19 이고, 읽기 칸의 표에서 정답의 확률 p 도 모두 같습니다.</li>
+      <li>걸음 수를 올려 보세요. 막대가 주황 세로선(센 비율)으로 모이고, 그림 오른쪽 곡선의 손실이 내려갑니다. 읽기 칸의 「최대 차」가 0.02 이하가 되는 걸음을 찾으세요.</li>
+      <li>직전 토큰을 「[시작]」(다음은 주어 셋 중 하나), 「먹고」(다음은 장소 넷 중 하나), 「밥을」(다음은 첫째 동사 하나)으로 바꿔 보세요. 후보가 셋·넷·하나인 자리에서 막대 모양과 모이는 속도가 어떻게 다른지 읽으세요.</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="직전 토큰 다음에 올 토큰의 확률 막대와, 학습 걸음 수에 따른 손실 곡선"></canvas>
+  <div class="ctrl"><label for="sel2">직전 토큰 x</label><select id="sel2"></select><span></span></div>
+  <div class="ctrl"><label for="s2">학습 걸음 수 (아래 목록에서 고름)</label><input type="range" id="s2" min="0" max="16" step="1" value="0"><output id="s2o"></output></div>
+  <div class="btns"><button type="button" id="b2rs">처음 값으로 (걸음 0, 나는)</button></div>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>모델의 확률 (막대)</span><span><span class="sw" style="background:var(--r)"></span>글 모음에서 센 비율 (세로선)</span><span><span class="sw" style="background:var(--d)"></span>지금 걸음의 손실</span></div>
+  <div class="read" id="r2"></div>
+  <p class="where">학습률은 η = 4 로 고정입니다. 0장의 η 보다 큰 것은 기울기에 1 ÷ <span id="n2rn2"></span> 이 들어 있어 한 칸이 한 걸음에 움직이는 양이 작기 때문입니다(위 예에서 η × 기울기의 크기가 4 × <span id="n2g"></span> ≈ <span id="n2eta1"></span>). 너무 크지 않은지는 0장의 한도(η 가 2 ÷ λ 를 넘으면 발산)로 따집니다. 소프트맥스 한 줄의 휘어짐은 0.5 를 넘지 않고 가장 자주 읽힌 토큰이 <span id="n2mx"></span> 번이라, 이 손실의 λ 는 많아야 0.5 × <span id="n2mx2"></span> ÷ <span id="n2rn3"></span> = <span id="n2lam"></span> 이고 한도는 <span id="n2lim"></span> 이상입니다. 4 는 그 안입니다. 걸음 수는 0, 1, 2, 3, 5, 8, 12, 20, 30, 50, 80, 120, 200, 300, 500, 800, 1200 중에서 고릅니다. 글 모음과 시작 값(표의 모든 칸 0)이 고정이라 걸음 수가 같으면 결과가 같습니다. 읽기 칸의 표는 한 문장 「나는 밥을 먹고 학교에 간다」의 여섯 자리에서 모델이 정답에 준 확률입니다.</p>
+</div>
+<p>처음 값에서 손실은 ln 19 = <span id="n2lnv"></span> 였고, 걸음이 쌓이면 센 비율로 만든 표의 손실 <span id="n2opt"></span> 에 다가갑니다. 그런데 이 문법에는 어떤 모델도 넘지 못하는 선이 있습니다. 문법을 속속들이 알아서 참 확률(주어는 셋 중 균등, 목적어와 장소는 넷 중 균등)을 그대로 쓰는 모델이 치르는 손실을 <b>바닥</b>이라 부르겠습니다. 한 문장의 여섯 자리 가운데 확률이 정말로 갈리는 곳은 셋입니다. [시작] 다음의 주어(셋 중 하나, ln 3), 주어 다음의 목적어(넷 중 하나, ln 4), 첫째 동사 다음의 장소(넷 중 하나, ln 4). 나머지 셋(목적어 다음의 첫째 동사, 장소 다음의 끝 동사, 끝 동사 다음의 [끝])은 앞 토큰이 정하므로 확률이 1 로 몰려 손실이 0 에 가깝습니다. 그래서 바닥은 (ln 3 + ln 4 + ln 4) ÷ 6 = <span id="n2floor"></span> 입니다. 센 비율의 손실 <span id="n2opt2"></span> 이 이 바닥보다 아주 조금 낮은 것은 이상한 일이 아닙니다. 센 비율은 이 200 문장에서 센 값이라, 같은 200 문장으로 점수를 매기면 그 문장들의 우연한 치우침까지 맞힌 셈(자기 시험지로 채점한 셈)이고, 바닥은 문장이 끝없이 많을 때의 값입니다. 학습이 없앨 수 없는 것은 이 세 자리에 후보가 여럿이라는 사실이고, 이것이 바닥입니다.</p>
+<p>같은 학습을 파이썬(numpy)으로 하면 아래와 같고, 실험 2 에서 같은 걸음(0, 1, 12, 120, 800, 1200)으로 읽은 글 모음 전체의 손실과 같은 값이 나옵니다.</p>
+<pre>import numpy as np
+
+SUBJ = ["나는", "동생은", "친구는"]
+OBJ = ["밥을", "빵을", "책을", "노래를"]
+VERB = {"밥을": "먹고", "빵을": "먹고", "책을": "읽고", "노래를": "부르고"}
+PLACE = ["학교에", "집에", "시장에", "공원에"]
+LAST = {"학교에": "간다", "집에": "온다", "시장에": "간다", "공원에": "논다"}
+TOK = ["[시작]"] + SUBJ + OBJ + ["먹고", "읽고", "부르고"] + PLACE + ["간다", "온다", "논다", "[끝]"]
+IX = {t: i for i, t in enumerate(TOK)}
+V = len(TOK)                                    # 19
+
+def lcg(seed):                                  # 고정 규칙의 난수 (정수 계산)
+    s = seed
+    while True:
+        s = (1664525 * s + 1013904223) % 2**32
+        yield s &gt;&gt; 8
+
+g = lcg(7)
+corpus = []
+for _ in range(200):                            # 문장 200 개
+    a, b, c = next(g) % 3, next(g) % 4, next(g) % 4
+    o, p = OBJ[b], PLACE[c]
+    corpus.append(["[시작]", SUBJ[a], o, VERB[o], p, LAST[p], "[끝]"])
+
+C = np.zeros((V, V))                            # 칸 (x, y) = x 다음에 y 가 나온 횟수
+for s in corpus:
+    for x, y in zip(s, s[1:]):
+        C[IX[x], IX[y]] += 1
+rows = C.sum(axis=1)
+N = C.sum()                                     # 맞히는 자리 1200 개
+
+def loss(W):
+    P = np.exp(W - W.max(axis=1, keepdims=True))
+    P /= P.sum(axis=1, keepdims=True)           # 행마다 소프트맥스
+    return -(C * np.log(P, where=C &gt; 0, out=np.zeros_like(P))).sum() / N, P
+
+W, eta, done = np.zeros((V, V)), 4.0, 0
+for t in [0, 1, 12, 120, 800, 1200]:
+    for _ in range(t - done):
+        _, P = loss(W)
+        W -= eta * (rows[:, None] * P - C) / N  # 한 걸음 : (읽은 횟수 × 확률 − 센 횟수) ÷ 전체 자리 수
+    done = t
+    print(t, round(loss(W)[0], 4))</pre><p>출력의 각 줄은 「학습 걸음 수, 글 모음 전체의 평균 손실」 입니다.</p><pre>0 2.9444
+1 2.804
+12 1.6971
+120 0.7295
+800 0.6519
+1200 0.6482</pre>
+<div class="key"><b class="h">이 절의 지위.</b> 다음 토큰 맞히기를 학습 과제로 삼는 것, 크로스엔트로피, 소프트맥스, 한 걸음 규칙, η = 4 는 사람이 정한 약속입니다. 아무것도 모르는 모델의 손실이 ln V 인 것, 걸음이 쌓일수록 센 비율에 다가가는 것은 계산으로 따라 나오는 결과입니다. 큰 언어 모델이 정답을 따로 달지 않은 방대한 글에서 같은 방식(훨씬 큰 모델, 훨씬 많은 글)으로 먼저 배운다는 것은 경험으로 알려진 사실이고, 이 절의 표가 그 모델의 일을 대신 보인 것은 아닙니다. 직전 토큰 하나만 보는 표가 전부인 것은 이 문법이 그렇게 지어졌기 때문입니다. 9장의 「나는」처럼 같은 토큰 뒤에 다른 글이 오는 줄에서는 앞을 더 기억해야 하고, 그것이 9장의 은닉 상태와 11장의 어텐션이 맡은 일입니다.</div>
+<div class="bridge">정답을 글에서 얻어 손실을 줄이는 길을 보았습니다. 그런데 이 표는 이 글 모음만 압니다. 이렇게 배운 것을 다른 일에도 쓸 수 있을까요? 다른 일마다 처음부터 배우면 어떻게 되는지부터 계산합니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>한 번 배워 여러 번 쓰기 — 사전학습과 미세조정</h2>
+<p>2장은 자료를 더 모을 수 없을 때의 한 길로 전이학습(이미 배운 모델을 시작점으로 가져와 조금만 더 학습하는 것)을 소개하며 12장에서 다시 본다고 했습니다. 이 절에서 그것을 계산해 봅니다. 새 일이 하나 생겼다고 해 봅니다. 글 모음은 같은 단어로 쓰이지만 규칙이 하나 다릅니다. 이 새 글에서는 첫째 동사가 장소를 정합니다(먹고 → 집에, 읽고 → 학교에, 부르고 → 공원에). 새 글이 만드는 문장은 3 × 4 = <span id="n3all"></span> 개이고, 문장의 첫 부분(주어, 목적어, 첫째 동사)과 끝 부분(장소 다음의 끝 동사)은 §2 의 글과 같고 장소를 정하는 방식만 다릅니다. 가진 것은 이 새 글 몇 문장뿐입니다. 어떻게 배울까요?</p>
+<p>길이 둘 있습니다. 하나는 모든 칸이 0 인 표에서 이 몇 문장으로만 처음부터 학습하는 길입니다. 다른 하나는 §2 의 글 200 문장으로 먼저 학습해 둔 표(걸음 800 의 표)에서 출발해 이 몇 문장으로 더 학습하는 길입니다. 앞의 큰 글로 먼저 배우는 일을 <b>사전학습</b>(pretraining), 그 표를 시작점으로 새 일의 적은 자료로 다듬는 일을 <b>미세조정</b>(fine-tuning)이라 부릅니다. 둘의 점수는 같은 잣대로 재야 하니, 새 글이 만들 수 있는 열두 문장 전부(학습에 안 쓴 문장 포함)에서 평균 손실을 쟀습니다. 미세조정 학습률은 η = 1 로, 사전학습의 4 보다 작게 잡았습니다.</p>
+<p>이 비교에는 조심할 곳이 둘 있습니다. 첫째, 학습 문장이 적으면 열두 문장 가운데 학습 문장에 한 번도 나오지 않은 토큰(예를 들어 「빵을」)이 낀 자리가 생기고, 처음부터 학습한 표는 그 토큰을 맞힐 근거가 없습니다. 그래서 학습 문장은 열두 문장에서 고르되 처음 세 문장은 세 규칙(먹고 → 집에, 읽고 → 학교에, 부르고 → 공원에)이 하나씩 들어가고 세 주어가 모두 나오도록 정했고, 그 뒤는 고정된 규칙으로 섞은 순서입니다(그래도 처음 세 문장에는 「빵을」이 없습니다). 둘째, 사전학습 표의 이득이 「이미 아는 부분을 가져온 몫」인지 「새 규칙을 고친 몫」인지 갈라야 합니다. 새 글에서 규칙이 바뀐 자리는 한 문장의 여섯 자리 가운데 첫째 동사 다음의 장소 하나뿐이니, 읽기 칸이 열두 문장의 72 자리를 그 자리와 나머지 다섯 자리로 갈라 보입니다.</p>
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 새 글의 문장 수와 걸음 수를 바꾸며 두 길의 손실을 견주기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(문장 3 개, 걸음 50)에서 파랑(처음부터)과 청록(사전학습에서 출발) 곡선의 차이를 읽으세요. 걸음 0 에서 청록 곡선은 이미 낮은 곳에서 시작합니다. 읽기 칸의 자리별 표에서 이 차이가 규칙이 바뀐 자리에서 오는지, 나머지 다섯 자리에서 오는지 보세요. 학습 문장에 없던 토큰이 낀 자리를 뺀 줄에서도 차이가 남는지 함께 보세요.</li>
+      <li>걸음 수를 <span id="n3th2"></span> 이상으로 늘려 보세요. 문장이 3 개뿐일 때 청록 곡선은 처음엔 내려가다가 걸음 0 의 값보다 높이 올라갑니다. 읽기 칸의 「걸음 0 보다 … 올라갔습니다」를 확인하세요.</li>
+      <li>문장 수를 12 로 올리고 걸음을 400 으로 해 보세요. 두 곡선 모두 새 글의 바닥(점선) 쪽으로 내려가고, 두 값의 차가 문장 3 개일 때보다 훨씬 작아집니다. 새 글이 충분히 많으면 사전학습의 이득이 줄어듭니다.</li>
+      <li>문장 수를 바꿔 가며 읽기 칸 맨 아랫줄(학습 문장을 다르게 골라도)을 읽으세요. 어떤 문장을 고르느냐에 따라 결론이 뒤집히는지 보세요.</li>
+    </ol></div>
+  <div class="where" id="l3sents-wrap">새 글의 학습 문장 (처음 몇 개):</div>
+  <div class="tks" id="l3sents"></div>
+  <canvas id="cv3" aria-label="미세조정 걸음 수에 따른 두 방식의 12 문장 평균 손실 곡선"></canvas>
+  <div class="ctrl"><label for="s3n">새 글의 학습 문장 수 n</label><input type="range" id="s3n" min="1" max="12" step="1" value="3"><output id="s3no"></output></div>
+  <div class="ctrl"><label for="s3t">미세조정 걸음 수</label><input type="range" id="s3t" min="0" max="400" step="10" value="50"><output id="s3to"></output></div>
+  <div class="btns"><button type="button" id="b3rs">처음 값으로 (3 문장, 걸음 50)</button></div>
+  <div class="legend"><span><span class="sw" style="background:var(--b)"></span>처음부터 학습</span><span><span class="sw" style="background:var(--f)"></span>사전학습에서 출발</span><span><span class="sw" style="background:var(--r)"></span>새 글의 바닥 (점선)</span></div>
+  <div class="read" id="r3"></div>
+  <p class="where">학습 문장은 처음 세 문장(세 규칙과 세 주어가 모두 나오게 고른 것)에 나머지 아홉 문장을 고정된 규칙으로 섞어 이은 순서에서 앞의 n 개이고, n 이 커지면 앞의 문장이 그대로 남은 채 문장이 더해집니다. 손실은 열두 문장 전부 · 맞히는 자리 72 개의 평균입니다.</p>
+</div>
+<p>걸음 0 의 청록 곡선 값 <span id="n3pre"></span> 은 아직 새 글을 한 문장도 못 본 사전학습 표가 낸 값입니다. 주어·목적어·첫째 동사를 고르는 규칙과 끝 동사 규칙이 새 글과 같았기 때문에 이미 이만큼 낮습니다(처음부터 쪽의 걸음 0 은 모를 때의 ln 19 = <span id="n3uni"></span>). 이 값이 §2 의 바닥과 거의 같은 것은 두 이름이 겹쳐서가 아니라 모양이 같아서입니다. 새 글에서는 장소가 첫째 동사로 정해지므로 ln 4 가 빠져, 새 글의 바닥은 (ln 3 + ln 4) ÷ 6 = <span id="n3fl"></span> 입니다(점선). 사전학습 표는 아직 장소를 넷 중 아무거나로 알아 ln 4 ÷ 6 = <span id="n3ln4"></span> 를 그대로 치르고, <span id="n3fl2"></span> + <span id="n3ln4b"></span> 이 §2 의 바닥입니다. 그러니 걸음 0 의 청록 값은 바닥에 닿은 것이 아니라 새 글의 바닥보다 <span id="n3gp"></span> 위에 있고, 미세조정이 메울 몫이 이만큼입니다.</p>
+<p>처음 값(문장 3 개, 걸음 50)에서 두 길의 차이 <span id="n3gt"></span> 를 갈라 보면 규칙이 바뀐 자리에서 온 것이 <span id="n3gr"></span>(<span id="n3pr"></span> %), 나머지 다섯 자리에서 온 것이 <span id="n3go"></span>(<span id="n3po"></span> %)입니다. 학습 문장에 없던 토큰이 낀 <span id="n3un"></span> 자리를 빼고 재도 차이는 <span id="n3gs"></span> 로 남으니, 이 차이를 만든 것은 처음 보는 낱말이 아닙니다. 이 이득의 대부분은 새 글이 옛 글과 나눠 갖는 부분(주어·목적어·끝 동사를 고르는 분포)을 사전학습 표가 이미 안다는 데서 오고, 새 규칙을 고친 몫은 일부입니다. 읽기 칸 맨 아랫줄은 문장을 다르게 고른 서로 다른 <span id="n3rk"></span> 가지를 같은 걸음으로 돌린 결과이고, 걸음 50 에서는 그 가운데 <span id="n3rw"></span> 가지 모두 사전학습에서 출발한 쪽이 낮았습니다. 어느 쪽이 낮은가는 문장을 어떻게 고르느냐에 달려 있지 않았다는 뜻입니다. 위의 몫(<span id="n3pr2"></span> %, <span id="n3po2"></span> %)은 처음 세 문장에서 잰 값입니다.</p>
+<p>새 글이 한두 문장뿐일 때 걸음을 오래 하면 오히려 손실이 올라갑니다. 적은 문장에 표를 맞추다 보니 사전학습에서 얻은 것(예를 들어 목적어의 분포)까지 그 몇 문장에 맞춰 망가지는 것입니다. 적은 자료로 오래 다듬을수록 손실이 오르는 모양은 이 작은 표에서 관찰한 사실이고, 큰 모델에서도 비슷한 일이 알려져 있어 미세조정은 학습률을 작게, 걸음을 짧게 잡습니다.</p>
+<p>실제 거대 언어 모델에서는 이 격차가 훨씬 큽니다. 사전학습에 쓰인 글의 양은 GPT-3 가 약 3000억 토큰이라고 발표되었고(발표된 사실), 미세조정에는 수천~수만 개 예시를 쓰는 일이 흔하다고 알려져 있습니다(경험). 비싼 일반 학습은 한 번, 값싼 응용은 여러 번 하는 이 구조가 모델 하나를 여러 일에 다시 쓰게 만듭니다. 큰 모델에서는 표 전체를 고치는 대신 원래 숫자는 얼리고 작은 보조 표만 학습하는 방법도 널리 쓰인다고 알려져 있습니다.</p>
+<div class="key"><b class="h">이 절의 지위.</b> 사전학습, 미세조정이라는 이름과 학습률 4 와 1, 평가를 열두 문장 전부로 하는 방식은 사람이 정한 약속입니다. 사전학습 표에서 출발한 쪽이 문장이 적을 때 더 낮은 손실에서 시작하고, 적은 자료로 오래 다듬으면 손실이 오르며, 문장이 충분히 많으면 두 길의 차이가 줄어든다는 것은 이 작은 표에서 계산해 관찰한 사실입니다. 이득의 대부분이 규칙이 그대로인 자리에서 온다는 것도 이 표에서 자리별로 갈라 계산한 결과입니다. 사전학습의 이득이 이 정도로 큰 것은 새 글이 사전학습 글과 규칙 대부분을 공유하도록 지어서이고, 전혀 다른 글에서는 이득이 줄어들 수 있다는 것은 이 실험이 보이지 않았습니다. GPT-3 의 토큰 수와 보조 표만 학습하는 방법이 쓰인다는 것은 발표된 사실과 경험입니다.</div>
+<div class="bridge">처음부터 배우는 것보다 먼저 배운 표에서 출발하는 것이 자료가 적을 때 유리하다는 것, 그 이득이 대부분 이미 아는 부분에서 온다는 것을 보았습니다. 그렇다면 글 모음을 늘리면 손실은 얼마나 내려갈까요? 2장이 미룬 두 번째 약속인 스케일링 법칙입니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>자료를 늘리면 손실은 얼마나 내려갈까 — 스케일링 법칙</h2>
+<p>2장은 「자료가 더 모이는 속도와 모델이 커지는 속도의 관계」를 12장의 스케일링 법칙에서 다시 본다고 했습니다. 막힘은 이것입니다. 모델을 더 키우고 글을 더 많이 모으면 좋아질 것은 짐작되지만, 얼마나 키워야 얼마나 좋아지는지를 만들어 보기 전에 알 길이 없다면 비싼 학습은 도박입니다. 작은 실험의 곡선으로 큰 쪽을 미리 가늠할 수 있는지가 물음입니다. 이 절의 작은 판은 둘 가운데 글의 양만 바꿔 봅니다. 모델 크기를 바꾼 실험은 하지 않았고, 큰 모델 쪽은 아래 발표된 측정으로만 다룹니다.</p>
+<p>이 장의 작은 판에서는 글 모음의 크기 n(문장 수)만 바꿉니다. 표의 크기는 그대로이고, n 을 2, 4, 8, … , 2048 로 열한 번 늘리며 매번 서로 다른 글 모음 20 벌을 뽑아(고정된 규칙의 난수) 손실의 평균을 쟀습니다. 표는 §2 의 학습 대신 그 학습이 닿는 곳에 가까운 것, 곧 센 횟수에 0.1 씩 더해 만든 비율을 썼습니다. 횟수가 0 인 칸이 확률 0 이 되면 그 칸이 정답일 때 손실이 무한대가 되므로, 모든 칸에 0.1 을 먼저 얹는다는 사람이 정한 약속입니다. 이 처방을 <b>평활</b>(smoothing)이라 부릅니다. 비율은 (센 횟수 + 0.1) ÷ (그 토큰을 읽은 횟수 + 0.1 × 19) 입니다. 손실은 학습에 쓴 문장이 아니라 이 문법이 만들 수 있는 48 문장 전부에서 쟀습니다. 그리고 이 문법의 바닥 L∞ = <span id="n4floor"></span> 은 §2 에서 계산으로 구해 두었으니 정확히 압니다.</p>
+<p>이론에서 흔히 쓰는 모양은 이렇습니다. 손실이 바닥 위에서 크기의 거듭제곱으로 줄어드는 것을 <b>멱법칙</b>(power law)이라 하고, 크기가 n 일 때 손실 L 이 아래 식을 따른다는 주장을 <b>스케일링 법칙</b>(scaling law)이라 부릅니다.</p>
+<div class="eq">
+  <span class="eqlab">스케일링 법칙의 모양</span>
+  <math display="block"><mrow><mi>L</mi><mo>=</mo><msub><mi>L</mi><mi>∞</mi></msub><mo>+</mo><mi>a</mi><mo>·</mo><msup><mi>n</mi><mrow><mo>−</mo><mi>b</mi></mrow></msup></mrow></math>
+  <span class="note">L∞ 는 아무리 키워도 못 내리는 바닥, a 와 b 는 자료마다 정해지는 상수입니다. n 이 10 배가 되면 남은 손실 L − L∞ 는 10 의 −b 제곱 배, 곧 10<sup>−b</sup> 배가 됩니다.</span>
+</div>
+<p>이 식은 눈으로 확인하기 어렵습니다. 양쪽에 10 을 밑으로 하는 로그(10 → 1, 100 → 2, 1000 → 3 처럼 자릿수를 세는 것)를 취하면 직선이 됩니다.</p>
+<div class="eq">
+  <span class="eqlab">양쪽에 로그를 취하면</span>
+  <math display="block"><mrow><mi>log</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>L</mi><mo>−</mo><msub><mi>L</mi><mi>∞</mi></msub><mo>)</mo></mrow><mo>=</mo><mi>log</mi><mo>&#x2061;</mo><mspace width="0.2em"></mspace><mi>a</mi><mo>−</mo><mi>b</mi><mo>·</mo><mi>log</mi><mo>&#x2061;</mo><mspace width="0.2em"></mspace><mi>n</mi></mrow></math>
+  <span class="note">가로를 log n, 세로를 log(L − L∞) 로 그리면 기울기가 −b 인 직선입니다. 그래서 두 축을 로그로 그린 그림에서 점들이 직선을 따르면 멱법칙입니다.</span>
+</div>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 글 모음을 늘리며 잰 손실과, 남은 손실의 직선 맞춤</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>왼쪽 그림(세로축이 손실 L)은 휘어 내려가고 바닥(초록 점선)에 기대는 모양입니다. 오른쪽 그림은 세로축을 L − 바닥으로 바꾸고 두 축을 로그로 그렸습니다. 점들이 어떤 모양인지 보세요.</li>
+      <li>「직선 맞춤에 쓰는 가장 작은 문장 수」를 2 에서 256 까지 바꿔 보세요. 읽기 칸의 기울기가 얼마 안에서 움직이는지, 점이 직선에서 벗어난 최대 폭이 얼마인지 읽으세요.</li>
+      <li>「살펴볼 문장 수」를 옮기며 「남은 손실 × 문장 수」를 읽으세요. 이 곱은 n 이 128 이상인 곳에서 완전히 일정하지는 않고 천천히 줄어듭니다. 기울기 −b 가 −1 에서 얼마나 벗어났는지가 이 곱이 줄어드는 속도입니다. 문장 수가 두 배가 될 때 줄어드는 손실의 양은 점점 작아집니다.</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="문장 수에 따른 손실 L 과, 남은 손실을 두 축 로그로 그린 그림"></canvas>
+  <div class="ctrl"><label for="s4s">직선 맞춤에 쓰는 가장 작은 문장 수</label><input type="range" id="s4s" min="0" max="7" step="1" value="3"><output id="s4so"></output></div>
+  <div class="ctrl"><label for="s4p">살펴볼 문장 수</label><input type="range" id="s4p" min="0" max="10" step="1" value="6"><output id="s4po"></output></div>
+  <div class="btns"><button type="button" id="b4rs">처음 값으로 (맞춤 16 이상, 살펴볼 128)</button></div>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>20 벌 평균 손실</span><span><span class="sw" style="background:var(--b)"></span>직선 맞춤</span><span><span class="sw" style="background:var(--d)"></span>살펴보는 점</span><span><span class="sw" style="background:var(--soft)"></span>회색 점 = 직선 맞춤에 쓰지 않은 작은 자료</span></div>
+  <div class="read" id="r4"></div>
+  <p class="where">한 점은 글 모음 20 벌의 평균이고, 벌마다 난수 시작값이 고정되어 있어 다시 열어도 같습니다. 직선은 점과 직선의 세로 차이를 제곱해 더한 값이 가장 작아지도록 맞췄습니다. 이 실험은 자료의 크기만 바꾸었고 모델 표의 크기는 바꾸지 않았습니다.</p>
+</div>
+<p>이 작은 판의 결과는 이렇습니다. n 이 2 에서 2048 로 늘 때 손실은 <span id="n4l0"></span> 에서 <span id="n4l1"></span> 로 내려가 바닥 <span id="n4floor2"></span> 에 다가갑니다. 남은 손실을 두 축 로그로 그리면 점들이 거의 직선이고, 기울기는 맞춤 범위를 어떻게 잡아도 −1 근처(<span id="n4slo"></span> ~ <span id="n4shi"></span>)였으니 b 는 1 안팎입니다. 이 곡선을 바닥 없이 L 만 그리면 직선이 되지 않습니다(왼쪽 그림). 이 장난감에서는 바닥을 계산으로 알았기에 직선이 보였고, 실제 큰 모델에서는 바닥을 모르므로 a, b 와 함께 바닥도 곡선에 맞춰 추정해야 합니다.</p>
+<p>기울기가 −1 에서 조금 벗어난 만큼(처음 값에서 <span id="n4sl"></span>) 남은 손실 × 문장 수는 일정하지 않고 n 의 <span id="n4p2"></span> 제곱쯤으로 천천히 줄어듭니다. 읽기 칸에서 n = 128 일 때 <span id="n4pa"></span> 이던 것이 n = 2048 에서 <span id="n4pb"></span> 가 되어, 문장이 열여섯 배 늘 때 <span id="n4pc"></span> % 줄었습니다. 이것이 「남은 손실이 문장 수에 거의 반비례한다」는 말의 실제 크기입니다. 그리고 반비례하면 문장 수를 두 배로 늘릴 때 줄어드는 손실의 양이 절반이 됩니다. 실제로 n 이 256 에서 512 로 늘 때 손실이 <span id="n4d1"></span> 줄고, 1024 에서 2048 로 늘 때 <span id="n4d2"></span> 줄었습니다. 같은 두 배라도 나중 것이 훨씬 적게 줄입니다.</p>
+<p>이 장난감에서 b 가 1 안팎인 까닭도 따져 볼 수 있습니다. 이 표의 남은 손실은 대부분 센 비율이 참 확률(균등)에서 어긋난 몫과, 0.1 을 얹은 데서 생긴 작은 치우침이고, 둘 다 센 횟수가 n 에 비례해 늘면 대략 1 ÷ n 로 줄어듭니다. 곧 b ≈ 1 은 이 표가 「횟수를 세어 비율을 만드는 표」이기 때문에 나온 값이고, 문법의 칸이 많은지 적은지에 따라 a 가 달라질 뿐입니다. 이 판이 독자에게 남기는 것은 숫자 b 가 아니라 읽는 법입니다. 바닥을 빼고, 두 축을 로그로 그리고, 기울기에서 b 를 읽는다는 것입니다.</p>
+<p>그렇다면 큰 모델은 어떨까요? 이 장이 계산한 것이 아니라 <b>발표된 측정</b>을 따로 가려 적습니다.</p>
+<div class="tbwrap"><table><tr><th class="l">누가 · 언제</th><th class="l">무엇을 보였다고 발표했나</th><th class="l">지위</th></tr>
+<tr><td class="l">Kaplan 외 · 2020</td><td class="l">언어 모델의 손실이 모델 크기·데이터 양·계산량 각각에 대해 여러 자릿수에 걸쳐 멱법칙을 따른다고 보고했습니다. 지수는 대략 0.05 ~ 0.1 의 작은 값이라고 했습니다</td><td class="l">발표된 측정</td></tr>
+<tr><td class="l">Hoffmann 외 · 2022 (Chinchilla)</td><td class="l">계산 예산이 정해져 있으면 모델 크기만 키울 것이 아니라 학습 토큰 수도 함께 키워야 한다고 보고했습니다. 파라미터 700억 개 모델을 약 1.4조 토큰으로 학습했고, 파라미터 하나당 토큰 20 개 안팎이 알맞다고 했습니다</td><td class="l">발표된 측정</td></tr>
+<tr><td class="l">이 장의 작은 판</td><td class="l">자료 크기만 바꿨을 때 기울기 약 −1, 곧 지수 b ≈ 1</td><td class="l">이 장이 계산한 값</td></tr></table></div>
+<p>직선 모양(두 축 로그에서 직선)은 같지만 지수는 열 배쯤 다릅니다. 지수가 0.1 이면 자료를 10 배 늘릴 때 남은 손실이 10<sup>−0.1</sup> ≈ 0.79 배로 줄어드는 느린 내림이고, 이 장의 판에서는 10 배에 <span id="n4sm"></span> 배로 훨씬 빠릅니다. 지수가 왜 이만큼 다른지는 이 실험이 보이지 않았으니, 이 장의 b ≈ 1 을 큰 모델에 옮겨서는 안 됩니다. 큰 모델에서 보고된 법칙이 실용적으로 쓰이는 까닭은 작은 모델 여럿의 곡선을 그려 두고 앞으로 만들 큰 모델의 손실을 곡선이 닿은 범위 밖으로 이어서 미리 가늠하기 때문이지만, 그 곡선이 계속 이어질지는 곡선이 이어지는 범위 안에서만 확인된 것입니다. 바닥 L∞ 가 있다는 것(언어 자체의 우연성으로 손실이 0 으로 못 감), 같은 만큼 줄이려면 점점 더 큰 자원이 든다는 것도 이 장난감에서 위의 두 배마다 줄어드는 양으로 이미 보였습니다.</p>
+<div class="key"><b class="h">이 절의 지위.</b> 식의 모양과 로그를 취하면 직선이 된다는 것은 수학적으로 따라 나오는 결과입니다. 세 약속은 자료를 늘리는 순서(2 에서 2048 까지 두 배씩), 센 횟수에 0.1 을 더하는 평활, 평균 낼 20 벌입니다. 이 장난감의 기울기 약 −1 은 이 문법과 이 표에서 계산한 값이고, 횟수를 세어 만든 표라서 그렇다는 설명은 이 표에서 따져 본 까닭이지 큰 모델에 대한 주장이 아닙니다. Kaplan 외와 Hoffmann 외의 결과는 큰 모델에서 보고된 경험 사실(발표된 측정)이고, 이 문서가 확인한 값이 아닙니다. 왜 언어에서 멱법칙이 나오는지는 지금도 완전히 설명되지 않습니다.</div>
+<div class="bridge">자료를 늘릴수록 손실이 매끈하게 내려가는 모양을 작은 판에서 보았고, 큰 모델의 발표된 측정과 어디까지 같고 어디서 다른지 가렸습니다. 이제 11장에서 건네받은 두 모델 계열이 같은 부품으로 어떻게 다른 일을 하는지 보겠습니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>같은 부품, 다른 시야 — BERT 와 GPT</h2>
+<p>11장은 마스크 있는 어텐션을 깊이 쌓고 글을 이어 쓰는 일(9장의 다음 토큰 맞히기)로 학습한 모델이 GPT 계열이고, 마스크 없이 문장 전체를 보는 어텐션을 쌓은 모델이 BERT 계열이라고 건네 주었습니다. 이제 이름을 붙입니다. <b>GPT</b>(2018 년 발표, Generative Pre-trained Transformer)는 §2 와 같은 문제를 풉니다. 왼쪽 토큰들만 보고 다음 토큰을 맞히고, 맞힌(또는 골라낸) 토큰을 입력 끝에 붙여 다시 다음 토큰을 맞히는 일을 되풀이해 글을 이어 씁니다. 자기 출력을 다시 입력으로 되먹이는 이 방식을 <b>자기회귀</b>(autoregressive)라 부릅니다. <b>BERT</b>(2018 년 발표, Bidirectional Encoder Representations from Transformers)는 다른 문제를 풉니다. 문장 가운데 한 토큰을 [빈칸] 으로 바꾸고, 빈칸의 <b>양쪽</b> 토큰을 모두 보고 채우게 합니다. 이 문제를 이 장에서는 <b>빈칸 채우기</b>라 부릅니다. BERT 의 [MASK] 기호(이 장에서는 [빈칸] 이라 적습니다)는 입력의 토큰 하나를 빈칸으로 바꾸는 것이고, 11장의 마스크는 어텐션의 점수 표의 칸을 가리는 것으로 이름만 같을 뿐 다른 일입니다. 둘은 이름이 겹치니 이 장에서는 빈칸이라고만 부릅니다.</p>
+<p>두 문제의 차이는 모델이 볼 수 있는 정보입니다. 무엇이 달라지는지 같은 문장에서 재어 보겠습니다. 이 절의 두 모델은 §2 의 표처럼 작고 학습 없이 센 횟수로 만들었습니다. 「왼쪽만」 모델은 왼쪽 토큰 하나를 보고 빈칸을 맞히고(§2 의 표와 같은 정보량), 「양쪽」 모델은 왼쪽 토큰 하나와 오른쪽 토큰 하나를 함께 보고 맞힙니다(셋 짝 「왼쪽 — 정답 — 오른쪽」 의 횟수를 글 모음 200 문장에서 세고 §4 의 평활처럼 0.1 을 더한 것). 문장 48 개 전부에서 다섯 자리(주어~끝 동사)를 하나씩 빈칸으로 만들어 재었습니다. 실제 GPT 는 왼쪽 토큰 전부를, 실제 BERT 는 양쪽 토큰 전부를 보는데, 이 판은 가까운 토큰 하나씩만 봅니다.</p>
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 같은 문장의 같은 자리를 왼쪽만 보고, 양쪽을 보고 맞히기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(첫 문장, 빈칸이 「목적어」 자리)에서 왼쪽만 보는 쪽의 1등부터 5등과 양쪽을 보는 쪽의 1등부터 5등을 견주세요. 정답(노랑)이 어느 쪽에서 크게 나오나요? 양쪽을 봐도 1등이 「빵을」인 것은 오른쪽 「먹고」가 가려낸 일이 아닙니다. 「먹고」는 「밥을」과 「빵을」을 똑같이 허용하므로 그 둘의 앞뒤는 가르지 못하고, 책을·노래를처럼 「먹고」와 이어지지 않는 후보만 밀어냅니다. 둘의 앞뒤를 가른 것은 글 모음에서 「나는」 다음에 「밥을」이 <span id="n5c1"></span> 번, 「빵을」이 <span id="n5c2"></span> 번 나온 차이(우연)입니다. 순위는 두 방식 모두 정답이 2등이지만, 읽기 칸의 p 로 읽으면 왼쪽만 보면 <span id="n5l1"></span>(−ln p 는 <span id="n5nl"></span>), 양쪽을 보면 <span id="n5b1"></span>(−ln p 는 <span id="n5nb"></span>)으로 좋아졌습니다. 양쪽이 낫다는 결론은 순위가 아니라 확률로 읽습니다.</li>
+      <li>빈칸 자리를 「주어」, 「첫째 동사」, 「끝 동사」로 바꿔 보세요. 양쪽을 본다고 늘 도움이 되는 것은 아닙니다. 아래 표에서 자리마다의 평균 손실을 읽으세요.</li>
+      <li>아래 「이어쓰기」에서 단추를 눌러 왼쪽만 보는 모델이 [시작] 다음 토큰을 하나씩 붙여 가는 것을 보세요. 양쪽 방식은 이 일을 할 수 없는 까닭이 있습니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="sel5">문장 (48 개 중)</label><select id="sel5"></select><span></span></div>
+  <div class="where">빈칸으로 가릴 자리</div>
+  <div class="btns" id="b5pos"></div>
+  <div class="tks" id="l5sent" style="margin-top:.6rem"></div>
+  <canvas id="cv5" aria-label="왼쪽 토큰만 보고 맞힌 확률 1등부터 5등과 양쪽 토큰을 보고 맞힌 확률 1등부터 5등의 막대"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--d)"></span>노랑 = 정답 토큰</span></div>
+  <div class="read" id="r5"></div>
+  <div class="btns"><button type="button" id="b5rs">처음 값으로 (첫 문장, 목적어 자리)</button></div>
+  <p class="labtitle" style="margin-top:1rem">이어쓰기 · 왼쪽만 보는 모델이 [시작] 에서 가장 큰 확률의 토큰을 하나씩 붙이기</p>
+  <div class="btns"><button type="button" id="b5gen">다음 토큰 붙이기</button><button type="button" id="b5ar">처음부터</button></div>
+  <div id="l5ar" class="read"></div>
+  <p class="where">가장 큰 확률의 토큰을 고르고, 같은 확률이면 어휘 순서가 앞선 토큰을 고르는 것이 이 장의 약속입니다. 확률 가운데서 어떻게 고르는지는 13장에서 다룹니다.</p>
+</div>
+<p>자리마다 평균을 내면 아래 표와 같습니다(문장 48 개의 평균 −ln p). 양쪽을 보는 쪽이 크게 낮은 곳은 목적어와 장소 자리입니다. 목적어 자리의 오른쪽에는 첫째 동사(먹고 · 읽고 · 부르고)가 있어 목적어를 크게 좁혀 주고, 장소 자리의 오른쪽에는 끝 동사(간다 · 온다 · 논다)가 있어 장소를 좁혀 줍니다. 주어·첫째 동사·끝 동사 자리는 왼쪽 토큰 하나로 이미 거의 정해지거나 오른쪽이 주는 단서가 없어 차이가 거의 없거나 오히려 조금 높습니다(센 횟수를 셋 짝으로 쪼개 나누면 같은 200 문장이 더 얇게 퍼지기 때문입니다).</p>
+<div class="tbwrap"><table class="mini" id="tbl5"></table></div>
+<p>이 차이가 두 계열의 쓰임을 가릅니다. 빈칸의 양쪽을 다 아는 BERT 방식은 문장을 읽어 뜻을 정하는 일(분류, 검색, 문장 속 이름 찾기)에 맞습니다. 하지만 이어쓰기에서는 오른쪽이 아직 없으니 이 방식을 쓸 수 없습니다. 오른쪽을 못 보게 가린 채 다음 토큰을 맞히게 학습한 GPT 방식은 학습 때와 쓸 때의 일이 같습니다. 그래서 글을 만드는 일에 쓰이고, 11장의 마스크는 학습 중에 정답 토큰을 몰래 베끼지 못하게 막는 장치였습니다. 같은 어텐션 부품에 시야만 달리 주면 읽는 모델과 쓰는 모델이 갈립니다. 이후 인코더와 디코더를 함께 쓰는 모델도 나왔지만, 큰 모델을 글을 만드는 데 쓰는 요즘의 중심은 GPT 계열의 구조라고 알려져 있습니다.</p>
+<div class="key"><b class="h">이 절의 지위.</b> 두 방식의 이름과 문제 정의, 이 장의 두 모델(가까운 토큰 하나씩)과 평활 0.1, 동점이면 앞선 토큰을 고르는 약속은 사람이 정한 것입니다. 빈칸의 양쪽을 알면 오른쪽 단서가 있는 자리에서 더 좁혀진다는 것, 오른쪽이 없는 이어쓰기에서는 양쪽 방식을 쓸 수 없다는 것은 이 판에서 계산으로 보인 결과입니다. 큰 BERT 와 큰 GPT 가 각각 문장 이해와 글 생성에 더 쓰인다는 것은 경험으로 알려진 사실이고, 이 장의 작은 판이 그것을 확인한 것은 아닙니다.</div>
+<div class="bridge">이 장의 다섯 도구(토큰으로 자르기, 다음 토큰 맞히기, 사전학습과 미세조정, 크기와 손실, 읽는 모델과 쓰는 모델)를 모두 보았습니다. 처음 물음으로 돌아가 묶고, 이 장이 무엇을 확인했고 무엇은 확인하지 않았는지 갈라 두겠습니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>이 장의 착지 — 글을 조각내어 다음 토큰을 맞히며 배우고, 자료를 늘려 본다</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 「모델은 글을 어떤 조각으로 읽는가」, 「사람이 정답을 달지 않았는데 무엇을 배우는가」, 「한 번 배운 모델을 다른 일에 다시 쓸 수 있는가」, 「크게 만들면 더 좋아지는가」였습니다.</p>
+<div class="bridge">네 물음에 한 줄씩 답합니다. 글은 낱말도 글자도 아닌, 자주 붙는 덩어리를 병합해 만든 조각으로 읽고, 처음 보는 말은 아는 조각으로 씁니다(§1). 정답은 글의 다음 토큰에서 스스로 얻고 손실은 ln V 에서 센 비율 쪽으로 내려갑니다(§2). 먼저 배운 표에서 출발하면 새 일의 자료가 적을 때 유리하고 그 이득의 대부분은 옛 일과 나눠 갖는 부분에서 오지만, 적은 자료로 오래 다듬으면 손실이 오릅니다(§3). 자료를 늘리면 남은 손실이 직선을 따라 내려가는 모양은 이 판에서 보았고(모델의 크기는 바꾸지 않았습니다), 큰 모델에서의 지수와 한계는 발표된 측정으로 따로 가렸습니다(§4). 마지막으로 같은 부품이 시야에 따라 읽는 모델(BERT)과 쓰는 모델(GPT)로 갈렸습니다(§5).</div>
+<p>이 장에서 만든 것이 앞에서 어떻게 이어졌는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>만든 것</th><th class="l">처음 나온 자리</th><th class="l">다시 쓰인 자리</th></tr>
+<tr><td class="l">토큰 (9장)을 낱말보다 잘게 자르는 병합 목록</td><td class="l">§1</td><td class="l">이 문법에는 쓰이지 않았습니다(§2~§5 의 어휘 19 개는 낱말째 정한 토큰)</td></tr>
+<tr><td class="l">크로스엔트로피 (3장), 소프트맥스 (8장), 한 걸음 규칙 (0장)</td><td class="l">§2</td><td class="l">§3 의 두 길, §4 의 손실, §5 의 −ln p</td></tr>
+<tr><td class="l">사전학습 표 (걸음 800)</td><td class="l">§2 의 실험 2</td><td class="l">§3 의 출발점</td></tr>
+<tr><td class="l">바닥 (ln 3 + ln 4 + ln 4) ÷ 6 = <span id="n6f1"></span>, 새 글의 바닥 (ln 3 + ln 4) ÷ 6 = <span id="n6f2"></span></td><td class="l">§2, §3</td><td class="l">§4 의 L∞, §3 의 점선</td></tr>
+<tr><td class="l">11장의 마스크 (어텐션 점수 표의 칸을 가림)</td><td class="l">11장 §4</td><td class="l">§5 의 GPT 와 BERT</td></tr>
+<tr><td class="l">11장의 어휘 점수 표 U (줄을 토큰마다의 점수로 바꾸는 표)</td><td class="l">11장 §4</td><td class="l">§2 의 다음 토큰 표</td></tr>
+</table></div>
+<p>마지막으로 이 장의 주장이 어떤 지위인지 갈라 둡니다.</p>
+<div class="tri">
+  <div><b class="h">수학적으로 따라 나오는 것</b>아무것도 모르는 모델의 손실이 ln V 인 것, 병합 한 번마다 어휘가 1 늘고 토큰 수가 줄어드는 것(이 말뭉치에서), 양쪽에 로그를 취하면 멱법칙이 직선이 되는 것, 오른쪽이 없는 이어쓰기에서 양쪽 방식을 쓸 수 없다는 것.</div>
+  <div><b class="h">사람이 정한 약속</b>병합 규칙·끝 표시·동점 처리, 다음 토큰 맞히기를 과제로 삼는 것, 크로스엔트로피, η = 4 와 η = 1, 평가를 12 문장·48 문장 전부로 하는 방식, 센 횟수에 0.1 을 더하는 평활, 이름들(언어 모델, 사전학습, 미세조정, 자기회귀, 빈칸 채우기).</div>
+  <div><b class="h">경험으로 아는 것</b>큰 모델이 정답 없는 방대한 글에서 같은 방식으로 먼저 배운다는 것, 사전학습 뒤 적은 자료의 미세조정이 널리 쓰인다는 것, 손실이 모델·자료·계산량 각각에 대해 멱법칙에 가깝다는 발표된 측정(Kaplan 외 2020, Hoffmann 외 2022), BERT 와 GPT 가 이해와 생성에 더 쓰인다는 것. 왜 이런 법칙이 성립하는지는 지금도 완전히 설명되지 않습니다.</div>
+</div>
+<p>이 장의 언어 모델은 어휘 19 개, 직전 토큰 하나만 보는 표 하나였습니다. 실제 거대 언어 모델은 수만 개의 어휘, 수십 개의 층과 수십억 개 이상의 숫자, 방대한 글 모음을 씁니다. 이 장이 보인 것은 같은 규칙(조각으로 자르고, 다음 토큰을 맞히고, 먼저 배운 것에서 출발하고, 크기와 손실의 관계를 재는 것)의 작은 판일 뿐, 큰 모델의 결과를 확인한 것이 아닙니다.</p>
+<h3>13장으로 건너가는 다리</h3>
+<p>사전학습만 마친 모델은 이어 쓰는 모델이지 질문에 답하는 모델이 아닙니다. 「서울의 수도는」 하고 물으면 이어질 만한 글을 쓸 뿐, 사람이 원하는 대로 지시를 따르게 만들려면 한 단계가 더 필요합니다. 또 §5 의 이어쓰기에서 보았듯 확률이 가장 큰 토큰만 고르면 같은 글만 나옵니다. 13장 「정렬과 프롬프트」는 지시를 따르게 다듬는 일, 확률 가운데서 고르는 방식(온도), 그리고 그럴듯하지만 틀린 말을 하는 문제를 다룹니다.</p>
+<p><a href="../../ai.html#scene=ai13_01"><b>▶ 13장 「정렬과 프롬프트」로 가기</b></a></p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수도 읽지 않습니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0012-ai11-attention-transformer.html">← 이전 (11장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../ai.html#scene=ai13_01">다음 (13장) →</a></nav>
+
+</main>
+
+<script>
+/* 인공지능 실험실 12 */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+/* 숫자 모양 : − 는 긴 부호, 아주 작은 값이 0 으로 찍히지 않게, 큰 값은 10 의 거듭제곱으로 */
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function sciS(v){var e=Math.floor(Math.log(Math.abs(v))/Math.LN10),m=v/Math.pow(10,e);return (m.toFixed(2)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('')).replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fp(v,d){return v<0?'('+fx(v,d)+')':fx(v,d);}                       /* 식 속 음수는 괄호로 */
+function fL(v,d){if(!isFinite(v))return '—';var a=Math.abs(v);if(a<1e-9)return '0';if(a<1e-4)return sciS(v);return fx(v,d===undefined?4:d);}
+function grp(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function ceilNice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e;}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다 */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl,o){o=o||{};
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=o.sx||nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=o.sy||nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-6);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function dot(x,px,py,r,fill,stroke){x.fillStyle=fill;x.beginPath();x.arc(px,py,r,0,7);x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=1.5;x.stroke();}}
+function rgb(h){h=h.trim();return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
+function hexA(h,a){var c=rgb(h);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
+function mixA(h0,h1,t,a){var c0=rgb(h0),c1=rgb(h1);return 'rgba('+Math.round(c0[0]+(c1[0]-c0[0])*t)+','+Math.round(c0[1]+(c1[1]-c0[1])*t)+','+Math.round(c0[2]+(c1[2]-c0[2])*t)+','+a+')';}
+
+/* 틀 : 높이는 폭에서 정한다 */
+function GF(id,hf){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=Math.round(hf(W,mob));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+function sig(z){return 1/(1+Math.exp(-z));}
+function tapBtns(box,names,cur,fn){var h='';names.forEach(function(n,i){h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===cur)+'">'+n+'</button>';});$(box).innerHTML=h;
+  $(box).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-i');fn(i);
+    Array.prototype.forEach.call($(box).children,function(t,j){t.setAttribute('aria-pressed',j===i);});});}
+function setPressed(box,i){Array.prototype.forEach.call($(box).children,function(t,j){t.setAttribute('aria-pressed',j===i);});}
+function fillSel(id,list,v){var h='';list.forEach(function(t,i){h+='<option value="'+i+'"'+(i===v?' selected':'')+'>'+t+'</option>';});$(id).innerHTML=h;}
+function arrow(x,ox,oy,tx,ty,col,w){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2.2;x.beginPath();x.moveTo(ox,oy);x.lineTo(tx,ty);x.stroke();
+  var an=Math.atan2(ty-oy,tx-ox),h=9;x.beginPath();x.moveTo(tx,ty);x.lineTo(tx-h*Math.cos(an-0.4),ty-h*Math.sin(an-0.4));x.lineTo(tx-h*Math.cos(an+0.4),ty-h*Math.sin(an+0.4));x.closePath();x.fill();}
+/* 점 라벨 : 겹치지 않는 자리를 찾는다 */
+
+/* ── 고정 자료 : 작은 문법이 만드는 문장 ── */
+var BOS='[시작]',EOS='[끝]';
+var SUBJ=['나는','동생은','친구는'],OBJ=['밥을','빵을','책을','노래를'],PL=['학교에','집에','시장에','공원에'];
+var V1M={'밥을':'먹고','빵을':'먹고','책을':'읽고','노래를':'부르고'},FIN={'학교에':'간다','집에':'온다','시장에':'간다','공원에':'논다'};
+var TOK=[BOS].concat(SUBJ,OBJ,['먹고','읽고','부르고'],PL,['간다','온다','논다'],[EOS]);
+var V=TOK.length,IX={};TOK.forEach(function(t,i){IX[t]=i;});
+function sent(s,o,p){return [BOS,s,o,V1M[o],p,FIN[p],EOS];}
+var ALL=[];SUBJ.forEach(function(s){OBJ.forEach(function(o){PL.forEach(function(p){ALL.push(sent(s,o,p));});});});
+var NPAIR=6;                                    /* 한 문장에서 맞히는 자리 수 */
+function lcg(seed){var s=seed>>>0;return function(){s=(Math.imul(1664525,s)+1013904223)>>>0;return s>>>8;};}
+function gen(n,seed){var g=lcg(seed),out=[],i;for(i=0;i<n;i++){var a=g()%3,b=g()%4,c=g()%4;out.push(sent(SUBJ[a],OBJ[b],PL[c]));}return out;}
+var PRE=gen(200,7);                              /* 사전학습 글 모음 200 문장 */
+var FLOOR=(Math.log(3)+2*Math.log(4))/NPAIR;     /* 문법의 바닥 : 고르는 자리 셋의 불확실성 */
+/* 점수표 : V×V 한 줄 배열. 행 = 직전 토큰, 열 = 다음 토큰 */
+function zeros(){var w=[],i;for(i=0;i<V*V;i++)w.push(0);return w;}
+function cntOf(sents){var c=zeros();sents.forEach(function(s){var i;for(i=0;i<s.length-1;i++)c[IX[s[i]]*V+IX[s[i+1]]]++;});return c;}
+function rowSums(c){var r=[],a,b,s;for(a=0;a<V;a++){s=0;for(b=0;b<V;b++)s+=c[a*V+b];r.push(s);}return r;}
+function smax(W,a,p){var m=-1e18,b,z=0;for(b=0;b<V;b++)if(W[a*V+b]>m)m=W[a*V+b];for(b=0;b<V;b++){p[b]=Math.exp(W[a*V+b]-m);z+=p[b];}for(b=0;b<V;b++)p[b]/=z;return p;}
+function gd(C,RS,W,eta,steps){var N=0,a,b,st,p=[];RS.forEach(function(v){N+=v;});
+  for(st=0;st<steps;st++)for(a=0;a<V;a++){var ca=RS[a];if(!ca)continue;smax(W,a,p);for(b=0;b<V;b++)W[a*V+b]-=eta*(ca*p[b]-C[a*V+b])/N;}}
+function lossC(C,RS,W){var N=0,L=0,a,b,p=[];RS.forEach(function(v){N+=v;});
+  for(a=0;a<V;a++){if(!RS[a])continue;smax(W,a,p);for(b=0;b<V;b++)if(C[a*V+b])L-=C[a*V+b]*Math.log(p[b]);}return L/N;}
+function lossSents(W,sents){var L=0,n=0,p=[],a=-1,i,s;sents.forEach(function(se){for(i=0;i<se.length-1;i++){var r=IX[se[i]],t=IX[se[i+1]];smax(W,r,p);L-=Math.log(p[t]);n++;}});return L/n;}
+function lossOpt(C,RS){var N=0,L=0,a,b;RS.forEach(function(v){N+=v;});for(a=0;a<V;a++)for(b=0;b<V;b++)if(C[a*V+b])L-=C[a*V+b]*Math.log(C[a*V+b]/RS[a]);return L/N;}
+
+/* ── §2 의 걸음 수 목록과 사전학습 ── */
+var STEPS=[0,1,2,3,5,8,12,20,30,50,80,120,200,300,500,800,1200],ETA=4;
+var CP=cntOf(PRE),RP=rowSums(CP),NP=RP.reduce(function(a,b){return a+b;},0);
+var SNAP=[],LS=[];(function(){var W=zeros(),done=0;STEPS.forEach(function(t){gd(CP,RP,W,ETA,t-done);done=t;SNAP.push(W.slice());LS.push(lossC(CP,RP,W));});})();
+var LOPT=lossOpt(CP,RP),LNV=Math.log(V);
+var IPRE=STEPS.indexOf(800),WPRE=SNAP[IPRE];
+
+/* ── BPE (§1) ── */
+var BW=[['low',5],['lower',2],['newest',6],['widest',3]],BEND='·';
+var BCH=(function(){var m={};BW.forEach(function(w){w[0].split('').forEach(function(c){m[c]=1;});});m[BEND]=1;return Object.keys(m).sort();})();
+function pairCount(seqs){var d={},order=[];seqs.forEach(function(s,wi){var f=BW[wi][1],i;for(i=0;i<s.length-1;i++){var k=s[i]+'\u0001'+s[i+1];if(!(k in d)){d[k]=0;order.push(k);}d[k]+=f;}});return {d:d,order:order};}
+function mergeSeq(s,a,b){var t=[],i=0;while(i<s.length){if(i<s.length-1&&s[i]===a&&s[i+1]===b){t.push(a+b);i+=2;}else{t.push(s[i]);i++;}}return t;}
+var BM=[],BS=[];(function(){var seqs=BW.map(function(w){return w[0].split('').concat([BEND]);});BS.push(seqs.map(function(s){return s.slice();}));
+  while(true){var pc=pairCount(seqs);if(!pc.order.length)break;var best=pc.order[0];pc.order.forEach(function(k){if(pc.d[k]>pc.d[best])best=k;});
+    var ab=best.split('\u0001');BM.push({a:ab[0],b:ab[1],n:pc.d[best]});seqs=seqs.map(function(s){return mergeSeq(s,ab[0],ab[1]);});BS.push(seqs.map(function(s){return s.slice();}));}})();
+var NM=BM.length;
+function bpeTok(word,k){var s=word.split('').concat([BEND]),i;for(i=0;i<k;i++)s=mergeSeq(s,BM[i].a,BM[i].b);return s;}
+function bpeTotal(k){var t=0;BW.forEach(function(w,i){t+=BS[k][i].length*w[1];});return t;}
+function bpeTotal2(k){var t=0;BW.forEach(function(w){t+=bpeTok(w[0],k).length*w[1];});return t;}
+var BYT=(function(){var o={};['학','교','학교'].forEach(function(s){o[s]=Array.prototype.slice.call(new TextEncoder().encode(s));});return o;})();
+function hex2(n){var h=n.toString(16).toUpperCase();return h.length<2?'0'+h:h;}
+
+/* ── §3 : 미세조정 과제 문법 ── */
+var TPV={'먹고':'집에','읽고':'학교에','부르고':'공원에'};
+var TALL=[];SUBJ.forEach(function(s){OBJ.forEach(function(o){var v=V1M[o],p=TPV[v];TALL.push([BOS,s,o,v,p,FIN[p],EOS]);});});
+var TFIRST=[6,11,0];                            /* 처음 세 문장 : 세 규칙(먹고·읽고·부르고)이 하나씩, 세 주어가 모두 */
+var TORD=(function(){var o=[],i;for(i=0;i<TALL.length;i++)if(TFIRST.indexOf(i)<0)o.push(i);var g=lcg(11);for(i=o.length-1;i>0;i--){var j=g()%(i+1),t=o[i];o[i]=o[j];o[j]=t;}return TFIRST.concat(o);})();
+var FFLOOR=(Math.log(3)+Math.log(4))/NPAIR,FETA=1,FMAX=400,FSTEP=10;
+var FCACHE={},RULEPOS=3;                        /* 규칙이 바뀐 자리 = 첫째 동사 → 장소 (한 문장의 네 번째 자리) */
+/* 평가 열두 문장을 자리별로 가른다 : 규칙 자리 / 나머지 / 학습 문장에 없던 토큰이 낀 자리 */
+function lossSplit(W,sents,seen){var p=[],a=0,an=0,r=0,rn=0,o=0,on=0,sL=0,sN=0,uN=0,i;
+  sents.forEach(function(se){for(i=0;i<se.length-1;i++){var x=IX[se[i]],y=IX[se[i+1]];smax(W,x,p);var l=-Math.log(p[y]);a+=l;an++;
+    if(i===RULEPOS){r+=l;rn++;}else{o+=l;on++;}
+    if(seen[se[i]]&&seen[se[i+1]]){sL+=l;sN++;}else uN++;}});
+  return {all:a/an,rule:r/rn,oth:o/on,seenL:sN?sL/sN:NaN,seenN:sN,unseenN:uN,ruleN:rn,othN:on};}
+function ftCurves(n){if(FCACHE[n])return FCACHE[n];var sents=[],i,seen={};for(i=0;i<n;i++)sents.push(TALL[TORD[i]]);sents.forEach(function(se){se.forEach(function(t){seen[t]=1;});});
+  var C=cntOf(sents),R=rowSums(C),Ws=zeros(),Wp=WPRE.slice(),xs=[lossSplit(Ws,TALL,seen)],xp=[lossSplit(Wp,TALL,seen)],cs=[xs[0].all],cp=[xp[0].all],t;
+  for(t=FSTEP;t<=FMAX;t+=FSTEP){gd(C,R,Ws,FETA,FSTEP);gd(C,R,Wp,FETA,FSTEP);var a=lossSplit(Ws,TALL,seen),b=lossSplit(Wp,TALL,seen);xs.push(a);xp.push(b);cs.push(a.all);cp.push(b.all);}
+  return (FCACHE[n]={sents:sents,cs:cs,cp:cp,xs:xs,xp:xp});}
+/* 학습 문장을 다르게 골라도 결론이 같은가 : n 개를 고르는 서로 다른 방법 최대 40 가지(고정된 규칙으로 뽑음) */
+var RCACHE={};
+function subsetsOf(n){var seen={},out=[],g=lcg(31),tries=0;
+  while(out.length<40&&tries<600){tries++;var a=[],i;for(i=0;i<12;i++)a.push(i);for(i=11;i>0;i--){var j=g()%(i+1),t=a[i];a[i]=a[j];a[j]=t;}
+    var pick=a.slice(0,n).sort(function(p,q){return p-q;}),key=pick.join(',');if(!seen[key]){seen[key]=1;out.push(pick);}}
+  return out;}
+function robust(n){if(RCACHE[n])return RCACHE[n];var subs=subsetsOf(n),K=FMAX/FSTEP+1,wins=[],gap=[],t;for(t=0;t<K;t++){wins.push(0);gap.push(0);}
+  subs.forEach(function(sb){var sents=sb.map(function(i){return TALL[i];}),C=cntOf(sents),R=rowSums(C),Ws=zeros(),Wp=WPRE.slice();
+    for(t=0;t<K;t++){if(t>0){gd(C,R,Ws,FETA,FSTEP);gd(C,R,Wp,FETA,FSTEP);}var a=lossSents(Ws,TALL),b=lossSents(Wp,TALL);if(b<a)wins[t]++;gap[t]+=a-b;}});
+  return (RCACHE[n]={k:subs.length,wins:wins,gap:gap.map(function(v){return v/subs.length;})});}
+
+/* ── §4 : 자료를 늘리며 재기 ── */
+var SIZES=[2,4,8,16,32,64,128,256,512,1024,2048],NSEED=20,SALPHA=0.1;
+function smoothLossAll(C,RS,alpha){var L=0,s,i;for(s=0;s<ALL.length;s++)for(i=0;i<ALL[s].length-1;i++){var a=IX[ALL[s][i]],b=IX[ALL[s][i+1]];L-=Math.log((C[a*V+b]+alpha)/(RS[a]+alpha*V));}return L/(ALL.length*NPAIR);}
+var SC=SIZES.map(function(n){var sum=0,sd;for(sd=1;sd<=NSEED;sd++){var C=cntOf(gen(n,1000*sd+n));sum+=smoothLossAll(C,rowSums(C),SALPHA);}var m=sum/NSEED;return {n:n,L:m,ex:m-FLOOR};});
+function fitLine(st){var xs=[],ys=[],i;for(i=st;i<SC.length;i++){xs.push(Math.log(SC[i].n)/Math.LN10);ys.push(Math.log(SC[i].ex)/Math.LN10);}
+  var mx=0,my=0;xs.forEach(function(v){mx+=v;});ys.forEach(function(v){my+=v;});mx/=xs.length;my/=ys.length;var sxy=0,sxx=0;
+  for(i=0;i<xs.length;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx);}
+  var sl=sxy/sxx,ic=my-sl*mx,dev=0;for(i=0;i<xs.length;i++)dev=Math.max(dev,Math.abs(ys[i]-(ic+sl*xs[i])));
+  return {sl:sl,ic:ic,dev:dev,x0:xs[0]};}
+
+/* ── §5 : 왼쪽만 보기 / 양쪽 보기 ── */
+var BA=0.1,B2={},B1={},B3={},B3T={};
+(function(){PRE.forEach(function(s){var i;for(i=0;i<s.length-1;i++){var k=s[i]+'|'+s[i+1];B2[k]=(B2[k]||0)+1;B1[s[i]]=(B1[s[i]]||0)+1;}
+  for(i=1;i<s.length-1;i++){var k3=s[i-1]+'|'+s[i]+'|'+s[i+1];B3[k3]=(B3[k3]||0)+1;var kt=s[i-1]+'|'+s[i+1];B3T[kt]=(B3T[kt]||0)+1;}});})();
+function pLeft(l){var o=[],d=(B1[l]||0)+BA*V,j;for(j=0;j<V;j++)o.push(((B2[l+'|'+TOK[j]]||0)+BA)/d);return o;}
+function pBoth(l,r){var o=[],d=(B3T[l+'|'+r]||0)+BA*V,j;for(j=0;j<V;j++)o.push(((B3[l+'|'+TOK[j]+'|'+r]||0)+BA)/d);return o;}
+var BPOS=(function(){var o=[],pos,s;for(pos=1;pos<=5;pos++){var a=0,b=0;for(s=0;s<ALL.length;s++){var se=ALL[s],y=IX[se[pos]];a-=Math.log(pLeft(se[pos-1])[y]);b-=Math.log(pBoth(se[pos-1],se[pos+1])[y]);}o.push({l:a/ALL.length,b:b/ALL.length});}return o;})();
+var BTOT={l:0,b:0};BPOS.forEach(function(r){BTOT.l+=r.l/5;BTOT.b+=r.b/5;});
+function argmax(p){var m=0,j;for(j=1;j<p.length;j++)if(p[j]>p[m]+1e-12)m=j;return m;}
+
+/* 그래프 틀 : 눈금 위치와 글자를 직접 받는다 */
+function Frame(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xt,yt,xl,yl){var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.lineWidth=1;x.textBaseline='alphabetic';
+  xt.forEach(function(t){var px=P.X(t[0]);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(t[1],px,T+Ht+fs+4);});
+  yt.forEach(function(t){var py=P.Y(t[0]);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(t[1],L-6,py+fs*0.35);});
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.strokeRect(L,T,Wd,Ht);x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-6);return P;}
+var x=null;   /* Frame 이 쓰는 현재 그림판 (각 draw 가 지정) */
+function hline(P,v,col,txt,fs,dash,side){var py=P.Y(v);x.save();x.strokeStyle=col;x.lineWidth=1.4;if(dash)x.setLineDash([5,4]);x.beginPath();x.moveTo(P.L,py);x.lineTo(P.L+P.W,py);x.stroke();x.restore();
+  if(txt){x.fillStyle=col;x.font=fs+'px '+FONT;x.textAlign=side==='l'?'left':'right';x.fillText(txt,side==='l'?P.L+6:P.L+P.W-6,side==='rb'?py+fs+4:py-5);}}
+function chip(t,cls,sty){return '<span class="tk'+(cls?' '+cls:'')+'"'+(sty?' style="'+sty+'"':'')+'>'+t+'</span>';}
+
+/* ── 실험 1 : BPE ── */
+var L1DEF={k:0,w:0},L1W=['lowest','newer','wider','tower'];
+function L1calc(k,wi){var wd=L1W[wi],tk=bpeTok(wd,k);return {k:k,vocab:BCH.length+k,tot:bpeTotal(k),tot2:bpeTotal2(k),wd:wd,tk:tk,sets:BS[k]};}
+function L1draw(){var k=val('s1k'),wi=+$('sel1').value;out('s1ko',String(k));var R=L1calc(k,wi);
+  var cur=k>0?BM[k-1].a+BM[k-1].b:'';var h='';
+  BW.forEach(function(w,i){h+='<div class="cc"><b>'+w[0]+' <small>× '+w[1]+'</small></b><span class="tks">'+R.sets[i].map(function(t){return chip(t,t===cur?'new':'');}).join('')+'</span></div>';});
+  rd('l1words',h);
+  var m='';BM.forEach(function(mm,i){m+='<span class="mg'+(i+1===k?' cur':(i<k?' done':''))+'">'+(i+1)+'. '+mm.a+' + '+mm.b+' → '+mm.a+mm.b+' <small>('+mm.n+'번)</small></span>';});rd('l1merges',m);
+  rd('l1test','<b>처음 보는 말 「'+R.wd+'」</b> 는 이 말뭉치에 없는 낱말입니다. 지금까지 만든 병합 '+k+' 개를 순서대로 적용하면 <span class="tks">'+R.tk.map(function(t){return chip(t,'');}).join('')+'</span> ('+R.tk.length+' 조각)');
+  var g=GF('cv1',function(W,mob){return mob?Math.round(W*0.9):Math.round(W*0.42);});x=g.x;var c=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=46,T=24,Wd=W-L-18,Ht=H-T-fs*2-22;
+  var P=Frame(x,c,L,T,Wd,Ht,0,NM,0,100,fs,[0,3,6,9,12,15].map(function(v){return [v,String(v)];}),[0,25,50,75,100].map(function(v){return [v,String(v)];}),'병합 횟수 k','개수');
+  var i;x.lineWidth=2.4;x.strokeStyle=c.f;x.beginPath();for(i=0;i<=NM;i++){var px=P.X(i),py=P.Y(bpeTotal(i));if(i===0)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();
+  x.strokeStyle=c.r;x.beginPath();for(i=0;i<=NM;i++){var qx=P.X(i),qy=P.Y(BCH.length+i);if(i===0)x.moveTo(qx,qy);else x.lineTo(qx,qy);}x.stroke();
+  dot(x,P.X(k),P.Y(R.tot),6,c.f,c.card);dot(x,P.X(k),P.Y(R.vocab),6,c.r,c.card);
+  x.font='bold '+fs+'px '+FONT;x.fillStyle=c.f;x.textAlign='left';x.fillText('말뭉치 토큰 수',P.X(1.2),P.Y(88));x.fillStyle=c.r;x.fillText('어휘 크기',P.X(8.4),P.Y(36));
+  rd('r1','<div class="row"><span>어휘 크기 <b>'+R.vocab+'</b> = 처음 글자 '+BCH.length+' 개 + 병합 '+k+' 개</span><span>말뭉치 토큰 수 <b>'+R.tot+'</b> (처음 '+bpeTotal(0)+')</span><span>한 낱말(끝 표시 포함)을 이루는 조각 평균 <b>'+fx(R.tot/16,2)+'</b> 개 (낱말 16 번 기준)</span></div>'
+    +'<div class="row"><span>같은 수를 병합 규칙으로 말뭉치 낱말마다 다시 쪼개어 센 값 <b>'+R.tot2+'</b> (계산 점검 '+(R.tot===R.tot2?'일치':'불일치')+')</span></div>');}
+function L1reset(){$('s1k').value=L1DEF.k;$('sel1').value=L1DEF.w;L1draw();}
+
+/* ── 실험 2 : 다음 토큰 맞히기 ── */
+var CTXS=TOK.filter(function(t){return t!==EOS;}),L2DEF={c:1,i:0};
+var EXS=sent('나는','밥을','학교에');
+function L2calc(ci,si){var W=SNAP[si],a=IX[CTXS[ci]],p=smax(W,a,[]),RSa=RP[a],fr=[],b,mx=0,rest=0,restF=0;
+  var items=[];for(b=0;b<V;b++){fr.push(CP[a*V+b]/RSa);mx=Math.max(mx,Math.abs(p[b]-fr[b]));if(CP[a*V+b]>0)items.push({t:TOK[b],p:p[b],f:fr[b]});else rest+=p[b];}
+  /* 수치 기울기 점검 : 첫 비어 있지 않은 칸 */
+  var bb=0;for(b=0;b<V;b++)if(CP[a*V+b]>0){bb=b;break;}
+  var ana=(RSa*p[bb]-CP[a*V+bb])/NP,h=0.001,Wp=W.slice(),Wm=W.slice();Wp[a*V+bb]+=h;Wm[a*V+bb]-=h;var num=(lossC(CP,RP,Wp)-lossC(CP,RP,Wm))/(2*h);
+  var ex=[],i,sl=0;for(i=0;i<EXS.length-1;i++){var pp=smax(W,IX[EXS[i]],[])[IX[EXS[i+1]]];ex.push({x:EXS[i],y:EXS[i+1],p:pp,nl:-Math.log(pp)});sl+=-Math.log(pp);}
+  return {items:items,rest:rest,mx:mx,loss:LS[si],ana:ana,num:num,cell:TOK[a]+'→'+TOK[bb],ex:ex,exl:sl/ex.length,step:STEPS[si],cnt:RSa,pcell:p[bb],ccell:CP[a*V+bb]};}
+function L2draw(){var ci=+$('sel2').value,si=val('s2');out('s2o',String(STEPS[si]));var R=L2calc(ci,si);
+  var g=GF('cv2',function(W,mob){return mob?Math.round(W*1.5):Math.round(W*0.5);});x=g.x;var c=g.col,W=g.W,H=g.H,fs=g.fs;
+  var leftW=g.mob?W:Math.round(W*0.5),i;
+  /* 막대 */
+  var bars=R.items.slice();bars.push({t:'그 밖의 토큰',p:R.rest,f:0});
+  x.font='bold '+fs+'px '+FONT;x.fillStyle=c.ink;x.textAlign='left';x.fillText('「'+CTXS[ci]+'」 다음에 올 토큰의 확률',8,fs+4);
+  var top=fs+16,rh=Math.min(34,Math.round((g.mob?H*0.42:H-top-10)/bars.length)),lw=Math.round(Math.min(110,leftW*0.28)),bw=leftW-lw-70;
+  bars.forEach(function(b,j){var y0=top+j*rh;x.font=fs+'px '+FONT;x.fillStyle=c.ink;x.textAlign='right';x.fillText(b.t,lw-6,y0+rh*0.62);
+    x.fillStyle=c.gr;x.fillRect(lw,y0+4,bw,rh-10);x.fillStyle=c.f;x.fillRect(lw,y0+4,Math.max(1,bw*b.p),rh-10);
+    if(b.f>0){var tx=lw+bw*b.f;x.strokeStyle=c.r;x.lineWidth=2.4;x.beginPath();x.moveTo(tx,y0+1);x.lineTo(tx,y0+rh-3);x.stroke();}
+    x.fillStyle=c.ink;x.textAlign='left';x.fillText(fx(b.p,3),lw+bw+6,y0+rh*0.62);});
+  x.fillStyle=c.r;x.textAlign='left';x.font=fs+'px '+FONT;x.fillText('주황 세로선 = 글 모음에서 센 비율',8,top+bars.length*rh+fs+4);
+  /* 손실 곡선 */
+  var L,T,Wd,Ht;if(g.mob){L=46;T=Math.round(H*0.50)+fs+8;Wd=W-L-16;Ht=H-T-fs*2-18;}else{L=leftW+50;T=fs+24;Wd=W-L-16;Ht=H-T-fs*2-18;}
+  var P=Frame(x,c,L,T,Wd,Ht,0,STEPS.length-1,0,3.2,fs,[0,4,8,12,16].map(function(v){return [v,String(STEPS[v])];}),[0,1,2,3].map(function(v){return [v,String(v)];}),'학습 걸음 수','손실');
+  hline(P,LNV,c.bad,'모름 : ln '+V+' = '+fx(LNV,3),fs,true,'r');hline(P,LOPT,c.good,'센 비율의 손실 '+fx(LOPT,3),fs,true,'l');
+  x.lineWidth=2.4;x.strokeStyle=c.f;x.beginPath();LS.forEach(function(v,i2){var px=P.X(i2),py=P.Y(v);if(i2===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();
+  LS.forEach(function(v,i2){dot(x,P.X(i2),P.Y(v),3,c.f);});dot(x,P.X(si),P.Y(R.loss),7,c.d,c.card);
+  var tb='<table class="mini"><tr><th class="l">읽은 토큰 x</th><th class="l">정답 y</th><th>p</th><th>−ln p</th></tr>';
+  R.ex.forEach(function(e){tb+='<tr><td class="l">'+e.x+'</td><td class="l">'+e.y+'</td><td>'+fx(e.p,3)+'</td><td>'+fx(e.nl,3)+'</td></tr>';});
+  tb+='<tr><td class="l" colspan="3">이 문장의 평균 (여섯 자리)</td><td><b>'+fx(R.exl,3)+'</b></td></tr></table>';
+  var okG=Math.abs(R.ana-R.num)<1e-6,okF=R.mx<=0.02;
+  rd('r2','<div class="row"><span>걸음 <b>'+R.step+'</b> 에서 글 모음 전체(문장 200 개, 맞히는 자리 '+NP+' 개)의 평균 손실 <b>'+fx(R.loss,4)+'</b></span><span>아무것도 모를 때 ln '+V+' = <b>'+fx(LNV,4)+'</b></span><span>센 비율로 만든 최저 <b>'+fx(LOPT,4)+'</b></span></div>'
+    +'<div class="row"><span>「'+CTXS[ci]+'」 줄에서 모델 확률과 센 비율의 최대 차 <b>'+fx(R.mx,4)+'</b> (기준 0.02 이하) '+ok(okF)+'</span><span>이 맥락은 글 모음에서 '+R.cnt+' 번 나왔습니다</span></div>'
+    +'<div class="row"><span>기울기 점검 · 칸 「'+R.cell+'」 의 식 값 <b>'+fx(R.ana,6)+'</b> = ('+R.cnt+' × '+fx(R.pcell,4)+' − '+R.ccell+') ÷ '+NP+' / 조금 올리고 내려 잰 값 <b>'+fx(R.num,6)+'</b> (차가 0.000001 미만이어야 함) '+ok(okG)+'</span></div>'
+    +'<div class="tbwrap">'+tb+'</div>');}
+function L2reset(){$('sel2').value=L2DEF.c;$('s2').value=L2DEF.i;L2draw();}
+
+/* ── 실험 3 : 사전학습에서 출발해 미세조정 ── */
+var L3DEF={n:3,t:50};
+function L3draw(){var n=val('s3n'),t=val('s3t');out('s3no',String(n));out('s3to',String(t));var R=ftCurves(n),ti=t/FSTEP,a=R.cs[ti],b=R.cp[ti],a0=R.cs[0],b0=R.cp[0];
+  rd('l3sents',R.sents.map(function(s){return chip(s.slice(1,6).join(' '),'');}).join(''));
+  var g=GF('cv3',function(W,mob){return mob?Math.round(W*0.85):Math.round(W*0.42);});x=g.x;var c=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=46,T=26,Wd=W-L-18,Ht=H-T-fs*2-22;
+  var P=Frame(x,c,L,T,Wd,Ht,0,FMAX,0,3.2,fs,[0,100,200,300,400].map(function(v){return [v,String(v)];}),[0,1,2,3].map(function(v){return [v,String(v)];}),'미세조정 걸음 수','12 문장 평균 손실');
+  hline(P,FFLOOR,c.r,'새 글의 바닥 '+fx(FFLOOR,3),fs,true,'rb');
+  function cur(arr,col){x.lineWidth=2.4;x.strokeStyle=col;x.beginPath();arr.forEach(function(v,i){var px=P.X(i*FSTEP),py=P.Y(v);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();}
+  cur(R.cs,c.b);cur(R.cp,c.f);
+  x.strokeStyle=c.d;x.lineWidth=1.4;x.setLineDash([4,4]);x.beginPath();x.moveTo(P.X(t),P.T);x.lineTo(P.X(t),P.T+P.H);x.stroke();x.setLineDash([]);
+  dot(x,P.X(t),P.Y(a),6,c.b,c.card);dot(x,P.X(t),P.Y(b),6,c.f,c.card);
+  var dd=a-b,cmp=Math.abs(dd)<0.0005?'두 값이 같습니다':(dd>0?'사전학습에서 출발한 쪽이 '+fx(dd,3)+' 낮습니다':'처음부터 쪽이 '+fx(-dd,3)+' 낮습니다');
+  var mv=b-b0,mvs=Math.abs(mv)<0.0005?'걸음 0 과 같습니다':(mv<0?'걸음 0 보다 '+fx(-mv,3)+' 내려갔습니다':'걸음 0 보다 '+fx(mv,3)+' 올라갔습니다');
+  var xa=R.xs[ti],xb=R.xp[ti],RB=robust(n);
+  function two(){var sa=(xa.unseenN?fx(xa.seenL,3):'—'),sb=(xb.unseenN?fx(xb.seenL,3):'—');
+    return '<div class="tbwrap"><table class="mini"><tr><th class="l">열두 문장 72 자리를 둘로 가르면 (평균 −ln p)</th><th>처음부터</th><th>사전학습에서 출발</th></tr>'
+     +'<tr><td style="text-align:left">규칙이 바뀐 자리 (첫째 동사 → 장소, '+xa.ruleN+' 자리)</td><td>'+fx(xa.rule,3)+'</td><td>'+fx(xb.rule,3)+'</td></tr>'
+     +'<tr><td style="text-align:left">나머지 다섯 자리 ('+xa.othN+' 자리, 규칙이 그대로인 자리)</td><td>'+fx(xa.oth,3)+'</td><td>'+fx(xb.oth,3)+'</td></tr>'
+     +'<tr><td style="text-align:left">학습 문장에 없던 토큰이 낀 '+xa.unseenN+' 자리를 뺀 '+xa.seenN+' 자리</td><td>'+sa+'</td><td>'+sb+'</td></tr></table></div>';}
+  rd('r3','<div class="row"><span>미세조정 문장 <b>'+n+'</b> 개 · 걸음 <b>'+t+'</b></span><span>처음부터 학습한 다음 토큰 표 <b>'+fx(a,3)+'</b></span><span>사전학습에서 출발한 다음 토큰 표 <b>'+fx(b,3)+'</b></span></div>'
+   +'<div class="row"><span>이 걸음에서 '+cmp+'</span></div><div class="row"><span>사전학습에서 출발한 쪽은 '+mvs+' (걸음 0 에서 '+fx(b0,3)+')</span><span>처음부터 쪽의 걸음 0 은 아무것도 모를 때 ln '+V+' = '+fx(a0,3)+'</span></div>'
+   +two()
+   +'<div class="row"><span>학습 문장을 다르게 골라도? 열두 문장에서 '+n+' 개를 고르는 서로 다른 '+RB.k+' 가지 가운데 이 걸음에서 사전학습에서 출발한 쪽이 더 낮았던 경우 <b>'+RB.wins[ti]+'</b> 가지, 평균 격차(처음부터 − 사전학습) <b>'+fx(RB.gap[ti],3)+'</b></span></div>');}
+function L3reset(){$('s3n').value=L3DEF.n;$('s3t').value=L3DEF.t;L3draw();}
+
+/* ── 실험 4 : 자료를 늘리며 재기 ── */
+var L4DEF={st:3,pt:6};
+function L4draw(){var st=val('s4s'),pt=val('s4p'),F=fitLine(st),p=SC[pt];out('s4so',String(SIZES[st]));out('s4po',String(SIZES[pt]));
+  var g=GF('cv4',function(W,mob){return mob?Math.round(W*1.45):Math.round(W*0.5);});x=g.x;var c=g.col,W=g.W,H=g.H,fs=g.fs;
+  var lx0=Math.log(SIZES[0])/Math.LN10-0.1,lx1=Math.log(SIZES[SIZES.length-1])/Math.LN10+0.1;
+  var xt=[2,8,32,128,512,2048].map(function(n){return [Math.log(n)/Math.LN10,String(n)];});
+  var wA,hA,L1,T1,L2,T2;if(g.mob){wA=W-60;hA=Math.round(H*0.4);L1=46;T1=24;L2=46;T2=T1+hA+fs*2+46;}else{wA=Math.round(W*0.5)-70;hA=H-24-fs*2-20;L1=46;T1=24;L2=Math.round(W*0.5)+34;T2=24;}
+  var PA=Frame(x,c,L1,T1,wA,hA,lx0,lx1,0.5,2.4,fs,xt,[0.5,1,1.5,2].map(function(v){return [v,String(v)];}),'문장 수 n (로그 눈금)','손실 L');
+  hline(PA,FLOOR,c.good,'바닥 '+fx(FLOOR,3),fs,true,'rb');
+  x.strokeStyle=c.f;x.lineWidth=2.2;x.beginPath();SC.forEach(function(s,i){var px=PA.X(Math.log(s.n)/Math.LN10),py=PA.Y(s.L);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();
+  SC.forEach(function(s,i){dot(x,PA.X(Math.log(s.n)/Math.LN10),PA.Y(s.L),i===pt?7:4,i===pt?c.d:c.f,i===pt?c.card:null);});
+  var wB=g.mob?wA:W-L2-16,hB=g.mob?hA:hA;
+  var yt=[-3,-2,-1,0].map(function(v){return [v,'10'+String(v).replace('-','⁻')];});
+  var PB=Frame(x,c,L2,T2,wB,hB,lx0,lx1,-3,0.5,fs,xt,yt,'문장 수 n (로그 눈금)','남은 손실 L − 바닥 (로그 눈금)');
+  x.strokeStyle=c.b;x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();var xa=F.x0,xb=Math.log(SIZES[SIZES.length-1])/Math.LN10;x.moveTo(PB.X(xa),PB.Y(F.ic+F.sl*xa));x.lineTo(PB.X(xb),PB.Y(F.ic+F.sl*xb));x.stroke();x.setLineDash([]);
+  SC.forEach(function(s,i){var lx=Math.log(s.n)/Math.LN10,ly=Math.log(s.ex)/Math.LN10;dot(x,PB.X(lx),PB.Y(ly),i===pt?7:4,i<st?c.soft:(i===pt?c.d:c.f),i===pt?c.card:null);});
+  
+  rd('r4','<div class="row"><span>문장 수 <b>'+p.n+'</b> (토큰 '+(p.n*7)+' 개) 에서 손실 L <b>'+fx(p.L,4)+'</b></span><span>바닥 <b>'+fx(FLOOR,4)+'</b></span><span>남은 손실 <b>'+fx(p.ex,4)+'</b></span><span>남은 손실 × 문장 수 <b>'+fx(p.ex*p.n,2)+'</b></span></div>'
+   +'<div class="row"><span>n = '+SIZES[st]+' 이상 점에 맞춘 직선의 기울기 <b>'+fx(F.sl,2)+'</b></span><span>문장 수가 10 배가 될 때 남은 손실은 <b>'+fx(Math.pow(10,F.sl),3)+'</b> 배</span><span>점이 직선에서 벗어난 최대 폭 (log10 눈금) <b>'+fx(F.dev,3)+'</b></span></div>');}
+function L4reset(){$('s4s').value=L4DEF.st;$('s4p').value=L4DEF.pt;L4draw();}
+
+/* ── 실험 5 : 왼쪽만 보기 / 양쪽 보기 ── */
+var L5DEF={s:0,pos:2},L5POS=2,L5SEQ=[BOS],L5P=[];
+function L5names(){return ['주어','목적어','첫째 동사','장소','끝 동사'];}
+function L5calc(si,pos){var se=ALL[si],y=IX[se[pos]],pl=pLeft(se[pos-1]),pb=pBoth(se[pos-1],se[pos+1]);
+  function top(p){var o=p.map(function(v,j){return {j:j,p:v};});o.sort(function(a,b){return (b.p-a.p)||(a.j-b.j);});return o.slice(0,5);}
+  return {se:se,y:y,pl:pl,pb:pb,tl:top(pl),tb:top(pb)};}
+function L5draw(){var si=+$('sel5').value,pos=L5POS;var R=L5calc(si,pos);
+  var nm=L5names();tapBtns('b5pos',R.se.slice(1,6).map(function(t,i){return nm[i]+' 「'+t+'」';}),pos-1,function(i){L5POS=i+1;L5draw();});
+  var sen=R.se.map(function(t,i){return i===pos?chip('[빈칸]','blank'):chip(t,(i===0||i===6)?'sp':'');}).join('');
+  rd('l5sent','<b>이 문장</b><span class="tks">'+sen+'</span><small>정답은 「'+TOK[R.y]+'」, 이 자리의 왼쪽 토큰은 「'+R.se[pos-1]+'」, 오른쪽 토큰은 「'+R.se[pos+1]+'」입니다.</small>');
+  var g=GF('cv5',function(W,mob){var f=Math.max(11,Math.min(13,W/46)),ph=Math.round(f+162);return mob?2*ph+28:ph+12;});x=g.x;var c=g.col,W=g.W,H=g.H,fs=g.fs;
+  var half=g.mob?W:Math.round(W/2),i,PH=Math.round(fs+162);
+  function panel(ox,oy,ww,title,col,top){x.font='bold '+fs+'px '+FONT;x.fillStyle=col;x.textAlign='left';x.fillText(title,ox+8,oy+fs+2);
+    var rh=30,lw=Math.min(90,ww*0.27),bw=ww-lw-70;
+    top.forEach(function(t,j){var y0=oy+fs+12+j*rh;x.font=fs+'px '+FONT;x.fillStyle=t.j===R.y?c.d:c.ink;x.textAlign='right';x.fillText(TOK[t.j],ox+lw,y0+rh*0.6);
+      x.fillStyle=c.gr;x.fillRect(ox+lw+6,y0+3,bw,rh-8);x.fillStyle=t.j===R.y?c.d:col;x.fillRect(ox+lw+6,y0+3,Math.max(1,bw*t.p),rh-8);
+      x.fillStyle=c.ink;x.textAlign='left';x.fillText(fx(t.p,3),ox+lw+bw+10,y0+rh*0.6);});}
+  panel(0,0,half,'왼쪽 토큰만 보고 맞히기 (1등부터 5등)',c.b,R.tl);
+  panel(g.mob?0:half,g.mob?PH+16:0,half,'양쪽 토큰을 보고 맞히기',c.f,R.tb);
+    function rk(top){var r=top.findIndex(function(t){return t.j===R.y;});return r<0?'5등 밖':(r+1)+'등';}
+  rd('r5','<div class="tbwrap"><table class="mini"><tr><th class="l">방식</th><th>정답에 준 확률 p</th><th>−ln p</th><th>순위</th></tr>'
+   +'<tr><td class="l">왼쪽만</td><td>'+fx(R.pl[R.y],3)+'</td><td>'+fx(-Math.log(R.pl[R.y]),3)+'</td><td>'+rk(R.tl)+'</td></tr>'
+   +'<tr><td class="l">양쪽</td><td>'+fx(R.pb[R.y],3)+'</td><td>'+fx(-Math.log(R.pb[R.y]),3)+'</td><td>'+rk(R.tb)+'</td></tr></table></div>');}
+function L5gen(){var last=L5SEQ[L5SEQ.length-1];if(last===EOS||L5SEQ.length>=10)return;var p=pLeft(last),j=argmax(p);L5SEQ.push(TOK[j]);L5P.push(p[j]);L5ar();}
+function L5ar(){rd('l5ar','<span class="tks">'+L5SEQ.map(function(t,i){return chip(t,i===0?'sp':'');}).join('')+'</span>'
+  +'<div class="where">'+(L5P.length?L5P.map(function(p,i){return L5SEQ[i]+' 다음에 「'+L5SEQ[i+1]+'」 (p '+fx(p,3)+')';}).join(' · '):'아직 붙인 토큰이 없습니다.')+'</div>');
+  $('b5gen').disabled=(L5SEQ[L5SEQ.length-1]===EOS||L5SEQ.length>=10);}
+function L5reset(){$('sel5').value=L5DEF.s;L5POS=L5DEF.pos;L5draw();}
+function L5arreset(){L5SEQ=[BOS];L5P=[];L5ar();}
+
+/* ── 정적 숫자 ── */
+(function(){
+  out('nGram',String(ALL.length));out('nPre',String(PRE.length));out('nPairs',String(NP));
+  out('n1v0',String(BCH.length));out('n1v0b',String(BCH.length));out('n1t0',String(bpeTotal(0)));out('n1t0b',String(bpeTotal(0)));
+  out('n1v1',String(BCH.length+NM));out('n1t1',String(bpeTotal(NM)));
+  out('n1by',BYT['학'].map(hex2).join(' '));
+  out('n2pre',String(PRE.length));out('n2pairs',String(NP));out('n2v',String(V));out('n2lnv',fx(LNV,3));out('n2opt',fx(LOPT,3));out('n2floor',fx(FLOOR,3));
+  out('n3all',String(TALL.length));
+  (function(){var f0=ftCurves(1),fl=FFLOOR,xs50=ftCurves(3).xs[5],xp50=ftCurves(3).xp[5];out('n3ln4b',fx(Math.log(4)/NPAIR,3));out('n3gs',fx(xs50.seenL-xp50.seenL,3));
+    out('n3fl',fx(fl,3));out('n3fl2',fx(fl,3));out('n3ln4',fx(Math.log(4)/NPAIR,3));out('n3gp',fx(f0.cp[0]-fl,3));out('n3fl3',fx(fl,3));
+    var gt=xs50.all-xp50.all,gr=(xs50.rule-xp50.rule)*xs50.ruleN/72,go=(xs50.oth-xp50.oth)*xs50.othN/72;
+    out('n3gt',fx(gt,3));out('n3gr',fx(gr,3));out('n3go',fx(go,3));out('n3pr',fx(100*gr/gt,0));out('n3pr2',fx(100*gr/gt,0));out('n3po2',fx(100*go/gt,0));out('n3po',fx(100*go/gt,0));out('n3un',String(xs50.unseenN));
+    var rb=robust(3);out('n3rk',String(rb.k));out('n3rw',String(rb.wins[5]));
+    var th=-1,i;for(i=1;i<=FMAX/FSTEP;i++)if(ftCurves(3).cp[i]>ftCurves(3).cp[0]){th=i*FSTEP;break;}out('n3th2',th<0?'—':String(th));})();
+  out('n2rx',String(RP[IX['나는']]));out('n2rv',String(V));out('n2rc',String(CP[IX['나는']*V+IX['밥을']]));out('n2rn',String(NP));out('n2rn2',String(NP));out('n2rn3',String(NP));out('n2rn4',String(NP));out('n2rx2',String(RP[IX['나는']]));out('n2rc2',String(CP[IX['나는']*V+IX['밥을']]));out('n2opt2',fx(LOPT,3));
+  out('n2g',fx(Math.abs((RP[IX['나는']]/V-CP[IX['나는']*V+IX['밥을']])/NP),4));
+  out('n2rg',fx((RP[IX['나는']]/V-CP[IX['나는']*V+IX['밥을']])/NP,6));out('n2c1',String(CP[IX['나는']*V+IX['밥을']]));out('n2c2',String(RP[IX['나는']]));
+  (function(){var m=0;RP.forEach(function(v){if(v>m)m=v;});var lam=0.5*m/NP;out('n2lam',fx(lam,3));out('n2lim',fx(2/lam,0));out('n2eta1',fx(ETA*Math.abs((RP[IX['나는']]/V-CP[IX['나는']*V+IX['밥을']])/NP),2));out('n2mx',String(m));out('n2mx2',String(m));out('n2pf',fx(Math.log(4)/NPAIR,3));})();
+  out('n2fl2',fx(FLOOR,3));out('n3pre',fx(ftCurves(1).cp[0],3));out('n3uni',fx(LNV,3));
+  out('n4floor',fx(FLOOR,3));out('n4floor2',fx(FLOOR,3));out('n6f1',fx(FLOOR,3));out('n6f2',fx(FFLOOR,3));out('n4l0',fx(SC[0].L,3));out('n4l1',fx(SC[SC.length-1].L,3));
+  (function(){var a=SC[6],b=SC[10],F=fitLine(3);out('n4pa',fx(a.ex*a.n,2));out('n4pb',fx(b.ex*b.n,2));out('n4pc',fx(100*(1-b.ex*b.n/(a.ex*a.n)),0));out('n4sl',fx(F.sl,2));out('n4sm',fx(Math.pow(10,F.sl),3));
+    out('n4d1',fx(SC[7].L-SC[8].L,3));out('n4d2',fx(SC[9].L-SC[10].L,3));out('n4p2',fx(Math.abs(1+F.sl),2));out('n4ux',fx(1/SC[0].n,0));})();
+  (function(){var R=L5calc(0,2),yb=IX['빵을'];out('n5c1',String(B2['나는|밥을']));out('n5c2',String(B2['나는|빵을']));
+    out('n5l1',fx(R.pl[R.y],3));out('n5l2',fx(R.pl[yb],3));out('n5b1',fx(R.pb[R.y],3));out('n5b2',fx(R.pb[yb],3));out('n5nl',fx(-Math.log(R.pl[R.y]),3));out('n5nb',fx(-Math.log(R.pb[R.y]),3));})();
+  var lo=9,hi=-9,s;for(s=0;s<=7;s++){var f=fitLine(s).sl;if(f<lo)lo=f;if(f>hi)hi=f;}out('n4slo',fx(lo,2));out('n4shi',fx(hi,2));
+  fillSel('sel2',CTXS,1);fillSel('sel5',ALL.map(function(se,i){return (i+1)+'. '+se.slice(1,6).join(' ');}),0);
+  var h='<tr><th class="l">빈칸 자리</th><th>왼쪽만 보기</th><th>양쪽 보기</th><th>양쪽 − 왼쪽</th><th class="l">견줌 (차 0.05 기준)</th></tr>';
+  L5names().forEach(function(n,i){var d=BPOS[i].b-BPOS[i].l,v=Math.abs(d)<0.05?'비슷':(d<0?'양쪽이 낮음':'왼쪽이 낮음');
+    h+='<tr><td class="l">'+n+'</td><td>'+fx(BPOS[i].l,3)+'</td><td>'+fx(BPOS[i].b,3)+'</td><td>'+(d<0?'−':'+')+fx(Math.abs(d),3)+'</td><td class="l">'+v+'</td></tr>';});
+  var dt=BTOT.b-BTOT.l;h+='<tr><td class="l"><b>다섯 자리 평균</b></td><td><b>'+fx(BTOT.l,3)+'</b></td><td><b>'+fx(BTOT.b,3)+'</b></td><td><b>'+(dt<0?'−':'+')+fx(Math.abs(dt),3)+'</b></td><td class="l">'+(Math.abs(dt)<0.05?'비슷':(dt<0?'양쪽이 낮음':'왼쪽이 낮음'))+'</td></tr>';
+  rd('tbl5',h);})();
+
+/* 이벤트 */
+$('s1k').addEventListener('input',L1draw);$('sel1').addEventListener('change',L1draw);$('b1rs').addEventListener('click',L1reset);
+$('s2').addEventListener('input',L2draw);$('sel2').addEventListener('change',L2draw);$('b2rs').addEventListener('click',L2reset);
+$('s3n').addEventListener('input',L3draw);$('s3t').addEventListener('input',L3draw);$('b3rs').addEventListener('click',L3reset);
+$('s4s').addEventListener('input',L4draw);$('s4p').addEventListener('input',L4draw);$('b4rs').addEventListener('click',L4reset);
+$('sel5').addEventListener('change',L5draw);$('b5rs').addEventListener('click',L5reset);$('b5gen').addEventListener('click',L5gen);$('b5ar').addEventListener('click',L5arreset);
+/* ── 연습 ── */
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/(%|명|점|시간|개|번)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+(function(){
+  var A=[];
+  /* 1 · 첫 병합 */
+  A.push({k:'num',ref:'§1',q:'이 장의 글 모음에서 첫 병합이 합친 쌍 「'+BM[0].a+' + '+BM[0].b+'」 은 낱말 횟수까지 세어 모두 몇 번 붙어 나왔습니까?',ans:BM[0].n,tol:0,
+    why:'「es」 는 newest 에 한 번씩 6 번(newest 가 6 번 나왔으므로), widest 에 3 번 나옵니다. 6 + 3 = <b>'+BM[0].n+'</b> 입니다. lower 의 「e r」 쌍이나 low 에는 「e s」 가 없습니다.',okm:'낱말이 나온 횟수만큼 쌍도 센 것입니다.'});
+  /* 2 · 어휘 크기 */
+  A.push({k:'num',ref:'§1',q:'글자(와 끝 표시) '+BCH.length+' 가지에서 시작해 병합을 '+NM+' 번 하면 어휘 크기는 얼마입니까?',ans:BCH.length+NM,tol:0,
+    why:'병합 한 번이 새 토큰 하나를 어휘에 더하므로 '+BCH.length+' + '+NM+' = <b>'+(BCH.length+NM)+'</b> 입니다. 그때 말뭉치 토큰 수는 '+bpeTotal(NM)+' 입니다(실험 1 의 끝).',okm:'병합마다 어휘가 하나씩 늘어납니다.'});
+  /* 3 · 끝 표시 */
+  A.push({k:'mc',ref:'§1',q:'낱말 끝에 끝 표시 「·」 를 붙이는 까닭은 무엇입니까?',right:'낱말 끝에 오는 조각(est·)과 낱말 가운데에 오는 같은 글자(est)를 서로 다른 조각으로 가르기 위해서입니다',wrong:['글자 수를 모두 같게 맞추기 위해서입니다','어휘 크기를 줄이기 위해서입니다','병합이 항상 낱말 끝에서만 일어나게 하기 위해서입니다'],pos:0,
+    why:'끝 표시가 없으면 「newest」 의 끝 조각과 「estimate」 처럼 가운데에 est 가 오는 말의 조각이 같아져 구별되지 않습니다. 끝 표시는 어휘 크기를 줄이지도 않고 낱말 길이를 맞추지도 않습니다.',okm:'꼬리 조각과 가운데 조각이 갈립니다.'});
+  /* 4 · 아무것도 모를 때 */
+  A.push({k:'num',ref:'§2',q:'어휘 크기가 '+V+' 이고 표의 모든 칸이 0 인 모델이 한 자리를 맞힐 때 정답 토큰의 확률은 1 ÷ '+V+' 입니다. 이때 손실 −ln p 는 얼마입니까? (소수 셋째 자리까지)',ans:LNV,tol:0.0006,
+    why:'−ln(1 ÷ '+V+') = ln '+V+' = <b>'+fx(LNV,3)+'</b> 입니다. 실험 2 의 걸음 0 에서 읽은 손실과 같습니다.',okm:'모든 토큰에 같은 확률을 주면 손실은 ln V 입니다.'});
+  /* 5 · 센 비율 */
+  (function(){var f=CP[IX[BOS]*V+IX['나는']]/RP[IX[BOS]];
+    A.push({k:'num',ref:'§2',q:'글 모음 '+PRE.length+' 문장 가운데 [시작] 바로 다음이 「나는」 인 문장이 '+CP[IX[BOS]*V+IX['나는']]+' 개입니다. 학습이 아주 오래 진행된 뒤 표가 [시작] 다음 「나는」 에 주는 확률이 가까워지는 값은 얼마입니까? (소수 셋째 자리까지)',ans:f,tol:0.0006,
+      why:'학습이 닿는 곳은 센 비율입니다. '+CP[IX[BOS]*V+IX['나는']]+' ÷ '+RP[IX[BOS]]+' = <b>'+fx(f,3)+'</b> 입니다. 실험 2 에서 직전 토큰 [시작] 을 고르고 걸음을 끝까지 올리면 막대가 이 값의 세로선에 모입니다.',okm:'걸음이 쌓이면 센 비율에 다가갑니다.'});})();
+  /* 6 · 자기지도 */
+  A.push({k:'mc',ref:'§2',q:'다음 토큰 맞히기가 「정답을 사람이 따로 달지 않는다」고 하는 까닭은 무엇입니까?',right:'정답이 되는 다음 토큰이 이미 글 안에 들어 있어서, 글에서 문제와 정답을 스스로 만들 수 있기 때문입니다',wrong:['모델이 정답 없이도 손실을 줄일 수 있기 때문입니다','정답이 항상 첫 토큰이기 때문입니다','사람이 정답을 달면 손실이 올라가기 때문입니다'],pos:0,
+    why:'「[시작] 나는 밥을 …」 에서 읽은 토큰과 바로 다음 토큰의 짝이 곧 문제와 정답입니다. 손실은 여전히 정답과의 차이로 재고, 정답의 출처만 글 자체입니다.',okm:'정답의 출처가 글 자체입니다.'});
+  /* 7 · 미세조정 */
+  (function(){var R=ftCurves(1),a=R.cp[0],b=R.cp[FMAX/FSTEP];
+    A.push({k:'mc',ref:'§3',q:'새 글의 학습 문장이 1 개뿐일 때, 사전학습 표에서 출발해 미세조정 걸음을 400 까지 늘리면 12 문장 평균 손실은 어떻게 되었습니까?',right:'걸음 0 의 '+fx(a,3)+' 보다 올라 '+fx(b,3)+' 이 된다(한 문장에 맞춰 사전학습에서 얻은 것을 잃는다)',wrong:['걸음 0 의 '+fx(a,3)+' 에서 새 글의 바닥 '+fx(FFLOOR,3)+' 까지 내려간다','걸음에 상관없이 '+fx(a,3)+' 로 그대로이다','처음부터 학습한 쪽보다 늘 높다'],pos:0,
+      why:'실험 3 에서 문장 수를 1 로 하고 걸음을 올리면 초록 곡선이 '+fx(a,3)+' 에서 시작해 '+fx(b,3)+' 로 올라갑니다. 한 문장은 열두 문장의 아주 작은 일부라서, 그 한 문장에 맞출수록 나머지에서 틀립니다. 처음부터 쪽은 같은 걸음에서 '+fx(R.cs[FMAX/FSTEP],3)+' 로 더 높습니다.',okm:'적은 자료로 오래 다듬으면 먼저 배운 것을 잃습니다.'});})();
+  /* 8 · 남은 손실 */
+  A.push({k:'num',ref:'§4',q:'손실이 0.700 이고 바닥 L∞ 가 '+fx(FLOOR,3)+' 이면 남은 손실 L − L∞ 는 얼마입니까? (소수 셋째 자리까지)',ans:0.7-FLOOR,tol:0.0006,
+    why:'0.700 − '+fx(FLOOR,3)+' = <b>'+fx(0.7-FLOOR,3)+'</b> 입니다. 스케일링 법칙의 직선은 L 이 아니라 이 남은 손실을 두 축 로그로 그릴 때 나옵니다.',okm:'바닥을 빼야 직선이 됩니다.'});
+  /* 9 · 지수 */
+  A.push({k:'num',ref:'§4',q:'남은 손실이 크기의 거듭제곱 n<sup>−b</sup> 로 줄고 b = 1 이면, n 이 10 배가 될 때 남은 손실은 몇 배가 됩니까?',ans:0.1,tol:0.0001,
+    why:'10<sup>−1</sup> = <b>0.1</b> 배입니다. 이 장의 판이 보인 값(실험 4 의 읽기 칸에서 약 '+fx(Math.pow(10,fitLine(3).sl),2)+' 배)과 같은 쪽입니다. 발표된 큰 모델의 지수 0.1 근처라면 10<sup>−0.1</sup> ≈ 0.79 배입니다.',okm:'10 의 −b 제곱 배입니다.'});
+  /* 10 · 지위 */
+  A.push({k:'mc',ref:'§4',q:'이 장의 작은 판에서 얻은 기울기 약 −1 의 지위로 알맞은 것은 어느 것입니까?',right:'이 문법과 이 표에서 계산한 값이고, 큰 모델에서 발표된 지수(0.1 근처)와는 열 배쯤 달라 그대로 옮기면 안 된다',wrong:['큰 모델에서도 반드시 성립하는 수학적 증명이다','Kaplan 외의 발표된 측정을 이 문서가 다시 확인한 값이다','지수가 1 이 아니면 스케일링 법칙이 틀렸다는 뜻이다'],pos:0,
+    why:'직선 모양은 같지만 지수가 다르고, 지수가 왜 다른지는 이 실험이 보이지 않았습니다. 발표된 측정은 발표된 측정으로, 이 장이 잰 것은 이 장이 잰 것으로 지위를 가릅니다.',okm:'모양은 같고 지수는 자료와 모델마다 다릅니다.'});
+  /* 11 · 양쪽 */
+  (function(){var d=BPOS[1];
+    A.push({k:'mc',ref:'§5',q:'실험 5 의 표에서 목적어 자리의 평균 손실이 왼쪽만 보면 '+fx(d.l,3)+', 양쪽을 보면 '+fx(d.b,3)+' 로 크게 낮아진 까닭은 무엇입니까?',right:'오른쪽의 첫째 동사(먹고·읽고·부르고)가 목적어를 크게 좁혀 주기 때문입니다',wrong:['양쪽을 보면 모델의 표가 더 커지기 때문입니다','왼쪽 토큰이 목적어에 대해 아무 정보도 없기 때문입니다','주어 자리에서도 같은 만큼 낮아지기 때문입니다'],pos:0,
+      why:'목적어가 첫째 동사를 정하니 거꾸로 첫째 동사를 알면 목적어 후보가 좁혀집니다(먹고 → 밥을·빵을). 주어 자리의 오른쪽은 목적어라 주어를 좁혀 주지 못해 차이가 없습니다. 왼쪽 토큰은 주어이고, 주어와 목적어는 서로 독립이라 왼쪽에서는 목적어를 좁힐 단서가 없습니다.',okm:'오른쪽 이웃이 단서를 줄 때 양쪽이 유리합니다.'});})();
+  /* 12 · 생성 */
+  A.push({k:'mc',ref:'§5',q:'글을 이어 쓰는 데 빈칸 채우기 방식(BERT)을 그대로 쓰기 어려운 까닭은 무엇입니까?',right:'이어쓰기의 매 걸음에는 오른쪽 토큰이 아직 없어서 양쪽을 보는 방식을 쓸 수 없기 때문입니다',wrong:['양쪽을 보면 손실이 항상 올라가기 때문입니다','빈칸 채우기는 토큰을 하나도 맞히지 못하기 때문입니다','왼쪽 토큰이 이어쓰기에는 필요 없기 때문입니다'],pos:0,
+    why:'이어쓰기는 지금까지 쓴 왼쪽만 있고 오른쪽은 아직 없는 상태에서 다음 토큰을 정합니다. 학습도 왼쪽만 보고 다음을 맞히게 해 두어야 쓸 때와 같은 일이 됩니다. 실험 5 의 이어쓰기는 왼쪽만 보는 모델로 하나씩 붙였습니다.',okm:'쓸 때 없는 정보는 학습 때도 가려 둡니다.'});
+  buildEx('exA',A);
+})();
+
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();L5ar();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.__ai12={TOK:TOK,BM:BM,BS:BS,SNAP:SNAP,LS:LS,LOPT:LOPT,FLOOR:FLOOR,ftCurves:ftCurves,SC:SC,fitLine:fitLine,BPOS:BPOS,BTOT:BTOT,pLeft:pLeft,pBoth:pBoth,ALL:ALL,PRE:PRE,L1calc:L1calc,L2calc:L2calc,TALL:TALL,TORD:TORD,L1draw:L1draw,L2draw:L2draw,L3draw:L3draw,L4draw:L4draw,L5draw:L5draw,L5gen:L5gen,L5arreset:L5arreset,L1reset:L1reset,L2reset:L2reset,L3reset:L3reset,L4reset:L4reset,L5reset:L5reset,setPos:function(p){L5POS=p;}};
+})();
+
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

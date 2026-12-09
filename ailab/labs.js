@@ -51,5 +51,9 @@ window.ADP_LABS = [
   { no:'0012', href:'labs/0012-ai11-attention-transformer.html', part:'인공지능', type:'딥러닝', order:'11장',
     title:'어텐션과 Transformer', sub:'모든 낱말이 서로를 보고 순서는 따로 새기기',
     desc:'낱말 셋짜리 문장으로 쿼리·키·값, √d 로 나누는 까닭, 셀프 어텐션 행렬, 마스크, 위치 인코딩, 순환 신경망과의 견줌을 직접 계산합니다',
+    done:true },
+  { no:'0013', href:'labs/0013-ai12-llm-pretraining.html', part:'인공지능', type:'대규모 언어 모델', order:'12장',
+    title:'사전학습과 거대 언어 모델', sub:'글을 조각내고 다음 토큰을 맞히며 배우기',
+    desc:'낱말 네 개의 글 모음에서 BPE 병합을 직접 돌리고, 작은 문법의 글에서 다음 토큰 맞히기와 사전학습·미세조정을 학습시키며, 글 모음을 늘릴 때의 손실 곡선과 큰 모델의 발표된 측정을 지위로 가르고, 왼쪽만 보는 GPT 와 양쪽을 보는 BERT 를 같은 문장에서 견줍니다.',
     done:true }
 ];
