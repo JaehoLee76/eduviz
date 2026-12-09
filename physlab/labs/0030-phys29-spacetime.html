@@ -1,0 +1,993 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>시공간의 기하 — 모두가 동의하는 것은 시간도 거리도 아닌 간격입니다 · 29장 · 물리 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="시간도 길이도 동시도 관찰자마다 다르다면 모두가 동의하는 것은 무엇인가라는 물음에서 출발해, 시공간 그림과 세계선, 로렌츠 변환에서 이끄는 간격 불변, 시간꼴·공간꼴·빛꼴과 원인의 순서, 세계선의 길이로 읽는 쌍둥이, 약한 중력에서 시계가 가장 오래 가는 낙하 길, 수성의 근일점까지 6개의 실험으로 직접 만져 보고 물리 트랙 전체를 마무리하는 물리학 29장">
+<meta name="theme-color" content="#1e8a63">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1e8a63; --accent2:#2a9d73; --accent-ink:#ffffff;
+  --ink:#1f2d27; --soft:#5b6e65; --paper:#f6fbf8; --card:#ffffff;
+  --rule:#d8eadf; --code:#eef7f2; --tint:#e6f5ee;
+  --good:#1f8f62; --warn:#a8641a; --bad:#c4415a;
+  --f:#1e8a63; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6f857a; --gr:#e3f0e8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fd6a8; --accent2:#9be8cb; --accent-ink:#08231a;
+  --ink:#e8f3ee; --soft:#9fb5aa; --paper:#0f1613; --card:#17211c;
+  --rule:#2b3d34; --code:#121a16; --tint:#1c2b24;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fd6a8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#86a093; --gr:#233229;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+</head><body>
+
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">물리학 29장 · 시공간의 기하</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PHYSICS LAB · 29장 시공간의 기하</p>
+  <h1>시공간의 기하 — 시간도 거리도 관찰자마다 다르지만, 모두가 동의하는 양은 두 사건 사이의 간격입니다</h1>
+  <p class="goal">26장은 빛의 속력이 누구에게나 같다는 대가로 시간과 길이와 동시가 관찰자마다 달라진다는 것을 보였습니다. 그렇다면 모두가 동의하는 것은 무엇일까요? 이 장은 두 관찰자가 같은 사건을 한 장의 그림에 적는 방법(시공간 그림)을 만들고, 로렌츠 변환에서 두 사건 사이의 (c Δt)² − Δx² 가 어느 관성계에서나 같다는 것을 이끕니다. 그 값의 부호가 원인과 결과가 될 수 있는 쌍을 가르고, 쌍둥이의 나이는 세계선의 길이로 읽히며, 약한 중력에서 떨어지는 공의 길은 시계가 가장 오래 가는 길과 같은 꼭대기를 짚습니다. 27장이 넘긴 수성의 근일점은 받아들인 식으로 센 값을 측정과 견주는 데까지 갑니다. 마지막 절은 이 장의 첫 물음과 0장이 던진 두 물음으로 돌아와 물리 트랙 전체를 닫고, 이 책이 닿지 못한 곳(범위 밖, 그리고 아직 모르는 것)을 나눠 적습니다.</p>
+</div></header>
+<main class="wrap">
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 실험 상자는 여섯 개이고, 시간에 따라 움직이는 것은 실험 4 한 개입니다. 실험 4 에는 「멈춤」·「한 칸 앞으로」·「처음으로」 단추가 있고, 나머지 다섯은 막대나 단추를 움직이는 즉시 새 값으로 그려지는 그림이어서 재생 단추가 없습니다.<br>
+  읽기 칸의 표시는 이렇습니다. 같은 값을 두 꼴로 센 것이 맞는 곳에는 「(계산 점검 일치)」라고 적습니다. 이것은 계산이 규칙대로 돌았다는 점검일 뿐 자연이 맞다는 증거가 아닙니다. 자연과 만나는 자리에는 「측정과 견줌」이라고 적고 실제로 재어진 값을 곁에 둡니다. 맞지 않을 때만 ✗ 가 나타납니다. 아주 작은 수는 × 10⁻ⁿ 꼴로 적습니다.<br>
+  <b>읽기 전 약속.</b> 글자의 뜻은 처음 쓰이는 절에서 적습니다. 앞 장의 글자와 겹치는 것만 미리 갈라 둡니다. σ 는 6장의 응력, 11장의 슈테판–볼츠만 상수, 14장의 면전하 밀도와 다른 양이고 이 장에서는 두 사건 사이의 <b>간격</b>입니다. p 는 4장의 운동량이 아니라 §7 에서 쓰는 길이(A (1 − ε²))입니다. c, β, γ 는 26장의 뜻(c 는 진공에서 빛의 속력, β = v ÷ c, γ = 1 ÷ √(1 − β²))이고, τ 는 26장 §3 의 고유 시간(시계 하나가 자기 곁에서 일어난 두 사건 사이에 스스로 읽은 시간)입니다. S 는 우리가 가만히 있다고 보는 관성계, S′ 는 S 에 대해 속력 v = β c 로 움직이는 관성계이고, 로렌츠 변환은 26장 §6 의 식입니다. T 는 26장 §9 처럼 집에 남은 쪽의 시계로 센 왕복 시간이고, D 는 별까지의 거리입니다(광년). 1 광년은 빛이 1 년 동안 가는 거리입니다. g 는 27장의 중력장 세기 9.8 m/s² 이고, r<sub>s</sub> 는 27장 §6 의 슈바르츠실트 반지름이며, A 와 ε 은 7장의 장반경과 이심률입니다. 이 장에서 새로 쓰는 낱말은 <b>열한 개</b>입니다 — 사건, 시공간 그림(민코프스키 그림이라고도 부릅니다), 세계선, 같은 때 선, 간격(글자는 σ), 시간꼴, 공간꼴, 빛꼴, 빛 원뿔, 측지선, 세차. 각각 처음 쓰이는 절에서 뜻을 정합니다. 글자 s 는 초의 단위와 겹치므로 간격에는 σ 를 씁니다.<br>
+  <b>이 장의 바탕.</b> 이 장은 <b>중력이 없는 평평한 시공간</b>과 서로 등속으로 움직이는 관성계들만 다룹니다(§1 ~ §5). 중력이 있는 곳은 §6 에서 지구 근처처럼 약한 곳, 느린 속력에 한해 한 걸음만 나갑니다. 그 너머의 휘어진 시공간은 27장이 그림으로 적은 데서 더 나가지 못합니다.<br>
+  <b>학습 동선.</b> 이 장 앞은 28장 「입자물리와 표준모형」이고, 이 장은 물리 트랙의 마지막 장입니다. §1 에서 §5 는 이어서 읽어 주세요. §6 은 §5 의 「곧은 세계선이 가장 길다」를 중력이 있는 곳으로 가져가므로 §5 를 먼저 읽으시고, §7 은 27장이 넘긴 수성의 물음을 갚는 절이지만 건너뛰고 §8 로 가셔도 이야기가 끊기지 않습니다. §8 은 장 첫 물음과 트랙 전체를 돌아봅니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">막힘 — 시간도 길이도 동시도 관찰자마다 다르다면 모두가 동의하는 것은 무엇인가, 그리고 이 장이 세우는 것의 지위</td><td class="l">없음(읽기)</td></tr>
+<tr><td>§2</td><td class="l">시공간 그림 — 사건과 세계선, 달리는 관찰자의 축</td><td class="l">S′ 의 속도, 사건의 자리</td></tr>
+<tr><td>§3</td><td class="l">간격 — 관찰자가 달라도 같은 값이 나오는 조합</td><td class="l">S′ 의 속도, 두 사건의 시간 차와 거리</td></tr>
+<tr><td>§4</td><td class="l">빛 원뿔 — 시간꼴·공간꼴·빛꼴, 그리고 순서가 바뀌는 쌍</td><td class="l">S′ 의 속도, 두 사건의 시간 차와 거리</td></tr>
+<tr><td>§5</td><td class="l">쌍둥이 — 시계가 읽는 시간은 세계선의 길이이고, 곧은 길이 가장 깁니다</td><td class="l">별까지의 거리, 속력, 재생·멈춤·한 칸·처음으로</td></tr>
+<tr><td>§6</td><td class="l">중력 — 떨어지는 길(측지선)은 시계가 가장 오래 가는 길입니다(약한 중력, 느린 속력)</td><td class="l">공중에 있는 시간, 꼭대기 높이</td></tr>
+<tr><td>§7</td><td class="l">심화 · 수성의 근일점 — 받아들인 식으로 센 값을 측정과 견줍니다</td><td class="l">행성 고르기</td></tr>
+<tr><td>§8</td><td class="l">이 장의 착지 — 장 첫 물음과 0장의 물음으로 돌아와 트랙 전체를 닫습니다</td><td class="l">장 링크</td></tr>
+<tr><td>§9</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>막힘 — 시간도 길이도 동시도 관찰자마다 다르다면, 모두가 동의하는 것은 무엇일까요</h2>
+<p>26장은 값을 치르며 끝났습니다. 달리는 시계는 γ 배 느리게 가고, 달리는 막대는 달리는 방향으로 짧아지고, 한 관성계에서 동시인 두 사건이 다른 관성계에서는 동시가 아닙니다. 같은 두 일을 두고 두 관찰자가 시간 차와 거리를 다르게 적는다는 말입니다. 그렇다면 물리학이 서 있을 땅이 없어진 것은 아닐까요? 이 장은 그 물음에서 시작합니다. 어느 관찰자가 재도 같은 값이 나오는 양이 있을까요?</p>
+<p>여기서 이런 의문이 드실 겁니다. 시간 차도 거리도 둘 다 관찰자마다 다르다고 바로 앞 장이 말했는데, 무엇이 남아 있을 수 있나요? 맞는 말입니다. 시간 차와 거리 <b>각각</b>은 관찰자마다 다릅니다. 그런데 처음부터 관찰자에 따라 달라지지 않는다고 받아들인 것이 하나 있었습니다. 빛의 속력입니다(26장 §2 의 공준 2). 두 사건이 빛 하나로 이어져 있다면, 어느 관찰자가 재도 (거리) ÷ (시간) = c 입니다. 곧 이런 쌍에서는 어느 관찰자에게나 <b>c × (시간 차) = 거리</b> 이고, 그래서 (c × 시간 차)² − (거리)² 는 어느 관찰자에게나 <b>0</b> 입니다. 시간 차와 거리가 관찰자마다 달라도 이 조합만은 모두 같은 값 0 으로 동의합니다.</p>
+<p>이 장의 물음은 이것입니다. 이 조합이 빛으로 이어진 쌍에서만 0 으로 같은 것일까요, 아니면 아무 두 사건에서나 (0 이 아닌 값으로) 같을까요? 그렇다면 그 값이 관찰자마다 다른 시간과 거리 대신 <b>모두가 동의하는 양</b>입니다. §2 가 먼저 사건을 한 장의 그림에 놓고, §3 이 이 물음에 답합니다. 그 값이 있으면 §4 는 어떤 두 사건이 원인과 결과가 될 수 있는지를, §5 는 쌍둥이의 나이를, §6 은 떨어지는 공의 길을 가르는 데 그 값을 씁니다.</p>
+<p>먼저 이 장이 무엇을 세우고 무엇을 받아들이는지, 그 <b>지위</b>를 한 자리에서 가릅니다. 이 장에는 새로 측정된 사실이 거의 없습니다. 거의 모든 것이 26장의 식에서 이끈 결과이거나, 같은 내용을 그림으로 다시 적은 것입니다.</p>
+<div class="tbwrap"><table class="qa">
+<tr><th class="l">이 장의 주장</th><th class="l">지위</th><th class="l">근거 · 쓰이는 곳</th></tr>
+<tr><td class="l">로렌츠 변환 (26장 §6)</td><td class="l">앞 세 결과(시간 팽창·길이 수축·동시성)를 한 식에 모은 것</td><td class="l">§2 ~ §5 가 그대로 씁니다.</td></tr>
+<tr><td class="l">간격은 관성계가 달라도 같다 (§3)</td><td class="l">로렌츠 변환에서 대수로 <b>이끈 결과</b>입니다. 새 측정 사실이 아닙니다.</td><td class="l">이끄는 계산을 §3 의 식 상자에 한 줄씩 적습니다.</td></tr>
+<tr><td class="l">시공간 그림, 빛 원뿔 (§2 · §4)</td><td class="l">위의 같은 내용을 <b>그림으로 다시 적은 것</b>입니다. 새 법칙이 아닙니다.</td><td class="l">그림에서 읽는 값은 모두 로렌츠 변환으로 센 값입니다.</td></tr>
+<tr><td class="l">쌍둥이의 나이 (§5)</td><td class="l">간격에서 이끈 계산입니다.</td><td class="l">26장 §9 의 표와 같은 값이 나오는지 읽기 칸에서 맞춥니다.</td></tr>
+<tr><td class="l">떨어지는 길은 시계가 가장 오래 가는 길 (§6)</td><td class="l"><b>받아들인 원리</b>입니다. 평평한 시공간에서는 §5 가 이끈 결과이고, 중력이 있는 곳으로는 27장의 등가 원리와 시계 높이 효과를 합친 일반화로 받아들입니다.</td><td class="l">약한 중력·느린 속력에서 시계 시간이 가장 긴 포물선이 1장의 낙하 포물선과 같은지 계산으로 점검합니다. 자연과 만나는 독립된 확인은 27장 §4 의 시계 높이 측정(GPS 위성 시계)입니다.</td></tr>
+<tr><td class="l">Δφ = 3 π r<sub>s</sub> ÷ p (§7)</td><td class="l"><b>받아들인 식</b>입니다(장 방정식의 결과). 이 장이 이끌지 않습니다.</td><td class="l">식으로 센 값을 27장이 적은 수성의 측정값과 견줍니다.</td></tr>
+</table></div>
+<div class="bridge">시간 차와 거리가 관찰자마다 다르다면, 모두가 동의하는 양은 그 둘로 만든 어떤 조합일 것입니다. 먼저 두 관찰자가 같은 사건을 한 장의 종이에 적는 방법을 만듭니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>시공간 그림 — 사건과 세계선, 달리는 관찰자의 축</h2>
+<p>두 관찰자가 같은 일을 적으려면 같은 종이가 필요합니다. 한 곳에서 한 때 일어나는 일을 <b>사건</b>(event)이라 부르겠습니다. 번개가 치는 일, 시계가 정각을 가리키는 일, 빛이 거울에 닿는 일이 사건입니다. 사건 하나는 어디에서(x)와 언제(t)의 한 쌍으로 적힙니다. 그런데 x 는 길이고 t 는 시간이라 단위가 달라 한 눈금 위에 올리기 어렵습니다. 시간에 c 를 곱하면 길이가 됩니다(빛이 그동안 간 거리). 그래서 시간은 <b>ct</b> 로 적고 광년으로 잽니다. 1 년이 지나면 ct 는 1 광년이 늘고, 이때 년으로 잰 시간과 광년으로 잰 ct 는 같은 숫자입니다. 가로를 x, 세로를 ct 로 하고 두 눈금의 길이를 같게 그린 그림을 <b>시공간 그림</b>이라 부르겠습니다(이 그림을 쓴 수학자 민코프스키의 이름을 따 민코프스키 그림이라고도 합니다).</p>
+<p>이렇게 그리면 빛이 가장 쉽게 읽힙니다. 빛은 1 년에 1 광년을 가니 그림에서 ct = x 인 45° 선이고, 왼쪽으로 가는 빛은 ct = −x 입니다. 한 물체의 사건을 차례로 이은 선을 그 물체의 <b>세계선</b>이라 부르겠습니다. 가만히 있는 물체의 세계선은 수직선이고, 움직이는 물체는 기울어진 선이며, 빛의 세계선은 45° 선입니다. 물체가 빠를수록 세계선이 45° 에 가까워지고, 빛보다 빠르지는 못하니(26장 §6 과 §8) 어떤 물체의 세계선도 45° 보다 더 눕지 못합니다.</p>
+<p>이제 막힘이 나옵니다. S 가 이 종이 위에 사건을 (ct, x) 로 적는데, 속력 v = β c 로 달리는 S′ 는 같은 사건을 (ct′, x′) 로 적습니다. 두 쌍의 숫자는 로렌츠 변환으로 이어집니다.</p>
+<div class="eq"><span class="eqlab">26장 §6 의 로렌츠 변환을 ct 로 적은 꼴 (S 의 읽음 → S′ 의 읽음)</span>
+<math display="block"><mrow><mi>ct′</mi><mo>=</mo><mi>γ</mi><mrow><mo stretchy="false">(</mo><mi>ct</mi><mo>−</mo><mi>β</mi><mo>&#x2062;</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mrow></math>
+<math display="block"><mrow><mi>x′</mi><mo>=</mo><mi>γ</mi><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>β</mi><mo>&#x2062;</mo><mi>ct</mi><mo stretchy="false">)</mo></mrow></mrow></math>
+<span class="note">26장의 t′ = γ (t − v x ÷ c²) 의 양변에 c 를 곱하고 v = β c 를 넣으면 첫 줄이 되고, x′ = γ (x − v t) 에 같은 것을 넣으면 둘째 줄입니다. 새 식이 아니라 같은 식의 다른 적음입니다.</span></div>
+
+<p>S′ 의 읽음을 같은 종이에 올리려면 S′ 의 축이 이 종이에서 어디에 있는지를 알아야 합니다. S′ 의 시간축(ct′ 축)은 S′ 에서 가만히 있는 자리, 곧 x′ = 0 인 점들입니다. 위 둘째 줄에서 x′ = 0 이면 x = β ct 입니다. 이것은 S 에서 보면 속력 β c 로 달리는 세계선이니, ct′ 축은 수직에서 빛의 세계선 쪽으로 기울어진 선입니다. S′ 의 공간축(x′ 축)은 ct′ = 0 인 점들이고, 위 첫 줄에서 ct = β x 입니다. 이 선은 수평에서 같은 각만큼, 같은 빛의 세계선 쪽으로 기울어집니다. 두 축이 빛의 세계선을 가운데 두고 서로를 향해 가위처럼 접힙니다. 이것이 「시간과 공간이 섞인다」는 말의 그림입니다.</p>
+<p>S′ 의 읽음은 사건에서 <b>S′ 의 축과 나란하게</b> 선을 그어 읽습니다(S 의 읽음은 S 의 축과 나란하게 그은 선으로 읽는 것과 같습니다). 그러면 26장의 두 결과가 한 그림에서 읽힙니다. S′ 에서 같은 ct′ 인 사건들을 이은 선, 곧 S′ 에서 <b>같은 때인</b> 사건들의 선(<b>같은 때 선</b>이라 부르겠습니다)은 x′ 축과 나란한 기울어진 선입니다. 수평선(S 의 같은 때 선) 위의 두 사건이 S′ 에서는 서로 다른 ct′ 를 갖게 되므로 S 에서 동시인 사건이 S′ 에서는 동시가 아닙니다(26장 §5). 그리고 S′ 의 시계 한 박자(ct′ = 1, x′ = 0)를 S 의 눈금으로 읽으면 ct = γ 입니다(26장 §3 의 시간 팽창, 아래 실험 1 의 노란 점).</p>
+<p>여기서 하나가 이상해 보일 수 있습니다. S′ 의 두 축은 S 의 축에서 같은 각만큼 기울었는데, S′ 의 한 칸(ct′ = 1 인 점)은 그림 위에서 S 의 한 칸보다 <b>더 멀리</b> 있습니다. 그 점은 (ct, x) = (γ, γ β) 이어서 원점에서 종이 위 길이가 √(γ² + γ² β²) = √((1 + β²) ÷ (1 − β²)) 이고, β = <span class="vBh"></span> 이면 <span class="vH"></span> 입니다(실험 1 의 읽기 칸이 이 값을 셉니다). 까닭은 S′ 의 눈금이 종이 위의 길이가 아니라 <b>간격</b>(§3)으로 재어지기 때문이고, 그 점이 (ct)² − x² = 1 이라는 곡선(실험 1 의 점선) 위에 놓인다는 데서 드러납니다.</p>
+
+<div class="lab" id="Lab1">
+  <p class="labtitle">실험 1 · 같은 사건을 S 와 S′ 가 읽는 두 가지 방법</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(β = <span id="n1b"></span>, 사건 P : ct = <span id="n1c"></span>, x = <span id="n1x"></span>)에서 S 는 P 를 (ct, x) = (<span id="n1c0"></span>, <span id="n1x0"></span>) 로 읽고, S′ 는 같은 P 를 (ct′, x′) = (<span id="n1c1"></span>, <span id="n1x1"></span>) 로 읽습니다. 같은 사건인데 숫자 두 쌍이 다릅니다.</li>
+      <li>β 막대를 0 으로 내리면 초록 축이 파란 축과 겹치고 두 읽음이 같아집니다.</li>
+      <li>β 를 <span id="n1b9"></span> 로 올리면 초록 축이 금빛 점선(빛의 세계선) 쪽으로 모여들고, P 의 S′ 읽음은 (ct′, x′) = (<span id="n1c9"></span>, <span id="n1x9"></span>) 가 됩니다. 노란 점(S′ 의 시계 한 박자)은 S 의 눈금 ct = <span id="n1g9"></span> 까지 올라갑니다.</li>
+      <li>「P 를 빛의 세계선 위로」 단추를 누르고(ct = 2, x = 2) β 를 바꿔 보세요. 읽기 칸의 ct′ 와 x′ 는 늘 같은 값입니다. 예를 들어 β = <span id="n1bL"></span> 이면 둘 다 <span id="n1L"></span> 입니다. 빛의 세계선은 어느 관찰자에게나 45° 입니다.</li>
+    </ol></div>
+  <canvas id="c1" aria-label="가로 x, 세로 ct 의 시공간 그림. 파란 직교 축 S 와 빛의 속력 쪽으로 기울어진 초록 축 S′, 사건 P 의 두 읽음"></canvas>
+  <div class="ctrl"><label for="S1b">S′ 의 속도 β = v ÷ c</label><input type="range" id="S1b" min="0" max="0.95" step="0.01" value="0.5"><output id="S1bo"></output></div>
+  <div class="ctrl"><label for="S1x">사건 P 의 x (광년)</label><input type="range" id="S1x" min="-6" max="6" step="0.1" value="2"><output id="S1xo"></output></div>
+  <div class="ctrl"><label for="S1c">사건 P 의 ct (광년)</label><input type="range" id="S1c" min="-4" max="6" step="0.1" value="3"><output id="S1co"></output></div>
+  <div class="btns">
+    <button type="button" id="p1a">P 를 빛의 세계선 위로 (ct = 2, x = 2)</button>
+    <button type="button" id="p1b">처음 값으로</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>S 의 축 · S 의 읽음을 따라가는 선</span>
+    <span><span class="sw" style="background:var(--f)"></span>S′ 의 축과 격자(한 칸이 ct′ 또는 x′ 의 1 광년)</span>
+    <span><span class="sw" style="background:var(--p)"></span>S′ 의 축과 나란한 읽는 선</span>
+    <span><span class="sw" style="background:var(--d)"></span>빛의 세계선</span>
+    <span><span class="sw" style="background:var(--ink)"></span>(ct)² − x² = 1 곡선(점선) · 두 관성계의 한 박자 점이 놓이는 곳</span>
+  </div>
+  <div class="read" id="rd1"></div>
+  <p class="where">S′ 는 S 에 대해 오른쪽(x 가 늘어나는 쪽)으로 달립니다. 가로와 세로의 눈금 길이를 같게 그렸고, S′ 의 눈금은 로렌츠 변환으로 센 값(ct′ 와 x′ 가 정수가 되는 선)에 맞춰 그었고, 그래서 S′ 의 한 칸은 그림 위 길이로 S 의 한 칸보다 깁니다(까닭은 위 본문과 §3). 같은 때 선(ct′ 가 일정한 선)은 기울기가 β 이고 S 의 같은 때 선은 수평선입니다.</p>
+</div>
+<div class="bridge">두 관찰자의 숫자 쌍이 다르고, 그 까닭은 축이 기울어서입니다. 그렇다면 기울어짐에도 변하지 않는 값이 있을 법합니다. 다음 절이 그 값을 찾고, 방금 본 눈금이 길어 보이는 까닭도 거기서 풀립니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>간격 — 관찰자가 달라도 같은 값이 나오는 조합</h2>
+<p>§2 의 첫 실험에서 사건 P 의 두 읽음은 (<span class="vC0"></span>, <span class="vX0"></span>) 와 (<span class="vC1"></span>, <span class="vX1"></span>) 이었습니다. 원점에서 P 까지를 평면의 거리처럼 재 보면 제곱의 합이 <span class="vA0"></span> 과 <span class="vA1"></span> 로 갈립니다. 제곱의 <b>합</b>은 관성계마다 다른 값이어서 모두가 동의하는 양이 못 됩니다. 그러면 시간 차와 거리로 만든 어떤 조합이 같게 남는지 찾아야 합니다.</p>
+<p>찾는 길은 §1 이 이미 짚어 두었습니다. 빛으로 이어진 쌍(Δct = Δx 와 Δct = −Δx 둘 다)에서는 어느 관성계에서나 0 이어야 합니다. 두 변수의 이차식 a (Δct)² + b (Δx)² + e Δct Δx 에 두 쌍을 넣으면 a + b + e = 0 과 a + b − e = 0 이 되어 e = 0, b = −a 입니다. 곧 후보는 (Δct)² − (Δx)² 의 상수배 하나뿐이고, 제곱의 합이 아니라 <b>차</b>입니다. 이 차가 빛으로 이어진 쌍뿐 아니라 <b>모든</b> 쌍에서 같게 남는지는 로렌츠 변환을 넣어 계산해야 알고, 그 계산이 아래의 두 번째 식 상자입니다. (26장 §3 의 빛 시계에서 제곱의 차가 나온 것도 같은 꼴입니다. 달리는 빛 시계의 직각삼각형 (c T₁)² = L² + (v T₁)² 에서 (c τ)² = (c T₁)² − (v T₁)² 이었습니다.)</p>
+<p>이름을 붙입니다. 두 사건 사이의 시간 차 Δt 와 거리 Δx 에서 만든 이 조합을 두 사건 사이의 <b>간격 제곱</b>이라 하고 σ² 로 씁니다. 제곱의 차라서 양수도, 0 도, 음수도 될 수 있습니다. <b>간격 σ</b> 는 σ² 가 0 이상일 때만 정합니다. σ² &gt; 0 이면 σ = √(σ²) 이고, σ² = 0 이면 σ = 0 입니다. σ² 가 음수일 때는 σ 라는 수를 정하지 않습니다(음수의 제곱근은 수가 아니기 때문입니다). 그 경우에 쓰는 √(−σ²) 의 뜻은 아래에서 따로 봅니다. 이 값은 우리가 아는 거리가 아니어서 이 장은 「시공간의 거리」라는 말을 쓰지 않고 간격이라고만 부릅니다.</p>
+<div class="eq"><span class="eqlab">간격 제곱 σ² 의 정의 (두 사건 사이)</span>
+<math display="block"><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>c</mi><mo>&#x2062;</mo><mi>Δt</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mi>Δx</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+<span class="note">c Δt 는 두 사건의 시간 차에 c 를 곱한 것이고, 광년으로 재면 년으로 잰 시간 차와 같은 숫자입니다. 글자 s 는 시간의 단위 초와 겹치므로 쓰지 않고 σ 로 씁니다.</span></div>
+
+<p>이 장에서는 c Δt 를 한 덩어리로 <b>Δct</b> 라고도 적습니다(ct 의 차이이고, 광년으로 잽니다). 정말 관성계마다 같은 값일까요? 로렌츠 변환을 넣어 계산합니다. 사건 하나가 아니라 두 사건 사이의 차에 대해서도 같은 식이 성립하므로(변환이 일차식이어서 차에도 그대로 적용됩니다) Δct′ 와 Δx′ 를 아래처럼 바꿔 넣습니다.</p>
+<div class="eq"><span class="eqlab">σ′² = σ² 의 대수 (S′ 의 읽음에 로렌츠 변환을 넣습니다)</span>
+<math display="block"><mrow><msup><mi>σ′</mi><mn>2</mn></msup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>c</mi><mo>&#x2062;</mo><mi>Δt′</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mi>Δx′</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+<math display="block"><mrow><mo>=</mo><msup><mi>γ</mi><mn>2</mn></msup><mo>&#x2062;</mo><msup><mrow><mo stretchy="false">(</mo><mi>c</mi><mo>&#x2062;</mo><mi>Δt</mi><mo>−</mo><mi>β</mi><mo>&#x2062;</mo><mi>Δx</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mi>γ</mi><mn>2</mn></msup><mo>&#x2062;</mo><msup><mrow><mo stretchy="false">(</mo><mi>Δx</mi><mo>−</mo><mi>β</mi><mo>&#x2062;</mo><mi>c</mi><mo>&#x2062;</mo><mi>Δt</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+<math display="block"><mrow><mo>=</mo><msup><mi>γ</mi><mn>2</mn></msup><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>β</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><msup><mrow><mo stretchy="false">(</mo><mi>c</mi><mo>&#x2062;</mo><mi>Δt</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mi>Δx</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></mrow></math>
+<math display="block"><mrow><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow></math>
+<span class="note">둘째 줄에서 셋째 줄로 가는 계산 : 두 제곱을 풀면 ± 2 β c Δt Δx 항이 서로 지워지고, (c Δt)² 앞에는 1 − β², Δx² 앞에는 −(1 − β²) 이 남습니다. 마지막 줄은 γ²(1 − β²) = 1 이라는 γ 의 정의(26장 §3)입니다.</span></div>
+
+<p>이 값 σ² 는 S 와 S′ 에서 같고, 속도 β 가 무엇이든 같습니다. 이 결과는 새로 측정한 사실이 아니라 로렌츠 변환(26장이 앞 세 결과를 모은 식)에서 대수로 이끈 것이어서, 26장의 변환식이 맞는 만큼만 맞습니다. 그리고 §1 의 물음에 대한 답입니다. 아무 두 사건에서나 모두가 동의하는 양이 있고, 그것이 간격 제곱입니다. §2 에서 S′ 의 한 칸이 길어 보인 까닭도 여기서 풀립니다. S′ 의 한 박자 점은 σ² = 1 인 곳이어서 (ct)² − x² = 1 곡선 위에 놓이고, 종이 위의 원이 아니라 이 곡선이 두 관성계의 한 칸을 같은 크기로 만듭니다.</p>
+<p>σ² &gt; 0 일 때 이 값에는 26장의 고유 시간이 들어 있습니다. 한 시계가 두 사건을 모두 지난다면 그 시계 곁에서는 두 사건이 같은 자리이므로 Δx′ = 0 이고 σ² = (c Δτ)² 입니다. 곧 σ 는 <b>두 사건 사이를 잇는 시계가 읽는 시간(고유 시간)에 c 를 곱한 것</b>이고, 광년으로 재면 년으로 잰 그 시간과 같은 숫자입니다(26장 §3 의 τ 를 회수합니다).</p>
+<div class="eq"><span class="eqlab">한 시계가 두 사건을 지날 때 (그 시계 곁에서는 Δx′ = 0)</span>
+<math display="block"><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>c</mi><mo>&#x2062;</mo><mi>Δτ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mn>0</mn><mn>2</mn></msup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>c</mi><mo>&#x2062;</mo><mi>Δτ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+<span class="note">Δτ 는 그 시계가 읽은 두 사건 사이의 시간(26장 §3 의 고유 시간)입니다. σ² 는 어느 관성계에서 재어도 같으므로, 한 시계가 읽는 시간 Δτ = σ ÷ c 도 모든 관찰자가 동의하는 값입니다.</span></div>
+
+<p>σ² 가 음수이면 어떨까요. 그 경우 |Δx| &gt; |c Δt| 입니다. 그러면 Δct′ = γ (Δct − β Δx) 가 0 이 되는 β = Δct ÷ Δx 가 −1 과 1 사이에 있어서, 두 사건이 같은 때로 읽히는 관성계가 있습니다(§4 에서 다시 봅니다). 그 관성계에서는 σ² = −(Δx′)² 이므로 <b>√(−σ²) 는 그 관성계에서 잰 두 사건 사이의 거리</b>입니다. 한 시계로 두 사건을 지날 수는 없으니 시간이 아니라 거리입니다.</p>
+
+<div class="lab" id="Lab2">
+  <p class="labtitle">실험 2 · 두 사건의 간격 제곱은 S 와 S′ 에서 같습니다</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(β = <span id="n2b"></span>, B : Δct = <span id="n2c"></span>, Δx = <span id="n2x"></span>)에서 S 는 σ² = <span id="n2c0"></span>² − <span id="n2x0"></span>² = <span id="n2s0"></span> 이고, S′ 는 Δct′ = <span id="n2c1"></span>, Δx′ = <span id="n2x1"></span> 로 읽어 σ′² = <span id="n2s1"></span> 입니다. 두 시간 차와 거리는 크게 다른데 σ² 는 같습니다.</li>
+      <li>β 막대를 끝에서 끝까지 움직여 보세요. 읽기 칸의 Δct′ 와 Δx′ 는 크게 변하지만 σ′² 는 변하지 않습니다. 그림에서는 S′ 가 읽은 (Δct′, Δx′) 를 S 의 눈금에 옮겨 찍은 속 빈 점 B′ 이 금빛 곡선 위를 미끄러질 뿐 곡선을 벗어나지 않습니다.</li>
+      <li>「한 시계가 두 사건을 지나는 β 로」 단추를 누르면 β = <span id="n2bs"></span> 가 되어 Δx′ = 0, Δct′ = <span id="n2tau"></span> 입니다. 이 값이 σ 이고 한 시계가 O 와 B 를 모두 지날 때 읽는 시간 τ 입니다.</li>
+      <li>B 를 σ² 가 음수인 자리(Δct = 2, Δx = 5 → σ² = <span id="n2n"></span>)로 옮기면 곡선이 옆으로 열린 모양이 되고, β 를 움직여도 σ′² 는 같은 음수입니다. 이 자리에서는 σ 를 쓰지 않고, 읽기 칸이 √(−σ²) = <span id="n2r"></span> 광년이 같은 때로 읽히는 관성계에서 잰 거리와 같은지를 셉니다.</li>
+    </ol></div>
+  <canvas id="c2" aria-label="시공간 그림에서 원점 O 와 사건 B, 같은 간격 제곱을 갖는 점들의 금빛 곡선, S′ 가 읽은 B 를 S 의 눈금에 옮겨 찍은 점 B′"></canvas>
+  <div class="ctrl"><label for="S2b">S′ 의 속도 β = v ÷ c</label><input type="range" id="S2b" min="-0.95" max="0.95" step="0.01" value="0.5"><output id="S2bo"></output></div>
+  <div class="ctrl"><label for="S2c">두 사건의 Δct (광년)</label><input type="range" id="S2c" min="-4" max="6" step="0.1" value="5"><output id="S2co"></output></div>
+  <div class="ctrl"><label for="S2x">두 사건의 Δx (광년)</label><input type="range" id="S2x" min="-6" max="6" step="0.1" value="3"><output id="S2xo"></output></div>
+  <div class="btns">
+    <button type="button" id="p2a">한 시계가 두 사건을 지나는 β 로</button>
+    <button type="button" id="p2b">처음 값으로</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>O 에서 B 까지</span>
+    <span><span class="sw" style="background:var(--d)"></span>B 와 같은 σ² 를 갖는 점들의 곡선</span>
+    <span><span class="sw" style="background:var(--f)"></span>S′ 의 축(흐리게)</span>
+    <span><span class="sw" style="background:var(--p)"></span>B′ : S′ 의 읽음을 S 의 눈금에 옮겨 찍은 점</span>
+  </div>
+  <div class="read" id="rd2"></div>
+  <p class="where">사건 O 는 S 와 S′ 의 원점이 만나는 (ct, x) = (0, 0) 입니다. 곡선은 S 의 눈금 위에 그린 「(ct)² − x² 가 B 의 값과 같은 점들」이고, B′ 이 이 곡선 위에 있다는 것이 σ′² = σ² 입니다. 한 시계의 속도가 빛을 넘거나 0.99 를 넘는 자리, 눈금(0.01)에 맞지 않는 자리에서는 단추가 눌리지 않습니다.</p>
+</div>
+<div class="bridge">시간 차와 거리는 관찰자마다 다르지만, 둘로 만든 간격 제곱은 모두가 같은 값으로 동의합니다. 이제 이 값의 부호가 무엇을 가르는지 봅니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>빛 원뿔 — 시간꼴·공간꼴·빛꼴, 그리고 순서가 바뀌는 쌍</h2>
+<p>26장 §5 에서 기차와 번개의 순서는 관찰자마다 갈렸고, 26장 §6 은 변환식으로 순서가 갈릴 수 있는 쌍과 어느 관찰자에게나 같은 쌍을 가려 놓았습니다. 이제 같은 구분을 간격 제곱 하나의 부호로 적을 수 있습니다. σ² 는 어느 관성계에서나 같으니 그 부호도 모두가 동의합니다.</p>
+<p>이름을 붙입니다. 사건 O 를 지나는 빛의 세계선 둘(ct = x 와 ct = −x)이 그림을 네 구역으로 나눕니다. 위쪽과 아래쪽 구역에서는 |Δx| &lt; |Δct| 이므로 σ² &gt; 0 이고, 이런 쌍을 <b>시간꼴</b>이라 부르겠습니다. 오른쪽과 왼쪽 구역에서는 |Δx| &gt; |Δct| 이므로 σ² &lt; 0 이고 <b>공간꼴</b>입니다. 두 빛의 세계선 위에서는 σ² = 0 이고 <b>빛꼴</b>입니다. 공간이 한 방향이 아니라 세 방향이면 이 경계가 O 를 꼭짓점으로 하는 원뿔 모양이 되어 <b>빛 원뿔</b>이라 부릅니다. 그림은 그 단면입니다.</p>
+<p>왜 이 구분이 원인과 결과에 닿는지 계산합니다. 두 사건의 시간 차를 S′ 에서 읽으면 아래와 같습니다.</p>
+<div class="eq"><span class="eqlab">두 사건의 시간 차를 S′ 에서 읽으면</span>
+<math display="block"><mrow><mi>c</mi><mo>&#x2062;</mo><mi>Δt′</mi><mo>=</mo><mi>γ</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mi>c</mi><mo>&#x2062;</mo><mi>Δt</mi><mo>−</mo><mi>β</mi><mo>&#x2062;</mo><mi>Δx</mi><mo stretchy="false">)</mo></mrow></mrow></math>
+<span class="note">26장 §6 의 Δt′ = γ (Δt − v Δx ÷ c²) 에 c 를 곱한 꼴입니다. 순서가 뒤집힌다는 것은 이 값의 부호가 c Δt 의 부호와 반대가 된다는 뜻입니다.</span></div>
+
+<p>시간꼴이면 |Δx| &lt; |c Δt| 이고 |β| &lt; 1 이므로 |β Δx| &lt; |c Δt| 입니다(Δx = 0 이어도 맞습니다). 그래서 괄호 안의 부호가 c Δt 의 부호와 같고, 모든 β 에서 순서가 그대로입니다. 빛꼴이면 |Δx| = |c Δt| 이어서 Δx = c Δt 일 때 괄호 안이 c Δt (1 − β), Δx = −c Δt 일 때 c Δt (1 + β) 이고, |β| &lt; 1 이니 어느 쪽이든 부호가 같습니다. 공간꼴이면 |Δx| &gt; |c Δt| 이어서 β 가 충분히 크면 β Δx 가 c Δt 를 넘어 괄호 안의 부호가 바뀝니다. 바뀌기 시작하는 문턱은 β = c Δt ÷ Δx 이고, 26장 §6 의 「v Δx ÷ c² &gt; Δt 이면 순서가 뒤집힌다」와 같은 말입니다.</p>
+<p>그래서 이렇게 읽습니다. 한 사건이 다른 사건의 원인이 되려면 둘 사이를 빛 이하의 속력으로 이을 수 있어야 하고(26장 §8 이 가속기에서 입자가 c 에 다가가도 넘지 못하는 것을 적었고, §6 의 속도 더하기 식도 c 를 넘지 않습니다), 그런 쌍이 시간꼴 또는 빛꼴입니다. 이 쌍의 순서는 모든 관찰자에게 같습니다. 공간꼴인 쌍은 어떤 신호로도 이을 수 없고, 순서가 관찰자마다 갈려도 모순이 없습니다(26장 §5 의 기차와 번개가 이 경우입니다). 이 결론은 신호가 c 를 넘지 못한다는 26장의 받아들인 사실 위에 서 있습니다.</p>
+
+<div class="lab" id="Lab3">
+  <p class="labtitle">실험 3 · 빛 원뿔과, S′ 가 읽는 두 사건의 순서</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(B : Δct = <span id="n3c"></span>, Δx = <span id="n3x"></span>)은 <b>공간꼴</b>(분홍 구역)입니다. β = <span id="n3b"></span> 에서 S′ 가 읽는 Δct′ = <span id="n3d0"></span> 로 음수여서 B 가 O 보다 먼저입니다. S 에서는 O 가 먼저였으므로 순서가 뒤집힌 것입니다.</li>
+      <li>β 막대를 문턱 <span id="n3th"></span> 아래로 내려 보세요(예: β = 0.3). Δct′ 가 양수로 돌아와 순서가 같아지고, 아래 띠에서 붉은 칸은 <span id="n3f"></span> 부터 시작합니다. 문턱은 식 β = Δct ÷ Δx 가 짚은 값과 훑기에서 처음 뒤집힌 값이 간격 0.01 안에서 같습니다.</li>
+      <li>「시간꼴 B (Δct = 3, Δx = 1)」 단추를 누르면 B 가 초록 구역에 들어가고, 띠가 모두 초록입니다. 뒤집히는 β 가 <span id="n3t0"></span> 개입니다.</li>
+      <li>「빛꼴 B (Δct = 3, Δx = 3)」 단추를 누르면 B 가 금빛 점선 위에 놓이고 뒤집히는 β 는 <span id="n3l0"></span> 개입니다. 여기서 β 막대를 <span id="n3lb"></span> 로 옮기면 읽기 칸의 Δct′ 는 <span id="n3ld"></span> 로 양수입니다.</li>
+    </ol></div>
+  <canvas id="c3" aria-label="빛 원뿔의 단면. 위아래 초록 구역은 시간꼴, 좌우 분홍 구역은 공간꼴, 금빛 점선은 빛꼴. 사건 O 와 B, S′ 의 같은 때 선"></canvas>
+  <canvas id="c3b" aria-label="β 를 −0.99 에서 0.99 까지 훑을 때 순서가 같은 칸은 초록, 뒤집히는 칸은 붉은색인 띠"></canvas>
+  <div class="ctrl"><label for="S3b">S′ 의 속도 β = v ÷ c</label><input type="range" id="S3b" min="-0.99" max="0.99" step="0.01" value="0.5"><output id="S3bo"></output></div>
+  <div class="ctrl"><label for="S3c">두 사건의 Δct (광년)</label><input type="range" id="S3c" min="-4" max="6" step="0.5" value="1"><output id="S3co"></output></div>
+  <div class="ctrl"><label for="S3x">두 사건의 Δx (광년)</label><input type="range" id="S3x" min="-6" max="6" step="0.5" value="3"><output id="S3xo"></output></div>
+  <div class="btns">
+    <button type="button" id="p3a">시간꼴 B (Δct = 3, Δx = 1)</button>
+    <button type="button" id="p3b">빛꼴 B (Δct = 3, Δx = 3)</button>
+    <button type="button" id="p3c">처음 값으로</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>시간꼴 구역(위·아래), 띠에서는 순서가 같은 칸</span>
+    <span><span class="sw" style="background:var(--p)"></span>공간꼴 구역(좌·우)</span>
+    <span><span class="sw" style="background:var(--bad)"></span>띠에서 순서가 뒤집히는 칸</span>
+    <span><span class="sw" style="background:var(--d)"></span>빛꼴(빛의 세계선)</span>
+  </div>
+  <div class="read" id="rd3"></div>
+  <p class="where">O 는 원점 (0, 0), B 는 O 에서 (Δx, Δct) 만큼 떨어진 사건입니다. 점선 둘은 S′ 에서 O 와 같은 때인 선과 B 와 같은 때인 선이고, B 의 선이 O 의 선보다 아래에 있으면 S′ 에서는 B 가 먼저입니다. 띠의 검은 세로선이 지금의 β 입니다. Δct = 0 이면 S 에서 순서가 없으므로 뒤집힘을 세지 않습니다.</p>
+</div>
+<div class="bridge">간격의 부호가 원인과 결과의 순서를 지킵니다. 이제 이 간격이 시계 하나의 나이로 읽힌다는 것을, 26장이 표로만 남긴 쌍둥이에게서 봅니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>쌍둥이 — 시계가 읽는 시간은 세계선의 길이이고, 곧은 길이 가장 깁니다</h2>
+<p>26장 §9 는 쌍둥이의 나이를 표로 세었습니다. 집에 남은 쪽의 왕복 시간 T 에 γ 의 역수를 곱해 여행자의 시계를 얻었고, 여행자가 돌아서는 순간 집 시계가 건너뛴다는 것을 로렌츠 변환으로 세었습니다. 그런데 왜 여행자만 덜 늙는지는 「돌아서며 관성계를 갈아탄다」는 말로 넘어갔습니다. 대칭처럼 보이는 두 사람 사이에서 무엇이 대칭을 깨는지를 그림으로 곧게 볼 수 있습니다.</p>
+<p>§3 에서 곧은 한 조각 위에서 시계가 읽는 시간은 σ ÷ c 였습니다(σ² &gt; 0 인 쌍). 세계선이 꺾여 있어도 곧은 조각으로 나누면 조각마다 시계는 등속으로 가므로, 조각의 σ 를 재어 더하면 그 시계가 읽는 시간입니다(광년으로 재면 년과 같은 숫자입니다). 곧 <b>시계가 읽는 시간은 그 시계의 세계선의 길이를 σ 로 잰 것</b>입니다. 집에 남은 쌍둥이의 세계선은 곧은 한 조각이고 길이는 T = 2 D ÷ β 입니다. 여행자는 별까지(Δct = D ÷ β, Δx = D)와 되돌아오는 두 조각이어서 조각 하나의 길이는 아래와 같습니다.</p>
+<div class="eq"><span class="eqlab">여행자의 세계선 한 조각의 길이 (한 조각에서 Δct = D ÷ β, Δx = D)</span>
+<math display="block"><mrow><mi>σ</mi><mo>=</mo><msqrt><mrow><msup><mrow><mo stretchy="false">(</mo><mfrac><mi>D</mi><mi>β</mi></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mi>D</mi><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mfrac><mi>D</mi><mi>β</mi></mfrac><mo>&#x2062;</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>β</mi><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mfrac><mi>D</mi><mrow><mi>β</mi><mo>&#x2062;</mo><mi>γ</mi></mrow></mfrac></mrow></math>
+<span class="note">조각이 둘이므로 여행자가 읽는 시간은 τ = 2 D ÷ (β γ) 입니다. 집 쌍둥이의 시계는 T = 2 D ÷ β 이고, τ = T ÷ γ 가 26장 §9 의 식과 같은 값입니다.</span></div>
+
+<p>같은 두 사건(떠나는 사건과 돌아와 다시 만나는 사건)을 잇는 두 세계선 가운데 곧은 쪽이 <b>더 깁니다</b>. 평평한 종이에서는 두 점을 잇는 선 가운데 곧은 선이 가장 짧고, 꺾이면 길어집니다(삼각형의 두 변의 합은 나머지 한 변보다 깁니다). 간격은 제곱의 합이 아니라 <b>차</b>여서 방향이 정반대입니다. 이것이 쌍둥이 한 사례에만 맞는 말이 아니라는 것을, 조각이 몇 개이든 보일 수 있습니다.</p>
+<p>곧은 세계선을 가진 쪽이 가만히 있는 관성계 S 에서 봅니다(떠남과 만남이 시간꼴인 쌍이면 Δx′ = 0 이 되는 β = Δx ÷ Δct 가 −1 과 1 사이에 있어서, 두 사건이 같은 자리인 관성계가 있습니다). 이 계에서 곧은 세계선의 길이는 두 사건의 시간 차 c T 입니다. 꺾인 세계선을 아무 개수의 곧은 조각으로 나누고, 조각 하나가 시간 Δct 동안 공간 Δx 만큼 간다고 합시다(빛보다 느린 조각이므로 |Δx| ≤ |Δct|). 그 조각의 σ = √(Δct² − Δx²) 는 Δct 보다 크지 않고, Δx = 0 일 때만 같습니다. σ 는 어느 관성계에서 재어도 같으니(§3) S 에서 재도 됩니다. 모든 조각의 Δct 를 더하면 처음과 끝의 ct 차이, 곧 c T 이므로, 조각의 σ 를 모두 더한 꺾인 길의 길이는 곧은 길의 길이 c T 보다 작거나 같고, 같을 때는 모든 조각이 S 에서 가만히 서 있을 때뿐입니다. 곧 <b>같은 두 사건을 잇는 시간꼴 세계선 가운데 곧은 세계선이 가장 길고, 꺾이면 짧아집니다.</b> 조각이 몇 개이든, 어느 조각이 느리고 어느 조각이 빠르든 맞습니다. 그래서 거꾸로 피타고라스라 부를 만합니다.</p>
+<p>두 쌍둥이가 대칭이 아니라는 것도 그림 모양에서 바로 읽힙니다. 한 사람의 세계선은 곧고 다른 사람의 세계선은 별에서 꺾입니다. 26장이 「갈아탐」이라 부른 것이 이 꺾임입니다.</p>
+<p>건너뜀도 그림에서 읽힙니다. 돌아서는 사건 Q 와 「같은 때」인 집 시계의 읽음은, 갈 때의 관성계(속력 +β c)에서는 Q 를 지나는 같은 때 선이 집의 세계선과 만나는 곳이고, 올 때의 관성계(속력 −β c)에서는 다른 선이 만나는 곳입니다. 두 선은 서로 다른 곳에서 집의 세계선과 만나고, 그 사이가 건너뜀입니다. 아래 실험의 분홍 선이 그것입니다.</p>
+<p>이 절이 기대는 가정 셋을 밝힙니다. 첫째, 집과 별은 서로에 대해 가만히 있고 중력이 없습니다. 둘째, 돌아서는 데 걸리는 시간은 짧아서 세계선이 한 점에서 꺾입니다. 셋째, 가속하는 시계도 그 순간 속력의 γ 로 느리게 간다는 것이 실험으로 확인되어 있습니다(26장 §9 의 뮤온 저장 고리). 둘째 가정이 깨져 돌아서는 데 오래 걸리면 그 동안의 조각 길이가 더해집니다. 이 계산은 그것을 세지 않아서 여행자의 시간이 어느 쪽으로 얼마나 달라지는지는 보이지 않지만, 위의 일반 결과 덕에 어떤 모양의 길이어도 곧은 길의 시간 T 를 넘지는 못합니다.</p>
+
+<div class="lab" id="Lab4">
+  <p class="labtitle">실험 4 · 집에 남은 쌍둥이와 별까지 갔다 오는 쌍둥이의 세계선</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(D = <span id="n4D"></span> 광년, β = <span id="n4b"></span>)에서 집 쌍둥이의 세계선 길이는 T = <span id="n4T"></span> 년이고, 여행자의 두 조각은 각각 <span id="n4L"></span> 년이어서 합 τ = <span id="n4t"></span> 년입니다. 26장 §9 의 표와 같은 값입니다.</li>
+      <li>재생하면 집의 시계가 <span id="n4T2"></span> 년을 셀 때 여행자의 시계는 <span id="n4t2"></span> 년을 셉니다. 갈 때도 올 때도 여행자의 시계가 γ 배 느립니다. 「한 칸 앞으로」로 두 시계가 같은 시간을 두고 다르게 늘어나는 것을 한 칸씩 보세요.</li>
+      <li>그림의 분홍 선 둘은 돌아서는 사건과 같은 때인 선입니다. 집 시계의 읽음은 갈 때 계로 <span id="n4a"></span> 년, 올 때 계로 <span id="n4c"></span> 년이어서 그 사이 <span id="n4j"></span> 년이 건너뛰어집니다.</li>
+      <li>β 막대를 0.5 로 내리면 꺾임이 덜해져 τ = <span id="n4t5"></span> 년으로 T = <span id="n4T5"></span> 년에 가까워집니다.</li>
+    </ol></div>
+  <canvas id="c4" aria-label="집 쌍둥이의 수직 세계선과 별에서 꺾이는 여행자의 세계선, 돌아서는 사건을 지나는 같은 때 선 둘"></canvas>
+  <div class="ctrl"><label for="S4D">별까지의 거리 D (광년)</label><input type="range" id="S4D" min="4" max="20" step="1" value="20"><output id="S4Do"></output></div>
+  <div class="ctrl"><label for="S4b">여행자의 속력 β = v ÷ c</label><input type="range" id="S4b" min="0.3" max="0.99" step="0.01" value="0.8"><output id="S4bo"></output></div>
+  <div class="btns">
+    <button type="button" id="p4a" aria-pressed="false">⏸ 멈춤</button>
+    <button type="button" id="p4b">⏭ 한 칸 앞으로</button>
+    <button type="button" id="p4c">↺ 처음으로</button>
+    <button type="button" id="p4d">처음 값으로 (D = 20, β = 0.80)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>집 쌍둥이의 세계선과 시계</span>
+    <span><span class="sw" style="background:var(--r)"></span>여행자의 세계선과 시계</span>
+    <span><span class="sw" style="background:var(--p)"></span>돌아서는 사건과 같은 때인 선(갈 때 계와 올 때 계)</span>
+    <span><span class="sw" style="background:var(--d)"></span>빛의 세계선</span>
+  </div>
+  <div class="read" id="rd4"></div>
+  <p class="where">별에 닿은 순간 방향을 바꾸는 것으로 놓았고(점에서 꺾임) 가속 중의 시간은 따로 세지 않았습니다. 가로와 세로의 눈금 길이는 같게 그렸습니다. 그림의 시간은 천천히 흐르도록 늘려 두었고 읽기 칸의 년은 실제 값입니다. 끝에 닿으면 잠시 쉬었다 처음부터 다시 시작합니다. 막대를 움직이면 처음부터 다시 그립니다.</p>
+</div>
+<div class="bridge">평평한 시공간에서는 곧은 세계선이 시계가 가장 오래 가는 길입니다. 그렇다면 중력 속에서 「곧은 길」은 무엇일까요? 다음 절이 이 말을 27장의 시계와 만나게 합니다.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>중력 — 떨어지는 길(측지선)은 시계가 가장 오래 가는 길입니다(약한 중력, 느린 속력)</h2>
+<p>27장 §5 는 떨어지는 물체와 빛이 휘어진 시공간에서 가장 곧은 길을 간다고 적고, 그 곧음이 무엇인지는 그림에 맡겼습니다. 막힘이 여기 있습니다. 시공간이 휘어 있으면 자로 곧음을 잴 수 없습니다. 그런데 §5 가 평평한 시공간에서는 곧음에 뜻을 주었습니다. 같은 두 사건을 잇는 길 가운데 <b>시계가 읽는 시간이 가장 긴 길</b>이 곧은 길이었습니다.</p>
+<p>이 말을 중력이 있는 곳으로 가져가는 한 걸음은 이끈 것이 아니라 <b>받아들인 원리</b>입니다. 받아들이는 까닭은 둘입니다. 하나는 27장의 등가 원리입니다. 자유 낙하하는 작은 상자 안은 중력이 없는 평평한 시공간과 같으니 그 안에서는 §5 가 맞습니다. 다른 하나는 27장 §4 의 시계 높이 효과입니다. 높은 곳의 시계가 더 빨리 간다는 것은 GPS 위성 시계로 실제 재어진 사실입니다. 상자를 길을 따라 이어 붙여 하나의 말로 만드는 일은 이 책의 도구 밖이어서 그 말을 그대로 받아들입니다. 휘어진 시공간에서 두 사건 사이에 시계가 가장 오래 가는 길을 <b>측지선</b>이라 부르겠습니다(평평한 곳에서는 곧은 세계선입니다). 27장이 말한 「가장 곧은 길」이 측지선입니다.</p>
+<p>중력이 있을 때 그 길이 어디인지 셉니다. 중력이 약하고 속력이 느린 경우(지구 근처에서 던진 공)에 한정합니다. 조각마다 시계가 가는 시간은 아래와 같습니다. 두 몫이 들어 있습니다. 높이 y 에 있으면 시계가 빨리 가고(27장 §4), 속력 v 로 달리면 느리게 갑니다(26장 §3).</p>
+<div class="eq"><span class="eqlab">약한 중력과 느린 속력에서, 짧은 시간 Δt 동안 시계가 가는 시간</span>
+<math display="block"><mrow><mi>Δτ</mi><mo>=</mo><mi>Δt</mi><mo>&#x2062;</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>g</mi><mo>&#x2062;</mo><mi>y</mi></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac><mo>−</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mrow><mn>2</mn><mo>&#x2062;</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="false">)</mo></mrow></mrow></math>
+<span class="note">땅(y = 0)에 가만히 있는 시계는 Δτ = Δt 입니다. g y ÷ c² 는 27장 §4 의 「높은 곳의 시계는 g Δy ÷ c² 만큼 빨리 간다」이고, v² ÷ 2c² 는 26장 §3 의 「달리는 시계는 γ 배 느리다」를 속력이 작을 때 어림한 것입니다. 26장이 보인 γ − 1 ≈ β² ÷ 2 에서 γ 가 1 보다 조금 클 때 1 ÷ γ 가 1 보다 같은 만큼 조금 작으므로 1 ÷ γ ≈ 1 − β² ÷ 2 가 되고, β² = v² ÷ c² 입니다.</span></div>
+
+<p>같은 두 사건을 잇는 길을 비교합니다. 땅에서 시각 0 에 던져 올려 시각 t₁ 에 같은 땅으로 돌아오는 길입니다. 이 두 사건을 잇는 포물선 가운데 꼭대기 높이가 Y 인 것은 y(t) = 4 Y (t ÷ t₁)(1 − t ÷ t₁) 입니다. Y = 0 은 땅에 가만히 둔 시계입니다. 높이 올라가면 높이 몫이 시계를 빠르게 하지만, 올라가고 내려오며 속력이 생기니 속도 몫이 느리게 합니다. 두 몫의 균형이 가장 큰 시간을 주는 Y 가 어디일까요? 아래 실험은 길을 짧은 조각으로 나누어 두 몫을 조각마다 더하고, Y 마다 땅의 시계보다 얼마나 더 갔는지를 셉니다.</p>
+<p>이 실험이 보이는 것의 범위를 정직하게 적습니다. 첫째, 비교는 <b>포물선 가족 안에서</b>입니다. 모든 길 가운데 최대라는 것은 보이지 않습니다. 둘째, 이 실험은 <b>계산 점검</b>입니다. 높이 몫(27장 §4)과 속도 몫(26장 §3)을 받아들인 위에서 시계 시간이 가장 긴 포물선을 훑어 찾고, 그 꼭대기가 1장의 낙하 포물선의 꼭대기와 같은지를 봅니다. 같은 g 가 두 쪽에 들어 있으니 g 의 값을 확인하는 것이 아니라 두 몫의 균형이 낙하의 모양과 맞는지를 보는 것입니다. 자연과 만나는 독립된 확인은 이 실험이 아니라 27장 §4 에서 견준 GPS 위성 시계의 측정입니다. 셋째, 약한 중력(g y ≪ c²)과 느린 속력(v ≪ c)과 높이 변화가 지구 반지름에 비해 작아 g 가 일정하다는 조건 위에서만 맞습니다. 빛처럼 빠른 것에서는 속도 몫의 어림이 맞지 않고, 공간 쪽 휨이 시간 쪽과 같은 크기로 더해져 27장 §3 의 두 배가 나오는데 이 장은 그것을 계산하지 않습니다.</p>
+
+<div class="lab" id="Lab5">
+  <p class="labtitle">실험 5 · 같은 두 사건을 잇는 길 가운데 시계가 가장 오래 가는 길</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(t₁ = <span id="n5t"></span> s, 꼭대기 Y = 0 : 땅에 가만히 둔 시계)에서 땅의 시계보다 더 간 시간은 0 입니다.</li>
+      <li>Y 막대를 <span id="n5y1"></span> m 로 올리면 더 간 시간이 <span id="n5d1"></span> 으로 늘어납니다. 오른쪽 그래프의 주황 점이 파란 곡선을 따라 올라갑니다.</li>
+      <li>「가장 긴 길로」 단추를 누르면 Y = <span id="n5yb"></span> m 가 되고 더 간 시간은 <span id="n5db"></span> 입니다. 이 길은 왼쪽 그림에서 1장의 던져 올린 공의 길(초록)과 겹칩니다. 읽기 칸 맨 아래 줄이 두 꼭대기 높이를 견줍니다(계산 점검).</li>
+      <li>Y 를 더 올려 <span id="n5y0"></span> m 근처로 가면 더 간 시간이 다시 0 으로 내려오고, 그보다 높으면 땅에 둔 시계보다 오히려 덜 갑니다. t₁ 를 <span id="n5t6"></span> s 로 바꾸고 「가장 긴 길로」를 누르면 Y = <span id="n5y6"></span> m 입니다.</li>
+    </ol></div>
+  <canvas id="c5" aria-label="왼쪽은 시각에 따른 높이 곡선 둘(던져 올린 공의 길과 고른 길), 오른쪽은 꼭대기 높이에 따라 땅의 시계보다 더 간 시간을 보인 곡선"></canvas>
+  <div class="ctrl"><label for="S5t">공중에 있는 시간 t₁ (s)</label><input type="range" id="S5t" min="2" max="6" step="1" value="4"><output id="S5to"></output></div>
+  <div class="ctrl"><label for="S5y">꼭대기 높이 Y (m)</label><input type="range" id="S5y" min="0" max="60" step="0.1" value="0"><output id="S5yo"></output></div>
+  <div class="btns">
+    <button type="button" id="p5a">가장 긴 길로</button>
+    <button type="button" id="p5b">처음 값으로 (t₁ = 4 s, Y = 0)</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--f)"></span>1장에서 던져 올린 공의 길</span>
+    <span><span class="sw" style="background:var(--r)"></span>지금 고른 길</span>
+    <span><span class="sw" style="background:var(--b)"></span>꼭대기 높이마다 더 간 시간</span>
+  </div>
+  <div class="read" id="rd5"></div>
+  <p class="where">시간이 아주 작은 차이를 만들므로(10⁻¹⁵ s 안팎) 이 수는 시계 하나로 잴 수 있는 값이 아니라 두 길의 순서를 가리는 값입니다. 땅의 g 는 9.8 m/s², 지구 반지름에 비해 높이가 작아 g 를 일정하게 둡니다. 시각 0 과 t₁ 에서 높이가 0 이 되는 포물선만 비교합니다. 속도 몫은 −v² ÷ 2c² 의 합이고 높이 몫은 g y ÷ c² 의 합입니다.</p>
+</div>
+<div class="bridge">받아들인 두 몫으로 센 시계 시간이 가장 긴 길이 던진 공의 길과 같은 꼭대기를 짚었습니다(계산 점검). 마지막 실험은 중력 쪽에서 27장이 넘긴 마지막 물음, 수성의 근일점입니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 · 수성의 근일점 — 받아들인 식으로 센 값을 측정과 견줍니다</h2>
+<p>7장 §4 는 1 ÷ r² 힘 하나만 넣으면 길이 <b>닫힌</b> 타원이 되고, 1 ÷ r² 가 아닌 힘이면 한 바퀴마다 조금씩 돌아가는 길이 된다고 적었습니다(그 경우는 보지 않았습니다). 닫혔다는 말은 한 바퀴를 돌고 나면 꼭 같은 자리에서 같은 일이 다시 시작된다는 뜻이고, 가까운 점(근점, 해에서는 근일점)의 방향이 변하지 않습니다. 그런데 수성의 근일점은 조금씩 돌아갑니다. 다른 행성이 당기는 몫을 모두 빼고도 100 년에 약 43 각초가 남는다는 것이 27장이 넘긴 물음이었습니다(27장 §5 의 표). 이 절은 그 물음을 반만 갚습니다. 식을 이끌지 않고, 받아들인 식으로 센 값이 측정과 맞는지를 읽습니다.</p>
+<p>타원이 한 바퀴마다 조금씩 돌아가는 것을 <b>세차</b>라 부르겠습니다. 한 바퀴마다 근일점이 도는 각 Δφ 는 아래 식으로 주어집니다. 이 식은 아인슈타인의 장 방정식에서 약한 중력(r<sub>s</sub> ≪ p)의 결과로 나오는 것이고, 이 책의 도구로는 이끌 수 없어 받아들입니다. 27장 §3 에서 빛의 휨이 시간 쪽 몫 위에 공간 쪽 몫이 더해져 두 배가 된 것처럼, 세차도 시간 쪽 휨만으로는 맞지 않고 공간 쪽 휨까지 합쳐야 한다고 알려져 있습니다. 이 장은 두 몫을 나누어 계산하지 않고 식 전체를 받아들입니다.</p>
+<div class="eq"><span class="eqlab">받아들인 식 — 한 바퀴마다 근일점이 도는 각</span>
+<math display="block"><mrow><mi>Δφ</mi><mo>=</mo><mfrac><mrow><mn>3</mn><mo>&#x2062;</mo><mi>π</mi><mo>&#x2062;</mo><msub><mi>r</mi><mi>s</mi></msub></mrow><mi>p</mi></mfrac></mrow></math>
+<span class="note">r<sub>s</sub> = 2 G M ÷ c² 은 27장 §6 의 슈바르츠실트 반지름이고, p = A (1 − ε²) 은 장반경 A 와 이심률 ε 로 만든 길이입니다(원이면 반지름과 같습니다). 각은 라디안입니다.</span></div>
+
+<p>한 가지를 미리 적습니다. 수성 한 곳에서 식의 값이 측정과 같은 크기로 나오는 것은 식이 맞다는 <b>증명이 아닙니다</b>. 한 숫자의 일치는 그 숫자를 만드는 다른 식도 있을 수 있어서 증거의 무게가 작습니다. 이 일치가 가려 주는 것은 식 앞의 계수입니다. 계수 3 대신 2 나 6 이었다면 값이 측정에서 한참 벗어났을 것이고(실험 6 의 읽기 칸이 그 값을 셉니다), 같은 장 방정식에서 나온 다른 결과(27장 §3 의 빛의 휨 두 배)가 따로 측정과 맞았다는 것이 또 하나의 근거입니다. 태양이 완전한 공이 아닌 것 같은 다른 원인 후보는 이 장이 따지지 않습니다.</p>
+<p>식에 들어가는 p 를 먼저 정합니다. 타원이 길쭉할수록 근점과 원점의 거리가 다른데, A (1 − ε²) 라는 하나의 길이를 p 라 쓰겠습니다. ε = 0 이면 원이고 p 는 반지름입니다. 100 년은 36 525 일이므로 100 년 동안의 바퀴 수는 36 525 ÷ (공전 주기)입니다. 각은 라디안으로 나오고 1 라디안은 206 265 각초입니다.</p>
+
+<div class="lab" id="Lab6">
+  <p class="labtitle">실험 6 · 행성마다 한 바퀴에 도는 근일점의 각</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(수성)에서 한 바퀴의 Δφ 는 <span id="n6a"></span> 각초이고, 100 년에 <span id="n6n"></span> 바퀴이므로 합은 <span id="n6t"></span> 각초입니다. 27장이 적은 측정값은 약 43 각초이고, 이 값이 두 자리로 적혔으니 반올림 범위 42.5 ~ 43.5 로 읽습니다. 식의 합은 그 범위 <span id="n6p"></span>. 이 견줌은 정수 자리까지 같은 크기라는 뜻이고 소수점 아래까지 맞는다는 뜻이 아닙니다.</li>
+      <li>「금성」을 누르면 100 년의 합이 <span id="n6v"></span> 각초로, 「지구」를 누르면 <span id="n6e"></span> 각초로 줄어듭니다. 해에서 멀수록 p 가 커서 한 바퀴의 각이 작아지고 바퀴 수도 줄어, 100 년의 합이 더 작아집니다.</li>
+      <li>그림에서 주황 점이 바퀴마다 같은 쪽으로 도는 것은 Δφ 를 크게 부풀려 그린 것입니다. 실제 각은 읽기 칸의 값입니다.</li>
+    </ol></div>
+  <canvas id="c6" aria-label="한 행성의 타원 궤도를 바퀴마다 조금씩 돌려 겹쳐 그린 그림. 주황 점은 바퀴마다 근일점의 방향"></canvas>
+  <div class="btns">
+    <button type="button" id="p6a" aria-pressed="true">수성</button>
+    <button type="button" id="p6b" aria-pressed="false">금성</button>
+    <button type="button" id="p6c" aria-pressed="false">지구</button>
+  </div>
+  <div class="read" id="rd6"></div>
+  <p class="where">궤도 값은 행성마다 따로 재어진 장반경 A, 이심률 ε, 공전 주기입니다. 식의 값은 장 방정식의 결과를 받아들여 센 것이고, 이 장은 수성에서만 측정과 견줍니다(금성과 지구는 같은 식으로 센 값을 내기만 하고 측정과 견주지 않습니다. 이 장이 견줄 값을 갖고 있지 않습니다). 그림의 타원은 각 행성의 실제 이심률로 그렸습니다.</p>
+</div>
+<div class="bridge">수성의 측정값 43 의 반올림 범위 안에 식으로 센 값이 들어왔습니다. 다만 식이 왜 그 모양인지는 이 책 밖에 있습니다. 마지막 절은 이 장과 이 트랙이 어디까지 왔는지를 적습니다.</div>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>이 장의 착지 — 시간과 공간은 한 무대이고, 모두가 동의하는 것은 간격입니다</h2>
+<p>장 첫 물음으로 돌아갑니다. 시간 차도 길이도 동시도 관찰자마다 다르다면 모두가 동의하는 것은 무엇이었습니까? <b>간격</b>입니다. 두 사건 사이의 (c Δt)² − Δx² 는 서로 등속으로 달리는 어느 관성계에서 재어도 같고(§3), 로렌츠 변환에서 대수로 이끈 값입니다. 이 값이 양수이면 한 시계가 두 사건을 지날 수 있고 그 시계가 읽는 시간이 σ ÷ c 이며(§3), 이 값의 부호가 원인과 결과가 될 수 있는 쌍을 가릅니다(§4). 쌍둥이의 나이는 세계선의 길이이고 곧은 길이 가장 깁니다(§5). 중력이 약한 곳에서는 떨어지는 공의 길이 바로 시계가 가장 오래 가는 길입니다(§6). 시간 차와 거리는 관찰자마다 다르지만 두 사건 사이의 간격은 모두에게 같으니, 사건들이 그 간격으로 이어져 놓인 무대 하나를 생각할 수 있습니다. 그 무대를 시공간이라 부릅니다.</p>
+<p>0장이 던진 물음과 0장이 보여 준 두 무대도 여기서 닫습니다. 물음은 이것이었습니다. <b>던진 돌이 정해진 곡선을 따라 한 점에 내려앉도록 누가 시킨 걸까요?</b> 이 트랙의 답은 시킨 이가 없고 매 순간 힘이 속력을 바꾸는 규칙(2장)이 있을 뿐이라는 것이었습니다. 이 장은 같은 일을 다른 말로도 적을 수 있다는 것을 보였습니다. 약한 중력과 느린 속력에서는 돌이 같은 두 사건을 잇는 길 가운데 <b>시계가 가장 오래 가는 길</b>(측지선)을 간다고 적을 수 있고, §6 의 계산 점검이 이 말이 힘의 규칙과 같은 꼭대기를 짚는 것을 보였습니다. 다만 이 말은 받아들인 원리이고, 휘어짐이 왜 움직임을 정하는지의 뿌리(장 방정식)는 이 책 밖에 남았습니다. 0장이 보여 준 두 무대는 뉴턴의 단단한 무대와 아인슈타인의 휘는 천이었습니다. 무대는 두 번 바뀌었습니다. 26장은 시간과 길이가 관성계마다 다르다고 했고, 이 장은 그 둘을 한 쌍(시공간)으로 묶으면 모두가 동의하는 양이 있음을 보였고, 27장은 그 시공간이 질량 곁에서 휜다고 했습니다.</p>
+<p>이 트랙 전체가 걸어온 길을 한 표로 적습니다. 장마다 던진 물음과, 그 물음이 이 장까지 어떻게 이어졌는지입니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>묶음</th><th class="l">던진 물음</th><th class="l">이 트랙의 대답이 닿은 곳</th></tr>
+<tr><td>역학 · 1~8장</td><td class="l">물체는 왜, 어떻게 움직이는가</td><td class="l">힘이 속력을 바꾸는 규칙, 그 규칙에서 나오는 보존량, 만유인력이 만든 궤도</td></tr>
+<tr><td>파동·유체·열 · 9~12장</td><td class="l">출렁임은 어떻게 번지고, 뜨겁다는 것은 무엇인가</td><td class="l">패턴만 가는 파동, 분자 운동에서 나온 온도</td></tr>
+<tr><td>전자기 · 13~21장</td><td class="l">전기와 자석은 어떻게 한 가지가 되는가</td><td class="l">빛이 전기와 자기의 파동이고 속력 c 가 나옴</td></tr>
+<tr><td>빛 · 22~23장</td><td class="l">빛은 어떻게 가고 무엇인가</td><td class="l">거울·렌즈, 간섭으로 보인 파동</td></tr>
+<tr><td>현대 · 24~29장</td><td class="l">가장 작은 곳과 가장 빠른 곳에서 상식은 어떻게 달라지는가</td><td class="l">양자, 원자와 핵, c 가 누구에게나 같다는 대가(26장), 중력과 가속의 구별 불가(27장), 입자와 힘(28장), 관찰자가 달라도 같은 값인 간격(29장)</td></tr>
+</table></div>
+<p>앞 장들이 이 장으로 미룬 것을 어디서 갚았는지 정리합니다. 갚지 못한 것도 그대로 적습니다.</p>
+<div class="tbwrap"><table class="qa">
+<tr><th class="l">앞 장에서 받은 것</th><th class="l">갚은 자리</th><th class="l">범위</th></tr>
+<tr><td class="l">26장 §10 · 28장 : 시간과 공간을 한 그림에서 보는 방법(민코프스키 그림), 로렌츠 변환의 기하</td><td class="l">이 장 §2, §3</td><td class="l">시간 팽창과 같은 때 선(동시성)을 한 그림의 축 기울임으로 읽었고, 간격이 변환에서 같음을 대수로 이끌었습니다.</td></tr>
+<tr><td class="l">26장 §9 : 쌍둥이의 대칭이 깨지는 곳, 돌아설 때의 건너뜀</td><td class="l">이 장 §5</td><td class="l">시계 시간을 세계선의 길이로 읽어 곧은 길과 꺾인 길을 가르고, 건너뜀 2 D β 를 같은 때 선에서 다시 읽었습니다.</td></tr>
+<tr><td class="l">26장 §5 · §6 : 순서가 뒤집히는 쌍의 조건</td><td class="l">이 장 §4</td><td class="l">시간꼴·공간꼴·빛꼴로 갈라, 뒤집힐 수 있는 쌍이 공간꼴뿐임을 대수와 훑기로 보였습니다.</td></tr>
+<tr><td class="l">27장 §5 : 가장 곧은 길(측지선)이 무엇인가(휘어진 시공간의 곧음)</td><td class="l">이 장 §5, §6</td><td class="l">반만 갚음입니다. 곧은 길을 「시계가 가장 오래 가는 길」, 곧 측지선으로 읽는 법을 평평한 시공간에서 이끌고(§5), 약한 중력·느린 속력에서 1장의 낙하와 같은 길이 나옴을 계산으로 점검했습니다(§6). 중력이 있는 곳으로 가져간 걸음은 받아들인 원리이고, 강한 중력과 빛의 휨은 계산하지 않았습니다.</td></tr>
+<tr><td class="l">0장 : 휘어짐이 움직임을 정하는 까닭을 29장에서 끝까지</td><td class="l">이 장 §6, §8</td><td class="l">반만 갚음입니다. 약한 중력에서 시간 쪽 휨이 낙하하는 공의 길을 정한다는 데까지 갔습니다. 질량이 휘어짐을 정하는 식(장 방정식)은 이 책 밖이어서 못 갚았습니다.</td></tr>
+<tr><td class="l">27장 §5 : 수성의 근일점이 100 년에 약 43 각초 더 도는 것</td><td class="l">이 장 §7</td><td class="l">반만 갚음입니다. 받아들인 식 Δφ = 3 π r<sub>s</sub> ÷ p 로 센 값이 측정과 같은 크기임을 읽었고, 그 식이 왜 그 모양인지는 이끌지 못했습니다.</td></tr>
+<tr><td class="l">27장 · 28장 : 휘어진 시공간의 기하(슈바르츠실트 깔때기의 그림)</td><td class="l">못 갚음</td><td class="l">휘어진 곳의 기하는 장 방정식의 풀이로 그리는 것이어서 이 책의 도구 밖입니다. 27장의 그림 이상을 그리지 못했습니다. 측지선과 세차는 이 장이 약한 중력의 경우에만 §6·§7 로 다루었습니다.</td></tr>
+<tr><td class="l">27장 · 28장 : 우주의 시작과 시공간의 탄생(팽창 방정식으로 그리기)</td><td class="l">못 갚음</td><td class="l">팽창의 식은 이 책의 도구로 다룰 수 없습니다. 27장의 허블 법칙과 나이 어림이 이 책이 닿은 곳입니다.</td></tr>
+</table></div>
+<h3>이 장의 약속과, 깨지면 달라지는 것</h3>
+<div class="tbwrap"><table class="qa">
+<tr><th class="l">약속</th><th class="l">쓰인 곳</th><th class="l">깨지면 무엇이 달라지는가</th></tr>
+<tr><td class="l">관성계끼리의 등속 운동과 중력이 없는 평평한 시공간</td><td class="l">§2 ~ §5</td><td class="l">간격이 같다는 결과가 맞지 않고, 그림의 축을 기울이는 방법도 맞지 않습니다. 중력이 있으면 시계가 느려지는 몫이 더해집니다(27장).</td></tr>
+<tr><td class="l">신호가 c 를 넘지 못한다(26장 §6 · §8 의 측정)</td><td class="l">§4</td><td class="l">공간꼴인 쌍에도 원인과 결과가 생겨 순서가 관찰자마다 갈리는 것이 모순이 됩니다.</td></tr>
+<tr><td class="l">돌아서는 시간이 짧아 세계선이 한 점에서 꺾임, 가속 중에도 시계가 그 순간 속력의 γ 로 느림</td><td class="l">§5</td><td class="l">돌아서는 동안의 조각이 더해져 여행자의 시간이 달라집니다.</td></tr>
+<tr><td class="l">가장 긴 시계 시간이 곧은 길(받아들인 원리), 약한 중력·느린 속력·g 일정</td><td class="l">§6</td><td class="l">높이 몫과 속도 몫의 어림(1 + g y ÷ c² − v² ÷ 2c²)이 맞지 않고, 포물선 가족 안의 최댓값이 낙하의 꼭대기와 어긋납니다.</td></tr>
+<tr><td class="l">Δφ = 3 π r<sub>s</sub> ÷ p (받아들인 식), r<sub>s</sub> ≪ p</td><td class="l">§7</td><td class="l">궤도가 태양에 바짝 붙는 곳에서는 식의 값이 실제 세차와 크게 어긋납니다.</td></tr>
+</table></div>
+<h3>이 책의 끝에서 — 범위 밖, 그리고 아직 모르는 것</h3>
+<p>이 장이 닿지 못한 곳을 숨기지 않고 적습니다. 두 종류가 있습니다. <b>범위 밖</b>은 답이 알려져 있지만 이 책의 도구(조각 합과 대수)로는 이끌 수 없는 것이고, <b>아직 모름</b>은 지금의 물리학이 답을 모르는 것입니다.</p>
+<div class="tbwrap"><table class="qa">
+<tr><th class="l">물음</th><th class="l">분류</th><th class="l">지금 알려진 것</th></tr>
+<tr><td class="l">질량이 시공간을 얼마나 휘게 하는가, 그래서 7장의 1 ÷ r² 는 왜 그런가</td><td class="l">범위 밖</td><td class="l">아인슈타인의 장 방정식이 정하고 이 장 §6·§7 의 받아들인 결과들의 출처입니다.</td></tr>
+<tr><td class="l">우주가 시작할 때는 어땠는가</td><td class="l">아직 모름</td><td class="l">팽창을 거슬러 가면 식이 맞지 않는 점에 닿고, 그 너머가 어떤지는 알려져 있지 않습니다.</td></tr>
+<tr><td class="l">상대성(중력)과 양자를 하나의 이론으로 쓸 수 있는가</td><td class="l">아직 모름</td><td class="l">24장의 양자와 27장의 중력은 각자의 곳에서 잘 맞지만 둘을 합친 이론은 아직 확인된 것이 없습니다.</td></tr>
+<tr><td class="l">우주를 움직이는 보이지 않는 몫(암흑 물질, 암흑 에너지)은 무엇인가</td><td class="l">아직 모름</td><td class="l">중력으로 그 존재가 읽히지만 무엇으로 이루어졌는지는 알려져 있지 않습니다.</td></tr>
+</table></div>
+<p>물리학은 모르는 곳을 모른다고 적어 두며 앞으로 가는 일이기도 합니다. 0장이 「가장 깊은 층에서는 아직 다 알지 못합니다」라고 적었던 말이 이 마지막 표입니다.</p>
+<div class="bridge">여기까지가 이 트랙의 마지막입니다. 아래 연습으로 이 장의 계산을 한 번 더 손에 쥐어 보시고, 홈으로 돌아가 다른 트랙으로 가실 수 있습니다.</div>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>연습</h2>
+<p>답은 숫자 하나로 적습니다. 소수나 분수는 되지만 단위와 곱셈 기호는 쓰지 않습니다. 허용 오차는 정답의 둘째 유효 숫자 자리의 반 칸입니다. 각 문제가 어느 단위로 답하라고 하는지 먼저 읽어 주세요.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0029-phys28-particle-physics.html">← 이전 (28장)</a><a class="ghost" href="../index.html">홈으로 돌아가기 (물리 트랙의 마지막 장입니다)</a></nav>
+</main>
+
+<script>
+
+/* 물리 실험실 29 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var GRAV=9.8;
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* ✓ 판정 기준 : 식끼리 견줄 때는 계산 오차 수준, 공이 보인 값과 식을 견줄 때는 식 값의 1 % (값이 0 근처일 때만 작은 절대 하한) */
+var TOL_ALG=1e-6, FLOOR_ALG=1e-6, TOL_SIM=0.01, FLOOR_SIM=0.03, SCAN_STEP=0.1;
+function near(a,b,tol,floor){return Math.abs(a-b)<=Math.max(tol*Math.abs(b),floor);}
+function pc(v){return String(Number((v*100).toPrecision(6)));}
+function cl(v){return String(Number(v.toPrecision(8))).replace('-','−');}
+function tolRow(kind){return '<div class="row"><span>✓ 의 기준 : '+(kind==='alg'?'두 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 10⁻⁶ 이내).':'공이 보인 값과 식이 짚은 값의 차이가 식 값의 '+pc(TOL_SIM)+' % 이내입니다(식 값이 0 에 가까우면 차이 '+FLOOR_SIM+' 이내).')+'</span></div>';}
+function cw(id){var c=$(id);return Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));}
+function G(id,r,rm,hp,hm){var c=$(id);var W=cw(id);var mob=W<560;
+  var H=hp?(mob?(hm||hp):hp):Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw2=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw2)c.width=cw2;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function f3(v){if(!isFinite(v))return '—';if(Math.abs(v)<1e-30)v=0;if(v===0)return '0';
+  var a=Math.abs(v);if(a<0.001){var p=v.toExponential(1).split('e');var e=String(parseInt(p[1],10)).split('').map(function(c){return SUP[c];}).join('');return (p[0]+' × 10'+e).replace('-','−');}
+  var q=Number(v.toPrecision(3));a=Math.abs(q);var d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:4;var s=q.toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function sg(v,d){var s=fx(v,d);return (s.charAt(0)==='−'||/^0(\.0+)?$/.test(s))?s:'+'+s;}
+function pct(a,b){if(!isFinite(a)||!isFinite(b)||b===0)return '—';var p=Math.abs(a-b)/Math.abs(b)*100;return p<0.01?'0.01 % 미만':p.toFixed(2)+' %';}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function arrow(x,x1,y1,x2,y2,col,lw,hs){var _dx=x2-x1,_dy=y2-y1,_L=Math.hypot(_dx,_dy),_m=(hs||8)*2.2;if(_L>1e-6&&_L<_m){x2=x1+_dx/_L*_m;y2=y1+_dy/_L*_m;}x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1),h=hs||8;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));x.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));x.closePath();x.fill();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다(범위가 0 을 지나지 않아도 보이게) */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl,xs,ys){
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=xs||nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=ys||nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;
+  if(y0<0&&y1>0){x.beginPath();x.moveTo(L,P.Y(0));x.lineTo(L+Wd,P.Y(0));x.stroke();}
+  if(x0<0&&x1>0){x.beginPath();x.moveTo(P.X(0),T);x.lineTo(P.X(0),T+Ht);x.stroke();}
+  x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-7);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+
+/* ── 실험 상자 공통: 고정 간격 적분, 멈춤·한 칸·처음으로, 화면 밖이면 쉼 ── */
+var HSTEP=1/240, FRAME_STEPS=12;      // 한 칸 앞으로 = 12 걸음 = 0.05 초(배속이 있으면 그만큼 더)
+function Sim(o){var me=this;this.o=o;this.playing=true;this.vis=true;this.last=0;this.acc=0;this.raf=0;
+  this.tick=function(now){me.raf=0;if(!me.vis)return;
+    var dt=me.last?(now-me.last)/1000:1/60;me.last=now;if(dt<0||dt>0.1)dt=1/60;
+    if(me.playing){me.acc+=dt*(o.speed||1);var n=0;while(me.acc>=HSTEP&&n<96){o.step(HSTEP);me.acc-=HSTEP;n++;}if(n>=96)me.acc=0;}
+    o.draw();me.raf=requestAnimationFrame(me.tick);};
+  this.start=function(){if(!me.raf&&me.vis){me.last=0;me.raf=requestAnimationFrame(me.tick);}};
+  this.once=function(){var n=FRAME_STEPS*(o.speed||1);for(var i=0;i<n;i++)o.step(HSTEP);o.draw();};
+  this.setPlaying=function(p){me.playing=p;me.last=0;o.draw();};
+  var el=$(o.canvas);
+  if(window.IntersectionObserver){new IntersectionObserver(function(es){me.vis=es[0].isIntersecting;if(me.vis)me.start();},{threshold:0}).observe(el);}
+  this.start();}
+function wireBtns(sim,ids,reset,def){
+  var a=$(ids[0]);
+  a.addEventListener('click',function(){var p=!sim.playing;sim.setPlaying(p);a.textContent=p?'⏸ 멈춤':'▶ 계속';a.setAttribute('aria-pressed',p?'false':'true');});
+  $(ids[1]).addEventListener('click',function(){sim.setPlaying(false);a.textContent='▶ 계속';a.setAttribute('aria-pressed','true');sim.once();});
+  $(ids[2]).addEventListener('click',function(){reset();sim.o.draw();});
+  $(ids[3]).addEventListener('click',function(){def();reset();sim.o.draw();});
+}
+function bindIn(ids,fn){ids.forEach(function(id){$(id).addEventListener('input',fn);});}
+function setv(id,v){$(id).value=String(v);}
+function numAt(id,v){return Math.abs(val(id)-v)<1e-9;}
+var DEG=Math.PI/180;
+function tolChk(txt){return '<div class="row"><span>계산 점검의 기준 : '+(txt||'같은 식으로 두 번 센 값의 차이가 계산 오차 안, 곧 '+pc(TOL_ALG)+' % 이내입니다(값이 0 이면 차이 10⁻⁶ 이내).')+' 자연이 맞다는 증거가 아니라 계산이 규칙대로 돌았다는 뜻입니다.</span></div>';}
+function dashLine(x,x1,y1,x2,y2,col,lw){x.save();x.setLineDash([4,4]);x.strokeStyle=col;x.lineWidth=lw||1.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.restore();}
+function sci(v){if(v===0)return '0';if(Math.abs(v)<1e5&&Math.abs(v)>=1e-3)return f3(v);var e=Math.floor(Math.log(Math.abs(v))/Math.LN10+1e-12),m=v/Math.pow(10,e);var ms=Number(m.toPrecision(3));if(Math.abs(ms)>=10){ms=ms/10;e++;}return fx(ms,2)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('').replace('-','⁻');}
+function s5(v){if(v===0)return '0';var a=Math.abs(v);if(a>=1e5||a<1e-3){var e=Math.floor(Math.log(a)/Math.LN10+1e-12),m=v/Math.pow(10,e),ms=Number(m.toPrecision(5));if(Math.abs(ms)>=10){ms=ms/10;e++;}return String(ms).replace('-','−')+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('');}return String(Number(v.toPrecision(5))).replace('-','−');}
+function eng(v,u){var a=Math.abs(v);if(a===0)return '0 '+u;
+  if(a>=1e6)return f3(v/1e6)+' M'+u;if(a>=1e3)return f3(v/1e3)+' k'+u;if(a>=1)return f3(v)+' '+u;
+  if(a>=1e-3)return f3(v*1e3)+' m'+u;if(a>=1e-6)return f3(v*1e6)+' μ'+u;if(a>=1e-9)return f3(v*1e9)+' n'+u;return sci(v)+' '+u;}
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/[°도]\s*$/.test(s))return {err:'각의 단위(° 나 「도」)는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/(ms|m\/s|km\/h|kΩ|Ω|mA|A|V|W|J|C|F|H|s|m|kg|N)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/π/.test(s))return {err:'π 가 든 꼴은 읽지 않습니다. 소수로 계산해 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 쉼표를 빼고 숫자만 붙여 적어 주세요(1,830 이 아니라 1830).'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+function tolRow2(txt){return '<div class="row"><span>✓ 의 기준 : '+txt+'</span></div>';}
+function okt(b){return b?'<span style="color:var(--soft)">(계산 점검 일치)</span>':'<span class="no">✗</span>';}
+function setPressed(ids,k){ids.forEach(function(id,i){$(id).setAttribute('aria-pressed',i===k?'true':'false');});}
+
+
+var TAU=2*Math.PI;
+
+/* ── 이 장의 상수와 공통 식 ── */
+var C=299792458;                                   /* 빛의 속력 (21장) */
+var GN=6.674e-11, MSUN=1.989e30, RSUN=6.957e8, MEARTH=5.972e24;   /* 7장의 G, 태양 질량·반지름, 지구 질량 */
+var GM_E=3.986004418e14, RE=6.371e6, G0=9.8;       /* 지구의 G M (7장), 지구 반지름, 지표 g */
+var ARCS=180*3600/Math.PI;                         /* 1 라디안 = 206265 각초 */
+var DAY=86400, YEAR=3.156e7, MPC_KM=3.0857e19;
+function gam(b){return 1/Math.sqrt(1-b*b);}
+function gm1(b){var s=Math.sqrt(1-b*b);return b*b/(s*(1+s));}      /* γ − 1 (26장) */
+function row(h){return '<div class="row"><span>'+h+'</span></div>';}
+function okn(b){return b?'<span style="color:var(--soft)">(계산 점검 일치)</span>':'<span class="no">✗</span>';}
+function nn(v){if(!isFinite(v))return '—';var a=Math.abs(v);if(a>=1e5||(a>0&&a<1e-3))return sci(v);return f3(v);}
+function fL(m){var a=Math.abs(m);if(a<1e-6)return nn(m)+' m';if(a<1)return f3(m*1e3)+' mm';if(a<1e3)return f3(m)+' m';if(a<1e8)return String(Number((m/1e3).toPrecision(4)))+' km';return sci(m)+' m';}
+function fs_(v){return nn(v);}
+function fSec(s){var a=Math.abs(s);if(a>=1)return nn(s)+' s';if(a>=1e-3)return f3(s*1e3)+' ms';if(a>=1e-6)return f3(s*1e6)+' μs';if(a>=1e-9)return f3(s*1e9)+' ns';return sci(s)+' s';}
+function setCls(c,t){var e=document.getElementsByClassName(c);for(var i=0;i<e.length;i++)e[i].textContent=t;}
+
+/* ── 이 장의 공통 식 ── */
+var NEAR=1e-9;
+function lor(b,ct,x){var g=gam(b);return {ct:g*(ct-b*x),x:g*(x-b*ct)};}     /* S 의 (ct, x) 를 S′ 로 읽음 (26장 §6) */
+function sig2(ct,x){return ct*ct-x*x;}
+function same(a,b){return Math.abs(a-b)<=NEAR*Math.max(1,Math.abs(a),Math.abs(b));}
+function ln(x,x1,y1,x2,y2,col,lw,al){x.save();if(al!==undefined)x.globalAlpha=al;x.strokeStyle=col;x.lineWidth=lw||1;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.restore();}
+function dot(x,px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,TAU);x.fill();}
+function pr(v){return v<0?'('+nf(v,1)+')':nf(v,1);}
+function nf(v,d){return fx(v,d===undefined?3:d);}
+/* 시공간 그림 틀 : 가로 x, 세로 ct, 두 눈금 길이가 같음 */
+function view(g,x0,x1,c0,c1,pl,pt,pr,pb,al){
+  var Wd=g.W-pl-pr,Ht=g.H-pt-pb,s=Math.min(Wd/(x1-x0),Ht/(c1-c0)),w=s*(x1-x0),h=s*(c1-c0),L=al==='l'?pl:pl+(Wd-w)/2,T=pt+(Ht-h)/2;
+  return {L:L,T:T,W:w,H:h,s:s,x0:x0,x1:x1,c0:c0,c1:c1,X:function(u){return L+(u-x0)*s;},Y:function(v){return T+h-(v-c0)*s;}};}
+function frameS(g,V,xl,cl){
+  var x=g.x,k=g.col,i;x.font=g.fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  for(i=Math.ceil(V.x0);i<=Math.floor(V.x1);i++){ln(x,V.X(i),V.T,V.X(i),V.T+V.H,k.gr,1);}
+  for(i=Math.ceil(V.c0);i<=Math.floor(V.c1);i++){ln(x,V.L,V.Y(i),V.L+V.W,V.Y(i),k.gr,1);}
+  ln(x,V.L,V.Y(0),V.L+V.W,V.Y(0),k.b,1.6);ln(x,V.X(0),V.T,V.X(0),V.T+V.H,k.b,1.6);
+  x.strokeStyle=k.ax;x.lineWidth=1.2;x.strokeRect(V.L,V.T,V.W,V.H);
+  x.fillStyle=k.soft;x.textAlign='center';
+  for(i=Math.ceil(V.x0);i<=Math.floor(V.x1);i++){if(i!==0&&i%2===0)x.fillText(String(i).replace('-','−'),V.X(i),V.Y(0)+g.fs+3);}
+  x.textAlign='right';
+  for(i=Math.ceil(V.c0);i<=Math.floor(V.c1);i++){if(i!==0&&i%2===0)x.fillText(String(i).replace('-','−'),V.X(0)-5,V.Y(i)+g.fs*0.35);}
+  x.fillStyle=k.b;x.textAlign='right';x.fillText(xl||'x (광년)',V.L+V.W-4,V.Y(0)-6);x.textAlign='left';x.fillText(cl||'ct (광년)',V.X(0)+6,V.T+g.fs+2);}
+function lightS(g,V){var x=g.x,k=g.col;x.save();x.setLineDash([5,4]);x.strokeStyle=k.d;x.lineWidth=1.8;
+  var m=Math.min(V.x1,V.c1),n=Math.max(V.x0,V.c0);
+  x.beginPath();x.moveTo(V.X(V.x0),V.Y(V.x0));x.lineTo(V.X(V.x1),V.Y(V.x1));x.stroke();
+  x.beginPath();x.moveTo(V.X(V.x0),V.Y(-V.x0));x.lineTo(V.X(V.x1),V.Y(-V.x1));x.stroke();x.restore();}
+/* S′ 의 격자와 축 : 같은 때 선(ct′ = 일정)은 기울기 β, ct′ 축(x′ = 0)은 x = β ct */
+function gridSp(g,V,b,faint,lbl){
+  var x=g.x,k=g.col,gm=gam(b),i,n=Math.ceil(Math.max(V.x1-V.x0,V.c1-V.c0)*gm)+2;
+  x.save();x.beginPath();x.rect(V.L,V.T,V.W,V.H);x.clip();
+  for(i=-n;i<=n;i++){
+    ln(x,V.X(V.x0),V.Y(b*V.x0+i/gm),V.X(V.x1),V.Y(b*V.x1+i/gm),k.f,i===0?2.2:1,i===0?0.95:(faint?0.14:0.34));
+    ln(x,V.X(b*V.c0+i/gm),V.Y(V.c0),V.X(b*V.c1+i/gm),V.Y(V.c1),k.f,i===0?2.2:1,i===0?0.95:(faint?0.14:0.34));}
+  x.restore();
+  if(lbl){x.font=g.fs+'px '+FONT;x.fillStyle=k.f;x.textAlign='left';
+    var cc=V.c1-0.35;lab(x,'ct′ 축',V.X(b*cc)+7,V.Y(cc)+4,g.W,k.f,'l');
+    var xx=V.x1-0.2;lab(x,'x′ 축',V.X(xx)-6,V.Y(b*xx)+g.fs+2,g.W,k.f,'r');}}
+function tickPoint(g,V,p,col,label,dx,dy){var x=g.x;dot(x,V.X(p.x),V.Y(p.ct),4.5,col);if(label){x.font='bold '+g.fs+'px '+FONT;x.textAlign='left';var tw=x.measureText(label).width;x.fillStyle=g.col.card;x.globalAlpha=0.85;x.fillRect(V.X(p.x)+dx-2,V.Y(p.ct)+dy-g.fs,tw+4,g.fs+4);x.globalAlpha=1;x.fillStyle=col;x.fillText(label,V.X(p.x)+dx,V.Y(p.ct)+dy);}}
+
+/* ── 실험 1 : 시공간 그림 — S 와 S′ 의 축 ── */
+var P1_0={b:0.5,x:2,ct:3};
+function r1(){var b=val('S1b'),px=val('S1x'),pc=val('S1c');var q=lor(b,pc,px),gm=gam(b);
+  var tk=lor(b,gm,gm*b);return {b:b,gm:gm,x:px,ct:pc,q:q,tk:tk};}
+function draw1(){
+  var g=G('c1',0.78,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var o=r1();out('S1bo',nf(o.b,2));out('S1xo',nf(o.x,1));out('S1co',nf(o.ct,1));
+  var V=view(g,-7,7,-4.5,6.5,8,8,8,8);frameS(g,V);gridSp(g,V,o.b,false,true);lightS(g,V);
+  x.font=fs+'px '+FONT;
+  /* S 축에 평행한 점선과 S′ 축에 평행한 점선 */
+  ln(x,V.X(o.x),V.Y(o.ct),V.X(o.x),V.Y(0),k.b,1.3,0.9);ln(x,V.X(o.x),V.Y(o.ct),V.X(0),V.Y(o.ct),k.b,1.3,0.9);
+  var gm=o.gm,pa={ct:gm*o.q.ct,x:gm*o.b*o.q.ct},pb={ct:gm*o.b*o.q.x,x:gm*o.q.x};
+  x.save();x.setLineDash([4,3]);ln(x,V.X(o.x),V.Y(o.ct),V.X(pa.x),V.Y(pa.ct),k.p,1.8);ln(x,V.X(o.x),V.Y(o.ct),V.X(pb.x),V.Y(pb.ct),k.p,1.8);x.restore();
+  x.save();x.beginPath();x.rect(V.L,V.T,V.W,V.H);x.clip();x.setLineDash([2,3]);x.strokeStyle=k.ink;x.globalAlpha=0.6;x.lineWidth=1.4;x.beginPath();
+  for(var hi=0;hi<=160;hi++){var hu=-5+10*hi/160,hX=V.X(hu),hY=V.Y(Math.sqrt(1+hu*hu));if(hi)x.lineTo(hX,hY);else x.moveTo(hX,hY);}
+  x.stroke();x.restore();
+  tickPoint(g,V,{ct:gm,x:gm*o.b},k.d,'ct′ = 1',8,-6);
+  dot(x,V.X(o.x),V.Y(o.ct),6,k.r);x.fillStyle=k.r;x.font='bold '+fs+'px '+FONT;x.textAlign='left';
+  lab(x,'사건 P',V.X(o.x)+10,V.Y(o.ct)-8,W,k.r,'l');
+  /* 범례 글자는 그림 안 빈 곳에 */
+  rd('rd1',row('S 가 읽은 사건 P : <b>ct = '+nf(o.ct,1)+'</b>, <b>x = '+nf(o.x,1)+'</b> (광년)')+
+    row('S′ 가 읽은 같은 사건 P : <b>ct′ = '+nf(o.q.ct)+'</b>, <b>x′ = '+nf(o.q.x)+'</b> (광년)')+
+    row('S′ 의 속도 β = '+nf(o.b,2)+', γ = '+nf(o.gm)+' · S′ 의 축은 세로 1 광년에 가로 '+nf(o.b,2)+' 광년만큼 빛의 세계선 쪽으로 기울었습니다')+
+    row('S′ 의 시계 한 박자(ct′ = 1, x′ = 0)를 S 로 읽으면 ct = γ = '+nf(o.gm)+', x = γ β = '+nf(o.gm*o.b)+' · 그 점을 다시 S′ 로 읽으면 (ct′, x′) = ('+nf(o.tk.ct)+', '+nf(o.tk.x)+') '+okn(same(o.tk.ct,1)&&same(o.tk.x,0)))+
+    row('그 점의 종이 위 길이 = √(ct² + x²) = <b>'+nf(Math.hypot(o.gm,o.gm*o.b))+'</b> 광년 · 식 √((1 + β²) ÷ (1 − β²)) = '+nf(Math.sqrt((1+o.b*o.b)/(1-o.b*o.b)))+' '+okn(same(Math.hypot(o.gm,o.gm*o.b),Math.sqrt((1+o.b*o.b)/(1-o.b*o.b))))+' · 이 점의 (ct)² − x² = '+nf(o.gm*o.gm-o.gm*o.b*o.gm*o.b)+' (점선 곡선 위)'));
+}
+function init1(){
+  bindIn(['S1b','S1x','S1c'],draw1);
+  $('p1a').addEventListener('click',function(){setv('S1x',2);setv('S1c',2);draw1();});
+  $('p1b').addEventListener('click',function(){setv('S1b',P1_0.b);setv('S1x',P1_0.x);setv('S1c',P1_0.ct);draw1();});
+}
+
+/* ── 실험 2 : 간격 σ² 는 어느 관성계에서나 같다 ── */
+var B2_0={b:0.5,x:3,ct:5};
+function r2(){var b=val('S2b'),dx=val('S2x'),dc=val('S2c');var q=lor(b,dc,dx);
+  return {b:b,gm:gam(b),dx:dx,dc:dc,q:q,s2:sig2(dc,dx),s2p:sig2(q.ct,q.x)};}
+function curve2(g,V,s2,col){var x=g.x,i,N=240;x.save();x.beginPath();x.rect(V.L,V.T,V.W,V.H);x.clip();x.strokeStyle=col;x.lineWidth=2;
+  [1,-1].forEach(function(sg_){x.beginPath();var st=false;
+    for(i=0;i<=N;i++){var u=-8+16*i/N,px,pc;
+      if(s2>=0){px=u;pc=sg_*Math.sqrt(s2+u*u);}else{pc=u;px=sg_*Math.sqrt(u*u-s2);}
+      var X=V.X(px),Y=V.Y(pc);if(!st){x.moveTo(X,Y);st=true;}else x.lineTo(X,Y);}
+    x.stroke();});x.restore();}
+function draw2(){
+  var g=G('c2',0.78,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,o=r2();
+  out('S2bo',nf(o.b,2));out('S2xo',nf(o.dx,1));out('S2co',nf(o.dc,1));
+  var V=view(g,-7,7,-4.5,6.5,8,8,8,8);frameS(g,V);gridSp(g,V,o.b,true,false);lightS(g,V);
+  if(Math.abs(o.s2)>1e-9)curve2(g,V,o.s2,k.d);
+  ln(x,V.X(0),V.Y(0),V.X(o.dx),V.Y(o.dc),k.r,2.4);
+  dot(x,V.X(0),V.Y(0),5,k.ink);dot(x,V.X(o.dx),V.Y(o.dc),6,k.r);
+  x.strokeStyle=k.p;x.lineWidth=2.4;x.beginPath();x.arc(V.X(o.q.x),V.Y(o.q.ct),6,0,TAU);x.stroke();
+  x.font='bold '+fs+'px '+FONT;lab(x,'O',V.X(0)+8,V.Y(0)+fs+2,W,k.ink,'l');lab(x,'B',V.X(o.dx)+9,V.Y(o.dc)-8,W,k.r,'l');lab(x,'B′',V.X(o.q.x)+9,V.Y(o.q.ct)+fs+4,W,k.p,'l');
+  var rows=row('S 가 읽은 O 와 B 사이 : Δct = <b>'+nf(o.dc,1)+'</b>, Δx = <b>'+nf(o.dx,1)+'</b> → σ² = Δct² − Δx² = <b>'+nf(o.s2)+'</b> (광년²)')+
+    row('S′ 가 읽은 같은 두 사건 : Δct′ = <b>'+nf(o.q.ct)+'</b>, Δx′ = <b>'+nf(o.q.x)+'</b> → σ′² = <b>'+nf(o.s2p)+'</b> '+okn(same(o.s2,o.s2p)));
+  if(o.s2>NEAR){var tau=Math.sqrt(o.s2),bc=o.dx/o.dc,t26=Math.abs(o.dc)*Math.sqrt(1-bc*bc);
+    rows+=row('σ² 가 양수이면 한 시계가 O 와 B 를 모두 지날 수 있습니다. 그 시계가 읽는 시간 τ = σ = <b>'+nf(tau)+'</b> 년 · 그 시계의 속도 β = Δx ÷ Δct = '+nf(bc)+' 로 26장 §3 의 τ = Δt ÷ γ 를 세면 '+nf(t26)+' 년 '+okn(same(tau,t26)));}
+  else if(o.s2<-NEAR){var dd=Math.sqrt(-o.s2),bz=o.dx!==0?o.dc/o.dx:0,qz=lor(bz,o.dc,o.dx);
+    rows+=row('σ² 가 음수이면 σ 를 쓰지 않습니다. 대신 √(−σ²) = <b>'+nf(dd)+'</b> 광년 · 두 사건이 같은 때로 읽히는 관성계(β = Δct ÷ Δx = '+nf(bz)+')에서 잰 거리 |Δx′| = '+nf(Math.abs(qz.x))+' 광년, Δct′ = '+nf(qz.ct)+' '+okn(same(dd,Math.abs(qz.x))&&Math.abs(qz.ct)<=1e-9));}
+  else rows+=row('σ² = 0 이면 두 사건은 빛 하나로 이어진 쌍이고 σ = 0 입니다. 한 시계가 두 사건을 모두 지날 수는 없습니다(그 까닭은 §4 에서 봅니다).');
+  rd('rd2',rows);
+  var bc2=o.dx/o.dc,can=o.s2>NEAR&&Math.abs(bc2)<=0.99+1e-9&&Math.abs(Math.round(bc2*100)/100-bc2)<1e-9;
+  $('p2a').disabled=!can;
+}
+function init2(){
+  bindIn(['S2b','S2x','S2c'],draw2);
+  $('p2a').addEventListener('click',function(){var o=r2();setv('S2b',Math.round(o.dx/o.dc*100)/100);draw2();});
+  $('p2b').addEventListener('click',function(){setv('S2b',B2_0.b);setv('S2x',B2_0.x);setv('S2c',B2_0.ct);draw2();});
+}
+
+/* ── 실험 3 : 빛 원뿔과 순서 ── */
+var B3_0={b:0.5,x:3,ct:1};
+function kind(s2){return Math.abs(s2)<=NEAR?'빛꼴':(s2>0?'시간꼴':'공간꼴');}
+function ordTxt(dc){return Math.abs(dc)<=NEAR?'같은 때':(dc>0?'O 가 먼저, B 가 나중':'B 가 먼저, O 가 나중');}
+function r3(){var b=val('S3b'),dx=val('S3x'),dc=val('S3c');var q=lor(b,dc,dx);
+  var n=0,first=null,i;for(i=-99;i<=99;i++){var bb=i/100,qq=lor(bb,dc,dx);if(Math.abs(dc)>NEAR&&qq.ct*dc<-NEAR){n++;if(first===null||Math.abs(bb)<Math.abs(first))first=bb;}}
+  return {b:b,dx:dx,dc:dc,q:q,s2:sig2(dc,dx),n:n,first:first};}
+function draw3(){
+  var g=G('c3',0.78,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,o=r3();
+  out('S3bo',nf(o.b,2));out('S3xo',nf(o.dx,1));out('S3co',nf(o.dc,1));
+  var V=view(g,-7,7,-4.5,6.5,8,8,8,8);
+  x.save();x.beginPath();x.rect(V.L,V.T,V.W,V.H);x.clip();
+  x.globalAlpha=0.16;x.fillStyle=k.f;
+  [[[0,0],[V.c1,V.c1],[-V.c1,V.c1]],[[0,0],[V.c0,V.c0],[-V.c0,V.c0]]].forEach(function(p){x.beginPath();x.moveTo(V.X(p[0][0]),V.Y(p[0][1]));x.lineTo(V.X(p[1][0]),V.Y(p[1][1]));x.lineTo(V.X(p[2][0]),V.Y(p[2][1]));x.closePath();x.fill();});
+  x.fillStyle=k.p;x.globalAlpha=0.14;
+  x.beginPath();x.moveTo(V.X(0),V.Y(0));x.lineTo(V.X(V.x1),V.Y(V.x1));x.lineTo(V.X(V.x1),V.Y(-V.x1));x.closePath();x.fill();
+  x.beginPath();x.moveTo(V.X(0),V.Y(0));x.lineTo(V.X(V.x0),V.Y(-V.x0));x.lineTo(V.X(V.x0),V.Y(V.x0));x.closePath();x.fill();x.restore();
+  frameS(g,V);lightS(g,V);
+  /* S′ 에서 같은 때인 선 : O 를 지나는 것과 B 를 지나는 것 */
+  x.save();x.beginPath();x.rect(V.L,V.T,V.W,V.H);x.clip();x.setLineDash([3,3]);
+  ln(x,V.X(V.x0),V.Y(o.b*V.x0),V.X(V.x1),V.Y(o.b*V.x1),k.p,1.6);
+  var c0=o.dc-o.b*o.dx;ln(x,V.X(V.x0),V.Y(o.b*V.x0+c0),V.X(V.x1),V.Y(o.b*V.x1+c0),k.p,1.6);x.restore();
+  dot(x,V.X(0),V.Y(0),5,k.ink);dot(x,V.X(o.dx),V.Y(o.dc),6,k.r);
+  x.font='bold '+fs+'px '+FONT;lab(x,'O',V.X(0)+8,V.Y(0)+fs+2,W,k.ink,'l');lab(x,'B',V.X(o.dx)+9,V.Y(o.dc)-8,W,k.r,'l');
+  x.font=fs+'px '+FONT;
+  /* β 훑기 띠 */
+  var g2=G('c3b',0.12,0.2,56,64),y=g2.x,i;y.font=g2.fs+'px '+FONT;
+  var L=10,Wd=g2.W-20,cw_=Wd/199;
+  for(i=-99;i<=99;i++){var qq=lor(i/100,o.dc,o.dx),flip=Math.abs(o.dc)>NEAR&&qq.ct*o.dc<-NEAR;y.fillStyle=flip?k.bad:k.f;y.globalAlpha=0.75;y.fillRect(L+(i+99)*cw_,14,Math.ceil(cw_),22);}
+  y.globalAlpha=1;y.strokeStyle=k.ax;y.lineWidth=1;y.strokeRect(L,14,Wd,22);
+  var mx=L+(Math.round(o.b*100)+99+0.5)*cw_;y.strokeStyle=k.ink;y.lineWidth=2.4;y.beginPath();y.moveTo(mx,8);y.lineTo(mx,42);y.stroke();
+  y.fillStyle=k.soft;y.textAlign='left';y.fillText('β = −0.99',L,g2.H-6);y.textAlign='center';y.fillText('0',L+Wd/2,g2.H-6);y.textAlign='right';y.fillText('+0.99',L+Wd,g2.H-6);
+  var rows=row('종류 : <b>'+kind(o.s2)+'</b> (σ² = Δct² − Δx² = '+pr(o.dc)+'² − '+pr(o.dx)+'² = '+nf(o.s2)+')')+
+    row('S 가 읽은 순서 : Δct = '+nf(o.dc,1)+' → '+ordTxt(o.dc))+
+    row('S′ (β = '+nf(o.b,2)+') 가 읽은 순서 : Δct′ = γ(Δct − β Δx) = '+nf(o.q.ct)+' → '+ordTxt(o.q.ct)+' · S 와 비교하면 <b>'+(Math.abs(o.dc)<=NEAR?(Math.abs(o.q.ct)<=NEAR?'둘 다 같은 때':'S 에서는 같은 때, S′ 에서는 순서가 생김'):(o.q.ct*o.dc>NEAR?'순서가 같음':(Math.abs(o.q.ct)<=NEAR?'S′ 에서는 같은 때':'순서가 뒤집힘')))+'</b>');
+  if(Math.abs(o.dc)>NEAR&&Math.abs(o.dx)>Math.abs(o.dc)+NEAR){var th=o.dc/o.dx;
+    rows+=row('순서가 뒤집히기 시작하는 문턱 : β = Δct ÷ Δx = <b>'+nf(th)+'</b> (이보다 '+(th>0?'빠르게 B 쪽으로':'빠르게 반대쪽으로')+' 달리는 S′ 에서 뒤집힘) · 아래 띠의 붉은 칸에서 처음 뒤집힌 β = '+(o.first===null?'범위 안에 없음':nf(o.first,2))+' '+okn(o.first!==null&&Math.abs(Math.abs(o.first)-Math.abs(th))<0.01+1e-9));}
+  rows+=row('β 를 −0.99 에서 +0.99 까지 0.01 간격 199 개로 훑으면 순서가 뒤집히는 β 는 <b>'+o.n+' 개</b>입니다.');
+  rd('rd3',rows);
+}
+function init3(){
+  bindIn(['S3b','S3x','S3c'],draw3);
+  $('p3a').addEventListener('click',function(){setv('S3x',1);setv('S3c',3);draw3();});
+  $('p3b').addEventListener('click',function(){setv('S3x',3);setv('S3c',3);draw3();});
+  $('p3c').addEventListener('click',function(){setv('S3b',B3_0.b);setv('S3x',B3_0.x);setv('S3c',B3_0.ct);draw3();});
+}
+
+/* ── 실험 4 : 쌍둥이 — 세계선의 길이 ── */
+var S4={u:0}, RUN4=8, CYC4=9.4;
+function step4(dt){S4.u+=dt;if(S4.u>=CYC4)S4.u-=CYC4;}
+function r4(){var D=val('S4D'),b=val('S4b'),gm=gam(b),T=2*D/b,ctT=D/b;
+  var leg=Math.sqrt(sig2(ctT,D)),Q=lor(b,ctT,D),Qi=lor(-b,ctT,D);
+  return {D:D,b:b,gm:gm,T:T,ctT:ctT,leg:leg,tau:2*leg,rOut:Q.ct/gm,rIn:Qi.ct/gm};}
+function at4(o,f){var t=f*o.T,xx,ta;
+  if(t<=o.ctT){xx=o.b*t;ta=t/o.gm;}else{xx=o.D-o.b*(t-o.ctT);ta=o.ctT/o.gm+(t-o.ctT)/o.gm;}
+  return {t:t,x:xx,tau:ta};}
+function draw4(){
+  var g=G('c4',0.95,1.25),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,o=r4();
+  out('S4Do',nf(o.D,0));out('S4bo',nf(o.b,2));
+  var f=Math.min(1,S4.u/RUN4),p=at4(o,f);
+  var V=view(g,-0.14*o.D,1.2*o.D,-0.04*o.T,1.07*o.T,8,8,8,8,'l'),i,rx=V.L+V.W+14,rw=W-rx-6;
+  x.font=fs+'px '+FONT;x.lineWidth=1;
+  ln(x,V.L,V.Y(0),V.L+V.W,V.Y(0),k.b,1.4);ln(x,V.X(0),V.T,V.X(0),V.T+V.H,k.b,1.8);
+  x.strokeStyle=k.ax;x.lineWidth=1.2;x.strokeRect(V.L,V.T,V.W,V.H);
+  x.save();x.beginPath();x.rect(V.L,V.T,V.W,V.H);x.clip();x.setLineDash([5,4]);ln(x,V.X(0),V.Y(0),V.X(V.x1),V.Y(V.x1),k.d,1.6);x.restore();
+  /* 건너뜀 : 갈 때 계와 올 때 계에서 돌아서는 사건과 같은 때인 집 시계의 읽음 */
+  x.save();x.setLineDash([4,3]);ln(x,V.X(0),V.Y(o.rOut),V.X(o.D),V.Y(o.ctT),k.p,1.8);ln(x,V.X(0),V.Y(o.rIn),V.X(o.D),V.Y(o.ctT),k.p,1.8);x.restore();
+  ln(x,V.X(0),V.Y(o.rOut),V.X(0),V.Y(o.rIn),k.p,5,0.9);
+  /* 세계선 */
+  ln(x,V.X(0),V.Y(0),V.X(0),V.Y(Math.min(p.t,o.T)),k.b,3);
+  ln(x,V.X(0),V.Y(0),V.X(o.D),V.Y(o.ctT),k.r,1.2,0.35);ln(x,V.X(o.D),V.Y(o.ctT),V.X(0),V.Y(o.T),k.r,1.2,0.35);
+  var Tm=Math.min(p.t,o.ctT);ln(x,V.X(0),V.Y(0),V.X(o.b*Tm),V.Y(Tm),k.r,3);
+  if(p.t>o.ctT){ln(x,V.X(o.D),V.Y(o.ctT),V.X(p.x),V.Y(p.t),k.r,3);}
+  dot(x,V.X(0),V.Y(p.t),6,k.b);dot(x,V.X(p.x),V.Y(p.t),6,k.r);
+  dot(x,V.X(o.D),V.Y(o.ctT),4,k.r);
+  x.font='bold '+fs+'px '+FONT;
+  lab(x,'별',V.X(o.D)+8,V.Y(o.ctT)+4,W,k.r,'l');lab(x,'집',V.X(0)-8,V.Y(o.T)+fs,W,k.b,'r');
+  x.font=fs+'px '+FONT;
+  if(rw>=150){var yy=V.T+fs+4;lab(x,'분홍 선 : 돌아서는 사건과',rx,yy,W,k.p,'l');lab(x,'같은 때인 선',rx,yy+fs*1.4,W,k.p,'l');
+    lab(x,'갈 때 계 → 집 시계 '+nf(o.rOut,1)+' 년',rx,yy+fs*3,W,k.p,'l');lab(x,'올 때 계 → 집 시계 '+nf(o.rIn,1)+' 년',rx,yy+fs*4.4,W,k.p,'l');lab(x,'건너뜀 '+nf(o.rIn-o.rOut,1)+' 년(굵은 분홍)',rx,yy+fs*5.8,W,k.p,'l');
+    var by0=yy+fs*8.2,bw=rw-8,bh=Math.max(10,fs*0.9),y1=by0+fs*1.6,y2=y1+bh+fs*1.9;
+    lab(x,'지금까지 시계가 읽은 시간 (막대 끝 = 집 시계 '+nf(o.T,1)+' 년)',rx,by0,W,k.soft,'l');
+    lab(x,'집 '+nf(p.t,2)+' 년',rx,y1-4,W,k.ink,'l');lab(x,'여행자 '+nf(p.tau,2)+' 년',rx,y2-4,W,k.ink,'l');
+    x.globalAlpha=0.25;x.fillStyle=k.ax;x.fillRect(rx,y1,bw,bh);x.fillRect(rx,y2,bw,bh);x.globalAlpha=1;
+    x.fillStyle=k.b;x.fillRect(rx,y1,bw*p.t/o.T,bh);x.fillStyle=k.r;x.fillRect(rx,y2,bw*p.tau/o.T,bh);
+    x.strokeStyle=k.ink;x.lineWidth=1.2;x.beginPath();x.moveTo(rx+bw*o.tau/o.T,y1-2);x.lineTo(rx+bw*o.tau/o.T,y2+bh+2);x.stroke();
+    lab(x,'세로선 = 여행자의 전체 τ '+nf(o.tau,1)+' 년',rx,y2+bh+fs*1.5,W,k.soft,'l');}
+  lab(x,'x (광년)',V.L+V.W-4,V.Y(0)-6,W,k.b,'r');lab(x,'ct (광년)',V.X(0)+8,V.T+fs+2,W,k.b,'l');
+  var tauAll=o.tau;
+  rd('rd4',row('지금(집 시계 기준 '+nf(p.t,2)+' 년) : 집 쌍둥이의 시계 <b>'+nf(p.t,2)+' 년</b>, 여행자의 시계 <b>'+nf(p.tau,2)+' 년</b>')+
+    row('집 쌍둥이의 세계선은 곧은 한 조각이고 길이는 T = 2D ÷ β = <b>'+nf(o.T,2)+' 년</b>입니다. 여행자의 세계선은 두 조각이고 조각마다 σ = √((D ÷ β)² − D²) = <b>'+nf(o.leg,2)+' 년</b>이어서 합 τ = <b>'+nf(tauAll,2)+' 년</b>입니다.')+
+    row('26장 §9 의 식 τ = T ÷ γ = '+nf(o.T/o.gm,2)+' 년 '+okn(same(tauAll,o.T/o.gm))+' · 꺾은 길이 곧은 길의 '+nf(tauAll/o.T,3)+' 배(= 1 ÷ γ = '+nf(1/o.gm,3)+')로 짧습니다.')+
+    row('돌아서는 사건과 같은 때인 집 시계의 읽음 : 갈 때 계로 '+nf(o.rOut,2)+' 년, 올 때 계로 '+nf(o.rIn,2)+' 년 → 건너뜀 <b>'+nf(o.rIn-o.rOut,2)+' 년</b> · 26장 §9 의 식 2 D β = '+nf(2*o.D*o.b,2)+' 년 '+okn(same(o.rIn-o.rOut,2*o.D*o.b))+' · 갈 때 몫 + 건너뜀 + 올 때 몫 = '+nf(o.rOut+(o.rIn-o.rOut)+(o.T-o.rIn),2)+' 년 = T '+okn(same(o.rOut+(o.rIn-o.rOut)+(o.T-o.rIn),o.T))));
+}
+function init4(){
+  var sim=new Sim({canvas:'c4',step:step4,draw:draw4,speed:1});
+  bindIn(['S4D','S4b'],function(){S4.u=0;draw4();});
+  wireBtns(sim,['p4a','p4b','p4c','p4d'],function(){S4.u=0;},function(){setv('S4D',20);setv('S4b',0.8);});
+  S4.sim=sim;
+}
+
+/* ── 실험 5 : 같은 두 사건을 잇는 길 가운데 시계가 가장 오래 가는 길 ── */
+var N5=2000, YMAX5=60, YSTEP5=0.1;
+function path5(Y,t1){var sh=0,sv=0,i,dt=t1/N5;
+  for(i=0;i<N5;i++){var u=(i+0.5)/N5,y=4*Y*u*(1-u),v=4*Y*(1-2*u)/t1;sh+=G0*y*dt;sv+=0.5*v*v*dt;}
+  return {h:sh/(C*C),v:sv/(C*C),d:(sh-sv)/(C*C)};}
+var BEST5={}, FINE5=0.001;
+function best5(t1){if(BEST5[t1])return BEST5[t1];var best=-Infinity,by=0,i;
+  for(i=0;i<=Math.round(YMAX5/YSTEP5);i++){var Y=i*YSTEP5,d=path5(Y,t1).d;if(d>best){best=d;by=Y;}}
+  var c=by;for(i=-100;i<=100;i++){var Yf=c+i*FINE5;if(Yf<0)continue;var df=path5(Yf,t1).d;if(df>best){best=df;by=Yf;}}
+  BEST5[t1]={Y:Math.round(by*10)/10,Yf:by,d:best};return BEST5[t1];}
+function dfm(d){return (d!==0&&Math.abs(d)<1e-18)?'10⁻¹⁸ s 미만':sci(d)+' s';}
+function free5(t1){return G0*t1*t1/8;}                       /* 1장의 낙하 : 오르는 데 t₁ ÷ 2 가 걸리는 공의 꼭대기 g (t₁ ÷ 2)² ÷ 2 */
+var FREE_TOL5=0.01;                                             /* 계산 점검의 기준 : 0.1 m 간격으로 훑은 뒤 그 둘레를 0.001 m 간격으로 다시 훑은 값과의 차이 0.01 m */
+function draw5(){
+  var g=G('c5',0.5,1.05),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var t1=val('S5t'),Y=val('S5y');out('S5to',t1+' s');out('S5yo',nf(Y,1)+' m');
+  var o=path5(Y,t1),bs=best5(t1),fr=free5(t1),i,mob=g.mob;
+  var ya=Math.max(Y,fr,bs.Y)*1.2,ymx=nice(Math.max(ya,1));if(ymx<ya)ymx*=1.0;
+  var pw=mob?W:Math.round(W*0.5),ph=mob?Math.round(H*0.5):H;
+  /* 왼쪽(위) : 길 */
+  var P=Plot(x,k,48,22,pw-60,ph-62,0,t1,0,ymx,fs,'시각 (s)','높이 y (m)');
+  clipTo(x,P);
+  x.strokeStyle=k.f;x.lineWidth=2.4;x.beginPath();for(i=0;i<=80;i++){var u=i/80,yy=G0*t1*t1*u*(1-u)/2;(i?x.lineTo:x.moveTo).call(x,P.X(u*t1),P.Y(yy));}x.stroke();
+  x.strokeStyle=k.r;x.lineWidth=2.4;x.beginPath();for(i=0;i<=80;i++){var u2=i/80,y2=4*Y*u2*(1-u2);(i?x.lineTo:x.moveTo).call(x,P.X(u2*t1),P.Y(y2));}x.stroke();x.restore();
+  /* 오른쪽(아래) : 시계가 더 간 시간 */
+  var ox=mob?0:pw,oy=mob?ph:0,sc=1e-15;
+  var ys=[],mn=Infinity,mxv=-Infinity;for(i=0;i<=60;i++){var yv=path5(i,t1).d/sc;ys.push(yv);if(yv<mn)mn=yv;if(yv>mxv)mxv=yv;}
+  var span=mxv-Math.min(mn,0),lo=Math.min(mn,0)-0.05*span,hi=mxv+0.1*span;
+  var Q=Plot(x,k,ox+56,oy+22,(mob?W:W-pw)-70,(mob?H-ph:H)-62,0,YMAX5,lo,hi,fs,'꼭대기 높이 Y (m)','땅의 시계보다 더 간 시간 (× 10⁻¹⁵ s)');
+  clipTo(x,Q);x.strokeStyle=k.b;x.lineWidth=2.4;x.beginPath();ys.forEach(function(v,j){(j?x.lineTo:x.moveTo).call(x,Q.X(j),Q.Y(v));});x.stroke();x.restore();
+  dashLine(x,Q.X(fr),Q.T,Q.X(fr),Q.T+Q.H,k.f,1.4);
+  dot(x,Q.X(bs.Y),Q.Y(bs.d/sc),6,k.f);dot(x,Q.X(Y),Q.Y(o.d/sc),6,k.r);
+  var okb=Math.abs(bs.Yf-fr)<=FREE_TOL5+1e-9;
+  rd('rd5',row('이 길(꼭대기 Y = '+nf(Y,1)+' m)의 조각 합 : 높이 몫 '+(o.h===0?'0':'+'+sci(o.h))+' s, 속도 몫 '+(o.v===0?'0':'−'+sci(o.v))+' s → 땅의 시계보다 더 간 시간 <b>'+dfm(o.d)+'</b>')+
+    row('시계 시간이 가장 긴 포물선(0.1 m 간격으로 훑은 뒤 그 둘레를 0.001 m 간격으로 다시 훑음) : Y = <b>'+nf(bs.Yf,3)+' m</b>, 더 간 시간 '+sci(bs.d)+' s')+
+    row('1장의 낙하(위로 던져 t₁ ÷ 2 = '+nf(t1/2,1)+' s 에 꼭대기에 닿는 공) : Y = g (t₁ ÷ 2)² ÷ 2 = <b>'+nf(fr,3)+' m</b> · 두 길의 꼭대기 차이 '+nf(Math.abs(bs.Yf-fr),3)+' m '+okn(okb))+
+    tolChk('두 꼭대기 높이의 차이가 0.01 m 이내입니다(훑기 간격 0.001 m 의 열 배이고, 0.1 m 눈금에서 한 번 더 좁혀 훑은 값이어서 눈금에 걸려 우연히 맞기 어렵습니다). 같은 g 가 두 쪽에 들어 있어 이 일치는 g 의 값이 아니라 두 몫의 균형이 낙하의 모양과 맞는다는 점검입니다.'));
+}
+function init5(){
+  bindIn(['S5t','S5y'],draw5);
+  $('p5a').addEventListener('click',function(){setv('S5y',best5(val('S5t')).Y);draw5();});
+  $('p5b').addEventListener('click',function(){setv('S5t',4);setv('S5y',0);draw5();});
+}
+
+/* ── 실험 6 : 수성의 근일점 — 받아들인 식으로 센 값 ── */
+var PL=[{n:'수성',A:5.7909e10,e:0.20563,P:87.969},{n:'금성',A:1.08209e11,e:0.006772,P:224.701},{n:'지구',A:1.49598e11,e:0.016709,P:365.256}];
+var RS_SUN=2*GN*MSUN/(C*C), ARC100=36525, S6={k:0};
+function pl6(k){var q=PL[k],p=q.A*(1-q.e*q.e),dphi=3*Math.PI*RS_SUN/p,n=ARC100/q.P;return {q:q,p:p,dphi:dphi,as:dphi*ARCS,n:n,tot:dphi*ARCS*n};}
+function draw6(){
+  var g=G('c6',0.62,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,o=pl6(S6.k),q=o.q,i;
+  var K=0.35/o.dphi,cx=W/2,cy=H/2,R=Math.min(W,H)*0.44/(q.A*(1+q.e))*q.A;
+  var sc=Math.min(W*0.46,H*0.44)/(q.A*(1+q.e)),sx=cx-q.A*q.e*sc*0.0;
+  var NO=7;
+  for(i=0;i<NO;i++){var w=i*o.dphi*K,al=0.18+0.8*i/(NO-1);x.save();x.globalAlpha=al;x.strokeStyle=k.f;x.lineWidth=i===NO-1?2.6:1.4;x.beginPath();
+    for(var j=0;j<=240;j++){var th=TAU*j/240,r=o.p/(1+q.e*Math.cos(th-w)),px=cx+r*Math.cos(th)*sc,py=cy-r*Math.sin(th)*sc;(j?x.lineTo:x.moveTo).call(x,px,py);}x.stroke();
+    var rp=q.A*(1-q.e);x.fillStyle=k.r;x.beginPath();x.arc(cx+rp*Math.cos(w)*sc,cy-rp*Math.sin(w)*sc,i===NO-1?5.5:3.5,0,TAU);x.fill();x.restore();}
+  dot(x,cx,cy,7,k.d);x.font='bold '+fs+'px '+FONT;lab(x,'태양',cx+10,cy+fs+4,W,k.d,'l');
+  x.font=fs+'px '+FONT;lab(x,'주황 점 : 매 공전의 근일점(가까운 점)',8,fs+6,W,k.r,'l');lab(x,'7 바퀴를 겹쳐 그림 · 진한 쪽이 나중',8,2*fs+10,W,k.soft,'l');
+  var inr=o.tot>=42.5&&o.tot<=43.5;
+  var cmp=S6.k===0?row('<b>측정과 견줌</b> : 27장이 적은, 행성들의 영향을 뺀 뒤 남은 측정값은 약 43 각초 / 100 년이고, 두 자리로 적힌 값이라 반올림 범위 42.5 ~ 43.5 로 읽습니다. 식으로 센 값 '+nf(o.tot,2)+' 각초는 그 범위 '+(inr?'안':'밖')+'에 있습니다.')+
+    row('계수를 바꿔 보면 : 3 대신 2 이면 '+nf(o.tot*2/3,2)+' 각초, 6 이면 '+nf(o.tot*2,2)+' 각초입니다. 둘 다 그 범위 밖이어서, 이 한 점의 일치는 계수 3 을 가려 줍니다. 식 전체가 맞다는 증명은 아닙니다.'):row('이 행성의 값은 같은 식으로 센 값이고 이 장은 측정과 견주지 않습니다.');
+  rd('rd6',row(q.n+'의 궤도 : 장반경 A = '+sci(q.A)+' m, 이심률 ε = '+q.e+', 공전 주기 '+q.P+' 일 → p = A (1 − ε²) = <b>'+sci(o.p)+' m</b>')+
+    row('태양의 r<sub>s</sub> = 2 G M ÷ c² = <b>'+nf(RS_SUN/1e3,3)+' km</b> (27장 §6 의 식, G = 6.674 × 10⁻¹¹, M = 1.989 × 10³⁰ kg)')+
+    row('한 공전마다 근일점이 도는 각 Δφ = 3 π r<sub>s</sub> ÷ p = <b>'+sci(o.dphi)+' 라디안</b> = <b>'+nf(o.as,4)+' 각초</b>')+
+    row('100 년(36 525 일)에 '+nf(o.n,1)+' 바퀴 → <b>'+nf(o.tot,2)+' 각초</b>')+
+    row('그림에서는 바퀴마다 도는 각을 '+sci(K)+' 배로 키워 '+nf(0.35/DEG,1)+'° 가 되게 그렸습니다.')+cmp);
+}
+function init6(){
+  var ids=['p6a','p6b','p6c'];
+  ids.forEach(function(id,i){$(id).addEventListener('click',function(){S6.k=i;setPressed(ids,i);draw6();});});
+  setPressed(ids,0);
+}
+
+/* ── 글 속의 숫자 : 모두 위의 함수들이 센 값 ── */
+function fillText(){
+  var q0=lor(P1_0.b,P1_0.ct,P1_0.x),q9=lor(0.9,P1_0.ct,P1_0.x),qL=lor(0.6,2,2);
+  out('n1b',nf(P1_0.b,2));out('n1c',nf(P1_0.ct,1));out('n1x',nf(P1_0.x,1));out('n1c0',nf(P1_0.ct,1));out('n1x0',nf(P1_0.x,1));out('n1c1',nf(q0.ct));out('n1x1',nf(q0.x));
+  out('n1b9','0.90');out('n1c9',nf(q9.ct));out('n1x9',nf(q9.x));out('n1g9',nf(gam(0.9)));out('n1bL','0.60');out('n1L',nf(qL.ct,3));
+  setCls('vBh',nf(P1_0.b,1));setCls('vH',nf(Math.sqrt((1+P1_0.b*P1_0.b)/(1-P1_0.b*P1_0.b)),2));setCls('vC0',nf(P1_0.ct,1));setCls('vX0',nf(P1_0.x,1));setCls('vC1',nf(q0.ct,2));setCls('vX1',nf(q0.x,3));
+  setCls('vA0',nf(P1_0.ct*P1_0.ct+P1_0.x*P1_0.x,0));setCls('vA1',nf(q0.ct*q0.ct+q0.x*q0.x,2));
+  var r=B2_0,qb=lor(r.b,r.ct,r.x),bs=Math.round(r.x/r.ct*100)/100,s2=sig2(r.ct,r.x);
+  out('n2b',nf(r.b,2));out('n2c',nf(r.ct,1));out('n2x',nf(r.x,1));out('n2c0',nf(r.ct,0));out('n2x0',nf(r.x,0));out('n2s0',nf(s2,0));
+  out('n2c1',nf(qb.ct));out('n2x1',nf(qb.x));out('n2s1',nf(sig2(qb.ct,qb.x),0));out('n2bs',nf(bs,2));out('n2tau',nf(Math.sqrt(s2),0));out('n2n',nf(sig2(2,5),0));out('n2r',nf(Math.sqrt(-sig2(2,5)),2));
+  var t0=lor(B3_0.b,B3_0.ct,B3_0.x),rr=function(c,d){var n=0,i;for(i=-99;i<=99;i++){if(lor(i/100,c,d).ct*c<-NEAR)n++;}return n;};
+  var th=B3_0.ct/B3_0.x,first=null,i3;for(i3=-99;i3<=99;i3++){var bb=i3/100;if(lor(bb,B3_0.ct,B3_0.x).ct*B3_0.ct<-NEAR&&(first===null||Math.abs(bb)<Math.abs(first)))first=bb;}
+  out('n3c',nf(B3_0.ct,0));out('n3x',nf(B3_0.x,0));out('n3b',nf(B3_0.b,2));out('n3d0',nf(t0.ct));out('n3th',nf(th));out('n3f',nf(first,2));
+  out('n3t0',String(rr(3,1)));out('n3l0',String(rr(3,3)));out('n3lb','0.90');out('n3ld',nf(lor(0.9,3,3).ct));
+  var D=20,bb4=0.8,gm=gam(bb4),T4=2*D/bb4,leg=Math.sqrt(sig2(D/bb4,D));
+  out('n4D',nf(D,0));out('n4b',nf(bb4,2));out('n4T',nf(T4,1));out('n4L',nf(leg,1));out('n4t',nf(2*leg,1));out('n4T2',nf(T4,1));out('n4t2',nf(2*leg,1));
+  out('n4a',nf(D*(1-bb4*bb4)/bb4,1));out('n4c',nf(D*(1+bb4*bb4)/bb4,1));out('n4j',nf(2*D*bb4,1));
+  out('n4t5',nf(2*Math.sqrt(sig2(D/0.5,D)),1));out('n4T5',nf(2*D/0.5,1));
+  var b5=best5(4),b6=best5(6);
+  out('n5t','4');out('n5y1','10');out('n5d1',sci(path5(10,4).d)+' s');out('n5yb',nf(b5.Y,1));out('n5db',sci(b5.d)+' s');out('n5y0',nf(G0*16/4,1));out('n5t6','6');out('n5y6',nf(b6.Y,1));
+  var m=pl6(0),v=pl6(1),e=pl6(2);
+  out('n6a',nf(m.as,4));out('n6n',nf(m.n,1));out('n6t',nf(m.tot,2));out('n6p',(m.tot>=42.5&&m.tot<=43.5)?'안에 있습니다':'밖에 있습니다');out('n6v',nf(v.tot,2));out('n6e',nf(e.tot,2));
+}
+
+/* ── 연습 ── */
+function buildAllEx(){
+  var A=[];
+  A.push({k:'num',ref:'§3 · 답은 광년²',q:'두 사건 사이의 시간 차가 c Δt = 7 광년이고 거리가 Δx = 4 광년입니다. 간격 제곱 σ² = (c Δt)² − Δx² 는 몇 광년² 입니까?',ans:33,
+    why:'σ² = 7² − 4² = 49 − 16 = <b>33</b> 광년² 입니다. 어느 관성계에서 재어도 같은 값입니다.',okm:'제곱의 합이 아니라 차입니다.'});
+  A.push({k:'ch',ref:'§4',q:'두 사건 사이의 c Δt = 3 광년, Δx = 5 광년입니다. 이 쌍은 어느 쪽입니까?',
+    right:'공간꼴입니다 — 빛으로도 이을 수 없어서 어떤 신호도 한 사건을 다른 사건의 원인으로 만들 수 없습니다',
+    wrong:['시간꼴입니다 — 한 사건이 다른 사건의 원인이 될 수 있습니다','빛꼴입니다 — 빛 한 줄기로 이어진 두 사건입니다','시간꼴입니다 — 모든 관찰자에게 순서가 같은 쌍입니다'],pos:1,
+    why:'σ² = 3² − 5² = 9 − 25 = −16 으로 음수이므로 공간꼴입니다. |Δx| = 5 가 |c Δt| = 3 보다 커서 빛도 이 거리를 시간 안에 지나지 못합니다. 이런 쌍은 β 가 충분히 크면 S′ 에서 순서가 뒤집힐 수 있습니다(문턱 β = 3 ÷ 5 = 0.6).',okm:'σ² 가 음수이면 공간꼴입니다.'});
+  A.push({k:'num',ref:'§3 · 답은 년',q:'한 시계가 두 사건을 모두 지납니다. 두 사건 사이의 c Δt = 13 광년이고 Δx = 5 광년일 때(S 가 잰 값), 그 시계가 읽는 시간은 몇 년입니까?',ans:12,
+    why:'그 시계 곁에서는 두 사건이 같은 자리이므로 σ² = (c Δτ)² 입니다. σ² = 13² − 5² = 169 − 25 = 144, σ = <b>12</b> 이므로 시계가 읽는 시간은 12 년입니다. 13 년이 아닙니다.',okm:'σ 가 그 시계가 읽는 시간입니다.'});
+  A.push({k:'num',ref:'§5 · 답은 년',q:'D = 12 광년 떨어진 별까지 β = 0.6 으로 갔다가 같은 속력으로 돌아오는 여행자의 시계는 모두 몇 년을 읽습니까? 세계선의 두 조각의 σ 를 더해 구하세요.',ans:32,
+    why:'갈 때 조각은 c Δt = D ÷ β = 12 ÷ 0.6 = 20 광년, Δx = 12 광년이므로 σ = √(20² − 12²) = √(400 − 144) = 16 년입니다. 올 때도 16 년이어서 합은 <b>32</b> 년입니다(집 쌍둥이는 2 × 20 = 40 년).',okm:'조각마다 σ 를 재어 더합니다.'});
+  A.push({k:'num',ref:'§5 · 답은 년',q:'같은 여행(D = 12 광년, β = 0.6)에서 돌아서는 순간, 갈 때 관성계와 올 때 관성계가 같은 때라고 부르는 집 시계의 읽음 사이의 건너뜀 2 D β 는 몇 년입니까?',ans:14.4,
+    why:'건너뜀 = 2 D β = 2 × 12 × 0.6 = <b>14.4</b> 년입니다. 갈 때 몫과 올 때 몫(각각 D (1 − β²) ÷ β = 12 × 0.64 ÷ 0.6 = 12.8 년)에 건너뜀을 더하면 12.8 + 14.4 + 12.8 = 40 년으로 집의 시계와 같습니다.',okm:'2 × D × β 를 계산합니다.'});
+  A.push({k:'ch',ref:'§4',q:'두 사건 (c Δt, Δx) 가 아래와 같을 때, 어떤 관성계에서는 순서가 뒤집힐 수 있는 쌍은 어느 것입니까? (단위는 광년)',
+    right:'(2, 5)',wrong:['(5, 2)','(4, 3)','(3, 3)'],pos:3,
+    why:'순서가 뒤집힐 수 있는 쌍은 |Δx| &gt; |c Δt| 인 공간꼴뿐입니다. (2, 5) 는 5 &gt; 2 이어서 문턱 β = 2 ÷ 5 = 0.4 보다 빠른 S′ 에서 뒤집힙니다. (5, 2) 와 (4, 3) 은 시간꼴이고 (3, 3) 은 빛꼴이어서 어느 β 에서도 순서가 같습니다.',okm:'|Δx| 가 |c Δt| 보다 큰 쌍을 찾습니다.'});
+  A.push({k:'num',ref:'§6 · 답은 m',q:'땅에서 던져 올린 공이 6 s 뒤에 같은 자리로 돌아옵니다(g = 9.8 m/s²). 시계가 가장 오래 가는 길의 꼭대기 높이 Y 는 몇 m 입니까? (§6 의 결과를 쓰세요)',ans:44.1,
+    why:'§6 에서 가장 긴 길의 꼭대기는 1장의 낙하와 같은 Y = g (t₁ ÷ 2)² ÷ 2 입니다. t₁ ÷ 2 = 3 s 이므로 Y = 9.8 × 3² ÷ 2 = 9.8 × 9 ÷ 2 = <b>44.1</b> m 입니다.',okm:'올라가는 데 걸리는 시간은 t₁ 의 절반입니다.'});
+  (function(){var p=1.0e11,d=3*Math.PI*RS_SUN/p*1e7;
+    A.push({k:'num',ref:'§7 · 답은 10⁻⁷ 라디안',q:'p = 1.0 × 10¹¹ m 인 궤도를 가진 행성이 태양을 돕니다. 받아들인 식 Δφ = 3 π r<sub>s</sub> ÷ p 로 한 바퀴마다 근일점이 도는 각을 구하면 10⁻⁷ 라디안의 몇 배입니까? (r<sub>s</sub> = 2 G M ÷ c², G = 6.674 × 10⁻¹¹, M = 1.989 × 10³⁰ kg, c = 299 792 458 m/s)',ans:d,
+      why:'r<sub>s</sub> = 2 × 6.674 × 10⁻¹¹ × 1.989 × 10³⁰ ÷ (299 792 458)² = '+fx(RS_SUN,1)+' m 입니다. Δφ = 3 π × '+fx(RS_SUN,1)+' ÷ (1.0 × 10¹¹) = '+sci(d*1e-7)+' 라디안, 곧 10⁻⁷ 라디안의 <b>'+fx(d,3)+'</b> 배입니다.',okm:'식에 r<sub>s</sub> 와 p 를 넣습니다.'});})();
+  A.forEach(function(it){if(it.k!=='num')return;var tt=0.5*Math.pow(10,Math.floor(Math.log(Math.abs(it.ans))/Math.LN10+1e-9)-1);it.tol=tt;
+    it.ref=(it.ref?it.ref+' · ':'')+'허용 오차 ±'+String(Number(tt.toPrecision(1)));
+    it.why+=' (유효 숫자 두 자리로 적으면 '+String(Number(it.ans.toPrecision(2)))+' 입니다.)';});
+  buildEx('exA',A);
+}
+buildAllEx();
+fillText();
+function drawAll(){draw1();draw2();draw3();draw4();draw5();draw6();}
+init1();init2();init3();init4();init5();init6();
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
