@@ -5,7 +5,17 @@
   "title": "RNN 구조 — 은닉상태가 기억을 이어 나른다",
   "narr": "지금까지 본 신경망은 입력을 <b>한 덩어리</b>로 받았습니다. 그런데 문장·음성·주가처럼 <b>순서가 의미인 데이터(시퀀스)</b>는 어떨까요? ‘나는 학교에 간다’의 단어들은 앞뒤 맥락으로 이어집니다. <b>순환신경망(RNN)</b>은 이 시퀀스를 <b>한 단어씩</b> 읽으면서, 매 시점 ‘직전까지의 기억’을 다음으로 이어 나릅니다. 그 기억이 <b>은닉상태 h</b>입니다. 매 시점 같은 셀이 <b>h_t = tanh(Wx·x_t + Wh·h_{t-1} + b)</b> — “지금 입력 x와 직전 기억 h를 섞어 새 기억을 만든다” — 를 반복하죠. 화면은 계산을 한눈에 보이려고 단순화했습니다. 단어 하나가 숫자 하나(x)로 바뀌어 들어오고(단어를 숫자로 바꾸는 방법은 10장 임베딩에서 배웁니다), Wx·Wh·b도 숫자 하나씩입니다. 실제 RNN에서는 x와 h가 수백 칸의 벡터, W가 행렬이지만 식의 모양은 똑같습니다(9.2에서 h가 6칸인 작은 RNN을 봅니다). 슬라이더로 시점 t를 옮기며, 단어를 하나씩 읽을 때마다 h가 어떻게 갱신되는지 직접 보세요.",
   "more": "<b>핵심은 ‘가중치 공유’</b>: RNN은 시점이 아무리 많아도 <b>똑같은 Wx·Wh·b</b>를 매번 재사용합니다. 덕분에 길이가 제각각인 문장도 같은 셀 하나로 처리할 수 있고, 파라미터 수가 길이에 따라 늘지 않습니다. 은닉상태 h는 ‘지금까지 읽은 모든 것의 요약’ — 일종의 <b>작동 기억(working memory)</b>입니다.\n\n<b>RNN의 쓰임</b>: 언어 모델(다음 단어 예측)·기계 번역·음성 인식·감성 분석 등 ‘순서가 중요한’ 거의 모든 곳에서 2010년대 표준이었습니다. 2020년대에는 언어·번역 같은 큰 과제를 대개 Transformer(11장)가 맡고, RNN·LSTM은 작은 기기나 짧은 시계열처럼 가볍게 돌려야 하는 곳에서 여전히 쓰입니다.",
-  "more_en": "RNNs read a sequence one step at a time, carrying a hidden state h that summarizes everything seen so far: h_t = tanh(Wx·x_t + Wh·h_{t-1} + b). The same weights (Wx, Wh, b) are reused at every time step (weight sharing), so one cell handles sequences of any length. The hidden state acts as working memory."
+  "more_en": "RNNs read a sequence one step at a time, carrying a hidden state h that summarizes everything seen so far: h_t = tanh(Wx·x_t + Wh·h_{t-1} + b). The same weights (Wx, Wh, b) are reused at every time step (weight sharing), so one cell handles sequences of any length. The hidden state acts as working memory.",
+  "xref": [
+   {
+    "href": "ailab/labs/0010-ai09-rnn-sequences.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "순환 신경망 · 실험실",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai9_02": {
   "ch": "인공지능 제9장 · 딥러닝",
@@ -17,7 +27,17 @@
   "problem": {
    "q": "RNN 언어 모델이 사람의 수작업 라벨링 없이도 학습할 수 있는 이유는?",
    "solution": "<b>시퀀스 자체가 정답을 제공</b>하기 때문입니다. 각 시점의 ‘다음 토큰’이 곧 예측의 정답이므로, 따로 라벨을 달지 않아도 됩니다. 이런 방식을 <b>자기지도학습(self-supervised)</b>이라 하며, GPT 등 대형 언어 모델 사전학습의 핵심입니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "ailab/labs/0010-ai09-rnn-sequences.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "순환 신경망 · 실험실",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai9_03": {
   "ch": "인공지능 제9장 · 딥러닝",
@@ -25,7 +45,17 @@
   "title": "펼친 RNN — 같은 가중치를 반복해 순전파",
   "narr": "9.1에서 셀 다섯 개를 늘어놓고 h를 이어 가던 그림이 사실 이 <b>펼침(unroll)</b>입니다. 순환(loop)이 들어 있는 RNN은 그대로는 그리기 어려워서, 셀 하나를 시점 수만큼 복제해 옆으로 늘어놓고 보는 것이죠. 이 장면에서 새로 보는 것은 둘입니다. 하나는 모든 복제본이 같은 가중치를 공유한다는 점, 또 하나는 순환 가중치 Wh가 기억이 얼마나 오래 남을지를 정한다는 점입니다. 그러면 평범한 깊은 신경망처럼 보이지만, 결정적 차이가 하나 있습니다: <b>모든 시점이 똑같은 Wx·Wh·b를 공유</b>한다는 것. 슬라이더로 순환 가중치 <b>Wh</b>를 바꿔 보세요 — 이 값이 ‘직전 기억을 다음으로 얼마나 강하게 전달할지’를 정합니다. Wh를 0에서 0.9 안팎까지 키우면 첫 입력의 영향이 마지막 은닉상태까지 더 많이 남고, 0에 가까우면 금방 잊습니다. 그보다 더 키우면 tanh가 포화(h가 ±1에 붙어 기울기가 작아짐)해서 영향이 오히려 다시 줄어듭니다 — 화면 아래 ‘기억 점검’ 숫자가 바로 그 영향의 크기입니다(첫 입력을 아주 조금 바꿨을 때 마지막 h가 얼마나 달라지는지).",
   "more": "<b>왜 펼쳐 보나</b>: 펼친 그림 위에서 순전파(왼→오른쪽으로 h를 계산)와 역전파(오른→왼쪽으로 기울기를 흘림)를 일반 신경망처럼 다룰 수 있습니다. 이 ‘시간 방향 역전파’를 <b>BPTT(Backpropagation Through Time)</b>라 합니다.\n\n<b>복선</b>: 깊이가 곧 시퀀스 길이라는 점이 함정입니다. 시점이 100개면 100층 깊이의 망 — 다음 장면에서 보듯, 이렇게 깊어지면 먼 과거로 갈수록 기울기가 사라집니다.",
-  "more_en": "Unrolling an RNN through time turns the loop into a deep chain of copied cells — but every copy shares the same Wx, Wh, b (weight tying). This lets us run ordinary forward/backward passes; backprop over the unrolled chain is called BPTT (Backpropagation Through Time). A large recurrent weight Wh keeps past memory alive longer."
+  "more_en": "Unrolling an RNN through time turns the loop into a deep chain of copied cells — but every copy shares the same Wx, Wh, b (weight tying). This lets us run ordinary forward/backward passes; backprop over the unrolled chain is called BPTT (Backpropagation Through Time). A large recurrent weight Wh keeps past memory alive longer.",
+  "xref": [
+   {
+    "href": "ailab/labs/0010-ai09-rnn-sequences.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "순환 신경망 · 실험실",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai9_04": {
   "ch": "인공지능 제9장 · 딥러닝",
@@ -37,7 +67,17 @@
   "problem": {
    "q": "RNN이 긴 문장의 ‘장기 의존’을 잘 못 배우는 근본 원인은?",
    "solution": "<b>기울기 소실(vanishing gradient)</b>입니다. 시간을 거슬러 역전파할 때 매 시점 tanh′·Wh(보통 1 미만)가 곱해져, 먼 과거로 갈수록 기울기가 지수적으로 0에 수렴합니다. 그래서 멀리 떨어진 단어 사이의 관계를 학습하지 못합니다. LSTM·GRU·Attention이 이를 완화합니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "ailab/labs/0010-ai09-rnn-sequences.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "순환 신경망 · 실험실",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai9_05": {
   "ch": "인공지능 제9장 · 딥러닝",
@@ -45,6 +85,16 @@
   "title": "LSTM 게이트 — 셀상태로 장기기억을 지킨다",
   "narr": "기울기 소실을 어떻게 풀까요? <b>LSTM(Long Short-Term Memory)</b>의 아이디어는 우아합니다: 기억을 곱셈으로 갱신하지 말고, <b>덧셈으로 흘려보내는 별도의 ‘컨베이어 벨트’</b>를 두자 — 이것이 <b>셀상태 c</b>입니다. 그리고 무엇을 지우고·받고·내보낼지를 <b>게이트</b> 셋이 0~1 값(sigmoid)으로 조절합니다. <b>망각 게이트 f</b>: 직전 기억을 얼마나 유지할까. <b>입력 게이트 i</b>: 새 정보(후보 정보 g = tanh(1.1·x))를 얼마나 받을까. <b>출력 게이트 o</b>: 기억 중 무엇을 밖으로 낼까. 화면은 계산을 단순하게 보이려고 게이트와 g를 현재 입력 x만으로 만듭니다(실제 LSTM은 직전 은닉상태 h도 함께 넣습니다). 시점을 옮기며 게이트가 정보를 여닫고 셀상태 c가 갱신되는 걸 보세요. 그리고 ‘망각 게이트 편향 b_f’를 올려 f를 1에 가깝게 만들어 보세요 — 시점 0의 기억이 뒤 시점까지 전해지는 비율(LSTM의 ∏ f)이 거의 줄지 않고, 같은 입력으로 돌린 일반 RNN(h = tanh(x + 0.8·h)로 가정)의 곱 ∏ tanh′·Wh는 훨씬 작게 남는 것이 오른쪽 숫자로 보입니다.",
   "more": "<b>왜 기울기 소실이 풀리나</b>: 핵심은 <b>c_t = f·c_{t-1} + i·g</b> — 셀상태가 (RNN처럼 tanh를 거듭 통과하는 곱이 아니라) <b>덧셈</b>으로 이어집니다. 망각 게이트 f가 1에 가까우면 직전 기억 c가 거의 손실 없이 그대로 흐르므로(‘항등 지름길’), 기울기가 먼 과거까지 죽지 않고 전달됩니다. 그래서 <b>장기 의존</b>을 배울 수 있죠. 처음 설정(b_f = 0.5)에서는 f가 0.5~0.8 정도라 기억이 시점마다 줄어듭니다 — 망각 게이트가 열려 있어야(1에 가까워야) 장기 기억이 지켜집니다.\n\n<b>친척들</b>: 게이트를 둘로 줄여 더 가볍게 만든 <b>GRU</b>도 널리 쓰입니다. LSTM·GRU는 2010년대 번역·음성의 주력이었고, 이후 <b>Attention/Transformer</b>(제11장)가 ‘멀수록 잊힘’을 더 근본적으로 없애며 바통을 이어받습니다. 오늘날 언어 과제는 대개 Transformer가 맡고, 시계열(주가·센서)에는 LSTM·GRU 같은 순환 구조와 합성곱·Transformer 계열이 모두 쓰입니다 — 가볍고 단순한 순환 모델부터 기준선으로 시험해 보는 것이 흔한 출발점입니다.",
-  "more_en": "LSTM adds a cell-state 'conveyor belt' c updated by addition (c_t = f·c_{t-1} + i·g) instead of repeated multiplication. Three sigmoid gates control it: forget (how much past to keep), input (how much new info to add), output (what to expose). When the forget gate stays near 1, the cell state flows almost untouched — an identity shortcut that lets gradients survive far back, solving vanishing gradients and enabling long-range memory. GRU is a lighter variant."
+  "more_en": "LSTM adds a cell-state 'conveyor belt' c updated by addition (c_t = f·c_{t-1} + i·g) instead of repeated multiplication. Three sigmoid gates control it: forget (how much past to keep), input (how much new info to add), output (what to expose). When the forget gate stays near 1, the cell state flows almost untouched — an identity shortcut that lets gradients survive far back, solving vanishing gradients and enabling long-range memory. GRU is a lighter variant.",
+  "xref": [
+   {
+    "href": "ailab/labs/0010-ai09-rnn-sequences.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "순환 신경망 · 실험실",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  }
 }
