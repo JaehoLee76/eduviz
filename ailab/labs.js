@@ -67,5 +67,9 @@ window.ADP_LABS = [
   { no:'0016', href:'labs/0016-ai15-agents-tools.html', part:'인공지능', type:'대규모 언어 모델', order:'15장',
     title:'도구 사용과 에이전트', sub:'모델이 도구를 부르며 여러 단계를 거쳐 일하기',
     desc:'계산기와 검색을 부르는 규칙 에이전트의 생각·행동·관측 고리와 행동 한도, 의존 그래프의 차례 수, 단계마다 성공률 p 일 때 n 단계 전체의 성공률과 다시 시도, 검증자를 둔 팀, 도구 연결 수와 확인 관문을 가상 자료와 과제 열두 개에서 직접 계산해 보고 지위를 가립니다',
+    done:true },
+  { no:'0017', href:'labs/0017-ai16-ai-toolkit.html', part:'인공지능', type:'대규모 언어 모델', order:'16장',
+    title:'파이썬 도구상자', sub:'손계산과 라이브러리를 일대일로 잇고 트랙을 되짚기',
+    desc:'배열의 모양 맞추기와 표 묶어 세기, fit·predict·score 로 모델 갈아 끼우기, 손 경사하강과 자동 미분의 같은 값, 토크나이저와 후처리를 작은 자료에서 직접 계산하며 0장부터 15장의 손계산을 NumPy·pandas·scikit-learn·PyTorch·Hugging Face 의 한 줄과 잇고 트랙 0~16장을 지도로 되짚습니다',
     done:true }
 ];

@@ -5,7 +5,17 @@
     "title": "NumPy — 수치계산의 토대",
     "narr": "여기까지 우리는 ‘무엇을 배우는가’를 봤습니다. 이제 ‘무엇으로 만드는가’ — 파이썬 생태계를 둘러볼 차례입니다. 그 맨 아래 바닥돌이 <b>NumPy</b>입니다. NumPy의 <b>ndarray</b>는 같은 형(dtype)의 수를 격자에 빽빽이 담은 그릇인데, 핵심은 <b>반복문 없이</b> 배열 전체를 한 번에 계산한다는 점입니다(내부는 C로 돌아, 배열이 클수록 파이썬 반복문보다 훨씬 빠릅니다). <code>a + b</code>는 원소별 덧셈, <code>a * 2</code>는 스칼라가 모든 원소로 퍼지고, 모양이 다른 배열도 규칙에 따라 자동으로 맞춰 더하는 <b>브로드캐스팅</b>이 일어납니다. 화면의 결과 숫자를 탭하며 확인해 보세요.",
     "more": "<b>왜 토대인가</b>: pandas의 표도, PyTorch의 텐서도 결국 ‘여러 차원으로 늘어선 수의 격자 + 벡터연산’이라는 NumPy의 발상 위에 섭니다. <b>브로드캐스팅 규칙</b>: 두 배열의 모양을 끝(오른쪽)부터 맞춰, 한쪽 길이가 1이거나 비면 그 축을 복제해 맞춥니다. 그래서 (2,3) 행렬에 (3,) 벡터를 더하면 벡터가 행마다 복제돼 더해지죠. 규칙이 안 맞으면 오류가 납니다 — (2,3) 행렬에 길이 2짜리 벡터 (2,)를 더하면 끝 축이 3과 2로 달라 <code>ValueError: operands could not be broadcast together</code> 가 납니다. 반복문을 벡터연산으로 바꾸는 ‘벡터화(vectorization)’는 파이썬 성능의 첫걸음입니다. 얼마나 빨라지는지는 직접 재 보세요: <code>%timeit</code>(주피터)으로 파이썬 반복문 합계와 <code>np.sum</code>을 같은 배열에서 견주면 됩니다.",
-    "more_en": "NumPy's ndarray is a grid of same-dtype numbers computed all at once (vectorized, in C). a+b is elementwise, a*2 broadcasts a scalar, and arrays of different shapes are auto-aligned by broadcasting rules. pandas and PyTorch are both built on this idea."
+    "more_en": "NumPy's ndarray is a grid of same-dtype numbers computed all at once (vectorized, in C). a+b is elementwise, a*2 broadcasts a scalar, and arrays of different shapes are auto-aligned by broadcasting rules. pandas and PyTorch are both built on this idea.",
+    "xref": [
+      {
+        "href": "ailab/labs/0017-ai16-ai-toolkit.html",
+        "scene": "doc",
+        "label": "문서형으로 읽기",
+        "sub": "배열·표·모델·자동 미분·토크나이저를 손계산과 일대일로 잇기",
+        "icon": "📖",
+        "track": "ai"
+      }
+    ]
   },
   "ai16_02": {
     "ch": "인공지능 제16장 · 실무·에이전트",
@@ -17,7 +27,17 @@
     "problem": {
       "q": "df.groupby('city').sales.sum()은 무엇을 계산하나요?",
       "solution": "<b>도시별 sales 합계</b>입니다. 행을 city 값으로 묶고(split), 각 그룹의 sales를 더하고(apply), 도시→합계 표로 결합(combine)합니다. 예시 데이터에서는 서울=30+50+40=120, 부산=20+10=30."
-    }
+    },
+    "xref": [
+      {
+        "href": "ailab/labs/0017-ai16-ai-toolkit.html",
+        "scene": "doc",
+        "label": "문서형으로 읽기",
+        "sub": "배열·표·모델·자동 미분·토크나이저를 손계산과 일대일로 잇기",
+        "icon": "📖",
+        "track": "ai"
+      }
+    ]
   },
   "ai16_03": {
     "ch": "인공지능 제16장 · 실무·에이전트",
@@ -25,7 +45,17 @@
     "title": "scikit-learn — 전통 ML의 표준 인터페이스",
     "narr": "표 데이터로 모델을 만들 차례입니다. <b>scikit-learn</b>의 아름다움은 <b>모든 모델이 똑같은 사용법</b>을 갖는다는 데 있어요. 데이터를 <code>train_test_split</code>으로 훈련/검증으로 나누고(1장에서 배운 그것!), <code>model.fit(X, y)</code>로 학습시키고, <code>model.predict(X)</code>로 답을 얻고, <code>model.score</code>로 평가합니다. <code>score</code>가 돌려주는 값은 모델 종류에 따라 다릅니다 — 선형회귀 같은 회귀 모델은 결정계수 R²(1에 가까울수록 잘 맞음), 분류 모델은 정확도입니다. 선형회귀든 결정트리든 랜덤포레스트든, <b>모델 이름 한 줄만 바꿔 끼우면</b> 나머지 코드는 그대로예요. 우측 파이프라인을 한 단계씩 따라가 보세요 — 이 5단계가 전통 ML의 거의 전부입니다.",
     "more": "<b>일관된 API의 힘</b>: <code>fit</code>(배운다)·<code>predict</code>(추론)·<code>transform</code>(변환)·<code>score</code>(평가)라는 약속을 모든 객체가 지키므로, 전처리(<code>StandardScaler</code>)→모델을 <code>Pipeline</code>으로 묶거나, <code>GridSearchCV</code>로 하이퍼파라미터를 자동 탐색할 수 있습니다. 앞서 배운 평가 지표도 그대로 이어집니다 — 정확도는 <code>accuracy_score</code>, RMSE는 <code>mean_squared_error</code>의 제곱근, 교차검증은 <code>cross_val_score</code>입니다. <b>언제 쓰나</b>: 수천~수십만 행의 표 데이터에서는 딥러닝보다 scikit-learn(특히 그래디언트 부스팅·랜덤포레스트)이 더 빠르고 정확한 경우가 많습니다.",
-    "more_en": "scikit-learn gives every model the same interface: fit(X,y) to learn, predict(X) to infer, score to evaluate. Swap one line to change algorithms (linear regression, trees, random forest). Pipelines chain preprocessing+model; GridSearchCV tunes hyperparameters. For tabular data it often beats deep learning."
+    "more_en": "scikit-learn gives every model the same interface: fit(X,y) to learn, predict(X) to infer, score to evaluate. Swap one line to change algorithms (linear regression, trees, random forest). Pipelines chain preprocessing+model; GridSearchCV tunes hyperparameters. For tabular data it often beats deep learning.",
+    "xref": [
+      {
+        "href": "ailab/labs/0017-ai16-ai-toolkit.html",
+        "scene": "doc",
+        "label": "문서형으로 읽기",
+        "sub": "배열·표·모델·자동 미분·토크나이저를 손계산과 일대일로 잇기",
+        "icon": "📖",
+        "track": "ai"
+      }
+    ]
   },
   "ai16_04": {
     "ch": "인공지능 제16장 · 실무·에이전트",
@@ -37,7 +67,17 @@
     "problem": {
       "q": "y = x² + 2x 이고 x = 3일 때, y.backward() 후 x.grad의 값은?",
       "solution": "<b>8</b>입니다. dy/dx = 2x + 2 이고, x=3을 넣으면 2·3+2 = 8. autograd가 계산그래프를 거꾸로 따라가 이 도함수를 자동으로 구합니다."
-    }
+    },
+    "xref": [
+      {
+        "href": "ailab/labs/0017-ai16-ai-toolkit.html",
+        "scene": "doc",
+        "label": "문서형으로 읽기",
+        "sub": "배열·표·모델·자동 미분·토크나이저를 손계산과 일대일로 잇기",
+        "icon": "📖",
+        "track": "ai"
+      }
+    ]
   },
   "ai16_05": {
     "ch": "인공지능 제16장 · 실무·에이전트",
@@ -45,6 +85,16 @@
     "title": "Hugging Face — 사전학습 모델을 몇 줄로",
     "narr": "마지막 조각입니다. 거대 모델을 처음부터 학습하는 데는 수백만 달러가 들지만 — <b>이미 학습해 둔 모델을 내려받아 쓰면</b> 비용이 0에 가깝습니다. 그 모델들이 모여 있는 곳이 <b>Hugging Face Hub</b>이고, <code>transformers</code> 라이브러리의 <code>pipeline()</code> 한 줄이면 감정분석·번역·요약·생성을 즉시 돌립니다. <code>pipeline()</code>은 1) 토크나이저(텍스트→숫자) 2) 사전학습 모델(추론) 3) 후처리(라벨·점수) 세 단계를 한 줄로 포장한 거예요. 주의할 점이 하나 있습니다. 화면처럼 모델을 지정하지 않으면 기본 모델이 쓰이는데, 이 기본 모델은 영어로 학습돼 있어 한국어 문장에는 맞지 않습니다. 한국어에는 <code>model=</code> 인자로 한국어(또는 다국어) 모델을 지정해야 합니다. 우측에서 그 흐름과 생태계 지도를 보세요.",
     "more": "<b>‘AI의 깃허브’</b>: Hub에는 <b>Models</b>(수십만 사전학습 모델)·<b>Datasets</b>(공개 학습 데이터)·<b>Spaces</b>(데모 앱 호스팅)가 모여, 모두가 모델을 공유하고 재사용합니다. <b>전이학습(transfer learning)</b>: 사전학습 모델을 그대로 추론에 쓰거나, 내 데이터로 마지막만 다듬는 <b>파인튜닝</b>으로 적은 데이터로도 강력한 성능을 냅니다 — 오늘날 실무 NLP·비전의 기본기죠. 한국어 사전학습 모델의 예로 <code>klue/bert-base</code> 같은 것이 올라와 있고, 감성분석처럼 특정 과제에 쓰려면 그에 맞게 미세조정된 모델을 고르거나 직접 미세조정해야 합니다.\n\n<b>지금까지 배운 개념이 어느 줄이 되는가</b>: 선형·분류·교차검증 → scikit-learn(<code>fit·predict·cross_val_score</code>) / 신경망·역전파 → PyTorch(<code>nn.Module·backward</code>) / 워드 임베딩(10장) → <code>nn.Embedding</code> / 이미지 CNN(8장) → <code>nn.Conv2d</code> / 순서 데이터 RNN(9장) → <code>nn.LSTM</code> / 어텐션(11장) → <code>nn.MultiheadAttention</code> / 토큰화·사전학습(12장) → <code>AutoTokenizer</code>·<code>AutoModel</code> / 작은 파라미터만 미세조정(12장 LoRA) → <code>peft</code> 라이브러리 / 정렬·프롬프트(13장) → 모델 호출 때 넣는 시스템 지시와 예시 / RAG(14장) → 임베딩 모델 + 벡터DB(<code>FAISS</code>) / 에이전트·도구(15장) → 모델 API의 함수 호출과 MCP.\n\n<b>첫 프로젝트 제안</b>: 내 문서 몇 개로 ‘질문하면 근거와 함께 답하는 챗봇’을 만들어 보세요. 문서를 청크로 나누고(14.4), 임베딩해 FAISS에 저장하고(14.2), 질문과 가까운 청크를 찾아 LLM에게 근거로 넘기면(14.3) 끝입니다. 10~15장의 임베딩·사전학습·RAG·프롬프트·도구 개념이 한 프로젝트에 이어집니다. 답을 만들 때 ‘근거에 없으면 모른다고 답하라’는 지시를 프롬프트에 넣으면 13장도 쓰게 됩니다.",
-    "more_en": "Pretraining giant models costs millions, but reusing them is nearly free. Hugging Face Hub hosts hundreds of thousands of pretrained Models, Datasets, and Spaces. transformers' pipeline() wraps tokenizer → model → post-processing into one line for sentiment, translation, generation. Transfer learning / fine-tuning adapts them with little data. The stack: NumPy → pandas → scikit-learn → PyTorch → Hugging Face."
+    "more_en": "Pretraining giant models costs millions, but reusing them is nearly free. Hugging Face Hub hosts hundreds of thousands of pretrained Models, Datasets, and Spaces. transformers' pipeline() wraps tokenizer → model → post-processing into one line for sentiment, translation, generation. Transfer learning / fine-tuning adapts them with little data. The stack: NumPy → pandas → scikit-learn → PyTorch → Hugging Face.",
+    "xref": [
+      {
+        "href": "ailab/labs/0017-ai16-ai-toolkit.html",
+        "scene": "doc",
+        "label": "문서형으로 읽기",
+        "sub": "배열·표·모델·자동 미분·토크나이저를 손계산과 일대일로 잇기",
+        "icon": "📖",
+        "track": "ai"
+      }
+    ]
   }
 }
