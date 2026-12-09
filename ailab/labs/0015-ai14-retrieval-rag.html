@@ -1,0 +1,938 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>임베딩 검색과 RAG — 뜻이 닮은 글을 찾아 질문 앞에 붙이기 · 14장 · AI 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="낱말 가방과 IDF, 낱말 임베딩으로 만든 줄 벡터의 코사인 검색과 상위 k 재현율, 묶음 색인의 비교 횟수와 놓친 줄, 청크 크기와 겹쳐 자르기, 찾은 줄을 붙인 프롬프트와 RAG 를 문서 6편에서 직접 계산해 보는 인공지능 14장">
+<meta name="theme-color" content="#127f86">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#127f86; --accent2:#1ea3ab; --accent-ink:#ffffff;
+  --ink:#1b2e30; --soft:#587174; --paper:#f5fbfb; --card:#ffffff;
+  --rule:#d4e8e9; --code:#ecf6f6; --tint:#e3f4f5;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#127f86; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6a8588; --gr:#e1eff0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
+  --ink:#e6f3f4; --soft:#9ab4b7; --paper:#0e1517; --card:#152023;
+  --rule:#28393c; --code:#101a1c; --tint:#1a2a2d;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fe3e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa5a8; --gr:#1f3135;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
+  --ink:#e6f3f4; --soft:#9ab4b7; --paper:#0e1517; --card:#152023;
+  --rule:#28393c; --code:#101a1c; --tint:#1a2a2d;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fe3e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa5a8; --gr:#1f3135;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl.wide{grid-template-columns:170px 1fr 112px}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.read table{margin:.4rem 0 0;font-size:.86rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl,.ctrl.wide{grid-template-columns:1fr 64px}.ctrl.wide{grid-template-columns:1fr 104px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+.tri{display:grid;gap:.5rem;grid-template-columns:repeat(3,1fr);margin:.8rem 0}
+.tri>div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:.6rem .75rem;font-size:.9rem}
+.tri b.h{display:block;color:var(--accent);margin-bottom:.15rem}
+@media(max-width:640px){.tri{grid-template-columns:1fr}}
+.mini td.l,.mini th.l{white-space:nowrap}
+.nm td.l,.nm th.l{white-space:normal}
+
+.tb2{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;align-items:flex-start;margin:.4rem 0}
+.tb2>div{min-width:0}
+.tb2>div>b{display:block;font-size:.85rem;color:var(--accent);margin-bottom:.1rem}
+.hm td{min-width:3.2em}
+.hm th{white-space:nowrap}
+
+select{min-height:44px;width:100%;min-width:0;font-family:inherit;font-size:.9rem;padding:.2rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink)}
+.ctrl.wide select{grid-column:2/4}
+.rk{font-size:.86rem}
+.rk td.l,.rk th.l{text-align:left}
+.rk td,.rk th{min-width:0}
+.rk.w{min-width:36em}
+.rk tr.hit td{background:color-mix(in srgb,var(--d) 16%,transparent)}
+.rk tr.cur td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.rk tr.sum td{font-weight:800;background:var(--code)}
+.nbr td.l{white-space:normal}
+pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem;line-height:1.6;margin:.7rem 0 0}
+.rk td:first-child{white-space:nowrap}
+.btns button:disabled{opacity:.5}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">인공지능 14장 · 임베딩 검색과 RAG</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">AI LAB · 14장 임베딩 검색과 RAG</p>
+  <h1>임베딩 검색과 RAG — 뜻이 닮은 글을 찾아 질문 앞에 붙이기</h1>
+  <p class="goal">12장과 13장의 모델은 학습할 때 읽은 글만 압니다. 어제 고친 규정이나 우리 집 고양이를 돌보는 글처럼 모델 밖에 있는 글을 답에 쓰게 하려면 어떻게 해야 할까요? 글이 수만 쪽이면 질문에 맞는 부분은 어떻게 찾을까요? 글을 어떻게 잘라 두어야 찾기 좋을까요? 이 장은 문서 6편에서 질문에 맞는 줄을 직접 찾아 보고, 찾은 줄을 질문 앞에 붙여 모델에 넘기는 입력을 만드는 데까지 갑니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 장은 중학교 수준의 수학(곱하고 더하기, 제곱근, 로그)과 앞 장의 내용이면 읽을 수 있고, 미분 기호는 쓰지 않습니다.<br>
+  <b>읽기 전 약속.</b> 이 장의 계산은 전부 <b>문서 6편, 문서마다 10줄, 모두 <span id="nNS"></span>줄</b>의 고정된 자료 하나에서 나옵니다. 줄은 10장처럼 조사를 떼고 낱말만 이어 적은 짧은 줄입니다. 문서마다 앞의 여덟 줄은 질문의 답이 들어 있을 수 있는 <b>찾을 줄</b>이고, 마지막 두 줄(9번째와 10번째 줄)은 같은 뜻의 다른 낱말을 나란히 적은 「낱말 풀이 줄」입니다(예: 「고양이 사료 반려묘 먹이 성분 비교한다」). 낱말 풀이 줄은 §2 에서 낱말 벡터를 만들 때 읽는 글로만 쓰이고 검색 결과에는 오르지 않습니다. 그래서 검색하는 줄은 문서마다 8줄, 모두 <span id="nNS2"></span>줄이고, 줄 번호는 찾을 줄에만 문서 순서대로 1 번부터 <span id="nF"></span> 번까지 붙입니다. 질문은 열두 개이고, 질문마다 답이 들어 있는 찾을 줄(정답 줄)을 미리 정해 두었습니다. 이 자료는 모양을 보이려고 사람이 지은 것이라, 실제 글에서도 같은 숫자가 나오리라는 뜻이 아닙니다. 자료는 고정되어 있어 다시 열어도 같습니다. 앞 장에서 온 낱말(10장의 임베딩·내적·코사인 유사도·PPMI·말뭉치·쿼리, 5장의 k-평균·군집·고유벡터·PCA, 4장의 재현율, 3장의 ln, 2장의 원-핫, 12장의 토큰·미세조정, 13장의 프롬프트·환각·top-k)은 뜻을 다시 풀지 않고 씁니다. 한 글자는 한 뜻만 씁니다. N 은 낱말 풀이 줄까지 센 전체 줄 수(<span id="nNS3"></span>), V 는 낱말 종류 수, D 는 임베딩 한 줄의 칸 수, k 는 결과로 보여 줄 줄의 수(상위 k), K 는 §3 에서 줄을 나눈 묶음의 수, m 은 질문마다 훑는 묶음의 수, c 는 청크 하나의 줄 수, o 는 이웃 청크가 함께 가진 줄 수입니다.<br>
+  <b>새 낱말은 열여섯 개입니다.</b> 아래 표의 낱말 말고 이 장에서 새로 이름을 붙이는 낱말은 없습니다.
+  <div class="tbwrap"><table class="mini"><tr><th class="l">낱말</th><th class="l">처음 나오는 자리</th><th class="l">낱말</th><th class="l">처음 나오는 자리</th></tr>
+  <tr><td class="l">낱말 풀이 줄</td><td class="l">읽기 전 약속</td><td class="l">색인</td><td class="l">§3</td></tr>
+  <tr><td class="l">청크</td><td class="l">§1</td><td class="l">근사 최근접 탐색</td><td class="l">§3</td></tr>
+  <tr><td class="l">낱말 가방</td><td class="l">§1</td><td class="l">청킹</td><td class="l">§4</td></tr>
+  <tr><td class="l">IDF</td><td class="l">§1</td><td class="l">겹쳐 자르기</td><td class="l">§4</td></tr>
+  <tr><td class="l">임베딩 검색</td><td class="l">§2</td><td class="l">두 줄 질문</td><td class="l">§4</td></tr>
+  <tr><td class="l">상위 k</td><td class="l">§2</td><td class="l">적중</td><td class="l">§4</td></tr>
+  <tr><td class="l">상위 k 재현율</td><td class="l">§2</td><td class="l">RAG</td><td class="l">§5</td></tr>
+  <tr><td class="l">벡터DB</td><td class="l">§3</td><td class="l">찾을 줄</td><td class="l">읽기 전 약속</td></tr></table></div>
+  <b>학습 동선.</b> 0장 · 1장 · 2장 · 3장 · 4장 · 5장 · 6장 · 7장 · 8장 · 9장 · 10장 · 11장 · 12장 · 13장을 거친 다음이 이 장이고, 이 장 다음은 15장 「도구 사용과 에이전트」입니다. §1 은 「낱말이 겹쳐야만 찾는 가장 쉬운 검색」, §2 는 「뜻으로 찾는 임베딩 검색」, §3 은 「줄이 많아도 빨리 찾는 색인」, §4 는 「글을 어떻게 자를까」, §5 는 「찾은 글을 붙여 모델에 넘기는 RAG」, §6 은 「RAG 와 미세조정의 자리」, §7 은 「이 장의 지위와 15장으로 건너가는 다리」입니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">줄을 낱말 가방 벡터로 바꿔 코사인으로 찾아 보고, 공통 낱말이 없으면 못 찾는 막힘을 봅니다</td><td class="l">질문, 방법(IDF), 상위 k</td></tr>
+<tr><td>§2</td><td class="l">10장 방식으로 낱말 임베딩을 만들어 뜻으로 찾고, 상위 k 재현율로 두 방법을 견줍니다</td><td class="l">질문, 칸 수 D, 낱말 풀이 줄 빼기</td></tr>
+<tr><td>§3</td><td class="l">줄을 묶어 두고 가까운 묶음만 훑는 색인을 만들어, 빨라지는 만큼 놓치는 줄을 셉니다</td><td class="l">묶음 수 K, 훑는 묶음 수 m</td></tr>
+<tr><td>§4</td><td class="l">문서를 청크로 자르는 크기와 겹쳐 자르기에 따라 검색 결과가 달라지는 것을 잽니다</td><td class="l">청크 크기 c, 겹침 o, 방법</td></tr>
+<tr><td>§5</td><td class="l">찾은 줄을 질문 앞에 붙인 프롬프트를 만들고, 문서를 바꿔 끼워 봅니다</td><td class="l">질문, 상위 k, 문서 바꾸기</td></tr>
+<tr><td>§6</td><td class="l">RAG 와 미세조정을 같은 칸으로 견주고 지위를 가릅니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§7</td><td class="l">이 장의 지위를 가르고, 처음 물음에 답한 뒤 15장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§8</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>수만 쪽에서 질문에 맞는 부분부터 — 낱말 가방과 IDF</h2>
+<p>12장의 모델은 사전학습 때 읽은 글에서 숫자(가중치)를 만들었고, 그 뒤에 나온 글이나 모델 밖에 있는 글은 모릅니다. 그런 글을 답에 쓰게 하려면 첫 일이 하나 있습니다. 글이 아무리 많아도 <b>질문에 맞는 부분을 먼저 찾는 일</b>입니다. 문서를 통째로 한 덩어리로 놓고 찾으면 한 벡터에 여러 줄의 낱말이 섞여 질문과 맞는 부분이 흐려질 수 있고, 모델에 넘길 글도 길어집니다(이 가운데 이 자료에서 실제로 일어나는 것이 무엇인지는 §4 에서 잽니다). 그래서 찾는 단위를 글 토막으로 둡니다. 이 토막을 <b>청크</b>(chunk)라 부릅니다. 이 절에서는 줄 하나가 청크 하나이고, 찾을 줄 <span id="nNS9"></span>개가 곧 청크 <span id="nNS10"></span>개입니다(청크의 크기는 §4 에서 바꿉니다).</p>
+<p>자료는 문서 여섯 편입니다. 질문과 줄을 숫자로 견주려면 둘 다 벡터로 바꿔야 합니다. 가장 쉬운 벡터는 2장의 원-핫과 비슷합니다. 낱말 종류마다 칸을 하나씩 두고, 그 낱말이 줄에 몇 번 나왔는지를 적습니다. 낱말 종류가 V = <span id="nV"></span> 개(낱말 풀이 줄의 낱말까지 센 값)이므로 줄 하나는 <span id="nV2"></span> 칸짜리 벡터가 됩니다. 낱말의 순서는 버리고 「어떤 낱말이 몇 개 들었나」만 남기므로, 낱말을 가방에 담은 것과 같다고 해서 <b>낱말 가방</b>(bag of words)이라 부릅니다. 두 벡터의 닮음은 10장 §2 의 코사인 유사도로 잽니다.</p>
+<p>손으로 한 번 해 봅니다. 질문은 「고양이 사료」, 줄은 세 개입니다. 줄 가는 「고양이 사료 하루 두 번 나누어 준다」, 줄 나는 「고양이 화장실 모래 날마다 치운다」, 줄 다는 「커피 너무 쓰다 가루 굵게 간다」입니다. 질문 벡터는 「고양이」 칸과 「사료」 칸이 1 이고 나머지는 0 이라 길이가 √2 입니다. 줄 가는 낱말 일곱 개가 각각 한 번씩이라 길이가 √7 이고, 질문과 겹치는 칸이 둘이라 내적이 2 입니다. 코사인은 2 ÷ (√2 × √7) = <span id="n1a"></span> 입니다. 줄 나는 길이가 √5 이고 겹치는 칸이 「고양이」 하나라 내적 1 이므로 1 ÷ (√2 × √5) = <span id="n1b"></span> 입니다. 줄 다는 공통 낱말이 없어 내적이 0, 코사인이 <span id="n1c"></span> 입니다. 같은 값을 파이썬으로 셉니다.</p>
+<pre><code>import numpy as np
+
+lines = ["고양이 사료 하루 두 번 나누어 준다",
+         "고양이 화장실 모래 날마다 치운다",
+         "커피 너무 쓰다 가루 굵게 간다"]
+query = "고양이 사료"
+vocab = sorted({w for s in lines for w in s.split()})
+
+def bag(text):
+    return np.array([text.split().count(w) for w in vocab], float)
+
+def cos(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+q = bag(query)
+for s in lines:
+    print(round(cos(q, bag(s)), 3), s)</code></pre>
+<pre><code>0.535 고양이 사료 하루 두 번 나누어 준다
+0.316 고양이 화장실 모래 날마다 치운다
+0.0 커피 너무 쓰다 가루 굵게 간다</code></pre>
+<p>이 세 숫자가 위 손계산과 같습니다. 그런데 이 방법에는 걸리는 점이 하나 있습니다. 「준다」처럼 여러 줄에 흔하게 나오는 낱말은 한 줄에 들어 있다고 그 줄을 질문에 가깝다고 보기 어렵습니다. 10장 §3 의 PPMI 가 「우연보다 자주 함께 나온 만큼만」을 센 것과 같은 걱정입니다. 여기서는 더 단순한 약속을 씁니다. 낱말 w 가 든 줄의 수를 DF(w), 낱말 풀이 줄까지 센 전체 줄 수를 N 이라 할 때,</p>
+<div class="eq">
+  <span class="eqlab">IDF : 적은 줄에만 나오는 낱말일수록 큰 값</span>
+  <math display="block"><mrow><mi>IDF</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mi>ln</mi><mo>&#x2061;</mo><mfrac><mi>N</mi><mrow><mi>DF</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  <span class="note">모든 줄에 있는 낱말은 ln 1 = 0 이라 점수에 기여하지 않고, 한 줄에만 있는 낱말은 ln N 으로 가장 큽니다. 이 값을 <b>IDF</b>(inverse document frequency, 줄 빈도의 거꾸로를 로그로 잰 값)라 부르고, 낱말 가방의 각 칸에 「나온 횟수 × IDF」를 적습니다.</span>
+</div>
+<p>이 자료에서 「고양이」는 <span id="n1d1"></span> 줄, 「사료」는 <span id="n1d2"></span> 줄, 「준다」는 <span id="n1d3"></span> 줄에 들어 있어서 IDF 가 차례로 <span id="n1i1"></span>, <span id="n1i2"></span>, <span id="n1i3"></span> 입니다. 적은 줄에만 나오는 「사료」가 가장 값집니다. 이 IDF 는 낱말 풀이 줄까지 합친 <span id="nNS4"></span>줄 전체를 한 번 세어 고정한 값입니다(§4 에서 청크로 잘라도 이 값을 그대로 씁니다).</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 낱말 가방으로 줄 찾기 (IDF 켜고 끄기)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 질문(1 번)에서 금색 ▼ 가 찍힌 정답 줄이 몇 위인지, 막대의 높이는 얼마인지 보세요. 질문 낱말이 든 줄만 막대가 섭니다.</li>
+      <li>질문을 7 번 「반려묘 먹이 얼마나」로 바꿔 보세요. 정답 줄은 「고양이 사료 …」이고, 질문의 낱말이 찾을 줄 어디에도 없어 막대가 하나도 서지 않고 결과가 비어 있습니다(점수 0 인 줄은 결과에서 뺍니다). 12 번 「불면 어떻게 하다」는 「하다」가 다른 줄에 들어 있어 막대는 서지만 정답 줄은 없습니다.</li>
+      <li>1 번 질문에서 방법 단추로 IDF 를 켜고 꺼 보세요. 정답 줄은 1 위 그대로이고 점수가 달라지며, k = 3 이면 2~3 위에 오르는 줄이 바뀝니다. 읽기 칸의 표로 견주세요.</li>
+      <li>k 막대를 늘려 보세요. 공통 낱말이 없는 줄은 k 를 아무리 키워도 결과에 나오지 않습니다.</li>
+    </ol></div>
+  <div class="ctrl wide"><label for="q1">질문</label><select id="q1" aria-label="질문 고르기"></select><span></span></div>
+  <div class="btns" role="group" aria-label="방법">
+    <button type="button" id="m1_0" aria-pressed="false">낱말 가방</button>
+    <button type="button" id="m1_1" aria-pressed="true">낱말 가방 + IDF</button>
+  </div>
+  <canvas id="cv1" aria-label="가로는 찾을 줄 48줄을 문서 순서대로, 세로는 질문과 각 줄의 코사인 점수를 나타낸 막대 그림. 상위 k 줄은 진하게, 정답 줄은 금색 삼각형으로 표시"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>상위 k 줄</span><span><span class="sw" style="background:var(--b);opacity:.55"></span>그 밖의 줄</span><span><span class="sw" style="background:var(--d)"></span>▼ 정답 줄</span></div>
+  <div class="ctrl"><label for="s1k">보여 줄 줄의 수 상위 k</label><input type="range" id="s1k" min="1" max="10" step="1" value="3"><output id="s1ko"></output></div>
+  <div class="btns"><button type="button" id="b1rs">처음 값으로 (1 번 질문, IDF 켬, k = 3)</button></div>
+  <div class="read" id="r1">자료를 만드는 중입니다…</div>
+  <p class="where">낱말 가방은 낱말이 나온 횟수 그대로, IDF 는 횟수에 IDF 를 곱한 값으로 줄과 질문을 벡터로 만든 뒤 코사인으로 견줍니다. 자료에 없는 질문 낱말(「어떻게」「얼마나」 등)은 칸이 없어 버립니다. 점수가 같으면 줄 번호가 앞선 쪽이 먼저입니다.</p>
+</div>
+
+<p>읽은 것을 적습니다. 질문 열두 개 가운데 정답 줄과 공통 낱말이 있는 여섯 개는 낱말 가방(IDF 포함)이 모두 상위 3 안에 찾았고, 정답 줄과 공통 낱말이 하나도 없는 여섯 개는 <span id="n1z"></span> 개를 찾았습니다. 그 여섯 개 가운데 <span id="n1e"></span> 개는 질문의 낱말이 찾을 줄 어디에도 없어 결과 자체가 비었고, 나머지는 다른 줄과 낱말이 겹쳐 결과는 나오지만 정답 줄은 없습니다. 찾지 못한 까닭은 점수가 낮아서가 아니라 점수가 0 이어서 결과에 아예 오르지 못하기 때문입니다. 낱말 가방의 닮음은 「같은 낱말을 얼마나 썼나」이므로 「반려묘」와 「고양이」가 같은 뜻이라는 사실을 알 길이 없습니다. IDF 는 흔한 낱말의 영향을 줄여 정답 아래의 순서를 바꿀 뿐 이 막힘을 풀지 못합니다(1 번 질문에서 2~3 위는 IDF 없이 <span id="n1ob"></span> 번 줄, IDF 를 곱하면 <span id="n1oi"></span> 번 줄입니다).</p>
+<div class="key"><b class="h">이 절의 지위.</b> 줄을 벡터로 바꾸는 방식(낱말 가방, 횟수 × IDF)과 IDF 의 식, 코사인으로 견주는 것은 사람이 정한 약속입니다. 공통 낱말이 없으면 내적이 0 이라는 것은 정의에서 따라 나오는 결과입니다. 「여섯 개 가운데 몇 개를 찾았다」는 이 찾을 줄 48줄과 이 열두 질문에서 잰 값이며, 실제 글에서 낱말 가방이 얼마나 놓치는지는 말해 주지 않습니다.</div>
+<div class="bridge">낱말이 같아야만 찾는다는 막힘이 보였습니다. 낱말이 달라도 뜻이 가까우면 가깝게 만드는 길을, 이미 만들어 둔 10장의 낱말 벡터로 세워 봅니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>낱말이 달라도 뜻이 가까우면 — 임베딩 검색</h2>
+<p>10장은 낱말을 숫자 줄로 바꾸는 길을 보였습니다. 같은 줄에 함께 나온 낱말들을 세어(동시 등장 표), 우연보다 자주 나온 만큼만 남기고(PPMI), 겹침 표 G 의 고유벡터 가운데 큰 D 개로 줄이면(5장) 낱말마다 D 칸의 벡터가 나오고, 비슷한 이웃을 가진 낱말은 비슷한 벡터가 되었습니다. 이 장도 같은 길을 낱말 풀이 줄까지 합친 <span id="nNS5"></span>줄에서 걷습니다. 낱말 벡터는 풀이 줄까지 읽고 만들지만 검색하는 줄은 찾을 줄 <span id="nNS11"></span>개뿐이고, 「반려묘」·「먹이」처럼 풀이 줄에만 나오는 낱말이 질문에 쓰인다는 것이 이 절의 핵심입니다. 다른 점은 둘입니다. 10장은 주인공 낱말과 곁 낱말을 가렸지만 여기서는 한 줄 안에 함께 나온 모든 낱말 쌍을 셉니다. 또 칸이 많아 10장처럼 하나씩 구하는 대신 같은 고유벡터를 한꺼번에 구하는 계산 길을 썼습니다(결과는 같은 고유벡터입니다).</p>
+<p>줄 하나(또는 질문)를 벡터 하나로 만드는 방법은 이렇게 정합니다. <b>줄에 든 낱말마다 임베딩에 IDF 를 곱해 모두 더합니다.</b> 이렇게 만든 벡터끼리 코사인을 재서 질문에 가까운 줄부터 늘어놓는 일을 <b>임베딩 검색</b>이라 부르고, 가장 가까운 줄부터 k 개를 <b>상위 k</b>라 부릅니다(13장 §5 의 top-k 는 다음 토큰 후보 가운데 확률이 큰 k 개를 고르는 것이고, 여기서는 줄 가운데 코사인이 큰 k 개입니다. 이름은 비슷하지만 다른 일입니다). 검색이 잘 되었는지 재는 자는 4장 §2 의 재현율과 같은 생각입니다. 질문마다 찾아야 할 줄(정답 줄)이 하나 있으므로 <b>상위 k 재현율</b> = 정답 줄이 상위 k 안에 든 질문의 수 ÷ 질문의 수 입니다. 이 절의 기준은 k = 3, 곧 정답 줄이 3 위 안이면 찾았다고 셉니다.</p>
+<p>이 방법의 한계를 먼저 밝힙니다. 낱말 벡터를 더해서 줄 벡터를 만들면 낱말의 순서가 사라집니다. 「고양이 아프다 밥 안 먹는다」와 「고양이 밥 먹는다 안 아프다」는 낱말 다섯 개가 같아 줄 벡터의 코사인이 <span id="n2ord"></span> 이고, 「안」 같은 부정어도 그냥 더해집니다. 11장의 어텐션은 문장 안의 낱말이 서로를 보게 해서 같은 낱말도 문맥마다 다른 벡터가 되게 했습니다. 이 장의 줄 벡터는 그런 문맥을 쓰지 않는 가장 단순한 모양이고, 실제 임베딩 모델은 11장 같은 어텐션 구조의 신경망으로 문장 전체의 벡터를 직접 학습한다고 알려져 있습니다(경험 사실이며 이 장이 계산한 것이 아닙니다). 또 질문을 벡터로 바꾼 것은 10장 §6 어텐션에서 점수를 매기는 쪽을 쿼리라 불렀던 것과 같은 자리에 섭니다. 쿼리가 키마다 점수(내적)를 매겼듯 이 장의 <b>질문 벡터</b>가 줄 벡터마다 점수(코사인)를 매깁니다. 이 장에서 「질문」은 사람이 입력한 글이고, 그것을 바꾼 벡터가 질문 벡터입니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 낱말 가방(IDF)과 임베딩 검색의 상위 3 재현율</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>질문 7 번 「반려묘 먹이 얼마나」를 고르고 방법을 「임베딩」으로 하세요. 정답 줄(1 번 줄)이 막대로 나타나는지, 몇 위인지 보세요. 같은 질문이 §1 에서는 결과에 없었습니다.</li>
+      <li>칸 수 D 막대를 2 부터 40 까지 움직여 보세요. D 가 작으면 정답이 아래로 내려가고, 읽기 칸 맨 아래의 재현율이 함께 달라집니다.</li>
+      <li>「낱말 풀이 줄 빼기」를 눌러 보세요. 낱말 벡터를 만들 때 읽는 글에서 각 문서의 마지막 두 줄을 뺀 채 같은 질문 열두 개를 다시 찾습니다(검색하는 줄은 그대로 찾을 줄 48줄입니다). 질문 낱말이 풀이 줄에만 있었다면 그 낱말의 벡터가 0 이 되고, 질문 벡터가 0 이면 「찾을 수 없음」이 나옵니다.</li>
+      <li>읽기 칸의 「정답 줄까지의 길」에서 질문 낱말이 정답 줄의 어느 낱말에 얼마나 가까운지, 「낱말 이웃」에서 가장 가까운 낱말이 무엇인지 보세요.</li>
+    </ol></div>
+  <div class="ctrl wide"><label for="q2">질문</label><select id="q2" aria-label="질문 고르기"></select><span></span></div>
+  <div class="btns" role="group" aria-label="방법">
+    <button type="button" id="m2_0" aria-pressed="false">낱말 가방 + IDF</button>
+    <button type="button" id="m2_1" aria-pressed="true">임베딩</button>
+  </div>
+  <canvas id="cv2" aria-label="가로는 찾을 줄 48줄을 문서 순서대로, 세로는 질문과 각 줄의 코사인 점수를 나타낸 막대 그림. 상위 3 줄은 진하게, 정답 줄은 금색 삼각형으로 표시"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--f)"></span>상위 3 줄</span><span><span class="sw" style="background:var(--b);opacity:.55"></span>그 밖의 줄</span><span><span class="sw" style="background:var(--d)"></span>▼ 정답 줄</span></div>
+  <div class="ctrl"><label for="s2d">임베딩의 칸 수 D</label><input type="range" id="s2d" min="0" max="7" step="1" value="6"><output id="s2do"></output></div>
+  <div class="btns"><button type="button" id="b2g" aria-pressed="false">낱말 풀이 줄 빼기</button><button type="button" id="b2rs">처음 값으로 (1 번 질문, 임베딩, D = 32, 풀이 줄 넣음)</button></div>
+  <div class="read" id="r2">자료를 만드는 중입니다…</div>
+  <p class="where">D 는 2, 4, 8, 12, 16, 24, 32, 40 가운데에서 고릅니다(11·19·30 칸은 크기가 같은 고유값 두 개를 가운데서 갈라 어느 쪽을 쓸지 정해지지 않으므로 목록에서 뺐습니다). 임베딩 방법에서는 점수가 음수가 될 수 있고 모든 줄에 순위가 있습니다(질문 벡터가 0 이면 점수를 매길 수 없어 순위가 없습니다). 낱말 가방 방법은 점수 0 인 줄을 결과에서 뺍니다.</p>
+</div>
+
+<p>읽은 것을 적습니다. D = 32 에서 정답 줄과 공통 낱말이 있는 질문 여섯 개는 임베딩도 모두 상위 3 안에 찾았고, 공통 낱말이 없는 여섯 개는 <span id="n2z32"></span> 개를 찾았습니다(낱말 가방은 <span id="n2z0"></span> 개). 낱말 가방이 점수 0 이어서 결과에 못 올린 줄을 임베딩이 올린 것입니다. 길은 읽기 칸의 「정답 줄까지의 길」 표에 있습니다. 7 번 질문의 「먹이」는 풀이 줄에서 「사료」와 한 줄에 나왔고, 그 덕에 정답 줄(1 번)의 「사료」와 코사인 <span id="n2b1"></span> 로 가깝습니다. 「반려묘」도 정답 줄의 「사료」와 <span id="n2b2"></span> 입니다. 질문 벡터가 정답 줄 벡터에 닿는 길은 이 낱말들입니다.</p>
+<p>다만 이 길은 이 자료가 풀이 줄로 일부러 놓은 것입니다. 낱말 벡터를 만들 때 풀이 줄을 읽지 않으면 7~11 번 질문의 낱말(반려묘·먹이·수의사·카페인·방해·공기압·낮다·수하물)은 읽은 글 어디에도 나오지 않아 낱말 벡터가 0 이고, 질문 벡터도 0 이라 점수를 매길 수 없습니다. 그런 질문은 순위를 정하지 않고 「찾을 수 없음」으로 세며(<span id="n2none"></span> 개), 같은 점수가 번호순으로 늘어선 것을 맞힌 것으로 세지 않습니다. 이렇게 세면 여섯 개 가운데 <span id="n2zg"></span> 개입니다(12 번 질문은 「하다」가 남아 순위는 나오지만 상위 3 밖입니다). 그래서 이 실험이 보인 것은 이렇게 한정됩니다. 질문 낱말과 정답 줄 낱말이 같은 줄에 함께 나온 적이 있으면 임베딩은 그 길을 타고, 낱말이 겹치지 않는 줄도 찾습니다. 이 자료에서는 그 길을 풀이 줄이 놓았고, 풀이 줄이 없으면 임베딩도 낱말 가방처럼 찾지 못했습니다. 임베딩이 「뜻」을 안다고 할 근거는 이 실험에 없습니다.</p>
+<p>두 가지를 더 밝혀 둡니다. 첫째, 정답이 모두 1 위는 아닙니다. 공통 낱말이 없는 여섯 개 가운데 정답 줄이 1 위인 질문은 <span id="n2t1"></span> 개이고, 예를 들어 8 번 질문은 <span id="n2e8"></span> 번 줄 「<span id="n2e8t"></span>」이 1 위, 정답 줄(8 번)은 <span id="n2r8"></span> 위입니다. 상위 1 위만 보면 틀리고 상위 3 으로 넓히면 맞는 질문이 생깁니다. 12 번 질문 「불면 어떻게 하다」는 D = 32 에서 <span id="n2q12a"></span> 위로 상위 3 밖이고, D 를 40 까지 올려야 <span id="n2q12b"></span> 위로 들어옵니다. 둘째, 한 줄에만 나온 낱말은 그 줄의 다른 낱말과 이웃이 똑같아 벡터가 같습니다(읽기 칸에서 코사인 1.000 으로 나타납니다). 자료가 작아서 생긴 일이며 감추지 않습니다.</p>
+<div class="key"><b class="h">이 절의 지위.</b> 줄 벡터를 낱말 임베딩의 IDF 가중 합으로 만드는 것, 상위 k 재현율의 정의, k = 3 이라는 기준, 질문 벡터가 0 이면 순위를 정하지 않고 찾을 수 없음으로 세는 것, 낱말 풀이 줄을 낱말 벡터 재료로는 읽되 찾을 줄에서는 빼는 것은 사람이 정한 약속입니다. 같은 고유벡터를 다른 계산 길로 구한 것은 같은 결과입니다. 이 장이 보인 것은 「질문 낱말과 정답 줄 낱말이 같은 줄에 함께 나온 적이 있으면 그 길로 찾는다」까지이고, 그 길을 이 자료에서는 풀이 줄이 놓았습니다. 큰 글 모음에서는 같은 줄에 함께 나오는 일이 저절로 많이 생겨 풀이 줄 같은 것이 따로 없어도 이웃 관계가 만들어진다고 알려져 있지만(경험으로 전해지는 관찰), 이 장은 그 크기를 계산하지 않았고 풀이 줄을 뺀 이 자료에서는 찾지 못했습니다. 실제 임베딩 모델은 이렇게 낱말을 세어 만들지 않고, 문장 쌍을 신경망에 넣어 문장 전체의 벡터를 직접 학습합니다(경험 사실). 그 모델이 이 실험처럼 낱말이 다른 질문을 잘 찾는지는 이 장이 계산한 것이 아니며, 이 자료에서 얻은 숫자를 일반화할 수 없습니다.</div>
+<div class="qna" data-q="낱말 풀이 줄을 넣은 것은 임베딩에게 정답을 알려 준 것 아닌가요?">어느 줄이 어느 질문의 답인지는 풀이 줄에 적혀 있지 않습니다. 하지만 풀이 줄이 질문 낱말과 정답 줄 낱말을 한 줄에 짝지어 주는 사전 노릇을 한다는 점은 맞습니다. 그래서 풀이 줄을 빼면 찾지 못하게 되고(읽기 칸의 재현율 0 / 6), 이 실험이 보이는 것은 「뜻을 안다」가 아니라 「한 줄에 함께 나온 낱말은 가까워지고 그 길로 찾는다」입니다. 풀이 줄은 질문에 답하는 글이 아니라 낱말을 이어 주는 글이라 검색 결과에는 오르지 않습니다. 실제 글에서는 사전 풀이 같은 줄이 없어도 같은 낱말이 여러 문맥에서 함께 쓰이며 이웃 관계가 생긴다고 알려져 있지만, 그 크기를 이 장이 계산한 것은 아닙니다.</div>
+<div class="bridge">뜻으로 찾는 길이 열렸습니다(풀이 줄이 놓은 길 위에서입니다). 이제 줄이 48개가 아니라 수백만 개라면 질문마다 모든 줄과 코사인을 재야 할까요? 다음 절에서 이 비용을 줄이는 길과 그 값을 봅니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>줄이 아주 많아도 빨리 — 벡터DB와 근사 색인</h2>
+<p>§2 의 검색은 질문 하나마다 모든 줄 벡터와 코사인을 재서 큰 순서로 늘어놓았습니다. 찾을 줄이 <span id="nNS6"></span>개면 코사인 계산도 <span id="nNS7"></span>번이고, 줄이 천만 개면 천만 번입니다. 질문이 올 때마다 그 비용을 치르기는 어렵습니다. 그래서 줄 벡터를 미리 저장해 두고 질문 벡터에 가까운 것을 찾아 주는 저장소를 씁니다. 이것이 <b>벡터DB</b>입니다. 비용을 줄이는 방법의 하나는 줄 벡터를 미리 비슷한 것끼리 묶어 두고, 질문이 오면 가까운 묶음만 훑는 것입니다. 이렇게 미리 만들어 둔 구조를 <b>색인</b>(index)이라 하고, 가장 가까운 줄을 확실히 찾는 대신 빨리 그럴듯하게 찾는 검색을 <b>근사 최근접 탐색</b>(approximate nearest neighbor search)이라 부릅니다.</p>
+<p>이 절의 색인은 5장 §4 의 k-평균을 줄 벡터(32 칸, 길이를 1 로 맞춘 것)에 쓴 작은 판입니다. 줄을 K 개 묶음으로 나누고(처음 중심은 줄 번호를 일정한 간격으로 건너뛰어 골라 항상 같습니다), 묶음마다 중심을 둡니다. 질문이 오면 질문과 코사인이 큰 중심 m 개를 골라 그 묶음에 든 줄만 훑습니다. 중심도 길이를 1 로 맞춥니다. 비교 횟수는 「중심과 비교한 K 번 + 훑은 줄 수」이고 정확 검색은 <span id="nNS8"></span>번입니다. 상위 3 을 정확 검색과 견주어, 정확 검색이 돌려준 상위 3 줄 가운데 근사 검색의 상위 3 에 들지 못한 줄을 <b>놓친 줄</b>로 셉니다. 이것은 근사 검색이 정확 검색과 같은 결과를 돌려주는지를 재는 것이고 정답 줄을 찾았는지를 재는 것이 아니어서, 정확 검색 자신이 정답을 놓친 질문(12 번)도 근사가 다른 줄을 돌려주면 놓침으로 셉니다. 정답 줄이 근사 상위 3 에 든 질문의 수는 읽기 칸에 따로 적습니다. 열두 질문의 상위 3 줄 36 개가 표본이라, 설정을 바꿀 때 숫자가 질문 한두 개의 결과에 따라 출렁입니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 묶음 색인으로 빨라지는 만큼 놓치는 줄</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(K = 6, m = 1)에서 질문 열두 개의 정확한 상위 3 줄 36 개 가운데 몇 개를 놓치는지, 비교 횟수가 60 에서 얼마로 줄었는지 읽기 칸 맨 위에서 보세요.</li>
+      <li>m 막대를 1 에서 K 까지 올려 보세요. 훑는 묶음이 늘수록 놓치는 줄이 줄고 비교 횟수가 늘어, m = K 일 때는 놓침이 0 이 되지만 중심과의 비교 K 번이 더해져 비교 횟수가 정확 검색(<span id="nNS12"></span> 번)보다 많아집니다.</li>
+      <li>K 를 바꿔 보세요. 같은 m = 1 에서 K 가 커지면 놓침이 대체로 늘지만 늘 그렇지는 않습니다. 읽기 칸의 「K 별 비교」 표에서 읽고, 표본이 작아 숫자가 출렁인다는 점을 함께 읽어 두세요.</li>
+      <li>그림에서 금색 고리(정확 검색의 상위 3)와 진한 점(훑은 묶음)을 보세요. 빨간 고리는 놓친 줄입니다.</li>
+    </ol></div>
+  <div class="ctrl wide"><label for="q3">질문</label><select id="q3" aria-label="질문 고르기"></select><span></span></div>
+  <canvas id="cv3" aria-label="줄 벡터 60개를 32칸에서 2칸으로 줄여 점으로 찍은 그림. 색은 묶음, 별은 질문, 금색 고리는 정확 검색의 상위 3, 빨간 고리는 근사 검색이 놓친 줄"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--p)"></span>색 = 묶음(옅은 점은 훑지 않은 묶음)</span><span><span class="sw" style="background:var(--d)"></span>금색 고리 = 정확 상위 3</span><span><span class="sw" style="background:var(--bad)"></span>빨간 고리 = 놓친 줄</span><span>＋ = 묶음 중심 · ★ = 질문</span></div>
+  <div class="ctrl"><label for="s3k">묶음의 수 K</label><input type="range" id="s3k" min="0" max="5" step="1" value="3"><output id="s3ko"></output></div>
+  <div class="ctrl"><label for="s3m">훑는 묶음의 수 m</label><input type="range" id="s3m" min="1" max="6" step="1" value="1"><output id="s3mo"></output></div>
+  <div class="btns"><button type="button" id="b3rs">처음 값으로 (K = 6, m = 1)</button></div>
+  <div class="read" id="r3">자료를 만드는 중입니다…</div>
+  <p class="where">그림은 줄 벡터를 32 칸에서 가장 퍼진 두 방향(5장의 PCA)으로 눌러 2 칸으로 만든 그림자라, 점 사이의 거리가 실제 코사인과 같지는 않습니다. 검색은 32 칸 전체로 합니다. K 는 2, 3, 4, 6, 8, 12 가운데에서 고릅니다. 같은 값이면 줄 번호가 앞선 쪽이 먼저입니다.</p>
+</div>
+
+<p>읽은 것을 적습니다. 처음 값(K = 6, m = 1)에서는 정확한 상위 3 줄 36 개 가운데 <span id="n3a"></span> 개를 놓치고 비교는 평균 <span id="n3ac"></span> 번으로 줄었습니다. m 을 2 로 올리면 놓치는 수는 <span id="n3b"></span> 개, 비교는 평균 <span id="n3bc"></span> 번(정확 검색의 <span id="n3pc"></span>)입니다. 빨라지는 것과 놓치는 것을 맞바꾸는 거래이고, m 으로 그 비율을 고릅니다. 이 판에서 얻는 이득은 크지 않습니다. 찾을 줄이 48줄뿐이라 중심과의 비교(K 번)가 차지하는 몫이 커서, 놓침이 거의 없는 설정(m = 2)에서도 비교가 정확 검색의 절반 안팎으로 줄 뿐이고, K 와 m 이 모두 크면 정확 검색보다 비교가 오히려 많아집니다. 또 K 를 바꿔 갈 때 m = 1 의 놓침이 늘다가 K = 6 에서 8 로 갈 때 줄어드는 것은, 근사 방식의 성질이라기보다 질문 열두 개라는 작은 표본이 출렁이는 것일 수 있어 이 숫자로 「가장 좋은 K」를 말할 수는 없습니다. 줄이 수백만 개로 늘면 비교 횟수 식(K + 훑은 줄 수)에서 따라 나오는 절약이 훨씬 커지지만(연습 문제 6), 그 크기에서 놓치는 비율은 이 장이 잰 것이 아닙니다.</p>
+<div class="key"><b class="h">이 절의 지위.</b> 비교 횟수의 식(K + 훑은 줄 수)과 「놓친 수」의 정의(정확 검색의 상위 3 과 견주는 것), 처음 중심을 고르는 규칙은 사람이 정한 약속입니다. 근사 검색의 결과가 정확 검색의 부분 집합일 수밖에 없다는 것(훑지 않은 줄은 결과에 못 든다)은 따라 나오는 결과입니다. 이 절의 구조는 실제 벡터DB 가 쓰는 방식 가운데 묶음을 이용하는 것(IVF 라 불립니다)의 작은 판이고, 실제로는 줄 사이를 이은 그래프를 따라가는 HNSW 같은 다른 방식도 널리 쓰인다는 것이 경험으로 알려져 있습니다. 어느 방식이 언제 더 낫다는 비교는 이 장이 하지 않았습니다.</div>
+<div class="bridge">색인은 줄 벡터를 이미 만들어 두었다고 보고 시작했습니다. 그런데 줄은 누가 정할까요? 실제 문서에는 줄이 따로 나뉘어 있지 않습니다. 글을 어떻게 잘라 청크로 삼을지가 다음 절의 물음입니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>글을 어디서 자를까 — 청킹과 겹쳐 자르기</h2>
+<p>이 장의 자료는 줄이 미리 나뉘어 있었지만 실제 글은 긴 한 덩어리입니다. 문서를 통째로 청크 하나로 삼으면 한 벡터에 여러 줄의 낱말이 섞여 질문과 맞는 줄이 흐려질 수 있고, 질문마다 모델에 넘겨야 할 글이 길어집니다. 이 자료는 문서 여섯 편의 주제가 서로 달라 문서 하나를 고르는 일이 쉬우므로, 섞임의 대가는 적중이 아니라 넘기는 글의 길이로 나타납니다(이 절의 표). 반대로 한 줄씩 자르면 두 줄에 걸쳐 있는 답이 둘로 갈립니다. 문서를 청크로 자르는 일을 <b>청킹</b>(chunking)이라 부릅니다. 이 절에서는 문서 안(문서마다 찾을 줄 8줄)에서 c 줄씩 자르되, 이웃 청크가 o 줄을 함께 갖게 하는 <b>겹쳐 자르기</b>를 켤 수 있게 합니다(c = 3, o = 1 이면 줄 1~3, 줄 3~5, 줄 5~7 처럼 이어집니다). 청크 하나의 벡터는 그 청크에 든 모든 낱말로 §1·§2 와 같은 방법으로 만듭니다.</p>
+<p>잴 질문은 열 개입니다. §1 의 공통 낱말이 있는 질문 여섯 개와, 이웃한 두 줄을 한꺼번에 묻는 「두 줄 질문」 네 개(예: 「물 온도 가루 그램 얼마」는 커피 문서의 둘째·셋째 줄에 걸쳐 있습니다)입니다. 낱말이 겹치지 않는 질문 여섯 개는 뺐습니다. 청크 크기의 효과만 보려는 것이어서, 낱말이 겹치지 않는 질문의 결과(§2)가 섞이면 무엇이 청크 크기 때문인지 알 수 없습니다. 두 줄 질문 네 개는 c = 2, o = 0 으로 자르면 넷 모두 한 청크에 들지 못하도록 일부러 경계에 걸리는 자리에서 골랐습니다. 경계에 걸리는지는 자르는 크기와 질문의 자리에 달려 있어서 두 줄 질문이 늘 이렇게 걸리는 것은 아닙니다(c = 5, o = 0 에서는 네 개 모두 한 청크 안에 듭니다). <b>적중</b>의 기준은 「1 위 청크 안에 필요한 줄이 모두 들어 있는 것」입니다. §2 의 「정답 줄이 상위 3 안」과 기준이 다른 까닭은, 여기서는 모델에 넘기는 글이 1 위 청크 하나뿐이라고 보고 그 안에 필요한 줄이 모두 있는지를 세기 때문입니다. 함께 잰 숫자는 두 가지입니다. 1 위 청크의 낱말 수(모델에 넘길 글의 길이)와, 그 가운데 필요한 줄이 차지하는 몫입니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 청크 크기와 겹쳐 자르기에 따른 적중, 넘기는 글의 길이</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(c = 2, o = 0, 임베딩)에서 읽기 칸의 적중이 몇 개인지, 두 줄 질문 네 개가 적중했는지 보세요. 그림에서 필요한 줄(금색)이 두 청크에 나뉘어 있는지 확인하세요.</li>
+      <li>o 막대를 1 로 올려 보세요. 이웃 청크가 한 줄씩 겹치면 두 줄 질문이 한 청크에 함께 들어옵니다.</li>
+      <li>c 를 8 로 키워 보세요(문서 한 편이 청크 하나). 적중은 모두 맞지만 넘기는 낱말 수와 필요한 줄의 몫이 어떻게 변하는지 보세요.</li>
+      <li>c = 5, o = 0 으로 두고 두 줄 질문 네 개가 한 청크에 드는 것을 보세요. 청크 수와 넘기는 낱말 수를 c = 2, o = 1 과 견주면 색인의 크기와 넘기는 글의 길이가 맞바뀌는 것이 보입니다.</li>
+      <li>아래 「설정 훑기 표」에서 같은 방법이 설정마다 다른 숫자를 내는 것을 보세요. 질문이 열 개뿐이라 숫자가 설정을 바꿀 때 출렁이는 것도 함께 읽어 두세요.</li>
+    </ol></div>
+  <div class="ctrl wide"><label for="q4">질문</label><select id="q4" aria-label="질문 고르기"></select><span></span></div>
+  <div class="btns" role="group" aria-label="방법">
+    <button type="button" id="m4_0" aria-pressed="false">낱말 가방 + IDF</button>
+    <button type="button" id="m4_1" aria-pressed="true">임베딩 (D = 32)</button>
+  </div>
+  <canvas id="cv4" aria-label="질문의 정답이 든 문서의 찾을 줄 여덟 줄을 가로로 놓고, 현재 설정으로 자른 청크를 줄마다 띠로 그린 그림. 필요한 줄은 금색, 1 위로 찾은 청크는 진한 색"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--d)"></span>필요한 줄</span><span><span class="sw" style="background:var(--f)"></span>1 위로 찾은 청크</span><span><span class="sw" style="background:var(--ax)"></span>그 밖의 청크</span></div>
+  <div class="ctrl"><label for="s4c">청크의 줄 수 c</label><input type="range" id="s4c" min="0" max="5" step="1" value="1"><output id="s4co"></output></div>
+  <div class="ctrl"><label for="s4o">겹치는 줄 수 o</label><input type="range" id="s4o" min="0" max="0" step="1" value="0"><output id="s4oo"></output></div>
+  <div class="btns"><button type="button" id="b4rs">처음 값으로 (1 번 질문, 임베딩, c = 2, o = 0)</button></div>
+  <div class="read" id="r4">자료를 만드는 중입니다…</div>
+  <p class="where">c 는 1, 2, 3, 4, 5, 8 가운데에서 고르고(8 은 문서 한 편 통째), o 는 0 부터 c − 1 까지입니다. 청크는 문서 안에서만 자르고(문서를 넘어 이어 붙이지 않습니다), 마지막 청크는 남은 줄만큼 짧을 수 있습니다. IDF 와 낱말 임베딩은 낱말 풀이 줄까지 합친 60줄로 한 번 만든 값을 그대로 씁니다. 같은 점수는 번호가 앞선 청크가 먼저입니다.</p>
+</div>
+
+<p>읽은 것을 적습니다. 두 줄에 걸친 질문은 줄을 하나씩(c = 1) 또는 둘씩 겹치지 않고(c = 2, o = 0) 자르면 네 개 모두 적중하지 못했고, 한 줄씩 겹쳐 자르면(c = 2, o = 1) 임베딩에서 <span id="n4a"></span> 개 모두 적중했습니다. 이 효과는 경계에 걸리게 고른 질문에서 본 것입니다. 대가는 청크 수입니다. 겹쳐 자르면 청크가 <span id="n4n0"></span> 개에서 <span id="n4n1"></span> 개로 늘어 색인의 크기와 계산이 그만큼 늘어납니다. 같은 네 개를 겹침 없이 맞히는 길도 있었습니다. c = 5, o = 0 에서는 청크 <span id="n4m5"></span> 개로 <span id="n4a5"></span> 개를 맞히고 1 위 청크의 낱말이 평균 <span id="n4w5"></span> 개입니다(c = 2, o = 1 은 <span id="n4w21"></span> 개). 색인을 작게 두면 모델에 넘기는 글이 길어지는 거래입니다. 문서 한 편을 청크 하나(c = 8)로 하면 열 질문이 모두 적중하지만 1 위 청크의 낱말이 평균 <span id="n4w"></span> 개이고 그 가운데 필요한 줄의 몫이 <span id="n4s"></span> 입니다. 모델에 넘기는 글 대부분이 필요 없는 줄이라는 뜻입니다. 한 벡터에 여러 줄이 섞이는 대가는 이 자료에서 적중으로는 드러나지 않았고, 넘기는 글이 길어지는 부담이 답의 질을 실제로 떨어뜨리는지도 이 장에서 확인하지 못했습니다. 한 가지 더. 청크 크기를 바꿀 때마다 적중이 늘기만 하지 않고 오르내리는 것은(예: 임베딩에서 c = 3 의 o = 0 과 o = 1), 질문이 열 개라 한두 개의 순위가 뒤집히는 일이 곧 숫자 한두 개의 차이로 나타나기 때문입니다. 이 숫자로 「가장 좋은 청크 크기」를 말할 수는 없습니다.</p>
+<div class="key"><b class="h">이 절의 지위.</b> 청킹의 규칙(문서 안에서 c 줄씩, o 줄 겹침), 청크 벡터를 만드는 방식, 적중의 정의(1 위 청크에 필요한 줄이 모두 있는 것)와 두 줄 질문 네 개를 경계에 걸리게 고른 것은 사람이 정한 약속입니다. 줄을 하나씩 자르면 두 줄 질문은 한 청크에 들 수 없다는 것은 따라 나오는 결과입니다. 실제 문서에서 몇 문장·몇 토큰이 적당한지, 10~20 % 겹치는 것이 좋다는 흔한 권고는 경험으로 전해지는 값이며 이 장이 이 자료에서 확인한 것이 아닙니다.</div>
+<div class="bridge">이제 찾는 길(§1~§3)과 자르는 길(§4)이 모두 있습니다. 찾은 청크를 질문 앞에 붙여 모델에 넘기는 마지막 이음매를 다음 절에서 만듭니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>찾은 줄을 질문 앞에 붙여 — RAG</h2>
+<p>모델이 모르는 글을 답에 쓰게 하는 길은 크게 둘입니다. 모델의 가중치를 그 글로 다시 고치는 길(12장의 미세조정, §6 에서 견줍니다)과, 질문을 넣는 입력(13장 §4 의 프롬프트)에 그 글을 같이 넣어 주는 길입니다. 13장 §6 의 환각 가운데 모델이 모르는 사실을 모르는 채로 쓰는 갈래에 대해, 그 사실을 입력에 미리 넣어 주는 길이기도 합니다. 둘째 길을 풀어 쓰면 이렇게 됩니다. 1) 질문을 벡터로 바꾸고, 2) 이 장 §1~§4 처럼 줄 벡터들 가운데 가까운 상위 k 를 찾고, 3) 찾은 줄을 질문 앞에 붙여 한 프롬프트로 만들고, 4) 모델이 그 프롬프트를 이어 씁니다. 이 흐름을 <b>RAG</b>(retrieval-augmented generation, 검색으로 보강한 생성)라 부릅니다. 이 장이 계산하는 것은 1)~3) 입니다. 4) 는 12장·13장의 모델이 하는 일이고, 이 장에는 모델이 쓴 답이 없습니다. 모델이 쓴 것처럼 꾸민 답을 화면에 두지 않으려는 것입니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 질문에서 프롬프트까지 (임베딩 D = 32)</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>질문 1 번에서 아래 프롬프트를 읽으세요. 맨 위 약속 문장, 번호가 붙은 근거 줄, 질문, 「답:」으로 끝나는 모양입니다. 모델은 「답:」 뒤를 이어 쓰게 됩니다.</li>
+      <li>k 막대를 1 에서 5 까지 올려 보세요. 필요한 줄이 프롬프트에 들어 있는지(✓), 낱말 수가 어떻게 느는지 보세요. 질문 8 번 「수의사 언제 찾다」는 k = 1 에서 정답 줄이 프롬프트에 없고 k = 2 에서야 들어옵니다. 정답이 없는 프롬프트에서는 모델이 정답을 읽을 수 없습니다.</li>
+      <li>「문서 바꾸기」를 눌러 1 번 줄을 「하루 두 번」에서 「하루 한 번」으로 고쳐 보세요. 낱말 칸과 낱말 임베딩은 그대로이고 줄 하나의 벡터만 다시 만든 채, 같은 질문의 프롬프트에 고친 줄이 들어갑니다. 「새 낱말로 고치기」는 「두」를 자료에 없는 낱말 「세」로 바꿔, 새 낱말이 어떻게 되는지 읽기 칸에 보여 줍니다.</li>
+    </ol></div>
+  <div class="ctrl wide"><label for="q5">질문</label><select id="q5" aria-label="질문 고르기"></select><span></span></div>
+  <canvas id="cv5" aria-label="질문, 임베딩, 검색, 붙이기, 모델 다섯 단계를 화살표로 이은 그림. 모델 단계는 이 장 밖"></canvas>
+  <div class="ctrl"><label for="s5k">프롬프트에 붙일 줄의 수 k</label><input type="range" id="s5k" min="1" max="5" step="1" value="3"><output id="s5ko"></output></div>
+  <div class="btns"><button type="button" id="b5sw" aria-pressed="false">문서 바꾸기 (1 번 줄 고치기)</button><button type="button" id="b5nw" aria-pressed="false">새 낱말로 고치기 (「두」를 「세」로)</button><button type="button" id="b5rs">처음 값으로 (1 번 질문, k = 3, 문서 그대로)</button></div>
+  <pre class="prompt" id="p5">자료를 만드는 중입니다…</pre>
+  <div class="read" id="r5"></div>
+  <p class="where">프롬프트의 틀(맨 위 약속 문장, 번호, 「질문:」「답:」)은 이 장이 정한 한 가지 모양입니다. 실제 서비스는 각자 다른 틀을 쓰는 것이 경험으로 알려져 있습니다. 줄은 임베딩 검색의 점수가 큰 순서로 붙입니다.</p>
+</div>
+
+<p>프롬프트를 만드는 틀은 파이썬으로 이렇게 씁니다. 찾은 줄 두 개(실험 5 에서 1 번 질문, k = 2 로 둘 때 상위 두 줄)를 붙인 결과입니다.</p>
+<pre><code>def build_prompt(question, lines):
+    head = "아래 글만 근거로 질문에 답하십시오. 글에 없으면 「모른다」고 답하십시오.\n\n"
+    body = "".join(f"[{i + 1}] {s}\n" for i, s in enumerate(lines))
+    return head + body + f"\n질문: {question}\n답:"
+
+found = ["고양이 사료 하루 두 번 나누어 준다",
+         "고양이 마실 물 자주 갈아 준다"]
+print(build_prompt("고양이 사료 몇 번 준다", found))</code></pre>
+<pre><code>아래 글만 근거로 질문에 답하십시오. 글에 없으면 「모른다」고 답하십시오.
+
+[1] 고양이 사료 하루 두 번 나누어 준다
+[2] 고양이 마실 물 자주 갈아 준다
+
+질문: 고양이 사료 몇 번 준다
+답:</code></pre>
+<p>위 출력은 실험 5 에서 1 번 질문과 k = 2 로 맞춘 프롬프트와 같은 글입니다. 이 장에서 모델이 하는 일은 「답:」 뒤를 이어 쓰는 것이고, 그 이어 쓰기는 하지 않았습니다.</p>
+<p>읽은 것을 적습니다. 질문 열두 개를 k = 1 부터 5 까지 바꿔 가며 센 값은 읽기 칸의 표에 있고, 붙이는 줄은 모두 찾을 줄 48줄 가운데에서 골랐습니다. 붙이는 줄이 늘수록 필요한 줄이 프롬프트에 들어 있는 질문이 늘고(k = 3 에서 <span id="n5a3"></span> 개), 프롬프트가 길어집니다(평균 <span id="n5w3"></span> 낱말). 12 번 질문은 정답 줄이 찾을 줄에 있는데도 임베딩이 <span id="n5m12"></span> 위로 놓아 k = 3 의 프롬프트에는 정답이 없습니다. 검색이 정답 줄을 놓치면 프롬프트에는 정답이 없고, 모델이 아무리 글을 잘 읽어도 읽을 것이 없습니다. 거꾸로 정답이 프롬프트에 들어 있다고 모델이 그것을 따라 답한다는 보장도 이 장은 하지 못합니다. 그것은 모델의 일입니다.</p>
+<p>문서 바꾸기에서 본 것은 RAG 의 가장 단순한 장점입니다. 모델 밖의 글을 고치면 같은 모델 앞에 고친 글이 붙습니다(모델이 그 글로 답을 쓰는지는 이 장이 보이지 않았습니다). 가중치를 다시 학습할 필요가 없고, 어느 줄이 근거인지도 번호로 가리킬 수 있습니다. 색인에서 고친 줄의 벡터만 다시 만들면 되는 것은 고친 줄이 이미 낱말 칸에 있는 낱말만 쓸 때입니다. 「하루 두 번」을 「하루 한 번」으로 고친 것이 그런 경우입니다. 새 낱말(예: 「세」)이 들어오면 그 낱말은 낱말 칸이 없어 질문에서도 줄에서도 버려집니다. 이 장의 방식에서는 낱말 칸이 바뀌면 IDF 와 낱말 임베딩을 처음부터 다시 만들어야 합니다.</p>
+<div class="key"><b class="h">이 절의 지위.</b> RAG 의 네 단계의 이름과 프롬프트의 틀, 상위 k 를 붙이는 규칙은 사람이 정한 약속입니다. 검색이 정답 줄을 놓치면 프롬프트에 정답이 없다는 것, 고친 줄의 낱말이 모두 이미 낱말 칸에 있을 때는 그 줄의 벡터만 다시 만들면 되고, 새 낱말은 칸이 없어 버려진다는 것은 이 장에서 계산으로 보인 결과입니다. 「RAG 가 모델의 지어내기(환각)를 줄인다」는 말은 이 장이 확인한 것이 아닙니다. RAG 를 처음 제안한 2020 년 논문은 지식이 필요한 질문에 답하는 시험에서 모델 안의 기억만 쓰는 같은 계열 모델보다 높은 점수와 더 사실에 맞는 글을 발표했습니다(발표된 측정). 다만 검색이 빗나가면 틀린 근거로 그럴듯하게 답할 수 있다는 것도 경험으로 알려진 한계입니다.</div>
+<div class="bridge">RAG 는 모델을 그대로 둔 채 입력을 바꾸는 길이었습니다. 모델을 고치는 길(미세조정)과는 무엇이 다르고, 언제 어느 쪽을 쓸까요.</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>RAG 냐 미세조정이냐 — 같은 칸으로 늘어놓기</h2>
+<p>「우리 문서를 모델에게 가르치려면 다시 학습해야 합니까」는 흔한 물음입니다. 12장의 미세조정은 이미 학습한 모델의 가중치를 적은 자료로 한 번 더 고치는 일이었습니다(영어로 파인튜닝). RAG 는 가중치를 건드리지 않고 입력에 글을 붙입니다. 두 길을 같은 칸으로 늘어놓고, 칸마다 이 장이 보인 것(결과), 경험으로 알려진 것, 사람이 정한 것을 가릅니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>칸</th><th class="l">RAG</th><th class="l">미세조정</th><th class="l">지위</th></tr>
+<tr><td>무엇이 바뀌나</td><td class="l">모델 밖의 문서와 색인. 가중치는 그대로</td><td class="l">모델의 가중치</td><td class="l">정의(두 길의 뜻)</td></tr>
+<tr><td>새 지식 넣기</td><td class="l">문서를 바꾸고 바뀐 줄의 벡터만 다시 만듦(낱말이 이미 낱말 칸에 있을 때, 실험 5)</td><td class="l">바뀐 지식을 담은 자료로 다시 학습</td><td class="l">앞은 이 장의 결과, 뒤는 정의에서 따라 나옴</td></tr>
+<tr><td>근거 가리키기</td><td class="l">붙인 줄의 번호로 가리킴(실험 5)</td><td class="l">어느 글에서 나온 말인지 가리키기 어려움</td><td class="l">앞은 이 장의 결과, 뒤는 경험</td></tr>
+<tr><td>말투·출력 형식</td><td class="l">프롬프트로 어느 정도 요청할 수 있음</td><td class="l">자료로 모델이 그 형식을 익힘</td><td class="l">경험</td></tr>
+<tr><td>추가 비용</td><td class="l">색인 만들기와 프롬프트가 길어지는 만큼의 계산(실험 4·5가 길이를 잼)</td><td class="l">학습 계산과 새 가중치 보관</td><td class="l">앞은 이 장이 잰 길이, 비용의 크기는 경험</td></tr>
+<tr><td>실패하는 모습</td><td class="l">검색이 놓치면 정답이 프롬프트에 없음(실험 2·5)</td><td class="l">자료에 없던 지식은 여전히 모름</td><td class="l">앞은 이 장의 결과, 뒤는 경험</td></tr>
+</table></div>
+<p>흔히 「무엇을 아는가는 RAG, 어떻게 행동하는가는 미세조정」이라고 한 줄로 줄입니다. 이것은 경험에서 나온 어림 규칙이고 정확한 경계는 아닙니다. 미세조정으로도 지식이 어느 정도 모델에 들어가고, 프롬프트로도 말투를 어느 정도 바꿉니다. 실무에서는 둘을 함께 쓰는 일이 많다는 것도 경험으로 알려진 사실입니다. 이 장은 둘 가운데 어느 쪽이 더 나은지를 가리지 않았습니다.</p>
+<p>그러면 자기 문서로 질문에 답하는 시스템을 만든다면 무엇부터 정해야 할까요. 이 장이 한 일을 그대로 하면 됩니다. 사용자가 물을 법한 질문 몇십 개와 그 답이 든 줄을 짝지어 두고, 청크 크기·겹침·상위 k·방법을 바꿔 가며 상위 k 재현율(§2)과 프롬프트의 길이(§4·§5)를 재고, 질문이 늘어날 때마다 같은 표를 다시 만드는 것입니다. §4 에서 보았듯 질문이 열 개뿐이면 숫자가 출렁이니 많을수록 믿을 만합니다.</p>
+<div class="qna" data-q="RAG 에서 검색이 틀렸을 때 모델이 알아채고 모른다고 답하지 않나요?">모델이 그렇게 하도록 프롬프트에 「글에 없으면 모른다고 답하십시오」라고 적을 수는 있습니다(실험 5 의 프롬프트 첫 문장). 하지만 모델이 그 약속을 늘 지키는지는 이 장이 계산한 것이 아닙니다. 경험으로는 틀린 근거가 들어와도 그럴듯하게 이어 쓰는 일이 알려져 있어서, 검색이 맞는지 따로 재는 것(§2 의 상위 k 재현율)이 중요합니다.</div>
+<div class="bridge">검색해서 붙이는 길과 고쳐 쓰는 길을 가렸습니다. 이 장의 착지로 처음 물음에 답하고 지위를 정리합니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>이 장의 착지 — 뜻으로 찾고, 잘라서 색인하고, 찾은 글을 붙인다</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 「모델 밖의 글을 답에 쓰게 하려면」, 「글이 수만 쪽이면 어떻게 찾는가」, 「글을 어떻게 잘라 둘 것인가」였습니다.</p>
+<div class="bridge">세 물음에 한 줄씩 답합니다. 모델 밖의 글은 가중치를 고치지 않고도, 질문과 가까운 줄을 찾아 프롬프트 앞에 붙여 모델이 읽게 할 수 있습니다(§5). 낱말이 같아야만 찾는 낱말 가방은 공통 낱말이 없는 질문 여섯 개를 하나도 못 찾았고(§1), 낱말 풀이 줄을 읽고 만든 낱말 임베딩은 그 여섯 개 가운데 <span id="n7z32"></span> 개를 찾았지만 풀이 줄을 빼면 <span id="n7zg"></span> 개였습니다. 질문 낱말과 정답 줄 낱말이 같은 줄에 함께 나온 적이 있으면 그 길로 찾는다는 것까지가 이 장이 보인 것입니다(§2). 줄이 많으면 줄을 묶어 두고 가까운 묶음만 훑어 비교 횟수를 줄이고 그만큼 놓치는 줄이 생깁니다(§3). 글을 자르는 크기와 겹침은 결과를 바꾸고 모델에 넘기는 글의 길이도 바꿉니다(§4).</div>
+<p>이 장에서 만든 것이 앞에서 어떻게 이어졌는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>만든 것</th><th class="l">처음 나온 자리</th><th class="l">다시 쓰인 자리</th></tr>
+<tr><td class="l">코사인 유사도, 임베딩, PPMI</td><td class="l">10장 §2~§4</td><td class="l">이 장 §1 의 자, §2 의 낱말 임베딩</td></tr>
+<tr><td class="l">어텐션의 쿼리(점수를 매기는 쪽)</td><td class="l">10장 §6, 11장 §2</td><td class="l">이 장 §2 의 질문 벡터</td></tr>
+<tr><td class="l">k-평균, PCA</td><td class="l">5장 §4~§5</td><td class="l">이 장 §3 의 묶음 색인과 그림</td></tr>
+<tr><td class="l">재현율</td><td class="l">4장 §2</td><td class="l">이 장 §2 의 상위 k 재현율</td></tr>
+<tr><td class="l">ln</td><td class="l">3장 §4</td><td class="l">이 장 §1 의 IDF</td></tr>
+<tr><td class="l">언어 모델, 미세조정</td><td class="l">12장</td><td class="l">이 장 §5 의 마지막 단계, §6 의 견줌</td></tr>
+<tr><td class="l">프롬프트</td><td class="l">13장</td><td class="l">이 장 §5 의 프롬프트 틀</td></tr>
+</table></div>
+<p>마지막으로 이 장의 주장이 어떤 지위인지 갈라 둡니다.</p>
+<div class="tri">
+  <div><b class="h">수학적으로 따라 나오는 것</b>공통 낱말이 없으면 낱말 가방의 코사인이 0 이라는 것(§1), 질문 벡터가 0 이면 점수를 매길 수 없다는 것과 같은 고유벡터를 다른 계산 길로 구해도 같다는 것(§2), 근사 검색이 훑은 줄 안에서만 상위 3 을 고르므로 훑지 않은 줄은 결과에 들 수 없다는 것(§3), 줄을 하나씩 자르면 두 줄에 걸친 답이 한 청크에 들 수 없다는 것(§4), 검색이 놓친 줄은 프롬프트에 없다는 것(§5).</div>
+  <div><b class="h">사람이 정한 약속</b>이름(청크·낱말 가방·IDF·임베딩 검색·상위 k·벡터DB·색인·청킹·RAG), IDF 의 식, 줄 벡터를 낱말 임베딩의 IDF 가중 합으로 만드는 것, 낱말 풀이 줄을 낱말 벡터 재료로는 읽되 찾을 줄에서는 빼는 것, 질문 벡터가 0 이면 찾을 수 없음으로 세는 것, 상위 k 재현율과 k = 3 이라는 기준, 묶음 색인의 처음 중심 규칙과 비교 횟수의 식, 적중의 정의, 프롬프트의 틀, 이 장의 자료와 질문 열두 개와 두 줄 질문 네 개의 고르기.</div>
+  <div><b class="h">경험으로 아는 것</b>실제 임베딩 모델이 11장 같은 어텐션 구조의 신경망으로 문장 전체의 벡터를 학습한다는 것, 큰 글 모음에서는 풀이 줄 없이도 이웃 관계가 저절로 만들어진다는 것(이 장은 풀이 줄 없이는 찾지 못했습니다), 실제 벡터DB 가 IVF·HNSW 같은 색인을 쓴다는 것, 흔한 청크 크기와 겹침의 권고, RAG 가 지식이 필요한 질문에서 점수를 올린다는 발표된 측정(2020 년 논문), 둘을 함께 쓰는 일이 많다는 것, 틀린 근거를 모델이 따라가는 한계. 이 가운데 이 장이 이 자료에서 직접 확인한 것은 없습니다.</div>
+</div>
+<p>이 장의 자료는 찾을 줄 <span id="n7s"></span>줄과 낱말 풀이 줄 <span id="n7g"></span>줄, 낱말 <span id="n7v"></span> 종류, 임베딩 D = 40 이하의 작은 것이었습니다. 실제 시스템은 수백만 줄, 수백~수천 칸의 문장 벡터, 수십 개 문서 형식과 수십 가지 전처리를 씁니다. 이 장이 보인 것은 같은 흐름(자르고, 벡터로 바꾸고, 가까운 것을 찾고, 붙인다)의 작은 판일 뿐, 큰 시스템의 성능이 이렇다는 확인이 아닙니다.</p>
+<h3>15장으로 건너가는 다리</h3>
+<p>RAG 의 모델은 질문을 받으면 한 번 이어 쓰고 끝났습니다. 그런데 답을 하기 전에 검색을 몇 번 하고, 계산기를 부르고, 결과를 보고 다음 일을 정하는 모델이라면 어떨까요? 15장 「도구 사용과 에이전트」는 모델이 검색 같은 도구를 스스로 부르며 일을 나누어 하는 구조를 다룹니다.</p>
+<p><a href="../../ai.html#scene=ai15_01"><b>▶ 15장 「도구 사용과 에이전트」로 가기</b></a></p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수도 읽지 않습니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0014-ai13-alignment-prompting.html">← 이전 (13장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../ai.html#scene=ai15_01">다음 (15장) →</a></nav>
+
+</main>
+
+<script>
+/* 인공지능 실험실 14 */
+(function(){
+'use strict';
+/*CORE-START*/
+/* 고정 자료 : 문서 6편, 문서마다 문장 10줄 (조사를 뗀 낱말 줄) */
+var DN=['고양이','커피','자전거','텃밭','잠','기차'];
+var DTITLE=['고양이 돌보기','커피 내리기','자전거 정비','텃밭 가꾸기','잠 잘 자기','기차 여행'];
+var SENT0=["고양이 사료 하루 두 번 나누어 준다", "고양이 화장실 모래 날마다 치운다", "아기 고양이 예방접종 병원 맞는다", "고양이 발톱 한 달 한 번 깎는다", "고양이 마실 물 자주 갈아 준다", "고양이 털 매일 빗는다 털갈이 많다", "이사 날 고양이 낯설다 숨는다 상자 놓아 준다", "고양이 아프다 밥 안 먹는다 병원 간다", "고양이 사료 반려묘 먹이 성분 비교한다", "반려묘 병원 수의사 만난다 접종 받는다", "원두 갈다 굵기 따라 맛 달라진다", "물 온도 아흔 도 알맞다", "커피 가루 열여덟 그램 물 이백 밀리리터 쓴다", "뜸 들이기 삼십 초 거품 부푼다", "물 천천히 붓다 삼 분 내린다", "커피 너무 쓰다 가루 굵게 간다", "커피 너무 시다 물 뜨겁게 데운다", "남은 원두 밀봉 서늘하다 보관한다", "커피 쓰다 진하다 맛 같다 말 가루 굵기 본다", "원두 갈다 분쇄 굵기 같다 말 맛 본다", "자전거 타이어 바람 한 달 한 번 넣는다", "체인 기름 칠 비 온 뒤 닦는다", "브레이크 패드 닳다 소리 난다 갈아 끼운다", "안장 높이 무릎 살짝 굽다 맞춘다", "펑크 나다 튜브 꺼내 구멍 때운다", "바퀴 흔들리다 바큇살 조인다", "변속 뻑뻑하다 케이블 당긴다", "자전거 비 맞다 녹 슬다 마른 천 닦는다", "타이어 바람 빠지다 공기압 낮다 말 같다", "타이어 구멍 나다 펑크 같다 말 튜브 본다", "상추 씨앗 봄 뿌리다 싹 난다", "토마토 모종 지지대 세워 묶는다", "물 아침 일찍 흙 촉촉하다 준다", "잡초 뽑다 뿌리 채 뽑는다", "벌레 먹다 잎 따다 손 잡는다", "퇴비 흙 섞다 거름 준다", "고추 장마 앞 배수 길 판다", "가을 씨앗 받다 말려 보관한다", "밭 풀 잡초 같다 말 뽑다 뿌리 본다", "텃밭 흙 마르다 물 주다 시간 아침 같다", "잠 들다 전 화면 끄다 눈 쉰다", "낮 커피 마시다 밤 잠 설친다", "침실 어둡다 서늘하다 잠 잘 온다", "날마다 같은 시각 일어나다 몸 익숙하다", "낮잠 삼십 분 넘다 밤 잠 얕다", "밤 늦다 운동 하다 몸 깨다", "잠 안 오다 누워 뒤척이다 일어나 책 읽는다", "저녁 많이 먹다 속 더부룩 잠 못 잔다", "카페인 커피 차 마시다 잠 방해 같다 말", "불면 잠 안 오다 같다 말 뒤척이다", "기차표 한 달 전 예매 시작한다", "기차 출발 십 분 전 타다", "큰 짐 선반 올리다 가방 발 아래 둔다", "창가 자리 풍경 보다 편하다", "기차 안 통화 작은 목소리 한다", "표 잃다 역 창구 다시 받는다", "환승 시간 삼십 분 넉넉하다", "도착 뒤 짐 놓다 두고 가다 챙긴다", "기차표 승차권 같다 말 예매 한다", "짐 수하물 같다 말 선반 올리다"];
+/* 문서마다 10줄 가운데 앞 8줄은 찾을 줄, 뒤 2줄(낱말 풀이 줄)은 낱말 벡터를 만드는 글로만 읽는다 */
+function isGl(i){return i%10>=8;}
+var ALLW=SENT0.map(function(s){return s.split(' ');});
+var NT=ALLW.length;
+var S=ALLW.filter(function(s,i){return !isGl(i);});
+var NS=S.length;
+function docOf(i){return Math.floor(i/8);}
+var QS=[
+ {t:'고양이 사료 몇 번 준다',need:[0],g:0},
+ {t:'브레이크 소리 난다',need:[18],g:0},
+ {t:'토마토 모종 어떻게 세운다',need:[25],g:0},
+ {t:'커피 너무 쓰다 어떻게',need:[13],g:0},
+ {t:'기차표 언제 예매',need:[40],g:0},
+ {t:'원두 어떻게 보관',need:[15],g:0},
+ {t:'반려묘 먹이 얼마나',need:[0],g:1},
+ {t:'수의사 언제 찾다',need:[7],g:1},
+ {t:'카페인 방해 어떻게',need:[33],g:1},
+ {t:'공기압 낮다 어떻게',need:[16],g:1},
+ {t:'수하물 어디 두다',need:[42],g:1},
+ {t:'불면 어떻게 하다',need:[38],g:1}];
+var PQS=[{t:'물 온도 가루 그램 얼마',need:[9,10]},{t:'안장 높이 펑크 튜브',need:[19,20]},{t:'퇴비 거름 고추 배수',need:[29,30]},{t:'발톱 한 달 마실 물 자주',need:[3,4]}];
+var VOC=[],WI={};(function(){var seen={};ALLW.forEach(function(s){s.forEach(function(w){seen[w]=1;});});VOC=Object.keys(seen).sort();VOC.forEach(function(w,i){WI[w]=i;});})();
+var NV=VOC.length;
+var DF=(function(){var d=[],i;for(i=0;i<NV;i++)d.push(0);ALLW.forEach(function(s){var u={};s.forEach(function(w){if(!u[w]){u[w]=1;d[WI[w]]++;}});});return d;})();
+var IDF=DF.map(function(d){return Math.log(NT/d);});
+function dotv(a,b){var s=0,i;for(i=0;i<a.length;i++)s+=a[i]*b[i];return s;}
+function nrm(a){return Math.sqrt(dotv(a,a));}
+function cosv(a,b){var d=nrm(a)*nrm(b);return d<1e-12?0:dotv(a,b)/d;}
+/* 같은 줄에 함께 나온 낱말 쌍 → PPMI → 고유벡터 (10장과 같은 길) */
+function jacobi(A0){var n=A0.length,A=A0.map(function(r){return Float64Array.from(r);}),V=[],i,j,p,q,k,sw;
+  for(i=0;i<n;i++){V.push(new Float64Array(n));V[i][i]=1;}
+  for(sw=0;sw<60;sw++){var off=0,dg=0;for(i=0;i<n;i++){dg+=A[i][i]*A[i][i];for(j=i+1;j<n;j++)off+=A[i][j]*A[i][j];}
+    if(off<1e-24*(dg+1e-30))break;var thr=sw<3?1e-300:1e-13*Math.sqrt(dg+off);
+    for(p=0;p<n-1;p++)for(q=p+1;q<n;q++){var apq=A[p][q];if(Math.abs(apq)<thr)continue;
+      var th=(A[q][q]-A[p][p])/(2*apq),t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c,akp,akq;
+      for(k=0;k<n;k++){akp=A[k][p];akq=A[k][q];A[k][p]=c*akp-s*akq;A[k][q]=s*akp+c*akq;}
+      var rp=A[p],rq=A[q];for(k=0;k<n;k++){akp=rp[k];akq=rq[k];rp[k]=c*akp-s*akq;rq[k]=s*akp+c*akq;}
+      for(k=0;k<n;k++){akp=V[k][p];akq=V[k][q];V[k][p]=c*akp-s*akq;V[k][q]=s*akp+c*akq;}}}
+  var idx=[];for(i=0;i<n;i++)idx.push(i);idx.sort(function(a,b){return A[b][b]-A[a][a]||a-b;});
+  var vals=[],vecs=[];idx.forEach(function(c){var v=[],mi=0;for(i=0;i<n;i++){v.push(V[i][c]);if(Math.abs(v[i])>Math.abs(v[mi])+1e-12)mi=i;}if(v[mi]<0)v=v.map(function(x){return -x;});vals.push(A[c][c]);vecs.push(v);});
+  return {vals:vals,vecs:vecs};}
+function buildEig(vr){var C=[],i,j,k;for(i=0;i<NV;i++)C.push(new Float64Array(NV));
+  (vr==='nogloss'?S:ALLW).forEach(function(s,li){var u=[],seen={};s.forEach(function(w){if(!seen[w]){seen[w]=1;u.push(WI[w]);}});u.forEach(function(a){u.forEach(function(b){if(a!==b)C[a][b]++;});});});
+  var tot=0,rs=[],M=[];for(i=0;i<NV;i++){var r=0;for(j=0;j<NV;j++)r+=C[i][j];rs.push(r);tot+=r;}
+  for(i=0;i<NV;i++){M.push(new Float64Array(NV));for(j=0;j<NV;j++){if(C[i][j]>0){var p=Math.log(C[i][j]*tot/(rs[i]*rs[j]));M[i][j]=p>0?p:0;}}}
+  var Gm=[];for(i=0;i<NV;i++)Gm.push(new Float64Array(NV));
+  for(i=0;i<NV;i++)for(j=i;j<NV;j++){var s2=0;for(k=0;k<NV;k++)s2+=M[i][k]*M[j][k];Gm[i][j]=s2;Gm[j][i]=s2;}
+  return jacobi(Gm);}
+var EIGC={};function EIGV(vr){vr=vr||'full';if(!EIGC[vr])EIGC[vr]=buildEig(vr);return EIGC[vr];}
+var DMAX=40,DLIST=[2,4,8,12,16,24,32,40];
+function embW(D,vr){var EG=EIGV(vr),E=[],i,d;for(i=0;i<NV;i++){var r=[];for(d=0;d<D;d++)r.push(EG.vecs[d][i]*Math.sqrt(Math.max(EG.vals[d],0)));E.push(r);}return E;}
+var EMBC={};function EM(D,vr){vr=vr||'full';var k=vr+D;if(!EMBC[k])EMBC[k]=embW(D,vr);return EMBC[k];}
+/* 낱말 줄 → 벡터 : 방법 'bag' 'idf' 'emb' */
+function words(line){return line.split(' ');}
+function known(ws){return ws.filter(function(w){return WI[w]!==undefined;});}
+function vecOf(ws,method,D,vr){var i,v;
+  if(method==='emb'){var E=EM(D,vr);v=[];for(i=0;i<D;i++)v.push(0);ws.forEach(function(w){if(WI[w]===undefined)return;var e=E[WI[w]],f=IDF[WI[w]];for(i=0;i<D;i++)v[i]+=f*e[i];});return v;}
+  v=[];for(i=0;i<NV;i++)v.push(0);ws.forEach(function(w){if(WI[w]!==undefined)v[WI[w]]+=(method==='idf'?IDF[WI[w]]:1);});return v;}
+function scoreAll(ws,method,D,CV,vr){var qv=vecOf(ws,method,D,vr);if(nrm(qv)<1e-9)return CV.map(function(){return NaN;});return CV.map(function(c){return cosv(qv,c);});}
+function chunkVecs(method,D,sents,vr){return sents.map(function(s){return vecOf(s,method,D,vr);});}
+var CVC={};function CVS(method,D,vr){vr=vr||'full';var key=method+(method==='emb'?vr+D:'');if(!CVC[key])CVC[key]=chunkVecs(method,D,S,vr);return CVC[key];}
+/* 순위 : 점수가 1e-9 안에서 같으면 번호가 앞선 쪽이 먼저. 낱말 가방·IDF 는 점수 0 인 조각을 결과에서 뺀다 */
+function order(sc,method){var o=[],i;for(i=0;i<sc.length;i++){if(isNaN(sc[i]))continue;if(method!=='emb'&&sc[i]<=1e-9)continue;o.push(i);}
+  o.sort(function(a,b){return Math.abs(sc[a]-sc[b])<=1e-9?a-b:sc[b]-sc[a];});return o;}
+function rankOfNeed(sc,method,need){var o=order(sc,method),best=1e9;need.forEach(function(n){var r=o.indexOf(n);if(r>=0&&r+1<best)best=r+1;});return best===1e9?0:best;}   /* 0 = 결과에 없음 */
+function common(ws,sIdx){var set={};S[sIdx].forEach(function(w){set[w]=1;});var u={},c=0;ws.forEach(function(w){if(set[w]&&!u[w]){u[w]=1;c++;}});return c;}
+/* 낱말 이웃 */
+function neighbors(w,D,k,vr){var E=EM(D,vr),i=WI[w],r=[],j;for(j=0;j<NV;j++){if(j===i)continue;r.push({w:VOC[j],c:cosv(E[i],E[j])});}
+  r.sort(function(a,b){return Math.abs(a.c-b.c)<=1e-9?(a.w<b.w?-1:1):b.c-a.c;});return r.slice(0,k);}
+/* 질문 낱말 w 에서 정답 줄의 낱말 가운데 코사인이 가장 큰 낱말(길) */
+function bridgeTo(w,sIdx,D,vr){var E=EM(D,vr),i=WI[w],best=null;S[sIdx].forEach(function(u){var c=cosv(E[i],E[WI[u]]);if(best===null||c>best.c+1e-9)best={w:u,c:c};});return best;}
+/* ── 근사 최근접 색인 : 5장의 k-평균을 단위 길이 벡터에 ── */
+function kmeansU(U,k){var n=U.length,cen=[],j,i,it,lab=null,C;for(j=0;j<k;j++)cen.push(Math.floor(j*n/k));C=cen.map(function(c){return U[c].slice();});
+  for(it=0;it<60;it++){var nw=[];for(i=0;i<n;i++){var bj=0,bs=-9;for(j=0;j<k;j++){var s=dotv(U[i],C[j]);if(s>bs+1e-12){bs=s;bj=j;}}nw.push(bj);}
+    if(lab&&nw.every(function(v,i2){return v===lab[i2];}))break;lab=nw;
+    for(j=0;j<k;j++){var m=[];for(i=0;i<n;i++)if(lab[i]===j)m.push(i);if(!m.length)continue;var c=U[0].map(function(){return 0;});m.forEach(function(i2){U[i2].forEach(function(v,d){c[d]+=v;});});var nn=nrm(c);C[j]=nn>1e-12?c.map(function(v){return v/nn;}):C[j];}}
+  return {lab:lab,C:C};}
+function unit(v){var n=nrm(v);return n<1e-12?v.map(function(){return 0;}):v.map(function(x){return x/n;});}
+var ANND=32;
+var UN=null;function UNIT(){if(!UN)UN=CVS('emb',ANND).map(unit);return UN;}
+var KMC={};function KM(k){if(!KMC[k])KMC[k]=kmeansU(UNIT(),k);return KMC[k];}
+function annSearch(qu,k,nprobe,topn){var U=UNIT(),km=KM(k),cs=[],j,i;for(j=0;j<k;j++)cs.push(j);
+  cs.sort(function(a,b){var d=dotv(qu,km.C[b])-dotv(qu,km.C[a]);return Math.abs(d)<=1e-12?a-b:d;});cs=cs.slice(0,nprobe);
+  var cand=[];for(i=0;i<NS;i++)if(cs.indexOf(km.lab[i])>=0)cand.push(i);
+  cand.sort(function(a,b){var d=dotv(qu,U[b])-dotv(qu,U[a]);return Math.abs(d)<=1e-9?a-b:d;});return {top:cand.slice(0,topn),scanned:cand.length,probed:cs,cand:cand};}
+function exactTop(qu,topn){var U=UNIT(),o=[],i;for(i=0;i<NS;i++)o.push(i);o.sort(function(a,b){var d=dotv(qu,U[b])-dotv(qu,U[a]);return Math.abs(d)<=1e-9?a-b:d;});return o.slice(0,topn);}
+/* ── 청킹 : 문서 안에서 c 문장씩, 이웃과 o 문장 겹쳐 ── */
+function windows(c,o,sents){var out=[],d,n=8;for(d=0;d<6;d++){var st=0;for(;;){var en=Math.min(n,st+c),ids=[],i;for(i=st;i<en;i++)ids.push(d*8+i);out.push({d:d,ids:ids});if(en===n)break;st+=c-o;}}return out;}
+function chunkWords(ids,sents){var w=[];ids.forEach(function(i){sents[i].forEach(function(x){w.push(x);});});return w;}
+function chunkTest(c,o,method,D,list){var W=windows(c,o),cv=W.map(function(w){return vecOf(chunkWords(w.ids,S),method,D);}),res=[],tw=0,share=0;
+  list.forEach(function(q){var ws=words(q.t),qv=vecOf(ws,method,D),sc=nrm(qv)<1e-9?cv.map(function(){return NaN;}):cv.map(function(v){return cosv(qv,v);}),od=[],i;
+    for(i=0;i<sc.length;i++){if(isNaN(sc[i]))continue;if(method!=='emb'&&sc[i]<=1e-9)continue;od.push(i);}
+    od.sort(function(a,b){return Math.abs(sc[a]-sc[b])<=1e-9?a-b:sc[b]-sc[a];});
+    var top=od.length?od[0]:-1,ids=top>=0?W[top].ids:[],hit=top>=0&&q.need.every(function(n){return ids.indexOf(n)>=0;}),nw=ids.reduce(function(a,i2){return a+S[i2].length;},0),need=q.need.filter(function(n){return ids.indexOf(n)>=0;}).reduce(function(a,i2){return a+S[i2].length;},0);
+    res.push({top:top,ids:ids,hit:hit,words:nw,need:need,sc:sc,od:od});tw+=nw;share+=nw?need/nw:0;});
+  return {W:W,res:res,hits:res.filter(function(r){return r.hit;}).length,avgw:tw/list.length,share:share/list.length};}
+/* ── 프롬프트 만들기 ── */
+function buildPrompt(q,ids,sents){var h='아래 글만 근거로 질문에 답하십시오. 글에 없으면 「모른다」고 답하십시오.\n\n';ids.forEach(function(i,j){h+='['+(j+1)+'] '+sents[i].join(' ')+'\n';});h+='\n질문: '+q+'\n답:';return h;}
+/*CORE-END*/
+
+/* ───────── 화면 도우미 ───────── */
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),acc:cv('--accent')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function supS(n){return String(n).split('').map(function(c){return SUP[c];}).join('');}
+function sciS(v,d){if(v===0)return '0';var e=Math.floor(Math.log(Math.abs(v))/Math.LN10),m=v/Math.pow(10,e);if(Math.abs(m)>=9.995){m/=10;e+=1;}
+  return (m.toFixed(d===undefined?2:d)+' × 10'+supS(e)).replace('-','−');}
+function fx(v,d){if(!isFinite(v))return v>0?'∞':(v<0?'−∞':'—');var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fL(v){if(!isFinite(v))return fx(v,0);if(v===0)return '0';var a=Math.abs(v);if(a>=1e5)return sciS(v);if(a>=100)return fx(v,1);if(a>=1)return fx(v,3);if(a<1e-3)return sciS(v);return fx(v,4);}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl,o){o=o||{};
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=o.sx||nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=o.sy||nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(o.yfmt?o.yfmt(w):tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-6);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+function dot(x,px,py,r,fill,stroke){x.fillStyle=fill;x.beginPath();x.arc(px,py,r,0,7);x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=1.5;x.stroke();}}
+function rbox(x,px,py,w,h,stroke,fill){x.beginPath();if(x.roundRect)x.roundRect(px,py,w,h,7);else x.rect(px,py,w,h);if(fill){x.fillStyle=fill;x.fill();}x.strokeStyle=stroke;x.lineWidth=1.5;x.stroke();}
+function expLab(w){return '10'+supS(Math.round(w));}
+function lg10(v){var a=Math.abs(v);return a>0?Math.log(a)/Math.LN10:-99;}
+function rgbOf(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
+function pct(v){return fx(v*100,0)+'%';}
+function vecS(v,d){return v.map(function(t){return fx(t,d===undefined?3:d);}).join(', ');}
+function dist(a,b){var s=0,i;for(i=0;i<a.length;i++)s+=(a[i]-b[i])*(a[i]-b[i]);return Math.sqrt(s);}
+function maxAbsDiff(A,B){var m=0,i,j;for(i=0;i<A.length;i++)for(j=0;j<A[i].length;j++)m=Math.max(m,Math.abs(A[i][j]-B[i][j]));return m;}
+function setPressed(ids,sel){ids.forEach(function(id,i){$(id).setAttribute('aria-pressed',i===sel?'true':'false');});}
+
+/* ───────── 이 장의 화면 ───────── */
+var READY=false;
+function ln(i){return i+1;}                      /* 화면의 줄 번호는 1 부터 */
+function qOpts(id,list,cur){var h='';list.forEach(function(q,i){h+='<option value="'+i+'"'+(i===cur?' selected':'')+'>'+(i+1)+'. '+q.t+'</option>';});$(id).innerHTML=h;}
+function sentTxt(i,sents){return (sents||S)[i].join(' ');}
+function GH(id,Hpx){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(Hpx*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=Hpx+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,Hpx);
+  return {c:c,x:x,W:W,H:Hpx,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+function rk(r){return r?String(r):'—';}
+function okMark(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+/* 질문 하나의 점수 */
+function qScore(q,method,D,vr){var ws=words(q.t);return scoreAll(ws,method,D,CVS(method,D,vr),vr);}
+function qRank(q,method,D,vr){var sc=qScore(q,method,D,vr);return rankOfNeed(sc,method,q.need);}
+
+/* 막대 그림 : 60줄의 점수 */
+function barsPlot(id,sc,topSet,ans,method){var g=G(id,0.42,0.78),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=40,T=24,R=8,B=fs+12,Wd=W-L-R,Ht=H-T-B,i,ymin=0;
+  sc.forEach(function(v){if(method==='emb'&&v<ymin)ymin=v;});ymin=ymin<0?Math.floor(ymin*5)/5:0;var ymax=1;
+  function Y(v){return T+Ht-(v-ymin)/(ymax-ymin)*Ht;}
+  x.font=fs+'px '+FONT;x.lineWidth=1;
+  var st=0.25,v;for(v=Math.ceil(ymin/st-1e-9)*st;v<=ymax+1e-9;v+=st){x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+Wd,Y(v));x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(v),L-6,Y(v)+fs*0.35);}
+  var bw=Wd/NS,y0=Y(0);
+  for(i=0;i<NS;i++){var bx=L+i*bw+bw*0.14,w=bw*0.72;if(isNaN(sc[i])||Math.abs(sc[i])<1e-12)continue;
+    x.fillStyle=topSet[i]?k.f:k.b;x.globalAlpha=topSet[i]?1:0.5;var y1=Y(sc[i]);x.fillRect(bx,Math.min(y0,y1),w,Math.max(1,Math.abs(y1-y0)));x.globalAlpha=1;}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.strokeRect(L,T,Wd,Ht);
+  x.strokeStyle=k.ax;x.lineWidth=1;for(i=8;i<NS;i+=8){var lx=L+i*bw;x.beginPath();x.moveTo(lx,T);x.lineTo(lx,T+Ht+4);x.stroke();}
+  x.fillStyle=k.soft;x.textAlign='center';for(i=0;i<6;i++){x.fillText(DN[i],L+(i*8+4)*bw,T+Ht+fs+6);}
+  ans.forEach(function(a){var cx=L+(a+0.5)*bw,top=Y(Math.max(isNaN(sc[a])?0:sc[a],0));x.fillStyle=k.d;x.beginPath();x.moveTo(cx-6,Math.max(4,top-15));x.lineTo(cx+6,Math.max(4,top-15));x.lineTo(cx,Math.max(4,top-15)+11);x.closePath();x.fill();});
+  return g;}
+
+/* ═══ 실험 1 ═══ */
+var Q1=0,M1='idf',K1D=3;
+function L1draw(){if(!READY)return;var q=QS[Q1],ws=words(q.t),kn=known(ws),drop=ws.filter(function(w){return WI[w]===undefined;}),kk=parseInt($('s1k').value,10);out('s1ko',String(kk));
+  var sc=qScore(q,M1,0),od=order(sc,M1),top={},i;od.slice(0,kk).forEach(function(j){top[j]=1;});
+  barsPlot('cv1',sc,top,q.need,M1);
+  var r=rankOfNeed(sc,M1,q.need),hit=r>=1&&r<=kk,cm=common(kn,q.need[0]);
+  var isDef=(Q1===0&&M1==='idf'&&kk===K1D);
+  var h='<div class="row"><span>질문 <b>'+(Q1+1)+'</b> : '+q.t+'</span><span>'+(isDef?'지금 처음 값입니다':'처음 값(1 번 질문, IDF 켬, k = 3)에서 옮겨 놓은 값입니다')+'</span></div>'
+   +'<div class="row"><span>쓰이는 질문 낱말 <b>'+kn.length+'</b> 개 : '+kn.join(' · ')+'</span><span>자료에 없어 버린 낱말 <b>'+drop.length+'</b> 개'+(drop.length?' : '+drop.join(' · '):'')+'</span></div>'
+   +'<div class="row"><span>정답 줄 <b>'+ln(q.need[0])+'</b> 번 : 「'+sentTxt(q.need[0])+'」</span></div>'
+   +'<div class="row"><span>정답 줄과 질문의 공통 낱말 <b>'+cm+'</b> 개</span><span>정답 줄의 점수 <b>'+fx(sc[q.need[0]],3)+'</b></span><span>정답 줄의 순위 <b>'+(r?r+' 위':'결과에 없음(점수 0)')+'</b></span></div>'
+   +'<div class="row"><span>정답이 상위 '+kk+' 안에 들었나 (기준 : 정답 줄 번호가 상위 '+kk+' 줄 안에 있음) '+okMark(hit)+'</span></div>';
+  h+='<div class="tbwrap"><table class="rk"><tr><th>순위</th><th>줄</th><th class="l">문장</th><th>점수</th></tr>';
+  od.slice(0,kk).forEach(function(j,t){var isA=q.need.indexOf(j)>=0;h+='<tr'+(isA?' class="hit"':'')+'><td>'+(t+1)+'</td><td>'+ln(j)+'</td><td class="l">'+sentTxt(j)+(isA?' ★정답':'')+'</td><td>'+fx(sc[j],3)+'</td></tr>';});
+  if(!od.length)h+='<tr><td colspan="4" class="l">질문과 공통 낱말이 있는 줄이 하나도 없어 결과가 비었습니다.</td></tr>';
+  rd('r1',h+'</table></div>');}
+function L1set(i){Q1=i;L1draw();}
+function wireL1(){qOpts('q1',QS,0);$('q1').addEventListener('change',function(){Q1=parseInt($('q1').value,10);L1draw();});
+  $('m1_0').addEventListener('click',function(){M1='bag';setPressed(['m1_0','m1_1'],0);L1draw();});
+  $('m1_1').addEventListener('click',function(){M1='idf';setPressed(['m1_0','m1_1'],1);L1draw();});
+  $('s1k').addEventListener('input',L1draw);
+  $('b1rs').addEventListener('click',function(){Q1=0;M1='idf';$('q1').value=0;$('s1k').value=K1D;setPressed(['m1_0','m1_1'],1);L1draw();});}
+
+/* ═══ 실험 2 ═══ */
+var Q2=6,M2='emb',D2I=6,GL2=true;
+function vr2(){return GL2?'full':'nogloss';}
+function noneTxt(sc,method){return method==='emb'&&sc.every(function(v){return isNaN(v);})?'찾을 수 없음(질문 벡터가 0)':'결과에 없음(점수 0)';}
+function L2draw(){if(!READY)return;var D=DLIST[parseInt($('s2d').value,10)];out('s2do',String(D)+' 칸');var q=QS[Q2],ws=words(q.t),kn=known(ws),vr=vr2();
+  var sc=M2==='emb'?qScore(q,'emb',D,vr):qScore(q,'idf',0),method=M2==='emb'?'emb':'idf',od=order(sc,method),top={};od.slice(0,3).forEach(function(j){top[j]=1;});
+  barsPlot('cv2',sc,top,q.need,method);
+  var r=rankOfNeed(sc,method,q.need),hit=r>=1&&r<=3,cm=common(kn,q.need[0]);
+  var isDef=(Q2===6&&M2==='emb'&&D2I===6&&GL2&&parseInt($('s2d').value,10)===6);
+  var h='<div class="row"><span>질문 <b>'+(Q2+1)+'</b> : '+q.t+'</span><span>'+(isDef?'지금 처음 값입니다':'처음 값(7 번 질문, 임베딩, D = 32, 풀이 줄 넣음)에서 옮겨 놓은 값입니다')+'</span></div>'
+   +'<div class="row"><span>정답 줄 <b>'+ln(q.need[0])+'</b> 번 : 「'+sentTxt(q.need[0])+'」</span></div>'
+   +'<div class="row"><span>정답 줄과 질문의 공통 낱말 <b>'+cm+'</b> 개</span><span>정답 줄의 점수 <b>'+fx(sc[q.need[0]],3)+'</b></span><span>정답 줄의 순위 <b>'+(r?r+' 위':noneTxt(sc,method))+'</b></span></div>'
+   +'<div class="row"><span>방법 <b>'+(M2==='emb'?'임베딩 (D = '+D+', '+(GL2?'낱말 풀이 줄을 읽고':'낱말 풀이 줄을 읽지 않고')+' 만든 것)':'낱말 가방 + IDF')+'</b></span><span>정답이 상위 3 안에 들었나 (기준 : 정답 줄이 3 위 안) '+okMark(hit)+'</span></div>';
+  h+='<div class="tbwrap"><table class="rk"><tr><th>순위</th><th>줄</th><th class="l">문장</th><th>점수</th></tr>';
+  od.slice(0,3).forEach(function(j,t){var isA=q.need.indexOf(j)>=0;h+='<tr'+(isA?' class="hit"':'')+'><td>'+(t+1)+'</td><td>'+ln(j)+'</td><td class="l">'+sentTxt(j)+(isA?' ★정답':'')+'</td><td>'+fx(sc[j],3)+'</td></tr>';});
+  if(!od.length)h+='<tr><td colspan="4" class="l">'+(method==='emb'?'질문 벡터가 0 이라 점수를 매길 수 없어 순위가 없습니다(찾을 수 없음).':'공통 낱말이 있는 줄이 없어 결과가 비었습니다.')+'</td></tr>';
+  h+='</table></div>';
+  /* 정답 줄까지의 길 + 낱말 이웃 */
+  if(M2==='emb'){
+    var E=EM(D,vr);
+    h+='<div class="row"><span><b>정답 줄까지의 길</b> (임베딩 D = '+D+', '+(GL2?'풀이 줄을 읽음':'풀이 줄을 읽지 않음')+')</span></div><div class="tbwrap"><table class="rk nbr"><tr><th class="l">질문 낱말</th><th class="l">정답 줄 「'+sentTxt(q.need[0])+'」 에서 가장 가까운 낱말 (코사인)</th><th class="l">가장 가까운 낱말 3 개 (코사인)</th></tr>';
+    kn.forEach(function(w){if(nrm(E[WI[w]])<1e-9){h+='<tr><td class="l">'+w+'</td><td class="l" colspan="2">낱말 벡터가 0 입니다(이 낱말은 읽은 글에 나오지 않습니다)</td></tr>';return;}
+      var b=bridgeTo(w,q.need[0],D,vr),nb=neighbors(w,D,3,vr);
+      h+='<tr><td class="l">'+w+'</td><td class="l">'+b.w+' ('+fx(b.c,3)+')</td><td class="l">'+nb.map(function(t2){return t2.w+' ('+fx(t2.c,3)+')';}).join(' · ')+'</td></tr>';});
+    h+='</table></div>';}
+  /* 열두 질문 표 */
+  var rowsH='',s0=[0,0],s1=[0,0],i;
+  for(i=0;i<QS.length;i++){var qq=QS[i],ri=qRank(qq,'idf',0),re=qRank(qq,'emb',D,vr),c=common(known(words(qq.t)),qq.need[0]),hi=ri>=1&&ri<=3,he=re>=1&&re<=3;
+    if(qq.g===0){if(hi)s0[0]++;if(he)s0[1]++;}else{if(hi)s1[0]++;if(he)s1[1]++;}
+    rowsH+='<tr'+(i===Q2?' class="cur"':'')+'><td>'+(i+1)+'</td><td class="l">'+qq.t+'</td><td>'+ln(qq.need[0])+'</td><td>'+c+'</td><td>'+rk(ri)+' '+okMark(hi)+'</td><td>'+(re?re:'찾을 수 없음')+' '+okMark(he)+'</td></tr>';}
+  h+='<div class="row"><span><b>열두 질문의 정답 순위</b> (✓ = 정답이 3 위 안, 임베딩은 지금 D = '+D+', '+(GL2?'풀이 줄을 읽음':'풀이 줄을 읽지 않음')+')</span></div>'
+   +'<div class="tbwrap"><table class="rk w"><tr><th>질문</th><th class="l"></th><th>정답 줄</th><th>공통 낱말</th><th>낱말 가방 + IDF</th><th>임베딩</th></tr>'+rowsH
+   +'<tr class="sum"><td colspan="4" class="l">상위 3 재현율 · 공통 낱말이 있는 질문 6 개</td><td>'+s0[0]+' / 6</td><td>'+s0[1]+' / 6</td></tr>'
+   +'<tr class="sum"><td colspan="4" class="l">상위 3 재현율 · 공통 낱말이 없는 질문 6 개</td><td>'+s1[0]+' / 6</td><td>'+s1[1]+' / 6</td></tr></table></div>';
+  rd('r2',h);}
+function wireL2(){qOpts('q2',QS,6);$('q2').addEventListener('change',function(){Q2=parseInt($('q2').value,10);L2draw();});
+  $('m2_0').addEventListener('click',function(){M2='idf';setPressed(['m2_0','m2_1'],0);L2draw();});
+  $('m2_1').addEventListener('click',function(){M2='emb';setPressed(['m2_0','m2_1'],1);L2draw();});
+  $('s2d').addEventListener('input',L2draw);
+  $('b2g').addEventListener('click',function(){var b=$('b2g');b.disabled=true;b.textContent='계산 중입니다…';setTimeout(function(){GL2=!GL2;b.setAttribute('aria-pressed',GL2?'false':'true');b.textContent=GL2?'낱말 풀이 줄 빼기':'낱말 풀이 줄 다시 넣기';b.disabled=false;L2draw();},30);});
+  $('b2rs').addEventListener('click',function(){Q2=6;M2='emb';GL2=true;$('q2').value=6;$('s2d').value=6;$('b2g').setAttribute('aria-pressed','false');$('b2g').textContent='낱말 풀이 줄 빼기';setPressed(['m2_0','m2_1'],1);L2draw();});}
+
+/* ═══ 실험 3 ═══ */
+var Q3=0,KL=[2,3,4,6,8,12],PCA=null;
+function pcaBasis(){if(PCA)return PCA;var U=UNIT(),d=U[0].length,M=[],i,j,n;for(i=0;i<d;i++)M.push(new Float64Array(d));
+  U.forEach(function(u){for(i=0;i<d;i++)for(j=0;j<d;j++)M[i][j]+=u[i]*u[j];});var e=jacobi(M);PCA={w1:e.vecs[0],w2:e.vecs[1],l1:e.vals[0],l2:e.vals[1],tot:e.vals.reduce(function(a,b){return a+b;},0)};return PCA;}
+function annAll(KK,mm){var U=UNIT(),res=[],found=0,scan=0,nh=0,nhE=0;
+  QS.forEach(function(q){var qu=unit(vecOf(words(q.t),'emb',ANND)),ex=exactTop(qu,3),ap=annSearch(qu,KK,mm,3),f=ex.filter(function(x){return ap.top.indexOf(x)>=0;}).length;found+=f;scan+=ap.scanned;
+    var a1=q.need.every(function(n){return ap.top.indexOf(n)>=0;}),a2=q.need.every(function(n){return ex.indexOf(n)>=0;});if(a1)nh++;if(a2)nhE++;res.push({ex:ex,ap:ap,miss:3-f});});
+  return {res:res,found:found,miss:36-found,avg:scan/QS.length+KK,nh:nh,nhE:nhE};}
+function L3draw(){if(!READY)return;var ki=parseInt($('s3k').value,10),KK=KL[ki];out('s3ko',String(KK));var ms=$('s3m');ms.max=KK;if(parseInt(ms.value,10)>KK)ms.value=KK;var mm=parseInt(ms.value,10);out('s3mo',String(mm));
+  var q=QS[Q3],qu=unit(vecOf(words(q.t),'emb',ANND)),A=annAll(KK,mm),R=A.res[Q3],km=KM(KK),U=UNIT(),P=pcaBasis();
+  var g=GH('cv3',Math.round(Math.max(230,Math.min(360,$('cv3').getBoundingClientRect().width*0.62)))),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs,i,j;
+  function prj(v){return [dotv(v,P.w1),dotv(v,P.w2)];}
+  var pts=U.map(prj),cen=km.C.map(prj),qp=prj(qu),xs=pts.concat(cen).concat([qp]),mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+  xs.forEach(function(p){mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0]);mny=Math.min(mny,p[1]);mxy=Math.max(mxy,p[1]);});
+  var L=14,R2=14,T=16,B=fs+14;function X(v){return L+(v-mnx)/(mxx-mnx||1)*(W-L-R2);}function Y(v){return T+(1-(v-mny)/(mxy-mny||1))*(H-T-B);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.strokeRect(L-6,T-8,W-L-R2+12,H-T-B+16);
+  var dk=(function(){var c=rgbOf(k.card);return c[0]+c[1]+c[2]<300;})(),LP=dk?62:50,LC=dk?72:38;var probed={};R.ap.probed.forEach(function(c){probed[c]=1;});
+  for(i=0;i<NS;i++){var pc=probed[km.lab[i]];x.globalAlpha=pc?1:(dk?0.42:0.28);x.fillStyle='hsl('+Math.round(km.lab[i]*360/KK)+',62%,'+LP+'%)';x.beginPath();x.arc(X(pts[i][0]),Y(pts[i][1]),pc?5:4,0,7);x.fill();}
+  x.globalAlpha=1;
+  R.ex.forEach(function(j2){var miss=R.ap.top.indexOf(j2)<0;x.lineWidth=2.6;x.strokeStyle=miss?k.bad:k.d;x.beginPath();x.arc(X(pts[j2][0]),Y(pts[j2][1]),9,0,7);x.stroke();});
+  x.font='700 '+(fs+3)+'px '+FONT;x.textAlign='center';
+  cen.forEach(function(c,j2){x.fillStyle='hsl('+Math.round(j2*360/KK)+',70%,'+LC+'%)';x.fillText('＋',X(c[0]),Y(c[1])+5);});
+  x.fillStyle=k.ink;x.font='700 '+(fs+8)+'px '+FONT;x.fillText('★',X(qp[0]),Y(qp[1])+6);
+  x.font=fs+'px '+FONT;x.fillStyle=k.soft;x.textAlign='left';x.fillText('32 칸을 가장 퍼진 두 방향으로 눌러 2 칸으로 줄인 그림자',L,H-6);
+  var sizes=[];for(j=0;j<KK;j++){sizes.push(km.lab.filter(function(l){return l===j;}).length);}
+  var isDef=(KK===6&&mm===1);
+  var h='<div class="row"><span><b>K = '+KK+', m = '+mm+'</b> '+(isDef?'(처음 값)':'(처음 값 K = 6, m = 1 에서 옮겨 놓은 값)')+'</span><span>묶음의 줄 수 : '+sizes.join(', ')+'</span></div>'
+   +'<div class="row"><span>열두 질문의 정확한 상위 3 줄 36 개 가운데 놓친 줄 <b>'+A.miss+'</b> 개</span><span>평균 비교 횟수 <b>'+fx(A.avg,1)+'</b> 번 (정확 검색 <b>'+NS+'</b> 번)</span></div>'
+   +'<div class="row"><span>정답 줄이 근사 상위 3 에 든 질문 <b>'+A.nh+' / 12</b> (정확 검색의 상위 3 에서는 <b>'+A.nhE+' / 12</b>)</span></div>'
+   +'<div class="row"><span>질문 <b>'+(Q3+1)+'</b> : '+q.t+'</span><span>이 질문에서 놓친 줄 <b>'+R.miss+'</b> 개 '+okMark(R.miss===0)+' (기준 : 근사 상위 3 이 정확 상위 3 과 같은 줄)</span></div>'
+   +'<div class="tbwrap"><table class="rk"><tr><th>방법</th><th class="l">상위 3 줄 (번호 : 점수)</th><th>훑은 줄 수</th></tr>'
+   +'<tr><td>정확 검색</td><td class="l">'+R.ex.map(function(j2){return ln(j2)+' : '+fx(dotv(qu,U[j2]),3);}).join(' · ')+'</td><td>'+NS+'</td></tr>'
+   +'<tr><td>묶음 색인</td><td class="l">'+R.ap.top.map(function(j2){return ln(j2)+' : '+fx(dotv(qu,U[j2]),3);}).join(' · ')+'</td><td>'+R.ap.scanned+'</td></tr></table></div>';
+  /* 열두 질문 표 */
+  h+='<div class="tbwrap"><table class="rk w"><tr><th>질문</th><th class="l"></th><th>정확 상위 3 (줄 번호)</th><th>묶음 색인 상위 3</th><th>놓침</th><th>훑은 줄</th></tr>';
+  A.res.forEach(function(r2,i2){h+='<tr'+(i2===Q3?' class="cur"':'')+'><td>'+(i2+1)+'</td><td class="l">'+QS[i2].t+'</td><td>'+r2.ex.map(ln).join(', ')+'</td><td>'+r2.ap.top.map(ln).join(', ')+'</td><td>'+r2.miss+' '+okMark(r2.miss===0)+'</td><td>'+r2.ap.scanned+'</td></tr>';});
+  h+='</table></div>';
+  h+='<div class="row"><span><b>K 별 비교</b> (열두 질문, 상위 3 줄 36 개 가운데 놓친 줄 / 평균 비교 횟수)</span></div><div class="tbwrap"><table class="rk w"><tr><th>묶음 수 K</th><th>m = 1 놓침</th><th>m = 1 비교</th><th>m = 2 놓침</th><th>m = 2 비교</th></tr>';
+  KL.forEach(function(k2){var b1=annAll(k2,1),b2=annAll(k2,2);h+='<tr'+(k2===KK?' class="cur"':'')+'><td>'+k2+'</td><td>'+b1.miss+'</td><td>'+fx(b1.avg,1)+'</td><td>'+b2.miss+'</td><td>'+fx(b2.avg,1)+'</td></tr>';});
+  h+='</table></div>';
+  rd('r3',h);}
+function wireL3(){qOpts('q3',QS,0);$('q3').addEventListener('change',function(){Q3=parseInt($('q3').value,10);L3draw();});
+  $('s3k').addEventListener('input',L3draw);$('s3m').addEventListener('input',L3draw);
+  $('b3rs').addEventListener('click',function(){Q3=0;$('q3').value=0;$('s3k').value=3;$('s3m').max=6;$('s3m').value=1;L3draw();});}
+
+/* ═══ 실험 4 ═══ */
+var CL=[1,2,3,4,5,8],LIST4=QS.slice(0,6).concat(PQS.map(function(p,i){return {t:p.t,need:p.need,g:2,pair:i+1};})),Q4=0,M4='emb',C4I=1;
+function L4draw(){if(!READY)return;var ci=parseInt($('s4c').value,10),c=CL[ci],os=$('s4o');os.max=c-1;if(parseInt(os.value,10)>c-1)os.value=c-1;var o=parseInt(os.value,10);out('s4co',String(c)+' 줄');out('s4oo',String(o)+' 줄');
+  var D=32,T=chunkTest(c,o,M4,D,LIST4),q=LIST4[Q4],R=T.res[Q4],W=T.W;
+  var dd=docOf(q.need[0]),inDoc=[],i;for(i=0;i<W.length;i++)if(W[i].d===dd)inDoc.push(i);
+  var rh=21,Hpx=24+30+inDoc.length*(rh+3)+10,g=GH('cv4',Hpx),x=g.x,k=g.col,Wc=g.W,fs=g.fs,L=30,Rr=8,cw=(Wc-L-Rr)/8,y0=22;
+  x.font=fs+'px '+FONT;x.fillStyle=k.soft;x.textAlign='left';x.fillText('문서 : '+DTITLE[dd]+' (찾을 줄 여덟 줄)',L,12);
+  for(i=0;i<8;i++){var li=dd*8+i,nd=q.need.indexOf(li)>=0;x.fillStyle=nd?k.d:k.card;x.globalAlpha=nd?0.45:1;x.fillRect(L+i*cw+1,y0,cw-2,24);x.globalAlpha=1;x.strokeStyle=nd?k.d:k.ax;x.lineWidth=nd?2:1;x.strokeRect(L+i*cw+1,y0,cw-2,24);
+    x.fillStyle=k.ink;x.font=(nd?'700 ':'')+fs+'px '+FONT;x.textAlign='center';x.fillText(String(ln(li)),L+i*cw+cw/2,y0+16);}
+  inDoc.forEach(function(wi2,r){var w=W[wi2],a=w.ids[0]-dd*8,b=w.ids[w.ids.length-1]-dd*8,yy=y0+30+r*(rh+3),isTop=(R.top===wi2);
+    x.fillStyle=isTop?k.f:k.ax;x.globalAlpha=isTop?0.55:0.22;x.fillRect(L+a*cw+1,yy,(b-a+1)*cw-2,rh);x.globalAlpha=1;x.strokeStyle=isTop?k.f:k.ax;x.lineWidth=isTop?2.2:1;x.strokeRect(L+a*cw+1,yy,(b-a+1)*cw-2,rh);
+    x.fillStyle=k.soft;x.textAlign='right';x.font=fs+'px '+FONT;x.fillText('#'+(r+1),L-4,yy+rh/2+4);});
+  var topW=R.top>=0?W[R.top]:null;
+  var isDef=(Q4===0&&M4==='emb'&&c===2&&o===0);
+  var h='<div class="row"><span><b>c = '+c+', o = '+o+'</b>, 방법 <b>'+(M4==='emb'?'임베딩 (D = 32)':'낱말 가방 + IDF')+'</b> '+(isDef?'(처음 값)':'(처음 값에서 옮겨 놓은 값)')+'</span><span>청크 <b>'+W.length+'</b> 개</span></div>'
+   +'<div class="row"><span>질문 <b>'+(Q4+1)+'</b> : '+q.t+(q.pair?' (두 줄 질문)':'')+'</span><span>필요한 줄 : '+q.need.map(ln).join(', ')+' 번</span></div>'
+   +'<div class="row"><span>1 위 청크 : '+(topW?DTITLE[topW.d]+'의 '+ln(topW.ids[0])+'~'+ln(topW.ids[topW.ids.length-1])+' 번 줄 (낱말 '+R.words+' 개)':'결과 없음')+'</span><span>필요한 줄이 모두 들었나 (기준 : 필요한 줄 번호가 1 위 청크 안에 모두 있음) '+okMark(R.hit)+'</span></div>'
+   +'<div class="row"><span>열 질문의 적중 <b>'+T.hits+' / 10</b> (공통 낱말이 있는 질문 '+T.res.slice(0,6).filter(function(r){return r.hit;}).length+' / 6, 두 줄 질문 '+T.res.slice(6).filter(function(r){return r.hit;}).length+' / 4)</span></div>'
+   +'<div class="row"><span>1 위 청크의 낱말 수 평균 <b>'+fx(T.avgw,1)+'</b> 개</span><span>그 가운데 필요한 줄의 몫 평균 <b>'+pct(T.share)+'</b></span></div>';
+  /* 설정 훑기 표 */
+  var combos=[[1,0],[2,0],[2,1],[3,0],[3,1],[3,2],[4,0],[4,2],[5,0],[5,2],[8,0]];
+  h+='<div class="row"><span><b>설정 훑기 표</b> (방법은 지금 고른 것, 열 질문)</span></div><div class="tbwrap"><table class="rk w"><tr><th>c</th><th>o</th><th>청크 수</th><th>적중</th><th>두 줄 질문 적중</th><th>넘기는 낱말 평균</th><th>필요한 줄의 몫</th></tr>';
+  combos.forEach(function(cb){var t2=chunkTest(cb[0],cb[1],M4,D,LIST4);h+='<tr'+(cb[0]===c&&cb[1]===o?' class="cur"':'')+'><td>'+cb[0]+'</td><td>'+cb[1]+'</td><td>'+t2.W.length+'</td><td>'+t2.hits+' / 10</td><td>'+t2.res.slice(6).filter(function(r){return r.hit;}).length+' / 4</td><td>'+fx(t2.avgw,1)+'</td><td>'+pct(t2.share)+'</td></tr>';});
+  h+='</table></div>';
+  rd('r4',h);}
+function wireL4(){qOpts('q4',LIST4.map(function(q,i){return {t:(q.pair?'[두 줄] ':'')+q.t};}),0);$('q4').addEventListener('change',function(){Q4=parseInt($('q4').value,10);L4draw();});
+  $('m4_0').addEventListener('click',function(){M4='idf';setPressed(['m4_0','m4_1'],0);L4draw();});
+  $('m4_1').addEventListener('click',function(){M4='emb';setPressed(['m4_0','m4_1'],1);L4draw();});
+  $('s4c').addEventListener('input',L4draw);$('s4o').addEventListener('input',L4draw);
+  $('b4rs').addEventListener('click',function(){Q4=0;M4='emb';$('q4').value=0;$('s4c').value=1;$('s4o').max=1;$('s4o').value=0;setPressed(['m4_0','m4_1'],1);L4draw();});}
+
+/* ═══ 실험 5 ═══ */
+var Q5=0,SW5=0,SENT_ALT={},NEWTXT=['','고양이 사료 하루 한 번 나누어 준다','고양이 사료 하루 세 번 나누어 준다'];
+function altVecs(sw){if(!SENT_ALT[sw]){SENT_ALT[sw]=S.map(function(s){return s.slice();});SENT_ALT[sw][0]=NEWTXT[sw].split(' ');}return SENT_ALT[sw];}
+function retrieve5(q,kk,sw){var sents=sw?altVecs(sw):S,ws=words(q.t),qv=vecOf(ws,'emb',32),cv=sw?CVS('emb',32).map(function(v,i){return i===0?vecOf(sents[0],'emb',32):v;}):CVS('emb',32),sc=cv.map(function(v){return cosv(qv,v);}),od=order(sc,'emb');return {sc:sc,od:od.slice(0,kk),sents:sents};}
+function L5draw(){if(!READY)return;var kk=parseInt($('s5k').value,10);out('s5ko',String(kk));var q=QS[Q5],R=retrieve5(q,kk,SW5),kn=known(words(q.t));
+  var prompt=buildPrompt(q.t,R.od,R.sents),pw=prompt.split(/\s+/).length;
+  $('p5').textContent=prompt;
+  var g=GH('cv5',Math.round(Math.max(110,Math.min(150,$('cv5').getBoundingClientRect().width*0.26)))),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var names=['질문','임베딩','검색','붙이기','모델'],subs=[kn.length+' 낱말','32 칸','상위 '+kk,fx(pw,0)+' 낱말','이 장 밖'],n=5,bw=Math.min(110,(W-20)/n-14),gap=(W-20-bw*n)/(n-1),by=26,bh=44,i;
+  for(i=0;i<n;i++){var bx=10+i*(bw+gap),out5=(i===4);x.lineWidth=out5?1.5:2;x.setLineDash(out5?[5,4]:[]);x.strokeStyle=out5?k.ax:k.f;x.fillStyle=k.card;x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh,8);else x.rect(bx,by,bw,bh);x.fill();x.stroke();x.setLineDash([]);
+    x.fillStyle=out5?k.soft:k.ink;x.font='700 '+(fs+1)+'px '+FONT;x.textAlign='center';x.fillText(names[i],bx+bw/2,by+bh/2+5);
+    x.fillStyle=k.acc;x.font=fs+'px '+FONT;x.fillText(subs[i],bx+bw/2,by+bh+fs+8);
+    x.fillStyle=k.soft;x.fillText(String(i+1)+')',bx+bw/2,by-8);
+    if(i<n-1){var ax1=bx+bw+3,ax2=bx+bw+gap-3;x.strokeStyle=k.ax;x.lineWidth=1.8;x.beginPath();x.moveTo(ax1,by+bh/2);x.lineTo(ax2,by+bh/2);x.stroke();x.beginPath();x.moveTo(ax2,by+bh/2);x.lineTo(ax2-6,by+bh/2-4);x.lineTo(ax2-6,by+bh/2+4);x.closePath();x.fillStyle=k.ax;x.fill();}}
+  var inP=q.need.every(function(nn){return R.od.indexOf(nn)>=0;});
+  var isDef=(Q5===0&&kk===3&&!SW5);
+  var h='<div class="row"><span>질문 <b>'+(Q5+1)+'</b> : '+q.t+' '+(isDef?'(처음 값)':'(처음 값에서 옮겨 놓은 값)')+'</span><span>문서 : <b>'+(SW5===1?'1 번 줄을 고친 것':(SW5===2?'1 번 줄을 새 낱말로 고친 것':'원래 그대로'))+'</b></span></div>'
+   +'<div class="row"><span>정답 줄 <b>'+ln(q.need[0])+'</b> 번이 프롬프트에 들었나 (기준 : 정답 줄 번호가 붙인 줄 안에 있음) '+okMark(inP)+'</span><span>프롬프트의 낱말 수 <b>'+pw+'</b> 개</span></div>';
+  if(SW5){var oldV=vecOf(S[0],'emb',32),newV=vecOf(altVecs(SW5)[0],'emb',32),qv=vecOf(words(q.t),'emb',32),lost=altVecs(SW5)[0].filter(function(w){return WI[w]===undefined;});
+    h+='<div class="row"><span>고친 1 번 줄 : 「'+NEWTXT[SW5]+'」</span><span>질문 '+(Q5+1)+' 번과의 점수 : 고치기 전 <b>'+fx(cosv(qv,oldV),3)+'</b> → 고친 뒤 <b>'+fx(cosv(qv,newV),3)+'</b> (다시 만든 벡터는 이 줄 하나)</span></div>'
+     +'<div class="row"><span>고친 줄에서 낱말 칸이 없어 벡터에 들어가지 못한 낱말 <b>'+lost.length+'</b> 개'+(lost.length?' : '+lost.join(' · ')+' (프롬프트에는 글자 그대로 붙지만 검색에는 쓰이지 않습니다)':'')+'</span></div>';}
+  h+='<div class="row"><span><b>열두 질문을 k 별로 센 표</b> (원래 문서, 임베딩 D = 32)</span></div><div class="tbwrap"><table class="rk"><tr><th>붙이는 줄 k</th><th>정답이 프롬프트에 든 질문</th><th>프롬프트의 낱말 수 평균</th></tr>';
+  var kk2;for(kk2=1;kk2<=5;kk2++){var cnt=0,tw=0;QS.forEach(function(qq){var r2=retrieve5(qq,kk2,0);if(qq.need.every(function(nn){return r2.od.indexOf(nn)>=0;}))cnt++;tw+=buildPrompt(qq.t,r2.od,S).split(/\s+/).length;});
+    h+='<tr'+(kk2===kk?' class="cur"':'')+'><td>'+kk2+'</td><td>'+cnt+' / 12</td><td>'+fx(tw/QS.length,1)+'</td></tr>';}
+  h+='</table></div>';
+  rd('r5',h);}
+function setSw5(v){SW5=v;$('b5sw').setAttribute('aria-pressed',v===1?'true':'false');$('b5nw').setAttribute('aria-pressed',v===2?'true':'false');
+  $('b5sw').textContent=v===1?'문서 되돌리기':'문서 바꾸기 (1 번 줄 고치기)';$('b5nw').textContent=v===2?'문서 되돌리기':'새 낱말로 고치기 (「두」를 「세」로)';}
+function wireL5(){qOpts('q5',QS,0);$('q5').addEventListener('change',function(){Q5=parseInt($('q5').value,10);L5draw();});
+  $('s5k').addEventListener('input',L5draw);
+  $('b5sw').addEventListener('click',function(){setSw5(SW5===1?0:1);L5draw();});
+  $('b5nw').addEventListener('click',function(){setSw5(SW5===2?0:2);L5draw();});
+  $('b5rs').addEventListener('click',function(){Q5=0;$('q5').value=0;$('s5k').value=3;setSw5(0);L5draw();});}
+
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();}
+
+/* ── 연습 ── */
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/(%|명|점|시간|번|배)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+/* ── 준비 : 무거운 계산은 화면이 뜬 뒤에 ── */
+var EXA=[];
+function pick(arr,i){return arr[i];}
+function prepareText(){
+  ['nNS','nNS3','nNS4','nNS5'].forEach(function(id){out(id,String(NT));});
+  ['nNS2','nF','nNS6','nNS7','nNS8','nNS9','nNS10','nNS11','nNS12','n7s'].forEach(function(id){out(id,String(NS));});
+  out('n7g',String(NT-NS));
+  out('nV',String(NV));out('nV2',String(NV));out('n7v',String(NV));
+  var qb=vecOf(words('고양이 사료'),'bag',0);
+  out('n1a',fx(cosv(qb,vecOf(S[0],'bag',0)),3));out('n1b',fx(cosv(qb,vecOf(S[1],'bag',0)),3));out('n1c',fx(cosv(qb,vecOf(S[13],'bag',0)),3));
+  ['고양이','사료','준다'].forEach(function(w,i){out('n1d'+(i+1),String(DF[WI[w]]));out('n1i'+(i+1),fx(IDF[WI[w]],3));});
+  var z=0,emp=0;QS.forEach(function(q){if(q.g===1){var r=qRank(q,'idf',0);if(r>=1&&r<=3)z++;if(!order(qScore(q,'idf',0),'idf').length)emp++;}});out('n1z',String(z));out('n2z0',String(z));out('n1e',String(emp));
+  out('n1ob',order(qScore(QS[0],'bag',0),'bag').slice(1,3).map(ln).join(' · '));out('n1oi',order(qScore(QS[0],'idf',0),'idf').slice(1,3).map(ln).join(' · '));
+  var c32=0,t1=0;QS.forEach(function(q){if(q.g===1){var r=qRank(q,'emb',32,'full');if(r>=1&&r<=3)c32++;if(r===1)t1++;}});out('n2z32',String(c32));out('n7z32',String(c32));out('n2t1',String(t1));
+  var sc8=qScore(QS[7],'emb',32,'full'),o8=order(sc8,'emb');out('n2e8',String(ln(o8[0])));out('n2e8t',sentTxt(o8[0]));out('n2r8',String(qRank(QS[7],'emb',32,'full')));
+  out('n2q12a',String(qRank(QS[11],'emb',32,'full')));out('n2q12b',String(qRank(QS[11],'emb',40,'full')));out('n5m12',String(qRank(QS[11],'emb',32,'full')));
+  out('n2ord',fx(cosv(vecOf(words('고양이 아프다 밥 안 먹는다'),'emb',32,'full'),vecOf(words('고양이 밥 먹는다 안 아프다'),'emb',32,'full')),3));
+  out('n2b1',fx(bridgeTo('먹이',0,32,'full').c,3));out('n2b2',fx(bridgeTo('반려묘',0,32,'full').c,3));
+  var a1=annAll(6,1),a2=annAll(6,2);out('n3a',String(a1.miss));out('n3ac',fx(a1.avg,1));out('n3b',String(a2.miss));out('n3bc',fx(a2.avg,1));out('n3pc',pct(a2.avg/NS));
+  var t21=chunkTest(2,1,'emb',32,LIST4),t50=chunkTest(5,0,'emb',32,LIST4),t80=chunkTest(8,0,'emb',32,LIST4);
+  out('n4a',String(t21.res.slice(6).filter(function(r){return r.hit;}).length));out('n4n0',String(windows(2,0).length));out('n4n1',String(windows(2,1).length));
+  out('n4m5',String(t50.W.length));out('n4a5',String(t50.res.slice(6).filter(function(r){return r.hit;}).length));out('n4w5',fx(t50.avgw,1));out('n4w21',fx(t21.avgw,1));
+  out('n4w',fx(t80.avgw,1));out('n4s',pct(t80.share));
+  var cnt3=0,tw3=0;QS.forEach(function(qq){var r2=retrieve5(qq,3,0);if(qq.need.every(function(nn){return r2.od.indexOf(nn)>=0;}))cnt3++;tw3+=buildPrompt(qq.t,r2.od,S).split(/\s+/).length;});
+  out('n5a3',String(cnt3));out('n5w3',fx(tw3/QS.length,1));
+}
+function buildExercises(){var A=[];
+  (function(){var v=cosv(vecOf(words('커피 쓰다'),'bag',0),vecOf(S[13],'bag',0));
+    A.push({k:'num',ref:'§1',q:'질문 「커피 쓰다」(낱말 가방, IDF 없음)와 줄 「커피 너무 쓰다 가루 굵게 간다」의 코사인 유사도는 얼마입니까? (소수 셋째 자리까지)',ans:v,tol:0.0006,
+      why:'질문 벡터는 「커피」·「쓰다」 두 칸이 1 이라 길이 √2 입니다. 줄은 낱말 여섯 개가 한 번씩이라 길이 √6 이고, 겹치는 칸이 둘이라 내적이 2 입니다. 2 ÷ (√2 × √6) = 2 ÷ '+fx(Math.sqrt(12),3)+' = <b>'+fx(v,3)+'</b> 입니다.',okm:'내적을 두 길이의 곱으로 나눴습니다.'});})();
+  (function(){var d=DF[WI['커피']],v=Math.log(NT/d);
+    A.push({k:'num',ref:'§1',q:'이 자료에서 「커피」는 '+d+' 줄에 들어 있습니다. 낱말 풀이 줄까지 센 전체가 '+NT+'줄일 때 「커피」의 IDF 는 얼마입니까? (소수 셋째 자리까지)',ans:v,tol:0.0006,
+      why:'IDF = ln(N ÷ DF) = ln('+NT+' ÷ '+d+') = ln '+fx(NT/d,3)+' = <b>'+fx(v,3)+'</b> 입니다.',okm:'N 을 DF 로 나눈 값에 ln 을 취했습니다.'});})();
+  A.push({k:'mc',ref:'§1',q:'§1 의 낱말 가방(IDF 포함)이 질문 「반려묘 먹이 얼마나」의 정답 줄 「고양이 사료 하루 두 번 나누어 준다」를 결과에 올리지 못한 까닭은 무엇입니까?',right:'질문과 정답 줄에 공통 낱말이 하나도 없어 내적이 0, 코사인이 0 이 되어 결과에서 빠졌기 때문입니다',wrong:['IDF 가 너무 작아 점수가 낮아졌으므로 k 를 늘리면 찾을 수 있습니다','줄이 너무 길어서 코사인이 정의되지 않기 때문입니다','낱말의 순서가 달라서 가방에 담기지 않았기 때문입니다'],pos:2,
+    why:'낱말 가방은 낱말이 같을 때만 같은 칸이 채워지므로, 공통 낱말이 없으면 내적이 0 입니다. 점수 0 인 줄은 결과에서 뺐으니 k 를 키워도 나오지 않습니다(실험 1). 순서는 가방이 처음부터 버립니다.',okm:'낱말이 달라지면 점수가 0 입니다.'});
+  (function(){var c=0;QS.forEach(function(q){if(q.g===1){var r=qRank(q,'emb',32,'full');if(r>=1&&r<=3)c++;}});
+    A.push({k:'num',ref:'§2',q:'§2 의 임베딩(D = 32, 낱말 풀이 줄을 넣고 만든 것)에서, 정답 줄과 공통 낱말이 없는 질문 여섯 개 가운데 정답이 3 위 안에 든 질문은 몇 개입니까?',ans:c,tol:0,
+      why:'실험 2 에서 D = 32 로 두고 표의 아래쪽 「공통 낱말이 없는 질문」 줄을 읽으면 임베딩 칸이 <b>'+c+' / 6</b> 입니다. 같은 질문 여섯 개를 낱말 가방(IDF)은 하나도 찾지 못했습니다.',okm:'표의 재현율 칸을 읽었습니다.'});})();
+  A.push({k:'mc',ref:'§2',q:'임베딩을 만들 때 낱말 풀이 줄을 빼면 공통 낱말 없는 질문의 상위 3 재현율이 떨어졌습니다. 가장 알맞은 까닭은 무엇입니까?',right:'질문 낱말이 풀이 줄에만 나왔는데 풀이 줄을 읽지 않으니 낱말 벡터와 질문 벡터가 0 이 되어, 「먹이」가 「사료」와 가까워질 근거가 사라졌기 때문입니다',wrong:['검색하는 줄이 줄어 정답 줄이 없어졌기 때문입니다','IDF 가 바뀌어 임베딩이 낱말 가방과 같아졌기 때문입니다','칸 수 D 가 저절로 작아졌기 때문입니다'],pos:1,
+    why:'풀이 줄을 뺀 것은 낱말 벡터를 만들 때 읽는 글에서뿐입니다. 검색하는 찾을 줄 48줄과 IDF 와 D 는 그대로입니다. 「반려묘」·「먹이」 같은 질문 낱말은 풀이 줄에만 나왔으므로 낱말 벡터가 0 이 되고, 질문 벡터도 0 이라 점수를 매길 수 없어 「찾을 수 없음」으로 셉니다.',okm:'이웃 관계가 임베딩의 재료입니다.'});
+  (function(){var a=annAll(6,1);
+    A.push({k:'num',ref:'§3',q:'§3 의 처음 값(묶음 수 K = 6, 훑는 묶음 m = 1)에서 열두 질문의 정확한 상위 3 줄 36 개 가운데 묶음 색인이 놓친 줄은 모두 몇 개입니까?',ans:a.miss,tol:0,
+      why:'실험 3 을 K = 6, m = 1 로 두고 읽기 칸 맨 위를 읽으면 놓친 줄이 <b>'+a.miss+'</b> 개이고, 평균 비교 횟수는 '+fx(a.avg,1)+' 번(정확 검색 '+NS+' 번)입니다.',okm:'열두 질문의 합계를 읽었습니다.'});})();
+  A.push({k:'num',ref:'§3',q:'줄 1000000 개를 같은 크기의 묶음 10 개로 나눠 두었습니다(묶음마다 100000 줄이라고 가정합니다). 질문 하나에서 가까운 중심 2 개의 묶음만 훑을 때 비교 횟수(중심과의 비교 + 훑은 줄 수)는 얼마입니까?',ans:200010,tol:0,
+    why:'중심과의 비교가 10 번이고, 훑는 묶음 2 개에 줄이 2 × 100000 = 200000 개입니다. 합 10 + 200000 = <b>200010</b> 번으로, 정확 검색의 1000000 번보다 훨씬 적습니다. 묶음 크기가 같다는 가정은 이 문제에서만 둔 것입니다.',okm:'K + 훑은 줄 수 입니다.'});
+  A.push({k:'mc',ref:'§4',q:'청크의 크기에 대해 실험 4 가 보인 것은 무엇입니까?',right:'청크를 키우면 두 줄에 걸친 질문을 한 청크에 담기 쉬워지지만, 모델에 넘기는 낱말이 늘고 그 가운데 필요한 줄의 몫이 줄어듭니다',wrong:['청크가 클수록 적중이 늘 오르고 답의 질도 늘 오릅니다','한 줄씩 자르는 것이 두 줄 질문에 가장 강합니다','겹쳐 자르기는 청크 수를 줄여 색인을 작게 만듭니다'],pos:0,
+    why:'c = 8(문서 한 편 통째)에서 열 질문이 모두 적중했지만 1 위 청크의 낱말이 평균 '+fx(chunkTest(8,0,'emb',32,LIST4).avgw,1)+' 개였고 필요한 줄의 몫은 '+pct(chunkTest(8,0,'emb',32,LIST4).share)+' 였습니다. 한 줄씩 자르면 두 줄 질문은 한 청크에 들 수 없습니다. 겹쳐 자르면 청크 수가 늘어(c = 2: '+windows(2,0).length+' 개 → '+windows(2,1).length+' 개) 색인이 커집니다. 답의 질이 어떻게 변하는지는 이 장이 재지 않았습니다.',okm:'한쪽으로만 좋아지지 않습니다.'});
+  (function(){var cnt=0;QS.forEach(function(qq){var r2=retrieve5(qq,3,0);if(qq.need.every(function(nn){return r2.od.indexOf(nn)>=0;}))cnt++;});
+    A.push({k:'num',ref:'§5',q:'실험 5 의 표에서, 상위 3 줄(k = 3)을 붙였을 때 정답 줄이 프롬프트에 든 질문은 열두 개 가운데 몇 개입니까?',ans:cnt,tol:0,
+      why:'k = 3 줄의 「정답이 프롬프트에 든 질문」 칸이 <b>'+cnt+' / 12</b> 입니다. 나머지 질문은 검색이 정답 줄을 놓쳐 프롬프트에 정답이 없습니다.',okm:'표를 읽었습니다.'});})();
+  A.push({k:'mc',ref:'§7',q:'다음 가운데 이 장이 직접 계산해 보인 것은 무엇입니까?',right:'검색이 정답 줄을 놓치면 그 질문의 프롬프트에는 정답 줄이 없다',wrong:['RAG 를 쓰면 모델이 지어내는 말(환각)이 줄어든다','실제 벡터DB 가 수백만 줄에서 밀리초 안에 최근접을 찾는다','RAG 가 미세조정보다 늘 싸고 정확하다'],pos:3,
+    why:'앞의 것은 실험 5 에서 k 를 바꿔 가며 센 결과입니다. 환각이 줄어든다는 것은 발표된 측정으로 전해지는 경험이고 이 장이 모델을 돌려 잰 것이 아닙니다. 벡터DB 의 속도는 이 장이 찾을 줄 48줄에서 비교 횟수만 센 것이라 확인한 것이 아니고, RAG 와 미세조정 가운데 어느 쪽이 늘 낫다는 비교도 하지 않았습니다.',okm:'계산한 것과 전해지는 것을 가렸습니다.'});
+  buildEx('exA',A);}
+function boot(){
+  var chk=function(id){return $(id);};
+  setTimeout(function(){
+    try{
+      EIGV('full');EM(32);CVS('idf',0);CVS('bag',0);CVS('emb',32);UNIT();
+      READY=true;prepareText();buildExercises();drawAll();
+      /* 낱말 풀이 줄을 뺀 임베딩은 따로 한 번 더 계산해 §2 의 문장에 넣는다 */
+      setTimeout(function(){var c=0,nn=0;QS.forEach(function(q){if(q.g===1){var r=qRank(q,'emb',32,'nogloss');if(r>=1&&r<=3)c++;if(qScore(q,'emb',32,'nogloss').every(function(v){return isNaN(v);}))nn++;}});out('n2zg',String(c));out('n7zg',String(c));out('n2none',String(nn));},60);
+    }catch(e){var msg='오류 : '+e.message;['r1','r2','r3','r4','r5'].forEach(function(i){rd(i,msg);});throw e;}
+  },40);}
+wireL1();wireL2();wireL3();wireL4();wireL5();
+window.addEventListener('resize',function(){if(READY)drawAll();});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto'&&READY)drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(READY)drawAll();});
+window.__ai14={drawAll:drawAll,qRank:qRank,annAll:annAll,chunkTest:chunkTest,retrieve5:retrieve5,L1draw:L1draw,L2draw:L2draw,L3draw:L3draw,L4draw:L4draw,L5draw:L5draw,isReady:function(){return READY;}};
+boot();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
