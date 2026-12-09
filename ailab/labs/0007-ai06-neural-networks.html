@@ -1,0 +1,918 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>신경망 기초 — 뉴런 하나의 한계에서 층을 쌓아 XOR 를 풀기까지 · 6장 · AI 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="뉴런 하나의 가중합과 계단, 한 직선으로는 못 푸는 XOR, 활성함수, 층을 쌓은 순전파, 손으로 정한 값과 학습으로 찾은 값으로 XOR 를 푸는 인공지능 6장">
+<meta name="theme-color" content="#127f86">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#127f86; --accent2:#1ea3ab; --accent-ink:#ffffff;
+  --ink:#1b2e30; --soft:#587174; --paper:#f5fbfb; --card:#ffffff;
+  --rule:#d4e8e9; --code:#ecf6f6; --tint:#e3f4f5;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#127f86; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#6a8588; --gr:#e1eff0;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
+  --ink:#e6f3f4; --soft:#9ab4b7; --paper:#0e1517; --card:#152023;
+  --rule:#28393c; --code:#101a1c; --tint:#1a2a2d;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fe3e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa5a8; --gr:#1f3135;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5fe3e8; --accent2:#2bbec6; --accent-ink:#06282b;
+  --ink:#e6f3f4; --soft:#9ab4b7; --paper:#0e1517; --card:#152023;
+  --rule:#28393c; --code:#101a1c; --tint:#1a2a2d;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5fe3e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa5a8; --gr:#1f3135;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.12);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.stops td:first-child{white-space:nowrap}
+.stops small{color:var(--soft);font-size:.8rem}
+.stops a{color:var(--accent);font-weight:700;text-decoration:none}
+.stops a:hover{text-decoration:underline}
+.wrap a{color:var(--accent)}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
+.eq math[display="block"]{margin:.6rem 0}.eq math[display="block"]~math[display="block"]{margin-top:1.15rem}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1519;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin input[type=text]{min-height:44px;width:7.5rem;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:inherit}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+code{overflow-wrap:anywhere}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.qa tr:first-child{display:none}.qa,.qa tbody,.qa tr,.qa td{display:block;width:100%}.qa tr{border:1px solid var(--rule);border-radius:9px;margin:.45rem 0;overflow:hidden}.qa td{border:0;text-align:left;padding:.35rem .6rem}.qa td:first-child{white-space:normal;background:var(--code)}.qa td+td{color:var(--soft)}.wrap{padding:0 1rem}math{font-size:1.12rem}.lab{padding:.75rem}}
+
+.eq .eqlab{text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq math~.eqlab{margin-top:.9rem}
+.eq .note{word-break:keep-all;overflow-wrap:break-word}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+.hero .goal{background:rgba(255,255,255,.14)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+.tri{display:grid;gap:.5rem;grid-template-columns:repeat(3,1fr);margin:.8rem 0}
+.tri>div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:.6rem .75rem;font-size:.9rem}
+.tri b.h{display:block;color:var(--accent);margin-bottom:.15rem}
+@media(max-width:640px){.tri{grid-template-columns:1fr}}
+.mini td.l,.mini th.l{white-space:nowrap}
+@media(max-width:520px){.read .mini th,.read .mini td{padding:.3rem .3rem;font-size:.85rem}}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">인공지능 6장 · 신경망 기초</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">AI LAB · 6장 신경망 기초</p>
+  <h1>신경망 기초 — 뉴런 하나의 한계에서 층을 쌓아 XOR 를 풀기까지</h1>
+  <p class="goal">3장의 모델은 직선 하나로 갈라지는 자료만 가를 수 있었습니다. 직선 하나로 가를 수 없는 자료는 어떻게 가를까요? 모델의 한 부품(뉴런)을 층층이 쌓으면 정말 직선을 넘을까요, 아니면 아무리 쌓아도 직선 하나일까요? 그리고 쌓아 놓은 가중치는 누가 정할까요? 이 장은 0장의 「직선 대신 휘어지는 식」과, 3장이 5장과 6장으로 넘긴 「곡선 경계」를 갚으면서, 가장 작은 어려운 문제인 XOR 하나를 끝까지 따라갑니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대(슬라이더)와 단추를 움직여 보세요. 막대를 움직이면 관련된 숫자가 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>[💬]</b> 단추를 눌러 보세요. 이 장은 중학교 수준의 수학(일차함수, 좌표, 거듭제곱)이면 읽을 수 있고, 미분 기호는 쓰지 않습니다.<br>
+  <b>읽기 전 약속.</b> 이 장의 자료는 입력이 둘(x₁, x₂)이고 각각 0 또는 1 인 네 점 (0,0), (0,1), (1,0), (1,1) 과 그 점마다 정해 둔 목표(정답) 0 또는 1 입니다. §4 만 0 과 1 사이의 연속한 입력을 씁니다. 0장·3장에서 온 낱말(가중치 w·b, 손실, 크로스엔트로피, 경사하강의 한 걸음과 수치 기울기, 학습률 η, 시그모이드 σ, 결정경계)은 뜻을 다시 풀지 않고 씁니다. 3장에서 <b>직선값</b>이라 부른 수 z 는 이 장에서 <b>가중합</b>이라 부르고, 앞으로는 가중합이라고만 말합니다(같은 수이고 이름만 더 일반적인 말로 바뀝니다). <a href="./0002-ai01-foundations.html#sec1">1장 §1</a> 에서 이름만 소개한 <b>신경망</b>과 <b>층</b>은 §4 에서 정식으로 정의합니다. 한 글자는 한 뜻만 씁니다. z 는 가중합, a 는 뉴런이 내보낸 값(활성값 — 활성함수가 계단이든 시그모이드든 같은 글자), p 는 신경망 맨 끝의 출력 뉴런이 내는 시그모이드 출력(「1 일 확률」)입니다. 앞 장들에서 정답이나 예측을 가리키던 y 는 이 장에서 쓰지 않고, 정답은 「목표」라 부릅니다.<br>
+  <b>새 낱말은 열아홉 개입니다.</b> 아래 표의 낱말 말고 이 장에서 새로 이름을 붙이는 낱말은 없습니다.
+  <div class="tbwrap"><table class="mini"><tr><th class="l">낱말</th><th class="l">처음 나오는 자리</th><th class="l">낱말</th><th class="l">처음 나오는 자리</th></tr>
+  <tr><td class="l">뉴런</td><td class="l">§1</td><td class="l">tanh</td><td class="l">§3</td></tr>
+  <tr><td class="l">가중합</td><td class="l">§1</td><td class="l">입력층</td><td class="l">§4</td></tr>
+  <tr><td class="l">활성함수</td><td class="l">§1</td><td class="l">은닉층</td><td class="l">§4</td></tr>
+  <tr><td class="l">활성값</td><td class="l">§1</td><td class="l">출력층</td><td class="l">§4</td></tr>
+  <tr><td class="l">계단함수</td><td class="l">§1</td><td class="l">완전연결</td><td class="l">§4</td></tr>
+  <tr><td class="l">선형 분리</td><td class="l">§2</td><td class="l">순전파</td><td class="l">§4</td></tr>
+  <tr><td class="l">선형 · 비선형</td><td class="l">§3</td><td class="l">행렬곱 (행렬·벡터)</td><td class="l">§4</td></tr>
+  <tr><td class="l">ReLU</td><td class="l">§3</td><td class="l">시작 자리</td><td class="l">§6</td></tr>
+  <tr><td class="l">AND</td><td class="l">§1</td><td class="l">OR</td><td class="l">§1</td></tr>
+  <tr><td class="l">XOR</td><td class="l">§2</td><td class="l"></td><td class="l"></td></tr></table></div>
+  <b>학습 동선.</b> 0장 · 1장 · 2장 · 3장 · 4장 · 5장을 거친 다음이 이 장이고, 이 장 다음은 7장 「역전파와 최적화」입니다. §1~§2 는 「뉴런 하나로 되는 것과 안 되는 것」, §3~§4 는 「쌓기 위한 재료와 쌓은 모양」, §5~§6 은 「쌓아서 푼 XOR 를 손으로, 그리고 학습으로」 입니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">3장의 두 걸음을 한 부품(뉴런)으로 묶고, 가중치만 바꿔 AND 와 OR 를 만듭니다</td><td class="l">w₁, w₂, b, 목표</td></tr>
+<tr><td>§2</td><td class="l">같은 뉴런으로 XOR 를 시도하고, 어떤 값으로도 안 되는 까닭을 식으로 보입니다</td><td class="l">w₁, w₂, b</td></tr>
+<tr><td>§3</td><td class="l">뉴런을 이으면 왜 활성함수가 꼭 필요한지, 네 활성함수의 모양과 기울기를 봅니다</td><td class="l">가중합 z</td></tr>
+<tr><td>§4</td><td class="l">뉴런을 층으로 묶어 쌓고, 값이 앞으로 흘러가는 순전파를 손과 화면으로 계산합니다</td><td class="l">입력 x₁, x₂</td></tr>
+<tr><td>§5</td><td class="l">층을 하나 쌓아 XOR 가 풀리는 것을, 사람이 정한 값으로 확인합니다</td><td class="l">가파름 s, 활성함수</td></tr>
+<tr><td>§6</td><td class="l">같은 XOR 의 가중치를 0장의 한 걸음 규칙으로 찾고, 시작 자리가 결과를 바꾸는 것을 봅니다</td><td class="l">학습률, 시작 자리, 걸음 수</td></tr>
+<tr><td>§7</td><td class="l">이 장의 지위를 가르고, 처음 물음에 답한 뒤 7장으로 건너갑니다</td><td class="l">장 링크</td></tr>
+<tr><td>§8</td><td class="l">연습 문제를 풉니다</td><td class="l">답 입력, 보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>뉴런 하나가 하는 일 — 가중합과 계단</h2>
+<p>3장의 모델은 두 걸음이었습니다. 입력에 가중치를 곱해 더하고 편향을 얹어 직선값 z = w·x + b 를 만들고, 그 수를 점수나 확률로 읽었습니다. 입력이 둘이면 z = w₁x₁ + w₂x₂ + b 이고, 답이 바뀌는 곳은 z = 0 인 선이었습니다(<a href="./0004-ai03-regression-classification.html#sec3">3장 §3</a>). 이 장은 그 두 걸음을 한 부품으로 묶어 이름을 붙이는 데서 시작합니다. 이 부품을 층층이 쌓으면 0장이 말한 「직선 대신 휘어지는 식」이 되기 때문입니다.</p>
+<p>그 부품이 <b>뉴런</b>(neuron)입니다. 입력 여러 개를 받아 두 가지 일을 순서대로 합니다. 먼저 입력마다 가중치를 곱해 더하고 편향을 얹는 <b>가중합</b> z 를 만들고, 다음으로 그 z 를 <b>활성함수</b>라는 함수에 넣어 하나의 값을 내보냅니다. 내보낸 값을 <b>활성값</b>이라 부릅니다. 이름은 생물의 신경세포가 여러 신호를 모아 일정한 세기를 넘으면 신호를 내보내는 모습에서 따왔을 뿐이고, 이 장의 뉴런은 「곱하고 더하고 함수에 한 번 넣는」 계산 한 줄입니다.</p>
+<div class="eq">
+  <span class="eqlab">뉴런 하나 (입력이 둘일 때)</span>
+  <math display="block"><mrow><mi>z</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi><mspace width="2em"/><mi>a</mi><mo>=</mo><mtext>활성함수</mtext><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">z 가 가중합, a 가 활성값입니다. 가중치 w₁, w₂ 와 편향 b 가 이 뉴런이 가진 숫자입니다.</span>
+</div>
+<p>활성함수 가운데 가장 단순한 것이 <b>계단함수</b>입니다. 가중합이 0 이상이면 1, 0 보다 작으면 0 을 냅니다. 3장에서 「σ(z) 가 0.5 이상이면 z 가 0 이상」이었으니, 계단함수는 시그모이드를 거치지 않고 가중합에 곧바로 문턱 0 을 대는 짧은 길입니다. 같은 답을 냅니다.</p>
+<p>이 작은 부품으로 무엇을 만들 수 있는지부터 봅니다. 입력 x₁, x₂ 가 0 또는 1 인 네 점에서 <b>AND</b>(둘 다 1 일 때만 1)와 <b>OR</b>(하나라도 1 이면 1)를 만들어 봅니다. 가중치를 둘 다 1 로 두고 편향만 정하면 됩니다. 손으로 확인합니다.</p>
+<div class="tbwrap"><table class="mini" id="tbl1"></table></div>
+<p>AND 는 b = −1.5 로, 가중합이 (1,1) 에서만 0 이상이 됩니다. OR 는 b = −0.5 로, 하나라도 1 이면 0 이상입니다. 편향 b 는 「문턱을 옮기는 손잡이」입니다. 가중합이 0 이 되는 선이 x₁ + x₂ = −b 이므로, b 를 −0.5 에서 −1.5 로 내리면 그 선이 (0,0) 가까이에서 (1,1) 가까이로 밀려나, 가중합이 0 이상인 점이 셋에서 하나로 줄어듭니다. 하나의 뉴런이 가중치와 편향만 바꿔 AND 도 되고 OR 도 되는 것입니다. 지금 쓴 1, 1, −1.5, −0.5 는 사람이 고른 값이고, 값을 데이터에서 찾는 일은 §6 입니다. 이런 뉴런 하나로 가중치를 스스로 고치는 기계를 1950년대 말 프랭크 로젠블랫이 퍼셉트론이라는 이름으로 만들었습니다(역사 사실).</p>
+<p>그런데 b 는 정말 −1.5 한 값이어야 할까요? 막대로 움직여 확인합니다. 아래 실험은 w₁, w₂, b 를 0.1 간격으로 움직입니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 뉴런 하나로 AND 와 OR 만들기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(w₁ 1, w₂ 1, b 0)과 목표 AND 에서 네 점 가운데 몇 점을 맞히는지 보세요. 틀린 점은 주황 테두리가 둘러집니다. 가중합이 0 이면 계단함수는 1 을 냅니다.</li>
+      <li>w₁, w₂ 는 1 로 두고 b 만 내려 보세요. 읽기 칸에서 네 점이 모두 맞는 b 가 어디서 어디까지인지 확인하세요. 선이 (1,1) 만 한쪽에 남기는 순간입니다.</li>
+      <li>목표를 OR 로 바꾸고 같은 일을 해 보세요. 이번에는 b 가 어디서 어디까지입니까? 목표를 바꾸면 막대 값은 그대로이고 맞힌 점 수만 바뀝니다.</li>
+    </ol></div>
+  <div class="btns"><button type="button" id="b1and" aria-pressed="true">목표 AND</button><button type="button" id="b1or" aria-pressed="false">목표 OR</button></div>
+  <canvas id="cv1" aria-label="두 입력 x1, x2 의 평면. 네 점 (0,0), (0,1), (1,0), (1,1)을 목표 색으로 칠하고, 가중합이 0 인 선과 계단함수가 1 을 내는 영역을 보임"></canvas>
+  <div class="ctrl"><label for="s1w1">가중치 w₁</label><input type="range" id="s1w1" min="-30" max="30" step="1" value="10"><output id="s1w1o"></output></div>
+  <div class="ctrl"><label for="s1w2">가중치 w₂</label><input type="range" id="s1w2" min="-30" max="30" step="1" value="10"><output id="s1w2o"></output></div>
+  <div class="ctrl"><label for="s1b">편향 b</label><input type="range" id="s1b" min="-40" max="40" step="1" value="0"><output id="s1bo"></output></div>
+  <div class="btns"><button type="button" id="b1hand">손으로 고른 값 넣기 (w₁ 1, w₂ 1, b −1.5 또는 −0.5)</button><button type="button" id="b1rs">처음 값으로 (1, 1, 0)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>목표 1 인 점</span>
+    <span><span class="sw" style="background:var(--p)"></span>목표 0 인 점</span>
+    <span><span class="sw" style="background:var(--f)"></span>가중합 z = 0 인 선</span>
+    <span><span class="sw" style="background:var(--r)"></span>틀린 점</span>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">✓ 는 뉴런이 낸 a 가 목표(AND·OR 의 정의)와 같은 점에만 붙습니다. 연한 파랑 영역은 계단함수가 1 을 내는 쪽입니다. 막대 값은 0.1 단위로 움직이고, 가중합은 0.1 단위 정수로 셉니다.</p>
+</div>
+
+<p>w₁ = w₂ = 1 이면 AND 를 만드는 b 는 <span id="n1andlo"></span> 에서 <span id="n1andhi"></span> 까지의 모든 값입니다. OR 는 <span id="n1orlo"></span> 에서 <span id="n1orhi"></span> 까지입니다. 하나의 숫자가 아니라 구간이라는 점이 중요합니다. 정답이 구간으로 열려 있으니, 값을 찾는 일은 「그 구간 안으로 걸어 들어가는 일」이 됩니다. 가중치를 가로세로 모두 바꾸면 구간은 더 넓은 영역이 되고, 이 막대 범위(w₁, w₂ 는 −3~3, b 는 −4~4, 0.1 간격)의 <span id="n1gtot"></span> 가지 조합 가운데 AND 를 모두 맞히는 것이 <span id="n1gand"></span> 가지, OR 를 모두 맞히는 것이 <span id="n1gor"></span> 가지입니다.</p>
+<div class="bridge">AND 와 OR 는 뉴런 하나로 되었습니다. 그렇다면 네 점 모두에 대해 어떤 목표든 뉴런 하나로 맞힐 수 있을까요? 다음 절은 하나만 더 바꿉니다. 「서로 다르면 1」입니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>뉴런 하나로는 안 되는 자료 — XOR</h2>
+<p><b>XOR</b>(배타적 논리합)는 두 입력이 서로 다르면 1, 같으면 0 입니다. 목표가 (0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0 입니다. 사람에게는 가장 쉬운 규칙 가운데 하나지만, 뉴런 하나로 만들 수 있을지는 알 수 없습니다. 먼저 §1 의 실험 그대로 시도해 봅니다. 아래 실험의 처음 값은 OR 의 값(1, 1, −0.5)입니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 같은 뉴런으로 XOR 를 맞히려 하기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(w₁ 1, w₂ 1, b −0.5)에서 몇 점을 맞히고 어느 점이 틀리는지 보세요. 틀린 점은 (1,1) 입니다.</li>
+      <li>세 막대를 마음대로 움직여 네 점을 모두 맞혀 보세요. 맞힌 점은 3 개를 넘지 못합니다.</li>
+      <li>읽기 칸의 「z₀₀ + z₁₁」과 「z₀₁ + z₁₀」을 보세요. 막대를 어디에 두든 두 값은 같습니다. 이것이 아래 증명의 열쇠입니다.</li>
+    </ol></div>
+  <canvas id="cv2" aria-label="두 입력의 평면. XOR 목표로 칠한 네 점과 가중합이 0 인 선, 뉴런이 1 을 내는 영역"></canvas>
+  <div class="ctrl"><label for="s2w1">가중치 w₁</label><input type="range" id="s2w1" min="-30" max="30" step="1" value="10"><output id="s2w1o"></output></div>
+  <div class="ctrl"><label for="s2w2">가중치 w₂</label><input type="range" id="s2w2" min="-30" max="30" step="1" value="10"><output id="s2w2o"></output></div>
+  <div class="ctrl"><label for="s2b">편향 b</label><input type="range" id="s2b" min="-40" max="40" step="1" value="-5"><output id="s2bo"></output></div>
+  <div class="btns"><button type="button" id="b2three">3 점을 맞히는 값 하나 보기</button><button type="button" id="b2rs">처음 값으로 (1, 1, −0.5)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>목표 1 인 점</span>
+    <span><span class="sw" style="background:var(--p)"></span>목표 0 인 점</span>
+    <span><span class="sw" style="background:var(--f)"></span>가중합 z = 0 인 선</span>
+    <span><span class="sw" style="background:var(--r)"></span>틀린 점</span>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">z₀₀ 은 점 (0,0) 의 가중합, z₁₁ 은 점 (1,1) 의 가중합입니다. 두 합이 늘 같다는 줄은 막대 값을 다시 계산한 <b>계산 점검</b>이고, 증거는 아래 식입니다. 「이 막대 범위」는 w₁, w₂ 가 −3~3, b 가 −4~4 일 때의 모든 0.1 간격 조합입니다.</p>
+</div>
+
+<p>막대를 몇 번 움직여 보면 3 점은 쉽게 되는데 4 점은 영 되지 않습니다. 이것이 막대 범위만의 사정인지, 어떤 값으로도 안 되는 일인지를 가려야 합니다. 어떤 값으로도 안 된다는 것을 식으로 보입니다. 네 점의 가중합을 적습니다.</p>
+<div class="eq">
+  <span class="eqlab">네 점의 가중합</span>
+  <math display="block"><mrow><msub><mi>z</mi><mn>00</mn></msub><mo>=</mo><mi>b</mi><mspace width="1.2em"/><msub><mi>z</mi><mn>01</mn></msub><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi><mspace width="1.2em"/><msub><mi>z</mi><mn>10</mn></msub><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mo>+</mo><mi>b</mi><mspace width="1.2em"/><msub><mi>z</mi><mn>11</mn></msub><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi></mrow></math>
+  <math display="block"><mrow><msub><mi>z</mi><mn>00</mn></msub><mo>+</mo><msub><mi>z</mi><mn>11</mn></msub><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><mi>b</mi><mo>=</mo><msub><mi>z</mi><mn>01</mn></msub><mo>+</mo><msub><mi>z</mi><mn>10</mn></msub></mrow></math>
+  <span class="note">z₀₁ 처럼 아래 숫자 둘은 (x₁, x₂) 가 (0,1) 인 점이라는 뜻입니다. 두 합이 같다는 것은 w₁, w₂, b 가 무엇이든 성립합니다.</span>
+</div>
+<p>XOR 의 목표가 되려면 (0,0), (1,1) 은 계단함수가 0 을 내야 하니 z₀₀ < 0, z₁₁ < 0 이고, 합은 0 보다 작습니다. 반대로 (0,1), (1,0) 은 1 을 내야 하니 z₀₁ ≥ 0, z₁₀ ≥ 0 이고, 합은 0 이상입니다. 그런데 두 합은 같은 수입니다. 0 보다 작으면서 0 이상일 수는 없으므로, <b>어떤 w₁, w₂, b 로도 네 점을 모두 맞힐 수 없습니다</b>(계단함수일 때의 증명이고, 활성함수를 시그모이드·tanh·ReLU 로 바꿔도 같다는 것은 §3 끝에서 같은 식으로 확인합니다). 막대 범위 안에서 센 조합 <span id="n2gtot"></span> 가지 가운데 4 점을 맞히는 것이 <span id="n2g4"></span> 가지이고, 3 점을 맞히는 것이 <span id="n2g3"></span> 가지입니다. 증명한 결과를 격자가 똑같이 보여 줍니다. 이 식은 시험 몇 개가 아니라 모든 값에 대한 논증입니다.</p>
+<p>이 사실에 이름을 붙입니다. 두 갈래의 점을 하나의 직선(입력이 셋 이상이면 평면)으로 가를 수 있으면 <b>선형 분리</b>가 가능하다고 합니다. AND 와 OR 는 가능하고 XOR 는 불가능합니다. 뉴런 하나가 만드는 경계는 z = 0 인 직선 하나뿐이라서, 뉴런 하나는 선형 분리가 가능한 자료만 가를 수 있습니다. 3장 끝에서 「직선 하나로 갈리지 않는 자료」라고 말한 것이 바로 이것입니다. 이 한계를 1969년 마빈 민스키와 시모어 페퍼트가 책 『Perceptrons』에서 수학으로 또렷이 보였고, 그 뒤 한동안 이 분야의 열기가 식었다는 이야기가 흔합니다(역사 서술이고, 열기가 식은 원인은 여러 가지로 논의되니 이 장은 판단하지 않습니다).</p>
+<div class="bridge">뉴런 하나의 한계는 알았습니다. 그렇다면 뉴런을 여러 개 쓰면 어떨까요? 그 전에 하나를 짚어야 합니다. 뉴런을 이어 붙이는 순간 활성함수가 어떤 구실을 하는지입니다. 이것을 모르고 쌓으면 아무리 쌓아도 소용이 없습니다.</div>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>뉴런을 이으려면 — 활성함수가 꼭 필요한 까닭</h2>
+<p>뉴런 하나로 안 되면 뉴런의 출력을 다음 뉴런의 입력으로 넘기는 방법이 가장 먼저 떠오릅니다. 뉴런 둘을 한 줄로 이어 보겠습니다. 이 예에서만 w₁, b₁ 은 첫 뉴런의 가중치와 편향이고 w₂, b₂ 는 둘째 뉴런의 것입니다. 첫 뉴런은 입력 x 를 받아 a = w₁·x + b₁ 을 내고, 둘째 뉴런은 그 a 를 받아 가중합 z = w₂·a + b₂ 를 냅니다. 활성함수는 아직 넣지 않았으니(가중합을 그대로 내보냅니다) 둘째 뉴런의 활성값도 그 z 입니다. 이 줄이 하는 일을 숫자로 봅니다. w₁ = 2, b₁ = 1, w₂ = 3, b₂ = −4 로 두고 x 를 넣으면 이렇게 됩니다.</p>
+<div class="tbwrap"><table class="mini" id="tbl3"></table></div>
+<p>마지막 두 줄이 같은 값입니다. 우연이 아닙니다. 첫 식을 둘째 식에 넣으면 됩니다.</p>
+<div class="eq">
+  <span class="eqlab">활성함수 없이 이은 두 뉴런</span>
+  <math display="block"><mrow><mi>z</mi><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>w</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>w</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mi>x</mi><mo>+</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">오른쪽은 기울기가 w₂w₁ 이고 절편이 w₂b₁ + b₂ 인 직선 하나입니다. 입력이 여러 개이거나 뉴런이 더 많이 이어져도 같은 계산이 반복됩니다.</span>
+</div>
+<p>곱하고 더하기만으로 이루어진 계산을 <b>선형</b>이라 부르고, 선형이 아닌 것(곡선이거나 꺾이거나 끊어지는 것)을 <b>비선형</b>이라 부릅니다. 위 계산은 선형이고, 선형을 몇 겹 이어도 결과는 선형 하나입니다. 이어 붙인 보람이 없다는 말입니다. 그래서 뉴런 사이에 비선형인 활성함수를 끼워야 합니다. 이것은 식으로 보인 결과입니다.</p>
+<p>그러면 아무 비선형 함수나 괜찮을까요? 하나 더 걸립니다. 이 트랙의 학습은 0장의 한 걸음 규칙입니다. 가중치를 아주 조금 옮겼을 때 손실이 얼마나 변하는지(손실의 기울기)를 길잡이로 삼습니다. 계단함수는 비선형이지만, z 가 0 에서 조금만 멀어도 z 를 조금 옮겨서는 출력이 전혀 변하지 않고 0 과 1 사이에서 한 번 뛰기만 합니다. 옮겨도 변하지 않는 곳에서는 길잡이가 0 이라 한 걸음 규칙이 가중치를 움직이지 못합니다. 3장이 직선을 시그모이드로 바꾼 까닭도 이것이었습니다. 여기서 「기울기가 살아 있다」는 3장이 시그모이드를 고르며 쓴 「아무리 작아도 0 이 되지는 않는다」와 같은 기준, 곧 0 이 아니라는 뜻입니다. 0 에 아주 가까우면 걸음이 아주 작아져 느릴 뿐 걸음을 더 가면 움직이지만, 정확히 0 이면 그 자리에서는 영영 움직이지 못합니다. 그러니 필요한 것은 비선형이면서, 가중합이 놓이는 자리의 넓은 구간에서 기울기가 0 이 아닌 활성함수입니다.</p>
+<p>이 장에서 만나는 활성함수는 계단, 3장에서 만든 시그모이드, 그리고 새 이름 둘입니다. <b>tanh</b> 는 시그모이드와 같은 S 자 꼴이지만 출력이 −1 과 1 사이이고 0 에서 대칭입니다. <b>ReLU</b>(렐루)는 z 가 0 보다 작으면 0 을 내고 0 이상이면 z 를 그대로 내는, 한 곳에서 꺾인 함수입니다.</p>
+<div class="eq">
+  <span class="eqlab">tanh</span>
+  <math display="block"><mrow><mi>tanh</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mi>z</mi></msup><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow><mrow><msup><mi>e</mi><mi>z</mi></msup><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac></mrow></math>
+  <span class="note">e 는 3장에서 쓴 2.718… 입니다. 파이썬에서는 math.tanh 가 계산합니다.</span>
+</div>
+<p>기울기는 0장과 같은 방식으로 잽니다. z 를 양쪽으로 0.001 씩 옮겨 활성값의 차이를 0.002 로 나눕니다. 아래 실험의 숫자는 모두 그렇게 잰 값입니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 네 활성함수의 값과 기울기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값 z = 1 에서 네 함수의 값과 기울기를 읽으세요. 시그모이드의 기울기가 가장 큰 자리를 찾으려면 z 를 0 쪽으로 가져가 보세요.</li>
+      <li>z 를 0 에 정확히 맞춰 보세요. 계단은 「뛰어오름」, ReLU 는 「꺾임」으로 나오며, 기울기를 하나의 수로 말할 수 없는 자리입니다.</li>
+      <li>z 를 +5 와 −5 쪽으로 밀어 보세요. 시그모이드와 tanh 의 기울기는 거의 0 이 되고, ReLU 는 +5 에서 1, −5 에서 0 입니다.</li>
+    </ol></div>
+  <canvas id="cv3" aria-label="가중합 z 에 대한 계단, 시그모이드, tanh, ReLU 의 그래프와 현재 z 위치의 점"></canvas>
+  <div class="ctrl"><label for="s3z">가중합 z</label><input type="range" id="s3z" min="-60" max="60" step="1" value="10"><output id="s3zo"></output></div>
+  <div class="btns"><button type="button" id="b3rs">처음 값으로 (z 1)</button><button type="button" id="b3z0">z 를 0 으로</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--ax)"></span>계단</span>
+    <span><span class="sw" style="background:var(--d)"></span>시그모이드</span>
+    <span><span class="sw" style="background:var(--b)"></span>tanh</span>
+    <span><span class="sw" style="background:var(--r)"></span>ReLU</span>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">기울기는 z 를 ±0.001 옮겨 잰 값이고, 계산한 지점이 꼭짓점이면 하나의 수로 말하지 않습니다. 그래프는 세로 −1.25~1.5 만 보이며 ReLU 는 그 위로 올라가면 잘립니다.</p>
+</div>
+
+<p>값을 읽으면 세 가지가 보입니다. 시그모이드의 기울기는 z = 0 에서 가장 커서 <span id="n3smax"></span> 이고, 양쪽으로 갈수록 작아져 z = 6 에서 <span id="n3s6"></span> 입니다. tanh 의 기울기는 z = 0 에서 <span id="n3tmax"></span> 으로 더 크지만 마찬가지로 양 끝에서 거의 0 이 됩니다. ReLU 는 z 가 0 보다 크면 기울기가 늘 1 이고 작으면 늘 0 입니다. 이 숫자들로 「살아 있다」를 가려 봅니다. 시그모이드와 tanh 는 모든 z 에서 기울기가 0 이 아니라서 양 끝에서 0 에 가까워도 살아 있는 것입니다. 계단함수는 뛰는 한 점을 빼면 모든 z 에서 0 이라 어디에 있어도 길잡이를 주지 못합니다. ReLU 는 둘 사이입니다. z 가 양수인 쪽에서는 기울기가 1 로 가장 크게 살아 있고 음수인 쪽에서는 완전히 죽어 있습니다. 그래도 허용되는 까닭은 반쪽이 0 이어도 입력에 따라 뉴런이 양수 쪽에 놓이는 때가 있어, 그때는 걸음이 제대로 움직이기 때문입니다(계단은 어떤 입력에서도 움직일 수 없습니다). 한계도 분명합니다. 어떤 뉴런의 가중합이 모든 입력에서 음수가 되면 그 뉴런은 더 배우지 못합니다. 깊은 신경망에서 ReLU 가 널리 쓰이는 까닭으로는 양수 쪽 기울기가 1 이라 층마다 곱해도 줄어들지 않는 점이 흔히 꼽힙니다. 층이 깊어지면 기울기들이 층마다 곱해져 앞쪽 층까지 오는 수정 신호가 사라지는 문제(기울기 소실)가 생기는데, 그 계산은 7장의 연쇄법칙과 9장에서 합니다. 이 장은 시그모이드를 계속 쓰고, ReLU 는 널리 쓰이는 선택이라는 점만 짚습니다(경험으로 알려진 사실이고 완벽한 해답은 아닙니다).</p>
+<p><b>활성함수를 바꾸면 뉴런 하나의 한계도 달라질까요?</b> 아닙니다. §2 의 증명을 활성함수에 맞게 다시 읽으면 됩니다. 뉴런 하나의 답은 활성값을 어떤 문턱과 견주어 정합니다(계단은 가중합이 0 이상, 시그모이드는 활성값이 0.5 이상, tanh 는 0 이상, ReLU 는 0 보다 큰 어떤 수 c 이상으로 읽을 수 있습니다). 시그모이드·tanh·ReLU 는 z 가 커질 때 줄어드는 곳이 없어서, 「활성값이 문턱 이상」은 곧 「가중합이 어떤 수 m 이상」과 같은 말입니다(시그모이드는 문턱 0.5 일 때 m = 0 이라는 것이 3장의 사실이고, ReLU 는 m = c 입니다). 그러면 §2 에서 0 이던 자리에 m 을 넣기만 하면 됩니다. (0,0) 과 (1,1) 이 0 을 내야 하니 z₀₀ 과 z₁₁ 은 m 보다 작고 합은 2m 보다 작은데, (0,1) 과 (1,0) 이 1 을 내야 하니 z₀₁ 과 z₁₀ 은 m 이상이고 합은 2m 이상입니다. 두 합은 여전히 같은 수이므로 모순입니다. 활성함수는 선 하나를 곡선으로 바꾸지 못하고, 뉴런 하나는 z = m 인 직선 하나로만 가릅니다. 그래서 XOR 를 풀려면 뉴런을 더 써야 합니다.</p>
+<div class="bridge">재료가 갖춰졌습니다. 뉴런은 가중합과 활성함수 한 번이고, 이어 붙이려면 활성함수는 비선형이어야 하며, 학습하려면 기울기가 살아 있어야 합니다. 이제 뉴런들을 질서 있게 쌓는 방법과 그 계산의 이름을 정합니다.</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>층으로 쌓기 — 순전파</h2>
+<p>한 줄로 이어 붙이는 대신 같은 입력을 받는 뉴런을 여러 개 나란히 세우고, 그 출력을 모아 다음 뉴런들의 입력으로 넘기면 모양이 더 풍부해집니다. 나란히 선 뉴런의 한 줄을 <b>층</b>이라 부릅니다. 이 이름을 따라 가장 앞의 값 자체를 <b>입력층</b>(계산은 없고 입력값이 놓인 자리), 가장 뒤 뉴런들을 <b>출력층</b>, 둘 사이의 층을 <b>은닉층</b>이라 부릅니다. 은닉층의 값은 우리가 주지도 받지도 않고 신경망이 스스로 만드는 중간값이라 밖에서 보이지 않아 「숨은」 층입니다. 앞 층의 모든 값이 뒤 층의 모든 뉴런에 연결되는 짜임을 <b>완전연결</b>이라 하고, 연결선 하나마다 가중치가 하나입니다. 이렇게 뉴런을 층으로 이어 붙인 모델이 <b>신경망</b>이고, 은닉층이 여럿이면 딥러닝(<a href="./0002-ai01-foundations.html#sec1">1장 §1</a>)입니다.</p>
+<p>가중치가 얼마나 많은지 셉니다. 입력 2 개, 은닉 뉴런 3 개, 출력 1 개인 신경망(이하 2-3-1)이면 입력층과 은닉층 사이에 2 × 3 = <span id="n4w1"></span> 개, 은닉층과 출력층 사이에 3 × 1 = <span id="n4w2"></span> 개로 가중치가 <span id="n4w"></span> 개이고, 뉴런마다 편향이 하나라 편향은 은닉 3 개와 출력 1 개로 <span id="n4b"></span> 개입니다. 모두 <span id="n4tot"></span> 개의 파라미터입니다. 입력 3, 은닉 4, 출력 2 의 3-4-2 이면 가중치 <span id="n4w342"></span> 개와 편향 <span id="n4b342"></span> 개로 <span id="n4t342"></span> 개입니다. 층이 넓고 깊어지면 숫자가 빠르게 늘어납니다.</p>
+<p>이제 값이 입력에서 출력으로 흘러가는 계산을 이름 붙입니다. 이것이 <b>순전파</b>(forward pass)입니다. 규칙은 뉴런 하나와 똑같습니다. 은닉층 뉴런마다 가중합을 내고 활성함수에 넣어 활성값을 만들고, 그 활성값들이 출력 뉴런의 입력이 됩니다. 이 장의 활성함수는 시그모이드입니다.</p>
+<p>한 층의 뉴런이 여럿이면 가중합을 한 번에 쓰는 줄임 표기가 편합니다. 작은 예를 손으로 먼저 합니다. 뉴런 둘이 입력 둘을 받는 층의 가중치를 표로 적고(가로줄 하나가 뉴런 하나), 입력은 (5, 6) 이라 합니다.</p>
+<div class="tbwrap"><table class="mini" id="tbl4a"></table></div>
+<p>이처럼 가로줄마다 가중치와 입력을 짝지어 곱해 더한 값들의 묶음이 이 층의 가중합입니다. 이 묶음 계산을 <b>행렬곱</b>이라 하고, 가중치 표를 행렬(W), 입력 묶음을 벡터(x)라 해서 𝐖𝐱 라고 짧게 씁니다. 편향 묶음 𝐛 를 더한 뒤 활성함수 σ 를 칸마다 따로 적용하면 한 층의 순전파가 한 줄이 됩니다. 이 장에서 행렬곱은 「뉴런마다의 가중합을 한꺼번에 쓰는 표기」이상의 뜻으로 쓰지 않습니다.</p>
+<div class="eq">
+  <span class="eqlab">한 층의 순전파</span>
+  <math display="block"><mrow><mi>𝐚</mi><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>𝐖</mi><mi>𝐱</mi><mo>+</mo><mi>𝐛</mi><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">𝐱 는 앞 층의 값, 𝐖 의 가로줄 하나가 뉴런 하나의 가중치, 𝐛 는 뉴런마다의 편향, 𝐚 는 이 층의 활성값 묶음입니다.</span>
+</div>
+<p>아래 실험은 2-3-1 신경망 하나의 순전파를 만지게 합니다. 가중치 값은 <b>사람이 계산이 흐르는 모양을 보이려고 정해 둔 예시 값</b>이고, 학습으로 찾은 값이 아닙니다. 그래서 출력이 어떤 뜻을 갖는 것은 아니고, 입력이 층을 지나 출력으로 변해 가는 계산을 보는 실험입니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 2-3-1 신경망의 순전파</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(x₁ 1, x₂ 0)에서 은닉 뉴런 세 개의 가중합 z 와 활성값 a 를 읽고, 그 값으로 출력 뉴런의 가중합과 p 를 따라 계산해 보세요. 읽기 칸에 식이 전부 적혀 있습니다.</li>
+      <li>x₁, x₂ 를 모두 0 으로 두세요. 가중합은 편향 그대로이고, 활성값은 그 편향을 시그모이드에 넣은 값이 됩니다.</li>
+      <li>막대를 이 범위 안에서 어디로 옮겨도 p 가 0 이나 1 에 닿지 않는 것을 확인하세요. 이 예시 가중치는 작아서 출력이 좁은 구간 안에서만 움직입니다.</li>
+    </ol></div>
+  <canvas id="cv4" aria-label="입력층 두 노드, 은닉층 세 노드, 출력층 한 노드의 신경망. 선의 굵기는 가중치의 크기, 색은 부호, 노드 안 숫자는 값"></canvas>
+  <div class="ctrl"><label for="s4x1">입력 x₁</label><input type="range" id="s4x1" min="0" max="20" step="1" value="20"><output id="s4x1o"></output></div>
+  <div class="ctrl"><label for="s4x2">입력 x₂</label><input type="range" id="s4x2" min="0" max="20" step="1" value="0"><output id="s4x2o"></output></div>
+  <div class="btns"><button type="button" id="b4rs">처음 값으로 (1, 0)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--good)"></span>양의 가중치</span>
+    <span><span class="sw" style="background:var(--bad)"></span>음의 가중치</span>
+    <span>선이 굵을수록 가중치의 크기가 큽니다</span>
+  </div>
+  <div class="read" id="r4"></div>
+  <div class="tbwrap"><table class="mini" id="tbl4b"></table></div>
+  <p class="where">입력은 0 부터 1 까지 0.05 간격입니다. 은닉과 출력의 활성값은 모두 시그모이드이고, 아래 표는 이 신경망의 가중치와 편향 전부입니다.</p>
+</div>
+
+<p>같은 계산을 파이썬으로 하면 위 읽기 칸의 처음 값과 같은 숫자가 나옵니다(입력 1, 0).</p>
+<pre>import numpy as np
+sig = lambda z: 1 / (1 + np.exp(-z))
+W1 = np.array([[0.8, -0.5], [-0.6, 0.9], [0.4, 0.7]])   # 가로줄 하나가 은닉 뉴런 하나
+b1 = np.array([-0.2, 0.1, -0.4])
+w2 = np.array([0.9, -0.8, 0.6])
+b2 = -0.1
+x = np.array([1.0, 0.0])
+a = sig(W1 @ x + b1)        # 은닉층의 활성값
+p = sig(w2 @ a + b2)        # 출력층의 활성값
+print(np.round(a, 3), round(float(p), 3))
+# [0.646 0.378 0.5  ] 0.618</pre>
+<div class="qna" data-q="신경망의 가중치는 왜 이렇게 많은가요? 필요한 것은 몇 개 아닌가요?">필요한 만큼만 쓰면 가장 좋지만, 얼마나 필요한지는 문제를 풀어 보기 전에는 모르는 경우가 대부분입니다. 이 장의 XOR 는 은닉 뉴런 둘로 풀리지만 그것이 최소인지를 이 장은 가르지 않습니다. 가중치가 많을수록 더 복잡한 모양을 만들 수 있는 대신 과적합(<a href="./0002-ai01-foundations.html#sec5">1장 §5</a>)의 위험도 커집니다. 둘 사이의 균형이 4장의 평가와 7장 이후의 관심사입니다.</div>
+<div class="bridge">층을 쌓는 규칙과 순전파는 갖춰졌습니다. 이제 처음의 물음으로 돌아가, 이 규칙으로 쌓은 작은 신경망이 뉴런 하나가 못 푼 XOR 를 푸는지 확인합니다. 값은 먼저 사람이 정해 줍니다.</div>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>층을 하나 쌓으면 XOR 가 풀린다 — 사람이 정한 값으로</h2>
+<p>XOR 는 「서로 다르면 1」이고, 말을 바꾸면 「OR 이면서 AND 는 아닌 것」입니다. (0,1), (1,0) 은 OR 도 1 이고 AND 는 0 이라 1 이 되고, (1,1) 은 OR 도 1 이지만 AND 도 1 이라 빠지며, (0,0) 은 OR 가 0 이라 0 입니다. §1 에서 OR 와 AND 는 뉴런 하나씩으로 만들었으니, 그 둘을 은닉층에 두고 출력 뉴런이 「OR 이고 AND 가 아닌 것」으로 조합하면 됩니다. 활성함수는 시그모이드로 바꾸고, 가중치 크기를 한 숫자 s 로 같이 키우거나 줄이게 하겠습니다.</p>
+<div class="eq">
+  <span class="eqlab">XOR 를 푸는 2-2-1 신경망 (사람이 정한 값)</span>
+  <math display="block"><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>s</mi><mo>·</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>0.5</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mspace width="1.4em"/><msub><mi>a</mi><mn>2</mn></msub><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>s</mi><mo>·</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>1.5</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mi>p</mi><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>s</mi><mo>·</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>−</mo><msub><mi>a</mi><mn>2</mn></msub><mo>−</mo><mn>0.5</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>
+  <span class="note">a₁ 은 OR 역할(§1 의 b = −0.5), a₂ 는 AND 역할(b = −1.5), 출력 p 는 「a₁ 이 크고 a₂ 가 작은 것」을 고릅니다. s 가 클수록 시그모이드가 계단에 가까워집니다. p 가 0.5 이상이면 답은 1 입니다.</span>
+</div>
+<p>실험은 이 신경망에 네 점을 넣어 p 를 계산합니다. 왼쪽 그림은 입력 평면 전체에 p 를 칠한 것이고, 두 점선은 은닉 뉴런 둘이 각각 그은 경계입니다. 오른쪽 그림은 네 점이 은닉층을 지나면 어디로 옮겨 가는지, 곧 (a₁, a₂) 평면 위의 위치입니다. 「활성함수 없음」 단추는 은닉 뉴런 둘의 시그모이드를 빼고 가중합을 그대로 내보내게 합니다. 출력 뉴런의 시그모이드는 그대로 남기 때문에 p 는 여전히 「1 일 확률」이고 0.5 이상이면 답이 1 이라는 읽는 법도 같습니다. §3 에서 식으로 본 일이 화면에서도 일어나는지 확인하는 단추입니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 사람이 정한 2-2-1 신경망으로 XOR 풀기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>처음 값(s 10, 시그모이드)에서 네 점의 p 와 맞힘을 읽으세요. 오른쪽 그림에서 (0,1) 과 (1,0) 이 한 곳으로 모이고 (0,0), (1,1) 이 따로 놓이는지 보세요.</li>
+      <li>s 를 1 부터 올려 보세요. 4 점을 모두 맞히는 가장 작은 s 가 읽기 칸에 있고, 그보다 작은 s 에서는 (0,1) 의 p 가 0.5 에 못 미칩니다.</li>
+      <li>「활성함수 없음」을 눌러 보세요. 읽기 칸에서 네 점의 a₁ − a₂ 가 모두 s 와 같은 것을 확인하세요(두 은닉 뉴런의 가중합이 x₁ + x₂ 에 같은 기울기로 반응해, 빼면 입력이 지워집니다). 그래서 네 점의 p 가 모두 같고 답도 모두 같아 맞힌 점은 2 개입니다. 입력이 달라져도 출력이 달라지지 않습니다.</li>
+    </ol></div>
+  <div class="btns"><button type="button" id="b5sig" aria-pressed="true">시그모이드</button><button type="button" id="b5lin" aria-pressed="false">활성함수 없음 (가중합 그대로)</button></div>
+  <canvas id="cv5" aria-label="입력 평면. 신경망이 낸 p 를 색으로 칠하고 은닉 뉴런 둘의 경계선, XOR 네 점을 표시"></canvas>
+  <canvas id="cv5b" aria-label="은닉층 활성값 a1, a2 평면. 네 점이 옮겨 간 위치와 출력 뉴런의 경계선"></canvas>
+  <div class="ctrl"><label for="s5s">가파름 s</label><input type="range" id="s5s" min="1" max="20" step="1" value="10"><output id="s5so"></output></div>
+  <div class="btns"><button type="button" id="b5rs">처음 값으로 (s 10, 시그모이드)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>목표 1 인 점</span>
+    <span><span class="sw" style="background:var(--p)"></span>목표 0 인 점</span>
+    <span><span class="sw" style="background:var(--f)"></span>경계선 (가중합이 0 인 점선)</span>
+    <span><span class="sw" style="background:var(--r)"></span>틀린 점</span>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">위 그림의 점선 둘은 은닉 뉴런 둘의 경계(x₁ + x₂ = 0.5 와 1.5)이고, 아래 그림의 점선은 출력 뉴런의 경계(a₁ − a₂ = 0.5)입니다. 배경색은 p 가 낮은 쪽이 분홍, 높은 쪽이 파랑입니다. ✓ 는 p 로 낸 답(0.5 이상이면 1)이 XOR 의 정의(목표 열)와 같은 점에만 붙습니다. 「4 점을 모두 맞히는 가장 작은 s」는 s 를 1 에서 20 까지 1 씩 올려 훑은 결과입니다.</p>
+</div>
+
+<p>풀렸습니다. 이 신경망은 입력 평면에 직선 하나를 긋는 대신, 두 직선(두 은닉 뉴런의 경계) 사이의 띠를 1 로 칠합니다. 왼쪽 그림이 그 띠입니다. 이것이 3장에서 말한 「곡선(선 하나가 아닌) 경계」의 첫 모양입니다. 5장의 k-NN 과 결정트리도 선 하나가 아닌 경계를 그렸습니다. 결정트리는 질문의 기준값을 자료에서 찾았지만 그 기준값은 한 열에 대한 것이라 경계가 축에 나란한 조각이었고, 이 신경망은 경계 직선의 기울기와 위치를 가중치로 정하고 그 가중치를 자료로 찾습니다(§6). 다만 은닉 뉴런이 둘이라는 것과 활성함수가 시그모이드라는 것은 이 장에서도 사람이 정했습니다. 정해 준 짜임 안에서 값을 자료에서 찾는다는 점은 5장의 방법들과 같고, 찾는 값이 경계 직선의 방향까지 포함한다는 점이 다릅니다. 오른쪽 그림은 더 중요한 것을 보여 줍니다. 은닉층이 (0,1) 과 (1,0) 을 같은 자리 (a₁, a₂) ≈ (1, 0) 으로 옮겨 놓았고, 그 좌표에서는 직선 하나(a₁ − a₂ = 0.5)로 XOR 의 두 갈래가 갈립니다. 입력 좌표에서는 선 하나로 못 갈리던 것이, 은닉층이 만든 새 좌표에서는 선 하나로 갈리는 것입니다.</p>
+<p>이 장면은 2장 §4 의 「새 열 만들기」와 같은 생각입니다. 거기서는 사람이 새 열을 만들어 직선으로 못 가르던 두 무리를 갈랐습니다. 신경망의 은닉 뉴런은 그 새 열을 뉴런이 만들게 한 것입니다. 지금은 새 열의 식(가중치)을 사람이 정했습니다. 그 식을 데이터에서 찾으면 사람이 열을 만들어 주지 않아도 됩니다. 그것이 다음 절입니다.</p>
+<p>s 가 작으면 풀리지 않는 까닭은 식으로 읽힙니다. (0,1) 에서는 x₁ + x₂ = 1 이라 a₁ = σ(0.5 s), a₂ = σ(−0.5 s) 이고, p 가 0.5 이상이려면 a₁ − a₂ 가 0.5 이상이어야 합니다. a₁ − a₂ = 2σ(0.5 s) − 1 이므로 조건은 σ(0.5 s) ≥ 0.75, 곧 s ≥ 2 ln 3 = <span id="n5thr"></span> 입니다. 실험이 s 를 정수로 훑어 얻은 가장 작은 값 <span id="n5smin"></span> 과 맞습니다. 이 장의 XOR 풀이는 은닉 뉴런 둘의 한 가지 짜임입니다. 「은닉층 한 겹이라도 뉴런이 충분히 많으면 어떤 연속한 모양도 원하는 만큼 닮게 만들 수 있다」는 보편 근사 정리가 알려져 있지만(조건이 붙는 수학 정리이고 증명은 이 장 밖입니다), 이 정리가 말하는 것은 그런 값이 존재한다는 것이지 그 값을 찾는 방법이 아닙니다.</p>
+<div class="bridge">값을 사람이 정해 주면 풀립니다. 그렇다면 사람이 정해 주지 않아도 0장의 규칙이 이 값을 찾아낼까요? 그리고 처음 값은 어디서 시작해도 상관없을까요?</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>값을 학습으로 찾기 — 0장의 한 걸음 규칙 그대로</h2>
+<p>XOR 신경망 2-2-1 의 파라미터는 가중치 4 + 2 = <span id="n6w"></span> 개, 편향 2 + 1 = <span id="n6b"></span> 개로 모두 <span id="n6tot"></span> 개입니다. 학습은 <a href="./0001-ai00-intro.html#sec2">0장</a>에서 한 것과 같습니다. 1) 손실을 정합니다. 목표가 0 또는 1 인 분류이니 3장의 평균 크로스엔트로피를 네 점에 대해 평균합니다. 2) 파라미터를 하나씩 0.001 올리고 내려 손실의 차이를 0.002 로 나누어 손실의 기울기를 잽니다(수치 기울기). 3) 모든 파라미터를 η × 기울기 만큼 내립니다. 이 한 걸음을 반복합니다. 모델이 직선 하나에서 층 둘로 바뀌었을 뿐, 규칙은 한 줄도 바뀌지 않습니다.</p>
+<p>한 가지 정해야 할 것이 있습니다. 파라미터의 <b>시작 자리</b>입니다. 3장까지는 w = b = 0 에서 시작했지만, 이 신경망에서는 그래도 되는지를 실험이 알려 줍니다. 시작 자리 넷을 준비했습니다. 하나는 값을 서로 다르게 흩뿌린 시작, 둘째는 모두 0, 셋째는 모두 같은 값 0.5, 넷째는 0.5 에서 첫 가중치 하나만 0.51 로 어긋나게 한 거의 같은 시작입니다. 걸음의 비용도 헤아려 둡니다. 파라미터가 <span id="n6tot2"></span> 개이니 한 걸음에 손실을 <span id="n6cost"></span> 번 계산합니다. 파라미터가 수십억 개이면 한 걸음에 수십억의 두 배 번이고, 이 비용을 줄이는 길이 7장입니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 0장의 한 걸음 규칙으로 XOR 신경망 학습시키기</p>
+  <div class="look"><b>무엇을 볼까요</b>
+    <ol>
+      <li>시작 「흩뿌린 시작」, 학습률 η 2 로 「100 걸음」을 눌러 보세요. 손실이 <span id="n6ln2a"></span> 근처에서 거의 안 줄어듭니다. 읽기 칸의 「기울기 중 가장 큰 값」은 0 이 아닙니다. 「1000 걸음」까지 가면 급하게 내려가 4 점을 모두 맞힙니다. 읽기 칸에 「처음으로 4 점을 맞힌 걸음」이 나옵니다.</li>
+      <li>처음으로 돌아가 시작 「모두 0」으로 「3000 걸음」을 가 보세요. 손실이 <span id="n6ln2b"></span> 에서 한 걸음도 움직이지 않고, 기울기 중 가장 큰 값이 0 입니다.</li>
+      <li>시작 「모두 같은 값 0.5」로 「3000 걸음」을 가 보세요. 은닉 뉴런 둘의 가중치가 걸음마다 같은 값으로 움직여 「가장 큰 차이」가 0 으로 남고, 4 점을 못 맞히고 3 점에 머뭅니다.</li>
+      <li>시작 「거의 같은 값 (w₁ 만 0.51)」로 같은 일을 해 보세요. 처음 차이는 <span id="n6psym0"></span> 뿐인데 걸음이 가면서 차이가 자라 4 점을 맞힙니다.</li>
+      <li>시작을 흩뿌린 것으로 돌리고 η 를 0.1 과 8 로 바꿔 3000 걸음씩 가 보세요. 걸음 크기가 걸음 수에 어떤 차이를 주는지 보세요. η 0.1 은 「3000 걸음」을 여러 번 이어 눌러야 끝이 보이고, 4 점을 맞히는 때가 읽기 칸의 「처음으로 4 점을 맞힌 걸음」에 나옵니다.</li>
+    </ol></div>
+  <div class="btns"><button type="button" id="b6iA" aria-pressed="true">시작 · 흩뿌린 시작</button><button type="button" id="b6iZ" aria-pressed="false">시작 · 모두 0</button><button type="button" id="b6iE" aria-pressed="false">시작 · 모두 같은 값 0.5</button><button type="button" id="b6iP" aria-pressed="false">시작 · 거의 같은 값 (w₁ 만 0.51)</button></div>
+  <canvas id="cv6" aria-label="입력 평면. 학습 중인 신경망의 p 를 색으로 칠하고 XOR 네 점과 은닉 뉴런 둘의 경계선을 표시"></canvas>
+  <canvas id="cv6b" aria-label="걸음 수에 따른 손실의 변화"></canvas>
+  <div class="ctrl"><label for="s6e">학습률 η</label><input type="range" id="s6e" min="0" max="6" step="1" value="3"><output id="s6eo"></output></div>
+  <div class="btns"><button type="button" id="b6s1">한 걸음</button><button type="button" id="b6s10">10 걸음</button><button type="button" id="b6s100">100 걸음</button><button type="button" id="b6s1000">1000 걸음</button><button type="button" id="b6s3000">3000 걸음</button><button type="button" id="b6rs">처음으로 (걸음 0)</button></div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--b)"></span>목표 1 인 점</span>
+    <span><span class="sw" style="background:var(--p)"></span>목표 0 인 점</span>
+    <span><span class="sw" style="background:var(--f)"></span>은닉 뉴런의 경계 · 손실</span>
+    <span><span class="sw" style="background:var(--r)"></span>틀린 점</span>
+  </div>
+  <div class="read" id="r6"></div>
+  <p class="where">그림의 점선 둘은 은닉 뉴런 둘의 경계입니다. 학습률은 0.1, 0.3, 1, 2, 3, 5, 8 의 일곱 칸이고, 막대·시작 자리를 바꾸면 처음(걸음 0)부터 다시 갑니다. 같은 시작·학습률·걸음 수는 언제나 같은 값을 냅니다. 걸음은 모두 합쳐 20000 걸음까지입니다. p 가 0.5 와 10⁻⁶ 이내로 같으면 답을 못 정한 것으로 보아 틀림으로 세고, 10⁻⁹ 보다 작은 가중치는 0 으로 적습니다.</p>
+</div>
+
+<p>같은 일을 파이썬으로 합니다(흩뿌린 시작, η 2). 읽기 칸의 값과 같은 숫자가 나옵니다.</p>
+<pre>import numpy as np
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], float)
+T = np.array([0, 1, 1, 0], float)
+sig = lambda z: 1 / (1 + np.exp(-z))
+sp = lambda u: np.maximum(u, 0) + np.log1p(np.exp(-np.abs(u)))   # ln(1 + e^u) 를 넘침 없이
+
+def loss(q):
+    W1 = q[0:4].reshape(2, 2); b1 = q[4:6]; w2 = q[6:8]; b2 = q[8]
+    z = sig(X @ W1.T + b1) @ w2 + b2
+    return np.mean(np.where(T == 1, sp(-z), sp(z)))
+
+q = np.array([0.5, -0.4, 0.3, 0.9, 0.1, -0.2, 0.6, -0.5, 0.0])
+for step in range(1, 3001):
+    g = np.zeros(9)
+    for i in range(9):
+        e = np.zeros(9); e[i] = 0.001
+        g[i] = (loss(q + e) - loss(q - e)) / 0.002
+    q = q - 2 * g
+    if step in (100, 1000, 3000):
+        print(step, round(float(loss(q)), 4))
+# 100 0.6933
+# 1000 0.0101
+# 3000 0.0019</pre>
+<p>흩뿌린 시작에서 η 2 로 가면 걸음 100 의 손실은 <span id="n6l100"></span>, 걸음 1000 은 <span id="n6l1000"></span>, 걸음 3000 은 <span id="n6l3000"></span> 이고, 처음으로 4 점을 모두 맞히는 것은 걸음 <span id="n6first"></span> 입니다. 처음 수백 걸음 동안 손실이 <span id="n6ln2c"></span> 곁에서 거의 줄지 않는 것이 눈에 띕니다. 이 값 ln 2 는 네 점 모두에 0.5 로 답할 때의 손실입니다(3장의 크로스엔트로피에 p = 0.5 를 넣은 값). 그런데 아래에서 보듯 「모두 0」 시작이 멈춰 선 값도 바로 이 ln 2 입니다. 두 경우는 같은 곳에 갇힌 것일까요? 읽기 칸의 「기울기 중 가장 큰 값」이 가려 줍니다. 모두 0 에서는 그 값이 <span id="n6gz"></span> 이라 규칙이 한 걸음도 움직이지 못합니다. 흩뿌린 시작에서는 평평한 구간 한가운데(걸음 200)에서도 그 값이 <span id="n6g200"></span> 로 0 이 아니고, 두 은닉 뉴런 가중치의 가장 큰 차이도 <span id="n6sym200"></span> 으로 서로 다릅니다. 그래서 가중치가 조금씩 계속 움직이고, 그 움직임이 기울기를 키워(걸음 400 에서 <span id="n6g400"></span>) 어느 걸음부터 손실이 급하게 내려갑니다. 「한참 머문다」와 「영원히 머문다」의 차이는 기울기가 0 이 아니냐 입니다.</p>
+<p>학습률이 작은 η 0.1 은 같은 길을 훨씬 느리게 걷습니다. 걸음 3000 의 손실이 <span id="n6s01"></span> 로 아직 평평한 구간 안이지만, 기울기가 0 이 아니라 계속 가면 걸음 <span id="n6s01first"></span> 에 4 점을 모두 맞힙니다(「3000 걸음」을 이어 누르면 읽기 칸의 「처음으로 4 점을 맞힌 걸음」에 나옵니다). 큰 학습률(η 8)에서는 같은 구간을 훨씬 빨리 지나 걸음 3000 의 손실이 <span id="n6s8"></span> 입니다. 평평한 구간이 왜 생기는지는 이 장에서 가르지 않고 관찰로만 남기며, 학습률과 최적화를 다루는 7장 「역전파와 최적화」로 넘깁니다.</p>
+<p>시작 자리의 영향은 학습률보다 더 근본적입니다. 모든 값이 0 인 시작에서는 이 규칙이 한 걸음도 움직이지 못합니다. 출력 가중치가 0 이면 은닉 가중치를 바꿔도 출력이 변하지 않고, 은닉 활성값이 모두 0.5 로 같으면 출력 가중치를 조금 올리나 내리나 네 점 전체의 평균 손실이 같기 때문에, 파라미터마다 기울기가 0 입니다(걸음 3000 의 손실 <span id="n6z"></span>, ln 2 와 같은 값). 모두 같은 값 0.5 의 시작은 걸음마다 움직이기는 하지만, 은닉 뉴런 둘이 처음부터 똑같아서 기울기도 똑같고, 그래서 걸음이 가도 똑같은 채로 움직입니다(읽기 칸의 「가중치의 가장 큰 차이」가 0 으로 남습니다). 뉴런 둘이 늘 같은 값 a 를 내므로 은닉 뉴런이 하나인 신경망과 다를 바 없습니다. 은닉 뉴런이 하나이면 3 점까지인 까닭은 §3 끝에서 본 것과 같습니다. 이 신경망의 출력은 p = σ(c·a + d) 꼴입니다(c 는 출력 가중치 둘의 합, d 는 출력 편향). a 는 가중합 하나에 시그모이드를 씌운 값이고, p 도 a 가 커질 때 줄어드는 곳이 없는 함수라서(c 가 음수이면 방향만 뒤집힙니다) 「p 가 0.5 이상」은 「가중합 하나가 어떤 수 이상」과 같은 말이 됩니다. 가중합 하나가 문턱 하나로 자르는 것은 §2 의 선 하나이고, §2 가 보인 대로 선 하나는 4 점 가운데 3 점까지입니다. 그래서 걸음 3000 의 손실 <span id="n6e"></span> 에서 4 점 가운데 <span id="n6e3"></span> 점까지만 맞힙니다.</p>
+<p>갇히는 것은 정확히 같은 값뿐입니다. 거의 같은 시작(w₁ 만 0.51)에서는 처음 차이 <span id="n6psym0b"></span> 이 걸음마다 자라 걸음 3000 에 <span id="n6psym"></span> 이 되고, 걸음 <span id="n6pfirst"></span> 에 4 점을 모두 맞힙니다. 두 은닉 뉴런이 달라지는 순간부터 은닉층은 서로 다른 일을 맡을 수 있기 때문입니다. 이 현상들(모두 0 은 기울기가 0, 모두 같은 값은 차이가 영원히 0, 조금이라도 다르면 풀림)은 이 실험의 자료와 시작 자리에서 관찰한 사실이고, 그래서 신경망의 파라미터는 서로 다른 작은 값으로 시작합니다(경험으로 쓰이는 방법이며, 시작 값을 정하는 요령은 이 장 밖입니다).</p>
+<div class="bridge">정리하면 이렇습니다. 손으로 정한 값이 아니라 0장의 규칙으로 XOR 신경망의 값이 찾아졌고, 찾는 길은 시작 자리와 학습률에 따라 크게 달라집니다. 그리고 걸음 하나마다 파라미터 수의 두 배만큼 손실을 계산한다는 비용이 남습니다.</div>
+<div class="qna" data-q="모두 0 으로 시작하면 정말 영원히 안 움직이나요? 3장에서는 0 에서 잘 시작했는데요.">3장의 모델은 직선 하나라서 입력이 곧바로 출력에 연결되어 있고, 0 에서도 기울기가 0 이 아닙니다. 이 장의 신경망은 은닉층이 사이에 끼어 있어서, 출력 가중치가 0 이면 은닉 쪽 파라미터의 기울기가 0 이 되고, 은닉 활성값이 모두 0.5 로 같아지면 출력 쪽 파라미터의 기울기도 평균 손실에서 0 이 됩니다. 이 실험의 자료와 시작 자리에서 관찰한 일이고, 깊이가 있는 신경망에서 시작 자리가 중요한 일반적인 이유는 7장에서 다룹니다.</div>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>이 장의 착지 — 쌓으면 휘고, 값은 학습이 찾는다</h2>
+<p class="where">장 첫 물음으로 돌아갑니다. 「직선 하나로 못 가르는 자료를 어떻게 가르는가」, 「뉴런을 쌓으면 정말 직선을 넘는가」, 「쌓아 놓은 가중치는 누가 정하는가」였습니다.</p>
+<div class="bridge">세 물음에 한 줄씩 답합니다. 뉴런 하나로는 XOR 를 못 가르지만(§2) 은닉층을 하나 쌓으면 갈립니다(§5). 활성함수 없이 쌓으면 한 직선으로 합쳐지고(§3) 비선형 활성함수를 끼워야 직선을 넘습니다(§5 의 「활성함수 없음」 단추). 가중치는 사람이 정할 수도 있지만 0장의 한 걸음 규칙으로 데이터에서 찾아집니다(§6). 실험 6 에서 손실이 내려가고 4 점을 맞히는 모습이 바로 그 답입니다.</div>
+<p>이 장에서 만든 것이 앞에서 어떻게 이어졌는지 정리합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>만든 것</th><th class="l">처음 나온 자리</th><th class="l">다시 쓰인 자리</th></tr>
+<tr><td class="l">뉴런 (가중합 + 활성함수)</td><td class="l">§1</td><td class="l">§3 이어 붙이기, §4 층, §5 은닉 뉴런</td></tr>
+<tr><td class="l">선형 분리 불가능성</td><td class="l">§2</td><td class="l">§5 은닉층이 만든 새 좌표, §6 학습 목표</td></tr>
+<tr><td class="l">활성함수와 그 기울기</td><td class="l">§3</td><td class="l">§4 순전파의 시그모이드, §6 한 걸음의 길잡이</td></tr>
+<tr><td class="l">순전파</td><td class="l">§4</td><td class="l">§5 XOR 신경망, §6 손실 계산</td></tr>
+<tr><td class="l">0장의 한 걸음 규칙</td><td class="l">0장</td><td class="l">§6 아홉 파라미터에 그대로</td></tr>
+<tr><td class="l">3장의 크로스엔트로피</td><td class="l">3장 §4</td><td class="l">§6 네 점의 평균 손실</td></tr>
+</table></div>
+<p>마지막으로 이 장의 주장이 어떤 지위인지를 갈라 둡니다.</p>
+<div class="tri">
+  <div><b class="h">수학적으로 따라 나오는 것</b>어떤 w₁, w₂, b 로도 뉴런 하나가 XOR 를 맞힐 수 없다는 것(§2 의 식), 활성함수 없이 이은 뉴런은 직선 하나라는 것(§3), 활성함수를 시그모이드·tanh·ReLU 로 바꿔도 뉴런 하나는 직선 하나로만 가른다는 것(§3 끝), 파라미터 개수 세기(§4), 은닉 뉴런 둘로 사람이 정한 값이 XOR 를 맞힌다는 것(§5 의 계산).</div>
+  <div><b class="h">사람이 정한 약속</b>뉴런을 가중합과 활성함수 한 번으로 정의한 것, 계단·시그모이드·tanh·ReLU 의 식, 이름(입력층·은닉층·출력층·완전연결·순전파), 손실로 평균 크로스엔트로피를 쓴 것, 학습률과 시작 자리, XOR 풀이의 가중치(s·(1, 1) 등).</div>
+  <div><b class="h">경험으로 아는 것</b>ReLU 가 깊은 신경망에서 널리 쓰이는 것, 시작 값을 서로 다른 작은 값으로 정하는 것, 은닉층이 있는 신경망이 XOR 같은 자료를 학습으로 푸는 것(이 실험의 시작 자리에서 관찰). 학습이 왜 이렇게 잘되는지는 지금도 완전히 설명되지 않습니다.</div>
+</div>
+<p>이 장의 신경망은 은닉 뉴런이 둘뿐인 작은 모델이라 숫자를 끝까지 따라갈 수 있었습니다. 수십억 개의 파라미터를 가진 신경망은 이 장에서 계산해 보인 것이 아닙니다. 같은 규칙이 크기만 키워 쓰인다는 것은 0장이 짚은 대로입니다. 이 규칙이 그 크기에서 실제로 가능하려면 기울기를 싸게 구해야 하고, 그것이 7장입니다.</p>
+<h3>7장으로 건너가는 다리</h3>
+<p>§6 의 한 걸음은 파라미터 9 개에 손실 계산 18 번이었습니다. 파라미터가 수십억이면 이 길은 감당할 수 없습니다. 7장 「역전파와 최적화」는 모든 파라미터의 기울기를 손실을 한 번 계산하는 정도의 비용으로 구하는 방법(연쇄법칙을 따라 오차를 거꾸로 흘리기)과, 학습률을 고르는 일반적인 방법을 다룹니다.</p>
+<p><a href="../../ai.html#scene=ai7_01"><b>▶ 7장 「역전파와 최적화」로 가기</b></a></p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>연습</h2>
+<p class="where">이 장에서 만든 도구로 직접 계산해 봅니다. 숫자 칸이 있는 문제는 계산이 끝난 수 하나를 적고(단위는 쓰지 않습니다), 보기가 있는 문제는 하나를 고릅니다. 마이너스는 − 나 - 모두 됩니다. 쉼표 뒤가 세 자리이면 천 단위 쉼표와 헷갈려 받지 않으니 1830 처럼 붙여 적어 주세요. 곱셈(2×9)이나 대분수도 읽지 않습니다. 풀이를 열면 숫자를 단계마다 확인할 수 있습니다.</p>
+<div id="exA"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0006-ai05-classic-ml.html">← 이전 (5장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../ai.html#scene=ai7_01">다음 (7장) →</a></nav>
+
+</main>
+
+<script>
+/* 인공지능 실험실 6 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;
+  var H=Math.round(W*(mob?(rm||r*1.3):r));var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:mob,col:COL(),fs:Math.max(11,Math.min(13,W/46))};}
+/* 숫자 모양 : − 는 긴 부호, 아주 작은 값이 0 으로 찍히지 않게, 큰 값은 10 의 거듭제곱으로 */
+var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function sciS(v){var e=Math.floor(Math.log(Math.abs(v))/Math.LN10),m=v/Math.pow(10,e);return (m.toFixed(2)+' × 10'+String(e).split('').map(function(c){return SUP[c];}).join('')).replace('-','−');}
+function fx(v,d){if(!isFinite(v))return '—';var s=(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−');}
+function fp(v,d){return v<0?'('+fx(v,d)+')':fx(v,d);}                       /* 식 속 음수는 괄호로 */
+function fL(v,d){if(!isFinite(v))return '—';var a=Math.abs(v);if(a<1e-9)return '0';if(a<1e-4)return sciS(v);return fx(v,d===undefined?4:d);}
+function grp(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function nice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function ceilNice(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e;}
+function tickLab(u){return String(Math.round(u*1000)/1000).replace('-','−');}
+/* 그래프 틀 : 눈금 글자는 틀 가장자리에 붙여 그린다 */
+function Plot(x,k,L,T,Wd,Ht,x0,x1,y0,y1,fs,xl,yl,o){o=o||{};
+  var P={L:L,T:T,W:Wd,H:Ht,X:function(t){return L+(t-x0)/(x1-x0)*Wd;},Y:function(v){return T+Ht-(v-y0)/(y1-y0)*Ht;}};
+  x.font=fs+'px '+FONT;x.textBaseline='alphabetic';x.lineWidth=1;
+  var sx=o.sx||nice((x1-x0)/Math.max(2,Math.floor(Wd/64))),sy=o.sy||nice((y1-y0)/Math.max(2,Math.floor(Ht/40))),i;
+  for(i=Math.ceil(x0/sx-1e-9);i<=Math.floor(x1/sx+1e-9);i++){var u=i*sx,px=P.X(u);x.strokeStyle=k.gr;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+Ht);x.stroke();x.fillStyle=k.soft;x.textAlign='center';x.fillText(tickLab(u),px,T+Ht+fs+4);}
+  for(i=Math.ceil(y0/sy-1e-9);i<=Math.floor(y1/sy+1e-9);i++){var w=i*sy,py=P.Y(w);x.strokeStyle=k.gr;x.beginPath();x.moveTo(L,py);x.lineTo(L+Wd,py);x.stroke();x.fillStyle=k.soft;x.textAlign='right';x.fillText(tickLab(w),L-6,py+fs*0.35);}
+  x.strokeStyle=k.ax;x.lineWidth=1.3;x.strokeRect(L,T,Wd,Ht);
+  x.fillStyle=k.soft;x.textAlign='right';x.fillText(xl,L+Wd,T+Ht+fs*2+8);x.textAlign='left';x.fillText(yl,L,T-6);
+  return P;}
+function clipTo(x,P){x.save();x.beginPath();x.rect(P.L,P.T,P.W,P.H);x.clip();}
+function lab(x,s,cx,y,W,col,al){x.fillStyle=col;x.textAlign='left';var w=x.measureText(s).width;var l=al==='l'?cx:al==='r'?cx-w:cx-w/2;l=Math.max(4,Math.min(W-4-w,l));x.fillText(s,l,y);}
+function dot(x,px,py,r,fill,stroke){x.fillStyle=fill;x.beginPath();x.arc(px,py,r,0,7);x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=1.5;x.stroke();}}
+function rgb(h){h=h.trim();return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
+function hexA(h,a){var c=rgb(h);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
+function mixA(h0,h1,t,a){var c0=rgb(h0),c1=rgb(h1);return 'rgba('+Math.round(c0[0]+(c1[0]-c0[0])*t)+','+Math.round(c0[1]+(c1[1]-c0[1])*t)+','+Math.round(c0[2]+(c1[2]-c0[2])*t)+','+a+')';}
+/* 직선 A·x₁ + B·x₂ + C = 0 을 평면 틀 안에서 긋는다 */
+function lineAt(x,P,A,B,C,x0,x1,y0,y1){
+  if(Math.abs(A)<1e-12&&Math.abs(B)<1e-12)return false;
+  x.beginPath();
+  if(Math.abs(B)>=Math.abs(A)){x.moveTo(P.X(x0),P.Y((-C-A*x0)/B));x.lineTo(P.X(x1),P.Y((-C-A*x1)/B));}
+  else{x.moveTo(P.X((-C-B*y0)/A),P.Y(y0));x.lineTo(P.X((-C-B*y1)/A),P.Y(y1));}
+  x.stroke();return true;}
+
+function sig(z){return 1/(1+Math.exp(-z));}
+function sp(z){return Math.max(z,0)+Math.log(1+Math.exp(-Math.abs(z)));}
+var PTS=[[0,0],[0,1],[1,0],[1,1]];
+var TG={AND:[0,0,0,1],OR:[0,1,1,1],XOR:[0,1,1,0]};
+
+/* ── 실험 1·2 : 뉴런 하나(계단) — 0.1 간격 막대는 정수(십분의 일 단위)로 셉니다 ── */
+function zt(W1,W2,B,p){return W1*p[0]+W2*p[1]+B;}
+function hitsOf(W1,W2,B,T){var c=0,i;for(i=0;i<4;i++){if((zt(W1,W2,B,PTS[i])>=0?1:0)===T[i])c++;}return c;}
+var GTOT=61*61*81;
+var GR=(function(){var r={},best3=[];['AND','OR','XOR'].forEach(function(n){var c=[0,0,0,0,0],T=TG[n],a,b,d,h;
+  for(a=-30;a<=30;a++)for(b=-30;b<=30;b++)for(d=-40;d<=40;d++){h=hitsOf(a,b,d,T);c[h]++;if(n==='XOR'&&h===3)best3.push([a,b,d]);}
+  r[n]=c;});
+  best3.sort(function(p,q){return (Math.abs(p[0])+Math.abs(p[1])+Math.abs(p[2]))-(Math.abs(q[0])+Math.abs(q[1])+Math.abs(q[2]));});
+  r.best3=best3.filter(function(q){return Math.abs(q[0])>=5&&Math.abs(q[1])>=5&&!(q[0]===10&&q[1]===10&&q[2]===-5);}).slice(0,6);return r;})();
+function bRange(T){var lo=null,hi=null,d;for(d=-40;d<=40;d++){if(hitsOf(10,10,d,T)===4){if(lo===null)lo=d;hi=d;}}return [lo,hi];}
+var BAND=bRange(TG.AND),BOR=bRange(TG.OR);
+var T1='AND',W10=[10,10,0],W20=[10,10,-5];
+(function(){
+  var h='<tr><th class="l">(x₁, x₂)</th><th>(0, 0)</th><th>(0, 1)</th><th>(1, 0)</th><th>(1, 1)</th></tr>';
+  [['AND',-1.5],['OR',-0.5]].forEach(function(r){var rowz='<tr><th class="l">'+r[0]+' · 가중합 z = x₁ + x₂ + ('+fx(r[1],1)+')</th>',rowy='<tr><th class="l">'+r[0]+' · 계단함수의 활성값 a</th>',i;
+    for(i=0;i<4;i++){var z=PTS[i][0]+PTS[i][1]+r[1];rowz+='<td>'+fx(z,1)+'</td>';rowy+='<td><b>'+(z>=0?1:0)+'</b></td>';}
+    h+=rowz+'</tr>'+rowy+'</tr>';});
+  rd('tbl1',h);
+  out('n1andlo',fx(BAND[0]/10,1));out('n1andhi',fx(BAND[1]/10,1));out('n1orlo',fx(BOR[0]/10,1));out('n1orhi',fx(BOR[1]/10,1));
+  out('n1gtot',grp(GTOT));out('n1gand',grp(GR.AND[4]));out('n1gor',grp(GR.OR[4]));
+  out('n2gtot',grp(GTOT));out('n2g4',grp(GR.XOR[4]));out('n2g3',grp(GR.XOR[3]));
+})();
+function drawGate(cid,rid,pre,T,showSum,defv,defMsg){
+  var W1=val(pre+'w1'),W2=val(pre+'w2'),B=val(pre+'b');
+  out(pre+'w1o',fx(W1/10,1));out(pre+'w2o',fx(W2/10,1));out(pre+'bo',fx(B/10,1));
+  var g=G(cid,0.62,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var side=Math.min(H-fs*2-34,W-70),L=Math.max(46,(W-side)/2),Tp=16;
+  var P=Plot(x,k,L,Tp,side,side,-0.5,1.5,-0.5,1.5,fs,'x₁','x₂',{sx:0.5,sy:0.5});
+  var i,j,st=0.05,w1=W1/10,w2=W2/10,b=B/10;
+  clipTo(x,P);
+  x.fillStyle=hexA(k.b,0.12);
+  for(i=-0.5;i<1.5-1e-9;i+=st)for(j=-0.5;j<1.5-1e-9;j+=st){if(W1*(i+st/2)+W2*(j+st/2)+B>=0)x.fillRect(P.X(i),P.Y(j+st),P.X(i+st)-P.X(i)+0.6,P.Y(j)-P.Y(j+st)+0.6);}
+  x.strokeStyle=k.f;x.lineWidth=2.6;x.setLineDash([7,5]);lineAt(x,P,w1,w2,b,-0.5,1.5,-0.5,1.5);x.setLineDash([]);
+  x.restore();
+  var c=0,rows='',zs=[];
+  for(i=0;i<4;i++){var z=zt(W1,W2,B,PTS[i]),y=z>=0?1:0,right=(y===T[i]);if(right)c++;zs.push(z);
+    var px=P.X(PTS[i][0]),py=P.Y(PTS[i][1]);
+    dot(x,px,py,8,T[i]?k.b:k.p,k.card);
+    if(!right){x.strokeStyle=k.r;x.lineWidth=2.4;x.beginPath();x.arc(px,py,13,0,7);x.stroke();}
+    x.font=fs+'px '+FONT;lab(x,'('+PTS[i][0]+', '+PTS[i][1]+')',px+(PTS[i][0]?-14:14),py-14,W,k.ink,PTS[i][0]?'r':'l');
+    rows+='<div class="row"><span>점 ('+PTS[i][0]+', '+PTS[i][1]+')</span><span>가중합 z = <b>'+fx(z/10,1)+'</b></span><span>a = <b>'+y+'</b></span><span>목표 <b>'+T[i]+'</b></span><span>'+ok(right)+'</span></div>';}
+  var isDef=(W1===defv[0]&&W2===defv[1]&&B===defv[2]);
+  var tail='';
+  if(showSum){var s1=zs[0]+zs[3],s2=zs[1]+zs[2];
+    tail='<div class="row"><span>z₀₀ + z₁₁ = <b>'+fx(s1/10,1)+'</b></span><span>z₀₁ + z₁₀ = <b>'+fx(s2/10,1)+'</b></span><span>'+(s1===s2?'두 합이 같습니다 (계산 점검 일치)':'두 합이 다릅니다')+'</span></div>'
+      +'<div class="row"><span>이 막대 범위의 '+grp(GTOT)+' 가지 조합 가운데 4 점을 모두 맞히는 것 <b>'+grp(GR.XOR[4])+'</b> 가지, 3 점을 맞히는 것 <b>'+grp(GR.XOR[3])+'</b> 가지</span></div>';}
+  else{tail='<div class="row"><span>w₁ = w₂ = 1 일 때 4 점을 모두 맞히는 b : AND 는 <b>'+fx(BAND[0]/10,1)+' ~ '+fx(BAND[1]/10,1)+'</b>, OR 는 <b>'+fx(BOR[0]/10,1)+' ~ '+fx(BOR[1]/10,1)+'</b></span></div>'
+      +'<div class="row"><span>이 막대 범위의 '+grp(GTOT)+' 가지 조합 가운데 지금 목표를 4 점 모두 맞히는 것 <b>'+grp(GR[T1][4])+'</b> 가지</span></div>';}
+  rd(rid,'<div class="row"><span>w₁ <b>'+fx(w1,1)+'</b></span><span>w₂ <b>'+fx(w2,1)+'</b></span><span>b <b>'+fx(b,1)+'</b></span><span>'+(isDef?defMsg[0]:defMsg[1])+'</span></div>'+rows
+    +'<div class="row"><span>맞힌 점 <b>'+c+'</b> / 4</span><span>'+(w1===0&&w2===0?'w₁ = w₂ = 0 이면 선이 없고 모든 점에 같은 답을 냅니다':'가중합 z = 0 인 선 : '+(w2!==0?'x₂ = '+fx(-w1/w2,2)+'·x₁ + '+fx(-b/w2,2):'x₁ = '+fx(-b/w1,2)))+'</span></div>'+tail);
+  return c;}
+function L1draw(){drawGate('cv1','r1','s1',TG[T1],false,W10,['지금 처음 값입니다','처음 값(1, 1, 0)에서 옮겨 놓은 값입니다']);}
+function L2draw(){drawGate('cv2','r2','s2',TG.XOR,true,W20,['지금 처음 값(OR 의 값)입니다','처음 값(1, 1, −0.5)에서 옮겨 놓은 값입니다']);}
+['s1w1','s1w2','s1b'].forEach(function(id){$(id).addEventListener('input',L1draw);});
+['s2w1','s2w2','s2b'].forEach(function(id){$(id).addEventListener('input',L2draw);});
+function setT1(n){T1=n;$('b1and').setAttribute('aria-pressed',n==='AND');$('b1or').setAttribute('aria-pressed',n==='OR');L1draw();}
+$('b1and').addEventListener('click',function(){setT1('AND');});$('b1or').addEventListener('click',function(){setT1('OR');});
+$('b1hand').addEventListener('click',function(){$('s1w1').value='10';$('s1w2').value='10';$('s1b').value=(T1==='AND'?'-15':'-5');L1draw();});
+$('b1rs').addEventListener('click',function(){$('s1w1').value='10';$('s1w2').value='10';$('s1b').value='0';L1draw();});
+var K3=0;
+$('b2three').addEventListener('click',function(){var q=GR.best3[K3%GR.best3.length];K3++;$('s2w1').value=String(q[0]);$('s2w2').value=String(q[1]);$('s2b').value=String(q[2]);L2draw();});
+$('b2rs').addEventListener('click',function(){$('s2w1').value='10';$('s2w2').value='10';$('s2b').value='-5';K3=0;L2draw();});
+
+/* ── 실험 3 : 활성함수의 값과 기울기(±0.001 로 잰 값) ── */
+var FN=[{n:'계단',f:function(z){return z>=0?1:0;},c:'ax'},{n:'시그모이드',f:sig,c:'d'},{n:'tanh',f:Math.tanh,c:'b'},{n:'ReLU',f:function(z){return z>=0?z:0;},c:'r'}];
+var HS=0.001;
+function slope(f,z){return (f(z+HS)-f(z-HS))/(2*HS);}
+(function(){
+  var w1=2,b1=1,w2=3,b2=-4,xs=[-1,0,1,2],h='<tr><th class="l">x</th>'+xs.map(function(v){return '<td>'+fx(v,0)+'</td>';}).join('')+'</tr>';
+  h+='<tr><th class="l">첫 뉴런 a = '+w1+'·x + '+b1+'</th>'+xs.map(function(v){return '<td>'+fx(w1*v+b1,0)+'</td>';}).join('')+'</tr>';
+  h+='<tr><th class="l">둘째 뉴런 z = '+w2+'·a − '+Math.abs(b2)+'</th>'+xs.map(function(v){return '<td>'+fx(w2*(w1*v+b1)+b2,0)+'</td>';}).join('')+'</tr>';
+  var A=w2*w1,Bc=w2*b1+b2;
+  h+='<tr><th class="l">한 직선 z = '+A+'·x − '+Math.abs(Bc)+'</th>'+xs.map(function(v){return '<td><b>'+fx(A*v+Bc,0)+'</b></td>';}).join('')+'</tr>';
+  rd('tbl3',h);
+  out('n3smax',fx(slope(sig,0),3));out('n3s6',fx(slope(sig,6),4));out('n3tmax',fx(slope(Math.tanh,0),3));
+})();
+var Z30=10;
+function L3draw(){
+  var v=val('s3z'),z=v/10;out('s3zo',fx(z,1));
+  var g=G('cv3',0.5,0.85),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var L=46,T=16,Wd=W-L-14,Ht=H-T-fs*2-18;
+  var P=Plot(x,k,L,T,Wd,Ht,-6,6,-1.25,1.5,fs,'가중합 z','활성값',{sx:2,sy:0.5});
+  clipTo(x,P);
+  FN.forEach(function(F,fi){x.strokeStyle=k[F.c];x.lineWidth=fi===0?2.2:2.6;x.beginPath();var u,first=true,prev=null;
+    for(u=-600;u<=600;u++){var zz=u/100,yy=F.f(zz);if(fi===0&&prev!==null&&Math.abs(yy-prev)>0.5){x.stroke();x.beginPath();first=true;}
+      if(first){x.moveTo(P.X(zz),P.Y(yy));first=false;}else x.lineTo(P.X(zz),P.Y(yy));prev=yy;}x.stroke();});
+  x.strokeStyle=k.ink;x.lineWidth=1;x.setLineDash([3,4]);x.beginPath();x.moveTo(P.X(z),P.T);x.lineTo(P.X(z),P.T+P.H);x.stroke();x.setLineDash([]);
+  x.restore();
+  var rows='<tr><th class="l">활성함수</th><th>활성값 a</th><th>기울기 (±0.001 로 잰 값)</th></tr>';
+  FN.forEach(function(F,fi){var y=F.f(z),s=slope(F.f,z),sT;
+    if(v===0&&F.n==='계단')sT='뛰어오름 (하나의 수로 말할 수 없음)';
+    else if(v===0&&F.n==='ReLU')sT='꺾임 (하나의 수로 말할 수 없음)';
+    else sT=fL(s,4);
+    dot(x,P.X(z),P.Y(Math.max(-1.2,Math.min(1.45,y))),[8,6.5,5,3.5][fi],k[F.c],k.card);
+    rows+='<tr><th class="l"><span class="sw" style="background:var(--'+(F.c==='ax'?'ax':F.c)+')"></span>'+F.n+'</th><td><b>'+fx(y,4)+'</b></td><td>'+sT+'</td></tr>';});
+  rd('r3','<div class="row"><span>z = <b>'+fx(z,1)+'</b></span><span>'+(v===Z30?'지금 처음 값입니다':'처음 값(1)에서 옮겨 놓은 z 입니다')+'</span></div><div class="tbwrap"><table class="mini">'+rows+'</table></div>');
+}
+$('s3z').addEventListener('input',L3draw);
+$('b3rs').addEventListener('click',function(){$('s3z').value=String(Z30);L3draw();});
+$('b3z0').addEventListener('click',function(){$('s3z').value='0';L3draw();});
+
+/* ── 실험 4 : 2-3-1 신경망의 순전파(사람이 정해 둔 예시 값) ── */
+var N1=[[0.8,-0.5],[-0.6,0.9],[0.4,0.7]],B1=[-0.2,0.1,-0.4],N2=[0.9,-0.8,0.6],B2=-0.1;
+function fwd4(x1,x2){var z=[],a=[],j,zo=B2;for(j=0;j<3;j++){z[j]=B1[j]+N1[j][0]*x1+N1[j][1]*x2;a[j]=sig(z[j]);zo+=N2[j]*a[j];}return {z:z,a:a,zo:zo,p:sig(zo)};}
+function nPar(sz){var w=0,b=0,i;for(i=0;i<sz.length-1;i++){w+=sz[i]*sz[i+1];b+=sz[i+1];}return {w:w,b:b,t:w+b};}
+var PR4=(function(){var lo=2,hi=-1,i,j;for(i=0;i<=20;i++)for(j=0;j<=20;j++){var p=fwd4(i/20,j/20).p;lo=Math.min(lo,p);hi=Math.max(hi,p);}return [lo,hi];})();
+(function(){
+  var a=nPar([2,3,1]),b=nPar([3,4,2]);
+  out('n4w1',String(2*3));out('n4w2',String(3*1));out('n4w',String(a.w));out('n4b',String(a.b));out('n4tot',String(a.t));
+  out('n4w342',String(b.w));out('n4b342',String(b.b));out('n4t342',String(b.t));
+  var W=[[1,2],[3,4]],xv=[5,6],h='<tr><th class="l">뉴런</th><th>가중치 둘</th><th>입력 (5, 6) 과 짝지어 곱해 더하기</th><th>가중합</th></tr>',r;
+  for(r=0;r<2;r++)h+='<tr><th class="l">뉴런 '+(r+1)+'</th><td>('+W[r][0]+', '+W[r][1]+')</td><td>'+W[r][0]+' × '+xv[0]+' + '+W[r][1]+' × '+xv[1]+'</td><td><b>'+(W[r][0]*xv[0]+W[r][1]*xv[1])+'</b></td></tr>';
+  rd('tbl4a',h);
+  var t='<tr><th class="l">뉴런</th><th>가중치 1</th><th>가중치 2</th><th>가중치 3</th><th>편향</th></tr>',j;
+  for(j=0;j<3;j++)t+='<tr><th class="l">은닉 '+(j+1)+'</th><td>'+fx(N1[j][0],1)+'</td><td>'+fx(N1[j][1],1)+'</td><td>—</td><td>'+fx(B1[j],1)+'</td></tr>';
+  t+='<tr><th class="l">출력</th><td>'+fx(N2[0],1)+'</td><td>'+fx(N2[1],1)+'</td><td>'+fx(N2[2],1)+'</td><td>'+fx(B2,1)+'</td></tr>';
+  rd('tbl4b',t);
+})();
+var X40=[20,0];
+function L4draw(){
+  var v1=val('s4x1'),v2=val('s4x2'),x1=v1/20,x2=v2/20;out('s4x1o',fx(x1,2));out('s4x2o',fx(x2,2));
+  var f=fwd4(x1,x2);
+  var g=G('cv4',0.5,0.85),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var cxs=[W*0.14,W*0.5,W*0.86],R=Math.max(17,Math.min(24,W/22));
+  var inY=[H*0.34,H*0.72],hY=[H*0.22,H*0.52,H*0.82],oY=[H*0.52];
+  x.font=fs+'px '+FONT;x.textAlign='center';x.fillStyle=k.soft;
+  x.fillText('입력층',cxs[0],fs+4);x.fillText('은닉층',cxs[1],fs+4);x.fillText('출력층',cxs[2],fs+4);
+  function edge(x0,y0,x1_,y1_,w){x.strokeStyle=w>=0?k.good:k.bad;x.lineWidth=0.8+Math.abs(w)*5;x.globalAlpha=0.75;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1_,y1_);x.stroke();x.globalAlpha=1;}
+  var i,j;
+  for(j=0;j<3;j++){for(i=0;i<2;i++)edge(cxs[0],inY[i],cxs[1],hY[j],N1[j][i]);edge(cxs[1],hY[j],cxs[2],oY[0],N2[j]);}
+  function node(cx,cy,v,txt,name){x.fillStyle=k.card;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.fillStyle=hexA(k.f,0.12+0.7*Math.max(0,Math.min(1,v)));x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+    x.strokeStyle=k.f;x.lineWidth=2;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+    x.fillStyle=k.ink;x.font='bold '+fs+'px '+FONT;x.textAlign='center';x.fillText(txt,cx,cy+fs*0.35);
+    x.font=fs+'px '+FONT;x.fillStyle=k.soft;x.fillText(name,cx,cy-R-5);}
+  node(cxs[0],inY[0],x1,fx(x1,2),'x₁');node(cxs[0],inY[1],x2,fx(x2,2),'x₂');
+  for(j=0;j<3;j++)node(cxs[1],hY[j],f.a[j],fx(f.a[j],3),'a'+['₁','₂','₃'][j]);
+  node(cxs[2],oY[0],f.p,fx(f.p,3),'p');
+  var rows='';
+  for(j=0;j<3;j++)rows+='<div class="row"><span>은닉 '+(j+1)+' : z = '+fp(B1[j],1)+' + '+fp(N1[j][0],1)+'·'+fx(x1,2)+' + '+fp(N1[j][1],1)+'·'+fx(x2,2)+' = <b>'+fx(f.z[j],3)+'</b></span><span>a = σ(z) = <b>'+fx(f.a[j],3)+'</b></span></div>';
+  rows+='<div class="row"><span>출력 : z = '+fp(B2,1)+' + '+fp(N2[0],1)+'·'+fx(f.a[0],3)+' + '+fp(N2[1],1)+'·'+fx(f.a[1],3)+' + '+fp(N2[2],1)+'·'+fx(f.a[2],3)+' = <b>'+fx(f.zo,3)+'</b></span><span>p = σ(z) = <b>'+fx(f.p,3)+'</b></span></div>';
+  var isDef=(v1===X40[0]&&v2===X40[1]);
+  rd('r4','<div class="row"><span>입력 (x₁, x₂) = (<b>'+fx(x1,2)+'</b>, <b>'+fx(x2,2)+'</b>)</span><span>'+(isDef?'지금 처음 값입니다':'처음 값(1, 0)에서 옮겨 놓은 입력입니다')+'</span></div>'+rows
+    +'<div class="row"><span>이 막대 범위 전체(0.05 간격)에서 p 는 <b>'+fx(PR4[0],3)+'</b> ~ <b>'+fx(PR4[1],3)+'</b> 사이입니다</span></div>');
+}
+['s4x1','s4x2'].forEach(function(id){$(id).addEventListener('input',L4draw);});
+$('b4rs').addEventListener('click',function(){$('s4x1').value=String(X40[0]);$('s4x2').value=String(X40[1]);L4draw();});
+
+/* ── 실험 5 : 사람이 정한 2-2-1 로 XOR (s 는 가중치 크기를 함께 키우는 수) ── */
+var LIN5=false,S50=10;
+function net5(s,lin,x1,x2){var z1=s*(x1+x2-0.5),z2=s*(x1+x2-1.5),a1=lin?z1:sig(z1),a2=lin?z2:sig(z2),zo=s*(a1-a2-0.5);return {a1:a1,a2:a2,zo:zo,p:sig(zo)};}
+function hits5(s,lin){var c=0,i;for(i=0;i<4;i++){if((net5(s,lin,PTS[i][0],PTS[i][1]).p>=0.5?1:0)===TG.XOR[i])c++;}return c;}
+var SMIN=(function(){var s;for(s=1;s<=20;s++)if(hits5(s,false)===4)return s;return null;})();
+var LINBEST=(function(){var s,m=0,pmin=2;for(s=1;s<=20;s++){m=Math.max(m,hits5(s,true));pmin=Math.min(pmin,net5(s,true,0,0).p);}return {hits:m,pmin:pmin};})();
+out('n5smin',String(SMIN));out('n5thr',fx(2*Math.log(3),3));
+function heat(x,P,fn,k,lo,hi,st){var i,j;for(i=lo;i<hi-1e-9;i+=st)for(j=lo;j<hi-1e-9;j+=st){var p=fn(i+st/2,j+st/2);x.fillStyle=mixA(k.p,k.b,p,0.34);x.fillRect(P.X(i),P.Y(j+st),P.X(i+st)-P.X(i)+0.6,P.Y(j)-P.Y(j+st)+0.6);}}
+function groupPts(list){var gs=[];list.forEach(function(q){var f=null;gs.forEach(function(g){if(Math.abs(g.u-q.u)<1e-9&&Math.abs(g.v-q.v)<1e-9)f=g;});if(f){f.names.push(q.name);f.wrong=f.wrong||q.wrong;if(f.t!==q.t)f.mixed=true;}else gs.push({u:q.u,v:q.v,t:q.t,wrong:q.wrong,names:[q.name]});});return gs;}
+function L5draw(){
+  var s=val('s5s'),lin=LIN5;out('s5so',String(s));
+  var g=G('cv5',0.62,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var side=Math.min(H-fs*2-34,W-70),L=Math.max(46,(W-side)/2),Tp=16;
+  var P=Plot(x,k,L,Tp,side,side,-0.5,1.5,-0.5,1.5,fs,'x₁','x₂',{sx:0.5,sy:0.5});
+  clipTo(x,P);heat(x,P,function(a,b){return net5(s,lin,a,b).p;},k,-0.5,1.5,0.04);
+  x.strokeStyle=k.f;x.lineWidth=2;x.setLineDash([7,5]);lineAt(x,P,1,1,-0.5,-0.5,1.5,-0.5,1.5);lineAt(x,P,1,1,-1.5,-0.5,1.5,-0.5,1.5);x.setLineDash([]);x.restore();
+  var i,c=0,tb='<tr><th class="l">점</th><th>a₁</th><th>a₂</th><th>p</th><th>답·목표</th></tr>',pts=[],pts2=[];
+  for(i=0;i<4;i++){var q=net5(s,lin,PTS[i][0],PTS[i][1]),ans=q.p>=0.5?1:0,right=(ans===TG.XOR[i]);if(right)c++;
+    tb+='<tr><th class="l">('+PTS[i][0]+', '+PTS[i][1]+')</th><td>'+fx(q.a1,3)+'</td><td>'+fx(q.a2,3)+'</td><td><b>'+fx(q.p,3)+'</b></td><td>'+ans+'·'+TG.XOR[i]+' '+ok(right)+'</td></tr>';
+    dot(x,P.X(PTS[i][0]),P.Y(PTS[i][1]),8,TG.XOR[i]?k.b:k.p,k.card);
+    if(!right){x.strokeStyle=k.r;x.lineWidth=2.4;x.beginPath();x.arc(P.X(PTS[i][0]),P.Y(PTS[i][1]),13,0,7);x.stroke();}
+    x.font=fs+'px '+FONT;lab(x,'('+PTS[i][0]+', '+PTS[i][1]+')',P.X(PTS[i][0])+(PTS[i][0]?-14:14),P.Y(PTS[i][1])-14,W,k.ink,PTS[i][0]?'r':'l');
+    pts.push({u:q.a1,v:q.a2,t:TG.XOR[i],wrong:!right,name:'('+PTS[i][0]+','+PTS[i][1]+')'});}
+  /* 은닉 활성값 평면 */
+  var g2=G('cv5b',0.62,0.95),x2=g2.x,k2=g2.col,W2=g2.W,H2=g2.H,fs2=g2.fs;
+  var us=pts.map(function(q){return q.u;}),vs=pts.map(function(q){return q.v;});
+  var u0=Math.min(-0.1,Math.min.apply(null,us)),u1=Math.max(1.1,Math.max.apply(null,us)),v0=Math.min(-0.1,Math.min.apply(null,vs)),v1=Math.max(1.1,Math.max.apply(null,vs));
+  var pu=(u1-u0)*0.08,pv=(v1-v0)*0.08;u0-=pu;u1+=pu;v0-=pv;v1+=pv;
+  var side2=Math.min(H2-fs2*2-34,W2-70),L2=Math.max(46,(W2-side2)/2);
+  var Q=Plot(x2,k2,L2,16,side2,side2,u0,u1,v0,v1,fs2,'a₁ (은닉 뉴런 1)','a₂ (은닉 뉴런 2)');
+  clipTo(x2,Q);x2.strokeStyle=k2.f;x2.lineWidth=2.4;x2.setLineDash([7,5]);lineAt(x2,Q,1,-1,-0.5,u0,u1,v0,v1);x2.setLineDash([]);x2.restore();
+  groupPts(pts).forEach(function(q){dot(x2,Q.X(q.u),Q.Y(q.v),8,q.mixed?k2.ax:(q.t?k2.b:k2.p),k2.card);
+    if(q.wrong){x2.strokeStyle=k2.r;x2.lineWidth=2.4;x2.beginPath();x2.arc(Q.X(q.u),Q.Y(q.v),13,0,7);x2.stroke();}
+    x2.font=fs2+'px '+FONT;lab(x2,q.names.join(' · '),Q.X(q.u),Q.Y(q.v)-15,W2,k2.ink,'c');});
+  var isDef=(s===S50&&!lin);
+  rd('r5','<div class="row"><span>가파름 s <b>'+s+'</b></span><span>은닉층 활성함수 <b>'+(lin?'없음 (가중합 그대로)':'시그모이드')+'</b></span><span>'+(isDef?'지금 처음 값입니다':'처음 값(s 10, 시그모이드)에서 옮겨 놓은 값입니다')+'</span></div>'
+    +'<div class="tbwrap"><table class="mini">'+tb+'</table></div>'
+    +'<div class="row"><span>맞힌 점 <b>'+c+'</b> / 4</span>'+(lin
+      ?'<span>활성함수 없음에서 s 를 1~20 훑었을 때 맞힌 점의 가장 큰 수 : <b>'+LINBEST.hits+'</b> (4 점을 맞히는 s 는 없습니다)</span></div>'
+        +'<div class="row"><span>네 점 모두 a₁ − a₂ = <b>'+fx(pts[0].u-pts[0].v,0)+'</b> (= s) 이므로 p = σ(s·(s − 0.5)) = <b>'+fx(net5(s,true,0,0).p,3)+'</b> 이고, s 1~20 에서 p 의 가장 작은 값은 <b>'+fx(LINBEST.pmin,3)+'</b> 라 답은 늘 1 입니다</span></div>'
+      :'<span>4 점을 모두 맞히는 가장 작은 s (시그모이드, s 를 1~20 훑음) : <b>'+SMIN+'</b></span></div>')
+    +'<div class="row"><span>가중치 : 은닉 1 은 w₁ = w₂ = '+s+', b = '+fx(-0.5*s,1)+' · 은닉 2 는 w₁ = w₂ = '+s+', b = '+fx(-1.5*s,1)+' · 출력은 '+s+'·a₁ + ('+(-s)+')·a₂ + ('+fx(-0.5*s,1)+')</span></div>');
+}
+$('s5s').addEventListener('input',L5draw);
+function setLin(v){LIN5=v;$('b5sig').setAttribute('aria-pressed',!v);$('b5lin').setAttribute('aria-pressed',v);L5draw();}
+$('b5sig').addEventListener('click',function(){setLin(false);});$('b5lin').addEventListener('click',function(){setLin(true);});
+$('b5rs').addEventListener('click',function(){$('s5s').value=String(S50);setLin(false);});
+
+/* ── 실험 6 : 0장의 한 걸음 규칙으로 2-2-1 학습 (파라미터 9 개, 평균 크로스엔트로피, 수치 기울기) ── */
+var NP=9,CAP=20000,EPS=0.001;
+var INIT={A:[0.5,-0.4,0.3,0.9,0.1,-0.2,0.6,-0.5,0],Z:[0,0,0,0,0,0,0,0,0],E:[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5],P:[0.51,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5]};
+var INAME={A:'흩뿌린 시작',Z:'모두 0',E:'모두 같은 값 0.5',P:'거의 같은 값 (w₁ 만 0.51)'};
+var ETAS=[0.1,0.3,1,2,3,5,8],E60=3;
+function fw6(q,x1,x2){var a1=sig(q[0]*x1+q[1]*x2+q[4]),a2=sig(q[2]*x1+q[3]*x2+q[5]);return sig(q[6]*a1+q[7]*a2+q[8]);}
+function lg6(q,x1,x2){var a1=sig(q[0]*x1+q[1]*x2+q[4]),a2=sig(q[2]*x1+q[3]*x2+q[5]);return q[6]*a1+q[7]*a2+q[8];}
+function loss6(q){var s=0,i;for(i=0;i<4;i++){var z=lg6(q,PTS[i][0],PTS[i][1]);s+=TG.XOR[i]?sp(-z):sp(z);}return s/4;}
+function hits6(q){var c=0,i;for(i=0;i<4;i++){var p=fw6(q,PTS[i][0],PTS[i][1]);if(Math.abs(p-0.5)>=1e-6&&(p>=0.5?1:0)===TG.XOR[i])c++;}return c;}
+function mk6(init,eta){var q=INIT[init].slice();return {init:init,eta:eta,q:q,n:0,hist:[loss6(q)],first:null};}
+function step6(S,n){var k,i;for(k=0;k<n&&S.n<CAP;k++){var g=[];for(i=0;i<NP;i++){var a=S.q.slice(),b=S.q.slice();a[i]=S.q[i]+EPS;b[i]=S.q[i]-EPS;g.push((loss6(a)-loss6(b))/(2*EPS));}
+  for(i=0;i<NP;i++)S.q[i]=S.q[i]-S.eta*g[i];S.n++;S.hist.push(loss6(S.q));if(S.first===null&&hits6(S.q)===4)S.first=S.n;}}
+function run6(init,eta,n){var S=mk6(init,eta);step6(S,n);return S;}
+function gmax6(q){var m=0,i;for(i=0;i<NP;i++){var a=q.slice(),b=q.slice();a[i]=q[i]+EPS;b[i]=q[i]-EPS;m=Math.max(m,Math.abs((loss6(a)-loss6(b))/(2*EPS)));}return m;}
+function gF(v){return v<1e-9?'0':sciS(v);}
+var R6=(function(){var A=run6('A',2,3000),A01=run6('A',0.1,20000),A8=run6('A',8,3000),Z=run6('Z',2,3000),E=run6('E',2,3000),P=run6('P',2,3000);
+  var A200=run6('A',2,200),A400=run6('A',2,400);
+  out('n6l100',fx(A.hist[100],4));out('n6l1000',fx(A.hist[1000],4));out('n6l3000',fx(A.hist[3000],4));out('n6first',String(A.first));
+  out('n6ln2a',fx(Math.LN2,3));out('n6ln2b',fx(Math.LN2,3));out('n6ln2c',fx(Math.LN2,3));out('n6psym0b',fx(0.01,2));out('n6s01',fx(A01.hist[3000],4));out('n6s8',fx(A8.hist[3000],4));out('n6z',fx(Z.hist[3000],4));out('n6e',fx(E.hist[3000],4));
+  out('n6g0',gF(gmax6(INIT.A)));out('n6sym200',fx(Math.max(Math.abs(A200.q[0]-A200.q[2]),Math.abs(A200.q[1]-A200.q[3]),Math.abs(A200.q[4]-A200.q[5])),1));out('n6g200',gF(gmax6(A200.q)));out('n6g400',gF(gmax6(A400.q)));out('n6gz',gF(gmax6(Z.q)));
+  out('n6s01first',String(A01.first));out('n6pfirst',String(P.first));out('n6psym0',fx(0.01,2));out('n6psym',fx(Math.max(Math.abs(P.q[0]-P.q[2]),Math.abs(P.q[1]-P.q[3]),Math.abs(P.q[4]-P.q[5])),1));out('n6e3',String(hits6(E.q)));
+  var p=nPar([2,2,1]);out('n6w',String(p.w));out('n6b',String(p.b));out('n6tot',String(p.t));out('n6tot2',String(p.t));out('n6cost',String(2*p.t));
+  return {A:A,A01:A01,A8:A8,Z:Z,E:E,P:P};})();
+var S6=mk6('A',ETAS[E60]);
+function reset6(){S6=mk6(S6.init,ETAS[val('s6e')]);L6draw();}
+function L6draw(){
+  var S=S6;out('s6eo',String(ETAS[val('s6e')]));
+  var g=G('cv6',0.62,0.95),x=g.x,k=g.col,W=g.W,H=g.H,fs=g.fs;
+  var side=Math.min(H-fs*2-34,W-70),L=Math.max(46,(W-side)/2),Tp=16;
+  var P=Plot(x,k,L,Tp,side,side,-0.5,1.5,-0.5,1.5,fs,'x₁','x₂',{sx:0.5,sy:0.5});
+  var q=S.q;
+  clipTo(x,P);heat(x,P,function(a,b){return fw6(q,a,b);},k,-0.5,1.5,0.04);
+  x.strokeStyle=k.f;x.lineWidth=2;x.setLineDash([7,5]);lineAt(x,P,q[0],q[1],q[4],-0.5,1.5,-0.5,1.5);lineAt(x,P,q[2],q[3],q[5],-0.5,1.5,-0.5,1.5);x.setLineDash([]);x.restore();
+  var i,rows='';
+  for(i=0;i<4;i++){var p=fw6(q,PTS[i][0],PTS[i][1]),right=(Math.abs(p-0.5)>=1e-6&&(p>=0.5?1:0)===TG.XOR[i]);
+    dot(x,P.X(PTS[i][0]),P.Y(PTS[i][1]),8,TG.XOR[i]?k.b:k.p,k.card);
+    if(!right){x.strokeStyle=k.r;x.lineWidth=2.4;x.beginPath();x.arc(P.X(PTS[i][0]),P.Y(PTS[i][1]),13,0,7);x.stroke();}
+    x.font=fs+'px '+FONT;lab(x,'('+PTS[i][0]+', '+PTS[i][1]+')',P.X(PTS[i][0])+(PTS[i][0]?-14:14),P.Y(PTS[i][1])-14,W,k.ink,PTS[i][0]?'r':'l');
+    rows+='<span>('+PTS[i][0]+', '+PTS[i][1]+') p = <b>'+fx(p,4)+'</b> '+ok(right)+'</span>';}
+  /* 손실 곡선 */
+  var g2=G('cv6b',0.42,0.7),x2=g2.x,k2=g2.col,W2=g2.W,H2=g2.H,fs2=g2.fs;
+  var L2=50,T2=16,Wd=W2-L2-14,Ht=H2-T2-fs2*2-18;
+  var xmax=Math.max(100,ceilNice(S.n)),lmax=0,j;
+  for(j=0;j<S.hist.length;j++)if(S.hist[j]>lmax)lmax=S.hist[j];
+  var ymax=Math.max(0.8,Math.ceil(lmax*10)/10);
+  var P2=Plot(x2,k2,L2,T2,Wd,Ht,0,xmax,0,ymax,fs2,'걸음 수','손실',{sy:ymax>1?0.5:0.2});
+  clipTo(x2,P2);
+  x2.setLineDash([5,5]);x2.strokeStyle=k2.d;x2.lineWidth=1.4;x2.beginPath();x2.moveTo(P2.L,P2.Y(Math.LN2));x2.lineTo(P2.L+P2.W,P2.Y(Math.LN2));x2.stroke();x2.setLineDash([]);
+  x2.strokeStyle=k2.f;x2.lineWidth=2.6;x2.beginPath();
+  var stp=Math.max(1,Math.floor(S.hist.length/600)),first=true;
+  for(j=0;j<S.hist.length;j+=stp){if(first){x2.moveTo(P2.X(j),P2.Y(S.hist[j]));first=false;}else x2.lineTo(P2.X(j),P2.Y(S.hist[j]));}
+  x2.lineTo(P2.X(S.hist.length-1),P2.Y(S.hist[S.hist.length-1]));x2.stroke();x2.restore();
+  dot(x2,P2.X(S.n),P2.Y(S.hist[S.n]),5.5,k2.r,k2.card);
+  x2.font=fs2+'px '+FONT;lab(x2,'점선 = ln 2 = '+fx(Math.LN2,3)+' (네 점 모두 0.5 로 답할 때의 손실)',P2.L+Wd-6,P2.Y(Math.LN2)-6,W2,k2.d,'r');
+  var hc=hits6(q),isDef=(S.init==='A'&&val('s6e')===E60);
+  var tb='<tr><th class="l">뉴런</th><th>가중치 1</th><th>가중치 2</th><th>편향</th></tr>'
+    +'<tr><th class="l">은닉 1</th><td>'+fL(q[0])+'</td><td>'+fL(q[1])+'</td><td>'+fL(q[4])+'</td></tr>'
+    +'<tr><th class="l">은닉 2</th><td>'+fL(q[2])+'</td><td>'+fL(q[3])+'</td><td>'+fL(q[5])+'</td></tr>'
+    +'<tr><th class="l">출력</th><td>'+fL(q[6])+'</td><td>'+fL(q[7])+'</td><td>'+fL(q[8])+'</td></tr>';
+  var sym=Math.max(Math.abs(q[0]-q[2]),Math.abs(q[1]-q[3]),Math.abs(q[4]-q[5]));
+  rd('r6','<div class="row"><span>시작 <b>'+INAME[S.init]+'</b></span><span>학습률 η <b>'+S.eta+'</b></span><span>걸음 <b>'+S.n+'</b> / '+CAP+'</span><span>'+(isDef?'처음 설정(흩뿌린 시작, η 2)입니다':'처음 설정(흩뿌린 시작, η 2)에서 바꾼 설정입니다')+'</span></div>'
+    +'<div class="row"><span>평균 크로스엔트로피 손실 <b>'+fL(S.hist[S.n])+'</b></span><span>맞힌 점 <b>'+hc+'</b> / 4</span><span>처음으로 4 점을 맞힌 걸음 <b>'+(S.first===null?'아직 없음':S.first)+'</b></span></div>'
+    +'<div class="row">'+rows+'</div>'
+    +'<div class="tbwrap"><table class="mini">'+tb+'</table></div>'
+    +'<div class="row"><span>두 은닉 뉴런 가중치의 가장 큰 차이 <b>'+fL(sym)+'</b></span><span>지금 자리의 기울기 중 가장 큰 값 <b>'+gF(gmax6(q))+'</b></span><span>지금까지 손실을 계산한 횟수 <b>'+grp(S.n*2*NP)+'</b> (한 걸음에 '+(2*NP)+' 번, 기울기 칸을 읽으려고 따로 잰 것은 넣지 않았습니다)</span></div>');
+  ['b6s1','b6s10','b6s100','b6s1000','b6s3000'].forEach(function(id){var n=+id.slice(3);$(id).disabled=(S.n+n>CAP);});
+}
+$('s6e').addEventListener('input',reset6);
+function setInit(n){S6=mk6(n,ETAS[val('s6e')]);['A','Z','E','P'].forEach(function(m){$('b6i'+m).setAttribute('aria-pressed',m===n);});L6draw();}
+$('b6iA').addEventListener('click',function(){setInit('A');});$('b6iZ').addEventListener('click',function(){setInit('Z');});$('b6iE').addEventListener('click',function(){setInit('E');});$('b6iP').addEventListener('click',function(){setInit('P');});
+[['b6s1',1],['b6s10',10],['b6s100',100],['b6s1000',1000],['b6s3000',3000]].forEach(function(r){$(r[0]).addEventListener('click',function(){step6(S6,r[1]);L6draw();});});
+$('b6rs').addEventListener('click',function(){S6=mk6(S6.init,ETAS[val('s6e')]);L6draw();});
+
+/* ── 연습 ── */
+var EXI={},EXN=0;
+function num(s){s=(s||'').replace(/[−–—]/g,'-').trim();if(s==='')return {err:'답을 적어 주세요.'};
+  if(/^[-+]?0x/i.test(s))return {err:'0x3 처럼 0x 로 시작하는 표기는 읽지 않습니다. 정수·소수·분수로 적어 주세요.'};
+  if(/[×*·]/.test(s)||/\d\s*x\s*\d/i.test(s))return {err:'곱셈 기호는 읽지 않습니다. 계산을 끝낸 수 하나로 적어 주세요(예: 2×9 대신 18).'};
+  if(/\d\s+\d/.test(s))return {err:'숫자 사이의 띄어쓰기를 빼 주세요.'};
+  s=s.replace(/\s+/g,'').replace(/÷/g,'/');
+  if(/(%|명|점|시간|개|번)$/.test(s))return {err:'단위는 쓰지 않고 숫자만 적어 주세요.'};
+  if(/,$/.test(s))return {err:'끝에 쉼표가 남아 있습니다. 쉼표는 소수점(1,5)으로만 읽으니 끝의 쉼표를 빼 주세요.'};
+  if(/^[-+]?[1-9]\d{0,2}(,\d{3})+$/.test(s))return {err:'쉼표 뒤가 세 자리면 천 단위 쉼표와 헷갈려 받지 않습니다. 1830 처럼 붙여 적어 주세요.'};
+  s=s.replace(/,/g,'.');
+  var m=s.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/);if(!m)return {err:'숫자(정수·소수·분수)로 적어 주세요.'};
+  var v=parseFloat(m[2]);if(m[3]!==undefined){var d=parseFloat(m[3]);if(!d)return {err:'분모가 0 이면 읽을 수 없습니다.'};v/=d;}
+  return {v:m[1]==='-'?-v:v};}
+function buildEx(box,items){var h='';items.forEach(function(it){EXN++;var id='ex'+EXN;it.id=id;it.no=EXN;EXI[id]=it;
+  h+='<div class="ex" id="'+id+'"><p><b>문제 '+EXN+'.</b> '+(it.ref?'<span class="where">('+it.ref+')</span> ':'')+it.q+'</p>';
+  if(it.k==='num')h+='<div class="exin"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'i" aria-label="문제 '+EXN+' 답"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';
+  else{var list=it.wrong.slice();list.splice(it.pos,0,it.right);h+='<div class="opts">'+list.map(function(o,j){return '<label><input type="radio" name="'+id+'" value="'+j+'"><span>'+o+'</span></label>';}).join('')+'</div><div class="exin"><button type="button" class="exchk" data-id="'+id+'">확인</button></div>';}
+  h+='<div class="fdb" id="'+id+'f" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><div>'+it.why+'</div></details></div>';});
+  $(box).innerHTML=h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.exchk');if(!b)return;var id=b.getAttribute('data-id'),it=EXI[id],f=$(id+'f');
+  if(it.k==='num'){var r=num($(id+'i').value);if(r.err){f.innerHTML=r.err;return;}
+    f.innerHTML=Math.abs(r.v-it.ans)<=(it.tol||0)+1e-9?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 단계를 견주어 보세요.';}
+  else{var ch=document.querySelector('input[name='+id+']:checked');if(!ch){f.innerHTML='보기를 하나 고르세요.';return;}
+    f.innerHTML=(+ch.value)===it.pos?'<span class="ok">✓ 맞습니다.</span> '+(it.okm||''):'<span class="no">✗ 아직 아닙니다.</span> 풀이를 열어 까닭을 견주어 보세요.';}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.classList.contains('sol')){var s=d.querySelector('summary');if(s)s.textContent=d.open?'풀이 가리기':'풀이 보기';}},true);
+
+(function(){
+  var A=[];
+  /* 1 · 가중합 */
+  (function(){var w1=1.5,w2=-2,b=1,x1=2,x2=3,z=w1*x1+w2*x2+b;
+    A.push({k:'num',ref:'§1',q:'뉴런의 가중치가 w₁ = '+fx(w1,1)+', w₂ = −2, 편향이 b = 1 입니다. 입력 (x₁, x₂) = ('+x1+', '+x2+') 일 때 가중합 z 는 얼마입니까?',ans:z,tol:0,
+      why:'z = w₁x₁ + w₂x₂ + b = '+fx(w1,1)+' × '+x1+' + (−2) × '+x2+' + 1 = '+fx(w1*x1,1)+' + ('+fx(w2*x2,0)+') + 1 = <b>'+fx(z,0)+'</b> 입니다. 계단함수는 z 가 0 보다 작으면 0 을 내므로 이 뉴런의 활성값 a 는 '+(z>=0?1:0)+' 입니다.',okm:'가중합은 입력마다 가중치를 곱해 더하고 편향을 얹은 값입니다.'});})();
+  /* 2 · XOR 불가 */
+  A.push({k:'mc',ref:'§2',q:'계단함수를 쓰는 뉴런 하나로 네 점 (0,0), (0,1), (1,0), (1,1) 을 모두 맞힐 수 <b>없는</b> 목표는 어느 것입니까?',right:'서로 다르면 1 (XOR)',wrong:['둘 다 1 일 때만 1 (AND)','하나라도 1 이면 1 (OR)','네 점 모두 0'],pos:3,
+    why:'AND 와 OR 는 §1 에서 만들었고, 네 점 모두 0 은 b 를 아주 작은 음수로 두면 됩니다. XOR 는 z₀₀ + z₁₁ 과 z₀₁ + z₁₀ 이 늘 같은 수라서, 앞쪽은 0 보다 작아야 하고 뒤쪽은 0 이상이어야 하는 모순이 생깁니다. 그래서 어떤 w₁, w₂, b 로도 안 됩니다.',okm:'선 하나로 갈리지 않는 목표입니다.'});
+  /* 3 · 활성함수 없이 이은 두 뉴런 */
+  (function(){var w1=0.5,b1=2,w2=4,b2=-1,A_=w2*w1,B_=w2*b1+b2;
+    A.push({k:'num',ref:'§3',q:'활성함수 없이 이은 두 뉴런이 있습니다. 첫 뉴런은 a = 0.5·x + 2, 둘째 뉴런은 가중합 z = 4·a − 1 을 그대로 내보냅니다. 이 둘을 합치면 z = A·x + B 인 직선 하나가 됩니다. B 는 얼마입니까?',ans:B_,tol:0,
+      why:'z = 4·(0.5·x + 2) − 1 = 2·x + 8 − 1 = '+fx(A_,0)+'·x + <b>'+fx(B_,0)+'</b> 입니다. 기울기 A = '+fx(A_,0)+' 은 두 가중치의 곱이고, 절편 B = '+fx(B_,0)+' 은 w₂b₁ + b₂ 입니다.',okm:'절편은 w₂b₁ + b₂ 입니다.'});})();
+  /* 4 · 기울기 비교 */
+  (function(){var zs=5,s1=slope(sig,zs),s2=slope(Math.tanh,zs);
+    A.push({k:'mc',ref:'§3',q:'가중합이 z = 5 일 때, 시그모이드와 tanh 가운데 기울기가 <b>더 작은</b> 것은 어느 것입니까? (실험 3 의 막대로 읽을 수 있습니다)',right:'tanh (약 '+fx(s2,4)+')',wrong:['시그모이드 (약 '+fx(s1,4)+')','둘이 같습니다','둘 다 정확히 0 입니다'],pos:1,
+      why:'z = 5 에서 잰 기울기는 시그모이드가 '+fx(s1,4)+', tanh 가 '+fx(s2,5)+' 입니다. 둘 다 0 에 가깝지만 0 은 아니고, tanh 쪽이 더 작습니다. 0 에서는 tanh 의 기울기(1)가 시그모이드(0.25)보다 크지만 양 끝에서는 더 빨리 0 에 다가갑니다.',okm:'양 끝에서 기울기가 거의 0 이 되는 것은 둘의 공통점입니다.'});})();
+  /* 5 · 파라미터 개수 */
+  (function(){var n=nPar([4,5,3]);
+    A.push({k:'num',ref:'§4',q:'입력 4 개, 은닉 뉴런 5 개, 출력 뉴런 3 개인 완전연결 신경망(4-5-3)의 파라미터(가중치와 편향을 모두 합친 수)는 몇 개입니까?',ans:n.t,tol:0,
+      why:'가중치는 4 × 5 + 5 × 3 = '+(4*5)+' + '+(5*3)+' = '+n.w+' 개이고, 편향은 뉴런마다 하나라 5 + 3 = '+n.b+' 개입니다. 합하면 '+n.w+' + '+n.b+' = <b>'+n.t+'</b> 개입니다. 입력에는 편향이 없습니다.',okm:'가중치는 층 사이마다 곱하고, 편향은 뉴런 수만큼입니다.'});})();
+  /* 6 · 시그모이드 뉴런 */
+  (function(){var z=2*1+(-1)*0+(-1),v=sig(z);
+    A.push({k:'num',ref:'§4',q:'은닉 뉴런 하나의 가중치가 (2, −1), 편향이 −1 이고 활성함수가 시그모이드입니다. 입력이 (x₁, x₂) = (1, 0) 일 때 활성값 a 는 얼마입니까? (소수 셋째 자리까지)',ans:v,tol:0.0006,
+      why:'가중합 z = 2 × 1 + (−1) × 0 + (−1) = <b>'+fx(z,0)+'</b> 이고, a = σ(z) = 1 ÷ (1 + e<sup>−'+fx(z,0)+'</sup>) = 1 ÷ (1 + '+fx(Math.exp(-z),4)+') = <b>'+fx(v,3)+'</b> 입니다.',okm:'가중합을 먼저 구하고 시그모이드에 넣습니다.'});})();
+  /* 7 · XOR 신경망 출력 */
+  (function(){var s=4,q=net5(s,false,0,1);
+    A.push({k:'num',ref:'§5',q:'§5 의 XOR 신경망(가파름 s = '+s+', 시그모이드)에 (x₁, x₂) = (0, 1) 을 넣으면 출력 p 는 얼마입니까? (소수 셋째 자리까지)',ans:q.p,tol:0.0006,
+      why:'x₁ + x₂ = 1 이므로 a₁ = σ('+s+' × (1 − 0.5)) = σ(2) = '+fx(q.a1,4)+', a₂ = σ('+s+' × (1 − 1.5)) = σ(−2) = '+fx(q.a2,4)+' 입니다. 출력의 가중합은 '+s+' × ('+fx(q.a1,4)+' − '+fx(q.a2,4)+' − 0.5) = '+fx(q.zo,4)+' 이고, p = σ('+fx(q.zo,4)+') = <b>'+fx(q.p,3)+'</b> 입니다. 0.5 보다 크니 답은 1 이고 XOR 의 목표와 같습니다.',okm:'은닉 둘을 먼저 구하고 출력에 넣습니다.'});})();
+  /* 8 · 같은 값 시작 */
+  A.push({k:'mc',ref:'§6',q:'XOR 신경망의 모든 가중치와 편향을 같은 값 0.5 로 시작해 학습시키면 4 점을 모두 맞히지 못합니다. 그 까닭으로 이 장이 보인 것은 어느 것입니까?',right:'두 은닉 뉴런이 늘 같은 값을 내서 하나인 것과 같아집니다',wrong:['학습률이 너무 커서 손실이 걸음마다 커지며 발산합니다','손실이 처음부터 0 이라 파라미터가 움직일 이유가 없습니다','출력 뉴런의 시그모이드가 계단함수로 바뀌어 기울기가 사라집니다'],pos:0,
+    why:'모두 같은 값으로 시작하면 두 은닉 뉴런의 기울기도 똑같아, 걸음마다 똑같이 움직입니다(실험 6 의 「가중치의 가장 큰 차이」 줄이 0 으로 남습니다). 그러면 은닉 뉴런이 하나인 신경망과 같아져 3 점까지만 맞힙니다. 손실은 '+fx(Math.LN2,3)+' 보다 낮게 내려가기는 하므로(약 '+fx(R6.E.hist[3000],2)+') 발산도, 처음부터 0 인 것도 아닙니다.',okm:'서로 다른 시작 값이 은닉 뉴런이 다른 일을 맡게 합니다.'});
+  /* 9 · 손실 계산 횟수 */
+  (function(){var n=nPar([2,3,1]).t;
+    A.push({k:'num',ref:'§6',q:'§4 의 2-3-1 신경망의 파라미터 모두를 0장의 수치 기울기로 한 걸음 고치려면 손실을 몇 번 계산해야 합니까? (파라미터마다 0.001 을 올린 손실과 내린 손실을 한 번씩 계산)',ans:2*n,tol:0,
+      why:'2-3-1 신경망의 파라미터는 '+n+' 개이고, 파라미터마다 손실을 두 번(올린 것, 내린 것) 계산하므로 '+n+' × 2 = <b>'+(2*n)+'</b> 번입니다. 한 걸음에 필요한 계산이 파라미터 수에 비례해 늘어납니다.',okm:'파라미터 수의 두 배입니다.'});})();
+  buildEx('exA',A);
+})();
+
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();L6draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.__ai06={GR:GR,BAND:BAND,BOR:BOR,SMIN:SMIN,R6:R6,net5:net5,hits5:hits5,run6:run6,fwd4:fwd4,slope:slope,FN:FN,nPar:nPar,get S6(){return S6;},PR4:PR4};
+})();
+</script>
+<script src="../../adp/tutor.js"></script>

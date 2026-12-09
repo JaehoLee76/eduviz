@@ -27,5 +27,9 @@ window.ADP_LABS = [
   { no:'0006', href:'labs/0006-ai05-classic-ml.html', part:'인공지능', type:'기초', order:'5장',
     title:'고전 알고리즘', sub:'이웃에게 묻고, 질문으로 가르고, 넓은 길을 내고, 묶고, 줄이기',
     desc:'k-NN·결정트리·SVM·k-평균·PCA 다섯 알고리즘을 같은 학생 자료로 돌려 보며, 방법마다 답을 찾는 길과 잘했는지 재는 자를 견줍니다.',
+    done:true },
+  { no:'0007', href:'labs/0007-ai06-neural-networks.html', part:'인공지능', type:'딥러닝', order:'6장',
+    title:'신경망 기초', sub:'뉴런 하나의 한계에서 층을 쌓아 XOR 를 풀기까지',
+    desc:'뉴런의 가중합과 계단함수로 AND·OR 를 만들고, 한 뉴런으로는 XOR 를 못 푸는 까닭을 식으로 보인 뒤, 활성함수의 필요, 층과 순전파, 사람이 정한 값과 0장의 한 걸음 규칙으로 찾은 값으로 XOR 를 푸는 과정을 따라갑니다.',
     done:true }
 ];

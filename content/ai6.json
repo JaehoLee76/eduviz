@@ -5,7 +5,17 @@
   "title": "퍼셉트론 — 가장 단순한 인공 뉴런",
   "narr": "신경망의 부품인 <b>인공 뉴런</b> 하나가 하는 일은 놀랍도록 단순합니다. 1) 입력 <b>x₁, x₂</b>에 각각 <b>가중치 w</b>를 곱해 더하고(<b>가중합 z = w₁x₁ + w₂x₂ + b</b>), 2) 그 합이 <b>문턱</b>을 넘으면 1, 못 넘으면 0을 내보냅니다(<b>계단함수</b>). 여기서 <b>b(편향)</b>가 바로 문턱을 옮기는 손잡이죠. 신기한 건, 같은 구조에서 <b>가중치와 편향만 바꾸면</b> 논리 게이트가 통째로 바뀐다는 점입니다 — b=−1.5면 둘 다 1일 때만 켜지는 <b>AND</b>, b=−0.5면 하나만 1이어도 켜지는 <b>OR</b>. 여기 가중치 1, 1과 편향 −1.5·−0.5는 사람이 정해 넣은 값입니다. 데이터와 손실로 이런 값을 자동으로 찾아가는 것이 ‘학습’이고, 그 방법은 7장(역전파·경사하강)에서 배웁니다. 슬라이더로 입력을 넣고, 화면을 탭해 AND↔OR을 오가며 가중합이 문턱을 넘는 순간을 직접 보세요.",
   "more": "<b>왜 ‘퍼셉트론’인가</b>: 1957년 프랭크 로젠블랫이 만든 이 모델은 최초로 ‘스스로 가중치를 조정해 배우는’ 기계였습니다. 생물 뉴런이 여러 신호를 모아 일정 자극을 넘으면 ‘발화’하는 모습을 그대로 본떴죠.\n\n<b>편향 b의 정체</b>: b는 ‘입력이 0이어도 더해지는 상수’ — 결국 활성화의 문턱을 −b로 옮기는 역할입니다. 자격시험에서는 ‘가중합 + 활성함수’라는 뉴런의 2단 구조와 편향의 의미가 단골 문항입니다.",
-  "more_en": "An artificial neuron does two things: compute a weighted sum z = w1x1 + w2x2 + b, then apply an activation (here a step function: 1 if z ≥ 0, else 0). The bias b shifts the threshold. Changing only the weights and bias turns the same neuron into an AND gate (b = −1.5) or an OR gate (b = −0.5)."
+  "more_en": "An artificial neuron does two things: compute a weighted sum z = w1x1 + w2x2 + b, then apply an activation (here a step function: 1 if z ≥ 0, else 0). The bias b shifts the threshold. Changing only the weights and bias turns the same neuron into an AND gate (b = −1.5) or an OR gate (b = −0.5).",
+  "xref": [
+   {
+    "href": "ailab/labs/0007-ai06-neural-networks.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "뉴런·활성함수·순전파·XOR",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai6_02": {
   "ch": "인공지능 제6장 · 딥러닝",
@@ -13,7 +23,17 @@
   "title": "활성함수 — 비선형이라는 마법",
   "narr": "뉴런의 가중합 뒤에 왜 굳이 함수를 하나 더 끼울까요? 답은 두 가지입니다. 하나, 활성함수가 없으면 층을 몇 개 쌓아도 결국 직선 하나가 되어 깊이가 의미 없습니다(아래 핵심 요약). 둘, 학습은 ‘가중치를 조금 바꾸면 출력이 얼마나 변하나’라는 기울기를 길잡이로 삼는데(7장), <b>계단함수</b>는 0과 1로 뚝 끊겨 거의 모든 곳에서 기울기가 0이라 길잡이가 없습니다. 그래서 기울기가 살아 있는 <b>활성함수</b>를 씁니다. <b>sigmoid</b>는 어떤 값이든 <b>0~1</b>로 눌러 ‘확률’처럼 만들고, <b>tanh</b>는 <b>−1~1</b>로 0을 중심으로 대칭이며, <b>ReLU</b>는 ‘음수면 0, 양수면 그대로’라는 단순함으로 깊은 망에서 가장 널리 쓰입니다(0에서 꺾인 점이 있지만 양수 쪽 기울기가 1이라 길잡이 구실을 합니다). 슬라이더로 입력 z를 움직이며 세 함수가 같은 z를 얼마나 다르게 변환하는지 비교해 보세요.",
   "more": "<b>비선형이 핵심인 이유</b>: 활성함수가 없으면(=선형이면) 층을 아무리 깊게 쌓아도 <b>전체가 다시 하나의 직선</b>으로 뭉개집니다 — 깊이가 무의미해지죠. 휘어진 활성함수가 끼어야 비로소 곡선·복잡한 경계를 그릴 수 있습니다. <b>ReLU의 승리</b>: sigmoid·tanh는 양 끝에서 기울기가 0에 가까워 깊은 망에서 <b>기울기 소실</b>(학습 때 앞쪽 층까지 전해지는 수정 신호가 거의 0으로 줄어드는 현상, 이유는 7.1·9.4에서 다룹니다)이 생깁니다. ReLU는 양수 구간 기울기가 항상 1이라 이 문제가 덜해 현대 딥러닝의 표준이 됐습니다. ‘활성함수 종류와 특성·기울기 소실’은 자격시험 핵심 주제입니다.",
-  "more_en": "Activation functions add non-linearity. sigmoid squashes any input to 0–1 (probability-like), tanh to −1–1 (zero-centered), ReLU outputs 0 for negatives and the input itself for positives. Without a non-linear activation, stacking layers collapses into a single linear map. ReLU avoids the vanishing-gradient problem of sigmoid/tanh and dominates modern deep nets."
+  "more_en": "Activation functions add non-linearity. sigmoid squashes any input to 0–1 (probability-like), tanh to −1–1 (zero-centered), ReLU outputs 0 for negatives and the input itself for positives. Without a non-linear activation, stacking layers collapses into a single linear map. ReLU avoids the vanishing-gradient problem of sigmoid/tanh and dominates modern deep nets.",
+  "xref": [
+   {
+    "href": "ailab/labs/0007-ai06-neural-networks.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "뉴런·활성함수·순전파·XOR",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai6_03": {
   "ch": "인공지능 제6장 · 딥러닝",
@@ -21,7 +41,17 @@
   "title": "다층 신경망 — 뉴런을 층층이 쌓다",
   "narr": "뉴런 하나는 직선 하나밖에 못 긋습니다. 그래서 여러 뉴런을 한 줄로 묶어 <b>층(layer)</b>을 만들고, 층을 겹겹이 쌓습니다 — <b>입력층 → 은닉층 → 출력층</b>. 한 층의 모든 출력이 다음 층 모든 뉴런의 입력으로 연결되고(완전연결), <b>연결선 하나마다 가중치 하나</b>가 붙습니다. 화면에서 선의 <b>굵기는 가중치의 크기</b>, <b>색은 부호</b>(초록=양, 빨강=음)를 나타냅니다. 신호가 입력에서 출력으로 한 방향으로 흐르는 점, 그리고 이 수많은 가중치 숫자의 묶음이 곧 신경망의 ‘지식’이라는 점을 눈에 새겨 두세요.",
   "more": "<b>가중치 개수 세기</b>: 입력 3·은닉 4·출력 2 구조라면 가중치는 (3×4) + (4×2) = 20개, 여기에 편향까지 더해집니다. 층이 깊어지고 넓어질수록 파라미터가 폭발적으로 늘죠 — 현대 LLM은 이 숫자가 <b>수십억~수조 개</b>입니다.\n\n<b>은닉층이 ‘은닉’인 이유</b>: 입력과 출력은 우리가 직접 주고받지만, 중간 층의 값은 망 스스로 만들어 쓰는 ‘내부 표현’이라 밖에서 안 보입니다 — 그래서 hidden(숨은) 층입니다. 층 수·뉴런 수는 사람이 정하는 <b>하이퍼파라미터</b>입니다.",
-  "more_en": "A single neuron only draws one line, so we group neurons into layers (input → hidden → output) and stack them. Every connection carries one weight; line thickness shows magnitude, color shows sign. Signals flow one way, input to output. The collection of all weights is the network's knowledge. A 3–4–2 net has 3×4 + 4×2 = 20 weights plus biases."
+  "more_en": "A single neuron only draws one line, so we group neurons into layers (input → hidden → output) and stack them. Every connection carries one weight; line thickness shows magnitude, color shows sign. Signals flow one way, input to output. The collection of all weights is the network's knowledge. A 3–4–2 net has 3×4 + 4×2 = 20 weights plus biases.",
+  "xref": [
+   {
+    "href": "ailab/labs/0007-ai06-neural-networks.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "뉴런·활성함수·순전파·XOR",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai6_04": {
   "ch": "인공지능 제6장 · 딥러닝",
@@ -29,7 +59,17 @@
   "title": "순전파 — 신호가 앞으로 흐르다",
   "narr": "<b>순전파(forward pass)</b>는 입력에서 출력까지 값이 한 방향으로 흘러가며 답을 계산하는 과정입니다. 규칙은 6.1의 뉴런 하나와 똑같습니다 — 각 뉴런이 <b>가중합 → 활성함수(sigmoid)</b>를 한 번씩 수행하고, 그 결과(활성값)가 다음 층의 입력이 됩니다. 슬라이더로 입력 x₁, x₂를 넣으면, 은닉층 세 뉴런 h₁·h₂·h₃이 각자 가중합을 sigmoid로 누른 값을 만들고, 출력 뉴런이 그 셋을 다시 가중합·활성해 최종 <b>ŷ</b>를 냅니다. 노드 안의 숫자와 밝기는 전부 <b>활성값</b>입니다. 화면 아래에 가중치·편향을 모두 적어 두었으니 h₂·h₃·ŷ도 손으로 검산해 볼 수 있습니다. 이 가중치는 학습된 값이 아니라 순전파를 보이려고 정해 둔 예시 숫자이고, 이 숫자를 손실로 고쳐 가는 일이 7장의 주제입니다 — 그러니 ŷ 자체에 뜻이 있다기보다 ‘입력 → 출력으로 계산이 흐르는 방식’을 보는 장면입니다. 입력을 바꿔 신호가 층층이 갱신되는 걸 보세요.",
   "more": "<b>행렬로 보면 한 줄</b>: 한 층의 계산은 <b>h = σ(W·x + b)</b>라는 식 하나로 씁니다. 여기서 W·x는 ‘뉴런마다 w₁x₁ + w₂x₂ 를 한꺼번에 계산하는’ 묶음 표기(행렬 곱)로 읽으면 충분합니다 — 화면 아래 h₁, h₂, h₃ 줄이 바로 그 세 개입니다. 층마다 이 식을 반복하면 순전파 전체가 되죠 — GPU가 행렬 곱을 병렬로 처리해 거대한 망도 순식간에 통과시킵니다.\n\n<b>학습과의 관계</b>: 순전파로 나온 출력 ŷ를 정답과 비교해 <b>손실</b>을 재고(1장), 그 오차를 거꾸로 흘려 가중치를 고치는 게 다음 장의 <b>역전파</b>입니다. 즉 ‘앞으로 계산 → 뒤로 수정’의 반복이 학습입니다.",
-  "more_en": "Forward propagation flows values from input to output. Each neuron does weighted sum → activation (sigmoid), and its output feeds the next layer. A whole layer is one matrix operation: h = σ(W·x + b). Repeating it layer by layer produces the final output ŷ. The activations shown are computed by actually running the forward pass with fixed weights."
+  "more_en": "Forward propagation flows values from input to output. Each neuron does weighted sum → activation (sigmoid), and its output feeds the next layer. A whole layer is one matrix operation: h = σ(W·x + b). Repeating it layer by layer produces the final output ŷ. The activations shown are computed by actually running the forward pass with fixed weights.",
+  "xref": [
+   {
+    "href": "ailab/labs/0007-ai06-neural-networks.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "뉴런·활성함수·순전파·XOR",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  },
  "ai6_05": {
   "ch": "인공지능 제6장 · 딥러닝",
@@ -41,6 +81,16 @@
   "problem": {
    "q": "단층 퍼셉트론이 XOR을 학습할 수 없는 근본 이유는?",
    "solution": "<b>XOR이 선형 분리 불가능(not linearly separable)하기 때문</b>입니다. 단층 퍼셉트론은 입력 공간을 직선(일반적으로 초평면) 하나로만 나눌 수 있는데, XOR의 두 ‘참’ 점과 두 ‘거짓’ 점은 어떤 직선으로도 갈라지지 않습니다. 은닉층을 추가해 비선형 경계를 만들면 해결됩니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "ailab/labs/0007-ai06-neural-networks.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "뉴런·활성함수·순전파·XOR",
+    "icon": "📖",
+    "track": "ai"
+   }
+  ]
  }
 }
