@@ -15,5 +15,9 @@ window.ADP_LABS = [
   { no:'0003', href:'labs/0003-py02-collections.html', part:'파이썬', type:'기초', order:'2장',
     title:'리스트·튜플·집합·딕셔너리', sub:'여러 값을 담는 상자',
     desc:'별칭과 복사, 중복 없애기, 키로 찾기, 컴프리헨션, 견준 횟수로 자료구조 고르기를 코드 한 줄씩 따라갑니다.',
+    done:true },
+  { no:'0004', href:'labs/0004-py03-control-functions.html', part:'파이썬', type:'기초', order:'3장',
+    title:'조건·반복·함수·람다', sub:'스스로 고르고 되풀이하고 이름을 붙입니다',
+    desc:'if·elif·else, for와 while, break·continue, 함수와 호출 상자, 지역·전역 이름과 기본값 함정, 람다와 map·filter·sorted를 코드 한 줄씩 따라갑니다.',
     done:true }
 ];

@@ -1,0 +1,1702 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>조건·반복·함수·람다 — 스스로 고르고 되풀이하고 이름을 붙입니다 · 3장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="if·elif·else, for와 while, break·continue, 함수와 호출 상자, 지역·전역 이름과 기본값 함정, 람다와 map·filter·sorted를 코드 한 줄씩 따라가며 배우는 파이썬 3장">
+<meta name="theme-color" content="#8a6400">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#12110b;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible,#c6:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+/* 1장 추가 */
+pre.res{margin-top:-.3rem;background:#12110b;border-color:#3a3620;color:#8fe3b5}
+pre.res::before{content:"실행하면";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+#v4,#v5,#v6{grid-template-columns:repeat(2,1fr)}
+#v1{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){#v1{grid-template-columns:repeat(2,1fr)}}
+.ctrl input[type=text]{min-height:44px;font-size:1rem;padding:.2rem .6rem;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;width:100%}
+#c4s{margin-top:.5rem;background:var(--card)}
+/* 3장 추가 */
+pre.res{margin-top:-.3rem;background:#12110b;border-color:#3a3620;color:#8fe3b5}
+pre.res::before{content:"실행하면";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+#c1:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible,#c6:focus-visible,#c7:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#v1k,#v5s,#v5b,#v7o{grid-template-columns:repeat(2,1fr)}
+#v4t{grid-template-columns:repeat(4,1fr)}
+#v6k{grid-template-columns:repeat(3,1fr)}
+@media(max-width:640px){#v4t,#v6k,#v7o{grid-template-columns:repeat(2,1fr)}}
+.libs.tog button{padding:.3rem .2rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.grid3 td,.grid3 th{text-align:center;min-width:2.5em}
+.grid3 td.l,.grid3 th.l{text-align:left}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 3장 · 조건·반복·함수·람다</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 3장 조건·반복·함수·람다</p>
+  <h1>프로그램이 스스로 고르고, 되풀이하고, 이름을 붙입니다</h1>
+  <p class="goal">지금까지의 코드는 위에서 아래로 모든 줄을 한 번씩 실행했습니다. 이 장은 그 틀을 깹니다. 점수에 따라 서로 다른 줄을 실행하려면 어떻게 할까요(§1)? 2장에서 리스트의 <code>in</code> 이 앞에서부터 값을 견준다고 했는데, 그 견주기를 우리 손으로 쓰면 어떤 모양일까요(§2)? 몇 번 돌지 미리 모르는 반복은 어떻게 쓸까요(§3)? 같은 계산을 이름 붙여 다시 쓰려면(§4), 함수 안에서 이름표를 붙이면 바깥 이름표는 어떻게 될까요(§5)? 마지막으로 이름도 없이 한 줄로 쓰는 함수는 언제 쓸까요(§6)?</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이렇게 보시면 됩니다.</b> 절마다 설명을 읽고, 실험 상자의 <b>「무엇을 볼까요」</b>를 먼저 읽은 다음 막대와 단추를 움직여 보세요. 막대를 움직이면 관련된 값이 모두 함께 바뀝니다. 궁금한 점이 생기면 <b>화면 위 막대의 「AI 질문」</b> 단추를 눌러 보세요. 이 편은 2장까지 읽으셨다면 따라올 수 있고, 필요한 수학은 사칙연산과 나머지(<code>%</code>)뿐입니다. 새 낱말은 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 <b class="term">이렇게 색을 입혀</b> 뜻을 적습니다.<br>
+  <b>읽기 전 약속.</b> 코드 상자의 줄은 위에서 아래로 한 줄씩 실행되고, 줄 번호가 실행 순서를 가리킵니다. 이 장부터는 줄이 건너뛰어지거나 같은 줄이 여러 번 실행되기도 하므로, 실험 1~3 의 아래 칸에는 <b>지금까지 실행한 줄의 순서</b>를 적어 둡니다. 함수를 부르는 실험 4~6 에는 줄 실행이 아닌 단계도 끼어듭니다. 호출 상자가 생기는 단계, 함수가 끝나 상자가 사라지는 단계, 부른 줄로 돌아와 값을 마무리하는 단계입니다. 그래서 이 세 실험은 단계마다 <b>방금 한 일</b>을 말로 적고, 「실행 단계」의 번호는 실행한 줄의 수가 아니라 화면이 바뀐 횟수입니다. 함수를 부르는 실험에서는 이름표 상자가 여러 개 쌓입니다. 맨 위가 함수 밖(전역)이고, 함수를 부를 때마다 그 아래에 새 상자가 하나 더 생깁니다.<br>
+  <b>학습 동선.</b> 앞 편은 <a href="./0003-py02-collections.html">2장</a>(리스트·집합·딕셔너리와 컴프리헨션, 값을 견준 횟수)이고, 이 장 다음은 <a href="../../python.html#scene=py4_01">4장</a>(클래스·모듈·가상환경)입니다. 2장의 <code>in</code>·컴프리헨션·별칭과 0장·1장의 들여쓰기·불리언을 알고 계시면 충분합니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">조건에 따라 실행할 줄을 고르는 <code>if</code>·<code>elif</code>·<code>else</code> 를 봅니다</td><td class="l">점수, if 묶음 고르기</td></tr>
+<tr><td>§2</td><td class="l">2장의 <code>in</code> 을 <code>for</code>·<code>if</code>·<code>break</code> 로 직접 풀어 씁니다</td><td class="l">찾는 값</td></tr>
+<tr><td>§3</td><td class="l">몇 번 돌지 모르는 반복 <code>while</code> 과 <code>continue</code> 를 봅니다</td><td class="l">합의 한계 limit</td></tr>
+<tr><td>§4</td><td class="l">함수를 만들고 부를 때 일어나는 일(매개변수·인자·반환값)을 봅니다</td><td class="l">a, b, 넘기는 방식, return/print</td></tr>
+<tr><td>§5</td><td class="l">함수 안팎의 이름표와 기본값 함정을 봅니다</td><td class="l">여섯 가지 짧은 프로그램</td></tr>
+<tr><td>§6</td><td class="l">이름 없는 한 줄 함수 <code>lambda</code> 와 <code>map</code>·<code>filter</code>·<code>sorted</code> 를 봅니다</td><td class="l">값의 개수 n, 하는 일</td></tr>
+<tr><td>§7</td><td class="l">처음 물음으로 돌아와 정리하고, 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>조건 — 참인 줄만 실행합니다</h2>
+<div class="bridge">2장 끝에서 컴프리헨션 맨 뒤의 <code>if</code> 를 「이 조건을 통과한 것만」으로만 읽었고, <code>if … else</code> 는 모양만 봐 두었습니다. 이 절이 그 약속을 지킵니다. 먼저 <code>if</code> 가 한 줄짜리 낱말이 아니라 줄들을 고르는 문장이라는 것부터 봅니다.</div>
+<p>점수를 받아 90 점 이상이면 A, 80 점 이상이면 B 를 내보내는 프로그램을 쓰려 합니다. 지금까지 아는 도구로는 막힙니다. 모든 줄이 반드시 한 번씩 실행되기 때문에, 점수가 85 일 때만 B 를 내보내는 줄을 「실행하지 않을 수 있는」 방법이 없습니다. 필요한 것은 <b>조건에 따라 줄을 고르는 문장</b>이고, 이것을 <b class="term">조건문</b>(if statement)이라 합니다. <code>if</code> 뒤에 <b class="term">조건</b>(참 또는 거짓이 되는 식)을 쓰고 콜론 <code>:</code> 을 붙인 다음, 조건이 참일 때만 실행할 줄들을 한 단계 들여써서 적습니다. 같은 들여쓰기로 묶인 줄들의 덩어리를 <b class="term">블록</b>(block)이라 합니다. 들여쓰기가 곧 문법이어서, 블록이 어디서 끝나는지는 들여쓰기가 줄어드는 자리가 정합니다.</p>
+<p>조건은 대개 값을 견주는 식입니다. 견주는 기호를 <b class="term">비교 연산자</b>라 하고, 결과는 1장에서 본 불리언(<code>True</code> 또는 <code>False</code>)입니다. 두 값이 같은지 묻는 <code>==</code> 는 이미 썼고, 나머지는 같은 모양입니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">기호</th><th class="l">뜻</th><th class="l">예</th><th class="l">값</th></tr>
+<tr><td class="l"><code>==</code> · <code>!=</code></td><td class="l">같다 · 다르다</td><td class="l"><code>7 == 7</code> · <code>7 != 7</code></td><td class="l"><span data-ev="7 == 7"></span> · <span data-ev="7 != 7"></span></td></tr>
+<tr><td class="l"><code>&lt;</code> · <code>&lt;=</code></td><td class="l">작다 · 작거나 같다</td><td class="l"><code>7 &lt; 7</code> · <code>7 &lt;= 7</code></td><td class="l"><span data-ev="7 &lt; 7"></span> · <span data-ev="7 &lt;= 7"></span></td></tr>
+<tr><td class="l"><code>&gt;</code> · <code>&gt;=</code></td><td class="l">크다 · 크거나 같다</td><td class="l"><code>7 &gt; 3</code> · <code>7 &gt;= 8</code></td><td class="l"><span data-ev="7 &gt; 3"></span> · <span data-ev="7 &gt;= 8"></span></td></tr>
+</table></div>
+<p>조건이 둘 이상 갈릴 때는 <code>elif</code>(else if 의 줄임, 「그렇지 않고 만약」)로 조건을 이어 붙이고, 어느 조건도 참이 아닐 때는 <code>else</code> 가 받습니다. 한 덩어리의 <code>if … elif … else</code> 는 <b>위에서부터 조건을 하나씩 검사하다가 처음으로 참인 블록 하나만 실행하고, 나머지는 건너뜁니다.</b></p>
+<pre class="run"><code>score = 85
+if score &gt;= 90:
+    print("A")
+elif score &gt;= 80:
+    print("B")
+else:
+    print("C 이하")</code></pre>
+<p>점수 85 는 첫 조건 <code>85 &gt;= 90</code> 이 거짓이라 건너뛰고, 둘째 조건 <code>85 &gt;= 80</code> 이 참이어서 <code>print("B")</code> 를 실행합니다. 이미 B 를 골랐으니 그 아래의 <code>elif score &gt;= 70</code> 은 검사하지 않고, 조건이 없는 <code>else</code> 도 건너뜁니다. 한 덩어리는 이렇게 하나만 고릅니다. 같은 일을 <code>if</code> 세 개로 따로 쓰면 어떻게 될까요? 따로 쓴 <code>if</code> 는 문장마다 새로 검사하므로 결과가 달라질 수 있습니다. 아래 상자에서 둘을 견주어 봅니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 한 덩어리의 if·elif·else 와, 따로 쓴 if 셋</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(점수 85, 한 덩어리)에서 <b>다음 ▸</b> 을 눌러 끝까지 갑니다. 실행한 줄의 순서가 1 → 2 → 4 → 5 → 10 이어서, 3번 줄(A)과 6·7번 줄(C)과 9번 줄(F)이 빠지고 5번 줄(B)만 실행됩니다. 읽기 칸의 「한 번도 실행하지 않는 줄」이 같은 줄을 알려 줍니다. 8번 줄 <code>else:</code> 는 조건이 없고 실행할 일도 없는 갈래 표시라서 이 목록에 세지 않습니다.</li>
+      <li>점수 막대를 90, 80, 70 의 앞뒤(89 와 90, 79 와 80, 69 와 70)로 움직이며 등급이 어디서 바뀌는지 봅니다.</li>
+      <li>「if 를 따로 셋」을 고르고 점수 85 로 끝까지 갑니다. 같은 점수인데 등급이 달라집니다. 실행한 줄의 순서에 어떤 줄이 더 들어갔는지 봅니다.</li>
+    </ol></div>
+  <canvas id="c1" tabindex="0" aria-label="왼쪽에 파이썬 코드, 오른쪽에 이름표 score 와 grade, 아래쪽에 출력 창을 그린 그림. 방금 실행한 줄이 강조됩니다."></canvas>
+  <div class="ctrl"><label for="s1">점수 score</label><input type="range" id="s1" min="0" max="100" step="1" value="85"><output id="s1o"></output></div>
+  <div class="libs" id="v1k" role="group" aria-label="조건을 쓰는 방식"></div>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+    <button type="button" id="rs1">처음 값으로 (점수 85, 한 덩어리)</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">「한 덩어리」는 위에서부터 검사해 처음 참인 블록 하나만 실행합니다. 「따로 셋」은 <code>grade = "F"</code> 로 시작해 if 가 참일 때마다 덮어쓰므로, 마지막으로 참이 된 if 의 등급이 남습니다. 문턱은 90·80·70 으로 고정입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 한 덩어리의 <code>elif</code> 는 위에서 처음 참인 블록에서 멈추어서, 점수가 높을수록 위에서 일찍 끝납니다. 따로 쓴 <code>if</code> 는 앞 문장이 참이었어도 다음 문장을 또 검사하므로, 85 점은 <code>&gt;= 80</code> 에서 B 가 되었다가 <code>&gt;= 70</code> 에서 다시 C 로 덮어써집니다. 「조건 사이에 서로 배타적인 관계가 있다」면 <code>elif</code> 로 이어 쓰고, 서로 무관한 검사라면 <code>if</code> 를 따로 씁니다.</p>
+<p>조건을 합칠 때는 <b class="term">논리 연산자</b> 셋을 씁니다. <code>and</code> 는 둘 다 참일 때, <code>or</code> 는 하나라도 참일 때, <code>not</code> 은 참과 거짓을 뒤집습니다. 윤년(2 월이 29 일까지 있는 해)의 규칙으로 써 봅니다. 4 로 나누어떨어지면 윤년인데, 100 으로 나누어떨어지는 해는 평년이고, 그중 400 으로 나누어떨어지는 해는 다시 윤년입니다.</p>
+<pre class="run"><code>for year in [1900, 2000, 2023, 2024]:
+    if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):
+        print(year, "윤년")
+    else:
+        print(year, "평년")</code></pre>
+<p>1900 은 4 로 나누어떨어지고 100 으로도 나누어떨어지지만 400 으로는 아니라서 평년이고, 2000 은 400 으로도 나누어떨어져 윤년입니다. 괄호는 <code>or</code> 부분을 한 덩어리로 묶어 먼저 계산하라는 표시입니다. 이 식에서는 괄호를 지워도 결과가 같습니다. 400 으로 나누어떨어지는 해는 반드시 4 로도 나누어떨어지기 때문입니다. 그래도 괄호를 쓰는 것은, 읽는 사람이 「<code>and</code> 가 <code>or</code> 보다 먼저 묶인다」는 약속을 외우지 않고도 식의 뜻을 바로 읽게 하려는 것입니다. 이 약속 때문에 괄호가 결과를 바꾸는 경우도 있습니다. 아래는 같은 세 값에 괄호만 다르게 친 두 줄입니다.</p>
+<pre class="run"><code>a = True
+b = False
+c = False
+print(a or b and c)
+print((a or b) and c)</code></pre>
+<p>첫 줄은 <code>b and c</code> 가 먼저 묶여 <code>a or False</code> 가 되므로 <code>True</code> 입니다. 둘째 줄은 괄호 안의 <code>a or b</code> 가 먼저 계산되어 <code>True and c</code> 가 되므로 <code>False</code> 입니다.</p>
+<p>조건 자리에는 불리언이 아닌 값도 올 수 있습니다. 파이썬은 값을 참·거짓으로 읽는 규칙을 정해 두었고, 이것은 <b>파이썬이 정한 약속</b>입니다. 비어 있거나 0 인 값과 <b class="term">None</b>(「값이 없음」을 나타내는 파이썬의 특별한 값)은 거짓으로 읽고, 그 밖의 값은 참으로 읽습니다. 「비어 있거나 0」에는 0 과 0.0, 빈 문자열 <code>""</code>, 빈 리스트 <code>[]</code>, 빈 튜플 <code>()</code>, 빈 집합 <code>set()</code>, 빈 딕셔너리 <code>{}</code> 가 들어갑니다. <code>bool(값)</code> 은 파이썬이 그 값을 참·거짓 중 어느 쪽으로 읽는지 <code>True</code> 나 <code>False</code> 로 보여 줍니다.</p>
+<pre class="run"><code>print(bool(0), bool(0.0), bool(""), bool([]), bool(()), bool(set()), bool({}), bool(None))
+print(bool(1), bool("a"), bool([0]), bool(-3), bool(0.5))</code></pre>
+<p>한 가지 더 짚습니다. 2장의 컴프리헨션 <code>[x if x % 2 == 0 else 0 for x in range(6)]</code> 의 <code>x if 조건 else 0</code> 은 위 문장 <code>if … else</code> 를 값 하나를 고르는 식으로 줄여 쓴 것입니다. 같은 결과를 문장으로 풀어 쓰면 다음과 같습니다.</p>
+<pre class="run"><code>result = []
+for x in range(6):
+    if x % 2 == 0:
+        result.append(x)
+    else:
+        result.append(0)
+print(result)
+print([x if x % 2 == 0 else 0 for x in range(6)])</code></pre>
+<p>두 출력이 같습니다. 컴프리헨션 맨 뒤에 붙는 <code>if</code>(거르기)는 <code>else</code> 없이 <code>append</code> 를 건너뛰는 것에 해당하고, 앞에 놓인 <code>x if … else 0</code> 은 어느 쪽이든 <code>append</code> 하되 무엇을 넣을지를 고르는 것입니다. 마지막으로 파이썬은 <code>0 &lt;= x &lt; 10</code> 처럼 비교를 이어 쓰는 것도 허용합니다. 아래는 실제 파이썬 3.11 에서 돌린 결과를 그대로 옮긴 것입니다. <code>0 &lt;= x &lt; 10</code> 은 <code>0 &lt;= x and x &lt; 10</code> 과 같은 뜻입니다.</p>
+<pre class="static"><code>x = 5
+print(0 &lt;= x &lt; 10)
+print(1 &lt; x &lt; 3)</code></pre>
+<pre class="res"><code>True
+False</code></pre>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>반복 — 2장의 <code>in</code> 을 손으로 풀어 쓰면</h2>
+<div class="bridge">2장 §6 에서 리스트의 <code>in</code> 은 앞에서부터 값을 하나씩 견주고, 견준 횟수는 찾은 자리 번호에 1 을 더한 값이라고 했습니다. 그 견주기를 우리가 쓴다면 어떤 코드일까요? §1 의 <code>if</code> 와 0장에서 본 <code>for</code> 를 합치면 됩니다.</div>
+<p>0장에서 <code>for</code> 는 값들을 하나씩 꺼내며 들여쓴 줄을 되풀이했습니다. 구조를 이름 붙여 정리합니다. <code>for 이름 in 값들:</code> 에서 <b class="term">반복 변수</b>(<code>for</code> 바로 뒤의 이름)는 한 바퀴마다 다음 값에 붙고, 들여쓴 블록은 값들의 개수만큼 실행됩니다. 값들은 리스트·문자열·딕셔너리 같은 2장의 상자일 수도 있고, 0장의 <code>range</code> 일 수도 있습니다. <code>range(시작, 끝, 걸음)</code> 은 시작에서 출발해 걸음씩 더해 가며 값을 내놓다가, 다음 값이 끝에 이르거나 끝을 넘으면 그 값은 내놓지 않고 멈춥니다. 그래서 끝 값은 포함되지 않습니다.</p>
+<pre class="run"><code>for i in range(2, 10, 3):
+    print(i)</code></pre>
+<p>2, 5, 8 을 내보냅니다. 8 에 걸음 3 을 더한 11 은 끝 10 을 넘으므로 내놓지 않고 멈춥니다.</p>
+<p>이제 <code>in</code> 을 풀어 씁니다. 막히는 곳이 있습니다. <code>for</code> 는 값들을 끝까지 다 꺼내 돌지만, 찾는 값을 만나면 더 볼 필요가 없습니다. 반복을 중간에 끝내는 줄이 필요하고, 그것이 <b class="term">break</b> 입니다. <code>break</code> 를 실행하면 가장 안쪽 반복이 그 자리에서 끝나고 반복문 다음 줄로 넘어갑니다. 아래 상자의 코드는 2장의 <code>target in ids</code> 를 <code>for</code> + <code>if</code> + <code>break</code> 로 쓴 것이고, <code>count</code> 가 견준 횟수입니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 2 · <code>in</code> 을 for·if·break 로 풀어 쓰고 견준 횟수를 세기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(맨 뒤의 값 14)에서 끝까지 갑니다. 반복문의 6번 줄이 여덟 번 실행되고 <code>count</code> 가 8 이 됩니다. 읽기 칸의 견준 횟수가 2장의 규칙(찾은 자리 번호 + 1)과 같은지 ✓ 를 봅니다.</li>
+      <li>「맨 앞의 값」을 고르고 끝까지 갑니다. 첫 바퀴에서 바로 <code>break</code> 가 실행되고 <code>count</code> 는 1 입니다.</li>
+      <li>「목록에 없는 값」을 고릅니다. <code>break</code> 가 한 번도 실행되지 않고 <code>count</code> 가 목록 크기 8 이 됩니다.</li>
+    </ol></div>
+  <canvas id="c4" tabindex="0" aria-label="왼쪽에 파이썬 코드 열 줄, 오른쪽에 이름표 ids, target, count, found, v 와 값, 아래쪽에 출력 창을 그린 그림. 방금 실행한 줄이 강조됩니다."></canvas>
+  <div class="libs" id="v4t" role="group" aria-label="찾는 값"></div>
+  <div class="btns">
+    <button type="button" id="p4b">◂ 이전</button>
+    <button type="button" id="p4n">다음 ▸</button>
+    <button type="button" id="p4z">⏮ 처음으로</button>
+    <button type="button" id="p4e">끝으로 ⏭</button>
+    <button type="button" id="rs4">처음 값으로 (맨 뒤의 값)</button>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">목록은 서로 다른 정수 여덟 개로 고정입니다. 「견준 횟수」는 <code>v == target</code> 을 실행한 횟수이고 코드의 <code>count</code> 와 같습니다. 이 값이 찾은 자리 번호 + 1 인지가 기준이고, 같으면 ✓ 입니다.</p>
+</div>
+
+<p>결과는 2장에서 센 것과 같습니다. 리스트의 <code>in</code> 이 앞에서부터 견준다는 말은 실제로 이런 <code>for</code> 와 <code>if</code> 와 <code>break</code> 의 모양이라는 뜻이고, 그래서 값이 뒤에 있거나 없으면 바퀴 수가 목록 크기까지 늘어납니다. <code>break</code> 가 없다면 값을 찾은 뒤에도 끝까지 돌 것입니다. 한 가지 약속도 짚습니다. 반복이 끝난 뒤에도 반복 변수 <code>v</code> 는 마지막으로 붙은 값을 그대로 가지고 있습니다(실험의 이름표 칸에서 확인하세요). 반복이 끝난 뒤에도 이름이 남는 이유는 §5 의 「이름이 사는 곳」 끝에서 규칙과 함께 확인합니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>while — 몇 번 돌지 모르는 반복</h2>
+<div class="bridge">§2 의 <code>for</code> 는 값들이 이미 있고 그 개수만큼 돕니다. 이번에는 돌기 전에는 횟수를 알 수 없는 일을 합니다.</div>
+<p>1 부터 시작하는 홀수 1, 3, 5, … 를 차례로 더해 가다가 합이 30 을 넘으면 멈추려 합니다. 몇 번째에서 넘는지는 더해 보기 전에는 모릅니다. 값들의 목록이 없으니 <code>for</code> 로는 쓰기 어렵습니다. 이럴 때 쓰는 것이 <b class="term">while 문</b>입니다. <code>while 조건:</code> 은 조건이 참인 동안 블록을 되풀이하고, 조건은 한 바퀴를 시작하기 전에 매번 다시 검사합니다. 조건이 처음부터 거짓이면 블록은 한 번도 실행되지 않습니다.</p>
+<pre class="run"><code>n = 3
+while n &gt; 0:
+    print(n)
+    n -= 1
+print("끝")</code></pre>
+<p>이 반복에는 위험이 하나 있습니다. 블록 안에서 조건을 거짓으로 만들 일이 없으면 영원히 돕니다. 위 코드에서 <code>n -= 1</code> 줄을 지우면 <code>n</code> 이 3 에서 변하지 않아 끝나지 않습니다. 그래서 <code>while</code> 을 쓸 때는 <b>한 바퀴마다 조건이 거짓에 가까워지는지</b> 먼저 확인합니다. 조건을 <code>True</code> 로 두고 <code>break</code> 로만 나오는 <code>while True:</code> 도 흔한 모양입니다. 한 바퀴를 중간에 접고 다음 바퀴로 넘어가는 줄도 있습니다. 이것이 <b class="term">continue</b> 이고, 실행하면 블록의 남은 줄을 건너뛰고 조건 검사(<code>while True:</code> 에서는 블록의 맨 위)로 돌아갑니다.</p>
+<p>아래 상자는 홀수만 더하는 프로그램입니다. 5번 줄에서 <code>n</code> 이 1 씩 커지고, 짝수는 <code>continue</code> 로 건너뛰고, 홀수만 <code>total</code> 에 더하다가 합이 <code>limit</code> 를 넘으면 <code>break</code> 합니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 홀수를 더하다가 limit 를 넘으면 멈추기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(limit 30)에서 끝까지 갑니다. 아래 표에 바퀴마다 n 과 한 일이 한 줄씩 쌓이고, 짝수 바퀴는 <code>continue</code> 로 끝납니다.</li>
+      <li>끝에서 <code>total</code> 이 36 이고, 쓴 홀수가 여섯 개이며 6 × 6 = 36 인지 읽기 칸의 ✓ 를 봅니다. 홀수 k 개의 합이 k × k 이기 때문입니다.</li>
+      <li>limit 를 1, 15, 60 으로 바꿔 봅니다. 바퀴 수와 쓴 홀수의 개수가 어떻게 달라지는지 표의 줄 수로 읽습니다.</li>
+    </ol></div>
+  <canvas id="c3" tabindex="0" aria-label="왼쪽에 파이썬 코드 열한 줄, 오른쪽에 이름표 limit, total, n 과 값, 아래쪽에 출력 창을 그린 그림. 방금 실행한 줄이 강조됩니다."></canvas>
+  <div class="ctrl"><label for="s3">합의 한계 limit</label><input type="range" id="s3" min="1" max="60" step="1" value="30"><output id="s3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3b">◂ 이전</button>
+    <button type="button" id="p3n">다음 ▸</button>
+    <button type="button" id="p3z">⏮ 처음으로</button>
+    <button type="button" id="p3e">끝으로 ⏭</button>
+    <button type="button" id="rs3">처음 값으로 (limit 30)</button>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">표의 한 줄이 한 바퀴입니다. 「한 일」은 그 바퀴에서 실제로 실행된 <code>continue</code>·덧셈·<code>break</code> 를 코드 줄 번호에서 읽은 것이고, total 칸은 그 바퀴가 끝났을 때의 값입니다.</p>
+</div>
+
+<p>이 코드는 <code>while True:</code> 로 시작해 합이 limit 를 넘으면 <code>break</code> 로 나옵니다. 같은 일을 <code>while total &lt;= limit:</code> 으로 조건을 위로 올려 쓸 수도 있고, 어느 쪽이 읽기 쉬운지는 상황에 따라 다릅니다. §2 의 <code>for</code> 와 이 절의 <code>while</code> 은 이렇게 구분합니다. 값들의 목록이 이미 있고 하나씩 처리하면 <code>for</code>, 횟수를 미리 모르고 조건이 거짓이 될 때까지 되풀이하면 <code>while</code> 입니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>함수 — 계산에 이름을 붙이고 부릅니다</h2>
+<div class="bridge">0장부터 <code>print</code>·<code>len</code>·<code>range</code> 같은 함수를 불러 쓰기만 했습니다. 이제 우리가 직접 함수를 만들고, 부를 때 무슨 일이 일어나는지 한 줄씩 따라갑니다.</div>
+<p>두 수를 더하는 계산을 코드 여러 곳에서 써야 한다면 어떻게 할까요? 같은 줄을 복사해 붙이면 고칠 때 모든 곳을 찾아야 합니다. 그래서 계산에 이름을 붙여 한 곳에 적고, 필요할 때 이름으로 부릅니다. 이것이 함수를 만드는 일이고, <code>def</code> 로 시작합니다. <code>def add(a, b):</code> 에서 괄호 안의 <code>a</code>, <code>b</code> 는 함수가 받을 값에 붙이는 이름이고 <b class="term">매개변수</b>(parameter)라 합니다. 함수를 부를 때 괄호 안에 넣어 실제로 건네는 값은 <b class="term">인자</b>(argument)입니다. 함수가 일을 마치고 부른 쪽에 돌려주는 값은 <b class="term">반환값</b>(return value)이고, <code>return</code> 으로 정합니다. 함수를 쓰는 일을 <b class="term">호출</b>이라 합니다.</p>
+<p>호출하면 파이썬은 <b class="term">호출 상자</b>(frame) 하나를 새로 만듭니다. 호출 상자는 그 호출만의 이름표 묶음이고, 매개변수 이름표가 여기에 붙고(인자가 값이 됩니다), 함수 안에서 새로 붙이는 이름표도 여기에 붙습니다. 함수가 끝나면 상자는 없어집니다. 아래 실험 그림의 오른쪽에서 <b>전역 상자</b> 아래에 호출 상자가 생겼다 사라지는 것을 봅니다.</p>
+<pre class="run"><code>def add(a, b=10):
+    total = a + b
+    return total
+
+print(add(3, 4))
+print(add(3))
+print(add(b=1, a=2))</code></pre>
+<p>둘째 호출 <code>add(3)</code> 은 인자가 하나뿐이라 <code>b</code> 는 정의할 때 적어 둔 <b class="term">기본값</b> 10 을 씁니다. 셋째 호출처럼 <code>b=1</code> 하고 이름을 붙여 건네면 순서와 상관없이 그 이름의 매개변수에 들어갑니다. 인자가 모자라거나 남으면 오류가 납니다.</p>
+<pre class="run"><code>def add(a, b=10):
+    return a + b
+
+print(add())</code></pre>
+<p>또 하나 흔한 막힘이 있습니다. 함수가 값을 <b>돌려주는</b> 것과 <b>출력하는</b> 것은 다릅니다. <code>return</code> 이 없는 함수는 §1 에서 본 「값이 없음」의 값 <code>None</code> 을 돌려줍니다. 아래에서 첫 줄의 6 은 함수 안의 <code>print</code> 가 내보낸 것이고, 둘째 줄의 <code>None</code> 은 그 함수가 돌려준 값을 <code>print</code> 한 것입니다.</p>
+<pre class="run"><code>def show(a, b):
+    print(a + b)
+
+x = show(2, 4)
+print(x)</code></pre>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 4 · 함수를 부르면 상자가 생기고, return 하면 값이 돌아갑니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(<code>add(3, 4)</code>, <code>return</code>)에서 <b>다음 ▸</b> 을 한 번씩 누릅니다. 1번 줄(<code>def</code>)은 함수를 만들 뿐 아무것도 계산하지 않고, 4번 줄에서 호출하면 호출 상자가 생기며 a 와 b 에 인자가 붙습니다.</li>
+      <li>2번 줄 뒤에 상자 안의 <code>total</code>, 3번 줄에서 「돌려줄 값」이 나타나고, 상자가 사라지면서 값이 <code>x</code> 에 붙습니다.</li>
+      <li>「<code>add(a)</code> 기본값」을 고르고 b 가 10 이 되는 것을 봅니다. 「<code>print(total)</code>」를 고르면 <code>x</code> 가 <code>None</code> 이 되고 출력 창에는 합이 한 번 더 나옵니다.</li>
+      <li>a·b 막대를 움직여 읽기 칸의 합이 인자로 계산한 값과 같은지 ✓ 를 봅니다.</li>
+    </ol></div>
+  <canvas id="c5" tabindex="0" aria-label="왼쪽에 파이썬 코드 다섯 줄, 오른쪽에 전역 상자와 호출 상자의 이름표와 값, 아래쪽에 출력 창을 그린 그림. 방금 실행한 줄이 강조됩니다."></canvas>
+  <div class="ctrl"><label for="a5">a (인자)</label><input type="range" id="a5" min="-9" max="9" step="1" value="3"><output id="a5o"></output></div>
+  <div class="ctrl"><label for="b5">b (인자)</label><input type="range" id="b5" min="-9" max="9" step="1" value="4"><output id="b5o"></output></div>
+  <div class="libs" id="v5s" role="group" aria-label="4번 줄: 인자를 넘기는 방식"></div>
+  <div class="libs" id="v5b" role="group" aria-label="3번 줄: 함수가 하는 일"></div>
+  <div class="btns">
+    <button type="button" id="p5b">◂ 이전</button>
+    <button type="button" id="p5n">다음 ▸</button>
+    <button type="button" id="p5z">⏮ 처음으로</button>
+    <button type="button" id="p5e">끝으로 ⏭</button>
+    <button type="button" id="rs5">처음 값으로 (a 3, b 4, 두 인자, return)</button>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">「<code>add(a)</code>」를 고르면 b 는 기본값 10 으로 정해지고 b 막대는 쓰이지 않습니다. 호출 상자는 함수가 실행되는 동안에만 보입니다. 단계 안내의 「돌려줄 값」은 <code>return</code> 이 실행된 직후 상자 안에 보이는 값입니다.</p>
+</div>
+
+<p>실험에서 확인한 것입니다. 호출 상자의 <code>a</code> 와 <code>b</code> 는 인자로 건넨 값이 붙은 <b>이 호출만의</b> 이름표라서, 전역에는 <code>a</code>·<code>b</code> 라는 이름표가 없습니다. <code>return</code> 을 만나면 그 자리에서 함수가 끝나 호출 상자가 사라지고, 돌려준 값이 호출한 자리(<code>add(...)</code>)의 값이 되어 <code>x</code> 에 붙습니다. <code>return</code> 이 없으면 <code>None</code> 이 돌아옵니다. 값을 여러 개 돌려주고 싶다면 쉼표로 적습니다. 파이썬은 이것을 2장의 튜플 하나로 돌려주고, 받는 쪽에서 풀어 담기로 받습니다.</p>
+<pre class="run"><code>def minmax(xs):
+    return min(xs), max(xs)
+
+lo, hi = minmax([4, 9, 2])
+print(lo, hi)
+print(minmax([4, 9, 2]))</code></pre>
+<p>매개변수 개수를 미리 정하지 않는 <code>*args</code>(남는 인자를 튜플로)와 <code>**kwargs</code>(이름 붙은 남는 인자를 딕셔너리로)도 있습니다. 아래는 실제 파이썬 3.11 에서 돌린 출력을 그대로 옮긴 것입니다.</p>
+<pre class="static"><code>def total(*args, **kwargs):
+    print(args, kwargs)
+
+total(1, 2, scale=3)</code></pre>
+<pre class="res"><code>(1, 2) {'scale': 3}</code></pre>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>이름이 사는 곳 — 함수 안과 밖, 그리고 기본값의 함정</h2>
+<div class="bridge">§4 에서 호출 상자의 이름표는 그 호출만의 것이라고 했습니다. 바깥에 같은 이름의 이름표가 있다면 어떻게 될까요? 이 절은 그 질문 하나를 짧은 프로그램 여섯 개로 확인합니다.</div>
+<p>전역에 <code>count = 100</code> 이 있고 함수 안에서 <code>count = 5</code> 를 실행하면 바깥 <code>count</code> 가 5 로 바뀔까요? 막히는 곳입니다. 규칙은 이렇습니다. 함수 안에서 <code>=</code> 로 이름표를 붙이면 그 이름은 <b>그 함수의 호출 상자 안 이름</b>이 되고, 이것을 <b class="term">지역 이름</b>이라 합니다. 함수 밖(맨 바깥)에서 붙인 이름은 <b class="term">전역 이름</b>입니다. 함수 안에서 이름을 읽기만 하고 붙이지 않으면, 호출 상자에서 먼저 찾고 없으면 바깥(전역)에서 찾습니다. 바깥 이름표를 함수 안에서 다른 값으로 옮기고 싶다면, 함수 안에서 먼저 <b class="term">global</b> <code>이름</code> 이라고 적어 「이 이름은 바깥(전역) 것」이라고 알려야 합니다. 이 규칙들은 모두 <b>파이썬 언어 설계가 정한 약속</b>입니다. 계산해서 증명되는 것이 아니라 그렇게 정해져 있습니다.</p>
+<p>한 가지 더 있습니다. 파이썬은 함수 본문을 실행하기 전에 한 번 훑어서, <code>=</code> 로 이름표를 붙이는 줄이 있는 이름을 처음부터 그 함수의 지역 이름으로 정해 둡니다. 그래서 그 줄에 닿기 전에 같은 이름을 읽으면, 바깥에 같은 이름이 있어도 바깥 것을 읽지 않고 아직 값이 없는 지역 이름을 읽게 되어 <b class="term">UnboundLocalError</b>(지역 이름인데 값이 아직 붙지 않았다는 오류)가 납니다.</p>
+<pre class="run"><code>count = 100
+def show():
+    print(count)
+    count = 5
+show()</code></pre>
+<p><code>print(count)</code> 가 <code>count = 5</code> 보다 앞에 있어도 오류가 나는 것은 훑는 일이 먼저이기 때문입니다. 아래 상자는 여섯 가지 경우를 직접 실행해 약속을 눈으로 확인합니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 5 · 지역 이름·전역 이름과 기본값 함정</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「지역 이름은 따로」에서 끝까지 갑니다. 함수 상자에만 <code>count</code> 가 5 로 붙고, 바깥 <code>count</code> 는 100 으로 그대로입니다. 읽기 칸의 ✓ 는 처음 값과 끝난 뒤 값을 견줍니다.</li>
+      <li>「바깥 이름 읽기」를 고릅니다. 함수 안에 <code>rate</code> 이름표가 없어도 바깥에서 찾아 읽습니다.</li>
+      <li>「바깥 이름을 고치려 하면」을 끝까지 실행하면 오류가 납니다. 이름표를 붙이는 줄이 함수 안에 있으니 파이썬이 처음부터 <code>count</code> 를 지역 이름으로 정해 두었고, 오른쪽의 <code>count</code> 를 읽는 순간 값이 아직 없습니다.</li>
+      <li>「<code>global</code> 로 선언해 고치기」에서 함수 안의 <code>count</code> 가 전역 상자의 이름으로 연결되어 두 번 부르면 2 가 됩니다.</li>
+      <li>「기본값이 [] 인 함수」를 끝까지 실행합니다. 두 번째 호출이 첫 번째 호출의 결과까지 담습니다. 마지막 줄의 <code>first is second</code> 가 <code>True</code> 입니다. 이어서 「기본값이 None 인 함수」와 견줍니다.</li>
+    </ol></div>
+  <canvas id="c6" tabindex="0" aria-label="왼쪽에 고른 짧은 파이썬 프로그램, 오른쪽에 전역 상자와 호출 상자의 이름표와 값, 아래쪽에 출력 창을 그린 그림. 방금 실행한 줄이 강조됩니다."></canvas>
+  <div class="libs" id="v6k" role="group" aria-label="실행할 프로그램"></div>
+  <div class="btns">
+    <button type="button" id="p6b">◂ 이전</button>
+    <button type="button" id="p6n">다음 ▸</button>
+    <button type="button" id="p6z">⏮ 처음으로</button>
+    <button type="button" id="p6e">끝으로 ⏭</button>
+    <button type="button" id="rs6">처음 값으로 (지역 이름은 따로)</button>
+  </div>
+  <div class="read" id="r6"></div>
+  <p class="where">프로그램을 바꾸면 처음 단계로 돌아갑니다. 위쪽 상자와 같은 리스트를 가리키는 이름표는 「같은 상자」표시가 붙습니다. 기본값이 든 함수는 그림에서 <code>add_item(x, bag=[1])</code> 처럼 매개변수 모양이 보이고, 호출할 때마다 기본값 칸이 바뀌는 것도 읽을 수 있습니다.</p>
+</div>
+
+<p>기본값 함정을 풀어 쓰겠습니다. <code>def add_item(x, bag=[]):</code> 에서 기본값 <code>[]</code> 는 함수를 <b>호출할 때가 아니라 <code>def</code> 줄이 실행될 때 한 번</b> 만들어져 함수에 붙어 있습니다. 이것도 파이썬이 정한 약속입니다. 호출마다 <code>bag</code> 을 넘기지 않으면 매번 같은 리스트를 쓰고, <code>append</code> 가 그 리스트 <b>안</b>을 고치므로(2장의 가변) 다음 호출에 이전 호출의 값이 남아 있습니다. 실험의 그림에서 함수 값이 들고 있는 <code>bag=[…]</code> 모양이 호출 뒤에 달라지는 것으로 확인됩니다. 그래서 기본값으로 리스트·딕셔너리·집합 같은 가변 값을 직접 쓰지 않고, <code>None</code> 으로 두었다가 함수 안에서 새로 만드는 모양을 씁니다. 실험의 마지막 프로그램이 그 모양이고, 호출마다 새 리스트가 만들어져 <code>first</code> 와 <code>second</code> 가 서로 다른 상자이며 결과가 <code>[1]</code>, <code>[2]</code> 로 나옵니다.</p>
+<p>정리하면 이름이 사는 곳의 규칙은 셋입니다. 1) 함수 안에서 이름표를 <b>붙이면</b> 그 함수의 지역 이름입니다. 2) 붙이지 않고 <b>읽기만</b> 하면 바깥에서 찾아 읽습니다. 3) 바깥(전역) 이름표를 함수 안에서 <b>다른 값으로 옮기려면</b> <code>global 이름</code> 으로 미리 알려야 합니다. 안을 고치는 것(<code>append</code>)과 이름표를 옮기는 것(<code>=</code>)은 2장에서 본 것처럼 다른 일이어서, 전역 리스트에 <code>append</code> 하는 것은 <code>global</code> 없이도 됩니다. 반대로 말하면 <code>global</code> 을 쓰지 않고도 되는 쪽(인자로 받고 값을 돌려주기)이 읽기 쉽고 고치기 쉬워서 흔히 권합니다.</p>
+<p>§2 에서 남겨 둔 물음에도 답합니다. 위 규칙의 「상자」는 <b>함수를 부를 때</b> 생기는 호출 상자입니다. <code>for</code> 반복은 새 상자를 만들지 않아서, 반복 변수 <code>v</code> 는 <code>for</code> 를 쓴 자리의 상자에 붙습니다. 함수 밖에서 썼다면 전역 이름이므로 반복이 끝나도 마지막 값을 쥔 채 남습니다. 컴프리헨션은 반대로 자기만의 안쪽 자리를 따로 두어서, 그 안의 이름 <code>x</code> 는 컴프리헨션이 끝나면 쓸 수 없습니다. 이것도 파이썬이 정한 약속입니다.</p>
+<pre class="run"><code>for v in [1, 2, 3]:
+    print(v)
+print(v)
+squares = [x * x for x in [1, 2, 3]]
+print(squares)
+print(x)</code></pre>
+<p>세 번 출력한 뒤 <code>print(v)</code> 가 마지막 값 3 을 다시 내보냅니다. 마지막 줄은 <b class="term">NameError</b>(그런 이름이 없다는 오류)로 끝납니다. 컴프리헨션 안의 <code>x</code> 는 이미 사라졌기 때문입니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>람다 — 이름 없이 한 줄로 쓰는 함수</h2>
+<div class="bridge">§4 에서 만든 함수는 <code>def</code> 로 이름을 붙였습니다. 이름 붙일 만큼 오래 쓰지 않는 아주 작은 함수도 있습니다. 2장의 컴프리헨션이 하던 일 중 일부를 함수로 풀어 쓸 때 특히 그렇습니다.</div>
+<p>숫자 리스트에서 모든 값을 제곱하거나, 홀수만 남기거나, 큰 것부터 정렬하고 싶습니다. 이런 일을 해 주는 내장 함수가 있고, 각각 「각 값에 무엇을 할지」를 함수로 받습니다. 그런데 그 함수는 한 줄이고 한 번만 씁니다. <code>def</code> 로 이름까지 붙이는 것은 번거롭습니다. 이럴 때 <b class="term">람다</b>(lambda)로 이름 없는 한 줄 함수를 즉석에서 씁니다. <code>lambda x: x * x</code> 는 <code>x</code> 를 받아 <code>x * x</code> 를 돌려주는 함수이고, 식 하나만 쓸 수 있으며 그 식의 값이 곧 반환값입니다.</p>
+<p>람다를 받는 도구 셋입니다. <code>map(함수, 값들)</code> 은 각 값에 함수를 적용한 결과를, <code>filter(함수, 값들)</code> 은 함수가 참을 돌려주는 값만을, <code>sorted(값들, key=함수)</code> 는 각 값에 함수를 적용한 결과를 기준으로 정렬한 새 리스트를 돌려줍니다. <code>map</code> 과 <code>filter</code> 는 결과를 바로 만들지 않고 꺼낼 때 하나씩 만드는 도구여서, 보통 <code>list(…)</code> 로 감싸 리스트로 만듭니다.</p>
+<pre class="run"><code>words = ["pear", "fig", "apple", "kiwi"]
+print(sorted(words, key=len))
+print(sorted(words, key=lambda w: w[-1]))
+print(words)</code></pre>
+<p>첫 정렬은 글자 수가 기준이고, 글자 수가 같은 <code>pear</code> 와 <code>kiwi</code> 는 원래 순서(pear 가 앞)를 지킵니다. 이것은 파이썬 <code>sorted</code> 가 정한 약속(안정 정렬)입니다. 둘째 정렬은 마지막 글자가 기준입니다. 마지막 줄에서 원래 리스트 <code>words</code> 는 그대로입니다. <code>sorted</code> 는 새 리스트를 만들 뿐 원래 것을 고치지 않기 때문입니다.</p>
+<p>그런데 <code>key=len</code> 에는 0장부터 써 온 <code>len(words)</code> 와 달리 괄호가 없습니다. 이 차이가 이 절의 열쇠입니다. 괄호를 붙인 <code>len(words)</code> 는 그 자리에서 함수를 불러 결과(여기서는 리스트의 크기 4)를 얻습니다. 괄호 없이 <code>len</code> 만 적으면 부르지 않고 <b>함수 자체</b>를 값으로 다룹니다. 함수도 정수나 문자열처럼 이름표를 붙이고 다른 함수에 건넬 수 있는 값입니다. <code>sorted</code> 는 건네받은 함수를 리스트의 값마다 한 번씩 스스로 불러서 그 결과로 순서를 정합니다. 그래서 <code>key=len(words)</code> 라고 쓰면 정수 4 를 건네게 되어 부를 수 있는 함수가 없다는 오류가 납니다. 람다 <code>lambda w: w[-1]</code> 은 이름 없는 함수 값이라서 괄호 없이 그 자리에 놓입니다. 아래는 실제 파이썬 3.11 에서 돌린 출력입니다.</p>
+<pre class="static"><code>f = len
+print(f("kiwi"))
+g = lambda w: w[-1]
+print(g("kiwi"))</code></pre>
+<pre class="res"><code>4
+i</code></pre>
+<p><code>f</code> 에는 괄호 없는 <code>len</code>, 곧 함수 자체가 붙었고, <code>f("kiwi")</code> 로 부를 때 비로소 글자 수 4 가 나옵니다. 람다를 붙인 <code>g</code> 도 같은 방식으로 부릅니다. 이어서 실험입니다. <code>sorted</code> 가 람다를 값마다 한 번씩 부르는 모습과, 같은 일을 2장의 컴프리헨션으로 쓴 것과 결과가 같은지 같이 봅니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 6 · 람다가 값마다 한 번씩 불리는 모습</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(n 6, map)에서 <b>다음 ▸</b> 을 누르다가 2번 줄에서 호출 상자가 값마다 한 번씩 생겨 <code>x</code> 에 값이 붙고 사라지는 것을 봅니다. 람다 호출 횟수가 n 과 같은지 읽기 칸의 ✓ 를 봅니다.</li>
+      <li>「filter — 홀수만」을 고릅니다. 람다는 참이나 거짓을 돌려주고, 참인 값만 <code>result</code> 에 남습니다. 람다가 불린 횟수는 여전히 n 입니다.</li>
+      <li>「sorted(key=…) — 큰 것부터」를 고르면 <code>key</code> 람다가 각 값에서 −x 를 계산하고, 그 결과가 작은 것이 앞에 오도록 정렬됩니다.</li>
+      <li>n 막대를 움직여 읽기 칸의 결과가 직접 계산한 값, 그리고 컴프리헨션·<code>reverse</code> 로 쓴 값과 같은지 봅니다.</li>
+    </ol></div>
+  <canvas id="c7" tabindex="0" aria-label="왼쪽에 파이썬 코드 세 줄, 오른쪽에 전역 상자와 람다 호출 상자의 이름표와 값, 아래쪽에 출력 창을 그린 그림. 방금 실행한 줄이 강조됩니다."></canvas>
+  <div class="ctrl"><label for="n7">값의 개수 n</label><input type="range" id="n7" min="3" max="10" step="1" value="6"><output id="n7o"></output></div>
+  <div class="libs" id="v7o" role="group" aria-label="람다를 받는 도구"></div>
+  <div class="btns">
+    <button type="button" id="p7b">◂ 이전</button>
+    <button type="button" id="p7n">다음 ▸</button>
+    <button type="button" id="p7z">⏮ 처음으로</button>
+    <button type="button" id="p7e">끝으로 ⏭</button>
+    <button type="button" id="rs7">처음 값으로 (n 6, map)</button>
+  </div>
+  <div class="read" id="r7"></div>
+  <p class="where">값은 1 부터 n 까지의 정수입니다. 읽기 칸의 「직접 계산한 값」은 1 부터 n 까지의 값마다 제곱·홀수 판정·큰 순서를 따로 계산해 둔 값입니다.</p>
+</div>
+
+<p>결과를 읽어 봅니다. 람다는 값의 개수만큼 호출되고, 호출할 때마다 §4 의 호출 상자가 하나 생겼다 사라집니다. 즉 람다도 함수이고 <code>def</code> 함수와 다른 점은 이름이 없고 한 줄이라는 것뿐입니다. 컴프리헨션과의 관계도 확인됩니다. <code>map(lambda x: x * x, nums)</code> 는 <code>[x * x for x in nums]</code> 와, <code>filter</code> 는 맨 뒤에 <code>if</code> 를 붙인 컴프리헨션과 같은 결과입니다. 그래서 단순한 변환·거르기는 컴프리헨션이 읽기 쉬워 보통 더 선호되고, <code>sorted</code> 의 <code>key</code> 처럼 함수를 받는 자리에는 람다가 어울립니다. 어느 쪽이 맞다는 규칙이 아니라 읽는 사람에게 편한 쪽을 고르는 문제입니다.</p>
+<p>하나만 더 확인합니다. <code>map</code> 이 돌려주는 것은 리스트가 아닙니다. 다음 실제 파이썬 3.11 출력으로 확인합니다.</p>
+<pre class="static"><code>nums = [1, 2, 3]
+m = map(lambda x: x * x, nums)
+print(type(m))
+print(list(m))
+print(list(m))</code></pre>
+<pre class="res"><code>&lt;class 'map'&gt;
+[1, 4, 9]
+[]</code></pre>
+<p>세 번째 출력이 빈 리스트인 것에 주목하세요. <code>map</code> 이 돌려준 것은 한 번 꺼내면 비는 일회용 줄이라서, 두 번째 <code>list(m)</code> 이 이미 모두 꺼냈습니다. 결과를 여러 번 쓸 거라면 처음에 <code>list</code> 로 감싸 리스트로 만들어 둡니다.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>정리와 연습</h2>
+<p>처음의 물음에 답합니다. <b>줄을 골라 실행하려면?</b> 조건문 <code>if</code>·<code>elif</code>·<code>else</code> 로 조건이 참인 블록만 실행합니다(§1). <b>2장의 <code>in</code> 은 손으로 쓰면?</b> <code>for</code> 로 값을 하나씩 꺼내 <code>if</code> 로 견주고 찾으면 <code>break</code> 하는 모양이고, 견준 횟수는 찾은 자리 번호 + 1 이었습니다(§2). <b>몇 번 돌지 모르는 반복은?</b> 조건이 참인 동안 도는 <code>while</code> 이고, 한 바퀴마다 조건이 거짓에 가까워져야 끝납니다(§3). <b>계산에 이름을 붙이려면?</b> <code>def</code> 로 함수를 만들고 부를 때마다 호출 상자가 생깁니다(§4). <b>함수 안에서 이름표를 붙이면 바깥은?</b> 그 함수의 지역 이름이 되어 바깥 이름표는 그대로입니다(§5). <b>이름 없는 한 줄 함수는?</b> 람다이고, <code>map</code>·<code>filter</code>·<code>sorted(key=…)</code> 에 넘겨 씁니다(§6). 이 답들은 성격이 갈립니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 본 것</th><th>지위</th><th class="l">뜻</th></tr>
+<tr><td class="l"><code>if … elif … else</code> 한 덩어리는 처음 참인 블록 하나만 실행한다</td><td><span class="chip">약속</span></td><td class="l">파이썬이 정한 방식</td></tr>
+<tr><td class="l">따로 쓴 <code>if</code> 는 문장마다 새로 검사한다</td><td><span class="chip">약속</span></td><td class="l">문법의 정의에서 따라 나옴</td></tr>
+<tr><td class="l">0 과 비어 있는 값, <code>None</code> 은 조건에서 거짓이고 그 밖은 참이다</td><td><span class="chip">약속</span></td><td class="l">파이썬이 정한 읽는 방식</td></tr>
+<tr><td class="l">리스트의 <code>in</code> 은 앞에서부터 견주며, 견준 횟수는 찾은 자리 번호 + 1 이다</td><td><span class="chip">계산 결과</span></td><td class="l">§2 의 코드가 같은 횟수를 셈</td></tr>
+<tr><td class="l">홀수 k 개의 합은 k × k 이다</td><td><span class="chip">계산 결과</span></td><td class="l">§3 에서 여러 limit 로 확인(수학적으로도 항상 성립)</td></tr>
+<tr><td class="l">호출할 때마다 호출 상자가 새로 생기고, 끝나면 없어진다</td><td><span class="chip">약속</span></td><td class="l">파이썬의 함수 호출 방식</td></tr>
+<tr><td class="l"><code>return</code> 이 없으면 <code>None</code> 이 돌아온다</td><td><span class="chip">약속</span></td><td class="l">파이썬이 정한 방식</td></tr>
+<tr><td class="l">함수 안에서 이름표를 붙이면 지역 이름이다</td><td><span class="chip">약속</span></td><td class="l">언어 설계(<code>global</code> 로 바꿀 수 있음)</td></tr>
+<tr><td class="l"><code>for</code> 의 반복 변수는 반복이 끝나도 남고, 컴프리헨션 안의 이름은 끝나면 쓸 수 없다</td><td><span class="chip">약속</span></td><td class="l">이름이 사는 곳의 규칙(§5)</td></tr>
+<tr><td class="l">기본값은 <code>def</code> 실행 때 한 번만 만들어진다</td><td><span class="chip">약속</span></td><td class="l">언어 설계. 가변 기본값은 호출 사이에 이어짐</td></tr>
+<tr><td class="l">괄호 없이 적은 함수 이름은 함수 자체이고, <code>sorted</code> 가 값마다 한 번씩 부른다</td><td><span class="chip">약속</span></td><td class="l">함수도 값이다(§6)</td></tr>
+<tr><td class="l"><code>sorted</code> 는 같은 키의 값의 원래 순서를 지킨다</td><td><span class="chip">약속</span></td><td class="l">안정 정렬(파이썬이 보장)</td></tr>
+</table></div>
+<p>이 장이 다음 장으로 넘기는 것은 이름을 붙인 값과 함수를 한데 묶는 일입니다. 클래스·모듈·가상환경은 <a href="../../python.html#scene=py4_01">4장</a>에서 다룹니다. 값을 문장에 끼워 넣는 f-string·예외·제너레이터는 5장입니다.</p>
+
+<h3>연습</h3>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다. 풀이는 위의 읽기 방법(한 줄을 실행한 뒤 이름표가 가리키는 값)으로 따라갑니다.</p>
+<div id="exlist"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0003-py02-collections.html">← 이전 (2장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../python.html#scene=py4_01">다음 (4장) →</a></nav>
+
+</main>
+
+<script>
+/* 파이썬 실험실 3장 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent'),paper:cv('--paper')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function PyErr(kind,msg){this.kind=kind;this.msg=msg;}
+var NONE={t:'none'};
+function mkI(v){return {t:'int',v:BigInt(v)};}
+function mkF(v){return {t:'float',v:v};}
+function mkS(v){return {t:'str',v:v};}
+function mkB(v){return {t:'bool',v:!!v};}
+function mkL(a){return {t:'list',v:a};}
+function mkT(a){return {t:'tuple',v:a};}
+function mkSet(){return {t:'set',tab:newTab(),unordered:false};}
+function mkD(){return {t:'dict',ents:[],idx:Object.create(null)};}
+function mkR(a,b,s){return {t:'range',a:a,b:b,s:s};}
+var TN={none:'NoneType',func:'function',builtin:'builtin_function_or_method',view_keys:'dict_keys',view_values:'dict_values',view_items:'dict_items'};
+function tname(x){return x.t==='type'?'type':(x.t==='view'?'dict_'+x.kind:(x.t==='iter'?x.kind:(TN[x.t]||x.t)));}
+function reprStr(s){var q=(s.indexOf("'")>=0&&s.indexOf('"')<0)?'"':"'",o=q;
+  Array.from(s).forEach(function(c){if(c==='\\')o+='\\\\';else if(c===q)o+='\\'+c;else if(c==='\n')o+='\\n';else if(c==='\t')o+='\\t';else o+=c;});return o+q;}
+/* 파이썬 float repr: 가장 짧은 왕복 표기, 지수 표기는 지수 < -4 또는 >= 16 일 때 */
+function reprFloat(x){
+  if(x!==x)return 'nan';if(x===Infinity)return 'inf';if(x===-Infinity)return '-inf';
+  if(x===0)return (1/x<0)?'-0.0':'0.0';
+  var neg=x<0;if(neg)x=-x;
+  var e=x.toExponential(),m=/^(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(e),digs=m[1]+(m[2]||''),ex=parseInt(m[3],10);
+  var s;
+  if(ex<-4||ex>=16){s=digs[0]+(digs.length>1?'.'+digs.slice(1):'')+'e'+(ex<0?'-':'+')+(Math.abs(ex)<10?'0':'')+Math.abs(ex);}
+  else if(ex>=0){if(digs.length<=ex+1){s=digs+new Array(ex+2-digs.length).join('0')+'.0';}else s=digs.slice(0,ex+1)+'.'+digs.slice(ex+1);}
+  else s='0.'+new Array(-ex).join('0')+digs;
+  return (neg?'-':'')+s;}
+/* ── 집합의 칸 배치(CPython setobject.c 규칙) ── */
+var M64=(1n<<64n)-1n,HMOD=(1n<<61n)-1n,DUMMY={dummy:1};
+function newTab(){return {mask:7,fill:0,used:0,ent:new Array(8).fill(null)};}
+function hashInt(n){var neg=n<0n,a=neg?-n:n,h=a%HMOD;if(neg)h=-h;if(h===-1n)h=-2n;return h;}
+function hashStr(s){var h=1469598103934665603n;for(var i=0;i<s.length;i++){h=((h^BigInt(s.charCodeAt(i)))*1099511628211n)&((1n<<62n)-1n);}return h;}
+function isIntLike(x){return x.t==='int'||x.t==='bool'||(x.t==='float'&&isFinite(x.v)&&Math.floor(x.v)===x.v);}
+function keyOf(x){ /* 같은 값이면 같은 글자 (딕셔너리 키·집합 원소의 동등 판정) */
+  switch(x.t){
+    case 'int':return 'i'+x.v.toString();
+    case 'bool':return 'i'+(x.v?1:0);
+    case 'float':return (isFinite(x.v)&&Math.floor(x.v)===x.v)?'i'+BigInt(x.v).toString():'f'+reprFloat(x.v);
+    case 'str':return 's'+x.v;
+    case 'none':return 'n';
+    case 'tuple':return 't('+x.v.map(keyOf).join(',')+')';
+  }
+  throw new PyErr('TypeError',"unhashable type: '"+tname(x)+"'");}
+function hashOf(x,tab){ /* BigInt */
+  if(x.t==='int')return hashInt(x.v);if(x.t==='bool')return x.v?1n:0n;
+  if(x.t==='float'&&isIntLike(x))return hashInt(BigInt(x.v));
+  tab.unordered=true;
+  return hashStr(keyOf(x));}
+function slotOf(h){return h&M64;}
+function insertClean(t,h,val,key){
+  var mask=BigInt(t.mask),perturb=BigInt.asUintN(64,h),i=Number(BigInt.asUintN(64,h)&mask);
+  for(;;){
+    if(t.ent[i]===null){t.ent[i]={k:val,h:h,key:key};return;}
+    if(i+9<=t.mask){for(var j=1;j<=9;j++){if(t.ent[i+j]===null){t.ent[i+j]={k:val,h:h,key:key};return;}}}
+    perturb>>=5n;
+    i=Number((BigInt(i)*5n+1n+perturb)&mask);}}
+function tabResize(s,minused){var t=s.tab,ns=8;while(ns<=minused)ns<<=1;
+  var old=t.ent;t.ent=new Array(ns).fill(null);t.mask=ns-1;t.fill=t.used;
+  for(var i=0;i<old.length;i++){var e=old[i];if(e!==null&&e!==DUMMY)insertClean(t,e.h,e.k,e.key);}}
+/* 탐색: found 면 칸 번호, 아니면 -1. cnt 가 주어지면 들여다본 칸 수(probes)와 값을 견준 횟수(eq)를 센다 */
+function tabFind(s,h,key,cnt){var t=s.tab,mask=BigInt(t.mask),perturb=BigInt.asUintN(64,h),i=Number(BigInt.asUintN(64,h)&mask);
+  for(;;){var probes=(i+9<=t.mask)?9:0,j=i;
+    do{var e=t.ent[j];if(cnt)cnt.probes++;
+      if(e===null)return -1;
+      if(e!==DUMMY&&e.h===h){if(cnt)cnt.eq++;if(e.key===key)return j;}
+      j++;}while(probes--);
+    perturb>>=5n;i=Number((BigInt(i)*5n+1n+perturb)&mask);}}
+function setAddRaw(s,val,h,key){var t=s.tab,mask=BigInt(t.mask),perturb=BigInt.asUintN(64,h),i=Number(BigInt.asUintN(64,h)&mask),free=-1;
+  for(;;){var probes=(i+9<=t.mask)?9:0,j=i;
+    do{var e=t.ent[j];
+      if(e===null){
+        if(free>=0){t.ent[free]={k:val,h:h,key:key};t.used++;return;}
+        t.fill++;t.used++;t.ent[j]={k:val,h:h,key:key};
+        if(t.fill*5<t.mask*3)return;
+        tabResize(s,t.used>50000?t.used*2:t.used*4);return;}
+      if(e===DUMMY){free=j;}
+      else if(e.h===h&&e.key===key)return;
+      j++;}while(probes--);
+    perturb>>=5n;i=Number((BigInt(i)*5n+1n+perturb)&mask);}}
+function setAdd(s,val){var key=keyOf(val),h=hashOf(val,s);setAddRaw(s,val,h,key);}
+function setDiscard(s,val){var key=keyOf(val),h=hashOf(val,s),j=tabFind(s,h,key,null);if(j<0)return false;s.tab.ent[j]=DUMMY;s.tab.used--;return true;}
+function setHas(s,val,cnt){var key=keyOf(val),h=hashOf(val,s);return tabFind(s,h,key,cnt)>=0;}
+function setElems(x){ /* 칸 번호 순서의 원소 */
+  if(x.v&&!x.tab)return x.v;var r=[];x.tab.ent.forEach(function(e){if(e!==null&&e!==DUMMY)r.push(e.k);});return r;}
+function setSize(x){return x.tab?x.tab.used:x.v.length;}
+function setMerge(so,other){
+  var ot=other.tab,t=so.tab;if(other===so||ot.used===0)return;
+  if((t.fill+ot.used)*5>=t.mask*3)tabResize(so,(t.used+ot.used)*2);
+  if(so.unordered||other.unordered)so.unordered=true;
+  if(t.fill===0&&t.mask===ot.mask&&ot.fill===ot.used){
+    for(var i=0;i<=ot.mask;i++){var e=ot.ent[i];if(e!==null)t.ent[i]={k:e.k,h:e.h,key:e.key};}
+    t.fill=ot.fill;t.used=ot.used;return;}
+  if(t.fill===0){t.fill=ot.used;t.used=ot.used;
+    for(var j=0;j<=ot.mask;j++){var f=ot.ent[j];if(f!==null&&f!==DUMMY)insertClean(t,f.h,f.k,f.key);}return;}
+  for(var k=0;k<=ot.mask;k++){var g=ot.ent[k];if(g!==null&&g!==DUMMY)setAddRaw(so,g.k,g.h,g.key);}}
+function setCopy(s){var r=mkSet();r.unordered=s.unordered;setMerge(r,s);return r;}
+function setOp(op,a,b){
+  if(op==='|'){var r=setCopy(a);setMerge(r,b);return r;}
+  if(op==='&'){var res=mkSet(),x=a,y=b;if(y.tab.used>x.tab.used){var tmp=x;x=y;y=tmp;}
+    /* x 는 더 큰 쪽, y(작은 쪽)의 칸 순서로 훑는다 */
+    y.tab.ent.forEach(function(e){if(e!==null&&e!==DUMMY){if(tabFind(x,e.h,e.key,null)>=0){if(res.tab&&(x.unordered||y.unordered))res.unordered=true;setAddRaw(res,e.k,e.h,e.key);}}});return res;}
+  if(op==='-'){
+    if((a.tab.used>>2)>b.tab.used){var c=setCopy(a);b.tab.ent.forEach(function(e){if(e!==null&&e!==DUMMY){var j=tabFind(c,e.h,e.key,null);if(j>=0){c.tab.ent[j]=DUMMY;c.tab.used--;}}});return c;}
+    var r2=mkSet();r2.unordered=a.unordered||b.unordered;
+    a.tab.ent.forEach(function(e){if(e!==null&&e!==DUMMY){if(tabFind(b,e.h,e.key,null)<0)setAddRaw(r2,e.k,e.h,e.key);}});return r2;}
+  if(op==='^'){var o=setCopy(b);o.unordered=a.unordered||b.unordered;
+    a.tab.ent.forEach(function(e){if(e!==null&&e!==DUMMY){var j=tabFind(o,e.h,e.key,null);if(j>=0){o.tab.ent[j]=DUMMY;o.tab.used--;}else setAddRaw(o,e.k,e.h,e.key);}});return o;}}
+/* ── 딕셔너리 ── */
+function dictGet(d,k){var e=d.idx[keyOf(k)];return e?e.v:undefined;}
+function dictSet(d,k,v){var key=keyOf(k),e=d.idx[key];if(e){e.v=v;return;}e={k:k,v:v,key:key};d.ents.push(e);d.idx[key]=e;}
+function dictDel(d,k){var key=keyOf(k),e=d.idx[key];if(!e)return false;d.ents.splice(d.ents.indexOf(e),1);delete d.idx[key];return true;}
+/* ── 문자열 표현 ── */
+function reprSeq(items,open,close){return open+items.map(pyRepr).join(', ')+close;}
+function pyShow(x){ /* str() */
+  switch(x.t){case 'int':return x.v.toString();case 'float':return reprFloat(x.v);case 'str':return x.v;case 'bool':return x.v?'True':'False';
+    case 'none':return 'None';case 'type':return "<class '"+x.v+"'>";}
+  return pyRepr(x);}
+function pyRepr(x){
+  switch(x.t){
+    case 'str':return reprStr(x.v);
+    case 'list':return reprSeq(x.v,'[',']');
+    case 'tuple':return x.v.length===1?'('+pyRepr(x.v[0])+',)':reprSeq(x.v,'(',')');
+    case 'set':{var el=setElems(x);if(!el.length)return 'set()';if(x.unordered)PYFLAG.unordered=true;return reprSeq(el,'{','}');}
+    case 'dict':{var en=x.ents||x.e.map(function(p){return {k:p[0],v:p[1]};});return '{'+en.map(function(e){return pyRepr(e.k)+': '+pyRepr(e.v);}).join(', ')+'}';}
+    case 'range':return 'range('+x.a+', '+x.b+(x.s!==1n?', '+x.s:'')+')';
+    case 'func':return '<function '+x.name+'>';
+    case 'builtin':return '<built-in function '+x.name+'>';
+    case 'iter':return '<'+x.kind+' object>';
+    case 'view':{var items=viewItems(x);return 'dict_'+x.kind+'('+reprSeq(items,'[',']')+')';}
+  }
+  return pyShow(x);}
+var PYFLAG={unordered:false};
+function viewItems(x){var en=x.d.ents||x.d.e.map(function(p){return {k:p[0],v:p[1]};});
+  return en.map(function(e){return x.kind==='keys'?e.k:x.kind==='values'?e.v:mkT([e.k,e.v]);});}
+function isNum(x){return x.t==='int'||x.t==='float'||x.t==='bool';}
+function toBig(x){return x.t==='bool'?(x.v?1n:0n):x.v;}
+function toNum(x){return x.t==='float'?x.v:Number(toBig(x));}
+function floorDivBig(a,b){var q=a/b;if((a%b!==0n)&&((a<0n)!==(b<0n)))q-=1n;return q;}
+function modBig(a,b){var r=a%b;if(r!==0n&&((r<0n)!==(b<0n)))r+=b;return r;}
+function modF(a,b){var r=a%b;if(r!==0&&((r<0)!==(b<0)))r+=b;if(r===0)r=(b<0)?-0:0;return r;}
+function powBig(a,n){var r=1n;while(n>0n){if(n&1n)r*=a;a*=a;n>>=1n;}return r;}
+function unsupported(op,a,b){return new PyErr('TypeError',"unsupported operand type(s) for "+op+": '"+tname(a)+"' and '"+tname(b)+"'");}
+/* 반복할 수 있는 값 → 항목 배열 (순서는 파이썬과 같다) */
+function iterItems(x){
+  switch(x.t){
+    case 'list':case 'tuple':return x.v.slice();
+    case 'str':return Array.from(x.v).map(mkS);
+    case 'set':return setElems(x).slice();
+    case 'dict':return (x.ents||[]).map(function(e){return e.k;});
+    case 'range':{var r=[],k=x.a;if(x.s>0n)for(;k<x.b;k+=x.s)r.push(mkI(k));else for(;k>x.b;k+=x.s)r.push(mkI(k));return r;}
+    case 'view':return viewItems(x);
+    case 'iter':{var rr=[],vv;while((vv=x.next())!==undefined)rr.push(vv);return rr;}
+  }
+  throw new PyErr('TypeError',"'"+tname(x)+"' object is not iterable");}
+function pyEq(a,b){
+  if(isNum(a)&&isNum(b)){if(a.t==='float'||b.t==='float')return toNum(a)===toNum(b);return toBig(a)===toBig(b);}
+  if(a.t!==b.t)return false;
+  switch(a.t){
+    case 'str':return a.v===b.v;case 'none':return true;
+    case 'list':case 'tuple':return a.v.length===b.v.length&&a.v.every(function(e,i){return pyEq(e,b.v[i]);});
+    case 'set':{var ea=setElems(a),eb=setElems(b);return ea.length===eb.length&&ea.every(function(e){return setHas(b,e);});}
+    case 'dict':return a.ents.length===b.ents.length&&a.ents.every(function(e){var o=dictGet(b,e.k);return o!==undefined&&pyEq(e.v,o);});
+    case 'range':return a===b;
+  }
+  return a===b;}
+function pyLt(a,b,op,sw){
+  if(isNum(a)&&isNum(b)){if(a.t==='float'||b.t==='float')return toNum(a)<toNum(b);return toBig(a)<toBig(b);}
+  if(a.t==='str'&&b.t==='str')return a.v<b.v;
+  if((a.t==='list'&&b.t==='list')||(a.t==='tuple'&&b.t==='tuple')){
+    var n=Math.min(a.v.length,b.v.length);
+    for(var i=0;i<n;i++){if(!pyEq(a.v[i],b.v[i]))return pyLt(a.v[i],b.v[i],op,sw);}
+    return a.v.length<b.v.length;}
+  throw new PyErr('TypeError',"'"+(op||'<')+"' not supported between instances of '"+tname(sw?b:a)+"' and '"+tname(sw?a:b)+"'");}
+function isSeq(x){return x.t==='list'||x.t==='tuple'||x.t==='str';}
+function repeatSeq(a,n){var r=[];for(var i=0;i<n;i++)r=r.concat(a.v);return a.t==='list'?mkL(r):mkT(r);}
+function binop(op,a,b){
+  if(a.t==='str'&&b.t==='str'&&op==='+')return mkS(a.v+b.v);
+  if(a.t==='str'&&op==='+'&&b.t!=='str')throw new PyErr('TypeError','can only concatenate str (not "'+tname(b)+'") to str');
+  if(a.t==='str'&&op==='*'&&(b.t==='int'||b.t==='bool')){var n=Number(toBig(b));return mkS(n>0?new Array(n+1).join(a.v):'');}
+  if(b.t==='str'&&op==='*'&&(a.t==='int'||a.t==='bool')){var n2=Number(toBig(a));return mkS(n2>0?new Array(n2+1).join(b.v):'');}
+  if((a.t==='list'||a.t==='tuple')&&op==='+'){
+    if(b.t===a.t)return a.t==='list'?mkL(a.v.concat(b.v)):mkT(a.v.concat(b.v));
+    throw new PyErr('TypeError','can only concatenate '+a.t+' (not "'+tname(b)+'") to '+a.t);}
+  if((a.t==='list'||a.t==='tuple')&&op==='*'&&(b.t==='int'||b.t==='bool'))return repeatSeq(a,Math.max(0,Number(toBig(b))));
+  if((b.t==='list'||b.t==='tuple')&&op==='*'&&(a.t==='int'||a.t==='bool'))return repeatSeq(b,Math.max(0,Number(toBig(a))));
+  if(a.t==='set'&&b.t==='set'&&(op==='|'||op==='&'||op==='-'||op==='^'))return setOp(op,a,b);
+  if(!isNum(a)||!isNum(b))throw unsupported(op,a,b);
+  if(op==='|'||op==='&'||op==='^'){if(a.t==='float'||b.t==='float')throw unsupported(op,a,b);var x1=toBig(a),y1=toBig(b);var r1=op==='|'?x1|y1:op==='&'?x1&y1:x1^y1;return (a.t==='bool'&&b.t==='bool')?mkB(r1!==0n):mkI(r1);}
+  var fl=(a.t==='float'||b.t==='float');
+  if(!fl){var x=toBig(a),y=toBig(b);
+    if(op==='+')return mkI(x+y);if(op==='-')return mkI(x-y);if(op==='*')return mkI(x*y);
+    if(op==='/'){if(y===0n)throw new PyErr('ZeroDivisionError','division by zero');return mkF(Number(x)/Number(y));}
+    if(op==='//'){if(y===0n)throw new PyErr('ZeroDivisionError','integer division or modulo by zero');return mkI(floorDivBig(x,y));}
+    if(op==='%'){if(y===0n)throw new PyErr('ZeroDivisionError','integer modulo by zero');return mkI(modBig(x,y));}
+    if(op==='**'){if(y>=0n)return mkI(powBig(x,y));if(x===0n)throw new PyErr('ZeroDivisionError','0.0 cannot be raised to a negative power');return mkF(Math.pow(Number(x),Number(y)));}
+  }else{var p=toNum(a),q=toNum(b);
+    if(op==='+')return mkF(p+q);if(op==='-')return mkF(p-q);if(op==='*')return mkF(p*q);
+    if(op==='/'){if(q===0)throw new PyErr('ZeroDivisionError','float division by zero');return mkF(p/q);}
+    if(op==='//'){if(q===0)throw new PyErr('ZeroDivisionError','float floor division by zero');return mkF(Math.floor(p/q));}
+    if(op==='%'){if(q===0)throw new PyErr('ZeroDivisionError','float modulo');return mkF(modF(p,q));}
+    if(op==='**'){if(p===0&&q<0)throw new PyErr('ZeroDivisionError','0.0 cannot be raised to a negative power');return mkF(Math.pow(p,q));}
+  }
+  throw unsupported(op,a,b);}
+function contains(c,x){
+  switch(c.t){
+    case 'list':case 'tuple':return c.v.some(function(e){return pyEq(e,x);});
+    case 'str':if(x.t!=='str')throw new PyErr('TypeError',"'in <string>' requires string as left operand, not "+tname(x));return c.v.indexOf(x.v)>=0;
+    case 'set':return setHas(c,x);
+    case 'dict':return dictGet(c,x)!==undefined;
+    case 'range':return iterItems(c).some(function(e){return pyEq(e,x);});
+    case 'view':return viewItems(c).some(function(e){return pyEq(e,x);});
+  }
+  throw new PyErr('TypeError',"argument of type '"+tname(c)+"' is not iterable");}
+function cmp(op,a,b){
+  if(op==='in')return mkB(contains(b,a));
+  if(op==='not in')return mkB(!contains(b,a));
+  if(op==='is')return mkB(isSame(a,b));
+  if(op==='is not')return mkB(!isSame(a,b));
+  if(op==='=='||op==='!=')return mkB((op==='==')===pyEq(a,b));
+  if(a.t==='set'&&b.t==='set'){var sa=setElems(a),sb=setElems(b),sub=function(p,q){return p.every(function(e){return setHas(q,e);});};
+    return mkB(op==='<='?sub(sa,b):op==='>='?sub(sb,a):op==='<'?(sub(sa,b)&&sa.length<sb.length):(sub(sb,a)&&sb.length<sa.length));}
+  var lt=function(p,q,sw){return pyLt(p,q,op,sw);};
+  return mkB(op==='<'?lt(a,b):op==='>'?lt(b,a,true):op==='<='?(lt(a,b)||pyEq(a,b)):(lt(b,a,true)||pyEq(a,b)));}
+function isSame(a,b){
+  if(a===b)return true;
+  if(a.t==='none'&&b.t==='none')return true;
+  if(a.t==='bool'&&b.t==='bool')return a.v===b.v;
+  return false;}
+function normIdx(n,a,b,st){ /* 슬라이스 → 번호 배열 */
+  var s=st===null?1:Number(st);if(s===0)throw new PyErr('ValueError','slice step cannot be zero');
+  var lo,hi;
+  if(s>0){lo=(a===null)?0:a;hi=(b===null)?n:b;
+    if(lo<0){lo+=n;if(lo<0)lo=0;}else if(lo>n)lo=n;
+    if(hi<0){hi+=n;if(hi<0)hi=0;}else if(hi>n)hi=n;
+    var r=[];for(var i=lo;i<hi;i+=s)r.push(i);return r;}
+  lo=(a===null)?n-1:a;hi=(b===null)?-1:b;
+  if(a!==null){if(lo<0){lo+=n;if(lo<0)lo=-1;}else if(lo>=n)lo=n-1;}
+  if(b!==null){if(hi<0){hi+=n;if(hi<0)hi=-1;}else if(hi>=n)hi=n-1;}
+  var r2=[];for(var j=lo;j>hi;j+=s)r2.push(j);return r2;}
+function parseIntStr(s){var t=s.replace(/^[ \t\n\r\f\v]+|[ \t\n\r\f\v]+$/g,'');
+  if(/^[+-]?\d+(_\d+)*$/.test(t))return mkI(BigInt(t.replace(/_/g,'')));
+  throw new PyErr('ValueError','invalid literal for int() with base 10: '+reprStr(s));}
+function parseFloatStr(s){var t=s.replace(/^[ \t\n\r\f\v]+|[ \t\n\r\f\v]+$/g,'');
+  if(/^[+-]?(\d+(_\d+)*)?(\.(\d+(_\d+)*)?)?([eE][+-]?\d+(_\d+)*)?$/.test(t)&&/\d/.test(t.replace(/[eE].*$/,''))){return mkF(Number(t.replace(/_/g,'')));}
+  throw new PyErr('ValueError','could not convert string to float: '+reprStr(s));}
+function roundFloat(x,nd){
+  if(!isFinite(x))return x;
+  var neg=x<0,ax=Math.abs(x);
+  if(nd>=0){var s=ax.toFixed(Math.min(100,nd+40)),dot=s.indexOf('.'),ip=s.slice(0,dot),fp=s.slice(dot+1),keep=fp.slice(0,nd),rest=fp.slice(nd);
+    var digits=ip+keep,up=false;
+    if(rest.length){var first=rest.charCodeAt(0)-48,tail=/[1-9]/.test(rest.slice(1));
+      if(first>5||(first===5&&tail))up=true;else if(first===5){var last=digits.charCodeAt(digits.length-1)-48;up=(last%2===1);}}
+    var big=BigInt(digits);if(up)big+=1n;var ds=big.toString();
+    if(nd>0){while(ds.length<=nd)ds='0'+ds;ds=ds.slice(0,ds.length-nd)+'.'+ds.slice(ds.length-nd);}
+    var v=Number(ds);return neg?-v:v;}
+  var f=Math.pow(10,-nd),q=ax/f,fl=Math.floor(q),d=q-fl,r;
+  if(d>0.5)r=fl+1;else if(d<0.5)r=fl;else r=(fl%2===0)?fl:fl+1;
+  var v2=r*f;return neg?-v2:v2;}
+/* ── 식 읽기 ── */
+var KW={'for':1,'in':1,'if':1,'not':1,'and':1,'or':1,'is':1,'else':1,'elif':1,'while':1,'break':1,'continue':1,'def':1,'return':1,'lambda':1,'global':1,'pass':1};
+function tokenize(src){var tk=[],i=0,m;
+  function push(k,v,a,b){tk.push({k:k,v:v,pos:a,end:b});}
+  while(i<src.length){var c=src[i];
+    if(c===' '){i++;continue;}
+    if(c==='#')break;
+    if((m=/^(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?/.exec(src.slice(i)))&&(/\d/.test(c)||(c==='.'&&/\d/.test(src[i+1]||'')))){
+      var txt=m[0];push(/[.eE]/.test(txt)?'float':'int',txt,i,i+txt.length);i+=txt.length;continue;}
+    if(c==='"'||c==="'"){var j=i+1,s='';while(j<src.length&&src[j]!==c){if(src[j]==='\\'&&j+1<src.length){var n=src[j+1];s+=(n==='n'?'\n':n==='t'?'\t':n);j+=2;}else{s+=src[j];j++;}}
+      if(j>=src.length)throw new PyErr('SyntaxError','unterminated string literal');
+      push('str',s,i,j+1);i=j+1;continue;}
+    if(/[A-Za-z_ㄱ-힣]/.test(c)){var j2=i;while(j2<src.length&&/[A-Za-z0-9_ㄱ-힣]/.test(src[j2]))j2++;var w=src.slice(i,j2);push(KW[w]?'kw':'name',w,i,j2);i=j2;continue;}
+    var three=src.substr(i,3);
+    if(three==='**='||three==='//='){push('op',three,i,i+3);i+=3;continue;}
+    var two=src.substr(i,2);
+    if(two==='**'||two==='//'||two==='=='||two==='!='||two==='<='||two==='>='||two==='+='||two==='-='||two==='*='||two==='/='||two==='%='||two==='|='||two==='&='||two==='^='){push('op',two,i,i+2);i+=2;continue;}
+    push('op',c,i,i+1);i++;}
+  return tk;}
+function parseTokens(tk,topTuple,src){
+  var p=0;
+  function isOp(v){return tk[p]&&tk[p].k==='op'&&tk[p].v===v;}
+  function isKw(v){return tk[p]&&tk[p].k==='kw'&&tk[p].v===v;}
+  function eat(v){if(!isOp(v))throw new PyErr('SyntaxError','invalid syntax');p++;}
+  function primary(){var t=tk[p++];if(!t)throw new PyErr('SyntaxError','invalid syntax');
+    var node;
+    if(t.k==='int')node={n:'lit',val:mkI(BigInt(t.v))};
+    else if(t.k==='float')node={n:'lit',val:mkF(Number(t.v))};
+    else if(t.k==='str'){var sv=t.v;while(tk[p]&&tk[p].k==='str'){sv+=tk[p].v;p++;}node={n:'lit',val:mkS(sv)};}
+    else if(t.k==='name'){if(t.v==='True')node={n:'lit',val:mkB(true)};else if(t.v==='False')node={n:'lit',val:mkB(false)};else if(t.v==='None')node={n:'lit',val:NONE};else node={n:'name',id:t.v};}
+    else if(t.k==='op'&&t.v==='('){
+      if(isOp(')')){p++;node={n:'tuple',items:[]};}
+      else{var e0=tupleOrExpr(')');node=e0;eat(')');}}
+    else if(t.k==='op'&&t.v==='['){
+      if(isOp(']')){p++;node={n:'list',items:[]};}
+      else{var f0=expr();
+        if(isKw('for'))node={n:'comp',kind:'list',e:f0,clause:compClause(),close:']'};
+        else{var its=[f0];while(isOp(',')){p++;if(isOp(']'))break;its.push(expr());}node={n:'list',items:its};}
+        eat(']');}}
+    else if(t.k==='op'&&t.v==='{'){
+      if(isOp('}')){p++;node={n:'dict',pairs:[]};}
+      else{var k0=expr();
+        if(isOp(':')){p++;var v0=expr();
+          if(isKw('for')){node={n:'comp',kind:'dict',e:k0,ev:v0,clause:compClause()};}
+          else{var prs=[[k0,v0]];while(isOp(',')){p++;if(isOp('}'))break;var kk=expr();eat(':');prs.push([kk,expr()]);}node={n:'dict',pairs:prs};}}
+        else if(isKw('for'))node={n:'comp',kind:'set',e:k0,clause:compClause()};
+        else{var sts=[k0];while(isOp(',')){p++;if(isOp('}'))break;sts.push(expr());}node={n:'setlit',items:sts};}
+        eat('}');}}
+    else throw new PyErr('SyntaxError','invalid syntax');
+    for(;;){
+      if(isOp('(')){p++;var args=[],kw=[];
+        while(!isOp(')')){
+          if(tk[p]&&tk[p].k==='name'&&tk[p+1]&&tk[p+1].k==='op'&&tk[p+1].v==='='){var kn=tk[p].v;p+=2;kw.push([kn,expr()]);}
+          else args.push(expr());
+          if(isOp(','))p++;else break;}
+        eat(')');node={n:'call',f:node,args:args,kw:kw};}
+      else if(isOp('[')){p++;var a=null,b=null,st=null,sl=false;
+        if(!isOp(':')&&!isOp(']'))a=expr();
+        if(isOp(':')){sl=true;p++;if(!isOp(']')&&!isOp(':'))b=expr();if(isOp(':')){p++;if(!isOp(']'))st=expr();}}
+        eat(']');node=sl?{n:'slice',o:node,a:a,b:b,s:st}:{n:'index',o:node,i:a};}
+      else if(isOp('.')){p++;var an=tk[p++];if(!an||an.k!=='name')throw new PyErr('SyntaxError','invalid syntax');node={n:'attr',o:node,name:an.v};}
+      else break;}
+    return node;}
+  function compClause(){ /* for 대상 in 식 [if 조건] */
+    p++;var tg=targetList();if(!isKw('in'))throw new PyErr('SyntaxError','invalid syntax');p++;
+    var it=orE(),cond=null;if(isKw('if')){p++;cond=orE();}
+    return {target:tg,iter:it,cond:cond};}
+  function targetList(){ /* 이름 [, 이름 …] */
+    var items=[];
+    for(;;){var t=tk[p];if(!t||t.k!=='name')throw new PyErr('SyntaxError','invalid syntax');p++;items.push({n:'name',id:t.v});
+      if(isOp(',')){p++;if(isKw('in')||isOp('='))break;}else break;}
+    return items.length===1?items[0]:{n:'tuple',items:items};}
+  function tupleOrExpr(close){ /* 소괄호 안: 식 하나이면 괄호, 쉼표가 있으면 튜플 */
+    var e=expr();
+    if(isOp(',')){var items=[e];while(isOp(',')){p++;if(isOp(close))break;items.push(expr());}return {n:'tuple',items:items};}
+    return e;}
+  function power(){var base=primary();if(isOp('**')){p++;var ex=unary();return {n:'bin',op:'**',l:base,r:ex};}return base;}
+  function unary(){if(isOp('-')){p++;return {n:'neg',e:unary()};}if(isOp('+')){p++;return unary();}return power();}
+  function term(){var v=unary();while(isOp('*')||isOp('/')||isOp('//')||isOp('%')){var o=tk[p++].v;v={n:'bin',op:o,l:v,r:unary()};}return v;}
+  function arith(){var v=term();while(isOp('+')||isOp('-')){var o=tk[p++].v;v={n:'bin',op:o,l:v,r:term()};}return v;}
+  function band(){var v=arith();while(isOp('&')){p++;v={n:'bin',op:'&',l:v,r:arith()};}return v;}
+  function bxor(){var v=band();while(isOp('^')){p++;v={n:'bin',op:'^',l:v,r:band()};}return v;}
+  function bor(){var v=bxor();while(isOp('|')){p++;v={n:'bin',op:'|',l:v,r:bxor()};}return v;}
+  function cmpE(){var v=bor(),ops=[],opnds=[v];
+    for(;;){var o=null;
+      if(tk[p]&&tk[p].k==='op'&&/^(==|!=|<=|>=|<|>)$/.test(tk[p].v)){o=tk[p++].v;}
+      else if(isKw('in')){p++;o='in';}
+      else if(isKw('not')&&tk[p+1]&&tk[p+1].k==='kw'&&tk[p+1].v==='in'){p+=2;o='not in';}
+      else if(isKw('is')){p++;if(isKw('not')){p++;o='is not';}else o='is';}
+      else break;
+      ops.push(o);opnds.push(bor());}
+    if(!ops.length)return v;
+    if(ops.length===1)return {n:'cmp',op:ops[0],l:opnds[0],r:opnds[1]};
+    return {n:'chain',ops:ops,opnds:opnds};}
+  function notE(){if(isKw('not')){p++;return {n:'not',e:notE()};}return cmpE();}
+  function andE(){var v=notE();while(isKw('and')){p++;v={n:'and',l:v,r:notE()};}return v;}
+  function orE(){var v=andE();while(isKw('or')){p++;v={n:'or',l:v,r:andE()};}return v;}
+  function lambdaE(){var start=tk[p].pos;p++;var params=[];
+    while(!isOp(':')){var t=tk[p++];if(!t||t.k!=='name')throw new PyErr('SyntaxError','invalid syntax');params.push({n:t.v,d:null});if(isOp(','))p++;else break;}
+    eat(':');var body=expr();var end=tk[p-1].end;
+    return {n:'lambda',params:params,body:body,text:src.slice(start,end)};}
+  function expr(){ /* lambda 또는 조건식(값 if 조건 else 값) */
+    if(isKw('lambda'))return lambdaE();
+    var v=orE();
+    if(isKw('if')){p++;var c=orE();if(!isKw('else'))throw new PyErr('SyntaxError','expected \'else\' after \'if\' expression');p++;var e2=expr();return {n:'cond',c:c,a:v,b:e2};}
+    return v;}
+  function top(){var e=expr();
+    if(topTuple&&isOp(',')){var items=[e];while(isOp(',')){p++;if(p>=tk.length||isOp('='))break;items.push(expr());}return {n:'tuple',items:items};}
+    return e;}
+  var r={top:top,pos:function(){return p;},peek:function(){return tk[p];},isOp:isOp,isKw:isKw,eat:eat,skip:function(){p++;},len:tk.length,targetList:targetList,orE:orE,expr:expr};
+  return r;}
+function parseExpr(src){var tk=tokenize(src),P=parseTokens(tk,true,src),e=P.top();if(P.pos()<tk.length)throw new PyErr('SyntaxError','invalid syntax');return e;}
+/* ── 이름 찾기와 값 계산 ── */
+var FRK=(typeof Symbol==='function')?Symbol('frame'):'__frame__';
+var BUILTINS={print:1,type:1,len:1,str:1,int:1,float:1,round:1,hash:1,abs:1,list:1,tuple:1,set:1,dict:1,range:1,sorted:1,sum:1,min:1,max:1,map:1,filter:1,enumerate:1,zip:1,bool:1,any:1,all:1};
+function hasOwn(o,k){return Object.prototype.hasOwnProperty.call(o,k);}
+function lookupName(id,env){
+  for(var e=env;e;){
+    if(hasOwn(e,id))return e[id];
+    var fr=hasOwn(e,FRK)?e[FRK]:null;
+    if(fr){if(fr.locals[id]&&!fr.globs[id])throw new PyErr('UnboundLocalError',"cannot access local variable '"+id+"' where it is not associated with a value");e=fr.genv;continue;}
+    e=Object.getPrototypeOf(e);}
+  if(BUILTINS[id])return {t:'builtin',name:id};
+  throw new PyErr('NameError',"name '"+id+"' is not defined");}
+function setVar(id,val,env,order){
+  var fr=hasOwn(env,FRK)?env[FRK]:null;
+  if(fr&&fr.globs[id]){if(fr.gorder&&fr.gorder.indexOf(id)<0)fr.gorder.push(id);fr.genv[id]=val;return id;}
+  if(order&&order.indexOf(id)<0)order.push(id);
+  env[id]=val;return id;}
+function getIter(x){return iterItems(x);}
+/* 하나씩 꺼내는 장치: 리스트는 꺼내는 동안 바뀐 모습을 그대로 따라간다. 끝이면 undefined */
+function getIterator(x){
+  if(x.t==='iter')return {next:x.next};
+  if(x.t==='list'){var i=0;return {next:function(){return i<x.v.length?x.v[i++]:undefined;}};}
+  var items=iterItems(x),k=0;return {next:function(){return k<items.length?items[k++]:undefined;}};}
+function mkIter(kind,next){return {t:'iter',kind:kind,next:next};}
+function assignTo(tg,val,env,io,order){
+  if(tg.n==='name')return setVar(tg.id,val,env,order);
+  if(tg.n==='tuple'||tg.n==='list'){
+    if(val.t!=='list'&&val.t!=='tuple'&&val.t!=='str'&&val.t!=='set'&&val.t!=='dict'&&val.t!=='range'&&val.t!=='view'&&val.t!=='iter')throw new PyErr('TypeError','cannot unpack non-iterable '+tname(val)+' object');
+    var it=getIter(val);
+    if(it.length<tg.items.length)throw new PyErr('ValueError','not enough values to unpack (expected '+tg.items.length+', got '+it.length+')');
+    if(it.length>tg.items.length)throw new PyErr('ValueError','too many values to unpack (expected '+tg.items.length+')');
+    var last=null;tg.items.forEach(function(t,i){last=assignTo(t,it[i],env,io,order);});return last;}
+  if(tg.n==='index'){var o=evalNode(tg.o,env,io),ix=evalNode(tg.i,env,io);setItem(o,ix,val,tg.o,io);return tg.o.n==='name'?tg.o.id:null;}
+  throw new PyErr('SyntaxError','cannot assign to expression');}
+function seqIndex(o,ix,what){
+  if(ix.t!=='int'&&ix.t!=='bool')throw new PyErr('TypeError',(o.t==='str'?'string indices must be integers, not \''+tname(ix)+"'":o.t+' indices must be integers or slices, not '+tname(ix)));
+  var n=what.length,k=Number(toBig(ix));if(k<0)k+=n;return k;}
+function setItem(o,ix,val,baseNode,io){
+  if(o.t==='list'){var k=seqIndex(o,ix,o.v);if(k<0||k>=o.v.length)throw new PyErr('IndexError','list assignment index out of range');o.v[k]=val;hlSet(io,baseNode,[k]);return;}
+  if(o.t==='dict'){dictSet(o,ix,val);return;}
+  throw new PyErr('TypeError',"'"+tname(o)+"' object does not support item assignment");}
+function hlSet(io,baseNode,idx){if(io&&baseNode&&baseNode.n==='name')io.hl={name:baseNode.id,idx:idx};}
+function getItem(o,ix,baseNode,io){
+  if(o.t==='list'||o.t==='tuple'){var k=seqIndex(o,ix,o.v);if(k<0||k>=o.v.length)throw new PyErr('IndexError',o.t+' index out of range');hlSet(io,baseNode,[k]);return o.v[k];}
+  if(o.t==='str'){var ch=Array.from(o.v),k2=seqIndex(o,ix,ch);if(k2<0||k2>=ch.length)throw new PyErr('IndexError','string index out of range');return mkS(ch[k2]);}
+  if(o.t==='dict'){var v=dictGet(o,ix);if(v===undefined)throw new PyErr('KeyError',pyRepr(ix));return v;}
+  throw new PyErr('TypeError',"'"+tname(o)+"' object is not subscriptable");}
+function evalNode(nd,env,io){
+  switch(nd.n){
+    case 'lit':return nd.val.t==='none'?NONE:{t:nd.val.t,v:nd.val.v};
+    case 'name':return lookupName(nd.id,env);
+    case 'neg':{var x=evalNode(nd.e,env,io);if(x.t==='float')return mkF(-x.v);if(x.t==='int'||x.t==='bool')return mkI(-toBig(x));throw new PyErr('TypeError',"bad operand type for unary -: '"+tname(x)+"'");}
+    case 'not':return mkB(!truthy(evalNode(nd.e,env,io)));
+    case 'and':{var l=evalNode(nd.l,env,io);return truthy(l)?evalNode(nd.r,env,io):l;}
+    case 'or':{var l2=evalNode(nd.l,env,io);return truthy(l2)?l2:evalNode(nd.r,env,io);}
+    case 'cond':return truthy(evalNode(nd.c,env,io))?evalNode(nd.a,env,io):evalNode(nd.b,env,io);
+    case 'chain':{var left=evalNode(nd.opnds[0],env,io),res=null;
+      for(var ci=0;ci<nd.ops.length;ci++){var right=evalNode(nd.opnds[ci+1],env,io);res=cmp(nd.ops[ci],left,right);if(!truthy(res))return res;left=right;}return res;}
+    case 'bin':return binop(nd.op,evalNode(nd.l,env,io),evalNode(nd.r,env,io));
+    case 'cmp':return cmp(nd.op,evalNode(nd.l,env,io),evalNode(nd.r,env,io));
+    case 'tuple':return mkT(nd.items.map(function(e){return evalNode(e,env,io);}));
+    case 'list':return mkL(nd.items.map(function(e){return evalNode(e,env,io);}));
+    case 'setlit':{var s=mkSet();
+      var isConst=function(e){return e.n==='lit'||(e.n==='neg'&&e.e.n==='lit'&&(e.e.val.t==='int'||e.e.val.t==='float'));};
+      if(nd.items.length>2&&nd.items.every(isConst)){ /* 상수만 3개 이상이면 파이썬은 먼저 얼린 집합을 만들고 한꺼번에 합친다 */
+        var tmp0=mkSet();nd.items.forEach(function(e){setAdd(tmp0,evalNode(e,env,io));});
+        var tmp=mkSet();setElems(tmp0).forEach(function(v){setAdd(tmp,v);}); /* 파이썬은 상수 집합을 한 번 더 칸 순서대로 옮겨 담아 얼린다 */
+        tmp.unordered=tmp0.unordered;setMerge(s,tmp);return s;}
+      nd.items.forEach(function(e){setAdd(s,evalNode(e,env,io));});return s;}
+    case 'dict':{var d=mkD();nd.pairs.forEach(function(pr){var k=evalNode(pr[0],env,io);dictSet(d,k,evalNode(pr[1],env,io));});return d;}
+    case 'comp':return evalComp(nd,env,io);
+    case 'lambda':return {t:'func',name:'<lambda>',isLambda:true,params:nd.params,body:nd.body,text:nd.text,locals:{},globs:{},genv:io.genv,line:io.stack[io.stack.length-1].line};
+    case 'index':{var o=evalNode(nd.o,env,io),ix=evalNode(nd.i,env,io);return getItem(o,ix,nd.o,io);}
+    case 'slice':{var o2=evalNode(nd.o,env,io);
+      if(o2.t!=='str'&&o2.t!=='list'&&o2.t!=='tuple')throw new PyErr('TypeError',"'"+tname(o2)+"' object is not subscriptable");
+      var ev=function(n){if(!n)return null;var v=evalNode(n,env,io);if(v.t!=='int'&&v.t!=='bool'&&v.t!=='none')throw new PyErr('TypeError','slice indices must be integers or None or have an __index__ method');return v.t==='none'?null:Number(toBig(v));};
+      var a=ev(nd.a),b=ev(nd.b),st=nd.s?ev(nd.s):null;
+      var arr=o2.t==='str'?Array.from(o2.v):o2.v,ids=normIdx(arr.length,a,b,st);
+      if(o2.t==='str')return mkS(ids.map(function(i){return arr[i];}).join(''));
+      if(o2.t==='tuple'&&ids.length===arr.length&&ids.every(function(v,i){return v===i;}))return o2; /* 튜플 전체 슬라이스는 같은 객체 */
+      hlSet(io,nd.o,ids);
+      var items=ids.map(function(i){return arr[i];});return o2.t==='list'?mkL(items):mkT(items);}
+    case 'attr':throw new PyErr('AttributeError',"'"+tname(evalNode(nd.o,env,io))+"' object has no attribute '"+nd.name+"'");
+    case 'call':return callFn(nd,env,io);}
+  throw new PyErr('SyntaxError','invalid syntax');}
+function truthy(x){
+  switch(x.t){case 'bool':return x.v;case 'int':return x.v!==0n;case 'float':return x.v!==0;case 'str':return x.v.length>0;case 'none':return false;
+    case 'list':case 'tuple':return x.v.length>0;case 'set':return setSize(x)>0;case 'dict':return x.ents.length>0;case 'range':return iterItems(x).length>0;}
+  return true;}
+function evalComp(nd,env,io){
+  var c=nd.clause,child=Object.create(env),it=getIterator(evalNode(c.iter,env,io)),res=[],st=nd.kind==='set'?mkSet():nd.kind==='dict'?mkD():null,v;
+  while((v=it.next())!==undefined){assignTo(c.target,v,child,io,null);
+    if(c.cond&&!truthy(evalNode(c.cond,child,io)))continue;
+    if(nd.kind==='list')res.push(evalNode(nd.e,child,io));
+    else if(nd.kind==='set')setAdd(st,evalNode(nd.e,child,io));
+    else{var k=evalNode(nd.e,child,io);dictSet(st,k,evalNode(nd.ev,child,io));}}
+  return nd.kind==='list'?mkL(res):st;}
+function needInt(v,what){if(v.t!=='int'&&v.t!=='bool')throw new PyErr('TypeError',"'"+tname(v)+"' object cannot be interpreted as an integer");return toBig(v);}
+/* ── 호출 ── */
+function callFn(nd,env,io){
+  if(nd.f.n==='attr'){var obj=evalNode(nd.f.o,env,io),a1=nd.args.map(function(a){return evalNode(a,env,io);}),k1={};(nd.kw||[]).forEach(function(p){k1[p[0]]=evalNode(p[1],env,io);});
+    return callMethod(obj,nd.f.name,a1,k1,nd.f.o,io);}
+  var f=evalNode(nd.f,env,io);
+  var args=nd.args.map(function(a){return evalNode(a,env,io);});
+  var kw={};(nd.kw||[]).forEach(function(p){kw[p[0]]=evalNode(p[1],env,io);});
+  return callValue(f,args,kw,io);}
+function callValue(f,args,kw,io){
+  if(f.t==='func')return callUser(f,args,kw,io);
+  if(f.t==='builtin')return callBuiltin(f.name,args,kw,io);
+  throw new PyErr('TypeError',"'"+tname(f)+"' object is not callable");}
+function nameList(a){var q=a.map(function(n){return "'"+n+"'";});return q.length<=1?q.join(''):q.length===2?q[0]+' and '+q[1]:q.slice(0,-1).join(', ')+', and '+q[q.length-1];}
+function callUser(fn,args,kw,io){
+  var ps=fn.params,np=ps.length,bound=new Array(np),fname=fn.name+'()',i;
+  var ndef=ps.filter(function(p){return p.dv!==null&&p.dv!==undefined;}).length,nreq=np-ndef;
+  if(args.length>np){var cnt=ndef?'from '+nreq+' to '+np:String(np);
+    throw new PyErr('TypeError',fname+' takes '+cnt+' positional argument'+((ndef||np!==1)?'s':'')+' but '+args.length+(args.length===1?' was':' were')+' given');}
+  for(i=0;i<args.length;i++)bound[i]=args[i];
+  Object.keys(kw).forEach(function(k){var j=-1;ps.forEach(function(p,q){if(p.n===k)j=q;});
+    if(j<0)throw new PyErr('TypeError',fname+" got an unexpected keyword argument '"+k+"'");
+    if(bound[j]!==undefined)throw new PyErr('TypeError',fname+" got multiple values for argument '"+k+"'");
+    bound[j]=kw[k];});
+  var missing=[];
+  for(i=0;i<np;i++)if(bound[i]===undefined){if(ps[i].dv!==undefined&&ps[i].dv!==null)bound[i]=ps[i].dv;else missing.push(ps[i].n);}
+  if(missing.length)throw new PyErr('TypeError',fname+' missing '+missing.length+' required positional argument'+(missing.length>1?'s':'')+': '+nameList(missing));
+  if(io.stack.length>60)throw new PyErr('RecursionError','maximum recursion depth exceeded');
+  var F=Object.create(null);F[FRK]={locals:fn.locals,globs:fn.globs,genv:fn.genv,gorder:io.mod.order};
+  var title=fn.name+'('+ps.map(function(p,j){return p.n+'='+pyRepr(bound[j]);}).join(', ')+')';
+  var fr={name:fn.name,title:title,kind:'func',env:F,order:[],line:fn.line,retv:undefined};
+  ps.forEach(function(p,j){F[p.n]=bound[j];fr.order.push(p.n);});
+  var caller=io.stack[io.stack.length-1];
+  caller.ncall=(caller.ncall||0)+1;
+  io.stack.push(fr);
+  var cs=mkStep(io,'call',caller.line,null,0,null);cs.first=(caller.ncall===1);cs.lam=!!fn.isLambda;io.steps.push(cs);
+  var ret=NONE;
+  if(fn.isLambda){fr.line=fn.line;evLog(io,fn.line,fr);ret=evalNode(fn.body,F,io);fr.retv=ret;var sl=mkStep(io,'ret',fn.line,null,0,null);sl.imp=true;io.steps.push(sl);}
+  else{var sig=runBlock(fn.body,fr,io);
+    if(sig&&sig.ret){ret=sig.ret;}
+    else{fr.retv=NONE;var si2=mkStep(io,'ret',fr.line,null,0,null);si2.imp=true;io.steps.push(si2);}}
+  if(io.events){var mp=new Map();io.events.push({line:'ret',fn:fr.name,stack:snapStack(io,mp).map(function(f){return {name:f.name,vars:f.vars};}),out:io.out.map(function(o){return o.s;})});}
+  io.stack.pop();
+  return ret;}
+function keyed(args,kw,io){ /* key= 로 받은 함수를 각 값에 적용 */
+  return kw.key&&kw.key.t!=='none'?function(v){return callValue(kw.key,[v],{},io);}:null;}
+function callBuiltin(nm,args,kw,io){
+  switch(nm){
+    case 'print':{var sep=kw.sep?kw.sep.v:' ';io.out.push({t:'out',s:args.map(pyShow).join(sep)});return NONE;}
+    case 'type':return {t:'type',v:tname(args[0])};
+    case 'len':{var a0=args[0];if(a0.t==='str')return mkI(Array.from(a0.v).length);if(a0.t==='list'||a0.t==='tuple')return mkI(a0.v.length);if(a0.t==='set')return mkI(setSize(a0));
+      if(a0.t==='dict')return mkI(a0.ents.length);if(a0.t==='range'||a0.t==='view')return mkI(iterItems(a0).length);throw new PyErr('TypeError',"object of type '"+tname(a0)+"' has no len()");}
+    case 'str':return mkS(args.length?pyShow(args[0]):'');
+    case 'bool':return mkB(args.length?truthy(args[0]):false);
+    case 'int':{var a=args[0];if(a.t==='str')return parseIntStr(a.v);if(a.t==='float'){if(!isFinite(a.v))throw new PyErr('OverflowError','cannot convert float infinity to integer');return mkI(BigInt(Math.trunc(a.v)));}if(!isNum(a))throw new PyErr('TypeError',"int() argument must be a string, a bytes-like object or a real number, not '"+tname(a)+"'");return mkI(toBig(a));}
+    case 'float':{var f=args[0];if(f.t==='str')return parseFloatStr(f.v);return mkF(toNum(f));}
+    case 'round':{var x=args[0];
+      if(args.length===1){if(x.t==='float')return mkI(BigInt(roundFloat(x.v,0)));return mkI(toBig(x));}
+      var nd2=Number(toBig(args[1]));if(x.t==='float')return mkF(roundFloat(x.v,nd2));return mkI(toBig(x));}
+    case 'hash':{if(!isIntLike(args[0]))throw new PyErr('TypeError','unsupported hash');return mkI(hashInt(args[0].t==='float'?BigInt(args[0].v):toBig(args[0])));}
+    case 'abs':{var z=args[0];if(!isNum(z))throw new PyErr('TypeError',"bad operand type for abs(): '"+tname(z)+"'");return z.t==='float'?mkF(Math.abs(z.v)):mkI(toBig(z)<0n?-toBig(z):toBig(z));}
+    case 'list':return mkL(args.length?iterItems(args[0]):[]);
+    case 'tuple':return mkT(args.length?iterItems(args[0]):[]);
+    case 'set':{var s=mkSet();if(args.length){if(args[0].t==='set'){setMerge(s,args[0]);}else iterItems(args[0]).forEach(function(e){setAdd(s,e);});}return s;}
+    case 'dict':{var d=mkD();if(args.length){if(args[0].t==='dict')args[0].ents.forEach(function(e){dictSet(d,e.k,e.v);});else iterItems(args[0]).forEach(function(pr){var q=iterItems(pr);if(q.length!==2)throw new PyErr('ValueError','dictionary update sequence element has length '+q.length+'; 2 is required');dictSet(d,q[0],q[1]);});}return d;}
+    case 'range':{var r=args.map(function(v){return needInt(v);});if(r.length===1)return mkR(0n,r[0],1n);if(r.length===2)return mkR(r[0],r[1],1n);if(r[2]===0n)throw new PyErr('ValueError','range() arg 3 must not be zero');return mkR(r[0],r[1],r[2]);}
+    case 'map':{var fm=args[0],its=args.slice(1).map(getIterator);
+      return mkIter('map',function(){var vals=[];for(var q=0;q<its.length;q++){var v=its[q].next();if(v===undefined)return undefined;vals.push(v);}return callValue(fm,vals,{},io);});}
+    case 'filter':{var ff=args[0],it0=getIterator(args[1]);
+      return mkIter('filter',function(){for(;;){var v=it0.next();if(v===undefined)return undefined;var keep=ff.t==='none'?truthy(v):truthy(callValue(ff,[v],{},io));if(keep)return v;}});}
+    case 'enumerate':{var it1=getIterator(args[0]),ix=args.length>1?toBig(args[1]):(kw.start?toBig(kw.start):0n);
+      return mkIter('enumerate',function(){var v=it1.next();if(v===undefined)return undefined;var r2=mkT([mkI(ix),v]);ix+=1n;return r2;});}
+    case 'zip':{var its2=args.map(getIterator);
+      return mkIter('zip',function(){if(!its2.length)return undefined;var vals=[];for(var q=0;q<its2.length;q++){var v=its2[q].next();if(v===undefined)return undefined;vals.push(v);}return mkT(vals);});}
+    case 'any':{var ia=getIterator(args[0]),va;while((va=ia.next())!==undefined)if(truthy(va))return mkB(true);return mkB(false);}
+    case 'all':{var ib=getIterator(args[0]),vb;while((vb=ib.next())!==undefined)if(!truthy(vb))return mkB(false);return mkB(true);}
+    case 'sorted':{var kf=keyed(args,kw,io),itm=iterItems(args[0]).slice(),rev=kw.reverse&&truthy(kw.reverse);return mkL(sortWithKey(itm,kf,rev));}
+    case 'sum':{var acc=args.length>1?args[1]:mkI(0);iterItems(args[0]).forEach(function(e){acc=binop('+',acc,e);});return acc;}
+    case 'min':case 'max':{var pool=args.length===1?iterItems(args[0]):args,kfn=keyed(args,kw,io);
+      if(!pool.length)throw new PyErr('ValueError',nm+'() arg is an empty sequence');
+      var best=pool[0],bk=kfn?kfn(best):best;
+      for(var i=1;i<pool.length;i++){var ck=kfn?kfn(pool[i]):pool[i];if(nm==='min'?pyLt(ck,bk,'<'):pyLt(bk,ck,'>',true)){best=pool[i];bk=ck;}}return best;}
+  }
+  throw new PyErr('NameError',"name '"+nm+"' is not defined");}
+function sortWithKey(items,kf,rev){ /* 같은 값은 처음 순서를 지키는 정렬 (reverse 여도 그대로) */
+  var rows=items.map(function(v,i){return [kf?kf(v):v,i,v];});
+  rows.sort(function(p,q){if(pyLt(p[0],q[0],'<'))return rev?1:-1;if(pyLt(q[0],p[0],'<'))return rev?-1:1;return p[1]-q[1];});
+  return rows.map(function(r){return r[2];});}
+function callMethod(o,name,args,kw,baseNode,io){
+  var noAttr=function(){return new PyErr('AttributeError',"'"+tname(o)+"' object has no attribute '"+name+"'");};
+  if(o.t==='list'){
+    switch(name){
+      case 'append':o.v.push(args[0]);hlSet(io,baseNode,[o.v.length-1]);return NONE;
+      case 'insert':{var k=Number(needInt(args[0])),n=o.v.length;if(k<0){k+=n;if(k<0)k=0;}if(k>n)k=n;o.v.splice(k,0,args[1]);hlSet(io,baseNode,[k]);return NONE;}
+      case 'pop':{if(!o.v.length)throw new PyErr('IndexError','pop from empty list');var i=args.length?Number(needInt(args[0])):-1,n2=o.v.length;if(i<0)i+=n2;if(i<0||i>=n2)throw new PyErr('IndexError','pop index out of range');return o.v.splice(i,1)[0];}
+      case 'remove':{for(var j=0;j<o.v.length;j++)if(pyEq(o.v[j],args[0])){o.v.splice(j,1);return NONE;}throw new PyErr('ValueError','list.remove(x): x not in list');}
+      case 'extend':{iterItems(args[0]).forEach(function(e){o.v.push(e);});return NONE;}
+      case 'index':{for(var q=0;q<o.v.length;q++)if(pyEq(o.v[q],args[0]))return mkI(q);throw new PyErr('ValueError',pyRepr(args[0])+' is not in list');}
+      case 'count':return mkI(o.v.filter(function(e){return pyEq(e,args[0]);}).length);
+      case 'sort':{var srt=sortWithKey(o.v.slice(),keyed(args,kw,io),kw.reverse&&truthy(kw.reverse));for(var u=0;u<srt.length;u++)o.v[u]=srt[u];return NONE;}
+      case 'reverse':o.v.reverse();return NONE;
+      case 'copy':return mkL(o.v.slice());
+    }
+    throw noAttr();}
+  if(o.t==='tuple'){
+    if(name==='count')return mkI(o.v.filter(function(e){return pyEq(e,args[0]);}).length);
+    if(name==='index'){for(var q2=0;q2<o.v.length;q2++)if(pyEq(o.v[q2],args[0]))return mkI(q2);throw new PyErr('ValueError','tuple.index(x): x not in tuple');}
+    throw noAttr();}
+  if(o.t==='set'){
+    switch(name){
+      case 'add':setAdd(o,args[0]);return NONE;
+      case 'discard':setDiscard(o,args[0]);return NONE;
+      case 'remove':if(!setDiscard(o,args[0]))throw new PyErr('KeyError',pyRepr(args[0]));return NONE;
+      case 'copy':return setCopy(o);
+    }
+    throw noAttr();}
+  if(o.t==='dict'){
+    switch(name){
+      case 'get':{var v=dictGet(o,args[0]);return v===undefined?(args.length>1?args[1]:NONE):v;}
+      case 'keys':return {t:'view',kind:'keys',d:o};
+      case 'values':return {t:'view',kind:'values',d:o};
+      case 'items':return {t:'view',kind:'items',d:o};
+      case 'pop':{var v2=dictGet(o,args[0]);if(v2===undefined){if(args.length>1)return args[1];throw new PyErr('KeyError',pyRepr(args[0]));}dictDel(o,args[0]);return v2;}
+      case 'copy':{var c=mkD();o.ents.forEach(function(e){dictSet(c,e.k,e.v);});return c;}
+    }
+    throw noAttr();}
+  if(o.t==='str'){
+    switch(name){
+      case 'upper':return mkS(o.v.toUpperCase());
+      case 'lower':return mkS(o.v.toLowerCase());
+      case 'strip':return mkS(o.v.replace(/^[ \t\n\r\f\v]+|[ \t\n\r\f\v]+$/g,''));
+      case 'join':return mkS(iterItems(args[0]).map(function(e,i){if(e.t!=='str')throw new PyErr('TypeError','sequence item '+i+': expected str instance, '+tname(e)+' found');return e.v;}).join(o.v));
+      case 'split':{var sep=args.length?args[0].v:null;var parts=sep===null?o.v.split(/[ \t\n\r\f\v]+/).filter(function(s){return s.length;}):o.v.split(sep);return mkL(parts.map(mkS));}
+    }
+    throw noAttr();}
+  throw noAttr();}
+/* ── 줄 목록 → 블록 ── */
+function splitTop(tk,ops){ /* 괄호 밖의 연산자 위치 */
+  var depth=0,r=[];tk.forEach(function(t,i){if(t.k==='op'){if('([{'.indexOf(t.v)>=0)depth++;else if(')]}'.indexOf(t.v)>=0)depth--;else if(depth===0&&ops.indexOf(t.v)>=0)r.push(i);}});return r;}
+function needColon(P,tk){if(!P.isOp(':'))throw new PyErr('SyntaxError',"expected ':'");P.skip();if(P.pos()<tk.length)throw new PyErr('SyntaxError','invalid syntax');}
+function parseStmt(it){
+  var src=it.src,tk=tokenize(src),first=tk[0];
+  if(first&&first.k==='kw'){
+    var w=first.v,rest=tk.slice(1),P;
+    if(w==='for'){
+      P=parseTokens(rest,true,src);var tgt=P.targetList();
+      var nx=P.peek();if(!nx||nx.k!=='kw'||nx.v!=='in')throw new PyErr('SyntaxError','invalid syntax');P.skip();
+      var iter=P.top();needColon(P,rest);
+      return {k:'for',no:it.no,target:tgt,iter:iter};}
+    if(w==='if'||w==='elif'||w==='while'){P=parseTokens(rest,false,src);var cnd=P.top();needColon(P,rest);return {k:w,no:it.no,cond:cnd};}
+    if(w==='else'){if(!(tk.length===2&&tk[1].k==='op'&&tk[1].v===':'))throw new PyErr('SyntaxError','invalid syntax');return {k:'else',no:it.no};}
+    if(w==='break'||w==='continue'||w==='pass'){if(tk.length!==1)throw new PyErr('SyntaxError','invalid syntax');return {k:w,no:it.no};}
+    if(w==='return'){if(!rest.length)return {k:'return',no:it.no,e:null};P=parseTokens(rest,true,src);var re=P.top();if(P.pos()<rest.length)throw new PyErr('SyntaxError','invalid syntax');return {k:'return',no:it.no,e:re};}
+    if(w==='global'){var names=[];rest.forEach(function(t){if(t.k==='name')names.push(t.v);});return {k:'global',no:it.no,names:names};}
+    if(w==='def'){P=parseTokens(rest,false,src);var nm=P.peek();if(!nm||nm.k!=='name')throw new PyErr('SyntaxError','invalid syntax');P.skip();P.eat('(');
+      var params=[];while(!P.isOp(')')){var pt=P.peek();if(!pt||pt.k!=='name')throw new PyErr('SyntaxError','invalid syntax');P.skip();var dflt=null;if(P.isOp('=')){P.skip();dflt=P.expr();}params.push({n:pt.v,d:dflt});if(P.isOp(','))P.skip();else break;}
+      P.eat(')');needColon(P,rest);return {k:'def',no:it.no,name:nm.v,params:params};}
+    throw new PyErr('SyntaxError','invalid syntax');}
+  var eqs=splitTop(tk,['=']);
+  if(eqs.length){ /* a = b = 식 */
+    var segs=[],prev=0;eqs.forEach(function(i){segs.push(tk.slice(prev,i));prev=i+1;});segs.push(tk.slice(prev));
+    var parseSeg=function(s){var P=parseTokens(s,true,src),e=P.top();if(P.pos()<s.length)throw new PyErr('SyntaxError','invalid syntax');return e;};
+    var nodes=segs.map(parseSeg),rhs=nodes.pop();
+    return {k:'assign',no:it.no,targets:nodes,e:rhs};}
+  var augs=splitTop(tk,['+=','-=','*=','/=','//=','%=','**=','|=','&=','^=']);
+  if(augs.length){var i0=augs[0],op=tk[i0].v.slice(0,-1);
+    var lhs=tk.slice(0,i0),rh=tk.slice(i0+1);
+    var PL=parseTokens(lhs,false,src),tn=PL.top(),PR=parseTokens(rh,true,src),re2=PR.top();
+    if(PR.pos()<rh.length)throw new PyErr('SyntaxError','invalid syntax');
+    return {k:'aug',no:it.no,op:op,target:tn,e:re2};}
+  var PE=parseTokens(tk,true,src),ex=PE.top();if(PE.pos()<tk.length)throw new PyErr('SyntaxError','invalid syntax');
+  return {k:'expr',no:it.no,e:ex};}
+function analyzeBody(body,params){ /* 함수 안에서 이름을 붙이는 이름들(지역)과 global 로 밝힌 이름 */
+  var loc={},glob={};
+  function tgt(t){if(t.n==='name')loc[t.id]=1;else if(t.n==='tuple'||t.n==='list')t.items.forEach(tgt);}
+  function walk(b){b.forEach(function(s){
+    if(s.k==='assign')s.targets.forEach(tgt);
+    else if(s.k==='aug')tgt(s.target);
+    else if(s.k==='for'){tgt(s.target);walk(s.body);}
+    else if(s.k==='if'){s.clauses.forEach(function(c){walk(c.body);});if(s.els)walk(s.els.body);}
+    else if(s.k==='while')walk(s.body);
+    else if(s.k==='def')loc[s.name]=1;
+    else if(s.k==='global')s.names.forEach(function(n){glob[n]=1;});});}
+  walk(body);params.forEach(function(p){loc[p.n]=1;});
+  Object.keys(glob).forEach(function(n){delete loc[n];});
+  return {locals:loc,globs:glob};}
+function parseProgram(lines){
+  var items=lines.map(function(l,i){var ind=/^ */.exec(l)[0].length;return {no:i+1,ind:ind,src:l.slice(ind)};}).filter(function(it){return it.src.length&&it.src[0]!=='#';});
+  var pos=0;
+  function sub(ind){if(pos>=items.length||items[pos].ind<=ind)throw new PyErr('IndentationError','expected an indented block');return block(items[pos].ind);}
+  function block(ind){var out=[];
+    while(pos<items.length&&items[pos].ind===ind){var it=items[pos++],st=parseStmt(it);
+      if(st.k==='for'||st.k==='while'){st.body=sub(ind);}
+      else if(st.k==='def'){st.body=sub(ind);var an=analyzeBody(st.body,st.params);st.locals=an.locals;st.globs=an.globs;}
+      else if(st.k==='if'){var node={k:'if',no:st.no,clauses:[{no:st.no,cond:st.cond,body:sub(ind)}],els:null};
+        while(pos<items.length&&items[pos].ind===ind){var m=/^(elif|else)\b/.exec(items[pos].src);if(!m)break;
+          var st2=parseStmt(items[pos++]);
+          if(st2.k==='elif'){node.clauses.push({no:st2.no,cond:st2.cond,body:sub(ind)});}
+          else{node.els={no:st2.no,body:sub(ind)};break;}}
+        st=node;}
+      else if(st.k==='elif'||st.k==='else')throw new PyErr('SyntaxError','invalid syntax');
+      out.push(st);}
+    return out;}
+  var prog=block(0);
+  if(pos<items.length)throw new PyErr('IndentationError','unexpected indent');
+  return prog;}
+/* 상태 사진: 값을 복제해 두어 나중에 객체가 바뀌어도 그 시점 모습이 남는다. 같은 객체는 같은 복제본으로 이어진다. */
+function freeze(x,map){
+  if(x.t==='list'||x.t==='tuple'||x.t==='set'||x.t==='dict'||x.t==='view'||x.t==='func'){
+    if(map.has(x))return map.get(x);
+    var c;
+    if(x.t==='list'||x.t==='tuple'){c={t:x.t,v:[]};map.set(x,c);x.v.forEach(function(e){c.v.push(freeze(e,map));});}
+    else if(x.t==='set'){c={t:'set',v:[],unordered:x.unordered};map.set(x,c);setElems(x).forEach(function(e){c.v.push(freeze(e,map));});}
+    else if(x.t==='dict'){c={t:'dict',e:[]};map.set(x,c);x.ents.forEach(function(e){c.e.push([freeze(e.k,map),freeze(e.v,map)]);});}
+    else if(x.t==='func'){c={t:'func',name:x.name,isLambda:!!x.isLambda,text:x.text||null,line:x.line,params:x.params.map(function(p){return p.n;}),defs:[]};map.set(x,c);
+      x.params.forEach(function(p){c.defs.push(p.dv!==null&&p.dv!==undefined?freeze(p.dv,map):null);});}
+    else{c={t:'view',kind:x.kind,d:freeze(x.d,map)};map.set(x,c);}
+    return c;}
+  return x;}
+var EVLOG=false;
+function snapStack(io,map){return io.stack.map(function(fr){
+  return {name:fr.name,title:fr.title||fr.name,kind:fr.kind,line:fr.line,vars:fr.order.map(function(n){return [n,freeze(fr.env[n],map)];}),ret:(fr.retv!==undefined)?freeze(fr.retv,map):null};});}
+function mkStep(io,kind,line,changed,cf,err){
+  if(io.steps.length>io.lim)throw TOOMANY;
+  var map=new Map(),stack=snapStack(io,map);
+  var cur=io.stack[io.stack.length-1];
+  return {kind:kind,back:(kind==='line'&&cur.ncall>0),line:line,vars:stack[0].vars,out:io.out.map(function(o){return o;}),changed:changed,cf:cf,err:err||null,hl:io.hl,hlf:io.stack.length-1,stack:stack,evIdx:io.events?io.events.length:-1};}
+function evLog(io,line,fr){fr.line=line;fr.ncall=0;
+  if(io.events){var map=new Map();io.events.push({line:line,fn:fr.name,stack:snapStack(io,map).map(function(f){return {name:f.name,vars:f.vars};}),out:io.out.map(function(o){return o.s;})});}}
+var DEAD={dead:1},BRK={brk:1},CNT={cnt:1},TOOMANY={many:1};
+function runBlock(b,fr,io){
+  for(var i=0;i<b.length;i++){var sig=runStmt(b[i],fr,io);if(sig)return sig;}
+  return null;}
+function chFrame(fr,io,name){var f=hasOwn(fr.env,FRK)?fr.env[FRK]:null;return (f&&name&&f.globs[name])?0:io.stack.length-1;}
+function runStmt(s,fr,io){
+  try{
+    io.hl=null;
+    switch(s.k){
+      case 'assign':{evLog(io,s.no,fr);var v=evalNode(s.e,fr.env,io),ch=null;s.targets.forEach(function(t){var r=assignTo(t,v,fr.env,io,fr.order);if(r)ch=r;});io.steps.push(mkStep(io,'line',s.no,ch,chFrame(fr,io,ch),null));return null;}
+      case 'aug':{evLog(io,s.no,fr);augAssign(s,fr.env,io,fr.order);var nm=s.target.n==='name'?s.target.id:(s.target.n==='index'&&s.target.o.n==='name'?s.target.o.id:null);io.steps.push(mkStep(io,'line',s.no,nm,chFrame(fr,io,nm),null));return null;}
+      case 'expr':{evLog(io,s.no,fr);evalNode(s.e,fr.env,io);io.steps.push(mkStep(io,'line',s.no,null,0,null));return null;}
+      case 'pass':{evLog(io,s.no,fr);io.steps.push(mkStep(io,'line',s.no,null,0,null));return null;}
+      case 'global':return null;
+      case 'def':{evLog(io,s.no,fr);
+        if(fr.kind==='func')throw new PyErr('NotImplementedError','nested def');
+        var fn={t:'func',name:s.name,isLambda:false,params:s.params.map(function(p){return {n:p.n,dv:p.d?evalNode(p.d,fr.env,io):null};}),body:s.body,locals:s.locals,globs:s.globs,genv:io.genv,line:s.no};
+        setVar(s.name,fn,fr.env,fr.order);io.steps.push(mkStep(io,'line',s.no,s.name,chFrame(fr,io,s.name),null));return null;}
+      case 'return':{evLog(io,s.no,fr);var rv=s.e?evalNode(s.e,fr.env,io):NONE;
+        if(fr.kind!=='func')throw new PyErr('SyntaxError',"'return' outside function");
+        fr.retv=rv;io.steps.push(mkStep(io,'ret',s.no,null,0,null));return {ret:rv};}
+      case 'break':{evLog(io,s.no,fr);io.steps.push(mkStep(io,'line',s.no,null,0,null));return BRK;}
+      case 'continue':{evLog(io,s.no,fr);io.steps.push(mkStep(io,'line',s.no,null,0,null));return CNT;}
+      case 'if':{
+        for(var ci=0;ci<s.clauses.length;ci++){var cl=s.clauses[ci];evLog(io,cl.no,fr);var cv=evalNode(cl.cond,fr.env,io);io.steps.push(mkStep(io,'line',cl.no,null,0,null));
+          if(truthy(cv))return runBlock(cl.body,fr,io);}
+        if(s.els)return runBlock(s.els.body,fr,io);
+        return null;}
+      case 'while':{
+        for(;;){evLog(io,s.no,fr);var wc=evalNode(s.cond,fr.env,io);io.steps.push(mkStep(io,'line',s.no,null,0,null));
+          if(!truthy(wc))return null;
+          var sg=runBlock(s.body,fr,io);
+          if(sg){if(sg===BRK)return null;if(sg===CNT)continue;return sg;}}}
+      case 'for':{
+        evLog(io,s.no,fr);var itr=getIterator(evalNode(s.iter,fr.env,io)),first=true,item;
+        for(;;){
+          if(!first)evLog(io,s.no,fr);first=false;
+          item=itr.next();
+          if(item===undefined){io.hl=null;io.steps.push(mkStep(io,'line',s.no,null,0,null));return null;}
+          var ch2=assignTo(s.target,item,fr.env,io,fr.order);io.steps.push(mkStep(io,'line',s.no,ch2,chFrame(fr,io,ch2),null));io.hl=null;
+          var sg2=runBlock(s.body,fr,io);
+          if(sg2){if(sg2===BRK)return null;if(sg2===CNT)continue;return sg2;}}}
+    }
+    throw new PyErr('SyntaxError','invalid syntax');
+  }catch(e){
+    if(e instanceof PyErr){var msg=e.kind+': '+e.msg;io.out.push({t:'err',s:msg});io.steps.push(mkStep(io,'err',fr.line,null,0,msg));throw DEAD;}
+    throw e;}}
+function pyRun(lines,inputs){
+  var prog=parseProgram(lines),genv=Object.create(null),steps=[],events=EVLOG?[]:null,
+    mod={name:'<module>',title:'<module>',kind:'module',env:genv,order:[],line:0,retv:undefined},
+    io={out:[],hl:null,stack:[mod],steps:steps,events:events,mod:mod,genv:genv,lim:2500};
+  PYFLAG.unordered=false;
+  steps.push(mkStep(io,'start',0,null,0,null));
+  try{runBlock(prog,mod,io);}catch(e){if(e===TOOMANY)steps.truncated=true;else if(e!==DEAD)throw e;}
+  if(events){io.stack=[mod];var map=new Map();events.push({line:'end',fn:'<module>',stack:snapStack(io,map).map(function(f){return {name:f.name,vars:f.vars};}),out:io.out.map(function(o){return o.s;})});}
+  steps.events=events;
+  return steps;}
+function augAssign(s,env,io,order){
+  try{augAssign0(s,env,io,order);}
+  catch(e){if(e instanceof PyErr&&e.kind==='TypeError'&&e.msg.indexOf('unsupported operand type(s) for '+s.op+':')===0)e.msg=e.msg.replace('for '+s.op+':','for '+s.op+'=:');throw e;}}
+function augAssign0(s,env,io,order){
+  var t=s.target;
+  if(t.n==='name'){var cur=lookupName(t.id,env),r=evalNode(s.e,env,io);
+    if(cur.t==='list'&&s.op==='+'){iterItems(r).forEach(function(e){cur.v.push(e);});setVar(t.id,cur,env,order);return;}
+    if(cur.t==='list'&&s.op==='*'){var n=Math.max(0,Number(needInt(r))),base=cur.v.slice();cur.v.length=0;for(var q=0;q<n;q++)base.forEach(function(e){cur.v.push(e);});setVar(t.id,cur,env,order);return;}
+    if(cur.t==='set')throw new PyErr('NotImplementedError','set in-place operator');
+    setVar(t.id,binop(s.op,cur,r),env,order);return;}
+  if(t.n==='index'){var o=evalNode(t.o,env,io),ix=evalNode(t.i,env,io),old=getItem(o,ix,t.o,io),r2=evalNode(s.e,env,io);setItem(o,ix,binop(s.op,old,r2),t.o,io);return;}
+  throw new PyErr('SyntaxError','invalid syntax');}
+
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+
+/* ── 코드 추적 그림(왼쪽 코드·오른쪽 이름표 상자·아래 출력 창) ── */
+function groupVars(vars){var gs=[];vars.forEach(function(v){var g=null;for(var i=0;i<gs.length;i++)if(gs[i].val===v[1]){g=gs[i];break;}if(!g){g={val:v[1],names:[]};gs.push(g);}g.names.push(v[0]);});return gs;}
+var TERM_BG='#12110b',C_OUT='#8fe3b5',C_IN='#7ab8ff',C_ERR='#f0888a';
+var TM=document.createElement('canvas').getContext('2d');
+function fitText(t,maxW){if(TM.measureText(t).width<=maxW)return t;while(t.length>1&&TM.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…';}
+function flatOut(st,maxW){var r=[];TM.font='600 14px '+MONO;
+  st.out.forEach(function(o){var t=o.s,cur='';
+    Array.from(t).forEach(function(ch){if(cur&&TM.measureText(cur+ch).width>maxW){r.push({t:o.t,s:cur});cur=ch;}else cur+=ch;});
+    r.push({t:o.t,s:cur});});
+  return r;}
+var CONT={list:1,tuple:1,set:1};
+function funcText(v){return v.isLambda?(v.text||'lambda'):v.name+'('+v.params.map(function(n,i){return v.defs[i]?n+'='+pyRepr(v.defs[i]):n;}).join(', ')+')';}
+/* 값 하나를 그릴 때 필요한 칸 배치와 높이 */
+function objLayout(val,ow){
+  if(CONT[val.t]){var items=val.v,n=items.length;TM.font='700 13px '+MONO;var tw=0;items.forEach(function(e){tw=Math.max(tw,TM.measureText(pyRepr(e)).width);});
+    var want=Math.max(30,Math.min(76,Math.ceil(tw)+14)),per=Math.max(1,Math.floor(ow/want)),cw=want;
+    if(n>per){var per2=Math.max(1,Math.floor(ow/28));if(n<=per2){per=n;cw=Math.floor(ow/n);}else{per=per2;cw=Math.floor(ow/per2);}}
+    var rows=Math.max(1,Math.ceil(n/per)),rowH=val.t==='set'?36:58;
+    return {kind:val.t,n:n,per:per,cw:cw,rows:rows,rowH:rowH,h:18+rows*rowH};}
+  if(val.t==='dict'){var n2=val.e.length;return {kind:'dict',n:n2,h:18+Math.max(1,n2)*32};}
+  return {kind:'box',h:34};}
+function gh(g,ow){var o=objLayout(g.val,ow);return Math.max(44,g.names.length*34+8,o.h+6);}
+function drawObj(x,C,gr,bx,by,ow,hot,hl,tagCol){
+  var val=gr.val,L=objLayout(val,ow),f;
+  x.textBaseline='alphabetic';
+  if(L.kind==='box'){var txt=val.t==='func'?funcText(val):pyRepr(val);f=15;x.font='700 '+f+'px '+MONO;
+    var avail=ow-50;while(x.measureText(txt).width>avail-20&&f>11){f--;x.font='700 '+f+'px '+MONO;}
+    txt=fitText(txt,avail-20);var bw=Math.max(54,Math.min(avail,x.measureText(txt).width+24));
+    rrect(x,bx,by,bw,30,7);x.fillStyle=hot?C.d:C.card;x.globalAlpha=hot?0.4:1;x.fill();x.globalAlpha=1;x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(txt,bx+bw/2,by+20);
+    x.fillStyle=C.soft;x.font='12px '+MONO;x.textAlign='left';x.fillText(tname(val),bx+bw+8,by+20);return {ey:by+15};}
+  x.fillStyle=C.soft;x.font='12px '+MONO;x.textAlign='left';
+  var tag=val.t==='list'?'list · 칸 '+L.n+'개':val.t==='tuple'?'tuple · 칸 '+L.n+'개 · 바꿀 수 없음':val.t==='set'?'set · '+L.n+'개 · 번호 없음':'dict · '+L.n+'쌍';
+  x.fillText(tag,bx,by+8);
+  var y0=by+16;
+  if(L.kind==='dict'){
+    if(!L.n){rrect(x,bx,y0,Math.min(ow,120),26,6);x.strokeStyle=C.ax;x.setLineDash([4,3]);x.lineWidth=1.2;x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.textAlign='center';x.font='12px '+FONT;x.fillText('비어 있음',bx+Math.min(ow,120)/2,y0+17);return {ey:y0+13};}
+    var kw=Math.floor(ow*0.42),vw2=Math.floor(ow*0.42);if(kw>110)kw=110;if(vw2>110)vw2=110;
+    val.e.forEach(function(p,i){var yy=y0+i*32,isHot=hl&&hl.keys&&hl.keys.indexOf(i)>=0;
+      rrect(x,bx,yy,kw,28,6);x.fillStyle=C.tint;x.fill();x.strokeStyle=C.accent;x.lineWidth=1.2;x.stroke();
+      rrect(x,bx+kw+14,yy,vw2,28,6);x.fillStyle=isHot?C.d:C.card;x.globalAlpha=isHot?0.45:1;x.fill();x.globalAlpha=1;x.strokeStyle=isHot?C.accent:C.ax;x.lineWidth=isHot?2:1.2;x.stroke();
+      x.fillStyle=C.soft;x.textAlign='center';x.font='700 13px '+MONO;x.fillText('→',bx+kw+7,yy+19);
+      x.fillStyle=C.ink;x.font='700 13px '+MONO;x.fillText(fitText(pyRepr(p[0]),kw-10),bx+kw/2,yy+19);x.fillText(fitText(pyRepr(p[1]),vw2-10),bx+kw+14+vw2/2,yy+19);});
+    return {ey:y0+14};}
+  if(!L.n){var ew=Math.min(ow,120);rrect(x,bx,y0+(L.kind==='set'?0:14),ew,28,6);x.strokeStyle=C.ax;x.setLineDash([4,3]);x.lineWidth=1.2;x.stroke();x.setLineDash([]);
+    x.fillStyle=C.soft;x.textAlign='center';x.font='12px '+FONT;x.fillText('비어 있음',bx+ew/2,y0+(L.kind==='set'?0:14)+18);return {ey:y0+(L.kind==='set'?14:28)};}
+  for(var i=0;i<L.n;i++){var r=Math.floor(i/L.per),c=i%L.per,cx=bx+c*L.cw,cy=y0+r*L.rowH,isHl=hl&&hl.idx&&hl.idx.indexOf(i)>=0;
+    var top=cy+(L.kind==='set'?0:14);
+    if(L.kind!=='set'){x.fillStyle=isHl?C.accent:C.soft;x.font=(isHl?'700 ':'')+'11px '+MONO;x.textAlign='center';x.fillText(String(i),cx+L.cw/2,cy+10);}
+    rrect(x,cx+1,top,L.cw-2,28,6);x.fillStyle=isHl?C.d:(L.kind==='tuple'?C.tint:C.card);x.globalAlpha=isHl?0.5:1;x.fill();x.globalAlpha=1;
+    x.strokeStyle=isHl?C.accent:(L.kind==='tuple'?C.accent:C.ax);x.lineWidth=isHl?2.4:(hot?1.8:(L.kind==='tuple'?1.6:1.2));x.stroke();
+    x.fillStyle=C.ink;x.font='700 13px '+MONO;x.textAlign='center';x.fillText(fitText(pyRepr(val.v[i]),L.cw-8),cx+L.cw/2,top+19);
+    if(L.kind==='list'||L.kind==='tuple'){x.fillStyle=C.soft;x.font='11px '+MONO;x.fillText(String(i-L.n),cx+L.cw/2,top+42);}}
+  return {ey:y0+(L.kind==='set'?14:28)};}
+/* 한 단계의 상자(프레임)들: 이름표 묶음마다 높이와 같은 상자 안내를 정한다 */
+function frameLayout(st,ow,framed){
+  var fr=st.stack.map(function(f){var gs=groupVars(f.vars);gs.forEach(function(g){g.tag=null;});return {f:f,gs:gs};});
+  fr.forEach(function(F,k){F.gs.forEach(function(g){if(!(CONT[g.val.t]||g.val.t==='dict'))return;
+    for(var j=0;j<k&&!g.tag;j++)fr[j].gs.forEach(function(g2){if(!g.tag&&g2.val===g.val)g.tag='위쪽 '+(j===0?'전역':fr[j].f.name)+' 의 '+g2.names.join('·')+' 와 같은 상자';});});});
+  var h=0;
+  fr.forEach(function(F){F.h=framed?30:0;if(!F.gs.length)F.h+=framed?26:0;
+    F.gs.forEach(function(g){g.h=gh(g,ow)+(g.tag?16:0);F.h+=g.h;});
+    if(F.f.ret)F.h+=34;
+    if(framed)F.h+=8;
+    h+=F.h+(framed?8:0);});
+  return {fr:fr,h:h};}
+function drawTrace(id,code,steps,si){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,cmax=0;
+  function codeMax(){TM.font='600 '+fs+'px '+MONO;cmax=0;code.forEach(function(l){cmax=Math.max(cmax,TM.measureText(l).width);});}
+  codeMax();
+  var codeW=mob?W0-16:Math.max(Math.floor(W0*0.44),Math.min(Math.floor(W0*0.58),Math.ceil(cmax+72)));
+  while(cmax+64>codeW&&fs>11){fs--;codeMax();}
+  var lh=fs+12,codeH=34+code.length*lh;
+  var framed=steps.some(function(s){return s.stack.length>1||s.stack[0].vars.some(function(v){return v[1].t==='func';});});
+  var vw0=mob?W0-16:W0-codeW-32,pad=framed?10:0,outW=vw0-26;
+  var maxPill=40;TM.font='700 14px '+MONO;
+  steps.forEach(function(s){s.stack.forEach(function(f){f.vars.forEach(function(v){maxPill=Math.max(maxPill,TM.measureText(v[0]).width+22);});});});
+  var ow=vw0-pad*2-maxPill-46-6;
+  var vmax=44,omax=1;
+  steps.forEach(function(s){vmax=Math.max(vmax,frameLayout(s,ow,framed).h);omax=Math.max(omax,flatOut(s,outW).length);});
+  var vis=Math.min(omax,12),varsH=34+vmax+4,termH=40+vis*20;
+  var H=mob?(codeH+12+varsH+8+termH+8):Math.max(codeH+16,varsH+10+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var cx0=8,cy0=8;
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=st.err?C.bad:C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=st.err?C.bad:C.accent;x.font='700 '+fs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=fs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+fs+'px '+MONO;x.fillText(code[i],cx0+56,ly+fs);}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';
+  x.fillText(framed?'이름표 상자 — 맨 위가 전역, 아래로 부른 순서대로 쌓입니다':'변수 — 이름표 → 값 (값 아래·위의 작은 글자는 번호와 종류)',vx,vy+14);
+  var lay=frameLayout(st,ow,framed),cy=vy+26;
+  if(!framed&&!lay.fr[0].gs.length){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 붙은 이름표가 없습니다.',vx,vy+48);}
+  lay.fr.forEach(function(F,k){
+    var isTop=(k===lay.fr.length-1),bxL=vx+pad,fy0=cy;
+    if(framed){
+      rrect(x,vx,cy,vw,F.h,10);x.fillStyle=isTop&&lay.fr.length>1?C.tint:C.card;x.globalAlpha=isTop&&lay.fr.length>1?0.55:1;x.fill();x.globalAlpha=1;
+      x.strokeStyle=isTop?C.accent:C.rule;x.lineWidth=isTop?1.8:1.2;x.stroke();
+      x.fillStyle=isTop?C.accent:C.soft;x.font='700 12px '+MONO;x.textAlign='left';
+      var ttl=k===0?'전역 — 함수 밖의 이름표':F.f.title;x.fillText(fitText(ttl,vw-pad*2),vx+pad,cy+19);
+      cy+=30;}
+    if(framed&&!F.gs.length){x.fillStyle=C.soft;x.font='13px '+FONT;x.textAlign='left';x.fillText('아직 붙은 이름표가 없습니다.',bxL,cy+16);cy+=26;}
+    var bx=bxL+maxPill+46,ow2=vx+vw-pad-bx-6;
+    F.gs.forEach(function(gr){var gH=gr.h-(gr.tag?16:0),hot=(st.cf===k&&gr.names.indexOf(st.changed)>=0),hl=(st.hl&&st.hlf===k&&gr.names.indexOf(st.hl.name)>=0)?st.hl:null;
+      var res=drawObj(x,C,gr,bx,cy+2,ow2,hot,hl);
+      gr.names.forEach(function(nm,j){var py=cy+4+j*34,isHot=(st.cf===k&&st.changed===nm);
+        x.font='700 14px '+MONO;var tw=Math.max(40,x.measureText(nm).width+22);
+        rrect(x,bxL,py,tw,28,14);x.fillStyle=isHot?C.d:C.tint;x.globalAlpha=isHot?0.35:1;x.fill();x.globalAlpha=1;x.strokeStyle=isHot?C.accent:C.rule;x.lineWidth=isHot?2.4:1.2;x.stroke();
+        x.fillStyle=C.ink;x.textAlign='center';x.fillText(nm,bxL+tw/2,py+19);
+        var sx=bxL+tw+3,sy=py+14,ex=bx-3,ey=res.ey+0;
+        x.strokeStyle=C.ax;x.lineWidth=1.5;x.beginPath();x.moveTo(sx,sy);x.lineTo(ex,ey);x.stroke();
+        var ang=Math.atan2(ey-sy,ex-sx);x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-8*Math.cos(ang-0.45),ey-8*Math.sin(ang-0.45));x.moveTo(ex,ey);x.lineTo(ex-8*Math.cos(ang+0.45),ey-8*Math.sin(ang+0.45));x.stroke();});
+      if(gr.tag){x.fillStyle=C.accent;x.font='600 11px '+FONT;x.textAlign='left';x.fillText('↔ '+fitText(gr.tag,ow2+maxPill),bxL+4,cy+gH+11);}
+      cy+=gr.h;});
+    if(F.f.ret){var rtx=pyRepr(F.f.ret);x.fillStyle=C.accent;x.font='700 12px '+FONT;x.textAlign='left';x.fillText('↩ 돌려줄 값',bxL,cy+22);
+      x.font='700 14px '+MONO;var rw=Math.max(40,Math.min(ow2,x.measureText(rtx).width+22));rrect(x,bxL+92,cy+6,rw,26,8);x.fillStyle=C.d;x.globalAlpha=0.35;x.fill();x.globalAlpha=1;x.strokeStyle=C.accent;x.lineWidth=1.8;x.stroke();
+      x.fillStyle=C.ink;x.textAlign='center';x.fillText(fitText(rtx,rw-12),bxL+92+rw/2,cy+24);cy+=34;}
+    if(framed){cy=fy0+F.h+8;}});
+  var tx=vx,tyy=vy+34+vmax+8,tw2=vw;
+  rrect(x,tx,tyy,tw2,termH,9);x.fillStyle=TERM_BG;x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#b5ad8c';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx+60,tyy+18);
+  var o=flatOut(st,outW),from=Math.max(0,o.length-12);
+  if(from>0){x.textAlign='right';x.fillStyle='#b5ad8c';x.fillText('앞의 '+from+'줄은 가려져 있습니다',tx+tw2-10,tyy+18);x.textAlign='left';}
+  x.font='600 14px '+MONO;
+  if(!o.length){x.fillStyle='#8b8467';x.fillText('(아직 출력이 없습니다)',tx+12,tyy+42);}
+  else for(var k2=from;k2<o.length;k2++){var e=o[k2];x.fillStyle=e.t==='err'?C_ERR:C_OUT;x.fillText(e.s,tx+12,tyy+42+(k2-from)*20);}
+  x.textAlign='left';
+}
+
+/* ── 단계 이동 틀 ── */
+var T={};
+function setupTrace(n,redraw){
+  T[n]={si:0,steps:[],code:[]};
+  var go=function(f){return function(){f();redraw();};};
+  $('p'+n+'n').addEventListener('click',go(function(){T[n].si=Math.min(T[n].steps.length-1,T[n].si+1);}));
+  $('p'+n+'b').addEventListener('click',go(function(){T[n].si=Math.max(0,T[n].si-1);}));
+  $('p'+n+'z').addEventListener('click',go(function(){T[n].si=0;}));
+  $('p'+n+'e').addEventListener('click',go(function(){T[n].si=T[n].steps.length-1;}));
+  $('c'+n).addEventListener('keydown',function(e){var t=T[n];if(e.key==='ArrowRight'){t.si=Math.min(t.steps.length-1,t.si+1);redraw();e.preventDefault();}else if(e.key==='ArrowLeft'){t.si=Math.max(0,t.si-1);redraw();e.preventDefault();}});
+}
+function setRun(n,code,keep){var t=T[n];t.code=code;t.steps=pyRun(code,[]);if(!keep)t.si=0;if(t.si>t.steps.length-1)t.si=t.steps.length-1;}
+function navState(n){var t=T[n],last=t.steps.length-1;$('p'+n+'b').disabled=t.si<=0;$('p'+n+'z').disabled=t.si<=0;$('p'+n+'n').disabled=t.si>=last;$('p'+n+'e').disabled=t.si>=last;}
+function stepWhat(st){var N=st.line;
+  if(st.kind==='start')return '아직 아무 줄도 실행하지 않았습니다';
+  if(st.kind==='call')return N+'번 줄을 실행하다가 함수를 불러 호출 상자가 새로 생겼습니다';
+  if(st.kind==='ret'&&st.imp)return '함수가 끝나 호출 상자가 사라지고 값이 돌아갑니다 (새로 실행한 줄은 없습니다)';
+  if(st.kind==='ret')return '방금 실행한 줄 <b>'+N+'</b>번 · <code>return</code> 이 돌려줄 값을 정했습니다';
+  if(st.kind==='line'&&st.back)return N+'번 줄로 돌아와 돌려받은 값을 마무리합니다 (새로 실행한 줄이 아닙니다)';
+  return '방금 실행한 줄 <b>'+N+'</b>번';}
+function stepRow(n){var t=T[n],st=t.steps[t.si],last=t.steps.length-1;
+  return '<div class="row"><span>실행 단계 <b>'+t.si+' / '+last+'</b> · '+stepWhat(st)+'</span></div>';}
+function pickBtns(id,labels,get,set){var h='';labels.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+l+'</button>';});$(id).innerHTML=h;
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));});});
+  return function(){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===get());b.setAttribute('aria-pressed',i===get()?'true':'false');});};}
+function outLast(st){for(var i=st.out.length-1;i>=0;i--)if(st.out[i].t!=='in')return st.out[i];return null;}
+function outRow(st){var o=outLast(st);return '<div class="row"><span>출력 창의 마지막 줄: '+(o?'<b>'+(o.s===''?'(빈 줄)':esc(o.s))+'</b>':'(비어 있음)')+'</span></div>';}
+function show(v){return esc(pyRepr(v));}
+function lastOf(steps){return steps[steps.length-1];}
+function varOf(st,n){var vs=st.stack[0].vars;for(var i=0;i<vs.length;i++)if(vs[i][0]===n)return vs[i][1];return null;}
+function evalOne(src,env){return evalNode(parseExpr(src),env||Object.create(null),{out:[],hl:null,stack:[{line:0}],genv:null});}
+/* 지금까지(step si 까지) 실행한 줄 번호를 이어 쓴 것 */
+function pathTo(steps,si){var r=[];for(var i=1;i<=si;i++){var s=steps[i];if(s.kind==='call'||s.kind==='start'||s.imp||s.back)continue;r.push(s.line);}return r;}
+function pathRow(steps,si){var p=pathTo(steps,si);return '<div class="row"><span>지금까지 실행한 줄의 순서: <b>'+(p.length?p.join(' → '):'(없음)')+'</b></span></div>';}
+function numOf(v){return Number(v.v);}
+function jn(a){return a.join(', ');}
+function plural(n){return n;}
+/* 실행하지 않은 줄(들여쓰기·else: 같은 실행 줄이 아닌 것은 뺀다) */
+function skippedLines(code,steps){var ran={};steps.forEach(function(s){if(s.line)ran[s.line]=1;});var r=[];code.forEach(function(l,i){var tx=l.trim();if(!ran[i+1]&&!/^else\s*:/.test(tx))r.push(i+1);});return r;}
+
+/* ── 실험 1 : if·elif·else 와 if 셋 ── */
+var G1=[[90,'A'],[80,'B'],[70,'C']],L1K=['if · elif · else 한 덩어리','if 를 따로 셋'];
+function L1code(score,kind){
+  if(kind===0)return ['score = '+score,'if score >= 90:','    grade = "A"','elif score >= 80:','    grade = "B"','elif score >= 70:','    grade = "C"','else:','    grade = "F"','print(score, grade)'];
+  return ['score = '+score,'grade = "F"','if score >= 90:','    grade = "A"','if score >= 80:','    grade = "B"','if score >= 70:','    grade = "C"','print(score, grade)'];}
+function g1count(s){var below=0;G1.forEach(function(g){if(s<g[0])below++;});return {m:below,g:['A','B','C','F'][below]};}
+function g1last(s){var g='F';G1.forEach(function(t){if(s>=t[0])g=t[1];});return g;}
+var S1k=0,sel1k;
+function reset1(keep){setRun(1,L1code(val('s1'),S1k),keep);}
+function L1draw(){var s=val('s1');out('s1o',String(s));sel1k();
+  var t=T[1];drawTrace('c1',t.code,t.steps,t.si);
+  var st=t.steps[t.si],fin=lastOf(t.steps),rows=stepRow(1)+pathRow(t.steps,t.si);
+  var sk=skippedLines(t.code,t.steps),other=lastOf(pyRun(L1code(s,1-S1k),[])),gm=pyShow(varOf(fin,'grade')),go=pyShow(varOf(other,'grade'));
+  rows+='<div class="row"><span>끝까지 가면 한 번도 실행하지 않는 줄: <b>'+(sk.length?jn(sk)+' 번':'없음')+'</b>'+(t.code.some(function(l){return /^else\s*:/.test(l.trim());})?' <span>(<code>else:</code> 줄은 조건 없이 갈래만 알리는 줄이라 실행하는 줄로 세지 않습니다)</span>':'')+'</span></div>';
+  if(S1k===0){var c=g1count(s);
+    rows+='<div class="row"><span>문턱 90·80·70 중 점수 <b>'+s+'</b> 가 넘지 못한 것 <b>'+c.m+'</b> 개 → 등급 <b>'+c.g+'</b> · 끝까지 실행한 등급 <b>'+esc(gm)+'</b> '+ok(c.g===gm)+' <span>(기준: 넘지 못한 문턱 수 0·1·2·3 개 ↔ A·B·C·F)</span></span></div>';}
+  else{var l=g1last(s);
+    rows+='<div class="row"><span>참이 되는 if 중 맨 아래의 등급 <b>'+l+'</b> · 끝까지 실행한 등급 <b>'+esc(gm)+'</b> '+ok(l===gm)+' <span>(기준: if 셋이 모두 실행되어 참인 것 중 맨 아래가 남음)</span></span></div>';}
+  rows+='<div class="row"><span>같은 점수 '+s+' 를 '+(S1k===0?'if 셋':'if·elif·else')+' 로 쓰면 등급 <b>'+esc(go)+'</b> → 지금 방식의 <b>'+esc(gm)+'</b> 와 <b>'+(go===gm?'같습니다':'다릅니다')+'</b></span></div>';
+  rd('r1',rows+outRow(st));navState(1);}
+
+/* ── 실험 3 : while · continue · break ── */
+function L3code(limit){return ['limit = '+limit,'total = 0','n = 0','while True:','    n += 1','    if n % 2 == 0:','        continue','    total += n','    if total > limit:','        break','print(n, total)'];}
+function L3js(limit){var k=0,s=0;while(s<=limit){k++;s+=2*k-1;}return {n:2*k-1,total:s,k:k};}
+function reset3(keep){setRun(3,L3code(val('s3')),keep);}
+function L3draw(){var lim=val('s3');out('s3o',String(lim));
+  var t=T[3];drawTrace('c3',t.code,t.steps,t.si);
+  var st=t.steps[t.si],fin=lastOf(t.steps),rows=stepRow(3)+pathRow(t.steps,t.si),laps=[],cur=null,i;
+  for(i=1;i<=t.si;i++){var s=t.steps[i];
+    if(s.line===5){cur={n:numOf(varOf(s,'n')),act:'',total:numOf(varOf(s,'total'))};laps.push(cur);}
+    else if(cur){if(s.line===7)cur.act='짝수라 continue — 이번 바퀴의 나머지를 건너뜀';
+      else if(s.line===8){cur.act='홀수라 total 에 더함';cur.total=numOf(varOf(s,'total'));}
+      else if(s.line===10)cur.act+=' → total 이 limit 를 넘어 break';}}
+  if(laps.length){var tb='<div class="tbwrap"><table class="grid3"><tr><th>바퀴</th><th>n</th><th class="l">한 일</th><th>total</th></tr>';
+    laps.forEach(function(l,k){tb+='<tr><td>'+(k+1)+'</td><td>'+l.n+'</td><td class="l">'+(l.act||'n 이 막 커졌습니다')+'</td><td>'+l.total+'</td></tr>';});tb+='</table></div>';
+    rows+='<div class="row"><span>지금까지의 바퀴 (<code>while True:</code> 줄이 검사된 횟수 <b>'+t.steps.slice(1,t.si+1).filter(function(q){return q.line===4;}).length+'</b>)</span></div>'+tb;}
+  var n=numOf(varOf(fin,'n')),tot=numOf(varOf(fin,'total')),js=L3js(lim),kk=(n+1)/2;
+  rows+='<div class="row"><span>끝까지 실행하면 n = <b>'+n+'</b>, total = <b>'+tot+'</b> · 같은 일을 따로 다시 센 값 n = '+js.n+', total = '+js.total+' (계산 점검 '+((n===js.n&&tot===js.total)?'일치':'불일치')+')</span></div>';
+  rows+='<div class="row"><span>쓴 홀수는 <b>'+kk+'</b> 개이고 합 <b>'+tot+'</b> 는 '+kk+' × '+kk+' = <b>'+(kk*kk)+'</b> 와 같은가 '+ok(tot===kk*kk)+' <span>(기준: 홀수 k 개의 합 = k × k)</span></span></div>';
+  rd('r3',rows+outRow(st));navState(3);}
+
+/* ── 실험 4 : in 을 for · if · break 로 ── */
+var L4IDS=[31,7,22,8,45,19,3,14],L4T=[['맨 앞의 값',31],['가운데 값',45],['맨 뒤의 값',14],['목록에 없는 값',50]];
+function L4code(tv){return ['ids = [31, 7, 22, 8, 45, 19, 3, 14]','target = '+tv,'count = 0','found = False','for v in ids:','    count += 1','    if v == target:','        found = True','        break','print(found, count)'];}
+var S4t=2,sel4t;
+function reset4(keep){setRun(4,L4code(L4T[S4t][1]),keep);}
+function L4draw(){sel4t();var t=T[4];drawTrace('c4',t.code,t.steps,t.si);
+  var st=t.steps[t.si],fin=lastOf(t.steps),tv=L4T[S4t][1],rows=stepRow(4)+pathRow(t.steps,t.si),idx=L4IDS.indexOf(tv),n=L4IDS.length;
+  var cNow=varOf(st,'count');
+  rows+='<div class="row"><span>지금까지 견준 횟수 <code>count</code> = <b>'+(cNow?pyShow(cNow):'아직 없음')+'</b> · 찾는 값 <b>'+tv+'</b> ('+(idx>=0?'목록의 '+idx+'번 칸':'목록에 없음')+')</span></div>';
+  var cnt=numOf(varOf(fin,'count')),fd=varOf(fin,'found').v,want=idx>=0?idx+1:n,inr=evalOne('target in ids',(function(){var e=Object.create(null);e.target=mkI(tv);e.ids=evalOne('[31, 7, 22, 8, 45, 19, 3, 14]');return e;})());
+  rows+='<div class="row"><span>끝까지 실행하면 count = <b>'+cnt+'</b> · 2장의 규칙(찾은 자리 번호 + 1, 없으면 목록 크기 전부) = <b>'+want+'</b> '+ok(cnt===want)+' <span>(기준: 같으면 ✓)</span></span></div>';
+  rows+='<div class="row"><span><code>found</code> = <b>'+(fd?'True':'False')+'</b> · <code>target in ids</code> 한 번으로 물으면 <b>'+(inr.v?'True':'False')+'</b> '+ok(fd===inr.v)+' <span>(기준: 같으면 ✓)</span></span></div>';
+  rd('r4',rows+outRow(st));navState(4);}
+
+/* ── 실험 5 : 함수를 부르면 ── */
+var L5S=['<code>add(a, b)</code> 둘 다 순서대로 넘김','<code>add(a)</code> b 는 기본값','<code>add(b=.., a=..)</code> 이름을 붙여 넘김'],L5B=['<code>return total</code>','<code>print(total)</code> (return 없음)'];
+function L5code(a,b,sty,bd){var call=sty===0?'add('+a+', '+b+')':sty===1?'add('+a+')':'add(b='+b+', a='+a+')';
+  return ['def add(a, b=10):','    total = a + b',bd===0?'    return total':'    print(total)','x = '+call,'print(x)'];}
+var S5s=0,S5b=0,sel5s,sel5b;
+function reset5(keep){setRun(5,L5code(val('a5'),val('b5'),S5s,S5b),keep);}
+function L5draw(){var a=val('a5'),b=val('b5');out('a5o',String(a));out('b5o',String(b));sel5s();sel5b();
+  var t=T[5];drawTrace('c5',t.code,t.steps,t.si);
+  var st=t.steps[t.si],fin=lastOf(t.steps),rows=stepRow(5);
+  var bv=S5s===1?10:b,bsrc=S5s===0?'두 번째 인자':S5s===1?'인자가 없어서 기본값':'이름 b 로 넘긴 인자';
+  var cs=null;t.steps.forEach(function(s){if(!cs&&s.kind==='call')cs=s;});
+  if(cs)rows+='<div class="row"><span>호출하면 새 상자가 생기고 이름표가 이렇게 묶입니다. a = <b>'+a+'</b>, b = <b>'+bv+'</b> ('+bsrc+') → <code>'+esc(cs.stack[1].title)+'</code></span></div>';
+  rows+='<div class="row"><span>지금 상자의 수 <b>'+st.stack.length+'</b> ('+(st.stack.length>1?'함수가 실행되는 중':'함수 밖')+')</span></div>';
+  var x=varOf(fin,'x'),bb=S5s===1?10:b;
+  if(S5b===0)rows+='<div class="row"><span>끝까지 실행하면 x = <b>'+(x?pyShow(x):'-')+'</b> · 인자로 계산한 a + b = <b>'+(a+bb)+'</b> '+ok(x&&numOf(x)===a+bb)+' <span>(기준: 같으면 ✓)</span></span></div>';
+  else rows+='<div class="row"><span>끝까지 실행하면 x = <b>'+(x?pyShow(x):'-')+'</b> · return 이 없으면 돌려주는 값은 <code>None</code> '+ok(x&&x.t==='none')+' <span>(기준: x 가 None 이면 ✓)</span></span></div>';
+  rd('r5',rows+outRow(st));navState(5);}
+
+/* ── 실험 6 : 이름이 사는 곳 ── */
+var L6P=[
+ ['지역 이름은 따로',['count = 100','def set_local():','    count = 5','    return count','print(set_local(), count)']],
+ ['바깥 이름 읽기',['rate = 0.5','def half(x):','    return x * rate','print(half(8), rate)']],
+ ['바깥 이름을 고치려 하면',['count = 0','def bump():','    count = count + 1','bump()','print(count)']],
+ ['global 로 선언해 고치기',['count = 0','def bump():','    global count','    count = count + 1','bump()','bump()','print(count)']],
+ ['기본값이 [] 인 함수',['def add_item(x, bag=[]):','    bag.append(x)','    return bag','first = add_item(1)','second = add_item(2)','print(first, second, first is second)']],
+ ['기본값이 None 인 함수',['def add_item(x, bag=None):','    if bag is None:','        bag = []','    bag.append(x)','    return bag','first = add_item(1)','second = add_item(2)','print(first, second, first is second)']]];
+var S6k=0,sel6k;
+function reset6(keep){setRun(6,L6P[S6k][1],keep);}
+function callsOf(steps){return steps.filter(function(s){return s.kind==='call';}).length;}
+function L6draw(){sel6k();var t=T[6];drawTrace('c6',t.code,t.steps,t.si);
+  var st=t.steps[t.si],fin=lastOf(t.steps),rows=stepRow(6),k=S6k;
+  var f1=t.steps[1];
+  if(k===0){var c0=varOf(f1,'count'),cf=varOf(fin,'count');
+    rows+='<div class="row"><span>함수 안의 <code>count = 5</code> 는 함수 상자의 이름표입니다. 끝난 뒤 바깥 <code>count</code> = <b>'+pyShow(cf)+'</b>, 처음 값 <b>'+pyShow(c0)+'</b> '+ok(pyEq(c0,cf))+' <span>(기준: 같으면 ✓)</span></span></div>';}
+  else if(k===1){var h=evalOne('8 * 0.5');rows+='<div class="row"><span><code>rate</code> 는 함수 안에서 이름표를 붙이지 않았으므로 바깥에서 찾아 읽습니다. <code>half(8)</code> 의 값 <b>'+esc(fin.out[0]?fin.out[0].s.split(' ')[0]:'-')+'</b> · 8 × 0.5 = <b>'+pyShow(h)+'</b> '+ok(fin.out[0]&&fin.out[0].s.split(' ')[0]===pyShow(h))+' <span>(기준: 같으면 ✓)</span></span></div>';}
+  else if(k===2){rows+='<div class="row"><span>'+(fin.err?'끝까지 실행하면 <b>'+esc(fin.err)+'</b> — 함수 안에 <code>count =</code> 대입이 있으므로 <code>count</code> 는 이 함수의 지역 이름이고, 오른쪽의 <code>count</code> 를 읽을 때 그 이름표에는 아직 값이 없습니다':'오류 없이 끝났습니다')+'</span></div>';}
+  else if(k===3){var cn=callsOf(t.steps),cc=varOf(fin,'count');rows+='<div class="row"><span><code>bump()</code> 를 부른 횟수 <b>'+cn+'</b> · 끝난 뒤 바깥 <code>count</code> = <b>'+pyShow(cc)+'</b> '+ok(cc&&numOf(cc)===cn)+' <span>(기준: 호출 횟수와 같으면 ✓)</span></span></div>';}
+  else{var fa=varOf(fin,'first'),se=varOf(fin,'second'),good=fa&&se&&pyRepr(fa)==='[1]'&&pyRepr(se)==='[2]';
+    rows+='<div class="row"><span>끝까지 실행하면 first = <b>'+(fa?show(fa):'-')+'</b> · second = <b>'+(se?show(se):'-')+'</b> · 호출마다 새 리스트였다면 나왔을 [1] 과 [2] 와 같은가 <b>'+(good?'같습니다 ✓':'다릅니다')+'</b>'+(good?'':' <span>(같은 리스트를 이어 썼기 때문입니다)</span>')+'</span></div>';
+    var fn0=varOf(f1,'add_item'),fnN=varOf(fin,'add_item');
+    rows+='<div class="row"><span>함수가 들고 있는 매개변수 모양: def 직후 <code>'+esc(funcText(fn0))+'</code> → 끝난 뒤 <code>'+esc(funcText(fnN))+'</code></span></div>';}
+  rd('r6',rows+outRow(st));navState(6);}
+
+/* ── 실험 7 : lambda · map · filter · sorted ── */
+var L7O=['map — 제곱','filter — 홀수만','sorted(key=…) — 큰 것부터'];
+function L7nums(n){var a=[];for(var i=1;i<=n;i++)a.push(i);return a;}
+function L7code(n,op){return ['nums = ['+L7nums(n).join(', ')+']',['result = list(map(lambda x: x * x, nums))','result = list(filter(lambda x: x % 2 == 1, nums))','result = sorted(nums, key=lambda x: -x)'][op],'print(result)'];}
+function L7js(n,op){var a=L7nums(n);return op===0?a.map(function(x){return x*x;}):op===1?a.filter(function(x){return x%2===1;}):a.slice().sort(function(p,q){return q-p;});}
+var L7ALT=['[x * x for x in nums]','[x for x in nums if x % 2 == 1]','sorted(nums, reverse=True)'];
+var S7o=0,sel7o;
+function reset7(keep){setRun(7,L7code(val('n7'),S7o),keep);}
+function L7draw(){var n=val('n7');out('n7o',String(n));sel7o();var t=T[7];drawTrace('c7',t.code,t.steps,t.si);
+  var st=t.steps[t.si],fin=lastOf(t.steps),rows=stepRow(7),res=varOf(fin,'result'),js=L7js(n,S7o);
+  var env=Object.create(null);env.nums=evalOne('['+L7nums(n).join(', ')+']');var alt=evalOne(L7ALT[S7o],env);
+  var done=st.line===3||t.si===t.steps.length-1;
+  rows+='<div class="row"><span>람다가 불린 횟수 <b>'+callsOf(t.steps)+'</b> (리스트의 값은 <b>'+n+'</b> 개) '+ok(callsOf(t.steps)===n)+' <span>(기준: 값마다 한 번이면 ✓)</span></span></div>';
+  rows+='<div class="row"><span>끝까지 실행한 <code>result</code> = <b>'+show(res)+'</b> · 값을 하나씩 직접 계산한 <b>['+js.join(', ')+']</b> '+ok(pyRepr(res)==='['+js.join(', ')+']')+' <span>(기준: 항목마다 같으면 ✓)</span></span></div>';
+  rows+='<div class="row"><span>같은 일을 <code>'+esc(L7ALT[S7o])+'</code> 로 쓴 값 <b>'+show(alt)+'</b> 와 같은가 '+ok(pyRepr(alt)===pyRepr(res))+'</span></div>';
+  rd('r7',rows+outRow(st));navState(7);}
+/* ── 문장 속 식과 코드 상자의 실행 결과 ── */
+Array.prototype.forEach.call(document.querySelectorAll('[data-ev]'),function(el){var v=evalOne(el.getAttribute('data-ev'));el.textContent=pyShow(v);});
+function joinCont(ls){var r=[],cur='',d=0,multi=false;ls.forEach(function(l){if(d>0)multi=true;cur+=(cur&&d>0?' ':'')+(d>0?l.trim():l);for(var i=0;i<l.length;i++){var c=l[i];if('([{'.indexOf(c)>=0)d++;else if(')]}'.indexOf(c)>=0)d--;}if(d<=0){r.push(multi?cur.replace(/,\s*([\]\)\}])/g,'$1'):cur);cur='';multi=false;}});if(cur)r.push(cur);return r;}
+Array.prototype.forEach.call(document.querySelectorAll('pre.run'),function(pre){
+  var lines=joinCont(pre.textContent.replace(/\n$/,'').split('\n')),fin=lastOf(pyRun(lines,[])),h=document.createElement('pre');h.className='res';
+  h.innerHTML='<code>'+fin.out.map(function(o){return esc(o.s);}).join('\n')+'</code>';pre.parentNode.insertBefore(h,pre.nextSibling);});
+out('nTerm',String(document.querySelectorAll('b.term').length-1));
+
+/* ── 연습 ── */
+var EXPROGS={
+ q1:['x = 7','if x > 5:','    print("A")','elif x > 3:','    print("B")','else:','    print("C")'],
+ q2:L1code(95,1).concat([]),
+ q3:['i = 0','total = 0','while i < 5:','    i += 1','    if i == 3:','        continue','    total += i','print(total)'],
+ q4:['def f(x):','    y = x * 2','print(f(3))'],
+ q5:['count = 5','def f():','    count = count + 1','f()'],
+ q6:['def add(x, bag=[]):','    bag.append(x)','    return bag','print(add(1), add(2))'],
+ q7:['print(sorted([3, 1, 2], key=lambda x: -x))'],
+ q8:['print(list(filter(lambda x: x % 3 == 0, range(10))))']};
+(function(){
+  function fin(k){return lastOf(pyRun(EXPROGS[k],[]));}
+  function lastOut(k){var f=fin(k);return f.out[f.out.length-1].s;}
+  var Q=[];
+  (function(){var r=lastOut('q1');Q.push({q:'<code>x = 7</code> 다음에 <code>if x &gt; 5:</code> → <code>print("A")</code>, <code>elif x &gt; 3:</code> → <code>print("B")</code>, <code>else:</code> → <code>print("C")</code> 가 이어집니다. 출력은 무엇입니까?',
+    opts:['B',r,'A 와 B 둘 다','C'],ans:1,
+    sol:'<code>7 &gt; 5</code> 가 참이라 첫 블록이 실행되어 <b>'+r+'</b> 를 내보내고, 한 덩어리의 나머지(<code>elif</code>·<code>else</code>)는 검사하지도 않습니다(§1).'});})();
+  (function(){var r=lastOut('q2'),one=lastOf(pyRun(L1code(95,0),[])).out[0].s;Q.push({q:'점수 95 에 대해 등급을 정하는데 <code>if</code> 를 <b>따로 셋</b> 썼습니다(<code>grade = "F"</code> 로 시작해 90 이상이면 A, 80 이상이면 B, 70 이상이면 C 를 각각 따로 덮어씀). 마지막에 <code>print(score, grade)</code> 의 출력은 무엇입니까?',
+    opts:['95 A','95 B',r,'95 F'],ans:2,
+    sol:'95 는 세 조건을 모두 통과하므로 A → B → C 로 차례로 덮어써져 <b>'+r+'</b> 입니다. 한 덩어리의 <code>if … elif … else</code> 라면 <b>'+one+'</b> 가 나옵니다(§1).'});})();
+  (function(){var r=lastOut('q3');Q.push({q:'<code>i = 0</code>, <code>total = 0</code> 으로 시작해 <code>while i &lt; 5:</code> 안에서 <code>i += 1</code> 을 하고, <code>i == 3</code> 이면 <code>continue</code>, 아니면 <code>total += i</code> 를 합니다. 끝난 뒤 <code>print(total)</code> 의 출력은 무엇입니까?',
+    opts:['15','10',r,'9'],ans:2,
+    sol:'<code>i</code> 가 1, 2, 3, 4, 5 가 되는 바퀴 중 3 일 때만 <code>continue</code> 가 더하기를 건너뜁니다. 1 + 2 + 4 + 5 = <b>'+r+'</b> 입니다(§3).'});})();
+  (function(){var r=lastOut('q4');Q.push({q:'<code>def f(x):</code> 안에 <code>y = x * 2</code> 한 줄만 있고 <code>return</code> 이 없습니다. <code>print(f(3))</code> 의 출력은 무엇입니까?',
+    opts:['6','3','오류가 난다',r],ans:3,
+    sol:'<code>return</code> 이 없으면 함수는 <b>'+r+'</b> 을 돌려줍니다. <code>y</code> 는 호출 상자 안의 지역 이름이라 계산은 되었지만 돌려주지 않았습니다(§4).'});})();
+  (function(){var f=fin('q5'),r=f.err?f.err.split(':')[0]:'';Q.push({q:'전역에 <code>count = 5</code> 가 있고, 함수 <code>f</code> 안에 <code>count = count + 1</code> 한 줄만 있습니다. <code>f()</code> 를 호출하면 어떻게 됩니까?',
+    opts:['전역 count 가 6 이 된다','함수 안에서만 6 이 되고 전역은 5 로 남는다',r+' 오류가 난다','아무 일도 일어나지 않는다'],ans:2,
+    sol:'함수 안에 <code>count =</code> 대입이 있으므로 <code>count</code> 는 이 함수의 지역 이름이고, 오른쪽의 <code>count</code> 를 읽는 순간 그 이름표에는 아직 값이 없어서 <b>'+r+'</b> 입니다. 전역 값을 고치려면 <code>global count</code> 를 먼저 적어야 합니다(§5).'});})();
+  (function(){var r=lastOut('q6');Q.push({q:'<code>def add(x, bag=[]):</code> 안에서 <code>bag.append(x)</code> 후 <code>bag</code> 을 돌려줍니다. <code>print(add(1), add(2))</code> 의 출력은 무엇입니까?',
+    opts:['[1] [2]','[1] [1, 2]',r,'[2] [2]'],ans:2,
+    sol:'기본값 리스트는 <code>def</code> 때 한 번만 만들어져 두 호출이 같은 리스트를 씁니다. 두 호출을 모두 마친 뒤에 <code>print</code> 가 두 값을 내보내므로 둘 다 이미 [1, 2] 가 된 같은 리스트이고, 출력은 <b>'+r+'</b> 입니다(§5).'});})();
+  (function(){var a=lastOut('q7'),b=lastOut('q8');Q.push({q:'<code>print(list(filter(lambda x: x % 3 == 0, range(10))))</code> 의 출력은 무엇입니까?',
+    opts:['[3, 6, 9]',b,'[1, 2, 4, 5, 7, 8]','[0, 3, 6, 9, 12]'],ans:1,
+    sol:'<code>range(10)</code> 은 0 부터 9 까지이고, 3 으로 나눈 나머지가 0 인 값만 남습니다. 0 도 포함되어 <b>'+b+'</b> 입니다. 같은 일을 <code>sorted([3, 1, 2], key=lambda x: -x)</code> 로 정렬하면 큰 것부터 <b>'+a+'</b> 가 됩니다(§6).'});})();
+  Q.push({q:'값 100 만 개가 든 리스트에서 값이 있는지 찾는 코드를 <code>for</code> 로 풀어 쓰고, 찾으면 <code>break</code> 합니다. 값이 목록의 맨 끝에 있을 때와 맨 앞에 있을 때, 반복 바퀴 수는 각각 얼마입니까?',
+    opts:['둘 다 100 만 번','맨 끝은 100 만 번, 맨 앞은 1 번','맨 끝은 1 번, 맨 앞은 100 만 번','둘 다 1 번'],ans:1,
+    sol:'<code>break</code> 는 찾는 즉시 반복을 끝냅니다. 맨 앞에 있으면 첫 바퀴에서 끝나 1 번이고, 맨 끝에 있으면 끝까지 돌아 100 만 번입니다. 실험 2 의 견준 횟수(찾은 자리 번호 + 1)가 바로 이것입니다(§2).'});
+  var box=$('exlist'),h='';
+  Q.forEach(function(q,qi){h+='<div class="ex" data-a="'+q.ans+'"><p><b>문제 '+(qi+1)+'.</b> '+q.q+'</p><div class="opts">';
+    q.opts.forEach(function(o,oi){h+='<label><input type="radio" name="q'+qi+'" value="'+oi+'"> '+(/[<&]/.test(o)?o:esc(o))+'</label>';});
+    h+='</div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><span>'+q.sol+'</span></details></div>';});
+  box.innerHTML=h;
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(box.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];});});
+})();
+
+/* ── 배선 ── */
+setupTrace(1,L1draw);
+sel1k=pickBtns('v1k',L1K,function(){return S1k;},function(i){S1k=i;reset1(true);L1draw();});
+$('s1').addEventListener('input',function(){reset1(true);L1draw();});
+$('rs1').addEventListener('click',function(){$('s1').value=85;S1k=0;reset1();L1draw();});
+setupTrace(4,L4draw);
+sel4t=pickBtns('v4t',L4T.map(function(t){return t[0]+' ('+t[1]+')';}),function(){return S4t;},function(i){S4t=i;reset4(true);L4draw();});
+$('rs4').addEventListener('click',function(){S4t=2;reset4();L4draw();});
+setupTrace(3,L3draw);
+$('s3').addEventListener('input',function(){reset3(true);L3draw();});
+$('rs3').addEventListener('click',function(){$('s3').value=30;reset3();L3draw();});
+setupTrace(5,L5draw);
+sel5s=pickBtns('v5s',L5S,function(){return S5s;},function(i){S5s=i;reset5(true);L5draw();});
+sel5b=pickBtns('v5b',L5B,function(){return S5b;},function(i){S5b=i;reset5(true);L5draw();});
+['a5','b5'].forEach(function(id){$(id).addEventListener('input',function(){reset5(true);L5draw();});});
+$('rs5').addEventListener('click',function(){$('a5').value=3;$('b5').value=4;S5s=0;S5b=0;reset5();L5draw();});
+setupTrace(6,L6draw);
+sel6k=pickBtns('v6k',L6P.map(function(p){return p[0];}),function(){return S6k;},function(i){S6k=i;reset6();L6draw();});
+$('rs6').addEventListener('click',function(){S6k=0;reset6();L6draw();});
+setupTrace(7,L7draw);
+sel7o=pickBtns('v7o',L7O,function(){return S7o;},function(i){S7o=i;reset7(true);L7draw();});
+$('n7').addEventListener('input',function(){reset7(true);L7draw();});
+$('rs7').addEventListener('click',function(){$('n7').value=6;S7o=0;reset7();L7draw();});
+reset1();reset3();reset4();reset5();reset6();reset7();
+function drawAll(){L1draw();L3draw();L4draw();L5draw();L6draw();L7draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.PYTRACE={pyRun:pyRun,pyShow:pyShow,pyRepr:pyRepr,L1code:L1code,L3code:L3code,L4code:L4code,L5code:L5code,L6P:L6P,L7code:L7code};
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
