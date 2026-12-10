@@ -188,11 +188,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   </ol>
   <details><summary>자료를 만든 규칙과 정의 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
     <ul style="margin:.2rem 0;padding-left:1.1rem">
-      <li><b>난수 발생기</b>(mulberry32): 시드 S 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 22장~30장과 같은 규칙입니다.
-        <ul style="margin:.2rem 0;padding-left:1.1rem">
-          <li>시작 상태: <code>h = (S × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다(32비트 정수 연산).</li>
-          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code>.</li>
-        </ul></li>
+      <li><b>난수 발생기</b>(mulberry32): 시드 S 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 식과 기호의 뜻은 <a href="./0014-bda01-analysis-workflow.html#howto-rng">1장 「이 실험실 읽는 법」의 난수 규칙</a>에 한 번만 적었고, 이 편도 같은 규칙입니다.</li>
       <li><b>화합물 자료</b>: 기준 시드 S 에서 균일 난수 열 <code>u0</code>~<code>u4</code> 를 시드 S + 1009·m (m = 0~4)로 각각 n개씩 냅니다. i 번째(0부터) 화합물의 <code>x</code> 는 <code>10 × (i + 0.5 + (u4 − 0.5) × 0.8) ÷ n</code> 을 소수 셋째 자리로 반올림한 값입니다(0~10 을 n칸으로 나누어 칸마다 하나, 칸 안의 자리는 난수). 참 곡선은 <code>h(x) = 5 + 3·sin(0.8x) + 0.15x</code> 이고 파일에 없습니다. <code>y1 = h(x) + (u0 − 0.5) × 2 × 0.6 × √3</code>, <code>y2 = h(x) + (u1 − 0.5) × 2 × 0.6 × √3</code> 을 소수 둘째 자리로 반올림합니다(잡음은 −0.6√3 ~ +0.6√3 에서 고르게 뽑아 표준편차가 0.6). §2 의 추가 잡음 재료는 <code>d1 = (u2 − 0.5) × 2 × √3</code>, <code>d2 = (u3 − 0.5) × 2 × √3</code> 입니다(평균 0, 표준편차 1). <b>이 자료</b>: n = 80, S = 31001. <b>새 자료 100벌</b>: 벌 번호 q = 1~100 번째 자료는 n = 80, S = 310000 + 10007·q 입니다.</li>
       <li><b>고객 자료</b>: 난수 열 <code>u0</code>, <code>u1</code>, <code>u2</code> 를 시드 S, S + 1009, S + 2018 로 n개씩 냅니다. <code>contacted = (u0 &lt; 0.6)</code>, 고객의 숨은 성향 <code>a = (u1 &lt; 0.15)</code>(안내를 받지 않아도 응답할 고객), <code>b = (u2 &lt; 0.30)</code>(안내를 받으면 응답할 고객)이고, <code>responded = a 이거나 (contacted 이고 b)</code> 입니다. 파일에는 <code>contacted</code> 와 <code>responded</code> 만 있고 성향 a·b 는 현장에서 알 수 없습니다. <b>이 자료</b>: n = 200, S = 31202. <b>새 자료 100벌</b>: n = 200, S = 320000 + 10007·q.</li>
       <li><b>배치 자료</b>: 화합물 효과 <code>ce</code>(46개, 시드 S), 배치 효과 <code>be</code>(3개, 시드 S + 1009), 측정 오차 <code>er</code>(276개, 시드 S + 2018)를 냅니다. 화합물 c = 1~46, 그 안에서 배치 j = 1~3, 그 안에서 반복 r = 1~2 의 차례로 t = 0, 1, 2, … 를 매겨 <code>value = (ce[c] − 0.5) × 4 + (be[j] − 0.5) × 3.2 + (er[t] − 0.5) × 2.2</code> 를 소수 둘째 자리로 반올림합니다. S = 31305.</li>
@@ -212,18 +208,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div class="rowlab">compounds31.csv (81줄: 첫 줄은 열 이름)</div>
     <div class="tbwrap tbscroll"><table id="dataTbA"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+  <div class="src">읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>위 <b>내려받기</b> 단추 셋으로 <code>compounds31.csv</code>, <code>campaign31.csv</code>, <code>batches31.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
-    <li>코드는 파일 하나 <code>factors31.py</code> 입니다(§8). 같은 폴더에서 터미널에 <code>python factors31.py</code> 를 입력하면 몇 초 안에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>코드는 파일 하나 <code>factors31.py</code> 입니다(§8). 같은 폴더에서 터미널에 <code>python factors31.py</code> 를 입력하면 몇 초 안에 끝납니다.</li>
     <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 일곱 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 일곱 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
     <li>모델 몫·내릴 수 있는 폭·잡음·잡음 하한·두 번 잰 값·하한 어림 — §1</li>
     <li>추가 잡음 배율 f·이론 하한 — §2</li>
@@ -426,7 +422,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <!-- ═══════════ §8 ═══════════ -->
 <h2><span class="step">8</span>Python 답안과 요점</h2>
-<p style="font-size:.94rem">위의 파일 셋을 도입의 「직접 돌려 보려면」대로 한 폴더에 두고 <code>factors31.py</code> 를 돌린 코드와 출력입니다. 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다. 시험장에서 쓰는 도구는 <code>LinearRegression</code>, <code>KNeighborsRegressor</code>, <code>cross_val_predict</code>, <code>cross_val_score</code> 이고, 출력의 「8)」 줄이 그 도구로 돌린 결과입니다.</p>
+<p style="font-size:.94rem">위의 파일 셋을 도입의 「직접 돌려 보려면」대로 한 폴더에 두고 <code>factors31.py</code> 를 돌린 코드와 출력입니다. 시험장에서 쓰는 도구는 <code>LinearRegression</code>, <code>KNeighborsRegressor</code>, <code>cross_val_predict</code>, <code>cross_val_score</code> 이고, 출력의 「8)」 줄이 그 도구로 돌린 결과입니다.</p>
 <div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
   <ol>
     <li><b>5겹 RMSE 의 두 가지 이름</b>: 이 편은 80개 전체의 예측을 모은 뒤 한 번 구한 값(모은 5겹 RMSE)을 씁니다. <code>cross_val_score(…, scoring="neg_root_mean_squared_error")</code> 는 조마다 RMSE 를 내고 평균한 값(조별 RMSE 평균)이라 소수 셋째 자리에서 조금 다를 수 있습니다. 출력 8 이 둘을 나란히 보입니다.</li>
@@ -459,7 +455,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li><b>접촉군 응답률은 접촉의 효과가 아닙니다.</b> 증분(접촉군 − 비접촉군)은 접촉 대상을 무작위로 정했을 때만 효과로 읽을 수 있고, 응답할 만한 고객에게 몰아 보내면 증분이 부풀려집니다(이 편은 성향을 아는 극단 설정에서 재었고, 실제 부풀림은 고르는 기준이 응답 성향과 맞는 만큼입니다). 틀린 질문에는 정확한 답이 소용없습니다(§4).</li>
     <li><b>연속값을 등급으로 나누면 정보를 버립니다.</b> 이 설계에서 등급 방식의 RMSE 는 모든 등급 수(2~10)에서, 새 자료 100벌의 평균에서도 회귀보다 높았습니다(RMSE 는 계단식 예측에 불리한 평가 지표라 값의 크기가 필요할 때의 비교입니다). 등급을 많이 쪼갤수록 등급 안 흩어짐은 줄지만 등급을 맞히기 어려워집니다. 결정이 본래 이분법이면 연속값으로 맞힌 뒤 마지막에 경계를 씌워도 등급을 맞힌 비율은 분류보다 낮지 않았습니다(100벌 평균, 벌마다로는 분류 이상인 벌이 대부분). 점수가 두 무리로 갈린 자료에는 해당하지 않습니다(§5).</li>
     <li><b>학습 곡선이 평평해진 높이가 하한 가까이면 자료도 모델도 소용이 적고, 하한보다 한참 위면 모델이나 새로운 종류의 정보가 필요합니다.</b> 이 편의 단일 변수 자료로는 새 정보의 효과는 보이지 않습니다(§6).</li>
-    <li>제출 답은 RMSE·하한·비율을 소수 셋째 자리 <code>f"{x:.3f}"</code>, 제곱합 몫은 소수 첫째 자리 퍼센트로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+    <li>제출 답은 RMSE·하한·비율을 소수 셋째 자리 <code>f"{x:.3f}"</code>, 제곱합 몫은 소수 첫째 자리 퍼센트로 씁니다.</li>
   </ol>
 </div>
 

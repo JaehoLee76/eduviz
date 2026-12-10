@@ -178,12 +178,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   </ol>
   <details><summary>자료를 만든 규칙 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
     <ul style="margin:.2rem 0;padding-left:1.1rem">
-      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 13장(예측 모델링 프로젝트)의 규칙 상자에서 처음 정한 것과 같은 규칙이고, 이 편에도 식을 모두 적었습니다.
-        <ul style="margin:.2rem 0;padding-left:1.1rem">
-          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다(32비트 정수 연산).</li>
-          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code>.</li>
-        </ul></li>
-      <li>종 모양 난수: 시드 s 의 난수 <code>a[0]</code>~<code>a[2n−1]</code> 에서 i 번째 값(i = 0, …, n−1)은 <code>z = √(−2·ln(1 − a[i]))·cos(2π·a[n+i])</code> 입니다(Box-Muller).</li>
+      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 식과 기호의 뜻은 <a href="./0014-bda01-analysis-workflow.html#howto-rng">1장 「이 실험실 읽는 법」의 난수 규칙</a>에 한 번만 적었고, 이 편도 같은 규칙입니다.</li>
+      <li>종 모양 난수: 시드 s 의 난수 <code>a[0]</code>~<code>a[2n−1]</code> 에서 i 번째 값(i = 0, …, n−1)을 <a href="./0014-bda01-analysis-workflow.html#howto-rng">1장 「이 실험실 읽는 법」의 난수 규칙</a>의 종 모양 난수 식에 넣어 구하고, 그 값을 <code>z</code> 라 씁니다.</li>
       <li><b>열</b>: n건짜리 자료는 기준 시드 g 에서 열마다 시드 <code>g + 1009·k</code>(k = 0, …, 4)로 난수 n개 <code>u_k[i]</code> 를 냅니다. i 번째 건(i = 0, …, n−1)은 <code>cement = 200 + ⌊201·u_0[i]⌋</code>, <code>slag = ⌊151·u_1[i]⌋</code>, 물과 결합재의 비율 목표 <code>r = 0.38 + 0.24·u_2[i]</code>, <code>water = ⌊r·(cement + slag) + 0.5⌋</code>(반올림), <code>sp = ⌊9·u_3[i]⌋</code>, <code>age = [3, 7, 14, 28, 56, 90, 180][⌊7·u_4[i]⌋]</code> 입니다(⌊ ⌋ 는 내림). 물이 시멘트와 슬래그의 합에 비례하므로 물은 시멘트와 서로 닮은 열이 됩니다.</li>
       <li><b>참 강도</b> f: <b>유효 결합량</b> b = <code>cement + 0.6·slag</code>(슬래그는 시멘트의 0.6 만큼만 힘을 낸다고 둡니다. §1 의 결합재, 곧 시멘트와 슬래그 가루 전체와 같은 양이 아닙니다. 공학 특징의 물–결합재비는 현장에서 잴 수 있는 시멘트 + 슬래그로 세므로 일부러 이 b 와 다릅니다)로 <code>f = 100 · exp(−2·water ÷ b) · (1 − exp(−b ÷ 120)) · (1 + 0.30·ln(age ÷ 28)) · (1 + 0.012·sp)</code> 입니다. 물이 b 보다 많을수록 약해지고, b 가 너무 적으면 약해지며, 재령이 늘수록 오르되 둔해지고, 감수제는 조금 보탭니다. 측정값은 <code>strength = f·(1 + 0.07·z)</code>(상대 오차 7%)를 소수 첫째 자리로 반올림(<code>f"{x:.1f}"</code>)한 값이고 z 는 잡음 시드의 종 모양 난수 n개를 건 순서대로 씁니다. 현장이 재는 것은 이 측정값이고, f 는 교재만 아는 정답표입니다.</li>
       <li><b>이 자료</b>: n = 300, 기준 시드 g = 20000, 잡음 시드 20500. <b>큰 시험 자료</b>: n = 2000, g = 30000, 잡음 시드 30500. <b>새 자료 100벌</b>: r = 1~100 번째 자료는 n = 300, g = 32000 + 10007·r, 잡음 시드 37555 + 10007·r. 관측 범위(열마다 잰 최솟값과 최댓값)도 벌마다 그 벌의 300건으로 새로 만듭니다.</li>
@@ -202,18 +198,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div class="rowlab">concrete21.csv (<span class="qv-nrows"></span>줄)</div>
     <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+  <div class="src">읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>위 <b>내려받기</b> 단추로 <code>concrete21.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
-    <li>코드는 파일 하나 <code>project21.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python project21.py</code> 를 입력하면 10초 안팎에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>코드는 파일 하나 <code>project21.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python project21.py</code> 를 입력하면 10초 안팎에 끝납니다.</li>
     <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다(<code>root_mean_squared_error</code> 는 scikit-learn 1.4 부터 있습니다). 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 네 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 네 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
     <li>골재의 나머지 정의·물–결합재비 (water-binder ratio)·공학 특징 (engineered feature) — §1</li>
     <li>순열 중요도 (permutation importance)·참 함수로 같은 계산 — §3(부분 의존은 20장 §3 에서 본 것을 다시 씁니다)</li>
@@ -438,7 +434,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <!-- ═══════════ §6 ═══════════ -->
 <h2><span class="step">6</span>Python 답안과 요점</h2>
-<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>project21.py</code> 를 돌린 코드와 출력입니다. 출력의 숫자 가운데 선형·선형(공학 특징)·나무·부스팅의 값은 이 문서의 숫자와 같고, 같지 않은 곳과 까닭은 아래 목록에 적었습니다(새 자료 100벌은 문제가 정한 규칙을 알아야 하는 교재의 장치라 코드에 넣지 않았습니다). 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다.</p>
+<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>project21.py</code> 를 돌린 코드와 출력입니다. 출력의 숫자 가운데 선형·선형(공학 특징)·나무·부스팅의 값은 이 문서의 숫자와 같고, 같지 않은 곳과 까닭은 아래 목록에 적었습니다(새 자료 100벌은 문제가 정한 규칙을 알아야 하는 교재의 장치라 코드에 넣지 않았습니다).</p>
 <p style="font-size:.94rem"><b>외울 것과 재현용을 가려 봅니다.</b> 시험장에서 쓰는 도구는 <code>LinearRegression</code>·<code>DecisionTreeRegressor</code>(<code>ccp_alpha</code> 가 나무의 α)·<code>RandomForestRegressor</code>(<code>max_features</code> 가 mtry)·<code>GradientBoostingRegressor</code>(<code>learning_rate</code>·<code>max_depth</code>·<code>n_estimators</code>)·<code>permutation_importance</code> 입니다. 시험 자료가 따로 없으면 5겹의 검증 조에서 순열 중요도를 잽니다(코드 끝의 시험장 모양). 시험 대비로는 <b>열 만들기(물–결합재비·ln)→5겹으로 설정 고르기→한 표준오차 규칙→순열 중요도→비용 순으로 훑어 목표를 넘는 첫 배합</b> 순서를 백지에 써 보세요.</p>
 <div class="terms"><b>시험장에서 달라질 것 — 숫자는 달라지고 뼈대는 같습니다</b>
   <ol>
@@ -475,7 +471,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li><b>관측 범위 밖으로 찾으면 예측과 참 강도가 크게 벌어집니다</b>(외삽). 최저 비용 배합은 범위의 가장자리로 가고, 그곳이 모델이 본 건이 가장 적은 곳입니다. 안전 여유는 측정 잡음(공시체 한 개의 흩어짐)을 대비하고, 모델이 바뀌면 높게 틀린 배합을 고른 위험도 덮습니다(§4·§5).</li>
     <li><b>현장에는 예측값 하나가 아니라</b> 안전 여유(m × 설계 재령 28일 건의 5겹 RMSE)와 지지 거리, 시험 타설 계획을 함께 넘깁니다. 정답(참 강도)과 현장이 보는 측정값은 다르고, 운영 숫자는 무엇을 대비하는지 계산으로 확인합니다(§5).</li>
     <li><b>보고 한 단락의 틀</b>: 목표와 찾은 배합·비용 → 그 배합의 예측과 28일 건의 5겹 RMSE → 안전 여유 m 과 공시체 한 개가 합격할 확률 → 지지 거리와 범위 → 시험 타설로 확인하라는 한 줄 순서로 씁니다(§5).</li>
-    <li>제출 답은 RMSE·표준오차·중요도를 <code>f"{x:.3f}"</code> 로, 강도는 소수 첫째 자리로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+    <li>제출 답은 RMSE·표준오차·중요도를 <code>f"{x:.3f}"</code> 로, 강도는 소수 첫째 자리로 씁니다.</li>
   </ol>
 </div>
 

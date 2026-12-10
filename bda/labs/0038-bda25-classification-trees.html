@@ -185,11 +185,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   </ol>
   <details><summary>자료를 만든 규칙 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
     <ul style="margin:.2rem 0;padding-left:1.1rem">
-      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 22장~24장과 같은 규칙입니다.
-        <ul style="margin:.2rem 0;padding-left:1.1rem">
-          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다(32비트 정수 연산).</li>
-          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code>.</li>
-        </ul></li>
+      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 식과 기호의 뜻은 <a href="./0014-bda01-analysis-workflow.html#howto-rng">1장 「이 실험실 읽는 법」의 난수 규칙</a>에 한 번만 적었고, 이 편도 같은 규칙입니다.</li>
       <li><b>지원 자료</b>(<b>계단형</b>, §1~§5): 기준 시드 s 에서 균일 난수 세 줄 <code>u1</code>, <code>u2</code>, <code>uf</code> 를 시드 s, s+1009, s+2018 로 각각 n개씩 냅니다. i 번째 건(i = 0, …, n−1)의 <code>x1 = 10·u1[i]</code>, <code>x2 = 10·u2[i]</code> 를 소수 둘째 자리로 반올림(<code>f"{x:.2f}"</code>)합니다. 승인 여부는 <b>반올림한 값</b>으로 정합니다. x1 &lt; 4 이면 승인(1), 아니면 x2 &lt; 5 이면 반려(0), 아니면 x1 &gt; 7 이면 승인, 아니면 반려입니다. 마지막으로 <code>uf[i] &lt; 0.08</code> 이면 승인 여부를 뒤집습니다(심사 잡음 8%).</li>
       <li><b>이 자료</b>: n = 120, s = 26000. <b>새 지원 3,000건</b>(설정을 고른 뒤 채점하는 자료): n = 3000, s = 31000. <b>새 자료 100벌</b>: 벌 번호 q = 1~100 번째 훈련 자료는 n = 120, s = 26000 + 10007·q 이고, <b>채점 자료도 벌마다 새로</b> n = 3000, s = 640000 + 10007·q 로 만듭니다(모든 벌이 같은 채점 자료를 나눠 쓰지 않습니다).</li>
       <li><b>대각선형</b>(§5 의 둘째 설계): 같은 난수 줄과 반올림에서 승인 여부를 <code>x1 + x2 &gt; 10</code> 이면 승인, 아니면 반려로 정하고(반올림한 값으로 판정) 같은 뒤집기를 합니다. 새 지원 3,000건·새 자료 100벌의 시드 규칙은 같습니다.</li>
@@ -201,18 +197,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div class="rowlab">apps25.csv (<span class="qv-nrows"></span>줄)</div>
     <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+  <div class="src">읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>위 <b>내려받기</b> 단추로 <code>apps25.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
-    <li>코드는 파일 하나 <code>trees25.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python trees25.py</code> 를 입력하면 몇 초 안에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>코드는 파일 하나 <code>trees25.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python trees25.py</code> 를 입력하면 몇 초 안에 끝납니다.</li>
     <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
     <li>분류 나무 (classification tree)·질문 (question)·잎 (leaf)·깊이 (depth)·지니 불순도 (Gini impurity)·엔트로피 (entropy)·이득 (gain) — §1</li>
     <li>가지치기 (pruning)·약한 고리 (weakest link)·g·α 목록 — §2 (회귀 나무는 19장 §2 에서 정의했고, 이 편은 SSE 자리에 지니 불순도를 넣습니다)</li>
@@ -450,7 +446,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <!-- ═══════════ §6 ═══════════ -->
 <h2><span class="step">6</span>Python 답안과 요점</h2>
-<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>trees25.py</code> 를 돌린 코드와 출력입니다. 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다. <code>[이 편의 정의]</code> 표시가 붙은 함수는 화면이 쓴 나무 규칙을 그대로 옮긴 것입니다. 시험장에서 쓰는 도구는 <code>DecisionTreeClassifier</code>, <code>cost_complexity_pruning_path</code>, <code>GridSearchCV</code>, <code>RandomForestClassifier</code>, <code>AdaBoostClassifier</code> 입니다.</p>
+<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>trees25.py</code> 를 돌린 코드와 출력입니다. <code>[이 편의 정의]</code> 표시가 붙은 함수는 화면이 쓴 나무 규칙을 그대로 옮긴 것입니다. 시험장에서 쓰는 도구는 <code>DecisionTreeClassifier</code>, <code>cost_complexity_pruning_path</code>, <code>GridSearchCV</code>, <code>RandomForestClassifier</code>, <code>AdaBoostClassifier</code> 입니다.</p>
 <div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
   <ol>
     <li><b>같은 점수의 질문</b>: 이득이 정확히 같은 질문이 둘이면 이 편의 나무는 x1 을 먼저 살피고, <code>DecisionTreeClassifier</code> 는 <code>random_state</code> 가 정한 순서에서 먼저 살핀 열을 고릅니다. 끝까지 키운 나무는 <code>random_state</code> 0~39 가운데 이 편의 나무와 새 3,000건의 판정이 모두 같은 것이 <span class="qv-sameSeeds"></span> 뿐이고 <code>random_state=0</code> 은 <span class="qv-diff0"></span>건이 달랐습니다(잎 수는 모두 같았습니다). 시험장에서 <code>random_state=0</code> 으로 끝까지 키운 나무의 새 3,000건 정확도는 <span class="qv-sk0"></span> 이고 이 편의 화면은 <span class="qv-fullTe"></span> 입니다. 둘 다 맞는 값이며, 같은 잎 <span class="qv-fullLeaves"></span>개의 나무가 동점 순서에 따라 새 3,000건 정확도 <span class="qv-skLo"></span>~<span class="qv-skHi"></span> 로 흩어집니다(출력의 2) 줄). 가지친 나무는 §2 의 5겹 선택과 새 3,000건 정확도가 코드와 같았고, 고른 α 로 접은 나무는 <code>random_state</code> 0~39 에서 새 3,000건 정확도가 <span class="qv-skPrLo"></span>~<span class="qv-skPrHi"></span> 로 동점 순서와 상관없이 같았습니다.</li>
@@ -482,7 +478,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li><b>배깅은 나무를 따로 키워 다수결하고, 랜덤 포레스트는 분할마다 열을 제한해 나무 사이 닮음을 줄입니다.</b> 열을 제한하면 나무 한 그루는 약해집니다. 투표가 한 그루보다 낫다는 것과 가지친 나무보다 낫다는 것은 다른 주장이고, 이 편의 100벌 표에서 앞의 것은 두 설계 모두에서 구별되게 나타났고, 뒤의 것은 대각선형에서만 나타났습니다. 계단형에서는 배깅이 가지친 나무보다 구별되게 낮았고 랜덤 포레스트는 구별되지 않았습니다(§4).</li>
     <li><b>에이다부스트는 앞 나무가 틀린 건의 가중치를 키워 순차로 나무를 쌓습니다.</b> 단계 수 M 이 커지면 훈련 정확도는 오르지만 5겹 정확도는 어느 M 에서 가장 높고 그 M 은 벌마다 흩어집니다. 부스팅이 항상 가장 낫지는 않았습니다(§5).</li>
     <li><b>모델 우열은 자료를 만든 규칙에 따라 달랐습니다.</b> 계단형에서는 규칙이, 대각선형에서는 랜덤 포레스트가 가장 높았습니다(평균 ÷ 표준오차 2 이상이면 구별됨). 두 설계는 경계의 모양과 두 열이 판정에 드는 비중이 함께 달라서 원인을 경계의 모양 하나로 단정하지는 않습니다. 현장에서는 설정을 5겹으로 고르고 새 자료로 한 번 재서 견줍니다(§5).</li>
-    <li>제출 답의 자리수는 문제의 지시를 따르고, 이 편은 정확도·카파·이득을 소수 셋째 자리(<code>f"{x:.3f}"</code>)로 씁니다. 새 지원 3,000건에서는 한 건이 0.0003 이라 셋째 자리까지 읽어도 되지만, 훈련 120건이나 5겹 점수는 한 건이 0.0083 이라 셋째 자리의 차이는 한두 건 안쪽의 차이로 읽습니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+    <li>제출 답의 자리수는 문제의 지시를 따르고, 이 편은 정확도·카파·이득을 소수 셋째 자리(<code>f"{x:.3f}"</code>)로 씁니다. 새 지원 3,000건에서는 한 건이 0.0003 이라 셋째 자리까지 읽어도 되지만, 훈련 120건이나 5겹 점수는 한 건이 0.0083 이라 셋째 자리의 차이는 한두 건 안쪽의 차이로 읽습니다.</li>
   </ol>
 </div>
 

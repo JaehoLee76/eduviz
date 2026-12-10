@@ -172,13 +172,9 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <details><summary>자료를 만든 규칙 (교재가 가상 자료를 만든 방법 — 현장에서는 알 수 없는 정보입니다)</summary>
     <p style="font-size:.86rem;margin:.4rem 0">풀이는 이 규칙을 쓰지 않고 표만 보고 갑니다. 규칙은 §3·§4 에서 "큰 시험 자료"와 "새로 만든 자료 100벌"을 같은 방식으로 따로 만들 때만 씁니다. 아래 규칙만으로 160줄을 만들면 내려받는 파일과 한 글자도 다르지 않은 같은 파일이 나옵니다. 파일의 첫 줄은 <code>id,disp,mpg</code> 이고, 이어서 차마다 <code>번호,disp,mpg</code> 한 줄이며(disp·mpg 는 소수 첫째 자리까지), 줄마다 끝에 줄바꿈이 하나씩 있습니다.</p>
     <ul style="font-size:.86rem;margin:.3rem 0;padding-left:1.2rem">
-      <li>난수 <code>u0</code>·<code>u1</code>·<code>u2</code>: 열마다 시드 <code>2026 + 17×번호</code>(0, 1, 2번) 를 주고, 아래 발생기에서 160개씩 차례로 뽑습니다. 자동차 번호 i 마다 각 열의 i번째 수를 씁니다. 발생기(mulberry32)는 시드를 한 번 섞고 시작하므로 이웃한 시드에서도 서로 닮지 않은 수열이 나옵니다. 모든 곱셈·덧셈은 <b>부호 없는</b> 32비트 정수로 하고 넘친 윗자리는 버립니다. <code>≫</code> 는 비트를 오른쪽으로 밀고 빈 윗자리를 0 으로 채우는 것(부호 없는 이동), <code>⊕</code> 는 비트별 배타적 논리합(XOR), <code>|</code> 는 비트별 논리합(OR)이고, 숫자 앞의 <code>0x</code> 는 16진수 표기입니다.
-        <ul style="margin:.2rem 0;padding-left:1.1rem">
-          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다.</li>
-          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code> (0 이상 1 미만).</li>
-        </ul></li>
+      <li>난수 <code>u0</code>·<code>u1</code>·<code>u2</code>: 열마다 시드 <code>2026 + 17×번호</code>(0, 1, 2번) 를 주고, 발생기에서 160개씩 차례로 뽑습니다. 자동차 번호 i 마다 각 열의 i번째 수를 씁니다. 발생기(mulberry32)의 식은 <a href="./0014-bda01-analysis-workflow.html#howto-rng">1장 「이 실험실 읽는 법」의 난수 규칙</a>에 있습니다.</li>
       <li><code>disp</code> = <code>floor(10·(1 + 5.2·u0) + 0.5) ÷ 10</code> (1.0~6.2). <code>floor</code> 는 소수를 버려 정수로 만드는 함수라서, 이 식은 값을 소수 첫째 자리로 반올림합니다.</li>
-      <li>잡음 <code>z</code> = <code>√(−2·ln(1 − u1))·cos(2π·u2)</code>. 균일한 난수 둘로 "평균 0, 표준편차 1 의 종 모양 난수"를 만드는 공식(Box-Muller)입니다.</li>
+      <li>잡음 <code>z</code> = <code>√(−2·ln(1 − u1))·cos(2π·u2)</code>. 이 공식의 뜻은 <a href="./0014-bda01-analysis-workflow.html#howto-rng">1장 「이 실험실 읽는 법」의 난수 규칙</a>에 있습니다.</li>
       <li><code>mpg</code> = <code>floor(10·(12 + 25·e^(−0.45·(disp − 1)) + 1.5·z) + 0.5) ÷ 10</code>. 배기량이 커질수록 평균 연비가 가파르게 줄다가 완만해지는 곡선에, 표준편차 1.5 인 잡음을 더한 것입니다.</li>
       <li><b>큰 시험 자료</b>: 같은 규칙에서 시드만 바꿔 4,000대를 만든 것입니다(열 번호 0, 1, 2 의 시드는 <code>424242 + 17×번호</code>). <b>새로 만든 자료 100벌</b>: r = 0~99 번째 자료는 시드 <code>6000 + 101×r + 17×번호</code> 로 같은 규칙을 n대(30대 또는 120대)만큼 만든 것입니다.</li>
     </ul>
@@ -194,18 +190,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div class="rowlab">mpg13.csv (<span class="qv-n"></span>줄, 마지막 열은 이 편이 붙인 표시로 파일에는 없습니다)</div>
     <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+  <div class="src">읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>위 <b>내려받기</b> 단추로 <code>mpg13.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다(13장에서 받은 파일이 있으면 그대로 씁니다).</li>
-    <li>코드는 파일 하나 <code>project15.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python project15.py</code> 를 입력합니다. 새 자료 100벌을 되풀이하는 부분이 많아 끝나기까지 1~2분이 걸립니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>코드는 파일 하나 <code>project15.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python project15.py</code> 를 입력합니다. 새 자료 100벌을 되풀이하는 부분이 많아 끝나기까지 1~2분이 걸립니다.</li>
     <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, scikit-learn 1.8.0 입니다(환경값이라 외우지 않습니다).</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
     <li>간격 (gap)·학습 곡선 (learning curve) — §1</li>
     <li>규제 (regularization)·능형회귀 (ridge regression)·벌점 세기 α — §2</li>
@@ -470,7 +466,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li><b>표준오차는 한 자료 안의 흔들림</b>입니다. 같은 30대에서 되풀이해 점수를 늘려도 자료가 달라질 때의 흔들림은 줄지 않으므로, 되풀이한 표준오차를 점수의 신뢰로 읽지 않습니다.</li>
     <li><b>한 표준오차 규칙</b>: 1등의 평균 + w×표준오차 이내에서 가장 단순한 칸(차수 낮은 것, 같으면 α 큰 것). 점수를 높이는 도구가 아니라 비슷한 후보 가운데 단순한 쪽을 택하는 관례이고, 이 자료에서는 30대에서 이득을 확정하지 못했고(차이가 차이의 표준오차의 <span class="qv-r30z1"></span>배) 120대에서 손해였습니다.</li>
     <li><b>1등 칸의 점수는 낙관적</b>입니다(48칸 가운데 가장 낮은 것을 골랐으므로). 설정값을 고른 점수를 최종 성능으로 쓰지 않고 <b>시험 조 한 번</b>의 점수를 쓰며, 시험 점수를 보고 설정을 다시 고르지 않습니다.</li>
-    <li>제출 답은 RMSE·표준오차·치우침·흔들림·R² 를 <code>f"{x:.3f}"</code>, 평균·최대 계수를 <code>f"{x:.2f}"</code> 로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+    <li>제출 답은 RMSE·표준오차·치우침·흔들림·R² 를 <code>f"{x:.3f}"</code>, 평균·최대 계수를 <code>f"{x:.2f}"</code> 로 씁니다.</li>
   </ol>
 </div>
 

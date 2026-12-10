@@ -162,24 +162,24 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div><div class="rowlab">연습용으로 만드는 열 둘 — grade.csv 에는 없습니다</div>
       <p style="font-size:.86rem;margin:.3rem 0"><b>review</b>(복습 시간) = 3 + 0.8·(ρ·z + √(1−ρ²)·e), <b>junk</b> = ρ 를 0 으로 둔 같은 꼴. z 는 공부 시간을 평균 0·표준편차 1 로 표준화한 값, e 는 시드 k 로 만든 잡음(평균 0, 표준편차 1, 공부 시간과 겹치는 부분이 없게 다듬음, 만드는 코드 전체는 §9 의 <code>noise_col</code>), ρ 는 review 와 hours 의 상관을 정하는 수입니다. 점수를 만들 때 쓰지 않고 공부 시간을 닮게만 만든 열이라, review 가 점수에 보태는 고유의 몫은 없는 상황으로 설계했습니다. review·junk 를 쓴 숫자(§5·§6)는 이 코드를 돌려야 같게 나오고, 나머지 숫자는 grade.csv 만으로 다시 낼 수 있습니다. 처음 쓰는 값은 review 가 ρ = 0.6·시드 0, junk 가 시드 2 입니다.</p></div>
   </div>
-  <p style="font-size:.92rem">계수·표준오차·t·R²·조정 R²·VIF 는 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로, 레버리지·Cook 거리는 소수 셋째 자리까지, p 는 소수 넷째 자리까지 쓰되 0.0001 보다 작으면 지수 꼴(<code>3.07e-30</code>)로 씁니다. 1~7장에서 정의한 낱말 — 평균·표준편차·산점도·r·최소제곱 직선(이름)·표본과 모집단·표준오차·t·p·자유도·시드 — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다. 이 편에서 새로 나오는 낱말은 나오는 자리에서 한 줄씩 정의합니다. 위 문제문에 먼저 나온 낱말(표준화 계수·중심화·곡률 상관·Cook 거리 등)도 풀이에서 처음 쓰는 자리에서 풉니다. 풀이는 아래 「여기서부터 위 자료를 이용한 풀이입니다」 띠에서 시작합니다.</p>
+  <p style="font-size:.92rem">계수·표준오차·t·R²·조정 R²·VIF 는 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로, 레버리지·Cook 거리는 소수 셋째 자리까지, p 는 소수 넷째 자리까지 쓰되 0.0001 보다 작으면 지수 꼴(<code>3.07e-30</code>)로 씁니다. 1~7장에서 정의한 낱말 — 평균·표준편차·산점도·r·최소제곱 직선(이름)·표본과 모집단·표준오차·t·p·자유도·시드 — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다. 위 문제문에 먼저 나온 낱말(표준화 계수·중심화·곡률 상관·Cook 거리 등)도 풀이에서 처음 쓰는 자리에서 풉니다. 풀이는 아래 「여기서부터 위 자료를 이용한 풀이입니다」 띠에서 시작합니다.</p>
   <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (grade.csv)</button></div>
   <div class="dtab" id="dtabBox" style="display:none">
     <div class="rowlab">grade.csv — 학년 전체 (<span class="qv-n"></span>줄, 학번 순)</div>
     <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다. 6·7장과 같은 파일입니다.</div>
+  <div class="src">6·7장과 같은 파일입니다. 읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>위 <b>내려받기</b> 단추로 <code>grade.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다. 곡선형 10명은 코드 안에 숫자로 적혀 있고, review·junk 열은 코드가 만듭니다.</li>
-    <li>코드는 파일 하나 <code>reg8.py</code> 입니다(§9). 같은 폴더에서 터미널에 <code>python reg8.py</code> 를 입력해 돌립니다. 주피터 노트북이면 같은 폴더에 노트북을 두고 칸마다 나누어 실행합니다.</li>
+    <li>코드는 파일 하나 <code>reg8.py</code> 입니다(§9). 같은 폴더에서 터미널에 <code>python reg8.py</code> 를 입력해 돌립니다.</li>
     <li>라이브러리는 <code>pip install pandas numpy statsmodels</code> 로 설치합니다. <b>statsmodels 는 이 편에서 처음 쓰는 라이브러리</b>로, 회귀의 계수·표준오차·t·p·신뢰구간·레버리지·Cook 거리를 한꺼번에 내고, scipy 도 함께 설치됩니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, statsmodels 0.14.6 입니다.</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 여섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 여섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
     <li>예측값 ŷ·잔차제곱합 (SSE)·최소제곱법 (least squares) — §1 (잔차 (residual)는 6장에서 이름을 붙였고, 여기서 식으로 다시 씁니다)</li>
     <li>기울기·절편의 읽는 법·단위·표준화 계수·중심화 (centering)·외삽 (extrapolation) — §2</li>

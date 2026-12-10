@@ -145,7 +145,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li><b>[map·apply 감점은 따로 익힘 · 기록 없는 학생을 어떻게 볼지는 보고서 길]</b> 학생별로 붙인 표에서 도시를 권역(서울·인천=수도권, 부산·대구=영남)으로 바꾸는 사전에서 인천을 빠뜨리면 빈 칸이 몇 개 생기는지 쓰세요. 결석 기록이 없는 학생은 결석 0일로 보고, 결석 1일마다 2점을 깎은 점수를 줄마다 함수로(<code>apply</code>) 구한 값과 열 전체 계산 한 줄로 구한 값이 같은지 확인하고, 평균을 보고하세요.</li>
     <li><b>[보고서 길]</b> 학생별로 붙인 표로 도시별 학생 수(점수가 있는 학생 수도 함께)·평균 점수·평균 결석 일수를 보고하세요. 결석 기록이 없는 학생을 결석 0일로 보는 경우와 평균에서 빼는 경우를 둘 다 쓰세요.</li>
   </ol>
-  <p style="font-size:.92rem">평균은 앞 장과 같이 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다. 1·2·3장에서 정의한 낱말 — 결측값(NaN)·DataFrame·dtype·dropna·인덱스(이름표)·<code>loc</code>·벡터화·shape·축 (axis)·함수와 모듈 — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다. 1장에서 한 줄로 써 본 <code>groupby</code> 는 §3 에서 제대로 풉니다. 이 편에서 새로 나오는 낱말은 나오는 자리에서 한 줄씩 정의합니다.</p>
+  <p style="font-size:.92rem">평균은 앞 장과 같이 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다. 1·2·3장에서 정의한 낱말 — 결측값(NaN)·DataFrame·dtype·dropna·인덱스(이름표)·<code>loc</code>·벡터화·shape·축 (axis)·함수와 모듈 — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다. 1장에서 한 줄로 써 본 <code>groupby</code> 는 §3 에서 제대로 풉니다.</p>
   <div class="fbrow"><button class="fb" id="togTb" type="button">세 파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (scores.csv)</button><button class="fb" id="dlMar" type="button">내려받기 (attend_mar.csv)</button><button class="fb" id="dlApr" type="button">내려받기 (attend_apr.csv)</button></div>
   <div class="dtab" id="dtabBox" style="display:none">
     <div class="rowlab">scores.csv — 점수표 (<span class="qv-n"></span>줄)</div>
@@ -155,18 +155,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div class="rowlab">attend_apr.csv — 4월 출석표 (이 파일의 꼴은 §1 에서 직접 확인합니다)</div>
     <div class="tbwrap"><table id="aprTb"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+  <div class="src">읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>위 <b>내려받기</b> 단추로 파일 세 개(<code>scores.csv</code>·<code>attend_mar.csv</code>·<code>attend_apr.csv</code>)를 받아 코드를 돌릴 폴더에 둡니다. <code>scores.csv</code> 는 3장에서 받은 것과 같은 다섯 열짜리 파일이라 이미 있으면 그대로 써도 됩니다. 4월 파일은 한글을 cp949 로 적은 파일이라, 메모장 같은 편집기로 열어 저장하면 글자 약속이 바뀔 수 있으니 열기만 하고 저장하지 마세요.</li>
-    <li>코드는 파일 하나 <code>analysis.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python analysis.py</code> 를 입력해 돌립니다. 주피터 노트북이면 같은 폴더에 노트북을 두고 칸마다 나누어 실행합니다.</li>
+    <li>코드는 파일 하나 <code>analysis.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python analysis.py</code> 를 입력해 돌립니다.</li>
     <li>라이브러리는 1·2·3장과 같습니다. <code>pip install pandas</code> 면 됩니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3 입니다. §1 의 팝업 하나만 <code>pip install pyarrow</code> 가 따로 필요한 이야기이고, §7 의 코드에는 필요 없습니다.</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
     <li>바이트 (byte)·인코딩 (encoding)·구분자 (separator)·열 이름 줄 (header) — §1</li>
     <li>이어 붙이기 (concat)·이름표 맞추기 (alignment)·inner·outer — §2</li>

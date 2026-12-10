@@ -146,18 +146,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div class="rowlab">수집 장면 여섯 장</div>
     <div class="tbwrap"><table class="gt" id="dtE"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+  <div class="src">읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>자료가 코드 안에 들어 있어서 따로 내려받을 파일이 없습니다. §7 의 코드를 <code>pipeline34.py</code> 라는 이름으로 저장합니다.</li>
-    <li>같은 폴더에서 터미널에 <code>python pipeline34.py</code> 를 입력하면 1초 안에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>같은 폴더에서 터미널에 <code>python pipeline34.py</code> 를 입력하면 1초 안에 끝납니다.</li>
     <li>쓰는 도구가 파이썬에 처음부터 들어 있는 것(<code>re</code>·<code>sqlite3</code>·<code>math</code>)뿐이라 따로 설치할 것이 없습니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 여섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 여섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
     <li>ETL(추출·변형·적재)·결측·평균·중앙값·스테이징·ODS·데이터 마트 — §1 (데이터 웨어하우스(DW)는 32장에서 정의한 그대로이고, DW 앞뒤에 놓이는 저장소 이름 셋을 이 편에서 처음 정의합니다)</li>
     <li>CDC·ts·전체 재적재·upsert·푸시·풀·타임스탬프·버전 번호·상태 표시·복합·트리거·이벤트 프로그래밍·로그 스캔·트랜잭션 로그 — §2</li>
@@ -166,7 +166,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li>정형·반정형·비정형·로그·파싱·정규식·재처리 대기함 — §5</li>
     <li>크롤링·Open API·RSS·Sqoop·Flume·Kafka — §6</li>
   </ol>
-  <div class="note"><b>문자 약속</b>: <b>N</b> 은 원천의 전체 행 수, <b>m</b> 은 CDC 가 옮기는 행 수, <b>L</b> 은 마지막 동기화 시각(코드의 <code>last</code>), <b>n</b> 은 연결할 시스템 수, <b>h</b> 는 허브를 새로 만드는 비용, <b>W</b> 는 배치가 모으는 창의 길이(초, 코드의 <code>w</code>), <b>p</b> 는 한 건을 처리하는 시간(초), <b>g</b> 는 처리를 한 번 시작할 때 드는 준비 시간(초)입니다. 이 장에는 검정이 나오지 않으므로 p값은 나오지 않습니다. 수는 따로 밝히지 않으면 위 문제의 자료에서 센 값입니다.</div>
+  <div class="note"><b>문자 약속</b>: <b>N</b> 은 원천의 전체 행 수, <b>m</b> 은 CDC 가 옮기는 행 수, <b>L</b> 은 마지막 동기화 시각(코드의 <code>last</code>), <b>n</b> 은 연결할 시스템 수, <b>h</b> 는 허브를 새로 만드는 비용, <b>W</b> 는 배치가 모으는 창의 길이(초, 코드의 <code>w</code>), <b>p</b> 는 한 건을 처리하는 시간(초), <b>g</b> 는 처리를 한 번 시작할 때 드는 준비 시간(초)입니다. 이 장에는 검정이 나오지 않으므로 p값은 나오지 않습니다.</div>
 </div>
 
 <div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 데이터가 원천에서 목적지까지 가는 길에서 내리는 네 가지 결정, <b>고치기 → 덜 옮기기 → 잇기 → 때맞추기</b> 입니다. 고치기는 원천의 모양을 목적지가 쓸 수 있는 모양으로 바꾸는 일(형식 통일·빈 값 처리·줄에서 칸 얻기), 덜 옮기기는 바뀐 것만 알아내 그것만 옮기는 일, 잇기는 시스템 사이의 배선을 정하는 일, 때맞추기는 언제 옮길지 정하는 일입니다. §6 의 도구들은 걸음마다 맡는 일이 달라 어느 한 걸음에 넣지 않고 걸침으로 적습니다.

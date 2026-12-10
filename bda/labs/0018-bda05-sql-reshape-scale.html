@@ -146,7 +146,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li>열 네 개(<code>id</code>·<code>city</code>·<code>amount</code>·<code>visits</code>)에 줄이 <span class="qv-nbig"></span>개인 표가 차지하는 바이트를 두 가지 방식으로 재고, 열의 자료형을 줄여 읽었을 때와 견주세요. 줄이기가 통하지 않는 경우와 값이 틀어지는 경우를 쓰고, 점수표를 세 줄씩 나눠 읽으며 평균과 중앙값을 구할 수 있는지 쓰세요.</li>
     <li>빠르게 고친 계산이 옳은지 확인하는 코드(<code>assert</code>)를 쓰고, 표를 반복문 안에서 이어 붙이는 것과 한 번에 붙이는 것, pandas 와 DuckDB 의 시간을 재어 어느 쪽이 언제 빠른지 쓰세요. 마지막으로 SQL·pandas·나눠 읽기, 세 길이 같은 도시별 보고서를 내는지 확인하세요.</li>
   </ol>
-  <p style="font-size:.92rem">평균은 앞 장과 같이 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다(중앙값은 소수 첫째 자리이고, 81.25 처럼 정확히 가운데인 값은 파이썬이 짝수 쪽인 81.2 로 맞춥니다). 1~4장에서 정의한 낱말 — 결측값(NaN)·DataFrame·dtype·인덱스(이름표)·<code>loc</code>·벡터화·shape·축 (axis)·함수와 모듈·<code>groupby</code>·<code>agg</code>·<code>transform</code>·<code>size</code> 와 <code>count</code>·<code>concat</code>·<code>lambda</code>·범주형 (category)·<code>memory_usage(deep=True)</code>·<code>timeit</code>·<code>allclose</code> — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다. 이 편에서 새로 나오는 낱말은 나오는 자리에서 한 줄씩 정의합니다.</p>
+  <p style="font-size:.92rem">평균은 앞 장과 같이 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다(중앙값은 소수 첫째 자리이고, 81.25 처럼 정확히 가운데인 값은 파이썬이 짝수 쪽인 81.2 로 맞춥니다). 1~4장에서 정의한 낱말 — 결측값(NaN)·DataFrame·dtype·인덱스(이름표)·<code>loc</code>·벡터화·shape·축 (axis)·함수와 모듈·<code>groupby</code>·<code>agg</code>·<code>transform</code>·<code>size</code> 와 <code>count</code>·<code>concat</code>·<code>lambda</code>·범주형 (category)·<code>memory_usage(deep=True)</code>·<code>timeit</code>·<code>allclose</code> — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다.</p>
   <div class="fbrow"><button class="fb" id="togTb" type="button">두 파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (scores.csv)</button><button class="fb" id="dlAtt" type="button">내려받기 (attend.csv)</button></div>
   <div class="dtab" id="dtabBox" style="display:none">
     <div class="rowlab">scores.csv — 점수표 (<span class="qv-n"></span>줄)</div>
@@ -154,18 +154,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div class="rowlab">attend.csv — 출석표 (<span class="qv-natt"></span>줄, 3월 5줄 + 4월 3줄)</div>
     <div class="tbwrap"><table id="attTb"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다. §4 에서 쓰는 큰 표는 크기를 재려고 코드가 만드는 가상 표입니다.</div>
+  <div class="src">§4 에서 쓰는 큰 표는 크기를 재려고 코드가 만드는 가상 표입니다. 읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>위 <b>내려받기</b> 단추로 파일 두 개(<code>scores.csv</code>·<code>attend.csv</code>)를 받아 코드를 돌릴 폴더에 둡니다. <code>scores.csv</code> 는 4장에서 받은 것과 같은 다섯 열짜리 파일이라 이미 있으면 그대로 써도 됩니다.</li>
-    <li>코드는 파일 하나 <code>analysis.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python analysis.py</code> 를 입력해 돌립니다. 주피터 노트북이면 같은 폴더에 노트북을 두고 칸마다 나누어 실행합니다. 맨 끝의 시간 재기(§5)가 가장 오래 걸립니다(이 문서를 낸 환경에서 약 <span class="qv-runsec"></span>초).</li>
+    <li>코드는 파일 하나 <code>analysis.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python analysis.py</code> 를 입력해 돌립니다. 맨 끝의 시간 재기(§5)가 가장 오래 걸립니다(이 문서를 낸 환경에서 약 <span class="qv-runsec"></span>초).</li>
     <li>라이브러리는 <code>pip install pandas numpy duckdb</code> 로 설치합니다. <b>duckdb 는 이 편에서 처음 쓰는 라이브러리</b>입니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, DuckDB 2.0.1, 운영체제는 macOS(arm64, 14코어)입니다. 이 문서의 숫자는 세 갈래입니다. 자료형이 정하는 줄당 바이트(int64 는 8 B, int8 은 1 B)는 어느 기계에서나 같습니다. 글자 객체의 크기(§4 의 칸당 86 B 등)는 파이썬 버전이 바뀌면 달라질 수 있고, 실제 힙 바이트와 시간은 돌릴 때마다·기계마다 달라집니다. 뒤의 두 가지가 이 문서와 달라도 오류가 아닙니다. 외울 것은 숫자가 아니라 구조(줄 수 × 줄당 바이트, 어느 쪽이 얼마나 작은가)입니다.</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
     <li>SQL·DuckDB·<code>SELECT</code>·<code>FROM</code>·<code>WHERE</code>·<code>GROUP BY</code>·<code>ORDER BY</code>·NULL — §1</li>
     <li>긴 형식 (long)·넓은 형식 (wide)·<code>pivot</code>·<code>melt</code>·<code>pivot_table</code> — §2</li>

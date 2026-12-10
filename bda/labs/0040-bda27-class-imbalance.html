@@ -185,11 +185,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   </ol>
   <details><summary>자료를 만든 규칙과 정의 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
     <ul style="margin:.2rem 0;padding-left:1.1rem">
-      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 22장~26장과 같은 규칙입니다.
-        <ul style="margin:.2rem 0;padding-left:1.1rem">
-          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다(32비트 정수 연산).</li>
-          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code>.</li>
-        </ul></li>
+      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 식과 기호의 뜻은 <a href="./0014-bda01-analysis-workflow.html#howto-rng">1장 「이 실험실 읽는 법」의 난수 규칙</a>에 한 번만 적었고, 이 편도 같은 규칙입니다.</li>
       <li><b>가입 기록</b>: 기준 시드 g 에서 균일 난수 세 줄 <code>u1</code>, <code>u2</code>, <code>uf</code> 를 시드 g, g+1009, g+2018 로 각각 n개씩 냅니다. i 번째 고객(i = 0, …, n−1)의 <code>x1 = 1 + 9·u1[i]</code>, <code>x2 = 1 + 9·u2[i]</code> 를 소수 둘째 자리로 반올림(<code>f"{x:.2f}"</code>)합니다. 반올림한 값으로 <b>참 가입 확률</b> <code>q = 1 ÷ (1 + exp(−(0.55·x1 + 0.5·x2 + a)))</code> 를 구하고, <code>uf[i] &lt; q</code> 이면 가입(1), 아니면 미가입(0)입니다. q 는 현장에서는 알 수 없는 값이고 모델이 맞히려는 대상입니다. <code>a</code> 는 기본 −10 이며, §5 의 대조 설계에서 −9 와 −8 로 바꿉니다(클수록 가입이 흔해집니다).</li>
       <li><b>이 자료</b>: n = 240, g = 41018, a = −10. 파일 <code>join27.csv</code> 는 첫 줄이 <code>id,x1,x2,signup</code>, 이후 줄이 <code>번호,x1,x2,signup</code>(번호는 1부터, x1·x2 는 소수 둘째 자리 그대로, 줄바꿈은 <code>\n</code>)입니다. <b>이 자료의 시험표</b>: n = 3000, g = 52000, a = −10. <b>새 자료 100벌</b>: 벌 번호 r = 1~100 번째 훈련 자료는 n = 240, g = 300000 + 10007·r 이고, <b>시험표도 벌마다 새로</b> n = 3000, g = 640000 + 10007·r 로 만듭니다.</li>
       <li><b>벌점 비교용 큰 자료</b>: §2 와 §4 에서 벌점의 세기만 바꿔 다시 맞출 때 쓰는 큰 자료는 n = 20000, g = 777, a = −10 입니다(시험표는 이 자료의 시험표 그대로).</li>
@@ -204,18 +200,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div class="rowlab">join27.csv (<span class="qv-nrows"></span>줄)</div>
     <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+  <div class="src">읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>위 <b>내려받기</b> 단추로 <code>join27.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
-    <li>코드는 파일 하나 <code>rare27.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python rare27.py</code> 를 입력합니다. 앞부분(풀이 0~5)은 몇 초 만에 끝나고, 마지막 새 자료 100벌 부분(풀이 6)은 모델을 수만 번 맞추므로 1분쯤 걸립니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>코드는 파일 하나 <code>rare27.py</code> 입니다(§6). 같은 폴더에서 터미널에 <code>python rare27.py</code> 를 입력합니다. 앞부분(풀이 0~5)은 몇 초 만에 끝나고, 마지막 새 자료 100벌 부분(풀이 6)은 모델을 수만 번 맞추므로 1분쯤 걸립니다.</li>
     <li>라이브러리는 <code>pip install pandas numpy scipy scikit-learn</code> 입니다(풀이에 쓰인 <code>solver="newton-cholesky"</code> 는 scikit-learn 1.2 이상에 있습니다). 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
     <li>모두 미가입 규칙 (always-no rule)·가입률·재현율 (recall) — §1 (카파는 22장에서 정의했고 여기서는 다시 풀지 않습니다)</li>
     <li>문턱 (threshold)·시험표 (hold-out table)·시험표 비용·5겹으로 모은 확률·이론 문턱 — §2 (시험표는 위 문제에서 먼저 나옵니다)</li>
@@ -409,7 +405,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <!-- ═══════════ §6 ═══════════ -->
 <h2><span class="step">6</span>Python 답안과 요점</h2>
-<p style="font-size:.94rem">위의 파일을 도입의 「직접 돌려 보려면」대로 한 폴더에 두고 <code>rare27.py</code> 를 돌린 코드와 출력입니다. 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다. 시험장에서 쓰는 도구는 <code>LogisticRegression</code>(<code>class_weight</code> 포함), <code>StandardScaler</code>(코드에서는 평균과 표준편차를 직접 썼습니다), 5겹 나누기(<code>StratifiedKFold</code>), <code>roc_auc_score</code>(코드에서는 순위 합으로 직접 썼습니다), <code>cohen_kappa_score</code>(코드에서는 식으로 직접 썼습니다)입니다. 표본을 다시 짜는 방법은 시험장에 <code>imbalanced-learn</code> 패키지가 있으면 <code>imblearn.pipeline.make_pipeline(SMOTE(k_neighbors=3), LogisticRegression())</code> 한 줄로 쓸 수 있지만, 이 환경에는 설치되어 있지 않아 직접 구현한 함수(<code>under</code>·<code>over</code>·<code>smote</code>)로 돌렸고 그 패키지는 실행해 보지 않았습니다. 패키지의 SMOTE 는 난수를 다르게 쓰므로 같은 숫자가 나오지 않습니다.</p>
+<p style="font-size:.94rem">위의 파일을 도입의 「직접 돌려 보려면」대로 한 폴더에 두고 <code>rare27.py</code> 를 돌린 코드와 출력입니다. 시험장에서 쓰는 도구는 <code>LogisticRegression</code>(<code>class_weight</code> 포함), <code>StandardScaler</code>(코드에서는 평균과 표준편차를 직접 썼습니다), 5겹 나누기(<code>StratifiedKFold</code>), <code>roc_auc_score</code>(코드에서는 순위 합으로 직접 썼습니다), <code>cohen_kappa_score</code>(코드에서는 식으로 직접 썼습니다)입니다. 표본을 다시 짜는 방법은 시험장에 <code>imbalanced-learn</code> 패키지가 있으면 <code>imblearn.pipeline.make_pipeline(SMOTE(k_neighbors=3), LogisticRegression())</code> 한 줄로 쓸 수 있지만, 이 환경에는 설치되어 있지 않아 직접 구현한 함수(<code>under</code>·<code>over</code>·<code>smote</code>)로 돌렸고 그 패키지는 실행해 보지 않았습니다. 패키지의 SMOTE 는 난수를 다르게 쓰므로 같은 숫자가 나오지 않습니다.</p>
 <div class="terms"><b>화면과 코드가 다른 곳 — 숫자는 같고 방법이 다릅니다</b>
   <ol>
     <li><b>계수를 푸는 방법</b>: 화면은 뉴턴법을 직접 짠 것이고, 코드는 같은 목적식을 <code>LogisticRegression(C=1 ÷ (0.02 × W), class_weight={0: 1, 1: w}, solver="newton-cholesky", tol=1e-12)</code> 로 풉니다. 두 풀이의 계수는 소수 여덟째 자리 안팎까지 같았고, 이 편이 보이는 모든 숫자(240명·시험표·새 자료 100벌의 요약)가 화면과 코드에서 글자까지 일치했습니다.</li>
@@ -443,7 +439,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li><b>표본을 다시 짜는 일은 5겹의 훈련 조 안에서만 합니다.</b> 검증 조와 시험표는 원래 비율 그대로 둡니다. 오버샘플링·SMOTE 를 먼저 다시 짠 뒤 5겹을 하면 복제·합성 점이 검증 조에 새어 비용이 낮아 보이는 쪽으로 치우쳤습니다. 이 자료의 100벌에서 평균 차이는 세 설계 모두 표준오차의 2배를 넘었지만 낮아 보인 벌은 100벌 중 절반을 조금 넘는 벌뿐이라, 매 벌의 규칙이 아니라 평균에서 읽은 경향입니다(벌 수는 §3 의 100벌 결과 줄에 나옵니다). 언더샘플링은 먼저 하면 검증 조의 가입 비율이 달라져 이 방식으로 재지 않았습니다. 최종 모델을 맞출 때는 훈련 자료 전체를 다시 짜도 됩니다(§3).</li>
     <li><b>비용 민감 가중치는 판정을 낮은 문턱으로 옮기는 것과 같은 방향의 일입니다.</b> 가입의 무게 w 는 벌점이 없을 때 대략 1 ÷ (1 + w) 문턱에 해당합니다. 벌점이 있는 이 편의 모델에서는 실제 맞춘 문턱이 그보다 높았고 벌점을 줄이면 가까워졌습니다. 그래서 「w 가 클수록 문턱이 내려간다」는 방향만 그대로 쓰고 값은 「벌점이 없을 때의 근사」로 조건을 붙입니다. 가입 비율로 무게를 정하는 balanced 는 아무 조치 없음보다는 비용을 크게 낮추지만, 가입률이 낮은 설계에서는 비용비로 고른 w 보다 쌌고 가입률이 오를수록 비쌌습니다(§5). 너무 크면 헛연락이 늘어 비용이 다시 오릅니다(§4·§5).</li>
     <li><b>세 손잡이는 같은 방향의 일이지만 같은 것은 아닙니다.</b> 판정 일치율은 높았고 경계가 조금 돌아갔습니다. 일치율은 「기본 모델의 어느 문턱 판정과 닮았나」를 말하고, 비용을 가르는 것은 그 맞춘 문턱의 위치입니다. 1 대 1 맞추기는 판정을 훈련 가입 비율 근처의 문턱으로 옮기므로, 그 비율이 비용비가 정하는 이론 문턱(1 ÷ (1 + c))과 가까울 때만 싸고 가입률이 오를수록 비쌌습니다. 문턱 옮기기와 가중은 세 가입률 설계에서 구별되지 않았습니다. 이 결론은 이 편의 자료 규칙과 세 가입률 설계, c = 20 안의 이야기입니다(§5).</li>
-    <li>제출 답은 비용은 정수(또는 240건당 환산은 소수 첫째 자리 <code>f"{x:.1f}"</code>), 정확도·카파·AUC 는 소수 셋째 자리 <code>f"{x:.3f}"</code> 로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+    <li>제출 답은 비용은 정수(또는 240건당 환산은 소수 첫째 자리 <code>f"{x:.1f}"</code>), 정확도·카파·AUC 는 소수 셋째 자리 <code>f"{x:.3f}"</code> 로 씁니다.</li>
   </ol>
 </div>
 

@@ -161,24 +161,24 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div><div class="rowlab">연습에 쓰는 규칙 — 모두 고정되어 있습니다</div>
       <p style="font-size:.86rem;margin:.3rem 0"><b>나누기</b>: 9장과 같은 시드 101 로 학생을 줄 세워 다섯 조(5겹)로 나눕니다. <b>그림용 분할</b>은 0번 조 <span class="qv-nte"></span>명을 떼어 두고 나머지 <span class="qv-ntr"></span>명(훈련 조)으로 맞춘 모델입니다. <b>5겹 점수</b>는 다섯 조를 번갈아 떼어 둔 모델이 각자 떼어 둔 조를 판정한 120명 전체의 결과입니다. 두 열의 표준화(9장 §4)는 언제나 그 모델의 훈련 조에서만 평균·표준편차를 구합니다(9장 §6 의 순서).</p></div>
   </div>
-  <p style="font-size:.92rem">정확도·정밀도·재현율·F1·손실·지니 불순도는 소수 셋째 자리까지 <code>f"{x:.3f}"</code> 꼴로, 계수·절편·여백 폭은 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다. 1~9장에서 정의한 낱말 — 표본·시드·최소제곱 직선·표준화·기준선·정확도·혼동행렬·정밀도·재현율·F1·5겹 교차검증·폴드·누수 — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다. 이 편에서 새로 나오는 낱말은 나오는 자리에서 한 줄씩 정의합니다.</p>
+  <p style="font-size:.92rem">정확도·정밀도·재현율·F1·손실·지니 불순도는 소수 셋째 자리까지 <code>f"{x:.3f}"</code> 꼴로, 계수·절편·여백 폭은 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 씁니다. 1~9장에서 정의한 낱말 — 표본·시드·최소제곱 직선·표준화·기준선·정확도·혼동행렬·정밀도·재현율·F1·5겹 교차검증·폴드·누수 — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다.</p>
   <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (grade.csv)</button></div>
   <div class="dtab" id="dtabBox" style="display:none">
     <div class="rowlab">grade.csv 에 이 편에서 만든 열 하나를 붙인 표 (<span class="qv-n"></span>줄)</div>
     <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다. 9장과 같은 파일입니다.</div>
+  <div class="src">9장과 같은 파일입니다. 읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>위 <b>내려받기</b> 단추로 <code>grade.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다. 화면의 표에는 quiz 열이 보이지만 내려받는 파일에는 없고, 코드가 그 열을 만듭니다.</li>
-    <li>코드는 파일 하나 <code>classify10.py</code> 입니다(§8). 같은 폴더에서 터미널에 <code>python classify10.py</code> 를 입력해 돌립니다. 끝나기까지 몇 초가 걸립니다. 주피터 노트북이면 같은 폴더에 노트북을 두고 칸마다 나누어 실행합니다.</li>
+    <li>코드는 파일 하나 <code>classify10.py</code> 입니다(§8). 같은 폴더에서 터미널에 <code>python classify10.py</code> 를 입력해 돌립니다. 끝나기까지 몇 초가 걸립니다.</li>
     <li>라이브러리는 9장과 같은 <code>pip install pandas numpy scikit-learn</code> 입니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, scikit-learn 1.8.0 입니다. 다른 버전에서는 SVC 의 수렴 정도나 DecisionTreeClassifier 의 동점 처리 때문에 소수 셋째 자리나 한두 명의 판정이 달라질 수 있으니, 시험장 환경에서 돌린 출력이 정답입니다. 이 문서의 코드는 알고리즘이 보이도록 나무·kNN·배깅을 직접 짠 부분과, 시험장에서 그대로 쓰는 scikit-learn 한 줄(§8 코드의 맨 끝 세 줄)을 함께 담았습니다.</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 여섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다. 한 곳에서만 쓰이는 낱말(복원추출·SMO·커널·랜덤 포레스트·부스팅·맥니마 검정)은 그 자리의 설명이나 질문 팝업에서 풀어 주고, 시험에 필요한 중심 낱말은 아래 여섯 갈래입니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 여섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 한 곳에서만 쓰이는 낱말(복원추출·SMO·커널·랜덤 포레스트·부스팅·맥니마 검정)은 그 자리의 설명이나 질문 팝업에서 풀어 주고, 시험에 필요한 중심 낱말은 아래 여섯 갈래입니다.
   <ol>
     <li>시그모이드 (sigmoid)·로지스틱 회귀 (logistic regression)·결정 경계 (decision boundary)·로그손실 (log loss)·뉴턴법 (Newton's method) — §1</li>
     <li>문턱 (threshold) — §2</li>
@@ -425,7 +425,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li><b>SVM</b>: 여백(2÷‖w‖)이 가장 넓은 직선. 서포트 벡터 = 풀이의 가중값이 0 이 아닌 학생(<code>n_support_</code>)이고 여백 가장자리 위나 안쪽에 있습니다. C 가 크면 벌점이 무거워 여백이 좁아집니다(로지스틱의 C 와 같은 방향). 표준화가 필요합니다.</li>
     <li><b>배깅</b>: 부트스트랩 표본마다 끝까지 키운 나무 여러 그루의 다수결. 그루가 늘수록 표본에 따른 흔들림(분산)이 줄지만 나무들이 한결같이 틀리는 부분(편향)은 못 줄이므로 평균 정확도가 반드시 오르는 것은 아닙니다. <i>이 자료의 결과</i>: 평균이 거의 그대로였고 얕은 나무 한 그루보다 낮았습니다.</li>
     <li><b>견주기</b>: 설정값(깊이·k·C·문턱)을 점수를 매기는 조로 고르면 낙관적이고, 학생 수가 적을수록 그 차이가 큽니다. 훈련 조 안에서 5겹으로 고르고 떼어 둔 조로 채점하는 중첩 교차검증이 공정하며, 같은 분할·같은 기준선으로 견줍니다. 120명에서 학생 한 명은 정확도 1÷120 입니다.</li>
-    <li>제출 답은 정확도·정밀도·재현율·F1·손실·지니를 <code>f"{x:.3f}"</code>, 계수·절편·여백 폭을 <code>f"{x:.2f}"</code> 로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+    <li>제출 답은 정확도·정밀도·재현율·F1·손실·지니를 <code>f"{x:.3f}"</code>, 계수·절편·여백 폭을 <code>f"{x:.2f}"</code> 로 씁니다.</li>
   </ol>
 </div>
 

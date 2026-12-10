@@ -180,12 +180,8 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   </ol>
   <details><summary>자료를 만든 규칙 (교재 장치 — 현장에서는 알 수 없는 정보입니다)</summary>
     <ul style="margin:.2rem 0;padding-left:1.1rem">
-      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 17장과 같은 규칙입니다.
-        <ul style="margin:.2rem 0;padding-left:1.1rem">
-          <li>시작 상태: <code>h = (시드 × 0x9E3779B1) ⊕ 0x85EBCA6B</code>, 이어서 <code>h = h ⊕ (h ≫ 16)</code>, <code>h = h × 0x7FEB352D</code>, <code>h = h ⊕ (h ≫ 15)</code>, <code>h = h × 0x846CA68B</code>, <code>h = h ⊕ (h ≫ 16)</code>. 이렇게 나온 h 를 상태 <code>a</code> 로 둡니다(32비트 정수 연산).</li>
-          <li>수 하나를 낼 때마다 차례로: <code>a = a + 0x6D2B79F5</code>, <code>t = (a ⊕ (a ≫ 15)) × (a | 1)</code>, <code>t = (t + (t ⊕ (t ≫ 7)) × (t | 61)) ⊕ t</code>, 내는 수는 <code>(t ⊕ (t ≫ 14)) ÷ 4294967296</code>.</li>
-        </ul></li>
-      <li>종 모양 난수: 시드 s 의 난수 <code>a[0]</code>~<code>a[2n−1]</code> 에서 i 번째 값(i = 0, …, n−1)은 <code>z = √(−2·ln(1 − a[i]))·cos(2π·a[n+i])</code> 입니다(Box-Muller).</li>
+      <li><b>난수 발생기</b>(mulberry32): 시드 s 와 개수 n 으로 0 이상 1 미만의 수를 n개 냅니다. 식과 기호의 뜻은 <a href="./0014-bda01-analysis-workflow.html#howto-rng">1장 「이 실험실 읽는 법」의 난수 규칙</a>에 한 번만 적었고, 이 편도 같은 규칙입니다.</li>
+      <li>종 모양 난수: 시드 s 의 난수 <code>a[0]</code>~<code>a[2n−1]</code> 에서 i 번째 값(i = 0, …, n−1)을 <a href="./0014-bda01-analysis-workflow.html#howto-rng">1장 「이 실험실 읽는 법」의 난수 규칙</a>의 종 모양 난수 식에 넣어 구하고, 그 값을 <code>z</code> 라 씁니다.</li>
       <li><b>열</b>: n건짜리 자료는 기준 시드 g 에서 열마다 시드 <code>g + 1009·k</code>(k = 0, …, 4 가 area·station·age·floor·shops 의 차례)로 난수 n개 <code>u_k[i]</code> 를 냅니다. i 번째 건(i = 0, …, n−1)은 <code>area = 15 + ⌊31·u_0[i]⌋</code>, <code>station = 1 + ⌊20·u_1[i]⌋</code>, <code>age = ⌊31·u_2[i]⌋</code>, <code>floor = 1 + ⌊12·u_3[i]⌋</code>, <code>shops = ⌊11·u_4[i]⌋</code> 입니다(⌊ ⌋ 는 내림).</li>
       <li><b>참 월세</b> f: <code>20 + 1.2·area − 1.5·((area − 30) ÷ 10)² − 0.5·age + 0.4·floor</code> 에, <code>station ≤ 5</code> 이면 6 을 더합니다. <code>shops</code> 는 f 에 들어가지 않습니다(이 편에서 월세에 보탬이 되지 않는 열을 모델이 어떻게 다루는지 보려는 장치입니다). 측정값은 <code>y = f + 4·z</code> 를 소수 첫째 자리로 반올림(<code>f"{y:.1f}"</code>)한 값이고 z 는 잡음 시드의 종 모양 난수 n개를 건 순서대로 씁니다.</li>
       <li><b>이 자료</b>: n = 150, 기준 시드 g = 20000, 잡음 시드 20500. <b>큰 시험 자료</b>: n = 2000, g = 30000, 잡음 시드 30500. <b>새 자료 100벌</b>: r = 1~100 번째 자료는 n = 150, g = 32000 + 10007·r, 잡음 시드 37555 + 10007·r.</li>
@@ -208,18 +204,18 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <div class="rowlab">rooms20.csv (<span class="qv-nrows"></span>줄)</div>
     <div class="tbwrap tbscroll"><table id="dataTb"></table></div>
   </div>
-  <div class="src">연습용 가상 자료이며 고정되어 있습니다. 답안은 Python 으로 씁니다.</div>
+  <div class="src">읽는 법과 연습 답 적는 법, 가상 자료와 난수 규칙은 <a href="./0014-bda01-analysis-workflow.html#howto">1장 「이 실험실 읽는 법」</a>에 모아 두었습니다.</div>
 </div>
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
     <li>위 <b>내려받기</b> 단추로 <code>rooms20.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다.</li>
-    <li>코드는 파일 하나 <code>project20.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python project20.py</code> 를 입력하면 3초 안팎에 끝납니다. 주피터 노트북이면 칸마다 나누어 실행합니다.</li>
+    <li>코드는 파일 하나 <code>project20.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python project20.py</code> 를 입력하면 3초 안팎에 끝납니다.</li>
     <li>라이브러리는 <code>pip install pandas numpy scikit-learn</code> 입니다(<code>root_mean_squared_error</code> 는 scikit-learn 1.4 부터 있습니다). 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
   </ol>
 </div>
 
-<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다. 코드 속 함수와 기호도 처음 나오는 자리에서 한 줄씩 풀어 줍니다.
+<div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
     <li>같은 잣대 (same yardstick)·나누기 20가지 — §1</li>
     <li>규모 (size)·손잡이 수·한 표준오차 규칙의 허용 폭 w (15장 §4 의 규칙을 모델 종류 사이로 넓힘) — §2</li>
@@ -453,7 +449,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <!-- ═══════════ §7 ═══════════ -->
 <h2><span class="step">7</span>Python 답안과 요점</h2>
-<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>project20.py</code> 를 돌린 코드와 출력입니다. 출력의 숫자 가운데 선형·능형·kNN·나무·부스팅의 값은 이 문서의 숫자와 같고, 같지 않은 곳과 까닭은 아래 목록에 적었습니다(새 자료 100벌은 문제가 정한 규칙을 알아야 하는 교재의 장치라 코드에 넣지 않았습니다). 코드 속 <code>[재현용]</code> 표시가 붙은 함수는 문제가 정한 가상 자료를 그대로 다시 만들기 위한 것이라 시험장에서는 쓰지 않습니다.</p>
+<p style="font-size:.94rem">위의 파일을 도입의 "직접 돌려 보려면"대로 한 폴더에 두고 <code>project20.py</code> 를 돌린 코드와 출력입니다. 출력의 숫자 가운데 선형·능형·kNN·나무·부스팅의 값은 이 문서의 숫자와 같고, 같지 않은 곳과 까닭은 아래 목록에 적었습니다(새 자료 100벌은 문제가 정한 규칙을 알아야 하는 교재의 장치라 코드에 넣지 않았습니다).</p>
 <p style="font-size:.94rem"><b>외울 것과 재현용을 가려 봅니다.</b> 시험장에서 쓰는 도구는 <code>LinearRegression</code>·<code>Ridge</code>(<code>alpha</code> 가 α)·<code>KNeighborsRegressor</code>(<code>n_neighbors</code> 가 k)·<code>DecisionTreeRegressor</code>(<code>ccp_alpha</code> 가 나무의 α)·<code>RandomForestRegressor</code>(<code>max_features</code> 가 mtry)·<code>GradientBoostingRegressor</code>(<code>learning_rate</code>·<code>max_depth</code>·<code>n_estimators</code>)·<code>StandardScaler</code> 와 <code>make_pipeline</code>(눈금 맞추기와 모델을 한 줄로 묶음)·<code>root_mean_squared_error</code> 입니다.</p>
 <div class="terms"><b>시험장에서 달라질 것 — 숫자는 달라지고 뼈대는 같습니다</b>
   <ol>
@@ -486,7 +482,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li><b>두 예측을 반반 섞은 값이 좋은 쪽보다 낮아질 조건은 ρ &lt; (3R₁² − R₂²) ÷ (2R₁R₂) 입니다</b>(R₁ ≤ R₂ 는 두 모델의 RMSE, ρ = 평균(e₁·e₂) ÷ (RMSE₁·RMSE₂)). 상관이 낮을수록 이득이라는 말은 두 RMSE 가 비슷할 때만 참이고, R₂ 가 R₁ 의 √3 배(약 1.73배)를 넘으면 상관이 0 이어도 손해입니다. 섞은 RMSE² = (RMSE₁² + RMSE₂²) ÷ 4 + 평균(e₁·e₂) ÷ 2 입니다. 섞기의 이득은 새 자료에서 확인한 뒤에만 보고에 씁니다(§4).</li>
     <li><b>고르는 순서는 후보군 → 1등 → 경계선 → 가장 단순한 후보 → 곡선·오차 확인입니다.</b> 후보군을 줄이면(설명이 쉬운 모델만) 값이 들 수 있습니다(§5).</li>
     <li><b>선택은 새 자료 여러 벌의 시험 RMSE 로 판정합니다.</b> 이 자료 한 벌의 5겹·시험 점수는 이 자료에서만 맞는 순서일 수 있습니다(§6).</li>
-    <li>제출 답은 RMSE·표준오차·상관을 <code>f"{x:.3f}"</code> 로 씁니다. 라이브러리 버전은 환경값이라 암기하지 않습니다.</li>
+    <li>제출 답은 RMSE·표준오차·상관을 <code>f"{x:.3f}"</code> 로 씁니다.</li>
   </ol>
 </div>
 
