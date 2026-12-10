@@ -1,11 +1,7 @@
 # SESSION_HANDOFF — 지금 손 위치 한 장
 
-- **언제**: 2026-12-10 (사령관: 반복 안내 인트로로 모으기 + 어색한 낱말·영어 병기 전 문서형 트랙 — 멈추지 말고 완료)
-- **무엇을 하던 중**: 파이썬 for AI 트랙 문서형 전환(pylab). 0·1·2·3장 배포 완료. 사령관 지시 「2장 끝나면 일단 멈춰라」(Fable 작업 사용량 확보 — 전체 85% 근처) 로 정지. 4장(0005-py04-classes-modules)·5장(0006-py05-modern-python) 병렬 제작 중(브리프 pybrief/b4·b5.md, doc_register 는 /tmp/pyreg.lockdir 잠금).
-- **정확한 위치**:
-  - 설계서 `_content/파이썬/_teach/CONVERSION_TEMPLATE_PY.md`(§4 에 0·1·2장 교훈).
-  - 공정 브리프 = 스크래치패드 `pybrief/`(build/learn/teach.md; learn 의 인물상은 코딩 처음 학습자로 고침). 스크래치패드가 지워졌으면 `aibrief` 와 같은 틀을 설계서에서 다시 만든다.
-  - 틀 본보기 = `pylab/labs/0004-py03-control-functions.html`(해석기가 if·while·break·def·return·lambda·global 지원, 복귀 단계 표시).
-  - 배포 순서: 감사(ui_check·anim_check·sweep) → 앞 장 다음 링크를 새 문서로(sed `../../python.html#scene=pyN_01`) → 커밋 → version 범프 → push → Pages.
-- **다음 한 걸음**: 동시 진행 중 — 1) 파이썬 4·5장 제작(pybrief/b4·b5) 2) 반복 안내 → 인트로 #howto 이전(scratchpad dedup/<트랙>.md, ailab·physlab·mathlab·calclab·bda) 3) 어휘 사전·검사기·스킬 제작(vocab/glossary_brief.md → tools/vocab_glossary.json·tools/vocab_check.py·.claude/skills/natural-korean). 각 트랙 dedup 이 끝나면 그 트랙에 어휘 적용 에이전트(사전 기반) 투입 → 검증 → 트랙별 커밋. pylab·adp·agentlab 은 4·5장 배포 뒤 dedup+어휘. 그다음 파이썬 6장~.
-- **열린 질문**: 없음.
+- **언제**: 2026-12-10 14:08 (사령관: 작업 정리하고 대기 — 다른 연구작업 우선)
+- **무엇을 하던 중**: 파이썬 for AI 문서형. 0~9장 배포 완료(6~9장은 학습자 토론 1라운드+교사 반영). 전 트랙 어휘 위반 0 · 9트랙 반복 안내 → 인트로 #howto 완료·배포.
+- **정확한 위치**: **정지 상태.** 10장 scikit-learn 회귀 제작은 착수 직후 중단(산출 파일 없음) → 다시 시작할 파일 `pylab/labs/0011-py10-sklearn-regression.html`(브리프 = 세션 스크래치패드 pybuild_brief.md: 설계서 `_content/파이썬/_teach/CONVERSION_TEMPLATE_PY.md` + 본보기 0006 + 공유 파일 수정 금지 + 실행 한도 + 브라우저 검사는 `/tmp/uicheck.lockdir` 잠금 안에서 하나씩).
+- **다음 한 걸음**(사령관이 재개하라고 할 때): 10장 제작(작업자 1기) → 완성 → 학습자(learner.md, 토론 파일 `_content/파이썬/_review/seg_py10.md`) → 교사(teacher.md) → labs.js·sw.js·content/py10.json xref 등록 + 0010 의 다음 링크(`../../python.html#scene=py10_01` → `./0011-py10-sklearn-regression.html`) → 커밋·범프·push. 그다음 11장(분류 iris)~. **14시 이후는 한 번에 한 작업자(정상 작업).**
+- **열린 질문**: 1) `CLAUDE.md` §6 실행 한도 규칙(재부팅 사고, 다른 세션이 작업 트리에 써 둠) 미커밋 — 사령관 승인 대기. 2) physlab 재생 「안움직임」 결함(주로 모바일)은 어휘 수정 전부터 있던 것 — 따로 조사할 거리.
