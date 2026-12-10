@@ -5,7 +5,17 @@
   "title": "f-string — 가장 빠르고 읽기 좋은 포맷",
   "narr": "옛날 파이썬에서 문자열에 값을 끼워 넣으려면 <b>% 포맷</b>이나 <b>.format()</b>을 거쳐야 했습니다 — 짧은 문장도 길어지고 헷갈렸죠. 3.6부터 들어온 <b>f-string</b>은 따옴표 앞에 <b>f</b> 한 글자만 붙이면 됩니다. <b>{}</b> 안에 변수와 식을 그대로 적으면 그 자리에서 값으로 바뀝니다. 특히 <b>{x=}</b>는 <b>변수명과 값을 한꺼번에</b> 찍어 디버깅을 순식간에 끝내고, <b>{pi:.2f}</b>는 소수 자릿수, <b>{name:>8}</b>는 정렬, <b>{1000000:,}</b>는 천 단위 콤마를 한 줄로 처리합니다. 탭하며 print 로 찍은 결과가 어떻게 나오는지 보세요.",
   "more": "<b>왜 f-string이 표준이 됐나</b>: ① 읽기 쉽다 — 값이 들어갈 자리에 변수가 그대로 보입니다. ② 빠르다 — 내부적으로 가장 효율적으로 처리됩니다. ③ 강력하다 — {식} 안에 함수 호출·연산·조건식까지 들어갑니다. <b>포맷 미니문법</b>: <b>:.2f</b>(소수 2자리)·<b>:>8</b>/<b>:&lt;8</b>/<b>:^8</b>(오른쪽·왼쪽·가운데 정렬)·<b>:,</b>(콤마)·<b>:.1%</b>(백분율)·<b>:08.2f</b>(0으로 8칸 채우기).\n\n<b>한 줄 정리</b>: 새 코드에서는 거의 항상 f-string을 씁니다 — 최신 파이썬이 ‘더 읽기 좋다’는 첫 번째 증거입니다.",
-  "more_en": "f-strings (Python 3.6+) embed variables and expressions directly inside {} with a leading f. {x=} prints both the name and value (great for debugging), :.2f controls decimals, :>8 aligns, :, adds thousands separators. They are more readable and faster than old % or .format() styles, and are the modern default."
+  "more_en": "f-strings (Python 3.6+) embed variables and expressions directly inside {} with a leading f. {x=} prints both the name and value (great for debugging), :.2f controls decimals, :>8 aligns, :, adds thousands separators. They are more readable and faster than old % or .format() styles, and are the modern default.",
+  "xref": [
+   {
+    "href": "pylab/labs/0006-py05-modern-python.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "현대 문법",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  },
  "py5_02": {
   "ch": "파이썬 제5장 · 기초",
@@ -17,7 +27,17 @@
   "problem": {
    "q": "타입 힌트 def f(x: int) -> str 를 붙이면 실행 중에 x가 문자열이면 에러가 날까요?",
    "solution": "<b>기본적으로는 나지 않습니다.</b> 파이썬은 실행 중 타입 힌트를 강제하지 않습니다 — 힌트는 사람·편집기·정적 검사기(mypy 등)를 위한 ‘설명서’입니다. 타입 오류를 실행 전에 잡으려면 mypy 같은 검사기를 따로 돌립니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "pylab/labs/0006-py05-modern-python.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "현대 문법",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  },
  "py5_03": {
   "ch": "파이썬 제5장 · 기초",
@@ -25,7 +45,17 @@
   "title": "데이터클래스 — 보일러플레이트를 지운다",
   "narr": "데이터를 담는 클래스를 만들 때면 늘 같은 일을 반복했습니다 — <b>__init__</b>으로 필드를 받아 self에 저장하고, <b>__repr__</b>으로 보기 좋게 출력하고, <b>__eq__</b>로 값 비교를 정의하고. 필드 하나 추가할 때마다 세 군데를 손봐야 했죠. <b>@dataclass</b>(3.7+)는 이 모든 보일러플레이트를 없앱니다. <b>@dataclass</b>를 붙이고 <b>x: int</b>처럼 필드만 적으면, 파이썬이 __init__·__repr__·__eq__를 <b>자동 생성</b>합니다. 같은 기능이 8줄에서 4줄로 — 짧아진 만큼 빠뜨릴 실수도 사라집니다. 탭하며 옛 방식과 비교해 보세요.",
   "more": "<b>@dataclass가 자동으로 만드는 것</b>: <b>__init__</b>(생성자)·<b>__repr__</b>(print 하면 Point(x=1, y=2) 처럼 필드 이름까지 찍는 출력)·<b>__eq__</b>(필드 값이 같으면 ==가 True). 옵션도 풍부합니다 — <b>frozen=True</b>(불변 객체, 해시 가능)·<b>order=True</b>(크기 비교 연산자 자동)·<b>field(default_factory=list)</b>(가변 기본값 안전 처리). <b>왜 좋은가</b>: 데이터 묶음을 표현하는 가장 짧고 안전한 방법입니다. 설정값·좌표·레코드처럼 ‘값을 담는’ 클래스에 딱 맞죠.\n\n<b>옛 방식과의 차이</b>: 왼쪽 옛 class 는 repr 을 직접 짜서 Point(1,2) 로 찍도록 했지만, @dataclass 가 만든 repr 은 필드 이름이 붙은 Point(x=1, y=2) 입니다. == 는 필드 값을 하나씩 비교합니다.",
-  "more_en": "@dataclass (Python 3.7+) auto-generates __init__, __repr__, and __eq__ from simple 'field: type' declarations, eliminating boilerplate. Options include frozen=True (immutable/hashable), order=True (comparison operators), and field(default_factory=list) for safe mutable defaults. It is the shortest, safest way to write value-holding classes."
+  "more_en": "@dataclass (Python 3.7+) auto-generates __init__, __repr__, and __eq__ from simple 'field: type' declarations, eliminating boilerplate. Options include frozen=True (immutable/hashable), order=True (comparison operators), and field(default_factory=list) for safe mutable defaults. It is the shortest, safest way to write value-holding classes.",
+  "xref": [
+   {
+    "href": "pylab/labs/0006-py05-modern-python.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "현대 문법",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  },
  "py5_04": {
   "ch": "파이썬 제5장 · 기초",
@@ -33,7 +63,17 @@
   "title": "match-case — 구조로 분기하는 패턴 매칭",
   "narr": "여러 경우를 나누어 처리할 때, 예전에는 <b>if / elif / elif …</b> 사슬을 길게 늘어놓았습니다. 파이썬 3.10이 더한 <b>match-case</b>는 이를 또렷한 한 블록으로 정리합니다. 단순히 값이 같은지만 보는 게 아니라, 데이터의 <b>‘모양(구조)’으로 분기</b>한다는 점이 핵심입니다. 리스트 <b>[\"add\", x]</b>에 맞으면 <b>x를 꺼내</b> 오고, <b>int(n)</b>이면 정수만 잡아 n에 담고, <b>_</b>(언더스코어)는 <b>나머지 전부</b>를 받는 기본 분기입니다. 슬라이더로 입력 command를 바꿔 보세요 — 어느 case가 잡히는지 코드에서 초록색으로 비춰 드립니다. 특히 \"go north\"(문자열)와 [\"go\", \"north\"](리스트)의 결과가 다른 점을 보세요.",
   "more": "<b>구조적 패턴 매칭(structural pattern matching)</b>: case는 값뿐 아니라 <b>리스트·튜플·딕셔너리·클래스의 구조</b>를 함께 분해합니다. 예: <b>case Point(x=0, y=y)</b>면 x가 0인 점만 잡으며 y를 변수로 묶고, <b>case [a, b, *rest]</b>면 앞 둘과 나머지를 나눕니다. <b>case _</b>는 모든 경우에 맞는 ‘와일드카드’(다른 언어의 default), <b>가드</b> <b>case n if n &gt; 0:</b>로 조건도 덧붙일 수 있습니다. <b>주의</b>: 변수 이름만 쓴 case(예: case x)는 무조건 매칭되어 x에 묶이므로, 상수와 비교하려면 점 표기(예: Color.RED)나 리터럴을 씁니다.\n\n<b>문자열은 쪼개지 않습니다</b>: <b>\"go north\"</b> 는 글자 묶음 하나로 취급되어 [\"go\", direction] 같은 시퀀스 패턴에 맞지 않고 <b>case _</b> 로 떨어집니다. 방향까지 꺼내 오려면 [\"go\", \"north\"] 처럼 리스트(또는 튜플)로 넣어야 합니다.",
-  "more_en": "match-case (Python 3.10+) is structural pattern matching: it branches on the shape of data, not just equality. Patterns can destructure lists/tuples/dicts/classes and bind variables (case ['add', x] binds x; case int(n) matches integers). case _ is the wildcard default, and guards (case n if n > 0) add conditions. It replaces long if/elif chains with a clear, single block."
+  "more_en": "match-case (Python 3.10+) is structural pattern matching: it branches on the shape of data, not just equality. Patterns can destructure lists/tuples/dicts/classes and bind variables (case ['add', x] binds x; case int(n) matches integers). case _ is the wildcard default, and guards (case n if n > 0) add conditions. It replaces long if/elif chains with a clear, single block.",
+  "xref": [
+   {
+    "href": "pylab/labs/0006-py05-modern-python.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "현대 문법",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  },
  "py5_05": {
   "ch": "파이썬 제5장 · 기초",
@@ -45,6 +85,16 @@
   "problem": {
    "q": "10억 개의 제곱수를 차례로 처리해야 합니다. 리스트 [i*i for i in range(10**9)] 대신 제너레이터를 쓰면 무엇이 좋을까요?",
    "solution": "<b>메모리</b>입니다. 리스트 컴프리헨션은 10억 개를 <b>모두 미리 만들어 메모리에 올려</b> 곧 메모리가 터집니다. 제너레이터(yield 또는 (i*i for i in ...))는 <b>한 번에 하나씩 지연 생성</b>하므로, 10억 개라도 메모리에는 사실상 한 칸만 있습니다 — 거대한 데이터를 흘려보내는 데 제격입니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "pylab/labs/0006-py05-modern-python.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "현대 문법",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  }
 }

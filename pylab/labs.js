@@ -19,5 +19,13 @@ window.ADP_LABS = [
   { no:'0004', href:'labs/0004-py03-control-functions.html', part:'파이썬', type:'기초', order:'3장',
     title:'조건·반복·함수·람다', sub:'스스로 고르고 되풀이하고 이름을 붙입니다',
     desc:'if·elif·else, for와 while, break·continue, 함수와 호출 상자, 지역·전역 이름과 기본값 함정, 람다와 map·filter·sorted를 코드 한 줄씩 따라갑니다.',
+    done:true },
+  { no:'0005', href:'labs/0005-py04-classes-modules.html', part:'파이썬', type:'기초', order:'4장',
+    title:'클래스·상속·매직 메서드·모듈', sub:'값의 종류를 직접 만들고 코드를 파일로 나눕니다',
+    desc:'클래스와 객체, self, 상속과 super, 매직 메서드, 모듈·import, 패키지·pip·가상환경을 코드 한 줄씩 따라가며 배웁니다',
+    done:true },
+  { no:'0006', href:'labs/0006-py05-modern-python.html', part:'파이썬', type:'문법', order:'5장',
+    title:'현대 파이썬 문법', sub:'f-string·타입 힌트·데이터클래스·match·예외·제너레이터',
+    desc:'f-string 서식, 타입 힌트, 데이터클래스, match 문, try·except·finally 와 with, 제너레이터를 코드 한 줄씩 따라가며 배웁니다',
     done:true }
 ];
