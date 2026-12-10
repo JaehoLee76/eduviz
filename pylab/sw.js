@@ -2,7 +2,7 @@
    목적: 홈 화면에 추가한 뒤 오프라인에서도 허브·문서가 열리게 한다.
    범위: 이 파일이 있는 pylab/ 아래만 덮는다. 공용 스크립트(../adp/…)는 범위 밖이지만 캐시 목록에는 넣을 수 있다.
    전략: 문서는 network-first(최신 우선·오프라인이면 캐시), 그 밖은 cache-first. */
-const CACHE_NAME = 'pylab-v9';
+const CACHE_NAME = 'pylab-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -22,7 +22,10 @@ const CORE_ASSETS = [
   './labs/0003-py02-collections.html',
   './labs/0004-py03-control-functions.html',
   './labs/0005-py04-classes-modules.html',
-  './labs/0006-py05-modern-python.html'
+  './labs/0006-py05-modern-python.html',
+  './labs/0007-py06-numpy.html',
+  './labs/0008-py07-linear-algebra.html',
+  './labs/0009-py08-pandas.html'
 ];
 
 self.addEventListener('install', function(evt){

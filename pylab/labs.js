@@ -27,5 +27,17 @@ window.ADP_LABS = [
   { no:'0006', href:'labs/0006-py05-modern-python.html', part:'파이썬', type:'문법', order:'5장',
     title:'현대 파이썬 문법', sub:'f-string·타입 힌트·데이터클래스·match·예외·제너레이터',
     desc:'f-string 서식, 타입 힌트, 데이터클래스, match 문, try·except·finally 와 with, 제너레이터를 코드 한 줄씩 따라가며 배웁니다',
+    done:true },
+  { no:'0007', href:'labs/0007-py06-numpy.html', part:'파이썬', type:'라이브러리', order:'6장',
+    title:'NumPy 배열 — 만들기·고르기·브로드캐스팅·벡터화·축', sub:'숫자 묶음을 한 번에 계산합니다',
+    desc:'ndarray 의 shape·dtype, 슬라이스·마스크와 뷰·복사, 브로드캐스팅 규칙, 벡터화와 시간 비교, axis 를 코드 한 줄씩 따라가며 배웁니다',
+    done:true },
+  { no:'0008', href:'labs/0008-py07-linear-algebra.html', part:'파이썬', type:'라이브러리', order:'7장',
+    title:'선형대수 — 행렬곱·전치·내적·역행렬·고유값', sub:'NumPy 로 곱하고 풀고 방향 찾기',
+    desc:'행렬곱 @ 의 한 칸, 전치와 reshape, 내적과 노름, 역행렬과 solve, 고유값과 고유벡터를 코드 한 줄씩과 직접 만지는 실험으로 배웁니다',
+    done:true },
+  { no:'0009', href:'labs/0009-py08-pandas.html', part:'파이썬', type:'라이브러리', order:'8장',
+    title:'pandas — 표를 다루는 그릇', sub:'DataFrame·Series · 선택·필터 · groupby · 결측치 · 모델 입력',
+    desc:'이름 붙은 표를 만들고, 조건으로 거르고, 묶어 계산하고, 빈칸을 손봐서 모델에 넘기는 과정을 코드 한 문장씩 따라갑니다',
     done:true }
 ];

@@ -1,0 +1,1077 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>선형대수 — 행렬곱·전치·내적·역행렬·고유값 · 7장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="NumPy 로 행렬곱 @, 전치와 reshape, 내적과 노름, 역행렬과 solve, 고유값과 고유벡터를 직접 만져 보며 배우는 파이썬 7장">
+<meta name="theme-color" content="#8a6400">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#12110b;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible,#c6:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+/* 7장 추가 */
+pre.res{margin-top:-.3rem;background:#12110b;border-color:#3a3620;color:#8fe3b5}
+pre.res::before{content:"실행하면";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+#c2:focus-visible,#c1:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#v1m,#v2r{grid-template-columns:repeat(4,1fr)}
+#v2r{grid-template-columns:repeat(5,1fr)}
+@media(max-width:640px){#v1m{grid-template-columns:repeat(2,1fr)}#v2r{grid-template-columns:repeat(3,1fr)}}
+.libs button{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.duo{grid-template-columns:minmax(0,1fr)}
+.duo>div{min-width:0}
+.read{overflow-wrap:anywhere}
+.read code{font-size:.9em}
+/* 수식(MathML) */
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;
+  overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;text-wrap:balance;word-break:keep-all;line-height:1.45}
+.eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem;word-break:keep-all;overflow-wrap:break-word}
+.eq math[display="block"]{margin:.6rem 0}
+.eq math~.eqlab{margin-top:.9rem}
+.note math{font-size:1.3em}
+.read math,.look math,.bridge math,.key math,.ex math{font-size:1.3em}
+p math,li math,td math,th math,.where math,.fdb math,.sol math,.opts math,.qna math{font-size:1.12em}
+@media(max-width:520px){math{font-size:1.12rem}}
+.hero .goal{background:rgba(255,255,255,.14)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 7장 · 선형대수</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 7장 선형대수</p>
+  <h1>표 모양의 수를 곱하고, 뒤집고, 풀고, 방향을 찾습니다</h1>
+  <p class="goal">6장에서는 배열 하나를 통째로 계산했습니다. 이 장은 배열 둘을 서로 섞는 계산, 곧 신경망이 하는 계산으로 한 걸음 더 갑니다. 입력 값 여러 개에 곱할 수 묶음을 한꺼번에 곱해 더하려면(§1), 모양이 맞지 않는 두 배열을 맞추려면(§2), 두 화살표가 같은 쪽을 보는지 수 하나로 말하려면(§3), 연립방정식을 코드 한 줄로 풀려면(§4), 곱해도 방향이 바뀌지 않는 방향을 찾으려면(§5) 어떻게 할까요?</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 장 안내.</b> 코드 추적 화면과 실험 화면을 읽는 법, 성격 표시(약속·계산 결과·경험 사실)의 뜻은 <a href="./0001-py00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 이 장의 새 용어는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 출력은 파이썬 3.11 과 NumPy 2.4 에서 돌린 것입니다. 배열의 칸 숫자는 버전에 상관없이 같지만, 오류 문구와 계산 끝자리의 작은 오차는 NumPy 버전과 컴퓨터에 따라 조금 다를 수 있습니다.<br>
+  <b>선수 지식.</b> <a href="./0007-py06-numpy.html">6장</a>의 배열 만들기, <code>shape</code>(각 방향의 길이를 적은 묶음), 같은 자리끼리 하는 계산을 알고 계시면 됩니다. 이 장은 계산 방법과 NumPy 쓰는 법을 다루고, 그 계산이 수학에서 왜 그렇게 정해졌는지는 수학 트랙의 해당 절로 연결해 두었습니다.<br>
+  <b>학습 동선.</b> 앞 편은 <a href="./0007-py06-numpy.html">6장</a>(NumPy), 다음 편은 <a href="./0009-py08-pandas.html">8장</a>(pandas)입니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">행과 열을 짝지어 곱해 더하는 행렬곱 <code>@</code> 를 봅니다</td><td class="l">계산 고르기, 칸 번호</td></tr>
+<tr><td>§2</td><td class="l">전치 <code>.T</code> 와 <code>reshape</code> 로 모양을 맞춥니다</td><td class="l">reshape 의 모양</td></tr>
+<tr><td>§3</td><td class="l">내적과 노름으로 두 벡터의 방향을 잽니다</td><td class="l">벡터 a 의 두 칸</td></tr>
+<tr><td>§4</td><td class="l">연립방정식을 <code>Ax = b</code> 로 쓰고 역행렬과 <code>solve</code> 로 풉니다</td><td class="l">식의 수 여섯 개</td></tr>
+<tr><td>§5</td><td class="l">곱해도 방향이 변하지 않는 고유벡터를 찾습니다</td><td class="l">행렬의 세 칸, 방향</td></tr>
+<tr><td>§6</td><td class="l">처음 물음으로 돌아와 정리하고, 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>행렬곱 — 곱한 것을 더해서 한 칸을 만듭니다</h2>
+<div class="bridge">6장의 계산은 배열 안의 칸마다 같은 일을 하거나, 같은 모양의 두 배열을 같은 자리끼리 짝지었습니다. 이 절은 그것으로는 풀 수 없는 계산에서 시작합니다.</div>
+<p>신경망의 한 층이 하는 일을 코드로 써 봅니다. 입력 값 세 개 <code>x = [1, 2, 3]</code> 이 들어오고, 층은 출력 두 개를 냅니다. 출력 하나는 입력 세 개에 각각 정해 둔 곱할 수(<b>가중치</b>, weight)를 곱해 모두 더한 값입니다. 출력이 둘이니 가중치도 두 묶음이고, 한 열이 출력 하나의 몫이 되도록 3×2 표 <code>W</code> 에 적어 둡니다. 이 계산을 NumPy 한 줄로 쓰고 싶습니다. 6장에서 배운 <code>x * W</code> 를 쓰면 될까요? 아래 코드가 답을 보여 줍니다.</p>
+<pre class="static"><code>import numpy as np
+
+x = np.array([1, 2, 3])
+W = np.array([[1, 0], [0, 1], [2, 2]])
+try:
+    x * W
+except ValueError as e:
+    print(type(e).__name__)
+y = x @ W
+print(y)
+print(y.shape)</code></pre>
+<pre class="res"><code>ValueError
+[7 8]
+(2,)</code></pre>
+<p><code>x * W</code> 는 같은 자리끼리 곱하는 계산이라, 모양 <code>(3,)</code> 과 <code>(3, 2)</code> 이 맞지 않아 <code>ValueError</code> 가 났습니다. 설령 모양이 맞았더라도 같은 자리끼리 곱할 뿐 <b>곱한 것을 더하는 단계</b>가 없습니다. 필요한 것은 「한 줄의 값과 한 열의 값을 짝지어 곱한 뒤 모두 더해 수 하나를 만드는 계산」을 모든 줄과 열에 대해 하는 방법입니다. 그 계산이 <b class="term">행렬곱</b>(matrix multiplication)이고, 파이썬에서는 연산자 <code>@</code> 로 씁니다(<code>np.matmul(x, W)</code> 와 같습니다). 위 코드에서 <code>x @ W</code> 가 <code>[7 8]</code> 을 낸 것은 첫 출력이 1×1 + 2×0 + 3×2 = 7, 둘째 출력이 1×0 + 2×1 + 3×2 = 8 이기 때문입니다.</p>
+<p>여기서 하나 짚습니다. <code>x</code> 의 모양은 <code>(3,)</code> 로 숫자 한 줄뿐이라 행도 열도 아닌데 <code>x @ W</code> 가 계산되었습니다. 한 줄짜리 배열이 <code>@</code> 에 들어가면 이렇게 하기로 정해져 있습니다. <b>왼쪽에 있으면 행 하나로, 오른쪽에 있으면 열 하나로 보고 계산한 뒤, 길이가 1 인 방향을 지웁니다.</b> 아래 코드의 첫째 줄이 <code>(3,) @ (3, 2)</code> 로 <code>(2,)</code>, 셋째 줄이 <code>(2, 3) @ (3,)</code> 으로 역시 <code>(2,)</code> 입니다. 둘째 줄은 대괄호를 한 겹 더 씌워 처음부터 행(모양 <code>(1, 3)</code>)으로 만든 경우라 지울 방향이 없어 결과도 <code>(1, 2)</code> 입니다. 양쪽이 모두 한 줄짜리인 <code>x @ x</code> 는 지울 방향만 남아 수 하나 1 × 1 + 2 × 2 + 3 × 3 = 14 가 됩니다.</p>
+<pre class="static"><code>import numpy as np
+
+x = np.array([1, 2, 3])
+W = np.array([[1, 0], [0, 1], [2, 2]])
+M = np.array([[1, 2, 3], [4, 5, 6]])
+print((x @ W).shape)
+print((np.array([[1, 2, 3]]) @ W).shape)
+print((M @ x).shape)
+print(x @ x)</code></pre>
+<pre class="res"><code>(2,)
+(1, 2)
+(2,)
+14</code></pre>
+<p>이 약속은 이 장의 첫 예를 설명해 줄 뿐이고, 아래 규칙은 두 배열이 모두 행과 열을 가진 경우의 행렬곱을 말로 적은 것입니다.</p>
+<p>행렬곱의 규칙을 말로 적어 봅니다. <code>C = A @ B</code> 의 한 칸 <code>C[i, j]</code> 는 <b>A 의 i 번째 행과 B 의 j 번째 열을 짝지어 곱해 모두 더한 수</b>입니다. 이렇게 <b>짝지어 곱해 더한 수 하나</b>를 <b class="term">내적</b>(dot product)이라 부릅니다. 내적이 무엇을 알려 주는지는 §3 에서 자세히 봅니다.</p>
+<div class="eq">
+  <span class="eqlab">행렬곱의 한 칸 : A 의 i 번째 행과 B 의 j 번째 열의 내적</span>
+  <math display="block"><mrow><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>A</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>·</mo><msub><mi>B</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub></mrow></math>
+  <span class="note">k 는 A 의 열 수이자 B 의 행 수입니다. 수식의 번호는 1 부터 세고, 코드의 번호는 0 부터 센다는 점만 다릅니다. 이 식이 수학에서 왜 이렇게 정해졌는지는 <a href="../../mathlab/labs/0022-math21-matrices.html#sec3">수학 21장 3절 · 행렬끼리의 곱</a>에 있습니다.</span>
+</div>
+<p>이 규칙에서 곧바로 모양의 조건이 나옵니다. A 의 한 행과 B 의 한 열을 짝지으려면 둘의 길이가 같아야 하므로, A 의 열 수와 B 의 행 수가 같아야 합니다. A 가 (m, k), B 가 (k, n) 이면 결과는 (m, n) 입니다. 안쪽 두 수 k 가 같아야 하고, 남는 바깥 두 수가 결과의 모양이 됩니다. 아래 실험에서 한 칸이 어느 행과 어느 열의 만남인지 직접 확인합니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 결과의 한 칸은 어느 행과 어느 열이 만든 것인가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 계산 <code>A @ B</code> 에서 <b>i 와 j 슬라이더</b>를 움직입니다. 결과의 한 칸이 초록으로 바뀌고, 그 칸을 만든 A 의 행과 B 의 열이 같이 칠해집니다. 결과 창에서 곱셈 세 개와 합을 확인합니다.</li>
+      <li><code>B @ A</code> 를 고르면 결과의 모양이 (3, 3) 으로 바뀝니다. 같은 두 배열인데 순서만 바꿨는데도 모양과 값이 모두 달라집니다.</li>
+      <li><code>A * A</code>(같은 자리끼리 곱)를 고르면 한 칸이 곱 하나로 끝나고, 더하는 단계가 없습니다.</li>
+      <li><code>A @ A</code> 를 고르면 안쪽 두 수 3 과 2 가 달라 계산이 되지 않습니다.</li>
+    </ol></div>
+  <canvas id="c1" tabindex="0" aria-label="왼쪽부터 행렬 두 개와 계산 결과를 격자로 그린 그림. 결과의 고른 칸은 초록색이고, 그 칸을 만든 첫째 행렬의 행과 둘째 행렬의 열이 칠해집니다."></canvas>
+  <div class="libs" id="v1m" role="group" aria-label="계산 고르기"></div>
+  <div class="ctrl"><label for="s1i">결과의 행 번호 i</label><input type="range" id="s1i" min="0" max="1" step="1" value="0"><output id="s1io"></output></div>
+  <div class="ctrl"><label for="s1j">결과의 열 번호 j</label><input type="range" id="s1j" min="0" max="1" step="1" value="1"><output id="s1jo"></output></div>
+  <div class="btns"><button type="button" id="rs1">처음 값으로 (A @ B, 칸 (0, 1))</button></div>
+  <div class="read" id="r1"></div>
+  <p class="where">A 와 B 의 값은 고정이고, 슬라이더의 범위는 고른 계산의 결과 모양에 따라 달라집니다. 곱셈 횟수는 결과 칸 수에 칸마다 필요한 곱셈 수를 곱한 값입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 결과의 한 칸은 행 하나와 열 하나가 만든 내적이고, <code>@</code> 는 모든 행과 열의 짝에 대해 그것을 한꺼번에 합니다. 아래는 실험 1 의 처음 계산을 파이썬 3.11 과 NumPy 에서 돌린 출력이고, <code>C[0, 1]</code> 이 64 로 실험의 결과 창과 같습니다.</p>
+<pre class="static"><code>import numpy as np
+
+A = np.array([[1, 2, 3], [4, 5, 6]])
+B = np.array([[7, 8], [9, 10], [11, 12]])
+C = A @ B
+print(C)
+print(C.shape)
+print(C[0, 1])</code></pre>
+<pre class="res"><code>[[ 58  64]
+ [139 154]]
+(2, 2)
+64</code></pre>
+<p>같은 자리끼리 곱하는 <code>A * A</code> 와 행렬곱 <code>A @ A</code> 는 전혀 다른 계산입니다. 실험 1 의 셋째와 넷째 계산을 코드로 그대로 돌려 봅니다. 오류 문구는 NumPy 버전마다 조금 다르므로 오류의 종류만 찍었습니다.</p>
+<pre class="static"><code>import numpy as np
+
+A = np.array([[1, 2, 3], [4, 5, 6]])
+print(A * A)
+try:
+    print(A @ A)
+except ValueError as e:
+    print(type(e).__name__)</code></pre>
+<pre class="res"><code>[[ 1  4  9]
+ [16 25 36]]
+ValueError</code></pre>
+<p>순서를 바꾸면 어떻게 될까요? 실험 1 에서는 <code>B @ A</code> 가 결과 모양부터 달랐지만, 정사각형 둘이면 모양이 같아 값만 달라집니다.</p>
+<pre class="static"><code>import numpy as np
+
+P = np.array([[1, 2], [3, 4]])
+Q = np.array([[0, 1], [1, 0]])
+print(P @ Q)
+print(Q @ P)</code></pre>
+<pre class="res"><code>[[2 1]
+ [4 3]]
+[[3 4]
+ [1 2]]</code></pre>
+<p>이 절의 결론은 이렇습니다. 곱해서 더하는 계산은 <code>@</code> 한 글자로 쓰고, 안쪽 두 수가 같아야 하며, 순서를 바꾸면 결과가 달라집니다. 이 계산이 얼마나 큰지도 셀 수 있습니다. 입력 784 개를 출력 128 개로 보내는 층 하나는 <code>(1, 784) @ (784, 128)</code> 이고, 곱셈이 1 × 784 × 128 = <b><span id="fl1"></span></b> 번 필요합니다. 신경망은 이런 층을 여러 겹 쌓습니다. 이 계산이 신경망 안에서 쓰이는 모습은 <a href="../../ailab/labs/0007-ai06-neural-networks.html#sec4">인공지능 6장 4절 · 층으로 쌓기</a>에서 손으로 따라가 봅니다. 다만 그 장은 입력을 오른쪽에 놓는 <code>W1 @ x</code> 로 쓰는 반대 순서입니다. 같은 계산이라는 것은 §2 끝에서 확인합니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>전치와 reshape — 모양을 바꿔 곱할 수 있게 만듭니다</h2>
+<div class="bridge">§1 에서 안쪽 두 수가 같아야 곱해진다는 조건을 보았습니다. 이 절은 그 조건이 맞지 않는 배열을 곱해야 할 때의 막힘입니다.</div>
+<p>실험 1 에서 <code>A @ A</code> 는 (2, 3) 과 (2, 3) 이라 안쪽이 3 과 2 로 달랐습니다. 그런데 A 의 각 행끼리 서로 내적을 하고 싶을 때가 있습니다. 첫째 행과 첫째 행, 첫째 행과 둘째 행, … 을 한꺼번에 보려면 A 를 곱하되 <b>둘째 쪽은 행과 열을 맞바꾼 모양</b>이면 됩니다. (2, 3) 과 (3, 2) 라면 안쪽이 3 으로 맞습니다. 행과 열을 맞바꾸는 방법과, 값은 그대로 두고 모양만 다시 짜는 방법이 필요합니다.</p>
+<p>행과 열을 맞바꿔서 (i, j) 칸의 값을 (j, i) 자리로 보내는 것이 <b class="term">전치</b>(transpose)이고, 배열 뒤에 <code>.T</code> 를 붙여 씁니다. (2, 3) 이 (3, 2) 가 됩니다. 값은 그대로 두고 칸을 읽는 순서대로 새 모양에 다시 담는 것이 <b class="term">reshape</b>(모양 바꾸기)이고, <code>A.reshape(3, 2)</code> 처럼 새 모양을 적습니다. 새 모양의 한 자리에 <code>-1</code> 을 쓰면 「이 자리는 남는 칸 수에 맞춰 알아서」라는 뜻입니다. 둘 다 (2, 3) 을 (3, 2) 로 바꿀 수 있어서 같은 일처럼 보입니다. 정말 같은지 아래 코드를 한 줄씩 따라가며 확인합니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · A.T 와 A.reshape 는 같은 모양에 같은 값을 만드는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(<code>reshape(3, 2)</code>)에서 <b>끝으로 ⏭</b> 을 누르고 변수 T 와 R 을 비교합니다. 둘 다 모양이 (3, 2) 인데 값이 다릅니다. 결과 창의 「T 와 R 비교」에서 확인합니다.</li>
+      <li>6번 줄이 실행될 때 <code>A @ T</code> 의 결과를 봅니다. (2, 3) @ (3, 2) 라서 (2, 2) 가 나오고, 첫 칸 14 는 1 × 1 + 2 × 2 + 3 × 3 입니다.</li>
+      <li><code>reshape(-1, 2)</code> 는 어떤 모양을 만드는지, <code>reshape(6, 1)</code> 과 <code>reshape(2, 3)</code> 에서는 마지막 줄이 왜 멈추는지, <code>reshape(4, 2)</code> 는 어디서 멈추는지 확인합니다.</li>
+    </ol></div>
+  <canvas id="c2" tabindex="0" aria-label="왼쪽에 아홉 줄의 파이썬 코드, 오른쪽 위에 배열 A, T, R 의 칸 값을 그린 격자, 오른쪽 아래에 출력 창을 그린 그림. 방금 실행한 줄이 강조됩니다."></canvas>
+  <div class="libs" id="v2r" role="group" aria-label="7번 줄의 reshape 모양"></div>
+  <div class="btns">
+    <button type="button" id="p2b">◂ 이전</button>
+    <button type="button" id="p2n">다음 ▸</button>
+    <button type="button" id="p2z">⏮ 처음으로</button>
+    <button type="button" id="p2e">끝으로 ⏭</button>
+    <button type="button" id="rs2">처음 값으로 (reshape(3, 2))</button>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">2번 줄의 A 는 고정이고, 7번 줄의 reshape 에 넣는 모양만 바뀝니다. 오류가 나면 그 줄에서 실행이 멈추고, 실제 터미널에는 오류 문구 앞에 몇 줄이 더 찍힙니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 전치는 (i, j) 칸을 (j, i) 자리로 뒤집어서 <code>T = [[1, 4], [2, 5], [3, 6]]</code> 이 되고, reshape 는 1, 2, 3, 4, 5, 6 을 읽는 순서 그대로 새 모양에 채워서 <code>R = [[1, 2], [3, 4], [5, 6]]</code> 이 됩니다. 모양은 같아도 값의 배치가 다릅니다. 그러니 곱셈 전에 모양만 맞춘다고 올바른 계산이 되는 것은 아닙니다. 행과 열을 뒤집고 싶으면 전치이고, 같은 값 묶음을 다른 모양으로 담고 싶으면 reshape 입니다. <code>A @ T</code>(곧 <code>A @ A.T</code>)의 첫 줄 <code>[14 32]</code> 는 첫째 행과 첫째 행의 내적 14, 첫째 행과 둘째 행의 내적 1 × 4 + 2 × 5 + 3 × 6 = 32 입니다.</p>
+<p>줄 하나짜리 배열은 조금 다릅니다. 모양 <code>(3,)</code> 인 배열은 행도 열도 아닌 「그냥 한 줄」이라서 <code>.T</code> 를 붙여도 아무 일이 일어나지 않습니다. 행 벡터로 쓰려면 <code>reshape(1, 3)</code>, 열 벡터로 쓰려면 <code>reshape(3, 1)</code> 로 모양을 만들어 줍니다.</p>
+<pre class="static"><code>import numpy as np
+
+v = np.array([1, 2, 3])
+print(v.shape, v.T.shape)
+col = v.reshape(3, 1)
+row = v.reshape(1, 3)
+print(row @ col)
+print(col @ row)
+print(v @ v)</code></pre>
+<pre class="res"><code>(3,) (3,)
+[[14]]
+[[1 2 3]
+ [2 4 6]
+ [3 6 9]]
+14</code></pre>
+<p>§1 끝에서 미뤄 둔 물음에 답합니다. 이 장은 입력을 왼쪽에 놓고 <code>x @ W</code> 로 쓰며, 가중치 표 W 의 <b>열</b> 하나가 출력 하나입니다. 인공지능 6장은 입력을 오른쪽에 놓고 <code>W1 @ x</code> 로 쓰며, W1 의 <b>행</b> 하나가 출력(뉴런) 하나입니다. 열이 행이 되도록 뒤집는 것이 전치이니, W1 은 이 장의 W 를 전치한 표입니다. 계산이 같다는 것을 아래에서 확인합니다. 입력이 여러 개일 때(<code>X</code> 의 한 행이 입력 하나)는 입력 쪽도 전치하고 순서를 뒤집은 뒤 결과를 다시 전치하면 <code>X @ W</code> 와 같습니다.</p>
+<pre class="static"><code>import numpy as np
+
+x = np.array([1, 2, 3])
+W = np.array([[1, 0], [0, 1], [2, 2]])
+W1 = W.T
+print(W1.shape)
+print(x @ W)
+print(W1 @ x)
+X = np.array([[1, 2, 3], [4, 5, 6]])
+print(X @ W)
+print((W1 @ X.T).T)
+print(np.array_equal(X @ W, (W1 @ X.T).T))</code></pre>
+<pre class="res"><code>(2, 3)
+[7 8]
+[7 8]
+[[ 7  8]
+ [16 17]]
+[[ 7  8]
+ [16 17]]
+True</code></pre>
+<p>두 순서는 같은 계산을 쓰는 서로 다른 <b>관례</b>(convention)입니다. 다른 사람의 코드를 읽을 때는 W 의 모양으로 어느 쪽인지 알 수 있습니다. 모양이 (입력 수, 출력 수) 이면 <code>x @ W</code>, (출력 수, 입력 수) 이면 <code>W @ x</code> 로 쓰는 코드입니다. 모양이 맞지 않는다는 오류가 나면 먼저 이 순서가 뒤바뀌었는지 의심해 봅니다.</p>
+<p>이 절의 결론은 이렇습니다. 모양은 <code>.shape</code> 로 확인하고, 행과 열을 뒤집을 때는 <code>.T</code>, 모양만 다시 짤 때는 <code>reshape</code> 를 씁니다. 모양이 맞지 않아 나는 오류는 딥러닝 코드에서 가장 흔하게 만나는 오류이니, 의심스러운 줄 앞에 <code>print(x.shape)</code> 를 하나 넣어 보는 습관이 도움이 됩니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>내적과 노름 — 두 화살표가 같은 쪽을 보는지 수 하나로 말합니다</h2>
+<div class="bridge">§1 에서 짝지어 곱해 더한 수 하나를 내적이라 불렀습니다. 이 절은 그 수 하나가 무엇을 알려 주는지 묻습니다.</div>
+<p>수를 한 줄로 늘어놓은 것(<b>벡터</b>, 1 차원 배열)을 평면 위의 화살표로 그리면 두 벡터가 같은 쪽을 보는지, 반대쪽을 보는지, 직각인지를 눈으로 알 수 있습니다. 그런데 코드에는 칸 숫자만 있고 각도는 없습니다. 칸 숫자만으로 「얼마나 같은 쪽인가」를 수 하나로 말하는 방법이 필요합니다. 먼저 각을 수 하나로 바꾸는 이름부터 봅니다. 두 화살표 사이의 각을 θ 라 할 때 <b class="term">코사인</b>(cosine, cos θ)은 θ 가 0° 이면 1, 90° 이면 0, 180° 이면 −1 이고, 그 사이에서는 θ 가 클수록 줄어드는 수입니다. 그래서 θ 가 90° 보다 작으면 양수, 90° 보다 크면 음수입니다.</p>
+<p>이 코사인과 §1 의 내적 사이에 이런 관계가 있습니다. <b>내적 = (a 의 길이) × (b 의 길이) × cos θ</b>. 이 관계가 왜 성립하는지는 아래 식 옆의 「더 깊게」에 두고, 여기서는 받아들인 채 실험 3 에서 숫자로 확인합니다. 화살표의 길이는 언제나 0 이상이므로 내적의 부호는 cos θ 의 부호와 같습니다. 그래서 같은 자리끼리 곱해서 모두 더한 값이 <b>양수</b>이면 두 화살표가 이루는 각이 직각보다 작고(예각), <b>0</b> 이면 서로 직각이며, <b>음수</b>이면 직각보다 큽니다(둔각). NumPy 에서는 <code>np.dot(a, b)</code> 또는 <code>a @ b</code> 로 씁니다. 직각인 두 벡터는 <b class="term">직교</b>(orthogonal)한다고 하며, 내적이 0 이라는 뜻입니다.</p>
+<p>이 수는 길이에도 영향을 받습니다. 한 벡터를 두 배로 늘리면 방향은 그대로인데 내적도 두 배가 됩니다. 방향만 보려면 길이를 따로 재서 나눠야 합니다. 벡터의 길이는 피타고라스의 정리대로 각 칸을 제곱해 더한 것의 제곱근이고, 이것을 <b class="term">노름</b>(norm)이라 하며 <code>np.linalg.norm(a)</code> 로 구합니다. 위 관계를 거꾸로 읽으면, 내적을 두 노름의 곱으로 나눈 값이 두 벡터가 이루는 각 θ 의 코사인입니다.</p>
+<div class="eq">
+  <span class="eqlab">내적, 노름, 사이각의 코사인</span>
+  <math display="block"><mrow><mi>a</mi><mo>·</mo><mi>b</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>a</mi><mi>t</mi></msub><msub><mi>b</mi><mi>t</mi></msub><mo>,</mo><mspace width="1em"/><mo stretchy="false" lspace="0" rspace="0">‖</mo><mi>a</mi><mo stretchy="false" lspace="0" rspace="0">‖</mo><mo>=</mo><msqrt><mrow><mi>a</mi><mo>·</mo><mi>a</mi></mrow></msqrt></mrow></math>
+  <math display="block"><mrow><mi>cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mo>·</mo><mi>b</mi></mrow><mrow><mo stretchy="false" lspace="0" rspace="0">‖</mo><mi>a</mi><mo stretchy="false" lspace="0" rspace="0">‖</mo><mo>·</mo><mo stretchy="false" lspace="0" rspace="0">‖</mo><mi>b</mi><mo stretchy="false" lspace="0" rspace="0">‖</mo></mrow></mfrac></mrow></math>
+  <span class="note"><b>더 깊게</b> — 성분곱의 합이 왜 길이와 코사인의 곱과 같은지는 <a href="../../mathlab/labs/0010-math09-plane-vectors.html#sec5">수학 9장 5절 · 내적의 정체</a>에 있습니다. 읽지 않고도 이 장을 끝까지 따라갈 수 있습니다. 이 식을 닮음의 자로 쓰는 일은 <a href="../../ailab/labs/0011-ai10-embeddings-attention.html#sec2">인공지능 10장 2절 · 닮음의 자</a>에 있습니다.</span>
+</div>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 벡터 a 를 움직이며 내적, 노름, 사이각 읽기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값 <code>a = (3, 1)</code> 에서 내적과 각을 읽습니다. 내적이 양수이니 예각입니다.</li>
+      <li><b>직교</b> 버튼(a = (3, −2))을 누르면 내적이 0 이 되고 각이 90° 가 됩니다. b = (2, 3) 이니 3 × 2 + (−2) × 3 = 0 입니다. 그림에 직각 표시가 생깁니다.</li>
+      <li><b>b 와 같게</b> 버튼(a = (2, 3))을 누르면 두 화살표가 겹쳐 각이 0° 일 것 같은데, 결과 창의 cos 값을 끝까지 읽어 보세요.</li>
+      <li><b>영벡터</b>(a = (0, 0))에서는 내적은 0 이지만 길이도 0 이라 사이각을 구할 수 없습니다.</li>
+    </ol></div>
+  <canvas id="c3" tabindex="0" aria-label="좌표 평면에 고정된 벡터 b 와 슬라이더로 움직이는 벡터 a 를 화살표로 그린 그림. 두 화살표 사이의 각이 호로 표시됩니다."></canvas>
+  <div class="libs" id="v3p" role="group" aria-label="벡터 a 의 빠른 선택"></div>
+  <div class="ctrl"><label for="s3x">a 의 첫째 칸 a[0]</label><input type="range" id="s3x" min="-5" max="5" step="1" value="3"><output id="s3xo"></output></div>
+  <div class="ctrl"><label for="s3y">a 의 둘째 칸 a[1]</label><input type="range" id="s3y" min="-5" max="5" step="1" value="1"><output id="s3yo"></output></div>
+  <div class="btns"><button type="button" id="rs3">처음 값으로 (a = (3, 1))</button></div>
+  <div class="read" id="r3"></div>
+  <p class="where">b = (2, 3) 은 고정입니다. 각도는 코사인의 역함수(<code>np.arccos</code>)로 구한 뒤 <code>np.degrees</code> 로 도(°) 단위로 바꾼 값이고, 화면에는 소수 둘째 자리까지 적었습니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 내적의 부호가 각의 종류를 알려 주고, 0 은 직각입니다. 코드로 같은 값을 확인합니다. 아래 첫 줄의 세 식은 모두 같은 내적이고(<code>(a * b).sum()</code> 은 6장의 같은 자리끼리 곱을 더한 것입니다), 노름은 <code>np.linalg.norm(a)</code>, 절댓값을 더하는 L1 노름은 둘째 인자 1 로 구합니다.</p>
+<pre class="static"><code>import numpy as np
+
+a = np.array([3, -2])
+b = np.array([2, 3])
+print(np.dot(a, b), a @ b, (a * b).sum())
+print(np.linalg.norm(a))
+print(np.linalg.norm(a, 1))</code></pre>
+<pre class="res"><code>0 0 0
+3.605551275463989
+5.0</code></pre>
+<p>사이각까지 구하는 코드도 돌려 봅니다. 각 θ 자체가 필요하면 코사인에서 거꾸로 구합니다. <code>np.arccos(값)</code> 은 코사인이 그 값인 각을 <b>라디안</b>(radian, 반원이 π 인 각의 단위)으로 돌려주고, <code>np.degrees(각)</code> 는 라디안을 우리가 아는 도(°)로 바꿔 줍니다. <code>c = (1, 0)</code> 과 <code>d = (1, 1)</code> 이 이루는 각은 45° 이어야 하는데 출력이 <code>45.00000000000001</code> 입니다. 컴퓨터는 실수를 2진수로 담아 계산하기 때문에 마지막 자리가 어긋납니다(1장에서 본 현상과 같은 것입니다). 각도를 비교할 때 <code>==</code> 로 비교하지 말고 <code>np.isclose</code> 를 쓰라는 이유입니다.</p>
+<pre class="static"><code>import numpy as np
+
+c = np.array([1, 0])
+d = np.array([1, 1])
+cos = (c @ d) / (np.linalg.norm(c) * np.linalg.norm(d))
+print(cos)
+print(np.degrees(np.arccos(cos)))
+print(np.degrees(np.arccos(0.5)))</code></pre>
+<pre class="res"><code>0.7071067811865475
+45.00000000000001
+59.99999999999999</code></pre>
+<p>실험의 3 번과 4 번에서 본 두 가지가 더 있습니다. 먼저 <b>영벡터</b>입니다. a = (0, 0) 이면 내적은 0 이지만, 코사인을 구하는 식의 분모(두 노름의 곱)가 0 이 되어 사이각이 정해지지 않습니다. 영벡터는 정의상 모든 벡터와 내적이 0 이므로 직교의 조건(내적 = 0)은 만족하지만, 방향이 없어 각은 말할 수 없습니다. NumPy 는 0 을 0 으로 나눈 값으로 <code>nan</code> 을 돌려주고 경고문을 따로 냅니다. 다음은 <b>코사인이 1 을 넘는 경우</b>입니다. 같은 벡터를 자기 자신과 비교하면 코사인은 정확히 1 이어야 하는데, 계산 오차로 1 을 아주 조금 넘길 수 있습니다. <code>np.arccos</code> 는 −1 에서 1 사이만 받으니 <code>nan</code> 이 나옵니다. 아래는 실험의 a = (2, 3) 을 그대로 돌린 것이고, 경고문은 따로 한 줄 나옵니다. 해결은 <code>np.clip</code> 으로 값을 −1 과 1 사이로 눌러 주는 것입니다.</p>
+<pre class="static"><code>import numpy as np
+
+a = np.array([2, 3])
+cos = (a @ a) / (np.linalg.norm(a) * np.linalg.norm(a))
+print(cos)
+print(np.arccos(cos))
+print(np.arccos(np.clip(cos, -1, 1)))</code></pre>
+<pre class="res"><code>1.0000000000000002
+nan
+0.0</code></pre>
+<p>이 절의 결론은 이렇습니다. 내적은 방향이 얼마나 같은지를 알려 주는 수이고, 길이로 나누면 코사인이 되며, 각을 구할 때는 영벡터와 1 을 넘는 코사인을 조심합니다. 이 계산은 단어 벡터의 닮음을 재는 일, 어텐션(attention)에서 낱말끼리 관련도를 재는 일에 그대로 쓰입니다(<a href="../../ailab/labs/0011-ai10-embeddings-attention.html#sec6">인공지능 10장 6절 · 필요한 낱말에 주목하기</a>).</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>역행렬과 solve — 연립방정식을 코드 한 줄로 풉니다</h2>
+<div class="bridge">§1 에서는 두 배열을 곱해 새 배열을 만들었습니다. 이 절은 곱한 결과(또는 그 일부)를 알고 거꾸로 처음 값을 찾는 문제입니다.</div>
+<p>2x₁ + x₂ = 5, x₁ + 3x₂ = 10 에서 x₁ 과 x₂ 를 구한다고 해 봅니다. 두 식의 왼쪽은 행렬곱의 한 칸과 같은 모양입니다. 곱할 수들을 표 <code>A = [[2, 1], [1, 3]]</code> 에, 모르는 수 두 개를 벡터 <code>x</code> 에, 오른쪽 수를 벡터 <code>b = [5, 10]</code> 에 모으면 두 식이 <code>A @ x = b</code> 한 줄이 됩니다. 식에서는 번호를 1 부터 세어 x₁, x₂ 로 쓰고 코드에서는 0 부터 세어 <code>x[0]</code>, <code>x[1]</code> 로 쓰니, 이름은 달라도 같은 두 칸입니다. 이제 <code>x</code> 를 구해야 합니다. 5x = 10 이면 양변에 5 의 역수 1/5 을 곱해 x = 2 를 얻습니다. 행렬에는 「나누기」가 없습니다. 그러니 <b>곱해서 A 의 효과를 되돌리는 행렬</b>을 찾아야 합니다. 어떤 행렬을 곱해도 상대를 바꾸지 않는, 대각선이 1 이고 나머지가 0 인 행렬을 <b class="term">단위행렬</b>(identity matrix, 기호 I)이라 하고, <code>A @ X = I</code> 가 되는 X 를 A 의 <b class="term">역행렬</b>(inverse matrix, 기호 A⁻¹)이라 합니다. 역행렬을 구했다면 <code>x = A⁻¹ @ b</code> 로 풀립니다. 2×2 행렬은 역행렬을 식 하나로 바로 쓸 수 있고, 이런 식을 닫힌 식 (closed form) 이라 합니다.</p>
+<div class="eq">
+  <span class="eqlab">2×2 행렬의 역행렬</span>
+  <math display="block"><mrow><msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mi>p</mi><mi>s</mi><mo>−</mo><mi>q</mi><mi>r</mi></mrow></mfrac><mrow><mo>[</mo><mtable><mtr><mtd><mi>s</mi></mtd><mtd><mrow><mo>−</mo><mi>q</mi></mrow></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mi>r</mi></mrow></mtd><mtd><mi>p</mi></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/><mi>A</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi>p</mi></mtd><mtd><mi>q</mi></mtd></mtr><mtr><mtd><mi>r</mi></mtd><mtd><mi>s</mi></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math>
+  <span class="note">분모의 ps − qr 를 <b class="term">행렬식</b>(determinant, <code>np.linalg.det</code>)이라 합니다. 행렬식이 0 이면 나눌 수 없어 역행렬이 없고, 이런 행렬을 <b class="term">특이행렬</b>(singular matrix)이라 합니다. 이유와 모양은 <a href="../../mathlab/labs/0022-math21-matrices.html#sec4">수학 21장 4절 · 행렬식</a>과 <a href="../../mathlab/labs/0022-math21-matrices.html#sec5">5절 · 역행렬</a>에 있습니다.</span>
+</div>
+<p>두 식은 평면 위의 직선 두 개이고, 해는 두 직선이 만나는 점입니다. 직선이 평행이면 만나는 점이 없고 겹치면 점이 무수히 많으니, 어느 쪽이든 해를 하나로 정할 수 없습니다. 행렬식이 0 인 때가 바로 그 경우입니다. 아래에서 여섯 개의 수를 바꿔 가며 행렬식, 역행렬, 해가 어떻게 달라지는지 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 두 직선의 교점이 곧 Ax = b 의 해</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(2x₁ + x₂ = 5, x₁ + 3x₂ = 10)에서 두 직선이 점 (1, 3) 에서 만나고, 결과 창의 해 x 가 그 점의 좌표인지 봅니다. 검산 <code>A @ x</code> 가 b 와 같은 것도 확인합니다.</li>
+      <li><b>평행</b> 버튼을 누르면 행렬식이 0 이 되고 두 직선이 만나지 않습니다. <b>겹침</b> 버튼에서는 두 직선이 한 직선이 되어 행렬식은 0 인데 해가 무수히 많습니다.</li>
+      <li>슬라이더로 r 과 s 를 조금씩 바꾸어 행렬식이 0 에 가까워질 때 해의 크기가 어떻게 되는지 봅니다. 해가 그림 밖으로 나가면 교점 표시가 사라집니다.</li>
+    </ol></div>
+  <canvas id="c4" tabindex="0" aria-label="좌표 평면에 두 연립방정식의 직선 두 개를 그린 그림. 두 직선이 만나면 교점이 초록 점으로 표시됩니다."></canvas>
+  <div class="libs" id="v4p" role="group" aria-label="식의 빠른 선택"></div>
+  <div class="ctrl"><label for="s4a">첫째 식의 x₁ 앞의 수 p</label><input type="range" id="s4a" min="-5" max="5" step="1" value="2"><output id="s4ao"></output></div>
+  <div class="ctrl"><label for="s4b">첫째 식의 x₂ 앞의 수 q</label><input type="range" id="s4b" min="-5" max="5" step="1" value="1"><output id="s4bo"></output></div>
+  <div class="ctrl"><label for="s4e">첫째 식의 오른쪽 수 b[0]</label><input type="range" id="s4e" min="-12" max="12" step="1" value="5"><output id="s4eo"></output></div>
+  <div class="ctrl"><label for="s4c">둘째 식의 x₁ 앞의 수 r</label><input type="range" id="s4c" min="-5" max="5" step="1" value="1"><output id="s4co"></output></div>
+  <div class="ctrl"><label for="s4d">둘째 식의 x₂ 앞의 수 s</label><input type="range" id="s4d" min="-5" max="5" step="1" value="3"><output id="s4do"></output></div>
+  <div class="ctrl"><label for="s4f">둘째 식의 오른쪽 수 b[1]</label><input type="range" id="s4f" min="-12" max="12" step="1" value="10"><output id="s4fo"></output></div>
+  <div class="btns"><button type="button" id="rs4">처음 값으로 (A = [[2, 1], [1, 3]], b = [5, 10])</button></div>
+  <div class="read" id="r4"></div>
+  <p class="where">A 의 네 칸은 p, q, r, s 이고 벡터 b 는 오른쪽 수 두 개 <code>b[0]</code>, <code>b[1]</code> 입니다. 그림의 범위는 x₁, x₂ 모두 −8 에서 8 입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 행렬식이 0 이 아니면 해가 하나이고, 0 이면 역행렬이 없습니다. 코드로는 이렇게 씁니다. 역행렬은 <code>np.linalg.inv(A)</code>, 곧바로 푸는 것은 <code>np.linalg.solve(A, b)</code> 입니다.</p>
+<pre class="static"><code>import numpy as np
+
+A = np.array([[2, 1], [1, 3]])
+b = np.array([5, 10])
+print(np.linalg.det(A))
+Ainv = np.linalg.inv(A)
+print(Ainv)
+print(Ainv @ b)
+print(np.linalg.solve(A, b))
+print(A @ Ainv)
+print(np.allclose(A @ Ainv, np.eye(2)))</code></pre>
+<pre class="res"><code>5.000000000000001
+[[ 0.6 -0.2]
+ [-0.2  0.4]]
+[1. 3.]
+[1. 3.]
+[[ 1.00000000e+00  0.00000000e+00]
+ [-5.55111512e-17  1.00000000e+00]]
+True</code></pre>
+<p>이 출력에 눈여겨볼 점이 둘 있습니다. 첫째, 행렬식이 5 가 아니라 <code>5.000000000000001</code> 입니다. 컴퓨터는 실수를 근사로 계산해서 끝자리에 작은 오차가 붙습니다. 둘째, <code>A @ Ainv</code> 가 단위행렬과 정확히 같지 않고 <code>-5.55111512e-17</code> 같은 아주 작은 수가 끼어 있습니다. 그래서 「같은가」를 <code>==</code> 로 묻지 않고 <code>np.allclose</code> 로 「거의 같은가」를 묻습니다. 같은 이유로 행렬식이 0 인지 볼 때도 <code>== 0</code> 이 아니라 <code>np.isclose(det, 0)</code> 을 씁니다. 다만 이 기준에도 한계가 있고, 아래에서 따로 다룹니다.</p>
+<p>특이행렬에서는 NumPy 가 어떻게 하는지도 봅니다. 아래 둘은 모두 행렬식이 0 입니다. 첫째 <code>S</code> 는 오류가 나지만, 둘째 <code>T</code> 는 오류도 없고 행렬식이 0 이 아닌 <code>-1.1102230246251625e-15</code> 로 나오며, 역행렬과 해가 10<sup>15</sup> 크기의 엉뚱한 수가 됩니다. 수학으로는 둘 다 풀 수 없는 문제인데 컴퓨터의 계산 오차가 이 차이를 만듭니다. 역행렬이 없는 문제를 NumPy 가 알아서 막아 준다고 믿으면 안 됩니다.</p>
+<pre class="static"><code>import numpy as np
+
+S = np.array([[1, 2], [2, 4]])
+print(np.linalg.det(S))
+try:
+    np.linalg.inv(S)
+except np.linalg.LinAlgError as e:
+    print(type(e).__name__, e)
+T = np.array([[-5, -5], [-4, -4]])
+print(np.linalg.det(T))
+print(np.linalg.inv(T))
+print(np.linalg.solve(T, np.array([1, 2])))</code></pre>
+<pre class="res"><code>0.0
+LinAlgError Singular matrix
+-1.1102230246251625e-15
+[[ 3.60287970e+15 -4.50359963e+15]
+ [-3.60287970e+15  4.50359963e+15]]
+[-5.40431955e+15  5.40431955e+15]</code></pre>
+<p>그러면 실제 일에서는 특이행렬을 어떻게 알아챌까요? 행렬식을 0 과 견주는 방법은 믿을 수 없습니다. 행렬식은 행렬의 칸 값이 작아지면 따라서 작아지기 때문입니다. 아래에서 A 의 모든 칸에 0.00001 을 곱한 <code>S2</code> 는 얼마든지 풀 수 있는 문제인데도 <code>np.isclose(det, 0)</code> 이 <code>True</code> 로 나옵니다. 믿을 만한 점검은 푼 뒤에 하는 <b>검산</b>입니다. 해 x 를 <code>A @ x</code> 에 되넣어 b 와 같은지 <code>np.allclose</code> 로 묻습니다. 정상인 <code>S2</code> 는 <code>True</code>, 위의 <code>T</code> 는 <code>T @ t</code> 가 <code>[4. 4.]</code> 로 b 와 달라 <code>False</code> 입니다. 엉뚱한 큰 수가 나온 풀이를 이 검산이 잡아냅니다.</p>
+<pre class="static"><code>import numpy as np
+
+A = np.array([[2, 1], [1, 3]])
+b = np.array([5, 10])
+S2 = A * 0.00001
+print(np.linalg.det(S2), np.isclose(np.linalg.det(S2), 0))
+x = np.linalg.solve(S2, b)
+print(x, np.allclose(S2 @ x, b))
+T = np.array([[-5, -5], [-4, -4]])
+t = np.linalg.solve(T, np.array([1, 2]))
+print(T @ t, np.allclose(T @ t, np.array([1, 2])))</code></pre>
+<pre class="res"><code>4.999999999999994e-10 True
+[100000. 300000.] True
+[4. 4.] False</code></pre>
+<p>그러면 역행렬을 구해서 곱하는 것과 <code>solve</code> 로 푸는 것 중 무엇을 쓸까요? 계산량으로 따지면, 역행렬은 단위행렬의 각 열을 우변으로 한 연립방정식 n 개를 모두 풀어 전체 표를 만드는 일이고, <code>solve</code> 는 필요한 우변 하나만 푸는 일입니다. 정확도도 다릅니다. 이 장의 2×2 예에서는 차이가 보이지 않지만, 풀기 까다로운 큰 표에서는 벌어집니다. 아래 <code>H</code> 는 칸 (r, c) 의 값이 1 / (r + c + 1) 인 10×10 표이고, 정답이 모두 1 이 되도록 <code>b</code> 를 만들었습니다. 두 방법으로 푼 해를 위의 검산처럼 되넣어 <code>H @ x</code> 와 b 의 가장 큰 차이를 잽니다.</p>
+<pre class="static"><code>import numpy as np
+
+n = 10
+H = np.array([[1 / (r + c + 1) for c in range(n)] for r in range(n)])
+b = H @ np.ones(n)
+x_solve = np.linalg.solve(H, b)
+x_inv = np.linalg.inv(H) @ b
+print(np.abs(H @ x_solve - b).max())
+print(np.abs(H @ x_inv - b).max())</code></pre>
+<pre class="res"><code>4.440892098500626e-16
+7.706800741758002e-05</code></pre>
+<p>끝자리 숫자는 컴퓨터마다 다를 수 있지만, <code>solve</code> 쪽이 몇 자릿수 더 작게 나오는 경향은 같습니다. 정리하면 이렇습니다. 연립방정식의 해가 필요하면 <code>np.linalg.solve(A, b)</code> 를 쓰고, 역행렬 표 자체가 필요할 때만 <code>inv</code> 를 씁니다. 많은 안내서가 이 방식을 권하는 경험 규칙입니다(이 장의 작은 예에서 두 방법의 결과는 같습니다). 이 방식은 선형회귀의 정규방정식, 물리 시뮬레이션, 3차원 그래픽 변환에도 같은 모양으로 쓰입니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>고유값과 고유벡터 — 곱해도 방향이 변하지 않는 방향을 찾습니다</h2>
+<div class="bridge">§1 에서 §4 까지는 행렬을 곱하거나 되돌렸습니다. 이 절은 행렬을 벡터에 곱했을 때 벡터에 무슨 일이 일어나는지를 묻습니다.</div>
+<p>행렬 <code>M = [[2, 1], [1, 2]]</code> 에 벡터 (1, 0) 을 곱하면 (2, 1) 이 됩니다. 길이도 바뀌고 방향도 돌아갑니다. 대부분의 벡터는 곱하면 이렇게 돌아갑니다. 그렇다면 곱해도 <b>방향이 그대로</b>인 벡터는 없을까요? 있다면 그 방향이 행렬의 성질을 가장 간단히 보여 줄 것입니다. 이런 벡터를 <b class="term">고유벡터</b>(eigenvector)라 하고, 곱한 뒤 길이가 몇 배가 되는지를 나타내는 수를 <b class="term">고유값</b>(eigenvalue, 기호 λ)이라 합니다. 식으로는 <code>M v = λ v</code> 입니다. NumPy 에서는 <code>np.linalg.eig(M)</code> 이 고유값 묶음과, 고유벡터를 <b>열</b>로 모은 행렬 두 개를 돌려줍니다.</p>
+<div class="eq">
+  <span class="eqlab">고유벡터와 고유값</span>
+  <math display="block"><mrow><mi>M</mi><mi>v</mi><mo>=</mo><mi>λ</mi><mi>v</mi></mrow></math>
+  <span class="note">v 는 영벡터가 아닌 벡터입니다. 이 식이 왜 방향을 안 바꾼다는 뜻인지, 어떻게 구하는지는 <a href="../../mathlab/labs/0022-math21-matrices.html#sec8">수학 21장 8절 · 고유값</a>과 <a href="../../mathlab/labs/0023-math22-linear-transformations.html#sec6">수학 22장 6절 · 고유벡터와 고유값</a>에 있습니다.</span>
+</div>
+<p>아래는 대칭 행렬 <code>[[p, q], [q, r]]</code> 로 고유벡터를 눈으로 찾는 실험입니다. 실험의 대칭 행렬은 대각선을 사이에 두고 같은 값이 놓인 행렬이고, 이런 행렬은 고유값이 항상 실수이고, 서로 다른 두 고유벡터는 서로 직각입니다(§3 에서 본 내적이 0 이라는 뜻입니다). 파란 화살표 u 를 돌려 가며 M 을 곱한 금빛 화살표 Mu 와 비교합니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 벡터를 돌려 가며 곱해 방향이 변하지 않는 자리를 찾기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(M = [[2, 1], [1, 2]])에서 방향 슬라이더를 움직입니다. 대부분의 방향에서는 Mu 와 u 의 사이각이 0 이 아닙니다. 초록 점선이 두 고유벡터의 방향이고, 45° 와 135° 에서 사이각이 0° 가 됩니다. 결과 창에서 두 고유벡터의 내적 v₁ @ v₂ 가 0 인지도 봅니다.</li>
+      <li><b>고유벡터 1 로 맞추기</b> 와 <b>고유벡터 2 로 맞추기</b> 를 눌러, 고유값만큼만 길이가 늘어나는 것을 결과 창에서 확인합니다. 금빛 타원은 길이 1 인 벡터를 모두 곱한 결과이고, 타원의 긴 축과 짧은 축이 고유벡터 방향입니다.</li>
+      <li><b>모든 방향 같음</b> 버튼(M = [[2, 0], [0, 2]])을 누르면 어느 방향이든 사이각이 0° 입니다.</li>
+    </ol></div>
+  <canvas id="c5" tabindex="0" aria-label="좌표 평면에 길이 1 인 원, 행렬을 곱한 타원, 고유벡터 방향의 점선, 돌려 가며 고르는 벡터 u 와 곱한 결과 Mu 를 화살표로 그린 그림."></canvas>
+  <div class="libs" id="v5p" role="group" aria-label="행렬의 빠른 선택"></div>
+  <div class="ctrl"><label for="s5p">M 의 왼쪽 위 칸 p</label><input type="range" id="s5p" min="-3" max="4" step="1" value="2"><output id="s5po"></output></div>
+  <div class="ctrl"><label for="s5q">M 의 오른쪽 위 칸이자 왼쪽 아래 칸 q</label><input type="range" id="s5q" min="-3" max="4" step="1" value="1"><output id="s5qo"></output></div>
+  <div class="ctrl"><label for="s5r">M 의 오른쪽 아래 칸 r</label><input type="range" id="s5r" min="-3" max="4" step="1" value="2"><output id="s5ro"></output></div>
+  <div class="ctrl"><label for="s5t">u 의 방향 (x 축에서 잰 각도)</label><input type="range" id="s5t" min="0" max="359" step="1" value="20"><output id="s5to"></output></div>
+  <div class="btns">
+    <button type="button" id="l51">고유벡터 1 로 맞추기</button>
+    <button type="button" id="l52">고유벡터 2 로 맞추기</button>
+    <button type="button" id="rs5">처음 값으로 (M = [[2, 1], [1, 2]], 20°)</button>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">고유값은 큰 쪽을 1, 작은 쪽을 2 로 부릅니다. 고유벡터의 부호(화살표 방향)는 어느 쪽으로 잡아도 되어서 화면에서는 x 칸이 0 이상이 되게 잡았습니다. 맞추기 버튼은 슬라이더 눈금에 없는 정확한 각도로 u 를 놓고, 슬라이더를 다시 움직이면 풀립니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 고유벡터 방향에서는 Mu 가 u 와 같은 직선 위에 놓이고 길이만 λ 배가 됩니다. 이제 같은 행렬을 NumPy 로 돌립니다. 이 환경의 출력이 고유값 <code>[3. 1.]</code> 로 큰 쪽이 먼저 나왔지만, <code>eig</code> 가 고유값을 어떤 순서로 돌려주는지, 고유벡터의 부호가 어느 쪽인지는 행렬과 NumPy 버전에 따라 달라질 수 있습니다. 순서에 기대는 코드를 쓰면 안 됩니다. 아래에서 <code>vecs</code> 의 <b>열</b>이 고유벡터라는 점도 봅니다. <code>vecs[:, 0]</code> 은 첫째 열이고 <code>M @ v</code> 와 <code>vals[0] * v</code> 가 같습니다. <code>vecs[0]</code> 은 첫째 <b>행</b>이라 고유벡터가 아닙니다. 또 둘째 열은 (−0.707, 0.707) 이라 실험 5 의 v₂ = (0.707, −0.707) 와 부호가 반대인데, 고유벡터는 부호를 뒤집어도 같은 직선이라 둘 다 맞습니다.</p>
+<pre class="static"><code>import numpy as np
+
+M = np.array([[2, 1], [1, 2]])
+vals, vecs = np.linalg.eig(M)
+print(vals)
+print(vecs)
+v = vecs[:, 0]
+print(M @ v)
+print(vals[0] * v)
+print(np.allclose(M @ v, vals[0] * v))
+print(vecs[0])</code></pre>
+<pre class="res"><code>[3. 1.]
+[[ 0.70710678 -0.70710678]
+ [ 0.70710678  0.70710678]]
+[2.12132034 2.12132034]
+[2.12132034 2.12132034]
+True
+[ 0.70710678 -0.70710678]</code></pre>
+<p>두 고유벡터가 직각인지는 두 열의 내적으로 확인합니다. 내적이 0.0 으로 나오니 두 열은 직각입니다.</p>
+<pre class="static"><code>import numpy as np
+
+M = np.array([[2, 1], [1, 2]])
+vals, vecs = np.linalg.eig(M)
+print(vecs[:, 0] @ vecs[:, 1])
+print(np.isclose(vecs[:, 0] @ vecs[:, 1], 0))</code></pre>
+<pre class="res"><code>0.0
+True</code></pre>
+<p>대칭 행렬이면 <code>np.linalg.eigh</code> 도 씁니다. 고유값을 작은 것부터 늘 같은 순서로 돌려주는 대칭 행렬용 함수입니다.</p>
+<pre class="static"><code>import numpy as np
+
+M = np.array([[2, 1], [1, 2]])
+print(np.linalg.eigh(M)[0])</code></pre>
+<pre class="res"><code>[1. 3.]</code></pre>
+<p>고유벡터가 항상 있는 것은 아닙니다. 평면을 90° 돌리는 행렬 <code>[[0, -1], [1, 0]]</code> 은 어떤 방향도 그대로 두지 않아서, 실수인 고유벡터가 없고 고유값이 허수 단위가 붙은 수(복소수)로 나옵니다. 파이썬은 허수 단위를 <code>j</code> 로 적습니다.</p>
+<pre class="static"><code>import numpy as np
+
+R = np.array([[0, -1], [1, 0]])
+print(np.linalg.eig(R)[0])</code></pre>
+<pre class="res"><code>[0.+1.j 0.-1.j]</code></pre>
+<p>이 절의 결론은 이렇습니다. 고유벡터는 행렬이 방향을 바꾸지 않는 방향이고, 고유값은 그 방향으로 늘어나는 배율이며, <code>eig</code> 의 결과에서 고유벡터는 열입니다. 가장 넓게 퍼진 방향을 찾는 주성분 분석(PCA)이 바로 이 계산 위에 서 있습니다(<a href="../../ailab/labs/0006-ai05-classic-ml.html#sec5">인공지능 5장 5절 · 가장 길게 퍼진 방향</a>).</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>정리와 연습</h2>
+<p>처음의 물음에 답합니다. <b>입력 값 여러 개에 가중치를 곱해 더하려면?</b> 행렬곱 <code>@</code> 이고, 결과의 한 칸은 한 행과 한 열의 내적이며, 안쪽 두 수가 같아야 합니다(§1). <b>모양이 맞지 않으면?</b> 행과 열을 뒤집을 때는 <code>.T</code>, 모양만 다시 짤 때는 <code>reshape</code> 입니다(§2). <b>두 화살표가 같은 쪽인지는?</b> 내적의 부호와 길이로 나눈 코사인입니다(§3). <b>연립방정식은?</b> <code>Ax = b</code> 로 쓰고 <code>np.linalg.solve</code> 로 풉니다(§4). <b>곱해도 방향이 안 변하는 방향은?</b> <code>np.linalg.eig</code> 의 고유벡터입니다(§5). 이 답들의 성격은 이렇습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 본 것</th><th>성격</th><th class="l">뜻</th></tr>
+<tr><td class="l">행렬곱의 한 칸은 한 행과 한 열을 짝지어 곱해 더한 수이고, 안쪽 두 수가 같아야 한다</td><td><span class="chip">약속</span></td><td class="l">수학이 정한 정의(실험 1 에서 칸마다 확인)</td></tr>
+<tr><td class="l"><code>A @ B</code> 와 <code>B @ A</code> 는 보통 다르다</td><td><span class="chip">계산 결과</span></td><td class="l">실험 1 과 §1 의 정사각형 예</td></tr>
+<tr><td class="l"><code>A.T</code> 와 <code>reshape</code> 는 같은 모양에 다른 값을 만든다</td><td><span class="chip">계산 결과</span></td><td class="l">실험 2 의 T 와 R 비교</td></tr>
+<tr><td class="l">내적이 0 이면 직교이고, 코사인은 내적을 두 노름의 곱으로 나눈 값이다</td><td><span class="chip">약속</span></td><td class="l">정의. 실험 3 에서 확인</td></tr>
+<tr><td class="l">같은 벡터끼리의 코사인이 계산 오차로 1 을 넘으면 <code>np.arccos</code> 가 <code>nan</code> 을 낸다</td><td><span class="chip">계산 결과</span></td><td class="l">§3 에서 실제로 돌려 확인(NumPy 와 컴퓨터가 달라도 이 예는 같습니다)</td></tr>
+<tr><td class="l">행렬식이 0 이면 역행렬이 없고, 직선 두 개가 평행하거나 겹친다</td><td><span class="chip">약속</span></td><td class="l">수학의 정리. 실험 4</td></tr>
+<tr><td class="l">NumPy 는 행렬식이 0 인 행렬에서도 오류 없이 엉뚱한 큰 수를 낼 수 있다</td><td><span class="chip">계산 결과</span></td><td class="l">§4 의 <code>T</code> 예(정확한 끝자리는 환경마다 다를 수 있음)</td></tr>
+<tr><td class="l">풀고 난 뒤 <code>A @ x</code> 를 b 와 견주는 검산이 특이행렬 풀이를 잡는다</td><td><span class="chip">계산 결과</span></td><td class="l">§4 의 <code>S2</code>, <code>T</code> 예</td></tr>
+<tr><td class="l">연립방정식에는 <code>inv</code> 보다 <code>solve</code> 를 쓴다</td><td><span class="chip">경험 사실</span></td><td class="l">많이 권하는 방식. 2×2 예는 같고, 10×10 표 예에서는 solve 의 검산 오차가 훨씬 작음</td></tr>
+<tr><td class="l">대칭 행렬의 고유값은 실수이고, 고유벡터는 서로 직각이다</td><td><span class="chip">약속</span></td><td class="l">수학의 정리. 실험 5 결과 창에서 내적이 0 인지 확인</td></tr>
+<tr><td class="l"><code>eig</code> 의 고유벡터는 행이 아니라 열이다</td><td><span class="chip">약속</span></td><td class="l">NumPy 의 정해진 방식(§5 의 <code>vecs[:, 0]</code>)</td></tr>
+</table></div>
+
+<h3>이 장의 도구는 인공지능 어디에 쓰이나</h3>
+<p>신경망 한 층은 입력에 가중치 표를 곱하는 행렬곱입니다(§1, <a href="../../ailab/labs/0007-ai06-neural-networks.html#sec4">인공지능 6장 4절</a>, 그 장은 곱하는 순서가 반대이고 §2 끝에서 같은 계산임을 보였습니다). 낱말 벡터의 닮음과 어텐션의 관련도는 내적과 코사인으로 잽니다(§3, <a href="../../ailab/labs/0011-ai10-embeddings-attention.html#sec2">인공지능 10장 2절</a>). 데이터가 가장 넓게 퍼진 방향을 찾는 주성분 분석은 고유벡터를 씁니다(§5, <a href="../../ailab/labs/0006-ai05-classic-ml.html#sec5">인공지능 5장 5절</a>). 다음 장은 <a href="./0009-py08-pandas.html">8장 · pandas</a>로, 행과 열에 이름이 붙은 표를 다룹니다.</p>
+
+<h3>연습</h3>
+<p>앞의 실험과 코드에서 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+<div id="exlist"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0007-py06-numpy.html">← 이전 (6장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="./0009-py08-pandas.html">다음 (8장) →</a></nav>
+
+</main>
+
+<script>
+/* 파이썬 실험실 7장 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+/*CORE-BEGIN*/
+/* ── NumPy 배열을 흉내 내는 최소 부품 (모든 값은 여기서 계산) ── */
+function mkA(shape,d,kind){return {shape:shape,d:d,kind:kind||'int'};}
+function mat(rows,kind){var d=[];rows.forEach(function(r){r.forEach(function(v){d.push(v);});});return mkA([rows.length,rows[0].length],d,kind);}
+function vec(xs,kind){return mkA([xs.length],xs.slice(),kind);}
+function shapeStr(s){return s.length===1?'('+s[0]+',)':'('+s.join(', ')+')';}
+function atA(a,i,j){return a.d[i*a.shape[1]+j];}
+function transA(a){var r=a.shape[0],c=a.shape[1],d=[];for(var j=0;j<c;j++)for(var i=0;i<r;i++)d.push(a.d[i*c+j]);return mkA([c,r],d,a.kind);}
+function NpErr(kind,msg){this.kind=kind;this.msg=msg;}
+function reshapeA(a,dims){var n=a.d.length,known=1,neg=-1,i;
+  for(i=0;i<dims.length;i++){if(dims[i]===-1)neg=i;else known*=dims[i];}
+  var out=dims.slice();
+  if(neg>=0){if(known===0||n%known!==0)throw new NpErr('ValueError','cannot reshape array of size '+n+' into shape ('+dims.map(function(x){return x===-1?'newaxis':x;}).join(',')+')');out[neg]=n/known;}
+  else if(known!==n)throw new NpErr('ValueError','cannot reshape array of size '+n+' into shape ('+dims.join(',')+')');
+  return mkA(out,a.d.slice(),a.kind);}
+function matmulA(A,B){
+  if(A.shape.length!==2||B.shape.length!==2)throw new NpErr('ValueError','2 차원만 지원');
+  var m=A.shape[0],k=A.shape[1],k2=B.shape[0],n=B.shape[1];
+  if(k!==k2)throw new NpErr('ValueError','matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size '+k2+' is different from '+k+')');
+  var d=[];for(var i=0;i<m;i++)for(var j=0;j<n;j++){var s=0;for(var t=0;t<k;t++)s+=A.d[i*k+t]*B.d[t*n+j];d.push(s);}
+  return mkA([m,n],d,(A.kind==='float'||B.kind==='float')?'float':'int');}
+/* print() 가 찍는 글자 — NumPy 3.x 기본 설정(소수 8 자리, 한 줄 75 자) */
+function fixedStr(v){var neg=v<0||(v===0&&1/v<0),s=Math.abs(v).toFixed(8).replace(/0+$/,'');return (neg?'-':'')+s;}
+function expDigits(v){if(v===0)return 0;var m=Math.abs(v).toExponential().split('e')[0],p=m.indexOf('.');return Math.min(8,p<0?0:m.length-p-1);}
+function expStr(v,n){var neg=v<0||(v===0&&1/v<0),s=Math.abs(v).toExponential(n),parts=s.split('e'),ex=parseInt(parts[1],10),m=parts[0];
+  if(n===0)m+='.';return (neg?'-':'')+m+'e'+(ex<0?'-':'+')+(Math.abs(ex)<10?'0':'')+Math.abs(ex);}
+function elemStrs(a){var d=a.d,i,out=[];
+  if(a.kind==='int'){out=d.map(function(v){return String(v);});var w=0;out.forEach(function(s){w=Math.max(w,s.length);});return out.map(function(s){return padL(s,w);});}
+  var nz=d.filter(function(v){return v!==0;}).map(Math.abs),exp=false;
+  if(nz.length){var mx=Math.max.apply(null,nz),mn=Math.min.apply(null,nz);if(mx>=1e8||mn<1e-4||mx/mn>1000)exp=true;}
+  if(exp){var n=0;d.forEach(function(v){n=Math.max(n,expDigits(v));});out=d.map(function(v){return expStr(v,n);});var w2=0;out.forEach(function(s){w2=Math.max(w2,s.length);});return out.map(function(s){return padL(s,w2);});}
+  out=d.map(fixedStr);var wi=0,wf=0;
+  out.forEach(function(s){var p=s.indexOf('.');wi=Math.max(wi,p);wf=Math.max(wf,s.length-p-1);});
+  return out.map(function(s){var p=s.indexOf('.');return padL(s.slice(0,p),wi)+'.'+s.slice(p+1)+new Array(wf-(s.length-p-1)+1).join(' ');});}
+function padL(s,w){return s.length>=w?s:new Array(w-s.length+1).join(' ')+s;}
+function printLines(a){var e=elemStrs(a);
+  if(a.shape.length===1)return ['['+e.join(' ')+']'];
+  var r=a.shape[0],c=a.shape[1],L=[];
+  for(var i=0;i<r;i++){var row=e.slice(i*c,i*c+c).join(' ');L.push((i===0?'[[':' [')+row+(i===r-1?']]':']'));}
+  return L;}
+function pyFloat(x){ /* 파이썬 print(float) 과 같은 글자 (이 장에서 나오는 범위) */
+  if(Number.isNaN(x))return 'nan';if(x===Infinity)return 'inf';if(x===-Infinity)return '-inf';
+  if(x===0)return (1/x<0)?'-0.0':'0.0';
+  var a=Math.abs(x);
+  if(a>=1e16||a<1e-4){var s=x.toExponential().replace('e+','e+').split('e'),ex=parseInt(s[1],10);var m=s[0];if(m.indexOf('.')<0)m+='.0';return m+'e'+(ex<0?'-':'+')+(Math.abs(ex)<10?'0':'')+Math.abs(ex);}
+  var t=String(x);if(t.indexOf('e')>=0){t=x.toFixed(20).replace(/0+$/,'');}
+  if(t.indexOf('.')<0)t+='.0';return t;}
+/* 2×2 계산 */
+function det2(a,b,c,d){return a*d-b*c;}
+function inv2(a,b,c,d){var D=a*d-b*c;return [[d/D,-b/D],[-c/D,a/D]];}
+function solve2(a,b,c,d,e,f){var D=a*d-b*c;return [(e*d-b*f)/D,(a*f-c*e)/D];}
+function eigSym(p,q,r){var h=(p+r)/2,s=Math.sqrt(((p-r)/2)*((p-r)/2)+q*q),l1=h+s,l2=h-s,v1,v2;
+  function nz(v){var n=Math.sqrt(v[0]*v[0]+v[1]*v[1]);v=[v[0]/n,v[1]/n];if(v[0]<0||(v[0]===0&&v[1]<0))v=[-v[0],-v[1]];return v;}
+  if(q!==0){v1=nz([l1-r,q]);v2=nz([l2-r,q]);}
+  else if(p>=r){v1=[1,0];v2=[0,1];}else{v1=[0,1];v2=[1,0];}
+  return {l:[l1,l2],v:[v1,v2],all:(q===0&&p===r)};}
+
+/* ── §2 코드 추적: 코드 아홉 줄을 한 줄씩 실제로 계산한 단계 기록 ── */
+var L2R=[[3,2],[-1,2],[6,1],[2,3],[4,2]];
+function L2code(rs){return ['import numpy as np','A = np.array([[1, 2, 3], [4, 5, 6]])','print(A.shape)','T = A.T','print(T)','print(A @ T)','R = A.reshape('+rs.join(', ')+')','print(R)','print(A @ R)'];}
+function L2run(rs){
+  var steps=[{line:0,vars:[],out:[],note:'아직 아무 줄도 실행하지 않았습니다',changed:null,err:null}],env={},order=[],out=[],ln=0;
+  function snap(note,changed,err){steps.push({line:ln,vars:order.map(function(n){return [n,env[n]];}),out:out.slice(),note:note,changed:changed||null,err:err||null});}
+  function emit(L){L.forEach(function(l){out.push({s:l,t:'o'});});}
+  function setv(n,a){if(order.indexOf(n)<0)order.push(n);env[n]=a;}
+  try{
+    ln=1;snap('NumPy 를 np 라는 이름으로 불러옵니다');
+    ln=2;setv('A',mat([[1,2,3],[4,5,6]]));snap('A 에 모양 (2, 3) 의 배열이 붙었습니다','A');
+    ln=3;emit(['('+env.A.shape.join(', ')+')']);snap('모양을 찍습니다 — 2 행 3 열');
+    ln=4;setv('T',transA(env.A));snap('T 는 A 의 전치입니다 — 모양 '+shapeStr(env.T.shape),'T');
+    ln=5;emit(printLines(env.T));snap('T 의 값을 찍습니다');
+    ln=6;var AT=matmulA(env.A,env.T);emit(printLines(AT));snap(shapeStr(env.A.shape)+' @ '+shapeStr(env.T.shape)+' → 안쪽 '+env.A.shape[1]+' = '+env.T.shape[0]+', 결과 모양 '+shapeStr(AT.shape));
+    ln=7;setv('R',reshapeA(env.A,rs));snap('R 은 A 의 값을 읽는 순서대로 새 모양 '+shapeStr(env.R.shape)+' 에 담은 것입니다','R');
+    ln=8;emit(printLines(env.R));snap('R 의 값을 찍습니다');
+    ln=9;var AR=matmulA(env.A,env.R);emit(printLines(AR));snap(shapeStr(env.A.shape)+' @ '+shapeStr(env.R.shape)+' → 안쪽 '+env.A.shape[1]+' = '+env.R.shape[0]+', 결과 모양 '+shapeStr(AR.shape));
+  }catch(e){if(!(e instanceof NpErr))throw e;var m=e.kind+': '+e.msg;out.push({s:m,t:'e'});snap('이 줄에서 오류가 나서 실행이 멈췄습니다 ('+e.kind+')',null,m);}
+  return steps;}
+/* ── §3 내적·노름·사이각 ── */
+function dotStats(ax,ay,bx,by){var dot=ax*bx+ay*by,na=Math.sqrt(ax*ax+ay*ay),nb=Math.sqrt(bx*bx+by*by),cos=dot/(na*nb);return {dot:dot,na:na,nb:nb,cos:cos,ang:Math.acos(cos)*(180/Math.PI)};}
+/* ── §4 연립방정식 2×2 : 해가 하나 / 없음 / 무수히 많음 ── */
+function sys2(a,b,c,d,e,f){var D=a*d-b*c;
+  if(D!==0)return {kind:'one',det:D,x:solve2(a,b,c,d,e,f)};
+  var zero=(a===0&&b===0&&c===0&&d===0),cons=zero?(e===0&&f===0):(a*f-c*e===0&&b*f-d*e===0);
+  return {kind:cons?'many':'none',det:D};}
+/*CORE-END*/
+
+/* ── 화면 도구 ── */
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent'),paper:cv('--paper')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function MN(v){return String(v).replace(/-/g,'−');}          /* 화면용 마이너스 */
+function PA(v){return v<0?'('+MN(v)+')':String(v);}
+function f4(v){if(!isFinite(v))return String(v);var s=parseFloat(v.toFixed(4));if(s===0)s=0;return MN(String(s));}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+var TERM_BG='#12110b',C_OUT='#8fe3b5',C_ERR='#f0888a';
+var TM=document.createElement('canvas').getContext('2d');
+function fitText(t,maxW){if(TM.measureText(t).width<=maxW)return t;while(t.length>1&&TM.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…';}
+function wrapOut(st,maxW){var r=[];TM.font='600 14px '+MONO;
+  st.out.forEach(function(o){var cur='';
+    Array.from(o.s).forEach(function(ch){if(cur&&TM.measureText(cur+ch).width>maxW){r.push({t:o.t,s:cur});cur=ch;}else cur+=ch;});
+    r.push({t:o.t,s:cur});});
+  return r;}
+function pickBtns(id,labels,get,set){var h='';labels.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+esc(l)+'</button>';});$(id).innerHTML=h;
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));});});
+  return function(){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===get());b.setAttribute('aria-pressed',i===get()?'true':'false');});};}
+function arrow(x,x0,y0,x1,y1,col,w,head){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2.4;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();
+  var a=Math.atan2(y1-y0,x1-x0),h=head||9;x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-h*Math.cos(a-0.4),y1-h*Math.sin(a-0.4));x.lineTo(x1-h*Math.cos(a+0.4),y1-h*Math.sin(a+0.4));x.closePath();x.fill();}
+/* 격자 평면 : 좌표 범위 [-R, R], 화면 한가운데 */
+function planeOf(g,R,H){var S=Math.min(H-16,g.W-16),sc=S/(2*R),ox=g.W/2,oy=H/2;
+  return {R:R,sc:sc,ox:ox,oy:oy,X:function(v){return ox+v*sc;},Y:function(v){return oy-v*sc;}};}
+function drawPlane(g,P,every){var x=g.x,C=g.col,R=P.R;
+  x.fillStyle=C.card;x.fillRect(P.X(-R),P.Y(R),2*R*P.sc,2*R*P.sc);
+  x.strokeStyle=C.gr;x.lineWidth=1;
+  for(var t=-R;t<=R;t++){x.beginPath();x.moveTo(P.X(t),P.Y(-R));x.lineTo(P.X(t),P.Y(R));x.stroke();x.beginPath();x.moveTo(P.X(-R),P.Y(t));x.lineTo(P.X(R),P.Y(t));x.stroke();}
+  x.strokeStyle=C.ax;x.lineWidth=1.6;x.beginPath();x.moveTo(P.X(-R),P.Y(0));x.lineTo(P.X(R),P.Y(0));x.moveTo(P.X(0),P.Y(-R));x.lineTo(P.X(0),P.Y(R));x.stroke();
+  x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='center';x.textBaseline='alphabetic';
+  for(var u=-R;u<=R;u+=every){if(u===0)continue;x.fillText(MN(u),P.X(u),P.Y(0)+13);x.textAlign='right';x.fillText(MN(u),P.X(0)-4,P.Y(u)+4);x.textAlign='center';}
+  x.strokeStyle=C.rule;x.lineWidth=1.2;x.strokeRect(P.X(-R),P.Y(R),2*R*P.sc,2*R*P.sc);}
+
+/* ── 처음 값과 공용 배열 ── */
+var A0=mat([[1,2,3],[4,5,6]]),B0=mat([[7,8],[9,10],[11,12]]);
+
+/* ── 실험 1 : 행렬곱의 한 칸 ── */
+var L1M=[{nm:'A @ B',X:A0,Y:B0,xn:'A',yn:'B',op:'@'},{nm:'B @ A',X:B0,Y:A0,xn:'B',yn:'A',op:'@'},{nm:'A * A',X:A0,Y:A0,xn:'A',yn:'A',op:'*'},{nm:'A @ A',X:A0,Y:A0,xn:'A',yn:'A',op:'@'}];
+var S1m=0,sel1m;
+function L1res(m){var c=L1M[m];
+  if(c.op==='*'){return {Z:mkA(c.X.shape.slice(),c.X.d.map(function(v,i){return v*c.Y.d[i];}))};}
+  try{return {Z:matmulA(c.X,c.Y)};}catch(e){return {err:e};}}
+function L1sync(){var R=L1res(S1m),si=$('s1i'),sj=$('s1j');
+  if(R.err){si.disabled=true;sj.disabled=true;return R;}
+  si.disabled=false;sj.disabled=false;si.max=R.Z.shape[0]-1;sj.max=R.Z.shape[1]-1;
+  if(+si.value>+si.max)si.value=si.max;if(+sj.value>+sj.max)sj.value=sj.max;return R;}
+function cellBox(x,C,px,py,w,h,txt,mode,fs){
+  var fill=C.card,stk=C.rule,tc=C.ink;
+  if(mode==='r'){fill=C.d;stk=C.d;}if(mode==='c'){fill=C.b;stk=C.b;}if(mode==='z'){fill=C.good;stk=C.good;}
+  x.fillStyle=fill;x.globalAlpha=(mode==='z')?0.38:(mode?0.24:1);x.fillRect(px,py,w,h);x.globalAlpha=1;
+  x.strokeStyle=stk;x.lineWidth=(mode==='z')?2.2:1;x.strokeRect(px+.5,py+.5,w-1,h-1);
+  x.fillStyle=(mode==='z')?C.ink:tc;x.font='700 '+fs+'px '+MONO;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,px+w/2,py+h/2+1);}
+function drawMat(x,C,M,px,py,cw,ch,fs,hi){var R=M.shape[0],Cc=M.shape[1];
+  for(var i=0;i<R;i++)for(var j=0;j<Cc;j++)cellBox(x,C,px+j*cw,py+i*ch,cw,ch,String(M.d[i*Cc+j]),hi?hi(i,j):null,fs);
+  x.strokeStyle=C.soft;x.lineWidth=1.6;var w=Cc*cw,h=R*ch;
+  x.beginPath();x.moveTo(px-3,py-2);x.lineTo(px-6,py-2);x.lineTo(px-6,py+h+2);x.lineTo(px-3,py+h+2);x.stroke();
+  x.beginPath();x.moveTo(px+w+3,py-2);x.lineTo(px+w+6,py-2);x.lineTo(px+w+6,py+h+2);x.lineTo(px+w+3,py+h+2);x.stroke();}
+function L1draw(){
+  var c=L1M[S1m],R=L1sync(),i=val('s1i'),j=val('s1j');out('s1io',R.err?'-':String(i));out('s1jo',R.err?'-':String(j));
+  sel1m();
+  var rowsMax=Math.max(c.X.shape[0],c.Y.shape[0],R.Z?R.Z.shape[0]:2),zc=R.Z?R.Z.shape[1]:2;
+  var W0=Math.max(260,Math.round($('c1').getBoundingClientRect().width||600)),cols=c.X.shape[1]+c.Y.shape[1]+zc,opW=34;
+  var cw=Math.max(26,Math.min(46,Math.floor((W0-24-2*opW-3*14)/cols))),ch=Math.max(26,Math.round(cw*0.74)),fs=Math.max(11,Math.min(14,Math.round(cw*0.34)));
+  var H=40+rowsMax*ch+14,g=GP('c1',H),x=g.x,C=g.col;
+  var totW=cols*cw+2*opW+3*14,sx=Math.max(12,Math.floor((g.W-totW)/2))+8;
+  function top(r){return 34+Math.floor((rowsMax-r)*ch/2);}
+  var xs=sx,xy=top(c.X.shape[0]),ys=xs+c.X.shape[1]*cw+opW,yy=top(c.Y.shape[0]),zs=ys+c.Y.shape[1]*cw+opW,zy=top(R.Z?R.Z.shape[0]:2);
+  var elem=(c.op==='*');
+  function lab(nm,shp,px,w){TM.font='600 12px '+MONO;x.fillStyle=C.soft;x.font='600 12px '+MONO;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(fitText(nm+' '+shp,w+opW-6),px+w/2,20);}
+  drawMat(x,C,c.X,xs,xy,cw,ch,fs,function(r,q){return elem?(r===i&&q===j?'r':null):(R.err?null:(r===i?'r':null));});
+  drawMat(x,C,c.Y,ys,yy,cw,ch,fs,function(r,q){return elem?(r===i&&q===j?'c':null):(R.err?null:(q===j?'c':null));});
+  lab(c.xn,shapeStr(c.X.shape),xs,c.X.shape[1]*cw);lab(c.yn,shapeStr(c.Y.shape),ys,c.Y.shape[1]*cw);
+  x.fillStyle=C.accent;x.font='700 '+(fs+6)+'px '+FONT;x.textAlign='center';x.textBaseline='middle';
+  x.fillText(c.op==='@'?'@':'×',xs+c.X.shape[1]*cw+opW/2,xy+c.X.shape[0]*ch/2);x.fillText('=',ys+c.Y.shape[1]*cw+opW/2,xy+c.X.shape[0]*ch/2);
+  if(R.err){var bw=2*cw+8,bh=Math.max(2*ch,56);rrect(x,zs,top(2)-2,bw,bh,8);x.fillStyle=C.bad;x.globalAlpha=0.15;x.fill();x.globalAlpha=1;x.strokeStyle=C.bad;x.lineWidth=1.6;x.stroke();
+    x.fillStyle=C.bad;x.font='700 12px '+FONT;x.textAlign='center';x.fillText('ValueError',zs+bw/2,top(2)+bh/2-8);x.font='11px '+FONT;x.fillText('계산할 수 없음',zs+bw/2,top(2)+bh/2+9);
+    x.fillStyle=C.soft;x.font='600 12px '+MONO;x.fillText('C',zs+bw/2,20);}
+  else{drawMat(x,C,R.Z,zs,zy,cw,ch,fs,function(r,q){return (r===i&&q===j)?'z':null;});lab('C',shapeStr(R.Z.shape),zs,R.Z.shape[1]*cw);}
+  /* 결과 창 */
+  var h='',xsS=shapeStr(c.X.shape),ysS=shapeStr(c.Y.shape);
+  if(c.op==='@'){var k=c.X.shape[1],k2=c.Y.shape[0];
+    h+='<div class="row"><span>모양: <b>'+xsS+' @ '+ysS+'</b> · 안쪽 '+k+(k===k2?' = ':' ≠ ')+k2+' '+ok(k===k2)+(R.Z?' → 결과 모양 <b>'+shapeStr(R.Z.shape)+'</b>':' → <b>ValueError</b> (계산할 수 없습니다)')+'</span></div>';
+    if(R.Z){var terms=[],nums=[],s=0;for(var t=0;t<k;t++){var a=c.X.d[i*k+t],b=c.Y.d[t*c.Y.shape[1]+j];terms.push(a+' × '+b);nums.push(a*b);s+=a*b;}
+      h+='<div class="row"><span><code>C['+i+', '+j+']</code> = <b>'+c.xn+' 의 '+i+'번 행</b> 과 <b>'+c.yn+' 의 '+j+'번 열</b> = '+terms.join(' + ')+' = '+nums.join(' + ')+' = <b>'+s+'</b> '+ok(s===R.Z.d[i*R.Z.shape[1]+j])+'</span></div>';
+      h+='<div class="row"><span>곱셈 횟수: 결과 칸 '+(R.Z.shape[0]*R.Z.shape[1])+' 개 × 칸마다 '+k+' 번 = <b>'+(R.Z.shape[0]*R.Z.shape[1]*k)+'</b> 번</span></div>';}
+  }else{var v1=c.X.d[i*c.X.shape[1]+j],v2=c.Y.d[i*c.Y.shape[1]+j];
+    h+='<div class="row"><span>모양: <b>'+xsS+' * '+ysS+'</b> · 같은 모양이라 같은 자리끼리 → 결과 모양 <b>'+shapeStr(R.Z.shape)+'</b></span></div>';
+    h+='<div class="row"><span><code>C['+i+', '+j+']</code> = '+c.xn+'['+i+', '+j+'] × '+c.yn+'['+i+', '+j+'] = '+v1+' × '+v2+' = <b>'+(v1*v2)+'</b> (곱 하나로 끝납니다. 더하는 단계가 없습니다)</span></div>';}
+  rd('r1',h);}
+
+/* ── 실험 2 : 코드 추적 상자 ── */
+var T2={si:0,steps:[],code:[]},S2r=0,sel2r;
+function reset2(keep){var rs=L2R[S2r];T2.code=L2code(rs);T2.steps=L2run(rs);if(!keep)T2.si=0;if(T2.si>T2.steps.length-1)T2.si=T2.steps.length-1;}
+function varsLayout(st,vw,cwv,chv){var xx=0,yy=0,rowH=0,items=[],GAP=14;
+  st.vars.forEach(function(v){var a=v[1],rows=a.shape.length===1?1:a.shape[0],cols=a.shape.length===1?a.shape[0]:a.shape[1];
+    var w=Math.max(cols*cwv+14,110),h=26+rows*chv+8;
+    if(xx>0&&xx+w>vw){xx=0;yy+=rowH+8;rowH=0;}
+    items.push({x:xx,y:yy,w:w,h:h,name:v[0],a:a,rows:rows,cols:cols});xx+=w+GAP;rowH=Math.max(rowH,h);});
+  return {h:yy+rowH,items:items};}
+function drawTrace2(id,code,steps,si){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,cmax=0,GUT=mob?44:56;
+  function codeMax(){TM.font='600 '+fs+'px '+MONO;cmax=0;code.forEach(function(l){cmax=Math.max(cmax,TM.measureText(l).width);});}
+  codeMax();
+  var codeW=mob?W0-16:Math.max(Math.floor(W0*0.44),Math.min(Math.floor(W0*0.58),Math.ceil(cmax+72)));
+  while(cmax+GUT+8>codeW&&fs>11){fs--;codeMax();}
+  var lh=fs+12,codeH=34+code.length*lh;
+  var vw0=mob?W0-16:W0-codeW-32,cwv=mob?30:34,chv=26,outW=vw0-26;
+  var vmax=40,omax=1;
+  steps.forEach(function(s){vmax=Math.max(vmax,varsLayout(s,vw0,cwv,chv).h);omax=Math.max(omax,wrapOut(s,outW).length);});
+  var vis=Math.min(omax,12),varsH=34+vmax+4,termH=40+vis*20;
+  var H=mob?(codeH+12+varsH+8+termH+8):Math.max(codeH+16,varsH+10+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var cx0=8,cy0=8;
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){var bad=!!st.err;x.fillStyle=bad?C.bad:C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=bad?C.bad:C.accent;x.font='700 '+fs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=fs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+GUT-10,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+fs+'px '+MONO;x.fillText(code[i],cx0+GUT,ly+fs);}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText('변수 — 이름표, 모양, 칸의 값',vx,vy+14);
+  var lay=varsLayout(st,vw,cwv,chv);
+  if(!lay.items.length){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 붙은 이름표가 없습니다.',vx,vy+44);}
+  lay.items.forEach(function(it){var px=vx+it.x,py=vy+26+it.y,hot=(st.changed===it.name);
+    x.font='700 14px '+MONO;var tw=Math.max(34,x.measureText(it.name).width+22);
+    rrect(x,px,py,tw,24,12);x.fillStyle=hot?C.d:C.tint;x.globalAlpha=hot?0.35:1;x.fill();x.globalAlpha=1;x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.4:1.2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';x.fillText(it.name,px+tw/2,py+13);
+    x.fillStyle=C.soft;x.font='12px '+MONO;x.textAlign='left';x.fillText('shape '+shapeStr(it.a.shape),px+tw+6,py+13);
+    for(var r=0;r<it.rows;r++)for(var q=0;q<it.cols;q++){var vv=it.a.d[r*it.cols+q];
+      cellBox(x,C,px+q*cwv,py+28+r*chv,cwv,chv,String(vv),hot?'r':null,12);}
+    x.textBaseline='alphabetic';});
+  var tx=vx,tyy=vy+34+vmax+8,tw2=vw;
+  rrect(x,tx,tyy,tw2,termH,9);x.fillStyle=TERM_BG;x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#b5ad8c';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx+60,tyy+18);
+  var o=wrapOut(st,outW),from=Math.max(0,o.length-12);
+  if(from>0){x.textAlign='right';x.fillText('앞의 '+from+'줄은 가려져 있습니다',tx+tw2-10,tyy+18);x.textAlign='left';}
+  x.font='600 14px '+MONO;
+  if(!o.length){x.fillStyle='#8b8467';x.fillText('(아직 출력이 없습니다)',tx+12,tyy+42);}
+  else for(var k2=from;k2<o.length;k2++){var e=o[k2];x.fillStyle=e.t==='e'?C_ERR:C_OUT;x.fillText(e.s,tx+12,tyy+42+(k2-from)*20);}
+  x.textAlign='left';}
+function navState2(){var last=T2.steps.length-1;$('p2b').disabled=T2.si<=0;$('p2z').disabled=T2.si<=0;$('p2n').disabled=T2.si>=last;$('p2e').disabled=T2.si>=last;}
+function L2draw(){sel2r();var st=T2.steps[T2.si],last=T2.steps.length-1;drawTrace2('c2',T2.code,T2.steps,T2.si);navState2();
+  var h='<div class="row"><span>실행 단계 <b>'+T2.si+' / '+last+'</b> · '+(st.line?'방금 실행한 줄 <b>'+st.line+'</b>번 · ':'')+esc(st.note)+'</span></div>';
+  var lastOut=null;for(var i=st.out.length-1;i>=0;i--){lastOut=st.out[i];break;}
+  h+='<div class="row"><span>출력 창의 마지막 줄: '+(lastOut?'<b>'+esc(lastOut.s)+'</b>':'(비어 있음)')+'</span></div>';
+  var vT=null,vR=null;st.vars.forEach(function(v){if(v[0]==='T')vT=v[1];if(v[0]==='R')vR=v[1];});
+  if(vT&&vR){var sameShape=shapeStr(vT.shape)===shapeStr(vR.shape),sameVal=sameShape&&vT.d.every(function(v,i){return v===vR.d[i];});
+    h+='<div class="row"><span>T 와 R 비교: 모양 <b>'+shapeStr(vT.shape)+'</b> 와 <b>'+shapeStr(vR.shape)+'</b> '+(sameShape?'같음 ':'다름 ')+ok(sameShape)+' · 값 '+(sameVal?'같음 ':'다름 ')+ok(sameVal)+'</span></div>';}
+  rd('r2',h);}
+
+/* ── 실험 3 : 내적·노름·사이각 ── */
+var L3P=[[3,1],[3,-2],[2,3],[0,0],[-2,-3]],L3N=['처음 값 (3, 1)','직교 (3, −2)','b 와 같게 (2, 3)','영벡터 (0, 0)','b 의 반대 (−2, −3)'],sel3p;
+function L3angleOf(vx,vy){return Math.atan2(vy,vx);}
+function L3draw(){var ax=val('s3x'),ay=val('s3y');out('s3xo',MN(ax));out('s3yo',MN(ay));
+  var pi=-1;L3P.forEach(function(p,i){if(p[0]===ax&&p[1]===ay)pi=i;});L3cur=pi;sel3p();
+  var bx=2,by=3,S=dotStats(ax,ay,bx,by),zero=(ax===0&&ay===0);
+  var H=Math.round(Math.min(380,Math.max(260,$('c3').getBoundingClientRect().width*0.62))),g=GP('c3',H),x=g.x,C=g.col,P=planeOf(g,6,H);
+  drawPlane(g,P,2);
+  /* 사이각 호 */
+  if(!zero){var A1=L3angleOf(ax,ay),A2=L3angleOf(bx,by),df=A2-A1;while(df>Math.PI)df-=2*Math.PI;while(df<=-Math.PI)df+=2*Math.PI;
+    if(S.dot===0){var u1=[Math.cos(A1),-Math.sin(A1)],u2=[Math.cos(A2),-Math.sin(A2)],q=15;x.strokeStyle=C.good;x.lineWidth=2;x.beginPath();x.moveTo(P.ox+u1[0]*q,P.oy+u1[1]*q);x.lineTo(P.ox+(u1[0]+u2[0])*q,P.oy+(u1[1]+u2[1])*q);x.lineTo(P.ox+u2[0]*q,P.oy+u2[1]*q);x.stroke();}
+    else{x.strokeStyle=C.p;x.lineWidth=2.2;x.beginPath();x.arc(P.ox,P.oy,30,-A1,-A2,df>0);x.stroke();}}
+  arrow(x,P.ox,P.oy,P.X(bx),P.Y(by),C.b,2.8);
+  x.fillStyle=C.b;x.font='700 12px '+MONO;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('b = (2, 3)',P.X(bx)+8,P.Y(by)-6);
+  if(zero){x.strokeStyle=C.d;x.lineWidth=2.4;x.beginPath();x.arc(P.ox,P.oy,6,0,7);x.stroke();x.fillStyle=C.d;x.font='700 12px '+MONO;x.fillText('a = (0, 0)',P.ox+12,P.oy+22);}
+  else{arrow(x,P.ox,P.oy,P.X(ax),P.Y(ay),C.d,2.8);x.fillStyle=C.d;x.font='700 12px '+MONO;var la='a = ('+MN(ax)+', '+MN(ay)+')',lw=x.measureText(la).width,left=ax<0;
+    if(!left&&P.X(ax)+8+lw>g.W-4)left=true;if(left&&P.X(ax)-8-lw<4)left=false;
+    x.textAlign=left?'right':'left';x.fillText(la,P.X(ax)+(left?-8:8),P.Y(ay)+(ay<0?16:-6));}
+  /* 결과 창 */
+  var h='',kind=S.dot>0?'양수 → 예각(90° 보다 작음)':S.dot===0?'0 → 직교(직각)':'음수 → 둔각(90° 보다 큼)';
+  h+='<div class="row"><span><code>a @ b</code> = '+PA(ax)+' × 2 + '+PA(ay)+' × 3 = <b>'+MN(S.dot)+'</b> · '+kind+(zero?' (a 가 영벡터라 모든 벡터와 내적이 0 입니다)':'')+'</span></div>';
+  h+='<div class="row"><span><code>np.linalg.norm(a)</code> = √('+ax*ax+' + '+ay*ay+') = <b>'+f4(S.na)+'</b> · <code>np.linalg.norm(b)</code> = √13 = <b>'+f4(S.nb)+'</b></span></div>';
+  if(zero){h+='<div class="row"><span>cos θ = 0 / (0 × '+f4(S.nb)+') = <b>nan</b> (0 을 0 으로 나눔) → 사이각을 구할 수 없습니다</span></div>';}
+  else{var over=Math.abs(S.cos)>1;
+    h+='<div class="row"><span>cos θ = '+MN(S.dot)+' / ('+f4(S.na)+' × '+f4(S.nb)+') = <b>'+(over?MN(String(S.cos)):f4(S.cos))+'</b>'+(over?' — <b>1 보다 큽니다</b>(계산 오차)':'')+'</span></div>';
+    h+='<div class="row"><span>θ = <code>np.degrees(np.arccos(cos))</code> = <b>'+(Number.isNaN(S.ang)?'nan':(S.ang.toFixed(2)+'°'))+'</b>'+(Number.isNaN(S.ang)?' (arccos 는 −1 에서 1 사이의 값만 받습니다)':'')+'</span></div>';}
+  rd('r3',h);}
+var L3cur=-1;
+
+/* ── 실험 4 : 연립방정식과 두 직선 ── */
+var L4P=[[2,1,5,1,3,10],[2,1,5,4,2,3],[2,1,5,4,2,10],[-5,-5,1,-4,-4,2],[1,1,4,1,-1,2]],L4N=['처음 값','평행 (해 없음)','겹침 (해 무수히 많음)','[[−5, −5], [−4, −4]]','x₁ + x₂ = 4, x₁ − x₂ = 2'],sel4p,L4ids=['s4a','s4b','s4e','s4c','s4d','s4f'];
+function eqStr(a,b,e){function t(k,n){return (k<0?'− ':'')+Math.abs(k)+n;}return t(a,'x₁').replace(/^− /,'−')+' '+(b<0?'− ':'+ ')+Math.abs(b)+'x₂ = '+MN(e);}
+function L4get(){return L4ids.map(val);}
+function L4draw(){var v=L4get(),a=v[0],b=v[1],e=v[2],c=v[3],d=v[4],f=v[5];
+  ['a','b','e','c','d','f'].forEach(function(k,i){out('s4'+k+'o',MN(v[i]));});
+  var pi=-1;L4P.forEach(function(p,i){if(p.every(function(q,t){return q===v[t];}))pi=i;});sel4p();
+  var H=Math.round(Math.min(400,Math.max(280,$('c4').getBoundingClientRect().width*0.66))),g=GP('c4',H),x=g.x,C=g.col,R=8,P=planeOf(g,R,H);
+  drawPlane(g,P,2);
+  function line(a,b,e,col,lab,ly){if(a===0&&b===0)return;x.strokeStyle=col;x.lineWidth=2.6;x.beginPath();
+    var p1,p2;if(Math.abs(b)>=Math.abs(a)){p1=[-R,(e+a*R)/b];p2=[R,(e-a*R)/b];}else{p1=[(e+b*R)/a,-R];p2=[(e-b*R)/a,R];}
+    x.save();x.beginPath();x.rect(P.X(-R),P.Y(R),2*R*P.sc,2*R*P.sc);x.clip();x.beginPath();x.moveTo(P.X(p1[0]),P.Y(p1[1]));x.lineTo(P.X(p2[0]),P.Y(p2[1]));x.stroke();x.restore();}
+  line(a,b,e,C.d);line(c,d,f,C.b);
+  x.font='700 12px '+MONO;x.textBaseline='alphabetic';x.textAlign='left';
+  var lx=P.X(-R)+8,ly0=P.Y(R)+16;x.fillStyle=C.card;x.globalAlpha=0.85;x.fillRect(lx-4,ly0-13,Math.min(250,g.W-lx-8),40);x.globalAlpha=1;
+  x.fillStyle=C.d;x.fillText('첫째 식 '+eqStr(a,b,e),lx,ly0);x.fillStyle=C.b;x.fillText('둘째 식 '+eqStr(c,d,f),lx,ly0+18);
+  var S=sys2(a,b,c,d,e,f);
+  if(S.kind==='one'){var px=S.x[0],py=S.x[1];if(Math.abs(px)<=R&&Math.abs(py)<=R){x.fillStyle=C.good;x.beginPath();x.arc(P.X(px),P.Y(py),6.5,0,7);x.fill();x.strokeStyle=C.card;x.lineWidth=2;x.stroke();
+    x.fillStyle=C.good;x.font='700 12px '+MONO;x.textAlign=px>R-3?'right':'left';x.fillText('('+f4(px)+', '+f4(py)+')',P.X(px)+(px>R-3?-10:10),P.Y(py)-9);}}
+  var h='';
+  h+='<div class="row"><span><code>A = [['+MN(a)+', '+MN(b)+'], ['+MN(c)+', '+MN(d)+']]</code> · <code>b = ['+MN(e)+', '+MN(f)+']</code></span></div>';
+  h+='<div class="row"><span>행렬식 <code>np.linalg.det(A)</code> = p × s − q × r = '+PA(a)+' × '+PA(d)+' − '+PA(b)+' × '+PA(c)+' = <b>'+MN(S.det)+'</b></span></div>';
+  if(S.kind==='one'){var I=inv2(a,b,c,d),x1=S.x[0],x2=S.x[1];
+    h+='<div class="row"><span>역행렬 A⁻¹ = (1 / '+MN(S.det)+') × [['+MN(d)+', '+MN(-b)+'], ['+MN(-c)+', '+MN(a)+']] = <b>[['+f4(I[0][0])+', '+f4(I[0][1])+'], ['+f4(I[1][0])+', '+f4(I[1][1])+']]</b></span></div>';
+    var r1=a*x1+b*x2,r2=c*x1+d*x2,okk=Math.abs(r1-e)<1e-9*Math.max(1,Math.abs(e))&&Math.abs(r2-f)<1e-9*Math.max(1,Math.abs(f));
+    h+='<div class="row"><span>해 <code>np.linalg.solve(A, b)</code> = <b>(x₁, x₂) = ('+f4(x1)+', '+f4(x2)+')</b> · 검산 <code>A @ x</code> = ('+f4(r1)+', '+f4(r2)+') '+ok(okk)+' b 와 같음</span></div>';}
+  else{h+='<div class="row"><span><b>역행렬이 없습니다</b>(특이행렬) · '+(S.kind==='many'?'두 식이 같은 직선이라 해가 <b>무수히 많습니다</b>':'두 직선이 만나지 않아 해가 <b>없습니다</b>')+'</span></div>';
+    h+='<div class="row"><span>NumPy 는 실수로 계산하므로 이런 행렬에서도 오류 없이 엉뚱하게 큰 수를 낼 때가 있습니다(위 §4 의 <code>T</code> 예).</span></div>';}
+  rd('r4',h);}
+
+/* ── 실험 5 : 고유벡터 찾기 ── */
+var L5P=[[2,1,2,20],[3,0,1,20],[1,2,1,20],[2,0,2,20],[0,2,0,20]],L5N=['처음 값 [[2, 1], [1, 2]]','축 방향으로 늘림 [[3, 0], [0, 1]]','[[1, 2], [2, 1]]','모든 방향 같음 [[2, 0], [0, 2]]','[[0, 2], [2, 0]]'],sel5p,S5lock=null;
+function L5draw(){var p=val('s5p'),q=val('s5q'),r=val('s5r');out('s5po',MN(p));out('s5qo',MN(q));out('s5ro',MN(r));
+  var E=eigSym(p,q,r);
+  if(S5lock!==null){var vv=E.v[S5lock],deg=Math.atan2(vv[1],vv[0])*180/Math.PI;if(deg<0)deg+=360;$('s5t').value=String(Math.round(deg)%360);}
+  var th=val('s5t');out('s5to',th+'°');
+  var u=S5lock!==null?E.v[S5lock].slice():[Math.cos(th*Math.PI/180),Math.sin(th*Math.PI/180)];
+  var Mu=[p*u[0]+q*u[1],q*u[0]+r*u[1]],nMu=Math.sqrt(Mu[0]*Mu[0]+Mu[1]*Mu[1]);
+  var cross=u[0]*Mu[1]-u[1]*Mu[0],dt=u[0]*Mu[0]+u[1]*Mu[1],alpha=nMu<1e-12?NaN:Math.atan2(Math.abs(cross),dt)*180/Math.PI,same=nMu>=1e-12&&Math.abs(cross)<1e-9;
+  var pi=-1;L5P.forEach(function(m,i){if(m[0]===p&&m[1]===q&&m[2]===r)pi=i;});sel5p();
+  $('l51').classList.toggle('on',S5lock===0);$('l52').classList.toggle('on',S5lock===1);
+  var Rg=Math.max(2,Math.ceil(1.15*Math.max(Math.abs(E.l[0]),Math.abs(E.l[1])))),H=Math.round(Math.min(400,Math.max(280,$('c5').getBoundingClientRect().width*0.66))),g=GP('c5',H),x=g.x,C=g.col,P=planeOf(g,Rg,H);
+  drawPlane(g,P,Rg>6?2:1);
+  /* 단위원 */
+  x.strokeStyle=C.soft;x.lineWidth=1.2;x.setLineDash([4,4]);x.beginPath();x.arc(P.ox,P.oy,P.sc,0,7);x.stroke();x.setLineDash([]);
+  /* 모든 단위 벡터에 M 을 곱한 모양 */
+  x.strokeStyle=C.d;x.lineWidth=2;x.beginPath();for(var k=0;k<=120;k++){var tt=k/120*2*Math.PI,cx=Math.cos(tt),cy=Math.sin(tt),ex=p*cx+q*cy,ey=q*cx+r*cy;if(k===0)x.moveTo(P.X(ex),P.Y(ey));else x.lineTo(P.X(ex),P.Y(ey));}x.stroke();
+  /* 고유 방향 */
+  if(!E.all){x.strokeStyle=C.good;x.lineWidth=1.8;x.setLineDash([7,5]);E.v.forEach(function(w){x.beginPath();x.moveTo(P.X(-w[0]*Rg),P.Y(-w[1]*Rg));x.lineTo(P.X(w[0]*Rg),P.Y(w[1]*Rg));x.stroke();});x.setLineDash([]);}
+  arrow(x,P.ox,P.oy,P.X(Mu[0]),P.Y(Mu[1]),C.d,2.8);
+  arrow(x,P.ox,P.oy,P.X(u[0]),P.Y(u[1]),C.b,2.8);
+  x.font='700 12px '+MONO;x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=C.b;x.fillText('u',P.X(u[0])+7,P.Y(u[1])+(u[1]>=0?-6:14));
+  x.fillStyle=C.d;x.fillText('Mu',P.X(Mu[0])+7,P.Y(Mu[1])+(Mu[1]>=0?-6:14));
+  var h='';
+  h+='<div class="row"><span><code>M = [['+MN(p)+', '+MN(q)+'], ['+MN(q)+', '+MN(r)+']]</code></span></div>';
+  h+='<div class="row"><span>고유값 λ₁ = <b>'+f4(E.l[0])+'</b> · λ₂ = <b>'+f4(E.l[1])+'</b></span></div>';
+  if(E.all){h+='<div class="row"><span>M 은 모든 벡터를 같은 배수로 늘리는 행렬이라 <b>모든 방향이 고유벡터</b>입니다.</span></div>';}
+  else{var v1=E.v[0],v2=E.v[1],res=[0,1].map(function(i){var w=E.v[i];return Math.max(Math.abs(p*w[0]+q*w[1]-E.l[i]*w[0]),Math.abs(q*w[0]+r*w[1]-E.l[i]*w[1]));});
+    h+='<div class="row"><span>고유벡터 v₁ = <b>('+f4(v1[0])+', '+f4(v1[1])+')</b> · v₂ = <b>('+f4(v2[0])+', '+f4(v2[1])+')</b> · v₁ @ v₂ = <b>'+f4(v1[0]*v2[0]+v1[1]*v2[1])+'</b> (직각)</span></div>';
+    h+='<div class="row"><span>검산 M v − λ v 의 가장 큰 오차: v₁ 에서 <b>'+(res[0]===0?'0':res[0].toExponential(1))+'</b>, v₂ 에서 <b>'+(res[1]===0?'0':res[1].toExponential(1))+'</b> '+ok(res[0]<1e-9&&res[1]<1e-9)+' (거의 0)</span></div>';}
+  h+='<div class="row"><span>u = ('+f4(u[0])+', '+f4(u[1])+') · M u = <b>('+f4(Mu[0])+', '+f4(Mu[1])+')</b> · 길이는 '+f4(nMu)+' 배</span></div>';
+  h+='<div class="row"><span>u 와 M u 가 이루는 각 = <b>'+(Number.isNaN(alpha)?'정해지지 않음 (M u 가 영벡터)':alpha.toFixed(2)+'°')+'</b> · '+(same?'<b>같은 직선 위</b> — 고유벡터 방향입니다 '+ok(true)+(dt<0?' (λ 가 음수라 반대쪽으로 늘어남)':''):'방향이 돌아갔습니다 '+ok(false))+'</span></div>';
+  rd('r5',h);}
+
+/* ── 연습 문제 : 정답은 위의 계산 함수로 구한다 ── */
+(function(){
+  var Q=[];
+  function pc(lines){return '<pre><code>'+lines.map(esc).join('\n')+'</code></pre>';}
+  function shuffle(ans,opts,at){var o=opts.slice();o.splice(at,0,ans);return {opts:o,ans:at};}
+  /* 1 모양 */
+  (function(){var m=4,k=3,n=5,r='('+m+', '+n+')',s=shuffle(r,['('+k+', '+k+')','('+m+', '+k+')','오류가 난다'],1);
+    Q.push({q:'<code>A</code> 의 모양이 (4, 3) 이고 <code>B</code> 의 모양이 (3, 5) 입니다. <code>A @ B</code> 의 결과 모양은 무엇입니까?',opts:s.opts,ans:s.ans,sol:'안쪽 두 수가 3 과 3 으로 같아서 계산되고, 바깥 두 수가 결과 모양이 되어 <b>'+r+'</b> 입니다(§1).'});})();
+  /* 2 내적 */
+  (function(){var xv=vec([1,2,3]),yv=vec([4,5,6]),dot=0;for(var i=0;i<3;i++)dot+=xv.d[i]*yv.d[i];
+    var pr=printLines(vec([4,10,18])).join(''),ps=printLines(vec([5,7,9])).join(''),s=shuffle(String(dot),[pr,ps,'오류가 난다'],2);
+    Q.push({q:'다음 코드의 출력은 무엇입니까?'+pc(['x = np.array([1, 2, 3])','y = np.array([4, 5, 6])','print(x @ y)']),opts:s.opts,ans:s.ans,sol:'모양이 같은 1 줄짜리 두 배열의 <code>@</code> 는 내적이라 1 × 4 + 2 × 5 + 3 × 6 = <b>'+dot+'</b> 하나가 나옵니다. <code>x * y</code> 였다면 같은 자리끼리 곱한 '+pr+' 이 나옵니다(§1, §3).'});})();
+  /* 3 전치 */
+  (function(){var T=transA(A0),v=T.d[0*T.shape[1]+1],s=shuffle(String(v),['1','2','5'],0);
+    Q.push({q:'다음 코드의 출력은 무엇입니까?'+pc(['A = np.array([[1, 2, 3], [4, 5, 6]])','print(A.T[0, 1])']),opts:s.opts,ans:s.ans,sol:'<code>A.T</code> 의 (0, 1) 칸은 A 의 (1, 0) 칸을 가져온 것이라 <b>'+v+'</b> 입니다(§2).'});})();
+  /* 4 reshape -1 */
+  (function(){var a=mkA([12],[0,1,2,3,4,5,6,7,8,9,10,11]),r=reshapeA(a,[-1,4]),rs=shapeStr(r.shape),s=shuffle(rs,['(4, 3)','(12, 4)','오류가 난다'],3);
+    Q.push({q:'다음 코드의 출력은 무엇입니까?'+pc(['a = np.arange(12)','print(a.reshape(-1, 4).shape)']),opts:s.opts,ans:s.ans,sol:'<code>-1</code> 은 「남는 칸 수에 맞춰 알아서」입니다. 12 칸을 4 열로 담으면 12 ÷ 4 = 3 행이라 <b>'+rs+'</b> 입니다(§2).'});})();
+  /* 5 직교 */
+  (function(){var d=1*2+2*(-1),s=shuffle(d===0?'서로 직각이다(직교한다)':'?',['같은 방향이다','정확히 반대 방향이다','두 벡터의 길이가 같다'],1);
+    Q.push({q:'<code>a = np.array([1, 2])</code>, <code>b = np.array([2, -1])</code> 일 때 <code>a @ b</code> 는 '+d+' 입니다. 이 값이 알려 주는 것은 무엇입니까?',opts:s.opts,ans:s.ans,sol:'내적이 0 이면 직각입니다. 1 × 2 + 2 × (−1) = <b>'+d+'</b> 이므로 두 벡터는 서로 직교합니다(§3).'});})();
+  /* 6 solve */
+  (function(){var S=solve2(1,1,1,-1,4,2),res=printLines(vec(S,'float')).join(''),alt=printLines(vec([S[1],S[0]],'float')).join(''),alt2=printLines(vec([4,2],'float')).join(''),s=shuffle(res,[alt,alt2,'[0.5 0.5]'],0);
+    Q.push({q:'다음 코드의 출력은 무엇입니까?'+pc(['A = np.array([[1, 1], [1, -1]])','b = np.array([4, 2])','print(np.linalg.solve(A, b))']),opts:s.opts,ans:s.ans,sol:'x₁ + x₂ = 4 와 x₁ − x₂ = 2 를 더하면 2x₁ = 6 이라 x₁ = 3, x₂ = 1 입니다. 해는 실수 배열이라 <b>'+res+'</b> 로 찍힙니다. 검산으로 <code>A @ x</code> 를 구하면 1 × '+S[0]+' + 1 × '+S[1]+' = '+(S[0]+S[1])+', 1 × '+S[0]+' − 1 × '+S[1]+' = '+(S[0]-S[1])+' 이라 b = [4, 2] 와 같습니다(§4).'});})();
+  /* 7 행렬식 */
+  (function(){var D=2*2-4*1,s=shuffle('행렬식이 '+D+' 이라 역행렬이 없다',['행렬식이 4 이고 역행렬은 [[1, −2], [−0.5, 1]] 이다','행렬식이 8 이라 역행렬이 있다','행렬식이 −4 이라 solve 가 항상 해를 하나 낸다'],0);
+    Q.push({q:'<code>A = np.array([[2, 4], [1, 2]])</code> 의 행렬식 ps − qr 를 손으로 계산하면 무엇이고, 어떤 뜻입니까?',opts:s.opts,ans:s.ans,sol:'2 × 2 − 4 × 1 = <b>'+D+'</b> 입니다. 행렬식이 0 이면 나눌 수 없어 역행렬이 없는 특이행렬입니다(§4).'});})();
+  /* 8 고유값 */
+  (function(){var Mv=[3*1+0*0,0*1+1*0],s=shuffle('고유벡터이고 고유값은 '+Mv[0],['고유벡터가 아니다. 방향이 바뀌었다','고유벡터이고 고유값은 1 이다','고유벡터이지만 고유값은 구할 수 없다'],2);
+    Q.push({q:'<code>M = np.array([[3, 0], [0, 1]])</code>, <code>v = np.array([1, 0])</code> 일 때 <code>M @ v</code> 는 <code>['+Mv[0]+' '+Mv[1]+']</code> 입니다. v 에 대해 옳은 설명은 무엇입니까?',opts:s.opts,ans:s.ans,sol:'<code>M @ v</code> = (3, 0) = 3 × (1, 0) 이라 방향은 그대로이고 길이만 3 배입니다. 곧 v 는 <b>고유값 '+Mv[0]+'</b> 의 고유벡터입니다(§5).'});})();
+  /* 9 arccos nan */
+  (function(){var S=dotStats(2,3,2,3),isNan=Number.isNaN(S.ang),s=shuffle(isNan?'nan':'0.0',['0.0 이 아닌 작은 양수','1.0000000000000002','오류가 나서 멈춘다'],0);
+    Q.push({q:'§3 의 <code>a = np.array([2, 3])</code> 로 <code>cos = (a @ a) / (np.linalg.norm(a) * np.linalg.norm(a))</code> 를 구하면 <code>1.0000000000000002</code> 입니다. 이 값을 <code>np.arccos(cos)</code> 에 넣으면 무엇이 나옵니까?',opts:s.opts,ans:s.ans,sol:'<code>np.arccos</code> 는 −1 에서 1 사이만 받습니다. 1 을 아주 조금 넘은 값이라 오류로 멈추지 않고 <b>nan</b> 을 돌려주고 경고문만 냅니다. <code>np.clip(cos, -1, 1)</code> 로 눌러 주면 해결됩니다(§3).'});})();
+  /* 10 모양 오류 고치기 */
+  (function(){var n=4,m=3,wr='('+n+', '+m+')',xr='('+n+',)',res='('+m+',)',s=shuffle('<code>x @ W</code>',['<code>W.reshape('+m+', '+n+') @ x</code>','<code>x.reshape('+n+', 1) @ W</code>','<code>np.dot(W, x)</code>'],0);
+    Q.push({q:'<code>x</code> 의 모양이 '+xr+' 이고 <code>W</code> 의 모양이 '+wr+' 입니다. 입력 '+n+' 개를 출력 '+m+' 개로 보내려고 <code>W @ x</code> 를 썼더니 모양이 맞지 않는다는 <code>ValueError</code> 가 났습니다. 값까지 올바른 수정은 무엇입니까?',opts:s.opts,ans:s.ans,sol:'<code>W @ x</code> 는 안쪽이 '+m+' 와 '+n+' 로 달라 오류입니다. 입력을 왼쪽에 놓으면 <code>x @ W</code> 의 안쪽이 '+n+' 과 '+n+' 으로 맞고 결과 모양은 <b>'+res+'</b> 입니다. <code>W.T @ x</code> 로 써도 같은 값입니다. <code>W.reshape('+m+', '+n+')</code> 은 모양만 맞출 뿐 칸의 값이 다른 자리로 가서 오류 없이 틀린 값이 나오고, <code>x.reshape('+n+', 1) @ W</code> 는 안쪽이 1 과 '+n+' 이라 다시 오류이며, <code>np.dot(W, x)</code> 는 <code>W @ x</code> 와 같은 오류입니다(§1, §2).'});})();
+  var box=$('exlist'),h='';
+  Q.forEach(function(q,qi){h+='<div class="ex" data-a="'+q.ans+'"><p><b>문제 '+(qi+1)+'.</b> '+q.q+'</p><div class="opts">';
+    q.opts.forEach(function(o,oi){h+='<label><input type="radio" name="q'+qi+'" value="'+oi+'"> '+(/[<&]/.test(o)?o:esc(o))+'</label>';});
+    h+='</div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><span>'+q.sol+'</span></details></div>';});
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);f.innerHTML=good?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';});});
+  window.PYLA_Q=Q;
+})();
+
+/* ── 배선 ── */
+out('nTerm',String(document.querySelectorAll('b.term').length));
+out('fl1',String(1*784*128).replace(/\B(?=(\d{3})+(?!\d))/g,','));
+sel1m=pickBtns('v1m',L1M.map(function(c){return c.nm;}),function(){return S1m;},function(i){S1m=i;L1draw();});
+$('s1i').addEventListener('input',L1draw);$('s1j').addEventListener('input',L1draw);
+$('rs1').addEventListener('click',function(){S1m=0;$('s1i').value=0;$('s1j').value=1;L1draw();});
+function go2(f){return function(){f();L2draw();};}
+$('p2n').addEventListener('click',go2(function(){T2.si=Math.min(T2.steps.length-1,T2.si+1);}));
+$('p2b').addEventListener('click',go2(function(){T2.si=Math.max(0,T2.si-1);}));
+$('p2z').addEventListener('click',go2(function(){T2.si=0;}));
+$('p2e').addEventListener('click',go2(function(){T2.si=T2.steps.length-1;}));
+$('c2').addEventListener('keydown',function(e){if(e.key==='ArrowRight'){T2.si=Math.min(T2.steps.length-1,T2.si+1);L2draw();e.preventDefault();}else if(e.key==='ArrowLeft'){T2.si=Math.max(0,T2.si-1);L2draw();e.preventDefault();}});
+sel2r=pickBtns('v2r',L2R.map(function(r){return 'reshape('+r.join(', ')+')';}),function(){return S2r;},function(i){S2r=i;reset2(true);L2draw();});
+$('rs2').addEventListener('click',function(){S2r=0;reset2();L2draw();});
+sel3p=pickBtns('v3p',L3N,function(){return L3cur;},function(i){$('s3x').value=L3P[i][0];$('s3y').value=L3P[i][1];L3draw();});
+$('s3x').addEventListener('input',L3draw);$('s3y').addEventListener('input',L3draw);
+$('rs3').addEventListener('click',function(){$('s3x').value=3;$('s3y').value=1;L3draw();});
+sel4p=pickBtns('v4p',L4N,function(){var v=L4get(),r=-1;L4P.forEach(function(p,i){if(p.every(function(q,t){return q===v[t];}))r=i;});return r;},function(i){L4ids.forEach(function(id,t){$(id).value=L4P[i][t];});L4draw();});
+L4ids.forEach(function(id){$(id).addEventListener('input',L4draw);});
+$('rs4').addEventListener('click',function(){L4ids.forEach(function(id,t){$(id).value=L4P[0][t];});L4draw();});
+sel5p=pickBtns('v5p',L5N,function(){var p=val('s5p'),q=val('s5q'),r=val('s5r'),k=-1;L5P.forEach(function(m,i){if(m[0]===p&&m[1]===q&&m[2]===r)k=i;});return k;},function(i){$('s5p').value=L5P[i][0];$('s5q').value=L5P[i][1];$('s5r').value=L5P[i][2];$('s5t').value=L5P[i][3];S5lock=null;L5draw();});
+['s5p','s5q','s5r'].forEach(function(id){$(id).addEventListener('input',L5draw);});
+$('s5t').addEventListener('input',function(){S5lock=null;L5draw();});
+$('l51').addEventListener('click',function(){S5lock=0;L5draw();});$('l52').addEventListener('click',function(){S5lock=1;L5draw();});
+$('rs5').addEventListener('click',function(){$('s5p').value=2;$('s5q').value=1;$('s5r').value=2;$('s5t').value=20;S5lock=null;L5draw();});
+reset2();
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.PYLA={mat:mat,matmulA:matmulA,printLines:printLines,L2run:L2run,L2code:L2code,L2R:L2R,dotStats:dotStats,eigSym:eigSym,sys2:sys2,solve2:solve2,inv2:inv2};
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

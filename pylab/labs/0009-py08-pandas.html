@@ -1,0 +1,856 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>pandas — 표 만들기·거르기·묶기·빈칸 정제·모델 준비 · 8장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="pandas 의 DataFrame·Series, 조건 거르기, groupby, 결측치 정제, 모델 입력 X·y 만들기를 코드 한 줄씩 따라가며 배우는 파이썬 8장">
+<meta name="theme-color" content="#8a6400">
+<style>
+
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+/* 8장 추가 */
+pre.res{margin-top:-.3rem;background:#12110b;border-color:#3a3620;color:#8fe3b5}
+pre.res::before{content:"실행하면";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+.libs{grid-template-columns:repeat(3,1fr)}
+.libs.c2{grid-template-columns:repeat(2,1fr)}.libs.c3{grid-template-columns:repeat(3,1fr)}.libs.c4{grid-template-columns:repeat(4,1fr)}
+.libs button{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+@media(max-width:640px){.libs.c3,.libs.c4{grid-template-columns:repeat(2,1fr)}}
+.read{overflow-wrap:anywhere}
+.trace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem;margin:.4rem 0;border-radius:10px}
+.trace:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:720px){.trace{grid-template-columns:minmax(0,1fr)}}
+.tcode{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:.5rem 0;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.55;align-self:start}
+.tcode .ln{display:flex;gap:.6rem;padding:.04rem .7rem;white-space:pre;min-width:max-content}
+.tcode .ln .no{color:var(--soft);width:1.8em;text-align:right;flex:none}
+.tcode .ln code{font-size:inherit;overflow-wrap:normal}
+.tcode .ln.on{background:color-mix(in srgb,var(--d) 28%,transparent);box-shadow:inset 3px 0 0 var(--accent);font-weight:700}
+.tside{min-width:0;display:flex;flex-direction:column;gap:.5rem}
+.tvars{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:.55rem .7rem;font-size:.86rem}
+.tvars .vt{font-size:.78rem;font-weight:800;color:var(--soft);margin-bottom:.3rem}
+.tvars .none{color:var(--soft);margin:.2rem 0;font-size:.86rem}
+.tvars .v{margin:.25rem 0;overflow-wrap:anywhere}
+.tvars b.nm{display:inline-block;background:var(--tint);border:1px solid var(--rule);border-radius:999px;padding:0 .6rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;color:var(--ink)}
+.tvars .v.hot b.nm{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tvars pre{margin:.35rem 0 .1rem;font-size:.8rem;padding:.5rem .6rem}
+pre.tout{background:#12110b;border:1px solid #3a3620;color:#8fe3b5;border-radius:10px;margin:0;min-height:5em;font-size:.82rem;line-height:1.5}
+pre.tout::before{content:"출력 창";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 8장 · pandas</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 8장 pandas</p>
+  <h1>이름 붙은 표를 만들고, 거르고, 묶고, 빈칸을 손봐서 모델에 넘깁니다</h1>
+  <p class="goal">6장의 NumPy 배열은 숫자만 빠르게 계산했지만, 실제 자료는 이름과 숫자가 섞인 표로 옵니다. 이 장은 다섯 가지를 다룹니다. 이름과 숫자가 섞인 표를 열 이름까지 붙여 다루려면(§1), 표에서 조건에 맞는 행만 꺼내려면(§2), 도시별 합계처럼 묶어서 계산하려면(§3), 비어 있는 칸을 만났을 때 어떻게 하려면(§4), 정리한 표를 모델에 넘기려면(§5) 어떻게 할까요?</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 장 안내.</b> 코드 추적 화면(실행한 줄을 한 줄씩 따라가며 변수와 출력을 보는 화면)과 성격 표시(약속·계산 결과·경험 사실)의 뜻은 <a href="./0001-py00-intro.html#howto">0장 「이 실험실 읽는 법」</a>에 있습니다. 이 장의 추적 화면은 변수 칸에 표(DataFrame)를 요약해 보여 주고, 방금 바뀐 변수는 표의 모양까지 펼쳐 보입니다. 새 용어는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 출력은 파이썬 3.11 과 pandas 2.2.3 에서 실제로 돌린 것이며, 라이브러리 버전이 달라지면 표의 모양이 조금 다를 수 있습니다.<br>
+  <b>학습 동선.</b> 앞 편은 <a href="./0008-py07-linear-algebra.html">7장</a>(선형대수)이고, 이 장 다음은 <a href="../../python.html#scene=py9_01">9장</a>(matplotlib)입니다. 2장의 리스트·딕셔너리와 6장의 NumPy 배열(<a href="../../python.html#scene=py6_01">6장</a>)을 알고 계시면 충분합니다. 평균과 표준편차가 처음이라면 인공지능 트랙의 <a href="../../ailab/labs/0003-ai02-data.html#sec2">데이터 장 §2</a>를 먼저 읽으셔도 됩니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">이름 붙은 표(DataFrame)와 그 한 열(Series)을 만들고 들여다봅니다</td><td class="l">행 수 n, 보는 열</td></tr>
+<tr><td>§2</td><td class="l">조건으로 행을 거르고, 이름과 번호로 칸을 집습니다</td><td class="l">나이·점수 기준, 행 번호</td></tr>
+<tr><td>§3</td><td class="l">같은 값끼리 묶어서 합계·평균을 구합니다</td><td class="l">계산 방식, 첫 매출 값</td></tr>
+<tr><td>§4</td><td class="l">빈칸을 찾고, 채우거나 버립니다</td><td class="l">채우는 방법, 버리는 방법</td></tr>
+<tr><td>§5</td><td class="l">표를 입력 X 와 정답 y 로 나눠 NumPy 배열로 바꿉니다</td><td class="l">X 에 넣을 열, y 의 모양</td></tr>
+<tr><td>§6</td><td class="l">처음 물음으로 돌아와 정리하고, 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>DataFrame 과 Series — 이름 붙은 표를 다룹니다</h2>
+<div class="bridge">6장에서는 숫자를 배열에 담아 한꺼번에 계산했습니다. 이 절은 배열로는 불편한 자리, 곧 이름과 숫자가 한 표에 섞인 자료를 다룹니다.</div>
+<p>학생 두 명의 이름과 나이를 표로 만들어 NumPy 배열에 넣어 봅니다. 배열에는 한 종류의 값만 담을 수 있다는 6장의 약속을 떠올려 보세요. 이름(글자)과 나이(숫자)를 함께 담으면 어떻게 될까요? 아래는 실제로 돌려 본 결과입니다.</p>
+<pre class="static"><code>import numpy as np
+
+a = np.array([["Ann", 23], ["Bob", 31]])
+print(a)
+print(a[0, 1] + a[1, 1])</code></pre>
+<pre class="res"><code>[['Ann' '23']
+ ['Bob' '31']]
+2331</code></pre>
+<p>나이 23 과 31 이 글자로 바뀌어서, 두 나이를 더했더니 54 가 아니라 글자 두 개를 이어 붙인 <code>2331</code> 이 나왔습니다. 막힘이 둘입니다. 하나는 <b>한 배열에는 한 종류의 값만 담긴다</b>는 것이고, 다른 하나는 <b>열에 이름이 없다</b>는 것입니다. 점수가 세 번째 열이라는 사실을 <code>a[:, 2]</code> 의 2 로 직접 기억해야 합니다. 필요한 것은 <b>열마다 이름과 값의 종류를 따로 갖는 표</b>입니다.</p>
+<p>그 도구가 <b class="term">pandas</b> 라이브러리입니다. 표 하나를 <b class="term">DataFrame</b>(데이터프레임)이라 부르고, 행은 학생 한 명처럼 관찰 하나를, 열은 이름·나이·점수처럼 항목 하나를 나타냅니다. 표에서 열 하나를 꺼내면 <b class="term">Series</b>(시리즈)가 됩니다. 이름과 값의 종류가 하나씩 붙은 한 줄짜리 열입니다. 두 그릇 모두 왼쪽에 <b class="term">인덱스</b>(index)라는 행 이름표가 붙습니다. 따로 정하지 않으면 0, 1, 2 처럼 번호가 붙습니다. 열마다 값의 종류를 <b class="term">dtype</b>(data type)이라 하고, 정수는 <code>int64</code>, 소수는 <code>float64</code>, 글자는 <code>object</code> 로 나타납니다.</p>
+<p>실험 1 은 코드를 한 문장씩 실행합니다. 코드에는 표를 만들고(<code>pd.DataFrame</code>), 찍어 보고, 한 열을 꺼내고, 크기(<code>shape</code>)와 열마다의 종류(<code>dtypes</code>)와 통계 요약(<code>describe</code>)을 보는 문장이 순서대로 들어 있습니다. 표의 행 수를 슬라이더로 줄이고 늘려 보세요.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 표 만들기와 들여다보기 — 행 수 n 과 꺼낼 열을 바꿔 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>끝으로 ⏭</b> 을 눌러 출력 창을 봅니다. <code>df</code> 는 번호 0~(n−1) 이 붙은 표이고, <code>df["score"]</code> 는 같은 번호가 붙은 한 열입니다. 아래쪽 <code>Name: score, dtype: int64</code> 는 그 열의 이름과 값의 종류입니다.</li>
+      <li>꺼낼 열을 <b>name</b> 으로 바꾸면 dtype 이 <code>object</code> 로 바뀝니다. <code>df.dtypes</code> 결과의 name 줄도 같은 <code>object</code> 입니다.</li>
+      <li>슬라이더 n 을 줄이면 <code>shape</code> 의 앞 숫자와 <code>describe</code> 의 count 가 함께 바뀝니다. <code>describe</code> 에 name 열이 없는 까닭은 숫자 열만 요약하기 때문입니다.</li>
+    </ol></div>
+  <div class="trace" id="t1" tabindex="0" aria-label="왼쪽에 파이썬 코드, 오른쪽에 변수와 출력 창이 있는 코드 추적 화면. 좌우 화살표 키로 한 단계씩 이동합니다."><div class="tcode" id="t1c"></div><div class="tside"><div class="tvars" id="t1v"></div><pre class="tout" id="t1o"></pre></div></div>
+  <div class="libs c3" id="v1c" role="group" aria-label="꺼낼 열"></div>
+  <div class="ctrl"><label for="s1">표의 행 수 n</label><input type="range" id="s1" min="2" max="5" step="1" value="5"><output id="s1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+    <button type="button" id="rs1">처음 값으로 (n = 5, score)</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">슬라이더 n 은 이름·나이·점수 리스트의 앞에서 n 개만 쓰도록 2번째 문장의 리스트 길이를 바꿉니다. 열은 name·age·score 세 개로 고정입니다. 키보드로는 추적 화면에 초점을 두고 좌우 화살표를 누르면 됩니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 표는 열마다 종류가 달라도 담을 수 있고(이름은 <code>object</code>, 나이와 점수는 <code>int64</code>), 열은 이름으로 꺼냅니다. 평균·표준편차 같은 통계는 <code>describe</code> 한 문장이 여덟 줄로 보여 줍니다. 25%·50%·75% 는 값을 작은 쪽부터 줄 세웠을 때 4분의 1·절반·4분의 3 지점의 값이고, 50% 가 중앙값입니다. 위 결과 창의 <code>std</code> 는 제곱합을 n 이 아니라 n−1 로 나눈 뒤 제곱근을 씌운 값입니다. 표의 값들은 전체가 아니라 일부(표본)이고, 표본 평균을 기준으로 재면 값들이 실제보다 가깝게 모여 보이므로 n−1 로 나눠 키워 줍니다. NumPy 의 <code>np.std</code> 는 기본이 n 으로 나눠서 같은 값에도 결과가 다릅니다(1, 2, 3, 4 에서 NumPy 1.118…, pandas 1.291…). 위 결과 창의 직접 계산 줄이 pandas 와 같은 수가 나오는지 확인해 줍니다.</p>
+<p>현실에서는 표를 코드에 직접 적지 않고 파일에서 읽습니다. 파일 안의 글자를 한 줄에 표로 바꾸는 것이 <code>pd.read_csv</code> 입니다. CSV(comma-separated values)는 쉼표로 칸을 나눈 글자 파일입니다. 아래는 파일 대신 글자 두 줄을 파일처럼 읽게 해 실제로 돌린 것입니다.</p>
+<pre class="static"><code>import io
+import pandas as pd
+
+text = "name,age\nAnn,23\nBob,31\n"
+df = pd.read_csv(io.StringIO(text))
+print(df)
+print(df.dtypes)</code></pre>
+<pre class="res"><code>  name  age
+0  Ann   23
+1  Bob   31
+name    object
+age      int64
+dtype: object</code></pre>
+<p>값의 종류는 읽을 때 pandas 가 정합니다. 위에서 age 열은 정수 <code>int64</code> 로 읽혔습니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>선택과 필터 — 원하는 행과 칸만 꺼냅니다</h2>
+<div class="bridge">앞 절에서 표를 만들고 열 하나를 꺼냈습니다. 이 절은 행을 조건으로 가려내는 일과, 칸 하나를 정확히 집는 일을 합니다.</div>
+<p>나이가 어떤 값보다 많은 학생만 보고 싶다고 합니다. 2장까지의 도구로는 행마다 <code>for</code> 로 돌며 <code>if</code> 로 검사하고 맞는 행을 따로 모아야 합니다. pandas 는 이 일을 두 걸음으로 줄입니다. 첫째, 열 전체에 비교를 한 번 적용하면 행마다 맞는지 틀린지가 <code>True</code>/<code>False</code> 로 나옵니다. 이 열을 <b class="term">불리언 마스크</b>(boolean mask)라 부릅니다. 둘째, 표에 이 마스크를 넣으면 <code>True</code> 인 행만 남습니다. 같은 <code>df[ ]</code> 라도 대괄호 안에 무엇을 넣느냐로 뜻이 갈립니다. 열 이름 하나를 넣으면 그 열(Series), 이름 리스트를 넣으면 그 열들의 표, 참/거짓 열을 넣으면 행 거르기입니다. 비교 결과는 새로 만들어진 한 열이어서, 표와 같은 인덱스가 붙은 채 나옵니다.</p>
+<p>조건이 둘이면 <code>&amp;</code>(그리고)나 <code>|</code>(또는)로 잇는데, 각 조건을 꼭 괄호로 감싸야 합니다. 파이썬에서 <code>&amp;</code> 가 <code>&gt;</code> 보다 먼저 계산되기 때문입니다. 괄호를 빼면 어떻게 되는지 아래가 실제로 돌려 본 결과입니다.</p>
+<pre class="static"><code>import pandas as pd
+
+df = pd.DataFrame({"age": [23, 31, 27, 45, 29], "score": [88, 72, 95, 60, 81]})
+try:
+    df[df["age"] &gt; 30 &amp; df["score"] &gt; 70]
+except ValueError as e:
+    print(type(e).__name__)
+print(df[(df["age"] &gt; 30) &amp; (df["score"] &gt; 70)])</code></pre>
+<pre class="res"><code>ValueError
+   age  score
+1   31     72</code></pre>
+<p>칸 하나를 집는 방법도 둘입니다. <b class="term">.loc</b> 는 <b>이름(라벨)</b>으로 집고, <b class="term">.iloc</b> 는 <b>위치 번호</b>(0 부터 센 순서)로 집습니다. 기본 표에서는 인덱스가 0, 1, 2 번호라서 두 방법이 같은 칸을 가리킵니다. 그러면 왜 이름이 둘일까요? 인덱스를 학생 이름으로 바꾸면 이름과 위치 번호가 갈라집니다. 실험 2 의 둘째 방식에서 이것을 확인합니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 거르기와 집기 — 기준값과 행 번호를 바꿔 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>조건으로 거르기</b> 에서 끝으로 가서, <code>mask</code> 의 True 가 <code>df[mask]</code> 에 남은 행과 같은 행인지 봅니다. 나이 기준 슬라이더를 올리면 True 가 줄어들고, 점수 기준까지 함께 쓴 <code>df[both]</code> 는 그보다 같거나 적게 남습니다.</li>
+      <li><b>이름과 번호로 집기</b> 에서 행 번호를 바꿉니다. 첫 두 줄(<code>df.loc</code>, <code>df.iloc</code>)은 번호로 집어 같은 칸이 나오고, <code>set_index("name")</code> 뒤에는 이름으로 집는 <code>.loc</code> 와 번호로 집는 <code>.iloc</code> 가 다른 방식이 됩니다.</li>
+      <li>결과 창의 마지막 줄은 이름 인덱스 표에 번호를 <code>.loc</code> 로 넣으면 어떻게 되는지를 보여 줍니다.</li>
+    </ol></div>
+  <div class="libs c2" id="v2m" role="group" aria-label="방식"></div>
+  <div class="trace" id="t2" tabindex="0" aria-label="왼쪽에 파이썬 코드, 오른쪽에 변수와 출력 창이 있는 코드 추적 화면."><div class="tcode" id="t2c"></div><div class="tside"><div class="tvars" id="t2v"></div><pre class="tout" id="t2o"></pre></div></div>
+  <div class="ctrl"><label for="s2a">나이 기준 (age &gt; ?)</label><input type="range" id="s2a" min="20" max="45" step="1" value="30"><output id="s2ao"></output></div>
+  <div class="ctrl"><label for="s2b">점수 기준 (score &gt; ?)</label><input type="range" id="s2b" min="60" max="95" step="1" value="70"><output id="s2bo"></output></div>
+  <div class="ctrl"><label for="s2k">행 번호 k</label><input type="range" id="s2k" min="0" max="4" step="1" value="1"><output id="s2ko"></output></div>
+  <div class="btns">
+    <button type="button" id="p2b">◂ 이전</button>
+    <button type="button" id="p2n">다음 ▸</button>
+    <button type="button" id="p2z">⏮ 처음으로</button>
+    <button type="button" id="p2e">끝으로 ⏭</button>
+    <button type="button" id="rs2">처음 값으로 (30, 70, k = 1)</button>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">나이·점수 기준 슬라이더는 「조건으로 거르기」에서, 행 번호 슬라이더는 「이름과 번호로 집기」에서 코드에 들어갑니다. 쓰이지 않는 방식에서는 값이 바뀌어도 코드가 그대로입니다. 표의 자료는 §1 의 다섯 명으로 고정입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 조건은 행마다 따로 따지는 반복 없이 열 전체에 한 번에 적용되고, 결과는 같은 인덱스를 가진 불리언 마스크입니다. 인덱스가 기본 번호일 때는 <code>.loc</code> 와 <code>.iloc</code> 가 같아 보이지만 이름 인덱스에서는 갈립니다. 이름 인덱스인 표에서 번호를 <code>.loc</code> 에 넣은 결과를 실제로 돌려 보면 다음과 같습니다.</p>
+<pre class="static"><code>import pandas as pd
+
+df = pd.DataFrame({"name": ["Ann", "Bob", "Cho"], "score": [88, 72, 95]})
+df2 = df.set_index("name")
+try:
+    df2.loc[1, "score"]
+except KeyError as e:
+    print(type(e).__name__, e)
+print(df2.loc["Bob", "score"], df2.iloc[1, 0])</code></pre>
+<pre class="res"><code>KeyError 1
+72 72</code></pre>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>groupby — 같은 값끼리 묶어서 계산합니다</h2>
+<div class="bridge">앞 절은 행을 골라냈습니다. 이 절은 행을 값에 따라 묶은 뒤 묶음마다 하나의 수를 계산합니다.</div>
+<p>도시별 매출 합계를 구한다고 합니다. 2장의 딕셔너리와 <code>for</code> 로는 도시를 열쇠로 하는 딕셔너리를 만들어 하나씩 더하면 됩니다. 아래가 실제로 돌려 본 손으로 쓴 방식입니다. 코드에 처음 보이는 두 도구는 먼저 뜻을 적어 둡니다. <code>zip(cities, amounts)</code> 는 두 리스트를 같은 위치끼리 짝지어 한 쌍씩 꺼내 줍니다(첫 바퀴는 Seoul 과 30). <code>total.get(city, 0)</code> 은 딕셔너리에서 그 열쇠의 값을 꺼내되, 아직 열쇠가 없으면 오류 대신 0 을 돌려줍니다. 그래서 처음 만난 도시도 0 에서부터 더해 갑니다.</p>
+<pre class="static"><code>cities = ["Seoul", "Busan", "Seoul", "Busan", "Seoul", "Busan"]
+amounts = [30, 20, 50, 10, 40, 24]
+total = {}
+for city, amount in zip(cities, amounts):
+    total[city] = total.get(city, 0) + amount
+print(total)</code></pre>
+<pre class="res"><code>{'Seoul': 120, 'Busan': 54}</code></pre>
+<p>이 코드는 돌아가지만 합계가 아니라 평균이나 개수가 필요할 때마다 반복문을 새로 써야 합니다. 필요한 것은 <b>묶는 일</b>과 <b>묶음마다 계산하는 일</b>을 따로 말하는 방법입니다. pandas 는 이것을 <code>groupby</code> 로 합니다. 같은 값을 가진 행끼리 묶고(<b>쪼개기 split</b>), 묶음마다 계산을 적용하고(<b>적용 apply</b>), 결과를 한 표로 모읍니다(<b>합치기 combine</b>). 이 세 걸음을 <b class="term">split-apply-combine</b> 패턴이라 부릅니다. 묶음마다 하나의 수로 줄이는 계산(합계·평균·개수·최댓값)을 <b class="term">집계</b>(aggregation)라 하고, 계산만 바꾸면 같은 틀로 모두 구합니다.</p>
+<p>실험 3 에서 계산을 바꿔 보세요. 합계 대신 평균, 개수, 최댓값을 골라도 <code>df.groupby("city")["sales"]</code> 까지는 그대로이고 끝의 점 뒤만 바뀝니다. 묶음 자체가 어떻게 나뉘는지는 결과 창에 따로 풀어 적습니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 도시별로 묶어 계산하기 — 계산 방식과 첫 매출을 바꿔 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>.sum()</b> 으로 끝까지 가서, 결과 창의 「묶음」 줄에서 도시마다 어떤 매출이 모였는지 봅니다. 그 합이 <code>groupby</code> 결과와 같은지 두 방식(반복문 합산과 groupby)을 비교합니다.</li>
+      <li>계산을 <b>.mean()</b>, <b>.count()</b>, <b>.max()</b> 로 바꿔 같은 묶음에서 결과가 어떻게 달라지는지 봅니다. 평균은 소수(<code>float64</code>)로, 개수는 정수로 나옵니다.</li>
+      <li>첫 매출 슬라이더를 움직이면 Seoul 묶음의 값이 바뀌고, 합계·평균이 함께 바뀝니다. Busan 묶음은 그대로입니다.</li>
+      <li><b>.agg(["sum","mean"])</b> 은 두 계산을 한 표로 모으고, <b>.sum().reset_index()</b> 는 도시를 인덱스에서 열로 되돌립니다.</li>
+    </ol></div>
+  <div class="libs c3" id="v3a" role="group" aria-label="계산 방식"></div>
+  <div class="trace" id="t3" tabindex="0" aria-label="왼쪽에 파이썬 코드, 오른쪽에 변수와 출력 창이 있는 코드 추적 화면."><div class="tcode" id="t3c"></div><div class="tside"><div class="tvars" id="t3v"></div><pre class="tout" id="t3o"></pre></div></div>
+  <div class="ctrl"><label for="s3">첫 매출 값 (Seoul 첫 행)</label><input type="range" id="s3" min="0" max="100" step="1" value="30"><output id="s3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3b">◂ 이전</button>
+    <button type="button" id="p3n">다음 ▸</button>
+    <button type="button" id="p3z">⏮ 처음으로</button>
+    <button type="button" id="p3e">끝으로 ⏭</button>
+    <button type="button" id="rs3">처음 값으로 (.sum(), 30)</button>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">표는 6행(Seoul 3행, Busan 3행)으로 고정이고, 슬라이더는 첫 행(Seoul)의 매출 값만 바꿉니다. 「묶음」 줄의 값은 결과 창이 아니라 표의 열에서 직접 모은 것입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. <code>groupby</code> 의 결과는 묶은 열(city)이 <b>열이 아니라 인덱스</b>로 들어가고, 키는 정렬되어 Busan 이 앞에 옵니다. 위 손으로 쓴 딕셔너리는 처음 나온 순서(Seoul 이 앞)를 지켰으니 순서가 다릅니다. 인덱스에 들어간 도시를 다시 열로 쓰고 싶으면 <code>reset_index()</code> 를 붙입니다. 엑셀의 피벗 테이블을 코드 한 줄로 쓰는 셈입니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>결측치 정제 — 비어 있는 칸을 만났을 때</h2>
+<div class="bridge">앞 절까지의 표에는 빈칸이 없었습니다. 이 절은 현실의 표에 흔한 빈칸을 찾아서 채우거나 버립니다.</div>
+<p>설문에서 나이를 답하지 않았거나 센서가 값을 못 읽은 칸이 있다고 합니다. 값이 없다는 사실을 표에 어떻게 적을까요? 숫자 0 으로 적으면 0 살인 사람이 되어 버리므로 평균이 틀어집니다. 그래서 pandas 는 이런 칸을 <b class="term">결측치</b>(missing value)라 부르고, <b class="term">NaN</b>(Not a Number, 숫자 아님)이라는 특별한 값으로 적습니다. 파이썬의 <code>None</code> 을 숫자 열에 넣어도 NaN 이 됩니다. NaN 은 정수 열에 담을 수 없는 값이어서, NaN 이 하나라도 낀 정수 열은 <code>float64</code> 로 바뀌고 23 이 <code>23.0</code> 으로 찍힙니다. NaN 은 자기 자신과도 같지 않아서 <code>==</code> 로 찾을 수 없고, 전용 도구로 찾아야 합니다.</p>
+<pre class="static"><code>import pandas as pd
+
+x = float("nan")
+print(x == x)
+print(pd.isna(x))</code></pre>
+<pre class="res"><code>False
+True</code></pre>
+<p>이제 계산 쪽 막힘입니다. 6장에서는 NaN 이 낀 배열의 합계가 NaN 이 되었습니다. 그렇다면 빈칸이 있는 열은 평균을 내기 전에 먼저 다 지워야 할까요? 그렇지 않습니다. pandas 의 Series 는 합계·평균·표준편차를 구할 때 빈칸을 기본으로 건너뜁니다. 이 약속의 이름이 <b class="term">skipna</b>(skip NaN, NaN 건너뛰기)이고 기본값이 켜짐입니다. 같은 값을 <code>.values</code> 로 NumPy 배열에 옮기면 이 건너뛰기가 사라져 6장과 같이 NaN 이 나옵니다. 아래는 실험 4 의 age 열로 실제로 돌려 본 결과입니다.</p>
+<pre class="static"><code>import pandas as pd
+
+age = pd.Series([23, None, 27, 45, None])
+print(age.sum())
+print(age.mean())
+print(age.values.sum())
+print(age.sum(skipna=False))</code></pre>
+<pre class="res"><code>95.0
+31.666666666666668
+nan
+nan</code></pre>
+<p>빈칸 둘을 뺀 세 값 23, 27, 45 로 합 95.0 과 평균 31.67 이 나온 것입니다. 건너뛰기를 끄고 싶으면 <code>skipna=False</code> 를 줍니다. 실험 4 의 평균·표준편차도 모두 이 건너뛰기 위에서 계산된 값입니다.</p>
+<p>처리하는 순서는 늘 같습니다. 1) <code>isna()</code> 로 어디가 비었는지 찾고(<code>.sum()</code> 을 붙이면 열마다 개수), 2) 채우거나(<b class="term">대체</b> imputation, <code>fillna</code>) 3) 빈칸이 있는 행을 버립니다(<code>dropna</code>). 어느 쪽이 좋은지는 상황에 따라 다르고, 실험 4 는 둘의 결과를 나란히 보여 줍니다. 채울 때 평균을 쓰면 빈칸이 평균이라는 가운데 값으로 채워지므로 값들이 퍼진 정도(표준편차)가 줄어드는 부작용이 있습니다. 이것이 실제로 얼마나 줄어드는지 결과 창에서 숫자로 확인합니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 빈칸 채우기와 버리기 — 채우는 방법과 버리는 방법을 바꿔 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>끝으로 가서 <code>df.isna().sum()</code> 의 개수(age 둘, score 하나)를 봅니다. 결과 창의 직접 센 값과 같은지 확인합니다.</li>
+      <li>채우는 방법을 <b>평균 → 중앙값 → 0 → 앞 값 복사(ffill)</b> 로 바꿔 보며 <code>filled</code> 가 어떻게 달라지는지, 그리고 채운 뒤 표준편차가 줄었는지 늘었는지를 결과 창에서 봅니다.</li>
+      <li>버리는 방법을 바꾸면 <code>clean</code> 에 남는 행이 달라집니다. 기본 <code>dropna()</code> 는 어느 열이든 빈칸이 하나라도 있으면 버리고, <code>subset=["age"]</code> 는 age 만 보고, <code>how="all"</code> 은 모든 칸이 비어야 버립니다.</li>
+    </ol></div>
+  <div class="libs c4" id="v4f" role="group" aria-label="채우는 방법"></div>
+  <div class="libs c3" id="v4d" role="group" aria-label="버리는 방법"></div>
+  <div class="trace" id="t4" tabindex="0" aria-label="왼쪽에 파이썬 코드, 오른쪽에 변수와 출력 창이 있는 코드 추적 화면."><div class="tcode" id="t4c"></div><div class="tside"><div class="tvars" id="t4v"></div><pre class="tout" id="t4o"></pre></div></div>
+  <div class="btns">
+    <button type="button" id="p4b">◂ 이전</button>
+    <button type="button" id="p4n">다음 ▸</button>
+    <button type="button" id="p4z">⏮ 처음으로</button>
+    <button type="button" id="p4e">끝으로 ⏭</button>
+    <button type="button" id="rs4">처음 값으로 (평균, dropna())</button>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">표의 자료(age 의 둘째·다섯째, score 의 셋째가 빈칸)는 고정입니다. 채우는 방법은 age 열에만 적용하고, 버리는 방법은 표 전체에 적용합니다. 표준편차는 빈칸을 뺀 값들로 계산합니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 빈칸은 먼저 개수를 세어 본 뒤에 처리합니다. 평균이나 중앙값으로 채우면 행이 보존되지만 표준편차가 달라지고(평균으로 채우면 줄어듭니다), 0 으로 채우면 나이가 0 살인 값이 섞여 평균이 틀어집니다. 버리면 값은 정직하게 남지만 행이 줄어듭니다. 이 표에서는 다섯 행 중 <b id="n4d"></b> 행만 남아서, 자료가 적을 때는 버리는 쪽이 비쌉니다. 정답은 자료에 따라 다르지만, 처음 고를 때의 순서는 있습니다. 1) 빈칸이 왜 생겼는지부터 봅니다. 답을 안 한 것인지, 센서가 못 읽은 것인지에 따라 그 빈칸이 뜻하는 바가 다릅니다. 2) 빈칸이 적고 그 행을 잃어도 괜찮으면 버립니다. 3) 행이 아까우면 채우는데, 숫자 열은 평균 또는 중앙값으로 채웁니다(극단값이 있으면 평균이 끌려가므로 중앙값). 4) 시간 순서로 쌓인 열은 직전 값 복사(ffill)가 자연스럽습니다. 5) 0 은 0 이 진짜 값일 때만 씁니다. 평균으로 채운 나이가 31.666667 처럼 소수가 되는 것은 평균이 정수일 필요가 없기 때문이고, 정수로 맞추고 싶으면 <code>round</code> 를 따로 씁니다. 어느 쪽이든 <b>무엇을 했는지를 코드에 남겨 두는 것</b>이 중요합니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>머신러닝 준비 — 표를 입력 X 와 정답 y 로 나눕니다</h2>
+<div class="bridge">앞 절까지 표를 읽고 거르고 묶고 정제했습니다. 이 절은 정리된 표를 모델이 받는 모양으로 바꾸는 마지막 걸음입니다.</div>
+<p>공부 시간·수면 시간과 합격 여부가 한 표에 있고, 합격 여부를 맞히는 모델을 만든다고 합니다. 표 전체를 모델에 그대로 넘기면 안 됩니다. 모델이 알아야 하는 것은 <b>입력</b>(공부 시간·수면 시간)과 <b>맞혀야 하는 값</b>(합격 여부)이 어느 열인지입니다. 그래서 표를 둘로 가릅니다. 입력이 되는 열들을 <b class="term">특징</b>(feature)이라 하고 대문자 <b>X</b> 에 담습니다. 맞혀야 하는 값을 <b class="term">정답</b>(target 또는 label)이라 하고 소문자 <b>y</b> 에 담습니다. 관례입니다. X 는 열이 여러 개일 수 있어서 표(행×열, 2차원)이고, y 는 열 하나(1차원)입니다.</p>
+<p>또 하나, 모델은 안에서 6장의 NumPy 배열로 계산합니다. scikit-learn 은 표(DataFrame)를 그대로 받아도 스스로 배열로 바꿔 쓰므로, <code>df[["hours", "sleep"]]</code> 를 <code>fit</code> 에 그대로 넣어도 같은 결과가 나옵니다. 다만 그러면 열 이름을 기억해 두었다가, 나중에 이름 없는 리스트를 <code>predict</code> 에 넣을 때 경고를 냅니다. 이 장은 모델에 무엇이 들어가는지 눈에 보이게 하려고 먼저 표를 배열로 바꿉니다. 그 문장이 <code>.values</code>(또는 <code>.to_numpy()</code>)입니다. 배열이 되면 열 이름과 인덱스는 사라지고 숫자만 남아서, 어느 열이 어느 자리인지는 순서로만 알 수 있습니다. 그러니 <code>predict</code> 에 넣을 때도 hours, sleep 순서를 지켜야 합니다. 실험 5 에서 X 에 넣을 열과 y 를 뽑는 모양을 바꿔 보세요. 열 이름을 리스트로 감싸 <code>df[["hours", "sleep"]]</code> 처럼 대괄호를 두 겹으로 쓰면 표(2차원)가 나오고, 하나만 쓴 <code>df["pass"]</code> 는 한 열(1차원)이 나옵니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · X 와 y 로 나누기 — X 에 넣을 열과 y 의 모양을 바꿔 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값에서 끝으로 가서 <code>X.shape</code> 가 (5, 2) 이고 <code>y.shape</code> 가 (5,) 인지 봅니다. 마지막 두 줄은 <code>.values</code> 로 얻은 순수한 숫자 배열입니다.</li>
+      <li>X 의 열을 <b>hours 만</b> 으로 바꾸면 <code>X.shape</code> 가 (5, 1) 이 됩니다. 열이 하나여도 X 는 2차원입니다.</li>
+      <li>y 를 <b>df[["pass"]]</b> 로 바꾸면 <code>y.shape</code> 가 (5, 1) 이 되고 <code>y.values</code> 에 대괄호가 한 겹 더 생깁니다. 1차원 한 줄이 아니라 열 하나짜리 2차원 표입니다.</li>
+    </ol></div>
+  <div class="libs c3" id="v5x" role="group" aria-label="X 에 넣을 열"></div>
+  <div class="libs c2" id="v5y" role="group" aria-label="y 의 모양"></div>
+  <div class="trace" id="t5" tabindex="0" aria-label="왼쪽에 파이썬 코드, 오른쪽에 변수와 출력 창이 있는 코드 추적 화면."><div class="tcode" id="t5c"></div><div class="tside"><div class="tvars" id="t5v"></div><pre class="tout" id="t5o"></pre></div></div>
+  <div class="btns">
+    <button type="button" id="p5b">◂ 이전</button>
+    <button type="button" id="p5n">다음 ▸</button>
+    <button type="button" id="p5z">⏮ 처음으로</button>
+    <button type="button" id="p5e">끝으로 ⏭</button>
+    <button type="button" id="rs5">처음 값으로 (hours·sleep, y 한 열)</button>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">표는 다섯 명의 hours·sleep·pass 로 고정입니다. 정답 열 pass 는 X 에 넣지 않습니다. X 에 정답을 넣으면 모델이 답을 보고 푸는 셈이 되기 때문입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. X 는 행×열 2차원 배열로, y 는 한 줄 1차원 배열로 만들어 둡니다. 이 약속을 지키면 scikit-learn(파이썬의 대표적인 머신러닝 라이브러리)의 모델 대부분이 <code>model.fit(X, y)</code> 한 줄로 학습합니다. 아래는 이 표로 결정 트리 분류기를 실제로 학습시켜 돌려 본 결과입니다. 결정 트리가 무엇인지는 인공지능 트랙에서 다루고, 여기서는 X 와 y 를 받는 모양만 봅니다.</p>
+<pre class="static"><code>import pandas as pd
+from sklearn.tree import DecisionTreeClassifier
+
+df = pd.DataFrame({
+    "hours": [5, 2, 8, 1, 6],
+    "sleep": [7, 5, 8, 4, 6],
+    "pass": [1, 0, 1, 0, 1],
+})
+X = df[["hours", "sleep"]].values
+y = df["pass"].values
+model = DecisionTreeClassifier(random_state=0)
+model.fit(X, y)
+print(model.predict([[7, 6], [1, 5]]))
+print(model.score(X, y))</code></pre>
+<pre class="res"><code>[1 0]
+1.0</code></pre>
+<p>코드에서 처음 보이는 두 가지입니다. <code>random_state=0</code> 은 결정 트리가 여러 후보 중 하나를 고를 때 쓰는 난수의 시작값을 0 으로 고정해, 돌릴 때마다 같은 결과가 나오게 합니다. <code>model.score(X, y)</code> 는 모델이 X 로 예측한 값이 y 와 같은 비율입니다. 1.0 은 다섯 개를 모두 맞혔다는 뜻입니다. 다만 학습에 쓴 바로 그 자료로 다시 채점한 것이어서 좋은 모델이라는 증거가 아니라 외운 것을 확인한 수일 뿐입니다. 새 자료로 채점하는 방법은 인공지능 트랙에서 다룹니다.</p>
+<p>같은 모델에 X 대신 1차원 한 열(<code>df["hours"].values</code>)을 넘기면 모양이 맞지 않아 오류가 납니다. X 는 열이 하나여도 2차원이어야 한다는 약속의 이유입니다.</p>
+<pre class="static"><code>import pandas as pd
+from sklearn.tree import DecisionTreeClassifier
+
+df = pd.DataFrame({"hours": [5, 2, 8, 1, 6], "pass": [1, 0, 1, 0, 1]})
+model = DecisionTreeClassifier(random_state=0)
+try:
+    model.fit(df["hours"].values, df["pass"].values)
+except ValueError as e:
+    print(type(e).__name__)</code></pre>
+<pre class="res"><code>ValueError</code></pre>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>정리와 연습</h2>
+<p>처음의 물음에 답합니다. <b>이름과 숫자가 섞인 표를 다루려면?</b> pandas 의 DataFrame 으로 열마다 이름과 종류를 두고, 열 하나는 Series 로 꺼냅니다(§1). <b>조건에 맞는 행만 꺼내려면?</b> 열 전체에 비교를 적용해 불리언 마스크를 만들고 표에 넣습니다. 칸 하나는 이름이면 <code>.loc</code>, 번호면 <code>.iloc</code> 입니다(§2). <b>묶어서 계산하려면?</b> <code>groupby</code> 로 쪼개고 집계하고 합칩니다(§3). <b>빈칸이 있으면?</b> 먼저 <code>isna</code> 로 세고, <code>fillna</code> 로 채우거나 <code>dropna</code> 로 버립니다(§4). <b>모델에 넘기려면?</b> 입력 X 와 정답 y 로 나누고 <code>.values</code> 로 NumPy 배열이 되게 합니다(§5).</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 본 것</th><th>성격</th><th class="l">뜻</th></tr>
+<tr><td class="l">NumPy 배열에 이름과 숫자를 섞으면 숫자가 글자로 바뀐다</td><td><span class="chip">계산 결과</span></td><td class="l">§1 에서 돌려 확인한 출력</td></tr>
+<tr><td class="l">DataFrame 의 열마다 dtype 이 따로 있고, 한 열을 꺼내면 Series 가 된다</td><td><span class="chip">약속</span></td><td class="l">pandas 의 방식(실험 1 의 <code>dtypes</code> 로 확인)</td></tr>
+<tr><td class="l"><code>describe</code> 의 <code>std</code> 는 제곱합을 n−1 로 나눈다</td><td><span class="chip">약속</span></td><td class="l">pandas 의 기본값. 실험 1 에서 직접 계산과 비교</td></tr>
+<tr><td class="l">조건 비교는 행마다 True/False 를 만들고, 표에 넣으면 True 인 행만 남는다</td><td><span class="chip">약속</span></td><td class="l">실험 2 에서 마스크와 결과 행을 비교</td></tr>
+<tr><td class="l">조건 둘을 이을 때 각 조건은 괄호로 감싸야 한다</td><td><span class="chip">약속</span></td><td class="l">파이썬 연산 순서 때문(§2 에서 오류를 돌려 확인)</td></tr>
+<tr><td class="l"><code>.loc</code> 는 이름, <code>.iloc</code> 는 위치 번호로 집는다</td><td><span class="chip">약속</span></td><td class="l">이름 인덱스에서 갈린다(실험 2)</td></tr>
+<tr><td class="l"><code>groupby</code> 의 결과는 묶은 열이 인덱스가 되고 키가 정렬된다</td><td><span class="chip">약속</span></td><td class="l">실험 3 의 출력으로 확인</td></tr>
+<tr><td class="l">NaN 이 낀 정수 열은 <code>float64</code> 가 된다</td><td><span class="chip">약속</span></td><td class="l">실험 4 에서 23 이 23.0 으로 찍힘</td></tr>
+<tr><td class="l">평균으로 채우면 표준편차가 줄어든다</td><td><span class="chip">계산 결과</span></td><td class="l">이 표(age 열)에서의 값이며, 자료에 따라 줄어드는 정도는 다름(실험 4)</td></tr>
+<tr><td class="l">X 는 2차원, y 는 1차원으로 만들어 <code>fit(X, y)</code> 에 넘긴다</td><td><span class="chip">약속</span></td><td class="l">scikit-learn 의 관례(§5 에서 1차원 X 가 오류가 나는 것을 확인)</td></tr>
+</table></div>
+<p>이 장이 다음 장으로 넘기는 것은 표를 그림으로 보는 일입니다. 정리한 표의 값이 어떻게 흩어져 있는지, 묶음마다 어떻게 다른지를 그래프로 그리는 matplotlib 은 <a href="../../python.html#scene=py9_01">9장</a>에서 다룹니다.</p>
+
+<h3>연습</h3>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+<div id="exlist"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0008-py07-linear-algebra.html">← 이전 (7장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../python.html#scene=py9_01">다음 (9장) →</a></nav>
+
+</main>
+
+<script>
+/* 파이썬 실험실 8장 — 화면의 표·숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+/* ── 작은 pandas: 표(DataFrame)·열(Series) 을 실제로 계산하고, pandas 의 print 글자 모양으로 찍는다 ── */
+function isInt(x){return typeof x==='number'&&isFinite(x)&&Math.floor(x)===x;}
+function inferDt(vals){var hs=false,hb=false,hn=false,ai=true,hnull=false;
+  vals.forEach(function(v){if(v===null||v===undefined)hnull=true;else if(typeof v==='string')hs=true;else if(typeof v==='boolean')hb=true;else{hn=true;if(!isInt(v))ai=false;}});
+  if(hs)return 'object';if(hb&&!hn&&!hnull)return 'bool';
+  if(hn||hnull)return (hnull||!ai)?'float64':'int64';
+  return 'object';}
+function mkS(vals,name,idx,dt,idxName){return {v:vals.slice(),name:(name===undefined?null:name),idx:idx||vals.map(function(_,i){return i;}),dt:dt||inferDt(vals),idxName:idxName||null};}
+function mkDF(dict,idx){var names=Object.keys(dict),n=dict[names[0]].length;
+  return {names:names,cols:names.map(function(k){return {dt:inferDt(dict[k]),v:dict[k].slice()};}),idx:idx||dict[names[0]].map(function(_,i){return i;}),idxName:null,n:n};}
+function colOf(df,nm){var i=df.names.indexOf(nm);if(i<0)throw new Error('KeyError '+nm);return df.cols[i];}
+function sCol(df,nm){var c=colOf(df,nm);return mkS(c.v,nm,df.idx,c.dt,df.idxName);}
+function subCols(df,nms){var d={names:nms.slice(),cols:nms.map(function(k){var c=colOf(df,k);return {dt:c.dt,v:c.v.slice()};}),idx:df.idx.slice(),idxName:df.idxName,n:df.n};return d;}
+function pyFloat(x){if(x===null||isNaN(x))return 'nan';if(Number.isInteger(x))return x.toFixed(1);return String(x);}
+function padL(s,w){s=String(s);while(s.length<w)s=' '+s;return s;}
+function padR(s,w){s=String(s);while(s.length<w)s+=' ';return s;}
+function fmtFloats(vals){var strs=vals.map(function(x){return (x===null||isNaN(x))?null:((x<0?'':' ')+x.toFixed(6));});
+  var ok=strs.filter(function(s){return s!==null;});
+  while(ok.length&&ok.every(function(s){return s.slice(-1)==='0'&&/\.\d\d/.test(s);})){ok=ok.map(function(s){return s.slice(0,-1);});strs=strs.map(function(s){return s===null?null:s.slice(0,-1);});}
+  return strs.map(function(s){return s===null?' NaN':s;});}
+function cellStrs(dt,vals){
+  if(dt==='float64')return fmtFloats(vals);
+  if(dt==='int64')return vals.map(function(v){return (v<0?'':' ')+v;});
+  if(dt==='bool')return vals.map(function(v){return v?' True':' False';});
+  return vals.map(function(v){return ' '+(v===null?'None':v);});}
+function maxLen(a){var m=0;a.forEach(function(s){if(s.length>m)m=s.length;});return m;}
+function dfRepr(df){
+  if(df.idx.length===0)return 'Empty DataFrame\nColumns: ['+df.names.join(', ')+']\nIndex: []';
+  var idxS=df.idx.map(String),iw=Math.max(maxLen(idxS),df.idxName?df.idxName.length:0);
+  var lines=[],cols=df.names.map(function(nm,j){var c=df.cols[j],h=(c.dt==='object'?nm:' '+nm),cs=cellStrs(c.dt,c.v),w=Math.max(h.length,maxLen(cs));
+    return {h:padL(h,w),cs:cs.map(function(s){return padL(s,w);})};});
+  var head=padR('',iw);cols.forEach(function(c){head+=' '+c.h;});lines.push(head);
+  if(df.idxName){var l2=padR(df.idxName,iw);cols.forEach(function(c){l2+=' '+padR('',c.h.length);});lines.push(l2);}
+  for(var r=0;r<df.idx.length;r++){var ln=padR(idxS[r],iw);cols.forEach(function(c){ln+=' '+c.cs[r];});lines.push(ln);}
+  return lines.join('\n');}
+function sRepr(s){
+  var idxS=s.idx.map(String),iw=maxLen(idxS),cs=cellStrs(s.dt,s.v),w=maxLen(cs),lines=[];
+  if(s.idxName)lines.push(s.idxName);
+  for(var r=0;r<s.v.length;r++)lines.push(padR(idxS[r],iw)+'   '+padL(cs[r],w));
+  lines.push((s.name!==null?'Name: '+s.name+', ':'')+'dtype: '+s.dt);
+  return lines.join('\n');}
+function npRepr(a){ /* 정수 배열(1차원 또는 2차원) 의 numpy 출력 */
+  var flat=Array.isArray(a[0])?[].concat.apply([],a):a,w=maxLen(flat.map(String));
+  function row(r){return '['+r.map(function(x){return padL(x,w);}).join(' ')+']';}
+  if(Array.isArray(a[0]))return '['+a.map(row).join('\n ')+']';
+  return row(a);}
+/* 계산 */
+function nn(v){return v.filter(function(x){return x!==null&&!isNaN(x);});}
+function sum(v){var t=0;nn(v).forEach(function(x){t+=x;});return t;}
+function mean(v){var a=nn(v);return a.length?sum(a)/a.length:null;}
+function median(v){var a=nn(v).slice().sort(function(x,y){return x-y;}),n=a.length;if(!n)return null;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;}
+function std(v){var a=nn(v),n=a.length;if(n<2)return null;var m=sum(a)/n,t=0;a.forEach(function(x){t+=(x-m)*(x-m);});return Math.sqrt(t/(n-1));}
+function quant(v,q){var a=nn(v).slice().sort(function(x,y){return x-y;}),p=q*(a.length-1),lo=Math.floor(p),hi=Math.ceil(p),t=p-lo;return a[lo]+(a[hi]-a[lo])*t;}
+function describe(df){var nm=[],cols=[];df.names.forEach(function(k,j){var c=df.cols[j];if(c.dt==='int64'||c.dt==='float64'){nm.push(k);var v=c.v;
+  cols.push({dt:'float64',v:[nn(v).length,mean(v),std(v),Math.min.apply(null,nn(v)),quant(v,0.25),quant(v,0.5),quant(v,0.75),Math.max.apply(null,nn(v))]});}});
+  return {names:nm,cols:cols,idx:['count','mean','std','min','25%','50%','75%','max'],idxName:null,n:8};}
+function gt(s,x){return mkS(s.v.map(function(a){return a>x;}),s.name,s.idx,'bool',s.idxName);}
+function andS(a,b){return mkS(a.v.map(function(x,i){return x&&b.v[i];}),null,a.idx,'bool',a.idxName);}
+function filt(df,m){var keep=[];m.v.forEach(function(b,i){if(b)keep.push(i);});
+  return {names:df.names.slice(),cols:df.cols.map(function(c){return {dt:c.dt,v:keep.map(function(i){return c.v[i];})};}),idx:keep.map(function(i){return df.idx[i];}),idxName:df.idxName,n:keep.length};}
+function locCell(df,label,col){var i=df.idx.indexOf(label);if(i<0)throw new Error('KeyError');return colOf(df,col).v[i];}
+function ilocCell(df,i,j){return df.cols[j].v[i];}
+function setIndex(df,nm){var j=df.names.indexOf(nm),names=df.names.filter(function(k){return k!==nm;});
+  return {names:names,cols:df.cols.filter(function(_,k){return k!==j;}).map(function(c){return {dt:c.dt,v:c.v.slice()};}),idx:df.cols[j].v.slice(),idxName:nm,n:df.n};}
+function groupBy(df,key,val){var keys=[],g={};df.cols[df.names.indexOf(key)].v.forEach(function(k,i){if(!g[k]){g[k]=[];keys.push(k);}g[k].push(colOf(df,val).v[i]);});keys.sort();
+  return {keys:keys,g:g,dt:colOf(df,val).dt,key:key,val:val};}
+function aggFn(op,vals,dt){
+  if(op==='sum')return {v:sum(vals),dt:dt};
+  if(op==='mean')return {v:mean(vals),dt:'float64'};
+  if(op==='count')return {v:nn(vals).length,dt:'int64'};
+  if(op==='max')return {v:Math.max.apply(null,nn(vals)),dt:dt};
+  if(op==='min')return {v:Math.min.apply(null,nn(vals)),dt:dt};}
+function aggSeries(gb,op){var dt=null,v=gb.keys.map(function(k){var r=aggFn(op,gb.g[k],gb.dt);dt=r.dt;return r.v;});return mkS(v,gb.val,gb.keys,dt,gb.key);}
+function aggDF(gb,ops){var cols=ops.map(function(op){var s=aggSeries(gb,op);return {dt:s.dt,v:s.v};});return {names:ops.slice(),cols:cols,idx:gb.keys.slice(),idxName:gb.key,n:gb.keys.length};}
+function resetIdx(s){return {names:[s.idxName,s.name],cols:[{dt:'object',v:s.idx.slice()},{dt:s.dt,v:s.v.slice()}],idx:s.v.map(function(_,i){return i;}),idxName:null,n:s.v.length};}
+function isnaSum(df){return mkS(df.cols.map(function(c){return c.v.filter(function(x){return x===null||(typeof x==='number'&&isNaN(x));}).length;}),null,df.names.slice(),'int64',null);}
+function dtypesS(df){return mkS(df.cols.map(function(c){return c.dt;}),null,df.names.slice(),'object',null);}
+function fillS(s,x){return mkS(s.v.map(function(a){return a===null?x:a;}),s.name,s.idx,'float64',s.idxName);}
+function ffillS(s){var last=null;return mkS(s.v.map(function(a){if(a!==null)last=a;return last;}),s.name,s.idx,s.dt,s.idxName);}
+function dropna(df,opt){opt=opt||{};var sub=opt.subset||df.names,how=opt.how||'any',keep=[];
+  for(var i=0;i<df.idx.length;i++){var miss=sub.map(function(k){return colOf(df,k).v[i]===null;});var bad=how==='all'?miss.every(Boolean):miss.some(Boolean);if(!bad)keep.push(i);}
+  return {names:df.names.slice(),cols:df.cols.map(function(c){return {dt:c.dt,v:keep.map(function(i){return c.v[i];})};}),idx:keep.map(function(i){return df.idx[i];}),idxName:df.idxName,n:keep.length};}
+function toValues(df){var m=df.idx.map(function(_,r){return df.cols.map(function(c){return c.v[r];});});return m;}
+
+/* ── 실험마다 「파이썬 문장 목록」을 만든다. 문장 하나 = 코드 줄(들) + 그 문장을 실제로 계산하는 함수 ── */
+var NAMES=['Ann','Bob','Cho','Dan','Eli'],AGE=[23,31,27,45,29],SCORE=[88,72,95,60,81];
+function q(s){return '"'+s+'"';}
+function lst(a){return '['+a.map(function(x){return typeof x==='string'?q(x):(x===null?'None':String(x));}).join(', ')+']';}
+function ST(lines,sets,fn){return {lines:lines,sets:sets,fn:fn};}
+function P(expr,fn){return ST(['print('+expr+')'],null,fn);}
+function importSt(){return ST(['import pandas as pd'],'pd',function(E){E.set('pd',{kind:'module'});});}
+function dfLit(v,dict){var ks=Object.keys(dict);
+  return ST([v+' = pd.DataFrame({'].concat(ks.map(function(k){return '    '+q(k)+': '+lst(dict[k])+',';})).concat(['})']),v,function(E){E.set(v,mkDF(dict));});}
+function stuDict(){return {name:NAMES.slice(),age:AGE.slice(),score:SCORE.slice()};}
+function tup(a){return '('+a.join(', ')+(a.length===1?',':'')+')';}
+function scen1(n,col){var d={name:NAMES.slice(0,n),age:AGE.slice(0,n),score:SCORE.slice(0,n)};
+  return [importSt(),
+    ST(['data = {','    "name": '+lst(d.name)+',','    "age": '+lst(d.age)+',','    "score": '+lst(d.score)+',','}'],'data',function(E){E.set('data',{kind:'dict',raw:d});}),
+    ST(['df = pd.DataFrame(data)'],'df',function(E){E.set('df',mkDF(E.get('data').raw));}),
+    P('df',function(E){return dfRepr(E.get('df'));}),
+    P('df['+q(col)+']',function(E){return sRepr(sCol(E.get('df'),col));}),
+    P('df.shape',function(E){var d2=E.get('df');return tup([d2.idx.length,d2.names.length]);}),
+    P('df.dtypes',function(E){return sRepr(dtypesS(E.get('df')));}),
+    P('df.describe()',function(E){return dfRepr(describe(E.get('df')));})];}
+function scen2a(th,sc){
+  return [importSt(),dfLit('df',stuDict()),
+    ST(['mask = df["age"] > '+th],'mask',function(E){E.set('mask',gt(sCol(E.get('df'),'age'),th));}),
+    P('mask',function(E){return sRepr(E.get('mask'));}),
+    P('df[mask]',function(E){return dfRepr(filt(E.get('df'),E.get('mask')));}),
+    ST(['both = (df["age"] > '+th+') & (df["score"] > '+sc+')'],'both',function(E){var d=E.get('df');E.set('both',andS(gt(sCol(d,'age'),th),gt(sCol(d,'score'),sc)));}),
+    P('df[both]',function(E){return dfRepr(filt(E.get('df'),E.get('both')));})];}
+function scen2b(k){
+  return [importSt(),dfLit('df',stuDict()),
+    P('df.loc['+k+', "name"]',function(E){return String(locCell(E.get('df'),k,'name'));}),
+    P('df.iloc['+k+', 0]',function(E){return String(ilocCell(E.get('df'),k,0));}),
+    ST(['df2 = df.set_index("name")'],'df2',function(E){E.set('df2',setIndex(E.get('df'),'name'));}),
+    P('df2',function(E){return dfRepr(E.get('df2'));}),
+    P('df2.loc['+q(NAMES[k])+', "score"]',function(E){return String(locCell(E.get('df2'),NAMES[k],'score'));}),
+    P('df2.iloc['+k+', 1]',function(E){return String(ilocCell(E.get('df2'),k,1));})];}
+var CITY=['Seoul','Busan','Seoul','Busan','Seoul','Busan'],SALES=[30,20,50,10,40,24];
+var AGGS=[{k:'sum',e:'.sum()'},{k:'mean',e:'.mean()'},{k:'count',e:'.count()'},{k:'max',e:'.max()'},{k:'two',e:'.agg(["sum", "mean"])'},{k:'reset',e:'.sum().reset_index()'}];
+function aggOut(df,k){var gb=groupBy(df,'city','sales');
+  if(k==='two')return dfRepr(aggDF(gb,['sum','mean']));
+  if(k==='reset')return dfRepr(resetIdx(aggSeries(gb,'sum')));
+  return sRepr(aggSeries(gb,k));}
+function scen3(ai,v0){var sl=SALES.slice();sl[0]=v0;var A=AGGS[ai];
+  return [importSt(),dfLit('df',{city:CITY.slice(),sales:sl}),
+    P('df',function(E){return dfRepr(E.get('df'));}),
+    P('df.groupby("city")["sales"]'+A.e,function(E){return aggOut(E.get('df'),A.k);})];}
+var AGE4=[23,null,27,45,null],SCORE4=[88,72,null,60,81];
+var FILLS=[{k:'mean'},{k:'median'},{k:'zero'},{k:'ffill'}];
+var DROPS=[{e:'df.dropna()',o:{}},{e:'df.dropna(subset=["age"])',o:{subset:['age']}},{e:'df.dropna(how="all")',o:{how:'all'}}];
+function dirty(){return {name:NAMES.slice(),age:AGE4.slice(),score:SCORE4.slice()};}
+function scen4(fi,di){var F=FILLS[fi],D=DROPS[di],fillLines;
+  var st=[importSt(),dfLit('df',dirty()),
+    P('df',function(E){return dfRepr(E.get('df'));}),
+    P('df.isna().sum()',function(E){return sRepr(isnaSum(E.get('df')));})];
+  if(F.k==='mean'||F.k==='median'){var fn=F.k;
+    st.push(ST(['m = df["age"].'+fn+'()'],'m',function(E){var a=sCol(E.get('df'),'age').v;E.set('m',{kind:'num',v:fn==='mean'?mean(a):median(a)});}));
+    st.push(P('m',function(E){return pyFloat(E.get('m').v);}));
+    st.push(ST(['filled = df["age"].fillna(m)'],'filled',function(E){E.set('filled',fillS(sCol(E.get('df'),'age'),E.get('m').v));}));}
+  else if(F.k==='zero')st.push(ST(['filled = df["age"].fillna(0)'],'filled',function(E){E.set('filled',fillS(sCol(E.get('df'),'age'),0));}));
+  else st.push(ST(['filled = df["age"].ffill()'],'filled',function(E){E.set('filled',ffillS(sCol(E.get('df'),'age')));}));
+  st.push(P('filled',function(E){return sRepr(E.get('filled'));}));
+  st.push(ST(['clean = '+D.e],'clean',function(E){E.set('clean',dropna(E.get('df'),D.o));}));
+  st.push(P('clean',function(E){return dfRepr(E.get('clean'));}));
+  return st;}
+var HOURS=[5,2,8,1,6],SLEEP=[7,5,8,4,6],PASS=[1,0,1,0,1];
+var XSETS=[['hours','sleep'],['hours'],['sleep']];
+function scen5(xi,y2){var xs=XSETS[xi],ye=y2?'df[["pass"]]':'df["pass"]';
+  return [importSt(),dfLit('df',{hours:HOURS.slice(),sleep:SLEEP.slice(),pass:PASS.slice()}),
+    ST(['X = df['+lst(xs)+']'],'X',function(E){E.set('X',subCols(E.get('df'),xs));}),
+    ST(['y = '+ye],'y',function(E){var d=E.get('df');E.set('y',y2?subCols(d,['pass']):sCol(d,'pass'));}),
+    P('X.shape, y.shape',function(E){var X=E.get('X'),y=E.get('y');return tup([X.idx.length,X.names.length])+' '+(y2?tup([y.idx.length,y.names.length]):tup([y.v.length]));}),
+    P('X.values',function(E){return npRepr(toValues(E.get('X')));}),
+    P('y.values',function(E){var y=E.get('y');return y2?npRepr(toValues(y)):npRepr(y.v);})];}
+
+/* ── 연습 문제: 코드 문자열과, 같은 일을 엔진으로 계산하는 함수 ── */
+function pyList(a){return '['+a.map(function(x){return typeof x==='string'?"'"+x+"'":(typeof x==='number'&&!Number.isInteger(x)?String(x):String(x));}).join(', ')+']';}
+var EXQ=[
+ {code:['import pandas as pd','df = pd.DataFrame({','    "name": ["Ann", "Bob", "Cho", "Dan", "Eli"],','    "age": [23, 31, 27, 45, 29],','})','print(df[df["age"] > 30]["name"].tolist())'],
+  js:function(){var d=mkDF({name:NAMES.slice(),age:AGE.slice()});return pyList(colOf(filt(d,gt(sCol(d,'age'),30)),'name').v);}},
+ {code:['import pandas as pd','df = pd.DataFrame({','    "city": ["Seoul", "Busan", "Seoul", "Busan", "Seoul", "Busan"],','    "sales": [30, 20, 50, 10, 40, 24],','})','print(df.groupby("city")["sales"].mean()["Busan"])'],
+  js:function(){var d=mkDF({city:CITY.slice(),sales:SALES.slice()}),s=aggSeries(groupBy(d,'city','sales'),'mean');return pyFloat(s.v[s.idx.indexOf('Busan')]);}},
+ {code:['import pandas as pd','df = pd.DataFrame({','    "name": ["Ann", "Bob", "Cho", "Dan", "Eli"],','    "age": [23, None, 27, 45, None],','    "score": [88, 72, None, 60, 81],','})','print(len(df.dropna()))'],
+  js:function(){return String(dropna(mkDF(dirty())).idx.length);}},
+ {code:['import pandas as pd','df = pd.DataFrame({"age": [23, None, 27, 45, None]})','print(df["age"].fillna(df["age"].median()).tolist())'],
+  js:function(){var s=sCol(mkDF({age:AGE4.slice()}),'age'),m=median(s.v);return '['+fillS(s,m).v.map(pyFloat).join(', ')+']';}},
+ {code:['import pandas as pd','df = pd.DataFrame({','    "hours": [5, 2, 8, 1, 6],','    "sleep": [7, 5, 8, 4, 6],','    "pass": [1, 0, 1, 0, 1],','})','X = df[["hours", "sleep"]]','print(X.shape)'],
+  js:function(){var X=subCols(mkDF({hours:HOURS.slice(),sleep:SLEEP.slice(),pass:PASS.slice()}),['hours','sleep']);return tup([X.idx.length,X.names.length]);}},
+ {code:['import pandas as pd','df = pd.DataFrame({','    "name": ["Ann", "Bob", "Cho", "Dan", "Eli"],','    "age": [23, 31, 27, 45, 29],','    "score": [88, 72, 95, 60, 81],','})','df2 = df.set_index("name")','print(df2.iloc[1, 1])'],
+  js:function(){var d=setIndex(mkDF(stuDict()),'name');return String(ilocCell(d,1,1));}}
+];
+
+/* ── 화면 도구 ── */
+var ROOT=document.documentElement;
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function rd(id,h){var e=$(id);if(e)e.innerHTML=h;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function mkEnv(){var order=[],m={};return {set:function(k,v){if(!(k in m))order.push(k);m[k]=v;},get:function(k){return m[k];},order:order,m:m};}
+/* 문장 목록을 실제로 한 문장씩 실행해 단계마다의 변수·출력을 기록한다 */
+function runTrace(sts){var E=mkEnv(),outp=[],steps=[{grp:-1,vars:[],out:[],hot:null}],code=[],firstLine=[];
+  sts.forEach(function(s,k){firstLine.push(code.length+1);s.lines.forEach(function(l){code.push({t:l,g:k});});});
+  sts.forEach(function(s,k){var o=s.fn(E);if(o!==undefined)outp.push(o);
+    steps.push({grp:k,first:firstLine[k],last:firstLine[k]+s.lines.length-1,vars:E.order.map(function(n){return [n,E.m[n]];}),out:outp.slice(),hot:s.sets||null});});
+  return {steps:steps,code:code,E:E,si:0};}
+function isDF(v){return v&&v.cols&&v.names;}
+function isSr(v){return v&&v.v&&v.idx&&v.dt;}
+function sumVar(v){
+  if(isDF(v))return 'DataFrame · '+v.idx.length+' 행 × '+v.names.length+' 열';
+  if(isSr(v))return 'Series · '+(v.name!==null?'이름 '+v.name+' · ':'')+v.dt+' · '+v.v.length+' 개';
+  if(v&&v.kind==='module')return 'pandas 라이브러리';
+  if(v&&v.kind==='dict')return 'dict · 열 '+Object.keys(v.raw).length+' 개';
+  if(v&&v.kind==='num')return pyFloat(v.v);
+  return String(v);}
+function drawTrace(n,rowsFn){var t=T[n],st=t.steps[t.si],h='';
+  t.code.forEach(function(c,i){h+='<div class="ln'+(c.g===st.grp?' on':'')+'"><span class="no">'+(i+1)+'</span><code>'+esc(c.t)+'</code></div>';});
+  rd('t'+n+'c',h);
+  var v='<div class="vt">변수 — 이름표 → 값</div>';
+  if(!st.vars.length)v+='<p class="none">아직 붙은 이름표가 없습니다.</p>';
+  st.vars.forEach(function(p){var hot=(p[0]===st.hot);v+='<div class="v'+(hot?' hot':'')+'"><b class="nm">'+esc(p[0])+'</b> → '+esc(sumVar(p[1]));
+    if(hot&&isDF(p[1]))v+='<pre>'+esc(dfRepr(p[1]))+'</pre>';else if(hot&&isSr(p[1]))v+='<pre>'+esc(sRepr(p[1]))+'</pre>';v+='</div>';});
+  rd('t'+n+'v',v);
+  $('t'+n+'o').textContent=st.out.length?st.out.join('\n'):'(아직 출력이 없습니다)';
+  var last=t.steps.length-1;$('p'+n+'b').disabled=t.si<=0;$('p'+n+'z').disabled=t.si<=0;$('p'+n+'n').disabled=t.si>=last;$('p'+n+'e').disabled=t.si>=last;
+  return '<div class="row"><span>실행 단계 <b>'+t.si+' / '+last+'</b> · '+(t.si===0?'아직 아무 줄도 실행하지 않았습니다':'방금 실행한 줄 <b>'+(st.first===st.last?st.first:st.first+'~'+st.last)+'</b>번 · <code>'+esc(t.code[st.first-1].t)+(st.first===st.last?'':' …')+'</code>')+'</span></div>';}
+var T={};
+function setupTrace(n,redraw){T[n]={si:0,steps:[],code:[]};
+  var go=function(f){return function(){f();redraw();};};
+  $('p'+n+'n').addEventListener('click',go(function(){T[n].si=Math.min(T[n].steps.length-1,T[n].si+1);}));
+  $('p'+n+'b').addEventListener('click',go(function(){T[n].si=Math.max(0,T[n].si-1);}));
+  $('p'+n+'z').addEventListener('click',go(function(){T[n].si=0;}));
+  $('p'+n+'e').addEventListener('click',go(function(){T[n].si=T[n].steps.length-1;}));
+  $('t'+n).addEventListener('keydown',function(e){var t=T[n];if(e.key==='ArrowRight'){t.si=Math.min(t.steps.length-1,t.si+1);redraw();e.preventDefault();}else if(e.key==='ArrowLeft'){t.si=Math.max(0,t.si-1);redraw();e.preventDefault();}});}
+function setRun(n,sts,keep){var old=T[n].si;T[n]=runTrace(sts);T[n].si=keep?Math.min(old,T[n].steps.length-1):0;}
+function pickBtns(id,labels,get,set){var h='';labels.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+l+'</button>';});$(id).innerHTML=h;
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));});});
+  return function(){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===get());b.setAttribute('aria-pressed',i===get()?'true':'false');});};}
+function row(h){return '<div class="row"><span>'+h+'</span></div>';}
+function f4(x){return x.toFixed(4);}
+
+/* ── 실험 1 ── */
+var S1c=2,sel1c,C1=['name','age','score'];
+function reset1(keep){setRun(1,scen1(val('s1'),C1[S1c]),keep);}
+function L1draw(){var n=val('s1');out('s1o',String(n));sel1c();
+  var rows=drawTrace(1),E=T[1].E,df=E.get('df'),d=describe(df);
+  var sh=df.idx.length,ages=df.cols[1].v,s=0,i;for(i=0;i<ages.length;i++)s+=ages[i];var mu=s/ages.length,ss=0;for(i=0;i<ages.length;i++)ss+=(ages[i]-mu)*(ages[i]-mu);var sd=Math.sqrt(ss/(ages.length-1));
+  rows+=row('표의 행 수 <b>'+sh+'</b> · 슬라이더 n = <b>'+n+'</b> '+ok(sh===n)+' <span>(기준: 행 수 = 리스트 길이 n)</span>');
+  rows+=row('열마다의 종류: '+df.names.map(function(k,j){return '<code>'+k+'</code> '+df.cols[j].dt;}).join(' · '));
+  rows+=row('age 평균을 직접 계산하면 '+s+' ÷ '+ages.length+' = <b>'+f4(mu)+'</b> · describe 의 mean = <b>'+f4(d.cols[0].v[1])+'</b> '+ok(Math.abs(mu-d.cols[0].v[1])<1e-9)+' <span>(기준: 두 값이 같다)</span>');
+  rows+=row('age 표준편차를 직접 계산하면 √('+ss.toFixed(4)+' ÷ '+(ages.length-1)+') = <b>'+f4(sd)+'</b> · describe 의 std = <b>'+f4(d.cols[0].v[2])+'</b> '+ok(Math.abs(sd-d.cols[0].v[2])<1e-9)+' <span>(기준: n−1 로 나눈 값과 같다)</span>');
+  rd('r1',rows);}
+
+/* ── 실험 2 ── */
+var S2m=0,sel2m,M2=['조건으로 거르기','이름과 번호로 집기'];
+function reset2(keep){setRun(2,S2m===0?scen2a(val('s2a'),val('s2b')):scen2b(val('s2k')),keep);}
+function L2draw(){var th=val('s2a'),sc=val('s2b'),k=val('s2k');out('s2ao',String(th));out('s2bo',String(sc));out('s2ko',String(k));sel2m();
+  var rows=drawTrace(2),E=T[2].E,df=E.get('df');
+  if(S2m===0){var mk=E.get('mask'),both=E.get('both'),kept=filt(df,mk),kb=filt(df,both),cnt=0,cnt2=0,i;
+    for(i=0;i<AGE.length;i++){if(AGE[i]>th)cnt++;if(AGE[i]>th&&SCORE[i]>sc)cnt2++;}
+    var nT=mk.v.filter(Boolean).length;
+    rows+=row('<code>mask</code> 의 True 개수 <b>'+nT+'</b> · <code>df[mask]</code> 의 행 수 <b>'+kept.idx.length+'</b> · 나이가 '+th+' 보다 큰 사람을 직접 센 값 <b>'+cnt+'</b> '+ok(nT===kept.idx.length&&nT===cnt)+' <span>(기준: 세 값이 같다)</span>');
+    rows+=row('남은 행의 인덱스: <b>['+kept.idx.join(', ')+']</b> — 표에서 가져온 번호가 그대로 남습니다');
+    rows+=row('두 조건을 모두 만족하는 행 <b>'+kb.idx.length+'</b> 개 · 직접 센 값 <b>'+cnt2+'</b> '+ok(kb.idx.length===cnt2)+' · 첫 조건만 쓴 <b>'+kept.idx.length+'</b> 개보다 같거나 적다 '+ok(kb.idx.length<=kept.idx.length)+' <span>(기준: 조건을 더하면 남는 행은 늘지 않는다)</span>');}
+  else{var df2=E.get('df2'),a=locCell(df,k,'name'),b=ilocCell(df,k,0),c=locCell(df2,NAMES[k],'score'),d=ilocCell(df2,k,1),err='';
+    try{locCell(df2,k,'score');err='오류 없음';}catch(e){err='KeyError: '+k;}
+    rows+=row('기본 번호 인덱스: <code>.loc['+k+', "name"]</code> = <b>'+esc(a)+'</b> · <code>.iloc['+k+', 0]</code> = <b>'+esc(b)+'</b> '+ok(a===b)+' <span>(기준: 번호가 곧 이름표라 같은 칸)</span>');
+    rows+=row('이름 인덱스: <code>.loc["'+NAMES[k]+'", "score"]</code> = <b>'+c+'</b> · <code>.iloc['+k+', 1]</code> = <b>'+d+'</b> '+ok(c===d)+' <span>(기준: 같은 학생의 score 칸)</span>');
+    rows+=row('이름 인덱스인 표에 번호 '+k+' 를 <code>.loc</code> 에 넣으면: <b>'+err+'</b> '+ok(err!=='오류 없음')+' <span>(기준: 인덱스에 '+k+' 이라는 이름표가 없다)</span>');}
+  rd('r2',rows);}
+
+/* ── 실험 3 ── */
+var S3a=0,sel3a,A3=AGGS.map(function(a){return a.e.replace(/^\./,'.');});
+function reset3(keep){setRun(3,scen3(S3a,val('s3')),keep);}
+function L3draw(){var v0=val('s3');out('s3o',String(v0));sel3a();
+  var rows=drawTrace(3),E=T[3].E,df=E.get('df'),sl=df.cols[1].v,ci=df.cols[0].v,grp={},ord=[],i;
+  for(i=0;i<ci.length;i++){if(!grp[ci[i]]){grp[ci[i]]=[];ord.push(ci[i]);}grp[ci[i]].push(sl[i]);}
+  ord.sort();
+  var A=AGGS[S3a],op=(A.k==='two'||A.k==='reset')?'sum':A.k;
+  function hand(vals){var t=0,mx=-Infinity,j;for(j=0;j<vals.length;j++){t+=vals[j];if(vals[j]>mx)mx=vals[j];}return op==='sum'?t:op==='mean'?t/vals.length:op==='count'?vals.length:mx;}
+  var gb=groupBy(df,'city','sales'),res=aggSeries(gb,op),allok=true,parts=[];
+  ord.forEach(function(k,j){var hv=hand(grp[k]),gv=res.v[res.idx.indexOf(k)];if(Math.abs(hv-gv)>1e-9)allok=false;parts.push('<b>'+k+'</b> '+JSON.stringify(grp[k]).replace(/,/g,', ')+' → '+(Number.isInteger(hv)&&op!=='mean'?hv:pyFloat(hv)));});
+  rows+=row('묶음(쪼개기): '+parts.join(' · '));
+  rows+=row('반복문으로 묶음마다 직접 '+({sum:'더한',mean:'평균 낸',count:'센',max:'최댓값 고른'})[op]+' 값이 groupby 결과와 같은가 '+ok(allok)+' <span>(기준: 도시마다 두 값이 같다)</span>');
+  var tot=0;for(i=0;i<sl.length;i++)tot+=sl[i];
+  if(op==='sum'){var gs=0;res.v.forEach(function(x){gs+=x;});rows+=row('도시별 합계를 모두 더하면 <b>'+gs+'</b> · 표의 매출 전체 합 <b>'+tot+'</b> '+ok(gs===tot)+' <span>(기준: 묶어도 전체 합은 변하지 않는다)</span>');}
+  if(op==='count'){var gc=0;res.v.forEach(function(x){gc+=x;});rows+=row('도시별 개수를 모두 더하면 <b>'+gc+'</b> · 표의 행 수 <b>'+sl.length+'</b> '+ok(gc===sl.length)+' <span>(기준: 모든 행은 정확히 한 묶음에 들어간다)</span>');}
+  rd('r3',rows);}
+
+/* ── 실험 4 ── */
+var S4f=0,S4d=0,sel4f,sel4d,F4=['평균으로 채우기','중앙값으로 채우기','0 으로 채우기','앞 값 복사 (ffill)'],D4=['dropna()','dropna(subset=["age"])','dropna(how="all")'];
+function reset4(keep){setRun(4,scen4(S4f,S4d),keep);}
+function L4draw(){sel4f();sel4d();
+  var rows=drawTrace(4),E=T[4].E,df=E.get('df'),na=isnaSum(df),cnt=[0,0,0],j,i;
+  df.cols.forEach(function(c,jj){c.v.forEach(function(x){if(x===null)cnt[jj]++;});});
+  rows+=row('열마다 빈칸 수(<code>isna().sum()</code>): '+df.names.map(function(k,jj){return '<code>'+k+'</code> <b>'+na.v[jj]+'</b>';}).join(' · ')+' · 표를 직접 세면 '+cnt.join(', ')+' '+ok(cnt.every(function(x,jj){return x===na.v[jj];}))+' <span>(기준: 두 방식이 같다)</span>');
+  var a0=std(df.cols[1].v),fl=E.get('filled'),a1=std(fl.v);
+  rows+=row('age 표준편차: 빈칸을 뺀 원래 <b>'+f4(a0)+'</b> → 채운 뒤 <b>'+f4(a1)+'</b> ('+(a1<a0?'줄었습니다':a1>a0?'늘었습니다':'같습니다')+')');
+  var am=mean(df.cols[1].v),af=mean(fl.v);
+  rows+=row('age 평균: 원래 <b>'+f4(am)+'</b> → 채운 뒤 <b>'+f4(af)+'</b> ('+(Math.abs(af-am)<1e-9?'변하지 않았습니다':af<am?'내려갔습니다':'올라갔습니다')+')');
+  var cl=E.get('clean'),keep=0;for(i=0;i<df.idx.length;i++){var o=DROPS[S4d].o,sub=o.subset||df.names,miss=sub.map(function(k){return df.cols[df.names.indexOf(k)].v[i]===null;}),bad=(o.how==='all')?miss.every(Boolean):miss.some(Boolean);if(!bad)keep++;}
+  rows+=row('<code>'+esc(DROPS[S4d].e)+'</code> 로 남은 행 <b>'+cl.idx.length+'</b> 개 (남은 인덱스 ['+cl.idx.join(', ')+']) · 표를 직접 훑어 센 값 <b>'+keep+'</b> '+ok(cl.idx.length===keep)+' <span>(기준: 두 값이 같다)</span>');
+  rd('r4',rows);}
+
+/* ── 실험 5 ── */
+var S5x=0,S5y=0,sel5x,sel5y,X5=['hours + sleep','hours 만','sleep 만'];
+function reset5(keep){setRun(5,scen5(S5x,S5y===1),keep);}
+function L5draw(){sel5x();sel5y();
+  var rows=drawTrace(5),E=T[5].E,X=E.get('X'),y=E.get('y'),y2=S5y===1;
+  rows+=row('X 의 모양 <b>'+tup([X.idx.length,X.names.length])+'</b> · 열 수 <b>'+X.names.length+'</b> = 고른 열 수 <b>'+XSETS[S5x].length+'</b> '+ok(X.names.length===XSETS[S5x].length)+' <span>(기준: X 의 열 수 = 고른 특징 수)</span>');
+  var yd=y2?2:1;
+  rows+=row('y 의 차원 수 <b>'+yd+'</b> · 정답 y 로 쓰려고 기대하는 차원 수 <b>1</b> '+ok(yd===1)+' <span>(기준: 두 값이 같다)</span>');
+  rows+=row('<code>.values</code> 로 바꾼 뒤에는 열 이름과 인덱스가 없는 숫자 배열입니다. 첫 행: <b>'+esc(JSON.stringify(toValues(X)[0]).replace(/,/g,' '))+'</b>');
+  rd('r5',rows);}
+
+/* ── 문장 속 숫자 ── */
+(function(){var cl=dropna(mkDF(dirty()));out('n4d',String(cl.idx.length));})();
+out('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* ── 연습 ── */
+(function(){
+  function opt(js){return js();}
+  var Q=[],e=EXQ;
+  function pcode(i){return '<pre><code>'+e[i].code.map(esc).join('\n')+'</code></pre>';}
+  (function(){var r=e[0].js();Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode(0),opts:["['Ann', 'Bob', 'Cho', 'Dan', 'Eli']",r,"['Ann', 'Cho', 'Eli']","[31, 45]"],ans:1,
+    sol:'나이가 30 보다 큰 행은 Bob(31)과 Dan(45)입니다. 마스크가 True 인 행만 남기고 name 열을 리스트로 꺼내 <b>'+esc(r)+'</b> 입니다(§2).'});})();
+  (function(){var r=e[1].js();Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode(1),opts:['54',r,'120','40.0'],ans:1,
+    sol:'Busan 묶음은 20, 10, 24 이고 평균은 54 ÷ 3 = <b>'+r+'</b> 입니다. 54 는 합계, 40.0 은 Seoul 의 평균입니다(§3).'});})();
+  (function(){var r=e[2].js();Q.push({q:'다음 코드의 출력은 무엇입니까? (빈칸은 None 으로 적었습니다)'+pcode(2),opts:['5','4',r,'0'],ans:2,
+    sol:'<code>dropna()</code> 는 빈칸이 하나라도 있는 행을 버립니다. 행 0(Ann)과 행 3(Dan)만 빈칸이 없어서 <b>'+r+'</b> 행이 남습니다(§4).'});})();
+  (function(){var r=e[3].js();Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode(3),opts:['[23.0, 25.0, 27.0, 45.0, 36.0]','[23, 27, 27, 45, 27]',r,'[23.0, 0.0, 27.0, 45.0, 0.0]'],ans:2,
+    sol:'빈칸을 뺀 값 23, 27, 45 의 중앙값은 27 입니다. 빈칸이 27.0 으로 채워지고, NaN 이 있던 열이라 소수(<code>float64</code>)로 찍혀 <b>'+esc(r)+'</b> 입니다(§4).'});})();
+  (function(){var r=e[4].js();Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode(4),opts:['(5, 3)','(2, 5)','(5,)',r],ans:3,
+    sol:'<code>X</code> 에는 hours·sleep 두 열이 들어가 5행 2열이므로 <b>'+r+'</b> 입니다. 정답 열 pass 는 X 에 넣지 않았습니다(§5).'});})();
+  (function(){var r=e[5].js();Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode(5),opts:['31','Bob',r,'KeyError'],ans:2,
+    sol:'<code>.iloc[1, 1]</code> 은 위치 번호로 둘째 행·둘째 열을 집습니다. <code>set_index</code> 로 name 이 인덱스로 옮겨 가서 열은 age, score 둘만 남습니다. 위치 1 은 둘째 행(Bob)과 둘째 열(score)이어서 <b>'+r+'</b> 입니다(§2).'});})();
+  Q.push({q:'<code>df[df["age"] &gt; 30 &amp; df["score"] &gt; 70]</code> 는 오류가 납니다. 올바르게 고친 것은 무엇입니까?',opts:['<code>df[df["age"] &gt; 30 and df["score"] &gt; 70]</code>','<code>df[(df["age"] &gt; 30) &amp; (df["score"] &gt; 70)]</code>','<code>df[df["age"] &gt; 30, df["score"] &gt; 70]</code>','<code>df[df["age"] &gt; 30 | df["score"] &gt; 70]</code>'],ans:1,
+    sol:'<code>&amp;</code> 가 <code>&gt;</code> 보다 먼저 계산되므로 각 조건을 괄호로 감싸야 합니다. <code>and</code> 는 열 전체를 한 번에 참·거짓으로 만들 수 없어 오류가 나고, 괄호 없는 <code>|</code> 도 같은 이유로 오류가 납니다. 조건을 쉼표로 나열하는 것도 오류입니다(§2).'});
+  var box=$('exlist'),h='';
+  Q.forEach(function(q,qi){h+='<div class="ex" data-a="'+q.ans+'"><p><b>문제 '+(qi+1)+'.</b> '+q.q+'</p><div class="opts">';
+    q.opts.forEach(function(o,oi){h+='<label><input type="radio" name="q'+qi+'" value="'+oi+'"> '+(/[<&]/.test(o)?o:esc(o))+'</label>';});
+    h+='</div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><span>'+q.sol+'</span></details></div>';});
+  box.innerHTML=h;
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(box.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];});});
+})();
+
+/* ── 배선 ── */
+setupTrace(1,L1draw);
+sel1c=pickBtns('v1c',C1.map(function(c){return 'df["'+c+'"]';}),function(){return S1c;},function(i){S1c=i;reset1(true);L1draw();});
+$('s1').addEventListener('input',function(){reset1(true);L1draw();});
+$('rs1').addEventListener('click',function(){S1c=2;$('s1').value=5;reset1();L1draw();});
+setupTrace(2,L2draw);
+sel2m=pickBtns('v2m',M2,function(){return S2m;},function(i){S2m=i;reset2();L2draw();});
+['s2a','s2b','s2k'].forEach(function(id){$(id).addEventListener('input',function(){reset2(true);L2draw();});});
+$('rs2').addEventListener('click',function(){S2m=0;$('s2a').value=30;$('s2b').value=70;$('s2k').value=1;reset2();L2draw();});
+setupTrace(3,L3draw);
+sel3a=pickBtns('v3a',AGGS.map(function(a){return a.e;}),function(){return S3a;},function(i){S3a=i;reset3(true);L3draw();});
+$('s3').addEventListener('input',function(){reset3(true);L3draw();});
+$('rs3').addEventListener('click',function(){S3a=0;$('s3').value=30;reset3();L3draw();});
+setupTrace(4,L4draw);
+sel4f=pickBtns('v4f',F4,function(){return S4f;},function(i){S4f=i;reset4(true);L4draw();});
+sel4d=pickBtns('v4d',D4,function(){return S4d;},function(i){S4d=i;reset4(true);L4draw();});
+$('rs4').addEventListener('click',function(){S4f=0;S4d=0;reset4();L4draw();});
+setupTrace(5,L5draw);
+sel5x=pickBtns('v5x',X5,function(){return S5x;},function(i){S5x=i;reset5(true);L5draw();});
+sel5y=pickBtns('v5y',['y = df["pass"]','y = df[["pass"]]'],function(){return S5y;},function(i){S5y=i;reset5(true);L5draw();});
+$('rs5').addEventListener('click',function(){S5x=0;S5y=0;reset5();L5draw();});
+reset1();reset2();reset3();reset4();reset5();
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

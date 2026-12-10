@@ -5,7 +5,17 @@
   "title": "DataFrame · Series — 표를 다루는 그릇",
   "narr": "엑셀을 써 봤다면 <b>pandas</b>는 그 ‘파이썬 버전’이라 생각하면 됩니다. 핵심 그릇은 둘이에요. <b>DataFrame</b>은 <b>행=샘플, 열=특징</b>으로 이루어진 2차원 표이고, 그 표의 <b>한 열</b>이 바로 <b>Series</b> — 같은 형(dtype)의 값을 담은 라벨 달린 1차원 배열입니다. <code>pd.DataFrame(딕셔너리)</code>로 직접 만들거나, 현실에서는 대개 <code>pd.read_csv('파일.csv')</code>로 파일을 한 줄에 읽어 들이죠. 화면처럼 <code>df.head()</code>로 앞 몇 줄을 엿보고, <code>df.shape</code>로 (행, 열) 크기를, <code>df.describe()</code>로 평균·최소·최대 같은 통계를 즉시 봅니다. 코드의 data 딕셔너리를 그대로 따라 치면 오른쪽 표와 같은 표가 만들어집니다. 탭하며 head → 한 열(Series) → shape → describe 순서를 따라가 보세요.",
   "more": "<b>왜 NumPy 배열이 아니라 pandas인가</b>: NumPy는 순수 숫자 격자라 빠르지만 열에 ‘이름’이 없습니다. pandas는 행·열에 <b>라벨(인덱스·컬럼명)</b>을 붙여, 사람이 읽는 표 그대로 다룰 수 있게 해 줍니다. 또 한 열 안에 숫자·문자·날짜를 섞어 담을 수 있죠(열마다 다른 dtype). describe() 는 숫자 열마다 count·mean·std·min·25%·50%·75%·max 여덟 줄을 보여 줍니다.\n\n<b>현실의 첫 줄</b>: 거의 모든 데이터 분석·머신러닝 노트북의 첫 줄은 <code>import pandas as pd</code>이고, 둘째 줄은 <code>df = pd.read_csv(...)</code>입니다.",
-  "more_en": "pandas gives you two containers: a DataFrame (a 2-D labeled table, rows = samples, columns = features) and a Series (one column — a 1-D labeled array of one dtype). Build one from a dict with pd.DataFrame, or read a file with pd.read_csv. Peek with df.head(), check size with df.shape, and get summary stats with df.describe()."
+  "more_en": "pandas gives you two containers: a DataFrame (a 2-D labeled table, rows = samples, columns = features) and a Series (one column — a 1-D labeled array of one dtype). Build one from a dict with pd.DataFrame, or read a file with pd.read_csv. Peek with df.head(), check size with df.shape, and get summary stats with df.describe().",
+  "xref": [
+   {
+    "href": "pylab/labs/0009-py08-pandas.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "pandas",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  },
  "py8_02": {
   "ch": "파이썬 제8장 · AI 라이브러리",
@@ -17,7 +27,17 @@
   "problem": {
    "q": "df.loc와 df.iloc의 차이는 무엇인가요?",
    "solution": "<b>.loc는 라벨(이름) 기반, .iloc는 정수 위치(0,1,2…) 기반</b>입니다. 인덱스가 기본 0,1,2…일 땐 결과가 같아 보이지만, 인덱스를 날짜나 문자열로 바꾸면 .loc는 그 라벨로, .iloc는 여전히 순서 번호로 접근합니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "pylab/labs/0009-py08-pandas.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "pandas",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  },
  "py8_03": {
   "ch": "파이썬 제8장 · AI 라이브러리",
@@ -29,7 +49,17 @@
   "problem": {
    "q": "groupby가 따르는 ‘split-apply-combine’ 패턴을 한 문장으로 설명하면?",
    "solution": "<b>같은 키를 가진 행을 묶고(split), 각 묶음에 집계 함수를 적용한 뒤(apply), 결과를 하나의 표로 합치는(combine) 것</b>입니다. 예: 도시별로 묶어 → 각 도시의 sales를 합해 → 도시-합계 표로 반환."
-  }
+  },
+  "xref": [
+   {
+    "href": "pylab/labs/0009-py08-pandas.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "pandas",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  },
  "py8_04": {
   "ch": "파이썬 제8장 · AI 라이브러리",
@@ -41,7 +71,17 @@
   "problem": {
    "q": "결측치가 있는 행을 무조건 dropna로 버리면 안 되는 경우는?",
    "solution": "<b>데이터가 적거나, 결측이 특정 패턴(편향)으로 몰려 있을 때</b>입니다. 행을 통째로 버리면 표본이 줄고 편향이 생길 수 있어, 이런 경우 fillna로 평균·중앙값·최빈값 등을 채워 행을 보존하는 편이 낫습니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "pylab/labs/0009-py08-pandas.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "pandas",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  },
  "py8_05": {
   "ch": "파이썬 제8장 · AI 라이브러리",
@@ -53,6 +93,16 @@
   "problem": {
    "q": "머신러닝에서 특징 X와 라벨 y는 각각 보통 몇 차원으로 만드나요?",
    "solution": "<b>X는 2차원(샘플 × 특징, 여러 열), y는 1차원(샘플 한 줄)</b>입니다. 그래서 X는 df[[...]](대괄호 둘, 여러 열)로, y는 df[...](한 열)로 뽑고, df.values로 NumPy 배열로 바꿔 model.fit(X, y)에 넘깁니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "pylab/labs/0009-py08-pandas.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "pandas",
+    "icon": "📖",
+    "track": "python"
+   }
+  ]
  }
 }

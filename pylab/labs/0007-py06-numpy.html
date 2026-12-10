@@ -1,0 +1,1572 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>NumPy 배열 — 만들기·고르기·브로드캐스팅·벡터화·축 · 6장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="NumPy 배열의 생성, 인덱싱과 불리언 마스크, 브로드캐스팅, 벡터화, 축(axis)을 코드 한 줄씩 따라가며 배우는 파이썬 6장">
+<meta name="theme-color" content="#8a6400">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#12110b;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible,#c6:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+/* 6장 추가 */
+pre.res.err{color:#f0888a}
+[hidden]{display:none!important}
+.libs{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.libs button{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+#v6f{grid-template-columns:repeat(4,1fr)}
+#v6s{grid-template-columns:repeat(2,1fr)}
+#v6a{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){#v6f,#v6a{grid-template-columns:repeat(2,1fr)}}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible,#c6:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.read{overflow-wrap:anywhere}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 6장 · NumPy 배열</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 6장 NumPy 배열</p>
+  <h1>숫자 백만 개를 반복문 없이 한 번에 다룹니다</h1>
+  <p class="goal">5장까지는 숫자 몇 개를 리스트에 담고 <code>for</code> 문으로 하나씩 다뤘습니다. 이미지의 픽셀, 소리의 표본, 신경망의 가중치처럼 숫자가 수백만 개이면 그 방식으로는 코드도 길고 시간도 오래 걸립니다. 이 장은 다섯 가지를 묻습니다. 숫자를 한 덩어리로 담는 그릇은 무엇인지(§1), 그 안에서 필요한 칸만 꺼내려면 어떻게 하는지(§2), 모양이 다른 배열끼리 계산하면 어떻게 되는지(§3), 반복문 없이 전체를 한 줄로 계산하면 정말 빠른지(§4), 행이나 열 방향으로 합치려면 어떻게 하는지(§5)입니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 장 안내.</b> 코드 추적 화면(실행한 줄을 한 줄씩 따라가며 이름표와 출력을 보는 화면)과 성격 표시(약속·계산 결과·경험 사실)를 읽는 법은 <a href="./0001-py00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 이 장의 새로운 점은 추적 화면의 이름표 상자에 <b>배열이 격자 그림</b>으로 나온다는 것 하나입니다. 같은 메모리를 함께 쓰는 배열은 그림 아래에 그렇게 적힙니다. 새 용어는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 출력은 파이썬 3.11 과 NumPy 2.4 에서 돌린 것입니다. NumPy 는 파이썬에 처음부터 들어 있지 않아서 터미널에서 <code>pip install numpy</code> 로 설치해야 하고, Colab 에는 이미 설치되어 있습니다.<br>
+  <b>학습 동선.</b> 앞 편은 <a href="./0006-py05-modern-python.html">5장</a>(현대 파이썬 문법)이고, 이 장 다음은 <a href="./0008-py07-linear-algebra.html">7장</a>(선형대수)입니다. 2장의 리스트와 슬라이스, 3장의 <code>for</code> 문과 함수, 4장의 <code>import</code> 를 알고 계시면 충분합니다. 수학이 나오는 곳은 두 군데입니다. 행렬끼리의 곱(§4)은 <a href="../../mathlab/labs/0022-math21-matrices.html#sec3">수학 21장 3절</a>에, 평균과 표준편차로 눈금을 맞추는 일(§5)은 <a href="../../ailab/labs/0003-ai02-data.html#sec2">인공지능 2장 2절</a>에 풀어 두었습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">숫자를 한 덩어리로 담는 ndarray 를 만들고, 모양과 자료형을 읽습니다</td><td class="l">리스트 값, 간격, 개수</td></tr>
+<tr><td>§2</td><td class="l">슬라이스, 2차원 인덱스, 불리언 마스크로 칸을 고르고, 잘라 낸 것이 복사인지 창인지 봅니다</td><td class="l">시작·끝·간격, 기준값, 값 바꾸기</td></tr>
+<tr><td>§3</td><td class="l">모양이 다른 배열끼리의 계산 규칙을 봅니다</td><td class="l">더하는 배열의 모양</td></tr>
+<tr><td>§4</td><td class="l">반복문과 한 줄 계산을 견주고, <code>*</code> 와 <code>@</code> 의 차이를 봅니다</td><td class="l">원소 수 n</td></tr>
+<tr><td>§5</td><td class="l">축(axis)을 따라 합치고, 모양을 바꾸는 reshape 을 봅니다</td><td class="l">함수, 배열 모양, 축</td></tr>
+<tr><td>§6</td><td class="l">처음 물음으로 돌아와 정리하고, 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>ndarray — 같은 종류의 수를 격자에 담은 그릇</h2>
+<div class="bridge">2장에서 리스트에 숫자를 담았습니다. 이 절은 숫자 계산에서 리스트가 어디서 불편한지부터 보고, 그 불편을 없애는 그릇을 만듭니다.</div>
+<p>리스트로 숫자를 다루면 막히는 곳이 둘입니다. 첫째는 계산입니다. 리스트 <code>[1, 2, 3]</code> 에 2 를 곱하면 각 수가 두 배가 되는 것이 아니라 리스트가 두 번 이어 붙습니다. 각 수를 두 배로 만들려면 <code>for</code> 문으로 하나씩 돌아야 합니다. 둘째는 속도인데, 이것은 §4 에서 직접 견줍니다. 필요한 것은 <b>같은 종류의 수를 격자에 빽빽이 담고, 계산을 격자 전체에 한 번에 걸어 주는 그릇</b>입니다. 파이썬에 처음부터 들어 있지는 않지만 누구나 설치해 쓰는 <b class="term">NumPy</b>(넘파이, 수치 계산용 라이브러리)가 그 그릇을 줍니다. 그 그릇의 이름이 <b class="term">ndarray</b>(n-dimensional array, n차원 배열)입니다. 코드에서는 관례로 <code>import numpy as np</code> 라고 적어 NumPy 를 <code>np</code> 라는 짧은 이름으로 부릅니다(4장의 <code>import</code> 와 <code>as</code>).</p>
+<pre class="static"><code>import numpy as np
+x = [1, 2, 3]
+print(x * 2)
+print(np.array(x) * 2)</code></pre><pre class="res"><code>[1, 2, 3, 1, 2, 3]
+[2 4 6]</code></pre>
+<p><code>np.array(x)</code> 는 리스트 <code>x</code> 의 수들을 ndarray 로 옮겨 담습니다. 같은 <code>* 2</code> 인데 리스트는 이어 붙이고 ndarray 는 모든 칸에 2 를 곱했습니다. 모든 ndarray 에는 두 가지 신분증이 있습니다. 하나는 <b class="term">shape</b>(모양)로, 격자의 각 방향(축)의 길이를 묶은 튜플입니다. 칸이 4개인 한 줄짜리 배열이면 <code>(4,)</code>(원소가 하나뿐인 튜플은 쉼표를 붙여 적습니다), 2행 3열이면 <code>(2, 3)</code> 입니다. 다른 하나는 <b class="term">dtype</b>(data type, 자료형)으로, 칸에 담긴 수의 종류입니다. 정수는 <code>int64</code>, 소수는 <code>float64</code>, 참과 거짓은 <code>bool</code> 입니다. 뒤의 64 는 한 칸이 64비트(8바이트)라는 뜻입니다. 리스트와 달리 <b>한 배열의 모든 칸은 같은 dtype</b> 이어야 합니다. 그래야 칸 사이 간격이 일정해서 전체를 한꺼번에 계산할 수 있기 때문입니다.</p>
+<pre class="static"><code>import numpy as np
+a = np.array([1, 2, 3, 4])
+print(a)
+print(a.shape, a.dtype)
+b = np.array([1, 2, 3.5, 4])
+print(b)
+print(b.dtype)
+print(repr(a))</code></pre><pre class="res"><code>[1 2 3 4]
+(4,) int64
+[1.  2.  3.5 4. ]
+float64
+array([1, 2, 3, 4])</code></pre>
+<p>둘째 배열 <code>b</code> 에는 소수 3.5 가 하나 섞여 있어서, 나머지 정수도 모두 소수(<code>float64</code>)로 바뀌었고 출력에서 <code>1.</code> 처럼 소수점이 붙었습니다. <code>print(a)</code> 는 사람이 읽기 좋은 모양을, <code>repr(a)</code> 는 코드로 되살릴 수 있는 모양(<code>array([…])</code>)을 보여 줍니다. 정수 배열의 dtype 이름은 NumPy 2 부터 모든 컴퓨터에서 <code>int64</code> 이고, 그 앞 버전의 윈도 컴퓨터에서는 <code>int32</code> 로 나올 수 있습니다.</p>
+<p>리스트를 일일이 적어서 배열을 만드는 일은 칸이 몇 개일 때뿐입니다. 규칙으로 찍어 내는 도구가 다섯 가지 더 있습니다. <code>np.zeros</code> 와 <code>np.ones</code> 는 0 또는 1 로 채운 배열을 만들며, 모양을 튜플로 줍니다. <code>np.arange(시작, 끝, 간격)</code> 은 2장의 <code>range</code> 의 배열판이라 끝은 포함하지 않습니다. <code>np.linspace(시작, 끝, 개수)</code> 는 끝까지 포함해서 정확히 그 개수만큼 같은 간격으로 나눕니다. 그래프의 가로축 눈금을 만들 때 자주 씁니다. 마지막으로 <b class="term">reshape</b>(모양 바꾸기)인 <code>reshape(2, 3)</code> 은 같은 수들을 2행 3열 격자로 다시 읽습니다. reshape 은 §5 에서 자세히 봅니다.</p>
+<pre class="static"><code>import numpy as np
+print(np.zeros(3))
+print(np.ones((2, 3)))
+print(np.arange(0, 10, 2))
+print(np.arange(0, 1, 0.25))
+print(np.linspace(0, 1, 5))</code></pre><pre class="res"><code>[0. 0. 0.]
+[[1. 1. 1.]
+ [1. 1. 1.]]
+[0 2 4 6 8]
+[0.   0.25 0.5  0.75]
+[0.   0.25 0.5  0.75 1.  ]</code></pre>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 배열을 만드는 다섯 방법을 한 줄씩 실행해 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값에서 <b>끝으로 ⏭</b> 을 누르고 이름표 상자를 봅니다. <code>a</code> 와 <code>r</code> 은 <code>int64</code>, <code>z</code> 와 <code>L</code> 은 <code>float64</code> 입니다. 7번 줄이 네 dtype 을 한 줄에 찍습니다.</li>
+      <li><code>a</code> 의 리스트를 <b>[1, 2, 3.5, 4]</b> 로 바꾸면 dtype 이 <code>float64</code> 로 바뀌고 칸의 값에 소수점이 붙습니다. <b>[[1, 2], [3, 4]]</b> 를 고르면 shape 가 <code>(2, 2)</code> 가 됩니다.</li>
+      <li>arange 의 간격을 1 에서 4 까지 바꿉니다. 칸 수가 (끝 − 시작) ÷ 간격 을 올림한 수와 같고, 끝값 10 은 한 번도 들어가지 않습니다.</li>
+      <li>linspace 의 개수를 늘려 봅니다. 끝값 1 이 항상 들어 있고, 이웃한 칸의 차이는 1 ÷ (개수 − 1) 입니다.</li>
+    </ol></div>
+  <canvas id="c1" tabindex="0" aria-label="왼쪽에 NumPy 로 배열을 만드는 파이썬 코드 여덟 줄, 오른쪽에 이름표별 배열 격자 그림, 아래쪽에 출력 창을 그린 그림. 방금 실행한 줄이 강조됩니다."></canvas>
+  <div class="libs" id="v1a" role="group" aria-label="a 를 만드는 리스트"></div>
+  <div class="ctrl"><label for="s1">arange 의 간격 (4번 줄)</label><input type="range" id="s1" min="1" max="4" step="1" value="2"><output id="s1o"></output></div>
+  <div class="ctrl"><label for="s1b">linspace 의 개수 (5번 줄)</label><input type="range" id="s1b" min="2" max="9" step="1" value="5"><output id="s1bo"></output></div>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+    <button type="button" id="rs1">처음 값으로 (a = [1, 2, 3, 4], 간격 2, 개수 5)</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">a 의 리스트는 2번 줄, 간격과 개수는 4번과 5번 줄의 숫자만 바꿉니다. 나머지 줄은 고정입니다. 아래 확인 줄의 기준은 코드와 따로 적은 계산식입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. ndarray 는 모양(shape)과 자료형(dtype)을 하나씩 가지고, 리스트의 수 가운데 소수가 하나라도 있으면 전체가 <code>float64</code> 가 됩니다. <code>arange</code> 는 끝을 포함하지 않고 <code>linspace</code> 는 끝을 포함하므로, 같은 0 에서 1 까지라도 <code>np.arange(0, 1, 0.25)</code> 는 칸이 4개(0, 0.25, 0.5, 0.75)이고 <code>np.linspace(0, 1, 5)</code> 는 5개입니다. 그래서 칸 수를 먼저 정하고 싶으면 <code>linspace</code>, 간격을 먼저 정하고 싶으면 <code>arange</code> 를 씁니다. 다음 절은 이렇게 만든 배열에서 필요한 칸만 꺼내는 방법입니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>인덱싱·슬라이싱·불리언 마스크 — 필요한 칸만 꺼냅니다</h2>
+<div class="bridge">§1 에서 배열을 만들었습니다. 이번에는 배열의 일부만 필요한 경우입니다. 리스트에서 배운 <code>[ ]</code> 가 배열에서는 어디까지 확장되는지 봅니다.</div>
+<p>배열 <code>a</code> 에서 <b>일부 칸</b>만 필요할 때가 있습니다. 앞쪽 세 개, 두 칸 건너 하나씩, 두 번째 열 전체, 10 보다 큰 값만 같은 경우입니다. 리스트라면 앞의 둘은 슬라이스로 되지만 셋째와 넷째는 <code>for</code> 문이나 컴프리헨션이 필요합니다. 배열은 세 가지 길을 줍니다. 첫째, <b class="term">슬라이싱</b>(slicing)은 <code>a[i:j:k]</code> 로 i 번째부터 j 번째 <b>바로 앞</b>까지를 k 칸씩 건너뛰며 고릅니다. 음수는 끝에서부터 센 번호이고, i 나 j 를 비우면 그 방향의 끝까지입니다. 2장에서 리스트로 본 것과 같은 규칙입니다. 둘째, 2차원 배열은 쉼표로 행과 열을 <b>한꺼번에</b> 집습니다. <code>M[1, 2]</code> 는 1번 행의 2번 열 한 칸이고, <code>M[:, 1]</code> 은 모든 행의 1번 열입니다(번호는 0 부터). 셋째, <b class="term">불리언 마스크</b>(boolean mask)는 참·거짓으로 이루어진 배열 <code>a &gt; 10</code> 을 인덱스 자리에 넣어 참인 칸만 꺼내는 방법입니다. <code>a &gt; 10</code> 자체가 칸마다 비교한 결과를 모은 <code>bool</code> 배열입니다.</p>
+<pre class="static"><code>import numpy as np
+a = np.arange(10, 18)
+print(a[2:5])
+print(a[:3], a[5:])
+print(a[::2])
+print(a[::-1])
+print(a[-3:])</code></pre><pre class="res"><code>[12 13 14]
+[10 11 12] [15 16 17]
+[10 12 14 16]
+[17 16 15 14 13 12 11 10]
+[15 16 17]</code></pre>
+<pre class="static"><code>import numpy as np
+M = np.arange(12).reshape(3, 4)
+print(M)
+print(M[1, 2])
+print(M[1])
+print(M[:, 1])
+print(M[0:2, 1:3])</code></pre><pre class="res"><code>[[ 0  1  2  3]
+ [ 4  5  6  7]
+ [ 8  9 10 11]]
+6
+[4 5 6 7]
+[1 5 9]
+[[1 2]
+ [5 6]]</code></pre>
+<pre class="static"><code>import numpy as np
+a = np.array([4, 17, 9, 25, 12, 31, 20, 8])
+print(a &gt; 10)
+print(a[a &gt; 10])
+print(a[(a &gt; 10) &amp; (a &lt; 25)])
+print(a[(a &lt; 9) | (a &gt; 30)])</code></pre><pre class="res"><code>[False  True False  True  True  True  True False]
+[17 25 12 31 20]
+[17 12 20]
+[ 4 31  8]</code></pre>
+<p>마스크 조건을 둘 이상 묶을 때는 <code>and</code>·<code>or</code>·<code>not</code> 이 아니라 <code>&amp;</code>(그리고)·<code>|</code>(또는)·<code>~</code>(아님)을 쓰고, 각 조건을 <b>괄호로 감쌉니다</b>. 이유는 두 가지입니다. <code>and</code> 는 「배열 전체가 참인가」라는 하나의 참·거짓을 요구하는데, 칸이 여러 개인 배열은 그것을 정할 수 없습니다. 그리고 <code>&amp;</code> 는 <code>&gt;</code> 보다 먼저 계산되므로, 괄호가 없으면 <code>10 &amp; a</code> 부터 계산됩니다.</p>
+<pre class="static"><code>import numpy as np
+a = np.array([4, 17, 9, 25, 12, 31, 20, 8])
+print(a[a &gt; 10 and a &lt; 25])</code></pre><pre class="res err"><code>ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()</code></pre>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 고르는 방법을 바꾸며 어느 칸이 뽑히는지 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>슬라이스</b> 모드에서 시작·끝을 움직입니다. 뽑힌 칸이 강조되고, 끝 칸은 한 번도 들어가지 않습니다. 칸 위의 작은 숫자는 앞에서부터 센 번호, 아래의 음수는 끝에서부터 센 번호입니다.</li>
+      <li>간격을 −1 로 바꾸면 거꾸로 뽑습니다. 이때는 시작이 끝보다 커야 칸이 뽑힙니다. 「비우기」를 켜면 그 방향의 끝까지입니다.</li>
+      <li><b>2차원</b> 모드에서 <code>M[1, 2]</code>, <code>M[1]</code>, <code>M[:, 1]</code> 을 차례로 눌러 결과 모양이 <code>()</code>(수 하나), <code>(4,)</code>, <code>(3,)</code> 으로 달라지는 것을 봅니다.</li>
+      <li><b>마스크</b> 모드에서 기준값을 움직입니다. 위쪽 참·거짓 줄과 뽑힌 칸이 함께 바뀝니다.</li>
+    </ol></div>
+  <canvas id="c2" tabindex="0" aria-label="배열의 칸을 격자로 그리고, 지금 고른 방법으로 뽑히는 칸을 강조하며, 고른 결과와 그 모양을 보여 주는 그림."></canvas>
+  <div class="libs" id="v2m" role="group" aria-label="고르는 방법"></div>
+  <div id="g2s">
+    <div class="ctrl"><label for="s2i">시작 i</label><input type="range" id="s2i" min="-8" max="8" step="1" value="2"><output id="s2io"></output></div>
+    <div class="ctrl"><label for="s2j">끝 j (미포함)</label><input type="range" id="s2j" min="-8" max="8" step="1" value="5"><output id="s2jo"></output></div>
+    <div class="libs" id="v2k" role="group" aria-label="간격 k"></div>
+    <div class="btns"><button type="button" id="e2i" aria-pressed="false">시작 i 비우기</button><button type="button" id="e2j" aria-pressed="false">끝 j 비우기</button></div>
+  </div>
+  <div id="g2d"><div class="libs" id="v2p" role="group" aria-label="2차원 인덱스"></div></div>
+  <div id="g2m">
+    <div class="ctrl"><label for="s2t">기준값 t</label><input type="range" id="s2t" min="0" max="35" step="1" value="10"><output id="s2to"></output></div>
+    <div class="libs" id="v2c" role="group" aria-label="조건"></div>
+  </div>
+  <div class="btns"><button type="button" id="rs2">처음 값으로 (슬라이스 a[2:5])</button></div>
+  <div class="read" id="r2"></div>
+  <p class="where">슬라이스 모드의 배열은 <code>a = np.arange(10, 18)</code>, 2차원 모드는 <code>M = np.arange(12).reshape(3, 4)</code>, 마스크 모드는 <code>a = np.array([4, 17, 9, 25, 12, 31, 20, 8])</code> 로 고정입니다. 확인 줄의 기준은 코드와 따로 쓴 규칙입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 슬라이스는 시작 칸에서 끝 칸 바로 앞까지, 간격이 음수이면 거꾸로 뽑습니다. 마스크는 참인 칸만 모아 새 1차원 배열을 만듭니다. 그런데 여기서 한 가지 의문이 생깁니다. 슬라이스로 뽑은 배열을 고치면 <b>원래 배열</b>은 어떻게 될까요? 2장에서 리스트 슬라이스는 새 리스트를 <b>복사</b>해 만들어서, 잘라 낸 것을 고쳐도 원래 리스트는 그대로였습니다. 배열이 큰 경우를 생각해 봅니다. 숫자 천만 개 중 일부를 볼 때마다 복사하면 시간과 메모리가 낭비됩니다. 그래서 NumPy 의 슬라이스는 복사하지 않고, 원래 배열의 같은 칸을 가리키는 <b>창</b>을 만듭니다. 이 창이 <b class="term">뷰</b>(view)입니다. 뷰를 고치면 원래 배열도 함께 바뀝니다. 복사본이 필요하면 <code>.copy()</code> 를 붙입니다. 반면 마스크 <code>a[a &gt; 12]</code> 나 <b class="term">정수 목록 인덱싱</b>(정수를 담은 리스트를 인덱스 자리에 넣어 그 번호의 칸을 적은 순서대로 꺼내는 방법. <code>a[[1, 2, 3]]</code> 은 1·2·3번 칸)으로 <b>꺼낸</b> 것은 칸이 붙어 있어도 항상 <b>복사본</b>입니다. 시작·끝·간격으로 말할 수 있는 슬라이스만 원래 배열 위의 창으로 만들 수 있고, 칸을 하나씩 지목하는 마스크와 정수 목록은 NumPy 가 값을 새 배열에 모아 담기 때문입니다. 같은 메모리를 쓰는지는 <code>np.shares_memory(x, y)</code>(두 배열이 같은 메모리 칸을 쓰면 <code>True</code>)로 직접 확인합니다.</p>
+<pre class="static"><code>import numpy as np
+a = np.arange(10, 18)
+print(a[[1, 2, 3]])
+print(np.shares_memory(a, a[[1, 2, 3]]), np.shares_memory(a, a[1:4]))</code></pre><pre class="res"><code>[11 12 13]
+False True</code></pre>
+<p>다음 실험은 이 네 경우를 같은 코드로 견줍니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 잘라 낸 것을 고치면 원래 배열도 바뀝니까</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(<code>a[1:4]</code>)에서 <b>끝으로 ⏭</b> 을 누릅니다. 4번 줄 <code>b[0] = 99</code> 가 실행되면 <code>b</code> 만 바뀐 것이 아니라 <code>a</code> 의 1번 칸도 99 가 됩니다. 이름표 상자에서 <code>a</code> 와 <code>b</code> 아래에 「같은 메모리를 씁니다」가 적힙니다.</li>
+      <li><b>.copy()</b> 를 고르면 같은 코드인데 <code>a</code> 가 그대로입니다. 마스크와 정수 목록도 복사본이라 같습니다.</li>
+      <li>6~9번 줄은 같은 일을 리스트로 한 것입니다. 리스트 <code>d</code> 는 어느 경우에도 바뀌지 않습니다. 슬라이더로 넣는 값을 바꿔 보세요.</li>
+    </ol></div>
+  <canvas id="c3" tabindex="0" aria-label="왼쪽에 슬라이스로 만든 배열을 고치는 파이썬 코드 아홉 줄, 오른쪽에 이름표별 배열 격자 그림, 아래쪽에 출력 창을 그린 그림."></canvas>
+  <div class="libs" id="v3b" role="group" aria-label="b 를 만드는 방법"></div>
+  <div class="ctrl"><label for="s3">b[0] 에 넣는 값 (4번 줄)</label><input type="range" id="s3" min="-9" max="99" step="1" value="99"><output id="s3o"></output></div>
+  <div class="btns">
+    <button type="button" id="p3b">◂ 이전</button>
+    <button type="button" id="p3n">다음 ▸</button>
+    <button type="button" id="p3z">⏮ 처음으로</button>
+    <button type="button" id="p3e">끝으로 ⏭</button>
+    <button type="button" id="rs3">처음 값으로 (a[1:4], 99)</button>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">3번 줄의 방법과 4번·8번 줄의 숫자만 바뀝니다. 같은 메모리라는 표시는 두 배열의 칸이 실제로 같은 곳에 있을 때만 나타납니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 슬라이스는 창(뷰)이라서 고치면 원본도 바뀌고, <code>.copy()</code>·마스크·정수 목록은 복사본이라 원본이 그대로입니다. 의도하지 않게 원본이 바뀌는 것이 NumPy 에서 가장 흔한 실수이므로, 잘라 낸 것을 고칠 계획이면 먼저 <code>.copy()</code> 를 붙입니다.</p>
+<p>그런데 같은 마스크를 <b>대입 문장의 왼쪽</b>에 쓰면 사정이 다릅니다. 앞에서 마스크로 <b>꺼낸</b> 것은 복사본이라 했지만, <code>a[a &gt; 15] = 0</code> 은 꺼내는 문장이 아니라 「이 칸들에 값을 넣어라」라는 명령이라 원본 <code>a</code> 의 그 칸이 직접 바뀝니다. 정수 목록도 같습니다. 복사본이 되는 것은 <b>꺼낼 때</b>뿐이고, <b>넣을 때</b>는 어떤 인덱싱이든 원본을 고칩니다. 다만 <code>a[a &gt; 12][0] = 5</code> 처럼 꺼낸 뒤에 또 고치면 그 고치는 대상이 방금 만든 복사본이라 <code>a</code> 는 그대로입니다.</p>
+<pre class="static"><code>import numpy as np
+a = np.arange(10, 18)
+a[a &gt; 15] = 0
+print(a)
+a[[1, 2]] = -1
+print(a)</code></pre><pre class="res"><code>[10 11 12 13 14 15  0  0]
+[10 -1 -1 13 14 15  0  0]</code></pre>
+<p>같은 방식으로 <code>M[0, :] = 7</code> 은 첫 행 전체를 7 로 바꿉니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>브로드캐스팅 — 모양이 달라도 맞춰서 계산합니다</h2>
+<div class="bridge">§2 까지는 배열 하나를 다뤘습니다. 이번에는 배열 둘을 더할 때 모양이 서로 다르면 어떻게 되는지 봅니다.</div>
+<p>2행 3열 배열 <code>M</code> 에 칸이 3개인 배열 <code>v</code> 를 더한다고 해 봅니다. 칸 수가 서로 같지 않으니 짝을 지을 수 없어서 오류가 날 것 같습니다. 그런데 계산이 됩니다. 이렇게 모양이 다른 배열끼리 계산할 때 NumPy 가 작은 쪽을 자동으로 늘려 모양을 맞추는 규칙을 <b class="term">브로드캐스팅</b>(broadcasting)이라 합니다. <b class="term">스칼라</b>(scalar, 배열이 아닌 수 하나)는 모양이 <code>()</code> 라서 어떤 배열에도 맞춰 퍼지고, <code>(3,)</code> 배열은 <code>(2, 3)</code> 의 두 행에 같은 줄이 되풀이됩니다. 두 배열의 칸끼리 짝을 지어 계산하는 연산을 <b class="term">원소별 연산</b>(elementwise operation)이라 하며, <code>+ - * /</code> 가 모두 이 방식입니다.</p>
+<pre class="static"><code>import numpy as np
+M = np.arange(6).reshape(2, 3)
+v = np.array([10, 20, 30])
+print(M)
+print(M + v)
+print(M * 3)</code></pre><pre class="res"><code>[[0 1 2]
+ [3 4 5]]
+[[10 21 32]
+ [13 24 35]]
+[[ 0  3  6]
+ [ 9 12 15]]</code></pre>
+<p>어떤 모양이 되고 어떤 모양이 안 되는지는 규칙 하나로 정해집니다. 두 배열의 shape 를 <b>오른쪽 끝에서부터</b> 한 축씩 견줍니다. 두 길이가 <b>같거나, 한쪽이 1</b> 이면 그 축은 맞는 것이고, 결과의 길이는 둘 중 큰 쪽입니다. 한쪽의 축이 모자라면 길이 1 이 앞에 붙어 있다고 봅니다. 하나라도 맞지 않으면 <code>ValueError</code> 가 납니다. <code>(2, 3)</code> 과 <code>(3,)</code> 는 오른쪽 끝이 3 과 3 으로 같고, 남은 앞축은 2 와 「없음(1 로 봄)」이라 맞습니다. 그래서 결과는 <code>(2, 3)</code> 입니다. 맞지 않는 경우와 고치는 방법도 봅니다.</p>
+<pre class="static"><code>import numpy as np
+M = np.arange(6).reshape(2, 3)
+w = np.array([10, 20])
+print(M + w.reshape(2, 1))
+print(M + w)</code></pre><pre class="res"><code>[[10 11 12]
+ [23 24 25]]
+ValueError: operands could not be broadcast together with shapes (2,3) (2,)</code></pre>
+<p><code>w</code> 는 <code>(2,)</code> 라서 오른쪽 끝이 3 과 2 로 어긋났습니다. 행마다 하나씩 더하려는 뜻이었다면 <code>w.reshape(2, 1)</code> 로 <b>세로로 세워</b> <code>(2, 1)</code> 로 만듭니다. 그러면 오른쪽 끝이 3 과 1 이라 맞고, 1 인 축이 3 칸으로 늘어납니다. 늘린다고 해서 NumPy 가 같은 줄을 실제로 여러 벌 복사하는 것은 아닙니다. 같은 칸을 되풀이해서 읽을 뿐이라 메모리를 거의 쓰지 않습니다. 이 점을 확인하는 아래 코드는 브로드캐스팅을 쓰는 데 꼭 필요한 것이 아니라 곁가지이니, 건너뛰어도 뒤가 이어집니다. <code>np.broadcast_to(v, (2, 3))</code> 은 <code>v</code> 를 <code>(2, 3)</code> 으로 늘린 배열을 만들어 주고, <code>.strides</code> 는 <b class="term">보폭</b>(strides)으로 축마다 「그 방향으로 한 칸 가려면 메모리에서 몇 바이트를 건너뛰는가」를 적은 튜플입니다.</p>
+<pre class="static"><code>import numpy as np
+v = np.array([10, 20, 30])
+big = np.broadcast_to(v, (2, 3))
+print(big.strides)
+print(np.shares_memory(v, big))</code></pre><pre class="res"><code>(0, 8)
+True</code></pre>
+<p>첫 줄의 <code>(0, 8)</code> 에서 앞의 0 은 행 방향으로 한 칸 가도 메모리에서 0바이트를 건너뛴다, 곧 같은 줄을 다시 읽는다는 뜻이고, 뒤의 8 은 열 방향으로 한 칸이 8바이트(<code>int64</code>)라는 뜻입니다. 둘째 줄은 늘린 배열이 <code>v</code> 와 같은 메모리를 쓴다는 확인입니다. 이제 직접 모양을 바꿔 가며 규칙을 확인합니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 더하는 배열의 모양을 바꾸면 어떻게 늘어납니까</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값 <b>(3,)</b> 에서 아래 오른쪽 그림을 봅니다. B 가 두 행에 같은 줄로 늘어난 점선 칸과 그 결과 C 입니다. 확인 줄에 오른쪽 끝에서부터 한 축씩 견준 표가 나옵니다.</li>
+      <li><b>(2, 1)</b> 은 세로로 선 배열이라 열 방향으로 늘어납니다. 같은 B 인데 늘어나는 방향이 달라지는 것을 봅니다.</li>
+      <li><b>(2,)</b> 와 <b>(3, 1)</b> 은 맞지 않습니다. 어느 축이 어긋났는지 표에 ✗ 로 나오고, 오류 글자가 파이썬이 내는 것과 같습니다.</li>
+    </ol></div>
+  <canvas id="c4" tabindex="0" aria-label="2행 3열 배열 A 와 선택한 모양의 배열 B, B 를 늘린 모양, 그리고 더한 결과 C 를 격자로 그린 그림. 맞지 않는 모양이면 오류가 나온다고 적힙니다."></canvas>
+  <div class="libs" id="v4b" role="group" aria-label="B 의 모양"></div>
+  <div class="btns"><button type="button" id="rs4">처음 값으로 (B 의 모양 (3,))</button></div>
+  <div class="read" id="r4"></div>
+  <p class="where">A 는 <code>np.arange(6).reshape(2, 3)</code> 로 고정이고, 움직이는 것은 B 의 모양과 값입니다. 점선 칸은 늘어난 복제가 아니라 같은 칸을 다시 읽는 자리입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 오른쪽 끝에서부터 견줘 같거나 1 이면 맞고, 1 인 쪽이 늘어납니다. 이 규칙 덕분에 「모든 행에서 같은 값 빼기」, 「모든 픽셀에 같은 밝기 더하기」, 「열마다 다른 값으로 나누기」가 반복문 없이 한 줄로 끝납니다. 딥러닝에서 모든 샘플에 같은 편향(bias)을 더하는 일도 이 규칙으로 합니다. 다음 절은 반복문을 없애는 것이 속도에서 얼마나 차이를 내는지 직접 봅니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>벡터화 — 같은 결과를 반복문 없이 얻습니다</h2>
+<div class="bridge">§3 의 한 줄 계산이 편하다는 것은 보았습니다. 이번에는 반복문과 정말 같은 값을 내는지, 그리고 시간은 얼마나 다른지 봅니다.</div>
+<p>배열 <code>a</code> 의 모든 수를 더하는 방법은 두 가지입니다. 하나는 3장에서 배운 대로 <code>for</code> 문으로 하나씩 <code>tot</code> 에 더하는 것이고, 다른 하나는 <code>a.sum()</code> 한 줄입니다. 값은 같을까요. 같다면 굳이 한 줄을 쓰는 까닭은 무엇일까요. 반복문은 칸 하나마다 파이썬이 한 바퀴씩 직접 도는데, <code>a.sum()</code> 은 그 반복을 NumPy 안에 미리 만들어 둔 빠른 코드(C 언어로 짜인 코드)가 한 번에 돕니다. 이렇게 <b>원소를 하나씩 도는 반복문을 배열 전체에 적용하는 연산으로 바꾸는 것</b>을 <b class="term">벡터화</b>(vectorization)라 합니다. 곱셈도 마찬가지로 <code>a * b</code> 한 줄이면 같은 자리의 칸끼리 곱합니다. 이 곱은 <b>원소별 곱</b>이지 행렬곱이 아닙니다. 행렬곱(내적)은 <code>a @ b</code> 로 따로 적습니다.</p>
+<pre class="static"><code>import numpy as np
+a = np.array([1, 2, 3, 4, 5])
+b = np.array([10, 20, 30, 40, 50])
+tot = 0
+for x in a:
+    tot += x
+print(tot, a.sum())
+print(a * b)
+print(a @ b)</code></pre><pre class="res"><code>15 15
+[ 10  40  90 160 250]
+550</code></pre>
+<p>마지막 두 줄의 차이가 중요합니다. <code>a * b</code> 는 같은 자리끼리 곱한 배열(<code>(5,)</code>)이고, <code>a @ b</code> 는 그 곱을 모두 더한 수 하나(550)입니다. 곧 <code>(a * b).sum()</code> 과 같은 값입니다. 신경망의 층 하나가 하는 계산이 이 <code>@</code> 이며, 7장과 <a href="../../mathlab/labs/0022-math21-matrices.html#sec3">수학 21장 3절</a>에서 자세히 봅니다. 이제 반복문이 한 바퀴씩 도는 모습을 눈으로 보고, 같은 값이 나오는지 확인합니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · for 문으로 더하는 모습과 한 줄 계산을 견줍니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(n = 5)에서 <b>다음 ▸</b> 을 계속 누릅니다. 5번 줄 <code>for</code> 가 값을 하나 꺼내 <code>x</code> 에 붙이고, 6번 줄이 <code>tot</code> 에 더합니다. 이 두 줄이 n 번 되풀이됩니다.</li>
+      <li>8번 줄 <code>a.sum()</code> 은 한 줄로 끝납니다. 같은 값이 나오는지 확인 줄을 봅니다.</li>
+      <li>슬라이더로 n 을 3 에서 8 까지 바꾸면 반복 횟수가 n 으로 늘지만, 한 줄 계산은 늘 한 줄입니다. 9번 줄은 배열, 10번 줄은 수 하나가 나옵니다.</li>
+    </ol></div>
+  <canvas id="c5" tabindex="0" aria-label="왼쪽에 for 문으로 합을 구하는 코드와 sum, 원소별 곱, 내적 코드 열 줄, 오른쪽에 이름표별 배열 격자 그림, 아래쪽에 출력 창을 그린 그림."></canvas>
+  <div class="ctrl"><label for="s5">원소 수 n (2~3번 줄)</label><input type="range" id="s5" min="3" max="8" step="1" value="5"><output id="s5o"></output></div>
+  <div class="btns">
+    <button type="button" id="p5b">◂ 이전</button>
+    <button type="button" id="p5n">다음 ▸</button>
+    <button type="button" id="p5z">⏮ 처음으로</button>
+    <button type="button" id="p5e">끝으로 ⏭</button>
+    <button type="button" id="rs5">처음 값으로 (n = 5)</button>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">a 는 1 부터 n 까지, b 는 그 값의 10 배입니다. 슬라이더는 두 배열의 길이를 함께 바꿉니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 정수의 합은 반복문과 <code>a.sum()</code> 이 같은 값이고, 달라지는 것은 파이썬이 직접 도는 횟수입니다. 소수의 합은 마지막 자리가 다를 수 있습니다. 0.1 을 십만 번 더해 봅니다.</p>
+<pre class="static"><code>import numpy as np
+a = np.full(100000, 0.1)
+tot = 0.0
+for x in a:
+    tot += x
+print(tot, a.sum())</code></pre><pre class="res"><code>10000.000000018848 10000.0</code></pre>
+<p>0.1 은 컴퓨터의 2진수로 정확히 담기지 않아 더할 때마다 아주 작은 오차가 생깁니다. 반복문은 왼쪽부터 차례로 더해 그 오차가 쌓이고, NumPy 는 속도를 위해 칸을 짝지어 더하는 방식(짝지어 더하기, pairwise summation)을 써서 더하는 순서가 달라 이 예에서는 오차가 덜 쌓였습니다. 둘 다 쓸 만한 값이지만 소수의 합을 <code>==</code> 로 견주지는 않습니다. 이제 속도 차이입니다. 그 차이가 시간으로 얼마나 나는지는 컴퓨터에서 재야 압니다. 아래 코드가 그 시간을 재는 코드입니다(<code>timeit</code> 은 파이썬이 기본으로 주는 시간 재기 도구입니다). 시간은 컴퓨터와 버전마다 다르므로 출력은 싣지 않고, 이 문서를 만든 컴퓨터(맥, 파이썬 3.11, NumPy 2.4.4)에서 잰 값을 표로 적습니다.</p>
+<pre class="static"><code>import numpy as np
+import timeit
+
+a = np.arange(1_000_000)
+
+def loop():
+    tot = 0
+    for x in a:
+        tot += x
+    return tot
+
+t_loop = timeit.timeit(loop, number=2) / 2
+t_sum = timeit.timeit(a.sum, number=200) / 200</code></pre>
+<div class="tbwrap"><table>
+<tr><th class="l">원소 수</th><th>for 문으로 더하기</th><th><code>a.sum()</code></th><th>비율</th></tr>
+<tr><td class="l">5 개</td><td>0.36 µs</td><td>0.40 µs</td><td>for 문이 조금 빠름</td></tr>
+<tr><td class="l">1,000 개</td><td>29.5 µs</td><td>0.46 µs</td><td>약 64 배</td></tr>
+<tr><td class="l">1,000,000 개</td><td>28.8 ms</td><td>0.078 ms</td><td>약 370 배</td></tr>
+</table></div>
+<div class="tbwrap"><table>
+<tr><th class="l">원소 100만 개에서</th><th>파이썬이 도는 방식</th><th>NumPy 한 줄</th><th>비율</th></tr>
+<tr><td class="l">합 (ndarray 를 for 로 돎)</td><td>29.2 ms</td><td><code>a.sum()</code> 0.079 ms</td><td>약 370 배</td></tr>
+<tr><td class="l">합 (리스트 <code>a.tolist()</code> 를 for 로 돎)</td><td>11.8 ms</td><td><code>a.sum()</code> 0.079 ms</td><td>약 150 배</td></tr>
+<tr><td class="l">같은 자리 곱</td><td>19.1 ms (리스트 컴프리헨션)</td><td><code>a * b</code> 0.286 ms</td><td>약 67 배</td></tr>
+</table></div>
+<p>이 표는 <span class="chip">경험 사실</span>이며 이 컴퓨터에서 잰 값입니다. 읽을 때 세 가지를 짚습니다. 첫째, 원소가 5 개뿐일 때는 차이가 없고 오히려 한 줄 계산이 조금 느립니다. 함수를 한 번 부르는 데 드는 고정 시간이 있기 때문이며, 벡터화의 이득은 원소가 많아질수록 커집니다. 둘째, 리스트를 도는 것이 ndarray 를 도는 것보다 빠릅니다. ndarray 에서 칸 하나를 꺼낼 때마다 NumPy 가 수 하나짜리 객체를 새로 만들기 때문으로 알려져 있습니다. 그러니 배열은 for 로 돌지 말고 한 줄 연산으로 쓰는 것이 맞습니다. 셋째, 정확한 배수는 컴퓨터마다 다르고 몇 배라는 한 숫자로 외울 것이 아닙니다. 모델 한 번을 학습하는 데 곱하고 더하는 일이 수십억 번 일어나므로, 이 차이가 곧 「실제로 학습이 가능한가」를 가릅니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>축(axis)과 reshape — 방향을 정해 합칩니다</h2>
+<div class="bridge">§4 의 <code>a.sum()</code> 은 1차원 배열 전체를 하나로 더했습니다. 2차원 배열에서는 「어느 방향으로」가 문제가 됩니다.</div>
+<p>2행 3열 배열의 합을 구한다고 해 봅니다. <code>M.sum()</code> 은 여섯 칸 전체를 더한 수 하나입니다. 그런데 표 데이터라면 <b>열마다</b> 합이나 평균을 내거나 <b>행마다</b> 내야 하는 일이 훨씬 많습니다. 전체를 하나로 합치는 것만으로는 부족합니다. 합칠 방향을 가리키는 것이 <b class="term">축</b>(axis)입니다. <code>sum</code>·<code>mean</code>·<code>max</code> 처럼 칸 여러 개를 줄여서 더 작은 결과로 만드는 함수에 <code>axis=번호</code> 를 주면, 그 번호의 축이 <b>접혀서 사라집니다</b>. 축 번호는 shape 의 번호와 같아서, 2차원에서 <code>axis=0</code> 은 0번 축, 곧 행 번호가 바뀌는 방향(세로 ↓)으로 칸들을 접어 합칩니다. 합치는 동안 행 번호가 사라지고 열 번호만 남으니 결과는 <b>열마다</b> 하나입니다. <code>axis=1</code> 은 열 번호가 바뀌는 방향(가로 →)으로 접어 행 번호가 남으니 <b>행마다</b> 하나입니다. <code>axis=-1</code> 은 「마지막 축」이고 2차원에서는 <code>axis=1</code> 과 같습니다. 전체 합이 아닙니다.</p>
+<pre class="static"><code>import numpy as np
+M = np.array([[1, 2, 3], [4, 5, 6]])
+print(M.sum())
+print(M.sum(axis=0))
+print(M.sum(axis=1))
+print(M.sum(axis=-1))
+print(M.sum(axis=0).shape, M.sum(axis=1).shape)</code></pre><pre class="res"><code>21
+[5 7 9]
+[ 6 15]
+[ 6 15]
+(3,) (2,)</code></pre>
+<p>결과의 shape 를 보면 규칙이 보입니다. <code>M</code> 은 <code>(2, 3)</code> 이고, <code>axis=0</code> 은 첫째 길이 2 가 사라져 <code>(3,)</code> 이, <code>axis=1</code> 은 둘째 길이 3 이 사라져 <code>(2,)</code> 가 남습니다. 3차원도 같습니다.</p>
+<pre class="static"><code>import numpy as np
+T = np.arange(24).reshape(2, 3, 4)
+print(T.shape)
+print(T.sum(axis=0).shape, T.sum(axis=1).shape, T.sum(axis=2).shape)</code></pre><pre class="res"><code>(2, 3, 4)
+(3, 4) (2, 4) (2, 3)</code></pre>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 축을 바꾸면 어느 방향으로 접히고 결과 모양은 어떻게 됩니까</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(<b>sum</b>, <b>(2, 3)</b>, <b>axis=0</b>)에서 화살표를 봅니다. 위에서 아래로 접히고, 열마다 합이 아래에 하나씩 놓입니다. 결과의 shape 는 <code>(3,)</code> 입니다.</li>
+      <li><b>axis=1</b> 로 바꾸면 화살표가 가로로 바뀌고 행마다 합이 오른쪽에 놓입니다. 결과는 <code>(2,)</code> 입니다. <b>axis=-1</b> 은 axis=1 과 같은 결과인지 봅니다.</li>
+      <li><b>axis 없음</b> 은 전체가 하나로 접힙니다. 함수를 <b>mean</b>, <b>max</b>, <b>argmax</b>(가장 큰 칸의 번호)로 바꿔도 접히는 방향은 같고 접는 방식만 바뀝니다.</li>
+      <li>배열을 <b>(3, 4)</b> 로 바꿔 결과의 길이가 접히지 않은 축의 길이를 따르는지 봅니다.</li>
+    </ol></div>
+  <canvas id="c6" tabindex="0" aria-label="2차원 배열 격자와 축 방향 화살표, 접힌 결과 칸을 그린 그림. 함수와 축에 따라 결과가 열마다 또는 행마다 놓입니다."></canvas>
+  <div class="libs" id="v6f" role="group" aria-label="함수"></div>
+  <div class="libs" id="v6s" role="group" aria-label="배열의 모양"></div>
+  <div class="libs" id="v6a" role="group" aria-label="축"></div>
+  <div class="btns"><button type="button" id="rs6">처음 값으로 (sum, (2, 3), axis=0)</button></div>
+  <div class="read" id="r6"></div>
+  <p class="where">(2, 3) 배열은 <code>[[1, 2, 3], [4, 5, 6]]</code>, (3, 4) 배열은 <code>[[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8]]</code> 로 고정입니다. 확인 줄의 기준은 이중 반복문으로 따로 센 값입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. <code>axis=k</code> 는 k 번째 축을 접어 없애고, 결과 shape 는 원래 shape 에서 그 축의 자리를 통째로 지운 것입니다(<code>(2, 3)</code> 에서 0번 자리를 지우면 <code>(3,)</code>). 데이터가 (샘플 × 특징) 표라면 <b>특징마다</b> 평균을 낼 때 <code>axis=0</code>(샘플 방향을 접음)을, <b>샘플마다</b> 합을 낼 때 <code>axis=1</code>(특징 방향을 접음)을 씁니다. 축을 접을 때 <code>keepdims=True</code> 를 주면 사라지는 대신 길이 1 로 남습니다. §3 에서 본 대로 길이 1 인 축은 늘어나므로, 줄여 낸 결과를 원래 배열과 곧바로 계산할 수 있습니다. 아래는 열마다 평균을 빼고, 행마다 합으로 나누는 예입니다. 평균과 표준편차로 눈금을 맞추는 이 일의 쓰임새는 <a href="../../ailab/labs/0003-ai02-data.html#sec2">인공지능 2장 2절</a>에서 봅니다(그곳에서 쓰는 <code>std</code> 는 n 으로 나누는 값이 기본입니다).</p>
+<pre class="static"><code>import numpy as np
+X = np.array([[1., 2., 3.], [3., 6., 9.]])
+print(X.mean(axis=0))
+print(X - X.mean(axis=0))
+print(X.sum(axis=1, keepdims=True).shape)
+print(X / X.sum(axis=1, keepdims=True))</code></pre><pre class="res"><code>[2. 4. 6.]
+[[-1. -2. -3.]
+ [ 1.  2.  3.]]
+(2, 1)
+[[0.16666667 0.33333333 0.5       ]
+ [0.16666667 0.33333333 0.5       ]]</code></pre>
+<p>첫 계산 <code>X - X.mean(axis=0)</code> 에서 <code>(2, 3)</code> 에서 <code>(3,)</code> 를 빼므로 §3 의 브로드캐스팅이 일합니다. 둘째 계산에서는 <code>keepdims=True</code> 가 합을 <code>(2, 1)</code> 로 남겨, 각 행이 자기 행의 합으로 나뉩니다. 이 두 줄에는 반복문이 없습니다. 마지막으로 <code>reshape</code> 입니다. 같은 수들을 담은 채 shape 만 바꾸는 함수이고, 칸의 총수가 같아야 합니다. 길이 한 자리에 <code>-1</code> 을 넣으면 NumPy 가 그 길이를 알아서 계산합니다.</p>
+<pre class="static"><code>import numpy as np
+a = np.arange(6)
+print(a.reshape(2, 3))
+print(a.reshape(3, -1).shape)
+print(a.reshape(4, 2))</code></pre><pre class="res"><code>[[0 1 2]
+ [3 4 5]]
+(3, 2)
+ValueError: cannot reshape array of size 6 into shape (4,2)</code></pre>
+<p>reshape 한 결과를 고치면 원본이 바뀔까요. 메모리에 놓인 순서 그대로 읽을 수 있으면 reshape 은 §2 의 뷰를 돌려주고, 그럴 수 없으면 복사본을 돌려줍니다. 그래서 이 답은 미리 단정하지 않고 <code>np.shares_memory</code> 로 확인합니다. 아래의 <code>M.T</code> 는 행과 열을 맞바꾼 배열(전치, 7장)이라 메모리 순서와 읽는 순서가 어긋납니다.</p>
+<pre class="static"><code>import numpy as np
+m = np.arange(12).reshape(3, 4)
+print(np.shares_memory(m, m.reshape(2, 6)))
+print(np.shares_memory(m, m.T.reshape(12)))</code></pre><pre class="res"><code>True
+False</code></pre>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>정리와 연습</h2>
+<p>처음의 물음에 답합니다. <b>숫자를 한 덩어리로 담는 그릇은?</b> ndarray 이고, 같은 종류의 수를 격자에 담으며 shape 와 dtype 을 가집니다(§1). <b>필요한 칸만 꺼내려면?</b> 슬라이스·2차원 인덱스·불리언 마스크이고, 슬라이스는 창(뷰)이라 고치면 원본도 바뀝니다(§2). <b>모양이 다른 배열끼리의 계산은?</b> 오른쪽 끝에서부터 견줘 같거나 1 이면 맞춰 늘립니다(§3). <b>반복문 없이 한 줄로 하면?</b> 정수에서는 같은 값을 얻고 원소가 많으면 훨씬 빠릅니다(§4). <b>방향을 정해 합치려면?</b> <code>axis</code> 가 그 축을 접습니다(§5). 이 답들의 성격은 이렇습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 본 것</th><th>성격</th><th class="l">뜻</th></tr>
+<tr><td class="l">ndarray 의 모든 칸은 같은 dtype 이고, 소수가 하나 섞이면 전체가 float64 가 된다</td><td><span class="chip">약속</span></td><td class="l">NumPy 가 정한 규칙(실험 1 에서 확인)</td></tr>
+<tr><td class="l">arange 는 끝을 포함하지 않고, linspace 는 끝을 포함한다</td><td><span class="chip">약속</span></td><td class="l">실험 1 의 칸 수와 끝값으로 확인</td></tr>
+<tr><td class="l">슬라이스는 뷰, 마스크·정수 목록으로 꺼낸 것은 복사본이다(대입 왼쪽에 쓰면 원본을 고친다)</td><td><span class="chip">약속</span></td><td class="l">실험 3 과 §2 의 출력</td></tr>
+<tr><td class="l">마스크 조건은 <code>&amp;</code>·<code>|</code>·<code>~</code> 와 괄호로 묶는다</td><td><span class="chip">약속</span></td><td class="l">파이썬의 연산 우선순위와 <code>and</code> 의 성질에서 나옴(§2 의 오류 출력)</td></tr>
+<tr><td class="l">브로드캐스팅은 shape 를 오른쪽 끝에서부터 견줘 같거나 1 이면 맞다</td><td><span class="chip">약속</span></td><td class="l">실험 4 에서 모양별로 확인</td></tr>
+<tr><td class="l">정수의 합은 반복문과 <code>a.sum()</code> 이 같고, 소수의 합은 마지막 자리가 다를 수 있다</td><td><span class="chip">계산 결과</span></td><td class="l">정수는 실험 5, 소수는 §4 의 출력</td></tr>
+<tr><td class="l">원소 100만 개에서 한 줄 계산이 반복문보다 수십~수백 배 빠르다</td><td><span class="chip">경험 사실</span></td><td class="l">이 컴퓨터에서 잰 값. 배수는 환경마다 다르고, 원소 5 개에서는 차이가 없다</td></tr>
+<tr><td class="l"><code>a * b</code> 는 원소별 곱이고 <code>a @ b</code> 는 행렬곱(1차원끼리는 내적)이다</td><td><span class="chip">약속</span></td><td class="l">§4 의 출력과 실험 5 에서 확인</td></tr>
+<tr><td class="l"><code>axis=k</code> 는 k 번째 축을 접어 없앤다</td><td><span class="chip">약속</span></td><td class="l">결과 shape 는 계산 결과(실험 6 에서 확인)</td></tr>
+<tr><td class="l"><code>reshape</code> 은 가능하면 뷰, 아니면 복사본을 돌려준다</td><td><span class="chip">약속</span></td><td class="l">§5 의 출력</td></tr>
+</table></div>
+<p>이 장이 다음 장으로 넘기는 것은 <code>a @ b</code> 입니다. 배열 둘의 곱을 수학의 행렬곱으로 읽고, 전치·역행렬·고유값을 NumPy 로 계산하는 일은 <a href="./0008-py07-linear-algebra.html">7장</a>에서 다룹니다.</p>
+
+<h3>연습</h3>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+<div id="exlist"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0006-py05-modern-python.html">← 이전 (5장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="./0008-py07-linear-algebra.html">다음 (7장) →</a></nav>
+
+</main>
+
+<script>
+/* 파이썬 실험실 6장 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+/* NumPy 부분집합을 돌리는 작은 해석기 — 입문 장 코드(생성·인덱싱·브로드캐스팅·축)만 다룹니다. */
+var NP=(function(){
+'use strict';
+function PyErr(kind,msg){this.kind=kind;this.msg=msg;}
+function E(kind,msg){return new PyErr(kind,msg);}
+var BID=0;
+function mkBuf(d){return {d:d,id:++BID};}
+var DTO={bool:0,int64:1,float64:2};
+function I(v,np){return {t:'int',v:v,np:!!np};}
+function F(v,np){return {t:'float',v:v,np:!!np};}
+function B(v,np){return {t:'bool',v:!!v,np:!!np};}
+function S(v){return {t:'str',v:v};}
+var NONE={t:'none'};
+function LST(a){return {t:'list',v:a};}
+function TUP(a){return {t:'tuple',v:a};}
+function isNum(x){return x.t==='int'||x.t==='float'||x.t==='bool';}
+function isIntV(x){return x.t==='int'||(x.t==='bool'&&false);}
+function num(x){return x.t==='bool'?(x.v?1:0):x.v;}
+function prod(a){var p=1;for(var i=0;i<a.length;i++)p*=a[i];return p;}
+function cstr(shape){var s=[],a=1;for(var i=shape.length-1;i>=0;i--){s[i]=a;a*=shape[i];}return s;}
+function mkArr(d,shape,dt){return {t:'arr',buf:mkBuf(d),shape:shape,strides:cstr(shape),off:0,dt:dt,base:null};}
+function view(a,off,shape,strides){return {t:'arr',buf:a.buf,shape:shape,strides:strides,off:off,dt:a.dt,base:a.base||a};}
+function flat(a){var nd=a.shape.length,n=prod(a.shape),out=new Array(n);
+  if(!nd)return [a.buf.d[a.off]];
+  var idx=new Array(nd).fill(0),pos=a.off;
+  for(var k=0;k<n;k++){out[k]=a.buf.d[pos];
+    for(var ax=nd-1;ax>=0;ax--){idx[ax]++;pos+=a.strides[ax];if(idx[ax]<a.shape[ax])break;pos-=a.strides[ax]*a.shape[ax];idx[ax]=0;}}
+  return out;}
+function castTo(dt,x){if(dt==='bool')return x?1:0;if(dt==='int64')return x<0?Math.ceil(x):Math.floor(x);return x;}
+function elemVal(dt,x){return dt==='int64'?I(x,true):dt==='float64'?F(x,true):B(x,true);}
+function dtOfScalar(x){return x.t==='float'?'float64':x.t==='int'?'int64':'bool';}
+
+/* ── 글자로 만들기 ── */
+function reprFloat(x){
+  if(x!==x)return 'nan';if(x===Infinity)return 'inf';if(x===-Infinity)return '-inf';
+  if(x===0)return (1/x<0)?'-0.0':'0.0';
+  var neg=x<0;if(neg)x=-x;
+  var e=x.toExponential(),m=/^(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(e),digs=m[1]+(m[2]||''),ex=parseInt(m[3],10);
+  var s;
+  if(ex<-4||ex>=16){s=digs[0]+(digs.length>1?'.'+digs.slice(1):'')+'e'+(ex<0?'-':'+')+(Math.abs(ex)<10?'0':'')+Math.abs(ex);}
+  else if(ex>=0){if(digs.length<=ex+1){s=digs+new Array(ex+2-digs.length).join('0')+'.0';}else s=digs.slice(0,ex+1)+'.'+digs.slice(ex+1);}
+  else s='0.'+new Array(-ex).join('0')+digs;
+  return (neg?'-':'')+s;}
+function reprStr(s){var q=(s.indexOf("'")>=0&&s.indexOf('"')<0)?'"':"'",o=q;
+  Array.from(s).forEach(function(c){if(c==='\\')o+='\\\\';else if(c===q)o+='\\'+c;else if(c==='\n')o+='\\n';else o+=c;});return o+q;}
+function npTN(x){return x.t==='int'?'int64':x.t==='float'?'float64':'bool';}
+function pyStr(x){switch(x.t){
+  case 'int':return String(x.v);case 'float':return reprFloat(x.v);case 'bool':return x.v?'True':'False';
+  case 'str':return x.v;case 'none':return 'None';
+  case 'arr':return arrText(x,false);
+  case 'dtype':return x.name;
+  default:return pyRepr(x);}}
+function pyRepr(x){switch(x.t){
+  case 'int':return x.np?'np.int64('+x.v+')':String(x.v);
+  case 'float':return x.np?'np.float64('+reprFloat(x.v)+')':reprFloat(x.v);
+  case 'bool':return x.np?(x.v?'np.True_':'np.False_'):(x.v?'True':'False');
+  case 'str':return reprStr(x.v);case 'none':return 'None';
+  case 'list':return '['+x.v.map(pyRepr).join(', ')+']';
+  case 'tuple':return '('+x.v.map(pyRepr).join(', ')+(x.v.length===1?',':'')+')';
+  case 'arr':return arrText(x,true);
+  case 'dtype':return "dtype('"+x.name+"')";
+  case 'slice':return 'slice('+[x.a,x.b,x.c].map(function(q){return q==null?'None':q;}).join(', ')+')';
+  case 'mod':return "<module 'numpy'>";
+  case 'fn':return '<built-in function '+x.name+'>';
+  default:return '<'+x.t+'>';}}
+/* 숫자 하나를 배열 안 모양으로: 소수는 8자리까지, 정수값이면 '1.' */
+function fl8(x){if(x!==x)return 'nan';if(x===Infinity)return 'inf';if(x===-Infinity)return '-inf';
+  var s=Math.abs(x)<1e16?x.toFixed(8):reprFloat(x);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'');if(s.charAt(s.length-1)!=='.'&&s.indexOf('.')<0)s+='.';return s;}
+function fmtElems(vals,dt){
+  if(dt==='bool')return vals.map(function(v){return v?' True':'False';});
+  if(dt==='int64'){var s=vals.map(String),w=0;s.forEach(function(q){w=Math.max(w,q.length);});return s.map(function(q){return new Array(w-q.length+1).join(' ')+q;});}
+  var fin=vals.filter(function(v){return isFinite(v);}),mx=0,mn=Infinity;
+  fin.forEach(function(v){var a=Math.abs(v);if(a>mx)mx=a;if(a!==0&&a<mn)mn=a;});
+  if(mx>=1e8||(fin.length&&mn!==Infinity&&(mn<1e-4||mx/mn>1000)))throw E('NotImplementedError','이 해석기는 과학 표기로 찍히는 배열을 다루지 않습니다');
+  var parts=vals.map(function(v){var s=fl8(v),i=s.indexOf('.');return i<0?[s,'']:[s.slice(0,i),s.slice(i)];});
+  var pl=0,pr=0;parts.forEach(function(p){pl=Math.max(pl,p[0].length);pr=Math.max(pr,p[1].length);});
+  return parts.map(function(p){return new Array(pl-p[0].length+1).join(' ')+p[0]+p[1]+new Array(pr-p[1].length+1).join(' ');});}
+function arrText(a,isRepr){
+  var shape=a.shape,nd=shape.length,vals=flat(a),n=vals.length;
+  if(n>1000)throw E('NotImplementedError','원소가 1000 개를 넘는 배열은 줄여서 찍히므로 다루지 않습니다');
+  var pre=isRepr?'array(':'',sep=isRepr?', ':' ',suf=isRepr?')':'';
+  if(!nd){var f=fmtElems(vals,a.dt)[0].trim();return isRepr?'array('+f+')':f;}
+  if(n===0)return isRepr?'array([], dtype='+a.dt+')':'[]';
+  var el=fmtElems(vals,a.dt),st=cstr(shape);
+  function rec(axis,off,hang){
+    if(axis===nd-1){var s='[',line=[];for(var i=0;i<shape[axis];i++)line.push(el[off+i]);s+=line.join(sep)+']';
+      if(pre.length+hang.length+s.length+suf.length>75)throw E('NotImplementedError','줄이 길어 줄바꿈되는 배열은 다루지 않습니다');return s;}
+    var parts=[],lsep=sep.replace(/\s+$/,'')+new Array(nd-axis).join('\n');
+    var out='';
+    for(var k=0;k<shape[axis];k++){var nested=rec(axis+1,off+k*st[axis],hang+' ');out+=(k?hang+' ':'')+nested+(k<shape[axis]-1?lsep:'');}
+    return '['+out+']';}
+  var body=rec(0,0,new Array(pre.length+1).join(' '));
+  return pre+body+(isRepr&&a.dt==='bool'?'':'')+suf;}
+function dtSuffixNeeded(){return false;}
+
+/* ── 모양 ── */
+function shp(s){return s.length===0?'()':s.length===1?'('+s[0]+',)':'('+s.join(',')+')';}
+function shpPy(s){return s.length===1?'('+s[0]+',)':'('+s.join(', ')+')';}
+function bshape(sa,sb){var n=Math.max(sa.length,sb.length),r=new Array(n);
+  for(var i=0;i<n;i++){var da=sa[sa.length-1-i],db=sb[sb.length-1-i];if(da===undefined)da=1;if(db===undefined)db=1;
+    if(da===db||db===1)r[n-1-i]=da;else if(da===1)r[n-1-i]=db;
+    else throw E('ValueError','operands could not be broadcast together with shapes '+shp(sa)+' '+shp(sb)+' ');}
+  return r;}
+function bstrides(a,rs){var n=rs.length,st=new Array(n).fill(0),k=a.shape.length;
+  for(var i=0;i<k;i++){var j=n-1-i,sj=k-1-i;st[j]=(a.shape[sj]===1&&rs[j]!==1)?0:a.strides[sj];if(a.shape[sj]===1)st[j]=0;}
+  return st;}
+function bflat(a,rs){var nd=rs.length,n=prod(rs),st=bstrides(a,rs),out=new Array(n),idx=new Array(nd).fill(0),pos=a.off;
+  if(!nd)return [a.buf.d[a.off]];
+  for(var k=0;k<n;k++){out[k]=a.buf.d[pos];
+    for(var ax=nd-1;ax>=0;ax--){idx[ax]++;pos+=st[ax];if(idx[ax]<rs[ax])break;pos-=st[ax]*rs[ax];idx[ax]=0;}}
+  return out;}
+
+/* ── 배열 만들기 ── */
+function leafWalk(x,depth,info){
+  if(x.t==='list'||x.t==='tuple'){if(info.shape.length<=depth)info.shape.push(x.v.length);else if(info.shape[depth]!==x.v.length)info.ragged=true;
+    x.v.forEach(function(e){leafWalk(e,depth+1,info);});}
+  else if(x.t==='arr'){var f=flat(x);x.shape.forEach(function(s,i){if(info.shape.length<=depth+i)info.shape.push(s);});f.forEach(function(v){info.leaf.push(elemVal(x.dt,v));});info.maxd=Math.max(info.maxd,DTO[x.dt]);}
+  else if(isNum(x)){if(info.shape.length>depth+0&&depth<info.shape.length&&false){}info.leaf.push(x);info.maxd=Math.max(info.maxd,DTO[dtOfScalar(x)]);}
+  else throw E('NotImplementedError','숫자가 아닌 값으로는 배열을 만들지 않습니다');}
+function toArr(x,dt){
+  if(x.t==='arr')return dt&&dt!==x.dt?mkArr(flat(x).map(function(v){return castTo(dt,v);}),x.shape.slice(),dt):x;
+  if(isNum(x)){var d=dt||dtOfScalar(x);return mkArr([castTo(d,num(x))],[],d);}
+  if(x.t==='list'||x.t==='tuple'){
+    var info={shape:[],leaf:[],ragged:false,maxd:0};leafWalk(x,0,info);
+    if(info.ragged||prod(info.shape)!==info.leaf.length)throw E('ValueError','setting an array element with a sequence. The requested array has an inhomogeneous shape');
+    var d2=dt||(info.leaf.length?['bool','int64','float64'][info.maxd]:'float64');
+    return mkArr(info.leaf.map(function(v){return castTo(d2,num(v));}),info.shape,d2);}
+  throw E('TypeError','배열로 바꿀 수 없는 값');}
+function dtypeFrom(x){
+  if(x==null)return null;
+  if(x.t==='dtype')return x.name;
+  if(x.t==='str'){var m={float:'float64',int:'int64',float64:'float64',int64:'int64',bool:'bool'};if(m[x.v])return m[x.v];}
+  if(x.t==='fn'&&x.dtn)return x.dtn;
+  throw E('TypeError','data type not understood');}
+function shapeArg(x){
+  if(x.t==='int')return [x.v];
+  if(x.t==='tuple'||x.t==='list')return x.v.map(function(q){return q.v;});
+  throw E('TypeError','모양이 정수 또는 정수 튜플이어야 합니다');}
+
+/* ── 인덱싱 ── */
+function sliceIdx(sl,n){var st=sl.c==null?1:sl.c,a,b,len;
+  if(st===0)throw E('ValueError','slice step cannot be zero');
+  if(st>0){a=sl.a==null?0:(sl.a<0?Math.max(0,sl.a+n):Math.min(sl.a,n));b=sl.b==null?n:(sl.b<0?Math.max(0,sl.b+n):Math.min(sl.b,n));len=a<b?Math.ceil((b-a)/st):0;}
+  else{a=sl.a==null?n-1:(sl.a<0?Math.max(sl.a+n,-1):Math.min(sl.a,n-1));b=sl.b==null?-1:(sl.b<0?Math.max(sl.b+n,-1):Math.min(sl.b,n-1));len=a>b?Math.ceil((a-b)/(-st)):0;}
+  return {start:a,len:len,step:st};}
+function basicView(a,items){
+  var real=items.filter(function(i){return i.t!=='none';}).length;
+  if(real>a.shape.length)throw E('IndexError','too many indices for array: array is '+a.shape.length+'-dimensional, but '+real+' were indexed');
+  var off=a.off,sh=[],st=[],ax=0;
+  items.forEach(function(it){
+    if(it.t==='none'){sh.push(1);st.push(0);return;}
+    var n=a.shape[ax],s=a.strides[ax];
+    if(it.t==='slice'){var q=sliceIdx(it,n);off+=q.len?q.start*s:0;sh.push(q.len);st.push(s*q.step);ax++;return;}
+    if(it.t==='int'){var i=it.v;if(i<-n||i>=n)throw E('IndexError','index '+i+' is out of bounds for axis '+ax+' with size '+n);if(i<0)i+=n;off+=i*s;ax++;return;}
+    throw E('IndexError','only integers, slices (`:`), ellipsis (`...`), numpy.newaxis (`None`) and integer or boolean arrays are valid indices');});
+  for(;ax<a.shape.length;ax++){sh.push(a.shape[ax]);st.push(a.strides[ax]);}
+  return {off:off,shape:sh,strides:st};}
+function isMaskIdx(ix){return ix.t==='arr'&&ix.dt==='bool';}
+function getArr(a,idx){
+  var items=idx.t==='tuple'?idx.v:[idx];
+  if(items.length===1&&isMaskIdx(items[0])){var m=items[0];
+    if(m.shape.length===a.shape.length&&m.shape.every(function(s,i){return s===a.shape[i];})){var av=flat(a),mv=flat(m),r=[];for(var i=0;i<av.length;i++)if(mv[i])r.push(av[i]);return mkArr(r,[r.length],a.dt);}
+    if(m.shape.length===1&&m.shape[0]===a.shape[0]){var rows=[],mv2=flat(m);mv2.forEach(function(b,i){if(b)rows.push(i);});
+      var inner=a.shape.slice(1),sz=prod(inner),f=flat(a),o=[];rows.forEach(function(r){for(var k=0;k<sz;k++)o.push(f[r*sz+k]);});return mkArr(o,[rows.length].concat(inner),a.dt);}
+    throw E('IndexError','boolean index did not match indexed array along axis 0; size of axis is '+a.shape[0]+' but size of corresponding boolean axis is '+(m.shape[0]));}
+  if(items.length===1&&(items[0].t==='list'||(items[0].t==='arr'&&items[0].dt==='int64'))){
+    var ix=toArr(items[0]);if(ix.dt!=='int64')throw E('IndexError','arrays used as indices must be of integer (or boolean) type');
+    var n0=a.shape[0],inner2=a.shape.slice(1),sz2=prod(inner2),f2=flat(a),o2=[];
+    flat(ix).forEach(function(i){if(i<-n0||i>=n0)throw E('IndexError','index '+i+' is out of bounds for axis 0 with size '+n0);if(i<0)i+=n0;for(var k=0;k<sz2;k++)o2.push(f2[i*sz2+k]);});
+    return mkArr(o2,ix.shape.concat(inner2),a.dt);}
+  var v=basicView(a,items);
+  if(v.shape.length===0&&!items.some(function(i){return i.t==='none';}))return elemVal(a.dt,a.buf.d[v.off]);
+  return view(a,v.off,v.shape,v.strides);}
+function cmpArrWrite(dst,srcFlat){/* dst 는 view, srcFlat 은 같은 모양으로 늘린 값 */
+  var nd=dst.shape.length,n=prod(dst.shape),idx=new Array(nd).fill(0),pos=dst.off;
+  if(!nd){dst.buf.d[pos]=castTo(dst.dt,srcFlat[0]);return;}
+  for(var k=0;k<n;k++){dst.buf.d[pos]=castTo(dst.dt,srcFlat[k]);
+    for(var ax=nd-1;ax>=0;ax--){idx[ax]++;pos+=dst.strides[ax];if(idx[ax]<dst.shape[ax])break;pos-=dst.strides[ax]*dst.shape[ax];idx[ax]=0;}}}
+function setArr(a,idx,val){
+  var items=idx.t==='tuple'?idx.v:[idx],src=toArr(val);
+  if(items.length===1&&isMaskIdx(items[0])&&items[0].shape.length===a.shape.length){
+    var mv=flat(items[0]),cnt=mv.filter(Boolean).length,sv=bflat(src,bshape(src.shape,[cnt])),k=0,nd=a.shape.length,n=prod(a.shape),ix=new Array(nd).fill(0),pos=a.off,vi=0;
+    for(var q=0;q<n;q++){if(mv[q]){a.buf.d[pos]=castTo(a.dt,sv[vi++]);}
+      for(var ax=nd-1;ax>=0;ax--){ix[ax]++;pos+=a.strides[ax];if(ix[ax]<a.shape[ax])break;pos-=a.strides[ax]*a.shape[ax];ix[ax]=0;}}
+    return;}
+  var v=basicView(a,items),dst=view(a,v.off,v.shape,v.strides),rs=bshape(dst.shape,src.shape);
+  if(rs.length!==dst.shape.length||rs.some(function(s,i){return s!==dst.shape[i];}))throw E('ValueError','could not broadcast input array from shape '+shp(src.shape)+' into shape '+shp(dst.shape));
+  cmpArrWrite(dst,bflat(src,dst.shape));}
+
+/* ── 계산 ── */
+function pyDiv(a,b){if(b===0)throw E('ZeroDivisionError','division by zero');return a/b;}
+function fdiv(a,b){if(b===0)throw E('ZeroDivisionError','division by zero');return Math.floor(a/b);}
+function pmod(a,b){if(b===0)throw E('ZeroDivisionError','division by zero');var r=a%b;if(r!==0&&((r<0)!==(b<0)))r+=b;return r;}
+function arith(op,x,y,isFloat){
+  switch(op){case '+':return x+y;case '-':return x-y;case '*':return x*y;
+    case '/':return y===0?(x===0||x!==x?NaN:(x>0?Infinity:-Infinity)):x/y;
+    case '//':return isFloat?(y===0?NaN:Math.floor(x/y)):(y===0?0:Math.floor(x/y));
+    case '%':return y===0?(isFloat?NaN:0):pmod(x,y);
+    case '**':return Math.pow(x,y);}
+  throw E('TypeError','지원하지 않는 연산 '+op);}
+var CMP={'<':function(a,b){return a<b;},'>':function(a,b){return a>b;},'<=':function(a,b){return a<=b;},'>=':function(a,b){return a>=b;},'==':function(a,b){return a===b;},'!=':function(a,b){return a!==b;}};
+function tnOf(x){return x.t==='arr'?'numpy.ndarray':x.t==='int'?'int':x.t==='float'?'float':x.t==='bool'?'bool':x.t==='str'?'str':x.t==='none'?'NoneType':x.t;}
+function binop(op,a,b){
+  if(a.t==='arr'||b.t==='arr'||((a.t==='list'||a.t==='tuple')&&(b.t==='arr'))||((b.t==='list'||b.t==='tuple')&&a.t==='arr')){
+    if(op==='@')return matmul(toArr(a),toArr(b));
+    var A=toArr(a),Bv=toArr(b),rs=bshape(A.shape,B_shape(Bv)),fa=bflat(A,rs),fb=bflat(Bv,rs),n=fa.length,r=new Array(n),dt;
+    if(CMP[op]){for(var i=0;i<n;i++)r[i]=CMP[op](fa[i],fb[i])?1:0;return mkArr(r,rs,'bool');}
+    if(op==='&'||op==='|'||op==='^'){
+      if(A.dt==='float64'||Bv.dt==='float64')throw E('TypeError',"ufunc '"+({'&':'bitwise_and','|':'bitwise_or','^':'bitwise_xor'})[op]+"' not supported for the input types, and the inputs could not be safely coerced to any supported types according to the casting rule ''safe''");
+      dt=(A.dt==='bool'&&Bv.dt==='bool')?'bool':'int64';
+      for(var j=0;j<n;j++)r[j]=op==='&'?(fa[j]&fb[j]):op==='|'?(fa[j]|fb[j]):(fa[j]^fb[j]);return mkArr(r,rs,dt);}
+    var fl=A.dt==='float64'||Bv.dt==='float64';
+    dt=(op==='/'||fl)?'float64':'int64';
+    if(A.dt==='bool'&&Bv.dt==='bool'&&op==='-')throw E('TypeError','numpy boolean subtract, the `-` operator, is not supported, use the bitwise_xor, the `^` operator, or the logical_xor function instead.');
+    for(var k=0;k<n;k++)r[k]=arith(op,fa[k],fb[k],fl);
+    if(op==='**'&&dt==='int64'&&r.some(function(v){return !isFinite(v)||v%1!==0;}))throw E('ValueError','Integers to negative integer powers are not allowed.');
+    return mkArr(r,rs,dt);}
+  if(isNum(a)&&isNum(b)){
+    var np=a.np||b.np,fl2=a.t==='float'||b.t==='float',x=num(a),y=num(b);
+    if(CMP[op])return B(CMP[op](x,y),np);
+    if(op==='&'||op==='|'||op==='^'){if(fl2)throw E('TypeError',"unsupported operand type(s) for "+op+": '"+tnOf(a)+"' and '"+tnOf(b)+"'");
+      var rr=op==='&'?(x&y):op==='|'?(x|y):(x^y);return (a.t==='bool'&&b.t==='bool')?B(rr,np):I(rr,np);}
+    if(op==='/'){if(!np)return F(pyDiv(x,y),false);return F(arith('/',x,y,true),true);}
+    if(op==='//'){if(!np&&y===0)throw E('ZeroDivisionError','integer division or modulo by zero');return fl2?F(Math.floor(x/y),np):I(fdiv(x,y),np);}
+    if(op==='%'){if(!np&&y===0)throw E('ZeroDivisionError','integer modulo by zero');return fl2?F(pmod(x,y),np):I(pmod(x,y),np);}
+    if(op==='**'){if(!fl2&&y<0)return F(Math.pow(x,y),np);return fl2?F(Math.pow(x,y),np):I(Math.pow(x,y),np);}
+    if(op==='@')throw E('TypeError',"unsupported operand type(s) for @: '"+tnOf(a)+"' and '"+tnOf(b)+"'");
+    var res=arith(op,x,y,fl2);return fl2?F(res,np):I(res,np);}
+  if(op==='+'&&a.t==='list'&&b.t==='list')return LST(a.v.concat(b.v));
+  if(op==='+'&&a.t==='tuple'&&b.t==='tuple')return TUP(a.v.concat(b.v));
+  if(op==='+'&&a.t==='str'&&b.t==='str')return S(a.v+b.v);
+  if(op==='*'&&(a.t==='list'||a.t==='str'||a.t==='tuple')&&b.t==='int'){var r2=[];for(var q=0;q<Math.max(0,b.v);q++)r2=r2.concat(a.t==='str'?[a.v]:a.v);return a.t==='str'?S(r2.join('')):a.t==='list'?LST(r2):TUP(r2);}
+  if(op==='*'&&a.t==='int'&&(b.t==='list'||b.t==='str'))return binop('*',b,a);
+  if(CMP[op]&&(op==='=='||op==='!=')){var eq=pyEq(a,b);return B(op==='=='?eq:!eq);}
+  if(CMP[op]&&a.t==='str'&&b.t==='str')return B(CMP[op](a.v,b.v));
+  var sym=op;throw E('TypeError',"unsupported operand type(s) for "+sym+": '"+tnOf(a)+"' and '"+tnOf(b)+"'");}
+function B_shape(x){return x.shape;}
+function pyEq(a,b){if(isNum(a)&&isNum(b))return num(a)===num(b);if(a.t!==b.t)return false;
+  if(a.t==='str')return a.v===b.v;if(a.t==='none')return true;
+  if(a.t==='list'||a.t==='tuple')return a.v.length===b.v.length&&a.v.every(function(e,i){return pyEq(e,b.v[i]);});return a===b;}
+function matmul(A,Bv){
+  if(A.shape.length===0||Bv.shape.length===0)throw E('ValueError',"matmul: Input operand "+(A.shape.length===0?0:1)+" does not have enough dimensions (has 0, gufunc core with signature (n?,k),(k,m?)->(n?,m?) requires 1)");
+  var dt=(A.dt==='float64'||Bv.dt==='float64')?'float64':'int64';
+  if(A.shape.length===1&&Bv.shape.length===1){if(A.shape[0]!==Bv.shape[0])throw E('ValueError','matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size '+Bv.shape[0]+' is different from '+A.shape[0]+')');
+    var fa=flat(A),fb=flat(Bv),s=0;for(var i=0;i<fa.length;i++)s+=fa[i]*fb[i];return elemVal(dt,s);}
+  if(A.shape.length===2&&Bv.shape.length===2){
+    if(A.shape[1]!==Bv.shape[0])throw E('ValueError','matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size '+Bv.shape[0]+' is different from '+A.shape[1]+')');
+    var n=A.shape[0],k=A.shape[1],m=Bv.shape[1],x=flat(A),y=flat(Bv),o=[];
+    for(var r=0;r<n;r++)for(var c=0;c<m;c++){var t=0;for(var q=0;q<k;q++)t+=x[r*k+q]*y[q*m+c];o.push(t);}
+    return mkArr(o,[n,m],dt);}
+  throw E('NotImplementedError','이 해석기는 1차원 곱과 2차원 곱만 다룹니다');}
+function unop(op,a){
+  if(a.t==='arr'){var f=flat(a);
+    if(op==='-'){if(a.dt==='bool')throw E('TypeError','The numpy boolean negative, the `-` operator, is not supported, use the `~` operator or the logical_not function instead.');return mkArr(f.map(function(v){return -v;}),a.shape.slice(),a.dt);}
+    if(op==='~'){if(a.dt==='float64')throw E('TypeError',"ufunc 'invert' not supported for the input types, and the inputs could not be safely coerced to any supported types according to the casting rule ''safe''");return mkArr(f.map(function(v){return a.dt==='bool'?(v?0:1):~v;}),a.shape.slice(),a.dt);}
+    return a;}
+  if(isNum(a)){if(op==='-')return a.t==='float'?F(-a.v,a.np):I(-num(a),a.np);if(op==='+')return a;if(op==='~')return a.t==='bool'?I(~num(a),a.np):I(~a.v,a.np);}
+  throw E('TypeError',"bad operand type for unary "+op+": '"+tnOf(a)+"'");}
+function truthy(x){
+  switch(x.t){case 'int':case 'float':case 'bool':return !!x.v;case 'str':return x.v.length>0;case 'none':return false;case 'list':case 'tuple':return x.v.length>0;
+    case 'arr':{var n=prod(x.shape);if(n>1)throw E('ValueError','The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()');return n===1?!!flat(x)[0]:false;}}
+  return true;}
+
+/* ── 줄이기(reduce) ── */
+function normAxis(ax,nd){if(ax<-nd||ax>=nd)throw E('AxisError','axis '+ax+' is out of bounds for array of dimension '+nd);return ax<0?ax+nd:ax;}
+function reduceFn(name,a,axis,keepdims){
+  var f=flat(a),shape=a.shape,nd=shape.length;
+  if(prod(shape)===0&&(name==='max'||name==='min'||name==='argmax'||name==='argmin'))throw E('ValueError','zero-size array to reduction operation '+(name==='max'?'maximum':name==='min'?'minimum':name)+' which has no identity');
+  function comb(vals){var n=vals.length,s,i;
+    if(name==='sum'){s=0;for(i=0;i<n;i++)s+=vals[i];return s;}
+    if(name==='mean'){s=0;for(i=0;i<n;i++)s+=vals[i];return s/n;}
+    if(name==='max'){s=vals[0];for(i=1;i<n;i++)if(vals[i]>s)s=vals[i];return s;}
+    if(name==='min'){s=vals[0];for(i=1;i<n;i++)if(vals[i]<s)s=vals[i];return s;}
+    if(name==='argmax'){var bi=0;for(i=1;i<n;i++)if(vals[i]>vals[bi])bi=i;return bi;}
+    if(name==='argmin'){var bj=0;for(i=1;i<n;i++)if(vals[i]<vals[bj])bj=i;return bj;}
+    if(name==='std'){var m=0;for(i=0;i<n;i++)m+=vals[i];m/=n;var q=0;for(i=0;i<n;i++)q+=(vals[i]-m)*(vals[i]-m);return Math.sqrt(q/n);}
+    throw E('NotImplementedError',name);}
+  var odt=(name==='mean'||name==='std')?'float64':(name==='argmax'||name==='argmin')?'int64':(name==='sum'?(a.dt==='float64'?'float64':'int64'):a.dt);
+  if(axis==null){var r=comb(f);if(keepdims)return mkArr([r],shape.map(function(){return 1;}),odt);return elemVal(odt,r);}
+  if(!nd)throw E('AxisError','axis '+axis+' is out of bounds for array of dimension 0');
+  var ax=normAxis(axis,nd),outer=prod(shape.slice(0,ax)),n=shape[ax],inner=prod(shape.slice(ax+1)),res=[];
+  for(var o=0;o<outer;o++)for(var i2=0;i2<inner;i2++){var vals=[];for(var j=0;j<n;j++)vals.push(f[(o*n+j)*inner+i2]);res.push(comb(vals));}
+  var osh=shape.slice();if(keepdims)osh[ax]=1;else osh.splice(ax,1);
+  return mkArr(res,osh,odt);}
+function reshape(a,newShape){
+  var n=prod(a.shape),neg=newShape.filter(function(s){return s===-1;}).length;
+  if(neg>1)throw E('ValueError','can only specify one unknown dimension');
+  var sh=newShape.slice();
+  if(neg){var known=prod(newShape.filter(function(s){return s!==-1;}));if(known===0||n%known!==0)throw E('ValueError','cannot reshape array of size '+n+' into shape '+shpPy(newShape).replace(/, /g,','));sh[sh.indexOf(-1)]=n/known;}
+  if(prod(sh)!==n)throw E('ValueError','cannot reshape array of size '+n+' into shape '+shp(newShape));
+  /* 칸이 이어져 있으면 view, 아니면 복사 */
+  var contig=true,st=cstr(a.shape);for(var i=0;i<a.shape.length;i++)if(a.shape[i]!==1&&a.strides[i]!==st[i])contig=false;
+  if(contig)return view(a,a.off,sh,cstr(sh));
+  return mkArr(flat(a),sh,a.dt);}
+
+/* ── 낱말 풀이: 글자 → 토큰 ── */
+var KW={for:1,in:1,and:1,or:1,not:1,None:1,True:1,False:1,import:1,as:1,if:1,else:1};
+function tokenize(src){var tk=[],i=0,m,n=src.length;
+  while(i<n){var c=src[i];
+    if(c===' '||c==='\t'){i++;continue;}
+    if(c==='#')break;
+    if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(src[i+1]||''))){
+      m=/^(?:\d[\d_]*\.?[\d_]*(?:[eE][+-]?\d+)?|\.\d[\d_]*(?:[eE][+-]?\d+)?)/.exec(src.slice(i));var t=m[0];
+      var isF=/[.eE]/.test(t);tk.push({k:'num',v:parseFloat(t.replace(/_/g,'')),f:isF});i+=t.length;continue;}
+    if(/[A-Za-z_]/.test(c)){m=/^[A-Za-z_][A-Za-z_0-9]*/.exec(src.slice(i));tk.push({k:KW[m[0]]?'kw':'name',v:m[0]});i+=m[0].length;continue;}
+    if(c==='"'||c==="'"){var j=i+1,s='';while(j<n&&src[j]!==c){if(src[j]==='\\'){j++;s+=src[j]==='n'?'\n':src[j];}else s+=src[j];j++;}
+      if(j>=n)throw E('SyntaxError','unterminated string literal');tk.push({k:'str',v:s});i=j+1;continue;}
+    var three=src.slice(i,i+3),two=src.slice(i,i+2);
+    if(three==='...'){tk.push({k:'op',v:'...'});i+=3;continue;}
+    if(['**','//','==','!=','<=','>=','+=','-=','*=','/='].indexOf(two)>=0){tk.push({k:'op',v:two});i+=2;continue;}
+    if('+-*/%@&|^~<>=()[],:.'.indexOf(c)>=0){tk.push({k:'op',v:c});i++;continue;}
+    throw E('SyntaxError','invalid character');}
+  return tk;}
+function parseExpr(tk,startPos){
+  var p=startPos||0;
+  function isOp(v){return tk[p]&&tk[p].k==='op'&&tk[p].v===v;}
+  function isKw(v){return tk[p]&&tk[p].k==='kw'&&tk[p].v===v;}
+  function bad(){throw E('SyntaxError','invalid syntax');}
+  function eat(v){if(!isOp(v))bad();p++;}
+  function primary(){var t=tk[p++];if(!t)bad();var nd;
+    if(t.k==='num')nd={n:'num',v:t.v,f:t.f};
+    else if(t.k==='str')nd={n:'str',v:t.v};
+    else if(t.k==='kw'&&t.v==='None')nd={n:'none'};
+    else if(t.k==='kw'&&t.v==='True')nd={n:'bool',v:true};
+    else if(t.k==='kw'&&t.v==='False')nd={n:'bool',v:false};
+    else if(t.k==='name')nd={n:'name',id:t.v};
+    else if(t.k==='op'&&t.v==='('){if(isOp(')')){p++;nd={n:'tuple',items:[]};}else{var e=expr();if(isOp(',')){var it=[e];while(isOp(',')){p++;if(isOp(')'))break;it.push(expr());}eat(')');nd={n:'tuple',items:it};}else{eat(')');nd=e;}}}
+    else if(t.k==='op'&&t.v==='['){var items=[];while(!isOp(']')){items.push(expr());if(isOp(','))p++;else break;}eat(']');nd={n:'list',items:items};}
+    else bad();
+    for(;;){
+      if(isOp('(')){p++;var args=[],kw=[];while(!isOp(')')){
+        if(tk[p]&&tk[p].k==='name'&&tk[p+1]&&tk[p+1].k==='op'&&tk[p+1].v==='='){var kn=tk[p].v;p+=2;kw.push([kn,expr()]);}else args.push(expr());
+        if(isOp(','))p++;else break;}
+        eat(')');nd={n:'call',f:nd,args:args,kw:kw};}
+      else if(isOp('[')){p++;var subs=[],comma=false;for(;;){subs.push(subscript());if(isOp(',')){p++;comma=true;if(isOp(']'))break;}else break;}eat(']');
+        nd={n:'index',o:nd,i:(subs.length===1&&!comma)?subs[0]:{n:'tuple',items:subs}};}
+      else if(isOp('.')){p++;var a=tk[p++];if(!a||a.k!=='name')bad();nd={n:'attr',o:nd,name:a.v};}
+      else break;}
+    return nd;}
+  function subscript(){
+    var a=null,b=null,c=null;
+    if(!isOp(':')){a=expr();if(!isOp(':'))return a;}
+    eat(':');
+    if(!isOp(':')&&!isOp(',')&&!isOp(']'))b=expr();
+    if(isOp(':')){p++;if(!isOp(',')&&!isOp(']'))c=expr();}
+    return {n:'slice',a:a,b:b,c:c};}
+  function power(){var base=primary();if(isOp('**')){p++;var ex=unary();return {n:'bin',op:'**',l:base,r:ex};}return base;}
+  function unary(){if(isOp('-')){p++;return {n:'un',op:'-',e:unary()};}if(isOp('+')){p++;return {n:'un',op:'+',e:unary()};}if(isOp('~')){p++;return {n:'un',op:'~',e:unary()};}return power();}
+  function term(){var v=unary();while(isOp('*')||isOp('/')||isOp('//')||isOp('%')||isOp('@')){var o=tk[p++].v;v={n:'bin',op:o,l:v,r:unary()};}return v;}
+  function arith2(){var v=term();while(isOp('+')||isOp('-')){var o=tk[p++].v;v={n:'bin',op:o,l:v,r:term()};}return v;}
+  function band(){var v=arith2();while(isOp('&')){p++;v={n:'bin',op:'&',l:v,r:arith2()};}return v;}
+  function bxor(){var v=band();while(isOp('^')){p++;v={n:'bin',op:'^',l:v,r:band()};}return v;}
+  function bor(){var v=bxor();while(isOp('|')){p++;v={n:'bin',op:'|',l:v,r:bxor()};}return v;}
+  function cmpE(){var v=bor(),ops=[],opnds=[v];
+    for(;;){var o=null;if(tk[p]&&tk[p].k==='op'&&CMP[tk[p].v])o=tk[p++].v;else break;ops.push(o);opnds.push(bor());}
+    return ops.length?{n:'cmp',ops:ops,opnds:opnds}:v;}
+  function notE(){if(isKw('not')){p++;return {n:'not',e:notE()};}return cmpE();}
+  function andE(){var v=notE();while(isKw('and')){p++;v={n:'and',l:v,r:notE()};}return v;}
+  function orE(){var v=andE();while(isKw('or')){p++;v={n:'or',l:v,r:andE()};}return v;}
+  function expr(){return orE();}
+  return {expr:expr,pos:function(){return p;},isOp:isOp,eat:eat,setPos:function(q){p=q;}};}
+
+/* ── 실행 ── */
+function newEnv(){return {vars:Object.create(null),order:[]};}
+function setVar(env,k,v){if(!(k in env.vars))env.order.push(k);env.vars[k]=v;}
+function lookup(env,k){if(k in env.vars)return env.vars[k];throw E('NameError',"name '"+k+"' is not defined");}
+var NPMOD={t:'mod'};
+function fnv(name,f,extra){var o={t:'fn',name:name,f:f};if(extra)for(var k in extra)o[k]=extra[k];return o;}
+function kwOf(kw,name){for(var i=0;i<kw.length;i++)if(kw[i][0]===name)return kw[i][1];return null;}
+function np_reduce(name){return function(args,kw){var a=toArr(args[0]);var ax=kwOf(kw,'axis')||args[1];var kd=kwOf(kw,'keepdims');
+  return reduceFn(name,a,ax&&ax.t!=='none'?ax.v:null,kd&&truthy(kd));};}
+function mkLinspace(a,b,n){var r=[];if(n===1)r=[a];else{var step=(b-a)/(n-1);for(var i=0;i<n;i++)r.push(i===n-1?b:a+i*step);}return mkArr(r,[n],'float64');}
+function np_attr(name){
+  var T={array:function(args,kw){var d=kwOf(kw,'dtype');var arg=args[0];var r=toArr(arg,d?dtypeFrom(d):null);return (r===arg)?mkArr(flat(r),r.shape.slice(),r.dt):mkArr(r.buf.d.slice(),r.shape.slice(),r.dt);},
+    zeros:function(args,kw){var d=kwOf(kw,'dtype'),dt=d?dtypeFrom(d):'float64',sh=shapeArg(args[0]);return mkArr(new Array(prod(sh)).fill(0),sh,dt);},
+    ones:function(args,kw){var d=kwOf(kw,'dtype'),dt=d?dtypeFrom(d):'float64',sh=shapeArg(args[0]);return mkArr(new Array(prod(sh)).fill(1),sh,dt);},
+    full:function(args){var sh=shapeArg(args[0]),v=args[1],dt=dtOfScalar(v);return mkArr(new Array(prod(sh)).fill(num(v)),sh,dt);},
+    arange:function(args){var a=0,b,s=1,fl=false;
+      if(args.length===1){b=num(args[0]);fl=args[0].t==='float';}else{a=num(args[0]);b=num(args[1]);if(args.length>2)s=num(args[2]);fl=args.some(function(x){return x.t==='float';});}
+      if(s===0)throw E('ZeroDivisionError','Maximum allowed size exceeded');
+      var n=Math.max(0,Math.ceil((b-a)/s)),r=[];for(var i=0;i<n;i++)r.push(a+i*s);return mkArr(r,[n],fl?'float64':'int64');},
+    linspace:function(args){return mkLinspace(num(args[0]),num(args[1]),args.length>2?num(args[2]):50);},
+    eye:function(args){var n=num(args[0]),r=[];for(var i=0;i<n;i++)for(var j=0;j<n;j++)r.push(i===j?1:0);return mkArr(r,[n,n],'float64');},
+    sum:np_reduce('sum'),mean:np_reduce('mean'),max:np_reduce('max'),min:np_reduce('min'),argmax:np_reduce('argmax'),argmin:np_reduce('argmin'),std:np_reduce('std'),
+    dot:function(args){return matmul(toArr(args[0]),toArr(args[1]));},
+    sqrt:function(args){var a=toArr(args[0]);return mkArr(flat(a).map(Math.sqrt),a.shape.slice(),'float64');},
+    abs:function(args){var a=toArr(args[0]);return mkArr(flat(a).map(Math.abs),a.shape.slice(),a.dt==='bool'?'bool':a.dt);},
+    reshape:function(args){var a=toArr(args[0]);return reshape(a,shapeArg(args[1]));},
+    where:function(args){var c=toArr(args[0]),x=toArr(args[1]),y=toArr(args[2]),rs=bshape(bshape(c.shape,x.shape),y.shape),fc=bflat(c,rs),fx=bflat(x,rs),fy=bflat(y,rs),dt=DTO[x.dt]>=DTO[y.dt]?x.dt:y.dt;return mkArr(fc.map(function(q,i){return q?fx[i]:fy[i];}),rs,dt);}};
+  if(T[name])return fnv('np.'+name,T[name]);
+  if(name==='newaxis')return NONE;
+  if(name==='float64')return fnv('float64',null,{dtn:'float64'});
+  if(name==='int64')return fnv('int64',null,{dtn:'int64'});
+  if(name==='pi')return F(Math.PI);
+  throw E('AttributeError',"module 'numpy' has no attribute '"+name+"'");}
+function arrMethod(a,name){
+  var M={reshape:function(args){return reshape(a,args.length===1&&(args[0].t==='tuple'||args[0].t==='list')?shapeArg(args[0]):args.map(function(q){return q.v;}));},
+    copy:function(){return mkArr(flat(a),a.shape.slice(),a.dt);},
+    flatten:function(){return mkArr(flat(a),[prod(a.shape)],a.dt);},
+    ravel:function(){return reshape(a,[-1]);},
+    tolist:function(){function rec(ax,off){var st=cstr(a.shape),fl=flat(a);if(ax===a.shape.length)return a.dt==='int64'?I(fl[off]):a.dt==='float64'?F(fl[off]):B(fl[off]);var o=[];for(var i=0;i<a.shape[ax];i++)o.push(rec(ax+1,off+i*st[ax]));return LST(o);}return rec(0,0);},
+    astype:function(args){var dt=dtypeFrom(args[0]);return mkArr(flat(a).map(function(v){return castTo(dt,v);}),a.shape.slice(),dt);},
+    any:function(){return B(flat(a).some(Boolean),true);},all:function(){return B(flat(a).every(Boolean),true);},
+    dot:function(args){return matmul(a,toArr(args[0]));}};
+  ['sum','mean','max','min','argmax','argmin','std'].forEach(function(r){M[r]=function(args,kw){var ax=kwOf(kw,'axis')||args[0],kd=kwOf(kw,'keepdims');return reduceFn(r,a,ax&&ax.t!=='none'?ax.v:null,kd&&truthy(kd));};});
+  if(M[name])return fnv('ndarray.'+name,M[name]);
+  throw E('AttributeError',"'numpy.ndarray' object has no attribute '"+name+"'");}
+function getAttr(o,name){
+  if(o.t==='mod')return np_attr(name);
+  if(o.t==='arr'){
+    if(name==='shape')return TUP(o.shape.map(function(s){return I(s);}));
+    if(name==='ndim')return I(o.shape.length);
+    if(name==='size')return I(prod(o.shape));
+    if(name==='dtype')return {t:'dtype',name:o.dt};
+    if(name==='T'){var nd=o.shape.length;return view(o,o.off,o.shape.slice().reverse(),o.strides.slice().reverse());}
+    return arrMethod(o,name);}
+  if(o.t==='list'){
+    var LM={append:function(args){o.v.push(args[0]);return NONE;},copy:function(){return LST(o.v.slice());}};
+    if(LM[name])return fnv('list.'+name,LM[name]);}
+  throw E('AttributeError',"'"+tnOf(o)+"' object has no attribute '"+name+"'");}
+function iterVals(x){
+  if(x.t==='list'||x.t==='tuple')return x.v.slice();
+  if(x.t==='range')return x.items;
+  if(x.t==='arr'){if(!x.shape.length)throw E('TypeError','iteration over a 0-d array');
+    if(x.shape.length===1)return flat(x).map(function(v){return elemVal(x.dt,v);});
+    var out=[];for(var i=0;i<x.shape[0];i++){var items=[I(i)];out.push(getArr(x,I(i)));}return out;}
+  if(x.t==='str')return Array.from(x.v).map(S);
+  throw E('TypeError',"'"+tnOf(x)+"' object is not iterable");}
+function callBuiltin(name,args,kw){
+  switch(name){
+    case 'len':{var x=args[0];if(x.t==='arr'){if(!x.shape.length)throw E('TypeError','len() of unsized object');return I(x.shape[0]);}if(x.t==='list'||x.t==='tuple')return I(x.v.length);if(x.t==='str')return I(Array.from(x.v).length);throw E('TypeError',"object of type '"+tnOf(x)+"' has no len()");}
+    case 'range':{var a=0,b,s=1;if(args.length===1)b=args[0].v;else{a=args[0].v;b=args[1].v;if(args.length>2)s=args[2].v;}
+      if(s===0)throw E('ValueError','range() arg 3 must not be zero');var it=[];if(s>0)for(var i=a;i<b;i+=s)it.push(I(i));else for(var j=a;j>b;j+=s)it.push(I(j));if(it.length>5000)throw E('NotImplementedError','반복이 너무 깁니다');return {t:'range',items:it,a:a,b:b,s:s};}
+    case 'sum':{var itv=iterVals(args[0]),acc=args.length>1?args[1]:I(0);itv.forEach(function(e){acc=binop('+',acc,e);});return acc;}
+    case 'repr':return S(pyRepr(args[0]));
+    case 'str':return S(pyStr(args[0]));
+    case 'bool':return B(truthy(args[0]));
+    case 'list':return LST(iterVals(args[0]));
+    case 'tuple':return TUP(iterVals(args[0]));
+    case 'int':{var v=args[0];if(v.t==='str'){if(!/^\s*[+-]?\d+\s*$/.test(v.v))throw E('ValueError',"invalid literal for int() with base 10: "+reprStr(v.v));return I(parseInt(v.v,10));}return I(castTo('int64',num(v)));}
+    case 'float':{var w=args[0];return F(w.t==='str'?parseFloat(w.v):num(w));}
+    case 'abs':return args[0].t==='arr'?np_attr('abs').f(args):(args[0].t==='float'?F(Math.abs(args[0].v),args[0].np):I(Math.abs(num(args[0])),args[0].np));
+    case 'max':case 'min':{var vs=args.length===1?iterVals(args[0]):args;var best=vs[0];vs.forEach(function(q){if(name==='max'?num(q)>num(best):num(q)<num(best))best=q;});return best;}
+    case 'round':{var r=num(args[0]),nd=args.length>1?args[1].v:0,f=Math.pow(10,nd),y=r*f,fl=Math.floor(y),df=y-fl,rr=df<0.5?fl:df>0.5?fl+1:(fl%2===0?fl:fl+1);return args.length>1?F(rr/f):I(rr);}
+    case 'type':{var q2=args[0];return S("<class '"+(q2.t==='arr'?'numpy.ndarray':(q2.np?'numpy.'+npTN(q2):q2.t==='none'?'NoneType':q2.t))+"'>");}
+  }
+  throw E('NameError',"name '"+name+"' is not defined");}
+var BUILT={repr:1,str:1,bool:1,len:1,range:1,sum:1,list:1,tuple:1,int:1,float:1,abs:1,max:1,min:1,round:1,type:1};
+function evalNode(nd,env,io){
+  switch(nd.n){
+    case 'num':return nd.f?F(nd.v):I(nd.v);
+    case 'str':return S(nd.v);case 'none':return NONE;case 'bool':return B(nd.v);
+    case 'name':{if(nd.id==='np')return lookup(env,'np');
+      if(nd.id in env.vars)return env.vars[nd.id];
+      if(nd.id==='print')return fnv('print',null,{pr:1});
+      if(BUILT[nd.id])return fnv(nd.id,null,{bi:nd.id,dtn:nd.id==='float'?'float64':nd.id==='int'?'int64':null});
+      throw E('NameError',"name '"+nd.id+"' is not defined");}
+    case 'list':return LST(nd.items.map(function(e){return evalNode(e,env,io);}));
+    case 'tuple':return TUP(nd.items.map(function(e){return evalNode(e,env,io);}));
+    case 'slice':{function sv(e){if(!e)return null;var v=evalNode(e,env,io);if(v.t==='none')return null;if(v.t!=='int')throw E('TypeError','slice indices must be integers or None or have an __index__ method');return v.v;}return {t:'slice',a:sv(nd.a),b:sv(nd.b),c:sv(nd.c)};}
+    case 'un':return unop(nd.op,evalNode(nd.e,env,io));
+    case 'bin':return binop(nd.op,evalNode(nd.l,env,io),evalNode(nd.r,env,io));
+    case 'not':return B(!truthy(evalNode(nd.e,env,io)));
+    case 'and':{var l=evalNode(nd.l,env,io);return truthy(l)?evalNode(nd.r,env,io):l;}
+    case 'or':{var l2=evalNode(nd.l,env,io);return truthy(l2)?l2:evalNode(nd.r,env,io);}
+    case 'cmp':{var left=evalNode(nd.opnds[0],env,io),res=null;
+      for(var i=0;i<nd.ops.length;i++){var right=evalNode(nd.opnds[i+1],env,io);res=binop(nd.ops[i],left,right);
+        if(i<nd.ops.length-1){if(!truthy(res))return res;}left=right;}return res;}
+    case 'attr':return getAttr(evalNode(nd.o,env,io),nd.name);
+    case 'index':{var o=evalNode(nd.o,env,io),ix=evalNode(nd.i,env,io);return getItem(o,ix);}
+    case 'call':{var f=evalNode(nd.f,env,io);var args=nd.args.map(function(a){return evalNode(a,env,io);}),kw=nd.kw.map(function(q){return [q[0],evalNode(q[1],env,io)];});
+      if(f.t!=='fn')throw E('TypeError',"'"+tnOf(f)+"' object is not callable");
+      if(f.pr){io.out.push({t:'out',s:args.map(pyStr).join(' ')});return NONE;}
+      if(f.bi){if(f.bi==='float'&&false){}return callBuiltin(f.bi,args,kw);}
+      if(f.f)return f.f(args,kw);
+      if(f.dtn&&args.length)return F(num(args[0]));
+      throw E('TypeError','호출할 수 없습니다');}}
+  throw E('SyntaxError','invalid syntax');}
+function getItem(o,ix){
+  if(o.t==='arr')return getArr(o,ix);
+  if(o.t==='list'||o.t==='tuple'){
+    if(ix.t==='slice'){var q=sliceIdx(ix,o.v.length),r=[];for(var i=0;i<q.len;i++)r.push(o.v[q.start+i*q.step]);return o.t==='list'?LST(r):TUP(r);}
+    if(ix.t==='int'){var k=ix.v,n=o.v.length;if(k<-n||k>=n)throw E('IndexError',o.t+' index out of range');return o.v[k<0?k+n:k];}
+    throw E('TypeError',o.t+' indices must be integers or slices, not '+tnOf(ix));}
+  if(o.t==='str'){if(ix.t==='int'){var cs=Array.from(o.v),kk=ix.v;if(kk<-cs.length||kk>=cs.length)throw E('IndexError','string index out of range');return S(cs[kk<0?kk+cs.length:kk]);}}
+  throw E('TypeError',"'"+tnOf(o)+"' object is not subscriptable");}
+function setItem(o,ix,val){
+  if(o.t==='arr')return setArr(o,ix,val);
+  if(o.t==='list'){if(ix.t==='int'){var n=o.v.length,k=ix.v;if(k<-n||k>=n)throw E('IndexError','list assignment index out of range');o.v[k<0?k+n:k]=val;return;}
+    if(ix.t==='slice'){var q=sliceIdx(ix,o.v.length);if(q.step!==1)throw E('NotImplementedError','간격 있는 리스트 슬라이스 대입은 다루지 않습니다');var items=iterVals(val);o.v.splice.apply(o.v,[q.start,Math.max(0,q.len)].concat(items));return;}}
+  throw E('TypeError',"'"+tnOf(o)+"' object does not support item assignment");}
+
+/* ── 줄 → 문장 ── */
+function parseProgram(lines){
+  var stmts=[];
+  function indentOf(l){var m=/^( *)/.exec(l);return m[1].length;}
+  var i=0;
+  function block(level){var out=[];
+    while(i<lines.length){var raw=lines[i],txt=raw.replace(/#.*$/,'').replace(/\s+$/,'');
+      if(!txt.trim()){i++;continue;}var ind=indentOf(raw);if(ind<level)break;if(ind>level)throw E('IndentationError','unexpected indent');
+      var lineNo=i+1;i++;
+      out.push(parseStmt(txt.trim(),lineNo,(function(lv){return function(){var ni=nextIndent();if(ni<=lv)return [];return block(ni);};})(level)));}
+    return out;}
+  function nextIndent(){var j=i;while(j<lines.length&&!lines[j].replace(/#.*$/,'').trim())j++;return j<lines.length?indentOf(lines[j]):0;}
+  function parseStmt(txt,lineNo,bodyFn){
+    var tk=tokenize(txt),P=parseExpr(tk,0);
+    if(tk[0]&&tk[0].k==='kw'&&tk[0].v==='import'){
+      if(!(tk.length===4&&tk[1].v==='numpy'&&tk[2].v==='as'&&tk[3].v==='np'))throw E('NotImplementedError','이 해석기는 import numpy as np 만 압니다');
+      return {n:'import',line:lineNo};}
+    if(tk[0]&&tk[0].k==='kw'&&tk[0].v==='for'){
+      if(!(tk[1]&&tk[1].k==='name'&&tk[2]&&tk[2].k==='kw'&&tk[2].v==='in'))throw E('SyntaxError','invalid syntax');
+      var P2=parseExpr(tk,3),it=P2.expr();if(!(tk[P2.pos()]&&tk[P2.pos()].v===':'&&P2.pos()===tk.length-1))throw E('SyntaxError',"expected ':'");
+      var body=bodyFn();if(!body.length)throw E('IndentationError',"expected an indented block after 'for' statement on line "+lineNo);
+      return {n:'for',line:lineNo,target:tk[1].v,it:it,body:body};}
+    var e=P.expr();
+    var aug=tk[P.pos()]&&tk[P.pos()].k==='op'&&['+=','-=','*=','/='].indexOf(tk[P.pos()].v)>=0?tk[P.pos()].v:null;
+    if(aug){P.setPos(P.pos()+1);var rhs=P.expr();if(P.pos()!==tk.length)throw E('SyntaxError','invalid syntax');return {n:'aug',line:lineNo,target:e,op:aug[0],e:rhs};}
+    if(P.isOp('=')){P.setPos(P.pos()+1);var rhs2=P.expr();if(P.pos()!==tk.length)throw E('SyntaxError','invalid syntax');
+      if(e.n!=='name'&&e.n!=='index')throw E('SyntaxError','cannot assign to expression');return {n:'assign',line:lineNo,target:e,e:rhs2};}
+    if(P.pos()!==tk.length)throw E('SyntaxError','invalid syntax');
+    return {n:'expr',line:lineNo,e:e};}
+  var prog=block(0);return prog;}
+function snapVal(v,depth){
+  switch(v.t){
+    case 'arr':return {k:'arr',shape:v.shape.slice(),dt:v.dt,vals:flat(v),bid:v.buf.id,view:!!v.base};
+    case 'list':case 'tuple':return {k:'list',tn:v.t,items:v.v.map(function(e){return snapVal(e,(depth||0)+1);})};
+    case 'mod':return null;
+    case 'fn':return {k:'sc',text:pyRepr(v),tn:'function'};
+    case 'range':return {k:'sc',text:'range('+(v.s===1?(v.a===0?v.b:v.a+', '+v.b):v.a+', '+v.b+', '+v.s)+')',tn:'range'};
+    case 'dtype':return {k:'sc',text:pyRepr(v),tn:'dtype'};
+    default:return {k:'sc',text:pyRepr(v),tn:v.np?'numpy.'+npTN(v):tnOf(v)};}}
+function snapEnv(env){var vs=[];env.order.forEach(function(k){var v=env.vars[k];if(v.t==='mod')return;var s=snapVal(v);if(s)vs.push([k,s]);});
+  var owners={};vs.forEach(function(p){if(p[1].k==='arr'){(owners[p[1].bid]=owners[p[1].bid]||[]).push(p[0]);}});
+  vs.forEach(function(p){if(p[1].k==='arr'){p[1].shared=owners[p[1].bid].filter(function(n){return n!==p[0];});}});
+  return vs;}
+function run(lines,opt){
+  BID=0;opt=opt||{};
+  var prog=parseProgram(lines),env=newEnv(),io={out:[]},steps=[];
+  var guard=0,limit=opt.limit||4000;
+  function snap(line,kind,extra){var st={line:line,kind:kind||'line',vars:snapEnv(env),out:io.out.slice()};if(extra)for(var k in extra)st[k]=extra[k];steps.push(st);if(steps.length>limit)throw E('NotImplementedError','단계가 너무 많습니다');}
+  snap(0,'start');
+  function exec(list){
+    for(var si=0;si<list.length;si++){var s=list[si];
+      if(s.n==='import'){setVar(env,'np',NPMOD);snap(s.line);continue;}
+      if(s.n==='for'){var items=iterVals(evalNode(s.it,env,io));
+        for(var q=0;q<items.length;q++){setVar(env,s.target,items[q]);snap(s.line,'iter',{iter:q+1,of:items.length});exec(s.body);}
+        snap(s.line,'iterend');continue;}
+      try{
+        if(s.n==='assign'){var val=evalNode(s.e,env,io);
+          if(s.target.n==='name')setVar(env,s.target.id,val);
+          else{var o=evalNode(s.target.o,env,io),ix=evalNode(s.target.i,env,io);setItem(o,ix,val);}}
+        else if(s.n==='aug'){
+          if(s.target.n==='name'){var cur=lookup(env,s.target.id),r=evalNode(s.e,env,io);
+            if(cur.t==='arr'){var res=binop(s.op,cur,r);setArr(cur,{t:'tuple',v:[{t:'slice',a:null,b:null,c:null}]},res);}
+            else if(cur.t==='list'&&s.op==='+'){iterVals(r).forEach(function(e){cur.v.push(e);});}
+            else setVar(env,s.target.id,binop(s.op,cur,r));}
+          else{var o2=evalNode(s.target.o,env,io),ix2=evalNode(s.target.i,env,io),old=getItem(o2,ix2),r2=evalNode(s.e,env,io);setItem(o2,ix2,binop(s.op,old,r2));}}
+        else if(s.n==='expr'){evalNode(s.e,env,io);}
+      }catch(e){if(e instanceof PyErr){io.out.push({t:'err',s:e.kind+': '+e.msg});snap(s.line,'error',{err:e.kind+': '+e.msg});throw {stop:true};}throw e;}
+      snap(s.line);}}
+  try{exec(prog);}catch(e){if(!(e&&e.stop))throw e;}
+  return steps;}
+/* 식 하나를 계산해 값을 돌려줌(문장 속 자리·검산용) */
+function evalExpr(src,setup){var env=newEnv(),io={out:[]};BID=0;setVar(env,'np',NPMOD);
+  if(setup)setup.forEach(function(l){var p=parseProgram([l]);p.forEach(function(s){if(s.n==='assign')setVar(env,s.target.id,evalNode(s.e,env,io));});});
+  var tk=tokenize(src),P=parseExpr(tk,0),e=P.expr();return evalNode(e,env,io);}
+/* 'X[...]' 꼴 식에서 배열과 인덱스 값을 따로 돌려줌, 그리고 고른 칸의 번호들 */
+function parts(src,setup){var env=newEnv(),io={out:[]};BID=0;setVar(env,'np',NPMOD);
+  setup.forEach(function(l){parseProgram([l]).forEach(function(s){if(s.n==='assign')setVar(env,s.target.id,evalNode(s.e,env,io));});});
+  var tk=tokenize(src),P=parseExpr(tk,0),e=P.expr();if(e.n!=='index')throw E('SyntaxError','X[...] 꼴이 아닙니다');
+  return {base:evalNode(e.o,env,io),idx:evalNode(e.i,env,io),value:evalNode(e,env,io)};}
+function positions(a,idx){var items=idx.t==='tuple'?idx.v:[idx],v=basicView(a,items),nd=v.shape.length,n=prod(v.shape),out=[];
+  if(!nd)return [v.off];var ix=new Array(nd).fill(0),pos=v.off;
+  for(var k=0;k<n;k++){out.push(pos);for(var ax=nd-1;ax>=0;ax--){ix[ax]++;pos+=v.strides[ax];if(ix[ax]<v.shape[ax])break;pos-=v.strides[ax]*v.shape[ax];ix[ax]=0;}}
+  return out;}
+return {parts:parts,positions:positions,run:run,evalExpr:evalExpr,pyStr:pyStr,pyRepr:pyRepr,PyErr:PyErr,flat:flat,reprFloat:reprFloat,fl8:fl8,shp:shp,bshape:bshape,sliceIdx:sliceIdx,mkArr:mkArr};
+})();
+
+
+(function(){
+'use strict';
+/* ── 화면 도우미 ── */
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent'),paper:cv('--paper')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+var TM=document.createElement('canvas').getContext('2d');
+function tw(t,font){TM.font=font;return TM.measureText(t).width;}
+function fitText(t,maxW){if(TM.measureText(t).width<=maxW)return t;while(t.length>1&&TM.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…';}
+function pickBtns(id,labels,get,set){var h='';labels.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+l+'</button>';});$(id).innerHTML=h;
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));});});
+  return function(){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===get());b.setAttribute('aria-pressed',i===get()?'true':'false');});};}
+function lastOf(a){return a[a.length-1];}
+function varSn(st,n){for(var i=0;i<st.vars.length;i++)if(st.vars[i][0]===n)return st.vars[i][1];return null;}
+function outTexts(st){return st.out.filter(function(o){return o.t==='out';}).map(function(o){return o.s;});}
+function cellTxt(dt,v){return dt==='float64'?NP.fl8(v):dt==='bool'?(v?'True':'False'):String(v);}
+function shpPy(s){return s.length===0?'()':s.length===1?'('+s[0]+',)':'('+s.join(', ')+')';}
+
+/* ── 코드 추적 그림: 왼쪽 코드 · 오른쪽 이름표 상자(배열은 격자) · 아래 출력 창 ── */
+var TERM_BG='#12110b',C_OUT='#8fe3b5',C_ERR='#f0888a';
+function flatOut(st,maxW){var r=[];TM.font='600 14px '+MONO;
+  st.out.forEach(function(o){String(o.s).split('\n').forEach(function(seg){var cur='';
+    Array.from(seg).forEach(function(ch){if(cur&&TM.measureText(cur+ch).width>maxW){r.push({t:o.t,s:cur});cur=ch;}else cur+=ch;});
+    r.push({t:o.t,s:cur});});});
+  return r;}
+function snTexts(sn){
+  if(sn.k==='arr')return sn.vals.map(function(v){return cellTxt(sn.dt,v);});
+  if(sn.k==='list')return sn.items.map(function(e){return e.k==='sc'?e.text:(e.k==='arr'?'array':'…');});
+  return [sn.text];}
+function layoutVar(sn,ow,cwWant){
+  if(sn.k==='sc'){return {kind:'sc',h:30};}
+  var n=snTexts(sn).length,gap=4,ch=28,head=18+((sn.shared&&sn.shared.length)?16:0),cols,rows,cw=cwWant;
+  if(sn.k==='arr'&&sn.shape.length>=2){cols=sn.shape[sn.shape.length-1];rows=Math.max(1,n/cols);
+    while(cw>26&&cols*(cw+gap)-gap>ow)cw--;}
+  else{var per=Math.max(1,Math.floor((ow+gap)/(cw+gap)));cols=Math.min(n||1,per);rows=Math.max(1,Math.ceil(n/cols));}
+  return {kind:sn.k,cols:cols,rows:rows,cw:cw,ch:ch,gap:gap,head:head,h:head+rows*(ch+gap)+(n?0:ch)};}
+function drawVar(x,C,sn,prev,bx,by,L,hotAll){
+  x.textBaseline='alphabetic';x.textAlign='left';
+  if(sn.k==='sc'){var f=15;x.font='700 '+f+'px '+MONO;var txt=fitText(sn.text,L.ow-90);var bw=Math.max(46,x.measureText(txt).width+22);
+    var hot=hotAll||!prev||prev.text!==sn.text;
+    rrect(x,bx,by,bw,28,7);x.fillStyle=hot?C.d:C.card;x.globalAlpha=hot?0.4:1;x.fill();x.globalAlpha=1;x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(txt,bx+bw/2,by+19);
+    x.fillStyle=C.soft;x.font='12px '+MONO;x.textAlign='left';x.fillText(sn.tn,bx+bw+8,by+19);return;}
+  var head=sn.k==='arr'?'ndarray · shape '+shpPy(sn.shape)+' · '+sn.dt:(sn.tn+' · 칸 '+sn.items.length+'개');
+  x.fillStyle=C.soft;x.font='12px '+MONO;x.fillText(fitText(head,L.ow),bx,by+10);
+  var y0=by+16;
+  if(sn.shared&&sn.shared.length){x.fillStyle=C.accent;x.font='700 12px '+FONT;x.fillText(fitText('같은 메모리를 씁니다 — '+sn.shared.join(', ')+' 와 한 덩어리',L.ow),bx,by+26);y0=by+32;}
+  var tx=snTexts(sn),ptx=prev?snTexts(prev):null,same=prev&&prev.k===sn.k&&ptx.length===tx.length;
+  if(!tx.length){rrect(x,bx,y0,Math.min(L.ow,120),L.ch,6);x.strokeStyle=C.ax;x.setLineDash([4,3]);x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('비어 있음',bx+Math.min(L.ow,120)/2,y0+18);return;}
+  for(var i=0;i<tx.length;i++){var r=Math.floor(i/L.cols),c=i%L.cols,cx=bx+c*(L.cw+L.gap),cy=y0+r*(L.ch+L.gap);
+    var hot=hotAll||!same||tx[i]!==ptx[i];
+    rrect(x,cx,cy,L.cw,L.ch,5);x.fillStyle=hot?C.d:(sn.dt==='bool'?C.gr:C.card);x.globalAlpha=hot?0.45:1;x.fill();x.globalAlpha=1;x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2:1.1;x.stroke();
+    var fs=13;x.font='700 '+fs+'px '+MONO;while(x.measureText(tx[i]).width>L.cw-6&&fs>11){fs--;x.font='700 '+fs+'px '+MONO;}
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(fitText(tx[i],L.cw-4),cx+L.cw/2,cy+L.ch/2+5);}
+  x.textAlign='left';}
+function drawTrace(id,code,steps,si){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,cmax=0,GUT=mob?44:56;
+  function codeMax(){TM.font='600 '+fs+'px '+MONO;cmax=0;code.forEach(function(l){cmax=Math.max(cmax,TM.measureText(l).width);});}
+  codeMax();
+  var codeW=mob?W0-16:Math.max(Math.floor(W0*0.40),Math.min(Math.floor(W0*0.52),Math.ceil(cmax+GUT+16)));
+  while(cmax+GUT+8>codeW&&fs>11){fs--;codeMax();}
+  var lh=fs+12,codeH=34+code.length*lh;
+  var vw=mob?W0-16:W0-codeW-32;
+  var maxPill=40;TM.font='700 14px '+MONO;
+  var cwBy={};
+  steps.forEach(function(s){s.vars.forEach(function(v){maxPill=Math.max(maxPill,TM.measureText(v[0]).width+22);
+    TM.font='700 13px '+MONO;var m=0;snTexts(v[1]).forEach(function(t){m=Math.max(m,TM.measureText(t).width);});TM.font='700 14px '+MONO;
+    cwBy[v[0]]=Math.max(cwBy[v[0]]||0,Math.min(70,Math.ceil(m)+14));});});
+  var ow=vw-maxPill-14;
+  var vmax=40;
+  steps.forEach(function(s){var h=0;s.vars.forEach(function(v){var L=layoutVar(v[1],ow,Math.max(30,cwBy[v[0]]||30));h+=Math.max(34,L.h+6);});vmax=Math.max(vmax,h);});
+  var omax=1,outW=(mob?W0-16:vw)-26;
+  steps.forEach(function(s){omax=Math.max(omax,flatOut(s,outW).length);});
+  var vis=Math.min(omax,12),varsH=30+vmax+4,termH=40+vis*20;
+  var H=mob?(codeH+12+varsH+8+termH+8):Math.max(codeH+16,varsH+10+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si],pv=si>0?steps[si-1]:null;
+  var cx0=8,cy0=8;
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){var bad=!!st.err;x.fillStyle=bad?C.bad:C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=bad?C.bad:C.accent;x.font='700 '+fs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=fs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+GUT-10,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+fs+'px '+MONO;x.fillText(code[i],cx0+GUT,ly+fs);}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vwid=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText('변수 — 이름표 → 값 (번쩍이는 칸은 방금 바뀐 값)',vx,vy+14);
+  var cy=vy+26;
+  if(!st.vars.length){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 붙은 이름표가 없습니다.',vx,cy+18);cy+=34;}
+  st.vars.forEach(function(v){var nm=v[0],sn=v[1],L=layoutVar(sn,ow,Math.max(30,cwBy[nm]||30));L.ow=ow;
+    var pr=pv?varSn(pv,nm):null;
+    var rowH=Math.max(34,L.h+6);
+    rrect(x,vx,cy,maxPill-6,28,14);x.fillStyle=C.tint;x.fill();x.strokeStyle=C.accent;x.lineWidth=1.4;x.stroke();
+    x.fillStyle=C.accent;x.font='700 14px '+MONO;x.textAlign='center';x.fillText(nm,vx+(maxPill-6)/2,cy+19);
+    x.strokeStyle=C.accent;x.lineWidth=1.4;x.beginPath();x.moveTo(vx+maxPill-6,cy+14);x.lineTo(vx+maxPill+4,cy+14);x.stroke();
+    drawVar(x,C,sn,pr&&pr.k===sn.k?pr:null,vx+maxPill+8,cy,L,false);
+    cy+=rowH;});
+  var tx0=mob?8:vx,ty0=mob?codeH+20+varsH+4:vy+varsH+10,tww=mob?W-16:vwid;
+  rrect(x,tx0,ty0,tww,termH,10);x.fillStyle=TERM_BG;x.fill();
+  x.fillStyle='#b5ad8c';x.font='700 12px '+FONT;x.textAlign='left';x.fillText('출력 창 — print 가 내보낸 글',tx0+12,ty0+20);
+  var lines=flatOut(st,tww-26),shown=lines.slice(Math.max(0,lines.length-vis));
+  x.font='600 14px '+MONO;
+  shown.forEach(function(q,k){x.fillStyle=q.t==='err'?C_ERR:C_OUT;x.fillText(q.s,tx0+12,ty0+42+k*20);});
+  if(lines.length>vis){x.fillStyle='#b5ad8c';x.font='12px '+FONT;x.textAlign='right';x.fillText('위쪽 '+(lines.length-vis)+'줄 생략',tx0+tww-12,ty0+20);}
+}
+var T={};
+function setupTrace(n,redraw){
+  T[n]={si:0,steps:[],code:[]};
+  var go=function(f){return function(){f();redraw();};};
+  $('p'+n+'n').addEventListener('click',go(function(){T[n].si=Math.min(T[n].steps.length-1,T[n].si+1);}));
+  $('p'+n+'b').addEventListener('click',go(function(){T[n].si=Math.max(0,T[n].si-1);}));
+  $('p'+n+'z').addEventListener('click',go(function(){T[n].si=0;}));
+  $('p'+n+'e').addEventListener('click',go(function(){T[n].si=T[n].steps.length-1;}));
+  $('c'+n).addEventListener('keydown',function(e){var t=T[n];if(e.key==='ArrowRight'){t.si=Math.min(t.steps.length-1,t.si+1);redraw();e.preventDefault();}else if(e.key==='ArrowLeft'){t.si=Math.max(0,t.si-1);redraw();e.preventDefault();}});}
+function setRun(n,code,keep){var t=T[n];t.code=code;t.steps=NP.run(code);if(!keep)t.si=0;if(t.si>t.steps.length-1)t.si=t.steps.length-1;}
+function navState(n){var t=T[n],last=t.steps.length-1;$('p'+n+'b').disabled=t.si<=0;$('p'+n+'z').disabled=t.si<=0;$('p'+n+'n').disabled=t.si>=last;$('p'+n+'e').disabled=t.si>=last;}
+function stepWhat(st){var N=st.line;
+  if(st.kind==='start')return '아직 아무 줄도 실행하지 않았습니다';
+  if(st.kind==='error')return '<b>'+N+'</b>번 줄에서 오류가 났습니다: <b>'+esc(st.err)+'</b> — 프로그램이 여기서 멈춥니다';
+  if(st.kind==='iter')return '<b>'+N+'</b>번 줄 · <code>for</code> 가 값을 하나 꺼내 이름표에 붙였습니다 ('+st.iter+' / '+st.of+' 번째)';
+  if(st.kind==='iterend')return '<b>'+N+'</b>번 줄 · <code>for</code> 가 꺼낼 값이 더 없어 반복을 끝냅니다';
+  return '방금 실행한 줄 <b>'+N+'</b>번';}
+function stepRow(n){var t=T[n],st=t.steps[t.si],last=t.steps.length-1;
+  return '<div class="row"><span>실행 단계 <b>'+t.si+' / '+last+'</b> · '+stepWhat(st)+'</span></div>';}
+function outRow(st){var o=st.out.filter(function(q){return q.t!=='in';});var q=o[o.length-1];
+  return '<div class="row"><span>출력 창의 마지막 글: '+(q?'<b>'+esc(String(q.s).split('\n').join(' ⏎ '))+'</b>':'(비어 있음)')+'</span></div>';}
+
+/* ── 실험 1 : 배열 만들기 ── */
+var L1A=['[1, 2, 3, 4]','[1, 2, 3.5, 4]','[[1, 2], [3, 4]]'],S1a=0,sel1a;
+function L1code(a,step,n){return ['import numpy as np','a = np.array('+a+')','z = np.zeros(5)','r = np.arange(0, 10, '+step+')','L = np.linspace(0, 1, '+n+')','M = np.arange(6).reshape(2, 3)','print(a.dtype, z.dtype, r.dtype, L.dtype)','print(a.shape, M.shape)'];}
+function reset1(keep){setRun(1,L1code(L1A[S1a],val('s1'),val('s1b')),keep);}
+function L1draw(){var step=val('s1'),n=val('s1b');out('s1o',String(step));out('s1bo',String(n));sel1a();
+  var t=T[1];drawTrace('c1',t.code,t.steps,t.si);
+  var st=t.steps[t.si],fin=lastOf(t.steps),rows=stepRow(1),o=outTexts(fin);
+  var hasF=L1A[S1a].indexOf('.')>=0,wantDt=hasF?'float64':'int64',dts=(o[0]||'').split(' ');
+  rows+='<div class="row"><span>a 에 소수가 들어 있는가 <b>'+(hasF?'예':'아니요')+'</b> → 기대하는 dtype <b>'+wantDt+'</b> · 실제 <b>'+esc(dts[0]||'')+'</b> '+ok(dts[0]===wantDt)+' <span>(기준: 소수가 하나라도 있으면 전체가 float64)</span></span></div>';
+  var r=varSn(fin,'r'),wantN=Math.ceil(10/step);
+  rows+='<div class="row"><span>arange(0, 10, '+step+') 의 칸 수 <b>'+r.vals.length+'</b> · 기대 = 10 ÷ '+step+' 을 올림한 <b>'+wantN+'</b> '+ok(r.vals.length===wantN)+' · 마지막 칸 <b>'+r.vals[r.vals.length-1]+'</b> 은 10 보다 작다 '+ok(r.vals[r.vals.length-1]<10)+'</span></div>';
+  var L=varSn(fin,'L'),dmax=0,gap=1/(n-1);for(var i=1;i<L.vals.length;i++)dmax=Math.max(dmax,Math.abs(L.vals[i]-L.vals[i-1]-gap));
+  rows+='<div class="row"><span>linspace 의 칸 수 <b>'+L.vals.length+'</b> '+ok(L.vals.length===n)+' · 끝 칸 <b>'+L.vals[L.vals.length-1]+'</b> 이 1 과 같다 '+ok(L.vals[L.vals.length-1]===1)+' · 이웃한 칸의 차이가 1 ÷ '+(n-1)+' = <b>'+NP.fl8(gap)+'</b> 과 같다 '+ok(dmax<1e-12)+'</span></div>';
+  var a=varSn(fin,'a'),want2=S1a===2?'(2, 2) (2, 3)':'(4,) (2, 3)';
+  rows+='<div class="row"><span>마지막 줄이 찍은 shape: <b>'+esc(o[1]||'')+'</b> · 기대 <b>'+want2+'</b> '+ok((o[1]||'')===want2)+'</span></div>';
+  rd('r1',rows+outRow(st));navState(1);}
+
+/* ── 실험 2 : 고르는 방법 ── */
+var L2M=['슬라이스 a[i:j:k]','2차원 M[행, 열]','마스크 a[조건]'],S2m=0,sel2m,S2k=0,L2K=[1,2,3,-1,-2],sel2k,E2i=false,E2j=false;
+var L2P=['M[1, 2]','M[1]','M[:, 1]','M[0:2, 1:3]','M[::2, ::2]','M[-1, ::-1]'],S2p=0,sel2p;
+var L2C=['a > t','a % 2 == 0','(a > t) & (a < t + 10)','(a < t) | (a > t + 10)','~(a > t)'],S2c=0,sel2c;
+var A2=[10,11,12,13,14,15,16,17],A2M=[4,17,9,25,12,31,20,8];
+function sl2expr(){var i=val('s2i'),j=val('s2j'),k=L2K[S2k];
+  return 'a['+(E2i?'':i)+':'+(E2j?'':j)+(k===1?'':':'+k)+']';}
+function refSlice(n,i,j,k,omitI,omitJ){/* 규칙을 글 그대로 옮긴 따로의 계산: 뽑히는 번호 */
+  var sel=[],lo,hi,p;
+  if(k>0){lo=omitI?0:(i<0?Math.max(0,i+n):Math.min(i,n));hi=omitJ?n:(j<0?Math.max(0,j+n):Math.min(j,n));for(p=lo;p<hi;p+=k)sel.push(p);}
+  else{lo=omitI?n-1:(i<0?Math.max(-1,i+n):Math.min(i,n-1));hi=omitJ?-1:(j<0?Math.max(-1,j+n):Math.min(j,n-1));for(p=lo;p>hi;p+=k)sel.push(p);}
+  return sel;}
+function L2cond(t){return [function(v){return v>t;},function(v){return v%2===0;},function(v){return v>t&&v<t+10;},function(v){return v<t||v>t+10;},function(v){return !(v>t);}][S2c];}
+function gridDraw(x,C,vals,shape,ox,oy,cw,ch,hiSet,opt){opt=opt||{};var cols=shape.length===2?shape[1]:vals.length,rows=shape.length===2?shape[0]:1;
+  for(var i=0;i<vals.length;i++){var r=Math.floor(i/cols),c=i%cols,px=ox+c*(cw+4),py=oy+r*(ch+4),on=hiSet&&hiSet[i];
+    rrect(x,px,py,cw,ch,5);x.fillStyle=on?C.d:C.card;x.globalAlpha=on?0.5:1;x.fill();x.globalAlpha=1;x.strokeStyle=on?C.accent:C.ax;x.lineWidth=on?2.2:1;if(opt.dash&&!on)x.setLineDash([3,3]);x.stroke();x.setLineDash([]);
+    var tx=opt.txt?opt.txt(vals[i]):String(vals[i]),fs=14;x.font='700 '+fs+'px '+MONO;while(x.measureText(tx).width>cw-6&&fs>11){fs--;x.font='700 '+fs+'px '+MONO;}
+    x.fillStyle=opt.dim&&!on?C.soft:C.ink;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(tx,px+cw/2,py+ch/2+5);}
+  return oy+rows*(ch+4);}
+function L2draw(){
+  var i=val('s2i'),j=val('s2j');out('s2io',E2i?'(비움)':String(i));out('s2jo',E2j?'(비움)':String(j));out('s2to',String(val('s2t')));
+  sel2m();sel2k();sel2p();sel2c();
+  $('e2i').setAttribute('aria-pressed',E2i?'true':'false');$('e2j').setAttribute('aria-pressed',E2j?'true':'false');$('e2i').classList.toggle('on',E2i);$('e2j').classList.toggle('on',E2j);
+  $('g2s').hidden=S2m!==0;$('g2d').hidden=S2m!==1;$('g2m').hidden=S2m!==2;
+  var rows='',res,cw,H=250;
+  var W0=Math.max(260,Math.round($('c2').getBoundingClientRect().width||600));cw=Math.max(30,Math.min(56,Math.floor((W0-30)/9)-4));
+  var g=GP('c2',S2m===1?292:262),x=g.x,C=g.col,W=g.W;
+  x.textAlign='left';x.fillStyle=C.soft;x.font='700 12px '+FONT;
+  if(S2m===0){
+    var expr=sl2expr(),k=L2K[S2k],P=NP.parts(expr,['a = np.arange(10, 18)']);
+    var pos=NP.positions(P.base,P.idx),hi={};pos.forEach(function(p){hi[p]=true;});
+    var ref=refSlice(8,i,j,k,E2i,E2j);
+    x.fillText('a = np.arange(10, 18)',10,16);x.font='12px '+FONT;x.fillText('위의 숫자는 앞에서 센 번호, 아래의 음수는 끝에서 센 번호',10,32);
+    var ox=10,oy=62;
+    for(var q=0;q<8;q++){x.fillStyle=C.soft;x.font='12px '+MONO;x.textAlign='center';x.fillText(String(q),ox+q*(cw+4)+cw/2,oy-8);x.fillText(String(q-8),ox+q*(cw+4)+cw/2,oy+cw*0.8+24);}
+    gridDraw(x,C,A2,[8],ox,oy,cw,Math.round(cw*0.8),hi);
+    x.textAlign='left';x.fillStyle=C.accent;x.font='700 15px '+MONO;x.fillText(expr,10,oy+cw*0.8+62);
+    x.fillStyle=C.ink;x.font='700 15px '+MONO;x.fillText('= '+NP.pyStr(P.value)+'   shape '+shpPy(P.value.shape),10,oy+cw*0.8+88);
+    var got=pos.slice();
+    rows='<div class="row"><span>뽑힌 칸 번호 <b>['+got.join(', ')+']</b> · 값 <b>'+NP.pyStr(P.value)+'</b></span></div>';
+    rows+='<div class="row"><span>규칙대로 따로 센 번호 <b>['+ref.join(', ')+']</b> 와 같은가 '+ok(JSON.stringify(ref)===JSON.stringify(got))+' <span>(기준: 양수 간격은 시작부터 끝 바로 앞까지, 음수 간격은 시작부터 끝 바로 뒤까지)</span></span></div>';
+    rows+='<div class="row"><span>끝 j '+(E2j?'를 비웠습니다':'= '+j)+'. 끝 칸은 포함하지 않으므로 마지막으로 뽑힌 번호 <b>'+(got.length?got[got.length-1]:'(없음)')+'</b> 는 끝 번호 '+(E2j?'(끝까지)':(j<0?j+8:Math.min(j,8)))+' '+(k>0?'보다 작습니다':'보다 큽니다')+' '+ok(E2j||!got.length||(k>0?got[got.length-1]<(j<0?Math.max(0,j+8):Math.min(j,8)):got[got.length-1]>(j<0?Math.max(-1,j+8):Math.min(j,7))))+'</span></div>';
+    rows+='<div class="row"><span>빈 결과가 나오는 경우: 칸 수 <b>'+got.length+'</b> '+(got.length?'':'— 시작과 끝, 간격의 방향이 맞지 않습니다')+'</span></div>';
+  } else if(S2m===1){
+    var e2=L2P[S2p],P2=NP.parts(e2,['M = np.arange(12).reshape(3, 4)']);
+    var pos2=NP.positions(P2.base,P2.idx),hi2={};pos2.forEach(function(p){hi2[p]=true;});
+    var M=NP.flat(P2.base);
+    x.fillText('M = np.arange(12).reshape(3, 4) — 3행 4열',10,18);
+    var bot=gridDraw(x,C,M,[3,4],10,34,cw,Math.round(cw*0.8),hi2);
+    x.textAlign='left';x.fillStyle=C.accent;x.font='700 15px '+MONO;x.fillText(e2,10,bot+24);
+    var rv=P2.value,rs=rv.t==='arr'?rv.shape:[];
+    x.fillStyle=C.ink;x.font='700 15px '+MONO;
+    var rtxt=NP.pyStr(rv).split('\n');rtxt.forEach(function(ln,q){x.fillText((q===0?'= ':'  ')+ln,10,bot+50+q*20);});
+    x.fillStyle=C.soft;x.font='12px '+FONT;x.fillText('결과 shape '+shpPy(rs)+' · 뽑힌 칸 '+pos2.length+'개',10,bot+54+rtxt.length*20);
+    var wantSh=({'M[1, 2]':[],'M[1]':[4],'M[:, 1]':[3],'M[0:2, 1:3]':[2,2],'M[::2, ::2]':[2,2],'M[-1, ::-1]':[4]})[e2],wantPos=({'M[1, 2]':[6],'M[1]':[4,5,6,7],'M[:, 1]':[1,5,9],'M[0:2, 1:3]':[1,2,5,6],'M[::2, ::2]':[0,2,8,10],'M[-1, ::-1]':[11,10,9,8]})[e2];
+    rows='<div class="row"><span>결과 shape <b>'+shpPy(rs)+'</b> · 글로 풀어 기대한 shape <b>'+shpPy(wantSh)+'</b> '+ok(JSON.stringify(rs)===JSON.stringify(wantSh))+' <span>(기준: 정수로 집은 축은 사라지고 슬라이스 축은 남는다)</span></span></div>';
+    rows+='<div class="row"><span>뽑힌 칸 번호 <b>['+pos2.join(', ')+']</b> · 손으로 센 번호 <b>['+wantPos.join(', ')+']</b> '+ok(JSON.stringify(pos2)===JSON.stringify(wantPos))+' <span>(기준: 행 번호 × 4 + 열 번호)</span></span></div>';
+  } else {
+    var t=val('s2t'),cond=L2C[S2c].replace(/t \+ 10/g,String(t+10)).replace(/\bt\b/g,String(t));
+    var P3=NP.parts('a['+cond+']',['a = np.array([4, 17, 9, 25, 12, 31, 20, 8])']),mk=NP.evalExpr(cond,['a = np.array([4, 17, 9, 25, 12, 31, 20, 8])']);
+    var mv=NP.flat(mk),hi3={};mv.forEach(function(b,q){if(b)hi3[q]=true;});
+    x.fillText('a = np.array([4, 17, 9, 25, 12, 31, 20, 8])',10,16);x.font='12px '+FONT;x.fillText('위의 칸은 값, 아래의 칸은 조건의 참·거짓',10,32);
+    gridDraw(x,C,A2M,[8],10,42,cw,Math.round(cw*0.8),hi3);
+    gridDraw(x,C,mv,[8],10,42+Math.round(cw*0.8)+14,cw,Math.round(cw*0.8),hi3,{txt:function(v){return v?'T':'F';},dim:true});
+    x.textAlign='left';x.fillStyle=C.accent;x.font='700 15px '+MONO;x.fillText('a['+cond+']',10,42+2*Math.round(cw*0.8)+54);
+    x.fillStyle=C.ink;x.fillText('= '+NP.pyStr(P3.value)+'   shape '+shpPy(P3.value.shape),10,42+2*Math.round(cw*0.8)+80);
+    var f=L2cond(t),want=A2M.filter(f),gotv=NP.flat(P3.value);
+    rows='<div class="row"><span>조건 <b>'+esc(cond)+'</b> · 참인 칸 <b>'+mv.filter(Boolean).length+'</b> 개 · 결과의 칸 수 <b>'+gotv.length+'</b> '+ok(mv.filter(Boolean).length===gotv.length)+' <span>(기준: 결과는 참인 칸만 모은 것)</span></span></div>';
+    rows+='<div class="row"><span>값을 하나씩 직접 비교해 거른 결과 <b>['+want.join(' ')+']</b> 와 같은가 '+ok(JSON.stringify(want)===JSON.stringify(gotv))+'</span></div>';
+    rows+='<div class="row"><span>결과의 dtype 은 원래 배열과 같은 <b>'+P3.value.dt+'</b>, 참·거짓 배열의 dtype 은 <b>'+mk.dt+'</b> 입니다</span></div>';
+  }
+  rd('r2',rows);}
+
+/* ── 실험 3 : 뷰와 복사 ── */
+var L3B=['a[1:4]  (슬라이스)','a[1:4].copy()','a[[1, 2, 3]]  (정수 목록)','a[a > 11]  (마스크)'],L3E=['a[1:4]','a[1:4].copy()','a[[1, 2, 3]]','a[a > 11]'],S3b=0,sel3b;
+function L3code(b,v){return ['import numpy as np','a = np.arange(10, 17)','b = '+b,'b[0] = '+v,'print(a)','d = [10, 11, 12, 13, 14, 15, 16]','e = d[1:4]','e[0] = '+v,'print(d)'];}
+function reset3(keep){setRun(3,L3code(L3E[S3b],val('s3')),keep);}
+function L3draw(){var v=val('s3');out('s3o',String(v));sel3b();
+  var t=T[3];drawTrace('c3',t.code,t.steps,t.si);
+  var st=t.steps[t.si],fin=lastOf(t.steps),rows=stepRow(3),o=outTexts(fin);
+  var a=varSn(fin,'a'),b=varSn(fin,'b'),d=varSn(fin,'d');
+  var isView=S3b===0,orig=[10,11,12,13,14,15,16],wantA=orig.slice();if(isView)wantA[1]=v;
+  rows+='<div class="row"><span>마지막 상태의 a: <b>['+a.vals.join(' ')+']</b> · 기대: 슬라이스(창)이면 1번 칸이 '+v+' 로 바뀌고 나머지 방법은 그대로 → <b>['+wantA.join(' ')+']</b> '+ok(JSON.stringify(a.vals)===JSON.stringify(wantA))+'</span></div>';
+  rows+='<div class="row"><span>b 의 첫 칸은 항상 <b>'+b.vals[0]+'</b> '+ok(b.vals[0]===v)+' · a 와 b 가 같은 메모리를 쓰는가 <b>'+(b.shared.length?'예':'아니요')+'</b> '+ok(!!b.shared.length===isView)+' <span>(기준: 창일 때만 같은 메모리)</span></span></div>';
+  rows+='<div class="row"><span>리스트 d 는 <b>['+d.items.map(function(q){return q.text;}).join(', ')+']</b> · 원래 값과 같은가 '+ok(JSON.stringify(d.items.map(function(q){return +q.text;}))===JSON.stringify(orig))+' <span>(기준: 리스트 슬라이스는 복사본)</span></span></div>';
+  rd('r3',rows+outRow(st));navState(3);}
+
+/* ── 실험 4 : 브로드캐스팅 ── */
+var L4B=[{n:'B = 10 (수 하나)',s:[],c:'B = 10'},{n:'(3,)',s:[3],c:'B = np.array([10, 20, 30])'},{n:'(1, 3)',s:[1,3],c:'B = np.array([[10, 20, 30]])'},{n:'(2, 1)',s:[2,1],c:'B = np.array([[10], [20]])'},{n:'(2, 3)',s:[2,3],c:'B = np.array([[10, 20, 30], [40, 50, 60]])'},{n:'(2,)',s:[2],c:'B = np.array([10, 20])'},{n:'(3, 1)',s:[3,1],c:'B = np.array([[10], [20], [30]])'}],S4b=1,sel4b;
+function bcRule(sa,sb){/* 오른쪽 끝에서부터 한 축씩 견준 표(따로 쓴 규칙) */
+  var n=Math.max(sa.length,sb.length),rows=[],good=true,res=[];
+  for(var i=0;i<n;i++){var da=sa[sa.length-1-i],db=sb[sb.length-1-i],ma=da===undefined,mb=db===undefined;if(ma)da=1;if(mb)db=1;
+    var okk=(da===db||da===1||db===1);if(!okk)good=false;res.unshift(okk?Math.max(da,db):null);
+    rows.push({ax:-(i+1),a:ma?'없음(1)':da,b:mb?'없음(1)':db,ok:okk,r:okk?Math.max(da,db):'—'});}
+  return {rows:rows,good:good,shape:good?res:null};}
+function L4draw(){sel4b();var Bo=L4B[S4b],code=['A = np.arange(6).reshape(2, 3)',Bo.c,'C = A + B'];
+  var setup=['A = np.arange(6).reshape(2, 3)',Bo.c],steps=NP.run(['import numpy as np'].concat(code)),fin=lastOf(steps);
+  var A=varSn(fin,'A'),Bv=varSn(fin,'B'),Cv=varSn(fin,'C'),err=fin.err,rule=bcRule([2,3],Bo.s);
+  var bvals=Bv.k==='arr'?Bv.vals:[+Bv.text],bshape=Bv.k==='arr'?Bv.shape:[];
+  /* 늘린 B: 오른쪽 끝 맞춤으로 직접 만든 2×3 */
+  var st2=null;if(rule.good){var bb=bshape.length===0?[1,1]:bshape.length===1?[1,bshape[0]]:bshape;st2=[];for(var r=0;r<2;r++)for(var c=0;c<3;c++)st2.push(bvals[(bb[0]===1?0:r)*bb[1]+(bb[1]===1?0:c)]);}
+  var g=GP('c4',g4H()),x=g.x,C=g.col,W=g.W,cw=Math.max(34,Math.min(54,Math.floor((W-60)/8))),chh=Math.round(cw*0.8);
+  var half=W/2;x.textBaseline='alphabetic';
+  function lab(t,px,py,col){x.fillStyle=col||C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(t,px,py);}
+  var y1=36;lab('A  shape (2, 3)',10,y1-10,C.accent);gridDraw(x,C,A.vals,[2,3],10,y1,cw,chh,null);
+  lab('B  shape '+shpPy(bshape),half,y1-10,C.accent);
+  var bcol=bshape.length===2?bshape[1]:bvals.length,brow=bshape.length===2?bshape[0]:1;
+  gridDraw(x,C,bvals,bshape.length===2?bshape:[bvals.length],half,y1,cw,chh,null);
+  var y2=y1+2*(chh+4)+46;
+  if(rule.good){lab('B 를 늘려 읽은 모양',10,y2-10,C.accent);
+    var isOrig={};var bb2=bshape.length===0?[1,1]:bshape.length===1?[1,bshape[0]]:bshape;for(var r2=0;r2<2;r2++)for(var c2=0;c2<3;c2++)isOrig[r2*3+c2]=((bb2[0]===1?0:r2)===r2&&(bb2[1]===1?0:c2)===c2);
+    var o2=gridDraw(x,C,st2,[2,3],10,y2,cw,chh,isOrig,{dash:true,dim:true});lab('점선 칸 = 같은 칸을 다시 읽는 자리',10,o2+16,C.soft);
+    lab('C = A + B  shape '+shpPy(Cv.shape),half,y2-10,C.good);gridDraw(x,C,Cv.vals,Cv.shape,half,y2,cw,chh,null);}
+  else{x.fillStyle=C.bad;x.font='700 14px '+FONT;x.textAlign='left';x.fillText('모양이 맞지 않아 더할 수 없습니다',10,y2+12);
+    x.font='600 13px '+MONO;x.fillStyle=C.bad;
+    var words=String(err||'').split(' '),ln='',yy=y2+38;words.forEach(function(w){var nx=ln?ln+' '+w:w;if(tw(nx,'600 13px '+MONO)>W-24&&ln){x.fillText(ln,10,yy);yy+=18;ln=w;}else ln=nx;});x.fillText(ln,10,yy);}
+  var rows='<div class="row"><span>코드: <b>'+esc(Bo.c)+'</b> · <b>C = A + B</b></span></div>';
+  rows+='<div class="row"><span>오른쪽 끝에서부터 한 축씩 견줍니다 —'+rule.rows.map(function(q){return ' 축 '+q.ax+': '+q.a+' 와 '+q.b+(q.ok?' ✓ → '+q.r:' ✗');}).join(' ·')+'</span></div>';
+  rows+='<div class="row"><span>규칙에 따른 판정 <b>'+(rule.good?'맞음, 결과 shape '+shpPy(rule.shape):'맞지 않음')+'</b> · 실제 실행은 <b>'+(err?'오류':'결과 shape '+shpPy(Cv.shape))+'</b> '+ok(rule.good===!err&&(!rule.good||JSON.stringify(rule.shape)===JSON.stringify(Cv.shape)))+'</span></div>';
+  if(rule.good){var okv=true;for(var q=0;q<6;q++)if(Cv.vals[q]!==A.vals[q]+st2[q])okv=false;
+    rows+='<div class="row"><span>C 의 여섯 칸이 A 의 칸 + 늘려 읽은 B 의 칸과 같은가 '+ok(okv)+' <span>(기준: 칸마다 따로 더한 값)</span></span></div>';}
+  else rows+='<div class="row"><span>파이썬이 낸 오류 글자: <b>'+esc(err)+'</b></span></div>';
+  rd('r4',rows);}
+function g4H(){return 36+2*(Math.round(Math.max(34,Math.min(54,Math.floor((Math.max(260,Math.round($('c4').getBoundingClientRect().width||600))-60)/8)))*0.8)+4)+46+2*(Math.round(Math.max(34,Math.min(54,Math.floor((Math.max(260,Math.round($('c4').getBoundingClientRect().width||600))-60)/8)))*0.8)+4)+60;}
+
+/* ── 실험 5 : 반복문과 한 줄 계산 ── */
+function L5code(n){var a=[],b=[];for(var i=1;i<=n;i++){a.push(i);b.push(i*10);}
+  return ['import numpy as np','a = np.array(['+a.join(', ')+'])','b = np.array(['+b.join(', ')+'])','tot = 0','for x in a:','    tot += x','print(tot)','print(a.sum())','print(a * b)','print(a @ b)'];}
+function reset5(keep){setRun(5,L5code(val('s5')),keep);}
+function L5draw(){var n=val('s5');out('s5o',String(n));
+  var t=T[5];drawTrace('c5',t.code,t.steps,t.si);
+  var st=t.steps[t.si],fin=lastOf(t.steps),rows=stepRow(5),o=outTexts(fin);
+  var iters=t.steps.filter(function(s){return s.kind==='iter';}).length,body=t.steps.filter(function(s){return s.line===6;}).length;
+  var tri=n*(n+1)/2,dot=0;for(var i=1;i<=n;i++)dot+=i*i*10;
+  rows+='<div class="row"><span>for 문이 값을 꺼낸 횟수 <b>'+iters+'</b> · 더하는 줄(6번)을 실행한 횟수 <b>'+body+'</b> · 기대 = 원소 수 <b>'+n+'</b> '+ok(iters===n&&body===n)+' <span>(기준: 칸 하나마다 한 바퀴)</span></span></div>';
+  rows+='<div class="row"><span>반복문의 합 <b>'+o[0]+'</b> · <code>a.sum()</code> <b>'+o[1]+'</b> · 1 부터 '+n+' 까지의 합 공식 n(n+1)÷2 = <b>'+tri+'</b> · 셋이 같다 '+ok(+o[0]===+o[1]&&+o[1]===tri)+'</span></div>';
+  rows+='<div class="row"><span>9번 줄 <code>a * b</code> 는 칸마다 곱한 배열 <b>'+esc((o[2]||'').split('\n').join(' ⏎ '))+'</b> · 10번 줄 <code>a @ b</code> 는 그 곱을 모두 더한 수 <b>'+o[3]+'</b> · 기대 <b>'+dot+'</b> '+ok(+o[3]===dot)+'</span></div>';
+  rd('r5',rows+outRow(st));navState(5);}
+
+/* ── 실험 6 : 축 ── */
+var L6F=['sum','mean','max','argmax'],S6f=0,sel6f,L6S=[[2,3],[3,4]],L6D=[[[1,2,3],[4,5,6]],[[3,1,4,1],[5,9,2,6],[5,3,5,8]]],S6s=0,sel6s,L6A=['axis 없음','axis=0','axis=1','axis=-1'],S6a=1,sel6a;
+function ref6(f,D,ax){var R=D.length,Cn=D[0].length,groups=[];
+  function comb(vs){if(f==='sum')return vs.reduce(function(p,q){return p+q;},0);if(f==='mean')return vs.reduce(function(p,q){return p+q;},0)/vs.length;if(f==='max')return Math.max.apply(null,vs);var bi=0;vs.forEach(function(v,i){if(v>vs[bi])bi=i;});return bi;}
+  if(ax===null){var all=[];D.forEach(function(r){r.forEach(function(v){all.push(v);});});return {vals:[comb(all)],shape:[]};}
+  if(ax===0){for(var c=0;c<Cn;c++){var col=[];for(var r=0;r<R;r++)col.push(D[r][c]);groups.push(comb(col));}return {vals:groups,shape:[Cn]};}
+  for(var r2=0;r2<R;r2++)groups.push(comb(D[r2]));return {vals:groups,shape:[R]};}
+function L6draw(){sel6f();sel6s();sel6a();var f=L6F[S6f],D=L6D[S6s],sh=L6S[S6s],axTxt=[null,'0','1','-1'][S6a],axv=[null,0,1,1][S6a];
+  var expr='M.'+f+'('+(axTxt===null?'':'axis='+axTxt)+')';
+  var setup=['M = np.array('+JSON.stringify(D).replace(/,/g,', ')+')'];
+  var res=NP.evalExpr(expr,setup),rv=NP.flat(res.t==='arr'?res:NP.mkArr([res.v],[],'int64')),rshape=res.t==='arr'?res.shape:[];
+  var R=sh[0],Cn=sh[1],g=GP('c6',60+R*38+80),x=g.x,C=g.col,W=g.W;
+  var cw=Math.max(36,Math.min(56,Math.floor((W-120)/(Cn+1)))),chh=34,ox=16,oy=40;x.textBaseline='alphabetic';
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText('M  shape '+shpPy(sh)+'   ·   '+expr,10,18);
+  var cols=['#c25b1d','#2f6fd0','#cc3f86','#17855e'];
+  var dark=ROOT.getAttribute('data-theme')==='dark'||(ROOT.getAttribute('data-theme')==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(dark)cols=['#ffb27a','#7ab8ff','#f4a0c0','#7ee0b0'];
+  for(var r=0;r<R;r++)for(var c=0;c<Cn;c++){var px=ox+c*(cw+4),py=oy+r*(chh+4),k=(axv===null)?0:(axv===0?c:r);
+    rrect(x,px,py,cw,chh,5);x.fillStyle=cols[k%4];x.globalAlpha=0.22;x.fill();x.globalAlpha=1;x.strokeStyle=cols[k%4];x.lineWidth=1.6;x.stroke();
+    x.fillStyle=C.ink;x.font='700 14px '+MONO;x.textAlign='center';x.fillText(String(D[r][c]),px+cw/2,py+chh/2+5);}
+  var gw=Cn*(cw+4)-4,gh=R*(chh+4)-4;
+  function arrow(x1,y1,x2,y2,col){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=2.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();var an=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(an-0.45),y2-9*Math.sin(an-0.45));x.lineTo(x2-9*Math.cos(an+0.45),y2-9*Math.sin(an+0.45));x.closePath();x.fill();}
+  var resVals=rv.map(function(v){return (f!=='mean'&&Number.isInteger(v))?String(v):NP.fl8(v);});
+  if(axv===0){for(var c3=0;c3<Cn;c3++){var cx=ox+c3*(cw+4)+cw/2;arrow(cx,oy+gh+4,cx,oy+gh+22,cols[c3%4]);
+      rrect(x,ox+c3*(cw+4),oy+gh+26,cw,chh,5);x.fillStyle=cols[c3%4];x.globalAlpha=0.5;x.fill();x.globalAlpha=1;x.strokeStyle=cols[c3%4];x.lineWidth=2;x.stroke();
+      x.fillStyle=C.ink;x.textAlign='center';x.font='700 14px '+MONO;x.fillText(resVals[c3],ox+c3*(cw+4)+cw/2,oy+gh+26+chh/2+5);}
+    x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='left';x.fillText('위에서 아래로 접힘 (행 방향)',ox,oy+gh+26+chh+20);}
+  else if(axv===1){for(var r3=0;r3<R;r3++){var cy=oy+r3*(chh+4)+chh/2;arrow(ox+gw+4,cy,ox+gw+22,cy,cols[r3%4]);
+      rrect(x,ox+gw+26,oy+r3*(chh+4),cw,chh,5);x.fillStyle=cols[r3%4];x.globalAlpha=0.5;x.fill();x.globalAlpha=1;x.strokeStyle=cols[r3%4];x.lineWidth=2;x.stroke();
+      x.fillStyle=C.ink;x.textAlign='center';x.font='700 14px '+MONO;x.fillText(resVals[r3],ox+gw+26+cw/2,cy+5);}
+    x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='left';x.fillText('왼쪽에서 오른쪽으로 접힘 (열 방향)',ox,oy+gh+24);}
+  else{arrow(ox+gw+4,oy+gh/2,ox+gw+22,oy+gh/2,cols[0]);rrect(x,ox+gw+26,oy+gh/2-chh/2,cw,chh,5);x.fillStyle=cols[0];x.globalAlpha=0.5;x.fill();x.globalAlpha=1;x.strokeStyle=cols[0];x.lineWidth=2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.font='700 14px '+MONO;x.fillText(resVals[0],ox+gw+26+cw/2,oy+gh/2+5);x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='left';x.fillText('모든 칸이 하나로 접힘',ox,oy+gh+24);}
+  var ref=ref6(f,D,axv),eq=ref.vals.length===rv.length&&ref.vals.every(function(v,i){return Math.abs(v-rv[i])<1e-9;});
+  var wantSh=axv===null?[]:(axv===0?[Cn]:[R]);
+  var rows='<div class="row"><span>실행한 식 <b>'+esc(expr)+'</b> → 결과 <b>'+esc(NP.pyStr(res).split('\n').join(' '))+'</b> · shape <b>'+shpPy(rshape)+'</b></span></div>';
+  rows+='<div class="row"><span>접힌 축이 사라진 shape <b>'+shpPy(wantSh)+'</b> 와 같은가 '+ok(JSON.stringify(wantSh)===JSON.stringify(rshape))+' <span>(기준: shape '+shpPy(sh)+' 에서 접은 축의 길이를 뺀다)</span></span></div>';
+  rows+='<div class="row"><span>이중 반복문으로 따로 센 결과 <b>['+ref.vals.map(function(v){return Number.isInteger(v)?v:NP.fl8(v);}).join(' ')+']</b> 와 같은가 '+ok(eq)+'</span></div>';
+  if(S6a===3)rows+='<div class="row"><span>axis=-1 은 마지막 축이라 2차원에서 axis=1 과 같습니다. 같은 결과인가 '+ok(JSON.stringify(NP.flat(NP.evalExpr('M.'+f+'(axis=1)',setup)))===JSON.stringify(NP.flat(res)))+'</span></div>';
+  rd('r6',rows);}
+
+/* ── 연습 ── */
+var EXP={
+ q1:['import numpy as np','a = np.arange(10, 17)','print(a[2:5])'],
+ q2:['import numpy as np','M = np.arange(6).reshape(2, 3)','v = np.array([10, 20, 30])','print((M + v).shape)'],
+ q3:['import numpy as np','a = np.array([1, 2, 3])','b = np.array([10, 20, 30])','print(a * b)'],
+ q4:['import numpy as np','M = np.array([[1, 2, 3], [4, 5, 6]])','print(M.sum(axis=0))'],
+ q5:['import numpy as np','a = np.arange(5)','b = a[1:3]','b[0] = 99','print(a)'],
+ q6:['import numpy as np','a = np.array([4, 17, 9, 25])','print(a[a > 5 and a < 20])'],
+ q7:['import numpy as np','print(np.ones((2, 3)) + np.ones(2))'],
+ q8:['import numpy as np','print(np.arange(12).reshape(-1, 4).shape)']};
+(function(){
+  function fin(k){return lastOf(NP.run(EXP[k]));}
+  function lastOut(k){var f=fin(k),o=f.out;return o[o.length-1].s;}
+  function pcode(k){return '<pre><code>'+EXP[k].map(esc).join('\n')+'</code></pre>';}
+  var Q=[];
+  (function(){var r=lastOut('q1');Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode('q1'),opts:['[11 12 13 14]','[10 11 12 13 14]',r,'[13 14 15]'],ans:2,sol:'<code>a[2:5]</code> 는 2번 칸부터 5번 칸 <b>바로 앞</b>까지입니다. 2번·3번·4번 칸의 값이 <b>'+esc(r)+'</b> 이고 5번 칸은 들어가지 않습니다(§2).'});})();
+  (function(){var r=lastOut('q2');Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode('q2'),opts:['(3,)','(2,)',r,'오류가 난다'],ans:2,sol:'오른쪽 끝에서부터 견주면 3 과 3 이 같고, 앞의 2 는 상대에 축이 없어 1 로 보아 맞습니다. 결과 shape 는 <b>'+esc(r)+'</b> 입니다(§3).'});})();
+  (function(){var r=lastOut('q3');Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode('q3'),opts:['140','[ 1 20 90]',r,'[11 22 33]'],ans:2,sol:'<code>*</code> 는 같은 자리끼리 곱하는 원소별 곱이므로 1·10, 2·20, 3·30 이 <b>'+esc(r)+'</b> 입니다. 모두 더한 140 은 <code>a @ b</code> 의 값입니다(§4).'});})();
+  (function(){var r=lastOut('q4');Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode('q4'),opts:['[ 6 15]','21',r,'[ 3  7 11]'],ans:2,sol:'<code>axis=0</code> 은 행 방향을 접어 열마다 더합니다. 1+4, 2+5, 3+6 이 <b>'+esc(r)+'</b> 입니다. <code>axis=1</code> 이었다면 행마다 더한 [ 6 15] 입니다(§5).'});})();
+  (function(){var r=lastOut('q5');Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode('q5'),opts:['[0 1 2 3 4]',r,'[ 0 99  2  3  4] 가 아니라 오류가 난다','[99  1  2  3  4]'],ans:1,sol:'<code>b</code> 는 <code>a</code> 의 1~2번 칸을 가리키는 창(뷰)이라 <code>b[0] = 99</code> 가 <code>a</code> 의 1번 칸을 바꿔 <b>'+esc(r)+'</b> 가 됩니다. 복사하려면 <code>a[1:3].copy()</code> 입니다(§2).'});})();
+  (function(){var r=lastOut('q6');Q.push({q:'다음 코드를 실행하면 어떻게 됩니까?'+pcode('q6'),opts:['[17  9]','[ 9 17]',r.split(':')[0]+' 오류가 난다','빈 배열이 나온다'],ans:2,sol:'<code>and</code> 는 배열 전체가 참인지 하나로 정해야 하는데 칸이 여러 개라 정할 수 없어서 <b>'+esc(r)+'</b> 오류가 납니다. <code>(a &gt; 5) &amp; (a &lt; 20)</code> 으로 써야 합니다(§2).'});})();
+  (function(){var r=lastOut('q7');Q.push({q:'다음 코드를 실행하면 어떻게 됩니까?'+pcode('q7'),opts:['<code>(2, 3)</code> 모양의 배열이 나온다','<code>(2,)</code> 모양의 배열이 나온다',r.split(':')[0]+' 오류가 난다','숫자 하나가 나온다'],ans:2,sol:'오른쪽 끝의 3 과 2 가 같지도 않고 1 도 아니라서 맞지 않습니다. <b>'+esc(r)+'</b> 오류가 납니다(§3).'});})();
+  (function(){var r=lastOut('q8');Q.push({q:'다음 코드의 출력은 무엇입니까?'+pcode('q8'),opts:['(4, 3)','(12, 4)',r,'(12,)'],ans:2,sol:'칸이 12 개이고 열이 4 이므로 <code>-1</code> 자리에는 12 ÷ 4 = 3 이 들어가 <b>'+esc(r)+'</b> 입니다(§5).'});})();
+  var box=$('exlist'),h='';
+  Q.forEach(function(q,qi){h+='<div class="ex" data-a="'+q.ans+'"><p><b>문제 '+(qi+1)+'.</b> '+q.q+'</p><div class="opts">';
+    q.opts.forEach(function(o,oi){h+='<label><input type="radio" name="q'+qi+'" value="'+oi+'"> '+(/[<&]/.test(o)?o:esc(o))+'</label>';});
+    h+='</div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><span>'+q.sol+'</span></details></div>';});
+  box.innerHTML=h;
+  var NOTE=['정답입니다.','다시 생각해 보세요.'];
+  Array.prototype.forEach.call(box.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);f.innerHTML=good?'<span class="ok">✓</span> '+NOTE[0]:'<span class="no">✗</span> '+NOTE[1];});});
+})();
+out('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* ── 배선 ── */
+setupTrace(1,L1draw);
+sel1a=pickBtns('v1a',L1A.map(function(v){return 'a = np.array('+v+')';}),function(){return S1a;},function(i){S1a=i;reset1(true);L1draw();});
+$('s1').addEventListener('input',function(){reset1(true);L1draw();});
+$('s1b').addEventListener('input',function(){reset1(true);L1draw();});
+$('rs1').addEventListener('click',function(){S1a=0;$('s1').value=2;$('s1b').value=5;reset1();L1draw();});
+sel2m=pickBtns('v2m',L2M,function(){return S2m;},function(i){S2m=i;L2draw();});
+sel2k=pickBtns('v2k',L2K.map(function(k){return '간격 k = '+k;}),function(){return S2k;},function(i){S2k=i;L2draw();});
+sel2p=pickBtns('v2p',L2P,function(){return S2p;},function(i){S2p=i;L2draw();});
+sel2c=pickBtns('v2c',L2C.map(function(c){return 'a['+c+']';}),function(){return S2c;},function(i){S2c=i;L2draw();});
+$('s2i').addEventListener('input',function(){E2i=false;L2draw();});$('s2j').addEventListener('input',function(){E2j=false;L2draw();});$('s2t').addEventListener('input',L2draw);
+$('e2i').addEventListener('click',function(){E2i=!E2i;L2draw();});$('e2j').addEventListener('click',function(){E2j=!E2j;L2draw();});
+$('rs2').addEventListener('click',function(){S2m=0;S2k=0;S2p=0;S2c=0;E2i=false;E2j=false;$('s2i').value=2;$('s2j').value=5;$('s2t').value=10;L2draw();});
+setupTrace(3,L3draw);
+sel3b=pickBtns('v3b',L3B,function(){return S3b;},function(i){S3b=i;reset3(true);L3draw();});
+$('s3').addEventListener('input',function(){reset3(true);L3draw();});
+$('rs3').addEventListener('click',function(){S3b=0;$('s3').value=99;reset3();L3draw();});
+sel4b=pickBtns('v4b',L4B.map(function(b){return b.n;}),function(){return S4b;},function(i){S4b=i;L4draw();});
+$('rs4').addEventListener('click',function(){S4b=1;L4draw();});
+setupTrace(5,L5draw);
+$('s5').addEventListener('input',function(){reset5(true);L5draw();});
+$('rs5').addEventListener('click',function(){$('s5').value=5;reset5();L5draw();});
+sel6f=pickBtns('v6f',L6F.map(function(f){return f;}),function(){return S6f;},function(i){S6f=i;L6draw();});
+sel6s=pickBtns('v6s',L6S.map(function(s){return 'shape '+shpPy(s);}),function(){return S6s;},function(i){S6s=i;L6draw();});
+sel6a=pickBtns('v6a',L6A,function(){return S6a;},function(i){S6a=i;L6draw();});
+$('rs6').addEventListener('click',function(){S6f=0;S6s=0;S6a=1;L6draw();});
+reset1();reset3();reset5();
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();L6draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+window.PYTRACE={NP:NP,L1code:L1code,L3code:L3code,L5code:L5code,L1A:L1A,L3E:L3E,EXP:EXP};
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
