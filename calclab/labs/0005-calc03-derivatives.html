@@ -63,7 +63,7 @@ math{font-size:1.25rem;color:var(--ink)}
   overflow-x:auto;text-align:center;line-height:1.7}
 .eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
 .eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
-/* 실험 상자 */
+/* 실험 화면 */
 .lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
 .look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
@@ -184,7 +184,7 @@ main a{color:var(--accent)}
 
 <div class="lab" id="L1">
   <p class="labtitle">실험 1 · 기울기를 높이로 옮겨 곡선을 쌓기</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「접점 a」 막대를 옮기며 보라색 곡선 위 점의 접선(금색 실선)과, 같은 x 에 있는 금색 점의 <b>높이</b>를 견주어 보세요. 금색 점의 높이가 곧 접선의 기울기입니다. 2) 보라색 곡선이 오르는 구간에서 금색 점이 0 위에 있는지, 내리는 구간에서 0 아래에 있는지 보세요. 3) 「찍는 점의 개수 N」 을 늘리면 금색 점들을 이은 선이 매끈한 곡선이 되어 갑니다. 4) 아래 읽기 칸에서 잰 기울기와 식 0.9a² − 1 이 같은지 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「접점 a」 슬라이더를 옮기며 보라색 곡선 위 점의 접선(금색 실선)과, 같은 x 에 있는 금색 점의 <b>높이</b>를 비교해 보세요. 금색 점의 높이가 곧 접선의 기울기입니다. 2) 보라색 곡선이 오르는 구간에서 금색 점이 0 위에 있는지, 내리는 구간에서 0 아래에 있는지 보세요. 3) 「찍는 점의 개수 N」 을 늘리면 금색 점들을 이은 선이 매끈한 곡선이 되어 갑니다. 4) 아래 결과 창에서 잰 기울기와 식 0.9a² − 1 이 같은지 보세요.</p>
   <canvas id="cv1"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>f(x) = 0.3x³ − x</span><span><i class="sw" style="background:var(--d)"></i>기울기를 높이로 옮긴 점들 f′(x)</span></div>
   <div class="ctrl"><label for="a1">접점 a</label><input type="range" id="a1" min="-2.6" max="2.6" step="0.05" value="-1.5"><output id="a1o"></output></div>
@@ -209,11 +209,11 @@ main a{color:var(--accent)}
 <div class="eq"><span class="eqlab">거듭제곱 규칙</span>
 <math display="block"><mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><msup><mi>x</mi><mi>n</mi></msup><mspace width="0.4em"/><mo>=</mo><mspace width="0.4em"/><mi>n</mi><mspace width="0.2em"/><msup><mi>x</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>
 <span class="note">지수 n 을 <b>앞으로 내리고</b>, 지수에서 <b>1 을 뺍니다</b>. 위 전개는 n 이 자연수일 때의 근거입니다. 자연수가 아닌 n(−1, ⅓, ½ 등)에는 이 전개가 닿지 않습니다. 이 장은 그런 지수를 아래 실험에서 <b>관찰</b>만 하고, 증명은 4장 이후에 합니다.</span></div>
-<p>실험에서는 지수 n 을 고르고 점 x 와 간격 h 를 움직여 보겠습니다. 읽기 칸의 「나머지」는 할선의 기울기에서 규칙의 값 n·x<sup>n−1</sup> 을 뺀 것입니다. 위 전개로 보면 이 나머지는 <b>h 가 곱해져 있던 항들의 합</b>이고, 그중 가장 큰 몫은 셋째 항을 h 로 나눈 n(n − 1)/2 · x<sup>n−2</sup> · h 입니다. 그래서 규칙이 맞다면 h 가 줄 때 나머지도 함께 줄고, 「나머지 ÷ h」 는 n(n − 1)/2 · x<sup>n−2</sup> (읽기 칸의 「예측」)에 가까워져야 합니다. 이 예측은 자연수가 아닌 지수에서도 같은 모습이 나오는지 보는 잣대도 됩니다.</p>
+<p>실험에서는 지수 n 을 고르고 점 x 와 간격 h 를 움직여 보겠습니다. 결과 창의 「나머지」는 할선의 기울기에서 규칙의 값 n·x<sup>n−1</sup> 을 뺀 것입니다. 위 전개로 보면 이 나머지는 <b>h 가 곱해져 있던 항들의 합</b>이고, 그중 가장 큰 몫은 셋째 항을 h 로 나눈 n(n − 1)/2 · x<sup>n−2</sup> · h 입니다. 그래서 규칙이 맞다면 h 가 줄 때 나머지도 함께 줄고, 「나머지 ÷ h」 는 n(n − 1)/2 · x<sup>n−2</sup> (결과 창의 「예측」)에 가까워져야 합니다. 이 예측은 자연수가 아닌 지수에서도 같은 모습이 나오는지 보는 잣대도 됩니다.</p>
 
 <div class="lab" id="L2">
   <p class="labtitle">실험 2 · 지수를 바꾸며 규칙 확인하기</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「지수 n」 단추로 지수를 바꾸면 보라색 곡선과 금색 곡선(그 곡선의 기울기)이 한 단계씩 낮은 차수로 따라옵니다. 2) 「간격 h」 를 10<sup>−1</sup> 에서 10<sup>−5</sup> 로 줄여 보세요. 파란 할선이 점선 접선에 포개지고, 읽기 칸의 <b>나머지가 h 와 함께 줄어듭니다</b>. 3) 「나머지 ÷ h」 가 h 가 줄수록 읽기 칸의 예측값에 가까워지는지 보세요. 4) 점 x 를 옮겨도 잰 기울기와 n·x<sup>n−1</sup> 이 같은지 보세요. 5) n = −1, ⅓, ½ 에서도 같은 모습이 나오는지 보세요(증명이 아니라 관찰입니다).</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「지수 n」 버튼으로 지수를 바꾸면 보라색 곡선과 금색 곡선(그 곡선의 기울기)이 한 단계씩 낮은 차수로 따라옵니다. 2) 「간격 h」 를 10<sup>−1</sup> 에서 10<sup>−5</sup> 로 줄여 보세요. 파란 할선이 점선 접선에 포개지고, 결과 창의 <b>나머지가 h 와 함께 줄어듭니다</b>. 3) 「나머지 ÷ h」 가 h 가 줄수록 결과 창의 예측값에 가까워지는지 보세요. 4) 점 x 를 옮겨도 잰 기울기와 n·x<sup>n−1</sup> 이 같은지 보세요. 5) n = −1, ⅓, ½ 에서도 같은 모습이 나오는지 보세요(증명이 아니라 관찰입니다).</p>
   <div class="seg" id="m2"><button type="button" data-v="0">n = 0</button><button type="button" data-v="1">n = 1</button><button type="button" data-v="2" class="on">n = 2</button><button type="button" data-v="3">n = 3</button><button type="button" data-v="4">n = 4</button><button type="button" data-v="5">n = 5</button><button type="button" data-v="-1">n = −1</button><button type="button" data-v="0.3333333333333333">n = ⅓</button><button type="button" data-v="0.5">n = ½</button></div>
   <canvas id="cv2"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>f(x) = x<sup>n</sup></span><span><i class="sw" style="background:var(--d)"></i>잰 기울기 곡선 f′(x)</span><span><i class="sw" style="background:var(--b)"></i>할선</span><span><i class="sw" style="background:var(--ax)"></i>접선(점선)</span></div>
@@ -223,7 +223,7 @@ main a{color:var(--accent)}
   <div class="read" id="r2"></div>
 </div>
 
-<p>지수가 자연수이면 읽기 칸의 나머지는 전개의 h 가 곱해진 항들의 합과 같은 값입니다(n = 0, 1 은 그런 항이 없어 나머지가 0 입니다). 그리고 「나머지 ÷ h」 는 예측 n(n − 1)/2 · x<sup>n−2</sup> 로 모입니다. 지수가 −1, ⅓, ½ 이어도 나머지가 h 와 함께 줄고 규칙의 값과 같은 수로 모이는 모습이 보입니다. 다만 이 지수들에서는 전개가 끝없이 이어져서 자연수의 전개 하나로 이유를 닫을 수 없으므로, 이 장은 그것을 <b>관찰</b>로만 둡니다. 이 장에서 규칙을 쓰는 곳은 전부 자연수 지수입니다.</p>
+<p>지수가 자연수이면 결과 창의 나머지는 전개의 h 가 곱해진 항들의 합과 같은 값입니다(n = 0, 1 은 그런 항이 없어 나머지가 0 입니다). 그리고 「나머지 ÷ h」 는 예측 n(n − 1)/2 · x<sup>n−2</sup> 로 모입니다. 지수가 −1, ⅓, ½ 이어도 나머지가 h 와 함께 줄고 규칙의 값과 같은 수로 모이는 모습이 보입니다. 다만 이 지수들에서는 전개가 끝없이 이어져서 자연수의 전개 하나로 이유를 닫을 수 없으므로, 이 장은 그것을 <b>관찰</b>로만 둡니다. 이 장에서 규칙을 쓰는 곳은 전부 자연수 지수입니다.</p>
 <p>규칙을 쓰기 전에 두 가지 사실이 더 필요합니다. 극한은 상수배와 합을 그대로 통과시키므로 <b>상수배 규칙</b> (c·f)′ = c·f′ 과 <b>합의 규칙</b> (f + g)′ = f′ + g′ 가 성립합니다. 분자에서 c 를 묶어 극한 앞으로 빼고, 두 항의 극한을 따로 구하면 되기 때문입니다. 이 둘과 거듭제곱 규칙으로 앞 절의 곡선을 다시 구해 보면 (0.3x³ − x)′ = 0.3 · 3x² − 1 · x⁰ = 0.9x² − 1 이고, 앞에서 전개로 얻은 식과 같습니다. 이제는 다항식의 도함수를 극한 없이 한 줄로 쓸 수 있습니다.</p>
 <div class="qna" data-label="자연수가 아닌 지수에서도 이 규칙을 믿어도 되나요?" data-q="자연수가 아닌 지수에서도 이 규칙을 믿어도 되나요?">이 장에서 <b>증명한 것은 자연수 지수</b>입니다(전개의 첫 항). −1, ⅓, ½ 은 실험 2 에서 같은 모습이 나오는 것을 보았을 뿐 증명이 아니므로, 이 장은 그 지수에 규칙을 쓰지 않습니다. 증명은 4장에서 얻는 곱·몫·합성·음함수 미분이 맡습니다. 예를 들어 1/x = x<sup>−1</sup> 은 몫의 규칙으로, √x 는 y² = x 에서 y′ 을 구하는 방법으로 정확히 풀립니다. ⅓ 같은 지수도 같은 길로 닫힙니다.</div>
 <div class="ask"><b>연습</b>
@@ -242,7 +242,7 @@ main a{color:var(--accent)}
 
 <div class="lab" id="L3">
   <p class="labtitle">실험 3 · 위치와 속도와 가속도를 함께 보기</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「시간 t」 막대를 0 에서 4 까지 천천히 옮겨 보세요. 맨 위 직선 위의 공은 물체의 위치이고, 전진(속도 +)이면 초록, 후진(속도 −)이면 분홍입니다. 2) 위 그림에서 금색 접선의 기울기가 아래 그림의 금색 곡선(속도)의 높이와 같습니다. 3) 「평균 속도의 간격 h」 를 줄이면 분홍 선분(평균 속도의 구간)의 기울기가 금색 접선에 가까워지고, 평균 속도가 순간 속도로 모입니다. t + h 가 4 초를 넘으면 t − h 부터 t 까지의 구간으로 바꿔 그립니다. 4) 속도가 0 인 순간 앞뒤에서 부호가 바뀌는지 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「시간 t」 슬라이더를 0 에서 4 까지 천천히 옮겨 보세요. 맨 위 직선 위의 공은 물체의 위치이고, 전진(속도 +)이면 초록, 후진(속도 −)이면 분홍입니다. 2) 위 그림에서 금색 접선의 기울기가 아래 그림의 금색 곡선(속도)의 높이와 같습니다. 3) 「평균 속도의 간격 h」 를 줄이면 분홍 선분(평균 속도의 구간)의 기울기가 금색 접선에 가까워지고, 평균 속도가 순간 속도로 모입니다. t + h 가 4 초를 넘으면 t − h 부터 t 까지의 구간으로 바꿔 그립니다. 4) 속도가 0 인 순간 앞뒤에서 부호가 바뀌는지 보세요.</p>
   <canvas id="cv3"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>위치 s(t)</span><span><i class="sw" style="background:var(--d)"></i>속도 s′(t)</span><span><i class="sw" style="background:var(--b)"></i>가속도 s″(t)</span><span><i class="sw" style="background:var(--p)"></i>평균 속도를 재는 구간</span></div>
   <div class="ctrl"><label for="t3">시간 t (초)</label><input type="range" id="t3" min="0" max="4" step="0.05" value="0.5"><output id="t3o"></output></div>
@@ -267,12 +267,12 @@ main a{color:var(--accent)}
 <p>같은 답을 <b>그림으로 다시 읽는 두 번째 길</b>도 있습니다. 위의 식과 별개로, 단위원 위에서 점이 움직이는 모습만으로 sin 의 변화를 셉니다(0001 의 <a href="./0001-calculus-from-zero.html#s22">22절</a>이 닮은 삼각형으로 같은 이야기를 합니다). 단위원 위 각 a 의 점을 P = (cos a, sin a), 각 a + h 의 점을 Q 라 하면, 원을 따라 P 에서 Q 까지 간 거리(호의 길이)는 정확히 h 입니다. 라디안이 "반지름 1 인 원에서 호의 길이로 잰 각"이기 때문입니다. h 가 아주 작으면 이 짧은 호는 거의 직선이고, 그 방향은 P 에서의 접선 방향입니다. 접선은 반지름과 수직이므로, 반지름 방향 (cos a, sin a) 를 90° 돌린 (−sin a, cos a) 가 길이 1 인 접선 방향입니다. 이 방향으로 길이 h 만큼 나아가면 가로로 −sin a · h, <b>세로로 cos a · h</b> 만큼 움직입니다. sin 의 값은 점의 높이이므로 높이의 변화 Δy 는 cos a · h 에 가까워집니다.</p>
 
 <div class="lab" id="L4">
-  <p class="labtitle">실험 4 · 단위원 위의 작은 걸음과 두 조각</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「각 a」 막대로 점 P 를 원 위에서 옮기고, 「걸음 h」 를 줄여 보세요. 오른쪽 눈금자 위의 금색 구간이 높이의 변화 Δy 이고, 파란 호가 걸음 h 입니다. h 가 작아질수록 호와 Δy 의 비 Δy ÷ h 가 cos a 에 가까워지는지 보세요. 2) 오른쪽 그래프에서 금색 점(잰 기울기)과 cos a 의 높이가 같은지 보세요. 3) 표의 두 조각 (cos h − 1) ÷ h 와 (sin h) ÷ h 가 h 가 줄 때 각각 어디로 가는지 보세요.</p>
+  <p class="labtitle">실험 4 · 단위원 위의 작은 간격과 두 조각</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「각 a」 슬라이더로 점 P 를 원 위에서 옮기고, 「간격 h」 를 줄여 보세요. 오른쪽 눈금자 위의 금색 구간이 높이의 변화 Δy 이고, 파란 호가 간격 h 입니다. h 가 작아질수록 호와 Δy 의 비 Δy ÷ h 가 cos a 에 가까워지는지 보세요. 2) 오른쪽 그래프에서 금색 점(잰 기울기)과 cos a 의 높이가 같은지 보세요. 3) 표의 두 조각 (cos h − 1) ÷ h 와 (sin h) ÷ h 가 h 가 줄 때 각각 어디로 가는지 보세요.</p>
   <div class="pair"><canvas id="cv4a"></canvas><canvas id="cv4b"></canvas></div>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>sin x</span><span><i class="sw" style="background:var(--d)"></i>잰 기울기를 높이로 옮긴 곡선</span><span><i class="sw" style="background:var(--b)"></i>호의 길이 h</span><span><i class="sw" style="background:var(--r)"></i>점 P</span></div>
   <div class="ctrl"><label for="a4">각 a (라디안)</label><input type="range" id="a4" min="-6.2" max="6.2" step="0.1" value="0.6"><output id="a4o"></output></div>
-  <div class="ctrl"><label for="h4">걸음 h</label><input type="range" id="h4" min="0" max="7" step="1" value="3"><output id="h4o"></output></div>
+  <div class="ctrl"><label for="h4">간격 h</label><input type="range" id="h4" min="0" max="7" step="1" value="3"><output id="h4o"></output></div>
   <div class="btns"><button type="button" id="z4">처음 값으로</button></div>
   <div class="read" id="r4"></div>
 </div>
@@ -285,7 +285,7 @@ main a{color:var(--accent)}
 
 <div class="lab" id="L5">
   <p class="labtitle">실험 5 · 미분하면 물결이 90° 앞서간다</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 네 모양 sin x, cos x, −sin x, −cos x 를 차례로 눌러 보세요. 금색 곡선(잰 기울기)이 sin → cos → −sin → −cos → sin 으로 돌아갑니다. 2) 읽기 칸의 「f(a + 1/4 바퀴)」 줄이 잰 기울기와 같은지 보세요. 도함수는 원래 곡선을 왼쪽으로 1/4 주기 옮긴 모양입니다. 3) 「각의 단위」 를 [도(°)] 로 바꾸면 같은 곡선인데 금색 곡선이 거의 평평해집니다. 읽기 칸의 배율을 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 네 모양 sin x, cos x, −sin x, −cos x 를 차례로 눌러 보세요. 금색 곡선(잰 기울기)이 sin → cos → −sin → −cos → sin 으로 돌아갑니다. 2) 결과 창의 「f(a + 1/4 바퀴)」 줄이 잰 기울기와 같은지 보세요. 도함수는 원래 곡선을 왼쪽으로 1/4 주기 옮긴 모양입니다. 3) 「각의 단위」 를 [도(°)] 로 바꾸면 같은 곡선인데 금색 곡선이 거의 평평해집니다. 결과 창의 배율을 보세요.</p>
   <div class="seg" id="m5f"><button type="button" class="on" data-v="sin">sin x</button><button type="button" data-v="cos">cos x</button><button type="button" data-v="nsin">−sin x</button><button type="button" data-v="ncos">−cos x</button></div>
   <div class="seg" id="m5u"><button type="button" class="on" data-v="rad">각의 단위: 라디안</button><button type="button" data-v="deg">각의 단위: 도(°)</button></div>
   <canvas id="cv5"></canvas>
@@ -296,7 +296,7 @@ main a{color:var(--accent)}
 </div>
 
 <p>sin 과 cos 가 도함수를 따라 돌고 도는 까닭은, 둘 다 같은 등속 원운동을 한 방향씩 따로 본 그림자이기 때문입니다. 진동·파동·교류 전기를 다루는 식은 대부분 이 한 줄에서 출발합니다. 도(°)로 재면 곡선은 같은데 기울기에 π/180 ≈ <span id="x4k">…</span> 가 곱해져 식이 지저분해지므로, 미적분에서 각은 언제나 라디안으로 잽니다.</p>
-<div class="qna" data-label="왜 라디안이어야만 (sin x)′ = cos x 인가요?" data-q="왜 라디안이어야만 (sin x)′ = cos x 인가요?">위 유도에서 (sin h) ÷ h → 1 이 핵심이었고, 이 극한은 h 가 호의 길이일 때, 곧 라디안일 때만 1 입니다(끼임정리의 넓이 비교가 그 전제를 씁니다). h 를 도로 재면 같은 걸음의 호의 길이는 h × π/180 이므로 (sin h°) ÷ h → π/180 이 되고, 도함수는 (π/180) · cos x 로 상수가 붙습니다. 실험 5 의 [도(°)] 모드가 그 상수를 읽기 칸에 그대로 보여 줍니다.</div>
+<div class="qna" data-label="왜 라디안이어야만 (sin x)′ = cos x 인가요?" data-q="왜 라디안이어야만 (sin x)′ = cos x 인가요?">위 유도에서 (sin h) ÷ h → 1 이 핵심이었고, 이 극한은 h 가 호의 길이일 때, 곧 라디안일 때만 1 입니다(끼임정리의 넓이 비교가 그 전제를 씁니다). h 를 도로 재면 같은 간격의 호의 길이는 h × π/180 이므로 (sin h°) ÷ h → π/180 이 되고, 도함수는 (π/180) · cos x 로 상수가 붙습니다. 실험 5 의 [도(°)] 모드가 그 상수를 결과 창에 그대로 보여 줍니다.</div>
 <div class="ask"><b>연습</b>
   <div class="exwrap" id="ex4"></div>
 </div>
@@ -314,7 +314,7 @@ main a{color:var(--accent)}
 
 <div class="lab" id="L6">
   <p class="labtitle">실험 6 · 기울기 ÷ 높이는 어디서나 같은 수인가</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「밑 b」 막대를 옮기면 위 그림의 지수곡선과 점 a 의 접선이 바뀝니다. 2) 아래 그림의 금색 선은 모든 x 에서 잰 <b>기울기 ÷ 높이</b>입니다. x 가 바뀌어도 높이가 변하지 않는 평평한 선이 되는지 보세요. 3) b 를 올릴수록 이 선이 올라가고, 점선(= 1, 기울기가 높이와 같음)을 지나는 순간이 있는지 보세요. 4) 읽기 칸에서 「기울기 ÷ 높이 = 1」 이 되는 밑을 보세요. 「점 a」 막대는 접점만 옮깁니다.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「밑 b」 슬라이더를 옮기면 위 그림의 지수곡선과 점 a 의 접선이 바뀝니다. 2) 아래 그림의 금색 선은 모든 x 에서 잰 <b>기울기 ÷ 높이</b>입니다. x 가 바뀌어도 높이가 변하지 않는 평평한 선이 되는지 보세요. 3) b 를 올릴수록 이 선이 올라가고, 점선(= 1, 기울기가 높이와 같음)을 지나는 순간이 있는지 보세요. 4) 결과 창에서 「기울기 ÷ 높이 = 1」 이 되는 밑을 보세요. 「점 a」 슬라이더는 접점만 옮깁니다.</p>
   <canvas id="cv6"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>b<sup>x</sup></span><span><i class="sw" style="background:var(--d)"></i>접선 / 기울기 ÷ 높이</span><span><i class="sw" style="background:var(--ax)"></i>기울기 ÷ 높이 = 1</span></div>
   <div class="ctrl"><label for="b6">밑 b</label><input type="range" id="b6" min="1.5" max="4" step="0.01" value="2"><output id="b6o"></output></div>
@@ -338,7 +338,7 @@ t<sup>n</sup> = 1 + 1/n 이고 (1 + s)<sup>n</sup> ≥ 1 + ns (2절 전개의 �
 
 <div class="lab" id="L7">
   <p class="labtitle">실험 7 · e 를 아래위에서 가두면 n(e<sup>1/n</sup> − 1) 이 1 로 모인다</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「나누는 횟수 n」 을 1 에서 10<sup>7</sup> 까지 올려 보세요(가로축은 n 이 10 배씩 커지는 눈금입니다). 위 그림에서 파란 곡선 a<sub>n</sub> 과 분홍 곡선 u<sub>n</sub> 이 금색 점선 e 를 양쪽에서 조여 옵니다. 2) 아래 그림의 초록 곡선 n(e<sup>1/n</sup> − 1) 이 아래 한계 1 과 위 한계 1 + 1/n + 1/n² 사이에 끼어 1 로 모이는지 보세요. 3) 표의 모든 줄에서 부등식이 지켜지는지 보세요. 4) 읽기 칸에서 h 가 1/n 꼴이 아닌 값(h = 1/(n + ½))에서도 (e<sup>h</sup> − 1) ÷ h 가 끼이는지 보세요. 5) 「n × (e − a<sub>n</sub>)」 이 e ÷ 2 에 가까워지는지 보세요. 차 e − a<sub>n</sub> 이 약 e/(2n) 으로 줄어든다는 뜻이고, 이것이 a<sub>n</sub> 이 e 로 다가가는 속도입니다.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「나누는 횟수 n」 을 1 에서 10<sup>7</sup> 까지 올려 보세요(가로축은 n 이 10 배씩 커지는 눈금입니다). 위 그림에서 파란 곡선 a<sub>n</sub> 과 분홍 곡선 u<sub>n</sub> 이 금색 점선 e 를 양쪽에서 조여 옵니다. 2) 아래 그림의 초록 곡선 n(e<sup>1/n</sup> − 1) 이 아래 한계 1 과 위 한계 1 + 1/n + 1/n² 사이에 끼어 1 로 모이는지 보세요. 3) 표의 모든 줄에서 부등식이 지켜지는지 보세요. 4) 결과 창에서 h 가 1/n 꼴이 아닌 값(h = 1/(n + ½))에서도 (e<sup>h</sup> − 1) ÷ h 가 끼이는지 보세요. 5) 「n × (e − a<sub>n</sub>)」 이 e ÷ 2 에 가까워지는지 보세요. 차 e − a<sub>n</sub> 이 약 e/(2n) 으로 줄어든다는 뜻이고, 이것이 a<sub>n</sub> 이 e 로 다가가는 속도입니다.</p>
   <canvas id="cv7"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--b)"></i>a<sub>n</sub> = (1 + 1/n)<sup>n</sup></span><span><i class="sw" style="background:var(--p)"></i>u<sub>n</sub> = (1 + 1/n)<sup>n+1</sup></span><span><i class="sw" style="background:var(--d)"></i>e</span><span><i class="sw" style="background:var(--r)"></i>n(e<sup>1/n</sup> − 1)</span><span><i class="sw" style="background:var(--ax)"></i>한계 1 과 1 + 1/n + 1/n²</span></div>
   <div class="ctrl"><label for="n7">나누는 횟수 n</label><input type="range" id="n7" min="0" max="9" step="1" value="3"><output id="n7o"></output></div>
@@ -355,7 +355,7 @@ t<sup>n</sup> = 1 + 1/n 이고 (1 + s)<sup>n</sup> ≥ 1 + ns (2절 전개의 �
 <p>이것으로 e 하나가 아니라 <b>모든 밑</b>이 한꺼번에 정리됩니다. 어떤 b &gt; 0 이든 b = e<sup>k</sup> 꼴로 쓸 수 있습니다. k 는 e 를 몇 제곱해야 b 가 되는지를 나타내는 수, 곧 1장의 ln b 입니다. 그러면 b<sup>h</sup> = e<sup>kh</sup> 이므로 k ≠ 0 일 때 다음과 같습니다.</p>
 <pre>(b<sup>h</sup> − 1) ÷ h = (e<sup>kh</sup> − 1) ÷ h = k · (e<sup>kh</sup> − 1) ÷ (kh)</pre>
 <p>h → 0 이면 kh → 0 이므로 뒤 몫이 방금 증명한 c(e) = 1 로 모입니다. 따라서 <b>모든 밑에서 극한 c(b) 가 있고, c(b) = k = ln b</b> 입니다(b = 1 이면 k = 0 이라 c = 0). 이 값이 1 인 밑은 k = 1 인 b = e 하나뿐입니다. 곧 e 는 <b>기울기가 자기 높이와 같아지는 유일한 밑</b>이고, 그 수는 이자를 쪼갠 수와 같은 수입니다. 실험 6 에서 눈으로 본 모습, 곧 b 를 키울수록 c(b) 가 오르다가 1 을 한 번 지나는 것은 c(b) = ln b 의 모습입니다.</p>
-<p>1장 2절에서 지수함수가 나머지를 모두 앞지르는 까닭을 "배율이 일정해서"라고 말했는데, 그 말의 정확한 모습이 이 절의 결과입니다. e<sup>x</sup> 는 높이 대비 기울기가 1 로 <b>일정</b>합니다. 심화 C 에서 이것을 거듭제곱의 높이 대비 기울기와 직접 견주어 봅니다.</p>
+<p>1장 2절에서 지수함수가 나머지를 모두 앞지르는 까닭을 "배율이 일정해서"라고 말했는데, 그 말의 정확한 모습이 이 절의 결과입니다. e<sup>x</sup> 는 높이 대비 기울기가 1 로 <b>일정</b>합니다. 심화 C 에서 이것을 거듭제곱의 높이 대비 기울기와 직접 비교해 봅니다.</p>
 <div class="qna" data-label="e 의 위쪽 한계 (1 + 1/n)ⁿ⁺¹ 은 왜 e 이상인가요?" data-q="e 의 위쪽 한계 (1 + 1/n)ⁿ⁺¹ 은 왜 e 이상인가요?">u<sub>n</sub> = (1 + 1/n)<sup>n+1</sup> 이 n 과 함께 <b>줄어든다</b>는 것을 보이면 됩니다. n + 2 개의 수, 곧 n/(n + 1) 이 n + 1 개와 1 이 한 개의 산술평균은 ((n + 1) · n/(n + 1) + 1) ÷ (n + 2) = (n + 1)/(n + 2) 이고, 기하평균은 (n/(n + 1))<sup>(n+1)/(n+2)</sup> 입니다. 산술평균은 기하평균 이상이므로(2장에서 a<sub>n</sub> 이 늘어난다는 것을 보일 때 쓴 부등식) ((n + 1)/(n + 2))<sup>n+2</sup> ≥ (n/(n + 1))<sup>n+1</sup> 이고, 양쪽의 역수를 취하면 u<sub>n+1</sub> ≤ u<sub>n</sub> 입니다. 이제 m ≥ n 이면 a<sub>m</sub> &lt; u<sub>m</sub> ≤ u<sub>n</sub> 이고, m → ∞ 로 보내면 e ≤ u<sub>n</sub> 입니다.</div>
 <div class="qna" data-label="y′ = ky 의 해가 왜 e 의 거듭제곱인가요?" data-q="y′ = ky 의 해가 왜 e 의 거듭제곱인가요?">y = e<sup>kt</sup> 의 할선의 기울기는 e<sup>kt</sup> · (e<sup>kh</sup> − 1) ÷ h = k · e<sup>kt</sup> · (e<sup>kh</sup> − 1) ÷ (kh) 이고, 위에서 쓴 대입과 같은 모양이라 h → 0 에서 k · e<sup>kt</sup> = k·y 로 모입니다. 그래서 y = e<sup>kt</sup> 는 방정식 y′ = ky 를 만족합니다. 이 모양 말고는 없다는 것까지는 이 장 범위 밖이지만, 기울기가 높이의 k 배라는 성질을 가진 함수는 e<sup>kt</sup> 에 상수를 곱한 것뿐입니다. 실험 6 의 「기울기 ÷ 높이가 일정한 수」가 그 흔적입니다.</div>
 <div class="ask"><b>연습</b>
@@ -376,12 +376,12 @@ t<sup>n</sup> = 1 + 1/n 이고 (1 + s)<sup>n</sup> ≥ 1 + ns (2절 전개의 �
 
 <div class="lab" id="L8">
   <p class="labtitle">실험 8 · 왼쪽 기울기와 오른쪽 기울기</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 모양을 고르고 「점 a」 를 0 으로 가져가 보세요. 파란 선분(왼쪽 점과 a 를 이은 것)과 금색 선분(a 와 오른쪽 점을 이은 것)이 하나의 직선으로 포개지는지 보세요. 2) 「걸음 h」 를 줄여도 두 기울기가 같은 곳으로 모이는지 표에서 보세요. 3) a 가 0 이 아닌 곳에서는 어느 모양이든 매끈한지도 보세요. 4) 읽기 칸의 「연속인가」 와 「미분이 되는가」 가 어떻게 갈리는지 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 모양을 고르고 「점 a」 를 0 으로 가져가 보세요. 파란 선분(왼쪽 점과 a 를 이은 것)과 금색 선분(a 와 오른쪽 점을 이은 것)이 하나의 직선으로 포개지는지 보세요. 2) 「간격 h」 를 줄여도 두 기울기가 같은 곳으로 모이는지 표에서 보세요. 3) a 가 0 이 아닌 곳에서는 어느 모양이든 매끈한지도 보세요. 4) 결과 창의 「연속인가」 와 「미분이 되는가」 가 어떻게 갈리는지 보세요.</p>
   <div class="seg" id="m8"><button type="button" class="on" data-v="abs">|x| (첨점)</button><button type="button" data-v="cbrt">∛x (세제곱근)</button><button type="button" data-v="step">계단 (0 아래 0, 0 이상 1)</button><button type="button" data-v="sq">x² (매끈한 곡선)</button></div>
   <canvas id="cv8"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>곡선</span><span><i class="sw" style="background:var(--b)"></i>왼쪽 점과 a 를 잇는 선분</span><span><i class="sw" style="background:var(--d)"></i>a 와 오른쪽 점을 잇는 선분</span></div>
   <div class="ctrl"><label for="a8">점 a</label><input type="range" id="a8" min="-2" max="2" step="0.05" value="1"><output id="a8o"></output></div>
-  <div class="ctrl"><label for="h8">걸음 h (0.1 부터 10<sup>−6</sup> 까지)</label><input type="range" id="h8" min="0" max="8" step="1" value="0"><output id="h8o"></output></div>
+  <div class="ctrl"><label for="h8">간격 h (0.1 부터 10<sup>−6</sup> 까지)</label><input type="range" id="h8" min="0" max="8" step="1" value="0"><output id="h8o"></output></div>
   <div class="btns"><button type="button" id="z8">처음 값으로</button></div>
   <div class="read" id="r8"></div>
 </div>
@@ -402,7 +402,7 @@ t<sup>n</sup> = 1 + 1/n 이고 (1 + s)<sup>n</sup> ≥ 1 + ns (2절 전개의 �
 
 <div class="lab" id="L9">
   <p class="labtitle">실험 9 · 기울기가 높이의 ln b 배인가</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「밑 b」 와 「점 a」 를 움직이며 읽기 칸의 잰 기울기와 b<sup>a</sup> · ln b 가 같은지 보세요. 2) b = 2.7 근처에서 ln b 가 1 에 가까워지고 기울기가 높이와 거의 같아지는지 보세요. 3) 표에서 밑 2, e, 3, 10 의 「x = 0 에서 잰 기울기」와 ln b 를 견주어 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「밑 b」 와 「점 a」 를 움직이며 결과 창의 잰 기울기와 b<sup>a</sup> · ln b 가 같은지 보세요. 2) b = 2.7 근처에서 ln b 가 1 에 가까워지고 기울기가 높이와 거의 같아지는지 보세요. 3) 표에서 밑 2, e, 3, 10 의 「x = 0 에서 잰 기울기」와 ln b 를 비교해 보세요.</p>
   <canvas id="cv9"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>b<sup>x</sup></span><span><i class="sw" style="background:var(--d)"></i>접선</span></div>
   <div class="ctrl"><label for="b9">밑 b</label><input type="range" id="b9" min="1.2" max="4" step="0.1" value="2"><output id="b9o"></output></div>
@@ -419,13 +419,13 @@ t<sup>n</sup> = 1 + 1/n 이고 (1 + s)<sup>n</sup> ≥ 1 + ns (2절 전개의 �
 
 <section id="sC">
 <h2><span class="no">심</span>지수함수가 거듭제곱을 앞지르는 까닭 — 높이 대비 기울기</h2>
-<div class="bridge">2장은 2<sup>t</sup> 가 어떤 거듭제곱 t<sup>p</sup> 도 결국 앞지른다는 것을 닫았습니다(<a href="./0004-calc02-limits-continuity.html#s4">2장 4절</a> 끝). 이 절은 같은 사실을 도함수의 눈으로 봅니다. 두 함수가 한 걸음마다 얼마나 자라는지를 견주면 승부가 갈리는 자리가 보입니다.</div>
-<p>함수가 얼마나 빠르게 자라는지를 <b>높이 대비 기울기</b>, 곧 f′ ÷ f 로 재 보겠습니다. 높이가 10 인 곳에서 기울기가 5 이면 x 가 1 늘 때마다 높이의 절반쯤 자라는 중이고, 높이가 1000 인 곳에서 기울기가 5 이면 같은 걸음에 높이의 200 분의 1 쯤만 자라는 중입니다. 5절에서 e<sup>x</sup> 의 높이 대비 기울기는 어디서나 <b>1</b> 이었습니다. 거듭제곱 x<sup>n</sup> 은 규칙을 쓰면 n·x<sup>n−1</sup> ÷ x<sup>n</sup> = <b>n ÷ x</b> 입니다. x 가 커질수록 n ÷ x 는 줄어듭니다. 둘이 같아지는 곳은 n ÷ x = 1, 곧 x = n 이고, 그보다 오른쪽에서는 e<sup>x</sup> 쪽의 높이 대비 기울기가 더 큽니다.</p>
+<div class="bridge">2장은 2<sup>t</sup> 가 어떤 거듭제곱 t<sup>p</sup> 도 결국 앞지른다는 것을 닫았습니다(<a href="./0004-calc02-limits-continuity.html#s4">2장 4절</a> 끝). 이 절은 같은 사실을 도함수의 눈으로 봅니다. 두 함수가 한 스텝마다 얼마나 자라는지를 비교하면 승부가 갈리는 자리가 보입니다.</div>
+<p>함수가 얼마나 빠르게 자라는지를 <b>높이 대비 기울기</b>, 곧 f′ ÷ f 로 재 보겠습니다. 높이가 10 인 곳에서 기울기가 5 이면 x 가 1 늘 때마다 높이의 절반쯤 자라는 중이고, 높이가 1000 인 곳에서 기울기가 5 이면 같은 스텝에 높이의 200 분의 1 쯤만 자라는 중입니다. 5절에서 e<sup>x</sup> 의 높이 대비 기울기는 어디서나 <b>1</b> 이었습니다. 거듭제곱 x<sup>n</sup> 은 규칙을 쓰면 n·x<sup>n−1</sup> ÷ x<sup>n</sup> = <b>n ÷ x</b> 입니다. x 가 커질수록 n ÷ x 는 줄어듭니다. 둘이 같아지는 곳은 n ÷ x = 1, 곧 x = n 이고, 그보다 오른쪽에서는 e<sup>x</sup> 쪽의 높이 대비 기울기가 더 큽니다.</p>
 <p>이것이 두 함수의 <b>비</b> e<sup>x</sup> ÷ x<sup>n</sup> 에는 어떻게 나타나는지 보겠습니다. x 에서 h 만큼 가면 비는 e<sup>h</sup> · (x ÷ (x + h))<sup>n</sup> 배가 됩니다. h 가 작으면 e<sup>h</sup> 는 1 + h 에 가깝고(5절), (x + h)<sup>n</sup> 은 x<sup>n</sup>(1 + nh/x) 에 가까우므로(2절 전개의 처음 두 항), 배율은 (1 + h) ÷ (1 + nh/x) ≈ 1 + h(1 − n/x) 입니다. 곧 <b>비의 높이 대비 기울기는 1 − n/x</b>, 두 쪽의 높이 대비 기울기의 차입니다. 이 값이 양수인 x &gt; n 에서는 비가 오르고, 음수인 x &lt; n 에서는 내립니다. 비는 x = n 에서 가장 낮아집니다.</p>
 
 <div class="lab" id="L10">
   <p class="labtitle">실험 10 · 높이 대비 기울기를 겨루는 e<sup>x</sup> 와 x<sup>n</sup></p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「지수 n」 을 고르면 위 그림에 e<sup>x</sup> 의 높이 대비 기울기(보라, 수평선)와 x<sup>n</sup> 의 것(파랑, 내려오는 곡선)이 그려집니다. 두 선이 만나는 곳이 x = n 인지 보세요. 2) 아래 그림은 e<sup>x</sup> ÷ x<sup>n</sup> 의 상용로그(밑이 10 인 로그)입니다(0 이면 두 값이 같고, 0 보다 위면 e<sup>x</sup> 가 큽니다). 이 곡선이 x = n 에서 가장 낮아지고 그 뒤로 올라가는지 보세요. 3) 「점 x」 로 두 높이를 직접 견주어 보고, 읽기 칸의 「한 걸음 배율」이 x ≥ 2n 에서 √e 이상인지 보세요. 그래프는 x = 30 까지만 그립니다. 그 오른쪽은 아래 글의 논법이 이어받습니다.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「지수 n」 을 고르면 위 그림에 e<sup>x</sup> 의 높이 대비 기울기(보라, 수평선)와 x<sup>n</sup> 의 것(파랑, 내려오는 곡선)이 그려집니다. 두 선이 만나는 곳이 x = n 인지 보세요. 2) 아래 그림은 e<sup>x</sup> ÷ x<sup>n</sup> 의 상용로그(밑이 10 인 로그)입니다(0 이면 두 값이 같고, 0 보다 위면 e<sup>x</sup> 가 큽니다). 이 곡선이 x = n 에서 가장 낮아지고 그 뒤로 올라가는지 보세요. 3) 「점 x」 로 두 높이를 직접 비교해 보고, 결과 창의 「한 스텝 배율」이 x ≥ 2n 에서 √e 이상인지 보세요. 그래프는 x = 30 까지만 그립니다. 그 오른쪽은 아래 글의 논법이 이어받습니다.</p>
   <div class="seg" id="m10"><button type="button" data-v="1">n = 1</button><button type="button" data-v="2">n = 2</button><button type="button" class="on" data-v="3">n = 3</button><button type="button" data-v="4">n = 4</button><button type="button" data-v="5">n = 5</button><button type="button" data-v="6">n = 6</button></div>
   <canvas id="cv10"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>e<sup>x</sup> 의 높이 대비 기울기</span><span><i class="sw" style="background:var(--b)"></i>x<sup>n</sup> 의 높이 대비 기울기</span><span><i class="sw" style="background:var(--d)"></i>log₁₀ (e<sup>x</sup> ÷ x<sup>n</sup>)</span></div>
@@ -434,8 +434,8 @@ t<sup>n</sup> = 1 + 1/n 이고 (1 + s)<sup>n</sup> ≥ 1 + ns (2절 전개의 �
   <div class="read" id="r10"></div>
 </div>
 
-<p>실험이 보여 주는 것은 x = n 을 지난 뒤 비가 <b>오른다</b>는 것까지입니다. 그런데 오르기만 하는 것과 한없이 커지는 것은 다릅니다. 위로 막힌 채 오르다 멈출 수도 있기 때문입니다. 한없이 커진다는 것은 <b>한 걸음 배율</b>로 닫힙니다. x 에서 x + 1 로 한 걸음 가면 비는 e · (x ÷ (x + 1))<sup>n</sup> = e ÷ (1 + 1/x)<sup>n</sup> 배가 됩니다. x ≥ 2n 이면 (1 + 1/x)<sup>n</sup> ≤ (1 + 1/(2n))<sup>n</sup> 이고, (1 + 1/(2n))<sup>2n</sup> = a<sub>2n</sub> 은 e 보다 작으므로(2장) (1 + 1/(2n))<sup>n</sup> &lt; √e 입니다. 따라서 x ≥ 2n 에서는 한 걸음마다 비가 e ÷ √e = <b>√e ≈ <span id="x10a">…</span> 배</b>보다 크게 늘어납니다. 1 보다 큰 수를 거듭 곱하면 어떤 한계도 넘으므로 비는 한없이 커지고, 이것이 "언젠가부터 영원히 앞선다"의 모습입니다. 그래프가 x = 30 에서 끝나도 이 논법은 끝이 없습니다. n 이 작으면(n = 1, 2) 처음부터 e<sup>x</sup> 가 앞서 두 값이 만나지 않고, n 이 크면 나중에야 마지막 만남이 옵니다.</p>
-<div class="qna" data-label="비의 로그의 기울기가 1/2 이상이면 한없이 커지는 것 아닌가요?" data-q="비의 로그의 기울기가 1/2 이상이면 한없이 커지는 것 아닌가요?">맞는 생각입니다. 비의 높이 대비 기울기 1 − n/x 는 x ≥ 2n 에서 늘 1/2 이상이고, 기울기가 1/2 이상으로 이어지는 곡선은 한없이 올라갑니다. 다만 "기울기가 늘 1/2 이상이면 그만큼 올라간다"를 정확히 쓰는 도구가 5장의 평균값 정리입니다. 그래서 이 장은 같은 생각을 도구 없이 쓰이는 형태로 바꿨습니다. 기울기 대신 한 걸음의 배율을 직접 재면 위의 √e 논법이 되고, 2장의 a<sub>n</sub> &lt; e 만 있으면 닫힙니다.</div>
+<p>실험이 보여 주는 것은 x = n 을 지난 뒤 비가 <b>오른다</b>는 것까지입니다. 그런데 오르기만 하는 것과 한없이 커지는 것은 다릅니다. 위로 막힌 채 오르다 멈출 수도 있기 때문입니다. 한없이 커진다는 것은 <b>한 스텝 배율</b>로 닫힙니다. x 에서 x + 1 로 한 스텝 가면 비는 e · (x ÷ (x + 1))<sup>n</sup> = e ÷ (1 + 1/x)<sup>n</sup> 배가 됩니다. x ≥ 2n 이면 (1 + 1/x)<sup>n</sup> ≤ (1 + 1/(2n))<sup>n</sup> 이고, (1 + 1/(2n))<sup>2n</sup> = a<sub>2n</sub> 은 e 보다 작으므로(2장) (1 + 1/(2n))<sup>n</sup> &lt; √e 입니다. 따라서 x ≥ 2n 에서는 한 스텝마다 비가 e ÷ √e = <b>√e ≈ <span id="x10a">…</span> 배</b>보다 크게 늘어납니다. 1 보다 큰 수를 거듭 곱하면 어떤 한계도 넘으므로 비는 한없이 커지고, 이것이 "언젠가부터 영원히 앞선다"의 모습입니다. 그래프가 x = 30 에서 끝나도 이 논법은 끝이 없습니다. n 이 작으면(n = 1, 2) 처음부터 e<sup>x</sup> 가 앞서 두 값이 만나지 않고, n 이 크면 나중에야 마지막 만남이 옵니다.</p>
+<div class="qna" data-label="비의 로그의 기울기가 1/2 이상이면 한없이 커지는 것 아닌가요?" data-q="비의 로그의 기울기가 1/2 이상이면 한없이 커지는 것 아닌가요?">맞는 생각입니다. 비의 높이 대비 기울기 1 − n/x 는 x ≥ 2n 에서 늘 1/2 이상이고, 기울기가 1/2 이상으로 이어지는 곡선은 한없이 올라갑니다. 다만 "기울기가 늘 1/2 이상이면 그만큼 올라간다"를 정확히 쓰는 도구가 5장의 평균값 정리입니다. 그래서 이 장은 같은 생각을 도구 없이 쓰이는 형태로 바꿨습니다. 기울기 대신 한 스텝의 배율을 직접 재면 위의 √e 논법이 되고, 2장의 a<sub>n</sub> &lt; e 만 있으면 닫힙니다.</div>
 <div class="ask"><b>연습</b>
   <div class="exwrap" id="ex8"></div>
 </div>
@@ -462,7 +462,7 @@ t<sup>n</sup> = 1 + 1/n 이고 (1 + s)<sup>n</sup> ≥ 1 + ns (2절 전개의 �
   <li>위치 s(t) 에서 속도와 가속도를 구하고 "속도 0 이면서 부호가 바뀌는 순간"을 찾을 수 있나요? (3절)</li>
   <li>(sin x)′ = cos x 의 유도에서 두 조각이 각각 어디로 가는지 말할 수 있나요? (4절)</li>
   <li>e 의 두 정의가 같은 수라는 증명의 논리(간격 1/n 에서 정확히 1, e 를 아래위에서 가두기)와, 1 이 되는 밑이 e 하나뿐인 까닭(c(b) = ln b)을 설명할 수 있나요? (5절)</li>
-  <li>지수함수가 거듭제곱을 앞지르는 까닭을 한 걸음 배율로 말할 수 있나요? (심화 C)</li>
+  <li>지수함수가 거듭제곱을 앞지르는 까닭을 한 스텝 배율로 말할 수 있나요? (심화 C)</li>
   <li>|x| 가 0 에서 미분이 안 되는 까닭을 좌·우 기울기로 말할 수 있나요? (심화 A)</li>
 </ul></div>
 <div class="bridge"><b>다음 장으로.</b> 이 장의 규칙은 x<sup>n</sup>, sin x, e<sup>x</sup> 를 <b>하나씩</b> 미분합니다. 그런데 sin x 와 e<sup>x</sup> 를 곱한 e<sup>x</sup> sin x, 둘을 나눈 e<sup>x</sup> ÷ x, 한 함수를 다른 함수 안에 넣은 sin(x²) 의 기울기는 아직 구할 수 없습니다. 곱·몫·합성을 미분하는 규칙을 얻는 것이 다음 장 <a href="./0006-calc04-differentiation-rules.html"><b>4장 미분법</b></a>이고, 자연수가 아닌 지수의 거듭제곱 규칙도 그 도구로 닫힙니다.</div>
@@ -710,7 +710,7 @@ var VMIN=(function(){var b=0,bv=1e9;for(var i=0;i<=4000;i++){var t=i/1000,v=D(S3
     var hsT=[1,0.1,0.01,0.001,0.0001,0.00001],rows='',mx=0;
     hsT.forEach(function(hh){var p1=(Math.cos(hh)-1)/hh,p2_=Math.sin(hh)/hh,sum=Math.sin(a)*p1+Math.cos(a)*p2_,dir=(Math.sin(a+hh)-Math.sin(a))/hh;mx=Math.max(mx,Math.abs(sum-dir));
       rows+='<tr><td>'+fm(hh,5)+'</td><td>'+fm(p1,6)+'</td><td>'+fm(p2_,6)+'</td><td>'+fm(sum,5)+'</td></tr>';});
-    var hd='<div class="row"><span>각 a = <b>'+fm(a,2)+'</b> 라디안</span><span>걸음 h = <b>'+fm(h,5)+'</b></span></div>'+
+    var hd='<div class="row"><span>각 a = <b>'+fm(a,2)+'</b> 라디안</span><span>간격 h = <b>'+fm(h,5)+'</b></span></div>'+
       '<div class="row"><span>높이의 변화 Δy = sin(a + h) − sin a = <b>'+fm(dy,5)+'</b></span><span>Δy ÷ h = <b>'+fm(q,5)+'</b></span></div>'+
       '<div class="row"><span>cos a = <b>'+fm(ca,5)+'</b></span><span>차 Δy ÷ h − cos a = <b>'+fm(q-ca,5)+'</b></span><span>잰 기울기(양옆 점) = <b>'+fm(m,5)+'</b> '+ok(Math.abs(m-ca)<1e-6)+'</span></div>'+
       '<div class="tbwrap"><table><tr><th>h</th><th>(cos h − 1) ÷ h</th><th>(sin h) ÷ h</th><th>sin a · 앞 + cos a · 뒤</th></tr>'+rows+'</table></div>'+
@@ -845,7 +845,7 @@ function evh(h){return Math.expm1(h*Math.log(EV))/h;}       /* (e^h − 1) ÷ h 
     dot(p,a-h,fl,k.b,4.5);dot(p,a+h,fr,k.d,4.5);dot(p,a,fa,k.r,6);
     var C=cls(f,a),rows='';
     [0.1,0.01,0.001,0.0001,0.00001,0.000001].forEach(function(e){rows+='<tr><td>'+fm(e,6)+'</td><td>'+sci((f(a)-f(a-e))/e,5)+'</td><td>'+sci((f(a+e)-f(a))/e,5)+'</td></tr>';});
-    var hd='<div class="row"><span>점 a = <b>'+fm(a,2)+'</b></span><span>걸음 h = <b>'+fm(h,7)+'</b></span></div>'+
+    var hd='<div class="row"><span>점 a = <b>'+fm(a,2)+'</b></span><span>간격 h = <b>'+fm(h,7)+'</b></span></div>'+
       '<div class="row"><span>왼쪽 기울기 (f(a) − f(a − h)) ÷ h = <b>'+sci(qL,5)+'</b></span><span>오른쪽 기울기 (f(a + h) − f(a)) ÷ h = <b>'+sci(qR,5)+'</b></span></div>'+
       '<div class="tbwrap"><table><tr><th>h</th><th>왼쪽 기울기</th><th>오른쪽 기울기</th></tr>'+rows+'</table></div>'+
       '<div class="row"><span>이 점에서 연속인가: '+(C.cont?'<b>예</b> (양쪽에서 다가간 높이가 f(a) 와 같음)':'<b>아니오</b> (양쪽에서 다가간 높이가 f(a) 와 다름)')+'</span></div>'+
@@ -900,7 +900,7 @@ function evh(h){return Math.expm1(h*Math.log(EV))/h;}       /* (e^h − 1) ÷ h 
       '<div class="row"><span>e<sup>x</sup> = <b>'+sci(E_(xv),4)+'</b></span><span>x<sup>n</sup> = <b>'+sci(Pn(xv),4)+'</b></span><span>비 e<sup>x</sup> ÷ x<sup>n</sup> = <b>'+sci(R,4)+'</b></span></div>'+
       '<div class="row"><span>e<sup>x</sup> 의 높이 대비 기울기(잰 값) = <b>'+fm(re,5)+'</b></span><span>x<sup>n</sup> 의 높이 대비 기울기(잰 값) = <b>'+fm(rp,5)+'</b></span><span>n ÷ x = <b>'+fm(n/xv,5)+'</b> '+ok(Math.abs(rp-n/xv)<1e-5)+'</span></div>'+
       '<div class="row"><span>이 점에서는 '+bigger+'.</span></div>'+
-      '<div class="row"><span>한 걸음 배율: x 에서 x + 1 로 가면 비 e<sup>x</sup> ÷ x<sup>n</sup> 이 <b>'+fm(M,4)+' 배</b>가 됩니다.</span>'+(xv>=2*n-1e-9?'<span>x ≥ 2n 이므로 √e = '+fm(rt,4)+' 배보다 큽니다 '+ok(M>rt)+'</span>':'<span>x &lt; 2n 이라 √e 배 보장은 이 자리 밖입니다</span>')+'</div>'+
+      '<div class="row"><span>한 스텝 배율: x 에서 x + 1 로 가면 비 e<sup>x</sup> ÷ x<sup>n</sup> 이 <b>'+fm(M,4)+' 배</b>가 됩니다.</span>'+(xv>=2*n-1e-9?'<span>x ≥ 2n 이므로 √e = '+fm(rt,4)+' 배보다 큽니다 '+ok(M>rt)+'</span>':'<span>x &lt; 2n 이라 √e 배 보장은 이 자리 밖입니다</span>')+'</div>'+
       '<div class="row"><span>'+rowCr+'</span></div>';
     rd('r10',hd);}
   bind(['x10'],d,[function(v){return fm(v,1);}]);
@@ -961,8 +961,8 @@ function evh(h){return Math.expm1(h*Math.log(EV))/h;}       /* (e^h − 1) ÷ h 
   build('ex7',[{k:'num',q:'3<sup>x</sup> 의 x = 2 에서 접선의 기울기는 얼마입니까? (ln 3 은 실험 9 의 표에서 읽거나 계산기로 구하세요)',ans:a71,tol:0.02,why:'(3<sup>x</sup>)′ = 3<sup>x</sup> · ln 3 이고, x = 2 에서 높이 3² = 9 이므로 기울기는 9 · ln 3 ≈ 9 × '+fm(Math.log(3),4)+' = '+fm(a71,2)+' 입니다. 실험 9 의 표는 높이가 1 인 x = 0 에서의 기울기였으므로, 높이가 9 인 곳에서는 그 값에 9 를 곱합니다.'}]);
   /* 심화 C */
   var Mn8=(Math.exp(5)/25)/(Math.exp(4)/16);
-  build('ex8',[{k:'mc',q:'x = 3 에서 e<sup>x</sup> 와 x⁵ 의 「높이 대비 기울기」를 견주면 어느 쪽이 큽니까?',right:'x⁵ 쪽이 큽니다',wrong:['e<sup>x</sup> 쪽이 큽니다','두 값이 같습니다','x⁵ 은 높이 대비 기울기가 0 입니다'],pos:0,why:'e<sup>x</sup> 의 높이 대비 기울기는 어디서나 1 입니다. x⁵ 의 것은 5 ÷ x 이고 x = 3 에서 5/3 ≈ '+fm(5/3,3)+' 로 1 보다 큽니다. 두 값이 같아지는 곳은 x = 5 이고, 그 오른쪽에서부터 e<sup>x</sup> 쪽이 앞섭니다.'},
-    {k:'num',q:'n = 2 이고 x = 4 일 때, x 에서 x + 1 로 한 걸음 가면 비 e<sup>x</sup> ÷ x² 은 몇 배가 됩니까?',ans:Mn8,tol:0.01,why:'비는 e<sup>5</sup> ÷ 5² 에서 e<sup>4</sup> ÷ 4² 의 몇 배인지를 묻는 것이라 e · (4/5)² = '+fm(Mn8,3)+' 배입니다. x = 4 = 2n 이므로 √e ≈ '+fm(Math.exp(0.5),3)+' 보다 큰 것이 심화 C 의 논법과 맞습니다.'}]);
+  build('ex8',[{k:'mc',q:'x = 3 에서 e<sup>x</sup> 와 x⁵ 의 「높이 대비 기울기」를 비교하면 어느 쪽이 큽니까?',right:'x⁵ 쪽이 큽니다',wrong:['e<sup>x</sup> 쪽이 큽니다','두 값이 같습니다','x⁵ 은 높이 대비 기울기가 0 입니다'],pos:0,why:'e<sup>x</sup> 의 높이 대비 기울기는 어디서나 1 입니다. x⁵ 의 것은 5 ÷ x 이고 x = 3 에서 5/3 ≈ '+fm(5/3,3)+' 로 1 보다 큽니다. 두 값이 같아지는 곳은 x = 5 이고, 그 오른쪽에서부터 e<sup>x</sup> 쪽이 앞섭니다.'},
+    {k:'num',q:'n = 2 이고 x = 4 일 때, x 에서 x + 1 로 한 스텝 가면 비 e<sup>x</sup> ÷ x² 은 몇 배가 됩니까?',ans:Mn8,tol:0.01,why:'비는 e<sup>5</sup> ÷ 5² 에서 e<sup>4</sup> ÷ 4² 의 몇 배인지를 묻는 것이라 e · (4/5)² = '+fm(Mn8,3)+' 배입니다. x = 4 = 2n 이므로 √e ≈ '+fm(Math.exp(0.5),3)+' 보다 큰 것이 심화 C 의 논법과 맞습니다.'}]);
 
   /* 마무리 줄의 숫자 */
   rd('e1a',fm(D(F1,1.2),3));rd('e1b',fm(F1P(1.2),3));

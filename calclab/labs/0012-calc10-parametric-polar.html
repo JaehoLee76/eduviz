@@ -63,7 +63,7 @@ math{font-size:1.25rem;color:var(--ink)}
   overflow-x:auto;text-align:center;line-height:1.7}
 .eq .eqlab{display:block;font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
 .eq .note{display:block;font-size:.86rem;color:var(--soft);margin-top:.35rem}
-/* 실험 상자 */
+/* 실험 화면 */
 .lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
 .look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
@@ -183,9 +183,9 @@ main a{color:var(--accent)}
 
 <div class="lab" id="L1">
   <p class="labtitle">실험 1 · 점이 t 를 따라 곡선을 그린다</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「원」에서 t 를 움직이며 점이 한 바퀴 도는 동안 x 와 y 가 각각 어떻게 오가는지, 결과 칸의 「곡선의 식에 넣은 값」이 늘 0 인지 보세요. 2) 「원 (두 배 빠르게)」를 눌러 같은 t 에서 점의 자리가 어떻게 달라지는지 보세요(속이 빈 점이 보통 속도로 도는 점입니다). 3) 「사이클로이드」에서 점이 땅에 닿는 t 를 찾고, 그때 바퀴 중심과 닿은 곳의 x 를 보세요. 4) 「데카르트의 잎」에서 t 를 끝까지 키우면 점이 어디로 돌아오는지 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「원」에서 t 를 움직이며 점이 한 바퀴 도는 동안 x 와 y 가 각각 어떻게 오가는지, 결과 창의 「곡선의 식에 넣은 값」이 늘 0 인지 보세요. 2) 「원 (두 배 빠르게)」를 눌러 같은 t 에서 점의 자리가 어떻게 달라지는지 보세요(속이 빈 점이 보통 속도로 도는 점입니다). 3) 「사이클로이드」에서 점이 땅에 닿는 t 를 찾고, 그때 바퀴 중심과 닿은 곳의 x 를 보세요. 4) 「데카르트의 잎」에서 t 를 끝까지 키우면 점이 어디로 돌아오는지 보세요.</p>
   <div class="seg" id="m1"><button type="button" data-v="C" class="on">원</button><button type="button" data-v="D">원 (두 배 빠르게)</button><button type="button" data-v="E">타원</button><button type="button" data-v="Y">사이클로이드</button><button type="button" data-v="L">데카르트의 잎</button></div>
-  <p class="tolnote">모드를 바꾸면 t 막대는 그 곡선의 처음 값으로 돌아오고 범위도 바뀝니다. 원·타원·사이클로이드의 t 는 각이라 3° 씩, 잎의 t 는 0.1 씩 움직입니다. 잎은 t ≥ 0 인 고리 부분만 그립니다. t 가 음수이면 곡선이 고리 밖으로 한없이 뻗는 가지가 따로 있지만 이 실험에서는 다루지 않습니다.</p>
+  <p class="tolnote">모드를 바꾸면 t 슬라이더는 그 곡선의 처음 값으로 돌아오고 범위도 바뀝니다. 원·타원·사이클로이드의 t 는 각이라 3° 씩, 잎의 t 는 0.1 씩 움직입니다. 잎은 t ≥ 0 인 고리 부분만 그립니다. t 가 음수이면 곡선이 고리 밖으로 한없이 뻗는 가지가 따로 있지만 이 실험에서는 다루지 않습니다.</p>
   <canvas id="cv1"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>지나온 길</span><span><i class="sw" style="background:var(--d)"></i>지금 점</span><span><i class="sw" style="background:var(--r)"></i>바퀴(사이클로이드)</span></div>
   <div class="ctrl"><label for="t1">매개변수 t</label><input type="range" id="t1" min="0" max="120" step="1" value="30"><output id="t1o"></output></div>
@@ -217,9 +217,9 @@ main a{color:var(--accent)}
 
 <div class="lab" id="L2">
   <p class="labtitle">실험 2 · 속도의 방향이 접선이다 — 식의 기울기와 두 점 할선</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「원」에서 t 를 0 으로 가져가 dx ÷ dt 가 0 이 되는 자리와 그때의 접선을 보세요. 2) 아무 곳이나 골라 표의 마지막 줄(h = 0.001)이 식의 값과 같은지(✓), h 가 줄어들며 값이 모이는지 보세요. 3) 「곧은 선 x = t³, y = t³」과 「x = t², y = t³」에서 t 를 0 으로 가져가 두 변화율이 모두 0 인 자리를 보세요. 앞뒤 기울기가 같은 값으로 모이는데도 한쪽은 접선이 있고 한쪽은 뾰족한 점인 것, 그 차이를 가르는 방향의 각을 결과 칸에서 찾아보세요. 4) 「사이클로이드」에서 t 를 0 으로 가져가 같은 판정이 어떻게 나오는지 보세요. 5) 「데카르트의 잎」에서 4장 4절의 음함수 미분 값과 같은지, t = 0 에서는 어떻게 되는지 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「원」에서 t 를 0 으로 가져가 dx ÷ dt 가 0 이 되는 자리와 그때의 접선을 보세요. 2) 아무 곳이나 골라 표의 마지막 줄(h = 0.001)이 식의 값과 같은지(✓), h 가 줄어들며 값이 모이는지 보세요. 3) 「곧은 선 x = t³, y = t³」과 「x = t², y = t³」에서 t 를 0 으로 가져가 두 변화율이 모두 0 인 자리를 보세요. 앞뒤 기울기가 같은 값으로 모이는데도 한쪽은 접선이 있고 한쪽은 뾰족한 점인 것, 그 차이를 가르는 방향의 각을 결과 창에서 찾아보세요. 4) 「사이클로이드」에서 t 를 0 으로 가져가 같은 판정이 어떻게 나오는지 보세요. 5) 「데카르트의 잎」에서 4장 4절의 음함수 미분 값과 같은지, t = 0 에서는 어떻게 되는지 보세요.</p>
   <div class="seg" id="m2"><button type="button" data-v="C" class="on">원</button><button type="button" data-v="E">타원</button><button type="button" data-v="P">곧은 선 x = t³, y = t³</button><button type="button" data-v="K">x = t², y = t³</button><button type="button" data-v="Y">사이클로이드</button><button type="button" data-v="L">데카르트의 잎</button></div>
-  <p class="tolnote">모드를 바꾸면 t 막대는 그 곡선의 처음 값으로 돌아오고 범위도 바뀝니다. 두 새 곡선의 t 는 −1.2 에서 1.2 까지 0.1 씩 움직이고, 잎은 t ≥ 0 인 고리 부분만 그립니다.</p>
+  <p class="tolnote">모드를 바꾸면 t 슬라이더는 그 곡선의 처음 값으로 돌아오고 범위도 바뀝니다. 두 새 곡선의 t 는 −1.2 에서 1.2 까지 0.1 씩 움직이고, 잎은 t ≥ 0 인 고리 부분만 그립니다.</p>
   <canvas id="cv2"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>곡선</span><span><i class="sw" style="background:var(--d)"></i>접선(속도의 방향)</span><span><i class="sw" style="background:var(--r)"></i>지금 점</span></div>
   <div class="ctrl"><label for="t2">매개변수 t</label><input type="range" id="t2" min="0" max="120" step="1" value="30"><output id="t2o"></output></div>
@@ -238,7 +238,7 @@ main a{color:var(--accent)}
 <section id="s3">
 <h2><span class="no">3</span>매개변수 곡선의 길이 — 꺾은선을 다시</h2>
 <div class="bridge">기울기 다음은 길이입니다. <a href="./0009-calc07-applications-of-integration.html#s4">7장 4절</a>이 곡선의 길이를 꺾은선으로 쟀던 틀을 그대로 가져옵니다.</div>
-<p>7장 4절의 공식 L = ∫ √(1 + (f′)²) dx 는 곡선이 y = f(x) 라는 데 기댑니다. 그래서 한 바퀴 도는 원이나 사이클로이드에는 곧바로 쓸 수 없습니다. 그런데 그 공식이 나온 틀을 돌아보면 y = f(x) 에 기대지 않았습니다. 7장의 네 걸음(<a href="./0009-calc07-applications-of-integration.html#s1">7장 1절</a>)은 자르기, 조각 하나를 쉬운 모양으로 어림하기, 더하기, 극한이었고, 길이에서는 곡선 위에 점을 찍어 이웃한 점을 직선으로 잇는 꺾은선이 그 쉬운 모양이었습니다. 조각 하나의 길이는 피타고라스로 √(Δx² + Δy²) 입니다. 7장은 여기서 Δx 를 밖으로 빼서 f′ 를 얻었습니다. 여기서는 t 를 같은 간격 Δt 로 잘라 Δt 를 밖으로 뺍니다.</p>
+<p>7장 4절의 공식 L = ∫ √(1 + (f′)²) dx 는 곡선이 y = f(x) 라는 데 기댑니다. 그래서 한 바퀴 도는 원이나 사이클로이드에는 곧바로 쓸 수 없습니다. 그런데 그 공식이 나온 틀을 돌아보면 y = f(x) 에 기대지 않았습니다. 7장의 네 단계(<a href="./0009-calc07-applications-of-integration.html#s1">7장 1절</a>)은 자르기, 조각 하나를 쉬운 모양으로 어림하기, 더하기, 극한이었고, 길이에서는 곡선 위에 점을 찍어 이웃한 점을 직선으로 잇는 꺾은선이 그 쉬운 모양이었습니다. 조각 하나의 길이는 피타고라스로 √(Δx² + Δy²) 입니다. 7장은 여기서 Δx 를 밖으로 빼서 f′ 를 얻었습니다. 여기서는 t 를 같은 간격 Δt 로 잘라 Δt 를 밖으로 뺍니다.</p>
 <div class="eq"><span class="eqlab">꺾은선의 조각 하나 (Δt 를 밖으로 뺀다)</span>
 <math display="block"><mrow><mrow><mi>Δ</mi><mi>L</mi></mrow><mo>≈</mo><msqrt><msup><mrow><mi>Δ</mi><mi>x</mi></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mi>Δ</mi><mi>y</mi></mrow><mn>2</mn></msup></msqrt></mrow></math>
 <math display="block"><mrow><mo>=</mo><msqrt><msup><mrow><mo>(</mo><mfrac><mrow><mi>Δ</mi><mi>x</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mrow><mi>Δ</mi><mi>y</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt><mspace width="0.3em"/><mrow><mi>Δ</mi><mi>t</mi></mrow></mrow></math>
@@ -251,9 +251,9 @@ main a{color:var(--accent)}
 
 <div class="lab" id="L3">
   <p class="labtitle">실험 3 · 꺾은선의 조각을 늘리면 정적분으로 모인다</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「원」에서 조각 수 n 을 늘리며 꺾은선 길이가 정적분으로 다가가는지, 표에서 조각을 두 배로 할 때 틀림이 얼마나 줄어드는지 보세요. 2) 「원 (두 배 빠르게)」에서 t 의 끝을 360° 로 두고 n 을 2 와 4 로 해 보세요. 조각이 길면 꺾은선이 굽이를 건너뜁니다. 3) 「사이클로이드」의 한 아치(t 가 0 에서 2π)에서 정적분과 닫힌 식이 같은지 보세요. 4) 「타원」에서 닫힌 식이 없을 때 무엇과 견주는지 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「원」에서 조각 수 n 을 늘리며 꺾은선 길이가 정적분으로 다가가는지, 표에서 조각을 두 배로 할 때 오차가 얼마나 줄어드는지 보세요. 2) 「원 (두 배 빠르게)」에서 t 의 끝을 360° 로 두고 n 을 2 와 4 로 해 보세요. 조각이 길면 꺾은선이 굽이를 건너뜁니다. 3) 「사이클로이드」의 한 아치(t 가 0 에서 2π)에서 정적분과 닫힌 식 (closed form)이 같은지 보세요. 4) 「타원」에서 닫힌 식이 없을 때 무엇과 비교하는지 보세요.</p>
   <div class="seg" id="m3"><button type="button" data-v="C" class="on">원</button><button type="button" data-v="D">원 (두 배 빠르게)</button><button type="button" data-v="Y">사이클로이드 한 아치</button><button type="button" data-v="E">타원</button></div>
-  <p class="tolnote">t 는 0 에서 막대가 가리키는 끝까지 쟀니다. 모드를 바꾸면 끝이 처음 값으로 돌아옵니다.</p>
+  <p class="tolnote">t 는 0 에서 슬라이더가 가리키는 끝까지 쟀니다. 모드를 바꾸면 끝이 처음 값으로 돌아옵니다.</p>
   <canvas id="cv3"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>곡선(0 에서 t 의 끝까지)</span><span><i class="sw" style="background:var(--d)"></i>꺾은선과 그 꼭짓점</span></div>
   <div class="ctrl"><label for="t3">t 의 끝</label><input type="range" id="t3" min="0" max="120" step="1" value="60"><output id="t3o"></output></div>
@@ -284,7 +284,7 @@ main a{color:var(--accent)}
 
 <div class="lab" id="L4">
   <p class="labtitle">실험 4 · 한 점의 여러 이름</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) r = 2, θ = 60° 에서 점의 자리와 (x, y) 를 읽고, 표의 네 이름이 모두 같은 점을 찍는지(✓) 보세요. 2) r 을 음수로 내려 점이 어느 쪽으로 가는지, 점선(각이 가리키는 쪽)과 점의 위치를 견주어 보세요. 3) r 을 0 에 두고 θ 를 돌려 보세요. 4) 점이 y 축 왼쪽에 있도록 θ 를 90° 보다 키워, 결과 칸의 arctan(y ÷ x) 가 점이 있는 방향과 어긋나는지 보세요. 5) r 을 음수로 두고 θ 를 −120° 이하나 120° 이상 끝까지 밀어, 표준 이름이 늘 −180° 보다 크고 180° 이하인지 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) r = 2, θ = 60° 에서 점의 자리와 (x, y) 를 읽고, 표의 네 이름이 모두 같은 점을 찍는지(✓) 보세요. 2) r 을 음수로 내려 점이 어느 쪽으로 가는지, 점선(각이 가리키는 쪽)과 점의 위치를 비교해 보세요. 3) r 을 0 에 두고 θ 를 돌려 보세요. 4) 점이 y 축 왼쪽에 있도록 θ 를 90° 보다 키워, 결과 창의 arctan(y ÷ x) 가 점이 있는 방향과 어긋나는지 보세요. 5) r 을 음수로 두고 θ 를 −120° 이하나 120° 이상 끝까지 밀어, 표준 이름이 늘 −180° 보다 크고 180° 이하인지 보세요.</p>
   <canvas id="cv4"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--d)"></i>원점에서 점까지</span><span><i class="sw" style="background:var(--p)"></i>각 θ</span><span><i class="sw" style="background:var(--soft)"></i>r 이 음수일 때 각이 가리키는 쪽(점선)</span></div>
   <div class="ctrl"><label for="rr4">원점에서의 거리 r</label><input type="range" id="rr4" min="-3" max="3" step="0.1" value="2"><output id="rr4o"></output></div>
@@ -308,9 +308,9 @@ main a{color:var(--accent)}
 
 <div class="lab" id="L5">
   <p class="labtitle">실험 5 · θ 를 돌리며 곡선 그리기 (r 이 음수인 구간은 분홍색)</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「심장형」에서 r 이 0 보다 작아지는 곳이 있는지, r 이 0 이 되는 각에서 점이 어디에 있는지 보세요. 2) 「안쪽 고리가 있는 곡선」에서 분홍색 구간이 시작되고 끝나는 각을 읽고, 그 구간에서 점이 θ 방향의 어느 쪽에 찍히는지 보세요. 3) 「장미곡선」에서 k 를 1 부터 6 까지 바꾸며 꽃잎 수가 결과 칸의 규칙과 같은지(✓) 보세요. 꽃잎 끝은 |r| = 1 이 되어 원점에서 가장 먼 점입니다. θ 가 π 에 닿았을 때 k 가 홀수이면 꽃잎 끝이 이미 전부 나오고 짝수이면 아직 일부만 나오는 것을 보세요. 4) 「나선」에서 한 바퀴 돌 때마다 r 이 늘어나는 양을 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「심장형」에서 r 이 0 보다 작아지는 곳이 있는지, r 이 0 이 되는 각에서 점이 어디에 있는지 보세요. 2) 「안쪽 고리가 있는 곡선」에서 분홍색 구간이 시작되고 끝나는 각을 읽고, 그 구간에서 점이 θ 방향의 어느 쪽에 찍히는지 보세요. 3) 「장미곡선」에서 k 를 1 부터 6 까지 바꾸며 꽃잎 수가 결과 창의 규칙과 같은지(✓) 보세요. 꽃잎 끝은 |r| = 1 이 되어 원점에서 가장 먼 점입니다. θ 가 π 에 닿았을 때 k 가 홀수이면 꽃잎 끝이 이미 전부 나오고 짝수이면 아직 일부만 나오는 것을 보세요. 4) 「나선」에서 한 바퀴 돌 때마다 r 이 늘어나는 양을 보세요.</p>
   <div class="seg" id="m5"><button type="button" data-v="C" class="on">심장형</button><button type="button" data-v="L">안쪽 고리가 있는 곡선</button><button type="button" data-v="R">장미곡선</button><button type="button" data-v="S">나선</button></div>
-  <p class="tolnote">모드를 바꾸면 θ 막대는 처음 값으로 돌아옵니다. k 막대는 「장미곡선」에서만 나타납니다.</p>
+  <p class="tolnote">모드를 바꾸면 θ 슬라이더는 처음 값으로 돌아옵니다. k 슬라이더는 「장미곡선」에서만 나타납니다.</p>
   <canvas id="cv5"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>r ≥ 0 인 구간</span><span><i class="sw" style="background:var(--p)"></i>r &lt; 0 인 구간</span><span><i class="sw" style="background:var(--d)"></i>지금 점</span></div>
   <div class="ctrl"><label for="th5">각 θ</label><input type="range" id="th5" min="0" max="120" step="1" value="30"><output id="th5o"></output></div>
@@ -327,7 +327,7 @@ main a{color:var(--accent)}
 
 <section id="s6">
 <h2><span class="no">6</span>극좌표의 넓이 — 부채꼴 조각을 더하기</h2>
-<div class="bridge">7장의 네 걸음(자르기, 조각 하나를 쉬운 모양으로 어림하기, 더하기, 극한)을 이번에는 곡선이 원점을 도는 영역에 씁니다.</div>
+<div class="bridge">7장의 네 단계(자르기, 조각 하나를 쉬운 모양으로 어림하기, 더하기, 극한)을 이번에는 곡선이 원점을 도는 영역에 씁니다.</div>
 <p>극좌표 곡선 r = f(θ) 가 둘러싼 영역의 넓이는 어떻게 구할까요? 6장처럼 세로로 얇게 자르면 조각이 직사각형이 되지 않습니다. 곡선이 x 의 함수가 아니어서 위 높이를 정할 수 없기 때문입니다. 자르는 방향을 바꿉니다. 원점에서 뻗는 반직선으로 영역을 파이처럼 자릅니다. 그러면 각 조각은 반지름이 거의 일정한 <b>부채꼴</b>입니다.</p>
 <p>조각 하나를 어림합니다. θ 에서 θ + Δθ 까지의 조각은 중심각이 Δθ 인 부채꼴과 비슷하지만, 안쪽 끝과 바깥쪽 끝의 반지름이 달라서 정확한 부채꼴은 아닙니다. 7장이 띠의 높이를 아래합과 위합으로 끼웠던 것과 같은 방법을 씁니다. 이 조각 안에서 |r| 의 가장 작은 값을 m, 가장 큰 값을 M 이라 하면, 조각은 반지름 m 인 부채꼴보다 크고 반지름 M 인 부채꼴보다 작습니다. 반지름 a, 중심각 Δθ 인 부채꼴의 넓이는 원 전체 πa² 의 Δθ ÷ 2π 배인 ½ a² Δθ 이므로 다음이 성립합니다.</p>
 <div class="eq"><span class="eqlab">조각 하나의 넓이를 끼우기</span>
@@ -343,9 +343,9 @@ main a{color:var(--accent)}
 
 <div class="lab" id="L6">
   <p class="labtitle">실험 6 · 부채꼴 조각의 합과 곡선이 둘러싼 넓이</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「심장형」에서 θ 를 두고 조각 수 n 을 늘려, 조각 합이 촘촘한 합에 모이는지와 그 차가 얼마나 빨리 줄어드는지 보세요. 2) 같은 곡선에서 θ 를 끝(2π)까지 밀어, 쓸어간 넓이가 닫힌 식과 같은지 보세요. 3) 「원」에서 θ 를 π 와 2π 로 두고 결과 칸의 쓸어간 넓이와 둘러싼 넓이를 견주세요. 4) 「세 잎 장미」에서 θ 를 π 로 두고 같은 일을 해 보세요. 5) 결과 칸의 「아래 합 ≤ 촘촘한 합 ≤ 위 합」이 늘 성립하는지, n 이 커지면 아래 합과 위 합이 가까워지는지 보세요. 6) 네 곡선에서 「r(θ + π) = −r(θ)」가 성립하는지와 곡선을 한 번 그리는 각이 어떻게 짝지어지는지 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「심장형」에서 θ 를 두고 조각 수 n 을 늘려, 조각 합이 촘촘한 합에 모이는지와 그 차가 얼마나 빨리 줄어드는지 보세요. 2) 같은 곡선에서 θ 를 끝(2π)까지 밀어, 쓸어간 넓이가 닫힌 식과 같은지 보세요. 3) 「원」에서 θ 를 π 와 2π 로 두고 결과 창의 쓸어간 넓이와 둘러싼 넓이를 비교하세요. 4) 「세 잎 장미」에서 θ 를 π 로 두고 같은 일을 해 보세요. 5) 결과 창의 「아래 합 ≤ 촘촘한 합 ≤ 위 합」이 늘 성립하는지, n 이 커지면 아래 합과 위 합이 가까워지는지 보세요. 6) 네 곡선에서 「r(θ + π) = −r(θ)」가 성립하는지와 곡선을 한 번 그리는 각이 어떻게 짝지어지는지 보세요.</p>
   <div class="seg" id="m6"><button type="button" data-v="C" class="on">심장형 r = 1 + cos θ</button><button type="button" data-v="K">원 r = cos θ</button><button type="button" data-v="R2">네 잎 장미 r = cos 2θ</button><button type="button" data-v="R3">세 잎 장미 r = cos 3θ</button></div>
-  <p class="tolnote">모드를 바꾸면 θ 와 n 막대가 그 곡선의 처음 값으로 돌아옵니다.</p>
+  <p class="tolnote">모드를 바꾸면 θ 와 n 슬라이더가 그 곡선의 처음 값으로 돌아옵니다.</p>
   <canvas id="cv6"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--r)"></i>부채꼴 조각(번갈아 진하게)</span><span><i class="sw" style="background:var(--f)"></i>곡선</span><span><i class="sw" style="background:var(--d)"></i>θ 의 끝</span></div>
   <div class="ctrl"><label for="th6">θ 의 끝</label><input type="range" id="th6" min="0" max="120" step="1" value="30"><output id="th6o"></output></div>
@@ -355,8 +355,8 @@ main a{color:var(--accent)}
 </div>
 
 <p>심장형이 둘러싼 넓이는 <b id="c2a">…</b> 입니다(한 바퀴를 모두 쓸어 낸 값). 실험에서 본 함정은 이렇습니다. 공식 ½ ∫ r² dθ 는 <b>θ 가 쓸고 지나간 넓이</b>를 셉니다. 곡선이 한 번 그려진 뒤에도 θ 가 계속 돌면 같은 영역을 다시 쓸어 두 번 셉니다. r = cos θ 는 지름 1 인 원이어서 θ 가 0 에서 π 까지일 때 원을 한 번 그리고 넓이는 <b id="c2b">…</b> 입니다. π 에서 2π 까지는 같은 원을 다시 지나 합이 <b id="c2c">…</b> 로 두 배가 됩니다. 다시 지나는 까닭은 4절의 둘째 이름입니다. θ + π 에서 이 곡선이 찍는 점은 r = cos(θ + π) = −cos θ 이므로 (−cos θ, θ + π) 이고, 이것은 θ 에서 찍은 점 (cos θ, θ) 의 둘째 이름 (−r, θ + π) 과 같은 점입니다. 또 r 이 음수인 구간도 r² 은 양수라서 반대편에 양의 넓이를 더합니다.</p>
-<p>그래서 넓이를 셀 때는 θ 의 구간이 곡선을 정확히 한 번 그리는지부터 확인합니다. 고르는 법은 두 단계입니다. 1) r(θ + 2π) = r(θ) 이면 2π 만에 같은 점으로 돌아오므로 곡선은 늦어도 2π 안에 한 번 그려집니다(심장형 1 + cos θ 와 네 잎 cos 2θ 가 2π 입니다). 2) 그 가운데 모든 θ 에서 r(θ + π) = −r(θ) 가 성립하면 θ + π 에서 찍는 점이 둘째 이름으로 이미 찍은 점이라 π 만에 한 번 그려집니다(원 cos θ 와 세 잎 cos 3θ 가 π 입니다). cos 2θ 는 r(θ + π) = +r(θ) 라 이 조건이 성립하지 않고, 점이 반대편으로 가서 2π 가 필요합니다. 실험의 결과 칸이 이 확인을 대신 해 줍니다.</p>
-<div class="qna" data-label="부채꼴 하나의 반지름을 어느 각에서 읽나요?" data-q="부채꼴 하나의 반지름을 어느 각에서 읽나요?">조각 안 어디서 읽어도 ½ r² Δθ 는 ½ m² Δθ 와 ½ M² Δθ 사이에 있고, n 을 늘리면 두 끝이 같은 수로 모이므로 어느 자리에서 읽어도 같은 수로 모입니다. 7장에서 띠의 높이를 읽는 자리가 달라도 리만합이 같은 수로 모인 것과 같은 이야기입니다. 실험은 조각 가운데 각에서 읽었습니다. 가운데에서 읽으면 조각 안쪽·바깥쪽의 어긋남이 앞뒤로 서로 지워져 같은 n 에서 더 정확해집니다.</div>
+<p>그래서 넓이를 셀 때는 θ 의 구간이 곡선을 정확히 한 번 그리는지부터 확인합니다. 고르는 법은 두 단계입니다. 1) r(θ + 2π) = r(θ) 이면 2π 만에 같은 점으로 돌아오므로 곡선은 늦어도 2π 안에 한 번 그려집니다(심장형 1 + cos θ 와 네 잎 cos 2θ 가 2π 입니다). 2) 그 가운데 모든 θ 에서 r(θ + π) = −r(θ) 가 성립하면 θ + π 에서 찍는 점이 둘째 이름으로 이미 찍은 점이라 π 만에 한 번 그려집니다(원 cos θ 와 세 잎 cos 3θ 가 π 입니다). cos 2θ 는 r(θ + π) = +r(θ) 라 이 조건이 성립하지 않고, 점이 반대편으로 가서 2π 가 필요합니다. 실험의 결과 창이 이 확인을 대신 해 줍니다.</p>
+<div class="qna" data-label="부채꼴 하나의 반지름을 어느 각에서 읽나요?" data-q="부채꼴 하나의 반지름을 어느 각에서 읽나요?">조각 안 어디서 읽어도 ½ r² Δθ 는 ½ m² Δθ 와 ½ M² Δθ 사이에 있고, n 을 늘리면 두 끝이 같은 수로 모이므로 어느 자리에서 읽어도 같은 수로 모입니다. 7장에서 띠의 높이를 읽는 자리가 달라도 리만합이 같은 수로 모인 것과 같은 이야기입니다. 실험은 조각 가운데 각에서 읽었습니다. 가운데에서 읽으면 조각 안쪽·바깥쪽의 오차가 앞뒤로 서로 지워져 같은 n 에서 더 정확해집니다.</div>
 <div class="ask"><b>연습</b>
   <div class="exwrap" id="ex6"></div>
 </div>
@@ -380,9 +380,9 @@ dy ÷ dθ = r′ sin θ + r cos θ
 
 <div class="lab" id="L7">
   <p class="labtitle">실험 7 · 극좌표 곡선의 접선과 길이</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) 「심장형」에서 θ 를 180° 로 가져가, r 과 r′ 가 모두 0 이 되는 점에서 앞뒤로 움직이는 방향이 어떻게 달라지는지 보세요. 2) 「세 잎 장미」에서 θ 를 30° 에 두고 r = 0 인 점의 기울기가 tan θ 와 같은지 보세요. 3) 결과 칸의 「√(x′² + y′²)」와 「√(r² + r′²)」가 늘 같은지 보세요. 4) 「나선」과 「심장형」에서 닫힌 식과 정적분이 같은지, 「세 잎 장미」에서는 무엇만 있는지 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) 「심장형」에서 θ 를 180° 로 가져가, r 과 r′ 가 모두 0 이 되는 점에서 앞뒤로 움직이는 방향이 어떻게 달라지는지 보세요. 2) 「세 잎 장미」에서 θ 를 30° 에 두고 r = 0 인 점의 기울기가 tan θ 와 같은지 보세요. 3) 결과 창의 「√(x′² + y′²)」와 「√(r² + r′²)」가 늘 같은지 보세요. 4) 「나선」과 「심장형」에서 닫힌 식과 정적분이 같은지, 「세 잎 장미」에서는 무엇만 있는지 보세요.</p>
   <div class="seg" id="m7"><button type="button" data-v="C" class="on">심장형</button><button type="button" data-v="R">세 잎 장미</button><button type="button" data-v="S">나선</button></div>
-  <p class="tolnote">모드를 바꾸면 θ 막대는 처음 값으로 돌아옵니다.</p>
+  <p class="tolnote">모드를 바꾸면 θ 슬라이더는 처음 값으로 돌아옵니다.</p>
   <canvas id="cv7"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>r ≥ 0 인 구간</span><span><i class="sw" style="background:var(--p)"></i>r &lt; 0 인 구간</span><span><i class="sw" style="background:var(--d)"></i>접선</span><span><i class="sw" style="background:var(--r)"></i>지금 점</span></div>
   <div class="ctrl"><label for="th7">각 θ</label><input type="range" id="th7" min="0" max="120" step="1" value="30"><output id="th7o"></output></div>
@@ -409,10 +409,10 @@ dy ÷ dθ = r′ sin θ + r cos θ
 <div class="eq"><span class="eqlab">x, y 로 되돌린 식</span>
 <math display="block"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mn>2</mn></msup><mo stretchy="false">)</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>l</mi><mi>e</mi><mi>x</mi><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>l</mi><mn>2</mn></msup></mrow></math>
 <span class="note">x² 의 계수가 1 − e² 이고 y² 의 계수는 1 입니다.</span></div>
-<p>e &lt; 1 이면 x² 과 y² 의 계수가 모두 양수라 x 와 y 가 어느 쪽으로도 한없이 커질 수 없어서 곡선이 닫힙니다. 이것이 <b>타원 (ellipse)</b> 이고, e = 0 이면 원입니다. e = 1 이면 x² 항이 사라져 y² = l² − 2 l x 가 되고, 한쪽으로만 열린 <b>포물선 (parabola)</b> 입니다. e &gt; 1 이면 두 계수의 부호가 반대라 한쪽이 커질 때 다른 쪽도 따라 커지며 열리는 <b>쌍곡선 (hyperbola)</b> 입니다. 쌍곡선은 두 갈래입니다. e &gt; 1 이면 1 + e cos θ 가 음수가 되는 각이 생겨 r 이 음수가 되고, 4절의 약속대로 그 점들은 θ 의 반대편에 찍혀 둘째 갈래를 이룹니다. 거리는 |r| 로 재므로 r 이 음수인 점도 「초점까지의 거리 = e × 준선까지의 거리」를 만족합니다. 결과 칸이 둘째 갈래의 점으로 이것을 확인해 줍니다.</p>
+<p>e &lt; 1 이면 x² 과 y² 의 계수가 모두 양수라 x 와 y 가 어느 쪽으로도 한없이 커질 수 없어서 곡선이 닫힙니다. 이것이 <b>타원 (ellipse)</b> 이고, e = 0 이면 원입니다. e = 1 이면 x² 항이 사라져 y² = l² − 2 l x 가 되고, 한쪽으로만 열린 <b>포물선 (parabola)</b> 입니다. e &gt; 1 이면 두 계수의 부호가 반대라 한쪽이 커질 때 다른 쪽도 따라 커지며 열리는 <b>쌍곡선 (hyperbola)</b> 입니다. 쌍곡선은 두 갈래입니다. e &gt; 1 이면 1 + e cos θ 가 음수가 되는 각이 생겨 r 이 음수가 되고, 4절의 약속대로 그 점들은 θ 의 반대편에 찍혀 둘째 갈래를 이룹니다. 거리는 |r| 로 재므로 r 이 음수인 점도 「초점까지의 거리 = e × 준선까지의 거리」를 만족합니다. 결과 창이 둘째 갈래의 점으로 이것을 확인해 줍니다.</p>
 <div class="lab" id="LA">
   <p class="labtitle">심화 실험 · 이심률 e 를 키우며 모양 바꾸기 (l = 1.6 으로 고정)</p>
-  <p class="look"><b>무엇을 볼까요</b> 1) e 를 0 에서 1 로 키우며 닫힌 곡선이 길어지다가 e = 1 에서 열리는 것을 보세요. 2) 결과 칸의 「초점까지 거리 ÷ 준선까지 거리」가 늘 e 와 같은지(✓) 보세요. 3) e = 0 에서 준선이 어떻게 되는지 보세요. 4) e 를 1 보다 크게 하면 1 + e cos θ 가 음수가 되는 각에서 r 이 음수가 되고, 그 점들(분홍색)이 반대편에 찍혀 둘째 갈래를 이루는 것을 보세요. e 가 1 에 가까우면 둘째 갈래의 꼭짓점이 멀어서 화면 밖일 수 있습니다. 5) e = 0.05 처럼 아주 작은 값에서 타원인지 원인지 결과 칸이 무엇이라고 하는지 보세요.</p>
+  <p class="look"><b>무엇을 볼까요</b> 1) e 를 0 에서 1 로 키우며 닫힌 곡선이 길어지다가 e = 1 에서 열리는 것을 보세요. 2) 결과 창의 「초점까지 거리 ÷ 준선까지 거리」가 늘 e 와 같은지(✓) 보세요. 3) e = 0 에서 준선이 어떻게 되는지 보세요. 4) e 를 1 보다 크게 하면 1 + e cos θ 가 음수가 되는 각에서 r 이 음수가 되고, 그 점들(분홍색)이 반대편에 찍혀 둘째 갈래를 이루는 것을 보세요. e 가 1 에 가까우면 둘째 갈래의 꼭짓점이 멀어서 화면 밖일 수 있습니다. 5) e = 0.05 처럼 아주 작은 값에서 타원인지 원인지 결과 창이 무엇이라고 하는지 보세요.</p>
   <canvas id="cvA"></canvas>
   <div class="legend"><span><i class="sw" style="background:var(--f)"></i>곡선(r ≥ 0)</span><span><i class="sw" style="background:var(--p)"></i>r &lt; 0 인 부분(둘째 갈래)</span><span><i class="sw" style="background:var(--d)"></i>초점과 l</span><span><i class="sw" style="background:var(--r)"></i>준선과 곡선 위의 점</span></div>
   <div class="ctrl"><label for="eA">이심률 e</label><input type="range" id="eA" min="0" max="1.8" step="0.05" value="0.5"><output id="eAo"></output></div>
@@ -429,7 +429,7 @@ dy ÷ dθ = r′ sin θ + r cos θ
 <h2><span class="no">✓</span>처음 두 물음으로 돌아오기</h2>
 <p>처음의 두 물음으로 돌아가겠습니다.</p>
 <p><b>1) y = f(x) 로 쓸 수 없는 곡선의 점을 적을 수 있고, 기울기와 길이를 앞 장의 도구로 구할 수 있나요?</b> 적을 수 있습니다. 점의 자리를 매개변수 t 하나로 정해 x = x(t), y = y(t) 로 쓰면 원도 사이클로이드도 잎도 같은 방식으로 적힙니다. 기울기는 연쇄법칙에서 나온 (dy ÷ dt) ÷ (dx ÷ dt) 이고, 사이클로이드의 t = 90° 에서 <span id="c1a">…</span> 였습니다(분모가 0 이 되는 자리는 세로 접선이었고, 두 변화율이 모두 0 이면 앞뒤 방향으로 따져 매끈한 점이거나 첨점이었습니다). 길이는 7장의 꺾은선 틀에서 Δt 를 밖으로 뺀 ∫ 속력 dt 이고, 사이클로이드 한 아치는 3절에서 바퀴가 간 거리보다 긴 값으로 모였습니다. 곡선 하나에 식이 여럿일 수 있어 같은 길을 되풀이하면 지나간 길을 재게 된다는 한계도 보았습니다.</p>
-<p><b>2) 극좌표에서 곡선의 식, 넓이, 함정은 어떻게 되나요?</b> 점을 (r, θ) 로 적으면 원점을 도는 곡선이 한 줄(r = f(θ))로 적힙니다. 점이 이름을 여럿 가지고 r 이 음수일 수 있어서, 장미곡선의 꽃잎 수 규칙이 나오고 곡선이 같은 자리를 두 번 지나는 일도 생깁니다. 넓이는 7장의 네 걸음을 부채꼴 조각으로 바꿔 ½ ∫ r² dθ 입니다. 그 함정은 θ 가 쓸고 지나간 넓이를 센다는 점이어서, r = cos θ 는 θ 가 0 에서 π 까지일 때 <span id="c2b2">…</span> 인데 2π 까지 돌리면 두 배가 됩니다. 극좌표 곡선은 θ 가 매개변수인 매개변수 곡선이라서 기울기와 길이는 2절과 3절의 도구로 얻었습니다.</p>
+<p><b>2) 극좌표에서 곡선의 식, 넓이, 함정은 어떻게 되나요?</b> 점을 (r, θ) 로 적으면 원점을 도는 곡선이 한 줄(r = f(θ))로 적힙니다. 점이 이름을 여럿 가지고 r 이 음수일 수 있어서, 장미곡선의 꽃잎 수 규칙이 나오고 곡선이 같은 자리를 두 번 지나는 일도 생깁니다. 넓이는 7장의 네 단계을 부채꼴 조각으로 바꿔 ½ ∫ r² dθ 입니다. 그 함정은 θ 가 쓸고 지나간 넓이를 센다는 점이어서, r = cos θ 는 θ 가 0 에서 π 까지일 때 <span id="c2b2">…</span> 인데 2π 까지 돌리면 두 배가 됩니다. 극좌표 곡선은 θ 가 매개변수인 매개변수 곡선이라서 기울기와 길이는 2절과 3절의 도구로 얻었습니다.</p>
 <div class="key"><b class="h">이 장에서 가져갈 것</b>
 <ul>
   <li><b>매개변수 곡선</b> — x = x(t), y = y(t). 곡선과 그 식은 다릅니다(같은 곡선에 식이 여럿). 점이 곡선 위에 있는지는 곡선의 식에 넣어 0 인지로 확인합니다.</li>
@@ -778,13 +778,13 @@ function sp3(M){return function(t){return Math.sqrt(M.dx(t)*M.dx(t)+M.dy(t)*M.dy
     else rowc='<div class="row"><span>이 곡선은 속력 √(4 sin²t + cos²t) 의 원시함수를 지금까지 배운 함수의 식으로 쓸 수 없습니다. 아주 촘촘한 꺾은선(20000 조각) = <b>'+fm(fine,5)+'</b> 과 정적분이 같은가'+ok(okv(Lint,fine,1e-6))+'</span></div>';
     var spchk='';
     if(key==='Y'){var sy=2*Math.sin(t/2);spchk='<div class="row"><span>지금 t 에서 속력 √(x′² + y′²) = <b>'+fm(spf(t),5)+'</b>, 2 sin(t ÷ 2) = <b>'+fm(sy,5)+'</b>'+ok(okv(spf(t),sy,1e-9))+'</span></div>';}
-    var tb='<div class="tbwrap"><table class="mini"><tr><th>조각 수 n</th><th>꺾은선 길이</th><th>정적분 − 꺾은선</th><th>틀림의 비</th></tr>',prev=null,rr=[],e;
+    var tb='<div class="tbwrap"><table class="mini"><tr><th>조각 수 n</th><th>꺾은선 길이</th><th>정적분 − 꺾은선</th><th>오차의 비</th></tr>',prev=null,rr=[],e;
     NS3.forEach(function(nn){var L=poly3(M,t,nn);e=Lint-L;rr.push([nn,L,e,(prev!==null&&Math.abs(e)>1e-9&&Math.abs(prev)>1e-9)?prev/e:null]);prev=e;});
     rr.forEach(function(q){tb+='<tr><td>'+q[0]+'</td><td>'+fm(q[1],5)+'</td><td style="white-space:nowrap">'+er(q[2])+'</td><td>'+(q[3]===null?'—':fm(q[3],2))+'</td></tr>';});tb+='</table></div>';
     var lastRatio=rr[rr.length-1][3],st;
     if(t===0)st='t = 0 이라 지나온 길이 없고 모든 길이가 0 입니다.';
     else if(Ln<0.5*Lint)st='조각이 너무 길어 곡선의 굽이를 건너뛰어 꺾은선이 정적분보다 훨씬 짧습니다. 조각 수를 늘리면 곡선을 따라잡습니다.';
-    else st='꺾은선은 곡선보다 길어질 수 없어서 정적분과의 차가 늘 0 이상입니다. '+(lastRatio===null||!isFinite(lastRatio)?'조각을 두 배로 할 때의 틀림이 너무 작아 비를 잴 수 없습니다.':'조각을 두 배로 하면 틀림이 약 '+fm(lastRatio,1)+' 배로 줄었습니다.');
+    else st='꺾은선은 곡선보다 길어질 수 없어서 정적분과의 차가 늘 0 이상입니다. '+(lastRatio===null||!isFinite(lastRatio)?'조각을 두 배로 할 때의 오차가 너무 작아 비를 잴 수 없습니다.':'조각을 두 배로 하면 오차가 약 '+fm(lastRatio,1)+' 배로 줄었습니다.');
     rd('r3','<div class="row"><span>t 의 끝 = <b>'+tlab(M,kk)+'</b></span><span>조각 수 n = <b>'+n+'</b></span></div>'+
       '<div class="row"><span>꺾은선 길이 = <b>'+fm(Ln,5)+'</b></span><span>정적분 ∫ 속력 dt = <b>'+fm(Lint,5)+'</b></span><span>꺾은선 ≤ 정적분인가'+ok(Ln<=Lint+1e-9)+'</span></div>'+rowc+spchk+tb+'<div class="row"><span>'+st+'</span></div>');}
   bind(['t3','n3'],d,[function(v){return fm(v*3,0)+'°';},function(v){return fm(v,0);}]);
