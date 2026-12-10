@@ -151,7 +151,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
-    <li>위 <b>내려받기</b> 단추로 <code>scores.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다. 2장에서 받은 것과 같은 다섯 열짜리 파일이라 이미 있으면 그대로 써도 됩니다.</li>
+    <li>위 <b>내려받기</b> 버튼으로 <code>scores.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다. 2장에서 받은 것과 같은 다섯 열짜리 파일이라 이미 있으면 그대로 써도 됩니다.</li>
     <li>코드는 파일 두 개입니다. 함수를 모아 둔 <code>prep.py</code> 와 그것을 불러 쓰는 <code>analysis.py</code> 를 <b>같은 폴더</b>에 두고, 터미널에서 <code>python analysis.py</code> 로 돌립니다(§7). 주피터 노트북이면 <code>prep.py</code> 를 노트북과 같은 폴더에 두고 칸에서 <code>from prep import …</code> 를 실행합니다. <b>메모리 주의</b> — §1 의 800만 칸 실험은 반복문용 목록까지 합쳐 메모리를 약 0.3 GB 쓰니, 메모리가 작은 컴퓨터에서는 <code>8_000_000</code> 을 <code>1_000_000</code> 으로 줄여 돌리세요(비율의 큰 흐름은 같습니다).</li>
     <li>라이브러리는 1·2장과 같습니다. <code>pip install pandas</code> 면 NumPy 도 함께 설치됩니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4 이고, 시간을 잰 컴퓨터는 macOS 의 Apple 칩(arm64)입니다. <b>시간은 컴퓨터와 버전마다, 같은 컴퓨터에서도 돌릴 때마다 다릅니다</b>(몇 할 차이가 납니다). 직접 돌린 값은 이 문서와 다를 수 있고, 같은 것은 시간의 비율이 큰 흐름입니다.</li>
   </ol>
@@ -176,7 +176,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <tr><td>§3 조건</td><td class="l">조건에 맞는 칸만 거르고 세고 바꾸기</td><td><b>정제</b>(거르기) · <b>분석</b>(세기·비율)</td></tr>
     <tr><td>§4 원본</td><td class="l">한 줄 계산이 원본을 몰래 고치는 경우 가리기</td><td><b>전 걸음</b> — 특히 정제에서 조심</td></tr>
     <tr><td>§5 재사용</td><td class="l">같은 계산을 함수와 모듈로 묶어 다시 쓰기</td><td><b>전 걸음</b> · 결과를 남에게 건넬 때는 <b>전달</b></td></tr>
-    <tr><td>§6 착지</td><td class="l">처음 물음으로 돌아와 상황마다 도구 고르기</td><td>네 걸음 전부</td></tr>
+    <tr><td>§6 마무리</td><td class="l">처음 물음으로 돌아와 상황마다 도구 고르기</td><td>네 걸음 전부</td></tr>
     <tr><td>§7 답안</td><td class="l">코드와 출력, 요점</td><td>네 걸음 전부</td></tr>
   </table></div>
 </div>
@@ -221,7 +221,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <div class="errbox" id="err2"></div>
 <p style="font-size:.94rem">이 오류에는 배열의 <b>모양 (shape)</b>이 나옵니다. shape 는 배열의 칸이 줄마다 몇 개씩 놓였는지 적은 크기입니다. 먼저 <b>1차원 (8,)</b> 은 칸 8개가 줄 하나로 늘어선 묶음이고, 줄이 하나뿐이라 가로인지 세로인지 구분이 없습니다(쉼표 뒤가 비어 있는 것이 1차원의 표시). 2차원은 (행 수, 열 수) 순서로 적습니다. (8,1)은 8행 1열짜리 세로 줄, (1,4)는 1행 4열짜리 가로 줄입니다. 숫자 하나는 모양이 () 입니다. 점수(8,)와 후보(4,)는 끝 축의 길이가 8 과 4 라서 맞지 않았습니다.</p>
 <p style="font-size:.94rem">그러나 우리가 원한 표는 <code>점수 8개</code> × <code>후보 4개</code> 로 (8,4) 짜리, 곧 점수는 세로로 세우고 후보는 가로로 눕혀 모든 짝을 만드는 일입니다. 이것을 해 주는 규칙이 <b>브로드캐스팅 (broadcasting)</b>입니다. 규칙은 하나입니다. 두 모양을 <b>오른쪽 끝 축부터</b> 맞대어, 각 축에서 길이가 <b>같거나 한쪽이 1</b> 이면 통과하고, 1 인 축은 상대의 길이만큼 복제된 것처럼 계산합니다. 한쪽 모양이 더 짧으면 왼쪽에 1 이 있다고 봅니다(그래서 줄 하나짜리 (8,) 는 맞대는 순간 (1,8) 가로줄로 읽힙니다). 같지도 않고 1 도 아니면 위 오류가 납니다. 숫자 하나(모양 ())가 모든 칸에 더해진 2장의 <code>arr + bonus</code> 도 같은 규칙으로 읽힙니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 점수 쪽(A)과 가산점 쪽(B)의 모양을 단추로 바꿔 보세요. 1) 어느 조합이 통과하고 어느 조합이 거절되는지, 거절은 어느 축에서 나는지 2) 통과할 때 결과의 shape 가 두 모양 중 무엇에서 정해지는지 3) A 를 (8,1)로 세우고 B 를 (1,4)로 눕히면 8행 4열 표가 되는지 4) A 를 (8,) 로 두고 B 를 「점수를 세운 (8,1)」로 고르면 8행 8열 표가 되는지(오류 없이 통과해 모양을 안 찍으면 놓치기 쉬운 경우입니다) 보세요. 맨 아래 표의 숫자는 점수와 가산점을 실제로 더한 값입니다.</div>
+<div class="read"><b>무엇을 볼지</b> — 점수 쪽(A)과 가산점 쪽(B)의 모양을 버튼으로 바꿔 보세요. 1) 어느 조합이 통과하고 어느 조합이 거절되는지, 거절은 어느 축에서 나는지 2) 통과할 때 결과의 shape 가 두 모양 중 무엇에서 정해지는지 3) A 를 (8,1)로 세우고 B 를 (1,4)로 눕히면 8행 4열 표가 되는지 4) A 를 (8,) 로 두고 B 를 「점수를 세운 (8,1)」로 고르면 8행 8열 표가 되는지(오류 없이 통과해 모양을 안 찍으면 놓치기 쉬운 경우입니다) 보세요. 맨 아래 표의 숫자는 점수와 가산점을 실제로 더한 값입니다.</div>
 <div class="lab">
   <div class="labtitle">점수 A 와 가산점 B 를 더하면 — 모양 맞대기</div>
   <div class="rowlab">A — 점수 8개를 어떤 모양으로 둘까</div>
@@ -234,7 +234,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="readout" id="ro2"></div>
 </div>
 <p id="p2a" style="font-size:.94rem"></p>
-<p style="font-size:.94rem">이렇게 만든 표로 한 가지를 더 해 봅니다. 열마다 평균이 서로 다른 표(예를 들어 과목마다 평균이 다른 성적표)는 칸 값만으로는 나란히 견주기 어렵습니다. 각 칸에서 <b>자기 열의 평균을 빼</b> 「자기 열 평균보다 몇 점 높은가」로 바꾸면 열끼리 같은 잣대로 견줄 수 있습니다. 문제 2번이 요구한 열 평균이 그 첫걸음입니다. 다만 이 표의 네 열은 같은 점수에 가산점만 다르게 더한 것이라 평균만 다르고 점수 사이의 차이는 같으니, 평균을 빼면 네 열이 똑같아져야 합니다. 이 표에서는 그것으로 「가산점은 평균만 옮길 뿐 점수 사이의 차이는 바꾸지 않는다」를 확인합니다. 열마다 평균을 구하려면 방향을 정해야 하는데, 그 방향을 <b>축 (axis)</b>이라 합니다. 모양에서 읽으면 쉽습니다. 표의 모양 (8,4)에서 <code>axis=0</code> 은 첫째 자리 8(행)을 한 칸으로 모아 없애 <b>열마다</b> 하나씩 (4,)가 남고, <code>axis=1</code> 은 둘째 자리 4(열)를 모아 없애 <b>행마다</b> 하나씩 (8,)이 남습니다. 열 평균은 (4,)짜리이고, <code>table - 열평균</code> 은 (8,4)와 (4,)의 브로드캐스팅이라 반복문 없이 열마다 평균이 빠집니다. 행 평균은 어떨까요?</p>
+<p style="font-size:.94rem">이렇게 만든 표로 한 가지를 더 해 봅니다. 열마다 평균이 서로 다른 표(예를 들어 과목마다 평균이 다른 성적표)는 칸 값만으로는 나란히 비교 어렵습니다. 각 칸에서 <b>자기 열의 평균을 빼</b> 「자기 열 평균보다 몇 점 높은가」로 바꾸면 열끼리 같은 잣대로 견줄 수 있습니다. 문제 2번이 요구한 열 평균이 그 첫걸음입니다. 다만 이 표의 네 열은 같은 점수에 가산점만 다르게 더한 것이라 평균만 다르고 점수 사이의 차이는 같으니, 평균을 빼면 네 열이 똑같아져야 합니다. 이 표에서는 그것으로 「가산점은 평균만 옮길 뿐 점수 사이의 차이는 바꾸지 않는다」를 확인합니다. 열마다 평균을 구하려면 방향을 정해야 하는데, 그 방향을 <b>축 (axis)</b>이라 합니다. 모양에서 읽으면 쉽습니다. 표의 모양 (8,4)에서 <code>axis=0</code> 은 첫째 자리 8(행)을 한 칸으로 모아 없애 <b>열마다</b> 하나씩 (4,)가 남고, <code>axis=1</code> 은 둘째 자리 4(열)를 모아 없애 <b>행마다</b> 하나씩 (8,)이 남습니다. 열 평균은 (4,)짜리이고, <code>table - 열평균</code> 은 (8,4)와 (4,)의 브로드캐스팅이라 반복문 없이 열마다 평균이 빠집니다. 행 평균은 어떨까요?</p>
 <div class="read"><b>무엇을 볼지</b> — 1) <code>axis=1</code> 로 평균을 내 빼면 왜 거절되는지(모양 (8,)이 맞대는 축은 어느 쪽인지) 2) <code>keepdims</code>(모양 유지)를 켜면 통과하는 까닭 3) 통과했을 때 빼기 결과의 각 열(또는 각 행)의 평균이 0 이 되는지, 그리고 <code>axis=0</code> 에서 네 열의 값이 서로 같은 것이 무엇을 말해 주는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">표에서 평균을 빼기 — axis 와 모양</div>
@@ -262,7 +262,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p class="where">걸음 중 <b>정제</b>(조건에 맞는 칸을 거르기)와 <b>분석</b>(개수·비율 세기)에 걸칩니다.</p>
 <p style="font-size:.94rem">80점 이상인 학생만 세고 싶습니다. 반복문과 <code>if</code> 로 칸마다 물으면 §1 의 속도 문제를 다시 만납니다. 그런데 2장 §3 에서 이미 한 줄로 해 본 일이 있습니다. 등급 열에서 <code>(g >= "B").sum()</code> 으로 B 이상인 학생을 센 줄입니다. 그 줄의 안쪽 <code>g >= "B"</code> 가 칸마다 참·거짓을 한 번에 물은 것이고, 이 편에서 그 이름을 붙입니다.</p>
 <p style="font-size:.94rem">비교식 <code>arr >= 80</code> 은 점수마다 "80 이상인가"를 물어 참(<code>True</code>)과 거짓(<code>False</code>)만 늘어선 배열을 돌려줍니다. 이것이 <b>불리언 마스크 (boolean mask)</b>입니다. 마스크는 쓰임이 넷입니다. <code>arr[mask]</code> 처럼 대괄호에 넣으면 참인 칸의 값만 뽑습니다. <code>mask.sum()</code> 은 참을 1, 거짓을 0 으로 세어 <b>조건을 만족한 개수</b>를, <code>mask.mean()</code> 은 그 개수를 전체 칸 수로 나눈 <b>비율</b>을 줍니다. 조건 둘은 <code>&amp;</code>(그리고), <code>|</code>(또는), <code>~</code>(아님)으로 이어 붙입니다. 단 각 조건을 괄호로 감싸야 합니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 합격선 슬라이더와 연산 단추를 움직여 보세요. 1) 합격선을 올릴수록 참인 칸이 줄고 개수·비율·평균이 함께 움직이는지 2) <code>&amp;</code> 와 <code>|</code> 에서 같은 두 마스크의 결과가 어떻게 다른지 3) <code>~</code> 는 마스크의 참거짓을 어떻게 뒤집는지 보세요. 세 번째 단추의 도시는 두 번째 조건에 쓰이고, <code>~</code> 에서는 쓰이지 않습니다.</div>
+<div class="read"><b>무엇을 볼지</b> — 합격선 슬라이더와 연산 버튼을 움직여 보세요. 1) 합격선을 올릴수록 참인 칸이 줄고 개수·비율·평균이 함께 움직이는지 2) <code>&amp;</code> 와 <code>|</code> 에서 같은 두 마스크의 결과가 어떻게 다른지 3) <code>~</code> 는 마스크의 참거짓을 어떻게 뒤집는지 보세요. 세 번째 버튼의 도시는 두 번째 조건에 쓰이고, <code>~</code> 에서는 쓰이지 않습니다.</div>
 <div class="lab">
   <div class="labtitle">점수 <span class="qv-nc"></span>개에 조건을 걸기</div>
   <div class="ctrl"><label for="sT3">합격선 t</label><input id="sT3" type="range" min="60" max="100" step="1" value="80"><output id="oT3"></output></div>
@@ -350,7 +350,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p class="where">걸음 중 <b>전 걸음</b> — 같은 계산을 다시 쓰는 일입니다. 결과를 남에게 건넬 때(1장의 전달) 특히 중요합니다.</p>
 <p style="font-size:.94rem">1장에서 도시별 평균을 <code>groupby</code> 한 줄로 구했습니다. 이번에는 도시마다 평균과 표준편차를 함께 구하는데, 도시별로 점수를 꺼내 평균과 표준편차를 내는 같은 세 줄을 서울·부산·대구·인천 네 도시에 붙여 넣었다고 해 봅니다. 12줄입니다(도시별 평균·표준편차만이라면 1장의 <code>groupby</code> 한 줄 <code>.agg(["mean", "std"])</code> 로도 됩니다. 여기서는 붙여 넣기가 낳는 위험을 보이려고 풀어 쓴 것이고, 함수가 정말 필요해지는 때는 <code>groupby</code> 한 줄로 안 되는 자기만의 계산이 생겼을 때입니다). 그런데 1장에서 본 대로 표준편차에는 n−1 과 n 두 방식이 있고, 표본이니 n−1 이 맞다고 정했는데 처음에 n 으로 적었다면 네 곳을 모두 고쳐야 합니다. 한 곳이라도 놓치면 도시마다 다른 방식으로 계산된 표를 보고하게 됩니다. 오류도 나지 않으니 아무도 모릅니다.</p>
 <p style="font-size:.94rem">이 막힘을 푸는 도구가 <b>함수 (function)</b>입니다. 이름을 붙여 둔 계산 묶음이고, <code>def 이름(받는 값):</code> 으로 만듭니다. 함수가 받는 값이 <b>인자 (argument)</b>이고, <code>return</code> 이 결과를 돌려줍니다. 같은 세 줄을 함수 하나로 묶으면 고칠 곳이 한 곳이 됩니다. 아래 실험실에서 이 함수의 이름은 <code>mean_sd</code> 입니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 방식을 번갈아 눌러 보세요. 1) 복붙 버전에서 한 도시 줄만 n 으로 고치면 표가 어떻게 되는지(나머지는 n−1 인 채) 2) 함수 버전에서 한 번만 고치면 네 도시가 함께 바뀌는지 3) 같은 고침에 고쳐야 할 줄이 몇 곳인지 세어 보세요. 도시마다 학생이 둘뿐이라 두 방식의 차이가 크게 보입니다(학생 둘로 구한 표준편차는 도시끼리 견주기에 믿을 만한 값이 아니니, 이 표는 함수의 효과를 보려는 연습용입니다).</div>
+<div class="read"><b>무엇을 볼지</b> — 방식을 번갈아 눌러 보세요. 1) 복붙 버전에서 한 도시 줄만 n 으로 고치면 표가 어떻게 되는지(나머지는 n−1 인 채) 2) 함수 버전에서 한 번만 고치면 네 도시가 함께 바뀌는지 3) 같은 고침에 고쳐야 할 줄이 몇 곳인지 세어 보세요. 도시마다 학생이 둘뿐이라 두 방식의 차이가 크게 보입니다(학생 둘로 구한 표준편차는 도시끼리 비교에 믿을 만한 값이 아니니, 이 표는 함수의 효과를 보려는 연습용입니다).</div>
 <div class="lab">
   <div class="labtitle">도시별 평균·표준편차 — 복붙한 줄과 함수 하나</div>
   <div class="cmdrow" id="fnBtns5"></div>
@@ -381,7 +381,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <dt>return x + bonus</dt><dd>더한 결과를 새 배열로 만들어 돌려줍니다. 받은 <code>x</code> 는 그대로입니다. (<code>x = x + bonus</code> 도 새 배열을 이름 <code>x</code> 에 붙이는 것이라 원본이 안 바뀝니다.)</dd>
 </dl>
 <p style="font-size:.94rem">둘째 함정은 <b>기본 인자 (default argument)</b>입니다. 인자에 <code>seen=[]</code> 처럼 기본값을 적어 두면 인자를 안 줄 때 그 값이 쓰입니다. 그런데 이 빈 목록은 함수를 <b>부를 때마다</b> 새로 만들어지는 것이 아니라, 함수를 <b>정의할 때 딱 한 번</b> 만들어져 함수가 들고 있습니다. 목록은 고칠 수 있는 값이라, 호출들이 같은 목록을 나눠 쓰게 됩니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 도시 단추를 차례로 눌러 함수를 불러 보세요. 1) 기본값이 <code>[]</code> 인 함수에서 두 번째 호출의 결과에 첫 번째 호출의 도시가 남아 있는지 2) 함수가 들고 있는 기본 목록이 호출마다 어떻게 자라는지 3) 기본값을 <code>None</code> 으로 받는 함수는 호출마다 새 목록으로 시작하는지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 도시 버튼을 차례로 눌러 함수를 불러 보세요. 1) 기본값이 <code>[]</code> 인 함수에서 두 번째 호출의 결과에 첫 번째 호출의 도시가 남아 있는지 2) 함수가 들고 있는 기본 목록이 호출마다 어떻게 자라는지 3) 기본값을 <code>None</code> 으로 받는 함수는 호출마다 새 목록으로 시작하는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">도시 이름을 모아 돌려주는 함수 — 기본 인자 두 가지</div>
   <div class="cmdrow" id="cityCall5c"></div>
@@ -390,7 +390,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="readout" id="ro5c"></div>
 </div>
 <dl class="cr">
-  <dt>def seen_bad(name, seen=[]):</dt><dd><code>seen</code> 의 기본값이 빈 목록입니다. 이 빈 목록은 함수를 정의할 때 한 번 만들어집니다. 실제 파이썬에서 이것을 비우려면 함수를 다시 정의(노트북이면 그 칸을 다시 실행)해야 하고, 위 단추는 그 일을 흉내 냅니다.</dd>
+  <dt>def seen_bad(name, seen=[]):</dt><dd><code>seen</code> 의 기본값이 빈 목록입니다. 이 빈 목록은 함수를 정의할 때 한 번 만들어집니다. 실제 파이썬에서 이것을 비우려면 함수를 다시 정의(노트북이면 그 칸을 다시 실행)해야 하고, 위 버튼은 그 일을 흉내 냅니다.</dd>
   <dt>seen = [] if seen is None else seen</dt><dd><code>seen</code> 이 <code>None</code> 이면 이번 호출에서 새 빈 목록을 만들고, 아니면 받은 것을 씁니다(<code>None</code> 은 1장에서 본, 값이 없음을 나타내는 값).</dd>
   <dt>seen.append(name)</dt><dd>목록 맨 끝에 이름을 하나 붙입니다.</dd>
 </dl>
@@ -405,7 +405,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <dt>""" … """</dt><dd>함수 바로 아래 큰따옴표 세 개로 묶은 글은 그 함수의 설명문(docstring)입니다. 실행에는 영향이 없습니다.</dd>
 </dl>
 <p style="font-size:.94rem">표를 받아 표를 돌려주는 함수들은 줄줄이 이어 쓰기 좋습니다. pandas 의 <b>pipe</b> 가 그 이음입니다. <code>df.pipe(f).pipe(g, 인자)</code> 는 "표가 함수들을 차례로 통과한다"는 뜻으로, <code>g(f(df), 인자)</code> 와 같습니다. 같은 일을 pipe 없이 쓰면 <code>capped(with_bonus(clean(df), 10), 100)</code> 처럼 안쪽부터 읽어야 하지만, pipe 는 읽는 순서와 일하는 순서가 같아 줄을 끼워 넣거나 빼기 쉽습니다. 이어 쓸 때는 순서도 결과를 정합니다(이것은 pipe 의 성질이 아니라 함수를 잇는 일 자체의 성질이고, pipe 는 그 순서를 눈에 보이게 해 줍니다).</p>
-<div class="read"><b>무엇을 볼지</b> — 가산점과 상한을 움직이고 순서 단추를 눌러 보세요. 1) 가산점을 올리면 어느 점수부터 상한에 걸려 눌리는지 2) <b>상한을 먼저 두면</b> 가산점을 더한 값이 상한을 넘어도 그대로인지 3) 문제의 설정(가산점 10, 상한 100, 가산점을 먼저)에서 평균과 표준편차가 이 문서의 답과 같은지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 가산점과 상한을 움직이고 순서 버튼을 눌러 보세요. 1) 가산점을 올리면 어느 점수부터 상한에 걸려 눌리는지 2) <b>상한을 먼저 두면</b> 가산점을 더한 값이 상한을 넘어도 그대로인지 3) 문제의 설정(가산점 10, 상한 100, 가산점을 먼저)에서 평균과 표준편차가 이 문서의 답과 같은지 보세요.</div>
 <div class="lab">
   <div class="labtitle">prep.py 의 함수를 pipe 로 이어 쓰기</div>
   <div class="ctrl"><label for="sBo5">가산점 bonus</label><input id="sBo5" type="range" min="0" max="15" step="1" value="10"><output id="oBo5"></output></div>
@@ -429,7 +429,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 </div>
 <p style="font-size:.94rem">이것으로 다섯 지점을 모두 지났습니다. 처음 물음으로 돌아가 한 줄 계산을 어떤 상황에서 어떤 도구로 쓰는지 정리합니다.</p>
 
-<h2><span class="step">6</span>착지 — 처음 물음으로 돌아와 상황마다 도구를 고릅니다</h2>
+<h2><span class="step">6</span>마무리 — 처음 물음으로 돌아와 상황마다 도구를 고릅니다</h2>
 <p class="where">네 걸음 전부를 되짚는 절입니다.</p>
 <p style="font-size:.94rem">처음 물음은 "2장의 <code>arr + bonus</code> 같은 한 줄이 실제 일에서도 통할까"였습니다. 답은 통하지만 다섯 지점을 알아야 합니다. 칸이 늘면 반복문과 배열 한 줄의 시간이 벌어지고(§1), 모양이 다른 배열은 오른쪽 끝 축부터 맞대어 계산하며(§2), 조건은 마스크로 한 번에 걸고(§3), 일부를 꺼내 고칠 때는 뷰인지 복사인지 먼저 알아야 하고(§4), 같은 계산은 받은 것을 고치지 않는 함수로 묶어 모듈에 둡니다(§5). 아래 상황을 하나씩 눌러, 그 상황에서 쓸 도구와 이 점수표에서 나온 값을 확인합니다.</p>
 <div class="lab">
@@ -838,7 +838,7 @@ function draw5c(){
   H('cityCall5c',CITIES.map(function(c){return '<button class="fb" type="button" data-c="'+c+'">seen_*("'+c+'") 부르기</button>';}).join('')+'<button class="fb" type="button" data-c="reset">함수를 다시 정의하기 (처음 상태)</button>');
   codeBox('codeBox5c',['def seen_bad(name, seen=[]):            # 빈 목록이 정의할 때 한 번 만들어짐','    seen.append(name)','    return seen','def seen_ok(name, seen=None):','    seen = [] if seen is None else seen   # 부를 때마다 새 목록','    seen.append(name)','    return seen'],[0,3,4]);
   var h='<tr><th>호출</th><th>seen_bad 가 돌려준 목록</th><th>seen_ok 가 돌려준 목록</th></tr>';
-  if(!log5c.length)h+='<tr><td colspan="3" class="note">도시 단추를 눌러 두 함수를 부르세요.</td></tr>';
+  if(!log5c.length)h+='<tr><td colspan="3" class="note">도시 버튼을 눌러 두 함수를 부르세요.</td></tr>';
   log5c.forEach(function(x,i){h+='<tr><td>'+(i+1)+'번째 — "'+x.n+'"</td><td class="l2">['+x.bad.map(function(s){return '"'+s+'"';}).join(', ')+']</td><td class="l2">['+x.ok.map(function(s){return '"'+s+'"';}).join(', ')+']</td></tr>';});
   $('tb5c').innerHTML=h;
   H('ro5c','seen_bad 가 들고 있는 기본 목록: <b>['+def5.map(function(s){return '"'+s+'"';}).join(', ')+']</b> — '+(def5.length>1?'호출이 쌓일수록 자랍니다. 매번 새 목록을 기대했다면 버그입니다.':'아직 한 번 이하로 불렀습니다.')+' seen_ok 는 호출마다 항상 한 칸짜리 새 목록으로 시작합니다.');

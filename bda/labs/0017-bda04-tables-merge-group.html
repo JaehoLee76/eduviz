@@ -160,7 +160,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
-    <li>위 <b>내려받기</b> 단추로 파일 세 개(<code>scores.csv</code>·<code>attend_mar.csv</code>·<code>attend_apr.csv</code>)를 받아 코드를 돌릴 폴더에 둡니다. <code>scores.csv</code> 는 3장에서 받은 것과 같은 다섯 열짜리 파일이라 이미 있으면 그대로 써도 됩니다. 4월 파일은 한글을 cp949 로 적은 파일이라, 메모장 같은 편집기로 열어 저장하면 글자 약속이 바뀔 수 있으니 열기만 하고 저장하지 마세요.</li>
+    <li>위 <b>내려받기</b> 버튼으로 파일 세 개(<code>scores.csv</code>·<code>attend_mar.csv</code>·<code>attend_apr.csv</code>)를 받아 코드를 돌릴 폴더에 둡니다. <code>scores.csv</code> 는 3장에서 받은 것과 같은 다섯 열짜리 파일이라 이미 있으면 그대로 써도 됩니다. 4월 파일은 한글을 cp949 로 적은 파일이라, 메모장 같은 편집기로 열어 저장하면 글자 약속이 바뀔 수 있으니 열기만 하고 저장하지 마세요.</li>
     <li>코드는 파일 하나 <code>analysis.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python analysis.py</code> 를 입력해 돌립니다.</li>
     <li>라이브러리는 1·2·3장과 같습니다. <code>pip install pandas</code> 면 됩니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3 입니다. §1 의 팝업 하나만 <code>pip install pyarrow</code> 가 따로 필요한 이야기이고, §7 의 코드에는 필요 없습니다.</li>
   </ol>
@@ -185,7 +185,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <tr><td>§3 묶기</td><td class="l">한 학생이 여러 줄인 표를 학생당 한 줄로 줄이고, 줄 수와 값이 있는 칸 수를 가르기</td><td><b>분석</b>(요약) · 다음 절의 준비는 <b>정제</b></td><td>학생별 합계는 듭니다. 월별 합계는 따로 익힙니다</td></tr>
     <tr><td>§4 짝짓기</td><td class="l">점수표와 출석표를 이름으로 짝지어 합치고 짝 없는 줄을 정하기</td><td><b>수집</b>(합치기) · <b>정제</b>(짝 확인)</td><td>듭니다</td></tr>
     <tr><td>§5 바꾸기</td><td class="l">값을 바꾸는 map, 줄마다 계산하는 apply</td><td><b>정제</b></td><td>map·apply 감점은 따로 익힙니다. 기록 없는 학생을 어떻게 볼지는 듭니다</td></tr>
-    <tr><td>§6 착지</td><td class="l">도시별 보고서를 만들고 상황마다 도구 고르기</td><td>네 걸음 전부 · 한 바퀴 돌고 처음 물음으로</td><td>보고서 자체</td></tr>
+    <tr><td>§6 마무리</td><td class="l">도시별 보고서를 만들고 상황마다 도구 고르기</td><td>네 걸음 전부 · 한 바퀴 돌고 처음 물음으로</td><td>보고서 자체</td></tr>
     <tr><td>§7 답안</td><td class="l">코드와 출력, 요점</td><td>네 걸음 전부</td><td>—</td></tr>
   </table></div>
 </div>
@@ -221,7 +221,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <p>가장 확실한 길은 파일을 만든 쪽에 묻는 것입니다. 모를 때는 utf-8 로 먼저 읽어 보고, 이 문서의 4월 파일처럼 오류가 나면 cp949 를 시도합니다. 거꾸로 이 문서의 3월 파일(utf-8)을 <code>encoding="cp949"</code> 로 읽으면 이 파일에서는 <code>UnicodeDecodeError: 'cp949' codec can't decode byte 0xa4 in position 22</code> 가 납니다. 어느 쪽이든 오류가 없다고 안심하지 말고, 읽은 표의 한글이 제대로 보이는지 눈으로 확인합니다.</p>
 </div>
 <p style="font-size:.94rem">이제 맞게 읽은 표를 파일로 저장해 두고 다음에 쓰려는 경우를 봅니다. 저장은 <code>to_csv</code> 입니다. 그런데 <code>apr.to_csv("apr_fixed.csv")</code> 로 저장한 파일을 다시 <code>read_csv</code> 로 읽으면 열이 하나 늘어 있습니다. 2장에서 본 <b>이름표(인덱스)</b>가 원인입니다. <code>to_csv</code> 는 따로 말하지 않으면 줄마다 붙은 이름표 0, 1, 2 를 파일의 첫 칸에 함께 적습니다. 그 칸은 열 이름이 비어 있어서, 되읽을 때 pandas 가 <code>Unnamed: 0</code> 이라는 이름을 붙여 줍니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 1) 단추를 끄고 켤 때 파일의 첫 줄과 첫 칸이 어떻게 달라지는지 2) 되읽은 표의 열 이름과 shape 가 어떻게 달라지는지 3) 이름표를 일부러 저장하고 싶을 때는 되읽기를 어떻게 하면 되는지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 버튼을 끄고 켤 때 파일의 첫 줄과 첫 칸이 어떻게 달라지는지 2) 되읽은 표의 열 이름과 shape 가 어떻게 달라지는지 3) 이름표를 일부러 저장하고 싶을 때는 되읽기를 어떻게 하면 되는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">저장한 파일을 다시 읽으면 — to_csv 의 이름표</div>
   <div class="cmdrow"><label style="display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.88rem"><input id="cbIdx1b" type="checkbox"> <code>index=False</code> 를 주어 이름표를 저장하지 않는다</label></div>
@@ -248,7 +248,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <h2><span class="step">2</span>막힘 — 3월 표와 4월 표를 한 표로 모으고 싶습니다</h2>
 <p class="where">걸음 중 <b>수집</b> — 따로 있는 표를 한 표로 모으는 일입니다.</p>
 <p style="font-size:.94rem">두 표는 열이 같습니다(<code>name</code>·<code>month</code>·<code>absent</code>). 이런 표를 위아래로 쌓아 한 표로 만드는 함수가 <b>이어 붙이기 (concat)</b>, 곧 <code>pd.concat</code> 입니다. 쓰는 모양은 <code>pd.concat([mar, apr])</code> 로, 대괄호 안에 붙일 표들을 목록으로 줍니다. 그런데 결과의 이름표를 보면 <span class="qv-attidx"></span> 입니다. 각 표가 자기 이름표를 그대로 달고 와서 겹친 것입니다. 2장에서 본 <code>loc</code> 은 이름표로 찾으므로, <code>att.loc[0]</code> 은 한 줄이 아니라 이름표가 0 인 두 줄(민준의 3월과 4월)을 돌려줍니다. 이름표는 줄 하나를 가리켜야 쓸모가 있는데 가리키는 곳이 둘이 된 것입니다. <code>ignore_index=True</code> 를 주면 이름표를 0부터 새로 매깁니다.</p>
-<p style="font-size:.94rem">두 번째 함정은 열 이름입니다. <code>concat</code> 은 <b>열 이름이 같은 열을 같은 열로 본다</b>는 가정 위에서 일합니다. §1 에서 <code>names=</code> 로 열 이름을 직접 붙일 때 철자가 달라지면, 같은 결석 일수가 서로 다른 두 열이 되어 어느 칸은 값이 있고 어느 칸은 NaN 이 됩니다. 아래 단추로 4월 표의 열 이름을 바꿔 보세요.</p>
+<p style="font-size:.94rem">두 번째 함정은 열 이름입니다. <code>concat</code> 은 <b>열 이름이 같은 열을 같은 열로 본다</b>는 가정 위에서 일합니다. §1 에서 <code>names=</code> 로 열 이름을 직접 붙일 때 철자가 달라지면, 같은 결석 일수가 서로 다른 두 열이 되어 어느 칸은 값이 있고 어느 칸은 NaN 이 됩니다. 아래 버튼으로 4월 표의 열 이름을 바꿔 보세요.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 이름표 열의 겹침이 <code>ignore_index</code> 로 어떻게 풀리는지, <code>loc[0]</code> 이 돌려주는 줄 수가 어떻게 달라지는지 2) 4월 열 이름이 달라지면 shape 가 어떻게 변하고 NaN 이 몇 개 생기는지 3) 빈 칸이 생긴 열의 자료형이 무엇으로 바뀌는지(1장에서 본 규칙) 보세요.</div>
 <div class="lab">
   <div class="labtitle">3월 표와 4월 표를 위아래로 이어 붙이기 (axis=0)</div>
@@ -260,7 +260,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 </div>
 <p style="font-size:.94rem">이제 옆으로 붙입니다. 왜 필요한 일인지부터 말씀드립니다. 표를 분석하다 보면 이미 있는 표 옆에 계산해서 만든 열을 붙이고 싶을 때가 자주 있습니다. 여기서는 점수가 있는 학생의 표 옆에 '점수 − 평균'(평균에서 얼마나 떨어져 있나) 열 <code>dev</code> 를 붙여서, 줄마다 평균보다 높은지 낮은지가 바로 읽히게 하려 합니다. 이 열은 뒤의 보고서(§6)에는 들어가지 않는 <b>따로 익히는 도구</b>입니다. 옆으로 붙이는 일이 이름표 때문에 어떻게 어긋나는지 만나 보는 자리입니다. 점수가 있는 학생 <span class="qv-nc"></span>명의 표 <code>ok = df.dropna(subset=["score"])</code> 에 <code>dev</code> 를 붙인다고 하겠습니다. <code>dropna</code> 는 줄을 지워도 남은 줄의 이름표는 그대로 두므로, <code>ok</code> 의 이름표는 <span class="qv-okidx"></span> 입니다(점수가 비어 지워진 도윤과 지우의 줄 번호가 빠집니다). NumPy 함수는 이름표 없는 배열을 돌려주는 일이 많아서(3장), 그 결과를 열로 붙이는 길을 먼저 봅니다. 평균을 빼는 계산을 NumPy 배열로 하면(<code>to_numpy()</code>) 이름표가 없는 값 8개가 나오고, 이것을 <code>Series</code> 로 감싸면 이름표는 0~7 이 됩니다. 이 둘을 <code>pd.concat([ok, dev], axis=1)</code> 로 붙이는 것이 <b>옆으로 이어 붙이기</b>입니다. <code>axis</code> 가 방향을 가리키는 규칙은 3장과 같습니다. <code>axis=0</code> 은 줄을 따라 위에서 아래로, <code>axis=1</code> 은 열을 따라 왼쪽에서 오른쪽으로 가는 방향입니다. 3장은 그 방향으로 훑으며 값을 모아 하나로 줄였고, <code>concat</code> 은 그 방향으로 표를 이어 붙여 늘립니다. 번호가 가리키는 방향은 같고, 그 방향에서 하는 일이 도구마다 다릅니다.</p>
 <p style="font-size:.94rem">옆으로 붙일 때는 두 표의 줄을 <b>위치가 아니라 이름표가 같은 것끼리</b> 짝짓습니다. 이것을 <b>이름표 맞추기 (alignment)</b>라 부릅니다. 위치로 붙이는 줄 알고 쓰면 아래처럼 됩니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 1) 첫 단추(NumPy 로 만든 <code>dev</code>)에서 shape 가 8줄이 아니라 몇 줄이 되는지, 이름표 2·5 의 줄과 8·9 의 줄에 무슨 일이 일어나는지 2) 오른쪽 끝 검산 열을 보고, 값이 붙어 있어도 맞지 않는 줄이 몇 줄인지 3) <code>join</code> 을 inner 로 바꾸면 빈 칸은 사라지는데 틀린 값은 어떻게 되는지 4) 나머지 두 단추에서는 shape 와 검산이 어떻게 되는지 보세요. 검산 열은 화면에만 있고 pandas 결과에는 없습니다.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 첫 버튼(NumPy 로 만든 <code>dev</code>)에서 shape 가 8줄이 아니라 몇 줄이 되는지, 이름표 2·5 의 줄과 8·9 의 줄에 무슨 일이 일어나는지 2) 오른쪽 끝 검산 열을 보고, 값이 붙어 있어도 맞지 않는 줄이 몇 줄인지 3) <code>join</code> 을 inner 로 바꾸면 빈 칸은 사라지는데 틀린 값은 어떻게 되는지 4) 나머지 두 버튼에서는 shape 와 검산이 어떻게 되는지 보세요. 검산 열은 화면에만 있고 pandas 결과에는 없습니다.</div>
 <div class="lab">
   <div class="labtitle">점수 있는 8명의 표에 편차 열을 옆으로 붙이기 (axis=1)</div>
   <div class="rowlab">편차 열 dev 를 어떻게 만들었나</div><div class="cmdrow" id="devBtns2b"></div>
@@ -269,7 +269,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="tbwrap"><table class="gt" id="tb2b"></table></div>
   <div class="readout" id="ro2b"></div>
 </div>
-<p style="font-size:.94rem">세 번째 단추까지 눌러 보면 어느 길이 맞고 왜 맞는지 보입니다. <code>Series 연산 그대로</code> 는 <code>ok["score"] - ok["score"].mean()</code> 이 <code>ok</code> 의 열에서 계산되어 <code>ok</code> 의 이름표(0 1 3 4 6 7 8 9)를 그대로 물려받습니다. 그래서 옆으로 붙일 때 이름표가 같은 줄끼리 맞아 모든 줄이 맞습니다. 첫 단추는 NumPy 를 거치며 이름표를 한 번 잃고 0~7 을 새로 받아서 어긋납니다. <code>reset_index</code> 단추는 반대로 <code>ok</code> 쪽 이름표를 0~7 로 새로 매겨 양쪽을 같게 맞춘 길입니다.</p>
+<p style="font-size:.94rem">세 번째 버튼까지 눌러 보면 어느 길이 맞고 왜 맞는지 보입니다. <code>Series 연산 그대로</code> 는 <code>ok["score"] - ok["score"].mean()</code> 이 <code>ok</code> 의 열에서 계산되어 <code>ok</code> 의 이름표(0 1 3 4 6 7 8 9)를 그대로 물려받습니다. 그래서 옆으로 붙일 때 이름표가 같은 줄끼리 맞아 모든 줄이 맞습니다. 첫 버튼은 NumPy 를 거치며 이름표를 한 번 잃고 0~7 을 새로 받아서 어긋납니다. <code>reset_index</code> 버튼은 반대로 <code>ok</code> 쪽 이름표를 0~7 로 새로 매겨 양쪽을 같게 맞춘 길입니다.</p>
 <p id="p2c" style="font-size:.94rem"></p>
 <dl class="cr">
   <dt>pd.concat([mar, apr], ignore_index=True)</dt><dd>두 표를 위아래로 이어 붙이고 이름표를 0부터 새로 매깁니다.</dd>
@@ -349,7 +349,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 </table></div>
 <p style="font-size:.94rem">보고서에 left 를 쓰는 까닭은 이렇습니다. 보고서는 도시별인데 도시는 점수표에만 있습니다. 출석표에만 있는 서준은 도시를 알 수 없어 어느 도시에도 넣을 수 없으므로 이번 보고의 대상이 아니라고 보는 것이 이 선택의 가정입니다. 반대로 <code>right</code>·<code>outer</code> 는 출석표에만 있는 학생을 일부러 찾고 싶을 때(점수표에서 빠진 학생이 있는지 확인) 씁니다.</p>
 <p style="font-size:.94rem">두 가지 사정이 더 있습니다. 첫째, 출석표의 한 학생이 여러 줄이면(월별 표에서 민준·하은은 두 줄) 점수표의 그 학생 한 줄이 출석표의 여러 줄과 짝지어져 <b>여러 줄로 불어납니다</b>. 한 줄이 여러 줄과 짝지어지는 관계를 <b>일 대 다 (one-to-many)</b>라 합니다. 줄 수가 점수표보다 늘 수 있다는 뜻입니다. 둘째, 짝은 <b>글자가 똑같아야</b> 지어집니다. 이름 뒤에 공백 하나만 붙어도 다른 키입니다. 아래에서 출석표의 줄 단위(월별 8줄 / §3 에서 만든 학생별 6줄)와 이름 상태를 바꿔 가며 확인합니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 1) <code>how</code> 를 바꿀 때 줄 수와 NaN 이 어떻게 달라지는지, 막대에서 점수표 줄 수(<span class="qv-n"></span>)보다 늘어나는 것이 어느 조합인지 2) 출석표 줄 단위를 월별에서 학생별로 바꾸면 left 의 줄 수와 평균 점수가 어떻게 되는지(1장에서 구한 점수 <span class="qv-nc"></span>명의 평균 <span class="qv-m0"></span> 와 견주세요) 3) 이름 상태를 '주원 뒤에 공백'으로 바꾸면 오류 없이 주원의 출석이 어떻게 되는지, 세 번째 단추에서 되돌아오는지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) <code>how</code> 를 바꿀 때 줄 수와 NaN 이 어떻게 달라지는지, 막대에서 점수표 줄 수(<span class="qv-n"></span>)보다 늘어나는 것이 어느 조합인지 2) 출석표 줄 단위를 월별에서 학생별로 바꾸면 left 의 줄 수와 평균 점수가 어떻게 되는지(1장에서 구한 점수 <span class="qv-nc"></span>명의 평균 <span class="qv-m0"></span> 와 견주세요) 3) 이름 상태를 '주원 뒤에 공백'으로 바꾸면 오류 없이 주원의 출석이 어떻게 되는지, 세 번째 버튼에서 되돌아오는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">점수표와 출석표를 이름으로 짝짓기</div>
   <div class="rowlab">how — 짝 없는 줄을 어떻게 하나</div><div class="cmdrow" id="howBtns4"></div>
@@ -391,7 +391,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="tbwrap"><table class="gt" id="tb5"></table></div>
   <div class="readout" id="ro5"></div>
 </div>
-<p style="font-size:.94rem">두 번째 일은 줄마다 점수와 결석 일수를 함께 써서 새 열을 만드는 것입니다. 줄 하나를 통째로 받아 계산하는 도구가 <b>apply</b> 입니다. <code>df.apply(함수, axis=1)</code> 은 줄마다 함수를 한 번씩 불러 결과를 모읍니다. 함수는 <code>def</code> 로 이름을 붙여 쓰거나, 이름 없이 한 줄로 쓰는 짧은 함수 <b>lambda</b> 로 씁니다(<code>lambda x: 계산</code> 은 <code>x</code> 를 받아 계산 결과를 돌려주는 함수입니다). 그런데 3장에서 본 대로, 줄마다 파이썬 함수를 부르는 방식은 줄이 많아지면 느립니다. 열 전체에 한 번에 계산하는 한 줄이 있으면 그것이 먼저입니다. 이 표는 10줄뿐이라 시간 차는 보이지 않고 부른 횟수(10번 대 0번)만 보입니다. 줄이 많아질수록 벌어지는 시간은 3장에서 잰 것과 같은 이치입니다. apply 가 맞는 때는 줄마다 여러 열을 보고 갈래를 타는 규칙처럼 열 계산 한 줄로 쓰기 어려운 계산입니다. 아래 작은 예에서 같은 일을 두 방법으로 해 봅니다. 둘의 결과가 같은지, 함수가 몇 번 불리는지 확인합니다. 한 가지 가정이 숨어 있습니다. <b>결석 기록이 없는 학생(출석표에 이름이 없어 NaN 인 학생)을 결석 0일로 볼까요, 그대로 둘까요?</b> 아래 단추로 둘을 견줍니다.</p>
+<p style="font-size:.94rem">두 번째 일은 줄마다 점수와 결석 일수를 함께 써서 새 열을 만드는 것입니다. 줄 하나를 통째로 받아 계산하는 도구가 <b>apply</b> 입니다. <code>df.apply(함수, axis=1)</code> 은 줄마다 함수를 한 번씩 불러 결과를 모읍니다. 함수는 <code>def</code> 로 이름을 붙여 쓰거나, 이름 없이 한 줄로 쓰는 짧은 함수 <b>lambda</b> 로 씁니다(<code>lambda x: 계산</code> 은 <code>x</code> 를 받아 계산 결과를 돌려주는 함수입니다). 그런데 3장에서 본 대로, 줄마다 파이썬 함수를 부르는 방식은 줄이 많아지면 느립니다. 열 전체에 한 번에 계산하는 한 줄이 있으면 그것이 먼저입니다. 이 표는 10줄뿐이라 시간 차는 보이지 않고 부른 횟수(10번 대 0번)만 보입니다. 줄이 많아질수록 벌어지는 시간은 3장에서 잰 것과 같은 이치입니다. apply 가 맞는 때는 줄마다 여러 열을 보고 갈래를 타는 규칙처럼 열 계산 한 줄로 쓰기 어려운 계산입니다. 아래 작은 예에서 같은 일을 두 방법으로 해 봅니다. 둘의 결과가 같은지, 함수가 몇 번 불리는지 확인합니다. 한 가지 가정이 숨어 있습니다. <b>결석 기록이 없는 학생(출석표에 이름이 없어 NaN 인 학생)을 결석 0일로 볼까요, 그대로 둘까요?</b> 아래 버튼으로 둘을 견줍니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 슬라이더로 깎는 점수를 바꾸면 apply 와 열 전체 계산의 값이 함께 움직이고 늘 같은지 2) 줄마다 함수를 부른 횟수가 몇 번인지, 열 전체 계산은 몇 번인지 3) 기록 없는 학생을 0일로 볼 때와 그대로 둘 때, 점수가 계산된 학생 수와 평균이 어떻게 달라지는지 보세요.</div>
 <div class="lab">
   <div class="labtitle">결석 1일마다 k점을 깎은 점수 — apply 와 열 전체 계산</div>
@@ -424,12 +424,12 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <dt>lambda x: x.isna().sum()</dt><dd><code>x</code> 를 받아 그 안의 빈 칸 수를 돌려주는 이름 없는 함수입니다.</dd>
 </dl>
 <div class="qna" data-label="NaN 이 든 점수에서 감점 결과도 NaN 이 되는 것은 문제가 아닌가요?" data-q="점수가 NaN 이면 감점한 결과도 NaN 인데 이대로 두어도 되나요?">
-  <p>점수가 처음부터 비어 있는 학생(도윤·지우)은 감점해도 알 수 없는 값이므로 NaN 이 맞습니다. 그 칸을 0 으로 채우면 평균이 거짓으로 낮아집니다. 반대로 결석 칸의 NaN 은 사정이 다릅니다. 출석표에 없다는 것이 '결석이 0일'인지 '기록 자체가 없음'인지는 자료만으로는 알 수 없고, 보고서를 쓰는 사람이 정해야 합니다. 그래서 위 실험처럼 두 가정을 단추로 가르고, 보고에는 어느 가정으로 낸 값인지 함께 적습니다.</p>
+  <p>점수가 처음부터 비어 있는 학생(도윤·지우)은 감점해도 알 수 없는 값이므로 NaN 이 맞습니다. 그 칸을 0 으로 채우면 평균이 거짓으로 낮아집니다. 반대로 결석 칸의 NaN 은 사정이 다릅니다. 출석표에 없다는 것이 '결석이 0일'인지 '기록 자체가 없음'인지는 자료만으로는 알 수 없고, 보고서를 쓰는 사람이 정해야 합니다. 그래서 위 실험처럼 두 가정을 버튼으로 가르고, 보고에는 어느 가정으로 낸 값인지 함께 적습니다.</p>
 </div>
 <p style="font-size:.94rem">다섯 도구를 모두 만났습니다. 이제 처음 물음으로 돌아가 세 파일을 한 장의 보고서로 만듭니다.</p>
 
 <!-- ═══════════ §6 ═══════════ -->
-<h2><span class="step">6</span>착지 — 처음 물음으로 돌아와 도시별 보고서를 만듭니다</h2>
+<h2><span class="step">6</span>마무리 — 처음 물음으로 돌아와 도시별 보고서를 만듭니다</h2>
 <p class="where">네 걸음 전부를 되짚는 절입니다. 읽고(§1) 모으고(§2) 줄이고(§3) 짝지어(§4) 바꾼(§5) 표를 한 바퀴 돌려 보고서(전달)로 냅니다.</p>
 <p style="font-size:.94rem">처음 물음은 "세 파일을 합쳐 도시별 학생 수·평균 점수·평균 결석 일수를 보고할 수 있는가" 였습니다. 길은 이렇게 놓였습니다. 4월 파일을 맞게 읽고(§1), 3월 표와 위아래로 이어 붙이고(§2), 학생당 한 줄로 줄이고(§3), 점수표에 left 로 붙여 <code>by_stu</code> 를 만들고(§4), 도시로 묶어 평균을 냅니다(§3 의 묶기를 한 번 더 씁니다). §2 의 편차 열과 §5 의 map·apply 감점은 이 길에 들지 않는, 따로 익힌 도구입니다. 마지막 평균을 내기 전에 §5 에서 본 가정이 한 번 더 걸립니다. 결석 기록이 없는 학생을 결석 0일로 보면 평균 결석 일수가 낮아지고, 평균에서 빼면 기록이 있는 학생만의 평균이 됩니다. 두 가정으로 낸 보고서를 견줍니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 두 가정에서 어느 도시의 평균 결석 일수가 달라지는지, 어느 도시는 그대로인지 2) 평균에 든 학생 수가 도시마다 몇 명인지(1명이면 그 도시의 평균 결석은 한 사람의 값입니다) 3) 결석이 많은 순서가 두 가정에서 같은지 보세요. 평균 점수는 두 가정에서 같습니다.</div>

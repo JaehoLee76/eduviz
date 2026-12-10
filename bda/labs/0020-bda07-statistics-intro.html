@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<meta charset="utf-8"><title>빅데이터 7장 · 표본으로 학년 전체를 말하려면 (곡선·요약·흔들림·판정·크기)</title>
+<meta charset="utf-8"><title>빅데이터 7장 · 표본으로 학년 전체를 말하려면 (곡선·요약·변동·판정·크기)</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a6fa8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -140,7 +140,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">빅데이터 기초 · 통계 입문</span></nav>
 
 <p class="eyebrow">빅데이터 분석 7장 · 문서형 실험실</p>
-<h1>표본으로 학년 전체를 말하려면 — 곡선·요약·흔들림·판정·크기<small>학년 120명의 점수 곡선을 넓이로 읽고, 점수를 몇 개의 수로 접고, 표본의 평균이 얼마나 흔들리는지 재고, 그 흔들림을 잣대로 범주 둘의 관련(카이제곱)과 평균 둘의 차이(t 검정)를 판정한 뒤, 판정만으로는 알 수 없는 차이의 크기까지 확인합니다.</small></h1>
+<h1>표본으로 학년 전체를 말하려면 — 곡선·요약·변동·판정·크기<small>학년 120명의 점수 곡선을 넓이로 읽고, 점수를 몇 개의 수로 접고, 표본의 평균이 얼마나 흔들리는지 재고, 그 변동을 잣대로 범주 둘의 관련(카이제곱)과 평균 둘의 차이(t 검정)를 판정한 뒤, 판정만으로는 알 수 없는 차이의 크기까지 확인합니다.</small></h1>
 
 <div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 정규분포의 cdf·ppf, 평균·중앙값·표준편차·IQR과 이상치, 표본평균 400개의 표준오차, 분할표의 카이제곱·p·V, 독립표본 t·p·d와 표본이 클 때의 p입니다.">
   <b>[문제]</b> 6장에서 쓴 파일 <code>grade.csv</code> 를 다시 씁니다. 한 학년 <b>120명 전체(모집단)</b>의 점수표이고, 열은 학번 <code>id</code>·도시 <code>city</code>·하루 평균 공부 시간 <code>hours</code>·모의고사 점수 <code>score</code> 입니다. 이 편의 앞쪽(§1~§3)은 이 120명을 학년 전체로 보고 점수 열만 씁니다. 120명이 학년 전체이므로 이 안의 평균·표준편차는 표본에서 추정한 값이 아니라 학년을 있는 그대로 적은 값입니다. 뒤쪽(§4·§5)은 다른 두 자료입니다. 둘 다 더 큰 집단에서 뽑은 <b>표본</b>이고, 숫자표를 문제문에 함께 줍니다. 두 반은 서로 다른 학생들이라 짝이 없는 독립인 두 집단이며(같은 학생을 두 번 잰 자료가 아닙니다), 표의 점수는 학생 번호 순입니다.
@@ -156,7 +156,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <li>설문 표에서 성별과 운동 빈도가 관련 없다는 가설을 유의수준 0.05 로 검정하세요: 기대도수, 카이제곱 통계량, 자유도, p, 판정, 관련의 크기 V.</li>
     <li>서로 다른 학생인 두 반의 평균이 같다는 가설을 독립표본 t 검정(두 집단의 흩어짐이 같다는 가정)으로 검정하세요: 평균 차, t, 자유도, p, 판정, 효과크기 d. 이어서 두 집단의 평균 차가 1점, 표준편차가 둘 다 10, 집단마다 2000명이면 t·p·d 가 어떻게 되는지 쓰세요.</li>
   </ol>
-  <p style="font-size:.92rem">평균·표준편차·t·V·d 는 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 쓰고, p 는 소수 넷째 자리까지 쓰되 0.0001 보다 작으면 지수 꼴(<code>6.07e-05</code>)로 씁니다(0005 는 서술 문장에 <code>p &lt; 0.001</code> 을 병기하는 표기도 가르칩니다. 둘 다 유효하고, 시험에서는 문제가 지시한 표기를 따릅니다). 1~6장에서 정의한 낱말 — 평균·중앙값·표준편차·사분위수·히스토그램·모집단과 표본·시드 — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다.</p>
+  <p style="font-size:.92rem">평균·표준편차·t·V·d 는 소수 둘째 자리까지 <code>f"{x:.2f}"</code> 꼴로 쓰고, p 는 소수 넷째 자리까지 쓰되 0.0001 보다 작으면 지수 꼴(<code>6.07e-05</code>)로 씁니다(0005 는 서술 문장에 <code>p &lt; 0.001</code> 을 병기하는 표기도 가르칩니다. 둘 다 유효하고, 시험에서는 문제가 지시한 표기를 따릅니다). 1~6장에서 정의한 낱말 — 평균·중앙값·표준편차·사분위수·히스토그램·모집단과 표본·시드(seed) — 은 다시 풀지 않고 앞에서 본 뜻 그대로 씁니다.</p>
   <div class="fbrow"><button class="fb" id="togTb" type="button">파일 펼치기</button><button class="fb" id="dlCsv" type="button">내려받기 (grade.csv)</button></div>
   <div class="dtab" id="dtabBox" style="display:none">
     <div class="rowlab">grade.csv — 학년 전체 (<span class="qv-n"></span>줄, 학번 순)</div>
@@ -167,7 +167,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
-    <li>위 <b>내려받기</b> 단추로 <code>grade.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다. 설문 표와 두 반 점수는 코드 안에 숫자로 적혀 있어 따로 받을 파일이 없습니다.</li>
+    <li>위 <b>내려받기</b> 버튼으로 <code>grade.csv</code> 를 받아 코드를 돌릴 폴더에 둡니다. 설문 표와 두 반 점수는 코드 안에 숫자로 적혀 있어 따로 받을 파일이 없습니다.</li>
     <li>코드는 파일 하나 <code>stats7.py</code> 입니다(§8). 같은 폴더에서 터미널에 <code>python stats7.py</code> 를 입력해 돌립니다.</li>
     <li>라이브러리는 <code>pip install pandas numpy scipy</code> 로 설치합니다. <b>scipy 는 이 편에서 처음 쓰는 라이브러리</b>로, 확률분포(<code>scipy.stats</code>)와 검정 함수가 들어 있습니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, scipy 1.17.1 입니다.</li>
   </ol>
@@ -177,7 +177,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <ol>
     <li>확률분포 (probability distribution)·정규분포 (normal distribution)·모수 (parameter)·밀도·왜도 (skewness)·pdf·cdf·ppf·rvs — §1</li>
     <li>분산 (variance)·IQR·분위수 — §2</li>
-    <li>표본평균·복원추출·표준오차 (standard error, SE) — §3 에서 흔들림을 재고, 신뢰구간 (confidence interval) 으로 §7 에서 처음 물음을 닫습니다</li>
+    <li>표본평균·복원추출·표준오차 (standard error, SE) — §3 에서 변동을 재고, 신뢰구간 (confidence interval) 으로 §7 에서 처음 물음을 닫습니다</li>
     <li>분할표 (contingency table)·귀무가설 (null hypothesis)·대립가설·관측도수·기대도수·카이제곱 통계량·통계량·기각 (reject)·p값 (p-value)·유의수준·Cramér의 V — §4</li>
     <li>독립표본 t 검정·합동 표준편차 (pooled standard deviation)·등분산·t 통계량·양측 검정·모평균 — §5</li>
     <li>효과크기 (effect size)·코헨의 d — §6</li>
@@ -185,16 +185,16 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="note">이 편은 통계 입문이고, 깊이는 앞선 실험실이 맡습니다. 이 편 다음에 읽을 곳은 세 곳입니다. <a href="../../adp/labs/0005-chisq-lab.html">0005 카이제곱 실험실</a> — 분할표의 전제 확인과 시험 답안 서술까지. <a href="../../adp/labs/0007-ttest-lab.html">0007 t 검정 실험실</a> — 정규성·등분산 확인, 독립 대 대응, 웰치. <a href="../../adp/labs/0008-distribution-family.html">0008 분포의 계보</a> — 카이제곱·t 분포가 왜 그 모양인지와 자유도의 이유. 시험은 통계 40점·머신러닝 60점이고, 통계 파트의 검정 답안은 0005·0007 의 5단계 형식(가설·전제검정·통계량·판정·결론)으로 연습합니다. 이 편의 코드에는 전제검정 단계가 일부러 빠져 있으니 그 단계는 두 실험실에서 채웁니다.</div>
 </div>
 
-<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>모양 → 요약 → 흔들림 → 판정 → 크기</b> 다섯 칸입니다. 1장의 네 걸음(수집·정제·분석·전달) 가운데서는 모두 <b>분석</b>에 들고, §4~§5 는 분석 중에서도 가설을 숫자로 따져 보는 <b>검증</b>이며, §6 은 그 결과를 건널 때 함께 적는 숫자라 <b>전달</b>에 걸칩니다.
+<div class="smap"><b>이 편의 길</b> — 이 편의 뼈대는 <b>모양 → 요약 → 변동 → 판정 → 크기</b> 다섯 칸입니다. 1장의 네 걸음(수집·정제·분석·전달) 가운데서는 모두 <b>분석</b>에 들고, §4~§5 는 분석 중에서도 가설을 숫자로 따져 보는 <b>검증</b>이며, §6 은 그 결과를 건널 때 함께 적는 숫자라 <b>전달</b>에 걸칩니다.
   <div class="tbwrap"><table>
     <tr><th>절</th><th>하는 일</th><th>뼈대 칸 · 걸음 (걸침)</th></tr>
     <tr><td>§1 곡선</td><td class="l">점수의 모양을 곡선 하나로 말하고, 곡선의 높이·넓이·분위수를 읽기</td><td><b>모양</b> · 분석</td></tr>
     <tr><td>§2 요약</td><td class="l">점수를 가운데 둘·퍼짐 둘로 접고, 극단값과 n−1 의 이유 확인</td><td><b>요약</b> · 분석</td></tr>
-    <tr><td>§3 표본</td><td class="l">표본평균이 뽑을 때마다 흔들리는 폭(표준오차) 재기</td><td><b>흔들림</b> · 분석 → 검증의 바탕</td></tr>
+    <tr><td>§3 표본</td><td class="l">표본평균이 뽑을 때마다 흔들리는 폭(표준오차) 재기</td><td><b>변동</b> · 분석 → 검증의 바탕</td></tr>
     <tr><td>§4 범주</td><td class="l">분할표의 어긋남을 카이제곱과 p 로 판정하기</td><td><b>판정</b> · 분석(검증)</td></tr>
     <tr><td>§5 평균</td><td class="l">두 집단의 평균 차이를 t 와 p 로 판정하기</td><td><b>판정</b> · 분석(검증)</td></tr>
     <tr><td>§6 크기</td><td class="l">p 가 말하지 못하는 차이의 크기(V·d)를 함께 적기</td><td><b>크기</b> · 검증 · 전달 (걸침)</td></tr>
-    <tr><td>§7 착지</td><td class="l">처음 물음으로 돌아와 다섯 칸을 한 줄로 잇고, 신뢰구간으로 문장을 만들어 물음을 닫기</td><td>분석에서 전달까지 한 바퀴</td></tr>
+    <tr><td>§7 마무리</td><td class="l">처음 물음으로 돌아와 다섯 칸을 한 줄로 잇고, 신뢰구간으로 문장을 만들어 물음을 닫기</td><td>분석에서 전달까지 한 바퀴</td></tr>
     <tr><td>§8 답안</td><td class="l">코드와 출력, 요점</td><td>전 걸음</td></tr>
   </table></div>
 </div>
@@ -214,7 +214,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 </div>
 <p style="font-size:.94rem">그런데 높이만으로는 학생의 비율이 나오지 않습니다. 점수는 74.0, 74.01 처럼 끝없이 잘게 나뉘는 값이라, 정확히 한 점수에 해당하는 비율은 0 에 가깝고 의미가 없습니다. 비율은 <b>구간의 넓이</b> 로 말합니다. 곡선 아래 전체 넓이를 1 로 정해 두었으니, 구간 위의 곡선 아래 넓이가 그 구간에 속한 학생의 비율(= 확률)입니다. 곡선의 높이를 나타내는 말은 밀도입니다. 1점당 비율이라서 확률 자체가 아닙니다. 파이썬에서는 <code>scipy.stats</code> 의 정규분포 객체 <code>X = stats.norm(mu, sigma)</code> 하나가 아래 네 질문을 모두 받습니다.</p>
 <div class="tbwrap"><table class="gt">
-  <tr><th>손잡이</th><th class="l">묻는 것</th><th class="l">곡선 위에서는</th></tr>
+  <tr><th>메서드 (method)</th><th class="l">묻는 것</th><th class="l">곡선 위에서는</th></tr>
   <tr><td><code>X.pdf(x)</code><small>확률밀도함수 (probability density function)</small></td><td class="l">x 점에서 곡선의 높이는?</td><td class="l">높이 — 확률이 아니라 밀도</td></tr>
   <tr><td><code>X.cdf(x)</code><small>누적분포함수 (cumulative distribution function)</small></td><td class="l">점수가 x 이하일 확률은?</td><td class="l">x 의 왼쪽 넓이 = 높이를 −∞ 부터 x 까지 쌓은 것</td></tr>
   <tr><td><code>X.ppf(q)</code><small>분위수함수 (percent point function)</small></td><td class="l">왼쪽 넓이가 q 가 되는 점수는?</td><td class="l">cdf 를 거꾸로 읽은 것</td></tr>
@@ -277,7 +277,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <!-- ═══════════ §3 ═══════════ -->
 <h2><span class="step">3</span>막힘 — 표본으로 구한 평균은 뽑을 때마다 다릅니다. 얼마나 다른가요</h2>
-<p class="where">뼈대 칸 <b>흔들림</b> · 걸음 중 <b>분석</b>에서 <b>검증</b>으로 가는 다리 — 표본에서 구한 숫자에 붙는 흔들림의 폭을 재는 일입니다.</p>
+<p class="where">뼈대 칸 <b>변동</b> · 걸음 중 <b>분석</b>에서 <b>검증</b>으로 가는 다리 — 표본에서 구한 숫자에 붙는 변동의 폭을 재는 일입니다.</p>
 <p style="font-size:.94rem">이 학년의 평균은 <span class="qv-mean"></span> 입니다. 현실에서는 학년 전체를 모를 때가 많고, 학생 9명만 뽑아 평균을 냅니다. 9명을 다시 뽑으면 다른 9명이 나오고 평균도 다릅니다. 그러면 "9명의 평균이 70 이었다"는 말이 학년 평균에 대해 무엇을 알려 주는지 판단하려면, 표본평균이 뽑을 때마다 얼마나 달라지는지를 알아야 합니다. 120명 전체를 아는 이 실험실에서는 그것을 직접 잴 수 있습니다. 표본을 뽑아 평균 내는 일을 400번 되풀이하고, 얻은 <b>표본평균 400개</b>가 얼마나 흩어지는지 표준편차로 재면 됩니다. 이렇게 잰 <b>표본평균의 표준편차</b>에 붙이는 이름이 <b>표준오차 (standard error, SE)</b> 입니다. 낱말이 비슷해 헷갈리니 한 번 갈라 둡니다. <b>표준편차는 학생 한 명의 점수가 흩어진 폭이고, 표준오차는 표본평균이 흩어진 폭입니다.</b> 뽑을 때는 뽑은 학생을 다시 넣고 뽑는 <b>복원추출</b>로 합니다. 그래야 매번 뽑는 일이 서로 영향을 주지 않는 독립이 되기 때문입니다. 이 화면에는 표준오차가 세 가지로 나옵니다. 모두 "표본평균의 흩어짐"을 재려는 값이지만 만드는 방법이 다릅니다. 1) <b>직접 잰 SE</b> — 표본평균 400개의 표준편차(학년 전체를 아는 이 실험실에서만 가능한 확인 장치). 2) <b>이론 SE</b> — σ÷√n (σ 를 알 때). 3) <b>어림한 SE</b> — 표본 하나의 s÷√n (현실에서 실제로 쓰는 값). 400번 되풀이는 1)이 2)에 맞는지 눈으로 확인하는 일이고, 400 은 직접 잰 SE 자체가 약 ±3.5% 안에서 안정되는 횟수로 정했습니다.</p>
 <p style="font-size:.94rem"><b>여기서 이런 의문이 드실 겁니다.</b> "표본평균이 흔들리는 폭이라면 표준편차를 n 으로 나누면 되지 않나? 왜 하필 √n 인가?" 답은 두 단계입니다. 1) <b>독립인 값을 더하면 합쳐지는 것은 표준편차가 아니라 분산입니다.</b> 두 값의 합이 평균에서 벗어난 정도를 제곱해 펼치면 각자의 편차 제곱 둘에 서로의 편차를 곱한 항이 붙는데, 독립이면 한쪽이 위로 벗어날 때 다른 쪽은 위든 아래든 같은 확률이라 곱한 항이 평균적으로 0 이 됩니다. 그래서 학생 한 명의 분산이 σ² 이면 n 명의 합의 분산은 nσ² 이고 표준편차는 √n·σ 입니다. 2) 평균은 그 합을 n 으로 나눈 것이고, 분산은 제곱이라 n² 으로 나뉩니다. 평균의 분산은 nσ²÷n² = σ²÷n, 표준편차는 σ÷√n 입니다. n 으로 나누지 않고 √n 이 되는 까닭은 학생이 늘 때 합의 흩어짐이 n 배가 아니라 √n 배로만 늘기 때문입니다.</p>
 <div class="eq">
@@ -321,7 +321,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <math display="block"><mi>V</mi><mo>=</mo><msqrt><mfrac><msup><mi>χ</mi><mn>2</mn></msup><mrow><mi>N</mi><mo lspace="0.17em" rspace="0.17em">⋅</mo><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac></msqrt></math>
   <span class="note">N 은 전체 인원, k 는 표의 행 수와 열 수 중 작은 쪽입니다. 이 표는 k = 2 입니다. 분모 N(k−1) 은 χ² 가 가질 수 있는 가장 큰 값이라 V 는 0 에서 1 사이에 놓입니다.</span>
 </div>
-<div class="read"><b>무엇을 볼지</b> — 1) + − 단추로 칸의 숫자를 바꾸면(배수가 ×1 이면 1 씩, ×6 이면 6 씩 바뀝니다) 합계·기대도수·기여가 모두 따라 움직이고 χ²·p 가 달라지는지 2) <b>배수</b> 슬라이더로 모든 칸을 ×2, ×3 처럼 키우면(비율은 그대로) χ² 와 p 와 V 중 무엇이 바뀌고 무엇이 그대로인지 3) 오른쪽 곡선에서 χ² 가 문턱(α = 0.05 에 해당하는 값)을 넘을 때 꼬리 넓이 p 가 0.05 아래로 내려가는지 보세요. 기대도수가 5 보다 작은 칸이 전체 칸의 20% 를 넘으면 카이제곱 곡선과의 견줌이 어긋날 수 있다는 경고(전제)가 뜹니다. 한 행이나 한 열을 전부 0 으로 만드는 단추는 막혀 있습니다(기대도수가 0 이라 χ² 를 정의할 수 없습니다).</div>
+<div class="read"><b>무엇을 볼지</b> — 1) + − 버튼으로 칸의 숫자를 바꾸면(배수가 ×1 이면 1 씩, ×6 이면 6 씩 바뀝니다) 합계·기대도수·기여가 모두 따라 움직이고 χ²·p 가 달라지는지 2) <b>배수</b> 슬라이더로 모든 칸을 ×2, ×3 처럼 키우면(비율은 그대로) χ² 와 p 와 V 중 무엇이 바뀌고 무엇이 그대로인지 3) 오른쪽 곡선에서 χ² 가 임계값(α = 0.05 에 해당하는 값)을 넘을 때 꼬리 넓이 p 가 0.05 아래로 내려가는지 보세요. 기대도수가 5 보다 작은 칸이 전체 칸의 20% 를 넘으면 카이제곱 곡선과의 비교가 어긋날 수 있다는 경고(전제)가 뜹니다. 한 행이나 한 열을 전부 0 으로 만드는 버튼은 막혀 있습니다(기대도수가 0 이라 χ² 를 정의할 수 없습니다).</div>
 <div class="lab">
   <div class="labtitle">분할표의 칸을 움직이며 χ² 와 p 보기 — 원래 표는 설문 140명입니다</div>
   <div class="tbwrap"><div id="tab4wrap"></div></div>
@@ -329,7 +329,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="cmdrow"><button class="fb" id="rs4" type="button">원래 설문 표로</button></div>
   <div class="codebox" id="code4"></div>
   <canvas id="cv4"></canvas>
-  <div class="legend"><span><span class="dot" style="background:var(--gA)"></span>안 함</span><span><span class="dot" style="background:var(--gB)"></span>가끔</span><span><span class="dot" style="background:var(--gC)"></span>자주</span><span><span class="dot" style="background:var(--accent)"></span>χ² 곡선(자유도 df)</span><span><span class="dot" style="background:var(--warn)"></span>색칠 = p(곡선 전체 넓이 1 중의 몫이라 작으면 얇게 보입니다), 점선 = α 0.05 의 문턱</span></div>
+  <div class="legend"><span><span class="dot" style="background:var(--gA)"></span>안 함</span><span><span class="dot" style="background:var(--gB)"></span>가끔</span><span><span class="dot" style="background:var(--gC)"></span>자주</span><span><span class="dot" style="background:var(--accent)"></span>χ² 곡선(자유도 df)</span><span><span class="dot" style="background:var(--warn)"></span>색칠 = p(곡선 전체 넓이 1 중의 몫이라 작으면 얇게 보입니다), 점선 = α 0.05 의 임계값</span></div>
   <div class="readout" id="ro4"></div>
 </div>
 <p id="p4a" style="font-size:.94rem"></p>
@@ -344,7 +344,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <h2><span class="step">5</span>막힘 — 두 반의 평균 차이가 몇 점이면 "진짜 차이"일까요</h2>
 <p class="where">뼈대 칸 <b>판정</b> · 걸음 중 <b>분석</b>의 <b>검증</b> — 숫자인 열의 평균 둘이 다르다는 짐작을 따져 보는 일입니다.</p>
 <p style="font-size:.94rem">문제의 두 반은 같은 학교의 A반(기존 방식)과 B반(새 방식)에서 각각 12명을 뽑은 <b>표본</b>입니다. 가설은 §4 와 같은 꼴로 세웁니다. μ<sub>A</sub> 와 μ<sub>B</sub> 를 각 반이 속한 집단 전체의 평균(모평균)이라 하면, H₀ 은 "μ<sub>A</sub> = μ<sub>B</sub>, 두 집단의 평균은 같다", H₁ 은 "다르다"입니다. 두 표본의 평균은 A반 <span class="qv-mA"></span>점, B반 <span class="qv-mB0"></span>점이라 B반이 <span class="qv-diff0"></span>점 낮습니다. 그런데 §4 와 달리 이 숫자는 점수의 단위라서 "몇 점 차이면 큰 차이인가"를 말해 주지 않습니다. 필요한 것은 잣대입니다. 두 표본평균의 <b>차이가 뽑을 때마다 흔들리는 폭</b>, 곧 차이의 표준오차(§3 의 SE 가 평균 하나에서 평균 둘의 차이로 넓어진 것)이고, 관측한 차이가 그 잣대의 몇 개분인가가 판정의 숫자가 됩니다.</p>
-<p style="font-size:.94rem">잣대를 만드는 과정은 §3 과 같습니다. 두 반은 서로 다른 학생이라 독립이고, 독립인 값은 빼도 분산이 쌓이므로 차이의 분산은 두 평균의 분산 σ²÷n<sub>A</sub> 와 σ²÷n<sub>B</sub> 의 합입니다. σ 를 모르니 두 표본의 표준편차 s<sub>A</sub>, s<sub>B</sub> 를 하나로 합쳐 쓰는데, 이 합친 표준편차가 <b>합동 표준편차 (pooled standard deviation) s<sub>p</sub></b> 입니다. <b>여기에는 가정이 둘 들어 있습니다.</b> 1) 두 집단의 흩어짐이 같다는 <b>등분산 (equal variance)</b> 가정입니다. 흩어짐이 크게 다르면 합치면 안 되고, 그때는 두 집단의 표준편차를 따로 쓰는 웰치(Welch) t 검정으로 갑니다(0007 에서 두 방법을 나란히 견줍니다). 2) 각 반의 점수가 정규분포를 따른다는 가정입니다. 반이 12명뿐이면 중심극한정리에 기대기 어려워 이 모양 가정이 판정에 직접 쓰입니다. 이 두 반은 정규성 검정(§8 출력의 "5) 정규성" 줄)에서 문제가 없었고, 정규성을 따지는 방법은 0007 에서 다룹니다. 차이를 그 표준오차로 나눈 값이 <b>t 통계량</b> 입니다. 이름의 t 는 σ 를 모르고 s 로 대신했을 때의 통계량을 부르는 이름이고, 이 경우 곡선이 정규분포보다 꼬리가 조금 두꺼운 <b>t 분포</b>가 되어 모양이 자유도 n<sub>A</sub> + n<sub>B</sub> − 2 로 정해집니다. 두 반의 평균을 각각 따로 구해 쓰니 자유도가 둘 줄어든다고 읽으면 됩니다(1장에서 평균 하나를 쓰면 3−1 = 2 처럼 하나 줄던 것과 같은 이유이고, s<sub>p</sub> 에서 각 반에 n−1 을 곱하는 것도 평균을 하나씩 쓴 뒤의 자유도로 세기 때문입니다. 더 깊은 이유는 0008 의 t 분포 절). 정규분포와 얼마나 다른지는 아래 문턱 t 에서 숫자로 봅니다.</p>
+<p style="font-size:.94rem">잣대를 만드는 과정은 §3 과 같습니다. 두 반은 서로 다른 학생이라 독립이고, 독립인 값은 빼도 분산이 쌓이므로 차이의 분산은 두 평균의 분산 σ²÷n<sub>A</sub> 와 σ²÷n<sub>B</sub> 의 합입니다. σ 를 모르니 두 표본의 표준편차 s<sub>A</sub>, s<sub>B</sub> 를 하나로 합쳐 쓰는데, 이 합친 표준편차가 <b>합동 표준편차 (pooled standard deviation) s<sub>p</sub></b> 입니다. <b>여기에는 가정이 둘 들어 있습니다.</b> 1) 두 집단의 흩어짐이 같다는 <b>등분산 (equal variance)</b> 가정입니다. 흩어짐이 크게 다르면 합치면 안 되고, 그때는 두 집단의 표준편차를 따로 쓰는 웰치(Welch) t 검정으로 갑니다(0007 에서 두 방법을 나란히 견줍니다). 2) 각 반의 점수가 정규분포를 따른다는 가정입니다. 반이 12명뿐이면 중심극한정리에 기대기 어려워 이 모양 가정이 판정에 직접 쓰입니다. 이 두 반은 정규성 검정(§8 출력의 "5) 정규성" 줄)에서 문제가 없었고, 정규성을 따지는 방법은 0007 에서 다룹니다. 차이를 그 표준오차로 나눈 값이 <b>t 통계량</b> 입니다. 이름의 t 는 σ 를 모르고 s 로 대신했을 때의 통계량을 부르는 이름이고, 이 경우 곡선이 정규분포보다 꼬리가 조금 두꺼운 <b>t 분포</b>가 되어 모양이 자유도 n<sub>A</sub> + n<sub>B</sub> − 2 로 정해집니다. 두 반의 평균을 각각 따로 구해 쓰니 자유도가 둘 줄어든다고 읽으면 됩니다(1장에서 평균 하나를 쓰면 3−1 = 2 처럼 하나 줄던 것과 같은 이유이고, s<sub>p</sub> 에서 각 반에 n−1 을 곱하는 것도 평균을 하나씩 쓴 뒤의 자유도로 세기 때문입니다. 더 깊은 이유는 0008 의 t 분포 절). 정규분포와 얼마나 다른지는 아래 임계값 t 에서 숫자로 봅니다.</p>
 <div class="eq">
   <span class="eqlab">독립표본 t 통계량 (합동 표준편차 사용)</span>
   <math display="block"><mi>t</mi><mo>=</mo><mfrac>
@@ -357,7 +357,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <span class="note">x̄ 는 표본평균, s 는 n−1 로 나눈 표본 표준편차입니다. 분모가 평균 차이의 표준오차이고, 분자가 관측한 평균 차이입니다.</span>
 </div>
 <p style="font-size:.94rem">p 는 §4 와 같이 만들어집니다. 귀무가설이 참일 때 t 가 가지는 곡선(t 분포)에서, 관측한 t 보다 <b>바깥쪽</b>의 넓이입니다. 평균 차이가 "B 가 더 높은가"가 아니라 "다른가"를 묻는 가설이므로 +t 쪽과 −t 쪽의 두 꼬리를 모두 합합니다(<b>양측 검정</b>). 시험 지문이 "B 가 더 높은가"처럼 방향을 정해 주면 한쪽 꼬리만 쓰는 단측 검정이고, 방향이 맞을 때 p 는 양측 p 의 절반입니다. 이 편은 양측만 다루고 방향이 있는 경우는 0007 에서 이어 봅니다. 문제표의 B반 점수는 그대로 B반의 실제 점수입니다. 아래 실험에서만 그 점수에 같은 값을 더해 "새 방식이 모든 학생을 그만큼 올렸다면 판정이 어떻게 달라지는가"를 시험합니다. 이 더하는 값을 아래에서 <b>가산점</b>이라 부릅니다(앞 장에서 점수를 올려 주던 연산과 달리 여기서는 가정을 시험하는 장치입니다). 모든 학생에게 같은 점수를 더하면 평균 차이만 움직이고 두 반의 표준편차는 그대로입니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 1) 가산점을 올릴 때 평균 차이·t·p 가 함께 움직이고, 두 반의 표준편차 s<sub>A</sub>·s<sub>B</sub> 는 변하지 않는지(등분산 가정을 확인하는 줄입니다) 2) 아래 곡선에서 관측 t 가 바깥으로 갈수록 색칠된 꼬리(p)가 줄어드는지 3) p 가 0.05 아래로 내려가는 첫 가산점이 얼마인지(단추로 바로 갈 수 있습니다) 보세요. 아래 곡선의 점선은 자유도 22 에서 양쪽 합 0.05 가 되는 문턱 t 입니다. 자유도 22 는 12 + 12 − 2 로 자료가 정하는 값이라 슬라이더로 움직이지 않습니다.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 가산점을 올릴 때 평균 차이·t·p 가 함께 움직이고, 두 반의 표준편차 s<sub>A</sub>·s<sub>B</sub> 는 변하지 않는지(등분산 가정을 확인하는 줄입니다) 2) 아래 곡선에서 관측 t 가 바깥으로 갈수록 색칠된 꼬리(p)가 줄어드는지 3) p 가 0.05 아래로 내려가는 첫 가산점이 얼마인지(버튼으로 바로 갈 수 있습니다) 보세요. 아래 곡선의 점선은 자유도 22 에서 양쪽 합 0.05 가 되는 임계값 t 입니다. 자유도 22 는 12 + 12 − 2 로 자료가 정하는 값이라 슬라이더로 움직이지 않습니다.</div>
 <div class="lab">
   <div class="labtitle">B반 전원에게 가산점을 더하면 — 평균 차이·t·p 가 어떻게 움직이는가</div>
   <div class="ctrl"><label for="sB5">B반 가산점</label><input id="sB5" type="range" min="0" max="12" step="0.5" value="0"><output id="oB5"></output></div>
@@ -365,7 +365,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="codebox" id="code5"></div>
   <canvas id="cv5a"></canvas>
   <canvas id="cv5b"></canvas>
-  <div class="legend"><span><span class="dot" style="background:var(--gA)"></span>A반</span><span><span class="dot" style="background:var(--gB)"></span>B반(가산점 포함)</span><span><span class="dot" style="background:var(--accent)"></span>t 곡선</span><span><span class="dot" style="background:var(--warn)"></span>색칠 = p, 점선 = 문턱 t</span></div>
+  <div class="legend"><span><span class="dot" style="background:var(--gA)"></span>A반</span><span><span class="dot" style="background:var(--gB)"></span>B반(가산점 포함)</span><span><span class="dot" style="background:var(--accent)"></span>t 곡선</span><span><span class="dot" style="background:var(--warn)"></span>색칠 = p, 점선 = 임계값 t</span></div>
   <div class="readout" id="ro5"></div>
 </div>
 <p id="p5a" style="font-size:.94rem"></p>
@@ -383,10 +383,10 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <math display="block"><mi>d</mi><mo>=</mo><mfrac>
     <mrow><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mi>B</mi></msub><mo>−</mo><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mi>A</mi></msub></mrow>
     <msub><mi>s</mi><mi>p</mi></msub></mfrac></math>
-  <span class="note">t 와 닮았지만 분모에 n 이 없습니다. 그래서 표본을 늘려도 d 는 커지지 않고, 표본마다 달라지는 흔들림만 줄어듭니다. 아래 실험은 두 집단의 표준편차를 정확히 10 으로 놓은 이상적인 경우이고, 12명씩 같은 실제 표본에서는 d 자체도 꽤 흔들립니다.</span>
+  <span class="note">t 와 닮았지만 분모에 n 이 없습니다. 그래서 표본을 늘려도 d 는 커지지 않고, 표본마다 달라지는 변동만 줄어듭니다. 아래 실험은 두 집단의 표준편차를 정확히 10 으로 놓은 이상적인 경우이고, 12명씩 같은 실제 표본에서는 d 자체도 꽤 흔들립니다.</span>
 </div>
 <p id="p6pre" style="font-size:.94rem"></p>
-<div class="read"><b>무엇을 볼지</b> — 1) 평균 차이를 1점으로 두고 집단당 인원을 5명에서 5000명으로 올릴 때 p 는 어떻게 되고 d 와 두 곡선의 겹침은 어떻게 되는지 2) 인원을 5명으로 두고 평균 차이를 8점까지 올릴 때 d 는 커지는데 p 는 어떻게 되는지 3) 두 단추(작은 차이·큰 표본 / 큰 차이·작은 표본)로 두 극단을 바로 볼 수 있습니다. 두 곡선은 두 집단의 점수 분포(표준편차 10)이고, 겹친 부분은 두 곡선이 겹친 넓이로 차이가 없으면 100% 입니다. 아래 막대 "p 의 작음"은 −log10 p 입니다. p = 0.05 가 약 1.3, p = 0.001 이 3, p = 0.00000001 이 8 에 해당하고 8 을 넘으면 막대가 잘립니다.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 평균 차이를 1점으로 두고 집단당 인원을 5명에서 5000명으로 올릴 때 p 는 어떻게 되고 d 와 두 곡선의 겹침은 어떻게 되는지 2) 인원을 5명으로 두고 평균 차이를 8점까지 올릴 때 d 는 커지는데 p 는 어떻게 되는지 3) 두 버튼(작은 차이·큰 표본 / 큰 차이·작은 표본)로 두 극단을 바로 볼 수 있습니다. 두 곡선은 두 집단의 점수 분포(표준편차 10)이고, 겹친 부분은 두 곡선이 겹친 넓이로 차이가 없으면 100% 입니다. 아래 막대 "p 의 작음"은 −log10 p 입니다. p = 0.05 가 약 1.3, p = 0.001 이 3, p = 0.00000001 이 8 에 해당하고 8 을 넘으면 막대가 잘립니다.</div>
 <div class="lab">
   <div class="labtitle">평균 차이와 인원을 따로 움직이면 — p 와 효과크기 d 가 따로 움직입니다</div>
   <div class="ctrl"><label for="sD6">평균 차이 (점)</label><input id="sD6" type="range" min="0" max="10" step="0.5" value="1"><output id="oD6"></output></div>
@@ -403,15 +403,15 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 </div>
 
 <!-- ═══════════ §7 ═══════════ -->
-<h2><span class="step">7</span>착지 — 처음 물음으로 돌아와, 다섯 칸을 한 줄로 잇습니다</h2>
-<p class="where">걸음 중 <b>분석에서 전달까지 한 바퀴</b> — 모양(§1)·요약(§2)·흔들림(§3)·판정(§4·§5)·크기(§6)가 한 줄로 이어집니다.</p>
-<p style="font-size:.94rem">처음 물음은 "학생 몇 명만 보고 학년 전체를 말할 때, 그 말을 얼마나 믿을 수 있는가" 였습니다. §3 에서 표본평균이 흔들리는 폭(표준오차)은 잴 수 있게 되었지만 "학년 평균은 이 범위 안에 있다"는 문장은 아직 만들지 못했습니다. 표준오차는 표준편차이므로 표본평균 ± 1 SE 안에 학년 평균이 들어올 확률은 정규곡선의 넓이(§1)로 약 <span class="qv-p68"></span>% 뿐이고, ± 2 SE 로 넓히면 약 <span class="qv-p95"></span>% 입니다. 믿는 정도를 정하려면 폭을 이만큼 넓혀야 합니다. 다만 현실에서는 σ 를 모르고 표본 하나의 s 로 어림한 SE 를 쓰므로(§3), 2 대신 t 분포(§5)의 문턱 t(자유도 n−1)를 곱합니다. 이렇게 만든 구간이 <b>95% 신뢰구간 (confidence interval)</b> 입니다.</p>
+<h2><span class="step">7</span>마무리 — 처음 물음으로 돌아와, 다섯 칸을 한 줄로 잇습니다</h2>
+<p class="where">걸음 중 <b>분석에서 전달까지 한 바퀴</b> — 모양(§1)·요약(§2)·변동(§3)·판정(§4·§5)·크기(§6)가 한 줄로 이어집니다.</p>
+<p style="font-size:.94rem">처음 물음은 "학생 몇 명만 보고 학년 전체를 말할 때, 그 말을 얼마나 믿을 수 있는가" 였습니다. §3 에서 표본평균이 흔들리는 폭(표준오차)은 잴 수 있게 되었지만 "학년 평균은 이 범위 안에 있다"는 문장은 아직 만들지 못했습니다. 표준오차는 표준편차이므로 표본평균 ± 1 SE 안에 학년 평균이 들어올 확률은 정규곡선의 넓이(§1)로 약 <span class="qv-p68"></span>% 뿐이고, ± 2 SE 로 넓히면 약 <span class="qv-p95"></span>% 입니다. 믿는 정도를 정하려면 폭을 이만큼 넓혀야 합니다. 다만 현실에서는 σ 를 모르고 표본 하나의 s 로 어림한 SE 를 쓰므로(§3), 2 대신 t 분포(§5)의 임계값 t(자유도 n−1)를 곱합니다. 이렇게 만든 구간이 <b>95% 신뢰구간 (confidence interval)</b> 입니다.</p>
 <div class="eq">
   <span class="eqlab">학년 평균의 95% 신뢰구간 — 표본 하나로 만듭니다</span>
   <math display="block"><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>±</mo><msub><mi>t</mi><mrow><mn>0.05</mn><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo lspace="0.17em" rspace="0.17em">⋅</mo><mfrac><mi>s</mi><msqrt><mi>n</mi></msqrt></mfrac></math>
-  <span class="note">x̄ 는 표본평균, s÷√n 은 어림한 표준오차, t 는 자유도 n−1 인 t 곡선에서 양쪽 꼬리의 합이 0.05 가 되는 문턱(§5 의 점선과 같은 것)입니다. 95% 는 학년 평균이 이 구간 안에 있을 확률이 아니라, 같은 방식으로 표본을 뽑아 구간을 만드는 일을 되풀이할 때 구간이 학년 평균을 품는 비율입니다. 학년 평균은 하나로 정해져 있고 움직이는 것은 구간입니다. 또 95% 는 점수가 정규분포일 때의 약속입니다. 기운 분포에서는 n 이 작으면 실제 포함률이 이보다 낮고, n 이 커지면 95% 에 다가갑니다(아래 실험).</span>
+  <span class="note">x̄ 는 표본평균, s÷√n 은 어림한 표준오차, t 는 자유도 n−1 인 t 곡선에서 양쪽 꼬리의 합이 0.05 가 되는 임계값(§5 의 점선과 같은 것)입니다. 95% 는 학년 평균이 이 구간 안에 있을 확률이 아니라, 같은 방식으로 표본을 뽑아 구간을 만드는 일을 되풀이할 때 구간이 학년 평균을 품는 비율입니다. 학년 평균은 하나로 정해져 있고 움직이는 것은 구간입니다. 또 95% 는 점수가 정규분포일 때의 약속입니다. 기운 분포에서는 n 이 작으면 실제 포함률이 이보다 낮고, n 이 커지면 95% 에 다가갑니다(아래 실험).</span>
 </div>
-<div class="read"><b>무엇을 볼지</b> — 1) n 을 키울수록 구간의 폭이 좁아지는지 2) 작은 n 에서 문턱 t 가 정규곡선의 1.96 보다 얼마나 큰지 3) 세로 점선(학년 평균)을 놓친 빨간 구간이 30개 중 몇 개인지, 400개로 센 비율과 수만 번 센 실제 포함률(5번째 읽기값)이 95% 와 어떻게 다른지 보세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) n 을 키울수록 구간의 폭이 좁아지는지 2) 작은 n 에서 임계값 t 가 정규곡선의 1.96 보다 얼마나 큰지 3) 세로 점선(학년 평균)을 놓친 빨간 구간이 30개 중 몇 개인지, 400개로 센 비율과 수만 번 센 실제 포함률(5번째 읽기값)이 95% 와 어떻게 다른지 보세요.</div>
 <div class="lab">
   <div class="labtitle">표본 하나로 95% 신뢰구간을 만들어, 같은 일을 되풀이해 학년 평균을 품는지 세어 봅니다</div>
   <div class="ctrl"><label for="sN7">표본 크기 n</label><input id="sN7" type="range" min="4" max="100" step="1" value="9"><output id="oN7"></output></div>
@@ -421,14 +421,14 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="readout" id="ro7ci"></div>
 </div>
 <p style="font-size:.94rem">아래 표는 이 편에서 만든 숫자를 한자리에 모은 것입니다. 물음을 하나 고르면 그 물음에 답하는 줄이 강조되고, 그 숫자를 만든 절과 읽는 법이 나옵니다.</p>
-<div class="read"><b>무엇을 볼지</b> — 1) 각 물음에 어느 줄이 답하는지 2) 표의 숫자가 §3·§4·§5·§6·§7 의 위 실험에서 본 숫자와 같은지 3) 표본의 숫자 하나에는 표준오차만큼의 흔들림이 붙어 있고 판정은 그 흔들림에 비춰 차이를 재는 일이라는 줄이 보이는지 확인하세요.</div>
+<div class="read"><b>무엇을 볼지</b> — 1) 각 물음에 어느 줄이 답하는지 2) 표의 숫자가 §3·§4·§5·§6·§7 의 위 실험에서 본 숫자와 같은지 3) 표본의 숫자 하나에는 표준오차만큼의 변동이 붙어 있고 판정은 그 변동에 비춰 차이를 재는 일이라는 줄이 보이는지 확인하세요.</div>
 <div class="lab">
   <div class="labtitle">물음을 고르면 답하는 줄이 강조됩니다</div>
   <div class="cmdrow" id="qBtns7"></div>
   <div class="tbwrap"><table class="gt" id="tb7"></table></div>
   <div class="readout" id="ro7"></div>
 </div>
-<p style="font-size:.94rem">이것이 처음 물음의 줄입니다. 표본의 평균 하나를 말할 때는 숫자 하나가 아니라 <b>숫자와 흔들림의 폭(표준오차)</b>을 함께 말하고(§3), 그 폭을 믿는 정도로 바꾼 것이 신뢰구간입니다(위). 두 집단이 다르다는 말은 그 차이가 흔들림의 몇 배인가로 판정하고(§4·§5), 그 판정은 p 라는 확률로 적습니다. 마지막으로 p 는 크기를 말하지 못하므로 V 나 d 를 같이 적습니다(§6). §1 의 "넓이가 곧 확률"은 이 모든 계산의 바닥입니다. 신뢰구간의 문턱 t 와 §5 의 p 는 t 곡선의 넓이로, §4 의 p 는 χ² 곡선의 넓이로 읽습니다. §4·§5 의 두 표본은 학년 120명과 별개의 자료인데, 같은 도구를 학년 자료에 쓰는 일(예: 두 도시의 평균 점수 비교)도 이 순서대로 풀립니다. 끝으로 이 편의 코드에는 실기 답안 5단계 가운데 전제검정(정규성·등분산)이 빠져 있습니다. 시험 답안에서는 이 단계를 판정 앞에 넣어야 하고, 그 방법은 0005·0007 에서 채웁니다.</p>
+<p style="font-size:.94rem">이것이 처음 물음의 줄입니다. 표본의 평균 하나를 말할 때는 숫자 하나가 아니라 <b>숫자와 변동의 폭(표준오차)</b>을 함께 말하고(§3), 그 폭을 믿는 정도로 바꾼 것이 신뢰구간입니다(위). 두 집단이 다르다는 말은 그 차이가 변동의 몇 배인가로 판정하고(§4·§5), 그 판정은 p 라는 확률로 적습니다. 마지막으로 p 는 크기를 말하지 못하므로 V 나 d 를 같이 적습니다(§6). §1 의 "넓이가 곧 확률"은 이 모든 계산의 바닥입니다. 신뢰구간의 임계값 t 와 §5 의 p 는 t 곡선의 넓이로, §4 의 p 는 χ² 곡선의 넓이로 읽습니다. §4·§5 의 두 표본은 학년 120명과 별개의 자료인데, 같은 도구를 학년 자료에 쓰는 일(예: 두 도시의 평균 점수 비교)도 이 순서대로 풀립니다. 끝으로 이 편의 코드에는 실기 답안 5단계 가운데 전제검정(정규성·등분산)이 빠져 있습니다. 시험 답안에서는 이 단계를 판정 앞에 넣어야 하고, 그 방법은 0005·0007 에서 채웁니다.</p>
 <div class="concl" id="conclAll"></div>
 
 <!-- ═══════════ §8 ═══════════ -->
@@ -453,7 +453,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <tr><th>지점</th><th>이 자료에서 한 일</th><th>쓴 코드</th></tr>
   <tr><td><b>곡선</b></td><td id="sm1"></td><td><code>stats.norm · pdf · cdf · ppf</code></td></tr>
   <tr><td><b>요약</b></td><td id="sm2"></td><td><code>mean · median · std(ddof) · percentile</code></td></tr>
-  <tr><td><b>흔들림</b></td><td id="sm3"></td><td><code>lcg · 표본평균 400개 · np.std(ddof=1) · t.interval</code></td></tr>
+  <tr><td><b>변동</b></td><td id="sm3"></td><td><code>lcg · 표본평균 400개 · np.std(ddof=1) · t.interval</code></td></tr>
   <tr><td><b>판정(범주)</b></td><td id="sm4"></td><td><code>chi2_contingency</code></td></tr>
   <tr><td><b>판정(평균)</b></td><td id="sm5"></td><td><code>ttest_ind</code></td></tr>
   <tr><td><b>크기</b></td><td id="sm6"></td><td><code>Cramér V · 코헨의 d · ttest_ind_from_stats</code></td></tr>
@@ -463,12 +463,12 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <ol style="margin:.4rem 0 0;padding-left:1.2rem">
     <li>정규분포는 μ 와 σ 로 정해집니다. 곡선의 <b>높이</b>(pdf)는 밀도이고 <b>확률은 넓이</b>입니다. cdf(x)는 x 왼쪽 넓이, ppf(q)는 cdf 의 거꾸로입니다. 곡선은 자료의 모양을 어림한 모형이라 실제 비율과 어긋날 수 있습니다.</li>
     <li>평균·표준편차는 모든 값을 써서 극단값을 따라 계속 움직이고, 중앙값·IQR 은 순서만 써서 순서가 바뀌지 않는 한 멈춥니다(극단값이 가운데를 넘어가 순서가 바뀌면 이들도 움직입니다). 표본으로 전체의 분산을 어림할 때는 n−1 로 나눕니다(n 으로 나누면 평균적으로 (n−1)÷n 배로 작게 어림합니다).</li>
-    <li><b>표준오차 = 표본평균의 표준편차 = σ÷√n</b>(σ 를 모르면 s÷√n). 표준편차는 한 명의 흩어짐, 표준오차는 평균의 흩어짐입니다. n 을 4배로 하면 절반이 됩니다. 95% 신뢰구간 = 표본평균 ± t × s÷√n (t 는 자유도 n−1 의 문턱). 95% 는 구간을 되풀이해 만들 때 학년 평균을 품는 비율입니다.</li>
+    <li><b>표준오차 = 표본평균의 표준편차 = σ÷√n</b>(σ 를 모르면 s÷√n). 표준편차는 한 명의 흩어짐, 표준오차는 평균의 흩어짐입니다. n 을 4배로 하면 절반이 됩니다. 95% 신뢰구간 = 표본평균 ± t × s÷√n (t 는 자유도 n−1 의 임계값). 95% 는 구간을 되풀이해 만들 때 학년 평균을 품는 비율입니다.</li>
     <li>가설검정 틀: H₀(차이·관련 없음)을 참이라 놓고 → 검정통계량(χ²·t) → 그 통계량의 곡선에서 꼬리 넓이 = <b>p</b> → p &lt; α(보통 0.05)면 기각. p 는 H₀ 이 참일 확률이 아닙니다. 기각하지 못한다고 같다는 증명이 아닙니다.</li>
-    <li>카이제곱: E = 행합×열합÷전체, χ² = ∑(O−E)²÷E, 자유도 (행−1)(열−1), 기대도수 5 미만 칸이 많으면 곡선과의 견줌이 어긋납니다. 크기는 V = √(χ²÷(N(k−1))).</li>
+    <li>카이제곱: E = 행합×열합÷전체, χ² = ∑(O−E)²÷E, 자유도 (행−1)(열−1), 기대도수 5 미만 칸이 많으면 곡선과의 비교가 어긋납니다. 크기는 V = √(χ²÷(N(k−1))).</li>
     <li>독립표본 t: t = (평균 차이) ÷ (s<sub>p</sub>√(1/n<sub>A</sub>+1/n<sub>B</sub>)), 자유도 n<sub>A</sub>+n<sub>B</sub>−2, 등분산·정규성 가정이 들어 있고 등분산이 깨지면 웰치. 양측 p 는 양쪽 꼬리의 합. 서로 다른 학생이면 독립 t, 같은 학생을 두 번 잰 것이면 대응 t 이고 둘은 결론을 뒤집을 수 있습니다.</li>
     <li><b>p 는 크기를 말하지 않습니다.</b> 표본이 크면 작은 차이도 p &lt; 0.05 가 되고, 표본이 작으면 큰 차이도 p 가 큽니다. 코헨의 d = 평균 차이 ÷ s<sub>p</sub> 를 함께 적습니다(0.2 작음·0.5 중간·0.8 큼은 관행).</li>
-    <li>제출 답은 평균·표준편차·t·V·d 를 <code>f"{x:.2f}"</code>, p 를 소수 넷째 자리(0.0001 미만은 지수 꼴)로 씁니다. 라이브러리 버전과 표본 뽑기 숫자는 환경값이라 암기하지 않습니다.</li>
+    <li>제출 답은 평균·표준편차·t·V·d 를 <code>f"{x:.2f}"</code>, p 를 소수 넷째 자리(0.0001 미만은 지수 꼴)로 씁니다. 라이브러리 버전과 표본 뽑기 숫자는 환경에 따라 달라지는 값이라 암기하지 않습니다.</li>
   </ol>
 </div>
 
@@ -581,8 +581,8 @@ function niceTicks(lo,hi,target){var span=hi-lo,e=Math.pow(10,Math.floor(Math.lo
   var t=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)t.push(Math.round(v/step*1e6)/1e6*step);return {ticks:t,step:step};}
 /*ENGINE_END*/
 
-var PY_CODE="import numpy as np\nimport pandas as pd\nfrom scipy import stats\n\ndef f2(x):                      # 평균·표준편차·t·V·d 의 제출 표기: 소수 둘째 자리\n    return f\"{x:.2f}\"\n\ndef fp(p):                      # p 의 제출 표기: 소수 넷째 자리, 0.0001 미만은 지수 꼴\n    return f\"{p:.4f}\" if p >= 1e-4 else f\"{p:.2e}\"\n\ndef lcg(seed):\n    \"\"\"같은 시드에서 같은 수열을 내는 난수 발생기(박-밀러).\"\"\"\n    r = seed\n    while True:\n        r = (r * 48271) % 2147483647\n        yield r\n\ndf = pd.read_csv(\"grade.csv\")                    # 학년 전체 120명\nscore = df[\"score\"].to_numpy()\nN = len(score)\nmu, sigma = score.mean(), score.std(ddof=0)      # 120명이 전체이므로 n 으로 나눈다\nprint(\"0) shape\", df.shape, \"평균\", f2(mu), \"σ\", f2(sigma), \"n-1 로 나눈 표준편차\", f2(score.std(ddof=1)))\n\n# ── §1 곡선: pdf·cdf·ppf·rvs ─────────────────────────────────\nX = stats.norm(mu, sigma)\nprint(\"1) cdf(70)\", f\"{X.cdf(70):.4f}\", \"실제 70점 이하\", f\"{(score <= 70).mean():.4f}\")\nprint(\"1) ppf(0.75)\", f2(X.ppf(0.75)), \"실제 75% 지점\", f2(np.percentile(score, 75)))\ngap = max(abs(X.cdf(c) - (score <= c).mean()) for c in range(30, 101))\nprint(\"1) 곡선과 실제 비율의 최대 차이\", f\"{gap:.4f}\")\nprint(\"1) pdf(μ)\", f\"{X.pdf(mu):.4f}\", \"X.rvs(5, random_state=0)\", np.round(X.rvs(5, random_state=0), 2).tolist())\nprint(\"1) 정규성 샤피로-윌크 p\", fp(stats.shapiro(score).pvalue), \"왜도\", f2(stats.skew(score)))\ng = lcg(12345)\nfor _ in range(3):\n    next(g)\nprint(\"1) 수열 u 를 ppf 에 넣어 뽑은 5개\", [round(float(X.ppf(next(g) / 2147483647)), 2) for _ in range(5)])\n\n# ── §2 요약: 가운데 둘·퍼짐 둘, 그리고 n−1 ──────────────────────\ndef summary(x):\n    q1, q3 = np.percentile(x, [25, 75])\n    return dict(평균=x.mean(), 중앙값=np.median(x), 표준편차=x.std(ddof=0), IQR=q3 - q1)\n\nprint(\"2) 파일의 값\", {k: f2(v) for k, v in summary(score).items()})\nfor o in (0, 85):                                  # 24번 학생(0 부터 세어 23번 자리)을 0 점·85 점으로\n    now = score.copy()\n    now[23] = o\n    print(f\"2) 24번 {o} 점\", {k: f2(v) for k, v in summary(now).items()})\nprint(\"2) n 으로 나눈 표준편차\", f2(score.std(ddof=0)), \"n−1 로 나눈\", f2(score.std(ddof=1)))\n\ndef var_means(n, m=2000):\n    g = lcg(12345 + 104729 * n)\n    for _ in range(5):\n        next(g)\n    v0 = v1 = 0.0\n    for _ in range(m):\n        s = np.array([score[next(g) % N] for _ in range(n)])\n        v0 += s.var(ddof=0)\n        v1 += s.var(ddof=1)\n    return v0 / m, v1 / m\n\nfor n in (2, 5, 30):\n    a, b = var_means(n)\n    print(f\"2) n={n:<2} n 으로 나눈 분산의 평균 {a:.2f} n−1 로 나눈 {b:.2f} 학년 분산 {sigma ** 2:.2f} (n−1)/n={(n - 1) / n:.3f}\")\n\n# ── §3 표본의 흔들림: 표준오차 ────────────────────────────────\ndef sample_means(n, m=400):\n    g = lcg(48271 + 7919 * n)\n    for _ in range(5):\n        next(g)\n    out, first, samples = [], None, []\n    for j in range(m):\n        s = np.array([score[next(g) % N] for _ in range(n)])\n        if j == 0:\n            first = s\n        samples.append(s)\n        out.append(s.mean())\n    return np.array(out), first, samples\n\nfor n in (9, 36):\n    ms, first, samples = sample_means(n)\n    print(f\"3) n={n:<2} 표본평균 400개의 표준편차 {f2(ms.std(ddof=1))} σ/√n {f2(sigma / np.sqrt(n))}\"\n          f\" | 첫 표본 평균 {f2(first.mean())} s/√n {f2(first.std(ddof=1) / np.sqrt(n))}\")\n    lo, hi = stats.t.interval(0.95, n - 1, loc=first.mean(), scale=first.std(ddof=1) / np.sqrt(n))\n    hit = sum(abs(s.mean() - mu) <= stats.t.ppf(0.975, n - 1) * s.std(ddof=1) / np.sqrt(n) for s in samples)\n    print(f\"3) n={n:<2} 첫 표본의 95% 신뢰구간 [{f2(lo)}, {f2(hi)}] | 400개 표본 중 학년 평균을 품은 구간 {hit}개\")\n\n# ── §4 범주 둘: 분할표와 카이제곱 ─────────────────────────────\ntab = np.array([[18, 30, 22],        # 남: 안 함·가끔·자주\n                [34, 26, 10]])       # 여\nchi2, p, dof, E = stats.chi2_contingency(tab)\nV = np.sqrt(chi2 / (tab.sum() * (min(tab.shape) - 1)))\nprint(\"4) 기대도수\", E.round(1).tolist(), \"5 미만 칸\", int((E < 5).sum()))\nprint(\"4) χ²\", f2(chi2), \"자유도\", dof, \"p\", fp(p), \"V\", f2(V), \"| 문턱(0.05)\", f2(stats.chi2.isf(0.05, dof)))\nchi3, p3, _, _ = stats.chi2_contingency(tab * 3)\nprint(\"4) 모든 칸 ×3:\", \"χ²\", f2(chi3), \"p\", fp(p3), \"V\", f2(np.sqrt(chi3 / ((tab * 3).sum() * (min(tab.shape) - 1)))))\n\n# ── §5 평균 둘: 독립표본 t 검정 ───────────────────────────────\na = np.array([86, 88, 81, 75, 90, 72, 91, 94, 78, 84, 83, 80])     # A반(기존) — 서로 다른 학생, 학생 번호 순\nb = np.array([76, 88, 80, 73, 82, 92, 78, 86, 85, 70, 90, 83])     # B반(새 방식) — 서로 다른 학생, 학생 번호 순\n\ndef cohen_d(x, y):\n    sp = np.sqrt(((len(x) - 1) * x.var(ddof=1) + (len(y) - 1) * y.var(ddof=1)) / (len(x) + len(y) - 2))\n    return (y.mean() - x.mean()) / sp\n\nt, p = stats.ttest_ind(b, a)                    # B − A, 기본: 등분산 가정(합동 표준편차)\nprint(\"5) 평균 A\", f2(a.mean()), \"B\", f2(b.mean()), \"차이\", f2(b.mean() - a.mean()), \"t\", f2(t), \"자유도\", len(a) + len(b) - 2,\n      \"p\", fp(p), \"d\", f2(cohen_d(a, b)))\nprint(\"5) 정규성 샤피로 p A\", fp(stats.shapiro(a).pvalue), \"B\", fp(stats.shapiro(b).pvalue))\ntr = stats.ttest_rel(np.sort(b), np.sort(a))     # 가정: 같은 12명이고 낮은 점수끼리 짝이라면(대응표본)\nprint(\"5) 대응표본이라면(가정):\", \"t\", f2(tr.statistic), \"p\", fp(tr.pvalue))\nfor bonus in (3, 7.5):\n    t2, p2 = stats.ttest_ind(b + bonus, a)\n    print(f\"5) B반에 +{bonus}점:\", \"t\", f2(t2), \"p\", fp(p2), \"d\", f2(cohen_d(a, b + bonus)))\n\n# ── §6 p 는 크기를 말하지 않는다 ─────────────────────────────\nfor diff, n in ((1, 2000), (8, 5)):\n    r = stats.ttest_ind_from_stats(70 + diff, 10, n, 70, 10, n)      # 평균·표준편차·인원만 있을 때\n    print(f\"6) 평균 차이 {diff}점 집단당 {n}명:\", \"t\", f2(r.statistic), \"p\", fp(r.pvalue), \"d\", f2(diff / 10))\n";
-var PY_OUT="0) shape (120, 4) 평균 74.02 σ 10.83 n-1 로 나눈 표준편차 10.88\n1) cdf(70) 0.3554 실제 70점 이하 0.3250\n1) ppf(0.75) 81.32 실제 75% 지점 82.00\n1) 곡선과 실제 비율의 최대 차이 0.1161\n1) pdf(μ) 0.0368 X.rvs(5, random_state=0) [93.13, 78.35, 84.62, 98.29, 94.25]\n1) 정규성 샤피로-윌크 p 1.82e-05 왜도 -0.89\n1) 수열 u 를 ppf 에 넣어 뽑은 5개 [90.97, 71.64, 80.34, 70.61, 71.65]\n2) 파일의 값 {'평균': '74.02', '중앙값': '77.00', '표준편차': '10.83', 'IQR': '15.00'}\n2) 24번 0 점 {'평균': '73.74', '중앙값': '77.00', '표준편차': '12.20', 'IQR': '15.00'}\n2) 24번 85 점 {'평균': '74.45', '중앙값': '77.50', '표준편차': '10.21', 'IQR': '14.25'}\n2) n 으로 나눈 표준편차 10.83 n−1 로 나눈 10.88\n2) n=2  n 으로 나눈 분산의 평균 58.45 n−1 로 나눈 116.91 학년 분산 117.35 (n−1)/n=0.500\n2) n=5  n 으로 나눈 분산의 평균 96.46 n−1 로 나눈 120.57 학년 분산 117.35 (n−1)/n=0.800\n2) n=30 n 으로 나눈 분산의 평균 112.82 n−1 로 나눈 116.71 학년 분산 117.35 (n−1)/n=0.967\n3) n=9  표본평균 400개의 표준편차 3.59 σ/√n 3.61 | 첫 표본 평균 73.11 s/√n 2.39\n3) n=9  첫 표본의 95% 신뢰구간 [67.59, 78.63] | 400개 표본 중 학년 평균을 품은 구간 371개\n3) n=36 표본평균 400개의 표준편차 1.79 σ/√n 1.81 | 첫 표본 평균 74.89 s/√n 1.78\n3) n=36 첫 표본의 95% 신뢰구간 [71.27, 78.51] | 400개 표본 중 학년 평균을 품은 구간 374개\n3) n=4   95% 구간이 학년 평균을 품은 비율 (2만 번) 89.4%\n3) n=9   95% 구간이 학년 평균을 품은 비율 (2만 번) 93.3%\n3) n=36  95% 구간이 학년 평균을 품은 비율 (2만 번) 94.5%\n3) n=100 95% 구간이 학년 평균을 품은 비율 (2만 번) 94.8%\n4) 기대도수 [[26.0, 28.0, 16.0], [26.0, 28.0, 16.0]] 5 미만 칸 0\n4) χ² 9.71 자유도 2 p 0.0078 V 0.26 | 문턱(0.05) 5.99\n4) 모든 칸 ×3: χ² 29.13 p 4.73e-07 V 0.26\n5) 평균 A 83.50 B 81.92 차이 -1.58 t -0.58 자유도 22 p 0.5702 d -0.24\n5) 정규성 샤피로 p A 0.9959 B 0.9785\n5) 대응표본이라면(가정): t -10.65 p 3.92e-07\n5) B반에 +3점: t 0.52 p 0.6112 d 0.21\n5) B반에 +7.5점: t 2.15 p 0.0425 d 0.88\n6) 평균 차이 1점 집단당 2000명: t 3.16 p 0.0016 d 0.10\n6) 평균 차이 8점 집단당 5명: t 1.26 p 0.2415 d 0.80";
+var PY_CODE="import numpy as np\nimport pandas as pd\nfrom scipy import stats\n\ndef f2(x):                      # 평균·표준편차·t·V·d 의 제출 표기: 소수 둘째 자리\n    return f\"{x:.2f}\"\n\ndef fp(p):                      # p 의 제출 표기: 소수 넷째 자리, 0.0001 미만은 지수 꼴\n    return f\"{p:.4f}\" if p >= 1e-4 else f\"{p:.2e}\"\n\ndef lcg(seed):\n    \"\"\"같은 시드에서 같은 수열을 내는 난수 발생기(박-밀러).\"\"\"\n    r = seed\n    while True:\n        r = (r * 48271) % 2147483647\n        yield r\n\ndf = pd.read_csv(\"grade.csv\")                    # 학년 전체 120명\nscore = df[\"score\"].to_numpy()\nN = len(score)\nmu, sigma = score.mean(), score.std(ddof=0)      # 120명이 전체이므로 n 으로 나눈다\nprint(\"0) shape\", df.shape, \"평균\", f2(mu), \"σ\", f2(sigma), \"n-1 로 나눈 표준편차\", f2(score.std(ddof=1)))\n\n# ── §1 곡선: pdf·cdf·ppf·rvs ─────────────────────────────────\nX = stats.norm(mu, sigma)\nprint(\"1) cdf(70)\", f\"{X.cdf(70):.4f}\", \"실제 70점 이하\", f\"{(score <= 70).mean():.4f}\")\nprint(\"1) ppf(0.75)\", f2(X.ppf(0.75)), \"실제 75% 지점\", f2(np.percentile(score, 75)))\ngap = max(abs(X.cdf(c) - (score <= c).mean()) for c in range(30, 101))\nprint(\"1) 곡선과 실제 비율의 최대 차이\", f\"{gap:.4f}\")\nprint(\"1) pdf(μ)\", f\"{X.pdf(mu):.4f}\", \"X.rvs(5, random_state=0)\", np.round(X.rvs(5, random_state=0), 2).tolist())\nprint(\"1) 정규성 샤피로-윌크 p\", fp(stats.shapiro(score).pvalue), \"왜도\", f2(stats.skew(score)))\ng = lcg(12345)\nfor _ in range(3):\n    next(g)\nprint(\"1) 수열 u 를 ppf 에 넣어 뽑은 5개\", [round(float(X.ppf(next(g) / 2147483647)), 2) for _ in range(5)])\n\n# ── §2 요약: 가운데 둘·퍼짐 둘, 그리고 n−1 ──────────────────────\ndef summary(x):\n    q1, q3 = np.percentile(x, [25, 75])\n    return dict(평균=x.mean(), 중앙값=np.median(x), 표준편차=x.std(ddof=0), IQR=q3 - q1)\n\nprint(\"2) 파일의 값\", {k: f2(v) for k, v in summary(score).items()})\nfor o in (0, 85):                                  # 24번 학생(0 부터 세어 23번 자리)을 0 점·85 점으로\n    now = score.copy()\n    now[23] = o\n    print(f\"2) 24번 {o} 점\", {k: f2(v) for k, v in summary(now).items()})\nprint(\"2) n 으로 나눈 표준편차\", f2(score.std(ddof=0)), \"n−1 로 나눈\", f2(score.std(ddof=1)))\n\ndef var_means(n, m=2000):\n    g = lcg(12345 + 104729 * n)\n    for _ in range(5):\n        next(g)\n    v0 = v1 = 0.0\n    for _ in range(m):\n        s = np.array([score[next(g) % N] for _ in range(n)])\n        v0 += s.var(ddof=0)\n        v1 += s.var(ddof=1)\n    return v0 / m, v1 / m\n\nfor n in (2, 5, 30):\n    a, b = var_means(n)\n    print(f\"2) n={n:<2} n 으로 나눈 분산의 평균 {a:.2f} n−1 로 나눈 {b:.2f} 학년 분산 {sigma ** 2:.2f} (n−1)/n={(n - 1) / n:.3f}\")\n\n# ── §3 표본의 변동: 표준오차 ────────────────────────────────\ndef sample_means(n, m=400):\n    g = lcg(48271 + 7919 * n)\n    for _ in range(5):\n        next(g)\n    out, first, samples = [], None, []\n    for j in range(m):\n        s = np.array([score[next(g) % N] for _ in range(n)])\n        if j == 0:\n            first = s\n        samples.append(s)\n        out.append(s.mean())\n    return np.array(out), first, samples\n\nfor n in (9, 36):\n    ms, first, samples = sample_means(n)\n    print(f\"3) n={n:<2} 표본평균 400개의 표준편차 {f2(ms.std(ddof=1))} σ/√n {f2(sigma / np.sqrt(n))}\"\n          f\" | 첫 표본 평균 {f2(first.mean())} s/√n {f2(first.std(ddof=1) / np.sqrt(n))}\")\n    lo, hi = stats.t.interval(0.95, n - 1, loc=first.mean(), scale=first.std(ddof=1) / np.sqrt(n))\n    hit = sum(abs(s.mean() - mu) <= stats.t.ppf(0.975, n - 1) * s.std(ddof=1) / np.sqrt(n) for s in samples)\n    print(f\"3) n={n:<2} 첫 표본의 95% 신뢰구간 [{f2(lo)}, {f2(hi)}] | 400개 표본 중 학년 평균을 품은 구간 {hit}개\")\n\n# ── §4 범주 둘: 분할표와 카이제곱 ─────────────────────────────\ntab = np.array([[18, 30, 22],        # 남: 안 함·가끔·자주\n                [34, 26, 10]])       # 여\nchi2, p, dof, E = stats.chi2_contingency(tab)\nV = np.sqrt(chi2 / (tab.sum() * (min(tab.shape) - 1)))\nprint(\"4) 기대도수\", E.round(1).tolist(), \"5 미만 칸\", int((E < 5).sum()))\nprint(\"4) χ²\", f2(chi2), \"자유도\", dof, \"p\", fp(p), \"V\", f2(V), \"| 임계값(0.05)\", f2(stats.chi2.isf(0.05, dof)))\nchi3, p3, _, _ = stats.chi2_contingency(tab * 3)\nprint(\"4) 모든 칸 ×3:\", \"χ²\", f2(chi3), \"p\", fp(p3), \"V\", f2(np.sqrt(chi3 / ((tab * 3).sum() * (min(tab.shape) - 1)))))\n\n# ── §5 평균 둘: 독립표본 t 검정 ───────────────────────────────\na = np.array([86, 88, 81, 75, 90, 72, 91, 94, 78, 84, 83, 80])     # A반(기존) — 서로 다른 학생, 학생 번호 순\nb = np.array([76, 88, 80, 73, 82, 92, 78, 86, 85, 70, 90, 83])     # B반(새 방식) — 서로 다른 학생, 학생 번호 순\n\ndef cohen_d(x, y):\n    sp = np.sqrt(((len(x) - 1) * x.var(ddof=1) + (len(y) - 1) * y.var(ddof=1)) / (len(x) + len(y) - 2))\n    return (y.mean() - x.mean()) / sp\n\nt, p = stats.ttest_ind(b, a)                    # B − A, 기본: 등분산 가정(합동 표준편차)\nprint(\"5) 평균 A\", f2(a.mean()), \"B\", f2(b.mean()), \"차이\", f2(b.mean() - a.mean()), \"t\", f2(t), \"자유도\", len(a) + len(b) - 2,\n      \"p\", fp(p), \"d\", f2(cohen_d(a, b)))\nprint(\"5) 정규성 샤피로 p A\", fp(stats.shapiro(a).pvalue), \"B\", fp(stats.shapiro(b).pvalue))\ntr = stats.ttest_rel(np.sort(b), np.sort(a))     # 가정: 같은 12명이고 낮은 점수끼리 짝이라면(대응표본)\nprint(\"5) 대응표본이라면(가정):\", \"t\", f2(tr.statistic), \"p\", fp(tr.pvalue))\nfor bonus in (3, 7.5):\n    t2, p2 = stats.ttest_ind(b + bonus, a)\n    print(f\"5) B반에 +{bonus}점:\", \"t\", f2(t2), \"p\", fp(p2), \"d\", f2(cohen_d(a, b + bonus)))\n\n# ── §6 p 는 크기를 말하지 않는다 ─────────────────────────────\nfor diff, n in ((1, 2000), (8, 5)):\n    r = stats.ttest_ind_from_stats(70 + diff, 10, n, 70, 10, n)      # 평균·표준편차·인원만 있을 때\n    print(f\"6) 평균 차이 {diff}점 집단당 {n}명:\", \"t\", f2(r.statistic), \"p\", fp(r.pvalue), \"d\", f2(diff / 10))\n";
+var PY_OUT="0) shape (120, 4) 평균 74.02 σ 10.83 n-1 로 나눈 표준편차 10.88\n1) cdf(70) 0.3554 실제 70점 이하 0.3250\n1) ppf(0.75) 81.32 실제 75% 지점 82.00\n1) 곡선과 실제 비율의 최대 차이 0.1161\n1) pdf(μ) 0.0368 X.rvs(5, random_state=0) [93.13, 78.35, 84.62, 98.29, 94.25]\n1) 정규성 샤피로-윌크 p 1.82e-05 왜도 -0.89\n1) 수열 u 를 ppf 에 넣어 뽑은 5개 [90.97, 71.64, 80.34, 70.61, 71.65]\n2) 파일의 값 {'평균': '74.02', '중앙값': '77.00', '표준편차': '10.83', 'IQR': '15.00'}\n2) 24번 0 점 {'평균': '73.74', '중앙값': '77.00', '표준편차': '12.20', 'IQR': '15.00'}\n2) 24번 85 점 {'평균': '74.45', '중앙값': '77.50', '표준편차': '10.21', 'IQR': '14.25'}\n2) n 으로 나눈 표준편차 10.83 n−1 로 나눈 10.88\n2) n=2  n 으로 나눈 분산의 평균 58.45 n−1 로 나눈 116.91 학년 분산 117.35 (n−1)/n=0.500\n2) n=5  n 으로 나눈 분산의 평균 96.46 n−1 로 나눈 120.57 학년 분산 117.35 (n−1)/n=0.800\n2) n=30 n 으로 나눈 분산의 평균 112.82 n−1 로 나눈 116.71 학년 분산 117.35 (n−1)/n=0.967\n3) n=9  표본평균 400개의 표준편차 3.59 σ/√n 3.61 | 첫 표본 평균 73.11 s/√n 2.39\n3) n=9  첫 표본의 95% 신뢰구간 [67.59, 78.63] | 400개 표본 중 학년 평균을 품은 구간 371개\n3) n=36 표본평균 400개의 표준편차 1.79 σ/√n 1.81 | 첫 표본 평균 74.89 s/√n 1.78\n3) n=36 첫 표본의 95% 신뢰구간 [71.27, 78.51] | 400개 표본 중 학년 평균을 품은 구간 374개\n3) n=4   95% 구간이 학년 평균을 품은 비율 (2만 번) 89.4%\n3) n=9   95% 구간이 학년 평균을 품은 비율 (2만 번) 93.3%\n3) n=36  95% 구간이 학년 평균을 품은 비율 (2만 번) 94.5%\n3) n=100 95% 구간이 학년 평균을 품은 비율 (2만 번) 94.8%\n4) 기대도수 [[26.0, 28.0, 16.0], [26.0, 28.0, 16.0]] 5 미만 칸 0\n4) χ² 9.71 자유도 2 p 0.0078 V 0.26 | 임계값(0.05) 5.99\n4) 모든 칸 ×3: χ² 29.13 p 4.73e-07 V 0.26\n5) 평균 A 83.50 B 81.92 차이 -1.58 t -0.58 자유도 22 p 0.5702 d -0.24\n5) 정규성 샤피로 p A 0.9959 B 0.9785\n5) 대응표본이라면(가정): t -10.65 p 3.92e-07\n5) B반에 +3점: t 0.52 p 0.6112 d 0.21\n5) B반에 +7.5점: t 2.15 p 0.0425 d 0.88\n6) 평균 차이 1점 집단당 2000명: t 3.16 p 0.0016 d 0.10\n6) 평균 차이 8점 집단당 5명: t 1.26 p 0.2415 d 0.80";
 
 /* ── 공용 도우미 ── */
 function $(id){return document.getElementById(id);}
@@ -635,7 +635,7 @@ function vLabel(v){var b=v<0.1?'거의 없음':(v<0.3?'작음':(v<0.5?'중간':'
 function skewOf(a){var m=mean(a),s2=0,s3=0,i;for(i=0;i<a.length;i++){var d=a[i]-m;s2+=d*d;s3+=d*d*d;}s2/=a.length;s3/=a.length;return s3/Math.pow(s2,1.5);}
 var Z975=nPpf(0.975,0,1), P68=nCdf(1,0,1)-nCdf(-1,0,1), P95=nCdf(2,0,1)-nCdf(-2,0,1);
 function safeMax(){var b=summ(SC),o;for(o=ODD0;o<=100;o++){var a=summ(scoresWith(o));if(Math.abs(a.med-b.med)>1e-9||Math.abs(a.iqr-b.iqr)>1e-9)return o-1;}return 100;}
-/* n 명 표본 400개 각각으로 95% 신뢰구간을 만든다(문턱 t) */
+/* n 명 표본 400개 각각으로 95% 신뢰구간을 만든다(임계값 t) */
 function ciInfo(n){var M=400,r=meansOf(SC,n,M),tc=tcrit2(0.05,n-1),k=0,k2=0,j,ints=[];
   for(j=0;j<M;j++){var se=r.sds[j]/Math.sqrt(n),h=tc*se,lo=r.means[j]-h,hi=r.means[j]+h,hit=lo<=MU0&&MU0<=hi;if(hit)k++;if(Math.abs(r.means[j]-MU0)<=2*se)k2++;if(j<30)ints.push({m:r.means[j],lo:lo,hi:hi,hit:hit});}
   return {n:n,M:M,m:r.means[0],s:r.sds[0],se:r.sds[0]/Math.sqrt(n),tc:tc,lo:ints[0].lo,hi:ints[0].hi,hit:ints[0].hit,k:k,k2:k2,ints:ints};}
@@ -659,11 +659,11 @@ function draw1(){
   var dr=ST1.k>0?drawsFrom(mu,sg,ST1.k-1,5):[];
   codeBox('code1',['X = stats.norm('+f(mu)+', '+f(sg)+')','X.pdf('+c+')      # 높이','X.cdf('+c+')      # '+c+' 점 이하의 넓이','X.ppf('+f(q)+')    # 왼쪽 넓이가 '+f(q)+' 인 점수','X.ppf(u)         # u = 0~1 의 같은 확률 수 5개 → 곡선을 따르는 5명 (X.rvs(5) 가 하는 일)'],[1,2,3].concat(ST1.k>0?[4]:[]));
   var isFit=Math.abs(mu-MU0)<0.0051&&Math.abs(sg-SG0)<0.0051;
-  var L=['<b>곡선</b> — μ = <b>'+f(mu)+'</b>, σ = <b>'+f(sg)+'</b> · 곡선 아래 전체 넓이 <b>'+f(tot,4)+'</b>'+(isFit?' (지금은 이 120명에서 구한 값입니다. 슬라이더 눈금이 0.01 단위라 소수 둘째 자리까지 같으면 같은 값으로 봅니다)':' (지금은 직접 옮겨 놓은 가정입니다. 단추로 120명에서 구한 값으로 돌아갑니다)'),
+  var L=['<b>곡선</b> — μ = <b>'+f(mu)+'</b>, σ = <b>'+f(sg)+'</b> · 곡선 아래 전체 넓이 <b>'+f(tot,4)+'</b>'+(isFit?' (지금은 이 120명에서 구한 값입니다. 슬라이더 눈금이 0.01 단위라 소수 둘째 자리까지 같으면 같은 값으로 봅니다)':' (지금은 직접 옮겨 놓은 가정입니다. 버튼으로 120명에서 구한 값으로 돌아갑니다)'),
     '<b>높이</b> f('+c+') = <b>'+f(pdfc,4)+'</b> (1점당 비율, 확률이 아닙니다) · <b>넓이</b> P(X ≤ '+c+') = cdf = <b>'+f(cdfc,4)+'</b> → 곡선이 말하는 비율 <b>'+f(cdfc*100,1)+'%</b>',
     '<b>실제</b> '+c+'점 이하인 학생 <b>'+act+'</b>명 ÷ '+N+' = <b>'+f(act/N,4)+'</b> ('+f(act/N*100,1)+'%) → 곡선과의 차이 <b>'+sgn((cdfc-act/N)*100,1)+'</b>%p',
     '<b>분위수</b> 왼쪽 넓이가 '+f(q)+' 인 점수 ppf = <b>'+f(xq)+'</b>점 · 되짚기 cdf(ppf) = '+f(back,4)+' · 실제 학생 점수의 '+f(q*100,0)+'% 지점 <b>'+f(actq)+'</b>점'];
-  if(dr.length)L.push('<b>뽑힌 5명</b> '+dr.map(function(v){return f(v,1);}).join(' · ')+' 점 → 평균 '+f(mean(dr),1)+' (곡선의 μ '+f(mu,1)+'). 단추를 누를 때마다 다른 5명이 뽑힙니다.');
+  if(dr.length)L.push('<b>뽑힌 5명</b> '+dr.map(function(v){return f(v,1);}).join(' · ')+' 점 → 평균 '+f(mean(dr),1)+' (곡선의 μ '+f(mu,1)+'). 버튼을 누를 때마다 다른 5명이 뽑힙니다.');
   H('ro1',L.join('<br>'));
   var cv=$('cv1'),w=cv.clientWidth;if(w<10)return;var h=286,s=setup(cv,h);if(!s)return;var ctx=s.x,c0=C();
   var r={x:58,y:16,w:w-74,h:188},xr=[30,100];
@@ -776,7 +776,7 @@ function draw3(){
   var by=p2.y+10;line(ctx,X(MU0-se),by,X(MU0+se),by,c.warn,2.4);line(ctx,X(MU0-se),by-5,X(MU0-se),by+5,c.warn,2);line(ctx,X(MU0+se),by-5,X(MU0+se),by+5,c.warn,2);
   ltxt(ctx,'μ '+f(MU0)+' ± SE '+f(se),X(MU0+se)+8,by+4,c.warn,'left','600 12px sans-serif',c.card);}
 function text3(){var a=meansOf(SC,4,400),b=meansOf(SC,16,400),d=meansOf(SC,64,400),s4=sdOf(a.means,1),s16=sdOf(b.means,1),s64=sdOf(d.means,1);
-  H('p3a','n 을 4 → 16 → 64 로 4배씩 키우면 직접 잰 표준오차는 '+f(s4)+' → '+f(s16)+' → '+f(s64)+' 로 매번 약 '+f(s4/s16,1)+'배, '+f(s16/s64,1)+'배(이론은 √4 = 2 배)로 줄어듭니다. 그러므로 평균의 정밀도를 두 배로 올리려면 학생을 두 배가 아니라 <b>네 배</b> 모아야 합니다. 이 표준오차는 §4~§5 의 판정에서 "관측한 차이가 흔들림의 몇 배인가"를 재는 잣대로 다시 쓰입니다. 현실에서는 표본이 하나뿐이라 σ 를 s 로 바꿔 s÷√n 으로 어림해 쓰는데, 위 읽기값처럼 s 가 표본마다 흔들려 어림한 SE 도 이론 값에서 꽤 어긋납니다(특히 n 이 작을 때). 이 어긋남을 감안해 문턱을 정규곡선보다 조금 멀리 잡는 곡선이 §5 의 t 분포이고, 신뢰구간(§7)에서도 같은 문턱이 쓰입니다.');}
+  H('p3a','n 을 4 → 16 → 64 로 4배씩 키우면 직접 잰 표준오차는 '+f(s4)+' → '+f(s16)+' → '+f(s64)+' 로 매번 약 '+f(s4/s16,1)+'배, '+f(s16/s64,1)+'배(이론은 √4 = 2 배)로 줄어듭니다. 그러므로 평균의 정밀도를 두 배로 올리려면 학생을 두 배가 아니라 <b>네 배</b> 모아야 합니다. 이 표준오차는 §4~§5 의 판정에서 "관측한 차이가 변동의 몇 배인가"를 재는 잣대로 다시 쓰입니다. 현실에서는 표본이 하나뿐이라 σ 를 s 로 바꿔 s÷√n 으로 어림해 쓰는데, 위 읽기값처럼 s 가 표본마다 흔들려 어림한 SE 도 이론 값에서 꽤 어긋납니다(특히 n 이 작을 때). 이 어긋남을 감안해 임계값을 정규곡선보다 조금 멀리 잡는 곡선이 §5 의 t 분포이고, 신뢰구간(§7)에서도 같은 임계값이 쓰입니다.');}
 
 /* ═══════════ §4 ═══════════ */
 function scaled(){return O4.map(function(r){return r.map(function(v){return v*K4;});});}
@@ -792,10 +792,10 @@ function draw4(){
   H('tab4wrap',h);
   codeBox('code4',['tab = np.array('+JSON.stringify(O)+')','chi2, p, dof, E = stats.chi2_contingency(tab)','V = np.sqrt(chi2 / (tab.sum() * (min(tab.shape) - 1)))'],[0,1,2]);
   var terms=[];for(i=0;i<2;i++)for(var j2=0;j2<3;j2++)terms.push(f(R.K[i][j2]));
-  var state=sameBase()&&K4===1?'지금은 <b>설문 140명의 원래 표</b>입니다.':(sameBase()?'지금은 원래 표의 모든 칸에 ×'+K4+' 를 한 가정입니다(비율은 그대로, 인원 N = '+R.n+').':'지금은 칸을 직접 바꿔 놓은 가정입니다. 단추로 원래 표로 돌아갑니다.');
+  var state=sameBase()&&K4===1?'지금은 <b>설문 140명의 원래 표</b>입니다.':(sameBase()?'지금은 원래 표의 모든 칸에 ×'+K4+' 를 한 가정입니다(비율은 그대로, 인원 N = '+R.n+').':'지금은 칸을 직접 바꿔 놓은 가정입니다. 버튼으로 원래 표로 돌아갑니다.');
   var L=[state+(MSG4?' <span style="color:var(--bad)">'+MSG4+'</span>':''),
-    '<b>기대도수</b> 가장 작은 칸 '+f(R.minE,1)+(R.low/(R.R*R.C)>0.2?' — <span style="color:var(--bad)">5 보다 작은 칸이 '+R.low+'개(전체 '+R.R*R.C+'칸의 '+f(R.low/(R.R*R.C)*100,0)+'%)로 20% 를 넘어 카이제곱 곡선과의 견줌이 어긋날 수 있습니다</span>':(R.low?' — 5 보다 작은 칸이 '+R.low+'개(전체의 '+f(R.low/(R.R*R.C)*100,0)+'%)지만 20% 이하라 곡선과 견줄 수 있습니다(기대도수가 작으면 칸 하나의 차이로 χ² 가 크게 출렁여 곡선에 안 맞기 때문에 둔 기준입니다)':' — 5 보다 작은 칸이 없어 곡선과 견줄 수 있습니다')),
-    '<b>χ²</b> = '+terms.join(' + ')+' = <b>'+f(R.chi2)+'</b> · 자유도 (2−1)×(3−1) = <b>'+R.df+'</b> · 문턱(α = 0.05) '+f(crit),
+    '<b>기대도수</b> 가장 작은 칸 '+f(R.minE,1)+(R.low/(R.R*R.C)>0.2?' — <span style="color:var(--bad)">5 보다 작은 칸이 '+R.low+'개(전체 '+R.R*R.C+'칸의 '+f(R.low/(R.R*R.C)*100,0)+'%)로 20% 를 넘어 카이제곱 곡선과의 비교가 어긋날 수 있습니다</span>':(R.low?' — 5 보다 작은 칸이 '+R.low+'개(전체의 '+f(R.low/(R.R*R.C)*100,0)+'%)지만 20% 이하라 곡선과 견줄 수 있습니다(기대도수가 작으면 칸 하나의 차이로 χ² 가 크게 출렁여 곡선에 안 맞기 때문에 둔 기준입니다)':' — 5 보다 작은 칸이 없어 곡선과 견줄 수 있습니다')),
+    '<b>χ²</b> = '+terms.join(' + ')+' = <b>'+f(R.chi2)+'</b> · 자유도 (2−1)×(3−1) = <b>'+R.df+'</b> · 임계값(α = 0.05) '+f(crit),
     '<b>'+pTxt(R.p)+'</b> '+(R.p<0.05?'&lt; 0.05 → H₀ 기각: 성별과 운동 빈도는 관련이 없다고 보기 어렵습니다.':'≥ 0.05 → H₀ 을 기각하지 못합니다: 관련이 있다고 말할 근거가 부족합니다.'),
     '<b>관련의 크기 V</b> = √('+f(R.chi2)+' ÷ ('+R.n+' × 1)) = <b>'+f(R.V)+'</b> → '+vLabel(R.V)+' (관행: 0.1 작음 · 0.3 중간 · 0.5 큼 — 표의 행·열 중 작은 쪽이 2 일 때의 선이고, 3 이상이면 선이 더 낮아집니다)'];
   H('ro4',L.join('<br>'));
@@ -814,12 +814,12 @@ function draw4(){
   if(R.df>2){var mode=R.df-2;pm=chi2pdf(mode,R.df)*1.15;}else pm=chi2pdf(0,R.df)*1.1;
   var BX=function(v){return Bp.x+v/xm*Bp.w;},BY=function(v){return Bp.y+Bp.h-v/pm*Bp.h;};
   txt(ctx,'H₀ 이 참일 때 χ² 의 곡선 (자유도 '+R.df+')',Bp.x+4,Bp.y-8,c.soft,'left','12px sans-serif');
-  txt(ctx,'χ² = '+f(R.chi2)+' · 문턱(α 0.05) '+f(crit),Bp.x+4,Bp.y+8,c.ink,'left','600 12px sans-serif');
+  txt(ctx,'χ² = '+f(R.chi2)+' · 임계값(α 0.05) '+f(crit),Bp.x+4,Bp.y+8,c.ink,'left','600 12px sans-serif');
   txt(ctx,pTxt(R.p)+' (색칠한 넓이)',Bp.x+4,Bp.y+24,c.warn,'left','600 12px sans-serif');
   var pts=[],v;for(v=R.chi2;v<=xm+1e-9;v+=xm/200)pts.push({px:BX(v),v:v});if(pts.length)fillBetween(ctx,pts,function(t){return BY(chi2pdf(t,R.df));},Bp.y+Bp.h,c.warn,0.35);
   ctx.strokeStyle=c.acc;ctx.lineWidth=2.2;ctx.beginPath();for(v=0;v<=xm+1e-9;v+=xm/240){var px=BX(v),py=BY(Math.min(chi2pdf(v,R.df),pm));if(v===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.stroke();
   xAxis(ctx,c,Bp.x,Bp.x+Bp.w,Bp.y+Bp.h,[0,xm],niceTicks(0,xm,6).ticks.filter(function(t){return t<=xm;}));
-  if(crit<xm){line(ctx,BX(crit),Bp.y+Bp.h,BX(crit),Bp.y+8,c.warn,1.6,[5,4]);ltxt(ctx,'문턱',BX(crit)-5,Bp.y+44,c.warn,'right','12px sans-serif',c.card);}
+  if(crit<xm){line(ctx,BX(crit),Bp.y+Bp.h,BX(crit),Bp.y+8,c.warn,1.6,[5,4]);ltxt(ctx,'임계값',BX(crit)-5,Bp.y+44,c.warn,'right','12px sans-serif',c.card);}
   line(ctx,BX(R.chi2),Bp.y+Bp.h,BX(R.chi2),Bp.y+36,c.ink,2);
   ltxt(ctx,'χ²',BX(R.chi2)+5,Bp.y+44,c.ink,'left','600 12px sans-serif',c.card);}
 function text4(){var R=chiTab(SURV),R2=chiTab(SURV.map(function(r){return r.map(function(v){return v*2;});})),R5=chiTab(SURV.map(function(r){return r.map(function(v){return v*5;});}));
@@ -832,10 +832,10 @@ function draw5(){
   var b=+$('sB5').value;T('oB5',(b===0?'0 (문제의 B반 점수)':'+'+f(b,1)+' 점'));
   var B=addTo(CB0,b),r=tPool(CA,B),tc=tcrit2(0.05,r.df),rat=Math.max(r.sA,r.sB)/Math.min(r.sA,r.sB);
   codeBox('code5',['a = np.array('+JSON.stringify(CA)+')','b = np.array('+JSON.stringify(CB0)+') + '+f(b,1)+'   # B반 전원에게 가산점','t, p = stats.ttest_ind(b, a)   # B − A, 기본은 등분산 가정'],[1,2]);
-  var L=[(b===0?'지금은 <b>문제의 B반 점수 그대로</b>입니다.':'지금은 B반 전원에게 '+f(b,1)+'점을 더한 가정입니다. 단추로 문제의 점수로 돌아갑니다.'),
+  var L=[(b===0?'지금은 <b>문제의 B반 점수 그대로</b>입니다.':'지금은 B반 전원에게 '+f(b,1)+'점을 더한 가정입니다. 버튼으로 문제의 점수로 돌아갑니다.'),
     'A반 평균 <b>'+f(r.mA)+'</b>(s<sub>A</sub> = '+f(r.sA)+') · B반 평균 <b>'+f(r.mB)+'</b>(s<sub>B</sub> = '+f(r.sB)+') → 평균 차이 B − A = <b>'+sv(r.diff)+'</b>점',
     '합동 표준편차 s<sub>p</sub> = <b>'+f(r.sp)+'</b> → 차이의 표준오차 s<sub>p</sub>×√(1/'+r.nA+' + 1/'+r.nB+') = <b>'+f(r.se)+'</b>',
-    't = '+sv(r.diff)+' ÷ '+f(r.se)+' = <b>'+sv(r.t)+'</b> · 자유도 '+r.nA+' + '+r.nB+' − 2 = <b>'+r.df+'</b> · 양측 <b>'+pTxt(r.p)+'</b> (문턱 |t| = '+f(tc)+', 정규곡선이라면 '+f(Z975)+' 인데 t 곡선은 꼬리가 두꺼워 그만큼 문턱이 더 멉니다)',
+    't = '+sv(r.diff)+' ÷ '+f(r.se)+' = <b>'+sv(r.t)+'</b> · 자유도 '+r.nA+' + '+r.nB+' − 2 = <b>'+r.df+'</b> · 양측 <b>'+pTxt(r.p)+'</b> (임계값 |t| = '+f(tc)+', 정규곡선이라면 '+f(Z975)+' 인데 t 곡선은 꼬리가 두꺼워 그만큼 임계값이 더 멉니다)',
     '<b>판정</b> '+(r.p<0.05?pTxt(r.p)+' &lt; 0.05 → H₀ 기각: 두 집단의 평균이 같다고 보기 어렵습니다.':pTxt(r.p)+' ≥ 0.05 → H₀ 을 기각하지 못합니다: 이 정도 평균 차이는 12명씩 뽑을 때 우연으로도 나옵니다.'),
     '<b>등분산 가정 확인</b> 큰 쪽 s ÷ 작은 쪽 s = '+f(rat)+(rat<=2?' → 관행선 2 이하라 합쳐 쓸 만합니다.':' → 관행선 2 를 넘어 웰치 t 검정(0007)으로 가는 편이 안전합니다.')+' 정식 확인은 0007 의 레빈 검정입니다. 이 줄은 가산점을 움직여도 변하지 않는데, 모든 학생에게 같은 점수를 더하면 평균만 옮겨 가고 흩어짐은 그대로이기 때문입니다.'];
   H('ro5',L.join('<br>'));
@@ -856,13 +856,13 @@ function draw5(){
   cx.strokeStyle=c.acc;cx.lineWidth=2.2;cx.beginPath();for(v=-xm;v<=xm+1e-9;v+=xm/120){var px=TX(v),py=TY(tpdf(v,r.df));if(v===-xm)cx.moveTo(px,py);else cx.lineTo(px,py);}cx.stroke();
   xAxis(cx,c,r2.x,r2.x+r2.w,r2.y+r2.h,[-xm,xm],niceTicks(-xm,xm,8).ticks);
   [-tc,tc].forEach(function(t){line(cx,TX(t),r2.y+r2.h,TX(t),r2.y+6,c.warn,1.5,[5,4]);});
-  ltxt(cx,'문턱 ±'+f(tc),TX(tc)+5,r2.y+24,c.warn,'left','12px sans-serif',c.card);
+  ltxt(cx,'임계값 ±'+f(tc),TX(tc)+5,r2.y+24,c.warn,'left','12px sans-serif',c.card);
   var t0=r.t;line(cx,TX(t0),r2.y+r2.h,TX(t0),r2.y+6,c.ink,2);
   var rs=TX(t0)>r2.x+r2.w*0.62;
   ltxt(cx,'t = '+sv(t0),TX(t0)+(rs?-6:6),r2.y+2,c.ink,rs?'right':'left','600 12px sans-serif',c.card);
   ltxt(cx,'양쪽 꼬리의 합 '+pTxt(r.p),r2.x+r2.w/2,r2.y+r2.h+34,c.warn,'center','600 12px sans-serif',c.card);}
 function text5(){var r0=tPool(CA,CB0),fb=firstBonus(),r3=tPool(CA,addTo(CB0,3)),rf=fb===null?null:tPool(CA,addTo(CB0,fb)),tc=tcrit2(0.05,r0.df);
-  H('p5a','문제의 B반 점수(가산점 0)에서는 평균 차이 <b>'+sv(r0.diff)+'</b>점, t = <b>'+sv(r0.t)+'</b>, 자유도 '+r0.df+', <b>'+pTxt(r0.p)+'</b> 입니다. 0.05 보다 훨씬 크므로 H₀ 을 기각하지 못합니다. 결론 문장은 이렇게 씁니다. <b>"두 반의 평균 차이 '+sv(r0.diff)+'점은 우연으로 볼 수 있어 두 집단의 평균이 다르다고 말할 근거가 없다 (t('+r0.df+') = '+sv(r0.t)+', '+pTxt(r0.p)+')."</b> 가산점을 올리면 어디서 판정이 바뀔까요. 문턱 |t| = '+f(tc)+' 에 표준오차 '+f(r0.se)+' 를 곱한 <b>'+f(tc*r0.se)+'점</b> 이상의 평균 차이가 나야 p 가 0.05 아래로 내려갑니다. 이 자료에서는 가산점이 '+(fb===null?'12 까지 올려도 그렇게 되지 않습니다.':'<b>'+f(fb,1)+'</b>일 때(평균 차이 '+sv(rf.diff)+', t = '+sv(rf.t)+', '+pTxt(rf.p)+')처음으로 0.05 아래로 내려옵니다.')+' 가산점 3 에서는 평균 차이 '+sv(r3.diff)+'점이어도 '+pTxt(r3.p)+' 입니다. 같은 12명씩이라 표준오차가 '+f(r0.se)+'점이어서, 그보다 작은 차이는 우연과 가를 수 없습니다. 웰치 t 검정, 정규성 확인까지 갖춘 시험 형식의 풀이는 <a href="../../adp/labs/0007-ttest-lab.html">0007</a> 에 있습니다.');
+  H('p5a','문제의 B반 점수(가산점 0)에서는 평균 차이 <b>'+sv(r0.diff)+'</b>점, t = <b>'+sv(r0.t)+'</b>, 자유도 '+r0.df+', <b>'+pTxt(r0.p)+'</b> 입니다. 0.05 보다 훨씬 크므로 H₀ 을 기각하지 못합니다. 결론 문장은 이렇게 씁니다. <b>"두 반의 평균 차이 '+sv(r0.diff)+'점은 우연으로 볼 수 있어 두 집단의 평균이 다르다고 말할 근거가 없다 (t('+r0.df+') = '+sv(r0.t)+', '+pTxt(r0.p)+')."</b> 가산점을 올리면 어디서 판정이 바뀔까요. 임계값 |t| = '+f(tc)+' 에 표준오차 '+f(r0.se)+' 를 곱한 <b>'+f(tc*r0.se)+'점</b> 이상의 평균 차이가 나야 p 가 0.05 아래로 내려갑니다. 이 자료에서는 가산점이 '+(fb===null?'12 까지 올려도 그렇게 되지 않습니다.':'<b>'+f(fb,1)+'</b>일 때(평균 차이 '+sv(rf.diff)+', t = '+sv(rf.t)+', '+pTxt(rf.p)+')처음으로 0.05 아래로 내려옵니다.')+' 가산점 3 에서는 평균 차이 '+sv(r3.diff)+'점이어도 '+pTxt(r3.p)+' 입니다. 같은 12명씩이라 표준오차가 '+f(r0.se)+'점이어서, 그보다 작은 차이는 우연과 가를 수 없습니다. 웰치 t 검정, 정규성 확인까지 갖춘 시험 형식의 풀이는 <a href="../../adp/labs/0007-ttest-lab.html">0007</a> 에 있습니다.');
   var sa=sorted(CA),sb=sorted(CB0),dd=sa.map(function(v,i){return sb[i]-v;}),md=mean(dd),sdd=sdOf(dd,1),tp=md/(sdd/Math.sqrt(dd.length)),pp=tsf2(Math.abs(tp),dd.length-1);
   H('p5pair','<b>자료를 모은 방식이 판정을 바꿀 수 있습니다.</b> 이 두 반은 서로 다른 학생이라 독립표본 t 가 맞고, 위 판정(p = '+fp(r0.p)+')이 그 결과입니다. 만일 같은 숫자가 "같은 12명이 처음과 새 방식으로 두 번 본 점수"이고 한 사람의 두 점수가 낮은 학생끼리·높은 학생끼리 짝지어진다면, 사람별 차이만 보는 <b>대응표본 t 검정</b>을 써야 합니다. 그때 차이의 평균은 같은 '+sv(md)+'점인데 차이들의 흩어짐(표준편차)이 '+f(sdd)+'점뿐이라 t = <b>'+sv(tp)+'</b>, '+pTxt(pp)+' 로 판정이 정반대(기각)가 됩니다. 같은 숫자라도 서로 다른 학생이면 독립, 같은 학생을 두 번 잰 것이면 대응이라는 구분이 결론을 정합니다. 문제문에서 자료를 어떻게 모았는지부터 확인하세요. 두 방법을 나란히 견주는 풀이는 <a href="../../adp/labs/0007-ttest-lab.html">0007</a> 에 있습니다.');}
 
@@ -876,7 +876,7 @@ function draw6(){
   else if(sig)msg='<b>p 도 작고 d 도 '+dLabel(r.d)+'입니다</b> — 우연으로 보기 어렵고 차이도 큽니다.';
   else if(al>=0.5)msg='<b>d 는 '+dLabel(r.d)+'인데 p 는 0.05 이상입니다</b> — 인원이 적어 우연과 가를 수 없을 뿐, 차이가 작다는 뜻이 아닙니다. 인원을 얼마로 늘릴지는 검정력 계산으로 정하는데 이 편의 범위를 넘고, 여기서는 "인원이 모자란 것일 뿐"이라고 읽는 데서 멈춥니다.';
   else msg='<b>p 도 크고 d 도 '+dLabel(r.d)+'입니다</b> — 우연과 구별되지 않고 차이도 작습니다.';
-  var pre=(dm===1&&n===2000)?'지금은 <b>작은 차이 · 큰 표본</b>입니다.':((dm===8&&n===5)?'지금은 <b>큰 차이 · 작은 표본</b>입니다.':'지금은 직접 옮겨 놓은 값입니다. 단추로 두 극단으로 갈 수 있습니다.');
+  var pre=(dm===1&&n===2000)?'지금은 <b>작은 차이 · 큰 표본</b>입니다.':((dm===8&&n===5)?'지금은 <b>큰 차이 · 작은 표본</b>입니다.':'지금은 직접 옮겨 놓은 값입니다. 버튼으로 두 극단으로 갈 수 있습니다.');
   var ovl=simpson(function(x){return Math.min(nPdf(x,70,10),nPdf(x,70+dm,10));},-20,130,600);
   H('ro6',[pre,'집단당 <b>'+n+'</b>명 · 평균 차이 <b>'+f(dm,1)+'</b>점 · 두 집단의 표준편차 10 → s<sub>p</sub> = 10 · 차이의 표준오차 10×√(2÷'+n+') = <b>'+f(r.se)+'</b>',
     't = '+f(dm,1)+' ÷ '+f(r.se)+' = <b>'+f(r.t)+'</b> · 자유도 '+r.df+' · <b>'+pTxt(r.p)+'</b> · 효과크기 d = '+f(dm,1)+' ÷ 10 = <b>'+f(r.d)+'</b> ('+dLabel(r.d)+') · 두 점수 분포의 겹친 부분 <b>'+f(ovl*100,1)+'%</b>',msg].join('<br>'));
@@ -900,7 +900,7 @@ function draw6(){
 function text6(){var a=tStats(1,10,2000),b=tStats(8,10,5),R=chiTab(SURV),R5=chiTab(SURV.map(function(r){return r.map(function(v){return v*5;});}));
   H('p6a','두 극단을 나란히 놓으면 이렇습니다. 평균 차이 1점·집단당 2000명은 t = <b>'+f(a.t)+'</b>, <b>'+pTxt(a.p)+'</b> 로 0.05 보다 훨씬 작지만 d = <b>'+f(a.d)+'</b> 로 아주 작은 차이입니다. 평균 차이 8점·집단당 5명은 t = <b>'+f(b.t)+'</b>, <b>'+pTxt(b.p)+'</b> 로 기각하지 못하는데 d = <b>'+f(b.d)+'</b> 로 큰 차이입니다. 판정(p)은 표본 크기와 차이가 함께 정하고, 크기(d)는 차이와 흩어짐이 정합니다. §4 의 표에서도 같았습니다(원래 표 V = '+f(R.V)+', ×5 로 키운 표 V = '+f(R5.V)+', p 는 '+fp(R.p)+' → '+fp(R5.p)+'). 그러므로 결과는 "p = … , 크기 = …"로 둘을 함께 적습니다. 표본을 얼마나 모아야 이 두 숫자가 원하는 값이 되는지를 거꾸로 정하는 계산(검정력)은 이 편의 범위를 넘습니다.');}
 function text6pre(){var r3=tPool(CA,addTo(CB0,3)),fb=firstBonus(),rf=tPool(CA,addTo(CB0,fb===null?12:fb));
-  H('p6pre','§5 의 두 반에 이 d 를 대 봅니다. 가산점 3 에서는 평균 차이 '+sv(r3.diff)+'점, <b>d = '+f(r3.d)+'</b>('+dLabel(r3.d)+'), '+pTxt(r3.p)+' 입니다. 가산점 '+f(fb===null?12:fb,1)+'에서는 평균 차이 '+sv(rf.diff)+'점, <b>d = '+f(rf.d)+'</b>('+dLabel(rf.d)+'), '+pTxt(rf.p)+' 로 p 가 처음 0.05 아래로 내려옵니다. 12명씩에서는 d 가 0.8 가까이 커져야 p 가 문턱을 넘는다는 뜻입니다. 표본이 더 크면 그보다 작은 d 에서도 문턱을 넘습니다. 아래에서 인원을 움직여 확인합니다.');}
+  H('p6pre','§5 의 두 반에 이 d 를 대 봅니다. 가산점 3 에서는 평균 차이 '+sv(r3.diff)+'점, <b>d = '+f(r3.d)+'</b>('+dLabel(r3.d)+'), '+pTxt(r3.p)+' 입니다. 가산점 '+f(fb===null?12:fb,1)+'에서는 평균 차이 '+sv(rf.diff)+'점, <b>d = '+f(rf.d)+'</b>('+dLabel(rf.d)+'), '+pTxt(rf.p)+' 로 p 가 처음 0.05 아래로 내려옵니다. 12명씩에서는 d 가 0.8 가까이 커져야 p 가 임계값을 넘는다는 뜻입니다. 표본이 더 크면 그보다 작은 d 에서도 임계값을 넘습니다. 아래에서 인원을 움직여 확인합니다.');}
 
 /* ═══════════ §7 ═══════════ */
 var Q7=[['0','표본의 평균 하나를 얼마나 믿을 수 있나'],['1','성별과 운동 빈도는 관련이 있나'],['2','두 반의 평균은 다른가'],['3','그 차이는 큰가']];
@@ -911,7 +911,7 @@ function rows7(){var mu=MU0,cd=nCdf(70,mu,SG0),n70=countLE(70),b=summ(SC),R=chiT
   return [
    ['모양','§1','70점 이하: 곡선 '+f(cd,4)+' · 실제 '+n70+'명 ÷ '+N+' = '+f(n70/N,4),'곡선은 모양을 어림한 모형입니다. 넓이가 확률이고 높이는 밀도입니다.'],
    ['요약','§2','평균 '+f(b.mean)+' · 중앙값 '+f(b.med)+' · σ '+f(b.sd)+' · IQR '+f(b.iqr),'가운데 둘과 퍼짐 둘입니다. 극단값이 순서를 바꾸지 않는 한 평균·σ 만 움직입니다.'],
-   ['흔들림','§3','n=9: SE '+f(s9)+' (σ÷√9 = '+f(SG0/3)+') · n=36: SE '+f(s36)+' (σ÷√36 = '+f(SG0/6)+')','9명 표본평균은 학년 평균에서 표준오차 '+f(SG0/3,1)+'점만큼 흔들립니다(±1 SE 안에 약 '+f(P68*100,0)+'%). n 을 4배로 하면 절반입니다.'],
+   ['변동','§3','n=9: SE '+f(s9)+' (σ÷√9 = '+f(SG0/3)+') · n=36: SE '+f(s36)+' (σ÷√36 = '+f(SG0/6)+')','9명 표본평균은 학년 평균에서 표준오차 '+f(SG0/3,1)+'점만큼 흔들립니다(±1 SE 안에 약 '+f(P68*100,0)+'%). n 을 4배로 하면 절반입니다.'],
    ['판정 (범주)','§4','χ² '+f(R.chi2)+' · 자유도 '+R.df+' · '+pTxt(R.p),'p &lt; 0.05 → 성별과 운동 빈도는 관련이 없다고 보기 어렵습니다.'],
    ['판정 (평균)','§5','t '+sv(r0.t)+' · 자유도 '+r0.df+' · '+pTxt(r0.p),'p ≥ 0.05 → 두 반의 평균 차이 '+sv(r0.diff)+'점은 우연으로 볼 수 있습니다.'],
    ['크기','§4·§5·§6','V '+f(R.V)+' · d '+sv(r0.d)+' (두 반) · 평균 차이 1점·각 2000명: '+pTxt(a.p)+', d '+f(a.d),'p 는 크기를 말하지 못합니다. V·d 를 함께 적습니다.'],
@@ -954,10 +954,10 @@ function draw7ci(){
   var c=ciInfo(n),dfv=n-1,M=c.M;
   codeBox('code7',['m, s = x.mean(), x.std(ddof=1)        # 표본 하나(400번 중 첫 번째, n = '+n+')','se = s / np.sqrt(n)                 # 어림한 SE','lo, hi = stats.t.interval(0.95, '+dfv+', loc=m, scale=se)   # 자유도 n−1'],[0,1,2]);
   H('ro7ci',['<b>표본 하나</b> n = '+n+' → 평균 <b>'+f(c.m)+'</b> · s = <b>'+f(c.s)+'</b> · 어림한 SE = s÷√n = <b>'+f(c.se)+'</b>',
-    '문턱 t (자유도 '+dfv+', 양쪽 꼬리 합 0.05) = <b>'+f(c.tc)+'</b> (정규곡선이라면 '+f(Z975)+') → 폭 ± t×SE = ±<b>'+f(c.tc*c.se)+'</b>',
+    '임계값 t (자유도 '+dfv+', 양쪽 꼬리 합 0.05) = <b>'+f(c.tc)+'</b> (정규곡선이라면 '+f(Z975)+') → 폭 ± t×SE = ±<b>'+f(c.tc*c.se)+'</b>',
     '<b>95% 신뢰구간 ['+f(c.lo)+', '+f(c.hi)+']</b> · 학년 평균 '+f(MU0)+' 은 이 구간 '+(c.hit?'안에 있습니다.':'밖에 있습니다. 이런 표본도 가끔 나옵니다.'),
-    '같은 방식으로 표본 '+M+'개 각각에서 구간을 만들면 <b>'+c.k+'개('+f(c.k/M*100,1)+'%)</b>가 학년 평균을 품습니다. 400개로 센 비율은 뽑을 때마다 ±'+f(Math.sqrt(0.95*0.05/M)*100,1)+'%p 쯤 흔들립니다(이항 표준오차). 문턱 t 대신 2 를 곱하면 '+c.k2+'개('+f(c.k2/M*100,1)+'%)입니다'+(c.tc>2.05?' — n 이 작을수록 t 가 2 보다 커서, 2 로는 구간이 좁아 덜 품습니다.':'.'),
-    (function(){var b=covBig(n),pc=b.k/b.M*100;return '수만 번 되풀이해 센 실제 포함률(표본 '+b.M+'개, 흔들림 ±'+f(Math.sqrt(0.95*0.05/b.M)*100,1)+'%p)은 <b>'+f(pc,1)+'%</b> 입니다. '+(pc<94?'95% 에 모자랍니다. 이름의 95% 는 점수가 정규분포일 때의 약속입니다. 이 학년의 점수는 왼쪽으로 기운 분포(왜도 '+sv(skewOf(SC))+')라서 n 이 작으면 t 구간이 실제로는 덜 품고, n 을 키울수록 §3 의 중심극한정리 덕에 표본평균이 정규에 다가가 95% 에 가까워집니다.':'95% 에 가깝습니다. n 이 커져 표본평균의 분포가 정규에 다가갔기 때문입니다(§3 의 중심극한정리). 작은 n 에서는 모자랐던 값입니다.');})()].join('<br>'));
+    '같은 방식으로 표본 '+M+'개 각각에서 구간을 만들면 <b>'+c.k+'개('+f(c.k/M*100,1)+'%)</b>가 학년 평균을 품습니다. 400개로 센 비율은 뽑을 때마다 ±'+f(Math.sqrt(0.95*0.05/M)*100,1)+'%p 쯤 흔들립니다(이항 표준오차). 임계값 t 대신 2 를 곱하면 '+c.k2+'개('+f(c.k2/M*100,1)+'%)입니다'+(c.tc>2.05?' — n 이 작을수록 t 가 2 보다 커서, 2 로는 구간이 좁아 덜 품습니다.':'.'),
+    (function(){var b=covBig(n),pc=b.k/b.M*100;return '수만 번 되풀이해 센 실제 포함률(표본 '+b.M+'개, 변동 ±'+f(Math.sqrt(0.95*0.05/b.M)*100,1)+'%p)은 <b>'+f(pc,1)+'%</b> 입니다. '+(pc<94?'95% 에 모자랍니다. 이름의 95% 는 점수가 정규분포일 때의 약속입니다. 이 학년의 점수는 왼쪽으로 기운 분포(왜도 '+sv(skewOf(SC))+')라서 n 이 작으면 t 구간이 실제로는 덜 품고, n 을 키울수록 §3 의 중심극한정리 덕에 표본평균이 정규에 다가가 95% 에 가까워집니다.':'95% 에 가깝습니다. n 이 커져 표본평균의 분포가 정규에 다가갔기 때문입니다(§3 의 중심극한정리). 작은 n 에서는 모자랐던 값입니다.');})()].join('<br>'));
   var cv=$('cv7'),w=cv.clientWidth;if(w<10)return;var rows=c.ints.length,ay=30+rows*9+6,sc=setup(cv,ay+26);if(!sc)return;var ctx=sc.x,cc=C();
   var ml=14,mr=14,pw=w-ml-mr,xr=[30,100],X=function(v){return ml+(Math.max(30,Math.min(100,v))-xr[0])/(xr[1]-xr[0])*pw;};
   line(ctx,X(MU0),22,X(MU0),ay,cc.ink,1.6,[5,4]);

@@ -159,7 +159,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 
 <div class="terms"><b>직접 돌려 보려면</b>
   <ol>
-    <li>위 <b>내려받기</b> 단추로 파일 두 개(<code>scores.csv</code>·<code>attend.csv</code>)를 받아 코드를 돌릴 폴더에 둡니다. <code>scores.csv</code> 는 4장에서 받은 것과 같은 다섯 열짜리 파일이라 이미 있으면 그대로 써도 됩니다.</li>
+    <li>위 <b>내려받기</b> 버튼으로 파일 두 개(<code>scores.csv</code>·<code>attend.csv</code>)를 받아 코드를 돌릴 폴더에 둡니다. <code>scores.csv</code> 는 4장에서 받은 것과 같은 다섯 열짜리 파일이라 이미 있으면 그대로 써도 됩니다.</li>
     <li>코드는 파일 하나 <code>analysis.py</code> 입니다(§7). 같은 폴더에서 터미널에 <code>python analysis.py</code> 를 입력해 돌립니다. 맨 끝의 시간 재기(§5)가 가장 오래 걸립니다(이 문서를 낸 환경에서 약 <span class="qv-runsec"></span>초).</li>
     <li>라이브러리는 <code>pip install pandas numpy duckdb</code> 로 설치합니다. <b>duckdb 는 이 편에서 처음 쓰는 라이브러리</b>입니다. 이 문서의 숫자를 낸 환경은 파이썬 3.11.9, pandas 2.2.3, NumPy 2.4.4, DuckDB 2.0.1, 운영체제는 macOS(arm64, 14코어)입니다. 이 문서의 숫자는 세 갈래입니다. 자료형이 정하는 줄당 바이트(int64 는 8 B, int8 은 1 B)는 어느 기계에서나 같습니다. 글자 객체의 크기(§4 의 칸당 86 B 등)는 파이썬 버전이 바뀌면 달라질 수 있고, 실제 힙 바이트와 시간은 돌릴 때마다·기계마다 달라집니다. 뒤의 두 가지가 이 문서와 달라도 오류가 아닙니다. 외울 것은 숫자가 아니라 구조(줄 수 × 줄당 바이트, 어느 쪽이 얼마나 작은가)입니다.</li>
   </ol>
@@ -184,7 +184,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
     <tr><td>§3 그룹 연산 셋</td><td class="l">agg·transform·filter 를 결과의 단위로 가르기</td><td><b>분석</b>(agg) · <b>정제</b>(transform·filter)</td></tr>
     <tr><td>§4 큰 표</td><td class="l">메모리를 재고 줄이기, 줄여서 틀어지는 경우, 나눠 읽기</td><td><b>수집</b>(읽는 방식) · <b>전 걸음</b>(규모)</td></tr>
     <tr><td>§5 확인</td><td class="l">맞는지 assert 로 확인, 빠른지 재기</td><td><b>전 걸음</b>(확인)</td></tr>
-    <tr><td>§6 착지</td><td class="l">세 길로 같은 도시별 보고서 내고 상황마다 도구 고르기</td><td>네 걸음 전부 · 한 바퀴 돌고 처음 물음으로</td></tr>
+    <tr><td>§6 마무리</td><td class="l">세 길로 같은 도시별 보고서 내고 상황마다 도구 고르기</td><td>네 걸음 전부 · 한 바퀴 돌고 처음 물음으로</td></tr>
     <tr><td>§7 답안</td><td class="l">코드와 출력, 요점</td><td>네 걸음 전부</td></tr>
   </table></div>
 </div>
@@ -255,7 +255,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p id="p2a" style="font-size:.94rem"></p>
 <dl class="cr">
   <dt>wide.isna().sum().sum()</dt><dd>표의 빈 칸을 열마다 세고(<code>isna().sum()</code>) 그 개수를 다시 더해 표 전체의 빈 칸 수를 구합니다.</dd>
-  <dt>.astype({"month": "int64", "absent": "int64"})</dt><dd>녹인 직후 <code>month</code> 열은 정수가 아니라 <code>object</code> 로 돌아오고 <code>absent</code> 는 <code>float64</code> 입니다. <code>reset_index()</code> 로 <code>name</code> 이 열로 올라오면 열 이름들이 <code>name</code>·3·4 처럼 글자와 숫자가 섞인 목록이 되고, 녹일 때 그 목록이 <code>month</code> 열의 값이 되어 <code>object</code> 가 됩니다. <code>absent</code> 는 빈 칸(NaN)이 있어 <code>float64</code> 입니다. 원래 표와 견주기 전에 열마다 자료형을 맞춥니다.</dd>
+  <dt>.astype({"month": "int64", "absent": "int64"})</dt><dd>녹인 직후 <code>month</code> 열은 정수가 아니라 <code>object</code> 로 돌아오고 <code>absent</code> 는 <code>float64</code> 입니다. <code>reset_index()</code> 로 <code>name</code> 이 열로 올라오면 열 이름들이 <code>name</code>·3·4 처럼 글자와 숫자가 섞인 목록이 되고, 녹일 때 그 목록이 <code>month</code> 열의 값이 되어 <code>object</code> 가 됩니다. <code>absent</code> 는 빈 칸(NaN)이 있어 <code>float64</code> 입니다. 원래 표와 비교 전에 열마다 자료형을 맞춥니다.</dd>
   <dt>.sort_values(["month", "name"])</dt><dd>두 열의 값 순서대로 줄을 정렬합니다. 줄 순서가 달라도 같은 표인지 견줄 때 양쪽에 같은 정렬을 겁니다.</dd>
 </dl>
 <div class="qna" data-label="긴 표가 분석의 기본인 까닭은?" data-q="넓은 표 말고 긴 표로 두는 게 분석에서 왜 더 낫다고 하나요?">
@@ -404,7 +404,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem">두 측정에서 건질 것은 숫자가 아니라 조건입니다. 시간은 <b>이 기계(macOS arm64), 파이썬 3.11.9, pandas 2.2.3, DuckDB 2.0.1, 되풀이 중 최솟값</b>이라는 조건의 한 예입니다. 시간을 바꾸는 이런 조건 전체를 <b>측정 환경</b>이라 부르며, 같은 코드도 측정 환경에 따라 달라집니다. 작은 표에서 잰 배율을 큰 표에 그대로 쓰면 틀리고(조각 100개의 배율을 400개에 쓰면 틀립니다), 한 가지 질의에서 잰 순서를 다른 질의에 일반화하지 못합니다. 그래서 속도를 말할 때는 항상 <b>무엇을, 어떤 크기에서, 어느 환경에서 쟀는가</b>를 함께 씁니다.</p>
 
 <!-- ═══════════ §6 ═══════════ -->
-<h2><span class="step">6</span>착지 — 처음 물음으로 돌아와 세 길로 같은 보고서를 냅니다</h2>
+<h2><span class="step">6</span>마무리 — 처음 물음으로 돌아와 세 길로 같은 보고서를 냅니다</h2>
 <p class="where">네 걸음 전부를 되짚는 절입니다. 묻고(§1 분석) 모양을 바꾸고(§2 정제) 묶고(§3) 크기를 견디게 하고(§4 수집) 확인(§5)한 도구를 한 보고서에 모읍니다.</p>
 <p style="font-size:.94rem">처음 물음은 "점수표로 도시별 보고서(학생 수·점수 있는 학생 수·평균 점수)를 여러 길로 내고, 그 길들이 같은 답을 내는지, 표가 커져도 되는지, 고친 뒤에도 맞는지 확인할 수 있는가" 였습니다. 보고서를 세 길로 냅니다. 첫째, §1 의 SQL 규칙대로 빈 칸을 NULL 로 보고 도시마다 줄 수·칸 수·평균을 냅니다. 둘째, §3 의 <code>groupby</code> 로 냅니다. 셋째, §4 처럼 표를 <code>chunksize</code> 줄씩 나눠 읽고 도시마다 줄 수·칸 수·합을 모아 마지막에 나눕니다. 세 길이 같은 표를 내는지는 <code>assert_frame_equal</code> 로 확인합니다.</p>
 <div class="read"><b>무엇을 볼지</b> — 1) 청크 크기를 1 에서 10 까지 움직여도 세 표가 같은지 2) 청크 크기가 1 일 때 읽는 덩이 수가 몇 개인지 3) 서울의 줄 수와 칸 수가 셋 모두에서 같은 <span class="qv-sn"></span> 와 <span class="qv-sk"></span> 인지 보세요.</div>
@@ -432,7 +432,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <dl class="cr">
   <dt>f"SELECT … {T}"</dt><dd>글자 앞에 <code>f</code> 를 붙이고 <code>{}</code> 안에 변수를 적으면 그 값이 글자 속에 들어갑니다(f-string). SQL 문장에 기준 점수 T 를 넣습니다.</dd>
   <dt>pd.testing.assert_frame_equal(a, b)</dt><dd>두 DataFrame 이 같지 않으면 <code>AssertionError</code> 를 냅니다. 값뿐 아니라 열 이름·자료형도 견줍니다.</dd>
-  <dt>rng = np.random.default_rng(42)</dt><dd>같은 숫자가 다시 나오도록 시작 값(시드)을 42 로 고정한 난수 생성기를 만듭니다. 1장의 <code>np.random.seed(42)</code> 와 목적은 같지만 다른 함수입니다. <code>seed</code> 는 NumPy 전체의 난수 상태를 고정하고, <code>default_rng</code> 는 따로 쓰는 생성기 객체를 돌려줍니다(NumPy 가 새 코드에 권하는 방식이라 이 편은 이쪽을 씁니다).</dd>
+  <dt>rng = np.random.default_rng(42)</dt><dd>같은 숫자가 다시 나오도록 시작 값(시드(seed))을 42 로 고정한 난수 생성기를 만듭니다. 1장의 <code>np.random.seed(42)</code> 와 목적은 같지만 다른 함수입니다. <code>seed</code> 는 NumPy 전체의 난수 상태를 고정하고, <code>default_rng</code> 는 따로 쓰는 생성기 객체를 돌려줍니다(NumPy 가 새 코드에 권하는 방식이라 이 편은 이쪽을 씁니다).</dd>
   <dt>def read_big(**kw)</dt><dd>같은 글자 <code>text</code> 를 읽는 일을 함수로 묶어, 추가 설정(<code>dtype=…</code>)을 <code>kw</code> 로 받아 <code>read_csv</code> 에 그대로 넘깁니다. 그 사이의 실제 메모리를 함께 돌려줍니다.</dd>
   <dt>rng.choice(목록, n)</dt><dd>목록에서 n 번 뽑아 배열을 만듭니다. <code>rng.permutation</code> 은 목록 전체를 섞어 한 번씩만 씁니다.</dd>
   <dt>s.sum() 의 자료형</dt><dd>int8 열의 <code>s.sum()</code> 은 합산을 int64 로 하므로 결과의 <code>dtype</code> 이 int64 입니다(NumPy 배열의 <code>np.sum</code> 도 같습니다). 원소끼리 더하는 <code>s + s</code> 는 int8 에 머뭅니다. 직접 쓴 반복문은 더하는 값의 종류에 달렸습니다. NumPy 의 int8 값끼리 더하면 넘치고, <code>.tolist()</code> 로 꺼낸 파이썬 정수로 더하면 넘치지 않습니다.</dd>
@@ -681,7 +681,7 @@ function draw2(){
   c.push(drop2?'back = long.dropna()':'back = long   # 빈 칸 줄을 그대로 둠');
   codeBox('code2',c,[dup2?1:0],[]);
   if(w.err){H('lab2w','wide');H('tb2w','');H('lab2l','long');H('tb2l','');
-    H('ro2','<div class="errbox">'+esc(w.err)+'</div>같은 (이름, 월) 칸에 값이 둘이라 <code>pivot</code> 은 어느 값을 쓸지 몰라 멈춥니다. 위 단추에서 <code>pivot_table</code> 로 바꿔 한 칸으로 접으세요.');return;}
+    H('ro2','<div class="errbox">'+esc(w.err)+'</div>같은 (이름, 월) 칸에 값이 둘이라 <code>pivot</code> 은 어느 값을 쓸지 몰라 멈춥니다. 위 버튼에서 <code>pivot_table</code> 로 바꿔 한 칸으로 접으세요.');return;}
   var nm=w.names.length,mo=w.months.length,nan=w.tab.reduce(function(a,r){return a+r.filter(function(v){return v===null;}).length;},0);
   H('lab2w','wide — 넓은 표, shape '+shp([nm,mo])+', 빈 칸 '+nan+'개');
   var wcols=w.months.map(String),wdt=wcols.map(function(c,j){return dtypeOf(colVals(w.tab,j));});
@@ -692,7 +692,7 @@ function draw2(){
   H('lab2l','long — 녹인 표, shape '+shp(m.shape)+(drop2?' (빈 칸 줄 '+(m.all-m.shape[0])+'개를 dropna 로 버린 뒤)':' (빈 칸 줄 포함)'));
   H('tb2l',tabHtml(['name','month','absent'],m.rows,['object','object','float64'],{idx:m.rows.map(function(r,i){return i;}),cellCls:function(i,j){return m.rows[i][2]===null&&j===2?'':'';}}));
   var same=sameBag(rows,m.rows),emp=m.rows.filter(function(r){return r[2]===null;}).length,fold=rows.length-(m.all-emp);
-  var msg=same?'<b>되돌아옵니다</b> — 되돌린 표 '+m.rows.length+'줄이 원래 표 '+rows.length+'줄과 같습니다(월 열을 정수로, 정렬을 맞춘 뒤 견줌).':
+  var msg=same?'<b>되돌아옵니다</b> — 되돌린 표 '+m.rows.length+'줄이 원래 표 '+rows.length+'줄과 같습니다(월 열을 정수로, 정렬을 맞춘 뒤 비교).':
     (!drop2?'<b>같지 않습니다</b> — 되돌린 표는 '+m.shape[0]+'줄, 원래 표는 '+rows.length+'줄입니다. 빈 칸 줄 '+emp+'개가 따라왔습니다'+(fold>0?'. 또 접힌 기록 때문에 '+fold+'줄이 줄었습니다('+m.shape[0]+' − '+emp+' = '+(m.shape[0]-emp)+'줄, 원래 '+rows.length+'줄). <code>dropna()</code> 로 빈 칸 줄은 버릴 수 있지만 접힌 기록은 되돌릴 수 없습니다.':'. <code>dropna()</code> 로 버리세요.'):
     '<b>같지 않습니다</b> — 되돌린 표 '+m.rows.length+'줄, 원래 표 '+rows.length+'줄입니다. 민준 4월의 두 기록(1과 2)이 한 칸('+(how2==='sum'?'합 3.0':'평균 1.5')+')으로 접혀 있어 접기 전 값은 되돌릴 수 없습니다.');
   H('ro2',msg);
@@ -753,7 +753,7 @@ function draw4(){
   var ratio=t0.total/t.total;
   var chk='';
   var md=memTotal(MEAS.n,{},'deep',DB4).total,mdr=memTotal(MEAS.n,{id:1,city:1,amount:1,visits:1},'deep',DB4).total,mh=memTotal(MEAS.n,{},'heap',0).total,mhr=memTotal(MEAS.n,{id:1,city:1,amount:1,visits:1},'heap',0).total;
-  chk='확인 — 코드로 실제 잰 줄 수는 '+fmtN(MEAS.n)+'개뿐이라, 이 줄은 위 줄 수 단추와 상관없이 늘 이 줄 수로 계산값과 측정값을 견줍니다. deep: 계산 '+fmtN(md)+' → '+fmtN(mdr)+' / 측정 '+fmtN(MEAS.deep0)+' → '+fmtN(MEAS.deep1)+(md===MEAS.deep0&&mdr===MEAS.deep1?' ✓ 정확히 일치':'')+
+  chk='확인 — 코드로 실제 잰 줄 수는 '+fmtN(MEAS.n)+'개뿐이라, 이 줄은 위 줄 수 버튼과 상관없이 늘 이 줄 수로 계산값과 측정값을 견줍니다. deep: 계산 '+fmtN(md)+' → '+fmtN(mdr)+' / 측정 '+fmtN(MEAS.deep0)+' → '+fmtN(MEAS.deep1)+(md===MEAS.deep0&&mdr===MEAS.deep1?' ✓ 정확히 일치':'')+
     ' · 실제 힙: 계산 '+fmtN(mh)+' → '+fmtN(mhr)+' / 측정 '+fmtN(MEAS.heap0)+' → '+fmtN(MEAS.heap1)+' (오차 '+pf(100*Math.abs(mh-MEAS.heap0)/MEAS.heap0,1)+'% · '+pf(100*Math.abs(mhr-MEAS.heap1)/MEAS.heap1,1)+'%, 파이썬 객체의 머리 같은 고정 비용).';
   H('ro4',(n===MEAS.n?'<b>이 줄 수는 코드로 직접 재어 본 줄 수입니다.</b> ':'이 줄 수의 값은 '+fmtN(MEAS.n)+'줄에서 잰 줄당 바이트에 줄 수를 곱한 <b>계산</b>입니다. ')+fmtN(n)+'줄 × 줄당 '+t.per+' B'+(t.fixed?' + 사전 '+t.fixed+' B':'')+' = <b>'+fmtB(t.total)+'</b>. '+(ratio>1.0001?'모두 기본일 때('+fmtB(t0.total)+')의 <b>'+pf(1/ratio,2)+'배</b>(약 '+pf(ratio,1)+'분의 1)입니다.':'아직 아무 열도 줄이지 않았습니다.')+'<br><span style="font-size:.85rem;color:var(--soft)">'+chk+'</span>');
 }
@@ -781,7 +781,7 @@ function draw4b(){
   H('tb4b',tabHtml(['s','s + s (선택한 자료형)','실제 합','판정'],rows,['int64',dt4b,'int64','object'],{cellCls:function(i,j){return rows[i][3]==='넘침'?(j===1||j===3?'chg':''):'';}}));
   var neg=rows.filter(function(r){return r[3]==='넘침';}).length;
   if(op4b==='add'){H('ro4b',dt4b+' 의 범위는 '+lo+' ~ '+hi+' 입니다. 예를 들어 '+SCORES8[0]+' + '+SCORES8[0]+' = '+(SCORES8[0]*2)+(SCORES8[0]*2>hi?' 은 범위를 넘어 <b>'+wrapInt(SCORES8[0]*2,bits)+'</b> 이 됩니다(반대쪽 끝으로 돌아 들어가며 오류는 나지 않음). 이 표의 점수 '+SCORES8.length+'개 중 <b>'+neg+'개</b>가 넘칩니다.':' 은 범위 안이라 그대로입니다. 넘치는 칸은 <b>'+neg+'개</b>입니다.'));}
-  else{H('ro4b','<code>s.sum()</code> = <b>'+sum(SCORES8)+'</b> — 합산은 넉넉한 int64 로 누적하므로 '+dt4b+' 열이어도 안전합니다(이 환경 pandas 2.2.3 에서 확인, 결과 <code>dtype</code> 은 int64). 위험한 것은 칸끼리 더하거나 곱해 <b>그 자료형 그대로</b> 남는 계산(<code>s + s</code>)입니다. 위 단추로 <code>s + s</code> 로 바꿔 보세요.');}
+  else{H('ro4b','<code>s.sum()</code> = <b>'+sum(SCORES8)+'</b> — 합산은 넉넉한 int64 로 누적하므로 '+dt4b+' 열이어도 안전합니다(이 환경 pandas 2.2.3 에서 확인, 결과 <code>dtype</code> 은 int64). 위험한 것은 칸끼리 더하거나 곱해 <b>그 자료형 그대로</b> 남는 계산(<code>s + s</code>)입니다. 위 버튼으로 <code>s + s</code> 로 바꿔 보세요.');}
 }
 var csz4=3;
 function draw4c(){

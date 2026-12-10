@@ -129,7 +129,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <h1>변수들 뒤의 구조를 읽는 법 — 줄일 만한 자료인가·요인 수·적재량과 회전·거리 지도·두 변수 묶음의 관계 (다변량 분석 심화)<small>여러 변수가 한꺼번에 얽힌 표에서 「변수 뒤에 몇 가지 원인이 있는가」(요인분석, §1~§3), 「대상 사이의 거리만 알 때 어떻게 지도로 그리나」(다차원척도법, §4), 「변수 묶음 둘 사이에 관계가 있는가」(정준상관분석, §5)를 차례로 풀고, 마지막으로 상황마다 무엇을 쓸지 고릅니다(§6). 요인분석은 먼저 줄일 만한 자료인지 살피고(§1), 요인 수를 정하고(§2), 요인이 읽히도록 돌려 봅니다(§3). 화면의 숫자는 §7 의 Python 코드 출력과 같은 값입니다.</small></h1>
 
 <div class="prob" data-drill-note="문제만 보고 파이썬 코드와 답을 직접 써 보세요 — 상관행렬의 KMO 와 바틀렛 검정, 고유값과 요인 수, 주축 요인분석의 공통성·적재량, 배리맥스 회전 각도와 회전 후 적재량, 원두 8종의 고전 다차원척도법 스트레스와 2차원 좌표, 문항을 두 묶음으로 나눈 정준상관과 윌크스 검정입니다.">
-  <b>[문제]</b> 한 회사가 직원 30명에게 업무 설문 6문항(이해도·흥미·성과체감·몰입·신뢰·잔류의향)을 물었습니다. 점수는 1~10 점이고 소수 한 자리입니다. 이 30명은 전체 직원에서 뽑은 <b>표본</b>이고, 알고 싶은 것은 30명 각자가 아니라 <b>6문항 뒤의 구조</b>입니다. 자료는 가상의 예이고, 30×6 표는 아래 단추로 펼칠 수 있습니다. 또 다른 자료로 <b>원두 8종</b>(A~H)의 산미·단맛·바디·쓴맛을 0~10 점으로 매긴 표가 있습니다(아래 §4). 8종이 분석 대상 전부입니다.
+  <b>[문제]</b> 한 회사가 직원 30명에게 업무 설문 6문항(이해도·흥미·성과체감·몰입·신뢰·잔류의향)을 물었습니다. 점수는 1~10 점이고 소수 한 자리입니다. 이 30명은 전체 직원에서 뽑은 <b>표본</b>이고, 알고 싶은 것은 30명 각자가 아니라 <b>6문항 뒤의 구조</b>입니다. 자료는 가상의 예이고, 30×6 표는 아래 버튼으로 펼칠 수 있습니다. 또 다른 자료로 <b>원두 8종</b>(A~H)의 산미·단맛·바디·쓴맛을 0~10 점으로 매긴 표가 있습니다(아래 §4). 8종이 분석 대상 전부입니다.
   <div class="fbrow"><button class="fb" id="togX" type="button">직원 30명 × 6문항 표 (펼치기)</button></div>
   <div class="dtab" id="dtabX" style="display:none"><div class="tbwrap"><table class="gt" id="dtX"></table></div></div>
   <b>이 자료로 무엇을 묻는가</b> — 여섯 가지이고 모두 답안의 길입니다.
@@ -148,13 +148,13 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <ol>
     <li>자료는 §7 코드 안에 들어 있어 따로 내려받을 파일이 없습니다. §7 의 코드를 <code>mv45.py</code> 라는 이름으로 저장합니다.</li>
     <li>같은 폴더에서 터미널에 <code>python mv45.py</code> 를 입력하면 몇 초 안에 끝나고 절 표시([§1]·[§2] 처럼 그 숫자를 쓰는 절의 번호)가 붙은 출력 줄이 나옵니다.</li>
-    <li>필요한 도구는 코드를 돌리기 전에 터미널에서 <code>pip install numpy scipy scikit-learn</code> 을 한 번 실행합니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경값이라 외우지 않습니다).</li>
+    <li>필요한 도구는 코드를 돌리기 전에 터미널에서 <code>pip install numpy scipy scikit-learn</code> 을 한 번 실행합니다. 이 문서의 숫자를 낸 환경은 <span id="pyEnv"></span> 입니다(환경에 따라 달라지는 값이라 외우지 않습니다).</li>
   </ol>
 </div>
 
 <div class="terms"><b>이 실험실에서 새로 정의하는 낱말 다섯 갈래</b> — 나오는 자리에서 하나씩 설명합니다.
   <ol>
-    <li>상관행렬·편상관·KMO·바틀렛 구형성 검정·표본의 흔들림(한 명씩 빼기·붓스트랩) — §1</li>
+    <li>상관행렬·편상관·KMO·바틀렛 구형성 검정·표본의 변동(한 명씩 빼기·붓스트랩) — §1</li>
     <li>요인·적재량·공통성·고유분산·고유값·스크리 그림·주성분분석·자유도 — §2</li>
     <li>회전·배리맥스·단순 구조·Kaiser 정규화·직교 회전과 사각 회전 — §3</li>
     <li>거리 행렬·다차원척도법·이중중심화·스트레스 — §4</li>
@@ -164,7 +164,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <div class="note"><b>문자 약속</b>: <b>n</b> 은 직원 수(30), <b>m</b> 은 문항 수(6), <b>R</b> 은 상관행렬, <b>L</b> 은 적재량 표, <b>k</b> 는 요인 수 또는 지도의 차원 수, <b>h²</b> 는 공통성, <b>u</b> 는 고유분산, <b>λ</b>(람다)는 고유값, <b>θ</b>(세타)는 회전 각도, <b>V</b> 는 배리맥스 기준값, <b>D</b> 는 거리 행렬, <b>s</b> 와 <b>t</b> 는 정준상관에서 묶음 X 와 묶음 Y 의 변수 수, <b>ρ</b>(로)는 정준상관, <b>Λ</b>(대문자 람다)는 윌크스 람다입니다. 이 편에서 「p 값」은 늘 <b>p 값</b>이라고 쓰고 글자 p 하나로 쓰지 않습니다. 수는 따로 밝히지 않으면 처음 상태(문항 6개 전부, 요인 2개, 처음 묶음)의 값입니다.</div>
 </div>
 
-<div class="smap"><b>이 편의 길</b> — 이 편은 변수들 뒤의 구조를 읽는 여섯 걸음을 따라갑니다. <b>살피기 → 줄이기 → 돌려 읽기 → 거리로 그리기 → 묶음 잇기 → 고르기</b>. 살피기는 줄일 만한 자료인지 보는 일, 줄이기는 요인 수를 정하고 적재량을 구하는 일, 돌려 읽기는 같은 정보를 해석하기 쉬운 각도로 다시 보는 일, 거리로 그리기는 대상 사이의 거리만으로 지도를 만드는 일, 묶음 잇기는 변수 묶음 둘 사이의 관계를 재는 일, 고르기는 질문에 맞는 기법을 가리는 일입니다. 실기 답안도 같은 순서(적합성 → 요인 수 → 적재량·회전 → 해석)로 씁니다. 이 편이 정한 약속 — 직원 30명·문항 6개, 시드 4502, 순열 300번 — 은 설명을 위한 값이고, 문제가 값을 주면 그대로 따릅니다.
+<div class="smap"><b>이 편의 길</b> — 이 편은 변수들 뒤의 구조를 읽는 여섯 걸음을 따라갑니다. <b>살피기 → 줄이기 → 돌려 읽기 → 거리로 그리기 → 묶음 잇기 → 고르기</b>. 살피기는 줄일 만한 자료인지 보는 일, 줄이기는 요인 수를 정하고 적재량을 구하는 일, 돌려 읽기는 같은 정보를 해석하기 쉬운 각도로 다시 보는 일, 거리로 그리기는 대상 사이의 거리만으로 지도를 만드는 일, 묶음 잇기는 변수 묶음 둘 사이의 관계를 재는 일, 고르기는 질문에 맞는 기법을 가리는 일입니다. 실기 답안도 같은 순서(적합성 → 요인 수 → 적재량·회전 → 해석)로 씁니다. 이 편이 정한 약속 — 직원 30명·문항 6개, 시드(seed) 4502, 순열 300번 — 은 설명을 위한 값이고, 문제가 값을 주면 그대로 따릅니다.
   <div class="tbwrap"><table>
     <tr><th>절</th><th>하는 일</th><th>뼈대 걸음</th></tr>
     <tr><td>§1 줄일 만한 자료인가</td><td class="l">상관행렬, KMO, 바틀렛 구형성 검정, 문항을 빼 보기</td><td><b>살피기</b></td></tr>
@@ -185,7 +185,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <p style="font-size:.94rem">처음 물음은 이것입니다. <b>6문항은 서로 다른 여섯 가지를 재고 있나요, 아니면 몇 가지 마음을 여러 문장으로 묻고 있나요?</b> 30×6 표를 눈으로 훑어서는 알 수 없습니다. 먼저 문항 둘씩의 상관계수를 모두 모은 표가 필요합니다. 문항이 6개이면 쌍은 6×5÷2 = 15개이고, 이것을 6×6 칸에 채운 표가 <b>상관행렬</b>(correlation matrix, 기호 R)입니다. 대각선은 자기 자신과의 상관이라 늘 1 입니다.</p>
 <p style="font-size:.94rem">그런데 상관행렬이 있어도 바로 줄일 수는 없습니다. 줄이려면 두 가지가 맞아야 합니다. <b>첫째</b>, 문항들이 서로 상관이 있어야 합니다. 모든 쌍의 상관이 0 이면 묶을 것이 없습니다. 이것을 검정하는 것이 <b>바틀렛 구형성 검정</b>이고, 귀무가설은 「상관행렬이 단위행렬(대각선만 1 이고 나머지는 모두 0)이다」입니다. 통계량은 상관행렬의 행렬식(고유값의 곱)이 1 에서 얼마나 멀어지는지로 만듭니다.</p>
 <div class="eq">
-  <span class="eqlab">바틀렛 구형성 검정의 통계량 (자유도 m(m−1)/2 의 카이제곱 분포와 견줌)</span>
+  <span class="eqlab">바틀렛 구형성 검정의 통계량 (자유도 m(m−1)/2 의 카이제곱 분포와 비교)</span>
   <math display="block"><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mn>2</mn><mi>m</mi><mo>+</mo><mn>5</mn></mrow><mn>6</mn></mfrac><mo>)</mo></mrow><mo lspace="0.17em" rspace="0.17em">·</mo><mi>ln</mi><mo stretchy="false">|</mo><mi>R</mi><mo stretchy="false">|</mo></math>
   <span class="note">|R| 은 상관행렬의 행렬식입니다. 모든 쌍의 상관이 0 이면 |R| = 1 이라 통계량이 0 이고, 상관이 클수록 |R| 이 작아져 통계량이 커집니다.</span>
 </div>
@@ -265,7 +265,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <math display="block"><mrow><mo stretchy="false">(</mo><msubsup><mi>L</mi><mrow><mi>j</mi><mn>1</mn></mrow><mo>′</mo></msubsup><mo>,</mo><msubsup><mi>L</mi><mrow><mi>j</mi><mn>2</mn></mrow><mo>′</mo></msubsup><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><mi>j</mi><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>L</mi><mrow><mi>j</mi><mn>2</mn></mrow></msub><mo stretchy="false">)</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><mi>cos</mi><mo>&#x2061;</mo><mspace width="0.17em"/><mi>θ</mi></mtd><mtd><mo>−</mo><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.17em"/><mi>θ</mi></mtd></mtr><mtr><mtd><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.17em"/><mi>θ</mi></mtd><mtd><mi>cos</mi><mo>&#x2061;</mo><mspace width="0.17em"/><mi>θ</mi></mtd></mtr></mtable><mo>]</mo></mrow></math>
   <span class="note">θ = 0° 이면 회전 전 그대로입니다. 새 요인 1 의 적재량은 점을 방향 (cos θ, sin θ) 로 내린 그림자이고, 새 요인 2 는 그와 직각인 방향의 그림자입니다.</span>
 </div>
-<p style="font-size:.94rem">그러면 어느 각도가 좋은가요? 각 문항이 <b>한 요인에는 크게, 다른 요인에는 거의 0</b> 으로 실리는 모양을 <b>단순 구조</b>(simple structure)라 부르고, 위에서 정한 문턱(한 요인에 0.5 이상, 다른 요인에 0.3 이하)을 만족하는 문항의 수로 이 모양을 셉니다. 이 모양에 가까운 각도를 하나로 고르는 기준이 <b>배리맥스</b>(varimax, 분산 최대화)입니다. 요인 열마다 적재량의 <b>제곱</b>을 만들고 그 분산을 구해 열을 더한 값 V 를 최대로 만드는 각도를 고릅니다. 제곱의 분산이 크다는 것은 큰 적재량은 더 크고 작은 적재량은 더 작아 둘로 갈린다는 뜻입니다. 이 편은 0°~90° 를 0.1° 간격으로 훑어 V 가 가장 큰 각도를 고릅니다(V 는 90° 마다 같은 값이 되풀이되므로 이 범위면 충분합니다). 회전 행렬 하나만 쓰므로 두 축이 직각을 유지하는 <b>직교 회전</b>입니다.</p>
+<p style="font-size:.94rem">그러면 어느 각도가 좋은가요? 각 문항이 <b>한 요인에는 크게, 다른 요인에는 거의 0</b> 으로 실리는 모양을 <b>단순 구조</b>(simple structure)라 부르고, 위에서 정한 임계값(한 요인에 0.5 이상, 다른 요인에 0.3 이하)을 만족하는 문항의 수로 이 모양을 셉니다. 이 모양에 가까운 각도를 하나로 고르는 기준이 <b>배리맥스</b>(varimax, 분산 최대화)입니다. 요인 열마다 적재량의 <b>제곱</b>을 만들고 그 분산을 구해 열을 더한 값 V 를 최대로 만드는 각도를 고릅니다. 제곱의 분산이 크다는 것은 큰 적재량은 더 크고 작은 적재량은 더 작아 둘로 갈린다는 뜻입니다. 이 편은 0°~90° 를 0.1° 간격으로 훑어 V 가 가장 큰 각도를 고릅니다(V 는 90° 마다 같은 값이 되풀이되므로 이 범위면 충분합니다). 회전 행렬 하나만 쓰므로 두 축이 직각을 유지하는 <b>직교 회전</b>입니다.</p>
 <div class="eq">
   <span class="eqlab">배리맥스 기준값 V — 열마다 「적재량 제곱의 분산」을 더한다</span>
   <math display="block"><mi>V</mi><mo>=</mo><munder><mo>∑</mo><mi>f</mi></munder><mrow><mo>[</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>L</mi><mrow><mi>j</mi><mi>f</mi></mrow><mn>4</mn></msubsup><mo>−</mo><msup><mrow><mo>(</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>L</mi><mrow><mi>j</mi><mi>f</mi></mrow><mn>2</mn></msubsup><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></mrow></math>
@@ -320,7 +320,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
 <div class="lab">
   <div class="labtitle">차원 k 와 지도 — 원래 거리를 얼마나 지키는가</div>
   <div class="ctrl"><label for="s4k">지도의 차원 수 k</label><input type="range" id="s4k" min="1" max="4" step="1" value="2"><output id="o4k"></output></div>
-  <div class="ctrl3"><label>두 원두의 거리 견주기: <select id="s4a"></select></label><label><select id="s4b"></select></label></div>
+  <div class="ctrl3"><label>두 원두의 거리 비교: <select id="s4a"></select></label><label><select id="s4b"></select></label></div>
   <div><canvas id="cv4"></canvas></div>
   <div class="legend" id="lg4"></div>
   <div class="readout" id="ro4"></div>
@@ -465,7 +465,7 @@ try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto")documen
   <ol>
     <li><b>요인분석 전에 KMO 와 바틀렛 검정을 봅니다.</b> 바틀렛은 상관행렬이 단위행렬인지 검정하고(p 값이 작으면 묶을 상관이 있음), KMO 는 편상관이 작은 정도를 0~1 로 재며 카이저의 구분(0.5 미만은 받아들일 수 없음, 0.6 대 평범, 0.7 대 보통)으로 읽고, 최소선은 교재에 따라 0.5 또는 0.6 이어서 문제가 준 선을 따릅니다. 바틀렛의 p 값이 작은 것만으로는 요인분석에 충분하다는 증거가 못 되고, 표본이 작으면 KMO 와 바틀렛 값이 흔들리며, 문항을 빼도 KMO 가 오르지 않을 수 있습니다.</li>
     <li><b>요인 수는 자료가 정해 주지 않고, 고유값 1 초과(카이저 기준)·스크리 그림 같은 약속으로 정합니다.</b> 주성분분석은 전체 분산을 압축하고(대각선 1), 요인분석은 공통분산만 설명합니다(대각선이 공통성). 요인 수에는 위쪽 한계가 있어 자유도 ((m−k)²−(m+k))/2 가 음수인 수는 뽑을 수 없고, 문항 6개에서 요인 3개는 자유도 0 인 경계라 되풀이가 끝나지 않을 수 있으며 그 표의 숫자는 해석에 쓰지 않습니다.</li>
-    <li><b>회전은 공통성을 바꾸지 않고 적재량을 읽기 쉽게 다시 나눕니다.</b> 배리맥스는 직교 회전이고 열마다 적재량 제곱의 분산 합 V 를 최대로 하며, 90° 마다 같은 값이 되풀이됩니다. 각도는 기준값 V 가 정하고(문턱으로 센 문항 수는 구간 안에서 구별되지 않음), 문항마다 길이를 맞추는 Kaiser 정규화 여부에 따라 각도와 적재량이 조금 달라집니다. 회전이 깔끔해진 것이 요인 수가 맞다는 증거는 아닙니다. 요인에 붙이는 이름은 해석입니다.</li>
+    <li><b>회전은 공통성을 바꾸지 않고 적재량을 읽기 쉽게 다시 나눕니다.</b> 배리맥스는 직교 회전이고 열마다 적재량 제곱의 분산 합 V 를 최대로 하며, 90° 마다 같은 값이 되풀이됩니다. 각도는 기준값 V 가 정하고(임계값으로 센 문항 수는 구간 안에서 구별되지 않음), 문항마다 길이를 맞추는 Kaiser 정규화 여부에 따라 각도와 적재량이 조금 달라집니다. 회전이 깔끔해진 것이 요인 수가 맞다는 증거는 아닙니다. 요인에 붙이는 이름은 해석입니다.</li>
     <li><b>다차원척도법은 거리 행렬을 이중중심화해 고유분해한 좌표이고, 스트레스는 지도 거리와 원래 거리의 어긋남입니다.</b> 차원을 늘리면 스트레스가 줄고 속성 수까지 가면 0 이 됩니다. 유클리드 거리에서 출발한 고전 MDS 의 좌표는 주성분 점수와 같습니다. 지도의 축은 돌리거나 뒤집어도 같은 지도이고, 반복 방법(sklearn)은 좌표가 다릅니다.</li>
     <li><b>정준상관은 두 변수 묶음의 가중합 사이 상관을 최대로 한 값이라 우연으로도 크게 나옵니다.</b> 윌크스 검정(카이제곱 근사)이나 순열 검정으로 우연 범위 밖인지 확인합니다. 가중치는 닮은 문항끼리 상쇄해 부호가 뒤집히기도 하므로 구조상관을 함께 읽고, 묶음 구성이 바뀌면 값이 크게 달라집니다. 가중치는 U 와 V 의 분산이 1 이 되는 크기이고 R<sub>xx</sub><sup>−1</sup>R<sub>xy</sub>R<sub>yy</sub><sup>−1</sup>R<sub>yx</sub> 의 고유벡터입니다. 두 검정의 p 값이 엇갈리면 둘 다 적고 순열 검정을 따릅니다. 묶음은 서로 다른 개념으로 미리 나누며, 같은 것을 재는 문항이 양쪽에 있으면 큰 정준상관은 같은 것을 두 번 잰 결과입니다.</li>
   </ol>
@@ -778,7 +778,7 @@ function readOf(L,i){var a=Math.abs(L[i][0]),b=Math.abs(L[i][1]),mx=Math.max(a,b
  if(mx>=0.5&&mn<=0.3)return {t:'요인 '+(a>=b?1:2)+' 의 문항',c:'ok'};if(mx>=0.5)return {t:'두 요인에 걸침',c:'bad'};return {t:'둘 다 약함',c:''};}
 function fill3p(){var L=L2,pos1=range(PV).filter(function(i){return L[i][0]>0;}),neg2=range(PV).filter(function(i){return L[i][1]<0;}),pos2=range(PV).filter(function(i){return L[i][1]>0;}),
  mix=range(PV).filter(function(i){return Math.min(Math.abs(L[i][0]),Math.abs(L[i][1]))>0.3;}),mxF=range(PV).reduce(function(a,i){return Math.abs(L[i][0])>Math.abs(L[a][0])?i:a;},0);
- H('p3a','§2 에서 구한 요인 2개의 적재량(회전 전)을 다시 봅니다. 요인 1 은 '+(pos1.length===PV?'6문항 모두에서 양수':'양수가 '+pos1.length+'문항')+'이고 요인 2 는 '+nmList(neg2)+'에서 음수, '+nmList(pos2)+'에서 양수입니다. 한 문항이 두 요인 모두에 0.3 보다 크게 실려 있는 문항이 '+mix.length+'개('+nmList(mix)+')이고, 예를 들어 '+nm(1)+'의 적재량은 ('+f3(L[1][0])+', '+f3(L[1][1])+') 입니다. 요인 1 이 무엇이고 요인 2 가 무엇인지 말하려 해도 문항이 한 요인에 모이지 않아, 「한 요인에는 크게(적재량의 절댓값 0.5 이상), 다른 요인에는 거의 0(0.3 이하)」이라고 읽을 수 있는 문항이 '+cleanN(L)+'개입니다. 이 문턱 0.5 와 0.3 은 이 편의 약속이고, 교재마다 0.3·0.4·0.5 등 다르게 씁니다. 이것이 막힘입니다. <b>요인 수는 정했지만 요인이 무엇인지 읽을 수 없습니다.</b>');}
+ H('p3a','§2 에서 구한 요인 2개의 적재량(회전 전)을 다시 봅니다. 요인 1 은 '+(pos1.length===PV?'6문항 모두에서 양수':'양수가 '+pos1.length+'문항')+'이고 요인 2 는 '+nmList(neg2)+'에서 음수, '+nmList(pos2)+'에서 양수입니다. 한 문항이 두 요인 모두에 0.3 보다 크게 실려 있는 문항이 '+mix.length+'개('+nmList(mix)+')이고, 예를 들어 '+nm(1)+'의 적재량은 ('+f3(L[1][0])+', '+f3(L[1][1])+') 입니다. 요인 1 이 무엇이고 요인 2 가 무엇인지 말하려 해도 문항이 한 요인에 모이지 않아, 「한 요인에는 크게(적재량의 절댓값 0.5 이상), 다른 요인에는 거의 0(0.3 이하)」이라고 읽을 수 있는 문항이 '+cleanN(L)+'개입니다. 이 임계값 0.5 와 0.3 은 이 편의 약속이고, 교재마다 0.3·0.4·0.5 등 다르게 씁니다. 이것이 막힘입니다. <b>요인 수는 정했지만 요인이 무엇인지 읽을 수 없습니다.</b>');}
 function fill3(){var t=S3.t,rot=rotL(L2,t),Ld=flipCols(rot),k=C(),c=Math.cos(t*Math.PI/180),s=Math.sin(t*Math.PI/180),h=comm(L2),
  s1=sum(rot.map(function(r){return r[0];}))<0?-1:1,s2=sum(rot.map(function(r){return r[1];}))<0?-1:1,V0=vcrit(L2),Vt=vcrit(Ld),Vb=vcrit(LR);
  T('o3t',pf(t,1)+'°');
