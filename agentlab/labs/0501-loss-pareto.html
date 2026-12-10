@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>Loss 분류 체계와 파레토</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="같은 Loss 기록을 직접 사유와 근본 원인으로 각각 파레토로 그려 순위가 뒤바뀌는 것을 보고, 사유 코드를 합치고 나누며, 주 단위와 시드 분포로 파레토 순위의 흔들림을 재는 실험실. 원인이 된 블록 표, 개선 과제별 고칠 수 있는 유리 장수, 회사 PC용 Python과 주간 Loss 보고 양식·사유 코드 설계 점검표">
+<meta name="description" content="같은 Loss 기록을 직접 사유와 근본 원인으로 각각 파레토로 그려 순위가 뒤바뀌는 것을 보고, 사유 코드를 합치고 나누며, 주 단위와 시드 분포로 파레토 순위의 변동을 재는 실험실. 원인이 된 블록 표, 개선 과제별 고칠 수 있는 유리 장수, 회사 PC용 Python과 주간 Loss 보고 양식·사유 코드 설계 점검표">
 <meta name="theme-color" content="#0f7c86">
 <style>
 :root{
@@ -210,14 +210,14 @@ table.nwall td{white-space:nowrap}
 
 <nav class="labnav"><a href="../index.html">← 들어가며</a><a href="0402-agent-evaluation.html">← 이전: 에이전트 평가</a><span class="sp"></span><a href="0502-loss-cascade-spurious.html">다음: Loss 연쇄와 가짜 상관 →</a></nav>
 
-<p><b>매주 Loss 보고에서 &lsquo;무엇을 먼저 고칠까&rsquo;를 고르는 도구가 파레토 그림입니다. 그런데 그 그림은 사건마다 붙인 이름(사유 코드)이 어떻게 설계되었느냐에 따라 1위가 전혀 다른 것이 됩니다.</b> 이 실험실은 같은 가상 공장 <span data-v="days"></span>일의 Loss 기록 <span data-v="nev"></span>건(잃은 유리 <span data-v="glassTot"></span>장)을 두 가지 이름으로 각각 그려 순위가 뒤바뀌는 것을 보고, 사유 코드를 합치고 나누면 그림이 어떻게 달라지는지 만져 보고, 기간과 시드를 바꿔 한 달 파레토의 1위가 우연으로도 바뀌는 정도를 잽니다. 마지막에 다음 달 개선 과제 하나를 숫자로 고릅니다.</p>
+<p><b>매주 Loss 보고에서 &lsquo;무엇을 먼저 고칠까&rsquo;를 고르는 도구가 파레토 그림입니다. 그런데 그 그림은 사건마다 붙인 이름(사유 코드)이 어떻게 설계되었느냐에 따라 1위가 전혀 다른 것이 됩니다.</b> 이 실험실은 같은 가상 공장 <span data-v="days"></span>일의 Loss 기록 <span data-v="nev"></span>건(잃은 유리 <span data-v="glassTot"></span>장)을 두 가지 이름으로 각각 그려 순위가 뒤바뀌는 것을 보고, 사유 코드를 합치고 나누면 그림이 어떻게 달라지는지 만져 보고, 기간과 시드(seed)를 바꿔 한 달 파레토의 1위가 우연으로도 바뀌는 정도를 잽니다. 마지막에 다음 달 개선 과제 하나를 숫자로 고릅니다.</p>
 
 <div class="card">
   <h3 style="margin-top:0">시작하기 전에</h3>
   <p><b>이미 아시는 것</b> — 0206 의 상태·전이와 Loss 사건을 만든 시뮬레이터(<code>simulateLoss</code>), 0400 의 파이프라인과 실행 기록, 0402 의 평가 단위와 구간, 블록 한 곳이 챔버 4개로 4대·3대 운전을 한다는 것(0206), 막대그래프와 누적 비율.</p>
   <ul class="chips known"><li>상태·전이·Loss 사건 (0206)</li><li>파이프라인·실행 기록 (0400)</li><li>평가 단위·구간 (0402)</li><li>블록·챔버·4대/3대 운전 (0206)</li><li>막대그래프·누적 비율</li></ul>
   <p><b>새로 이름을 붙이는 낱말은 여섯 개입니다.</b> 쓰이는 자리에서 하나씩 정의하고, 정의한 뜻 그대로만 씁니다.</p>
-  <ul class="chips" id="termList"><li>Loss</li><li>사유 코드 (reason code)</li><li>파레토 (Pareto chart)</li><li>직접 사유 (direct reason)</li><li>근본 원인 (root cause)</li><li>순위 흔들림 (rank instability)</li></ul>
+  <ul class="chips" id="termList"><li>Loss</li><li>사유 코드 (reason code)</li><li>파레토 (Pareto chart)</li><li>직접 사유 (direct reason)</li><li>근본 원인 (root cause)</li><li>순위 변동 (rank instability)</li></ul>
 </div>
 
 <div class="card">
@@ -227,14 +227,14 @@ table.nwall td{white-space:nowrap}
     <li><b>손으로 연습</b> — 같은 기록을 직접 사유와 근본 원인으로 각각 그려 순위가 뒤바뀌는 것 보기, 코드를 합치고 나누며 그림이 달라지는 것 보기, 주 단위와 시드를 바꿔 순위가 얼마나 흔들리는지 보기(4·6·7절).</li>
     <li><b>다음 날 산출물</b> — <code>pareto</code>·<code>merge_codes</code>·<code>rank_stability</code> 등 Python 함수(10절), <b>주간 Loss 보고 양식</b>과 <b>사유 코드 설계 점검표</b>(11절).</li>
     <li><b>기록할 데이터</b> — 사건마다 직접 사유·근본 원인·원인 블록·시작과 끝·잃은 장수·사유를 붙인 사람이나 규칙과 시각, 그리고 코드 체계의 판(11절).</li>
-    <li><b>사람·규칙·에이전트의 몫</b> — 과제 선택과 코드 체계 승인은 사람, 사유를 붙이는 규칙과 재귀속은 규칙, 집계·파레토·순위 흔들림·보고 초안은 에이전트(8절).</li>
+    <li><b>사람·규칙·에이전트의 몫</b> — 과제 선택과 코드 체계 승인은 사람, 사유를 붙이는 규칙과 재귀속은 규칙, 집계·파레토·순위 변동·보고 초안은 에이전트(8절).</li>
     <li><b>성과 환산</b> — 증상에 과제를 걸었을 때와 근본 원인에 걸었을 때 고칠 수 있는 유리 장수와 챔버 턴 수(9절).</li>
   </ol>
 </div>
 
 <div class="prob">
   <b class="tg">[문제]</b> 지난 <span data-v="days"></span>일의 Loss 기록을 보고 <b>다음 달 개선 과제 하나를 고르십시오. 고른 이유를 숫자로 말하고, 그 선택이 한 달치 기록의 우연에 얼마나 기대고 있는지도 말하십시오.</b>
-  <p class="note" style="margin:.5rem 0 0">1절에서 지금 보고서의 파레토가 어디서 막히는지 확인하고, 3~6절에서 다시 그리는 법을 만들고, 7절에서 순위의 흔들림을 재고, 8절에서 이 물음으로 돌아옵니다. 개선율은 현장 값으로 바꿔야 할 가정입니다(9절).</p>
+  <p class="note" style="margin:.5rem 0 0">1절에서 지금 보고서의 파레토가 어디서 막히는지 확인하고, 3~6절에서 다시 그리는 법을 만들고, 7절에서 순위의 변동을 재고, 8절에서 이 물음으로 돌아옵니다. 개선율은 현장 값으로 바꿔야 할 가정입니다(9절).</p>
 </div>
 
 <div class="solban">여기서부터 가상 공장의 Loss 기록으로 푸는 풀이입니다</div>
@@ -331,14 +331,14 @@ table.nwall td{white-space:nowrap}
 <p>근본 원인을 붙이기로 했다면 이제 코드를 어떻게 설계하느냐가 남습니다. 같은 사건에 다른 코드 체계를 입히면 막대가 달라지고, 1위도 달라질 수 있습니다. 아래 근본 원인 파레토에서 코드를 합치거나 블록별로 쪼개 보십시오. 합계 <span data-v="glassTot"></span>장은 변하지 않습니다.</p>
 <div class="lab">
   <div class="labtitle">근본 원인 코드 체계 만지기</div>
-  <div class="watch"><b>무엇을 볼지 먼저.</b> 1) 설비 두 코드를 하나로 합치면 1위가 무엇이 되는지, 2) 코드를 블록별로 잘게 나누면 1위의 몫과 이름이 어떻게 되는지, 3) 기타 문턱을 올리면 기타 막대가 어디까지 커지는지 보십시오. 너무 잘게 나누면 1위가 흩어져 사라지고, 너무 크게 묶으면 어느 설비를 고칠지가 안 보입니다.</div>
+  <div class="watch"><b>무엇을 볼지 먼저.</b> 1) 설비 두 코드를 하나로 합치면 1위가 무엇이 되는지, 2) 코드를 블록별로 잘게 나누면 1위의 몫과 이름이 어떻게 되는지, 3) 기타 임계값을 올리면 기타 막대가 어디까지 커지는지 보십시오. 너무 잘게 나누면 1위가 흩어져 사라지고, 너무 크게 묶으면 어느 설비를 고칠지가 안 보입니다.</div>
   <div class="row">
     <label class="chk"><input type="checkbox" id="mEq"> 설비 합치기 (<span data-v="eqCodes"></span>)</label>
     <label class="chk"><input type="checkbox" id="mQ"> 품질 합치기 (<span data-v="qCodes"></span>)</label>
     <label class="chk"><input type="checkbox" id="mLg"> 물류 합치기 (<span data-v="lgCodes"></span>)</label>
   </div>
   <div class="ctrl"><label for="selSplit">블록별로 나눌 코드</label><select id="selSplit"></select><output id="selSplitO"></output></div>
-  <div class="ctrl"><label for="sThr">기타로 묶는 문턱 (몫 %)</label><input type="range" id="sThr" min="0" max="10" step="0.5" value="0"><output id="sThrO"></output></div>
+  <div class="ctrl"><label for="sThr">기타로 묶는 임계값 (몫 %)</label><input type="range" id="sThr" min="0" max="10" step="0.5" value="0"><output id="sThrO"></output></div>
   <div class="row"><button class="btn ghost" id="rCode" type="button">기준 코드 체계로 되돌리기</button></div>
   <div class="state" id="st6"></div>
   <canvas id="cvM6"></canvas>
@@ -347,14 +347,14 @@ table.nwall td{white-space:nowrap}
 <p><b>좋은 코드 체계의 점검표.</b> 아래 여섯 가지를 코드 체계를 정하거나 바꿀 때마다 확인합니다. 마지막 칸의 값은 위 조작에 따라 함께 바뀝니다.</p>
 <div class="tbwrap"><table class="mt" id="tabChk"></table></div>
 <div class="qna" data-label="코드는 몇 개가 적당한가요?" data-q="코드는 몇 개가 적당한가요?">
-  <p><b>정해진 개수는 없고, 두 가지로 판단합니다.</b> 하나는 기타의 몫입니다. 어느 코드에도 못 넣은 사건이 많아 기타가 커지면 코드 목록에 빠진 일이 있다는 신호이니 코드를 더하거나 나눕니다. 다른 하나는 순위의 흔들림입니다. 막대 둘의 몫이 비슷한데 기간만 바꿔도 1, 2위가 뒤바뀐다면 그 둘은 판단에 쓰기에 너무 잘게 나눈 것일 수 있습니다(7절).</p>
+  <p><b>정해진 개수는 없고, 두 가지로 판단합니다.</b> 하나는 기타의 몫입니다. 어느 코드에도 못 넣은 사건이 많아 기타가 커지면 코드 목록에 빠진 일이 있다는 신호이니 코드를 더하거나 나눕니다. 다른 하나는 순위의 변동입니다. 막대 둘의 몫이 비슷한데 기간만 바꿔도 1, 2위가 뒤바뀐다면 그 둘은 판단에 쓰기에 너무 잘게 나눈 것일 수 있습니다(7절).</p>
   <p>또 과제의 주인이 다른 코드는 합치지 않습니다. 설비 PM 과 마스크 불량은 담당 부서와 개선 방법이 다르므로 합치면 막대는 커져도 과제는 만들 수 없습니다.</p>
 </div>
 
 <!-- ===================== 7 ===================== -->
-<h2><span class="no">7</span>순위 흔들림 — 한 달 파레토의 1위는 우연일 수 있습니다</h2>
+<h2><span class="no">7</span>순위 변동 — 한 달 파레토의 1위는 우연일 수 있습니다</h2>
 <ul class="termdef">
-  <li><b>순위 흔들림 (rank instability)</b> — 기간이나 표본이 바뀔 때 파레토의 순위가 우연으로 바뀌는 정도입니다. 흔들림이 크면 한 번 본 순위로 과제를 정하기 어렵습니다. 0402 에서 일치율에 구간을 붙인 것과 같은 생각으로, 순위에도 구간을 붙입니다.</li>
+  <li><b>순위 변동 (rank instability)</b> — 기간이나 표본이 바뀔 때 파레토의 순위가 우연으로 바뀌는 정도입니다. 변동이 크면 한 번 본 순위로 과제를 정하기 어렵습니다. 0402 에서 일치율에 구간을 붙인 것과 같은 생각으로, 순위에도 구간을 붙입니다.</li>
 </ul>
 <h3>7-1. 같은 <span data-v="days"></span>일을 주 단위로 자르면</h3>
 <p>같은 기록을 월요일부터 7일씩 잘라 주마다 파레토를 그립니다(<span data-v="nw"></span>주. 끝에 남는 <span data-v="restDays"></span>일은 7일이 안 차서 뺍니다). 사건은 시작한 시각이 속한 주에 넣습니다. 기준으로 삼은 순위는 전체 <span data-v="days"></span>일의 순위입니다.</p>
@@ -367,8 +367,8 @@ table.nwall td{white-space:nowrap}
   <div class="readout" id="roWk"></div>
 </div>
 <h3>7-2. 다른 시드로 같은 공장을 다시 돌리면</h3>
-<p>주 단위는 한 번 돌린 기록 안의 흔들림이고, 같은 공장을 다른 우연으로 다시 돌린 기록이 따로 있습니다. 같은 가상 공장을 <span data-v="days"></span>일씩 시드 1부터 <span data-v="nSeedMax"></span>까지 다시 돌려 시드마다 파레토를 만들고, 코드마다 &lsquo;1위가 된 비율&rsquo;과 순위·몫의 분포를 냅니다. 이 대표 기록(기본 시드)이 그 분포 안 어디에 놓이는지도 함께 봅니다. 현장에서는 같은 기간을 다시 돌릴 수 없으므로 시드 분포는 가상 공장에서만 할 수 있는 확인입니다. 현장에서 순위의 흔들림을 재는 방법은 7-1 의 주 단위입니다. 코드마다 &lsquo;1위가 된 주의 수&rsquo;와 주마다 몫이 오르내린 범위를 함께 적습니다.</p>
-<p class="note">시드 수와 기간의 선택: 시드 하나를 만드는 데 <span data-v="msPerSeed"></span>밀리초 안팎이 걸려 <span data-v="days"></span>일짜리 <span data-v="nSeedMax"></span>개를 만드는 데 몇 초가 걸립니다. 기간을 줄이지 않고 기본 <span data-v="days"></span>일을 그대로 쓰는 것은 대표 기록과 같은 조건으로 견주기 위해서입니다. 시드를 더 많이 쓰면 구간이 조금 좁아집니다.</p>
+<p>주 단위는 한 번 돌린 기록 안의 변동이고, 같은 공장을 다른 우연으로 다시 돌린 기록이 따로 있습니다. 같은 가상 공장을 <span data-v="days"></span>일씩 시드 1부터 <span data-v="nSeedMax"></span>까지 다시 돌려 시드마다 파레토를 만들고, 코드마다 &lsquo;1위가 된 비율&rsquo;과 순위·몫의 분포를 냅니다. 이 대표 기록(기본 시드)이 그 분포 안 어디에 놓이는지도 함께 봅니다. 현장에서는 같은 기간을 다시 돌릴 수 없으므로 시드 분포는 가상 공장에서만 할 수 있는 확인입니다. 현장에서 순위의 변동을 재는 방법은 7-1 의 주 단위입니다. 코드마다 &lsquo;1위가 된 주의 수&rsquo;와 주마다 몫이 오르내린 범위를 함께 적습니다.</p>
+<p class="note">시드 수와 기간의 선택: 시드 하나를 만드는 데 <span data-v="msPerSeed"></span>밀리초 안팎이 걸려 <span data-v="days"></span>일짜리 <span data-v="nSeedMax"></span>개를 만드는 데 몇 초가 걸립니다. 기간을 줄이지 않고 기본 <span data-v="days"></span>일을 그대로 쓰는 것은 대표 기록과 같은 조건으로 비교하기 위해서입니다. 시드를 더 많이 쓰면 구간이 조금 좁아집니다.</p>
 <div class="lab">
   <div class="labtitle">시드별 파레토의 순위 분포</div>
   <div class="watch"><b>무엇을 볼지 먼저.</b> 1) 근본 원인에서 1위가 된 비율이 가장 높은 코드가 매 시드 1위는 아닌지, 2) 표본 시드 수를 줄이면 1위가 된 비율이 얼마나 출렁이는지, 3) 기본 시드의 1위·2위 몫 차가 분포의 어디쯤인지 보십시오.</div>
@@ -383,17 +383,17 @@ table.nwall td{white-space:nowrap}
   <div class="concl" id="conc7"></div>
 </div>
 <div class="qna" data-label="한 달 1위가 바뀌면 과제를 바꿔야 하나요?" data-q="한 달 1위가 바뀌면 과제를 바꿔야 하나요?">
-  <p><b>1위가 바뀌어도 흔들림 구간 안이면 과제를 바꾸지 않습니다.</b> 막대 둘의 몫이 비슷하면 어느 달에는 앞의 것이, 어느 달에는 뒤의 것이 1위가 됩니다. 그때마다 과제를 바꾸면 어느 것도 끝내지 못합니다. 위 7-2 의 분포에서 둘이 서로의 순위 구간 안에 있다면 둘을 한 묶음 과제로 두고, 순서는 개선하기 쉬운 쪽이나 효과를 검증하기 쉬운 쪽부터 정합니다.</p>
+  <p><b>1위가 바뀌어도 변동 구간 안이면 과제를 바꾸지 않습니다.</b> 막대 둘의 몫이 비슷하면 어느 달에는 앞의 것이, 어느 달에는 뒤의 것이 1위가 됩니다. 그때마다 과제를 바꾸면 어느 것도 끝내지 못합니다. 위 7-2 의 분포에서 둘이 서로의 순위 구간 안에 있다면 둘을 한 묶음 과제로 두고, 순서는 개선하기 쉬운 쪽이나 효과를 검증하기 쉬운 쪽부터 정합니다.</p>
   <p>반대로 몫의 차가 분포의 바깥으로 벗어난 달에는 라인에서 무슨 일이 있었는지 먼저 봅니다. 1위가 바뀐 것이 우연이 아니라 설비 교체나 제품 변경 같은 구조적 변화일 수 있기 때문입니다.</p>
 </div>
 
 <!-- ===================== 8 ===================== -->
-<h2><span class="no">8</span>착지 — 다음 달 개선 과제 하나</h2>
+<h2><span class="no">8</span>마무리 — 다음 달 개선 과제 하나</h2>
 <p>맨 앞의 물음으로 돌아옵니다. <b>다음 달 개선 과제 하나를 고르고, 그 이유를 숫자로 말하며, 그 선택이 우연에 얼마나 기대는지 말하십시오.</b></p>
 <div class="concl" id="conc8"></div>
 <div class="cols3">
   <div class="card" style="margin:0"><h3 style="margin-top:0">사람</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>다음 달 과제를 고르고 주인을 정합니다</li><li>코드 체계의 판을 올리거나 바꾸는 것을 승인합니다</li><li>규칙이 못 찾은 근본 원인을 붙입니다</li></ul></div>
-  <div class="card" style="margin:0"><h3 style="margin-top:0">규칙</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>직접 사유에서 근본 원인으로 거슬러 올라가는 규칙</li><li>(근본 원인, 원인 블록)으로 다시 모으는 재귀속</li><li>기타 몫·빈칸 비율 같은 체계 점검의 문턱</li></ul></div>
+  <div class="card" style="margin:0"><h3 style="margin-top:0">규칙</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>직접 사유에서 근본 원인으로 거슬러 올라가는 규칙</li><li>(근본 원인, 원인 블록)으로 다시 모으는 재귀속</li><li>기타 몫·빈칸 비율 같은 체계 점검의 임계값</li></ul></div>
   <div class="card" style="margin:0"><h3 style="margin-top:0">에이전트</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>집계와 파레토, 주 단위 순위 변화 표</li><li>시드·기간 분포로 순위 구간 계산</li><li>주간 Loss 보고의 초안(사실 목록 방식, 0411)</li></ul></div>
 </div>
 <p><b>0502 로 가는 다리.</b> 여기까지는 사유마다 따로 합계를 냈습니다. 그런데 근본 원인 코드끼리 같은 날 함께 늘고 줄거나 서로를 부르는 모습이 보일 수 있습니다. 그것이 정말 연쇄인지, 공통의 시간 추세 때문에 생긴 가짜 상관인지는 0502 에서 가립니다.</p>
@@ -483,7 +483,7 @@ def weekly_pareto(df, by, days=DAYS):
     return {w: pareto(df[df["week"] == w], by) for w in range(days // 7)}
 
 
-# ---- 2. 순위 흔들림 ---------------------------------------------------------------------
+# ---- 2. 순위 변동 ---------------------------------------------------------------------
 def rank_stability(frames, by, value="loss_glass"):
     """frames: 시드(또는 기간) 하나당 표 하나. 코드마다 1위가 된 비율과 순위·몫의 분포(25·50·75%).
     쓰면 안 되는 때: 표본(시드·기간)이 서너 개뿐일 때 — 비율이 몇 개 값밖에 못 가집니다."""
@@ -547,7 +547,7 @@ if __name__ == "__main__":
     rs = sm[(sm["kind"] == "root") &amp; (sm["seed"] != DEFAULT_SEED)]
     frames = [g.rename(columns={"code": "root_cause", "glass": "loss_glass"}) for _, g in rs.groupby("seed")]
     st = rank_stability(frames, "root_cause")
-    print("순위 흔들림(시드 %d개 × %d일): 근본 원인 1위가 된 비율" % (len(frames), DAYS))
+    print("순위 변동(시드 %d개 × %d일): 근본 원인 1위가 된 비율" % (len(frames), DAYS))
     for _, r in st.head(3).iterrows():
         print("  %s 1위 %.1f%% · 순위 25~75%% %.2f~%.2f · 몫 중앙값 %.1f%%" % (r["code"], 100 * r["top1"], r["r25"], r["r75"], 100 * r["s50"]))
     dflt = sm[(sm["kind"] == "root") &amp; (sm["seed"] == DEFAULT_SEED)].set_index("code")["glass"]
@@ -585,7 +585,7 @@ EQ-PM·Q-MASK 를 블록별로 나누고 2% 미만은 기타로: 1위 EQ-BD 18.9
   6주 Q-MASK &gt; EQ-PM &gt; EQ-BD
   7주 EQ-PM &gt; Q-MASK &gt; EQ-BD
   8주 Q-MASK &gt; EQ-BD &gt; EQ-PM
-순위 흔들림(시드 40개 × 60일): 근본 원인 1위가 된 비율
+순위 변동(시드 40개 × 60일): 근본 원인 1위가 된 비율
   EQ-PM 1위 75.0% · 순위 25~75% 1.00~1.25 · 몫 중앙값 36.2%
   Q-MASK 1위 25.0% · 순위 25~75% 1.75~2.00 · 몫 중앙값 33.9%
   EQ-BD 1위 0.0% · 순위 25~75% 3.00~3.00 · 몫 중앙값 18.5%
@@ -817,7 +817,7 @@ function upd6(){
   var s=sysNow(),it=s.items,ref=PR.items,oth=it.filter(function(x){return x.key==='기타';})[0];
   var named=it.filter(function(x){return x.key!=='기타';}),first=named[0];
   $('st6').className=isRef()?'state':'state moved';
-  $('st6').textContent=isRef()?'지금은 기준 코드 체계입니다 — 합치기도 나누기도 없고 기타 문턱은 0% 입니다.':'지금은 기준에서 옮겨 놓은 코드 체계입니다. 기준 코드 체계의 1위는 '+ref[0].key+'('+p1(ref[0].share)+')입니다. 되돌리기 단추를 누르십시오.';
+  $('st6').textContent=isRef()?'지금은 기준 코드 체계입니다 — 합치기도 나누기도 없고 기타 임계값은 0% 입니다.':'지금은 기준에서 옮겨 놓은 코드 체계입니다. 기준 코드 체계의 1위는 '+ref[0].key+'('+p1(ref[0].share)+')입니다. 되돌리기 버튼을 누르십시오.';
   drawPareto($('cvM6'),s,{h:300,hl:[first.key]});
   var gap=named.length>1?(first.share-named[1].share):first.share;
   $('ro6').innerHTML='막대 <b>'+it.length+'개</b> · 1위 <b>'+first.key+'</b> <b>'+p1(first.share)+'</b> · 2위와의 차 <b>'+f1(100*gap)+'%p</b> · 누적 80% 에 필요한 막대 <b>'+L.barsFor(s,0.8)+'개</b> · 기타 몫 <b>'+(oth?p1(oth.share):'0.0%')+'</b>';
@@ -881,7 +881,7 @@ function upd7b(){
   $('sN').value=String(ST.sn);$('sNO').textContent=ST.sn+'개';
   var atRef=ST.sn===DEF.sn;
   $('st7').className=atRef&&SEED_DONE?'state':'state moved';
-  $('st7').textContent=!SEED_DONE?'시드를 계산하는 중입니다 — '+LIST.length+'/'+SEEDN+' 개가 끝났고, 지금은 끝난 만큼으로 보여 줍니다.':(atRef?'지금은 끝까지 쓴 표본('+SEEDN+'개)입니다.':'지금은 표본을 '+ST.sn+'개로 줄여 본 것입니다. 끝까지 쓴 값은 '+SEEDN+'개입니다. 되돌리기 단추를 누르십시오.');
+  $('st7').textContent=!SEED_DONE?'시드를 계산하는 중입니다 — '+LIST.length+'/'+SEEDN+' 개가 끝났고, 지금은 끝난 만큼으로 보여 줍니다.':(atRef?'지금은 끝까지 쓴 표본('+SEEDN+'개)입니다.':'지금은 표본을 '+ST.sn+'개로 줄여 본 것입니다. 끝까지 쓴 값은 '+SEEDN+'개입니다. 되돌리기 버튼을 누르십시오.');
   if(n<3){return;}
   var S=L.rankStab(ns,ST.kind);drawSd(S);
   var uni=S.codes.map(function(q){return q.code;}),dr=L.rankOne(DEFRUN,ST.kind,uni);
@@ -909,7 +909,7 @@ function upd9(){
   var r=ST.rate/100,tk=TK;
   $('sRateO').textContent=ST.rate+'%';
   $('st9').className=ST.rate===DEF.rate?'state':'state moved';
-  $('st9').textContent=ST.rate===DEF.rate?'지금은 기본 개선율('+DEF.rate+'%)입니다.':'지금은 개선율을 '+ST.rate+'%로 옮겨 놓은 가정입니다. 기본값은 '+DEF.rate+'% 입니다. 되돌리기 단추를 누르십시오.';
+  $('st9').textContent=ST.rate===DEF.rate?'지금은 기본 개선율('+DEF.rate+'%)입니다.':'지금은 개선율을 '+ST.rate+'%로 옮겨 놓은 가정입니다. 기본값은 '+DEF.rate+'% 입니다. 되돌리기 버튼을 누르십시오.';
   var rows=[
     ['A 증상 — 직접 사유 1위 '+tk.A.code,'장부 몫 '+fm(tk.A.book)+'장 중 닿는 곳은 근본 원인 하나('+tk.A.reachCode+', '+fm(tk.A.reach)+'장, 근본 원인 '+tk.A.nRoots+'개에 흩어짐)',tk.A.reach*r],
     ['B 직접 사유 — 자기 원인 1위 '+tk.B.code,'직접 사유로 센 몫 '+fm(tk.B.glass)+'장',tk.B.glass*r],
@@ -922,12 +922,12 @@ function upd9(){
 /* ---------- 11절 ---------- */
 function fillReport(){
   var r=PR.items,w=WKR[WKR.length-1],it=w.par.items,wd=WKD[WKD.length-1].par.items,cellTop=L.paretoWith(EV.filter(function(e){return e.root_cause===it[0].key;}),function(e){return e.caused_by_block;}).items[0];
-  $('rp_fields').innerHTML='기간 · 코드 체계 판 · 근본 원인 파레토(상위와 누적 비율) · 직접 사유 파레토(참고) · 원인 블록 표 · 순위 흔들림(주 단위 1~3위) · 이번 주 과제와 근거 · 승인';
+  $('rp_fields').innerHTML='기간 · 코드 체계 판 · 근본 원인 파레토(상위와 누적 비율) · 직접 사유 파레토(참고) · 원인 블록 표 · 순위 변동(주 단위 1~3위) · 이번 주 과제와 근거 · 승인';
   $('rp_ex').innerHTML='<ul style="margin:.2rem 0 .2rem 1.1rem;padding:0"><li><b>기간</b> '+(w.week+1)+'주차(월요일부터 7일) · <b>코드 체계 판</b> 1(기준 코드 '+PD.items.length+'개)</li>'
    +'<li><b>근본 원인 파레토</b> '+it.slice(0,3).map(function(x){return x.key+' '+p1(x.share)+'(누적 '+p1(x.cum)+')';}).join(' · ')+'</li>'
    +'<li><b>직접 사유 파레토(참고)</b> '+wd.slice(0,3).map(function(x){return x.key+' '+p1(x.share);}).join(' · ')+'</li>'
    +'<li><b>원인 블록 표</b> 이 주 근본 원인 1위 '+it[0].key+' 의 원인 블록 1위 '+cellTop.key+' '+fm(cellTop.v)+'장</li>'
-   +'<li><b>순위 흔들림</b> 최근 '+WKR.length+'주의 근본 원인 1위: '+WKR.map(function(x){return x.par.items[0].key;}).join(' · ')+'</li>'
+   +'<li><b>순위 변동</b> 최근 '+WKR.length+'주의 근본 원인 1위: '+WKR.map(function(x){return x.par.items[0].key;}).join(' · ')+'</li>'
    +'<li><b>이번 주 과제와 근거</b> '+it[0].key+' @ '+cellTop.key+' — 같은 주 근본 원인 몫 '+p1(it[0].share)+'(직접 사유 파레토 1위는 '+wd[0].key+')</li></ul>';
   tbl('tabTool',['순서','함수','하는 일'],[['1','0400 파이프라인','Loss 사건 표를 정해진 시각에 뽑고 점검'],['2','<code>load_events</code>','사건 표를 읽고 주(week) 열 붙임'],['3','<code>crosstab_direct_root</code>·<code>merge_codes</code>','재귀속과 코드 체계 입히기'],['4','<code>pareto</code>·<code>weekly_pareto</code>','파레토와 주 단위 순위'],['5','<code>rank_stability</code>·<code>percentile</code>','순위 구간과 대표 기록의 자리'],['6','<code>fixable_glass</code>','과제별 고칠 수 있는 장수'],['7','0411 방식 보고','사실 목록으로 주간 보고 초안']],[null,lc,lc]);
 }

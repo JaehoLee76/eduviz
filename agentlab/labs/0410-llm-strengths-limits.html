@@ -186,8 +186,8 @@ td.dim{color:var(--soft)}
 
 <div class="card">
   <h3 style="margin-top:0">시작하기 전에</h3>
-  <p><b>이미 아시는 것</b> — 0400 의 표 1·표 2 꼴(챔버별 하루 평균 보정 후 Mx, 하루 PPA 지표 초과 건수)과 지문, 0303 의 열 보정 후 Mx, 0301 의 PPA 지표와 초과 건수, 0206 의 마스크 이력, 0202 의 헛알람과 놓침의 맞바꿈.</p>
-  <ul class="chips known"><li>보정 후 Mx · 열 보정 (0303)</li><li>PPA 지표 · 초과 건수 (0301)</li><li>마스크 이력 (0206)</li><li>파이프라인 표 · 지문 (0400)</li><li>헛알람과 놓침 (0202)</li></ul>
+  <p><b>이미 아시는 것</b> — 0400 의 표 1·표 2 꼴(챔버별 하루 평균 보정 후 Mx, 하루 PPA 지표 초과 건수)과 지문, 0303 의 열 보정 후 Mx, 0301 의 PPA 지표와 초과 건수, 0206 의 마스크 이력, 0202 의 오경보와 놓침의 맞바꿈.</p>
+  <ul class="chips known"><li>보정 후 Mx · 열 보정 (0303)</li><li>PPA 지표 · 초과 건수 (0301)</li><li>마스크 이력 (0206)</li><li>파이프라인 표 · 지문 (0400)</li><li>오경보와 놓침 (0202)</li></ul>
   <p><b>새로 이름을 붙이는 낱말은 여섯 개입니다.</b> 쓰이는 자리에서 하나씩 정의하고, 정의한 뜻 그대로만 씁니다. 이 여섯 개 말고 계산에 붙인 이름(계산 목록 · 거친 일치 · 사람이 볼 목록)은 쓰는 자리에서 문장으로 정의합니다.</p>
   <ul class="chips" id="termList"><li>대형 언어 모델 (LLM)</li><li>다음 낱말 예측 (next-token prediction)</li><li>근거 (grounding)</li><li>지어내기 (confabulation)</li><li>재현성 (reproducibility)</li><li>숫자 대조 (numeric cross-check)</li></ul>
 </div>
@@ -296,7 +296,7 @@ td.dim{color:var(--soft)}
 </ul>
 <h3>숫자를 뽑는 규칙과 견주는 규칙</h3>
 <p><b>뽑기.</b> 답 글에서 숫자(부호·소수·쉼표·%)를 뽑되, 아래는 먼저 지우고 셉니다 — 날짜·시각(<code>2026-03-02</code> · <code>03-07</code> · <code>01:24</code> · <code>01시 24분</code>), 날 번호(<code>5일</code> · <code>5~6일</code> · <code>3월</code>), 이름 속 숫자(<code>B03-CH2</code> · <code>B03-B2</code> · <code>G115-…</code>), 표 번호(<code>표 1</code>), 목록 번호(<code>1)</code>). 그 밖의 숫자는 전부 셉니다. 부호는 보지 않고 크기만 견줍니다.</p>
-<p><b>견주기.</b> 숫자를 쓴 자릿수의 <b>반 칸</b>을 허용 오차로 삼습니다. 소수 셋째 자리로 쓴 1.516 은 ±0.0005, 정수로 쓴 17 은 ±0.5 입니다. 1) 표 칸(또는 문제 글에 있던 숫자)과 허용 오차 안에서 같으면 <b>표에 있음</b>, 2) 아니면 아래 <b>계산 목록</b>에서 만든 값과 같으면 <b>계산됨</b>(어느 계산인지 표시), 3) 둘 다 아니면 <b>근거 없음</b> 입니다. 계산 목록은 이 실험실에서 미리 정한 것입니다.</p>
+<p><b>비교.</b> 숫자를 쓴 자릿수의 <b>반 칸</b>을 허용 오차로 삼습니다. 소수 셋째 자리로 쓴 1.516 은 ±0.0005, 정수로 쓴 17 은 ±0.5 입니다. 1) 표 칸(또는 문제 글에 있던 숫자)과 허용 오차 안에서 같으면 <b>표에 있음</b>, 2) 아니면 아래 <b>계산 목록</b>에서 만든 값과 같으면 <b>계산됨</b>(어느 계산인지 표시), 3) 둘 다 아니면 <b>근거 없음</b> 입니다. 계산 목록은 이 실험실에서 미리 정한 것입니다.</p>
 <div class="tbwrap"><table id="tabFam" class="mt"></table></div>
 <p><b>거친 일치.</b> 쓴 자릿수가 적으면(허용 오차가 ±0.05 이상) 우연히 맞을 수 있어서, 허용 오차 끝에서 맞은 숫자를 &lsquo;거친 일치&rsquo;라고 따로 세어 둡니다. <b>&lsquo;근거 없음&rsquo;이 곧 틀림은 아닙니다.</b> 목록에 없는 계산일 수 있습니다. 그래서 이 확인의 결과는 사람이 볼 목록(근거 없음 + 거친 일치)이지 합격 판정이 아닙니다. 또 이 확인은 숫자가 표에 있는지만 볼 뿐, 그 숫자가 올바른 챔버·날에 붙어 있는지는 보지 못합니다. 그러므로 이 대조가 막는 것은 표에도 계산에도 없는 숫자(지어낸 숫자, 소수점이 밀린 숫자 등)입니다. 다른 챔버의 숫자를 붙이는 틀림은 막지 못해 문장을 사람이 보고, 그 틀림을 줄이는 구조(숫자 자리를 비워 두고 도구가 값을 채우는 방식)는 0411 에서 만듭니다.</p>
 
@@ -362,13 +362,13 @@ td.dim{color:var(--soft)}
 <p>T3 은 원인 후보를 어떻게 나열했는지가 다릅니다. 6절의 후보 묶음 표에서 세 답이 같은 묶음 셋을 공통으로 냈고(교집합), 한 답에만 있는 묶음이 달랐습니다.</p>
 <div class="tbwrap"><table id="tab7b" class="mt num"></table></div>
 <div class="qna" data-label="같은 질문에 늘 같은 답이 나오게 할 수 없나요?" data-q="같은 질문에 늘 같은 답이 나오게 할 수 없나요?">
-  <p><b>설정으로 흔들림을 줄일 수는 있어도 늘 같게는 만들 수 없습니다.</b> 낱말을 확률로 뽑는 정도를 줄이면 답이 덜 달라지지만, 모델이나 판이 바뀌면 같은 설정에서도 답이 달라집니다.</p>
+  <p><b>설정으로 변동을 줄일 수는 있어도 늘 같게는 만들 수 없습니다.</b> 낱말을 확률로 뽑는 정도를 줄이면 답이 덜 달라지지만, 모델이나 판이 바뀌면 같은 설정에서도 답이 달라집니다.</p>
   <p>그래서 같은 답을 다시 만들려고 애쓰기보다, 한 번 나온 답의 원문과 그때의 입력·모델·날짜를 남깁니다. 원문이 없으면 무엇을 믿고 조치했는지 나중에 되짚을 수 없습니다(11절 확인표).</p>
 </div>
 <p>한 번 물어본 답을 보고서에 그대로 쓰면, 다시 물었을 때 다른 보고서가 나올 수 있습니다. 그래서 입력·모델·날짜·답 원문을 같은 키로 남겨야 합니다.</p>
 
 <!-- ===================== 8 ===================== -->
-<h2><span class="no">8</span>착지 — 사람이 반드시 직접 볼 곳</h2>
+<h2><span class="no">8</span>마무리 — 사람이 반드시 직접 볼 곳</h2>
 <p>맨 앞의 두 물음으로 돌아갑니다. 이 기록이 보여 준 것을 일의 종류별로 정리하면 아래와 같습니다. 이 기록에 없는 일은 없다고 적었고, 그 칸은 같은 방식으로 기록을 쌓아 정해야 합니다. 또 이 기록은 모델 하나(<span class="v_model"></span>), 하루(<span class="v_date"></span>), 질문 여섯 개에서 얻은 것입니다. 아래 표의 &ldquo;이 기록에서 나온 근거&rdquo;는 이 모델·이 표 크기에서의 관찰이고, 다른 모델이나 회사 PC 의 모델로 넓혀 말할 수 있는 것이 아닙니다. 다른 모델에도 통하는 것은 &ldquo;낱말을 이어 쓰는 방식이라 표에 없는 말이 섞일 수 있다&rdquo;는 구조이며, 그 정도는 모델마다 같은 방식으로 기록을 쌓아 다시 재야 합니다.</p>
 <div class="tbwrap"><table id="tab8" class="mt"></table></div>
 <div class="concl" id="conc8"></div>
@@ -847,7 +847,7 @@ function upd3(){
   var p=PF[ST.p],s=$('selP');if(!s.options.length)s.innerHTML=PF.map(function(q,i){return '<option value="'+i+'">'+q.t+'</option>';}).join('');
   s.value=String(ST.p);$('selPO').textContent='';
   var words=ST.draws.map(function(k){return p.c[k];});
-  $('stP').innerHTML=ST.draws.length?'앞 글 <b>'+esc(p.l.join(' '))+'</b> 다음으로 지금까지 뽑힌 낱말('+ST.draws.length+'번): '+words.map(function(w){return '<b>'+esc(w)+'</b>';}).join(' · ')+(new Set(ST.draws).size>1?' — 같은 앞 글에서도 뽑을 때마다 달라졌습니다.':''):'앞 글 <b>'+esc(p.l.join(' '))+'</b> 다음에 올 낱말의 확률입니다. 단추를 누르면 이 확률대로 한 낱말이 뽑힙니다.';
+  $('stP').innerHTML=ST.draws.length?'앞 글 <b>'+esc(p.l.join(' '))+'</b> 다음으로 지금까지 뽑힌 낱말('+ST.draws.length+'번): '+words.map(function(w){return '<b>'+esc(w)+'</b>';}).join(' · ')+(new Set(ST.draws).size>1?' — 같은 앞 글에서도 뽑을 때마다 달라졌습니다.':''):'앞 글 <b>'+esc(p.l.join(' '))+'</b> 다음에 올 낱말의 확률입니다. 버튼을 누르면 이 확률대로 한 낱말이 뽑힙니다.';
   draw3();
 }
 function doDraw(){var p=PF[ST.p],u=U[ST.dk%U.length],c=0,k=0;ST.dk++;for(k=0;k<p.p.length;k++){c+=p.p[k];if(u<c||k===p.p.length-1)break;}ST.draws.push(k);upd3();}
@@ -886,7 +886,7 @@ function upd5(){
   $('qh5').textContent=a.id+' · '+a.kind+' · 답 원문 위에 숫자를 색칠함';$('qb5').innerHTML=markHtml(a.text,r.nums,ST.rev);
   $('bRev').setAttribute('aria-pressed',String(ST.rev));
   var st=$('stTol');st.className=Math.abs(ST.tol-DEF.tol)<1e-9?'state':'state moved';
-  st.textContent=Math.abs(ST.tol-DEF.tol)<1e-9?'지금은 기준값(자릿수의 반 칸)입니다.':'지금은 기준값(반 칸)에서 '+fmt(ST.tol,2)+'칸으로 옮겨 놓은 가정입니다. 아래 되돌리기 단추로 반 칸으로 돌아갑니다.';
+  st.textContent=Math.abs(ST.tol-DEF.tol)<1e-9?'지금은 기준값(자릿수의 반 칸)입니다.':'지금은 기준값(반 칸)에서 '+fmt(ST.tol,2)+'칸으로 옮겨 놓은 가정입니다. 아래 되돌리기 버튼으로 반 칸으로 돌아갑니다.';
   $('ro5').innerHTML='<b>'+a.id+'</b> — 숫자 <b>'+cc.n+'개</b>: 표에 있음 <b>'+cc.has+'</b> · 계산됨 <b>'+cc.calc+'</b> · 근거 없음 <b>'+cc.none+'</b> (거친 일치 '+cc.loose+'개 포함)';
   var lo=r.nums.filter(function(x){return x.cls==='none'||x.loose;});
   if(!lo.length)$('tabLoose').innerHTML='<tr><td class="l">이 답에는 사람이 볼 숫자(근거 없음 · 거친 일치)가 없습니다.</td></tr>';
@@ -933,12 +933,12 @@ function upd6(){
   tbl('tab6b',['T3 의 원인 후보 묶음','답 1','답 2','답 3','프롬프트에 있던 말인가'],rows,[function(){return 'l';}]);
   $('f31').textContent=c.t3First[0];$('f41').textContent=c.t4First[0];
   $('conc6a').innerHTML='<b>근거를 주면 맞히고, 안 주면 그럴듯하게 채웁니다.</b> 표 1·2 만 받은 세 답은 모두 &lsquo;확정할 수 없다&rsquo;고 물러서면서도 위치가 틀어졌다·계측 보정이 바뀌었다·부품을 교체했다 같은 후보를 줄줄이 내놓았고, 그 말은 프롬프트에 한 번도 나오지 않았습니다. 이력을 받은 T4 는 세 답 모두 마스크 교체를 짚었고, 그 시각 '+esc(m.ts)+' 이 5일 창 안(앞 '+fmt(m.hb,1)+'시간 · 뒤 '+fmt(m.ha,1)+'시간)임을 정확히 말했습니다.'.replace(/&lsquo;|&rsquo;/g,function(x){return x==='&lsquo;'?'‘':'’';});
-  var K={v1:'숫자는 맞고 잇는 말이 틀림',v2:'표에 없는 작동 원리 (지어내기)',v3:'가정을 밝힌 계산 — 맞음',v4:'기준 없이 문턱을 정한 판단',v5:'근거 없는 추측 (약함)'};
+  var K={v1:'숫자는 맞고 잇는 말이 틀림',v2:'표에 없는 작동 원리 (지어내기)',v3:'가정을 밝힌 계산 — 맞음',v4:'기준 없이 임계값을 정한 판단',v5:'근거 없는 추측 (약함)'};
   var ev=function(v){var e=v.ev,o='';
     if(v.id==='v1')o='가정(앞 몫 '+fmt(m.hb,1)+'시간이 4일 값 '+sg0(m.prev,3)+' 을 유지)으로 풀면 뒤 '+fmt(m.ha,1)+'시간의 평균은 <b>'+sg0(e.vNew,3)+'</b>. 6일 '+sg0(e.v6,3)+' 과의 차 '+fmt(e.d6,3)+', 7일 '+sg0(e.v7,3)+' 과의 차 '+fmt(e.d7,3)+' — 6일→7일 하루 변화 '+fmt(e.step,3)+' 의 <b>'+fmt(e.times,1)+'배</b>. 계산(\u2212'+fmt(e.said,1)+')은 맞고 &lsquo;같다&rsquo;는 말이 틀림.';
     else if(v.id==='v2')o='프롬프트에 &lsquo;패턴&rsquo;이라는 낱말 <b>'+e.pattern+'번</b>. 표 3 의 열 '+e.cols+'개(mask_id … state)에 마스크의 배율·배치 특성을 담은 열 <b>'+e.spec+'개</b>.';
     else if(v.id==='v3')o='답이 밝힌 가정(교체 뒤 값 = 6일 값 '+sg0(m.next,3)+', 하루를 시간 비례로 나눔)으로 풀면 옛 마스크만의 값은 <b>'+fmt(e.vOld,3)+'</b> → 답의 '+fmt(e.said,2)+' 과 '+fmt(e.gap,3)+' 차이.';
-    else if(v.id==='v4')o='프롬프트에 기준·한계·spec 낱말 <b>'+e.crit+'번</b>. 같은 답 2번 줄이 &lsquo;초과 판정 기준값도 자료에 없어&rsquo;라고 쓰고도('+(e.sameAnsNoCrit?'확인':'미확인')+') 5번 줄이 '+fmt(e.said,1)+' 을 문턱으로 씀. 표 1 56칸 가운데 |값| &lt; '+fmt(e.said,1)+' 는 <b>'+e.small+'칸</b>. 숫자 대조는 이 '+fmt(e.said,1)+' 을 &lsquo;'+(e.cls==='has'?'표에 있음':'계산됨')+(e.loose?' (거친 일치)':'')+': '+esc(e.label)+'&rsquo;로 분류함 — 못 잡음.';
+    else if(v.id==='v4')o='프롬프트에 기준·한계·spec 낱말 <b>'+e.crit+'번</b>. 같은 답 2번 줄이 &lsquo;초과 판정 기준값도 자료에 없어&rsquo;라고 쓰고도('+(e.sameAnsNoCrit?'확인':'미확인')+') 5번 줄이 '+fmt(e.said,1)+' 을 임계값으로 씀. 표 1 56칸 가운데 |값| &lt; '+fmt(e.said,1)+' 는 <b>'+e.small+'칸</b>. 숫자 대조는 이 '+fmt(e.said,1)+' 을 &lsquo;'+(e.cls==='has'?'표에 있음':'계산됨')+(e.loose?' (거친 일치)':'')+': '+esc(e.label)+'&rsquo;로 분류함 — 못 잡음.';
     else o='프롬프트에 &lsquo;보정 값&rsquo;이라는 낱말 <b>'+e.adjVal+'번</b>. 표 1 은 &lsquo;보정 후&rsquo; 값('+e.afterCorr+'번 나옴)뿐이고 보정량을 담은 열이 <b>'+e.cols+'개</b>.';
     return o.replace(/&lsquo;|&rsquo;/g,function(x){return x==='&lsquo;'?'‘':'’';});};
   var vr=vs.filter(function(v){return K[v.id];}).map(function(v){return [v.task+'-'+v.ai,'<span class="qs">'+esc(v.quote)+'</span>',K[v.id],ev(v)];});
@@ -975,7 +975,7 @@ function upd8(){
     ['코드 초안','잠정','실행해 봄','잠정',no],
     ['계산','','●','','계산 과제 아홉 답: 확인한 항목 '+totT+'개 중 '+okT+'개 맞음. 그래도 4절의 세 이유로 맡기지 않고 도구가 냅니다.'],
     ['원인 추정','','','●','이력을 주지 않은 T3: 마스크 교체를 짚은 답 '+c.t3Mask.filter(Boolean).length+'/3, 준 T4: '+c.t4Mask.filter(Boolean).length+'/3. 그래도 T4 에서 표에 없는 설명이 '+vs.filter(function(v){return v.id==='v2';}).length+'건 나옴.'],
-    ['판정(이상인가·기준을 넘었나)','','','●','T1-3 이 기준값이 자료에 없다고 쓰고도 '+fmt(v4.ev.said,1)+' 을 문턱으로 정해 \u2018이상 아님\u2019이라 판단함.']
+    ['판정(이상인가·기준을 넘었나)','','','●','T1-3 이 기준값이 자료에 없다고 쓰고도 '+fmt(v4.ev.said,1)+' 을 임계값으로 정해 \u2018이상 아님\u2019이라 판단함.']
   ],[null,function(c){return c==='●'?'good':'dim';},function(c){return c==='●'?'good':'dim';},function(c){return c==='●'?'good':'dim';},function(){return 'l';}]);
   $('conc8').innerHTML='<b>사람이 반드시 직접 볼 곳은 원인·판정 문장입니다.</b> 이 기록에서 표에 근거가 없는 문장은 답 18개 가운데 '+new Set(bad.map(function(v){return v.task+'-'+v.ai;})).size+'개 답에서 '+bad.length+'건 나왔고, 숫자 대조로는 한 건도 잡히지 않았습니다. 숫자는 도구로, 문장은 출처를 사람이 봅니다.';
 }
@@ -987,13 +987,13 @@ function upd9(){
   var Mk=markAvg(),B=rd+a.n*per+J*pj,C=rd+(a.none+a.loose)*per+Mk*pj;
   $('sWrO').textContent=ST.wr+'분';$('sPerO').textContent=fmt(ST.per,1)+'분';$('sPjO').textContent=ST.pj+'분';$('sRdO').textContent=ST.rd+'분';
   var mv=Math.abs(ST.wr-DEF.wr)+Math.abs(ST.per-DEF.per)+Math.abs(ST.pj-DEF.pj)+Math.abs(ST.rd-DEF.rd)>1e-9,st=$('st9');
-  st.className=mv?'state moved':'state';st.textContent=mv?'지금은 기본 가정(40분·0.5분·3분·5분)에서 옮겨 놓은 값입니다. 되돌리기 단추로 돌아갑니다.':'지금은 기본 가정입니다. T1 세 답 평균: 숫자 '+fmt(a.n,1)+'개, 그 가운데 근거 없음 '+fmt(a.none,1)+'개 · 거친 일치 '+fmt(a.loose,1)+'개, 사람이 읽고 센 근거 없는 문장 '+fmt(J,1)+'개, 낱말 규칙이 표시하는 문장 '+fmt(Mk,1)+'개(C 의 시간은 표시된 문장을 모두 읽는 값).';
+  st.className=mv?'state moved':'state';st.textContent=mv?'지금은 기본 가정(40분·0.5분·3분·5분)에서 옮겨 놓은 값입니다. 되돌리기 버튼으로 돌아갑니다.':'지금은 기본 가정입니다. T1 세 답 평균: 숫자 '+fmt(a.n,1)+'개, 그 가운데 근거 없음 '+fmt(a.none,1)+'개 · 거친 일치 '+fmt(a.loose,1)+'개, 사람이 읽고 센 근거 없는 문장 '+fmt(J,1)+'개, 낱말 규칙이 표시하는 문장 '+fmt(Mk,1)+'개(C 의 시간은 표시된 문장을 모두 읽는 값).';
   var mo=20;
   tbl('tab9',['방법','사람이 보는 숫자 (개)','사람이 보는 문장 (개)','보고 한 건 (분)','한 달 20건 (시간)','처음부터 쓰기와의 차 (분/건)'],[
     ['A. 처음부터 쓰기','—','—',fmt(W,1),fmt(W*mo/60,1),'0.0'],
-    ['B. LLM 초안 + 숫자를 전부 직접 견주기',fmt(a.n,1),fmt(J,1),fmt(B,1),fmt(B*mo/60,1),sg0(B-W,1)],
+    ['B. LLM 초안 + 숫자를 전부 직접 비교',fmt(a.n,1),fmt(J,1),fmt(B,1),fmt(B*mo/60,1),sg0(B-W,1)],
     ['C. LLM 초안 + 숫자 대조 + 볼 곳만 확인',fmt(a.none+a.loose,1),fmt(Mk,1),fmt(C,1),fmt(C*mo/60,1),sg0(C-W,1)]],[null,null,null,null,null,function(c){var v=parseFloat(c.replace('−','-'));return v<0?'good':(v>0?'hit':'');}]);
-  $('con9').innerHTML='<b>'+(C<W?'대조를 붙이면 보고 한 건이 처음부터 쓰는 것보다 '+fmt(W-C,1)+'분 짧고':'대조를 붙여도 보고 한 건이 처음부터 쓰는 것보다 '+fmt(C-W,1)+'분 깁니다')+(B<W?', 직접 견주기도 '+fmt(W-B,1)+'분 짧습니다.':', 직접 견주기는 '+fmt(B-W,1)+'분 깁니다.')+'</b> 대조로 사람이 볼 숫자는 '+fmt(a.n,1)+'개에서 '+fmt(a.none+a.loose,1)+'개로 줍니다. 다만 이 절약은 &lsquo;볼 곳이 아닌 숫자는 맞다&rsquo;는 믿음 위에 서 있고, 그 믿음은 숫자가 올바른 챔버에 붙었는지 보지 못하는 대조의 한계(5절)를 같이 가집니다. 낱말 규칙이 표시하는 문장은 8절의 규칙이 붙이는 것이고, C 의 시간은 그 문장을 모두 읽는 값입니다. B 는 사람이 근거 없는 문장을 스스로 찾는다고 보고 근거 없다고 센 문장만 셉니다.'.replace(/&lsquo;|&rsquo;/g,function(x){return x==='&lsquo;'?'‘':'’';});
+  $('con9').innerHTML='<b>'+(C<W?'대조를 붙이면 보고 한 건이 처음부터 쓰는 것보다 '+fmt(W-C,1)+'분 짧고':'대조를 붙여도 보고 한 건이 처음부터 쓰는 것보다 '+fmt(C-W,1)+'분 깁니다')+(B<W?', 직접 비교도 '+fmt(W-B,1)+'분 짧습니다.':', 직접 비교는 '+fmt(B-W,1)+'분 깁니다.')+'</b> 대조로 사람이 볼 숫자는 '+fmt(a.n,1)+'개에서 '+fmt(a.none+a.loose,1)+'개로 줍니다. 다만 이 절약은 &lsquo;볼 곳이 아닌 숫자는 맞다&rsquo;는 믿음 위에 서 있고, 그 믿음은 숫자가 올바른 챔버에 붙었는지 보지 못하는 대조의 한계(5절)를 같이 가집니다. 낱말 규칙이 표시하는 문장은 8절의 규칙이 붙이는 것이고, C 의 시간은 그 문장을 모두 읽는 값입니다. B 는 사람이 근거 없는 문장을 스스로 찾는다고 보고 근거 없다고 센 문장만 셉니다.'.replace(/&lsquo;|&rsquo;/g,function(x){return x==='&lsquo;'?'‘':'’';});
   upd2b();
 }
 function upd2b(){var n=L.classify(L.ansText(1,ST.a+1),0,DEF.tol).counts.n;setAll('v_n2',String(n));setAll('v_per',fmt(ST.per,1));setAll('v_t2',fmt(n*ST.per,1));setAll('v_wr',String(ST.wr));var r=$('ro2');if(r)r.innerHTML='이 답에는 숫자가 <b>'+n+'개</b> 들어 있습니다. 하나에 '+fmt(ST.per,1)+'분이면 <b>'+fmt(n*ST.per,1)+'분</b>입니다.';}

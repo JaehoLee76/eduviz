@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>작은 변화 감지 · EWMA·CUSUM과 평균 런 길이</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="한 장만 보는 3σ 선은 작은 지속 변화를 늦게 알립니다. 헛알람 간격을 같게 맞춘 채 EWMA와 CUSUM이 알아채는 속도를 평균 런 길이로 직접 계산하고 비교하는 실험실">
+<meta name="description" content="한 장만 보는 3σ 선은 작은 지속 변화를 늦게 알립니다. 오경보 간격을 같게 맞춘 채 EWMA와 CUSUM이 알아채는 속도를 평균 런 길이로 직접 계산하고 비교하는 실험실">
 <meta name="theme-color" content="#0f7c86">
 <style>
 :root{
@@ -155,12 +155,12 @@ table.mt td,table.mt th{overflow-wrap:anywhere}
 
 <nav class="labnav"><a href="../index.html">← 들어가며</a><a href="0203-three-hidden-assumptions.html">← 이전: 3σ의 숨은 가정 셋</a><span class="sp"></span><a href="0205-adaptive-spec-replay.html">다음: 가성 인터락을 줄이는 spec →</a></nav>
 
-<p><b>3σ 선은 유리 한 장만 보고 판단하므로, 1σ 정도의 작은 변화가 계속 이어져도 평균 <span id="i_s"></span>장이 지나야 알아챕니다.</b> 지난 값들을 모아 보는 EWMA와 CUSUM은 헛알람 간격(ARL0)을 똑같이 맞춘 채 그 지연을 평균 <span id="i_e"></span>장·<span id="i_c"></span>장으로 줄입니다. 대신 3σ 이상의 큰 변화에서는 3σ 선이 여전히 가장 빠릅니다. 이 실험실에서 두 방법을 직접 만들고, 맞는 값을 고르는 방법과 자기상관이 있을 때의 처방까지 손에 쥡니다. 이 실험실의 데이터는 학습용 가상 데이터입니다.</p>
+<p><b>3σ 선은 유리 한 장만 보고 판단하므로, 1σ 정도의 작은 변화가 계속 이어져도 평균 <span id="i_s"></span>장이 지나야 알아챕니다.</b> 지난 값들을 모아 보는 EWMA와 CUSUM은 오경보 간격(ARL0)을 똑같이 맞춘 채 그 지연을 평균 <span id="i_e"></span>장·<span id="i_c"></span>장으로 줄입니다. 대신 3σ 이상의 큰 변화에서는 3σ 선이 여전히 가장 빠릅니다. 이 실험실에서 두 방법을 직접 만들고, 맞는 값을 고르는 방법과 자기상관이 있을 때의 처방까지 손에 쥡니다. 이 실험실의 데이터는 학습용 가상 데이터입니다.</p>
 
 <div class="card">
   <h3 style="margin-top:0">시작하기 전에</h3>
-  <p><b>이미 아시는 것</b> — 평균·표준편차·z값(0101·0102), 3σ 관리선과 정상 값이 선을 넘을 확률(0201·0203), 여러 장을 평균하면 흔들림이 √<i>n</i>배 줄어든다는 표준오차(0101), 자기상관 <i>φ</i>와 실효 표본 수(0104), 헛알람과 놓침의 맞바꿈(0202), 잔차 관리도(0203).</p>
-  <ul class="chips known"><li>z값 = (<i>x</i> − <i>μ</i>₀) ÷ <i>σ</i></li><li>3σ 관리선</li><li>표준오차 √<i>n</i></li><li>자기상관 <i>φ</i></li><li>헛알람·놓침</li><li>잔차 관리도</li></ul>
+  <p><b>이미 아시는 것</b> — 평균·표준편차·z값(0101·0102), 3σ 관리선과 정상 값이 선을 넘을 확률(0201·0203), 여러 장을 평균하면 변동이 √<i>n</i>배 줄어든다는 표준오차(0101), 자기상관 <i>φ</i>와 실효 표본 수(0104), 오경보와 놓침의 맞바꿈(0202), 잔차 관리도(0203).</p>
+  <ul class="chips known"><li>z값 = (<i>x</i> − <i>μ</i>₀) ÷ <i>σ</i></li><li>3σ 관리선</li><li>표준오차 √<i>n</i></li><li>자기상관 <i>φ</i></li><li>오경보·놓침</li><li>잔차 관리도</li></ul>
   <p><b>새로 이름을 붙이는 낱말은 다섯 개입니다.</b> 쓰이는 자리에서 하나씩 정의하고, 정의한 뜻 그대로만 씁니다. 계산 방법의 이름(마르코프 사슬, 이분법, 몬테카를로)은 쓰는 자리에서 한 줄로 풀어 설명하는 도구이고, 위 다섯에 세지 않습니다. 위 다섯과 함께 쓰는 부속 낱말(런 길이·ARL0·ARL1·허용량 <i>k</i>·결정 구간 <i>h</i>·EWMA 한계의 폭 <i>L</i>)도 쓰는 자리에서 한 줄로 풉니다.</p>
   <ul class="chips" id="termList"><li>평균 런 길이 ARL (average run length)</li><li>EWMA (지수가중 이동평균)</li><li>평활 계수 <i>λ</i> (smoothing constant)</li><li>CUSUM (누적합)</li><li>변화 시작점 추정 (change-point estimate)</li></ul>
 </div>
@@ -172,7 +172,7 @@ table.mt td,table.mt th{overflow-wrap:anywhere}
     <li><b>손으로 연습</b> — 슬라이더로 <i>λ</i>·<i>k</i>·변화 크기를 움직여 ARL을 직접 비교하고(2~6절), 4절 끝의 칸에 내 값을 붙여 넣어 감시해 봅니다.</li>
     <li><b>다음 날 산출물</b> — ARL 계산 셋, 한계 맞춤 하나, 감시 둘로 이루어진 Python 함수 여섯 개(10절).</li>
     <li><b>기록할 데이터</b> — 변화 사건 라벨(언제·왜·얼마나)과 알람 확인 결과(11절). 이것이 쌓여야 회사 데이터로 ARL1을 직접 재 볼 수 있습니다.</li>
-    <li><b>사람과 에이전트의 몫</b> — 잡을 최소 변화 <i>δ</i>*와 감내할 헛알람 간격은 사람이 정하고, 한계 맞춤·감시·변화 시작점 추정·보고는 에이전트가 맡습니다(7절).</li>
+    <li><b>사람과 에이전트의 몫</b> — 잡을 최소 변화 <i>δ</i>*와 감내할 오경보 간격은 사람이 정하고, 한계 맞춤·감시·변화 시작점 추정·보고는 에이전트가 맡습니다(7절).</li>
     <li><b>성과 환산</b> — 변한 줄 모르고 흘려보내는 유리가 몇 장 줄어드는지 숫자로 봅니다(8절).</li>
   </ol>
 </div>
@@ -194,7 +194,7 @@ table.mt td,table.mt th{overflow-wrap:anywhere}
   <canvas id="cv1" height="250"></canvas>
   <div class="legend"><span><span class="sw" style="border-color:var(--bad)"></span>평균 ± 3σ</span><span><span class="sw" style="border-color:var(--accent);border-top-style:dotted"></span>정상 평균 <i>μ</i>₀</span><span><span class="sw" style="border-color:var(--ink);border-top-style:dashed"></span>변화 시작</span><span><span class="dot" style="background:var(--bad)"></span>선을 넘은 유리</span></div>
 </div>
-<p>변화가 시작되었는데도 값들은 대부분 선 안쪽에서 오르내립니다. 평균이 1σ 내려갔어도 한 장 한 장은 정상 때의 흔들림(표준편차 1σ)에 묻히기 때문입니다. 표로 정리합니다. 이 궤적에서 3σ 선이 처음 알린 자리는 아래 첫 칸입니다. 나머지 두 칸은 방법을 만든 뒤 9절에서 채웁니다.</p>
+<p>변화가 시작되었는데도 값들은 대부분 선 안쪽에서 오르내립니다. 평균이 1σ 내려갔어도 한 장 한 장은 정상 때의 변동(표준편차 1σ)에 묻히기 때문입니다. 표로 정리합니다. 이 궤적에서 3σ 선이 처음 알린 자리는 아래 첫 칸입니다. 나머지 두 칸은 방법을 만든 뒤 9절에서 채웁니다.</p>
 <div class="lab">
   <div class="labtitle">표 1 · 변화 뒤 첫 알람까지의 유리 수 (이 궤적 한 번)</div>
   <div class="tbwrap"><table id="tab1" class="mt num"></table></div>
@@ -204,7 +204,7 @@ table.mt td,table.mt th{overflow-wrap:anywhere}
 <!-- ===================== 2 ===================== -->
 <h2><span class="no">2</span>한 장만 보는 선의 한계</h2>
 <p>1절의 <span id="q_d"></span>장이 운이 나빴던 것인지부터 가려야 합니다. 변화가 시작된 뒤에는 유리 한 장이 선을 넘을 확률이 정상 때보다 커집니다. 그 확률을 <i>p</i>라 하면, 유리가 서로 독립일 때 첫 알람까지 걸리는 장수는 평균 1/<i>p</i>입니다. 이 평균에 이름을 붙입니다.</p>
-<p>감시를 시작해 첫 알람이 날 때까지 지나간 유리 수를 <b>런 길이 (run length)</b>, 그 평균을 <b>평균 런 길이 ARL (average run length)</b>이라 부릅니다. 정상일 때의 ARL을 <b>ARL0</b>(헛알람 사이의 평균 간격), 변화가 생긴 뒤의 ARL을 <b>ARL1</b>(변화를 알아채기까지의 평균 지연)이라 부릅니다.</p>
+<p>감시를 시작해 첫 알람이 날 때까지 지나간 유리 수를 <b>런 길이 (run length)</b>, 그 평균을 <b>평균 런 길이 ARL (average run length)</b>이라 부릅니다. 정상일 때의 ARL을 <b>ARL0</b>(오경보 사이의 평균 간격), 변화가 생긴 뒤의 ARL을 <b>ARL1</b>(변화를 알아채기까지의 평균 지연)이라 부릅니다.</p>
 <div class="eq">
   <span class="eqlab">3σ 선(양쪽)의 평균 런 길이</span>
   <math display="block"><mrow><mi>ARL</mi><mo>=</mo><mfrac><mn>1</mn><mi>p</mi></mfrac><mo>,</mo><mspace width="1.2em"></mspace><mi>p</mi><mo stretchy="false">(</mo><mi>δ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>Q</mi><mo stretchy="false">(</mo><mi>L</mi><mo>−</mo><mi>δ</mi><mo stretchy="false">)</mo><mo>+</mo><mi>Q</mi><mo stretchy="false">(</mo><mi>L</mi><mo>+</mo><mi>δ</mi><mo stretchy="false">)</mo></mrow></math>
@@ -222,7 +222,7 @@ table.mt td,table.mt th{overflow-wrap:anywhere}
   <div class="tbwrap"><table id="tab2" class="mt num"></table></div>
   <div class="concl" id="concl2"></div>
 </div>
-<p>한 장만 보는 한 이 맞바꿈에서 벗어날 수 없습니다. 선을 낮추면 알람은 빨라지지만 0202에서 본 헛알람이 쌓입니다. 출구는 여러 장을 모아 보는 것입니다. 0101에서 본 대로 <i>n</i>장을 평균하면 그 평균의 흔들림, 곧 표준오차(표준편차 ÷ √<i>n</i>)가 한 장일 때의 1/√<i>n</i>로 줄어드므로 작은 평균 이동이 선명해집니다. 다음 두 절이 그 방법 둘입니다.</p>
+<p>한 장만 보는 한 이 맞바꿈에서 벗어날 수 없습니다. 선을 낮추면 알람은 빨라지지만 0202에서 본 오경보가 쌓입니다. 출구는 여러 장을 모아 보는 것입니다. 0101에서 본 대로 <i>n</i>장을 평균하면 그 평균의 변동, 곧 표준오차(표준편차 ÷ √<i>n</i>)가 한 장일 때의 1/√<i>n</i>로 줄어드므로 작은 평균 이동이 선명해집니다. 다음 두 절이 그 방법 둘입니다.</p>
 
 <!-- ===================== 3 ===================== -->
 <h2><span class="no">3</span>EWMA — 최근 값에 큰 무게를 주는 평균</h2>
@@ -234,13 +234,13 @@ table.mt td,table.mt th{overflow-wrap:anywhere}
   <math display="block"><mrow><mo>|</mo><msub><mi>u</mi><mi>t</mi></msub><mo>|</mo><mo>&gt;</mo><mi>L</mi><msqrt><mfrac><mi>λ</mi><mrow><mn>2</mn><mo>−</mo><mi>λ</mi></mrow></mfrac></msqrt><mspace width="0.6em"></mspace><mo>⟹</mo><mspace width="0.6em"></mspace><mtext>알람</mtext></mrow></math>
   <span class="note">정상일 때 <i>u</i>의 표준편차는 √(<i>λ</i>/(2−<i>λ</i>))입니다(<i>λ</i>=1이면 1, <i>λ</i>가 작을수록 여러 장을 평균한 것처럼 작아집니다). 이유는 이렇습니다. <i>u</i>는 지난 <i>z</i>들의 가중합이고 무게는 <i>λ</i>, <i>λ</i>(1−<i>λ</i>), <i>λ</i>(1−<i>λ</i>)², …이며, 정상일 때 <i>z</i>들은 서로 독립이고 분산이 1입니다. 독립인 값의 가중합의 분산은 무게를 제곱해 더한 값이므로 <i>λ</i>² ÷ (1−(1−<i>λ</i>)²) = <i>λ</i>/(2−<i>λ</i>)입니다(여러 장이 쌓인 뒤의 값). <i>L</i>은 그 표준편차의 몇 배 위치에 한계를 둘지입니다.</span>
 </div>
-<p><i>L</i>은 얼마로 둘까요? 3으로 두면 <i>λ</i>마다 정상 때 헛알람 간격이 달라져 방법끼리 공정하게 견줄 수 없습니다. 그래서 세 방식 모두 <b>정상 때 ARL0 = <span id="s3_t"></span></b>(3σ 선 양쪽의 헛알람 간격)로 맞춥니다. <i>L</i>은 슬라이더로 정하는 값이 아니라 <i>λ</i>가 정해지면 이 약속에서 자동으로 나옵니다.</p>
+<p><i>L</i>은 얼마로 둘까요? 3으로 두면 <i>λ</i>마다 정상 때 오경보 간격이 달라져 방법끼리 공정하게 견줄 수 없습니다. 그래서 세 방식 모두 <b>정상 때 ARL0 = <span id="s3_t"></span></b>(3σ 선 양쪽의 오경보 간격)로 맞춥니다. <i>L</i>은 슬라이더로 정하는 값이 아니라 <i>λ</i>가 정해지면 이 약속에서 자동으로 나옵니다.</p>
 <details><summary>ARL과 <i>L</i>은 어떻게 계산하나</summary>
   <p>EWMA 값 <i>u</i>가 한계 안에 있는 범위를 101칸으로 나눕니다. 한 장이 지날 때 각 칸에서 어느 칸으로(또는 한계 밖으로) 옮겨 가는지 확률을 구하면, 칸마다 &ldquo;첫 알람까지 평균 몇 장&rdquo;이라는 값이 연립방정식으로 묶입니다(마르코프 사슬 근사). 시작 칸(<i>u</i> = 0)의 값이 ARL입니다. <i>L</i>은 이 ARL0이 <span class="a0"></span>가 될 때까지 구간을 반씩 줄여 가며 찾습니다(이분법). EWMA와 CUSUM의 ARL은 이렇게 계산하며, 3σ 선의 ARL은 2절의 식 1/<i>p</i>로 구합니다.</p>
 </details>
 <div class="lab">
   <div class="labtitle">평활 계수 <i>λ</i> · 변화 크기 <i>δ</i> — EWMA의 한계와 반응</div>
-  <div class="watch"><b>이렇게 해 보세요.</b> <i>λ</i>를 1까지 올려 보십시오. <i>L</i>이 3.000이 되고 EWMA 값이 3σ 선과 같은 점으로 바뀝니다. 다시 <i>λ</i>를 0.05까지 내리면 <i>L</i>이 작아지며 EWMA 선이 부드러워지고 ARL1이 줄어드는 것을 볼 수 있습니다. <i>δ</i>를 0으로 두면 변화가 없는 정상 궤적이라 알람이 없거나 드물게 헛알람이 보입니다.</div>
+  <div class="watch"><b>이렇게 해 보세요.</b> <i>λ</i>를 1까지 올려 보십시오. <i>L</i>이 3.000이 되고 EWMA 값이 3σ 선과 같은 점으로 바뀝니다. 다시 <i>λ</i>를 0.05까지 내리면 <i>L</i>이 작아지며 EWMA 선이 부드러워지고 ARL1이 줄어드는 것을 볼 수 있습니다. <i>δ</i>를 0으로 두면 변화가 없는 정상 궤적이라 알람이 없거나 드물게 오경보가 보입니다.</div>
   <div class="ctrl"><label for="lam3">평활 계수 <i>λ</i></label><input type="range" id="lam3" min="0.05" max="1" step="0.05" value="0.2"><output id="lam3o"></output></div>
   <div class="ctrl"><label for="d3">변화 크기 <i>δ</i> (σ의 배수)</label><input type="range" id="d3" min="0" max="3" step="0.1" value="1"><output id="d3o"></output></div>
   <div class="row"><button class="btn ghost" id="r3" type="button">기준 설정으로 되돌리기</button></div>
@@ -322,7 +322,7 @@ table.mt td,table.mt th{overflow-wrap:anywhere}
 
 <!-- ===================== 6 ===================== -->
 <h2><span class="no">6</span>자기상관이 있으면 — 0203의 숙제</h2>
-<p>0203의 잔차 관리도는 이웃 유리가 닮은 값(자기상관)의 헛알람을 약속값으로 되돌렸지만, 작은 변화가 오래 이어질 때는 잔차가 다시 잦아들어 놓칠 수 있다고 했습니다. 그 장면을 다시 보고, 잔차에 CUSUM을 쓰면 잡히는지 확인합니다.</p>
+<p>0203의 잔차 관리도는 이웃 유리가 닮은 값(자기상관)의 오경보를 약속값으로 되돌렸지만, 작은 변화가 오래 이어질 때는 잔차가 다시 잦아들어 놓칠 수 있다고 했습니다. 그 장면을 다시 보고, 잔차에 CUSUM을 쓰면 잡히는지 확인합니다.</p>
 <p>이웃과의 닮은 정도 <i>φ</i>인 값의 평균이 한 번에 −<i>δ</i> 내려앉으면 잔차(직전 값으로 예측한 값과의 차이)는 이렇게 움직입니다. 아래 슬라이더가 가리키는 <i>φ</i>에서는 변화 직후 한 장에서 잔차 표준편차의 <span id="s6_first"></span>배만큼 크게 튀고, 그다음부터는 예측이 새 평균에 맞춰지면서 <span id="s6_pers"></span>배만큼만 계속 밀립니다. 일회성 큰 튐은 잔차의 3σ 선이 잡을 수 있지만, 못 잡으면 남는 것은 작은 지속 변화입니다. 그런 변화를 잡는 방법이 위 4절의 CUSUM이며, 이번에는 원값이 아니라 <b>잔차</b>에 씁니다. 이때 <i>k</i>는 잔차에 남은 지속 변화 크기의 절반으로 정합니다. 남는 크기는 이렇게 나옵니다. 잔차는 (이번 값 − 평균) − <i>φ</i>(직전 값 − 평균)인데, 변화가 자리 잡은 뒤에는 두 값이 모두 <i>δ</i>만큼 내려가 있으므로 −<i>δ</i> + <i>φ</i><i>δ</i> = −(1−<i>φ</i>)<i>δ</i>가 남습니다. 이 값을 잔차 표준편차의 몇 배인지로 바꾸어 쓰므로, 코드의 <code>k_res</code>는 원값 표준편차 단위의 최소 변화에 (1−<i>φ</i>)를 곱하고 잔차 표준편차(<code>sdr</code>)로 나눈 것의 절반입니다.</p>
 <div class="lab">
   <div class="labtitle">닮은 정도 <i>φ</i> — 잔차 3σ 선과 잔차 CUSUM, 그리고 원값 CUSUM</div>
@@ -335,7 +335,7 @@ table.mt td,table.mt th{overflow-wrap:anywhere}
   <div class="tbwrap"><table id="tab7" class="mt"></table></div>
   <div class="concl" id="concl7"></div>
 </div>
-<p>정리하면, 자기상관이 있을 때는 <b>원값에 CUSUM을 그대로 쓰면 안 되고 잔차에 써야 합니다.</b> 원값을 그대로 쓰면 정상 때의 헛알람 간격이 <span class="a0"></span>에서 무너집니다. 0203의 독립성 교훈이 여기서도 그대로 적용됩니다.</p>
+<p>정리하면, 자기상관이 있을 때는 <b>원값에 CUSUM을 그대로 쓰면 안 되고 잔차에 써야 합니다.</b> 원값을 그대로 쓰면 정상 때의 오경보 간격이 <span class="a0"></span>에서 무너집니다. 0203의 독립성 교훈이 여기서도 그대로 적용됩니다.</p>
 
 <!-- ===================== 7 ===================== -->
 <h2><span class="no">7</span>판정 흐름 — 사람이 정하는 것과 에이전트가 하는 것</h2>
@@ -345,20 +345,20 @@ table.mt td,table.mt th{overflow-wrap:anywhere}
   <div class="tbwrap"><table class="mt">
     <tr><th>단계</th><th>할 일</th><th>누가</th></tr>
     <tr><td class="rowh">1</td><td>0203의 세 진단(정규성·독립성·깨끗한 기준)을 먼저 합니다. 가정이 깨져 있으면 그쪽 처방이 먼저입니다. 자기상관이면 잔차에 감시를 겁니다(6절).</td><td>에이전트가 진단, 사람이 기준 구간의 타당성 판정</td></tr>
-    <tr><td class="rowh">2</td><td><b>잡을 최소 변화 <i>δ</i>*</b>(두께·PPA spec에서 거꾸로 따져 공정에 의미 있는 최소 변화. PPA는 0102·0103에서 본 화소 위치가 목표에서 벗어난 정도이고, 두께 변화가 PPA spec의 여유를 다 쓰기 전에 잡아야 하는 크기를 σ의 배수로 바꾼 것입니다)와 <b>감내할 ARL0</b>(하루 헛알람 예산, 0202)을 정합니다.</td><td>사람</td></tr>
+    <tr><td class="rowh">2</td><td><b>잡을 최소 변화 <i>δ</i>*</b>(두께·PPA spec에서 거꾸로 따져 공정에 의미 있는 최소 변화. PPA는 0102·0103에서 본 화소 위치가 목표에서 벗어난 정도이고, 두께 변화가 PPA spec의 여유를 다 쓰기 전에 잡아야 하는 크기를 σ의 배수로 바꾼 것입니다)와 <b>감내할 ARL0</b>(하루 오경보 예산, 0202)을 정합니다.</td><td>사람</td></tr>
     <tr><td class="rowh">3</td><td><i>k</i> = <i>δ</i>*/2, <i>h</i>(또는 <i>λ</i>와 <i>L</i>)를 ARL0에 맞춰 구하고 감시합니다. 알람이 나면 <b>변화 시작점 추정</b>과 함께 보고합니다.</td><td>에이전트</td></tr>
-    <tr><td class="rowh">4</td><td>큰 변화용 3σ 선을 함께 둘 때는 헛알람이 더해지므로 합친 ARL0을 다시 맞춥니다. 예를 들어 합친 목표가 <span id="t3_tot"></span>이면 CUSUM과 3σ 선 각각의 ARL0은 <span id="t3_each"></span>이어야 합니다. 이렇게 맞추면 CUSUM의 ARL1(<i>δ</i> = 1)이 <span id="t3_a"></span>장에서 <span id="t3_b"></span>장으로 늘어납니다.</td><td>에이전트가 계산, 사람이 승인</td></tr>
+    <tr><td class="rowh">4</td><td>큰 변화용 3σ 선을 함께 둘 때는 오경보가 더해지므로 합친 ARL0을 다시 맞춥니다. 예를 들어 합친 목표가 <span id="t3_tot"></span>이면 CUSUM과 3σ 선 각각의 ARL0은 <span id="t3_each"></span>이어야 합니다. 이렇게 맞추면 CUSUM의 ARL1(<i>δ</i> = 1)이 <span id="t3_a"></span>장에서 <span id="t3_b"></span>장으로 늘어납니다.</td><td>에이전트가 계산, 사람이 승인</td></tr>
   </table></div>
 </div>
 <div class="qna" data-label="3σ 선과 같이 쓰면 어떻게 되나요?" data-q="3σ 선과 같이 쓰면 어떻게 되나요?">
-  <p>두 방식 중 하나라도 알람을 내면 알람이므로 헛알람이 더해집니다. 둘 다 같은 ARL0으로 두면 합친 헛알람 간격은 대략 절반으로 줄어듭니다(두 알람이 같은 유리에서 겹치지 않는다고 볼 때). 합친 간격을 처음 약속한 값으로 지키려면 각각의 ARL0을 두 배로 올려 맞춰야 하고, 그러면 작은 변화의 ARL1이 조금 늘어납니다. 늘어나는 정도는 7절 표 3의 4단계에 계산해 두었습니다.</p>
+  <p>두 방식 중 하나라도 알람을 내면 알람이므로 오경보가 더해집니다. 둘 다 같은 ARL0으로 두면 합친 오경보 간격은 대략 절반으로 줄어듭니다(두 알람이 같은 유리에서 겹치지 않는다고 볼 때). 합친 간격을 처음 약속한 값으로 지키려면 각각의 ARL0을 두 배로 올려 맞춰야 하고, 그러면 작은 변화의 ARL1이 조금 늘어납니다. 늘어나는 정도는 7절 표 3의 4단계에 계산해 두었습니다.</p>
 </div>
 
 <!-- ===================== 8 ===================== -->
 <h2><span class="no">8</span>현장에서 환산하면</h2>
 <p>이 방법을 현장에 쓰면 무엇이 얼마나 줄고 무엇은 늘지 않을까요? 위 가상 공정의 ARL을 하루 검사량과 한 달 사건 수에 곱해 보겠습니다. 이 상자의 EWMA·CUSUM은 기준 설정(<i>λ</i> = <span id="g_lam"></span>, <i>k</i> = <span id="g_k"></span>)입니다.</p>
 <div class="lab">
-  <div class="labtitle">성과 환산 상자 — 변한 줄 모르고 흘려보내는 유리의 감소와 헛알람</div>
+  <div class="labtitle">성과 환산 상자 — 변한 줄 모르고 흘려보내는 유리의 감소와 오경보</div>
   <div class="ctrl"><label for="gD">하루 검사 유리 수</label><input type="range" id="gD" min="50" max="600" step="10" value="200"><output id="gDo"></output></div>
   <div class="ctrl"><label for="gE">한 달 작은 변화 사건 수 (소스 교체·부품 교체 뒤)</label><input type="range" id="gE" min="1" max="12" step="1" value="4"><output id="gEo"></output></div>
   <div class="ctrl"><label for="gS">변화 크기 <i>δ</i> (σ의 배수)</label><input type="range" id="gS" min="0.5" max="3" step="0.5" value="1"><output id="gSo"></output></div>
@@ -368,22 +368,22 @@ table.mt td,table.mt th{overflow-wrap:anywhere}
   <div class="state" id="stG"></div>
   <div class="tbwrap"><table id="tabG" class="mt num"></table></div>
   <div class="concl" id="conclG"></div>
-  <p class="note">기본 설정(하루 <span id="gn_g"></span>장, 한 달 <span id="gn_e"></span>건, 불량 비율 <span id="gn_b"></span>%, 특징 <span id="gn_f"></span>개)은 가정입니다. 변화 한 건에서 알아채기 전에 지나가는 유리 수를 ARL1로 보았고, 한 달 사건 수만큼 곱했습니다. 회사에서는 같은 식에 <b>불량 유리 한 장의 손실 금액</b>과 <b>헛알람 한 건의 확인 비용</b>을 곱해 금액으로 바꾸십시오.</p>
+  <p class="note">기본 설정(하루 <span id="gn_g"></span>장, 한 달 <span id="gn_e"></span>건, 불량 비율 <span id="gn_b"></span>%, 특징 <span id="gn_f"></span>개)은 가정입니다. 변화 한 건에서 알아채기 전에 지나가는 유리 수를 ARL1로 보았고, 한 달 사건 수만큼 곱했습니다. 회사에서는 같은 식에 <b>불량 유리 한 장의 손실 금액</b>과 <b>오경보 한 건의 확인 비용</b>을 곱해 금액으로 바꾸십시오.</p>
 </div>
 
 <!-- ===================== 9 ===================== -->
-<h2><span class="no">9</span>착지 — 3σ 선은 얼마나 늦었나</h2>
+<h2><span class="no">9</span>마무리 — 3σ 선은 얼마나 늦었나</h2>
 <p>1절의 표로 돌아가 비워 두었던 두 칸을 채웁니다. 평균(ARL1)은 변화를 여러 번 겪었을 때의 값이고, 궤적 한 번은 대표 궤적에서 센 값입니다.</p>
 <div class="lab">
   <div class="labtitle">표 1 (완성) · 변화 크기 <span id="l_d"></span>σ에서 알아채기까지의 유리 수</div>
   <div class="tbwrap"><table id="tab9" class="mt num"></table></div>
 </div>
 <div class="concl" id="landing"></div>
-<p>1절의 물음에 답합니다. 3σ 선은 평균 <span id="l_s"></span>장이 지나야 알립니다. EWMA와 CUSUM은 같은 헛알람 간격에서 평균 <span id="l_e"></span>장·<span id="l_c"></span>장으로 줄입니다. 이 평균은 세 방식을 각각 따로 정상 때 ARL0 약속에 맞추어 견준 값(비교용 ARL1)입니다. 3σ 선을 함께 두는 현장에서 실제로 얻는 값은 7절 표 3의 4단계에서 합친 ARL0을 다시 맞춘 뒤의 ARL1이며, 비교용보다 조금 큽니다. 대가는 두 가지입니다. 3σ 이상의 큰 변화(그림 2의 오른쪽 끝)에서는 3σ 선이 가장 빠르고, 두 방법은 자기상관이 있는 값에 그대로 쓸 수 없습니다.</p>
+<p>1절의 물음에 답합니다. 3σ 선은 평균 <span id="l_s"></span>장이 지나야 알립니다. EWMA와 CUSUM은 같은 오경보 간격에서 평균 <span id="l_e"></span>장·<span id="l_c"></span>장으로 줄입니다. 이 평균은 세 방식을 각각 따로 정상 때 ARL0 약속에 맞추어 견준 값(비교용 ARL1)입니다. 3σ 선을 함께 두는 현장에서 실제로 얻는 값은 7절 표 3의 4단계에서 합친 ARL0을 다시 맞춘 뒤의 ARL1이며, 비교용보다 조금 큽니다. 대가는 두 가지입니다. 3σ 이상의 큰 변화(그림 2의 오른쪽 끝)에서는 3σ 선이 가장 빠르고, 두 방법은 자기상관이 있는 값에 그대로 쓸 수 없습니다.</p>
 
 <!-- ===================== 10 ===================== -->
 <h2><span class="no">10</span>Python — 회사 PC에 가져갈 코드</h2>
-<p>아래 코드는 <code>numpy, scipy</code>만 씁니다. 함수 여섯 개(ARL 계산 셋, 한계 맞춤 하나, 감시 둘)가 이 실험실의 도구입니다. 감시 함수는 부를 때마다 EWMA 값과 CUSUM 합을 0에서 시작합니다. 그래서 알람이 나고 설비를 확인해 재가동한 뒤에는 그다음 유리부터의 값을 새로 잘라 함수를 다시 부르면 되고, 그 호출이 곧 통계량의 초기화입니다. 설비 조치로 정상 평균이 바뀌었으면 <code>mu0</code>도 새 기준으로 넣습니다. 가상 데이터를 파일로 받으려면 단추를 누르십시오. 받은 파일 <code>s8_small_shift.csv</code>를 코드와 같은 폴더에 두면 맨 아래 부분이 그대로 돌아갑니다. 파일의 <code>truth_flag</code> 열은 가상 데이터의 정답 표시(변화 뒤 유리 = 1)이며, 현장 데이터에는 없습니다.</p>
+<p>아래 코드는 <code>numpy, scipy</code>만 씁니다. 함수 여섯 개(ARL 계산 셋, 한계 맞춤 하나, 감시 둘)가 이 실험실의 도구입니다. 감시 함수는 부를 때마다 EWMA 값과 CUSUM 합을 0에서 시작합니다. 그래서 알람이 나고 설비를 확인해 재가동한 뒤에는 그다음 유리부터의 값을 새로 잘라 함수를 다시 부르면 되고, 그 호출이 곧 통계량의 초기화입니다. 설비 조치로 정상 평균이 바뀌었으면 <code>mu0</code>도 새 기준으로 넣습니다. 가상 데이터를 파일로 받으려면 버튼을 누르십시오. 받은 파일 <code>s8_small_shift.csv</code>를 코드와 같은 폴더에 두면 맨 아래 부분이 그대로 돌아갑니다. 파일의 <code>truth_flag</code> 열은 가상 데이터의 정답 표시(변화 뒤 유리 = 1)이며, 현장 데이터에는 없습니다.</p>
 <div class="row"><button class="btn" id="csvBtn" type="button">CSV 내려받기 (s8_small_shift.csv)</button></div>
 <div class="state" id="csvState"></div>
 <pre id="pyCode">import csv
@@ -391,7 +391,7 @@ import numpy as np
 from scipy.stats import norm
 
 MU0, SD0 = 1.000, 0.010          # 정상일 때의 평균과 표준편차 (이 실험실에서는 이미 안다고 놓습니다)
-TARGET = 1 / (2 * norm.sf(3))    # 약속하는 정상 때 평균 런 길이: 3σ 선 양쪽의 헛알람 간격 370.4
+TARGET = 1 / (2 * norm.sf(3))    # 약속하는 정상 때 평균 런 길이: 3σ 선 양쪽의 오경보 간격 370.4
 
 
 def arl_shewhart(delta, L=3.0):
@@ -479,7 +479,7 @@ def load(branch, role):
 
 
 SHIFT_AT = 100                                   # 감시 구간 100번째 유리부터 평균이 −1σ 이동
-print(f"정상 때 목표 ARL0 = {TARGET:.1f} (3σ 선 양쪽의 헛알람 간격)")
+print(f"정상 때 목표 ARL0 = {TARGET:.1f} (3σ 선 양쪽의 오경보 간격)")
 L = calibrate(lambda v: arl_ewma(0.2, v, 0.0), TARGET, 1.0, 5.0)
 h = calibrate(lambda v: arl_cusum(0.5, v, 0.0), TARGET, 0.05, 60.0)
 print(f"맞춘 한계: EWMA(λ=0.2) L = {L:.4f} · CUSUM(k=0.5) h = {h:.4f}")
@@ -537,7 +537,7 @@ print(f"첫 알람(번째 유리): 잔차 3σ {f_r3} · 잔차 CUSUM {f_rc} · �
     <p class="note">에이전트가 이 감시를 스스로 하려면 현장에서 아래를 남겨야 합니다.</p>
     <ul style="margin:.3rem 0 0 1.1rem;padding:0">
       <li><b>변화 사건 라벨</b> — 언제 시작했는지, 원인(소스 교체·PM·부품·재료 로트), 크기. 이것이 쌓여야 회사 데이터로 ARL1을 직접 재고 <i>δ</i>*를 근거 있게 정합니다.</li>
-      <li>알람마다 <b>확인 결과</b>(진짜 변화·헛알람)와 확인에 걸린 시간</li>
+      <li>알람마다 <b>확인 결과</b>(진짜 변화·오경보)와 확인에 걸린 시간</li>
       <li>유리 <b>처리 시각</b> — 순서가 없으면 EWMA·CUSUM을 돌릴 수 없습니다</li>
       <li>유리 ID, 챔버, 마스크 세트, 턴 — 데이터를 잇는 키</li>
     </ul>
@@ -556,7 +556,7 @@ print(f"첫 알람(번째 유리): 잔차 3σ {f_r3} · 잔차 CUSUM {f_rc} · �
   </div>
 </div>
 <div class="qna" data-label="기준 평균·표준편차를 추정값으로 쓰면 ARL0이 약속대로인가요?" data-q="기준 평균·표준편차를 추정값으로 쓰면 ARL0이 약속대로인가요?">
-  <p>아닙니다. 이 실험실의 ARL은 정상 평균과 표준편차를 정확히 안다고 놓고 계산한 값입니다. 기준 장수가 적으면 추정한 평균과 표준편차가 참값에서 흔들리고, 그 흔들림이 선이나 합의 위치를 옮겨 ARL0이 약속보다 짧아지거나 길어집니다. 6절의 잔차 쪽 정상 때 ARL0이 약속과 조금 다르게 나오는 것도 같은 이유입니다.</p>
+  <p>아닙니다. 이 실험실의 ARL은 정상 평균과 표준편차를 정확히 안다고 놓고 계산한 값입니다. 기준 장수가 적으면 추정한 평균과 표준편차가 참값에서 흔들리고, 그 변동이 선이나 합의 위치를 옮겨 ARL0이 약속보다 짧아지거나 길어집니다. 6절의 잔차 쪽 정상 때 ARL0이 약속과 조금 다르게 나오는 것도 같은 이유입니다.</p>
   <p>0203처럼 기준을 길고 깨끗하게 잡을수록 약속에 가까워집니다. 추정값을 쓰는 감시를 처음 걸 때는 기준 장수를 늘려 가며 ARL0을 다시 재 보십시오.</p>
 </div>
 
@@ -678,9 +678,9 @@ function upd2(){
   var h='<tr><th>항목</th><th>값</th></tr>';
   h+='<tr><td class="rowh">정상일 때 한 장이 선을 넘을 확률 <i>p</i><sub>0</sub></td><td>'+fmtP(p0)+'</td></tr>';
   h+='<tr><td class="rowh">변화 뒤 한 장이 선을 넘을 확률 <i>p</i><sub>1</sub></td><td>'+fmtP(p1)+'</td></tr>';
-  h+='<tr><td class="rowh">ARL0 = 1/<i>p</i><sub>0</sub> (헛알람 사이의 평균 간격)</td><td class="hit">'+fmt(a0,1)+'장</td></tr>';
+  h+='<tr><td class="rowh">ARL0 = 1/<i>p</i><sub>0</sub> (오경보 사이의 평균 간격)</td><td class="hit">'+fmt(a0,1)+'장</td></tr>';
   h+='<tr><td class="rowh">ARL1 = 1/<i>p</i><sub>1</sub> (알아채기까지의 평균 지연)</td><td><b>'+fmt(a1,1)+'장</b></td></tr>';
-  h+='<tr><td class="rowh">하루 헛알람 수 (하루 '+DAYG+'장, 특징 1개)</td><td>'+fmt(DAYG/a0,2)+'건</td></tr>';
+  h+='<tr><td class="rowh">하루 오경보 수 (하루 '+DAYG+'장, 특징 1개)</td><td>'+fmt(DAYG/a0,2)+'건</td></tr>';
   h+='<tr><td class="rowh">변화를 알아채기까지 걸리는 시간 (하루 '+DAYG+'장)</td><td>'+fmt(a1/DAYG*24,1)+'시간</td></tr>';
   $('tab2').innerHTML=h;
   stateBox($('st2'),isBase(L,LSH)&&isBase(d,DL0),'지금 이 값이 기준 설정입니다. 선은 '+fmt(LSH,2)+'σ, 변화는 '+num(DL0)+'σ입니다.','지금은 기준 설정에서 옮겨 놓은 가정입니다. 선 '+fmt(LSH,2)+' → '+fmt(L,2)+'σ, 변화 '+num(DL0)+' → '+num(d)+'σ.');
@@ -703,11 +703,11 @@ function upd3(){
   h+='<tr><td class="rowh">한계 ± <i>L</i>√(<i>λ</i>/(2−<i>λ</i>)) (EWMA 값 <i>u</i>의 단위)</td><td>± '+fmt(ucl,3)+'</td><td>± '+fmt(LSH,3)+' (<i>z</i>)</td></tr>';
   h+='<tr><td class="rowh">정상 때 ARL0 (이 <i>L</i>에서 계산)</td><td>'+fmt(a0,1)+'장</td><td>'+fmt(1/(2*Q(LSH)),1)+'장</td></tr>';
   h+='<tr><td class="rowh">변화 '+num(d)+'σ의 ARL1</td><td class="hit">'+fmt(a1,1)+'장</td><td>'+fmt(as,1)+'장</td></tr>';
-  h+='<tr><td class="rowh">이 궤적에서 '+(d>0?'변화 뒤 ':'')+'첫 알람</td><td>'+(tr.first?tr.first+'번째 유리 ('+(d>0?dly(tr.delay):'변화가 없으므로 헛알람')+')':'감시 구간에서 알람 없음')+'</td><td>'+(trS.first?trS.first+'번째 유리 ('+(d>0?dly(trS.delay):'헛알람')+')':'알람 없음')+'</td></tr>';
-  h+='<tr><td class="rowh">변화 시작 전 헛알람</td><td>'+tr.pre.length+'건</td><td>'+trS.pre.length+'건</td></tr>';
+  h+='<tr><td class="rowh">이 궤적에서 '+(d>0?'변화 뒤 ':'')+'첫 알람</td><td>'+(tr.first?tr.first+'번째 유리 ('+(d>0?dly(tr.delay):'변화가 없으므로 오경보')+')':'감시 구간에서 알람 없음')+'</td><td>'+(trS.first?trS.first+'번째 유리 ('+(d>0?dly(trS.delay):'오경보')+')':'알람 없음')+'</td></tr>';
+  h+='<tr><td class="rowh">변화 시작 전 오경보</td><td>'+tr.pre.length+'건</td><td>'+trS.pre.length+'건</td></tr>';
   $('tab3a').innerHTML=h;
   stateBox($('st3'),isBase(lam,LAM0)&&isBase(d,DL0),'지금 이 값이 기준 설정입니다. λ = '+fmt(LAM0,2)+', 변화 '+num(DL0)+'σ.','지금은 기준 설정에서 옮겨 놓은 가정입니다. λ '+fmt(LAM0,2)+' → '+fmt(lam,2)+', 변화 '+num(DL0)+' → '+num(d)+'σ.');
-  $('concl3').innerHTML='<b><i>λ</i> = '+fmt(lam,2)+'이면 <i>L</i> = '+fmt(L,3)+'으로 정해지고, 변화 '+num(d)+'σ를 평균 '+fmt(a1,1)+'장 만에 알아챕니다</b>(3σ 선은 '+fmt(as,1)+'장). 정상 때 헛알람 간격은 둘 다 '+fmt(ARL0,1)+'장으로 같습니다.';
+  $('concl3').innerHTML='<b><i>λ</i> = '+fmt(lam,2)+'이면 <i>L</i> = '+fmt(L,3)+'으로 정해지고, 변화 '+num(d)+'σ를 평균 '+fmt(a1,1)+'장 만에 알아챕니다</b>(3σ 선은 '+fmt(as,1)+'장). 정상 때 오경보 간격은 둘 다 '+fmt(ARL0,1)+'장으로 같습니다.';
   var v=[{i:d>0?SA:null,col:css('--ink'),label:'변화 시작'}];
   chart('cv3',250,NMON,[{series:[{v:tr.w,col:css('--c10'),w:1.5,hit:function(q){return Math.abs(q)>tr.ucl;}}],
     h:[{v:tr.ucl,col:css('--bad'),label:'+한계'},{v:-tr.ucl,col:css('--bad'),label:'−한계',below:true},{v:0,col:css('--grey'),dash:[2,3],w:1.2}],v:v,
@@ -728,9 +728,9 @@ function upd4(){
   t+='<tr><td class="rowh">자동으로 정해진 결정 구간 <i>h</i> (정상 때 ARL0이 '+fmt(ARL0,1)+'가 되도록)</td><td colspan="2"><b>'+fmt(h,3)+'</b></td></tr>';
   t+='<tr><td class="rowh">정상 때 ARL0 (이 <i>h</i>에서 계산)</td><td>'+fmt(a0,1)+'장</td><td>'+fmt(1/(2*Q(LSH)),1)+'장</td></tr>';
   t+='<tr><td class="rowh">변화 '+num(d)+'σ의 ARL1</td><td class="hit">'+fmt(a1,1)+'장</td><td>'+fmt(as,1)+'장</td></tr>';
-  t+='<tr><td class="rowh">이 궤적에서 '+(d>0?'변화 뒤 ':'')+'첫 알람</td><td>'+(tr.first?tr.first+'번째 유리 ('+(d>0?dly(tr.delay):'변화가 없으므로 헛알람')+')':'감시 구간에서 알람 없음')+'</td><td>'+(trS.first?trS.first+'번째 유리 ('+(d>0?dly(trS.delay):'헛알람')+')':'알람 없음')+'</td></tr>';
+  t+='<tr><td class="rowh">이 궤적에서 '+(d>0?'변화 뒤 ':'')+'첫 알람</td><td>'+(tr.first?tr.first+'번째 유리 ('+(d>0?dly(tr.delay):'변화가 없으므로 오경보')+')':'감시 구간에서 알람 없음')+'</td><td>'+(trS.first?trS.first+'번째 유리 ('+(d>0?dly(trS.delay):'오경보')+')':'알람 없음')+'</td></tr>';
   t+='<tr><td class="rowh">변화 시작점 추정 / 실제 시작과의 차이</td><td colspan="2">'+(tr.first&&d>0?tr.start+'번째 유리 / '+(tr.start-SA>=0?'+':'')+(tr.start-SA)+'장 (실제 '+SA+'번째)':'알람이 없거나 변화가 없어 추정하지 않습니다')+'</td></tr>';
-  t+='<tr><td class="rowh">변화 시작 전 헛알람</td><td>'+tr.pre.length+'건</td><td>'+trS.pre.length+'건</td></tr>';
+  t+='<tr><td class="rowh">변화 시작 전 오경보</td><td>'+tr.pre.length+'건</td><td>'+trS.pre.length+'건</td></tr>';
   $('tab4a').innerHTML=t;
   stateBox($('st4'),isBase(k,K0)&&isBase(d,DL0),'지금 이 값이 기준 설정입니다. k = '+fmt(K0,2)+', 변화 '+num(DL0)+'σ.','지금은 기준 설정에서 옮겨 놓은 가정입니다. k '+fmt(K0,2)+' → '+fmt(k,2)+', 변화 '+num(DL0)+' → '+num(d)+'σ.');
   $('concl4').innerHTML='<b><i>k</i> = '+fmt(k,2)+'(잡고 싶은 최소 변화 '+fmt(2*k,2)+'σ)이면 <i>h</i> = '+fmt(h,3)+'이고, 변화 '+num(d)+'σ를 평균 '+fmt(a1,1)+'장 만에 알아챕니다</b>(3σ 선은 '+fmt(as,1)+'장).'+(tr.first&&d>0?' 이 궤적에서는 '+tr.first+'번째 유리에서 알리고, 변화 시작점을 '+tr.start+'번째 유리로 추정합니다(실제 '+SA+'번째).':'');
@@ -845,7 +845,7 @@ function upd6(){
   var p=s6.phi,R=getR(p);setT('phi6o',fmt(p,2));
   setT('s6_first',fmt(R.shift_res.first_theory,2));setT('s6_pers',fmt(R.shift_res.persist_theory,2));
   function ms(c){return fmt(c.mean,0)+' ± '+fmt(c.se,0);}
-  function fa(x,pre){return pre.length?pre[0]+'번째 유리 (변화 전, 헛알람 '+pre.length+'건)':(x==null?'알람 없음':x+'번째 유리');}
+  function fa(x,pre){return pre.length?pre[0]+'번째 유리 (변화 전, 오경보 '+pre.length+'건)':(x==null?'알람 없음':x+'번째 유리');}
   var h='<tr><th>항목</th><th>잔차 3σ 선 (0203 방식)</th><th>잔차 CUSUM</th><th>원값 CUSUM</th></tr>';
   h+='<tr><td class="rowh">변화 직후 잔차의 이동 (잔차 표준편차 단위)</td><td colspan="3">처음 한 장 −'+fmt(R.shift_res.first_theory,2)+' · 그 뒤 계속 −'+fmt(R.shift_res.persist_theory,2)+' (기준 '+BP.n_ref+'장에서 추정한 값으로는 −'+fmt(R.shift_res.first_hat,2)+' · −'+fmt(R.shift_res.persist_hat,2)+')</td></tr>';
   h+='<tr><td class="rowh">설계 (기준 '+BP.n_ref+'장에서 추정한 <i>φ</i> = '+fmt(R.fit.phi,3)+')</td><td>±3</td><td><i>k</i> = '+fmt(R.k_res,3)+', <i>h</i> = '+fmt(R.h_res,2)+'</td><td><i>k</i> = '+fmt(R.k_raw,2)+', <i>h</i> = '+fmt(R.h_raw,2)+'</td></tr>';
@@ -855,7 +855,7 @@ function upd6(){
   $('tab7').innerHTML=h;
   stateBox($('st6'),isBase(p,PHI0),'지금 이 값이 기준 설정입니다. 닮은 정도 '+fmt(PHI0,2)+', 변화 −'+num(R.delta)+'(원값 표준편차 단위).','지금은 기준 설정에서 옮겨 놓은 가정입니다. 닮은 정도 '+fmt(PHI0,2)+' → '+fmt(p,2)+'.');
   var A=R.mc.shift.res3,B=R.mc.shift.rescusum;
-  $('concl7').innerHTML='<b>잔차 CUSUM은 변화 뒤 평균 '+fmt(B.mean,0)+'장(90%째 '+fmt(B.p90,0)+'장)에 알리고, 잔차 3σ 선은 평균 '+fmt(A.mean,0)+'장(90%째 '+fmt(A.p90,0)+'장)입니다.</b> 한 번의 큰 튐을 놓치면 3σ 선은 오래 걸리지만 CUSUM은 계속 밀리는 양을 쌓습니다. 반면 원값에 CUSUM을 그대로 쓰면 정상 때 헛알람 간격이 평균 '+fmt(R.mc.null.raw.mean,1)+'장으로 무너져(약속 '+fmt(ARL0,1)+'장) 변화 전에도 알람이 납니다.';
+  $('concl7').innerHTML='<b>잔차 CUSUM은 변화 뒤 평균 '+fmt(B.mean,0)+'장(90%째 '+fmt(B.p90,0)+'장)에 알리고, 잔차 3σ 선은 평균 '+fmt(A.mean,0)+'장(90%째 '+fmt(A.p90,0)+'장)입니다.</b> 한 번의 큰 튐을 놓치면 3σ 선은 오래 걸리지만 CUSUM은 계속 밀리는 양을 쌓습니다. 반면 원값에 CUSUM을 그대로 쓰면 정상 때 오경보 간격이 평균 '+fmt(R.mc.null.raw.mean,1)+'장으로 무너져(약속 '+fmt(ARL0,1)+'장) 변화 전에도 알람이 납니다.';
   var res=R.res,sm=R.rescusum.Sm,sp=R.rescusum.Sp,rm=R.rawcusum.Sm,rp=R.rawcusum.Sp,red=css('--bad'),grey=css('--grey');
   function pmarks(arr,y,col){return arr.map(function(i){return {i:i,y:y[i-1],col:col,r:4};});}
   chart('cv7',360,NMON,[
@@ -882,8 +882,8 @@ function updG(){
   $('gDo').textContent=sg.g+'장';$('gEo').textContent=sg.e+'건';$('gSo').textContent=fmt(sg.s,1)+'σ';$('gBo').textContent=sg.b+'%';$('gFo').textContent=sg.f+'개';
   var a=[T8.arlShewhart(sg.s,LSH),T8.arlEwma(LAM0,L0,sg.s),T8.arlCusum(K0,H0,sg.s)],fa=sg.g*sg.f/ARL0;
   var h='<tr><th>항목</th><th>3σ 선</th><th>EWMA</th><th>CUSUM</th></tr>';
-  h+='<tr><td class="rowh">정상 때 ARL0 (헛알람 사이 평균 간격)</td><td>'+fmt(ARL0,1)+'</td><td>'+fmt(ARL0,1)+'</td><td>'+fmt(ARL0,1)+'</td></tr>';
-  h+='<tr><td class="rowh">하루 헛알람 (유리 '+sg.g+'장 × 특징 '+sg.f+'개 ÷ ARL0)</td><td colspan="3"><b>'+fmt(fa,2)+'건 — 세 방식이 같습니다</b></td></tr>';
+  h+='<tr><td class="rowh">정상 때 ARL0 (오경보 사이 평균 간격)</td><td>'+fmt(ARL0,1)+'</td><td>'+fmt(ARL0,1)+'</td><td>'+fmt(ARL0,1)+'</td></tr>';
+  h+='<tr><td class="rowh">하루 오경보 (유리 '+sg.g+'장 × 특징 '+sg.f+'개 ÷ ARL0)</td><td colspan="3"><b>'+fmt(fa,2)+'건 — 세 방식이 같습니다</b></td></tr>';
   h+='<tr><td class="rowh">변화 '+fmt(sg.s,1)+'σ의 ARL1 (장)</td><td>'+fmt(a[0],1)+'</td><td class="hit">'+fmt(a[1],1)+'</td><td class="hit">'+fmt(a[2],1)+'</td></tr>';
   h+='<tr><td class="rowh">알아채기까지 걸리는 시간 (하루 '+sg.g+'장 기준)</td><td>'+fmt(a[0]/sg.g*24,1)+'시간</td><td>'+fmt(a[1]/sg.g*24,1)+'시간</td><td>'+fmt(a[2]/sg.g*24,1)+'시간</td></tr>';
   h+='<tr><td class="rowh">한 달 동안 변한 줄 모르고 지나간 유리 (ARL1 × 사건 '+sg.e+'건)</td><td>'+fmt(a[0]*sg.e,0)+'장</td><td>'+fmt(a[1]*sg.e,0)+'장</td><td>'+fmt(a[2]*sg.e,0)+'장</td></tr>';
@@ -892,7 +892,7 @@ function updG(){
   var same=Object.keys(GDEF).every(function(q){return sg[q]===GDEF[q];});
   stateBox($('stG'),same,'지금 이 값이 기본 설정입니다. 하루 '+GDEF.g+'장, 한 달 '+GDEF.e+'건, 변화 '+num(GDEF.s)+'σ, 불량 '+GDEF.b+'%, 특징 '+GDEF.f+'개.','지금은 현장 숫자를 옮겨 놓은 가정입니다.');
   var sv=(a[0]-a[2])*sg.e;
-  $('conclG').innerHTML='<b>해석.</b> CUSUM을 쓰면 변화 '+fmt(sg.s,1)+'σ를 3σ 선보다 평균 '+fmt(a[0]-a[2],1)+'장 일찍 알아챕니다. 한 달 사건 '+sg.e+'건이면 변한 줄 모르고 지나가는 유리가 <b>'+fmt(sv,0)+'장</b>(불량으로 이어지는 수 '+fmt(sv*sg.b/100,1)+'장) 줄어듭니다. 하루 헛알람은 세 방식 모두 <b>'+fmt(fa,2)+'건</b>으로 늘지 않습니다. 변화가 3σ 이상으로 크면 이 이득은 사라지거나 뒤집힙니다.';
+  $('conclG').innerHTML='<b>해석.</b> CUSUM을 쓰면 변화 '+fmt(sg.s,1)+'σ를 3σ 선보다 평균 '+fmt(a[0]-a[2],1)+'장 일찍 알아챕니다. 한 달 사건 '+sg.e+'건이면 변한 줄 모르고 지나가는 유리가 <b>'+fmt(sv,0)+'장</b>(불량으로 이어지는 수 '+fmt(sv*sg.b/100,1)+'장) 줄어듭니다. 하루 오경보는 세 방식 모두 <b>'+fmt(fa,2)+'건</b>으로 늘지 않습니다. 변화가 3σ 이상으로 크면 이 이득은 사라지거나 뒤집힙니다.';
 }
 [['gD','g'],['gE','e'],['gS','s'],['gB','b'],['gF','f']].forEach(function(a){$(a[0]).addEventListener('input',function(){sg[a[1]]=+this.value;updG();});});
 $('rG').addEventListener('click',function(){sg={g:200,e:4,s:1,b:5,f:10};[['gD','g'],['gE','e'],['gS','s'],['gB','b'],['gF','f']].forEach(function(a){$(a[0]).value=String(GDEF[a[1]]);});updG();});
@@ -902,18 +902,18 @@ setT('g_lam',fmt(LAM0,2));setT('g_k',fmt(K0,2));setT('gn_g',GDEF.g);setT('gn_e',
 (function(){
   var i1=di(DL0),A=BASE.arl,t=TR;
   setT('l_d',num(DL0));setT('l_s',fmt(A.shew[i1],1));setT('l_e',fmt(A.ewma[i1],1));setT('l_c',fmt(A.cusum[i1],1));
-  var h='<tr><th>방식</th><th>정상 때 헛알람 간격 ARL0</th><th>변화 뒤 평균 알아채기까지 ARL1</th><th>이 궤적 한 번에서</th><th>변화 시작점 추정</th></tr>';
+  var h='<tr><th>방식</th><th>정상 때 오경보 간격 ARL0</th><th>변화 뒤 평균 알아채기까지 ARL1</th><th>이 궤적 한 번에서</th><th>변화 시작점 추정</th></tr>';
   h+='<tr><td class="rowh">3σ 선</td><td>'+fmt(A.shew[0],1)+'장</td><td class="hit">'+fmt(A.shew[i1],1)+'장</td><td>'+dly(t.shew.delay)+'</td><td>—</td></tr>';
   h+='<tr><td class="rowh">EWMA (<i>λ</i> = '+fmt(LAM0,2)+')</td><td>'+fmt(A.ewma[0],1)+'장</td><td><b>'+fmt(A.ewma[i1],1)+'장</b></td><td>'+dly(t.ewma.delay)+'</td><td>—</td></tr>';
   h+='<tr><td class="rowh">CUSUM (<i>k</i> = '+fmt(K0,2)+')</td><td>'+fmt(A.cusum[0],1)+'장</td><td><b>'+fmt(A.cusum[i1],1)+'장</b></td><td>'+dly(t.cusum.delay)+'</td><td>'+(t.cusum.start?t.cusum.start+'번째 유리 (실제 '+SA+'번째)':'—')+'</td></tr>';
   $('tab9').innerHTML=h;
-  $('landing').innerHTML='<b>'+fmt(A.shew[i1],0)+'장이 '+fmt((A.ewma[i1]+A.cusum[i1])/2,0)+'장 남짓으로 줄었습니다.</b> 정상 때 헛알람 간격은 세 방식 모두 '+fmt(A.shew[0],1)+'장으로 같게 맞췄는데, 변화 '+num(DL0)+'σ를 알아채기까지 걸리는 평균은 3σ 선 '+fmt(A.shew[i1],1)+'장, EWMA '+fmt(A.ewma[i1],1)+'장, CUSUM '+fmt(A.cusum[i1],1)+'장입니다. 이 궤적 한 번에서는 '+dly(t.shew.delay)+' 대 '+dly(t.ewma.delay)+'·'+dly(t.cusum.delay)+'였고, 궤적마다 이 값은 달라집니다(5절 막대그림의 범위).';
+  $('landing').innerHTML='<b>'+fmt(A.shew[i1],0)+'장이 '+fmt((A.ewma[i1]+A.cusum[i1])/2,0)+'장 남짓으로 줄었습니다.</b> 정상 때 오경보 간격은 세 방식 모두 '+fmt(A.shew[0],1)+'장으로 같게 맞췄는데, 변화 '+num(DL0)+'σ를 알아채기까지 걸리는 평균은 3σ 선 '+fmt(A.shew[i1],1)+'장, EWMA '+fmt(A.ewma[i1],1)+'장, CUSUM '+fmt(A.cusum[i1],1)+'장입니다. 이 궤적 한 번에서는 '+dly(t.shew.delay)+' 대 '+dly(t.ewma.delay)+'·'+dly(t.cusum.delay)+'였고, 궤적마다 이 값은 달라집니다(5절 막대그림의 범위).';
 })();
 
 /* ---- 10절: Python 출력 예시와 CSV ---- */
 (function(){
   var o=[],A=BASE.arl,t=TR,R=RB,i;
-  o.push('정상 때 목표 ARL0 = '+fmt(ARL0,1)+' (3σ 선 양쪽의 헛알람 간격)');
+  o.push('정상 때 목표 ARL0 = '+fmt(ARL0,1)+' (3σ 선 양쪽의 오경보 간격)');
   o.push('맞춘 한계: EWMA(λ='+num(LAM0)+') L = '+fmt(L0,4)+' · CUSUM(k='+num(K0)+') h = '+fmt(H0,4));
   o.push('평균 런 길이 ARL (δ = 변화 크기, σ 단위)');
   o.push('  δ    3σ 선    EWMA   CUSUM');
@@ -931,11 +931,11 @@ setT('g_lam',fmt(LAM0,2));setT('g_k',fmt(K0,2));setT('gn_g',GDEF.g);setT('gn_e',
   $('pyOut').textContent=o.join('\n');
   var rw=function(id,h){$(id).innerHTML=h;};
   rw('rp_what','증착 속도(안정 구간 평균, Å/s) · 3σ 선과 함께 EWMA(<i>λ</i> = '+fmt(LAM0,2)+', <i>L</i> = '+fmt(L0,3)+')·CUSUM(<i>k</i> = '+fmt(K0,2)+', <i>h</i> = '+fmt(H0,3)+')을 병행 감시');
-  rw('rp_design','잡을 최소 변화 <i>δ</i>* = 2<i>k</i> = '+fmt(2*K0,2)+'σ (실제 보고서에는 두께·PPA spec에서 역산한 값과 근거를 적습니다) · 정상 때 ARL0 = '+fmt(ARL0,1)+'장 → 하루 '+DAYG+'장, 특징 10개 기준 헛알람 '+fmt(DAYG*10/ARL0,1)+'건');
+  rw('rp_design','잡을 최소 변화 <i>δ</i>* = 2<i>k</i> = '+fmt(2*K0,2)+'σ (실제 보고서에는 두께·PPA spec에서 역산한 값과 근거를 적습니다) · 정상 때 ARL0 = '+fmt(ARL0,1)+'장 → 하루 '+DAYG+'장, 특징 10개 기준 오경보 '+fmt(DAYG*10/ARL0,1)+'건');
   var cu=t.cusum,zz=t.z.slice(cu.start-1,cu.first),zm=zz.reduce(function(a,b){return a+b;},0)/zz.length;
   rw('rp_alarm','CUSUM '+cu.first+'번째 유리 · EWMA '+t.ewma.first+'번째 유리 · 3σ 선 '+t.shew.first+'번째 유리 (이 궤적)');
   rw('rp_start','변화 시작점 추정 '+cu.start+'번째 유리 → 알람 시점 '+cu.first+'번째 유리까지 <b>'+(cu.first-cu.start+1)+'장</b>이 영향 범위입니다. 이 구간의 유리 목록을 함께 첨부합니다.');
-  rw('rp_size','시작점 이후 알람 시점까지 <i>z</i>의 평균 '+fmt(zm,2)+' (표본이 '+zz.length+'장뿐이라 흔들림이 큽니다. 변화 크기의 확정은 0101의 전후 비교로 합니다)');
+  rw('rp_size','시작점 이후 알람 시점까지 <i>z</i>의 평균 '+fmt(zm,2)+' (표본이 '+zz.length+'장뿐이라 변동이 큽니다. 변화 크기의 확정은 0101의 전후 비교로 합니다)');
   function csvText(){var rows=BASE.csvRows(),s='branch,role,idx,value,truth_flag\n';for(var q=0;q<rows.length;q++){var r=rows[q];s+=r.branch+','+r.role+','+r.idx+','+r.value+','+r.truth_flag+'\n';}return s;}
   $('csvBtn').addEventListener('click',function(){
     var st=$('csvState');

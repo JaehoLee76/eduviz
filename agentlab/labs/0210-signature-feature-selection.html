@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko" data-theme="light"><head>
 <meta charset="utf-8">
-<title>잡고 싶은 이상에서 거꾸로 특징 고르기 · 같은 헛알람 예산으로 더 많이 잡기</title>
+<title>잡고 싶은 이상에서 거꾸로 특징 고르기 · 같은 오경보 예산으로 더 많이 잡기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="가족 오류율을 0.0027 로 똑같이 지켜도, 590개 전부에 한계를 긋는 것보다 고장 모드에 반응하는 특징 몇 개만 골라 긋는 쪽이 작은 이상을 훨씬 많이 잡습니다. 반응표 만들기, 예산 나누기, 전체 감시망, 라벨 장수의 값을 가상 FDC 데이터로 직접 해 보는 실험실">
 <meta name="theme-color" content="#0f7c86">
@@ -143,12 +143,12 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
 <header class="hero"><div class="wrap">
   <p class="eyebrow">기둥 2 · 0202 와 0203 사이에 끼워 넣은 편</p>
   <h1>잡고 싶은 이상에서 거꾸로 특징 고르기</h1>
-  <p class="sub">같은 헛알람 예산으로 작은 고장을 더 많이 잡습니다</p>
+  <p class="sub">같은 오경보 예산으로 작은 고장을 더 많이 잡습니다</p>
 </div></header>
 
 <main class="wrap">
 
-<nav class="labnav"><a href="../index.html">← 들어가며</a><a href="0202-false-alarm-multiplicity.html">← 이전: 헛알람은 왜 쌓이나</a><span class="sp"></span><a href="0203-three-hidden-assumptions.html">다음: 3σ의 숨은 가정 셋 →</a></nav>
+<nav class="labnav"><a href="../index.html">← 들어가며</a><a href="0202-false-alarm-multiplicity.html">← 이전: 오경보는 왜 쌓이나</a><span class="sp"></span><a href="0203-three-hidden-assumptions.html">다음: 3σ의 숨은 가정 셋 →</a></nav>
 
 <p><b>가족 오류율을 0.0027 로 똑같이 지켜도, 590개 특징 전부에 한계를 긋는 것과 잡고 싶은 고장에 반응하는 특징 몇 개만 골라 긋는 것은 잡는 양이 전혀 다릅니다.</b> 원인이 다른 작은 고장 네 가지(정상에서 2.5~4.5σ 옮겨 간 유리)를 590개 전부로 감시하면 평균 <span data-v="d0ad"></span>밖에 잡지 못하는데, 반응하는 특징 <span data-v="msel"></span>개만 고르면 <span data-v="d1ad"></span>를 잡습니다. 대신 목록에 없는 새 고장은 보지 못하므로, 예산 일부를 나머지 특징 전체에 남겨 두는 법까지 이 실험실에서 직접 해 봅니다. 이 실험실의 데이터는 학습용 가상 데이터입니다.</p>
 
@@ -162,7 +162,7 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
 
 <div class="prob">
   <b class="tg">[문제]</b> 0202 7절의 처방 1)은 &ldquo;특징을 거꾸로 고릅니다. 잡고 싶은 이상에서 출발해 필요한 특징만 남깁니다&rdquo;였습니다. 이번에는 그것을 실제로 해 봅니다.<br>
-  가상의 증착 라인에서 센서 118개 × 특징 5개(steady_mean · steady_std · max_dev · settle_s · overshoot_pct) = <b>590</b>개를 유리마다 뽑았습니다. 같은 센서 안의 특징끼리는 상관 0.6으로 함께 움직이고 센서끼리는 무관합니다(0202와 같은 구조). 먼저 <b>기준 유리 300장</b>으로 특징마다 평균과 표준편차를 구하고, <b>정상 유리 500장</b>으로 헛알람을 셉니다. 유리 한 장의 감시하는 특징 가운데 하나라도 자기 한계를 넘으면 그 유리에 인터락(알람)이 걸린다고 하겠습니다. 가족 오류율은 0202와 같은 <b>0.0027</b>로 지킵니다.<br>
+  가상의 증착 라인에서 센서 118개 × 특징 5개(steady_mean · steady_std · max_dev · settle_s · overshoot_pct) = <b>590</b>개를 유리마다 뽑았습니다. 같은 센서 안의 특징끼리는 상관 0.6으로 함께 움직이고 센서끼리는 무관합니다(0202와 같은 구조). 먼저 <b>기준 유리 300장</b>으로 특징마다 평균과 표준편차를 구하고, <b>정상 유리 500장</b>으로 오경보를 셉니다. 유리 한 장의 감시하는 특징 가운데 하나라도 자기 한계를 넘으면 그 유리에 인터락(알람)이 걸린다고 하겠습니다. 가족 오류율은 0202와 같은 <b>0.0027</b>로 지킵니다.<br>
   잡고 싶은 것은 <b>원인이 다른 작은 고장 네 가지</b>입니다. 각각 고장 유리 40장이 있고, 정해진 센서의 정해진 특징이 장마다 기준 평균에서 표준편차의 2.5~4.5배만큼 옮겨 갑니다. 이것은 0202의 5σ 이상보다 훨씬 작은 이상입니다. 별도로 <b>예전에 인터락이 걸린 뒤 사람이 원인을 판정해 꼬리표(라벨)를 붙인 고장 유리</b>가 모드마다 있습니다.<br>
   <b>(1) 네 가지 고장 160장 가운데 몇 장을 잡을 수 있습니까? (2) 590개 중 어느 특징에 한계를 그어야 많이 잡습니까? (3) 이 네 가지에 없는 새 고장이 나오면 어떻게 됩니까?</b>
 </div>
@@ -180,7 +180,7 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
 
 <!-- ===================== 2 ===================== -->
 <h2><span class="no">2</span>막힘 — 590개 본페로니로는 작은 고장이 숨습니다</h2>
-<p>0202의 처방을 그대로 쓰겠습니다. 가족 오류율 0.0027을 590개 특징에 똑같이 나누면 특징마다 허용하는 헛알람 확률은 <span data-v="a0"></span>이고, 한계는 <i>k</i> = <b data-v="k0"></b>σ입니다. 이 설계를 <b>D0</b>이라 부르겠습니다. 정상 500장에 대 보면 알람이 걸린 유리는 <b data-v="f0n"></b>장(실측 가족 오류율 <span data-v="f0r"></span>)입니다. 헛알람은 목표 근처로 지켜집니다. 이 숫자는 가상 라인을 난수 시드(같은 번호면 같은 자료가 나오는 출발 번호) <span data-v="rep"></span>번으로 만든 한 벌에서 나온 값이고, 시드가 다르면 달라집니다. 장수가 적어 숫자 하나는 흔들리므로 시드 <span data-v="nseed"></span>개를 합친 실측 가족 오류율을 보면 D0은 <span data-v="fpool0"></span>입니다. 목표 0.0027보다 조금 높은데, 한계를 기준 유리 300장에서 추정한 평균과 표준편차로 긋기 때문에 추정 오차만큼 한계가 실제보다 낮게 그어지는 일이 있어서입니다.</p>
+<p>0202의 처방을 그대로 쓰겠습니다. 가족 오류율 0.0027을 590개 특징에 똑같이 나누면 특징마다 허용하는 오경보 확률은 <span data-v="a0"></span>이고, 한계는 <i>k</i> = <b data-v="k0"></b>σ입니다. 이 설계를 <b>D0</b>이라 부르겠습니다. 정상 500장에 대 보면 알람이 걸린 유리는 <b data-v="f0n"></b>장(실측 가족 오류율 <span data-v="f0r"></span>)입니다. 오경보는 목표 근처로 지켜집니다. 이 숫자는 가상 라인을 난수 시드(seed, 같은 번호면 같은 자료가 나오는 출발 번호) <span data-v="rep"></span>번으로 만든 한 벌에서 나온 값이고, 시드가 다르면 달라집니다. 장수가 적어 숫자 하나는 흔들리므로 시드 <span data-v="nseed"></span>개를 합친 실측 가족 오류율을 보면 D0은 <span data-v="fpool0"></span>입니다. 목표 0.0027보다 조금 높은데, 한계를 기준 유리 300장에서 추정한 평균과 표준편차로 긋기 때문에 추정 오차만큼 한계가 실제보다 낮게 그어지는 일이 있어서입니다.</p>
 <p>그런데 고장 유리는 어떨까요? 유리에서 알람이 나면 그 고장 유리를 <b>잡았다</b>고 세고, 고장 유리 중 잡은 비율을 <b>검출률</b>이라 부르겠습니다(0202에서는 한 특징 기준의 확률을 이렇게 불렀고, 여기서는 유리 한 장 기준의 실측 비율입니다). 통계에서는 이 비율의 바탕이 되는 확률, 곧 1 − (2종 오류 확률)을 <b>검정력 (power)</b>이라 합니다. 검출률과 검정력은 같은 것의 이름만 다릅니다. D0의 검출률은 아래와 같습니다.</p>
 <div class="lab">
   <div class="labtitle">D0 — 590개 전부, 본페로니 한계의 모드별 검출률</div>
@@ -188,12 +188,12 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
 </div>
 <p>네 모드의 평균 검출률은 <b data-v="d0ad"></b>입니다(시드 <span data-v="nseed"></span>개에서 중앙값 <span data-v="d0ad_med"></span>, 10~90% 구간 <span data-v="d0ad_lo"></span>~<span data-v="d0ad_hi"></span>). 고장 유리의 <b data-v="d0miss"></b>를 놓칩니다. 까닭은 크기입니다. 옮겨 가는 크기는 2.5~4.5σ 사이이고 평균은 3.5σ(2.5와 4.5의 한가운데)인데 한계가 <span data-v="k0b"></span>σ이므로, 옮겨 간 특징이 한계 밖으로 나가려면 잡음이 도와줘야 합니다.</p>
 <p>한 특징만 볼 때 크기 δ 의 이동을 잡을 확률은 0202 5절의 식 1 − [Φ(<i>k</i> − δ) − Φ(−<i>k</i> − δ)] 에 <i>k</i> = <span data-v="k0b"></span> 를 넣어 구합니다. 평균 3.5σ 한 점은 <span data-v="det0_35"></span>입니다. 크기가 2.5~4.5σ 에 고르게 흩어져 있을 때의 평균은 <span data-v="det0_u"></span>인데, 큰 이동은 잘 잡히고 작은 이동은 거의 안 잡혀서 한 점 3.5σ 보다 조금 높게 나옵니다. 위 표의 모드 C는 반응 특징이 하나라 <span data-v="detC"></span>로 이 값과 비슷하고, 반응 특징이 둘인 모드는 둘 중 하나만 한계를 넘어도 그 유리에 알람이 나므로 같거나 높습니다(가장 높은 모드 D가 <span data-v="detD"></span>). 이 네 값의 평균이 위의 <b data-v="d0ad"></b>입니다.</p>
-<p>그러면 한계를 낮추면 되는데, 헛알람 예산을 지키면서 한계를 낮추는 방법은 <b>검사 개수 <i>m</i>을 줄이는 것</b>입니다. 한계는 <i>m</i>으로 정해지기 때문입니다. 0202의 본페로니 식에 <i>m</i>만 바꿔 넣어 보겠습니다.</p>
+<p>그러면 한계를 낮추면 되는데, 오경보 예산을 지키면서 한계를 낮추는 방법은 <b>검사 개수 <i>m</i>을 줄이는 것</b>입니다. 한계는 <i>m</i>으로 정해지기 때문입니다. 0202의 본페로니 식에 <i>m</i>만 바꿔 넣어 보겠습니다.</p>
 <div class="lab">
   <div class="labtitle">감시하는 특징 수 <i>m</i>과 한계 <i>k</i>, 한 특징만 볼 때 평균 3.5σ 이동의 검출률</div>
   <div class="tbwrap"><table id="tabMK" class="mt num"></table></div>
 </div>
-<p>개수를 590에서 <span data-v="msel"></span>로 줄이면 한계가 <span data-v="k0b"></span>에서 <span data-v="k1"></span>로 내려가고 같은 3.5σ 이동의 검출률이 <span data-v="det0_35"></span>에서 <span data-v="det1_35"></span>로 오릅니다. 헛알람 예산은 그대로이고 한계만 내려갔습니다. 문제는 <b>어느 <span data-v="msel"></span>개를 남기느냐</b>입니다.</p>
+<p>개수를 590에서 <span data-v="msel"></span>로 줄이면 한계가 <span data-v="k0b"></span>에서 <span data-v="k1"></span>로 내려가고 같은 3.5σ 이동의 검출률이 <span data-v="det0_35"></span>에서 <span data-v="det1_35"></span>로 오릅니다. 오경보 예산은 그대로이고 한계만 내려갔습니다. 문제는 <b>어느 <span data-v="msel"></span>개를 남기느냐</b>입니다.</p>
 
 <!-- ===================== 3 ===================== -->
 <h2><span class="no">3</span>아무렇게나 줄이면?</h2>
@@ -202,7 +202,7 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
   <div class="labtitle">D2 — 같은 개수를 무작위로 고른 설계 (무작위 되풀이의 평균)</div>
   <div class="tbwrap"><table id="tabD2" class="mt num"></table></div>
 </div>
-<p>한계는 내려갔는데 네 모드의 평균 검출률은 <b data-v="d2ad"></b>로 사실상 0입니다. 헛알람은 같이 줄었지만 이상도 잡지 못합니다. 까닭은 단순합니다. 네 가지 고장이 실제로 옮기는 특징은 590개 중 <span data-v="ntruth"></span>개뿐인데, 무작위로 집은 <span data-v="msel"></span>개 안에 그 특징이 하나라도 들어 있을 확률이 <span data-v="pany"></span>이기 때문입니다. 줄이는 <b>기준</b>이 없으면 줄이는 것이 아니라 눈을 감는 것입니다.</p>
+<p>한계는 내려갔는데 네 모드의 평균 검출률은 <b data-v="d2ad"></b>로 사실상 0입니다. 오경보는 같이 줄었지만 이상도 잡지 못합니다. 까닭은 단순합니다. 네 가지 고장이 실제로 옮기는 특징은 590개 중 <span data-v="ntruth"></span>개뿐인데, 무작위로 집은 <span data-v="msel"></span>개 안에 그 특징이 하나라도 들어 있을 확률이 <span data-v="pany"></span>이기 때문입니다. 줄이는 <b>기준</b>이 없으면 줄이는 것이 아니라 눈을 감는 것입니다.</p>
 
 <!-- ===================== 4 ===================== -->
 <h2><span class="no">4</span>이름 — 고장 모드와 반응표</h2>
@@ -217,11 +217,11 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
   <math display="block"><mrow><msub><mi>T</mi><mrow><mi>g</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>L</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>L</mi></munderover><mfrac><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mover><mi>x</mi><mo>¯</mo></mover><mrow><mi>ref</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><msub><mi>s</mi><mrow><mi>ref</mi><mo>,</mo><mi>j</mi></mrow></msub></mfrac></mrow></math>
   <span class="note">기준 유리 300장의 평균과 표준편차로 z를 만들고(0202와 같은 방법), 라벨 유리 <i>L</i>장에서 평균을 냅니다. 이 계산에는 옮겨 간 크기의 정답이 들어가지 않습니다. 실제 현장과 같은 조건입니다.</span>
 </div>
-<p>반응표에서 <b>평균 z의 크기가 문턱 이상인 특징만 모아</b> 감시할 묶음을 만듭니다. 문턱의 기본값은 1.5σ, 라벨은 모드마다 <span data-v="ldef"></span>장을 씁니다. 이렇게 고른 묶음이 <b>고른 묶음 <i>m</i><sub>sel</sub></b>이고, 이 개수만으로 가족 오류율 0.0027을 나눈 설계가 <b>D1</b>입니다. 아래 줄무늬는 모드마다 590개 특징의 |평균 z|를 진하게 칠한 것이고, 아래 막대가 고른 특징입니다.</p>
+<p>반응표에서 <b>평균 z의 크기가 임계값 이상인 특징만 모아</b> 감시할 묶음을 만듭니다. 임계값의 기본값은 1.5σ, 라벨은 모드마다 <span data-v="ldef"></span>장을 씁니다. 이렇게 고른 묶음이 <b>고른 묶음 <i>m</i><sub>sel</sub></b>이고, 이 개수만으로 가족 오류율 0.0027을 나눈 설계가 <b>D1</b>입니다. 아래 줄무늬는 모드마다 590개 특징의 |평균 z|를 진하게 칠한 것이고, 아래 막대가 고른 특징입니다.</p>
 <div class="lab">
   <div class="labtitle">반응표 — 모드 네 줄 × 특징 590칸 (진할수록 평균 z가 큽니다)</div>
   <canvas id="cvH" height="170"></canvas>
-  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>|평균 z|가 큰 칸</span><span><span class="dot" style="background:var(--ink)"></span>문턱을 넘어 고른 특징</span><span>가로 = 특징 590개(센서 번호 순)</span></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>|평균 z|가 큰 칸</span><span><span class="dot" style="background:var(--ink)"></span>임계값을 넘어 고른 특징</span><span>가로 = 특징 590개(센서 번호 순)</span></div>
   <div class="tbwrap"><table id="tabSel" class="mt"></table></div>
 </div>
 <p>한 칸의 값은 진짜 이동 크기 그대로가 아닙니다. 라벨 유리마다 이동 크기가 2.5~4.5σ 에서 다르게 뽑혀 평균(3.5σ 안팎)을 중심으로 흩어지고, 그 위에 평균을 낸 장수 <i>L</i> 에 따라 줄어드는 잡음이 얹힙니다. z 한 장의 잡음 크기(표준편차)가 1이므로 <i>L</i>장 평균의 잡음은 1/√<i>L</i> 이고, 12장이면 <span data-v="nz12"></span>, 3장이면 <span data-v="nz3"></span>입니다. 그래서 고른 칸의 평균 z 가 모드마다 <span data-v="zmin"></span>~<span data-v="zmax"></span> 로 다르게 나옵니다. 반응이 없는 칸은 0 근처에서 같은 잡음만큼 흩어집니다.</p>
@@ -229,26 +229,26 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
 <p>네 모드가 실제로 옮기는 특징은 모두 <span data-v="ntruth"></span>개입니다. 이 가상 데이터에서만 아는 &ldquo;정답&rdquo;이라 <b>정답 반응 특징</b>이라 부르겠습니다(현장에서는 모릅니다). 위 표에 사람이 적은 예상 반응 특징은 이 가상 라인에서 정답과 같게 적어 두었습니다(현장에서는 예상이 정답과 다를 수 있습니다). 그래서 여기서는 &ldquo;고른 특징 중 정답이 몇 개인가&rdquo;를 셀 수 있습니다. 현장에서는 정답을 모르므로 그 수를 셀 수 없고, 대신 &ldquo;고른 특징 중 사람이 예상한 것이 몇 개, 예상에 없던 것이 몇 개인가&rdquo;를 셉니다. 예상에 없던 특징이 묶음에 있으면 잡음이 섞인 것인지 사람이 몰랐던 진짜 반응인지 라벨을 더 모아 확인하고, 예상한 특징이 빠졌으면 반응이 약하거나 라벨이 틀렸다는 신호입니다. 고른 특징은 <b data-v="msel"></b>개이고 그중 정답 반응 특징이 <b data-v="inclN"></b>개 들어 있으며 엉뚱하게 섞인 특징은 <b data-v="extra"></b>개입니다. 모드 A와 모드 D가 같은 특징(<span data-v="shared"></span>)을 함께 쓰는데, 겹치면 한 번만 세므로 묶음은 <span data-v="msel"></span>개입니다.</p>
 <p>이 묶음에 가족 오류율 0.0027을 나누면 한계는 <b data-v="k1"></b>σ, 정상 500장 중 알람은 <b data-v="f1n"></b>장입니다. 시드 <span data-v="nseed"></span>개를 합친 D1의 실측 가족 오류율은 <span data-v="fpool1"></span>로, 2절의 D0(<span data-v="fpool0"></span>)과 같은 수준입니다. 검출률은 아래와 같습니다. 참고로 <b>D4</b>는 정답 반응 특징 <span data-v="ntruth"></span>개를 처음부터 알고 고른 이상적인 설계(라벨이 완벽하다면)로, 상한을 보는 용도입니다.</p>
 <div class="lab">
-  <div class="labtitle">D1 — 반응표로 고른 묶음의 모드별 검출률 (D0 와 견주기)</div>
+  <div class="labtitle">D1 — 반응표로 고른 묶음의 모드별 검출률 (D0 와 비교)</div>
   <div class="tbwrap"><table id="tabD1" class="mt num"></table></div>
 </div>
-<p>네 모드의 평균 검출률이 D0의 <b data-v="d0ad"></b>에서 D1의 <b data-v="d1ad"></b>로 오릅니다. 시드 <span data-v="nseed"></span>개에서 D1이 D0보다 낮았던 시드는 <span data-v="d1lt0"></span>개이고, D1의 중앙값은 <span data-v="d1ad_med"></span>(10~90% 구간 <span data-v="d1ad_lo"></span>~<span data-v="d1ad_hi"></span>)입니다. 헛알람 예산은 같은 0.0027이고 잡는 양이 이만큼 늘었습니다.</p>
-<div class="qna" data-label="반응표 문턱 1.5는 왜 1.5인가요?" data-q="반응표 문턱 1.5는 왜 1.5인가요?">
-  <p>문턱은 &ldquo;반응이 있다&rdquo;와 &ldquo;잡음이다&rdquo;를 가르는 선이고, 이 가상 데이터에서는 어디에 두어도 거의 같은 묶음이 나옵니다. 라벨 유리 열두 장의 평균 z는 진짜 반응이 3.5 안팎(위 표의 고른 칸은 <span data-v="zmin"></span>~<span data-v="zmax"></span>), 반응이 없는 칸이 0 근처(잡음 <span data-v="nz12"></span> 안팎)로 크게 벌어져 있기 때문입니다. 아래 6절의 문턱 슬라이더로 직접 확인할 수 있습니다.</p>
-  <p>현장의 반응은 이렇게 깨끗하게 갈리지 않습니다. 문턱을 낮추면 엉뚱한 특징이 섞여 <i>m</i><sub>sel</sub>이 커지고 한계가 올라가며, 문턱을 높이면 약한 반응을 놓칩니다. 그래서 문턱은 숫자 하나로 정하기보다 &ldquo;라벨 장수가 늘면 문턱 근처 특징이 어느 쪽으로 가는가&rdquo;를 보고 정합니다(7절).</p>
+<p>네 모드의 평균 검출률이 D0의 <b data-v="d0ad"></b>에서 D1의 <b data-v="d1ad"></b>로 오릅니다. 시드 <span data-v="nseed"></span>개에서 D1이 D0보다 낮았던 시드는 <span data-v="d1lt0"></span>개이고, D1의 중앙값은 <span data-v="d1ad_med"></span>(10~90% 구간 <span data-v="d1ad_lo"></span>~<span data-v="d1ad_hi"></span>)입니다. 오경보 예산은 같은 0.0027이고 잡는 양이 이만큼 늘었습니다.</p>
+<div class="qna" data-label="반응표 임계값 1.5는 왜 1.5인가요?" data-q="반응표 임계값 1.5는 왜 1.5인가요?">
+  <p>임계값은 &ldquo;반응이 있다&rdquo;와 &ldquo;잡음이다&rdquo;를 가르는 선이고, 이 가상 데이터에서는 어디에 두어도 거의 같은 묶음이 나옵니다. 라벨 유리 열두 장의 평균 z는 진짜 반응이 3.5 안팎(위 표의 고른 칸은 <span data-v="zmin"></span>~<span data-v="zmax"></span>), 반응이 없는 칸이 0 근처(잡음 <span data-v="nz12"></span> 안팎)로 크게 벌어져 있기 때문입니다. 아래 6절의 임계값 슬라이더로 직접 확인할 수 있습니다.</p>
+  <p>현장의 반응은 이렇게 깨끗하게 갈리지 않습니다. 임계값을 낮추면 엉뚱한 특징이 섞여 <i>m</i><sub>sel</sub>이 커지고 한계가 올라가며, 임계값을 높이면 약한 반응을 놓칩니다. 그래서 임계값은 숫자 하나로 정하기보다 &ldquo;라벨 장수가 늘면 임계값 근처 특징이 어느 쪽으로 가는가&rdquo;를 보고 정합니다(7절).</p>
 </div>
 <div class="qna" data-label="모드끼리 같은 특징을 쓰면 어떻게 되나요?" data-q="모드끼리 같은 특징을 쓰면 어떻게 되나요?">
   <p>고른 묶음은 합집합이라 겹친 특징은 한 번만 셉니다. 그만큼 <i>m</i><sub>sel</sub>이 작아져 한계가 내려가므로 검출률에는 이득입니다. 이 데이터에서 모드 A와 모드 D가 같은 특징 하나를 씁니다.</p>
   <p>손해는 다른 데서 납니다. 그 특징에서 알람이 나면 A인지 D인지 그 특징만으로는 가르지 못합니다. 원인을 가르려면 모드마다 다른 특징(A는 그 센서의 평균, D는 밸브 위치의 안정 시간)을 함께 봐야 합니다. 감시 묶음을 정하는 일과 원인을 판정하는 일은 별개입니다.</p>
 </div>
 <div class="qna" data-label="라벨이 틀리면(가성을 진성으로 붙이면) 어떻게 되나요?" data-q="라벨이 틀리면(가성을 진성으로 붙이면) 어떻게 되나요?">
-  <p>모드 A의 라벨 유리 열두 장 가운데 가성 인터락(실제로는 정상인 유리)이 섞여 있으면 평균 z가 묽어집니다. 진짜 고장 유리의 평균 반응이 3.5라면, 열두 장 중 가성이 <span id="qa_bad"></span>장이면 평균은 <span id="qa_mean"></span>까지 내려가 문턱 1.5 밑으로 떨어집니다.</p>
+  <p>모드 A의 라벨 유리 열두 장 가운데 가성 인터락(실제로는 정상인 유리)이 섞여 있으면 평균 z가 묽어집니다. 진짜 고장 유리의 평균 반응이 3.5라면, 열두 장 중 가성이 <span id="qa_bad"></span>장이면 평균은 <span id="qa_mean"></span>까지 내려가 임계값 1.5 밑으로 떨어집니다.</p>
   <p>그러면 그 모드의 반응 특징이 묶음에서 빠지고 그 고장은 감시 목록 밖으로 밀려납니다. 이것이 &ldquo;인터락마다 진짜인지 가성인지, 진짜면 어느 모드인지 라벨을 남기는 일&rdquo;이 자산인 까닭입니다. 라벨이 틀린 만큼 반응표가 틀립니다.</p>
 </div>
 
 <!-- ===================== 5 ===================== -->
 <h2><span class="no">5</span>막힘 둘 — 목록에 없는 고장, 그리고 예산 나누기</h2>
-<p>D1은 헛알람 예산을 고른 묶음에 전부 썼습니다. 그렇다면 목록에 없는 고장은 어떻게 될까요? 새 고장 <b>E</b>를 만들었습니다. 네 모드가 쓰는 센서가 아닌 센서의 특징 하나(<span data-v="ecol"></span>)가 장마다 4~7σ 옮겨 가는 고장 유리 40장입니다. 라벨이 있어 본 적이 있는 모드가 아니라 처음 보는 고장입니다.</p>
+<p>D1은 오경보 예산을 고른 묶음에 전부 썼습니다. 그렇다면 목록에 없는 고장은 어떻게 될까요? 새 고장 <b>E</b>를 만들었습니다. 네 모드가 쓰는 센서가 아닌 센서의 특징 하나(<span data-v="ecol"></span>)가 장마다 4~7σ 옮겨 가는 고장 유리 40장입니다. 라벨이 있어 본 적이 있는 모드가 아니라 처음 보는 고장입니다.</p>
 <div class="lab">
   <div class="labtitle">D0 · D1 의 새 고장 E 검출률</div>
   <div class="tbwrap"><table id="tabE" class="mt num"></table></div>
@@ -256,7 +256,7 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
 <p>D1은 E를 거의 잡지 못합니다(<span data-v="d1e"></span>). 감시하는 특징 안에 E가 옮기는 특징이 없기 때문입니다. D0은 590개 전부를 보므로 4~7σ의 큰 이동은 한계 <span data-v="k0b"></span>σ 밖으로 나가 <span data-v="d0e"></span>를 잡습니다. D1을 쓰면 <b>작은 알려진 고장을 더 잡는 대신 큰 새 고장을 잃습니다.</b></p>
 <p>해법은 예산을 전부 쓰지 않고 일부를 남겨 두는 것입니다. 고른 묶음 밖의 모든 특징에 엄격한 한계를 따로 걸어, 목록에 없는 고장이라도 크게 벗어날 때만이라도 잡는 장치를 <b>전체 감시망 (catch-all guard)</b>이라 부르겠습니다. 가족 오류율 한도 α<sub>가족</sub>을 묶음별로 나눠 주는 일이 <b>α 예산 나누기 (alpha allocation)</b>입니다. 고른 묶음에 몫 <i>s</i>를, 나머지에 몫 1 − <i>s</i>를 줍니다. 이 설계가 <b>D3</b>입니다.</p>
 <div class="eq">
-  <span class="eqlab">α 예산 나누기 — 묶음마다 특징 하나가 쓸 수 있는 헛알람 확률</span>
+  <span class="eqlab">α 예산 나누기 — 묶음마다 특징 하나가 쓸 수 있는 오경보 확률</span>
   <math display="block"><mrow><msub><mi>α</mi><mtext>고른</mtext></msub><mo>=</mo><mfrac><mrow><mi>s</mi><mo lspace="0.17em" rspace="0.17em">⋅</mo><msub><mi>α</mi><mtext>가족</mtext></msub></mrow><msub><mi>m</mi><mtext>sel</mtext></msub></mfrac><mo>,</mo><mspace width="1.2em"></mspace><msub><mi>α</mi><mtext>나머지</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0.17em" rspace="0.17em">⋅</mo><msub><mi>α</mi><mtext>가족</mtext></msub></mrow><mrow><mi>m</mi><mo>−</mo><msub><mi>m</mi><mtext>sel</mtext></msub></mrow></mfrac></mrow></math>
   <span class="note">각 묶음의 한계는 0202의 본페로니 식과 같습니다: <i>k</i> = Φ<sup>&minus;1</sup>(1 − α′/2), α′에 위 값을 넣습니다.</span>
 </div>
@@ -265,9 +265,9 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
   <math display="block"><mrow><msub><mi>m</mi><mtext>sel</mtext></msub><msub><mi>α</mi><mtext>고른</mtext></msub><mo>+</mo><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><msub><mi>m</mi><mtext>sel</mtext></msub><mo stretchy="false">)</mo><msub><mi>α</mi><mtext>나머지</mtext></msub><mo>=</mo><mi>s</mi><msub><mi>α</mi><mtext>가족</mtext></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>s</mi><mo stretchy="false">)</mo><msub><mi>α</mi><mtext>가족</mtext></msub><mo>=</mo><msub><mi>α</mi><mtext>가족</mtext></msub></mrow></math>
   <span class="note">&ldquo;하나라도 넘을 확률&rdquo;은 특징마다 넘을 확률의 합보다 크지 않으므로, 합이 α<sub>가족</sub>이면 전체 가족 오류율은 α<sub>가족</sub> 이하입니다. 어느 묶음에 얼마를 주든 합만 지키면 됩니다.</span>
 </div>
-<p>기본값 <i>s</i> = <span data-v="sdef"></span>이면 고른 묶음의 한계는 <b data-v="ksel"></b>σ, 감시망(나머지 <span data-v="mrest"></span>개)의 한계는 <b data-v="krest"></b>σ입니다. 고른 묶음의 한계는 D1의 <span data-v="k1"></span>σ에서 조금만 올라가고, 감시망의 한계는 D0의 <span data-v="k0b"></span>σ보다 높습니다. 감시망은 아주 큰 이동만 잡는 대신 헛알람 예산을 거의 쓰지 않습니다.</p>
+<p>기본값 <i>s</i> = <span data-v="sdef"></span>이면 고른 묶음의 한계는 <b data-v="ksel"></b>σ, 감시망(나머지 <span data-v="mrest"></span>개)의 한계는 <b data-v="krest"></b>σ입니다. 고른 묶음의 한계는 D1의 <span data-v="k1"></span>σ에서 조금만 올라가고, 감시망의 한계는 D0의 <span data-v="k0b"></span>σ보다 높습니다. 감시망은 아주 큰 이동만 잡는 대신 오경보 예산을 거의 쓰지 않습니다.</p>
 <div class="lab">
-  <div class="labtitle">D3 — 예산 나누기 설계의 모드별 검출률 (D0 · D1 과 견주기)</div>
+  <div class="labtitle">D3 — 예산 나누기 설계의 모드별 검출률 (D0 · D1 과 비교)</div>
   <div class="tbwrap"><table id="tabD3" class="mt num"></table></div>
 </div>
 <p>D3의 네 모드 평균 검출률은 <b data-v="d3ad"></b>로 D1의 <span data-v="d1ad"></span>보다 조금 낮고(감시망에 몫을 떼어 준 값), D0의 <span data-v="d0ad"></span>보다는 훨씬 높습니다. 새 고장 E는 D3이 <b data-v="d3e"></b>를 잡아 D0의 <span data-v="d0e"></span>에 가깝습니다. 정상 500장 중 알람은 <span data-v="f3n"></span>장으로 가족 오류율은 여전히 목표 근처입니다.</p>
@@ -281,13 +281,13 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
 </div>
 
 <!-- ===================== 6 ===================== -->
-<h2><span class="no">6</span>조작 — 예산 몫, 문턱, 라벨 장수</h2>
-<p>세 슬라이더가 서로 다른 일을 합니다. 예산 몫 <i>s</i>는 고른 묶음과 감시망 사이의 나눔을 바꾸고, 문턱은 반응표에서 고르는 특징 수를 바꾸고, 라벨 장수는 반응표 자체의 정확도를 바꿉니다. 아래 표와 그림이 함께 움직입니다.</p>
+<h2><span class="no">6</span>조작 — 예산 몫, 임계값, 라벨 장수</h2>
+<p>세 슬라이더가 서로 다른 일을 합니다. 예산 몫 <i>s</i>는 고른 묶음과 감시망 사이의 나눔을 바꾸고, 임계값은 반응표에서 고르는 특징 수를 바꾸고, 라벨 장수는 반응표 자체의 정확도를 바꿉니다. 아래 표와 그림이 함께 움직입니다.</p>
 <div class="lab">
-  <div class="labtitle">예산 몫 · 반응표 문턱 · 라벨 장수 — 설계 다섯의 검출률과 가족 오류율</div>
-  <div class="watch"><b>이렇게 해 보세요.</b> 먼저 몫 <i>s</i>를 1.0까지 올려 보십시오. D3이 D1과 같아지고 새 고장 E를 잃습니다. 0.5까지 내리면 E를 되찾지만 네 모드 검출률이 내려갑니다. 그다음 문턱을 0.5까지 내려 엉뚱한 특징이 섞이면 <i>m</i><sub>sel</sub>이 커지고 D1·D3의 한계가 올라가 검출률이 떨어지는 것을 보십시오. 마지막으로 라벨 장수를 3장으로 줄여 같은 일이 일어나는지 보십시오.</div>
+  <div class="labtitle">예산 몫 · 반응표 임계값 · 라벨 장수 — 설계 다섯의 검출률과 가족 오류율</div>
+  <div class="watch"><b>이렇게 해 보세요.</b> 먼저 몫 <i>s</i>를 1.0까지 올려 보십시오. D3이 D1과 같아지고 새 고장 E를 잃습니다. 0.5까지 내리면 E를 되찾지만 네 모드 검출률이 내려갑니다. 그다음 임계값을 0.5까지 내려 엉뚱한 특징이 섞이면 <i>m</i><sub>sel</sub>이 커지고 D1·D3의 한계가 올라가 검출률이 떨어지는 것을 보십시오. 마지막으로 라벨 장수를 3장으로 줄여 같은 일이 일어나는지 보십시오.</div>
   <div class="ctrl"><label for="sS">고른 묶음의 예산 몫 <i>s</i></label><input type="range" id="sS" min="0.5" max="1" step="0.05" value="0.8"><output id="sSo"></output></div>
-  <div class="ctrl"><label for="sT">반응표 문턱 (|평균 z|)</label><input type="range" id="sT" min="0.5" max="3" step="0.1" value="1.5"><output id="sTo"></output></div>
+  <div class="ctrl"><label for="sT">반응표 임계값 (|평균 z|)</label><input type="range" id="sT" min="0.5" max="3" step="0.1" value="1.5"><output id="sTo"></output></div>
   <div class="ctrl"><label for="sL">라벨 유리 장수 (모드마다)</label><input type="range" id="sL" min="0" max="4" step="1" value="2"><output id="sLo"></output></div>
   <div class="row"><button class="btn ghost" id="btReset" type="button">기본값으로 되돌리기</button></div>
   <div class="state" id="stB"></div>
@@ -295,30 +295,30 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
   <canvas id="cvBars" height="260"></canvas>
   <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>네 모드(A~D) 평균 검출률</span><span><span class="dot" style="background:var(--c9)"></span>새 고장 E 검출률</span><span>막대 위 숫자는 검출률(0~100)</span></div>
   <canvas id="cvTrade" height="230"></canvas>
-  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>D3의 네 모드 평균 검출률</span><span><span class="dot" style="background:var(--c9)"></span>D3의 새 고장 E 검출률</span><span><span class="dot" style="background:var(--ink)"></span>지금 슬라이더의 <i>s</i></span><span>가로 = 예산 몫 <i>s</i> (문턱·라벨은 지금 값)</span></div>
+  <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>D3의 네 모드 평균 검출률</span><span><span class="dot" style="background:var(--c9)"></span>D3의 새 고장 E 검출률</span><span><span class="dot" style="background:var(--ink)"></span>지금 슬라이더의 <i>s</i></span><span>가로 = 예산 몫 <i>s</i> (임계값·라벨은 지금 값)</span></div>
   <div class="concl" id="conclB"></div>
 </div>
 <p>기본값 <i>s</i> = <span data-v="sdef"></span>은 이 자료에서 이렇게 정했습니다. <i>s</i>를 0.5에서 <span data-v="sdef"></span>로 올리면 네 모드 평균 검출률이 <span data-v="sa05"></span>에서 <span data-v="sa08"></span>로 오르고 새 고장 E는 <span data-v="se05"></span>에서 <span data-v="se08"></span>로 내립니다. 1.0이면 D1과 같아져(<span data-v="sa10"></span>) 감시망이 없어지고 E는 <span data-v="se10"></span>로 무너집니다. 네 모드 평균이 D1(<span data-v="d1ad"></span>)보다 1퍼센트포인트 넘게 낮지 않은 가장 작은 <i>s</i>가 <span data-v="sfirst"></span>입니다. 이 허용치 1퍼센트포인트도 사람이 정하는 값입니다. 네 모드 고장 유리가 <span data-v="nfault"></span>장이라 한 장이 <span data-v="onepp"></span>퍼센트포인트이므로 1퍼센트포인트는 한 장 차이까지 받아들이고 두 장 차이는 넘기는 선이고, 0.5퍼센트포인트로 조이면 한 장 차이도 못 받아들여 가장 작은 <i>s</i>가 <span data-v="sfirst05"></span>로 올라갑니다. 기본값은 그보다 낮추면 알려진 고장을 더 잃고 높이면 E를 더 잃으니 그 자리를 기본값으로 삼았습니다. 정답이 있는 값이 아니라 사람 판단 칸입니다. 내일 정한다면 자기 자료로 위 두 번째 그림의 곡선을 그려 놓고, 새 고장을 놓칠 때의 손해가 크면 <i>s</i>를 낮추고 알려진 고장을 더 잡아야 하면 올리되 1.0(감시망 없음)까지는 가지 않습니다.</p>
-<p>표의 D4는 슬라이더와 무관합니다. 정답 반응 특징을 알 때의 상한이라 문턱·라벨의 영향을 받지 않고, 몫 <i>s</i>는 D3에만 씁니다. 표에서 D2의 한계는 D1과 같고 검출률만 크게 낮습니다.</p>
+<p>표의 D4는 슬라이더와 무관합니다. 정답 반응 특징을 알 때의 상한이라 임계값·라벨의 영향을 받지 않고, 몫 <i>s</i>는 D3에만 씁니다. 표에서 D2의 한계는 D1과 같고 검출률만 크게 낮습니다.</p>
 
 <!-- ===================== 7 ===================== -->
 <h2><span class="no">7</span>라벨의 값 — 쌓일수록 선정이 정확해집니다</h2>
-<p>반응표는 라벨 유리에서 추정한 값이므로 라벨이 적으면 잡음이 섞입니다. 평균 z의 잡음 크기는 라벨 장수의 제곱근에 반비례해 줄어듭니다. 라벨 3장이면 한 칸의 잡음이 약 <span data-v="nz3"></span>, 열두 장이면 약 <span data-v="nz12"></span>입니다. 문턱 1.5는 3장일 때 잡음의 <span data-v="r3"></span>배라서, 반응이 없는 칸 하나의 |평균 z| 가 문턱을 넘을 확률은 <span data-v="p3"></span>입니다. 반응이 없는 칸은 네 모드 × 590에서 반응 칸(모드와 특징의 쌍) <span data-v="ncell"></span>개를 뺀 <span data-v="nnull"></span>개이므로 평균 약 <span data-v="e3"></span>개가 넘습니다(같은 특징이 두 모드에서 넘으면 한 번만 세고, 같은 센서의 특징끼리 상관이 있어 시드마다 흔들립니다. 시드 <span data-v="nseed"></span>개에서 엉뚱한 특징 수의 10~90% 구간은 <span data-v="x3lo"></span>~<span data-v="x3hi"></span>개이고, 이 편의 대표 시드는 <span data-v="x3rep"></span>개로 그 안에 있습니다). 열두 장이면 문턱은 잡음의 <span data-v="r12"></span>배라서 그 확률이 <span data-v="p12"></span>로 사실상 0입니다. 아래 표는 라벨 장수를 바꿔 문턱 1.5로 고른 결과를 시드 <span data-v="nseed"></span>개에서 낸 중앙값과 10~90% 구간으로 보인 것입니다(예산 몫은 기본값).</p>
+<p>반응표는 라벨 유리에서 추정한 값이므로 라벨이 적으면 잡음이 섞입니다. 평균 z의 잡음 크기는 라벨 장수의 제곱근에 반비례해 줄어듭니다. 라벨 3장이면 한 칸의 잡음이 약 <span data-v="nz3"></span>, 열두 장이면 약 <span data-v="nz12"></span>입니다. 임계값 1.5는 3장일 때 잡음의 <span data-v="r3"></span>배라서, 반응이 없는 칸 하나의 |평균 z| 가 임계값을 넘을 확률은 <span data-v="p3"></span>입니다. 반응이 없는 칸은 네 모드 × 590에서 반응 칸(모드와 특징의 쌍) <span data-v="ncell"></span>개를 뺀 <span data-v="nnull"></span>개이므로 평균 약 <span data-v="e3"></span>개가 넘습니다(같은 특징이 두 모드에서 넘으면 한 번만 세고, 같은 센서의 특징끼리 상관이 있어 시드마다 흔들립니다. 시드 <span data-v="nseed"></span>개에서 엉뚱한 특징 수의 10~90% 구간은 <span data-v="x3lo"></span>~<span data-v="x3hi"></span>개이고, 이 편의 대표 시드는 <span data-v="x3rep"></span>개로 그 안에 있습니다). 열두 장이면 임계값은 잡음의 <span data-v="r12"></span>배라서 그 확률이 <span data-v="p12"></span>로 사실상 0입니다. 아래 표는 라벨 장수를 바꿔 임계값 1.5로 고른 결과를 시드 <span data-v="nseed"></span>개에서 낸 중앙값과 10~90% 구간으로 보인 것입니다(예산 몫은 기본값).</p>
 <div class="lab">
   <div class="labtitle">라벨 장수별 선정 결과 — 시드 200개의 중앙값 (10~90% 구간)</div>
   <div class="tbwrap"><table id="tabL" class="mt num"></table></div>
 </div>
 <p>이 가상 데이터에서는 진짜 반응이 3.5 안팎으로 커서 라벨 <span data-v="Lknee"></span>장이면 정답 반응 특징을 빠짐없이 고르고 엉뚱한 특징이 거의 섞이지 않습니다. 반면 <b>3장이면 엉뚱한 특징이 중앙값 <span data-v="x3"></span>개나 섞여</b> <i>m</i><sub>sel</sub>이 커지고 한계가 올라가 D1 검출률이 <span data-v="a3"></span>로 내려갑니다. 라벨이 적으면 반응 특징을 놓치는 것이 아니라 <b>잡음이 반응처럼 보여 묶음이 불어납니다.</b></p>
-<p>이것이 이 가상 데이터가 가르쳐 주는 한계이기도 합니다. 반응이 3.5 안팎으로 큰 고장은 라벨 몇 장이면 충분하지만, 현장의 약한 반응(예: 1 안팎)은 문턱 근처에서 잡음과 겹쳐 라벨이 더 필요합니다. 아래 표는 대표 시드에서 라벨 장수와 문턱의 조합마다 정답 반응 특징을 몇 개 골랐고(왼쪽) 엉뚱한 특징이 몇 개 섞였는지(오른쪽)를 보입니다. 문턱을 정답의 크기(3.5 안팎) 가까이 올리면 놓치기 시작합니다.</p>
+<p>이것이 이 가상 데이터가 가르쳐 주는 한계이기도 합니다. 반응이 3.5 안팎으로 큰 고장은 라벨 몇 장이면 충분하지만, 현장의 약한 반응(예: 1 안팎)은 임계값 근처에서 잡음과 겹쳐 라벨이 더 필요합니다. 아래 표는 대표 시드에서 라벨 장수와 임계값의 조합마다 정답 반응 특징을 몇 개 골랐고(왼쪽) 엉뚱한 특징이 몇 개 섞였는지(오른쪽)를 보입니다. 임계값을 정답의 크기(3.5 안팎) 가까이 올리면 놓치기 시작합니다.</p>
 <div class="lab">
-  <div class="labtitle">대표 시드: 라벨 장수 × 문턱 — (정답 반응 특징 선택 수 / 엉뚱한 특징 수)</div>
+  <div class="labtitle">대표 시드: 라벨 장수 × 임계값 — (정답 반응 특징 선택 수 / 엉뚱한 특징 수)</div>
   <div class="tbwrap"><table id="tabLT" class="mt num"></table></div>
 </div>
 <p>라벨을 쌓는 일은 지금 당장은 표 한 줄을 더하는 일이지만, 모드마다 쌓일수록 반응표가 정확해지고 그만큼 묶음이 작아져 같은 예산으로 더 많이 잡습니다. 현장에서 값이 되는 자산이 &ldquo;인터락마다 원인 모드 라벨&rdquo;인 까닭입니다.</p>
 
 <!-- ===================== 8 ===================== -->
 <h2><span class="no">8</span>현장에서 환산하면</h2>
-<p>같은 헛알람 예산(가족 오류율 0.0027)에서 D0을 D3으로 바꾸면 하루에 고장 유리를 얼마나 더 잡고 무엇을 잃는지 환산합니다. 얻는 것은 알려진 네 모드를 더 잡는 장수이고, 잃는 것은 새 고장 E의 검출률이 D0보다 D3에서 낮아져 덜 잡는 장수입니다(D3의 감시망 한계가 D0의 한계보다 높기 때문입니다). 검출률은 위 가상 자료의 값(기본 설정의 D0과 D3, 슬라이더와 무관)이고, 움직이는 것은 현장 쪽 숫자 세 개입니다.</p>
+<p>같은 오경보 예산(가족 오류율 0.0027)에서 D0을 D3으로 바꾸면 하루에 고장 유리를 얼마나 더 잡고 무엇을 잃는지 환산합니다. 얻는 것은 알려진 네 모드를 더 잡는 장수이고, 잃는 것은 새 고장 E의 검출률이 D0보다 D3에서 낮아져 덜 잡는 장수입니다(D3의 감시망 한계가 D0의 한계보다 높기 때문입니다). 검출률은 위 가상 자료의 값(기본 설정의 D0과 D3, 슬라이더와 무관)이고, 움직이는 것은 현장 쪽 숫자 세 개입니다.</p>
 <div class="eq">
   <span class="eqlab">성과 환산 — 아래 상자가 계산하는 식 (<i>N</i> 하루 검사 유리 수, <i>r</i> 고장 유리 비율, <i>w</i> 놓친 유리마다 버리는 장수, <i>r</i><sub>E</sub> 새 고장 유리 비율)</span>
   <math display="block"><mtable columnalign="left"><mtr><mtd><mtext>하루 섞인 고장 유리</mtext><mo>=</mo><mi>N</mi><mo lspace="0.17em" rspace="0.17em">⋅</mo><mi>r</mi></mtd></mtr><mtr><mtd><mtext>더 잡는 장수</mtext><mo>=</mo><mi>N</mi><mi>r</mi><mo lspace="0.17em" rspace="0.17em">⋅</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mtext>D3</mtext></msub><mo>−</mo><msub><mi>a</mi><mtext>D0</mtext></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.8em"></mspace><mtext>줄어드는 Loss</mtext><mo>=</mo><mtext>더 잡는 장수</mtext><mo lspace="0.17em" rspace="0.17em">⋅</mo><mi>w</mi></mtd></mtr><mtr><mtd><mtext>덜 잡는 새 고장</mtext><mo>=</mo><mi>N</mi><msub><mi>r</mi><mtext>E</mtext></msub><mo lspace="0.17em" rspace="0.17em">⋅</mo><mo stretchy="false">(</mo><msub><mi>e</mi><mtext>D0</mtext></msub><mo>−</mo><msub><mi>e</mi><mtext>D3</mtext></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.8em"></mspace><mtext>그 Loss</mtext><mo>=</mo><mtext>덜 잡는 새 고장</mtext><mo lspace="0.17em" rspace="0.17em">⋅</mo><mi>w</mi></mtd></mtr></mtable></math>
@@ -338,10 +338,10 @@ math[display="block"]{display:block math;max-width:100%;overflow-x:auto;overflow
 </div>
 
 <!-- ===================== 9 ===================== -->
-<h2><span class="no">9</span>착지 — 잡고 싶은 이상에서 거꾸로</h2>
+<h2><span class="no">9</span>마무리 — 잡고 싶은 이상에서 거꾸로</h2>
 <p>1절과 문제의 세 물음으로 돌아가겠습니다.</p>
 <div class="concl" id="landing"></div>
-<p>0201의 &ldquo;특징은 어떤 이상을 잡고 싶은가에서 거꾸로 고른다&rdquo;의 실체는 두 가지였습니다. <b>반응표</b>(라벨이 붙은 과거 고장에서 모드마다 반응하는 특징을 추정)와 <b>α 예산 나누기</b>(고른 묶음과 전체 감시망 사이에 같은 헛알람 한도를 나눔)입니다. 둘이 있어야 같은 가족 오류율에서 작은 고장을 더 잡으면서 새 고장에 문을 닫지 않습니다.</p>
+<p>0201의 &ldquo;특징은 어떤 이상을 잡고 싶은가에서 거꾸로 고른다&rdquo;의 실체는 두 가지였습니다. <b>반응표</b>(라벨이 붙은 과거 고장에서 모드마다 반응하는 특징을 추정)와 <b>α 예산 나누기</b>(고른 묶음과 전체 감시망 사이에 같은 오경보 한도를 나눔)입니다. 둘이 있어야 같은 가족 오류율에서 작은 고장을 더 잡으면서 새 고장에 문을 닫지 않습니다.</p>
 <p>다만 이 실험실의 한계는 모두 정규분포·독립·깨끗한 기준 유리를 가정해서 그은 것입니다. 실제 특징이 한쪽으로 치우치거나 시간에 따라 흐르거나 기준 유리에 이미 이상이 섞여 있으면 선언한 0.0027은 지켜지지 않습니다. 다음 0203이 그 세 가정을 하나씩 깨 봅니다.</p>
 
 <!-- ===================== 10 ===================== -->
@@ -363,7 +363,7 @@ FAMILY_ALPHA = 0.0027
 # 사람이 적는 칸: 고장 모드마다 물리 근거로 예상한 반응 특징
 EXPECT = {"A": ["s007_steady_mean", "s007_max_dev"],      # 진공 누설: 챔버 압력의 평균과 최대 편차
           "B": ["s023_settle_s", "s023_overshoot_pct"],   # 히터 열화: 히터 온도의 안정 시간과 넘침
-          "C": ["s041_steady_std"],                       # MFC 흔들림: 가스 유량의 흩어짐
+          "C": ["s041_steady_std"],                       # MFC 변동: 가스 유량의 흩어짐
           "D": ["s058_settle_s", "s007_max_dev"]}         # 밸브 응답 지연: 밸브 위치 안정 시간과 압력 최대 편차
 EXP = {f for v in EXPECT.values() for f in v}            # 예상 반응 특징 전체(모드끼리 겹치면 한 번만)
 
@@ -417,7 +417,7 @@ m_all, m_sel = len(FEATS), len(feats)
 k_all = split_alpha(0, m_all)[1]
 k1 = split_alpha(m_sel, m_all, share=1.0)[0]
 k_sel, k_rest = split_alpha(m_sel, m_all, share=SHARE)
-print(f"특징 {m_all}개 · 기준 {len(X_ref)}장 · 정상 {len(X_nor)}장 · 라벨 모드마다 {L}장 · 문턱 {THR}")
+print(f"특징 {m_all}개 · 기준 {len(X_ref)}장 · 정상 {len(X_nor)}장 · 라벨 모드마다 {L}장 · 임계값 {THR}")
 print(f"고른 묶음 m_sel = {m_sel}개, 예상 반응 특징 {len(EXP &amp; set(feats))}/{len(EXP)}개 포함, 예상 밖 특징 {len(set(feats) - EXP)}개")
 for m in "ABCD":
     print(f"  모드 {m}: " + " ".join(f"{f}({tab.loc[m, f]:.2f})" for f in basis[m]))
@@ -429,7 +429,7 @@ for L2 in (3, 6, 12, 24, 48):
     f2, _ = select_by_mode(signature_table(X_ref, {m: X[:L2] for m, X in LABELED.items()}), THR)
     print(f"라벨 {L2:>2}장: 고른 {len(f2):>3}개 · 예상 포함 {len(EXP &amp; set(f2))}/{len(EXP)} · 예상 밖 {len(set(f2) - EXP)}개")</pre>
 <p>이 코드를 실행하면 아래 출력이 나옵니다. 위 4~7절의 대표 시드 숫자와 같은 값입니다.</p>
-<pre id="pyOut" aria-label="Python 출력 예시">특징 590개 · 기준 300장 · 정상 500장 · 라벨 모드마다 12장 · 문턱 1.5
+<pre id="pyOut" aria-label="Python 출력 예시">특징 590개 · 기준 300장 · 정상 500장 · 라벨 모드마다 12장 · 임계값 1.5
 고른 묶음 m_sel = 6개, 예상 반응 특징 6/6개 포함, 예상 밖 특징 0개
   모드 A: s007_steady_mean(3.95) s007_max_dev(2.98)
   모드 B: s023_settle_s(2.98) s023_overshoot_pct(2.84)
@@ -475,7 +475,7 @@ D3 고른 묶음+감시망       정상 알람 3/500장 · A~D 평균 검출률 
     <p class="note">이 실험실이 남기는 검증된 함수입니다.</p>
     <ul style="margin:.3rem 0 0 1.1rem;padding:0">
       <li><code>signature_table(X_ref, labeled)</code> — 모드 × 특징의 평균 z 반응표</li>
-      <li><code>select_by_mode(table, thr)</code> — 문턱으로 특징을 고르고 모드별 근거를 남김</li>
+      <li><code>select_by_mode(table, thr)</code> — 임계값으로 특징을 고르고 모드별 근거를 남김</li>
       <li><code>split_alpha(m_sel, m_all, alpha_family, share)</code> — 예산을 나눈 두 한계</li>
       <li><code>detect_audit(X_ref, X_new, feats_sel, k_sel, k_rest)</code> — 유리별 알람과 검출률·가족 오류율</li>
     </ul>
@@ -483,7 +483,7 @@ D3 고른 묶음+감시망       정상 알람 3/500장 · A~D 평균 검출률 
   </div>
 </div>
 
-<nav class="labnav bot"><a href="../index.html">← 들어가며</a><a href="0202-false-alarm-multiplicity.html">← 이전: 헛알람은 왜 쌓이나</a><a href="0203-three-hidden-assumptions.html">다음: 3σ의 숨은 가정 셋 →</a></nav>
+<nav class="labnav bot"><a href="../index.html">← 들어가며</a><a href="0202-false-alarm-multiplicity.html">← 이전: 오경보는 왜 쌓이나</a><a href="0203-three-hidden-assumptions.html">다음: 3σ의 숨은 가정 셋 →</a></nav>
 </main>
 
 <script src="../data/mfgsim.js"></script>
@@ -595,9 +595,9 @@ cmp('tabD2',R0,['D0','D2']);
   $('tabMode').className='mt';
 })();
 (function(){
-  var rows=MODES.map(function(m){return [modeName(m),R0.by[m.id].length?colList(R0.by[m.id],R0.tbl,m.id):'(문턱을 넘은 특징 없음)'];});
+  var rows=MODES.map(function(m){return [modeName(m),R0.by[m.id].length?colList(R0.by[m.id],R0.tbl,m.id):'(임계값을 넘은 특징 없음)'];});
   rows.push(['<b>고른 묶음 (합집합)</b>','<b>'+R0.msel+'개</b>: '+R0.feats.map(SE.colName).join(', ')]);
-  tbl('tabSel',['고장 모드','문턱(1.5) 이상인 특징 (평균 z)'],rows);$('tabSel').className='mt';
+  tbl('tabSel',['고장 모드','임계값(1.5) 이상인 특징 (평균 z)'],rows);$('tabSel').className='mt';
 })();
 cmp('tabD1',R0,['D0','D1']);
 cmp('tabE',R0,['D0','D1'],{onlyE:true});
@@ -667,8 +667,8 @@ function updB(){
   ['D0','D1','D2','D3','D4'].forEach(function(k){var x=d[k],n=k==='D2'?f1(x.famN):String(x.famN);h+='<tr><td class="rowh">'+k+' '+NAMES[k]+'</td><td>'+info[k]+'</td><td>'+n+'장 ('+f4(x.famN/N)+')</td><td>'+modes(x)+'</td><td><b>'+fp(x.ad)+'</b></td><td>'+fp(x.det.E)+'</td></tr>';});
   $('tabB').innerHTML=h;$('tabB').className='mt num';
   var st=$('stB'),base=snapEq(sS,SE.S_DEF,SE.S_STEP)&&snapEq(sT,SE.THR_DEF,SE.THR_STEP)&&LG[iL]===SE.L_DEF;
-  if(base){st.className='state';st.textContent='지금 이 값이 기준 설정입니다. 예산 몫 0.8, 문턱 1.5, 라벨 12장.';}
-  else{var pr=[];if(!snapEq(sS,SE.S_DEF,SE.S_STEP))pr.push('몫 0.8 → '+f2(sS));if(!snapEq(sT,SE.THR_DEF,SE.THR_STEP))pr.push('문턱 1.5 → '+f1(sT));if(LG[iL]!==SE.L_DEF)pr.push('라벨 12장 → '+L+'장');
+  if(base){st.className='state';st.textContent='지금 이 값이 기준 설정입니다. 예산 몫 0.8, 임계값 1.5, 라벨 12장.';}
+  else{var pr=[];if(!snapEq(sS,SE.S_DEF,SE.S_STEP))pr.push('몫 0.8 → '+f2(sS));if(!snapEq(sT,SE.THR_DEF,SE.THR_STEP))pr.push('임계값 1.5 → '+f1(sT));if(LG[iL]!==SE.L_DEF)pr.push('라벨 12장 → '+L+'장');
     st.className='state moved';st.textContent='지금은 기준에서 옮겨 놓은 가정입니다. '+pr.join(', ')+'. 고른 묶음 '+ms+'개 중 정답 반응 특징 '+cur.quality.inclN+'/'+cur.ntruth+'개, 엉뚱한 특징 '+cur.quality.extra+'개.';}
   $('conclB').innerHTML='<b>이 설정에서</b> D3은 네 모드를 평균 <b>'+fp(d.D3.ad)+'</b> 잡고(D0 '+fp(d.D0.ad)+', D1 '+fp(d.D1.ad)+') 새 고장 E는 <b>'+fp(d.D3.det.E)+'</b> 잡습니다(D0 '+fp(d.D0.det.E)+', D1 '+fp(d.D1.det.E)+'). 정상 500장 중 알람은 D0 '+d.D0.famN+'장 · D1 '+d.D1.famN+'장 · D3 '+d.D3.famN+'장입니다. 고른 묶음은 '+ms+'개이고 그중 정답 반응 특징이 '+cur.quality.inclN+'개, 엉뚱한 특징이 '+cur.quality.extra+'개입니다.';
   drawBars();drawTrade();
@@ -687,7 +687,7 @@ $('btReset').addEventListener('click',function(){sS=SE.S_DEF;sT=SE.THR_DEF;iL=LG
     rows.push([L+'장',Math.round(i[1])+' / '+NT+' ('+Math.round(i[0])+'~'+Math.round(i[2])+')',Math.round(x[1])+'개 ('+Math.round(x[0])+'~'+Math.round(x[2])+')',f1(a[1])+'% ('+f1(a[0])+'~'+f1(a[2])+')',Math.round(rp['i'+L]*NT)+' / '+NT+' · 엉뚱 '+rp['x'+L]+'개 · '+fp(rp['a'+L])]);
   });
   tbl('tabL',['라벨 장수 (모드마다)','정답 반응 특징 선택 수 (10~90% 구간)','엉뚱한 특징 수','D1 네 모드 평균 검출률','대표 시드'],rows);
-  var thrs=[0.5,1,1.5,2,2.5,3],h='<tr><th>라벨 장수 \\ 문턱</th>'+thrs.map(function(t){return '<th>'+f1(t)+'σ</th>';}).join('')+'</tr>';
+  var thrs=[0.5,1,1.5,2,2.5,3],h='<tr><th>라벨 장수 \\ 임계값</th>'+thrs.map(function(t){return '<th>'+f1(t)+'σ</th>';}).join('')+'</tr>';
   LG.forEach(function(L){
     var tb=SE.table(P,L);h+='<tr><td class="rowh">'+L+'장</td>'+thrs.map(function(t){var s=SE.select(tb,t),q=SE.quality(s.feats);return '<td>'+q.inclN+'/'+q.ntruth+' · '+q.extra+'</td>';}).join('')+'</tr>';
   });
@@ -701,8 +701,8 @@ function updC(){
   var d=R0.des,nf=cg*cf/100,a0=d.D0.ad,a3=d.D3.ad,e0=d.D0.det.E,e3=d.D3.det.E,f0=d.D0.famN/N,f3_=d.D3.famN/N;
   var more=nf*(a3-a0),lossCut=more*cw,eLoss=(cg*ce/100)*(e0-e3),eLossG=eLoss*cw;
   var h='<tr><th></th><th>D0 (590개 전부)</th><th>D3 (고른 묶음 + 감시망)</th><th>차이</th></tr>';
-  h+='<tr><td class="rowh">하루 헛알람 예산 (정상 유리 '+cg+'장, 목표 0.0027)</td><td>'+f2(cg*ALPHA)+'건</td><td>'+f2(cg*ALPHA)+'건</td><td>같음</td></tr>';
-  h+='<tr><td class="rowh">이 가상 자료의 실측 헛알람 (정상 500장 기준)</td><td>'+f2(cg*f0)+'건</td><td>'+f2(cg*f3_)+'건</td><td>'+f2(cg*(f3_-f0))+'건</td></tr>';
+  h+='<tr><td class="rowh">하루 오경보 예산 (정상 유리 '+cg+'장, 목표 0.0027)</td><td>'+f2(cg*ALPHA)+'건</td><td>'+f2(cg*ALPHA)+'건</td><td>같음</td></tr>';
+  h+='<tr><td class="rowh">이 가상 자료의 실측 오경보 (정상 500장 기준)</td><td>'+f2(cg*f0)+'건</td><td>'+f2(cg*f3_)+'건</td><td>'+f2(cg*(f3_-f0))+'건</td></tr>';
   h+='<tr><td class="rowh">하루 섞인 알려진 고장 유리 (A~D)</td><td>'+f2(nf)+'장</td><td>'+f2(nf)+'장</td><td>같음</td></tr>';
   h+='<tr><td class="rowh">그중 하루 잡는 장수</td><td>'+f2(nf*a0)+'장</td><td>'+f2(nf*a3)+'장</td><td><b>'+f2(more)+'장 더 잡음</b></td></tr>';
   h+='<tr><td class="rowh">하루 줄어드는 Loss (놓친 유리마다 뒤에서 '+cw+'장 버림)</td><td>—</td><td>—</td><td><b>'+f2(lossCut)+'장 감소</b></td></tr>';
@@ -711,7 +711,7 @@ function updC(){
   var st=$('cState');
   if(cg===200&&snapEq(cf,0.5,0.1)&&snapEq(ce,0.5,0.05)&&cw===6){st.className='state';st.textContent='지금 이 값이 기본 설정입니다. 하루 200장, 고장 유리 비율 0.5%, 새 고장 비율 0.5%, 놓친 유리마다 6장.';}
   else{st.className='state moved';st.textContent='지금은 현장 숫자를 옮겨 놓은 가정입니다.';}
-  $('conclC').innerHTML='<b>해석.</b> 같은 헛알람 예산에서 D0을 D3으로 바꾸면 알려진 고장 유리를 하루 <b>'+f2(more)+'장</b> 더 잡고 뒤에서 버리는 유리가 <b>'+f2(lossCut)+'장</b> 줄어듭니다. 대가로 새 고장 E는 하루 <b>'+f2(eLoss)+'장</b> 덜 잡습니다(새 고장 비율을 위 슬라이더 값으로 가정했을 때). 고장 유리가 더 자주 나오는 라인일수록 이득도 대가도 비례해 커집니다. 회사에서는 이 장수에 유리 한 장의 손실 금액을 곱해 금액으로 보고하십시오.';
+  $('conclC').innerHTML='<b>해석.</b> 같은 오경보 예산에서 D0을 D3으로 바꾸면 알려진 고장 유리를 하루 <b>'+f2(more)+'장</b> 더 잡고 뒤에서 버리는 유리가 <b>'+f2(lossCut)+'장</b> 줄어듭니다. 대가로 새 고장 E는 하루 <b>'+f2(eLoss)+'장</b> 덜 잡습니다(새 고장 비율을 위 슬라이더 값으로 가정했을 때). 고장 유리가 더 자주 나오는 라인일수록 이득도 대가도 비례해 커집니다. 회사에서는 이 장수에 유리 한 장의 손실 금액을 곱해 금액으로 보고하십시오.';
 }
 $('cG').addEventListener('input',function(){cg=+this.value;updC();});
 $('cF').addEventListener('input',function(){cf=+this.value;updC();});
@@ -740,7 +740,7 @@ $('guessBtn').addEventListener('click',function(){
 /* ---- 11절: 보고서 ---- */
 (function(){
   var d=R0.des;
-  $('rp_sig').innerHTML=MODES.map(function(m){return '<b>'+modeName(m)+'</b>: '+(R0.by[m.id].length?colList(R0.by[m.id],R0.tbl,m.id):'없음');}).join('<br>')+'<br>(라벨 모드마다 '+SE.L_DEF+'장, 문턱 '+SE.THR_DEF+')';
+  $('rp_sig').innerHTML=MODES.map(function(m){return '<b>'+modeName(m)+'</b>: '+(R0.by[m.id].length?colList(R0.by[m.id],R0.tbl,m.id):'없음');}).join('<br>')+'<br>(라벨 모드마다 '+SE.L_DEF+'장, 임계값 '+SE.THR_DEF+')';
   $('rp_lim').innerHTML='<i>m</i><sub>sel</sub> = <b>'+R0.msel+'</b>개 · 예산 몫 고른 묶음 '+SE.S_DEF+' / 나머지 '+f2(1-SE.S_DEF)+' · <i>k</i><sub>고른</sub> = <b>'+f3(R0.kSel)+'</b>σ, <i>k</i><sub>나머지</sub> = <b>'+f3(R0.kRest)+'</b>σ';
   $('rp_fam').innerHTML='정상 '+N+'장 중 D3 알람 <b>'+d.D3.famN+'장('+f4(d.D3.famN/N)+')</b>. 목표 0.0027이고, 장수가 적어 숫자 하나로 단정하지 않고 같은 점검을 시드 '+NSEED+'개로 되풀이한 분포와 함께 읽습니다.';
   $('rp_det').innerHTML=MODES.map(function(m){return m.id+' '+fp(d.D3.det[m.id]);}).join(' · ')+' · <b>평균 '+fp(d.D3.ad)+'</b> · 새 고장 E '+fp(d.D3.det.E)+' (D0: 평균 '+fp(d.D0.ad)+', E '+fp(d.D0.det.E)+')';

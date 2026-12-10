@@ -234,7 +234,7 @@ table.nwall td{white-space:nowrap}
 
 <div class="prob">
   <b class="tg">[문제]</b> 생산 계획 담당이 이렇게 요청했습니다. <b>&ldquo;내일 24시간의 Loss 를 미리 알려 주시면 세정 순서와 예비 카세트를 조정하겠습니다. 그리고 다음 잡 체인지 전에 점검할 마스크를 전체의 10% 만 골라 주십시오.&rdquo;</b> 지난 <span data-v="days"></span>일의 기록이 있습니다. 이 요청을 받아들일 수 있습니까? 받아들인다면 어느 몫을 어느 정도로, 받아들일 수 없다면 어느 몫이 왜 안 되는지 숫자로 말하십시오.
-  <p class="note" style="margin:.5rem 0 0">1절에서 있는 특징을 모두 넣고 한 번 재 보고, 2절에서 그 점수를 믿어도 되는지 막히고, 3절에서 이름을 붙여 다시 재고, 4절에서 모델을 기준과 견주고, 5절에서 원인별로 가르고, 6절에서 마스크 사용 이력으로 위험 순위를 매기고, 7절에서 시드마다의 흔들림을 보고, 8절에서 이 요청으로 돌아옵니다. 모델과 기준과 분할은 현장 값으로 바꿔야 할 설정입니다(1·3·9절).</p>
+  <p class="note" style="margin:.5rem 0 0">1절에서 있는 특징을 모두 넣고 한 번 재 보고, 2절에서 그 점수를 믿어도 되는지 막히고, 3절에서 이름을 붙여 다시 재고, 4절에서 모델을 기준과 견주고, 5절에서 원인별로 가르고, 6절에서 마스크 사용 이력으로 위험 순위를 매기고, 7절에서 시드(seed)마다의 변동을 보고, 8절에서 이 요청으로 돌아옵니다. 모델과 기준과 분할은 현장 값으로 바꿔야 할 설정입니다(1·3·9절).</p>
 </div>
 
 <div class="solban">여기서부터 가상 라인의 기록으로 푸는 풀이입니다</div>
@@ -297,8 +297,8 @@ table.nwall td{white-space:nowrap}
 <p><b>누설을 걸러낸 점수만이 운영 점수입니다.</b> 누설 특징을 뺀 시간순 시험이 &lsquo;내일 실제로 낼 수 있는 점수&rsquo;이고, 4절부터는 이 조건으로 고정해 모델을 견줍니다. 표준화에 시험 기간을 포함하는 셋째 누설은 모델이 직선·포아송일 때만 영향을 줍니다. 트리는 값의 크기가 아니라 순서만 쓰기 때문입니다. 시간순에서 구간 안 특징 둘을 켜도 기본 깊이의 트리 개선률이 그대로인 것은, 그 깊이의 트리가 학습 기간에서 그 두 특징으로 한 번도 가르지 않았기 때문입니다. 섞어 나누면 이웃 행이 그 특징의 값을 알려 주므로 트리의 점수도 달라집니다.</p>
 
 <!-- ===================== 4 ===================== -->
-<h2><span class="no">4</span>모델 견주기 — 기준을 이기는가</h2>
-<p>조건은 운영과 같게 고정합니다. 시간순 분할, 누설 특징 없음, 지평 H = <span class="lv" data-lv="H"></span>시간, 학습 <span class="lv" data-lv="split"></span>일입니다(3절의 슬라이더를 따라갑니다). 모델 넷을 견줍니다. 기준 둘은 3절에서 정했습니다. <b>직선 회귀</b>는 특징의 가중합입니다. <b>포아송 회귀</b>는 0502 의 포아송을 회수해 평균이 특징의 지수 함수가 되게 맞춥니다. 목표가 건수가 아니라 장수여서 정수 건수의 분포라는 가정은 쓸 수 없지만, 계수는 &lsquo;예측 평균과 실제 평균이 특징마다 맞게&rsquo;라는 조건만으로 구할 수 있어 직선 회귀와 견줄 수 있습니다. <b>회귀 트리</b>는 특징을 문턱으로 갈라 구간마다 평균을 말합니다. 깊이는 슬라이더로 바꿉니다.</p>
+<h2><span class="no">4</span>모델 비교 — 기준을 이기는가</h2>
+<p>조건은 운영과 같게 고정합니다. 시간순 분할, 누설 특징 없음, 지평 H = <span class="lv" data-lv="H"></span>시간, 학습 <span class="lv" data-lv="split"></span>일입니다(3절의 슬라이더를 따라갑니다). 모델 넷을 견줍니다. 기준 둘은 3절에서 정했습니다. <b>직선 회귀</b>는 특징의 가중합입니다. <b>포아송 회귀</b>는 0502 의 포아송을 다시 써서 평균이 특징의 지수 함수가 되게 맞춥니다. 목표가 건수가 아니라 장수여서 정수 건수의 분포라는 가정은 쓸 수 없지만, 계수는 &lsquo;예측 평균과 실제 평균이 특징마다 맞게&rsquo;라는 조건만으로 구할 수 있어 직선 회귀와 견줄 수 있습니다. <b>회귀 트리</b>는 특징을 임계값으로 갈라 구간마다 평균을 말합니다. 깊이는 슬라이더로 바꿉니다.</p>
 <div class="lab">
   <div class="labtitle">기준 둘과 모델 셋의 시험 점수, 트리 깊이</div>
   <div class="watch"><b>무엇을 볼지 먼저.</b> 1) 모델이 기준 가운데 더 나은 쪽의 MAE 를 이기는지, 2) 트리 깊이를 올리면 학습 MAE 와 시험 MAE 가 어떻게 따로 움직이는지, 3) 시험 기간의 실제 장수와 예측을 겹친 그림에서 모델이 따라가는 것이 무엇인지 보십시오.</div>
@@ -316,7 +316,7 @@ table.nwall td{white-space:nowrap}
 
 <div class="qna" data-label="기준 예측을 못 이기면 모델을 버려야 하나요?" data-q="기준 예측을 못 이기면 모델을 버려야 하나요?">
   <p><b>그렇습니다. 그때는 기준이 곧 운영안입니다.</b> 시간순 시험에서 모델이 더 나은 기준의 MAE 를 못 이기면, 모델을 쓰는 것은 복잡함만 더하고 얻는 것이 없습니다. 평균 예측은 만드는 비용이 없고 설명도 필요 없으니 그것을 쓰고, 모델은 이길 수 있는 몫(5절의 PM 몫)에만 씁니다.</p>
-  <p>다만 한 번의 시험으로 버리지는 않습니다. 7절처럼 시드나 기간이 바뀌면 개선률이 얼마나 흔들리는지 함께 보고, 흔들림 폭 안에서만 이기거나 지는 모델이면 기준으로 갑니다.</p>
+  <p>다만 한 번의 시험으로 버리지는 않습니다. 7절처럼 시드나 기간이 바뀌면 개선률이 얼마나 흔들리는지 함께 보고, 변동 폭 안에서만 이기거나 지는 모델이면 기준으로 갑니다.</p>
 </div>
 
 <!-- ===================== 5 ===================== -->
@@ -377,13 +377,13 @@ table.nwall td{white-space:nowrap}
   <div class="tbwrap"><table class="mt num" id="tabAge"></table></div>
   <div class="readout" id="roAge"></div>
 </div>
-<p>구간마다 결함이 이 정도 건수뿐이면 막대 하나하나를 믿기 어렵습니다. 그래서 점 하나하나를 보지 않고 선 하나로 요약하려 합니다. 그런데 3절의 직선 회귀를 그대로 쓰면 예측값이 0 아래나 1 위로 나갈 수 있어 확률이 될 수 없습니다. 직선의 값 z 를 0 과 1 사이로 눌러 담는 함수를 한 번 더 씌우면 됩니다. 이 함수가 <b>시그모이드 (sigmoid)</b>로, 큰 양수는 1 에, 큰 음수는 0 에 가까워지는 S 자 곡선입니다. <b>직선에 시그모이드를 씌워 결함 확률 p 를 내는 모델이 로지스틱 회귀 (logistic regression)</b>입니다. 결함 확률 p 를 나이와 FMM 여부로 설명합니다. 계수가 커지지 않도록 벌점을 붙여 누르는 방법(<b>규제</b>)은 쓰지 않고 맞춥니다.</p>
+<p>구간마다 결함이 이 정도 건수뿐이면 막대 하나하나를 믿기 어렵습니다. 그래서 점 하나하나를 보지 않고 선 하나로 요약하려 합니다. 그런데 3절의 직선 회귀를 그대로 쓰면 예측값이 0 아래나 1 위로 나갈 수 있어 확률이 될 수 없습니다. 직선의 값 z 를 0 과 1 사이로 눌러 담는 함수를 한 번 더 씌우면 됩니다. 이 함수가 <b>시그모이드 (sigmoid)</b>로, 큰 양수는 1 에, 큰 음수는 0 에 가까워지는 S 자 곡선입니다. <b>직선에 시그모이드를 씌워 결함 확률 p 를 내는 모델이 로지스틱 회귀 (logistic regression)</b>입니다. 결함 확률 p 를 나이와 FMM 여부로 설명합니다. 계수가 커지지 않도록 벌점(penalty)을 붙여 누르는 방법(<b>규제</b>)은 쓰지 않고 맞춥니다.</p>
 <div class="eq">
   <span class="eqlab">로지스틱 회귀 — 사용 한 번의 결함 확률</span>
   <math display="block"><mrow><mi>p</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>&#x2212;</mo><mi>z</mi></mrow></msup></mrow></mfrac><mspace width="2em"/><mi>z</mi><mo>=</mo><msub><mi>&#x03B2;</mi><mn>0</mn></msub><mo>+</mo><msub><mi>&#x03B2;</mi><mn>1</mn></msub><mo>&#x22C5;</mo><mtext>나이</mtext><mo>+</mo><msub><mi>&#x03B2;</mi><mn>2</mn></msub><mo>&#x22C5;</mo><mtext>FMM</mtext><mo>+</mo><msub><mi>&#x03B2;</mi><mn>3</mn></msub><mo>&#x22C5;</mo><mtext>나이</mtext><mo>&#x22C5;</mo><mtext>FMM</mtext></mrow></math>
   <span class="note">FMM 블록이면 FMM = 1, 아니면 0 입니다. β 는 학습 기간의 사용으로 구하고 시험 기간에 확률을 매깁니다. <b>오즈 (odds)</b>는 결함 확률 p 를 (1−p) 로 나눈 값, 곧 결함 대 무결함의 비입니다(p = 0.2 이면 오즈 0.25). 식의 z 는 오즈의 로그이므로 계수는 오즈에 곱해지는 배수의 로그입니다. 나이가 한 번 오르면 FMM 이 아닌 블록(FMM = 0)에서는 오즈가 <math><msup><mi>e</mi><msub><mi>&#x03B2;</mi><mn>1</mn></msub></msup></math> 배, FMM 블록(FMM = 1)에서는 <math><msup><mi>e</mi><mrow><msub><mi>&#x03B2;</mi><mn>1</mn></msub><mo>+</mo><msub><mi>&#x03B2;</mi><mn>3</mn></msub></mrow></msup></math> 배가 됩니다.</span>
 </div>
-<p>모델 넷을 견줍니다. <b>기준</b>은 학습 기간 전체의 결함률 하나를 모든 사용에 같게 매깁니다. <b>FMM 만</b>은 블록 종류만 씁니다. <b>나이·FMM·나이×FMM</b>은 위 식입니다. <b>세트 평균 나이</b>는 마스크 개체 id 가 없고 세트 단위의 평균 나이만 남았다고 가정한 경우입니다. 시험 지표는 두 가지입니다. <b>로그 손실</b>은 시험 사용마다 실제가 결함이면 −ln p, 아니면 −ln(1−p) 를 평균한 값으로 작을수록 좋습니다. <b>포착률</b>은 0305 의 것을 회수합니다 — 위험 점수가 높은 순으로 상위 k 몫의 사용을 미리 점검했을 때 잡히는 시험 기간 결함의 몫이며, 무작위로 점검하면 기대 포착률은 k 그대로입니다. 같은 점수가 여럿이면 경계에서 비례로 셉니다.</p>
+<p>모델 넷을 견줍니다. <b>기준</b>은 학습 기간 전체의 결함률 하나를 모든 사용에 같게 매깁니다. <b>FMM 만</b>은 블록 종류만 씁니다. <b>나이·FMM·나이×FMM</b>은 위 식입니다. <b>세트 평균 나이</b>는 마스크 개체 id 가 없고 세트 단위의 평균 나이만 남았다고 가정한 경우입니다. 시험 지표는 두 가지입니다. <b>로그 손실</b>은 시험 사용마다 실제가 결함이면 −ln p, 아니면 −ln(1−p) 를 평균한 값으로 작을수록 좋습니다. <b>포착률</b>은 0305 의 것을 다시 씁니다 — 위험 점수가 높은 순으로 상위 k 몫의 사용을 미리 점검했을 때 잡히는 시험 기간 결함의 몫이며, 무작위로 점검하면 기대 포착률은 k 그대로입니다. 같은 점수가 여럿이면 경계에서 비례로 셉니다.</p>
 <div class="lab">
   <div class="labtitle">상위 k 를 미리 점검하면 잡히는 결함</div>
   <div class="watch"><b>무엇을 볼지 먼저.</b> 1) 나이를 넣은 모델이 FMM 만 쓰는 모델보다 같은 점검 수에서 얼마나 더 잡는지, 2) 점검 몫 k 를 올릴 때 포착률이 얼마나 가파르게 오르는지, 3) 보정도 표의 칸 수를 늘리면 칸마다 결함이 몇 건이 되어 실제 비율이 어떻게 흔들리는지 보십시오.</div>
@@ -406,12 +406,12 @@ table.nwall td{white-space:nowrap}
   <p>반대로 칸이 수십 개인 표나 깊은 트리는 결함 몇 건에 맞춰져 버립니다. 결함이 드물수록 모델은 단순해야 하고, 보정도 표의 칸도 적어야 합니다.</p>
 </div>
 <div class="qna" data-label="예측 확률이 어느 정도면 점검하나요?" data-q="예측 확률이 어느 정도면 점검하나요?">
-  <p><b>확률만으로는 정하지 않습니다.</b> 점검 비용과 막는 장수로 문턱을 정합니다. 확률 p 인 사용 하나를 점검하면 기대로 p × (그 결함이 일으킬 Loss 장수) 만큼 막고, 점검 한 번이 챔버 시간을 씁니다. 막는 장수가 비용을 넘는 사용부터 점검하는 것이 맞습니다.</p>
+  <p><b>확률만으로는 정하지 않습니다.</b> 점검 비용과 막는 장수로 임계값을 정합니다. 확률 p 인 사용 하나를 점검하면 기대로 p × (그 결함이 일으킬 Loss 장수) 만큼 막고, 점검 한 번이 챔버 시간을 씁니다. 막는 장수가 비용을 넘는 사용부터 점검하는 것이 맞습니다.</p>
   <p>9절의 환산 상자가 그 계산입니다. 점검 몫을 올리면 포착률은 늘지만 점검마다 드는 비용이 쌓여 순이익이 줄어드는 지점이 생깁니다.</p>
 </div>
 
 <!-- ===================== 7 ===================== -->
-<h2><span class="no">7</span>흔들림과 추적 끊김 — 시드마다, 그리고 이력이 끊기면</h2>
+<h2><span class="no">7</span>변동과 추적 끊김 — 시드마다, 그리고 이력이 끊기면</h2>
 <p>6절의 시험 기간 결함은 몇십 건입니다. 같은 가정으로 시드(난수 번호)만 바꿔 라인을 다시 돌리면 이 숫자가 얼마나 달라지는지를 봅니다. 시드 1~<span data-v="nseeds"></span> 의 결과를 모았습니다. 아래 분포는 <b>기본 설정</b>(H = <span data-v="h0"></span>시간, 학습 <span data-v="s0"></span>일, 트리 깊이 <span data-v="d0"></span>)의 라인 지표와 6절의 점검 몫 k 로 만든 마스크 지표입니다. 분포는 지평·학습 기간·트리 깊이 슬라이더를 움직여도 바뀌지 않고(고정한 값이라는 뜻입니다), 포착률만 점검 몫 k 슬라이더를 따라갑니다.</p>
 <div class="lab">
   <div class="labtitle">시드 <span data-v="nseeds"></span>개의 분포와 기본 시드의 자리</div>
@@ -427,11 +427,11 @@ table.nwall td{white-space:nowrap}
 <p>개체 단위로 잇지 않으면 이 모델은 만들 수 없다는 뜻이고, 11절에서 기록할 데이터를 정하는 근거가 됩니다.</p>
 
 <!-- ===================== 8 ===================== -->
-<h2><span class="no">8</span>착지 — 요청에 숫자로 답합니다</h2>
+<h2><span class="no">8</span>마무리 — 요청에 숫자로 답합니다</h2>
 <p>맨 앞의 요청으로 돌아옵니다. <b>&ldquo;내일 24시간의 Loss 를 미리 알려 주십시오. 그리고 점검할 마스크 10% 를 골라 주십시오.&rdquo;</b></p>
 <div class="concl" id="conc8"></div>
 <div class="cols3">
-  <div class="card" style="margin:0"><h3 style="margin-top:0">사람</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>예측 지평과 용도를 정합니다</li><li>점검 비용과 문턱을 정하고 점검을 실행합니다</li><li>모델 카드를 읽고 승인합니다</li></ul></div>
+  <div class="card" style="margin:0"><h3 style="margin-top:0">사람</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>예측 지평과 용도를 정합니다</li><li>점검 비용과 임계값을 정하고 점검을 실행합니다</li><li>모델 카드를 읽고 승인합니다</li></ul></div>
   <div class="card" style="margin:0"><h3 style="margin-top:0">규칙</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>시험은 시간순으로만 합니다</li><li>특징표의 &lsquo;알려지는 시각&rsquo; 열로 누설을 걸러냅니다</li><li>모델은 기준을 이길 때만 씁니다</li><li>무기억성 사건은 시각이 아니라 비율로 계획합니다</li></ul></div>
   <div class="card" style="margin:0"><h3 style="margin-top:0">에이전트</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>매일 특징을 만들고 예측을 냅니다</li><li>예측과 실제의 오차를 추적합니다</li><li>모델 카드의 초안을 갱신합니다(사실 목록 방식, 0411)</li></ul></div>
 </div>
@@ -949,7 +949,7 @@ function upd3(){
   $('sH').value=String(ST.H);$('sHo').textContent=ST.H+'시간';$('sSplit').value=String(ST.split);$('sSplito').textContent=ST.split+'일';
   var atDef=ST.H===DEF.H&&ST.split===DEF.split&&ST.mode===DEF.mode&&ST.lk.join()===DEF.lk.join()&&ST.model===DEF.model;
   $('st3').className=atDef?'state':'state moved';
-  $('st3').textContent=atDef?'지금은 기본 설정입니다(H '+DEF.H+'시간 · 학습 '+DEF.split+'일 · 시간순 · 누설 없음 · 직선 회귀).':'지금은 기본 설정에서 옮겨 놓은 값입니다. 기본은 H '+DEF.H+'시간 · 학습 '+DEF.split+'일 · 시간순 · 누설 없음 · 직선 회귀입니다. 되돌리기 단추를 누르십시오.';
+  $('st3').textContent=atDef?'지금은 기본 설정입니다(H '+DEF.H+'시간 · 학습 '+DEF.split+'일 · 시간순 · 누설 없음 · 직선 회귀).':'지금은 기본 설정에서 옮겨 놓은 값입니다. 기본은 H '+DEF.H+'시간 · 학습 '+DEF.split+'일 · 시간순 · 누설 없음 · 직선 회귀입니다. 되돌리기 버튼을 누르십시오.';
   tbl('tabFeat',['특징','알려지는 시각','예측 시각에 쓸 수 있나','지금 시험에 넣었나'],FE.map(function(f){var ok=!f.leak;return [esc(f.ko),AV[f.avail],ok?'<b style="color:var(--good)">예</b>':'<b style="color:var(--bad)">아니오</b>',used(f)?'넣음':'뺌'];}),[lc,lc,null,null]);
   var best=r.bestBase,bm=r.score[best];
   var rows=['mean','persist','linear','poisson','tree'].map(function(k){var base=k==='mean'||k==='persist';var imp=base?null:r.imp[k];return [MODN[k]+(k===best?' (더 나은 기준)':''),base?'—':fm(r.train[k].mae),fm(r.score[k].mae),fm(r.score[k].rmse),base?'—':sp(imp)];});
@@ -969,7 +969,7 @@ function upd4(){
   var r=opr(),bm=r.score[r.bestBase];
   $('sDepth').value=String(ST.depth);$('sDeptho').textContent=String(ST.depth);
   var atDef=ST.depth===DEF.depth;$('st4').className=atDef?'state':'state moved';
-  $('st4').textContent=atDef?'지금은 기본 깊이('+DEF.depth+')입니다.':'지금은 깊이를 '+ST.depth+'로 옮겨 놓았습니다. 기본은 '+DEF.depth+'입니다. 되돌리기 단추를 누르십시오.';
+  $('st4').textContent=atDef?'지금은 기본 깊이('+DEF.depth+')입니다.':'지금은 깊이를 '+ST.depth+'로 옮겨 놓았습니다. 기본은 '+DEF.depth+'입니다. 되돌리기 버튼을 누르십시오.';
   var rows=['mean','persist','linear','poisson','tree'].map(function(k){var base=k==='mean'||k==='persist';return [MODN[k]+(k==='tree'?'(깊이 '+ST.depth+')':'')+(k===r.bestBase?' ◂ 더 나은 기준':''),base?'—':fm(r.train[k].mae),fm(r.score[k].mae),fm(r.score[k].rmse),base?'—':sp(r.imp[k])];});
   tbl('tab4',['방법','학습 MAE(장)','시험 MAE(장)','시험 RMSE(장)','개선률'],rows,[lc,null,null,null,function(c){return c.indexOf('+')===0?'good':c.indexOf('−')===0?'hit':'';}]);
   var hs=r.hte,bestP=r.pred[r.bestBase],mP=r.pred[ST.model];
@@ -1038,7 +1038,7 @@ function upd6b(){
   var tr=USES.filter(function(u){return u.t<ST.split*1440;});
   var rows=AGEB.map(function(b){var a=tr.filter(function(u){return u.age>=b[0]&&u.age<b[1];}),fa=a.filter(function(u){return u.fmm;}),na=a.filter(function(u){return !u.fmm;}),fd=sum(mapY(fa,'defect')),nd=sum(mapY(na,'defect'));return {lab:b[2],n:a.length,fn:fa.length,fd:fd,nn:na.length,nd:nd};});
   var fd_=rows.map(function(r){return r.fd;}),mnf=Math.min.apply(null,fd_),mxf=Math.max.apply(null,fd_),inc=true;rows.forEach(function(r,i){if(i>0&&r.fn&&rows[i-1].fn&&r.fd/r.fn<rows[i-1].fd/rows[i-1].fn)inc=false;});
-  $('roAge').innerHTML='FMM 블록의 구간별 결함은 <b>'+mnf+'~'+mxf+'건</b>입니다. 건수의 우연한 흔들림은 대략 √건수여서 결함 '+mnf+'건인 구간은 ±'+pc(Math.sqrt(mnf)/Math.max(1,mnf),0)+'쯤 흔들립니다. 막대는 '+(inc?'나이가 오를수록 결함률이 오르는 모양이지만':'나이를 따라 한 방향으로 오르지 않고')+', 한 구간에 결함 서너 건이 더하거나 빠지면 모양이 바뀔 수 있는 크기입니다.';
+  $('roAge').innerHTML='FMM 블록의 구간별 결함은 <b>'+mnf+'~'+mxf+'건</b>입니다. 건수의 우연한 변동은 대략 √건수여서 결함 '+mnf+'건인 구간은 ±'+pc(Math.sqrt(mnf)/Math.max(1,mnf),0)+'쯤 흔들립니다. 막대는 '+(inc?'나이가 오를수록 결함률이 오르는 모양이지만':'나이를 따라 한 방향으로 오르지 않고')+', 한 구간에 결함 서너 건이 더하거나 빠지면 모양이 바뀔 수 있는 크기입니다.';
   tbl('tabAge',['나이 구간','사용 수','FMM 사용·결함','결함률(FMM)','그 밖 사용·결함','결함률(그 밖)'],rows.map(function(r){return [r.lab,fm(r.n),fm(r.fn)+' · '+r.fd,r.fn?pc(r.fd/r.fn,2):'—',fm(r.nn)+' · '+r.nd,r.nn?pc(r.nd/r.nn,2):'—'];}),[null,null,null,null,null,null]);
   var c=setup($('cvAge'),220),x=c.x,W=c.w,H=c.h,ml=50,mr=12,mt=14,mb=34,pw=W-ml-mr,ph=H-mt-mb,ink=css('--ink'),soft=css('--soft'),rule=css('--rule');
   x.clearRect(0,0,W,H);x.font='11px sans-serif';x.textBaseline='middle';
@@ -1056,7 +1056,7 @@ function fitRows(k){
 function upd6c(){
   $('sK').value=String(Math.round(ST.k*100));$('sKo').textContent=Math.round(ST.k*100)+'%';$('sBins').value=String(ST.bins);$('sBinso').textContent=ST.bins+'칸';$('sSplit6').value=String(ST.split);$('sSplit6o').textContent=ST.split+'일';
   var atDef=ST.k===DEF.k&&ST.bins===DEF.bins&&ST.split===DEF.split;$('st6').className=atDef?'state':'state moved';
-  $('st6').textContent=atDef?'지금은 기본 설정입니다(점검 '+Math.round(DEF.k*100)+'% · 보정도 '+DEF.bins+'칸 · 학습 '+DEF.split+'일).':'지금은 기본 설정에서 옮겨 놓은 값입니다. 기본은 점검 '+Math.round(DEF.k*100)+'% · 보정도 '+DEF.bins+'칸 · 학습 '+DEF.split+'일입니다. 되돌리기 단추를 누르십시오.';
+  $('st6').textContent=atDef?'지금은 기본 설정입니다(점검 '+Math.round(DEF.k*100)+'% · 보정도 '+DEF.bins+'칸 · 학습 '+DEF.split+'일).':'지금은 기본 설정에서 옮겨 놓은 값입니다. 기본은 점검 '+Math.round(DEF.k*100)+'% · 보정도 '+DEF.bins+'칸 · 학습 '+DEF.split+'일입니다. 되돌리기 버튼을 누르십시오.';
   var m=mfit(),y=yte(),rows=fitRows(ST.k);
   tbl('tabFit',['모델','계수','시험 로그 손실','상위 '+Math.round(ST.k*100)+'% 포착(결함 수)','포착률','무작위 대비 배율'],rows.map(function(r){return [r.name,esc(r.coef),f4(r.ll),f1(r.cap.captured)+' / '+r.cap.total,pc(r.cap.rate),f2(r.cap.rate/ST.k)+'배'];}),[lc,lc,null,null,null,null]);
   var g=gains(),pt=drawLinesXY($('cvCap'),[{x:g.x,y:g.g.full,color:css('--accent'),w:2.4},{x:g.x,y:g.g.fmm,color:css('--c10'),w:1.8},{x:g.x,y:g.g.set,color:css('--c9'),w:1.8},{x:[0,1],y:[0,1],color:css('--grey'),w:1.5,dash:[5,4]}],{h:260,ylo:0,yhi:1.02,xfmt:function(v){return Math.round(v*100)+'%';},ysuf:'%',yscale:100,xlab:'점검하는 사용의 몫(위험 점수 높은 순) → 잡히는 결함의 몫'});
@@ -1119,7 +1119,7 @@ function upd8(){
   var lin=r.imp.linear,pmI=rt[0].imp.linear,faI=rt[2].imp.linear,medL=ready?q('impLin',0.5):null;
   var head1='1) 내일 H = '+ST.H+'시간의 Loss — 전체 개선률 '+sp(lin)+(ready?'(시드 '+F.SEEDS+'개 중앙값 '+sp(medL)+')':'')+', 정규 PM 몫 '+sp(pmI)+', 고장 계열 몫 '+sp(faI)+'입니다.';
   var verdict=pmI>faI+0.05?(faI<=0.02?' 달력 특징이 있는 몫(정규 PM)만 기준을 이기고 고장 계열은 기준을 이기지 못합니다.':' 달력 특징이 있는 몫(정규 PM)에서 개선이 가장 큽니다.'):' 몫 사이의 개선 차이가 크지 않습니다.';
-  $('conc8').innerHTML='<p><b>'+head1+'</b>'+verdict+' 누설 없이 시간순으로 잰 값이며 더 나은 기준은 '+MODN[r.bestBase]+'입니다. 고장은 시각이 아니라 비율로 계획에 넣습니다(다음 '+ST.H+'시간 기대 약 '+f1(24/L.lifeMean5(L.lifeTable503(EV,'EQ-BD',ST.split*1440,[0,72,144,240,336,504]))*NCH*ST.H/24)+'건). PM 몫만 모델로 맞춘 분해 예측의 전체 개선률은 '+sp(cp.imp)+'입니다.'+sTxt+' 이 숫자는 시험 기간 '+(DAYSA-ST.split)+'일에서 나온 것이라, 모델을 계획에 쓸 때는 기준보다 나은 몫에만 쓰고 시드 분포의 흔들림 폭도 함께 보고합니다.'+ruleTxt+'</p>'
+  $('conc8').innerHTML='<p><b>'+head1+'</b>'+verdict+' 누설 없이 시간순으로 잰 값이며 더 나은 기준은 '+MODN[r.bestBase]+'입니다. 고장은 시각이 아니라 비율로 계획에 넣습니다(다음 '+ST.H+'시간 기대 약 '+f1(24/L.lifeMean5(L.lifeTable503(EV,'EQ-BD',ST.split*1440,[0,72,144,240,336,504]))*NCH*ST.H/24)+'건). PM 몫만 모델로 맞춘 분해 예측의 전체 개선률은 '+sp(cp.imp)+'입니다.'+sTxt+' 이 숫자는 시험 기간 '+(DAYSA-ST.split)+'일에서 나온 것이라, 모델을 계획에 쓸 때는 기준보다 나은 몫에만 쓰고 시드 분포의 변동 폭도 함께 보고합니다.'+ruleTxt+'</p>'
     +'<p><b>2) 점검할 마스크 '+Math.round(ST.k*100)+'% — 결함의 '+pc(rr.rate)+'를 잡습니다.</b> 시험 기간 결함 '+m.dTe+'건 가운데 위험 상위 '+Math.round(ST.k*100)+'%를 점검하면 '+f1(rr.captured)+'건이 잡혀 무작위 점검 기대 '+pc(ST.k,0)+'의 '+f2(rr.rate/ST.k)+'배입니다.'+cTxt+' 개체 id 로 이은 사용 이력이 없고 세트 평균 나이만 남으면 포착률이 '+pc(rows[4].cap.rate)+'로 바뀝니다. 결함이 몇십 건뿐이라 포착률의 구간이 넓다는 점을 숫자와 함께 보고합니다.</p>';
 
 }
@@ -1127,7 +1127,7 @@ function upd8(){
 function upd9(){
   $('sCost').value=String(ST.cost);$('sCosto').textContent=ST.cost+'분';
   var atDef=ST.cost===DEF.cost;$('st9').className=atDef?'state':'state moved';
-  $('st9').textContent=atDef?'지금은 기본 비용('+DEF.cost+'분)입니다.':'지금은 점검 비용을 '+ST.cost+'분으로 옮겨 놓은 가정입니다. 기본은 '+DEF.cost+'분입니다. 되돌리기 단추를 누르십시오.';
+  $('st9').textContent=atDef?'지금은 기본 비용('+DEF.cost+'분)입니다.':'지금은 점검 비용을 '+ST.cost+'분으로 옮겨 놓은 가정입니다. 기본은 '+DEF.cost+'분입니다. 되돌리기 버튼을 누르십시오.';
   var m=mfit(),rows=fitRows(ST.k),rr=rows[3].cap,tdays=DAYSA-ST.split,tstart=ST.split*1440,Gm=0,tg=0,tm=0;
   EV.forEach(function(e){tg+=e.loss_glass;tm+=e.loss_chamber_min;if(e.root_cause==='Q-MASK'&&e.start_min>=tstart)Gm+=e.loss_glass;});
   var gpm=tg/tm,checks=ST.k*m.nTe,costG=checks*ST.cost*gpm,NT=MS.CFG.N_TURN,mo=30/tdays;

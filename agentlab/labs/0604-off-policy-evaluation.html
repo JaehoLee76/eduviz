@@ -225,7 +225,7 @@ table.nwall td{white-space:nowrap}
 
 <div class="card">
   <h3 style="margin-top:0">시작하기 전에</h3>
-  <p><b>이미 아시는 것</b> — 0401 의 정책(에이전트가 상황을 보고 행동을 고르는 규칙), 0402 의 평가(사람 결론과 견주기), 0503 의 기준 예측·시간순 시험(미래를 맞히려면 시간 순서로 나누어 시험)·로지스틱 회귀(0 또는 1 이 될 확률을 맞추는 회귀), 0601 의 결정 기록과 &lsquo;고를 확률&rsquo; 칸, 0602 의 사후분포(모델로 평균을 내는 추정의 재료).</p>
+  <p><b>이미 아시는 것</b> — 0401 의 정책(에이전트가 상황을 보고 행동을 고르는 규칙), 0402 의 평가(사람 결론과 비교), 0503 의 기준 예측·시간순 시험(미래를 맞히려면 시간 순서로 나누어 시험)·로지스틱 회귀(0 또는 1 이 될 확률을 맞추는 회귀), 0601 의 결정 기록과 &lsquo;고를 확률&rsquo; 칸, 0602 의 사후분포(모델로 평균을 내는 추정의 재료).</p>
   <ul class="chips known"><li>정책 (0401)</li><li>평가 (0402)</li><li>시간순 시험 (0503)</li><li>로지스틱 회귀 (0503)</li><li>결정 기록 · 고를 확률 (0601)</li><li>사후분포 (0602)</li></ul>
   <p><b>새로 이름을 붙이는 낱말은 여섯 개입니다.</b> 쓰이는 자리에서 하나씩 정의하고, 정의한 뜻 그대로만 씁니다. 이 여섯 개 말고 계산에 붙인 이름(ε·일치한 줄·무게·결과 모델·지원 점검)은 쓰는 자리에서 식이나 문장으로 정의합니다.</p>
   <ul class="chips" id="termList"><li>기록 정책 · 목표 정책 (logging / target policy)</li><li>성향 점수 (propensity)</li><li>중요도 가중 추정 (IPS)</li><li>자기 정규화 추정 (SNIPS)</li><li>이중 강건 추정 (doubly robust)</li><li>유효 표본 수 (effective sample size)</li></ul>
@@ -235,17 +235,17 @@ table.nwall td{white-space:nowrap}
   <h3 style="margin-top:0">이 실험실에서 가져가는 것</h3>
   <ol style="margin:.2rem 0 0 1.2rem;padding:0">
     <li><b>실무에서 쓰는 곳</b> — 세정 투입 순서나 조기 잡 체인지 시점처럼 &lsquo;지금 바꿀까, 기다릴까&rsquo;를 반복해서 정하는 규칙을 바꾸자는 제안이 왔을 때, 라인에서 시험하기 전에 과거 기록만으로 효과를 추정하고, 그 추정이 가능한 로그가 어떤 모양이어야 하는지 아는 것(2~9절).</li>
-    <li><b>손으로 연습</b> — 로그를 만든 규칙과 새 규칙의 거리를 ε 로 조절해 추정이 흔들리는 것 보기(4절), 결과 모델을 일부러 틀리게 해 이중 강건 추정이 버티는 것 보기(5절), 고른 확률을 기록하지 않았을 때와 ε = 0 일 때 무엇이 불가능해지는지 보기(6절), 후보 규칙 열한 개를 유효 표본 수 문턱으로 거르기(8절).</li>
+    <li><b>손으로 연습</b> — 로그를 만든 규칙과 새 규칙의 거리를 ε 로 조절해 추정이 흔들리는 것 보기(4절), 결과 모델을 일부러 틀리게 해 이중 강건 추정이 버티는 것 보기(5절), 고른 확률을 기록하지 않았을 때와 ε = 0 일 때 무엇이 불가능해지는지 보기(6절), 후보 규칙 열한 개를 유효 표본 수 임계값으로 거르기(8절).</li>
     <li><b>다음 날 산출물</b> — <code>ips</code>·<code>snips</code>·<code>dr_estimate</code>·<code>effective_sample_size</code>·<code>support_check</code> Python 함수(11절), <b>규칙 변경 사전 평가서</b> 양식(12절).</li>
-    <li><b>기록할 데이터</b> — 결정마다 상황·고를 수 있던 행동·고른 행동·<b>고를 확률</b>·결과를 같은 키로, 결정적인 규칙이면 일부러 섞은 작은 탐색 확률(12절). 0601 에서 예고한 &lsquo;고를 확률&rsquo; 칸을 이 실험실이 회수합니다.</li>
-    <li><b>사람·규칙·에이전트의 몫</b> — 규칙 변경과 탐색 ε 의 허용 범위 승인은 사람, 유효 표본 수 문턱과 지원 점검은 규칙, 로그 정리·추정·평가서 초안은 에이전트(9절).</li>
+    <li><b>기록할 데이터</b> — 결정마다 상황·고를 수 있던 행동·고른 행동·<b>고를 확률</b>·결과를 같은 키로, 결정적인 규칙이면 일부러 섞은 작은 탐색 확률(12절). 0601 에서 예고한 &lsquo;고를 확률&rsquo; 칸을 이 실험실에서 채웁니다.</li>
+    <li><b>사람·규칙·에이전트의 몫</b> — 규칙 변경과 탐색 ε 의 허용 범위 승인은 사람, 유효 표본 수 임계값과 지원 점검은 규칙, 로그 정리·추정·평가서 초안은 에이전트(9절).</li>
     <li><b>성과 환산</b> — 후보 규칙을 라인에서 하나씩 시험할 때 나쁜 규칙이 한 달 동안 잃는 유리 장수 대비, 로그로 먼저 거를 때 줄어드는 장수(10절).</li>
   </ol>
 </div>
 
 <div class="prob">
   <b class="tg">[문제]</b> 세정기가 비어 다음에 넣을 세트를 고르는 결정이 하루 <span data-v="perday"></span>번쯤 있습니다(가정). 지금은 <b>먼저 온 순서</b>로 넣습니다. <b>남은 시간이 가장 급한 세트를 먼저 넣는 규칙</b>으로 바꾸면, 결정 뒤 두 시간 동안 잃는 유리 장수(Loss)가 결정 하나당 평균 얼마나 달라집니까? 라인에 쓰기 전에 지난 석 달(<span data-v="nt"></span>번의 결정) 로그로 답하십시오.
-  <p class="note" style="margin:.5rem 0 0">로그의 한 줄은 결정 하나입니다. 결정 직전의 상황(대기 중인 세트 수, 카세트 여유, 급한 세트의 남은 시간)과, 그때 실제로 고른 행동, 그 행동을 고를 확률(시스템이 그때 기록해 둔 값), 결정 뒤 두 시간의 Loss 가 들어 있습니다. 이 로그는 가상 공장이 만들 수 있는 수많은 로그 가운데 하나(시드 <span data-v="rep"></span>)이고, 한 번 뽑은 로그로 추정을 단정하지 않으려고 같은 공장의 시드 <span data-v="nseed"></span>개 분포를 함께 봅니다. 구하는 것은 &lsquo;새 규칙을 모든 결정에 썼을 때의 평균 Loss&rsquo;이고, 1절에서 로그를 보고, 2절에서 가장 쉬운 계산이 막히는 곳을 보고, 3절에서 이름을 붙이고, 4~7절에서 추정을 다듬고 한계를 보고, 8절에서 후보 규칙을 거르고, 9절에서 처음 물음으로 돌아옵니다.</p>
+  <p class="note" style="margin:.5rem 0 0">로그의 한 줄은 결정 하나입니다. 결정 직전의 상황(대기 중인 세트 수, 카세트 여유, 급한 세트의 남은 시간)과, 그때 실제로 고른 행동, 그 행동을 고를 확률(시스템이 그때 기록해 둔 값), 결정 뒤 두 시간의 Loss 가 들어 있습니다. 이 로그는 가상 공장이 만들 수 있는 수많은 로그 가운데 하나(시드(seed) <span data-v="rep"></span>)이고, 한 번 뽑은 로그로 추정을 단정하지 않으려고 같은 공장의 시드 <span data-v="nseed"></span>개 분포를 함께 봅니다. 구하는 것은 &lsquo;새 규칙을 모든 결정에 썼을 때의 평균 Loss&rsquo;이고, 1절에서 로그를 보고, 2절에서 가장 쉬운 계산이 막히는 곳을 보고, 3절에서 이름을 붙이고, 4~7절에서 추정을 다듬고 한계를 보고, 8절에서 후보 규칙을 거르고, 9절에서 처음 물음으로 돌아옵니다.</p>
 </div>
 
 <div class="solban">여기서부터 가상 공장의 로그로 푸는 풀이입니다</div>
@@ -301,12 +301,12 @@ table.nwall td{white-space:nowrap}
 
 <!-- ===================== 4 ===================== -->
 <h2><span class="no">4</span>표본이 줄면 흔들립니다 — 자기 정규화 추정과 유효 표본 수</h2>
-<p>무게가 큰 줄이 몇 개 있으면 평균이 그 줄에 끌려갑니다. 두 가지 도구가 있습니다. 하나는 합을 n 으로 나누는 대신 <b>무게의 합</b>으로 나누는 <b>자기 정규화 추정(SNIPS, self-normalized IPS)</b>입니다. 무게의 합은 기댓값이 n 이므로, 이렇게 나누면 큰 무게 줄이 있어도 결과가 Loss 의 범위 안에 머물고 흔들림이 줄어듭니다. 대가는 약간의 치우침입니다.</p>
+<p>무게가 큰 줄이 몇 개 있으면 평균이 그 줄에 끌려갑니다. 두 가지 도구가 있습니다. 하나는 합을 n 으로 나누는 대신 <b>무게의 합</b>으로 나누는 <b>자기 정규화 추정(SNIPS, self-normalized IPS)</b>입니다. 무게의 합은 기댓값이 n 이므로, 이렇게 나누면 큰 무게 줄이 있어도 결과가 Loss 의 범위 안에 머물고 변동이 줄어듭니다. 대가는 약간의 치우침입니다.</p>
 <div class="eq">
   <span class="eqlab">자기 정규화 추정</span>
   <math display="block"><mrow><msub><mover><mi>V</mi><mo>&#x0302;</mo></mover><mtext>SNIPS</mtext></msub><mo>=</mo><mfrac><mrow><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac></mrow></math>
 </div>
-<p>다른 하나는 추정이 얼마나 믿을 만한지를 미리 알려 주는 <b>유효 표본 수(effective sample size)</b>입니다. 무게가 고르지 않으면 일치한 줄이 100 줄이어도 실제로 정보를 주는 줄은 훨씬 적습니다. 무게가 전부 같으면 일치한 줄 수와 같고, 몇 줄이 무게를 독차지할수록 1 에 가까워집니다. 이 식은 무게가 고르지 않은 표본이 가진 정밀도를, 같은 정밀도를 내는 &lsquo;무게가 모두 같은 표본&rsquo;의 줄 수로 바꿔 말한 것입니다. 평균의 흔들림은 무게의 제곱합에 비례하고 합의 제곱이 분자에 있으므로, 같은 합이어도 제곱합이 클수록(몇 줄이 독차지할수록) 줄 수로 환산한 값이 작아집니다.</p>
+<p>다른 하나는 추정이 얼마나 믿을 만한지를 미리 알려 주는 <b>유효 표본 수(effective sample size)</b>입니다. 무게가 고르지 않으면 일치한 줄이 100 줄이어도 실제로 정보를 주는 줄은 훨씬 적습니다. 무게가 전부 같으면 일치한 줄 수와 같고, 몇 줄이 무게를 독차지할수록 1 에 가까워집니다. 이 식은 무게가 고르지 않은 표본이 가진 정밀도를, 같은 정밀도를 내는 &lsquo;무게가 모두 같은 표본&rsquo;의 줄 수로 바꿔 말한 것입니다. 평균의 변동은 무게의 제곱합에 비례하고 합의 제곱이 분자에 있으므로, 같은 합이어도 제곱합이 클수록(몇 줄이 독차지할수록) 줄 수로 환산한 값이 작아집니다.</p>
 <div class="eq">
   <span class="eqlab">유효 표본 수</span>
   <math display="block"><mrow><msub><mi>n</mi><mtext>eff</mtext></msub><mo>=</mo><mfrac><msup><mrow><mo stretchy="false">(</mo><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>w</mi><mi>i</mi><mn>2</mn></msubsup></mrow></mfrac></mrow></math>
@@ -327,17 +327,17 @@ table.nwall td{white-space:nowrap}
   <div class="tbwrap"><table class="mt num" id="tab4b"></table></div>
   <div class="concl" id="conc4"></div>
 </div>
-<p>유효 표본 수가 너무 작으면 점 하나로 결정하지 않습니다. 이 실험실에서는 문턱을 <span data-v="essmin"></span> 으로 두겠습니다(가정이고, 8절에서 움직여 봅니다). 문턱에 가까운 값에서는 판정이 사실상 같은 정도이므로, 문턱을 움직이면 판정이 바뀌는 후보는 경계에 있는 후보로 읽습니다. 지금 규칙이 ε = 0 이면 어떻게 되는지는 6절에서 봅니다.</p>
+<p>유효 표본 수가 너무 작으면 점 하나로 결정하지 않습니다. 이 실험실에서는 임계값을 <span data-v="essmin"></span> 으로 두겠습니다(가정이고, 8절에서 움직여 봅니다). 임계값에 가까운 값에서는 판정이 사실상 같은 정도이므로, 임계값을 움직이면 판정이 바뀌는 후보는 경계에 있는 후보로 읽습니다. 지금 규칙이 ε = 0 이면 어떻게 되는지는 6절에서 봅니다.</p>
 
 <!-- ===================== 5 ===================== -->
 <h2><span class="no">5</span>이중 강건 추정 — 결과 모델과 중요도 가중을 합칩니다</h2>
-<p>IPS 는 고른 확률만 맞으면 되지만 흔들립니다. 반대로 상황과 행동에서 결과를 맞히는 예측식을 만들어 쓰는 방법이 있습니다. 이 예측식을 <b>결과 모델</b>이라 부르겠습니다(0305·0503 의 예측과 같은 종류입니다). 결과 모델로 목표 정책이 고를 행동의 Loss 를 모든 결정에서 예측해 평균한 것을 <b>결과 모델만 쓴 추정</b>이라 하겠습니다. 이것은 0602 의 에뮬레이터로 평균을 내는 것과 같은 줄기이고, 모델이 맞으면 흔들림이 작지만 모델이 틀리면 치우칩니다. 모델의 틀림을 일치한 줄에서 실제와 예측의 차이로 한 번 고쳐 주는 것이 <b>이중 강건 추정(doubly robust)</b>입니다. 고른 확률이 맞거나 결과 모델이 맞거나, 둘 중 하나만 맞아도 치우치지 않습니다.</p>
+<p>IPS 는 고른 확률만 맞으면 되지만 흔들립니다. 반대로 상황과 행동에서 결과를 맞히는 예측식을 만들어 쓰는 방법이 있습니다. 이 예측식을 <b>결과 모델</b>이라 부르겠습니다(0305·0503 의 예측과 같은 종류입니다). 결과 모델로 목표 정책이 고를 행동의 Loss 를 모든 결정에서 예측해 평균한 것을 <b>결과 모델만 쓴 추정</b>이라 하겠습니다. 이것은 0602 의 에뮬레이터로 평균을 내는 것과 같은 줄기이고, 모델이 맞으면 변동이 작지만 모델이 틀리면 치우칩니다. 모델의 틀림을 일치한 줄에서 실제와 예측의 차이로 한 번 고쳐 주는 것이 <b>이중 강건 추정(doubly robust)</b>입니다. 고른 확률이 맞거나 결과 모델이 맞거나, 둘 중 하나만 맞아도 치우치지 않습니다.</p>
 <div class="eq">
   <span class="eqlab">이중 강건 추정</span>
   <math display="block"><mrow><msub><mover><mi>V</mi><mo>&#x0302;</mo></mover><mtext>DR</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo>[</mo><mover><mi>m</mi><mo>&#x0302;</mo></mover><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>&#x03C0;</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>+</mo><msub><mi>w</mi><mi>i</mi></msub><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>&#x2212;</mo><mover><mi>m</mi><mo>&#x0302;</mo></mover><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><mo>]</mo></mrow></mrow></math>
   <span class="note">m̂ 은 결과 모델이 예측한 Loss 입니다. 대괄호의 앞 항이 결과 모델만 쓴 추정이고 뒤 항이 일치한 줄에서 실제와 예측의 차이를 무게로 되돌려 더한 보정입니다.</span>
 </div>
-<p>여기서 쓰는 결과 모델은 두 가지입니다. <b>선형 모델</b>은 행동마다 대기 수·카세트 여유·남은 시간에 직선으로 맞춘 식이고(기울기에는 작은 벌점을 둔 능형 최소제곱), <b>상황을 무시한 모델</b>은 행동마다 평균 하나만 쓰는 일부러 틀린 식입니다. 두 모델 모두 이 로그의 줄로 맞추었고 맞춘 줄을 그대로 평가에도 썼습니다(교차 검증은 하지 않았습니다). 맞춘 줄에서는 결과 모델의 예측이 실제에 가깝게 나오므로, 보정 항이 작아져 이중 강건 추정이 결과 모델만 쓴 추정 쪽으로 기우는 방향의 치우침이 생길 수 있습니다. 이 실험실은 줄 수가 적고 구조를 단순하게 보이려고 나누지 않았습니다. 현장에서 쓸 때는 줄을 나누어 한쪽으로 결과 모델을 맞추고 다른 쪽으로 평가하는 편이 안전합니다.</p>
+<p>여기서 쓰는 결과 모델은 두 가지입니다. <b>선형 모델</b>은 행동마다 대기 수·카세트 여유·남은 시간에 직선으로 맞춘 식이고(기울기에는 작은 벌점(penalty)을 둔 능형 최소제곱), <b>상황을 무시한 모델</b>은 행동마다 평균 하나만 쓰는 일부러 틀린 식입니다. 두 모델 모두 이 로그의 줄로 맞추었고 맞춘 줄을 그대로 평가에도 썼습니다(교차 검증은 하지 않았습니다). 맞춘 줄에서는 결과 모델의 예측이 실제에 가깝게 나오므로, 보정 항이 작아져 이중 강건 추정이 결과 모델만 쓴 추정 쪽으로 기우는 방향의 치우침이 생길 수 있습니다. 이 실험실은 줄 수가 적고 구조를 단순하게 보이려고 나누지 않았습니다. 현장에서 쓸 때는 줄을 나누어 한쪽으로 결과 모델을 맞추고 다른 쪽으로 평가하는 편이 안전합니다.</p>
 <div class="lab">
   <div class="labtitle">결과 모델만 쓴 추정과 이중 강건 추정 — 결과 모델이 틀릴 때</div>
   <div class="watch"><b>무엇을 볼지 먼저.</b> 상자를 눌러 결과 모델을 틀리게 하면 결과 모델만 쓴 추정이 어디로 움직이는지, 이중 강건 추정은 얼마나 움직이는지 보십시오. 막대의 위치가 곧 시드 분포입니다.</div>
@@ -377,7 +377,7 @@ table.nwall td{white-space:nowrap}
 <h2><span class="no">7</span>새 규칙이 옛 규칙과 가까우면</h2>
 <p>유효 표본 수가 작은 이유는 새 규칙이 옛 규칙과 멀기 때문입니다. &lsquo;항상 급한 세트 먼저&rsquo;는 먼저 온 순서와 거의 모든 결정에서 다릅니다. 같은 로그로 &lsquo;남은 시간이 3시간 이하일 때만 급한 세트 먼저, 그 밖에는 먼저 온 순서&rsquo;를 평가하면 어떻습니까. 이 규칙은 옛 규칙과 다른 결정이 적습니다.</p>
 <div class="lab">
-  <div class="labtitle">두 목표 정책의 일치한 줄·유효 표본 수·추정 흔들림 (로그 길이 <span data-v="nt"></span>번, 시드 <span data-v="nseed"></span>개)</div>
+  <div class="labtitle">두 목표 정책의 일치한 줄·유효 표본 수·추정 변동 (로그 길이 <span data-v="nt"></span>번, 시드 <span data-v="nseed"></span>개)</div>
   <div class="watch"><b>무엇을 볼지 먼저.</b> 같은 ε 에서 일치한 줄과 유효 표본 수가 두 규칙에서 얼마나 다른지, IPS 의 10~90 % 폭이 어떻게 달라지는지 보십시오.</div>
   <div class="ctrl"><label for="sE7">탐색 ε</label><input type="range" id="sE7" min="0" max="6" step="1" value="4"><output id="sE7o"></output></div>
   <div class="row"><button class="btn ghost" id="rE7" type="button">ε 를 기본값으로 되돌리기</button></div>
@@ -388,20 +388,20 @@ table.nwall td{white-space:nowrap}
 
 <!-- ===================== 8 ===================== -->
 <h2><span class="no">8</span>후보 규칙 열한 개를 로그로 먼저 거릅니다</h2>
-<p>현장에서는 규칙 하나가 아니라 여러 후보를 놓고 어느 것을 라인에서 시험할지 고릅니다. 여기서는 열한 개 후보(급한 세트 먼저의 여러 변형, 오래된 마스크 먼저의 변형)를 같은 로그에서 이중 강건 추정으로 평가하고, 지금 규칙의 추정과의 차를 <b>이득</b>(결정당 줄어드는 Loss, 양수면 좋아짐)으로 적습니다. 판정은 두 조건입니다. 유효 표본 수가 문턱 이상이고 이득 추정이 양수이면 &lsquo;라인 시험으로&rsquo; 보내고, 아니면 &lsquo;거름&rsquo;으로 적습니다. 거르는 이유는 둘로 갈립니다. 유효 표본 수가 문턱 미만이면 로그만으로는 판단할 수 없어 판단을 보류한 것이고(규칙 상자), 문턱을 넘었는데 이득이 0 이하이면 나쁜 후보로 본 것입니다. 또 &lsquo;라인 시험으로&rsquo;는 효과가 있다는 뜻이 아닙니다. 이득 추정이 양수여도 로그를 다시 뽑았을 때의 흔들림 폭(9절)보다 작으면 효과가 없는 후보와 구별되지 않으므로, 시험해 볼 후보로 올린다는 뜻입니다. 그 흔들림 폭과 견주는 판정은 한 후보(항상 급한 세트 먼저)에 대해 9절이 합니다. 이 절은 열한 후보를 한꺼번에 가리는 1차 거름이고, 이득 추정이 0 에 가까운 후보는 흔들림 안에 묻혀 있다고 읽으십시오.</p>
+<p>현장에서는 규칙 하나가 아니라 여러 후보를 놓고 어느 것을 라인에서 시험할지 고릅니다. 여기서는 열한 개 후보(급한 세트 먼저의 여러 변형, 오래된 마스크 먼저의 변형)를 같은 로그에서 이중 강건 추정으로 평가하고, 지금 규칙의 추정과의 차를 <b>이득</b>(결정당 줄어드는 Loss, 양수면 좋아짐)으로 적습니다. 판정은 두 조건입니다. 유효 표본 수가 임계값 이상이고 이득 추정이 양수이면 &lsquo;라인 시험으로&rsquo; 보내고, 아니면 &lsquo;거름&rsquo;으로 적습니다. 거르는 이유는 둘로 갈립니다. 유효 표본 수가 임계값 미만이면 로그만으로는 판단할 수 없어 판단을 보류한 것이고(규칙 상자), 임계값을 넘었는데 이득이 0 이하이면 나쁜 후보로 본 것입니다. 또 &lsquo;라인 시험으로&rsquo;는 효과가 있다는 뜻이 아닙니다. 이득 추정이 양수여도 로그를 다시 뽑았을 때의 변동 폭(9절)보다 작으면 효과가 없는 후보와 구별되지 않으므로, 시험해 볼 후보로 올린다는 뜻입니다. 그 변동 폭과 견주는 판정은 한 후보(항상 급한 세트 먼저)에 대해 9절이 합니다. 이 절은 열한 후보를 한꺼번에 가리는 1차 거름이고, 이득 추정이 0 에 가까운 후보는 변동 안에 묻혀 있다고 읽으십시오.</p>
 <div class="lab">
   <div class="labtitle">후보 규칙의 이득 추정과 판정</div>
-  <div class="watch"><b>무엇을 볼지 먼저.</b> 문턱을 올리면 어떤 후보가 먼저 빠지는지, ε 를 줄이면 판정이 어떻게 바뀌는지, 이득 추정이 양수인데도 거른 후보가 어떤 이유로 걸렸는지 보십시오.</div>
+  <div class="watch"><b>무엇을 볼지 먼저.</b> 임계값을 올리면 어떤 후보가 먼저 빠지는지, ε 를 줄이면 판정이 어떻게 바뀌는지, 이득 추정이 양수인데도 거른 후보가 어떤 이유로 걸렸는지 보십시오.</div>
   <div class="ctrl"><label for="sE8">탐색 ε</label><input type="range" id="sE8" min="0" max="6" step="1" value="4"><output id="sE8o"></output></div>
-  <div class="ctrl"><label for="sT8">유효 표본 수 문턱</label><input type="range" id="sT8" min="0" max="100" step="5" value="30"><output id="sT8o"></output></div>
-  <div class="row"><button class="btn ghost" id="rE8" type="button">ε 와 문턱을 기본값으로 되돌리기</button></div>
+  <div class="ctrl"><label for="sT8">유효 표본 수 임계값</label><input type="range" id="sT8" min="0" max="100" step="5" value="30"><output id="sT8o"></output></div>
+  <div class="row"><button class="btn ghost" id="rE8" type="button">ε 와 임계값을 기본값으로 되돌리기</button></div>
   <div class="state" id="stE8"></div>
   <div class="tbwrap"><table class="mt num" id="tab8"></table></div>
   <div class="concl" id="conc8"></div>
 </div>
 
 <!-- ===================== 9 ===================== -->
-<h2><span class="no">9</span>착지 — 처음 물음에 숫자로 답합니다</h2>
+<h2><span class="no">9</span>마무리 — 처음 물음에 숫자로 답합니다</h2>
 <p>맨 앞의 물음으로 돌아옵니다. <b>&ldquo;급한 세트 먼저로 바꾸면 결정 하나당 평균 Loss 가 얼마나 달라집니까?&rdquo;</b> 기본 로그(석 달, ε = <span data-v="eps0"></span>)로 답합니다.</p>
 <div class="concl" id="conc9"></div>
 <div class="lab">
@@ -413,7 +413,7 @@ table.nwall td{white-space:nowrap}
 <div class="watch"><b>이 추정이 기대는 것.</b> 1) 고른 확률이 로그에 기록되어 있고 맞다는 것. 2) 새 규칙이 고를 행동을 옛 규칙도 가끔은 골랐다는 것(지원). 3) 앞으로의 상황 분포가 로그를 쌓은 기간과 비슷하다는 것 — 0503 에서 시간순으로 나누어 시험했듯, 위 표의 앞뒤 반이 서로 많이 다르면 이 가정이 의심스럽습니다. 4) 결정 하나가 다음 결정의 상황을 바꾸지 않는다는 것(세정기 앞의 대기열은 결정에 따라 달라질 수 있어서, 이 모형에서는 결정 사이의 영향을 없다고 둡니다).</div>
 <div class="cols3">
   <div class="card" style="margin:0"><h3 style="margin-top:0">사람</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>규칙을 바꿀지, 라인에서 얼마나 시험할지 승인합니다</li><li>탐색 ε 의 허용 범위(Loss 가 얼마나 늘어도 되는가)를 정합니다</li><li>상황 분포가 달라졌는지(설비 변경·제품 변경) 판단합니다</li></ul></div>
-  <div class="card" style="margin:0"><h3 style="margin-top:0">규칙</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>지원 점검: 일치한 줄이 없으면 평가하지 않습니다</li><li>유효 표본 수가 문턱 미만이면 점 추정으로 결정하지 않고 판단을 보류합니다</li><li>고른 확률이 없는 로그에는 IPS 를 쓰지 않습니다</li></ul></div>
+  <div class="card" style="margin:0"><h3 style="margin-top:0">규칙</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>지원 점검: 일치한 줄이 없으면 평가하지 않습니다</li><li>유효 표본 수가 임계값 미만이면 점 추정으로 결정하지 않고 판단을 보류합니다</li><li>고른 확률이 없는 로그에는 IPS 를 쓰지 않습니다</li></ul></div>
   <div class="card" style="margin:0"><h3 style="margin-top:0">에이전트</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>로그를 같은 키로 정리하고 네 추정과 유효 표본 수를 계산합니다</li><li>후보 규칙을 거르고 사전 평가서 초안을 씁니다(사실 목록 방식, 0411)</li><li>결정 기록에 고른 확률이 비어 있는 줄을 감시합니다</li></ul></div>
 </div>
 <p><b>0605 로 가는 다리.</b> 이 실험실은 이미 정해진 규칙을 평가했습니다. 평가할 규칙을 사람이 하나씩 만들지 않고 시뮬레이터 안에서 규칙 자체를 학습시키려면 어떻게 해야 하는지가 다음 질문입니다.</p>
@@ -422,7 +422,7 @@ table.nwall td{white-space:nowrap}
 <h2><span class="no">10</span>현장에서 환산하면</h2>
 <p>후보 열한 개를 하나씩 라인에서 한 달(<span data-v="month"></span>번의 결정)씩 시험한다고 가정합니다. 나쁜 후보는 시험하는 동안 지금 규칙보다 더 많은 유리를 잃습니다. 로그로 먼저 거르면 나쁜 후보 가운데 일부가 시험 전에 걸러져 그만큼의 손실이 없어지지만, 좋은 후보가 잘못 걸러지면 그 후보가 줄였을 장수를 놓칩니다. 이 환산은 가상 공장의 정답(모든 후보의 참 평균)으로 재야 하므로 13절 &lsquo;정답 열기&rsquo; 뒤에 이 자리에 채워집니다. 회사에서는 참 평균을 모르므로 이 값을 이렇게 낼 수 없습니다. 이 환산은 로그로 거르는 일이 어느 정도 도움이 되는지를 가상 공장에서 한 번 재어 보는 것이고, 회사에서는 라인 시험을 한 규칙마다 그 결과와 로그 추정의 차를 기록해 &lsquo;거름이 맞았는가&rsquo;를 쌓아 갑니다.</p>
 <div class="lab">
-  <div class="labtitle">로그로 먼저 거를 때 줄어드는 시험 손실 (기본 로그 조건, 문턱은 8절 값)</div>
+  <div class="labtitle">로그로 먼저 거를 때 줄어드는 시험 손실 (기본 로그 조건, 임계값은 8절 값)</div>
   <div class="state" id="st10"></div>
   <div class="tbwrap"><table class="mt num" id="tab10"></table></div>
   <div class="concl" id="conc10" hidden></div>
@@ -433,7 +433,7 @@ table.nwall td{white-space:nowrap}
 <h2><span class="no">11</span>Python — 회사 PC에 가져갈 코드</h2>
 <p>아래 코드는 <code>numpy</code>·<code>pandas</code> 만 씁니다. 입력은 아래 CSV 두 개이고, 코드와 같은 폴더에 두면 그대로 돌아갑니다. 회사에서는 <code>s20_logged.csv</code> 자리에 같은 열(결정 번호·상황 셋·고른 행동·고른 확률·결과)을 가진 자기 로그를 넣습니다.</p>
 <div class="row"><a class="btn" href="../data/csv/s20_logged.csv" download>s20_logged.csv</a><a class="btn" href="../data/csv/s20_seed_summary.csv" download>s20_seed_summary.csv</a></div>
-<p class="note"><b>쓰면 안 되는 때:</b> 고른 확률이 없는 로그에 IPS 를 쓰지 마십시오(추정값으로 채우면 그 모델이 맞아야 합니다). 일치한 줄이 0 이면 평가하지 마십시오. 유효 표본 수가 문턱보다 작으면 점 추정으로 결정하지 마십시오. 상황 분포가 달라진 뒤의 규칙에는 석 달 전 로그의 추정을 그대로 쓰지 마십시오.</p>
+<p class="note"><b>쓰면 안 되는 때:</b> 고른 확률이 없는 로그에 IPS 를 쓰지 마십시오(추정값으로 채우면 그 모델이 맞아야 합니다). 일치한 줄이 0 이면 평가하지 마십시오. 유효 표본 수가 임계값보다 작으면 점 추정으로 결정하지 마십시오. 상황 분포가 달라진 뒤의 규칙에는 석 달 전 로그의 추정을 그대로 쓰지 마십시오.</p>
 <pre id="pyCode">import numpy as np
 import pandas as pd
 
@@ -444,7 +444,7 @@ RIDGE_Y = 2.0                                  # 결과 모델의 능형 벌점(
 RIDGE_P = 1e-3                                 # 성향 점수 로지스틱의 능형 벌점
 NEWTON = 12                                    # 로지스틱을 맞추는 뉴턴 반복 횟수
 P_FLOOR = 1e-3                                 # 추정한 성향 점수의 하한
-ESS_MIN = 30                                   # 유효 표본 수 문턱(가정)
+ESS_MIN = 30                                   # 유효 표본 수 임계값(가정)
 MONTH = 360                                    # 한 달의 결정 수(하루 12번 × 30일)
 
 def features(log):
@@ -619,7 +619,7 @@ if __name__ == "__main__":
   <dl>
     <dt>칸</dt><dd id="rp_fields"></dd>
     <dt>이 가상 공장으로 채운 예</dt><dd id="rp_ex"></dd>
-    <dt>승인란</dt><dd>승인자 ____________ · 승인 일자 ____________ (<b>규칙을 라인에서 시험하기 전에 두 정책·로그 기간·성향 점수 출처·지원 점검·유효 표본 수·이득의 흔들림 폭·라인 시험 범위와 되돌리기 조건을 확인하고 승인합니다.</b>)</dd>
+    <dt>승인란</dt><dd>승인자 ____________ · 승인 일자 ____________ (<b>규칙을 라인에서 시험하기 전에 두 정책·로그 기간·성향 점수 출처·지원 점검·유효 표본 수·이득의 변동 폭·라인 시험 범위와 되돌리기 조건을 확인하고 승인합니다.</b>)</dd>
   </dl>
 </div>
 <div class="two">
@@ -771,12 +771,12 @@ function syncCtl(){
   ['sE4','sE5','sE6','sE7','sE8'].forEach(function(id){$(id).value=ST.ei;$(id+'o').textContent=epsTxt(EV());});
   $('sN4').value=ST.ni;$('sN4o').textContent=fm(NV())+'번 ('+(NV()===DN?'석 달':f1(NV()/O.PER_DAY/30)+'개월')+')';
   $('ckBad5').checked=ST.bad;$('sT8').value=ST.ess;$('sT8o').textContent=String(ST.ess);
-  var e=EV(),em=ST.ei!==DEF.ei,eS='지금 ε 는 기본값('+DE+')입니다. 기본 로그는 시드 '+REP+', 석 달입니다.',eM='지금 ε 는 기본값('+DE+')에서 '+epsTxt(e)+'로 옮겨 놓은 가정입니다. 되돌리기 단추로 돌아갑니다.';
+  var e=EV(),em=ST.ei!==DEF.ei,eS='지금 ε 는 기본값('+DE+')입니다. 기본 로그는 시드 '+REP+', 석 달입니다.',eM='지금 ε 는 기본값('+DE+')에서 '+epsTxt(e)+'로 옮겨 놓은 가정입니다. 되돌리기 버튼으로 돌아갑니다.';
   setS('stE4',moved(),(em?eM:eS)+(ST.ni!==DEF.ni?' 로그 길이는 기본값('+fm(DN)+'번)에서 '+fm(NV())+'번으로 옮겨 놓은 가정입니다.':' 로그 길이는 기본값('+fm(DN)+'번)입니다.'));
   setS('stE5',em||ST.bad!==DEF.bad,(em?eM:eS)+(ST.bad?' 결과 모델은 일부러 틀리게 한 상황 무시 모델입니다.':' 결과 모델은 선형 모델입니다(기본값).')+' 로그 길이는 석 달로 고정입니다.');
   setS('stE6',em,(em?eM:eS)+' 로그 길이는 석 달로 고정입니다.');
   setS('stE7',em,(em?eM:eS)+' 로그 길이는 석 달로 고정입니다.');
-  setS('stE8',em||ST.ess!==DEF.ess,(em?eM:eS)+' 유효 표본 수 문턱은 '+(ST.ess===DEF.ess?'기본값('+ESSMIN+')입니다.':'기본값('+ESSMIN+')에서 '+ST.ess+'으로 옮겨 놓은 가정입니다.')+' 로그 길이는 석 달로 고정입니다.');
+  setS('stE8',em||ST.ess!==DEF.ess,(em?eM:eS)+' 유효 표본 수 임계값은 '+(ST.ess===DEF.ess?'기본값('+ESSMIN+')입니다.':'기본값('+ESSMIN+')에서 '+ST.ess+'으로 옮겨 놓은 가정입니다.')+' 로그 길이는 석 달로 고정입니다.');
 }
 
 /* ---------- 1절 ---------- */
@@ -827,14 +827,14 @@ function upd4(){
     var ea=p3(rows,'ess'),ma=p3(rows,'matched');
     rs.push(['유효 표본 수',f1(u.ess),rng(ea,1)].concat(REV?['']:[]));rs.push(['일치한 줄 수',String(u.matched),rng(ma,1)].concat(REV?['']:[]));
     tbl('tab4a',hd,rs,hd.map(function(){return null;}));
-    $('ro4').innerHTML='<b>ε = '+e+', '+fm(n)+'번: 일치한 줄 '+u.matched+'줄, 유효 표본 수 '+f1(u.ess)+'.</b> 이 로그의 값은 단순 평균 '+f2(u.naive)+', IPS '+f2(u.ips)+', SNIPS '+f2(u.snips)+', 이중 강건 '+f2(u.dr)+' 장입니다. 유효 표본 수는 일치한 줄 수의 '+pct(u.ess/u.matched)+' 이고 문턱('+ESSMIN+')'+(u.ess>=ESSMIN?'을 넘습니다.':'에 못 미칩니다.');
+    $('ro4').innerHTML='<b>ε = '+e+', '+fm(n)+'번: 일치한 줄 '+u.matched+'줄, 유효 표본 수 '+f1(u.ess)+'.</b> 이 로그의 값은 단순 평균 '+f2(u.naive)+', IPS '+f2(u.ips)+', SNIPS '+f2(u.snips)+', 이중 강건 '+f2(u.dr)+' 장입니다. 유효 표본 수는 일치한 줄 수의 '+pct(u.ess/u.matched)+' 이고 임계값('+ESSMIN+')'+(u.ess>=ESSMIN?'을 넘습니다.':'에 못 미칩니다.');
   }
   var hd2=['ε','일치한 줄 중앙값','유효 표본 수 중앙값','단순 평균 중앙값','IPS 10~90 % 폭','SNIPS 10~90 % 폭','이중 강건 10~90 % 폭'].concat(REV?['단순 평균 − 정답','IPS − 정답','SNIPS − 정답','이중 강건 − 정답']:[]),sw=[],tr2=refTruth();
   EG.forEach(function(g){var r=SR('urgent',n,g),w=function(k){var a=p3(r,k);return a?a[2]-a[0]:NaN;},med=function(k){var a=p3(r,k);return a?a[1]:NaN;};sw.push({e:g,ess:med('ess'),iw:w('ips'),sw:w('snips'),dw:w('dr')});
     sw[sw.length-1].row=[String(g)+(g===e?' ◀ 지금':''),f1(med('matched')),f1(med('ess')),f2(med('naive')),f1(w('ips')),f1(w('snips')),f1(w('dr'))].concat(REV?['naive','ips','snips','dr'].map(function(k){return sgn(med(k)-tr2);}):[]);});
   tbl('tab4b',hd2,sw.map(function(s){return s.row;}),hd2.map(function(){return null;}));
   var a=sw[0],b=sw[sw.length-1];
-  $('conc4').innerHTML='<b>로그 '+fm(n)+'번에서 ε 를 '+b.e+' 에서 '+a.e+' 로 낮추면 유효 표본 수 중앙값이 '+f1(b.ess)+' 에서 '+f1(a.ess)+' 로, IPS 의 10~90 % 폭이 '+f1(b.iw)+' 에서 '+f1(a.iw)+' 장으로 바뀝니다.</b> 같은 조건에서 SNIPS 의 폭은 '+f1(b.sw)+' 에서 '+f1(a.sw)+' 장, 이중 강건의 폭은 '+f1(b.dw)+' 에서 '+f1(a.dw)+' 장입니다. 막대의 위치(중앙값)가 정답과 어디에서 어긋나는지는 13절에서 열면 보입니다. 지금 볼 수 있는 것은 흔들림의 크기이고, 단순 평균의 막대가 다른 추정과 서로 다른 곳에 있는지입니다.';
+  $('conc4').innerHTML='<b>로그 '+fm(n)+'번에서 ε 를 '+b.e+' 에서 '+a.e+' 로 낮추면 유효 표본 수 중앙값이 '+f1(b.ess)+' 에서 '+f1(a.ess)+' 로, IPS 의 10~90 % 폭이 '+f1(b.iw)+' 에서 '+f1(a.iw)+' 장으로 바뀝니다.</b> 같은 조건에서 SNIPS 의 폭은 '+f1(b.sw)+' 에서 '+f1(a.sw)+' 장, 이중 강건의 폭은 '+f1(b.dw)+' 에서 '+f1(a.dw)+' 장입니다. 막대의 위치(중앙값)가 정답과 어디에서 어긋나는지는 13절에서 열면 보입니다. 지금 볼 수 있는 것은 변동의 크기이고, 단순 평균의 막대가 다른 추정과 서로 다른 곳에 있는지입니다.';
 }
 
 /* ---------- 5절 ---------- */
@@ -852,7 +852,7 @@ function upd5(){
     function it(lab,k,col,dim){var a=p3(rows,k);return {label:lab,col:col,lo:a[0],mid:a[1],hi:a[2],pt:u[k],dim:dim};}
   drawRanges($('cvR5'),[it('결과 모델만 (선형)','dm',css('--c9'),ST.bad),it('이중 강건 (선형)','dr',css('--accent'),ST.bad),it('결과 모델만 (무시)','dm_bad',css('--c9'),!ST.bad),it('이중 강건 (무시)','dr_bad',css('--accent'),!ST.bad)],{truth:tr,ml:150});
   var m1=p3(rows,'dm'),m2=p3(rows,'dm_bad'),d1=p3(rows,'dr'),d2=p3(rows,'dr_bad');
-  $('conc5').innerHTML='<b>결과 모델을 선형에서 상황 무시로 바꾸면 결과 모델만 쓴 추정의 중앙값은 '+f2(m1[1])+' 에서 '+f2(m2[1])+' 장으로 '+sgn(m2[1]-m1[1])+' 움직이고, 이중 강건 추정의 중앙값은 '+f2(d1[1])+' 에서 '+f2(d2[1])+' 장으로 '+sgn(d2[1]-d1[1])+' 움직입니다.</b> 이중 강건 추정의 10~90 % 폭은 선형 모델에서 '+f1(d1[2]-d1[0])+', 상황 무시 모델에서 '+f1(d2[2]-d2[0])+' 장입니다. 모델이 틀려도 보정이 위치를 지켜 주지만, 모델이 맞을 때보다 흔들림은 커집니다.';
+  $('conc5').innerHTML='<b>결과 모델을 선형에서 상황 무시로 바꾸면 결과 모델만 쓴 추정의 중앙값은 '+f2(m1[1])+' 에서 '+f2(m2[1])+' 장으로 '+sgn(m2[1]-m1[1])+' 움직이고, 이중 강건 추정의 중앙값은 '+f2(d1[1])+' 에서 '+f2(d2[1])+' 장으로 '+sgn(d2[1]-d1[1])+' 움직입니다.</b> 이중 강건 추정의 10~90 % 폭은 선형 모델에서 '+f1(d1[2]-d1[0])+', 상황 무시 모델에서 '+f1(d2[2]-d2[0])+' 장입니다. 모델이 틀려도 보정이 위치를 지켜 주지만, 모델이 맞을 때보다 변동은 커집니다.';
 }
 
 /* ---------- 6절 ---------- */
@@ -869,7 +869,7 @@ function scat(cv,pts,o){
 }
 function upd6(){
   var e=EV(),L=LG(e,DN),tr=refTruth();
-  var rs=EPSL.map(function(g){var l=LG(g,DN),s=l.sup,ok=s.ok,es=l.u.ess;return [String(g===0?'0 (탐색 없음)':g)+(g===e?' ◀ 지금':''),String(s.matched),pct(s.share),ok?f3(s.min_p):'—',ok?f1(es):'—',!ok?'지원 없음 — 평가할 수 없음':(es<ESSMIN?'유효 표본 수 문턱('+ESSMIN+') 미달 — 점 추정으로 결정하지 않음':'평가 가능')];});
+  var rs=EPSL.map(function(g){var l=LG(g,DN),s=l.sup,ok=s.ok,es=l.u.ess;return [String(g===0?'0 (탐색 없음)':g)+(g===e?' ◀ 지금':''),String(s.matched),pct(s.share),ok?f3(s.min_p):'—',ok?f1(es):'—',!ok?'지원 없음 — 평가할 수 없음':(es<ESSMIN?'유효 표본 수 임계값('+ESSMIN+') 미달 — 점 추정으로 결정하지 않음':'평가 가능')];});
   tbl('tab6a',['ε','일치한 줄','몫','일치한 줄의 고른 확률 최솟값','유효 표본 수','지원 점검 결과'],rs,[null,null,null,null,null,lc]);
   var pts=[];L.rows.forEach(function(r,i){if(r.a===1){var ph=O.propHat(L.fits,i);pts.push([r.p,ph[1]]);}});
   scat($('cvP6'),pts,{});
@@ -897,27 +897,27 @@ function upd8(){
   var np=0,why={};
   var rs=sc.rows.map(function(r){if(r.pass)np++;else why[r.why]=(why[r.why]||0)+1;var base=[r.name,r.support?sgn(r.gain):'—',String(r.matched),f1(r.ess),r.pass?'라인 시험으로':('거름 — '+r.why)];if(REV){var g=TRV.gains[r.id];base.push(sgn(g));base.push(r.pass?(g>0?'맞음 (좋은 규칙을 보냄)':'틀림 (나쁜 규칙을 보냄)'):(g>0?'틀림 (좋은 규칙을 거름)':'맞음 (나쁜 규칙을 거름)'));}return base;});
   tbl('tab8',hd,rs,hd.map(function(_,i){return i===0||i===4||i===6?lc:null;}));
-  $('conc8').innerHTML='<b>후보 '+sc.rows.length+'개 중 라인 시험으로 보낸 것은 '+np+'개, 거른 것은 '+(sc.rows.length-np)+'개입니다.</b> 거른 이유는 '+(Object.keys(why).length?Object.keys(why).map(function(k){return k+' '+why[k]+'개';}).join(' · '):'없음')+'입니다. 지금 규칙의 이중 강건 추정은 '+fv(sc.base)+' 장이고, 이득 = 지금 규칙의 추정 − 후보의 추정입니다. 문턱을 올리면 유효 표본 수가 작은 후보부터 빠지고, ε 를 바꾸면 지원 없음이나 문턱 미달로 걸리는 후보의 수가 달라집니다.';
+  $('conc8').innerHTML='<b>후보 '+sc.rows.length+'개 중 라인 시험으로 보낸 것은 '+np+'개, 거른 것은 '+(sc.rows.length-np)+'개입니다.</b> 거른 이유는 '+(Object.keys(why).length?Object.keys(why).map(function(k){return k+' '+why[k]+'개';}).join(' · '):'없음')+'입니다. 지금 규칙의 이중 강건 추정은 '+fv(sc.base)+' 장이고, 이득 = 지금 규칙의 추정 − 후보의 추정입니다. 임계값을 올리면 유효 표본 수가 작은 후보부터 빠지고, ε 를 바꾸면 지원 없음이나 임계값 미달로 걸리는 후보의 수가 달라집니다.';
 }
 
 /* ---------- 9절 ---------- */
 function upd9(){
   var L=LG(DE,DN),rows=L.rows,u=L.u,base=O.estimate(rows,L.fits,F_FIFO,false),sr=SR('urgent',DN,DE),d=p3(sr,'dr'),g=base.dr-u.dr,glo=base.dr-d[2],ghi=base.dr-d[0],e=u.ess,ok=e>=ESSMIN&&glo>0;
-  $('conc9').innerHTML='<b>지금 규칙(먼저 온 순서)의 평균 Loss 는 결정당 '+f2(base.dr)+' 장(이중 강건 추정), 급한 세트 먼저로 바꾸면 '+f2(u.dr)+' 장으로 추정되어 결정당 '+f2(Math.abs(g))+' 장 '+(g>0?'줄어듭니다':'늘어납니다')+'.</b> 한 달('+MONTH+'번)로 환산하면 '+fm(Math.abs(g)*MONTH)+' 장이 '+(g>0?'줄어드는':'늘어나는')+' 셈입니다. 같은 공장에서 로그를 다시 뽑으면 급한 세트 먼저의 추정이 '+f1(d[0])+' ~ '+f1(d[2])+'(10~90 %)에 놓이므로 줄어드는 양(이득)의 범위는 결정당 '+sgn(glo,1)+' ~ '+sgn(ghi,1)+' 장입니다(지금 규칙의 평균은 로그에서 바로 읽혀 흔들림이 작아서 뺐습니다). IPS '+f2(u.ips)+'·SNIPS '+f2(u.snips)+'·이중 강건 '+f2(u.dr)+' 은 서로 가깝고, 2절의 단순 평균 '+f2(u.naive)+' 만 따로 떨어져 있습니다. 유효 표본 수는 '+f1(e)+' 로 문턱('+ESSMIN+')'+(e>=ESSMIN?'을 넘습니다':'에 못 미칩니다')+'. <b>'+(ok?'이득이 0 보다 크다고 로그가 말해 주므로 라인 시험 후보로 올립니다. 로그로 효과를 확정한 것은 아니므로 시험 범위와 되돌리기 조건을 승인받습니다.':'로그만으로는 이득이 있다고 단정할 수 없으므로 라인 시험에 올릴지는 사람이 판단합니다.')+'</b>';
+  $('conc9').innerHTML='<b>지금 규칙(먼저 온 순서)의 평균 Loss 는 결정당 '+f2(base.dr)+' 장(이중 강건 추정), 급한 세트 먼저로 바꾸면 '+f2(u.dr)+' 장으로 추정되어 결정당 '+f2(Math.abs(g))+' 장 '+(g>0?'줄어듭니다':'늘어납니다')+'.</b> 한 달('+MONTH+'번)로 환산하면 '+fm(Math.abs(g)*MONTH)+' 장이 '+(g>0?'줄어드는':'늘어나는')+' 셈입니다. 같은 공장에서 로그를 다시 뽑으면 급한 세트 먼저의 추정이 '+f1(d[0])+' ~ '+f1(d[2])+'(10~90 %)에 놓이므로 줄어드는 양(이득)의 범위는 결정당 '+sgn(glo,1)+' ~ '+sgn(ghi,1)+' 장입니다(지금 규칙의 평균은 로그에서 바로 읽혀 변동이 작아서 뺐습니다). IPS '+f2(u.ips)+'·SNIPS '+f2(u.snips)+'·이중 강건 '+f2(u.dr)+' 은 서로 가깝고, 2절의 단순 평균 '+f2(u.naive)+' 만 따로 떨어져 있습니다. 유효 표본 수는 '+f1(e)+' 로 임계값('+ESSMIN+')'+(e>=ESSMIN?'을 넘습니다':'에 못 미칩니다')+'. <b>'+(ok?'이득이 0 보다 크다고 로그가 말해 주므로 라인 시험 후보로 올립니다. 로그로 효과를 확정한 것은 아니므로 시험 범위와 되돌리기 조건을 승인받습니다.':'로그만으로는 이득이 있다고 단정할 수 없으므로 라인 시험에 올릴지는 사람이 판단합니다.')+'</b>';
   var h=Math.floor(rows.length/2),a=rows.slice(0,h),b=rows.slice(h),fa=O.fitAll(a),fb=O.fitAll(b),ea=O.estimate(a,fa,F_URG,false),eb=O.estimate(b,fb,F_URG,false);
   tbl('tab9',['구간','결정 수','일치한 줄','유효 표본 수','SNIPS (장)','이중 강건 (장)'],[['앞 반 (1~'+h+'번)',String(h),String(ea.matched),f1(ea.ess),f2(ea.snips),f2(ea.dr)],['뒤 반 ('+(h+1)+'~'+rows.length+'번)',String(rows.length-h),String(eb.matched),f1(eb.ess),f2(eb.snips),f2(eb.dr)],['전체',String(rows.length),String(u.matched),f1(u.ess),f2(u.snips),f2(u.dr)]],[null,null,null,null,null,null]);
-  $('ro9').innerHTML='<b>앞 반의 이중 강건 추정은 '+f2(ea.dr)+' 장, 뒤 반은 '+f2(eb.dr)+' 장으로 '+sgn(eb.dr-ea.dr)+' 장 차이가 납니다.</b> 반으로 줄이면 일치한 줄과 유효 표본 수도 반으로 줄어 흔들림이 커지므로, 이 차이는 4절의 폭(로그 '+fm(DN/2)+'번 기준)과 견주어 읽습니다.';
+  $('ro9').innerHTML='<b>앞 반의 이중 강건 추정은 '+f2(ea.dr)+' 장, 뒤 반은 '+f2(eb.dr)+' 장으로 '+sgn(eb.dr-ea.dr)+' 장 차이가 납니다.</b> 반으로 줄이면 일치한 줄과 유효 표본 수도 반으로 줄어 변동이 커지므로, 이 차이는 4절의 폭(로그 '+fm(DN/2)+'번 기준)과 견주어 읽습니다.';
 }
 
 /* ---------- 12절 ---------- */
 function fillReport(){
   var L=LG(DE,DN),u=L.u,sr=SR('urgent',DN,DE),d=p3(sr,'dr');
-  $('rp_fields').innerHTML='제안 규칙(목표 정책) · 지금 규칙(기록 정책)과 탐색 ε · 로그 기간과 결정 수 · 성향 점수의 출처(기록 또는 추정) · 지원 점검(일치한 줄·고른 확률 최솟값) · 추정 넷(단순 평균·IPS·SNIPS·이중 강건)과 결과 모델 · 유효 표본 수 · 이득과 흔들림 폭 · 결론 · 라인 시험 필요 여부와 범위 · 되돌리기 조건 · 승인';
+  $('rp_fields').innerHTML='제안 규칙(목표 정책) · 지금 규칙(기록 정책)과 탐색 ε · 로그 기간과 결정 수 · 성향 점수의 출처(기록 또는 추정) · 지원 점검(일치한 줄·고른 확률 최솟값) · 추정 넷(단순 평균·IPS·SNIPS·이중 강건)과 결과 모델 · 유효 표본 수 · 이득과 변동 폭 · 결론 · 라인 시험 필요 여부와 범위 · 되돌리기 조건 · 승인';
   $('rp_ex').innerHTML='<ul style="margin:.2rem 0 .2rem 1.1rem;padding:0"><li><b>목표 정책</b> 항상 급한 세트 먼저 · <b>기록 정책</b> 먼저 온 순서(ε = '+DE+', 대기가 짧을수록 벗어남) · <b>로그</b> 석 달 '+fm(DN)+'번(시드 '+REP+')</li>'
    +'<li><b>성향 점수</b> 시스템이 기록한 값 · <b>지원 점검</b> 일치한 줄 '+u.matched+'줄, 고른 확률 최솟값 '+f3(L.sup.min_p)+'</li>'
-   +'<li><b>추정</b> 단순 평균 '+f2(u.naive)+' · IPS '+f2(u.ips)+' · SNIPS '+f2(u.snips)+' · 이중 강건(선형 결과 모델) '+f2(u.dr)+' 장/결정 · <b>유효 표본 수</b> '+f1(u.ess)+' (문턱 '+ESSMIN+')</li>'
-   +'<li><b>흔들림 폭</b> 시드 '+NSEED+'개에서 이중 강건 10~90 % '+f1(d[0])+' ~ '+f1(d[2])+' 장 · <b>결론</b> 단순 평균은 쓰지 않고 이중 강건·SNIPS 를 본다 · <b>라인 시험</b> 필요(로그는 시험 후보를 거르는 용도), 범위와 되돌리기 조건은 승인란에서 정함</li></ul>';
-  tbl('tabTool',['순서','함수','하는 일'],[['1','0601 · 결정 기록','상황·고른 행동·고른 확률·결과를 같은 키로 쌓음'],['2','<code>support_check</code>','목표가 고를 행동이 로그에 있는지(없으면 중단)'],['3','<code>ips</code> · <code>snips</code> · <code>dr_estimate</code>','목표 정책의 평균 Loss 추정 셋'],['4','<code>effective_sample_size</code>','추정이 믿을 만한지(문턱 미만이면 판단 보류)'],['5','0401 가드·승인 대기열','라인 시험 범위와 되돌리기 조건 승인'],['6','0411 사실 목록 방식','사전 평가서 초안']],[null,null,lc]);
+   +'<li><b>추정</b> 단순 평균 '+f2(u.naive)+' · IPS '+f2(u.ips)+' · SNIPS '+f2(u.snips)+' · 이중 강건(선형 결과 모델) '+f2(u.dr)+' 장/결정 · <b>유효 표본 수</b> '+f1(u.ess)+' (임계값 '+ESSMIN+')</li>'
+   +'<li><b>변동 폭</b> 시드 '+NSEED+'개에서 이중 강건 10~90 % '+f1(d[0])+' ~ '+f1(d[2])+' 장 · <b>결론</b> 단순 평균은 쓰지 않고 이중 강건·SNIPS 를 본다 · <b>라인 시험</b> 필요(로그는 시험 후보를 거르는 용도), 범위와 되돌리기 조건은 승인란에서 정함</li></ul>';
+  tbl('tabTool',['순서','함수','하는 일'],[['1','0601 · 결정 기록','상황·고른 행동·고른 확률·결과를 같은 키로 쌓음'],['2','<code>support_check</code>','목표가 고를 행동이 로그에 있는지(없으면 중단)'],['3','<code>ips</code> · <code>snips</code> · <code>dr_estimate</code>','목표 정책의 평균 Loss 추정 셋'],['4','<code>effective_sample_size</code>','추정이 믿을 만한지(임계값 미만이면 판단 보류)'],['5','0401 가드·승인 대기열','라인 시험 범위와 되돌리기 조건 승인'],['6','0411 사실 목록 방식','사전 평가서 초안']],[null,null,lc]);
 }
 
 /* ---------- 13절: 정답 열기 (정답을 읽는 코드는 이 아래에만 있음) ---------- */
@@ -931,7 +931,7 @@ function perfFor(){var k=String(ST.ess);if(!PERF[k])PERF[k]=O.perfBox(DE,DN,ST.e
 function fill10(){
   if(!REV){setS('st10',false,'정답 열기 전입니다. 13절에서 열면 이 자리가 채워집니다.');$('tab10').innerHTML='';$('conc10').hidden=true;return;}
   var P=perfFor(),per=P.per,md=function(k){return per.map(function(r){return r[k];});},t=ST.ess;
-  setS('st10',t!==DEF.ess,t===DEF.ess?'유효 표본 수 문턱은 기본값('+ESSMIN+')입니다.':'유효 표본 수 문턱이 기본값('+ESSMIN+')에서 '+t+'으로 옮겨져 있습니다(8절 슬라이더로 되돌립니다).');
+  setS('st10',t!==DEF.ess,t===DEF.ess?'유효 표본 수 임계값은 기본값('+ESSMIN+')입니다.':'유효 표본 수 임계값이 기본값('+ESSMIN+')에서 '+t+'으로 옮겨져 있습니다(8절 슬라이더로 되돌립니다).');
   var rows=[['후보 규칙 수 (좋은 규칙 · 나쁜 규칙)',P.ngood+' · '+P.nbad,''],
     ['라인에서 후보를 전부 한 달('+MONTH+'번)씩 시험할 때 나쁜 규칙이 잃는 유리 장수',fm(P.lineCost),'정답으로 계산'],
     ['로그로 먼저 거른 뒤, 시험 전에 걸러진 나쁜 규칙 수 (시드 '+NSEED+'개 중앙값 · 10~90 %)',String(q(md('bad_filtered'),.5))+' · '+String(q(md('bad_filtered'),.1))+' ~ '+String(q(md('bad_filtered'),.9)),'정답으로 계산'],
@@ -940,7 +940,7 @@ function fill10(){
     ['그 규칙들이 한 달에 줄였을 장수, 놓친 이득 (중앙값 · 10~90 %, 장)',fm(q(md('missed'),.5))+' · '+fm(q(md('missed'),.1))+' ~ '+fm(q(md('missed'),.9)),'정답으로 계산']];
   tbl('tab10',['항목','값','근거'],rows,[lc,null,lc]);
   var av=q(md('avoided'),.5),mi=q(md('missed'),.5);
-  $('conc10').hidden=false;$('conc10').innerHTML='<b>나쁜 후보를 전부 라인에서 시험하면 한 달씩 '+fm(P.lineCost)+' 장을 잃고, 로그로 먼저 거르면 시드 중앙값으로 '+fm(av)+' 장을 시험 없이 막습니다. 그 대신 잘못 거른 좋은 규칙 때문에 한 달 '+fm(mi)+' 장의 이득을 놓칩니다.</b> 거르기는 시험 비용을 줄이는 도구이지 시험을 없애는 도구가 아닙니다. 문턱을 높이면 막는 손실은 같거나 늘고 놓치는 이득은 늘어납니다(8절 슬라이더를 움직인 뒤 이 상자를 다시 보십시오).';
+  $('conc10').hidden=false;$('conc10').innerHTML='<b>나쁜 후보를 전부 라인에서 시험하면 한 달씩 '+fm(P.lineCost)+' 장을 잃고, 로그로 먼저 거르면 시드 중앙값으로 '+fm(av)+' 장을 시험 없이 막습니다. 그 대신 잘못 거른 좋은 규칙 때문에 한 달 '+fm(mi)+' 장의 이득을 놓칩니다.</b> 거르기는 시험 비용을 줄이는 도구이지 시험을 없애는 도구가 아닙니다. 임계값을 높이면 막는 손실은 같거나 늘고 놓치는 이득은 늘어납니다(8절 슬라이더를 움직인 뒤 이 상자를 다시 보십시오).';
 }
 function fillReveal(){
   var e=ST.ei===0?DE:EV(),n=NV(),tr=TRV,rows=SR('urgent',n,e),mo=function(v){return fm(v*MONTH);};

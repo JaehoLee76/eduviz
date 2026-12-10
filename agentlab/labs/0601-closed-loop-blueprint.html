@@ -223,7 +223,7 @@ table.nwall td{white-space:nowrap}
 
 <div class="card">
   <h3 style="margin-top:0">시작하기 전에</h3>
-  <p><b>이미 아시는 것</b> — 0206 의 개체·상태·전이·제약(ESTC), 0401 의 에이전트·도구·정책(&lsquo;무엇을 보고 어떻게 정하는가&rsquo;의 규칙)·사람 승인, 0402 의 계획 모델과 실제 전이의 차이(sim-real gap), 0400 의 파이프라인, 0501~0503 의 Loss 파레토·연쇄·예측과 시드마다의 흔들림.</p>
+  <p><b>이미 아시는 것</b> — 0206 의 개체·상태·전이·제약(ESTC), 0401 의 에이전트·도구·정책(&lsquo;무엇을 보고 어떻게 정하는가&rsquo;의 규칙)·사람 승인, 0402 의 계획 모델과 실제 전이의 차이(sim-real gap), 0400 의 파이프라인, 0501~0503 의 Loss 파레토·연쇄·예측과 시드(seed)마다의 변동.</p>
   <ul class="chips known"><li>개체·상태·전이·제약 (0206)</li><li>정책·사람 승인 (0401)</li><li>sim-real gap (0402)</li><li>파이프라인 (0400)</li><li>Loss 파레토·예측 (0501~0503)</li></ul>
   <p><b>새로 이름을 붙이는 낱말은 여섯 개입니다.</b> 쓰이는 자리에서 하나씩 정의하고, 정의한 뜻 그대로만 씁니다. 이 여섯 개 말고 계산에 붙인 이름(gap·총 비용·보정 최소점)은 쓰는 자리에서 식이나 문장으로 정의합니다.</p>
   <ul class="chips" id="termList"><li>디지털 트윈 (digital twin)</li><li>트윈 보정 (model calibration)</li><li>닫힌 고리 (closed loop)</li><li>결정 손해 (decision regret)</li><li>검증 영역 (validated envelope)</li><li>확립 / 미완 (established / open)</li></ul>
@@ -274,7 +274,7 @@ table.nwall td{white-space:nowrap}
 <p>확인할 수 있는 것은 실제 로그뿐입니다. 같은 지표를 실제 로그와 시뮬레이터에서 똑같이 뽑아 나란히 놓습니다. 지표는 결정(세정기 운전 대수)에 직접 닿는 것을 우선해 셋으로 정했습니다 — 세정 대기열의 시간 평균(대), 세정 중인 세정기 수의 시간 평균(대), 기간 안에 시작한 Loss 사건이 잃은 유리 장수의 합. 세정기가 모자라면 대기열이 길어지고, 대기열이 길어지면 마스크가 늦게 돌아와 Loss 가 늘기 때문입니다.</p>
 <div class="lab">
   <div class="labtitle">실제 로그와 기획의 시뮬레이터 — 앞 <span class="lv" data-lv="N"></span>일</div>
-  <div class="watch"><b>무엇을 볼지 먼저.</b> 로그 기간을 줄여도 두 쪽의 차이가 남는지, 실제 쪽 값이 시뮬레이터 시드 여섯 개의 흔들림 폭 안에 드는지 보십시오.</div>
+  <div class="watch"><b>무엇을 볼지 먼저.</b> 로그 기간을 줄여도 두 쪽의 차이가 남는지, 실제 쪽 값이 시뮬레이터 시드 여섯 개의 변동 폭 안에 드는지 보십시오.</div>
   <div class="ctrl"><label for="sDays">로그 기간 (일)</label><input type="range" id="sDays" min="0" max="3" step="1" value="3"><output id="sDayso"></output></div>
   <div class="row"><button class="btn ghost" id="rDays" type="button">로그 기간을 기본값으로 되돌리기</button></div>
   <div class="state" id="stDays"></div>
@@ -381,7 +381,7 @@ table.nwall td{white-space:nowrap}
 </div>
 
 <!-- ===================== 8 ===================== -->
-<h2><span class="no">8</span>착지 — 제안에 숫자로 답합니다</h2>
+<h2><span class="no">8</span>마무리 — 제안에 숫자로 답합니다</h2>
 <p>맨 앞의 제안으로 돌아옵니다. <b>&ldquo;세정기를 <span data-v="cap0"></span>대에서 <span data-v="capP"></span>대로 줄이면 어떻습니까.&rdquo;</b></p>
 <div class="concl" id="conc8"></div>
 <div class="cols3">
@@ -637,9 +637,9 @@ function moved(){return ST.cost!==DEF.cost||ST.wi!==DEF.wi;}
 function syncCtl(){
   $('sCost').value=ST.cost;$('sCosto').textContent=fm(ST.cost)+' 장/일';$('sCost5').value=ST.cost;$('sCost5o').textContent=fm(ST.cost)+' 장/일';
   [['sDays','sDayso'],['sDays4','sDays4o'],['sDays5','sDays5o']].forEach(function(p){$(p[0]).value=ST.wi;$(p[1]).textContent=DAYN()+'일';});
-  var st1=ST.cost===DEF.cost?'지금 k 는 기본값('+fm(DEF.cost)+' 장/일)입니다. 이 값은 한 대의 하루 운영비가 하루 Loss 의 약 '+Math.round(100*DEF.cost/costOf('twin',V0,0)[CAPS.indexOf(CAP0)].loss)+'% 라고 둔 가정입니다.':'지금 k 는 기본값('+fm(DEF.cost)+' 장/일)에서 '+fm(ST.cost)+' 장/일로 옮겨 놓은 가정입니다. 실제 값이 아니라 가정이므로 되돌리기 단추로 기본값으로 돌아갈 수 있습니다.';
+  var st1=ST.cost===DEF.cost?'지금 k 는 기본값('+fm(DEF.cost)+' 장/일)입니다. 이 값은 한 대의 하루 운영비가 하루 Loss 의 약 '+Math.round(100*DEF.cost/costOf('twin',V0,0)[CAPS.indexOf(CAP0)].loss)+'% 라고 둔 가정입니다.':'지금 k 는 기본값('+fm(DEF.cost)+' 장/일)에서 '+fm(ST.cost)+' 장/일로 옮겨 놓은 가정입니다. 실제 값이 아니라 가정이므로 되돌리기 버튼으로 기본값으로 돌아갈 수 있습니다.';
   [$('stCost'),$('stCost5')].forEach(function(e){e.textContent=st1;e.className='state'+(ST.cost===DEF.cost?'':' moved');});
-  var sd=ST.wi===DEF.wi?'지금 로그 기간은 기본값('+DW[DEF.wi]+'일, 가진 로그 전부)입니다.':'지금 로그 기간은 기본값('+DW[DEF.wi]+'일)에서 '+DAYN()+'일로 줄여 본 것입니다. 로그가 짧으면 보정이 흔들린다는 것을 보기 위한 조작이며 되돌리기 단추로 돌아갑니다.';
+  var sd=ST.wi===DEF.wi?'지금 로그 기간은 기본값('+DW[DEF.wi]+'일, 가진 로그 전부)입니다.':'지금 로그 기간은 기본값('+DW[DEF.wi]+'일)에서 '+DAYN()+'일로 줄여 본 것입니다. 로그가 짧으면 보정이 흔들린다는 것을 보기 위한 조작이며 되돌리기 버튼으로 돌아갑니다.';
   [$('stDays'),$('stDays4')].forEach(function(e){e.textContent=sd;e.className='state'+(ST.wi===DEF.wi?'':' moved');});
 }
 
@@ -661,7 +661,7 @@ function upd2(){
   var days=[];for(var i=0;i<L.DAYS;i++)days.push(i+1);
   var o=drawXY($('cvQ'),[{x:days,y:DQR,col:css('--c9'),lw:2},{x:days,y:DQT,col:css('--c10'),lw:2}],{h:210,xlo:1,xhi:L.DAYS,ylo:0,xticks:[1,10,20,30,40,50,60],xlab:'기록 일차',bands:[{x0:1,x1:d,col:css('--grey'),a:0.16}]});
   var inQ=r.q>rangeHi('q',d);
-  $('ro2').innerHTML='<b>앞 '+d+'일 기준, 실제 쪽 세정 대기열 평균은 '+f2(r.q)+'대로 시뮬레이터 '+f2(m.q)+'대의 '+f2(r.q/m.q)+'배입니다.</b> Loss 총 장수는 실제 '+fm(r.L)+'장, 시뮬레이터 '+fm(m.L)+'장입니다. 세정 중인 세정기 수는 실제 '+f2(r.busy)+'대, 시뮬레이터 '+f2(m.busy)+'대로, 세정기가 거의 쉴 틈 없이 도는 점은 같고 대기열만 크게 다릅니다. '+(inQ?'실제 쪽 대기열은 시뮬레이터 시드 여섯 개의 범위 밖입니다. 시드를 바꿔서 생기는 차이가 아닙니다.':'이 기간에서는 실제 쪽 값이 시뮬레이터 시드의 범위 안에 있어 시드 흔들림과 구분되지 않습니다.');
+  $('ro2').innerHTML='<b>앞 '+d+'일 기준, 실제 쪽 세정 대기열 평균은 '+f2(r.q)+'대로 시뮬레이터 '+f2(m.q)+'대의 '+f2(r.q/m.q)+'배입니다.</b> Loss 총 장수는 실제 '+fm(r.L)+'장, 시뮬레이터 '+fm(m.L)+'장입니다. 세정 중인 세정기 수는 실제 '+f2(r.busy)+'대, 시뮬레이터 '+f2(m.busy)+'대로, 세정기가 거의 쉴 틈 없이 도는 점은 같고 대기열만 크게 다릅니다. '+(inQ?'실제 쪽 대기열은 시뮬레이터 시드 여섯 개의 범위 밖입니다. 시드를 바꿔서 생기는 차이가 아닙니다.':'이 기간에서는 실제 쪽 값이 시뮬레이터 시드의 범위 안에 있어 시드 변동과 구분되지 않습니다.');
 }
 function rangeHi(k,d){return seedRange(V0,d,k)[1];}
 
@@ -780,7 +780,7 @@ function upd9(){
     ['보정한 트윈 권고를 따랐을 때의 결정 손해 (이 화면의 로그)',fm(L5.reg1),fm(30*L5.reg1),fm(30*L5.reg1/nt)],
     ['보정으로 줄어든 손해 (이 화면의 로그)',fm(L5.reg0-L5.reg1),fm(30*(L5.reg0-L5.reg1)),fm(30*(L5.reg0-L5.reg1)/nt)],
     ['보정으로 줄어든 손해 (스무 개 로그의 중앙값 차)',fm(m0-m1),fm(30*(m0-m1)),fm(30*(m0-m1)/nt)]],[null,null,null,null]);
-  $('st9').textContent=ST.cost===DEF.cost&&ST.wi===DEF.wi?'k 와 로그 기간이 기본값입니다.':'k 또는 로그 기간이 기본값에서 옮겨져 있습니다(5절의 단추로 되돌립니다).';
+  $('st9').textContent=ST.cost===DEF.cost&&ST.wi===DEF.wi?'k 와 로그 기간이 기본값입니다.':'k 또는 로그 기간이 기본값에서 옮겨져 있습니다(5절의 버튼으로 되돌립니다).';
   $('st9').className='state'+(ST.cost===DEF.cost&&ST.wi===DEF.wi?'':' moved');
   var dd=L5.reg0-L5.reg1;
   $('conc9').innerHTML='<b>k = '+fm(cost)+' 장/일, 로그 '+d+'일일 때 '+(dd>1e-9?'보정으로 한 달에 '+fm(30*dd)+'장('+fm(30*dd/nt)+'턴)의 손해를 줄입니다.':dd<-1e-9?'보정한 권고가 판 0 권고보다 한 달에 '+fm(-30*dd)+'장 더 손해입니다. 이 비용에서는 보정이 이득이 아닙니다.':'두 권고의 손해가 같아 줄어드는 몫이 0 입니다.')+'</b> 이 값은 가상 공장의 장수이며 회사에서는 같은 식에 단가를 넣어 금액으로 적습니다.';

@@ -1,8 +1,8 @@
 <!doctype html><html lang="ko" data-theme="light"><head>
 <meta charset="utf-8">
-<title>헛알람은 왜 쌓이나 · 특징이 많을 때의 1종 오류</title>
+<title>오경보는 왜 쌓이나 · 특징이 많을 때의 1종 오류</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="특징 하나에 3σ 선을 그으면 헛알람은 0.27%뿐인데, 특징이 590개면 정상 유리 대부분이 어딘가에서 걸립니다. 가상 FDC 데이터 500장으로 직접 세어 보고 본페로니 보정과 그 대가를 확인하는 실험실">
+<meta name="description" content="특징 하나에 3σ 선을 그으면 오경보는 0.27%뿐인데, 특징이 590개면 정상 유리 대부분이 어딘가에서 걸립니다. 가상 FDC 데이터 500장으로 직접 세어 보고 본페로니 보정과 그 대가를 확인하는 실험실">
 <meta name="theme-color" content="#0f7c86">
 <style>
 :root{
@@ -138,7 +138,7 @@ table.mt.num td:last-child{text-align:center}
 
 <header class="hero"><div class="wrap">
   <p class="eyebrow">기둥 2 · 실험실 2</p>
-  <h1>헛알람은 왜 쌓이나</h1>
+  <h1>오경보는 왜 쌓이나</h1>
   <p class="sub">특징이 590개면 정상 유리도 걸립니다</p>
 </div></header>
 
@@ -150,8 +150,8 @@ table.mt.num td:last-child{text-align:center}
 
 <div class="card">
   <h3 style="margin-top:0">시작하기 전에</h3>
-  <p><b>이미 아시는 것</b> — 평균, 표준편차, z값, 3σ 관리선, 특징(곡선을 요약한 숫자 하나, 0201), 헛알람(0201 5절 끝), 유의수준 α와 p값(0101).</p>
-  <ul class="chips known"><li>평균</li><li>표준편차</li><li>z값</li><li>3σ 관리선</li><li>특징</li><li>헛알람</li><li>유의수준 α</li></ul>
+  <p><b>이미 아시는 것</b> — 평균, 표준편차, z값, 3σ 관리선, 특징(곡선을 요약한 숫자 하나, 0201), 오경보(0201 5절 끝), 유의수준 α와 p값(0101).</p>
+  <ul class="chips known"><li>평균</li><li>표준편차</li><li>z값</li><li>3σ 관리선</li><li>특징</li><li>오경보</li><li>유의수준 α</li></ul>
   <p><b>새로 이름을 붙이는 낱말은 다섯 개입니다.</b> 쓰이는 자리에서 하나씩 정의하고, 정의한 뜻 그대로만 씁니다. 이 다섯 개와 함께 쓰는 부속 낱말인 한계 k·검출률·거짓 발견율(FDR)은 쓰는 자리에서 한 줄로 풉니다.</p>
   <ul class="chips" id="termList"><li>1종 오류 (type I error)</li><li>2종 오류 (type II error)</li><li>가족 오류율 (FWER)</li><li>본페로니 보정 (Bonferroni correction)</li><li>시닥 보정 (Šidák correction)</li></ul>
 </div>
@@ -159,7 +159,7 @@ table.mt.num td:last-child{text-align:center}
 <div class="prob">
   <b class="tg">[문제]</b> 0201 5절 끝에서 이런 물음을 남겼습니다. &ldquo;센서가 <b>118</b>개이고 센서마다 특징을 5개씩 뽑으면 유리 한 장에 특징이 <b>590</b>개입니다. 590개 각각에 3σ 선을 그으면 어떤 일이 생길까요?&rdquo;<br>
   가상의 증착 라인에서 센서 118개 × 특징 5개(0201의 다섯 특징)를 유리마다 뽑았습니다. 먼저 <b>기준 유리 300장</b>으로 특징마다 평균과 표준편차를 구해 3σ 관리선을 긋습니다. 그다음 사후 검사로 <b>이상 없음이 확인된 정상 유리 500장</b>을 이 관리선에 대 봅니다. 한 특징이라도 선을 넘으면 그 유리에 인터락(알람)이 걸린다고 하겠습니다. 별도로, 특징 하나가 크게 옮겨 간 <b>진짜 이상 유리 10장</b>도 있습니다.<br>
-  <b>(1) 정상 500장 가운데 인터락이 걸리는 유리는 몇 장입니까? (2) 헛알람을 줄이려 관리선을 넓히면, 진짜 이상 10장 가운데 몇 장을 놓칩니까?</b>
+  <b>(1) 정상 500장 가운데 인터락이 걸리는 유리는 몇 장입니까? (2) 오경보를 줄이려 관리선을 넓히면, 진짜 이상 10장 가운데 몇 장을 놓칩니까?</b>
   <p class="note" style="margin:.5rem 0 0">같은 값이 <code>agentlab/data/csv/s6_false_alarm.csv</code> 파일에 들어 있습니다(열은 <code>glass_id, group</code>과 특징 590개). 8절의 Python 코드가 이 파일을 읽습니다. 정상 유리의 특징은 평균 둘레에 종 모양(정규분포)으로 흩어진다고 가정합니다. 이 가정이 맞아야 아래의 0.27%가 성립합니다.</p>
 </div>
 
@@ -185,13 +185,13 @@ table.mt.num td:last-child{text-align:center}
   <math display="block"><mrow><mi>k</mi><mo>=</mo><mn>3</mn><mo>일 때</mo><mspace width="0.8em"></mspace><mi>α</mi><mo>=</mo><mn>2</mn><mo>×</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn id="m_phi3"></mn><mo stretchy="false">)</mo><mo>=</mo><mn id="m_a3"></mn></mrow></math>
   <span class="note">이 확률이 0101에서 &ldquo;정상인데 유의하다고 판정해도 좋다&rdquo;고 미리 정해 둔 허용 확률, 곧 유의수준 α와 같은 뜻입니다.</span>
 </div>
-<p>정상인데 알람이 나는 일을 <b>1종 오류 (type I error)</b>, 곧 헛알람이라 부릅니다. 한 특징의 1종 오류 확률이 위의 α입니다.</p>
+<p>정상인데 알람이 나는 일을 <b>1종 오류 (type I error)</b>, 곧 오경보라 부릅니다. 한 특징의 1종 오류 확률이 위의 α입니다.</p>
 <p>이론이 실제 자료에서도 맞는지 세어 보겠습니다. 정상 유리 500장 × 특징 590개 = <b id="nCells"></b>칸에 3σ 관리선을 대면 선을 넘은 칸은 <b id="cellsHit"></b>칸이고, 비율은 <b id="singleRate"></b>입니다. 이론값 <span id="a3txt"></span>과 거의 같습니다. 약간의 차이는 관리선을 기준 300장으로 어림해서 긋기 때문에 생깁니다. 실제 현장도 똑같이 어림한 선을 씁니다.</p>
-<p>한 특징이 헛알람을 낼 확률 0.27%는 작아 보입니다. 이제 이 선이 590개 있다고 하겠습니다.</p>
+<p>한 특징이 오경보를 낼 확률 0.27%는 작아 보입니다. 이제 이 선이 590개 있다고 하겠습니다.</p>
 
 <!-- ===================== 3 ===================== -->
 <h2><span class="no">3</span>특징이 많아지면 — 가족 오류율</h2>
-<p>앞 절의 물음은 &ldquo;특징 하나가 넘을 확률&rdquo;이었습니다. 이번 절의 물음은 다릅니다. <b>유리 한 장은 590번 검사를 받습니다. 그중 한 번이라도 넘으면 그 유리에 인터락이 걸립니다.</b> 이 확률을 <b>가족 오류율 (family-wise error rate, FWER)</b>이라 부릅니다. 검사 여러 개를 한 가족으로 묶고, 가족 안에서 헛알람이 하나라도 날 확률입니다.</p>
+<p>앞 절의 물음은 &ldquo;특징 하나가 넘을 확률&rdquo;이었습니다. 이번 절의 물음은 다릅니다. <b>유리 한 장은 590번 검사를 받습니다. 그중 한 번이라도 넘으면 그 유리에 인터락이 걸립니다.</b> 이 확률을 <b>가족 오류율 (family-wise error rate, FWER)</b>이라 부릅니다. 검사 여러 개를 한 가족으로 묶고, 가족 안에서 오경보가 하나라도 날 확률입니다.</p>
 <p>계산을 먼저 해 보겠습니다. 특징 <i>m</i>개가 <b>서로 독립</b>이라고 가정하면(한 특징이 넘었는지가 다른 특징에 아무 영향을 주지 않는다는 뜻입니다), 유리 한 장이 <i>m</i>개를 모두 통과할 확률은 (1 − α)<sup><i>m</i></sup> 입니다. 하나라도 넘을 확률은 그 나머지입니다.</p>
 <div class="eq">
   <span class="eqlab">가족 오류율 (특징 <i>m</i>개가 독립일 때)</span>
@@ -202,31 +202,31 @@ table.mt.num td:last-child{text-align:center}
 <p>식은 약 <b id="fwIndTxt"></b>라고 합니다. 그런데 이 가상 데이터에서는 <b>독립이 아닙니다.</b> 같은 센서에서 뽑은 다섯 특징은 함께 오르내립니다(함께 움직이는 정도를 &minus;1~1로 나타낸 수, 곧 상관이 0.6입니다. 0이면 직선으로 함께 움직이는 관계가 없다는 뜻입니다). 센서끼리는 서로 무관합니다. 실제 FDC 데이터에서도 한 센서의 평균과 최대 편차는 같은 방향으로 움직이는 일이 흔합니다. 그러면 실측은 식과 같을까요, 다를까요? 직접 세어 봅니다.</p>
 <div class="lab">
   <div class="labtitle">유리 500장 × 특징 590칸 — 3σ 관리선을 넘은 칸과 알람이 걸린 유리</div>
-  <div class="watch"><b>이렇게 해 보세요.</b> 특징 수 <i>m</i>을 590에서 1까지 천천히 내려 보십시오. 붉은 점은 그 유리의 그 특징이 3σ를 넘은 칸이고, 옅은 붉은 띠는 그 유리가 어딘가에서 걸렸다는 표시입니다. 왼쪽 막대에 걸린 유리가 쌓입니다. 특징을 늘릴수록 붉은 띠가 어떻게 늘어나는지, 숫자 네 개가 함께 어떻게 움직이는지 보십시오. 한계는 3σ로 고정해 두었습니다. 한계를 움직이는 것은 5절에서 합니다.</div>
+  <div class="watch"><b>이렇게 해 보세요.</b> 특징 수 <i>m</i>을 590에서 1까지 천천히 내려 보십시오. 붉은 점은 그 유리의 그 특징이 3σ를 넘은 칸이고, 옅은 붉은 띠는 그 유리가 어딘가에서 걸렸다는 표시입니다. 왼쪽의 막대에 걸린 유리가 쌓입니다. 특징을 늘릴수록 붉은 띠가 어떻게 늘어나는지, 숫자 네 개가 함께 어떻게 움직이는지 보십시오. 한계는 3σ로 고정해 두었습니다. 한계를 움직이는 것은 5절에서 합니다.</div>
   <div class="ctrl"><label for="mA">감시하는 특징 수 <i>m</i></label><input type="range" id="mA" min="1" max="590" step="1" value="590"><output id="mAo"></output></div>
   <div class="row" role="group" aria-label="특징 수 바로가기"><button class="btn ghost" type="button" data-ma="1">1개</button><button class="btn ghost" type="button" data-ma="10">10개</button><button class="btn ghost" type="button" data-ma="100">100개</button><button class="btn ghost" type="button" data-ma="590">590개로 되돌리기</button></div>
   <div class="state" id="stA"></div>
   <canvas id="cvA" height="300"></canvas>
   <div class="legend"><span><span class="dot" style="background:var(--bad)"></span>3σ를 넘은 칸</span><span><span class="dot" style="background:color-mix(in srgb,var(--bad) 30%,var(--card))"></span>걸린 유리의 행</span><span>세로 = 유리 500장(위가 1번), 가로 = 특징 590개(감시하지 않는 칸은 회색)</span></div>
   <div class="two" style="margin-top:.7rem">
-    <div class="readout">한 특징의 헛알람 확률 α = <b id="A_a"></b></div>
+    <div class="readout">한 특징의 오경보 확률 α = <b id="A_a"></b></div>
     <div class="readout">식(독립 가정)의 FWER = <b id="A_f"></b></div>
     <div class="readout">실제로 걸린 정상 유리 = <b id="A_n"></b> / 500장</div>
     <div class="readout">실측 FWER = <b id="A_r"></b></div>
   </div>
 </div>
 <p><b>590개 전부 쓰면 실측은 <span id="A2_r"></span>(<span id="A2_n"></span>장)로 식의 <span id="A2_f"></span>보다 낮지만, 정상 500장의 대부분이 걸립니다.</b> 낮게 나오는 까닭은 상관에 있습니다. 같은 센서의 다섯 특징이 함께 움직이면 한 센서가 선을 넘을 때 여러 특징이 한꺼번에 넘습니다. 알람이 같은 유리에 몰리고, 알람이 난 유리의 수는 식이 세는 만큼 불어나지 않습니다. 식은 독립일 때의 값이라 상관이 있으면 실제는 이보다 낮은 쪽에 놓입니다. 얼마나 낮은지는 양쪽 끝으로 가둘 수 있습니다. 다섯 특징이 완전히 한 몸처럼 움직이면 검사는 센서 수만큼(<span id="A2_s"></span>번), 전혀 상관이 없으면 590번에 해당하고 식 값은 각각 <span id="A2_lo"></span>과 <span id="A2_f2"></span>입니다. 상관 0.6은 그 사이이므로 실측은 그 두 값 사이에 놓입니다. 그래도 &ldquo;어딘가에서 걸린다&rdquo;는 결론은 달라지지 않습니다.</p>
-<div class="qna" data-label="특징들이 서로 상관이면 실제 헛알람은 왜 줄어드나요?" data-q="특징들이 서로 상관이면 실제 헛알람은 왜 줄어드나요?">
-  <p>특징마다 헛알람이 날 확률은 그대로 0.27%입니다. 달라지는 것은 알람이 <b>어느 유리에</b> 나는가입니다. 독립이면 알람이 유리 500장에 고르게 퍼져서 서로 다른 유리가 걸립니다. 상관이 있으면 한 유리가 선을 넘을 때 같은 센서의 이웃 특징도 함께 넘기 쉬워 알람이 한 유리에 겹칩니다.</p>
+<div class="qna" data-label="특징들이 서로 상관이면 실제 오경보는 왜 줄어드나요?" data-q="특징들이 서로 상관이면 실제 오경보는 왜 줄어드나요?">
+  <p>특징마다 오경보가 날 확률은 그대로 0.27%입니다. 달라지는 것은 알람이 <b>어느 유리에</b> 나는가입니다. 독립이면 알람이 유리 500장에 고르게 퍼져서 서로 다른 유리가 걸립니다. 상관이 있으면 한 유리가 선을 넘을 때 같은 센서의 이웃 특징도 함께 넘기 쉬워 알람이 한 유리에 겹칩니다.</p>
   <p>알람 총수는 독립일 때와 비슷한데 걸린 유리 수는 줄어듭니다. 다만 이 가상 데이터는 센서 118개끼리는 서로 무관해서, 센서 단위로는 알람이 유리 500장에 고르게 퍼집니다. 그래서 걸린 유리의 수는 식보다 조금만 낮습니다.</p>
 </div>
 
 <!-- ===================== 4 ===================== -->
 <h2><span class="no">4</span>막힘 — 한계를 올리면 되는데, 얼마로?</h2>
-<p>3절의 결과는 현장에서 견디기 어렵습니다. 정상 유리 대부분이 인터락에 걸리면 인터락은 아무 정보도 주지 않습니다. 한계 <i>k</i>를 올리면 헛알람이 준다는 것은 쉽게 떠올릴 수 있습니다. 문제는 <b>얼마로 올리느냐</b>입니다. 이 질문에 목표부터 정하겠습니다. 유리 한 장의 가족 오류율을 <b>특징 하나일 때와 같은 0.0027</b>로 되돌리겠다는 목표입니다. 0.0027은 현장이 특징 하나의 3σ 선에서 이미 받아들여 온 유리당 헛알람 확률을 기준으로 삼은 것이지 절대적인 값이 아닙니다. 현장에서는 거꾸로 정합니다. 하루 검사 유리 수 × 허용 가족 오류율이 하루에 받아들일 헛알람 건수(하루 헛알람 예산)이므로, 인터락 확인에 쓸 수 있는 시간에서 허용 가족 오류율을 정하고 그 값을 α<sub>가족</sub> 자리에 넣습니다. 6절의 환산 상자가 이 계산을 보여 줍니다.</p>
-<p>가장 단순한 방법은 가족 전체의 허용치를 특징 수로 나눠 특징마다 나눠 주는 것입니다. 이를 <b>본페로니 보정 (Bonferroni correction)</b>이라 부릅니다. 특징마다 허용하는 헛알람 확률은 α<sub>가족</sub> / <i>m</i> 이고, 거기에 맞는 한계 <i>k</i>는 Φ를 거꾸로 푼 값입니다. 이 방법은 특징이 독립인지와 상관없이 가족 오류율이 α<sub>가족</sub>을 넘지 않도록 보장합니다. 특징마다 넘을 확률을 모두 더하면 &ldquo;하나라도 넘을 확률&rdquo;보다 작을 수 없기 때문입니다. 여러 특징이 함께 넘는 유리는 합에서 여러 번 세어지므로 합은 실제보다 크거나 같습니다. 거꾸로 말하면 특징이 겹쳐 움직일수록 합이 부풀어 보정이 필요 이상으로 엄격해집니다(아래 질문 팝업).</p>
+<p>3절의 결과는 현장에서 견디기 어렵습니다. 정상 유리 대부분이 인터락에 걸리면 인터락은 아무 정보도 주지 않습니다. 한계 <i>k</i>를 올리면 오경보가 준다는 것은 쉽게 떠올릴 수 있습니다. 문제는 <b>얼마로 올리느냐</b>입니다. 이 질문에 목표부터 정하겠습니다. 유리 한 장의 가족 오류율을 <b>특징 하나일 때와 같은 0.0027</b>로 되돌리겠다는 목표입니다. 0.0027은 현장이 특징 하나의 3σ 선에서 이미 받아들여 온 유리당 오경보 확률을 기준으로 삼은 것이지 절대적인 값이 아닙니다. 현장에서는 거꾸로 정합니다. 하루 검사 유리 수 × 허용 가족 오류율이 하루에 받아들일 오경보 건수(하루 오경보 예산)이므로, 인터락 확인에 쓸 수 있는 시간에서 허용 가족 오류율을 정하고 그 값을 α<sub>가족</sub> 자리에 넣습니다. 6절의 환산 상자가 이 계산을 보여 줍니다.</p>
+<p>가장 단순한 방법은 가족 전체의 허용치를 특징 수로 나눠 특징마다 나눠 주는 것입니다. 이를 <b>본페로니 보정 (Bonferroni correction)</b>이라 부릅니다. 특징마다 허용하는 오경보 확률은 α<sub>가족</sub> / <i>m</i> 이고, 거기에 맞는 한계 <i>k</i>는 Φ를 거꾸로 푼 값입니다. 이 방법은 특징이 독립인지와 상관없이 가족 오류율이 α<sub>가족</sub>을 넘지 않도록 보장합니다. 특징마다 넘을 확률을 모두 더하면 &ldquo;하나라도 넘을 확률&rdquo;보다 작을 수 없기 때문입니다. 여러 특징이 함께 넘는 유리는 합에서 여러 번 세어지므로 합은 실제보다 크거나 같습니다. 거꾸로 말하면 특징이 겹쳐 움직일수록 합이 부풀어 보정이 필요 이상으로 엄격해집니다(아래 질문 팝업).</p>
 <div class="eq">
-  <span class="eqlab">본페로니 보정 — 특징 하나가 쓸 수 있는 헛알람 확률과 그에 맞는 한계</span>
+  <span class="eqlab">본페로니 보정 — 특징 하나가 쓸 수 있는 오경보 확률과 그에 맞는 한계</span>
   <math display="block"><mrow><msup><mi>α</mi><mo>′</mo></msup><mo>=</mo><mfrac><msub><mi>α</mi><mtext>가족</mtext></msub><mi>m</mi></mfrac><mo>,</mo><mspace width="1.2em"></mspace><mi>k</mi><mo>=</mo><msup><mi>Φ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><msup><mi>α</mi><mo>′</mo></msup><mn>2</mn></mfrac><mo>)</mo></mrow></math>
   <span class="note">α<sub>가족</sub> = 0.0027(특징 하나일 때의 3σ와 같은 수준). Φ<sup>&minus;1</sup>은 확률을 주면 그에 맞는 <i>k</i>를 돌려주는 거꾸로 함수입니다.</span>
 </div>
@@ -241,13 +241,13 @@ table.mt.num td:last-child{text-align:center}
   <div class="readout" id="corrNote"></div>
 </div>
 <p>두 값이 거의 같은 까닭은 α<sub>가족</sub>이 작기 때문입니다. α가 작으면 (1 &minus; α)<sup>1/<i>m</i></sup> ≈ 1 &minus; α/<i>m</i> 이라 두 식이 거의 같은 α′를 줍니다. 특징이 590개일 때 한계는 <b id="kBon"></b>σ입니다. 3σ에서 약 <b id="kRise"></b>σ 올라갑니다.</p>
-<p>이 한계로 정상 500장을 다시 재 보면 걸리는 유리는 <b id="bonfN"></b>장(실측 FWER <b id="bonfR"></b>)입니다. 헛알람이 사라졌습니다. 그런데 한계를 이만큼 올리면 진짜 이상도 선 안에 숨기 쉬워집니다. 다음 절이 그 대가를 셉니다.</p>
+<p>이 한계로 정상 500장을 다시 재 보면 걸리는 유리는 <b id="bonfN"></b>장(실측 FWER <b id="bonfR"></b>)입니다. 오경보가 사라졌습니다. 그런데 한계를 이만큼 올리면 진짜 이상도 선 안에 숨기 쉬워집니다. 다음 절이 그 대가를 셉니다.</p>
 <div class="qna" data-label="상관이 있으면 본페로니 보정이 과한가요?" data-q="상관이 있으면 본페로니 보정이 과한가요?">
-  <p>그렇습니다. 본페로니 보정은 &ldquo;가족 오류율이 α<sub>가족</sub> 이하&rdquo;만 보장하고, 특징들이 함께 움직이면 실제 가족 오류율은 그보다 낮아집니다. 이 데이터에서도 보정 뒤 실측은 <span id="qa_bonf"></span>로 목표 0.0027 이하입니다. 헛알람을 필요 이상으로 눌렀다는 뜻이고, 그만큼 한계가 높아 진짜 이상을 더 놓칩니다.</p>
+  <p>그렇습니다. 본페로니 보정은 &ldquo;가족 오류율이 α<sub>가족</sub> 이하&rdquo;만 보장하고, 특징들이 함께 움직이면 실제 가족 오류율은 그보다 낮아집니다. 이 데이터에서도 보정 뒤 실측은 <span id="qa_bonf"></span>로 목표 0.0027 이하입니다. 오경보를 필요 이상으로 눌렀다는 뜻이고, 그만큼 한계가 높아 진짜 이상을 더 놓칩니다.</p>
   <p>상관이 큰 특징 묶음이라면 묶음을 대표하는 특징 몇 개만 남기고 <i>m</i>을 줄이는 쪽이 보정보다 낫습니다. 0201에서 &ldquo;어떤 이상을 잡을지에서 거꾸로 특징을 고른다&rdquo;고 한 것과 같은 방향입니다.</p>
 </div>
 <div class="qna" data-label="FDR(벤자미니–호크버그)는 무엇이 다른가요?" data-q="FDR(벤자미니–호크버그)는 무엇이 다른가요?">
-  <p>이름만 소개합니다. 본페로니 보정은 &ldquo;헛알람이 하나라도 날 확률&rdquo;을 누릅니다. 거짓 발견율 (false discovery rate, FDR)을 쓰는 벤자미니–호크버그 방법은 &ldquo;알람이 난 것 가운데 가짜가 차지하는 비율&rdquo;을 정해 둔 값 아래로 누릅니다.</p>
+  <p>이름만 소개합니다. 본페로니 보정은 &ldquo;오경보가 하나라도 날 확률&rdquo;을 누릅니다. 거짓 발견율 (false discovery rate, FDR)을 쓰는 벤자미니–호크버그 방법은 &ldquo;알람이 난 것 가운데 가짜가 차지하는 비율&rdquo;을 정해 둔 값 아래로 누릅니다.</p>
   <p>FDR 쪽이 덜 엄격해 진짜를 더 잡지만, 알람이 몇 개는 가짜일 수 있음을 받아들이는 방식입니다. 유리 한 장을 세우는 인터락처럼 알람 하나의 대가가 큰 곳에서는 FWER 쪽을, 후보를 폭넓게 모아 나중에 확인하는 곳에서는 FDR 쪽을 씁니다.</p>
 </div>
 
@@ -260,10 +260,10 @@ table.mt.num td:last-child{text-align:center}
   <math display="block"><mrow><mn>1</mn><mo>−</mo><mi>β</mi><mo>=</mo><mn>1</mn><mo>−</mo><mo stretchy="false">[</mo><mi>Φ</mi><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mi>δ</mi><mo stretchy="false">)</mo><mo>−</mo><mi>Φ</mi><mo stretchy="false">(</mo><mo>−</mo><mi>k</mi><mo>−</mo><mi>δ</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></math>
   <math display="block"><mrow><mi>δ</mi><mo>=</mo><mn>5</mn><mo>:</mo><mspace width="0.8em"></mspace><mi>k</mi><mo>=</mo><mn>3</mn><mo>→</mo><mn id="m_d3"></mn><mo>,</mo><mspace width="0.8em"></mspace><mi>k</mi><mo>=</mo><mn id="m_kb"></mn><mo>→</mo><mn id="m_db"></mn></mrow></math>
 </div>
-<p>한계를 3에서 본페로니 값으로 올리면 검출률이 이만큼 떨어집니다. 이것이 맞바꿈입니다. <b>헛알람을 줄이면 놓침이 늘고, 놓침을 줄이면 헛알람이 늡니다.</b> 그림으로 확인하고, 세 슬라이더를 움직여 보십시오.</p>
+<p>한계를 3에서 본페로니 값으로 올리면 검출률이 이만큼 떨어집니다. 이것이 맞바꿈입니다. <b>오경보를 줄이면 놓침이 늘고, 놓침을 줄이면 오경보가 늡니다.</b> 그림으로 확인하고, 세 슬라이더를 움직여 보십시오.</p>
 <div class="lab">
   <div class="labtitle">한계 <i>k</i> · 특징 수 <i>m</i> · 이상 크기 δ — 한 특징의 두 분포와 590칸 격자</div>
-  <div class="watch"><b>이렇게 해 보세요.</b> 먼저 [3σ로]를 누르고 아래 표의 값을 읽습니다. 다음에 [본페로니로]를 누르면 한계가 4.58 근처로 올라가며 붉은 꼬리(정상 분포가 선 밖으로 나간 넓이, 헛알람)가 거의 사라지고 주황 면적(이상 분포가 선 안에 남은 넓이, 놓침)이 커지는 것을 보십시오. 그다음 δ를 5에서 3으로 내려 보십시오. 이상이 작을수록 놓침이 얼마나 급하게 늘어나는지 표의 마지막 두 줄에서 봅니다. <i>m</i>을 줄이면 이상이 걸린 특징이 감시 목록에서 빠질 수 있습니다.</div>
+  <div class="watch"><b>이렇게 해 보세요.</b> 먼저 [3σ로]를 누르고 아래 표의 값을 읽습니다. 다음에 [본페로니로]를 누르면 한계가 4.58 근처로 올라가며 붉은 꼬리(정상 분포가 선 밖으로 나간 넓이, 오경보)가 거의 사라지고 주황 면적(이상 분포가 선 안에 남은 넓이, 놓침)이 커지는 것을 보십시오. 그다음 δ를 5에서 3으로 내려 보십시오. 이상이 작을수록 놓침이 얼마나 급하게 늘어나는지 표의 마지막 두 줄에서 봅니다. <i>m</i>을 줄이면 이상이 걸린 특징이 감시 목록에서 빠질 수 있습니다.</div>
   <div class="ctrl"><label for="kB">한계 <i>k</i> (표준편차의 배수)</label><input type="range" id="kB" min="2" max="6" step="0.01" value="3"><output id="kBo"></output></div>
   <div class="ctrl"><label for="mB">감시하는 특징 수 <i>m</i></label><input type="range" id="mB" min="1" max="590" step="1" value="590"><output id="mBo"></output></div>
   <div class="ctrl"><label for="dB">이상의 크기 δ (표준편차의 배수)</label><input type="range" id="dB" min="1" max="8" step="0.5" value="5"><output id="dBo"></output></div>
@@ -281,7 +281,7 @@ table.mt.num td:last-child{text-align:center}
   <p>실제 현장에서는 이상 종류에 따라 반응하는 특징이 정해져 있습니다. 그래서 특징은 무작위로 줄이지 않고 &ldquo;어떤 이상을 잡을지&rdquo;에서 거꾸로 골라야 합니다. 0201의 결론입니다.</p>
 </div>
 <div class="qna" data-label="3σ는 누가 정했나요?" data-q="3σ는 누가 정했나요?">
-  <p>1920년대에 월터 슈하트 (Walter Shewhart)가 관리도를 만들면서 쓴 값입니다. 특징 하나를 오래 지켜볼 때 정상일 때의 헛알람이 0.27%이면 공정을 불필요하게 세우지 않으면서 이상 신호는 놓치지 않는다는 경험적 절충이었습니다.</p>
+  <p>1920년대에 월터 슈하트 (Walter Shewhart)가 관리도를 만들면서 쓴 값입니다. 특징 하나를 오래 지켜볼 때 정상일 때의 오경보가 0.27%이면 공정을 불필요하게 세우지 않으면서 이상 신호는 놓치지 않는다는 경험적 절충이었습니다.</p>
   <p>3σ는 특징 하나를 감시하는 상황에 맞춘 값입니다. 특징이 수백 개인 상황을 위해 정해진 숫자가 아닙니다. 그래서 같은 3σ를 590개에 그대로 쓰면 이 실험실처럼 어긋납니다.</p>
 </div>
 
@@ -289,7 +289,7 @@ table.mt.num td:last-child{text-align:center}
 <h2><span class="no">6</span>현장에서 환산하면</h2>
 <p>이 분석을 현장에 쓰면 무엇이 얼마나 줄고 무엇이 늘까요? 위 가상 데이터에서 잰 실측 값(특징 590개, 3σ 대 본페로니 한계, 이상 5σ)을 하루 검사 장수에 곱해 보겠습니다. 이 상자의 값은 5절 슬라이더와 무관하게 위 기준 설정으로 고정되어 있습니다. 건수와 시간으로 바꾸는 식은 그대로 가져가도 되지만, 검출률은 이 가상 자료의 값이므로 보고서에 쓰려면 8절의 코드에 내 라인의 기준 유리와 이상 유리를 넣어 다시 재야 합니다. 여기서 움직이는 것은 현장 쪽 숫자 세 개입니다.</p>
 <div class="lab">
-  <div class="labtitle">성과 환산 상자 — 줄어드는 헛알람 건수와 정지 시간, 늘어나는 놓침</div>
+  <div class="labtitle">성과 환산 상자 — 줄어드는 오경보 건수와 정지 시간, 늘어나는 놓침</div>
   <div class="ctrl"><label for="cG">하루 검사 유리 수</label><input type="range" id="cG" min="50" max="600" step="10" value="200"><output id="cGo"></output></div>
   <div class="ctrl"><label for="cT">인터락 한 건당 확인 시간 (분)</label><input type="range" id="cT" min="5" max="60" step="5" value="15"><output id="cTo"></output></div>
   <div class="ctrl"><label for="cA">하루에 섞여 있는 이상 유리 수 (가정)</label><input type="range" id="cA" min="0" max="10" step="1" value="2"><output id="cAo"></output></div>
@@ -297,18 +297,18 @@ table.mt.num td:last-child{text-align:center}
   <div class="state" id="cState"></div>
   <div class="tbwrap"><table id="tabC" class="mt num"></table></div>
   <div class="concl" id="conclC"></div>
-  <p class="note">하루 검사 유리 수의 기본값 200장과 이상 유리 수는 가정입니다. 이상 유리를 잡는 비율은 겨우 10장에서 얻은 값이라 거칠게 읽어야 합니다. 회사 데이터에서는 같은 식에 <b>헛알람 한 건의 손실 금액</b>(확인 인력, 대기 시간)과 <b>놓친 이상 한 장의 손실 금액</b>을 넣어 금액으로 바꾸십시오.</p>
+  <p class="note">하루 검사 유리 수의 기본값 200장과 이상 유리 수는 가정입니다. 이상 유리를 잡는 비율은 겨우 10장에서 얻은 값이라 거칠게 읽어야 합니다. 회사 데이터에서는 같은 식에 <b>오경보 한 건의 손실 금액</b>(확인 인력, 대기 시간)과 <b>놓친 이상 한 장의 손실 금액</b>을 넣어 금액으로 바꾸십시오.</p>
 </div>
 
 <!-- ===================== 7 ===================== -->
-<h2><span class="no">7</span>착지 — 590개에 3σ</h2>
+<h2><span class="no">7</span>마무리 — 590개에 3σ</h2>
 <p>1절의 물음으로 돌아가겠습니다. 정상 유리 500장 가운데 인터락이 걸리는 유리는 몇 장이었습니까?</p>
 <div class="concl" id="landing"></div>
-<p>0201이 남긴 &ldquo;590개 각각에 3σ 선을 그으면 어떤 일이 생길까요?&rdquo;에 대한 답이 바로 이 숫자입니다. 한 특징의 0.27%는 작지만, 검사가 590번 쌓이면 정상 유리의 대부분이 걸립니다. 보정은 이 헛알람을 거의 지우지만 그만큼 진짜 이상을 놓칩니다. 처방은 세 방향입니다.</p>
+<p>0201이 남긴 &ldquo;590개 각각에 3σ 선을 그으면 어떤 일이 생길까요?&rdquo;에 대한 답이 바로 이 숫자입니다. 한 특징의 0.27%는 작지만, 검사가 590번 쌓이면 정상 유리의 대부분이 걸립니다. 보정은 이 오경보를 거의 지우지만 그만큼 진짜 이상을 놓칩니다. 처방은 세 방향입니다.</p>
 <ol>
   <li><b>특징을 거꾸로 고릅니다.</b> 잡고 싶은 이상에서 출발해 필요한 특징만 남깁니다(0201). 0210 에서 직접 해 봅니다.</li>
   <li><b>검사 수만큼 보정합니다.</b> 본페로니 한계는 간단하고, 특징이 독립이면 시닥 한계가 정확합니다(이번 실험실).</li>
-  <li><b>남은 놓침은 한계 하나가 아니라 비용으로 고릅니다.</b> 헛알람 한 건과 놓침 한 장의 값이 다르기 때문입니다. 이 선택은 0205에서 비용 함수로 다룹니다.</li>
+  <li><b>남은 놓침은 한계 하나가 아니라 비용으로 고릅니다.</b> 오경보 한 건과 놓침 한 장의 값이 다르기 때문입니다. 이 선택은 0205에서 비용 함수로 다룹니다.</li>
 </ol>
 
 <!-- ===================== 8 ===================== -->
@@ -325,11 +325,11 @@ FEATS = [c for c in df.columns if c not in ("glass_id", "group")]
 X_ref = df[df.group == "ref"][FEATS].to_numpy()        # 한계를 긋는 기준 유리
 X_nor = df[df.group == "normal"][FEATS].to_numpy()     # 이상 없음이 확인된 유리
 X_ano = df[df.group == "anomaly"][FEATS].to_numpy()    # 특징 하나가 옮겨 간 유리
-FAMILY_ALPHA = 0.0027                                  # 3σ 한 개의 헛알람 확률과 같은 수준
+FAMILY_ALPHA = 0.0027                                  # 3σ 한 개의 오경보 확률과 같은 수준
 
 
 def fwer(alpha, m):
-    """특징 m개가 서로 독립일 때, 하나라도 헛알람이 날 확률."""
+    """특징 m개가 서로 독립일 때, 하나라도 오경보가 날 확률."""
     return 1 - (1 - alpha) ** m
 
 
@@ -349,8 +349,8 @@ def alarm_audit(X_ref, X_new, k):
     hit = z &gt; k
     return {"per_feature": hit.sum(axis=0),     # 특징별 알람 수
             "per_glass": hit.sum(axis=1),       # 유리별 알람 수
-            "single_rate": hit.mean(),          # 칸 하나의 헛알람 비율
-            "fwer": hit.any(axis=1).mean(),     # 유리 단위 헛알람 비율
+            "single_rate": hit.mean(),          # 칸 하나의 오경보 비율
+            "fwer": hit.any(axis=1).mean(),     # 유리 단위 오경보 비율
             "z": z}
 
 
@@ -367,7 +367,7 @@ cols = [o["col"] for o in json.load(open("agentlab/data/csv/truth.json"))["S6"][
 z_ano = np.abs((X_ano - X_ref.mean(axis=0)) / X_ref.std(axis=0, ddof=1))
 print(f"특징 {m}개 · 정상 {len(X_nor)}장 · 이상 {len(X_ano)}장")
 print(f"단일 특징 알파(3σ)          = {alpha:.5f}")
-print(f"단일 특징 실측 헛알람률     = {a3['single_rate']:.5f}")
+print(f"단일 특징 실측 오경보률     = {a3['single_rate']:.5f}")
 print(f"독립 가정 공식 FWER         = {fwer(alpha, m):.3f}")
 print(f"3σ 실측 FWER                = {a3['fwer']:.3f}  ({int((a3['per_glass'] &gt; 0).sum())}/{len(X_nor)}장)")
 print(f"본페로니 k = {kb:.3f} · 시닥 k = {ks:.3f}")
@@ -379,10 +379,10 @@ print(f"이상 {len(cols)}장 중 잡은 수      3σ {caught(z_ano, cols, 3.0)}
 <!-- ===================== 보고서·기록·도구 ===================== -->
 <h2><span class="no">9</span>보고서 양식과 앞으로의 기록</h2>
 <div class="report">
-  <h3>인터락 헛알람 점검 보고서</h3>
+  <h3>인터락 오경보 점검 보고서</h3>
   <dl>
     <dt>무엇을</dt><dd>특징 <span id="rp_m"></span>개(센서 118 × 특징 5)에 3σ 관리선을 긋고, 이상 없음이 확인된 유리 500장에 대 보았습니다.</dd>
-    <dt>현재 한계의 실측 헛알람률(유리 단위)</dt><dd id="rp_cur"></dd>
+    <dt>현재 한계의 실측 오경보률(유리 단위)</dt><dd id="rp_cur"></dd>
     <dt>보정 한계 제안</dt><dd id="rp_prop"></dd>
     <dt>늘어나는 놓침 추정</dt><dd id="rp_miss"></dd>
     <dt>권고</dt><dd>특징을 이상 종류에서 거꾸로 골라 <i>m</i>을 먼저 줄이고, 남은 특징에는 보정 한계를 적용합니다. 놓침이 늘어나는 이상 종류는 별도의 전용 특징·전용 한계로 지킵니다.</dd>
@@ -394,7 +394,7 @@ print(f"이상 {len(cols)}장 중 잡은 수      3σ {caught(z_ano, cols, 3.0)}
     <p class="note">에이전트가 이 점검을 자동으로 하려면 현장에서 아래를 남겨야 합니다.</p>
     <ul style="margin:.3rem 0 0 1.1rem;padding:0">
       <li>인터락마다 걸린 특징 이름·값·한계</li>
-      <li>사후 판정: 진짜 이상인지 헛알람인지의 라벨</li>
+      <li>사후 판정: 진짜 이상인지 오경보인지의 라벨</li>
       <li>특징을 뽑은 센서와 스텝, 한계를 긋는 데 쓴 기준 유리의 기간</li>
       <li>유리 ID, 챔버, 마스크 세트, 턴 — 데이터를 잇는 키</li>
     </ul>
@@ -403,7 +403,7 @@ print(f"이상 {len(cols)}장 중 잡은 수      3σ {caught(z_ano, cols, 3.0)}
     <h3 style="margin-top:0">에이전트 도구 상자</h3>
     <p class="note">이 실험실이 남기는 검증된 함수입니다.</p>
     <ul style="margin:.3rem 0 0 1.1rem;padding:0">
-      <li><code>fwer(alpha, m)</code> — 독립일 때 하나라도 헛알람이 날 확률</li>
+      <li><code>fwer(alpha, m)</code> — 독립일 때 하나라도 오경보가 날 확률</li>
       <li><code>bonferroni_k(m, family_alpha)</code> — 본페로니 한계 <i>k</i></li>
       <li><code>sidak_k(m, family_alpha)</code> — 시닥 한계 <i>k</i></li>
       <li><code>alarm_audit(X_ref, X_new, k)</code> — 특징별·유리별 알람 수와 실측 FWER</li>
@@ -550,9 +550,9 @@ function updB(){
   $('kBo').textContent=fmt(kV,3);$('mBo').textContent=mB+'개';$('dBo').textContent=fmt(dB,1)+'σ';
   var r=readB();
   var h='<tr><th>지표</th><th>값</th><th>무엇인가</th></tr>';
-  h+='<tr><td class="rowh">한 특징의 헛알람 확률 α (이론)</td><td>'+fmtP(r.a)+'</td><td>정상 분포가 선 밖에 놓인 넓이 (붉은 면적)</td></tr>';
-  h+='<tr><td class="rowh">한 특징의 헛알람률 (실측)</td><td>'+fmtP(r.sr)+'</td><td>정상 500장 × '+mB+'칸 중 넘은 비율</td></tr>';
-  h+='<tr><td class="rowh">유리 한 장의 헛알람 확률 (독립 가정 식)</td><td>'+fmt(r.f,3)+'</td><td>1 − (1 − α)<sup>'+mB+'</sup></td></tr>';
+  h+='<tr><td class="rowh">한 특징의 오경보 확률 α (이론)</td><td>'+fmtP(r.a)+'</td><td>정상 분포가 선 밖에 놓인 넓이 (붉은 면적)</td></tr>';
+  h+='<tr><td class="rowh">한 특징의 오경보률 (실측)</td><td>'+fmtP(r.sr)+'</td><td>정상 500장 × '+mB+'칸 중 넘은 비율</td></tr>';
+  h+='<tr><td class="rowh">유리 한 장의 오경보 확률 (독립 가정 식)</td><td>'+fmt(r.f,3)+'</td><td>1 − (1 − α)<sup>'+mB+'</sup></td></tr>';
   h+='<tr><td class="rowh">걸린 정상 유리 (실측)</td><td><b>'+r.gl+' / 500</b> ('+fmt(r.gl/N,3)+')</td><td>어느 한 특징이라도 넘은 유리 = 실측 FWER</td></tr>';
   h+='<tr><td class="rowh">한 특징의 이상 검출률 (이론)</td><td>'+fmt(r.det,3)+'</td><td>이상 분포가 선 밖에 놓인 넓이 (1 − β)</td></tr>';
   h+='<tr><td class="rowh">잡은 이상 유리 (실측)</td><td><b>'+r.cg+' / '+NA+'</b></td><td>옮겨 간 특징이 선 밖에 나간 유리</td></tr>';
@@ -585,7 +585,7 @@ function updC(){
   var f3=G3/N,fB=GB/N,n3=cg*f3,nB=cg*fB,red=n3-nB,hrs=red*ct/60;
   var m3=NA-C3,mBn=NA-CB,dm=(mBn-m3)/NA,extra=ca*dm;
   var h='<tr><th></th><th>3σ 관리선</th><th>본페로니 한계 (<i>k</i> = '+fmt(KB,3)+')</th><th>차이</th></tr>';
-  h+='<tr><td class="rowh">정상 유리의 실측 헛알람률</td><td>'+fmt(f3,3)+'</td><td>'+fmt(fB,3)+'</td><td>'+fmt(f3-fB,3)+' 감소</td></tr>';
+  h+='<tr><td class="rowh">정상 유리의 실측 오경보률</td><td>'+fmt(f3,3)+'</td><td>'+fmt(fB,3)+'</td><td>'+fmt(f3-fB,3)+' 감소</td></tr>';
   h+='<tr><td class="rowh">하루 가성 인터락 건수 (유리 '+cg+'장)</td><td>'+fmt(n3,1)+'건</td><td>'+fmt(nB,1)+'건</td><td><b>'+fmt(red,1)+'건 감소</b></td></tr>';
   h+='<tr><td class="rowh">하루 확인에 드는 시간 (건당 '+ct+'분)</td><td>'+fmt(n3*ct/60,1)+'시간</td><td>'+fmt(nB*ct/60,1)+'시간</td><td><b>'+fmt(hrs,1)+'시간 감소</b></td></tr>';
   h+='<tr><td class="rowh">진짜 이상 10장 중 놓친 수 (이상 5σ)</td><td>'+m3+'장</td><td>'+mBn+'장</td><td><b>'+(mBn-m3)+'장 증가</b></td></tr>';
@@ -595,7 +595,7 @@ function updC(){
   if(cg===200&&ct===15&&ca===2){st.className='state';st.textContent='지금 이 값이 기본 설정입니다. 하루 200장, 건당 15분, 이상 2장.';}
   else{st.className='state moved';st.textContent='지금은 현장 숫자를 옮겨 놓은 가정입니다.';}
   var cc;
-  if(extra>0){var be=red/extra;cc='<b>해석.</b> 하루 가성 인터락이 <b>'+fmt(red,1)+'건</b>(확인 시간 <b>'+fmt(hrs,1)+'시간</b>) 줄고, 대신 이상 유리 <b>약 '+fmt(extra,2)+'장</b>을 더 놓칩니다. 놓친 이상 한 장의 손실이 헛알람 한 건 비용의 <b>'+fmt(be,0)+'배</b>보다 작으면 본페로니 한계가 이득이고, 그보다 크면 3σ를 유지하거나 다른 방법을 찾아야 합니다.';}
+  if(extra>0){var be=red/extra;cc='<b>해석.</b> 하루 가성 인터락이 <b>'+fmt(red,1)+'건</b>(확인 시간 <b>'+fmt(hrs,1)+'시간</b>) 줄고, 대신 이상 유리 <b>약 '+fmt(extra,2)+'장</b>을 더 놓칩니다. 놓친 이상 한 장의 손실이 오경보 한 건 비용의 <b>'+fmt(be,0)+'배</b>보다 작으면 본페로니 한계가 이득이고, 그보다 크면 3σ를 유지하거나 다른 방법을 찾아야 합니다.';}
   else cc='<b>해석.</b> 하루 가성 인터락이 <b>'+fmt(red,1)+'건</b>(확인 시간 <b>'+fmt(hrs,1)+'시간</b>) 줄고, 이 설정에서는 추가로 놓치는 이상이 없습니다.';
   $('conclC').innerHTML=cc;
 }
@@ -621,7 +621,7 @@ $('guessBtn').addEventListener('click',function(){
   var ch=cellsHit(M,3)/(N*M);
   var o='특징 '+M+'개 · 정상 '+N+'장 · 이상 '+NA+'장\n'
    +'단일 특징 알파(3σ)          = '+fmt(A3,5)+'\n'
-   +'단일 특징 실측 헛알람률     = '+fmt(ch,5)+'\n'
+   +'단일 특징 실측 오경보률     = '+fmt(ch,5)+'\n'
    +'독립 가정 공식 FWER         = '+fmt(FIND,3)+'\n'
    +'3σ 실측 FWER                = '+fmt(G3/N,3)+'  ('+G3+'/'+N+'장)\n'
    +'본페로니 k = '+fmt(KB,3)+' · 시닥 k = '+fmt(KS,3)+'\n'

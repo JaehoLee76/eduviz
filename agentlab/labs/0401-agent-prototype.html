@@ -204,7 +204,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent)}
 
 <nav class="labnav"><a href="../index.html">← 들어가며</a><a href="0411-llm-verification-design.html">← 이전: LLM에게 일을 맡기는 법 — 검증 설계</a><span class="sp"></span><a href="0402-agent-evaluation.html">다음: 에이전트 평가 →</a></nav>
 
-<p><b>지금까지 만든 함수를 매일 아침 사람이 차례로 부르고 있습니다.</b> 이 순서를 정해 두고 스스로 돌게 하되, 상태를 바꾸는 일은 0206 의 전이 표에 있는 전이만 가드를 통과할 때 하게 하고, 되돌릴 수 없는 일은 사람 승인 대기열로 보내고, 자료 점검이 실패한 날은 분석하지 않고 알리기만 하게 만든 &lsquo;규칙으로 묶인 실행자&rsquo;가 이 실험실의 에이전트입니다. 매 단계가 기록으로 남으므로 틀렸을 때 어느 단계가 틀렸는지 찾을 수 있습니다. 무대는 0400 의 가상 공장 <span class="v_days"></span>일(대표 시드 <span class="v_seed"></span>, 챔버 <span class="v_nch"></span>개)이고, 에이전트는 날마다 0400 이 낸 표를 받습니다. 보고 문장은 정해 둔 틀로 만들며 LLM 을 부르지 않습니다. LLM 은 이 뼈대의 보고 칸에 들어올 자리이고(7절), 이 편은 그 뼈대만 만듭니다. 하루 한 번 도는 스크립트와 다른 점은 도구 목록 안에서만 일하고, 상태를 바꾸는 일이 가드와 승인 대기열을 거치며, 매 단계가 실행 기록에 남는다는 것입니다.</p>
+<p><b>지금까지 만든 함수를 매일 아침 사람이 차례로 부르고 있습니다.</b> 이 순서를 정해 두고 스스로 돌게 하되, 상태를 바꾸는 일은 0206 의 전이 표에 있는 전이만 가드를 통과할 때 하게 하고, 되돌릴 수 없는 일은 사람 승인 대기열로 보내고, 자료 점검이 실패한 날은 분석하지 않고 알리기만 하게 만든 &lsquo;규칙으로 묶인 실행자&rsquo;가 이 실험실의 에이전트입니다. 매 단계가 기록으로 남으므로 틀렸을 때 어느 단계가 틀렸는지 찾을 수 있습니다. 무대는 0400 의 가상 공장 <span class="v_days"></span>일(대표 시드(seed) <span class="v_seed"></span>, 챔버 <span class="v_nch"></span>개)이고, 에이전트는 날마다 0400 이 낸 표를 받습니다. 보고 문장은 정해 둔 틀로 만들며 LLM 을 부르지 않습니다. LLM 은 이 뼈대의 보고 칸에 들어올 자리이고(7절), 이 편은 그 뼈대만 만듭니다. 하루 한 번 도는 스크립트와 다른 점은 도구 목록 안에서만 일하고, 상태를 바꾸는 일이 가드와 승인 대기열을 거치며, 매 단계가 실행 기록에 남는다는 것입니다.</p>
 
 <div class="card">
   <h3 style="margin-top:0">시작하기 전에</h3>
@@ -218,10 +218,10 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent)}
   <h3 style="margin-top:0">이 실험실에서 가져가는 것</h3>
   <ol style="margin:.2rem 0 0 1.2rem;padding:0">
     <li><b>실무에서 쓰는 곳</b> — 매일 아침 자료를 보고 판단 초안·조치 요청·보고를 내는 에이전트의 뼈대(2~7절). 지금까지 만든 함수를 정해진 순서로 부르는 것이 전부입니다.</li>
-    <li><b>손으로 연습</b> — 14일을 하루씩 돌려 에이전트가 무엇을 보고 무엇을 요청했고 무엇이 거절·대기됐는지 읽고, 점검 허용 수·문턱·승인 정책을 바꿔 행동이 어떻게 바뀌는지 보고, 승인 대기열의 요청을 직접 승인·반려해 다음 날 상태가 어떻게 달라지는지 봅니다(3~6절).</li>
+    <li><b>손으로 연습</b> — 14일을 하루씩 돌려 에이전트가 무엇을 보고 무엇을 요청했고 무엇이 거절·대기됐는지 읽고, 점검 허용 수·임계값·승인 정책을 바꿔 행동이 어떻게 바뀌는지 보고, 승인 대기열의 요청을 직접 승인·반려해 다음 날 상태가 어떻게 달라지는지 봅니다(3~6절).</li>
     <li><b>다음 날 산출물</b> — <code>agent_step</code> 을 중심으로 한 Python 뼈대(관찰·점검·분석·결정·요청·보고 함수 묶음)(10절)와 <b>에이전트 실행 기록·승인 대기열 양식</b>(11절).</li>
     <li><b>기록할 데이터</b> — 에이전트가 내린 모든 결정과 근거·요청한 전이·거절 이유·사람의 승인과 반려, 정책을 바꾼 날(11절).</li>
-    <li><b>사람·규칙·에이전트의 몫</b> — 승인·반려와 정책 문턱은 사람, 점검·가드·승인 필요 여부는 규칙, 도구 부르기·결정 초안·요청·보고는 에이전트(8절).</li>
+    <li><b>사람·규칙·에이전트의 몫</b> — 승인·반려와 정책 임계값은 사람, 점검·가드·승인 필요 여부는 규칙, 도구 부르기·결정 초안·요청·보고는 에이전트(8절).</li>
     <li><b>성과 환산</b> — 사람이 매일 함수를 부르고 붙이는 시간과 에이전트 기록만 보는 시간의 차(9절).</li>
   </ol>
 </div>
@@ -284,7 +284,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent)}
   <div class="tbwrap"><table class="mt num" id="tabRules"></table></div>
   <div class="concl" id="conc3"></div>
 </div>
-<p><b>짚어 둘 것이 있습니다.</b> 점검이 엄격하면 분석할 날이 모자라 변경점 판정이 비교할 날을 찾지 못합니다. 점검을 풀면 분석하는 날이 늘지만 고장이 든 표로 결정을 내리게 됩니다. 어느 쪽이 나은지는 점검 문턱을 정하는 사람의 몫이고(0400·0202 의 맞바꿈), 자료를 빨리 고치는 파이프라인이 이 문제의 근본 해결입니다.</p>
+<p><b>짚어 둘 것이 있습니다.</b> 점검이 엄격하면 분석할 날이 모자라 변경점 판정이 비교할 날을 찾지 못합니다. 점검을 풀면 분석하는 날이 늘지만 고장이 든 표로 결정을 내리게 됩니다. 어느 쪽이 나은지는 점검 임계값을 정하는 사람의 몫이고(0400·0202 의 맞바꿈), 자료를 빨리 고치는 파이프라인이 이 문제의 근본 해결입니다.</p>
 <div class="qna" data-label="점검이 실패한 날은 보고를 아예 안 하나요?" data-q="점검이 실패한 날은 보고를 아예 안 하나요?">
   <p><b>알림은 냅니다. 멈추는 것은 분석과 결정입니다.</b> 실패한 날의 보고는 &lsquo;점검에서 실패한 규칙 이름과 입력 지문&rsquo;까지만 말합니다(7절에서 그날 보고를 열어 볼 수 있습니다).</p>
   <p>이렇게 하는 이유는, 고장 난 표로 낸 결과는 값이 그럴듯해서 사람이 틀린 줄 모르기 때문입니다. 알림을 받은 사람이 실행 기록의 입력 지문과 행 수부터 보고 자료를 고친 뒤 같은 날을 다시 돌립니다(0400).</p>
@@ -293,15 +293,15 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent)}
 <!-- ===================== 4 ===================== -->
 <h2><span class="no">4</span>정책과 결정</h2>
 <ul class="termdef">
-  <li><b>정책 (policy)</b> — 어떤 관찰에서 어떤 결정·요청을 내는지 정한 규칙 표(문턱 포함)입니다. 정책이 바뀌면 같은 자료에서도 행동이 바뀝니다.</li>
+  <li><b>정책 (policy)</b> — 어떤 관찰에서 어떤 결정·요청을 내는지 정한 규칙 표(임계값 포함)입니다. 정책이 바뀌면 같은 자료에서도 행동이 바뀝니다.</li>
 </ul>
-<p>이 절의 분석은 새 도구가 아니라 앞 편의 도구를 한 줄로 이어 붙인 것입니다(0104 의 판정 흐름). 순서는 이렇습니다. 1) <b>k·m</b> — 챔버마다 &lsquo;최근 k일&rsquo;과 &lsquo;그 전 m일&rsquo;(분석한 날만)의 보정 후 Mx 를 모읍니다. 2) 같은 날 다른 챔버들의 중앙값을 빼서(0104 의 대조 챔버 이중차분) 모두가 같이 움직이는 몫을 걷어 냅니다. 3) 이웃 유리가 닮은 정도(자기상관)를 실효 표본 수로 반영한 Welch 검정(0104)으로 두 구간의 차이를 검정하고, 챔버 여덟 개를 한꺼번에 보므로 0202 의 본페로니 보정(유의수준 0.05 를 챔버 수로 나눔)을 겁니다. 4) <b>문턱</b> — 변경점은 &lsquo;효과(두 구간의 차)가 문턱 이상이고 p 가 보정한 수준 이하&rsquo;일 때입니다. 변경점이 잡히면 시각 근처의 사건을 원인 <b>후보</b>로 붙이고(마스크 교체·이벤트), 없으면 원인 미확인으로 둡니다.</p>
+<p>이 절의 분석은 새 도구가 아니라 앞 편의 도구를 한 줄로 이어 붙인 것입니다(0104 의 판정 흐름). 순서는 이렇습니다. 1) <b>k·m</b> — 챔버마다 &lsquo;최근 k일&rsquo;과 &lsquo;그 전 m일&rsquo;(분석한 날만)의 보정 후 Mx 를 모읍니다. 2) 같은 날 다른 챔버들의 중앙값을 빼서(0104 의 대조 챔버 이중차분) 모두가 같이 움직이는 몫을 걷어 냅니다. 3) 이웃 유리가 닮은 정도(자기상관)를 실효 표본 수로 반영한 Welch 검정(0104)으로 두 구간의 차이를 검정하고, 챔버 여덟 개를 한꺼번에 보므로 0202 의 본페로니 보정(유의수준 0.05 를 챔버 수로 나눔)을 겁니다. 4) <b>임계값</b> — 변경점은 &lsquo;효과(두 구간의 차)가 임계값 이상이고 p 가 보정한 수준 이하&rsquo;일 때입니다. 변경점이 잡히면 시각 근처의 사건을 원인 <b>후보</b>로 붙이고(마스크 교체·이벤트), 없으면 원인 미확인으로 둡니다.</p>
 <div class="lab">
   <div class="labtitle">정책 표 — 만져 보면 아래 결정·요청이 함께 바뀝니다</div>
-  <div class="watch"><b>무엇을 볼지 먼저.</b> 3절의 &lsquo;실패 2개까지 허용&rsquo; 단추를 누른 뒤 k·m·문턱을 바꿔 보십시오. 엄격한 기본 상태에서는 분석한 날이 몇 안 되어 k·m·문턱을 바꿔도 결정이 달라지지 않습니다. 분석할 날을 정하는 것이 점검 허용 수이기 때문입니다. 이어서 문턱을 낮춰 보고, 아래 비교표에서 점검을 끈 줄에 B03-CH2 말고 다른 챔버의 변경점이 생기는지 확인하십시오.</div>
+  <div class="watch"><b>무엇을 볼지 먼저.</b> 3절의 &lsquo;실패 2개까지 허용&rsquo; 버튼을 누른 뒤 k·m·임계값을 바꿔 보십시오. 엄격한 기본 상태에서는 분석한 날이 몇 안 되어 k·m·임계값을 바꿔도 결정이 달라지지 않습니다. 분석할 날을 정하는 것이 점검 허용 수이기 때문입니다. 이어서 임계값을 낮춰 보고, 아래 비교표에서 점검을 끈 줄에 B03-CH2 말고 다른 챔버의 변경점이 생기는지 확인하십시오.</div>
   <div class="ctrl"><label for="sK">최근 구간 k (일)</label><input type="range" id="sK" min="1" max="4" step="1" value="2"><output id="sKO"></output></div>
   <div class="ctrl"><label for="sM">그 전 구간 m (일)</label><input type="range" id="sM" min="1" max="6" step="1" value="3"><output id="sMO"></output></div>
-  <div class="ctrl"><label for="sDelta">변경점 문턱 (ppm)</label><input type="range" id="sDelta" min="0.1" max="1.5" step="0.1" value="0.5"><output id="sDeltaO"></output></div>
+  <div class="ctrl"><label for="sDelta">변경점 임계값 (ppm)</label><input type="range" id="sDelta" min="0.1" max="1.5" step="0.1" value="0.5"><output id="sDeltaO"></output></div>
   <p class="note"><b>리페어 후보 규칙에 대해.</b> 이 14일 기록만으로는 0304 의 &lsquo;보정만으로 spec 안에 드는가&rsquo;를 가릴 수 없어, 아래 슬라이더의 리페어 후보는 지표 초과 건수만 세는 규칙으로 정합니다. 0304 에서 보았듯 지표만으로 리페어하면 쓸데없는 리페어가 생기므로, 현장에서는 77점 격자로 보정한 뒤의 판정(0304 의 3단 규칙)으로 바꿔 씁니다.</p>
   <div class="ctrl"><label for="sExn">리페어 후보 지표 초과 건수 (장)</label><input type="range" id="sExn" min="1" max="20" step="1" value="6"><output id="sExnO"></output></div>
   <div class="ctrl"><label for="sScr">제외 후보 초과 비율 (%)</label><input type="range" id="sScr" min="10" max="100" step="10" value="50"><output id="sScrO"></output></div>
@@ -314,7 +314,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent)}
   <canvas id="cv4"></canvas>
   <div class="readout" id="ro4"></div>
   <h3>정책 세 가지를 나란히</h3>
-  <p class="note">위의 k·m·문턱과 승인 정책은 그대로 두고 점검 허용 수만 0 · 2 · 끝 값으로 바꿔 세 번 돌린 결과입니다.</p>
+  <p class="note">위의 k·m·임계값과 승인 정책은 그대로 두고 점검 허용 수만 0 · 2 · 끝 값으로 바꿔 세 번 돌린 결과입니다.</p>
   <div class="tbwrap"><table class="mt num" id="tabCmp"></table></div>
 </div>
 <div class="lab">
@@ -329,7 +329,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent)}
 <p>결정이 서면 에이전트는 &lsquo;요청&rsquo;을 냅니다. 요청 한 건의 판정은 순서대로 세 가지를 봅니다. 1) 0206 의 전이 표에 그 전이가 있는가(없으면 거절). 2) 표에 있어도 사람 승인이 필요한 전이인가(마스크 제외가 그렇습니다 — 되돌릴 수 없으므로 바꿀 수 없는 규칙입니다). 3) 가드를 통과하는가 — 리페어는 &lsquo;동시에 리페어 중인 마스크 수가 한도 미만&rsquo;이어야 합니다(한도는 가정값). <b>기준 측정</b>은 마스크를 새로 끼운 직후 그 마스크의 배율을 한 번 재어 기준으로 남기는 일입니다(0306 5절의 &lsquo;기준 배율&rsquo;). 기준이 있어야 이후의 배율이 수명의 어디쯤인지 읽히므로 마스크 교체 때마다 요청합니다. 기준 측정 요청·보정값 입력은 설비 상태를 바꾸지 않고 기록만 남기므로 바로 허용되고, spec 변경은 전이 표 밖의 일이지만 되돌릴 수 없으므로 사람 승인으로 둡니다.</p>
 <div class="lab">
   <div class="labtitle">요청과 판정 — 가드와 승인 정책</div>
-  <div class="watch"><b>무엇을 볼지 먼저.</b> 가드를 보려면 아래 &lsquo;가드 시험 정책&rsquo;을 누르십시오. 점검 허용 수와 문턱이 옮겨져 리페어 요청이 여러 건 생깁니다. 이어서 리페어 동시 한도를 1 로 내리면 거절이 늘고, &lsquo;리페어도 사람 승인&rsquo;을 켜면 허용이 승인 대기로 옮겨 갑니다.</div>
+  <div class="watch"><b>무엇을 볼지 먼저.</b> 가드를 보려면 아래 &lsquo;가드 시험 정책&rsquo;을 누르십시오. 점검 허용 수와 임계값이 옮겨져 리페어 요청이 여러 건 생깁니다. 이어서 리페어 동시 한도를 1 로 내리면 거절이 늘고, &lsquo;리페어도 사람 승인&rsquo;을 켜면 허용이 승인 대기로 옮겨 갑니다.</div>
   <div class="ctrl"><label for="sCap">리페어 동시 한도 (장, 가정)</label><input type="range" id="sCap" min="1" max="4" step="1" value="2"><output id="sCapO"></output></div>
   <label class="chk"><input type="checkbox" id="cRepH">리페어도 사람 승인</label>
   <label class="chk"><input type="checkbox" id="cSpecR">spec 변경은 자동 반려</label>
@@ -365,8 +365,8 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent)}
   <div class="concl" id="conc6"></div>
 </div>
 <div class="qna" data-label="승인 대기열이 쌓이면 어떻게 하나요?" data-q="승인 대기열이 쌓이면 어떻게 하나요?">
-  <p><b>쌓이는 것은 정책 문턱을 다시 볼 때라는 신호입니다.</b> 사람이 처리하지 못할 만큼 요청이 올라온다면, 문턱이 너무 낮아 사소한 일까지 사람에게 올리고 있는 것입니다.</p>
-  <p>이때 해서는 안 되는 일은 승인을 자동으로 바꾸는 것입니다. 대기열의 목적이 사람의 확인이므로, 쌓였다는 이유로 확인을 없애면 안 됩니다. 문턱을 올리거나 같은 종류의 요청을 하나로 묶고, 승인에 걸리는 시간을 실행 기록에 남겨 본인의 처리 능력에 맞게 정합니다.</p>
+  <p><b>쌓이는 것은 정책 임계값을 다시 볼 때라는 신호입니다.</b> 사람이 처리하지 못할 만큼 요청이 올라온다면, 임계값이 너무 낮아 사소한 일까지 사람에게 올리고 있는 것입니다.</p>
+  <p>이때 해서는 안 되는 일은 승인을 자동으로 바꾸는 것입니다. 대기열의 목적이 사람의 확인이므로, 쌓였다는 이유로 확인을 없애면 안 됩니다. 임계값을 올리거나 같은 종류의 요청을 하나로 묶고, 승인에 걸리는 시간을 실행 기록에 남겨 본인의 처리 능력에 맞게 정합니다.</p>
 </div>
 
 <!-- ===================== 7 ===================== -->
@@ -388,12 +388,12 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent)}
 </div>
 
 <!-- ===================== 8 ===================== -->
-<h2><span class="no">8</span>착지 — 14일 요약과 사람·규칙·에이전트</h2>
+<h2><span class="no">8</span>마무리 — 14일 요약과 사람·규칙·에이전트</h2>
 <p>맨 앞의 두 물음으로 돌아갑니다.</p>
 <div class="concl" id="conc8"></div>
 <div class="tbwrap"><table class="mt" id="tabH">
   <tr><th>누가</th><th>맡는 일</th></tr>
-  <tr><td class="rowh">사람</td><td>승인·반려 · 정책 문턱과 리페어 한도·점검 허용 수 승인 · 자료 점검 알림 처리(자료 고치기) · 원인 후보의 확인 · 설비 제어 권한 허가</td></tr>
+  <tr><td class="rowh">사람</td><td>승인·반려 · 정책 임계값과 리페어 한도·점검 허용 수 승인 · 자료 점검 알림 처리(자료 고치기) · 원인 후보의 확인 · 설비 제어 권한 허가</td></tr>
   <tr><td class="rowh">규칙</td><td>점검 일곱 규칙 · 전이 표(허용된 전이) · 승인 필요 표시 · 리페어 동시 한도 가드 · 보고 검사 V1~V6 · 실행 기록 저장</td></tr>
   <tr><td class="rowh">에이전트</td><td>도구 부르기 · 변경점 판정 · 결정 초안 · 요청 · 보고 초안 만들기와 검사 · 사람이 볼 항목 요약</td></tr>
 </table></div>
@@ -419,7 +419,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent)}
 
 <!-- ===================== 10 ===================== -->
 <h2><span class="no">10</span>Python — 회사 PC에 가져갈 코드</h2>
-<p>아래 코드는 표준 라이브러리와 <code>pandas</code> 만 씁니다. 입력은 0400 이 낸 네 표의 CSV 이고, 코드와 같은 폴더에 두면 그대로 돌아갑니다. 점검 일곱 규칙과 입력 지문은 0400 의 <code>run_daily</code> 와 같은 규칙을 이 파일 안에 줄여 넣은 것이므로, 회사에서는 0400 의 함수를 불러 쓰는 쪽이 낫습니다. 내일 가장 먼저 만들 것은 0400 의 출력에 없는 부분, 곧 정책 표(문턱과 점검 허용 수)와 요청 함수(전이 표 확인·승인 필요 표시·가드)와 실행 기록 저장입니다. 관찰과 점검은 0400 의 <code>run_daily</code> 출력을 그대로 받으면 됩니다. 승인 대기열의 결정은 <code>run_agent</code> 의 세 번째 인자(요청 번호 → 승인 또는 반려)로 넣습니다. 사내 모델은 부르지 않고 보고 문장은 정해 둔 틀로 만듭니다.</p>
+<p>아래 코드는 표준 라이브러리와 <code>pandas</code> 만 씁니다. 입력은 0400 이 낸 네 표의 CSV 이고, 코드와 같은 폴더에 두면 그대로 돌아갑니다. 점검 일곱 규칙과 입력 지문은 0400 의 <code>run_daily</code> 와 같은 규칙을 이 파일 안에 줄여 넣은 것이므로, 회사에서는 0400 의 함수를 불러 쓰는 쪽이 낫습니다. 내일 가장 먼저 만들 것은 0400 의 출력에 없는 부분, 곧 정책 표(임계값과 점검 허용 수)와 요청 함수(전이 표 확인·승인 필요 표시·가드)와 실행 기록 저장입니다. 관찰과 점검은 0400 의 <code>run_daily</code> 출력을 그대로 받으면 됩니다. 승인 대기열의 결정은 <code>run_agent</code> 의 세 번째 인자(요청 번호 → 승인 또는 반려)로 넣습니다. 사내 모델은 부르지 않고 보고 문장은 정해 둔 틀로 만듭니다.</p>
 <div class="row"><a class="btn" href="../data/csv/s15_fdc_glass.csv" download>s15_fdc_glass.csv</a><a class="btn" href="../data/csv/s15_ppa_coef.csv" download>s15_ppa_coef.csv</a><a class="btn" href="../data/csv/s15_events.csv" download>s15_events.csv</a><a class="btn" href="../data/csv/s15_mask_hist.csv" download>s15_mask_hist.csv</a></div>
 <p class="note"><b>쓰면 안 되는 때:</b> 승인 대기열을 자동 승인으로 바꾸지 마십시오. 도구 목록 밖의 함수를 부르게 하지 마십시오. 실제 설비 제어 시스템에 쓰기 권한을 주지 마십시오(요청과 기록까지만). 회사 계정과 비밀번호를 코드에 적지 마십시오.</p>
 <pre id="pyCode">import json, math, os, re, statistics
@@ -431,7 +431,7 @@ SLOPE = -1.975908993542295        # 0303 에서 구한 열 기울기 (ppm/K)
 T_REF = 80                        # 기준 온도 (°C)
 SPEC = 5.712791                   # PPA 지표 한계 (µm): 이보다 크면 '초과'
 SPEC_Q = 0.9                      # spec 을 새로 제안할 때 쓰는 분위
-RULES = {"rows_min": 0.8, "blank_max": 0.02, "join_min": 0.98}   # 0400 의 점검 문턱
+RULES = {"rows_min": 0.8, "blank_max": 0.02, "join_min": 0.98}   # 0400 의 점검 임계값
 HIST = 7                          # 행 수 기준 = 지난 이만큼 실행의 중앙값
 MIN_N = 6                         # 변경점을 판정하려면 한쪽에 필요한 유리 수
 REPAIR_DAYS = 3                   # 리페어가 자리를 차지하는 일수(가정)
@@ -1065,7 +1065,7 @@ if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
     tables = load_tables(here)
     recs, queue, pol = run_agent(tables)
-    print("정책: 점검 허용 실패 수 %d · 최근 %d일 vs 그 전 %d일 · 문턱 %.1f ppm · 다중 비교 %s" % (pol["tol"], pol["k"], pol["m"], pol["delta"], "본페로니" if pol["bonf"] else "없음"))
+    print("정책: 점검 허용 실패 수 %d · 최근 %d일 vs 그 전 %d일 · 임계값 %.1f ppm · 다중 비교 %s" % (pol["tol"], pol["k"], pol["m"], pol["delta"], "본페로니" if pol["bonf"] else "없음"))
     print("날짜 · 점검 · 분석 · 새 변경점 · 요청(판정)")
     for r in recs:
         print(f"{r['day']}일 · " + (f"실패 {len(r['fails'])}({'+'.join(r['fails'])})" if r["fails"] else "통과") + " · " + ("분석" if r["analyzed"] else "건너뜀") + " · " + ("·".join(r["flagged"]) or "-") + " · "
@@ -1091,7 +1091,7 @@ if __name__ == "__main__":
     nxt = recs3[q2["day"]]
     print(f"{q2['id']} 승인: {q2['day'] + 1}일 아침 spec {recs3[q2['day'] - 1]['spec']:.3f} → {nxt['spec']:.3f} µm · 보고: {nxt['render'][-1]}")</pre>
 <p><b>아래는 이 코드의 출력입니다.</b> 위 CSV 네 개와 같은 폴더에서 <code>python3 lab0401.py</code> 로 돌리면 위 14일 표와 같은 숫자가 나옵니다.</p>
-<pre id="pyOut" class="pyout" aria-label="Python 출력">정책: 점검 허용 실패 수 0 · 최근 2일 vs 그 전 3일 · 문턱 0.5 ppm · 다중 비교 본페로니
+<pre id="pyOut" class="pyout" aria-label="Python 출력">정책: 점검 허용 실패 수 0 · 최근 2일 vs 그 전 3일 · 임계값 0.5 ppm · 다중 비교 본페로니
 날짜 · 점검 · 분석 · 새 변경점 · 요청(판정)
 1일 · 실패 1(dup) · 건너뜀 · - · -
 2일 · 실패 3(rows+join+model) · 건너뜀 · - · -
@@ -1148,7 +1148,7 @@ R-02 승인: 9일 아침 spec 5.713 → 5.750 µm · 보고: 어제 올린 요�
     <ul style="margin:.3rem 0 0 1.1rem;padding:0">
       <li><b>실행 기록 전부</b> — 단계마다 도구·입력·출력·결정·요청·판정.</li>
       <li><b>승인과 반려</b> — 사람의 판단이 쌓이면 0402 의 &lsquo;사람 결론&rsquo;이 됩니다.</li>
-      <li><b>정책 판</b> — 문턱을 바꾼 날과 바꾼 사람.</li>
+      <li><b>정책 판</b> — 임계값을 바꾼 날과 바꾼 사람.</li>
     </ul>
   </div>
   <div class="card" style="margin:0">
@@ -1240,10 +1240,10 @@ function upd3(){
   $('sTolO').textContent=t>=7?'끔(7)':String(t);
   var an=RES.days.filter(function(d){return d.analyzed;}),tainted=an.filter(function(d){return d.truth.length>0;}).length,wr=an.filter(function(d){return OBS[d.day-1].wrong;}).length,fd=RES.days.filter(function(d){return d.truth.length>0;}).length;
   $('stTol').className=t===0?'state':'state moved';
-  $('stTol').textContent=t===0?'지금은 기본 정책(엄격)입니다. 점검 규칙이 하나라도 실패한 날은 분석하지 않습니다.':'지금은 점검 실패 '+(t>=7?'일곱 개를 모두 허용(점검 끔)':t+'개까지 허용')+'하도록 옮겨 놓은 정책입니다. 기본값으로는 엄격 단추를 누르십시오.';
+  $('stTol').textContent=t===0?'지금은 기본 정책(엄격)입니다. 점검 규칙이 하나라도 실패한 날은 분석하지 않습니다.':'지금은 점검 실패 '+(t>=7?'일곱 개를 모두 허용(점검 끔)':t+'개까지 허용')+'하도록 옮겨 놓은 정책입니다. 기본값으로는 엄격 버튼을 누르십시오.';
   $('ro3').innerHTML='분석한 날 <b>'+an.length+'</b>일 · 멈춘 날 <b>'+(DAYS-an.length)+'</b>일 · 분석한 날 가운데 고장이 든 날 <b>'+tainted+'</b>일 · 분석한 날 가운데 0400 이 정답과 다르다고 본 날 <b>'+wr+'</b>일 (고장이 든 날은 모두 '+fd+'일).';
   var o=OBS[ST.sel3-1];
-  tbl('tabRules',[ST.sel3+'일 규칙','값','문턱','통과'],o.checks.map(function(c){var v=c.value;var vs=v==null?'—':(c.id==='rows'||c.id==='blank'||c.id==='join'?fmt(v,3):String(v));var th=c.id==='rows'?'≥ '+c.thr:(c.id==='blank'?'≤ '+c.thr:(c.id==='join'?'≥ '+c.thr:(c.id==='model'?'≤ '+c.thr:'= '+c.thr)));return [RK[c.id],vs,th,c.pass?'<span class="badge ok">통과</span>':'<span class="badge no">실패</span>'];}),[null,null,null,null]);
+  tbl('tabRules',[ST.sel3+'일 규칙','값','임계값','통과'],o.checks.map(function(c){var v=c.value;var vs=v==null?'—':(c.id==='rows'||c.id==='blank'||c.id==='join'?fmt(v,3):String(v));var th=c.id==='rows'?'≥ '+c.thr:(c.id==='blank'?'≤ '+c.thr:(c.id==='join'?'≥ '+c.thr:(c.id==='model'?'≤ '+c.thr:'= '+c.thr)));return [RK[c.id],vs,th,c.pass?'<span class="badge ok">통과</span>':'<span class="badge no">실패</span>'];}),[null,null,null,null]);
   var stop=DAYS-an.length;
   $('conc3').innerHTML='<b>이 정책에서 에이전트는 '+DAYS+'일 가운데 '+an.length+'일을 분석했고 '+stop+'일은 알림만 냈습니다.</b> '+(t===0?'점검을 통과한 날만 분석하므로 분석에 쓴 날 가운데 정답과 다른 날은 '+wr+'일입니다. 대신 멈춘 날이 많아 변경점을 비교할 날이 모자랍니다.':'허용 수를 올리면 분석한 날이 '+an.length+'일로 늘지만, 그 가운데 고장이 든 날이 '+tainted+'일이고 0400 이 정답과 다르다고 본 날이 '+wr+'일입니다. 틀린 표 위에서 결정을 내린 날이 그만큼 생깁니다.');
   drawCal();
@@ -1270,9 +1270,9 @@ function drawCal(){
 function polDefault(){var o=true;Object.keys(P0).forEach(function(k){if(P0[k]!==ST.pol[k])o=false;});return o;}
 function updPolState(){
   var diff=[];function d(k,l){if(P0[k]!==ST.pol[k])diff.push(l);}
-  d('tol','점검 허용 수');d('k','k');d('m','m');d('delta','문턱');d('ex_n','리페어 후보');d('scrap_ratio','제외 후보 비율');d('spec_share','spec 제안 비율');d('bonf','다중 비교');d('repair_cap','리페어 한도');d('repair_human','리페어 승인');d('spec_reject','spec 자동 반려');
+  d('tol','점검 허용 수');d('k','k');d('m','m');d('delta','임계값');d('ex_n','리페어 후보');d('scrap_ratio','제외 후보 비율');d('spec_share','spec 제안 비율');d('bonf','다중 비교');d('repair_cap','리페어 한도');d('repair_human','리페어 승인');d('spec_reject','spec 자동 반려');
   var el=$('stPol');el.className=diff.length?'state moved':'state';
-  el.textContent=diff.length?'지금은 기본 정책에서 옮겨 놓은 가정입니다(바꾼 것: '+diff.join(', ')+'). 기본값으로 되돌리는 단추가 있습니다.':'지금은 기본 정책입니다.';
+  el.textContent=diff.length?'지금은 기본 정책에서 옮겨 놓은 가정입니다(바꾼 것: '+diff.join(', ')+'). 기본값으로 되돌리는 버튼이 있습니다.':'지금은 기본 정책입니다.';
 }
 function drawDet(){
   var D=RES.days[ST.sel4-1],det=D.det,cv=$('cv4'),s=setup(cv,236),x=s.x,w=s.w,h=s.h;
@@ -1287,7 +1287,7 @@ function drawDet(){
   x.textAlign='start';
   x.strokeStyle=css('--ink');x.lineWidth=1.5;x.beginPath();x.moveTo(pL,Y(0));x.lineTo(w-pR,Y(0));x.stroke();
   x.setLineDash([5,4]);x.strokeStyle=css('--warn');[ST.pol.delta,-ST.pol.delta].forEach(function(v){x.beginPath();x.moveTo(pL,Y(v));x.lineTo(w-pR,Y(v));x.stroke();});x.setLineDash([]);
-  x.fillStyle=css('--warn');x.font='11px sans-serif';x.textAlign='right';x.fillText('문턱 ±'+ST.pol.delta.toFixed(1)+' ppm',w-pR-2,Y(ST.pol.delta)-4);x.textAlign='start';
+  x.fillStyle=css('--warn');x.font='11px sans-serif';x.textAlign='right';x.fillText('임계값 ±'+ST.pol.delta.toFixed(1)+' ppm',w-pR-2,Y(ST.pol.delta)-4);x.textAlign='start';
   var n=det.rows.length,bw=pw/n;
   det.rows.forEach(function(r,i){
     var cx=pL+bw*i+bw/2;
@@ -1334,7 +1334,7 @@ function updReq(){
   $('cRepH').checked=sp.repair_human;$('cSpecR').checked=sp.spec_reject;
   var def=sp.repair_cap===P0.repair_cap&&sp.repair_human===P0.repair_human&&sp.spec_reject===P0.spec_reject;
   $('stReq').className=def?'state':'state moved';
-  $('stReq').textContent=def?'지금은 기본 승인 정책입니다(리페어 동시 한도 '+P0.repair_cap+'장, 리페어는 가드만 통과하면 자동 허용, spec 변경은 사람 승인).':'지금은 승인 정책을 기본에서 옮겨 놓은 가정입니다. 기본값 단추로 되돌릴 수 있습니다.';
+  $('stReq').textContent=def?'지금은 기본 승인 정책입니다(리페어 동시 한도 '+P0.repair_cap+'장, 리페어는 가드만 통과하면 자동 허용, spec 변경은 사람 승인).':'지금은 승인 정책을 기본에서 옮겨 놓은 가정입니다. 기본값 버튼으로 되돌릴 수 있습니다.';
   var rows=[];
   RES.days.forEach(function(d){d.requests.forEach(function(q){rows.push([q.id,d.day+'일',KO[q.kind],q.ch?q.ch+(q.mask?' · '+q.mask:''):'전체',q.reversible?'가역':'<b>되돌릴 수 없음</b>',badge(q.verdict),esc(q.reason)]);});});
   if(!rows.length)rows.push(['—','—','요청이 없습니다','—','—','—','이 정책에서는 낸 요청이 없습니다']);

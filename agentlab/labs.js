@@ -5,7 +5,7 @@ window.AGENTLAB_LABS = [
   {id:"0103", file:"0103-repair-paired-tost.html", title:"리페어 전후, 그리고 ‘나빠지지 않았다’의 증명", stage:"단계 1 · 기초"},
   {id:"0104", file:"0104-autocorr-did.html", title:"유의한데 가짜다 — 자기상관과 교란", stage:"단계 1 · 기초"},
   {id:"0201", file:"0201-trace-to-feature.html", title:"궤적에서 특징으로 — FDC 데이터의 모양", stage:"단계 1 · 기초"},
-  {id:"0202", file:"0202-false-alarm-multiplicity.html", title:"헛알람은 왜 쌓이나 — 특징이 590개일 때", stage:"단계 1 · 기초"},
+  {id:"0202", file:"0202-false-alarm-multiplicity.html", title:"오경보는 왜 쌓이나 — 특징이 590개일 때", stage:"단계 1 · 기초"},
   {id:"0210", file:"0210-signature-feature-selection.html", title:"잡고 싶은 이상에서 거꾸로 특징 고르기 — 반응표와 예산 나누기", stage:"단계 1 · 기초"},
   {id:"0203", file:"0203-three-hidden-assumptions.html", title:"3σ의 숨은 가정 셋 — 정규성·독립성·깨끗한 기준", stage:"단계 1 · 기초"},
   {id:"0204", file:"0204-small-shift-ewma-cusum.html", title:"작은 변화 감지 — EWMA·CUSUM과 평균 런 길이", stage:"단계 1 · 기초"},

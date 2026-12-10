@@ -267,7 +267,7 @@ code,kbd,samp{overflow-wrap:anywhere}
   <canvas id="cv3"></canvas>
   <div class="legend"><span><i class="dot" style="background:var(--accent)"></i>학습</span><span><i class="dot" style="background:var(--c8)"></i>검증</span><span><i class="dot" style="background:var(--c10)"></i>시험</span><span><span class="sw" style="border-top:2px dashed var(--bad)"></span>학습 구간 온도 최대</span></div>
 </div>
-<p>같은 직선 모델로 세 가지 방식의 RMSE 를 한 표에 놓습니다. 시드 1~200 은 이 가상 라인을 마스크 집단과 잡음을 새로 뽑아 200번 다시 만든 것입니다.</p>
+<p>같은 직선 모델로 세 가지 방식의 RMSE 를 한 표에 놓습니다. 시드(seed) 1~200 은 이 가상 라인을 마스크 집단과 잡음을 새로 뽑아 200번 다시 만든 것입니다.</p>
 <div class="state" id="sdSt">시드 분포를 계산하고 있습니다…</div>
 <div class="tbwrap"><table id="tab3" class="mt num"></table></div>
 <div class="concl" id="conc3"></div>
@@ -305,7 +305,7 @@ code,kbd,samp{overflow-wrap:anywhere}
 <h2><span class="no">5</span>회귀 트리와 외삽 — 가정 없는 모델은 어디서 무너지나</h2>
 <p>직선 모델에는 &lsquo;온도와 턴이 배율에 직선으로 작용한다&rsquo;는 가정이 들어 있습니다. 이 가정을 두지 않는 모델을 견주어 볼 필요가 있습니다. 가장 쉬운 것이 회귀 트리입니다.</p>
 <ul class="termdef">
-  <li><b>회귀 트리 (regression tree)</b> — 특징 하나의 문턱값으로 유리를 둘로 나누기를 되풀이하고, 마지막 칸(잎)마다 그 칸 유리의 <i>M̂<sub>x</sub></i> 평균을 예측값으로 쓰는 모델입니다. 나누는 횟수의 상한이 <b>깊이(depth)</b>입니다. 문턱은 정렬된 서로 다른 값의 중점 가운데 두 칸의 제곱오차 합을 가장 줄이는 것을 고르고, 한 칸에 유리가 <span class="v_ml"></span>장보다 적게 남는 나누기는 하지 않습니다. 특징은 온도·턴·턴 안 순번·증착률·압력·마스크 번호(정수)입니다.</li>
+  <li><b>회귀 트리 (regression tree)</b> — 특징 하나의 임계값값으로 유리를 둘로 나누기를 되풀이하고, 마지막 칸(잎)마다 그 칸 유리의 <i>M̂<sub>x</sub></i> 평균을 예측값으로 쓰는 모델입니다. 나누는 횟수의 상한이 <b>깊이(depth)</b>입니다. 임계값은 정렬된 서로 다른 값의 중점 가운데 두 칸의 제곱오차 합을 가장 줄이는 것을 고르고, 한 칸에 유리가 <span class="v_ml"></span>장보다 적게 남는 나누기는 하지 않습니다. 특징은 온도·턴·턴 안 순번·증착률·압력·마스크 번호(정수)입니다.</li>
   <li><b>외삽 (extrapolation)</b> — 학습에 없던 범위의 입력으로 예측하는 것입니다. 직선은 기울기를 이어 가고 트리는 가장자리 칸의 평균에 머뭅니다.</li>
 </ul>
 <p>트리의 깊이를 키울수록 학습 RMSE 는 줄어듭니다. 검증 구간(턴 <span class="v_va"></span>)으로 어디까지가 유익한지 고릅니다.</p>
@@ -332,7 +332,7 @@ code,kbd,samp{overflow-wrap:anywhere}
 <p><b>짚어 두면</b> 이 가상 공정은 배율이 온도와 턴에 직선이라 직선이 이기기 쉽습니다. 트리는 비선형이나 특징끼리의 상호작용이 있을 때 쓰는 도구이고, 이 자료에서 트리가 진 것은 &lsquo;트리가 나쁘다&rsquo;가 아니라 &lsquo;이 공정에는 직선이 맞다&rsquo;는 뜻입니다. 현장 공정이 직선인지는 직선 모델의 시험 오차가 충분히 작은지로 확인합니다. 또 검증 RMSE 가 가장 낮은 깊이가 이 표의 상한(<span class="v_dmax"></span>)에 닿아 있으므로, 상한을 더 올리면 더 줄어드는지는 이 표로는 알 수 없습니다.</p>
 <div class="qna" data-label="트리·랜덤 포레스트가 늘 더 좋지 않나요?" data-q="트리·랜덤 포레스트가 늘 더 좋지 않나요?">
   <p><b>아닙니다. 물리가 직선에 가까우면 직선이 이기고, 트리 계열은 학습 범위 밖에서 약합니다.</b> 이 라인의 시험 RMSE 는 직선 <span class="q5_lin"></span> ppm, 트리(깊이 <span class="q5_dep"></span>) <span class="q5_tree"></span> ppm 입니다.</p>
-  <p>랜덤 포레스트는 트리 여러 개의 평균이라 한 트리보다 흔들림은 줄지만, 칸마다 평균을 쓰는 점은 같아서 학습 범위 밖에서는 가장자리 평균에 머뭅니다. 먼저 직선으로 시험 오차를 재고, 직선이 모자랄 때(비선형·상호작용) 트리 계열을 견줍니다.</p>
+  <p>랜덤 포레스트는 트리 여러 개의 평균이라 한 트리보다 변동은 줄지만, 칸마다 평균을 쓰는 점은 같아서 학습 범위 밖에서는 가장자리 평균에 머뭅니다. 먼저 직선으로 시험 오차를 재고, 직선이 모자랄 때(비선형·상호작용) 트리 계열을 견줍니다.</p>
 </div>
 <div class="qna" data-label="섞어 나누기로 재면 왜 안 되나요?" data-q="섞어 나누기로 재면 왜 안 되나요?">
   <p><b>같은 턴의 이웃 유리가 학습과 시험에 함께 들어가, 모델이 이웃을 외운 만큼 실력이 부풀려지기 때문입니다.</b> 이 라인에서 트리(깊이 <span class="q5s_dep"></span>)의 섞어 나눈 시험 RMSE 는 <span class="q5s_sh"></span> ppm, 시간순 시험 RMSE 는 <span class="q5s_tm"></span> ppm 이어서 비가 <span class="q5s_ratio"></span> 입니다. 직선은 이 비가 <span class="q5s_lratio"></span> 로 거의 1 입니다.</p>
@@ -372,11 +372,11 @@ code,kbd,samp{overflow-wrap:anywhere}
   <span class="eqlab">예측 오차의 EWMA 감시 (직선 모델, 턴 <span class="v_va2"></span> 이후의 잰 유리를 시간순으로)</span>
   <math display="block"><mrow><msub><mi>e</mi><mi>t</mi></msub><mo>=</mo><msub><mi>y</mi><mi>t</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>t</mi></msub><mo>,</mo><mspace width="1em"/><msub><mi>z</mi><mi>t</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>e</mi><mi>t</mi></msub><mo>−</mo><mover><mi>e</mi><mo>¯</mo></mover></mrow><mi>s</mi></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>w</mi><mi>t</mi></msub><mo>=</mo><mi>λ</mi><msub><mi>z</mi><mi>t</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><msub><mi>w</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></math>
   <math display="block"><mrow><mo>|</mo><msub><mi>w</mi><mi>t</mi></msub><mo>|</mo><mo>&gt;</mo><mi>L</mi><msqrt><mfrac><mi>λ</mi><mrow><mn>2</mn><mo>−</mo><mi>λ</mi></mrow></mfrac></msqrt><mspace width="1em"/><mo>⇒</mo><mspace width="1em"/><mtext>알람</mtext></mrow></math>
-  <span class="note"><i>ē</i>·<i>s</i> 는 검증 구간(턴 <span class="v_va"></span>)의 예측 오차 평균·표준편차(<span class="v_emu"></span>·<span class="v_esd"></span> ppm), λ = <span class="v_lam"></span>, <i>L</i> = <span class="v_Lc"></span>(0204 에서 λ 가 이 값일 때 변화가 없어도 평균 370장에 한 번 알람이 나는 한계). 변화 전에 난 알람은 헛알람으로 세고, 통계량을 0 으로 되돌립니다.</span>
+  <span class="note"><i>ē</i>·<i>s</i> 는 검증 구간(턴 <span class="v_va"></span>)의 예측 오차 평균·표준편차(<span class="v_emu"></span>·<span class="v_esd"></span> ppm), λ = <span class="v_lam"></span>, <i>L</i> = <span class="v_Lc"></span>(0204 에서 λ 가 이 값일 때 변화가 없어도 평균 370장에 한 번 알람이 나는 한계). 변화 전에 난 알람은 오경보로 세고, 통계량을 0 으로 되돌립니다.</span>
 </div>
 <div class="lab">
   <div class="labtitle">센서 교정 변화의 크기를 옮기며 감시 차트 보기</div>
-  <div class="watch"><b>무엇을 볼지 먼저.</b> 1) 교정 변화 <i>δ</i> 를 올리면 교정 변화 뒤의 예측 오차(위 그림 파란 점)가 얼마나 위로 올라가는지 보십시오. 2) 아래 EWMA 선이 한계선을 넘는 시점이 <i>δ</i> 에 따라 어떻게 달라지는지 보십시오. 3) <i>δ</i> 를 거의 0 으로 내리면 알람이 늦어지고 헛알람과 구별되지 않는 것을 보십시오.</div>
+  <div class="watch"><b>무엇을 볼지 먼저.</b> 1) 교정 변화 <i>δ</i> 를 올리면 교정 변화 뒤의 예측 오차(위 그림 파란 점)가 얼마나 위로 올라가는지 보십시오. 2) 아래 EWMA 선이 한계선을 넘는 시점이 <i>δ</i> 에 따라 어떻게 달라지는지 보십시오. 3) <i>δ</i> 를 거의 0 으로 내리면 알람이 늦어지고 오경보와 구별되지 않는 것을 보십시오.</div>
   <div class="ctrl"><label for="sDe">교정 변화 <i>δ</i> (K, 가정)</label><input type="range" id="sDe" min="0" max="0.6" step="0.05" value="0.3"><output id="sDeO"></output></div>
   <div class="row"><button class="btn ghost" id="rDe" type="button">기본 교정 변화로 되돌리기</button></div>
   <div class="state" id="stDe"></div>
@@ -384,7 +384,7 @@ code,kbd,samp{overflow-wrap:anywhere}
   <canvas id="cv7a"></canvas>
   <div class="labtitle" style="margin-top:.6rem">EWMA <i>w<sub>t</sub></i> 와 알람 한계</div>
   <canvas id="cv7b"></canvas>
-  <div class="legend"><span><i class="dot" style="background:var(--grey)"></i>교정 변화 전의 유리</span><span><i class="dot" style="background:var(--c10)"></i>교정 변화 뒤의 유리</span><span><i class="dot" style="background:var(--bad)"></i>알람(첫 알람 · 헛알람)</span><span><span class="sw" style="border-top:2px dashed var(--warn)"></span>교정 변화 시점</span></div>
+  <div class="legend"><span><i class="dot" style="background:var(--grey)"></i>교정 변화 전의 유리</span><span><i class="dot" style="background:var(--c10)"></i>교정 변화 뒤의 유리</span><span><i class="dot" style="background:var(--bad)"></i>알람(첫 알람 · 오경보)</span><span><span class="sw" style="border-top:2px dashed var(--warn)"></span>교정 변화 시점</span></div>
   <div class="tbwrap"><table id="tab7" class="mt num"></table></div>
   <div class="concl" id="conc7"></div>
 </div>
@@ -395,7 +395,7 @@ code,kbd,samp{overflow-wrap:anywhere}
 </div>
 
 <!-- ===================== 8 ===================== -->
-<h2><span class="no">8</span>착지 — 네 물음에 숫자로 답하기</h2>
+<h2><span class="no">8</span>마무리 — 네 물음에 숫자로 답하기</h2>
 <p>이 실험실을 시작한 네 물음으로 돌아갑니다. 6절의 <i>q</i>·한계, 7절의 <i>δ</i>, 5절의 깊이가 반영됩니다.</p>
 <div class="tbwrap"><table id="tab8" class="mt"></table></div>
 <div class="concl" id="land"></div>
@@ -495,7 +495,7 @@ def priority_capture(pred, actual, base, limit, q):
 
 
 def vm_monitor(err, lam, L, ref_n, change_at):
-    """예측 오차 err(시간순)를 앞 ref_n 개의 평균·표준편차로 표준화해 EWMA 로 감시합니다. change_at 번째 이전에 난 알람은 헛알람으로 세고 통계량을 0 으로 되돌립니다.
+    """예측 오차 err(시간순)를 앞 ref_n 개의 평균·표준편차로 표준화해 EWMA 로 감시합니다. change_at 번째 이전에 난 알람은 오경보로 세고 통계량을 0 으로 되돌립니다.
     쓰면 안 되는 때: 앞 ref_n 개가 이미 변화 뒤의 값을 포함할 때 · 측정한 유리가 거의 없어 err 가 비어 있을 때."""
     err = np.asarray(err, float)
     z = (err - err[:ref_n].mean()) / err[:ref_n].std(ddof=1)
@@ -544,7 +544,7 @@ err = mon["Mx_hat"].to_numpy() - vm_predict(lin, mon, undo_cal=False)
 ref_n, change_at = int((mon.turn &lt;= 16).sum()), int((mon.turn &lt; CAL_TURN).sum()) + 1
 first, false = vm_monitor(err, LAM, L_EWMA, ref_n, change_at)
 print(f"교정 변화 뒤 시험 RMSE: 표시값 그대로 {vm_rmse(lin, te, undo_cal=False):.3f} · 교정 이력으로 되돌린 값 {vm_rmse(lin, te):.3f} ppm")
-print(f"예측 오차 EWMA(λ {LAM} · L {L_EWMA}): 변화 전 헛알람 {false}건 · 교정 변화 뒤 {first - change_at + 1}번째 유리에서 첫 알람")</pre>
+print(f"예측 오차 EWMA(λ {LAM} · L {L_EWMA}): 변화 전 오경보 {false}건 · 교정 변화 뒤 {first - change_at + 1}번째 유리에서 첫 알람")</pre>
 <p>이 코드를 실행하면 아래 출력이 나옵니다. 앞의 숫자들과 같은 값입니다.</p>
 <pre id="pyOut" aria-label="Python 출력">유리 1728장 · 마스크 12장 · 턴 1~24 · 센서 교정 이력: 턴 20 부터 +0.3 K
 직선(마스크별 절편 + 온도 + 턴): 같은 자료로 잰 RMSE 0.145 · 섞어 나눈 시험 0.147 · 시간순 시험 0.150 ppm (학습 0.144 · 검증 0.141)
@@ -554,7 +554,7 @@ print(f"예측 오차 EWMA(λ {LAM} · L {L_EWMA}): 변화 전 헛알람 {false}
 학습 구간 온도 범위 80.02~81.62 °C · 시험 유리 중 범위 밖 6.6%
 측정 우선순위(한계 1.5 ppm, 먼저 잴 비율 20%): 한계를 넘은 유리 136장 중 포착률 0.699 · 무작위 기대 0.200
 교정 변화 뒤 시험 RMSE: 표시값 그대로 0.499 · 교정 이력으로 되돌린 값 0.150 ppm
-예측 오차 EWMA(λ 0.2 · L 2.8599): 변화 전 헛알람 5건 · 교정 변화 뒤 2번째 유리에서 첫 알람</pre>
+예측 오차 EWMA(λ 0.2 · L 2.8599): 변화 전 오경보 5건 · 교정 변화 뒤 2번째 유리에서 첫 알람</pre>
 
 <!-- ===================== 11 ===================== -->
 <h2><span class="no">11</span>보고서 양식과 앞으로의 기록</h2>
@@ -917,12 +917,12 @@ function upd7(){
   h+='<tr><td class="rowh">교정 변화 전의 예측 오차 평균 (ppm)</td><td>'+sg0(D.mean_before,3)+'</td><td>'+dd(function(r){return mean(r.err0.slice(0,r.shift));},3)+'</td></tr>';
   h+='<tr><td class="rowh">교정 변화 뒤의 예측 오차 평균 (ppm)</td><td><b>'+sg0(D.mean_after,3)+'</b></td><td>'+dd(function(r){return mean(r.err0.slice(r.shift))-r.bT*de;},3)+'</td></tr>';
   h+='<tr><td class="rowh">교정 변화 뒤 첫 알람까지 (잰 유리 수)</td><td><b>'+(delay==null?'알람 없음':delay+'번째')+'</b></td><td>'+dd(function(r){return ewDelay(r,de,LAM,LC).delay;},0)+'</td></tr>';
-  h+='<tr><td class="rowh">교정 변화 전에 난 헛알람 수</td><td>'+D.pre.length+'</td><td>'+dd(function(r){return ewDelay(r,de,LAM,LC).pre;},0)+'</td></tr>';
+  h+='<tr><td class="rowh">교정 변화 전에 난 오경보 수</td><td>'+D.pre.length+'</td><td>'+dd(function(r){return ewDelay(r,de,LAM,LC).pre;},0)+'</td></tr>';
   h+='<tr><td class="rowh">시험 RMSE — 표시값 그대로 쓸 때 (ppm)</td><td>'+fmt(rec,3)+'</td><td>'+dd(function(r){return rmseDelta(r,de);},3)+'</td></tr>';
   h+='<tr><td class="rowh">시험 RMSE — 교정 이력으로 되돌린 표시값 (ppm)</td><td>'+fmt(LINTE,3)+'</td><td>'+dd(function(r){return r.m.lin_test;},3)+'</td></tr>';
   $('tab7').innerHTML=h;
-  $('conc7').innerHTML=de<=0?'<b>교정 변화가 0 이면 예측 오차의 평균이 달라지지 않습니다.</b> 이때 교정 변화 뒤에 알람이 난다면(대표 시드 '+(delay==null?'없음':delay+'번째 유리')+') 변화가 없는데 난 헛알람입니다. 감시 한계는 변화가 없어도 평균 약 370장에 한 번 알람이 나도록 정한 값입니다.':
-    '<b>교정 변화 '+fmt(de,2)+' K 로 교정 변화 뒤 예측 오차의 평균이 '+sg0(D.mean_before,3)+' 에서 '+sg0(D.mean_after,3)+' ppm 으로 올랐고, '+(delay==null?'EWMA 는 알람을 내지 않았습니다':'EWMA 는 교정 변화 뒤 '+delay+'번째 잰 유리에서 알람을 냈습니다')+'.</b> 표시값을 그대로 쓰면 시험 RMSE 가 '+fmt(LINTE,3)+' 에서 '+fmt(rec,3)+' ppm 으로 커지고, 교정 이력으로 되돌리면 '+fmt(LINTE,3)+' 로 돌아옵니다. 변화 전 헛알람은 '+D.pre.length+'건이었습니다. 이 건수는 감시 한계가 정한 기대(오차가 서로 독립이고 정규분포일 때 약 370장에 한 번)와 다를 수 있습니다. 표준화에 쓴 평균·표준편차가 검증 구간 몇 턴의 추정이어서, 이후 턴에서 오차의 퍼짐이 커지거나 꼬리가 두꺼우면 한계를 더 자주 넘기 때문입니다. 이 시드에서 검증 구간의 예측 오차 표준편차는 '+fmt(D.sd,3)+' ppm 이고, 검증 구간 뒤부터 교정 변화 전까지(턴 '+(VA[VA.length-1].turn+1)+'~'+(CALT-1)+')는 '+fmt(sdev(D.err.filter(function(e,i){return D.rows[i].turn>VA[VA.length-1].turn&&i<D.shift_at-1;})),3)+' ppm 입니다. 이 한 비교는 원인 후보를 보이는 것이고, 헛알람이 많은 이유 전부를 밝힌 것은 아닙니다. 대표 시드가 유난한지는 위 표의 시드 1~200 중앙값과 10~90% 구간으로 봅니다.';
+  $('conc7').innerHTML=de<=0?'<b>교정 변화가 0 이면 예측 오차의 평균이 달라지지 않습니다.</b> 이때 교정 변화 뒤에 알람이 난다면(대표 시드 '+(delay==null?'없음':delay+'번째 유리')+') 변화가 없는데 난 오경보입니다. 감시 한계는 변화가 없어도 평균 약 370장에 한 번 알람이 나도록 정한 값입니다.':
+    '<b>교정 변화 '+fmt(de,2)+' K 로 교정 변화 뒤 예측 오차의 평균이 '+sg0(D.mean_before,3)+' 에서 '+sg0(D.mean_after,3)+' ppm 으로 올랐고, '+(delay==null?'EWMA 는 알람을 내지 않았습니다':'EWMA 는 교정 변화 뒤 '+delay+'번째 잰 유리에서 알람을 냈습니다')+'.</b> 표시값을 그대로 쓰면 시험 RMSE 가 '+fmt(LINTE,3)+' 에서 '+fmt(rec,3)+' ppm 으로 커지고, 교정 이력으로 되돌리면 '+fmt(LINTE,3)+' 로 돌아옵니다. 변화 전 오경보는 '+D.pre.length+'건이었습니다. 이 건수는 감시 한계가 정한 기대(오차가 서로 독립이고 정규분포일 때 약 370장에 한 번)와 다를 수 있습니다. 표준화에 쓴 평균·표준편차가 검증 구간 몇 턴의 추정이어서, 이후 턴에서 오차의 퍼짐이 커지거나 꼬리가 두꺼우면 한계를 더 자주 넘기 때문입니다. 이 시드에서 검증 구간의 예측 오차 표준편차는 '+fmt(D.sd,3)+' ppm 이고, 검증 구간 뒤부터 교정 변화 전까지(턴 '+(VA[VA.length-1].turn+1)+'~'+(CALT-1)+')는 '+fmt(sdev(D.err.filter(function(e,i){return D.rows[i].turn>VA[VA.length-1].turn&&i<D.shift_at-1;})),3)+' ppm 입니다. 이 한 비교는 원인 후보를 보이는 것이고, 오경보가 많은 이유 전부를 밝힌 것은 아닙니다. 대표 시드가 유난한지는 위 표의 시드 1~200 중앙값과 10~90% 구간으로 봅니다.';
   draw7(D);
 }
 $('sDe').addEventListener('input',function(){ST.de=+this.value;upd7();upd8();});

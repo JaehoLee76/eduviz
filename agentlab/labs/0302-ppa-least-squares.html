@@ -252,7 +252,7 @@ table.mt td.hit{white-space:normal}
   <div class="tbwrap"><table id="tab2" class="mt num"></table></div>
   <div class="concl" id="conc2"></div>
 </div>
-<p>같은 유리, 같은 방법인데 점이 빠졌다는 이유만으로 값이 달라집니다. 달라지는 정도가 측정 잡음으로 생기는 흔들림(77점 평균이면 <span id="s2_se"></span> µm 안팎)보다 크다면 그것은 방법의 약점입니다. 이 약점을 없앨 방법이 다음 절입니다.</p>
+<p>같은 유리, 같은 방법인데 점이 빠졌다는 이유만으로 값이 달라집니다. 달라지는 정도가 측정 잡음으로 생기는 변동(77점 평균이면 <span id="s2_se"></span> µm 안팎)보다 크다면 그것은 방법의 약점입니다. 이 약점을 없앨 방법이 다음 절입니다.</p>
 
 <!-- ===================== 3 ===================== -->
 <h2><span class="no">3</span>이름 — 최소제곱과 설계 행렬</h2>
@@ -274,7 +274,7 @@ table.mt td.hit{white-space:normal}
   <math display="block"><mrow><mtext>RSS</mtext><mo>=</mo><munder><mo>∑</mo><mtext>점 i</mtext></munder><mrow><msup><mrow><mo stretchy="false">(</mo><msub><mi>d</mi><mrow><mi>x</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mover><mi>d</mi><mo>^</mo></mover><mrow><mi>x</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>d</mi><mrow><mi>y</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mover><mi>d</mi><mo>^</mo></mover><mrow><mi>y</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></mrow></math>
   <span class="note"><i>d<sub>x,i</sub></i>는 점 <i>i</i>에서 측정한 dx이고 <i>d̂<sub>x,i</sub></i>는 모델이 그린 값입니다. 최소제곱은 계수 여덟 개(또는 넣은 항의 계수)를 움직여 이 RSS를 가장 작게 만드는 값을 고르는 방법입니다.</span>
 </div>
-<p>모델의 값은 계수에 곱해져 더해지는 꼴이므로 설계 행렬 <i>X</i>와 계수 모음 <i>β</i>의 곱 <i>Xβ</i>로 154개 전부를 한 번에 적을 수 있습니다. RSS가 가장 작은 자리에서는 어느 계수를 조금 움직여도 RSS가 더 줄지 않으므로, 잔차가 설계 행렬의 모든 칸과 직각이 됩니다. 이 조건을 계수에 대해 정리한 연립방정식의 해가 닫힌 식으로 나옵니다(이 식의 유도를 이 트랙에서 따라가지는 않고, 푸는 일은 함수가 합니다).</p>
+<p>모델의 값은 계수에 곱해져 더해지는 꼴이므로 설계 행렬 <i>X</i>와 계수 모음 <i>β</i>의 곱 <i>Xβ</i>로 154개 전부를 한 번에 적을 수 있습니다. RSS가 가장 작은 자리에서는 어느 계수를 조금 움직여도 RSS가 더 줄지 않으므로, 잔차가 설계 행렬의 모든 칸과 직각이 됩니다. 이 조건을 계수에 대해 정리한 연립방정식의 해가 닫힌 식(closed form)으로 나옵니다(이 식의 유도를 이 트랙에서 따라가지는 않고, 푸는 일은 함수가 합니다).</p>
 <div class="eq">
   <span class="eqlab">계수의 해</span>
   <math display="block"><mrow><mover><mi>𝛃</mi><mo>^</mo></mover><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><msup><mi>𝐗</mi><mo>⊤</mo></msup><mi>𝐗</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>𝐗</mi><mo>⊤</mo></msup><mi>𝐝</mi></mrow></math>
@@ -324,7 +324,7 @@ table.mt td.hit{white-space:normal}
 </div>
 <div class="qna" data-label="고차 항은 늘 넣어야 하나요?" data-q="고차 항은 늘 넣어야 하나요?">
   <p><b>아닙니다.</b> 고차 항(<i>C<sub>x</sub></i>·<i>C<sub>y</sub></i>)을 넣으면 잔차는 줄지만 계수 하나하나는 더 흔들립니다. 이 유리 A에서 항을 넣기 전후를 보면 RSS는 <span class="q4_r0"></span>에서 <span class="q4_r1"></span>로 줄지만, Ty의 표준오차는 <span class="q4_s0"></span>에서 <span class="q4_s1"></span> µm로 커집니다. 고차 성분이 큰 유리(프레임 휨)가 아니면 넣어서 얻는 것이 작습니다.</p>
-  <p>판단 기준은 &lsquo;그 항을 넣어 줄어드는 RSS가 흔들림 증가를 갚느냐&rsquo;입니다. 숫자로는 이렇게 읽습니다. 잡음뿐인 항을 하나 넣어도 RSS는 평균적으로 σ̂² 만큼 줄어듭니다. 그러므로 줄어든 RSS를 σ̂²로 나눈 값이 넣은 항의 수(여기서는 Cx·Cy 둘)와 비슷하면 잡음 몫만 줄인 것이어서 갚지 못한 것이고, 그보다 훨씬 크면 갚은 것입니다. 시간순 시험 오차로 고르는 더 엄격한 방법은 0305에서 다룹니다. 고차 성분을 넣을지는 모델의 판으로 기록해 두고, 판이 다른 계수끼리는 섞어 비교하지 않습니다.</p>
+  <p>판단 기준은 &lsquo;그 항을 넣어 줄어드는 RSS가 변동 증가를 넘어서느냐&rsquo;입니다. 숫자로는 이렇게 읽습니다. 잡음뿐인 항을 하나 넣어도 RSS는 평균적으로 σ̂² 만큼 줄어듭니다. 그러므로 줄어든 RSS를 σ̂²로 나눈 값이 넣은 항의 수(여기서는 Cx·Cy 둘)와 비슷하면 잡음 몫만 줄인 것이어서 변동 증가를 넘어서지 못한 것이고, 그보다 훨씬 크면 넘어선 것입니다. 시간순 시험 오차로 고르는 더 엄격한 방법은 0305에서 다룹니다. 고차 성분을 넣을지는 모델의 판으로 기록해 두고, 판이 다른 계수끼리는 섞어 비교하지 않습니다.</p>
 </div>
 
 <!-- ===================== 5 ===================== -->
@@ -335,7 +335,7 @@ table.mt td.hit{white-space:normal}
   <math display="block"><mtable columnalign="right center left" columnspacing="0.3em" rowspacing="0.7em"><mtr><mtd><mover><mi>σ</mi><mo>^</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><msqrt><mfrac><mtext>RSS</mtext><mrow><mi>n</mi><mo>−</mo><mi>p</mi></mrow></mfrac></msqrt></mtd></mtr><mtr><mtd><mi>se</mi><mo stretchy="false">(</mo><msub><mover><mi>β</mi><mo>^</mo></mover><mi>j</mi></msub><mo stretchy="false">)</mo></mtd><mtd><mo>=</mo></mtd><mtd><mover><mi>σ</mi><mo>^</mo></mover><msqrt><msub><mrow><mo stretchy="false">[</mo><msup><mrow><mo stretchy="false">(</mo><msup><mi>𝐗</mi><mo>⊤</mo></msup><mi>𝐗</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">]</mo></mrow><mrow><mi>j</mi><mi>j</mi></mrow></msub></msqrt></mtd></mtr></mtable></math>
   <span class="note">잡음만의 표준오차는 <i>σ̂</i> 자리에 측정 반복성 σ를 넣은 값입니다. <i>j</i>번째 계수의 표준오차는 설계 행렬이 만드는 (<b>X</b>⊤<b>X</b>)<sup>−1</sup>의 <i>j</i>번째 대각 성분에 비례합니다.</span>
 </div>
-<p>이 표준오차는 <b>모델이 완전하고 잔차가 잡음뿐이라는 약속</b> 위에서 성립합니다. 약속이 깨지면 추정은 이 폭보다 더 벗어날 수 있습니다. 잔차가 점마다 서로 독립이고 퍼짐이 같으며 dx와 dy 잔차가 같은 점에서 서로 상관이 없다는 약속도 함께 들어 있습니다. 이웃 점의 잔차가 닮으면 실제 흔들림은 이 표준오차보다 커서 표준오차가 실제보다 작게 나옵니다. σ̂ 식에서 n이 아니라 n − p로 나누는 것은, 계수 p개를 정하는 데 이미 자료 p개 몫을 썼기 때문입니다(자유도). n으로 나누면 σ를 실제보다 작게 어림합니다.</p>
+<p>이 표준오차는 <b>모델이 완전하고 잔차가 잡음뿐이라는 약속</b> 위에서 성립합니다. 약속이 깨지면 추정은 이 폭보다 더 벗어날 수 있습니다. 잔차가 점마다 서로 독립이고 퍼짐이 같으며 dx와 dy 잔차가 같은 점에서 서로 상관이 없다는 약속도 함께 들어 있습니다. 이웃 점의 잔차가 닮으면 실제 변동은 이 표준오차보다 커서 표준오차가 실제보다 작게 나옵니다. σ̂ 식에서 n이 아니라 n − p로 나누는 것은, 계수 p개를 정하는 데 이미 자료 p개 몫을 썼기 때문입니다(자유도). n으로 나누면 σ를 실제보다 작게 어림합니다.</p>
 <div class="lab">
   <div class="labtitle">추정 − 정답이 표준오차의 몇 배인지 보기</div>
   <div class="watch"><b>무엇을 볼지 먼저.</b> 1) 먼저 유리 A에서 차이/잡음만의 표준오차 열을 보고 3배가 넘는 계수를 찾으십시오. 2) 불량 스틱 마스크로 바꿔 같은 열을 비교하십시오. 3) 둘째 표의 스틱 누설·국소 결함 누설 열이 그 차이를 얼마나 설명하는지 보십시오.</div>
@@ -378,7 +378,7 @@ table.mt td.hit{white-space:normal}
   <div class="tbwrap"><table id="tab6" class="mt num"></table></div>
   <div class="concl" id="conc6"></div>
 </div>
-<p>약속을 걸면 해가 하나로 정해지지만, <b>평행이동의 뜻이 약속에 따라 바뀝니다.</b> &lsquo;오프셋의 합 0&rsquo; 약속에서 <i>T̂<sub>x</sub></i>는 스틱 평균까지 품은 평행이동이고, &lsquo;양 끝 열 0&rsquo; 약속에서는 양 끝 열을 기준으로 한 평행이동입니다. 얼라이너가 유리 전체를 한 번에 옮기는 보정값으로 쓴다면 스틱 평균까지 품은 &lsquo;오프셋의 합 0&rsquo; 약속의 값이 화살표 전체의 평균 쏠림에 대응하므로 이쪽을 기본으로 삼고, 양 끝 열을 기준으로 한 값은 정렬 표지가 양 끝 열에 있다고 측정 레시피에 적혀 있을 때만 씁니다. 어느 쪽이든 같은 데이터에서 같은 &lsquo;Tx&rsquo;라는 이름이 다른 숫자를 가리키므로, <b>어떤 약속으로 구했는지를 모델의 판과 함께 기록</b>해야 합니다. 기록이 없으면 서로 다른 날의 Tx를 나란히 놓고 비교할 수 없습니다.</p>
+<p>약속을 걸면 해가 하나로 정해지지만, <b>평행이동의 뜻이 약속에 따라 바뀝니다.</b> &lsquo;오프셋의 합 0&rsquo; 약속에서 <i>T̂<sub>x</sub></i>는 스틱 평균까지 품은 평행이동이고, &lsquo;양 끝 열 0&rsquo; 약속에서는 양 끝 열을 기준으로 한 평행이동입니다. 얼라이너가 유리 전체를 한 번에 옮기는 보정값으로 쓴다면 스틱 평균까지 품은 &lsquo;오프셋의 합 0&rsquo; 약속의 값이 화살표 전체의 평균 이동량에 대응하므로 이쪽을 기본으로 삼고, 양 끝 열을 기준으로 한 값은 정렬 표지가 양 끝 열에 있다고 측정 레시피에 적혀 있을 때만 씁니다. 어느 쪽이든 같은 데이터에서 같은 &lsquo;Tx&rsquo;라는 이름이 다른 숫자를 가리키므로, <b>어떤 약속으로 구했는지를 모델의 판과 함께 기록</b>해야 합니다. 기록이 없으면 서로 다른 날의 Tx를 나란히 놓고 비교할 수 없습니다.</p>
 
 <!-- ===================== 7 ===================== -->
 <h2><span class="no">7</span>잔차 읽기와 보정 효과</h2>
@@ -400,7 +400,7 @@ table.mt td.hit{white-space:normal}
 <div class="concl" id="conc7b"></div>
 
 <!-- ===================== 8 ===================== -->
-<h2><span class="no">8</span>착지 — 처음 물음으로 돌아가서</h2>
+<h2><span class="no">8</span>마무리 — 처음 물음으로 돌아가서</h2>
 <p>이 실험실을 시작한 물음은 유리 A의 보정값과 평행이동, 그리고 그 숫자를 얼마나 믿을지였습니다.</p>
 <div class="tbwrap"><table id="tab8" class="mt num"></table></div>
 <div class="concl" id="land"></div>
@@ -420,7 +420,7 @@ table.mt td.hit{white-space:normal}
 
 <!-- ===================== 9 ===================== -->
 <h2><span class="no">9</span>현장에서 환산하면</h2>
-<p>측정 점이 빠진 날에도 보정값이 정답에서 크게 벗어나지 않게 하는 것이 최소제곱의 몫입니다. 그 몫을 위치 오차가 허용을 넘는 유리 장수로 셉니다. <b>위치 오차</b>는 3절에서 정의한 대로 구한 계수가 그리는 장과 정답 계수가 그리는 장의 차이(RMS, µm)입니다. 허용은 아래 슬라이더에서 정하는 가정입니다. 72장은 적어서 마스크 집단을 시드 1~200으로 다시 뽑은 분포도 함께 계산합니다.</p>
+<p>측정 점이 빠진 날에도 보정값이 정답에서 크게 벗어나지 않게 하는 것이 최소제곱의 몫입니다. 그 몫을 위치 오차가 허용을 넘는 유리 장수로 셉니다. <b>위치 오차</b>는 3절에서 정의한 대로 구한 계수가 그리는 장과 정답 계수가 그리는 장의 차이(RMS, µm)입니다. 허용은 아래 슬라이더에서 정하는 가정입니다. 72장은 적어서 마스크 집단을 시드(seed) 1~200으로 다시 뽑은 분포도 함께 계산합니다.</p>
 <div class="lab">
   <div class="labtitle">점이 빠졌을 때 단순 평균법 대신 최소제곱을 쓰면 줄어드는 유리 장수</div>
   <div class="watch"><b>무엇을 볼지 먼저.</b> 1) 오른쪽 끝 열 누락에서 두 방법의 허용 초과 유리 수를 비교하십시오. 2) 네 모서리 누락으로 바꿔 둘이 같아지는지 보십시오. 3) 점이 온전할 때의 최소제곱도 허용을 넘는 유리가 있는지(스틱 누설 때문) 보십시오.</div>
@@ -757,7 +757,7 @@ function upd23(){
   $('tab2').innerHTML=h;
   var thr=CF.NOISE/Math.sqrt(NP);
   $('conc2').innerHTML=base?'<b>점이 온전하면 같은 값입니다.</b> 이 값이 이후의 기준입니다. 점을 빼 보십시오.':
-    mx>3*thr?'<b>점 '+n+'개를 뺀 것만으로 '+cH(mc)+'가 '+fmt(mx,3)+' '+UNIT[mc]+' 달라졌습니다.</b> 잡음으로 생기는 평균의 흔들림 '+fmt(thr,3)+'의 3배('+fmt(3*thr,3)+')보다 큽니다. 이때 Σ<i>x</i> = '+sg0(S.sx,3)+', Σ<i>y</i> = '+sg0(S.sy,3)+'으로 0에서 벗어나 성분끼리 서로 끼어듭니다.':
+    mx>3*thr?'<b>점 '+n+'개를 뺀 것만으로 '+cH(mc)+'가 '+fmt(mx,3)+' '+UNIT[mc]+' 달라졌습니다.</b> 잡음으로 생기는 평균의 변동 '+fmt(thr,3)+'의 3배('+fmt(3*thr,3)+')보다 큽니다. 이때 Σ<i>x</i> = '+sg0(S.sx,3)+', Σ<i>y</i> = '+sg0(S.sy,3)+'으로 0에서 벗어나 성분끼리 서로 끼어듭니다.':
     '<b>이 점 구성에서는 가장 많이 움직인 '+cH(mc)+'도 '+fmt(mx,3)+' '+UNIT[mc]+'로 잡음의 3배('+fmt(3*thr,3)+') 안입니다.</b> Σ<i>x</i> = '+sg0(S.sx,3)+', Σ<i>y</i> = '+sg0(S.sy,3)+'입니다. 대칭에 가깝게 빠지면 단순 평균법의 약속이 크게 깨지지 않습니다.';
   /* 3절 표 */
   var okL=!L4.error;

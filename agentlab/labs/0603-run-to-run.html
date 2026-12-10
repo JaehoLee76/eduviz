@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>런투런 제어</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="턴마다 잰 배율 오차로 다음 턴의 보정값을 정하는 EWMA 런투런 제어를 마스크 한 장의 기록 위에서 다시 돌려 봅니다. 이득 λ 를 바꿔 따라가는 속도와 출렁임을 맞바꾸고, 공정 이득을 잘못 믿을 때 발산하는 안정 영역과 표류가 계속될 때 남는 잔류 오프셋, 마스크 교체 때의 리셋을 확인합니다. 회사 PC용 Python과 보정 규칙 운영표 양식을 남깁니다.">
+<meta name="description" content="턴마다 잰 배율 오차로 다음 턴의 보정값을 정하는 EWMA 런투런 제어를 마스크 한 장의 기록 위에서 다시 돌려 봅니다. 이득 λ 를 바꿔 따라가는 속도와 진동을 맞바꾸고, 공정 이득을 잘못 믿을 때 발산하는 안정 영역과 표류가 계속될 때 남는 잔류 오프셋, 마스크 교체 때의 리셋을 확인합니다. 회사 PC용 Python과 보정 규칙 운영표 양식을 남깁니다.">
 <meta name="theme-color" content="#0f7c86">
 <style>
 :root{
@@ -219,13 +219,13 @@ table.nwall td{white-space:nowrap}
 
 <nav class="labnav"><a href="../index.html">← 들어가며</a><a href="0602-twin-calibration.html">← 이전: 시뮬레이터를 실제에 맞추기</a><span class="sp"></span><a href="0604-off-policy-evaluation.html">다음: 과거 로그로 새 규칙 평가하기 →</a></nav>
 
-<p><b>0602 는 세정 시간이라는 상태를 날마다 추정했습니다.</b> 이 실험실은 추정한 값을 공정에 되먹임하는 가장 작은 형태를 다룹니다. 마스크 한 장을 <span data-v="nt"></span>턴 쓰는 동안 배율 오차(Mx, ppm)는 마모와 챔버 온도 때문에 한쪽으로 밀립니다. 지금은 잰 값이 spec 을 넘을 때마다 사람이 그 오차만큼 한 번 보정합니다. 여기서 spec 은 목표 0 에서 ±<span data-v="lim"></span> ppm 으로 둔 이 장의 가정입니다. 그 보정을 턴마다 식으로 정하면 무엇이 달라지는지, 그 식을 어떤 조건에서 믿어도 되는지를 같은 기록 위에서 다시 돌려 확인합니다. 마지막에는 보정 규칙을 라인에 쓰기 전에 지켜야 할 확인 항목을 운영표로 남깁니다.</p>
+<p><b>0602 는 세정 시간이라는 상태를 날마다 추정했습니다.</b> 이 실험실은 추정한 값을 공정에 되먹임(feedback)하는 가장 작은 형태를 다룹니다. 마스크 한 장을 <span data-v="nt"></span>턴 쓰는 동안 배율 오차(Mx, ppm)는 마모와 챔버 온도 때문에 한쪽으로 밀립니다. 지금은 잰 값이 spec 을 넘을 때마다 사람이 그 오차만큼 한 번 보정합니다. 여기서 spec 은 목표 0 에서 ±<span data-v="lim"></span> ppm 으로 둔 이 장의 가정입니다. 그 보정을 턴마다 식으로 정하면 무엇이 달라지는지, 그 식을 어떤 조건에서 믿어도 되는지를 같은 기록 위에서 다시 돌려 확인합니다. 마지막에는 보정 규칙을 라인에 쓰기 전에 지켜야 할 확인 항목을 운영표로 남깁니다.</p>
 
 <div class="card">
   <h3 style="margin-top:0">시작하기 전에</h3>
   <p><b>이미 아시는 것</b> — 0204 의 EWMA(지난 값을 지수로 줄여 가며 평균하는 방법), 0303 의 열변형과 턴 누적(배율이 온도 1 K 당 약 <span data-v="th"></span> ppm 밀리고 턴마다 조금씩 내려가는 것), 0304 의 보정과 리페어의 구분, 0306 의 마스크 수명(보정 후 배율이 한계선 아래로 내려가는 때가 수명의 끝입니다. 이 장의 spec 선과는 다른 선입니다), 0601 의 닫힌 고리와 트윈, 0602 의 칼만 필터(정상 상태에서 이득이 EWMA 의 λ 와 같은 것).</p>
   <ul class="chips known"><li>EWMA (0204)</li><li>열변형 · 턴 누적 (0303)</li><li>보정 vs 리페어 (0304)</li><li>마스크 수명 · 한계선 (0306)</li><li>닫힌 고리 · 트윈 (0601)</li><li>칼만 필터 (0602)</li></ul>
-  <p><b>새로 이름을 붙이는 낱말은 여섯 개입니다.</b> 쓰이는 자리에서 하나씩 정의하고, 정의한 뜻 그대로만 씁니다. 이 여섯 개 말고 계산에 붙인 이름(RMS·출렁임·교체 알림·가정 이득)은 쓰는 자리에서 식이나 문장으로 정의합니다.</p>
+  <p><b>새로 이름을 붙이는 낱말은 여섯 개입니다.</b> 쓰이는 자리에서 하나씩 정의하고, 정의한 뜻 그대로만 씁니다. 이 여섯 개 말고 계산에 붙인 이름(RMS·진동·교체 알림·가정 이득)은 쓰는 자리에서 식이나 문장으로 정의합니다.</p>
   <ul class="chips" id="termList"><li>런투런 제어 (run-to-run control)</li><li>공정 이득 (process gain)</li><li>외란 (disturbance)</li><li>모델 불일치 비 (model mismatch ratio)</li><li>안정 영역 (stability region)</li><li>잔류 오프셋 (steady-state offset)</li></ul>
 </div>
 
@@ -233,16 +233,16 @@ table.nwall td{white-space:nowrap}
   <h3 style="margin-top:0">이 실험실에서 가져가는 것</h3>
   <ol style="margin:.2rem 0 0 1.2rem;padding:0">
     <li><b>실무에서 쓰는 곳</b> — 배율이 턴마다 열과 마모로 밀릴 때 사람이 감으로 하던 보정을 규칙으로 바꾸는 것, 그리고 그 규칙의 이득 λ 를 &lsquo;빠르게&rsquo;가 아니라 &lsquo;공정 이득을 잘못 알아도 발산하지 않게&rsquo; 고르는 판단(3~7절).</li>
-    <li><b>손으로 연습</b> — λ 를 바꿔 따라가는 속도와 출렁임을 맞바꾸기(4절), 표류가 크거나 잡음이 큰 공장에서 좋은 λ 가 어디로 옮겨 가는지 보기(5절), 공정 이득을 일부러 틀리게 두어 발산 경계 찾기(6~7절), 표류가 계속될 때 남는 늦음 재기(8절), 마스크 교체 때 추정을 리셋하는 효과 보기(9절).</li>
+    <li><b>손으로 연습</b> — λ 를 바꿔 따라가는 속도와 진동을 맞바꾸기(4절), 표류가 크거나 잡음이 큰 공장에서 좋은 λ 가 어디로 옮겨 가는지 보기(5절), 공정 이득을 일부러 틀리게 두어 발산 경계 찾기(6~7절), 표류가 계속될 때 남는 늦음 재기(8절), 마스크 교체 때 추정을 리셋하는 효과 보기(9절).</li>
     <li><b>다음 날 산출물</b> — <code>ewma_r2r</code>·<code>r2r_stability</code>·<code>r2r_replay</code> Python 함수(12절), <b>보정 규칙 운영표</b> 양식(13절).</li>
     <li><b>기록할 데이터</b> — 턴마다 &lsquo;넣은 보정값&rsquo;과 &lsquo;그 뒤 잰 값&rsquo;을 같은 키로, 마스크 교체·리페어 시각(13절). 보정값을 기록하지 않으면 공정이 원래 어떻게 밀렸는지를 되살릴 수 없습니다.</li>
-    <li><b>사람·규칙·에이전트의 몫</b> — λ 와 보정 상한과 개입 조건의 승인은 사람, 안정 영역 안의 λ·교체 리셋·보정값 상한은 규칙, 매 턴 보정 계산과 출렁임 감시와 이상 시 사람 호출은 에이전트(10절).</li>
+    <li><b>사람·규칙·에이전트의 몫</b> — λ 와 보정 상한과 개입 조건의 승인은 사람, 안정 영역 안의 λ·교체 리셋·보정값 상한은 규칙, 매 턴 보정 계산과 진동 감시와 이상 시 사람 호출은 에이전트(10절).</li>
     <li><b>성과 환산</b> — 사람 방식 대비 spec 밖 턴 수의 감소와 그만큼의 유리 장수(11절).</li>
   </ol>
 </div>
 
 <div class="prob">
-  <b class="tg">[문제]</b> 마스크 한 장을 <span data-v="nt"></span>턴 쓰는 동안 배율 오차를 spec(±<span data-v="lim"></span> ppm) 안에 두려고 합니다. 지금은 잰 값이 ±<span data-v="lim"></span> 를 넘을 때마다 사람이 그 오차만큼 한 번 보정합니다. 아래 기록(시드 <span data-v="rep"></span>)은 그렇게 운영한 결과입니다. <b>보정값을 턴마다 자동으로 정하는 규칙으로 바꾸면 spec 밖 턴이 얼마나 줄고, 그 규칙을 어떤 조건에서 믿어도 됩니까?</b>
+  <b class="tg">[문제]</b> 마스크 한 장을 <span data-v="nt"></span>턴 쓰는 동안 배율 오차를 spec(±<span data-v="lim"></span> ppm) 안에 두려고 합니다. 지금은 잰 값이 ±<span data-v="lim"></span> 를 넘을 때마다 사람이 그 오차만큼 한 번 보정합니다. 아래 기록(시드(seed) <span data-v="rep"></span>)은 그렇게 운영한 결과입니다. <b>보정값을 턴마다 자동으로 정하는 규칙으로 바꾸면 spec 밖 턴이 얼마나 줄고, 그 규칙을 어떤 조건에서 믿어도 됩니까?</b>
   <p class="note" style="margin:.5rem 0 0">이 기록은 가상 공장이 만들 수 있는 수많은 기록 가운데 마스크 한 장(중간에 교체 1회)의 <span data-v="nt"></span>턴입니다. 한 장으로 규칙의 효과를 단정하지 않으려고, 같은 공장의 시드 <span data-v="nseed"></span>개 분포를 함께 봅니다. 무엇을 추정하는지는 &lsquo;이 기록에서 사람 방식과 규칙 방식의 차이&rsquo;와 &lsquo;시드가 달라질 때 그 차이가 얼마나 흔들리는가&rsquo; 둘입니다. 1절에서 지금 방식의 한계를 보고, 2절에서 가장 쉬운 시도가 막히는 곳을 보고, 3절에서 이름을 붙이고, 4절에서 규칙을 세워 λ 를 바꿔 보고, 5절에서 좋은 λ 가 무엇에 따라 달라지는지 보고, 6~7절에서 이득을 잘못 알 때의 발산과 안정 영역을, 8절에서 잔류 오프셋을, 9절에서 마스크 교체를, 10절에서 처음 물음으로 돌아옵니다.</p>
 </div>
 
@@ -250,7 +250,7 @@ table.nwall td{white-space:nowrap}
 
 <!-- ===================== 1 ===================== -->
 <h2><span class="no">1</span>지금의 방식 — 넘을 때마다 사람이 고친다</h2>
-<p>두 가지를 먼저 정합니다. <b>y</b> 는 t 번째 턴에 잰 배율 오차(ppm, 목표 0 에서 얼마나 벗어났는지)이고, <b>u</b> 는 그 턴에 넣은 보정값(ppm)입니다. 보정값은 배율 오차를 움직이는 손잡이입니다. 사람 방식은 잰 값의 크기가 ±<span data-v="thr"></span> ppm 을 넘은 턴에만, 그 값만큼을 한 번에 되돌립니다(가정). 아래는 그렇게 운영한 <span data-v="nt"></span>턴의 기록입니다. 점선 가로선이 spec 이고 세로선이 마스크를 바꾼 턴입니다.</p>
+<p>두 가지를 먼저 정합니다. <b>y</b> 는 t 번째 턴에 잰 배율 오차(ppm, 목표 0 에서 얼마나 벗어났는지)이고, <b>u</b> 는 그 턴에 넣은 보정값(ppm)입니다. 보정값은 배율 오차를 바꾸기 위해 직접 정하는 조절 값 (parameter)입니다. 사람 방식은 잰 값의 크기가 ±<span data-v="thr"></span> ppm 을 넘은 턴에만, 그 값만큼을 한 번에 되돌립니다(가정). 아래는 그렇게 운영한 <span data-v="nt"></span>턴의 기록입니다. 점선 가로선이 spec 이고 세로선이 마스크를 바꾼 턴입니다.</p>
 <div class="lab">
   <div class="labtitle">사람 방식으로 운영한 기록 — 잰 배율 오차와 넣은 보정값</div>
   <div class="watch"><b>무엇을 볼지 먼저.</b> 점이 spec 선을 넘는 턴이 몇 번인지, 넘은 다음 턴에 보정값(아래 그림)이 어떻게 한 번에 움직이는지, 마스크를 바꾼 턴 뒤에 어떤 일이 벌어지는지 보십시오.</div>
@@ -260,11 +260,11 @@ table.nwall td{white-space:nowrap}
   <div class="readout" id="ro1"></div>
   <div class="tbwrap"><table class="mt num" id="tab1"></table></div>
 </div>
-<p>이 방식에는 구조적인 한계가 둘 있습니다. 첫째, 넘은 뒤에야 움직이므로 spec 밖인 턴이 반드시 생깁니다. 둘째, 잰 값 하나를 그대로 믿습니다. 잰 값에는 측정 잡음이 섞여 있어서, 잡음이 크게 나온 턴에 보정하면 오히려 공정을 밀어 놓게 됩니다. 그렇다면 문턱을 없애고 매 턴 잰 오차만큼 전부 보정하면 되지 않을까요? 다음 절에서 해 봅니다.</p>
+<p>이 방식에는 구조적인 한계가 둘 있습니다. 첫째, 넘은 뒤에야 움직이므로 spec 밖인 턴이 반드시 생깁니다. 둘째, 잰 값 하나를 그대로 믿습니다. 잰 값에는 측정 잡음이 섞여 있어서, 잡음이 크게 나온 턴에 보정하면 오히려 공정을 밀어 놓게 됩니다. 그렇다면 임계값을 없애고 매 턴 잰 오차만큼 전부 보정하면 되지 않을까요? 다음 절에서 해 봅니다.</p>
 
 <!-- ===================== 2 ===================== -->
 <h2><span class="no">2</span>첫 시도와 막힘 — 매 턴 잰 만큼 전부 보정하면</h2>
-<p>문턱 없이 매 턴 잰 오차를 전부 반영하는 규칙은 <b>평활 계수 λ 가 1 인 경우</b>입니다. λ 는 이번 턴에 잰 값을 외란 추정에 섞는 0 과 1 사이의 비율이고, 보정값은 그 추정을 반대로 상쇄하게 정합니다(정확한 식은 4절에서 씁니다). λ 를 1 보다 작게 하면 이번 오차의 일부만 반영하고 나머지는 지난 추정에 맡깁니다. 아래 슬라이더의 측정 잡음은 잴 때마다 새로 섞이는 흔들림이고, 3절에서 이름 붙일 외란은 공정을 실제로 미는 값이라 서로 다릅니다. 먼저 시드 <span data-v="nseed"></span>개의 가상 공장에서 λ 에 따라 spec 안의 정도(RMS)가 어떻게 달라지는지 봅니다. <b>RMS</b> 는 오차를 제곱해 평균하고 제곱근을 씌운 값으로, 목표 0 에서 평균적으로 얼마나 벗어났는지를 나타냅니다.</p>
+<p>임계값 없이 매 턴 잰 오차를 전부 반영하는 규칙은 <b>평활 계수 λ 가 1 인 경우</b>입니다. λ 는 이번 턴에 잰 값을 외란 추정에 섞는 0 과 1 사이의 비율이고, 보정값은 그 추정을 반대로 상쇄하게 정합니다(정확한 식은 4절에서 씁니다). λ 를 1 보다 작게 하면 이번 오차의 일부만 반영하고 나머지는 지난 추정에 맡깁니다. 아래 슬라이더의 측정 잡음은 잴 때마다 새로 섞이는 변동이고, 3절에서 이름 붙일 외란은 공정을 실제로 미는 값이라 서로 다릅니다. 먼저 시드 <span data-v="nseed"></span>개의 가상 공장에서 λ 에 따라 spec 안의 정도(RMS)가 어떻게 달라지는지 봅니다. <b>RMS</b> 는 오차를 제곱해 평균하고 제곱근을 씌운 값으로, 목표 0 에서 평균적으로 얼마나 벗어났는지를 나타냅니다.</p>
 <div class="lab">
   <div class="labtitle">λ 에 따른 RMS — 시드 <span data-v="nseed"></span>개의 중앙값과 10~90% 띠 (측정 잡음의 크기를 바꿔 보기)</div>
   <div class="watch"><b>무엇을 볼지 먼저.</b> 측정 잡음이 기본일 때 λ=1 이 가장 좋은 점과 얼마나 다른지, 잡음을 4배로 키우면 가장 낮은 점이 어디로 옮겨 가는지 보십시오.</div>
@@ -276,9 +276,9 @@ table.nwall td{white-space:nowrap}
   <div class="readout" id="ro2"></div>
   <div class="tbwrap"><table class="mt num" id="tab2"></table></div>
 </div>
-<p>기본 잡음에서는 λ=1 도 크게 나쁘지 않습니다. 이 가상 공장에서는 배율을 미는 힘(마모·온도 변동·마스크 교체)이 측정 잡음보다 크기 때문입니다. 그러나 막힘은 잡음이 커질 때 나타납니다. 보정값은 잰 값을 따라 움직이므로 잰 값에 섞인 잡음이 보정값에 그대로 실리고, 그 보정이 다시 공정을 밀어 새 오차를 만듭니다. 아래는 이 기록에서 같은 외란을 두고 λ=1 과 더 작은 λ 로 보정값이 얼마나 출렁이는지 본 것입니다. 여기서 쓰는 외란은 사람이 보정한 이 기록의 잰 값에서 보정의 영향을 뺀 것인데, 그 빼는 방법은 3절에서 만듭니다. 이 절에서는 만들어진 외란을 미리 받아 출렁임의 모양만 봅니다.</p>
+<p>기본 잡음에서는 λ=1 도 크게 나쁘지 않습니다. 이 가상 공장에서는 배율을 미는 힘(마모·온도 변동·마스크 교체)이 측정 잡음보다 크기 때문입니다. 그러나 막힘은 잡음이 커질 때 나타납니다. 보정값은 잰 값을 따라 움직이므로 잰 값에 섞인 잡음이 보정값에 그대로 실리고, 그 보정이 다시 공정을 밀어 새 오차를 만듭니다. 아래는 이 기록에서 같은 외란을 두고 λ=1 과 더 작은 λ 로 보정값이 얼마나 출렁이는지 본 것입니다. 여기서 쓰는 외란은 사람이 보정한 이 기록의 잰 값에서 보정의 영향을 뺀 것인데, 그 빼는 방법은 3절에서 만듭니다. 이 절에서는 만들어진 외란을 미리 받아 진동의 모양만 봅니다.</p>
 <div class="lab">
-  <div class="labtitle">보정값 u 의 출렁임 — 이 기록의 외란 위에서 λ 를 달리 했을 때</div>
+  <div class="labtitle">보정값 u 의 진동 — 이 기록의 외란 위에서 λ 를 달리 했을 때</div>
   <div class="watch"><b>무엇을 볼지 먼저.</b> λ=1 의 보정값이 턴마다 위아래로 흔들리는 폭과, λ 를 줄였을 때 그 폭이 얼마나 줄고 대신 오차의 RMS 가 얼마나 늘어나는지 보십시오.</div>
   <canvas id="cvU2"></canvas>
   <div class="legend"><span><i class="dot" style="background:var(--bad)"></i>λ = 1 (전부 보정)</span><span><i class="dot" style="background:var(--accent)"></i>λ = 0.3</span></div>
@@ -450,13 +450,13 @@ table.nwall td{white-space:nowrap}
 </div>
 
 <!-- ===================== 10 ===================== -->
-<h2><span class="no">10</span>착지 — 처음 물음에 숫자로 답합니다</h2>
+<h2><span class="no">10</span>마무리 — 처음 물음에 숫자로 답합니다</h2>
 <p>맨 앞의 물음으로 돌아옵니다. <b>&ldquo;보정값을 턴마다 자동으로 정하는 규칙으로 바꾸면 spec 밖 턴이 얼마나 줄고, 그 규칙을 어떤 조건에서 믿어도 됩니까?&rdquo;</b></p>
 <div class="concl" id="conc10"></div>
 <div class="cols3">
   <div class="card" style="margin:0"><h3 style="margin-top:0">사람</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>λ 의 상한과 보정값의 상한, 사람을 부르는 조건을 정하고 승인합니다</li><li>공정 이득을 따로 재는 일(보정값을 일부러 조금 흔든 기록)을 계획합니다</li><li>마스크 교체·리페어 시각을 기록에 남깁니다</li></ul></div>
   <div class="card" style="margin:0"><h3 style="margin-top:0">규칙</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>λ·ξ 의 곱이 1 을 넘는 설정은 쓰지 않습니다(안정 영역은 2 까지이지만 여유를 둔 기준입니다. 1 − λξ 가 음수가 되는 1 부터 보정이 부호를 번갈아 바꾸는 진동이 시작되고, 2 에 이르면 그 진동이 줄지 않습니다. 곱이 1 이하라는 것은 같은 λ 에서 ξ 가 1/λ 이하라는 뜻이어서, λ 를 낮게 쓸수록 이득을 잘못 알아도 되는 범위가 넓어집니다. 5절에서 λ = 1 이 가장 좋게 나온 표류 큰 공장도 ξ 가 1 을 넘으면 이 기준을 넘으므로, 그 λ 는 ξ 의 표준오차까지 보고 낮춰 씁니다)</li><li>마스크 교체나 리페어 기록이 생기면 그 턴에 추정을 다시 시작합니다</li><li>한 번에 넣는 보정값에 상한을 둡니다</li></ul></div>
-  <div class="card" style="margin:0"><h3 style="margin-top:0">에이전트</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>매 턴 잰 값으로 추정을 갱신하고 다음 턴 보정값을 계산합니다</li><li>보정값의 출렁임과 누적 보정량을 감시해 한도를 넘으면 사람을 부릅니다</li><li>운영표 초안과 한 주 요약을 씁니다(사실 목록 방식, 0411)</li></ul></div>
+  <div class="card" style="margin:0"><h3 style="margin-top:0">에이전트</h3><ul style="margin:.2rem 0 0 1.1rem;padding:0"><li>매 턴 잰 값으로 추정을 갱신하고 다음 턴 보정값을 계산합니다</li><li>보정값의 진동과 누적 보정량을 감시해 한도를 넘으면 사람을 부릅니다</li><li>운영표 초안과 한 주 요약을 씁니다(사실 목록 방식, 0411)</li></ul></div>
 </div>
 <p><b>0604 로 가는 다리.</b> 보정 규칙을 바꾸기 전에 지난 기록으로 새 규칙의 효과를 미리 재어 보고 싶다면 이 실험실의 되살리기가 그 첫 형태입니다. 그러나 되살린 외란은 공정 이득의 추정에 달려 있고, 지난 기록에 보정값과 그 뒤의 값이 같은 키로 남아 있어야만 가능합니다. 다음 실험실은 이 질문을 더 일반적으로, 지난 로그로 새 규칙의 효과를 치우침 없이 추정하는 조건으로 확장합니다.</p>
 
@@ -484,7 +484,7 @@ LAM = 0.8              # EWMA 이득 λ (0 &lt; λ ≤ 1): 시드 200개의 RMS 
 B = 1.0                # 제어기가 믿는 공정 이득 b (보정 1 ppm 이 배율 1 ppm 을 움직인다고 봄)
 TARGET = 0.0           # 목표 배율 오차(ppm)
 LIMIT = 0.5            # spec: 목표에서 ±LIMIT ppm
-HUMAN_THR = 0.5        # 사람 방식: 잰 값의 크기가 이 문턱을 넘은 턴에만 그만큼 한 번 보정
+HUMAN_THR = 0.5        # 사람 방식: 잰 값의 크기가 이 임계값을 넘은 턴에만 그만큼 한 번 보정
 LAM_SLOW = 0.2         # 느린 λ (교체 알림의 효과를 보려는 비교용)
 GLASS_PER_TURN = 120   # 한 턴의 유리 장수(spec 밖인 턴의 유리를 버린다는 가정)
 
@@ -774,17 +774,17 @@ function syncCtl(){
   $('sM5').value=ST.mi;$('sM5o').textContent='× '+DR[ST.mi];
   $('sS8').value=ST.s;$('sS8o').textContent=sg(ST.s,3)+' ppm/턴';$('ckReset9').checked=ST.rst;
   var lamS='지금 λ 는 기본값('+lamTxt(DEF.lam)+')입니다. 기본값은 시드 '+SEEDS.length+'개에서 RMS 중앙값이 가장 작았던 λ 입니다.';
-  var lamM='지금 λ 는 기본값('+lamTxt(DEF.lam)+')에서 '+lamTxt(ST.lam)+'로 옮겨 놓은 가정입니다. 되돌리기 단추로 돌아갑니다.';
+  var lamM='지금 λ 는 기본값('+lamTxt(DEF.lam)+')에서 '+lamTxt(ST.lam)+'로 옮겨 놓은 가정입니다. 되돌리기 버튼으로 돌아갑니다.';
   var xiS='지금 ξ 는 기본값('+f2(DEF.xi)+')입니다. 3절에서 사람 방식 기록으로 읽은 추정 β̂ 를 b 로 나눈 값이며, 실제 값은 아닙니다.';
-  var xiM='지금 ξ 는 기본값('+f2(DEF.xi)+')에서 '+f2(ST.xi)+'로 옮겨 놓은 가정입니다. 되돌리기 단추로 돌아갑니다.';
+  var xiM='지금 ξ 는 기본값('+f2(DEF.xi)+')에서 '+f2(ST.xi)+'로 옮겨 놓은 가정입니다. 되돌리기 버튼으로 돌아갑니다.';
   function setS(id,m,txt){$(id).textContent=txt;$(id).className='state'+(m?' moved':'');}
   setS('stLam4',ST.lam!==DEF.lam,ST.lam===DEF.lam?lamS:lamM);
   setS('stXi6',moved(),(ST.lam===DEF.lam?lamS:lamM)+' '+(ST.xi===DEF.xi?xiS:xiM));
   setS('stXi7',moved(),(ST.lam===DEF.lam?lamS:lamM)+' '+(ST.xi===DEF.xi?xiS:xiM));
   setS('stS8',moved()||ST.s!==DEF.s,(ST.lam===DEF.lam?'λ 는 기본값, ':'λ 는 옮겨 놓은 값, ')+(ST.xi===DEF.xi?'ξ 는 기본값, ':'ξ 는 옮겨 놓은 값, ')+(ST.s===DEF.s?'표류 기울기는 이 기록의 교체 전 구간에서 읽은 값('+sg(DEF.s,3)+' ppm/턴)입니다.':'표류 기울기는 기본값('+sg(DEF.s,3)+')에서 '+sg(ST.s,3)+'로 옮겨 놓은 가정입니다.'));
-  setS('stRst9',ST.lam!==DEF.lam||ST.rst!==DEF.rst,(ST.lam===DEF.lam?'λ 는 기본값, ':'λ 는 옮겨 놓은 값, ')+(ST.rst===DEF.rst?'교체 알림은 켜져 있습니다(기본값).':'교체 알림을 끈 가정입니다. 되돌리기 단추로 켭니다.'));
-  setS('stM5',ST.mi!==DEF.mi,ST.mi===DEF.mi?'지금 표류 배수는 기본값(× 1, 이 기록의 표류 그대로)입니다.':'지금 표류 배수는 기본값에서 × '+DR[ST.mi]+'로 옮겨 놓은 가정입니다. 되돌리기 단추로 돌아갑니다.');
-  setS('stNoise2',ST.ni!==DEF.ni,ST.ni===DEF.ni?'지금 측정 잡음은 기본값(턴마다 유리 한 장을 재는 크기, 표준편차 '+f2(NOISE_SD)+' ppm)입니다.':'지금 측정 잡음은 기본값('+f2(NOISE_SD)+' ppm)의 '+NM[ST.ni]+'배로 옮겨 놓은 가정입니다. 되돌리기 단추로 돌아갑니다.');
+  setS('stRst9',ST.lam!==DEF.lam||ST.rst!==DEF.rst,(ST.lam===DEF.lam?'λ 는 기본값, ':'λ 는 옮겨 놓은 값, ')+(ST.rst===DEF.rst?'교체 알림은 켜져 있습니다(기본값).':'교체 알림을 끈 가정입니다. 되돌리기 버튼으로 켭니다.'));
+  setS('stM5',ST.mi!==DEF.mi,ST.mi===DEF.mi?'지금 표류 배수는 기본값(× 1, 이 기록의 표류 그대로)입니다.':'지금 표류 배수는 기본값에서 × '+DR[ST.mi]+'로 옮겨 놓은 가정입니다. 되돌리기 버튼으로 돌아갑니다.');
+  setS('stNoise2',ST.ni!==DEF.ni,ST.ni===DEF.ni?'지금 측정 잡음은 기본값(턴마다 유리 한 장을 재는 크기, 표준편차 '+f2(NOISE_SD)+' ppm)입니다.':'지금 측정 잡음은 기본값('+f2(NOISE_SD)+' ppm)의 '+NM[ST.ni]+'배로 옮겨 놓은 가정입니다. 되돌리기 버튼으로 돌아갑니다.');
 }
 
 /* ---------- 1절 ---------- */
@@ -810,9 +810,9 @@ function upd2(){
   var a=runE(1,XI0,true,MI0),b=runE(0.3,XI0,true,MI0);
   drawXY($('cvU2'),[{x:TX,y:a.u,col:css('--bad'),lw:2},{x:TX,y:b.u,col:css('--accent'),lw:2.5}],yAxisOpt({h:210,ylo:Math.min.apply(null,a.u.concat(b.u))-0.2,yhi:Math.max(0.3,Math.max.apply(null,a.u.concat(b.u))+0.2),hlines:[{y:0,col:css('--rule'),dash:false,lw:1}],xlab:'턴 — 세로: 넣은 보정값 u (ppm)'}));
   var ls=[0.1,0.2,0.3,0.5,0.8,1],rr=ls.map(function(l){var s=stat(runE(l,XI0,true,MI0));return [lamTxt(l),f3(s.rms),String(s.oos),f3(s.wig)];});
-  tbl('tab2b',['λ','RMS (ppm)','spec 밖 턴 수','출렁임 (보정값이 턴마다 바뀌는 크기의 표준편차, ppm)'],rr,[null,null,null,null]);
+  tbl('tab2b',['λ','RMS (ppm)','spec 밖 턴 수','진동 (보정값이 턴마다 바뀌는 크기의 표준편차, ppm)'],rr,[null,null,null,null]);
   var s1=stat(a),s3=stat(b);
-  $('conc2').innerHTML='<b>λ = 1 의 보정값은 턴마다 평균 '+f3(s1.wig)+' ppm 씩 출렁이고, λ = 0.3 은 '+f3(s3.wig)+' ppm 입니다(출렁임이 '+f1(s1.wig/s3.wig)+'배).</b> 대신 RMS 는 각각 '+f3(s1.rms)+' ppm, '+f3(s3.rms)+' ppm 이어서, 이 기록에서는 λ = 1 쪽이 '+(s1.rms<s3.rms?'더 작습니다':'더 큽니다')+'. 출렁임은 잡음이 커질수록 그대로 오차로 돌아오는 몫이라 위 곡선처럼 잡음이 커지면 가장 낮은 점이 λ 가 작은 쪽으로 옮겨 갑니다.';
+  $('conc2').innerHTML='<b>λ = 1 의 보정값은 턴마다 평균 '+f3(s1.wig)+' ppm 씩 출렁이고, λ = 0.3 은 '+f3(s3.wig)+' ppm 입니다(진동이 '+f1(s1.wig/s3.wig)+'배).</b> 대신 RMS 는 각각 '+f3(s1.rms)+' ppm, '+f3(s3.rms)+' ppm 이어서, 이 기록에서는 λ = 1 쪽이 '+(s1.rms<s3.rms?'더 작습니다':'더 큽니다')+'. 진동은 잡음이 커질수록 그대로 오차로 돌아오는 몫이라 위 곡선처럼 잡음이 커지면 가장 낮은 점이 λ 가 작은 쪽으로 옮겨 갑니다.';
 }
 
 /* ---------- 3절 ---------- */
@@ -840,7 +840,7 @@ function upd4(){
   drawXY($('cvU4'),[{x:TX,y:h.u,col:css('--c8'),lw:1.8},{x:TX,y:e.u,col:css('--accent'),lw:2.5}],yAxisOpt({h:180,ylo:Math.min.apply(null,h.u.concat(e.u))-0.2,yhi:0.4,hlines:[{y:0,col:css('--rule'),dash:false,lw:1}],xlab:'턴 — 세로: 넣은 보정값 u (ppm)'}));
   var sn=stat(n),sh=stat(h),se=stat(e);
   $('ro4').innerHTML='<b>λ = '+lamTxt(ST.lam)+': EWMA 의 RMS '+f3(se.rms)+' ppm, spec 밖 '+se.oos+'턴.</b> 같은 외란에서 사람 방식은 RMS '+f3(sh.rms)+' ppm, spec 밖 '+sh.oos+'턴, 보정 없음은 RMS '+f3(sn.rms)+' ppm, spec 밖 '+sn.oos+'턴입니다.';
-  tbl('tab4',['방식','RMS (ppm)','spec 밖 턴 수','출렁임 (ppm)','가장 큰 |보정값| (ppm)'],[['보정 없음',f3(sn.rms),String(sn.oos),'0',f3(sn.maxu)],['사람 방식 (문턱 '+R.HUMAN_THR+' ppm)',f3(sh.rms),String(sh.oos),f3(sh.wig),f3(sh.maxu)],['EWMA (λ = '+lamTxt(ST.lam)+')',f3(se.rms),String(se.oos),f3(se.wig),f3(se.maxu)]],[null,null,null,null,null]);
+  tbl('tab4',['방식','RMS (ppm)','spec 밖 턴 수','진동 (ppm)','가장 큰 |보정값| (ppm)'],[['보정 없음',f3(sn.rms),String(sn.oos),'0',f3(sn.maxu)],['사람 방식 (임계값 '+R.HUMAN_THR+' ppm)',f3(sh.rms),String(sh.oos),f3(sh.wig),f3(sh.maxu)],['EWMA (λ = '+lamTxt(ST.lam)+')',f3(se.rms),String(se.oos),f3(se.wig),f3(se.maxu)]],[null,null,null,null,null]);
   var ks=[['보정 없음','rms_none','oos_none'],['사람 방식','rms_human','oos_human'],['EWMA (λ = '+lamTxt(DEF.lam)+')','rms_ewma','oos_ewma']];
   var rs=ks.map(function(k){var a=SEEDS.map(function(r){return r[k[1]];}),b=SEEDS.map(function(r){return r[k[2]];});return [k[0],f3(q(a,.1))+' / '+f3(q(a,.5))+' / '+f3(q(a,.9)),qi(b,.1)+' / '+qi(b,.5)+' / '+qi(b,.9)];});
   tbl('tab4b',['방식','RMS (ppm) 10 / 50 / 90 %','spec 밖 턴 수 10 / 50 / 90 %'],rs,[null,null,null]);
@@ -943,7 +943,7 @@ function upd11(){
     ['줄어든 몫 (이 기록)',String(d1),fm(d1*NT),String(d1)],
     ['줄어든 몫 (시드 '+SEEDS.length+'개 중앙값, λ = '+lamTxt(DEF.lam)+')',String(d2),fm(d2*NT),String(d2)]],[null,null,null,null]);
   var def=!moved();
-  $('st11').textContent=def?'λ·ξ 가 기본값입니다.':'λ·ξ 가 기본값에서 옮겨져 있습니다(4절·6절의 단추로 되돌립니다). 아래 앞 세 줄이 그 값을 따라갑니다.';$('st11').className='state'+(def?'':' moved');
+  $('st11').textContent=def?'λ·ξ 가 기본값입니다.':'λ·ξ 가 기본값에서 옮겨져 있습니다(4절·6절의 버튼으로 되돌립니다). 아래 앞 세 줄이 그 값을 따라갑니다.';$('st11').className='state'+(def?'':' moved');
   $('conc11').innerHTML='<b>시드 '+SEEDS.length+'개 중앙값으로 마스크 한 장당 spec 밖 턴이 '+d2+'턴, 유리 '+fm(d2*NT)+'장 줄어듭니다.</b> 이 기록에서는 '+d1+'턴, '+fm(d1*NT)+'장입니다. 시드마다 줄어든 턴 수의 10~90 % 는 '+qi(od,.1)+'~'+qi(od,.9)+'턴이라, 한 장의 기록으로 효과를 단정하지 않고 분포로 말합니다.';
 }
 
@@ -953,7 +953,7 @@ function fillReport(){
   $('rp_fields').innerHTML='대상(공정·챔버·마스크) · 제어 방식과 식 · λ 와 근거(시드 분포·잡음·표류) · b 와 공정 이득 추정(β̂ ± 표준오차·측정 방법) · 안정 여유(허용 ξ 최대와 지금 ξ̂ 의 비) · 보정값 상한 · 리셋 조건 · 사람 개입 조건 · 기록 항목 · 다음 점검일 · 승인';
   $('rp_ex').innerHTML='<ul style="margin:.2rem 0 .2rem 1.1rem;padding:0"><li><b>제어 방식</b> EWMA 런투런, 목표 0 ppm, spec ±'+LIM+' ppm · <b>λ</b> '+lamTxt(DEF.lam)+' (근거: 시드 '+SEEDS.length+'개 RMS 중앙값이 가장 작은 점, 바닥이 넓어 0.6~1 은 거의 같음)</li>'
    +'<li><b>b</b> '+R.B_BELIEF+' · <b>β̂</b> '+gtxt()+' (사람 방식 기록에서 읽음 — 보정값을 일부러 흔든 측정으로 다시 확인 필요) · <b>안정 여유</b> 허용 ξ 최대 '+f2(lim)+', 지금 ξ̂ '+f2(DEF.xi)+' 의 '+f1(lim/DEF.xi)+'배</li>'
-   +'<li><b>보정값 상한</b> 한 턴 ±'+f1(cap)+' ppm(이 기록의 가장 큰 |보정값| '+f2(se.maxu)+' ppm 의 두 배 이상, 가정) · <b>리셋</b> 마스크 교체·리페어 기록이 생긴 턴에 추정을 다시 시작 · <b>사람 개입</b> 2턴 연속 spec 밖이거나 출렁임이 이 기록 값 '+f3(se.wig)+' ppm 의 3배를 넘을 때 · <b>다음 점검일</b> 마스크를 바꾼 뒤 5턴</li></ul>';
+   +'<li><b>보정값 상한</b> 한 턴 ±'+f1(cap)+' ppm(이 기록의 가장 큰 |보정값| '+f2(se.maxu)+' ppm 의 두 배 이상, 가정) · <b>리셋</b> 마스크 교체·리페어 기록이 생긴 턴에 추정을 다시 시작 · <b>사람 개입</b> 2턴 연속 spec 밖이거나 진동이 이 기록 값 '+f3(se.wig)+' ppm 의 3배를 넘을 때 · <b>다음 점검일</b> 마스크를 바꾼 뒤 5턴</li></ul>';
   tbl('tabTool',['순서','함수','하는 일'],[['1','0601 · <code>twin_gap</code>','트윈과 실제의 차이 재기'],['2','<code>r2r_replay</code>','보정값을 뺀 외란을 되살려 새 규칙을 같은 외란 위에서 시험'],['3','<code>r2r_stability</code>','λ 와 ξ 의 안정 영역 확인'],['4','<code>ewma_r2r</code> (매 턴)','다음 턴 보정값 계산'],['5','0401 가드·승인 대기열','상한·사람 승인 확인 후 적용'],['6','0411 사실 목록 방식','운영표·한 주 요약 초안']],[null,null,lc]);
 }
 

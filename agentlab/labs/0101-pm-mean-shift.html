@@ -138,7 +138,7 @@ summary{font-weight:800;color:var(--accent);cursor:pointer;min-height:28px}
     <h3>이번에 새로 배우는 말 (열 개)</h3>
     <ol>
       <li>분산 (variance) — 표준편차를 제곱한 값</li>
-      <li>표준오차 (standard error) — 평균이 얼마나 흔들리는지 재는 자</li>
+      <li>표준오차 (standard error) — 평균이 얼마나 변동하는지 나타내는 척도 (metric)</li>
       <li>합동 방식 (pooled) — 두 표본의 산포를 하나로 합쳐 쓰는 방식</li>
       <li>Welch t검정 — 산포가 같다고 가정하지 않는 평균 비교</li>
       <li>자유도 (degrees of freedom) — 산포 추정을 얼마나 믿을지 알려 주는 수</li>
@@ -183,8 +183,8 @@ summary{font-weight:800;color:var(--accent);cursor:pointer;min-height:28px}
 
 <section id="s3">
   <h2><span class="no">3</span>막힌 자리: 물어야 할 것은 한 장이 아니라 평균입니다</h2>
-  <p>2절의 판정은 &ldquo;점 하나가 띠에 드는가&rdquo;를 물었습니다. 지금 물어야 하는 것은 &ldquo;PM 후 30장의 평균이 PM 전 30장의 평균에서 우연히 이 정도 벗어날 수 있는가&rdquo;입니다. 이 물음에 답하려면 <b>평균이 얼마나 흔들리는지</b>를 재는 자가 필요합니다.</p>
-  <p>평균이 흔들리는 폭은 한 장이 흔들리는 폭 σ 에서 셈할 수 있습니다. 그러려면 먼저 하나를 알아야 합니다. 서로 독립인 값들을 더하면 흔들리는 폭(표준편차)이 그대로 더해지지 않고, 표준편차를 제곱한 값인 <b>분산 (variance)</b> 이 더해집니다. 한 장이 높게 나온 만큼 다른 장이 낮게 나오기도 해서 흔들림이 서로 일부 상쇄되기 때문입니다. 그래서 n장을 더한 합의 분산은 n·σ² 입니다. 평균은 그 합을 n 으로 나눈 값인데, 값을 n 으로 나누면 표준편차는 n 으로, 분산은 n² 으로 나뉩니다. 평균의 분산은 n·σ² / n² = σ²/n 이고, 그 제곱근인 평균의 흔들림은 σ/√n 입니다. 즉 n장을 평균 내면 흔들림이 1/√n 로 줄어듭니다. 이 자의 이름이 <b>표준오차 (standard error, SE)</b> 입니다. 표준편차 s 는 장 하나가 흔들리는 폭이고, 표준오차는 <b>평균이 흔들리는 폭</b>입니다.</p>
+  <p>2절의 판정은 &ldquo;점 하나가 띠에 드는가&rdquo;를 물었습니다. 지금 물어야 하는 것은 &ldquo;PM 후 30장의 평균이 PM 전 30장의 평균에서 우연히 이 정도 벗어날 수 있는가&rdquo;입니다. 이 물음에 답하려면 <b>평균이 얼마나 변동하는지</b>를 나타내는 척도가 필요합니다.</p>
+  <p>평균이 흔들리는 폭은 한 장이 흔들리는 폭 σ 에서 셈할 수 있습니다. 그러려면 먼저 하나를 알아야 합니다. 서로 독립인 값들을 더하면 흔들리는 폭(표준편차)이 그대로 더해지지 않고, 표준편차를 제곱한 값인 <b>분산 (variance)</b> 이 더해집니다. 한 장이 높게 나온 만큼 다른 장이 낮게 나오기도 해서 변동이 서로 일부 상쇄되기 때문입니다. 그래서 n장을 더한 합의 분산은 n·σ² 입니다. 평균은 그 합을 n 으로 나눈 값인데, 값을 n 으로 나누면 표준편차는 n 으로, 분산은 n² 으로 나뉩니다. 평균의 분산은 n·σ² / n² = σ²/n 이고, 그 제곱근인 평균의 변동은 σ/√n 입니다. 즉 n장을 평균 내면 변동이 1/√n 로 줄어듭니다. 이 자의 이름이 <b>표준오차 (standard error, SE)</b> 입니다. 표준편차 s 는 장 하나가 흔들리는 폭이고, 표준오차는 <b>평균이 흔들리는 폭</b>입니다.</p>
   <div class="eq">
     <span class="eqlab">표본 평균 하나의 표준오차</span>
     <math display="block"><mrow><mi>SE</mi><mo>=</mo><mfrac><mi>s</mi><msqrt><mi>n</mi></msqrt></mfrac></mrow></math>
@@ -197,7 +197,7 @@ summary{font-weight:800;color:var(--accent);cursor:pointer;min-height:28px}
     <span class="note">두 묶음의 산포를 각자의 s 로 따로 씁니다. 이것이 Welch 방식의 핵심입니다.</span>
   </div>
   <h3>왜 두 산포를 합치지 않고 따로 쓰는가</h3>
-  <p>이 문제를 흔한 교재 방식으로 풀면 두 묶음의 산포를 하나로 합쳐 쓰는 <b>합동 방식 (pooled)</b> 이 나옵니다. 그 방식에는 <b>두 묶음의 산포가 같다</b>는 가정이 숨어 있습니다. PM 은 부품을 바꾸거나 청소하는 일이어서, PM 후에 값의 흔들림 자체가 달라졌을 수 있고, 그걸 미리 알 방법이 없습니다. 이 자료에서도 표준편차는 PM 전 <span id="s3sd1"></span>, PM 후 <span id="s3sd2"></span> 로 같지 않습니다.</p>
+  <p>이 문제를 흔한 교재 방식으로 풀면 두 묶음의 산포를 하나로 합쳐 쓰는 <b>합동 방식 (pooled)</b> 이 나옵니다. 그 방식에는 <b>두 묶음의 산포가 같다</b>는 가정이 숨어 있습니다. PM 은 부품을 바꾸거나 청소하는 일이어서, PM 후에 값의 변동 자체가 달라졌을 수 있고, 그걸 미리 알 방법이 없습니다. 이 자료에서도 표준편차는 PM 전 <span id="s3sd1"></span>, PM 후 <span id="s3sd2"></span> 로 같지 않습니다.</p>
   <p>가정이 틀리면 합동 방식의 p값은 틀어집니다. 특히 두 묶음의 장 수가 다를 때 심합니다(아래 [풀이]의 조작판에서 PM 후 장 수 n 을 5 나 60 으로 움직이면, 표에 나란히 놓인 합동 방식 p값이 Welch p값과 몇 배씩 벌어집니다. 장 수가 30 으로 같을 때는 두 값이 비슷해 이 차이가 보이지 않습니다). 산포가 같다는 보장이 없으니, 처음부터 그 가정을 하지 않는 방식을 기본으로 삼습니다. 이름이 <b>Welch t검정</b> 입니다.</p>
   <p>t 라는 이름도 뜻이 있습니다. 모집단의 σ 를 알고 있을 때 평균 차이를 SE 로 나눈 값은 z 라 부르고, σ 를 모르고 표본에서 구한 s 로 대신하면 그 값을 t 라 부릅니다. 즉 <b>t 는 &ldquo;우리가 가진 자로 잰 평균 차이&rdquo;</b>입니다. s 가 표본마다 흔들리는 만큼 t 값의 분포도 조금 더 넓게 퍼지고, 그 퍼짐을 알려 주는 수가 <b>자유도 (degrees of freedom, df)</b> 입니다. 표본이 클수록 s 가 믿을 만해서 df 가 커지고 t 곡선이 정규분포에 가까워집니다. Welch 방식에서는 df 를 두 묶음의 크기와 산포로 따로 계산합니다(식은 아래 4절).</p>
   <div class="qna" data-label="표준편차와 표준오차는 뭐가 다른가요?" data-q="표준편차와 표준오차는 뭐가 다른가요? 보고서에 어느 쪽을 써야 하죠?">
@@ -255,7 +255,7 @@ summary{font-weight:800;color:var(--accent);cursor:pointer;min-height:28px}
   <p>이 검정이 믿을 만하려면 두 가지가 성립해야 합니다. 흔히 요구하는 세 번째(두 산포가 같을 것)는 일부러 요구하지 않습니다. 지금 자료로 하나씩 확인합니다.</p>
   <ul>
     <li><b>장끼리 독립:</b> 한 장의 값이 바로 앞 장의 값을 따라가지 않아야 합니다. 독립인지는 &ldquo;앞 장이 높으면 다음 장도 높은가&rdquo;, 곧 이웃한 값이 서로 닮는지를 보면 가늠합니다. 이 실험실은 장마다 따로 잰 값으로 보고 독립이라는 전제를 둔 채 진행하므로, 아래 p값과 신뢰구간은 &ldquo;독립이라면&rdquo;이라는 조건이 붙은 결론입니다. 이웃이 닮으면 p값이 실제보다 작게 나오며, 닮음을 수로 재는 법과 그 경우의 처방은 실험실 0104 에서 만듭니다.</li>
-    <li><b>치우침이 크지 않을 것:</b> 값의 분포가 한쪽으로 크게 기울면 평균이 대표값 구실을 못 합니다. 평균과 중앙값이 가까우면 크게 기울지 않았다고 봅니다. &ldquo;가깝다&rdquo;의 눈금은 한 장의 흔들림 s 입니다. 평균과 중앙값의 차이가 s 의 0.5 배 안쪽이면 가깝다고 읽고, 넘으면 보고서에 &ldquo;치우침 확인 필요&rdquo;라고 적습니다. 지금 PM 전은 평균 <span id="pm1"></span>, 중앙값 <span id="pmd1"></span>으로 차이가 s 의 <span id="pmr1"></span> 배, PM 후는 평균 <span id="pm2"></span>, 중앙값 <span id="pmd2"></span>으로 <span id="pmr2"></span> 배입니다. <span id="pmok"></span></li>
+    <li><b>치우침이 크지 않을 것:</b> 값의 분포가 한쪽으로 크게 기울면 평균이 대표값 구실을 못 합니다. 평균과 중앙값이 가까우면 크게 기울지 않았다고 봅니다. &ldquo;가깝다&rdquo;의 눈금은 한 장의 변동 s 입니다. 평균과 중앙값의 차이가 s 의 0.5 배 안쪽이면 가깝다고 읽고, 넘으면 보고서에 &ldquo;치우침 확인 필요&rdquo;라고 적습니다. 지금 PM 전은 평균 <span id="pm1"></span>, 중앙값 <span id="pmd1"></span>으로 차이가 s 의 <span id="pmr1"></span> 배, PM 후는 평균 <span id="pm2"></span>, 중앙값 <span id="pmd2"></span>으로 <span id="pmr2"></span> 배입니다. <span id="pmok"></span></li>
     <li><b>(요구하지 않는 것) 산포가 같다는 가정:</b> 3절에서 정한 대로 두 산포를 따로 씁니다. 현재 표준편차의 비는 <span id="sdr"></span> 배입니다.</li>
   </ul>
   <p>산포가 같을 필요가 없도록 방식을 정했으므로, 앞의 두 전제가 지켜지는 지금 문제에서는 방식을 바꿀 일이 생기지 않습니다. 전제 하나가 깨지는 경우(산포 비교, 비정규, 자기상관)는 뒤의 실험실에서 하나씩 다룹니다.</p>
@@ -273,7 +273,7 @@ summary{font-weight:800;color:var(--accent);cursor:pointer;min-height:28px}
   <div class="eq">
     <span class="eqlab">Welch 자유도</span>
     <math display="block"><mrow><mi>df</mi><mo>=</mo><mfrac><msup><mrow><mo>(</mo><mfrac><msup><msub><mi>s</mi><mn>1</mn></msub><mn>2</mn></msup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><msup><msub><mi>s</mi><mn>2</mn></msub><mn>2</mn></msup><msub><mi>n</mi><mn>2</mn></msub></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mrow><mstyle displaystyle="true" scriptlevel="0"><mfrac><msup><mrow><mo>(</mo><mfrac><msup><msub><mi>s</mi><mn>1</mn></msub><mn>2</mn></msup><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac></mstyle><mo>+</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><msup><mrow><mo>(</mo><mfrac><msup><msub><mi>s</mi><mn>2</mn></msub><mn>2</mn></msup><msub><mi>n</mi><mn>2</mn></msub></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn></mrow></mfrac></mstyle></mrow></mfrac><mo>=</mo><mn id="m_df">0</mn></mrow></math>
-    <span class="note">두 묶음이 같은 크기와 같은 산포일 때 가장 커서 n₁ + n₂ − 2 에 가까워지고, 한쪽이 작거나 흔들림이 다를수록 줄어듭니다.</span>
+    <span class="note">두 묶음이 같은 크기와 같은 산포일 때 가장 커서 n₁ + n₂ − 2 에 가까워지고, 한쪽이 작거나 변동이 다를수록 줄어듭니다.</span>
   </div>
   <div class="tblw"><table>
     <thead><tr><th>항목</th><th>값</th><th>읽는 법</th></tr></thead>
