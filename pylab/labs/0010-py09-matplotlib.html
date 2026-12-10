@@ -1,0 +1,838 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>matplotlib — 그려서 보기 · 9장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="plt.plot, scatter, hist, subplots 로 그림을 그리고, 그려 봐야 보이는 것을 코드 한 줄씩 따라가며 배우는 파이썬 9장">
+<meta name="theme-color" content="#8a6400">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+/* 9장 추가 */
+pre.res{margin-top:-.3rem;background:#12110b;border-color:#3a3620;color:#8fe3b5}
+pre.res::before{content:"실행하면";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.7rem;margin:.4rem 0;align-items:start}
+@media(max-width:760px){.tr{grid-template-columns:minmax(0,1fr)}}
+ol.cl{list-style:none;margin:0;padding:.35rem 0;background:var(--code);border:1px solid var(--rule);border-radius:9px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.5;overflow-x:auto}
+ol.cl li{display:flex;gap:.55rem;padding:.1rem .6rem;white-space:pre;min-width:max-content}
+ol.cl li::before{content:attr(data-n);color:var(--soft);min-width:1.5em;text-align:right}
+ol.cl li.done{color:var(--soft)}
+ol.cl li.act{background:var(--tint);box-shadow:inset 3px 0 var(--accent);color:var(--ink);font-weight:700}
+pre.tout{background:#12110b;color:#8fe3b5;border:1px solid #3a3620;border-radius:9px;padding:.5rem .7rem;margin:.5rem 0 0;font-size:.82rem;min-height:3.4em;overflow-x:auto}
+pre.tout::before{content:"출력 창";display:block;font:700 .74rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.15rem}
+pre.dyn{margin-bottom:0}
+pre.dyn+pre.res{margin-top:0}
+.libs{grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))}
+.libs button{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.libs.kor button{font-family:inherit;font-size:.86rem}
+.duo{grid-template-columns:minmax(0,1fr)}
+.read{overflow-wrap:anywhere}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;overflow-x:auto;text-align:center;line-height:1.7;margin:.8rem 0}
+.eq .eqlab{display:block;font-size:.85rem;color:var(--soft);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.85rem;color:var(--soft);margin-top:.3rem}
+math{font-size:1.25rem;color:var(--ink)}
+.ctrl.dis{opacity:.5}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 9장 · matplotlib</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 9장 matplotlib</p>
+  <h1>숫자 표에서는 안 보이는 것을 그려서 봅니다</h1>
+  <p class="goal">8장까지는 숫자를 배열과 표에 담아 계산했습니다. 그런데 숫자 수십 개가 줄지어 있어도 오르는지 내리는지, 두 열이 함께 움직이는지, 값이 어디에 몰려 있는지는 눈에 들어오지 않습니다. 이 장은 그림으로 바꾸는 다섯 가지 방법을 다룹니다. 변화를 한 줄로 보려면(§1), 두 값의 관계를 점으로 보려면(§2), 한 열의 분포를 보려면(§3), 그림 여러 장을 한 화면에 놓으려면(§4), 그리고 평균 같은 요약 숫자에 속지 않으려면(§5) 어떻게 할까요?</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 장 안내.</b> 읽는 순서, 슬라이더와 버튼 쓰는 법, 새 용어 표시, 연습 문제 푸는 법은 <a href="./0001-py00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 이 장의 코드 추적 화면(§1, §4)은 왼쪽 코드를 한 줄씩 실행할 때마다 오른쪽 그림이 어떻게 자라는지 보여 줍니다. 새 용어는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 출력은 파이썬 3.11, NumPy 2.4, matplotlib 3.10 에서 돌린 것입니다. 화면 속 그림은 코드가 그리는 그림의 모양을 보여 주는 것이라, 글꼴과 눈금 간격은 실제로 뜨는 그림과 조금 다를 수 있습니다.<br>
+  <b>학습 동선.</b> 앞 편은 <a href="./0009-py08-pandas.html">8장</a>(pandas)이고, 이 장 다음은 <a href="../../python.html#scene=py10_01">10장</a>(scikit-learn 회귀)입니다. 6장의 <a href="./0007-py06-numpy.html">NumPy 배열</a>(<code>np.array</code>, <code>np.linspace</code>)과 2장의 리스트를 알고 계시면 충분합니다. 평균(값을 모두 더해 개수로 나눈 값)은 아시는 것으로 하고, 중앙값과 표준편차는 이 장 §3 에서 처음 쓰는 자리에 뜻을 적습니다. 더 풀어 쓴 설명은 <a href="../../ailab/labs/0003-ai02-data.html#sec2">인공지능 2장 §2</a>에 있습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">점들을 선으로 잇는 <code>plt.plot</code> 과 그림에 이름 붙이기를 봅니다</td><td class="l">점 개수, 진폭, 선 모양</td></tr>
+<tr><td>§2</td><td class="l">두 값의 관계를 점으로 보이는 <code>plt.scatter</code> 와 상관계수를 봅니다</td><td class="l">점 개수, 자료, 그리는 방식</td></tr>
+<tr><td>§3</td><td class="l">한 열의 분포를 막대로 세는 <code>plt.hist</code> 를 봅니다</td><td class="l">구간 개수, 자료</td></tr>
+<tr><td>§4</td><td class="l">한 화면에 여러 그림을 놓는 <code>plt.subplots</code> 를 봅니다</td><td class="l">칸 배치</td></tr>
+<tr><td>§5</td><td class="l">그리기 전에는 요약 숫자만으로 속는다는 것을 봅니다</td><td class="l">네 가지 자료, 이상치 크기</td></tr>
+<tr><td>§6</td><td class="l">처음 물음으로 돌아와 정리하고, 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>선 그래프 — 값 몇십 개를 한 줄로 봅니다</h2>
+<div class="bridge">8장까지는 숫자를 계산하는 데 집중했습니다. 이번 막힘은 눈입니다. 사인 값 50개를 표로 적어 놓고 「올랐다 내렸다」를 읽어 낼 수 있을까요? 숫자는 하나씩 읽을 수 있어도 모양은 읽히지 않습니다.</div>
+<p>숫자를 그림으로 바꿔 주는 파이썬의 도구가 <b class="term">matplotlib</b>(맷플롯립)입니다. 그중 그림 그리는 명령을 모아 둔 부분이 <b class="term">pyplot</b>(파이플롯)이고, 관례로 <code>import matplotlib.pyplot as plt</code> 로 불러 <code>plt</code> 라는 짧은 이름으로 씁니다(<code>as</code> 는 긴 이름 대신 짧은 이름으로 부르겠다는 뜻입니다). 가장 먼저 배우는 명령이 <code>plt.plot(x, y)</code> 입니다. 같은 길이의 두 배열을 받아 <b>x 의 i 번째 값과 y 의 i 번째 값을 한 점으로 찍고, 점들을 차례대로 직선으로 잇습니다</b>. 이렇게 점을 이은 그림을 <b class="term">선 그래프</b>(line plot)라 합니다.</p>
+<p>여기서 의문이 하나 듭니다. 사인 곡선은 매끈한 곡선인데, 점을 직선으로 잇는다는 말은 곡선이 아니라 꺾인 선이라는 뜻일까요? 아래 실험에서 점의 개수를 줄였다 늘려 보며 확인합니다. 코드는 같은 줄에서 개수만 바뀝니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 코드를 한 줄씩 실행하면 그림이 자랍니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 을 눌러 7번 줄까지 갑니다. 그 전까지는 그림이 없고, <code>plt.plot</code> 을 처음 부르는 7번 줄에서 그림판이 만들어집니다. 오른쪽 그림은 각 줄까지 만들어진 그림을 보여 주는 것이고, 실제 창에 띄우는 일은 맨 끝 13번 줄 <code>plt.show()</code> 가 합니다. 8번 줄에서 두 번째 선이 올라옵니다.</li>
+      <li>9번 줄부터는 선 위에 아무것도 늘지 않고 글자만 붙습니다. 12번 줄의 <code>plt.legend()</code> 를 실행하기 전에는 <code>label</code> 로 적어 둔 이름이 화면에 나오지 않는 것을 확인합니다.</li>
+      <li>점 개수 막대를 <b>3</b> 으로 줄이면 사인 곡선이 삼각형 모양의 꺾인 선이 됩니다. 늘리면 매끈해집니다. 결과 창의 「선분 수」는 점 개수보다 늘 하나 적습니다.</li>
+      <li>둘째 선의 모양을 <b>"o"</b> 로 바꾸면 점만 찍히고 이어지는 선이 사라집니다.</li>
+    </ol></div>
+  <div class="tr">
+    <ol class="cl" id="cl1" aria-label="실행할 코드 열세 줄"></ol>
+    <canvas id="c1" tabindex="0" aria-label="왼쪽 코드를 실행한 만큼 그려진 그림. 두 곡선과 축 이름, 제목, 범례가 단계에 따라 나타남."></canvas>
+  </div>
+  <pre class="tout" id="to1"></pre>
+  <div class="ctrl"><label for="s1">점 개수 N (3번 줄 <code>np.linspace</code> 의 마지막 값)</label><input type="range" id="s1" min="3" max="60" step="1" value="7"><output id="s1o"></output></div>
+  <div class="libs kor" id="v1a" role="group" aria-label="둘째 선의 진폭"></div>
+  <div class="libs kor" id="v1s" role="group" aria-label="둘째 선의 모양"></div>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+    <button type="button" id="rs1">처음 값으로 (N = 7, 진폭 1.5, "--")</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">첫째 선 <code>y1 = np.sin(x)</code> 의 진폭은 1 로 고정해 두었습니다. 둘째 선과 견주는 기준선입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. <code>plt.plot</code> 은 곡선을 그리는 명령이 아니라 <b>점들을 직선으로 잇는 명령</b>입니다. 사인 곡선이 매끈해 보인 것은 점을 충분히 많이 찍었기 때문이고, 점이 적으면 꺾인 선 그대로 보입니다(<span class="chip">약속</span> 점을 잇는 방식은 matplotlib 이 정한 것). 그래서 곡선을 그릴 때는 <code>np.linspace</code> 로 점을 촘촘하게 만듭니다. 줄 7~8 의 <code>label="…"</code> 은 이 선의 이름표이고, 이름표를 화면에 보이게 하는 것이 12번 줄 <code>plt.legend()</code> 입니다. 정리하면 <code>plt.plot</code> 같은 명령이 그림을 만들어 두고, 만들어 둔 그림을 화면에 띄우는 것이 <code>plt.show()</code> 입니다. 이렇게 어느 선이 무엇인지 알려 주는 상자를 <b class="term">범례</b>(legend)라 합니다. 9~11 번 줄의 <code>xlabel</code>, <code>ylabel</code>, <code>title</code> 은 각각 가로축 이름, 세로축 이름, 그림 제목입니다. 이름이 없는 그림은 보는 사람이 무엇을 본 것인지 알 수 없으니, 남에게 보이는 그림에는 꼭 답니다.</p>
+<p>둘째 선에 준 <code>"--"</code> 같은 글자는 선 모양입니다. <code>"--"</code> 는 점선, <code>"o-"</code> 는 점마다 동그라미를 찍고 선으로 잇기, <code>"o"</code> 는 동그라미만 찍기입니다. 그림을 파일로 남기려면 <code>plt.show()</code> 대신(또는 그 앞에) <code>plt.savefig("파일이름.png", dpi=150)</code> 을 씁니다. <code>dpi</code> 는 그림의 해상도(1인치에 들어가는 점의 수)입니다. 아래는 실제로 돌려 본 것입니다.</p>
+<pre><code>import os
+import matplotlib.pyplot as plt
+
+plt.plot([1, 2, 3], [2, 4, 3])
+plt.savefig("line.png", dpi=150)
+print(os.path.exists("line.png"))</code></pre>
+<pre class="res"><code>True</code></pre>
+<div class="warn"><b class="h">한글 제목은 글꼴부터 정해야 합니다.</b> matplotlib 의 기본 글꼴에는 한글이 없어서, <code>plt.title("두 곡선")</code> 처럼 한글을 쓰면 「글리프(glyph, 글자 모양)가 글꼴에 없다」는 경고가 나오고 글자가 네모로 보입니다. 한글을 쓰려면 그리기 전에 한글 글꼴을 지정합니다. 글꼴 이름은 기기마다 다르고, macOS 에서는 <code>plt.rc("font", family="AppleGothic")</code>, Windows 에서는 <code>plt.rc("font", family="Malgun Gothic")</code> 을 씁니다. 글꼴을 바꾸면 음수 부호(−)가 깨질 수 있어 <code>plt.rc("axes", unicode_minus=False)</code> 도 함께 적습니다. 이 장의 코드는 설정 없이 그대로 돌도록 영어 이름을 씁니다.</div>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>산점도 — 두 값이 함께 움직이는지 점으로 봅니다</h2>
+<div class="bridge">§1 의 <code>plt.plot</code> 은 x 가 순서대로 늘어나는 자료(시간, 간격이 같은 점)에 맞는 그림입니다. 이번에는 사람 24명의 키(cm)와 몸무게(kg)처럼 짝지어진 두 열을 봅니다. 두 값이 함께 오르는지 알고 싶습니다.</div>
+<p>키와 몸무게 24쌍을 <code>plt.plot(h, w)</code> 로 그리면 어떻게 될까요? 사람 순서는 정해진 순서가 아니라 그냥 적힌 순서라서, 점을 그 순서대로 잇는 선은 아무 뜻이 없습니다. 이럴 때는 선을 긋지 않고 <b>점만 찍으면</b> 됩니다. 사람 한 명이 점 하나가 되도록 흩뿌리는 그림이 <b class="term">산점도</b>(scatter plot)이고 명령은 <code>plt.scatter(x, y)</code> 입니다. <code>c=g</code> 처럼 점마다 값을 주면 그 값에 따라 점 색이 달라지고, 여기서는 두 그룹(0 과 1)이 보라색과 노란색으로 나뉩니다. <code>g</code> 는 사람마다 0 또는 1 로 붙인 꼬리표이고 색을 나누는 데만 쓰입니다. 점의 위치와 아래의 r 계산에는 들어가지 않으므로, 두 그룹이 무엇을 뜻하는지 몰라도 읽는 데 지장이 없습니다. 먼저 코드를 한 번 실행해 봅니다. 자료는 24명의 키, 몸무게, 그룹입니다.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+h = np.array([
+    157, 160, 173, 177, 165, 176, 157, 160, 163, 159, 171, 165,
+    167, 172, 160, 158, 169, 149, 171, 164, 168, 169, 162, 166,
+])
+w = np.array([
+    55, 58, 65, 72, 56, 72, 53, 56, 61, 54, 66, 58,
+    66, 66, 49, 55, 60, 47, 60, 60, 58, 55, 55, 61,
+])
+g = np.array([
+    0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1,
+    0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 1,
+])
+
+plt.scatter(h, w, c=g)
+plt.xlabel("height (cm)")
+plt.ylabel("weight (kg)")
+plt.show()
+
+print(h.shape, h.min(), h.max())
+print(np.corrcoef(h, w)[0, 1].round(3))</code></pre>
+<pre class="res"><code>(24,) 149 177
+0.865</code></pre>
+<p>점 구름이 오른쪽 위로 올라가는 모양이면 한쪽이 클 때 다른 쪽도 큰 경향이 있다는 뜻입니다. 이 경향을 숫자 하나로 줄인 것이 <b class="term">상관계수</b>(correlation coefficient) r 이고, <code>np.corrcoef(h, w)[0, 1]</code> 이 계산합니다(<code>corrcoef</code> 는 두 줄을 한 표로 묶어 돌려주기 때문에, 그중 서로의 값인 <code>[0, 1]</code> 칸을 꺼냅니다). 정의는 이렇습니다.</p>
+<div class="eq">
+  <span class="eqlab">상관계수 r — 각 값이 자기 평균에서 얼마나 벗어났는지의 곱을 모두 더해, 두 열의 흩어진 정도로 나눈 값</span>
+  <math display="block"><mrow><mi>r</mi><mo>=</mo><mfrac><mrow><mo>∑</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><msqrt><mrow><mo>∑</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>·</mo><mo>∑</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mfrac></mrow></math>
+  <span class="note">x̄ 는 x 의 평균, ∑ 는 모든 쌍을 더한다는 뜻입니다. 값은 늘 −1 과 +1 사이에 있습니다.</span>
+</div>
+<p>r 이 +1 에 가까우면 점이 오른쪽 위로 가는 직선에 가깝고, −1 에 가까우면 오른쪽 아래로, 0 에 가까우면 직선 모양이 없다는 뜻입니다(<span class="chip">약속</span> 이 값의 범위와 부호의 뜻은 정의에서 나온 것).</p>
+<p>그런데 r 은 점 구름이 직선에 얼마나 가까운지를 수 하나로 알려 줄 뿐, 그 직선이 어떤 직선인지는 알려 주지 않습니다. 점들 사이에 직선을 긋는다면 어떤 직선이 가장 잘 맞는 것일까요? 점마다 직선과의 세로 거리(오차)를 재어 제곱한 뒤 모두 더한 값이 가장 작은 직선을 쓰기로 합니다. 이 직선을 <b class="term">최소제곱 직선</b>(least squares line)이라 하고, <code>a, b = np.polyfit(x, y, 1)</code> 이 그 기울기 <code>a</code> 와 절편 <code>b</code> 를 돌려줍니다. 마지막 <code>1</code> 은 「1 차식, 곧 직선으로 맞춘다」는 뜻이고, 2 를 쓰면 포물선으로 맞춥니다. 다음 실험 결과 창의 둘째 줄이 이 직선이며, <code>a</code> 는 키가 1 cm 늘 때 직선이 따라 오르는 몸무게(kg), <code>b</code> 는 직선이 세로축과 만나는 값입니다(<code>b</code> 가 음수면 「+ -74.3」처럼 찍힙니다. 키 0 은 현실에 없으니 <code>b</code> 자체에는 뜻이 없습니다). 직선을 이렇게 고르는 까닭과 예측에 쓰는 법은 <a href="../../python.html#scene=py10_01">10장</a>(scikit-learn 회귀)에서 이어집니다.</p>
+<p>아래 실험에서 점의 개수를 바꿔 r 이 어떻게 움직이는지, 그리고 완전한 규칙을 가진 자료에서도 r 이 0 이 될 수 있는지를 봅니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 같은 점을 점으로 찍을 때와 선으로 이을 때, 그리고 r 이 놓치는 것</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 상태(키와 몸무게 24명, 점으로 찍기)에서 점 구름이 오른쪽 위로 올라가는지, 아래 결과 창의 r 이 얼마인지 봅니다.</li>
+      <li>그리는 방식을 <b>「선으로 잇기」</b> 로 바꿔 같은 점을 사람 순서대로 이으면 선이 뒤죽박죽이 됩니다. 왜 이 자료에는 선이 맞지 않는지 눈으로 확인합니다.</li>
+      <li>점 개수 막대를 3 까지 줄이면 r 이 24명 전부를 쓸 때(0.865)보다 높게 나옵니다(앞 3명은 0.993). 이것은 이 자료의 앞쪽 몇 명이 우연히 한 직선에 가까웠다는 뜻이지, 점이 적으면 r 이 높아진다는 법칙이 아닙니다. 막대를 3 에서 24 까지 천천히 움직여 r 이 오르내리는 모양을 봅니다.</li>
+      <li><b>「y = x² (13점)」</b> 을 고릅니다. 점이 정확히 포물선 위에 있는데도 r 은 0.000 입니다. 한쪽으로 늘 오르는 모양이 아니면 r 은 규칙을 놓칩니다.</li>
+    </ol></div>
+  <canvas id="c2" tabindex="0" aria-label="산점도. 점의 위치와 맞춘 직선이 선택한 자료에 따라 바뀌는 그림."></canvas>
+  <div class="libs kor" id="v2d" role="group" aria-label="자료"></div>
+  <div class="libs kor" id="v2m" role="group" aria-label="그리는 방식"></div>
+  <div class="ctrl" id="s2box"><label for="s2">사용하는 점 개수 k (앞에서부터)</label><input type="range" id="s2" min="3" max="24" step="1" value="24"><output id="s2o"></output></div>
+  <div class="btns"><button type="button" id="rs2">처음 값으로 (24명, 점)</button></div>
+  <pre class="dyn" id="cd2"><code></code></pre>
+  <pre class="res" id="od2"><code></code></pre>
+  <div class="read" id="r2"></div>
+  <p class="where" id="w2"></p>
+</div>
+
+<p>실험에서 본 것입니다. 키와 몸무게 24명의 r 은 0.865 로 +1 에 꽤 가깝고, 점 구름도 오른쪽 위로 올라갑니다. 앞 3명만 쓰면 r 이 0.993 까지 올라가지만(실험 2 결과 창) 5명은 0.926, 24명 전부는 0.865 입니다. 이것은 이 자료의 앞쪽 몇 명이 우연히 한 직선에 가까웠기 때문이지, 점이 적을수록 r 이 높아지는 법칙이 아닙니다. 정확한 말은 「점이 적을수록 r 은 어느 쪽으로든 크게 흔들린다」입니다. 24명 중에서 서로 다른 3명을 고르는 모든 경우를 돌려 확인합니다.</p>
+<pre><code>import numpy as np
+from itertools import combinations
+
+h = np.array([
+    157, 160, 173, 177, 165, 176, 157, 160, 163, 159, 171, 165,
+    167, 172, 160, 158, 169, 149, 171, 164, 168, 169, 162, 166,
+])
+w = np.array([
+    55, 58, 65, 72, 56, 72, 53, 56, 61, 54, 66, 58,
+    66, 66, 49, 55, 60, 47, 60, 60, 58, 55, 55, 61,
+])
+
+rs = []
+for c in combinations(range(24), 3):
+    i = list(c)
+    if h[i].std() > 0 and w[i].std() > 0:  # 값이 모두 같으면 r 을 구할 수 없어 건너뜁니다
+        rs.append(np.corrcoef(h[i], w[i])[0, 1])
+rs = np.array(rs)
+print("cases", len(rs))
+print("r min", rs.min().round(3), " median", np.median(rs).round(3), " max", rs.max().round(3))
+print("share r >= 0.99:", (rs >= 0.99).mean().round(3))</code></pre>
+<pre class="res"><code>cases 2016
+r min -1.0  median 0.935  max 1.0
+share r &gt;= 0.99: 0.22</code></pre>
+<p>3명으로 구한 r 은 −1 부터 1 까지 어떤 값도 될 수 있고, 0.99 이상이 나오는 경우는 22 % 쯤입니다. 그래서 점이 적을 때의 r 은 믿을 만한 숫자가 못 됩니다. 포물선 자료에서 r = 0.000 이 나온 까닭은, 왼쪽 절반에서는 x 가 늘수록 y 가 줄고 오른쪽 절반에서는 늘어서 두 쪽의 곱이 서로 지우기 때문입니다. 정의식의 윗부분(곱의 합)을 직접 더하면 정확히 0 이 됩니다(<span class="chip">계산 결과</span> 실험 2 결과 창의 「정의식의 윗부분」). 이 지워짐은 x 의 평균이 0 이라서 생깁니다. x 가 −6 부터 6 까지 좌우대칭이라 x 와 −x 의 y 가 같고, 평균에서 벗어난 만큼이 부호만 반대인 두 곱이 서로 지웁니다. 맞춘 직선도 같은 까닭에 기울기 0 인 수평선(결과 창의 <code>0.00</code>)이 됩니다. x 의 평균이 0 이 아니면 지워지지 않습니다. 같은 y = x² 을 x 가 0 부터 6 까지인 쪽으로 옮겨 돌려 봅니다.</p>
+<pre><code>import numpy as np
+
+x = np.arange(0, 7)
+print(x.mean(), np.corrcoef(x, x ** 2)[0, 1].round(3))</code></pre>
+<pre class="res"><code>3.0 0.961</code></pre>
+<p>평균이 3 으로 옮겨 가자 r 이 0.961 이 됩니다. r 이 0 이 된 것은 포물선 모양 때문이 아니라 점들이 꼭짓점 둘레에 좌우대칭으로 놓였기 때문입니다. 그래서 r 이 0 이라는 말은 「직선 모양이 없다」일 뿐 「관계가 없다」가 아닙니다. 또 r 이 크다고 한쪽이 다른 쪽의 원인이라는 뜻도 아닙니다. r 은 함께 움직이는 정도만 말해 줍니다. 그러므로 r 을 계산하기 전에 <b>먼저 점을 찍어 보는 것</b>이 안전합니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>히스토그램 — 한 열의 값이 어디에 몰려 있는지 봅니다</h2>
+<div class="bridge">§2 는 열 두 개의 관계였습니다. 이번에는 열 하나만 있는 자료입니다. 어떤 반의 키 40명분입니다. 짝지을 다른 열이 없으니 점을 찍을 y 가 없습니다.</div>
+<p>40개의 숫자를 한 줄로 늘어놓고 보면, 어디에 많이 몰려 있는지 알기 어렵습니다. 방법은 값의 범위를 같은 폭의 칸으로 나누고, <b>각 칸에 몇 개가 들어왔는지 세어</b> 막대 높이로 세우는 것입니다. 이 칸을 <b class="term">구간</b>(bin, 빈)이라 하고, 구간별 개수를 막대로 세운 그림이 <b class="term">히스토그램</b>(histogram)입니다. 숫자를 세는 계산은 <code>np.histogram(data, bins=개수)</code> 가 하고, <code>plt.hist</code> 는 그 계산을 한 뒤 막대까지 그려 줍니다. 아래 코드가 그것을 확인합니다. <code>heights</code> 는 키 40명, <code>waits</code> 는 40번의 대기 시간(분)입니다.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+heights = np.array([
+    171, 179, 182, 159, 167, 174, 179, 173, 166, 172, 170, 169, 166, 172,
+    172, 169, 169, 162, 167, 177, 169, 161, 178, 173, 183, 170, 167, 161,
+    178, 185, 165, 166, 174, 165, 168, 168, 171, 177, 170, 176,
+])
+waits = np.array([
+    17, 8, 3, 3, 3, 24, 20, 9, 3, 4, 7, 4, 4, 2,
+    21, 12, 22, 5, 5, 21, 6, 4, 10, 3, 5, 16, 7, 3,
+    12, 5, 11, 4, 7, 10, 8, 3, 3, 5, 30, 3,
+])
+
+counts, edges = np.histogram(heights, bins=8)
+print(counts)
+counts2, edges2, bars = plt.hist(heights, bins=8)
+print((counts2 == counts).all(), len(bars))</code></pre>
+<pre class="res"><code>[4 2 8 9 7 5 2 3]
+True 8</code></pre>
+<p>구간의 경계는 가장 작은 값에서 가장 큰 값까지를 구간 개수만큼 똑같이 나눈 것이라, 구간 폭은 <b>(최댓값 − 최솟값) ÷ 구간 개수</b> 입니다. 한 값이 경계에 정확히 걸리면 오른쪽 구간으로 가고, 맨 끝 구간만 오른쪽 끝값도 포함합니다(<span class="chip">약속</span> NumPy 가 정한 규칙). 그렇다면 구간을 몇 개로 나눌지가 문제입니다. 같은 자료를 8칸으로 볼 때와 2칸이나 20칸으로 볼 때 인상이 같을까요? 실험에서 확인합니다.</p>
+<p>실험 결과 창에는 자료를 요약하는 숫자 셋도 함께 나옵니다. 평균은 값을 모두 더해 개수로 나눈 값이고, <b class="term">중앙값</b>(median)은 크기순으로 줄을 세웠을 때 한가운데 값입니다. <b class="term">표준편차</b>(standard deviation)는 값들이 평균에서 대체로 얼마나 떨어져 있는지를 재는 수로, 값마다 평균과의 차이를 구해 제곱하고 그 제곱들의 평균을 낸 뒤 제곱근을 씌웁니다. 제곱들의 평균 자체를 <b class="term">분산</b>(variance)이라 하고 표준편차는 그 제곱근입니다. 제곱근을 씌우면 단위가 원래대로(cm) 돌아옵니다. 이 실험은 40명 자료 그 자체를 요약하므로 평균을 낼 때 개수 40 으로 나누며, <code>data.std()</code> 의 기본 계산이 이것입니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 구간을 몇 칸으로 나누느냐에 따라 그림이 달라집니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>키 40명을 구간 <b>8</b> 칸으로 봅니다. 가운데가 높고 양쪽이 낮은 종 모양이 보입니다.</li>
+      <li>구간을 <b>2</b> 칸이나 <b>1</b> 칸으로 줄이면 모양이 사라집니다. 반대로 <b>20</b> 칸까지 늘리면 막대가 들쭉날쭉해져 어디가 진짜 봉우리인지 알기 어렵습니다.</li>
+      <li>결과 창의 「막대 높이의 합」은 칸 수가 바뀌어도 늘 40 입니다. 칸을 다시 나눌 뿐 사람은 사라지지 않습니다.</li>
+      <li>자료를 <b>대기 시간</b> 으로 바꿉니다. 평균이 중앙값보다 큰 오른쪽으로 긴 꼬리 모양이 나옵니다. 평균 하나만 보았다면 이 모양을 몰랐을 것입니다.</li>
+    </ol></div>
+  <canvas id="c3" tabindex="0" aria-label="히스토그램. 구간 개수에 따라 막대의 수와 높이가 바뀌는 그림."></canvas>
+  <div class="libs kor" id="v3d" role="group" aria-label="자료"></div>
+  <div class="ctrl"><label for="s3">구간 개수 bins</label><input type="range" id="s3" min="1" max="20" step="1" value="8"><output id="s3o"></output></div>
+  <div class="btns"><button type="button" id="rs3">처음 값으로 (키, bins = 8)</button></div>
+  <pre class="dyn" id="cd3"><code></code></pre>
+  <pre class="res" id="od3"><code></code></pre>
+  <div class="read" id="r3"></div>
+</div>
+
+<p>실험에서 본 것입니다. 구간 개수에 정답은 없습니다. 너무 적으면 모양이 뭉개지고 너무 많으면 우연한 들쭉날쭉함이 모양처럼 보이므로, 몇 번 바꿔 보며 고르는 것이 보통입니다. 또 같은 자료라도 평균과 중앙값, 표준편차는 요약일 뿐이어서 분포의 생김새(대칭인지, 꼬리가 긴지, 봉우리가 둘인지)는 그림을 그려야 보입니다. 히스토그램은 연속된 값을 구간으로 묶은 것이라 막대 사이를 띄우지 않고, 「범주」(A, B, C 처럼 이름으로 나뉜 값)별 크기를 보이는 막대그래프(<code>plt.bar</code>)와 다릅니다. 막대그래프는 §4 에서 만납니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>서브플롯 — 그림 여러 장을 한 화면에 놓습니다</h2>
+<div class="bridge">§1~§3 에서는 그림을 하나씩 그렸습니다. 같은 자료를 선, 점, 분포로 나란히 비교하고 싶은데, <code>plt.plot</code> 을 여러 번 부르면 한 그림판에 겹쳐 그려질 뿐입니다.</div>
+<p>그림을 칸으로 나누려면 먼저 두 말을 구분해야 합니다. 도화지 전체를 <b class="term">figure</b>(피겨, 그림 전체)라 하고, 그 위에서 실제로 그리는 그림판 한 장 한 장을 <b class="term">axes</b>(액시즈, 그림판)라 합니다. 이름이 axis(축)의 복수형처럼 보이지만 뜻은 축이 아니라 「그림판 한 칸」입니다. <code>fig, ax = plt.subplots(행, 열)</code> 은 도화지를 행×열 칸으로 나누고, 도화지를 <code>fig</code> 에, 그림판들을 <code>ax</code> 에 담아 돌려줍니다. 그다음에는 <code>plt.plot</code> 대신 <b>그림판의 메서드</b>를 부릅니다: <code>ax[0, 0].plot(…)</code>. 아래 실험에서 칸 배치를 바꿔 가며 <code>ax</code> 가 어떤 모양으로 돌아오는지 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 칸을 나누고 칸마다 다른 그림을 채웁니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>2×2 (처음 값)로 <b>다음 ▸</b> 을 눌러 4번 줄까지 갑니다. 빈 그림판 네 칸이 생기고, 5번 줄의 출력 창에 <code>ax.shape</code> 가 <code>(2, 2)</code> 로 나옵니다.</li>
+      <li>6~9번 줄에서 칸이 하나씩 채워집니다. 줄 앞의 <code>ax[0, 0]</code>, <code>ax[0, 1]</code> … 이 어느 칸을 가리키는지 그림과 맞춰 봅니다.</li>
+      <li>배치를 <b>1×3</b> 으로 바꿔 코드의 칸 지정이 <code>ax[0]</code>, <code>ax[1]</code>, <code>ax[2]</code> 로 바뀌는 것을 봅니다. 출력 창은 <code>(3,)</code> 입니다.</li>
+      <li><b>1×1</b> 은 <code>ax</code> 가 배열이 아니라 그림판 하나입니다. 출력 창에 <code>Axes</code> 가 나오고 칸 번호 없이 <code>ax.plot(…)</code> 으로 부릅니다.</li>
+    </ol></div>
+  <div class="tr">
+    <ol class="cl" id="cl4" aria-label="실행할 코드"></ol>
+    <canvas id="c4" tabindex="0" aria-label="선택한 칸 배치의 그림판들이 코드를 실행한 만큼 채워지는 그림."></canvas>
+  </div>
+  <pre class="tout" id="to4"></pre>
+  <div class="libs kor" id="v4s" role="group" aria-label="칸 배치"></div>
+  <div class="btns">
+    <button type="button" id="p4b">◂ 이전</button>
+    <button type="button" id="p4n">다음 ▸</button>
+    <button type="button" id="p4z">⏮ 처음으로</button>
+    <button type="button" id="p4e">끝으로 ⏭</button>
+    <button type="button" id="rs4">처음 값으로 (2×2)</button>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">칸에 놓는 그림은 선, 점, 분포, 막대를 순서대로 하나씩 씁니다. 자료 <code>x</code> 는 0 부터 11 까지의 정수 12개입니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. <code>plt.subplots(2, 2)</code> 는 그림판을 2×2 배열로, <code>plt.subplots(1, 3)</code> 은 길이 3 의 한 줄짜리 배열로, <code>plt.subplots(1, 1)</code> 은 배열이 아니라 그림판 하나를 돌려줍니다(<span class="chip">약속</span> 같은 함수가 배치에 따라 돌려주는 모양이 달라짐). 그래서 1×3 에 <code>ax[0, 1]</code> 처럼 두 번호를 쓰면 오류가 나고, 번호 하나만 쓰면 됩니다. 실제로 돌려 본 것입니다.</p>
+<pre><code>import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(1, 3)
+try:
+    ax[0, 1].plot([1, 2], [1, 2])
+except IndexError:
+    print("IndexError")
+ax[1].plot([1, 2], [1, 2])
+print("ax[1] 은 됩니다")</code></pre>
+<pre class="res"><code>IndexError
+ax[1] 은 됩니다</code></pre>
+<p>칸마다 제목을 달 때는 <code>plt.title</code> 이 아니라 그림판의 <code>set_title</code> 을 부르고, 축 이름도 <code>set_xlabel</code>·<code>set_ylabel</code> 입니다. 도화지 전체의 제목은 <code>fig.suptitle</code> 입니다. <code>plt.tight_layout()</code> 은 칸 사이 간격과 바깥 여백을 자동으로 정리해 글자가 서로 겹치지 않게 합니다. 칸 크기와 해상도는 <code>plt.subplots(2, 2, figsize=(가로, 세로))</code> 로 조절하고, <code>figsize</code> 의 단위는 인치입니다.</p>
+<pre><code>import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(1, 2)
+ax[0].set_title("left")
+ax[1].set_title("right")
+fig.suptitle("whole figure")
+print(ax[0].get_title(), ax[1].get_title())</code></pre>
+<pre class="res"><code>left right</code></pre>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>데이터 탐색 — 요약 숫자만 보면 속습니다</h2>
+<div class="bridge">§1~§4 에서 그림을 그리는 방법을 모두 보았습니다. 그런데 이미 평균과 상관계수가 있는데 왜 굳이 그려야 할까요? 숫자 몇 개로 요약하면 충분하지 않을까요?</div>
+<p>다음 코드는 자료 네 묶음(I, II, III, IV)의 평균, 분산, 상관계수를 구합니다. 여기서 분산은 §3 에서 본 대로 평균에서 벗어난 만큼의 제곱을 모아 평균 낸 값인데, 이번에는 나누는 수가 다릅니다. 11쌍을 더 큰 모집단에서 뽑은 표본으로 보고 퍼짐을 어림하는 것이라, 개수가 아니라 (개수 − 1)로 나눕니다(<code>ddof=1</code> 이 「개수 − 1 로 나눈다」는 뜻입니다. 표본 자신의 평균에서 재면 퍼짐이 조금 작게 나오므로 그만큼 보정하는 것입니다). 그래서 같은 분산이라도 §3 의 <code>data.std()</code> 처럼 개수로 나누는 쪽(<code>ddof=0</code>, NumPy 의 기본)과 값이 조금 다릅니다. 네 묶음은 모두 11쌍입니다.</p>
+<pre><code>import numpy as np
+
+x = np.array([10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5])
+y1 = np.array([8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68])
+y2 = np.array([9.14, 8.14, 8.74, 8.77, 9.26, 8.1, 6.13, 3.1, 9.13, 7.26, 4.74])
+y3 = np.array([7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73])
+x4 = np.array([8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8])
+y4 = np.array([6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.5, 5.56, 7.91, 6.89])
+
+sets = {"I": (x, y1), "II": (x, y2), "III": (x, y3), "IV": (x4, y4)}
+for name, (a, b) in sets.items():
+    r = np.corrcoef(a, b)[0, 1]
+    print(name, f"mean {b.mean():.2f}  var {b.var(ddof=1):.2f}  r {r:.3f}")</code></pre>
+<pre class="res"><code>I mean 7.50  var 4.13  r 0.816
+II mean 7.50  var 4.13  r 0.816
+III mean 7.50  var 4.12  r 0.816
+IV mean 7.50  var 4.12  r 0.817</code></pre>
+<p>네 묶음의 요약 숫자가 거의 같습니다. 평균 7.50, 분산 4.1 남짓, r 0.816 입니다. 그렇다면 네 묶음은 같은 모양일까요? 이 네 묶음은 1973 년 통계학자 앤스컴(Anscombe)이 일부러 만든 자료여서 <b>앤스컴의 4분할</b> 이라 부릅니다. 실험에서 각각을 그려 봅니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 같은 숫자, 다른 그림 — 그리고 이상치 하나가 평균을 끌어당깁니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>자료 <b>I</b> 부터 <b>IV</b> 까지 차례로 고릅니다. 결과 창의 평균·분산·r·직선은 거의 그대로인데 점의 모양은 직선 주변, 곡선, 한 점이 끌어당긴 직선, 점 하나에 기대어 선 직선으로 완전히 다릅니다.</li>
+      <li><b>「응답 시간 + 이상치」</b> 를 고릅니다. 정상 값은 0.35 근처이고, 마지막 하나만 정상 값의 k 배입니다. k 막대를 1 에서 12 까지 올리면 평균은 위로 끌려가는데 중앙값은 움직이지 않습니다.</li>
+      <li>결과 창의 「평균 − 중앙값」이 커지면 이상치나 한쪽으로 치우친 분포를 의심하라는 신호입니다.</li>
+    </ol></div>
+  <canvas id="c5" tabindex="0" aria-label="앤스컴 자료의 점과 맞춘 직선, 또는 응답 시간 점들과 평균선, 중앙값선을 그린 그림."></canvas>
+  <div class="libs kor" id="v5d" role="group" aria-label="자료"></div>
+  <div class="ctrl" id="s5box"><label for="s5">마지막 값의 크기 k (정상 값 0.35 의 몇 배)</label><input type="range" id="s5" min="1" max="12" step="1" value="1"><output id="s5o"></output></div>
+  <div class="btns"><button type="button" id="rs5">처음 값으로 (자료 I)</button></div>
+  <pre class="dyn" id="cd5"><code></code></pre>
+  <pre class="res" id="od5"><code></code></pre>
+  <div class="read" id="r5"></div>
+  <p class="where" id="w5"></p>
+</div>
+
+<p>실험에서 본 것입니다. 네 묶음은 평균과 분산과 상관계수와 맞춘 직선이 같은데 모양은 전혀 다릅니다. 요약 숫자는 자료의 모양을 알려 주지 못하고, 모양은 그려야 알 수 있습니다. 응답 시간 자료에서는 값 하나가 평균을 끌어올리는데도 중앙값(§3)은 그대로입니다. 평균과 중앙값이 크게 벌어지면 이상치(<b class="term">이상치</b>, outlier: 나머지 값에서 유난히 멀리 떨어진 값)나 한쪽으로 치우친 분포를 의심합니다. 이상치를 눈으로 찾는 그림으로는 상자그림(<code>plt.boxplot</code>)도 있습니다. 중앙값과 4분위수(작은 쪽 25 % 와 75 % 지점)로 상자를 그리고, 그 바깥으로 멀리 떨어진 값을 점으로 따로 찍습니다. 위 자료에 2.1 을 넣어 돌려 보면 그 점이 하나 잡힙니다.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+data = np.array([0.31, 0.34, 0.36, 0.33, 0.37, 0.35, 0.32, 0.38, 0.34, 0.36, 0.33, 0.35, 0.37, 0.34, 2.1])
+box = plt.boxplot(data)
+print(len(box["fliers"][0].get_ydata()), box["fliers"][0].get_ydata())</code></pre>
+<pre class="res"><code>1 [2.1]</code></pre>
+<p>자료를 받으면 모델부터 돌리지 않고 이 순서로 <b class="term">탐색적 데이터 분석</b>(exploratory data analysis, EDA)을 합니다. 1) 크기와 첫 몇 줄을 봅니다(8장의 <code>df.shape</code>, <code>df.head()</code>). 2) 요약 숫자를 봅니다(<code>df.describe()</code>). 3) <b>그립니다</b>. 열 하나의 분포는 히스토그램, 두 열의 관계는 산점도, 이상치는 상자그림입니다(시간처럼 순서가 있는 값의 변화는 선 그래프). 4) 빈칸과 이상치를 손봅니다. 5) 그 뒤에 모델을 만듭니다. 8장에서 표를 만들고 이 장에서 그려 보는 두 걸음이 모든 분석의 출발점입니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>정리와 연습</h2>
+<p>처음의 물음에 답합니다. <b>변화를 한 줄로 보려면?</b> <code>plt.plot(x, y)</code> 로 점들을 선으로 잇고, 이름표와 축 이름으로 무엇을 본 그림인지 적습니다(§1). <b>두 값의 관계를 보려면?</b> <code>plt.scatter</code> 로 점만 찍고, 상관계수는 직선 관계만 잰다는 것을 기억합니다(§2). <b>한 열의 분포를 보려면?</b> <code>plt.hist</code> 로 구간별 개수를 세워 보고, 구간 개수를 바꿔 가며 봅니다(§3). <b>그림 여러 장을 한 화면에?</b> <code>fig, ax = plt.subplots(행, 열)</code> 로 나누고 <code>ax</code> 의 칸을 지정해 그립니다(§4). <b>요약 숫자에 속지 않으려면?</b> 모델을 돌리기 전에 먼저 그립니다(§5). 이 답들의 성격은 이렇습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 본 것</th><th>성격</th><th class="l">뜻</th></tr>
+<tr><td class="l"><code>plt.plot</code> 은 점들을 직선으로 이을 뿐이고, 매끈한 곡선처럼 보이는 것은 점이 많기 때문이다</td><td><span class="chip">약속</span></td><td class="l">matplotlib 이 정한 방식(실험 1 에서 N = 3 으로 확인)</td></tr>
+<tr><td class="l"><code>label</code> 은 <code>plt.legend()</code> 를 부를 때까지 화면에 나오지 않는다</td><td><span class="chip">약속</span></td><td class="l">실험 1 의 12번 줄 전후</td></tr>
+<tr><td class="l">한글 제목은 글꼴을 따로 정하지 않으면 경고가 나고 네모로 보인다</td><td><span class="chip">경험 사실</span></td><td class="l">파이썬 3.11, matplotlib 3.10 에서 나온 결과(버전에 따라 경고 문구는 달라질 수 있음)</td></tr>
+<tr><td class="l">키와 몸무게 24명의 상관계수는 0.865 이다</td><td><span class="chip">계산 결과</span></td><td class="l">§2 코드의 출력</td></tr>
+<tr><td class="l">r = 0 은 「관계가 없다」가 아니라 「직선 모양이 없다」이다</td><td><span class="chip">계산 결과</span></td><td class="l">y = x² 13점에서 r = 0.000(실험 2)</td></tr>
+<tr><td class="l">구간 폭 = (최댓값 − 최솟값) ÷ 구간 개수 이고, 경계에 걸린 값은 오른쪽 구간으로 간다</td><td><span class="chip">약속</span></td><td class="l">NumPy 의 규칙(실험 3)</td></tr>
+<tr><td class="l"><code>plt.subplots(1, 1)</code> 은 그림판 하나를, 그 밖의 배치는 배열을 돌려준다</td><td><span class="chip">약속</span></td><td class="l">실험 4 의 출력 창과 <code>IndexError</code> 코드</td></tr>
+<tr><td class="l">앤스컴의 네 묶음은 평균 7.50, r 0.816 이 같지만 모양이 다르다</td><td><span class="chip">계산 결과</span></td><td class="l">§5 코드의 출력과 실험 5</td></tr>
+<tr><td class="l">이상치 하나는 평균을 끌어당기고 중앙값은 거의 움직이지 않는다</td><td><span class="chip">계산 결과</span></td><td class="l">실험 5 의 응답 시간 자료에서 확인</td></tr>
+<tr><td class="l">주피터 노트북에서는 셀 끝에 그림이 자동으로 나오므로 <code>plt.show()</code> 를 생략하는 경우가 많다</td><td><span class="chip">경험 사실</span></td><td class="l">노트북 설정에 따라 다를 수 있음</td></tr>
+</table></div>
+<p>이 장이 다음 장으로 넘기는 것은 「그려서 확인한 자료로 모델을 만든다」는 걸음입니다. 키와 몸무게처럼 점 구름에 직선을 맞추는 일은 <a href="../../python.html#scene=py10_01">10장</a>(scikit-learn 회귀)에서 이어집니다.</p>
+
+<h3>연습</h3>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+<div id="exlist"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0009-py08-pandas.html">← 이전 (8장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../python.html#scene=py10_01">다음 (10장) →</a></nav>
+
+</main>
+<script>
+/* 파이썬 실험실 9장 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+/*CORE*/
+var DATA={
+ h:[157,160,173,177,165,176,157,160,163,159,171,165,167,172,160,158,169,149,171,164,168,169,162,166],
+ w:[55,58,65,72,56,72,53,56,61,54,66,58,66,66,49,55,60,47,60,60,58,55,55,61],
+ g:[0,1,1,1,1,1,0,0,0,0,1,1,0,1,0,0,1,0,1,0,0,0,1,1],
+ heights:[171,179,182,159,167,174,179,173,166,172,170,169,166,172,172,169,169,162,167,177,169,161,178,173,183,170,167,161,178,185,165,166,174,165,168,168,171,177,170,176],
+ waits:[17,8,3,3,3,24,20,9,3,4,7,4,4,2,21,12,22,5,5,21,6,4,10,3,5,16,7,3,12,5,11,4,7,10,8,3,3,5,30,3],
+ ax:[10,8,13,9,11,14,6,4,12,7,5],
+ ay1:[8.04,6.95,7.58,8.81,8.33,9.96,7.24,4.26,10.84,4.82,5.68],
+ ay2:[9.14,8.14,8.74,8.77,9.26,8.10,6.13,3.10,9.13,7.26,4.74],
+ ay3:[7.46,6.77,12.74,7.11,7.81,8.84,6.08,5.39,8.15,6.42,5.73],
+ ax4:[8,8,8,8,8,8,8,19,8,8,8],
+ ay4:[6.58,5.76,7.71,8.84,8.47,7.04,5.25,12.50,5.56,7.91,6.89],
+ base:[0.31,0.34,0.36,0.33,0.37,0.35,0.32,0.38,0.34,0.36,0.33,0.35,0.37,0.34]
+};
+/* 파이썬 f"{v:.ndf}" — 정확히 가운데인 값은 짝수 쪽으로 */
+function ff(v,nd){var neg=v<0||(v===0&&1/v<0),a=Math.abs(v),lg=a.toFixed(nd+30),cut=lg.length-30,head=lg.slice(0,cut),tail=lg.slice(cut),r;
+  if(/^50*$/.test(tail)){var d=head.replace('.','').slice(-1);if(+d%2===0){r=head;if(r.charAt(r.length-1)==='.')r=r.slice(0,-1);}else r=a.toFixed(nd);}
+  else r=a.toFixed(nd);
+  return (neg?'-':'')+r;}
+/* 파이썬 print(round(v, nd)) 의 글자 */
+function pyR(v,nd){var s=ff(v,nd);if(s.indexOf('.')>=0){s=s.replace(/0+$/,'');if(s.charAt(s.length-1)==='.')s+='0';}else s+='.0';return s;}
+function numStr(v){var s=String(v);return s;}
+function linspace(a,b,n){var o=[],i;if(n===1)return [a];var st=(b-a)/(n-1);for(i=0;i<n;i++)o.push(i*st+a);o[n-1]=b;return o;}
+function sum(a){var s=0;a.forEach(function(v){s+=v;});return s;}
+function mean(a){return sum(a)/a.length;}
+function median(a){var s=a.slice().sort(function(p,q){return p-q;}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;}
+function varOf(a,dd){var m=mean(a),s=0;a.forEach(function(v){s+=(v-m)*(v-m);});return s/(a.length-dd);}
+function stdOf(a){return Math.sqrt(varOf(a,0));}
+function corr(x,y){var mx=mean(x),my=mean(y),sxy=0,sxx=0,syy=0;for(var i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)*(x[i]-mx);syy+=(y[i]-my)*(y[i]-my);}return sxy/Math.sqrt(sxx*syy);}
+function fit1(x,y){var mx=mean(x),my=mean(y),sxy=0,sxx=0;for(var i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)*(x[i]-mx);}var a=sxy/sxx;return [a,my-a*mx];}
+function histo(data,B){var mn=Math.min.apply(null,data),mx=Math.max.apply(null,data),e=linspace(mn,mx,B+1),c=[],i;for(i=0;i<B;i++)c.push(0);
+  data.forEach(function(v){var k=Math.floor((v-mn)/(mx-mn)*B);if(k===B)k--;if(v<e[k])k--;if(v>=e[k+1]&&k!==B-1)k++;c[k]++;});return {counts:c,edges:e};}
+function arrInt(a){var w=0;a.forEach(function(v){w=Math.max(w,String(v).length);});return '['+a.map(function(v){var s=String(v);while(s.length<w)s=' '+s;return s;}).join(' ')+']';}
+function listStr(a){return '['+a.join(', ')+']';}
+/* 1절 — 두 곡선 */
+var L1AMP=['0.5','1.5','2'],L1STY=['--','o-','o'];
+function L1make(n,ai,si){var A=L1AMP[ai],S=L1STY[si],lab=A+' sin x';
+  var code=['import numpy as np','import matplotlib.pyplot as plt','x = np.linspace(0, 2 * np.pi, '+n+')','y1 = np.sin(x)','y2 = '+A+' * np.sin(x)','print(len(x), round(y2.max(), 3))',
+   'plt.plot(x, y1, label="sin x")','plt.plot(x, y2, "'+S+'", label="'+lab+'")','plt.xlabel("x")','plt.ylabel("y")','plt.title("Two curves")','plt.legend()','plt.show()'];
+  var x=linspace(0,2*Math.PI,n),y1=x.map(Math.sin),y2=x.map(function(v){return parseFloat(A)*Math.sin(v);});
+  var mx=Math.max.apply(null,y2);
+  var states=[];
+  for(var k=0;k<=code.length;k++){var st={lines:[],xl:'',yl:'',ti:'',lg:false};
+    if(k>=7)st.lines.push({x:x,y:y1,s:'-',label:'sin x'});
+    if(k>=8)st.lines.push({x:x,y:y2,s:S,label:lab});
+    if(k>=9)st.xl='x';if(k>=10)st.yl='y';if(k>=11)st.ti='Two curves';if(k>=12)st.lg=true;states.push(st);}
+  return {code:code,states:states,out:{6:n+' '+pyR(mx,3)},n:n,x:x,y1:y1,y2:y2};}
+/* 4절 — 칸 나누기 */
+var L4SH=[[1,1],[1,3],[3,1],[2,2]],L4KIND=['plot','scatter','hist','bar'];
+function L4make(si){var R=L4SH[si][0],C=L4SH[si][1],N=R*C,code=['import numpy as np','import matplotlib.pyplot as plt','x = np.arange(12)','fig, ax = plt.subplots('+R+', '+C+')'];
+  code.push(N===1?'print(type(ax).__name__)':'print(ax.shape)');
+  var bodies={plot:'plot(x, x ** 2)',scatter:'scatter(x, x % 5)',hist:'hist(x % 5, bins=5)',bar:'bar(["A", "B", "C"], [3, 5, 2])'};
+  for(var i=0;i<N;i++){var r=Math.floor(i/C),c=i%C,ref=N===1?'ax':(R===1?'ax['+c+']':(C===1?'ax['+r+']':'ax['+r+', '+c+']'));code.push(ref+'.'+bodies[L4KIND[i]]);}
+  code.push('plt.tight_layout()');code.push('plt.show()');
+  var x=[];for(i=0;i<12;i++)x.push(i);
+  var outLine=N===1?'Axes':(R===1?'('+C+',)':(C===1?'('+R+',)':'('+R+', '+C+')'));
+  var states=[];
+  for(var k=0;k<=code.length;k++){var cells=[];
+    if(k>=4)for(i=0;i<N;i++)cells.push({kind:k>=6+i?L4KIND[i]:null});
+    states.push({cells:cells,tight:k>=6+N});}
+  return {code:code,states:states,R:R,C:C,N:N,outAt:4,outLine:outLine,x:x};}
+/* 5절 — 앤스컴 */
+function ansSet(i){return i===0?{x:DATA.ax,y:DATA.ay1,ys:'y1'}:i===1?{x:DATA.ax,y:DATA.ay2,ys:'y2'}:i===2?{x:DATA.ax,y:DATA.ay3,ys:'y3'}:{x:DATA.ax4,y:DATA.ay4,ys:'y4'};}
+function ansStats(i){var s=ansSet(i),f=fit1(s.x,s.y);return {mean:mean(s.y),vr:varOf(s.y,1),r:corr(s.x,s.y),a:f[0],b:f[1]};}
+function ansCode(i){var s=ansSet(i);var pick=i===3?'x, y = x4, y4':'y = '+s.ys;
+  return [pick,'r = np.corrcoef(x, y)[0, 1]','a, b = np.polyfit(x, y, 1)','print(f"mean {y.mean():.2f}  var {y.var(ddof=1):.2f}  r {r:.3f}")','print(f"y = {a:.2f} x + {b:.2f}")'];}
+function ansOut(i){var t=ansStats(i);return ['mean '+ff(t.mean,2)+'  var '+ff(t.vr,2)+'  r '+ff(t.r,3),'y = '+ff(t.a,2)+' x + '+ff(t.b,2)];}
+function eddCode(k){return ['data = np.append(base, 0.35 * '+k+')','print(f"mean {data.mean():.3f}  median {np.median(data):.3f}")'];}
+function eddData(k){return DATA.base.concat([0.35*k]);}
+function eddOut(k){var d=eddData(k);return ['mean '+ff(mean(d),3)+'  median '+ff(median(d),3)];}
+/* 2절 — 산점도 */
+function scCode(ds,k,mode){if(ds===1)return ['x = np.arange(-6, 7)','y = x ** 2','r = np.corrcoef(x, y)[0, 1]','a, b = np.polyfit(x, y, 1)','plt.'+(mode===1?'plot(x, y)':'scatter(x, y)'),'print(f"r = {r:.3f}")','print(f"y = {a:.2f} x + {b:.1f}")'];
+  var s=k<24?'[:'+k+']':'';return ['r = np.corrcoef(h'+s+', w'+s+')[0, 1]','a, b = np.polyfit(h'+s+', w'+s+', 1)','plt.'+(mode===1?'plot(h'+s+', w'+s+')':'scatter(h'+s+', w'+s+', c=g'+s+')'),'print(f"r = {r:.3f}")','print(f"w = {a:.2f} * h + {b:.1f}")'];}
+function scXY(ds,k){if(ds===1){var x=[];for(var i=-6;i<=6;i++)x.push(i);return {x:x,y:x.map(function(v){return v*v;}),g:null};}return {x:DATA.h.slice(0,k),y:DATA.w.slice(0,k),g:DATA.g.slice(0,k)};}
+function scOut(ds,k){var d=scXY(ds,k),r=corr(d.x,d.y),f=fit1(d.x,d.y);return ['r = '+ff(r,3),(ds===1?'y = ':'w = ')+ff(f[0],2)+(ds===1?' x + ':' * h + ')+ff(f[1],1)];}
+/* 3절 — 히스토그램 */
+function hiCode(B){return ['counts, edges = np.histogram(data, bins='+B+')','print(counts)','print(f"width {(data.max() - data.min()) / '+B+':.2f}")','print(f"mean {data.mean():.1f}  median {np.median(data):.1f}  std {data.std():.2f}")'];}
+function hiOut(d,B){var h=histo(d,B);return [arrInt(h.counts),'width '+ff((Math.max.apply(null,d)-Math.min.apply(null,d))/B,2),'mean '+ff(mean(d),1)+'  median '+ff(median(d),1)+'  std '+ff(stdOf(d),2)];}
+/*ENDCORE*/
+
+var C0='#1f77b4',C1='#ff7f0e',C2='#2ca02c',C3='#d62728',VIR0='#440154',VIR1='#fde725';
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560};}
+/* ── 그림판 그리기 ── */
+function niceStep(span,maxn){var raw=span/(maxn-1),mag=Math.pow(10,Math.floor(Math.log10(raw))),c=[1,2,2.5,5,10];for(var i=0;i<c.length;i++)if(c[i]*mag>=raw-1e-12)return c[i]*mag;return 10*mag;}
+function ticksOf(lo,hi,maxn){var st=niceStep(hi-lo,maxn),t=[],v=Math.ceil(lo/st-1e-9)*st;for(;v<=hi+1e-9;v+=st)t.push(Math.round(v/st)*st);return {t:t,st:st};}
+function tkStr(v,st){var d=0;while(d<4&&Math.abs(st*Math.pow(10,d)-Math.round(st*Math.pow(10,d)))>1e-9)d++;return v.toFixed(d);}
+function lim(lo,hi,m){var s=(hi-lo)||1;return [lo-s*m,hi+s*m];}
+function limOf(a){return [Math.min.apply(null,a),Math.max.apply(null,a)];}
+/* o: {xlim,ylim,layers,xl,yl,ti,lg,fs,xt,mx,my} — r 은 그림판 안쪽 사각형 */
+function drawAxes(x,r,o){var fs=o.fs||11,X=function(v){return r.x+(v-o.xlim[0])/(o.xlim[1]-o.xlim[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.ylim[0])/(o.ylim[1]-o.ylim[0])*r.h;};
+  x.save();x.fillStyle='#fff';x.fillRect(r.x,r.y,r.w,r.h);
+  x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();
+  (o.layers||[]).forEach(function(L){
+    if(L.k==='line'||L.k==='seg'){x.strokeStyle=L.c;x.lineWidth=L.lw||1.6;x.setLineDash(L.s==='--'||L.dash?[6,4]:[]);
+      if(L.s!=='o'){x.beginPath();for(var i=0;i<L.x.length;i++){var px=X(L.x[i]),py=Y(L.y[i]);if(i)x.lineTo(px,py);else x.moveTo(px,py);}x.stroke();}
+      x.setLineDash([]);
+      if(L.s==='o'||L.s==='o-'){x.fillStyle=L.c;for(var j=0;j<L.x.length;j++){x.beginPath();x.arc(X(L.x[j]),Y(L.y[j]),L.rad||3.2,0,6.2832);x.fill();}}}
+    else if(L.k==='scatter'){for(var q=0;q<L.x.length;q++){x.fillStyle=L.cols?L.cols[q]:C0;x.beginPath();x.arc(X(L.x[q]),Y(L.y[q]),L.rad||3.6,0,6.2832);x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=.6;x.stroke();}}
+    else if(L.k==='hist'){x.fillStyle=C0;x.strokeStyle='#fff';x.lineWidth=1;for(var b=0;b<L.counts.length;b++){var x0=X(L.edges[b]),x1=X(L.edges[b+1]),y0=Y(L.counts[b]),y1=Y(0);x.fillRect(x0,y0,x1-x0,y1-y0);x.strokeRect(x0,y0,x1-x0,y1-y0);}}
+    else if(L.k==='bar'){x.fillStyle=C0;for(var p=0;p<L.vals.length;p++){var a0=X(p-.4),a1=X(p+.4);x.fillRect(a0,Y(L.vals[p]),a1-a0,Y(0)-Y(L.vals[p]));}}
+    else if(L.k==='hline'){x.strokeStyle=L.c;x.lineWidth=2;x.setLineDash(L.dash?[7,4]:[]);x.beginPath();x.moveTo(r.x,Y(L.y));x.lineTo(r.x+r.w,Y(L.y));x.stroke();x.setLineDash([]);}
+  });
+  x.restore();
+  x.strokeStyle='#222';x.lineWidth=1;x.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);
+  x.fillStyle='#222';x.font=fs+'px '+FONT;x.textBaseline='top';x.textAlign='center';
+  var xt=o.xt?o.xt:(function(){var tk=ticksOf(o.xlim[0],o.xlim[1],r.w>360?8:(r.w>160?6:4));return tk.t.map(function(v){return {v:v,l:tkStr(v,tk.st)};});})();
+  xt.forEach(function(t){var px=X(t.v);x.beginPath();x.moveTo(px,r.y+r.h);x.lineTo(px,r.y+r.h+4);x.stroke();x.fillText(t.l,px,r.y+r.h+6);});
+  x.textAlign='right';x.textBaseline='middle';
+  var yk=ticksOf(o.ylim[0],o.ylim[1],r.h>200?7:(r.h>110?5:4));
+  yk.t.forEach(function(v){var py=Y(v);x.beginPath();x.moveTo(r.x-4,py);x.lineTo(r.x,py);x.stroke();x.fillText(tkStr(v,yk.st),r.x-7,py);});
+  x.textAlign='center';x.textBaseline='top';x.font=(fs+1)+'px '+FONT;
+  if(o.xl)x.fillText(o.xl,r.x+r.w/2,r.y+r.h+6+fs+5);
+  if(o.ti){x.textBaseline='bottom';x.fillText(o.ti,r.x+r.w/2,r.y-6);}
+  if(o.yl){x.save();x.translate(r.x-(o.yw||40),r.y+r.h/2);x.rotate(-Math.PI/2);x.textBaseline='top';x.fillText(o.yl,0,0);x.restore();}
+  if(o.lg&&o.lg.length){var lh=17,bw=0;x.font=fs+'px '+FONT;o.lg.forEach(function(l){bw=Math.max(bw,x.measureText(l.t).width);});bw+=44;var bh=o.lg.length*lh+8,bx=o.lgl?r.x+8:r.x+r.w-bw-6,by=r.y+6;
+    x.fillStyle='rgba(255,255,255,.92)';x.strokeStyle='#bbb';x.lineWidth=1;x.fillRect(bx,by,bw,bh);x.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+    o.lg.forEach(function(l,i){var yy=by+4+i*lh+lh/2;x.strokeStyle=l.c;x.lineWidth=1.6;x.setLineDash(l.s==='--'?[5,3]:[]);if(l.s!=='o'){x.beginPath();x.moveTo(bx+6,yy);x.lineTo(bx+28,yy);x.stroke();}x.setLineDash([]);
+      if(l.s==='o'||l.s==='o-'){x.fillStyle=l.c;x.beginPath();x.arc(bx+17,yy,3.2,0,6.2832);x.fill();}
+      x.fillStyle='#222';x.textAlign='left';x.textBaseline='middle';x.fillText(l.t,bx+34,yy);});}
+  x.restore();}
+function frameRect(g,o){var ml=o.ml||52,mr=o.mr||14,mt=o.mt||(o.ti?30:14),mb=o.mb||(o.xl?50:30);return {x:ml,y:mt,w:g.W-ml-mr,h:g.H-mt-mb};}
+function pickBtns(id,labels,get,set){var h='';labels.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+l+'</button>';});$(id).innerHTML=h;
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));});});
+  return function(){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===get());b.setAttribute('aria-pressed',i===get()?'true':'false');});};}
+function codeList(id,code,si){var h='';code.forEach(function(l,i){var cls=i===si-1?'act':(i<si-1?'done':'');h+='<li data-n="'+(i+1)+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(l)+'</li>';});$(id).innerHTML=h;
+  var a=$(id).querySelector('.act');if(a&&$(id).scrollWidth>$(id).clientWidth){/* 가로로 긴 줄은 상자 안에서 굴림 */}}
+function navState(n,si,last){$('p'+n+'b').disabled=si<=0;$('p'+n+'z').disabled=si<=0;$('p'+n+'n').disabled=si>=last;$('p'+n+'e').disabled=si>=last;}
+function dynCode(idc,ido,pre,code,outLines){$(idc).firstChild.textContent=pre.concat(code).join('\n');$(ido).firstChild.textContent=outLines.join('\n');}
+function dynInit(ids){ids.forEach(function(id){$(id).innerHTML='<code></code>';});}
+dynInit(['cd2','od2','cd3','od3','cd5','od5']);
+
+/* ══ 실험 1 ══ */
+var S1={n:7,a:1,s:0,si:0},M1;
+function m1(){M1=L1make(S1.n,S1.a,S1.s);}
+var EX1=function(k,m){var A=L1AMP[S1.a];return [
+ 'numpy 를 불러 <code>np</code> 라는 이름으로 부릅니다','pyplot 을 불러 <code>plt</code> 라는 이름으로 부릅니다',
+ '<code>x</code> 에 0 부터 2π 까지 <b>'+m.n+'</b> 개의 값을 같은 간격으로 놓습니다','<code>y1</code> 에 <code>x</code> 의 각 값의 사인을 담습니다 (x 와 같은 길이)',
+ '<code>y2</code> 는 <code>y1</code> 과 같은 모양인데 높이가 '+A+' 배입니다','<code>x</code> 의 칸 수와 <code>y2</code> 의 최댓값(소수 셋째 자리까지)을 출력합니다',
+ '첫째 선을 그립니다 — 그림판이 처음 생기고 점 '+m.n+' 개가 직선으로 이어집니다','둘째 선을 같은 그림판에 겹쳐 그립니다',
+ '가로축에 이름을 붙입니다','세로축에 이름을 붙입니다','그림 제목을 붙입니다','<code>label</code> 로 적어 둔 이름을 범례 상자로 보입니다','그림 창을 띄웁니다'][k-1];};
+function L1draw(){m1();var k=S1.si,st=M1.states[k],g=GP('c1',g1H());codeList('cl1',M1.code,k);
+  var x=g.x,o={xl:st.xl,yl:st.yl,ti:st.ti,mt:st.ti?30:14,mb:st.xl?50:30,yw:42};
+  if(k<7){x.fillStyle='#fff';x.fillRect(0,0,g.W,g.H);x.fillStyle='#555';x.font='13px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText(k<3?'아직 그림이 없습니다':'아직 그림판이 없습니다 — plt.plot 을 부르면 생깁니다',g.W/2,g.H/2);}
+  else{var ys=[];st.lines.forEach(function(l){ys=ys.concat(l.y);});
+    var xs=M1.x;o.xlim=lim(xs[0],xs[xs.length-1],.05);o.ylim=lim.apply(null,limOf(ys).concat([.05]));
+    var cols=[C0,C1];o.layers=st.lines.map(function(l,i){return {k:'line',x:l.x,y:l.y,c:cols[i],s:l.s};});
+    o.lg=st.lg?st.lines.map(function(l,i){return {t:l.label,c:cols[i],s:l.s};}):null;
+    drawAxes(x,frameRect(g,o),o);}
+  var pr=[];if(k>=6)pr.push(M1.out[6]);$('to1').textContent=pr.join('\n');
+  var done=M1.code.slice(0,k).filter(function(l){return l.indexOf('plt.plot')===0;}).length;
+  var rows='<div class="row"><span>실행 단계 <b>'+k+' / '+M1.code.length+'</b> · '+(k===0?'아직 아무 줄도 실행하지 않았습니다':'방금 실행한 줄 <b>'+k+'</b>번 · '+EX1(k,M1))+'</span></div>';
+  rows+='<div class="row"><span>점 개수 N = <b>'+S1.n+'</b> → 이어지는 선분 수 = N − 1 = <b>'+(S1.n-1)+'</b></span></div>';
+  if(k>=7)rows+='<div class="row"><span>그림 위 선 <b>'+st.lines.length+'</b> 개 · 지금까지 부른 <code>plt.plot</code> 횟수 <b>'+done+'</b> '+ok(st.lines.length===done)+' <span>(기준: plot 을 한 번 부를 때마다 선이 하나 올라온다)</span></span></div>';
+  if(k>=9)rows+='<div class="row"><span>가로 이름 <b>'+(st.xl||'없음')+'</b> · 세로 이름 <b>'+(st.yl||'없음')+'</b> · 제목 <b>'+(st.ti||'없음')+'</b> · 범례 <b>'+(st.lg?'있음':'아직 없음 (label 이 보이지 않습니다)')+'</b></span></div>';
+  rd('r1',rows);navState(1,k,M1.code.length);$('s1o').textContent=S1.n;}
+function g1H(){return 300;}
+/* ══ 실험 2 ══ */
+var S2={ds:0,mode:0,k:24};
+function L2draw(){var ds=S2.ds,k=ds===1?13:S2.k,xy=scXY(ds,k),g=GP('c2',320),r=corr(xy.x,xy.y),f=fit1(xy.x,xy.y);
+  var o={xl:ds===1?'x':'height (cm)',yl:ds===1?'y':'weight (kg)',yw:42,mt:14,mb:50};
+  var xl=limOf(xy.x),yl=limOf(xy.y);o.xlim=lim(xl[0],xl[1],.05);o.ylim=lim(yl[0],yl[1],.05);
+  var cols=null;if(xy.g){var gs=limOf(xy.g);cols=xy.g.map(function(v){return gs[1]===gs[0]||v===gs[0]?VIR0:VIR1;});}
+  o.layers=[];
+  if(S2.mode===0){o.layers.push({k:'scatter',x:xy.x,y:xy.y,cols:cols});o.layers.push({k:'seg',x:[xl[0],xl[1]],y:[f[0]*xl[0]+f[1],f[0]*xl[1]+f[1]],c:C3,dash:true,lw:1.6});}
+  else o.layers.push({k:'line',x:xy.x,y:xy.y,c:C0,s:'-'});
+  drawAxes(g.x,frameRect(g,o),o);
+  var pre=[],code=scCode(ds,k,S2.mode);
+  $('cd2').firstChild.textContent=code.join('\n');$('od2').firstChild.textContent=scOut(ds,k).join('\n');
+  var rows='<div class="row"><span>쓰는 점 <b>'+k+'</b> 개 · 상관계수 r = <b>'+ff(r,3)+'</b> · 맞춘 직선 기울기 <b>'+ff(f[0],2)+'</b>, 절편 <b>'+ff(f[1],1)+'</b></span></div>';
+  rows+='<div class="row"><span>'+(Math.abs(r)>=.7?'|r| 이 0.7 이상이라 직선 모양이 뚜렷합니다':(Math.abs(r)<.3?'|r| 이 0.3 보다 작아 직선 모양이 보이지 않습니다':'|r| 이 중간이라 직선 모양이 어렴풋합니다'))+(ds===1?' · 그런데 점은 모두 y = x² 위에 있습니다':'')+'</span></div>';
+  var mxx=mean(xy.x),myy=mean(xy.y),sxy0=0;for(var ii=0;ii<xy.x.length;ii++)sxy0+=(xy.x[ii]-mxx)*(xy.y[ii]-myy);
+  rows+='<div class="row"><span>정의식의 윗부분 ∑(x − x̄)(y − ȳ) = <b>'+ff(sxy0,1)+'</b></span></div>';
+  if(S2.mode===1)rows+='<div class="row"><span>선은 점을 <b>적힌 순서대로</b> 이어서 '+(k-1)+' 개 선분이 됩니다. 사람 순서에는 뜻이 없어 선이 오르내립니다.</span></div>';
+  rd('r2',rows);$('s2o').textContent=k;
+  $('s2').disabled=ds===1;$('s2box').classList.toggle('dis',ds===1);
+  rd('w2',ds===1?'이 자료는 13점이 고정입니다. 대칭인 점들 가운데 일부만 쓰면 한쪽 팔이 빠져 r 이 0 이 아니게 되므로 개수를 바꾸지 않습니다.':'점은 24명 중 앞에서부터 k 명을 씁니다. 점 색은 그룹(<code>g</code>)을 나타냅니다.');}
+/* ══ 실험 3 ══ */
+var S3={d:0,B:8},H3NAMES=['heights','waits'];
+function L3draw(){var d=DATA[H3NAMES[S3.d]],B=S3.B,h=histo(d,B),g=GP('c3',300),mx=Math.max.apply(null,h.counts);
+  var o={xl:S3.d===0?'height (cm)':'wait (min)',yl:'count',yw:38,mb:50,mt:14};
+  o.xlim=lim(h.edges[0],h.edges[B],.05);o.ylim=[0,mx*1.1];o.layers=[{k:'hist',edges:h.edges,counts:h.counts}];
+  var r=frameRect(g,o);drawAxes(g.x,r,o);
+  var bw=r.w/B;if(bw>=20){g.x.fillStyle='#222';g.x.font='11px '+FONT;g.x.textAlign='center';g.x.textBaseline='bottom';var X=function(v){return r.x+(v-o.xlim[0])/(o.xlim[1]-o.xlim[0])*r.w;};
+    for(var i=0;i<B;i++)g.x.fillText(String(h.counts[i]),(X(h.edges[i])+X(h.edges[i+1]))/2,r.y+r.h-(h.counts[i]/(mx*1.1))*r.h-2);}
+  $('cd3').firstChild.textContent='data = '+H3NAMES[S3.d]+'\n'+hiCode(B).join('\n');$('od3').firstChild.textContent=hiOut(d,B).join('\n');
+  var tot=h.counts.reduce(function(a,b){return a+b;},0),pk=h.counts.indexOf(mx);
+  rd('r3','<div class="row"><span>구간 <b>'+B+'</b> 개 · 구간 폭 <b>'+ff((Math.max.apply(null,d)-Math.min.apply(null,d))/B,2)+'</b> · 막대 높이의 합 <b>'+tot+'</b> '+ok(tot===d.length)+' <span>(기준: 자료 개수 '+d.length+')</span></span></div>'
+   +'<div class="row"><span>가장 높은 막대는 <b>'+(pk+1)+'</b>번째 구간 ('+ff(h.edges[pk],1)+' 이상)으로 <b>'+mx+'</b> 개 · 평균 <b>'+ff(mean(d),1)+'</b> − 중앙값 <b>'+ff(median(d),1)+'</b> = <b>'+ff(mean(d)-median(d),1)+'</b></span></div>');
+  $('s3o').textContent=B;}
+/* ══ 실험 4 ══ */
+var S4={s:3,si:0},M4;
+var EX4=function(k,m){var R=m.R,C=m.C,N=m.N,names=['선 그래프','산점도','히스토그램','막대그래프'];
+  if(k===1)return 'numpy 를 불러 <code>np</code> 라는 이름으로 부릅니다';if(k===2)return 'pyplot 을 불러 <code>plt</code> 라는 이름으로 부릅니다';if(k===3)return '<code>x</code> 에 0 부터 11 까지 정수 12개를 놓습니다';
+  if(k===4)return '도화지(figure)를 '+R+'×'+C+' 칸으로 나누고 그림판(axes)을 <code>ax</code> 에 담습니다. 아직 빈 그림판입니다';
+  if(k===5)return N===1?'<code>ax</code> 의 종류 이름을 출력합니다 — 배열이 아니라 그림판 하나입니다':'<code>ax</code> 배열의 모양을 출력합니다 — 칸이 '+N+'개입니다';
+  if(k<=5+N)return '칸 '+(k-5)+'번(<code>'+m.code[k-1].split('.')[0]+'</code>)에 '+names[k-6]+'를 그립니다';
+  if(k===6+N)return '칸 사이 간격과 바깥 여백을 자동으로 정리합니다';return '그림 창을 띄웁니다';};
+function m4(){M4=L4make(S4.s);}
+function cellContent(kind,x){if(!kind)return {xlim:[0,1],ylim:[0,1],layers:[]};
+  var n=x.length,sq=x.map(function(v){return v*v;}),md=x.map(function(v){return v%5;});
+  if(kind==='plot')var xt0=[0,5,10].map(function(v){return {v:v,l:String(v)};});return {xt:xt0,xlim:lim(0,11,.05),ylim:lim(0,121,.05),layers:[{k:'line',x:x,y:sq,c:C0,s:'-'}]};
+  if(kind==='scatter')return {xt:[0,5,10].map(function(v){return {v:v,l:String(v)};}),xlim:lim(0,11,.05),ylim:lim(0,4,.05),layers:[{k:'scatter',x:x,y:md,rad:3}]};
+  if(kind==='hist'){var h=histo(md,5);return {xlim:lim(0,4,.05),ylim:[0,Math.max.apply(null,h.counts)*1.25],layers:[{k:'hist',edges:h.edges,counts:h.counts}]};}
+  return {xlim:lim(-.4,2.4,.05),ylim:[0,5*1.25],layers:[{k:'bar',vals:[3,5,2]}],xt:[{v:0,l:'A'},{v:1,l:'B'},{v:2,l:'C'}]};}
+function L4draw(){m4();var k=S4.si,st=M4.states[k],R=M4.R,C=M4.C,N=M4.N,H=R===3?440:(R===1?250:360),g=GP('c4',H);codeList('cl4',M4.code,k);
+  var x=g.x;x.fillStyle='#fff';x.fillRect(0,0,g.W,g.H);
+  if(k<4){x.fillStyle='#555';x.font='13px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText('아직 그림판이 없습니다 — plt.subplots 를 부르면 생깁니다',g.W/2,g.H/2);}
+  else{var cw=g.W/C,ch=g.H/R,ml=g.mob||C===3?38:44,mr=8,mt=10,mb=24;
+    st.cells.forEach(function(cell,i){var rr=Math.floor(i/C),cc=i%C,cc2=cellContent(cell.kind,M4.x),r={x:cc*cw+ml,y:rr*ch+mt,w:cw-ml-mr,h:ch-mt-mb};
+      var o={xlim:cc2.xlim,ylim:cc2.ylim,layers:cc2.layers,xt:cc2.xt,fs:11};drawAxes(x,r,o);
+      var tag=N===1?'ax':(R===1?'ax['+cc+']':(C===1?'ax['+rr+']':'ax['+rr+', '+cc+']'));x.font='bold 11px '+FONT;var tw=x.measureText(tag).width;x.fillStyle='rgba(255,255,255,.9)';x.fillRect(r.x+3,r.y+3,tw+6,15);x.fillStyle='#444';x.textAlign='left';x.textBaseline='top';x.fillText(tag,r.x+6,r.y+5);});}
+  $('to4').textContent=k>=5?M4.outLine:'';
+  var drawn=st.cells.filter(function(c){return c.kind;}).length,ran=Math.max(0,Math.min(N,k-5));
+  var rows='<div class="row"><span>실행 단계 <b>'+k+' / '+M4.code.length+'</b> · '+(k===0?'아직 아무 줄도 실행하지 않았습니다':'방금 실행한 줄 <b>'+k+'</b>번 · '+EX4(k,M4))+'</span></div>';
+  if(k>=4)rows+='<div class="row"><span>그림판 칸 수 = '+R+' × '+C+' = <b>'+N+'</b> · 채워진 칸 <b>'+drawn+'</b> 개 = 실행한 그리기 줄 <b>'+ran+'</b> 개 '+ok(drawn===ran)+'</span></div>';
+  rd('r4',rows);navState(4,k,M4.code.length);}
+/* ══ 실험 5 ══ */
+var S5={d:0,k:1};
+function L5draw(){var d=S5.d,g=GP('c5',320),x=g.x;
+  if(d<4){var s=ansSet(d),t=ansStats(d),xl=limOf(s.x),yl=limOf(s.y),o={xl:'x',yl:'y',yw:38,mb:50,mt:14};o.xlim=lim(xl[0],xl[1],.05);o.ylim=lim(yl[0],yl[1],.05);
+    o.layers=[{k:'scatter',x:s.x,y:s.y},{k:'seg',x:[xl[0],xl[1]],y:[t.a*xl[0]+t.b,t.a*xl[1]+t.b],c:C3,dash:true}];drawAxes(x,frameRect(g,o),o);
+    $('cd5').firstChild.textContent=ansCode(d).join('\n');$('od5').firstChild.textContent=ansOut(d).join('\n');
+    var all=[0,1,2,3].map(ansStats),spread=function(f){var a=all.map(f);return Math.max.apply(null,a)-Math.min.apply(null,a);};
+    rd('r5','<div class="row"><span>자료 '+['I','II','III','IV'][d]+' · 평균 <b>'+ff(t.mean,2)+'</b> · 분산 <b>'+ff(t.vr,2)+'</b> · r <b>'+ff(t.r,3)+'</b> · 직선 y = <b>'+ff(t.a,2)+'</b> x + <b>'+ff(t.b,2)+'</b></span></div>'
+     +'<div class="row"><span>네 자료 사이의 차이: 평균 <b>'+ff(spread(function(v){return v.mean;}),3)+'</b> · 분산 <b>'+ff(spread(function(v){return v.vr;}),3)+'</b> · r <b>'+ff(spread(function(v){return v.r;}),3)+'</b> — 숫자만 보면 구별되지 않습니다</span></div>'
+     +'<div class="row"><span>그런데 점의 모양: '+['직선 주변에 흩어져 있습니다','매끈한 곡선 위에 있습니다','한 점만 떨어져 있고 나머지는 거의 정확한 직선입니다','x 가 한 곳(8)에 몰려 있고, 한 점(x = 19)이 직선을 혼자 잡아당깁니다'][d]+'</span></div>');
+    $('s5').disabled=true;$('s5box').classList.add('dis');rd('w5','응답 시간 자료를 고를 때만 k 막대가 움직입니다. 앤스컴의 네 묶음은 자료가 정해져 있어 바꾸지 않습니다.');}
+  else{var k=S5.k,dt=eddData(k),m=mean(dt),md=median(dt),yl2=limOf(dt),idx=dt.map(function(v,i){return i;}),o2={xl:'index',yl:'time (s)',yw:44,mb:50,mt:14,ml:56};
+    o2.xlim=lim(0,14,.05);o2.ylim=lim(Math.min(yl2[0],0.3),Math.max(yl2[1],.4),.08);
+    o2.lgl=true;o2.xt=[0,2,4,6,8,10,12,14].map(function(v){return {v:v,l:String(v)};});o2.layers=[{k:'hline',y:m,c:C3},{k:'hline',y:md,c:C2,dash:true},{k:'scatter',x:idx,y:dt}];o2.lg=[{t:'mean '+ff(m,3),c:C3,s:'-'},{t:'median '+ff(md,3),c:C2,s:'--'}];
+    drawAxes(x,frameRect(g,o2),o2);
+    $('cd5').firstChild.textContent=eddCode(k).join('\n');$('od5').firstChild.textContent=eddOut(k).join('\n');
+    var b0=mean(eddData(1)),m0=median(eddData(1));
+    rd('r5','<div class="row"><span>마지막 값 = 0.35 × <b>'+k+'</b> = <b>'+ff(dt[dt.length-1],3)+'</b> · 평균 <b>'+ff(m,3)+'</b> · 중앙값 <b>'+ff(md,3)+'</b> · 평균 − 중앙값 = <b>'+ff(m-md,3)+'</b></span></div>'
+     +'<div class="row"><span>k = 1 일 때와 견주면 평균은 <b>'+ff(m-b0,3)+'</b> 만큼, 중앙값은 <b>'+ff(md-m0,3)+'</b> 만큼 움직였습니다</span></div>');
+    $('s5').disabled=false;$('s5box').classList.remove('dis');rd('w5','점 15개 가운데 14개는 정상 값(0.31~0.38)이고, 마지막 하나만 정상 값 0.35 의 k 배입니다. 점의 가로 위치는 자료가 적힌 순서입니다.');
+    $('s5o').textContent=k;}
+  if(d<4)$('s5o').textContent=String(S5.k);}
+
+/* ── 새 용어 수 ── */
+$('nTerm').textContent=String(document.querySelectorAll('b.term').length);
+
+/* ── 연습 ── */
+(function(){
+  var Q=[];
+  Q.push({q:'<code>fig, ax = plt.subplots(1, 3)</code> 으로 나눈 뒤, <b>가운데</b> 칸에 선 그래프를 그리는 줄은 무엇입니까?',opts:['<code>ax[0, 1].plot(x, y)</code>','<code>ax[1].plot(x, y)</code>','<code>ax[2].plot(x, y)</code>','<code>plt.subplots[1].plot(x, y)</code>'],ans:1,
+    sol:'1×3 은 길이 3 의 한 줄짜리 배열이라 번호 하나로 칸을 고르고, 가운데는 1 번입니다. <code>ax[0, 1]</code> 처럼 두 번호를 쓰면 <code>IndexError</code> 가 납니다(§4 코드의 출력).'});
+  (function(){var xs=[1,2,3,4,5],ys=[10,8,6,4,2],r=ff(corr(xs,ys),3);
+    Q.push({q:'<code>x = [1, 2, 3, 4, 5]</code>, <code>y = [10, 8, 6, 4, 2]</code> 일 때 <code>np.corrcoef(x, y)[0, 1]</code> 을 소수 셋째 자리까지 쓰면?',opts:['1.000','0.000',r,'-0.500'],ans:2,
+      sol:'x 가 1 늘 때마다 y 가 2 씩 줄어 점들이 오른쪽 아래로 가는 정확한 직선 위에 있습니다. 상관계수는 <b>'+r+'</b> 입니다(§2).'});})();
+  (function(){var d=[1,2,2,3,3,3,4,4,9],c=arrInt(histo(d,4).counts);
+    Q.push({q:'<code>np.histogram([1, 2, 2, 3, 3, 3, 4, 4, 9], bins=4)</code> 가 돌려주는 개수 배열(<code>counts</code>)을 출력하면?<br>(구간 경계는 1, 3, 5, 7, 9 입니다. 경계에 걸린 값은 오른쪽 구간으로 가고, 맨 끝 구간만 오른쪽 끝도 포함합니다.)',opts:['[3 5 0 1]','[5 3 0 1]','[4 4 0 1]','[3 5 1 0]'].map(function(o){return o===c?o:o;}),ans:['[3 5 0 1]','[5 3 0 1]','[4 4 0 1]','[3 5 1 0]'].indexOf(c),
+      sol:'[1, 3) 에 1, 2, 2 가 있어 3 개, [3, 5) 에 3, 3, 3, 4, 4 가 있어 5 개, [5, 7) 은 비어 0 개, [7, 9] 에 9 가 있어 1 개입니다: <b>'+c+'</b>(§3).'});})();
+  Q.push({q:'<code>plt.plot(x, y, "o")</code> 는 무엇을 그립니까?',opts:['점마다 동그라미만 찍고 선은 긋지 않는다','점선으로 잇는다','실선으로 잇고 동그라미는 찍지 않는다','오류가 난다'],ans:0,
+    sol:'<code>"o"</code> 는 점 모양만 정합니다. 선 모양을 따로 주지 않았으므로 이어지는 선이 없습니다(실험 1 에서 둘째 선을 <code>"o"</code> 로 바꿔 본 것).'});
+  (function(){var d=[1,2,3,4,100],m=ff(mean(d),1),md=ff(median(d),1);
+    Q.push({q:'<code>data = np.array([1, 2, 3, 4, 100])</code> 의 평균과 중앙값(<code>np.median</code>)은 각각 얼마입니까?',opts:['평균 '+m+', 중앙값 '+md,'평균 '+md+', 중앙값 '+m,'둘 다 '+m,'둘 다 '+md],ans:0,
+      sol:'평균은 (1+2+3+4+100) ÷ 5 = <b>'+m+'</b>, 중앙값은 크기순으로 가운데인 세 번째 값 <b>'+md+'</b> 입니다. 값 하나가 평균만 크게 끌어올린 것이 이상치의 흔적입니다(§5).'});})();
+  (function(){var a=[0,1,2,3].map(ansStats),m=ff(a[0].mean,2);
+    Q.push({q:'앤스컴의 네 묶음(I~IV)을 평균, 분산, 상관계수만으로 구별할 수 있습니까?',opts:['없습니다. 평균이 모두 '+m+' 이고 분산과 r 도 거의 같습니다','있습니다. 평균이 서로 크게 다릅니다','있습니다. 상관계수의 부호가 서로 다릅니다','분산을 보면 한 묶음만 구별됩니다'],ans:0,
+      sol:'네 묶음의 평균은 모두 <b>'+m+'</b>, 분산은 '+ff(Math.min.apply(null,a.map(function(t){return t.vr;})),2)+'~'+ff(Math.max.apply(null,a.map(function(t){return t.vr;})),2)+', r 은 '+ff(Math.min.apply(null,a.map(function(t){return t.r;})),3)+'~'+ff(Math.max.apply(null,a.map(function(t){return t.r;})),3)+' 입니다. 모양은 그려 봐야 구별됩니다(§5).'});})();
+  (function(){var w=ff((12-2)/5,1);
+    Q.push({q:'<code>np.histogram(data, bins=5)</code> 에서 자료의 최솟값이 2, 최댓값이 12 입니다. 구간 하나의 폭은?',opts:['1.0','5.0',w,'10.0'],ans:2,
+      sol:'폭 = (최댓값 − 최솟값) ÷ 구간 개수 = (12 − 2) ÷ 5 = <b>'+w+'</b> 입니다(§3).'});})();
+  var box=$('exlist'),h='';
+  Q.forEach(function(q,qi){h+='<div class="ex" data-a="'+q.ans+'"><p><b>문제 '+(qi+1)+'.</b> '+q.q+'</p><div class="opts">';
+    q.opts.forEach(function(o,oi){h+='<label><input type="radio" name="q'+qi+'" value="'+oi+'"> '+(/[<&]/.test(o)?o:esc(o))+'</label>';});
+    h+='</div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><span>'+q.sol+'</span></details></div>';});
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);f.innerHTML=good?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';});});
+})();
+
+/* ── 배선 ── */
+function nav(n,S,key,last,redraw){$('p'+n+'n').addEventListener('click',function(){S[key]=Math.min(last(),S[key]+1);redraw();});$('p'+n+'b').addEventListener('click',function(){S[key]=Math.max(0,S[key]-1);redraw();});
+  $('p'+n+'z').addEventListener('click',function(){S[key]=0;redraw();});$('p'+n+'e').addEventListener('click',function(){S[key]=last();redraw();});
+  $('c'+n).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){S[key]=Math.min(last(),S[key]+1);redraw();e.preventDefault();}else if(e.key==='ArrowLeft'){S[key]=Math.max(0,S[key]-1);redraw();e.preventDefault();}});}
+nav(1,S1,'si',function(){return 13;},L1draw);
+var sel1a=pickBtns('v1a',L1AMP.map(function(a){return 'y2 = '+a+' * sin x';}),function(){return S1.a;},function(i){S1.a=i;L1draw();sel1a();});
+var sel1s=pickBtns('v1s',L1STY.map(function(s){return '둘째 선 "'+s+'"';}),function(){return S1.s;},function(i){S1.s=i;L1draw();sel1s();});
+$('s1').addEventListener('input',function(){S1.n=+$('s1').value;L1draw();});
+$('rs1').addEventListener('click',function(){S1.n=7;S1.a=1;S1.s=0;S1.si=0;$('s1').value=7;L1draw();sel1a();sel1s();});
+var sel2d=pickBtns('v2d',['키와 몸무게 24명','y = x² (13점)'],function(){return S2.ds;},function(i){S2.ds=i;L2draw();sel2d();});
+var sel2m=pickBtns('v2m',['점으로 찍기 (scatter)','순서대로 선으로 잇기 (plot)'],function(){return S2.mode;},function(i){S2.mode=i;L2draw();sel2m();});
+$('s2').addEventListener('input',function(){S2.k=+$('s2').value;L2draw();});
+$('rs2').addEventListener('click',function(){S2.ds=0;S2.mode=0;S2.k=24;$('s2').value=24;L2draw();sel2d();sel2m();});
+var sel3d=pickBtns('v3d',['키 40명','대기 시간 40건'],function(){return S3.d;},function(i){S3.d=i;L3draw();sel3d();});
+$('s3').addEventListener('input',function(){S3.B=+$('s3').value;L3draw();});
+$('rs3').addEventListener('click',function(){S3.d=0;S3.B=8;$('s3').value=8;L3draw();sel3d();});
+nav(4,S4,'si',function(){return L4make(S4.s).code.length;},L4draw);
+var sel4s=pickBtns('v4s',L4SH.map(function(s){return s[0]+'×'+s[1];}),function(){return S4.s;},function(i){S4.s=i;S4.si=Math.min(S4.si,L4make(i).code.length);L4draw();sel4s();});
+$('rs4').addEventListener('click',function(){S4.s=3;S4.si=0;L4draw();sel4s();});
+var sel5d=pickBtns('v5d',['자료 I','자료 II','자료 III','자료 IV','응답 시간 + 이상치'],function(){return S5.d;},function(i){S5.d=i;L5draw();sel5d();});
+$('s5').addEventListener('input',function(){S5.k=+$('s5').value;L5draw();});
+$('rs5').addEventListener('click',function(){S5.d=0;S5.k=1;$('s5').value=1;L5draw();sel5d();});
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();sel1a();sel1s();sel2d();sel2m();sel3d();sel4s();sel5d();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

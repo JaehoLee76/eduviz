@@ -39,5 +39,9 @@ window.ADP_LABS = [
   { no:'0009', href:'labs/0009-py08-pandas.html', part:'파이썬', type:'라이브러리', order:'8장',
     title:'pandas — 표를 다루는 그릇', sub:'DataFrame·Series · 선택·필터 · groupby · 결측치 · 모델 입력',
     desc:'이름 붙은 표를 만들고, 조건으로 거르고, 묶어 계산하고, 빈칸을 손봐서 모델에 넘기는 과정을 코드 한 문장씩 따라갑니다',
+    done:true },
+  { no:'0010', href:'labs/0010-py09-matplotlib.html', part:'파이썬', type:'라이브러리', order:'9장',
+    title:'matplotlib — 그려서 봐야 보입니다', sub:'plot·scatter·hist·subplots · 탐색적 그리기',
+    desc:'선 그래프, 산점도와 상관계수, 히스토그램의 구간, 칸 나누기(subplots)를 코드 한 줄씩 따라가고, 평균·상관계수만으로는 구별되지 않는 앤스컴 네 자료와 이상치가 평균을 끄는 모습을 직접 그려 봅니다',
     done:true }
 ];
