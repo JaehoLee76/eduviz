@@ -13,5 +13,19 @@
       "mcp__Claude_Preview__preview_console_logs",
       "mcp__ccd_session_mgmt__get_usage"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/vocab-hook.py\"",
+            "timeout": 40
+          }
+        ]
+      }
+    ]
   }
 }

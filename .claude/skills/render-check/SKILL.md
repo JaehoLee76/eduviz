@@ -14,6 +14,7 @@ description: EduViz 문서형 학습 페이지의 표·수식·애니메이션(�
 | 표·배치 | `node tools/ui_check.mjs <파일…>` (`UICHECK_PORT/DBG/OUT` 로 포트 분리) | 겹침·가로 넘침·11px 미만·화면 밖·스크립트 오류·막대 조작 중 오류·팝업 빈 계산 자리 + **찌그러진 칸(3줄 이상·한 줄 2.5자 이하)·PC 표 가로 스크롤** |
 | 수식 구조 | `python3 tools/mathml_check.py` · `python3 tools/formula_flat_check.py <파일…>` | 자식 수 위반·math display 덮어쓰기 / 코드식 표기(필수 0, 판단은 사람이) |
 | 수식 모양 | `node tools/formula_shots.mjs <파일…> [--dark] --port P --base http://localhost:S` | 모든 math 를 잘라 접촉 시트 — Read 로 열어 10항목 눈 검사 |
+| 낱말 | `python3 tools/vocab_check.py <파일…>` (인자 없으면 8트랙 전체) | 어색한 자작·번역투 낱말(읽기 칸·단추·갚다 등)과 첫 자리 영어 병기 누락 — 위반 0 이어야 함(스킬 `/natural-korean`) |
 | 애니메이션 | `node tools/anim_check.mjs <트랙|파일…> [--dark] [--pc-only|--mobile-only] --port P --base … --out …` | 상자마다 스크롤→캔버스 스크린샷: 빈 캔버스·크기 이상(0·60px 미만)·재생해도 안 움직임·멈춰도 움직임·한 칸/처음으로 무반응·막대 끝값/단추 조작 뒤 NaN·undefined·빈 계산 자리·콘솔 오류 + 캔버스 접촉 시트(라이트·다크) |
 
 ## 절차

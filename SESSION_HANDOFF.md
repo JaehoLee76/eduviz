@@ -1,11 +1,11 @@
 # SESSION_HANDOFF — 지금 손 위치 한 장
 
-- **언제**: 2026-12-09 (인공지능 트랙 0~16장 문서형 완료·배포 직후, 커밋 bf77498·9fb19db)
-- **무엇을 하던 중**: 다음 트랙 = 파이썬 for AI 문서형 전환 착수. 표·수식·애니메이션 전 트랙 점검은 완료(스킬 /render-check·/doc-table-layout·/formula-check).
+- **언제**: 2026-12-10 (사령관: 반복 안내 인트로로 모으기 + 어색한 낱말·영어 병기 전 문서형 트랙 — 멈추지 말고 완료)
+- **무엇을 하던 중**: 파이썬 for AI 트랙 문서형 전환(pylab). 0·1·2·3장 배포 완료. 사령관 지시 「2장 끝나면 일단 멈춰라」(Fable 작업 사용량 확보 — 전체 85% 근처) 로 정지. 4장(0005-py04-classes-modules)·5장(0006-py05-modern-python) 병렬 제작 중(브리프 pybrief/b4·b5.md, doc_register 는 /tmp/pyreg.lockdir 잠금).
 - **정확한 위치**:
-  - 설계서 `_content/파이썬/_teach/CONVERSION_TEMPLATE_PY.md`(핵심 = 코드 추적 상자, 화면 출력은 CPython 과 글자 단위 일치, 코드 블록은 실행한 것만).
-  - 공정 브리프 = 스크래치패드 `pybrief/`(build/learn/teach.md, AI 브리프에서 sed 로 파생). AI 쪽 `aibrief/`(swap_links.py·stage_ai.py 는 ailab 전용 — 파이썬용은 경로만 바꿔 복제 필요).
-  - 진행: pylab 뼈대(허브·labs.js·sw.js·tutor.js 배선·tools 트랙 목록) + 0장 인트로(귀도) 제작 중 / 1장 변수·타입 제작 중(0장 완성 후 착수).
-  - 배포 때 Advisor 할 일: home.html 파이썬 카드 → pylab/index.html, 장면형 링크 ../../python.html#scene=pyN 교체.
-- **다음 한 걸음**: 0·1장 제작 보고 → 학습자 → 교사 → 감사 → 배포 → 2장부터 차례로.
+  - 설계서 `_content/파이썬/_teach/CONVERSION_TEMPLATE_PY.md`(§4 에 0·1·2장 교훈).
+  - 공정 브리프 = 스크래치패드 `pybrief/`(build/learn/teach.md; learn 의 인물상은 코딩 처음 학습자로 고침). 스크래치패드가 지워졌으면 `aibrief` 와 같은 틀을 설계서에서 다시 만든다.
+  - 틀 본보기 = `pylab/labs/0004-py03-control-functions.html`(해석기가 if·while·break·def·return·lambda·global 지원, 복귀 단계 표시).
+  - 배포 순서: 감사(ui_check·anim_check·sweep) → 앞 장 다음 링크를 새 문서로(sed `../../python.html#scene=pyN_01`) → 커밋 → version 범프 → push → Pages.
+- **다음 한 걸음**: 동시 진행 중 — 1) 파이썬 4·5장 제작(pybrief/b4·b5) 2) 반복 안내 → 인트로 #howto 이전(scratchpad dedup/<트랙>.md, ailab·physlab·mathlab·calclab·bda) 3) 어휘 사전·검사기·스킬 제작(vocab/glossary_brief.md → tools/vocab_glossary.json·tools/vocab_check.py·.claude/skills/natural-korean). 각 트랙 dedup 이 끝나면 그 트랙에 어휘 적용 에이전트(사전 기반) 투입 → 검증 → 트랙별 커밋. pylab·adp·agentlab 은 4·5장 배포 뒤 dedup+어휘. 그다음 파이썬 6장~.
 - **열린 질문**: 없음.
