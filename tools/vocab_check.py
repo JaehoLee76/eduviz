@@ -90,8 +90,11 @@ def check_file(path, glossary):
                 found.append((m.start(), m.end(), line_of(m.start()), f"{m.group(0)} → {to}"))
         else:  # gloss: 첫 출현만
             m = ms[0]
-            tail = flat[m.end(): m.end() + 12]
-            if not re.match(r"[^()（）]{0,3}[(（]\s*[A-Za-z]", tail):
+            glossed = lambda end: re.match(r"[^()（）]{0,3}[(（]\s*[A-Za-z]", flat[end: end + 12])
+            # 병기를 달면 context_regex 문맥(「마루 사이」 등)이 깨져 다음 출현이 '첫 출현'으로 밀린다.
+            # 그래서 문맥 조건 없이 찾은 같은 낱말 중 m 보다 앞(또는 같은 자리)에 병기된 것이 있으면 통과.
+            pat = re.compile(e["match"]) if e.get("match") else re.compile(re.escape(e["term"]))
+            if not any(p.start() <= m.start() and glossed(p.end()) for p in pat.finditer(flat)):
                 found.append((m.start(), m.end(), line_of(m.start()), f"{m.group(0)} → {m.group(0)} ({e['en']}) 병기 필요(첫 출현)"))
     # 겹치는 위반은 더 긴 쪽만 남긴다.
     found.sort(key=lambda x: (-(x[1] - x[0]), x[0]))
