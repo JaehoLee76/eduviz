@@ -47,5 +47,9 @@ window.ADP_LABS = [
   { no:'0011', href:'labs/0011-py10-sklearn-regression.html', part:'파이썬', type:'라이브러리', order:'10장',
     title:'scikit-learn 회귀 — 맞추고, 채점하고, 믿을 범위를 안다', sub:'fit·predict·score · 최소제곱 · MSE·R² · 다항 과적합 · 외삽',
     desc:'모든 모델이 같은 fit·predict·score 약속을 따르는 것을 코드 추적으로 보고, 선형회귀의 최소제곱 계산, 시험 자료 채점, 다항 차수에 따른 과적합, 훈련 범위 밖 예측의 한계를 키·몸무게 자료로 직접 만져 봅니다',
+    done:true },
+  { no:'0012', href:'labs/0012-py11-classification.html', part:'파이썬', type:'라이브러리', order:'11장',
+    title:'분류 — iris·k-최근접 이웃·혼동행렬', sub:'나누고, 견주고, 정밀도·재현율로 채점하고, 새 꽃에 답하기',
+    desc:'iris 150송이로 train_test_split 의 섞기와 층화, k-최근접 이웃과 결정 영역, 기준선과 정확도, 혼동행렬·정밀도·재현율·F1, predict_proba 를 코드 한 줄씩 따라가며 배웁니다',
     done:true }
 ];
