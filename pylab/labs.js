@@ -43,5 +43,9 @@ window.ADP_LABS = [
   { no:'0010', href:'labs/0010-py09-matplotlib.html', part:'파이썬', type:'라이브러리', order:'9장',
     title:'matplotlib — 그려서 봐야 보입니다', sub:'plot·scatter·hist·subplots · 탐색적 그리기',
     desc:'선 그래프, 산점도와 상관계수, 히스토그램의 구간, 칸 나누기(subplots)를 코드 한 줄씩 따라가고, 평균·상관계수만으로는 구별되지 않는 앤스컴 네 자료와 이상치가 평균을 끄는 모습을 직접 그려 봅니다',
+    done:true },
+  { no:'0011', href:'labs/0011-py10-sklearn-regression.html', part:'파이썬', type:'라이브러리', order:'10장',
+    title:'scikit-learn 회귀 — 맞추고, 채점하고, 믿을 범위를 안다', sub:'fit·predict·score · 최소제곱 · MSE·R² · 다항 과적합 · 외삽',
+    desc:'모든 모델이 같은 fit·predict·score 약속을 따르는 것을 코드 추적으로 보고, 선형회귀의 최소제곱 계산, 시험 자료 채점, 다항 차수에 따른 과적합, 훈련 범위 밖 예측의 한계를 키·몸무게 자료로 직접 만져 봅니다',
     done:true }
 ];

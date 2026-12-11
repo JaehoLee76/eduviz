@@ -1,0 +1,877 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>scikit-learn 회귀 — 맞추고, 채점하고, 믿을 범위를 안다 · 10장 · 파이썬 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="fit·predict·score 한 틀로 선형회귀를 맞추고, 최소제곱·MSE·R²·다항 과적합·외삽의 한계를 코드 한 줄씩 따라가며 배우는 파이썬 10장">
+<meta name="theme-color" content="#8a6400">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#8a6400; --accent2:#b38300; --accent-ink:#ffffff;
+  --ink:#2b2615; --soft:#6f6644; --paper:#fbf9f2; --card:#ffffff;
+  --rule:#e8e0c4; --code:#f3eed9; --tint:#f6efd2;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#8a6400; --d:#a8761a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#8a8264; --gr:#ece5c8;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#ffd45a; --accent2:#e6b422; --accent-ink:#231b00;
+  --ink:#f3efdc; --soft:#b5ad8c; --paper:#15140e; --card:#1d1b12;
+  --rule:#3a3620; --code:#12110b; --tint:#26230f;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#ffd45a; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#a39b7a; --gr:#2f2b15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#6e4f00,#8a6400);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#ffd45a,#e6b422)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+/* 9장 추가 */
+pre.res{margin-top:-.3rem;background:#12110b;border-color:#3a3620;color:#8fe3b5}
+pre.res::before{content:"실행하면";display:block;font:700 .76rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.2rem}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.7rem;margin:.4rem 0;align-items:start}
+@media(max-width:760px){.tr{grid-template-columns:minmax(0,1fr)}}
+ol.cl{list-style:none;margin:0;padding:.35rem 0;background:var(--code);border:1px solid var(--rule);border-radius:9px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.5;overflow-x:auto}
+ol.cl li{display:flex;gap:.55rem;padding:.1rem .6rem;white-space:pre;min-width:max-content}
+ol.cl li::before{content:attr(data-n);color:var(--soft);min-width:1.5em;text-align:right}
+ol.cl li.done{color:var(--soft)}
+ol.cl li.act{background:var(--tint);box-shadow:inset 3px 0 var(--accent);color:var(--ink);font-weight:700}
+pre.tout{background:#12110b;color:#8fe3b5;border:1px solid #3a3620;border-radius:9px;padding:.5rem .7rem;margin:.5rem 0 0;font-size:.82rem;min-height:3.4em;overflow-x:auto}
+pre.tout::before{content:"출력 창";display:block;font:700 .74rem -apple-system,"Apple SD Gothic Neo",sans-serif;color:#b5ad8c;margin-bottom:.15rem}
+pre.dyn{margin-bottom:0}
+pre.dyn+pre.res{margin-top:0}
+.libs{grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))}
+.libs button{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.libs.kor button{font-family:inherit;font-size:.86rem}
+.duo{grid-template-columns:minmax(0,1fr)}
+.read{overflow-wrap:anywhere}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;overflow-x:auto;text-align:center;line-height:1.7;margin:.8rem 0}
+.eq .eqlab{display:block;font-size:.85rem;color:var(--soft);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.85rem;color:var(--soft);margin-top:.3rem}
+math{font-size:1.25rem;color:var(--ink)}
+.ctrl.dis{opacity:.5}
+
+#c1:focus-visible,#c2:focus-visible,#c2b:focus-visible,#c3:focus-visible,#c4:focus-visible,#c5:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+tr.cur td,td.cur{background:var(--tint);font-weight:700;color:var(--accent)}
+.eq math[display="block"]{margin:.6rem 0}
+.read sup{font-size:.75em}
+table.t10 th,table.t10 td{min-width:0;padding:.35rem .3rem;word-break:normal}
+table.t10 .lc{white-space:nowrap}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">파이썬 10장 · scikit-learn 회귀</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">PYTHON LAB · 10장 scikit-learn 회귀</p>
+  <h1>직선 하나를 맞추고, 채점하고, 믿을 범위를 가립니다</h1>
+  <p class="goal">9장까지 자료를 담고, 계산하고, 그려 보았습니다. 이제 그 자료로 모델을 만들 차례입니다. 모델의 종류는 수십 가지인데, 쓰는 법을 모델마다 따로 외워야 할까요(§1)? <code>fit</code> 한 줄은 안에서 무엇을 계산할까요(§2)? 모델이 잘 맞았는지는 어떻게 재야 할까요(§3)? 모델을 복잡하게 만들수록 점수가 오를까요(§4)? 마지막으로, 새 값을 넣었을 때 답을 어디까지 믿어도 될까요(§5)? 키와 몸무게 24명의 자료로 차례로 따라갑니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 장 안내.</b> 읽는 순서, 슬라이더와 버튼 쓰는 법, 새 용어 표시, 연습 문제 푸는 법은 <a href="./0001-py00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 이 장의 코드 추적 화면(§1)은 왼쪽 코드를 한 줄씩 실행할 때마다 오른쪽에서 변수와 그림이 어떻게 달라지는지 보여 줍니다. 새 용어는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 출력은 파이썬 3.11, NumPy 2.4, scikit-learn 1.8 에서 돌린 것입니다.<br>
+  <b>학습 동선.</b> 앞 편은 <a href="./0010-py09-matplotlib.html">9장</a>(matplotlib)이고, 이 장 다음은 <a href="../../python.html#scene=py11_01">11장</a>(분류)입니다. 6장의 <a href="./0007-py06-numpy.html">NumPy 배열</a>(<code>reshape</code>, 배열의 모양)과 9장의 키·몸무게 24명 자료를 알고 계시면 충분합니다. 이 장의 §2 는 <a href="./0008-py07-linear-algebra.html#sec4">7장 §4</a>의 역행렬을 한 번 씁니다. 훈련 점수와 시험 점수를 나누는 까닭의 손으로 푼 설명은 <a href="../../ailab/labs/0002-ai01-foundations.html#sec3">인공지능 1장 §3</a>에, 회귀가 무엇인지는 <a href="../../ailab/labs/0004-ai03-regression-classification.html#sec1">3장 §1</a>에 있습니다.
+</div>
+
+<h3>이 장의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">모델을 만들고, 배우고, 답하고, 채점하는 네 동작이 모델이 달라도 같다는 것을 봅니다</td><td class="l">모델 종류, 나누는 번호</td></tr>
+<tr><td>§2</td><td class="l"><code>fit</code> 이 계산하는 최소제곱 직선을 직접 찾고 식으로도 구합니다</td><td class="l">기울기, 절편</td></tr>
+<tr><td>§3</td><td class="l">시험 자료를 숨겨 두고 MSE, RMSE, R² 로 채점합니다</td><td class="l">나누는 번호, 모델 종류</td></tr>
+<tr><td>§4</td><td class="l">다항 특징으로 모델을 복잡하게 만들며 훈련 점수와 시험 점수가 갈라지는 것을 봅니다</td><td class="l">다항 차수</td></tr>
+<tr><td>§5</td><td class="l"><code>predict</code> 로 새 값에 답하고, 훈련 범위 밖에서 답이 무너지는 것을 봅니다</td><td class="l">새 키</td></tr>
+<tr><td>§6</td><td class="l">처음 물음으로 돌아와 정리하고, 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>모델이 달라도 쓰는 법은 같습니다 — fit, predict, score</h2>
+<div class="bridge">9장에서 키와 몸무게 24명의 점 구름을 그렸고, 두 값이 함께 오른다는 것(상관계수 <span id="rr"></span>)을 확인했습니다. 이번에는 그 점 구름 위에 직선을 맞춰서, 키 165 cm 인 사람의 몸무게를 짐작하는 모델을 만듭니다.</div>
+<p>모델을 만드는 방법은 직선 맞추기 하나가 아닙니다. 가까운 이웃의 평균을 답하는 방법, 직선의 기울기가 너무 커지지 않게 누르는 방법 등 수십 가지가 있습니다. 방법마다 코드를 쓰는 규칙이 다르다면, 모델을 하나 바꿀 때마다 코드를 처음부터 다시 짜야 합니다. 이것이 첫 번째 막힘입니다.</p>
+<p>이 막힘을 푸는 파이썬 라이브러리가 <b class="term">scikit-learn</b>(사이킷런, 줄여서 <code>sklearn</code>)입니다. 이 라이브러리는 모든 모델을 같은 틀로 만들어 두었고, 그 틀을 따르는 모델 객체를 <b class="term">추정기</b>(estimator)라 부릅니다. 추정기는 이름이 같은 세 동작을 가집니다. <code>fit(X, y)</code> 는 자료를 보고 배우는 동작, <code>predict(X)</code> 는 배운 것으로 답하는 동작, <code>score(X, y)</code> 는 답을 채점하는 동작입니다. 여기서 <code>X</code> 는 <b class="term">특징</b>(feature) 표로, 한 줄이 사람 한 명이고 한 열이 사람을 설명하는 재료(여기서는 키)입니다. <code>y</code> 는 맞히려는 값(여기서는 몸무게)입니다. 세 동작의 이름은 <span class="chip">약속</span> 입니다. 모델이 무엇이든 이 이름을 따르도록 라이브러리가 정해 두었습니다.</p>
+<p>이 장의 모든 코드는 9장에서 쓴 24명의 자료가 앞에 놓여 있다고 보고 읽습니다. 아래 코드가 그 자료이고, 이후의 코드 블록은 이 두 배열 <code>h</code>(키, cm)와 <code>w</code>(몸무게, kg)를 그대로 씁니다.</p>
+<pre><code>import numpy as np
+
+h = np.array([
+    157, 160, 173, 177, 165, 176, 157, 160, 163, 159, 171, 165,
+    167, 172, 160, 158, 169, 149, 171, 164, 168, 169, 162, 166,
+])
+w = np.array([
+    55, 58, 65, 72, 56, 72, 53, 56, 61, 54, 66, 58,
+    66, 66, 49, 55, 60, 47, 60, 60, 58, 55, 55, 61,
+])
+print(h.shape, w.shape)</code></pre>
+<pre class="res"><code>(24,) (24,)</code></pre>
+<p>이제 모델을 만들어 학습시키고 채점하는 코드를 줄 단위로 읽습니다.</p>
+<pre><code>from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+X = h.reshape(-1, 1)
+X_train, X_test, y_train, y_test = train_test_split(X, w, test_size=0.25, random_state=0)
+model = LinearRegression()
+model.fit(X_train, y_train)
+pred = model.predict(X_test)
+print(pred.round(1))
+print(round(model.score(X_test, y_test), 4))</code></pre>
+<pre class="res"><code>[59.6 64.3 57.2 55.7 61.9 55.7]
+0.4999</code></pre>
+<p>줄마다 하는 일입니다. <code>h.reshape(-1, 1)</code> 은 길이 24 의 배열을 24행 1열의 표로 바꿉니다(6장의 <code>reshape</code>). sklearn 의 <code>X</code> 는 특징이 하나뿐이어도 언제나 행이 사람이고 열이 특징인 2차원 표여야 합니다. <code>train_test_split</code> 은 24명을 두 묶음으로 나눕니다. <code>test_size=0.25</code> 는 24명의 4분의 1 인 6명을 따로 떼어 두라는 뜻이고, 남은 18명으로 배웁니다. 왜 6명을 떼어 두는지는 §3 에서 직접 확인합니다. <code>random_state=0</code> 은 사람을 섞는 방식을 정하는 번호입니다. 같은 번호이면 언제나 같은 6명이 나옵니다. <code>LinearRegression()</code> 은 모델 객체를 만드는 줄이고, 이 시점의 모델은 아직 아무것도 모릅니다. <code>fit</code> 에서 비로소 18명을 보고 배우고, <code>predict</code> 는 떼어 둔 6명의 키만 보고 몸무게를 짐작하며, <code>score</code> 는 그 짐작을 6명의 실제 몸무게와 견주어 점수를 냅니다. 이 점수는 클수록 잘 맞았다는 뜻이라고만 읽어 두세요. 뜻은 §3 에서 풉니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 모델 이름만 바꾸고 나머지 줄은 그대로 둡니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 을 눌러 4번 줄까지 갑니다. 24명이 훈련 18명(파랑)과 시험 6명(주황)으로 갈리고, 어느 사람이 시험 쪽인지 오른쪽에 번호로 나옵니다.</li>
+      <li>5번 줄에서 모델이 만들어지고, 6번 줄을 실행하기 전에는 배운 값이 없습니다. 6번 줄 <code>fit</code> 을 실행한 순간 「배운 값」 칸이 채워지고 그림에 직선이 생깁니다.</li>
+      <li>모델 버튼을 <b>Ridge</b>, <b>DummyRegressor</b> 로 바꿔 봅니다. 코드에서 바뀌는 줄은 1번과 5번뿐이고, 6~9번 줄은 글자 하나 바뀌지 않는데 결과 줄(8, 9번)이 달라집니다. 이 모델은 어느 사람에게든 훈련 18명의 몸무게 평균 하나만 답하는 모델입니다.</li>
+      <li>나누는 번호를 0 에서 다른 값으로 바꾸면 시험 6명이 달라지고, 점수도 달라집니다.</li>
+    </ol></div>
+  <div class="tr">
+    <ol class="cl" id="cl1" aria-label="실행할 코드 아홉 줄"></ol>
+    <canvas id="c1" tabindex="0" aria-label="키와 몸무게 24명의 점. 코드를 실행한 만큼 훈련과 시험으로 나뉘고 직선이 생김."></canvas>
+  </div>
+  <pre class="tout" id="to1"></pre>
+  <div class="libs kor" id="v1m" role="group" aria-label="모델 종류"></div>
+  <div class="ctrl"><label for="s1">나누는 번호 (4번 줄 <code>random_state</code>)</label><input type="range" id="s1" min="0" max="9" step="1" value="0"><output id="s1o"></output></div>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+    <button type="button" id="rs1">처음 값으로 (LinearRegression, 번호 0)</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">나누는 번호마다 어느 사람이 시험 쪽에 가는지는 sklearn 의 <code>train_test_split</code> 이 정한 것이어서, 이 페이지는 같은 번호로 파이썬이 뽑은 사람 번호를 자료로 옮겨 놓고 씁니다. 그 뒤의 학습과 채점은 페이지가 직접 계산합니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 모델을 바꿀 때 고치는 줄은 모델을 만드는 한 줄(과 그 모델을 불러오는 <code>import</code> 줄)뿐이고, <code>fit</code>·<code>predict</code>·<code>score</code> 는 그대로입니다. 아래는 모델 셋을 같은 반복문 하나로 돌린 것입니다(바로 위 코드에 이어서 실행). <code>Ridge</code> 는 직선을 고르는 기준인 오차 제곱의 합(§2 에서 다룹니다)에 「계수의 크기를 작게 누르는 항」(<b class="term">벌점</b>, penalty)을 더해 가장 작게 만드는 모델입니다. 그 세기를 정하는 수가 <code>alpha</code> 이고(기본값 1.0 이라 출력에는 <code>Ridge()</code> 로만 찍힙니다), 0 이면 선형회귀와 같습니다. 이 자료에서는 <code>alpha=1.0</code> 이 기울기를 0.784 에서 0.7832 로 거의 못 누르므로 점수가 0.4996 으로 선형회귀와 거의 같습니다. 이 장에서 Ridge 의 역할은 하나, 모델을 바꿔 끼워도 같은 약속이 통한다는 예입니다. 벌점의 세기를 고르는 일은 <a href="../../python.html#scene=py12_04">12장</a>에서 다룹니다. <code>KNeighborsRegressor(n_neighbors=3)</code> 는 키가 가장 가까운 훈련 세 명의 몸무게 평균을 답하는 모델입니다. 여기서는 어느 모델이 더 좋은지가 아니라, 반복문 안의 코드가 모델이 달라도 같다는 점만 봅니다.</p>
+<pre><code>from sklearn.linear_model import Ridge
+from sklearn.neighbors import KNeighborsRegressor
+
+for model in [LinearRegression(), Ridge(alpha=1.0), KNeighborsRegressor(n_neighbors=3)]:
+    model.fit(X_train, y_train)
+    print(model, round(model.score(X_test, y_test), 4))</code></pre>
+<pre class="res"><code>LinearRegression() 0.4999
+Ridge() 0.4996
+KNeighborsRegressor(n_neighbors=3) 0.4486</code></pre>
+<p>배운 결과는 어디에 남을까요. <code>fit</code> 이 끝난 모델에는 배운 값이 <b class="term">계수</b>(coefficient)와 절편으로 저장됩니다. 직선 <code>몸무게 = 기울기 × 키 + 절편</code> 에서 기울기가 <code>coef_</code>, 절편이 <code>intercept_</code> 입니다. 이름 끝의 밑줄(<code>_</code>)은 「<code>fit</code> 으로 배운 뒤에 생기는 값」이라는 표시입니다(<span class="chip">약속</span> sklearn 의 이름 규칙). 그래서 <code>fit</code> 을 부르기 전에 <code>coef_</code> 를 읽으면 오류가 납니다(바로 위 코드에 이어서 실행).</p>
+<pre><code>model = LinearRegression()
+try:
+    print(model.coef_)
+except AttributeError as e:
+    print(e)
+model.fit(X_train, y_train)
+print(model.coef_.round(4), round(model.intercept_, 2))</code></pre>
+<pre class="res"><code>'LinearRegression' object has no attribute 'coef_'
+[0.784] -69.79</code></pre>
+<p>기울기 0.784 는 「키가 1 cm 더 크면 몸무게가 평균 0.784 kg 더 나간다」는 뜻이고, 절편 −69.79 는 「키 0 cm 에서의 값」이라 키를 0 으로 둘 수는 없으니 직선을 그리기 위한 숫자일 뿐입니다. <code>X</code> 를 표로 만들어야 한다는 말도 확인합니다. 배열 <code>h</code> 를 그대로 넣으면 오류가 납니다.</p>
+<pre><code>model = LinearRegression()
+try:
+    model.fit(h, w)
+except ValueError as e:
+    print(str(e).splitlines()[0])
+print(h.shape, X.shape)</code></pre>
+<pre class="res"><code>Expected 2D array, got 1D array instead:
+(24,) (24, 1)</code></pre>
+<p>그러면 막힘이 하나 더 남습니다. 두 숫자 0.784 와 −69.79 는 <code>fit</code> 한 줄에서 어떻게 나왔을까요? 아무 직선이나 그은 것은 아닐 텐데, 어떤 기준으로 이 직선을 골랐을까요? 다음 절에서 같은 18명으로 직접 구해 봅니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>fit 이 하는 일 — 오차 제곱의 합이 가장 작은 직선을 고릅니다</h2>
+<div class="bridge">§1 의 <code>fit</code> 은 눈 깜짝할 사이에 끝나고 두 숫자를 남겼습니다. 이 절은 같은 훈련 18명(나누는 번호 0)으로 그 두 숫자를 직접 구합니다.</div>
+<p>직선 <code>몸무게 = a × 키 + b</code> 는 <code>a</code> 와 <code>b</code> 를 바꾸면 얼마든지 그을 수 있습니다. 어느 직선이 「가장 잘 맞는」 직선일까요? 이 물음에는 맞는 정도를 재는 자가 먼저 필요합니다. 한 사람에게서 잰 오차를 <b class="term">잔차</b>(residual)라 부르고, 실제 몸무게에서 직선이 낸 값을 뺀 것입니다. 점이 직선 위에 있으면 잔차가 양수, 아래에 있으면 음수입니다. 잔차를 그냥 더하면 위아래가 서로 지워져서, 한참 빗나간 직선도 합이 0 이 될 수 있습니다. 그래서 먼저 제곱한 뒤 더합니다. 이렇게 잔차를 제곱해 모두 더한 값이 <b class="term">잔차 제곱합</b>(sum of squared errors, 줄여서 SSE)입니다. 제곱에는 큰 빗나감을 더 크게 벌주는 효과도 있습니다. 이 SSE 가 가장 작아지도록 <code>a</code> 와 <code>b</code> 를 고르는 방법이 <b class="term">최소제곱법</b>(least squares)이고, <code>LinearRegression</code> 이 하는 일이 바로 이것입니다. 아래 실험에서 직접 손으로 SSE 를 줄여 봅니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 기울기와 절편을 움직여 SSE 를 가장 작게 만들어 봅니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>기울기 <b>a</b> 와 절편 <b>b</b> 슬라이더를 움직여 SSE 를 최대한 낮춰 봅니다. 분홍 선분이 잔차이고, 그 길이를 제곱해 더한 것이 SSE 입니다.</li>
+      <li><b>이 기울기에서 가장 좋은 b</b> 버튼를 눌러 봅니다. a 가 정해지면 SSE 를 가장 작게 하는 b 는 하나뿐이고, 그때 직선은 항상 「키 평균, 몸무게 평균」 점을 지납니다. 읽는 칸에서 확인합니다.</li>
+      <li>아래쪽 그릇 모양 그래프는 a 마다 b 를 가장 좋은 값으로 맞췄을 때의 SSE 입니다. 한 곳에서 가장 낮은 하나의 바닥이 있습니다.</li>
+      <li><b>정규방정식의 답으로</b> 버튼를 누르면 두 슬라이더가 식으로 구한 답에 놓입니다. 읽는 칸의 「이웃 점검」에서 한 칸 옮긴 네 직선 가운데 SSE 가 더 낮은 것이 하나도 없다고 나옵니다.</li>
+    </ol></div>
+  <canvas id="c2" tabindex="0" aria-label="훈련 18명의 점과 내가 그은 직선, 최소제곱 직선, 잔차 선분"></canvas>
+  <div class="ctrl"><label for="s2a">기울기 a</label><input type="range" id="s2a" min="0" max="1.6" step="0.01" value="0.5"><output id="s2ao"></output></div>
+  <div class="ctrl"><label for="s2b">절편 b</label><input type="range" id="s2b" min="-140" max="20" step="0.5" value="-20"><output id="s2bo"></output></div>
+  <div class="btns">
+    <button type="button" id="b2opt">이 기울기에서 가장 좋은 b</button>
+    <button type="button" id="b2ne">정규방정식의 답으로</button>
+    <button type="button" id="rs2">처음 값으로 (a = 0.50, b = −20)</button>
+  </div>
+  <canvas id="c2b" tabindex="0" aria-label="기울기 a 를 바꿀 때 가장 좋은 절편에서의 SSE. 한 곳에서 가장 낮은 그릇 모양."></canvas>
+  <div class="read" id="r2"></div>
+  <p class="where">이 실험의 자료는 §1 코드에서 나누는 번호 0 으로 나온 훈련 18명입니다. 시험 6명은 쓰지 않습니다.</p>
+</div>
+
+<p>SSE 를 가장 작게 만드는 <code>a</code>, <code>b</code> 는 슬라이더를 움직여 찾을 필요가 없습니다. 식으로 한 번에 구할 수 있습니다. 먼저 훈련 18명의 키 열 앞에 1 만 가득한 열을 하나 더 붙인 표를 만들고 <b class="term">설계 행렬</b>(design matrix) A 라 부릅니다(§1 의 <code>X</code> 와는 다른 표입니다). 이 표에 구하려는 <code>[b, a]</code> 를 곱하면 모든 사람의 「직선이 낸 값」이 한꺼번에 나옵니다. SSE 를 가장 작게 하는 답은 아래 식으로 주어지고, 이 식의 이름이 <b class="term">정규방정식</b>(normal equation)입니다.</p>
+<div class="eq">
+  <span class="eqlab">정규방정식 : SSE 를 가장 작게 하는 [b, a]</span>
+  <math display="block"><mrow><mrow><mo>[</mo><mtable><mtr><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>a</mi></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><msup><mi>A</mi><mi>T</mi></msup><mi>A</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>A</mi><mi>T</mi></msup><mi>y</mi></mrow></math>
+  <span class="note">A 의 오른쪽 위 T 는 전치(행과 열을 바꾸기), −1 은 역행렬입니다. 둘 다 <a href="./0008-py07-linear-algebra.html#sec4">7장 §4</a>에서 쓴 것입니다.</span>
+</div>
+<p>특징이 키 하나뿐이면 이 식을 풀어 쓸 수 있습니다. 키의 평균을 <i>x̄</i>, 몸무게의 평균을 <i>ȳ</i> 라 하면 기울기와 절편이 다음과 같이 나옵니다. 절편 식이 실험 2 에서 본 「직선은 두 평균 점을 지난다」는 성질을 그대로 말해 줍니다.</p>
+<div class="eq">
+  <span class="eqlab">특징이 하나일 때의 풀이</span>
+  <math display="block"><mrow><mi>a</mi><mo>=</mo><mfrac><mrow><mo>∑</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mrow><mo>∑</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="1.2em"></mspace><mi>b</mi><mo>=</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>−</mo><mi>a</mi><mover><mi>x</mi><mo>¯</mo></mover></mrow></math>
+  <span class="note">∑ 는 18명 모두에 대해 더한다는 기호입니다. 이 식은 SSE 를 a 와 b 의 함수로 보았을 때 가장 낮은 바닥에서 평평해지는 조건을 푼 결과입니다.</span>
+</div>
+<p>실험 2 의 읽는 칸이 두 방법(정규방정식, 풀어 쓴 식)을 모두 계산해 같은 값이 나오는지 보여 줍니다. 아래는 같은 계산을 NumPy 로 한 것이고(§1 의 학습 코드에 이어서 실행), 맨 아래 줄에서 sklearn 의 <code>fit</code> 결과와 같은 값인지 견줍니다.</p>
+<pre><code>A = np.column_stack([np.ones(len(X_train)), X_train[:, 0]])
+beta = np.linalg.inv(A.T @ A) @ A.T @ y_train
+model = LinearRegression().fit(X_train, y_train)
+print(f"{beta[1]:.4f} {beta[0]:.2f}")
+print(f"{model.coef_[0]:.4f} {model.intercept_:.2f}")
+print(np.allclose(beta, [model.intercept_, model.coef_[0]]))</code></pre>
+<pre class="res"><code>0.7840 -69.79
+0.7840 -69.79
+True</code></pre>
+<p>이 식에는 조건이 하나 붙습니다. <code>AᵀA</code> 에 역행렬이 있어야 합니다. 18명의 키가 모두 같다면 A 의 두 열(1 만 가득한 열과 키 열)이 서로 비례해 역행렬이 없어지고, 식을 쓸 수 없습니다. 특징이 열 개인 §5 의 당뇨 자료에서도 식의 모양은 같고 A 에 열이 더 붙을 뿐이며, 같은 조건이 걸립니다. 아래는 키가 모두 165 cm 인 5명(몸무게는 이 자료 앞 5명)으로 확인한 것입니다. <code>np.linalg.matrix_rank</code> 는 서로 독립인 열의 수를 세고, 2 이면 역행렬이 있고 1 이면 없습니다.</p>
+<pre><code>A = np.column_stack([np.ones(5), np.full(5, 165.0)])
+print(np.linalg.matrix_rank(A.T @ A))
+m = LinearRegression().fit(np.full((5, 1), 165.0), w[:5])
+print(m.coef_, round(m.intercept_, 2), round(w[:5].mean(), 2))</code></pre>
+<pre class="res"><code>1
+[0.] 61.2 61.2</code></pre>
+<p>정리하면 <code>LinearRegression.fit</code> 은 시행착오 없이 이 식(을 수치적으로 더 안정하게 푼 것)을 한 번 계산합니다. sklearn 은 역행렬을 직접 구하지 않고 최소제곱 문제 전용 풀이 함수(<code>scipy.linalg.lstsq</code>)를 쓰는데, 같은 답을 내면서 계산 오차에 더 강합니다. 위 5명의 경우에도 오류 없이 기울기 0, 절편 61.2(몸무게 평균)를 냈습니다. 키로는 몸무게를 구별할 수 없으니 평균만 답한 것이고, 역행렬을 직접 구하는 위 식은 이 경우에 쓸 수 없습니다. 그래서 <code>fit</code> 에는 「조금씩 좋아지는 과정」이 없습니다. 반복해서 조금씩 고치며 배우는 모델도 있지만, 그것은 14장에서 신경망을 학습시킬 때 직접 짭니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>점수 매기기 — 숨겨 둔 시험 자료로 MSE, RMSE, R² 를 잽니다</h2>
+<div class="bridge">§2 에서 훈련 18명의 SSE 가 가장 작은 직선을 얻었습니다. 그렇다면 18명에게 오차가 작다는 사실이 「새 사람에게도 잘 맞는다」는 뜻일까요?</div>
+<p>아닙니다. 18명은 직선을 맞출 때 이미 본 사람들입니다. 이미 본 문제로 채점하는 것은 시험 문제를 미리 보고 푼 학생의 점수를 믿는 것과 같습니다. 그래서 처음부터 6명을 따로 떼어 두고 <code>fit</code> 에는 쓰지 않은 뒤, 마지막에 그 6명으로 채점합니다. 배우는 데 쓰는 묶음이 <b class="term">훈련 자료</b>(train set), 떼어 두었다가 채점에만 쓰는 묶음이 <b class="term">시험 자료</b>(test set)입니다. 별말이 없으면 이 장의 점수는 시험 자료로 잰 값이고, 훈련 자료로 잰 점수는 「훈련 점수」라고 따로 부릅니다.</p>
+<p>이제 채점 자가 필요합니다. 시험 6명 각각의 잔차를 제곱해 평균한 것이 <b class="term">평균제곱오차</b>(mean squared error, 줄여서 MSE)입니다. 제곱했으니 단위가 kg² 이어서 감이 안 오지만, 제곱근을 씌우면 다시 kg 단위가 되고, 이것이 <b class="term">RMSE</b>(root mean squared error)입니다. RMSE 는 큰 오차를 더 크게 반영하는 평균적인 빗나감이라고 읽으면 됩니다. 그런데 MSE 12.61 은 큰 값일까요, 작은 값일까요? 몸무게가 원래 얼마나 퍼져 있는지를 모르면 판단할 수 없습니다. 비교할 기준이 하나 더 필요합니다. 기준은 「몸무게 평균 하나만 답하는 모델」이 낸 오차입니다. 시험 6명의 몸무게가 시험 6명의 평균에서 퍼진 정도의 제곱합을 <code>SS_tot</code>, 모델의 잔차 제곱합을 <code>SS_res</code> 라 하면, 아래 값이 <b class="term">결정계수</b>(coefficient of determination) <b>R²</b> 이고, 회귀 모델의 <code>score</code> 가 돌려주는 값입니다.</p>
+<div class="eq">
+  <span class="eqlab">결정계수 R²</span>
+  <math display="block"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>S</mi><msub><mi>S</mi><mrow><mi>res</mi></mrow></msub></mrow><mrow><mi>S</mi><msub><mi>S</mi><mrow><mi>tot</mi></mrow></msub></mrow></mfrac></mrow></math>
+  <span class="note">1 이면 모든 시험 점이 직선 위에 있는 것이고, 0 이면 시험 몸무게의 평균을 답한 것과 같은 수준입니다. 0 보다 작으면 그 평균을 답하느니만 못합니다.</span>
+</div>
+<p>아래 코드가 같은 점수를 식 그대로 손으로 계산하고, sklearn 함수와 같은 값이 나오는지 견줍니다(§1 의 학습 코드에 이어서 실행).</p>
+<pre><code>from sklearn.metrics import mean_squared_error, r2_score
+
+ss_res = ((y_test - pred) ** 2).sum()
+ss_tot = ((y_test - y_test.mean()) ** 2).sum()
+print(round(ss_res, 1), round(ss_tot, 1))
+print(round(1 - ss_res / ss_tot, 4), round(r2_score(y_test, pred), 4))
+mse = mean_squared_error(y_test, pred)
+print(round(mse, 2), round(mse ** 0.5, 2))</code></pre>
+<pre class="res"><code>75.7 151.3
+0.4999 0.4999
+12.61 3.55</code></pre>
+<p>다음은 나누는 번호만 0 에서 9 까지 바꾸며 같은 모델의 시험 점수를 모두 찍은 것입니다. 자료도 모델도 똑같은데 점수는 어떻게 달라질까요? 반복 안의 변수 이름(<code>Xa</code>, <code>m</code> 등)을 위와 다르게 둔 것은, 번호 0 으로 나눈 <code>X_train</code>·<code>X_test</code>·<code>y_train</code>·<code>y_test</code> 를 덮어쓰지 않으려는 것입니다.</p>
+<pre><code>for seed in range(10):
+    Xa, Xb, ya, yb = train_test_split(X, w, test_size=0.25, random_state=seed)
+    m = LinearRegression().fit(Xa, ya)
+    print(seed, round(m.score(Xb, yb), 4))</code></pre>
+<pre class="res"><code>0 0.4999
+1 0.8044
+2 -1.125
+3 0.6798
+4 0.6134
+5 0.7452
+6 0.6777
+7 0.6015
+8 -0.6151
+9 0.8103</code></pre>
+<p>그리고 기준 모델입니다. 훈련 18명의 평균 몸무게 하나만 답하는 모델을 sklearn 은 <code>DummyRegressor</code> 로 제공합니다(역시 <code>fit</code>·<code>predict</code>·<code>score</code> 를 가진 추정기입니다). 아래는 번호 0 으로 나눈 훈련 18명과 시험 6명(§1 의 <code>X_train</code> 등)을 그대로 씁니다.</p>
+<pre><code>from sklearn.dummy import DummyRegressor
+
+base = DummyRegressor()
+base.fit(X_train, y_train)
+print(base.predict(X_test).round(1))
+print(round(base.score(X_test, y_test), 4), round(y_train.mean(), 4))</code></pre>
+<pre class="res"><code>[59.7 59.7 59.7 59.7 59.7 59.7]
+-0.2159 59.6667</code></pre>
+<p>이 기준 모델의 번호 0 에서의 시험 R² 는 −0.2159 로 0 보다 작습니다. 우연이 아니라 계산으로 정해진 결과입니다. 상수 <code>k</code> 하나를 답했을 때의 잔차 제곱합은 「시험 평균에서 퍼진 정도(<code>SS_tot</code>)」에 「답한 상수와 시험 평균의 차이의 제곱 × 시험 인원」을 더한 값이어서 <code>SS_tot</code> 보다 작아질 수 없기 때문입니다. 왜 그렇게 되는지는 각 몸무게 <code>y</code> 에서 <code>k</code> 를 뺀 것을 「(y − 시험 평균) + (시험 평균 − k)」로 나누어 제곱하면 보입니다. 가운데 곱하기 항은 「(y − 시험 평균) 의 합」이 0 이어서 사라지고, 남는 것이 앞의 두 덩어리입니다. 번호 0 에서 직접 세어 보면 <code>SS_tot</code> 151.33 에 6 × (59.67 − 57.33)² = 32.67 을 더한 184.00 이고, 코드로 잰 잔차 제곱합도 184.00 입니다. 따라서 훈련 평균 하나만 답하는 모델의 시험 R² 는 언제나 0 이하입니다. 이름이 「제곱」이어도 음수가 나오는 것은, R² 가 어떤 수의 제곱이 아니라 「1 − SS_res / SS_tot」라는 식의 이름이기 때문입니다. 직선 모델도 같습니다. 직선은 훈련 18명에게 맞춘 것이어서, 시험 6명이 훈련과 다른 모양이면 <code>SS_res</code> 가 <code>SS_tot</code> 보다 커질 수 있고, 그때 R² 는 0 아래입니다(번호 2 의 −1.125). 아래 실험에서 확인합니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 같은 자료, 같은 모델인데 나누는 번호에 따라 점수가 얼마나 달라지나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>나누는 번호를 0 에서 9 까지 하나씩 바꿔 봅니다. 위 코드의 열 줄 출력과 같은 값이 읽는 칸에 나옵니다. 가장 낮은 점수와 가장 높은 점수를 찾습니다.</li>
+      <li>모델을 <b>훈련 평균 하나만 답하기</b>로 바꾸고 번호를 모두 돌려 봅니다. 시험 R² 가 한 번도 0 을 넘지 않습니다.</li>
+      <li>읽는 칸의 「훈련」 점수와 「시험」 점수를 견줍니다. 번호를 바꿔 가며 훈련 점수가 시험 점수보다 높은 번호가 몇 개인지 세어 봅니다. 모든 번호에서 그렇지는 않습니다.</li>
+    </ol></div>
+  <canvas id="c3" tabindex="0" aria-label="훈련 18명과 시험 6명의 점, 모델 직선, 시험 점의 잔차 선분"></canvas>
+  <div class="libs kor" id="v3m" role="group" aria-label="모델 종류"></div>
+  <div class="ctrl"><label for="s3">나누는 번호 (<code>random_state</code>)</label><input type="range" id="s3" min="0" max="9" step="1" value="0"><output id="s3o"></output></div>
+  <div class="btns"><button type="button" id="rs3">처음 값으로 (직선, 번호 0)</button></div>
+  <div class="read" id="r3"></div>
+  <div class="tbwrap" id="t3"></div>
+</div>
+
+<p>같은 자료, 같은 모델인데 시험 R² 가 번호에 따라 −1.125 에서 0.810 까지 움직이는 것을 보았습니다. 모델이 달라진 것이 아니라 시험에 걸린 6명이 달라진 것입니다. 시험 자료가 6명뿐이면 한 명의 위치만으로도 점수가 크게 변합니다. 그래서 나누기를 한 번만 하고 그 점수를 모델의 실력으로 믿어서는 안 됩니다. 또 마음에 드는 점수가 나오는 번호를 골라 보고해도 안 됩니다. 번호는 결과를 보기 전에 하나로 고정해 두고 그 점수를 그대로 적어야 하며, 번호 하나가 아니라 여러 번호의 점수 분포(최솟값과 최댓값, 평균)를 같이 보는 것이 바로 12장의 교차검증입니다. 이 장의 열 번호가 보여 주는 최솟값 −1.125 와 최댓값 0.8103 을 함께 적는 것이 그 가장 간단한 모양입니다. 나누는 방식을 바꿔 가며 여러 번 채점해 평균을 내는 <b>교차검증</b>은 12장에서 다루고, 손으로 푼 설명은 <a href="../../ailab/labs/0005-ai04-evaluation.html#sec5">인공지능 4장 §5</a>에 있습니다. 이 장에서는 「시험 자료를 숨겨 두고 R² 와 RMSE 로 채점한다」는 틀만 가져갑니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>모델을 복잡하게 만들면 — 훈련 점수는 오르고 시험 점수는 무너집니다</h2>
+<div class="bridge">§3 의 직선이 시험 점수 0.5 안팎에 머물렀습니다. 점수를 올리려면 모델을 더 유연하게 만들면 될 것 같습니다. 그런데 그러면 정말 좋아질까요?</div>
+<p>이번에는 점 구름이 곡선 모양인 자료로 확인합니다. 일부러 곡선(<code>y = 1 + 0.7·sin(2.6x + 0.3)</code>)에 잡음을 더해 점 18개를 만들었습니다. 잡음이 섞여 점들은 곡선 위에서 위아래로 흩어져 있습니다. 실제 자료에서는 진짜 곡선이 무엇인지 모르지만, 여기서는 직접 만들었으므로 알고 있고, 실험 그림에 점선으로 그려 둡니다.</p>
+<pre><code>rs = np.random.RandomState(2)
+x = np.round(np.linspace(0.04, 0.96, 18), 2)
+y = np.round(1 + 0.7 * np.sin(2.6 * x + 0.3) + rs.normal(0, 0.14, 18), 2)
+print(x[:6])
+print(y[:6])</code></pre>
+<pre class="res"><code>[0.04 0.09 0.15 0.2  0.26 0.31]
+[1.22 1.35 1.15 1.74 1.33 1.51]</code></pre>
+<p>이 18개 점을 번갈아 훈련(0번, 2번, 4번, ...)과 시험(1번, 3번, 5번, ...)에 9개씩 나눕니다. <code>x[::2]</code> 는 0번부터 한 칸 건너 가며 고르고, <code>x[1::2]</code> 는 1번부터 같은 식으로 고릅니다. 직선은 곡선을 따라가지 못하니 이 자료에는 모자랍니다. 그렇다고 모델을 새로 짤 필요는 없습니다. 입력 특징을 늘리면 됩니다. <code>x</code> 한 열에서 <code>x²</code>, <code>x³</code>, … 를 새 열로 만들어 붙이면, 같은 <code>LinearRegression</code> 이 이 열들의 합으로 구불구불한 곡선을 만듭니다. 이렇게 거듭제곱 열을 만들어 주는 도구가 <b class="term">다항 특징</b>(polynomial features)이고 <code>PolynomialFeatures(degree=d)</code> 입니다. <code>degree</code> 가 가장 높은 거듭제곱의 차수입니다. 이 도구는 모델이 아니라 특징을 만드는 도구여서 <code>fit</code> 대신 <code>fit_transform</code>(훈련 자료로 열을 만들고 만드는 방식을 기억), <code>transform</code>(시험 자료에는 같은 방식으로 열만 만듦)을 씁니다. 차수를 1 에서 8 까지 올리며 훈련 오차와 시험 오차(둘 다 MSE)를 찍어 봅니다.</p>
+<pre><code>from sklearn.preprocessing import PolynomialFeatures
+
+x_train, y_train = x[::2], y[::2]
+x_test, y_test = x[1::2], y[1::2]
+for d in range(1, 9):
+    poly = PolynomialFeatures(degree=d, include_bias=False)
+    A_train = poly.fit_transform(x_train.reshape(-1, 1))
+    A_test = poly.transform(x_test.reshape(-1, 1))
+    model = LinearRegression().fit(A_train, y_train)
+    mse_tr = ((model.predict(A_train) - y_train) ** 2).mean()
+    mse_te = ((model.predict(A_test) - y_test) ** 2).mean()
+    print(d, A_train.shape[1], f"{mse_tr:.4f} {mse_te:.4f}")</code></pre>
+<pre class="res"><code>1 1 0.0348 0.0553
+2 2 0.0122 0.0380
+3 3 0.0090 0.0484
+4 4 0.0072 0.0473
+5 5 0.0054 0.0724
+6 6 0.0053 0.0634
+7 7 0.0052 0.0583
+8 8 0.0000 8.0773</code></pre>
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 다항 차수를 올리면 곡선이 어디까지 따라가나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>차수를 1 에서 8 로 올리며 초록 곡선이 파랑 훈련 점에 어떻게 달라붙는지 봅니다. 위 코드 출력의 표와 같은 숫자가 읽는 칸의 표에 나옵니다.</li>
+      <li>훈련 오차는 차수가 오를 때마다 줄어듭니다. 시험 오차(주황 속 빈 점의 오차)는 어느 차수에서 가장 낮고, 그 뒤로 어떻게 되는지 찾습니다.</li>
+      <li>차수 <b>8</b> 에서 곡선이 훈련 점 9개를 모두 지나갑니다. 곡선이 점들 사이에서 어떻게 출렁이는지, 그림의 위아래로 잘려 나가는지 봅니다.</li>
+    </ol></div>
+  <canvas id="c4" tabindex="0" aria-label="훈련 점 9개, 시험 점 9개, 진짜 곡선, 다항 모델의 곡선"></canvas>
+  <div class="ctrl"><label for="s4">다항 차수 d</label><input type="range" id="s4" min="1" max="8" step="1" value="1"><output id="s4o"></output></div>
+  <div class="btns"><button type="button" id="rs4">처음 값으로 (차수 1)</button></div>
+  <div class="read" id="r4"></div>
+  <div class="tbwrap" id="t4"></div>
+  <p class="where">그림의 세로 범위는 0.6 ~ 2.4 로 고정해 두었습니다. 곡선이 이 범위 밖으로 나가면 잘려 보입니다.</p>
+</div>
+<p>실험에서 본 것입니다. 차수를 올리면 훈련 오차는 줄어들기만 합니다. 낮은 차수의 곡선은 높은 차수의 곡선이 계수를 0 으로 둔 특별한 경우여서, 높은 차수 쪽이 훈련 자료에서 같거나 더 낮은 SSE 를 반드시 얻을 수 있기 때문입니다(<span class="chip">계산 결과</span>). 반면 시험 오차는 차수가 높아질 때 매끄럽게 줄지 않았고, 이 자료에서는 차수 2 에서 가장 낮았다가 더 높은 차수에서 다시 올랐으며, 차수 8 에서는 8.0773 으로 폭발했습니다. 차수 8 은 계수가 절편까지 9개이고 훈련 점도 9개여서, 곡선이 훈련 점을 하나도 빼놓지 않고 지나갑니다. 잡음까지 그대로 외운 것입니다. 훈련 오차가 0 이 되는 것은 이 자료만의 우연이 아닙니다. 훈련 점의 x 값이 모두 다르면, 점 9개를 지나는 8차 곡선은 언제나 하나 있고 <code>fit</code> 이 그것을 찾습니다(표의 0.0000 은 소수 넷째 자리까지의 반올림이고 실제로는 1e-22 정도입니다). x 값이 겹치는 점이 있으면 보장되지 않습니다.</p>
+<p>시험 오차가 백 배 넘게 커진 까닭도 숫자로 따라갑니다. 시험 점 9개 각각의 제곱오차를 보면 대부분 0.7 이하이고 한 점만 70.9 입니다.</p>
+<pre><code>poly = PolynomialFeatures(degree=8, include_bias=False)
+A_train = poly.fit_transform(x_train.reshape(-1, 1))
+A_test = poly.transform(x_test.reshape(-1, 1))
+model = LinearRegression().fit(A_train, y_train)
+e = (model.predict(A_test) - y_test) ** 2
+print(x_train.max(), x_test.max())
+print(e.round(2))
+print(round(e[-1] / 9, 4), round(e.mean(), 4))</code></pre>
+<pre class="res"><code>0.91 0.96
+[4.30e-01 6.00e-01 2.00e-02 1.00e-02 0.00e+00 3.00e-02 0.00e+00 7.00e-01
+ 7.09e+01]
+7.878 8.0773</code></pre>
+<p>시험 점 하나(x = 0.96)가 훈련 점의 가장 큰 x(0.91) 밖에 있고, 그 한 점의 제곱오차를 9 로 나눈 7.878 이 전체 8.0773 의 대부분입니다. 8차 곡선은 훈련 점 사이와 바깥에서 크게 출렁이고 맨 가장자리에서 가장 크게 어긋납니다. §5 의 훈련 범위 밖 예측과 같은 현상입니다.</p>
+<p>이름을 붙입니다. 훈련 오차는 낮은데 시험 오차가 높은 상태가 <b class="term">과적합</b>(overfitting)입니다. 모델이 자료의 규칙이 아니라 잡음까지 외운 것입니다. 반대로 차수 1 처럼 훈련 오차도 시험 오차도 모두 높아서 곡선을 따라가기에 모델이 모자란 상태는 <b class="term">과소적합</b>(underfitting)입니다. 이 자료에서 어느 차수가 가장 좋은지는 자료와 시험 점을 어떻게 잡았는지에 따라 달라집니다. 「차수 2 가 늘 최선」이라는 말이 아니고, 이 18점에서는 그랬다는 것입니다.</p>
+<div class="warn"><b class="h">차수를 시험 오차로 고르는 방식의 한계.</b> 이 화면에서는 시험 오차를 보고 차수를 골랐습니다. 하지만 고르는 데 시험 자료를 썼다면 그 자료는 더 이상 한 번도 안 본 시험이 아닙니다. 실제로는 훈련 자료 안에서 따로 검증용을 떼어 차수를 고르고, 시험 자료는 마지막 채점에만 씁니다. 이 방법은 12장에서 다룹니다. 복잡할수록 시험 점수가 나빠지는 까닭을 손으로 푼 설명은 <a href="../../ailab/labs/0005-ai04-evaluation.html#sec4">인공지능 4장 §4</a>에 있습니다.</div>
+<p>마지막으로, 특징 만들기와 모델을 한 줄로 묶는 <b class="term">파이프라인</b>(pipeline)을 봅니다. <code>make_pipeline</code> 으로 만든 객체는 두 단계(다항 특징 만들기 → 선형회귀)를 하나로 묶은 것인데, 그 객체도 <code>fit</code>·<code>predict</code> 를 가진 추정기입니다. §1 의 약속이 묶음에도 그대로 적용됩니다. 차수 3 의 시험 MSE 는 위 표의 차수 3 줄과 같습니다.</p>
+<pre><code>from sklearn.pipeline import make_pipeline
+
+pipe = make_pipeline(PolynomialFeatures(degree=3, include_bias=False), LinearRegression())
+pipe.fit(x_train.reshape(-1, 1), y_train)
+err = pipe.predict(x_test.reshape(-1, 1)) - y_test
+print(f"{(err ** 2).mean():.4f}")</code></pre>
+<pre class="res"><code>0.0484</code></pre>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>새 값에 쓰기 — 훈련 범위 밖에서는 답을 믿을 수 없습니다</h2>
+<div class="bridge">§3 에서 모델을 채점했고 §4 에서 복잡하게 만들면 어떻게 되는지 봤습니다. 이제 학습이 끝난 모델을 실제로 쓰는 단계입니다. 이번에는 24명 모두로 직선을 학습시킵니다.</div>
+<p><code>predict</code> 에 새 키를 넣으면 배운 직선이 그 키의 몸무게를 돌려줍니다. 입력은 <code>fit</code> 때와 같이 표(2차원)여야 하므로 키 하나는 <code>[[165]]</code> 로 씁니다. 바깥 대괄호가 표이고 안쪽 대괄호가 한 사람의 특징 목록입니다. 아래 코드는 24명으로 학습한 뒤, 훈련에 쓴 키의 가장 작은 값(149)과 가장 큰 값(177), 그리고 그 범위 밖인 100 과 60 에 대한 답을 냅니다.</p>
+<pre><code>from sklearn.linear_model import LinearRegression
+
+X = h.reshape(-1, 1)
+model = LinearRegression().fit(X, w)
+print(model.predict([[165]]))
+print(model.predict([[149], [177]]).round(1))
+print(h.min(), h.max())
+print(model.predict([[100], [60]]).round(1))
+print(model.coef_.round(4), round(model.intercept_, 2))
+print(round(((w - model.predict(X)) ** 2).mean() ** 0.5, 2))</code></pre>
+<pre class="res"><code>[59.1507196]
+[46.2 68.9]
+149 177
+[  6.6 -25.8]
+[0.8086] -74.27
+3.11</code></pre>
+<p>이 직선의 기울기는 0.8086, 절편은 −74.27 입니다. §1 의 0.784 와 −69.79 와 다른 것은 직선이 달라서가 아니라 자료가 달라서입니다. §1 은 24명 가운데 훈련 18명으로, 여기서는 24명 모두로 맞췄습니다. 이 직선은 9장 실험 2 에서 <code>np.polyfit(h, w, 1)</code> 로 구한 <code>w = 0.81 * h + -74.3</code> 과 같은 직선입니다. 같은 24명에게 오차 제곱의 합이 가장 작은 직선을 구하는 두 방법이 같은 답을 낸 것입니다. 실험 5 의 「예측이 0 kg 이 되는 키」도 이 직선에서 나온 값입니다.</p>
+<p>키 165 cm 에는 59.15 kg 이라는 그럴듯한 답이 나왔습니다. 그런데 키 60 cm 에는 −25.8 kg 이 나왔습니다. 몸무게가 음수라는 것은 말이 안 됩니다. 이 직선은 키 149~177 cm 의 사람 24명을 보고 맞춘 것이어서, 그 범위 밖에서는 직선이 무한히 뻗어 가며 자신 있게 엉뚱한 값을 냅니다. 훈련 자료의 범위 밖으로 나가서 하는 예측을 <b class="term">외삽</b>(extrapolation)이라고 하고, 모델은 이럴 때 아무런 경고도 주지 않습니다. 범위 안이라고 안심해도 되는 것도 아닙니다. 범위의 양 끝이 아니라 안쪽에도 훈련 점이 없는 빈 구간이 있다면 그 자리의 답은 근거가 없고, 이 자료도 149 한 명과 나머지(157 이상) 사이에 빈 구간이 있습니다. 범위 안에서 몇 kg 어긋나는지는 §3 의 RMSE 처럼 따로 재야 하며, 위 코드의 마지막 줄 3.11 kg 은 훈련 24명에 대해 잰 값이어서 새 사람에게는 그보다 클 수 있습니다. 아래 실험에서 새 키를 직접 옮겨 봅니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 새 키를 옮기며 예측값이 어디서부터 엉뚱해지나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>새 키를 훈련에 쓴 키의 범위(149 ~ 177 cm, 연한 띠) 안에서 움직이면 예측값이 점 구름 사이를 지나갑니다.</li>
+      <li>범위 밖으로 슬라이더를 옮겨 봅니다. 키 100 cm 와 60 cm 에서 읽는 칸의 예측값이 위 코드의 출력과 같은지 확인합니다.</li>
+      <li>읽는 칸의 「예측이 0 kg 이 되는 키」보다 작은 키에서는 예측값이 음수가 됩니다. 슬라이더를 그 키 근처에서 천천히 움직여 판정이 바뀌는 곳을 찾습니다.</li>
+    </ol></div>
+  <canvas id="c5" tabindex="0" aria-label="24명의 점과 직선, 훈련 키 범위의 띠, 새 키에서의 예측점"></canvas>
+  <div class="ctrl"><label for="s5">새 키 (cm)</label><input type="range" id="s5" min="50" max="230" step="1" value="165"><output id="s5o"></output></div>
+  <div class="btns"><button type="button" id="rs5">처음 값으로 (165 cm)</button></div>
+  <div class="read" id="r5"></div>
+</div>
+<p>입력 모양에도 한 번 더 주의합니다. 키 한 개를 <code>[165]</code> 처럼 한 겹 대괄호로 넣으면 §1 의 <code>fit</code> 때와 같은 이유로 오류가 납니다(바로 위 코드에 이어서 실행).</p>
+<pre><code>try:
+    model.predict([165])
+except ValueError as e:
+    print(str(e).splitlines()[0])</code></pre>
+<pre class="res"><code>Expected 2D array, got 1D array instead:</code></pre>
+<p>이 장에서는 특징이 하나뿐인 자료를 썼지만, 특징이 여러 개여도 코드는 똑같습니다. 아래는 sklearn 에 들어 있는 당뇨 자료(442명, 특징 10개)로 돌린 것입니다. 이때 <code>coef_</code> 는 특징마다 하나씩 모두 10개입니다. 이 코드는 이 페이지가 실행하는 것이 아니라 파이썬에서 돌려 본 출력입니다.</p>
+<pre><code>from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+data = load_diabetes()
+Xd, yd = data.data, data.target
+print(Xd.shape, yd.shape)
+Xd_train, Xd_test, yd_train, yd_test = train_test_split(Xd, yd, test_size=0.25, random_state=0)
+model = LinearRegression().fit(Xd_train, yd_train)
+print(model.coef_.shape, round(model.score(Xd_test, yd_test), 4))</code></pre>
+<pre class="res"><code>(442, 10) (442,)
+(10,) 0.3594</code></pre>
+<p>같은 <code>train_test_split</code>, <code>LinearRegression</code>, <code>fit</code>, <code>score</code> 로 특징 10개짜리 자료도 처리했습니다. 이 점수 0.3594 도 §3 에서 본 대로 어느 6명이 아니라 111명이 시험에 걸렸다는 조건에서의 한 값일 뿐입니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>정리와 연습</h2>
+<p>처음의 물음에 답합니다. <b>모델마다 쓰는 법을 따로 외워야 하나?</b> 아닙니다. 모든 모델은 <code>fit</code>·<code>predict</code>·<code>score</code> 를 가진 추정기이고, 모델을 바꿀 때는 모델을 만드는 줄만 바꿉니다(§1). <b><code>fit</code> 은 무엇을 계산하나?</b> 선형회귀는 SSE 를 가장 작게 하는 직선을 정규방정식으로 한 번에 구합니다(§2). <b>잘 맞았는지는 어떻게 재나?</b> 떼어 둔 시험 자료로 MSE, RMSE, R² 를 재고, 점수는 나누기에 따라 흔들립니다(§3). <b>복잡할수록 좋은가?</b> 아닙니다. 훈련 오차는 줄기만 하지만 시험 오차는 어느 차수 뒤로 다시 오릅니다(§4). <b>답을 어디까지 믿나?</b> 훈련 자료가 놓인 범위 안까지이고, 범위 안의 어긋남은 따로 재야 합니다(§5). 이 답들의 성격은 이렇습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">이 장에서 본 것</th><th>성격</th><th class="l">뜻</th></tr>
+<tr><td class="l">모든 추정기는 <code>fit</code>·<code>predict</code>·<code>score</code> 를 가진다</td><td><span class="chip">약속</span></td><td class="l">sklearn 이 정한 틀(실험 1, §1 의 반복문)</td></tr>
+<tr><td class="l"><code>fit</code> 뒤에 생기는 값은 이름 끝에 밑줄이 붙는다</td><td><span class="chip">약속</span></td><td class="l"><code>coef_</code>, <code>intercept_</code>(§1 코드)</td></tr>
+<tr><td class="l"><code>X</code> 는 행이 사람이고 열이 특징인 2차원 표여야 한다</td><td><span class="chip">약속</span></td><td class="l">1차원을 넣으면 오류(§1, §5 코드)</td></tr>
+<tr><td class="l">기울기 0.7840, 절편 −69.79 는 정규방정식으로도 같게 나온다</td><td><span class="chip">계산 결과</span></td><td class="l">실험 2 의 읽는 칸과 §2 코드</td></tr>
+<tr><td class="l">SSE 를 가장 작게 하는 직선은 두 평균 점을 지난다</td><td><span class="chip">계산 결과</span></td><td class="l">실험 2 (절편 = 몸무게 평균 − 기울기 × 키 평균)</td></tr>
+<tr><td class="l">훈련 평균 하나만 답하는 모델의 시험 R² 는 늘 0 이하이다</td><td><span class="chip">계산 결과</span></td><td class="l">제곱합의 분해로 보였고 실험 3 의 열 개 번호에서 확인</td></tr>
+<tr><td class="l">같은 모델의 시험 R² 가 나누는 번호에 따라 −1.125 에서 0.810 까지 움직인다</td><td><span class="chip">계산 결과</span></td><td class="l">시험 자료가 6명인 이 자료에서의 값(§3 코드)</td></tr>
+<tr><td class="l">차수를 올리면 훈련 오차는 줄기만 한다</td><td><span class="chip">계산 결과</span></td><td class="l">낮은 차수가 높은 차수의 특별한 경우여서(§4 코드)</td></tr>
+<tr><td class="l">이 18점에서는 차수 2 가 시험 오차가 가장 낮고 차수 8 에서 폭발한다</td><td><span class="chip">계산 결과</span></td><td class="l">이 자료와 이 나누기에서의 값이며 법칙이 아니다</td></tr>
+<tr><td class="l">훈련 범위 밖의 예측은 믿을 수 없다(키 60 cm 에 −25.8 kg)</td><td><span class="chip">계산 결과</span></td><td class="l">§5 코드와 실험 5</td></tr>
+</table></div>
+<p>이 장이 다음 장으로 넘기는 것은 「<code>y</code> 가 몸무게 같은 숫자일 때」의 틀입니다. 맞히려는 값이 숫자가 아니라 「어느 꽃 종류인가」 같은 이름표라면 같은 <code>fit</code>·<code>predict</code>·<code>score</code> 틀이 어떻게 쓰이는지, 그때의 점수는 무엇인지를 <a href="../../python.html#scene=py11_01">11장</a>(분류)에서 이어 갑니다.</p>
+
+<h3>연습</h3>
+<p>앞의 실험에서 직접 따라가 본 것만으로 풀 수 있는 문제입니다.</p>
+<div id="exlist"></div>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0010-py09-matplotlib.html">← 이전 (9장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../python.html#scene=py11_01">다음 (11장) →</a></nav>
+
+</main>
+<script>
+/* 파이썬 실험실 10장 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+var DATA={
+ h:[157,160,173,177,165,176,157,160,163,159,171,165,167,172,160,158,169,149,171,164,168,169,162,166],
+ w:[55,58,65,72,56,72,53,56,61,54,66,58,66,66,49,55,60,47,60,60,58,55,55,61],
+ cx:[0.04,0.09,0.15,0.2,0.26,0.31,0.36,0.42,0.47,0.53,0.58,0.64,0.69,0.74,0.8,0.85,0.91,0.96],
+ cy:[1.22,1.35,1.15,1.74,1.33,1.51,1.73,1.51,1.55,1.57,1.76,1.97,1.61,1.4,1.56,1.33,1.32,1.4]
+};
+/* 파이썬이 train_test_split(…, test_size=0.25, random_state=s) 로 뽑은 사람 번호(0 부터) — 자료로 가져온 값 */
+var SEEDS=[{"tr":[13,23,16,8,6,17,4,2,5,18,9,7,19,3,0,21,15,12],"te":[11,10,22,14,20,1]},{"tr":[10,4,2,19,6,7,21,1,16,0,15,23,22,9,8,12,11,5],"te":[13,18,3,14,20,17]},{"tr":[3,12,9,4,10,5,17,1,2,7,20,19,18,11,23,13,15,8],"te":[21,0,22,6,14,16]},{"tr":[1,2,21,13,4,20,6,7,5,18,9,11,23,19,0,8,3,10],"te":[22,12,17,15,14,16]},{"tr":[6,11,2,4,19,17,15,16,23,13,7,9,18,20,8,1,5,14],"te":[22,21,0,3,12,10]},{"tr":[13,10,5,1,21,12,0,11,22,7,4,8,9,16,6,15,14,3],"te":[20,2,17,18,19,23]},{"tr":[17,16,4,12,18,11,1,22,14,0,19,15,13,23,20,3,9,10],"te":[21,7,5,6,8,2]},{"tr":[9,16,12,0,22,6,20,17,23,10,18,8,14,7,19,3,4,15],"te":[1,5,11,13,2,21]},{"tr":[21,11,2,22,10,23,1,12,19,13,16,18,8,5,9,17,20,3],"te":[6,7,4,15,0,14]},{"tr":[16,6,2,13,15,10,19,11,14,12,0,23,17,8,20,1,22,21],"te":[4,9,5,3,7,18]}];
+/* 파이썬 f"{v:.ndf}" — 정확히 가운데인 값은 짝수 쪽으로 */
+function ff(v,nd){var neg=v<0||(v===0&&1/v<0),a=Math.abs(v),lg=a.toFixed(nd+30),cut=lg.length-30,head=lg.slice(0,cut),tail=lg.slice(cut),r;
+  if(/^50*$/.test(tail)){var d=head.replace('.','').slice(-1);if(+d%2===0){r=head;if(r.charAt(r.length-1)==='.')r=r.slice(0,-1);}else r=a.toFixed(nd);}
+  else r=a.toFixed(nd);
+  return (neg?'-':'')+r;}
+function sum(a){var s=0;a.forEach(function(v){s+=v;});return s;}
+function mean(a){return sum(a)/a.length;}
+function pick(a,ix){return ix.map(function(i){return a[i];});}
+function range(n){var o=[],i;for(i=0;i<n;i++)o.push(i);return o;}
+/* numpy 의 np.round(v, 1) 와 print(배열) 글자 */
+function rint(v){var f=Math.floor(v),d=v-f;if(d<0.5)return f;if(d>0.5)return f+1;return f%2===0?f:f+1;}
+function round1(v){return rint(v*10)/10;}
+function npNum(v){var s=ff(v,8);if(s.indexOf('.')<0)s+='.';s=s.replace(/0+$/,'');return s;}
+function npArr(a){var ss=a.map(npNum),mf=0;ss.forEach(function(s){mf=Math.max(mf,s.length-s.indexOf('.')-1);});
+  ss=ss.map(function(s){var f=s.length-s.indexOf('.')-1;while(f<mf){s+=' ';f++;}return s;});
+  var w=0;ss.forEach(function(s){w=Math.max(w,s.length);});
+  return '['+ss.map(function(s){while(s.length<w)s=' '+s;return s;}).join(' ')+']';}
+/* 직선 최소제곱 — 닫힌 식: 기울기 = Σ(x−x̄)(y−ȳ) / Σ(x−x̄)², 절편 = ȳ − 기울기·x̄ ; alpha>0 이면 분모에 alpha 를 더한 릿지 */
+function fit1(x,y,alpha){var mx=mean(x),my=mean(y),sxy=0,sxx=0,i;for(i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)*(x[i]-mx);}var a=sxy/(sxx+(alpha||0));return [a,my-a*mx];}
+/* 정규방정식 w = (XᵀX)⁻¹ Xᵀ y — 설계행렬 [1, x] 의 2×2 */
+function normalEq(x,y){var n=x.length,sx=sum(x),sy=sum(y),sxx=0,sxy=0,i;for(i=0;i<n;i++){sxx+=x[i]*x[i];sxy+=x[i]*y[i];}
+  var det=n*sxx-sx*sx,inv=[[sxx/det,-sx/det],[-sx/det,n/det]],b=inv[0][0]*sy+inv[0][1]*sxy,a=inv[1][0]*sy+inv[1][1]*sxy;
+  return {b:b,a:a,xtx:[[n,sx],[sx,sxx]],xty:[sy,sxy],det:det,inv:inv};}
+function sse(x,y,a,b){var s=0,i;for(i=0;i<x.length;i++){var e=y[i]-(a*x[i]+b);s+=e*e;}return s;}
+function sst(y){var m=mean(y),s=0;y.forEach(function(v){s+=(v-m)*(v-m);});return s;}
+/* 채점: r2_score = 1 − SS_res/SS_tot (SS_tot 은 채점하는 자료 자신의 평균 기준), mean_squared_error */
+function score(y,p){var sr=0,i;for(i=0;i<y.length;i++)sr+=(y[i]-p[i])*(y[i]-p[i]);return {ssr:sr,sst:sst(y),mse:sr/y.length,rmse:Math.sqrt(sr/y.length),r2:1-sr/sst(y)};}
+function split(seed){var S=SEEDS[seed],h=DATA.h,w=DATA.w;return {te:S.te,tr:S.tr,xtr:pick(h,S.tr),ytr:pick(w,S.tr),xte:pick(h,S.te),yte:pick(w,S.te)};}
+/* 모델 0 = LinearRegression, 1 = Ridge(alpha=1.0), 2 = DummyRegressor (훈련 몸무게 평균만 답함) */
+function fitModel(mi,xtr,ytr){if(mi===2){var m=mean(ytr);return {mi:2,a:0,b:m,m:m,pr:function(){return m;}};}
+  var f=fit1(xtr,ytr,mi===1?1:0);return {mi:mi,a:f[0],b:f[1],pr:function(x){return f[0]*x+f[1];}};}
+function runModel(seed,mi){var s=split(seed),m=fitModel(mi,s.xtr,s.ytr),pred=s.xte.map(m.pr),sc=score(s.yte,pred),sctr=score(s.ytr,s.xtr.map(m.pr));return {s:s,m:m,pred:pred,sc:sc,sctr:sctr};}
+/* 다항 특징 위의 선형회귀 — 정규화한 t=2x−1 위의 하우스홀더 QR (같은 다항식, 계산이 안정) */
+function polyfit(xs,ys,deg){var n=xs.length,m=deg+1,A=[],y=ys.slice(),i,j,k;
+  for(i=0;i<n;i++){var t=2*xs[i]-1,row=[],v=1;for(j=0;j<m;j++){row.push(v);v*=t;}A.push(row);}
+  for(k=0;k<m;k++){var nrm=0;for(i=k;i<n;i++)nrm+=A[i][k]*A[i][k];nrm=Math.sqrt(nrm);if(nrm<1e-14)continue;
+    var al=A[k][k]>0?-nrm:nrm,vv=[];for(i=k;i<n;i++)vv.push(A[i][k]);vv[0]-=al;
+    var vn=0;for(i=0;i<vv.length;i++)vn+=vv[i]*vv[i];if(vn<1e-30)continue;
+    for(j=k;j<m;j++){var d=0;for(i=k;i<n;i++)d+=vv[i-k]*A[i][j];d=2*d/vn;for(i=k;i<n;i++)A[i][j]-=d*vv[i-k];}
+    var dy=0;for(i=k;i<n;i++)dy+=vv[i-k]*y[i];dy=2*dy/vn;for(i=k;i<n;i++)y[i]-=dy*vv[i-k];}
+  var co=new Array(m).fill(0);for(i=m-1;i>=0;i--){var sm=y[i];for(j=i+1;j<m;j++)sm-=A[i][j]*co[j];co[i]=sm/(A[i][i]||1e-14);}return co;}
+function polyval(co,x){var t=2*x-1,v=0,j;for(j=co.length-1;j>=0;j--)v=v*t+co[j];return v;}
+function pmse(xs,ys,co){var s=0,i;for(i=0;i<xs.length;i++){var e=polyval(co,xs[i])-ys[i];s+=e*e;}return s/xs.length;}
+function L4(d){var x=DATA.cx,y=DATA.cy,xt=[],yt=[],xe=[],ye=[],i;for(i=0;i<x.length;i++){if(i%2===0){xt.push(x[i]);yt.push(y[i]);}else{xe.push(x[i]);ye.push(y[i]);}}
+  var co=polyfit(xt,yt,d);return {co:co,xt:xt,yt:yt,xe:xe,ye:ye,tr:pmse(xt,yt,co),te:pmse(xe,ye,co)};}
+/* 파이썬 print(round(v, nd)) 의 글자 */
+function pyR(v,nd){var s=ff(v,nd);if(s.indexOf('.')>=0){s=s.replace(/0+$/,'');if(s.charAt(s.length-1)==='.')s+='0';}else s+='.0';return s;}
+var M1CLS=['LinearRegression','Ridge','DummyRegressor'];
+/* 1절 — 코드 아홉 줄과 줄마다의 출력 */
+function L1make(mi,seed){
+  var imp=['from sklearn.linear_model import LinearRegression','from sklearn.linear_model import Ridge','from sklearn.dummy import DummyRegressor'],
+      ctor=['LinearRegression()','Ridge(alpha=1.0)','DummyRegressor()'];
+  var code=[imp[mi],'from sklearn.model_selection import train_test_split','X = h.reshape(-1, 1)',
+    'X_train, X_test, y_train, y_test = train_test_split(X, w, test_size=0.25, random_state='+seed+')',
+    'model = '+ctor[mi],'model.fit(X_train, y_train)','pred = model.predict(X_test)','print(pred.round(1))','print(round(model.score(X_test, y_test), 4))'];
+  var r=runModel(seed,mi);
+  return {code:code,r:r,out:{8:npArr(r.pred.map(round1)),9:pyR(r.sc.r2,4)}};}
+
+var PYREF=["0.7840", "-69.79"];
+function corr(x,y){var mx=mean(x),my=mean(y),sxy=0,sxx=0,syy=0;for(var i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)*(x[i]-mx);syy+=(y[i]-my)*(y[i]-my);}return sxy/Math.sqrt(sxx*syy);}
+function mn(a){return Math.min.apply(null,a);}function mx_(a){return Math.max.apply(null,a);}
+function zfix(s){return s==='-0.0000'?'0.0000':s;}
+/* ── 그림판 ── */
+var C0='#1f77b4',C1='#ff7f0e',C2='#2ca02c',C3='#d62728',GRY='#9c9a86';
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560};}
+function niceStep(span,maxn){var raw=span/(maxn-1),mag=Math.pow(10,Math.floor(Math.log10(raw))),c=[1,2,2.5,5,10];for(var i=0;i<c.length;i++)if(c[i]*mag>=raw-1e-12)return c[i]*mag;return 10*mag;}
+function ticksOf(lo,hi,maxn){var st=niceStep(hi-lo,maxn),t=[],v=Math.ceil(lo/st-1e-9)*st;for(;v<=hi+1e-9;v+=st)t.push(Math.round(v/st)*st);return {t:t,st:st};}
+function tkStr(v,st){var d=0;while(d<4&&Math.abs(st*Math.pow(10,d)-Math.round(st*Math.pow(10,d)))>1e-9)d++;return v.toFixed(d);}
+function lim(lo,hi,m){var s=(hi-lo)||1;return [lo-s*m,hi+s*m];}
+function drawAxes(x,r,o){var fs=o.fs||11,X=function(v){return r.x+(v-o.xlim[0])/(o.xlim[1]-o.xlim[0])*r.w;},Y=function(v){return r.y+r.h-(v-o.ylim[0])/(o.ylim[1]-o.ylim[0])*r.h;};
+  x.save();x.fillStyle='#fff';x.fillRect(r.x,r.y,r.w,r.h);
+  x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();
+  (o.layers||[]).forEach(function(L){
+    if(L.k==='line'||L.k==='seg'){x.strokeStyle=L.c;x.lineWidth=L.lw||1.6;x.setLineDash(L.s==='--'||L.dash?[6,4]:[]);
+      if(L.s!=='o'){x.beginPath();for(var i=0;i<L.x.length;i++){var px=X(L.x[i]),py=Y(L.y[i]);if(i)x.lineTo(px,py);else x.moveTo(px,py);}x.stroke();}
+      x.setLineDash([]);}
+    else if(L.k==='scatter'){for(var q=0;q<L.x.length;q++){x.fillStyle=L.cols?L.cols[q]:C0;x.beginPath();x.arc(X(L.x[q]),Y(L.y[q]),L.rad||3.6,0,6.2832);x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=.6;x.stroke();}}
+    else if(L.k==='ring'){x.strokeStyle=L.c;x.lineWidth=2;for(var u=0;u<L.x.length;u++){x.beginPath();x.arc(X(L.x[u]),Y(L.y[u]),L.rad||4.6,0,6.2832);x.stroke();}}
+    else if(L.k==='vseg'){x.strokeStyle=L.c;x.lineWidth=1.4;for(var v=0;v<L.x.length;v++){x.beginPath();x.moveTo(X(L.x[v]),Y(L.y0[v]));x.lineTo(X(L.x[v]),Y(L.y1[v]));x.stroke();}}
+    else if(L.k==='band'){x.fillStyle=L.c;x.fillRect(X(L.x0),r.y,X(L.x1)-X(L.x0),r.h);}
+    else if(L.k==='vline'){x.strokeStyle=L.c;x.lineWidth=1.4;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(L.x),r.y);x.lineTo(X(L.x),r.y+r.h);x.stroke();x.setLineDash([]);}
+    else if(L.k==='hline'){x.strokeStyle=L.c;x.lineWidth=1.4;x.setLineDash(L.dash?[7,4]:[]);x.beginPath();x.moveTo(r.x,Y(L.y));x.lineTo(r.x+r.w,Y(L.y));x.stroke();x.setLineDash([]);}
+    else if(L.k==='star'){x.fillStyle=L.c;x.beginPath();for(var s=0;s<10;s++){var rr=s%2?5:11,an=-1.5708+s*0.6283;x.lineTo(X(L.x)+rr*Math.cos(an),Y(L.y)+rr*Math.sin(an));}x.closePath();x.fill();x.strokeStyle='#222';x.lineWidth=.8;x.stroke();}
+  });
+  x.restore();
+  x.strokeStyle='#222';x.lineWidth=1;x.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);
+  x.fillStyle='#222';x.font=fs+'px '+FONT;x.textBaseline='top';x.textAlign='center';
+  var xk=ticksOf(o.xlim[0],o.xlim[1],r.w>360?8:(r.w>160?6:4));
+  xk.t.forEach(function(v){var px=X(v);x.beginPath();x.moveTo(px,r.y+r.h);x.lineTo(px,r.y+r.h+4);x.stroke();x.fillText(tkStr(v,xk.st),px,r.y+r.h+6);});
+  x.textAlign='right';x.textBaseline='middle';
+  var yk=ticksOf(o.ylim[0],o.ylim[1],r.h>200?7:(r.h>110?5:4));
+  yk.t.forEach(function(v){var py=Y(v);x.beginPath();x.moveTo(r.x-4,py);x.lineTo(r.x,py);x.stroke();x.fillText(tkStr(v,yk.st),r.x-7,py);});
+  x.textAlign='center';x.textBaseline='top';x.font=(fs+1)+'px '+FONT;
+  if(o.xl)x.fillText(o.xl,r.x+r.w/2,r.y+r.h+6+fs+5);
+  if(o.yl){x.save();x.translate(r.x-(o.yw||40),r.y+r.h/2);x.rotate(-Math.PI/2);x.textBaseline='top';x.fillText(o.yl,0,0);x.restore();}
+  if(o.lg&&o.lg.length){var lh=17,bw=0;x.font=fs+'px '+FONT;o.lg.forEach(function(l){bw=Math.max(bw,x.measureText(l.t).width);});bw+=44;var bh=o.lg.length*lh+8,bx=o.lgl?r.x+8:r.x+r.w-bw-6,by=o.lgb?r.y+r.h-bh-6:r.y+6;
+    x.fillStyle='rgba(255,255,255,.92)';x.strokeStyle='#bbb';x.lineWidth=1;x.fillRect(bx,by,bw,bh);x.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+    o.lg.forEach(function(l,i){var yy=by+4+i*lh+lh/2;x.strokeStyle=l.c;x.lineWidth=1.6;x.setLineDash(l.s==='--'?[5,3]:[]);if(l.s!=='o'&&l.s!=='r'){x.beginPath();x.moveTo(bx+6,yy);x.lineTo(bx+28,yy);x.stroke();}x.setLineDash([]);
+      if(l.s==='o'){x.fillStyle=l.c;x.beginPath();x.arc(bx+17,yy,3.6,0,6.2832);x.fill();}
+      if(l.s==='r'){x.lineWidth=2;x.beginPath();x.arc(bx+17,yy,4.4,0,6.2832);x.stroke();}
+      x.fillStyle='#222';x.textAlign='left';x.textBaseline='middle';x.fillText(l.t,bx+34,yy);});}
+  x.restore();
+  return {X:X,Y:Y};}
+function frameRect(g,o){var ml=o.ml||52,mr=o.mr||14,mt=o.mt||14,mb=o.mb||(o.xl?50:30);return {x:ml,y:mt,w:g.W-ml-mr,h:g.H-mt-mb};}
+function pickBtns(id,labels,get,set){var h='';labels.forEach(function(l,i){h+='<button type="button" data-i="'+i+'">'+l+'</button>';});$(id).innerHTML=h;
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));});});
+  return function(){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===get());b.setAttribute('aria-pressed',i===get()?'true':'false');});};}
+function codeList(id,code,si){var h='';code.forEach(function(l,i){var cls=i===si-1?'act':(i<si-1?'done':'');h+='<li data-n="'+(i+1)+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(l)+'</li>';});$(id).innerHTML=h;}
+function navState(n,si,last){$('p'+n+'b').disabled=si<=0;$('p'+n+'z').disabled=si<=0;$('p'+n+'n').disabled=si>=last;$('p'+n+'e').disabled=si>=last;}
+function row(h){return '<div class="row"><span>'+h+'</span></div>';}
+var MODELBTN=['직선 (LinearRegression)','Ridge (기울기에 벌점)','훈련 평균 하나만 답하기 (DummyRegressor)'];
+
+/* ── 첫머리 상관계수 ── */
+rd('rr','<b>'+ff(corr(DATA.h,DATA.w),3)+'</b>');
+
+/* ══ 실험 1 ══ */
+var S1={mi:0,seed:0,si:0};
+function L1draw(){var M=L1make(S1.mi,S1.seed),k=S1.si,r=M.r,s=r.s,g=GP('c1',300),x=g.x;codeList('cl1',M.code,k);
+  var o={xl:'height (cm)',yl:'weight (kg)',yw:40,mt:14,mb:50,xlim:[144,182],ylim:[42,78]};
+  var cols=DATA.h.map(function(){return GRY;});
+  if(k>=4){s.tr.forEach(function(i){cols[i]=C0;});s.te.forEach(function(i){cols[i]=C1;});}
+  o.layers=[{k:'scatter',x:DATA.h,y:DATA.w,cols:cols,rad:4}];
+  if(k>=6)o.layers.push({k:'seg',x:[144,182],y:[r.m.pr(144),r.m.pr(182)],c:C2,lw:2});
+  if(k>=4){o.lg=[{t:'훈련 '+s.tr.length+'명',c:C0,s:'o'},{t:'시험 '+s.te.length+'명',c:C1,s:'o'}];if(k>=6)o.lg.push({t:'배운 직선',c:C2,s:'-'});if(k>=7)o.lg.push({t:'predict 의 답',c:C3,s:'r'});o.lgb=true;}
+  if(k>=7)o.layers.push({k:'ring',x:s.xte,y:r.pred,c:C3,rad:6});
+  drawAxes(x,frameRect(g,o),o);
+  var pr=[];if(k>=8)pr.push(M.out[8]);if(k>=9)pr.push(M.out[9]);$('to1').textContent=pr.join('\n');
+  var rows=row('실행 단계 <b>'+k+' / '+M.code.length+'</b> · '+(k===0?'아직 아무 줄도 실행하지 않았습니다':'방금 실행한 줄 <b>'+k+'</b>번'));
+  if(k>=3)rows+=row('<code>X</code> 의 모양 = <b>(24, 1)</b> · 키 24개가 24행 1열 표가 되었습니다');
+  if(k>=4)rows+=row('<code>X_train</code> <b>('+s.tr.length+', 1)</b> · <code>X_test</code> <b>('+s.te.length+', 1)</b> · 시험으로 떼어 둔 사람의 번호(0 부터) = <b>'+s.te.join(', ')+'</b>');
+  if(k>=5)rows+=row('<code>model</code> = <b>'+M1CLS[S1.mi]+(S1.mi===1?'(alpha=1.0)':'()')+'</b> '+(k===5?'· 아직 <code>fit</code> 을 부르지 않았으므로 배운 값이 없습니다':''));
+  if(k>=6)rows+=row(S1.mi<2?'배운 값 · <code>coef_</code> = <b>['+ff(r.m.a,4)+']</b> · <code>intercept_</code> = <b>'+ff(r.m.b,2)+'</b> (18명으로 구함)':'배운 값 · <code>constant_</code> = <b>'+ff(r.m.m,4)+'</b> (훈련 18명의 몸무게 평균, 어느 키에든 이 값을 답함)');
+  if(k>=7)rows+=row('<code>pred</code> = 시험 6명의 몸무게 짐작 <b>'+M.out[8]+'</b>');
+  if(k>=9)rows+=row('시험 6명의 실제 몸무게 = <b>['+s.yte.join(', ')+']</b> · R² = 1 − '+ff(r.sc.ssr,1)+' / '+ff(r.sc.sst,1)+' = <b>'+M.out[9]+'</b>');
+  rd('r1',rows);navState(1,k,M.code.length);$('s1o').textContent=S1.seed;}
+/* ══ 실험 2 ══ */
+var S2={a:0.5,b:-20},T2=split(0);
+function L2draw(){var xt=T2.xtr,yt=T2.ytr,ne=normalEq(xt,yt),f=fit1(xt,yt,0),a=S2.a,b=S2.b,mxv=mean(xt),myv=mean(yt);
+  var g=GP('c2',320),o={xl:'height (cm)',yl:'weight (kg)',yw:40,mt:14,mb:50,xlim:[146,180],ylim:[42,78]},x=g.x;
+  o.layers=[{k:'scatter',x:xt,y:yt,rad:4},{k:'seg',x:[146,180],y:[f[0]*146+f[1],f[0]*180+f[1]],c:C2,dash:true,lw:2},{k:'seg',x:[146,180],y:[a*146+b,a*180+b],c:C1,lw:2.2},
+    {k:'vseg',x:xt,y0:yt,y1:xt.map(function(v){return a*v+b;}),c:'#d6409f'}];
+  o.lg=[{t:'훈련 18명',c:C0,s:'o'},{t:'내가 그은 직선',c:C1,s:'-'},{t:'최소제곱 직선',c:C2,s:'--'},{t:'잔차 (분홍)',c:'#d6409f',s:'-'}];o.lgb=true;
+  drawAxes(x,frameRect(g,o),o);
+  var mySse=sse(xt,yt,a,b),bestSse=sse(xt,yt,f[0],f[1]);
+  var nb=[[a+.01,b],[a-.01,b],[a,b+.5],[a,b-.5]],low=nb.filter(function(p){return sse(xt,yt,p[0],p[1])<mySse-1e-9;}).length;
+  var near=Math.abs(ne.a-f[0])<1e-8&&Math.abs(ne.b-f[1])<1e-6;
+  var rows=row('내 직선 · 몸무게 = <b>'+ff(a,4)+'</b> × 키 + (<b>'+ff(b,2)+'</b>) · SSE = <b>'+ff(mySse,1)+'</b>');
+  rows+=row('최소제곱 직선의 SSE = <b>'+ff(bestSse,1)+'</b> · 내 직선은 <b>'+ff(mySse-bestSse,1)+'</b> 더 큽니다 '+ok(mySse>=bestSse-1e-9));
+  rows+=row('이웃 점검 · 기울기를 0.01, 절편을 0.5 만큼 옮긴 네 직선 가운데 SSE 가 더 낮은 것 = <b>'+low+'</b> 개'+(low===0?' (이 자리가 바닥입니다)':''));
+  rows+=row('내 직선이 키 평균 <b>'+ff(mxv,3)+'</b> 에서 내는 값 = <b>'+ff(a*mxv+b,3)+'</b> · 몸무게 평균 = <b>'+ff(myv,3)+'</b> · 두 값의 차이 = <b>'+ff(a*mxv+b-myv,3)+'</b>');
+  rows+=row('정규방정식 · A<sup>T</sup>A = [[<b>'+ne.xtx[0][0]+'</b>, <b>'+ne.xtx[0][1]+'</b>], [<b>'+ne.xtx[1][0]+'</b>, <b>'+ne.xtx[1][1]+'</b>]] · A<sup>T</sup>y = [<b>'+ne.xty[0]+'</b>, <b>'+ne.xty[1]+'</b>] · 행렬식 = <b>'+ff(ne.det,0)+'</b>');
+  rows+=row('풀이 · 정규방정식 b = <b>'+ff(ne.b,4)+'</b>, a = <b>'+ff(ne.a,6)+'</b> · 풀어 쓴 식 b = <b>'+ff(f[1],4)+'</b>, a = <b>'+ff(f[0],6)+'</b> · 두 방법이 같은 값 '+ok(near));
+  rows+=row('파이썬 출력과 대조 · 이 페이지의 기울기 <b>'+ff(ne.a,4)+'</b>, 절편 <b>'+ff(ne.b,2)+'</b> ↔ 위 §2 코드 출력 <b>'+PYREF[0]+'</b>, <b>'+PYREF[1]+'</b> '+ok(ff(ne.a,4)===PYREF[0]&&ff(ne.b,2)===PYREF[1]));
+  rd('r2',rows);$('s2ao').textContent=ff(a,2);$('s2bo').textContent=ff(b,1);
+  // 그릇
+  var g2=GP('c2b',230),o2={xl:'a (기울기)',yl:'SSE',yw:46,mt:14,mb:50,ml:62,xlim:[0,1.6]},as=[],ys=[],i;for(i=0;i<=80;i++){var aa=i*0.02;as.push(aa);ys.push(sse(xt,yt,aa,myv-aa*mxv));}
+  o2.ylim=[0,mx_(ys)*1.05];o2.layers=[{k:'seg',x:as,y:ys,c:C0,lw:2}];
+  o2.lg=[{t:'a 마다 가장 좋은 b 일 때의 SSE',c:C0,s:'-'},{t:'내 직선',c:C1,s:'r'},{t:'바닥 (최소제곱)',c:C2,s:'o'}];
+  var fr=frameRect(g2,o2),mp=drawAxes(g2.x,fr,o2),cx=g2.x;
+  cx.save();cx.beginPath();cx.rect(fr.x,fr.y,fr.w,fr.h);cx.clip();
+  cx.strokeStyle=C1;cx.lineWidth=2;cx.beginPath();cx.arc(mp.X(a),mp.Y(mySse),5,0,6.2832);cx.stroke();
+  cx.fillStyle=C2;cx.beginPath();cx.arc(mp.X(f[0]),mp.Y(bestSse),5,0,6.2832);cx.fill();cx.restore();}
+/* ══ 실험 3 ══ */
+var S3={mi:0,seed:0};
+function L3draw(){var r=runModel(S3.seed,S3.mi),s=r.s,g=GP('c3',320),x=g.x,m=r.m;
+  var o={xl:'height (cm)',yl:'weight (kg)',yw:40,mt:14,mb:50,xlim:[144,182],ylim:[42,78]};
+  var cols=DATA.h.map(function(){return GRY;});s.tr.forEach(function(i){cols[i]=C0;});s.te.forEach(function(i){cols[i]=C1;});
+  o.layers=[{k:'seg',x:[144,182],y:[m.pr(144),m.pr(182)],c:C2,lw:2},{k:'vseg',x:s.xte,y0:s.yte,y1:r.pred,c:'#d6409f'},{k:'scatter',x:DATA.h,y:DATA.w,cols:cols,rad:4}];
+  o.lg=[{t:'훈련 '+s.tr.length+'명',c:C0,s:'o'},{t:'시험 '+s.te.length+'명',c:C1,s:'o'},{t:'모델의 답',c:C2,s:'-'},{t:'시험 잔차 (분홍)',c:'#d6409f',s:'-'}];o.lgb=true;
+  drawAxes(x,frameRect(g,o),o);
+  var sc=r.sc,tr=r.sctr;
+  var rows=row('시험 자료 · 시험 6명 <b>번호 '+s.te.join(', ')+'</b> · 실제 몸무게 <b>['+s.yte.join(', ')+']</b> · 모델의 답 <b>'+npArr(r.pred.map(round1))+'</b>');
+  rows+=row('SS_res = <b>'+ff(sc.ssr,1)+'</b> · SS_tot = <b>'+ff(sc.sst,1)+'</b> · R² = 1 − '+ff(sc.ssr,1)+' / '+ff(sc.sst,1)+' = <b>'+zfix(ff(sc.r2,4))+'</b> '+ok(Math.abs((1-sc.ssr/sc.sst)-sc.r2)<1e-12));
+  rows+=row('MSE = <b>'+ff(sc.mse,2)+'</b> kg² · RMSE = <b>'+ff(sc.rmse,2)+'</b> kg');
+  rows+=row('훈련 18명에서의 점수 · R² <b>'+zfix(ff(tr.r2,4))+'</b> · MSE <b>'+ff(tr.mse,2)+'</b> · RMSE <b>'+ff(tr.rmse,2)+'</b> '+(S3.mi===2?'(훈련 평균 하나만 답하니 훈련 R² 가 0 입니다)':''));
+  var all=[],i;for(i=0;i<10;i++)all.push(runModel(i,S3.mi).sc.r2);
+  var lo=all.indexOf(mn(all)),hi=all.indexOf(mx_(all)),pos=all.filter(function(v){return v>0;}).length;
+  rows+=row('이 모델의 시험 R² 를 번호 0~9 로 모두 돌려 보면 · 가장 낮은 값 <b>'+ff(all[lo],4)+'</b> (번호 '+lo+') · 가장 높은 값 <b>'+ff(all[hi],4)+'</b> (번호 '+hi+') · 0 을 넘는 번호 <b>'+pos+' / 10</b>');
+  rd('r3',rows);$('s3o').textContent=S3.seed;
+  var t='<table class="t10"><tr><th class="lc">나누는 번호</th>';for(i=0;i<10;i++)t+='<th>'+i+'</th>';t+='</tr><tr><td class="lc">시험 R²</td>';for(i=0;i<10;i++)t+='<td'+(i===S3.seed?' class="cur"':'')+'>'+zfix(ff(all[i],4))+'</td>';t+='</tr></table>';rd('t3',t);}
+/* ══ 실험 4 ══ */
+var S4={d:1};
+function trueY(x){return 1+0.7*Math.sin(2.6*x+0.3);}
+function L4draw(){var d=S4.d,q=L4(d),g=GP('c4',320),x=g.x;
+  var o={xl:'x',yl:'y',yw:40,mt:14,mb:50,xlim:[0,1],ylim:[0.6,2.4]},cx=[],cy=[],ty=[],i;for(i=0;i<=160;i++){var v=i/160;cx.push(v);cy.push(polyval(q.co,v));ty.push(trueY(v));}
+  o.layers=[{k:'seg',x:cx,y:ty,c:'#8a8264',dash:true,lw:1.6},{k:'seg',x:cx,y:cy,c:C2,lw:2.2},{k:'scatter',x:q.xt,y:q.yt,rad:4.4},{k:'ring',x:q.xe,y:q.ye,c:C1,rad:5}];
+  o.lg=[{t:'훈련 점 9개',c:C0,s:'o'},{t:'시험 점 9개',c:C1,s:'r'},{t:'다항 모델의 곡선',c:C2,s:'-'},{t:'점을 만든 규칙 (점선)',c:'#8a8264',s:'--'}];o.lgb=true;
+  drawAxes(x,frameRect(g,o),o);
+  var all=[],best=1,bt=1e99;for(i=1;i<=8;i++){var a=L4(i);all.push(a);if(a.te<bt){bt=a.te;best=i;}}
+  var rows=row('다항 차수 <code>degree</code> = <b>'+d+'</b> · 특징 열 <b>'+d+'</b> 개 + 절편 1 개 = 계수 <b>'+(d+1)+'</b> 개 · 훈련 점 <b>'+q.xt.length+'</b> 개 '+(d+1===q.xt.length?'→ 계수 수와 훈련 점 수가 같아서 곡선이 훈련 점을 모두 지납니다':''));
+  rows+=row('훈련 MSE = <b>'+ff(q.tr,4)+'</b> · 시험 MSE = <b>'+ff(q.te,4)+'</b> · 시험 오차가 가장 낮은 차수 = <b>'+best+'</b> (그때 <b>'+ff(bt,4)+'</b>) · 지금 시험 오차는 그 값의 <b>'+ff(q.te/bt,1)+'</b> 배');
+  rd('r4',rows);$('s4o').textContent=d;
+  var t='<table><tr><th>차수</th><th>계수 수</th><th>훈련 MSE</th><th>시험 MSE</th></tr>';for(i=0;i<8;i++)t+='<tr'+(i+1===d?' class="cur"':'')+'><td>'+(i+1)+'</td><td>'+(i+2)+'</td><td>'+ff(all[i].tr,4)+'</td><td>'+ff(all[i].te,4)+'</td></tr>';t+='</table>';rd('t4',t);}
+/* ══ 실험 5 ══ */
+var S5={h:165},F5=fit1(DATA.h,DATA.w,0);
+function L5draw(){var hv=S5.h,a=F5[0],b=F5[1],pv=a*hv+b,lo=mn(DATA.h),hi=mx_(DATA.h),g=GP('c5',320),x=g.x;
+  var o={xl:'height (cm)',yl:'weight (kg)',yw:42,mt:14,mb:50,xlim:[40,240],ylim:[-50,130]};
+  var inside=hv>=lo&&hv<=hi,neg=pv<=0;
+  o.layers=[{k:'band',x0:lo,x1:hi,c:'rgba(43,38,21,.10)'},{k:'hline',y:0,c:'#999',dash:true},{k:'seg',x:[40,240],y:[a*40+b,a*240+b],c:C2,lw:2},{k:'scatter',x:DATA.h,y:DATA.w,rad:3.8},{k:'vline',x:hv,c:C1},{k:'ring',x:[hv],y:[pv],c:neg||!inside?C3:C1,rad:7}];
+  o.lg=[{t:'훈련 24명',c:C0,s:'o'},{t:'직선',c:C2,s:'-'},{t:'새 키의 예측',c:inside?C1:C3,s:'r'},{t:'연한 띠 = 훈련 키의 범위',c:'#bbb',s:'-'}];o.lgl=false;o.lgb=true;
+  drawAxes(x,frameRect(g,o),o);
+  var rows=row('<code>model.predict([['+hv+']])</code> → <b>['+npNum(pv)+']</b> (kg)');
+  rows+=row('훈련에 쓴 키의 범위 = <b>'+lo+' ~ '+hi+' cm</b> · 새 키 <b>'+hv+' cm</b> 는 '+(inside?'<b>범위 안</b>입니다':'<b>범위 밖</b>입니다 (가장 가까운 끝에서 '+ff(hv<lo?lo-hv:hv-hi,0)+' cm 떨어져 있어 외삽입니다)'));
+  rows+=row('예측이 0 kg 이 되는 키 = −절편 ÷ 기울기 = <b>'+ff(-b/a,1)+' cm</b> · 지금 예측은 '+(neg?'<span class="no">0 kg 이하 — 몸무게로 불가능한 값</span>':'<span class="ok">0 kg 보다 큼</span>'));
+  rd('r5',rows);$('s5o').textContent=hv;}
+
+/* ── 새 용어 수 ── */
+$('nTerm').textContent=String(document.querySelectorAll('b.term').length);
+
+/* ── 연습 ── */
+(function(){
+  var Q=[];
+  Q.push({q:'§1 의 반복문에서 <code>model = LinearRegression()</code> 줄을 <code>model = KNeighborsRegressor(n_neighbors=3)</code> 로 바꿨습니다(<code>import</code> 는 해 두었습니다). 이어지는 <code>model.fit(X_train, y_train)</code>, <code>model.predict(X_test)</code>, <code>model.score(X_test, y_test)</code> 줄은?',
+    opts:['그대로 둬도 돌아간다','fit 은 fit_knn 으로 고쳐야 한다','predict 대신 estimate 를 써야 한다','score 는 쓸 수 없다'],ans:0,
+    sol:'모든 추정기는 <code>fit</code>·<code>predict</code>·<code>score</code> 를 같은 이름으로 가집니다. 모델을 바꿀 때는 모델을 만드는 줄만 바꿉니다(§1 의 반복문, 실험 1).'});
+  Q.push({q:'키 한 사람(172 cm)의 몸무게를 구하려고 합니다. 맞는 호출은? (<code>model</code> 은 이미 <code>fit</code> 했습니다.)',
+    opts:['<code>model.predict([[172]])</code>','<code>model.predict([172])</code>','<code>model.predict(172)</code>','<code>model.predict([[172], 1])</code>'],ans:0,
+    sol:'<code>predict</code> 의 입력은 행이 사람이고 열이 특징인 2차원 표이므로 <code>[[172]]</code> 입니다. 한 겹 대괄호 <code>[172]</code> 는 §5 코드에서 본 것처럼 오류가 납니다.'});
+  (function(){var xs=[1,2,3],ys=[2,3,5],f=fit1(xs,ys,0);var a=ff(f[0],1),b=ff(f[1],3);
+    Q.push({q:'세 점 (1, 2), (2, 3), (3, 5) 에 최소제곱 직선을 맞췄을 때 기울기 a 는? (풀어 쓴 식: a = ∑(x−x̄)(y−ȳ) ÷ ∑(x−x̄)²)',
+      opts:['1.0',a,'2.0','0.5'],ans:1,
+      sol:'x̄ = 2, ȳ = '+ff(mean(ys),3)+'. 분자 ∑(x−x̄)(y−ȳ) = '+ff((1-2)*(2-mean(ys))+(2-2)*(3-mean(ys))+(3-2)*(5-mean(ys)),3)+', 분모 ∑(x−x̄)² = 2 이므로 a = <b>'+a+'</b> 입니다. 절편은 ȳ − a·x̄ = <b>'+b+'</b>(§2).'});})();
+  (function(){var yt=[3,5,7],pr=[3,5,8],sr=1,st=8,r2=ff(1-sr/st,3);
+    Q.push({q:'시험 자료의 실제 몸무게가 [3, 5, 7], 모델의 답이 [3, 5, 8] 입니다. R² 는?',opts:['0.125','1.000',r2,'−0.125'],ans:2,
+      sol:'SS_res = (7−8)² = '+sr+', 시험 평균 5 에서의 SS_tot = (3−5)² + (5−5)² + (7−5)² = '+st+'. R² = 1 − '+sr+' ÷ '+st+' = <b>'+r2+'</b> 입니다(§3).'});})();
+  (function(){var all=[],i,mxv=-9;for(i=0;i<10;i++){var v=runModel(i,2).sc.r2;all.push(v);mxv=Math.max(mxv,v);}
+    Q.push({q:'훈련 몸무게의 평균 하나만 답하는 <code>DummyRegressor</code> 의 시험 R² 는 어떻게 나옵니까?',opts:['늘 0 이하이다(0 이 되는 것은 훈련 평균이 시험 평균과 같을 때뿐이다)','늘 0 과 1 사이이다','나누는 번호에 따라 1 이 될 수도 있다','R² 를 계산할 수 없다'],ans:0,
+      sol:'상수를 답하면 SS_res 가 SS_tot 에 (상수 − 시험 평균)² 곱하기 시험 인원을 더한 값이 되어 SS_tot 보다 작아질 수 없습니다. 번호 0~9 중 가장 높은 값도 <b>'+ff(mxv,4)+'</b> 로 0 이하였습니다(§3, 실험 3).'});})();
+  (function(){var q8=L4(8),q2=L4(2);
+    Q.push({q:'다항 차수를 8 까지 올렸더니 훈련 MSE 는 '+ff(q8.tr,4)+', 시험 MSE 는 '+ff(q8.te,4)+' 입니다(차수 2 에서는 훈련 '+ff(q2.tr,4)+', 시험 '+ff(q2.te,4)+'). 이 상태는?',opts:['과적합 — 잡음까지 외워서 새 점에 약하다','과소적합 — 모델이 너무 단순하다','정상 — 훈련 오차가 낮을수록 좋다','자료가 부족하지도 많지도 않은 상태'],ans:0,
+      sol:'훈련 오차는 거의 0 인데 시험 오차가 크게 뛰었으므로 <b>과적합</b>입니다. 차수 8 은 계수 9개가 훈련 점 9개를 모두 지나가도록 맞춰져 잡음까지 외운 상태입니다(§4).'});})();
+  (function(){var f=fit1(DATA.h,DATA.w,0),z=-f[1]/f[0];
+    Q.push({q:'24명(키 149~177 cm)으로 맞춘 직선에 키 60 cm 를 넣으면 몸무게 예측이 '+ff(f[0]*60+f[1],1)+' kg 으로 나옵니다. 이 값을 어떻게 읽어야 합니까?',opts:['외삽이라 믿을 수 없다(직선이 훈련 범위 밖에서도 이어지는 것뿐이다)','모델이 정확하다는 증거이다','오차가 작으니 신뢰해도 된다','훈련 자료를 더 줄이면 해결된다'],ans:0,
+      sol:'직선은 훈련 범위 밖에서도 멈추지 않고 이어질 뿐이고, 그곳의 사람은 보지 못했습니다. 예측이 0 kg 이 되는 키가 '+ff(z,1)+' cm 이어서 그보다 작은 키에서는 음수 몸무게까지 나옵니다(§5, 실험 5).'});})();
+  var box=$('exlist'),h='';
+  Q.forEach(function(q,qi){h+='<div class="ex" data-a="'+q.ans+'"><p><b>문제 '+(qi+1)+'.</b> '+q.q+'</p><div class="opts">';
+    q.opts.forEach(function(o,oi){h+='<label><input type="radio" name="q'+qi+'" value="'+oi+'"> '+(/[<&]/.test(o)?o:esc(o))+'</label>';});
+    h+='</div><div class="exin"><button type="button" class="chk">확인</button></div><div class="fdb" aria-live="polite"></div><details class="sol"><summary>풀이 보기</summary><span>'+q.sol+'</span></details></div>';});
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll('.ex'),function(ex){var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      var good=(+sel.value===an);f.innerHTML=good?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';});});
+})();
+
+/* ── 배선 ── */
+function nav(n,S,key,last,redraw){$('p'+n+'n').addEventListener('click',function(){S[key]=Math.min(last(),S[key]+1);redraw();});$('p'+n+'b').addEventListener('click',function(){S[key]=Math.max(0,S[key]-1);redraw();});
+  $('p'+n+'z').addEventListener('click',function(){S[key]=0;redraw();});$('p'+n+'e').addEventListener('click',function(){S[key]=last();redraw();});
+  $('c'+n).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){S[key]=Math.min(last(),S[key]+1);redraw();e.preventDefault();}else if(e.key==='ArrowLeft'){S[key]=Math.max(0,S[key]-1);redraw();e.preventDefault();}});}
+nav(1,S1,'si',function(){return 9;},L1draw);
+var sel1=pickBtns('v1m',MODELBTN,function(){return S1.mi;},function(i){S1.mi=i;L1draw();sel1();});
+$('s1').addEventListener('input',function(){S1.seed=+$('s1').value;L1draw();});
+$('rs1').addEventListener('click',function(){S1.mi=0;S1.seed=0;S1.si=0;$('s1').value=0;L1draw();sel1();});
+$('s2a').addEventListener('input',function(){S2.a=+$('s2a').value;L2draw();});
+$('s2b').addEventListener('input',function(){S2.b=+$('s2b').value;L2draw();});
+$('b2opt').addEventListener('click',function(){S2.b=mean(T2.ytr)-S2.a*mean(T2.xtr);$('s2b').value=S2.b;L2draw();});
+$('b2ne').addEventListener('click',function(){var ne=normalEq(T2.xtr,T2.ytr);S2.a=ne.a;S2.b=ne.b;$('s2a').value=S2.a;$('s2b').value=S2.b;L2draw();});
+$('rs2').addEventListener('click',function(){S2.a=0.5;S2.b=-20;$('s2a').value=0.5;$('s2b').value=-20;L2draw();});
+var sel3=pickBtns('v3m',MODELBTN,function(){return S3.mi;},function(i){S3.mi=i;L3draw();sel3();});
+$('s3').addEventListener('input',function(){S3.seed=+$('s3').value;L3draw();});
+$('rs3').addEventListener('click',function(){S3.mi=0;S3.seed=0;$('s3').value=0;L3draw();sel3();});
+$('s4').addEventListener('input',function(){S4.d=+$('s4').value;L4draw();});
+$('rs4').addEventListener('click',function(){S4.d=1;$('s4').value=1;L4draw();});
+$('s5').addEventListener('input',function(){S5.h=+$('s5').value;L5draw();});
+$('rs5').addEventListener('click',function(){S5.h=165;$('s5').value=165;L5draw();});
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();sel1();sel3();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
