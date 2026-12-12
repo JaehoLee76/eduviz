@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""문서형 트랙(calclab · mathlab · physlab · ailab · pylab)에 새 문서 한 편을 등록한다.
+"""문서형 트랙(calclab · mathlab · physlab · ailab · pylab · cpplab)에 새 문서 한 편을 등록한다.
 
 사용법(저장소 루트에서):
   python3 tools/doc_register.py TRACK NO FILE ORDER TYPE TITLE SUB DESC CHAPNUM XSUB
-    TRACK   calclab | mathlab | physlab | ailab | pylab
+    TRACK   calclab | mathlab | physlab | ailab | pylab | cpplab
     NO      파일 번호 네 자리(예 0001)           FILE  labs/ 아래 파일 이름(예 0001-math00-intro.html)
     ORDER   '0장' · 'N장' · '들어가기'            TYPE  허브·차례에 쓰는 분류 이름
     TITLE/SUB/DESC  labs.js 에 들어갈 제목·부제·설명(작은따옴표 없이)
@@ -39,6 +39,10 @@ CFG = {
     'pylab': dict(part='파이썬', xtrack='python', prefix=lambda n: 'py%s_' % n,
                   files=lambda n: ['content/py%s.json' % n],
                   by_ch=False),
+    # C++: 파일 번호 = 장 번호 + 1(0001 = 0장 … 0018 = 17장). 원본 content/cppN.json.
+    'cpplab': dict(part='C++', xtrack='cpp', prefix=lambda n: 'cpp%s_' % n,
+                   files=lambda n: ['content/cpp%s.json' % n],
+                   by_ch=False),
 }
 
 def main():

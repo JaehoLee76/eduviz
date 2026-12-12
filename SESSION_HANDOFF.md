@@ -1,7 +1,7 @@
 # SESSION_HANDOFF — 지금 손 위치 한 장
 
-- **언제**: 2026-12-11 밤
-- **무엇을 하던 중**: 파이썬 for AI 문서형 전환 0~16장 전부 완료·배포(16장 = 전이학습·Transformers·저장과 배포, 토론 질문 8 → 보강 8). 인트로 장 지도·옛 장면 링크 전부 문서로 연결. (곁가지: usage-meter 모드 = `~/.claude/mods/usage-meter`, 패널 = 전체 상한 50 + Fable%÷2)
-- **정확한 위치**: 파이썬 트랙 끝. 빌드 템플릿은 스크래치패드 177861582527/scratchpad/py11~py16/ (세션 임시 — 재부팅 시 사라짐).
-- **다음 한 걸음**: 사령관 지시 대기. 후보 = 다음 트랙 문서형 전환(eduviz.md 로드맵 확인) 또는 physlab 재생 결함 조사.
+- **언제**: 2026-12-12 오후
+- **무엇을 하던 중**: C++ 트랙 문서형 전환 착수. 변환 기준 `_content/C++/_teach/CONVERSION_TEMPLATE_CPP.md` 작성. cpplab/ 배선 + 0장 + 1장 완료(토론 0장 8·1장 8 전부 보강)·배포. (파이썬 0~16장은 완료·배포, e7d66ea)
+- **정확한 위치**: cpplab/labs/0001-cpp00-intro.html · 0002-cpp01-io-overloading.html. 제작 브리프 = 스크래치패드 177861582527/scratchpad/cppbuild_brief.md(세션 임시).
+- **다음 한 걸음**: 2장(bool·참조자·new/delete·const 참조) 제작 → 토론 → 배포, 이후 장마다 같은 순서.
 - **열린 질문**: physlab 재생 「안움직임」 결함(주로 모바일) — 따로 조사할 거리.

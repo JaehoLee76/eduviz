@@ -19,7 +19,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TRACKS = "pylab ailab physlab mathlab calclab bda adp agentlab".split()
+TRACKS = "cpplab pylab ailab physlab mathlab calclab bda adp agentlab".split()
 ATTRS = ("data-q", "data-label", "title", "aria-label", "placeholder", "alt")
 
 

@@ -8,7 +8,7 @@ except Exception:
     sys.exit(0)
 fp = (d.get('tool_input') or {}).get('file_path') or ''
 root = os.environ.get('CLAUDE_PROJECT_DIR') or d.get('cwd') or ''
-if not re.search(r'/(pylab|ailab|physlab|mathlab|calclab|bda|adp|agentlab)/(labs/)?[^/]+\.html$', fp):
+if not re.search(r'/(cpplab|pylab|ailab|physlab|mathlab|calclab|bda|adp|agentlab)/(labs/)?[^/]+\.html$', fp):
     sys.exit(0)
 chk = os.path.join(root, 'tools', 'vocab_check.py')
 if not os.path.exists(chk) or not os.path.exists(fp):

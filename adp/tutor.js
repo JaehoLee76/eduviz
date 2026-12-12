@@ -8,7 +8,7 @@
 (function(){
   var SELF = (document.currentScript && document.currentScript.src) || '';
   var ROOT = SELF ? SELF.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : '';   // 이 파일이 있는 폴더(끝에 /)
-  // 트랙은 페이지 위치로 판정한다(adp/ · bda/ · calclab/ · mathlab/ · physlab/ · ailab/ · pylab/). 트랙마다 달라지는 것만 이 표에 둔다.
+  // 트랙은 페이지 위치로 판정한다(adp/ · bda/ · calclab/ · mathlab/ · physlab/ · ailab/ · pylab/ · cpplab/). 트랙마다 달라지는 것만 이 표에 둔다.
   var TRACKS = {
     adp:     { name:'ADP Master',   crumb:'ADP 실기 · ',      navLabel:'ADP 차례',    topics:true,  ctxSection:false, seenKey:'adp_seen',   doneKey:'adp_done' },
     bda:     { name:'빅데이터분석', crumb:'빅데이터분석 · ',  navLabel:'빅데이터분석 차례', topics:true,  ctxSection:false, seenKey:'adp_seen',   doneKey:'adp_done' },
@@ -22,9 +22,11 @@
     // 인공지능: 수학과 같은 방식(개념 사전 숨김, 읽음 기록 따로).
     ailab:   { name:'인공지능',     crumb:'AI 실험실 · ',     navLabel:'인공지능 차례', topics:false, ctxSection:true,  seenKey:'ai_seen',    doneKey:'ai_done',   widgetColors:true },
     // 파이썬: 수학과 같은 방식(개념 사전 숨김, 읽음 기록 따로).
-    pylab:   { name:'파이썬',       crumb:'파이썬 실험실 · ', navLabel:'파이썬 차례',   topics:false, ctxSection:true,  seenKey:'py_seen',    doneKey:'py_done',   widgetColors:true }
+    pylab:   { name:'파이썬',       crumb:'파이썬 실험실 · ', navLabel:'파이썬 차례',   topics:false, ctxSection:true,  seenKey:'py_seen',    doneKey:'py_done',   widgetColors:true },
+    // C++: 수학과 같은 방식(개념 사전 숨김, 읽음 기록 따로).
+    cpplab:  { name:'C++',          crumb:'C++ 실험실 · ',    navLabel:'C++ 차례',      topics:false, ctxSection:true,  seenKey:'cpp_seen',   doneKey:'cpp_done',  widgetColors:true }
   };
-  var TRACK = /\/pylab\//.test(location.pathname) ? 'pylab' : /\/ailab\//.test(location.pathname) ? 'ailab' : /\/physlab\//.test(location.pathname) ? 'physlab' : /\/mathlab\//.test(location.pathname) ? 'mathlab' : /\/calclab\//.test(location.pathname) ? 'calclab' : (/\/bda\//.test(location.pathname) ? 'bda' : 'adp');
+  var TRACK = /\/cpplab\//.test(location.pathname) ? 'cpplab' : /\/pylab\//.test(location.pathname) ? 'pylab' : /\/ailab\//.test(location.pathname) ? 'ailab' : /\/physlab\//.test(location.pathname) ? 'physlab' : /\/mathlab\//.test(location.pathname) ? 'mathlab' : /\/calclab\//.test(location.pathname) ? 'calclab' : (/\/bda\//.test(location.pathname) ? 'bda' : 'adp');
   var TK = TRACKS[TRACK];
   var TRACK_NAME = TK.name;
   var BASE = (function(){
@@ -176,7 +178,7 @@
 
     var pos = document.querySelector('.labnav .pos');
     var inLab = /\/labs\//.test(location.pathname);
-    var isHub = /(^|\/)index\.html$/.test(location.pathname) || /\/(adp|bda|calclab|mathlab|physlab|ailab|pylab)\/$/.test(location.pathname);
+    var isHub = /(^|\/)index\.html$/.test(location.pathname) || /\/(adp|bda|calclab|mathlab|physlab|ailab|pylab|cpplab)\/$/.test(location.pathname);
     var bar = document.createElement('header');
     bar.className = 'topbar';
     bar.innerHTML = (isHub

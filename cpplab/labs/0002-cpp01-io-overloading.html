@@ -1,0 +1,1017 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>입출력·오버로딩·기본값·inline·namespace — 컴파일러가 고르고 채우고 찾습니다 · 1장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="cout 과 cin 으로 값을 주고받고, 같은 이름의 함수 중 컴파일러가 어느 것을 고르는지, 생략한 인자를 어떻게 채우는지, 매크로와 inline 의 차이, 이름공간이 이름 충돌을 막는 방법을 직접 만져 보는 C++ 1장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 1장 · 입출력·오버로딩·기본 인자·inline·이름공간</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 1장</p>
+  <h1>입출력·오버로딩·기본 인자·inline·이름공간 — 컴파일러가 고르고 채우고 찾습니다</h1>
+  <p class="goal">C++ 에서는 같은 이름의 함수가 여럿 있어도 되고, 인자를 생략해도 되고, 같은 이름이 서로 다른 구역에 살아도 됩니다. 이 모든 것을 <b>컴파일러가 번역하는 동안 정해 줍니다</b>. 이 장은 먼저 화면에 글을 내보내고 값을 받는 법(§1)을 익힌 뒤, 컴파일러가 함수를 <b>고르는</b> 규칙(§2), 빠진 인자를 <b>채우는</b> 규칙(§3), 함수처럼 보이는 매크로와 inline 의 차이(§4), 같은 이름을 <b>찾는</b> 구역(§5)을 직접 바꿔 가며 확인합니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> <a href="./0001-cpp00-intro.html">0장</a>을 읽었고 파이썬의 변수·함수를 읽을 수 있으면 됩니다. 코드 추적 화면 읽는 법과 상태 표시(약속·계산 결과·경험)는 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 한 번만 적혀 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">cout 으로 내보내고 cin 으로 받는 한 줄 한 줄을 따라갑니다</td><td class="l">입력 글, 다음·이전 버튼</td></tr>
+<tr><td>§2</td><td class="l">같은 이름의 함수 중 컴파일러가 하나를 고르는 규칙을 봅니다</td><td class="l">인자의 타입</td></tr>
+<tr><td>§3</td><td class="l">기본 인자가 언제 채워지는지 파이썬과 비교해 봅니다</td><td class="l">인자 개수, 호출 횟수</td></tr>
+<tr><td>§4</td><td class="l">매크로의 함정과 inline 함수를 비교합니다</td><td class="l">식 입력</td></tr>
+<tr><td>§5</td><td class="l">이름공간이 이름 충돌을 막는 방법을 봅니다</td><td class="l">이름 쓰는 방식</td></tr>
+<tr><td>§6</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2>§1 · 글을 내보내고 값을 받는다 — cout 과 cin</h2>
+<p>0장에서 이미 <code>std::cout &lt;&lt; … &lt;&lt; std::endl</code> 을 보았습니다. 앞의 <code>std::</code> 는 「표준 라이브러리에 들어 있는 이름」이라는 표시이고, §5 에서 자세히 다룹니다. 이 줄이 무슨 뜻인지부터 풀어 봅니다. C++ 는 화면·키보드·파일을 <b class="term">스트림(stream)</b>, 곧 글자가 한 방향으로 흘러가는 통로로 다룹니다. <code>std::cout</code> 은 화면으로 가는 통로이고, <code>&lt;&lt;</code> 는 오른쪽의 값을 그 통로에 흘려 넣는 연산자입니다. 반대로 <code>std::cin</code> 은 키보드에서 오는 통로이고 <code>&gt;&gt;</code> 로 값을 <b>변수 칸으로</b> 꺼내 담습니다. 화살표가 글이 흐르는 방향을 가리킨다고 보시면 됩니다.</p>
+<p>그러면 파이썬의 <code>print</code> 와 <code>input</code> 은 무엇이 다를까요? 파이썬의 <code>input()</code> 은 글을 돌려주어 <code>int()</code> 로 직접 바꿔야 하지만, C++ 의 <code>cin &gt;&gt; n</code> 은 <b>칸의 타입을 보고</b> 읽는 방식을 정합니다. <code>n</code> 이 <code>int</code> 칸이면 정수로 읽습니다. 아래 프로그램은 수를 하나 받아 제곱을 보여 줍니다. 첫 줄을 <code>int n;</code> 이 아니라 <code>int n = 0;</code> 으로 쓴 까닭은 아래에서 읽을 것이 없을 때 칸이 어떻게 되는지 보면 알 수 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int n = 0;
+    std::cin &gt;&gt; n;
+    std::cout &lt;&lt; "n*n = " &lt;&lt; n * n &lt;&lt; std::endl;
+    return 0;
+}
+// 입력 7
+// 출력
+// n*n = 49</code></pre>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 입력한 글이 칸으로 들어가는 과정</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 으로 한 줄씩 실행하며, 입력 버퍼(키보드에서 온 글이 기다리는 자리)에서 <code>cin</code> 이 글자를 얼마나 가져가는지 봅니다.</li>
+      <li>미리 정한 입력 중 「abc」와 「3.9」를 골라, 숫자가 아닌 글이나 소수점이 있을 때 <code>n</code> 칸에 무엇이 들어가는지 확인합니다. 입력 글을 지워 비워 보고, 99999 도 넣어 봅니다.</li>
+      <li>마지막 출력이 입력과 어떻게 이어지는지, 처음 값이 <b>?</b> 이던 칸이 어느 줄에서 채워지는지 찾습니다.</li>
+    </ol></div>
+  <div class="args"><label>입력할 글 <input type="text" id="inp" value="7" maxlength="14" size="14"></label></div>
+  <div class="libs" id="inBtns"></div>
+  <canvas id="c1" tabindex="0" aria-label="왼쪽에 C++ 코드 네 줄, 오른쪽에 변수 n 칸과 입력 버퍼, 아래쪽에 출력 창을 그린 그림. 방금 실행한 줄이 강조됩니다."></canvas>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">입력 글은 열네 자까지 넣을 수 있습니다. 제곱이 <code>int</code> 가 담을 수 있는 범위(<a href="./0001-cpp00-intro.html#sec2">0장 §2</a>)를 넘으면 값을 싣지 않고 새니타이저의 보고를 보여 줍니다.</p>
+</div>
+
+<p><span class="chip">약속</span> 읽기가 <b>실패</b>하는 경우는 둘로 나뉩니다. 첫째, 숫자로 읽을 수 없는 글자를 만나면 <code>cin</code> 은 칸에 <b>0</b> 을 넣고 통로를 <b>실패 상태</b>로 바꿉니다. 그래서 「abc」를 입력하면 <code>n</code> 은 0 이 되고 출력은 <code>n*n = 0</code> 입니다. 「3.9」는 <code>3</code> 까지만 읽고 <code>.9</code> 는 입력 버퍼에 남깁니다. 둘째, 읽을 글이 아예 없으면(입력 끝) 칸을 <b>건드리지 않고</b> 실패 상태만 됩니다. 그래서 코드를 <code>int n;</code> 으로 쓰면 빈 입력일 때 <code>n</code> 의 값이 정해지지 않으므로, 이 예제는 <code>int n = 0;</code> 으로 처음 값을 넣어 둡니다. 앞쪽 공백은 건너뛰고, <code>int</code> 가 담을 수 있는 범위를 넘는 수를 읽으면 가장 큰(또는 가장 작은) 값이 들어가고 실패 상태가 됩니다. 파이썬의 <code>int("abc")</code> 가 곧바로 오류를 내는 것과 달리, C++ 의 <code>cin</code> 은 <b>조용히 넘어갑니다</b>.</p>
+<p>또 하나의 함정은 제곱 자체입니다. <code>n * n</code> 은 <code>int</code> 두 개의 곱이라 결과도 <code>int</code> 칸에 들어가야 하는데, 이 환경에서 <code>int</code> 의 최댓값은 2147483647 이고 46340 의 제곱은 2147395600 으로 들어가지만 46341 의 제곱은 넘칩니다. 부호 있는 정수의 넘침은 <b>정의되지 않은 동작</b>이라 값을 싣지 않고, 실험 1 에서 99999 를 넣으면 새니타이저의 보고가 나옵니다.</p>
+<pre class="err"><code>$ echo 99999 | ./main
+main.cpp:6:32: runtime error: signed integer overflow: 99999 * 99999 cannot be represented in type 'int'</code></pre>
+<p>그러면 실패한 뒤에는 어떻게 해야 할까요? 실패 상태의 <code>cin</code> 은 <b>상태를 되돌리기 전까지 그다음 <code>&gt;&gt;</code> 를 모두 건너뜁니다</b>. 아래 프로그램에 <code>x 5</code> 를 입력하면 둘째 읽기가 5 를 읽지 못하고 <code>b</code> 는 처음 값 9 그대로입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int a = 0, b = 9;
+    std::cin &gt;&gt; a;
+    std::cin &gt;&gt; b;
+    std::cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b &lt;&lt; std::endl;
+    return 0;
+}
+// 입력 x 5
+// 출력(Apple clang 21 · arm64 · libc++):
+// 0 9</code></pre>
+<p>그래서 읽은 뒤에는 성공했는지 확인합니다. <code>std::cin &gt;&gt; n</code> 은 식 전체가 「성공하면 참」으로 쓰이므로 <code>if (!(std::cin &gt;&gt; n))</code> 이 실패 확인입니다. 실패했으면 <code>clear()</code> 로 실패 상태를 되돌리고, <code>ignore(1000, '\n')</code> 으로 그 줄의 남은 글(최대 1000글자, 줄바꿈까지)을 버린 뒤 다시 읽습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int n = 0;
+    if (!(std::cin &gt;&gt; n)) {
+        std::cout &lt;&lt; "숫자가 아닙니다" &lt;&lt; std::endl;
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        std::cin &gt;&gt; n;
+    }
+    std::cout &lt;&lt; n &lt;&lt; std::endl;
+    return 0;
+}
+// 입력 abc
+// 입력 12
+// 출력(Apple clang 21 · arm64 · libc++):
+// 숫자가 아닙니다
+// 12</code></pre>
+</section>
+
+<section id="sec2">
+<h2>§2 · 같은 이름의 함수 — 컴파일러가 하나를 고른다</h2>
+<p>정수 둘을 더하는 함수와 실수 둘을 더하는 함수를 따로 만든다고 해 봅시다. 파이썬에서는 이름이 같으면 <b>나중에 만든 함수가 앞의 것을 덮어씁니다</b>.</p>
+<div class="bridge"><b>파이썬에서는.</b> 같은 이름으로 <code>def</code> 를 두 번 하면 이름표가 나중 함수로 옮겨 가 앞의 함수는 불리지 않습니다. 이름표와 함수 정의는 <a href="../../pylab/labs/0004-py03-control-functions.html#sec4">파이썬 3장 §4</a>, 이름이 어디에서 보이는지는 <a href="../../pylab/labs/0004-py03-control-functions.html#sec5">§5</a>에 있습니다.
+<pre><code>def add(a, b): return a + b
+def add(a, b, c): return a + b + c
+add(1, 2)</code></pre>
+<span class="chip">경험</span> 이 환경에서 파이썬으로 실행하면 <code>TypeError: add() missing 1 required positional argument: 'c'</code> 가 납니다. 두 번째 <code>def</code> 가 첫째를 덮어썼기 때문입니다.</div>
+<p>C++ 는 이름과 <b>인자의 타입·개수</b>를 합쳐 함수를 구별하므로 이름이 같은 함수가 여럿 있어도 됩니다. 이것이 <b class="term">함수 오버로딩(function overloading)</b>입니다. 그러면 <code>add(1, 2.5)</code> 처럼 어느 쪽에도 딱 맞지 않는 호출은 어떻게 될까요? 컴파일러는 호출마다 <b class="term">후보 함수(candidate)</b> 중 인자에 가장 잘 맞는 하나를 번역하는 동안 고릅니다. 맞는 정도는 세 등급으로 셉니다.</p>
+<ul>
+<li><b>정확히 같음</b>(0등급): 타입이 같습니다.</li>
+<li><b>승격</b>(promotion, 1등급): 값을 잃지 않는, 정해진 넓힘입니다. <code>int</code> 보다 작은 정수(<code>char</code>, <code>bool</code> 등)가 <code>int</code> 로 가는 경우와 <code>float</code> 가 <code>double</code> 로 가는 경우입니다.</li>
+<li><b>그 밖의 변환</b>(conversion, 2등급): 값을 잃을 수 있거나(<code>long</code> 에서 <code>int</code>, <code>double</code> 에서 <code>int</code>) 종류가 바뀌는(정수에서 실수, 실수에서 정수) 모든 경우입니다.</li>
+</ul>
+<p>컴파일러는 값이 얼마나 <b>가까운지</b>를 재지 않고 <b>변환의 종류</b>만 봅니다. 그래서 <code>long</code> 에서 <code>int</code> 로 가는 변환과 <code>long</code> 에서 <code>double</code> 로 가는 변환은 둘 다 「그 밖의 변환」인 2등급으로 똑같이 취급됩니다. 이 표만으로 <code>add(3L, 3L)</code> 의 결과가 나옵니다. <code>add(int, int)</code> 도 <code>add(double, double)</code> 도 모든 인자가 2등급이라 어느 쪽도 더 낫지 않고, 따라서 모호함 오류입니다. 아래 실험 2 에서 첫째·둘째를 <b>long</b> 으로 골라 확인하세요.</p>
+<p><span class="chip">약속</span> 한 후보가 <b>모든 인자에서 다른 후보보다 나쁘지 않고 적어도 한 인자에서 더 좋을 때</b> 그 후보가 뽑힙니다. 그런 후보가 없으면 오류이고, 이를 <b class="term">모호함(ambiguous)</b>이라 합니다. 인자 개수가 맞는 후보가 아예 없거나 타입을 바꿀 수 없어도 오류입니다. 후보 세 개를 먼저 눈으로 확인하세요.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int add(int a, int b) { return a + b; }
+double add(double a, double b) { return a + b; }
+int add(int a, int b, int c) { return a + b + c; }
+
+int main() {
+    std::cout &lt;&lt; add(1, 2) &lt;&lt; std::endl;
+    std::cout &lt;&lt; add(1.5, 2.5) &lt;&lt; std::endl;
+    std::cout &lt;&lt; add(1, 2, 3) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력
+// 3
+// 4
+// 6</code></pre>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 인자의 타입을 바꿔 컴파일러의 선택 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>인자 개수를 2 로 두고 타입을 <b>int, double</b> 로 바꿔 어느 후보도 이기지 못하는 경우(모호함)를 찾습니다.</li>
+      <li><b>float, float</b> 와 <b>char, char</b> 를 골라 승격만으로 후보가 정해지는지 비교하고, <b>long, long</b> 은 왜 모호한지 등급 표로 설명해 봅니다.</li>
+      <li><b>문자열</b>을 넣어 후보가 모두 탈락하는 경우를 보고, 컴파일러가 내보내는 첫 줄을 읽습니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>인자 개수 <select id="oN"><option value="2">2개</option><option value="3">3개</option></select></label>
+    <label>첫째 <select id="oA"></select></label>
+    <label>둘째 <select id="oB"></select></label>
+    <label id="oCw">셋째 <select id="oC"></select></label>
+  </div>
+  <p class="cap">호출하는 줄</p>
+  <pre><code id="oCall"></code></pre>
+  <p class="cap">후보 함수와 등급 (낮을수록 잘 맞음)</p>
+  <div class="cand" id="oCand"></div>
+  <div class="read" id="r2"></div>
+  <p class="cap">컴파일러가 내보내는 글 (이 환경)</p>
+  <pre class="shell"><code id="oMsg"></code></pre>
+  <p class="where">인자의 값은 타입마다 고정된 예시(3, 3L, 2.5, 1.5f, 'A', true, "hi")입니다. <code>'A'</code> 는 정수 65 로, <code>true</code> 는 1 로 더해집니다. 함수가 <code>int</code> 를 받는데 <code>2.5</code> 가 들어오면 소수 부분이 잘려 2 가 되고 경고가 붙습니다.</p>
+</div>
+
+<p><span class="chip">경험</span> 위 표의 선택, 실행 결과, 경고 문구는 이 환경의 컴파일러(Apple clang 21)에서 인자 타입 조합을 실제로 컴파일해 얻은 것과 같습니다. 모호함과 후보 없음은 아래처럼 보입니다.</p>
+<pre class="err"><code>std::cout &lt;&lt; add(1, 2.5) &lt;&lt; std::endl;
+// error: call to 'add' is ambiguous
+//   note: candidate function  — int add(int a, int b)
+//   note: candidate function  — double add(double a, double b)
+
+std::cout &lt;&lt; add("hi", 1) &lt;&lt; std::endl;
+// error: no matching function for call to 'add'
+//   note: candidate function not viable: no known conversion from 'const char[3]' to 'int' for 1st argument</code></pre>
+<p>왜 <code>add(1, 2.5)</code> 가 모호한가 하면, 첫째 인자는 <code>add(int, int)</code> 가 낫고 둘째 인자는 <code>add(double, double)</code> 이 나아서 <b>한 후보가 모든 자리에서 낫지 않기</b> 때문입니다. 컴파일러는 어느 쪽이 더 중요한지 추측하지 않고 오류를 냅니다. 고치는 방법은 호출에서 타입을 맞추는 것(<code>add(1.0, 2.5)</code>)입니다. 또 하나 알아 둘 점이 있습니다. 반환 타입만 다른 두 함수는 오버로딩이 아니어서 <code>functions that differ only in their return type cannot be overloaded</code> 오류가 납니다. 호출하는 줄에는 반환 타입이 드러나지 않기 때문입니다.</p>
+<p>이 규칙은 우리가 만든 함수에만 쓰이지 않습니다. §1 의 <code>cout &lt;&lt;</code> 과 <code>cin &gt;&gt;</code> 도 타입마다 따로 만들어진 여러 개의 함수(연산자)이고, 컴파일러가 오른쪽 값의 타입을 보고 알맞은 것을 고릅니다. 그래서 같은 <code>&lt;&lt;</code> 로 정수·글자·소수·참 거짓이 각각 제 모양으로 나옵니다. 이런 연산자를 직접 만드는 방법은 9장에서 봅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; 65 &lt;&lt; " " &lt;&lt; 'A' &lt;&lt; " " &lt;&lt; 6.5 &lt;&lt; " " &lt;&lt; true &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 65 A 6.5 1</code></pre>
+</section>
+
+<section id="sec3">
+<h2>§3 · 기본 인자 — 빠진 인자는 호출할 때마다 채운다</h2>
+<p>같은 함수를 인자를 줄여서도 부르고 싶을 때 오버로딩 대신 <b class="term">기본 인자(default argument)</b>를 쓸 수 있습니다. 매개변수 뒤에 <code>= 값</code> 을 적어 두면, 호출에서 그 인자를 생략할 때 컴파일러가 그 값을 채워 넣습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int box(int w, int h = 1, int d = 1) { return w * h * d; }
+
+int main() {
+    std::cout &lt;&lt; box(3) &lt;&lt; std::endl;
+    std::cout &lt;&lt; box(3, 4) &lt;&lt; std::endl;
+    std::cout &lt;&lt; box(3, 4, 2) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력
+// 3
+// 12
+// 24</code></pre>
+<p><span class="chip">약속</span> 기본 인자는 <b>오른쪽 끝에서부터 연속으로</b>만 둘 수 있습니다. <code>int box(int w = 1, int h, int d = 1)</code> 처럼 가운데가 비면 <code>error: missing default argument on parameter 'h'</code> 가 납니다. 인자를 건너뛰어 <code>box(3, , 2)</code> 처럼 쓰는 것도 안 됩니다(<code>error: expected expression</code>). 그래서 값을 자주 바꾸는 인자를 앞에 둡니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 몇 개를 주면 어떤 값이 채워지는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>슬라이더로 넘기는 인자 개수를 1, 2, 3 으로 바꾸며, 줄지 않은 매개변수에는 내가 준 값이, 빠진 자리에는 <b>기본값이</b> 들어가는 것을 봅니다.</li>
+      <li>곱한 결과가 인자 개수에 따라 어떻게 달라지는지 찾습니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e3">넘기는 인자 개수 (w=3, h=4, d=2 를 앞에서부터)</label><input type="range" id="e3" min="1" max="3" step="1" value="2"><output id="e3o"></output></div>
+  <p class="cap">호출하는 줄</p>
+  <pre><code id="bCall"></code></pre>
+  <div class="read" id="r3"></div>
+</div>
+
+<p>이제 기본 인자의 값이 <b>언제 계산되는가</b>를 봅니다. 그 전에 예제에 나오는 <code>static</code> 을 정의합니다. 함수 안에서 <code>static int c = 0;</code> 으로 만든 칸을 <b class="term">정적 지역 변수</b>(static local variable)라 합니다. 보통의 지역 변수는 함수가 끝나면 스택에서 사라지지만, 이 칸은 스택 밖의 <b>정적 영역</b>에 놓여 <b>프로그램이 끝날 때까지</b> 살아 있고, 초기화(<code>= 0</code>)는 <b>처음 한 번만</b> 실행됩니다. 그래서 같은 함수를 부를 때마다 이전 값을 이어받습니다. 6장에서 static 을 더 다룹니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int counter() {
+    static int c = 0;
+    return ++c;
+}
+
+int main() {
+    int a = counter();
+    int b = counter();
+    int d = counter();
+    std::cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b &lt;&lt; " " &lt;&lt; d &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1 2 3</code></pre>
+<p><code>static</code> 을 빼고 <code>int c = 0;</code> 으로 바꾸면 부를 때마다 새 칸이 0 으로 시작해 같은 코드가 <code>1 1 1</code> 을 냅니다. 아래 화면에서 두 경우를 비교합니다.</p>
+<div class="lab" id="L3c">
+  <p class="labtitle">실험 3-1 · counter() 의 칸은 어디에 있는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>static</b> 으로 두고 한 줄씩 실행해, 스택의 <code>a</code>·<code>b</code>·<code>d</code> 칸과 별도로 <b>정적 영역</b>의 <code>c</code> 칸이 생겨 1, 2, 3 으로 이어 커지는 것을 봅니다.</li>
+      <li><b>static 없음</b>으로 바꿔 같은 줄을 실행하고, 출력이 왜 <code>1 1 1</code> 인지 찾습니다.</li>
+    </ol></div>
+  <div class="args"><label>c 의 선언 <select id="sS"><option value="s">static int c = 0;</option><option value="n">int c = 0;  (static 없음)</option></select></label></div>
+  <canvas id="c3" tabindex="0" aria-label="왼쪽에 counter 를 세 번 부르는 main 의 C++ 코드 다섯 줄, 오른쪽에 스택의 칸 a b d 와 스택 밖 정적 영역의 칸 c, 아래쪽에 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p3b">◂ 이전</button>
+    <button type="button" id="p3n">다음 ▸</button>
+    <button type="button" id="p3z">⏮ 처음으로</button>
+    <button type="button" id="p3e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r3c"></div>
+  <p class="where">코드 칸에는 <code>counter</code> 를 부르는 <code>main</code> 의 줄만 적었고, <code>counter</code> 의 몸은 위 프로그램의 것입니다.</p>
+</div>
+<p>이제 <code>static</code> 을 알았으니 본론으로 돌아갑니다. 파이썬에서 <code>def f(x=[])</code> 의 기본값 <code>[]</code> 는 <code>def</code> 가 실행될 때 한 번 만들어집니다(<a href="../../pylab/labs/0004-py03-control-functions.html#sec5">파이썬 3장 §5</a>의 표). C++ 는 반대로 <b>호출할 때마다</b> 기본값 식을 새로 계산합니다. 같은 식 <code>counter()</code> 를 기본 인자로 두고 비교합니다. 이번에는 <code>counter</code> 를 <code>show</code> 의 기본 인자로 씁니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int counter() {
+    static int c = 0;
+    return ++c;
+}
+
+void show(int x = counter()) { std::cout &lt;&lt; "x = " &lt;&lt; x &lt;&lt; std::endl; }
+
+int main() {
+    show();
+    show();
+    show(10);
+    show();
+    return 0;
+}
+// 출력
+// x = 1
+// x = 2
+// x = 10
+// x = 3</code></pre>
+<p><code>show(10)</code> 에서는 기본값이 쓰이지 않으므로 <code>counter()</code> 도 부르지 않습니다. 그래서 마지막 호출이 4 가 아니라 3 입니다.</p>
+<div class="lab" id="L3b">
+  <p class="labtitle">실험 3-2 · 호출 횟수에 따른 기본값 계산 횟수 비교</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>호출 횟수를 늘리며 C++ 쪽 <code>x</code> 가 1, 2, 3 으로 늘어나는데 파이썬 쪽은 그대로인 것을 봅니다.</li>
+      <li>「중간에 show(10) 끼우기」를 켜고 <code>counter()</code> 가 몇 번 불렸는지 두 쪽에서 비교합니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e3b">show() 를 부르는 횟수</label><input type="range" id="e3b" min="1" max="6" step="1" value="4"><output id="e3bo"></output></div>
+  <div class="args"><label class="chk"><input type="checkbox" id="e3c"> 두 번째 호출 뒤에 show(10) 한 번 끼우기</label></div>
+  <div class="tbwrap"><table class="route" id="tb3"></table></div>
+  <div class="read" id="r3b"></div>
+  <p class="where">파이썬 쪽은 같은 모양의 코드(<code>def show(x=counter())</code>)를 파이썬 3.11 에서 실행한 결과의 규칙(기본값은 <code>def</code> 때 한 번)을 그대로 따라 계산합니다.</p>
+</div>
+
+<p><span class="chip">경험</span> 같은 이름에 오버로딩과 기본 인자를 함께 쓰면 겹칠 수 있습니다. <code>f(int)</code> 와 <code>f(int, int = 0)</code> 를 함께 두고 <code>f(1)</code> 을 부르면 두 후보가 똑같이 맞아 <code>call to 'f' is ambiguous</code> 오류가 납니다. 둘 중 하나로만 정하세요.</p>
+</section>
+
+<section id="sec4">
+<h2>§4 · 함수처럼 보이는 매크로 — 글자 바꾸기의 함정, 그리고 inline</h2>
+<p>C++ 가 번역되기 전에 <b class="term">전처리기(preprocessor)</b>라는 단계가 코드의 <b>글자만</b> 바꿔 놓습니다. <code>#define</code> 으로 만든 <b class="term">매크로(macro)</b>가 그 도구입니다. 제곱을 구하는 매크로 <code>#define BAD(x) x * x</code> 는 함수처럼 보이지만, 전처리기는 계산하지 않고 <code>x</code> 자리에 <b>쓴 글을 그대로 붙여 넣을</b> 뿐입니다. <code>BAD(2 + 1)</code> 은 <code>2 + 1 * 2 + 1</code> 이 되고, 곱셈이 먼저라 <code>2 + 2 + 1 = 5</code> 입니다. 3 의 제곱 9 가 아닙니다.</p>
+<p>고치는 방법이 둘 있습니다. 하나는 매크로에서 인자를 괄호로 싸는 것(<code>SQ</code>)이고, 다른 하나는 매크로 대신 <b class="term">inline 함수</b>를 쓰는 것입니다. inline 은 「호출을 함수 본문으로 펼쳐도 좋다」는 힌트이지만, 계산은 진짜 함수처럼 <b>값을 먼저 계산한 뒤</b> 넘깁니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+#define BAD(x) x * x
+#define SQ(x) ((x) * (x))
+inline int sq(int x) { return x * x; }
+
+int main() {
+    std::cout &lt;&lt; BAD(2 + 1) &lt;&lt; " " &lt;&lt; SQ(2 + 1) &lt;&lt; " " &lt;&lt; sq(2 + 1) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력
+// 5 9 9</code></pre>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 같은 식을 세 방식으로 제곱하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>식을 「2+1」에서 「5-2*2」로 바꾸며, 글자가 어떻게 펼쳐지는지와 <b>BAD</b> 열만 값이 달라지는 것을 봅니다.</li>
+      <li>「3」이나 「(1+2)*3」처럼 BAD 와 값이 같은 식을 찾아, 왜 같은지 펼친 글로 설명해 봅니다.</li>
+    </ol></div>
+  <div class="args"><label>식 <input type="text" id="ex4" value="2+1" maxlength="14" size="14"></label></div>
+  <div class="libs" id="exBtns"></div>
+  <div class="tbwrap"><table class="route" id="tb4"></table></div>
+  <div class="read" id="r4"></div>
+  <p class="where">식에는 정수, 괄호, <code>+ - *</code> 만 쓸 수 있습니다. 값이 정수 범위를 넘는 식은 계산하지 않습니다.</p>
+</div>
+
+<p>매크로에는 함정이 하나 더 있습니다. 인자를 <b>그대로 붙여 넣으므로</b> <code>SQ(++n)</code> 은 <code>((++n) * (++n))</code> 로 펼쳐져 한 식 안에서 <code>n</code> 을 두 번 바꿉니다. 이것은 결과가 정해져 있지 않은 코드(미정의 동작, undefined behavior)이어서 값을 믿을 수 없고, 컴파일러도 경고합니다.</p>
+<pre class="err"><code>int n = 5;
+std::cout &lt;&lt; SQ(++n) &lt;&lt; std::endl;
+// warning: multiple unsequenced modifications to 'n' [-Wunsequenced]</code></pre>
+<p>같은 호출을 inline 함수 <code>sq(++n)</code> 로 쓰면 <code>++n</code> 이 <b>한 번만</b> 계산되어 인자 6 을 받고 36 이 나옵니다. 계산 방식이 값 전달이기 때문입니다.</p>
+<p>inline 함수에도 한계가 있습니다. <code>sq</code> 의 매개변수는 <code>int</code> 이므로 <code>sq(2.5)</code> 를 부르면 2.5 가 정수로 잘려 2 가 되고 4 가 나옵니다. 컴파일러는 이를 경고합니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+inline int sq(int x) { return x * x; }
+
+int main() {
+    std::cout &lt;&lt; sq(2.5) &lt;&lt; std::endl;
+    return 0;
+}
+// 컴파일러 경고:
+// main.cpp:6:21: warning: implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]
+// 출력: 4</code></pre>
+<p>매크로로 돌아가는 것이 해결이 아닙니다. §2 의 오버로딩으로 <code>double</code> 용 <code>sq</code> 를 하나 더 두면 컴파일러가 인자의 타입을 보고 고릅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+inline int sq(int x) { return x * x; }
+inline double sq(double x) { return x * x; }
+
+int main() {
+    std::cout &lt;&lt; sq(2.5) &lt;&lt; " " &lt;&lt; sq(3) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 6.25 9</code></pre>
+<p>다만 타입마다 같은 모양의 함수를 일일이 적는 것은 번거롭습니다. 한 번 적어서 모든 타입에 쓰는 방법은 10장 템플릿에서 봅니다.</p>
+<p><span class="chip">경험</span> inline 이 정말 함수 호출을 없애는지는 최적화 설정에 따라 다릅니다. 이 환경에서 <code>int use() { return sq(4); }</code> 를 최적화 없이(-O0) 번역하면 <code>sq</code> 를 부르는 명령이 남아 있고, -O2 로 번역하면 곧바로 값 16 을 돌려주는 두 줄이 됩니다. 힌트일 뿐 약속이 아니므로 <code>inline</code> 단어보다 <b>최적화 옵션</b>이 결정합니다. 그래도 이름이 있는 값으로 계산하는 안전함 때문에, 짧은 계산을 함수처럼 쓸 때는 매크로보다 inline 함수를 씁니다.</p>
+</section>
+
+<section id="sec5">
+<h2>§5 · 이름이 같을 때 — 이름공간</h2>
+<p>도형 계산 코드에도 <code>pi</code> 가 있고, 물리 계산 코드에도 <code>pi</code> 가 있다고 해 봅시다. 두 코드를 합치면 이름이 부딪힙니다. 파이썬은 파일(모듈)마다 이름 구역이 따로 있어 <code>geo.pi</code>, <code>phys.pi</code> 처럼 구별합니다(<a href="../../pylab/labs/0005-py04-classes-modules.html#sec5">파이썬 4장 §5</a>). C++ 에서 같은 일을 하는 것이 <b class="term">이름공간(namespace)</b>입니다. <code>namespace geo { … }</code> 로 이름을 구역에 넣고, <b class="term">범위 지정 연산자 <code>::</code></b> 로 어느 구역의 이름인지 적습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+namespace geo { const double pi = 3.14; double area(double r) { return pi * r * r; } }
+namespace phys { const double pi = 3.14159265; }
+
+int main() {
+    std::cout &lt;&lt; geo::area(2) &lt;&lt; " " &lt;&lt; geo::pi &lt;&lt; " " &lt;&lt; phys::pi &lt;&lt; std::endl;
+    return 0;
+}
+// 출력
+// 12.56 3.14 3.14159</code></pre>
+<p>두 번째 값 <code>phys::pi</code> 는 3.14159265 인데 <code>cout</code> 이 유효숫자 여섯 자리까지만 내보내 3.14159 로 보입니다. 값은 다르고 출력이 그렇게 잘렸을 뿐입니다. <code>std::cout</code> 의 <code>std::</code> 도 같은 방식으로, 표준 라이브러리 이름이 들어 있는 <b>이름공간 std</b> 를 가리킵니다.</p>
+<p>매번 <code>geo::</code> 를 쓰기 번거로우면 <b class="term">using 지시문(using directive)</b>으로 「이 구역의 이름은 앞을 떼어도 찾아라」라고 알려 줄 수 있습니다. 그런데 구역 둘을 열어 두었는데 같은 이름이 양쪽에 있으면 컴파일러가 하나를 고르지 못합니다. 아래 실험에서 직접 확인하세요.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 이름을 어떻게 쓰면 어디서 찾는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「pi 만 쓰기」에서 구역이 없는 이름을 컴파일러가 못 찾는 오류를 봅니다.</li>
+      <li>「using geo」와 「using geo, phys 둘」을 비교해 구역을 하나 더 열면 <b>모호함</b> 오류가 생기는 것을 확인합니다.</li>
+      <li>구역을 붙여 쓴 「geo::pi」로 돌아와 값이 그대로인지 봅니다.</li>
+    </ol></div>
+  <div class="libs" id="nsBtns"></div>
+  <p class="cap">main.cpp</p>
+  <pre><code id="nsCode"></code></pre>
+  <div class="read" id="r5"></div>
+  <p class="cap">컴파일러가 내보낸 글과 실행 결과 (이 환경)</p>
+  <pre class="shell"><code id="nsOut"></code></pre>
+  <p class="where">구역 안의 값은 geo::pi = 3.14, phys::pi = 3.14159265 이고, 출력되는 글은 유효숫자 여섯 자리까지입니다.</p>
+</div>
+
+<p><span class="chip">경험</span> 같은 구역에서 <code>const double pi</code> 를 두 번 만들면 <code>error: redefinition of 'pi'</code> 이고, <code>std::</code> 를 빼고 <code>cout</code> 만 쓰면 <code>error: use of undeclared identifier 'cout'; did you mean 'std::cout'?</code> 가 납니다. 이름공간 덕분에 같은 이름을 다른 구역에서 쓸 수 있고, <code>using namespace std;</code> 는 짧아서 편하지만 위의 모호함이 생길 수 있어 큰 코드에서는 <code>std::</code> 를 붙여 쓰는 편이 안전합니다.</p>
+</section>
+
+<section id="sec6">
+<h2>§6 · 정리와 연습</h2>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">한 줄 정리</th><th class="l">상태</th></tr>
+<tr><td>cout · cin</td><td class="l">&lt;&lt; 는 통로로 내보내고 &gt;&gt; 는 칸의 타입에 맞춰 읽는다. 읽기에 실패하면 0 이 들어간다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>오버로딩</td><td class="l">이름과 인자 타입·개수로 구별한다. 가장 잘 맞는 후보가 없으면 모호함 오류다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>기본 인자</td><td class="l">오른쪽 끝에서 연속으로만 둔다. 값은 호출할 때마다 계산한다(파이썬은 def 때 한 번).</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>매크로 · inline</td><td class="l">매크로는 글자 바꾸기라 괄호와 부작용을 조심한다. 짧은 계산은 inline 함수로 쓴다.</td><td class="l"><span class="chip">약속</span> <span class="chip">경험</span></td></tr>
+<tr><td>이름공간</td><td class="l">구역으로 이름 충돌을 막고 :: 로 구역을 적는다. using 을 두 구역에 쓰면 모호할 수 있다.</td><td class="l"><span class="chip">약속</span></td></tr>
+</table></div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 1.</b> <code>add(int, int)</code> 와 <code>add(double, double)</code> 이 있을 때 <code>add(1, 2.5)</code> 를 부르면 어떻게 됩니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> add(int, int) 가 불려 3 이 된다</label>
+    <label><input type="radio" name="q1" value="1"> add(double, double) 이 불려 3.5 가 된다</label>
+    <label><input type="radio" name="q1" value="2"> 컴파일러가 모호하다는 오류를 낸다</label>
+    <label><input type="radio" name="q1" value="3"> 실행할 때 오류가 난다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 2.</b> <code>box(int w, int h = 1, int d = 1)</code> 일 때 <code>box(2, 5)</code> 의 값은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 2</label>
+    <label><input type="radio" name="q2" value="1"> 7</label>
+    <label><input type="radio" name="q2" value="2"> 오류</label>
+    <label><input type="radio" name="q2" value="3"> 10</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 3.</b> <code>#define BAD(x) x * x</code> 일 때 <code>BAD(4 - 1)</code> 의 값은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 9</label>
+    <label><input type="radio" name="q3" value="1"> -1</label>
+    <label><input type="radio" name="q3" value="2"> 3</label>
+    <label><input type="radio" name="q3" value="3"> 오류</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 4.</b> <code>using namespace geo;</code> 와 <code>using namespace phys;</code> 를 둘 다 쓰고 <code>pi</code> 를 출력하면, 두 구역에 모두 <code>pi</code> 가 있을 때 어떻게 됩니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 모호하다는 오류가 난다</label>
+    <label><input type="radio" name="q4" value="1"> 먼저 쓴 geo 의 값이 쓰인다</label>
+    <label><input type="radio" name="q4" value="2"> 나중에 쓴 phys 의 값이 쓰인다</label>
+    <label><input type="radio" name="q4" value="3"> 두 값이 더해진다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<p>다음 2장에서는 참조자와 동적 할당(new·delete)으로 메모리를 직접 빌려 쓰는 법을 봅니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp2_01">C++ 2장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0001-cpp00-intro.html">← 이전 (0장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script>
+/* C++ 실험실 1 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+/* C++ 계산 규칙을 따르는 작은 계산기와 출력 서식 — 화면의 값은 모두 이 함수들이 계산합니다 */
+function fmtG(v){
+  if(v===0)return '0';
+  var e=Math.floor(Math.log10(Math.abs(v))),s;
+  if(e<-5||e>=6){s=v.toExponential(5).replace(/\.?0+e/,'e').replace(/e([+-])(\d)$/,'e$10$2');}
+  else{s=v.toPrecision(6);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');}
+  return s;}
+function cTrunc(v){return v<0?Math.ceil(v):Math.floor(v);}
+/* 식 계산: 정수·소수 리터럴, 이름, + - * ( ), 단항 -. 값은 {v, d}(d=true 면 double) 로 다룹니다 */
+function evalC(src,env){
+  var tk=src.match(/\d+\.\d+|\d+|[A-Za-z_]\w*|[-+*()]/g)||[],p=0;
+  var rest=src.replace(/\d+\.\d+|\d+|[A-Za-z_]\w*|[-+*()]|\s+/g,'');
+  if(rest)throw new Error('읽을 수 없는 글자 '+rest.charAt(0));
+  function peek(){return tk[p];}
+  function mk(a,b,v){return {v:v,d:a.d||b.d};}
+  function factor(){var t=tk[p++];
+    if(t===undefined)throw new Error('식이 끝났습니다');
+    if(t==='('){var r=expr();if(tk[p++]!==')')throw new Error('닫는 괄호가 없습니다');return r;}
+    if(t==='-'){var f=factor();return {v:-f.v,d:f.d};}
+    if(/^\d+\.\d+$/.test(t))return {v:parseFloat(t),d:true};
+    if(/^\d+$/.test(t))return {v:parseInt(t,10),d:false};
+    if(!(t in env))throw new Error("이름 '"+t+"' 이(가) 선언되지 않았습니다");
+    return env[t];}
+  function term(){var a=factor();
+    while(peek()==='*'){p++;var b=factor();a=mk(a,b,a.v*b.v);}
+    return a;}
+  function expr(){var a=term();
+    while(peek()==='+'||peek()==='-'){var o=tk[p++],b=term();a=mk(a,b,o==='+'?a.v+b.v:a.v-b.v);}
+    return a;}
+  var r=expr();
+  if(p<tk.length)throw new Error('식 끝에 남은 것이 있습니다');
+  return r;}
+
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function haddr(n){var h=n.toString(16);return '0x…'+(h.length<2?'0'+h:h);}
+
+/* ── 코드 추적 그림: 왼쪽 코드 · 오른쪽 메모리(스택 칸·벡터·보조 줄) · 아래 출력 창 ──
+   step = {line, cells:[{name,type,size,addr,val(null=아직 값 없음),hot}], vec:{name,items,hot}|null,
+           extras:[{lab,text,cut}], out:[줄], gone:true|false} */
+function drawTrace(id,code,steps,si,memTitle){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12;
+  var nc=0,hasVec=false,no=1,ne=0,maxVec=0;
+  steps.forEach(function(s){nc=Math.max(nc,(s.cells||[]).length);if(s.vec){hasVec=true;maxVec=Math.max(maxVec,s.vec.items.length);}no=Math.max(no,s.out.length);ne=Math.max(ne,(s.extras||[]).length);});
+  var codeH=34+code.length*lh,cellH=54;
+  var memH=30+nc*cellH+(hasVec?130:0)+(ne?ne*44+6:0)+10,termH=36+no*20;
+  var H=mob?(codeH+12+memH+8+termH+8):Math.max(codeH+16,memH+8+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.44),cx0=8,cy0=8;
+  var maxch0=0;code.forEach(function(l){maxch0=Math.max(maxch0,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch0+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.6),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(memTitle||'메모리 — 스택(main 의 칸)',vx,vy+14);
+  var cells=st.cells||[];
+  if(!cells.length&&!st.vec){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 만들어진 칸이 없습니다.',vx,vy+44);}
+  var unit=Math.max(8,Math.min(14,Math.floor((vw-60-70)/8)));
+  x.globalAlpha=st.gone?0.4:1;
+  cells.forEach(function(v,k){var ga=(st.gone&&!v.zone)?0.4:1;x.globalAlpha=ga;var ry=vy+26+k*cellH,hot=!!v.hot,bw=Math.max(34,v.size*unit),bx=vx+56,by=ry+4,bh=28,vfs=15;
+    if(v.val!==null){x.font='700 15px '+MONO;var vtw=x.measureText(String(v.val)).width;bw=Math.max(bw,Math.min(vtw+14,vw-56-70));while(vfs>11&&vtw*vfs/15>bw-8)vfs--;}
+    x.font='700 14px '+MONO;var nw=Math.max(40,x.measureText(v.name).width+18);
+    rrect(x,vx,by,Math.min(nw,52),bh,14);x.fillStyle=v.zone?C.b:(hot?C.d:C.tint);x.globalAlpha=(ga)*(hot?0.35:1);x.fill();x.globalAlpha=ga;
+    x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.4:1.2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(v.name,vx+Math.min(nw,52)/2,by+19);
+    if(v.val===null){x.setLineDash([4,3]);rrect(x,bx,by,bw,bh,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='13px '+MONO;x.fillText('?',bx+bw/2,by+19);}
+    else{rrect(x,bx,by,bw,bh,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=(ga)*(hot?0.4:1);x.fill();x.globalAlpha=ga;
+      x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.fillStyle=C.ink;x.font='700 '+vfs+'px '+MONO;x.textAlign='center';x.fillText(String(v.val),bx+bw/2,by+19);}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText(v.type+' · '+v.size+'바이트'+(v.zone?' · 정적 영역(스택 밖)':''),bx,by+bh+13);
+    x.textAlign='right';x.font='11px '+MONO;x.fillText(haddr(v.addr),vx+vw,by+19);x.textAlign='left';});
+  var vy2=vy+26+nc*cellH;
+  if(st.vec){var vv=st.vec,items=vv.items,n=items.length,vbh=28,vby=vy2+16,bx2=vx+56,avail=vx+vw-bx2,bw2=Math.min(avail,150),fa=st.gone?0.4:1;
+    x.font='700 14px '+MONO;var nw2=Math.max(40,x.measureText(vv.name).width+18);
+    rrect(x,vx,vby,Math.min(nw2,52),vbh,14);x.fillStyle=vv.hot?C.d:C.tint;x.globalAlpha=fa*(vv.hot?0.35:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.rule;x.lineWidth=vv.hot?2.4:1.2;x.stroke();x.fillStyle=C.ink;x.textAlign='center';x.fillText(vv.name,vx+Math.min(nw2,52)/2,vby+19);
+    rrect(x,bx2,vby,bw2,vbh,6);x.fillStyle=vv.hot?C.d:C.card;x.globalAlpha=fa*(vv.hot?0.4:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=vv.hot?2.4:1.4;x.stroke();x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('관리 칸 (스택)',bx2+bw2/2-8,vby+19);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText((vv.type||'vector<int>')+' · '+(vv.size||24)+'바이트',bx2,vby+vbh+13);
+    var hy=vby+vbh+44;
+    x.font='700 12px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText('힙',vx+2,hy+19);
+    if(!n){rrect(x,bx2,hy,Math.min(avail,200),vbh,6);x.setLineDash([4,3]);x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=1.4;x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('아직 힙 덩어리 없음 (원소 0개)',bx2+Math.min(avail,200)/2,hy+19);}
+    else{var cw=Math.max(24,Math.min(44,Math.floor(avail/Math.max(n,1))));
+      x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.6;var axp=bx2+bw2-14;x.beginPath();x.moveTo(axp,vby+vbh+2);x.lineTo(axp,hy-14);x.stroke();
+      x.beginPath();x.moveTo(axp-4,hy-19);x.lineTo(axp+4,hy-19);x.lineTo(axp,hy-12);x.closePath();x.fill();
+      items.forEach(function(e,j){var last=(j===n-1&&vv.hot);rrect(x,bx2+j*cw,hy,cw-2,vbh,5);x.fillStyle=last?C.d:C.card;x.globalAlpha=fa*(last?0.4:1);x.fill();x.globalAlpha=fa;
+        x.strokeStyle=last?C.accent:C.ax;x.lineWidth=last?2.4:1.2;x.stroke();
+        x.fillStyle=C.ink;x.font='700 '+(cw<30?11:13)+'px '+MONO;x.textAlign='center';x.fillText(String(e),bx2+j*cw+(cw-2)/2,hy+19);
+        x.fillStyle=C.soft;x.font='11px '+MONO;x.fillText(String(j),bx2+j*cw+(cw-2)/2,hy-4);});}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText('원소 '+n+'개 · '+(vv.note||''),bx2,hy+vbh+14);
+    vy2+=130;}
+  x.globalAlpha=1;
+  var ey=vy2+(hasVec&&!st.vec?130:0);
+  (st.extras||[]).forEach(function(e,k){var yy=ey+k*44;
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(e.lab,vx,yy+12);
+    rrect(x,vx,yy+16,vw,24,6);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+    x.font='600 13px '+MONO;var t=e.text,cut=e.cut||0,tx=vx+10;
+    var a=t.slice(0,cut),b=t.slice(cut);
+    x.fillStyle=C.soft;x.fillText(a,tx,yy+33);var wa=x.measureText(a).width;
+    if(a){x.strokeStyle=C.soft;x.lineWidth=1;x.beginPath();x.moveTo(tx,yy+30);x.lineTo(tx+wa,yy+30);x.stroke();}
+    x.fillStyle=C.ink;x.fillText(b,tx+wa,yy+33);});
+  var tx2=vx,tyy=vy+memH-4,tw2=vw;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+
+var NSD=[{"nm": "geo::pi 와 phys::pi", "code": ["#include <iostream>", "", "namespace geo { const double pi = 3.14; }", "namespace phys { const double pi = 3.14159265; }", "", "int main() {", "    std::cout << geo::pi << \" \" << phys::pi << std::endl;", "    return 0;", "}"], "hl": ["    std::cout << geo::pi << \" \" << phys::pi << std::endl;"], "kind": "ok", "msgs": [], "run": ["3.14 3.14159"], "warn": 0}, {"nm": "pi 만 쓰기", "code": ["#include <iostream>", "", "namespace geo { const double pi = 3.14; }", "namespace phys { const double pi = 3.14159265; }", "", "int main() {", "    std::cout << pi << std::endl;", "    return 0;", "}"], "hl": ["    std::cout << pi << std::endl;"], "kind": "error", "msgs": ["error: use of undeclared identifier 'pi'"], "run": null, "warn": 0}, {"nm": "using geo", "code": ["#include <iostream>", "", "namespace geo { const double pi = 3.14; }", "namespace phys { const double pi = 3.14159265; }", "using namespace geo;", "", "int main() {", "    std::cout << pi << \" \" << phys::pi << std::endl;", "    return 0;", "}"], "hl": ["using namespace geo;"], "kind": "ok", "msgs": [], "run": ["3.14 3.14159"], "warn": 0}, {"nm": "using geo, phys 둘", "code": ["#include <iostream>", "", "namespace geo { const double pi = 3.14; }", "namespace phys { const double pi = 3.14159265; }", "using namespace geo;", "using namespace phys;", "", "int main() {", "    std::cout << pi << std::endl;", "    return 0;", "}"], "hl": ["using namespace geo;", "using namespace phys;"], "kind": "error", "msgs": ["error: reference to 'pi' is ambiguous", "note: candidate found by name lookup is 'geo::pi'", "note: candidate found by name lookup is 'phys::pi'"], "run": null, "warn": 0}, {"nm": "std:: 없이 cout", "code": ["#include <iostream>", "", "namespace geo { const double pi = 3.14; }", "namespace phys { const double pi = 3.14159265; }", "", "int main() {", "    cout << geo::pi << std::endl;", "    return 0;", "}"], "hl": ["    cout << geo::pi << std::endl;"], "kind": "error", "msgs": ["error: use of undeclared identifier 'cout'; did you mean 'std::cout'?"], "run": null, "warn": 0}, {"nm": "같은 구역에 pi 둘", "code": ["#include <iostream>", "", "const double pi = 3.14;", "const double pi = 3.14159265;", "", "int main() {", "    std::cout << pi << std::endl;", "    return 0;", "}"], "hl": ["const double pi = 3.14159265;"], "kind": "error", "msgs": ["error: redefinition of 'pi'", "note: previous definition is here"], "run": null, "warn": 0}];
+
+/* ── 공통 : 단계 이동 단추를 한 번에 묶는다 ── */
+function wireSteps(S,ids,cid,draw){
+  function go(v){S.si=Math.max(0,Math.min(S.steps.length-1,v));draw();}
+  $(ids[0]).addEventListener('click',function(){go(S.si-1);});
+  $(ids[1]).addEventListener('click',function(){go(S.si+1);});
+  $(ids[2]).addEventListener('click',function(){go(0);});
+  $(ids[3]).addEventListener('click',function(){go(S.steps.length-1);});
+  $(cid).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(S.si+1);e.preventDefault();}else if(e.key==='ArrowLeft'){go(S.si-1);e.preventDefault();}});
+}
+function setBtns(S,ids){var n=S.steps.length-1;$(ids[0]).disabled=S.si<=0;$(ids[2]).disabled=S.si<=0;$(ids[1]).disabled=S.si>=n;$(ids[3]).disabled=S.si>=n;}
+function pick(idBox,list,get,set,redraw){
+  var h='';list.forEach(function(c,i){h+='<button type="button" data-i="'+i+'">'+get(c)+'</button>';});$(idBox).innerHTML=h;
+  Array.prototype.forEach.call($(idBox).querySelectorAll('button'),function(b){b.addEventListener('click',function(){set(+b.getAttribute('data-i'));redraw();});});}
+function mark(idBox,k){Array.prototype.forEach.call($(idBox).querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===k);b.setAttribute('aria-pressed',i===k?'true':'false');});}
+
+/* ── 실험 1 : cin 이 입력 버퍼에서 값을 읽는 과정 ── */
+var IMAX=2147483647n,IMIN=-2147483648n;
+function cinRead(t){
+  var i=0;while(i<t.length&&/\s/.test(t.charAt(i)))i++;
+  if(i>=t.length)return {kind:'eof',n:0n,cut:t.length};
+  var neg=false;
+  if(t.charAt(i)==='-'||t.charAt(i)==='+'){neg=t.charAt(i)==='-';i++;}
+  var j=i;while(j<t.length&&/[0-9]/.test(t.charAt(j)))j++;
+  if(j===i)return {kind:'bad',n:0n,cut:i};
+  var v=BigInt(t.substring(i,j));if(neg)v=-v;
+  if(v>IMAX)return {kind:'range',n:IMAX,cut:j};
+  if(v<IMIN)return {kind:'range',n:IMIN,cut:j};
+  return {kind:'ok',n:v,cut:j};
+}
+function runIO(t){
+  var r=cinRead(t),n=r.n,sq=n*n,over=sq>IMAX,steps=[],outl=[];
+  function cell(val,hot){return [{name:'n',type:'int',size:4,addr:0xa0,val:val,hot:hot}];}
+  function snap(line,cells,cut,say,gone,ov){steps.push({line:line,cells:cells,vec:null,extras:[{lab:'입력 버퍼',text:t===''?' ':t,cut:cut}],out:outl.slice(),say:say,gone:!!gone,ov:ov||''});}
+  snap(0,[],0,'아직 한 줄도 실행하지 않았습니다. 입력 버퍼에는 키보드에서 온 글이 기다리고 있습니다.');
+  snap(1,cell('0',true),0,'int 칸 n(4바이트)을 만들고 0 을 넣었습니다. 읽기가 칸을 건드리지 못하는 경우에도 이 값이 남습니다.');
+  var say2={ok:'버퍼 앞에서부터 정수 모양의 글자를 가져가 '+n+' 으로 바꿔 n 칸에 넣었습니다. 앞 공백은 건너뜁니다.',
+    bad:'정수로 읽을 수 없는 글자를 만났습니다. 읽기가 실패해 n 칸에 0 을 넣고 통로를 실패 상태로 바꿉니다.',
+    eof:'읽을 글이 없습니다(입력 끝). n 칸은 건드리지 않아 처음 값 0 그대로이고, 통로는 실패 상태가 됩니다.',
+    range:'int 가 담을 수 있는 범위를 넘는 수입니다. n 칸에 int 가 담을 수 있는 '+(n>0n?'가장 큰':'가장 작은')+' 값 '+n+' 을 넣고 통로는 실패 상태가 됩니다.'};
+  snap(2,cell(String(n),true),r.cut,say2[r.kind]);
+  if(over){snap(3,cell(String(n),false),r.cut,'n * n 은 '+n+' * '+n+' 이고 int 칸이 담을 수 있는 최댓값 '+IMAX+' 을 넘습니다. 부호 있는 정수의 넘침은 정의되지 않은 동작이라 이 화면은 값을 싣지 않습니다.',false,'main.cpp:6:32: runtime error: signed integer overflow: '+n+' * '+n+" cannot be represented in type 'int'");return {steps:steps,r:r,over:true};}
+  outl.push('n*n = '+sq);
+  snap(3,cell(String(n),false),r.cut,'n * n 은 '+n+' * '+n+' = '+sq+' 입니다. 글 "n*n = " 뒤에 이어 붙여 출력 창에 내보냈습니다.');
+  snap(4,[],r.cut,'main 이 끝났습니다. n 칸이 사라집니다.',true);
+  return {steps:steps,r:r,over:false};
+}
+var IOPRE=[['7','7'],['12','12'],['-3','-3'],['abc','abc'],['3.9','3.9'],['  8 x','공백 먼저 8 x'],['','빈 입력'],['99999','99999']];
+var S1={si:0,steps:[],code:['int n = 0;','std::cin >> n;','std::cout << "n*n = " << n * n << std::endl;','return 0;']};
+function reset1(keep){
+  var t=$('inp').value;S1.res=runIO(t);S1.steps=S1.res.steps;if(!keep)S1.si=0;if(S1.si>S1.steps.length-1)S1.si=S1.steps.length-1;
+}
+var KIND={ok:'<b>성공</b> ',bad:'<b>실패</b>(글자 때문, 0 을 넣음) ',eof:'<b>실패</b>(입력 끝, 칸을 건드리지 않음) ',range:'<b>실패</b>(범위 초과, 한계 값을 넣음) '};
+function L1draw(){
+  drawTrace('c1',S1.code,S1.steps,S1.si,'메모리 — 스택(main 의 칸)과 입력 버퍼');
+  var st=S1.steps[S1.si],n=S1.steps.length-1,r=S1.res.r,t=$('inp').value;
+  mark('inBtns',IOPRE.map(function(p){return p[0];}).indexOf(t));
+  var nv=st.cells.filter(function(c){return c.name==='n';})[0];
+  rd('r1','<div class="row"><span>실행 단계 <b>'+S1.si+' / '+n+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div>'
+    +'<div class="row"><span>'+esc(st.say)+'</span></div>'
+    +(st.ov?'<div class="row"><span><b class="bd">새니타이저 보고(이 환경 실제 출력 첫 줄)</b> '+esc(st.ov)+'</span></div>':'')
+    +'<div class="row"><span>n 칸 <b>'+(nv?nv.val:'(없음)')+'</b></span><span>읽기 '+(S1.si>=2?KIND[r.kind]+(r.kind==='ok'?ok(true):ok(false)):'(아직 안 함)')+'</span><span>버퍼에 남은 글 <b>'+(S1.si>=2?esc(JSON.stringify(t.slice(r.cut))):'(아직 안 읽음)')+'</b></span></div>');
+  setBtns(S1,['p1b','p1n','p1z','p1e']);
+}
+pick('inBtns',IOPRE,function(p){return esc(p[1]);},function(i){$('inp').value=IOPRE[i][0];reset1();},L1draw);
+$('inp').addEventListener('input',function(){reset1();L1draw();});
+wireSteps(S1,['p1b','p1n','p1z','p1e'],'c1',L1draw);
+reset1();
+
+/* ── 실험 2 : 오버로드 후보 고르기 ── */
+var OV={
+ TYPES:[['int','int','3'],['long','long','3L'],['double','double','2.5'],['float','float','1.5f'],['char','char',"'A'"],['bool','bool','true'],['str','문자열','"hi"']],
+ VAL:{int:3,long:3,double:2.5,float:1.5,char:65,bool:1},
+ CAND:[{p:['int','int'],ret:'int'},{p:['double','double'],ret:'double'},{p:['int','int','int'],ret:'int'}],
+ RANK:{int:{int:0,double:2},long:{int:2,double:2},double:{int:2,double:0},float:{int:2,double:1},char:{int:1,double:2},bool:{int:1,double:2}},
+ resolve:function(args){
+  var viable=[];
+  OV.CAND.forEach(function(c,i){if(c.p.length!==args.length)return;var rk=[];
+    for(var k=0;k<args.length;k++){if(args[k]==='str')return;rk.push(OV.RANK[args[k]][c.p[k]]);}
+    viable.push({i:i,rk:rk});});
+  if(!viable.length)return {kind:'none'};
+  function better(a,b){var any=false;for(var k=0;k<a.rk.length;k++){if(a.rk[k]>b.rk[k])return false;if(a.rk[k]<b.rk[k])any=true;}return any;}
+  var best=null;viable.forEach(function(v){var all=true;viable.forEach(function(o){if(o!==v&&!better(v,o))all=false;});if(all)best=v;});
+  if(!best)return {kind:'ambiguous',viable:viable};
+  var c=OV.CAND[best.i],sum=0,warn=[];
+  for(var k=0;k<args.length;k++){var v=OV.VAL[args[k]];
+    if(c.p[k]==='int'&&(args[k]==='double'||args[k]==='float')){var t=Math.trunc(v);if(t!==v)warn.push("warning: implicit conversion from '"+args[k]+"' to 'int' changes value from "+v+" to "+t+" [-Wliteral-conversion]");v=t;}
+    sum+=v;}
+  warn.reverse();return {kind:'ok',i:best.i,out:c.ret==='int'?String(sum):fmtG(sum),warn:warn,viable:viable};
+ }
+};
+var RK=['정확히 같음','승격','변환'];
+(function(){var h='';OV.TYPES.forEach(function(t,i){h+='<option value="'+t[0]+'">'+t[1]+'  '+esc(t[2])+'</option>';});
+  ['oA','oB','oC'].forEach(function(id,k){$(id).innerHTML=h;$(id).value=['int','double','int'][k];});})();
+function sig(c){return c.ret+' add('+c.p.map(function(p,i){return p+' '+'abc'.charAt(i);}).join(', ')+')';}
+function L2draw(){
+  var n=+$('oN').value,ids=['oA','oB','oC'].slice(0,n),args=ids.map(function(id){return $(id).value;});
+  $('oCw').style.display=n===3?'':'none';
+  var lit=args.map(function(a){return OV.TYPES.filter(function(t){return t[0]===a;})[0][2];});
+  $('oCall').textContent='std::cout << add('+lit.join(', ')+') << std::endl;';
+  var res=OV.resolve(args),h='';
+  OV.CAND.forEach(function(c,i){
+    var sameN=c.p.length===n,isPick=res.kind==='ok'&&res.i===i,vi=null;
+    if(res.viable)res.viable.forEach(function(v){if(v.i===i)vi=v;});
+    var cls=isPick?'pick':(!sameN||(!vi&&res.kind!=='none')?'dim':'');
+    var detail;
+    if(!sameN)detail='인자 개수가 달라 후보에서 빠집니다('+c.p.length+'개 필요, '+n+'개 줌)';
+    else if(!vi)detail='문자열은 숫자 타입으로 바꿀 수 없어 탈락합니다';
+    else detail=vi.rk.map(function(r,k){return '인자 '+(k+1)+': <b>'+r+'등급</b> <span class="rk">('+RK[r]+')</span>';}).join(' · ');
+    h+='<div class="'+cls+'"><code>'+esc(sig(c))+'</code><span>'+detail+'</span>'+(isPick?'<span>← 선택</span>':'')+'</div>';});
+  $('oCand').innerHTML=h;
+  var msg,verdict,run;
+  if(res.kind==='ok'){verdict='<b>add('+OV.CAND[res.i].p.join(', ')+')</b> 선택';
+    msg=(res.warn.length?res.warn.map(function(w){return '<span class="wn">'+esc(w)+'</span>';}).join('\n')+'\n':'<span class="pr">(내보낸 글 없음)</span>\n')+'<span class="pr">$ ./main</span>\n'+esc(res.out);}
+  else if(res.kind==='ambiguous'){verdict='<b>모호함(ambiguous)</b> 오류';msg='<span class="er">error: call to \'add\' is ambiguous</span>\n<span class="nt">note: candidate function  (후보마다 한 줄씩 이어집니다)</span>\n<span class="pr">실행 파일이 만들어지지 않습니다.</span>';}
+  else{verdict='<b>후보 없음</b> 오류';msg='<span class="er">error: no matching function for call to \'add\'</span>\n<span class="nt">note: candidate function not viable: …  (후보마다 이유가 한 줄씩 이어집니다)</span>\n<span class="pr">실행 파일이 만들어지지 않습니다.</span>';}
+  $('oMsg').innerHTML=msg;
+  var nv=res.viable?res.viable.length:0;
+  rd('r2','<div class="row"><span>결과 '+verdict+'</span><span>인자 개수가 맞고 타입도 바꿀 수 있는 후보 <b>'+nv+'</b>개</span></div>'
+    +(res.kind==='ok'?'<div class="row"><span>출력 <b>'+esc(res.out)+'</b></span><span>경고 <b>'+res.warn.length+'</b>건</span></div>':'<div class="row"><span>오류이므로 출력도 없습니다</span></div>'));
+}
+['oN','oA','oB','oC'].forEach(function(id){$(id).addEventListener('change',L2draw);});
+
+/* ── 실험 3 : 기본 인자 채우기 ── */
+/* ── 실험 3-1 : static 지역 변수 ── */
+var S3={si:0,steps:[],code:['int a = counter();','int b = counter();','int d = counter();','std::cout << a << " " << b << " " << d << std::endl;','return 0;']};
+function runStatic(isStatic){
+  var steps=[],cells=[],c=0,outl=[],addr=0xa0,names=['a','b','d'];
+  function frame(line,hot,say,gone){steps.push({line:line,cells:cells.map(function(q){return {name:q.name,type:q.type,size:4,addr:q.addr,val:q.val,hot:q.name===hot,zone:q.zone};}),vec:null,extras:[],out:outl.slice(),say:say,gone:!!gone});}
+  frame(0,null,'아직 한 줄도 실행하지 않았습니다. '+(isStatic?'정적 영역의 c 칸은 counter() 를 처음 부를 때 만들어집니다.':'스택에도 아무 칸이 없습니다.'));
+  var cs=null;
+  names.forEach(function(nm,i){
+    var val;
+    if(isStatic){if(!cs){cs={name:'c',type:'int',addr:0x1a0,val:'0',zone:'static'};}c++;cs.val=String(c);val=c;}else{val=1;}
+    cells=cells.filter(function(q){return q.zone!=='static';});
+    cells.push({name:nm,type:'int',addr:addr,val:String(val)});addr+=4;
+    if(isStatic)cells.push(cs);
+    frame(i+1,nm,isStatic?(i===0?'counter() 를 처음 불렀습니다. 스택 밖 정적 영역에 c 칸이 만들어져 0 으로 초기화(처음 한 번)되고, ++c 로 1 이 되어 '+nm+' 에 복사됩니다.':'counter() 를 다시 불렀습니다. 정적 영역의 c 칸은 이미 있고 초기화는 건너뜁니다. ++c 로 '+val+' 이 되어 '+nm+' 에 복사됩니다.'):'counter() 를 불렀습니다. counter 안의 c 칸은 호출이 끝나면 사라지고, 부를 때마다 새로 0 에서 시작해 1 을 돌려줍니다. '+nm+' 칸에는 1 이 들어갑니다.');
+  });
+  outl.push(cells.filter(function(q){return q.zone!=='static';}).map(function(q){return q.val;}).join(' '));
+  frame(4,null,'세 칸의 값을 이어 붙여 출력 창에 내보냈습니다.');
+  frame(5,null,'main 이 끝났습니다. a·b·d 칸은 사라집니다.'+(isStatic?' 정적 영역의 c 칸은 프로그램이 끝날 때까지 남아 있습니다.':''),true);
+  return steps;}
+function reset3(keep){S3.steps=runStatic($('sS').value==='s');if(!keep)S3.si=0;if(S3.si>S3.steps.length-1)S3.si=S3.steps.length-1;}
+function L3cdraw(){
+  drawTrace('c3',S3.code,S3.steps,S3.si,'메모리 — 스택(main 의 칸)과 정적 영역');
+  var st=S3.steps[S3.si],n=S3.steps.length-1;
+  var cc=st.cells.filter(function(q){return q.zone==='static';})[0];
+  rd('r3c','<div class="row"><span>실행 단계 <b>'+S3.si+' / '+n+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div>'
+    +'<div class="row"><span>'+esc(st.say)+'</span></div>'
+    +'<div class="row"><span>정적 영역의 c 칸 <b>'+(cc?cc.val:'(없음)')+'</b></span><span>출력 창: '+(st.out.length?'<b>'+esc(st.out[st.out.length-1])+'</b>':'(비어 있음)')+'</span></div>');
+  setBtns(S3,['p3b','p3n','p3z','p3e']);
+}
+$('sS').addEventListener('change',function(){reset3();L3cdraw();});
+wireSteps(S3,['p3b','p3n','p3z','p3e'],'c3',L3cdraw);
+reset3();
+
+var BOXV=[3,4,2],BOXN=['w','h','d'],BOXD=[null,1,1];
+function L3draw(){
+  var k=val('e3');out('e3o',String(k));
+  $('bCall').textContent='std::cout << box('+BOXV.slice(0,k).join(', ')+') << std::endl;';
+  var prod=1,rows='',vs=[];
+  for(var i=0;i<3;i++){var given=i<k,v=given?BOXV[i]:BOXD[i];prod*=v;vs.push(v);rows+='<span>'+BOXN[i]+' = <b>'+v+'</b> ('+(given?'내가 준 값':'기본값')+')</span> ';}
+  rd('r3','<div class="row">'+rows+'</div><div class="row"><span>w * h * d = '+vs.join(' * ')+' = <b>'+prod+'</b></span><span>기본값이 쓰인 매개변수 <b>'+(3-k)+'</b>개</span></div>');
+}
+$('e3').addEventListener('input',L3draw);
+function L3bdraw(){
+  var k=val('e3b'),ins=$('e3c').checked;out('e3bo',String(k));
+  var seq=[];for(var i=0;i<k;i++){seq.push(null);if(ins&&i===1)seq.push(10);}
+  var c=0,defC=1,calls=0,rows='<tr><th>호출</th><th class="l">C++ 의 x</th><th class="l">파이썬의 x</th></tr>';
+  seq.forEach(function(a){var cx,py;
+    if(a===null){c++;cx=c;py=defC;}else{cx=a;py=a;}
+    rows+='<tr><td>'+(a===null?'show()':'show('+a+')')+'</td><td class="l"><b>'+cx+'</b></td><td class="l"><b>'+py+'</b></td></tr>';});
+  var omit=seq.filter(function(a){return a===null;}).length;
+  $('tb3').innerHTML=rows;
+  rd('r3b','<div class="row"><span>C++ 에서 counter() 가 불린 횟수 <b>'+omit+'</b></span><span>파이썬에서 counter() 가 불린 횟수 <b>1</b> (def 가 실행될 때)</span></div>'
+    +'<div class="row"><span>C++ 의 불린 횟수는 인자를 생략한 호출 수와 같은가 '+ok(c===omit)+'</span></div>');
+}
+$('e3b').addEventListener('input',L3bdraw);$('e3c').addEventListener('change',L3bdraw);
+
+/* ── 실험 4 : 매크로 세 가지 ── */
+var EXPRE=['2+1','3','4-1','2*3','5-2*2','1+2*3','(1+2)*3','10-4'];
+function L4draw(){
+  var e=$('ex4').value.trim(),okc=/^[0-9+\-*() ]+$/.test(e)&&e.length>0;
+  mark('exBtns',EXPRE.indexOf(e));
+  if(!okc){$('tb4').innerHTML='';rd('r4','<div class="row"><span><b>정수, 괄호, + - * 로만 식을 적어 주세요.</b></span></div>');return;}
+  var forms=[['BAD(x)  →  x * x',e+' * '+e],['SQ(x)  →  ((x) * (x))','(('+e+') * ('+e+'))']],vals=[],bad=false,ref=null;
+  try{var r0=evalC(e,{});ref=r0.v*r0.v;forms.forEach(function(f){var r=evalC(f[1],{});vals.push(r.v);if(Math.abs(r.v)>2147483647)bad=true;});if(Math.abs(r0.v)>2147483647||Math.abs(ref)>2147483647)bad=true;}
+  catch(x){bad=true;}
+  if(bad||ref===null){$('tb4').innerHTML='';rd('r4','<div class="row"><span><b>이 식은 계산하지 못했습니다.</b> 괄호를 맞추거나 더 작은 수로 적어 주세요.</span></div>');return;}
+  var h='<tr><th>방식</th><th class="l">컴파일러에 들어가는 글</th><th>값</th><th>제곱과 같은가</th></tr>';
+  h+='<tr><td>매크로 BAD</td><td class="l"><code>'+esc(forms[0][1])+'</code></td><td><b>'+vals[0]+'</b></td><td>'+ok(vals[0]===ref)+'</td></tr>';
+  h+='<tr><td>매크로 SQ</td><td class="l"><code>'+esc(forms[1][1])+'</code></td><td><b>'+vals[1]+'</b></td><td>'+ok(vals[1]===ref)+'</td></tr>';
+  h+='<tr><td>inline sq</td><td class="l"><code>sq('+esc(e)+')</code> — 식을 먼저 계산해 넘김</td><td><b>'+ref+'</b></td><td>'+ok(true)+'</td></tr>';
+  $('tb4').innerHTML=h;
+  rd('r4','<div class="row"><span>식 <b>'+esc(e)+'</b> 의 제곱 <b>'+ref+'</b></span></div>'
+    +'<div class="row"><span>BAD 는 '+(vals[0]===ref?'이 식에서는 우연히 맞습니다(곱셈 한 덩어리라 글을 붙여도 순서가 같음).':'제곱과 다릅니다 — 곱셈이 먼저 계산되어 순서가 바뀌었기 때문입니다.')+'</span></div>');
+}
+pick('exBtns',EXPRE,function(s){return esc(s);},function(i){$('ex4').value=EXPRE[i];},L4draw);
+$('ex4').addEventListener('input',L4draw);
+
+/* ── 실험 5 : 이름 찾기 ── */
+var NSEL=1;
+function L5draw(){
+  var c=NSD[NSEL];mark('nsBtns',NSEL);
+  var hot={};c.hl.forEach(function(l){hot[l]=1;});
+  $('nsCode').innerHTML=c.code.map(function(l){return hot[l]?'<span class="hl">'+esc(l)+'</span>':esc(l);}).join('\n');
+  var lines=c.msgs.map(function(m){return /^error/.test(m)?'<span class="er">'+esc(m)+'</span>':/^warning/.test(m)?'<span class="wn">'+esc(m)+'</span>':'<span class="nt">'+esc(m)+'</span>';});
+  $('nsOut').innerHTML=(lines.length?lines.join('\n'):'<span class="pr">(내보낸 글 없음)</span>')+'\n<span class="pr">$ ./main</span>\n'+(c.kind==='ok'?esc(c.run.join('\n')):'<span class="pr">(실행 파일이 만들어지지 않아 실행할 수 없습니다)</span>');
+  var GEO=3.14,PHYS=3.14159265,calc=c.kind==='ok'?(NSEL===0?fmtG(GEO)+' '+fmtG(PHYS):fmtG(GEO)+' '+fmtG(PHYS)):null;
+  rd('r5','<div class="row"><span>판정 <b>'+(c.kind==='ok'?'번역 성공':'오류')+'</b></span><span>geo::pi <b>'+fmtG(GEO)+'</b> · phys::pi <b>'+fmtG(PHYS)+'</b> (출력은 유효숫자 6자리)</span></div>'
+    +(c.kind==='ok'?'<div class="row"><span>실행 결과가 위 두 값에서 계산한 글과 같은가 '+ok(calc===c.run[0])+'</span></div>':'<div class="row"><span>컴파일러가 이름을 하나로 정하지 못해 번역을 멈춥니다</span></div>'));
+}
+pick('nsBtns',NSD,function(c){return esc(c.nm);},function(i){NSEL=i;},L5draw);
+
+/* ── 용어 수 ── */
+out('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* ── 연습 ── */
+(function(){
+  var r=OV.resolve(['int','double']);
+  rd('s1','<code>add(1, 2.5)</code> 에서 첫 인자 <code>int</code> 는 <code>add(int, int)</code> 가 0등급, <code>add(double, double)</code> 은 2등급이고, 둘째 인자 <code>double</code> 은 반대로 2등급과 0등급입니다. 어느 후보도 모든 인자에서 나쁘지 않으면서 하나라도 더 좋지 않아 결과는 <b>'+(r.kind==='ambiguous'?'모호함 오류':'?')+'</b>입니다. 실험 2 에서 첫째를 int, 둘째를 double 로 고르면 같은 결과가 나옵니다.');
+  rd('s2','<code>box(2, 5)</code> 는 w=2, h=5 를 주고 d 는 기본값 1 을 씁니다. 따라서 2 * 5 * 1 = <b>'+(2*5*1)+'</b> 입니다. 더하지 않고 곱합니다.');
+  var b=evalC('4 - 1 * 4 - 1',{}).v;
+  rd('s3','<code>BAD(4 - 1)</code> 은 글자 그대로 <code>4 - 1 * 4 - 1</code> 로 펼쳐지고 곱셈이 먼저라 4 - 4 - 1 = <b>'+b+'</b> 입니다. 괄호로 싼 매크로 SQ 나 inline 함수는 (4 - 1) 을 먼저 계산해 9 가 됩니다.');
+  rd('s4','구역을 둘 열었는데 <code>pi</code> 가 양쪽에 있으면 컴파일러는 어느 쪽인지 고르지 못하고 <b>모호하다는 오류</b>를 냅니다. 쓴 순서는 상관없습니다. 실험 5 의 「using geo, phys 둘」이 그 경우입니다. 해결책은 <code>geo::pi</code> 처럼 구역을 붙여 쓰는 것입니다.');
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+})();
+
+function drawAll(){L1draw();L2draw();L3cdraw();L3draw();L3bdraw();L4draw();L5draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
