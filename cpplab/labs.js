@@ -55,5 +55,9 @@ window.ADP_LABS = [
   { no:'0013', href:'labs/0013-cpp12-algorithms.html', part:'C++', type:'일반화', order:'12장',
     title:'반복자·알고리즘·람다 — 루프를 직접 짜지 않고 하고 싶은 일만 말합니다', sub:'12장 · 반 열린 구간 · find·sort·accumulate · 람다와 캡처 · remove-erase · 반복자 카테고리',
     desc:'반복자의 네 동작과 반 열린 구간, 구간을 받는 find·sort·accumulate·for_each·transform, 정렬 기준의 약속(엄격한 약순서), 함수 객체에서 람다로, 캡처의 값과 참조와 수명, std::function, remove-erase 와 erase_if, 반복자 카테고리를 실제 번역 결과로 따라갑니다',
+    done:true },
+  { no:'0014', href:'labs/0014-cpp13-exceptions.html', part:'C++', type:'안전', order:'13장',
+    title:'예외 — 오류를 던지고, 지나는 길의 객체를 소멸자가 정리합니다', sub:'13장 · throw·try·catch · 예외 계통과 catch 순서 · 스택 풀기 · 예외 안전성 · noexcept 와 terminate · RAII · noexcept 이동',
+    desc:'반환값으로 오류를 알릴 때의 빈틈과 throw·try·catch 의 흐름, 예외 객체가 사는 곳, 예외 계통과 catch 순서·잘림·재던지기, 스택 풀기와 생성자에서 던질 때, 예외 안전성의 세 단계와 copy-and-swap, 알고리즘 안의 람다가 던질 때, noexcept 와 std::terminate, RAII 와 그 범위, noexcept 이동과 벡터의 선택을 실제 번역 결과로 따라갑니다',
     done:true }
 ];

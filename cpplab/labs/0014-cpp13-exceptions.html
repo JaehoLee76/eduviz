@@ -1,0 +1,1879 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>예외 — 오류를 던지고, 지나는 길의 객체를 소멸자가 정리합니다 · 13장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="throw·try·catch 의 흐름, 예외 클래스 계통과 catch 의 순서, 스택 풀기와 생성자에서 던질 때, 예외 안전성의 세 단계, noexcept 와 std::terminate, RAII 로 새지 않게 하는 법, noexcept 이동과 벡터의 선택을 실제 번역 결과로 따라가는 C++ 13장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+
+pre.err code{color:inherit}
+input[type=text]{min-height:44px;width:13em;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;max-width:100%}
+.libs{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.cells{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0}
+.cell{min-width:3rem;min-height:2.2rem;padding:.25rem .45rem;border:1px solid var(--rule);border-radius:7px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--paper);color:var(--soft)}
+.cell.on{border-color:var(--accent);background:var(--tint);color:var(--accent);font-weight:700}
+.cell.top{border-style:dashed;color:var(--ink);background:var(--card)}
+td.sel{background:var(--tint);outline:2px solid var(--accent);outline-offset:-2px}
+.read code{overflow-wrap:anywhere}
+.cell small.mk{display:block;font-size:.72rem;font-weight:400;color:var(--soft)}
+.cell.on small.mk{color:var(--accent)}
+
+pre.err code{color:inherit}
+.cells{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0}
+.read ol{margin:.3rem 0 .3rem;padding-left:1.3rem}
+.read pre{margin:.4rem 0}
+.read code{overflow-wrap:anywhere}
+.cell.empty{border-style:dashed;color:var(--soft);opacity:.7}
+.duo>div{min-width:0}
+.stk{display:flex;flex-direction:column-reverse;gap:.25rem;margin:.5rem 0}
+.frm{border:1px solid var(--rule);border-radius:8px;padding:.3rem .55rem;background:var(--card);font-size:.88rem}
+.frm b{font-family:ui-monospace,Menlo,Consolas,monospace}
+.frm .lc{display:inline-block;margin-left:.4rem;padding:.05rem .45rem;border:1px solid var(--accent);border-radius:6px;background:var(--tint);color:var(--accent);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem}
+.logv{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.55;margin:.3rem 0;padding:.4rem .6rem;background:var(--code);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.logv .cur{background:var(--tint);color:var(--accent);font-weight:700;display:block}
+.logv .fut{opacity:.35;display:block}
+.logv .pst{display:block}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 13장 · 예외</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 13장</p>
+  <h1>예외 — 오류를 던지고, 지나는 길의 객체를 소멸자가 정리합니다</h1>
+  <p class="goal">9장에서 <code>throw</code> 한 줄을 「이 줄에서 오류가 났다고 알린다」 정도로만 읽고 지나갔습니다. 이 장은 그 한 줄을 정식으로 세웁니다. 오류를 알리고 받는 <code>throw</code>·<code>try</code>·<code>catch</code>(§1), 예외의 종류와 <code>catch</code> 의 순서(§2), 던져진 예외가 지나가는 길에서 지역 객체가 정리되는 <b>스택 풀기</b>(§3), 함수가 예외로 끝났을 때 남는 상태의 약속인 <b>예외 안전성</b>(§4), <code>noexcept</code> 와 예외를 쓸 때·쓰지 않을 때(§5)를 봅니다. 심화로 자원이 새지 않게 하는 관용구 RAII(§6)와, 11장에서 남겨 둔 「이동이 <code>noexcept</code> 여야 벡터가 이동을 고른다」의 이유(§7)를 실제로 돌려 확인합니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> 9장 §7 의 <a href="./0010-cpp09-operators.html#sec7"><code>throw</code> 가 나온 첫 예</a>, 4장 §1·§2 의 <a href="./0005-cpp04-ctor-dtor.html#sec2">생성자와 소멸자 호출 기록</a>, 7장 §1 의 <a href="./0008-cpp07-inheritance.html#sec1">자식은 부모 자리에 들어간다와 객체 잘림</a>, 5장 §3 의 <a href="./0006-cpp05-copy.html#sec3">대입 연산자</a>와 §5 의 <a href="./0006-cpp05-copy.html#sec5">copy-and-swap</a>, 2장 §4 의 <a href="./0003-cpp02-references-heap.html#sec4">힙과 누수</a>, 11장 §2 의 <a href="./0012-cpp11-containers.html#sec2">재할당과 이동</a>을 씁니다. 파이썬의 <code>try</code>·<code>except</code>·<code>raise</code>·<code>finally</code>·<code>with</code> 는 <a href="../../pylab/labs/0006-py05-modern-python.html#sec5">파이썬 5장 §5</a> 에 있습니다. 코드 추적 화면과 상태 표시(약속·계산 결과·경험)를 읽는 법은 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">반환값으로 오류를 알릴 때의 빈틈을 보고, <code>throw</code>·<code>try</code>·<code>catch</code> 의 흐름을 세웁니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§2</td><td class="l">표준 예외 계통과 <code>catch</code> 가 위에서부터 고르는 규칙, 값으로 받을 때의 잘림을 봅니다</td><td class="l">던지는 타입, <code>catch</code> 배열</td></tr>
+<tr><td>§3</td><td class="l">예외가 올라가는 길의 소멸자 기록(스택 풀기)과 생성자에서 던질 때를 봅니다</td><td class="l">받는 위치, 따라갈 줄</td></tr>
+<tr><td>§4</td><td class="l">같은 함수를 세 가지로 짜서 예외 안전성의 세 단계를 가립니다</td><td class="l">구현, 실패하는 자리</td></tr>
+<tr><td>§5</td><td class="l"><code>noexcept</code> 와 <code>std::terminate</code>, 예외와 값 반환 중 고르기를 봅니다</td><td class="l">네 가지 프로그램</td></tr>
+<tr><td>§6</td><td class="l">심화 · 소멸자가 정리하는 가드 클래스(RAII)로 누수를 막습니다</td><td class="l">날 포인터인가 가드인가, 예외 여부</td></tr>
+<tr><td>§7</td><td class="l">심화 · 이동이 <code>noexcept</code> 인지에 따라 벡터가 복사와 이동 중 무엇을 고르나</td><td class="l">(읽기)</td></tr>
+<tr><td>§8</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>throw · try · catch — 오류를 던지고 받습니다</h2>
+<div class="bridge">9장 §7 에서 <code>operator[]</code> 안에 <code>throw</code> 한 줄을 썼고, 「그 자리에서 함수를 빠져나와 가장 가까운 <code>catch</code> 로 건너뛴다」 만 알면 된다고 했습니다. 이제 그 말을 정식으로 세웁니다. 먼저 이 장치가 왜 필요한지부터 봅니다.</div>
+
+<p>함수가 맡은 일을 해내지 못할 때 호출한 쪽에 어떻게 알려야 할까요. 가장 먼저 떠오르는 길은 반환값입니다. 0 으로 나누는 요청에 「0」을 돌려주는 식입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int divide_code(int a, int b) {
+    if (b == 0) return 0;   // 오류라는 뜻으로 0 을 돌려준다
+    return a / b;
+}
+
+int main() {
+    int r = divide_code(1, 0);
+    std::cout &lt;&lt; "1 / 0 = " &lt;&lt; r &lt;&lt; std::endl;
+    int s = divide_code(0, 5);
+    std::cout &lt;&lt; "0 / 5 = " &lt;&lt; s &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1 / 0 = 0
+// 0 / 5 = 0</code></pre>
+<p>두 줄 모두 0 입니다. 첫 줄은 오류의 신호이고 둘째 줄은 진짜 계산 결과인데, 받는 쪽에서는 구분할 수 없습니다. 오류를 알리는 값이 정상 결과 중 하나와 겹치기 때문입니다. 겹치지 않는 값(예: −1)을 잡을 수 있는 경우도 있지만, 그때도 호출한 쪽이 반환값을 검사하는 줄을 빠뜨리면 오류는 조용히 지나갑니다. 1장에서 본 <code>cin</code> 도 이 방식입니다. 읽기에 실패해도 예외를 던지지 않고 상태 표시만 켜 둡니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+
+int main() {
+    std::istringstream in("zz");
+    int n = -7;
+    in &gt;&gt; n;
+    std::cout &lt;&lt; "n = " &lt;&lt; n &lt;&lt; ", 실패 표시 = " &lt;&lt; in.fail() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// n = 0, 실패 표시 = 1</code></pre>
+<p>글자 <code>zz</code> 를 정수로 읽으려다 실패해 <code>n</code> 은 0 이 되었고(1장 §1 에서 본 규칙), 실패했다는 사실은 <code>fail()</code> 표시에만 남았습니다. 이 표시를 확인하는 줄을 쓰지 않으면 프로그램은 0 을 정상 값처럼 쓰며 계속 달립니다. 필요한 것은 <b>호출한 쪽이 무시할 수 없는 알림</b>입니다. 반환값을 거치지 않고, 아무도 받지 않으면 프로그램이 멈추는 알림입니다.</p>
+<p>C++ 에서 그 알림이 <b class="term">예외</b>(exception, 함수가 일을 해내지 못할 때 반환값을 거치지 않고 호출한 쪽으로 거슬러 올려 보내는 신호이자 그 신호를 담은 객체)입니다. 예외를 보내는 문장이 <code>throw</code> 이고, 받을 곳을 정하는 틀이 <code>try</code> 블록과 그 뒤의 <code>catch</code> 블록입니다. 파이썬의 <code>raise</code> 와 <code>try</code>·<code>except</code> 에 대응합니다(<a href="../../pylab/labs/0006-py05-modern-python.html#sec5">파이썬 5장 §5</a>).</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+double divide(int a, int b) {
+    if (b == 0) throw std::invalid_argument("0 으로 나눌 수 없습니다");
+    return static_cast&lt;double&gt;(a) / b;
+}
+
+int main() {
+    try {
+        std::cout &lt;&lt; divide(6, 3) &lt;&lt; std::endl;
+        std::cout &lt;&lt; divide(1, 0) &lt;&lt; std::endl;
+        std::cout &lt;&lt; "여기는 실행되지 않습니다" &lt;&lt; std::endl;
+    } catch (const std::invalid_argument&amp; e) {
+        std::cout &lt;&lt; "받은 오류: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "계속" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 2
+// 받은 오류: 0 으로 나눌 수 없습니다
+// 계속</code></pre>
+<p>흐름을 한 줄씩 따라가 보겠습니다. <code>divide(6, 3)</code> 은 정상으로 끝나 2 가 찍혔습니다. 둘째 줄의 <code>divide(1, 0)</code> 안에서 <code>throw</code> 가 실행되면, <b>그 자리의 나머지 줄을 건너뛰고</b> 함수를 빠져나갑니다. 그래서 <code>cout &lt;&lt; divide(1, 0)</code> 의 출력도, 그 아래 「여기는 실행되지 않습니다」 줄도 실행되지 않았습니다. 실행은 가장 가까운 <code>catch</code> 로 건너뛰어 「받은 오류」 줄을 찍었고, <code>catch</code> 블록이 끝나면 그 뒤의 「계속」부터 평소처럼 이어집니다. <span class="chip">약속</span></p>
+<p><code>catch (const std::invalid_argument&amp; e)</code> 는 「<code>invalid_argument</code> 종류의 예외를 받겠다」는 뜻이고, <code>e</code> 는 받은 예외 객체에 붙인 이름입니다. <code>e.what()</code> 은 던질 때 생성자에 넘긴 글을 돌려줍니다. 참조(&amp;)로 받는 까닭은 §2 에서 봅니다. <code>throw</code> 오른쪽에 쓰는 것이 객체이므로, 예외 하나가 오류의 종류와 설명을 함께 나릅니다. 이 객체가 어디에 만들어져 언제까지 사는지는 §3 에서 확인합니다.</p>
+<p>정리하면 오류를 <b>일어난 곳에서 알리는 일(throw)</b>과 <b>알맞게 처리하는 일(catch)</b>이 서로 다른 곳에 있어도 됩니다. 중간의 함수들은 오류 처리 코드를 한 줄도 쓰지 않고 지나가며, 이 점이 반환값 방식과 가장 크게 다릅니다. 이 중간 길에서 무슨 일이 일어나는지는 §3 에서 직접 확인합니다.</p>
+<p>그렇다면 <code>cin</code> 도 예외로 알리게 할 수 있을까요. 스트림에 <code>exceptions</code> 로 「이 표시가 켜지면 예외를 던져 달라」고 부탁하는 길이 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;ios&gt;
+#include &lt;sstream&gt;
+
+int main() {
+    std::istringstream in("zz");
+    in.exceptions(std::ios::failbit);   // 실패 표시가 켜지는 순간 예외를 던지게 한다
+    int n = -7;
+    try {
+        in &gt;&gt; n;
+        std::cout &lt;&lt; "여기는 실행되지 않습니다" &lt;&lt; std::endl;
+    } catch (const std::ios_base::failure&amp;) {
+        std::cout &lt;&lt; "읽기 실패를 예외로 받았습니다" &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 읽기 실패를 예외로 받았습니다</code></pre>
+<p>같은 실패가 이번에는 예외가 되어, 읽기 뒤의 줄이 실행되지 않고 <code>catch</code> 로 건너뛰었습니다. 표준 라이브러리는 이처럼 기본값을 「상태 표시」로 두고, 원하면 예외로 바꾸는 길을 열어 둔 곳이 있습니다. 어느 쪽이 알맞은지는 §5 에서 고릅니다.</p>
+<p>파이썬과 다른 점이 하나 있습니다. 파이썬에는 <code>finally</code> 와 <code>with</code> 가 있어 「오류가 나도 반드시 할 정리」를 적습니다. C++ 에는 <code>finally</code> 가 없고, 같은 일을 <b>소멸자</b>가 합니다. 4장에서 본 「수명이 끝나는 순간에 불리는 함수」가 예외로 빠져나갈 때에도 불린다는 사실이 이 장의 중심이고, §3 에서 확인하고 §6 에서 도구로 만듭니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>예외의 종류와 catch 의 순서 — 위에서부터 첫 일치가 받습니다</h2>
+<div class="bridge">§1 의 <code>catch</code> 는 <code>invalid_argument</code> 만 받았습니다. 다른 종류의 오류가 오면 어떻게 될까요. 오류의 종류가 열 가지라고 해서 <code>catch</code> 를 열 번 써야 할까요.</div>
+
+<p>7장 §1 에서 「자식은 부모 자리에 들어간다(부모 참조·포인터가 자식을 가리킬 수 있다)」를 보았습니다. <code>catch</code> 가 부모 타입의 참조로 받는다면 자식 예외도 그 자리에 들어가야 합니다. 그래서 표준 라이브러리는 예외 클래스를 <b>상속 계통</b>으로 만들어 두었습니다. 뿌리는 <code>std::exception</code> 이고, 크게 둘로 갈립니다. <span class="chip">약속</span></p>
+<div class="tbwrap"><table>
+<tr><th class="l">부모</th><th class="l">자식(예)</th><th class="l">뜻</th></tr>
+<tr><td class="l"><code>std::exception</code></td><td class="l"><code>logic_error</code>, <code>runtime_error</code>, <code>bad_alloc</code> …</td><td class="l">모든 표준 예외의 뿌리</td></tr>
+<tr><td class="l"><code>logic_error</code></td><td class="l"><code>invalid_argument</code>, <code>out_of_range</code>, <code>length_error</code> …</td><td class="l">호출한 쪽이 인자를 잘못 준 것처럼 미리 막을 수 있었던 오류</td></tr>
+<tr><td class="l"><code>runtime_error</code></td><td class="l"><code>overflow_error</code>, <code>range_error</code> …</td><td class="l">실행해 보아야 알 수 있는 오류</td></tr>
+</table></div>
+<p>표로 적은 관계가 맞는지 컴파일러에게 직접 묻습니다. <code>std::is_base_of_v&lt;부모, 자식&gt;</code> 은 「자식이 부모의 자손인가」를 번역할 때 계산해 줍니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;new&gt;
+#include &lt;type_traits&gt;
+
+template &lt;class Base, class Derived&gt;
+void show(const char* b, const char* d) {
+    std::cout &lt;&lt; d &lt;&lt; " 는 " &lt;&lt; b &lt;&lt; " 의 자식인가: " &lt;&lt; std::is_base_of_v&lt;Base, Derived&gt; &lt;&lt; std::endl;
+}
+
+int main() {
+    show&lt;std::exception, std::logic_error&gt;("exception", "logic_error");
+    show&lt;std::exception, std::runtime_error&gt;("exception", "runtime_error");
+    show&lt;std::logic_error, std::out_of_range&gt;("logic_error", "out_of_range");
+    show&lt;std::logic_error, std::invalid_argument&gt;("logic_error", "invalid_argument");
+    show&lt;std::runtime_error, std::overflow_error&gt;("runtime_error", "overflow_error");
+    show&lt;std::exception, std::out_of_range&gt;("exception", "out_of_range");
+    show&lt;std::runtime_error, std::out_of_range&gt;("runtime_error", "out_of_range");
+    show&lt;std::exception, std::bad_alloc&gt;("exception", "bad_alloc");
+    show&lt;std::logic_error, std::bad_alloc&gt;("logic_error", "bad_alloc");
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// logic_error 는 exception 의 자식인가: 1
+// runtime_error 는 exception 의 자식인가: 1
+// out_of_range 는 logic_error 의 자식인가: 1
+// invalid_argument 는 logic_error 의 자식인가: 1
+// overflow_error 는 runtime_error 의 자식인가: 1
+// out_of_range 는 exception 의 자식인가: 1
+// out_of_range 는 runtime_error 의 자식인가: 0
+// bad_alloc 는 exception 의 자식인가: 1
+// bad_alloc 는 logic_error 의 자식인가: 0</code></pre>
+<p><code>out_of_range</code> 는 <code>logic_error</code> 와 <code>exception</code> 의 자손이지만 <code>runtime_error</code> 의 자손은 아닙니다(0). 11장의 <code>v.at(5)</code> 가 던지는 것이 바로 <code>out_of_range</code> 입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v = {10, 20, 30};
+    try {
+        std::cout &lt;&lt; v.at(1) &lt;&lt; std::endl;
+        std::cout &lt;&lt; v.at(5) &lt;&lt; std::endl;
+    } catch (const std::out_of_range&amp; e) {
+        std::cout &lt;&lt; "범위 밖: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 20
+// 범위 밖: vector</code></pre>
+<p>둘째 줄 「범위 밖: vector」 의 글은 표준 라이브러리 구현이 정하는 것이라 환경마다 다릅니다 <span class="chip">경험</span>. 이 환경에서는 <code>what()</code> 이 짧은 글을 돌려주었습니다. 오류의 종류(<code>out_of_range</code>)와 설명 글(<code>what()</code>)은 별개이니 글에 기대어 분기하지 않습니다.</p>
+
+<h3>catch 는 위에서부터 첫 일치가 받습니다</h3>
+<p><code>catch</code> 를 여러 개 쓰면 어느 것이 받을까요. <b>위에서부터 차례로 견주어, 처음으로 일치하는 것 하나</b>가 받고 나머지는 보지 않습니다. 파이썬의 <code>except</code> 순서와 같은 규칙입니다. 그런데 부모가 자식도 받으니, 넓은 쪽(부모)을 위에 두면 아래의 좁은 쪽(자식)에는 아무 예외도 닿지 못합니다. 직접 해 보겠습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int main() {
+    try {
+        throw std::out_of_range("범위 밖");
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "넓은 쪽이 잡음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    } catch (const std::out_of_range&amp; e) {
+        std::cout &lt;&lt; "좁은 쪽이 잡음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// warning: exception of type 'const std::out_of_range &amp;' will be caught by earlier handler [-Wexceptions]
+// 출력(Apple clang 21 · arm64 · libc++):
+// 넓은 쪽이 잡음: 범위 밖</code></pre>
+<p>컴파일러가 「앞의 핸들러가 이미 받는다」고 경고했고, 실행하면 넓은 쪽이 잡았습니다. 아래 <code>catch</code> 는 죽은 코드입니다. 순서를 뒤집으면 의도대로 됩니다. <b>좁은 것을 위에, 넓은 것을 아래에</b> 둡니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int main() {
+    try {
+        throw std::out_of_range("범위 밖");
+    } catch (const std::out_of_range&amp; e) {
+        std::cout &lt;&lt; "좁은 쪽이 잡음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "넓은 쪽이 잡음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 좁은 쪽이 잡음: 범위 밖</code></pre>
+
+<h3>값으로 받으면 잘립니다 — 받을 때는 const 참조로</h3>
+<p><code>catch (const std::exception&amp; e)</code> 에서 참조 대신 값으로 받으면 어떻게 될까요. 7장 §1 에서 부모 타입을 값으로 받으면 자식 부분이 잘려 나갔습니다. 같은 일이 여기서도 일어납니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int main() {
+    try {
+        throw std::out_of_range("범위 밖");
+    } catch (std::exception e) {          // 값으로 받는다
+        std::cout &lt;&lt; "값으로 받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    try {
+        throw std::out_of_range("범위 밖");
+    } catch (const std::exception&amp; e) {   // 참조로 받는다
+        std::cout &lt;&lt; "참조로 받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 값으로 받음: std::exception
+// 참조로 받음: 범위 밖</code></pre>
+<p>값으로 받은 쪽은 원래 글 「범위 밖」을 잃고 부모 <code>exception</code> 의 글이 나왔습니다. 자식 부분은 잘려 나갔고, 그 결과 <code>what()</code> 이 자식의 것이 아니라 부모의 것으로 불렸습니다. 이 글은 구현이 정하는 값이라 환경마다 다를 수 있습니다 <span class="chip">경험</span>. 그래서 관례는 <b>던질 때는 값 그대로, 받을 때는 const 참조로</b>입니다 <span class="chip">관례</span>. 참조로 받으면 복사도 잘림도 없습니다.</p>
+
+<h3>내가 만든 예외</h3>
+<p>표준 예외로 모자라면 <code>std::runtime_error</code> 같은 것을 부모로 삼아 내 예외 클래스를 만듭니다. 부모 생성자에 글을 넘겨 <code>what()</code> 을 살리고, 필요한 정보(여기서는 코드 번호)를 덧붙입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+class AppError : public std::runtime_error {
+    int code_;
+public:
+    AppError(const std::string&amp; msg, int code) : std::runtime_error(msg), code_(code) {}
+    int code() const { return code_; }
+};
+
+void work(int step) {
+    if (step == 2) throw AppError("2단계에서 실패", 42);
+}
+
+int main() {
+    try {
+        for (int i = 1; i &lt;= 3; ++i) {
+            work(i);
+            std::cout &lt;&lt; i &lt;&lt; "단계 끝" &lt;&lt; std::endl;
+        }
+    } catch (const AppError&amp; e) {
+        std::cout &lt;&lt; "AppError: " &lt;&lt; e.what() &lt;&lt; ", 코드 " &lt;&lt; e.code() &lt;&lt; std::endl;
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "그 밖의 표준 예외: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1단계 끝
+// AppError: 2단계에서 실패, 코드 42</code></pre>
+<p>1단계는 끝났고 2단계에서 던져 <code>AppError</code> 의 <code>catch</code> 가 받았습니다(3단계는 실행되지 않았습니다). <code>AppError</code> 는 <code>runtime_error</code> 의 자식이므로, 순서를 바꿔 <code>std::exception</code> 을 위에 두면 §2 의 경고와 같은 일이 벌어집니다. <code>catch (...)</code> 는 무엇이든 받는 마지막 그물이지만 무엇이 왔는지 알 수 없으니 뒷정리용으로 쓰입니다.</p>
+<p>C++ 은 예외로 아무 타입이나 던질 수 있어서 정수나 글자도 됩니다(파이썬은 예외 클래스만 됩니다). 그러나 표준 계통에 속하지 않으면 <code>catch (const std::exception&amp;)</code> 가 받지 못합니다. 아래 실험에서 직접 확인합니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 던진 타입과 catch 의 배열이 만나면 어느 catch 가 받나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>배열 <b>1) exception 하나</b> 에서 던지는 것을 <b>out_of_range → runtime_error → 정수 42</b> 로 바꿔 보며, 표준 계통 안의 것은 모두 <code>exception</code> 하나가 받고 <b>계통 밖의 것은 받지 못하는 것</b>을 확인합니다.</li>
+      <li>배열 <b>2) 좁은 것을 위에</b> 에서 <b>out_of_range → invalid_argument → AppError</b> 를 던져, 각각 <b>자기와 가장 가까운 조상의 catch</b> 가 받는 것을 봅니다.</li>
+      <li>배열 <b>3) 넓은 것을 위에</b> 로 바꾸면 <b>어떤 표준 예외를 던져도 맨 위가 받고</b>, 아래 둘은 컴파일러 경고와 같은 개수만큼 가려지는 것을 봅니다. 배열 <b>4) 값으로</b> 에서는 <code>what()</code> 의 글이 달라집니다.</li>
+    </ol></div>
+  <p class="cap">던지는 것</p>
+  <div class="libs" id="l1t"></div>
+  <p class="cap">catch 의 배열</p>
+  <div class="libs" id="l1c"></div>
+  <div class="read" id="r1"></div>
+  <p class="where">던지는 여섯 가지와 배열 다섯 가지(모두 30가지)를 실제로 번역·실행해 얻은 출력이 있고, 화면의 모형은 「던진 타입의 조상 사슬에 catch 의 타입이 있는가」를 위에서부터 견줘 고른 곳이 모두 같은지 비교합니다. 5) 는 <code>catch (...)</code> 가 없어서 놓친 예외가 바깥으로 올라갑니다.</p>
+</div>
+<p>실험에서 본 것입니다. <code>catch</code> 의 일치는 「이름이 같은가」가 아니라 「던진 타입이 그 타입의 자식(자손)인가」입니다. 위에서부터 견주어 첫 일치가 받으니, 좁은 것이 위에 있어야 각자의 일을 합니다. 계통 밖의 타입(정수·글자)은 <code>exception</code> 이 받지 못해, 5) 처럼 <code>catch</code> 가 못 잡으면 예외는 바깥 <code>try</code> 로 올라갑니다. 그래서 새 코드에서는 <b>표준 예외 계통에 속하는 타입만 던지는 것</b>을 관례로 삼습니다 <span class="chip">관례</span>.</p>
+</section>
+<section id="sec3">
+<h2><span class="no">3</span>스택 풀기 — 예외가 지나간 자리의 지역 객체는 정리됩니다</h2>
+<div class="bridge">§2 의 예외는 던진 곳과 받는 곳이 같은 함수 안이었습니다. 실제로는 던지는 함수와 받는 함수 사이에 다른 함수들이 끼어 있습니다. 그 함수들이 만들어 둔 지역 객체는 어떻게 될까요.</div>
+
+<p>4장 §2 에서 지역 객체는 <b>블록이나 함수가 끝날 때</b> 소멸자가 불렸습니다. 정상으로 끝나면 <code>return</code> 이나 닫는 중괄호에 닿아 소멸자가 불립니다. 그런데 <code>throw</code> 는 그 자리에서 함수를 빠져나가 버립니다. 닫는 중괄호에 닿지 못하고 나가는데도 소멸자가 불리지 않는다면, 그 객체가 쥔 힙 덩어리·열어 둔 파일은 정리할 기회를 잃습니다. 소멸자가 이 길에서도 불려야 4장의 약속이 지켜집니다.</p>
+<p>실제로 불립니다. 예외가 받는 곳을 찾아 올라가는 동안, 그 길에서 벗어나는 영역(블록·함수)마다 그 안에서 만든 지역 객체를 <b>만든 순서의 반대로</b> 소멸시킵니다. 호출 상자(함수 하나가 부를 때 쌓이는 칸 묶음)를 위에서부터 하나씩 걷어 내는 모양이라 이것을 <b class="term">스택 풀기</b>(stack unwinding, 예외가 받는 곳으로 올라가는 동안 지나는 영역의 지역 객체를 만든 순서의 반대로 소멸시키는 일)라 부릅니다. <span class="chip">약속</span> 파이썬이 예외가 올라가며 호출 상자를 닫는 것(파이썬 5장 §5 의 실험)과 같은 길이고, 다른 점은 닫히는 상자의 정리를 <code>finally</code> 가 아니라 소멸자가 맡는다는 것입니다.</p>
+<p>눈으로 보려면 만들 때와 사라질 때 글을 찍는 클래스가 필요합니다(4장의 기록 방식입니다). <code>main</code> 이 <code>f</code> 를, <code>f</code> 가 <code>g</code> 를, <code>g</code> 가 <code>h</code> 를 부르고, 각 함수가 지역 객체를 하나씩(<code>h</code> 는 둘) 만든 뒤 <code>h</code> 에서 던집니다. 받는 곳은 <code>main</code> 입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+class Noisy {
+    const char* name_;
+public:
+    Noisy(const char* n) : name_(n) { std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+};
+
+void h() {
+    Noisy h1("h1");
+    Noisy h2("h2");
+    std::cout &lt;&lt; "h: 던집니다" &lt;&lt; std::endl;
+    throw std::runtime_error("펑");
+    std::cout &lt;&lt; "h 끝" &lt;&lt; std::endl;
+}
+
+void g() {
+    Noisy g1("g1");
+    h();
+    std::cout &lt;&lt; "g 끝" &lt;&lt; std::endl;
+}
+
+void f() {
+    Noisy f1("f1");
+    g();
+    std::cout &lt;&lt; "f 끝" &lt;&lt; std::endl;
+}
+
+int main() {
+    Noisy m1("m1");
+    try {
+        f();
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "main 에서 받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "main 끝" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 m1
+//   만듦 f1
+//   만듦 g1
+//   만듦 h1
+//   만듦 h2
+// h: 던집니다
+//   소멸 h2
+//   소멸 h1
+//   소멸 g1
+//   소멸 f1
+// main 에서 받음: 펑
+// main 끝
+//   소멸 m1</code></pre>
+<p>출력을 읽겠습니다. 위에서 아래로 <code>m1</code>, <code>f1</code>, <code>g1</code>, <code>h1</code>, <code>h2</code> 가 만들어졌고 <code>h</code> 가 던졌습니다. 그 뒤에 소멸이 <code>h2</code>, <code>h1</code>, <code>g1</code>, <code>f1</code> 로, 만든 순서의 정확히 반대입니다. 그리고 <b>그 모든 소멸이 끝난 뒤에야</b> <code>main</code> 의 <code>catch</code> 가 「받음」을 찍었습니다. <code>main</code> 의 <code>m1</code> 은 <code>catch</code> 를 지난 뒤 <code>main</code> 이 끝날 때 소멸했습니다. <code>g</code> 와 <code>f</code> 의 「끝」 줄은 한 번도 찍히지 않았습니다. <code>throw</code> 가 그 줄들을 건너뛰어 나갔기 때문입니다. 받는 위치를 바꾸면 어떻게 되는지 아래 실험에서 따라가 봅니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 받는 위치에 따라 어느 상자까지 걷히고 무엇이 소멸하나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>main 에서 받는다</b>를 고르고 슬라이더로 줄을 하나씩 따라갑니다. 던지는 순간 호출 상자 네 개가 쌓여 있다가 <b>위에서부터 하나씩 사라지며 상자마다 지역 객체가 거꾸로 소멸하는 것</b>을 봅니다.</li>
+      <li><b>g 에서 받는다</b>로 바꾸고 끝까지 갑니다. <code>f</code> 와 <code>main</code> 의 객체는 던지는 순간까지 <b>한 번도 건드려지지 않고</b>, 받은 뒤 <code>g 끝</code> 줄이 찍히는 것을 확인합니다.</li>
+      <li><b>h 안에서 받는다</b>를 고릅니다. 받은 뒤에도 <b>h·g·f·main 이 모두 정상으로 끝까지</b> 가고, 소멸은 같은 만든 순서의 반대로 일어나는 것을 봅니다. 마지막으로 <b>아무도 받지 않는다</b>를 고르면 소멸 줄이 있는지 봅니다.</li>
+    </ol></div>
+  <div class="libs" id="l2c"></div>
+  <div class="ctrl"><label for="e2k">몇 번째 줄까지 따라가나</label><input type="range" id="e2k" min="1" max="12" step="1" value="1"><output id="e2ko">1</output></div>
+  <div class="read" id="r2"></div>
+  <p class="where">받는 위치 다섯 가지를 실제로 번역·실행해 얻은 출력과, 화면의 모형이 호출·생성·던지기·소멸을 한 줄씩 따라가 만든 출력이 줄마다 같은지 비교합니다. 호출 상자 그림은 모형이 그 줄까지 실행했을 때의 상태입니다.</p>
+</div>
+<p>실험에서 본 것입니다. 받는 곳이 위(바깥)에 있을수록 더 많은 상자가 걷히고, 걷히는 상자의 지역 객체는 모두 소멸합니다. 받는 곳 아래에 있는 상자는 건드려지지 않습니다. <code>catch</code> 가 받으면 그 함수는 정상 흐름으로 돌아가 자기 지역 객체를 자기 끝에서 정리합니다. 받는 곳이 없을 때는 이야기가 달라집니다. 이 환경에서는 소멸 줄이 하나도 찍히지 않고 프로그램이 끝났습니다. 그 이유와 규칙은 §5 에서 봅니다.</p>
+<p>받은 곳에서 오류를 다 처리할 수 없을 때는 하던 일(기록 같은 것)만 하고 같은 예외를 위로 다시 올려 보낼 수 있습니다. 인자 없는 <code>throw;</code> 가 「지금 받은 그 예외를 그대로 다시 던진다」는 뜻입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+class Noisy {
+    const char* name_;
+public:
+    Noisy(const char* n) : name_(n) { std::cout &lt;&lt; "  만듦 " &lt;&lt; name_ &lt;&lt; std::endl; }
+    ~Noisy() { std::cout &lt;&lt; "  소멸 " &lt;&lt; name_ &lt;&lt; std::endl; }
+};
+
+void inner() {
+    Noisy n("inner");
+    throw std::runtime_error("원래 오류");
+}
+
+void middle() {
+    try {
+        inner();
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "middle 이 기록만 남기고 다시 던짐: " &lt;&lt; e.what() &lt;&lt; std::endl;
+        throw;
+    }
+}
+
+int main() {
+    try {
+        middle();
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "main 이 받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   만듦 inner
+//   소멸 inner
+// middle 이 기록만 남기고 다시 던짐: 원래 오류
+// main 이 받음: 원래 오류</code></pre>
+<p><code>inner</code> 의 지역 객체는 첫 던짐으로 이미 소멸했고, <code>middle</code> 이 기록을 남긴 뒤 <code>throw;</code> 로 다시 올려 보내자 <code>main</code> 이 받았습니다. 새 예외가 아니라 처음 그 예외입니다. 그렇다면 <code>throw;</code> 대신 받은 이름을 그대로 써서 <code>throw e;</code> 라고 적으면 같을까요. §2 의 잘림이 여기서 다시 나타납니다. <code>e</code> 는 <code>const std::exception&amp;</code> 로 받은 이름이라 <code>throw e;</code> 는 <b><code>e</code> 에 적힌 타입(<code>exception</code>)으로 새 예외 객체를 만들어</b> 던집니다. 바깥이 <code>out_of_range</code> 로 받을 수 있는지 나란히 돌려 봅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+void plain() {
+    try {
+        throw std::out_of_range("범위 밖");
+    } catch (const std::exception&amp; e) {
+        throw;          // 받은 그 예외를 그대로 다시 던진다
+    }
+}
+
+void copied() {
+    try {
+        throw std::out_of_range("범위 밖");
+    } catch (const std::exception&amp; e) {
+        throw e;        // e 의 적힌 타입(exception)으로 새 예외를 만들어 던진다
+    }
+}
+
+void report(void (*f)()) {
+    try {
+        f();
+    } catch (const std::out_of_range&amp;) {
+        std::cout &lt;&lt; "바깥이 out_of_range 로 받음" &lt;&lt; std::endl;
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "바깥이 exception 으로 받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+}
+
+int main() {
+    std::cout &lt;&lt; "throw;   -&gt; ";
+    report(plain);
+    std::cout &lt;&lt; "throw e; -&gt; ";
+    report(copied);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// throw;   -&gt; 바깥이 out_of_range 로 받음
+// throw e; -&gt; 바깥이 exception 으로 받음: std::exception</code></pre>
+<p><code>throw;</code> 는 처음의 <code>out_of_range</code> 를 그대로 올려 바깥의 좁은 <code>catch</code> 가 받았고, <code>throw e;</code> 는 <code>exception</code> 으로 잘려 넓은 <code>catch</code> 가 받았으며 원래 글도 잃었습니다(<code>what()</code> 의 글은 구현이 정하는 값입니다 <span class="chip">경험</span>). 다시 던질 때는 <code>throw;</code> 를 씁니다 <span class="chip">관례</span>.</p>
+
+<h3>예외 객체는 어디에 사는가 — 상자가 걷혀도 e 가 멀쩡한 까닭</h3>
+<p>한 가지 의문이 남습니다. 위에서 <code>h</code> 안의 <code>throw std::runtime_error("펑")</code> 이 만든 객체는 <code>h</code> 의 임시 객체처럼 보이는데, <code>h</code>·<code>g</code>·<code>f</code> 의 상자가 전부 걷힌 뒤에도 <code>main</code> 의 <code>catch</code> 는 <code>e.what()</code> 을 잘 읽었습니다. 걷혀 없어진 상자 안의 것을 가리키는 참조였다면 이미 댕글링일 텐데요. 사실 <code>throw</code> 는 던진 식으로 <b>예외 객체를 따로 만들어</b>(복사나 이동으로 만들며, 컴파일러가 생략할 수도 있습니다) <b>호출 상자 바깥의 별도 자리</b>에 두고, 그 예외를 마지막으로 받은 <code>catch</code> 블록이 끝날 때 소멸시킵니다. <code>catch</code> 의 참조는 그 예외 객체를 가리킵니다. <span class="chip">약속</span> 만들 때·복사할 때·소멸할 때 글을 찍는 예외 클래스로 확인합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+class Loud : public std::exception {
+    int id_;
+public:
+    Loud(int id) : id_(id) { std::cout &lt;&lt; "  예외 객체 " &lt;&lt; id_ &lt;&lt; " 만듦" &lt;&lt; std::endl; }
+    Loud(const Loud&amp; o) : id_(o.id_) { std::cout &lt;&lt; "  예외 객체 " &lt;&lt; id_ &lt;&lt; " 복사" &lt;&lt; std::endl; }
+    ~Loud() { std::cout &lt;&lt; "  예외 객체 " &lt;&lt; id_ &lt;&lt; " 소멸" &lt;&lt; std::endl; }
+    const char* what() const noexcept override { return "Loud"; }
+};
+
+class Local {
+public:
+    Local() { std::cout &lt;&lt; "  지역 객체 만듦" &lt;&lt; std::endl; }
+    ~Local() { std::cout &lt;&lt; "  지역 객체 소멸" &lt;&lt; std::endl; }
+};
+
+void work() {
+    Local l;
+    throw Loud(1);
+}
+
+int main() {
+    try {
+        work();
+    } catch (const Loud&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+        std::cout &lt;&lt; "catch 블록의 마지막 줄" &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "catch 블록 뒤" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   지역 객체 만듦
+//   예외 객체 1 만듦
+//   지역 객체 소멸
+// 받음: Loud
+// catch 블록의 마지막 줄
+//   예외 객체 1 소멸
+// catch 블록 뒤</code></pre>
+<p>순서를 읽겠습니다. 지역 객체가 만들어지고, 예외 객체가 만들어지고, 던지자 <code>work</code> 의 상자가 걷히며 지역 객체가 소멸했습니다. 그런데 <b>예외 객체는 아직 살아 있어서</b> <code>catch</code> 가 <code>what()</code> 을 읽을 수 있었고, 예외 객체의 소멸은 <code>catch</code> 블록의 마지막 줄이 끝난 뒤입니다. 이 환경에서는 「복사」 줄이 없습니다. 던진 임시 객체를 곧바로 예외 자리에 만든(복사 생략) 것입니다 <span class="chip">경험</span>. 그래서 <code>catch</code> 는 값이 아니라 참조로 받아 이 객체를 그대로 보는 것이 옳습니다(§2).</p>
+
+<h3>생성자에서 던지면 — 만든 만큼만 소멸합니다</h3>
+<p>생성자도 함수이니 던질 수 있습니다(예: 칸을 빌리지 못함). 이때 객체는 아직 다 만들어지지 않았습니다. 4장 §1·§4 에서 본 대로 생성자 본문이 시작되기 전에 멤버가 선언 순서대로 먼저 만들어집니다. 어디서 던지는지에 따라 무엇이 소멸하는지가 달라집니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+class Part {
+    const char* name_;
+public:
+    Part(const char* n, bool bad) : name_(n) {
+        std::cout &lt;&lt; "  Part " &lt;&lt; name_ &lt;&lt; " 만듦" &lt;&lt; std::endl;
+        if (bad) throw std::runtime_error("Part 만들기 실패");
+    }
+    ~Part() { std::cout &lt;&lt; "  Part " &lt;&lt; name_ &lt;&lt; " 소멸" &lt;&lt; std::endl; }
+};
+
+class Widget {
+    Part a_;
+    Part b_;
+public:
+    Widget(bool badB) : a_("a", false), b_("b", badB) {
+        std::cout &lt;&lt; "  Widget 본문 시작" &lt;&lt; std::endl;
+        throw std::runtime_error("본문에서 던짐");
+    }
+    ~Widget() { std::cout &lt;&lt; "  Widget 소멸" &lt;&lt; std::endl; }
+};
+
+int main() {
+    try {
+        std::cout &lt;&lt; "첫째: b 를 만들다가 실패" &lt;&lt; std::endl;
+        Widget w(true);
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    try {
+        std::cout &lt;&lt; "둘째: 멤버는 다 만들고 본문에서 실패" &lt;&lt; std::endl;
+        Widget w(false);
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 첫째: b 를 만들다가 실패
+//   Part a 만듦
+//   Part b 만듦
+//   Part a 소멸
+// 받음: Part 만들기 실패
+// 둘째: 멤버는 다 만들고 본문에서 실패
+//   Part a 만듦
+//   Part b 만듦
+//   Widget 본문 시작
+//   Part b 소멸
+//   Part a 소멸
+// 받음: 본문에서 던짐</code></pre>
+<p>첫째에서는 멤버 <code>b_</code> 를 만드는 도중에 던졌습니다. 이미 완성된 <code>a_</code> 만 소멸했고, 완성되지 못한 <code>b_</code> 와 <code>Widget</code> 자신의 소멸자는 불리지 않았습니다(「Part b 소멸」 도 「Widget 소멸」 도 없습니다). 둘째에서는 멤버를 모두 만든 뒤 본문에서 던졌습니다. 멤버 둘은 거꾸로 소멸했지만 <b><code>Widget</code> 의 소멸자는 역시 불리지 않았습니다</b>. 객체가 끝까지 만들어진 적이 없으므로 「소멸할 객체」가 없기 때문입니다 <span class="chip">약속</span>. 그래서 생성자에서 날 포인터로 힙 칸을 빌린 뒤 던지면 그 칸을 정리해 줄 곳이 없습니다. 멤버가 스스로 정리하는 객체여야 안전하고, 이 생각이 §6 의 RAII 입니다. 실제로 어떻게 새고 어떻게 막히는지는 §6 에서 돌려 봅니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>예외 안전성 — 예외로 끝난 함수가 남기는 상태의 약속</h2>
+<div class="bridge">5장 §3 의 대입 연산자는 옛 덩어리를 먼저 돌려준 뒤에 새 덩어리를 빌렸고, 「빌리는 데 실패하면 이미 돌려준 칸을 가리킨 채로 남는다」는 걱정은 13장으로 미루었습니다. 예외를 배웠으니 이제 이 걱정을 정면으로 다룹니다.</div>
+
+<p>함수가 일을 하다가 중간에 예외가 올라가면 하다 만 상태가 남습니다. <code>catch</code> 한 쪽은 그 뒤에 그 객체를 계속 써도 될까요. 함수가 「예외로 끝났을 때 이런 상태가 남는다」고 약속하지 않으면 받은 쪽은 객체를 믿을 수 없고, 그러면 <code>catch</code> 뒤에 아무것도 할 수 없습니다. 이 약속의 수준에 이름을 붙인 것이 <b class="term">예외 안전성</b>(exception safety, 함수가 예외로 끝났을 때 객체와 자원이 어떤 상태로 남는지에 대한 약속)입니다. 흔히 세 단계로 나눕니다. <span class="chip">약속</span></p>
+<div class="tbwrap"><table>
+<tr><th class="l">단계</th><th class="l">예외가 올라갔을 때 남는 것</th></tr>
+<tr><td class="l"><b class="term">기본 보장</b>(basic guarantee)</td><td class="l">자원이 새지 않고, 객체는 쓸 수 있는 상태입니다. 값은 어떻게 변했을지 모릅니다</td></tr>
+<tr><td class="l"><b class="term">강한 보장</b>(strong guarantee)</td><td class="l">성공했거나, 아니면 호출 전과 똑같습니다(값까지). 마치 아무 일도 없었던 것처럼입니다</td></tr>
+<tr><td class="l"><b class="term">던지지 않음 보장</b>(no-throw guarantee)</td><td class="l">애초에 예외를 올리지 않습니다. <code>noexcept</code> 로 표시합니다</td></tr>
+</table></div>
+<h3>5장의 대입 연산자로 먼저 해 봅니다</h3>
+<p>5장 §3 의 <code>operator=</code> 는 옛 칸을 먼저 돌려준 뒤 새 칸을 빌렸습니다. 빌리는 데 실패하면 어떻게 되는지를 이제 볼 수 있습니다. 진짜 메모리 부족은 재현하기 어려우므로, 빌리는 함수 <code>grab</code> 이 <code>std::bad_alloc</code>(<code>new</code> 가 실패할 때 던지는 표준 예외)을 일부러 던지게 해 실패를 흉내 냅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;new&gt;
+
+bool g_fail = false;   // true 이면 빌리기가 실패한 것으로 흉내 낸다(실제 메모리 부족은 재현하기 어렵다)
+
+int* grab(int v) {
+    if (g_fail) throw std::bad_alloc();
+    return new int(v);
+}
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(grab(v)) {}
+    Box(const Box&amp; o) : p(grab(*o.p)) {}
+    ~Box() { delete p; }
+    int get() const { return *p; }
+    Box&amp; operator=(const Box&amp; o) {
+        delete p;           // 옛 칸을 먼저 돌려준다
+        p = grab(*o.p);     // 빌리기가 실패하면 p 는 돌려준 칸을 가리킨 채로 남는다
+        return *this;
+    }
+};
+
+int main() {
+    Box a(5), b(7);
+    g_fail = true;
+    try {
+        b = a;
+    } catch (const std::bad_alloc&amp;) {
+        std::cout &lt;&lt; "빌리기 실패를 받았습니다" &lt;&lt; std::endl;
+    }
+    g_fail = false;
+    std::cout &lt;&lt; b.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 빌리기 실패를 받았습니다
+// (이어서 읽는 줄은 정의되지 않은 동작이라 값은 싣지 않습니다. 새니타이저 보고의 첫 줄, 주소는 줄임)
+// ERROR: AddressSanitizer: heap-use-after-free on address 0x… at pc 0x…</code></pre>
+<p>실패는 받았습니다. 그런데 <code>b</code> 의 <code>p</code> 는 이미 돌려준 칸을 가리킨 채 남았고, 그 상태에서 읽으면 정의되지 않은 동작이라 값은 싣지 않고 새니타이저가 잡은 보고만 실었습니다. 예외를 받아도 <code>b</code> 를 믿을 수 없다는 뜻이고, 이것은 기본 보장에도 못 미칩니다. 5장 §5 의 copy-and-swap 으로 고친 판은 이렇습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;new&gt;
+
+bool g_fail = false;   // true 이면 빌리기가 실패한 것으로 흉내 낸다(실제 메모리 부족은 재현하기 어렵다)
+
+int* grab(int v) {
+    if (g_fail) throw std::bad_alloc();
+    return new int(v);
+}
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(grab(v)) {}
+    Box(const Box&amp; o) : p(grab(*o.p)) {}
+    ~Box() { delete p; }
+    int get() const { return *p; }
+    Box&amp; operator=(const Box&amp; o) {
+        Box tmp(o);                 // 실패할 수 있는 일(복사)을 먼저 끝낸다
+        std::swap(p, tmp.p);        // 던지지 않는 한 줄로 바꿔 끼운다
+        return *this;               // 옛 칸은 tmp 의 소멸자가 돌려준다
+    }
+};
+
+int main() {
+    Box a(5), b(7);
+    g_fail = true;
+    try {
+        b = a;
+    } catch (const std::bad_alloc&amp;) {
+        std::cout &lt;&lt; "빌리기 실패를 받았습니다" &lt;&lt; std::endl;
+    }
+    g_fail = false;
+    std::cout &lt;&lt; "실패 뒤 b = " &lt;&lt; b.get() &lt;&lt; std::endl;
+    b = a;
+    std::cout &lt;&lt; "다시 시도한 뒤 b = " &lt;&lt; b.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 빌리기 실패를 받았습니다
+// 실패 뒤 b = 7
+// 다시 시도한 뒤 b = 5</code></pre>
+<p>임시 객체 <code>tmp</code> 를 먼저 복사해 만들다 실패하면 <code>b</code> 는 건드려지지 않아 7 그대로이고, 성공하면 던지지 않는 <code>swap</code> 한 줄로 바꿔 끼웁니다. 강한 보장입니다. 아래 <code>Box::set</code> 의 세 구현과 짝을 짓자면, 위의 처음 판은 옛 것을 먼저 버리는 <code>set_basic</code> 의 모양(다만 이쪽은 상태 정리까지 빠져 기본 보장도 못 됩니다)이고 고친 판은 <code>set_strong</code> 입니다.</p>
+<p>말만으로는 단계의 차이가 와닿지 않으니 같은 일을 세 가지로 짜 보겠습니다. 정수 배열을 힙에 쥐는 작은 상자 <code>Box</code> 에 새 값 묶음을 통째로 넣는 함수 <code>set</code> 입니다. 값을 옮기는 도중 <code>pick</code> 이 정해 둔 번째에서 일부러 예외를 던지게 해서, 실패했을 때 상자가 어떻게 되는지 봅니다. <code>g_alive</code> 는 빌렸지만 아직 돌려주지 않은 덩어리의 수를 세는 카운터입니다. 전체를 먼저 싣습니다.</p>
+<pre><code id="c3"></code></pre>
+<p>읽는 순서입니다. <code>grab</code> 과 <code>drop</code> 이 빌리고 돌려주며 카운터를 올리고 내립니다. <code>Box(const Box&amp;) = delete</code> 는 상자를 복사하지 못하게 막은 것입니다(복사하면 두 상자가 한 덩어리를 쥐어 소멸자가 두 번 돌려주기 때문입니다. 5장 §6 의 3의 법칙에서 본 이유입니다). <code>main</code> 은 옛 내용 1 2 3 에 새 내용 7 8 9 10 을 넣다가 실패하는 경우를 만들고, 결과를 세 줄로 찍습니다. 이 프로그램의 구현 세 가지가 이 절의 주인공입니다.</p>
+<ul>
+<li><code>set_none</code>(처음 짠 것): 새 덩어리 <code>t</code> 를 빌리고, 값을 옮기고, 끝에서 옛 덩어리를 돌려줍니다. 가장 자연스러운 순서입니다.</li>
+<li><code>set_basic</code>: 옛 덩어리를 먼저 돌려주고 빈 상자로 만든 뒤 새로 빌립니다. 옮기다 실패하면 <code>catch (...)</code> 에서 <code>t</code> 를 돌려주고 <code>throw;</code> 로 예외를 다시 올립니다.</li>
+<li><code>set_strong</code>: 임시 상자 <code>tmp</code> 에 새 덩어리를 만들고 값을 옮깁니다. 다 끝난 뒤에야 <code>swap</code> 으로 <code>tmp</code> 와 본체를 맞바꿉니다. 5장 §5 의 copy-and-swap 입니다.</li>
+</ul>
+<p>직접 실패하는 자리를 바꿔 가며 어느 구현이 무엇을 남기는지 가려 봅니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 같은 set 의 세 구현은 실패했을 때 무엇을 남기나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>구현 <b>처음 짠 것</b>에서 실패하는 자리를 <b>0번 칸</b>으로 하고 끝난 뒤의 줄을 봅니다. 옛 값 1 2 3 은 그대로인데 <b>돌려주지 않은 덩어리가 하나 더 남아</b> 있습니다. 실패하는 자리를 3번 칸으로 바꿔도 같은지 봅니다.</li>
+      <li>구현 <b>기본 보장</b>으로 바꾸면 <b>새는 것은 0</b>이 되지만 상자는 <b>비어 있습니다</b>. 옛 값을 잃었습니다.</li>
+      <li>구현 <b>강한 보장</b>으로 바꾸면 <b>어느 칸에서 실패해도 옛 값이 그대로</b>이고 새는 것도 0 입니다. 마지막으로 <b>실패 없음</b>을 고르면 세 구현이 같은 결과를 내는 것을 확인합니다.</li>
+    </ol></div>
+  <p class="cap">구현</p>
+  <div class="libs" id="l3i"></div>
+  <p class="cap">실패하는 자리</p>
+  <div class="libs" id="l3f"></div>
+  <div id="e3cells" aria-live="polite"></div>
+  <div class="read" id="r3"></div>
+  <p class="where">세 구현과 실패하는 자리 다섯 가지(모두 15가지)를 실제로 번역·실행해 얻은 세 줄과, 화면의 모형이 같은 순서(빌리기, 옮기기, 돌려주기)를 따라가 센 값이 줄마다 같은지 비교합니다. 새 값은 네 개이고 옛 값은 세 개입니다.</p>
+</div>
+<p>실험에서 본 것입니다. 처음 짠 구현은 예외가 오르면 <code>t</code> 를 돌려줄 줄에 닿지 못해 덩어리가 샙니다. 기본 보장은 새는 것을 막았지만 옛 값을 먼저 버렸으므로 실패하면 값을 잃었습니다. 강한 보장은 모든 실패 위치에서 옛 값을 지켰습니다. 비결은 <b>실패할 수 있는 일을 모두 임시 상자에서 끝내고, 실패할 수 없는 한 줄(<code>swap</code>)로 바꿔 끼운 것</b>입니다. 임시 상자가 소멸자로 정리되므로 중간에 올라간 예외에도 새는 것이 없습니다(§3 의 스택 풀기 덕분입니다).</p>
+<p>그 한 줄이 정말 실패할 수 없는지는 컴파일러에게 물을 수 있습니다. <code>noexcept(식)</code> 은 그 식이 던질 수 없다고 선언되어 있는지를 번역할 때 알려 줍니다. 위 코드에서 <code>swap</code> 과 <code>size</code> 에는 <code>noexcept</code> 를 붙였고 새 덩어리를 빌리는 <code>grow</code> 에는 붙이지 않았습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+class Box {
+    int* p_ = nullptr;
+    int n_ = 0;
+public:
+    int size() const noexcept { return n_; }
+    void swap(Box&amp; o) noexcept { std::swap(p_, o.p_); std::swap(n_, o.n_); }
+    void grow(int n) { p_ = new int[n]; n_ = n; }   // new 는 실패하면 던질 수 있다
+};
+
+int main() {
+    Box a, b;
+    std::vector&lt;int&gt; v;
+    int i = 1, j = 2;
+    std::cout &lt;&lt; "noexcept(a.swap(b))      = " &lt;&lt; noexcept(a.swap(b)) &lt;&lt; std::endl;
+    std::cout &lt;&lt; "noexcept(a.size())       = " &lt;&lt; noexcept(a.size()) &lt;&lt; std::endl;
+    std::cout &lt;&lt; "noexcept(a.grow(4))      = " &lt;&lt; noexcept(a.grow(4)) &lt;&lt; std::endl;
+    std::cout &lt;&lt; "noexcept(v.size())       = " &lt;&lt; noexcept(v.size()) &lt;&lt; std::endl;
+    std::cout &lt;&lt; "noexcept(v.push_back(1)) = " &lt;&lt; noexcept(v.push_back(1)) &lt;&lt; std::endl;
+    std::cout &lt;&lt; "noexcept(v.at(0))        = " &lt;&lt; noexcept(v.at(0)) &lt;&lt; std::endl;
+    std::cout &lt;&lt; "noexcept(std::swap(i, j))= " &lt;&lt; noexcept(std::swap(i, j)) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// noexcept(a.swap(b))      = 1
+// noexcept(a.size())       = 1
+// noexcept(a.grow(4))      = 0
+// noexcept(v.size())       = 1
+// noexcept(v.push_back(1)) = 0
+// noexcept(v.at(0))        = 0
+// noexcept(std::swap(i, j))= 1</code></pre>
+<p><code>swap</code>·<code>size</code> 처럼 <code>noexcept</code> 로 선언된 것은 1(던지지 않는다고 약속됨), 새 덩어리를 빌리는 <code>grow</code> 와 벡터의 <code>push_back</code>·<code>at</code> 은 0(던질 수 있다)입니다. 정수끼리의 <code>std::swap</code> 이 1 인 것은 표준 라이브러리가 선언에 조건부 <code>noexcept</code> 를 적어 두었기 때문입니다. 이 환경의 표준 라이브러리 헤더에는 <code>noexcept(is_nothrow_move_constructible&lt;_Tp&gt;::value &amp;&amp; is_nothrow_move_assignable&lt;_Tp&gt;::value)</code> 라고 적혀 있고 <span class="chip">경험</span>, 정수는 둘 다 던지지 않으므로 1 입니다. 표준이 <code>swap</code> 을 이런 조건부 <code>noexcept</code> 로 선언하도록 정해 두었습니다 <span class="chip">약속</span>. <b>이 0 과 1 은 선언된 약속을 읽은 것이지 실제로 던지는지를 실행해 본 것이 아닙니다.</b> <span class="chip">약속</span> 던지지 않음 보장은 값싼 일(포인터·정수 맞바꾸기)에서만 지킬 수 있고, 강한 보장은 이 던지지 않는 한 줄 위에 세워집니다.</p>
+<p>어느 단계를 목표로 삼을까요. 가능한 가장 강한 보장을 문서로 약속하되 비용도 따집니다. 강한 보장은 임시 상자에 한 벌을 더 만드는 복사가 들어 있습니다(이 비용을 재지는 않았습니다). 표준 컨테이너가 안에서 이 약속을 활용하는 모습은 §7 에서 봅니다.</p>
+
+<h3>알고리즘 안의 람다가 던지면 — 12장 끝에서 미룬 이야기</h3>
+<p>12장 끝에서 「람다와 알고리즘이 던지는 예외」를 이 장으로 미루었습니다. <a href="./0013-cpp12-algorithms.html#sec5">비교 람다</a>나 <a href="./0013-cpp12-algorithms.html#sec3"><code>for_each</code> 의 람다</a>가 도중에 던지면 예외는 알고리즘을 그대로 빠져나가 바깥의 <code>catch</code> 로 갑니다. 알고리즘이 일을 하다 만 그릇은 어떤 상태일까요. 비교 람다에서 여섯 번째 비교에 던지게 해 보겠습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;numeric&gt;
+#include &lt;stdexcept&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v = {5, 3, 8, 1, 9, 2, 7};
+    int calls = 0;
+    try {
+        std::sort(v.begin(), v.end(), [&amp;](int a, int b) {
+            if (++calls == 6) throw std::runtime_error("비교 실패");
+            return a &lt; b;
+        });
+    } catch (const std::runtime_error&amp;) {
+        std::cout &lt;&lt; "sort 안의 람다가 던져 " &lt;&lt; calls &lt;&lt; "번째 비교에서 빠져나왔습니다" &lt;&lt; std::endl;
+    }
+    std::vector&lt;int&gt; s = v;
+    std::sort(s.begin(), s.end());
+    std::cout &lt;&lt; "크기 " &lt;&lt; v.size() &lt;&lt; ", 합 " &lt;&lt; std::accumulate(v.begin(), v.end(), 0)
+              &lt;&lt; ", 원소 집합이 처음과 같은가 " &lt;&lt; (s == std::vector&lt;int&gt;{1, 2, 3, 5, 7, 8, 9}) &lt;&lt; std::endl;
+
+    std::vector&lt;int&gt; w = {1, 2, 3, 4};
+    int sum = 0;
+    try {
+        std::for_each(w.begin(), w.end(), [&amp;](int x) {
+            if (x == 3) throw std::runtime_error("3 은 싫습니다");
+            sum += x;
+        });
+    } catch (const std::runtime_error&amp;) {
+        std::cout &lt;&lt; "for_each 가 3 에서 멈춤: 그때까지 더한 합 " &lt;&lt; sum &lt;&lt; ", 크기 " &lt;&lt; w.size() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// sort 안의 람다가 던져 6번째 비교에서 빠져나왔습니다
+// 크기 7, 합 35, 원소 집합이 처음과 같은가 1
+// for_each 가 3 에서 멈춤: 그때까지 더한 합 3, 크기 4</code></pre>
+<p><code>sort</code> 가 중간에 빠져나온 뒤 벡터는 크기 7, 합 35, 원소 집합도 처음과 같았습니다. 원소가 사라지지는 않았습니다. 다만 <b>어떤 순서로 남았는지는 지정되지 않은 값</b>이라 순서는 싣지 않았습니다(원소만 다 있다는 것도 이 실행의 결과입니다 <span class="chip">경험</span>). 즉 도중에 멈춘 알고리즘이 그릇에 남기는 것은 기본 보장 수준이고, 「실패하면 처음 그대로」인 강한 보장은 아닙니다. <code>for_each</code> 는 앞쪽 원소 1, 2 를 처리한 뒤 3 에서 멈췄고 그때까지의 합 3 은 남았습니다. 부작용이 이미 일어난 것입니다. 강한 보장이 필요하면 §4 의 방법처럼 임시 복사본에서 일을 끝낸 뒤 바꿔 끼웁니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>noexcept 와 예외를 쓸 때 — 던지지 않는다는 약속과 그 대가</h2>
+<div class="bridge">§4 에서 <code>swap</code> 에 <code>noexcept</code> 를 붙였습니다. 이 단어가 단순한 주석이 아니라면, 어기고 던지면 무슨 일이 생길까요. 그리고 모든 오류를 예외로 알려야 할까요.</div>
+
+<p><b class="term">noexcept</b>(함수 뒤에 붙여 「이 함수는 예외를 밖으로 내보내지 않는다」고 선언하는 지정자)를 붙인 함수 안에서 예외가 함수 밖으로 나가려 하면, 받는 곳을 찾는 일 없이 <code>std::terminate</code>(프로그램을 즉시 끝내는 표준 함수)가 불립니다. <span class="chip">약속</span> 받는 곳이 아무 데도 없는 예외도 마찬가지입니다. 소멸자는 따로 적지 않아도 기본이 <code>noexcept</code> 라서, 소멸자에서 던져도 같은 일이 생깁니다 <span class="chip">약속</span>. 이 세 경우와 정상 경우를 나란히 실행해 봅니다. 아래 실험의 첫 프로그램은 대조용입니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 던졌는데 받는 곳이 없거나 noexcept 이면 어떻게 끝나나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>noexcept 없는 함수</b>를 고릅니다. 던진 예외를 <code>main</code> 이 받고 <b>「이어서 실행」까지 찍히며 정상 종료</b>합니다. 이것이 기준선입니다.</li>
+      <li><b>noexcept 함수 안에서 던진다</b>를 고릅니다. 컴파일 때 경고가 나는 것, 실행하면 <b>「받았습니다」가 찍히지 않고 비정상 종료</b>하는 것, 그리고 지역 객체의 소멸 줄이 있는지 봅니다.</li>
+      <li><b>아무도 받지 않는다</b>와 <b>소멸자 안에서 던진다</b>도 고릅니다. 종료의 모양이 같은지, 어느 줄까지 찍히고 끝났는지 확인합니다.</li>
+    </ol></div>
+  <div class="libs" id="l4c"></div>
+  <div class="read" id="r4"></div>
+  <p class="where">네 프로그램을 실제로 번역·실행한 결과이고, 「종료하는가」는 모형이 규칙(noexcept 밖으로 나가려는 예외·받는 곳 없는 예외·소멸자에서 나가려는 예외는 종료)으로 예상한 값과 비교합니다. 종료 전에 소멸자가 불리는지와 표준 오류의 글은 구현이 정하는 것이라 이 환경의 결과일 뿐입니다 <span class="chip">경험</span>.</p>
+</div>
+<p>실험에서 본 것입니다. 약속된 것은 「<code>std::terminate</code> 가 불려 끝난다」까지이고, 끝나기 전에 지역 객체를 정리하는지는 표준이 구현에 맡겼습니다. 이 환경에서는 정리 없이 끝났으므로, 그 소멸자가 하려던 일(파일 닫기, 칸 돌려주기)은 일어나지 않았다고 봐야 합니다. 이 결과를 다른 환경에서도 같다고 믿으면 안 됩니다. <code>noexcept</code> 는 던지지 않는다는 <b>약속</b>이어서, 어기면 오류를 받을 기회조차 주지 않고 프로그램을 끝냅니다. 그래서 정말 던질 수 없는 함수(맞바꾸기, 크기 읽기, 이동 연산, 소멸자)에만 붙입니다.</p>
+
+<h3>예외로 알릴까, 값으로 돌려줄까</h3>
+<p>예외는 무시할 수 없고 정상 흐름에서 오류 처리를 떼어 냅니다. 값을 돌려주는 방식에는 §1 의 빈틈(정상 값과 겹침, 검사를 빠뜨림)이 있습니다. 그렇다고 모든 일을 예외로 알리면 흔한 결과까지 <code>try</code> 로 감싸야 합니다. 관례의 기준은 이렇습니다 <span class="chip">관례</span>.</p>
+<ul>
+<li><b>예외로 알립니다</b>: 호출한 쪽이 그 일을 못 하게 되는 드문 실패(파일이 없다, 인자가 잘못됐다, 칸을 빌릴 수 없다). 반환값이 없는 생성자의 실패도 예외로만 알릴 수 있습니다.</li>
+<li><b>값으로 돌려줍니다</b>: 흔하고 예상한 결과(찾았는데 없다). 값이 있을 수도 없을 수도 있는 상자 <code>std::optional</code>(C++17)로 돌려주면 「없음」이 정상 값과 섞이지 않고 호출한 쪽이 검사해야만 값을 꺼낼 수 있습니다.</li>
+</ul>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;optional&gt;
+#include &lt;vector&gt;
+
+std::optional&lt;int&gt; first_even(const std::vector&lt;int&gt;&amp; v) {
+    for (int x : v)
+        if (x % 2 == 0) return x;
+    return std::nullopt;   // 없다는 것도 흔한 정상 결과
+}
+
+int main() {
+    std::vector&lt;int&gt; a = {3, 7, 8, 5};
+    std::vector&lt;int&gt; b = {3, 7, 5};
+    for (const std::vector&lt;int&gt;* v : {&amp;a, &amp;b}) {
+        std::optional&lt;int&gt; r = first_even(*v);
+        if (r) std::cout &lt;&lt; "짝수 " &lt;&lt; *r &lt;&lt; std::endl;
+        else std::cout &lt;&lt; "짝수 없음" &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 짝수 8
+// 짝수 없음</code></pre>
+<p>첫 벡터에서는 8 이 짝수로 찾아졌고, 둘째 벡터에는 짝수가 없는 것이 오류가 아니라 정상 결과 「없음」으로 돌아왔습니다. 11장 §5 의 <code>map::find</code> 가 <code>end()</code> 를 돌려주던 것도 같은 생각입니다. 예외가 반환값보다 느린지는 이 장에서 재지 않았으므로 빠르다거나 느리다고 적지 않습니다. 이 장의 기준은 속도가 아니라 「그 실패가 정상 흐름인가」입니다.</p>
+</section>
+<section id="sec6">
+<h2><span class="no">6</span>심화 · RAII — 정리를 소멸자에게 맡기면 예외가 어디서 튀어도 새지 않습니다</h2>
+<div class="bridge">§4 의 <code>set_none</code> 은 <code>t</code> 를 돌려줄 줄에 닿지 못해 샜고, §3 의 생성자에서 던지는 경우에도 날 포인터를 정리해 줄 곳이 없었습니다. 2장에서 손으로 짝을 맞춰 쓰던 <code>new</code>·<code>delete</code> 가 예외 앞에서 어떻게 되는지부터 봅니다.</div>
+
+<p>2장 §4 에서 <code>delete</code> 를 빠뜨리면 칸이 새는 것을 <code>leaks</code> 로 확인했습니다. 이번에는 <code>delete[]</code> 를 <b>빠뜨리지 않았는데도</b> 새는 경우입니다. 빌린 칸과 돌려주는 줄 사이에 예외가 끼어듭니다. 이 절의 새는지 여부는 새니타이저 없이 번역해 macOS 의 <code>leaks</code> 도구로 확인했습니다(새니타이저를 켜면 이 환경에서는 누수 검출이 지원되지 않아서 앞 장들과 같은 방식입니다).</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int g_alive = 0;   // 빌려 와 아직 돌려주지 않은 덩어리의 수
+
+void risky(int fail) {
+    if (fail) throw std::runtime_error("작업 실패");
+}
+
+void raw(int fail) {
+    int* p = new int[4];
+    ++g_alive;
+    risky(fail);
+    delete[] p;
+    --g_alive;
+}
+
+int main() {
+    try {
+        raw(1);
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "돌려주지 않은 덩어리 " &lt;&lt; g_alive &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 받음: 작업 실패
+// 돌려주지 않은 덩어리 1
+// leaks --atExit 보고: Process …: 1 leak for 32 total leaked bytes.</code></pre>
+<p>코드는 <code>new</code> 와 <code>delete[]</code> 의 짝이 맞습니다. 그런데 사이의 <code>risky</code> 가 던지면 <code>delete[]</code> 줄에 닿지 못해 칸이 샙니다. 프로그램 안의 카운터도 1 이고, <code>leaks</code> 도 새는 덩어리 한 개를 보고했습니다(바이트 수는 이 환경의 할당기가 정한 값입니다) <span class="chip">경험</span>. 이것을 막으려면 <code>try</code>·<code>catch (...)</code> 로 감싸 <code>delete[]</code> 를 한 번 더 써야 하고, 그러면 길마다 정리 코드가 늘어납니다. 파이썬은 이 자리에 <code>finally</code> 나 <code>with</code> 를 썼습니다.</p>
+<p>C++ 의 답은 §3 에서 이미 본 사실에 있습니다. <b>스택 풀기는 예외가 어디서 튀든(받는 곳이 있다면) 지나가는 영역의 지역 객체 소멸자를 부릅니다.</b> 그렇다면 정리할 일(칸 돌려주기)을 지역 객체의 소멸자에 맡기면, 어떤 길로 함수를 나가도 정리가 일어납니다. 단 「받는 곳이 있을 때」라는 조건이 붙는다는 것은 아래에서 따로 확인합니다. 이 관용구를 <b class="term">RAII</b>(Resource Acquisition Is Initialization, 자원을 얻는 일을 객체의 초기화(생성자)에 두고 돌려주는 일을 소멸자에 두는 방식)라 부릅니다. 파이썬의 <code>with</code> 가 진입 때 <code>__enter__</code>, 나갈 때 <code>__exit__</code> 를 부르는 것과 같은 생각을, 별도 문법 없이 소멸자 하나로 얻습니다. 직접 만든 가드 클래스로 해 보겠습니다. (표준에는 같은 일을 하는 <code>unique_ptr</code> 이 있고 14장에서 정식으로 배웁니다. 지금은 원리를 보기 위해 손으로 만듭니다.)</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int g_alive = 0;   // 빌려 와 아직 돌려주지 않은 덩어리의 수
+
+void risky(int fail) {
+    if (fail) throw std::runtime_error("작업 실패");
+}
+
+class IntBuf {
+    int* p_;
+public:
+    IntBuf(int n) : p_(new int[n]) { ++g_alive; }
+    ~IntBuf() { delete[] p_; --g_alive; }
+    IntBuf(const IntBuf&amp;) = delete;
+    IntBuf&amp; operator=(const IntBuf&amp;) = delete;
+    int* get() { return p_; }
+};
+
+void guarded(int fail) {
+    IntBuf b(4);
+    risky(fail);
+}
+
+int main() {
+    try {
+        guarded(1);
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "돌려주지 않은 덩어리 " &lt;&lt; g_alive &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 받음: 작업 실패
+// 돌려주지 않은 덩어리 0
+// leaks --atExit 보고: Process …: 0 leaks for 0 total leaked bytes.</code></pre>
+<p><code>IntBuf</code> 는 생성자에서 칸을 빌리고 소멸자에서 돌려줍니다. 복사를 막은 것은 복사본이 같은 칸을 쥐어 소멸자가 두 번 돌려주는 사고를 막기 위해서입니다. <code>guarded</code> 안의 <code>risky</code> 가 똑같이 던졌지만, 스택 풀기가 <code>b</code> 의 소멸자를 불러 카운터도 <code>leaks</code> 도 0 입니다. 정리 코드를 한 줄도 쓰지 않았습니다. 네 가지 조합을 모두 돌려 봅니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 날 포인터와 가드 클래스, 예외가 있을 때와 없을 때</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>날 포인터 + 예외 없이 끝남</b>을 고르면 <b>돌려주지 않은 덩어리가 0</b>입니다. 짝이 맞으면 문제가 없습니다.</li>
+      <li><b>날 포인터 + 예외를 던짐</b>으로 바꾸면 <b>덩어리 1 이 남고 leaks 도 1 개</b>를 보고합니다.</li>
+      <li><b>가드 클래스</b>를 두 경우 모두 고릅니다. <b>예외를 던져도 0</b>이고 leaks 도 0 개입니다.</li>
+    </ol></div>
+  <p class="cap">실행한 프로그램 전체</p>
+  <pre><code id="c5"></code></pre>
+  <div class="libs" id="l5w"></div>
+  <div class="libs" id="l5f"></div>
+  <div class="read" id="r5"></div>
+  <p class="where">네 조합을 실제로 번역·실행한 출력과, 화면의 모형이 센 돌려주지 않은 덩어리 수가 같은지 비교합니다. <code>leaks</code> 의 보고는 새니타이저 없이 번역한 같은 프로그램에서 얻었고 이 환경의 결과입니다.</p>
+</div>
+<p>실험에서 본 것입니다. 이 실험의 모든 예외는 <code>main</code> 에서 받아졌습니다. 새는 경우는 「날 포인터와 예외가 함께 있을 때」 하나뿐이었습니다. 정리를 소멸자에 맡기면 정상 종료·<code>return</code>·받아 주는 곳이 있는 예외 중 어느 길로 나가도 정리가 일어납니다. 그래서 C++ 에는 <code>finally</code> 가 필요 없었습니다. 규칙은 하나로 줄어듭니다. <b>자원(힙 칸·파일·잠금)은 날 포인터로 쥐지 말고, 소멸자가 정리하는 객체에 담습니다</b> <span class="chip">관례</span>. §4 의 <code>set_strong</code> 에서 임시 상자 <code>tmp</code> 가 새는 것을 막아 준 것도 같은 원리였습니다.</p>
+
+<h3>받는 곳이 없으면 이 보장도 없습니다</h3>
+<p>§3 의 실험 2 와 §5 에서 받는 곳이 없는 예외는 지역 객체를 정리하지 않고 끝났습니다. 그렇다면 소멸자에 정리를 맡긴 가드도 이 경우에는 소용이 없을까요. 같은 가드 클래스(정리할 때 글을 찍게 했습니다)에서 <code>main</code> 에 <code>catch</code> 가 없는 경우와 있는 경우를 나란히 돌립니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+class IntBuf {
+    int* p_;
+public:
+    IntBuf(int n) : p_(new int[n]) {}
+    ~IntBuf() {
+        delete[] p_;
+        std::cout &lt;&lt; "  IntBuf 소멸(칸을 돌려줌)" &lt;&lt; std::endl;
+    }
+    IntBuf(const IntBuf&amp;) = delete;
+    IntBuf&amp; operator=(const IntBuf&amp;) = delete;
+};
+
+void guarded() {
+    IntBuf b(4);
+    throw std::runtime_error("작업 실패");
+}
+
+int main() {
+    guarded();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+
+// 이어서 프로그램이 비정상 종료합니다(SIGABRT). 표준 오류 첫 줄:
+// libc++abi: terminating due to uncaught exception of type std::runtime_error: 작업 실패</code></pre>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+class IntBuf {
+    int* p_;
+public:
+    IntBuf(int n) : p_(new int[n]) {}
+    ~IntBuf() {
+        delete[] p_;
+        std::cout &lt;&lt; "  IntBuf 소멸(칸을 돌려줌)" &lt;&lt; std::endl;
+    }
+    IntBuf(const IntBuf&amp;) = delete;
+    IntBuf&amp; operator=(const IntBuf&amp;) = delete;
+};
+
+void guarded() {
+    IntBuf b(4);
+    throw std::runtime_error("작업 실패");
+}
+
+int main() {
+    try {
+        guarded();
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+//   IntBuf 소멸(칸을 돌려줌)
+// 받음: 작업 실패</code></pre>
+<p>받는 곳이 없을 때는 「IntBuf 소멸」 줄이 한 줄도 찍히지 않고 종료했고(표준은 이때 풀기를 할지 구현에 맡겼으며, 이 환경에서는 하지 않았습니다 <span class="chip">경험</span>), <code>main</code> 에 <code>catch</code> 를 두면 소멸자가 돌았습니다. 프로세스가 끝나면 운영체제가 메모리는 거둬 가지만, 소멸자가 하던 파일 비우기·잠금 풀기 같은 정리는 일어나지 않을 수 있습니다(이 환경에서 파일과 잠금으로 재 본 것은 아니므로 단정하지 않습니다). 그래서 <code>main</code> 의 바깥에 마지막 <code>catch</code> 를 두어 받아 주는 것이 정리를 지키는 방법입니다 <span class="chip">관례</span>.</p>
+
+<h3>멤버를 차례로 빌리다 둘째가 실패하면</h3>
+<p>§3 에서 「만든 멤버만 소멸한다」고 했습니다. 날 포인터 멤버는 어떨까요. 생성자에서 칸 둘을 차례로 빌리다 둘째가 실패하게 해 보면, 소멸하는 것은 <b>포인터라는 멤버</b>일 뿐 그 포인터가 가리키는 칸이 아닙니다. 새니타이저 없이 번역해 <code>leaks</code> 로 봅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int* grab(int n, bool fail) {
+    if (fail) throw std::runtime_error("빌리기 실패");
+    return new int[n];
+}
+
+class Two {
+    int* p1_;
+    int* p2_;
+public:
+    Two(bool failSecond) : p1_(grab(4, false)), p2_(grab(4, failSecond)) {}
+    ~Two() { delete[] p1_; delete[] p2_; }
+};
+
+int main() {
+    try {
+        Two t(true);
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 받음: 빌리기 실패
+// leaks --atExit 보고: Process …: 1 leak for 32 total leaked bytes.</code></pre>
+<p>첫째 칸이 샜습니다. <code>Two</code> 의 생성자는 끝까지 가지 못했으니 <code>Two</code> 의 소멸자(<code>delete[]</code> 둘)는 불리지 않았습니다. 멤버를 가드 클래스로 바꾸면 이미 만들어진 첫째 멤버의 소멸자가 §3 의 규칙대로 돌아 칸을 돌려줍니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int* grab(int n, bool fail) {
+    if (fail) throw std::runtime_error("빌리기 실패");
+    return new int[n];
+}
+
+class IntBuf {
+    int* p_;
+public:
+    IntBuf(int n, bool fail) : p_(grab(n, fail)) {}
+    ~IntBuf() { delete[] p_; }
+    IntBuf(const IntBuf&amp;) = delete;
+    IntBuf&amp; operator=(const IntBuf&amp;) = delete;
+};
+
+class Two {
+    IntBuf a_;
+    IntBuf b_;
+public:
+    Two(bool failSecond) : a_(4, false), b_(4, failSecond) {}
+};
+
+int main() {
+    try {
+        Two t(true);
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 받음: 빌리기 실패
+// leaks --atExit 보고: Process …: 0 leaks for 0 total leaked bytes.</code></pre>
+<p><code>Two</code> 에는 소멸자도, 정리 코드도 한 줄 없습니다. 만든 멤버는 소멸한다는 §3 의 규칙이 가드 위에서 정리가 됩니다. §4 의 <code>set_basic</code> 에서 손으로 쓴 <code>catch (...) { drop(t); throw; }</code> 도 가드로 바꿀 수 있습니다. 덩어리를 쥐는 <code>Hold</code> 가 소멸하며 돌려주니 <code>catch</code> 가 사라집니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+int g_alive = 0;
+
+int pick(int v, int i, int failAt) {
+    if (i == failAt) throw std::runtime_error("옮기기 실패");
+    return v;
+}
+
+int* grab(int n) { int* t = new int[n]; ++g_alive; return t; }
+void drop(int* t) { if (t) { delete[] t; --g_alive; } }
+
+struct Hold {                       // 덩어리를 쥐고 있다가 소멸할 때 돌려주는 가드
+    int* p;
+    Hold(int n) : p(grab(n)) {}
+    ~Hold() { drop(p); }
+    Hold(const Hold&amp;) = delete;
+    Hold&amp; operator=(const Hold&amp;) = delete;
+};
+
+class Box {
+    int* p_ = nullptr;
+    int n_ = 0;
+public:
+    ~Box() { drop(p_); }
+    int size() const { return n_; }
+    void set_basic(const std::vector&lt;int&gt;&amp; src, int failAt) {
+        int n = static_cast&lt;int&gt;(src.size());
+        drop(p_);
+        p_ = nullptr;
+        n_ = 0;
+        Hold h(n);
+        for (int i = 0; i &lt; n; ++i) h.p[i] = pick(src[i], i, failAt);
+        p_ = h.p;                   // 끝까지 갔을 때만 넘겨받는다
+        n_ = n;
+        h.p = nullptr;
+    }
+};
+
+int main() {
+    Box b;
+    try {
+        b.set_basic({7, 8, 9, 10}, 1);
+    } catch (const std::exception&amp;) {
+        std::cout &lt;&lt; "예외를 받았습니다" &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "크기 " &lt;&lt; b.size() &lt;&lt; ", 돌려주지 않은 덩어리 " &lt;&lt; g_alive &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 예외를 받았습니다
+// 크기 0, 돌려주지 않은 덩어리 0</code></pre>
+<p>실패하면 상자는 빈 채로 남지만(기본 보장) 돌려주지 않은 덩어리는 0 입니다. 성공했을 때는 <code>h.p = nullptr</code> 로 <code>Hold</code> 가 쥔 것을 놓아 두 번 돌려주는 일을 막았습니다.</p>
+
+<h3>정리 자체가 실패할 수 있다면</h3>
+<p>파일 닫기·버퍼 비우기처럼 정리가 실패할 수 있는 자원은 어떻게 할까요. §5 에서 소멸자가 던지면 <code>std::terminate</code> 였으니 소멸자 안에서 던질 수는 없습니다. 관례는 <b>실패를 알려야 하는 정리를 따로 <code>close()</code> 같은 함수로 빼서 먼저 부르게 하고</b>(거기서는 던질 수 있습니다), 소멸자는 아직 안 닫혔을 때만 조용히 시도하는 것입니다 <span class="chip">관례</span>.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+class Out {
+    bool open_ = true;
+    bool failClose_;
+public:
+    Out(bool failClose) : failClose_(failClose) {}
+    void close() {                       // 실패를 알려야 하는 정리: 따로 불러서 던질 수 있게 한다
+        if (!open_) return;
+        open_ = false;
+        if (failClose_) throw std::runtime_error("닫기 실패");
+        std::cout &lt;&lt; "  닫음" &lt;&lt; std::endl;
+    }
+    ~Out() {                             // 아직 안 닫혔으면 조용히 시도만 한다
+        if (open_) {
+            try {
+                close();
+            } catch (...) {
+                std::cout &lt;&lt; "  ~Out: 닫기에 실패했지만 알릴 길이 없어 삼킵니다" &lt;&lt; std::endl;
+            }
+        }
+    }
+};
+
+int main() {
+    try {
+        Out a(true);
+        a.close();
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "close() 의 실패를 받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    {
+        Out b(true);
+    }
+    std::cout &lt;&lt; "여기까지 정상" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// close() 의 실패를 받음: 닫기 실패
+//   ~Out: 닫기에 실패했지만 알릴 길이 없어 삼킵니다
+// 여기까지 정상</code></pre>
+<p>첫 번째 객체는 <code>close()</code> 를 직접 불러 실패를 <code>catch</code> 로 받았습니다. 두 번째는 닫지 않고 끝나서 소멸자가 시도했는데, 실패해도 알릴 길이 없어 삼켰습니다. 그래서 실패를 알아야 하는 쪽은 <code>close()</code> 를 먼저 불러야 합니다. 파이썬은 사정이 다릅니다. <code>with</code> 를 나가며 <code>__exit__</code> 안에서 예외가 나면(<a href="../../pylab/labs/0006-py05-modern-python.html#sec5">파이썬 5장 §5</a> 의 <code>with</code>) 그 예외가 그냥 올라가 바깥 <code>except</code> 가 받습니다. 직접 돌려 보니 본문의 <code>ValueError</code> 가 있었는데도 바깥은 <code>OSError</code> 를 받았고 앞의 예외는 <code>__context__</code> 로 붙어 있었습니다. 파이썬은 이것이 가능하지만 C++ 소멸자는 다른 예외가 이미 올라가는 중에 던지면 종료이므로 같은 방식을 쓸 수 없습니다.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>심화 · noexcept 와 이동 — 벡터가 복사와 이동 중 하나를 고르는 까닭</h2>
+<div class="bridge">11장 §2 에서 「이동은 원본을 비우니 실패하면 되돌릴 수 없어서, 벡터는 이동 생성자에 <code>noexcept</code> 가 붙은 것이 있을 때만 이동을 고른다」고 했고, 그 이유 중 「실패는 예외」라는 부분은 13장으로 미루었습니다. 이제 실제로 실패를 일으켜 확인합니다.</div>
+
+<p>벡터는 칸이 차서 더 넣을 수 없을 때 더 큰 새 덩어리를 마련하고 옛 원소를 새 덩어리로 옮깁니다. 이 옮기는 도중 어느 원소에서 실패(예외)할 수 있습니다. 벡터의 <code>push_back</code> 은 <b>실패하면 벡터가 호출 전과 똑같아야 한다</b>(강한 보장)고 약속합니다. 단 원소 타입이 복사할 수 있거나 이동이 <code>noexcept</code> 일 때에 한합니다 <span class="chip">약속</span>. 옛 덩어리를 그대로 보존하면 지킬 수 있고, 그러려면 옮기는 방식이 중요합니다.</p>
+<ul>
+<li><b>복사</b>는 원본을 건드리지 않습니다. 중간에 실패해도 옛 덩어리는 온전해서 새 덩어리를 버리면 끝입니다.</li>
+<li><b>이동</b>은 원본에서 칸을 훔쳐 와 원본을 비웁니다. 중간에 실패하면 이미 옮긴 원소는 옛 덩어리에서 비어 버려 되돌릴 수 없습니다.</li>
+</ul>
+<p>그래서 벡터는 「이동이 실패하지 않는다고 <code>noexcept</code> 로 표시된 경우에만」 이동하고, 그렇지 않고 복사도 되는 타입이면 안전한 복사를 고릅니다(표준 라이브러리의 <code>std::move_if_noexcept</code> 가 이 선택을 합니다) <span class="chip">약속</span>. 세 번 확인합니다. 클래스 <code>Tr</code> 은 11장의 것과 같은 모양이고, 복사할 때마다 허용 횟수를 하나씩 줄여 0 이 되는 순간 예외를 던지게 해 두었습니다. 벡터에 4개를 넣고(용량도 4), 5번째를 <code>push_back</code> 해 재할당을 일으킵니다. 첫째는 이동 생성자에 <code>noexcept</code> 가 <b>없는</b> 경우입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+struct Tr {
+    int id;
+    static int budget;   // 0 보다 크면 복사할 때마다 하나씩 줄고, 0 이 되는 복사는 실패한다
+    Tr(int i) : id(i) {}
+    Tr(const Tr&amp; o) : id(o.id) {
+        if (budget &gt; 0 &amp;&amp; --budget == 0) throw std::runtime_error("복사 실패");
+    }
+    Tr(Tr&amp;&amp; o) : id(o.id) { o.id = -1; }
+};
+int Tr::budget = 0;
+
+int main() {
+    std::vector&lt;Tr&gt; v;
+    v.reserve(4);
+    for (int i = 1; i &lt;= 4; ++i) v.emplace_back(i);
+    std::cout &lt;&lt; "이동 생성자가 던지지 않는다고 표시됨: " &lt;&lt; std::is_nothrow_move_constructible_v&lt;Tr&gt; &lt;&lt; std::endl;
+    Tr::budget = 3;
+    try {
+        v.push_back(Tr(5));
+        std::cout &lt;&lt; "push_back 성공" &lt;&lt; std::endl;
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "크기 " &lt;&lt; v.size() &lt;&lt; ", 번호:";
+    for (const Tr&amp; t : v) std::cout &lt;&lt; " " &lt;&lt; t.id;
+    std::cout &lt;&lt; ", 남은 복사 허용 " &lt;&lt; Tr::budget &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 이동 생성자가 던지지 않는다고 표시됨: 0
+// 받음: 복사 실패
+// 크기 4, 번호: 1 2 3 4, 남은 복사 허용 0</code></pre>
+<p>첫 줄의 0 은 <code>std::is_nothrow_move_constructible_v</code> 가 「이동이 던지지 않는다고 표시되지 않았다」고 답한 것입니다. 벡터는 복사를 골랐고, 옛 원소를 새 덩어리로 복사하다 세 번째 복사에서 예외가 났습니다. 받은 뒤 벡터를 보니 크기 4, 번호 1 2 3 4 로 <b>옛 모습 그대로</b>입니다. 남은 복사 허용이 0 이라 복사가 실제로 세 번 시도된 것도 알 수 있습니다(11장에서 본 「noexcept 가 없으면 재할당이 복사로 바뀐다」의 실제 모습입니다). 둘째는 같은 클래스에 <code>noexcept</code> 만 붙인 경우입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+struct Tr {
+    int id;
+    static int budget;   // 0 보다 크면 복사할 때마다 하나씩 줄고, 0 이 되는 복사는 실패한다
+    Tr(int i) : id(i) {}
+    Tr(const Tr&amp; o) : id(o.id) {
+        if (budget &gt; 0 &amp;&amp; --budget == 0) throw std::runtime_error("복사 실패");
+    }
+    Tr(Tr&amp;&amp; o) noexcept : id(o.id) { o.id = -1; }
+};
+int Tr::budget = 0;
+
+int main() {
+    std::vector&lt;Tr&gt; v;
+    v.reserve(4);
+    for (int i = 1; i &lt;= 4; ++i) v.emplace_back(i);
+    std::cout &lt;&lt; "이동 생성자가 던지지 않는다고 표시됨: " &lt;&lt; std::is_nothrow_move_constructible_v&lt;Tr&gt; &lt;&lt; std::endl;
+    Tr::budget = 3;
+    try {
+        v.push_back(Tr(5));
+        std::cout &lt;&lt; "push_back 성공" &lt;&lt; std::endl;
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "크기 " &lt;&lt; v.size() &lt;&lt; ", 번호:";
+    for (const Tr&amp; t : v) std::cout &lt;&lt; " " &lt;&lt; t.id;
+    std::cout &lt;&lt; ", 남은 복사 허용 " &lt;&lt; Tr::budget &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 이동 생성자가 던지지 않는다고 표시됨: 1
+// push_back 성공
+// 크기 5, 번호: 1 2 3 4 5, 남은 복사 허용 3</code></pre>
+<p>이번에는 이동을 골라 복사가 한 번도 일어나지 않았습니다(남은 복사 허용 3 이 그대로입니다). 재할당이 성공해 크기 5 가 되었습니다. 이동은 포인터만 훔치므로 원소가 큰 타입일수록 복사보다 유리하다는 11장의 결론이 이 선택에서 나옵니다. 그렇다면 「<code>noexcept</code> 라고 쓰기만 하면 되는 것」일까요. 셋째가 그 반대입니다. <code>noexcept</code> 라고 표시했는데 이동 중 실제로 던지게 합니다(3번째 이동에서).</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+struct Tr {
+    int id;
+    static int budget;   // 0 보다 크면 복사할 때마다 하나씩 줄고, 0 이 되는 복사는 실패한다
+    Tr(int i) : id(i) {}
+    Tr(const Tr&amp; o) : id(o.id) {
+        if (budget &gt; 0 &amp;&amp; --budget == 0) throw std::runtime_error("복사 실패");
+    }
+    Tr(Tr&amp;&amp; o) noexcept : id(o.id) {
+        o.id = -1;
+        if (id == 3) throw std::runtime_error("이동 실패");
+    }
+};
+int Tr::budget = 0;
+
+int main() {
+    std::vector&lt;Tr&gt; v;
+    v.reserve(4);
+    for (int i = 1; i &lt;= 4; ++i) v.emplace_back(i);
+    std::cout &lt;&lt; "이동 생성자가 던지지 않는다고 표시됨: " &lt;&lt; std::is_nothrow_move_constructible_v&lt;Tr&gt; &lt;&lt; std::endl;
+    Tr::budget = 3;
+    try {
+        v.push_back(Tr(5));
+        std::cout &lt;&lt; "push_back 성공" &lt;&lt; std::endl;
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; "받음: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "크기 " &lt;&lt; v.size() &lt;&lt; ", 번호:";
+    for (const Tr&amp; t : v) std::cout &lt;&lt; " " &lt;&lt; t.id;
+    std::cout &lt;&lt; ", 남은 복사 허용 " &lt;&lt; Tr::budget &lt;&lt; std::endl;
+    return 0;
+}
+// warning: 'Tr' has a non-throwing exception specification but can still throw [-Wexceptions]
+// 출력(Apple clang 21 · arm64 · libc++):
+// 이동 생성자가 던지지 않는다고 표시됨: 1
+// 이어서 프로그램이 비정상 종료합니다(SIGABRT). 표준 오류 첫 줄:
+// libc++abi: terminating due to uncaught exception of type std::runtime_error: 이동 실패</code></pre>
+<p>벡터는 표시를 믿고 이동을 골랐는데 이동이 던지자 <code>noexcept</code> 를 어긴 것이므로 §5 의 규칙대로 <code>std::terminate</code> 로 끝났습니다. 「크기 …」 줄은 찍히지 못했습니다. 정리하면, 이동 생성자에는 <b>정말로 던질 수 없을 때만</b> <code>noexcept</code> 를 붙입니다. 붙이면 벡터가 이동으로 빨라지고, 붙이지 않으면 복사 가능한 타입은 안전한 복사로 돌아갑니다. 거짓으로 붙이면 받을 기회 없이 프로그램이 끝납니다. 복사가 아예 안 되는 타입은 어떨까요. 위의 약속에 단서를 달아 둔 까닭이 여기에 있습니다. 복사 생성자를 지운 타입이 <code>noexcept</code> 없는 이동만 가졌다면 벡터에게 복사라는 선택지가 없습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+struct Mo {
+    int id;
+    static int moves;
+    Mo(int i) : id(i) {}
+    Mo(const Mo&amp;) = delete;
+    Mo(Mo&amp;&amp; o) : id(o.id) { ++moves; o.id = -1; }   // noexcept 를 적지 않았다
+};
+int Mo::moves = 0;
+
+int main() {
+    std::vector&lt;Mo&gt; v;
+    v.reserve(4);
+    for (int i = 1; i &lt;= 4; ++i) v.emplace_back(i);
+    std::cout &lt;&lt; "복사 가능: " &lt;&lt; std::is_copy_constructible_v&lt;Mo&gt;
+              &lt;&lt; ", 이동이 던지지 않는다고 표시됨: " &lt;&lt; std::is_nothrow_move_constructible_v&lt;Mo&gt; &lt;&lt; std::endl;
+    Mo::moves = 0;
+    v.push_back(Mo(5));
+    std::cout &lt;&lt; "크기 " &lt;&lt; v.size() &lt;&lt; ", 이동 생성자가 불린 횟수 " &lt;&lt; Mo::moves &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 복사 가능: 0, 이동이 던지지 않는다고 표시됨: 0
+// 크기 5, 이동 생성자가 불린 횟수 5</code></pre>
+<p>복사는 불가능(0)하고 이동은 던지지 않는다고 표시되지 않았는데도(0), 벡터는 이동을 썼습니다(5번: 새 원소와 옛 원소 넷). 다른 길이 없기 때문입니다. 이 경우 재할당 도중 이동이 던지면 옛 덩어리는 이미 일부가 비었으므로 호출 전과 똑같다는 강한 보장은 지켜지지 않습니다(그때 원소들이 어떤 상태인지는 지정되지 않았으므로 싣지 않습니다) <span class="chip">약속</span>. 그래서 이동 연산을 <code>noexcept</code> 로 만들 수 있게 짜는 일이 더 중요해집니다.</p>
+<p>소멸자와 <code>swap</code> 에도 <code>noexcept</code> 를 붙이는 것이 관례입니다 <span class="chip">관례</span>.</p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>정리와 연습</h2>
+<div class="bridge">이 장의 실험은 모두 「일부러 실패시키고 무엇이 남는지 본」 것이었습니다. 한 장으로 줄여 두고 연습으로 넘어갑니다.</div>
+
+<div class="tbwrap"><table>
+<tr><th class="l">알아 둘 것</th><th class="l">한 줄</th></tr>
+<tr><td class="l">throw · try · catch</td><td class="l">던지면 그 자리 나머지를 건너뛰고 가장 가까운 알맞은 <code>catch</code> 로 갑니다. 받은 뒤 흐름은 이어집니다</td></tr>
+<tr><td class="l">catch 의 순서와 타입</td><td class="l">위에서부터 첫 일치. 좁은 것을 위에. 던질 때 값, 받을 때 <code>const</code> 참조. 표준 계통의 타입만 던집니다</td></tr>
+<tr><td class="l">스택 풀기</td><td class="l">올라가는 길의 지역 객체가 만든 순서의 반대로 소멸합니다. 받는 곳 아래의 상자는 그대로입니다</td></tr>
+<tr><td class="l">생성자에서 던질 때</td><td class="l">만든 멤버만 소멸하고 객체 자신의 소멸자는 불리지 않습니다</td></tr>
+<tr><td class="l">예외 안전성</td><td class="l">기본(새지 않음) · 강한(원상태) · 던지지 않음. 실패할 수 있는 일을 먼저 끝내고 던지지 않는 한 줄로 바꿔 끼웁니다</td></tr>
+<tr><td class="l">noexcept 를 어기면</td><td class="l"><code>std::terminate</code>. 받는 곳이 없는 예외·소멸자의 예외도 같습니다</td></tr>
+<tr><td class="l">RAII</td><td class="l">정리를 소멸자에 맡겨 어느 길로 나가도 새지 않게 합니다</td></tr>
+</table></div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> <code>try { f(); std::cout &lt;&lt; "A"; g(); } catch (...) { std::cout &lt;&lt; "B"; } std::cout &lt;&lt; "C";</code> 에서 <code>f()</code> 가 예외를 던집니다. 찍히는 글자는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> A B C</label>
+    <label><input type="radio" name="q1" value="1"> B C</label>
+    <label><input type="radio" name="q1" value="2"> A C</label>
+    <label><input type="radio" name="q1" value="3"> B</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 2.</b> <code>out_of_range</code> 를 던지는데 <code>catch</code> 가 위에서부터 <code>(const std::exception&amp;)</code>, <code>(const std::out_of_range&amp;)</code>, <code>(const std::runtime_error&amp;)</code> 순서입니다. 어느 것이 받나요?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 첫째(<code>exception</code>)</label>
+    <label><input type="radio" name="q2" value="1"> 둘째(<code>out_of_range</code>)</label>
+    <label><input type="radio" name="q2" value="2"> 셋째(<code>runtime_error</code>)</label>
+    <label><input type="radio" name="q2" value="3"> 번역이 멈춘다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 3.</b> 실험 2 의 프로그램에서 <code>h</code> 가 던지고 <code>main</code> 이 받을 때 지역 객체의 소멸 순서는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> m1, f1, g1, h1, h2</label>
+    <label><input type="radio" name="q3" value="1"> h1, h2, g1, f1</label>
+    <label><input type="radio" name="q3" value="2"> g1, f1, h2, h1</label>
+    <label><input type="radio" name="q3" value="3"> h2, h1, g1, f1</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 4.</b> 멤버 <code>a_</code>, <code>b_</code> 를 가진 <code>Widget</code> 의 생성자 본문에서 던졌습니다. 소멸자는 무엇이 불리나요?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> <code>Widget</code> 의 소멸자만</label>
+    <label><input type="radio" name="q4" value="1"> <code>Widget</code> 의 소멸자와 두 멤버의 소멸자 모두</label>
+    <label><input type="radio" name="q4" value="2"> 두 멤버의 소멸자(거꾸로)만. <code>Widget</code> 의 것은 아님</label>
+    <label><input type="radio" name="q4" value="3"> 아무것도 불리지 않음</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 5.</b> <code>noexcept</code> 가 붙은 함수 안에서 예외가 밖으로 나가려 합니다. 약속되는 것은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> 호출한 쪽의 <code>catch</code> 가 받는다</label>
+    <label><input type="radio" name="q5" value="1"> <code>std::terminate</code> 가 불린다</label>
+    <label><input type="radio" name="q5" value="2"> 컴파일이 멈춘다</label>
+    <label><input type="radio" name="q5" value="3"> 예외가 조용히 사라지고 이어서 실행된다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 6.</b> 실험 3 에서 3번 칸에서 실패할 때, 상자에 남는 것이 「빈 상자, 새는 것 0」인 구현은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q6" value="0"> 기본 보장 구현</label>
+    <label><input type="radio" name="q6" value="1"> 강한 보장 구현</label>
+    <label><input type="radio" name="q6" value="2"> 처음 짠 구현</label>
+    <label><input type="radio" name="q6" value="3"> 셋 모두</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 7.</b> <code>catch (std::exception e)</code> 처럼 값으로 받으면 무슨 일이 생기나요?</p>
+  <div class="opts">
+    <label><input type="radio" name="q7" value="0"> 번역이 멈춘다</label>
+    <label><input type="radio" name="q7" value="1"> 예외가 받아지지 않는다</label>
+    <label><input type="radio" name="q7" value="2"> 부모 부분만 복사되어 원래 메시지를 잃는다</label>
+    <label><input type="radio" name="q7" value="3"> 아무 차이가 없다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s7"></span></details>
+</div>
+
+<p>§6 에서 손으로 만든 가드 클래스를 표준 라이브러리가 이미 만들어 둔 것(스마트 포인터)이 다음 장의 주제입니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp14_01">C++ 14장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0013-cpp12-algorithms.html">← 이전 (12장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* C++ 실험실 13 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+function $(id){return document.getElementById(id);}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+var DATA={"unwind": {"h": {"src": "#include <iostream>\n#include <stdexcept>\n\nclass Noisy {\n    const char* name_;\npublic:\n    Noisy(const char* n) : name_(n) { std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { std::cout << \"  소멸 \" << name_ << std::endl; }\n};\n\nvoid h() {\n    Noisy h1(\"h1\");\n    try {\n        Noisy h2(\"h2\");\n        std::cout << \"h: 던집니다\" << std::endl;\n        throw std::runtime_error(\"펑\");\n    } catch (const std::exception& e) {\n        std::cout << \"h 에서 받음: \" << e.what() << std::endl;\n    }\n    std::cout << \"h 끝\" << std::endl;\n}\n\nvoid g() {\n    Noisy g1(\"g1\");\n    h();\n    std::cout << \"g 끝\" << std::endl;\n}\n\nvoid f() {\n    Noisy f1(\"f1\");\n    g();\n    std::cout << \"f 끝\" << std::endl;\n}\n\nint main() {\n    Noisy m1(\"m1\");\n    f();\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 m1\n  만듦 f1\n  만듦 g1\n  만듦 h1\n  만듦 h2\nh: 던집니다\n  소멸 h2\nh 에서 받음: 펑\nh 끝\n  소멸 h1\ng 끝\n  소멸 g1\nf 끝\n  소멸 f1\nmain 끝\n  소멸 m1\n", "rc": 0, "err": ""}, "g": {"src": "#include <iostream>\n#include <stdexcept>\n\nclass Noisy {\n    const char* name_;\npublic:\n    Noisy(const char* n) : name_(n) { std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { std::cout << \"  소멸 \" << name_ << std::endl; }\n};\n\nvoid h() {\n    Noisy h1(\"h1\");\n    Noisy h2(\"h2\");\n    std::cout << \"h: 던집니다\" << std::endl;\n    throw std::runtime_error(\"펑\");\n    std::cout << \"h 끝\" << std::endl;\n}\n\nvoid g() {\n    Noisy g1(\"g1\");\n    try {\n        h();\n    } catch (const std::exception& e) {\n        std::cout << \"g 에서 받음: \" << e.what() << std::endl;\n    }\n    std::cout << \"g 끝\" << std::endl;\n}\n\nvoid f() {\n    Noisy f1(\"f1\");\n    g();\n    std::cout << \"f 끝\" << std::endl;\n}\n\nint main() {\n    Noisy m1(\"m1\");\n    f();\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 m1\n  만듦 f1\n  만듦 g1\n  만듦 h1\n  만듦 h2\nh: 던집니다\n  소멸 h2\n  소멸 h1\ng 에서 받음: 펑\ng 끝\n  소멸 g1\nf 끝\n  소멸 f1\nmain 끝\n  소멸 m1\n", "rc": 0, "err": ""}, "f": {"src": "#include <iostream>\n#include <stdexcept>\n\nclass Noisy {\n    const char* name_;\npublic:\n    Noisy(const char* n) : name_(n) { std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { std::cout << \"  소멸 \" << name_ << std::endl; }\n};\n\nvoid h() {\n    Noisy h1(\"h1\");\n    Noisy h2(\"h2\");\n    std::cout << \"h: 던집니다\" << std::endl;\n    throw std::runtime_error(\"펑\");\n    std::cout << \"h 끝\" << std::endl;\n}\n\nvoid g() {\n    Noisy g1(\"g1\");\n    h();\n    std::cout << \"g 끝\" << std::endl;\n}\n\nvoid f() {\n    Noisy f1(\"f1\");\n    try {\n        g();\n    } catch (const std::exception& e) {\n        std::cout << \"f 에서 받음: \" << e.what() << std::endl;\n    }\n    std::cout << \"f 끝\" << std::endl;\n}\n\nint main() {\n    Noisy m1(\"m1\");\n    f();\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 m1\n  만듦 f1\n  만듦 g1\n  만듦 h1\n  만듦 h2\nh: 던집니다\n  소멸 h2\n  소멸 h1\n  소멸 g1\nf 에서 받음: 펑\nf 끝\n  소멸 f1\nmain 끝\n  소멸 m1\n", "rc": 0, "err": ""}, "main": {"src": "#include <iostream>\n#include <stdexcept>\n\nclass Noisy {\n    const char* name_;\npublic:\n    Noisy(const char* n) : name_(n) { std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { std::cout << \"  소멸 \" << name_ << std::endl; }\n};\n\nvoid h() {\n    Noisy h1(\"h1\");\n    Noisy h2(\"h2\");\n    std::cout << \"h: 던집니다\" << std::endl;\n    throw std::runtime_error(\"펑\");\n    std::cout << \"h 끝\" << std::endl;\n}\n\nvoid g() {\n    Noisy g1(\"g1\");\n    h();\n    std::cout << \"g 끝\" << std::endl;\n}\n\nvoid f() {\n    Noisy f1(\"f1\");\n    g();\n    std::cout << \"f 끝\" << std::endl;\n}\n\nint main() {\n    Noisy m1(\"m1\");\n    try {\n        f();\n    } catch (const std::exception& e) {\n        std::cout << \"main 에서 받음: \" << e.what() << std::endl;\n    }\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 m1\n  만듦 f1\n  만듦 g1\n  만듦 h1\n  만듦 h2\nh: 던집니다\n  소멸 h2\n  소멸 h1\n  소멸 g1\n  소멸 f1\nmain 에서 받음: 펑\nmain 끝\n  소멸 m1\n", "rc": 0, "err": ""}, "none": {"src": "#include <iostream>\n#include <stdexcept>\n\nclass Noisy {\n    const char* name_;\npublic:\n    Noisy(const char* n) : name_(n) { std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { std::cout << \"  소멸 \" << name_ << std::endl; }\n};\n\nvoid h() {\n    Noisy h1(\"h1\");\n    Noisy h2(\"h2\");\n    std::cout << \"h: 던집니다\" << std::endl;\n    throw std::runtime_error(\"펑\");\n    std::cout << \"h 끝\" << std::endl;\n}\n\nvoid g() {\n    Noisy g1(\"g1\");\n    h();\n    std::cout << \"g 끝\" << std::endl;\n}\n\nvoid f() {\n    Noisy f1(\"f1\");\n    g();\n    std::cout << \"f 끝\" << std::endl;\n}\n\nint main() {\n    Noisy m1(\"m1\");\n    f();\n    std::cout << \"main 끝\" << std::endl;\n    return 0;\n}", "out": "  만듦 m1\n  만듦 f1\n  만듦 g1\n  만듦 h1\n  만듦 h2\nh: 던집니다\n", "rc": -6, "err": "libc++abi: terminating due to uncaught exception of type std::runtime_error: 펑"}}, "catch": [{"src": "#include <iostream>\n#include <cstdlib>\n#include <stdexcept>\n\nstruct AppError : std::runtime_error {\n    using std::runtime_error::runtime_error;\n};\n\nvoid thrower(int k) {\n    switch (k) {\n    case 0: throw std::out_of_range(\"범위 밖\");\n    case 1: throw std::invalid_argument(\"잘못된 인자\");\n    case 2: throw std::runtime_error(\"실행 중 오류\");\n    case 3: throw AppError(\"응용 오류\");\n    case 4: throw 42;\n    default: throw \"문자열 리터럴\";\n    }\n}\n\nint main(int argc, char** argv) {\n    int k = argc > 1 ? std::atoi(argv[1]) : 0;\n    try {\n        try {\n            thrower(k);\n        } catch (const std::exception& e) {\n            std::cout << \"[0] const std::exception& : \" << e.what() << std::endl;\n        } catch (...) {\n            std::cout << \"[1] ... : 안쪽 마지막 catch\" << std::endl;\n        }\n    } catch (...) {\n        std::cout << \"[바깥] 안쪽 catch 가 모두 놓쳐 바깥에서 잡힘\" << std::endl;\n    }\n    return 0;\n}", "h": ["const std::exception&"], "dot": true, "runs": ["[0] const std::exception& : 범위 밖", "[0] const std::exception& : 잘못된 인자", "[0] const std::exception& : 실행 중 오류", "[0] const std::exception& : 응용 오류", "[1] ... : 안쪽 마지막 catch", "[1] ... : 안쪽 마지막 catch"], "warns": 0}, {"src": "#include <iostream>\n#include <cstdlib>\n#include <stdexcept>\n\nstruct AppError : std::runtime_error {\n    using std::runtime_error::runtime_error;\n};\n\nvoid thrower(int k) {\n    switch (k) {\n    case 0: throw std::out_of_range(\"범위 밖\");\n    case 1: throw std::invalid_argument(\"잘못된 인자\");\n    case 2: throw std::runtime_error(\"실행 중 오류\");\n    case 3: throw AppError(\"응용 오류\");\n    case 4: throw 42;\n    default: throw \"문자열 리터럴\";\n    }\n}\n\nint main(int argc, char** argv) {\n    int k = argc > 1 ? std::atoi(argv[1]) : 0;\n    try {\n        try {\n            thrower(k);\n        } catch (const std::out_of_range& e) {\n            std::cout << \"[0] const std::out_of_range& : \" << e.what() << std::endl;\n        } catch (const std::logic_error& e) {\n            std::cout << \"[1] const std::logic_error& : \" << e.what() << std::endl;\n        } catch (const std::runtime_error& e) {\n            std::cout << \"[2] const std::runtime_error& : \" << e.what() << std::endl;\n        } catch (const std::exception& e) {\n            std::cout << \"[3] const std::exception& : \" << e.what() << std::endl;\n        } catch (...) {\n            std::cout << \"[4] ... : 안쪽 마지막 catch\" << std::endl;\n        }\n    } catch (...) {\n        std::cout << \"[바깥] 안쪽 catch 가 모두 놓쳐 바깥에서 잡힘\" << std::endl;\n    }\n    return 0;\n}", "h": ["const std::out_of_range&", "const std::logic_error&", "const std::runtime_error&", "const std::exception&"], "dot": true, "runs": ["[0] const std::out_of_range& : 범위 밖", "[1] const std::logic_error& : 잘못된 인자", "[2] const std::runtime_error& : 실행 중 오류", "[2] const std::runtime_error& : 응용 오류", "[4] ... : 안쪽 마지막 catch", "[4] ... : 안쪽 마지막 catch"], "warns": 0}, {"src": "#include <iostream>\n#include <cstdlib>\n#include <stdexcept>\n\nstruct AppError : std::runtime_error {\n    using std::runtime_error::runtime_error;\n};\n\nvoid thrower(int k) {\n    switch (k) {\n    case 0: throw std::out_of_range(\"범위 밖\");\n    case 1: throw std::invalid_argument(\"잘못된 인자\");\n    case 2: throw std::runtime_error(\"실행 중 오류\");\n    case 3: throw AppError(\"응용 오류\");\n    case 4: throw 42;\n    default: throw \"문자열 리터럴\";\n    }\n}\n\nint main(int argc, char** argv) {\n    int k = argc > 1 ? std::atoi(argv[1]) : 0;\n    try {\n        try {\n            thrower(k);\n        } catch (const std::exception& e) {\n            std::cout << \"[0] const std::exception& : \" << e.what() << std::endl;\n        } catch (const std::out_of_range& e) {\n            std::cout << \"[1] const std::out_of_range& : \" << e.what() << std::endl;\n        } catch (const std::runtime_error& e) {\n            std::cout << \"[2] const std::runtime_error& : \" << e.what() << std::endl;\n        } catch (...) {\n            std::cout << \"[3] ... : 안쪽 마지막 catch\" << std::endl;\n        }\n    } catch (...) {\n        std::cout << \"[바깥] 안쪽 catch 가 모두 놓쳐 바깥에서 잡힘\" << std::endl;\n    }\n    return 0;\n}", "h": ["const std::exception&", "const std::out_of_range&", "const std::runtime_error&"], "dot": true, "runs": ["[0] const std::exception& : 범위 밖", "[0] const std::exception& : 잘못된 인자", "[0] const std::exception& : 실행 중 오류", "[0] const std::exception& : 응용 오류", "[3] ... : 안쪽 마지막 catch", "[3] ... : 안쪽 마지막 catch"], "warns": 2}, {"src": "#include <iostream>\n#include <cstdlib>\n#include <stdexcept>\n\nstruct AppError : std::runtime_error {\n    using std::runtime_error::runtime_error;\n};\n\nvoid thrower(int k) {\n    switch (k) {\n    case 0: throw std::out_of_range(\"범위 밖\");\n    case 1: throw std::invalid_argument(\"잘못된 인자\");\n    case 2: throw std::runtime_error(\"실행 중 오류\");\n    case 3: throw AppError(\"응용 오류\");\n    case 4: throw 42;\n    default: throw \"문자열 리터럴\";\n    }\n}\n\nint main(int argc, char** argv) {\n    int k = argc > 1 ? std::atoi(argv[1]) : 0;\n    try {\n        try {\n            thrower(k);\n        } catch (std::exception e) {\n            std::cout << \"[0] std::exception : \" << e.what() << std::endl;\n        } catch (...) {\n            std::cout << \"[1] ... : 안쪽 마지막 catch\" << std::endl;\n        }\n    } catch (...) {\n        std::cout << \"[바깥] 안쪽 catch 가 모두 놓쳐 바깥에서 잡힘\" << std::endl;\n    }\n    return 0;\n}", "h": ["std::exception"], "dot": true, "runs": ["[0] std::exception : std::exception", "[0] std::exception : std::exception", "[0] std::exception : std::exception", "[0] std::exception : std::exception", "[1] ... : 안쪽 마지막 catch", "[1] ... : 안쪽 마지막 catch"], "warns": 0}, {"src": "#include <iostream>\n#include <cstdlib>\n#include <stdexcept>\n\nstruct AppError : std::runtime_error {\n    using std::runtime_error::runtime_error;\n};\n\nvoid thrower(int k) {\n    switch (k) {\n    case 0: throw std::out_of_range(\"범위 밖\");\n    case 1: throw std::invalid_argument(\"잘못된 인자\");\n    case 2: throw std::runtime_error(\"실행 중 오류\");\n    case 3: throw AppError(\"응용 오류\");\n    case 4: throw 42;\n    default: throw \"문자열 리터럴\";\n    }\n}\n\nint main(int argc, char** argv) {\n    int k = argc > 1 ? std::atoi(argv[1]) : 0;\n    try {\n        try {\n            thrower(k);\n        } catch (int) {\n            std::cout << \"[0] int\" << std::endl;\n        } catch (const char*) {\n            std::cout << \"[1] const char*\" << std::endl;\n        } catch (const std::runtime_error& e) {\n            std::cout << \"[2] const std::runtime_error& : \" << e.what() << std::endl;\n        }\n    } catch (...) {\n        std::cout << \"[바깥] 안쪽 catch 가 모두 놓쳐 바깥에서 잡힘\" << std::endl;\n    }\n    return 0;\n}", "h": ["int", "const char*", "const std::runtime_error&"], "dot": false, "runs": ["[바깥] 안쪽 catch 가 모두 놓쳐 바깥에서 잡힘", "[바깥] 안쪽 catch 가 모두 놓쳐 바깥에서 잡힘", "[2] const std::runtime_error& : 실행 중 오류", "[2] const std::runtime_error& : 응용 오류", "[0] int", "[1] const char*"], "warns": 0}], "box": {"src": "#include <iostream>\n#include <stdexcept>\n#include <utility>\n#include <vector>\n#include <cstdlib>\n\nint g_alive = 0;   // new 로 빌려 와 아직 돌려주지 않은 덩어리의 수\n\nint pick(int v, int i, int failAt) {   // i 번째 값을 옮기다가 i 가 failAt 이면 실패한다\n    if (i == failAt) throw std::runtime_error(\"옮기기 실패\");\n    return v;\n}\n\nint* grab(int n) { int* t = new int[n]; ++g_alive; return t; }\nvoid drop(int* t) { if (t) { delete[] t; --g_alive; } }\n\nclass Box {\n    int* p_;\n    int n_;\npublic:\n    Box() : p_(nullptr), n_(0) {}\n    Box(const Box&) = delete;\n    Box& operator=(const Box&) = delete;\n    ~Box() { drop(p_); }\n    int size() const { return n_; }\n    int at(int i) const { return p_[i]; }\n    void swap(Box& o) noexcept { std::swap(p_, o.p_); std::swap(n_, o.n_); }\n\n    void set_none(const std::vector<int>& src, int failAt) {\n        int n = static_cast<int>(src.size());\n        int* t = grab(n);\n        for (int i = 0; i < n; ++i) t[i] = pick(src[i], i, failAt);\n        drop(p_);\n        p_ = t;\n        n_ = n;\n    }\n    void set_basic(const std::vector<int>& src, int failAt) {\n        int n = static_cast<int>(src.size());\n        drop(p_);\n        p_ = nullptr;\n        n_ = 0;\n        int* t = grab(n);\n        try {\n            for (int i = 0; i < n; ++i) t[i] = pick(src[i], i, failAt);\n        } catch (...) {\n            drop(t);\n            throw;\n        }\n        p_ = t;\n        n_ = n;\n    }\n    void set_strong(const std::vector<int>& src, int failAt) {\n        int n = static_cast<int>(src.size());\n        Box tmp;\n        tmp.p_ = grab(n);\n        tmp.n_ = n;\n        for (int i = 0; i < n; ++i) tmp.p_[i] = pick(src[i], i, failAt);\n        swap(tmp);\n    }\n};\n\nint main(int argc, char** argv) {\n    int impl = argc > 1 ? std::atoi(argv[1]) : 0;\n    int failAt = argc > 2 ? std::atoi(argv[2]) : -1;\n    Box b;\n    b.set_basic({1, 2, 3}, -1);\n    std::vector<int> src = {7, 8, 9, 10};\n    bool threw = false;\n    try {\n        if (impl == 0) b.set_none(src, failAt);\n        else if (impl == 1) b.set_basic(src, failAt);\n        else b.set_strong(src, failAt);\n    } catch (const std::exception&) {\n        threw = true;\n    }\n    std::cout << \"예외: \" << (threw ? \"받음\" : \"없음\") << std::endl;\n    std::cout << \"내용:\";\n    for (int i = 0; i < b.size(); ++i) std::cout << \" \" << b.at(i);\n    std::cout << \" (크기 \" << b.size() << \")\" << std::endl;\n    int used = b.size() > 0 ? 1 : 0;\n    std::cout << \"돌려주지 않은 덩어리 \" << g_alive << \", 쓰는 중 \" << used << \", 샌 것 \" << g_alive - used << std::endl;\n    return 0;\n}", "res": {"0_-1": "예외: 없음\n내용: 7 8 9 10 (크기 4)\n돌려주지 않은 덩어리 1, 쓰는 중 1, 샌 것 0", "0_0": "예외: 받음\n내용: 1 2 3 (크기 3)\n돌려주지 않은 덩어리 2, 쓰는 중 1, 샌 것 1", "0_1": "예외: 받음\n내용: 1 2 3 (크기 3)\n돌려주지 않은 덩어리 2, 쓰는 중 1, 샌 것 1", "0_2": "예외: 받음\n내용: 1 2 3 (크기 3)\n돌려주지 않은 덩어리 2, 쓰는 중 1, 샌 것 1", "0_3": "예외: 받음\n내용: 1 2 3 (크기 3)\n돌려주지 않은 덩어리 2, 쓰는 중 1, 샌 것 1", "1_-1": "예외: 없음\n내용: 7 8 9 10 (크기 4)\n돌려주지 않은 덩어리 1, 쓰는 중 1, 샌 것 0", "1_0": "예외: 받음\n내용: (크기 0)\n돌려주지 않은 덩어리 0, 쓰는 중 0, 샌 것 0", "1_1": "예외: 받음\n내용: (크기 0)\n돌려주지 않은 덩어리 0, 쓰는 중 0, 샌 것 0", "1_2": "예외: 받음\n내용: (크기 0)\n돌려주지 않은 덩어리 0, 쓰는 중 0, 샌 것 0", "1_3": "예외: 받음\n내용: (크기 0)\n돌려주지 않은 덩어리 0, 쓰는 중 0, 샌 것 0", "2_-1": "예외: 없음\n내용: 7 8 9 10 (크기 4)\n돌려주지 않은 덩어리 1, 쓰는 중 1, 샌 것 0", "2_0": "예외: 받음\n내용: 1 2 3 (크기 3)\n돌려주지 않은 덩어리 1, 쓰는 중 1, 샌 것 0", "2_1": "예외: 받음\n내용: 1 2 3 (크기 3)\n돌려주지 않은 덩어리 1, 쓰는 중 1, 샌 것 0", "2_2": "예외: 받음\n내용: 1 2 3 (크기 3)\n돌려주지 않은 덩어리 1, 쓰는 중 1, 샌 것 0", "2_3": "예외: 받음\n내용: 1 2 3 (크기 3)\n돌려주지 않은 덩어리 1, 쓰는 중 1, 샌 것 0"}}, "raii": {"src": "#include <iostream>\n#include <stdexcept>\n#include <cstdlib>\n\nint g_alive = 0;   // 빌려 와 아직 돌려주지 않은 덩어리의 수\n\nvoid risky(int fail) {\n    if (fail) throw std::runtime_error(\"작업 실패\");\n}\n\nvoid raw(int fail) {\n    int* p = new int[4];\n    ++g_alive;\n    risky(fail);\n    delete[] p;\n    --g_alive;\n}\n\nclass IntBuf {\n    int* p_;\npublic:\n    IntBuf(int n) : p_(new int[n]) { ++g_alive; }\n    ~IntBuf() { delete[] p_; --g_alive; }\n    IntBuf(const IntBuf&) = delete;\n    IntBuf& operator=(const IntBuf&) = delete;\n};\n\nvoid guarded(int fail) {\n    IntBuf b(4);\n    risky(fail);\n}\n\nint main(int argc, char** argv) {\n    int which = argc > 1 ? std::atoi(argv[1]) : 0;\n    int fail = argc > 2 ? std::atoi(argv[2]) : 0;\n    try {\n        if (which == 0) raw(fail);\n        else guarded(fail);\n        std::cout << \"예외 없이 끝남\" << std::endl;\n    } catch (const std::exception& e) {\n        std::cout << \"받음: \" << e.what() << std::endl;\n    }\n    std::cout << \"돌려주지 않은 덩어리 \" << g_alive << std::endl;\n    return 0;\n}", "res": {"0_0": {"out": "예외 없이 끝남\n돌려주지 않은 덩어리 0", "leaks": "Process …: 0 leaks for 0 total leaked bytes."}, "0_1": {"out": "받음: 작업 실패\n돌려주지 않은 덩어리 1", "leaks": "Process …: 1 leak for 32 total leaked bytes."}, "1_0": {"out": "예외 없이 끝남\n돌려주지 않은 덩어리 0", "leaks": "Process …: 0 leaks for 0 total leaked bytes."}, "1_1": {"out": "받음: 작업 실패\n돌려주지 않은 덩어리 0", "leaks": "Process …: 0 leaks for 0 total leaked bytes."}}}, "term": [{"lab": "noexcept 없는 함수에서 던지고 main 이 받는다", "src": "#include <iostream>\n#include <stdexcept>\n\nclass Noisy {\n    const char* name_;\npublic:\n    Noisy(const char* n) : name_(n) { std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { std::cout << \"  소멸 \" << name_ << std::endl; }\n};\n\nvoid plain() {\n    Noisy g(\"지역 객체\");\n    std::cout << \"  plain: 던지기 직전\" << std::endl;\n    throw std::runtime_error(\"noexcept 없는 함수에서 던짐\");\n}\n\nint main() {\n    try {\n        plain();\n    } catch (const std::exception& e) {\n        std::cout << \"받았습니다: \" << e.what() << std::endl;\n    }\n    std::cout << \"이어서 실행\" << std::endl;\n    return 0;\n}", "out": "  만듦 지역 객체\n  plain: 던지기 직전\n  소멸 지역 객체\n받았습니다: noexcept 없는 함수에서 던짐\n이어서 실행\n", "rc": 0, "err": "", "warn": ""}, {"lab": "noexcept 함수 안에서 던진다", "src": "#include <iostream>\n#include <stdexcept>\n\nclass Noisy {\n    const char* name_;\npublic:\n    Noisy(const char* n) : name_(n) { std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { std::cout << \"  소멸 \" << name_ << std::endl; }\n};\n\nvoid safe() noexcept {\n    Noisy g(\"지역 객체\");\n    std::cout << \"  safe: 던지기 직전\" << std::endl;\n    throw std::runtime_error(\"noexcept 안에서 던짐\");\n}\n\nint main() {\n    try {\n        safe();\n    } catch (...) {\n        std::cout << \"받았습니다\" << std::endl;\n    }\n    std::cout << \"이어서 실행\" << std::endl;\n    return 0;\n}", "out": "  만듦 지역 객체\n  safe: 던지기 직전\n", "rc": -6, "err": "libc++abi: terminating due to uncaught exception of type std::runtime_error: noexcept 안에서 던짐", "warn": "'safe' has a non-throwing exception specification but can still throw [-Wexceptions]"}, {"lab": "아무도 받지 않는다", "src": "#include <iostream>\n#include <stdexcept>\n\nclass Noisy {\n    const char* name_;\npublic:\n    Noisy(const char* n) : name_(n) { std::cout << \"  만듦 \" << name_ << std::endl; }\n    ~Noisy() { std::cout << \"  소멸 \" << name_ << std::endl; }\n};\n\nvoid work() {\n    Noisy w(\"work 의 지역 객체\");\n    throw std::runtime_error(\"아무도 안 받는 예외\");\n}\n\nint main() {\n    Noisy m(\"main 의 지역 객체\");\n    work();\n    std::cout << \"여기는 실행되지 않습니다\" << std::endl;\n    return 0;\n}", "out": "  만듦 main 의 지역 객체\n  만듦 work 의 지역 객체\n", "rc": -6, "err": "libc++abi: terminating due to uncaught exception of type std::runtime_error: 아무도 안 받는 예외", "warn": ""}, {"lab": "소멸자 안에서 던진다", "src": "#include <iostream>\n#include <stdexcept>\n\nclass Bad {\npublic:\n    ~Bad() {\n        std::cout << \"  ~Bad 안에서 던집니다\" << std::endl;\n        throw std::runtime_error(\"소멸자에서 던짐\");\n    }\n};\n\nint main() {\n    try {\n        Bad b;\n        std::cout << \"블록 끝\" << std::endl;\n    } catch (...) {\n        std::cout << \"받았습니다\" << std::endl;\n    }\n    std::cout << \"이어서 실행\" << std::endl;\n    return 0;\n}", "out": "블록 끝\n  ~Bad 안에서 던집니다\n", "rc": -6, "err": "libc++abi: terminating due to uncaught exception of type std::runtime_error: 소멸자에서 던짐", "warn": "'~Bad' has a non-throwing exception specification but can still throw [-Wexceptions]"}]};
+
+/* ── 모형: 화면의 모든 값은 아래 순수 함수가 계산합니다 ── */
+/*MODEL-START*/
+var IMIN=-2147483648n,IMAX=2147483647n;
+function inInt(n){var b=BigInt(n);return b>=IMIN&&b<=IMAX;}
+
+/* 스택 풀기: 실제 프로그램과 같은 순서로 호출·생성·던지기·소멸을 한 줄씩 기록한다.
+   던져진 예외는 JS 의 예외로 올라가며, 올라가는 길의 각 영역에서 지역 객체를 역순으로 지운다. */
+var THROWN={},ABORT={};
+function unwindIR(c){
+  var h=[{k:'make',n:'h1'}];
+  if(c==='h')h.push({k:'try',body:[{k:'make',n:'h2'},{k:'say',t:'h: 던집니다'},{k:'throw'}],handler:[{k:'say',t:'h 에서 받음: 펑'}]});
+  else h.push({k:'make',n:'h2'},{k:'say',t:'h: 던집니다'},{k:'throw'});
+  h.push({k:'say',t:'h 끝'});
+  function mk(name,loc,call){
+    var a=[{k:'make',n:loc}];
+    if(c===name)a.push({k:'try',body:[{k:'call',f:call}],handler:[{k:'say',t:name+' 에서 받음: 펑'}]});
+    else a.push({k:'call',f:call});
+    a.push({k:'say',t:name+' 끝'});return a;
+  }
+  return {main:mk('main','m1','f'),f:mk('f','f1','g'),g:mk('g','g1','h'),h:h};
+}
+function unwindModel(c){
+  var IR=unwindIR(c),events=[],stack=[],tryDepth=0;
+  function snap(t,ps){events.push({t:t,pseudo:!!ps,stack:stack.map(function(f){return {fn:f.fn,loc:f.loc.slice()};})});}
+  function destroy(mine,fr){
+    for(var i=mine.length-1;i>=0;i--){var j=fr.loc.lastIndexOf(mine[i]);if(j>=0)fr.loc.splice(j,1);snap('  소멸 '+mine[i]);}
+  }
+  function run(ops,fr){
+    var mine=[];
+    try{
+      ops.forEach(function(op){
+        if(op.k==='make'){fr.loc.push(op.n);mine.push(op.n);snap('  만듦 '+op.n);}
+        else if(op.k==='say'){snap(op.t);}
+        else if(op.k==='call'){call(op.f);}
+        else if(op.k==='throw'){
+          if(tryDepth===0){snap('(받는 곳이 없어 std::terminate 가 불립니다)',true);throw ABORT;}
+          throw THROWN;
+        }
+        else if(op.k==='try'){
+          tryDepth++;
+          try{run(op.body,fr);tryDepth--;}
+          catch(e){tryDepth--;if(e!==THROWN)throw e;run(op.handler,fr);}
+        }
+      });
+    }catch(e){if(e===THROWN)destroy(mine,fr);throw e;}
+    destroy(mine,fr);
+  }
+  function call(f){
+    var fr={fn:f,loc:[]};stack.push(fr);
+    try{run(IR[f],fr);}catch(e){if(e===THROWN)stack.pop();throw e;}
+    stack.pop();
+  }
+  try{call('main');}catch(e){if(e!==ABORT)throw e;}
+  return events;
+}
+
+/* catch 고르기: 위에서부터 첫 일치. 던진 타입의 조상 사슬에 catch 의 타입이 있으면 일치 */
+var TH=[
+  {lab:'out_of_range("범위 밖")',anc:['std::out_of_range','std::logic_error','std::exception']},
+  {lab:'invalid_argument("잘못된 인자")',anc:['std::invalid_argument','std::logic_error','std::exception']},
+  {lab:'runtime_error("실행 중 오류")',anc:['std::runtime_error','std::exception']},
+  {lab:'AppError("응용 오류") — runtime_error 의 자식',anc:['AppError','std::runtime_error','std::exception']},
+  {lab:'정수 42',anc:['int']},
+  {lab:'문자열 리터럴 "문자열 리터럴"',anc:['const char*']}];
+var SUP={'std::out_of_range':['std::out_of_range','std::logic_error','std::exception'],'std::logic_error':['std::logic_error','std::exception'],'std::runtime_error':['std::runtime_error','std::exception'],'std::exception':['std::exception'],'int':['int'],'const char*':['const char*']};
+function norm(h){return /&$/.test(h)?h.replace(/^const /,'').replace('&','').trim():h.trim();}
+function catchModel(cfg,k){
+  var hs=cfg.h.map(norm),i;
+  for(i=0;i<hs.length;i++)if(TH[k].anc.indexOf(hs[i])>=0)return {idx:i,kind:'h'};
+  if(cfg.dot)return {idx:hs.length,kind:'dot'};
+  return {idx:-1,kind:'outer'};
+}
+function deadHandlers(cfg){
+  var hs=cfg.h.map(norm),n=0,i,j;
+  for(j=1;j<hs.length;j++)for(i=0;i<j;i++)if((SUP[hs[j]]||[]).indexOf(hs[i])>=0){n++;break;}
+  return n;
+}
+function parseIdx(line){var m=/^\[(\d+)\]/.exec(line);if(m)return +m[1];return -1;}
+
+/* 예외 안전성: 세 구현을 같은 순서로 따라간다 (옛 값 1 2 3, 새 값 7 8 9 10) */
+function boxModel(impl,failAt){
+  var old=[1,2,3],src=[7,8,9,10],alive=1,vals=old.slice(),threw=false,i;
+  if(impl===0){alive++;                          /* t 를 빌림 */
+    for(i=0;i<src.length;i++){if(i===failAt){threw=true;break;}}
+    if(!threw){alive--;vals=src.slice();}         /* 옛 덩어리를 돌려주고 t 를 쓴다 */
+  }else if(impl===1){alive--;vals=[];            /* 옛 값을 먼저 버림 */
+    alive++;
+    for(i=0;i<src.length;i++){if(i===failAt){threw=true;break;}}
+    if(threw){alive--;}else vals=src.slice();
+  }else{alive++;                                 /* tmp 가 새 덩어리를 쥠 */
+    for(i=0;i<src.length;i++){if(i===failAt){threw=true;break;}}
+    if(threw){alive--;}else{alive--;vals=src.slice();}  /* swap 뒤 tmp 가 옛 덩어리를 돌려줌 */
+  }
+  var used=vals.length>0?1:0;
+  return {threw:threw,vals:vals,alive:alive,used:used,leak:alive-used};
+}
+function boxText(m){
+  return '예외: '+(m.threw?'받음':'없음')+'\n내용:'+(m.vals.length?' '+m.vals.join(' '):'')+' (크기 '+m.vals.length+')\n돌려주지 않은 덩어리 '+m.alive+', 쓰는 중 '+m.used+', 샌 것 '+m.leak;
+}
+/* RAII */
+function raiiModel(which,fail){
+  var alive=0;
+  if(which===0)alive=fail?1:0;   /* new 직후 +1, delete[] 줄에 닿아야 -1 */
+  else alive=0;                  /* 소멸자가 어떤 길로 나가도 -1 */
+  return {threw:fail===1,alive:alive};
+}
+/* 비정상 종료 규칙 */
+var TERM=[{terminates:false},{terminates:true},{terminates:true},{terminates:true}];
+/*MODEL-END*/
+
+function bindEv(id,ev,fn){var e=$(id);if(e)e.addEventListener(ev,fn);}
+function btnGroup(id,items,set,pre){
+  var el=$(id);el.innerHTML='';
+  items.forEach(function(it,i){var b=document.createElement('button');b.type='button';b.id=(pre||id)+i;b.textContent=it;b.addEventListener('click',function(){set(i);});el.appendChild(b);});
+}
+function markBtns(id,n,sel){for(var i=0;i<n;i++){var b=$(id+i);if(b)b.className=(i===sel?'on':'');}}
+function val(id){return +$(id).value;}
+function cellsHtml(arr,cls,mark){
+  var h='<div class="cells">';
+  arr.forEach(function(x,i){h+='<span class="cell'+((cls&&cls[i])?' '+cls[i]:'')+'">'+esc(x)+(mark&&mark[i]?'<small class="mk">'+mark[i]+'</small>':'')+'</span>';});
+  return h+'</div>';
+}
+
+/* 실험 1 · catch 고르기 (§2) */
+var S1={t:0,c:0};
+var C1L=['1) exception 하나','2) 좁은 것을 위에','3) 넓은 것을 위에','4) exception 을 값으로','5) 타입을 정확히'];
+function L1draw(){
+  markBtns('l1t',TH.length,S1.t);markBtns('l1c',DATA.catch.length,S1.c);
+  var cfg=DATA.catch[S1.c],m=catchModel(cfg,S1.t),real=cfg.runs[S1.t],ri=parseIdx(real);
+  var rows='<p class="cap">실제로 번역·실행한 프로그램(던지는 쪽은 <code>thrower(k)</code>, 지금은 k = '+S1.t+')</p><pre><code>'+esc(cfg.src.replace(/\s+$/,''))+'</code></pre><div class="read">';
+  rows+='<div class="row"><span>던진 것: <b>'+esc(TH[S1.t].lab)+'</b> — 조상 사슬 <code>'+esc(TH[S1.t].anc.join(' → '))+'</code></span></div>';
+  rows+='<div class="row"><span>안쪽 catch 를 위에서부터 차례로 견줍니다.</span></div><ul style="list-style:none;padding-left:.4rem">';
+  cfg.h.forEach(function(h,i){
+    var hit=m.kind==='h'&&m.idx===i,before=m.kind==='h'?i<m.idx:true;
+    rows+='<li>['+i+'] <code>catch ('+esc(h)+')</code> — '+(hit?'<b class="ok">일치 → 여기서 잡힘</b>':(before?'일치하지 않음':'<span class="where">앞에서 이미 잡혀 닿지 않음</span>'))+'</li>';
+  });
+  if(cfg.dot)rows+='<li>['+cfg.h.length+'] <code>catch (...)</code> — '+(m.kind==='dot'?'<b class="ok">무엇이든 받으므로 여기서 잡힘</b>':'<span class="where">앞에서 이미 잡혀 닿지 않음</span>')+'</li>';
+  rows+='</ul>';
+  if(m.kind==='outer')rows+='<div class="row"><span><b>안쪽 catch 가 모두 놓쳤으므로 예외는 바깥 try 로 올라가고, 거기의 <code>catch (...)</code> 가 받습니다.</b></span></div>';
+  rows+='<div class="row"><span>실제 실행의 출력 <code>'+esc(real)+'</code> — 모형이 고른 곳과 같은가 '+ok(ri===m.idx&&(m.kind!=='outer'||real.indexOf('[바깥]')===0))+'</span></div>';
+  if(S1.c===3)rows+='<div class="row"><span>값으로 받으면 <code>what()</code> 이 원래 글이 아니라 부모 <code>std::exception</code> 의 글을 냅니다(7장 §1 의 객체 잘림). 이 글은 구현이 정하는 값입니다 <span class="chip">경험</span></span></div>';
+  var dead=deadHandlers(cfg);
+  rows+='<div class="row"><span>이 배열에서 앞의 catch 에 가려 어떤 예외도 닿지 못하는 catch: 모형이 센 <b>'+dead+'</b>개, 컴파일러가 낸 경고 <b>'+cfg.warns+'</b>개 — 같은가 '+ok(dead===cfg.warns)+'</span></div></div>';
+  rd('r1',rows);
+}
+btnGroup('l1t',TH.map(function(t){return t.lab.split('(')[0].split(' —')[0].replace('문자열 리터럴 "문자열 리터럴"','문자열 리터럴');}),function(i){S1.t=i;L1draw();},'l1t');
+btnGroup('l1c',C1L,function(i){S1.c=i;L1draw();},'l1c');
+
+/* 실험 2 · 스택 풀기 (§3) */
+var S2={c:0,k:1};
+var C2K=['h','g','f','main','none'];
+var C2L=['h 안에서 받는다','g 에서 받는다','f 에서 받는다','main 에서 받는다','아무도 받지 않는다'];
+function L2draw(){
+  markBtns('l2c',5,S2.c);
+  var c=C2K[S2.c],ev=unwindModel(c),real=DATA.unwind[c];
+  var n=ev.length,k=S2.k;if(k>n){k=n;}if(k<1)k=1;
+  $('e2k').max=n;$('e2k').value=k;$('e2ko').textContent=k+' / '+n;
+  var e=ev[k-1],stk='';
+  var fns=['main','f','g','h'];
+  fns.forEach(function(f){
+    var fr=null;e.stack.forEach(function(x){if(x.fn===f)fr=x;});
+    if(!fr){stk='<div class="frm" style="opacity:.4"><b>'+f+'()</b> — (아직 안 불렸거나 이미 끝남)</div>'+stk;return;}
+    var lc=fr.loc.map(function(n){return '<span class="lc">'+n+'</span>';}).join('');
+    stk='<div class="frm"><b>'+f+'()</b>'+(lc?lc:' <span class="where">살아 있는 지역 객체 없음</span>')+'</div>'+stk;
+  });
+  var lg='';
+  ev.forEach(function(x,i){lg+='<span class="'+(i===k-1?'cur':(i<k-1?'pst':'fut'))+'">'+esc(x.t)+'</span>';});
+  var rows='<p class="cap">실제로 번역·실행한 프로그램('+C2L[S2.c]+')</p><pre><code>'+esc(real.src.replace(/\s+$/,''))+'</code></pre>';
+  rows+='<div class="read"><div class="row"><span>지금 '+k+'번째 줄까지 실행했을 때의 호출 상자(아래가 main, 위가 h)와 살아 있는 지역 객체</span></div><div class="stk">'+stk+'</div>';
+  rows+='<div class="row"><span>출력 기록(굵은 줄이 지금 줄)</span></div><div class="logv">'+lg+'</div>';
+  var mt=ev.filter(function(x){return !x.pseudo;}).map(function(x){return x.t;}).join('\n'),rt=real.out.replace(/\n$/,'');
+  rows+='<div class="row"><span>모형이 만든 전체 출력과 실제 실행의 출력이 줄마다 같은가 '+ok(mt===rt)+'</span><span>출력 줄 수 '+n+' 은 <code>int</code> 범위 '+ok(inInt(n))+'</span></div>';
+  if(c==='none')rows+='<div class="row"><span>실제 실행은 비정상 종료했습니다(종료 상태 '+(real.rc<0?'신호 '+(-real.rc):real.rc)+'). 표준 오류 첫 줄 <code>'+esc(real.err)+'</code> 그리고 위 출력에 <b>소멸 줄이 하나도 없습니다</b>: 이 환경에서는 받는 곳이 없을 때 지역 객체를 정리하지 않고 끝났습니다 <span class="chip">경험</span></span></div>';
+  else rows+='<div class="row"><span>소멸 줄의 순서는 만든 순서의 반대이고, 받는 곳에 닿기 <b>전에</b> 지나온 상자의 것이 모두 끝납니다 <span class="chip">약속</span></span></div>';
+  rows+='</div>';
+  rd('r2',rows);
+}
+btnGroup('l2c',C2L,function(i){S2.c=i;S2.k=1;L2draw();},'l2c');
+bindEv('e2k','input',function(){S2.k=val('e2k');L2draw();});
+
+/* 실험 3 · 예외 안전성 (§4) */
+var S3={i:1,f:2};
+var C3I=['처음 짠 것','기본 보장','강한 보장'];
+function L3draw(){
+  markBtns('l3i',3,S3.i);markBtns('l3f',5,S3.f+1);
+  var m=boxModel(S3.i,S3.f),real=DATA.box.res[S3.i+'_'+S3.f];
+  var rows='<div class="read"><div class="row"><span>옛 내용 <b>1 2 3</b> 에 새 내용 <b>7 8 9 10</b> 을 넣는 중, 새 값을 옮기는 도중 <b>'+(S3.f<0?'실패하지 않습니다':S3.f+'번 칸에서 실패합니다')+'</b>.</span></div>';
+  rows+=cellsHtml([1,2,3],null,null);
+  rows+='<div class="row"><span>끝난 뒤 (모형)</span></div>'+(m.vals.length?cellsHtml(m.vals,m.vals.map(function(){return 'on';}),null):'<div class="cells"><span class="cell empty">(빈 상자)</span></div>');
+  var t=boxText(m);
+  rows+='<div class="row"><span>예외 <b>'+(m.threw?'받음':'없음')+'</b>, 내용 <b>'+(m.vals.length?m.vals.join(' '):'(없음)')+'</b>, 돌려주지 않은 덩어리 <b>'+m.alive+'</b> 중 쓰는 중 <b>'+m.used+'</b> → 샌 것 <b>'+m.leak+'</b></span></div>';
+  rows+='<div class="row"><span>같은 프로그램을 실제로 번역·실행한 출력과 같은가 '+ok(t===real)+'</span><span>값은 모두 <code>int</code> 범위 '+ok(inInt(m.alive)&&inInt(m.leak))+'</span></div>';
+  var verdict;
+  if(!m.threw)verdict='예외가 없었으니 세 구현 모두 같은 결과입니다. 약속의 차이는 <b>실패했을 때</b>만 드러납니다.';
+  else if(m.leak>0)verdict='<b class="no">새는 덩어리가 있습니다. 기본 보장에도 못 미칩니다.</b>';
+  else if(m.vals.join(',')==='1,2,3')verdict='<b class="ok">새는 것이 없고 옛 값이 그대로입니다. 강한 보장입니다(성공 아니면 아무 일도 없었던 것처럼).</b>';
+  else verdict='<b class="ok">새는 것이 없고 상자는 쓸 수 있는 상태(빈 상자)입니다. 기본 보장입니다.</b> 다만 옛 값은 잃었습니다.';
+  rows+='<div class="row"><span>판정: '+verdict+'</span></div></div>';
+  rd('r3',rows);
+  rd('c3',esc(DATA.box.src.replace(/\s+$/,'')));
+}
+btnGroup('l3i',C3I,function(i){S3.i=i;L3draw();},'l3i');
+btnGroup('l3f',['실패 없음','0번 칸에서 실패','1번 칸에서 실패','2번 칸에서 실패','3번 칸에서 실패'],function(i){S3.f=i-1;L3draw();},'l3f');
+
+/* 실험 4 · 종료되는 경우 (§5) */
+var S4={c:1};
+function L4draw(){
+  markBtns('l4c',4,S4.c);
+  var t=DATA.term[S4.c],m=TERM[S4.c],ended=t.rc!==0;
+  var rows='<p class="cap">실제로 번역·실행한 프로그램</p><pre><code>'+esc(t.src.replace(/\s+$/,''))+(t.warn?'\n// warning: '+esc(t.warn):'')+'</code></pre><div class="read">';
+  rows+='<div class="row"><span>규칙으로 예상: '+(m.terminates?'<b class="no">std::terminate 가 불려 프로그램이 끝난다</b>':'<b class="ok">예외가 받아지고 프로그램이 이어진다</b>')+' <span class="chip">약속</span></span></div>';
+  rows+='<div class="row"><span>실제 실행 — 종료 상태 <b>'+(ended?'신호 '+(-t.rc)+'(비정상 종료)':'0')+'</b> — 예상과 같은가 '+ok(ended===m.terminates)+'</span></div>';
+  rows+='<div class="row"><span>화면에 찍힌 줄</span></div><div class="logv">'+esc(t.out.replace(/\n$/,''))+'</div>';
+  if(ended)rows+='<div class="row"><span>표준 오류 첫 줄: <code>'+esc(t.err)+'</code> <span class="chip">경험</span> 이 글과 종료 상태는 구현마다 다릅니다.</span></div>';
+  var dtorRan=t.out.indexOf('소멸')>=0;
+  if(S4.c===1||S4.c===2)rows+='<div class="row"><span>종료하기 전에 지역 객체의 소멸자가 불렸는가: <b>'+(dtorRan?'불렸다':'불리지 않았다')+'</b> <span class="chip">경험</span> 표준은 이것을 구현에 맡겼습니다.</span></div>';
+  rows+='</div>';
+  rd('r4',rows);
+}
+btnGroup('l4c',DATA.term.map(function(t){return t.lab;}),function(i){S4.c=i;L4draw();},'l4c');
+
+/* 실험 5 · RAII (§6) */
+var S5={w:0,f:1};
+function L5draw(){
+  markBtns('l5w',2,S5.w);markBtns('l5f',2,S5.f);
+  var m=raiiModel(S5.w,S5.f),real=DATA.raii.res[S5.w+'_'+S5.f];
+  var rows='<div class="read"><div class="row"><span>고른 것: <b>'+(S5.w===0?'날 포인터와 손으로 쓴 delete[]':'소멸자가 돌려주는 가드 클래스')+'</b>, 중간 작업이 <b>'+(S5.f?'예외를 던집니다':'끝까지 갑니다')+'</b></span></div>';
+  rows+='<div class="row"><span>모형: 돌려주지 않은 덩어리 <b>'+m.alive+'</b> 개 — '+(S5.w===0&&S5.f?'<code>delete[]</code> 줄에 닿지 못했습니다':(S5.w===0?'<code>delete[]</code> 줄까지 갔습니다':'함수를 어떤 길로 나가도 소멸자가 불립니다'))+'</span></div>';
+  var line='돌려주지 않은 덩어리 '+m.alive,got=real.out.split('\n').pop();
+  rows+='<div class="row"><span>실제 실행의 마지막 줄 <code>'+esc(got)+'</code> — 같은가 '+ok(got===line)+'</span></div>';
+  rows+='<div class="row"><span>같은 프로그램을 새니타이저 없이 번역해 <code>leaks</code> 로 본 보고: <code>'+esc(real.leaks)+'</code> <span class="chip">경험</span></span></div>';
+  rows+='<div class="row"><span>덩어리 수 '+m.alive+' 은 <code>int</code> 범위 '+ok(inInt(m.alive))+'</span></div></div>';
+  rd('r5',rows);
+  rd('c5',esc(DATA.raii.src.replace(/\s+$/,'')));
+}
+btnGroup('l5w',['날 포인터','가드 클래스'],function(i){S5.w=i;L5draw();},'l5w');
+btnGroup('l5f',['예외 없이 끝남','예외를 던짐'],function(i){S5.f=i;L5draw();},'l5f');
+
+rd('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* 연습 */
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+  var um=unwindModel('main').filter(function(x){return /소멸/.test(x.t);}).map(function(x){return x.t.trim().replace('소멸 ','');});
+  var bm=boxModel(1,1),sm=boxModel(2,1),nm=boxModel(0,2);
+  var cm=catchModel(DATA.catch[2],0);
+  rd('s1','<code>throw</code> 가 실행되는 순간 그 자리의 나머지 줄은 건너뛰고 가장 가까운 <code>catch</code> 로 갑니다. 그래서 던진 줄 뒤의 출력문은 한 번도 실행되지 않습니다(§1).');
+  rd('s2','catch 는 위에서부터 첫 일치가 받습니다. 던진 <code>out_of_range</code> 는 <code>exception</code> 의 자식이라 위의 <code>catch (const std::exception&amp;)</code> 가 받습니다. 모형이 고른 번호는 ['+cm.idx+'] 이고, 아래 두 catch 는 닿지 못해 컴파일러가 '+DATA.catch[2].warns+'번 경고했습니다(§2). 좁은 것을 위에 두어야 합니다.');
+  rd('s3','h 에서 던져 main 이 받으면 호출 상자가 h, g, f 순으로 닫히며 각 상자의 지역 객체가 만든 순서의 반대로 소멸합니다. 모형이 낸 소멸 순서는 '+um.join(' → ')+' 입니다(실험 2).');
+  rd('s4','생성자가 끝까지 가지 못했으니 객체는 만들어진 적이 없습니다. 이미 다 만든 멤버(a)만 거꾸로 소멸하고 <code>Widget</code> 의 소멸자는 불리지 않습니다(§3 의 출력에 「Widget 소멸」 줄이 없습니다).');
+  rd('s5','약속으로는 <code>std::terminate</code> 가 불립니다. 종료 전에 지역 객체를 정리하는지, 오류 글이 어떤 모양인지는 구현이 정합니다(실험 4).');
+  rd('s6','기본 보장 구현은 옛 값을 먼저 버렸으므로 실패하면 빈 상자(크기 '+bm.vals.length+')가 되고, 새는 것은 '+bm.leak+' 입니다. 강한 보장 구현은 실패해도 '+sm.vals.join(' ')+' 그대로입니다. 처음 짠 구현은 새는 덩어리가 '+nm.leak+'개 남습니다(실험 3).');
+  rd('s7','값으로 받으면 부모 <code>std::exception</code> 부분만 복사되어 자식이 가진 원래 메시지를 잃습니다(7장 §1 의 객체 잘림). 실험 1 의 4) 에서 <code>what()</code> 이 <code>'+esc(DATA.catch[3].runs[0].split(' : ')[1])+'</code> 로 나왔습니다. 참조로 받으면 객체 잘림이 없습니다.');
+})();
+
+L1draw();L2draw();L3draw();L4draw();L5draw();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
