@@ -27,5 +27,9 @@ window.ADP_LABS = [
   { no:'0006', href:'labs/0006-cpp05-copy.html', part:'C++', type:'기초', order:'5장',
     title:'복사 — 객체를 베낄 때 무슨 일이 일어나고, 어떻게 두 번 지워지지 않게 하는가', sub:'5장 · 복사 생성자 · 얕은·깊은 복사 · 대입 연산자 · copy-and-swap · 3의 법칙',
     desc:'복사 생성자, 포인터 멤버가 있을 때 주소만 베끼는 얕은 복사와 가리키는 곳까지 베끼는 깊은 복사, 대입 연산자와 자기 대입, 복사가 일어나는 시점, copy-and-swap, 3의 법칙을 메모리 그림으로 따라갑니다',
+    done:true },
+  { no:'0007', href:'labs/0007-cpp06-static-const.html', part:'C++', type:'기초', order:'6장',
+    title:'클래스에 딸린 규칙 — 하나뿐인 칸, 읽기만 하는 함수, 속을 보여 주는 친구', sub:'6장 · static 멤버 · const 멤버함수 · const 오버로딩 · mutable · friend · 정적 초기화 순서',
+    desc:'static 멤버변수와 멤버함수, const 멤버함수와 const 오버로딩, mutable, friend, 정적 초기화 순서 문제를 메모리 그림과 실제 번역 결과로 따라갑니다',
     done:true }
 ];

@@ -1,0 +1,1655 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>클래스에 딸린 규칙 — static·const·friend 와 정적 초기화 순서 · 6장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="static 멤버변수와 멤버함수, const 멤버함수와 const 오버로딩, mutable, friend, 정적 초기화 순서 문제를 메모리 그림과 실제 번역 결과로 따라가는 C++ 6장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+
+#c7:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.args label.chk{min-height:44px}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 6장 · static·const·friend</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 6장</p>
+  <h1>클래스에 딸린 규칙 — 하나뿐인 칸, 읽기만 하는 함수, 속을 보여 주는 친구</h1>
+  <p class="goal">지금까지 멤버변수는 객체마다 한 칸씩 따로 있었습니다. 그런데 「지금 살아 있는 객체가 몇 개인가」는 어느 한 객체의 일이 아닙니다. 이 장은 객체가 아니라 <b>클래스에 하나만</b> 있는 칸(<b>static 멤버변수</b>, §1)과 그 칸을 객체 없이 부르는 <b>static 멤버함수</b>(§2)로 시작합니다. 이어서 5장까지 getter 에 붙여 온 <b>const</b> 가 컴파일러와 맺는 약속(§3), const 인지 아닌지에 따라 다른 함수를 부르는 <b>const 오버로딩</b>(§4), 약속을 지키면서도 속의 기록은 바꾸게 해 주는 <b>mutable</b>(§5), 특정 대상에게만 private 을 열어 주는 <b>friend</b>(§6), 그리고 main 이 시작되기 전에 일어나는 <b>정적 초기화 순서 문제</b>(§7)를 다룹니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> <a href="./0006-cpp05-copy.html">5장</a>까지 읽었고, 1장의 <a href="./0002-cpp01-io-overloading.html#sec3">정적 지역 변수</a>(함수가 끝나도 남는 칸)와 4장의 <a href="./0005-cpp04-ctor-dtor.html#sec5">this</a> 를 기억하면 됩니다. 코드 추적 화면과 상태 표시(약속·계산 결과·경험)를 읽는 법은 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">객체 수를 세는 칸을 클래스에 하나만 두고, 복사하면 왜 어긋나는지 봅니다</td><td class="l">상황 고르기, 다음·이전 버튼</td></tr>
+<tr><td>§2</td><td class="l">객체 없이 부르는 함수와 그 함수가 못 쓰는 것을 가립니다</td><td class="l">함수 종류와 본문 고르기</td></tr>
+<tr><td>§3</td><td class="l">const 객체에서 부를 수 있는 함수를 가립니다</td><td class="l">객체 종류와 함수 고르기</td></tr>
+<tr><td>§4</td><td class="l">const 인지 아닌지에 따라 두 함수 중 하나가 골라지는 것을 봅니다</td><td class="l">객체 종류와 동작 고르기</td></tr>
+<tr><td>§5</td><td class="l">const 함수 안에서 캐시를 쓰고 const 의 의미를 정리합니다</td><td class="l">수를 입력해 함수 부르기</td></tr>
+<tr><td>§6</td><td class="l">friend 가 누구에게 무엇을 열어 주는지 봅니다</td><td class="l">friend 선언 켜고 끄기</td></tr>
+<tr><td>§7</td><td class="l">파일 둘의 전역 객체가 초기화되는 순서와 해법을 따라갑니다</td><td class="l">링크 순서와 방식 고르기, 다음·이전 버튼</td></tr>
+<tr><td>§8</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>static 멤버변수 — 객체가 아니라 클래스에 한 칸</h2>
+<div class="bridge">5장까지의 클래스에서 멤버변수는 객체를 만들 때마다 그 객체 안에 새 칸으로 생겼습니다(<a href="./0004-cpp03-classes-encapsulation.html#sec2">3장 §2</a>). 파이썬에서 인스턴스 속성이 객체마다 따로인 것과 같습니다(<a href="../../pylab/labs/0005-py04-classes-modules.html#sec1">파이썬 4장 §1</a>). 이제 「지금 살아 있는 Widget 이 몇 개인가」를 세고 싶다고 해 봅니다.</div>
+<p>세는 칸을 어디에 둘까요. 객체의 멤버변수로 두면 객체마다 자기 칸을 갖게 되어, 세 개를 만들어도 칸마다 1 이 들어 있을 뿐 합계를 아는 칸이 없습니다. 전역 변수로 두면 하나뿐이어서 셀 수는 있지만, 클래스와 떨어져 있어 아무 코드나 값을 바꿀 수 있고 어느 클래스의 칸인지도 이름만으로는 드러나지 않습니다. 필요한 것은 <b>클래스에 속하지만 객체마다 생기지는 않는 칸</b>입니다.</p>
+<p>멤버변수 앞에 <code>static</code> 을 붙이면 그런 칸이 됩니다. 이것을 <b class="term">static 멤버변수</b>(static data member)라 합니다. 객체가 몇 개이든 클래스에 딱 한 칸이고, 모든 객체가 같은 칸을 씁니다. 1장에서 본 정적 지역 변수처럼 함수가 끝나도 사라지지 않는 <b>정적 영역</b>에 놓이며 프로그램이 끝날 때까지 삽니다(<span class="chip">약속</span>). 생성자에서 1 올리고 소멸자에서 1 내리는 객체 수 세기를 따라 칩니다. 아직 접근 제어는 미뤄 두고 <code>count</code> 를 public 으로 둡니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Widget {
+    int v;
+public:
+    static int count;
+    Widget(int v) : v(v) { ++count; std::cout &lt;&lt; "ctor v=" &lt;&lt; v &lt;&lt; " count=" &lt;&lt; count &lt;&lt; std::endl; }
+    ~Widget() { --count; std::cout &lt;&lt; "dtor v=" &lt;&lt; v &lt;&lt; " count=" &lt;&lt; count &lt;&lt; std::endl; }
+};
+
+int Widget::count = 0;
+
+int main() {
+    Widget a(10);
+    std::cout &lt;&lt; Widget::count &lt;&lt; std::endl;
+    {
+        Widget b(20);
+        Widget c(30);
+        std::cout &lt;&lt; Widget::count &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; Widget::count &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor v=10 count=1
+// 1
+// ctor v=20 count=2
+// ctor v=30 count=3
+// 3
+// dtor v=30 count=2
+// dtor v=20 count=1
+// 1
+// dtor v=10 count=0</code></pre>
+<p>코드에는 낯선 줄이 하나 있습니다. 클래스 안의 <code>static int count;</code> 는 「이런 칸이 있다」고 <b class="term">선언</b>(declaration, 이름과 타입을 알림)할 뿐이고, 칸을 실제로 잡는 <b class="term">정의</b>(definition)는 클래스 바깥의 <code>int Widget::count = 0;</code> 한 줄입니다. 객체를 만들 때 생기는 칸이 아니라서 어디서 한 번 잡을지를 직접 적어야 합니다. 이 줄을 빼면 번역은 되지만 칸이 없어 링크 단계에서 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Widget {
+public:
+    static int count;
+};
+
+int main() {
+    std::cout &lt;&lt; Widget::count &lt;&lt; std::endl;
+    return 0;
+}
+// 번역은 되지만 링크 단계에서 멈춥니다:
+// Undefined symbols for architecture arm64:
+//   "Widget::count", referenced from:
+// ld: symbol(s) not found for architecture arm64</code></pre>
+<p>그렇다면 클래스 안에서 바로 <code>= 0</code> 으로 초기화하면 되지 않을까요. 보통 static 멤버는 그렇게 못 합니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Widget {
+public:
+    static int count = 0;
+};
+
+int main() {
+    std::cout &lt;&lt; Widget::count &lt;&lt; std::endl;
+    return 0;
+}
+// error: non-const static data member must be initialized out of line</code></pre>
+<p>왜 선언과 정의를 나눌까요. 클래스 정의는 보통 헤더에 적히고, 그 헤더를 <code>#include</code> 하는 .cpp 마다 한 번씩 보입니다. 객체마다 생기는 멤버는 그래도 상관없지만, <b>프로그램 전체에 칸이 하나여야 하는</b> static 멤버를 클래스 안에서 정의하면 파일마다 칸이 하나씩 생겨 버릴 수 있습니다. 실제로 정의를 헤더에 두고 .cpp 둘이 포함하면 어떻게 되는지 봅니다.</p>
+<pre><code>// w.h
+#pragma once
+
+class Widget {
+public:
+    static int count;
+};
+
+int Widget::count = 0;</code></pre><pre><code>// a.cpp
+#include "w.h"
+
+int one() { return ++Widget::count; }</code></pre><pre><code>// main.cpp
+#include &lt;iostream&gt;
+#include "w.h"
+
+int one();
+
+int main() {
+    std::cout &lt;&lt; one() &lt;&lt; std::endl;
+    return 0;
+}</code></pre><pre class="err"><code>// 링크 단계에서 멈춥니다(a.cpp 와 main.cpp 가 모두 w.h 를 포함):
+// duplicate symbol 'Widget::count' in:
+//     a.o
+//     main.o
+// ld: 1 duplicate symbols</code></pre>
+<p>같은 이름의 칸이 두 번 정의되어 링크가 멈춥니다. 그래서 클래스 안에는 선언만 두고, 칸을 잡는 정의는 <b>.cpp 한 곳</b>에 적습니다. 다른 길도 있습니다. C++17 부터는 클래스 안에서 <code>inline static int count = 0;</code> 처럼 적을 수 있고(<span class="chip">약속</span> C++17 이상), 여러 파일에 보여도 같은 칸 하나로 보도록 정해져 있어 바깥 정의가 필요 없습니다. 출력은 <code>0</code> 입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Widget {
+public:
+    inline static int count = 0;
+};
+
+int main() {
+    std::cout &lt;&lt; Widget::count &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 0</code></pre>
+<p>이제 한 줄씩 따라가 봅니다. 아래 화면은 위 프로그램을 실행하는 동안 main 의 칸들과 정적 영역의 <code>count</code> 칸을 나란히 그립니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 객체마다의 칸과 클래스에 하나뿐인 칸</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「블록 안에서 만들고 지우기」에서 a·b·c 가 생길 때마다 <b>그 객체 칸은 늘지만 count 칸은 하나뿐</b>이고 값만 올라가는 것을 봅니다.</li>
+      <li>블록이 끝나 c 와 b 가 사라질 때 count 가 도로 내려가는 순서를 봅니다.</li>
+      <li>「복사 생성자 없음」으로 바꾸고 <code>Widget b = a;</code> 줄 뒤에 <b>객체 칸은 둘인데 count 는 1</b> 인 것을 찾습니다. 끝에서 count 가 어떻게 되는지 읽습니다.</li>
+      <li>「복사 생성자 있음」으로 바꾸어 같은 줄 뒤의 숫자를 견줍니다.</li>
+    </ol></div>
+  <div class="args"><label>상황 <select id="sS"><option value="block">블록 안에서 만들고 지우기</option><option value="copy">복사 생성자 없음(기본 복사)</option><option value="fix">복사 생성자 있음(직접 만듦)</option></select></label></div>
+  <canvas id="c1" tabindex="0" aria-label="왼쪽에 Widget 객체를 만드는 C++ 코드, 오른쪽 위에 main 의 호출 상자 안의 객체 칸들과 그 아래 정적 영역의 count 칸 하나, 맨 아래에 ctor 와 dtor 줄이 쌓이는 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">이 실험의 정수 계산은 count 를 1 올리고 내리는 것뿐이고 값은 -1 부터 3 사이라 <code>int</code> 범위를 넘을 일이 없습니다. 칸 오른쪽의 <code>0x…a0</code> 같은 번호는 모양을 보이기 위한 상대 값이고 실행할 때마다 실제 주소는 다릅니다. 출력 줄은 본문의 프로그램을 실제로 돌려 얻은 출력과 같습니다.</p>
+</div>
+
+<p>복사 생성자가 없으면 <code>Widget b = a;</code> 는 5장에서 본 기본 복사 생성자가 멤버 <code>v</code> 만 베끼고 끝납니다. <code>++count</code> 는 우리가 쓴 생성자에만 들어 있으므로 불리지 않아 b 는 세어지지 않는데, 소멸자는 b 에게도 불려 <code>--count</code> 를 합니다. 실제 출력으로 확인합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Widget {
+    int v;
+public:
+    static int count;
+    Widget(int v) : v(v) { ++count; std::cout &lt;&lt; "ctor v=" &lt;&lt; v &lt;&lt; " count=" &lt;&lt; count &lt;&lt; std::endl; }
+    ~Widget() { --count; std::cout &lt;&lt; "dtor v=" &lt;&lt; v &lt;&lt; " count=" &lt;&lt; count &lt;&lt; std::endl; }
+};
+
+int Widget::count = 0;
+
+int main() {
+    Widget a(10);
+    Widget b = a;
+    std::cout &lt;&lt; Widget::count &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor v=10 count=1
+// 1
+// dtor v=10 count=0
+// dtor v=10 count=-1</code></pre>
+<p>5장에서 <a href="./0006-cpp05-copy.html#sec1">복사 생성자</a>를 직접 만들면 풀리는 문제이고, 「객체의 생성과 소멸에 얽힌 일을 하는 클래스는 셋을 함께 쓴다」는 <a href="./0006-cpp05-copy.html#sec6">3의 법칙</a>이 여기서도 맞았습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Widget {
+    int v;
+public:
+    static int count;
+    Widget(int v) : v(v) { ++count; std::cout &lt;&lt; "ctor v=" &lt;&lt; v &lt;&lt; " count=" &lt;&lt; count &lt;&lt; std::endl; }
+    Widget(const Widget&amp; o) : v(o.v) { ++count; std::cout &lt;&lt; "copy v=" &lt;&lt; v &lt;&lt; " count=" &lt;&lt; count &lt;&lt; std::endl; }
+    ~Widget() { --count; std::cout &lt;&lt; "dtor v=" &lt;&lt; v &lt;&lt; " count=" &lt;&lt; count &lt;&lt; std::endl; }
+};
+
+int Widget::count = 0;
+
+int main() {
+    Widget a(10);
+    Widget b = a;
+    std::cout &lt;&lt; Widget::count &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor v=10 count=1
+// copy v=10 count=2
+// 2
+// dtor v=10 count=1
+// dtor v=10 count=0</code></pre>
+<p>마지막으로 static 칸이 객체 크기에 들어가지 않는다는 것을 확인합니다. 객체 둘을 만들어도 <code>sizeof(Widget)</code> 은 <code>int</code> 하나 크기입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Widget {
+    int v;
+public:
+    static int count;
+    Widget(int v) : v(v) { ++count; }
+    ~Widget() { --count; }
+    int get() const { return v; }
+};
+
+int Widget::count = 0;
+
+int main() {
+    Widget a(10), b(20);
+    std::cout &lt;&lt; sizeof(Widget) &lt;&lt; " " &lt;&lt; sizeof(int) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 4 4</code></pre>
+<p>출력 <code>4 4</code> 는 이 환경(Apple clang 21 · arm64 · libc++)에서 얻은 <span class="chip">경험</span> 입니다. 환경마다 <code>int</code> 크기는 다를 수 있습니다. 표준이 약속하는 것은 값이 아니라 <b>static 멤버가 각 객체 안에 들어 있지 않다</b>는 점입니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>static 멤버함수 — 객체 없이 부르는 함수</h2>
+<div class="bridge">§1 에서 <code>count</code> 를 public 으로 열어 두었습니다. 그러면 바깥의 누구나 <code>Widget::count = 99;</code> 를 쓸 수 있어, 3장에서 배운 접근 제어(<a href="./0004-cpp03-classes-encapsulation.html#sec4">3장 §4</a>)와 어긋납니다. private 으로 닫으면 어떻게 될까요.</div>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Widget {
+    static int count;
+public:
+    Widget() { ++count; }
+};
+
+int Widget::count = 0;
+
+int main() {
+    Widget a;
+    std::cout &lt;&lt; Widget::count &lt;&lt; std::endl;
+    return 0;
+}
+// error: 'count' is a private member of 'Widget'</code></pre>
+<p>읽을 길이 사라졌습니다. 읽는 함수를 멤버함수로 만들면 되는데, 지금까지의 멤버함수는 <code>a.get()</code> 처럼 <b>객체가 있어야</b> 부를 수 있었습니다. 3장에서 본 대로 멤버함수는 점 앞 객체의 주소를 숨은 인자로 받습니다(<a href="./0004-cpp03-classes-encapsulation.html#sec3">3장 §3</a>). 그런데 「지금 몇 개 살아 있나」는 객체가 하나도 없을 때(답이 0) 가장 필요합니다. 필요한 것은 <b>숨은 인자가 없는 멤버함수</b>입니다.</p>
+<p>함수 앞에 <code>static</code> 을 붙이면 그런 함수가 됩니다. 이것을 <b class="term">static 멤버함수</b>(static member function)라 합니다. 어느 객체의 것도 아니고 클래스의 것이라서, <code>클래스이름::함수()</code> 로 객체 없이 부를 수 있습니다(객체로 부르는 <code>a.total()</code> 도 문법상 허용되지만 같은 함수를 부를 뿐입니다). 파이썬의 <code>@staticmethod</code> 와 비슷한 자리입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Widget {
+    int v;
+    static int count;
+public:
+    Widget(int v) : v(v) { ++count; }
+    ~Widget() { --count; }
+    static int total() { return count; }
+    int get() const { return v; }
+};
+
+int Widget::count = 0;
+
+int main() {
+    std::cout &lt;&lt; Widget::total() &lt;&lt; std::endl;
+    Widget a(10);
+    Widget b(20);
+    std::cout &lt;&lt; Widget::total() &lt;&lt; std::endl;
+    std::cout &lt;&lt; a.total() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 0
+// 2
+// 2</code></pre>
+<p>첫 줄의 <code>0</code> 은 객체가 하나도 없을 때 부른 결과입니다. 숨은 인자가 없으니 <b>this 가 없고</b>, 그래서 이 함수는 어느 객체의 멤버인지 알 수 없습니다. 그러면 무엇을 쓸 수 있고 무엇을 못 쓸까요. 아래 화면에서 본문에서 쓰는 것을 바꿔 가며, 함수가 static 일 때와 아닐 때를 견줍니다. 각 칸의 결과는 해당 프로그램을 실제로 번역·실행해 얻은 것입니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 함수 본문에서 쓸 수 있는 것</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「static 함수」로 두고 본문에서 쓰는 것을 하나씩 바꿔, <b>클래스에 하나뿐인 것(static 멤버변수·다른 static 함수)은 되고 객체마다 있는 것은 막히는</b> 경계를 찾습니다.</li>
+      <li>막힐 때 컴파일러가 하는 말을 읽습니다. 「어느 객체의 v 냐」는 물음이 곧 이유입니다.</li>
+      <li>같은 것을 「보통 멤버함수」로 바꿔 모두 통과하는 것을 확인합니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>함수 종류 <select id="s2k"><option value="st">static 멤버함수</option><option value="in">보통 멤버함수</option></select></label>
+    <label>본문에서 쓰는 것 <select id="s2u"><option value="sv">static 멤버변수 count</option><option value="sf">다른 static 멤버함수 total()</option><option value="iv">인스턴스 멤버변수 v</option><option value="th">this</option><option value="if">인스턴스 멤버함수 get()</option></select></label>
+  </div>
+  <pre><code id="s2code"></code></pre>
+  <div class="read" id="r2"></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 오류 문구는 이 환경(Apple clang 21)의 실제 출력이고 컴파일러마다 표현이 다릅니다. 나머지 부분(클래스 틀과 main)은 §2 의 프로그램과 같고, 본문 한 줄과 호출 한 줄만 바뀝니다.</p>
+</div>
+
+<p>정리하면 static 멤버함수가 쓸 수 있는 것은 <b>객체 없이도 존재하는 것</b>, 곧 static 멤버변수와 다른 static 멤버함수뿐입니다. 반대로 보통 멤버함수는 객체가 있으니 클래스에 하나뿐인 것도 모두 쓸 수 있습니다. 객체 없이 쓰는 도구 함수나 위의 개수 조회가 이 함수의 전형적인 자리입니다.</p>
+<p>두 가지를 덧붙입니다. 첫째, static 멤버함수에도 <b>객체를 매개변수로 받으면</b> 그 객체의 private 멤버를 읽을 수 있습니다. 막히는 것은 「this 가 없어 어느 객체인지 모른다」는 점이지 클래스 밖이라는 점이 아니기 때문입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Widget {
+    int v;
+public:
+    Widget(int v) : v(v) {}
+    static bool same(const Widget&amp; a, const Widget&amp; b) { return a.v == b.v; }
+};
+
+int main() {
+    Widget x(3), y(3), z(4);
+    std::cout &lt;&lt; Widget::same(x, y) &lt;&lt; " " &lt;&lt; Widget::same(x, z) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1 0</code></pre>
+<p>둘째, static 멤버함수 뒤에는 <code>const</code> 를 붙일 수 없습니다. const 는 숨은 인자 this 를 읽기 전용으로 만드는 표시인데 이 함수에는 this 가 없습니다.</p>
+<pre class="err"><code>class Widget {
+    static int count;
+public:
+    static int total() const { return count; }
+};
+
+int Widget::count = 0;
+
+int main() { return Widget::total(); }
+// error: static member function cannot have 'const' qualifier</code></pre>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>const 멤버함수 — 객체를 바꾸지 않겠다는 약속</h2>
+<div class="bridge">3장에서 getter 를 만들 때 <code>int get() const</code> 처럼 함수 뒤에 const 를 붙였고, 4장에서는 「this 가 읽기 전용이 된다」고만 해 두었습니다(<a href="./0004-cpp03-classes-encapsulation.html#sec5">3장 §5</a>, <a href="./0005-cpp04-ctor-dtor.html#sec5">4장 §5</a>). 이제 그 뜻을 정확히 봅니다. 먼저 const 를 빠뜨린 getter 가 어디서 막히는지부터 확인합니다.</div>
+<p>잔액을 읽기만 하는 함수 <code>peek()</code> 를 const 없이 만들고, 고치면 안 되는 <code>const Account</code> 객체에서 불러 보겠습니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Account {
+    int balance;
+public:
+    Account(int b) : balance(b) {}
+    int peek() { return balance; }
+};
+
+int main() {
+    const Account a(100);
+    std::cout &lt;&lt; a.peek() &lt;&lt; std::endl;
+    return 0;
+}
+// error: 'this' argument to member function 'peek' has type 'const Account', but function is not marked const</code></pre>
+<p>컴파일러는 <code>peek</code> 의 본문을 읽어 값을 바꾸는지 알아보는 대신, <b>함수 머리의 표시</b>만 봅니다. const 객체는 값을 바꿀 수 없는 객체이니, 바꾸지 않겠다는 표시가 없는 함수는 부를 수 없게 막는 것입니다. 이 표시가 함수 뒤의 <code>const</code> 이고, 이런 함수를 <b class="term">const 멤버함수</b>(const member function)라 합니다. 「이 함수는 객체의 상태를 바꾸지 않겠다」는 약속이고, 약속을 어기면 함수를 번역할 때 곧바로 막힙니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Account {
+    int balance;
+public:
+    Account(int b) : balance(b) {}
+    int get() const { ++balance; return balance; }
+};
+
+int main() {
+    Account a(100);
+    std::cout &lt;&lt; a.get() &lt;&lt; std::endl;
+    return 0;
+}
+// error: cannot assign to non-static data member within const member function 'get'</code></pre>
+<p>왜 이런 규칙이 성립하는지는 this 의 타입으로 설명됩니다. 4장에서 this 는 객체의 주소를 담은 포인터라고 했습니다. 보통 멤버함수의 this 는 <code>Account*</code> 이고, const 멤버함수의 this 는 <code>const Account*</code>(값을 바꿀 수 없는 객체를 가리키는 포인터)입니다. 실제로 확인하면 이렇습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+class Account {
+    int balance;
+public:
+    Account(int b) : balance(b) {}
+    int get() const {
+        std::cout &lt;&lt; std::boolalpha &lt;&lt; std::is_same_v&lt;decltype(this), const Account*&gt; &lt;&lt; std::endl;
+        return balance;
+    }
+    void deposit(int n) {
+        std::cout &lt;&lt; std::boolalpha &lt;&lt; std::is_same_v&lt;decltype(this), Account*&gt; &lt;&lt; std::endl;
+        balance += n;
+    }
+};
+
+int main() {
+    Account a(100);
+    a.get();
+    a.deposit(5);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// true
+// true</code></pre>
+<p>const 객체의 주소는 <code>const Account*</code> 이고, 이것을 <code>Account*</code> 를 기대하는 곳에 넘길 수는 없습니다. 그래서 const 객체는 const 멤버함수만 부를 수 있고, 함수 매개변수를 <code>const Account&amp;</code> 로 받을 때(2장의 const 참조) 그 객체 위에서도 같습니다. 반대 방향은 막히지 않습니다. 보통 객체도 const 멤버함수는 부를 수 있습니다. 아래 화면에서 세 가지 객체와 세 가지 함수의 아홉 조합을 모두 고릅니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 이 객체에서 이 함수를 부를 수 있는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「const 객체」에서 세 함수를 차례로 불러 <b>const 가 붙은 <code>get</code> 만 통과</b>하는 것을 찾습니다.</li>
+      <li>「const 참조로 받은 객체」가 const 객체와 똑같이 취급되는지 견줍니다. 원래 객체가 const 가 아니어도 참조를 통해 보는 순간 읽기 전용입니다.</li>
+      <li>「보통 객체」에서는 아홉 조합 가운데 무엇이 막히는지(없는지) 찾습니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>객체 <select id="s3o"><option value="pl">보통 객체</option><option value="co">const 객체</option><option value="cr">const 참조로 받은 객체</option></select></label>
+    <label>부르는 함수 <select id="s3f"><option value="get">int get() const</option><option value="peek">int peek()  (const 없음)</option><option value="dep">void deposit(int n)  (바꾸는 함수)</option></select></label>
+  </div>
+  <pre><code id="s3code"></code></pre>
+  <div class="read" id="r3"></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 오류 문구는 이 환경(Apple clang 21)의 실제 출력입니다.</p>
+</div>
+
+<p>이 규칙이 만드는 습관이 <b class="term">const 정확성</b>(const-correctness)입니다. 객체를 바꾸지 않는 멤버함수에는 처음부터 <code>const</code> 를 붙입니다. 붙이지 않으면 읽기만 하는 함수인데도 const 객체와 const 참조 앞에서 쓸 수 없게 되고, 그 함수를 부르는 다른 함수까지 줄줄이 const 를 못 붙입니다. 3장 getter 를 처음부터 const 로 만든 것이 그래서였습니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>const 오버로딩 — const 인지 아닌지가 함수를 가립니다</h2>
+<div class="bridge">§3 의 규칙을 따라 모든 읽기 함수에 const 를 붙이면 이런 문제가 생깁니다. 배열처럼 쓰는 <code>v[i]</code> 는 읽을 때도 쓰고(<code>v[0] = 10;</code>) 쓸 때도 써야 하는데, 한 함수가 이 둘을 모두 맡을 수 있을까요.</div>
+<p>대괄호 <code>[]</code> 도 클래스에 맞게 정해 줄 수 있고(<code>operator[]</code>, 5장에서 <code>operator=</code> 가 그랬듯 기호의 뜻을 정하는 함수이며 9장에서 다룹니다) 여기서는 <b>읽기 전용 객체에서도 <code>cv[0]</code> 으로 읽고, 보통 객체에는 <code>v[0] = 10</code> 으로 쓰게</b> 하려는 것입니다. 쓰기용 하나만 만들면 어떻게 되는지부터 실제로 확인합니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Vec {
+    int a[3];
+public:
+    Vec(int x, int y, int z) : a{x, y, z} {}
+    int&amp; operator[](int i) { return a[i]; }
+};
+
+int main() {
+    const Vec cv(4, 5, 6);
+    std::cout &lt;&lt; cv[0] &lt;&lt; std::endl;
+    return 0;
+}
+// error: no viable overloaded operator[] for type 'const Vec'</code></pre>
+<p>const 객체는 값을 바꿀 수 있는 <code>operator[]</code> 를 부를 수 없으니 읽기조차 막힙니다. 그렇다고 const 를 붙인 읽기용 하나로 모두 해결하려 하면, 그 함수가 const 참조를 돌려주니 보통 객체에 대고도 <code>v[0] = 10</code> 을 쓸 수 없습니다. 둘 다 필요합니다.</p>
+<p>해법은 같은 이름의 함수를 <b>두 벌</b> 만드는 것입니다. 1장에서 매개변수 목록이 다르면 같은 이름이 공존했습니다(<a href="./0002-cpp01-io-overloading.html#sec2">1장 §2</a>). 숨은 인자 this 의 타입도 매개변수처럼 다르게 칩니다. 곧 <code>int&amp; operator[](int)</code> 의 this 는 <code>Vec*</code>, <code>const int&amp; operator[](int) const</code> 의 this 는 <code>const Vec*</code> 이라 다른 함수이고, 이렇게 함수 뒤 const 의 유무만 다른 두 함수가 공존하는 것을 <b class="term">const 오버로딩</b>(const overloading)이라 합니다. 컴파일러는 <b>객체가 const 인가</b>를 보고 둘 중 하나를 고릅니다. 표준 라이브러리의 <code>vector</code> 와 <code>string</code> 이 읽기도 쓰기도 되는 <code>v[i]</code> 를 주는 방식이 이것입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Vec {
+    int a[3];
+public:
+    Vec(int x, int y, int z) : a{x, y, z} {}
+    int&amp; operator[](int i) { std::cout &lt;&lt; "[non-const] "; return a[i]; }
+    const int&amp; operator[](int i) const { std::cout &lt;&lt; "[const] "; return a[i]; }
+};
+
+void show(const Vec&amp; r) { std::cout &lt;&lt; r[2] &lt;&lt; std::endl; }
+
+int main() {
+    Vec v(1, 2, 3);
+    const Vec cv(4, 5, 6);
+    v[0] = 10;
+    std::cout &lt;&lt; std::endl;
+    std::cout &lt;&lt; v[1] &lt;&lt; std::endl;
+    std::cout &lt;&lt; cv[0] &lt;&lt; std::endl;
+    show(v);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// [non-const]
+// [non-const] 2
+// [const] 4
+// [const] 3</code></pre>
+<p>출력을 줄별로 읽습니다. <code>v[0] = 10</code> 과 <code>v[1]</code> 은 보통 객체라 non-const 버전, <code>cv[0]</code> 은 const 객체라 const 버전이 불렸습니다. 마지막 <code>show(v)</code> 는 흥미롭습니다. v 는 보통 객체인데, <code>show</code> 가 <code>const Vec&amp;</code> 로 받아 r 로 보면 const 로 취급되어 const 버전이 불립니다. const 객체에 쓰려 하면 어떻게 될까요. const 객체에는 읽기용 const 버전이 골라지고, 그 버전은 const 참조를 돌려주기 때문에 막힙니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Vec {
+    int a[3];
+public:
+    Vec(int x, int y, int z) : a{x, y, z} {}
+    int&amp; operator[](int i) { return a[i]; }
+    const int&amp; operator[](int i) const { return a[i]; }
+};
+
+int main() {
+    const Vec cv(4, 5, 6);
+    cv[0] = 1;
+    return 0;
+}
+// error: cannot assign to return value because function 'operator[]' returns a const value</code></pre>
+<p>아래 화면에서 두 후보 중 무엇이 골라지는지 직접 바꿔 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 두 함수 중 하나가 골라지는 규칙</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「읽기」에서 객체를 세 가지로 바꿔 가며 <b>후보 두 개 중 밝게 표시되는 쪽</b>과 출력의 <code>[const]</code> 표시를 견줍니다.</li>
+      <li>「쓰기」로 바꾸고 const 객체를 고르면 무슨 일이 생기는지 봅니다. 읽기용 const 버전은 const 참조를 돌려주기 때문입니다.</li>
+      <li>보통 객체에서는 읽기도 쓰기도 non-const 버전이 불리는지 확인합니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>객체 <select id="s4o"><option value="v">보통 객체 v</option><option value="cv">const 객체 v</option><option value="cr">const 참조 v</option></select></label>
+    <label>동작 <select id="s4a"><option value="rd">읽기  int x = v[1];</option><option value="wr">쓰기  v[1] = 9;</option></select></label>
+  </div>
+  <pre><code id="s4code"></code></pre>
+  <div class="cand" id="c4"></div>
+  <div class="read" id="r4"></div>
+  <p class="where">인덱스는 1 로 고정되어 있어 배열 범위(0~2) 안이고, 정수 계산은 없어 <code>int</code> 범위를 넘을 일이 없습니다. 범위 밖 인덱스는 정의되지 않은 동작이라 싣지 않습니다. 출력과 오류 문구는 이 환경의 실제 결과입니다.</p>
+</div>
+
+<p>두 버전의 본체가 길고 똑같다면 같은 코드를 두 번 쓰게 됩니다. 이때 쓰는 관용구는 <b>const 버전 한 곳에 진짜 일을 두고</b>, 비-const 버전이 자신을 잠시 const 로 보아 그 함수를 부른 뒤 결과의 const 를 벗겨 돌려주는 것입니다. <code>static_cast&lt;const Vec&amp;&gt;(*this)</code> 가 const 로 보는 부분이고 <code>const_cast&lt;int&amp;&gt;</code> 가 const 를 벗기는 부분입니다. 출력에서 비-const 버전이 const 버전을 부르는 것이 보입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Vec {
+    int a[3];
+public:
+    Vec(int x, int y, int z) : a{x, y, z} {}
+    const int&amp; operator[](int i) const {
+        std::cout &lt;&lt; "[const] ";
+        return a[i];
+    }
+    int&amp; operator[](int i) {
+        std::cout &lt;&lt; "[non-const] ";
+        return const_cast&lt;int&amp;&gt;(static_cast&lt;const Vec&amp;&gt;(*this)[i]);
+    }
+};
+
+int main() {
+    Vec v(1, 2, 3);
+    v[1] = 20;
+    std::cout &lt;&lt; std::endl;
+    std::cout &lt;&lt; v[1] &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// [non-const] [const]
+// [non-const] [const] 20</code></pre>
+<p>이 관용구가 안전한 까닭은 비-const 버전이 불렸다는 사실에 있습니다. 비-const 버전이 불렸다면 그 객체는 처음부터 const 로 만들어진 것이 아니므로, 벗겨 낸 const 로 쓰는 일이 허용됩니다. 반대로 <b>처음부터 const 로 만든 객체</b>에서 const 를 벗겨 값을 쓰면 정의되지 않은 동작입니다(<span class="chip">약속</span>). 아래 코드는 번역은 되지만 실행 결과를 말할 수 없습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Vec {
+    int a[3];
+public:
+    Vec(int x, int y, int z) : a{x, y, z} {}
+    const int&amp; operator[](int i) const { return a[i]; }
+    int&amp; operator[](int i) { return const_cast&lt;int&amp;&gt;(static_cast&lt;const Vec&amp;&gt;(*this)[i]); }
+};
+
+int main() {
+    const Vec cv(4, 5, 6);
+    const_cast&lt;Vec&amp;&gt;(cv)[0] = 1;
+    return 0;
+}
+// 번역은 됩니다. 실행했을 때의 결과는 정의되지 않은 동작이라 싣지 않습니다.</code></pre>
+<p>반대로 const 버전이 비-const 버전을 부르게 만드는 것도 const 약속을 어기게 되어 안 됩니다. 본체가 한두 줄이면 const 캐스트 없이 두 함수를 그냥 따로 쓰는 편도 흔합니다(<span class="chip">관례</span>).</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>mutable — 겉으로는 그대로, 속의 기록은 바꿔도 되는 멤버</h2>
+<div class="bridge">§3 에서 const 함수는 어떤 멤버도 바꾸지 못했습니다. 그런데 같은 입력에는 같은 결과를 내는 함수가 이전 결과를 기억해 두면 빨라집니다. 이런 기억(캐시)이나 「몇 번 불렸는가」 같은 기록을 두려 하면 const 가 막을까요.</div>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Page {
+    int hits = 0;
+public:
+    int read() const { ++hits; return 42; }
+};
+
+int main() {
+    const Page p;
+    std::cout &lt;&lt; p.read() &lt;&lt; std::endl;
+    return 0;
+}
+// error: cannot assign to non-static data member within const member function 'read'</code></pre>
+<p>막습니다. 그런데 이 <code>hits</code> 는 객체가 나타내는 값(겉으로 보이는 상태)이 아니라 <b>구현이 쓰는 장부</b>입니다. 잔액이 100 인 계좌를 몇 번 읽었다고 잔액이 달라지지는 않습니다. 이런 멤버에만 예외를 둘 수 있게 멤버변수 앞에 <code>mutable</code> 을 붙입니다. <b class="term">mutable</b> 멤버는 const 멤버함수 안에서도, const 객체를 통해서도 바꿀 수 있습니다(<span class="chip">약속</span>). 아래는 마지막으로 계산한 입력과 결과를 기억하는 <code>square</code> 입니다. 객체 <code>c</code> 는 const 인데도 캐시가 갱신됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Calc {
+    mutable bool has = false;
+    mutable int cacheIn = 0;
+    mutable int cacheOut = 0;
+    mutable int computed = 0;
+public:
+    int square(int n) const {
+        if (!has || cacheIn != n) {
+            cacheOut = n * n;
+            cacheIn = n;
+            has = true;
+            ++computed;
+        }
+        return cacheOut;
+    }
+    int computedCount() const { return computed; }
+};
+
+int main() {
+    const Calc c;
+    std::cout &lt;&lt; c.square(7) &lt;&lt; std::endl;
+    std::cout &lt;&lt; c.square(7) &lt;&lt; std::endl;
+    std::cout &lt;&lt; c.square(8) &lt;&lt; std::endl;
+    std::cout &lt;&lt; c.computedCount() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 49
+// 49
+// 64
+// 2</code></pre>
+<p>예제의 <code>const Calc c;</code> 가 번역되는 까닭도 짚어 둡니다. const 객체는 만든 뒤에 값을 채울 수 없으므로, <b>만드는 순간 모든 멤버에 값이 있어야</b> 합니다. 위 Calc 는 멤버마다 <code>= false</code>, <code>= 0</code> 같은 기본 멤버 초기화자를 달아 두었기 때문에 통과합니다. 초기값이 없는 멤버가 있으면 const 객체는 만들 수 없습니다.</p>
+<pre class="err"><code>class Calc {
+    int x;
+public:
+    int get() const { return x; }
+};
+
+int main() {
+    const Calc c;
+    return c.get();
+}
+// error: default initialization of an object of const type 'const Calc' without a user-provided default constructor</code></pre>
+<p>고치려면 멤버에 기본 초기화자를 달거나, 사용자 생성자가 모든 멤버를 채우게 합니다.</p>
+<p>출력 <code>49 49 64 2</code> 에서 같은 7 을 두 번 불렀지만 계산은 한 번이었고, 8 이 들어와 한 번 더 계산해 모두 2 번입니다. 직접 수를 넣어 봅니다. 새로 만든 const 객체에 같은 수를 여러 번 부르고, 수를 바꿔 가며 「계산한 횟수」와 「부른 횟수」가 어떻게 갈리는지 봅니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · const 객체의 캐시</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>7 을 두 번 이어서 부릅니다. <b>부른 횟수는 2 인데 계산한 횟수는 1</b> 인 것을 봅니다.</li>
+      <li>다른 수를 한 번 부르고 다시 7 을 부릅니다. 캐시가 마지막 한 입력만 기억해서 7 을 <b>다시 계산</b>하는지 봅니다.</li>
+      <li>46340 과 46341 을 각각 넣어 <code>int</code> 범위가 어디서 끝나는지 봅니다.</li>
+    </ol></div>
+  <div class="args"><label>정수 n <input type="text" id="s5n" value="7" inputmode="numeric" size="12" aria-label="square 에 넣을 정수 n"></label></div>
+  <div class="btns">
+    <button type="button" id="s5go">c.square(n) 부르기</button>
+    <button type="button" id="s5p1">46340</button>
+    <button type="button" id="s5p2">46341</button>
+    <button type="button" id="s5p3">50000</button>
+    <button type="button" id="s5rs">새 const 객체로 처음부터</button>
+  </div>
+  <div class="read" id="r5"></div>
+  <p class="where">제곱은 <code>int</code> 곱셈이라 n 이 46340 을 넘으면 결과가 21억 4748만 3647(<code>int</code> 의 최댓값)을 넘습니다. 그때는 값을 싣지 않고 정의되지 않은 동작으로 보고합니다. 새니타이저 문구는 n=50000 으로 같은 코드를 실제로 돌려 얻은 형식이고, 숫자 자리에 입력한 값을 넣었습니다.</p>
+</div>
+
+<h3>const 가 지키는 범위</h3>
+<p>const 멤버함수의 약속은 <b>객체의 칸들</b>까지입니다. 포인터 멤버 <code>p</code> 는 칸 자체가 객체 안에 있어 바꿀 수 없지만, <code>p</code> 가 가리키는 힙의 덩어리는 객체의 칸이 아니라서 막지 않습니다.</p>
+<pre class="err"><code>class Holder {
+    int* p;
+public:
+    Holder() : p(new int(1)) {}
+    ~Holder() { delete p; }
+    void rebind() const { p = nullptr; }
+};
+
+int main() { Holder h; return 0; }
+// error: cannot assign to non-static data member within const member function 'rebind'</code></pre>
+<pre><code>#include &lt;iostream&gt;
+
+class Holder {
+    int* p;
+public:
+    Holder() : p(new int(1)) {}
+    ~Holder() { delete p; }
+    void set(int v) const { *p = v; }
+    int get() const { return *p; }
+};
+
+int main() {
+    const Holder h;
+    h.set(99);
+    std::cout &lt;&lt; h.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 99</code></pre>
+<p>const 객체인데도 가리키는 값이 99 로 바뀌었습니다. 가리키는 곳까지 지키려면 설계하는 사람이 const 함수 안에서 그 값을 바꾸지 않도록 직접 책임져야 합니다(4장의 소멸자·5장의 깊은 복사처럼 힙을 쥐는 클래스에서 특히 유의합니다).</p>
+
+<h3>const 와 mutable 의 규칙을 한 표로</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>상황</th><th class="l">할 수 있는 것</th><th class="l">막히는 것</th></tr>
+<tr><td>const 객체·const 참조</td><td class="l">const 멤버함수만 부른다</td><td class="l">const 가 없는 멤버함수 호출(§3 실험)</td></tr>
+<tr><td>const 멤버함수 안</td><td class="l">멤버를 읽는다. <b>mutable</b> 멤버는 쓸 수 있다</td><td class="l">보통 멤버에 쓰기</td></tr>
+<tr><td>보통 객체</td><td class="l">const·비-const 멤버함수 모두 부른다</td><td class="l">없음</td></tr>
+<tr><td>const 오버로딩이 있을 때</td><td class="l">객체가 const 이면 const 버전, 아니면 비-const 버전이 골라진다</td><td class="l">const 객체에 쓰기</td></tr>
+</table></div>
+<p>mutable 은 「겉으로 보이는 값은 그대로인 것」에만 씁니다. 잔액처럼 객체가 나타내는 값에 붙이면 const 라는 약속이 거짓이 됩니다. 한 가지 더, 여러 곳이 같은 const 객체를 동시에 읽는 프로그램에서는 mutable 의 쓰기가 몰래 일어나는 점이 문제가 될 수 있습니다. 그 이야기는 이 문서의 범위 밖입니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>friend — 특정 대상에게만 private 을 열어 줍니다</h2>
+<div class="bridge">3장에서 private 은 클래스 바깥을 막는다고 했습니다(<a href="./0004-cpp03-classes-encapsulation.html#sec4">3장 §4</a>). 그런데 클래스 바깥의 함수 하나만은 속을 읽게 해야 할 때가 있습니다. 예를 들어 두 객체를 대등하게 비교하거나 객체를 출력하는 함수입니다.</div>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Secret {
+    int code = 1234;
+};
+
+void peek(const Secret&amp; s) {
+    std::cout &lt;&lt; s.code &lt;&lt; std::endl;
+}
+
+int main() {
+    Secret s;
+    peek(s);
+    return 0;
+}
+// error: 'code' is a private member of 'Secret'</code></pre>
+<p>풀 방법은 둘입니다. getter 를 public 으로 열면 누구나 값을 읽을 수 있고, 한 함수에게만 열고 싶을 때는 클래스 안에서 <b class="term">friend</b>(친구) 선언을 합니다. 클래스가 스스로 「이 함수(또는 클래스)는 믿는다」고 적는 것이고, 바깥이 억지로 비집는 것이 아닙니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Secret {
+    int code = 1234;
+    friend void peek(const Secret&amp; s);
+};
+
+void peek(const Secret&amp; s) {
+    std::cout &lt;&lt; s.code &lt;&lt; std::endl;
+}
+
+int main() {
+    Secret s;
+    peek(s);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1234</code></pre>
+<p>두 가지에 주의합니다. 첫째, friend 로 선언된 함수는 클래스의 멤버가 아닙니다. 선언이 클래스 안에 있어도 <code>s.peek()</code> 처럼 부를 수 없고, 바깥의 보통 함수로 부릅니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Secret {
+    int code = 1234;
+    friend void peek(const Secret&amp; s);
+};
+
+void peek(const Secret&amp; s) {
+    std::cout &lt;&lt; s.code &lt;&lt; std::endl;
+}
+
+int main() {
+    Secret s;
+    s.peek();
+    return 0;
+}
+// error: no member named 'peek' in 'Secret'</code></pre>
+<p>둘째, 출력 연산자처럼 friend 가 자연스러운 곳이 있습니다. main 의 <code>std::cout &lt;&lt; p</code> 가 되게 하는 함수가 private 인 x, y 를 읽어야 하기 때문입니다(연산자 오버로딩은 9장).</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Point {
+    int x, y;
+public:
+    Point(int x, int y) : x(x), y(y) {}
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Point&amp; p) {
+        return os &lt;&lt; "(" &lt;&lt; p.x &lt;&lt; ", " &lt;&lt; p.y &lt;&lt; ")";
+    }
+};
+
+int main() {
+    Point p(3, 4);
+    std::cout &lt;&lt; p &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// (3, 4)</code></pre>
+<p>클래스를 통째로 friend 로 둘 수도 있습니다(<code>friend class B;</code>). 그러면 B 의 모든 멤버함수가 A 의 private 을 읽습니다. 이 관계는 <b>한쪽으로만</b> 열립니다. 아래 화면에서 선언을 켜고 꺼 가며, 누가 누구의 속을 읽을 수 있는지 확인합니다.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · friend 선언의 방향</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>둘 다 끄고 두 읽기가 모두 막히는 것을 봅니다.</li>
+      <li>「A 안에 friend class B;」만 켜서, <b>B 가 A 의 속은 읽지만 A 는 B 의 속을 못 읽는</b> 것을 봅니다. 반대쪽만 켜도 견줍니다.</li>
+      <li>둘 다 켜면 통과하고, 선언한 쪽이 문을 연 것이라는 점을 떠올립니다.</li>
+    </ol></div>
+  <div class="args">
+    <label class="chk"><input type="checkbox" id="s6a"> A 안에 <code>friend class B;</code></label>
+    <label class="chk"><input type="checkbox" id="s6b"> B 안에 <code>friend class A;</code></label>
+  </div>
+  <pre><code id="s6code"></code></pre>
+  <div class="read" id="r6"></div>
+  <p class="where">이 실험에는 정수 계산이 없습니다(읽는 값은 1 과 2 로 고정). 오류 문구는 이 환경(Apple clang 21)의 실제 출력입니다.</p>
+</div>
+
+<p>friend 는 편하지만 남용을 조심합니다. friend 를 늘릴수록 클래스 속을 아는 코드가 늘어서, 속을 바꿀 때 같이 고쳐야 하는 곳이 늘어납니다. 3장에서 캡슐화로 얻으려던 것(속을 바꿔도 바깥이 안전하다)이 줄어드는 셈입니다. 읽기만 하는 값이면 const getter 로 충분한지 먼저 묻고, 두 클래스가 한 몸처럼 움직이거나 출력 연산자처럼 함수 모양이 정해진 곳에만 씁니다.</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>정적 초기화 순서 문제 — main 이 시작되기 전에 일어나는 일</h2>
+<div class="bridge">§1 의 <code>count</code> 는 <code>= 0</code> 이라서 프로그램이 시작될 때 이미 값이 들어 있었습니다. 그런데 전역 객체처럼 <b>생성자가 있어야 만들어지는</b> 정적 영역의 객체는, main 이 시작되기 전에 생성자가 돌아야 합니다. 파일이 둘이면 어느 쪽 생성자가 먼저일까요.</div>
+<p>한 파일에서는 적힌 순서대로 만들어집니다. 문제는 파일이 여럿일 때입니다. 따로 번역되는 <code>.cpp</code> 파일 하나를 <b class="term">번역 단위</b>(translation unit)라 하고, 서로 다른 번역 단위에 있는 전역 객체가 어느 순서로 만들어지는지는 <b>표준이 정하지 않습니다</b>(<span class="chip">약속</span>). 그래서 다음 같은 일이 벌어집니다. 한 파일의 전역 <code>theConfig</code> 가 생성자에서 다른 파일의 전역 <code>theLogger</code> 를 쓰면서, 그것이 먼저 만들어져 있기를 바란다면 어떨까요. 파일 넷(<code>log.h</code>, <code>logger.cpp</code>, <code>config.cpp</code>, <code>main.cpp</code>)을 만들어 봅니다.</p>
+<pre><code>// log.h
+#pragma once
+
+class Logger {
+    int ready;
+public:
+    Logger();
+    void write(const char* msg);
+};
+
+extern Logger theLogger;</code></pre>
+<pre><code>// logger.cpp
+#include &lt;iostream&gt;
+#include "log.h"
+
+Logger::Logger() : ready(1) { std::cout &lt;&lt; "Logger ctor" &lt;&lt; std::endl; }
+
+void Logger::write(const char* msg) {
+    std::cout &lt;&lt; "[ready=" &lt;&lt; ready &lt;&lt; "] " &lt;&lt; msg &lt;&lt; std::endl;
+}
+
+Logger theLogger;</code></pre>
+<pre><code>// config.cpp
+#include &lt;iostream&gt;
+#include "log.h"
+
+class Config {
+public:
+    Config() {
+        std::cout &lt;&lt; "Config ctor" &lt;&lt; std::endl;
+        theLogger.write("config loaded");
+    }
+};
+
+Config theConfig;</code></pre>
+<pre><code>// main.cpp
+#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; "main start" &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<p>세 .cpp 파일을 각각 <code>clang++ -std=c++20 -Wall -Wextra -fsanitize=address,undefined -c</code> 로 번역해 객체 파일(.o)로 만든 뒤, <b>링크할 때 객체 파일을 늘어놓는 순서</b>만 바꿔 같은 프로그램을 두 번 만듭니다. 명령 앞의 <code>$</code> 는 터미널의 입력을 뜻합니다.</p>
+<pre class="shell">$ clang++ -std=c++20 -Wall -Wextra -fsanitize=address,undefined config.o logger.o main.o -o app
+$ ./app
+Config ctor
+[ready=0] config loaded
+Logger ctor
+main start</pre>
+<pre class="shell">$ clang++ -std=c++20 -Wall -Wextra -fsanitize=address,undefined logger.o config.o main.o -o app
+$ ./app
+Logger ctor
+Config ctor
+[ready=1] config loaded
+main start</pre>
+<p>두 번의 결과가 다릅니다. 먼저 알아 둘 것은 정적 영역의 칸이 두 단계로 준비된다는 점입니다. 프로그램이 시작될 때 정적 영역(1장에서 본, 프로그램이 끝날 때까지 사는 칸)은 먼저 0 으로 채워지고(<span class="chip">약속</span>), 생성자는 그 뒤에 한 줄씩 돕니다. config 를 먼저 링크하면 <code>theConfig</code> 의 생성자가 아직 만들어지지 않은 <code>theLogger</code> 를 불렀고, 그 칸은 0 으로 채워져 있어 <code>ready=0</code> 이 찍혔습니다. 이것은 이 환경(Apple clang 21 · arm64 · libc++)에서 <b>이 순서로 링크했을 때</b>의 <span class="chip">경험</span> 이고, 표준의 눈으로는 아직 만들어지지 않은 객체를 쓴 것이라 정의되지 않은 동작입니다. 다른 링커나 다른 옵션에서는 다르게 나올 수 있고, 같은 코드가 어느 날 링크 순서가 바뀌며 조용히 다른 결과를 냅니다. 이 문제를 <b class="term">정적 초기화 순서 문제</b>(static initialization order fiasco)라 부릅니다.</p>
+<p>해법은 전역 객체 대신 <b>함수 안의 static 변수</b>를 쓰는 것입니다. 1장의 정적 지역 변수를 기억하시면 됩니다. 함수 안 static 은 실행이 그 줄을 <b>처음 지나갈 때</b> 한 번만 만들어집니다(<span class="chip">약속</span>, 여러 스레드가 동시에 처음 지나가도 한 번만 만들어진다는 것은 C++11 부터의 약속입니다). 그러니 <code>theLogger()</code> 를 부르는 순간 그 자리에서 만들어진 뒤 돌려주고, 쓰기 직전에는 반드시 존재합니다. 이렇게 필요한 순간에 만드는 방식을 <b class="term">지연 초기화</b>(lazy initialization)라 하고, 프로그램 전체에 하나만 두려는 객체(싱글턴)를 만드는 흔한 방법의 뿌리입니다. 바뀌는 파일은 셋(<code>log.h</code>, <code>logger.cpp</code>, <code>config.cpp</code>)이고 <code>main.cpp</code> 는 그대로입니다. 헤더의 선언이 <code>extern Logger theLogger;</code>(전역 객체)에서 함수 <code>Logger&amp; theLogger();</code> 로 바뀐 것에 주의합니다.</p>
+<pre><code>// log.h
+#pragma once
+
+class Logger {
+    int ready;
+public:
+    Logger();
+    void write(const char* msg);
+};
+
+Logger&amp; theLogger();</code></pre>
+<pre><code>// logger.cpp
+#include &lt;iostream&gt;
+#include "log.h"
+
+Logger::Logger() : ready(1) { std::cout &lt;&lt; "Logger ctor" &lt;&lt; std::endl; }
+
+void Logger::write(const char* msg) {
+    std::cout &lt;&lt; "[ready=" &lt;&lt; ready &lt;&lt; "] " &lt;&lt; msg &lt;&lt; std::endl;
+}
+
+Logger&amp; theLogger() {
+    static Logger inst;
+    return inst;
+}</code></pre>
+<pre><code>// config.cpp
+#include &lt;iostream&gt;
+#include "log.h"
+
+class Config {
+public:
+    Config() {
+        std::cout &lt;&lt; "Config ctor" &lt;&lt; std::endl;
+        theLogger().write("config loaded");
+    }
+};
+
+Config theConfig;</code></pre>
+<pre class="shell">$ clang++ -std=c++20 -Wall -Wextra -fsanitize=address,undefined config.o logger.o main.o -o app
+$ ./app
+Config ctor
+Logger ctor
+[ready=1] config loaded
+main start</pre>
+<pre class="shell">$ clang++ -std=c++20 -Wall -Wextra -fsanitize=address,undefined logger.o config.o main.o -o app
+$ ./app
+Config ctor
+Logger ctor
+[ready=1] config loaded
+main start</pre>
+<p>링크 순서를 바꿔도 출력이 같고 <code>ready=1</code> 입니다. 아래 화면에서 두 방식을 링크 순서별로 따라가며, 출력 줄이 이어지는 모양을 직접 봅니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · 전역 객체와 함수 안 static 의 초기화</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「전역 객체」+「config 를 먼저 링크」에서 <b>theConfig 의 생성자가 도는 동안 theLogger 의 칸이 <code>ready=0</code></b> 인 장면을 찾습니다.</li>
+      <li>링크 순서를 「logger 를 먼저」로 바꿔 같은 장면이 어떻게 달라지는지 견줍니다.</li>
+      <li>「함수 안 static」으로 바꾸고, theLogger 의 <code>inst</code> 칸이 <b>처음 부른 순간에야 생기는</b> 것과 링크 순서를 바꿔도 출력이 같은 것을 확인합니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>방식 <select id="s7m"><option value="g">전역 객체 theLogger</option><option value="f">함수 안 static (theLogger())</option></select></label>
+    <label>링크 순서 <select id="s7o"><option value="cl">config.o 를 먼저</option><option value="lc">logger.o 를 먼저</option></select></label>
+  </div>
+  <canvas id="c7" tabindex="0" aria-label="왼쪽에 logger 파일과 config 파일과 main 파일의 핵심 줄, 오른쪽에 정적 영역의 theConfig 칸과 theLogger 칸 또는 inst 칸, 아래에 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p7b">◂ 이전</button>
+    <button type="button" id="p7n">다음 ▸</button>
+    <button type="button" id="p7z">⏮ 처음으로</button>
+    <button type="button" id="p7e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r7"></div>
+  <p class="where">이 실험에는 정수 계산이 없습니다. 출력 줄은 본문의 프로그램을 같은 순서로 링크해 실행한 결과와 같고, 칸의 <code>ready</code> 값은 그 객체의 멤버 값입니다. 정적 영역의 칸 번호는 모양을 보이기 위한 상대 값이고 실제 주소는 실행마다 다릅니다.</p>
+</div>
+
+<h3>만드는 순서는 풀었지만 없애는 순서는 따로입니다</h3>
+<p>함수 안 static 도 전역 객체처럼 프로그램이 끝날 때 소멸합니다. 정적 영역의 객체들은 <b>생성이 끝난 순서의 거꾸로</b> 소멸합니다(<span class="chip">약속</span>). 그래서 Config 의 생성자에서 <code>theLogger()</code> 를 한 번 불러 두면 Logger 의 생성이 먼저 끝나고, 소멸은 Config 가 먼저, Logger 가 나중이라 Config 의 소멸자가 Logger 를 안전하게 쓸 수 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Logger {
+public:
+    Logger() { std::cout &lt;&lt; "Logger ctor" &lt;&lt; std::endl; }
+    ~Logger() { std::cout &lt;&lt; "Logger dtor" &lt;&lt; std::endl; }
+    void write(const char* m) { std::cout &lt;&lt; m &lt;&lt; std::endl; }
+};
+
+Logger&amp; theLogger() {
+    static Logger inst;
+    return inst;
+}
+
+class Config {
+public:
+    Config() { theLogger(); std::cout &lt;&lt; "Config ctor" &lt;&lt; std::endl; }
+    ~Config() { theLogger().write("Config dtor uses logger"); std::cout &lt;&lt; "Config dtor" &lt;&lt; std::endl; }
+};
+
+Config theConfig;
+
+int main() {
+    std::cout &lt;&lt; "main" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Logger ctor
+// Config ctor
+// main
+// Config dtor uses logger
+// Config dtor
+// Logger dtor</code></pre>
+<p>반대로 Config 의 생성자가 Logger 를 부르지 않고 main 에서 처음 부르게 되면, Logger 의 생성이 Config 보다 늦게 끝나 Logger 가 먼저 소멸합니다. 그 뒤에 Config 의 소멸자가 <code>theLogger()</code> 를 쓰면 이미 소멸한 객체를 쓰는 것이라 정의되지 않은 동작입니다. 아래 코드는 번역은 되지만 실행 결과를 싣지 않습니다. 흔한 대처는 위처럼 쓰는 쪽의 생성자에서 한 번 불러 두어 생성 순서를 맞추는 것입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Logger {
+public:
+    ~Logger() { std::cout &lt;&lt; "Logger dtor" &lt;&lt; std::endl; }
+    void write(const char* m) { std::cout &lt;&lt; m &lt;&lt; std::endl; }
+};
+
+Logger&amp; theLogger() {
+    static Logger inst;
+    return inst;
+}
+
+class Config {
+public:
+    ~Config() { theLogger().write("Config dtor uses logger"); }
+};
+
+Config theConfig;
+
+int main() {
+    theLogger().write("main");
+    return 0;
+}
+// 번역은 됩니다. 실행했을 때의 결과는 정의되지 않은 동작이라 싣지 않습니다.</code></pre>
+<p>정리하면 서로 다른 파일의 전역 객체가 서로를 쓰는 구조는 피하고, 쓰기 직전에 존재해야 하는 객체는 <b>함수 안 static</b> 으로 둡니다. 비용은 매번 그 함수를 거치게 되는 것뿐입니다.</p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>정리와 연습</h2>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">한 줄 정리</th><th class="l">상태</th></tr>
+<tr><td>static 멤버변수</td><td class="l">클래스에 한 칸, 모든 객체가 공유한다. 정적 영역에 놓이고 객체 크기에 들어가지 않는다. 클래스 밖에서 한 번 정의한다(C++17 은 <code>inline static</code>).</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>복사와 개수 세기</td><td class="l">기본 복사는 <code>++count</code> 를 건너뛰어 count 가 어긋난다. 복사 생성자도 직접 쓴다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>static 멤버함수</td><td class="l">this 가 없어 객체 없이 부른다. static 멤버만 쓸 수 있다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>const 멤버함수</td><td class="l">this 가 <code>const 클래스*</code> 가 되어 멤버를 못 바꾼다. const 객체와 const 참조는 이것만 부른다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>const 오버로딩</td><td class="l">const 유무만 다른 두 함수가 공존하고, 객체가 const 인가로 골라진다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>mutable</td><td class="l">const 함수 안에서도 바꿀 수 있는 멤버. 객체의 겉 상태가 아닌 기록에만 쓴다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>friend</td><td class="l">클래스가 스스로 private 을 열어 주는 대상. 멤버가 아니고, 한쪽으로만 열린다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>정적 초기화 순서</td><td class="l">번역 단위가 다른 전역 객체의 초기화 순서는 정해져 있지 않다. 함수 안 static 으로 쓰기 직전에 만든다.</td><td class="l"><span class="chip">약속</span></td></tr>
+</table></div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 1.</b> Widget(생성자에서 <code>++count</code>)을 같은 블록에서 3개 만들었을 때 count 는 얼마이고, <code>sizeof(Widget)</code> 은 count 때문에 커집니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> count 는 3 이고 각 객체가 count 칸을 하나씩 가져 sizeof 가 커진다</label>
+    <label><input type="radio" name="q1" value="1"> count 는 1 이고 sizeof 는 그대로다</label>
+    <label><input type="radio" name="q1" value="2"> count 는 3 이고 sizeof 는 count 때문에 커지지 않는다</label>
+    <label><input type="radio" name="q1" value="3"> count 는 객체마다 따로라 3 이 되는 칸이 없다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 2.</b> static 멤버함수 안에서 쓸 수 없는 것은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 다른 static 멤버함수 부르기</label>
+    <label><input type="radio" name="q2" value="1"> 인스턴스 멤버변수 <code>v</code> 읽기(객체를 받지 않고)</label>
+    <label><input type="radio" name="q2" value="2"> static 멤버변수 읽기</label>
+    <label><input type="radio" name="q2" value="3"> 지역 변수 만들기</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 3.</b> <code>void show(const Account&amp; a)</code> 안에서 <code>a.peek()</code>(const 없는 getter)를 부르면?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 원래 객체가 const 가 아니니 통과한다</label>
+    <label><input type="radio" name="q3" value="1"> 실행할 때 오류가 난다</label>
+    <label><input type="radio" name="q3" value="2"> 경고만 나온다</label>
+    <label><input type="radio" name="q3" value="3"> 번역 단계에서 막힌다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 4.</b> §4 의 Vec 에서 <code>void show(const Vec&amp; r) { std::cout &lt;&lt; r[2]; }</code> 가 부르는 버전은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> const 버전 (r 이 const 참조라서)</label>
+    <label><input type="radio" name="q4" value="1"> non-const 버전 (v 가 보통 객체라서)</label>
+    <label><input type="radio" name="q4" value="2"> 둘 중 아무거나</label>
+    <label><input type="radio" name="q4" value="3"> 둘 다 불린다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 5.</b> §5 의 const 객체에 <code>square(46341)</code> 을 부르면?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> 2147488281 이 나온다</label>
+    <label><input type="radio" name="q5" value="1"> mutable 이라 캐시가 막는다</label>
+    <label><input type="radio" name="q5" value="2"> n*n 이 int 범위를 넘어 정의되지 않은 동작이다</label>
+    <label><input type="radio" name="q5" value="3"> 컴파일이 되지 않는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 6.</b> 전역 객체 둘이 서로 다른 .cpp 에 있고 한쪽 생성자가 다른 쪽을 쓴다면, 안전하게 고치는 방법은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q6" value="0"> 링크 순서를 외워 두고 늘 그 순서로 링크한다</label>
+    <label><input type="radio" name="q6" value="1"> 쓰이는 쪽을 함수 안 static 으로 바꿔 처음 부를 때 만든다</label>
+    <label><input type="radio" name="q6" value="2"> 두 객체 모두 const 로 만든다</label>
+    <label><input type="radio" name="q6" value="3"> 두 객체 모두 friend 로 선언한다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+
+<p>다음 7장은 클래스 사이의 관계, 곧 한 클래스가 다른 클래스를 이어받는 상속과 그때 달라지는 생성·소멸 순서를 다룹니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp7_01">C++ 7장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0006-cpp05-copy.html">← 이전 (5장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* C++ 실험실 6 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function haddr(n){var h=n.toString(16);return '0x…'+(h.length<2?'0'+h:h);}
+
+/* ── 코드 추적 그림: 왼쪽 코드 · 오른쪽 메모리(스택 칸·벡터·보조 줄) · 아래 출력 창 ──
+   step = {line, cells:[{name,type,size,addr,val(null=아직 값 없음),hot}], vec:{name,items,hot}|null,
+           extras:[{lab,text,cut}], out:[줄], gone:true|false} */
+function drawTrace(id,code,steps,si,memTitle){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12;
+  var nc=0,hasVec=false,no=1,ne=0,maxVec=0;
+  steps.forEach(function(s){nc=Math.max(nc,(s.cells||[]).length);if(s.vec){hasVec=true;maxVec=Math.max(maxVec,s.vec.items.length);}no=Math.max(no,s.out.length);ne=Math.max(ne,(s.extras||[]).length);});
+  var codeH=34+code.length*lh,cellH=54;
+  var memH=30+nc*cellH+(hasVec?130:0)+(ne?ne*44+6:0)+10,termH=36+no*20;
+  var H=mob?(codeH+12+memH+8+termH+8):Math.max(codeH+16,memH+8+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.44),cx0=8,cy0=8;
+  var maxch0=0;code.forEach(function(l){maxch0=Math.max(maxch0,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch0+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.6),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(memTitle||'메모리 — 스택(main 의 칸)',vx,vy+14);
+  var cells=st.cells||[];
+  if(!cells.length&&!st.vec){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 만들어진 칸이 없습니다.',vx,vy+44);}
+  var unit=Math.max(8,Math.min(14,Math.floor((vw-60-70)/8)));
+  x.globalAlpha=st.gone?0.4:1;
+  cells.forEach(function(v,k){var ga=(st.gone&&!v.zone)?0.4:1;x.globalAlpha=ga;var ry=vy+26+k*cellH,hot=!!v.hot,bw=Math.max(34,v.size*unit),bx=vx+56,by=ry+4,bh=28,vfs=15;
+    if(v.val!==null){x.font='700 15px '+MONO;var vtw=x.measureText(String(v.val)).width;bw=Math.max(bw,Math.min(vtw+14,vw-56-70));while(vfs>11&&vtw*vfs/15>bw-8)vfs--;}
+    x.font='700 14px '+MONO;var nw=Math.max(40,x.measureText(v.name).width+18);
+    rrect(x,vx,by,Math.min(nw,52),bh,14);x.fillStyle=v.zone?C.b:(hot?C.d:C.tint);x.globalAlpha=(ga)*(hot?0.35:1);x.fill();x.globalAlpha=ga;
+    x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.4:1.2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(v.name,vx+Math.min(nw,52)/2,by+19);
+    if(v.val===null){x.setLineDash([4,3]);rrect(x,bx,by,bw,bh,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='13px '+MONO;x.fillText('?',bx+bw/2,by+19);}
+    else{rrect(x,bx,by,bw,bh,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=(ga)*(hot?0.4:1);x.fill();x.globalAlpha=ga;
+      x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.fillStyle=C.ink;x.font='700 '+vfs+'px '+MONO;x.textAlign='center';x.fillText(String(v.val),bx+bw/2,by+19);}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText(v.type+' · '+v.size+'바이트'+(v.zone?' · 정적 영역(스택 밖)':''),bx,by+bh+13);
+    x.textAlign='right';x.font='11px '+MONO;x.fillText(haddr(v.addr),vx+vw,by+19);x.textAlign='left';});
+  var vy2=vy+26+nc*cellH;
+  if(st.vec){var vv=st.vec,items=vv.items,n=items.length,vbh=28,vby=vy2+16,bx2=vx+56,avail=vx+vw-bx2,bw2=Math.min(avail,150),fa=st.gone?0.4:1;
+    x.font='700 14px '+MONO;var nw2=Math.max(40,x.measureText(vv.name).width+18);
+    rrect(x,vx,vby,Math.min(nw2,52),vbh,14);x.fillStyle=vv.hot?C.d:C.tint;x.globalAlpha=fa*(vv.hot?0.35:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.rule;x.lineWidth=vv.hot?2.4:1.2;x.stroke();x.fillStyle=C.ink;x.textAlign='center';x.fillText(vv.name,vx+Math.min(nw2,52)/2,vby+19);
+    rrect(x,bx2,vby,bw2,vbh,6);x.fillStyle=vv.hot?C.d:C.card;x.globalAlpha=fa*(vv.hot?0.4:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=vv.hot?2.4:1.4;x.stroke();x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('관리 칸 (스택)',bx2+bw2/2-8,vby+19);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText((vv.type||'vector<int>')+' · '+(vv.size||24)+'바이트',bx2,vby+vbh+13);
+    var hy=vby+vbh+44;
+    x.font='700 12px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText('힙',vx+2,hy+19);
+    if(!n){rrect(x,bx2,hy,Math.min(avail,200),vbh,6);x.setLineDash([4,3]);x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=1.4;x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('아직 힙 덩어리 없음 (원소 0개)',bx2+Math.min(avail,200)/2,hy+19);}
+    else{var cw=Math.max(24,Math.min(44,Math.floor(avail/Math.max(n,1))));
+      x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.6;var axp=bx2+bw2-14;x.beginPath();x.moveTo(axp,vby+vbh+2);x.lineTo(axp,hy-14);x.stroke();
+      x.beginPath();x.moveTo(axp-4,hy-19);x.lineTo(axp+4,hy-19);x.lineTo(axp,hy-12);x.closePath();x.fill();
+      items.forEach(function(e,j){var last=(j===n-1&&vv.hot);rrect(x,bx2+j*cw,hy,cw-2,vbh,5);x.fillStyle=last?C.d:C.card;x.globalAlpha=fa*(last?0.4:1);x.fill();x.globalAlpha=fa;
+        x.strokeStyle=last?C.accent:C.ax;x.lineWidth=last?2.4:1.2;x.stroke();
+        x.fillStyle=C.ink;x.font='700 '+(cw<30?11:13)+'px '+MONO;x.textAlign='center';x.fillText(String(e),bx2+j*cw+(cw-2)/2,hy+19);
+        x.fillStyle=C.soft;x.font='11px '+MONO;x.fillText(String(j),bx2+j*cw+(cw-2)/2,hy-4);});}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText('원소 '+n+'개 · '+(vv.note||''),bx2,hy+vbh+14);
+    vy2+=130;}
+  x.globalAlpha=1;
+  var ey=vy2+(hasVec&&!st.vec?130:0);
+  (st.extras||[]).forEach(function(e,k){var yy=ey+k*44;
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(e.lab,vx,yy+12);
+    rrect(x,vx,yy+16,vw,24,6);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+    x.font='600 13px '+MONO;var t=e.text,cut=e.cut||0,tx=vx+10;
+    var a=t.slice(0,cut),b=t.slice(cut);
+    x.fillStyle=C.soft;x.fillText(a,tx,yy+33);var wa=x.measureText(a).width;
+    if(a){x.strokeStyle=C.soft;x.lineWidth=1;x.beginPath();x.moveTo(tx,yy+30);x.lineTo(tx+wa,yy+30);x.stroke();}
+    x.fillStyle=C.ink;x.fillText(b,tx+wa,yy+33);});
+  var tx2=vx,tyy=vy+memH-4,tw2=vw;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+
+/* ── 호출 상자·힙·참조 화살표를 그리는 메모리 그림 ──
+   step = {line, frames:[{fn, cells:[{name,type,val(null='?'),addr,hot,kind:'ref'|'ptr'|undefined,to:'프레임번호:이름',ptr:힙id|'null',dead}]}],
+           heap:[{id,addr,items,hot,freed,leak}], out:[], gone} */
+function drawMem(id,code,steps,si,title){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+(mob?9:12),cellH=mob?36:40,fhH=24,fgap=8;
+  var maxFr=0,maxCells=0,maxHeap=0,no=1;
+  steps.forEach(function(s){var n=0;(s.frames||[]).forEach(function(f){n+=f.cells.length;});maxFr=Math.max(maxFr,(s.frames||[]).length);maxCells=Math.max(maxCells,n);maxHeap=Math.max(maxHeap,(s.heap||[]).length);no=Math.max(no,s.out.length);});
+  var hasHeap=maxHeap>0;
+  var stackH=26+maxFr*(fhH+fgap+6)+maxCells*cellH,heapH=hasHeap?26+maxHeap*62:0;
+  var codeH=34+code.length*lh,termH=36+no*20;
+  var memH=mob?(stackH+(hasHeap?heapH+6:0)+10+termH):(Math.max(stackH,heapH)+10+termH);
+  var H=mob?(codeH+12+memH+16):Math.max(codeH+16,memH+16);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.42),cx0=8,cy0=8;
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.55),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  var sw=(hasHeap&&!mob)?Math.floor(vw*0.56):vw,hx=(hasHeap&&!mob)?vx+sw+14:vx,hy0=mob?vy+stackH+6:vy;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(title||'메모리',vx,vy+14);
+  var pos={},frames=st.frames||[],ga=st.gone?0.4:1,yy=vy+22,fw=sw-(mob?52:58);
+  frames.forEach(function(f,fi){
+    var fh=fhH+f.cells.length*cellH+6;
+    x.globalAlpha=ga;rrect(x,vx,yy,fw,fh,9);x.fillStyle=C.card;x.fill();x.strokeStyle=C.rule;x.lineWidth=1.2;x.stroke();
+    x.fillStyle=C.soft;x.font='700 11px '+FONT;x.textAlign='left';x.fillText(f.title||(f.fn+'  ·  호출 상자'),vx+10,yy+16);
+    f.cells.forEach(function(q,k){
+      var cy=yy+fhH+k*cellH,hot=!!q.hot;
+      x.font='700 13px '+MONO;var nw=Math.max(36,x.measureText(q.name).width+16);
+      rrect(x,vx+8,cy+4,nw,26,13);x.fillStyle=hot?C.d:C.tint;x.globalAlpha=ga*(hot?0.4:1);x.fill();x.globalAlpha=ga;x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.2:1.1;x.stroke();
+      x.fillStyle=C.ink;x.textAlign='center';x.fillText(q.name,vx+8+nw/2,cy+22);
+      var bx=vx+8+nw+8,bw=Math.min(fw-(bx-vx)-70,92);if(bw<56)bw=56;
+      if(q.kind==='ref'){
+        x.setLineDash([4,3]);rrect(x,bx,cy+4,bw,26,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();x.setLineDash([]);
+        x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText(q.label||('별명 → '+q.refName),bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17,ref:true,to:q.to};
+      }else if(q.val===null){
+        x.setLineDash([4,3]);rrect(x,bx,cy+4,bw,26,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();x.setLineDash([]);
+        x.fillStyle=C.soft;x.font='13px '+MONO;x.textAlign='center';x.fillText('?',bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17};
+      }else{
+        rrect(x,bx,cy+4,bw,26,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=ga*(hot?0.4:1);x.fill();x.globalAlpha=ga;x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();
+        x.fillStyle=C.ink;var vs=String(q.val),vf=q.kind==='ptr'?12:14;x.font='700 '+vf+'px '+MONO;while(vf>11&&x.measureText(vs).width>bw-8){vf--;x.font='700 '+vf+'px '+MONO;}x.textAlign='center';x.fillText(vs,bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17,ptr:q.ptr,dead:q.dead};
+      }
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='right';x.fillText(q.addr?haddr(q.addr):'',vx+fw-6,cy+22);if(q.fade){x.globalAlpha=0.62;x.fillStyle=C.card;rrect(x,vx+4,cy+2,fw-8,cellH-4,8);x.fill();x.globalAlpha=ga;}
+    });
+    yy+=fh+fgap;
+  });
+  x.globalAlpha=1;
+  // 힙
+  var hpos={},heap=st.heap||[];
+  if(hasHeap){
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText('힙',hx,hy0+14);
+    heap.forEach(function(b,k){
+      var by=hy0+22+k*62,n=b.items.length,iw=Math.max(34,Math.min(46,Math.floor((vx+vw-hx-16)/Math.max(n,1)))),bw2=n*iw+12;
+      var dead=!!b.freed,al=dead?0.5:1;x.globalAlpha=al;
+      rrect(x,hx,by,bw2,52,8);x.fillStyle=C.card;x.fill();
+      if(dead||b.leak)x.setLineDash([5,3]);x.strokeStyle=b.leak?C.bad:(b.hot?C.accent:C.ax);x.lineWidth=b.hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='left';x.fillText(haddr(b.addr)+(dead?'  돌려줌':(b.leak?'  누수':'')),hx+6,by+13);
+      b.items.forEach(function(v,j){var ix=hx+6+j*iw;rrect(x,ix,by+20,iw-3,26,5);x.fillStyle=b.hot?C.d:C.tint;x.globalAlpha=al*(b.hot?0.4:1);x.fill();x.globalAlpha=al;x.strokeStyle=C.ax;x.lineWidth=1.1;x.stroke();
+        x.fillStyle=C.ink;x.font='700 13px '+MONO;x.textAlign='center';x.fillText(String(v),ix+(iw-3)/2,by+38);});
+      hpos[b.id]={x:hx,y:by+26,tx:hx+bw2/2,ty:by,dead:dead};
+      x.globalAlpha=1;
+    });
+  }
+  function arrow(x1,y1,x2,y2,col,dash){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.8;if(dash)x.setLineDash([5,3]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([]);
+    var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();x.restore();}
+  Object.keys(pos).forEach(function(k){var p=pos[k];
+    if(p.ref&&pos[p.to]){var t=pos[p.to];x.save();x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.8;x.globalAlpha=ga;
+      var ox=Math.max(p.x,t.x)+30;x.beginPath();x.moveTo(p.x,p.y);x.bezierCurveTo(ox,p.y,ox,t.y,t.x+2,t.y);x.stroke();
+      x.beginPath();x.moveTo(t.x+2,t.y);x.lineTo(t.x+11,t.y-5);x.lineTo(t.x+11,t.y+5);x.closePath();x.fill();x.restore();}
+    else if(p.ptr&&hpos[p.ptr]){var h=hpos[p.ptr];x.globalAlpha=ga;if(mob)arrow(p.x,p.y,h.tx,h.ty-1,h.dead?C.bad:C.accent,h.dead);else arrow(p.x,p.y,h.x-1,h.y,h.dead?C.bad:C.accent,h.dead);x.globalAlpha=1;}
+  });
+  var tx2=vx,tyy=vy+memH-termH-2,tw2=vw;
+  if(mob)tyy=vy+stackH+(hasHeap?heapH+6:0)+10;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+function wireSteps(S,ids,cid,draw){
+  function go(v){S.si=Math.max(0,Math.min(S.steps.length-1,v));draw();}
+  $(ids[0]).addEventListener('click',function(){go(S.si-1);});
+  $(ids[1]).addEventListener('click',function(){go(S.si+1);});
+  $(ids[2]).addEventListener('click',function(){go(0);});
+  $(ids[3]).addEventListener('click',function(){go(S.steps.length-1);});
+  $(cid).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(S.si+1);e.preventDefault();}else if(e.key==='ArrowLeft'){go(S.si-1);e.preventDefault();}});
+}
+function setBtns(S,ids){var n=S.steps.length-1;$(ids[0]).disabled=S.si<=0;$(ids[2]).disabled=S.si<=0;$(ids[1]).disabled=S.si>=n;$(ids[3]).disabled=S.si>=n;}
+function stepRow(S,st){var n=S.steps.length-1;return '<div class="row"><span>실행 단계 <b>'+S.si+' / '+n+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div><div class="row"><span>'+esc(st.say)+'</span></div>';}
+function ovRow(st){return st.ov?'<div class="row"><span><b class="bd">'+esc(st.ovLab||'도구의 보고')+'</b> '+esc(st.ov)+'</span></div>':'';}
+function fr(fn,cells){return {fn:fn,cells:cells};}
+function cellOf(S,fi,name){var r=null;(S.frames||[]).forEach(function(f,i){if(i===fi)f.cells.forEach(function(q){if(q.name===name)r=q;});});return r;}
+
+
+
+var DATA={"s2m": {"if_in": {"ok": true, "out": "10\n"}, "if_st": {"ok": false, "msg": "call to non-static member function without an object argument"}, "iv_in": {"ok": true, "out": "10\n"}, "iv_st": {"ok": false, "msg": "invalid use of member 'v' in static member function"}, "sf_in": {"ok": true, "out": "1\n"}, "sf_st": {"ok": true, "out": "1\n"}, "sv_in": {"ok": true, "out": "1\n"}, "sv_st": {"ok": true, "out": "1\n"}, "th_in": {"ok": true, "out": "10\n"}, "th_st": {"ok": false, "msg": "invalid use of 'this' outside of a non-static member function"}}, "s3m": {"co_dep": {"ok": false, "msg": "'this' argument to member function 'deposit' has type 'const Account', but function is not marked const"}, "co_get": {"ok": true, "out": "ok\n"}, "co_peek": {"ok": false, "msg": "'this' argument to member function 'peek' has type 'const Account', but function is not marked const"}, "cr_dep": {"ok": false, "msg": "'this' argument to member function 'deposit' has type 'const Account', but function is not marked const"}, "cr_get": {"ok": true, "out": "ok\n"}, "cr_peek": {"ok": false, "msg": "'this' argument to member function 'peek' has type 'const Account', but function is not marked const"}, "pl_dep": {"ok": true, "out": "ok\n"}, "pl_get": {"ok": true, "out": "ok\n"}, "pl_peek": {"ok": true, "out": "ok\n"}}, "s4m": {"cr_rd": {"ok": true, "out": "[const] 2\n"}, "cr_wr": {"ok": false, "msg": "cannot assign to return value because function 'operator[]' returns a const value"}, "cv_rd": {"ok": true, "out": "[const] 2\n"}, "cv_wr": {"ok": false, "msg": "cannot assign to return value because function 'operator[]' returns a const value"}, "v_rd": {"ok": true, "out": "[non-const] 2\n"}, "v_wr": {"ok": true, "out": "[non-const] [non-const] 9\n"}}, "s6m": {"00": {"ok": false, "errs": ["'a' is a private member of 'A'", "'b' is a private member of 'B'"]}, "01": {"ok": false, "errs": ["'a' is a private member of 'A'"]}, "10": {"ok": false, "errs": ["'b' is a private member of 'B'"]}, "11": {"ok": true, "errs": [], "out": "1 2\n"}}, "out": {"s1_basic": "ctor v=10 count=1\n1\nctor v=20 count=2\nctor v=30 count=3\n3\ndtor v=30 count=2\ndtor v=20 count=1\n1\ndtor v=10 count=0\n", "s1_copy": "ctor v=10 count=1\n1\ndtor v=10 count=0\ndtor v=10 count=-1\n", "s1_copyfix": "ctor v=10 count=1\ncopy v=10 count=2\n2\ndtor v=10 count=1\ndtor v=10 count=0\n", "s1_inline": "0\n", "s1_size": "4 4\n", "s2_basic": "0\n2\n2\n", "s2_obj": "1 0\n", "s2m_if_in": "10\n", "s2m_iv_in": "10\n", "s2m_sf_in": "1\n", "s2m_sf_st": "1\n", "s2m_sv_in": "1\n", "s2m_sv_st": "1\n", "s2m_th_in": "10\n", "s3_ok": "100\n12\n", "s3_this": "true\ntrue\n", "s3m_co_get": "ok\n", "s3m_cr_get": "ok\n", "s3m_pl_dep": "ok\n", "s3m_pl_get": "ok\n", "s3m_pl_peek": "ok\n", "s4_basic": "[non-const] \n[non-const] 2\n[const] 4\n[const] 3\n", "s4_dup": "[non-const] [const] \n[non-const] [const] 20\n", "s4m_cr_rd": "[const] 2\n", "s4m_cv_rd": "[const] 2\n", "s4m_v_rd": "[non-const] 2\n", "s4m_v_wr": "[non-const] [non-const] 9\n", "s5_mut": "49\n49\n64\n2\n", "s5_ovf": "-1794967296\n", "s5_ptr_ok": "99\n", "s6_ok": "1234\n", "s6_op": "(3, 4)\n", "s6m_11": "1 2\n", "s8_ok": "Logger ctor\nConfig ctor\nmain\nConfig dtor uses logger\nConfig dtor\nLogger dtor\n"}, "ord": {"config+logger+main": "Config ctor\n[ready=0] config loaded\nLogger ctor\nmain start\n", "logger+config+main": "Logger ctor\nConfig ctor\n[ready=1] config loaded\nmain start\n"}, "ord2": {"config+logger+main": "Config ctor\nLogger ctor\n[ready=1] config loaded\nmain start\n", "logger+config+main": "Config ctor\nLogger ctor\n[ready=1] config loaded\nmain start\n"}};
+function lines(s){var a=s.split('\n');if(a.length&&a[a.length-1]==='')a.pop();return a;}
+function outStr(a){return a.join(' / ');}
+function frm(fn,cells,title){return {fn:fn,cells:cells,title:title};}
+
+/* ── 실험 1 : static 칸 하나와 객체 칸들을 한 줄씩 기록하는 작은 모형 실행기 ── */
+var W_CODE={
+ block:['int main() {','    Widget a(10);','    std::cout << Widget::count << std::endl;','    {','        Widget b(20);','        Widget c(30);','        std::cout << Widget::count << std::endl;','    }','    std::cout << Widget::count << std::endl;','    return 0;','}'],
+ two:['int main() {','    Widget a(10);','    Widget b = a;','    std::cout << Widget::count << std::endl;','    return 0;','}']};
+function runW(kind){
+  var code=kind==='block'?W_CODE.block:W_CODE.two,st=[],objs=[],count=0,out=[],addr=0xa0;
+  function snap(line,say,hot,end){
+    var cells=objs.map(function(o){return {name:o.name,type:'Widget',val:'v='+o.v,addr:o.addr,hot:o.hot,fade:o.fade};});
+    st.push({line:line,frames:end?[]:[frm('main',cells,'main · 호출 상자 · Widget 객체마다 칸 하나'),frm('static',[{name:'count',type:'int',val:String(count),addr:0x1c0,hot:hot==='count'}],'정적 영역 · Widget::count · 클래스에 단 하나')],heap:[],out:out.slice(),say:say,gone:!!end,ov:'',ovLab:''});
+    objs.forEach(function(o){o.hot=false;});}
+  function make(name,v,line,withCtor,say){var o={name:name,v:v,addr:addr,hot:true,fade:false};addr+=4;objs.push(o);
+    if(withCtor){count++;out.push((withCtor==='copy'?'copy':'ctor')+' v='+v+' count='+count);}
+    snap(line,say,withCtor?'count':'');}
+  function kill(name,line,say){var o=objs.filter(function(q){return q.name===name;})[0];o.fade=true;o.hot=true;count--;out.push('dtor v='+o.v+' count='+count);snap(line,say.replace('@',count),'count');objs.splice(objs.indexOf(o),1);}
+  function say(line,txt){snap(line,txt,'');}
+  snap(0,'아직 한 줄도 실행하지 않았습니다. 정적 영역의 count 는 프로그램이 시작될 때 이미 0 으로 잡혀 있습니다.','');
+  if(kind==='block'){
+    make('a',10,2,'ctor','Widget a(10); 객체 칸 a 가 생기고, 생성자의 ++count 가 정적 영역의 count 를 0 에서 1 로 올립니다(ctor 출력).');
+    out.push(String(count));say(3,'Widget::count 는 객체가 아니라 클래스의 칸을 읽으므로 1 이 출력됩니다.');
+    make('b',20,5,'ctor','블록 안의 b 가 생깁니다. 객체 칸은 하나 늘었지만 count 칸은 그대로 하나이고 값만 2 로 올라갑니다.');
+    make('c',30,6,'ctor','c 가 생깁니다. 객체 칸은 셋, count 칸은 여전히 하나이고 값은 3 입니다.');
+    out.push(String(count));say(7,'count 를 읽어 3 이 출력됩니다. 세 객체가 같은 칸을 공유하고 있기 때문입니다.');
+    kill('c',8,'블록이 끝납니다. 가장 나중에 만든 c 가 먼저 사라지며 소멸자의 --count 가 count 를 2 로 내립니다.');
+    kill('b',8,'이어서 b 가 사라지고 count 는 1 이 됩니다.');
+    out.push(String(count));say(9,'블록 밖에서 count 를 읽어 1 이 출력됩니다.');
+    say(10,'return 0; 으로 main 이 끝나려 합니다.');
+    kill('a',11,'main 이 끝나 a 가 사라지고 count 는 0 이 됩니다.');
+  }else{
+    var fix=kind==='fix';
+    make('a',10,2,'ctor','Widget a(10); 객체 칸 a 가 생기고 생성자의 ++count 로 count 가 1 이 됩니다.');
+    if(fix){make('b',10,3,'copy','Widget b = a; 는 복사 생성자를 부릅니다. 직접 만든 복사 생성자도 ++count 를 하므로 count 가 2 가 됩니다(copy 출력).');}
+    else{make('b',10,3,'','Widget b = a; 는 기본 복사 생성자가 멤버 v 만 베낍니다. 우리가 쓴 생성자가 아니므로 ++count 는 불리지 않아, 객체 칸은 둘인데 count 는 1 그대로입니다.');}
+    out.push(String(count));say(4,'count 를 읽어 '+count+' 이 출력됩니다.'+(fix?' 살아 있는 객체 수와 같습니다.':' 살아 있는 객체는 둘인데 1 입니다.'));
+    say(5,'return 0; 으로 main 이 끝나려 합니다. 이제 지역 객체가 만든 순서의 거꾸로 사라집니다.');
+    kill('b',6,'b 가 사라집니다. 소멸자는 b 에게도 불려 --count 를 합니다. count 는 @ 이 됩니다.');
+    kill('a',6,'a 가 사라집니다. 소멸자의 --count 로 count 는 @ 이 됩니다.'+(fix?'':' 하나가 세어지지 않은 채 두 번 줄었으니 0 보다 작아졌습니다.'));
+  }
+  st.push({line:st[st.length-1].line,frames:[],heap:[],out:out.slice(),say:'프로그램이 끝났습니다.',gone:true,ov:'',ovLab:''});
+  return {code:code,steps:st};}
+var S1={si:0,steps:[],code:[]};
+function reset1(){var m=runW($('sS').value);S1.steps=m.steps;S1.code=m.code;S1.si=0;}
+function L1draw(){drawMem('c1',S1.code,S1.steps,S1.si,'메모리 — main 의 칸과 정적 영역');var st=S1.steps[S1.si];
+  var k=0,cnt='아직 없음';
+  if(st.frames.length){k=st.frames[0].cells.filter(function(q){return !q.fade;}).length;cnt=st.frames[1].cells[0].val;}
+  rd('r1',stepRow(S1,st)+(st.frames.length?'<div class="row"><span>살아 있는 객체 칸 <b>'+k+'</b>개</span><span>count 칸 <b>1</b>개, 값 <b>'+cnt+'</b></span><span>객체 수와 count 가 같은가 '+ok(+cnt===k)+'</span></div>':'<div class="row"><span>프로그램이 끝나 정적 영역도 사라졌습니다.</span></div>'));
+  setBtns(S1,['p1b','p1n','p1z','p1e']);}
+$('sS').addEventListener('change',function(){reset1();L1draw();});
+wireSteps(S1,['p1b','p1n','p1z','p1e'],'c1',L1draw);reset1();
+
+/* ── 실험 2 : static 멤버함수 본문에서 쓸 수 있는 것 ── */
+var S2BODY={sv:'return count;',sf:'return total();',iv:'return v;',th:'return this->v;',if:'return get();'};
+function L2draw(){var k=$('s2k').value,u=$('s2u').value,d=DATA.s2m[u+'_'+k];
+  out('s2code',(k==='st'?'static ':'')+'int probe() { '+S2BODY[u]+' }\n// main 안에서:  '+(k==='st'?'Widget::probe()':'a.probe()'));
+  rd('r2','<div class="row"><span>'+ok(d.ok)+' '+(d.ok?'<b>컴파일됩니다.</b> 실행하면 출력 <code>'+esc(d.out.trim())+'</code>':'<b class="bd">컴파일이 멈춥니다.</b> <code>'+esc(d.msg)+'</code>')+'</span></div>');}
+$('s2k').addEventListener('change',L2draw);$('s2u').addEventListener('change',L2draw);
+
+/* ── 실험 3 : const 객체에서 부를 수 있는 함수 ── */
+var S3DECL={pl:'Account a(100);',co:'const Account a(100);',cr:'Account base(100);\nconst Account& a = base;'};
+var S3CALL={get:'a.get()',peek:'a.peek()',dep:'a.deposit(1)'};
+function L3draw(){var o=$('s3o').value,f=$('s3f').value,d=DATA.s3m[o+'_'+f];
+  var objC=o!=='pl',funC=f==='get',can=!(objC&&!funC);
+  out('s3code',S3DECL[o]+'\n'+S3CALL[f]+';');
+  rd('r3','<div class="row"><span>a 의 주소 타입 <b>'+(objC?'const Account*':'Account*')+'</b></span><span>함수가 받는 this 타입 <b>'+(funC?'const Account*':'Account*')+'</b></span><span>넘길 수 있는가 '+ok(can)+'</span></div>'
+   +'<div class="row"><span>'+ok(d.ok)+' '+(d.ok?'<b>컴파일됩니다.</b> 출력 <code>'+esc(d.out.trim())+'</code>':'<b class="bd">컴파일이 멈춥니다.</b> <code>'+esc(d.msg)+'</code>')+'</span></div>');}
+$('s3o').addEventListener('change',L3draw);$('s3f').addEventListener('change',L3draw);
+
+/* ── 실험 4 : const 오버로딩에서 골라지는 버전 ── */
+var S4DECL={v:'Vec v(1, 2, 3);',cv:'const Vec v(1, 2, 3);',cr:'Vec base(1, 2, 3);\nconst Vec& v = base;'};
+var S4ACT={rd:'int x = v[1];\nstd::cout << x << std::endl;',wr:'v[1] = 9;\nstd::cout << v[1] << std::endl;'};
+function L4draw(){var o=$('s4o').value,a=$('s4a').value,d=DATA.s4m[o+'_'+a],constObj=o!=='v';
+  out('s4code',S4DECL[o]+'\n'+S4ACT[a]);
+  var cands=[{t:'int&amp; operator[](int)',th:'Vec*',pick:!constObj},{t:'const int&amp; operator[](int) const',th:'const Vec*',pick:constObj}];
+  rd('c4',cands.map(function(c){return '<div class="'+(c.pick?'pick':'dim')+'"><code>'+c.t+'</code><span class="rk">this 타입 '+c.th+(c.pick?' · 골라짐':' · 후보에서 밀림')+'</span></div>';}).join(''));
+  var picked=constObj?'[const]':'[non-const]';
+  rd('r4','<div class="row"><span>객체가 const 인가 '+ok(constObj)+'</span><span>골라진 버전 <b>'+(constObj?'const 버전':'non-const 버전')+'</b></span></div><div class="row"><span>'+ok(d.ok)+' '+(d.ok?'<b>컴파일됩니다.</b> 출력 <code>'+esc(d.out.trim())+'</code> (첫 표시가 <code>'+picked+'</code>)':'<b class="bd">컴파일이 멈춥니다.</b> <code>'+esc(d.msg)+'</code> — 골라진 const 버전은 const 참조를 돌려주므로 쓸 수 없습니다.')+'</span></div>');}
+$('s4o').addEventListener('change',L4draw);$('s4a').addEventListener('change',L4draw);
+
+/* ── 실험 5 : mutable 캐시를 가진 const 객체 (n*n 은 int 범위 판정) ── */
+var INTMAX=2147483647n,INTMIN=-2147483648n;
+var C5={has:false,cin:0,cout:0,computed:0,calls:0,hist:[],broken:false,msg:''};
+function ovfMsg(n){return "runtime error: signed integer overflow: "+n+" * "+n+" cannot be represented in type 'int'";}
+function call5(){
+  var t=$('s5n').value.trim();
+  if(C5.broken){C5.msg='정의되지 않은 동작이 일어난 뒤라 이 프로그램의 값은 말할 수 없습니다. 처음부터 다시 시작해 주세요.';L5draw();return;}
+  if(!/^-?\d+$/.test(t)){C5.msg='정수를 입력해 주세요(예: 7).';L5draw();return;}
+  var b=BigInt(t);
+  if(b>INTMAX||b<INTMIN){C5.msg='n 자체가 int 에 담기지 않습니다(범위 −2147483648 ~ 2147483647).';L5draw();return;}
+  var n=Number(b);C5.msg='';C5.calls++;
+  if(C5.has&&C5.cin===n){C5.hist.push({n:n,r:String(C5.cout),how:'캐시에서 꺼냄(계산 없음)'});}
+  else{
+    var p=b*b;
+    if(p>INTMAX){C5.broken=true;C5.hist.push({n:n,r:null,how:ovfMsg(n)});}
+    else{C5.cout=Number(p);C5.cin=n;C5.has=true;C5.computed++;C5.hist.push({n:n,r:String(C5.cout),how:'계산함(n * n)'});}
+  }
+  L5draw();}
+function L5draw(){
+  var h=C5.hist.slice(-6).map(function(e,i){var no=C5.hist.length-Math.min(6,C5.hist.length)+i+1;
+    return '<div class="row"><span>#'+no+' <code>c.square('+e.n+')</code></span><span>'+(e.r===null?'<b class="bd">정의되지 않은 동작</b> — 값을 싣지 않습니다 · <code>'+esc(e.how)+'</code>':'<b>'+e.r+'</b> · '+e.how)+'</span></div>';}).join('');
+  rd('r5','<div class="row"><span>const 객체 <code>c</code> 가 받은 호출 <b>'+C5.calls+'</b>번</span><span>실제로 계산한 횟수(computed) <b>'+C5.computed+'</b></span><span>캐시 <b>'+(C5.has?('입력 '+C5.cin+' → 결과 '+C5.cout):'비어 있음')+'</b></span></div>'+(h||'<div class="row"><span>아직 부르지 않았습니다.</span></div>')+(C5.msg?'<div class="row"><span><b class="bd">알림</b> '+esc(C5.msg)+'</span></div>':''));}
+$('s5go').addEventListener('click',call5);
+$('s5n').addEventListener('keydown',function(e){if(e.key==='Enter'){call5();e.preventDefault();}});
+[['s5p1','46340'],['s5p2','46341'],['s5p3','50000']].forEach(function(p){$(p[0]).addEventListener('click',function(){$('s5n').value=p[1];call5();});});
+$('s5rs').addEventListener('click',function(){C5={has:false,cin:0,cout:0,computed:0,calls:0,hist:[],broken:false,msg:''};L5draw();});
+
+/* ── 실험 6 : friend 선언의 방향 ── */
+function L6draw(){var fa=$('s6a').checked?1:0,fb=$('s6b').checked?1:0,d=DATA.s6m[''+fa+fb];
+  out('s6code','class A {\n    int a = 1;\n'+(fa?'    friend class B;\n':'')+'public:\n    int readB(const B& b);   // 본문: return b.b;\n};\n\nclass B {\n    int b = 2;\n'+(fb?'    friend class A;\n':'')+'public:\n    int readA(const A& x);   // 본문: return x.a;\n};');
+  var bA=!!fa,aB=!!fb;
+  function row(lab,can,key){var e=d.errs.filter(function(m){return m.indexOf(key)>=0;})[0];return '<div class="row"><span>'+ok(can)+' '+lab+(can?' — 읽을 수 있습니다.':' — <code>'+esc(e||'')+'</code>')+'</span></div>';}
+  rd('r6',row('B 의 멤버함수가 A 의 private <code>a</code> 를 읽기',bA,"'a' is a private")+row('A 의 멤버함수가 B 의 private <code>b</code> 를 읽기',aB,"'b' is a private")
+   +'<div class="row"><span>'+ok(d.ok)+' '+(d.ok?'<b>프로그램이 컴파일됩니다.</b> 실행하면 출력 <code>'+esc(d.out.trim())+'</code>':'<b class="bd">컴파일이 멈춥니다.</b> 오류 '+d.errs.length+'개')+'</span></div>');}
+$('s6a').addEventListener('change',L6draw);$('s6b').addEventListener('change',L6draw);
+
+/* ── 실험 7 : 정적 초기화 순서 ── */
+var I_CODE={
+ g:['// logger.cpp','Logger theLogger;','// config.cpp','Config theConfig;   // theLogger 를 씀','// main.cpp','int main() { ... }'],
+ f:['// logger.cpp','Logger& theLogger() { static Logger inst; return inst; }','// config.cpp','Config theConfig;   // theLogger() 를 씀','// main.cpp','int main() { ... }']};
+function runInit(mode,order){
+  var code=I_CODE[mode],st=[],out=[],cfg='미생성',lg=mode==='g'?'0 (미생성)':null,early=false;
+  function snap(line,say,hot,ov){
+    var cells=[{name:'theConfig',type:'Config',val:cfg,addr:0x1c0,hot:hot==='c'}];
+    cells.push({name:mode==='g'?'theLogger':'inst',type:'Logger',val:lg,addr:0x1c8,hot:hot==='l'});
+    st.push({line:line,frames:[frm('static',cells,'정적 영역 · main 이 시작되기 전')],heap:[],out:out.slice(),say:say,gone:false,ov:ov||'',ovLab:ov?'주의':''});}
+  function cfgStart(){cfg='생성 중';out.push('Config ctor');snap(4,'main 이 시작되기 전에 전역 객체 theConfig 의 생성자가 돕니다(Config ctor 출력).','c');}
+  function lgCtor(line,say){lg='ready=1';out.push('Logger ctor');snap(line,say,'l');}
+  snap(0,'프로그램이 시작되었습니다. main 은 아직 시작하지 않았습니다. 정적 영역의 칸은 먼저 0 으로 채워지고, 생성자는 그 뒤에 한 줄씩 돕니다.','');
+  if(mode==='g'){
+    if(order==='cl'){
+      cfgStart();
+      out.push('[ready=0] config loaded');early=true;
+      snap(4,'생성자가 theLogger.write() 를 부릅니다. 그런데 링크 순서 때문에 theLogger 의 생성자가 아직 돌지 않았습니다. 칸은 0 으로 채워져 있어 ready=0 이 찍힙니다. 만들어지기 전의 객체를 쓴 것이라 정의되지 않은 동작입니다.','l','아직 생성자가 돌지 않은 theLogger 를 사용했습니다(정의되지 않은 동작).');
+      cfg='생성됨';lgCtor(2,'이제야 theLogger 의 생성자가 돕니다(Logger ctor 출력). ready 가 1 이 됩니다. 이미 늦었습니다.');
+    }else{
+      lgCtor(2,'theLogger 의 생성자가 먼저 돕니다(Logger ctor 출력). ready 가 1 이 됩니다.');
+      cfgStart();
+      out.push('[ready=1] config loaded');
+      cfg='생성됨';snap(4,'theConfig 의 생성자가 theLogger.write() 를 부릅니다. theLogger 는 이미 만들어져 있어 ready=1 이 찍힙니다.','l');
+    }
+  }else{
+    cfgStart();
+    lgCtor(2,'생성자가 theLogger() 를 처음 부릅니다. 실행이 static Logger inst; 를 처음 지나가는 순간 inst 가 그 자리에서 만들어집니다(Logger ctor 출력). 링크 순서와 상관없이 쓰기 직전에 존재합니다.');
+    out.push('[ready=1] config loaded');cfg='생성됨';
+    snap(4,'돌려받은 inst 로 write() 를 부릅니다. ready=1 이 찍히고 theConfig 의 생성자가 끝납니다.','l');
+  }
+  out.push('main start');snap(6,'전역 객체의 초기화가 모두 끝난 뒤 main 이 시작되어 main start 가 출력됩니다.','');
+  return {code:code,steps:st};}
+var S7={si:0,steps:[],code:[]};
+function reset7(){var m=runInit($('s7m').value,$('s7o').value);S7.steps=m.steps;S7.code=m.code;S7.si=0;}
+function L7draw(){drawMem('c7',S7.code,S7.steps,S7.si,'메모리 — 정적 영역(main 이전)');var st=S7.steps[S7.si];
+  rd('r7',stepRow(S7,st)+ovRow(st)+'<div class="row"><span>지금까지 출력된 줄 <b>'+st.out.length+'</b>개</span></div>');
+  setBtns(S7,['p7b','p7n','p7z','p7e']);}
+$('s7m').addEventListener('change',function(){reset7();L7draw();});
+$('s7o').addEventListener('change',function(){reset7();L7draw();});
+wireSteps(S7,['p7b','p7n','p7z','p7e'],'c7',L7draw);reset7();
+
+out('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* ── 풀이 : 화면의 값은 위 모형과 실제 번역 결과에서 가져옵니다 ── */
+(function(){
+  var b=runW('block').steps,bl=b[b.length-1],mx=0;
+  b.forEach(function(s){if(s.frames.length)mx=Math.max(mx,+s.frames[1].cells[0].val);});
+  rd('s1','실험 1 의 첫 상황에서 count 의 가장 큰 값은 <b>'+mx+'</b> 이고 정적 영역의 count 칸은 끝까지 하나뿐입니다. static 멤버는 각 객체 안에 들어 있지 않아서 §1 의 마지막 프로그램은 <code>'+esc(DATA.out.s1_size.trim())+'</code> 을 출력했습니다(<code>sizeof(Widget)</code> 와 <code>sizeof(int)</code>, 이 환경의 경험입니다).');
+  rd('s2','static 멤버함수에는 this 가 없어 인스턴스 멤버변수 <code>v</code> 가 어느 객체의 것인지 정할 수 없습니다. 실험 2 에서 이 환경의 문구는 <code>'+esc(DATA.s2m.iv_st.msg)+'</code> 였습니다. 다른 static 멤버함수, static 멤버변수, 지역 변수는 객체가 없어도 쓸 수 있습니다.');
+  rd('s3','const 참조로 받은 객체는 원래 객체가 const 가 아니어도 그 참조를 통해서는 읽기 전용입니다. 실험 3 의 「const 참조로 받은 객체」+<code>int peek()</code> 에서 번역이 <code>'+esc(DATA.s3m.cr_peek.msg)+'</code> 로 멈췄습니다. 실행할 때가 아니라 번역 단계입니다.');
+  var o4=lines(DATA.out.s4_basic);
+  rd('s4','r 이 <code>const Vec&amp;</code> 라서 const 객체로 취급되고, const 객체에서는 const 버전이 골라집니다. §4 의 프로그램에서 마지막 출력 줄 <code>'+esc(o4[o4.length-1])+'</code> 의 <code>[const]</code> 가 그 증거입니다. v 가 보통 객체라는 것은 중요하지 않고, 함수 안에서 r 을 어떤 타입으로 보는지가 기준입니다.');
+  var sq=BigInt(46341)*BigInt(46341);
+  rd('s5','46341 의 제곱은 <b>'+sq+'</b> 이고 <code>int</code> 의 최댓값은 2147483647 이어서 넘습니다. 부호 있는 정수 곱셈이 넘치면 정의되지 않은 동작이라 값을 말할 수 없고, 새니타이저는 <code>'+esc(ovfMsg(46341))+'</code> 처럼 알려 줍니다. mutable 은 캐시를 허용할 뿐 계산 자체를 막지 않습니다. 직전의 46340 은 '+(BigInt(46340)*BigInt(46340))+' 로 범위 안입니다.');
+  var a=lines(DATA.ord['config+logger+main']),c=lines(DATA.ord2['config+logger+main']);
+  rd('s6','링크 순서는 환경과 빌드 설정에 따라 달라지므로 외워 두는 것은 해법이 아닙니다. 쓰이는 쪽을 함수 안 static 으로 바꾸면 처음 부를 때 만들어집니다. 전역 객체 방식으로 config 를 먼저 링크하면 <code>'+esc(a[1])+'</code> 가 나오고(ready=0), 함수 안 static 방식은 어느 순서로 링크해도 <code>'+esc(c[2])+'</code> 가 나옵니다.');
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+})();
+L2draw();L3draw();L4draw();L5draw();L6draw();
+
+function drawAll(){L1draw();L7draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
