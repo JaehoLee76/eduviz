@@ -1,66 +1,151 @@
 {
  "cpp12_01": {
-   "ch": "C++ 제12장 · 템플릿·STL", "sec": "12.1 반복자(iterator)",
-   "title": "iterator — 순회의 공통 언어",
-   "narr": "vector·list·map은 속이 완전히 다른데 어떻게 같은 for 문으로 훑을까요? 답은 반복자입니다 — \"지금 이 위치\"를 가리키는 포인터 같은 손가락이죠. begin()이 첫 칸, end()가 마지막 바로 다음입니다.",
-   "more": "for(auto it=v.begin(); it!=v.end(); ++it) — begin/end/++/* 인터페이스는 컨테이너가 달라도 같습니다. *it로 현재 값을 보고, 이 공통 인터페이스 덕에 sort·find가 어떤 컨테이너에도 통합니다. 이 장의 코드 패널은 #include·main·using을 생략한 조각이며, 알고리즘은 <algorithm>, accumulate는 <numeric>, back_inserter는 <iterator> 헤더가 필요합니다.",
-   "more_en": "An iterator is a pointer-like handle to a position. begin() is the first, end() is one-past-last; ++it advances, *it dereferences. This uniform interface lets algorithms work on any container.",
-   "problem": "end()는 마지막 원소를 가리킬까요, 마지막 다음(빈 위치)을 가리킬까요? (정답: 마지막 다음 — 그래서 it != v.end() 로 반복을 끝냅니다)"
+  "ch": "C++ 제12장 · 템플릿·STL",
+  "sec": "12.1 반복자(iterator)",
+  "title": "iterator — 순회의 공통 언어",
+  "narr": "vector·list·map은 속이 완전히 다른데 어떻게 같은 for 문으로 훑을까요? 답은 반복자입니다 — \"지금 이 위치\"를 가리키는 포인터 같은 손가락이죠. begin()이 첫 칸, end()가 마지막 바로 다음입니다.",
+  "more": "for(auto it=v.begin(); it!=v.end(); ++it) — begin/end/++/* 인터페이스는 컨테이너가 달라도 같습니다. *it로 현재 값을 보고, 이 공통 인터페이스 덕에 sort·find가 어떤 컨테이너에도 통합니다. 이 장의 코드 패널은 #include·main·using을 생략한 조각이며, 알고리즘은 <algorithm>, accumulate는 <numeric>, back_inserter는 <iterator> 헤더가 필요합니다.",
+  "more_en": "An iterator is a pointer-like handle to a position. begin() is the first, end() is one-past-last; ++it advances, *it dereferences. This uniform interface lets algorithms work on any container.",
+  "problem": "end()는 마지막 원소를 가리킬까요, 마지막 다음(빈 위치)을 가리킬까요? (정답: 마지막 다음 — 그래서 it != v.end() 로 반복을 끝냅니다)",
+  "xref": [
+   {
+    "href": "cpplab/labs/0013-cpp12-algorithms.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "반복자·알고리즘·람다",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp12_02": {
-   "ch": "C++ 제12장 · 템플릿·STL", "sec": "12.2 sort · find",
-   "title": "sort · find — 정렬과 탐색, 한 줄로",
-   "narr": "직접 정렬을 짤 필요 없이 sort(v.begin(),v.end()) 한 줄이면 O(n log n) 최적 정렬을 돌립니다. find(begin,end,x)는 값을 앞에서부터 훑어 그 위치의 반복자를 돌려주고, 없으면 end()를 줍니다.",
-   "more": "sort(v.begin(),v.end())는 반복자 한 쌍만으로 O(n log n) 정렬(보통 introsort). find(begin,end,8)은 위치의 반복자를, 못 찾으면 end()를 반환합니다. 정렬본이면 lower_bound로 위치를, binary_search로 있는지만 O(log n)에 알아냅니다.",
-   "more_en": "sort takes a pair of iterators and runs O(n log n) sorting (typically introsort). find returns the iterator to the value or end() if absent. On sorted data, lower_bound finds a position and binary_search tests presence in O(log n).",
-   "problem": "find가 값을 찾지 못하면 무엇을 반환할까요? (정답: end() — 그래서 반환값을 v.end()와 비교해 존재 여부를 판정합니다)"
+  "ch": "C++ 제12장 · 템플릿·STL",
+  "sec": "12.2 sort · find",
+  "title": "sort · find — 정렬과 탐색, 한 줄로",
+  "narr": "직접 정렬을 짤 필요 없이 sort(v.begin(),v.end()) 한 줄이면 O(n log n) 최적 정렬을 돌립니다. find(begin,end,x)는 값을 앞에서부터 훑어 그 위치의 반복자를 돌려주고, 없으면 end()를 줍니다.",
+  "more": "sort(v.begin(),v.end())는 반복자 한 쌍만으로 O(n log n) 정렬(보통 introsort). find(begin,end,8)은 위치의 반복자를, 못 찾으면 end()를 반환합니다. 정렬본이면 lower_bound로 위치를, binary_search로 있는지만 O(log n)에 알아냅니다.",
+  "more_en": "sort takes a pair of iterators and runs O(n log n) sorting (typically introsort). find returns the iterator to the value or end() if absent. On sorted data, lower_bound finds a position and binary_search tests presence in O(log n).",
+  "problem": "find가 값을 찾지 못하면 무엇을 반환할까요? (정답: end() — 그래서 반환값을 v.end()와 비교해 존재 여부를 판정합니다)",
+  "xref": [
+   {
+    "href": "cpplab/labs/0013-cpp12-algorithms.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "반복자·알고리즘·람다",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp12_03": {
-   "ch": "C++ 제12장 · 템플릿·STL", "sec": "12.3 accumulate · for_each · transform",
-   "title": "accumulate · for_each · transform",
-   "narr": "루프를 손으로 짜는 대신 \"무엇을 할지\"만 알고리즘에 넘깁니다. accumulate는 원소를 하나로 접고(합계), for_each는 각 원소마다 동작을 실행하고, transform은 원소마다 변환식을 적용해 새 배열을 만듭니다.",
-   "more": "accumulate(v.begin(),v.end(),0)은 초깃값 0에서 시작해 다 더한 합계. for_each는 각 원소에 부수효과를, transform은 x→x*2처럼 원소별 변환으로 같은 길이의 결과를 만듭니다(결과를 담을 칸을 미리 잡아 두거나 back_inserter로 덧붙입니다). accumulate는 함수형 언어의 reduce(여러 값을 하나로 접기), transform은 map(각 값을 바꿔 같은 개수로)에 해당합니다.",
-   "more_en": "accumulate folds elements into one value (sum from init 0). for_each applies an action per element; transform maps each element to a new one (x->x*2). These are the reduce/map of functional style.",
-   "problem": "accumulate와 transform의 결과 길이는 어떻게 다를까요? (정답: accumulate는 접어서 하나의 값, transform은 원소마다 변환해 원본과 같은 길이의 배열)"
+  "ch": "C++ 제12장 · 템플릿·STL",
+  "sec": "12.3 accumulate · for_each · transform",
+  "title": "accumulate · for_each · transform",
+  "narr": "루프를 손으로 짜는 대신 \"무엇을 할지\"만 알고리즘에 넘깁니다. accumulate는 원소를 하나로 접고(합계), for_each는 각 원소마다 동작을 실행하고, transform은 원소마다 변환식을 적용해 새 배열을 만듭니다.",
+  "more": "accumulate(v.begin(),v.end(),0)은 초깃값 0에서 시작해 다 더한 합계. for_each는 각 원소에 부수효과를, transform은 x→x*2처럼 원소별 변환으로 같은 길이의 결과를 만듭니다(결과를 담을 칸을 미리 잡아 두거나 back_inserter로 덧붙입니다). accumulate는 함수형 언어의 reduce(여러 값을 하나로 접기), transform은 map(각 값을 바꿔 같은 개수로)에 해당합니다.",
+  "more_en": "accumulate folds elements into one value (sum from init 0). for_each applies an action per element; transform maps each element to a new one (x->x*2). These are the reduce/map of functional style.",
+  "problem": "accumulate와 transform의 결과 길이는 어떻게 다를까요? (정답: accumulate는 접어서 하나의 값, transform은 원소마다 변환해 원본과 같은 길이의 배열)",
+  "xref": [
+   {
+    "href": "cpplab/labs/0013-cpp12-algorithms.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "반복자·알고리즘·람다",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp12_04": {
-   "ch": "C++ 제12장 · 템플릿·STL", "sec": "12.4 람다식",
-   "title": "람다식 — 그 자리에서 만드는 함수",
-   "narr": "정렬 기준이나 필터 조건은 대개 한 줄짜리라 이름 붙은 함수를 따로 두긴 번거롭죠. 람다는 그 자리에서 즉석으로 함수를 만듭니다: [캡처](매개변수){ 본문 }.",
-   "more": "[](int a,int b){return a>b;}를 sort의 셋째 인자로 주면 내림차순 기준이 됩니다. [th](int x){return x>th;}처럼 대괄호에 바깥 변수를 담으면(캡처) 본문에서 그 값을 쓸 수 있습니다.",
-   "more_en": "A lambda is an inline anonymous function: [capture](params){body}. Passed as sort's third arg it becomes the ordering; the capture [th] lets the body use an outer variable — the key difference from a plain function pointer.",
-   "problem": "람다 [th](int x){return x>th;} 에서 대괄호 안의 th는 무엇을 뜻할까요? (정답: 캡처 — 바깥 변수 th를 람다 본문에서 쓰도록 잡아 오는 것)"
+  "ch": "C++ 제12장 · 템플릿·STL",
+  "sec": "12.4 람다식",
+  "title": "람다식 — 그 자리에서 만드는 함수",
+  "narr": "정렬 기준이나 필터 조건은 대개 한 줄짜리라 이름 붙은 함수를 따로 두긴 번거롭죠. 람다는 그 자리에서 즉석으로 함수를 만듭니다: [캡처](매개변수){ 본문 }.",
+  "more": "[](int a,int b){return a>b;}를 sort의 셋째 인자로 주면 내림차순 기준이 됩니다. [th](int x){return x>th;}처럼 대괄호에 바깥 변수를 담으면(캡처) 본문에서 그 값을 쓸 수 있습니다.",
+  "more_en": "A lambda is an inline anonymous function: [capture](params){body}. Passed as sort's third arg it becomes the ordering; the capture [th] lets the body use an outer variable — the key difference from a plain function pointer.",
+  "problem": "람다 [th](int x){return x>th;} 에서 대괄호 안의 th는 무엇을 뜻할까요? (정답: 캡처 — 바깥 변수 th를 람다 본문에서 쓰도록 잡아 오는 것)",
+  "xref": [
+   {
+    "href": "cpplab/labs/0013-cpp12-algorithms.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "반복자·알고리즘·람다",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp12_05": {
-   "ch": "C++ 제12장 · 템플릿·STL", "sec": "12.5 람다 + 알고리즘",
-   "title": "람다 + 알고리즘 — 진짜 힘은 조합",
-   "narr": "람다와 STL 알고리즘이 만나면 루프·인덱스·임시변수 없이 \"무엇을\"만 말하는 선언적 처리(어떻게 도는지가 아니라 무엇을 원하는지를 적는 방식)가 됩니다. 같은 알고리즘에 람다만 갈아 끼우면 정렬 기준·조건이 통째로 바뀝니다.",
-   "more": "sort(begin,end,[](a,b){return a.second>b.second;})는 pair의 점수로 내림차순, count_if(begin,end,[](p){return p.second>=90;})는 조건 만족 개수를 셉니다. 같은 조건 람다를 find_if·copy_if·partition에 재사용할 수 있습니다. 매개변수의 auto(C++14)는 타입을 컴파일러가 채우라는 뜻으로, 10장 함수 템플릿이 자동으로 만들어지는 셈입니다.",
-   "more_en": "Lambdas + STL algorithms give declarative data processing. Swap the lambda to change the ordering or predicate; count_if counts matches, and the same predicate reuses in find_if/copy_if/partition. This is modern STL style.",
-   "problem": "점수 pair 벡터에서 90점 이상인 사람 수를 구하려면 어떤 알고리즘과 람다를 쓸까요? (정답: count_if(begin,end,[](p){return p.second>=90;}) — 조건을 만족하는 원소 개수를 셈)"
+  "ch": "C++ 제12장 · 템플릿·STL",
+  "sec": "12.5 람다 + 알고리즘",
+  "title": "람다 + 알고리즘 — 진짜 힘은 조합",
+  "narr": "람다와 STL 알고리즘이 만나면 루프·인덱스·임시변수 없이 \"무엇을\"만 말하는 선언적 처리(어떻게 도는지가 아니라 무엇을 원하는지를 적는 방식)가 됩니다. 같은 알고리즘에 람다만 갈아 끼우면 정렬 기준·조건이 통째로 바뀝니다.",
+  "more": "sort(begin,end,[](a,b){return a.second>b.second;})는 pair의 점수로 내림차순, count_if(begin,end,[](p){return p.second>=90;})는 조건 만족 개수를 셉니다. 같은 조건 람다를 find_if·copy_if·partition에 재사용할 수 있습니다. 매개변수의 auto(C++14)는 타입을 컴파일러가 채우라는 뜻으로, 10장 함수 템플릿이 자동으로 만들어지는 셈입니다.",
+  "more_en": "Lambdas + STL algorithms give declarative data processing. Swap the lambda to change the ordering or predicate; count_if counts matches, and the same predicate reuses in find_if/copy_if/partition. This is modern STL style.",
+  "problem": "점수 pair 벡터에서 90점 이상인 사람 수를 구하려면 어떤 알고리즘과 람다를 쓸까요? (정답: count_if(begin,end,[](p){return p.second>=90;}) — 조건을 만족하는 원소 개수를 셈)",
+  "xref": [
+   {
+    "href": "cpplab/labs/0013-cpp12-algorithms.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "반복자·알고리즘·람다",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp12_02_removeerase": {
-   "ch": "C++ 제12장 · 템플릿·STL",
-   "sec": "12.2 심화 · remove-erase 관용구",
-   "title": "remove-erase 관용구",
-   "narr": "이름과 달리 remove는 원소를 실제로 지우지 않습니다. 컨테이너 크기를 바꿀 힘이 없거든요(반복자 한 쌍만 받으니까). 대신 남길 값들을 앞으로 몰아 채우고, 새 논리적 끝을 가리키는 반복자를 돌려줍니다. 뒤쪽 칸의 값은 표준이 약속하지 않는 자리라 읽어서는 안 되고(화면의 회색 값은 한 구현에서 나온 예입니다) size는 그대로입니다. 진짜로 크기를 줄이려면 그 반환값을 받아 v.erase(it, v.end())로 뒤를 잘라내야 하죠. 그래서 둘을 한 줄로 겹친 erase(remove(v.begin(), v.end(), 7), v.end())가 표준 관용구입니다.",
-   "more": "remove는 실제 삭제가 아니라 남길 값을 앞으로 몰고 새 끝 반복자를 반환(size 그대로). erase(it, end)로 뒤를 잘라 진짜 축소. 관용구: erase(remove(begin,end,x), end).",
-   "more_en": "remove does not truly delete — it packs kept values to the front and returns the new logical end (size unchanged). erase(it, end) then shrinks for real. Idiom: erase(remove(begin,end,x), end)."
+  "ch": "C++ 제12장 · 템플릿·STL",
+  "sec": "12.2 심화 · remove-erase 관용구",
+  "title": "remove-erase 관용구",
+  "narr": "이름과 달리 remove는 원소를 실제로 지우지 않습니다. 컨테이너 크기를 바꿀 힘이 없거든요(반복자 한 쌍만 받으니까). 대신 남길 값들을 앞으로 몰아 채우고, 새 논리적 끝을 가리키는 반복자를 돌려줍니다. 뒤쪽 칸의 값은 표준이 약속하지 않는 자리라 읽어서는 안 되고(화면의 회색 값은 한 구현에서 나온 예입니다) size는 그대로입니다. 진짜로 크기를 줄이려면 그 반환값을 받아 v.erase(it, v.end())로 뒤를 잘라내야 하죠. 그래서 둘을 한 줄로 겹친 erase(remove(v.begin(), v.end(), 7), v.end())가 표준 관용구입니다.",
+  "more": "remove는 실제 삭제가 아니라 남길 값을 앞으로 몰고 새 끝 반복자를 반환(size 그대로). erase(it, end)로 뒤를 잘라 진짜 축소. 관용구: erase(remove(begin,end,x), end).",
+  "more_en": "remove does not truly delete — it packs kept values to the front and returns the new logical end (size unchanged). erase(it, end) then shrinks for real. Idiom: erase(remove(begin,end,x), end).",
+  "xref": [
+   {
+    "href": "cpplab/labs/0013-cpp12-algorithms.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "반복자·알고리즘·람다",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp12_04_capture": {
-   "ch": "C++ 제12장 · 템플릿·STL",
-   "sec": "12.4 심화 · 람다 캡처와 수명",
-   "title": "람다 캡처 — 값 vs 참조와 수명",
-   "narr": "람다의 대괄호는 바깥 변수를 어떻게 데려올지를 정합니다. [=]는 값 복사 — 캡처하는 그 순간의 값을 스냅샷으로 람다 안에 넣습니다. 그래서 나중에 원본 base를 99로 바꿔도 f(5)는 캡처 시점의 10을 써 15가 되고, 원본이 사라져도 안전하죠. [&]는 참조 — 원본을 그대로 가리켜 바뀐 값 99를 반영해 104를 줍니다(최신값·복사 비용 없음). 단, 참조 캡처한 지역변수가 람다보다 먼저 사라지면 람다가 붙든 참조는 댕글링이 됩니다. 규칙: 람다가 지역 범위를 벗어나 살아남으면 [=]가 안전, 즉석에서 쓰고 버리면 [&]가 빠릅니다.",
-   "more": "[=] 값 캡처=캡처 시점 값을 스냅샷(안전, 원본 변화·소멸과 무관), [&] 참조 캡처=원본을 그대로 봄(최신값·빠름). 참조 캡처한 지역변수가 람다보다 먼저 사라지면 댕글링. 밖으로 나가는 람다엔 [=].",
-   "more_en": "[=] captures by value (a snapshot at capture time — safe, independent of the original). [&] captures by reference (sees the latest value, no copy). If a reference-captured local dies before the lambda, it dangles. Use [=] for lambdas that outlive the scope."
+  "ch": "C++ 제12장 · 템플릿·STL",
+  "sec": "12.4 심화 · 람다 캡처와 수명",
+  "title": "람다 캡처 — 값 vs 참조와 수명",
+  "narr": "람다의 대괄호는 바깥 변수를 어떻게 데려올지를 정합니다. [=]는 값 복사 — 캡처하는 그 순간의 값을 스냅샷으로 람다 안에 넣습니다. 그래서 나중에 원본 base를 99로 바꿔도 f(5)는 캡처 시점의 10을 써 15가 되고, 원본이 사라져도 안전하죠. [&]는 참조 — 원본을 그대로 가리켜 바뀐 값 99를 반영해 104를 줍니다(최신값·복사 비용 없음). 단, 참조 캡처한 지역변수가 람다보다 먼저 사라지면 람다가 붙든 참조는 댕글링이 됩니다. 규칙: 람다가 지역 범위를 벗어나 살아남으면 [=]가 안전, 즉석에서 쓰고 버리면 [&]가 빠릅니다.",
+  "more": "[=] 값 캡처=캡처 시점 값을 스냅샷(안전, 원본 변화·소멸과 무관), [&] 참조 캡처=원본을 그대로 봄(최신값·빠름). 참조 캡처한 지역변수가 람다보다 먼저 사라지면 댕글링. 밖으로 나가는 람다엔 [=].",
+  "more_en": "[=] captures by value (a snapshot at capture time — safe, independent of the original). [&] captures by reference (sees the latest value, no copy). If a reference-captured local dies before the lambda, it dangles. Use [=] for lambdas that outlive the scope.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0013-cpp12-algorithms.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "반복자·알고리즘·람다",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp12_01_itercat": {
-   "ch": "C++ 제12장 · 템플릿·STL",
-   "sec": "12.1 심화 · 반복자 카테고리",
-   "title": "반복자 카테고리 — 능력의 계층",
-   "narr": "모든 반복자가 같은 능력을 갖는 건 아닙니다. STL은 반복자를 능력에 따라 계층으로 나눕니다. 입력(한 번 읽고 ++) → 순방향(여러 번 읽기) → 양방향(++ 와 --) → 임의접근(it+5·it[k]로 점프). 아래로 갈수록 능력이 쌓이죠. vector·deque는 임의접근이라 it+5로 한 번에 뛸 수 있지만(가리키는 칸이 범위 안일 때만입니다. 범위를 벗어나면 미정의 동작), list·set·map은 양방향뿐이라 ++/--로 한 칸씩만 움직입니다. 이 차이는 실전을 가릅니다. sort는 임의접근 반복자를 요구하므로 vector엔 되지만 list엔 안 되고(대신 list.sort() 멤버), find는 입력 반복자면 충분해 어디서든 통합니다.",
-   "more": "반복자는 능력 계층: 입력→순방향→양방향→임의접근. vector/deque=임의접근(it+5 가능), list/set/map=양방향(++/--만). 알고리즘은 필요한 최소 카테고리를 요구 — sort는 임의접근, find는 입력이면 충분.",
-   "more_en": "Iterators form a capability hierarchy: input → forward → bidirectional → random-access. vector/deque are random-access (it+5 works); list/set/map are bidirectional (++/-- only). Algorithms require a minimum category — sort needs random-access, find needs only input."
+  "ch": "C++ 제12장 · 템플릿·STL",
+  "sec": "12.1 심화 · 반복자 카테고리",
+  "title": "반복자 카테고리 — 능력의 계층",
+  "narr": "모든 반복자가 같은 능력을 갖는 건 아닙니다. STL은 반복자를 능력에 따라 계층으로 나눕니다. 입력(한 번 읽고 ++) → 순방향(여러 번 읽기) → 양방향(++ 와 --) → 임의접근(it+5·it[k]로 점프). 아래로 갈수록 능력이 쌓이죠. vector·deque는 임의접근이라 it+5로 한 번에 뛸 수 있지만(가리키는 칸이 범위 안일 때만입니다. 범위를 벗어나면 미정의 동작), list·set·map은 양방향뿐이라 ++/--로 한 칸씩만 움직입니다. 이 차이는 실전을 가릅니다. sort는 임의접근 반복자를 요구하므로 vector엔 되지만 list엔 안 되고(대신 list.sort() 멤버), find는 입력 반복자면 충분해 어디서든 통합니다.",
+  "more": "반복자는 능력 계층: 입력→순방향→양방향→임의접근. vector/deque=임의접근(it+5 가능), list/set/map=양방향(++/--만). 알고리즘은 필요한 최소 카테고리를 요구 — sort는 임의접근, find는 입력이면 충분.",
+  "more_en": "Iterators form a capability hierarchy: input → forward → bidirectional → random-access. vector/deque are random-access (it+5 works); list/set/map are bidirectional (++/-- only). Algorithms require a minimum category — sort needs random-access, find needs only input.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0013-cpp12-algorithms.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "반복자·알고리즘·람다",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  }
 }

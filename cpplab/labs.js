@@ -51,5 +51,9 @@ window.ADP_LABS = [
   { no:'0012', href:'labs/0012-cpp11-containers.html', part:'C++', type:'일반화', order:'11장',
     title:'STL 컨테이너 — 값을 담는 그릇을 골라 씁니다', sub:'11장 · vector 와 재할당 · reserve · 반복자 무효화 · list·deque · map · set · emplace_back',
     desc:'벡터가 스택의 관리 칸과 힙의 원소 칸으로 이루어진 모양, 용량과 재할당과 reserve, 이동이 쓰이는 조건, 반복자 무효화, list·deque 의 끼워 넣기, map·set·unordered_map 과 pair, emplace_back 이 만드는 객체 수, 컨테이너 고르기를 실제 번역 결과로 따라갑니다',
+    done:true },
+  { no:'0013', href:'labs/0013-cpp12-algorithms.html', part:'C++', type:'일반화', order:'12장',
+    title:'반복자·알고리즘·람다 — 루프를 직접 짜지 않고 하고 싶은 일만 말합니다', sub:'12장 · 반 열린 구간 · find·sort·accumulate · 람다와 캡처 · remove-erase · 반복자 카테고리',
+    desc:'반복자의 네 동작과 반 열린 구간, 구간을 받는 find·sort·accumulate·for_each·transform, 정렬 기준의 약속(엄격한 약순서), 함수 객체에서 람다로, 캡처의 값과 참조와 수명, std::function, remove-erase 와 erase_if, 반복자 카테고리를 실제 번역 결과로 따라갑니다',
     done:true }
 ];
