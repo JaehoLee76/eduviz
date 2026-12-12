@@ -47,5 +47,9 @@ window.ADP_LABS = [
   { no:'0011', href:'labs/0011-cpp10-templates.html', part:'C++', type:'일반화', order:'10장',
     title:'템플릿 — 타입을 매개변수로 받아 한 벌로 씁니다', sub:'10장 · 함수·클래스 템플릿 · 비타입 인자 · 특수화 · 인스턴스화 · typename · 타입 추론',
     desc:'타입마다 복사하던 함수를 한 벌로 줄이는 함수 템플릿, 클래스 템플릿과 CTAD, 비타입 인자(Stack<T, N>), 완전·부분 특수화, 인스턴스화와 심볼, typename 과 의존 이름, 맨 바깥 const 와 타입 추론, 특수화와 오버로딩의 차이를 실제 번역 결과로 따라갑니다',
+    done:true },
+  { no:'0012', href:'labs/0012-cpp11-containers.html', part:'C++', type:'일반화', order:'11장',
+    title:'STL 컨테이너 — 값을 담는 그릇을 골라 씁니다', sub:'11장 · vector 와 재할당 · reserve · 반복자 무효화 · list·deque · map · set · emplace_back',
+    desc:'벡터가 스택의 관리 칸과 힙의 원소 칸으로 이루어진 모양, 용량과 재할당과 reserve, 이동이 쓰이는 조건, 반복자 무효화, list·deque 의 끼워 넣기, map·set·unordered_map 과 pair, emplace_back 이 만드는 객체 수, 컨테이너 고르기를 실제 번역 결과로 따라갑니다',
     done:true }
 ];
