@@ -31,5 +31,9 @@ window.ADP_LABS = [
   { no:'0007', href:'labs/0007-cpp06-static-const.html', part:'C++', type:'기초', order:'6장',
     title:'클래스에 딸린 규칙 — 하나뿐인 칸, 읽기만 하는 함수, 속을 보여 주는 친구', sub:'6장 · static 멤버 · const 멤버함수 · const 오버로딩 · mutable · friend · 정적 초기화 순서',
     desc:'static 멤버변수와 멤버함수, const 멤버함수와 const 오버로딩, mutable, friend, 정적 초기화 순서 문제를 메모리 그림과 실제 번역 결과로 따라갑니다',
+    done:true },
+  { no:'0008', href:'labs/0008-cpp07-inheritance.html', part:'C++', type:'객체지향', order:'7장',
+    title:'상속 — 부모 부분·protected·생성과 소멸 순서·이름 가림·is-a', sub:'7장 · 상속 · protected · 생성/소멸 순서 · 이름 가림 · is-a',
+    desc:'자식 객체 안의 부모 부분, protected 와 상속 방식, 부모부터 채우는 생성 순서와 역순 소멸, 값으로 넘길 때의 객체 잘림, 이름 가림과 using, 포인터 타입에 따라 갈리는 비가상 호출, 정사각형-직사각형 상속이 깨지는 모습과 합성 대안을 메모리 그림과 실제 번역 결과로 따라갑니다',
     done:true }
 ];

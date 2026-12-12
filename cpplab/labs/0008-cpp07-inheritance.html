@@ -1,0 +1,1817 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>상속 — 부모 부분·protected·생성과 소멸 순서·이름 가림·is-a · 7장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="상속과 is-a, protected 와 상속 방식, 유도 클래스 생성자, 생성과 소멸의 순서, 이름 가림과 using, 비가상 함수의 재정의, 잘못된 상속을 메모리 그림과 실제 번역 결과로 따라가는 C++ 7장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+
+#c4:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.args label.chk{min-height:44px}
+.cand .cwhy{border:0}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 7장 · 상속</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 7장</p>
+  <h1>상속 — 이미 만든 클래스 위에 쌓습니다. 부모부터 짓고, 자식부터 허뭅니다</h1>
+  <p class="goal">고양이와 개처럼 닮은 클래스를 만들다 보면 같은 코드가 두 번 적힙니다. 이 장은 공통 부분을 한 클래스에 두고 나머지만 덧붙이는 <b>상속</b>으로 시작합니다(§1). 이어서 부모의 멤버를 자식에게만 열어 주는 <b>protected</b> 와 상속 방식(§2), 자식 객체 안의 부모 부분을 채우는 <b>유도 클래스 생성자</b>(§3), 생성과 소멸의 <b>순서</b>(§4)를 따라갑니다. 뒤에서는 자식이 같은 이름의 함수를 적을 때 일어나는 <b>이름 가림과 using</b>(§5), 같은 객체를 부모 포인터로 부르면 다른 함수가 불리는 <b>비가상 함수의 재정의</b>(§6), 그리고 「정사각형은 직사각형이다」가 코드에서는 틀릴 수 있는 이유인 <b>is-a 원칙</b>(§7)을 다룹니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> <a href="./0007-cpp06-static-const.html">6장</a>까지 읽었고, 4장의 <a href="./0005-cpp04-ctor-dtor.html#sec4">이니셜라이저 리스트</a>와 생성자·소멸자 호출 기록, 3장의 <a href="./0004-cpp03-classes-encapsulation.html#sec2">객체의 메모리 모습</a>과 <a href="./0004-cpp03-classes-encapsulation.html#sec4">접근 제어</a>, 1장의 <a href="./0002-cpp01-io-overloading.html#sec2">오버로딩</a>을 기억하면 됩니다. 코드 추적 화면과 상태 표시(약속·계산 결과·경험)를 읽는 법은 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">같은 코드를 두 번 쓰지 않는 길로 상속을 만들고, 자식 객체 안에 부모 부분이 놓인 모습을 봅니다</td><td class="l">객체 종류와 포인터 타입 고르기</td></tr>
+<tr><td>§2</td><td class="l">부모의 멤버를 자식이 쓸 수 있는지를 접근 지정과 상속 방식으로 가립니다</td><td class="l">접근 지정·상속 방식·쓰는 위치 고르기</td></tr>
+<tr><td>§3</td><td class="l">자식 생성자가 부모 부분을 채우는 과정을 한 줄씩 따라갑니다</td><td class="l">리스트 모양 고르기, 다음·이전 버튼</td></tr>
+<tr><td>§4</td><td class="l">생성은 부모부터, 소멸은 자식부터인 것을 기록으로 확인합니다</td><td class="l">상속 단계 수 슬라이더, 멤버 객체 켜고 끄기</td></tr>
+<tr><td>§5</td><td class="l">자식이 같은 이름을 적으면 부모의 오버로드가 사라지는 것과 using 을 봅니다</td><td class="l">자식의 정의·인자·부르는 형태 고르기</td></tr>
+<tr><td>§6</td><td class="l">같은 객체를 부모 포인터와 자식 포인터로 부를 때의 차이를 봅니다</td><td class="l">포인터·참조 종류와 함수 고르기</td></tr>
+<tr><td>§7</td><td class="l">Square 가 Rectangle 의 자리에 들어가면 약속이 깨지는 것을 계산합니다</td><td class="l">두 정수 입력</td></tr>
+<tr><td>§8</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>상속 — 공통은 부모에게, 다른 점만 자식에게</h2>
+<div class="bridge">지금까지는 클래스를 하나씩 따로 만들었습니다(<a href="./0004-cpp03-classes-encapsulation.html#sec1">3장 §1</a>). 고양이와 개 둘을 만든다고 해 봅니다. 둘 다 체력(hp)이 있고 먹으면 체력이 오릅니다.</div>
+<p>가장 쉬운 방법은 클래스 둘을 따로 쓰는 것입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Cat {
+public:
+    int hp = 10;
+    void eat() { hp += 5; std::cout &lt;&lt; "eat hp=" &lt;&lt; hp &lt;&lt; std::endl; }
+    void meow() const { std::cout &lt;&lt; "meow" &lt;&lt; std::endl; }
+};
+
+class Dog {
+public:
+    int hp = 10;
+    void eat() { hp += 5; std::cout &lt;&lt; "eat hp=" &lt;&lt; hp &lt;&lt; std::endl; }
+    void bark() const { std::cout &lt;&lt; "bark" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Cat c;
+    Dog d;
+    c.eat();
+    d.eat();
+    c.meow();
+    d.bark();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// eat hp=15
+// eat hp=15
+// meow
+// bark</code></pre>
+<p><code>hp</code> 와 <code>eat()</code> 가 두 클래스에 똑같이 적혀 있습니다. 먹을 때 오르는 체력을 5 에서 7 로 바꾸려면 두 곳을 모두 고쳐야 하고, 한 곳을 빠뜨리면 고양이와 개가 조용히 어긋납니다. 닮은 클래스가 열 개라면 열 곳입니다. 필요한 것은 <b>공통 부분을 한 곳에 두고, 클래스마다 다른 점만 따로 적는 방법</b>입니다.</p>
+<p>공통 부분을 가진 클래스를 <b class="term">부모 클래스</b>(base class)라 하고, 그 위에 다른 점을 덧붙여 만든 클래스를 <b class="term">자식 클래스</b>(derived class)라 합니다. 클래스 이름 뒤에 콜론과 부모 이름을 적으면 자식이 되고, 이렇게 부모의 멤버를 물려받아 클래스를 만드는 기능이 <b class="term">상속</b>(inheritance)입니다. 파이썬의 <code>class Cat(Animal):</code> 과 같은 자리입니다(<a href="../../pylab/labs/0005-py04-classes-modules.html#sec3">파이썬 4장 §3</a>). 아래에서 <code>Animal</code> 이 부모, <code>Cat</code> 이 자식입니다. 생성자는 아직 적지 않았고, 멤버변수는 선언하는 자리에서 기본값을 주었습니다. 생성자를 어떻게 쓰는지는 §3 에서 봅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    int hp = 10;
+    int age = 1;
+    void eat() { hp += 5; std::cout &lt;&lt; "eat hp=" &lt;&lt; hp &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    int lives = 9;
+    void meow() const { std::cout &lt;&lt; "meow lives=" &lt;&lt; lives &lt;&lt; std::endl; }
+};
+
+void feed(Animal&amp; a) {
+    a.eat();
+}
+
+int main() {
+    Cat c;
+    c.eat();
+    c.meow();
+    feed(c);
+    std::cout &lt;&lt; c.hp &lt;&lt; " " &lt;&lt; c.age &lt;&lt; " " &lt;&lt; c.lives &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// eat hp=15
+// meow lives=9
+// eat hp=20
+// 20 1 9</code></pre>
+<p>세 가지를 읽습니다. 첫째, <code>Cat</code> 에는 <code>eat()</code> 도 <code>hp</code> 도 <code>age</code> 도 적지 않았는데 <code>c.eat()</code> 와 <code>c.hp</code> 가 됩니다. 부모의 멤버가 자식에게 그대로 들어와 있기 때문입니다. 둘째, <code>feed</code> 는 <code>Animal&amp;</code> 를 받는 함수인데 <code>Cat</code> 객체 <code>c</code> 를 그대로 넘길 수 있었습니다. 자식 객체는 참조나 포인터를 통해 부모 객체가 필요한 자리에 들어갑니다. 「고양이는 동물이다」라는 말을 코드로 옮긴 것이고, 이 관계를 <b class="term">is-a 관계</b>(「A 는 B 의 한 종류이다」)라 합니다. (이 「들어간다」는 상속 방식이 public 일 때만 성립합니다. 아닐 때는 §2 에서, 값으로 받을 때는 아래에서 봅니다.) 셋째, 체력은 <code>c.eat()</code> 로 15, <code>feed(c)</code> 로 20 이 되었으니 <code>feed</code> 안의 <code>a</code> 와 <code>c</code> 는 같은 객체입니다.</p>
+<p>방향을 거꾸로 하면 어떨까요. 동물이라고 모두 고양이는 아니므로 부모 객체를 자식 자리에 넣을 수는 없습니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    int hp = 10;
+    int age = 1;
+    void eat() { hp += 5; std::cout &lt;&lt; "eat hp=" &lt;&lt; hp &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    int lives = 9;
+};
+
+int main() {
+    Animal a;
+    Cat&amp; c = a;
+    return 0;
+}
+// error: non-const lvalue reference to type 'Cat' cannot bind to a value of unrelated type 'Animal'</code></pre>
+<p>같은 자리에 <b>값으로</b> 받는 함수를 쓰면 어떻게 될까요. <code>feed</code> 의 매개변수를 <code>Animal&amp;</code> 대신 <code>Animal</code> 로 바꾸고 Cat 을 넘깁니다. 값으로 받으면 5장에서 본 복사가 일어나는데(<a href="./0006-cpp05-copy.html#sec4">5장 §4</a>), 복사되는 것은 <code>Animal</code> 객체이므로 Cat 의 칸 가운데 <b>Animal 부분만</b> 복사됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    int hp = 10;
+    int age = 1;
+    void eat() { hp += 5; std::cout &lt;&lt; "eat hp=" &lt;&lt; hp &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    int lives = 9;
+};
+
+void feedCopy(Animal a) {
+    a.eat();
+    std::cout &lt;&lt; "copy size=" &lt;&lt; sizeof(a) &lt;&lt; std::endl;
+}
+
+int main() {
+    Cat c;
+    feedCopy(c);
+    std::cout &lt;&lt; "c.hp=" &lt;&lt; c.hp &lt;&lt; " c size=" &lt;&lt; sizeof(c) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// eat hp=15
+// copy size=8
+// c.hp=10 c size=12</code></pre>
+<p>복사본의 체력만 올랐고 원본 <code>c.hp</code> 는 처음 그대로 10 입니다. 복사본의 크기는 부모 객체 하나만큼이라 자식 칸 <code>lives</code> 는 어디에도 없습니다. 자식 객체를 부모 타입의 값으로 받으면서 자식 부분이 잘려 나가는 것을 <b class="term">객체 잘림</b>(slicing)이라 합니다. 잘린 복사본에서는 <code>lives</code> 를 읽으려 해도 번역이 멈춥니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    int hp = 10;
+    int age = 1;
+    void eat() { hp += 5; std::cout &lt;&lt; "eat hp=" &lt;&lt; hp &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    int lives = 9;
+};
+
+void feedCopy(Animal a) {
+    std::cout &lt;&lt; a.lives &lt;&lt; std::endl;
+}
+
+int main() {
+    Cat c;
+    feedCopy(c);
+    return 0;
+}
+// error: no member named 'lives' in 'Animal'</code></pre>
+<p>크기 <code>8</code> 과 <code>12</code> 는 이 환경(Apple clang 21 · arm64 · libc++)의 결과입니다. <span class="chip">경험</span> 표준이 약속하는 것은 값으로 받으면 부모 부분만 복사된다는 점입니다. 그래서 「자식이 부모 자리에 들어가 같은 객체로 쓰인다」는 말은 <b>참조나 포인터</b>일 때만 맞고, 부모 타입을 값으로 받는 함수는 상속 객체에 쓰지 않습니다.</p>
+<p>이제 <code>: public Animal</code> 의 <code>public</code> 을 설명합니다. 이것은 <b>상속 방식</b>이라는 표시이고, 부모의 public 멤버가 자식에서도 public 으로 남는다는 뜻입니다. 자세한 규칙은 §2 에서 다룹니다. 지금은 이것을 빼면 어떻게 되는지만 봅니다. <code>class</code> 의 상속 방식 기본값은 private 이라서 <code>c.eat()</code> 를 밖에서 부를 수 없게 됩니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    int hp = 10;
+    int age = 1;
+    void eat() { hp += 5; std::cout &lt;&lt; "eat hp=" &lt;&lt; hp &lt;&lt; std::endl; }
+};
+
+class Cat : Animal {
+public:
+    int lives = 9;
+};
+
+int main() {
+    Cat c;
+    c.eat();
+    return 0;
+}
+// error: 'eat' is a private member of 'Animal'</code></pre>
+<p>반면 <code>struct</code> 로 자식을 만들면 기본값이 public 입니다. 3장에서 본 class 와 struct 의 기본 접근 차이와 같은 규칙입니다. <span class="chip">약속</span> 그래도 상속은 거의 항상 <code>public</code> 을 직접 적어서 씁니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    int hp = 10;
+    int age = 1;
+    void eat() { hp += 5; std::cout &lt;&lt; "eat hp=" &lt;&lt; hp &lt;&lt; std::endl; }
+};
+
+struct Cat : Animal {
+    int lives = 9;
+};
+
+int main() {
+    Cat c;
+    c.eat();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// eat hp=15</code></pre>
+<p>그렇다면 자식 객체 하나는 메모리에 어떻게 놓일까요. 3장에서 객체의 멤버는 칸으로 나란히 놓인다고 했습니다(<a href="./0004-cpp03-classes-encapsulation.html#sec2">3장 §2</a>). 자식 객체는 <b>부모의 칸들이 앞에, 자식이 덧붙인 칸들이 뒤에</b> 놓입니다. 부모 클래스의 멤버가 자식 객체 안에 있는 그 덩어리를 <b class="term">부모 부분</b>(base subobject)이라 부르겠습니다. 이름 그대로 객체 안에 들어 있는 부분 객체입니다. 실제 번역한 프로그램으로 크기와 칸의 위치를 재어 봅니다. 세 번째 줄은 <code>Animal*</code> 과 <code>Cat*</code> 로 본 주소가 객체의 시작 주소와 같은지 묻는 것입니다. <code>Kitten</code> 은 <code>Cat</code> 의 자식으로, 상속은 여러 단계로 이어질 수 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    int hp = 10;
+    int age = 1;
+    void eat() { hp += 5; std::cout &lt;&lt; "eat hp=" &lt;&lt; hp &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    int lives = 9;
+};
+
+class Kitten : public Cat {
+public:
+    int days = 3;
+};
+
+static long off(const void* obj, const void* mem) {
+    return reinterpret_cast&lt;const char*&gt;(mem) - reinterpret_cast&lt;const char*&gt;(obj);
+}
+
+int main() {
+    Kitten k;
+    std::cout &lt;&lt; sizeof(Animal) &lt;&lt; " " &lt;&lt; sizeof(Cat) &lt;&lt; " " &lt;&lt; sizeof(Kitten) &lt;&lt; std::endl;
+    std::cout &lt;&lt; off(&amp;k, &amp;k.hp) &lt;&lt; " " &lt;&lt; off(&amp;k, &amp;k.age) &lt;&lt; " " &lt;&lt; off(&amp;k, &amp;k.lives) &lt;&lt; " " &lt;&lt; off(&amp;k, &amp;k.days) &lt;&lt; std::endl;
+    Animal* pa = &amp;k;
+    Cat* pc = &amp;k;
+    std::cout &lt;&lt; (static_cast&lt;void*&gt;(pa) == static_cast&lt;void*&gt;(&amp;k)) &lt;&lt; " " &lt;&lt; (static_cast&lt;void*&gt;(pc) == static_cast&lt;void*&gt;(&amp;k)) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 8 12 16
+// 0 4 8 12
+// 1 1</code></pre>
+<p>출력은 이 환경(Apple clang 21 · arm64 · libc++)의 결과입니다. <span class="chip">경험</span> 칸의 크기와 놓이는 위치는 환경이 정하는 값입니다. 다만 부모 칸이 앞에 오고 부모 포인터가 객체 시작 주소를 가리킨다는 구조는 여러 환경에서 같은 모양입니다. 아래 그림에서 직접 확인합니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 자식 객체 안의 부모 부분</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>객체를 Animal → Cat → Kitten 으로 바꿔 가며 <b>부모 칸들이 늘 같은 자리(앞쪽)에 있고 새 칸이 뒤에 붙는 것</b>을 봅니다.</li>
+      <li>「포인터 타입」을 <code>Animal*</code> 로 바꾸면 그 포인터가 보는 범위가 객체의 앞쪽 일부로 줄어드는 것과, 시작 주소가 그대로인 것을 봅니다.</li>
+      <li>아래 읽기 줄의 값이 위 프로그램의 실제 출력과 같은지 확인합니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>객체 <select id="e1o"><option value="0">Animal 객체</option><option value="1">Cat 객체</option><option value="2" selected>Kitten 객체</option></select></label>
+    <label>포인터 타입 <select id="e1h"><option value="obj">객체 자신의 타입</option><option value="Animal">Animal*</option><option value="Cat">Cat*</option></select></label>
+  </div>
+  <canvas id="c1" tabindex="0" aria-label="한 줄로 놓인 4바이트 칸들. 앞쪽이 Animal 부분의 hp 와 age, 그 뒤가 Cat 부분의 lives, 맨 뒤가 Kitten 부분의 days. 선택한 포인터가 보는 범위가 테두리로 표시됨"></canvas>
+  <div class="read" id="r1"></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 칸 위의 <code>+0</code> 같은 번호는 객체 시작에서 떨어진 바이트 수이고, 실제 주소는 실행할 때마다 다릅니다. 칸의 위치는 멤버 목록으로 계산한 값이고, 아래 읽기 줄에서 위 프로그램의 실제 출력과 맞는지 다시 견줍니다.</p>
+</div>
+
+<p>포인터가 <code>Animal*</code> 이면 <code>hp</code>, <code>age</code>, <code>eat()</code> 만 보입니다. 가리키는 객체가 Kitten 이어도 그 포인터가 아는 것은 Animal 부분까지이기 때문입니다. 이 사실이 §6 에서 중요해집니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>protected 와 상속 방식 — 자식에게만 여는 문</h2>
+<div class="bridge">3장에서 멤버를 숨기는 방법은 private 하나였습니다(<a href="./0004-cpp03-classes-encapsulation.html#sec4">3장 §4</a>). 부모의 멤버를 private 으로 두었을 때 자식 클래스의 함수는 그것을 쓸 수 있을까요.</div>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+    int hp = 10;
+public:
+    int get() const { return hp; }
+};
+
+class Cat : public Animal {
+public:
+    void hurt() { hp -= 3; }
+};
+
+int main() {
+    Cat c;
+    c.hurt();
+    std::cout &lt;&lt; c.get() &lt;&lt; std::endl;
+    return 0;
+}
+// error: 'hp' is a private member of 'Animal'</code></pre>
+<p>쓸 수 없습니다. private 은 「이 클래스의 코드만」이라는 뜻이고, 자식은 부모와 <b>다른 클래스</b>이기 때문입니다. 그렇다고 <code>hp</code> 를 public 으로 열면 자식뿐 아니라 프로그램의 아무 코드나 체력을 마음대로 바꿀 수 있어, 3장에서 쌓은 캡슐화가 무너집니다. 필요한 것은 <b>밖에는 닫고 자식에게만 여는</b> 단계입니다. 그 단계가 <b class="term">protected</b> 입니다. 멤버를 protected 로 선언하면 그 클래스와 그 자식 클래스의 코드가 쓸 수 있고, 클래스 밖에서는 쓸 수 없습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+protected:
+    int hp = 10;
+public:
+    int get() const { return hp; }
+};
+
+class Cat : public Animal {
+public:
+    void hurt() { hp -= 3; }
+};
+
+int main() {
+    Cat c;
+    c.hurt();
+    std::cout &lt;&lt; c.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 7</code></pre>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+protected:
+    int hp = 10;
+};
+
+class Cat : public Animal {
+};
+
+int main() {
+    Cat c;
+    std::cout &lt;&lt; c.hp &lt;&lt; std::endl;
+    return 0;
+}
+// error: 'hp' is a protected member of 'Animal'</code></pre>
+<p>세 단계를 한 표로 모으면 이렇습니다. 앞의 세 프로그램이 이 표의 칸을 하나씩 채웠습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>접근 지정</th><th class="l">그 클래스 안</th><th class="l">자식 클래스 안</th><th class="l">클래스 밖(main 등)</th></tr>
+<tr><td>private</td><td class="l">쓸 수 있음</td><td class="l">쓸 수 없음</td><td class="l">쓸 수 없음</td></tr>
+<tr><td>protected</td><td class="l">쓸 수 있음</td><td class="l">쓸 수 있음(자기 객체의 부모 부분만)</td><td class="l">쓸 수 없음</td></tr>
+<tr><td>public</td><td class="l">쓸 수 있음</td><td class="l">쓸 수 있음</td><td class="l">쓸 수 있음</td></tr>
+</table></div>
+<p>표의 괄호가 단서입니다. protected 는 자식 코드가 <b>자기 객체 안의 부모 부분</b>을 쓰게 열어 주는 것이고, 부모 타입인 다른 객체의 protected 멤버까지 여는 것은 아닙니다. 자식 함수가 자기 <code>hp</code> 는 읽으면서 부모 객체 <code>o</code> 를 받아 <code>o.hp</code> 를 읽으려 하면 막힙니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+protected:
+    int hp = 10;
+};
+
+class Cat : public Animal {
+public:
+    int mine() const { return hp; }
+    int peek(const Animal&amp; o) const { return o.hp; }
+};
+
+int main() {
+    Cat c;
+    Animal a;
+    std::cout &lt;&lt; c.mine() &lt;&lt; " " &lt;&lt; c.peek(a) &lt;&lt; std::endl;
+    return 0;
+}
+// error: 'hp' is a protected member of 'Animal'</code></pre>
+<p>자식 타입의 다른 객체라면 그 안의 부모 부분이므로 통과합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+protected:
+    int hp = 10;
+};
+
+class Cat : public Animal {
+public:
+    int peek(const Cat&amp; o) const { return o.hp; }
+};
+
+int main() {
+    Cat c;
+    Cat d;
+    std::cout &lt;&lt; c.peek(d) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 10</code></pre>
+<p>한 가지 주의가 더 있습니다. protected 멤버변수는 모든 자식 클래스의 코드가 직접 바꿀 수 있어서, 부모가 지키려는 규칙(예: 체력은 0 이상)을 자식 코드가 깨뜨릴 수 있습니다. 그래서 변수는 private 으로 두고 자식에게 열 일은 protected 멤버함수로 여는 쪽이 안전하다는 것이 흔한 권장입니다(<span class="chip">관례</span>).</p>
+<p>이제 <code>: public Animal</code> 의 <code>public</code> 으로 돌아갑니다. 상속할 때 적는 <code>public</code>·<code>protected</code>·<code>private</code> 이 <b class="term">상속 방식</b>입니다. 부모의 멤버가 자식 안에서 갖는 접근 수준을 정하는데, 규칙은 하나입니다. <b>부모에서의 접근 지정과 상속 방식 중 더 좁은 쪽이 자식에서의 수준이 되고, 부모의 private 은 어느 방식이든 자식에게 보이지 않습니다.</b> 아래 화면에서 27가지 조합을 모두 골라 봅니다. 각 칸의 결과는 해당 프로그램을 실제로 번역·실행해 얻은 것이고, 「손자」는 자식을 public 으로 이어받은 클래스입니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 부모의 멤버를 어디서 쓸 수 있는가</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>상속 방식을 「public」으로 두고 부모 멤버의 접근 지정을 바꿔, <b>자식에서의 수준이 부모와 같게 이어지는 것</b>을 봅니다.</li>
+      <li>상속 방식을 「private」으로 바꾸고 쓰는 위치를 「손자 안」으로 하면, <b>자식에게는 보이던 멤버가 손자에게는 막히는 것</b>을 찾습니다.</li>
+      <li>부모 멤버를 「private」으로 두면 상속 방식과 위치에 상관없이 막히는지 확인합니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>부모 멤버의 접근 지정 <select id="e2a"><option value="pri">private</option><option value="pro" selected>protected</option><option value="pub">public</option></select></label>
+    <label>상속 방식 <select id="e2m"><option value="pub" selected>public</option><option value="pro">protected</option><option value="pri">private</option></select></label>
+    <label>쓰는 위치 <select id="e2p"><option value="child">자식 클래스 안</option><option value="main">클래스 밖(main)</option><option value="grand">손자 클래스 안</option></select></label>
+  </div>
+  <pre><code id="e2code"></code></pre>
+  <div class="read" id="r2"></div>
+  <div class="tbwrap"><table class="route" id="tb2"></table></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 오류 문구는 이 환경(Apple clang 21)의 실제 출력이고 컴파일러마다 표현이 다릅니다. 아래 표는 자식 안에서의 수준을 규칙으로 계산한 것이고, 현재 고른 칸이 밝게 보입니다.</p>
+</div>
+
+<p>실험에서 본 것을 정리합니다. public 상속이면 부모의 수준이 그대로 이어지고, protected 상속이면 public 이던 멤버가 자식 안에서 protected 로 좁아져 밖에서 막힙니다. private 상속이면 멤버가 Child 의 private 이 되어 Child 자신은 쓰지만 손자에게는 닫힙니다. 상속 방식은 부모 자리에 자식을 넣을 수 있는지도 정합니다. §1 의 <code>feed(Animal&amp;)</code> 에 private 상속인 Cat 을 넘겨 봅니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+public:
+    int hp = 10;
+    int age = 1;
+    void eat() { hp += 5; std::cout &lt;&lt; "eat hp=" &lt;&lt; hp &lt;&lt; std::endl; }
+};
+
+class Cat : private Animal {
+public:
+    int lives = 9;
+};
+
+void feed(Animal&amp; a) {
+    a.eat();
+}
+
+int main() {
+    Cat c;
+    feed(c);
+    return 0;
+}
+// error: cannot cast 'Cat' to its private base class 'Animal'</code></pre>
+<p>부모의 멤버가 밖에서 막혀 있으니 자식을 부모 대신 쓸 수도 없습니다. 그래서 private·protected 상속은 「자식은 부모의 한 종류이다」(is-a)가 아니라 「부모의 기능을 구현에 가져다 쓴다」는 관계입니다. 이 장은 이 둘을 더 다루지 않고 public 상속만 이어 갑니다. <span class="chip">관례</span></p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>유도 클래스 생성자 — 부모 부분은 부모 생성자가 채웁니다</h2>
+<div class="bridge">4장에서 이니셜라이저 리스트는 멤버 칸이 만들어지는 순간 값을 채우는 방법이었습니다(<a href="./0005-cpp04-ctor-dtor.html#sec4">4장 §4</a>). 자식 객체에는 자식의 칸 말고 §1 의 <b>부모 부분</b>도 있습니다. 그 칸은 누가 채울까요. 자식 생성자의 리스트에서 부모의 멤버를 직접 채워 보겠습니다.</div>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+    int hp = 10;
+public:
+    int get() const { return hp; }
+};
+
+class Cat : public Animal {
+public:
+    int lives;
+    Cat(int h, int l) : hp(h), lives(l) {}
+};
+
+int main() {
+    Cat c(10, 9);
+    return 0;
+}
+// error: member initializer 'hp' does not name a non-static data member or base class</code></pre>
+<p>리스트에는 <b>자기 멤버나 부모 클래스의 이름</b>만 적을 수 있고, 부모의 멤버 이름은 적을 수 없습니다. 이유가 있습니다. 부모 부분을 어떤 규칙으로 채워야 하는지(값 검사, 필요한 준비 작업)는 부모 클래스가 알고 있고, 자식이 그것을 건너뛰고 칸만 채우면 부모의 약속이 깨집니다. 그래서 부모 부분은 <b>부모의 생성자가 만듭니다.</b> 자식 생성자의 리스트에 부모 클래스 이름을 적고 괄호 안에 인자를 넘기면 그 생성자가 불립니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+protected:
+    int hp;
+public:
+    Animal(int h) : hp(h) { std::cout &lt;&lt; "Animal(" &lt;&lt; h &lt;&lt; ")" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    int lives;
+    Cat(int h, int l) : Animal(h), lives(l) { std::cout &lt;&lt; "Cat(" &lt;&lt; l &lt;&lt; ")" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Cat c(10, 9);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Animal(10)
+// Cat(9)</code></pre>
+<p>출력이 <code>Animal(10)</code> 다음 <code>Cat(9)</code> 인 점을 봅니다. 자식 생성자의 <b>본문보다 먼저</b> 부모 생성자가 끝났습니다. 자식 본문이 실행될 때 부모 부분이 이미 완성되어 있어야 부모 멤버를 믿고 쓸 수 있기 때문입니다. 파이썬은 자식 <code>__init__</code> 에서 <code>super().__init__(…)</code> 를 부르지 않으면 부모의 <code>__init__</code> 이 아예 돌지 않아 부모가 달아 주던 속성이 없는 객체가 만들어집니다. 실제로 그런 객체에서 부모 속성 <code>hp</code> 를 읽으면 <code>AttributeError: 'Cat' object has no attribute 'hp'</code> 가 납니다(<a href="../../pylab/labs/0005-py04-classes-modules.html#sec3">파이썬 4장 §3</a>). C++ 은 반대로 리스트에 부모를 적지 않아도 부모의 기본 생성자가 <b>반드시</b> 불려 부모 부분은 늘 만들어지고, 시점은 늘 본문보다 앞입니다.</p>
+<p>리스트에 부모를 적지 않으면 어떻게 될까요. 부모에 인자 없이 부를 수 있는 <b>기본 생성자</b>가 있으면 컴파일러가 그것을 자동으로 부릅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+protected:
+    int hp;
+public:
+    Animal() : hp(5) { std::cout &lt;&lt; "Animal()" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    int lives;
+    Cat(int l) : lives(l) { std::cout &lt;&lt; "Cat(" &lt;&lt; l &lt;&lt; ")" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Cat c(9);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Animal()
+// Cat(9)</code></pre>
+<p>부모에 기본 생성자가 없으면 부를 방법이 없어 컴파일이 멈춥니다. 부모를 만들 인자가 없으니, 자식 생성자가 부모에게 무엇을 넘길지 반드시 적으라는 뜻입니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Animal {
+protected:
+    int hp;
+public:
+    Animal(int h) : hp(h) { std::cout &lt;&lt; "Animal(" &lt;&lt; h &lt;&lt; ")" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    int lives;
+    Cat(int l) : lives(l) { std::cout &lt;&lt; "Cat(" &lt;&lt; l &lt;&lt; ")" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Cat c(9);
+    return 0;
+}
+// error: constructor for 'Cat' must explicitly initialize the base class 'Animal' which does not have a default constructor</code></pre>
+<p>마지막으로 리스트를 쓰는 <b>순서</b>입니다. 4장에서 멤버는 리스트에 적은 순서가 아니라 선언한 순서로 초기화된다고 했습니다. 부모 부분도 같아서, 리스트에서 자식 멤버를 앞에 적어도 부모가 먼저 만들어집니다. 컴파일러가 이 어긋남을 경고로 알려 줍니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Animal {
+protected:
+    int hp;
+public:
+    Animal(int h) : hp(h) { std::cout &lt;&lt; "Animal(" &lt;&lt; h &lt;&lt; ")" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    int lives;
+    Cat(int h, int l) : lives(l), Animal(h) { std::cout &lt;&lt; "Cat(" &lt;&lt; l &lt;&lt; ")" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Cat c(10, 9);
+    return 0;
+}
+// 컴파일러의 경고: field 'lives' will be initialized after base 'Animal' [-Wreorder-ctor]
+// 출력(Apple clang 21 · arm64 · libc++):
+// Animal(10)
+// Cat(9)</code></pre>
+<p>아래 화면에서 네 가지 모양을 한 줄씩 따라가 봅니다. 왼쪽 코드는 실제 프로그램 그대로이고, 오른쪽 칸 두 개는 같은 객체의 부모 부분(<code>hp</code>)과 자식 부분(<code>lives</code>)입니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 자식 생성자가 부모 부분을 채우는 순서</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「부모를 리스트에서 부름」에서 다음 ▸ 을 눌러 가며 <b>hp 칸이 lives 칸보다 먼저 채워지고</b>, 출력의 <code>Animal(10)</code> 이 <code>Cat(9)</code> 보다 앞서는 것을 봅니다.</li>
+      <li>「리스트에 부모 없음」에서 부모의 기본 생성자가 <b>적지 않았는데도 불리는</b> 단계를 찾습니다.</li>
+      <li>「순서를 뒤집어 씀」에서 리스트에는 lives 가 앞에 있는데 실행은 어떤 순서인지 견줍니다.</li>
+      <li>「부모 기본 생성자 없음」에서 왜 한 단계도 실행되지 않는지 오류 문구로 확인합니다.</li>
+    </ol></div>
+  <div class="args"><label>자식 생성자의 모양 <select id="e3m"><option value="ok">부모를 리스트에서 부름  : Animal(h), lives(l)</option><option value="default">리스트에 부모 없음(부모에 기본 생성자 있음)</option><option value="reorder">순서를 뒤집어 씀  : lives(l), Animal(h)</option><option value="nodef">리스트에 부모 없음(부모에 기본 생성자 없음)</option></select></label></div>
+  <canvas id="c3" tabindex="0" aria-label="왼쪽에 생성자를 가진 Animal 과 Cat 의 코드, 오른쪽 위에 객체의 hp 칸과 lives 칸, 아래에 생성자가 출력한 줄이 쌓이는 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p3b">◂ 이전</button>
+    <button type="button" id="p3n">다음 ▸</button>
+    <button type="button" id="p3z">⏮ 처음으로</button>
+    <button type="button" id="p3e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">이 실험의 정수는 인자로 고정한 10 과 9 뿐이고 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 칸 오른쪽의 <code>0x…a0</code> 같은 번호는 모양을 보이기 위한 상대 값입니다. 출력 줄은 본문의 프로그램을 실제로 돌려 얻은 출력과 같고, 컴파일러의 보고는 이 환경의 실제 출력입니다.</p>
+</div>
+
+<p>정리하면 자식 생성자의 실행 순서는 <b>1) 부모 부분 2) 자식의 멤버 3) 자식 본문</b> 입니다. 이 순서는 리스트를 어떻게 적든 바뀌지 않습니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>생성과 소멸의 순서 — 부모부터 짓고 자식부터 허뭅니다</h2>
+<div class="bridge">§3 에서 생성은 부모가 앞이라는 것을 보았습니다. 소멸자는 어떤 순서로 불릴까요. 4장의 객체 배열은 만든 순서의 거꾸로 없앴습니다(<a href="./0005-cpp04-ctor-dtor.html#sec3">4장 §3</a>). 상속 단계를 셋으로 늘리고 생성자와 소멸자가 모두 줄을 출력하게 해서 확인합니다.</div>
+<pre><code>#include &lt;iostream&gt;
+
+class Creature {
+public:
+    Creature() { std::cout &lt;&lt; "Creature()" &lt;&lt; std::endl; }
+    ~Creature() { std::cout &lt;&lt; "~Creature" &lt;&lt; std::endl; }
+};
+
+class Animal : public Creature {
+public:
+    Animal() { std::cout &lt;&lt; "Animal()" &lt;&lt; std::endl; }
+    ~Animal() { std::cout &lt;&lt; "~Animal" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    Cat() { std::cout &lt;&lt; "Cat()" &lt;&lt; std::endl; }
+    ~Cat() { std::cout &lt;&lt; "~Cat" &lt;&lt; std::endl; }
+};
+
+int main() {
+    {
+        Cat x;
+        std::cout &lt;&lt; "-- alive" &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "-- end" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Creature()
+// Animal()
+// Cat()
+// -- alive
+// ~Cat
+// ~Animal
+// ~Creature
+// -- end</code></pre>
+<p>생성은 <code>Creature → Animal → Cat</code>, 소멸은 <code>Cat → Animal → Creature</code> 로 정확히 거꾸로입니다. 생성 때의 이유는 §3 과 같습니다. 자식 생성자 본문이 돌 때 부모 부분이 완성되어 있어야 합니다. 소멸은 그 반대 사정입니다. 자식의 소멸자 본문도 부모 부분을 쓸 수 있으므로, 자식 몸을 먼저 정리하고 그다음에 부모 부분을 정리해야 합니다. 부모를 먼저 없애면 자식 소멸자가 이미 없어진 부분을 만지게 됩니다.</p>
+<p>자식이 멤버로 다른 클래스의 객체를 가지면 어디에 끼어들까요. 가장 아래 자식에 <code>Tag</code> 객체 멤버를 하나 달아 봅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Tag {
+public:
+    Tag() { std::cout &lt;&lt; "Tag()" &lt;&lt; std::endl; }
+    ~Tag() { std::cout &lt;&lt; "~Tag" &lt;&lt; std::endl; }
+};
+
+class Creature {
+public:
+    Creature() { std::cout &lt;&lt; "Creature()" &lt;&lt; std::endl; }
+    ~Creature() { std::cout &lt;&lt; "~Creature" &lt;&lt; std::endl; }
+};
+
+class Animal : public Creature {
+public:
+    Animal() { std::cout &lt;&lt; "Animal()" &lt;&lt; std::endl; }
+    ~Animal() { std::cout &lt;&lt; "~Animal" &lt;&lt; std::endl; }
+};
+
+class Cat : public Animal {
+public:
+    Tag t;
+    Cat() { std::cout &lt;&lt; "Cat()" &lt;&lt; std::endl; }
+    ~Cat() { std::cout &lt;&lt; "~Cat" &lt;&lt; std::endl; }
+};
+
+int main() {
+    {
+        Cat x;
+        std::cout &lt;&lt; "-- alive" &lt;&lt; std::endl;
+    }
+    std::cout &lt;&lt; "-- end" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Creature()
+// Animal()
+// Tag()
+// Cat()
+// -- alive
+// ~Cat
+// ~Tag
+// ~Animal
+// ~Creature
+// -- end</code></pre>
+<p>생성은 <b>부모 부분 → 멤버 → 자기 본문</b>, 소멸은 정확히 그 반대(<b>자기 본문 → 멤버 → 부모 부분</b>)입니다. 아래 화면에서 단계 수와 멤버 유무를 바꿔 가며 기록이 어떻게 달라지는지 봅니다. 위의 두 출력도 이 화면의 일부 설정과 같습니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 상속 단계 수에 따른 생성·소멸 기록</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>다음 ▸ 으로 한 걸음씩 가며 <b>객체 칸 전체가 처음에 한꺼번에 잡히고</b>, 왼쪽(부모)부터 차례로 채워지는 것을 봅니다.</li>
+      <li>끝까지 가서 소멸이 <b>오른쪽(자식)부터 왼쪽으로</b> 진행되는 것과, 출력의 <code>~</code> 줄이 생성 줄의 정확한 거꾸로인 것을 확인합니다.</li>
+      <li>단계 수를 바꿔 기록의 줄 수가 어떻게 달라지는지, 멤버 객체를 켜면 <code>Tag</code> 줄이 어디에 끼는지 찾습니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e4d">상속 단계 수 (부모 쪽 클래스부터 몇 개)</label><input type="range" id="e4d" min="1" max="4" step="1" value="3"><output id="e4do">3</output></div>
+  <div class="args"><label class="chk"><input type="checkbox" id="e4t"> 가장 아래 자식이 Tag 멤버 객체를 가짐</label></div>
+  <canvas id="c4" tabindex="0" aria-label="한 줄로 놓인 클래스별 부분. 만들어진 부분은 채워지고 없어진 부분은 흐려지며, 아래 출력 창에 생성자와 소멸자의 출력이 쌓임"></canvas>
+  <div class="btns">
+    <button type="button" id="p4b">◂ 이전</button>
+    <button type="button" id="p4n">다음 ▸</button>
+    <button type="button" id="p4z">⏮ 처음으로</button>
+    <button type="button" id="p4e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">이 실험에는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 부분의 폭은 같게 그렸을 뿐 실제 크기를 뜻하지 않습니다. 끝 단계의 출력은 위 프로그램 가운데 같은 설정의 실제 출력과 같은지 아래 읽기 줄에서 견줍니다.</p>
+</div>
+
+<p>이 순서가 지켜지는 것은 객체를 <b>자기 타입으로</b> 지울 때입니다. 부모 포인터로 자식 객체를 지우면 어떨까요. 부모의 소멸자가 virtual 이 아닐 때의 코드입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Base {
+public:
+    ~Base() { std::cout &lt;&lt; "~Base" &lt;&lt; std::endl; }
+};
+
+class Derived : public Base {
+    int* buf = new int[4];
+public:
+    ~Derived() { delete[] buf; std::cout &lt;&lt; "~Derived" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Base* p = new Derived;
+    delete p;
+    return 0;
+}
+// 번역은 되고 경고도 없습니다. 이 환경에서 새니타이저는 아무 보고도 하지 않았지만, 정의되지 않은 동작이라 출력은 싣지 않습니다.</code></pre>
+<p>이 코드는 <b>정의되지 않은 동작</b>이므로 화면에 찍힌 줄을 결과로 말할 수 없습니다. 이 환경의 새니타이저가 조용했다는 것은 안전하다는 뜻이 아니라 잡아내지 못했다는 뜻일 뿐입니다. 자식의 소멸자가 불리지 않으면 자식이 가진 칸(여기서는 <code>new</code> 로 받은 <code>buf</code>)이 돌려지지 않을 수 있기 때문에 이런 코드는 쓰지 않습니다. 해법은 8장의 가상 소멸자입니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>이름 가림과 using — 자식이 이름을 적으면 부모의 오버로드가 가려집니다</h2>
+<div class="bridge">1장에서 같은 이름의 함수가 매개변수만 다르면 공존하고, 컴파일러가 후보 가운데 인자에 맞는 것을 고른다고 했습니다(<a href="./0002-cpp01-io-overloading.html#sec2">1장 §2</a>). 부모에 <code>f(int)</code> 가 있을 때 자식에 <code>f(double)</code> 을 적으면 후보가 둘이 될까요. 먼저 자식에 아무것도 적지 않은 경우입니다.</div>
+<pre><code>#include &lt;iostream&gt;
+
+class Base {
+public:
+    void f(int) { std::cout &lt;&lt; "Base::f(int)" &lt;&lt; std::endl; }
+};
+
+class Derived : public Base {
+public:
+};
+
+int main() {
+    Derived d;
+    d.f(3);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Base::f(int)</code></pre>
+<p>부모의 <code>f(int)</code> 가 불립니다. 이제 자식에 <code>f(double)</code> 을 하나 추가하고 같은 <code>d.f(3)</code> 을 부릅니다. 후보가 둘이면 인자 <code>3</code> 에 정확히 맞는 <code>f(int)</code> 가 골라질 것 같습니다. 실제 결과를 봅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Base {
+public:
+    void f(int) { std::cout &lt;&lt; "Base::f(int)" &lt;&lt; std::endl; }
+};
+
+class Derived : public Base {
+public:
+    void f(double) { std::cout &lt;&lt; "Derived::f(double)" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Derived d;
+    d.f(3);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Derived::f(double)</code></pre>
+<p>부모 것이 아닌 <b>자식의 f(double)</b> 이 불렸습니다. 오류도 경고도 없이 정수 3 이 소수로 바뀌어 다른 함수로 갔습니다. 컴파일러가 함수를 고르는 순서가 오버로딩 규칙보다 앞서 하나 더 있기 때문입니다. 컴파일러는 먼저 <b>이름 <code>f</code> 를 찾습니다.</b> 찾는 곳은 자식 클래스가 먼저이고, 거기서 이름이 하나라도 나오면 <b>바로 멈추고 부모는 들여다보지 않습니다.</b> 그 뒤에 남은 후보들로 오버로딩을 합니다. 자식이 같은 이름을 적는 순간 부모의 같은 이름 함수가 매개변수가 달라도 후보에서 통째로 사라지는 이 현상을 <b class="term">이름 가림</b>(name hiding)이라 합니다.</p>
+<p>가려진 부모 함수를 되살리는 길이 둘 있습니다. 하나는 부르는 쪽에서 <code>d.Base::f(3)</code> 처럼 어느 클래스의 함수인지 적는 것입니다. 다른 하나는 자식 클래스 안에 <code>using Base::f;</code> 를 적어 부모의 <code>f</code> 오버로드 전체를 자식 범위로 끌어올리는 것으로, 이것을 <b class="term">using 선언</b>(using-declaration)이라 합니다. 이름 가림은 8장의 override 와 다릅니다. override 는 부모의 virtual 함수를 같은 모양으로 갈아 끼우는 것이고, 이름 가림은 모양이 달라도 이름만 같으면 일어나는 이름 찾기의 규칙입니다. 아래 화면에서 자식의 정의, 인자, 부르는 형태를 바꿔 가며 어느 함수가 후보에 남고 어느 것이 불리는지 봅니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 후보로 남는 함수와 실제로 불리는 함수</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「자식에 f(double)」, 인자 <code>3</code>, 형태 <code>d.f(...)</code> 에서 <b>부모의 f(int) 가 후보 목록에서 빠진</b> 모습과 불린 함수를 봅니다.</li>
+      <li>「f(double) 과 using」으로 바꿔 같은 호출이 어떻게 달라지는지 봅니다.</li>
+      <li>「자식에 f(const char*)」와 인자 <code>3</code> 으로 바꿔, 가려진 부모 함수 때문에 <b>번역이 멈추는</b> 경우를 찾습니다. 부르는 형태를 <code>d.Base::f(...)</code> 로 바꾸면 풀리는지 봅니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>자식 클래스에 적은 것 <select id="e5d"><option value="none">아무것도 없음</option><option value="dbl" selected>void f(double)</option><option value="dblu">using Base::f; + void f(double)</option><option value="chp">void f(const char*)</option><option value="chpu">using Base::f; + void f(const char*)</option></select></label>
+    <label>넘기는 인자 <select id="e5a"><option value="int">3</option><option value="dbl">2.5</option><option value="str">"hi"</option></select></label>
+    <label>부르는 형태 <select id="e5q"><option value="p">d.f(인자)</option><option value="q">d.Base::f(인자)</option></select></label>
+  </div>
+  <pre><code id="e5code"></code></pre>
+  <div class="cand" id="c5"></div>
+  <div class="read" id="r5"></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없고 인자는 고른 값 하나뿐이라 <code>int</code> 범위를 넘을 일이 없습니다. 2.5 를 <code>int</code> 로 받는 호출은 값이 2 로 잘리고, 컴파일러가 경고를 한 줄 냅니다. 후보 목록은 위의 이름 찾기 규칙으로 계산한 것이고, 맨 아래 읽기 줄에서 실제 번역·실행 결과와 맞는지 견줍니다.</p>
+</div>
+
+<p>실험에서 알 수 있는 습관이 하나 있습니다. <b>부모에 오버로드가 있는 이름을 자식이 다시 적을 때는 <code>using Base::f;</code> 를 함께 적는 것</b>이 안전합니다. 적지 않으면 부모의 오버로드가 통째로 가려지고, 인자가 우연히 자식의 함수로 변환되면 오류조차 나지 않습니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>비가상 함수를 다시 정의하지 말 것 — 포인터·참조에 적힌 타입이 함수를 정합니다</h2>
+<div class="bridge">§5 에서 자식 이름으로 부를 때는 자식 함수가 불렸습니다. 그런데 §1 에서 <code>Animal&amp;</code> 로 자식 객체를 받는 <code>feed</code> 를 만들었듯, 자식 객체는 부모 포인터나 부모 참조로도 가리킬 수 있습니다. 같은 객체를 자식 포인터로 부를 때와 부모 포인터로 부를 때 같은 함수가 불릴까요.</div>
+<p>부모 <code>Base</code> 와 자식 <code>Derived</code> 모두에 <code>who()</code> 를 적고, 객체 하나 <code>d</code> 를 포인터 둘과 참조 둘로 부릅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Base {
+public:
+    void who() const { std::cout &lt;&lt; "Base::who" &lt;&lt; std::endl; }
+};
+
+class Derived : public Base {
+public:
+    void who() const { std::cout &lt;&lt; "Derived::who" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Derived d;
+    Derived* pd = &amp;d;
+    Base* pb = &amp;d;
+    Base&amp; rb = d;
+    Derived&amp; rd = d;
+    pd-&gt;who();
+    pb-&gt;who();
+    rb.who();
+    rd.who();
+    d.Base::who();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// Derived::who
+// Base::who
+// Base::who
+// Derived::who
+// Base::who</code></pre>
+<p>같은 객체인데 불린 함수가 포인터·참조마다 다릅니다. <code>Base*</code> 와 <code>Base&amp;</code> 로 부르면 객체가 Derived 인데도 <code>Base::who</code> 입니다. 컴파일러는 번역할 때 <b>포인터·참조 변수에 적힌 타입</b>의 클래스에서 시작해 함수 이름을 찾고, 찾으면 거기서 멈추기 때문입니다. §5 와 같은 규칙입니다. §5 는 Derived 에서 f 를 찾아 멈추어 부모의 f 가 가려졌고, 여기서 <code>pb-&gt;who()</code> 는 Base 에서 찾기를 시작하므로 <code>Base::who</code> 입니다. 이것을 <b class="term">정적 바인딩</b>(static binding)이라 하고, 어느 함수를 부를지가 번역 단계에서 정해집니다. 포인터·참조에 적힌 타입을 <b class="term">적힌 타입</b>(static type)이라 부릅니다. 객체가 실제로 무엇인지는 이 결정에 쓰이지 않습니다. 맨 아래 줄은 §5 에서 본 <code>d.Base::who()</code> 처럼 부모의 함수를 직접 지정한 것입니다.</p>
+<p>왜 실제 객체가 아니라 적힌 타입으로 정할까요. 포인터는 실행 중에 어떤 객체든 가리킬 수 있어서, 번역할 때는 실제 객체를 알 수 없기 때문입니다. 아래 프로그램은 인자가 있느냐에 따라 <code>p</code> 가 부모 객체 또는 자식 객체를 가리킵니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Base {
+public:
+    void who() const { std::cout &lt;&lt; "Base::who" &lt;&lt; std::endl; }
+};
+
+class Derived : public Base {
+public:
+    void who() const { std::cout &lt;&lt; "Derived::who" &lt;&lt; std::endl; }
+};
+
+int main(int argc, char**) {
+    Base b;
+    Derived d;
+    Base* p = &amp;b;
+    if (argc &gt; 1) {
+        p = &amp;d;
+    }
+    p-&gt;who();
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ./app        → Base::who
+// ./app x      → Base::who</code></pre>
+<p>번역 단계의 컴파일러는 <code>p-&gt;who()</code> 한 줄에 대해 한 곳만 골라야 하는데 <code>p</code> 가 무엇을 가리킬지 모르므로, <code>p</code> 에 적힌 타입 Base 로 정합니다. 인자를 주어 자식 객체를 가리켰어도 <code>Base::who</code> 입니다. 실행 중에 실제 객체를 보고 고르게 하는 길이 8장의 virtual 입니다.</p>
+<p>이것이 문제인 이유는 이렇습니다. 부모의 <code>who</code> 를 자식이 같은 모양으로 다시 적었다면 자식은 「내 객체는 이렇게 동작해야 한다」고 뜻한 것입니다. 그런데 그 뜻이 어느 포인터·참조로 부르느냐에 따라 지켜지기도 하고 무시되기도 합니다. 이런 코드는 읽는 사람도 쓰는 사람도 매번 포인터·참조의 타입을 확인해야 합니다. 아래 화면에서 포인터·참조와 함수를 바꿔 봅니다. 파이썬은 메서드를 늘 객체의 실제 클래스에서 찾기 때문에 변수가 어떤 타입으로 적혀 있든 자식의 메서드가 불립니다. 이 장의 C++ 은 기본값이 반대라는 점을 기억해 두십시오.</p>
+
+<div class="lab" id="L6">
+  <p class="labtitle">실험 6 · 같은 객체, 다른 포인터·참조</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>함수 <code>who</code> 에서 네 가지 포인터·참조를 차례로 골라 <b>객체는 늘 Derived 인데 불리는 함수가 갈리는</b> 줄을 찾습니다.</li>
+      <li>함수를 <code>shout</code>(자식에만 있는 함수)로 바꾸고 <code>Base*</code> 를 고르면 어떻게 되는지 봅니다. 객체 안에 있어도 포인터·참조의 타입이 모르는 이름은 쓸 수 없습니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>포인터·참조 <select id="e6h"><option value="pd">Derived* h = &amp;d;</option><option value="pb" selected>Base* h = &amp;d;</option><option value="rb">Base&amp; h = d;</option><option value="rd">Derived&amp; h = d;</option></select></label>
+    <label>부르는 함수 <select id="e6f"><option value="who" selected>who()  (부모·자식 모두 적음)</option><option value="shout">shout()  (자식에만 있음)</option></select></label>
+  </div>
+  <pre><code id="e6code"></code></pre>
+  <div class="read" id="r6"></div>
+  <p class="where">이 실험에는 사용자가 넣는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 오류 문구와 출력은 이 환경의 실제 번역·실행 결과입니다. 「적힌 타입」과 「이름을 찾는 범위」 칸은 위의 규칙으로 계산한 것이고 같은 줄에서 실제 결과와 견줍니다.</p>
+</div>
+
+<p>해법은 둘 중 하나입니다. 자식이 모양이 같은 함수를 새로 적는 일 자체를 하지 않거나, 객체의 실제 타입으로 함수를 고르게 만들고 싶다면 부모에서 그 함수를 <code>virtual</code> 로 선언하는 것입니다. 한 단어를 붙이면 위 표의 <code>Base*</code> 줄이 어떻게 달라지는지는 8장이 다룹니다. 지금은 <b>virtual 이 아닌 함수를 자식에서 같은 이름으로 다시 정의하면 거의 버그</b>라는 것만 기억합니다(<span class="chip">관례</span>).</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>is-a 원칙과 잘못된 상속 — 정사각형은 직사각형일까요</h2>
+<div class="bridge">§1 에서 상속은 「자식은 부모의 한 종류이다」라는 is-a 관계를 코드로 옮긴 것이라고 했습니다. 수학에서 정사각형은 직사각형의 특수한 경우이니 <code>Square : public Rectangle</code> 은 자연스러워 보입니다. 이 상속이 코드에서도 맞는지 직접 확인합니다.</div>
+<p>직사각형은 가로 <code>w</code> 와 세로 <code>h</code> 를 따로 바꿀 수 있습니다. <code>resize</code> 는 「가로를 W 로, 세로를 H 로」 정하는 함수이고, 이 함수를 쓰는 쪽은 <b>넓이가 W×H 가 되기를 기대</b>합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Rectangle {
+protected:
+    int w, h;
+public:
+    Rectangle(int w, int h) : w(w), h(h) {}
+    void setW(int v) { w = v; }
+    void setH(int v) { h = v; }
+    int area() const { return w * h; }
+    bool isSquare() const { return w == h; }
+};
+
+void resize(Rectangle&amp; r, int W, int H) {
+    r.setW(W);
+    r.setH(H);
+}
+
+int main() {
+    Rectangle r(1, 1);
+    int W = 5, H = 4;
+    resize(r, W, H);
+    std::cout &lt;&lt; "area=" &lt;&lt; r.area() &lt;&lt; " square=" &lt;&lt; r.isSquare() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// area=20 square=0</code></pre>
+<p>이제 <code>Rectangle</code> 을 부모로 하는 <code>Square</code> 를 만듭니다. 정사각형은 가로와 세로가 늘 같아야 하니, 이 조건을 지키려고 <code>Square</code> 는 <code>setW</code> 와 <code>setH</code> 를 새로 적어 한쪽을 바꾸면 다른 쪽도 같이 바꿉니다. 그런데 부모의 두 함수는 virtual 이 아닙니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Rectangle {
+protected:
+    int w, h;
+public:
+    Rectangle(int w, int h) : w(w), h(h) {}
+    void setW(int v) { w = v; }
+    void setH(int v) { h = v; }
+    int area() const { return w * h; }
+    bool isSquare() const { return w == h; }
+};
+
+class Square : public Rectangle {
+public:
+    Square(int s) : Rectangle(s, s) {}
+    void setW(int v) { w = v; h = v; }
+    void setH(int v) { w = v; h = v; }
+};
+
+void resize(Rectangle&amp; r, int W, int H) {
+    r.setW(W);
+    r.setH(H);
+}
+
+int main() {
+    Square r(1);
+    int W = 5, H = 4;
+    resize(r, W, H);
+    std::cout &lt;&lt; "area=" &lt;&lt; r.area() &lt;&lt; " square=" &lt;&lt; r.isSquare() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// area=20 square=0</code></pre>
+<p>넓이는 20 이라 기대와 같지만 <code>square=0</code> 입니다. <code>resize</code> 가 <code>Rectangle&amp;</code> 로 받았으니 §6 의 규칙대로 <code>Rectangle</code> 의 <code>setW</code>·<code>setH</code> 가 불렸고, 가로와 세로가 따로 바뀌어 <b>Square 객체가 더는 정사각형이 아닙니다.</b> Square 가 지키려던 「가로 = 세로」라는 조건을 <b class="term">불변식</b>(invariant, 객체가 살아 있는 동안 늘 참이어야 하는 조건)이라 하고, 그것이 깨졌습니다. 그렇다면 부모 함수를 virtual 로 바꿔 자식의 함수가 불리게 하면 풀릴까요. virtual 은 「부모 이름으로 불러도 자식이 고친 함수가 그대로 불리게 하는 표시」입니다(8장에서 배웁니다).</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Rectangle {
+protected:
+    int w, h;
+public:
+    Rectangle(int w, int h) : w(w), h(h) {}
+    virtual void setW(int v) { w = v; }
+    virtual void setH(int v) { h = v; }
+    int area() const { return w * h; }
+    bool isSquare() const { return w == h; }
+};
+
+class Square : public Rectangle {
+public:
+    Square(int s) : Rectangle(s, s) {}
+    void setW(int v) { w = v; h = v; }
+    void setH(int v) { w = v; h = v; }
+};
+
+void resize(Rectangle&amp; r, int W, int H) {
+    r.setW(W);
+    r.setH(H);
+}
+
+int main() {
+    Square r(1);
+    int W = 5, H = 4;
+    resize(r, W, H);
+    std::cout &lt;&lt; "area=" &lt;&lt; r.area() &lt;&lt; " square=" &lt;&lt; r.isSquare() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// area=16 square=1</code></pre>
+<p>이번에는 정사각형이 지켜졌지만 넓이가 20 이 아니라 16 입니다. <code>setW(5)</code> 로 가로와 세로가 함께 5 가 되었다가 <code>setH(4)</code> 로 함께 4 가 되어, <code>resize</code> 가 기대한 「가로만 5, 세로만 4」가 깨졌습니다. 어느 쪽으로 풀어도 둘 중 하나가 깨집니다. Rectangle 의 약속에는 「setW 는 세로를 바꾸지 않는다」가 들어 있는데 Square 는 그 약속을 지킬 수 없기 때문입니다. <b>부모를 쓰는 코드의 자리에 자식을 넣어도 부모가 한 약속이 모두 그대로여야 한다</b>는 것이 <b class="term">치환 가능성</b>(substitutability)이고, 이것이 코드에서 is-a 를 판정하는 기준입니다. 수학에서의 「특수한 경우」와 코드에서의 「바꿔 넣을 수 있음」은 다른 말입니다. 아래 화면에서 가로·세로 값을 바꿔 세 경우를 비교합니다.</p>
+
+<div class="lab" id="L7">
+  <p class="labtitle">실험 7 · resize 가 기대한 넓이와 실제 넓이</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>기본값 5, 4 에서 <b>기대한 넓이와 같은지, 정사각형인지</b> 세 줄을 견줍니다.</li>
+      <li>가로와 세로를 같게(3, 3) 하면 세 줄이 모두 같아지는 것을 봅니다. 두 값이 다를 때만 문제가 드러나는 점이 이 버그를 찾기 어렵게 만듭니다.</li>
+      <li>큰 값(46341, 46341)을 넣어 곱이 <code>int</code> 범위를 넘을 때 화면이 값을 싣지 않는 것을 확인합니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>가로 W <input type="text" id="e7w" value="5" inputmode="numeric" size="8" aria-label="resize 에 넘기는 가로 W"></label>
+    <label>세로 H <input type="text" id="e7h" value="4" inputmode="numeric" size="8" aria-label="resize 에 넘기는 세로 H"></label>
+  </div>
+  <div class="btns">
+    <button type="button" id="e7p1">5, 4</button>
+    <button type="button" id="e7p2">3, 3</button>
+    <button type="button" id="e7p3">7, 2</button>
+    <button type="button" id="e7p4">46340, 46340</button>
+    <button type="button" id="e7p5">46341, 46341</button>
+  </div>
+  <div class="tbwrap"><table class="route" id="tb7"></table></div>
+  <div class="read" id="r7"></div>
+  <p class="where">곱 계산마다 <code>int</code> 범위(−2147483648 ~ 2147483647)를 판정합니다. 넘으면 값을 싣지 않고, 새니타이저가 알리는 문구를 보입니다. 입력한 가로·세로 자체가 <code>int</code> 에 담기지 않으면 계산하지 않습니다. 표의 값은 세 프로그램을 같은 입력으로 실제로 실행한 결과와 같은지 맨 아래 읽기 줄에서 다시 견줍니다.</p>
+</div>
+
+<p>그러면 Square 는 어떻게 만들어야 할까요. 결론부터 말하면 <b>Square 는 <code>resize(Rectangle&amp;)</code> 를 받지 않는 것이 맞습니다.</b> 받으면 깨지기 때문입니다. 길은 둘입니다. 첫째, 둘의 <b>공통 일만</b> 부모(도형)에 두고 크기를 바꾸는 일은 각자 가집니다. 직사각형은 <code>setSize(w, h)</code>, 정사각형은 변 하나만 받는 <code>setSide(s)</code> 입니다. 넓이를 읽는 <code>report(const Shape&amp;)</code> 는 둘 다 받습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Shape {
+protected:
+    int a = 0;
+public:
+    int area() const { return a; }
+};
+
+class Rectangle : public Shape {
+    int w = 0, h = 0;
+public:
+    void setSize(int nw, int nh) { w = nw; h = nh; a = w * h; }
+};
+
+class Square : public Shape {
+    int s = 0;
+public:
+    void setSide(int ns) { s = ns; a = s * s; }
+};
+
+void report(const Shape&amp; sh) {
+    std::cout &lt;&lt; "area=" &lt;&lt; sh.area() &lt;&lt; std::endl;
+}
+
+int main() {
+    Rectangle r;
+    Square q;
+    r.setSize(5, 4);
+    q.setSide(4);
+    report(r);
+    report(q);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// area=20
+// area=16</code></pre>
+<p>둘째는 <b class="term">합성</b>(composition)입니다. 「A 는 B 이다」가 아니라 「A 는 B 를 가지고 있다」일 때 쓰는 방법으로, Square 가 Rectangle 을 멤버로 품고 필요한 함수만 열어 줍니다. Rectangle 의 <code>setW</code> 는 밖에 열리지 않으므로 「가로만 바꾸기」를 요구하는 코드가 Square 에 닿을 길이 없습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Rectangle {
+    int w, h;
+public:
+    Rectangle(int w, int h) : w(w), h(h) {}
+    void setW(int v) { w = v; }
+    void setH(int v) { h = v; }
+    int area() const { return w * h; }
+};
+
+class Square {
+    Rectangle r;
+public:
+    explicit Square(int s) : r(s, s) {}
+    void setSide(int s) { r.setW(s); r.setH(s); }
+    int area() const { return r.area(); }
+};
+
+int main() {
+    Square q(3);
+    q.setSide(4);
+    std::cout &lt;&lt; "area=" &lt;&lt; q.area() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// area=16</code></pre>
+<p>상속은 is-a 가 코드의 약속까지 포함해 성립할 때만 쓰는 도구입니다.</p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>정리와 연습</h2>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">한 줄 정리</th><th class="l">상태</th></tr>
+<tr><td>상속</td><td class="l">공통은 부모에, 다른 점만 자식에. 자식 객체는 부모 부분을 앞에 품고, public 상속이면 참조·포인터로 부모 자리에 들어간다. 부모 타입을 값으로 받으면 부모 부분만 복사된다(객체 잘림). 방식은 거의 항상 public.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>칸의 위치와 크기</td><td class="l">부모 칸이 앞, 자식 칸이 뒤. 구체적 크기와 위치는 환경이 정한다.</td><td class="l"><span class="chip">경험</span></td></tr>
+<tr><td>protected</td><td class="l">밖에는 닫고 자식에게만 연다. private 은 자식에게도 닫힌다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>상속 방식</td><td class="l">부모의 접근 지정과 방식 중 더 좁은 쪽이 자식 안의 수준이 된다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>자식 생성자</td><td class="l">부모 부분 → 자식 멤버 → 자식 본문. 리스트에 부모를 적지 않으면 기본 생성자가 자동 호출되고, 없으면 컴파일이 멈춘다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>생성·소멸 순서</td><td class="l">생성은 부모 → 멤버 → 자기 본문, 소멸은 정확히 그 반대.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>이름 가림</td><td class="l">자식이 같은 이름을 적으면 부모의 같은 이름 오버로드가 모두 가려진다. <code>using Base::f;</code> 로 되살린다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>정적 바인딩</td><td class="l">비가상 함수는 포인터·참조에 적힌 타입이 정한다. 다시 정의하지 않는 것이 안전하다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>is-a 와 치환 가능성</td><td class="l">부모를 쓰는 코드에 자식을 넣어도 부모의 약속이 모두 지켜질 때만 상속한다.</td><td class="l"><span class="chip">관례</span></td></tr>
+</table></div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 1.</b> <code>class Cat : Animal { };</code> 처럼 상속 방식을 적지 않았을 때, <code>Cat c; c.eat();</code> (<code>eat</code> 은 Animal 의 public 함수)은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 통과한다. 부모의 public 멤버는 늘 public 이다</label>
+    <label><input type="radio" name="q1" value="1"> 실행할 때 오류가 난다</label>
+    <label><input type="radio" name="q1" value="2"> 번역 단계에서 막힌다. class 의 기본 상속 방식이 private 이기 때문이다</label>
+    <label><input type="radio" name="q1" value="3"> 경고만 나온다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 2.</b> <code>Base</code> 의 public 멤버 <code>m</code>, <code>class Child : protected Base</code>, <code>class Grand : public Child</code> 일 때 Grand 의 멤버함수 안에서 <code>m</code> 을 쓸 수 있는가, main 에서 <code>Grand g; g.m</code> 은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 둘 다 쓸 수 있다</label>
+    <label><input type="radio" name="q2" value="1"> 함수 안에서는 쓸 수 있고 main 에서는 쓸 수 없다</label>
+    <label><input type="radio" name="q2" value="2"> 함수 안에서는 쓸 수 없고 main 에서는 쓸 수 있다</label>
+    <label><input type="radio" name="q2" value="3"> 둘 다 쓸 수 없다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 3.</b> §4 에서 <code>Cat</code> 이 <code>Tag</code> 멤버를 가진 3단 상속 객체(Creature ← Animal ← Cat)가 사라질 때 <code>~Tag</code> 는 소멸 기록의 몇 번째 줄에 찍힙니까? (첫째 줄은 <code>~Cat</code>)</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 둘째 줄</label>
+    <label><input type="radio" name="q3" value="1"> 셋째 줄</label>
+    <label><input type="radio" name="q3" value="2"> 마지막 줄</label>
+    <label><input type="radio" name="q3" value="3"> 찍히지 않는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 4.</b> 부모에 <code>void f(int)</code>, 자식에 <code>void f(double)</code> 만 있을 때 <code>Derived d; d.f(3);</code> 은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 부모의 f(int) 가 불린다. 인자가 정확히 맞기 때문이다</label>
+    <label><input type="radio" name="q4" value="1"> 두 함수 중 고를 수 없어 번역이 멈춘다</label>
+    <label><input type="radio" name="q4" value="2"> 둘 다 불린다</label>
+    <label><input type="radio" name="q4" value="3"> 자식의 f(double) 이 불린다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 5.</b> §6 의 <code>Derived d; Base* pb = &amp;d; pb-&gt;who();</code> 에서 불리는 함수는? (<code>who</code> 는 virtual 이 아님)</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> Derived::who. 객체가 Derived 이기 때문이다</label>
+    <label><input type="radio" name="q5" value="1"> Base::who. 포인터에 적힌 타입이 Base 이기 때문이다</label>
+    <label><input type="radio" name="q5" value="2"> 둘 다 불린다</label>
+    <label><input type="radio" name="q5" value="3"> 번역이 멈춘다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 6.</b> §7 의 virtual 을 붙인 Square 를 <code>Rectangle&amp;</code> 로 받는 <code>resize(r, 6, 3)</code> 에 넘기면 넓이는 얼마입니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q6" value="0"> 18</label>
+    <label><input type="radio" name="q6" value="1"> 36</label>
+    <label><input type="radio" name="q6" value="2"> 9</label>
+    <label><input type="radio" name="q6" value="3"> 6</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+
+<p>다음 8장은 이 장 끝에서 남은 질문, 곧 「같은 객체를 부모 포인터로 부르면서도 자식이 고친 함수가 불리게 하려면」을 <code>virtual</code> 로 풀고, 부모 포인터로 자식을 지울 때의 문제와 함께 가상 소멸자까지 다룹니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp8_01">C++ 8장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0007-cpp06-static-const.html">← 이전 (6장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* C++ 실험실 7 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function haddr(n){var h=n.toString(16);return '0x…'+(h.length<2?'0'+h:h);}
+
+/* ── 코드 추적 그림: 왼쪽 코드 · 오른쪽 메모리(스택 칸·벡터·보조 줄) · 아래 출력 창 ──
+   step = {line, cells:[{name,type,size,addr,val(null=아직 값 없음),hot}], vec:{name,items,hot}|null,
+           extras:[{lab,text,cut}], out:[줄], gone:true|false} */
+function drawTrace(id,code,steps,si,memTitle){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12;
+  var nc=0,hasVec=false,no=1,ne=0,maxVec=0;
+  steps.forEach(function(s){nc=Math.max(nc,(s.cells||[]).length);if(s.vec){hasVec=true;maxVec=Math.max(maxVec,s.vec.items.length);}no=Math.max(no,s.out.length);ne=Math.max(ne,(s.extras||[]).length);});
+  var codeH=34+code.length*lh,cellH=54;
+  var memH=30+nc*cellH+(hasVec?130:0)+(ne?ne*44+6:0)+10,termH=36+no*20;
+  var H=mob?(codeH+12+memH+8+termH+8):Math.max(codeH+16,memH+8+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.44),cx0=8,cy0=8;
+  var maxch0=0;code.forEach(function(l){maxch0=Math.max(maxch0,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch0+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.6),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(memTitle||'메모리 — 스택(main 의 칸)',vx,vy+14);
+  var cells=st.cells||[];
+  if(!cells.length&&!st.vec){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 만들어진 칸이 없습니다.',vx,vy+44);}
+  var unit=Math.max(8,Math.min(14,Math.floor((vw-60-70)/8)));
+  x.globalAlpha=st.gone?0.4:1;
+  cells.forEach(function(v,k){var ga=(st.gone&&!v.zone)?0.4:1;x.globalAlpha=ga;var ry=vy+26+k*cellH,hot=!!v.hot,bw=Math.max(34,v.size*unit),bx=vx+56,by=ry+4,bh=28,vfs=15;
+    if(v.val!==null){x.font='700 15px '+MONO;var vtw=x.measureText(String(v.val)).width;bw=Math.max(bw,Math.min(vtw+14,vw-56-70));while(vfs>11&&vtw*vfs/15>bw-8)vfs--;}
+    x.font='700 14px '+MONO;var nw=Math.max(40,x.measureText(v.name).width+18);
+    rrect(x,vx,by,Math.min(nw,52),bh,14);x.fillStyle=v.zone?C.b:(hot?C.d:C.tint);x.globalAlpha=(ga)*(hot?0.35:1);x.fill();x.globalAlpha=ga;
+    x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.4:1.2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(v.name,vx+Math.min(nw,52)/2,by+19);
+    if(v.val===null){x.setLineDash([4,3]);rrect(x,bx,by,bw,bh,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='13px '+MONO;x.fillText('?',bx+bw/2,by+19);}
+    else{rrect(x,bx,by,bw,bh,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=(ga)*(hot?0.4:1);x.fill();x.globalAlpha=ga;
+      x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.fillStyle=C.ink;x.font='700 '+vfs+'px '+MONO;x.textAlign='center';x.fillText(String(v.val),bx+bw/2,by+19);}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText(v.type+' · '+v.size+'바이트'+(v.zone?' · 정적 영역(스택 밖)':''),bx,by+bh+13);
+    x.textAlign='right';x.font='11px '+MONO;x.fillText(haddr(v.addr),vx+vw,by+19);x.textAlign='left';});
+  var vy2=vy+26+nc*cellH;
+  if(st.vec){var vv=st.vec,items=vv.items,n=items.length,vbh=28,vby=vy2+16,bx2=vx+56,avail=vx+vw-bx2,bw2=Math.min(avail,150),fa=st.gone?0.4:1;
+    x.font='700 14px '+MONO;var nw2=Math.max(40,x.measureText(vv.name).width+18);
+    rrect(x,vx,vby,Math.min(nw2,52),vbh,14);x.fillStyle=vv.hot?C.d:C.tint;x.globalAlpha=fa*(vv.hot?0.35:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.rule;x.lineWidth=vv.hot?2.4:1.2;x.stroke();x.fillStyle=C.ink;x.textAlign='center';x.fillText(vv.name,vx+Math.min(nw2,52)/2,vby+19);
+    rrect(x,bx2,vby,bw2,vbh,6);x.fillStyle=vv.hot?C.d:C.card;x.globalAlpha=fa*(vv.hot?0.4:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=vv.hot?2.4:1.4;x.stroke();x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('관리 칸 (스택)',bx2+bw2/2-8,vby+19);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText((vv.type||'vector<int>')+' · '+(vv.size||24)+'바이트',bx2,vby+vbh+13);
+    var hy=vby+vbh+44;
+    x.font='700 12px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText('힙',vx+2,hy+19);
+    if(!n){rrect(x,bx2,hy,Math.min(avail,200),vbh,6);x.setLineDash([4,3]);x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=1.4;x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('아직 힙 덩어리 없음 (원소 0개)',bx2+Math.min(avail,200)/2,hy+19);}
+    else{var cw=Math.max(24,Math.min(44,Math.floor(avail/Math.max(n,1))));
+      x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.6;var axp=bx2+bw2-14;x.beginPath();x.moveTo(axp,vby+vbh+2);x.lineTo(axp,hy-14);x.stroke();
+      x.beginPath();x.moveTo(axp-4,hy-19);x.lineTo(axp+4,hy-19);x.lineTo(axp,hy-12);x.closePath();x.fill();
+      items.forEach(function(e,j){var last=(j===n-1&&vv.hot);rrect(x,bx2+j*cw,hy,cw-2,vbh,5);x.fillStyle=last?C.d:C.card;x.globalAlpha=fa*(last?0.4:1);x.fill();x.globalAlpha=fa;
+        x.strokeStyle=last?C.accent:C.ax;x.lineWidth=last?2.4:1.2;x.stroke();
+        x.fillStyle=C.ink;x.font='700 '+(cw<30?11:13)+'px '+MONO;x.textAlign='center';x.fillText(String(e),bx2+j*cw+(cw-2)/2,hy+19);
+        x.fillStyle=C.soft;x.font='11px '+MONO;x.fillText(String(j),bx2+j*cw+(cw-2)/2,hy-4);});}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText('원소 '+n+'개 · '+(vv.note||''),bx2,hy+vbh+14);
+    vy2+=130;}
+  x.globalAlpha=1;
+  var ey=vy2+(hasVec&&!st.vec?130:0);
+  (st.extras||[]).forEach(function(e,k){var yy=ey+k*44;
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(e.lab,vx,yy+12);
+    rrect(x,vx,yy+16,vw,24,6);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+    x.font='600 13px '+MONO;var t=e.text,cut=e.cut||0,tx=vx+10;
+    var a=t.slice(0,cut),b=t.slice(cut);
+    x.fillStyle=C.soft;x.fillText(a,tx,yy+33);var wa=x.measureText(a).width;
+    if(a){x.strokeStyle=C.soft;x.lineWidth=1;x.beginPath();x.moveTo(tx,yy+30);x.lineTo(tx+wa,yy+30);x.stroke();}
+    x.fillStyle=C.ink;x.fillText(b,tx+wa,yy+33);});
+  var tx2=vx,tyy=vy+memH-4,tw2=vw;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+
+/* ── 호출 상자·힙·참조 화살표를 그리는 메모리 그림 ──
+   step = {line, frames:[{fn, cells:[{name,type,val(null='?'),addr,hot,kind:'ref'|'ptr'|undefined,to:'프레임번호:이름',ptr:힙id|'null',dead}]}],
+           heap:[{id,addr,items,hot,freed,leak}], out:[], gone} */
+function drawMem(id,code,steps,si,title){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+(mob?9:12),cellH=mob?36:40,fhH=24,fgap=8;
+  var maxFr=0,maxCells=0,maxHeap=0,no=1;
+  steps.forEach(function(s){var n=0;(s.frames||[]).forEach(function(f){n+=f.cells.length;});maxFr=Math.max(maxFr,(s.frames||[]).length);maxCells=Math.max(maxCells,n);maxHeap=Math.max(maxHeap,(s.heap||[]).length);no=Math.max(no,s.out.length);});
+  var hasHeap=maxHeap>0;
+  var stackH=26+maxFr*(fhH+fgap+6)+maxCells*cellH,heapH=hasHeap?26+maxHeap*62:0;
+  var codeH=34+code.length*lh,termH=36+no*20;
+  var memH=mob?(stackH+(hasHeap?heapH+6:0)+10+termH):(Math.max(stackH,heapH)+10+termH);
+  var H=mob?(codeH+12+memH+16):Math.max(codeH+16,memH+16);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.42),cx0=8,cy0=8;
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.55),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  var sw=(hasHeap&&!mob)?Math.floor(vw*0.56):vw,hx=(hasHeap&&!mob)?vx+sw+14:vx,hy0=mob?vy+stackH+6:vy;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(title||'메모리',vx,vy+14);
+  var pos={},frames=st.frames||[],ga=st.gone?0.4:1,yy=vy+22,fw=sw-(mob?52:58);
+  frames.forEach(function(f,fi){
+    var fh=fhH+f.cells.length*cellH+6;
+    x.globalAlpha=ga;rrect(x,vx,yy,fw,fh,9);x.fillStyle=C.card;x.fill();x.strokeStyle=C.rule;x.lineWidth=1.2;x.stroke();
+    x.fillStyle=C.soft;x.font='700 11px '+FONT;x.textAlign='left';x.fillText(f.title||(f.fn+'  ·  호출 상자'),vx+10,yy+16);
+    f.cells.forEach(function(q,k){
+      var cy=yy+fhH+k*cellH,hot=!!q.hot;
+      x.font='700 13px '+MONO;var nw=Math.max(36,x.measureText(q.name).width+16);
+      rrect(x,vx+8,cy+4,nw,26,13);x.fillStyle=hot?C.d:C.tint;x.globalAlpha=ga*(hot?0.4:1);x.fill();x.globalAlpha=ga;x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.2:1.1;x.stroke();
+      x.fillStyle=C.ink;x.textAlign='center';x.fillText(q.name,vx+8+nw/2,cy+22);
+      var bx=vx+8+nw+8,bw=Math.min(fw-(bx-vx)-70,92);if(bw<56)bw=56;
+      if(q.kind==='ref'){
+        x.setLineDash([4,3]);rrect(x,bx,cy+4,bw,26,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();x.setLineDash([]);
+        x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText(q.label||('별명 → '+q.refName),bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17,ref:true,to:q.to};
+      }else if(q.val===null){
+        x.setLineDash([4,3]);rrect(x,bx,cy+4,bw,26,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();x.setLineDash([]);
+        x.fillStyle=C.soft;x.font='13px '+MONO;x.textAlign='center';x.fillText('?',bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17};
+      }else{
+        rrect(x,bx,cy+4,bw,26,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=ga*(hot?0.4:1);x.fill();x.globalAlpha=ga;x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();
+        x.fillStyle=C.ink;var vs=String(q.val),vf=q.kind==='ptr'?12:14;x.font='700 '+vf+'px '+MONO;while(vf>11&&x.measureText(vs).width>bw-8){vf--;x.font='700 '+vf+'px '+MONO;}x.textAlign='center';x.fillText(vs,bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17,ptr:q.ptr,dead:q.dead};
+      }
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='right';x.fillText(q.addr?haddr(q.addr):'',vx+fw-6,cy+22);if(q.fade){x.globalAlpha=0.62;x.fillStyle=C.card;rrect(x,vx+4,cy+2,fw-8,cellH-4,8);x.fill();x.globalAlpha=ga;}
+    });
+    yy+=fh+fgap;
+  });
+  x.globalAlpha=1;
+  // 힙
+  var hpos={},heap=st.heap||[];
+  if(hasHeap){
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText('힙',hx,hy0+14);
+    heap.forEach(function(b,k){
+      var by=hy0+22+k*62,n=b.items.length,iw=Math.max(34,Math.min(46,Math.floor((vx+vw-hx-16)/Math.max(n,1)))),bw2=n*iw+12;
+      var dead=!!b.freed,al=dead?0.5:1;x.globalAlpha=al;
+      rrect(x,hx,by,bw2,52,8);x.fillStyle=C.card;x.fill();
+      if(dead||b.leak)x.setLineDash([5,3]);x.strokeStyle=b.leak?C.bad:(b.hot?C.accent:C.ax);x.lineWidth=b.hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='left';x.fillText(haddr(b.addr)+(dead?'  돌려줌':(b.leak?'  누수':'')),hx+6,by+13);
+      b.items.forEach(function(v,j){var ix=hx+6+j*iw;rrect(x,ix,by+20,iw-3,26,5);x.fillStyle=b.hot?C.d:C.tint;x.globalAlpha=al*(b.hot?0.4:1);x.fill();x.globalAlpha=al;x.strokeStyle=C.ax;x.lineWidth=1.1;x.stroke();
+        x.fillStyle=C.ink;x.font='700 13px '+MONO;x.textAlign='center';x.fillText(String(v),ix+(iw-3)/2,by+38);});
+      hpos[b.id]={x:hx,y:by+26,tx:hx+bw2/2,ty:by,dead:dead};
+      x.globalAlpha=1;
+    });
+  }
+  function arrow(x1,y1,x2,y2,col,dash){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.8;if(dash)x.setLineDash([5,3]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([]);
+    var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();x.restore();}
+  Object.keys(pos).forEach(function(k){var p=pos[k];
+    if(p.ref&&pos[p.to]){var t=pos[p.to];x.save();x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.8;x.globalAlpha=ga;
+      var ox=Math.max(p.x,t.x)+30;x.beginPath();x.moveTo(p.x,p.y);x.bezierCurveTo(ox,p.y,ox,t.y,t.x+2,t.y);x.stroke();
+      x.beginPath();x.moveTo(t.x+2,t.y);x.lineTo(t.x+11,t.y-5);x.lineTo(t.x+11,t.y+5);x.closePath();x.fill();x.restore();}
+    else if(p.ptr&&hpos[p.ptr]){var h=hpos[p.ptr];x.globalAlpha=ga;if(mob)arrow(p.x,p.y,h.tx,h.ty-1,h.dead?C.bad:C.accent,h.dead);else arrow(p.x,p.y,h.x-1,h.y,h.dead?C.bad:C.accent,h.dead);x.globalAlpha=1;}
+  });
+  var tx2=vx,tyy=vy+memH-termH-2,tw2=vw;
+  if(mob)tyy=vy+stackH+(hasHeap?heapH+6:0)+10;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+function wireSteps(S,ids,cid,draw){
+  function go(v){S.si=Math.max(0,Math.min(S.steps.length-1,v));draw();}
+  $(ids[0]).addEventListener('click',function(){go(S.si-1);});
+  $(ids[1]).addEventListener('click',function(){go(S.si+1);});
+  $(ids[2]).addEventListener('click',function(){go(0);});
+  $(ids[3]).addEventListener('click',function(){go(S.steps.length-1);});
+  $(cid).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(S.si+1);e.preventDefault();}else if(e.key==='ArrowLeft'){go(S.si-1);e.preventDefault();}});
+}
+function setBtns(S,ids){var n=S.steps.length-1;$(ids[0]).disabled=S.si<=0;$(ids[2]).disabled=S.si<=0;$(ids[1]).disabled=S.si>=n;$(ids[3]).disabled=S.si>=n;}
+function stepRow(S,st){var n=S.steps.length-1;return '<div class="row"><span>실행 단계 <b>'+S.si+' / '+n+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div><div class="row"><span>'+esc(st.say)+'</span></div>';}
+function ovRow(st){return st.ov?'<div class="row"><span><b class="bd">'+esc(st.ovLab||'도구의 보고')+'</b> '+esc(st.ov)+'</span></div>':'';}
+function fr(fn,cells){return {fn:fn,cells:cells};}
+function cellOf(S,fi,name){var r=null;(S.frames||[]).forEach(function(f,i){if(i===fi)f.cells.forEach(function(q){if(q.name===name)r=q;});});return r;}
+
+
+
+var DATA={"out": {"s1_basic": "eat hp=15\nmeow lives=9\neat hp=20\n20 1 9\n", "s1_dup": "eat hp=15\neat hp=15\nmeow\nbark\n", "s1_size": "8 12 16\n0 4 8 12\n1 1\n", "s1_slice": "eat hp=15\ncopy size=8\nc.hp=10 c size=12\n", "s1_struct": "eat hp=15\n", "s2_prot_obj_ok": "10\n", "s2_prot_ok": "7\n", "s2m_pro_pri_child": "7\n", "s2m_pro_pro_child": "7\n", "s2m_pro_pro_grand": "7\n", "s2m_pro_pub_child": "7\n", "s2m_pro_pub_grand": "7\n", "s2m_pub_pri_child": "7\n", "s2m_pub_pro_child": "7\n", "s2m_pub_pro_grand": "7\n", "s2m_pub_pub_child": "7\n", "s2m_pub_pub_grand": "7\n", "s2m_pub_pub_main": "7\n", "s3_default": "Animal()\nCat(9)\n", "s3_ok": "Animal(10)\nCat(9)\n", "s3_reorder": "Animal(10)\nCat(9)\n", "s4_d1": "Creature()\n-- alive\n~Creature\n-- end\n", "s4_d1m": "Tag()\nCreature()\n-- alive\n~Creature\n~Tag\n-- end\n", "s4_d2": "Creature()\nAnimal()\n-- alive\n~Animal\n~Creature\n-- end\n", "s4_d2m": "Creature()\nTag()\nAnimal()\n-- alive\n~Animal\n~Tag\n~Creature\n-- end\n", "s4_d3": "Creature()\nAnimal()\nCat()\n-- alive\n~Cat\n~Animal\n~Creature\n-- end\n", "s4_d3m": "Creature()\nAnimal()\nTag()\nCat()\n-- alive\n~Cat\n~Tag\n~Animal\n~Creature\n-- end\n", "s4_d4": "Creature()\nAnimal()\nCat()\nKitten()\n-- alive\n~Kitten\n~Cat\n~Animal\n~Creature\n-- end\n", "s4_d4m": "Creature()\nAnimal()\nCat()\nTag()\nKitten()\n-- alive\n~Kitten\n~Tag\n~Cat\n~Animal\n~Creature\n-- end\n", "s5_base": "Base::f(int)\n", "s5m_chp_dbl_q": "Base::f(int)\n", "s5m_chp_int_q": "Base::f(int)\n", "s5m_chp_str_p": "Derived::f(const char*)\n", "s5m_chpu_dbl_p": "Base::f(int)\n", "s5m_chpu_dbl_q": "Base::f(int)\n", "s5m_chpu_int_p": "Base::f(int)\n", "s5m_chpu_int_q": "Base::f(int)\n", "s5m_chpu_str_p": "Derived::f(const char*)\n", "s5m_dbl_dbl_p": "Derived::f(double)\n", "s5m_dbl_dbl_q": "Base::f(int)\n", "s5m_dbl_int_p": "Derived::f(double)\n", "s5m_dbl_int_q": "Base::f(int)\n", "s5m_dblu_dbl_p": "Derived::f(double)\n", "s5m_dblu_dbl_q": "Base::f(int)\n", "s5m_dblu_int_p": "Base::f(int)\n", "s5m_dblu_int_q": "Base::f(int)\n", "s5m_none_dbl_p": "Base::f(int)\n", "s5m_none_dbl_q": "Base::f(int)\n", "s5m_none_int_p": "Base::f(int)\n", "s5m_none_int_q": "Base::f(int)\n", "s6_basic": "Derived::who\nBase::who\nBase::who\nDerived::who\nBase::who\n", "s6m_pb_who": "Base::who\n", "s6m_pd_shout": "Derived::shout\n", "s6m_pd_who": "Derived::who\n", "s6m_rb_who": "Base::who\n", "s6m_rd_shout": "Derived::shout\n", "s6m_rd_who": "Derived::who\n", "s7_comp": "area=16\n", "s7_nv": "area=20 square=0\n", "s7_rect": "area=20 square=0\n", "s7_shape": "area=20\narea=16\n", "s7_v": "area=16 square=1\n"}, "code": {"s3_default": "#include <iostream>\n\nclass Animal {\nprotected:\n    int hp;\npublic:\n    Animal() : hp(5) { std::cout << \"Animal()\" << std::endl; }\n};\n\nclass Cat : public Animal {\npublic:\n    int lives;\n    Cat(int l) : lives(l) { std::cout << \"Cat(\" << l << \")\" << std::endl; }\n};\n\nint main() {\n    Cat c(9);\n    return 0;\n}\n", "s3_nodef": "#include <iostream>\n\nclass Animal {\nprotected:\n    int hp;\npublic:\n    Animal(int h) : hp(h) { std::cout << \"Animal(\" << h << \")\" << std::endl; }\n};\n\nclass Cat : public Animal {\npublic:\n    int lives;\n    Cat(int l) : lives(l) { std::cout << \"Cat(\" << l << \")\" << std::endl; }\n};\n\nint main() {\n    Cat c(9);\n    return 0;\n}\n", "s3_ok": "#include <iostream>\n\nclass Animal {\nprotected:\n    int hp;\npublic:\n    Animal(int h) : hp(h) { std::cout << \"Animal(\" << h << \")\" << std::endl; }\n};\n\nclass Cat : public Animal {\npublic:\n    int lives;\n    Cat(int h, int l) : Animal(h), lives(l) { std::cout << \"Cat(\" << l << \")\" << std::endl; }\n};\n\nint main() {\n    Cat c(10, 9);\n    return 0;\n}\n", "s3_priv": "#include <iostream>\n\nclass Animal {\n    int hp = 10;\npublic:\n    int get() const { return hp; }\n};\n\nclass Cat : public Animal {\npublic:\n    int lives;\n    Cat(int h, int l) : hp(h), lives(l) {}\n};\n\nint main() {\n    Cat c(10, 9);\n    return 0;\n}\n", "s3_reorder": "#include <iostream>\n\nclass Animal {\nprotected:\n    int hp;\npublic:\n    Animal(int h) : hp(h) { std::cout << \"Animal(\" << h << \")\" << std::endl; }\n};\n\nclass Cat : public Animal {\npublic:\n    int lives;\n    Cat(int h, int l) : lives(l), Animal(h) { std::cout << \"Cat(\" << l << \")\" << std::endl; }\n};\n\nint main() {\n    Cat c(10, 9);\n    return 0;\n}\n"}, "err": {"s1_priv": "'eat' is a private member of 'Animal'", "s1_rev": "non-const lvalue reference to type 'Cat' cannot bind to a value of unrelated type 'Animal'", "s1_slice_err": "no member named 'lives' in 'Animal'", "s2_main_err": "'hp' is a protected member of 'Animal'", "s2_priv_err": "'hp' is a private member of 'Animal'", "s2_priv_up": "cannot cast 'Cat' to its private base class 'Animal'", "s2_prot_obj": "'hp' is a protected member of 'Animal'", "s2m_pri_pri_child": "'m' is a private member of 'Base'", "s2m_pri_pri_grand": "'m' is a private member of 'Base'", "s2m_pri_pri_main": "'m' is a private member of 'Base'", "s2m_pri_pro_child": "'m' is a private member of 'Base'", "s2m_pri_pro_grand": "'m' is a private member of 'Base'", "s2m_pri_pro_main": "'m' is a private member of 'Base'", "s2m_pri_pub_child": "'m' is a private member of 'Base'", "s2m_pri_pub_grand": "'m' is a private member of 'Base'", "s2m_pri_pub_main": "'m' is a private member of 'Base'", "s2m_pro_pri_grand": "'m' is a private member of 'Base'", "s2m_pro_pri_main": "'m' is a private member of 'Base'", "s2m_pro_pro_main": "'m' is a protected member of 'Base'", "s2m_pro_pub_main": "'m' is a protected member of 'Base'", "s2m_pub_pri_grand": "'m' is a private member of 'Base'", "s2m_pub_pri_main": "'m' is a private member of 'Base'", "s2m_pub_pro_main": "'m' is a protected member of 'Base'", "s3_nodef": "constructor for 'Cat' must explicitly initialize the base class 'Animal' which does not have a default constructor", "s3_priv": "member initializer 'hp' does not name a non-static data member or base class", "s5m_chp_dbl_p": "cannot initialize a parameter of type 'const char *' with an rvalue of type 'double'", "s5m_chp_int_p": "cannot initialize a parameter of type 'const char *' with an rvalue of type 'int'", "s5m_chp_str_q": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'", "s5m_chpu_str_q": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'", "s5m_dbl_str_p": "cannot initialize a parameter of type 'double' with an lvalue of type 'const char[3]'", "s5m_dbl_str_q": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'", "s5m_dblu_str_p": "no matching member function for call to 'f'", "s5m_dblu_str_q": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'", "s5m_none_str_p": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'", "s5m_none_str_q": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'", "s6m_pb_shout": "no member named 'shout' in 'Base'", "s6m_rb_shout": "no member named 'shout' in 'Base'"}, "warn": {"s3_reorder": "field 'lives' will be initialized after base 'Animal' [-Wreorder-ctor]", "s5m_chp_dbl_q": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]", "s5m_chpu_dbl_p": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]", "s5m_chpu_dbl_q": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]", "s5m_dbl_dbl_q": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]", "s5m_dblu_dbl_q": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]", "s5m_none_dbl_p": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]", "s5m_none_dbl_q": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]"}, "m2": {"pri_pri_child": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pri_pri_grand": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pri_pri_main": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pri_pro_child": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pri_pro_grand": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pri_pro_main": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pri_pub_child": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pri_pub_grand": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pri_pub_main": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pro_pri_child": {"ok": true, "out": "7\n"}, "pro_pri_grand": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pro_pri_main": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pro_pro_child": {"ok": true, "out": "7\n"}, "pro_pro_grand": {"ok": true, "out": "7\n"}, "pro_pro_main": {"ok": false, "msg": "'m' is a protected member of 'Base'"}, "pro_pub_child": {"ok": true, "out": "7\n"}, "pro_pub_grand": {"ok": true, "out": "7\n"}, "pro_pub_main": {"ok": false, "msg": "'m' is a protected member of 'Base'"}, "pub_pri_child": {"ok": true, "out": "7\n"}, "pub_pri_grand": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pub_pri_main": {"ok": false, "msg": "'m' is a private member of 'Base'"}, "pub_pro_child": {"ok": true, "out": "7\n"}, "pub_pro_grand": {"ok": true, "out": "7\n"}, "pub_pro_main": {"ok": false, "msg": "'m' is a protected member of 'Base'"}, "pub_pub_child": {"ok": true, "out": "7\n"}, "pub_pub_grand": {"ok": true, "out": "7\n"}, "pub_pub_main": {"ok": true, "out": "7\n"}}, "m5": {"chp_dbl_p": {"ok": false, "msg": "cannot initialize a parameter of type 'const char *' with an rvalue of type 'double'"}, "chp_dbl_q": {"ok": true, "out": "Base::f(int)\n", "warn": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]"}, "chp_int_p": {"ok": false, "msg": "cannot initialize a parameter of type 'const char *' with an rvalue of type 'int'"}, "chp_int_q": {"ok": true, "out": "Base::f(int)\n"}, "chp_str_p": {"ok": true, "out": "Derived::f(const char*)\n"}, "chp_str_q": {"ok": false, "msg": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'"}, "chpu_dbl_p": {"ok": true, "out": "Base::f(int)\n", "warn": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]"}, "chpu_dbl_q": {"ok": true, "out": "Base::f(int)\n", "warn": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]"}, "chpu_int_p": {"ok": true, "out": "Base::f(int)\n"}, "chpu_int_q": {"ok": true, "out": "Base::f(int)\n"}, "chpu_str_p": {"ok": true, "out": "Derived::f(const char*)\n"}, "chpu_str_q": {"ok": false, "msg": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'"}, "dbl_dbl_p": {"ok": true, "out": "Derived::f(double)\n"}, "dbl_dbl_q": {"ok": true, "out": "Base::f(int)\n", "warn": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]"}, "dbl_int_p": {"ok": true, "out": "Derived::f(double)\n"}, "dbl_int_q": {"ok": true, "out": "Base::f(int)\n"}, "dbl_str_p": {"ok": false, "msg": "cannot initialize a parameter of type 'double' with an lvalue of type 'const char[3]'"}, "dbl_str_q": {"ok": false, "msg": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'"}, "dblu_dbl_p": {"ok": true, "out": "Derived::f(double)\n"}, "dblu_dbl_q": {"ok": true, "out": "Base::f(int)\n", "warn": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]"}, "dblu_int_p": {"ok": true, "out": "Base::f(int)\n"}, "dblu_int_q": {"ok": true, "out": "Base::f(int)\n"}, "dblu_str_p": {"ok": false, "msg": "no matching member function for call to 'f'"}, "dblu_str_q": {"ok": false, "msg": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'"}, "none_dbl_p": {"ok": true, "out": "Base::f(int)\n", "warn": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]"}, "none_dbl_q": {"ok": true, "out": "Base::f(int)\n", "warn": "implicit conversion from 'double' to 'int' changes value from 2.5 to 2 [-Wliteral-conversion]"}, "none_int_p": {"ok": true, "out": "Base::f(int)\n"}, "none_int_q": {"ok": true, "out": "Base::f(int)\n"}, "none_str_p": {"ok": false, "msg": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'"}, "none_str_q": {"ok": false, "msg": "cannot initialize a parameter of type 'int' with an lvalue of type 'const char[3]'"}}, "m6": {"pb_shout": {"ok": false, "msg": "no member named 'shout' in 'Base'"}, "pb_who": {"ok": true, "out": "Base::who\n"}, "pd_shout": {"ok": true, "out": "Derived::shout\n"}, "pd_who": {"ok": true, "out": "Derived::who\n"}, "rb_shout": {"ok": false, "msg": "no member named 'shout' in 'Base'"}, "rb_who": {"ok": true, "out": "Base::who\n"}, "rd_shout": {"ok": true, "out": "Derived::shout\n"}, "rd_who": {"ok": true, "out": "Derived::who\n"}}, "a7": {"rect:5,4": {"out": "area=20 square=0\n", "err": []}, "rect:3,3": {"out": "area=9 square=1\n", "err": []}, "rect:7,2": {"out": "area=14 square=0\n", "err": []}, "rect:0,9": {"out": "area=0 square=0\n", "err": []}, "rect:46340,46340": {"out": "area=2147395600 square=1\n", "err": []}, "rect:46341,46341": {"out": "area=-2147479015 square=1\n", "err": ["runtime error: signed integer overflow: 46341 * 46341 cannot be represented in type 'int'"]}, "rect:50000,2": {"out": "area=100000 square=0\n", "err": []}, "rect:2,50000": {"out": "area=100000 square=0\n", "err": []}, "nv:5,4": {"out": "area=20 square=0\n", "err": []}, "nv:3,3": {"out": "area=9 square=1\n", "err": []}, "nv:7,2": {"out": "area=14 square=0\n", "err": []}, "nv:0,9": {"out": "area=0 square=0\n", "err": []}, "nv:46340,46340": {"out": "area=2147395600 square=1\n", "err": []}, "nv:46341,46341": {"out": "area=-2147479015 square=1\n", "err": ["runtime error: signed integer overflow: 46341 * 46341 cannot be represented in type 'int'"]}, "nv:50000,2": {"out": "area=100000 square=0\n", "err": []}, "nv:2,50000": {"out": "area=100000 square=0\n", "err": []}, "v:5,4": {"out": "area=16 square=1\n", "err": []}, "v:3,3": {"out": "area=9 square=1\n", "err": []}, "v:7,2": {"out": "area=4 square=1\n", "err": []}, "v:0,9": {"out": "area=81 square=1\n", "err": []}, "v:46340,46340": {"out": "area=2147395600 square=1\n", "err": []}, "v:46341,46341": {"out": "area=-2147479015 square=1\n", "err": ["runtime error: signed integer overflow: 46341 * 46341 cannot be represented in type 'int'"]}, "v:50000,2": {"out": "area=4 square=1\n", "err": []}, "v:2,50000": {"out": "area=-1794967296 square=1\n", "err": ["runtime error: signed integer overflow: 50000 * 50000 cannot be represented in type 'int'"]}}};
+/*MODEL-BEGIN*/
+function lines(s){var a=s.split('\n');if(a.length&&a[a.length-1]==='')a.pop();return a;}
+function eqArr(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+
+/* ── 실험 1 : 자식 객체 안의 부모 부분 (칸 하나는 int 한 개, 4바이트) ── */
+var CLS1=[
+ {n:'Animal',mem:[['hp','int'],['age','int']],fn:['eat']},
+ {n:'Cat',mem:[['lives','int']],fn:['meow']},
+ {n:'Kitten',mem:[['days','int']],fn:[]}];
+function layout1(){var off=0;return CLS1.map(function(c){
+  var ms=c.mem.map(function(m){var o={n:m[0],t:m[1],off:off};off+=4;return o;});
+  return {n:c.n,mem:ms,fn:c.fn,end:off};});}
+
+/* ── 실험 2 : 부모 멤버의 접근 수준 규칙 ── */
+var ORD2={pri:0,pro:1,pub:2},NAME2={pri:'private',pro:'protected',pub:'public'};
+function lvl2(acc,mode){if(acc==='pri')return null;return ORD2[acc]<ORD2[mode]?acc:mode;}
+function can2(acc,mode,pos){var l=lvl2(acc,mode);if(l===null)return false;if(pos==='main')return l==='pub';if(pos==='child')return true;return l!=='pri';}
+
+/* ── 실험 3 : 자식 생성자가 부모 부분을 채우는 한 줄씩의 기록 ── */
+function run3(kind){
+  var name={ok:'s3_ok','default':'s3_default',reorder:'s3_reorder',nodef:'s3_nodef'}[kind];
+  var code=lines(DATA.code[name]).filter(function(l){return l.indexOf('#include')!==0;});
+  if(code[0]==='')code.shift();
+  function ln(re,from){for(var i=from||0;i<code.length;i++)if(re.test(code[i]))return i+1;return 0;}
+  var lMain=ln(/^\s*Cat c\(/),lRet=ln(/return 0;/,lMain),lAn=ln(/^\s*Animal\(/),lCat=ln(/^\s*Cat\(/);
+  var steps=[],out=[];
+  function cells(hp,lv,hh,hl){return [{name:'hp',type:'int · Animal 부분',size:4,addr:0xa0,val:hp,hot:!!hh},{name:'lives',type:'int · Cat 부분',size:4,addr:0xa4,val:lv,hot:!!hl}];}
+  function snap(line,say,hp,lv,hh,hl,gone){steps.push({line:line,cells:line===0?[]:cells(hp,lv,hh,hl),vec:null,extras:[],out:out.slice(),say:say,gone:!!gone,ov:'',ovLab:''});}
+  snap(0,'아직 한 줄도 실행하지 않았습니다.',null,null);
+  if(kind==='nodef'){
+    steps[0].say='이 프로그램은 번역 단계에서 멈추므로 실행되는 줄이 하나도 없습니다.';
+    steps[0].ov=DATA.err.s3_nodef;steps[0].ovLab='컴파일러의 보고';return {code:code,steps:steps};}
+  var mm=code[lMain-1].match(/c\((\d+)(?:, (\d+))?\)/),h,l;
+  if(kind==='default'){l=mm[1];h=code.join('\n').match(/Animal\(\) : hp\((\d+)\)/)[1];}else{h=mm[1];l=mm[2];}
+  var hd=kind==='default'?'Animal()':'Animal('+h+')',cd='Cat('+l+')';
+  snap(lMain,'Cat 객체 한 개의 칸이 한꺼번에 잡힙니다. 부모 부분 hp 와 자식 부분 lives 가 모두 아직 값이 없습니다. 이어서 Cat 생성자가 불립니다.',null,null);
+  if(kind==='default')snap(lCat,'Cat 생성자로 들어갑니다. 리스트에 부모 이름이 없으므로 컴파일러가 부모의 기본 생성자 Animal() 을 대신 부릅니다. 자식 멤버보다 부모 부분이 먼저입니다.',null,null);
+  else if(kind==='reorder')snap(lCat,'Cat 생성자로 들어갑니다. 리스트에는 lives(l) 가 앞에 적혀 있지만 부모 부분이 먼저 만들어집니다. 컴파일러의 경고가 이 어긋남을 알려 줍니다.',null,null);
+  else snap(lCat,'Cat 생성자로 들어갑니다. 본문보다 먼저 리스트가 실행되고, 리스트의 Animal(h) 가 부모 생성자를 부릅니다.',null,null);
+  snap(lAn,'부모 생성자의 리스트가 hp 칸을 '+h+' 로 채웁니다.',h,null,true,false);
+  out.push(hd);
+  snap(lAn,'부모 생성자의 본문이 실행되어 '+hd+' 를 출력합니다. 부모 부분이 완성되었습니다.',h,null,true,false);
+  snap(lCat,'부모가 끝나고 돌아와 자식의 멤버 lives 를 '+l+' 로 채웁니다.',h,l,false,true);
+  out.push(cd);
+  snap(lCat,'자식 생성자의 본문이 실행되어 '+cd+' 를 출력합니다. 객체가 완성되었습니다.',h,l,false,true);
+  snap(lRet,'main 이 끝나려 합니다. 이 프로그램에는 소멸자를 적지 않아 소멸 때 출력되는 줄은 없습니다.',h,l,false,false);
+  if(kind==='reorder')steps.forEach(function(s,i){if(i>=2){s.ov=DATA.warn.s3_reorder;s.ovLab='컴파일러의 경고';}});
+  return {code:code,steps:steps};}
+
+/* ── 실험 4 : 상속 단계 수에 따른 생성·소멸 기록 ── */
+var CH4=['Creature','Animal','Cat','Kitten'];
+function run4(d,mem){
+  var names=CH4.slice(0,d),parts=names.map(function(n){return {n:n,s:'none'};}),tag={s:'none'},out=[],st=[];
+  function snap(say,hot){st.push({say:say,parts:parts.map(function(p){return {n:p.n,s:p.s};}),tag:mem?{s:tag.s}:null,out:out.slice(),hot:hot});}
+  snap('아직 한 줄도 실행하지 않았습니다.',-2);
+  parts.forEach(function(p){p.s='alloc';});tag.s='alloc';
+  snap('객체 칸 전체가 한꺼번에 잡힙니다. 아직 어느 부분도 만들어지지 않았습니다(점선).',-2);
+  function ctor(i){parts[i].s='live';out.push(names[i]+'()');snap(names[i]+' 의 생성자가 실행되어 '+names[i]+'() 를 출력합니다.'+(i===0?' 가장 위 부모 부분이 가장 먼저 완성됩니다.':' 바로 위 부모 부분이 이미 완성되어 있어야 이 생성자 본문이 돌 수 있습니다.'),i);}
+  for(var i=0;i<d-1;i++)ctor(i);
+  if(mem){tag.s='live';out.push('Tag()');snap('자식의 멤버 객체 t 가 만들어져 Tag() 를 출력합니다. 부모 부분들이 끝난 뒤, 자식 본문 앞입니다.',-1);}
+  ctor(d-1);
+  out.push('-- alive');snap('객체가 완성되어 main 의 블록 안에서 쓰이고 있습니다.',-2);
+  function dtor(i){parts[i].s='gone';out.push('~'+names[i]);snap('~'+names[i]+' 가 실행됩니다. '+(i===d-1?'가장 마지막에 만든 부분이 가장 먼저 정리됩니다.':'이 부분의 자식 쪽이 이미 정리된 뒤입니다.'),i);}
+  dtor(d-1);
+  if(mem){tag.s='gone';out.push('~Tag');snap('자식의 본문이 끝난 뒤 멤버 객체 t 가 정리되어 ~Tag 를 출력합니다.',-1);}
+  for(var j=d-2;j>=0;j--)dtor(j);
+  out.push('-- end');snap('블록이 끝나 객체가 모두 사라졌고, 이어서 -- end 가 출력됩니다.',-2);
+  return {steps:st,name:'s4_d'+d+(mem?'m':'')};}
+
+/* ── 실험 5 : 이름 찾기 → 후보 → 오버로딩 ── */
+var OWN5={none:[],dbl:[{sig:'f(double)',p:'double'}],dblu:[{sig:'f(double)',p:'double'}],chp:[{sig:'f(const char*)',p:'charp'}],chpu:[{sig:'f(const char*)',p:'charp'}]};
+function cands5(df,q){
+  var base={from:'Base',sig:'f(int)',p:'int'},own=OWN5[df].map(function(o){return {from:'Derived',sig:o.sig,p:o.p};});
+  var using=df==='dblu'||df==='chpu',cs=[],hid=[],why='';
+  if(q){cs=[base];hid=own;why='<code>d.Base::f</code> 처럼 클래스를 적으면 Base 의 범위에서만 f 를 찾습니다.';}
+  else if(!own.length){cs=[base];why='Derived 에는 f 라는 이름이 없어 한 단계 위인 Base 에서 찾습니다.';}
+  else if(using){cs=own.concat([base]);why='Derived 에서 f 를 찾았고, <code>using Base::f;</code> 가 Base 의 f 를 이 범위로 끌어왔습니다.';}
+  else{cs=own;hid=[base];why='Derived 에서 f 라는 이름을 찾았으므로 거기서 멈추고 Base 는 들여다보지 않습니다.';}
+  return {cs:cs,hid:hid,why:why};}
+function rank5(a,p){if((a==='int'&&p==='int')||(a==='dbl'&&p==='double')||(a==='str'&&p==='charp'))return 0;
+  if((a==='int'&&p==='double')||(a==='dbl'&&p==='int'))return 1;return -1;}
+function pick5(df,arg,q){var c=cands5(df,q),best=null,br=9;
+  c.cs.forEach(function(x){var r=rank5(arg,x.p);if(r>=0&&r<br){br=r;best=x;}});
+  return {c:c,pick:best,out:best?best.from+'::'+best.sig:null,lossy:!!best&&arg==='dbl'&&best.p==='int'};}
+
+/* ── 실험 6 : 포인터·참조에 적힌 타입이 이름을 찾는 곳을 정한다 ── */
+function pred6(h,fn){var st=(h==='pd'||h==='rd')?'Derived':'Base';
+  if(fn==='who')return {st:st,out:st+'::who'};
+  return {st:st,out:st==='Derived'?'Derived::shout':null};}
+
+/* ── 실험 7 : resize 가 기대한 넓이와 실제 넓이 (int 범위 판정) ── */
+var IMAX=2147483647,IMIN=-2147483648;
+function ovf(a,b){return "runtime error: signed integer overflow: "+a+" * "+b+" cannot be represented in type 'int'";}
+function mul(a,b){var p=a*b;if(p>IMAX||p<IMIN)return {ok:false,msg:ovf(a,b)};return {ok:true,v:p};}
+function sq7(kind,W,H){var w,h;if(kind==='v'){w=H;h=H;}else{w=W;h=H;}
+  var a=mul(w,h);return {w:w,h:h,area:a.ok?a.v:null,msg:a.ok?'':a.msg,square:w===h};}
+/*MODEL-END*/
+function outStr(a){return a.join(' / ');}
+
+/* ── 실험 1 ── */
+var LAY=layout1(),PCOL=['f','d','r'];
+function vis1(hi){var ms=[],fs=[];for(var i=0;i<=hi;i++){LAY[i].mem.forEach(function(m){ms.push(m.n);});LAY[i].fn.forEach(function(f){fs.push(f);});}return {ms:ms,fs:fs};}
+function L1draw(){
+  var o=+$('e1o').value,h=$('e1h').value,hi=h==='obj'?o:(h==='Animal'?0:1),bad=hi>o;if(bad)hi=o;
+  var real=lines(DATA.out.s1_size),sizes=real[0].split(' ').map(Number),offs=real[1].split(' ').map(Number),eqs=real[2].split(' ');
+  var mems=[];for(var i=0;i<=o;i++)LAY[i].mem.forEach(function(m){mems.push({n:m.n,t:m.t,off:m.off,part:i});});
+  var mob0=Math.round($('c1').getBoundingClientRect().width||600)<560;
+  var g=GP('c1',mob0?250:240),x=g.x,W=g.W,C=g.col,H=g.H;
+  var pad=12,cw=Math.min(130,Math.floor((W-2*pad)/4)),y0=70,ch=50;
+  x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=C.ink;x.font='700 13px '+FONT;
+  x.fillText(CLS1[o].n+' 객체 하나 · 시작 주소 '+haddr(0xa0),pad,22);
+  x.fillStyle=C.soft;x.font='11px '+FONT;x.fillText('메모리의 낮은 쪽 → 높은 쪽',pad,40);
+  mems.forEach(function(m,k){var bx=pad+k*cw,col=C[PCOL[m.part]];
+    rrect(x,bx+1,y0,cw-2,ch,6);x.fillStyle=col;x.globalAlpha=0.22;x.fill();x.globalAlpha=1;x.strokeStyle=col;x.lineWidth=1.8;x.stroke();
+    x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='left';x.fillText('+'+m.off,bx+4,y0-6);
+    x.fillStyle=C.ink;x.textAlign='center';x.font='700 15px '+MONO;x.fillText(m.n,bx+cw/2,y0+23);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.fillText(m.t+' · 4바이트',bx+cw/2,y0+41);});
+  x.textAlign='left';
+  for(var p=0;p<=o;p++){var fs=LAY[p].mem[0].off,fe=LAY[p].end,bx0=pad+(fs/4)*cw+3,bx1=pad+(fe/4)*cw-3,by=y0+ch+10;
+    x.strokeStyle=C[PCOL[p]];x.lineWidth=2.4;x.beginPath();x.moveTo(bx0,by);x.lineTo(bx1,by);x.stroke();
+    x.fillStyle=C.ink;x.font='700 12px '+FONT;x.textAlign='center';x.fillText(LAY[p].n+' 부분',(bx0+bx1)/2,by+18);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.fillText('바이트 '+fs+'~'+(fe-1),(bx0+bx1)/2,by+33);}
+  var hx0=pad-2,hx1=pad+(LAY[hi].end/4)*cw+2;
+  x.setLineDash([6,4]);x.strokeStyle=C.accent;x.lineWidth=2.2;rrect(x,hx0,y0-14,hx1-hx0,ch+28,10);x.stroke();x.setLineDash([]);
+  x.fillStyle=C.accent;x.font='700 12px '+FONT;x.textAlign='left';
+  var hname=h==='obj'?CLS1[o].n+' 객체 자신이 보는 범위':CLS1[hi].n+'* 가 보는 범위';
+  x.fillText(hname,hx0+6,H-12);
+  var v=vis1(hi),sizeNow=LAY[o].end,okSz=eqArr(sizes,LAY.map(function(l){return l.end;})),okOf=eqArr(offs,[].concat.apply([],LAY.map(function(l){return l.mem.map(function(m){return m.off;});}))),okEq=eqs[0]==='1'&&eqs[1]==='1';
+  rd('r1','<div class="row"><span>객체 크기 <b>'+sizeNow+'바이트</b> (칸 '+(sizeNow/4)+'개 × 4)</span><span>시작 주소는 같음 '+ok(true)+'</span></div>'
+   +'<div class="row"><span>'+(h==='obj'?'객체 자신':CLS1[hi].n+'*')+' 이(가) 보는 멤버변수 <b>'+v.ms.join(', ')+'</b> · 함수 <b>'+(v.fs.join(', ')||'없음')+'</b></span></div>'
+   +(bad?'<div class="row"><span><b class="bd">알림</b> 이 객체는 '+CLS1[hi].n+' 가 아니므로 '+h+'* 로 가리킬 수 없습니다(§1 의 오류). 객체 자신의 범위로 보입니다.</span></div>':'')
+   +'<div class="row"><span>위 프로그램의 실제 출력과 견줌 — 크기 '+ok(okSz)+' · 칸의 위치 '+ok(okOf)+' · 부모 포인터 주소 일치 '+ok(okEq)+'</span></div>');}
+$('e1o').addEventListener('change',L1draw);$('e1h').addEventListener('change',L1draw);
+
+/* ── 실험 2 ── */
+function L2draw(){var a=$('e2a').value,m=$('e2m').value,p=$('e2p').value,d=DATA.m2[a+'_'+m+'_'+p],l=lvl2(a,m),can=can2(a,m,p);
+  var t='class Base {\n'+NAME2[a]+':\n    int m = 7;\n};\n\nclass Child : '+NAME2[m]+' Base {\n'+(p==='child'?'public:\n    int viaChild() { return m; }   // 여기서 m 을 씀\n':'')+'};\n';
+  if(p==='grand')t+='\nclass Grand : public Child {\npublic:\n    int viaGrand() { return m; }   // 여기서 m 을 씀\n};\n';
+  if(p==='main')t+='\n// main 안에서:  Child c;  c.m\n';
+  out('e2code',t);
+  var lv=l===null?'<b>보이지 않음</b> (부모의 private 은 자식에게도 닫혀 있습니다)':'<b>'+NAME2[l]+'</b>';
+  rd('r2','<div class="row"><span>Child 안에서 m 의 수준 '+lv+'</span><span>이 위치에서 쓸 수 있어야 하는가(규칙) '+ok(can)+'</span></div>'
+   +'<div class="row"><span>'+ok(d.ok)+' '+(d.ok?'<b>컴파일됩니다.</b> 실행하면 출력 <code>'+esc(d.out.trim())+'</code>':'<b class="bd">컴파일이 멈춥니다.</b> <code>'+esc(d.msg)+'</code>')+'</span><span>규칙과 실제 결과가 같은가 '+ok(can===d.ok)+'</span></div>');
+  var rows='<tr><th class="l">부모의 접근 지정 ＼ 상속 방식</th><th>public</th><th>protected</th><th>private</th></tr>';
+  ['pri','pro','pub'].forEach(function(ac){rows+='<tr><td class="l">'+NAME2[ac]+'</td>';
+    ['pub','pro','pri'].forEach(function(mo){var lv2=lvl2(ac,mo),sel=ac===a&&mo===m;rows+='<td'+(sel?' style="background:var(--tint);font-weight:800"':'')+'>'+(lv2===null?'보이지 않음':NAME2[lv2])+'</td>';});rows+='</tr>';});
+  rd('tb2',rows);}
+['e2a','e2m','e2p'].forEach(function(id){$(id).addEventListener('change',L2draw);});
+
+/* ── 실험 3 ── */
+var S3={si:0,steps:[],code:[]};
+function reset3(){var m=run3($('e3m').value);S3.steps=m.steps;S3.code=m.code;S3.si=0;}
+function L3draw(){drawTrace('c3',S3.code,S3.steps,S3.si,'메모리 — Cat 객체 하나(부모 부분 hp · 자식 부분 lives)');var st=S3.steps[S3.si];
+  rd('r3',stepRow(S3,st)+ovRow(st)+'<div class="row"><span>지금까지 출력된 줄 <b>'+st.out.length+'</b>개</span></div>');
+  setBtns(S3,['p3b','p3n','p3z','p3e']);}
+$('e3m').addEventListener('change',function(){reset3();L3draw();});
+wireSteps(S3,['p3b','p3n','p3z','p3e'],'c3',L3draw);reset3();
+
+/* ── 실험 4 ── */
+var S4={si:0,steps:[],name:''};
+function reset4(){var m=run4(+$('e4d').value,$('e4t').checked);S4.steps=m.steps;S4.name=m.name;S4.si=0;}
+function termBox(x,vx,ty,w,outL,no){var th=36+no*20;rrect(x,vx,ty,w,th,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(vx+14+k*14,ty+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',vx+60,ty+18);x.font='600 14px '+MONO;
+  if(!outL.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',vx+12,ty+40);}
+  else outL.forEach(function(o,k){x.fillStyle=o.charAt(0)==='~'?'#f0b45a':'#8fe3b5';x.fillText(o,vx+12,ty+40+k*20);});}
+function L4draw(){
+  var steps=S4.steps,st=steps[S4.si],last=steps[steps.length-1],no=Math.max(1,last.out.length);
+  var items=st.parts.map(function(p){return {n:p.n,s:p.s};});if(st.tag)items.push({n:'Tag t',s:st.tag.s,mem:true});
+  var g=GP('c4',168+no*20),x=g.x,W=g.W,C=g.col,pad=12,gap=6,n=items.length,bw=Math.floor((W-2*pad-gap*(n-1))/n),by=44,bh=62;
+  x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=C.soft;x.font='700 12px '+FONT;
+  x.fillText('객체 하나의 메모리 — 왼쪽(부모 부분)에서 오른쪽(자식 쪽)으로',pad,22);
+  items.forEach(function(it,k){var bx=pad+k*(bw+gap),hot=(st.hot===k)||(it.mem&&st.hot===-1),col=it.mem?C.p:C.f;
+    if(it.s==='none'){x.setLineDash([2,4]);rrect(x,bx,by,bw,bh,8);x.strokeStyle=C.ax;x.lineWidth=1;x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.textAlign='center';x.font='11px '+FONT;x.fillText('칸 없음',bx+bw/2,by+bh/2+4);return;}
+    var dash=it.s!=='live';x.globalAlpha=it.s==='gone'?0.45:1;
+    if(dash)x.setLineDash([5,3]);rrect(x,bx,by,bw,bh,8);
+    if(it.s==='live'){x.fillStyle=col;x.globalAlpha=hot?0.4:0.2;x.fill();x.globalAlpha=1;}
+    x.strokeStyle=hot?C.accent:col;x.lineWidth=hot?3:1.8;x.stroke();x.setLineDash([]);x.globalAlpha=it.s==='gone'?0.45:1;
+    var fs=14;x.font='700 '+fs+'px '+MONO;while(fs>11&&x.measureText(it.n).width>bw-8){fs--;x.font='700 '+fs+'px '+MONO;}
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(it.n,bx+bw/2,by+26);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.fillText(it.s==='alloc'?'값 없음':(it.s==='live'?'완성':'소멸'),bx+bw/2,by+46);x.globalAlpha=1;});
+  x.textAlign='left';termBox(x,pad,by+bh+16,W-2*pad,st.out,no);
+  var n2=steps.length-1,okEnd=eqArr(last.out,lines(DATA.out[S4.name]));
+  rd('r4','<div class="row"><span>실행 단계 <b>'+S4.si+' / '+n2+'</b></span></div><div class="row"><span>'+esc(st.say)+'</span></div>'
+   +(S4.si===n2?'<div class="row"><span>끝 단계의 출력 전체가 위 프로그램(같은 설정)의 실제 출력과 같은가 '+ok(okEnd)+'</span></div>':''));
+  setBtns(S4,['p4b','p4n','p4z','p4e']);}
+function re4(){reset4();L4draw();}
+$('e4d').addEventListener('input',function(){out('e4do',$('e4d').value);re4();});
+$('e4t').addEventListener('change',re4);
+wireSteps(S4,['p4b','p4n','p4z','p4e'],'c4',L4draw);reset4();
+
+/* ── 실험 5 ── */
+var DEF5={none:'',dbl:'    void f(double) { … }\n',dblu:'    using Base::f;\n    void f(double) { … }\n',chp:'    void f(const char*) { … }\n',chpu:'    using Base::f;\n    void f(const char*) { … }\n'};
+var ARG5={'int':'3',dbl:'2.5',str:'"hi"'};
+function L5draw(){var df=$('e5d').value,a=$('e5a').value,q=$('e5q').value==='q',key=df+'_'+a+'_'+(q?'q':'p'),d=DATA.m5[key],P=pick5(df,a,q);
+  out('e5code','class Base {\npublic:\n    void f(int) { … }\n};\n\nclass Derived : public Base {\npublic:\n'+DEF5[df]+'};\n\nDerived d;\n'+(q?'d.Base::f(':'d.f(')+ARG5[a]+');');
+  var h='<div class="row cwhy"><span>'+P.c.why+'</span></div>';
+  var items=P.c.cs.map(function(c){return {t:c.from+'::'+c.sig,cls:c===P.pick?'pick':'',rk:c===P.pick?'골라짐':(rank5(a,c.p)<0?'인자를 받을 수 없어 탈락':'후보지만 더 나은 후보가 있음')};})
+   .concat(P.c.hid.map(function(c){return {t:c.from+'::'+c.sig,cls:'dim',rk:q?'후보에서 빠짐(Derived 의 함수)':'이름 가림으로 후보에서 사라짐'};}));
+  rd('c5',items.map(function(c){return '<div class="'+c.cls+'"><code>'+esc(c.t)+'</code><span class="rk">'+c.rk+'</span></div>';}).join(''));
+  var realOut=d.ok?d.out.trim():null,same=(P.out===realOut)&&(P.lossy===!!d.warn);
+  rd('r5','<div class="row"><span>이름 찾기 '+P.c.why+'</span></div>'
+   +'<div class="row"><span>'+ok(d.ok)+' '+(d.ok?'<b>컴파일됩니다.</b> 실행하면 출력 <code>'+esc(realOut)+'</code>'+(d.warn?' · 경고 <code>'+esc(d.warn)+'</code>':''):'<b class="bd">컴파일이 멈춥니다.</b> <code>'+esc(d.msg)+'</code>')+'</span></div>'
+   +'<div class="row"><span>후보 계산의 예측('+(P.out?esc(P.out):'맞는 후보 없음')+')과 실제 결과가 같은가 '+ok(same)+'</span></div>');}
+['e5d','e5a','e5q'].forEach(function(id){$(id).addEventListener('change',L5draw);});
+
+/* ── 실험 6 ── */
+var DECL6={pd:'Derived* h = &d;',pb:'Base* h = &d;',rb:'Base& h = d;',rd:'Derived& h = d;'};
+function L6draw(){var hh=$('e6h').value,fn=$('e6f').value,d=DATA.m6[hh+'_'+fn],P=pred6(hh,fn),op=(hh==='pd'||hh==='pb')?'->':'.';
+  out('e6code','Derived d;                 // 객체는 늘 Derived\n'+DECL6[hh]+'\nh'+op+fn+'();');
+  var realOut=d.ok?d.out.trim():null;
+  rd('r6','<div class="row"><span>객체의 실제 타입 <b>Derived</b></span><span>h 에 적힌 타입 <b>'+P.st+'</b></span><span>이름을 찾는 곳 <b>'+P.st+' 클래스'+(P.st==='Derived'?'(없으면 Base 로 올라감)':'')+'</b></span></div>'
+   +'<div class="row"><span>'+ok(d.ok)+' '+(d.ok?'<b>컴파일됩니다.</b> 불린 함수 <code>'+esc(realOut)+'</code>':'<b class="bd">컴파일이 멈춥니다.</b> <code>'+esc(d.msg)+'</code>')+'</span><span>규칙의 예측과 같은가 '+ok(P.out===realOut)+'</span></div>');}
+$('e6h').addEventListener('change',L6draw);$('e6f').addEventListener('change',L6draw);
+
+/* ── 실험 7 ── */
+var NAMES7={rect:'Rectangle 객체',nv:'Square 객체 · 부모 함수가 virtual 아님',v:'Square 객체 · 부모 함수가 virtual'};
+function L7draw(){
+  var tw=$('e7w').value.trim(),th=$('e7h').value.trim();
+  if(!/^-?\d+$/.test(tw)||!/^-?\d+$/.test(th)){rd('tb7','');rd('r7','<div class="row"><span><b class="bd">알림</b> 가로와 세로에 정수를 입력해 주세요(예: 5).</span></div>');return;}
+  var Wb=BigInt(tw),Hb=BigInt(th);
+  if(Wb>BigInt(IMAX)||Wb<BigInt(IMIN)||Hb>BigInt(IMAX)||Hb<BigInt(IMIN)){rd('tb7','');rd('r7','<div class="row"><span><b class="bd">알림</b> 입력한 값이 <code>int</code> 에 담기지 않습니다(범위 −2147483648 ~ 2147483647).</span></div>');return;}
+  var W=Number(Wb),H=Number(Hb),exp=mul(W,H),rows='<tr><th class="l">resize(r, '+W+', '+H+') 뒤</th><th>가로 w</th><th>세로 h</th><th>넓이 area()</th><th>기대한 넓이 W×H 와 같은가</th><th>정사각형인가</th></tr>',chk=[];
+  ['rect','nv','v'].forEach(function(k){var r=sq7(k,W,H);
+    var area=r.area===null?'<b class="bd">정의되지 않은 동작</b>':String(r.area);
+    var same=r.area===null||exp.ok===false?'판정 불가':(r.area===exp.v?'같음':'다름');
+    rows+='<tr><td class="l">'+NAMES7[k]+'</td><td>'+r.w+'</td><td>'+r.h+'</td><td>'+area+'</td><td>'+same+'</td><td>'+(r.square?'예':'아니오')+'</td></tr>';
+    var key=k==='rect'?'rect':k,real=DATA.a7[key+':'+W+','+H];
+    if(real){var ma=real.out.match(/area=(-?\d+) square=(\d)/);var okA=r.area===null?(real.err.length===1&&real.err[0]===r.msg):(ma&&+ma[1]===r.area&&real.err.length===0&&(ma[2]==='1')===r.square);chk.push(okA);}
+    else chk.push(null);});
+  rd('tb7',rows);
+  var known=chk.every(function(c){return c!==null;});
+  rd('r7','<div class="row"><span>기대한 넓이 W×H = <b>'+(exp.ok?exp.v:'int 범위 밖(정의되지 않은 동작)')+'</b></span></div>'
+   +(known?'<div class="row"><span>세 프로그램을 같은 입력으로 실제 실행한 결과와 같은가 '+ok(chk.every(Boolean))+'</span></div>':'<div class="row"><span>이 입력은 실제 실행 목록에 없어 계산 결과만 보입니다. 아래 버튼의 입력은 모두 실제로 실행해 견준 값입니다.</span></div>')
+   +(exp.ok&&['rect','nv','v'].some(function(k){return sq7(k,W,H).area===null;})||!exp.ok?'<div class="row"><span><b class="bd">int 범위</b> 곱이 범위를 넘는 줄은 값을 싣지 않습니다. 새니타이저가 알리는 문구는 예를 들어 <code>'+esc(ovf(46341,46341))+'</code> 입니다.</span></div>':''));}
+['e7w','e7h'].forEach(function(id){$(id).addEventListener('input',L7draw);});
+[['e7p1','5','4'],['e7p2','3','3'],['e7p3','7','2'],['e7p4','46340','46340'],['e7p5','46341','46341']].forEach(function(p){$(p[0]).addEventListener('click',function(){$('e7w').value=p[1];$('e7h').value=p[2];L7draw();});});
+
+out('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* ── 풀이 : 화면의 값은 위 모형과 실제 번역 결과에서 가져옵니다 ── */
+(function(){
+  rd('s1','§1 의 실험에서 이 환경의 문구는 <code>'+esc(DATA.err.s1_priv)+'</code> 였습니다. <code>class</code> 의 상속 방식 기본값은 private 이라 부모의 public 멤버가 자식에서 private 이 되어 밖에서 부를 수 없습니다. 같은 모양을 <code>struct</code> 로 쓴 프로그램은 번역되어 <code>'+esc(DATA.out.s1_struct.trim())+'</code> 를 출력했습니다.');
+  rd('s2','Child 가 protected 로 이어받았으므로 public 이던 m 은 Child 안에서 protected 입니다. Grand 가 Child 를 public 으로 이어받으면 그 수준이 유지되어 Grand 의 멤버함수 안에서는 쓸 수 있습니다('+ok(DATA.m2.pub_pro_grand.ok)+'). main 에서는 protected 이므로 막힙니다. 이 환경의 문구는 <code>'+esc(DATA.m2.pub_pro_main.msg)+'</code> 였습니다.');
+  var l4=lines(DATA.out.s4_d3m),i0=l4.indexOf('~Cat');
+  rd('s3','§4 의 두 번째 프로그램에서 소멸 기록은 <code>'+esc(l4.slice(i0).join(' → '))+'</code> 였습니다. 자식 본문이 끝나면 먼저 자식의 멤버 객체가 정리되고, 그다음 부모 부분들이 정리됩니다. 그래서 <code>~Tag</code> 는 첫째 줄 <code>~Cat</code> 바로 다음, 둘째 줄입니다.');
+  rd('s4','Derived 에 f 가 있으면 이름 찾기가 거기서 멈춰 부모의 f(int) 는 후보에서 사라집니다. 남은 f(double) 이 인자 3 을 소수로 바꾸어 받으므로 오류 없이 <code>'+esc(DATA.m5.dbl_int_p.out.trim())+'</code> 가 출력됩니다. 부모 것을 쓰려면 <code>using Base::f;</code> 를 적거나 <code>d.Base::f(3)</code> 으로 부릅니다.');
+  rd('s5','컴파일러는 포인터에 적힌 타입 Base 에서 who 를 찾고 who 는 virtual 이 아니므로 번역할 때 Base::who 로 정해집니다. §6 의 프로그램에서 둘째 줄 <code>'+esc(lines(DATA.out.s6_basic)[1])+'</code> 가 그 결과입니다. 객체가 실제로 Derived 라는 사실은 이 결정에 쓰이지 않습니다.');
+  var q=sq7('v',6,3),qe=mul(6,3);
+  rd('s6','virtual 을 붙인 Square 에서는 setW(6) 이 가로와 세로를 함께 6 으로, setH(3) 이 함께 3 으로 만들어 w='+q.w+', h='+q.h+' 입니다. 넓이는 <b>'+q.area+'</b> 로 기대한 '+qe.v+' 와 다릅니다. 정사각형이라는 조건은 지켜졌지만 resize 가 기대한 가로·세로를 따로 정하는 약속이 깨졌습니다.');
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+})();
+L2draw();L5draw();L6draw();L7draw();
+
+function drawAll(){L1draw();L3draw();L4draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
