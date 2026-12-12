@@ -1,0 +1,1084 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>참조자와 힙 — 같은 칸에 이름을 하나 더 붙이고, 빌린 칸을 돌려줍니다 · 2장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="bool, 같은 칸에 이름을 하나 더 붙이는 참조자, 값 전달과 참조 전달, 힙에서 빌리고 돌려주는 new 와 delete, const 참조와 참조자·포인터의 차이를 코드 한 줄씩 따라가는 C++ 2장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 2장 · bool·참조자·new/delete·const 참조</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 2장</p>
+  <h1>참조자와 힙 — 같은 칸에 이름을 하나 더 붙이고, 빌린 칸을 돌려줍니다</h1>
+  <p class="goal">파이썬에서는 이름표가 값에 붙고 함수에 넘기면 이름표를 새로 붙였습니다. C++ 에서는 변수가 칸이라서, 함수에 값을 넘기면 칸이 복사됩니다. 그러면 함수 안에서 바깥의 변수를 고치려면 어떻게 할까요? 이 장은 먼저 참 거짓을 담는 bool(§1)을 익힌 뒤, 같은 칸에 이름을 하나 더 붙이는 <b>참조자</b>(§2)로 값 전달과 참조 전달의 차이(§3)를 한 줄씩 따라가고, 필요한 만큼 직접 빌리고 돌려주는 <b>힙</b>(§4), 그리고 참조자와 포인터를 비교합니다(§5).</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> <a href="./0002-cpp01-io-overloading.html">1장</a>까지 읽었고, 파이썬의 이름표와 함수 인자 전달(<a href="../../pylab/labs/0003-py02-collections.html#sec2">파이썬 2장 §2</a>의 별칭)을 알면 됩니다. 코드 추적 화면과 상태 표시(약속·계산 결과·경험)를 읽는 법은 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 추적 화면에는 호출 상자와 힙, 화살표가 새로 나오며 그림 읽는 법은 §3 에서 알려 드립니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">참 거짓을 담는 bool 과 정수에서 바뀌는 규칙을 봅니다</td><td class="l">두 정수 a, b</td></tr>
+<tr><td>§2</td><td class="l">참조자가 새 칸이 아니라 같은 칸의 다른 이름임을 봅니다</td><td class="l">별명에 넣을 값, 다음·이전 버튼</td></tr>
+<tr><td>§3</td><td class="l">값 전달과 참조 전달로 swap 을 해 봅니다</td><td class="l">전달 방식, x 와 y 의 값</td></tr>
+<tr><td>§4</td><td class="l">포인터와 힙에서 빌리고 돌려주는 일, 빠뜨리면 생기는 일을 봅니다</td><td class="l">상황 고르기, 값</td></tr>
+<tr><td>§5</td><td class="l">const 참조를 알아보고 참조자와 포인터를 비교합니다</td><td class="l">상황 고르기, x 와 y 의 값</td></tr>
+<tr><td>§6</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>bool — 참과 거짓을 담는 칸</h2>
+<p>파이썬에서는 <code>True</code>·<code>False</code> 가 값이었습니다. C 계열 언어는 오래도록 참 거짓을 정수로 흉내 냈습니다. 0 이면 거짓, 그 밖은 참입니다. C++ 에는 참 거짓만 담는 타입이 따로 있습니다. 이것이 <b class="term">bool</b>이고, 값은 <code>true</code> 와 <code>false</code> 두 가지입니다. 비교(<code>&gt;</code>, <code>==</code>)와 논리 연산(<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>)의 결과가 모두 bool 입니다.</p>
+<p>그런데 <code>cout</code> 으로 bool 을 내보내면 어떻게 보일까요? 1장에서 <code>cout &lt;&lt;</code> 이 타입마다 다른 함수라고 했습니다. bool 용 함수는 기본으로 <b>1 과 0</b> 을 내보냅니다. 스트림에 <code>std::boolalpha</code> 를 흘려 넣으면 그 뒤로는 <code>true</code>/<code>false</code> 글자로 내보냅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int a = 7, b = 3;
+    bool r1 = a &gt; b;
+    bool r2 = a == b;
+    bool r3 = (a &gt; b) &amp;&amp; (b &gt; 5);
+    std::cout &lt;&lt; r1 &lt;&lt; r2 &lt;&lt; r3 &lt;&lt; std::endl;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; r1 &lt;&lt; " " &lt;&lt; r2 &lt;&lt; " " &lt;&lt; r3 &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 100
+// true false false</code></pre>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 식의 결과가 bool 로 나오는 모습</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>a 와 b 를 움직여, 각 식의 값이 true 와 false 중 하나로 바뀌는 것을 봅니다.</li>
+      <li>같은 값이 기본 출력에서는 1 과 0 으로, <code>boolalpha</code> 를 흘리면 글자로 나오는 것을 비교합니다.</li>
+      <li>a 를 0 으로 놓고, 정수 a 가 bool 로 바뀔 때 어떤 값이 되는지 찾습니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e1a">a 의 값</label><input type="range" id="e1a" min="0" max="9" step="1" value="7"><output id="e1ao"></output></div>
+  <div class="ctrl"><label for="e1b">b 의 값</label><input type="range" id="e1b" min="0" max="9" step="1" value="3"><output id="e1bo"></output></div>
+  <div class="tbwrap"><table class="route" id="tb1"></table></div>
+  <div class="read" id="r1"></div>
+  <p class="where">값은 0 부터 9 까지라 곱하거나 더해도 <code>int</code> 가 담을 수 있는 범위를 넘지 않습니다.</p>
+</div>
+
+<p><span class="chip">약속</span> 정수를 bool 에 담으면 0 은 <code>false</code>, 0 이 아닌 수는 모두 <code>true</code> 가 됩니다. 반대로 bool 을 정수 계산에 쓰면 <code>true</code> 는 1, <code>false</code> 는 0 으로 바뀝니다. 아래 프로그램에서 <code>bool x = 5;</code> 는 1 이고 <code>true + true</code> 는 2 입니다. <span class="chip">경험</span> 이 환경에서 bool 칸은 1 바이트입니다(0장의 크기표).</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    bool x = 5;
+    bool y = 0;
+    int z = true + true;
+    std::cout &lt;&lt; x &lt;&lt; " " &lt;&lt; y &lt;&lt; " " &lt;&lt; z &lt;&lt; " " &lt;&lt; sizeof(bool) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1 0 2 1</code></pre>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>참조자 — 같은 칸에 이름을 하나 더 붙입니다</h2>
+<div class="bridge">§1 의 bool 처럼 타입은 칸의 크기와 그 칸을 읽는 방식을 정합니다. 이번에는 방향이 다른 도구입니다. 새 칸을 만들지 않고, 이미 있는 칸에 이름만 하나 더 붙입니다. 파이썬에서 <code>b = a</code> 가 같은 리스트에 이름표를 하나 더 붙인 것과 닮았습니다(<a href="../../pylab/labs/0003-py02-collections.html#sec2">파이썬 2장 §2</a>).</div>
+<p>0장에서 메모리 칸에는 번호가 매겨져 있고 그림 속 <code>0x…a0</code> 같은 글자가 그 위치라고 했습니다. 이 칸의 번호를 <b class="term">주소</b>(address)라 합니다. C++ 에서 변수 <code>x</code> 의 주소는 <code>&amp;x</code> 로 얻습니다. 이제 문제입니다. <code>int x = 5;</code> 의 칸을 다른 이름으로도 부르고 싶다면 칸을 새로 만들지 않고 이름만 붙일 수 있을까요? 그것이 <b class="term">참조자</b>(reference)입니다. <code>int&amp; r = x;</code> 는 <code>x</code> 의 칸에 <code>r</code> 이라는 <b>다른 이름</b>을 붙이는 문장이고, 새 칸은 생기지 않습니다. 그래서 <code>r</code> 을 바꾸면 <code>x</code> 가 바뀝니다. 둘은 같은 칸이기 때문입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int x = 5;
+    int&amp; r = x;
+    r = 99;
+    std::cout &lt;&lt; x &lt;&lt; " " &lt;&lt; r &lt;&lt; " " &lt;&lt; (&amp;r == &amp;x) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 99 99 1</code></pre>
+<p>마지막 <code>(&amp;r == &amp;x)</code> 는 두 이름의 주소를 비교한 것이고 결과 1 은 참, 곧 <b>같은 칸</b>이라는 뜻입니다. 아래 화면에서 줄을 하나씩 실행해 보세요.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 별명에 값을 넣으면 본명이 바뀝니다</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>다음 ▸</b> 으로 2번째 줄을 실행했을 때 <b>새 칸이 생기는지</b> 봅니다. 그림의 점선 박스가 r 이고, 화살표는 r 이 어느 칸의 다른 이름인지를 가리킵니다.</li>
+      <li>3번째 줄에서 <code>x</code> 칸의 값이 바뀌는 것을 확인합니다. 다른 칸(<code>r</code> 의 값 칸)은 따로 없습니다.</li>
+      <li>값을 바꿔 보며, 마지막 출력의 두 수가 항상 같은지 확인합니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e2">r 에 넣을 값 (3번째 줄의 수)</label><input type="range" id="e2" min="1" max="99" step="1" value="99"><output id="e2o"></output></div>
+  <canvas id="c2" tabindex="0" aria-label="왼쪽에 참조자를 쓰는 C++ 코드 다섯 줄, 오른쪽에 main 의 호출 상자 안의 칸 x 와 그 칸의 다른 이름 r 을 가리키는 화살표, 아래쪽에 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p2b">◂ 이전</button>
+    <button type="button" id="p2n">다음 ▸</button>
+    <button type="button" id="p2z">⏮ 처음으로</button>
+    <button type="button" id="p2e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">호출 상자(그림의 큰 사각형)는 §3 에서 설명합니다. 참조자는 새 칸이 아니므로 크기(바이트)도 따로 적지 않고, 화살표는 「이 이름이 어느 칸을 가리키는가」를 보이기 위한 표시입니다. 주소는 칸이 놓이는 모양을 보이기 위한 상대 값입니다.</p>
+</div>
+
+<p><span class="chip">약속</span> 참조자에는 세 가지 규칙이 있습니다. 선언할 때 반드시 대상을 정해야 하고, 한 번 정하면 다른 칸의 이름이 될 수 없으며, 값을 읽고 쓸 때는 보통 변수처럼 이름만 씁니다. 두 번째 규칙은 §5 에서 실험으로 확인합니다. 그리고 <code>int&amp;</code> 의 <code>&amp;</code> 는 <code>&amp;x</code>(주소 꺼내기)의 <code>&amp;</code> 와 같은 기호지만 하는 일이 다릅니다. 둘을 §4 의 표에서 나란히 비교합니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>값 전달과 참조 전달 — 함수가 원본을 고칠 수 있는가</h2>
+<div class="bridge">§2 에서 이름 하나가 칸을 공유하는 것을 보았습니다. 이제 함수를 부를 때 인자를 넘기는 방법을 두 가지로 나눕니다.</div>
+<p>먼저 파이썬에서는 어땠는지 확인합니다. 파이썬의 함수에 값을 넘기면 함수의 이름표가 그 값에 붙습니다. 그래서 <code>swap(x, y)</code> 안에서 이름표를 서로 바꿔도 바깥의 <code>x</code>, <code>y</code> 는 그대로입니다. 반면 리스트의 안을 고치면(<code>append</code>) 같은 리스트를 가리키므로 바깥에서도 보입니다(<a href="../../pylab/labs/0004-py03-control-functions.html#sec4">파이썬 3장 §4</a>의 함수, <a href="../../pylab/labs/0003-py02-collections.html#sec2">2장 §2</a>의 별칭).</p>
+<pre class="shell"><code>$ python3 swap.py
+3 5
+[3, 1]</code></pre>
+<p><span class="chip">경험</span> 위 출력은 이 환경의 파이썬 3.11 로 얻은 것입니다. 첫 줄 <code>3 5</code> 는 <code>swap(x, y)</code> 뒤의 <code>x y</code>, 둘째 줄은 <code>add(L)</code>(<code>l.append(1)</code>) 뒤의 리스트, 셋째 줄은 함수 안에서 <code>l = [9]</code> 로 새 리스트를 대입한 뒤의 리스트입니다.</p>
+<p>왜 이런 결과가 나올까요. 파이썬은 함수가 받은 이름표 <code>a</code>, <code>b</code> 를 서로 바꿔 붙일 뿐이고 바깥의 <code>x</code>, <code>y</code> 이름표는 건드리지 않습니다. 리스트 <code>append</code> 가 바깥에서도 보이는 것은 <b>같은 리스트를 가리키는 이름표</b>가 함수에 넘어갔기 때문입니다. 반면 함수 안에서 <code>l = [9]</code> 로 이름표를 새 리스트로 옮기면 바깥은 그대로입니다. 결과가 같아 보여도 이유는 C++ 와 다릅니다. 이제 C++ 를 보겠습니다.</p>
+<p>C++ 는 어떨까요? 함수 안에는 <b class="term">호출 상자</b>(call frame)가 따로 생깁니다. 함수가 실행되는 동안 그 함수의 매개변수와 지역 변수 칸을 담는, 스택 위의 한 덩어리입니다. 함수가 끝나면 이 상자가 통째로 사라집니다. 그림에서는 <b>큰 사각형 하나가 호출 상자</b>이고 맨 위가 <code>main</code> 의 것입니다. 그러면 매개변수는 호출 상자 안에서 어떤 칸이 될까요? 이것이 두 방식의 차이입니다.</p>
+<ul>
+<li><b class="term">값 전달</b>(call by value): <code>void swap_v(int a, int b)</code>. 호출하는 순간 인자의 값이 <b>새 칸 a, b 에 복사</b>됩니다. 함수 안에서 a, b 를 바꿔도 바깥 칸은 그대로입니다.</li>
+<li><b class="term">참조 전달</b>(call by reference): <code>void swap_r(int&amp; a, int&amp; b)</code>. a, b 는 새 칸이 아니라 <b>인자 칸의 다른 이름</b>입니다. 함수 안에서 바꾸면 바깥 칸이 바뀝니다.</li>
+</ul>
+<pre><code>#include &lt;iostream&gt;
+
+void swap_v(int a, int b) {
+    int t = a;
+    a = b;
+    b = t;
+}
+
+int main() {
+    int x = 3, y = 5;
+    swap_v(x, y);
+    std::cout &lt;&lt; x &lt;&lt; " " &lt;&lt; y &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 3 5</code></pre>
+<pre><code>#include &lt;iostream&gt;
+
+void swap_r(int&amp; a, int&amp; b) {
+    int t = a;
+    a = b;
+    b = t;
+}
+
+int main() {
+    int x = 3, y = 5;
+    swap_r(x, y);
+    std::cout &lt;&lt; x &lt;&lt; " " &lt;&lt; y &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 5 3</code></pre>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 같은 swap, 전달 방식만 다르게</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>값 전달</b>로 두고 <b>다음 ▸</b> 으로 함수를 부르는 줄을 실행해, swap 의 호출 상자가 <code>main</code> 아래에 쌓이고 a, b 가 <b>새 칸에 복사</b>되는 것을 봅니다.</li>
+      <li>함수가 끝나 호출 상자가 사라진 뒤 x, y 가 어떻게 되었는지 봅니다.</li>
+      <li><b>참조 전달</b>로 바꿔, a 와 b 가 새 칸이 아니라 화살표로 x 와 y 를 가리키는 것과 결과가 어떻게 달라지는지 비교합니다.</li>
+    </ol></div>
+  <div class="args"><label>전달 방식 <select id="sM"><option value="v">값 전달 (int a, int b)</option><option value="r">참조 전달 (int&amp; a, int&amp; b)</option></select></label></div>
+  <div class="ctrl"><label for="e3x">x 의 처음 값</label><input type="range" id="e3x" min="1" max="9" step="1" value="3"><output id="e3xo"></output></div>
+  <div class="ctrl"><label for="e3y">y 의 처음 값</label><input type="range" id="e3y" min="1" max="9" step="1" value="5"><output id="e3yo"></output></div>
+  <canvas id="c3" tabindex="0" aria-label="왼쪽에 swap 함수와 main 의 C++ 코드 열한 줄, 오른쪽에 main 과 swap 의 호출 상자가 쌓이고 칸 x y a b t 가 그려지며 참조 전달에서는 화살표가 원래 칸을 가리키는 그림, 아래쪽에 출력 창"></canvas>
+  <div class="btns">
+    <button type="button" id="p3b">◂ 이전</button>
+    <button type="button" id="p3n">다음 ▸</button>
+    <button type="button" id="p3z">⏮ 처음으로</button>
+    <button type="button" id="p3e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r3"></div>
+  <p class="where">x 와 y 는 1 부터 9 까지라 이 장의 계산(복사와 바꾸기)이 <code>int</code> 범위를 넘을 일이 없습니다. 칸이 놓이는 주소는 상대 값입니다.</p>
+</div>
+
+<p>실험에서 확인한 것입니다. 값 전달에서는 <code>swap_v</code> 가 복사본 a, b 를 맞바꾸었지만 호출 상자가 사라지면서 바꾼 결과도 함께 사라졌고, x 와 y 는 그대로입니다. 참조 전달에서는 a 가 x 의 이름, b 가 y 의 이름이라 <code>t = a; a = b; b = t;</code> 가 곧바로 x 와 y 를 바꿉니다. 참조 전달은 복사 없이 원본의 다른 이름을 쓰므로 큰 데이터를 넘길 때도 느려지지 않습니다.</p>
+<p>파이썬의 <code>append</code> 에 가장 가까운 C++ 모습은 참조 전달이 아니라 <b>포인터를 값으로 넘기는 것</b>입니다(포인터는 §4 에서 정의합니다). 포인터 칸은 복사되지만 그 칸이 담은 주소는 같아서, 가리키는 칸을 고치면 바깥에서도 보입니다. 그러나 함수 안에서 포인터 칸 자체를 다른 주소로 바꿔도 바깥 포인터는 그대로입니다. 아래 프로그램의 마지막 수 1 은 <code>q</code> 가 여전히 <code>x</code> 의 주소를 담고 있다는 뜻(참)이고, 가운데 수 8 은 함수 안에서 바뀐 <code>p</code> 가 가리킨 <code>y</code> 의 값입니다. 파이썬에서 <code>l = [9]</code> 를 해도 바깥이 그대로인 것과 같은 모양입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+void inc(int* p) { *p = *p + 1; }
+int rebind(int* p, int* other) {
+    p = other;
+    return *p;
+}
+
+int main() {
+    int x = 3, y = 8;
+    int* q = &amp;x;
+    inc(q);
+    int seen = rebind(q, &amp;y);
+    std::cout &lt;&lt; x &lt;&lt; " " &lt;&lt; seen &lt;&lt; " " &lt;&lt; (q == &amp;x) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 4 8 1</code></pre>
+<p>그리고 파이썬의 리스트에 해당하는 <code>std::vector</code> 를 값으로 넘기면 어떻게 될까요? 칸 복사 규칙이 그대로 적용되어 <b>원소까지 통째로 복사</b>됩니다. 그래서 함수 안에서 <code>push_back</code> 해도 바깥 벡터는 그대로입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void add(std::vector&lt;int&gt; v) { v.push_back(1); }
+
+int main() {
+    std::vector&lt;int&gt; v = {3};
+    add(v);
+    std::cout &lt;&lt; v.size() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1</code></pre>
+<p>큰 벡터를 읽기만 하려는데 복사 비용을 치르는 것은 낭비입니다. 복사 없이 읽기만 하는 방법이 §5 의 const 참조입니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>포인터와 힙 — 필요한 만큼 빌리고 직접 돌려줍니다</h2>
+<div class="bridge">§3 의 호출 상자는 함수가 끝나면 사라졌습니다. 그러면 함수가 끝나도 남아야 하는 칸이나, 크기를 실행해 봐야 아는 칸은 어디에 둘까요? 이번 절은 그 답입니다.</div>
+<p>답은 <b class="term">힙</b>(heap)입니다. 0장에서 본 스택이 함수의 칸을 저절로 쌓고 치우는 곳이라면, 힙은 프로그램이 <b>필요할 때 직접 빌리고 다 쓰면 직접 돌려주는</b> 메모리 구역입니다. 빌리는 문장이 <code>new</code>, 돌려주는 문장이 <code>delete</code> 입니다. 그런데 <code>new</code> 로 빌린 칸에는 이름이 없습니다. 이름 대신 칸의 <b>주소</b>를 받아 두어야 하고, 주소를 담는 칸이 필요합니다.</p>
+<p>그 칸이 <b class="term">포인터</b>(pointer)입니다. <code>int* p</code> 는 「int 하나가 있는 칸의 주소를 담는 변수」입니다. <code>p</code> 가 담은 주소가 가리키는 칸을 읽고 쓰는 것을 <b class="term">역참조</b>(dereference)라 하고 <code>*p</code> 로 적습니다. 반대로 변수의 주소는 <code>&amp;x</code> 였습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int x = 5;
+    int* p = &amp;x;
+    *p = 9;
+    std::cout &lt;&lt; x &lt;&lt; " " &lt;&lt; *p &lt;&lt; " " &lt;&lt; (p == &amp;x) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 9 9 1</code></pre>
+<p>이제 <code>&amp;</code> 와 <code>*</code> 의 두 얼굴을 비교합니다. 같은 기호가 <b>선언 안</b>에서는 타입의 일부이고, <b>식 안</b>에서는 연산입니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>자리</th><th>기호</th><th class="l">뜻</th><th class="l">예</th></tr>
+<tr><td>선언 안</td><td><code>&amp;</code></td><td class="l">참조자 타입의 일부</td><td class="l"><code>int&amp; r = x;</code></td></tr>
+<tr><td>선언 안</td><td><code>*</code></td><td class="l">포인터 타입의 일부</td><td class="l"><code>int* p = &amp;x;</code></td></tr>
+<tr><td>식 안</td><td><code>&amp;</code> (앞에 붙임)</td><td class="l">주소 꺼내기</td><td class="l"><code>&amp;x</code></td></tr>
+<tr><td>식 안</td><td><code>*</code> (앞에 붙임)</td><td class="l">역참조(가리키는 칸 읽고 쓰기)</td><td class="l"><code>*p</code></td></tr>
+<tr><td>식 안</td><td><code>*</code> (양쪽에 값)</td><td class="l">곱셈</td><td class="l"><code>x * y</code></td></tr>
+</table></div>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int x = 6, y = 7;
+    int&amp; r = x;
+    int* p = &amp;x;
+    int a = *p;
+    int m = x * y;
+    std::cout &lt;&lt; r &lt;&lt; " " &lt;&lt; a &lt;&lt; " " &lt;&lt; m &lt;&lt; " " &lt;&lt; (p == &amp;x) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 6 6 42 1</code></pre>
+<p><span class="chip">경험</span> 이 환경에서 <code>sizeof(int*)</code> 는 8 입니다(0장의 크기표). 이제 힙에서 빌려 봅니다. <code>new</code> 는 모양에 따라 뜻이 다릅니다. <code>new int(5)</code> 의 <b>소괄호는 처음 값</b>이고 정수 하나를 5 로 채웁니다. <code>new int[3]</code> 의 <b>대괄호는 개수</b>이고 정수 세 개를 잇달아 빌립니다. 이 세 칸은 <b>값이 정해지지 않은 채</b>로 옵니다. 읽으면 <b class="term">정의되지 않은 동작</b>(undefined behavior)입니다. 언어가 결과를 약속하지 않는 동작이라는 뜻입니다. 컴파일은 되고 우연히 맞는 값이 나올 수도 있어서 시험 삼아 실행해 보는 것만으로는 잡지 못할 수 있습니다. 그래서 이 문서의 프로그램은 새니타이저를 켜고 돌리고, 정의되지 않은 동작의 값은 싣지 않습니다. 0 으로 채우고 싶으면 <code>new int[3]()</code> 처럼 빈 소괄호를 붙입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int* a = new int[3]();
+    std::cout &lt;&lt; a[0] &lt;&lt; a[1] &lt;&lt; a[2] &lt;&lt; std::endl;
+    delete[] a;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 000</code></pre>
+<p>다음 프로그램은 <code>new int[3]</code> 으로 정수 세 개 크기의 덩어리를 빌려 채우고 <code>delete[]</code> 로 돌려줍니다. 배열을 빌렸으면 <code>[]</code> 를 붙인 <code>delete[]</code> 로 돌려줍니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int* a = new int[3];
+    for (int i = 0; i &lt; 3; ++i) a[i] = i * i;
+    std::cout &lt;&lt; a[0] &lt;&lt; " " &lt;&lt; a[1] &lt;&lt; " " &lt;&lt; a[2] &lt;&lt; std::endl;
+    delete[] a;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 0 1 4</code></pre>
+<p>이 덩어리를 <b>돌려주지 않으면</b> 어떻게 될까요? 빌린 덩어리를 가리키는 포인터가 사라진 뒤에도 덩어리는 힙에 남아 아무도 쓰지 못하는 자리를 차지합니다. 이것이 <b class="term">메모리 누수</b>(memory leak)입니다. 반대로 돌려준 뒤에 그 칸을 읽거나 다시 돌려주면 정의되지 않은 동작입니다. 아래 실험으로 네 가지 상황을 비교합니다. 값 자리에 숫자를 쓰는 대신 도구의 보고를 싣습니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 힙의 칸을 빌리고 돌려주기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>정상</b>으로 두고 한 줄씩 실행해, 힙에 덩어리가 생기고 포인터 칸이 화살표로 가리키며, <code>delete</code> 로 덩어리가 돌려지는 것을 봅니다.</li>
+      <li><b>delete 를 빠뜨림</b>에서 <code>main</code> 이 끝난 뒤에도 힙의 덩어리가 남는 것을 찾습니다.</li>
+      <li><b>해제 뒤 사용</b>과 <b>두 번 delete</b>에서 값이 나오지 않고 도구의 보고만 나오는 까닭을 읽습니다.</li>
+    </ol></div>
+  <div class="args"><label>상황 <select id="sS"><option value="ok">정상 (new → 쓰기 → delete)</option><option value="leak">delete 를 빠뜨림</option><option value="uaf">해제 뒤 사용</option><option value="dd">두 번 delete</option></select></label></div>
+  <div class="ctrl"><label for="e4">힙 칸에 넣을 값</label><input type="range" id="e4" min="1" max="9" step="1" value="5"><output id="e4o"></output></div>
+  <canvas id="c4" tabindex="0" aria-label="왼쪽에 new 와 delete 를 쓰는 C++ 코드, 오른쪽에 스택의 포인터 칸 p 와 화살표가 가리키는 힙의 덩어리, 아래쪽에 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p4b">◂ 이전</button>
+    <button type="button" id="p4n">다음 ▸</button>
+    <button type="button" id="p4z">⏮ 처음으로</button>
+    <button type="button" id="p4e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">힙 칸의 값은 1 부터 9 까지라 계산이 <code>int</code> 범위를 넘지 않습니다. 주소(<code>0x…e0</code> 등)는 상대 값이고 실제 실행마다 다릅니다.</p>
+</div>
+
+<p><span class="chip">경험</span> 위에서 보인 보고는 이 환경에서 실제로 돌려 얻은 것입니다. 해제 뒤 사용은 <code>ERROR: AddressSanitizer: heap-use-after-free on address 0x… at pc 0x…</code>, 두 번 delete 는 <code>ERROR: AddressSanitizer: attempting double-free on 0x… in thread T0:</code> 로 시작합니다(주소는 실행마다 다릅니다). 누수는 이 환경(arm64 macOS)에서 새니타이저의 누수 검출(<code>detect_leaks</code>)이 지원되지 않아 macOS 의 <code>leaks</code> 도구를 썼고, 보고는 <code>1 leak for 16 total leaked bytes.</code> 였습니다. 4바이트를 빌렸는데 16이 나오는 것은 할당기가 잡는 최소 크기 때문입니다.</p>
+<pre class="shell"><code>$ clang++ -std=c++20 -Wall -Wextra leak.cpp -o leak
+$ leaks --atExit -- ./leak
+5
+...
+Process …: 1 leak for 16 total leaked bytes.</code></pre>
+<p>이름이 되풀이되어 헷갈리기 쉬운 것은 <b class="term">댕글링 포인터</b>(dangling pointer)입니다. <code>delete p;</code> 가 끝난 뒤에도 <code>p</code> 칸은 옛 주소를 그대로 담고 있습니다. 그림에서 해제된 덩어리를 점선 화살표가 가리키는 모양이고, 이 포인터를 읽거나 쓰거나 다시 delete 하면 위의 보고가 나옵니다. 그래서 <code>delete</code> 뒤에는 <code>p = nullptr;</code> 로 비워 두는 습관이 있습니다. 또 <code>new[]</code> 로 빌린 것을 <code>[]</code> 없는 <code>delete</code> 로 돌려주면 컴파일러가 경고합니다.</p>
+<pre class="err"><code>int* p = new int[3];
+delete p;
+// warning: 'delete' applied to a pointer that was allocated with 'new[]'; did you mean 'delete[]'? [-Wmismatched-new-delete]</code></pre>
+<p>왜 맞춰 써야 할까요? 배열은 원소 개수에 맞춰 정리해야 하는데, <code>delete</code> 는 한 개로 정리하려 하기 때문에 어긋납니다(규칙의 의도는 이렇게 이해하시면 됩니다). 그런데 이 환경에서 이 프로그램을 새니타이저로 그냥 돌리면 <b>아무 보고도 없이</b> 끝났습니다. 이 검사를 켜면(<code>ASAN_OPTIONS=alloc_dealloc_mismatch=1</code>) 첫 줄이 <code>ERROR: AddressSanitizer: alloc-dealloc-mismatch (operator new [] vs operator delete) on 0x…</code> 로 나왔습니다. 반대로 <code>new</code> 한 칸을 <code>delete[]</code> 로 돌려도 같은 종류의 보고가 나옵니다. 그래서 짝을 맞추는 것은 컴파일러 경고를 믿고 직접 지켜야 하는 약속입니다.</p>
+<h3>힙이 꼭 필요한 때</h3>
+<p>그런데 스택의 칸으로는 안 되고 힙이 있어야 하는 경우가 실제로 있을까요? 두 가지가 있습니다. 첫째, <b>함수가 끝난 뒤에도 남아야 하는 칸</b>입니다. 함수 안에서 <code>new</code> 한 칸은 호출 상자가 사라져도 남아서 그 주소를 돌려줄 수 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int* make(int v) { return new int(v); }
+
+int main() {
+    int* p = make(8);
+    std::cout &lt;&lt; *p &lt;&lt; std::endl;
+    delete p;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 8</code></pre>
+<p>반대로 함수 안의 <b>지역 변수</b>의 주소를 돌려주면 안 됩니다. 그 칸은 호출 상자와 함께 사라지기 때문입니다.</p>
+<pre class="err"><code>int* make(int v) {
+    int x = v;
+    return &amp;x;
+}
+// warning: address of stack memory associated with local variable 'x' returned [-Wreturn-stack-address]</code></pre>
+<p>둘째, <b>크기를 실행 중에야 아는 경우</b>입니다. 칸의 개수는 보통 코드에 적어 둔 상수여야 하는데, <code>new int[n]</code> 은 실행 중에 입력받은 <code>n</code> 으로 개수를 정할 수 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int n;
+    std::cin &gt;&gt; n;
+    int* a = new int[n];
+    for (int i = 0; i &lt; n; ++i) a[i] = i * 2;
+    std::cout &lt;&lt; a[n - 1] &lt;&lt; std::endl;
+    delete[] a;
+    return 0;
+}
+// 입력 5
+// 출력(Apple clang 21 · arm64 · libc++):
+// 8</code></pre>
+<p>다만 실무에서는 이 일을 <code>vector</code>(11장)와 스마트 포인터(14장)가 대신해 줍니다. 여기서 손으로 <code>new</code> 와 <code>delete</code> 를 쓰는 것은, 그 도구들 안에서 무슨 일이 일어나는지 보기 위해서입니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>const 참조 — 복사 없이, 바꾸지 않고 읽기</h2>
+<div class="bridge">§3 의 참조 전달은 복사를 피하지만 함수가 원본을 마음대로 바꿀 수 있습니다. 바꾸지 않고 읽기만 하려면 어떻게 할까요?</div>
+<p>참조자 앞에 <code>const</code> 를 붙인 <b class="term">const 참조</b>는 「읽기 전용으로 잠긴 별명」입니다. 값은 읽을 수 있지만 <code>r = 99;</code> 로 고치려 하면 컴파일러가 막습니다. 원본이 바뀌면 <code>r</code> 로 읽은 값도 따라 바뀝니다. 같은 칸이기 때문입니다.</p>
+<pre class="err"><code>int x = 5;
+const int&amp; r = x;
+r = 99;
+// error: cannot assign to variable 'r' with const-qualified type 'const int &amp;'</code></pre>
+<p>const 참조는 또 하나의 일을 합니다. 먼저 <b class="term">임시값</b>(temporary)이 무엇인지 정의합니다. 식을 계산하는 동안만 있는 이름 없는 값이고, 문장이 끝나면 사라집니다. <code>5</code>, <code>x + 1</code>, <code>"hello"</code> 에서 만들어진 <code>std::string</code> 이 그 예입니다. 그런데 임시값이 문장 끝에 사라진다면 그 값에 별명을 붙여 봐야 소용이 없습니다. 그래서 const 가 없는 참조는 임시값에 묶이지 않습니다. 곧 사라질 값을 고쳐 봐야 아무 데도 남지 않으므로 실수일 가능성이 크다고 보고 막는 것입니다(규칙의 의도로 이해하시면 됩니다). 반면 const 참조는 읽기만 하므로 묶을 수 있고, 묶이면 <b>그 참조가 사는 동안 임시값의 수명이 늘어납니다</b>.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main() {
+    const std::string&amp; s = std::string("hello") + "!";
+    std::cout &lt;&lt; s.size() &lt;&lt; " " &lt;&lt; s &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 6 hello!</code></pre>
+<p>큰 데이터를 함수에 넘길 때 복사하지 않으면서 원본도 지키려면 <code>const std::string&amp;</code> 를 씁니다. 아래 <code>show("hello")</code> 에서는 <code>"hello"</code>(문자 배열)로부터 <code>std::string</code> 임시값이 하나 만들어지고, 그 임시값에 const 참조 <code>s</code> 가 묶입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+void show(const std::string&amp; s) { std::cout &lt;&lt; s.size() &lt;&lt; std::endl; }
+
+int main() {
+    show("hello");
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 5</code></pre>
+<p>그러면 참조자는 늘 안전할까요? 아닙니다. 참조자는 비어 있는 상태가 없지만, 가리키는 칸이 사라질 수는 있습니다. 지역 변수의 참조를 돌려주면 호출 상자와 함께 사라진 칸의 이름을 들고 있게 됩니다. 이것도 댕글링이고, 「비어 있는 상태가 없다」가 「항상 안전하다」는 뜻은 아닙니다.</p>
+<pre class="err"><code>int&amp; bad() {
+    int x = 5;
+    return x;
+}
+// warning: reference to stack memory associated with local variable 'x' returned [-Wreturn-stack-address]</code></pre>
+<p>이 환경에서 이 함수를 불러 값을 읽는 프로그램을 새니타이저로 그냥 돌리면 <b>보고 없이</b> 끝났습니다. 정의되지 않은 동작이라 결과를 말할 수 없고, 시험 실행으로는 잡히지 않습니다. 이 검사를 켜면(<code>ASAN_OPTIONS=detect_stack_use_after_return=1</code>) 첫 줄이 <code>ERROR: AddressSanitizer: stack-use-after-return on address 0x… at pc 0x…</code> 로 나왔습니다.</p>
+<p>이제 §2 에서 미룬 질문을 풉니다. 참조자와 포인터는 비슷해 보이는데 무엇이 다를까요? 아래 실험에서 상황을 하나 골라 세 가지(참조자, const 참조, 포인터)를 나란히 비교합니다.</p>
+
+<div class="lab" id="L5">
+  <p class="labtitle">실험 5 · 같은 시도를 세 가지에 해 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「다른 변수로 다시 묶기」에서 참조자 쪽은 <b>다른 칸을 가리키게 되지 않고</b> 값이 복사되는 것을, 포인터 쪽은 가리키는 칸이 바뀌는 것을 비교합니다. x 와 y 를 움직이면 표의 값이 따라 움직이고, 움직이지 않는 값은 그 이유가 표에 적혀 있습니다.</li>
+      <li>「nullptr 로 만들기」와 「초기화 없이 선언」에서 어느 쪽이 컴파일 단계에서 막히는지 찾습니다.</li>
+      <li>「임시값에 묶기」에서 const 참조만 되는 것을 확인합니다.</li>
+    </ol></div>
+  <div class="libs" id="cmpBtns"></div>
+  <div class="ctrl"><label for="e5x">x 의 값 (「다시 묶기」에서 쓰임)</label><input type="range" id="e5x" min="1" max="9" step="1" value="1"><output id="e5xo"></output></div>
+  <div class="ctrl"><label for="e5y">y 의 값</label><input type="range" id="e5y" min="1" max="9" step="1" value="2"><output id="e5yo"></output></div>
+  <div class="tbwrap"><table class="route" id="tb5"></table></div>
+  <div class="read" id="r5"></div>
+  <p class="where">컴파일러 문구는 이 환경(Apple clang 21)에서 실제로 번역해 얻은 것이고, 「다시 묶기」의 값은 같은 규칙으로 계산한 것입니다. 값이 1 부터 9 까지라 넘침이 없습니다.</p>
+</div>
+
+<p>정리하면 참조자는 반드시 초기화하고 한 번 묶으면 바꿀 수 없으며 비어 있는 상태(nullptr)가 없습니다. 포인터는 다른 칸을 가리키도록 바꿀 수 있고 <code>nullptr</code>(어느 칸도 가리키지 않음)을 가질 수 있으며 힙의 덩어리를 다룰 수 있지만, 비어 있는 포인터를 역참조하는 실수와 돌려주지 않는 실수의 책임이 따릅니다. 원본을 바꿔야 하면 참조자, 바꾸지 않고 빠르게 읽기만 하면 const 참조, 가리키는 대상이 바뀌거나 없을 수 있으면 포인터를 씁니다. 비어 있는 포인터를 역참조하면 정의되지 않은 동작이고, 이 환경에서 새니타이저는 <code>runtime error: load of … pointer of type 'int'</code> 로 시작하는 보고를 냈습니다(빈 포인터를 읽었다는 뜻).</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>정리와 연습</h2>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">한 줄 정리</th><th class="l">상태</th></tr>
+<tr><td>bool</td><td class="l">참 거짓만 담는다. 정수에서는 0 이 false, 나머지가 true 이고 cout 은 1 과 0 으로 낸다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>참조자</td><td class="l">새 칸이 아니라 같은 칸의 다른 이름이다. 초기화가 필요하고 다시 묶지 못한다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>값·참조 전달</td><td class="l">값 전달은 복사본을 바꾸고, 참조 전달은 원본을 바꾼다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>new · delete</td><td class="l">힙의 칸을 빌리고 돌려준다. 빠뜨리면 누수, 돌려준 뒤 쓰면 정의되지 않은 동작이다.</td><td class="l"><span class="chip">약속</span> <span class="chip">경험</span></td></tr>
+<tr><td>const 참조</td><td class="l">복사 없이 읽기만 한다. 임시값에도 묶인다.</td><td class="l"><span class="chip">약속</span></td></tr>
+</table></div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> <code>swap_v(int a, int b)</code> 로 <code>x = 3, y = 5</code> 를 맞바꾸려 했습니다. 호출이 끝난 뒤 <code>x y</code> 는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 5 3</label>
+    <label><input type="radio" name="q1" value="1"> 3 5</label>
+    <label><input type="radio" name="q1" value="2"> 오류가 난다</label>
+    <label><input type="radio" name="q1" value="3"> 정해지지 않는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 2.</b> <code>int x = 5; int&amp; r = x; r = 20;</code> 뒤 <code>x</code> 칸의 값은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 5</label>
+    <label><input type="radio" name="q2" value="1"> 25</label>
+    <label><input type="radio" name="q2" value="2"> 20</label>
+    <label><input type="radio" name="q2" value="3"> 정해지지 않는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 3.</b> <code>int* p = new int(5); delete p; std::cout &lt;&lt; *p;</code> 의 결과를 어떻게 말해야 합니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 5 가 출력된다</label>
+    <label><input type="radio" name="q3" value="1"> 0 이 출력된다</label>
+    <label><input type="radio" name="q3" value="2"> 컴파일 오류가 난다</label>
+    <label><input type="radio" name="q3" value="3"> 정의되지 않은 동작이라 결과를 말할 수 없다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 4.</b> <code>int x = 1, y = 2; int&amp; r = x; r = y;</code> 뒤 <code>x</code> 의 값과, <code>r</code> 이 가리키는 칸은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> x 는 2 이고 r 은 여전히 x 의 별명이다</label>
+    <label><input type="radio" name="q4" value="1"> x 는 1 이고 r 이 y 의 별명이 된다</label>
+    <label><input type="radio" name="q4" value="2"> 컴파일 오류가 난다</label>
+    <label><input type="radio" name="q4" value="3"> x 와 y 가 같은 칸이 된다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<p>다음 3장은 구조체에서 클래스로 넘어가 데이터와 동작을 묶습니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp3_01">C++ 3장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0002-cpp01-io-overloading.html">← 이전 (1장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script>
+/* C++ 실험실 2 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+/* C++ 계산 규칙을 따르는 작은 계산기와 출력 서식 — 화면의 값은 모두 이 함수들이 계산합니다 */
+function fmtG(v){
+  if(v===0)return '0';
+  var e=Math.floor(Math.log10(Math.abs(v))),s;
+  if(e<-5||e>=6){s=v.toExponential(5).replace(/\.?0+e/,'e').replace(/e([+-])(\d)$/,'e$10$2');}
+  else{s=v.toPrecision(6);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');}
+  return s;}
+function cTrunc(v){return v<0?Math.ceil(v):Math.floor(v);}
+/* 식 계산: 정수·소수 리터럴, 이름, + - * ( ), 단항 -. 값은 {v, d}(d=true 면 double) 로 다룹니다 */
+function evalC(src,env){
+  var tk=src.match(/\d+\.\d+|\d+|[A-Za-z_]\w*|[-+*()]/g)||[],p=0;
+  var rest=src.replace(/\d+\.\d+|\d+|[A-Za-z_]\w*|[-+*()]|\s+/g,'');
+  if(rest)throw new Error('읽을 수 없는 글자 '+rest.charAt(0));
+  function peek(){return tk[p];}
+  function mk(a,b,v){return {v:v,d:a.d||b.d};}
+  function factor(){var t=tk[p++];
+    if(t===undefined)throw new Error('식이 끝났습니다');
+    if(t==='('){var r=expr();if(tk[p++]!==')')throw new Error('닫는 괄호가 없습니다');return r;}
+    if(t==='-'){var f=factor();return {v:-f.v,d:f.d};}
+    if(/^\d+\.\d+$/.test(t))return {v:parseFloat(t),d:true};
+    if(/^\d+$/.test(t))return {v:parseInt(t,10),d:false};
+    if(!(t in env))throw new Error("이름 '"+t+"' 이(가) 선언되지 않았습니다");
+    return env[t];}
+  function term(){var a=factor();
+    while(peek()==='*'){p++;var b=factor();a=mk(a,b,a.v*b.v);}
+    return a;}
+  function expr(){var a=term();
+    while(peek()==='+'||peek()==='-'){var o=tk[p++],b=term();a=mk(a,b,o==='+'?a.v+b.v:a.v-b.v);}
+    return a;}
+  var r=expr();
+  if(p<tk.length)throw new Error('식 끝에 남은 것이 있습니다');
+  return r;}
+
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function haddr(n){var h=n.toString(16);return '0x…'+(h.length<2?'0'+h:h);}
+
+/* ── 코드 추적 그림: 왼쪽 코드 · 오른쪽 메모리(스택 칸·벡터·보조 줄) · 아래 출력 창 ──
+   step = {line, cells:[{name,type,size,addr,val(null=아직 값 없음),hot}], vec:{name,items,hot}|null,
+           extras:[{lab,text,cut}], out:[줄], gone:true|false} */
+function drawTrace(id,code,steps,si,memTitle){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12;
+  var nc=0,hasVec=false,no=1,ne=0,maxVec=0;
+  steps.forEach(function(s){nc=Math.max(nc,(s.cells||[]).length);if(s.vec){hasVec=true;maxVec=Math.max(maxVec,s.vec.items.length);}no=Math.max(no,s.out.length);ne=Math.max(ne,(s.extras||[]).length);});
+  var codeH=34+code.length*lh,cellH=54;
+  var memH=30+nc*cellH+(hasVec?130:0)+(ne?ne*44+6:0)+10,termH=36+no*20;
+  var H=mob?(codeH+12+memH+8+termH+8):Math.max(codeH+16,memH+8+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.44),cx0=8,cy0=8;
+  var maxch0=0;code.forEach(function(l){maxch0=Math.max(maxch0,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch0+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.6),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(memTitle||'메모리 — 스택(main 의 칸)',vx,vy+14);
+  var cells=st.cells||[];
+  if(!cells.length&&!st.vec){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 만들어진 칸이 없습니다.',vx,vy+44);}
+  var unit=Math.max(8,Math.min(14,Math.floor((vw-60-70)/8)));
+  x.globalAlpha=st.gone?0.4:1;
+  cells.forEach(function(v,k){var ga=(st.gone&&!v.zone)?0.4:1;x.globalAlpha=ga;var ry=vy+26+k*cellH,hot=!!v.hot,bw=Math.max(34,v.size*unit),bx=vx+56,by=ry+4,bh=28,vfs=15;
+    if(v.val!==null){x.font='700 15px '+MONO;var vtw=x.measureText(String(v.val)).width;bw=Math.max(bw,Math.min(vtw+14,vw-56-70));while(vfs>11&&vtw*vfs/15>bw-8)vfs--;}
+    x.font='700 14px '+MONO;var nw=Math.max(40,x.measureText(v.name).width+18);
+    rrect(x,vx,by,Math.min(nw,52),bh,14);x.fillStyle=v.zone?C.b:(hot?C.d:C.tint);x.globalAlpha=(ga)*(hot?0.35:1);x.fill();x.globalAlpha=ga;
+    x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.4:1.2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(v.name,vx+Math.min(nw,52)/2,by+19);
+    if(v.val===null){x.setLineDash([4,3]);rrect(x,bx,by,bw,bh,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='13px '+MONO;x.fillText('?',bx+bw/2,by+19);}
+    else{rrect(x,bx,by,bw,bh,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=(ga)*(hot?0.4:1);x.fill();x.globalAlpha=ga;
+      x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.fillStyle=C.ink;x.font='700 '+vfs+'px '+MONO;x.textAlign='center';x.fillText(String(v.val),bx+bw/2,by+19);}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText(v.type+' · '+v.size+'바이트'+(v.zone?' · 정적 영역(스택 밖)':''),bx,by+bh+13);
+    x.textAlign='right';x.font='11px '+MONO;x.fillText(haddr(v.addr),vx+vw,by+19);x.textAlign='left';});
+  var vy2=vy+26+nc*cellH;
+  if(st.vec){var vv=st.vec,items=vv.items,n=items.length,vbh=28,vby=vy2+16,bx2=vx+56,avail=vx+vw-bx2,bw2=Math.min(avail,150),fa=st.gone?0.4:1;
+    x.font='700 14px '+MONO;var nw2=Math.max(40,x.measureText(vv.name).width+18);
+    rrect(x,vx,vby,Math.min(nw2,52),vbh,14);x.fillStyle=vv.hot?C.d:C.tint;x.globalAlpha=fa*(vv.hot?0.35:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.rule;x.lineWidth=vv.hot?2.4:1.2;x.stroke();x.fillStyle=C.ink;x.textAlign='center';x.fillText(vv.name,vx+Math.min(nw2,52)/2,vby+19);
+    rrect(x,bx2,vby,bw2,vbh,6);x.fillStyle=vv.hot?C.d:C.card;x.globalAlpha=fa*(vv.hot?0.4:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=vv.hot?2.4:1.4;x.stroke();x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('관리 칸 (스택)',bx2+bw2/2-8,vby+19);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText((vv.type||'vector<int>')+' · '+(vv.size||24)+'바이트',bx2,vby+vbh+13);
+    var hy=vby+vbh+44;
+    x.font='700 12px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText('힙',vx+2,hy+19);
+    if(!n){rrect(x,bx2,hy,Math.min(avail,200),vbh,6);x.setLineDash([4,3]);x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=1.4;x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('아직 힙 덩어리 없음 (원소 0개)',bx2+Math.min(avail,200)/2,hy+19);}
+    else{var cw=Math.max(24,Math.min(44,Math.floor(avail/Math.max(n,1))));
+      x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.6;var axp=bx2+bw2-14;x.beginPath();x.moveTo(axp,vby+vbh+2);x.lineTo(axp,hy-14);x.stroke();
+      x.beginPath();x.moveTo(axp-4,hy-19);x.lineTo(axp+4,hy-19);x.lineTo(axp,hy-12);x.closePath();x.fill();
+      items.forEach(function(e,j){var last=(j===n-1&&vv.hot);rrect(x,bx2+j*cw,hy,cw-2,vbh,5);x.fillStyle=last?C.d:C.card;x.globalAlpha=fa*(last?0.4:1);x.fill();x.globalAlpha=fa;
+        x.strokeStyle=last?C.accent:C.ax;x.lineWidth=last?2.4:1.2;x.stroke();
+        x.fillStyle=C.ink;x.font='700 '+(cw<30?11:13)+'px '+MONO;x.textAlign='center';x.fillText(String(e),bx2+j*cw+(cw-2)/2,hy+19);
+        x.fillStyle=C.soft;x.font='11px '+MONO;x.fillText(String(j),bx2+j*cw+(cw-2)/2,hy-4);});}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText('원소 '+n+'개 · '+(vv.note||''),bx2,hy+vbh+14);
+    vy2+=130;}
+  x.globalAlpha=1;
+  var ey=vy2+(hasVec&&!st.vec?130:0);
+  (st.extras||[]).forEach(function(e,k){var yy=ey+k*44;
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(e.lab,vx,yy+12);
+    rrect(x,vx,yy+16,vw,24,6);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+    x.font='600 13px '+MONO;var t=e.text,cut=e.cut||0,tx=vx+10;
+    var a=t.slice(0,cut),b=t.slice(cut);
+    x.fillStyle=C.soft;x.fillText(a,tx,yy+33);var wa=x.measureText(a).width;
+    if(a){x.strokeStyle=C.soft;x.lineWidth=1;x.beginPath();x.moveTo(tx,yy+30);x.lineTo(tx+wa,yy+30);x.stroke();}
+    x.fillStyle=C.ink;x.fillText(b,tx+wa,yy+33);});
+  var tx2=vx,tyy=vy+memH-4,tw2=vw;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+
+/* ── 호출 상자·힙·참조 화살표를 그리는 메모리 그림 ──
+   step = {line, frames:[{fn, cells:[{name,type,val(null='?'),addr,hot,kind:'ref'|'ptr'|undefined,to:'프레임번호:이름',ptr:힙id|'null',dead}]}],
+           heap:[{id,addr,items,hot,freed,leak}], out:[], gone} */
+function drawMem(id,code,steps,si,title){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12,cellH=40,fhH=24,fgap=8;
+  var maxFr=0,maxCells=0,maxHeap=0,no=1;
+  steps.forEach(function(s){var n=0;(s.frames||[]).forEach(function(f){n+=f.cells.length;});maxFr=Math.max(maxFr,(s.frames||[]).length);maxCells=Math.max(maxCells,n);maxHeap=Math.max(maxHeap,(s.heap||[]).length);no=Math.max(no,s.out.length);});
+  var hasHeap=maxHeap>0;
+  var stackH=26+maxFr*(fhH+fgap+6)+maxCells*cellH,heapH=hasHeap?26+maxHeap*62:0;
+  var codeH=34+code.length*lh,termH=36+no*20;
+  var memH=mob?(stackH+(hasHeap?heapH+6:0)+10+termH):(Math.max(stackH,heapH)+10+termH);
+  var H=mob?(codeH+12+memH+16):Math.max(codeH+16,memH+16);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.42),cx0=8,cy0=8;
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.55),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  var sw=(hasHeap&&!mob)?Math.floor(vw*0.56):vw,hx=(hasHeap&&!mob)?vx+sw+14:vx,hy0=mob?vy+stackH+6:vy;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(title||'메모리',vx,vy+14);
+  var pos={},frames=st.frames||[],ga=st.gone?0.4:1,yy=vy+22,fw=sw-(mob?52:58);
+  frames.forEach(function(f,fi){
+    var fh=fhH+f.cells.length*cellH+6;
+    x.globalAlpha=ga;rrect(x,vx,yy,fw,fh,9);x.fillStyle=C.card;x.fill();x.strokeStyle=C.rule;x.lineWidth=1.2;x.stroke();
+    x.fillStyle=C.soft;x.font='700 11px '+FONT;x.textAlign='left';x.fillText(f.fn+'  ·  호출 상자',vx+10,yy+16);
+    f.cells.forEach(function(q,k){
+      var cy=yy+fhH+k*cellH,hot=!!q.hot;
+      x.font='700 13px '+MONO;var nw=Math.max(36,x.measureText(q.name).width+16);
+      rrect(x,vx+8,cy+4,nw,26,13);x.fillStyle=hot?C.d:C.tint;x.globalAlpha=ga*(hot?0.4:1);x.fill();x.globalAlpha=ga;x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.2:1.1;x.stroke();
+      x.fillStyle=C.ink;x.textAlign='center';x.fillText(q.name,vx+8+nw/2,cy+22);
+      var bx=vx+8+nw+8,bw=Math.min(fw-(bx-vx)-70,92);if(bw<56)bw=56;
+      if(q.kind==='ref'){
+        x.setLineDash([4,3]);rrect(x,bx,cy+4,bw,26,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();x.setLineDash([]);
+        x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('별명 → '+q.refName,bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17,ref:true,to:q.to};
+      }else if(q.val===null){
+        x.setLineDash([4,3]);rrect(x,bx,cy+4,bw,26,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();x.setLineDash([]);
+        x.fillStyle=C.soft;x.font='13px '+MONO;x.textAlign='center';x.fillText('?',bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17};
+      }else{
+        rrect(x,bx,cy+4,bw,26,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=ga*(hot?0.4:1);x.fill();x.globalAlpha=ga;x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();
+        x.fillStyle=C.ink;var vs=String(q.val),vf=q.kind==='ptr'?12:14;x.font='700 '+vf+'px '+MONO;while(vf>11&&x.measureText(vs).width>bw-8){vf--;x.font='700 '+vf+'px '+MONO;}x.textAlign='center';x.fillText(vs,bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17,ptr:q.ptr,dead:q.dead};
+      }
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='right';x.fillText(q.addr?haddr(q.addr):'',vx+fw-6,cy+22);
+    });
+    yy+=fh+fgap;
+  });
+  x.globalAlpha=1;
+  // 힙
+  var hpos={},heap=st.heap||[];
+  if(hasHeap){
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText('힙',hx,hy0+14);
+    heap.forEach(function(b,k){
+      var by=hy0+22+k*62,n=b.items.length,iw=Math.max(34,Math.min(46,Math.floor((vx+vw-hx-16)/Math.max(n,1)))),bw2=n*iw+12;
+      var dead=!!b.freed,al=dead?0.5:1;x.globalAlpha=al;
+      rrect(x,hx,by,bw2,52,8);x.fillStyle=C.card;x.fill();
+      if(dead||b.leak)x.setLineDash([5,3]);x.strokeStyle=b.leak?C.bad:(b.hot?C.accent:C.ax);x.lineWidth=b.hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='left';x.fillText(haddr(b.addr)+(dead?'  돌려줌':(b.leak?'  누수':'')),hx+6,by+13);
+      b.items.forEach(function(v,j){var ix=hx+6+j*iw;rrect(x,ix,by+20,iw-3,26,5);x.fillStyle=b.hot?C.d:C.tint;x.globalAlpha=al*(b.hot?0.4:1);x.fill();x.globalAlpha=al;x.strokeStyle=C.ax;x.lineWidth=1.1;x.stroke();
+        x.fillStyle=C.ink;x.font='700 13px '+MONO;x.textAlign='center';x.fillText(String(v),ix+(iw-3)/2,by+38);});
+      hpos[b.id]={x:hx,y:by+26,tx:hx+bw2/2,ty:by,dead:dead};
+      x.globalAlpha=1;
+    });
+  }
+  function arrow(x1,y1,x2,y2,col,dash){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.8;if(dash)x.setLineDash([5,3]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([]);
+    var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();x.restore();}
+  Object.keys(pos).forEach(function(k){var p=pos[k];
+    if(p.ref&&pos[p.to]){var t=pos[p.to];x.save();x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.8;x.globalAlpha=ga;
+      var ox=Math.max(p.x,t.x)+30;x.beginPath();x.moveTo(p.x,p.y);x.bezierCurveTo(ox,p.y,ox,t.y,t.x+2,t.y);x.stroke();
+      x.beginPath();x.moveTo(t.x+2,t.y);x.lineTo(t.x+11,t.y-5);x.lineTo(t.x+11,t.y+5);x.closePath();x.fill();x.restore();}
+    else if(p.ptr&&hpos[p.ptr]){var h=hpos[p.ptr];x.globalAlpha=ga;if(mob)arrow(p.x,p.y,h.tx,h.ty-1,h.dead?C.bad:C.accent,h.dead);else arrow(p.x,p.y,h.x-1,h.y,h.dead?C.bad:C.accent,h.dead);x.globalAlpha=1;}
+  });
+  var tx2=vx,tyy=vy+memH-termH-2,tw2=vw;
+  if(mob)tyy=vy+stackH+(hasHeap?heapH+6:0)+10;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+function wireSteps(S,ids,cid,draw){
+  function go(v){S.si=Math.max(0,Math.min(S.steps.length-1,v));draw();}
+  $(ids[0]).addEventListener('click',function(){go(S.si-1);});
+  $(ids[1]).addEventListener('click',function(){go(S.si+1);});
+  $(ids[2]).addEventListener('click',function(){go(0);});
+  $(ids[3]).addEventListener('click',function(){go(S.steps.length-1);});
+  $(cid).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(S.si+1);e.preventDefault();}else if(e.key==='ArrowLeft'){go(S.si-1);e.preventDefault();}});
+}
+function setBtns(S,ids){var n=S.steps.length-1;$(ids[0]).disabled=S.si<=0;$(ids[2]).disabled=S.si<=0;$(ids[1]).disabled=S.si>=n;$(ids[3]).disabled=S.si>=n;}
+function stepRow(S,st){var n=S.steps.length-1;return '<div class="row"><span>실행 단계 <b>'+S.si+' / '+n+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div><div class="row"><span>'+esc(st.say)+'</span></div>';}
+function ovRow(st){return st.ov?'<div class="row"><span><b class="bd">'+esc(st.ovLab||'도구의 보고')+'</b> '+esc(st.ov)+'</span></div>':'';}
+function fr(fn,cells){return {fn:fn,cells:cells};}
+function cellOf(S,fi,name){var r=null;(S.frames||[]).forEach(function(f,i){if(i===fi)f.cells.forEach(function(q){if(q.name===name)r=q;});});return r;}
+
+/* ── 실험 1 : bool ── */
+function L1draw(){
+  var a=val('e1a'),b=val('e1b');out('e1ao',String(a));out('e1bo',String(b));
+  var rows=[['a &gt; b',a>b],['a == b',a===b],['(a &gt; b) &amp;&amp; (b &gt; 5)',a>b&&b>5],['a || b',a!==0||b!==0],['!a',a===0],['bool 칸에 a 를 담기 (bool x = a;)',a!==0]];
+  var h='<tr><th class="l">식</th><th>값(bool)</th><th>기본 cout</th><th>boolalpha 뒤</th></tr>';
+  rows.forEach(function(r){h+='<tr><td class="l"><code>'+r[0]+'</code></td><td><b>'+(r[1]?'true':'false')+'</b></td><td><code>'+(r[1]?1:0)+'</code></td><td><code>'+(r[1]?'true':'false')+'</code></td></tr>';});
+  $('tb1').innerHTML=h;
+  rd('r1','<div class="row"><span>a = <b>'+a+'</b>, b = <b>'+b+'</b></span><span>true + true = <b>'+(1+1)+'</b></span></div>'
+    +'<div class="row"><span>a 가 0 이면 bool 로 바뀐 값은 false, 0 이 아니면 true 입니다. 지금은 <b>'+(a!==0?'true':'false')+'</b></span></div>');
+}
+['e1a','e1b'].forEach(function(id){$(id).addEventListener('input',L1draw);});
+
+/* ── 실험 2 : 참조자 = 같은 칸의 다른 이름 ── */
+var S2={si:0,steps:[],code:['int x = 5;','int& r = x;','r = V;','std::cout << x << " " << r << std::endl;','return 0;']};
+function run2(v){
+  var steps=[],outl=[];
+  function snap(line,x,hasR,hotName,say,gone){var cells=[{name:'x',type:'int',val:String(x),addr:0xa0,hot:hotName==='x'}];
+    if(hasR)cells.push({name:'r',type:'int&',kind:'ref',refName:'x',to:'0:x',hot:hotName==='r'});
+    steps.push({line:line,frames:gone?[]:[fr('main',cells)],heap:[],out:outl.slice(),say:say,gone:gone});}
+  steps.push({line:0,frames:[],heap:[],out:[],say:'아직 한 줄도 실행하지 않았습니다.',gone:false});
+  snap(1,5,false,'x','int 칸 x(4바이트)를 만들고 5 를 넣었습니다.');
+  snap(2,5,true,'r','int& r = x; 는 새 칸을 만들지 않습니다. x 칸에 r 이라는 다른 이름을 붙였습니다. 그림의 점선 박스가 r 이고 화살표가 x 칸을 가리킵니다.');
+  snap(3,v,true,'x','r 에 '+v+' 을 넣었습니다. r 은 x 칸의 다른 이름이라 x 칸의 값이 '+v+' 로 바뀝니다.');
+  outl.push(v+' '+v);
+  snap(4,v,true,null,'x 와 r 은 같은 칸이라 같은 값 '+v+' 을 읽어 "'+v+' '+v+'" 를 출력 창에 내보냈습니다.');
+  snap(5,v,false,null,'main 이 끝났습니다. 호출 상자와 x 칸이 사라집니다.',true);
+  return steps;}
+function reset2(keep){var v=val('e2');S2.code[2]='r = '+v+';';S2.steps=run2(v);if(!keep)S2.si=0;if(S2.si>S2.steps.length-1)S2.si=S2.steps.length-1;}
+function L2draw(){out('e2o',String(val('e2')));drawMem('c2',S2.code,S2.steps,S2.si,'메모리 — 스택');var st=S2.steps[S2.si];
+  var cx=st.frames[0]&&st.frames[0].cells.filter(function(q){return q.name==='x';})[0];
+  rd('r2',stepRow(S2,st)+'<div class="row"><span>x 칸 <b>'+(cx?cx.val:'(없음)')+'</b></span><span>칸의 개수 <b>'+(st.frames[0]?st.frames[0].cells.filter(function(q){return q.kind!=='ref';}).length:0)+'</b>개 (r 은 칸이 아닙니다)</span></div>');
+  setBtns(S2,['p2b','p2n','p2z','p2e']);}
+$('e2').addEventListener('input',function(){reset2(true);L2draw();});
+wireSteps(S2,['p2b','p2n','p2z','p2e'],'c2',L2draw);reset2();
+
+/* ── 실험 3 : 값 전달 vs 참조 전달 swap ── */
+var S3={si:0,steps:[],code:[]};
+function run3(mode,x0,y0){
+  var ref=mode==='r',steps=[],outl=[];
+  var code=['void swap('+(ref?'int& a, int& b':'int a, int b')+') {','    int t = a;','    a = b;','    b = t;','}','int main() {','    int x = '+x0+', y = '+y0+';','    swap(x, y);','    std::cout << x << " " << y << std::endl;','    return 0;','}'];
+  var X=x0,Y=y0,A,B,T=null;
+  function frames(withSwap,hot){
+    var f=[fr('main',[{name:'x',type:'int',val:String(X),addr:0xa0,hot:hot==='x'},{name:'y',type:'int',val:String(Y),addr:0xa4,hot:hot==='y'}])];
+    if(withSwap){
+      var cs=[];
+      if(ref){cs.push({name:'a',type:'int&',kind:'ref',refName:'x',to:'0:x',hot:hot==='a'});cs.push({name:'b',type:'int&',kind:'ref',refName:'y',to:'0:y',hot:hot==='b'});}
+      else{cs.push({name:'a',type:'int',val:String(A),addr:0xb0,hot:hot==='a'});cs.push({name:'b',type:'int',val:String(B),addr:0xb4,hot:hot==='b'});}
+      cs.push({name:'t',type:'int',val:T===null?null:String(T),addr:0xb8,hot:hot==='t'});
+      f.push(fr('swap',cs));}
+    return f;}
+  function snap(line,withSwap,hot,say,gone){steps.push({line:line,frames:gone?[]:frames(withSwap,hot),heap:[],out:outl.slice(),say:say,gone:!!gone});}
+  steps.push({line:0,frames:[],heap:[],out:[],say:'아직 한 줄도 실행하지 않았습니다.',gone:false});
+  snap(7,false,'x','main 의 호출 상자에 x, y 칸을 만들고 '+x0+' 과 '+y0+' 을 넣었습니다.');
+  A=X;B=Y;
+  snap(8,true,'a',ref?'swap 을 부릅니다. swap 의 호출 상자가 main 아래에 쌓이지만 a, b 는 새 칸이 아니라 x, y 칸의 다른 이름입니다(화살표). t 칸은 새로 생겨 아직 값이 없습니다.':'swap 을 부릅니다. swap 의 호출 상자가 main 아래에 쌓이고, a, b 는 새 칸에 x, y 의 값 '+X+', '+Y+' 이 복사됩니다. t 칸은 아직 값이 없습니다.');
+  T=ref?X:A;
+  snap(2,true,'t','int t = a; 는 a 의 값 '+T+' 을 t 칸에 넣습니다.');
+  if(ref){X=Y;}else{A=B;}
+  snap(3,true,ref?'x':'a',ref?'a = b; 는 b(= y 칸)의 값 '+Y+' 을 a(= x 칸)에 넣습니다. x 칸이 바뀌었습니다.':'a = b; 는 b 칸의 값 '+B+' 을 a 칸에 넣습니다. 복사본 a 만 바뀌고 x 는 그대로입니다.');
+  if(ref){Y=T;}else{B=T;}
+  snap(4,true,ref?'y':'b',ref?'b = t; 는 t 의 값 '+T+' 을 b(= y 칸)에 넣습니다. y 칸이 바뀌었습니다.':'b = t; 는 t 의 값 '+T+' 을 b 칸에 넣습니다. 복사본 b 만 바뀝니다.');
+  snap(5,true,null,'swap 이 끝났습니다. swap 의 호출 상자가 통째로 사라집니다.'+(ref?' 바뀐 값은 x, y 칸에 남아 있습니다.':' 복사본에서 한 일도 함께 사라졌고 x, y 는 처음 그대로입니다.'));
+  steps[steps.length-1].frames=frames(false,null);
+  outl.push(X+' '+Y);
+  snap(9,false,null,'x 와 y 의 값 '+X+' 과 '+Y+' 을 출력 창에 내보냈습니다.');
+  snap(10,false,null,'main 이 끝났습니다. 호출 상자가 사라집니다.',true);
+  steps.expected=ref?[y0,x0]:[x0,y0];steps.code=code;return steps;}
+function reset3(keep){var m=$('sM').value,x0=val('e3x'),y0=val('e3y');S3.steps=run3(m,x0,y0);S3.code=S3.steps.code;if(!keep)S3.si=0;if(S3.si>S3.steps.length-1)S3.si=S3.steps.length-1;}
+function L3draw(){out('e3xo',String(val('e3x')));out('e3yo',String(val('e3y')));drawMem('c3',S3.code,S3.steps,S3.si,'메모리 — 스택(호출 상자)');var st=S3.steps[S3.si];
+  var mainF=st.frames[0],cx=mainF&&mainF.cells[0],cy=mainF&&mainF.cells[1];
+  rd('r3',stepRow(S3,st)+'<div class="row"><span>x 칸 <b>'+(cx?cx.val:'(없음)')+'</b> · y 칸 <b>'+(cy?cy.val:'(없음)')+'</b></span><span>호출 상자 <b>'+st.frames.length+'</b>개</span></div>'
+    +(S3.si===S3.steps.length-1?'<div class="row"><span>끝났을 때 x y = <b>'+S3.steps.expected.join(' ')+'</b> '+(($('sM').value==='r')?'(맞바뀜)':'(그대로)')+'</span></div>':''));
+  setBtns(S3,['p3b','p3n','p3z','p3e']);}
+['e3x','e3y'].forEach(function(id){$(id).addEventListener('input',function(){reset3(true);L3draw();});});
+$('sM').addEventListener('change',function(){reset3();L3draw();});
+wireSteps(S3,['p3b','p3n','p3z','p3e'],'c3',L3draw);reset3();
+
+/* ── 실험 4 : new / delete ── */
+var S4={si:0,steps:[],code:[]};
+var REP={uaf:{lab:'새니타이저 보고(이 환경 실제 출력 첫 줄)',t:'ERROR: AddressSanitizer: heap-use-after-free on address 0x… at pc 0x…'},
+  dd:{lab:'새니타이저 보고(이 환경 실제 출력 첫 줄)',t:'ERROR: AddressSanitizer: attempting double-free on 0x… in thread T0:'},
+  leak:{lab:'leaks 도구 보고(이 환경 실제 출력)',t:'Process …: 1 leak for 16 total leaked bytes.'}};
+function run4(mode,v){
+  var steps=[],outl=[],P='0x…e0',HADDR=0xe0;
+  var code={ok:['int* p = new int('+v+');','std::cout << *p << std::endl;','delete p;','return 0;'],
+    leak:['int* p = new int('+v+');','std::cout << *p << std::endl;','return 0;'],
+    uaf:['int* p = new int('+v+');','delete p;','std::cout << *p << std::endl;','return 0;'],
+    dd:['int* p = new int('+v+');','delete p;','delete p;','return 0;']}[mode];
+  var heap=[];
+  function fm(val,hot,dead){return [fr('main',[{name:'p',type:'int*',kind:'ptr',val:val===null?null:P,ptr:val===null?undefined:'h1',addr:0xa0,hot:hot,dead:dead}])];}
+  function snap(line,withP,hot,say,o){steps.push({line:line,frames:withP?fm(withP==='?'?null:P,hot,false):[],heap:heap.map(function(b){return {id:b.id,addr:b.addr,items:b.items,hot:b.hot,freed:b.freed,leak:b.leak};}),out:outl.slice(),say:say,gone:false,ov:o&&o.t,ovLab:o&&o.lab});}
+  steps.push({line:0,frames:[],heap:[],out:[],say:'아직 한 줄도 실행하지 않았습니다. 스택에도 힙에도 칸이 없습니다.',gone:false});
+  heap=[{id:'h1',addr:HADDR,items:[v],hot:true,freed:false,leak:false}];
+  snap(1,true,true,'new int('+v+') 가 힙에서 int 하나 크기의 칸을 빌려 '+v+' 로 채우고 그 주소를 돌려줍니다. 스택의 포인터 칸 p(8바이트)가 그 주소를 담고, 화살표가 힙의 칸을 가리킵니다.');
+  heap[0].hot=false;
+  if(mode==='ok'){
+    outl.push(String(v));snap(2,true,false,'*p 는 p 가 가리키는 힙 칸의 값 '+v+' 입니다. 출력 창에 내보냈습니다.');
+    heap[0].freed=true;snap(3,true,false,'delete p; 는 그 힙 칸을 돌려줍니다. p 칸은 옛 주소를 그대로 담고 있어 점선 화살표가 돌려준 칸을 가리킵니다(댕글링 포인터).');
+    steps.push({line:4,frames:[],heap:heap.map(function(b){return {id:b.id,addr:b.addr,items:b.items,hot:false,freed:true,leak:false};}),out:outl.slice(),say:'main 이 끝났습니다. 스택의 p 칸이 사라지고, 힙의 칸은 이미 돌려주었으므로 남은 것이 없습니다.',gone:true});
+  }else if(mode==='leak'){
+    outl.push(String(v));snap(2,true,false,'*p 는 힙 칸의 값 '+v+' 입니다. 출력 창에 내보냈습니다.');
+    heap[0].leak=true;
+    steps.push({line:3,frames:[],heap:heap.map(function(b){return {id:b.id,addr:b.addr,items:b.items,hot:false,freed:false,leak:true};}),out:outl.slice(),say:'main 이 끝나면서 스택의 p 칸이 사라졌습니다. 그런데 delete 를 하지 않아 힙의 칸은 돌려지지 않은 채 남았고, 가리키는 포인터도 없어 아무도 쓰지 못합니다. 이것이 누수입니다.',gone:true,ov:REP.leak.t,ovLab:REP.leak.lab});
+  }else if(mode==='uaf'){
+    heap[0].freed=true;snap(2,true,false,'delete p; 로 힙 칸을 돌려주었습니다. p 칸은 옛 주소를 그대로 담고 있습니다.');
+    snap(3,true,true,'돌려준 칸을 *p 로 읽는 것은 정의되지 않은 동작입니다. 결과 값이 정해져 있지 않으므로 이 화면은 값을 싣지 않고, 새니타이저의 보고만 보입니다.',REP.uaf);
+  }else{
+    heap[0].freed=true;snap(2,true,false,'delete p; 로 힙 칸을 돌려주었습니다. p 칸은 옛 주소를 그대로 담고 있습니다.');
+    snap(3,true,true,'같은 주소를 한 번 더 delete 하는 것은 정의되지 않은 동작입니다. 이 화면은 결과를 싣지 않고, 새니타이저의 보고만 보입니다.',REP.dd);
+  }
+  steps.code=code;return steps;}
+function reset4(keep){S4.steps=run4($('sS').value,val('e4'));S4.code=S4.steps.code;if(!keep)S4.si=0;if(S4.si>S4.steps.length-1)S4.si=S4.steps.length-1;}
+function L4draw(){out('e4o',String(val('e4')));drawMem('c4',S4.code,S4.steps,S4.si,'메모리 — 스택과 힙');var st=S4.steps[S4.si];
+  var hb=st.heap[0];
+  rd('r4',stepRow(S4,st)+ovRow(st)+'<div class="row"><span>힙의 칸 <b>'+(hb?(hb.freed?'돌려줌':(hb.leak?'남아 있음(누수)':'빌려 둠')):'(없음)')+'</b></span><span>출력 창: '+(st.out.length?'<b>'+esc(st.out[st.out.length-1])+'</b>':'(비어 있음)')+'</span></div>');
+  setBtns(S4,['p4b','p4n','p4z','p4e']);}
+$('e4').addEventListener('input',function(){reset4(true);L4draw();});
+$('sS').addEventListener('change',function(){reset4();L4draw();});
+wireSteps(S4,['p4b','p4n','p4z','p4e'],'c4',L4draw);reset4();
+
+/* ── 실험 5 : 참조자 · const 참조 · 포인터 ── */
+var CMP=[
+ {nm:'초기화 없이 선언',rows:[['int& r;','err',"error: declaration of reference variable 'r' requires an initializer"],['const int& r;','err',"error: declaration of reference variable 'r' requires an initializer"],['int* p;','warn',"warning: unused variable 'p' [-Wunused-variable] — 번역은 되고, 값이 정해지지 않은 칸이 생깁니다"]]},
+ {nm:'다른 변수로 다시 묶기',calc:true},
+ {nm:'nullptr 로 만들기',rows:[['int& r = nullptr;','err',"error: non-const lvalue reference to type 'int' cannot bind to a temporary of type 'std::nullptr_t'"],['const int& r = nullptr;','err',"error: reference to type 'const int' could not bind to an rvalue of type 'std::nullptr_t'"],['int* p = nullptr;','ok','번역됩니다. (p == nullptr) 는 참(1)입니다. 이 p 를 역참조(*p)하면 정의되지 않은 동작이고, 새니타이저는 빈 포인터를 읽었다는 runtime error 를 보고했습니다']]},
+ {nm:'임시값(5)에 묶기',rows:[['int& r = 5;','err',"error: non-const lvalue reference to type 'int' cannot bind to a temporary of type 'int'"],['const int& r = 5;','ok','번역됩니다. r 을 출력하면 5 입니다']  ,['int* p = &5;','err',"error: cannot take the address of an rvalue of type 'int'"]]}
+];
+var CSEL=1;
+(function(){var h='';CMP.forEach(function(c,i){h+='<button type="button" data-i="'+i+'">'+esc(c.nm)+'</button>';});$('cmpBtns').innerHTML=h;
+  Array.prototype.forEach.call($('cmpBtns').querySelectorAll('button'),function(b){b.addEventListener('click',function(){CSEL=+b.getAttribute('data-i');L5draw();});});})();
+function L5draw(){
+  var x0=val('e5x'),y0=val('e5y');out('e5xo',String(x0));out('e5yo',String(y0));
+  Array.prototype.forEach.call($('cmpBtns').querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===CSEL);b.setAttribute('aria-pressed',i===CSEL?'true':'false');});
+  var c=CMP[CSEL],h='<tr><th class="l">시도(코드)</th><th>결과</th><th class="l">설명</th></tr>';
+  if(c.calc){
+    // 실제 프로그램과 같은 규칙으로 계산: 참조자 줄은 x 를 y 값으로 덮고, 그다음 y 를 따로 바꾼다
+    var y1=y0%9+1;
+    var rx=y0,ry=y0,rr=y0;
+    var qx=y0,qy=y1,qr=y0;
+    var px=x0,py=9,pp=9;
+    h+='<tr><td class="l"><code>int x = '+x0+', y = '+y0+';  int&amp; r = x;  r = y;</code></td><td>번역됨</td><td class="l">x = <b>'+rx+'</b>, y = <b>'+ry+'</b>, r = <b>'+rr+'</b>. <code>r = y;</code> 는 r 을 y 의 이름으로 바꾸는 것이 아니라 <b>r 이 가리키는 칸(x)에 y 의 값을 복사</b>하는 문장이어서 세 수가 같아집니다. x 의 처음 값 '+x0+' 은 덮여서 사라집니다.</td></tr>';
+    h+='<tr><td class="l"><code>… r = y;  y = '+y1+';</code></td><td>번역됨</td><td class="l">x = <b>'+qx+'</b>, y = <b>'+qy+'</b>, r = <b>'+qr+'</b>. y 를 따로 바꿔도 x 와 r 은 그대로입니다. r 은 y 가 아니라 x 칸의 이름이기 때문입니다. (바꾸는 값 '+y1+' 은 y 와 달라지도록 y 의 처음 값에서 정한 수입니다.)</td></tr>';
+    h+='<tr><td class="l"><code>const int&amp; r = x;  r = y;</code></td><td class="no">오류</td><td class="l"><code>error: cannot assign to variable \'r\' with const-qualified type \'const int &amp;\'</code> (값과 무관하게 막힙니다)</td></tr>';
+    h+='<tr><td class="l"><code>int x = '+x0+', y = '+y0+';  int* p = &amp;x;  p = &amp;y;  *p = 9;</code></td><td>번역됨</td><td class="l">x = <b>'+px+'</b>, y = <b>'+py+'</b>, *p = <b>'+pp+'</b>. p 가 y 를 가리키도록 <b>바뀌었고</b>, 그 칸에 9 를 넣었습니다. x 는 처음 값 그대로이고, 9 는 코드에 적힌 수라서 슬라이더와 상관없이 고정입니다.</td></tr>';
+    rd('r5','<div class="row"><span>x = <b>'+x0+'</b>, y = <b>'+y0+'</b>으로 시작했습니다.</span></div><div class="row"><span>참조자는 한 번 묶인 칸의 이름으로 남고(첫 줄 결과의 x 와 r 이 같음 '+ok(rx===rr)+', y 를 바꾼 뒤에도 r 은 x 와 같음 '+ok(qr===qx&&qr!==qy)+'), 포인터는 가리키는 칸이 바뀝니다(y 가 9 로 바뀜 '+ok(py===9)+').</span></div>');
+  }else{
+    c.rows.forEach(function(r){h+='<tr><td class="l"><code>'+esc(r[0])+'</code></td><td class="'+(r[1]==='err'?'no':'')+'">'+(r[1]==='err'?'오류':(r[1]==='warn'?'경고':'번역됨'))+'</td><td class="l">'+esc(r[2])+'</td></tr>';});
+    var errs=c.rows.filter(function(r){return r[1]==='err';}).length;
+    rd('r5','<div class="row"><span>세 시도 중 컴파일 단계에서 막힌 것 <b>'+errs+'</b>개</span><span>번역이 되는 것 <b>'+(c.rows.length-errs)+'</b>개</span></div>');
+  }
+  $('tb5').innerHTML=h;
+}
+['e5x','e5y'].forEach(function(id){$(id).addEventListener('input',L5draw);});
+
+/* ── 용어 수 ── */
+out('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* ── 연습 ── */
+(function(){
+  var s3=run3('v',3,5),sf=s3[s3.length-1];var fx=s3[s3.length-3].frames[0].cells;
+  rd('s1','값 전달에서 <code>a</code>, <code>b</code> 는 <code>x</code>, <code>y</code> 와 <b>다른 칸</b>입니다. 맞바꾼 것은 복사본이고, 호출 상자가 사라지면 함께 사라집니다. 그래서 <code>x y</code> 는 <b>'+s3.expected.join(' ')+'</b> 그대로입니다. 실험 3 에서 값 전달로 끝까지 실행하면 같은 결과가 나옵니다.');
+  var s2=run2(20);
+  rd('s2','<code>r</code> 는 <code>x</code> 칸의 다른 이름이라 <code>r = 20;</code> 이 곧 <code>x</code> 칸에 20 을 넣는 일입니다. <code>x</code> 칸은 <b>'+s2[3].frames[0].cells[0].val+'</b> 입니다.');
+  rd('s3','돌려준 칸을 읽는 것은 정의되지 않은 동작입니다. 5 가 남아 있을 수도 있고 다른 값이 있을 수도 있고 프로그램이 멈출 수도 있어 <b>결과를 말할 수 없습니다</b>. 이 환경의 새니타이저는 <code>'+esc(REP.uaf.t)+'</code> 로 보고했습니다.');
+  rd('s4','<code>r = y;</code> 는 r 을 y 의 이름으로 바꾸는 문장이 아니라 <b>r 이 가리키는 칸(x)에 y 의 값을 넣는</b> 문장입니다. 따라서 <code>x</code> 는 <b>'+2+'</b> 이고 <code>r</code> 은 여전히 <code>x</code> 의 별명입니다. 실험 5 의 「다시 묶기」에서 x 와 y 를 1, 2 로 두면 확인됩니다.');
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+})();
+
+function drawAll(){L1draw();L2draw();L3draw();L4draw();L5draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

@@ -5,7 +5,17 @@
   "title": "bool — 참과 거짓",
   "narr": "C에서는 참/거짓을 int로 흉내 냈습니다 — 0이면 거짓, 그 밖은 참. C++은 아예 bool이라는 자료형과 true·false 키워드를 갖췄습니다. 값은 딱 두 가지이며, 비교 연산(&gt;, ==)과 논리 연산(&amp;&amp;, ||, !)의 결과가 모두 bool입니다. 화면에서는 세 식을 하나씩 평가한 뒤, 그 값을 cout 으로 찍어 1 로 나오는지 true 로 나오는지 봅니다.",
   "more": "내부적으로 true=1, false=0(1바이트)입니다. 그래서 <code>cout &lt;&lt; r1;</code> 은 true 를 1 로 찍고, <code>std::boolalpha</code> 를 스트림에 끼우면 1/0 대신 true/false 로 출력됩니다(한 번 끼우면 그 뒤 출력에도 계속 적용됩니다).",
-  "more_en": "C++ has a real bool type with true/false. Comparisons and logical operators yield bool. std::boolalpha prints true/false instead of 1/0."
+  "more_en": "C++ has a real bool type with true/false. Comparisons and logical operators yield bool. std::boolalpha prints true/false instead of 1/0.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0003-cpp02-references-heap.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "참조자·new/delete·const 참조",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp2_02": {
   "ch": "C++ 제2장 · 기초",
@@ -13,7 +23,17 @@
   "title": "참조자 — 변수의 별명",
   "narr": "<code>int&amp; ref = x;</code> 는 새 변수를 만드는 게 아닙니다. x가 사는 바로 그 메모리에 ref라는 두 번째 이름표를 붙이는 것 — 본명과 별명이 한 사람을 가리키는 것과 같습니다. 그래서 ref를 99로 바꾸면 x도 99가 됩니다. 둘은 다른 변수가 아니라 같은 변수니까요. 마지막 단계에서 x 를 출력하면 99 가 찍힙니다.",
   "more": "참조자는 선언할 때 반드시 대상을 정해야 하고, 한 번 정하면 다른 것을 가리킬 수 없으며, * 같은 역참조 기호 없이 그냥 이름처럼 씁니다.",
-  "more_en": "int& ref = x binds a second name to x's memory. Change ref and you change x — they are the same variable. Must be initialized, never rebound."
+  "more_en": "int& ref = x binds a second name to x's memory. Change ref and you change x — they are the same variable. Must be initialized, never rebound.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0003-cpp02-references-heap.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "참조자·new/delete·const 참조",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp2_03": {
   "ch": "C++ 제2장 · 기초",
@@ -21,7 +41,17 @@
   "title": "참조자와 함수 (call-by-reference)",
   "narr": "함수에 값을 그냥 넘기면(call-by-value) 사본이 복사되어, 함수 안에서 아무리 바꿔도 원본은 그대로입니다. 매개변수를 <code>int&amp; a</code>로 선언하면 a는 넘어온 인자 x의 별명이 되어, 함수 안의 a를 고치는 순간 밖의 x가 고쳐집니다. 그래서 두 변수를 맞바꾸는 swap이 가능해집니다. 화면에서는 호출 → 본문의 세 줄 → 끝 → main 으로 돌아오기까지 한 줄씩 따라가며 x, y, 그리고 swap 안의 지역변수 t 가 어떻게 변하는지 봅니다.",
   "more": "C에서는 swap(int* a, int* b) 로 주소를 넘기고 *a 로 역참조했지만, 참조자는 * 없이 지역 변수처럼 자연스럽게 원본을 다룹니다.",
-  "more_en": "Declare a parameter int& to pass by reference — the function edits the caller's variable directly. That is how swap works, without pointers or *."
+  "more_en": "Declare a parameter int& to pass by reference — the function edits the caller's variable directly. That is how swap works, without pointers or *.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0003-cpp02-references-heap.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "참조자·new/delete·const 참조",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp2_04": {
   "ch": "C++ 제2장 · 기초",
@@ -29,7 +59,17 @@
   "title": "new · delete — 힙 동적 할당",
   "narr": "<b>포인터</b>는 메모리 주소를 담는 변수입니다. <code>int* p</code> 는 'int 하나가 있는 곳의 주소를 담는 변수'이고, <code>*p</code>(역참조)는 그 주소에 있는 값입니다. 메모리는 크게 둘로 나눠 생각합니다 — <b>스택</b>은 함수가 끝나면 자동으로 사라지는 지역 변수의 자리, <b>힙</b>은 프로그래머가 직접 빌리고(new) 직접 돌려주는(delete) 자리입니다. 크기를 실행 중에야 아는 데이터는 힙에서 빌려 와야 하죠. <code>new int(5)</code>는 힙에 int 상자 하나를 만들고 5로 채운 뒤 그 주소를 포인터 p에 건네줍니다. *p로 그 값을 읽고요. 다 쓰면 <code>delete p;</code> 로 반드시 돌려줘야 합니다.",
   "more": "배열은 <code>new int[n]</code> 으로 연속 할당하고, 반드시 <code>delete[]</code> 로 [] 를 붙여 반납합니다. new[] 로 얻은 것을 [] 없는 delete 로 지우는 것은 정의되지 않은 동작(undefined behavior)이라, 누수가 날 수도 있고 프로그램이 이상하게 동작할 수도 있습니다. 또 new 로 얻고 delete 를 하지 않으면 메모리 누수가 생깁니다. 반납된 메모리가 곧바로 운영체제로 돌아가는 것은 아니고 보통 메모리 관리자에게 돌아가 다시 쓰입니다. 화면의 0x… 주소는 설명을 위한 예시값이며 실행할 때마다 달라집니다. C의 malloc/free 를 대신하는, 타입을 아는 할당입니다.",
-  "more_en": "new grabs heap memory (typed), returning a pointer; delete gives it back. Arrays: new int[n] / delete[]. Mismatched pairs leak memory."
+  "more_en": "new grabs heap memory (typed), returning a pointer; delete gives it back. Arrays: new int[n] / delete[]. Mismatched pairs leak memory.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0003-cpp02-references-heap.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "참조자·new/delete·const 참조",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp2_05": {
   "ch": "C++ 제2장 · 기초",
@@ -37,6 +77,16 @@
   "title": "const 참조 · 참조 vs 포인터",
   "narr": "<code>const int&amp; r = x;</code> 는 x의 별명이되 '읽기 전용'으로 잠긴 별명입니다. r로 값을 볼 수는 있어도 <code>r = 99</code>처럼 고치려 하면 컴파일러가 막습니다. 함수에 큰 객체를 넘길 때, 값으로 넘기면 통째로 복사돼 느리고 보통 참조는 원본 훼손 위험이 있는데, const 참조는 복사 없이(빠르게) 그리고 원본을 못 바꾸게(안전하게) — 두 마리 토끼를 잡습니다. 화면에서는 읽기와 쓰기를 따로 보고, <code>print(const string&amp;)</code> 로 문자열을 넘기는 경우까지 이어서 봅니다.",
   "more": "참조는 반드시 초기화하고 재지정할 수 없으며 null이 없는 반면, 포인터는 재지정·nullptr·동적 할당(new)까지 다루는 대신 관리 책임이 큽니다. 원본을 바꿔야 하면 참조 &, 안 바꾸고 빠르게 읽으면 const 참조, 재지정·동적할당이면 포인터를 씁니다. 한 가지 더: const 참조는 <code>\"hello\"</code> 같은 임시값도 받아 주지만, 보통 참조(<code>string&amp;</code>)는 받지 못해 컴파일 오류가 납니다.",
-  "more_en": "const int& is a read-only alias: read yes, write no. It passes big objects with no copy and no risk. References are fixed and non-null; pointers are flexible but need care."
+  "more_en": "const int& is a read-only alias: read yes, write no. It passes big objects with no copy and no risk. References are fixed and non-null; pointers are flexible but need care.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0003-cpp02-references-heap.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "참조자·new/delete·const 참조",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  }
 }

@@ -11,5 +11,9 @@ window.ADP_LABS = [
   { no:'0002', href:'labs/0002-cpp01-io-overloading.html', part:'C++', type:'기초', order:'1장',
     title:'입출력·오버로딩·기본 인자·inline·이름공간 — 컴파일러가 고르고 채우고 찾습니다', sub:'1장 · cout·cin · 함수 오버로딩 · 기본 인자 · 매크로와 inline · namespace',
     desc:'cin 이 값을 읽는 과정, 같은 이름의 함수 중 컴파일러가 하나를 고르는 규칙, 기본 인자가 채워지는 때, 매크로의 함정과 inline, 이름공간이 이름 충돌을 막는 방법을 직접 바꿔 가며 확인합니다',
+    done:true },
+  { no:'0003', href:'labs/0003-cpp02-references-heap.html', part:'C++', type:'기초', order:'2장',
+    title:'참조자와 힙 — 같은 칸에 이름을 하나 더 붙이고, 빌린 칸을 돌려줍니다', sub:'2장 · bool · 참조자 · new/delete · const 참조',
+    desc:'같은 칸의 다른 이름인 참조자, 값 전달과 참조 전달(swap), 힙에서 빌리고 돌려주는 new/delete, const 참조와 참조자·포인터 비교를 코드 한 줄씩 따라갑니다',
     done:true }
 ];
