@@ -63,5 +63,9 @@ window.ADP_LABS = [
   { no:'0015', href:'labs/0015-cpp14-smart-pointers.html', part:'C++', type:'안전', order:'14장',
     title:'스마트 포인터 — 자원을 객체에 묶고, 주인이 하나인지 여럿인지로 가릅니다', sub:'14장 · RAII · unique_ptr 이동 · shared_ptr 강한 수·약한 수 · weak_ptr 과 순환 참조 · new 를 쓰지 않는 규칙 · pimpl · make_shared · deleter',
     desc:'RAII 를 파일까지 넓히고, unique_ptr 의 이동과 소유 넘기기, shared_ptr 의 제어 블록과 use_count, 순환 참조와 weak_ptr·lock, 13장 생성자 누수의 unique_ptr 멤버 수리와 소유 시그니처, pimpl, make_shared 의 할당 횟수, 기억하는 타입과 가상 소멸자, 커스텀 deleter 와 정렬을 실제 번역 결과로 따라갑니다',
+    done:true },
+  { no:'0016', href:'labs/0016-cpp15-modern.html', part:'C++', type:'모던', order:'15장',
+    title:'모던 C++ — 타입은 컴파일러가 채우고, 값은 복사하지 않고 넘깁니다', sub:'15장 · auto·decltype · 범위 기반 for·구조적 바인딩 · nullptr·enum class·constexpr · 값 범주와 이동 · 5의 법칙 · 보편 참조·완벽 전달 · this 캡처 · consteval',
+    desc:'auto 추론 규칙과 decltype(auto) 의 괄호, 범위 기반 for 와 구조적 바인딩, nullptr·enum class·constexpr, 값 범주와 이동 생성자·이동 대입, 반환할 때의 복사 생략과 이동, 5의 법칙과 0의 법칙, 보편 참조와 참조 접힘, std::forward 의 실체, 람다 this 캡처 함정, consteval 을 실제 번역·실행 결과로 따라갑니다',
     done:true }
 ];
