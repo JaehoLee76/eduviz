@@ -1,7 +1,7 @@
 # SESSION_HANDOFF — 지금 손 위치 한 장
 
 - **언제**: 2026-12-12 오후
-- **무엇을 하던 중**: C++ 트랙 문서형 전환 착수. 변환 기준 `_content/C++/_teach/CONVERSION_TEMPLATE_CPP.md` 작성. cpplab/ 배선 + 0~2장 완료(토론 각 8 전부 보강)·배포. (파이썬 0~16장은 완료·배포, e7d66ea)
+- **무엇을 하던 중**: C++ 트랙 문서형 전환 착수. 변환 기준 `_content/C++/_teach/CONVERSION_TEMPLATE_CPP.md` 작성. cpplab/ 배선 + 0~3장 완료(토론 각 8 전부 보강)·배포. (파이썬 0~16장은 완료·배포, e7d66ea)
 - **정확한 위치**: cpplab/labs/0001-cpp00-intro.html · 0002-cpp01-io-overloading.html. 제작 브리프 = 스크래치패드 177861582527/scratchpad/cppbuild_brief.md(세션 임시).
-- **다음 한 걸음**: 3장(구조체→클래스·접근제어·캡슐화) 제작 → 토론 → 배포, 이후 장마다 같은 순서.
+- **다음 한 걸음**: 4장(생성자·소멸자·이니셜라이저·this·객체 배열) 제작 → 토론 → 배포, 이후 장마다 같은 순서.
 - **열린 질문**: physlab 재생 「안움직임」 결함(주로 모바일) — 따로 조사할 거리.

@@ -15,5 +15,9 @@ window.ADP_LABS = [
   { no:'0003', href:'labs/0003-cpp02-references-heap.html', part:'C++', type:'기초', order:'2장',
     title:'참조자와 힙 — 같은 칸에 이름을 하나 더 붙이고, 빌린 칸을 돌려줍니다', sub:'2장 · bool · 참조자 · new/delete · const 참조',
     desc:'같은 칸의 다른 이름인 참조자, 값 전달과 참조 전달(swap), 힙에서 빌리고 돌려주는 new/delete, const 참조와 참조자·포인터 비교를 코드 한 줄씩 따라갑니다',
+    done:true },
+  { no:'0004', href:'labs/0004-cpp03-classes-encapsulation.html', part:'C++', type:'기초', order:'3장',
+    title:'구조체에서 클래스로 — 데이터와 함수를 한 덩어리로 묶고, 문을 달아 지킵니다', sub:'3장 · 구조체 · 클래스 · 접근 제어 · 캡슐화',
+    desc:'구조체와 클래스, 객체의 메모리 모양과 패딩, 멤버함수와 점 연산자, private 와 public 접근 제어, 규칙을 검사하는 함수로 값을 지키는 캡슐화를 코드 한 줄씩 따라갑니다',
     done:true }
 ];
