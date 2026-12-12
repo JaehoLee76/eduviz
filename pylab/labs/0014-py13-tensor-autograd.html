@@ -203,7 +203,7 @@ canvas{background:#fff}
 
 <div class="card">
   <b>이 장 안내.</b> 읽는 순서, 슬라이더와 버튼 쓰는 법, 새 용어 표시, 연습 문제 푸는 법은 <a href="./0001-py00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 이 장의 코드 추적 화면(실험 1, 3, 5)은 왼쪽 코드를 한 줄씩 실행할 때마다 오른쪽에서 값과 그림이 어떻게 달라지는지 보여 줍니다. 새 용어는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다. 이 장의 출력은 파이썬 3.11, NumPy 2.4, PyTorch 2.11 에서 돌린 것입니다. 장치(GPU)에 관한 출력은 애플 칩이 든 맥에서 돌린 것이어서 컴퓨터마다 다릅니다.<br>
-  <b>학습 동선.</b> 앞 편은 <a href="./0013-py12-preprocess-validation.html">12장</a>(전처리·교차검증)이고, 이 장 다음은 <a href="../../python.html#scene=py14_01">14장</a>(nn.Module 과 학습 루프)입니다. 6장의 <a href="./0007-py06-numpy.html">NumPy 배열</a>(모양, <code>reshape</code>, 브로드캐스팅), 7장의 <a href="./0008-py07-linear-algebra.html#sec1">행렬곱</a>, 10장의 <a href="./0011-py10-sklearn-regression.html">키·몸무게 24명 직선</a>과 평균제곱오차를 알고 계시면 충분합니다. 기울기가 왜 곱해져 거슬러 오는지를 손으로 푼 설명은 <a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec1">인공지능 7장 §1</a>·<a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec2">§2</a>에, 걸음 크기는 <a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec6">§6</a>에 있습니다. 이 장에서는 그 풀이를 코드로 돌리는 쪽만 다룹니다.
+  <b>학습 동선.</b> 앞 편은 <a href="./0013-py12-preprocess-validation.html">12장</a>(전처리·교차검증)이고, 이 장 다음은 <a href="./0015-py14-nn-module-dataloader.html">14장</a>(nn.Module 과 학습 루프)입니다. 6장의 <a href="./0007-py06-numpy.html">NumPy 배열</a>(모양, <code>reshape</code>, 브로드캐스팅), 7장의 <a href="./0008-py07-linear-algebra.html#sec1">행렬곱</a>, 10장의 <a href="./0011-py10-sklearn-regression.html">키·몸무게 24명 직선</a>과 평균제곱오차를 알고 계시면 충분합니다. 기울기가 왜 곱해져 거슬러 오는지를 손으로 푼 설명은 <a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec1">인공지능 7장 §1</a>·<a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec2">§2</a>에, 걸음 크기는 <a href="../../ailab/labs/0008-ai07-backprop-optimization.html#sec6">§6</a>에 있습니다. 이 장에서는 그 풀이를 코드로 돌리는 쪽만 다룹니다.
 </div>
 
 <h3>이 장의 길</h3>
@@ -695,7 +695,7 @@ for epoch in range(8):
 <tr><td class="l">300걸음 뒤 계수가 10장의 값과 소수 넷째 자리까지 같다</td><td><span class="chip">계산 결과</span></td><td class="l">키−평균, 학습률 0.02(§4). 절편은 걸음이 더 필요하다</td></tr>
 <tr><td class="l"><code>zero_grad</code> 가 없으면 손실이 내려갔다 올라간다</td><td><span class="chip">계산 결과</span></td><td class="l">이 자료·이 학습률에서의 값(§5)</td></tr>
 </table></div>
-<p>이 장이 다음 장으로 넘기는 것은 이렇습니다. 직선 한 개의 계수 둘을 고치는 일이 전부였습니다. 14장에서는 계수가 수만 개인 층을 <code>nn.Module</code> 이 묶어 주고, 자료를 조금씩 나눠 넣는 학습 루프가 같은 네 줄을 되풀이합니다. 14장은 <a href="../../python.html#scene=py14_01">여기</a>에서 시작합니다.</p>
+<p>이 장이 다음 장으로 넘기는 것은 이렇습니다. 직선 한 개의 계수 둘을 고치는 일이 전부였습니다. 14장에서는 계수가 수만 개인 층을 <code>nn.Module</code> 이 묶어 주고, 자료를 조금씩 나눠 넣는 학습 루프가 같은 네 줄을 되풀이합니다. 14장은 <a href="./0015-py14-nn-module-dataloader.html">여기</a>에서 시작합니다.</p>
 
 <h3>내 표에 쓰기</h3>
 <p>내일 엑셀에서 불러온 표(8장의 DataFrame)의 숫자 열로 이 장을 쓰려면 어떻게 할까요? 열의 크기가 150 대가 아니라 0.001 대여도, 열이 여럿이어도 같은 순서로 하면 됩니다. <b>1) 열을 표준화합니다</b>(평균을 빼고 표준편차로 나눕니다. 12장의 <code>StandardScaler</code> 와 같은 일입니다). 표준화는 열의 크기와 상관없이 모든 열을 평균 0, 표준편차 1 로 만들기 때문에, 모든 방향의 곡률이 비슷해지고 걸음의 상한이 1 근처에 놓입니다(§4 표의 셋째 줄). 열이 여럿이고 서로 엮이면 가장 가파른 곳이 더 가팔라져 상한이 1 아래로 내려가는 것이 정해져 있으므로 <b>2) 걸음은 0.01~0.1 근처에서 시작합니다.</b> <b>3) 처음 몇 걸음의 손실을 찍어 봅니다.</b> 걸음마다 손실이 커지면 폭발한 것이니 걸음을 10분의 1 로 줄이고, 줄기는 하는데 너무 천천히 줄면 두 배씩 키워 가며 폭발하는 쪽으로 넘지 않는 가장 큰 값을 찾습니다. 폭발인지 느린 것인지는 손실이 걸음마다 커지는지 줄어드는지로 가려집니다.</p>
@@ -733,7 +733,7 @@ print(round(2 / torch.linalg.eigvalsh(2 * Zb.T @ Zb / len(y)).max().item(), 4))<
 <div id="exlist"></div>
 </section>
 
-<nav class="labnav bot"><a class="ghost" href="./0013-py12-preprocess-validation.html">← 이전 (12장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="../../python.html#scene=py14_01">다음 (14장) →</a></nav>
+<nav class="labnav bot"><a class="ghost" href="./0013-py12-preprocess-validation.html">← 이전 (12장)</a><a class="ghost" href="../index.html">홈으로</a><a class="ghost" href="./0015-py14-nn-module-dataloader.html">다음 (14장) →</a></nav>
 
 </main>
 <script>
