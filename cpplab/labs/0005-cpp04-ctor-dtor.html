@@ -1,0 +1,1190 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>생성자와 소멸자 — 객체가 태어나는 순간과 사라지는 순간을 코드가 맡습니다 · 4장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="객체가 만들어질 때 불리는 생성자, 사라질 때 불리는 소멸자와 수명, 객체 배열의 생성과 역순 소멸, 이니셜라이저 리스트와 초기화 순서의 함정, this 와 메서드 연쇄를 호출 기록으로 따라가는 C++ 4장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 4장 · 생성자·소멸자·this</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 4장</p>
+  <h1>생성자와 소멸자 — 객체가 태어나는 순간과 사라지는 순간을 코드가 맡습니다</h1>
+  <p class="goal">2장에서 손으로 <code>delete</code> 를 빠뜨리면 칸이 새는 것을 보았습니다. 그렇다면 객체가 사라지는 순간에 정리하는 일을 객체 스스로 하게 만들 수는 없을까요? 이 장은 객체가 만들어질 때 불리는 <b>생성자</b>(§1), 사라질 때 불리는 <b>소멸자</b>와 객체의 <b>수명</b>(§2), 객체 배열의 생성·소멸 순서(§3), 멤버를 처음부터 제 값으로 채우는 <b>이니셜라이저 리스트</b>(§4), 그리고 3장의 숨은 인자에 정식 이름을 붙이는 <b>this</b>(§5)를 호출 기록으로 직접 따라갑니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> <a href="./0004-cpp03-classes-encapsulation.html">3장</a>까지 읽었고, 파이썬의 <code>__init__</code>(<a href="../../pylab/labs/0005-py04-classes-modules.html#sec1">파이썬 4장 §1</a>)을 알면 됩니다. 코드 추적 화면과 상태 표시(약속·계산 결과·경험)를 읽는 법은 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">객체가 만들어질 때 값을 정하는 생성자를 봅니다</td><td class="l">읽기만 합니다</td></tr>
+<tr><td>§2</td><td class="l">블록·함수·new 에서 생성자와 소멸자가 불리는 순서를 따라갑니다</td><td class="l">상황 고르기, 다음·이전 버튼</td></tr>
+<tr><td>§3</td><td class="l">객체 배열이 만들어지고 사라지는 순서를 봅니다</td><td class="l">배열 크기</td></tr>
+<tr><td>§4</td><td class="l">이니셜라이저 리스트가 필요한 경우와 초기화 순서의 함정을 비교합니다</td><td class="l">경우 고르기, 값</td></tr>
+<tr><td>§5</td><td class="l">this 와 메서드 연쇄를 봅니다</td><td class="l">세 번 더할 값</td></tr>
+<tr><td>§6</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>생성자 — 객체가 태어나는 순간에 불리는 함수</h2>
+<div class="bridge">3장에서는 <code>int x = 0;</code> 처럼 멤버에 처음 값을 적어 두었습니다. 그런데 객체마다 다른 처음 값으로 시작하고 싶다면 어떻게 할까요? 파이썬에서는 <code>__init__</code> 이 객체가 만들어진 직후 불려 속성을 채웠습니다(<a href="../../pylab/labs/0005-py04-classes-modules.html#sec1">파이썬 4장 §1</a>).</div>
+<p>C++ 에서 같은 일을 하는 함수가 <b class="term">생성자</b>(constructor)입니다. 객체가 만들어지는 순간에 자동으로 불리는 멤버함수이고, 이름이 클래스 이름과 같으며 <b>반환형을 적지 않습니다</b>(<code>void</code> 도 적지 않습니다). 값을 돌려주는 함수가 아니라 객체를 처음 상태로 만드는 절차이기 때문입니다. 함수이므로 1장의 오버로딩처럼 인자 목록이 다른 생성자를 여럿 둘 수 있고, 객체를 만들 때 적은 인자에 맞는 것이 골라집니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Point {
+public:
+    int x, y;
+    Point() { x = 0; y = 0; }
+    Point(int a, int b) { x = a; y = b; }
+};
+
+int main() {
+    Point p;
+    Point q(3, 4);
+    std::cout &lt;&lt; p.x &lt;&lt; " " &lt;&lt; p.y &lt;&lt; " " &lt;&lt; q.x &lt;&lt; " " &lt;&lt; q.y &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 0 0 3 4</code></pre>
+<p>생성자 본문의 <code>x = 0;</code> 은 초기화가 아니라 <b>대입</b>입니다. 본문이 실행되는 시점에 <code>int</code> 칸은 이미 만들어져 있지만 값은 정해지지 않은 상태이고(그 값을 읽으면 정의되지 않은 동작이라 값을 싣지 않습니다), 본문에서 처음 값을 채웁니다. 칸이 만들어지는 순간에 곧바로 채우는 방법은 §4 에서 봅니다.</p>
+<p>인자 없이 부를 수 있는 생성자, 곧 <code>Point()</code> 를 <b class="term">기본 생성자</b>(default constructor)라 부릅니다. 생성자를 하나도 적지 않으면 컴파일러가 아무것도 하지 않는 기본 생성자를 대신 만들어 줍니다(3장의 <code>Point p;</code> 가 그랬습니다). 그런데 인자가 있는 생성자를 하나라도 직접 적으면 이 자동 생성은 사라집니다. 그러면 인자 없이 객체를 만드는 줄이 막힙니다.</p>
+<pre class="err"><code>class Point {
+public:
+    int x, y;
+    Point(int a, int b) { x = a; y = b; }
+};
+
+int main() {
+    Point q;
+}
+// error: no matching constructor for initialization of 'Point'</code></pre>
+<p>이 오류 문구는 이 환경에서 실제로 컴파일해 얻었습니다. 인자 없는 객체도 필요하면 <code>Point()</code> 를 직접 적어야 합니다. 파이썬의 <code>__init__</code> 과 비교하면, 파이썬에서는 <code>Dog(...)</code> 가 먼저 속성이 하나도 없는 빈 객체를 만들고 그 객체를 <code>self</code> 로 받아 <code>__init__</code> 이 채웠습니다. C++ 의 생성자는 객체의 칸이 정해진 크기로 만들어지는 순간에 불리고, 멤버 칸은 타입이 정해 둔 자리에 이미 있습니다. 숨은 인자로 객체의 주소를 받는다는 점은 3장의 멤버함수와 같습니다(§5).</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>소멸자와 수명 — 사라지는 순간의 뒷정리</h2>
+<div class="bridge">§1 은 객체가 태어나는 순간이었습니다. 2장에서는 <code>new</code> 로 빌린 칸을 <code>delete</code> 로 돌려주는 것을 사람이 기억해야 했고, 빠뜨리면 칸이 새었습니다. 0장의 벡터는 사라질 때 힙의 원소를 스스로 돌려주었습니다. 그 일을 우리가 만든 클래스도 할 수 있을까요?</div>
+<p>객체가 만들어져서 사라질 때까지의 기간을 <b class="term">수명</b>(lifetime)이라 합니다. 수명이 끝나는 순간에 자동으로 불리는 함수가 <b class="term">소멸자</b>(destructor)이고, 이름은 클래스 이름 앞에 <code>~</code> 를 붙인 것, 인자도 반환형도 없으며 클래스에 하나뿐입니다. 수명이 끝나는 때는 객체가 사는 곳에 따라 정해집니다. 지역 객체(함수나 블록 안에 만든 객체)는 그 블록을 벗어나는 순간입니다. <code>return</code> 으로 함수를 나가는 것도 블록을 벗어나는 것입니다. <code>new</code> 로 만든 객체는 <code>delete</code> 를 부르는 순간입니다. 함수 바깥에 선언해 프로그램이 도는 동안 사는 <b class="term">전역 객체</b>(global object)는 <code>main</code> 이 시작되기 전에 만들어지고 <code>main</code> 이 끝난 뒤에 사라집니다. 이름 없이 만든 임시 객체(2장의 임시값)는 그 문장이 끝나는 순간 사라집니다. 생성자에서 힙의 칸을 빌리고 소멸자에서 돌려주는 클래스를 만들면, 사용자는 <code>delete</code> 를 기억할 필요가 없습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(new int(v)) {}
+    ~Box() { delete p; }
+    int get() const { return *p; }
+};
+
+int main() {
+    {
+        Box b(5);
+        std::cout &lt;&lt; b.get() &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 5</code></pre>
+<p>(생성자 이름 뒤의 <code>: p(new int(v))</code> 는 §4 에서 설명합니다. 여기서는 「<code>p</code> 를 처음부터 이 값으로 채운다」로 읽어 주세요.) 이 환경에서 위 프로그램을 macOS 의 <code>leaks</code> 도구로 확인하니 <code>0 leaks for 0 total leaked bytes.</code> 였고, <code>~Box()</code> 한 줄만 지운 같은 프로그램은 <code>1 leak for 16 total leaked bytes.</code> 였습니다(<code>leaks</code> 로 검사한 이유는 2장과 같습니다). 객체의 수명에 자원(힙의 칸)의 수명을 묶는 이 습관이 C++ 자원 관리의 핵심입니다. 이름은 14장에서 정식으로 붙입니다. 다만 이 <code>Box</code> 는 복사하면 위험합니다. 값으로 받는 함수에 넘기기만 해도 객체가 복사되어(복사본은 5장에서 정식으로 다룹니다), 원본과 복사본이 같은 힙 칸을 가리킨 채 각자 소멸자를 불러 <b>두 번 delete</b> 하게 됩니다.</p>
+<pre class="err"><code>void show(Box b) { std::cout &lt;&lt; b.get() &lt;&lt; std::endl; }
+
+int main() {
+    Box b(5);
+    show(b);
+}
+// ERROR: AddressSanitizer: attempting double-free on 0x… in thread T0:</code></pre>
+<p>당장 피하는 방법은 const 참조(2장)로 받아 복사를 막는 것입니다. 근본적인 해결은 5장에서 봅니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(new int(v)) {}
+    ~Box() { delete p; }
+    int get() const { return *p; }
+};
+
+void show(const Box&amp; b) { std::cout &lt;&lt; b.get() &lt;&lt; std::endl; }
+
+int main() {
+    Box b(5);
+    show(b);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 5</code></pre>
+<p>생성자와 소멸자가 불리는 순서를 눈으로 따라가 보겠습니다. 생성자·소멸자가 각자 한 줄을 출력하도록 만든 클래스 <code>T</code> 를 쓰면, 출력 창의 줄 순서가 곧 호출 순서입니다.</p>
+<pre><code>class T {
+    std::string n;
+public:
+    T(std::string s) { n = s; std::cout &lt;&lt; "ctor " &lt;&lt; n &lt;&lt; std::endl; }
+    ~T() { std::cout &lt;&lt; "dtor " &lt;&lt; n &lt;&lt; std::endl; }
+};</code></pre>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 생성자와 소멸자는 언제, 어떤 순서로 불릴까</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li><b>블록과 함수</b>에서 객체 칸이 생길 때마다 <code>ctor</code> 줄이 나오고, 블록(<code>}</code>)이나 함수가 끝날 때 칸이 걷히며 <code>dtor</code> 줄이 <b>만든 순서의 반대</b>로 나오는 것을 확인합니다.</li>
+      <li><b>new 와 delete</b>에서 소멸자가 <code>delete</code> 줄에서 불리는 것을 봅니다.</li>
+      <li><b>delete 를 빠뜨림</b>에서 <code>main</code> 이 끝나도 <code>dtor</code> 줄이 나오지 않는 것을 찾습니다.</li>
+      <li><b>전역·임시·return</b>에서 전역 객체가 <code>main</code> 이전과 이후에, 임시 객체가 한 문장 안에서 만들어지고 사라지는 것을 봅니다.</li>
+    </ol></div>
+  <div class="args"><label>상황 <select id="sS"><option value="blk">블록과 함수</option><option value="del">new 와 delete</option><option value="leak">delete 를 빠뜨림</option><option value="glob">전역·임시·return</option></select></label></div>
+  <canvas id="c1" tabindex="0" aria-label="왼쪽에 생성자와 소멸자가 출력하는 클래스 T 를 쓰는 C++ 코드, 오른쪽에 main 과 f 의 호출 상자 안의 객체 칸과 힙의 덩어리, 아래쪽에 ctor 와 dtor 줄이 쌓이는 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">이 실험에는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 그림 속 흐리게 보이는 칸은 소멸자가 불린 뒤 곧 걷힐 칸입니다. 객체의 값 칸에는 멤버 <code>n</code>(이름 문자열)을 적었고, 칸의 바이트 크기와 주소는 싣지 않았습니다.</p>
+</div>
+
+<p>마지막 상황과 같은 프로그램을 그대로 돌린 출력입니다. 전역 객체 <code>g</code> 의 <code>ctor</code> 가 <code>main 시작</code> 보다 먼저, <code>dtor</code> 가 <code>main 끝</code> 보다 나중에 나옵니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class T {
+    std::string n;
+public:
+    T(std::string s) { n = s; std::cout &lt;&lt; "ctor " &lt;&lt; n &lt;&lt; std::endl; }
+    ~T() { std::cout &lt;&lt; "dtor " &lt;&lt; n &lt;&lt; std::endl; }
+};
+
+T g("g");
+
+void f() {
+    T x("x");
+    return;
+}
+
+int main() {
+    std::cout &lt;&lt; "main 시작" &lt;&lt; std::endl;
+    T("t");
+    f();
+    std::cout &lt;&lt; "main 끝" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor g
+// main 시작
+// ctor t
+// dtor t
+// ctor x
+// dtor x
+// main 끝
+// dtor g</code></pre>
+<p>파이썬에도 비슷한 이름의 <code>__del__</code> 이 있지만 시점이 다릅니다. 같은 모양의 클래스로 이 환경의 파이썬 3.11 에서 확인한 것입니다.</p>
+<pre><code>class T:
+    def __init__(self, n):
+        self.n = n
+        print("init", n)
+    def __del__(self):
+        print("del", self.n)
+
+def f():
+    a = T("a")
+    print("in f")
+
+f()
+print("after f")
+x = T("x")
+y = x
+del x
+print("x name deleted")
+del y
+print("y name deleted")</code></pre>
+<pre class="shell"><code>$ python3 del.py
+init a
+in f
+del a
+after f
+init x
+x name deleted
+del x
+y name deleted</code></pre>
+<p>함수가 끝나는 순간 <code>del a</code> 가 나왔고, <code>x</code> 이름표를 지워도 <code>y</code> 가 같은 객체를 가리키는 동안은 불리지 않다가 마지막 이름표를 지운 뒤에 불렸습니다. 이름표(참조)가 모두 사라질 때 불리는 것이 파이썬의 방식입니다. 객체가 서로를 가리키는 순환 참조(<code>c.me = c</code> 같은 경우)에서는 <code>del c</code> 만으로 불리지 않았고 쓰레기 수집(<code>gc.collect()</code>)을 돌린 뒤에 불렸습니다. 파이썬 언어가 소멸 시점을 어떻게 약속하는지는 위 실행으로 확인한 범위를 넘으니, 이 환경의 결과로만 받아들이시면 됩니다. C++ 에서 지역 객체의 소멸자는 블록이 끝나는 자리에서 정해진 시점에 불린다는 점이 다릅니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>객체 배열 — 만들 때는 앞에서부터, 없앨 때는 뒤에서부터</h2>
+<div class="bridge">§2 에서 같은 블록의 객체는 만든 순서의 반대로 사라지는 것을 보았습니다. 객체가 여러 개 한꺼번에 놓이는 배열에서도 같은 규칙일까요?</div>
+<p>같은 클래스의 객체를 한 줄에 여러 개 놓은 것을 <b class="term">객체 배열</b>이라 합니다. 배열의 각 원소는 앞(0번)에서부터 차례로 생성자가 불리고, 배열이 사라질 때는 뒤에서부터 소멸자가 불립니다. 한 블록의 지역 객체와 같은 규칙입니다. 흔히 설명하는 이유는, 나중에 만든 객체가 먼저 만든 객체를 쓰고 있을 수 있으니 나중 것을 먼저 치워야 안전하다는 것입니다. 아래 프로그램은 이 규칙을 그대로 출력합니다. 원소에 인자를 주려면 중괄호로 적습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class W {
+    int id;
+public:
+    W(int i) { id = i; std::cout &lt;&lt; "ctor " &lt;&lt; id &lt;&lt; std::endl; }
+    ~W() { std::cout &lt;&lt; "dtor " &lt;&lt; id &lt;&lt; std::endl; }
+};
+
+int main() {
+    W arr[3] = {1, 2, 3};
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor 1
+// ctor 2
+// ctor 3
+// dtor 3
+// dtor 2
+// dtor 1</code></pre>
+<p>중괄호 안의 모양은 생성자에 맞춰집니다. 인자가 <b>한 개</b>인 생성자면 <code>{1, 2}</code> 의 <code>1</code> 이 <code>W(1)</code> 로 바뀌어 들어갑니다. 인자가 <b>두 개</b>이면 원소마다 한 번 더 묶어 <code>{{1, 2}, {3, 4}}</code> 라고 씁니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class V {
+    int a, b;
+public:
+    V(int x, int y) { a = x; b = y; std::cout &lt;&lt; "V " &lt;&lt; a &lt;&lt; b &lt;&lt; std::endl; }
+    ~V() { std::cout &lt;&lt; "~V " &lt;&lt; a &lt;&lt; b &lt;&lt; std::endl; }
+};
+
+int main() {
+    V v[2] = {{1, 2}, {3, 4}};
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// V 12
+// V 34
+// ~V 34
+// ~V 12</code></pre>
+<p>원소보다 적게 적으면 나머지는 <b>기본 생성자</b>로 만들어집니다. 기본 생성자가 없으면 컴파일이 멈춥니다. 인자를 아예 주지 않고 <code>W arr[3];</code> 라고 쓰는 경우도 같습니다.</p>
+<pre class="err"><code>class W {
+    int id;
+public:
+    W(int i) { id = i; }
+};
+
+int main() {
+    W w[3] = {1};
+}
+// error: no matching constructor for initialization of 'W'</code></pre>
+<p>인자를 주지 않고 <code>W arr[3];</code> 라고 쓰면 각 원소에 기본 생성자가 필요한데, 위의 <code>W</code> 에는 기본 생성자가 없어 컴파일이 멈춥니다.</p>
+<pre class="err"><code>class W {
+public:
+    W(int i) { std::cout &lt;&lt; i; }
+};
+
+int main() {
+    W arr[3];
+}
+// error: no matching constructor for initialization of 'W[3]'</code></pre>
+<p>배열을 <code>new</code> 로 만들 때도 같은 규칙이 이어집니다. 2장에서 배열은 <code>delete[]</code> 로 돌려준다고 했습니다. 소멸자가 원소마다 불리게 하려면 <code>delete[]</code> 를 써야 합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class W {
+    int id;
+public:
+    W(int i) { id = i; std::cout &lt;&lt; "ctor " &lt;&lt; id &lt;&lt; std::endl; }
+    ~W() { std::cout &lt;&lt; "dtor " &lt;&lt; id &lt;&lt; std::endl; }
+};
+
+int main() {
+    W* p = new W[2]{1, 2};
+    delete[] p;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor 1
+// ctor 2
+// dtor 2
+// dtor 1</code></pre>
+<p>이것을 대괄호 없는 <code>delete p;</code> 로 지우면 컴파일러가 <code>warning: 'delete' applied to a pointer that was allocated with 'new[]'; did you mean 'delete[]'? [-Wmismatched-new-delete]</code> 라고 경고하고, 이 환경에서 실행하면 새니타이저가 <code>ERROR: AddressSanitizer: attempting free on address which was not malloc()-ed: 0x… in thread T0</code> 로 보고했습니다. 소멸자가 원소마다 불리는 것이 보장되지 않으므로 결과 값은 싣지 않습니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 배열 크기를 바꾸면 생성과 소멸의 순서는</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>크기를 정하고 <b>다음 ▸</b> 으로 한 칸씩 가며, 원소가 <b>0번부터</b> 생기며 <code>ctor</code> 줄이 쌓이는 것을 봅니다.</li>
+      <li><code>return 0;</code> 뒤에 소멸자가 <b>마지막 원소부터</b> 불리는 것을 확인합니다.</li>
+      <li>크기를 바꿔도 출력의 <code>dtor</code> 줄이 <code>ctor</code> 줄을 거꾸로 뒤집은 것인지 비교합니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e2n">배열 크기</label><input type="range" id="e2n" min="1" max="8" step="1" value="3"><output id="e2no"></output></div>
+  <canvas id="c2" tabindex="0" aria-label="왼쪽에 객체 배열을 만드는 C++ 코드, 오른쪽에 main 의 호출 상자 안의 배열 원소 칸들, 아래쪽에 ctor 와 dtor 줄이 쌓이는 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p2b">◂ 이전</button>
+    <button type="button" id="p2n">다음 ▸</button>
+    <button type="button" id="p2z">⏮ 처음으로</button>
+    <button type="button" id="p2e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">배열 크기는 1 부터 8 까지라 정수 계산이 <code>int</code> 범위를 넘지 않습니다. 원소 하나의 크기(4바이트)와 주소는 이 환경의 결과를 상대 값으로 그렸습니다.</p>
+</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>이니셜라이저 리스트 — 칸이 생기는 순간에 곧바로 값을 채웁니다</h2>
+<div class="bridge">§1 의 생성자는 본문에서 <code>x = a;</code> 처럼 <b>대입</b>했습니다. 그런데 멤버 중에는 대입으로는 값을 정할 수 없는 것이 있습니다. 그 칸은 만들어지는 순간에 값이 정해져야 하기 때문입니다.</div>
+<p>먼저 두 말을 구분합니다. <b>초기화</b>는 칸에 처음 값을 정하는 것이고, <b>대입</b>은 이미 값이 있는 칸의 값을 바꾸는 것입니다. 생성자의 본문 <code>{ … }</code> 이 실행되는 시점에는 멤버 칸이 이미 만들어져 있으므로, 본문의 <code>x = a;</code> 는 초기화가 아니라 대입입니다. 초기화를 하려면 생성자 이름의 괄호 뒤에 콜론을 쓰고 <code>x(a)</code> 처럼 적습니다. 이것이 <b class="term">이니셜라이저 리스트</b>(member initializer list)입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Point {
+public:
+    int x, y;
+    Point(int a, int b) : x(a), y(b) {}
+};
+
+int main() {
+    Point p(3, 4);
+    std::cout &lt;&lt; p.x &lt;&lt; " " &lt;&lt; p.y &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 3 4</code></pre>
+<p><code>int</code> 같은 기본 타입 멤버는 대입과 초기화의 결과가 같습니다. 그래도 <code>int</code> 멤버도 리스트로 쓰는 것이 흔히 권장됩니다. <span class="chip">관례</span> 모든 멤버를 같은 방식으로 쓰면 일관되고, 멤버를 <code>const</code> 로 바꿀 때 생성자를 고치지 않아도 되기 때문입니다. 또 C++11 부터는 멤버를 선언하는 자리에 기본값(<code>int x = 0;</code>)을 적을 수 있고, 리스트에 적은 멤버는 리스트의 값이 우선합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class P {
+public:
+    int x = 0;
+    int y = 7;
+    P() {}
+    P(int a) : x(a) {}
+};
+
+int main() {
+    P p;
+    P q(3);
+    std::cout &lt;&lt; p.x &lt;&lt; " " &lt;&lt; p.y &lt;&lt; " " &lt;&lt; q.x &lt;&lt; " " &lt;&lt; q.y &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 0 7 3 7</code></pre>
+<p>그러면 기본 타입이 아닌 멤버는 어떨까요? 달라지는 경우가 있습니다. 아래 실험에서 하나씩 고르세요. 특히 마지막 「초기화 순서」는 코드를 쓴 순서와 실제 초기화 순서가 다를 수 있는 함정입니다.</p>
+
+<p>「멤버가 클래스일 때」를 보기 위해 생성자와 소멸자가 모두 줄을 출력하는 클래스 <code>M</code> 을 멤버로 가진 두 클래스를 비교합니다. <code>A</code> 는 본문에서 <code>m = M(v);</code> 로 대입하고, <code>B</code> 는 리스트로 초기화합니다. 이 프로그램의 출력 전체가 아래 실험에서 보는 호출 기록입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class M {
+public:
+    M() { std::cout &lt;&lt; "M()" &lt;&lt; std::endl; }
+    M(int v) { std::cout &lt;&lt; "M(" &lt;&lt; v &lt;&lt; ")" &lt;&lt; std::endl; }
+    ~M() { std::cout &lt;&lt; "~M" &lt;&lt; std::endl; }
+};
+
+class A {
+    M m;
+public:
+    A(int v) { m = M(v); }
+};
+
+class B {
+    M m;
+public:
+    B(int v) : m(v) {}
+};
+
+int main() {
+    {
+        A a(5);
+    }
+    std::cout &lt;&lt; "--" &lt;&lt; std::endl;
+    {
+        B b(5);
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// M()
+// M(5)
+// ~M
+// ~M
+// --
+// M(5)
+// ~M</code></pre>
+<p>첫 블록에서 <code>m = M(v);</code> 는 이미 만들어져 있는 <code>m</code> 에 값을 <b>대입</b>하는 문장입니다(대입 연산자는 5장에서 다룹니다). 오른쪽의 <code>M(v)</code> 는 임시 객체라 대입이 끝나면 바로 사라지며 <code>~M</code> 을 출력합니다. 같은 값을 담는 데 <code>A</code> 는 생성자 두 번과 소멸자 두 번, <code>B</code> 는 각각 한 번씩이므로, 이 호출 기록이 「리스트가 낫다」는 근거입니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 본문 대입과 리스트 초기화를 비교하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「const 멤버」와 「참조 멤버」에서 본문 대입은 컴파일이 <b>멈추고</b>, 리스트로는 통과하는 것을 비교합니다.</li>
+      <li>「멤버가 클래스일 때」에서 본문 대입은 생성자가 <b>두 번</b>(빈 객체를 만든 뒤 값을 넣는 일) 불리고, 리스트는 한 번인 것을 확인합니다.</li>
+      <li>「초기화 순서」에서 값을 바꿔 가며, 리스트에 적은 순서가 아니라 <b>선언한 순서</b>로 초기화되는 것과 값이 <code>int</code> 범위를 넘을 때를 찾습니다.</li>
+    </ol></div>
+  <div class="libs" id="inBtns"></div>
+  <div class="args"><label>값 v <select id="e3v"><option value="5">5</option><option value="1073741823">1073741823</option><option value="1073741824">1073741824</option><option value="2147483647">2147483647</option></select></label></div>
+  <div class="tbwrap"><table class="route" id="tb3"></table></div>
+  <div class="read" id="r3"></div>
+  <p class="where">컴파일러 문구는 이 환경(Apple clang 21)에서 실제로 번역해 얻은 것입니다. 「초기화 순서」의 덧셈은 매번 <code>int</code> 범위(최대 2147483647)와 비교하고, 넘으면 값을 싣지 않고 새니타이저의 보고를 싣습니다.</p>
+</div>
+
+<p>정리하면 const 멤버와 참조 멤버는 만들어지는 순간에 값이 정해져야 하므로 리스트가 <b>필수</b>입니다. 멤버가 다른 클래스의 객체인데 그 클래스에 기본 생성자가 없을 때도 마찬가지입니다. 그리고 멤버는 리스트에 적은 순서가 아니라 <b>클래스 안에서 선언한 순서</b>대로 초기화됩니다. 한 멤버로 다른 멤버를 초기화한다면 선언 순서를 리스트의 순서와 맞추어 두어야 합니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>this — 3장의 숨은 인자에 이름을 붙입니다</h2>
+<div class="bridge">3장에서 <code>p.move(3, 4)</code> 의 함수가 <b>p 의 주소</b>를 숨은 인자로 받아 원래 p 를 바꾼다고 했습니다. 그 숨은 인자는 멤버함수 안에서 쓸 수 있는 이름이 있습니다.</div>
+<p>그 이름이 <b class="term">this</b> 입니다. 멤버함수 안에서 객체 자신의 주소를 가리키는 포인터이고, 멤버함수를 부른 객체가 무엇이든 그 객체의 주소가 들어 있습니다. 멤버함수 안의 <code>x</code> 는 사실 <code>this-&gt;x</code> 의 줄임입니다. 보통은 줄여 쓰지만, 매개변수와 멤버의 이름이 같을 때 멤버를 가리키려면 <code>this-&gt;</code> 를 적어야 합니다. <code>*this</code> 는 주소가 가리키는 객체 자기 자신입니다(2장의 역참조).</p>
+<pre><code>#include &lt;iostream&gt;
+
+class P {
+    int x;
+public:
+    P(int x) { this-&gt;x = x; }
+    int get() const { return x; }
+};
+
+int main() {
+    P p(4);
+    std::cout &lt;&lt; p.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 4</code></pre>
+<p>두 번째 쓰임은 멤버함수가 자기 자신을 돌려주는 것입니다. 함수가 <code>return *this;</code> 로 자기 객체의 참조(2장)를 돌려주면, 반환된 것이 같은 객체이므로 그 뒤에 또 점을 이어 부를 수 있습니다. 이렇게 호출을 사슬처럼 잇는 것을 <b class="term">메서드 연쇄</b>(method chaining)라 합니다. 세 번째 쓰임은 「나 자신인가」를 묻는 것으로, <code>this == &amp;o</code> 로 받은 객체 <code>o</code> 가 자기 자신인지 주소로 비교합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Counter {
+    int total = 0;
+public:
+    Counter&amp; add(int n) { total = total + n; return *this; }
+    int get() const { return total; }
+    bool same(const Counter&amp; o) const { return this == &amp;o; }
+};
+
+int main() {
+    Counter c, d;
+    c.add(1).add(2).add(3);
+    std::cout &lt;&lt; c.get() &lt;&lt; std::endl;
+    std::cout &lt;&lt; c.same(c) &lt;&lt; c.same(d) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 6
+// 10</code></pre>
+<p>반환형의 <code>&amp;</code> 를 빠뜨리면 어떻게 될까요? 컴파일 오류도 경고도 없이 결과만 달라집니다. 값으로 돌려주면 객체의 <b>복사본</b>이 돌아오고(복사본은 5장에서 정식으로 다룹니다), 뒤의 <code>.add(2)</code>, <code>.add(3)</code> 은 그 복사본에 더해지기 때문입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Counter {
+    int total = 0;
+public:
+    Counter add(int n) { total = total + n; return *this; }
+    int get() const { return total; }
+};
+
+int main() {
+    Counter c;
+    c.add(1).add(2).add(3);
+    std::cout &lt;&lt; c.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1</code></pre>
+<p>앞의 <code>Counter&amp; add</code> 는 6 이었고, <code>&amp;</code> 만 빠진 이 프로그램은 1 입니다. 연쇄가 같은 객체에 이어지려면 반환형이 참조여야 합니다.</p>
+<p>왜 「나 자신인가」를 물어야 할까요? 자료를 옮기는 함수에서 쓰임이 드러납니다. 아래 <code>merge</code> 는 두 가방을 합치는 함수입니다. 상대 가방 <code>o</code> 의 물건을 모두 내 가방으로 옮겨 담고 상대는 비웁니다. 매개변수가 <code>const</code> 가 아닌 참조(<code>Bag&amp;</code>)인 것은, 복사본이 아니라 진짜 상대를 바꿔야 하고(2장) 상대의 <code>n</code> 을 0 으로 바꿔야 하므로 읽기 전용이면 안 되기 때문입니다. 그런데 <code>c.merge(c)</code> 처럼 자기 자신과 합치면 어떻게 될까요? <code>n += o.n</code> 으로 n 이 두 배가 된 직후, 같은 칸인 <code>o.n</code> 을 0 으로 만들어 물건이 모두 사라집니다. <code>this == &amp;o</code> 로 먼저 걸러 내면 됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Bag {
+public:
+    int n = 0;
+    void merge(Bag&amp; o) { n += o.n; o.n = 0; }
+    void merge2(Bag&amp; o) {
+        if (this == &amp;o) return;
+        n += o.n;
+        o.n = 0;
+    }
+};
+
+int main() {
+    Bag a, b;
+    a.n = 3;
+    b.n = 4;
+    a.merge(b);
+    std::cout &lt;&lt; a.n &lt;&lt; " " &lt;&lt; b.n &lt;&lt; std::endl;
+    Bag c;
+    c.n = 5;
+    c.merge(c);
+    std::cout &lt;&lt; c.n &lt;&lt; std::endl;
+    Bag d;
+    d.n = 5;
+    d.merge2(d);
+    std::cout &lt;&lt; d.n << std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 7 0
+// 0
+// 5</code></pre>
+<p>이 「자기 자신인지 먼저 확인」하는 검사는 5장에서 대입 연산자를 만들 때 같은 모양으로 다시 나옵니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · 메서드 연쇄와 자기 자신 검사</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>세 수를 올려 <code>c.add(a).add(b).add(c)</code> 의 합이 <code>int</code> 범위를 넘을 때 어느 덧셈에서 정의되지 않은 동작이 되는지 찾습니다.</li>
+      <li>두 가방 합치기에서 물건이 옮겨지는 것을 보고, <b>자기 자신과 합칠 때</b> 검사가 없으면 물건이 <b>모두 사라지는</b> 것과 검사가 있으면 남는 것을 비교합니다.</li>
+    </ol></div>
+  <div class="ctrl"><label for="e4a">첫 번째 add 의 값</label><input type="range" id="e4a" min="0" max="1000000000" step="1000000" value="1000000"><output id="e4ao"></output></div>
+  <div class="ctrl"><label for="e4b">두 번째 add 의 값</label><input type="range" id="e4b" min="0" max="1000000000" step="1000000" value="2000000"><output id="e4bo"></output></div>
+  <div class="ctrl"><label for="e4c">세 번째 add 의 값</label><input type="range" id="e4c" min="0" max="1000000000" step="1000000" value="3000000"><output id="e4co"></output></div>
+  <div class="ctrl"><label for="e4v">내 가방의 물건 수 n</label><input type="range" id="e4v" min="1" max="9" step="1" value="7"><output id="e4vo"></output></div>
+  <div class="ctrl"><label for="e4w">상대 가방의 물건 수</label><input type="range" id="e4w" min="1" max="9" step="1" value="4"><output id="e4wo"></output></div>
+  <div class="tbwrap"><table class="route" id="tb4"></table></div>
+  <div class="read" id="r4"></div>
+  <p class="where">세 수의 합은 매 덧셈마다 <code>int</code> 범위(최대 2147483647)와 비교하고, 넘으면 값을 싣지 않고 새니타이저의 보고를 싣습니다. 물건 수는 1 부터 9 까지입니다.</p>
+</div>
+
+<p>이렇게 <code>this == &amp;o</code> 로 자기 자신을 먼저 걸러 내는 습관은 5장에서 복사하는 함수를 만들 때 다시 쓰입니다. 또 <code>int get() const</code> 처럼 함수 뒤에 붙는 <code>const</code> 는 이 함수 안에서 <code>this</code> 가 읽기 전용이 된다는 뜻으로 이해하시면 되고, 자세한 규칙은 6장에서 봅니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>정리와 연습</h2>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">한 줄 정리</th><th class="l">상태</th></tr>
+<tr><td>생성자</td><td class="l">객체가 만들어질 때 불리고 반환형이 없다. 인자 있는 것을 하나라도 적으면 기본 생성자는 자동으로 생기지 않는다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>소멸자·수명</td><td class="l">수명이 끝나는 순간에 불린다. 지역 객체는 블록 끝, new 객체는 delete.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>생성·소멸 순서</td><td class="l">만든 순서대로 생성하고 반대 순서로 소멸한다(배열도 같다).</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>이니셜라이저 리스트</td><td class="l">const·참조 멤버에는 필수. 초기화는 선언한 순서로 일어난다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>this</td><td class="l">멤버함수를 부른 객체의 주소. return *this 로 메서드 연쇄를 만든다.</td><td class="l"><span class="chip">약속</span></td></tr>
+</table></div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 1.</b> <code>{ T a("a"); T b("b"); }</code> 에서 블록이 끝날 때 소멸자는 어떤 순서로 불립니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> a 의 소멸자, b 의 소멸자</label>
+    <label><input type="radio" name="q1" value="1"> 정해져 있지 않다</label>
+    <label><input type="radio" name="q1" value="2"> b 의 소멸자, a 의 소멸자</label>
+    <label><input type="radio" name="q1" value="3"> 소멸자는 불리지 않는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 2.</b> <code>T* p = new T("p");</code> 를 쓰고 <code>delete p;</code> 를 빠뜨린 채 <code>main</code> 이 끝나면?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 소멸자가 불려 dtor p 가 출력된다</label>
+    <label><input type="radio" name="q2" value="1"> 컴파일 오류가 난다</label>
+    <label><input type="radio" name="q2" value="2"> 포인터가 사라지면서 소멸자가 자동으로 불린다</label>
+    <label><input type="radio" name="q2" value="3"> 소멸자가 불리지 않고 힙의 객체가 남는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 3.</b> 멤버 <code>const int id;</code> 를 가진 클래스에서 생성자 본문에 <code>id = i;</code> 라고 쓰면?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 정상적으로 값이 들어간다</label>
+    <label><input type="radio" name="q3" value="1"> 컴파일 단계에서 멈춘다. 이니셜라이저 리스트로 초기화해야 한다</label>
+    <label><input type="radio" name="q3" value="2"> 실행할 때 오류가 난다</label>
+    <label><input type="radio" name="q3" value="3"> 값이 무시된다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 4.</b> 클래스에 <code>int a; int b;</code> 순서로 선언했고 생성자가 <code>: b(v + 1), a(v)</code> 로 적혀 있습니다. 실제 초기화 순서는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> a 가 먼저, b 가 나중이다(선언한 순서)</label>
+    <label><input type="radio" name="q4" value="1"> b 가 먼저, a 가 나중이다(리스트에 적은 순서)</label>
+    <label><input type="radio" name="q4" value="2"> 동시에 일어난다</label>
+    <label><input type="radio" name="q4" value="3"> 컴파일 오류가 난다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<p>다음 5장은 객체를 복사할 때 무슨 일이 일어나는지, 곧 복사 생성자와 깊은 복사를 다룹니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp5_01">C++ 5장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0004-cpp03-classes-encapsulation.html">← 이전 (3장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script>
+/* C++ 실험실 4 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+/* C++ 계산 규칙을 따르는 작은 계산기와 출력 서식 — 화면의 값은 모두 이 함수들이 계산합니다 */
+function fmtG(v){
+  if(v===0)return '0';
+  var e=Math.floor(Math.log10(Math.abs(v))),s;
+  if(e<-5||e>=6){s=v.toExponential(5).replace(/\.?0+e/,'e').replace(/e([+-])(\d)$/,'e$10$2');}
+  else{s=v.toPrecision(6);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');}
+  return s;}
+function cTrunc(v){return v<0?Math.ceil(v):Math.floor(v);}
+/* 식 계산: 정수·소수 리터럴, 이름, + - * ( ), 단항 -. 값은 {v, d}(d=true 면 double) 로 다룹니다 */
+function evalC(src,env){
+  var tk=src.match(/\d+\.\d+|\d+|[A-Za-z_]\w*|[-+*()]/g)||[],p=0;
+  var rest=src.replace(/\d+\.\d+|\d+|[A-Za-z_]\w*|[-+*()]|\s+/g,'');
+  if(rest)throw new Error('읽을 수 없는 글자 '+rest.charAt(0));
+  function peek(){return tk[p];}
+  function mk(a,b,v){return {v:v,d:a.d||b.d};}
+  function factor(){var t=tk[p++];
+    if(t===undefined)throw new Error('식이 끝났습니다');
+    if(t==='('){var r=expr();if(tk[p++]!==')')throw new Error('닫는 괄호가 없습니다');return r;}
+    if(t==='-'){var f=factor();return {v:-f.v,d:f.d};}
+    if(/^\d+\.\d+$/.test(t))return {v:parseFloat(t),d:true};
+    if(/^\d+$/.test(t))return {v:parseInt(t,10),d:false};
+    if(!(t in env))throw new Error("이름 '"+t+"' 이(가) 선언되지 않았습니다");
+    return env[t];}
+  function term(){var a=factor();
+    while(peek()==='*'){p++;var b=factor();a=mk(a,b,a.v*b.v);}
+    return a;}
+  function expr(){var a=term();
+    while(peek()==='+'||peek()==='-'){var o=tk[p++],b=term();a=mk(a,b,o==='+'?a.v+b.v:a.v-b.v);}
+    return a;}
+  var r=expr();
+  if(p<tk.length)throw new Error('식 끝에 남은 것이 있습니다');
+  return r;}
+
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function haddr(n){var h=n.toString(16);return '0x…'+(h.length<2?'0'+h:h);}
+
+/* ── 코드 추적 그림: 왼쪽 코드 · 오른쪽 메모리(스택 칸·벡터·보조 줄) · 아래 출력 창 ──
+   step = {line, cells:[{name,type,size,addr,val(null=아직 값 없음),hot}], vec:{name,items,hot}|null,
+           extras:[{lab,text,cut}], out:[줄], gone:true|false} */
+function drawTrace(id,code,steps,si,memTitle){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12;
+  var nc=0,hasVec=false,no=1,ne=0,maxVec=0;
+  steps.forEach(function(s){nc=Math.max(nc,(s.cells||[]).length);if(s.vec){hasVec=true;maxVec=Math.max(maxVec,s.vec.items.length);}no=Math.max(no,s.out.length);ne=Math.max(ne,(s.extras||[]).length);});
+  var codeH=34+code.length*lh,cellH=54;
+  var memH=30+nc*cellH+(hasVec?130:0)+(ne?ne*44+6:0)+10,termH=36+no*20;
+  var H=mob?(codeH+12+memH+8+termH+8):Math.max(codeH+16,memH+8+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.44),cx0=8,cy0=8;
+  var maxch0=0;code.forEach(function(l){maxch0=Math.max(maxch0,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch0+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.6),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(memTitle||'메모리 — 스택(main 의 칸)',vx,vy+14);
+  var cells=st.cells||[];
+  if(!cells.length&&!st.vec){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 만들어진 칸이 없습니다.',vx,vy+44);}
+  var unit=Math.max(8,Math.min(14,Math.floor((vw-60-70)/8)));
+  x.globalAlpha=st.gone?0.4:1;
+  cells.forEach(function(v,k){var ga=(st.gone&&!v.zone)?0.4:1;x.globalAlpha=ga;var ry=vy+26+k*cellH,hot=!!v.hot,bw=Math.max(34,v.size*unit),bx=vx+56,by=ry+4,bh=28,vfs=15;
+    if(v.val!==null){x.font='700 15px '+MONO;var vtw=x.measureText(String(v.val)).width;bw=Math.max(bw,Math.min(vtw+14,vw-56-70));while(vfs>11&&vtw*vfs/15>bw-8)vfs--;}
+    x.font='700 14px '+MONO;var nw=Math.max(40,x.measureText(v.name).width+18);
+    rrect(x,vx,by,Math.min(nw,52),bh,14);x.fillStyle=v.zone?C.b:(hot?C.d:C.tint);x.globalAlpha=(ga)*(hot?0.35:1);x.fill();x.globalAlpha=ga;
+    x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.4:1.2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(v.name,vx+Math.min(nw,52)/2,by+19);
+    if(v.val===null){x.setLineDash([4,3]);rrect(x,bx,by,bw,bh,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='13px '+MONO;x.fillText('?',bx+bw/2,by+19);}
+    else{rrect(x,bx,by,bw,bh,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=(ga)*(hot?0.4:1);x.fill();x.globalAlpha=ga;
+      x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.fillStyle=C.ink;x.font='700 '+vfs+'px '+MONO;x.textAlign='center';x.fillText(String(v.val),bx+bw/2,by+19);}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText(v.type+' · '+v.size+'바이트'+(v.zone?' · 정적 영역(스택 밖)':''),bx,by+bh+13);
+    x.textAlign='right';x.font='11px '+MONO;x.fillText(haddr(v.addr),vx+vw,by+19);x.textAlign='left';});
+  var vy2=vy+26+nc*cellH;
+  if(st.vec){var vv=st.vec,items=vv.items,n=items.length,vbh=28,vby=vy2+16,bx2=vx+56,avail=vx+vw-bx2,bw2=Math.min(avail,150),fa=st.gone?0.4:1;
+    x.font='700 14px '+MONO;var nw2=Math.max(40,x.measureText(vv.name).width+18);
+    rrect(x,vx,vby,Math.min(nw2,52),vbh,14);x.fillStyle=vv.hot?C.d:C.tint;x.globalAlpha=fa*(vv.hot?0.35:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.rule;x.lineWidth=vv.hot?2.4:1.2;x.stroke();x.fillStyle=C.ink;x.textAlign='center';x.fillText(vv.name,vx+Math.min(nw2,52)/2,vby+19);
+    rrect(x,bx2,vby,bw2,vbh,6);x.fillStyle=vv.hot?C.d:C.card;x.globalAlpha=fa*(vv.hot?0.4:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=vv.hot?2.4:1.4;x.stroke();x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('관리 칸 (스택)',bx2+bw2/2-8,vby+19);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText((vv.type||'vector<int>')+' · '+(vv.size||24)+'바이트',bx2,vby+vbh+13);
+    var hy=vby+vbh+44;
+    x.font='700 12px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText('힙',vx+2,hy+19);
+    if(!n){rrect(x,bx2,hy,Math.min(avail,200),vbh,6);x.setLineDash([4,3]);x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=1.4;x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('아직 힙 덩어리 없음 (원소 0개)',bx2+Math.min(avail,200)/2,hy+19);}
+    else{var cw=Math.max(24,Math.min(44,Math.floor(avail/Math.max(n,1))));
+      x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.6;var axp=bx2+bw2-14;x.beginPath();x.moveTo(axp,vby+vbh+2);x.lineTo(axp,hy-14);x.stroke();
+      x.beginPath();x.moveTo(axp-4,hy-19);x.lineTo(axp+4,hy-19);x.lineTo(axp,hy-12);x.closePath();x.fill();
+      items.forEach(function(e,j){var last=(j===n-1&&vv.hot);rrect(x,bx2+j*cw,hy,cw-2,vbh,5);x.fillStyle=last?C.d:C.card;x.globalAlpha=fa*(last?0.4:1);x.fill();x.globalAlpha=fa;
+        x.strokeStyle=last?C.accent:C.ax;x.lineWidth=last?2.4:1.2;x.stroke();
+        x.fillStyle=C.ink;x.font='700 '+(cw<30?11:13)+'px '+MONO;x.textAlign='center';x.fillText(String(e),bx2+j*cw+(cw-2)/2,hy+19);
+        x.fillStyle=C.soft;x.font='11px '+MONO;x.fillText(String(j),bx2+j*cw+(cw-2)/2,hy-4);});}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText('원소 '+n+'개 · '+(vv.note||''),bx2,hy+vbh+14);
+    vy2+=130;}
+  x.globalAlpha=1;
+  var ey=vy2+(hasVec&&!st.vec?130:0);
+  (st.extras||[]).forEach(function(e,k){var yy=ey+k*44;
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(e.lab,vx,yy+12);
+    rrect(x,vx,yy+16,vw,24,6);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+    x.font='600 13px '+MONO;var t=e.text,cut=e.cut||0,tx=vx+10;
+    var a=t.slice(0,cut),b=t.slice(cut);
+    x.fillStyle=C.soft;x.fillText(a,tx,yy+33);var wa=x.measureText(a).width;
+    if(a){x.strokeStyle=C.soft;x.lineWidth=1;x.beginPath();x.moveTo(tx,yy+30);x.lineTo(tx+wa,yy+30);x.stroke();}
+    x.fillStyle=C.ink;x.fillText(b,tx+wa,yy+33);});
+  var tx2=vx,tyy=vy+memH-4,tw2=vw;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+
+/* ── 호출 상자·힙·참조 화살표를 그리는 메모리 그림 ──
+   step = {line, frames:[{fn, cells:[{name,type,val(null='?'),addr,hot,kind:'ref'|'ptr'|undefined,to:'프레임번호:이름',ptr:힙id|'null',dead}]}],
+           heap:[{id,addr,items,hot,freed,leak}], out:[], gone} */
+function drawMem(id,code,steps,si,title){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12,cellH=40,fhH=24,fgap=8;
+  var maxFr=0,maxCells=0,maxHeap=0,no=1;
+  steps.forEach(function(s){var n=0;(s.frames||[]).forEach(function(f){n+=f.cells.length;});maxFr=Math.max(maxFr,(s.frames||[]).length);maxCells=Math.max(maxCells,n);maxHeap=Math.max(maxHeap,(s.heap||[]).length);no=Math.max(no,s.out.length);});
+  var hasHeap=maxHeap>0;
+  var stackH=26+maxFr*(fhH+fgap+6)+maxCells*cellH,heapH=hasHeap?26+maxHeap*62:0;
+  var codeH=34+code.length*lh,termH=36+no*20;
+  var memH=mob?(stackH+(hasHeap?heapH+6:0)+10+termH):(Math.max(stackH,heapH)+10+termH);
+  var H=mob?(codeH+12+memH+16):Math.max(codeH+16,memH+16);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.42),cx0=8,cy0=8;
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.55),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  var sw=(hasHeap&&!mob)?Math.floor(vw*0.56):vw,hx=(hasHeap&&!mob)?vx+sw+14:vx,hy0=mob?vy+stackH+6:vy;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(title||'메모리',vx,vy+14);
+  var pos={},frames=st.frames||[],ga=st.gone?0.4:1,yy=vy+22,fw=sw-(mob?52:58);
+  frames.forEach(function(f,fi){
+    var fh=fhH+f.cells.length*cellH+6;
+    x.globalAlpha=ga;rrect(x,vx,yy,fw,fh,9);x.fillStyle=C.card;x.fill();x.strokeStyle=C.rule;x.lineWidth=1.2;x.stroke();
+    x.fillStyle=C.soft;x.font='700 11px '+FONT;x.textAlign='left';x.fillText(f.title||(f.fn+'  ·  호출 상자'),vx+10,yy+16);
+    f.cells.forEach(function(q,k){
+      var cy=yy+fhH+k*cellH,hot=!!q.hot;
+      x.font='700 13px '+MONO;var nw=Math.max(36,x.measureText(q.name).width+16);
+      rrect(x,vx+8,cy+4,nw,26,13);x.fillStyle=hot?C.d:C.tint;x.globalAlpha=ga*(hot?0.4:1);x.fill();x.globalAlpha=ga;x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.2:1.1;x.stroke();
+      x.fillStyle=C.ink;x.textAlign='center';x.fillText(q.name,vx+8+nw/2,cy+22);
+      var bx=vx+8+nw+8,bw=Math.min(fw-(bx-vx)-70,92);if(bw<56)bw=56;
+      if(q.kind==='ref'){
+        x.setLineDash([4,3]);rrect(x,bx,cy+4,bw,26,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();x.setLineDash([]);
+        x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText(q.label||('별명 → '+q.refName),bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17,ref:true,to:q.to};
+      }else if(q.val===null){
+        x.setLineDash([4,3]);rrect(x,bx,cy+4,bw,26,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();x.setLineDash([]);
+        x.fillStyle=C.soft;x.font='13px '+MONO;x.textAlign='center';x.fillText('?',bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17};
+      }else{
+        rrect(x,bx,cy+4,bw,26,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=ga*(hot?0.4:1);x.fill();x.globalAlpha=ga;x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();
+        x.fillStyle=C.ink;var vs=String(q.val),vf=q.kind==='ptr'?12:14;x.font='700 '+vf+'px '+MONO;while(vf>11&&x.measureText(vs).width>bw-8){vf--;x.font='700 '+vf+'px '+MONO;}x.textAlign='center';x.fillText(vs,bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17,ptr:q.ptr,dead:q.dead};
+      }
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='right';x.fillText(q.addr?haddr(q.addr):'',vx+fw-6,cy+22);if(q.fade){x.globalAlpha=0.62;x.fillStyle=C.card;rrect(x,vx+4,cy+2,fw-8,cellH-4,8);x.fill();x.globalAlpha=ga;}
+    });
+    yy+=fh+fgap;
+  });
+  x.globalAlpha=1;
+  // 힙
+  var hpos={},heap=st.heap||[];
+  if(hasHeap){
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText('힙',hx,hy0+14);
+    heap.forEach(function(b,k){
+      var by=hy0+22+k*62,n=b.items.length,iw=Math.max(34,Math.min(46,Math.floor((vx+vw-hx-16)/Math.max(n,1)))),bw2=n*iw+12;
+      var dead=!!b.freed,al=dead?0.5:1;x.globalAlpha=al;
+      rrect(x,hx,by,bw2,52,8);x.fillStyle=C.card;x.fill();
+      if(dead||b.leak)x.setLineDash([5,3]);x.strokeStyle=b.leak?C.bad:(b.hot?C.accent:C.ax);x.lineWidth=b.hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='left';x.fillText(haddr(b.addr)+(dead?'  돌려줌':(b.leak?'  누수':'')),hx+6,by+13);
+      b.items.forEach(function(v,j){var ix=hx+6+j*iw;rrect(x,ix,by+20,iw-3,26,5);x.fillStyle=b.hot?C.d:C.tint;x.globalAlpha=al*(b.hot?0.4:1);x.fill();x.globalAlpha=al;x.strokeStyle=C.ax;x.lineWidth=1.1;x.stroke();
+        x.fillStyle=C.ink;x.font='700 13px '+MONO;x.textAlign='center';x.fillText(String(v),ix+(iw-3)/2,by+38);});
+      hpos[b.id]={x:hx,y:by+26,tx:hx+bw2/2,ty:by,dead:dead};
+      x.globalAlpha=1;
+    });
+  }
+  function arrow(x1,y1,x2,y2,col,dash){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.8;if(dash)x.setLineDash([5,3]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([]);
+    var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();x.restore();}
+  Object.keys(pos).forEach(function(k){var p=pos[k];
+    if(p.ref&&pos[p.to]){var t=pos[p.to];x.save();x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.8;x.globalAlpha=ga;
+      var ox=Math.max(p.x,t.x)+30;x.beginPath();x.moveTo(p.x,p.y);x.bezierCurveTo(ox,p.y,ox,t.y,t.x+2,t.y);x.stroke();
+      x.beginPath();x.moveTo(t.x+2,t.y);x.lineTo(t.x+11,t.y-5);x.lineTo(t.x+11,t.y+5);x.closePath();x.fill();x.restore();}
+    else if(p.ptr&&hpos[p.ptr]){var h=hpos[p.ptr];x.globalAlpha=ga;if(mob)arrow(p.x,p.y,h.tx,h.ty-1,h.dead?C.bad:C.accent,h.dead);else arrow(p.x,p.y,h.x-1,h.y,h.dead?C.bad:C.accent,h.dead);x.globalAlpha=1;}
+  });
+  var tx2=vx,tyy=vy+memH-termH-2,tw2=vw;
+  if(mob)tyy=vy+stackH+(hasHeap?heapH+6:0)+10;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+function wireSteps(S,ids,cid,draw){
+  function go(v){S.si=Math.max(0,Math.min(S.steps.length-1,v));draw();}
+  $(ids[0]).addEventListener('click',function(){go(S.si-1);});
+  $(ids[1]).addEventListener('click',function(){go(S.si+1);});
+  $(ids[2]).addEventListener('click',function(){go(0);});
+  $(ids[3]).addEventListener('click',function(){go(S.steps.length-1);});
+  $(cid).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(S.si+1);e.preventDefault();}else if(e.key==='ArrowLeft'){go(S.si-1);e.preventDefault();}});
+}
+function setBtns(S,ids){var n=S.steps.length-1;$(ids[0]).disabled=S.si<=0;$(ids[2]).disabled=S.si<=0;$(ids[1]).disabled=S.si>=n;$(ids[3]).disabled=S.si>=n;}
+function stepRow(S,st){var n=S.steps.length-1;return '<div class="row"><span>실행 단계 <b>'+S.si+' / '+n+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div><div class="row"><span>'+esc(st.say)+'</span></div>';}
+function ovRow(st){return st.ov?'<div class="row"><span><b class="bd">'+esc(st.ovLab||'도구의 보고')+'</b> '+esc(st.ov)+'</span></div>':'';}
+function fr(fn,cells){return {fn:fn,cells:cells};}
+function cellOf(S,fi,name){var r=null;(S.frames||[]).forEach(function(f,i){if(i===fi)f.cells.forEach(function(q){if(q.name===name)r=q;});});return r;}
+
+
+var INTMAX=2147483647;
+function ovAdd(a,b){return 'runtime error: signed integer overflow: '+a+' + '+b+' cannot be represented in type \'int\'';}
+
+/* ── 생성/소멸 기록을 만드는 작은 모형 실행기 ──
+   ops: decl(이름) / open / close / call(함수) / retf / print / new / delete / ret / endmain */
+function simulate(ops){
+  var frames=[{fn:'main',scopes:[[]]}],glob=[],heap=[],steps=[],out=[],haddr0=0xe0,leakMsg=null,started=!ops.some(function(o){return o.k==='gdecl';});
+  function cellsOf(f){var r=[];f.scopes.forEach(function(sc){sc.forEach(function(o){r.push({name:o.name,type:o.type,val:o.val,kind:o.kind,ptr:o.ptr,addr:o.addr,hot:!!o.hot,fade:!!o.fade});});});return r;}
+  function snap(line,say,extra){var fl=[];if(glob.length)fl.push({fn:'전역 영역',title:'전역 영역 · main 이전부터 main 이후까지',cells:cellsOf({scopes:[glob]})});frames.forEach(function(f,i){if(i===0&&!started)return;fl.push({fn:f.fn,cells:cellsOf(f)});});steps.push({line:line,frames:fl,heap:heap.map(function(b){return {id:b.id,addr:b.addr,items:b.items,hot:!!b.hot,freed:!!b.freed,leak:!!b.leak};}),out:out.slice(),say:say,gone:false,ov:extra&&extra.ov});}
+  function top(){return frames[frames.length-1];}
+  function clearHot(){glob.forEach(function(o){o.hot=false;});frames.forEach(function(f){f.scopes.forEach(function(sc){sc.forEach(function(o){o.hot=false;});});});heap.forEach(function(b){b.hot=false;});}
+  function destroyScope(sc,line,where){
+    for(var i=sc.length-1;i>=0;i--){var o=sc[i];
+      if(o.kind==='ptr'){sc.splice(i,1);continue;}
+      o.fade=true;o.hot=true;out.push('dtor '+o.label);
+      snap(line,where+' '+o.name+' 의 수명이 끝납니다. 칸이 걷히기 직전에 소멸자가 불려 dtor '+o.label+' 을 출력합니다. 위에서 아래가 아니라 만든 순서의 거꾸로 진행합니다.');
+      sc.splice(i,1);}}
+  snapInit();
+  function snapInit(){steps.push({line:0,frames:[],heap:[],out:[],say:'아직 한 줄도 실행하지 않았습니다.',gone:false});}
+  var ptrs={};
+  ops.forEach(function(op){clearHot();
+    var f=top();
+    if(op.k==='decl'){var o={name:op.n,type:'T',val:'"'+op.n+'"',label:op.n,hot:true};f.scopes[f.scopes.length-1].push(o);out.push('ctor '+op.n);snap(op.l,'T '+op.n+'("'+op.n+'"); 로 객체를 만듭니다. 칸이 생기고 생성자가 불려 ctor '+op.n+' 을 출력합니다.');}
+    else if(op.k==='gdecl'){var go={name:op.n,type:'T',val:'"'+op.n+'"',label:op.n,hot:true};glob.push(go);out.push('ctor '+op.n);snap(op.l,'T '+op.n+'("'+op.n+'"); 는 함수 바깥에 있는 전역 객체입니다. main 이 시작되기 전에 만들어지고 생성자가 불려 ctor '+op.n+' 을 출력합니다.');}
+    else if(op.k==='mainstart'){started=true;snap(op.l,'이제 main 이 시작됩니다. main 의 호출 상자가 생깁니다.');}
+    else if(op.k==='temp'){var to={name:'(임시)',type:'T',val:'"'+op.n+'"',label:op.n,hot:true};f.scopes[f.scopes.length-1].push(to);out.push('ctor '+op.n);snap(op.l,'T("'+op.n+'"); 는 이름 없는 임시 객체를 만듭니다. 생성자가 불려 ctor '+op.n+' 을 출력합니다.');to.fade=true;out.push('dtor '+op.n);snap(op.l,'임시 객체는 이 문장이 끝나는 순간 사라집니다. 소멸자가 불려 dtor '+op.n+' 을 출력합니다. 다음 줄까지 살아 있지 않습니다.');f.scopes[f.scopes.length-1].pop();}
+    else if(op.k==='open'){f.scopes.push([]);snap(op.l,'새 블록이 시작됩니다. 이 안에서 만든 객체는 블록이 끝날 때 사라집니다.');}
+    else if(op.k==='close'){var sc=f.scopes.pop();var tmp=f.scopes;f.scopes=tmp.concat([sc]);destroyScope(sc,op.l,'블록이 끝납니다.');f.scopes=tmp;snap(op.l,'블록 안의 객체가 모두 걷혔습니다. 블록 밖의 객체는 그대로 남아 있습니다.');}
+    else if(op.k==='call'){frames.push({fn:op.fn,scopes:[[]]});snap(op.l,op.fn+'() 를 부릅니다. '+op.fn+' 의 호출 상자가 main 아래에 쌓입니다.');}
+    else if(op.k==='print'){out.push(op.t);snap(op.l,'"'+op.t+'" 를 출력합니다.');}
+    else if(op.k==='retf'){var fr0=frames[frames.length-1];while(fr0.scopes.length){var s0=fr0.scopes[fr0.scopes.length-1];destroyScope(s0,op.l,op.fn+' 에서 return 으로 나갑니다. 블록을 벗어나므로');fr0.scopes.pop();}frames.pop();snap(op.l,op.fn+' 의 호출 상자가 걷혔습니다. return 으로 나가는 것도 블록을 벗어나는 것이라 함수 안의 객체가 함께 사라졌습니다.');}
+    else if(op.k==='new'){var id='h'+(heap.length+1);heap.push({id:id,addr:haddr0,items:['"'+op.n+'"'],hot:true});var po={name:op.n==='p'?'p':op.n,type:'T*',kind:'ptr',val:'0x…e0',ptr:id,addr:0xa0,hot:true};f.scopes[f.scopes.length-1].push(po);ptrs[op.n]=id;out.push('ctor '+op.n);snap(op.l,'new T("'+op.n+'") 가 힙에서 T 하나 크기의 덩어리를 빌려 생성자를 부르고(ctor '+op.n+' 출력), 그 주소를 스택의 포인터 칸 p 에 담습니다.');}
+    else if(op.k==='delete'){var b=heap.filter(function(x){return x.id===ptrs[op.n];})[0];out.push('dtor '+op.n);b.freed=true;b.hot=true;snap(op.l,'delete p; 는 먼저 소멸자를 불러 dtor '+op.n+' 을 출력하고, 그다음 힙의 덩어리를 돌려줍니다.');}
+    else if(op.k==='ret'){snap(op.l,'return 0; 으로 main 이 끝나려 합니다.');}
+    else if(op.k==='endmain'){var m=frames[0];
+      var leaked=heap.filter(function(x){return !x.freed;});
+      while(m.scopes.length){destroyScope(m.scopes[m.scopes.length-1],op.l,'main 이 끝납니다.');m.scopes.pop();}
+      var hadGlob=glob.length>0;if(hadGlob){frames=[];}
+      while(glob.length){destroyScope(glob,op.l,'main 이 끝난 뒤, 프로그램이 끝나기 전에 전역 객체');glob.length=0;}
+      leaked.forEach(function(x){x.leak=true;});
+      frames=[{fn:'main',scopes:[[]]}];frames=[];
+      var st={line:op.l,frames:[],heap:heap.map(function(b){return {id:b.id,addr:b.addr,items:b.items,hot:false,freed:!!b.freed,leak:!!b.leak};}),out:out.slice(),gone:true,
+        say:hadGlob?'프로그램이 끝났습니다. 전역 객체는 main 이 끝난 뒤에 마지막으로 소멸했습니다.':leaked.length?'main 이 끝났습니다. 스택의 포인터 칸 p 는 사라지지만, delete 를 하지 않아 힙의 T 는 돌려지지 않은 채 남았고 소멸자도 불리지 않았습니다(dtor 줄이 없습니다). 이것이 누수입니다.':'main 이 끝났습니다. 남은 객체가 없습니다.'};
+      steps.push(st);}
+  });
+  return steps;}
+
+/* 각 상황의 코드 줄과 연산 목록 */
+var SCN={
+ blk:{code:['void f() {','    T x("x");','    std::cout << "in f" << std::endl;','}','int main() {','    T a("a");','    {','        T b("b");','        T c("c");','    }','    f();','    T d("d");','    return 0;','}'],
+  ops:[{l:6,k:'decl',n:'a'},{l:7,k:'open'},{l:8,k:'decl',n:'b'},{l:9,k:'decl',n:'c'},{l:10,k:'close'},{l:11,k:'call',fn:'f'},{l:2,k:'decl',n:'x'},{l:3,k:'print',t:'in f'},{l:4,k:'retf',fn:'f'},{l:12,k:'decl',n:'d'},{l:13,k:'ret'},{l:14,k:'endmain'}]},
+ del:{code:['int main() {','    T* p = new T("p");','    delete p;','    return 0;','}'],
+  ops:[{l:2,k:'new',n:'p'},{l:3,k:'delete',n:'p'},{l:4,k:'ret'},{l:5,k:'endmain'}]},
+ glob:{code:['T g("g");','void f() {','    T x("x");','    return;','}','int main() {','    std::cout << "main 시작" << std::endl;','    T("t");','    f();','    std::cout << "main 끝" << std::endl;','    return 0;','}'],
+  ops:[{l:1,k:'gdecl',n:'g'},{l:6,k:'mainstart'},{l:7,k:'print',t:'main 시작'},{l:8,k:'temp',n:'t'},{l:9,k:'call',fn:'f'},{l:3,k:'decl',n:'x'},{l:4,k:'retf',fn:'f'},{l:10,k:'print',t:'main 끝'},{l:11,k:'ret'},{l:12,k:'endmain'}]},
+ leak:{code:['int main() {','    T* p = new T("p");','    return 0;','}'],
+  ops:[{l:2,k:'new',n:'p'},{l:3,k:'ret'},{l:4,k:'endmain'}]}};
+var S1={si:0,steps:[],code:[]};
+function reset1(){var k=$('sS').value;S1.steps=simulate(SCN[k].ops);S1.code=SCN[k].code;S1.si=0;}
+function L1draw(){drawMem('c1',S1.code,S1.steps,S1.si,'메모리 — 스택과 힙');var st=S1.steps[S1.si];
+  var live=0;st.frames.forEach(function(f){f.cells.forEach(function(q){if(q.kind!=='ptr'&&!q.fade)live++;});});
+  rd('r1',stepRow(S1,st)+'<div class="row"><span>출력된 줄 <b>'+st.out.length+'</b>개</span><span>살아 있는 스택 객체 <b>'+live+'</b>개</span></div>');
+  setBtns(S1,['p1b','p1n','p1z','p1e']);}
+$('sS').addEventListener('change',function(){reset1();L1draw();});
+wireSteps(S1,['p1b','p1n','p1z','p1e'],'c1',L1draw);reset1();
+
+/* ── 실험 2 : 객체 배열 ── */
+var S2={si:0,steps:[],code:['int main() {','    W arr[N] = {1, 2, 3};','    return 0;','}']};
+function run2(n){
+  var steps=[],out=[],cells=[];
+  function snap(line,say,gone){steps.push({line:line,frames:gone?[]:[{fn:'main',cells:cells.map(function(c){return {name:c.name,type:'W',val:c.val,addr:c.addr,hot:!!c.hot,fade:!!c.fade};})}],heap:[],out:out.slice(),say:say,gone:!!gone});}
+  steps.push({line:0,frames:[],heap:[],out:[],say:'아직 한 줄도 실행하지 않았습니다.',gone:false});
+  for(var i=0;i<n;i++){cells.forEach(function(c){c.hot=false;});cells.push({name:'arr['+i+']',val:String(i+1),addr:0xa0+4*i,hot:true});out.push('ctor '+(i+1));snap(2,'배열의 '+i+'번 원소를 만듭니다. 생성자가 불려 ctor '+(i+1)+' 을 출력합니다.'+(i===0?' 배열은 앞에서부터 차례로 만들어집니다.':''));}
+  cells.forEach(function(c){c.hot=false;});snap(3,'return 0; 으로 main 이 끝나려 합니다. 이제 배열의 소멸이 시작됩니다.');
+  for(var j=n-1;j>=0;j--){cells[j].fade=true;cells[j].hot=true;out.push('dtor '+(j+1));snap(4,'arr['+j+'] 의 수명이 끝납니다. 소멸자가 불려 dtor '+(j+1)+' 을 출력합니다. 뒤에서부터 진행합니다.');cells.pop();}
+  snap(4,'배열이 모두 걷혔습니다. 출력의 dtor 줄은 ctor 줄을 거꾸로 뒤집은 순서입니다.',true);
+  return steps;}
+function reset2(keep){var n=val('e2n'),init=[];for(var i=1;i<=n;i++)init.push(i);S2.code[1]='    W arr['+n+'] = {'+init.join(', ')+'};';S2.steps=run2(n);if(!keep)S2.si=0;if(S2.si>S2.steps.length-1)S2.si=S2.steps.length-1;}
+function L2draw(){out('e2no',String(val('e2n')));drawMem('c2',S2.code,S2.steps,S2.si,'메모리 — 스택');var st=S2.steps[S2.si];
+  var c=0;if(st.frames[0])st.frames[0].cells.forEach(function(q){if(!q.fade)c++;});
+  rd('r2',stepRow(S2,st)+'<div class="row"><span>살아 있는 원소 <b>'+c+'</b>개</span><span>출력된 줄 <b>'+st.out.length+'</b>개</span></div>');
+  setBtns(S2,['p2b','p2n','p2z','p2e']);}
+$('e2n').addEventListener('input',function(){reset2(false);L2draw();});
+wireSteps(S2,['p2b','p2n','p2z','p2e'],'c2',L2draw);reset2();
+
+/* ── 실험 3 : 이니셜라이저 리스트 ── */
+var INC=['const 멤버','참조 멤버','멤버가 클래스일 때','초기화 순서'],ISEL=0;
+(function(){var h='';INC.forEach(function(c,i){h+='<button type="button" data-i="'+i+'">'+esc(c)+'</button>';});$('inBtns').innerHTML=h;
+  Array.prototype.forEach.call($('inBtns').querySelectorAll('button'),function(b){b.addEventListener('click',function(){ISEL=+b.getAttribute('data-i');L3draw();});});})();
+function memberLog(k,v){return k==='A'?['M()','M('+v+')','~M','~M']:['M('+v+')','~M'];}
+function orderCase(v){var b=v+1;if(b>INTMAX)return {ov:ovAdd(v,1)};var s=v+b;if(s>INTMAX)return {ov:ovAdd(v,b)};return {b:b,sum:s};}
+function L3draw(){
+  var v=parseInt($('e3v').value,10);
+  Array.prototype.forEach.call($('inBtns').querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===ISEL);b.setAttribute('aria-pressed',i===ISEL?'true':'false');});
+  var h='<tr><th class="l">시도(코드)</th><th>결과</th><th class="l">설명</th></tr>',sm='';
+  if(ISEL===0){
+    h+='<tr><td class="l"><code>const int id;</code><br><code>C(int i) { id = i; }</code></td><td class="no">오류</td><td class="l"><code>error: constructor for \'C\' must explicitly initialize the const member \'id\'</code><br><code>error: cannot assign to non-static data member \'id\' with const-qualified type \'const int\'</code></td></tr>';
+    h+='<tr><td class="l"><code>const int id;</code><br><code>C(int i) : id(i) {}</code></td><td>번역됨</td><td class="l">리스트가 칸을 만드는 순간 값을 정합니다. id = <b>'+v+'</b></td></tr>';
+    sm='<div class="row"><span>두 시도 중 컴파일 단계에서 막힌 것 <b>1</b>개 (본문 대입)</span></div>';
+  }else if(ISEL===1){
+    h+='<tr><td class="l"><code>int&amp; r;</code><br><code>C(int&amp; x) { r = x; }</code></td><td class="no">오류</td><td class="l"><code>error: constructor for \'C\' must explicitly initialize the reference member \'r\'</code></td></tr>';
+    h+='<tr><td class="l"><code>int&amp; r;</code><br><code>C(int&amp; x) : r(x) {}</code></td><td>번역됨</td><td class="l">r 이 x 칸의 다른 이름으로 묶였습니다(2장). 참조자는 만들어질 때 대상이 정해져야 합니다.</td></tr>';
+    sm='<div class="row"><span>두 시도 중 컴파일 단계에서 막힌 것 <b>1</b>개 (본문 대입)</span></div>';
+  }else if(ISEL===2){
+    var la=memberLog('A',v),lb=memberLog('B',v);
+    h+='<tr><td class="l"><code>A(int v) { m = M(v); }</code><br>멤버 <code>M m;</code> (본문 대입)</td><td>번역됨</td><td class="l">호출 기록: <b>'+la.join(' → ')+'</b><br>본문이 실행되기 전에 멤버 m 이 <code>M()</code> 로 먼저 만들어지고, 본문의 <code>M('+v+')</code> 는 임시 객체라 대입이 끝나면 곧바로 <code>~M</code> 으로 사라집니다. 마지막 <code>~M</code> 은 a 가 사라질 때 멤버 m 의 소멸입니다. 생성자 <b>두 번</b>, 소멸자 <b>두 번</b>입니다.</td></tr>';
+    h+='<tr><td class="l"><code>B(int v) : m(v) {}</code><br>멤버 <code>M m;</code> (리스트)</td><td>번역됨</td><td class="l">호출 기록: <b>'+lb.join(' → ')+'</b><br>처음부터 그 값으로 만들므로 생성자 <b>한 번</b>, 소멸자 <b>한 번</b>입니다.</td></tr>';
+    sm='<div class="row"><span>같은 값 '+v+' 을 담는데 호출은 본문 대입 <b>'+la.length+'</b>번, 리스트 <b>'+lb.length+'</b>번입니다.</span></div>';
+  }else{
+    var r=orderCase(v);
+    h+='<tr><td class="l"><code>int b; int a;</code> 순으로 선언<br><code>P(int v) : a(v), b(a + 1) {}</code></td><td class="no">경고</td><td class="l"><code>warning: field \'a\' will be initialized after field \'b\' [-Wreorder-ctor]</code><br><code>warning: field \'a\' is uninitialized when used here [-Wuninitialized]</code><br>리스트의 순서와 달리 b 가 먼저 초기화되어 아직 값이 없는 a 를 읽습니다. b 의 값은 정해져 있지 않으므로 싣지 않습니다.</td></tr>';
+    if(r.ov){
+      h+='<tr><td class="l"><code>int a; int b;</code> 순으로 선언<br><code>P(int v) : b(v + 1), a(v) {}</code><br>sum() = a + b</td><td class="no">정의되지 않은 동작</td><td class="l"><code>warning: field \'b\' will be initialized after field \'a\' [-Wreorder-ctor]</code><br>선언한 순서(a, b)로 초기화됩니다. 그런데 <code>int</code> 범위를 넘습니다. 값은 싣지 않고 새니타이저 보고만 싣습니다: <code>'+esc(r.ov)+'</code></td></tr>';
+      sm='<div class="row"><span>v = '+v+' 에서는 덧셈이 <code>int</code> 범위를 넘어 값을 말할 수 없습니다.</span></div>';
+    }else{
+      h+='<tr><td class="l"><code>int a; int b;</code> 순으로 선언<br><code>P(int v) : b(v + 1), a(v) {}</code><br>sum() = a + b</td><td>번역됨(경고)</td><td class="l"><code>warning: field \'b\' will be initialized after field \'a\' [-Wreorder-ctor]</code><br>선언한 순서대로 a = <b>'+v+'</b> 이 먼저, b = <b>'+r.b+'</b> 이 나중에 정해집니다. sum() = <b>'+r.sum+'</b></td></tr>';
+      sm='<div class="row"><span>a = '+v+', b = v + 1 = '+r.b+', sum = '+r.sum+' '+ok(r.sum===v+r.b)+'</span></div>';}
+  }
+  $('tb3').innerHTML=h;rd('r3',sm);}
+$('e3v').addEventListener('change',L3draw);
+
+/* ── 실험 4 : this ── */
+function chainSum(a,b,c){var t=0,seq=[a,b,c];for(var i=0;i<3;i++){if(t+seq[i]>INTMAX)return {ov:ovAdd(t,seq[i]),done:i};t=t+seq[i];}return {v:t};}
+function mergeSim(v,guard){var o={n:v},me=o;function merge(p){if(guard&&me===p)return;me.n=me.n+p.n;p.n=0;}merge(o);return o.n;}
+function mergeTwo(v,w){var a={n:v},b={n:w};a.n=a.n+b.n;b.n=0;return {a:a.n,b:b.n};}
+function L4draw(){
+  var a=val('e4a'),b=val('e4b'),c=val('e4c'),v=val('e4v');out('e4ao',String(a));out('e4bo',String(b));out('e4co',String(c));out('e4vo',String(v));out('e4wo',String(val('e4w')));
+  var ch=chainSum(a,b,c);
+  var h='<tr><th class="l">시도(코드)</th><th>결과</th><th class="l">설명</th></tr>';
+  if(ch.ov)h+='<tr><td class="l"><code>c.add('+a+').add('+b+').add('+c+');</code></td><td class="no">정의되지 않은 동작</td><td class="l">'+(ch.done+1)+'번째 add 에서 <code>total</code> 이 <code>int</code> 범위를 넘습니다. 값은 싣지 않고 새니타이저 보고만 싣습니다: <code>'+esc(ch.ov)+'</code></td></tr>';
+  else h+='<tr><td class="l"><code>c.add('+a+').add('+b+').add('+c+');</code><br><code>c.get()</code></td><td>번역됨</td><td class="l">add 가 매번 <code>*this</code>(c 자신)를 돌려주므로 이어서 부를 수 있습니다. total = <b>'+ch.v+'</b> (합 '+a+' + '+b+' + '+c+') '+ok(ch.v===a+b+c)+'</td></tr>';
+  h+='<tr><td class="l"><code>c.same(c)</code>, <code>c.same(d)</code></td><td>번역됨</td><td class="l"><code>this == &amp;o</code> 로 주소를 비교합니다. 자기 자신이면 <b>1</b>, 다른 객체면 <b>0</b> 입니다.</td></tr>';
+  var w=val('e4w'),mt=mergeTwo(v,w);
+  h+='<tr><td class="l"><code>a.n = '+v+';</code> <code>b.n = '+w+';</code><br><code>a.merge(b);</code></td><td>번역됨</td><td class="l">b 의 물건을 a 로 모두 옮기고 b 는 비웁니다. a.n = <b>'+mt.a+'</b>, b.n = <b>'+mt.b+'</b> ('+v+' + '+w+') '+ok(mt.a===v+w&&mt.b===0)+'</td></tr>';
+  var u=mergeSim(v,false),g=mergeSim(v,true);
+  h+='<tr><td class="l"><code>c.n = '+v+';</code><br><code>c.merge(c);</code> (검사 없음)</td><td'+(u!==v?' class="no"':'')+'>실행됨</td><td class="l"><code>n += o.n; o.n = 0;</code> 에서 o 가 곧 자기 자신입니다. n 이 '+(2*v)+' 이 된 직후 <code>o.n = 0</code> 이 같은 칸을 0 으로 만들어 버립니다. c.n = <b>'+u+'</b> '+(u===v?ok(true):'— 물건 '+v+' 개가 모두 사라졌습니다.')+'</td></tr>';
+  h+='<tr><td class="l"><code>d.merge2(d);</code><br><code>if (this == &amp;o) return;</code></td><td>실행됨</td><td class="l">자기 자신이면 아무것도 하지 않고 돌아옵니다. d.n = <b>'+g+'</b> '+ok(g===v)+'</td></tr>';
+  $('tb4').innerHTML=h;
+  rd('r4','<div class="row"><span>검사가 없으면 자기 자신과 합칠 때 물건 '+v+' 개가 <b>'+u+'</b> 이 되고, 검사가 있으면 <b>'+g+'</b> 로 남습니다.</span></div>');}
+['e4a','e4b','e4c','e4v','e4w'].forEach(function(id){$(id).addEventListener('input',L4draw);});
+
+out('nTerm',String(document.querySelectorAll('b.term').length));
+
+(function(){
+  var st=simulate(SCN.blk.ops),outl=st[st.length-1].out;
+  rd('s1','블록이 끝날 때 소멸자는 <b>만든 순서의 반대</b>로 불립니다. 실험 1 의 「블록과 함수」에서 b, c 를 만들었을 때 <code>'+outl[3]+'</code> 다음에 <code>'+outl[4]+'</code> 이 나옵니다(만든 순서 b, c 의 거꾸로). 따라서 b 가 나중에 만들어졌으므로 b 의 소멸자가 먼저 불립니다.');
+  var lk=simulate(SCN.leak.ops),lo=lk[lk.length-1].out;
+  rd('s2','<code>delete</code> 가 소멸자를 부르는 줄입니다. 빠뜨리면 포인터 칸은 사라져도 힙의 객체는 남고 소멸자는 불리지 않습니다. 실험 1 의 「delete 를 빠뜨림」의 출력은 <b>'+lo.length+'</b>줄(<code>'+lo[0]+'</code> 뿐)이고 <code>dtor</code> 줄이 없습니다.');
+  rd('s3','const 멤버는 만들어지는 순간 값이 정해져야 하는데 본문의 <code>id = i;</code> 는 이미 만들어진 칸에 대입하는 것이라 막힙니다. 이 환경의 실제 문구는 <code>cannot assign to non-static data member \'id\' with const-qualified type \'const int\'</code> 입니다(실험 3).');
+  var oc=orderCase(5);
+  rd('s4','멤버는 리스트에 적은 순서가 아니라 <b>선언한 순서</b>(a, 그다음 b)로 초기화됩니다. 컴파일러는 순서가 어긋났다고 <code>-Wreorder-ctor</code> 경고를 냅니다. v = 5 이면 a = 5, b = '+oc.b+' 입니다(실험 3).');
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+})();
+
+function drawAll(){L1draw();L2draw();L3draw();L4draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>

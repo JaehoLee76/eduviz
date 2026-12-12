@@ -5,7 +5,17 @@
   "title": "생성자 — 객체가 태어나는 의식",
   "narr": "객체를 만들어 놓고 초기화를 깜빡하면, 멤버변수에는 <b>정체 모를 쓰레기값</b>이 들어 있습니다. <b>생성자(constructor)</b>는 이 위험을 없앱니다 — 클래스와 <b>같은 이름</b>을 가진 특별한 함수로, 객체가 태어나는 바로 그 순간 <b>자동으로 호출</b>되죠. <b>Point p(3, 4);</b> 라고 쓰면 우리가 부르지 않아도 생성자가 실행되어 x에 3, y에 4를 넣어 줍니다. ‘생성하면서 동시에 초기화한다’ — 미초기화 상태가 존재할 틈을 아예 주지 않는 것입니다. 화면에서는 호출 → 인자가 a, b 에 담김 → x = a → y = b → 생성자 끝 → 출력 순서로, 줄 커서가 main 과 생성자 본문을 오가는 것을 따라가 보세요.",
   "more": "<b>기본 생성자</b>: 아무 생성자도 안 쓰면 컴파일러가 인자 없는 <b>기본 생성자</b>를 만들어 줍니다. 하지만 인자 있는 생성자를 하나라도 정의하면 기본 생성자는 자동으로 만들어지지 않습니다. 그래서 화면의 Point 는 <code>Point q;</code> 처럼 인자 없이 만들면 컴파일 오류가 나고, 필요하면 <code>Point()</code> 를 직접 선언해야 합니다.\n\n<b>오버로딩</b>: 생성자도 함수라 <b>오버로딩</b>됩니다 — <code>Point()</code>, <code>Point(int,int)</code>처럼 인자 목록만 다르면 여러 개를 둘 수 있고, 만드는 방식에 따라 알맞은 것이 골라집니다.\n\n<b>반환형 없음</b>: 생성자는 반환형을 쓰지 않습니다(void도 아님). 값을 돌려주는 함수가 아니라 ‘객체를 초기화하는 절차’이기 때문입니다.",
-  "more_en": "A constructor is a special function with the same name as the class, called automatically the instant an object is born. Point p(3,4) runs it, setting x=3, y=4 — no separate init call, no window for uninitialized garbage. The compiler provides a default (no-arg) constructor only if you declare none. Constructors can be overloaded and have no return type."
+  "more_en": "A constructor is a special function with the same name as the class, called automatically the instant an object is born. Point p(3,4) runs it, setting x=3, y=4 — no separate init call, no window for uninitialized garbage. The compiler provides a default (no-arg) constructor only if you declare none. Constructors can be overloaded and have no return type.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0005-cpp04-ctor-dtor.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "생성자·소멸자·이니셜라이저·this",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp4_02": {
   "ch": "C++ 제4장 · 객체지향",
@@ -13,7 +23,17 @@
   "title": "소멸자 — 뒷정리는 자동으로",
   "narr": "생성자가 객체의 탄생 의식이라면, <b>소멸자(destructor)</b>는 장례 의식입니다 — 이름은 클래스명 앞에 물결표(<b>~</b>)를 붙이고, 객체가 사라지는 순간 <b>자동으로</b> 호출됩니다. 지역 객체라면 그 객체가 선언된 블록 <b>{ }</b>이 끝나는 순간이죠. 왜 중요할까요? 객체가 파일·메모리·연결 같은 <b>자원</b>을 쥐고 있었다면, 사라지기 전에 반드시 돌려줘야 합니다. 생성자에서 자원을 얻고 소멸자에서 반납하면 — 반납을 잊어도 C++이 블록 끝에서 소멸자를 반드시 불러 뒷정리해 줍니다. 화면의 File 은 파일을 여는 일과 닫는 일을 \"open\"·\"close\" 출력으로 대신 보여 줍니다. 줄 커서가 main → 생성자 본문 → main → 소멸자 본문으로 오가는 것을 따라가 보세요.",
   "more": "<b>RAII</b>: ‘자원 획득은 초기화(Resource Acquisition Is Initialization)’ — 생성자에서 자원을 얻고 소멸자에서 반납하는 이 관용구가 C++ 자원 관리의 핵심입니다. 객체의 수명에 자원의 수명을 묶으면, 중간에 return 으로 빠져나가도 소멸자가 불려 새는 일이 없습니다(예외 처리는 13장에서 다루며, 거기서도 같습니다).\n\n<b>호출 시점</b>: 지역 객체는 블록을 벗어날 때, 동적 객체(<code>new</code>)는 <code>delete</code>할 때 소멸자가 불립니다. 소멸자는 인자도 반환형도 없고, 클래스당 하나뿐입니다.\n\n<b>가상 소멸자</b>: 상속과 다형성을 쓸 때 기반 클래스 소멸자를 <code>virtual</code>로 두어야 파생 객체가 올바로 정리됩니다(상속 장에서 다룹니다).",
-  "more_en": "A destructor (~ClassName) runs automatically the moment an object dies — for a local object, when its block { } ends. If the object held a resource (file, memory, connection), the destructor returns it. Acquire in the constructor (open), release in the destructor (close): this RAII idiom ties resource lifetime to object lifetime, so nothing leaks even on early return or exceptions. One destructor per class, no args, no return type."
+  "more_en": "A destructor (~ClassName) runs automatically the moment an object dies — for a local object, when its block { } ends. If the object held a resource (file, memory, connection), the destructor returns it. Acquire in the constructor (open), release in the destructor (close): this RAII idiom ties resource lifetime to object lifetime, so nothing leaks even on early return or exceptions. One destructor per class, no args, no return type.",
+  "xref": [
+   {
+    "href": "cpplab/labs/0005-cpp04-ctor-dtor.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "생성자·소멸자·이니셜라이저·this",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp4_03": {
   "ch": "C++ 제4장 · 객체지향",
@@ -25,7 +45,17 @@
   "problem": {
    "q": "const int x; 멤버를 생성자 몸통에서 x = a;로 초기화할 수 있을까요?",
    "solution": "<b>불가능합니다.</b> <code>x = a</code>는 대입인데, const 멤버는 초기화 후 대입이 금지됩니다. 반드시 <b>멤버 이니셜라이저 리스트</b>(<code>: x(a)</code>)로 태어나는 순간에 초기화해야 합니다. 참조(&amp;) 멤버도 마찬가지입니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "cpplab/labs/0005-cpp04-ctor-dtor.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "생성자·소멸자·이니셜라이저·this",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp4_04": {
   "ch": "C++ 제4장 · 객체지향",
@@ -37,7 +67,17 @@
   "problem": {
    "q": "세 객체 a, b, c가 같은 grow() 코드를 공유하는데, b.grow()가 왜 b의 x만 바꾸나요?",
    "solution": "<b>this 포인터</b> 덕분입니다. b.grow() 호출 시 C++은 <b>b의 주소</b>를 숨은 인자 this로 넘기므로, 함수 안의 <code>this-&gt;x += 1</code>은 b의 x만 가리킵니다. a·c의 x는 그대로입니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "cpplab/labs/0005-cpp04-ctor-dtor.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "생성자·소멸자·이니셜라이저·this",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  },
  "cpp4_05": {
   "ch": "C++ 제4장 · 객체지향",
@@ -49,6 +89,16 @@
   "problem": {
    "q": "Widget arr[3];가 블록을 벗어날 때, 소멸자는 어떤 순서로 호출될까요?",
    "solution": "<b>arr[2] → arr[1] → arr[0]</b>, 즉 생성의 <b>역순</b>입니다. 나중에 생성된 객체가 먼저 소멸되는 LIFO(스택) 규칙을 따라, 의존 대상이 소멸 시점까지 살아 있도록 보장합니다."
-  }
+  },
+  "xref": [
+   {
+    "href": "cpplab/labs/0005-cpp04-ctor-dtor.html",
+    "scene": "doc",
+    "label": "문서형으로 읽기",
+    "sub": "생성자·소멸자·이니셜라이저·this",
+    "icon": "📖",
+    "track": "cpp"
+   }
+  ]
  }
 }
