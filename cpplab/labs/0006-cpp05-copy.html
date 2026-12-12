@@ -1,0 +1,1372 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>복사 — 객체를 베낄 때 무슨 일이 일어나고, 어떻게 두 번 지워지지 않게 하는가 · 5장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="복사 생성자, 포인터 멤버가 있을 때 주소만 베끼는 얕은 복사와 가리키는 곳까지 베끼는 깊은 복사, 대입 연산자와 자기 대입, 복사가 일어나는 시점, copy-and-swap, 3의 법칙을 메모리 그림으로 따라가는 C++ 5장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 5장 · 복사 생성자·대입 연산자</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 5장</p>
+  <h1>복사 — 객체를 베낄 때 무슨 일이 일어나고, 어떻게 두 번 지워지지 않게 하는가</h1>
+  <p class="goal">4장 끝에서 Box 를 값으로 받는 함수에 넘기자 프로그램이 멈췄습니다. 객체를 복사하라는 줄은 어디에도 없었는데 말입니다. 이 장은 그 복사가 어떻게 이루어지는지를 메모리 그림으로 따라갑니다. 새 객체를 기존 객체로 채워 만드는 <b>복사 생성자</b>(§1), 포인터 멤버가 있을 때 주소만 베끼는 <b>얕은 복사</b>와 가리키는 곳까지 베끼는 <b>깊은 복사</b>(§2), 이미 있는 객체에 덮어쓰는 <b>대입 연산자</b>와 자기 자신에게 대입하는 함정(§3), 복사가 눈에 띄지 않게 일어나는 시점(§4), 이 모두를 짧고 안전하게 줄이는 <b>copy-and-swap</b>(§5), 그리고 셋이 한 세트라는 <b>3의 법칙</b>(§6)입니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> <a href="./0005-cpp04-ctor-dtor.html">4장</a>까지 읽었고, 파이썬의 얕은 복사와 깊은 복사(<a href="../../pylab/labs/0003-py02-collections.html#sec2">파이썬 2장 §2</a>)를 알면 됩니다. 코드 추적 화면과 상태 표시(약속·계산 결과·경험)를 읽는 법은 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">복사 생성자가 무엇이고 왜 const 참조로 받는지 봅니다</td><td class="l">읽기만 합니다</td></tr>
+<tr><td>§2</td><td class="l">4장 Box 의 이중 해제가 왜 생기는지 얕은 복사와 깊은 복사로 따라갑니다</td><td class="l">상황 고르기, 복사 방식 고르기, 다음·이전 버튼</td></tr>
+<tr><td>§3</td><td class="l">대입 연산자를 만들고, 자기 자신에게 대입할 때 무엇이 깨지는지 봅니다</td><td class="l">상황 고르기, 다음·이전 버튼</td></tr>
+<tr><td>§4</td><td class="l">복사가 불리는 시점을 미리 맞혀 보고 실제 출력과 견줍니다</td><td class="l">상황 고르기, 예측 고르기</td></tr>
+<tr><td>§5</td><td class="l">copy-and-swap 으로 같은 일을 짧고 안전하게 합니다</td><td class="l">상황 고르기, 다음·이전 버튼</td></tr>
+<tr><td>§6</td><td class="l">3의 법칙과 5의 법칙, 0의 법칙을 정리합니다</td><td class="l">읽기만 합니다</td></tr>
+<tr><td>§7</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>복사 생성자 — 같은 종류의 기존 객체로 새 객체를 채워 만드는 생성자</h2>
+<div class="bridge">4장 §2 에서 Box 를 값으로 받는 함수에 넘기면 두 번 delete 가 일어난다고 했습니다. 그런데 그 코드에는 객체를 복사하라는 줄이 없었습니다. 값으로 넘기는 순간 컴파일러가 복사본을 만든 것인데, 그 복사본은 어떻게 만들어지는 걸까요? 먼저 포인터가 없는 단순한 클래스로 복사 자체를 봅니다.</div>
+<p>파이썬에서는 <code>b = a</code> 가 새 상자를 만들지 않고 같은 상자에 이름표를 하나 더 붙였습니다(<a href="../../pylab/labs/0003-py02-collections.html#sec2">파이썬 2장 §2</a>). C++ 에서 <code>Point q = p;</code> 처럼 같은 종류의 객체로 새 객체를 만들면 이름표가 아니라 <b>칸이 하나 더 생기고</b>, 그 칸이 p 의 값으로 채워집니다. 그래서 q 를 바꿔도 p 는 그대로입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Point {
+public:
+    int x, y;
+    Point(int a, int b) : x(a), y(b) {}
+};
+
+int main() {
+    Point p(3, 4);
+    Point q = p;
+    q.x = 9;
+    std::cout &lt;&lt; p.x &lt;&lt; " " &lt;&lt; p.y &lt;&lt; " " &lt;&lt; q.x &lt;&lt; " " &lt;&lt; q.y &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 3 4 9 4</code></pre>
+<p>새 칸을 같은 종류의 기존 객체로 채우는 일을 맡은 생성자를 <b class="term">복사 생성자</b>(copy constructor)라 합니다. 모양은 클래스 이름 그대로에, 매개변수가 같은 클래스의 객체 하나(<code>const Point&amp; o</code>)입니다. 직접 적지 않으면 컴파일러가 멤버를 하나씩 베끼는 복사 생성자를 대신 만들어 주고, 위 프로그램에서 q 가 채워진 것이 그것입니다. 직접 적으면 그 안에서 원하는 일을 할 수 있습니다. 아래에서는 불린 것을 눈으로 보려고 한 줄을 출력하게 했습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Point {
+public:
+    int x, y;
+    Point(int a, int b) : x(a), y(b) {}
+    Point(const Point&amp; o) : x(o.x), y(o.y) { std::cout &lt;&lt; "copy" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Point p(3, 4);
+    Point q = p;
+    std::cout &lt;&lt; q.x &lt;&lt; " " &lt;&lt; q.y &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// copy
+// 3 4</code></pre>
+<p>복사 생성자는 왜 매개변수를 <code>Point o</code> 처럼 값으로 받지 않고 <code>const Point&amp;</code> 로 받을까요? 값으로 받는다고 해 봅니다. 그러면 호출하는 순간 매개변수 o 를 만들어야 하고, o 를 만드는 일이 바로 복사입니다. 곧 복사 생성자를 또 불러야 하고, 그 호출에서도 매개변수를 값으로 받으니 또 복사 생성자를 불러야 하고, 끝이 없습니다. 컴파일러는 이런 모양을 아예 번역하지 않습니다.</p>
+<pre class="err"><code>class Point {
+public:
+    int x, y;
+    Point(int a, int b) : x(a), y(b) {}
+    Point(Point o) : x(o.x), y(o.y) {}
+};
+
+int main() {
+    Point p(3, 4);
+    return 0;
+}
+// error: copy constructor must pass its first argument by reference</code></pre>
+<p>그래서 <b>참조</b>(2장)로 받습니다. 원본은 읽기만 하면 되므로 <code>const</code> 를 붙입니다. <code>const</code> 가 빠지면 어떻게 되는지는 <b>const 원본</b>을 복사해 보면 드러납니다. 읽기 전용인 객체는 const 없는 참조에 묶을 수 없으므로, 복사 생성자가 <code>Point(Point&amp; o)</code> 이면 const 객체를 복사하는 줄이 번역되지 않습니다.</p>
+<pre class="err"><code>class Point {
+public:
+    int x, y;
+    Point() : x(1), y(2) {}
+    Point(Point&amp; o) : x(o.x), y(o.y) {}
+};
+
+int main() {
+    const Point cp;
+    Point q = cp;
+    return 0;
+}
+// error: no matching constructor for initialization of 'Point'</code></pre>
+<p>이 오류에 딸린 설명(note)은 후보인 <code>Point(Point&amp; o)</code> 를 두고 <code>1st argument ('const Point') would lose const qualifier</code> 라고 말합니다. 곧 const 를 잃게 되므로 쓸 수 없다는 뜻입니다. 그래서 복사 생성자는 const 참조로 받아야 const 객체도 복사할 수 있습니다.</p>
+<p>지금까지 멤버가 <code>int</code> 둘뿐이라 한 칸씩 베끼는 것으로 충분했습니다. 그런데 멤버가 힙의 덩어리를 가리키는 포인터라면, 포인터 칸을 그대로 베껴도 괜찮을까요? 4장의 Box 가 바로 그런 클래스입니다.</p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>얕은 복사와 깊은 복사 — 주소만 베끼면 같은 칸을 둘이 쥡니다</h2>
+<div class="bridge">§1 의 기본 복사 생성자는 멤버를 있는 그대로 하나씩 베낍니다. 4장의 Box 에는 멤버가 <code>int* p</code> 하나뿐입니다. 이 p 에 들어 있는 값은 무엇이었는지 떠올려 봅니다.</div>
+<p>p 에 들어 있는 값은 힙에서 빌린 <code>int</code> 덩어리의 <b>주소</b>입니다. 그 주소를 그대로 베끼면, 복사본의 p 도 <b>같은 덩어리</b>를 가리키게 됩니다. 이렇게 멤버의 값을 있는 그대로 베끼는 복사를 <b class="term">얕은 복사</b>(shallow copy)라 합니다. 파이썬의 <code>a[:]</code> 가 안쪽 리스트를 새로 만들지 않고 같은 것을 함께 쥐던 것(<a href="../../pylab/labs/0003-py02-collections.html#sec2">파이썬 2장 §2</a>)과 같은 이름이고 같은 사정입니다. 4장의 Box 에 생성자·소멸자가 한 줄씩 출력하게 더하고, 복사본을 만들어 보면 이렇게 됩니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(new int(v)) { std::cout &lt;&lt; "ctor" &lt;&lt; std::endl; }
+    ~Box() { std::cout &lt;&lt; "dtor" &lt;&lt; std::endl; delete p; }
+    int get() const { return *p; }
+};
+
+int main() {
+    Box a(5);
+    Box b = a;
+    std::cout &lt;&lt; b.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor
+// 5
+// dtor
+// dtor
+// (이어서 새니타이저가 프로그램을 멈추며 보고합니다)
+// ERROR: AddressSanitizer: attempting double-free on 0x… in thread T0:</code></pre>
+<p>소멸자가 둘 불렸고, 둘 다 같은 덩어리에 <code>delete p;</code> 를 했습니다. 이미 돌려준 칸을 한 번 더 돌려주는 일을 <b class="term">이중 해제</b>(double free)라 합니다. 정의되지 않은 동작이라 결과를 말할 수 없고, 새니타이저가 첫 줄로 알려 주며 프로그램을 멈춥니다. 4장에서 Box 를 값으로 넘기던 때 일어난 일도 같습니다. 함수의 매개변수 b 가 복사본이었고, 함수가 끝날 때 b 의 소멸자가, main 이 끝날 때 a 의 소멸자가 같은 칸을 돌려주었던 것입니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(new int(v)) { std::cout &lt;&lt; "ctor" &lt;&lt; std::endl; }
+    ~Box() { std::cout &lt;&lt; "dtor" &lt;&lt; std::endl; delete p; }
+    int get() const { return *p; }
+};
+
+void show(Box b) { std::cout &lt;&lt; b.get() &lt;&lt; std::endl; }
+
+int main() {
+    Box a(5);
+    show(a);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor
+// 5
+// dtor
+// dtor
+// (이어서 새니타이저가 프로그램을 멈추며 보고합니다)
+// ERROR: AddressSanitizer: attempting double-free on 0x… in thread T0:</code></pre>
+<p>해법은 복사본이 <b>자기 몫의 덩어리</b>를 따로 빌려 값을 옮겨 담는 것입니다. 복사 생성자를 직접 쓰면 됩니다. 주소가 아니라 주소가 가리키는 값(<code>*o.p</code>)을 새 덩어리에 담습니다. 이렇게 가리키는 곳까지 새로 만들어 베끼는 복사를 <b class="term">깊은 복사</b>(deep copy)라 하고, 파이썬의 <code>copy.deepcopy</code> 와 같은 이름입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(new int(v)) { std::cout &lt;&lt; "ctor" &lt;&lt; std::endl; }
+    Box(const Box&amp; o) : p(new int(*o.p)) { std::cout &lt;&lt; "copy" &lt;&lt; std::endl; }
+    ~Box() { std::cout &lt;&lt; "dtor" &lt;&lt; std::endl; delete p; }
+    int get() const { return *p; }
+};
+
+void show(Box b) { std::cout &lt;&lt; b.get() &lt;&lt; std::endl; }
+
+int main() {
+    Box a(5);
+    show(a);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor
+// copy
+// 5
+// dtor
+// dtor</code></pre>
+<p>이제 출력에 <code>copy</code> 가 나타나고, 두 소멸자가 각자의 덩어리를 돌려주어 새니타이저가 조용합니다. 같은 일을 눈으로 따라가 봅니다. 두 방식을 번갈아 고르며, 스택의 칸 둘이 같은 덩어리를 가리키는지 따로 가리키는지 봅니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · 얕은 복사와 깊은 복사를 메모리 그림으로 비교하기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「기본 복사」에서 복사본의 칸이 생길 때, <b>화살표가 같은 덩어리를 향하는지</b> 확인합니다. 힙의 덩어리가 하나뿐입니다.</li>
+      <li>소멸이 진행될 때 먼저 소멸하는 쪽이 덩어리를 돌려주고 나면, 남은 칸의 화살표가 <b>붉은 점선</b>으로 바뀌는 것을 찾습니다. 끝에서 두 번째 <code>delete</code> 에 새니타이저가 무엇을 보고하는지 읽습니다.</li>
+      <li>「직접 만든 복사 생성자」로 바꾸고 같은 상황을 다시 따라가, 힙의 덩어리가 <b>둘</b>이고 화살표가 따로 가는 것을 비교합니다.</li>
+    </ol></div>
+  <div class="args"><label>상황 <select id="sS"><option value="init">Box b = a; 로 초기화</option><option value="show">값으로 받는 함수에 넘기기</option></select></label>
+  <label>복사 방식 <select id="sK"><option value="shallow">기본 복사(멤버를 그대로 베낌)</option><option value="deep">직접 만든 복사 생성자</option></select></label></div>
+  <canvas id="c1" tabindex="0" aria-label="왼쪽에 Box 를 복사하는 C++ 코드, 오른쪽에 main 과 함수의 호출 상자 안의 Box 칸과 힙의 덩어리와 포인터 화살표, 아래쪽에 ctor 와 copy 와 dtor 줄이 쌓이는 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">이 실험에는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 스택의 Box 칸 안에 적힌 <code>0x…e0</code> 같은 값은 그 Box 의 멤버 <code>p</code> 가 가리키는 힙 덩어리의 주소이고, 이 번호는 모양을 보이기 위한 상대 값입니다. 붉은 점선 화살표는 이미 돌려준 칸을 가리키는 포인터입니다. 새니타이저의 보고 첫 줄은 실제로 번역·실행해 얻은 글을 주소만 <code>0x…</code> 로 줄여 적었습니다.</p>
+</div>
+
+<p>정리하면 기본 복사 생성자는 얕은 복사라서, 힙을 쥐는 클래스에는 맞지 않습니다. 소멸자에서 <code>delete</code> 를 하는 클래스(4장에서 본 Box)는 복사도 직접 만들어, 복사본이 자기 몫의 덩어리를 갖게 해야 합니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>대입 연산자 — 이미 있는 객체에 덮어쓰는 일은 다른 함수입니다</h2>
+<div class="bridge">§2 에서 복사 생성자를 직접 쓴 Box 는 안전해졌습니다. 그런데 객체를 베끼는 일은 하나가 더 있습니다. <code>Box b = a;</code> 는 b 가 <b>태어나면서</b> 채워지는 일이었습니다. b 가 이미 살아 있을 때 <code>b = a;</code> 라고 쓰면 무엇이 불릴까요? 4장 §4 에서 본, 이미 만들어진 멤버에 값을 넣는 <b>대입</b>이 바로 이것입니다.</div>
+<p>이미 있는 객체에 다른 객체의 값을 덮어쓸 때는 복사 생성자가 아니라 <b class="term">대입 연산자</b>(copy assignment operator)라는 다른 함수가 불립니다. 이름은 <code>operator=</code> 입니다. <code>=</code> 기호가 우리 클래스의 객체에 쓰였을 때 무엇을 할지 정해 두는 함수라서 이런 이름이 붙었습니다(기호의 뜻을 정하는 방법은 9장에서 정식으로 봅니다). 직접 적지 않으면 컴파일러가 멤버를 하나씩 대입하는 것을 만들어 주고, 포인터 멤버에게는 이것도 얕은 복사입니다. 복사 생성자는 직접 쓰고 대입 연산자만 빠뜨린 Box 에 <code>b = a;</code> 를 해 봅니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(new int(v)) { std::cout &lt;&lt; "ctor" &lt;&lt; std::endl; }
+    Box(const Box&amp; o) : p(new int(*o.p)) { std::cout &lt;&lt; "copy" &lt;&lt; std::endl; }
+    ~Box() { std::cout &lt;&lt; "dtor" &lt;&lt; std::endl; delete p; }
+    int get() const { return *p; }
+};
+
+int main() {
+    Box a(5);
+    Box b(7);
+    b = a;
+    std::cout &lt;&lt; b.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor
+// ctor
+// 5
+// dtor
+// dtor
+// (이어서 새니타이저가 프로그램을 멈추며 보고합니다)
+// ERROR: AddressSanitizer: attempting double-free on 0x… in thread T0:</code></pre>
+<p>복사 생성자를 만들었는데도 이중 해제가 났습니다. 대입이 일어난 줄에서 두 가지가 잘못됩니다. 하나는 b 의 p 가 a 의 덩어리 주소로 바뀌어 a 와 b 가 같은 덩어리를 쥐는 것이고, 다른 하나는 b 가 원래 쥐고 있던 덩어리(7)를 가리키는 칸이 없어져 <b>돌려줄 길이 끊기는 것</b>(누수)입니다. 이 누수는 2장에서 쓴 macOS 의 <code>leaks</code> 도구로 확인하는 종류의 문제이고, 이 환경의 새니타이저는 알려 주지 않습니다. 위 프로그램을 새니타이저 없이 번역해 <code>leaks</code> 로 돌려 보면 이렇게 보고합니다.</p>
+<pre><code># 번역과 확인(이 환경, Apple clang 21 · arm64)
+clang++ -std=c++20 -Wall -Wextra main.cpp -o main
+leaks --atExit -- ./main
+# 보고의 첫 줄
+Process …: 1 leak for 16 total leaked bytes.</code></pre>
+<p>이 줄은 위 프로그램의 소스(<code>r1</code> 과 같은 코드)를 그대로 새니타이저 없이 번역해 얻은 것입니다. 이 환경에서 이 번역으로 돌렸을 때는 프로그램이 끝까지 가서 누수 보고가 나왔습니다. 다만 이중 해제는 정의되지 않은 동작이므로, 다른 환경이나 다른 번역에서도 끝까지 간다고 기대할 수는 없습니다. 새니타이저를 붙이면 이중 해제에서 먼저 멈추므로 이 보고를 볼 수 없습니다. 보고된 16바이트는 b 가 원래 쥐고 있던 7 의 덩어리(<code>int</code> 한 개를 빌린 칸)이고, 아래 실험 2 의 「기본 대입」에서 붙는 「누수」 표시가 가리키는 덩어리와 같은 것입니다.</p>
+<p>그래서 대입 연산자는 직접 씁니다. 순서가 중요합니다. b 가 쥐고 있던 옛 덩어리를 먼저 돌려주고, 새 덩어리를 빌려 a 의 값을 옮겨 담습니다. 마지막에 <code>return *this;</code> 로 자기 객체의 참조를 돌려주는 것은 4장에서 본 메서드 연쇄와 같은 까닭이며, 이렇게 해 두면 <code>a = b = c;</code> 처럼 이어 쓸 수 있습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(new int(v)) { std::cout &lt;&lt; "ctor" &lt;&lt; std::endl; }
+    Box(const Box&amp; o) : p(new int(*o.p)) { std::cout &lt;&lt; "copy" &lt;&lt; std::endl; }
+    ~Box() { std::cout &lt;&lt; "dtor" &lt;&lt; std::endl; delete p; }
+    Box&amp; operator=(const Box&amp; o) {
+        std::cout &lt;&lt; "assign" &lt;&lt; std::endl;
+        delete p;
+        p = new int(*o.p);
+        return *this;
+    }
+    int get() const { return *p; }
+};
+
+int main() {
+    Box a(5);
+    Box b(7);
+    b = a;
+    std::cout &lt;&lt; b.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor
+// ctor
+// assign
+// 5
+// dtor
+// dtor</code></pre>
+<p>그런데 이 함수에는 4장의 <code>merge</code> 와 같은 구멍이 있습니다. 4장에서 <code>c.merge(c)</code> 처럼 <b>자기 자신</b>에게 합치면 물건이 모두 사라졌습니다. 대입도 같습니다. 자기 자신에게 대입하는 일을 <b class="term">자기 대입</b>(self-assignment)이라 하고, <code>a = a;</code> 를 일부러 쓰는 사람은 드물지만 참조를 거치면 모르는 사이에 일어납니다. 배열 원소를 <code>v[i] = v[j];</code> 로 옮기는데 i 와 j 가 같은 값이 되거나, 두 참조를 받는 함수에 같은 객체가 두 번 들어오는 경우가 그렇습니다. 아래는 참조 r 이 a 의 다른 이름일 때의 모습입니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(new int(v)) { std::cout &lt;&lt; "ctor" &lt;&lt; std::endl; }
+    Box(const Box&amp; o) : p(new int(*o.p)) { std::cout &lt;&lt; "copy" &lt;&lt; std::endl; }
+    ~Box() { std::cout &lt;&lt; "dtor" &lt;&lt; std::endl; delete p; }
+    Box&amp; operator=(const Box&amp; o) {
+        std::cout &lt;&lt; "assign" &lt;&lt; std::endl;
+        delete p;
+        p = new int(*o.p);
+        return *this;
+    }
+    int get() const { return *p; }
+};
+
+int main() {
+    Box a(5);
+    Box&amp; r = a;
+    a = r;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor
+// assign
+// (이어서 새니타이저가 프로그램을 멈추며 보고합니다)
+// ERROR: AddressSanitizer: heap-use-after-free on address 0x… at pc 0x… bp 0x… sp 0x…</code></pre>
+<p>대입이 시작되면서 <code>delete p;</code> 가 <b>대입받는 객체의 덩어리</b>를 돌려줍니다. 그런데 대입받는 객체와 원본이 같은 객체이므로 원본의 덩어리도 함께 사라졌고, 바로 다음 줄 <code>*o.p</code> 는 이미 돌려준 칸을 읽습니다. 해제된 칸을 읽는 것은 정의되지 않은 동작이라 읽은 값을 싣지 않고, 새니타이저의 보고 첫 줄만 적었습니다. 4장의 <code>merge2</code> 와 같은 해법으로 막습니다. 함수 맨 앞에서 <code>this == &amp;o</code> 로 자기 자신인지 먼저 묻고, 그렇다면 아무것도 하지 않고 돌아옵니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(new int(v)) { std::cout &lt;&lt; "ctor" &lt;&lt; std::endl; }
+    Box(const Box&amp; o) : p(new int(*o.p)) { std::cout &lt;&lt; "copy" &lt;&lt; std::endl; }
+    ~Box() { std::cout &lt;&lt; "dtor" &lt;&lt; std::endl; delete p; }
+    Box&amp; operator=(const Box&amp; o) {
+        std::cout &lt;&lt; "assign" &lt;&lt; std::endl;
+        if (this == &amp;o) return *this;
+        delete p;
+        p = new int(*o.p);
+        return *this;
+    }
+    int get() const { return *p; }
+};
+
+int main() {
+    Box a(5);
+    Box&amp; r = a;
+    a = r;
+    std::cout &lt;&lt; a.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor
+// assign
+// 5
+// dtor</code></pre>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 대입 연산자의 순서와 자기 대입</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「기본 대입」에서 <code>b = a</code> 직후, b 가 원래 쥐고 있던 덩어리(7)를 가리키는 화살표가 <b>없어지는 것</b>(그 덩어리에 「누수」 표시가 붙습니다)과 a, b 가 같은 덩어리를 쥐는 것을 찾습니다.</li>
+      <li>「직접 만든 대입」에서 <code>delete p;</code> → <code>new</code> 의 순서로 옛 덩어리가 「돌려줌」이 되고 새 덩어리가 생기는 것을 따라갑니다.</li>
+      <li>「자기 대입」에서 <code>delete p;</code> 가 <b>원본까지 지워 버리는</b> 순간과, 다음 줄에서 새니타이저가 보고하는 내용을 읽습니다. 「검사를 더한 대입」에서는 같은 상황이 끝까지 가는 것을 확인합니다.</li>
+    </ol></div>
+  <div class="args"><label>상황 <select id="sO"><option value="sh">기본 대입(직접 만들지 않음)</option><option value="me">직접 만든 대입, b = a</option><option value="self">직접 만든 대입, 자기 대입</option><option value="selfok">검사를 더한 대입, 자기 대입</option></select></label></div>
+  <canvas id="c2" tabindex="0" aria-label="왼쪽에 대입 연산자를 포함한 C++ 코드, 오른쪽에 main 과 operator= 의 호출 상자 안의 Box 칸과 참조와 힙의 덩어리와 포인터 화살표, 아래쪽에 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p2b">◂ 이전</button>
+    <button type="button" id="p2n">다음 ▸</button>
+    <button type="button" id="p2z">⏮ 처음으로</button>
+    <button type="button" id="p2e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">이 실험에도 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. <code>this</code> 와 <code>o</code> 와 <code>r</code> 의 점선 칸은 참조 또는 주소를 나타내며, 곡선 화살표가 가리키는 칸이 그 대상입니다. 새니타이저의 보고는 주소 부분을 <code>0x…</code> 로 줄였습니다.</p>
+</div>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>복사가 일어나는 시점 — 쓰지 않았는데 불리는 복사</h2>
+<div class="bridge">§1~§3 은 우리가 복사를 직접 쓴 경우였습니다. 그런데 4장 Counter 에서는 반환형의 <code>&amp;</code> 하나를 빠뜨렸더니 결과가 6 에서 1 로 바뀌었고, 그 까닭을 「복사본이 돌아온다」고만 말했습니다. 복사가 어느 줄에서 몇 번 일어나는지 알아야, §2 의 함정을 피하고 불필요한 복사도 줄일 수 있습니다.</div>
+<p>복사 생성자와 대입 연산자에 출력문을 단 클래스 <code>Tr</code> 로 몇 가지를 한꺼번에 봅니다. 함수 <code>f</code> 는 값으로, <code>g</code> 는 const 참조로 받습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Tr {
+public:
+    Tr() { std::cout &lt;&lt; "ctor" &lt;&lt; std::endl; }
+    Tr(const Tr&amp;) { std::cout &lt;&lt; "copy" &lt;&lt; std::endl; }
+    Tr&amp; operator=(const Tr&amp;) { std::cout &lt;&lt; "assign" &lt;&lt; std::endl; return *this; }
+    ~Tr() {}
+};
+
+void f(Tr) {}
+void g(const Tr&amp;) {}
+
+int main() {
+    Tr a;
+    std::cout &lt;&lt; "b = a" &lt;&lt; std::endl;
+    Tr b = a;
+    std::cout &lt;&lt; "c(a)" &lt;&lt; std::endl;
+    Tr c(a);
+    std::cout &lt;&lt; "d = a" &lt;&lt; std::endl;
+    Tr d;
+    d = a;
+    std::cout &lt;&lt; "f(a)" &lt;&lt; std::endl;
+    f(a);
+    std::cout &lt;&lt; "g(a)" &lt;&lt; std::endl;
+    g(a);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor
+// b = a
+// copy
+// c(a)
+// copy
+// d = a
+// ctor
+// assign
+// f(a)
+// copy
+// g(a)</code></pre>
+<p>같은 <code>=</code> 기호인데 <code>Tr b = a;</code> 는 복사 생성자(<code>copy</code>)이고 <code>d = a;</code> 는 대입 연산자(<code>assign</code>)입니다. <b>새 객체를 선언하면서</b> 채우면 초기화이고, <b>이미 있는 객체</b>에 쓰면 대입입니다. 값으로 받는 함수 <code>f(a)</code> 는 매개변수가 새 객체이므로 복사 생성자가 한 번 불리고, const 참조로 받는 <code>g(a)</code> 는 복사가 없습니다. 값으로 <b>돌려줄</b> 때도 새 객체가 만들어집니다. 다만 이 경우는 컴파일러가 복사를 아예 만들지 않고 받을 자리에 처음부터 직접 만드는 일이 있고, 이를 <b class="term">복사 생략</b>(copy elision)이라 합니다.</p>
+<p>어느 경우에 복사 생략이 <b>반드시</b> 일어나고 어느 경우에는 컴파일러 마음인지가 갈립니다. C++17 부터는 <code>return Tr();</code> 처럼 이름 없는 임시 객체를 만들어 곧바로 돌려주면 복사 생략이 의무입니다. 복사 생성자를 <code>= delete</code>(이 함수를 쓸 수 없게 지운다는 표시)로 막아도 번역이 됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Tr {
+public:
+    Tr() {}
+    Tr(const Tr&amp;) = delete;
+};
+
+Tr make() { return Tr(); }
+
+int main() {
+    Tr b = make();
+    (void)b;
+    return 0;
+}
+// 출력: 없음(번역에 성공했고, 실행해도 출력이 없습니다)</code></pre>
+<p>반면 <code>Tr r; return r;</code> 처럼 이름 있는 지역 객체를 돌려주는 경우는, 표준이 복사 생략을 <b>허용</b>할 뿐 의무로 하지 않습니다. 같은 클래스로 번역해 보면 컴파일러가 복사 생성자를 쓸 수 있어야 한다고 요구합니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Tr {
+public:
+    Tr() {}
+    Tr(const Tr&amp;) = delete;
+};
+
+Tr make() {
+    Tr r;
+    return r;
+}
+
+int main() {
+    Tr b = make();
+    (void)b;
+    return 0;
+}
+// error: call to deleted constructor of 'Tr'</code></pre>
+<p>이 환경의 컴파일러는 번역되는 코드에서는 이름 있는 지역 객체의 복사도 생략하지만, 그것은 컴파일러의 선택이라 환경에 따라 달라질 수 있습니다. 그렇다고 이름 있는 지역 객체를 돌려주지 말라는 뜻은 아닙니다. 값으로 돌려주는 것이 일반적인 방식이고, 생략되지 않더라도 복사 한 번(이동 생성자를 만들었다면 복사 대신 이동, 15장)이 일어날 뿐 결과는 같습니다. 위 오류는 이 관계에서 나옵니다. 생략은 허용일 뿐 의무가 아니므로, 생략이 일어날 수 있는 코드도 번역 단계에서는 복사 생성자를 쓸 수 있는 상태여야 합니다. 아래 실험의 각 상황에서 복사 줄이 몇 번 나올지 먼저 예측해 보세요. 표준이 정한 것은 「약속」, 이 환경에서 돌려 본 값은 「경험」 칩으로 구분했습니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · 이 줄에서 복사가 몇 번 불릴까 — 맞혀 보기</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>상황을 고르면 코드 조각이 나옵니다. 아래에서 <b>이 문장이 실행되는 동안 출력되는 줄</b>을 예측해 고르고 「확인」을 누릅니다.</li>
+      <li>실제로 번역해 실행한 출력과 견주고, 틀렸다면 <b>어디서 복사가 생기거나 생기지 않는지</b> 설명을 읽습니다.</li>
+      <li>마지막 상황(<code>&amp;</code> 를 뺀 add)에서 복사가 <b>세 번</b> 나오는 것을 확인합니다. 4장의 6 과 1 의 차이가 이 세 번의 복사입니다.</li>
+    </ol></div>
+  <div class="args"><label>상황 <select id="sT"></select></label></div>
+  <pre id="tCode"></pre>
+  <div class="opts" id="prOpts"></div>
+  <div class="exin"><button type="button" id="prChk">확인</button></div>
+  <div class="fdb" id="prFb" aria-live="polite"></div>
+  <h3>열두 가지 상황의 출력 모음</h3>
+  <div class="tbwrap"><table class="route" id="tb3"></table></div>
+  <div class="read" id="r3"></div>
+  <p class="where">이 실험에는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 출력은 상황마다 클래스 <code>Tr</code>(마지막 상황은 <code>Counter</code>)와 이 문장 하나로 만든 프로그램을 따로 번역·실행해 얻은 줄이며, 문장 앞의 준비 줄에서 나온 출력은 뺐습니다. 상황 10·11 의 준비 줄 <code>vector&lt;Tr&gt; v(2, a)</code> 는 그 자체로 복사 두 줄을 내지만 표에는 <code>for</code> 문이 낸 줄만 셉니다.</p>
+</div>
+
+<p>벡터에 넣는 복사는 하나로 끝나지 않을 수 있습니다. 같은 <code>Tr</code> 로 <code>push_back(a)</code> 를 두 번 하며 용량(capacity, 벡터가 칸을 미리 마련해 둔 원소 수)을 함께 찍어 보았습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+class Tr {
+public:
+    Tr() { std::cout &lt;&lt; "ctor" &lt;&lt; std::endl; }
+    Tr(const Tr&amp;) { std::cout &lt;&lt; "copy" &lt;&lt; std::endl; }
+    ~Tr() {}
+};
+
+int main() {
+    Tr a;
+    std::vector&lt;Tr&gt; v;
+    v.push_back(a);
+    std::cout &lt;&lt; "capacity " &lt;&lt; v.capacity() &lt;&lt; std::endl;
+    v.push_back(a);
+    std::cout &lt;&lt; "capacity " &lt;&lt; v.capacity() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor
+// copy
+// capacity 1
+// copy
+// copy
+// capacity 2</code></pre>
+<p>두 번째 <code>push_back</code> 에서 <code>copy</code> 가 두 줄 나왔습니다. 용량이 1 이어서 더 넣을 칸이 없자 벡터가 더 큰 새 칸을 마련하고, 새로 넣는 a 의 복사본 하나와 <b>이미 들어 있던 원소를 새 칸으로 옮기는 복사</b> 하나가 일어난 것입니다. 이 값(용량이 1 에서 2 로 느는 것과 복사 횟수)은 이 환경에서 돌려 얻은 <span class="chip">경험</span> 이고 환경마다 다를 수 있습니다. 이 복사는 const 참조로 받는다고 막을 수 있는 복사가 아닙니다. 벡터가 안에서 하는 일이기 때문입니다. 칸을 미리 마련해 재배치를 줄이는 <code>reserve</code> 는 11장에서, 옮길 때 복사 대신 이동이 쓰이지 않은 까닭은 13장과 15장에서 다룹니다.</p>
+<p>이 표에서 규칙을 읽어 낼 수 있습니다. 복사 생성자는 <b>새 객체가 기존 객체로 채워질 때</b>(초기화·값 매개변수·값 반환·범위 for 의 <code>auto</code>·벡터에 넣기) 불리고, 대입 연산자는 <b>이미 있는 객체에 쓸 때</b> 불립니다. 읽기만 할 인자는 const 참조(<code>const Tr&amp;</code>)로 받으면 복사가 0 번입니다. 4장의 Counter 에서 <code>&amp;</code> 를 빠뜨리면 add 마다 복사본이 하나씩 만들어져 세 번 복사되고, 그 뒤의 add 는 복사본에 더해지는 것입니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>copy-and-swap — 복사본을 만든 뒤 맞바꾸면 한 번에 안전합니다</h2>
+<div class="bridge">§3 의 대입 연산자는 세 가지가 아쉽습니다. 자기 대입을 막는 <code>if</code> 를 따로 적어야 하고, 새 덩어리를 빌려 값을 옮기는 코드가 복사 생성자와 똑같이 한 번 더 들어 있고, 옛 덩어리를 먼저 돌려준 뒤에 새 덩어리를 빌리므로 빌리는 데 실패하면 b 의 p 가 이미 돌려준 칸을 가리킨 채로 남습니다(빌리기에 실패하는 상황은 13장에서 다룹니다). 이 셋을 한꺼번에 줄이는 방법이 있습니다.</div>
+<p>발상은 순서를 뒤집는 것입니다. <b>먼저 새 덩어리를 확보하고, 그다음에 옛 덩어리와 바꾸고, 옛 것은 버립니다.</b> 이 순서를 가장 짧게 쓰는 방법이 대입 연산자의 매개변수를 <b>값</b>으로 받는 것입니다. 값으로 받으면 함수에 들어오는 순간 §1 의 복사 생성자가 불려 깊은 복사본이 만들어지고, 그 복사본이 매개변수 <code>rhs</code> 가 됩니다. 이 복사본과 내 포인터를 <code>std::swap</code>(두 값을 맞바꾸는 표준 함수, <code>&lt;utility&gt;</code> 에 있습니다)으로 맞바꾸면, 내가 새 덩어리를 쥐고 복사본이 내 옛 덩어리를 쥡니다. 함수가 끝나면 복사본 <code>rhs</code> 가 소멸하면서 소멸자가 옛 덩어리를 돌려줍니다. 이 관용구를 <b class="term">copy-and-swap</b> 이라 합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+class Box {
+    int* p;
+public:
+    Box(int v) : p(new int(v)) { std::cout &lt;&lt; "ctor" &lt;&lt; std::endl; }
+    Box(const Box&amp; o) : p(new int(*o.p)) { std::cout &lt;&lt; "copy" &lt;&lt; std::endl; }
+    ~Box() { std::cout &lt;&lt; "dtor" &lt;&lt; std::endl; delete p; }
+    Box&amp; operator=(Box rhs) {
+        std::cout &lt;&lt; "assign" &lt;&lt; std::endl;
+        std::swap(p, rhs.p);
+        return *this;
+    }
+    int get() const { return *p; }
+};
+
+int main() {
+    Box a(5);
+    Box b(7);
+    b = a;
+    std::cout &lt;&lt; b.get() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ctor
+// ctor
+// copy
+// assign
+// dtor
+// 5
+// dtor
+// dtor</code></pre>
+<p>출력에서 <code>copy</code> 가 <code>assign</code> 보다 먼저 나옵니다. 함수 본문에 들어가기 전에 이미 복사본이 만들어졌다는 뜻입니다. <code>dtor</code> 가 <code>5</code> 보다 먼저 나오는 것은 <code>rhs</code>(곧 b 의 옛 덩어리)가 함수가 끝나는 순간 소멸했기 때문입니다. 복사본을 만드는 데 실패한다면 본문에 닿기 전에 멈추므로 b 는 변하지 않습니다. 이 성질은 13장에서 정식으로 다룹니다. 자기 대입도 검사 없이 안전합니다. a 가 자기 자신의 복사본과 덩어리를 맞바꿀 뿐이기 때문입니다. 불필요한 복사가 한 번 더 들어가는 대가를 치르는 대신 구멍이 없습니다. 같은 모습을 눈으로 따라갑니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · copy-and-swap 으로 덩어리가 오가는 모습</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>「b = a」에서 함수에 들어오자마자 <b>새 덩어리</b>가 생기는 줄(<code>copy</code> 출력)과, <code>swap</code> 에서 b 와 rhs 의 화살표가 <b>서로 바뀌는 것</b>을 찾습니다.</li>
+      <li>함수가 끝날 때 호출 상자가 걷히며 rhs 가 소멸하고, 그 덩어리가 <b>b 의 옛 덩어리(7)</b>인 것을 확인합니다.</li>
+      <li>「자기 대입」에서 같은 단계가 <code>if</code> 없이도 끝까지 가는 것을 봅니다.</li>
+    </ol></div>
+  <div class="args"><label>상황 <select id="sC"><option value="ab">b = a</option><option value="self">자기 대입(a = r, r 은 a 의 다른 이름)</option></select></label></div>
+  <canvas id="c3" tabindex="0" aria-label="왼쪽에 값 매개변수를 받는 operator= 의 C++ 코드, 오른쪽에 main 과 operator= 의 호출 상자 안의 Box 칸과 복사본 rhs 와 힙의 덩어리와 화살표, 아래쪽에 출력 창을 그린 그림"></canvas>
+  <div class="btns">
+    <button type="button" id="p3b">◂ 이전</button>
+    <button type="button" id="p3n">다음 ▸</button>
+    <button type="button" id="p3z">⏮ 처음으로</button>
+    <button type="button" id="p3e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">이 실험에는 정수 계산이 없어 <code>int</code> 범위를 넘을 일이 없습니다. 화살표가 서로 바뀌는 순간(<code>std::swap</code>)에는 두 칸의 주소 값만 오갑니다.</p>
+</div>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>3의 법칙 — 소멸자·복사 생성자·대입 연산자는 한 세트입니다</h2>
+<div class="bridge">지금까지 Box 는 하나씩 고장 났습니다. 소멸자만 있을 때는 §2 의 이중 해제, 복사 생성자가 있어도 대입 연산자가 없을 때는 §3 의 이중 해제였습니다. 이 사고 방식을 한 줄로 쓸 수 있을까요?</div>
+<p>힙의 칸을 쥐는 클래스에서 <b>소멸자·복사 생성자·대입 연산자</b> 셋 가운데 하나를 직접 써야 한다면 나머지 둘도 직접 써야 한다는 규칙이 있고, 이를 <b class="term">3의 법칙</b>(rule of three)이라 합니다. 까닭은 지금까지 본 대로입니다. 소멸자에서 <code>delete</code> 를 해야 한다는 것은 이 클래스가 칸을 <b>쥔다</b>는 뜻이고, 칸을 쥐는 클래스는 복사할 때도 대입할 때도 얕은 복사로 두면 안 되기 때문입니다.</p>
+<p>C++11 부터는 <b>이동</b>이라는 복사의 짝이 생겨 규칙에 둘이 더해졌고, <b class="term">5의 법칙</b>(rule of five)이라 합니다. 더해진 둘은 <b>이동 생성자</b>와 <b>이동 대입 연산자</b>입니다. 복사가 「내용을 새로 베끼는 것」이라면 이동은 「곧 사라질 객체에게서 덩어리를 통째로 넘겨받는 것」인데, 정식 설명은 15장에서 합니다. 여기서는 이동을 요청하는 <code>std::move</code> 만 짚습니다. <code>std::move(x)</code> 는 x 에 「이 객체는 옮겨 가도 된다」는 표시를 붙일 뿐 스스로 옮기지 않습니다. 그 표시를 받아 실제로 옮기는 것은 이동 생성자이고, 이동 생성자가 없으면 const 참조를 받는 복사 생성자가 그 요청을 받아 복사합니다. 요점은 하나입니다. <b>이동을 만들지 않으면 <code>std::move</code> 를 써도 복사가 된다</b>는 것입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+class Tr {
+public:
+    Tr() {}
+    Tr(const Tr&amp;) { std::cout &lt;&lt; "copy" &lt;&lt; std::endl; }
+};
+
+int main() {
+    Tr a;
+    Tr b = std::move(a);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// copy</code></pre>
+<p>그러면 무엇을 적으면 무엇이 자동으로 만들어지고 사라질까요? 멤버를 복사·이동할 때 각각 <code>copy</code>, <code>move</code> 를 출력하는 클래스 <code>M</code> 을 멤버로 둔 <code>Tr</code> 에, 소멸자를 적은 경우를 먼저 봅니다. <code>Tr b = std::move(a);</code> 와 <code>c = std::move(a);</code> 로 이동을 요청한 결과입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+class M {
+public:
+    M() {}
+    M(const M&amp;) { std::cout &lt;&lt; "copy "; }
+    M(M&amp;&amp;) { std::cout &lt;&lt; "move "; }
+    M&amp; operator=(const M&amp;) { std::cout &lt;&lt; "copy-assign "; return *this; }
+    M&amp; operator=(M&amp;&amp;) { std::cout &lt;&lt; "move-assign "; return *this; }
+};
+
+class Tr {
+    M m;
+public:
+    ~Tr() {}
+};
+
+int main() {
+    Tr a;
+    Tr b = std::move(a);
+    Tr c;
+    c = std::move(a);
+    std::cout &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// copy copy-assign</code></pre>
+<p>아무것도 적지 않은 같은 <code>Tr</code> 에서는 같은 요청이 <code>move move-assign</code> 으로 나왔습니다. 이렇게 경우마다 실제로 번역·실행해 얻은 결과를 표로 모았습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th class="l">내가 적은 것</th><th class="l">컴파일러가 대신 만들어 주는 것</th><th class="l">이 환경에서 확인한 것</th></tr>
+<tr><td class="l">아무것도 안 적음</td><td class="l">복사 둘, 이동 둘, 소멸자 모두(멤버별)</td><td class="l">이동 요청이 <code>move move-assign</code></td></tr>
+<tr><td class="l">소멸자만</td><td class="l">복사 둘은 여전히 자동, 이동 둘은 안 생김</td><td class="l">이동 요청이 <code>copy copy-assign</code>. 그래서 얕은 복사인 채로 Box 가 위험했습니다</td></tr>
+<tr><td class="l">복사 생성자</td><td class="l">복사 대입은 여전히 자동(권장되지 않음), 이동 둘은 안 생김</td><td class="l">이동 요청이 <code>copy copy-assign</code>, 경고 <code>implicit copy assignment operator ... is deprecated</code></td></tr>
+<tr><td class="l">복사 대입</td><td class="l">복사 생성자는 여전히 자동(권장되지 않음), 이동 둘은 안 생김</td><td class="l">이동 요청이 <code>copy copy-assign</code>, 경고 <code>implicit copy constructor ... is deprecated</code></td></tr>
+<tr><td class="l">이동 생성자</td><td class="l">복사 둘이 삭제됨</td><td class="l">오류 <code>copy constructor is implicitly deleted because 'Tr' has a user-declared move constructor</code>, 대입도 같은 이유로 오류</td></tr>
+</table></div>
+<p>이 표에서 알 수 있는 사실이 있습니다. 컴파일러는 복사 셋 가운데 일부만 적어도 나머지 복사를 얕게 대신 만들어 주기 때문에, 막아 주지 못하는 빈틈이 생깁니다(§2 와 §3 의 Box 가 그 빈틈에 빠졌습니다). 3의 법칙은 컴파일러가 강제하는 규칙이 아니라 이 빈틈을 메우려는 <b>관례</b>입니다. 반대로 이동을 적으면 컴파일러가 복사를 지워 버려, 이번에는 번역 단계에서 막아 줍니다.</p>
+<p>그렇다면 힙의 칸을 쥐면서도 이 특수한 함수들을 하나도 쓰지 않는 길은 없을까요? 있습니다. 칸을 직접 쥐지 않고 <b>스스로 복사·소멸하는 부품</b>에게 맡기는 것입니다. 0장의 벡터는 사라질 때 힙의 원소를 스스로 돌려주었고, 복사하면 원소까지 새로 베끼는 깊은 복사를 합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+class Bag {
+public:
+    std::vector&lt;int&gt; v;
+};
+
+int main() {
+    Bag a;
+    a.v.push_back(5);
+    Bag b = a;
+    b.v[0] = 9;
+    std::cout &lt;&lt; a.v[0] &lt;&lt; " " &lt;&lt; b.v[0] &lt;&lt; std::endl;
+    Bag c;
+    c = a;
+    c.v[0] = 7;
+    std::cout &lt;&lt; a.v[0] &lt;&lt; " " &lt;&lt; c.v[0] &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 5 9
+// 5 7</code></pre>
+<p>멤버를 벡터에 담은 <code>Bag</code> 은 소멸자도 복사 생성자도 대입 연산자도 쓰지 않았는데, 복사본(b)과 대입받은 객체(c)를 바꿔도 원본(a)은 그대로입니다. 직접 쓸 특수 함수가 <b>하나도 필요 없는</b> 설계를 <b class="term">0의 법칙</b>(rule of zero)이라 합니다. 이 장에서 Box 로 복사를 직접 써 본 것은 그 안이 어떻게 생겼는지 알기 위해서이고, 실제 코드에서는 스마트 포인터(14장)나 벡터(11장)에 맡기는 쪽이 안전합니다.</p>
+<p>그렇다면 세 함수를 정할 때 어느 길을 고를까요? 이 순서가 <span class="chip">관례</span> 입니다. 1) <b>먼저 0의 법칙</b>: 벡터나 스마트 포인터에 맡겨 직접 관리하지 않습니다. 쓸 코드가 없으니 틀릴 곳도 없습니다. 2) 칸을 직접 관리해야 한다면 <b>copy-and-swap</b>: 복사본을 먼저 만들고 맞바꾸므로 코드가 짧고, 복사본을 만들다 실패해도 원본은 그대로입니다(실패에 안전한 이 성질은 13장에서 「강한 보장」이라는 이름으로 다룹니다). 3) <b>자기 대입 검사 버전</b>은 자기 대입일 때 복사를 아낍니다. 그러나 옛 덩어리를 먼저 돌려준 뒤에 새 덩어리를 빌리므로, 빌리는 도중에 실패하면 객체가 이미 반쯤 바뀐 채 남습니다(§5).</p>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>정리와 연습</h2>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">한 줄 정리</th><th class="l">상태</th></tr>
+<tr><td>복사 생성자</td><td class="l">새 객체를 같은 종류의 기존 객체로 채울 때 불린다. 매개변수는 const 참조로 받는다(값으로 받으면 끝없이 복사한다).</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>얕은·깊은 복사</td><td class="l">기본 복사는 멤버를 그대로 베낀다. 포인터 멤버는 주소만 베껴 같은 힙 덩어리를 둘이 쥐고, 소멸 때 이중 해제가 된다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>대입 연산자</td><td class="l">이미 있는 객체에 덮어쓸 때 불린다. 옛 덩어리를 돌려주고 새로 빌려 옮긴 뒤 <code>*this</code> 를 돌려준다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>자기 대입</td><td class="l">검사가 없으면 옛 덩어리를 돌려주는 순간 원본도 사라진다. <code>this == &amp;o</code> 로 막는다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>복사 시점</td><td class="l">초기화·값 매개변수·값 반환·<code>auto</code> 로 받는 반복에서 불린다. 읽기만 하면 const 참조로 받는다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>복사 생략</td><td class="l">C++17 부터 이름 없는 임시 객체를 돌려줄 때는 의무이고, 이름 있는 지역 객체는 허용일 뿐이다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>copy-and-swap</td><td class="l">값으로 받아 복사본을 먼저 만들고 맞바꾼다. 검사도 중복도 필요 없다.</td><td class="l"><span class="chip">관례</span></td></tr>
+<tr><td>3·5·0 의 법칙</td><td class="l">칸을 쥐면 셋(5의 법칙은 이동 둘 추가)을 함께 쓰고, 쥐지 않고 맡기면 하나도 쓰지 않는다.</td><td class="l"><span class="chip">관례</span></td></tr>
+</table></div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> <code>Box b = a;</code> 에서 b 는 어떻게 만들어집니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> 대입 연산자가 불린다</label>
+    <label><input type="radio" name="q1" value="1"> 복사 생성자가 불린다</label>
+    <label><input type="radio" name="q1" value="2"> a 에 이름표 b 가 하나 더 붙는다</label>
+    <label><input type="radio" name="q1" value="3"> 아무 함수도 불리지 않는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 2.</b> 소멸자에서 <code>delete p;</code> 를 하는 Box 를 기본 복사 생성자로 복사하면 소멸 때 무슨 일이 일어납니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 두 객체가 각자의 덩어리를 돌려주어 문제가 없다</label>
+    <label><input type="radio" name="q2" value="1"> 컴파일 단계에서 막힌다</label>
+    <label><input type="radio" name="q2" value="2"> 같은 덩어리를 두 번 돌려주려 해 정의되지 않은 동작이 된다</label>
+    <label><input type="radio" name="q2" value="3"> 두 번째 소멸자는 불리지 않는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 3.</b> 검사가 없는 대입 연산자(<code>delete p;</code> 뒤 <code>new int(*o.p)</code>)에서 <code>a = r;</code>(r 은 a 의 다른 이름)을 하면 어디서 깨집니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 대입이 아무 일도 하지 않고 지나간다</label>
+    <label><input type="radio" name="q3" value="1"> 컴파일 단계에서 막힌다</label>
+    <label><input type="radio" name="q3" value="2"> 새 덩어리를 빌리지 못한다</label>
+    <label><input type="radio" name="q3" value="3"> <code>delete p;</code> 가 원본까지 돌려주어, 다음 줄이 돌려준 칸을 읽는다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 4.</b> copy-and-swap 에서 대입 연산자의 매개변수를 값(<code>Box rhs</code>)으로 받는 까닭은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 함수에 들어오는 순간 복사 생성자가 깊은 복사본을 만들어 주기 때문이다</label>
+    <label><input type="radio" name="q4" value="1"> 값으로 받으면 복사가 일어나지 않아 빠르기 때문이다</label>
+    <label><input type="radio" name="q4" value="2"> 참조로 받을 수 없기 때문이다</label>
+    <label><input type="radio" name="q4" value="3"> 소멸자를 부르지 않기 위해서이다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 5.</b> 4장의 <code>Counter add(int n) { ...; return *this; }</code> 처럼 반환형에서 <code>&amp;</code> 를 뺀 add 를 <code>c.add(1).add(2).add(3);</code> 으로 이어 부르면 복사 생성자는 몇 번 불립니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"> 0 번</label>
+    <label><input type="radio" name="q5" value="1"> 1 번</label>
+    <label><input type="radio" name="q5" value="2"> 3 번</label>
+    <label><input type="radio" name="q5" value="3"> 6 번</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<p>다음 6장은 클래스에 딸린 몇 가지 규칙, 곧 객체마다가 아니라 클래스에 하나만 있는 멤버(static), 읽기만 하는 멤버함수(const), 밖에서도 속을 보여 주는 친구(friend)를 다룹니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp6_01">C++ 6장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0005-cpp04-ctor-dtor.html">← 이전 (4장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+
+</main>
+
+<script>
+/* C++ 실험실 5 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+/* C++ 계산 규칙을 따르는 작은 계산기와 출력 서식 — 화면의 값은 모두 이 함수들이 계산합니다 */
+function fmtG(v){
+  if(v===0)return '0';
+  var e=Math.floor(Math.log10(Math.abs(v))),s;
+  if(e<-5||e>=6){s=v.toExponential(5).replace(/\.?0+e/,'e').replace(/e([+-])(\d)$/,'e$10$2');}
+  else{s=v.toPrecision(6);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');}
+  return s;}
+function cTrunc(v){return v<0?Math.ceil(v):Math.floor(v);}
+/* 식 계산: 정수·소수 리터럴, 이름, + - * ( ), 단항 -. 값은 {v, d}(d=true 면 double) 로 다룹니다 */
+function evalC(src,env){
+  var tk=src.match(/\d+\.\d+|\d+|[A-Za-z_]\w*|[-+*()]/g)||[],p=0;
+  var rest=src.replace(/\d+\.\d+|\d+|[A-Za-z_]\w*|[-+*()]|\s+/g,'');
+  if(rest)throw new Error('읽을 수 없는 글자 '+rest.charAt(0));
+  function peek(){return tk[p];}
+  function mk(a,b,v){return {v:v,d:a.d||b.d};}
+  function factor(){var t=tk[p++];
+    if(t===undefined)throw new Error('식이 끝났습니다');
+    if(t==='('){var r=expr();if(tk[p++]!==')')throw new Error('닫는 괄호가 없습니다');return r;}
+    if(t==='-'){var f=factor();return {v:-f.v,d:f.d};}
+    if(/^\d+\.\d+$/.test(t))return {v:parseFloat(t),d:true};
+    if(/^\d+$/.test(t))return {v:parseInt(t,10),d:false};
+    if(!(t in env))throw new Error("이름 '"+t+"' 이(가) 선언되지 않았습니다");
+    return env[t];}
+  function term(){var a=factor();
+    while(peek()==='*'){p++;var b=factor();a=mk(a,b,a.v*b.v);}
+    return a;}
+  function expr(){var a=term();
+    while(peek()==='+'||peek()==='-'){var o=tk[p++],b=term();a=mk(a,b,o==='+'?a.v+b.v:a.v-b.v);}
+    return a;}
+  var r=expr();
+  if(p<tk.length)throw new Error('식 끝에 남은 것이 있습니다');
+  return r;}
+
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function haddr(n){var h=n.toString(16);return '0x…'+(h.length<2?'0'+h:h);}
+
+/* ── 코드 추적 그림: 왼쪽 코드 · 오른쪽 메모리(스택 칸·벡터·보조 줄) · 아래 출력 창 ──
+   step = {line, cells:[{name,type,size,addr,val(null=아직 값 없음),hot}], vec:{name,items,hot}|null,
+           extras:[{lab,text,cut}], out:[줄], gone:true|false} */
+function drawTrace(id,code,steps,si,memTitle){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12;
+  var nc=0,hasVec=false,no=1,ne=0,maxVec=0;
+  steps.forEach(function(s){nc=Math.max(nc,(s.cells||[]).length);if(s.vec){hasVec=true;maxVec=Math.max(maxVec,s.vec.items.length);}no=Math.max(no,s.out.length);ne=Math.max(ne,(s.extras||[]).length);});
+  var codeH=34+code.length*lh,cellH=54;
+  var memH=30+nc*cellH+(hasVec?130:0)+(ne?ne*44+6:0)+10,termH=36+no*20;
+  var H=mob?(codeH+12+memH+8+termH+8):Math.max(codeH+16,memH+8+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.44),cx0=8,cy0=8;
+  var maxch0=0;code.forEach(function(l){maxch0=Math.max(maxch0,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch0+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.6),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(memTitle||'메모리 — 스택(main 의 칸)',vx,vy+14);
+  var cells=st.cells||[];
+  if(!cells.length&&!st.vec){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 만들어진 칸이 없습니다.',vx,vy+44);}
+  var unit=Math.max(8,Math.min(14,Math.floor((vw-60-70)/8)));
+  x.globalAlpha=st.gone?0.4:1;
+  cells.forEach(function(v,k){var ga=(st.gone&&!v.zone)?0.4:1;x.globalAlpha=ga;var ry=vy+26+k*cellH,hot=!!v.hot,bw=Math.max(34,v.size*unit),bx=vx+56,by=ry+4,bh=28,vfs=15;
+    if(v.val!==null){x.font='700 15px '+MONO;var vtw=x.measureText(String(v.val)).width;bw=Math.max(bw,Math.min(vtw+14,vw-56-70));while(vfs>11&&vtw*vfs/15>bw-8)vfs--;}
+    x.font='700 14px '+MONO;var nw=Math.max(40,x.measureText(v.name).width+18);
+    rrect(x,vx,by,Math.min(nw,52),bh,14);x.fillStyle=v.zone?C.b:(hot?C.d:C.tint);x.globalAlpha=(ga)*(hot?0.35:1);x.fill();x.globalAlpha=ga;
+    x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.4:1.2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(v.name,vx+Math.min(nw,52)/2,by+19);
+    if(v.val===null){x.setLineDash([4,3]);rrect(x,bx,by,bw,bh,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='13px '+MONO;x.fillText('?',bx+bw/2,by+19);}
+    else{rrect(x,bx,by,bw,bh,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=(ga)*(hot?0.4:1);x.fill();x.globalAlpha=ga;
+      x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.fillStyle=C.ink;x.font='700 '+vfs+'px '+MONO;x.textAlign='center';x.fillText(String(v.val),bx+bw/2,by+19);}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText(v.type+' · '+v.size+'바이트'+(v.zone?' · 정적 영역(스택 밖)':''),bx,by+bh+13);
+    x.textAlign='right';x.font='11px '+MONO;x.fillText(haddr(v.addr),vx+vw,by+19);x.textAlign='left';});
+  var vy2=vy+26+nc*cellH;
+  if(st.vec){var vv=st.vec,items=vv.items,n=items.length,vbh=28,vby=vy2+16,bx2=vx+56,avail=vx+vw-bx2,bw2=Math.min(avail,150),fa=st.gone?0.4:1;
+    x.font='700 14px '+MONO;var nw2=Math.max(40,x.measureText(vv.name).width+18);
+    rrect(x,vx,vby,Math.min(nw2,52),vbh,14);x.fillStyle=vv.hot?C.d:C.tint;x.globalAlpha=fa*(vv.hot?0.35:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.rule;x.lineWidth=vv.hot?2.4:1.2;x.stroke();x.fillStyle=C.ink;x.textAlign='center';x.fillText(vv.name,vx+Math.min(nw2,52)/2,vby+19);
+    rrect(x,bx2,vby,bw2,vbh,6);x.fillStyle=vv.hot?C.d:C.card;x.globalAlpha=fa*(vv.hot?0.4:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=vv.hot?2.4:1.4;x.stroke();x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('관리 칸 (스택)',bx2+bw2/2-8,vby+19);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText((vv.type||'vector<int>')+' · '+(vv.size||24)+'바이트',bx2,vby+vbh+13);
+    var hy=vby+vbh+44;
+    x.font='700 12px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText('힙',vx+2,hy+19);
+    if(!n){rrect(x,bx2,hy,Math.min(avail,200),vbh,6);x.setLineDash([4,3]);x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=1.4;x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('아직 힙 덩어리 없음 (원소 0개)',bx2+Math.min(avail,200)/2,hy+19);}
+    else{var cw=Math.max(24,Math.min(44,Math.floor(avail/Math.max(n,1))));
+      x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.6;var axp=bx2+bw2-14;x.beginPath();x.moveTo(axp,vby+vbh+2);x.lineTo(axp,hy-14);x.stroke();
+      x.beginPath();x.moveTo(axp-4,hy-19);x.lineTo(axp+4,hy-19);x.lineTo(axp,hy-12);x.closePath();x.fill();
+      items.forEach(function(e,j){var last=(j===n-1&&vv.hot);rrect(x,bx2+j*cw,hy,cw-2,vbh,5);x.fillStyle=last?C.d:C.card;x.globalAlpha=fa*(last?0.4:1);x.fill();x.globalAlpha=fa;
+        x.strokeStyle=last?C.accent:C.ax;x.lineWidth=last?2.4:1.2;x.stroke();
+        x.fillStyle=C.ink;x.font='700 '+(cw<30?11:13)+'px '+MONO;x.textAlign='center';x.fillText(String(e),bx2+j*cw+(cw-2)/2,hy+19);
+        x.fillStyle=C.soft;x.font='11px '+MONO;x.fillText(String(j),bx2+j*cw+(cw-2)/2,hy-4);});}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText('원소 '+n+'개 · '+(vv.note||''),bx2,hy+vbh+14);
+    vy2+=130;}
+  x.globalAlpha=1;
+  var ey=vy2+(hasVec&&!st.vec?130:0);
+  (st.extras||[]).forEach(function(e,k){var yy=ey+k*44;
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(e.lab,vx,yy+12);
+    rrect(x,vx,yy+16,vw,24,6);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+    x.font='600 13px '+MONO;var t=e.text,cut=e.cut||0,tx=vx+10;
+    var a=t.slice(0,cut),b=t.slice(cut);
+    x.fillStyle=C.soft;x.fillText(a,tx,yy+33);var wa=x.measureText(a).width;
+    if(a){x.strokeStyle=C.soft;x.lineWidth=1;x.beginPath();x.moveTo(tx,yy+30);x.lineTo(tx+wa,yy+30);x.stroke();}
+    x.fillStyle=C.ink;x.fillText(b,tx+wa,yy+33);});
+  var tx2=vx,tyy=vy+memH-4,tw2=vw;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+
+/* ── 호출 상자·힙·참조 화살표를 그리는 메모리 그림 ──
+   step = {line, frames:[{fn, cells:[{name,type,val(null='?'),addr,hot,kind:'ref'|'ptr'|undefined,to:'프레임번호:이름',ptr:힙id|'null',dead}]}],
+           heap:[{id,addr,items,hot,freed,leak}], out:[], gone} */
+function drawMem(id,code,steps,si,title){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+(mob?9:12),cellH=mob?36:40,fhH=24,fgap=8;
+  var maxFr=0,maxCells=0,maxHeap=0,no=1;
+  steps.forEach(function(s){var n=0;(s.frames||[]).forEach(function(f){n+=f.cells.length;});maxFr=Math.max(maxFr,(s.frames||[]).length);maxCells=Math.max(maxCells,n);maxHeap=Math.max(maxHeap,(s.heap||[]).length);no=Math.max(no,s.out.length);});
+  var hasHeap=maxHeap>0;
+  var stackH=26+maxFr*(fhH+fgap+6)+maxCells*cellH,heapH=hasHeap?26+maxHeap*62:0;
+  var codeH=34+code.length*lh,termH=36+no*20;
+  var memH=mob?(stackH+(hasHeap?heapH+6:0)+10+termH):(Math.max(stackH,heapH)+10+termH);
+  var H=mob?(codeH+12+memH+16):Math.max(codeH+16,memH+16);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.42),cx0=8,cy0=8;
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.55),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  var sw=(hasHeap&&!mob)?Math.floor(vw*0.56):vw,hx=(hasHeap&&!mob)?vx+sw+14:vx,hy0=mob?vy+stackH+6:vy;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(title||'메모리',vx,vy+14);
+  var pos={},frames=st.frames||[],ga=st.gone?0.4:1,yy=vy+22,fw=sw-(mob?52:58);
+  frames.forEach(function(f,fi){
+    var fh=fhH+f.cells.length*cellH+6;
+    x.globalAlpha=ga;rrect(x,vx,yy,fw,fh,9);x.fillStyle=C.card;x.fill();x.strokeStyle=C.rule;x.lineWidth=1.2;x.stroke();
+    x.fillStyle=C.soft;x.font='700 11px '+FONT;x.textAlign='left';x.fillText(f.title||(f.fn+'  ·  호출 상자'),vx+10,yy+16);
+    f.cells.forEach(function(q,k){
+      var cy=yy+fhH+k*cellH,hot=!!q.hot;
+      x.font='700 13px '+MONO;var nw=Math.max(36,x.measureText(q.name).width+16);
+      rrect(x,vx+8,cy+4,nw,26,13);x.fillStyle=hot?C.d:C.tint;x.globalAlpha=ga*(hot?0.4:1);x.fill();x.globalAlpha=ga;x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.2:1.1;x.stroke();
+      x.fillStyle=C.ink;x.textAlign='center';x.fillText(q.name,vx+8+nw/2,cy+22);
+      var bx=vx+8+nw+8,bw=Math.min(fw-(bx-vx)-70,92);if(bw<56)bw=56;
+      if(q.kind==='ref'){
+        x.setLineDash([4,3]);rrect(x,bx,cy+4,bw,26,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();x.setLineDash([]);
+        x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText(q.label||('별명 → '+q.refName),bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17,ref:true,to:q.to};
+      }else if(q.val===null){
+        x.setLineDash([4,3]);rrect(x,bx,cy+4,bw,26,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();x.setLineDash([]);
+        x.fillStyle=C.soft;x.font='13px '+MONO;x.textAlign='center';x.fillText('?',bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17};
+      }else{
+        rrect(x,bx,cy+4,bw,26,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=ga*(hot?0.4:1);x.fill();x.globalAlpha=ga;x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.2:1.3;x.stroke();
+        x.fillStyle=C.ink;var vs=String(q.val),vf=q.kind==='ptr'?12:14;x.font='700 '+vf+'px '+MONO;while(vf>11&&x.measureText(vs).width>bw-8){vf--;x.font='700 '+vf+'px '+MONO;}x.textAlign='center';x.fillText(vs,bx+bw/2,cy+22);
+        pos[fi+':'+q.name]={x:bx+bw,y:cy+17,ptr:q.ptr,dead:q.dead};
+      }
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='right';x.fillText(q.addr?haddr(q.addr):'',vx+fw-6,cy+22);if(q.fade){x.globalAlpha=0.62;x.fillStyle=C.card;rrect(x,vx+4,cy+2,fw-8,cellH-4,8);x.fill();x.globalAlpha=ga;}
+    });
+    yy+=fh+fgap;
+  });
+  x.globalAlpha=1;
+  // 힙
+  var hpos={},heap=st.heap||[];
+  if(hasHeap){
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText('힙',hx,hy0+14);
+    heap.forEach(function(b,k){
+      var by=hy0+22+k*62,n=b.items.length,iw=Math.max(34,Math.min(46,Math.floor((vx+vw-hx-16)/Math.max(n,1)))),bw2=n*iw+12;
+      var dead=!!b.freed,al=dead?0.5:1;x.globalAlpha=al;
+      rrect(x,hx,by,bw2,52,8);x.fillStyle=C.card;x.fill();
+      if(dead||b.leak)x.setLineDash([5,3]);x.strokeStyle=b.leak?C.bad:(b.hot?C.accent:C.ax);x.lineWidth=b.hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='11px '+MONO;x.textAlign='left';x.fillText(haddr(b.addr)+(dead?'  돌려줌':(b.leak?'  누수':'')),hx+6,by+13);
+      b.items.forEach(function(v,j){var ix=hx+6+j*iw;rrect(x,ix,by+20,iw-3,26,5);x.fillStyle=b.hot?C.d:C.tint;x.globalAlpha=al*(b.hot?0.4:1);x.fill();x.globalAlpha=al;x.strokeStyle=C.ax;x.lineWidth=1.1;x.stroke();
+        x.fillStyle=C.ink;x.font='700 13px '+MONO;x.textAlign='center';x.fillText(String(v),ix+(iw-3)/2,by+38);});
+      hpos[b.id]={x:hx,y:by+26,tx:hx+bw2/2,ty:by,dead:dead};
+      x.globalAlpha=1;
+    });
+  }
+  function arrow(x1,y1,x2,y2,col,dash){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.8;if(dash)x.setLineDash([5,3]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([]);
+    var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));x.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));x.closePath();x.fill();x.restore();}
+  Object.keys(pos).forEach(function(k){var p=pos[k];
+    if(p.ref&&pos[p.to]){var t=pos[p.to];x.save();x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.8;x.globalAlpha=ga;
+      var ox=Math.max(p.x,t.x)+30;x.beginPath();x.moveTo(p.x,p.y);x.bezierCurveTo(ox,p.y,ox,t.y,t.x+2,t.y);x.stroke();
+      x.beginPath();x.moveTo(t.x+2,t.y);x.lineTo(t.x+11,t.y-5);x.lineTo(t.x+11,t.y+5);x.closePath();x.fill();x.restore();}
+    else if(p.ptr&&hpos[p.ptr]){var h=hpos[p.ptr];x.globalAlpha=ga;if(mob)arrow(p.x,p.y,h.tx,h.ty-1,h.dead?C.bad:C.accent,h.dead);else arrow(p.x,p.y,h.x-1,h.y,h.dead?C.bad:C.accent,h.dead);x.globalAlpha=1;}
+  });
+  var tx2=vx,tyy=vy+memH-termH-2,tw2=vw;
+  if(mob)tyy=vy+stackH+(hasHeap?heapH+6:0)+10;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+function wireSteps(S,ids,cid,draw){
+  function go(v){S.si=Math.max(0,Math.min(S.steps.length-1,v));draw();}
+  $(ids[0]).addEventListener('click',function(){go(S.si-1);});
+  $(ids[1]).addEventListener('click',function(){go(S.si+1);});
+  $(ids[2]).addEventListener('click',function(){go(0);});
+  $(ids[3]).addEventListener('click',function(){go(S.steps.length-1);});
+  $(cid).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(S.si+1);e.preventDefault();}else if(e.key==='ArrowLeft'){go(S.si-1);e.preventDefault();}});
+}
+function setBtns(S,ids){var n=S.steps.length-1;$(ids[0]).disabled=S.si<=0;$(ids[2]).disabled=S.si<=0;$(ids[1]).disabled=S.si>=n;$(ids[3]).disabled=S.si>=n;}
+function stepRow(S,st){var n=S.steps.length-1;return '<div class="row"><span>실행 단계 <b>'+S.si+' / '+n+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div><div class="row"><span>'+esc(st.say)+'</span></div>';}
+function ovRow(st){return st.ov?'<div class="row"><span><b class="bd">'+esc(st.ovLab||'도구의 보고')+'</b> '+esc(st.ov)+'</span></div>':'';}
+function fr(fn,cells){return {fn:fn,cells:cells};}
+function cellOf(S,fi,name){var r=null;(S.frames||[]).forEach(function(f,i){if(i===fi)f.cells.forEach(function(q){if(q.name===name)r=q;});});return r;}
+
+
+
+/* ── 힙 덩어리와 포인터 칸을 한 줄씩 기록하는 작은 모형 실행기 ── */
+var DF='ERROR: AddressSanitizer: attempting double-free on 0x… in thread T0:';
+var UAF='ERROR: AddressSanitizer: heap-use-after-free on address 0x… at pc 0x… bp 0x… sp 0x…';
+function Msim(code){
+  var m={code:code,frames:[],heap:[],out:[],steps:[],next:0xe0};
+  m.snap=function(line,say,ov){
+    var fl=m.frames.map(function(f){return {fn:f.fn,title:f.title,cells:f.cells.map(function(c){var o={};for(var k in c)o[k]=c[k];return o;})};});
+    var hp=m.heap.map(function(b){return {id:b.id,addr:b.addr,items:b.items.slice(),hot:!!b.hot,freed:!!b.freed,leak:!!b.leak};});
+    m.steps.push({line:line,frames:fl,heap:hp,out:m.out.slice(),say:say,gone:false,ov:ov||'',ovLab:ov?'새니타이저의 보고':''});};
+  m.clear=function(){m.frames.forEach(function(f){f.cells.forEach(function(c){c.hot=false;});});m.heap.forEach(function(b){b.hot=false;});};
+  m.frame=function(fn,title){var f={fn:fn,title:title,cells:[]};m.frames.push(f);return f;};
+  m.block=function(v){var b={id:'h'+(m.heap.length+1),addr:m.next,items:[String(v)],hot:true,freed:false,leak:false};m.next+=0x10;m.heap.push(b);return b;};
+  m.box=function(f,name,blk,addr){var c={name:name,type:'Box',kind:'ptr',ptr:blk.id,val:haddr(blk.addr),addr:0,hot:true};f.cells.push(c);return c;};
+  m.ref=function(f,name,target,addr){var c={name:name,type:'참조',kind:'ref',label:'→ '+target,to:'0:'+target,addr:0,hot:true};f.cells.push(c);return c;};
+  m.point=function(c,blk){c.ptr=blk.id;c.val=haddr(blk.addr);c.hot=true;blk.hot=true;};
+  m.drop=function(f,c){c.fade=true;c.hot=true;};
+  m.remove=function(f,c){f.cells.splice(f.cells.indexOf(c),1);};
+  m.pop=function(){m.frames.pop();};
+  m.finish=function(){var last=m.steps[m.steps.length-1];m.steps.push({line:last.line,frames:[],heap:last.heap.map(function(b){return {id:b.id,addr:b.addr,items:b.items,hot:false,freed:b.freed,leak:b.leak};}),out:last.out.slice(),say:'프로그램이 끝났습니다.',gone:true,ov:'',ovLab:''});};
+  m.snap(0,'아직 한 줄도 실행하지 않았습니다.');
+  return m;}
+
+/* ── 실험 1 : Box 의 복사 — 얕은 복사와 깊은 복사 ── */
+var C1={
+ init:['int main() {','    Box a(5);','    Box b = a;','    std::cout << b.get() << std::endl;','    return 0;','}'],
+ show:['void show(Box b) {','    std::cout << b.get() << std::endl;','}','int main() {','    Box a(5);','    show(a);','    return 0;','}']};
+function runBox1(which,kind){
+  var deep=kind==='deep',m=Msim(C1[which]),fm=m.frame('main'),a,b,ha,hb,L=which==='init'?{a:2,b:3,pr:4,ret:5,end:6}:{a:5,b:6,pr:2,end:3,ret:7,mend:8};
+  m.clear();ha=m.block(5);a=m.box(fm,'a',ha,0xa0);m.out.push('ctor');
+  m.snap(which==='init'?2:5,'Box a(5); 생성자가 힙에서 int 하나 크기의 덩어리를 빌려 5 를 담고(ctor 출력), 그 주소를 스택의 a 칸에 담습니다.');
+  if(which==='init'){
+    m.clear();
+    if(deep){hb=m.block(5);b=m.box(fm,'b',hb,0xa8);m.out.push('copy');
+      m.snap(3,'Box b = a; 는 b 칸을 새로 만들고 복사 생성자를 부릅니다. 직접 만든 복사 생성자는 새 덩어리를 따로 빌려 *o.p 의 값 5 를 옮겨 담습니다(copy 출력). b 의 p 는 새 덩어리를 가리킵니다.');}
+    else{b=m.box(fm,'b',ha,0xa8);ha.hot=true;
+      m.snap(3,'Box b = a; 는 b 칸을 새로 만들고 기본 복사 생성자를 부릅니다. 기본 복사는 멤버 p 의 값, 곧 덩어리의 주소만 그대로 베낍니다. 그래서 a 와 b 가 같은 덩어리를 가리킵니다. 출력은 없습니다.');}
+    m.clear();m.out.push('5');m.snap(4,'b.get() 이 b 의 p 가 가리키는 덩어리의 값을 읽어 5 를 출력합니다.');
+    m.clear();m.snap(5,'return 0; 으로 main 이 끝나려 합니다. 이제 지역 객체가 만든 순서의 거꾸로 사라집니다.');
+    m.clear();m.drop(fm,b);m.out.push('dtor');(deep?hb:ha).freed=true;(deep?hb:ha).hot=true;
+    m.snap(6,'b 의 수명이 끝납니다. 소멸자가 dtor 를 출력하고 delete p 로 b 가 가리키는 덩어리를 돌려줍니다.'+(deep?'':' 그런데 a 도 같은 덩어리를 가리키고 있습니다. a 의 화살표가 붉은 점선으로 바뀌었습니다.'));
+    m.remove(fm,b);m.clear();m.drop(fm,a);m.out.push('dtor');
+    if(deep){ha.freed=true;ha.hot=true;m.snap(6,'a 의 수명이 끝납니다. 소멸자가 dtor 를 출력하고 a 의 덩어리를 돌려줍니다. 두 덩어리가 각각 한 번씩 돌려졌습니다.');m.remove(fm,a);m.finish();}
+    else{m.snap(6,'a 의 수명이 끝납니다. 소멸자가 dtor 를 출력하고 delete p 로 a 가 가리키는 덩어리를 돌려주려 하는데, 그 덩어리는 이미 b 가 돌려준 칸입니다. 새니타이저가 프로그램을 멈춥니다.',DF);}
+  }else{
+    m.clear();var fs=m.frame('show');
+    if(deep){hb=m.block(5);b=m.box(fs,'b',hb,0x90);m.out.push('copy');
+      m.snap(6,'show(a); 매개변수 b 는 값으로 받는 새 객체이므로 복사 생성자가 불립니다. 새 덩어리를 빌려 5 를 옮겨 담고(copy 출력) b 가 그 덩어리를 가리킵니다. show 의 호출 상자가 쌓입니다.');}
+    else{b=m.box(fs,'b',ha,0x90);ha.hot=true;
+      m.snap(6,'show(a); 매개변수 b 는 값으로 받는 새 객체이므로 기본 복사 생성자가 불립니다. 주소만 베껴져 a 와 b 가 같은 덩어리를 가리킵니다. show 의 호출 상자가 쌓입니다.');}
+    m.clear();m.out.push('5');m.snap(2,'b.get() 이 5 를 출력합니다.');
+    m.clear();m.drop(fs,b);m.out.push('dtor');(deep?hb:ha).freed=true;(deep?hb:ha).hot=true;
+    m.snap(3,'show 가 끝나며 매개변수 b 가 소멸합니다. 소멸자가 dtor 를 출력하고 b 가 가리키는 덩어리를 돌려줍니다.'+(deep?'':' main 의 a 는 같은 덩어리를 가리키고 있으므로 화살표가 붉은 점선으로 바뀌었습니다.'));
+    m.pop();m.clear();
+    m.snap(7,'show 의 호출 상자가 걷히고 main 으로 돌아옵니다.'+(deep?' a 의 덩어리는 그대로 살아 있습니다.':' a 는 이미 돌려준 칸을 가리킨 채 남았습니다.'));
+    m.clear();m.drop(fm,a);m.out.push('dtor');
+    if(deep){ha.freed=true;ha.hot=true;m.snap(8,'main 이 끝나 a 가 소멸합니다. 소멸자가 dtor 를 출력하고 a 의 덩어리를 돌려줍니다. 두 덩어리가 각각 한 번씩 돌려졌습니다.');m.remove(fm,a);m.finish();}
+    else{m.snap(8,'main 이 끝나 a 가 소멸합니다. 소멸자가 dtor 를 출력하고 a 의 덩어리를 돌려주려 하는데, 이미 show 에서 돌려준 칸입니다. 새니타이저가 프로그램을 멈춥니다.',DF);}
+  }
+  return m;}
+var S1={si:0,steps:[],code:[]};
+function reset1(){var m=runBox1($('sS').value,$('sK').value);S1.steps=m.steps;S1.code=m.code;S1.si=0;}
+function L1draw(){drawMem('c1',S1.code,S1.steps,S1.si,'메모리 — 스택과 힙');var st=S1.steps[S1.si];
+  var live=0,pts={};st.heap.forEach(function(b){if(!b.freed)live++;});
+  st.frames.forEach(function(f){f.cells.forEach(function(q){if(q.kind==='ptr'&&!q.fade)pts[q.ptr]=(pts[q.ptr]||0)+1;});});
+  var shared=0;Object.keys(pts).forEach(function(k){if(pts[k]>1)shared++;});
+  rd('r1',stepRow(S1,st)+ovRow(st)+'<div class="row"><span>힙에서 돌려주지 않은 덩어리 <b>'+live+'</b>개</span><span>같은 덩어리를 둘 이상이 가리키는 곳 <b>'+shared+'</b>곳</span><span>출력된 줄 <b>'+st.out.length+'</b>개</span></div>');
+  setBtns(S1,['p1b','p1n','p1z','p1e']);}
+$('sS').addEventListener('change',function(){reset1();L1draw();});
+$('sK').addEventListener('change',function(){reset1();L1draw();});
+wireSteps(S1,['p1b','p1n','p1z','p1e'],'c1',L1draw);reset1();
+
+/* ── 실험 2 : 대입 연산자 ── */
+var OPHEAD=['Box& operator=(const Box& o) {','    std::cout << "assign" << std::endl;'];
+var C2={
+ sh:['int main() {','    Box a(5);','    Box b(7);','    b = a;','    std::cout << b.get() << std::endl;','    return 0;','}'],
+ me:OPHEAD.concat(['    delete p;','    p = new int(*o.p);','    return *this;','}','int main() {','    Box a(5);','    Box b(7);','    b = a;','    std::cout << b.get() << std::endl;','    return 0;','}']),
+ self:OPHEAD.concat(['    delete p;','    p = new int(*o.p);','    return *this;','}','int main() {','    Box a(5);','    Box& r = a;','    a = r;','    return 0;','}']),
+ selfok:OPHEAD.concat(['    if (this == &o) return *this;','    delete p;','    p = new int(*o.p);','    return *this;','}','int main() {','    Box a(5);','    Box& r = a;','    a = r;','    std::cout << a.get() << std::endl;','    return 0;','}'])};
+function runAssign(k){
+  var m=Msim(C2[k]),fm=m.frame('main'),a,b,r,ha,hb,hc,fo,th,oo;
+  if(k==='sh'){
+    m.clear();ha=m.block(5);a=m.box(fm,'a',ha,0xa0);m.out.push('ctor');m.snap(2,'Box a(5); 힙에 덩어리(5)를 빌리고 a 가 가리킵니다.');
+    m.clear();hb=m.block(7);b=m.box(fm,'b',hb,0xa8);m.out.push('ctor');m.snap(3,'Box b(7); 힙에 덩어리(7)를 빌리고 b 가 가리킵니다.');
+    m.clear();m.point(b,ha);hb.leak=true;hb.hot=true;
+    m.snap(4,'b = a; 는 대입 연산자이고, 직접 만들지 않았으므로 컴파일러가 만든 기본 대입이 멤버 p 의 주소만 b 에 베낍니다. a 와 b 가 같은 덩어리(5)를 가리키고, b 가 원래 쥐고 있던 덩어리(7)는 가리키는 칸이 없어져 돌려줄 길이 끊깁니다. 「누수」 표시가 붙었습니다.');
+    m.clear();m.out.push('5');m.snap(5,'b.get() 이 5 를 출력합니다.');
+    m.clear();m.snap(6,'return 0; 으로 main 이 끝나려 합니다.');
+    m.clear();m.drop(fm,b);m.out.push('dtor');ha.freed=true;ha.hot=true;m.snap(7,'b 가 소멸합니다. dtor 를 출력하고 b 가 가리키는 덩어리(5)를 돌려줍니다. a 의 화살표가 붉은 점선으로 바뀝니다.');
+    m.remove(fm,b);m.clear();m.drop(fm,a);m.out.push('dtor');m.snap(7,'a 가 소멸합니다. dtor 를 출력하고 a 가 가리키는 덩어리(5)를 돌려주려 하는데 이미 b 가 돌려준 칸입니다. 새니타이저가 프로그램을 멈춥니다.',DF);
+    return m;}
+  if(k==='me'){
+    m.clear();ha=m.block(5);a=m.box(fm,'a',ha,0xa0);m.out.push('ctor');m.snap(8,'Box a(5); a 가 덩어리(5)를 가리킵니다.');
+    m.clear();hb=m.block(7);b=m.box(fm,'b',hb,0xa8);m.out.push('ctor');m.snap(9,'Box b(7); b 가 덩어리(7)를 가리킵니다.');
+    m.clear();fo=m.frame('operator=','operator=  ·  호출 상자');th=m.ref(fo,'this','b',0x70);oo=m.ref(fo,'o','a',0x78);
+    m.snap(10,'b = a; 는 b 의 operator= 를 부릅니다. 호출 상자가 쌓이고, 숨은 인자 this 가 b 를, 매개변수 o 가 a 를 가리킵니다.');
+    m.clear();m.out.push('assign');m.snap(2,'함수의 첫 줄이 assign 을 출력합니다.');
+    m.clear();hb.freed=true;hb.hot=true;b.hot=true;m.snap(3,'delete p; 는 this 가 가리키는 b 의 옛 덩어리(7)를 먼저 돌려줍니다. b 의 화살표가 붉은 점선이 되었습니다.');
+    m.clear();hc=m.block(5);m.point(b,hc);m.snap(4,'p = new int(*o.p); 는 새 덩어리를 빌려 a 의 값 5 를 옮겨 담고 b 가 그것을 가리키게 합니다. 이제 a 와 b 는 각자의 덩어리를 가집니다.');
+    m.clear();m.snap(5,'return *this; 로 b 자신을 돌려주고 함수가 끝납니다.');
+    m.pop();m.clear();m.out.push('5');m.snap(11,'호출 상자가 걷히고, b.get() 이 5 를 출력합니다.');
+    m.clear();m.snap(12,'return 0; 으로 main 이 끝나려 합니다.');
+    m.clear();m.drop(fm,b);m.out.push('dtor');hc.freed=true;hc.hot=true;m.snap(13,'b 가 소멸합니다. dtor 를 출력하고 b 의 덩어리를 돌려줍니다.');
+    m.remove(fm,b);m.clear();m.drop(fm,a);m.out.push('dtor');ha.freed=true;ha.hot=true;m.snap(13,'a 가 소멸합니다. dtor 를 출력하고 a 의 덩어리를 돌려줍니다. 덩어리마다 한 번씩만 돌려졌습니다.');
+    m.remove(fm,a);m.finish();return m;}
+  var ok=(k==='selfok'),o0=ok?9:8;
+  m.clear();ha=m.block(5);a=m.box(fm,'a',ha,0xa0);m.out.push('ctor');m.snap(o0,'Box a(5); a 가 덩어리(5)를 가리킵니다.');
+  m.clear();r=m.ref(fm,'r','a',0xa8);m.snap(o0+1,'Box& r = a; r 은 a 의 다른 이름입니다(2장).');
+  m.clear();fo=m.frame('operator=','operator=  ·  호출 상자');th=m.ref(fo,'this','a',0x70);oo=m.ref(fo,'o','a',0x78);
+  m.snap(o0+2,'a = r; 은 a 의 operator= 를 부릅니다. this 와 o 가 모두 같은 a 를 가리킵니다. 대입받는 쪽과 원본이 같은 객체입니다.');
+  m.clear();m.out.push('assign');m.snap(2,'함수의 첫 줄이 assign 을 출력합니다.');
+  if(ok){
+    m.clear();m.snap(3,'this == &o 가 참입니다. 자기 자신에게 대입하는 것이므로 아무것도 하지 않고 *this 를 돌려주며 함수를 끝냅니다.');
+    m.pop();m.clear();m.out.push('5');m.snap(o0+3,'호출 상자가 걷히고, a.get() 이 5 를 출력합니다. a 의 덩어리는 그대로입니다.');
+    m.clear();m.snap(o0+4,'return 0; 으로 main 이 끝나려 합니다.');
+    m.clear();m.drop(fm,r);m.remove(fm,r);m.drop(fm,a);m.out.push('dtor');ha.freed=true;ha.hot=true;
+    m.snap(o0+5,'a 가 소멸합니다. dtor 를 출력하고 덩어리를 한 번 돌려줍니다.');m.remove(fm,a);m.finish();return m;}
+  m.clear();ha.freed=true;ha.hot=true;a.hot=true;
+  m.snap(3,'delete p; 는 this 가 가리키는 덩어리를 돌려줍니다. 그런데 this 와 o 는 같은 a 이므로 원본의 덩어리도 함께 돌려졌습니다. a 의 화살표가 붉은 점선이 되었습니다.');
+  m.clear();
+  m.snap(4,'p = new int(*o.p); 의 *o.p 는 이미 돌려준 칸을 읽으려 합니다. 해제된 칸을 읽는 것은 정의되지 않은 동작이라 읽은 값을 말할 수 없고, 새니타이저가 프로그램을 멈춥니다.',UAF);
+  return m;}
+var S2={si:0,steps:[],code:[]};
+function reset2(){var m=runAssign($('sO').value);S2.steps=m.steps;S2.code=m.code;S2.si=0;}
+function L2draw(){drawMem('c2',S2.code,S2.steps,S2.si,'메모리 — 스택과 힙');var st=S2.steps[S2.si];
+  var live=0,leak=0,dead=0;st.heap.forEach(function(b){if(!b.freed)live++;if(b.leak)leak++;});
+  st.frames.forEach(function(f){f.cells.forEach(function(q){if(q.kind==='ptr'&&!q.fade){st.heap.forEach(function(b){if(b.id===q.ptr&&b.freed)dead++;});}});});
+  rd('r2',stepRow(S2,st)+ovRow(st)+'<div class="row"><span>돌려주지 않은 덩어리 <b>'+live+'</b>개</span><span>이미 돌려준 칸을 가리키는 포인터 <b>'+dead+'</b>개</span><span>누수 표시 <b>'+leak+'</b>개</span></div>');
+  setBtns(S2,['p2b','p2n','p2z','p2e']);}
+$('sO').addEventListener('change',function(){reset2();L2draw();});
+wireSteps(S2,['p2b','p2n','p2z','p2e'],'c2',L2draw);reset2();
+
+/* ── 실험 3 : 복사가 불리는 시점. 출력은 상황마다 따로 번역·실행해 기록한 값입니다 ── */
+var TIM={"init": ["copy"], "init2": ["copy"], "assign": ["assign"], "byval": ["copy"], "byref": [], "retprv": ["ctor"], "retnrvo": ["ctor"], "retparam": ["copy"], "push": ["copy"], "loopv": ["copy", "copy"], "loopr": [], "chain": ["copy", "copy", "copy"]};
+var TL=[
+ {k:'init',t:'같은 타입으로 초기화',code:'Tr a;\nTr b = a;',st:'약속',why:'새 객체 b 가 같은 종류의 기존 객체 a 로 채워지므로 복사 생성자가 불립니다. = 가 있어도 선언과 함께 쓰였으면 초기화입니다.'},
+ {k:'init2',t:'괄호로 초기화',code:'Tr a;\nTr b(a);',st:'약속',why:'= 대신 괄호로 써도 새 객체를 기존 객체로 채우는 것이라 같은 복사 생성자가 불립니다.'},
+ {k:'assign',t:'이미 있는 객체에 대입',code:'Tr a;\nTr b;\nb = a;',st:'약속',why:'b 가 이미 있으므로 새 객체가 만들어지지 않고 대입 연산자가 불립니다. 복사 생성자는 불리지 않습니다.'},
+ {k:'byval',t:'값으로 받는 함수에 넘기기',code:'void f(Tr) {}\n\nTr a;\nf(a);',st:'약속',why:'값 매개변수는 호출될 때 만들어지는 새 객체이고 a 로 채워지므로 복사 생성자가 한 번 불립니다.'},
+ {k:'byref',t:'const 참조로 받는 함수에 넘기기',code:'void g(const Tr&) {}\n\nTr a;\ng(a);',st:'약속',why:'참조는 a 의 다른 이름일 뿐 새 객체가 아니므로 복사가 없습니다.'},
+ {k:'retprv',t:'임시 객체를 만들어 돌려주기',code:'Tr make() { return Tr(); }\n\nTr b = make();',st:'약속',why:'이름 없는 임시 객체를 돌려주는 경우는 C++17 부터 복사 생략이 의무라, 받을 자리에 처음부터 한 번만 만들어집니다.'},
+ {k:'retnrvo',t:'이름 있는 지역 객체를 돌려주기',code:'Tr make() {\n    Tr r;\n    return r;\n}\n\nTr b = make();',st:'경험',why:'표준은 복사 생략을 허용할 뿐 의무로 하지 않습니다. 이 환경의 컴파일러는 생략해 만들기만 하지만 환경에 따라 복사가 한 번 더 나올 수 있습니다.'},
+ {k:'retparam',t:'받은 객체를 그대로 돌려주기',code:'Tr pick(const Tr& x) { return x; }\n\nTr a;\nTr b = pick(a);',st:'약속',why:'돌려줄 객체가 이 함수 안에서 만든 것이 아니라 바깥의 a 이므로, b 를 채우려면 a 를 베끼는 복사가 꼭 필요합니다.'},
+ {k:'push',t:'벡터에 push_back 하기',code:'Tr a;\nstd::vector<Tr> v;\nv.push_back(a);',st:'경험',why:'벡터의 원소 칸에 a 의 복사본이 들어가므로 복사가 적어도 한 번 일어납니다. 비어 있던 벡터에 하나를 넣는 이 경우 이 환경의 횟수는 한 번입니다.'},
+ {k:'loopv',t:'범위 for 에서 auto 로 받기',code:'Tr a;\nstd::vector<Tr> v(2, a);\nfor (auto x : v) { (void)x; }',st:'약속',why:'auto x 는 원소를 값으로 받는 새 객체라 반복마다 복사 생성자가 불립니다. 원소가 둘이면 두 번입니다. 준비 줄 vector<Tr> v(2, a) 는 그 자체로 복사 두 번이라 실제 프로그램의 출력 전체는 ctor copy copy 이지만, 표에는 for 문이 낸 줄만 셉니다.'},
+ {k:'loopr',t:'범위 for 에서 const auto& 로 받기',code:'Tr a;\nstd::vector<Tr> v(2, a);\nfor (const auto& x : v) { (void)x; }',st:'약속',why:'참조로 받으면 원소의 다른 이름일 뿐이라 복사가 없습니다. 준비 줄 vector<Tr> v(2, a) 가 낸 복사 두 번은 표에 세지 않았습니다(실제 프로그램의 출력 전체는 ctor copy copy).'},
+ {k:'chain',t:'4장 add 에서 &를 빠뜨리기',code:'Counter add(int n) { total = total + n; return *this; }\n\nCounter c;\nc.add(1).add(2).add(3);',st:'약속',why:'add 가 매번 *this 의 복사본을 값으로 돌려줍니다. 호출이 세 번이라 복사가 세 번이고, 뒤의 add 는 복사본에 더해집니다.'}];
+var PC=['(출력 없음)','ctor','copy','copy copy','copy copy copy','assign'];
+function outStr(a){return a.length?a.join(' '):'(출력 없음)';}
+(function(){var h='';TL.forEach(function(q,i){h+='<option value="'+i+'">'+(i+1)+'. '+esc(q.t)+'</option>';});$('sT').innerHTML=h;})();
+var PSEL=-1,PDONE=false;
+function L3draw(){
+  var q=TL[+$('sT').value];$('tCode').innerHTML='<code>'+esc(q.code)+'</code>';
+  var h='';PC.forEach(function(c,i){h+='<label><input type="radio" name="pr" value="'+i+'"'+(i===PSEL?' checked':'')+'> '+esc(c)+'</label>';});$('prOpts').innerHTML=h;
+  Array.prototype.forEach.call($('prOpts').querySelectorAll('input'),function(r){r.addEventListener('change',function(){PSEL=+r.value;PDONE=false;rd('prFb','');});});
+  var th='<tr><th class="l">상황</th><th class="l">실제 출력</th><th>복사 생성자</th><th>성격</th></tr>';
+  TL.forEach(function(x,i){var o=TIM[x.k],n=o.filter(function(s){return s==='copy';}).length;th+='<tr><td class="l">'+(i+1)+'. '+esc(x.t)+'</td><td class="l"><code>'+esc(outStr(o))+'</code></td><td>'+n+'번</td><td><span class="chip">'+x.st+'</span></td></tr>';});
+  $('tb3').innerHTML=th;
+  var tot=0;TL.forEach(function(x){tot+=TIM[x.k].filter(function(s){return s==='copy';}).length;});
+  rd('r3','<div class="row"><span>열두 상황에서 복사 생성자가 불린 횟수의 합 <b>'+tot+'</b>번</span><span>복사가 한 번도 없는 상황 <b>'+TL.filter(function(x){return TIM[x.k].indexOf('copy')<0;}).length+'</b>개</span></div>');}
+$('sT').addEventListener('change',function(){PSEL=-1;PDONE=false;rd('prFb','');L3draw();});
+$('prChk').addEventListener('click',function(){
+  var q=TL[+$('sT').value],real=outStr(TIM[q.k]);
+  if(PSEL<0){rd('prFb','예측을 하나 고르세요.');return;}
+  var good=PC[PSEL]===real;
+  rd('prFb',(good?'<span class="ok">✓</span> 맞았습니다.':'<span class="no">✗</span> 다릅니다.')+' 실제 출력은 <b><code>'+esc(real)+'</code></b> 입니다 <span class="chip">'+q.st+'</span><br>'+esc(q.why));});
+
+/* ── 실험 4 : copy-and-swap ── */
+var CSHEAD=['Box& operator=(Box rhs) {','    std::cout << "assign" << std::endl;','    std::swap(p, rhs.p);','    return *this;','}'];
+var C3={
+ ab:CSHEAD.concat(['int main() {','    Box a(5);','    Box b(7);','    b = a;','    std::cout << b.get() << std::endl;','    return 0;','}']),
+ self:CSHEAD.concat(['int main() {','    Box a(5);','    Box& r = a;','    a = r;','    std::cout << a.get() << std::endl;','    return 0;','}'])};
+function runSwap(k){
+  var m=Msim(C3[k]),fm=m.frame('main'),a,b,r,ha,hb,hc,fo,th,rhs,tgt,self=(k==='self');
+  m.clear();ha=m.block(5);a=m.box(fm,'a',ha,0xa0);m.out.push('ctor');m.snap(7,'Box a(5); a 가 덩어리(5)를 가리킵니다.');
+  if(!self){m.clear();hb=m.block(7);b=m.box(fm,'b',hb,0xa8);m.out.push('ctor');m.snap(8,'Box b(7); b 가 덩어리(7)를 가리킵니다.');tgt='b';}
+  else{m.clear();r=m.ref(fm,'r','a',0xa8);m.snap(8,'Box& r = a; r 은 a 의 다른 이름입니다.');tgt='a';hb=ha;b=a;}
+  m.clear();fo=m.frame('operator=','operator=  ·  호출 상자');th=m.ref(fo,'this',tgt,0x70);
+  hc=m.block(5);rhs=m.box(fo,'rhs',hc,0x78);m.out.push('copy');
+  m.snap(9,(self?'a = r;':'b = a;')+' 매개변수 rhs 는 값으로 받는 새 객체이므로, 함수에 들어오기 전에 복사 생성자가 불려 깊은 복사본을 만듭니다(copy 출력). 새 덩어리(5)가 생겼고 rhs 가 그것을 가리킵니다. 본문은 아직 실행되지 않았습니다.');
+  m.clear();m.out.push('assign');m.snap(2,'본문의 첫 줄이 assign 을 출력합니다.');
+  m.clear();m.point(b,hc);m.point(rhs,hb);
+  m.snap(3,'std::swap(p, rhs.p) 는 두 포인터의 값, 곧 주소만 맞바꿉니다. '+tgt+' 는 새 덩어리를 쥐고, rhs 는 '+tgt+' 가 쥐고 있던 옛 덩어리를 쥡니다.');
+  m.clear();m.snap(4,'return *this; 로 '+tgt+' 자신을 돌려줍니다.');
+  m.clear();m.drop(fo,rhs);m.out.push('dtor');hb.freed=true;hb.hot=true;
+  m.snap(5,'함수가 끝나며 값 매개변수 rhs 가 소멸합니다. 소멸자가 dtor 를 출력하고 rhs 가 쥔 덩어리, 곧 '+tgt+' 의 옛 덩어리('+(self?'5':'7')+')를 돌려줍니다. 자기 대입이든 아니든 같은 단계입니다.');
+  m.pop();m.clear();m.out.push('5');m.snap(10,'호출 상자가 걷히고 '+(self?'a':'b')+'.get() 이 5 를 출력합니다.');
+  m.clear();m.snap(11,'return 0; 으로 main 이 끝나려 합니다.');
+  if(!self){m.clear();m.drop(fm,b);m.out.push('dtor');hc.freed=true;hc.hot=true;m.snap(12,'b 가 소멸합니다. dtor 를 출력하고 b 의 덩어리를 돌려줍니다.');m.remove(fm,b);}
+  else{m.clear();m.drop(fm,r);m.remove(fm,r);}
+  m.clear();m.drop(fm,a);m.out.push('dtor');if(self){hc.freed=true;hc.hot=true;}else{ha.freed=true;ha.hot=true;}
+  m.snap(12,'a 가 소멸합니다. dtor 를 출력하고 a 의 덩어리를 돌려줍니다. 덩어리마다 한 번씩만 돌려졌습니다.');m.remove(fm,a);m.finish();return m;}
+var S3={si:0,steps:[],code:[]};
+function reset3(){var m=runSwap($('sC').value);S3.steps=m.steps;S3.code=m.code;S3.si=0;}
+function L4draw(){drawMem('c3',S3.code,S3.steps,S3.si,'메모리 — 스택과 힙');var st=S3.steps[S3.si];
+  var live=0,dead=0;st.heap.forEach(function(b){if(!b.freed)live++;});
+  st.frames.forEach(function(f){f.cells.forEach(function(q){if(q.kind==='ptr'&&!q.fade){st.heap.forEach(function(b){if(b.id===q.ptr&&b.freed)dead++;});}});});
+  rd('r4',stepRow(S3,st)+'<div class="row"><span>돌려주지 않은 덩어리 <b>'+live+'</b>개</span><span>이미 돌려준 칸을 가리키는 포인터 <b>'+dead+'</b>개</span><span>출력된 줄 <b>'+st.out.length+'</b>개</span></div>');
+  setBtns(S3,['p3b','p3n','p3z','p3e']);}
+$('sC').addEventListener('change',function(){reset3();L4draw();});
+wireSteps(S3,['p3b','p3n','p3z','p3e'],'c3',L4draw);reset3();
+
+out('nTerm',String(document.querySelectorAll('b.term').length));
+
+(function(){
+  var sh=runBox1('init','shallow').steps,so=sh[sh.length-1];
+  rd('s1','<code>Box b = a;</code> 는 새 객체 b 를 같은 종류의 기존 객체 a 로 채우는 초기화이므로 복사 생성자가 불립니다. 대입 연산자는 이미 있는 객체에 쓸 때만 불립니다. 실험 1 의 직접 만든 복사 생성자 상황에서 이 줄을 실행하면 출력에 <code>copy</code> 가 나타납니다(실험 3 의 1번 상황에서도 <code>'+esc(outStr(TIM.init))+'</code>).');
+  rd('s2','기본 복사는 주소만 베끼므로 두 객체가 같은 덩어리를 가리키고, 소멸자가 둘 다 <code>delete p;</code> 를 해 같은 칸을 두 번 돌려주려 합니다. 이중 해제는 정의되지 않은 동작이며 실험 1 의 기본 복사 상황은 소멸의 마지막 단계에서 <code>'+esc(so.ov)+'</code> 로 멈춥니다. 출력된 줄은 <b>'+so.out.length+'</b>줄(<code>'+esc(so.out.join(' ')) +'</code>)입니다.');
+  var sf=runAssign('self').steps,sl=sf[sf.length-1];
+  rd('s3','실험 2 의 「자기 대입」에서 <code>delete p;</code> 를 하는 순간 this 와 o 가 같은 a 이므로 원본의 덩어리가 함께 사라지고, 다음 줄의 <code>*o.p</code> 가 그 칸을 읽습니다. 새니타이저의 보고는 <code>'+esc(sl.ov)+'</code> 입니다.');
+  var sw=runSwap('ab').steps,sx=sw[sw.length-1];
+  rd('s4','값으로 받으면 함수에 들어오기 전에 복사 생성자가 불려 깊은 복사본이 만들어지기 때문입니다. 실험 4 의 첫 단계에서 <code>copy</code> 가 <code>assign</code> 보다 먼저 출력됩니다(전체 출력 <code>'+esc(sx.out.join(' '))+'</code>). 본문은 그 복사본과 포인터를 맞바꾸기만 하면 됩니다.');
+  var ch=TIM.chain.length;
+  rd('s5','add 가 <code>*this</code> 의 복사본을 값으로 돌려주므로 호출 한 번에 복사 한 번입니다. 세 번 이어 불렀으니 실험 3 의 마지막 상황에서 <code>'+esc(outStr(TIM.chain))+'</code> 처럼 <b>'+ch+'</b>번입니다. 뒤의 add 는 그 복사본에 더하므로 c 자신은 1 만 더해진 채 남습니다(4장).');
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+})();
+
+function drawAll(){L1draw();L2draw();L3draw();L4draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
