@@ -39,5 +39,9 @@ window.ADP_LABS = [
   { no:'0009', href:'labs/0009-cpp08-virtual.html', part:'C++', type:'객체지향', order:'8장',
     title:'가상 함수 — 포인터에 적힌 타입이 아니라 진짜 객체가 대답합니다', sub:'8장 · virtual · 가상 함수 표 · override·final · 추상 클래스 · 가상 소멸자 · 다형성 · NVI',
     desc:'virtual 과 동적 바인딩, 가상 함수 표, override 와 final, 순수 가상함수와 추상 클래스, 가상 소멸자, 다형성과 unique_ptr 모음, NVI, 가상 함수의 기본 인자 함정을 메모리 그림과 실제 번역 결과로 따라갑니다',
+    done:true },
+  { no:'0010', href:'labs/0010-cpp09-operators.html', part:'C++', type:'객체지향', order:'9장',
+    title:'연산자 오버로딩 — +, ++, <<, [] 도 이름이 정해진 함수입니다', sub:'9장 · operator+ · 전위/후위 · 비멤버와 friend · += 관용구 · << 의 정체 · []',
+    desc:'a + b 가 operator+ 호출로 바뀌는 길, 단항·전위·후위, 2 + a 가 막히는 이유와 비멤버 함수, 비교 연산자와 C++20 <=>, += 위에 + 세우기와 넘침 수리, cout 의 << 의 정체와 우선순위, [] 와 (), 멤버와 비멤버를 정하는 규칙을 실제 번역 결과로 따라갑니다',
     done:true }
 ];

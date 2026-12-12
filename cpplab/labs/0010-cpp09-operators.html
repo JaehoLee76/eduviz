@@ -1,0 +1,2044 @@
+<!doctype html><html lang="ko" data-theme="light"><head>
+<meta charset="utf-8">
+<title>연산자 오버로딩 — +, ++, &lt;&lt;, [] 도 이름이 정해진 함수입니다 · 9장 · C++ 실험실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="a + b 가 a.operator+(b) 호출로 바뀌는 길, 단항·전위·후위, 2 + a 가 막히는 이유와 비멤버 함수, friend 와 비교 연산자, += 위에 + 세우기, cout 의 << 의 정체, [] 와 (), 멤버와 비멤버를 정하는 규칙을 메모리 그림과 실제 번역 결과로 따라가는 C++ 9장">
+<meta name="theme-color" content="#1f5f8a">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#1f5f8a; --accent2:#2b74a6; --accent-ink:#ffffff;
+  --ink:#14212e; --soft:#4f6578; --paper:#f6f9fc; --card:#ffffff;
+  --rule:#d6e3ee; --code:#eaf1f8; --tint:#e3eef8;
+  --good:#17855e; --warn:#a8641a; --bad:#c4415a;
+  --f:#1f5f8a; --d:#b57a1a; --r:#c25b1d; --b:#2f6fd0; --p:#cc3f86; --ax:#7c8fa1; --gr:#dbe6ef;
+}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --accent:#5ab4e8; --accent2:#3a8fc4; --accent-ink:#06202f;
+  --ink:#e6eef5; --soft:#9db2c4; --paper:#0f141a; --card:#161d25;
+  --rule:#26384a; --code:#0b1016; --tint:#14212e;
+  --good:#7ee0b0; --warn:#f0b45a; --bad:#f0888a;
+  --f:#5ab4e8; --d:#ffd27a; --r:#ffb27a; --b:#7ab8ff; --p:#f4a0c0; --ax:#8aa0b3; --gr:#22313f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.68;
+  font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.2rem}
+.labnav{display:flex;align-items:center;gap:.6rem;font-size:.85rem;margin:0 0 .8rem}
+.labnav.bot{margin:2.6rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap}
+.labnav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:10px;
+  color:var(--accent);font-weight:700;text-decoration:none;background:var(--card)}
+.labnav .pos{color:var(--soft);font-size:.8rem;margin-left:auto}
+.labnav.bot a{flex:1;justify-content:center;text-align:center}
+.labnav a.ghost{color:var(--soft);border-color:var(--rule);font-weight:500}
+/* 머리 */
+.hero{background:linear-gradient(135deg,#174a6c,#1f5f8a);color:var(--accent-ink);padding:1.7rem 0 1.5rem;margin-bottom:1.2rem}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#5ab4e8,#3a8fc4)}
+.hero .eyebrow{font-size:.74rem;letter-spacing:.16em;font-weight:800;margin:0;opacity:.9}
+.hero h1{font-size:1.9rem;margin:.3rem 0 .5rem;letter-spacing:-.01em;line-height:1.3}
+.hero .goal{margin:0;font-size:1rem;max-width:42rem;background:rgba(255,255,255,.14);border-radius:10px;padding:.7rem .9rem}
+:root[data-theme="dark"] .hero .goal{background:rgba(0,0,0,.14)}
+/* 본문 */
+section{margin:0 0 2.4rem}
+h2{font-size:1.28rem;margin:2.4rem 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--rule);line-height:1.4;scroll-margin-top:70px}
+h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.8rem;margin-right:.5rem;vertical-align:.12em}
+h3{font-size:1.02rem;margin:1.4rem 0 .4rem;color:var(--accent)}
+p{margin:.55rem 0}
+.bridge{background:var(--tint);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.65rem .95rem;margin:.6rem 0 .9rem;font-size:.95rem}
+.key{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.key b.h{color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid var(--warn);border-radius:10px;padding:.7rem .95rem;margin:.9rem 0;font-size:.95rem}
+.warn b.h{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.card ul,.card ol{margin:.3rem 0;padding-left:1.25rem}.card li{margin:.2rem 0}
+.where{font-size:.84rem;color:var(--soft);margin:-.2rem 0 .7rem}
+b.term{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:center}
+th{background:var(--code);color:var(--accent)}
+td.l,th.l{text-align:left}
+.tbwrap{overflow-x:auto;max-width:100%}
+.route td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.wrap a{color:var(--accent)}
+/* 인물 카드 */
+.person{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:1.1rem 0}
+.person img{width:104px;height:auto;border-radius:10px;border:1px solid var(--rule);display:block}
+.person .pb{flex:1 1 220px;min-width:0}
+.person .nm{font-size:1.1rem;font-weight:800;margin:0}
+.person .sb{font-size:.88rem;color:var(--soft);margin:.15rem 0 .5rem}
+.person .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.person .go{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .95rem;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:800;text-decoration:none;font-size:.92rem;border:1px solid var(--accent);font-family:inherit;cursor:pointer}
+.wrap .person .go{color:var(--accent-ink)}
+.person button.go.alt,.wrap .person a.go.alt{background:var(--card);color:var(--accent)}
+.person.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* 실험 상자 */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1rem;margin:1.1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.labtitle{font-weight:800;font-size:.92rem;color:var(--accent);margin:.1rem 0 .45rem}
+.look{font-size:.9rem;background:var(--code);border-radius:8px;padding:.5rem .7rem;margin:0 0 .7rem}
+.look b{color:var(--warn)}
+.look ol{margin:.3rem 0 0;padding-left:1.2rem}.look li{margin:.15rem 0}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:pan-y}
+#cH{background:#0b1016;cursor:pointer}
+#c1:focus-visible,#c2:focus-visible,#c3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;grid-template-columns:170px 1fr 74px;align-items:center;gap:.6rem;font-size:.9rem;margin-top:.55rem}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:30px}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.btns button{min-height:44px;padding:.3rem .8rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.btns button:disabled{opacity:.5;cursor:not-allowed}
+.btns button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.read{margin-top:.65rem;font-size:.92rem;background:var(--code);border-radius:9px;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.read .row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.read .row+.row{margin-top:.3rem}
+.read b{color:var(--accent)}
+.read .ok{color:var(--good);font-weight:800}
+.read .no{color:var(--bad);font-weight:800}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:.45rem 0 0}
+.sw{display:inline-block;width:1.1em;height:.3em;border-radius:2px;margin-right:.3em;vertical-align:middle}
+/* 코드 블록 */
+pre{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.7rem .85rem;margin:.7rem 0;overflow-x:auto;font-size:.84rem;line-height:1.55}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre code{font-size:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.duo pre{margin:0}
+.duo .cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:0 0 .25rem}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}
+.libs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.4rem 0}
+.libs button{min-height:44px;padding:.3rem .5rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.libs button.on{border-color:var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:640px){.libs{grid-template-columns:repeat(2,1fr)}}
+.chip{display:inline-block;font-size:.76rem;font-weight:800;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin:0 .2rem 0 0;vertical-align:.05em;white-space:nowrap}
+/* 지도 */
+.chs td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+.chs .grp td:first-child{white-space:normal;font-weight:800}
+.grp td{background:var(--tint);font-weight:800;color:var(--accent);text-align:left}
+.grp small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.chs a{font-weight:700;text-decoration:none}.chs a:hover{text-decoration:underline}
+.chs small{display:block;color:var(--soft);font-size:.8rem}
+/* 연습 */
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.8rem 1rem;margin:.9rem 0}
+.ex p{margin:.3rem 0}
+.exin{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.45rem 0}
+.exin button{min-height:44px;padding:.3rem .9rem;border:1px solid var(--accent);border-radius:9px;background:var(--card);color:var(--accent);font-weight:800;font-family:inherit;cursor:pointer}
+.opts{display:grid;gap:.4rem;margin:.45rem 0}
+.opts label{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.4rem .6rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;background:var(--paper)}
+.opts input{margin-top:.3rem;accent-color:var(--accent)}
+.fdb{font-size:.9rem;margin:.35rem 0}
+.fdb .ok{color:var(--good);font-weight:800}.fdb .no{color:var(--bad);font-weight:800}
+details.sol{margin-top:.4rem;font-size:.92rem}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:800;min-height:34px}
+@media(max-width:760px){.ctrl{grid-template-columns:1fr 64px}.ctrl label{grid-column:1/-1;margin-bottom:-.4rem}
+  .hero h1{font-size:1.55rem}}
+@media(max-width:520px){.wrap{padding:0 1rem}.lab{padding:.75rem}}
+
+/* 터미널 모양 출력 */
+pre.shell{background:#0b1016;color:#d6e3ee;border-color:#26384a;margin:.4rem 0}
+pre.shell .er{color:#f0888a}pre.shell .wn{color:#f0b45a}pre.shell .nt{color:#8fd0f5}pre.shell .ok2{color:#8fe3b5}pre.shell .pr{color:#7d8da0}
+.hl{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px;padding:0 .15em}
+.ptab{width:100%}
+select,input[type=text]{min-height:44px;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;max-width:100%}
+input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace}
+.args{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin:.5rem 0}
+.args label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.args label.chk{min-height:44px;cursor:pointer}
+.args input[type=checkbox],.args input[type=radio]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
+.cand{display:grid;gap:.35rem;margin:.5rem 0}
+.cand div{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;border:1px solid var(--rule);border-radius:9px;padding:.4rem .65rem;background:var(--paper);font-size:.9rem}
+.cand div.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.cand div.dim{opacity:.62}
+.cand code{font-weight:700}
+.rk{font-size:.8rem;color:var(--soft)}
+.cap{font-size:.84rem;font-weight:800;color:var(--accent);margin:.5rem 0 .25rem}
+.bd{color:var(--bad)}
+
+#c4:focus-visible,#c2:focus-visible,#c1:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.args label.chk{min-height:44px}
+pre.err code{color:inherit}
+input[type=number]{min-height:44px;width:10.5em;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;max-width:100%}
+math{font-size:1.25rem;color:var(--ink)}
+.eq{background:var(--code);border:1px solid var(--rule);border-radius:9px;padding:.9rem .8rem;margin:.8rem 0;overflow-x:auto;text-align:center;line-height:1.7}
+.eq .eqlab{display:block;font-size:.84rem;font-weight:800;color:var(--accent);margin-bottom:.3rem}
+.eq .note{display:block;font-size:.84rem;color:var(--soft);margin-top:.3rem}
+#p1pre button,#p4pre button{min-height:44px}
+</style>
+<script>try{var _t=localStorage.getItem("adp_theme");if(_t==="dark"||_t==="auto"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+</head><body>
+<div class="wrap"><nav class="labnav"><a href="../index.html">← 홈</a><span class="pos">C++ 9장 · 연산자 오버로딩</span></nav></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">C++ LAB · 9장</p>
+  <h1>연산자 오버로딩 — +, ++, &lt;&lt;, [] 도 이름이 정해진 함수입니다</h1>
+  <p class="goal">지금까지 <code>+</code> 는 숫자끼리만 더했습니다. 이 장은 내가 만든 분수 클래스에 <code>a + b</code> 를 쓸 수 있게 하는 방법에서 출발합니다(§1). 이어서 피연산자가 하나인 <b>부호와 증가</b>(§2), <code>2 + a</code> 가 막히는 이유와 <b>비멤버 함수</b>(§3), 속을 보는 <b>비교 연산자와 friend</b>(§4), <code>+=</code> 위에 <code>+</code> 를 세우는 <b>관용구</b>(§5), 5장까지 쓰던 <code>cout &lt;&lt;</code> 의 <b>정체</b>(§6), <b>[] 와 ()</b> 같은 나머지 연산자(§7), 그리고 <b>멤버로 둘지 비멤버로 둘지</b> 정하는 규칙(§8)을 봅니다.</p>
+</div></header>
+
+<main class="wrap">
+
+<div class="card">
+  <b>이 편의 선수 지식.</b> 이 장은 앞 장들에서 미뤄 둔 약속을 거두는 장이라 여러 곳을 되짚습니다. 1장의 <a href="./0002-cpp01-io-overloading.html#sec2">같은 이름의 함수를 컴파일러가 고르는 규칙</a>, 3장의 <a href="./0004-cpp03-classes-encapsulation.html#sec4">접근 제어</a>(같은 클래스 안에서는 다른 객체의 private 도 보인다는 한 문단), 4장의 <a href="./0005-cpp04-ctor-dtor.html#sec5"><code>return *this</code> 와 반환형의 &amp; 하나 차이</a>, 5장의 <a href="./0006-cpp05-copy.html#sec3">대입 연산자 operator=</a>, 6장의 <a href="./0007-cpp06-static-const.html#sec4">const 오버로딩</a>과 <a href="./0007-cpp06-static-const.html#sec6">friend</a> 를 씁니다. 7장과 8장(상속·가상 함수)은 이 장에서 쓰이지 않습니다. 파이썬의 <code>__add__</code> 와는 군데군데 견주고, 그 쪽은 <a href="../../pylab/labs/0005-py04-classes-modules.html#sec4">파이썬 4장 §4</a> 에 있습니다. 코드 추적 화면과 상태 표시(약속·계산 결과·경험)를 읽는 법은 <a href="./0001-cpp00-intro.html#howto">0장의 「이 실험실 읽는 법」</a>에 있습니다. 새 용어(개념 이름)는 모두 <b><span id="nTerm"></span>개</b>이고, 처음 나오는 자리에서 뜻을 적습니다.
+</div>
+
+<h3>이 편의 길</h3>
+<div class="tbwrap"><table class="route">
+<tr><th>절</th><th class="l">하는 일</th><th class="l">직접 만지는 것</th></tr>
+<tr><td>§1</td><td class="l">분수 두 개에 <code>+</code> 를 쓰려면 무엇이 필요한지, <code>a + b</code> 가 어떤 함수 호출로 바뀌는지 따라갑니다</td><td class="l">두 분수의 값, 단계 버튼</td></tr>
+<tr><td>§2</td><td class="l">부호 바꾸기와 <code>++</code> 를 만들고, 전위와 후위가 무엇을 돌려주는지 비교합니다</td><td class="l">식·반환형·시작 값, 단계 버튼</td></tr>
+<tr><td>§3</td><td class="l"><code>a + 2</code> 는 되는데 <code>2 + a</code> 는 안 되는 이유와 해결을 봅니다</td><td class="l">정의 방식, 식, explicit 켜고 끄기</td></tr>
+<tr><td>§4</td><td class="l">비교 연산자가 상대 객체의 속을 보는 방법, friend, C++20 의 <code>&lt;=&gt;</code> 를 봅니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§5</td><td class="l"><code>+=</code> 를 먼저 만들고 <code>+</code> 를 그 위에 세웁니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§6</td><td class="l"><code>cout &lt;&lt; a &lt;&lt; b</code> 가 한 줄에서 여러 번 불리는 길을 따라갑니다</td><td class="l">반환형, 두 분수의 값, 단계 버튼</td></tr>
+<tr><td>§7</td><td class="l"><code>[]</code> 와 <code>()</code>, 오버로딩할 수 없는 것들을 봅니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§8</td><td class="l">멤버로 둘지 비멤버로 둘지 정하는 규칙을 모읍니다</td><td class="l">(읽기)</td></tr>
+<tr><td>§9</td><td class="l">정리하고 연습 문제를 풉니다</td><td class="l">보기 고르기</td></tr>
+</table></div>
+
+<section id="sec1">
+<h2><span class="no">1</span>+ 에 새 뜻을 주기 — a + b 는 a.operator+(b) 호출입니다</h2>
+<div class="bridge">분수 하나를 분자와 분모 두 <code>int</code> 로 나타내는 <code>Fraction</code> 클래스를 만들고, 두 분수를 <code>a + b</code> 로 더하고 싶습니다. 먼저 <code>+</code> 에 대해 아무것도 적지 않고 써 보겠습니다. 클래스의 이 첫 부분은 이 장 내내 쓰이므로 한 번 자세히 읽어 둡니다.</div>
+<p>이 클래스는 분수를 <b>항상 약분된 모양</b>으로 들고 있습니다. 생성자가 <b class="term">최대공약수</b>(gcd, greatest common divisor — 두 수를 모두 나누어떨어지게 하는 가장 큰 수)로 분자와 분모를 나누기 때문입니다. 예를 들어 <code>Fraction(2, 4)</code> 의 gcd 는 2 이므로 1/2 이 됩니다. 최대공약수는 큰 수를 작은 수로 나눈 나머지를 구하는 일을 나머지가 0 이 될 때까지 되풀이하면 나오는데, <code>gcd</code> 함수의 <code>while</code> 반복이 그 일을 합니다. 분모는 1 이상이라고 약속하고 시작합니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b(1, 3);
+    Fraction c = a + b;
+    std::cout &lt;&lt; c.num() &lt;&lt; "/" &lt;&lt; c.den() &lt;&lt; std::endl;
+    return 0;
+}
+// error: invalid operands to binary expression ('Fraction' and 'Fraction')</code></pre>
+<p>컴파일러는 <code>int</code> 나 <code>double</code> 처럼 언어가 처음부터 아는 타입 사이의 <code>+</code> 만 압니다. <code>Fraction</code> 은 내가 만든 타입이라 어떻게 더할지를 모르고, 번역이 멈춥니다. 파이썬에서도 같은 일이 있었습니다. 클래스에 <code>__add__</code> 를 정의하지 않으면 <code>a + b</code> 가 막혔고, 정의해 주면 파이썬이 <code>a + b</code> 를 <code>a.__add__(b)</code> 호출로 바꾸어 실행했습니다. C++ 도 같은 생각이고, 다만 그 함수의 이름이 정해져 있습니다. 기호 앞에 <code>operator</code> 를 붙인 <b class="term">연산자 함수</b>(operator function)입니다. <code>+</code> 의 연산자 함수는 <code>operator+</code> 이고, 컴파일러는 <code>a + b</code> 를 만나면 <code>a.operator+(b)</code> 호출로 바꾸어 번역합니다. <span class="chip">약속</span></p>
+<p>이렇게 같은 기호 <code>+</code> 에 <code>int</code> 용도 있고 <code>Fraction</code> 용도 있게 하는 것이 <b class="term">연산자 오버로딩</b>(operator overloading)입니다. 1장 §2 에서 같은 이름의 함수가 인자 타입에 따라 여럿 있을 수 있었던 것과 같은 일을, 기호를 이름으로 삼아 한 것입니다. 분수의 덧셈은 아래 식으로 정해집니다.</p>
+<div class="eq"><span class="eqlab">분수의 덧셈 — 통분해서 분자끼리 더합니다</span>
+<math display="block"><mrow><mfrac><msub><mi>n</mi><mn>1</mn></msub><msub><mi>d</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><msub><mi>n</mi><mn>2</mn></msub><msub><mi>d</mi><mn>2</mn></msub></mfrac><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>·</mo><msub><mi>d</mi><mn>2</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><mo>·</mo><msub><mi>d</mi><mn>1</mn></msub></mrow><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>·</mo><msub><mi>d</mi><mn>2</mn></msub></mrow></mfrac></mrow></math>
+<span class="note">코드에서는 분자 쪽 두 곱을 <code>x</code>, <code>y</code>, 합을 <code>num</code>, 분모를 <code>den</code> 이라 부릅니다.</span></div>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    Fraction operator+(const Fraction&amp; o) const {
+        int x = n_ * o.d_;
+        int y = o.n_ * d_;
+        int num = x + y;
+        int den = d_ * o.d_;
+        return Fraction(num, den);
+    }
+};
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b(1, 3);
+    Fraction c = a + b;
+    std::cout &lt;&lt; c.num() &lt;&lt; "/" &lt;&lt; c.den() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 5/6</code></pre>
+<p><code>operator+</code> 는 점 앞의 객체(<code>a</code>)가 <code>n_</code>, <code>d_</code> 로 들어오고, 더할 상대 <code>b</code> 는 매개변수 <code>o</code> 로 들어옵니다. 3장의 숨은 인자 <code>this</code> 가 점 앞의 객체였던 것과 같습니다. 새 <code>Fraction</code> 을 만들어 돌려줄 뿐 <code>a</code> 와 <code>b</code> 는 바꾸지 않으므로 <code>const</code> 멤버함수로 적었습니다(6장). 이 함수를 직접 이름으로 불러도 같은 결과가 나오는지 확인합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    Fraction operator+(const Fraction&amp; o) const {
+        int x = n_ * o.d_;
+        int y = o.n_ * d_;
+        int num = x + y;
+        int den = d_ * o.d_;
+        return Fraction(num, den);
+    }
+};
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b(1, 3);
+    Fraction c = a + b;
+    Fraction d = a.operator+(b);
+    std::cout &lt;&lt; c.num() &lt;&lt; "/" &lt;&lt; c.den() &lt;&lt; std::endl;
+    std::cout &lt;&lt; d.num() &lt;&lt; "/" &lt;&lt; d.den() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 5/6
+// 5/6</code></pre>
+<p><code>a + b</code> 와 <code>a.operator+(b)</code> 가 둘 다 <code>5/6</code> 을 냈습니다. 두 줄은 같은 호출입니다. <span class="chip">계산 결과</span> 이제 이 호출 한 번이 메모리에서 어떻게 풀리는지 한 줄씩 따라가 봅니다. 화면의 코드는 <code>main</code> 의 줄과 <code>operator+</code> 의 몸을 이어 붙인 것이고, 방금 실행한 줄에 노란 띠가 걸립니다.</p>
+
+<div class="lab" id="L1">
+  <p class="labtitle">실험 1 · a + b 가 풀리는 길 — 통분, 약분, 그리고 int 넘침</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 값(1/6 + 1/3)에서 <b>다음 ▸</b> 으로 3번 줄까지 갑니다. <b>a + b 가 a.operator+(b) 로 바뀌어 불리는 것</b>을 확인하고, 그 안의 네 줄에서 x·y·num·den 이 차례로 채워지는 것을 봅니다.</li>
+      <li>9번 줄에서 <b>9/18 이 1/2 로 줄어드는 것</b>(생성자가 gcd 로 나눔)을 찾습니다. 「1/2 + 1/3」 버튼과 견줍니다.</li>
+      <li>「1/2000000000 + 1/3」 같은 버튼을 눌러 끝까지 가 봅니다. <b>어느 줄에서 멈추는지</b>, 멈춘 줄의 곱셈이 무엇인지 읽습니다.</li>
+    </ol></div>
+  <div class="btns" id="p1pre"></div>
+  <div class="args">
+    <label>a = <input type="number" id="e1a" value="1" min="-2000000000" max="2000000000" step="1" aria-label="a 의 분자"> / <input type="number" id="e1b" value="6" min="1" max="2000000000" step="1" aria-label="a 의 분모"></label>
+    <label>b = <input type="number" id="e1c" value="1" min="-2000000000" max="2000000000" step="1" aria-label="b 의 분자"> / <input type="number" id="e1d" value="3" min="1" max="2000000000" step="1" aria-label="b 의 분모"></label>
+  </div>
+  <pre><code id="e1code"></code></pre>
+  <canvas id="c1" tabindex="0" aria-label="왼쪽에 main 과 operator+ 의 코드 열 줄, 오른쪽에 a 와 b 와 c 의 분수 칸, operator+ 안의 x, y, num, den 칸, 맨 아래 출력 창"></canvas>
+  <div class="btns">
+    <button type="button" id="p1b">◂ 이전</button>
+    <button type="button" id="p1n">다음 ▸</button>
+    <button type="button" id="p1z">⏮ 처음으로</button>
+    <button type="button" id="p1e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r1"></div>
+  <p class="where">분자는 −2000000000 ~ 2000000000, 분모는 1 ~ 2000000000 사이로 넣을 수 있고, 범위를 벗어나면 가까운 끝값으로 바꾸어 계산합니다. 이 실험은 정수 곱셈과 덧셈마다 <code>int</code> 가 담을 수 있는 범위(−2147483648 ~ 2147483647)를 넘는지 직접 판정합니다 <span class="chip">경험</span> (<code>int</code> 가 4바이트인 환경). 그림의 주소는 칸이 놓이는 모양만 보이는 상대 값이고 실행마다 다릅니다. 새니타이저의 보고는 파일 위치를 줄여 적었습니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 첫째, <code>c = a + b</code> 한 줄 안에서 <code>operator+</code> 의 몸이 통째로 실행되고, 돌아올 때 <code>x·y·num·den</code> 칸은 사라집니다. 둘째, 통분한 분수 9/18 은 <code>Fraction(num, den)</code> 이라는 생성자 호출을 거치면서 gcd 로 나뉘어 1/2 이 됩니다. 연산자 함수 안에서 새 객체를 만들면 그 객체의 생성자도 당연히 불립니다. 셋째, 분자와 분모를 서로 곱하는 계산이라 값이 크면 <code>int</code> 가 담지 못합니다. 부호 있는 정수의 넘침은 정의되지 않은 동작이라 값이 어떻게 될지 약속이 없고, 검사기는 <code>runtime error: signed integer overflow: 2000000000 * 3 cannot be represented in type 'int'</code> 처럼 첫 줄에서 알려 줍니다. 이 넘침은 연산자 오버로딩의 문제가 아니라 <code>int</code> 곱셈 자체의 문제이고, 고치는 방법(더 넓은 정수 타입)은 §4 에서 비교 연산자에 먼저 쓰고, §5 에서 덧셈에 씁니다. <span class="chip">약속</span></p>
+</section>
+
+<section id="sec2">
+<h2><span class="no">2</span>단항 연산자 — 부호와 증가, 전위와 후위는 같은 이름이라 표시를 겁니다</h2>
+<div class="bridge">§1 의 <code>+</code> 는 피연산자가 둘(왼쪽과 오른쪽)이었습니다. <code>-a</code> 나 <code>++x</code> 처럼 피연산자가 하나뿐인 연산자도 있고, 이것도 함수로 만들 수 있습니다.</div>
+<p>점 앞의 객체 하나가 곧 유일한 피연산자이므로 <b class="term">단항 연산자</b>(unary operator — 피연산자가 하나인 연산자)의 멤버 함수는 매개변수가 없습니다. 부호를 바꾸는 <code>-a</code> 는 <code>a.operator-()</code> 호출이고, 분자의 부호만 뒤집은 새 분수를 돌려주면 됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    Fraction operator-() const { return Fraction(-n_, d_); }
+    Fraction&amp; operator++() {       // 전위  ++x
+        n_ += d_;
+        return *this;
+    }
+    Fraction operator++(int) {     // 후위  x++
+        Fraction old = *this;
+        n_ += d_;
+        return old;
+    }
+};
+
+void show(const char* name, const Fraction&amp; f) {
+    std::cout &lt;&lt; name &lt;&lt; " = " &lt;&lt; f.num() &lt;&lt; "/" &lt;&lt; f.den() &lt;&lt; std::endl;
+}
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b = -a;
+    show("a", a);
+    show("b", b);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// a = 1/2
+// b = -1/2</code></pre>
+<p>그런데 <code>++</code> 는 사정이 다릅니다. <code>++x</code> 도 <code>x++</code> 도 <code>x</code> 에 1 을 더하는 연산이지만, 식 전체가 돌려주는 값이 다릅니다. <b class="term">전위</b>(prefix, <code>++x</code>)는 먼저 늘리고 <b>늘어난 x</b> 를 돌려주고, <b class="term">후위</b>(postfix, <code>x++</code>)는 <b>늘리기 전의 옛 값</b>을 돌려줍니다. 이름이 둘 다 <code>operator++</code> 이므로 컴파일러가 구별할 표시가 필요한데, C++ 는 후위 쪽에만 쓰지 않는 <code>int</code> 매개변수 하나를 적게 하는 방법을 택했습니다. 그 <code>int</code> 는 값이 쓰이지 않는 표시일 뿐이고, 1장 §2 의 오버로딩 규칙으로 두 함수가 갈라집니다. <span class="chip">약속</span> 분수에 1 을 더하는 일은 분자에 분모를 한 번 더하는 것이라(예: 3/2 + 1 = (3+2)/2) 몸은 <code>n_ += d_;</code> 한 줄입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    Fraction operator-() const { return Fraction(-n_, d_); }
+    Fraction&amp; operator++() {       // 전위  ++x
+        n_ += d_;
+        return *this;
+    }
+    Fraction operator++(int) {     // 후위  x++
+        Fraction old = *this;
+        n_ += d_;
+        return old;
+    }
+};
+
+void show(const char* name, const Fraction&amp; f) {
+    std::cout &lt;&lt; name &lt;&lt; " = " &lt;&lt; f.num() &lt;&lt; "/" &lt;&lt; f.den() &lt;&lt; std::endl;
+}
+
+int main() {
+    Fraction x(3, 2);
+    Fraction a = x++;
+    show("x", x);
+    show("a", a);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// x = 5/2
+// a = 3/2</code></pre>
+<p><code>x++</code> 의 결과로 만든 <code>a</code> 는 옛 값 3/2 이고, <code>x</code> 는 이미 5/2 입니다. 그러면 <code>++x</code> 로 바꾸면 <code>a</code> 가 5/2 가 될 것입니다. 이제 전위의 반환형을 하나 바꾸면 어떻게 되는지까지 아래에서 직접 확인합니다. 4장 §5 에서 메서드 연쇄를 만들 때 <code>Counter&amp;</code> 의 &amp; 하나를 빼면 컴파일 오류도 경고도 없이 답만 달라졌습니다. 같은 함정이 여기에도 있습니다.</p>
+
+<div class="lab" id="L2">
+  <p class="labtitle">실험 2 · 전위와 후위가 돌려주는 것, 그리고 반환형의 &amp; 하나</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>식 「a = ++x」 와 「a = x++」 를 번갈아 끝까지 갑니다. <b>x 는 같고 a 만 다른 것</b>(늘어난 값 대 옛 값)을 확인하고, 후위에서만 <b>old 칸이 생기는 것</b>을 봅니다.</li>
+      <li>식을 「++(++x)」 로, 전위의 반환형을 「참조(Fraction&amp;)」 로 두고 끝까지 갑니다. x 가 <b>두 번 늘어</b> 7/2 가 됩니다.</li>
+      <li>반환형만 「값(Fraction)」 으로 바꾸고 다시 끝까지 갑니다. 두 번째 ++ 가 <b>임시 복사본 T 에 적용되어 x 는 한 번만 늘어난</b> 것을 찾습니다. 오류도 경고도 없습니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>식 <select id="e2e"><option value="0">Fraction a = ++x;</option><option value="1">Fraction a = x++;</option><option value="2" selected>++(++x);</option></select></label>
+    <label>전위 ++ 의 반환형 <select id="e2r"><option value="ref" selected>참조  Fraction&amp;</option><option value="val">값  Fraction</option></select></label>
+    <label>x 의 시작 값 <input type="number" id="e2n" value="3" min="-2000000000" max="2000000000" step="1" aria-label="x 의 분자"> / <input type="number" id="e2d" value="2" min="1" max="2000000000" step="1" aria-label="x 의 분모"></label>
+  </div>
+  <div class="btns">
+    <button type="button" id="p2base">처음 값(3/2)으로</button>
+    <button type="button" id="p2ovf">넘침 보기: 2000000000/2000000001 에서 ++</button>
+    <button type="button" id="p2ovf2">넘침 보기: ++(++x) 의 둘째 증가에서</button>
+  </div>
+  <pre><code id="e2code"></code></pre>
+  <canvas id="c2" tabindex="0" aria-label="왼쪽에 main 과 operator++ 의 코드, 오른쪽에 x 와 a 와 임시 복사본 T 와 old 의 분수 칸, 맨 아래 출력 창"></canvas>
+  <div class="btns">
+    <button type="button" id="p2b">◂ 이전</button>
+    <button type="button" id="p2n">다음 ▸</button>
+    <button type="button" id="p2z">⏮ 처음으로</button>
+    <button type="button" id="p2e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r2"></div>
+  <p class="where">시작 값의 범위와 범위를 벗어났을 때의 처리는 실험 1 과 같습니다. 이 실험은 <code>n_ += d_</code> 마다 합이 <code>int</code> 의 범위를 넘는지 판정하고, 넘으면 값 대신 새니타이저 보고에서 멈춥니다. 「참조」와 「값」은 전위 ++ 의 반환형만 다르고 몸은 같습니다. 화면의 주소는 상대 값이고 실행마다 다릅니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. <code>a = ++x</code> 처럼 돌려받은 값을 곧바로 복사해 쓰는 식에서는 전위의 반환형이 참조든 값이든 결과가 같습니다. 차이는 <b>돌려받은 것에 다시 연산을 이어 붙일 때</b> 드러납니다. 참조를 돌려주면 안쪽 <code>++x</code> 의 결과가 <code>x</code> 자신이라 바깥 <code>++</code> 도 <code>x</code> 를 늘리고, 값을 돌려주면 바깥 <code>++</code> 가 임시 복사본을 늘려서 아무 흔적 없이 사라집니다. 내장 타입 <code>int</code> 의 <code>++(++i)</code> 는 <code>i</code> 를 두 번 늘리므로, 내가 만든 타입도 같게 행동하게 하려면 전위는 참조를 돌려줍니다. <span class="chip">관례</span></p>
+<p>후위는 반대로 <b>값</b>으로 돌려주어야 합니다. 옛 값을 담은 <code>old</code> 가 함수 안의 지역 변수라서, 이것을 참조로 돌려주면 함수가 끝나면서 사라지는 칸을 가리키게 되기 때문입니다. 컴파일러가 알려 줍니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    Fraction&amp; operator++(int) {
+        Fraction old = *this;
+        n_ += d_;
+        return old;
+    }
+};
+
+int main() {
+    Fraction x(1, 2);
+    x++;
+    return 0;
+}
+// 컴파일러의 경고: reference to stack memory associated with local variable 'old' returned [-Wreturn-stack-address]
+// 번역은 되지만 정의되지 않은 동작이라, 출력은 싣지 않습니다.</code></pre>
+<p>값으로 돌려주는 후위에는 비용이 하나 있습니다. 옛 값을 챙기려면 <code>old</code> 를 복사해야 하는데, 복사는 클래스 타입에서는 복사 생성자를 부르는 일(5장)입니다. 복사 생성자가 불릴 때마다 세는 작은 클래스로 확인합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Tick {
+public:
+    int v = 0;
+    static int copies;
+    Tick() = default;
+    Tick(const Tick&amp; o) : v(o.v) { ++copies; }
+    Tick&amp; operator++() { ++v; return *this; }          // 전위
+    Tick operator++(int) { Tick old = *this; ++v; return old; }   // 후위
+};
+int Tick::copies = 0;
+
+int main() {
+    Tick t;
+    ++t;
+    std::cout &lt;&lt; "++t 뒤 복사 " &lt;&lt; Tick::copies &lt;&lt; "번" &lt;&lt; std::endl;
+    t++;
+    std::cout &lt;&lt; "t++ 뒤 누적 복사 " &lt;&lt; Tick::copies &lt;&lt; "번" &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// ++t 뒤 복사 0번
+// t++ 뒤 누적 복사 1번</code></pre>
+<p>이 환경에서는 전위가 0번, 후위가 1번 복사했습니다 <span class="chip">경험</span> (복사 생략이 되는지는 컴파일러마다 달라질 수 있습니다). 내장 타입에는 복사 생성자가 불리는 일이 없으니 이 차이는 클래스 타입의 이야기입니다. 결과를 쓰지 않고 그냥 늘리기만 할 때는 전위를 쓰는 습관이 여기서 나옵니다. <span class="chip">관례</span> <code>--</code> 도 똑같이 전위·후위 두 함수로 만듭니다.</p>
+</section>
+
+<section id="sec3">
+<h2><span class="no">3</span>이항 연산자와 교환법칙 — 왼쪽이 int 이면 멤버 함수는 후보가 못 됩니다</h2>
+<div class="bridge">수학에서 <code>a + 2</code> 와 <code>2 + a</code> 는 같습니다. 그러니 §1 의 멤버 <code>operator+</code> 가 두 식을 다 풀어 줄 것 같습니다. 정말 그런지 번역해 봅니다.</div>
+<p>먼저 <code>a + 2</code> 입니다. 클래스는 §1 의 것과 같고, 식만 바꾸었습니다(이 절의 프로그램은 값이 작아 <code>int</code> 가 넘치지 않습니다).</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    Fraction operator+(const Fraction&amp; o) const {
+        int num = n_ * o.d_ + o.n_ * d_;
+        int den = d_ * o.d_;
+        return Fraction(num, den);
+    }
+};
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b(1, 3);
+    Fraction c = a + 2;
+    std::cout &lt;&lt; c.num() &lt;&lt; "/" &lt;&lt; c.den() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 5/2</code></pre>
+<p>됩니다. 정수 <code>2</code> 는 <code>Fraction</code> 이 아닌데도 <code>operator+(const Fraction&amp; o)</code> 의 <code>o</code> 자리에 들어갔습니다. 컴파일러가 <code>2</code> 를 <code>Fraction(2)</code> 로 바꾸어 넘겼기 때문입니다. <code>Fraction(int n = 0, int d = 1)</code> 은 인자 하나로 부를 수 있는 생성자인데, 이런 생성자는 그 인자 타입에서 클래스 타입으로의 <b class="term">암시적 변환</b>(implicit conversion — 컴파일러가 적어 주지 않은 변환을 알아서 하는 것)을 열어 줍니다. <span class="chip">약속</span> 그런데 순서를 뒤집으면 어떻게 될까요.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    Fraction operator+(const Fraction&amp; o) const {
+        int num = n_ * o.d_ + o.n_ * d_;
+        int den = d_ * o.d_;
+        return Fraction(num, den);
+    }
+};
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b(1, 3);
+    Fraction c = 2 + a;
+    std::cout &lt;&lt; c.num() &lt;&lt; "/" &lt;&lt; c.den() &lt;&lt; std::endl;
+    return 0;
+}
+// error: invalid operands to binary expression ('int' and 'Fraction')</code></pre>
+<p>번역이 멈춥니다. 멤버 함수는 <b>점 앞의 객체가 이미 그 클래스여야</b> 부를 수 있습니다. <code>2 + a</code> 가 멤버로 풀리려면 <code>2.operator+(a)</code> 가 되어야 하는데 <code>int</code> 에는 멤버 함수가 없습니다. 오른쪽 피연산자는 필요하면 변환해 주지만, 왼쪽 피연산자(점 앞의 객체)는 변환해 주지 않습니다. <span class="chip">약속</span> 파이썬에서는 이 막힘을 <code>__radd__</code> 라는 새 이름으로 풉니다(파이썬 4장 §4 는 <code>__add__</code> 까지만 다룹니다). <code>2 + a</code> 에서 왼쪽 <code>int</code> 가 더하는 법을 모르면 파이썬이 오른쪽 <code>a</code> 에게 <code>a.__radd__(2)</code> 를 물어봅니다. <code>__radd__</code> 는 「오른쪽 피연산자의 차례」라는 뜻입니다.</p>
+<pre><code>from math import gcd
+
+class Fraction:
+    def __init__(self, n=0, d=1):
+        g = gcd(n, d)
+        self.n, self.d = n // g, d // g
+
+    def __add__(self, o):
+        if isinstance(o, int):
+            o = Fraction(o)
+        return Fraction(self.n * o.d + o.n * self.d, self.d * o.d)
+
+    def __repr__(self):
+        return f"{self.n}/{self.d}"
+
+a = Fraction(1, 2)
+print(a + 2)
+try:
+    print(2 + a)
+except TypeError as e:
+    print("TypeError:", e)
+# 출력(Python 3):
+# 5/2
+# TypeError: unsupported operand type(s) for +: 'int' and 'Fraction'</code></pre>
+<pre><code>from math import gcd
+
+class Fraction:
+    def __init__(self, n=0, d=1):
+        g = gcd(n, d)
+        self.n, self.d = n // g, d // g
+
+    def __add__(self, o):
+        if isinstance(o, int):
+            o = Fraction(o)
+        return Fraction(self.n * o.d + o.n * self.d, self.d * o.d)
+
+    def __radd__(self, o):      # 오른쪽 피연산자의 차례
+        return self + o
+
+    def __repr__(self):
+        return f"{self.n}/{self.d}"
+
+a = Fraction(1, 2)
+print(a + 2)
+print(2 + a)
+# 출력(Python 3):
+# 5/2
+# 5/2</code></pre>
+<p>C++ 의 풀이는 다릅니다. 클래스 <b>바깥</b>에 두 피연산자를 똑같이 매개변수로 받는 보통 함수를 만드는 것입니다. 클래스의 멤버가 아닌 함수라서 <b class="term">비멤버 함수</b>(non-member function)라 부릅니다. 점 앞의 객체가 없으니 두 매개변수가 대등하고, 둘 다 변환해 줄 수 있습니다. 이때 컴파일러는 <code>a + b</code> 한 줄에서 <b>두 꼴을 모두 후보로 모읍니다.</b> 멤버 <code>a.operator+(b)</code> 와 비멤버 <code>operator+(a, b)</code> 입니다. 그다음은 1장 §2 의 규칙으로 쓸 수 있는 것 중 하나를 고릅니다. 비멤버만 정의한 프로그램입니다. 이번에는 클래스 안에서 <code>+</code> 가 없어졌고, <code>n_</code> 와 <code>d_</code> 대신 공개된 <code>num()</code>, <code>den()</code> 으로 값을 읽습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+Fraction operator+(const Fraction&amp; a, const Fraction&amp; b) {
+    int num = a.num() * b.den() + b.num() * a.den();
+    int den = a.den() * b.den();
+    return Fraction(num, den);
+}
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b(1, 3);
+    Fraction c = 2 + a;
+    std::cout &lt;&lt; c.num() &lt;&lt; "/" &lt;&lt; c.den() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 5/2</code></pre>
+<p><code>2 + a</code> 가 풀렸습니다. 이제 후보를 고르는 과정을 직접 만져 봅니다. 정의 방식과 식을 바꾸고, 생성자 앞에 <code>explicit</code> 를 붙였다 떼 가며 컴파일러가 후보를 어떻게 세는지 봅니다. <code>explicit</code> 는 생성자 앞에 붙이는 단어로, 그 생성자가 자동 변환에 쓰이지 못하게 막습니다.</p>
+
+<div class="lab" id="L3">
+  <p class="labtitle">실험 3 · a + b 의 후보 고르기 — 멤버 후보와 비멤버 후보</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>정의를 「멤버만」 으로 두고 식을 바꿔 봅니다. 「2 + a」 에서만 <b>멤버 후보가 「쓸 수 없음」</b> 이 되고 결론이 오류로 바뀌는 것을 확인합니다.</li>
+      <li>「비멤버만」 으로 바꿉니다. 세 식이 <b>모두 통과</b>하는 것을 봅니다.</li>
+      <li>「둘 다 정의」 로 바꿉니다. 「a + b」 에서 <b>후보가 둘이 되어 모호함 오류</b>가 나고, 「2 + a」 는 멤버 후보가 빠져 다시 통과하는 것을 찾습니다.</li>
+      <li>「생성자 explicit」 을 켭니다. <b>int 를 Fraction 으로 바꾸는 길이 막혀</b> 「a + 2」 까지 안 되는 것을 확인합니다.</li>
+    </ol></div>
+  <div class="args">
+    <label>정의 방식 <select id="e3d"><option value="M" selected>멤버만</option><option value="N">비멤버만</option><option value="MN">둘 다 정의</option></select></label>
+    <label>식 <select id="e3e"><option value="0">Fraction c = a + b;</option><option value="1">Fraction c = a + 2;</option><option value="2" selected>Fraction c = 2 + a;</option></select></label>
+    <label class="chk"><input type="checkbox" id="e3x"> 생성자를 explicit 로</label>
+  </div>
+  <pre><code id="e3code"></code></pre>
+  <div class="cand" id="cd3"></div>
+  <div class="read" id="r3"></div>
+  <p class="where">이 실험의 값(1/2, 1/3, 2)은 작아서 <code>int</code> 범위를 넘지 않습니다. 후보의 쓸 수 있음·없음은 위 코드를 놓고 규칙(점 앞 객체는 변환 불가, 매개변수는 변환 가능, explicit 이면 자동 변환 불가)으로 계산한 것이고, 맨 아래 줄에서 같은 설정을 실제로 번역·실행한 결과와 견줍니다. 열여덟 가지 설정을 모두 실제로 번역해 두었습니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 컴파일러는 후보마다 인자별로 필요한 변환을 견주어, 모든 인자에서 같거나 더 낫고 적어도 하나는 더 나은 후보를 고릅니다(1장 §2 에서 본 등급 비교). 그런 후보가 없으면 <b class="term">모호함</b>(ambiguous — 컴파일러가 둘 중 어느 쪽이 더 낫다고 가릴 수 없는 상태)이라는 오류가 나고, 쓸 수 있는 후보가 아예 없으면 「invalid operands」 오류가 납니다. <code>a + b</code> 는 멤버와 비멤버가 모든 인자에서 같은 등급이라 모호합니다. <code>a + 2</code> 도 두 후보가 모두 2 를 <code>Fraction</code> 으로 바꾸는 같은 변환을 해서 모호합니다. <code>2 + a</code> 는 멤버가 후보조차 되지 못해(왼쪽이 <code>Fraction</code> 이 아님) 비멤버 하나만 남아 통과합니다. <span class="chip">약속</span> 그래서 한 연산자는 <b>한 곳에서만</b> 정의합니다. 멤버와 비멤버를 모두 적는 것은 모호함을 일부러 만드는 일입니다.</p>
+<p>인자 하나로 부를 수 있는 생성자에는 흔히 <code>explicit</code> 를 붙이는데, 뜻하지 않은 변환이 조용히 일어나는 것을 막기 위해서입니다. <span class="chip">관례</span> 이 장의 <code>Fraction(2)</code> 는 「정수 2 는 분수 2/1 이다」라는 자연스러운 변환이라 일부러 열어 두었습니다.</p>
+<p>결론은 이렇습니다. 왼쪽 피연산자도 변환되어야 하는 <b>대칭인 연산</b>(<code>+</code>, <code>-</code> 같은 산술, 그리고 C++20 이전의 비교)은 비멤버 함수로 만듭니다. C++20 의 비교는 다시 쓰기 규칙 덕에 멤버로도 되는 길이 §4 에 있습니다. 한 가지 남은 문제가 있습니다. 비멤버 함수는 클래스 바깥이라 <code>private</code> 인 <code>n_</code>, <code>d_</code> 를 읽을 수 없습니다. 위 예에서는 공개 통로 <code>num()</code>, <code>den()</code> 을 썼습니다. 그런 통로가 없을 때는 어떻게 하는지 다음 절에서 봅니다.</p>
+</section>
+
+<section id="sec4">
+<h2><span class="no">4</span>friend 와 비교 연산자 — 속을 봐야 하는 함수에게 출입증을 줍니다</h2>
+<div class="bridge">3장 §4 에서 같은 클래스의 멤버함수 안에서는 <b>다른 객체의 private 도 읽을 수 있다</b>고 했고, 그 이유 하나가 「두 객체를 비교하는 함수가 상대의 속을 봐야 한다」였습니다. 그 약속을 이 절에서 거둡니다. 비교 연산자를 만들어 봅니다.</div>
+<p>분수 <code>a</code> 가 <code>b</code> 보다 작은지는 두 분수를 통분해 분자끼리 견주면 됩니다. 분모가 양수이므로 <code>a.n/a.d &lt; b.n/b.d</code> 는 <code>a.n * b.d &lt; b.n * a.d</code> 와 같습니다. 멤버 함수로 쓰면 <code>o.n_</code>, <code>o.d_</code> 처럼 상대 객체의 private 를 그대로 읽습니다. 클래스를 만든 사람의 코드이니 허용됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    bool operator&lt;(const Fraction&amp; o) const {
+        return n_ * o.d_ &lt; o.n_ * d_;
+    }
+};
+
+int main() {
+    Fraction a(1, 3);
+    Fraction b(1, 2);
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (a &lt; b) &lt;&lt; " " &lt;&lt; (b &lt; a) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// true false</code></pre>
+<p>출력의 <code>std::boolalpha</code> 는 bool 을 1·0 대신 글자 true·false 로 내보내게 하는 조작이고, <a href="./0003-cpp02-references-heap.html#sec1">2장 §1</a> 에서 보았습니다.</p>
+<p>그런데 이 곱셈은 §1 과 같은 약점이 있습니다. 분자와 분모가 크면 곱이 <code>int</code> 를 넘습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    bool operator&lt;(const Fraction&amp; o) const {
+        return n_ * o.d_ &lt; o.n_ * d_;
+    }
+};
+
+int main() {
+    Fraction a(2000000000, 1);
+    Fraction b(1, 2);
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (a &lt; b) &lt;&lt; " " &lt;&lt; (b &lt; a) &lt;&lt; std::endl;
+    return 0;
+}
+// 실행하면 새니타이저의 첫 줄(파일 위치는 줄임):
+// runtime error: signed integer overflow: 2000000000 * 2 cannot be represented in type 'int'
+// 정의되지 않은 동작이라 출력은 싣지 않습니다.</code></pre>
+<p>고치는 방법은 곱을 더 넓은 정수 타입에서 하는 것입니다. <code>long long</code> 은 표준이 64비트 이상을 보장하는 정수 타입이라 두 <code>int</code> 의 곱이 넘치지 않습니다. <span class="chip">약속</span> 곱하기 전에 한쪽을 <code>long long</code> 으로 바꾸면(<code>(long long)n_</code>) 곱 전체가 <code>long long</code> 으로 계산됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    bool operator&lt;(const Fraction&amp; o) const {
+        return (long long)n_ * o.d_ &lt; (long long)o.n_ * d_;
+    }
+};
+
+int main() {
+    Fraction a(2000000000, 1);
+    Fraction b(1, 2);
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (a &lt; b) &lt;&lt; " " &lt;&lt; (b &lt; a) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// false true</code></pre>
+<p>이번에는 <code>==</code> 를 비멤버 함수로 만들어 봅니다. §3 에서 대칭 연산은 비멤버라 했으니 맞는 선택인데, 이번에는 공개 통로 <code>num()</code>, <code>den()</code> 대신 곧바로 속을 읽어 봅니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+bool operator==(const Fraction&amp; a, const Fraction&amp; b) {
+    return a.n_ == b.n_ &amp;&amp; a.d_ == b.d_;
+}
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b(2, 4);
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (a == b) &lt;&lt; std::endl;
+    return 0;
+}
+// error: 'n_' is a private member of 'Fraction'</code></pre>
+<p><code>private</code> 는 「클래스 안의 코드에게만 열린 문」입니다. 3장에서 본 대로 이 문은 <b>클래스의 멤버가 아닌 함수</b>에게는 닫혀 있습니다. 비멤버 함수에게 예외로 문을 열어 주는 방법이 6장에서 본 <b>friend</b>(친구 — 클래스가 자기 안에서 선언해 private 를 보여 주는 바깥 함수)입니다. 클래스 안에 <code>friend</code> 를 앞에 붙여 그 함수의 모양을 적으면 출입증이 생깁니다. 몸까지 클래스 안에 적어도 그 함수는 멤버가 아니라 <b>비멤버</b>입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    friend bool operator==(const Fraction&amp; a, const Fraction&amp; b) {
+        return a.n_ == b.n_ &amp;&amp; a.d_ == b.d_;
+    }
+};
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b(2, 4);
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (a == b) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// true</code></pre>
+<p><code>Fraction(2, 4)</code> 는 생성자가 1/2 로 줄여 두었으므로 <code>1/2 == 2/4</code> 가 참입니다. 약분된 모양이 하나뿐이라서 분자와 분모를 각각 견주는 것만으로 분수의 같음이 맞습니다. 이것이 클래스가 「항상 약분된 모양」이라는 약속을 지키는 이득입니다. 다만 공개 통로로 충분한 곳에는 friend 를 쓰지 않는 편이 낫습니다. friend 는 「이 함수는 클래스의 일부나 마찬가지다」라는 선언이라 클래스의 속이 바뀌면 같이 고쳐야 할 코드가 늘어납니다. <span class="chip">관례</span></p>
+<p>비교 연산자는 여섯 개(<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>)라 하나씩 만들면 지루합니다. C++20 부터는 <b class="term">세 방향 비교 연산자</b>(three-way comparison, <code>&lt;=&gt;</code> — 두 값을 견주어 작다·같다·크다 중 하나를 돌려주는 연산자) 하나와 <code>==</code> 하나만 정의하면 나머지가 컴파일러가 만들어 줍니다. <span class="chip">약속</span> (C++20 이상으로 번역해야 합니다.)</p>
+<pre><code>#include &lt;compare&gt;
+#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    bool operator==(const Fraction&amp; o) const = default;
+    std::strong_ordering operator&lt;=&gt;(const Fraction&amp; o) const {
+        long long l = (long long)n_ * o.d_;
+        long long r = (long long)o.n_ * d_;
+        return l &lt;=&gt; r;
+    }
+};
+
+int main() {
+    Fraction a(1, 3);
+    Fraction b(1, 2);
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; (a &lt; b) &lt;&lt; " " &lt;&lt; (a &lt;= b) &lt;&lt; " " &lt;&lt; (a &gt; b) &lt;&lt; " " &lt;&lt; (a &gt;= b) &lt;&lt; " " &lt;&lt; (a == b) &lt;&lt; " " &lt;&lt; (a != b) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// true true false false false true</code></pre>
+<p><code>== default</code> 는 「같은지는 멤버를 차례로 견주어 정해라」라는 뜻이고, 그래서 약분된 모양을 지키는 이 클래스에서 맞습니다. <code>&lt;=&gt;</code> 에서는 앞에서 본 대로 넘침을 피하려고 <code>long long</code> 으로 곱했습니다. 출력 한 줄의 여섯 값이 <code>a &lt; b</code>(1/3 &lt; 1/2)부터 <code>a != b</code> 까지 차례로 맞습니다.</p>
+<p><code>&lt;=&gt;</code> 가 돌려주는 <code>std::strong_ordering</code>(<code>&lt;compare&gt;</code> 에 정의된, 작다·같다·크다 셋 중 하나를 담는 값)을 직접 받아 0 과 견주어 봅니다. <code>l &lt;=&gt; r</code> 은 <code>l</code> 이 작으면 「작다」, 같으면 「같다」, 크면 「크다」를 돌려주고, 0 과 견주면 각각 <code>&lt; 0</code>, <code>== 0</code>, <code>&gt; 0</code> 이 참이 됩니다.</p>
+<pre><code>#include &lt;compare&gt;
+#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    std::strong_ordering operator&lt;=&gt;(const Fraction&amp; o) const {
+        long long l = (long long)n_ * o.d_;
+        long long r = (long long)o.n_ * d_;
+        return l &lt;=&gt; r;
+    }
+};
+
+int main() {
+    Fraction a(1, 3);
+    Fraction b(1, 2);
+    std::strong_ordering r = a &lt;=&gt; b;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (r &lt; 0) &lt;&lt; " " &lt;&lt; (r == 0) &lt;&lt; " " &lt;&lt; (r &gt; 0) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// true false false</code></pre>
+<p>왜 <code>==</code> 를 따로 적었을까요. 직접 쓴 <code>&lt;=&gt;</code> 는 <code>==</code> 를 만들어 주지 않기 때문입니다. <code>==</code> 를 빼고 번역해 봅니다.</p>
+<pre class="err"><code>#include &lt;compare&gt;
+#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    std::strong_ordering operator&lt;=&gt;(const Fraction&amp; o) const {
+        long long l = (long long)n_ * o.d_;
+        long long r = (long long)o.n_ * d_;
+        return l &lt;=&gt; r;
+    }
+};
+
+int main() {
+    Fraction a(1, 3);
+    Fraction b(1, 2);
+    std::cout &lt;&lt; (a == b) &lt;&lt; std::endl;
+    return 0;
+}
+// error: invalid operands to binary expression ('Fraction' and 'Fraction')</code></pre>
+<p>반대로 <code>&lt;=&gt;</code> 자체를 <code>= default</code> 로 두면 <code>==</code> 도 함께 생깁니다.</p>
+<pre><code>#include &lt;compare&gt;
+#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    auto operator&lt;=&gt;(const Fraction&amp; o) const = default;
+};
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b(2, 4);
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (a == b) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// true</code></pre>
+<p>다만 <code>= default</code> 의 <code>&lt;=&gt;</code> 는 멤버를 차례로(분자, 분모 순) 견주는 규칙이라 분수의 크기 순서와 다릅니다. 그래서 이 클래스는 크기를 견주는 <code>&lt;=&gt;</code> 는 직접 쓰고, <code>==</code> 는 멤버끼리 견주는 것으로 충분해 따로 두었습니다. C++20 이전 규칙으로 번역하는 환경이라면 이런 합성이 없어 여섯 개를 각각 써야 합니다.</p>
+<p>그리고 C++20 에는 비교를 <b>다시 써 주는</b> 규칙도 있습니다. <code>2 &lt; a</code> 를 <code>(a &lt;=&gt; 2) &gt; 0</code> 처럼 순서를 뒤집은 식으로, <code>2 == a</code> 를 <code>a == 2</code> 로 바꾸어 후보에 넣습니다. 그래서 왼쪽이 <code>int</code> 인 비교도 멤버 <code>==</code>·<code>&lt;=&gt;</code> 만으로 통과합니다. <span class="chip">약속</span></p>
+<pre><code>#include &lt;compare&gt;
+#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    bool operator==(const Fraction&amp; o) const { return n_ == o.n_ &amp;&amp; d_ == o.d_; }
+    std::strong_ordering operator&lt;=&gt;(const Fraction&amp; o) const {
+        long long l = (long long)n_ * o.d_;
+        long long r = (long long)o.n_ * d_;
+        return l &lt;=&gt; r;
+    }
+};
+
+int main() {
+    Fraction a(1, 2);
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; (2 == a) &lt;&lt; " " &lt;&lt; (2 &lt; a) &lt;&lt; " " &lt;&lt; (a &lt; 2) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// false false true</code></pre>
+<p>이런 다시 쓰기는 비교에만 있습니다. <code>+</code> 에는 없어서 §3 에서 본 대로 <code>2 + a</code> 는 멤버만으로 막힙니다.</p>
+</section>
+
+<section id="sec5">
+<h2><span class="no">5</span>+= 를 먼저 만들고 + 를 그 위에 세웁니다</h2>
+<div class="bridge"><code>a + b</code> 와 <code>a += b</code> 는 같은 덧셈입니다. 둘을 따로 적으면 같은 계산이 두 곳에 있게 됩니다. 앞에서 곱이 넘칠 수 있다는 것을 알았으니, 그것을 고치는 날 두 곳을 모두 고쳐야 하고 한 곳을 빠뜨리면 <code>a + b</code> 와 <code>a += b</code> 가 서로 다른 값을 내게 됩니다.</div>
+<p><b class="term">복합대입 연산자</b>(compound assignment operator — <code>+=</code> 처럼 계산과 대입을 한 번에 하는 연산자)는 <b>왼쪽 객체 자체를 바꾸는</b> 연산입니다. 그러니 멤버 함수로 만들고, 바뀐 자기 자신을 참조로 돌려줍니다(<code>return *this</code>, 4장). 그 위에 <code>+</code> 를 세웁니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    Fraction&amp; operator+=(const Fraction&amp; o) {
+        int x = n_ * o.d_;
+        int y = o.n_ * d_;
+        int num = x + y;
+        int den = d_ * o.d_;
+        *this = Fraction(num, den);
+        return *this;
+    }
+};
+
+Fraction operator+(Fraction a, const Fraction&amp; b) {
+    a += b;
+    return a;
+}
+
+void show(const char* name, const Fraction&amp; f) {
+    std::cout &lt;&lt; name &lt;&lt; " = " &lt;&lt; f.num() &lt;&lt; "/" &lt;&lt; f.den() &lt;&lt; std::endl;
+}
+
+int main() {
+    Fraction a(1, 2);
+    Fraction b(1, 3);
+    Fraction c = a + b;
+    show("a", a);
+    show("c", c);
+    a += b;
+    show("a", a);
+    Fraction d = 2 + b;
+    show("d", d);
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// a = 1/2
+// c = 5/6
+// a = 5/6
+// d = 7/3</code></pre>
+<p><code>operator+=</code> 안의 <code>*this = Fraction(num, den);</code> 는 <a href="./0006-cpp05-copy.html#sec3">5장 §3</a> 에서 만든 대입 연산자를 부릅니다. 멤버가 <code>int</code> 두 개뿐이라 컴파일러가 만들어 주는 기본 대입으로 충분합니다. 새 값을 만들 때 생성자가 약분까지 해 주므로 약분을 다시 적지 않아도 됩니다.</p>
+<p>비멤버 <code>operator+</code> 는 첫 인자를 <b>값</b>으로 받습니다. 호출하면 <code>a</code> 의 복사본이 만들어지고, 그 복사본에 <code>+= b</code> 를 한 뒤 돌려줍니다. 원본 <code>a</code> 는 건드리지 않으므로 출력의 첫 줄이 1/2 그대로입니다. 계산은 <code>+=</code> 한 곳에만 있고, 비멤버 <code>+</code> 는 <code>n_</code>, <code>d_</code> 를 직접 보지 않으니 <b>friend 도 필요 없습니다.</b> 마지막 줄의 <code>2 + b</code> 가 7/3 으로 풀리는 것은 §3 에서 만든 비멤버 해결이 그대로 이어졌기 때문입니다. 정리하면, <b>왼쪽을 바꾸는 연산은 멤버로, 새 값을 만드는 대칭 연산은 비멤버로</b> 두고 뒤쪽이 앞쪽 위에 서게 합니다. <span class="chip">관례</span> 이 모양이면 <code>+</code> 와 <code>+=</code> 가 갈라질 수 없습니다. 넘침을 고치는 날에도 <code>+=</code> 한 곳만 고치면 됩니다. 실제로 고쳐 봅니다.</p>
+<p>합을 <code>long long</code> 으로 계산하고 약분한 뒤에야 <code>int</code> 에 들어가는지 확인합니다. 들어가면 값을 바꾸고 <code>true</code>, 들어가지 않으면 값을 그대로 두고 <code>false</code> 를 돌려주는 <code>add</code> 를 만들고, <code>+=</code> 는 그것을 부르되 실패하면 <code>assert</code>(조건이 거짓이면 그 자리에서 프로그램을 멈추게 하는 확인 장치)로 알립니다. 예외는 13장에서 다루므로 여기서는 이 방식을 씁니다. <code>+</code> 는 한 글자도 바뀌지 않았다는 점을 봅니다.</p>
+<pre><code>#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    // 분수의 합을 long long 으로 계산하고, 약분한 결과가 int 에 들어갈 때만 바꿉니다.
+    bool add(const Fraction&amp; o) {
+        long long num = (long long)n_ * o.d_ + (long long)o.n_ * d_;
+        long long den = (long long)d_ * o.d_;
+        long long a = num &lt; 0 ? -num : num, b = den;
+        while (b != 0) { long long t = a % b; a = b; b = t; }
+        num /= a;
+        den /= a;
+        if (num &gt; 2147483647LL || num &lt; -2147483647LL || den &gt; 2147483647LL) return false;
+        n_ = (int)num;
+        d_ = (int)den;
+        return true;
+    }
+    Fraction&amp; operator+=(const Fraction&amp; o) {
+        bool ok = add(o);
+        assert(ok &amp;&amp; "분수의 합이 int 범위를 넘습니다");
+        (void)ok;
+        return *this;
+    }
+};
+
+Fraction operator+(Fraction a, const Fraction&amp; b) {
+    a += b;
+    return a;
+}
+
+int main() {
+    Fraction a(1, 2000000000);
+    Fraction b(1, 2000000000);
+    Fraction c = a + b;
+    std::cout &lt;&lt; c.num() &lt;&lt; "/" &lt;&lt; c.den() &lt;&lt; std::endl;
+    Fraction x(2000000000, 1);
+    Fraction y(2000000000, 1);
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; x.add(y) &lt;&lt; std::endl;
+    std::cout &lt;&lt; x.num() &lt;&lt; "/" &lt;&lt; x.den() &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1/1000000000
+// false
+// 2000000000/1</code></pre>
+<p>중간 계산은 넘치지만 결과(1/1000000000)는 <code>int</code> 에 들어가는 경우는 이제 맞게 나옵니다. 결과 자체가 안 들어가는 경우(2000000000 + 2000000000)는 <code>add</code> 가 <code>false</code> 를 돌려주고 값이 그대로입니다. 약분 뒤 결과가 int 에 들어가는지는 약분이 끝나야 알 수 있어서, 곱의 크기만 보고 미리 막지 않습니다.</p>
+</section>
+
+<section id="sec6">
+<h2><span class="no">6</span>&lt;&lt; 의 정체 — cout 은 왜 &lt;&lt; 로 출력할까</h2>
+<div class="bridge">1장에서부터 <code>std::cout &lt;&lt; 값</code> 을 썼습니다. 1장 §2 끝에서 「<code>cout &lt;&lt;</code> 도 같은 이름의 여러 함수」라고 했고, 만드는 방법은 이 장으로 미루었습니다. 이제 열어 봅니다. 먼저 <code>Fraction</code> 을 <code>cout</code> 에 보내면 어떻게 되는지부터 봅니다.</div>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+int main() {
+    Fraction a(1, 6);
+    std::cout &lt;&lt; a &lt;&lt; std::endl;
+    return 0;
+}
+// error: invalid operands to binary expression ('ostream' (aka 'basic_ostream&lt;char&gt;') and 'Fraction')</code></pre>
+<p><code>cout</code> 은 마법의 출력 장치가 아니라 <code>std::ostream</code> 이라는 타입의 객체이고, <code>&lt;&lt;</code> 는 「이 출력 통로에 값을 흘려보내라」는 이항 연산자입니다. <code>std::cout &lt;&lt; 3</code> 은 <code>operator&lt;&lt;(std::cout, 3)</code> 호출입니다. 라이브러리가 타입마다 이 함수를 만들어 두었기 때문에 지금까지 그냥 쓸 수 있었고, <code>Fraction</code> 용은 없으니 번역이 멈춘 것입니다. 우리가 만들면 됩니다. 라이브러리가 만든 것들의 모양은 둘로 갈립니다. <code>int</code>·<code>double</code> 같은 수를 내보내는 <code>&lt;&lt;</code> 는 <b>ostream 의 멤버 함수</b>이고, 글자나 문자열(<code>const char*</code>)을 내보내는 것은 클래스 밖의 <b>비멤버 함수</b>입니다. 실제로 확인합니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    std::cout.operator&lt;&lt;(3);
+    std::cout &lt;&lt; std::endl;
+    operator&lt;&lt;(std::cout, "hi");
+    std::cout &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 3
+// hi</code></pre>
+<p><code>cout.operator&lt;&lt;(3)</code> 은 멤버 호출로 통하고, <code>operator&lt;&lt;(std::cout, "hi")</code> 는 비멤버 호출로 통합니다. 반대로 <code>int</code> 를 비멤버 꼴로 부르면 이런 오류가 납니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+int main() {
+    operator&lt;&lt;(std::cout, 3);
+    return 0;
+}
+// error: call to 'operator&lt;&lt;' is ambiguous</code></pre>
+<p><code>int</code> 용 비멤버 함수가 없어서 비슷한 후보가 여럿 걸리고 어느 것이 낫다고 가릴 수 없다는 뜻입니다(모호함, §3).</p>
+<p>우리가 만드는 <code>Fraction</code> 용 함수는 <b>멤버로 쓸 수 없습니다.</b> 왼쪽 피연산자가 <code>ostream</code> 이라서, 멤버라면 <code>ostream</code> 클래스 안에 들어가야 하는데 그 클래스는 내가 고칠 수 없는 라이브러리의 것이기 때문입니다. (<code>ostream</code> 을 만든 쪽은 자기 클래스이므로 <code>int</code> 용을 멤버로 둘 수 있었습니다.) 그래서 비멤버 함수이고, 왼쪽의 <code>ostream</code> 은 참조로 받아 돌려줍니다(출력 통로를 복사할 수는 없습니다).</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Fraction&amp; f) {
+    os &lt;&lt; f.num() &lt;&lt; "/" &lt;&lt; f.den();
+    return os;
+}
+
+int main() {
+    Fraction a(1, 6);
+    Fraction b(1, 3);
+    std::cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1/6 1/3</code></pre>
+<p><code>main</code> 의 <code>cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b &lt;&lt; endl</code> 한 줄이 <code>&lt;&lt;</code> 를 네 번 부릅니다. <code>&lt;&lt;</code> 처럼 같은 우선순위의 연산자가 이어지면 어느 쪽부터 묶을지가 정해져 있고, 이를 <b class="term">결합 방향</b>(associativity)이라 합니다. <code>&lt;&lt;</code> 는 왼쪽부터 묶으므로 이 식은 <code>(((cout &lt;&lt; a) &lt;&lt; " ") &lt;&lt; b) &lt;&lt; endl</code> 입니다. 이것이 가능한 까닭은 <code>return os;</code> 한 줄에 있습니다. §2 에서 전위 <code>++</code> 가 참조를 돌려주어 <code>++(++x)</code> 가 이어졌던 것, 4장에서 <code>return *this</code> 로 메서드 연쇄가 이어졌던 것과 같은 원리입니다. 따라가 봅니다.</p>
+
+<div class="lab" id="L4">
+  <p class="labtitle">실험 4 · cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b — 연쇄가 이어지는 길</p>
+  <div class="look"><b>무엇을 볼까요.</b>
+    <ol>
+      <li>처음 설정에서 끝까지 갑니다. 3번 줄이 <b>왼쪽부터 묶여</b> 안쪽에서부터 풀리는 것과, 우리 <code>operator&lt;&lt;</code> 가 <b>a 와 b 로 두 번</b> 불리고 사이의 " " 는 표준 라이브러리가 받는 것을 확인합니다.</li>
+      <li>6번 줄 <code>return os;</code> 에서 <b>「돌려준 것」 이 cout 자신</b>인 것을 읽습니다. 이것이 다음 <code>&lt;&lt;</code> 의 왼쪽이 됩니다.</li>
+      <li>「operator&lt;&lt; 이 ostream&amp; 을 돌려줌」 을 끄고(반환형 void) 따라갑니다. <b>(void) &lt;&lt; " " 에서 멈추는 것</b>을 찾습니다.</li>
+    </ol></div>
+  <div class="btns" id="p4pre"></div>
+  <div class="args">
+    <label class="chk"><input type="checkbox" id="e4r" checked> operator&lt;&lt; 이 ostream&amp; 을 돌려줌</label>
+    <label>a = <input type="number" id="e4a" value="1" min="-2000000000" max="2000000000" step="1" aria-label="a 의 분자"> / <input type="number" id="e4b" value="6" min="1" max="2000000000" step="1" aria-label="a 의 분모"></label>
+    <label>b = <input type="number" id="e4c" value="1" min="-2000000000" max="2000000000" step="1" aria-label="b 의 분자"> / <input type="number" id="e4d" value="3" min="1" max="2000000000" step="1" aria-label="b 의 분모"></label>
+  </div>
+  <pre><code id="e4code"></code></pre>
+  <canvas id="c4" tabindex="0" aria-label="왼쪽에 main 과 operator&lt;&lt; 의 코드, 오른쪽에 a 와 b 의 분수 칸, operator&lt;&lt; 안의 os 와 f 칸, 맨 아래 출력 창"></canvas>
+  <div class="btns">
+    <button type="button" id="p4b">◂ 이전</button>
+    <button type="button" id="p4n">다음 ▸</button>
+    <button type="button" id="p4z">⏮ 처음으로</button>
+    <button type="button" id="p4e">끝으로 ⏭</button>
+  </div>
+  <div class="read" id="r4"></div>
+  <p class="where">이 실험에는 값을 키우는 정수 계산이 없습니다(분수를 약분하는 나눗셈뿐이라 <code>int</code> 범위를 넘지 않습니다). 분자·분모의 입력 범위는 실험 1 과 같습니다. 끝 단계의 출력은 위 버튼의 입력을 실제로 번역·실행한 출력과 견주고, 반환형 void 의 오류 문구는 실제로 번역해 얻은 문구와 견줍니다.</p>
+</div>
+
+<p>실험에서 본 것입니다. 반환형이 <code>ostream&amp;</code> 이면 <code>(cout &lt;&lt; a)</code> 라는 식의 값이 <code>cout</code> 자신이 되고, 그 값이 다음 <code>&lt;&lt;</code> 의 왼쪽이 됩니다. <code>void</code> 로 쓰면 <code>cout &lt;&lt; a</code> 한 번은 되지만 그다음 연결이 끊깁니다. 파이썬은 <code>print(a)</code> 가 <code>__repr__</code> 으로 <b>글자를 만들어 주고</b> <code>print</code> 가 내보냈습니다(만드는 일과 내보내는 일이 따로입니다). C++ 의 <code>operator&lt;&lt;</code> 는 글자를 만들지 않고 <b>출력 통로에 직접 흘려보내는</b> 함수라서, 통로를 다음 사람에게 넘기는 <code>return os;</code> 가 필요한 것입니다.</p>
+<p>연산자에는 결합 방향 말고 <b class="term">우선순위</b>(precedence — 서로 다른 연산자가 섞일 때 어느 것을 먼저 묶는가)도 있고, 연산자 함수로 만들어도 바뀌지 않습니다. <code>&lt;&lt;</code> 는 <code>&lt;</code> 보다 먼저 묶이므로 <code>cout &lt;&lt; a &lt; b</code> 는 <code>(cout &lt;&lt; a) &lt; b</code> 가 됩니다. 그래서 비교 결과를 바로 내보낼 때는 <code>cout &lt;&lt; (a &lt; b)</code> 처럼 괄호를 칩니다(§4 의 출력이 괄호를 친 이유입니다).</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Fraction&amp; f) {
+    return os &lt;&lt; f.num() &lt;&lt; "/" &lt;&lt; f.den();
+}
+
+int main() {
+    Fraction a(1, 6);
+    Fraction b(1, 3);
+    std::cout &lt;&lt; a &lt; b;
+    return 0;
+}
+// error: invalid operands to binary expression ('std::ostream' (aka 'basic_ostream&lt;char&gt;') and 'Fraction')</code></pre>
+<p>클래스의 속(<code>n_</code>, <code>d_</code>)을 직접 읽어야 하는 출력 연산자는 <a href="./0007-cpp06-static-const.html#sec6">6장 §6</a> 이 예고한 대로 friend 가 자연스럽습니다. 공개 통로를 만들 필요 없이 한 곳에서 해결됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Fraction&amp; f) {
+        return os &lt;&lt; f.n_ &lt;&lt; "/" &lt;&lt; f.d_;
+    }
+};
+
+int main() {
+    Fraction a(1, 6);
+    Fraction b(1, 3);
+    std::cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1/6 1/3</code></pre>
+<p>읽는 쪽 <code>&gt;&gt;</code> 도 같은 모양입니다. 왼쪽은 <code>std::istream&amp;</code>, 오른쪽은 <b>바꿀 대상이라 const 가 없는 참조</b>이고, 읽은 통로를 돌려줍니다. 문자열에서 읽는 <code>std::istringstream</code> 으로 확인합니다(<code>cin</code> 과 같은 <code>istream</code> 입니다). 분모가 0 인 입력은 막지 않은 간단한 예입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+
+class Fraction {
+    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)
+    static int gcd(int a, int b) {
+        if (a &lt; 0) a = -a;
+        while (b != 0) { int t = a % b; a = b; b = t; }
+        return a;
+    }
+public:
+    Fraction(int n = 0, int d = 1) : n_(n), d_(d) {
+        int g = gcd(n_, d_);
+        n_ /= g;
+        d_ /= g;
+    }
+    int num() const { return n_; }
+    int den() const { return d_; }
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Fraction&amp; f) {
+    return os &lt;&lt; f.num() &lt;&lt; "/" &lt;&lt; f.den();
+}
+
+std::istream&amp; operator&gt;&gt;(std::istream&amp; is, Fraction&amp; f) {
+    int n, d;
+    char slash;
+    is &gt;&gt; n &gt;&gt; slash &gt;&gt; d;
+    if (is) f = Fraction(n, d);
+    return is;
+}
+
+int main() {
+    std::istringstream in("3/6 10/4");
+    Fraction a, b;
+    in &gt;&gt; a &gt;&gt; b;
+    std::cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 1/2 5/2</code></pre>
+</section>
+
+<section id="sec7">
+<h2><span class="no">7</span>[] 와 () 그리고 나머지 — 객체를 배열처럼, 함수처럼</h2>
+<div class="bridge">6장 §4 에서 <code>v[0] = 10</code> 으로 쓰고 <code>cv[0]</code> 로 읽게 하려고 <code>operator[]</code> 를 두 개 만들었고, 그 정체는 이 장으로 미루었습니다. 연산자 함수 중 하나였던 것입니다. 점 앞의 객체가 대괄호 앞의 객체이고, 매개변수가 대괄호 안의 값입니다.</div>
+<pre><code>#include &lt;iostream&gt;
+
+class Row {
+    int v_[3];
+public:
+    Row() : v_{10, 20, 30} {}
+    int&amp; operator[](int i) { return v_[i]; }
+    const int&amp; operator[](int i) const { return v_[i]; }
+};
+
+int main() {
+    Row r;
+    r[1] = 99;
+    const Row&amp; cr = r;
+    std::cout &lt;&lt; cr[0] &lt;&lt; " " &lt;&lt; cr[1] &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 10 99</code></pre>
+<p>쓰기용은 <code>int&amp;</code>(참조)를 돌려주므로 <code>r[1] = 99</code> 처럼 <b>대입식의 왼쪽</b>에 설 수 있고, 읽기용은 <code>const</code> 객체에서 쓰이도록 <code>const</code> 로 만든 것입니다(<a href="./0007-cpp06-static-const.html#sec4">6장 §4 의 const 오버로딩</a>). 그런데 <code>[]</code> 안의 값이 범위를 벗어나면 어떻게 될까요. 이 함수는 검사하지 않습니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Row {
+    int v_[3];
+public:
+    Row() : v_{10, 20, 30} {}
+    int&amp; operator[](int i) { return v_[i]; }
+    const int&amp; operator[](int i) const { return v_[i]; }
+};
+
+int main() {
+    Row r;
+    int x = r[5];
+    std::cout &lt;&lt; x &lt;&lt; std::endl;
+    return 0;
+}
+// 실행하면 새니타이저의 첫 줄(번호는 줄임):
+// ERROR: AddressSanitizer: stack-buffer-overflow
+// 정의되지 않은 동작이라 출력은 싣지 않습니다.</code></pre>
+<p>세 칸짜리 배열의 다섯째 칸을 읽는 것은 정의되지 않은 동작이고, 검사기를 켜면 이런 보고가 나옵니다. 검사기가 없으면 조용히 엉뚱한 메모리를 읽는 일이 됩니다. 조용하다고 안전한 것이 아닙니다. 연산자 함수의 안은 보통 함수이니 검사를 넣을 수 있습니다. 범위 밖이면 <code>throw</code> 로 오류를 알리는 방법은 13장에서 정식으로 배웁니다. 지금은 「이 줄에서 오류가 났다고 알린다」 정도로 읽으시면 됩니다.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+class Row {
+    int v_[3];
+public:
+    Row() : v_{10, 20, 30} {}
+    int&amp; operator[](int i) {
+        if (i &lt; 0 || i &gt;= 3) throw std::out_of_range("index");
+        return v_[i];
+    }
+    const int&amp; operator[](int i) const {
+        if (i &lt; 0 || i &gt;= 3) throw std::out_of_range("index");
+        return v_[i];
+    }
+};
+
+int main() {
+    Row r;
+    try {
+        std::cout &lt;&lt; r[1] &lt;&lt; std::endl;
+        std::cout &lt;&lt; r[5] &lt;&lt; std::endl;
+    } catch (const std::out_of_range&amp;) {
+        std::cout &lt;&lt; "범위 밖 인덱스입니다" &lt;&lt; std::endl;
+    }
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 20
+// 범위 밖 인덱스입니다</code></pre>
+<p>이 블록에서는 한 가지 흐름만 알면 됩니다. <code>throw</code> 가 실행되면 그 자리에서 함수를 빠져나와 가장 가까운 <code>catch</code> 로 건너뜁니다. 그래서 <code>r[5]</code> 줄 뒤의 줄은 실행되지 않고, <code>catch</code> 안의 글이 출력됩니다. 예외의 나머지는 13장에서 봅니다.</p>
+<p>표준 라이브러리의 <code>std::vector</code>(11장)도 <code>[]</code> 로 원소를 꺼내며 이 검사를 하지 않고, 검사하는 <code>at()</code> 이라는 함수가 따로 있습니다. <span class="chip">약속</span></p>
+<p>함수를 부르는 괄호 <code>()</code> 도 연산자입니다. 그것을 정의한 클래스의 객체는 <b>함수처럼</b> 부를 수 있고, 이런 객체를 <b class="term">함수 객체</b>(function object)라 합니다. 값을 객체가 기억하면서 함수처럼 쓰고 싶을 때 쓰이고, 12장의 람다 식이 바로 컴파일러가 이 함수 객체를 만들어 주는 것입니다.</p>
+<pre><code>#include &lt;iostream&gt;
+
+class Scale {
+    int k_;
+public:
+    Scale(int k) : k_(k) {}
+    int operator()(int x) const { return k_ * x; }
+};
+
+int main() {
+    Scale twice(2);
+    std::cout &lt;&lt; twice(21) &lt;&lt; std::endl;
+    return 0;
+}
+// 출력(Apple clang 21 · arm64 · libc++):
+// 42</code></pre>
+<p>대입 <code>=</code> 도 이 장의 연산자 함수 가족입니다. <a href="./0006-cpp05-copy.html#sec3">5장 §3</a> 에서 이미 <code>operator=</code> 를 만들었습니다(다시 가르치지 않고 링크로 받습니다). 그 밖에 <code>-&gt;</code>, 단항 <code>*</code>, <code>!</code> 등도 오버로딩할 수 있고, 14장의 스마트 포인터가 <code>-&gt;</code> 와 <code>*</code> 를 이렇게 만든 것입니다.</p>
+<p>모든 것을 바꿀 수는 없습니다. 아래는 언어 규칙입니다. <span class="chip">약속</span></p>
+<div class="tbwrap"><table class="route">
+<tr><th>못 하는 일</th><th class="l">설명</th></tr>
+<tr><td>내장 타입끼리의 연산을 바꾸기</td><td class="l">피연산자 중 적어도 하나는 내가 만든 클래스(또는 열거 타입)여야 합니다.</td></tr>
+<tr><td>새 연산자를 만들기</td><td class="l"><code>**</code> 나 <code>&lt;&gt;</code> 처럼 언어에 없는 기호는 연산자 함수의 이름이 될 수 없습니다.</td></tr>
+<tr><td>우선순위·결합 방향·피연산자 수를 바꾸기</td><td class="l"><code>a + b * c</code> 는 내가 만든 타입에서도 <code>*</code> 가 먼저입니다. §6 의 <code>cout &lt;&lt; a &lt; b</code> 가 <code>(cout &lt;&lt; a) &lt; b</code> 로 묶여 오류가 난 것도 같은 규칙입니다. 이항 <code>+</code> 에 인자를 셋 주는 일도 안 됩니다.</td></tr>
+<tr><td>오버로딩이 막힌 연산자</td><td class="l"><code>::</code> · <code>.</code> · <code>.*</code> · <code>?:</code> · <code>sizeof</code></td></tr>
+</table></div>
+<p>첫 줄이 어떤 오류를 내는지는 직접 번역해 봅니다.</p>
+<pre class="err"><code>#include &lt;iostream&gt;
+
+int operator+(int a, int b) {
+    return a - b;
+}
+
+int main() {
+    std::cout &lt;&lt; 1 + 2 &lt;&lt; std::endl;
+    return 0;
+}
+// error: overloaded 'operator+' must have at least one parameter of class or enumeration type</code></pre>
+<p>「<code>1 + 2</code> 를 뺄셈으로 바꾸는」 장난을 막는 규칙입니다. 연산자는 읽기 쉽게 하려고 만든 장치라서, 읽는 사람의 예상을 깨는 뜻(<code>+</code> 가 빼기)을 주면 오히려 해롭습니다. 연산자 오버로딩은 그 기호의 뜻이 읽는 사람의 짐작과 같을 때만 씁니다. <span class="chip">관례</span></p>
+</section>
+
+<section id="sec8">
+<h2><span class="no">8</span>멤버로 둘까 비멤버로 둘까 — 규칙으로 정합니다</h2>
+<div class="bridge">앞 절들에서 어떤 연산자는 멤버로, 어떤 것은 비멤버로 만들었습니다. 취향이 아니라 이유가 있었고, 여기서 한곳에 모읍니다.</div>
+<p>먼저 <b>어느 쪽이어야만 하는 연산자</b>가 있습니다. 비멤버로 적으면 번역이 멈추는 것들입니다. 실제 문구를 모았습니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>연산자</th><th class="l">비멤버로 적었을 때 컴파일러의 문구</th></tr>
+<tr><td><code>=</code></td><td class="l"><code>overloaded 'operator=' must be a non-static member function</code></td></tr>
+<tr><td><code>[]</code></td><td class="l"><code>overloaded 'operator[]' must be a non-static member function</code></td></tr>
+<tr><td><code>()</code></td><td class="l"><code>overloaded 'operator()' must be a non-static member function</code></td></tr>
+<tr><td><code>-&gt;</code></td><td class="l"><code>overloaded 'operator-&gt;' must be a non-static member function</code></td></tr>
+</table></div>
+<p>이 넷은 항상 <b>멤버</b>입니다. <span class="chip">약속</span> 나머지는 아래 질문 순서로 정합니다.</p>
+<div class="tbwrap"><table class="route">
+<tr><th>물음</th><th class="l">답</th><th class="l">이 장의 예</th></tr>
+<tr><td>왼쪽이 내가 만든 클래스가 아닌가?</td><td class="l">비멤버(멤버로는 그 클래스를 고칠 수 없음)</td><td class="l">&lt;&lt;, &gt;&gt; (§6)</td></tr>
+<tr><td>왼쪽 피연산자도 변환되어야 하는 대칭 연산인가?</td><td class="l">비멤버. 다만 C++20 의 <code>==</code>·<code>&lt;=&gt;</code> 는 다시 쓰기 규칙이 있어 멤버로 충분하고, C++20 이전의 비교는 비멤버</td><td class="l">+ (§3), == · &lt; (§4)</td></tr>
+<tr><td>왼쪽 객체 자체를 바꾸는가?</td><td class="l">멤버(바뀐 자신을 참조로 돌려줌)</td><td class="l">+=, ++ (§2, §5)</td></tr>
+<tr><td>피연산자 하나이고 새 값을 만드는가?</td><td class="l">멤버(const 멤버함수)</td><td class="l">단항 − (§2)</td></tr>
+</table></div>
+<p>비멤버가 되었을 때 속을 읽어야 하면 이렇게 고릅니다. 1) 공개 통로(<code>num()</code>, <code>den()</code>)로 충분하면 그것을 씁니다. 2) 다른 연산자 위에 세울 수 있으면 세웁니다(<code>+</code> 를 <code>+=</code> 위에). 3) 그래도 속을 직접 봐야 하면 friend 를 씁니다. <span class="chip">관례</span> 위 질문 순서에서 앞의 것이 이깁니다. 예를 들어 <code>+</code> 는 둘째 줄에 걸리므로 비멤버이고, <code>+=</code> 는 셋째 줄에 걸리므로 멤버입니다.</p>
+</section>
+
+<section id="sec9">
+<h2><span class="no">9</span>정리와 연습</h2>
+<div class="tbwrap"><table class="route">
+<tr><th>주제</th><th class="l">한 줄 정리</th><th class="l">상태</th></tr>
+<tr><td>연산자 함수</td><td class="l"><code>a + b</code> 는 <code>a.operator+(b)</code> 또는 <code>operator+(a, b)</code> 호출이다. 내장 타입끼리의 연산은 못 바꾼다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>단항·전위·후위</td><td class="l">단항은 매개변수가 없다. 후위만 표시용 <code>int</code> 를 받는다. 전위는 참조, 후위는 옛 값의 복사본을 돌려준다.</td><td class="l"><span class="chip">약속</span> <span class="chip">관례</span></td></tr>
+<tr><td>교환법칙</td><td class="l">멤버는 왼쪽이 그 클래스여야 하고 왼쪽은 변환되지 않는다. 대칭 연산은 비멤버. 후보가 하나일 때만 번역이 통과하고, 둘이면 모호함 오류.</td><td class="l"><span class="chip">약속</span> <span class="chip">관례</span></td></tr>
+<tr><td>friend·비교</td><td class="l">비멤버가 private 를 보려면 friend. 공개 통로로 되면 쓰지 않는다. C++20 에서는 <code>&lt;=&gt;</code> 와 <code>==</code> 둘로 비교 여섯 개이고, 왼쪽이 int 인 비교도 다시 쓰기로 통과한다.</td><td class="l"><span class="chip">약속</span> <span class="chip">관례</span></td></tr>
+<tr><td>복합대입</td><td class="l"><code>+=</code> 를 멤버로 먼저 만들고, <code>+</code> 는 첫 인자를 값으로 받아 그 위에 세운다.</td><td class="l"><span class="chip">관례</span></td></tr>
+<tr><td>&lt;&lt; · &gt;&gt;</td><td class="l">왼쪽이 스트림이라 비멤버. 스트림 참조를 돌려주어야 연쇄가 이어진다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>[] · ()</td><td class="l">멤버로만 가능. <code>[]</code> 는 참조를 돌려주면 쓰기도 되고, 범위 검사는 직접 넣어야 한다. <code>()</code> 를 정의한 객체는 함수처럼 부른다.</td><td class="l"><span class="chip">약속</span></td></tr>
+<tr><td>int 넘침</td><td class="l">분수의 곱이 int 를 넘으면 정의되지 않은 동작. 곱을 long long 에서 한다.</td><td class="l"><span class="chip">약속</span></td></tr>
+</table></div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 1.</b> 분수 클래스에 멤버 <code>operator+</code> 가 있습니다. 컴파일러가 <code>a + b</code> 를 번역할 때 실제로 하는 일은?</p>
+  <div class="opts">
+    <label><input type="radio" name="q1" value="0"> <code>a</code> 와 <code>b</code> 의 값을 꺼내 직접 더하는 기계어를 만든다</label>
+    <label><input type="radio" name="q1" value="1"> <code>a.operator+(b)</code> 함수 호출로 바꾼다</label>
+    <label><input type="radio" name="q1" value="2"> <code>b.operator+(a)</code> 함수 호출로 바꾼다</label>
+    <label><input type="radio" name="q1" value="3"> 번역이 멈춘다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s1"></span></details>
+</div>
+
+<div class="ex" data-a="3">
+  <p><b>문제 2.</b> 멤버 <code>operator+(const Fraction&amp;) const</code> 하나만 정의했고, 생성자는 explicit 가 아닙니다. <code>Fraction c = 2 + a;</code> 는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q2" value="0"> 통과한다. 2 가 Fraction(2) 로 바뀌므로</label>
+    <label><input type="radio" name="q2" value="1"> 통과하고 값은 0 이다</label>
+    <label><input type="radio" name="q2" value="2"> 실행 중에 멈춘다</label>
+    <label><input type="radio" name="q2" value="3"> 번역이 멈춘다. 왼쪽 2 는 멤버 함수를 붙일 객체가 아니고 왼쪽은 변환되지 않기 때문이다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s2"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 3.</b> 전위 <code>operator++</code> 의 반환형을 <code>Fraction&amp;</code> 대신 <code>Fraction</code> 으로 적었습니다. <code>x</code> 가 3/2 일 때 <code>++(++x);</code> 뒤의 <code>x</code> 는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q3" value="0"> 7/2</label>
+    <label><input type="radio" name="q3" value="1"> 번역이 멈춘다</label>
+    <label><input type="radio" name="q3" value="2"> 5/2. 두 번째 ++ 는 임시 복사본에 적용된다</label>
+    <label><input type="radio" name="q3" value="3"> 3/2</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s3"></span></details>
+</div>
+
+<div class="ex" data-a="0">
+  <p><b>문제 4.</b> <code>operator&lt;&lt;</code> 의 반환형을 <code>void</code> 로 적었습니다. <code>std::cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b;</code> 는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q4" value="0"> 번역이 멈춘다. (void) &lt;&lt; " " 라는 연산자가 없기 때문이다</label>
+    <label><input type="radio" name="q4" value="1"> 통과하고 a 만 출력된다</label>
+    <label><input type="radio" name="q4" value="2"> 통과하고 모두 출력된다</label>
+    <label><input type="radio" name="q4" value="3"> 실행 중에 멈춘다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s4"></span></details>
+</div>
+
+<div class="ex" data-a="1">
+  <p><b>문제 5.</b> 다음 중 <b>반드시 멤버 함수로만</b> 만들 수 있는 연산자는?</p>
+  <div class="opts">
+    <label><input type="radio" name="q5" value="0"><code>+</code></label>
+    <label><input type="radio" name="q5" value="1"><code>[]</code></label>
+    <label><input type="radio" name="q5" value="2"><code>&lt;&lt;</code> (출력)</label>
+    <label><input type="radio" name="q5" value="3"><code>==</code></label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s5"></span></details>
+</div>
+
+<div class="ex" data-a="2">
+  <p><b>문제 6.</b> 분수 <code>2000000000/1 + 2000000000/1</code> 을 §1 의 <code>operator+</code> 로 더하면 분자 계산 <code>x + y</code> 에서 <code>int</code> 가 넘칩니다. 이때 실행 결과를 약속할 수 있습니까?</p>
+  <div class="opts">
+    <label><input type="radio" name="q6" value="0"> 약속할 수 있다. 값이 돌아서 음수가 된다</label>
+    <label><input type="radio" name="q6" value="1"> 약속할 수 있다. 가장 큰 int 에서 멈춘다</label>
+    <label><input type="radio" name="q6" value="2"> 약속할 수 없다. 부호 있는 정수의 넘침은 정의되지 않은 동작이다</label>
+    <label><input type="radio" name="q6" value="3"> 번역이 멈춘다</label>
+  </div>
+  <div class="exin"><button type="button" class="chk">확인</button></div>
+  <div class="fdb" aria-live="polite"></div>
+  <details class="sol"><summary>풀이 보기</summary><span id="s6"></span></details>
+</div>
+
+<p>다음 10장은 템플릿입니다. 이 장에서 <code>Fraction</code> 하나를 위해 만든 함수를 <code>int</code> 든 <code>double</code> 이든 어떤 타입에도 한 번에 쓰게 하는 길을 봅니다. 아직 문서형으로 옮기지 않은 장은 <a href="../../cpp.html#scene=cpp10_01">C++ 10장</a>에서 이어 읽으실 수 있습니다.</p>
+</section>
+
+<nav class="labnav bot"><a class="ghost" href="./0009-cpp08-virtual.html">← 이전 (8장)</a><a class="ghost" href="../index.html">홈으로</a></nav>
+</main>
+
+<script>
+/* C++ 실험실 9 — 화면의 숫자는 아래 함수들이 계산한 값입니다. */
+(function(){
+'use strict';
+var ROOT=document.documentElement;
+var FONT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+var MONO='ui-monospace,Menlo,Consolas,monospace';
+function cv(n){return getComputedStyle(ROOT).getPropertyValue(n).trim();}
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function COL(){return {f:cv('--f'),d:cv('--d'),r:cv('--r'),b:cv('--b'),p:cv('--p'),ax:cv('--ax'),gr:cv('--gr'),ink:cv('--ink'),soft:cv('--soft'),card:cv('--card'),bad:cv('--bad'),good:cv('--good'),code:cv('--code'),tint:cv('--tint'),rule:cv('--rule'),accent:cv('--accent')};}
+function rd(id,html){var e=$(id);if(e)e.innerHTML=html;}
+function out(id,t){var e=$(id);if(e)e.textContent=t;}
+function ok(b){return b?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function GP(id,H){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));
+  var dp=window.devicePixelRatio||1;var cw=Math.round(W*dp),ch=Math.round(H*dp);
+  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;c.style.height=H+'px';var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  return {c:c,x:x,W:W,H:H,mob:W<560,col:COL()};}
+function G(id,r,rm){var c=$(id);var W=Math.max(260,Math.round(c.getBoundingClientRect().width||c.parentNode.clientWidth||600));var mob=W<560;return GP(id,Math.round(W*(mob?(rm||r*1.3):r)));}
+function ss(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function wrap(x,s,maxW){var lines=[],cur='',words=s.split(' ');
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);
+  var res=[];lines.forEach(function(l){if(x.measureText(l).width<=maxW){res.push(l);return;}var c='';for(var i=0;i<l.length;i++){if(x.measureText(c+l[i]).width>maxW){res.push(c);c=l[i];}else c+=l[i];}if(c)res.push(c);});
+  return res;}
+function rrect(x,a,b,w,h,r){x.beginPath();if(x.roundRect){x.roundRect(a,b,w,h,r);}else{x.rect(a,b,w,h);}}
+function haddr(n){var h=n.toString(16);return '0x…'+(h.length<2?'0'+h:h);}
+
+/* ── 코드 추적 그림: 왼쪽 코드 · 오른쪽 메모리(스택 칸·벡터·보조 줄) · 아래 출력 창 ──
+   step = {line, cells:[{name,type,size,addr,val(null=아직 값 없음),hot}], vec:{name,items,hot}|null,
+           extras:[{lab,text,cut}], out:[줄], gone:true|false} */
+function drawTrace(id,code,steps,si,memTitle){
+  var c=$(id),W0=Math.max(260,Math.round(c.getBoundingClientRect().width||600)),mob=W0<560;
+  var fs=mob?13:14,lh=fs+12;
+  var nc=0,hasVec=false,no=1,ne=0,maxVec=0;
+  steps.forEach(function(s){nc=Math.max(nc,(s.cells||[]).length);if(s.vec){hasVec=true;maxVec=Math.max(maxVec,s.vec.items.length);}no=Math.max(no,s.out.length);ne=Math.max(ne,(s.extras||[]).length);});
+  var codeH=34+code.length*lh,cellH=54;
+  var memH=30+nc*cellH+(hasVec?130:0)+(ne?ne*44+6:0)+10,termH=36+no*20;
+  var H=mob?(codeH+12+memH+8+termH+8):Math.max(codeH+16,memH+8+termH+8);
+  var g=GP(id,H),x=g.x,W=g.W,C=g.col,st=steps[si];
+  var codeW=mob?W-16:Math.floor(W*0.44),cx0=8,cy0=8;
+  var maxch0=0;code.forEach(function(l){maxch0=Math.max(maxch0,l.length);});
+  if(!mob){x.font='600 11px '+MONO;var need=56+Math.ceil(x.measureText(new Array(maxch0+1).join('M')).width)+14;codeW=Math.min(Math.floor(W*0.6),Math.max(codeW,need));}
+  rrect(x,cx0,cy0,codeW,codeH,10);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('코드',cx0+12,cy0+20);
+  var maxch=0;code.forEach(function(l){maxch=Math.max(maxch,l.length);});
+  var cfs=fs;x.font='600 '+cfs+'px '+MONO;while(cfs>11&&x.measureText(new Array(maxch+1).join('M')).width>codeW-70){cfs--;x.font='600 '+cfs+'px '+MONO;}
+  var availW=codeW-56-10,fullW=x.measureText(new Array(maxch+1).join('M')).width,sqz=fullW>availW?availW/fullW:1;
+  for(var i=0;i<code.length;i++){var ly=cy0+34+i*lh;
+    if(st.line===i+1){x.fillStyle=C.d;x.globalAlpha=0.28;rrect(x,cx0+4,ly-2,codeW-8,lh-2,6);x.fill();x.globalAlpha=1;
+      x.fillStyle=C.accent;x.font='700 '+cfs+'px '+MONO;x.fillText('▶',cx0+8,ly+fs);}
+    x.fillStyle=C.soft;x.font=cfs+'px '+MONO;x.textAlign='right';x.fillText(String(i+1),cx0+46,ly+fs);
+    x.textAlign='left';x.fillStyle=C.ink;x.font='600 '+cfs+'px '+MONO;x.save();x.translate(cx0+56,ly+fs);x.scale(sqz,1);x.fillText(code[i],0,0);x.restore();}
+  var vx=mob?8:codeW+24,vy=mob?codeH+20:8,vw=W-vx-8;
+  x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(memTitle||'메모리 — 스택(main 의 칸)',vx,vy+14);
+  var cells=st.cells||[];
+  if(!cells.length&&!st.vec){x.fillStyle=C.soft;x.font='13px '+FONT;x.fillText('아직 만들어진 칸이 없습니다.',vx,vy+44);}
+  var unit=Math.max(8,Math.min(14,Math.floor((vw-60-70)/8)));
+  x.globalAlpha=st.gone?0.4:1;
+  cells.forEach(function(v,k){var ga=(st.gone&&!v.zone)?0.4:1;x.globalAlpha=ga;var ry=vy+26+k*cellH,hot=!!v.hot,bw=Math.max(34,v.size*unit),bx=vx+56,by=ry+4,bh=28,vfs=15;
+    if(v.val!==null){x.font='700 15px '+MONO;var vtw=x.measureText(String(v.val)).width;bw=Math.max(bw,Math.min(vtw+14,vw-56-70));while(vfs>11&&vtw*vfs/15>bw-8)vfs--;}
+    x.font='700 14px '+MONO;var nw=Math.max(40,x.measureText(v.name).width+18);
+    rrect(x,vx,by,Math.min(nw,52),bh,14);x.fillStyle=v.zone?C.b:(hot?C.d:C.tint);x.globalAlpha=(ga)*(hot?0.35:1);x.fill();x.globalAlpha=ga;
+    x.strokeStyle=hot?C.accent:C.rule;x.lineWidth=hot?2.4:1.2;x.stroke();
+    x.fillStyle=C.ink;x.textAlign='center';x.fillText(v.name,vx+Math.min(nw,52)/2,by+19);
+    if(v.val===null){x.setLineDash([4,3]);rrect(x,bx,by,bw,bh,6);x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.setLineDash([]);
+      x.fillStyle=C.soft;x.font='13px '+MONO;x.fillText('?',bx+bw/2,by+19);}
+    else{rrect(x,bx,by,bw,bh,6);x.fillStyle=hot?C.d:C.card;x.globalAlpha=(ga)*(hot?0.4:1);x.fill();x.globalAlpha=ga;
+      x.strokeStyle=hot?C.accent:C.ax;x.lineWidth=hot?2.4:1.4;x.stroke();x.fillStyle=C.ink;x.font='700 '+vfs+'px '+MONO;x.textAlign='center';x.fillText(String(v.val),bx+bw/2,by+19);}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText(v.type+' · '+v.size+'바이트'+(v.zone?' · 정적 영역(스택 밖)':''),bx,by+bh+13);
+    x.textAlign='right';x.font='11px '+MONO;x.fillText(haddr(v.addr),vx+vw,by+19);x.textAlign='left';});
+  var vy2=vy+26+nc*cellH;
+  if(st.vec){var vv=st.vec,items=vv.items,n=items.length,vbh=28,vby=vy2+16,bx2=vx+56,avail=vx+vw-bx2,bw2=Math.min(avail,150),fa=st.gone?0.4:1;
+    x.font='700 14px '+MONO;var nw2=Math.max(40,x.measureText(vv.name).width+18);
+    rrect(x,vx,vby,Math.min(nw2,52),vbh,14);x.fillStyle=vv.hot?C.d:C.tint;x.globalAlpha=fa*(vv.hot?0.35:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.rule;x.lineWidth=vv.hot?2.4:1.2;x.stroke();x.fillStyle=C.ink;x.textAlign='center';x.fillText(vv.name,vx+Math.min(nw2,52)/2,vby+19);
+    rrect(x,bx2,vby,bw2,vbh,6);x.fillStyle=vv.hot?C.d:C.card;x.globalAlpha=fa*(vv.hot?0.4:1);x.fill();x.globalAlpha=fa;
+    x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=vv.hot?2.4:1.4;x.stroke();x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('관리 칸 (스택)',bx2+bw2/2-8,vby+19);
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText((vv.type||'vector<int>')+' · '+(vv.size||24)+'바이트',bx2,vby+vbh+13);
+    var hy=vby+vbh+44;
+    x.font='700 12px '+FONT;x.fillStyle=C.soft;x.textAlign='left';x.fillText('힙',vx+2,hy+19);
+    if(!n){rrect(x,bx2,hy,Math.min(avail,200),vbh,6);x.setLineDash([4,3]);x.strokeStyle=vv.hot?C.accent:C.ax;x.lineWidth=1.4;x.stroke();x.setLineDash([]);x.fillStyle=C.soft;x.font='12px '+FONT;x.textAlign='center';x.fillText('아직 힙 덩어리 없음 (원소 0개)',bx2+Math.min(avail,200)/2,hy+19);}
+    else{var cw=Math.max(24,Math.min(44,Math.floor(avail/Math.max(n,1))));
+      x.strokeStyle=C.accent;x.fillStyle=C.accent;x.lineWidth=1.6;var axp=bx2+bw2-14;x.beginPath();x.moveTo(axp,vby+vbh+2);x.lineTo(axp,hy-14);x.stroke();
+      x.beginPath();x.moveTo(axp-4,hy-19);x.lineTo(axp+4,hy-19);x.lineTo(axp,hy-12);x.closePath();x.fill();
+      items.forEach(function(e,j){var last=(j===n-1&&vv.hot);rrect(x,bx2+j*cw,hy,cw-2,vbh,5);x.fillStyle=last?C.d:C.card;x.globalAlpha=fa*(last?0.4:1);x.fill();x.globalAlpha=fa;
+        x.strokeStyle=last?C.accent:C.ax;x.lineWidth=last?2.4:1.2;x.stroke();
+        x.fillStyle=C.ink;x.font='700 '+(cw<30?11:13)+'px '+MONO;x.textAlign='center';x.fillText(String(e),bx2+j*cw+(cw-2)/2,hy+19);
+        x.fillStyle=C.soft;x.font='11px '+MONO;x.fillText(String(j),bx2+j*cw+(cw-2)/2,hy-4);});}
+    x.fillStyle=C.soft;x.font='11px '+FONT;x.textAlign='left';x.fillText('원소 '+n+'개 · '+(vv.note||''),bx2,hy+vbh+14);
+    vy2+=130;}
+  x.globalAlpha=1;
+  var ey=vy2+(hasVec&&!st.vec?130:0);
+  (st.extras||[]).forEach(function(e,k){var yy=ey+k*44;
+    x.fillStyle=C.soft;x.font='700 12px '+FONT;x.textAlign='left';x.fillText(e.lab,vx,yy+12);
+    rrect(x,vx,yy+16,vw,24,6);x.fillStyle=C.code;x.fill();x.strokeStyle=C.rule;x.lineWidth=1;x.stroke();
+    x.font='600 13px '+MONO;var t=e.text,cut=e.cut||0,tx=vx+10;
+    var a=t.slice(0,cut),b=t.slice(cut);
+    x.fillStyle=C.soft;x.fillText(a,tx,yy+33);var wa=x.measureText(a).width;
+    if(a){x.strokeStyle=C.soft;x.lineWidth=1;x.beginPath();x.moveTo(tx,yy+30);x.lineTo(tx+wa,yy+30);x.stroke();}
+    x.fillStyle=C.ink;x.fillText(b,tx+wa,yy+33);});
+  var tx2=vx,tyy=vy+memH-4,tw2=vw;
+  rrect(x,tx2,tyy,tw2,termH,9);x.fillStyle='#0b1016';x.fill();
+  ['#e0786c','#e8c25c','#7ec98e'].forEach(function(cc,k){x.fillStyle=cc;x.beginPath();x.arc(tx2+14+k*14,tyy+14,4,0,7);x.fill();});
+  x.fillStyle='#9db2c4';x.font='11px '+FONT;x.textAlign='left';x.fillText('출력 창',tx2+60,tyy+18);
+  x.font='600 14px '+MONO;
+  if(!st.out.length){x.fillStyle='#7d8da0';x.fillText('(아직 출력이 없습니다)',tx2+12,tyy+40);}
+  else st.out.forEach(function(o,k){x.fillStyle='#8fe3b5';x.fillText(o,tx2+12,tyy+40+k*20);});
+  x.textAlign='left';
+}
+
+function wireSteps(S,ids,cid,draw){
+  function go(v){S.si=Math.max(0,Math.min(S.steps.length-1,v));draw();}
+  $(ids[0]).addEventListener('click',function(){go(S.si-1);});
+  $(ids[1]).addEventListener('click',function(){go(S.si+1);});
+  $(ids[2]).addEventListener('click',function(){go(0);});
+  $(ids[3]).addEventListener('click',function(){go(S.steps.length-1);});
+  $(cid).addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(S.si+1);e.preventDefault();}else if(e.key==='ArrowLeft'){go(S.si-1);e.preventDefault();}});
+}
+function setBtns(S,ids){var n=S.steps.length-1;$(ids[0]).disabled=S.si<=0;$(ids[2]).disabled=S.si<=0;$(ids[1]).disabled=S.si>=n;$(ids[3]).disabled=S.si>=n;}
+function stepRow(S,st){var n=S.steps.length-1;return '<div class="row"><span>실행 단계 <b>'+S.si+' / '+n+'</b>'+(st.line?' · 방금 실행한 줄 <b>'+st.line+'</b>번':' · 아직 아무 줄도 실행하지 않았습니다')+'</span></div><div class="row"><span>'+esc(st.say)+'</span></div>';}
+function ovRow(st){return st.ov?'<div class="row"><span><b class="bd">'+esc(st.ovLab||'도구의 보고')+'</b> '+esc(st.ov)+'</span></div>':'';}
+function fr(fn,cells){return {fn:fn,cells:cells};}
+function cellOf(S,fi,name){var r=null;(S.frames||[]).forEach(function(f,i){if(i===fi)f.cells.forEach(function(q){if(q.name===name)r=q;});});return r;}
+
+
+
+var DATA={"l1": {"1_2000000000_1_3": {"out": "2000000003/1705032704", "ub": "runtime error: signed integer overflow: 2000000000 * 3 cannot be represented in type 'int'"}, "1_2_1_3": {"out": "5/6", "ub": ""}, "1_6_1_3": {"out": "1/2", "ub": ""}, "2000000000_1_1_3": {"out": "568344235/1", "ub": "runtime error: signed integer overflow: 2000000000 * 3 cannot be represented in type 'int'"}, "2000000000_1_2000000000_1": {"out": "-294967296/1", "ub": "runtime error: signed integer overflow: 2000000000 + 2000000000 cannot be represented in type 'int'"}, "3_4_5_6": {"out": "19/12", "ub": ""}}, "l2": {"0_r_2000000000_2000000001": {"out": "x = -294967295/2000000001\na = -294967295/2000000001\n", "ub": "runtime error: signed integer overflow: 2000000000 + 2000000001 cannot be represented in type 'int'"}, "0_r_3_2": {"out": "x = 5/2\na = 5/2\n", "ub": ""}, "0_v_3_2": {"out": "x = 5/2\na = 5/2\n", "ub": ""}, "1_r_2000000000_2000000001": {"out": "x = -294967295/2000000001\na = 2000000000/2000000001\n", "ub": "runtime error: signed integer overflow: 2000000000 + 2000000001 cannot be represented in type 'int'"}, "1_r_3_2": {"out": "x = 5/2\na = 3/2\n", "ub": ""}, "1_v_3_2": {"out": "x = 5/2\na = 3/2\n", "ub": ""}, "2_r_1000000001_1000000000": {"out": "x = -1294967295/1000000000\n", "ub": "runtime error: signed integer overflow: 2000000001 + 1000000000 cannot be represented in type 'int'"}, "2_r_3_2": {"out": "x = 7/2\n", "ub": ""}, "2_v_1000000001_1000000000": {"out": "x = 2000000001/1000000000\n", "ub": "runtime error: signed integer overflow: 2000000001 + 1000000000 cannot be represented in type 'int'"}, "2_v_3_2": {"out": "x = 5/2\n", "ub": ""}}, "l3": {"MN_0_i": {"ok": false, "msg": "use of overloaded operator '+' is ambiguous (with operand types 'Fraction' and 'Fraction')"}, "MN_0_x": {"ok": false, "msg": "use of overloaded operator '+' is ambiguous (with operand types 'Fraction' and 'Fraction')"}, "MN_1_i": {"ok": false, "msg": "use of overloaded operator '+' is ambiguous (with operand types 'Fraction' and 'int')"}, "MN_1_x": {"ok": false, "msg": "invalid operands to binary expression ('Fraction' and 'int')"}, "MN_2_i": {"ok": true, "out": "5/2\n"}, "MN_2_x": {"ok": false, "msg": "invalid operands to binary expression ('int' and 'Fraction')"}, "M_0_i": {"ok": true, "out": "5/6\n"}, "M_0_x": {"ok": true, "out": "5/6\n"}, "M_1_i": {"ok": true, "out": "5/2\n"}, "M_1_x": {"ok": false, "msg": "invalid operands to binary expression ('Fraction' and 'int')"}, "M_2_i": {"ok": false, "msg": "invalid operands to binary expression ('int' and 'Fraction')"}, "M_2_x": {"ok": false, "msg": "invalid operands to binary expression ('int' and 'Fraction')"}, "N_0_i": {"ok": true, "out": "5/6\n"}, "N_0_x": {"ok": true, "out": "5/6\n"}, "N_1_i": {"ok": true, "out": "5/2\n"}, "N_1_x": {"ok": false, "msg": "invalid operands to binary expression ('Fraction' and 'int')"}, "N_2_i": {"ok": true, "out": "5/2\n"}, "N_2_x": {"ok": false, "msg": "invalid operands to binary expression ('int' and 'Fraction')"}}, "l4": ["1/6 1/3\n", "1/2 5/2\n", "0/1 7/1\n", "-2/3 2000000000/3\n"], "err": {"l4_void": "invalid operands to binary expression ('void' and 'const char[2]')"}, "must": {"assign": "overloaded 'operator=' must be a non-static member function", "index": "overloaded 'operator[]' must be a non-static member function", "call": "overloaded 'operator()' must be a non-static member function", "arrow": "overloaded 'operator->' must be a non-static member function"}, "s": {"s1_call": ["5/6", "5/6"]}};
+/*MODEL-BEGIN*/
+function lines(s){var a=s.split('\n');if(a.length&&a[a.length-1]==='')a.pop();return a;}
+function eqArr(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+var HDR='#include <iostream>\n\n';
+var IMAX=2147483647n,IMIN=-2147483648n,CAP=2000000000;
+function J(a){return a.join('\n')+'\n';}
+function absN(a){return a<0?-a:a;}
+function gcd(a,b){a=absN(a);while(b!==0){var t=a%b;a=b;b=t;}return a;}
+function outOf(v){return v>IMAX||v<IMIN;}
+function ovMsg(op,a,b){return "runtime error: signed integer overflow: "+a+" "+op+" "+b+" cannot be represented in type 'int'";}
+function mulv(a,b){var p=BigInt(a)*BigInt(b);return outOf(p)?null:Number(p);}
+function addv(a,b){var s=BigInt(a)+BigInt(b);return outOf(s)?null:Number(s);}
+function mkFrac(n,d){var g=gcd(n,d);return {n:Math.trunc(n/g),d:Math.trunc(d/g)};}
+function fs(f){return f.n+'/'+f.d;}
+function addF(a,b){return mkFrac(a.n*b.d+b.n*a.d,a.d*b.d);}
+var GCDL=['    static int gcd(int a, int b) {','        if (a < 0) a = -a;','        while (b != 0) { int t = a % b; a = b; b = t; }','        return a;','    }'];
+function coreCls(expl){return J(['class Fraction {','    int n_, d_;   // 분자, 분모(분모는 1 이상, 약분된 모양)'].concat(GCDL,['public:','    '+(expl?'explicit ':'')+'Fraction(int n = 0, int d = 1) : n_(n), d_(d) {','        int g = gcd(n_, d_);','        n_ /= g;','        d_ /= g;','    }','    int num() const { return n_; }','    int den() const { return d_; }']));}
+function cell(name,type,size,addr,val,hot){return {name:name,type:type,size:size,addr:addr,val:val,hot:!!hot};}
+
+/* ── 실험 1 : a + b 는 어떻게 풀리나 ── */
+var PLUS_M=['    Fraction operator+(const Fraction& o) const {','        int x = n_ * o.d_;','        int y = o.n_ * d_;','        int num = x + y;','        int den = d_ * o.d_;','        return Fraction(num, den);','    }'];
+function cls1(){return coreCls(false)+J(PLUS_M)+'};\n';}
+function prog1(n1,d1,n2,d2){return HDR+cls1()+'\n'+J(['int main() {','    Fraction a('+n1+', '+d1+');','    Fraction b('+n2+', '+d2+');','    Fraction c = a + b;','    std::cout << c.num() << "/" << c.den() << std::endl;','    return 0;','}']);}
+function code1(n1,d1,n2,d2){return ['Fraction a('+n1+', '+d1+');','Fraction b('+n2+', '+d2+');','Fraction c = a + b;     // a.operator+(b)','    // ↓ operator+ 의 몸','    int x = n_ * o.d_;','    int y = o.n_ * d_;','    int num = x + y;','    int den = d_ * o.d_;','    return Fraction(num, den);','std::cout << c.num() << "/" << c.den() << std::endl;'];}
+function run1(n1,d1,n2,d2){
+  var a=mkFrac(n1,d1),b=mkFrac(n2,d2),st=[],out=[];
+  function snap(line,cells,say,extras,ov){st.push({line:line,cells:cells,vec:null,extras:extras||[],out:out.slice(),say:say,gone:false,ov:ov||''});}
+  function ca(h){return cell('a','Fraction',8,0xb0,fs(a),h);}
+  function cb(h){return cell('b','Fraction',8,0xa8,fs(b),h);}
+  var IR='int 가 담을 수 있는 범위(−2147483648 ~ 2147483647)를 넘습니다. 부호 있는 정수의 넘침은 정의되지 않은 동작이라 이 화면은 값을 싣지 않고 여기서 멈춥니다.';
+  snap(0,[],'아직 한 줄도 실행하지 않았습니다. 이 실험은 main 의 줄과 operator+ 의 몸을 한 줄씩 이어 붙여 따라갑니다.');
+  snap(1,[ca(true)],'Fraction a('+n1+', '+d1+'); 생성자가 gcd('+absN(n1)+', '+d1+') = '+gcd(n1,d1)+' 로 분자와 분모를 나누어 a 를 '+fs(a)+' 로 만듭니다.');
+  snap(2,[ca(false),cb(true)],'Fraction b('+n2+', '+d2+'); b 도 같은 방법으로 '+fs(b)+' 이 됩니다.');
+  var main=[ca(false),cb(false)];
+  snap(3,[ca(true),cb(true)],'a + b 를 만났습니다. 컴파일러는 이 식을 a.operator+(b) 호출로 바꾸어 둡니다. 점 앞의 a 가 operator+ 안의 n_·d_ 가 되고, b 는 매개변수 o 로 들어갑니다.',[{lab:'번역할 때 바뀌는 모양',text:'a + b   →   a.operator+(b)',cut:0}]);
+  var fr=[];
+  function fcell(nm,ad,v,h){return cell(nm,'int',4,ad,v,h);}
+  var x=mulv(a.n,b.d);
+  if(x===null){snap(5,main.concat([fcell('x',0x88,null,true)]),'x = n_ * o.d_ 는 '+a.n+' * '+b.d+' 입니다. 이 곱은 '+IR,[],ovMsg('*',a.n,b.d));return {steps:st,ub:ovMsg('*',a.n,b.d),out:null};}
+  fr=[fcell('x',0x88,String(x),true)];
+  snap(5,main.concat(fr),'x = n_ * o.d_ = '+a.n+' * '+b.d+' = '+x+' (a 의 분자 × b 의 분모).');
+  var y=mulv(b.n,a.d);
+  if(y===null){snap(6,main.concat([fcell('x',0x88,String(x),false),fcell('y',0x84,null,true)]),'y = o.n_ * d_ 는 '+b.n+' * '+a.d+' 입니다. 이 곱은 '+IR,[],ovMsg('*',b.n,a.d));return {steps:st,ub:ovMsg('*',b.n,a.d),out:null};}
+  fr=[fcell('x',0x88,String(x),false),fcell('y',0x84,String(y),true)];
+  snap(6,main.concat(fr),'y = o.n_ * d_ = '+b.n+' * '+a.d+' = '+y+' (b 의 분자 × a 의 분모).');
+  var num=addv(x,y);
+  if(num===null){snap(7,main.concat([fcell('x',0x88,String(x),false),fcell('y',0x84,String(y),false),fcell('num',0x80,null,true)]),'num = x + y 는 '+x+' + '+y+' 입니다. 이 합은 '+IR,[],ovMsg('+',x,y));return {steps:st,ub:ovMsg('+',x,y),out:null};}
+  fr=[fcell('x',0x88,String(x),false),fcell('y',0x84,String(y),false),fcell('num',0x80,String(num),true)];
+  snap(7,main.concat(fr),'num = x + y = '+x+' + '+y+' = '+num+' (통분한 분자).');
+  var den=mulv(a.d,b.d);
+  if(den===null){snap(8,main.concat([fcell('x',0x88,String(x),false),fcell('y',0x84,String(y),false),fcell('num',0x80,String(num),false),fcell('den',0x7c,null,true)]),'den = d_ * o.d_ 는 '+a.d+' * '+b.d+' 입니다. 이 곱은 '+IR,[],ovMsg('*',a.d,b.d));return {steps:st,ub:ovMsg('*',a.d,b.d),out:null};}
+  fr=[fcell('x',0x88,String(x),false),fcell('y',0x84,String(y),false),fcell('num',0x80,String(num),false),fcell('den',0x7c,String(den),true)];
+  snap(8,main.concat(fr),'den = d_ * o.d_ = '+a.d+' * '+b.d+' = '+den+' (통분한 분모).');
+  var g=gcd(num,den),c=mkFrac(num,den);
+  snap(9,main.concat(fr.map(function(q){return cell(q.name,q.type,q.size,q.addr,q.val,false);})),'Fraction(num, den) 를 만들면 생성자가 gcd('+absN(num)+', '+den+') = '+g+' 로 나누어 '+num+'/'+den+' 을 '+fs(c)+' 로 줄입니다. 이 객체가 operator+ 의 반환값입니다.',[{lab:'생성자 안의 약분',text:'gcd('+absN(num)+', '+den+') = '+g+'   →   '+fs(c),cut:0}]);
+  snap(3,[ca(false),cb(false),cell('c','Fraction',8,0xa0,fs(c),true)],'operator+ 가 끝나 x·y·num·den 칸이 사라지고, 돌려받은 객체가 c 가 됩니다.');
+  out.push(fs(c));
+  snap(10,[ca(false),cb(false),cell('c','Fraction',8,0xa0,fs(c),false)],'c 의 분자와 분모를 "/" 로 이어 출력합니다.');
+  return {steps:st,ub:'',out:fs(c)};
+}
+function key1(a){return a.join('_');}
+var PRE1=[[1,6,1,3],[1,2,1,3],[3,4,5,6],[1,2000000000,1,3],[2000000000,1,2000000000,1],[2000000000,1,1,3]];
+var PRE1N=['1/6 + 1/3','1/2 + 1/3','3/4 + 5/6','1/2000000000 + 1/3','2000000000 + 2000000000','2000000000 + 1/3'];
+
+/* ── 실험 2 : 전위·후위의 반환 ── */
+var STMT2=['Fraction a = ++x;','Fraction a = x++;','++(++x);'];
+function cls2(refPre){return coreCls(false)+J(['    Fraction operator-() const { return Fraction(-n_, d_); }','    Fraction'+(refPre?'&':'')+' operator++() {       // 전위  ++x','        n_ += d_;','        return *this;','    }','    Fraction operator++(int) {     // 후위  x++','        Fraction old = *this;','        n_ += d_;','        return old;','    }','};']);}
+var SHOW2=J(['void show(const char* name, const Fraction& f) {','    std::cout << name << " = " << f.num() << "/" << f.den() << std::endl;','}']);
+function prog2(e,refPre,n,d){return HDR+cls2(refPre)+'\n'+SHOW2+'\n'+J(['int main() {','    Fraction x('+n+', '+d+');','    '+STMT2[e],'    show("x", x);']).replace(/\n$/,'\n')+(e<2?'    show("a", a);\n':'')+'    return 0;\n}\n';}
+function code2(e,refPre,n,d){var c=['Fraction x('+n+', '+d+');',STMT2[e],'show("x", x);'];if(e<2)c.push('show("a", a);');
+  return c.concat(['Fraction'+(refPre?'&':'')+' operator++() {   // 전위','    n_ += d_;','    return *this;','Fraction operator++(int) {   // 후위','    Fraction old = *this;','    n_ += d_;','    return old;']);}
+function run2(e,refPre,n,d){
+  var x=mkFrac(n,d),st=[],out=[],base=e<2?4:3,L={p1:base+2,p2:base+3,q1:base+5,q2:base+6,q3:base+7,sx:3,sa:4};
+  function snap(line,cells,say,extras,ov){st.push({line:line,cells:cells,vec:null,extras:extras||[],out:out.slice(),say:say,gone:false,ov:ov||''});}
+  function cx(h){return cell('x','Fraction',8,0xa8,fs(x),h);}
+  var IR='int 가 담을 수 있는 범위를 넘습니다. 부호 있는 정수의 넘침은 정의되지 않은 동작이라 이 화면은 값을 싣지 않고 여기서 멈춥니다.';
+  var res={steps:st,ub:'',out:null,x:null,a:null};
+  function bump(line,extra){var s=addv(x.n,x.d);if(s===null){snap(line,[cx(true)].concat(extra||[]),'n_ += d_ 는 '+x.n+' + '+x.d+' 입니다. 이 합은 '+IR,[],ovMsg('+',x.n,x.d));res.ub=ovMsg('+',x.n,x.d);return false;}x.n=s;return true;}
+  snap(0,[],'아직 한 줄도 실행하지 않았습니다.');
+  snap(1,[cx(true)],'Fraction x('+n+', '+d+'); 생성자가 약분해 x 를 '+fs(x)+' 로 만듭니다.');
+  var a=null;
+  if(e===0){
+    snap(2,[cx(true)],'++x 는 x.operator++() 호출입니다. 전위는 먼저 x 를 바꾸고 그 결과를 돌려줍니다.');
+    if(!bump(L.p1))return res;
+    snap(L.p1,[cx(true)],'n_ += d_ 로 x 가 '+fs(x)+' 이 되었습니다(분모를 한 번 더한 것이 곧 1 을 더한 것입니다).');
+    var T=refPre?[]:[cell('T','Fraction',8,0x90,fs(x),true)];
+    snap(L.p2,[cx(refPre)].concat(T),refPre?'return *this; 는 x 자신을 참조로 돌려줍니다. 새로 만들어지는 객체가 없습니다.':'반환형이 Fraction 이므로 x 의 복사본 T 가 새로 만들어져 돌려집니다. T 는 문장이 끝나면 사라지는 임시 객체입니다.',[{lab:'돌려준 것',text:refPre?'x 자신 (참조, 복사 없음)':'x 의 복사본 T = '+fs(x)+' (임시 객체)',cut:0}]);
+    a={n:x.n,d:x.d};
+    snap(2,[cx(false),cell('a','Fraction',8,0xa0,fs(a),true)],'돌려받은 값으로 a 를 만듭니다. a = '+fs(a)+'.');
+  }else if(e===1){
+    snap(2,[cx(true)],'x++ 는 x.operator++(int) 호출입니다(괄호 안 int 는 후위라는 표시일 뿐 값은 쓰지 않습니다). 후위는 옛 값을 돌려줍니다.');
+    var oldv={n:x.n,d:x.d};
+    snap(L.q1,[cx(false),cell('old','Fraction',8,0x90,fs(oldv),true)],'Fraction old = *this; 로 지금 값의 복사본 old = '+fs(oldv)+' 을 따로 챙겨 둡니다.');
+    if(!bump(L.q2,[cell('old','Fraction',8,0x90,fs(oldv),false)]))return res;
+    snap(L.q2,[cx(true),cell('old','Fraction',8,0x90,fs(oldv),false)],'n_ += d_ 로 x 가 '+fs(x)+' 이 되었습니다. old 는 그대로입니다.');
+    snap(L.q3,[cx(false),cell('old','Fraction',8,0x90,fs(oldv),true)],'return old; 로 옛 값을 돌려줍니다. 지역 변수 old 를 돌려주므로 반환형은 참조일 수 없고 값이어야 합니다.',[{lab:'돌려준 것',text:'old 의 값 = '+fs(oldv)+' (복사본)',cut:0}]);
+    a=oldv;
+    snap(2,[cx(false),cell('a','Fraction',8,0xa0,fs(a),true)],'돌려받은 옛 값으로 a 를 만듭니다. a = '+fs(a)+' 이고 x 는 이미 '+fs(x)+' 입니다.');
+  }else{
+    snap(2,[cx(true)],'++(++x) 는 안쪽 ++x 를 먼저 풀고, 그 결과에 다시 ++ 를 적용합니다.');
+    if(!bump(L.p1))return res;
+    snap(L.p1,[cx(true)],'안쪽 ++x 의 n_ += d_ 로 x 가 '+fs(x)+' 이 되었습니다.');
+    var T2=refPre?[]:[cell('T','Fraction',8,0x90,fs(x),true)];
+    snap(L.p2,[cx(refPre)].concat(T2),refPre?'return *this; 로 x 자신이 돌려집니다.':'반환형이 Fraction 이므로 x 의 복사본 T 가 돌려집니다.',[{lab:'안쪽 ++x 가 돌려준 것',text:refPre?'x 자신 (참조)':'x 의 복사본 T = '+fs(x),cut:0}]);
+    snap(2,[cx(false)].concat(T2.map(function(q){return cell(q.name,q.type,q.size,q.addr,q.val,false);})),'바깥 ++ 가 적용되는 대상은 '+(refPre?'x 자신입니다.':'x 가 아니라 임시 복사본 T 입니다.'));
+    if(refPre){
+      if(!bump(L.p1))return res;
+      snap(L.p1,[cx(true)],'바깥 ++ 의 n_ += d_ 로 x 가 '+fs(x)+' 이 되었습니다. 두 번 늘었습니다.');
+    }else{
+      var tv={n:x.n,d:x.d},s2=addv(tv.n,tv.d);
+      if(s2===null){snap(L.p1,[cx(false),cell('T','Fraction',8,0x90,null,true)],'n_ += d_ 는 '+tv.n+' + '+tv.d+' 입니다. 이 합은 '+IR,[],ovMsg('+',tv.n,tv.d));res.ub=ovMsg('+',tv.n,tv.d);return res;}
+      snap(L.p1,[cx(false),cell('T','Fraction',8,0x90,tv.n+'/'+tv.d+' → '+s2+'/'+tv.d,true)],'바깥 ++ 의 n_ += d_ 는 T 를 '+s2+'/'+tv.d+' 로 바꿀 뿐 x 는 '+fs(x)+' 그대로입니다. 문장이 끝나면 T 는 사라지고 두 번째 증가는 흔적 없이 없어집니다.');
+    }
+  }
+  out.push('x = '+fs(x));snap(3,[cx(false)].concat(a?[cell('a','Fraction',8,0xa0,fs(a),false)]:[]),'x 를 출력합니다.');
+  if(a){out.push('a = '+fs(a));snap(4,[cx(false),cell('a','Fraction',8,0xa0,fs(a),false)],'a 를 출력합니다.');}
+  res.out=out.slice();res.x=x;res.a=a;
+  return res;
+}
+
+/* ── 실험 3 : a + b 의 후보 고르기 ── */
+var PLUS3M=['    Fraction operator+(const Fraction& o) const {','        int num = n_ * o.d_ + o.n_ * d_;','        int den = d_ * o.d_;','        return Fraction(num, den);','    }'];
+var PLUS3N=['Fraction operator+(const Fraction& a, const Fraction& b) {','    int num = a.num() * b.den() + b.num() * a.den();','    int den = a.den() * b.den();','    return Fraction(num, den);','}'];
+var EXPR3=['a + b','a + 2','2 + a'];
+function prog3(def,e,expl){var M=def.indexOf('M')>=0,N=def.indexOf('N')>=0;
+  return HDR+coreCls(expl)+(M?J(PLUS3M):'')+'};\n'+(N?'\n'+J(PLUS3N):'')+'\n'+J(['int main() {','    Fraction a(1, 2);','    Fraction b(1, 3);','    Fraction c = '+EXPR3[e]+';','    std::cout << c.num() << "/" << c.den() << std::endl;','    return 0;','}']);}
+function key3(def,e,expl){return def+'_'+e+'_'+(expl?'x':'i');}
+function verdict3(def,e,expl){
+  var M=def.indexOf('M')>=0,N=def.indexOf('N')>=0,lf=e===2?'int':'Fraction',rt=e===1?'int':'Fraction';
+  var rOk=rt==='Fraction'||!expl,lOk=lf==='Fraction'||!expl,why={};
+  var mem={def:M,ok:false,why:''},non={def:N,ok:false,why:''};
+  if(!M)mem.why='정의하지 않았으므로 후보가 아닙니다.';
+  else if(lf!=='Fraction')mem.why='왼쪽이 int 라서 2.operator+(…) 꼴이 되어야 하는데, int 에는 멤버 함수가 없습니다. 멤버 후보의 왼쪽(점 앞 객체)은 변환 대상이 아닙니다.';
+  else if(!rOk)mem.why='오른쪽 2 를 Fraction 으로 바꿔야 하는데 생성자가 explicit 이라 자동 변환이 막혀 있습니다.';
+  else{mem.ok=true;mem.why=rt==='int'?'오른쪽 2 가 Fraction(2) 로 자동 변환된 뒤 쓸 수 있습니다.':'두 피연산자의 타입이 그대로 맞습니다.';}
+  if(!N)non.why='정의하지 않았으므로 후보가 아닙니다.';
+  else if(!lOk||!rOk)non.why='int 를 Fraction 으로 바꿔야 하는데 생성자가 explicit 이라 자동 변환이 막혀 있습니다.';
+  else{non.ok=true;non.why=(lf==='int'||rt==='int')?'int 쪽 2 가 Fraction(2) 로 자동 변환된 뒤 쓸 수 있습니다. 비멤버는 양쪽 모두 변환될 수 있습니다.':'두 피연산자의 타입이 그대로 맞습니다.';}
+  var cnt=(mem.ok?1:0)+(non.ok?1:0),a={n:1,d:2},b=e===1?{n:2,d:1}:{n:1,d:3};
+  if(e===2){a={n:2,d:1};b={n:1,d:2};}
+  var r={mem:mem,non:non,cnt:cnt,kind:cnt===1?'ok':(cnt===0?'none':'amb'),out:null,lf:lf,rt:rt};
+  if(cnt===1)r.out=fs(addF(a,b));
+  return r;}
+
+/* ── 실험 4 : << 가 이어지는 길 ── */
+function prog4(ret,an,ad,bn,bd){return HDR+coreCls(false)+'};\n\n'+J(ret?['std::ostream& operator<<(std::ostream& os, const Fraction& f) {','    os << f.num() << "/" << f.den();','    return os;','}']:['void operator<<(std::ostream& os, const Fraction& f) {','    os << f.num() << "/" << f.den();','}'])+'\n'+J(['int main() {','    Fraction a('+an+', '+ad+');','    Fraction b('+bn+', '+bd+');','    std::cout << a << " " << b << std::endl;','    return 0;','}']);}
+function code4(ret,an,ad,bn,bd){return ['Fraction a('+an+', '+ad+');','Fraction b('+bn+', '+bd+');','std::cout << a << " " << b << std::endl;',(ret?'std::ostream&':'void')+' operator<<(std::ostream& os, const Fraction& f) {','    os << f.num() << "/" << f.den();'].concat(ret?['    return os;','}']:['}']);}
+function run4(ret,an,ad,bn,bd){
+  var a=mkFrac(an,ad),b=mkFrac(bn,bd),st=[],out=[];
+  function snap(line,cells,say,extras,ov,ovLab){st.push({line:line,cells:cells,vec:null,extras:extras||[],out:out.slice(),say:say,gone:false,ov:ov||'',ovLab:ovLab||''});}
+  function ca(h){return cell('a','Fraction',8,0xb0,fs(a),h);}
+  function cb(h){return cell('b','Fraction',8,0xa8,fs(b),h);}
+  var CH='(((cout << a) << " ") << b) << endl';
+  if(!ret){
+    snap(3,[],'이 프로그램은 번역 단계에서 멈춰 실행되지 않습니다. 아래는 컴파일러가 3번 줄의 식을 풀어 가는 순서입니다. << 는 왼쪽부터 묶입니다.',[{lab:'묶이는 순서(왼쪽부터)',text:CH,cut:0}]);
+    snap(3,[],'가장 안쪽 cout << a 는 우리가 만든 operator<<(cout, a) 로 풀립니다. 그런데 이 함수의 반환형이 void 라서 식 전체의 값이 「없음」입니다.',[{lab:'cout << a 의 값',text:'void (돌려받을 것이 없음)',cut:0}]);
+    snap(3,[],'다음 단계는 (void) << " " 입니다. 왼쪽이 void 인 << 는 어디에도 없습니다. 컴파일러가 여기서 멈춥니다.',[],DATA.err.l4_void,'컴파일러의 오류');
+    return {steps:st,ub:'',out:null,err:DATA.err.l4_void};
+  }
+  snap(0,[],'아직 한 줄도 실행하지 않았습니다. 3번 줄 하나 안에서 operator<< 가 여러 번 불립니다.');
+  snap(1,[ca(true)],'Fraction a('+an+', '+ad+'); 생성자가 약분해 a 를 '+fs(a)+' 로 만듭니다.');
+  snap(2,[ca(false),cb(true)],'Fraction b('+bn+', '+bd+'); b 는 '+fs(b)+' 입니다.');
+  var m=[ca(false),cb(false)];
+  function fr(who,h){return [cell('os','ostream&',8,0x90,'→ cout',h),cell('f','const Fraction&',8,0x88,'→ '+who,h)];}
+  snap(3,m,'<< 는 왼쪽부터 묶입니다. 가장 안쪽 cout << a 부터 풀립니다. a 는 Fraction 이므로 우리가 만든 operator<<(cout, a) 가 불립니다.',[{lab:'묶이는 순서(왼쪽부터)',text:CH,cut:0}]);
+  snap(4,m.concat(fr('a',true)),'operator<< 안으로 들어왔습니다. os 는 cout 자신을 참조로 받았고, f 는 a 를 참조로 받았습니다(복사하지 않습니다).');
+  out.push(fs(a));snap(5,m.concat(fr('a',false)),'os << … 로 '+fs(a)+' 를 내보냅니다. os 가 cout 자신이므로 출력 창에 바로 나타납니다.');
+  snap(6,m.concat(fr('a',true)),'return os; 로 cout 자신을 돌려줍니다. 그래서 (cout << a) 라는 식의 값이 cout 이 됩니다.',[{lab:'(cout << a) 가 돌려준 것',text:'cout 자신 (ostream&)',cut:0}]);
+  out[0]=fs(a)+' ';snap(3,m,'식은 이제 (cout) << " " 입니다. 글자 " " 는 표준 라이브러리가 만들어 둔 << 가 받아 내보내고, 그 << 도 cout 을 돌려줍니다.',[{lab:'지금 풀린 곳',text:'(((cout << a) << " ") << b) << endl',cut:0}]);
+  snap(4,m.concat(fr('b',true)),'(cout) << b 입니다. b 도 Fraction 이므로 같은 operator<< 가 다시 불립니다. 이번에는 f 가 b 를 가리킵니다.');
+  out[0]=fs(a)+' '+fs(b);snap(5,m.concat(fr('b',false)),'os << … 로 '+fs(b)+' 를 이어 내보냅니다.');
+  snap(6,m.concat(fr('b',true)),'return os; 로 다시 cout 자신을 돌려줍니다.',[{lab:'(… << b) 가 돌려준 것',text:'cout 자신 (ostream&)',cut:0}]);
+  snap(3,m,'마지막은 (cout) << std::endl 입니다. 줄을 바꾸고 출력을 비웁니다. 한 줄에 << 가 네 번 일했습니다.');
+  return {steps:st,ub:'',out:fs(a)+' '+fs(b),err:''};
+}
+var PRE4=[[1,6,1,3],[3,6,10,4],[0,5,7,1],[-4,6,2000000000,3]];
+/*MODEL-END*/
+
+/* ── 화면 연결 ── */
+function bind(id,ev,f){$(id).addEventListener(ev,f);}
+function clampI(id,lo,hi){var v=parseInt($(id).value,10);if(isNaN(v))v=lo;if(v<lo)v=lo;if(v>hi)v=hi;return v;}
+function markBtns(prefix,n,hit){for(var i=0;i<n;i++){var b=$(prefix+i);if(b)b.className=(i===hit?'on':'');}}
+
+function mkPre(id,pfx,names){var h='';names.forEach(function(n,k){h+='<button type="button" id="'+pfx+k+'">'+esc(n)+'</button>';});rd(id,h);}
+var PRE4N=['1/6 과 1/3','3/6 과 10/4','0/5 와 7/1','−4/6 과 2000000000/3'];
+mkPre('p1pre','p1x',PRE1N);mkPre('p4pre','p4x',PRE4N);
+/* 실험 1 */
+var S1={si:0,steps:[],code:[],res:null};
+function in1(){return [clampI('e1a',-CAP,CAP),clampI('e1b',1,CAP),clampI('e1c',-CAP,CAP),clampI('e1d',1,CAP)];}
+function reset1(keep){var v=in1();S1.res=run1(v[0],v[1],v[2],v[3]);S1.steps=S1.res.steps;S1.code=code1(v[0],v[1],v[2],v[3]);if(!keep)S1.si=0;if(S1.si>S1.steps.length-1)S1.si=S1.steps.length-1;}
+function L1draw(){
+  var v=in1();drawTrace('c1',S1.code,S1.steps,S1.si,'메모리 — main 의 칸과 operator+ 의 칸');
+  var st=S1.steps[S1.si],n=S1.steps.length-1,hit=-1;
+  PRE1.forEach(function(p,k){if(eqArr(p,v))hit=k;});markBtns('p1x',PRE1.length,hit);
+  out('e1code',prog1(v[0],v[1],v[2],v[3]));
+  var rows=stepRow(S1,st)+ovRow(st);
+  if(S1.si===n){var d=hit>=0?DATA.l1[key1(v)]:null,R=S1.res;
+    if(d){rows+='<div class="row"><span>이 입력을 위 코드로 실제로 번역·실행한 결과와 같은가 '+ok(R.ub?(d.ub===R.ub):(d.ub===''&&d.out===R.out))+' · 실제 결과 <code>'+esc(d.ub||d.out)+'</code></span></div>';}
+    else rows+='<div class="row"><span>이 입력은 실제 실행 목록에 없어 계산 결과만 보입니다. 위 버튼의 입력은 모두 실제로 실행해 견준 값입니다.</span></div>';}
+  rd('r1',rows);setBtns(S1,['p1b','p1n','p1z','p1e']);}
+function re1(){reset1();L1draw();}
+['e1a','e1b','e1c','e1d'].forEach(function(id){bind(id,'change',re1);});
+PRE1.forEach(function(p,k){bind('p1x'+k,'click',function(){$('e1a').value=p[0];$('e1b').value=p[1];$('e1c').value=p[2];$('e1d').value=p[3];re1();});});
+wireSteps(S1,['p1b','p1n','p1z','p1e'],'c1',L1draw);reset1();
+
+/* 실험 2 */
+var S2={si:0,steps:[],code:[],res:null};
+function reset2(keep){var e=+$('e2e').value,rp=$('e2r').value==='ref',n=clampI('e2n',-CAP,CAP),d=clampI('e2d',1,CAP);
+  S2.res=run2(e,rp,n,d);S2.steps=S2.res.steps;S2.code=code2(e,rp,n,d);if(!keep)S2.si=0;if(S2.si>S2.steps.length-1)S2.si=S2.steps.length-1;}
+function L2draw(){
+  var e=+$('e2e').value,rp=$('e2r').value==='ref',n=clampI('e2n',-CAP,CAP),d=clampI('e2d',1,CAP);
+  drawTrace('c2',S2.code,S2.steps,S2.si,'메모리 — main 의 칸과 operator++ 안의 칸');
+  var st=S2.steps[S2.si],nn=S2.steps.length-1;
+  out('e2code',prog2(e,rp,n,d));
+  var rows=stepRow(S2,st)+ovRow(st);
+  if(S2.si===nn){var key=e+'_'+(rp?'r':'v')+'_'+n+'_'+d,dd=DATA.l2[key],R=S2.res;
+    if(dd){rows+='<div class="row"><span>이 설정을 위 코드로 실제로 번역·실행한 결과와 같은가 '+ok(R.ub?(dd.ub===R.ub):(dd.ub===''&&eqArr(R.out,lines(dd.out))))+' · 실제 결과 <code>'+esc(dd.ub||lines(dd.out).join(' / '))+'</code></span></div>';}
+    else rows+='<div class="row"><span>이 입력은 실제 실행 목록에 없어 계산 결과만 보입니다. 처음 값(3/2)과 아래 버튼의 입력은 실제로 실행해 견준 값입니다.</span></div>';}
+  rd('r2',rows);setBtns(S2,['p2b','p2n','p2z','p2e']);}
+function re2(){reset2();L2draw();}
+['e2e','e2r','e2n','e2d'].forEach(function(id){bind(id,'change',re2);});
+bind('p2ovf','click',function(){$('e2n').value=2000000000;$('e2d').value=2000000001;re2();});
+bind('p2ovf2','click',function(){$('e2n').value=1000000001;$('e2d').value=1000000000;$('e2e').value='2';re2();});
+bind('p2base','click',function(){$('e2n').value=3;$('e2d').value=2;re2();});
+wireSteps(S2,['p2b','p2n','p2z','p2e'],'c2',L2draw);reset2();
+
+/* 실험 3 */
+function L3draw(){
+  var def=$('e3d').value,e=+$('e3e').value,expl=$('e3x').checked,V=verdict3(def,e,expl),dd=DATA.l3[key3(def,e,expl)];
+  out('e3code',prog3(def,e,expl));
+  function row(cls,lab,o){return '<div class="'+cls+'"><code>'+lab+'</code><span>'+(o.def?(o.ok?'<b class="ok">후보로 쓸 수 있음</b>':'<b class="no">쓸 수 없음</b>'):'<b>없음</b>')+'</span><span class="rk">'+esc(o.why)+'</span></div>';}
+  var lx=e===2?'2':'a',rx=e===0?'b':(e===1?'2':'a');
+  rd('cd3',row(V.mem.ok?'pick':(V.mem.def?'':'dim'),'멤버 후보  '+lx+'.operator+('+rx+')',V.mem)+row(V.non.ok?'pick':(V.non.def?'':'dim'),'비멤버 후보  operator+('+lx+', '+rx+')',V.non));
+  var verdict=V.kind==='ok'?'<b class="ok">후보가 하나뿐이라 그것이 골라집니다</b> → '+(V.mem.ok?'멤버':'비멤버')+' 함수가 불리고 결과는 <b>'+V.out+'</b>':(V.kind==='none'?'<b class="no">쓸 수 있는 후보가 없습니다</b> → 번역이 멈춥니다':'<b class="no">후보가 둘이고 우열이 없습니다</b> → 모호함(ambiguous) 오류로 번역이 멈춥니다');
+  var real='';
+  if(dd){var rk=dd.ok?'ok':(dd.msg.indexOf('ambiguous')>=0?'amb':'none'),same=(rk===V.kind)&&(!dd.ok||dd.out.trim()===V.out);
+    real='<div class="row"><span>같은 설정을 위 코드로 실제로 번역·실행한 결과 '+(dd.ok?'<code>'+esc(dd.out.trim())+'</code>':'컴파일러의 문구 <code>'+esc(dd.msg)+'</code>')+' 와 같은 결론인가 '+ok(same)+'</span></div>';}
+  rd('r3','<div class="row"><span>식 <b>'+EXPR3[e]+'</b> 의 왼쪽은 <b>'+V.lf+'</b>, 오른쪽은 <b>'+V.rt+'</b></span></div><div class="row"><span>'+verdict+'</span></div>'+real);}
+['e3d','e3e','e3x'].forEach(function(id){bind(id,'change',L3draw);});
+
+/* 실험 4 */
+var S4={si:0,steps:[],code:[],res:null};
+function in4(){return [$('e4r').checked,clampI('e4a',-CAP,CAP),clampI('e4b',1,CAP),clampI('e4c',-CAP,CAP),clampI('e4d',1,CAP)];}
+function reset4(keep){var v=in4();S4.res=run4(v[0],v[1],v[2],v[3],v[4]);S4.steps=S4.res.steps;S4.code=code4(v[0],v[1],v[2],v[3],v[4]);if(!keep)S4.si=0;if(S4.si>S4.steps.length-1)S4.si=S4.steps.length-1;}
+function L4draw(){
+  var v=in4();drawTrace('c4',S4.code,S4.steps,S4.si,v[0]?'메모리 — main 의 칸과 operator<< 의 칸':'(번역이 멈추므로 메모리 칸은 만들어지지 않습니다)');
+  var st=S4.steps[S4.si],n=S4.steps.length-1,hit=-1;
+  PRE4.forEach(function(p,k){if(eqArr(p,v.slice(1)))hit=k;});markBtns('p4x',PRE4.length,hit);
+  out('e4code',prog4(v[0],v[1],v[2],v[3],v[4]));
+  var rows=stepRow(S4,st)+ovRow(st);
+  if(S4.si===n){
+    if(!v[0])rows+='<div class="row"><span>컴파일러가 실제로 낸 문구 <code>'+esc(DATA.err.l4_void)+'</code> 와 위 화면의 오류가 같은가 '+ok(st.ov===DATA.err.l4_void)+'</span></div>';
+    else{var d=hit>=0?DATA.l4[hit]:null;
+      if(d)rows+='<div class="row"><span>위 코드를 실제로 번역·실행한 출력 <code>'+esc(d.trim())+'</code> 와 같은가 '+ok(d.trim()===S4.res.out)+'</span></div>';
+      else rows+='<div class="row"><span>이 입력은 실제 실행 목록에 없어 계산 결과만 보입니다. 아래 버튼의 입력은 모두 실제로 실행해 견준 값입니다.</span></div>';}}
+  rd('r4',rows);setBtns(S4,['p4b','p4n','p4z','p4e']);}
+function re4(){reset4();L4draw();}
+['e4r','e4a','e4b','e4c','e4d'].forEach(function(id){bind(id,'change',re4);});
+PRE4.forEach(function(p,k){bind('p4x'+k,'click',function(){$('e4a').value=p[0];$('e4b').value=p[1];$('e4c').value=p[2];$('e4d').value=p[3];re4();});});
+wireSteps(S4,['p4b','p4n','p4z','p4e'],'c4',L4draw);reset4();
+
+out('nTerm',String(document.querySelectorAll('b.term').length));
+
+/* 연습 */
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.ex'),function(ex){
+    var an=+ex.getAttribute('data-a');
+    ex.querySelector('.chk').addEventListener('click',function(){
+      var sel=ex.querySelector('input[type=radio]:checked'),f=ex.querySelector('.fdb');
+      if(!sel){f.innerHTML='보기를 하나 고르세요.';return;}
+      f.innerHTML=(+sel.value===an)?'<span class="ok">✓</span> 정답입니다.':'<span class="no">✗</span> 다시 생각해 보세요.';
+    });
+  });
+  var q=DATA.s;
+  rd('s1','a + b 는 컴파일러가 a.operator+(b) 로 바꾸어 부릅니다. §1 의 프로그램에서 <code>a + b</code> 로 얻은 줄은 <code>'+esc(q.s1_call[0])+'</code>, <code>a.operator+(b)</code> 로 직접 부른 줄은 <code>'+esc(q.s1_call[1])+'</code> 로 같았습니다.');
+  rd('s2','멤버 operator+ 는 왼쪽이 반드시 Fraction 이어야 합니다. 2 + a 는 2.operator+(a) 꼴이 되어야 하는데 int 에는 멤버가 없고, 왼쪽은 자동 변환의 대상이 아닙니다. 실험 3 에서 이 설정의 문구는 <code>'+esc(DATA.l3['M_2_i'].msg)+'</code> 였습니다.');
+  rd('s3','반환형이 값이면 안쪽 ++x 가 x 의 복사본(임시 객체)을 돌려주고, 바깥 ++ 는 그 복사본을 늘릴 뿐입니다. §2 의 실험에서 3/2 로 시작해 두 번 늘렸을 때 참조 버전은 <code>'+esc(lines(DATA.l2['2_r_3_2'].out)[0])+'</code>, 값 버전은 <code>'+esc(lines(DATA.l2['2_v_3_2'].out)[0])+'</code> 였습니다.');
+  rd('s4','반환형이 void 이면 cout << a 의 값이 없어서 그다음 << 의 왼쪽이 비어 번역이 멈춥니다. 컴파일러의 문구는 <code>'+esc(DATA.err.l4_void)+'</code> 였습니다.');
+  rd('s5','=, [], (), -> 는 언어 규칙이 반드시 멤버로 적게 합니다. 비멤버로 적으면 번역이 멈추고, §7 에서 모은 컴파일러 문구는 <code>'+esc(DATA.must.index)+'</code> 같은 모양이었습니다.');
+  rd('s6','부호 있는 int 의 넘침은 정의되지 않은 동작입니다. 값이 어떻게 될지 약속이 없고, 새니타이저는 <code>'+esc(DATA.l1[key1(PRE1[3])].ub)+'</code> 처럼 첫 줄에서 알려 줍니다.');
+})();
+L1draw();L2draw();L3draw();L4draw();
+
+function drawAll(){L1draw();L2draw();L4draw();}
+window.addEventListener('resize',drawAll);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var cb=function(){if(ROOT.getAttribute('data-theme')==='auto')drawAll();};if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+drawAll();
+
+})();
+</script>
+<script src="../../adp/tutor.js"></script>
+</body></html>
